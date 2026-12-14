@@ -14,7 +14,7 @@ FILE_INFO = {
     "e_uprava_signs_of_life_2026.csv": ("spreadsheet", "primary_record", "CY 2026 administrative activity register extract by filing channel across Slovenian regions"),
     "field_residency_audits_2024.csv": ("spreadsheet", "panel_or_survey_sample", "CY 2024 field residency verification sample linked to administrative activity indicators"),
     "field_residency_audits_2025.csv": ("spreadsheet", "panel_or_survey_sample", "CY 2025 field residency verification sample linked to administrative activity indicators"),
-    "household_income_survey_blocks_2026.tsv": ("spreadsheet", "panel_or_survey_sample", "CY 2026 privacy-aggregated residential building-cluster household income survey extract"),
+    "linked_household_employer_panel_2025_2026.tsv": ("spreadsheet", "panel_or_survey_sample", "CY 2025-2026 longitudinal linked household-employer annual equivalized income panel extract across Slovenian regions"),
     "municipal_utility_meters_2026.csv": ("spreadsheet", "primary_record", "CY 2026 annual residential water, district heating, and electricity metering extract"),
     "municipal_meter_registry_2026.sqlite": ("database", "second_grain_source", "Relational database mapping meter identifiers to residential premises, NUTS-2 regions, and local network operators"),
     "slovenia_vineyard_census_2025.csv": ("spreadsheet", "unused_distractor", "2025 national viticulture and vineyard parcel census across Slovenian wine regions"),
@@ -50,7 +50,7 @@ def write_metadata():
         })
     meta = {
         "task": "ag_task2",
-        "architecture": "v7",
+        "architecture": "v8",
         "organization": "Statistical Office of Slovenia - Register Transition Directorate (Ljubljana, Slovenia)",
         "currency": "EUR",
         "as_of": "2026-12-31",
@@ -58,7 +58,7 @@ def write_metadata():
         "pull_date": "2026-12-31",
         "source": "Synthetic deterministic simulation (ag_task2/generator/core.py SEED=9427)",
         "license": "CC0-1.0 (synthetic benchmark data)",
-        "stated_inputs": ["420.0", "440.0", "860.0", "195.0", "238.0", "290.0", "335.0", "35000", "35,000", "1800", "1,800", "418"],
+        "stated_inputs": ["420.0", "440.0", "860.0", "110.0", "185.0", "295.0", "370.0", "35000", "35,000", "1800", "1,800", "418"],
         "file_count": len(files_meta),
         "categories": sorted({f["category"] for f in files_meta}),
         "distractors": [

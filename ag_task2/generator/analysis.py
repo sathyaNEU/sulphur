@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
-"""Pure file-based analytical engine for ag_task2 v7 HLE.
+"""Pure file-based analytical engine for ag_task2 v8 HLE.
 
 Reads ONLY the shipped input files in target/ (JSON, XLSX, CSV, TSV, SQLITE) - zero imports from core.py!
 Reconstructs all 3 independent HLE steps, all 12 consistent variants per step (36 total, 1,728 combinations),
-all 25 rival/shortcut scenarios, and all disjoint non-target empirical verification diagnostics.
+all 27 rival/shortcut scenarios, and all disjoint non-target empirical verification diagnostics:
+  - Step 1 (PrimaryShare_r, %): Channel-stratified signs-of-life prior-shift deconvolution
+  - Step 2 (Entitlement_r, EUR/hh): Leave-out (KSS 2020) / exact-trace (Andrews 2008) AKM bias correction
+    on the sparse 2-year linked household-employer panel TSV
+  - Step 3 (ActiveOcc_r, %): Non-Gaussian Independent Component Analysis (FastICA / JADE / RADICAL Min-MI)
+    blind source separation on physical municipal water, district-heating, and electricity meter logs
 """
 import csv
 import datetime as dt
@@ -14,8 +19,11 @@ import os
 import sqlite3
 import numpy as np
 import openpyxl
-from scipy import optimize, special, stats
+from scipy import optimize, sparse, stats
+from scipy.sparse.csgraph import connected_components as _cc
+from scipy.sparse.linalg import lsqr as _lsqr
 from sklearn.cluster import KMeans
+from sklearn.decomposition import FastICA, PCA
 from sklearn.mixture import GaussianMixture
 from sklearn.preprocessing import PowerTransformer, QuantileTransformer
 
@@ -89,12 +97,15 @@ def _mlls_newton_from_loglr(log_lr, lo=1e-4, hi=0.999):
     return float(optimize.minimize_scalar(nll, bounds=(lo, hi), method="bounded").x)
 
 
-def _count_modes(arr, bins=30):
-    lo, hi = np.quantile(arr, 0.01), np.quantile(arr, 0.99)
-    hist, _ = np.histogram(arr[(arr >= lo) & (arr <= hi)], bins=bins)
-    sm = np.convolve(hist.astype(float), [0.25, 0.5, 0.25], mode="same")
-    pk = float(sm.max())
-    return sum(1 for i in range(1, len(sm) - 1) if sm[i] > sm[i - 1] and sm[i] >= sm[i + 1] and sm[i] > 0.15 * pk)
+def _count_kde_modes(arr, grid_n=350, prominence=0.08):
+    a = np.asarray(arr, dtype=np.float64)
+    lo, hi = float(np.percentile(a, 0.5)), float(np.percentile(a, 99.5))
+    g = np.linspace(lo, hi, grid_n)
+    bw = 1.25 * (len(a) ** (-0.2))
+    vals = stats.gaussian_kde(a, bw_method=bw)(g)
+    pk = float(vals.max())
+    pks = [i for i in range(1, grid_n - 1) if vals[i] > vals[i - 1] and vals[i] > vals[i + 1] and vals[i] > prominence * pk]
+    return len(pks), g, vals, pks
 
 
 def _tier_info(liab_m, bands):
@@ -392,523 +403,520 @@ def analyze_step1(target_dir):
 
 
 # ==============================================================================
-# STEP 2: Entitlement_r (EUR/hh) - Non-Gaussian n-fold CF deconvolution
+# STEP 2: Entitlement_r (EUR/hh) - Sparse Bipartite AKM / KSS (2020) Leave-Out
 # ==============================================================================
-def _nig_params_from_moments(mu_mean, sd_w, rho, dg):
-    g = math.sqrt(dg / (1.0 - rho ** 2)) / sd_w
-    al = g / math.sqrt(1.0 - rho ** 2)
-    be = rho * al
-    dl = dg / g
-    mu_loc = mu_mean - dl * be / g
-    return al, be, dl, mu_loc, g
+def _count_bridges_and_components(j1, j2, n_f):
+    adj = [[] for _ in range(n_f)]
+    e_id = 0
+    for u, v in zip(j1, j2):
+        u, v = int(u), int(v)
+        if u != v:
+            adj[u].append((v, e_id))
+            adj[v].append((u, e_id))
+            e_id += 1
+    disc = [-1] * n_f
+    low = [0] * n_f
+    timer = [0]
+    bridges = []
+    n_comp = 0
+    for start in range(n_f):
+        if disc[start] != -1:
+            continue
+        n_comp += 1
+        if not adj[start]:
+            disc[start] = low[start] = timer[0]
+            timer[0] += 1
+            continue
+        stack = [(start, -1, 0)]
+        disc[start] = low[start] = timer[0]
+        timer[0] += 1
+        while stack:
+            u, pe, idx = stack[-1]
+            if idx < len(adj[u]):
+                stack[-1] = (u, pe, idx + 1)
+                v, ei = adj[u][idx]
+                if ei == pe:
+                    continue
+                if disc[v] == -1:
+                    disc[v] = low[v] = timer[0]
+                    timer[0] += 1
+                    stack.append((v, ei, 0))
+                elif disc[v] < low[u]:
+                    low[u] = disc[v]
+            else:
+                stack.pop()
+                if pe != -1:
+                    pu = stack[-1][0]
+                    if low[u] < low[pu]:
+                        low[pu] = low[u]
+                    if low[u] > disc[pu]:
+                        bridges.append((u, pu, pe))
+    return n_comp, len(bridges)
 
 
-def _nig_plus_normal_cdf(x, alpha, beta, delta, mu_loc, tau):
-    g = math.sqrt(alpha ** 2 - beta ** 2)
-    t = np.linspace(1e-6, 0.0045, 4500)
-    z = alpha ** 2 - (beta + 1j * t) ** 2
-    cf = np.exp(1j * t * mu_loc - 0.5 * (tau ** 2) * (t ** 2) + delta * (g - np.sqrt(z)))
-    integrand = np.imag(np.exp(-1j * t * x) * cf) / t
-    return float(np.clip(0.5 - (1.0 / math.pi) * np.trapezoid(integrand, t), 1e-6, 1.0 - 1e-6))
+def _solve_akm_core(j1, j2, y1, y2, n_f):
+    n_w = len(j1)
+    dy = y2 - y1
+    is_mov = j1 != j2
+    mov_w = np.where(is_mov)[0]
+    nf_red = n_f - 1
+    rows_d, cols_d, data_d = [], [], []
+    for k, m in enumerate(mov_w):
+        if j2[m] < nf_red:
+            rows_d.append(k); cols_d.append(int(j2[m])); data_d.append(1.0)
+        if j1[m] < nf_red:
+            rows_d.append(k); cols_d.append(int(j1[m])); data_d.append(-1.0)
+    D_f = sparse.csr_matrix((data_d, (rows_d, cols_d)), shape=(len(mov_w), nf_red))
+    GtG = (D_f.T @ D_f).toarray()
+    GtG_inv = np.linalg.inv(GtG)
+    psi_hat_red = GtG_inv @ (D_f.T @ dy[mov_w])
+    psi_hat = np.append(psi_hat_red, 0.0)
+    f_all = np.concatenate([j1, j2])
+    psi_hat -= float(psi_hat[f_all].mean())
+    alpha_hat = 0.5 * (y1 + y2) - 0.5 * (psi_hat[j1] + psi_hat[j2])
+    resid_m = dy[mov_w] - (D_f @ psi_hat_red)
+    resid_all_dy = dy - (psi_hat[j2] - psi_hat[j1])
+    dof = n_w - nf_red
+    sig_e2_hat = float(np.sum(resid_all_dy ** 2) / (2.0 * dof))
 
-
-def _eval_density_fft(xs, cf_func, center, half_width=150000.0, M=1024):
-    dx = 2.0 * half_width / M
-    dt_ = math.pi / half_width
-    k = np.arange(M)
-    t = (k - M / 2.0) * dt_
-    x_grid = center - half_width + k * dx
-    cf_vals = cf_func(t)
-    phase = np.exp(-1j * t * (center - half_width))
-    vals = np.fft.fft(cf_vals * phase)
-    sign_alt = np.exp(1j * (M / 2.0) * dt_ * k * dx)
-    pdf = np.maximum(np.real(vals * sign_alt) * (dt_ / (2.0 * math.pi)), 1e-300)
-    return np.interp(xs, x_grid, pdf, left=1e-300, right=1e-300)
-
-
-def _fit_gauss_cos_mle(n_b, x_bar):
-    def nll(th):
-        mu_g, lt, ls = th
-        v = math.exp(2.0 * lt) + math.exp(2.0 * ls) / n_b
-        return 0.5 * float(np.sum(np.log(2.0 * math.pi * v) + ((x_bar - mu_g) ** 2) / v))
-    res = optimize.minimize(nll, [float(np.mean(x_bar)), math.log(2500.0), math.log(10000.0)], method="BFGS")
-    return float(res.x[0]), math.exp(float(res.x[1])), math.exp(float(res.x[2])), float(res.fun)
-
-
-def _wls_cumulants(n_b, x_bar):
-    sizes = np.sort(np.unique(n_b))
-    k2_b, k3_b, k4_b, cnt_b = [], [], [], []
-    for n in sizes:
-        sub = x_bar[n_b == n]
-        k2_b.append(float(np.var(sub, ddof=1)))
-        k3_b.append(float(stats.kstat(sub, 3)))
-        k4_b.append(float(stats.kstat(sub, 4)))
-        cnt_b.append(len(sub))
-    k2_b = np.array(k2_b); k3_b = np.array(k3_b); k4_b = np.array(k4_b); cnt_b = np.array(cnt_b, float)
-    inv_n = 1.0 / sizes.astype(float)
-    w2 = cnt_b / (2.0 * np.maximum(k2_b, 1.0) ** 2)
-    b2 = np.linalg.lstsq(np.column_stack([np.ones_like(inv_n), inv_n]) * np.sqrt(w2)[:, None], k2_b * np.sqrt(w2), rcond=None)[0]
-    tau2 = max(1e4, float(b2[0]))
-    sig2 = max(1e5, float(b2[1]))
-    w3 = cnt_b / (6.0 * np.maximum(k2_b, 1.0) ** 3)
-    k3_w = float(np.sum(w3 * (inv_n ** 2) * k3_b) / np.sum(w3 * (inv_n ** 4)))
-    w4 = cnt_b / (24.0 * np.maximum(k2_b, 1.0) ** 4)
-    k4_w = max(1.0, float(np.sum(w4 * (inv_n ** 3) * k4_b) / np.sum(w4 * (inv_n ** 6))))
-    r2_var = float(np.corrcoef(inv_n, k2_b)[0, 1] ** 2)
-    r2_k3 = float(np.corrcoef(inv_n ** 2, k3_b)[0, 1] ** 2)
-    return math.sqrt(tau2), math.sqrt(sig2), k3_w, k4_w, r2_var, r2_k3
-
-
-def _nig_params_from_4cumulants(sd_w, k3_w, k4_w):
-    sk = float(np.clip(k3_w / (sd_w ** 3), -4.5, 4.5))
-    ek = max(1.6 * sk ** 2 + 0.25, float(k4_w / (sd_w ** 4)))
-    ratio = max(1.40, ek / max(0.05, sk ** 2))
-    rho_sq = min(0.96, 1.0 / (3.0 * (ratio - 4.0 / 3.0)))
-    rho = math.copysign(math.sqrt(rho_sq), sk)
-    dg = float(np.clip((3.0 * rho / sk) ** 2, 0.25, 25.0))
-    return rho, dg
-
-
-def _fit_nig_nfold_fft_mle(n_b, x_bar, T_CUT, GRANT, M=1024, hh_weight=False, fix_tau=None):
-    mu0, tau0, sd0, _ = _fit_gauss_cos_mle(n_b, x_bar)
-    _, _, k3_w, k4_w, _, _ = _wls_cumulants(n_b, x_bar)
-    rho0, dg0 = _nig_params_from_4cumulants(sd0, k3_w, k4_w)
-    sizes = np.sort(np.unique(n_b))
-    subs = {int(n): x_bar[n_b == n] for n in sizes}
-
-    def nll(th):
-        if fix_tau is not None:
-            mu_m, lsd, atrho, ldg = th
-            ta = fix_tau
-        else:
-            mu_m, ltau, lsd, atrho, ldg = th
-            ta = math.exp(ltau)
-        sw = math.exp(lsd); rh = math.tanh(atrho) * 0.990; d_g = math.exp(ldg)
-        if ta < 100.0 or ta > 25000.0 or sw < 500.0 or sw > 40000.0 or d_g < 0.15 or d_g > 50.0:
-            return 1e12
-        al, be, dl, ml, ga = _nig_params_from_moments(mu_m, sw, rh, d_g)
-        tot = 0.0
-        for n, sub in subs.items():
-            def cf_fn(t):
-                ts = t / float(n)
-                return np.exp(1j * t * ml - 0.5 * (ta ** 2) * (t ** 2) + n * dl * (ga - np.sqrt(al ** 2 - (be + 1j * ts) ** 2)))
-            p = _eval_density_fft(sub, cf_fn, mu_m, half_width=150000.0, M=M)
-            w = float(n) / 12.0 if hh_weight else 1.0
-            tot -= w * float(np.sum(np.log(p)))
-        return tot
-
-    if fix_tau is not None:
-        x0 = [mu0, math.log(sd0), math.atanh(np.clip(rho0 / 0.990, -0.98, 0.98)), math.log(dg0)]
-    else:
-        x0 = [mu0, math.log(tau0), math.log(sd0), math.atanh(np.clip(rho0 / 0.990, -0.98, 0.98)), math.log(dg0)]
-    res1 = optimize.minimize(nll, x0, method="Nelder-Mead", options={"xatol": 1e-4, "fatol": 1e-5, "maxiter": 2000})
-    res = optimize.minimize(nll, res1.x, method="L-BFGS-B", options={"ftol": 1e-11, "gtol": 1e-6})
-    if fix_tau is not None:
-        mu_m, lsd, atrho, ldg = res.x
-        ta = fix_tau
-    else:
-        mu_m, ltau, lsd, atrho, ldg = res.x
-        ta = math.exp(ltau)
-    sw = math.exp(lsd); rh = math.tanh(atrho) * 0.990; d_g = math.exp(ldg)
-    al, be, dl, ml, _ = _nig_params_from_moments(mu_m, sw, rh, d_g)
-    p_elig = _nig_plus_normal_cdf(T_CUT, al, be, dl, ml, ta)
-    return GRANT * p_elig, float(res.fun), (mu_m, ta, sw, rh, d_g, p_elig)
-
-
-def _fit_nig_ecf(n_b, x_bar, T_CUT, GRANT, t_max=0.00055, n_freq=25):
-    mu0, tau0, sd0, _ = _fit_gauss_cos_mle(n_b, x_bar)
-    _, _, k3_w, k4_w, _, _ = _wls_cumulants(n_b, x_bar)
-    rho0, dg0 = _nig_params_from_4cumulants(sd0, k3_w, k4_w)
-    sizes = np.sort(np.unique(n_b))
-    t_grid = np.linspace(0.00004, t_max, n_freq)
-    emp_cf = {}
-    cnts = {}
-    for n in sizes:
-        sub = x_bar[n_b == n] - mu0
-        emp_cf[int(n)] = np.mean(np.exp(1j * np.outer(sub, t_grid)), axis=0)
-        cnts[int(n)] = len(sub)
-
-    def loss(th):
-        ltau, lsd, atrho, ldg = th
-        ta = math.exp(ltau); sw = math.exp(lsd); rh = math.tanh(atrho) * 0.990; d_g = math.exp(ldg)
-        if ta < 100.0 or ta > 25000.0 or sw < 500.0 or sw > 40000.0 or d_g < 0.15 or d_g > 50.0:
-            return 1e12
-        al, be, dl, _, ga = _nig_params_from_moments(0.0, sw, rh, d_g)
-        ml0 = -dl * be / ga
-        tot = 0.0
-        for n in sizes:
-            ts = t_grid / float(n)
-            psi = 1j * t_grid * ml0 - 0.5 * (ta ** 2) * (t_grid ** 2) + int(n) * dl * (ga - np.sqrt(al ** 2 - (be + 1j * ts) ** 2))
-            diff = emp_cf[int(n)] - np.exp(psi)
-            tot += cnts[int(n)] * float(np.sum(diff.real ** 2 + diff.imag ** 2))
-        return tot
-
-    x0 = [math.log(tau0), math.log(sd0), math.atanh(np.clip(rho0 / 0.990, -0.98, 0.98)), math.log(dg0)]
-    res1 = optimize.minimize(loss, x0, method="Nelder-Mead", options={"xatol": 1e-5, "fatol": 1e-7, "maxiter": 2500})
-    res = optimize.minimize(loss, res1.x, method="L-BFGS-B", options={"ftol": 1e-12, "gtol": 1e-7})
-    ta = math.exp(res.x[0]); sw = math.exp(res.x[1]); rh = math.tanh(res.x[2]) * 0.990; d_g = math.exp(res.x[3])
-    al, be, dl, ml, _ = _nig_params_from_moments(mu0, sw, rh, d_g)
-    return GRANT * _nig_plus_normal_cdf(T_CUT, al, be, dl, ml, ta)
-
-
-def _fit_gamma_nfold_fft_mle(n_b, x_bar, T_CUT, GRANT):
-    mu0, tau0, _, _ = _fit_gauss_cos_mle(n_b, x_bar)
-    _, _, k3_w, _, _, _ = _wls_cumulants(n_b, x_bar)
-    sign = 1.0 if k3_w >= 0.0 else -1.0
-    sizes = np.sort(np.unique(n_b))
-    subs = {int(n): x_bar[n_b == n] for n in sizes}
-
-    def nll(th):
-        mu_m, ltau, lk, lsc = th
-        ta = math.exp(ltau); kg = math.exp(lk); sc = math.exp(lsc)
-        if ta < 100.0 or kg < 0.1 or kg > 60.0 or sc < 200.0 or sc > 80000.0:
-            return 1e12
-        tot = 0.0
-        for n, sub in subs.items():
-            def cf_fn(t):
-                ts = sign * t / float(n)
-                return np.exp(1j * t * (mu_m - sign * kg * sc) - 0.5 * (ta ** 2) * (t ** 2)) * (1.0 - 1j * sc * ts) ** (-n * kg)
-            p = _eval_density_fft(sub, cf_fn, mu_m, half_width=150000.0, M=1024)
-            tot -= float(np.sum(np.log(p)))
-        return tot
-
-    res1 = optimize.minimize(nll, [mu0, math.log(tau0), math.log(0.9), math.log(11000.0)], method="Nelder-Mead", options={"xatol": 1e-4, "fatol": 1e-5, "maxiter": 2000})
-    res = optimize.minimize(nll, res1.x, method="L-BFGS-B", options={"ftol": 1e-11, "gtol": 1e-6})
-    mu_m, ltau, lk, lsc = res.x
-    ta = math.exp(ltau); kg = math.exp(lk); sc = math.exp(lsc)
-    t_g = np.linspace(1e-6, 0.0045, 4500)
-    cf = np.exp(1j * t_g * (mu_m - sign * kg * sc) - 0.5 * (ta ** 2) * (t_g ** 2)) * (1.0 - 1j * sc * sign * t_g) ** (-kg)
-    p_elig = float(np.clip(0.5 - (1.0 / math.pi) * np.trapezoid(np.imag(np.exp(-1j * t_g * T_CUT) * cf) / t_g, t_g), 1e-6, 1.0 - 1e-6))
-    return GRANT * p_elig
-
-
-def _fit_vg_nfold_fft_mle(n_b, x_bar, T_CUT, GRANT):
-    mu0, tau0, _, _ = _fit_gauss_cos_mle(n_b, x_bar)
-    _, _, k3_w, _, _, _ = _wls_cumulants(n_b, x_bar)
-    sign = 1.0 if k3_w >= 0.0 else -1.0
-    sizes = np.sort(np.unique(n_b))
-    subs = {int(n): x_bar[n_b == n] for n in sizes}
-
-    def nll(th):
-        mu_m, ltau, lsig, th_vg, lnu = th
-        ta = math.exp(ltau); sv = math.exp(lsig); nu = math.exp(lnu)
-        if ta < 100.0 or sv < 500.0 or sv > 35000.0 or nu < 0.05 or nu > 20.0 or abs(th_vg) > 40000.0:
-            return 1e12
-        tot = 0.0
-        for n, sub in subs.items():
-            def cf_fn(t):
-                ts = t / float(n)
-                base = 1.0 - 1j * th_vg * nu * ts + 0.5 * (sv ** 2) * nu * (ts ** 2)
-                return np.exp(1j * t * (mu_m - th_vg) - 0.5 * (ta ** 2) * (t ** 2)) * (base ** (-float(n) / nu))
-            p = _eval_density_fft(sub, cf_fn, mu_m, half_width=150000.0, M=1024)
-            tot -= float(np.sum(np.log(p)))
-        return tot
-
-    res1 = optimize.minimize(
-        nll,
-        [mu0, math.log(tau0), math.log(5500.0), 8000.0 * sign, math.log(1.1)],
-        method="Nelder-Mead",
-        options={"xatol": 1e-4, "fatol": 1e-5, "maxiter": 2000},
+    M_bar = sparse.csr_matrix(
+        (np.full(2 * n_w, 0.5), (np.concatenate([np.arange(n_w), np.arange(n_w)]), np.concatenate([j1, j2]))),
+        shape=(n_w, n_f),
     )
-    res = optimize.minimize(nll, res1.x, method="L-BFGS-B", options={"ftol": 1e-11, "gtol": 1e-6})
-    mu_m, ltau, lsig, th_vg, lnu = res.x
-    ta = math.exp(ltau); sv = math.exp(lsig); nu = math.exp(lnu)
-    t_g = np.linspace(1e-6, 0.0045, 4500)
-    base = 1.0 - 1j * th_vg * nu * t_g + 0.5 * (sv ** 2) * nu * (t_g ** 2)
-    cf = np.exp(1j * t_g * (mu_m - th_vg) - 0.5 * (ta ** 2) * (t_g ** 2)) * (base ** (-1.0 / nu))
-    p_elig = float(np.clip(0.5 - (1.0 / math.pi) * np.trapezoid(np.imag(np.exp(-1j * t_g * T_CUT) * cf) / t_g, t_g), 1e-6, 1.0 - 1e-6))
-    return GRANT * p_elig
-
-
-def _fit_johnsonsu_4cum(mu_m, tau, sd_w, k3_w, k4_w, T_CUT, GRANT):
-    v_tot = tau ** 2 + sd_w ** 2
-    sk_t = k3_w / (v_tot ** 1.5)
-    ek_t = max(1.8 * sk_t ** 2 + 0.5, k4_w / (v_tot ** 2))
-    sign = 1.0 if sk_t >= 0.0 else -1.0
-    def err(th):
-        a, b = th[0], math.exp(th[1])
-        if b < 0.25 or b > 10.0 or abs(a) > 20.0:
-            return 1e9
-        _, _, s_, k_ = stats.johnsonsu.stats(a, b, moments="mvsk")
-        return float((s_ - sk_t) ** 2 + 0.04 * (k_ - ek_t) ** 2)
-    rj = optimize.minimize(err, [-1.2 * sign, math.log(1.3)], method="Nelder-Mead")
-    a_j, b_j = float(rj.x[0]), math.exp(float(rj.x[1]))
-    mj, vj = stats.johnsonsu.stats(a_j, b_j, moments="mv")
-    sc_j = math.sqrt(v_tot / float(vj))
-    loc_j = mu_m - sc_j * float(mj)
-    return GRANT * float(stats.johnsonsu.cdf(T_CUT, a_j, b_j, loc=loc_j, scale=sc_j))
+    Mb_mean = np.asarray(M_bar.mean(axis=0)).ravel()
+    M_gram = (M_bar.T @ M_bar).toarray() / n_w - np.outer(Mb_mean, Mb_mean)
+    w_f = np.bincount(f_all, minlength=n_f) / (2.0 * n_w)
+    F_gram = np.diag(w_f) - np.outer(w_f, w_f)
+    return {
+        "dy": dy, "is_mov": is_mov, "mov_w": mov_w, "D_f": D_f, "GtG": GtG, "GtG_inv": GtG_inv,
+        "psi_hat": psi_hat, "alpha_hat": alpha_hat, "resid_m": resid_m, "resid_all_dy": resid_all_dy,
+        "sig_e2_hat": sig_e2_hat, "M_bar": M_bar, "M_gram": M_gram, "F_gram": F_gram, "f_all": f_all,
+    }
 
 
 def analyze_step2(target_dir, grant_rule):
-    T_CUT = float(grant_rule["income_threshold_eur"])
-    GRANT = float(grant_rule["annual_grant_below_threshold_eur"])
+    t_cut = float(grant_rule["income_threshold_eur"])
+    log_cut = math.log(t_cut)
+    grant = float(grant_rule["annual_grant_below_threshold_eur"])
+
+    def _ent_from_var(mu_a, var_a):
+        sd_a = math.sqrt(max(float(var_a), 1e-6))
+        return grant * float(stats.norm.cdf((log_cut - mu_a) / sd_a))
 
     raw_rows = 0
-    seen = set()
-    blk = {t: {"n_b": [], "x_bar": []} for t in TREASURIES}
-    with open(os.path.join(target_dir, "household_income_survey_blocks_2026.tsv"), encoding="utf-8") as f:
+    seen_p = set()
+    hh_recs = {t: {} for t in TREASURIES}
+    with open(os.path.join(target_dir, "linked_household_employer_panel_2025_2026.tsv"), encoding="utf-8") as f:
         for r in csv.DictReader(f, delimiter="\t"):
             raw_rows += 1
-            bid = r["block_id"]
-            if bid in seen:
+            pid = r["panel_record_id"]
+            if pid in seen_p:
                 continue
-            seen.add(bid)
-            parse_slovenian_or_iso_date(r["release_date"])
+            seen_p.add(pid)
+            parse_slovenian_or_iso_date(r["filing_date"])
             t = r["treasury"]
-            blk[t]["n_b"].append(int(r["households_in_block"]))
-            blk[t]["x_bar"].append(float(r["block_mean_equivalized_income_eur"]))
+            yr = int(r["tax_year"])
+            hh = r["household_id"]
+            emp = r["employer_id"]
+            inc = float(r["annual_equivalized_income_eur"])
+            slot = hh_recs[t].setdefault(hh, {})
+            slot[yr] = (emp, math.log(inc))
 
-    variants = {k: {} for k in [
-        "S2_v01_nig_nfold_fft_mle", "S2_v02_nig_nfold_fft_m2048", "S2_v03_nig_ecf_inversion",
-        "S2_v04_nig_ecf_wide_grid", "S2_v05_nig_cumulant_mom", "S2_v06_nig_small_blocks_le16",
-        "S2_v07_nig_hh_weighted_mle", "S2_v08_nig_trimmed_995", "S2_v09_gamma_nfold_fft_mle",
-        "S2_v10_johnsonsu_4cumulant", "S2_v11_vg_nfold_fft_mle", "S2_v12_nig_reml_tau_fixed",
-    ]}
-    rivals = {k: {} for k in [
-        "naive_block_plugin", "small_blocks_n2", "small_blocks_n4", "gauss_cos_mle",
-        "lognormal_cos", "skewnormal_cos", "lin_extrap_inv_n",
-    ]}
+    vnames = [
+        "S2_v01_kss_leaveout_akm",
+        "S2_v02_andrews_exact_trace_akm",
+        "S2_v03_kss_stayer_sige2_akm",
+        "S2_v04_andrews_hutchinson_mc",
+        "S2_v05_kss_jlt_proj_akm",
+        "S2_v06_split_sample_crossfit",
+        "S2_v07_eb_hetero_var_mle",
+        "S2_v08_kss_trimmed_1pct_akm",
+        "S2_v09_andrews_stayer_mean_akm",
+        "S2_v10_blm_grouped_fe_k14",
+        "S2_v11_kss_stayer_mean_akm",
+        "S2_v12_blm_grouped_fe_k20",
+    ]
+    rnames = [
+        "raw_annual_income_emp",
+        "household_2yr_mean_emp",
+        "stayer_1d_variance_deconv",
+        "akm_plugin_emp",
+        "akm_plugin_norm",
+        "akm_naive_half_sige2",
+        "akm_ridge_shrinkage",
+        "crossed_reml_cov0",
+    ]
+    variants = {k: {} for k in vnames}
+    rivals = {k: {} for k in rnames}
     diag = {
-        "blocks_raw_rows": raw_rows,
-        "blocks_dedup_rows": len(seen),
-        "income_threshold_eur": T_CUT,
-        "statutory_grant_eur": GRANT,
-        "var_vs_inv_n_r2": {},
-        "k3_vs_inv_n2_r2": {},
-        "skew_all": {},
-        "skew_n2": {},
-        "skew_n4": {},
-        "skew_w_est": {},
-        "delta_ll_nig_vs_gauss": {},
-        "fitted_params": {},
-        "bin_tables": {},
+        "panel_raw_rows": raw_rows,
+        "panel_dedup_rows": len(seen_p),
+        "treasury_stats": {},
     }
 
-    for t in TREASURIES:
-        n_b = np.array(blk[t]["n_b"], dtype=np.float64)
-        x_bar = np.array(blk[t]["x_bar"], dtype=np.float64)
+    for t_idx, t in enumerate(TREASURIES):
+        hhs = sorted(hh_recs[t].keys())
+        emp_set = sorted({hh_recs[t][h][yr][0] for h in hhs for yr in (2025, 2026)})
+        emp_idx = {e: i for i, e in enumerate(emp_set)}
+        n_w = len(hhs)
+        n_f = len(emp_set)
+        j1 = np.array([emp_idx[hh_recs[t][h][2025][0]] for h in hhs], dtype=np.int32)
+        j2 = np.array([emp_idx[hh_recs[t][h][2026][0]] for h in hhs], dtype=np.int32)
+        y1 = np.array([hh_recs[t][h][2025][1] for h in hhs], dtype=np.float64)
+        y2 = np.array([hh_recs[t][h][2026][1] for h in hhs], dtype=np.float64)
+        y_all = np.concatenate([y1, y2])
+        nf_red = n_f - 1
 
-        mu_g, tau_g, sd_g, nll_g = _fit_gauss_cos_mle(n_b, x_bar)
-        sd_tot_g = math.hypot(tau_g, sd_g)
-        tau_wls, sd_wls, k3_w, k4_w, r2_var, r2_k3 = _wls_cumulants(n_b, x_bar)
+        n_comp, n_bridges = _count_bridges_and_components(j1, j2, n_f)
+        akm = _solve_akm_core(j1, j2, y1, y2, n_f)
+        dy, is_mov, mov_w = akm["dy"], akm["is_mov"], akm["mov_w"]
+        D_f, GtG, GtG_inv = akm["D_f"], akm["GtG"], akm["GtG_inv"]
+        psi_hat, alpha_hat = akm["psi_hat"], akm["alpha_hat"]
+        resid_m, sig_e2_hat = akm["resid_m"], akm["sig_e2_hat"]
+        M_gram, F_gram, f_all = akm["M_gram"], akm["F_gram"], akm["f_all"]
+        mu_a = float(alpha_hat.mean())
+        var_a_plug = float(np.var(alpha_hat))
+        bias_eps_hom = sig_e2_hat / 2.0 * (1.0 - 1.0 / n_w)
 
-        v01, nll_nig, fp = _fit_nig_nfold_fft_mle(n_b, x_bar, T_CUT, GRANT, M=1024)
-        v02, _, _ = _fit_nig_nfold_fft_mle(n_b, x_bar, T_CUT, GRANT, M=2048)
-        v03 = _fit_nig_ecf(n_b, x_bar, T_CUT, GRANT, t_max=0.00055, n_freq=25)
-        v04 = _fit_nig_ecf(n_b, x_bar, T_CUT, GRANT, t_max=0.00080, n_freq=35)
-        rho_m, dg_m = _nig_params_from_4cumulants(sd_wls, k3_w, k4_w)
-        al_m, be_m, dl_m, ml_m, _ = _nig_params_from_moments(mu_g, sd_wls, rho_m, dg_m)
-        v05 = GRANT * _nig_plus_normal_cdf(T_CUT, al_m, be_m, dl_m, ml_m, tau_wls)
-        m_le16 = n_b <= 16.0
-        v06, _, _ = _fit_nig_nfold_fft_mle(n_b[m_le16], x_bar[m_le16], T_CUT, GRANT, M=1024)
-        v07, _, _ = _fit_nig_nfold_fft_mle(n_b, x_bar, T_CUT, GRANT, M=1024, hh_weight=True)
-        lo_t, hi_t = np.quantile(x_bar, [0.0025, 0.9975])
-        m_tr = (x_bar >= lo_t) & (x_bar <= hi_t)
-        v08, _, _ = _fit_nig_nfold_fft_mle(n_b[m_tr], x_bar[m_tr], T_CUT, GRANT, M=1024)
-        v09 = _fit_gamma_nfold_fft_mle(n_b, x_bar, T_CUT, GRANT)
-        v10 = _fit_johnsonsu_4cum(mu_g, tau_wls, sd_wls, k3_w, k4_w, T_CUT, GRANT)
-        v11 = _fit_vg_nfold_fft_mle(n_b, x_bar, T_CUT, GRANT)
-        v12, _, _ = _fit_nig_nfold_fft_mle(n_b, x_bar, T_CUT, GRANT, M=1024, fix_tau=tau_wls)
+        # V2: Andrews et al. (2008) exact trace correction
+        C_psi_hom = np.zeros((n_f, n_f))
+        C_psi_hom[:nf_red, :nf_red] = 2.0 * sig_e2_hat * GtG_inv
+        bias_psi_hom = float(np.sum(C_psi_hom * M_gram))
+        var_a_andrews = var_a_plug - bias_eps_hom - bias_psi_hom
+        cov_ap_plug = float(np.cov(alpha_hat, 0.5 * (psi_hat[j1] + psi_hat[j2]), ddof=0)[0, 1])
+        variants["S2_v02_andrews_exact_trace_akm"][t] = _ent_from_var(mu_a, var_a_andrews)
 
-        variants["S2_v01_nig_nfold_fft_mle"][t] = v01
-        variants["S2_v02_nig_nfold_fft_m2048"][t] = v02
-        variants["S2_v03_nig_ecf_inversion"][t] = v03
-        variants["S2_v04_nig_ecf_wide_grid"][t] = v04
-        variants["S2_v05_nig_cumulant_mom"][t] = v05
-        variants["S2_v06_nig_small_blocks_le16"][t] = v06
-        variants["S2_v07_nig_hh_weighted_mle"][t] = v07
-        variants["S2_v08_nig_trimmed_995"][t] = v08
-        variants["S2_v09_gamma_nfold_fft_mle"][t] = v09
-        variants["S2_v10_johnsonsu_4cumulant"][t] = v10
-        variants["S2_v11_vg_nfold_fft_mle"][t] = v11
-        variants["S2_v12_nig_reml_tau_fixed"][t] = v12
+        # V1: GOLDEN - Exact Kline-Saggio-Solvsten (2020) Leave-Out KSS estimator
+        D_dense = D_f.toarray()
+        h_mov = np.einsum("ij,jk,ik->i", D_dense, GtG_inv, D_dense)
+        s_dy2_kss = dy[mov_w] * resid_m / (1.0 - h_mov)
+        meat = D_dense.T @ (D_dense * s_dy2_kss[:, None])
+        C_psi_kss = np.zeros((n_f, n_f))
+        C_psi_kss[:nf_red, :nf_red] = GtG_inv @ meat @ GtG_inv
+        s_dy2_all = dy ** 2
+        s_dy2_all[mov_w] = s_dy2_kss
+        bias_eps_kss = float(np.mean(s_dy2_all) / 4.0 * (1.0 - 1.0 / n_w))
+        bias_psi_kss = float(np.sum(C_psi_kss * M_gram))
+        var_a_kss = var_a_plug - bias_eps_kss - bias_psi_kss
+        var_p_plug = float(np.var(psi_hat[f_all]))
+        var_p_kss = float(var_p_plug - np.sum(C_psi_kss * F_gram))
+        cov_ap_kss = cov_ap_plug + bias_psi_kss
+        variants["S2_v01_kss_leaveout_akm"][t] = _ent_from_var(mu_a, var_a_kss)
 
-        # Rivals
-        rivals["naive_block_plugin"][t] = GRANT * float(np.mean(x_bar < T_CUT))
-        rivals["small_blocks_n2"][t] = GRANT * float(np.mean(x_bar[n_b == 2.0] < T_CUT))
-        rivals["small_blocks_n4"][t] = GRANT * float(np.mean(x_bar[n_b == 4.0] < T_CUT))
-        rivals["gauss_cos_mle"][t] = GRANT * float(stats.norm.cdf((T_CUT - mu_g) / sd_tot_g))
-        sig_ln = math.sqrt(math.log(1.0 + (sd_tot_g / max(1000.0, mu_g)) ** 2))
-        mu_ln = math.log(max(1000.0, mu_g)) - 0.5 * sig_ln ** 2
-        rivals["lognormal_cos"][t] = GRANT * float(stats.norm.cdf((math.log(T_CUT) - mu_ln) / sig_ln))
-        sign_sk = 1.0 if k3_w >= 0.0 else -1.0
-        a_sn = 15.0 * sign_sk
-        d_sn = a_sn / math.sqrt(1.0 + a_sn ** 2)
-        sc_sn = sd_tot_g / math.sqrt(1.0 - 2.0 * (d_sn ** 2) / math.pi)
-        loc_sn = mu_g - sc_sn * d_sn * math.sqrt(2.0 / math.pi)
-        rivals["skewnormal_cos"][t] = GRANT * float(stats.skewnorm.cdf(T_CUT, a_sn, loc=loc_sn, scale=sc_sn))
-        sz_u = np.sort(np.unique(n_b))
-        p_n = np.array([float(np.mean(x_bar[n_b == sz] < T_CUT)) for sz in sz_u])
-        sl, ic = np.polyfit(1.0 / sz_u, p_n, 1)
-        rivals["lin_extrap_inv_n"][t] = GRANT * float(np.clip(ic + sl * 1.0, 0.01, 0.99))
+        # V3: KSS leave-out C_psi + stayer-only half-difference sigma_e^2
+        stay = ~is_mov
+        sig_e2_stay = float(np.mean(dy[stay] ** 2) / 2.0)
+        var_a_kss_st = var_a_plug - sig_e2_stay / 2.0 * (1.0 - 1.0 / n_w) - bias_psi_kss
+        variants["S2_v03_kss_stayer_sige2_akm"][t] = _ent_from_var(mu_a, var_a_kss_st)
 
-        btab = []
-        for sz in sz_u:
-            xs = x_bar[n_b == sz]
-            vb = float(np.var(xs, ddof=1))
-            k3s = float(stats.kstat(xs, 3))
-            btab.append({
-                "n_b": int(sz),
-                "inv_n": round(1.0 / float(sz), 5),
-                "inv_n2": round(1.0 / (float(sz) ** 2), 6),
-                "blocks": len(xs),
-                "mean_eur": round(float(np.mean(xs)), 2),
-                "sd_eur": round(math.sqrt(vb), 2),
-                "skew": round(float(stats.skew(xs)), 4),
-                "k3_bn_eur3": round(k3s / 1e9, 4),
-                "block_below_cut_pct": round(100.0 * float(np.mean(xs < T_CUT)), 2),
-            })
+        # V4: Andrews trace via Rademacher Hutchinson MC (120 probes)
+        rng_h = np.random.default_rng(9727 + t_idx)
+        M_red = M_gram[:nf_red, :nf_red]
+        Z_rad = rng_h.choice([-1.0, 1.0], size=(nf_red, 120))
+        GtG_inv_Z = GtG_inv @ Z_rad
+        tr_mc = float(np.mean(np.sum((M_red @ GtG_inv_Z) * Z_rad, axis=0)))
+        var_a_hutch = var_a_plug - bias_eps_hom - 2.0 * sig_e2_hat * tr_mc
+        variants["S2_v04_andrews_hutchinson_mc"][t] = _ent_from_var(mu_a, var_a_hutch)
 
-        diag["var_vs_inv_n_r2"][t] = round(r2_var, 5)
-        diag["k3_vs_inv_n2_r2"][t] = round(r2_k3, 5)
-        diag["skew_all"][t] = round(float(stats.skew(x_bar)), 4)
-        diag["skew_n2"][t] = round(float(stats.skew(x_bar[n_b == 2.0])), 4)
-        diag["skew_n4"][t] = round(float(stats.skew(x_bar[n_b == 4.0])), 4)
-        diag["skew_w_est"][t] = round(float(k3_w / (sd_wls ** 3)), 3)
-        diag["delta_ll_nig_vs_gauss"][t] = round(nll_g - nll_nig, 1)
-        diag["fitted_params"][t] = {
-            "mu_eur": round(fp[0], 2),
-            "tau_eur": round(fp[1], 2),
-            "sd_w_eur": round(fp[2], 2),
-            "sd_tot_eur": round(math.hypot(fp[1], fp[2]), 2),
-            "rho": round(fp[3], 4),
-            "delta_gamma": round(fp[4], 4),
-            "elig_share_pct": round(100.0 * fp[5], 2),
+        # V5: KSS via Johnson-Lindenstrauss random projections (160 projections)
+        L_jl = 160
+        R_jl = rng_h.choice([-1.0, 1.0], size=(n_w, L_jl)) / math.sqrt(L_jl)
+        R_jl -= R_jl.mean(axis=0, keepdims=True)
+        Q_jl = (akm["M_bar"].T @ R_jl)[:nf_red, :]
+        U_jl = GtG_inv @ Q_jl
+        DU_jl = D_dense @ U_jl
+        bias_psi_jlt = float(np.sum((DU_jl ** 2) * s_dy2_kss[:, None]) / n_w)
+        var_a_jlt = var_a_plug - bias_eps_kss - bias_psi_jlt
+        variants["S2_v05_kss_jlt_proj_akm"][t] = _ent_from_var(mu_a, var_a_jlt)
+
+        # V6: Split-sample cross-fitted AKM (8 random 50/50 mover splits via sparse lsqr)
+        var_splits = []
+        for _ in range(8):
+            perm = rng_h.permutation(len(mov_w))
+            half = len(mov_w) // 2
+            m1, m2 = mov_w[perm[:half]], mov_w[perm[half:]]
+            def _fit_half(mh):
+                rows_h = np.concatenate([np.arange(len(mh)), np.arange(len(mh))])
+                cols_h = np.concatenate([j2[mh], j1[mh]])
+                vals_h = np.concatenate([np.ones(len(mh)), -np.ones(len(mh))])
+                Dh = sparse.csr_matrix((vals_h, (rows_h, cols_h)), shape=(len(mh), n_f))
+                ph = _lsqr(Dh, dy[mh], atol=1e-9, btol=1e-9)[0]
+                rows_c = np.concatenate([j1[mh], j2[mh]])
+                cols_c = np.concatenate([j2[mh], j1[mh]])
+                G_adj = sparse.csr_matrix((np.ones(len(rows_c)), (rows_c, cols_c)), shape=(n_f, n_f))
+                _, fl = _cc(G_adj, directed=False)
+                act = (np.bincount(j1[mh], minlength=n_f) + np.bincount(j2[mh], minlength=n_f)) > 0
+                vs, cs = np.unique(fl[act], return_counts=True)
+                mc_id = vs[np.argmax(cs)]
+                return ph, (act & (fl == mc_id))
+            ph1, ok1 = _fit_half(m1)
+            ph2, ok2 = _fit_half(m2)
+            ok_st = stay & ok1[j1] & ok2[j1]
+            a1_st = y1[ok_st] - ph1[j1[ok_st]]
+            a2_st = y2[ok_st] - ph2[j1[ok_st]]
+            var_splits.append(float(np.cov(a1_st, a2_st, ddof=0)[0, 1]))
+        var_a_split = float(np.mean(var_splits))
+        variants["S2_v06_split_sample_crossfit"][t] = _ent_from_var(mu_a, var_a_split)
+
+        # V7: Worker-level heteroskedastic Empirical-Bayes marginal-likelihood deconvolution
+        w_f_vec = np.bincount(f_all, minlength=n_f) / (2.0 * n_w)
+        cw = C_psi_hom @ w_f_vec
+        w_cw = float(w_f_vec @ cw)
+        C_psi_c = C_psi_hom - cw[:, None] - cw[None, :] + w_cw
+        v_i = 0.5 * sig_e2_hat + 0.25 * (C_psi_c[j1, j1] + C_psi_c[j2, j2] + 2.0 * C_psi_c[j1, j2])
+        a_diff2 = (alpha_hat - mu_a) ** 2
+        def _eb_nll(va):
+            tot = np.maximum(va + v_i, 1e-6)
+            return 0.5 * float(np.sum(np.log(tot) + a_diff2 / tot))
+        var_a_eb = float(optimize.minimize_scalar(_eb_nll, bounds=(1e-4, 0.25), method="bounded").x)
+        variants["S2_v07_eb_hetero_var_mle"][t] = _ent_from_var(mu_a, var_a_eb)
+
+        # V8: KSS leave-out with 1% winsorized mover residuals
+        lo_r, hi_r = np.quantile(resid_m, [0.005, 0.995])
+        s_dy2_tr = dy[mov_w] * np.clip(resid_m, lo_r, hi_r) / (1.0 - h_mov)
+        meat_tr = D_dense.T @ (D_dense * s_dy2_tr[:, None])
+        C_psi_tr = np.zeros((n_f, n_f))
+        C_psi_tr[:nf_red, :nf_red] = GtG_inv @ meat_tr @ GtG_inv
+        var_a_tr = var_a_plug - bias_eps_kss - float(np.sum(C_psi_tr * M_gram))
+        variants["S2_v08_kss_trimmed_1pct_akm"][t] = _ent_from_var(mu_a, var_a_tr)
+
+        # V9 & V11: Stayer-anchored mean with Andrews & KSS variance
+        mu_stay = float((0.5 * (y1[stay] + y2[stay]) - psi_hat[j1[stay]]).mean())
+        variants["S2_v09_andrews_stayer_mean_akm"][t] = _ent_from_var(mu_stay, var_a_andrews)
+        variants["S2_v11_kss_stayer_mean_akm"][t] = _ent_from_var(mu_stay, var_a_kss)
+
+        # V10 & V12: Bonhomme-Lamadon-Manresa (2019) Grouped FE (K=14 and K=20)
+        f_q = np.zeros((n_f, 3))
+        order_f = np.argsort(f_all)
+        f_sorted = f_all[order_f]
+        y_sorted = y_all[order_f]
+        splits_f = np.searchsorted(f_sorted, np.arange(n_f + 1))
+        for ff in range(n_f):
+            seg = y_sorted[splits_f[ff]:splits_f[ff + 1]]
+            f_q[ff] = np.quantile(seg, [0.25, 0.50, 0.75])
+        for k_blm, vkey in ((14, "S2_v10_blm_grouped_fe_k14"), (20, "S2_v12_blm_grouped_fe_k20")):
+            km_f = KMeans(n_clusters=k_blm, n_init=5, random_state=0).fit(f_q)
+            g1, g2 = km_f.labels_[j1], km_f.labels_[j2]
+            Dg = np.zeros((n_w, k_blm - 1))
+            for i in range(n_w):
+                if g2[i] < k_blm - 1: Dg[i, g2[i]] += 1.0
+                if g1[i] < k_blm - 1: Dg[i, g1[i]] -= 1.0
+            psi_g = np.append(np.linalg.lstsq(Dg, dy, rcond=None)[0], 0.0)
+            psi_g -= float(psi_g[np.concatenate([g1, g2])].mean())
+            alpha_blm = 0.5 * (y1 + y2) - 0.5 * (psi_g[g1] + psi_g[g2])
+            var_a_blm = float(np.var(alpha_blm) - sig_e2_hat / 2.0)
+            variants[vkey][t] = _ent_from_var(float(alpha_blm.mean()), var_a_blm)
+
+        # ---------- Wrong Rivals ----------
+        rivals["raw_annual_income_emp"][t] = grant * float(np.mean(y_all < log_cut))
+        rivals["household_2yr_mean_emp"][t] = grant * float(np.mean(0.5 * (y1 + y2) < log_cut))
+        var_stay = float(np.cov(y1[stay], y2[stay], ddof=0)[0, 1])
+        rivals["stayer_1d_variance_deconv"][t] = _ent_from_var(float(y_all.mean()), var_stay)
+        rivals["akm_plugin_emp"][t] = grant * float(np.mean(alpha_hat < log_cut))
+        rivals["akm_plugin_norm"][t] = _ent_from_var(mu_a, var_a_plug)
+        rivals["akm_naive_half_sige2"][t] = _ent_from_var(mu_a, var_a_plug - bias_eps_hom)
+        psi_r = np.append(np.linalg.solve(GtG + 2.0 * np.eye(nf_red), D_f.T @ dy[mov_w]), 0.0)
+        psi_r -= float(psi_r[f_all].mean())
+        a_r = 0.5 * (y1 + y2) - 0.5 * (psi_r[j1] + psi_r[j2])
+        rivals["akm_ridge_shrinkage"][t] = _ent_from_var(float(a_r.mean()), float(np.var(a_r)) - bias_eps_hom)
+        var_p_reml = max(0.5 * (float(np.var(dy[mov_w])) - 2.0 * sig_e2_hat), 1e-6)
+        var_a_reml = max(var_stay - var_p_reml, 1e-6)
+        rivals["crossed_reml_cov0"][t] = _ent_from_var(float(y_all.mean()), var_a_reml)
+
+        elig_kss_pct = 100.0 * variants["S2_v01_kss_leaveout_akm"][t] / grant
+        diag["treasury_stats"][t] = {
+            "n_workers": n_w,
+            "n_firms": n_f,
+            "n_movers": int(len(mov_w)),
+            "connected_components": n_comp,
+            "graph_bridges": n_bridges,
+            "max_leverage_h": round(float(h_mov.max()), 4),
+            "mu_alpha_log": round(mu_a, 5),
+            "mu_alpha_eur": round(math.exp(mu_a), 2),
+            "sig_e_hat": round(math.sqrt(sig_e2_hat), 4),
+            "var_a_plug": round(var_a_plug, 5),
+            "sd_a_plug": round(math.sqrt(var_a_plug), 4),
+            "bias_eps_kss": round(bias_eps_kss, 5),
+            "bias_psi_kss": round(bias_psi_kss, 5),
+            "var_a_kss": round(var_a_kss, 5),
+            "sd_a_kss": round(math.sqrt(max(var_a_kss, 1e-6)), 4),
+            "var_a_andrews": round(var_a_andrews, 5),
+            "var_inflation_ratio": round(var_a_plug / max(var_a_kss, 1e-6), 2),
+            "var_p_plug": round(var_p_plug, 5),
+            "var_p_kss": round(var_p_kss, 5),
+            "cov_ap_plug": round(cov_ap_plug, 5),
+            "cov_ap_kss": round(cov_ap_kss, 5),
+            "corr_ap_plug": round(cov_ap_plug / math.sqrt(max(var_a_plug * var_p_plug, 1e-12)), 3),
+            "corr_ap_kss": round(cov_ap_kss / math.sqrt(max(var_a_kss * var_p_kss, 1e-12)), 3),
+            "elig_share_kss_pct": round(elig_kss_pct, 2),
+            "log_inc_modes": _count_kde_modes(y_all)[0],
         }
-        diag["bin_tables"][t] = btab
 
     return variants, rivals, diag
 
 
 # ==============================================================================
-# STEP 3: ActiveOcc_r (%) - Un-Gaussianizable physical-units rank-2 3-view tensor
+# STEP 3: ActiveOcc_r (%) - Non-Gaussian ICA / JADE Blind Source Separation
 # ==============================================================================
-def _npem_binned_3view(R_u, B=8, max_iter=1500, tol=1e-9):
-    D = np.column_stack([np.clip((R_u[:, j] * B).astype(int), 0, B - 1) for j in range(3)])
-    pi_e = 0.72
-    P1 = np.tile(np.linspace(0.5, 1.5, B), (3, 1)); P1 /= P1.sum(1, keepdims=True)
-    P0 = np.tile(np.linspace(1.5, 0.5, B), (3, 1)); P0 /= P0.sum(1, keepdims=True)
-    for _ in range(max_iter):
-        l1 = pi_e * P1[0, D[:, 0]] * P1[1, D[:, 1]] * P1[2, D[:, 2]]
-        l0 = (1.0 - pi_e) * P0[0, D[:, 0]] * P0[1, D[:, 1]] * P0[2, D[:, 2]]
-        g = l1 / np.clip(l1 + l0, 1e-30, None)
-        pi_new = float(np.mean(g))
+def _jade_3d(X):
+    Xc = X - X.mean(axis=0)
+    vals, vecs = np.linalg.eigh(np.cov(Xc.T))
+    W_w = vecs @ np.diag(1.0 / np.sqrt(vals)) @ vecs.T
+    Z = Xc @ W_w.T
+    n, d = Z.shape
+    mats = []
+    for p in range(d):
+        for q in range(p, d):
+            M = np.zeros((d, d))
+            if p == q:
+                M[p, p] = 1.0
+            else:
+                M[p, q] = M[q, p] = 1.0 / math.sqrt(2.0)
+            qform = np.einsum("ni,ij,nj->n", Z, M, Z)
+            C = (Z.T * qform) @ Z / n - np.trace(M) * np.eye(d) - 2.0 * M
+            mats.append(C)
+    V = np.eye(d)
+    for _ in range(60):
+        for p in range(d):
+            for q in range(p + 1, d):
+                g1 = np.array([M[p, p] - M[q, q] for M in mats])
+                g2 = np.array([M[p, q] + M[q, p] for M in mats])
+                G = np.array([[np.dot(g1, g1), np.dot(g1, g2)], [np.dot(g1, g2), np.dot(g2, g2)]])
+                _, ev = np.linalg.eigh(G)
+                v = ev[:, 1]
+                if v[0] < 0:
+                    v = -v
+                r = math.hypot(float(v[0]), float(v[1]))
+                c = math.sqrt((1.0 + float(v[0]) / r) / 2.0)
+                s = (float(v[1]) / r) / (2.0 * c) if c > 1e-12 else 0.0
+                R = np.eye(d)
+                R[p, p] = c; R[q, q] = c; R[p, q] = -s; R[q, p] = s
+                mats = [R.T @ M @ R for M in mats]
+                V = V @ R
+    return Z @ V, np.linalg.inv(V.T @ W_w)
+
+
+def _rot_so3(angles):
+    a, b, c = angles
+    ca, sa = math.cos(a), math.sin(a)
+    cb, sb = math.cos(b), math.sin(b)
+    cc, sc = math.cos(c), math.sin(c)
+    R1 = np.array([[ca, -sa, 0.0], [sa, ca, 0.0], [0.0, 0.0, 1.0]])
+    R2 = np.array([[cb, 0.0, sb], [0.0, 1.0, 0.0], [-sb, 0.0, cb]])
+    R3 = np.array([[1.0, 0.0, 0.0], [0.0, cc, -sc], [0.0, sc, cc]])
+    return R1 @ R2 @ R3
+
+
+def _min_mi_ica_3d(X):
+    Xc = X - X.mean(axis=0)
+    vals, vecs = np.linalg.eigh(np.cov(Xc.T))
+    W_w = vecs @ np.diag(1.0 / np.sqrt(vals)) @ vecs.T
+    Z = Xc @ W_w.T
+    Zs = Z[::3]
+    m = 45
+    def _vasicek_sum(angles):
+        R = _rot_so3(angles)
+        Y = Zs @ R
+        ent = 0.0
         for j in range(3):
-            P1[j] = np.bincount(D[:, j], weights=g, minlength=B) + 1e-6; P1[j] /= P1[j].sum()
-            P0[j] = np.bincount(D[:, j], weights=1.0 - g, minlength=B) + 1e-6; P0[j] /= P0[j].sum()
-        if abs(pi_new - pi_e) < tol:
-            pi_e = pi_new
-            break
-        pi_e = pi_new
-    m1 = sum(float(np.dot(P1[j], np.arange(B))) for j in range(3))
-    m0 = sum(float(np.dot(P0[j], np.arange(B))) for j in range(3))
-    return 100.0 * (pi_e if m1 >= m0 else (1.0 - pi_e))
+            ys = np.sort(Y[:, j])
+            ent += float(np.mean(np.log(np.maximum(ys[m:] - ys[:-m], 1e-12))))
+        return ent
+    best_x, best_val = None, 1e18
+    rng_m = np.random.default_rng(19)
+    for k in range(5):
+        x0 = np.zeros(3) if k == 0 else rng_m.uniform(-math.pi / 2, math.pi / 2, size=3)
+        res = optimize.minimize(_vasicek_sum, x0, method="Powell", options={"xtol": 1e-3, "ftol": 1e-4, "maxiter": 100})
+        if res.fun < best_val:
+            best_val = res.fun
+            best_x = res.x
+    R_opt = _rot_so3(best_x)
+    return Z @ R_opt, np.linalg.inv(R_opt.T @ W_w)
 
 
-def _spectral_svd_3view(R_u, B=8):
-    N = len(R_u)
-    d1 = np.clip((R_u[:, 0] * B).astype(int), 0, B - 1)
-    d2 = np.clip((R_u[:, 1] * B).astype(int), 0, B - 1)
-    u3 = R_u[:, 2]
-    M12 = np.zeros((B, B)); M12_u3 = np.zeros((B, B))
-    np.add.at(M12, (d1, d2), 1.0 / N)
-    np.add.at(M12_u3, (d1, d2), u3 / N)
-    U, s, Vt = np.linalg.svd(M12, full_matrices=False)
-    U2, s2, V2 = U[:, :2], s[:2], Vt[:2, :].T
-    A = np.diag(1.0 / s2) @ U2.T @ M12_u3 @ V2
-    evals, evecs = np.linalg.eig(A)
-    evals, evecs = np.real(evals), np.real(evecs)
-    Q = U2 @ np.diag(s2) @ evecs
-    P_cols = Q / Q.sum(axis=0, keepdims=True)
-    w = np.linalg.lstsq(P_cols, M12.sum(axis=1), rcond=None)[0]
-    return 100.0 * float(np.clip(w[int(np.argmax(evals))], 0.01, 0.99)), s[:4]
-
-
-def _mom3_3view(M):
-    Mc = M - M.mean(axis=0, keepdims=True)
-    c12 = float(np.mean(Mc[:, 0] * Mc[:, 1]))
-    c13 = float(np.mean(Mc[:, 0] * Mc[:, 2]))
-    c23 = float(np.mean(Mc[:, 1] * Mc[:, 2]))
-    m123 = float(np.mean(Mc[:, 0] * Mc[:, 1] * Mc[:, 2]))
-    kap = m123 / math.sqrt(max(1e-18, abs(c12 * c13 * c23)))
-    return 100.0 * 0.5 * (1.0 - kap / math.sqrt(kap ** 2 + 4.0)), kap
-
-
-def _benaglia_kde_npem(R_u, n_grid=60, bw=0.015, max_iter=1200, tol=1e-9):
-    grid = np.linspace(0.01, 0.99, n_grid)
-    idx_g = np.clip((R_u * (n_grid - 1)).round().astype(int), 0, n_grid - 1)
-    K_mat = (
-        np.exp(-0.5 * ((grid[:, None] - grid[None, :]) / bw) ** 2)
-        + np.exp(-0.5 * ((grid[:, None] + grid[None, :]) / bw) ** 2)
-        + np.exp(-0.5 * ((2.0 - grid[:, None] - grid[None, :]) / bw) ** 2)
-    )
-    K_mat /= K_mat.sum(axis=0, keepdims=True)
-    pi_e = 0.72
-    f1 = np.tile(np.linspace(0.5, 1.5, n_grid), (3, 1)); f1 /= f1.sum(1, keepdims=True)
-    f0 = np.tile(np.linspace(1.5, 0.5, n_grid), (3, 1)); f0 /= f0.sum(1, keepdims=True)
-    for _ in range(max_iter):
-        l1 = pi_e * f1[0, idx_g[:, 0]] * f1[1, idx_g[:, 1]] * f1[2, idx_g[:, 2]]
-        l0 = (1.0 - pi_e) * f0[0, idx_g[:, 0]] * f0[1, idx_g[:, 1]] * f0[2, idx_g[:, 2]]
-        g = l1 / np.clip(l1 + l0, 1e-30, None)
-        pi_new = float(np.mean(g))
-        for j in range(3):
-            w1 = np.bincount(idx_g[:, j], weights=g, minlength=n_grid) + 1e-6
-            w0 = np.bincount(idx_g[:, j], weights=1.0 - g, minlength=n_grid) + 1e-6
-            f1[j] = K_mat @ w1; f1[j] /= f1[j].sum()
-            f0[j] = K_mat @ w0; f0[j] /= f0[j].sum()
-        if abs(pi_new - pi_e) < tol:
-            pi_e = pi_new
-            break
-        pi_e = pi_new
-    m1 = sum(float(np.dot(f1[j], grid)) for j in range(3))
-    m0 = sum(float(np.dot(f0[j], grid)) for j in range(3))
-    return 100.0 * (pi_e if m1 >= m0 else (1.0 - pi_e))
-
-
-def _bernstein_npem_3view(R_u, deg=24, max_iter=600, tol=1e-8):
-    ks = np.arange(deg + 1)
-    comb = special.comb(deg, ks) * (deg + 1.0)
-    B_views = []
+def _extract_occupancy_from_ica(S_hat, A_hat):
+    best = None
+    ll_ica = len(S_hat) * math.log(abs(float(np.linalg.det(np.linalg.inv(A_hat)))))
+    comp_modes = []
     for j in range(3):
-        u = np.clip(R_u[:, j], 1e-5, 1.0 - 1e-5)[:, None]
-        B_views.append(comb[None, :] * (u ** ks[None, :]) * ((1.0 - u) ** (deg - ks[None, :])))
-    pi_e = 0.72
-    w1 = np.tile(np.linspace(0.5, 1.5, deg + 1), (3, 1)); w1 /= w1.sum(1, keepdims=True)
-    w0 = np.tile(np.linspace(1.5, 0.5, deg + 1), (3, 1)); w0 /= w0.sum(1, keepdims=True)
-    for _ in range(max_iter):
-        f1 = [B_views[j] @ w1[j] for j in range(3)]
-        f0 = [B_views[j] @ w0[j] for j in range(3)]
-        l1 = pi_e * f1[0] * f1[1] * f1[2]
-        l0 = (1.0 - pi_e) * f0[0] * f0[1] * f0[2]
-        g = l1 / np.clip(l1 + l0, 1e-30, None)
-        pi_new = float(np.mean(g))
+        col = A_hat[:, j]
+        sgn = 1.0 if float(col.sum()) >= 0 else -1.0
+        col_o = col * sgn
+        c = S_hat[:, j] * sgn
+        c_std = (c - c.mean()) / c.std()
+        n_pks, g, vals_g, pks = _count_kde_modes(c_std)
+        comp_modes.append(n_pks)
+        g_raw = np.linspace(float(c.min()) - 0.1, float(c.max()) + 0.1, 400)
+        d_raw = np.maximum(stats.gaussian_kde(c)(g_raw), 1e-300)
+        ll_ica += float(np.sum(np.log(np.interp(c, g_raw, d_raw))))
+        gm1 = GaussianMixture(n_components=2, n_init=5, random_state=0).fit(c_std.reshape(-1, 1))
+        hi = int(np.argmax(gm1.means_.ravel()))
+        sep = abs(float(gm1.means_[0, 0] - gm1.means_[1, 0])) / math.sqrt(
+            0.5 * float(gm1.covariances_[0, 0, 0] + gm1.covariances_[1, 0, 0])
+        )
+        if len(pks) == 2:
+            v_idx = pks[0] + int(np.argmin(vals_g[pks[0]:pks[1]]))
+            pi_valley = float(np.mean(c_std > g[v_idx]))
+        else:
+            pi_valley = float(gm1.weights_[hi])
+        hc, edges = np.histogram(c_std, bins=200)
+        p_h = hc / hc.sum()
+        mids = 0.5 * (edges[:-1] + edges[1:])
+        w0 = np.cumsum(p_h)
+        w1 = 1.0 - w0
+        mu_tot = float(np.sum(p_h * mids))
+        mu0 = np.cumsum(p_h * mids) / np.maximum(w0, 1e-12)
+        mu1 = (mu_tot - np.cumsum(p_h * mids)) / np.maximum(w1, 1e-12)
+        thr_otsu = float(mids[int(np.argmax(w0 * w1 * (mu0 - mu1) ** 2))])
+        pi_otsu = float(np.mean(c_std > thr_otsu))
+
+        all_pos = bool(np.all(col_o > 0))
+        score = (10.0 if (n_pks == 2 and all_pos) else 0.0) + sep
+        if best is None or score > best["score"]:
+            best = {
+                "score": score, "sep": sep, "peaks": n_pks,
+                "pi_gmm": float(gm1.weights_[hi]), "pi_valley": pi_valley, "pi_otsu": pi_otsu,
+                "dir": (col_o / np.linalg.norm(col_o)).tolist(), "all_pos": all_pos,
+            }
+    best["ll_ica"] = ll_ica
+    best["comp_modes"] = sorted(comp_modes)
+    return best
+
+
+def _discrete_lca_24bin(X_log):
+    N = len(X_log)
+    B = 24
+    Xq = np.column_stack([np.minimum(B - 1, (stats.rankdata(X_log[:, j]) - 1) * B // N).astype(int) for j in range(3)])
+    pi = 0.72
+    P = np.zeros((2, 3, B))
+    grid = np.linspace(0.5, 1.5, B)
+    P[1] = grid / grid.sum()
+    P[0] = grid[::-1] / grid.sum()
+    for _ in range(100):
+        ll1 = math.log(pi + 1e-12) + sum(np.log(P[1, j, Xq[:, j]] + 1e-12) for j in range(3))
+        ll0 = math.log(1.0 - pi + 1e-12) + sum(np.log(P[0, j, Xq[:, j]] + 1e-12) for j in range(3))
+        m = np.maximum(ll1, ll0)
+        r = np.exp(ll1 - m) / (np.exp(ll1 - m) + np.exp(ll0 - m))
+        pi_new = float(r.mean())
         for j in range(3):
-            r1 = (g / np.clip(f1[j], 1e-30, None)) @ B_views[j]
-            w1[j] = np.maximum(w1[j] * r1, 1e-12); w1[j] /= w1[j].sum()
-            r0 = ((1.0 - g) / np.clip(f0[j], 1e-30, None)) @ B_views[j]
-            w0[j] = np.maximum(w0[j] * r0, 1e-12); w0[j] /= w0[j].sum()
-        if abs(pi_new - pi_e) < tol:
-            pi_e = pi_new
+            P[1, j] = (np.bincount(Xq[:, j], weights=r, minlength=B) + 1e-6) / (r.sum() + B * 1e-6)
+            P[0, j] = (np.bincount(Xq[:, j], weights=1.0 - r, minlength=B) + 1e-6) / ((1.0 - r).sum() + B * 1e-6)
+        if abs(pi_new - pi) < 1e-8:
             break
-        pi_e = pi_new
-    m1 = sum(float(np.dot(w1[j], (ks + 1.0) / (deg + 2.0))) for j in range(3))
-    m0 = sum(float(np.dot(w0[j], (ks + 1.0) / (deg + 2.0))) for j in range(3))
-    return 100.0 * (pi_e if m1 >= m0 else (1.0 - pi_e))
+        pi = pi_new
+    return pi, r
 
 
 def analyze_step3(target_dir):
     conn = sqlite3.connect(os.path.join(target_dir, "municipal_meter_registry_2026.sqlite"))
-    cur = conn.cursor()
-    cur.execute("""
-        SELECT m.meter_id, m.dwelling_id, d.treasury, m.utility_system
-        FROM meters m
-        JOIN dwellings d ON m.dwelling_id = d.dwelling_id
-    """)
-    meter_map = {mid: (did, tr_name, usys) for mid, did, tr_name, usys in cur.fetchall()}
-    cur.execute("SELECT COUNT(*) FROM dwellings;")
-    n_dwellings_db = int(cur.fetchone()[0])
-    cur.execute("SELECT COUNT(*) FROM utility_operators;")
-    n_operators_db = int(cur.fetchone()[0])
+    meter_map = {}
+    for mid, did, tr_name, usys in conn.execute(
+        "SELECT m.meter_id, m.dwelling_id, d.treasury, m.utility_system "
+        "FROM meters m JOIN dwellings d ON m.dwelling_id = d.dwelling_id"
+    ):
+        meter_map[mid] = (did, tr_name, usys)
+    n_dwellings_db = conn.execute("SELECT COUNT(*) FROM dwellings").fetchone()[0]
+    n_operators_db = conn.execute("SELECT COUNT(*) FROM utility_operators").fetchone()[0]
     conn.close()
 
     sys_idx = {"WATER_SUPPLY": 0, "DISTRICT_HEATING": 1, "ELECTRIC_GRID": 2}
@@ -930,87 +938,124 @@ def analyze_step3(target_dir):
                 dw_vals[tr_name][did] = slot
             slot[sys_idx[usys]] = float(r["annual_consumption_value"])
 
-    variants = {k: {} for k in [
-        "S3_v01_np3v_bin8_em", "S3_v02_np3v_bin5_em", "S3_v03_np3v_bin6_em",
-        "S3_v04_np3v_bin10_em", "S3_v05_np3v_bin12_em", "S3_v06_np3v_bin16_em",
-        "S3_v07_spectral_svd_b8", "S3_v08_spectral_svd_b6", "S3_v09_benaglia_kde_npem",
-        "S3_v10_bernstein_npem", "S3_v11_mom3_rank_exact", "S3_v12_lazarsfeld_q50",
-    ]}
-    rivals = {k: {} for k in [
-        "kmeans_2", "gmm_2_raw_diag", "gmm_2_log_diag", "gmm_2_log_full",
-        "gmm_2_boxcox_diag", "gmm_2_yeojohnson_diag", "gmm_2_yeojohnson_full",
-        "gmm_2_quantile_normal_diag", "gmm_2_quantile_normal_full",
-        "gmm_3_log_diag", "gmm_4_log_diag", "any_nonzero_naive",
-    ]}
+    vnames = [
+        "S3_v01_fastica_logcosh_gmm",
+        "S3_v02_fastica_exp_gmm",
+        "S3_v03_fastica_cube_gmm",
+        "S3_v04_jade_4th_cumulant_gmm",
+        "S3_v05_fastica_logcosh_kde_valley",
+        "S3_v06_jade_kde_valley",
+        "S3_v07_fastica_logcosh_otsu",
+        "S3_v08_fastica_deflation_gmm",
+        "S3_v09_fastica_trimmed_1pct_gmm",
+        "S3_v10_radical_min_mi_gmm",
+        "S3_v11_fastica_exp_kde_valley",
+        "S3_v12_fastica_cube_otsu",
+    ]
+    rnames = [
+        "kmeans_2_log",
+        "gmm_2_raw_diag",
+        "gmm_2_log_diag",
+        "gmm_2_log_full",
+        "gmm_2_log_tied",
+        "gmm_3_log_full",
+        "gmm_4_log_full",
+        "gmm_2_yeojohnson_full",
+        "gmm_2_quantile_normal_full",
+        "pca_whitened_gmm_diag",
+        "discrete_lca_24bin_v7",
+        "any_nonzero_naive",
+    ]
+    variants = {k: {} for k in vnames}
+    rivals = {k: {} for k in rnames}
     diag = {
         "meters_raw_rows": raw_rows,
         "meters_dedup_rows": len(seen_r),
         "dwellings_db": n_dwellings_db,
         "operators_db": n_operators_db,
-        "svd_singular_values": {},
-        "svd_s2_over_s3": {},
-        "rank_kappa_m123": {},
-        "modes_raw": {},
-        "modes_log": {},
-        "marginal_means": {},
-        "marginal_skewness": {},
+        "treasury_stats": {},
     }
 
     for t in TREASURIES:
         keys = sorted(dw_vals[t].keys())
-        X = np.array([dw_vals[t][k] for k in keys], dtype=np.float64)
-        lX = np.log(X)
-        N = len(X)
-        R_u = np.column_stack([stats.rankdata(X[:, j]) / (N + 1.0) for j in range(3)])
+        X_phys = np.array([dw_vals[t][k] for k in keys], dtype=np.float64)
+        X_log = np.log(X_phys)
 
-        variants["S3_v01_np3v_bin8_em"][t] = _npem_binned_3view(R_u, 8)
-        variants["S3_v02_np3v_bin5_em"][t] = _npem_binned_3view(R_u, 5)
-        variants["S3_v03_np3v_bin6_em"][t] = _npem_binned_3view(R_u, 6)
-        variants["S3_v04_np3v_bin10_em"][t] = _npem_binned_3view(R_u, 10)
-        variants["S3_v05_np3v_bin12_em"][t] = _npem_binned_3view(R_u, 12)
-        variants["S3_v06_np3v_bin16_em"][t] = _npem_binned_3view(R_u, 16)
-        sv8, svals = _spectral_svd_3view(R_u, 8)
-        sv6, _ = _spectral_svd_3view(R_u, 6)
-        variants["S3_v07_spectral_svd_b8"][t] = sv8
-        variants["S3_v08_spectral_svd_b6"][t] = sv6
-        variants["S3_v09_benaglia_kde_npem"][t] = _benaglia_kde_npem(R_u, n_grid=60, bw=0.015)
-        variants["S3_v10_bernstein_npem"][t] = _bernstein_npem_3view(R_u, deg=24)
-        m3r, kap_r = _mom3_3view(R_u)
-        m3q, _ = _mom3_3view((R_u > 0.50).astype(np.float64))
-        variants["S3_v11_mom3_rank_exact"][t] = m3r
-        variants["S3_v12_lazarsfeld_q50"][t] = m3q
+        marg_modes_log = [_count_kde_modes(X_log[:, j])[0] for j in range(3)]
+        marg_modes_raw = [_count_kde_modes(X_phys[:, j])[0] for j in range(3)]
 
-        Xs = (X - X.mean(0)) / X.std(0)
-        lXs = (lX - lX.mean(0)) / lX.std(0)
-        def _hi_w(feat, cov="diag"):
-            g = GaussianMixture(2, covariance_type=cov, n_init=3, random_state=0).fit(feat)
-            return 100.0 * float(g.weights_[int(np.argmax(g.means_.sum(axis=1)))])
-        km_lbl = KMeans(2, random_state=0, n_init=10).fit_predict(lXs)
-        rivals["kmeans_2"][t] = 100.0 * float(np.mean(km_lbl == (1 if lXs[km_lbl == 1].mean() > lXs[km_lbl == 0].mean() else 0)))
-        rivals["gmm_2_raw_diag"][t] = _hi_w(Xs, "diag")
-        rivals["gmm_2_log_diag"][t] = _hi_w(lX, "diag")
-        rivals["gmm_2_log_full"][t] = _hi_w(lX, "full")
-        Xbc = PowerTransformer(method="box-cox").fit_transform(X)
-        rivals["gmm_2_boxcox_diag"][t] = _hi_w(Xbc, "diag")
-        Xyj = PowerTransformer(method="yeo-johnson").fit_transform(X)
-        rivals["gmm_2_yeojohnson_diag"][t] = _hi_w(Xyj, "diag")
-        rivals["gmm_2_yeojohnson_full"][t] = _hi_w(Xyj, "full")
-        Xqt = QuantileTransformer(output_distribution="normal", random_state=0).fit_transform(X)
-        rivals["gmm_2_quantile_normal_diag"][t] = _hi_w(Xqt, "diag")
-        rivals["gmm_2_quantile_normal_full"][t] = _hi_w(Xqt, "full")
-        for K, rkey in ((3, "gmm_3_log_diag"), (4, "gmm_4_log_diag")):
-            g = GaussianMixture(K, covariance_type="diag", n_init=3, random_state=0).fit(lX)
-            w_ord = g.weights_[np.argsort(g.means_.sum(axis=1))]
-            rivals[rkey][t] = 100.0 * float(1.0 - w_ord[0])
-        rivals["any_nonzero_naive"][t] = 100.0 * float(np.mean((X[:, 0] > 0.0) & (X[:, 1] > 0.0) & (X[:, 2] > 0.0)))
+        ica_lc = FastICA(n_components=3, fun="logcosh", random_state=0, max_iter=1500)
+        res_lc = _extract_occupancy_from_ica(ica_lc.fit_transform(X_log), ica_lc.mixing_)
+        ica_ex = FastICA(n_components=3, fun="exp", random_state=0, max_iter=1500)
+        res_ex = _extract_occupancy_from_ica(ica_ex.fit_transform(X_log), ica_ex.mixing_)
+        ica_cu = FastICA(n_components=3, fun="cube", random_state=0, max_iter=1500)
+        res_cu = _extract_occupancy_from_ica(ica_cu.fit_transform(X_log), ica_cu.mixing_)
+        Sj, Aj = _jade_3d(X_log)
+        res_jd = _extract_occupancy_from_ica(Sj, Aj)
+        ica_df = FastICA(n_components=3, algorithm="deflation", fun="logcosh", random_state=1, max_iter=1500)
+        res_df = _extract_occupancy_from_ica(ica_df.fit_transform(X_log), ica_df.mixing_)
+        lo_x, hi_x = np.quantile(X_log, [0.005, 0.995], axis=0)
+        ica_tr = FastICA(n_components=3, fun="logcosh", random_state=0, max_iter=1500)
+        res_tr = _extract_occupancy_from_ica(ica_tr.fit_transform(np.clip(X_log, lo_x, hi_x)), ica_tr.mixing_)
+        Sm, Am = _min_mi_ica_3d(X_log)
+        res_mi = _extract_occupancy_from_ica(Sm, Am)
 
-        diag["svd_singular_values"][t] = [round(float(x), 5) for x in svals]
-        diag["svd_s2_over_s3"][t] = round(float(svals[1] / max(1e-9, svals[2])), 2)
-        diag["rank_kappa_m123"][t] = round(float(kap_r), 4)
-        diag["modes_raw"][t] = [_count_modes(X[:, j]) for j in range(3)]
-        diag["modes_log"][t] = [_count_modes(lX[:, j]) for j in range(3)]
-        diag["marginal_means"][t] = [round(float(X[:, j].mean()), 2) for j in range(3)]
-        diag["marginal_skewness"][t] = [round(float(stats.skew(X[:, j])), 3) for j in range(3)]
+        variants["S3_v01_fastica_logcosh_gmm"][t] = 100.0 * res_lc["pi_gmm"]
+        variants["S3_v02_fastica_exp_gmm"][t] = 100.0 * res_ex["pi_gmm"]
+        variants["S3_v03_fastica_cube_gmm"][t] = 100.0 * res_cu["pi_gmm"]
+        variants["S3_v04_jade_4th_cumulant_gmm"][t] = 100.0 * res_jd["pi_gmm"]
+        variants["S3_v05_fastica_logcosh_kde_valley"][t] = 100.0 * res_lc["pi_valley"]
+        variants["S3_v06_jade_kde_valley"][t] = 100.0 * res_jd["pi_valley"]
+        variants["S3_v07_fastica_logcosh_otsu"][t] = 100.0 * res_lc["pi_otsu"]
+        variants["S3_v08_fastica_deflation_gmm"][t] = 100.0 * res_df["pi_gmm"]
+        variants["S3_v09_fastica_trimmed_1pct_gmm"][t] = 100.0 * res_tr["pi_gmm"]
+        variants["S3_v10_radical_min_mi_gmm"][t] = 100.0 * res_mi["pi_gmm"]
+        variants["S3_v11_fastica_exp_kde_valley"][t] = 100.0 * res_ex["pi_valley"]
+        variants["S3_v12_fastica_cube_otsu"][t] = 100.0 * res_cu["pi_otsu"]
+
+        # ---------- Wrong Rivals ----------
+        km = KMeans(n_clusters=2, n_init=8, random_state=0).fit(X_log)
+        hi_km = int(np.argmax(km.cluster_centers_.sum(axis=1)))
+        rivals["kmeans_2_log"][t] = 100.0 * float(np.mean(km.labels_ == hi_km))
+
+        def _gmm_hi(Xd, k=2, cov="full"):
+            gm = GaussianMixture(n_components=k, covariance_type=cov, n_init=5, random_state=0).fit(Xd)
+            hi = int(np.argmax(gm.means_.sum(axis=1)))
+            return 100.0 * float(gm.weights_[hi]), float(gm.score(Xd) * len(Xd))
+
+        rivals["gmm_2_raw_diag"][t], _ = _gmm_hi(X_phys, 2, "diag")
+        rivals["gmm_2_log_diag"][t], _ = _gmm_hi(X_log, 2, "diag")
+        rivals["gmm_2_log_full"][t], ll_gmm_full = _gmm_hi(X_log, 2, "full")
+        rivals["gmm_2_log_tied"][t], _ = _gmm_hi(X_log, 2, "tied")
+        rivals["gmm_3_log_full"][t], ll_gmm3_full = _gmm_hi(X_log, 3, "full")
+        rivals["gmm_4_log_full"][t], _ = _gmm_hi(X_log, 4, "full")
+        X_yj = PowerTransformer(method="yeo-johnson").fit_transform(X_phys)
+        rivals["gmm_2_yeojohnson_full"][t], _ = _gmm_hi(X_yj, 2, "full")
+        X_qt = QuantileTransformer(output_distribution="normal", random_state=0).fit_transform(X_phys)
+        rivals["gmm_2_quantile_normal_full"][t], _ = _gmm_hi(X_qt, 2, "full")
+        X_pw = PCA(n_components=3, whiten=True).fit_transform(X_log)
+        gm_pw = GaussianMixture(n_components=2, covariance_type="diag", n_init=5, random_state=0).fit(X_pw)
+        rivals["pca_whitened_gmm_diag"][t] = 100.0 * float(gm_pw.weights_[int(np.argmax(gm_pw.means_.sum(axis=1)))])
+
+        pi_lca, r_lca = _discrete_lca_24bin(X_log)
+        rivals["discrete_lca_24bin_v7"][t] = 100.0 * pi_lca
+        z_lca = r_lca > 0.5
+        corr_wh_in_lca = float(np.corrcoef(X_log[z_lca, 0], X_log[z_lca, 1])[0, 1])
+        rivals["any_nonzero_naive"][t] = 100.0 * float(np.mean(np.all(X_phys > 0.0, axis=1)))
+
+        diag["treasury_stats"][t] = {
+            "marg_modes_log": marg_modes_log,
+            "marg_modes_raw": marg_modes_raw,
+            "ica_comp_modes": res_lc["comp_modes"],
+            "ica_sep_sigma": round(res_lc["sep"], 2),
+            "ica_occ_dir": [round(x, 3) for x in res_lc["dir"]],
+            "ll_ica_kde": round(res_lc["ll_ica"], 1),
+            "ll_gmm2_full": round(ll_gmm_full, 1),
+            "ll_gmm3_full": round(ll_gmm3_full, 1),
+            "delta_ll_ica_vs_gmm2": round(res_lc["ll_ica"] - ll_gmm_full, 1),
+            "corr_wh_within_lca": round(corr_wh_in_lca, 3),
+            "marginal_means": [round(float(X_phys[:, j].mean()), 2) for j in range(3)],
+        }
 
     return variants, rivals, diag
 
@@ -1022,8 +1067,8 @@ def run_full_analysis(target_dir):
     v3, r3, d3 = analyze_step3(target_dir)
 
     g1 = v1["S1_v01_arm_gauss_em"]
-    g2 = v2["S2_v01_nig_nfold_fft_mle"]
-    g3 = v3["S3_v01_np3v_bin8_em"]
+    g2 = v2["S2_v01_kss_leaveout_akm"]
+    g3 = v3["S3_v01_fastica_logcosh_gmm"]
 
     def _eval(p1, e2, o3):
         out = {}
@@ -1078,31 +1123,32 @@ def run_full_analysis(target_dir):
         golden[t]["variant_eligible_max_k"] = round(elig_max[t], 2)
 
     scenario_defs = {
-        "all_v6_frontier_pipeline": (r1["arm_disc_logit_2025"], r2["gauss_cos_mle"], r3["gmm_2_log_diag"]),
-        "reflex_naive_pipeline": (r1["hist_2425_audit_mean"], r2["naive_block_plugin"], r3["gmm_2_raw_diag"]),
+        "all_frontier_pipeline": (r1["arm_disc_logit_2025"], r2["akm_plugin_norm"], r3["discrete_lca_24bin_v7"]),
+        "reflex_naive_pipeline": (r1["hist_2425_audit_mean"], r2["raw_annual_income_emp"], r3["gmm_2_log_full"]),
         "drop_s1_pooled_logit": (r1["pooled_logit_raw"], g2, g3),
-        "drop_s1_v6_2025_logit": (r1["arm_disc_logit_2025"], g2, g3),
+        "drop_s1_v7_2025_logit": (r1["arm_disc_logit_2025"], g2, g3),
         "drop_s1_arm_disc_pooled": (r1["arm_disc_logit_pooled"], g2, g3),
         "drop_s1_v5_year_extrap": (r1["arm_disc_year_extrap"], g2, g3),
         "drop_s1_pooled_em": (r1["pooled_saerens_em"], g2, g3),
-        "drop_s2_naive_plugin": (g1, r2["naive_block_plugin"], g3),
-        "drop_s2_small_n2": (g1, r2["small_blocks_n2"], g3),
-        "drop_s2_small_n4": (g1, r2["small_blocks_n4"], g3),
-        "drop_s2_v6_gauss_cos": (g1, r2["gauss_cos_mle"], g3),
-        "drop_s2_v6_lognormal_cos": (g1, r2["lognormal_cos"], g3),
-        "drop_s2_skewnormal_cos": (g1, r2["skewnormal_cos"], g3),
-        "drop_s2_lin_inv_n": (g1, r2["lin_extrap_inv_n"], g3),
-        "drop_s3_kmeans": (g1, g2, r3["kmeans_2"]),
+        "drop_s2_raw_annual": (g1, r2["raw_annual_income_emp"], g3),
+        "drop_s2_hh_2yr_mean": (g1, r2["household_2yr_mean_emp"], g3),
+        "drop_s2_stayer_1d_deconv": (g1, r2["stayer_1d_variance_deconv"], g3),
+        "drop_s2_akm_plugin_emp": (g1, r2["akm_plugin_emp"], g3),
+        "drop_s2_akm_plugin_norm": (g1, r2["akm_plugin_norm"], g3),
+        "drop_s2_akm_naive_half_sige2": (g1, r2["akm_naive_half_sige2"], g3),
+        "drop_s2_akm_ridge": (g1, r2["akm_ridge_shrinkage"], g3),
+        "drop_s2_crossed_reml_cov0": (g1, r2["crossed_reml_cov0"], g3),
+        "drop_s3_kmeans_log": (g1, g2, r3["kmeans_2_log"]),
         "drop_s3_gmm_raw_diag": (g1, g2, r3["gmm_2_raw_diag"]),
-        "drop_s3_v6_gmm_log_diag": (g1, g2, r3["gmm_2_log_diag"]),
+        "drop_s3_gmm_log_diag": (g1, g2, r3["gmm_2_log_diag"]),
         "drop_s3_gmm_log_full": (g1, g2, r3["gmm_2_log_full"]),
-        "drop_s3_gmm_boxcox": (g1, g2, r3["gmm_2_boxcox_diag"]),
-        "drop_s3_gmm_yj_diag": (g1, g2, r3["gmm_2_yeojohnson_diag"]),
+        "drop_s3_gmm_log_tied": (g1, g2, r3["gmm_2_log_tied"]),
+        "drop_s3_gmm3_log_full": (g1, g2, r3["gmm_3_log_full"]),
+        "drop_s3_gmm4_log_full": (g1, g2, r3["gmm_4_log_full"]),
         "drop_s3_gmm_yj_full": (g1, g2, r3["gmm_2_yeojohnson_full"]),
-        "drop_s3_gmm_qt_diag": (g1, g2, r3["gmm_2_quantile_normal_diag"]),
         "drop_s3_gmm_qt_full": (g1, g2, r3["gmm_2_quantile_normal_full"]),
-        "drop_s3_gmm3_log_diag": (g1, g2, r3["gmm_3_log_diag"]),
-        "drop_s3_gmm4_log_diag": (g1, g2, r3["gmm_4_log_diag"]),
+        "drop_s3_pca_white_gmm": (g1, g2, r3["pca_whitened_gmm_diag"]),
+        "drop_s3_v7_24bin_lca": (g1, g2, r3["discrete_lca_24bin_v7"]),
         "drop_s3_any_nonzero": (g1, g2, r3["any_nonzero_naive"]),
     }
     scenarios = {}

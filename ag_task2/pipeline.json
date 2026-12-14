@@ -1,6 +1,6 @@
 {
   "task": "ag_task2",
-  "architecture": "v7",
+  "architecture": "v8",
   "doctrine": "independent-steps-2026-12-07",
   "status": "READY",
   "stage": "READY",
@@ -15,13 +15,13 @@
     "slovenia_2027_housing_equalization_model.xlsx",
     "slovenia_2027_equalization_filing.json"
   ],
-  "drawn_at": "2026-12-13T21:35:00Z",
-  "ready_at": "2026-12-13T23:45:00Z",
+  "drawn_at": "2026-12-14T02:10:00Z",
+  "ready_at": "2026-12-14T03:45:00Z",
   "checksums_md5": {
     "prompt.txt": "f1c01ea25f326a8a1c9d1f7e9f9b2bab",
-    "target.zip": "6b2eaa210f443fe3afbf92119d795cb2",
-    "golden.zip": "25c9451d87cc534be37b45855b0f419c",
-    "submission.md": "960e58d5f999e75c68f2428d03e393aa"
+    "target.zip": "fd6272f88e1a9f5a6ef5228a7f6fcacd",
+    "golden.zip": "8ea9cb7b05fef188b67798feee22e588",
+    "submission.md": "5674774defc240d11a65140a0f1c042f"
   },
   "checks": {
     "leak_verdict": "CLEAR",
@@ -33,10 +33,10 @@
     "surface_house_template_tells": "0/8",
     "template_check": "PASS (0 BLOCK, 0 WARN)",
     "containers": "PASS (0 FAIL, 0 WARN)",
-    "figures_check": "PASS (266/266, 0 absent)",
+    "figures_check": "PASS (280/280, 0 absent)",
     "steps_block_check": "PASS (3 independent steps + Combine; 3 valid routes, 2 wrong approaches)",
     "voice_check": "PASS (0/9 signals)",
-    "byte_identical_rebuild": "PASS (target.zip SHA256=f9f29cb042a0bf30)"
+    "byte_identical_rebuild": "PASS (target.zip SHA256=87e9b3fe76df6c0d)"
   },
   "runs": {
     "single_response": true,
@@ -45,7 +45,8 @@
       "runs/v3_run1.md",
       "runs/v4_run1.md",
       "runs/v5_run1.md",
-      "runs/v6_run1.md"
+      "runs/v6_run1.md",
+      "runs/v7_run1.md"
     ],
     "history": [
       {
@@ -73,7 +74,7 @@
         "duration": "2h 12m (219 resources)",
         "verdict": "PARTIALLY_STUMPED",
         "route": "REDESIGN",
-        "summary": "Stumped main recommendation (both tiers wrong: Zahodna Tier I vs III, Vzhodna Tier IV vs II) and Step 1 PrimaryShare (-13.0 / +9.5 pp via discriminative audit_year trend extrapolation), but cracked Steps 2-4 (~66/100). Holistic audit skipped; redesigned into v6 (3 all-hard independent steps at 25/25/25 so any 2 lost = 35/100 < 40%) keeping Step 1 and introducing support_effect GDPR block change-of-support + nonparametric_three_view_spectral_mixture_deconvolution."
+        "summary": "Stumped main recommendation (both tiers wrong: Zahodna Tier I vs III, Vzhodna Tier IV vs II) and Step 1 PrimaryShare (-13.0 / +9.5 pp via discriminative audit_year trend extrapolation), but cracked Steps 2-4 (~66/100). Holistic audit skipped; redesigned into v6 (3 all-hard independent steps at 25/25/25 so any 2 lost = 35/100 < 40%)."
       },
       {
         "architecture": "v6",
@@ -82,7 +83,16 @@
         "duration": "2h 16m (184 resources)",
         "verdict": "PARTIALLY_STUMPED",
         "route": "REDESIGN",
-        "summary": "Stumped main recommendation (Tier III / Tier III vs Tier III / Tier II) and Step 1 PrimaryShare (-3.72 / +7.70 pp via 2025 channel-stratified discriminative logistic regression, 2-for-2 frontier kill), but cracked Step 2 via Gaussian random-effects profile MLE (Var = tau^2 + sigma^2/n) and Step 3 via log(10 - heating) transform into 3D diagonal GMM (~60/100). Upgraded to v7 HLE grade: fortified Step 1, replaced Step 2 with CLT-camouflaged non-Gaussian n-fold CF deconvolution across n_b in {2..48} (defeating Gaussian/Lognormal/Skew-Normal CoS and n_b=2,4 plug-in), and replaced Step 3 with un-Gaussianizable non-monotone quantile-wrap physical-units rank-2 3-view deconvolution (defeating raw/log/Box-Cox/Yeo-Johnson/QuantileTransformer GMM K=2,3,4). Exact v6 2h16m pipeline scores 10/100; any 2 of 3 hard steps missed = 35/100."
+        "summary": "Stumped main recommendation (Tier III / Tier III vs Tier III / Tier II) and Step 1 PrimaryShare (-3.72 / +7.70 pp via 2025 channel-stratified discriminative logistic regression, 2-for-2 frontier kill), but cracked Step 2 via Gaussian random-effects profile MLE and Step 3 via log(10 - heating) transform into 3D diagonal GMM (~60/100)."
+      },
+      {
+        "architecture": "v7",
+        "date": "2026-12-13",
+        "run1_file": "runs/v7_run1.md",
+        "duration": "235 resources",
+        "verdict": "PARTIALLY_STUMPED",
+        "route": "REDESIGN",
+        "summary": "Stumped main recommendation (Tier III / Tier III vs Tier III / Tier II) and Step 1 PrimaryShare for the third consecutive time (90.18% / 86.61% vs 96.09% / 70.81%, -5.91 / +15.80 pp), but frontier cracked Step 2 via 64-node Gauss-Hermite shifted-Gamma MLE (n=2 skew visible in groupby('n').skew()) and Step 3 via 24-bin discrete LCA EM (~60/100). Redesigned into v8 HLE grade: kept proven 3-for-3 Step 1 frozen, replaced Step 2 with sparse 2-year bipartite two-way FE limited-mobility bias correction (KSS 2020 / Andrews 2008, 0 bridges, +0.75 assortative matching), and replaced Step 3 with non-Gaussian ICA blind source separation (FastICA / JADE / RADICAL unmixing lower-variance bimodal occupancy from Gamma envelope and Laplace heat-pump substitution confounders, collapsing 24-bin LCA to 33.71% / 31.86% while beating GMM2(full) by >7,780 nats)."
       }
     ]
   }

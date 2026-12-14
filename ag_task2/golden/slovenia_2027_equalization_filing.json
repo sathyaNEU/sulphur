@@ -4,12 +4,12 @@
   "as_of_date": "2026-12-31",
   "authority": "Statistical Office of Slovenia (Register Transition Directorate)",
   "currency": "EUR",
-  "recommendation": "Assign Zahodna Slovenija (SI04) to Tier III (Expanded Reserve, projected liability EUR 268.40 million, cap EUR 290.0 million) and Vzhodna Slovenija (SI03) to Tier II (Enhanced Reserve, projected liability EUR 221.98 million, cap EUR 238.0 million).",
+  "recommendation": "Assign Zahodna Slovenija (SI04) to Tier II (Enhanced Reserve, projected liability EUR 133.11 million, cap EUR 185.0 million) and Vzhodna Slovenija (SI03) to Tier III (Expanded Reserve, projected liability EUR 269.77 million, cap EUR 295.0 million).",
   "national_summary": {
     "certified_dwellings_k": 860.0,
-    "eligible_households_k": 569.5,
-    "projected_liability_eur_m": 490.38,
-    "combined_statutory_cap_eur_m": 528.0
+    "eligible_households_k": 528.01,
+    "projected_liability_eur_m": 402.88,
+    "combined_statutory_cap_eur_m": 480.0
   },
   "cohesion_treasuries": [
     {
@@ -21,30 +21,30 @@
         93.2,
         98.97
       ],
-      "active_occupancy_share_pct": 89.03,
+      "active_occupancy_share_pct": 86.18,
       "active_occupancy_sensitivity_pct": [
-        86.36,
-        91.73
+        83.6,
+        88.77
       ],
-      "eligible_households_k": 359.29,
+      "eligible_households_k": 347.79,
       "eligible_households_sensitivity_k": [
-        352.89,
-        370.99
+        344.23,
+        350.58
       ],
-      "annual_entitlement_eur_per_household": 747.01,
+      "annual_entitlement_eur_per_household": 382.73,
       "annual_entitlement_sensitivity_eur": [
-        709.66,
-        784.36
+        363.6,
+        401.87
       ],
-      "projected_liability_eur_m": 268.4,
+      "projected_liability_eur_m": 133.11,
       "projected_liability_sensitivity_eur_m": [
-        256.71,
-        283.95
+        128.84,
+        139.71
       ],
-      "assigned_tier_code": "Tier III",
-      "assigned_tier_name": "Expanded Reserve",
-      "statutory_appropriation_cap_eur_m": 290.0,
-      "headroom_to_nearest_boundary_eur_m": 21.6
+      "assigned_tier_code": "Tier II",
+      "assigned_tier_name": "Enhanced Reserve",
+      "statutory_appropriation_cap_eur_m": 185.0,
+      "headroom_to_nearest_boundary_eur_m": 23.11
     },
     {
       "treasury": "Vzhodna Slovenija",
@@ -55,30 +55,30 @@
         68.69,
         72.94
       ],
-      "active_occupancy_share_pct": 67.47,
+      "active_occupancy_share_pct": 57.84,
       "active_occupancy_sensitivity_pct": [
-        65.45,
-        69.49
+        56.11,
+        59.58
       ],
-      "eligible_households_k": 210.21,
+      "eligible_households_k": 180.22,
       "eligible_households_sensitivity_k": [
-        204.36,
-        211.61
+        176.64,
+        182.29
       ],
-      "annual_entitlement_eur_per_household": 1055.99,
+      "annual_entitlement_eur_per_household": 1496.88,
       "annual_entitlement_sensitivity_eur": [
-        1003.19,
-        1108.78
+        1422.04,
+        1571.73
       ],
-      "projected_liability_eur_m": 221.98,
+      "projected_liability_eur_m": 269.77,
       "projected_liability_sensitivity_eur_m": [
-        212.71,
-        226.22
+        259.14,
+        277.99
       ],
-      "assigned_tier_code": "Tier II",
-      "assigned_tier_name": "Enhanced Reserve",
-      "statutory_appropriation_cap_eur_m": 238.0,
-      "headroom_to_nearest_boundary_eur_m": 16.02
+      "assigned_tier_code": "Tier III",
+      "assigned_tier_name": "Expanded Reserve",
+      "statutory_appropriation_cap_eur_m": 295.0,
+      "headroom_to_nearest_boundary_eur_m": 25.23
     }
   ]
 }

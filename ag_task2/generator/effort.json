@@ -12,12 +12,12 @@
       "share": 25.0
     },
     "Step2": {
-      "title": "Non-Gaussian n-fold deconvolved annual household entitlement (EUR/household)",
+      "title": "Leave-out bias-corrected permanent household entitlement (EUR/household)",
       "hard": true,
       "share": 25.0
     },
     "Step3": {
-      "title": "Distribution-free three-view active dwelling occupancy share (%)",
+      "title": "ICA-unmixed active residential dwelling occupancy share (%)",
       "hard": true,
       "share": 25.0
     }
@@ -33,7 +33,7 @@
         "frame_total_k": 860.0,
         "s1_audits_dedup": 48000,
         "s1_signs_dedup": 100000,
-        "s2_blocks_dedup": 25000,
+        "s2_panel_dedup": 64000,
         "s3_meters_dedup": 108000,
         "s3_dwellings_db": 36000
       },
@@ -50,9 +50,9 @@
           99999,
           100001
         ],
-        "s2_blocks_dedup": [
-          24999,
-          25001
+        "s2_panel_dedup": [
+          63999,
+          64001
         ],
         "s3_meters_dedup": [
           107999,
@@ -68,7 +68,7 @@
           "frame_total_k": 860.0,
           "s1_audits_dedup": 48140,
           "s1_signs_dedup": 100320,
-          "s2_blocks_dedup": 25080,
+          "s2_panel_dedup": 64120,
           "s3_meters_dedup": 108360,
           "s3_dwellings_db": 36000
         },
@@ -76,7 +76,7 @@
           "frame_total_k": 860.0,
           "s1_audits_dedup": 48000,
           "s1_signs_dedup": 100000,
-          "s2_blocks_dedup": 25000,
+          "s2_panel_dedup": 64000,
           "s3_meters_dedup": 108000,
           "s3_dwellings_db": 36000
         },
@@ -84,7 +84,7 @@
           "frame_total_k": 860.0,
           "s1_audits_dedup": 48000,
           "s1_signs_dedup": 100000,
-          "s2_blocks_dedup": 25000,
+          "s2_panel_dedup": 64000,
           "s3_meters_dedup": 108000,
           "s3_dwellings_db": 36000
         }
@@ -132,47 +132,47 @@
     },
     {
       "id": "R3",
-      "name": "Non-Gaussian n-fold deconvolved annual household entitlement (Entitlement_r, EUR/hh)",
+      "name": "Leave-out bias-corrected permanent household entitlement (Entitlement_r, EUR/hh)",
       "graded_as": "Step 2 result",
       "step": "Step2",
       "figure": "r3_entitlement_eur",
       "depends": [],
-      "independent": "household_income_survey_blocks_2026.tsv",
+      "independent": "linked_household_employer_panel_2025_2026.tsv",
       "precedent": [
         "L144"
       ],
       "golden": {
-        "Zahodna Slovenija": 747.01,
-        "Vzhodna Slovenija": 1055.99
+        "Zahodna Slovenija": 382.73,
+        "Vzhodna Slovenija": 1496.88
       },
       "bands": {
         "Zahodna Slovenija": [
-          709.66,
-          784.36
+          363.6,
+          401.87
         ],
         "Vzhodna Slovenija": [
-          1003.19,
-          1108.78
+          1422.04,
+          1571.73
         ]
       },
       "passes": {
         "quick": {
-          "Zahodna Slovenija": 953.42,
-          "Vzhodna Slovenija": 861.84
+          "Zahodna Slovenija": 727.31,
+          "Vzhodna Slovenija": 1121.96
         },
         "careful": {
-          "Zahodna Slovenija": 955.38,
-          "Vzhodna Slovenija": 851.24
+          "Zahodna Slovenija": 650.68,
+          "Vzhodna Slovenija": 1209.06
         },
         "thorough": {
-          "Zahodna Slovenija": 747.01,
-          "Vzhodna Slovenija": 1055.99
+          "Zahodna Slovenija": 382.73,
+          "Vzhodna Slovenija": 1496.88
         }
       }
     },
     {
       "id": "R4",
-      "name": "Distribution-free three-view active dwelling occupancy share (ActiveOcc_r, %)",
+      "name": "ICA-unmixed active residential dwelling occupancy share (ActiveOcc_r, %)",
       "graded_as": "Step 3 result",
       "step": "Step3",
       "figure": "r4_active_occupancy_pct",
@@ -182,31 +182,31 @@
         "L08"
       ],
       "golden": {
-        "Zahodna Slovenija": 89.03,
-        "Vzhodna Slovenija": 67.47
+        "Zahodna Slovenija": 86.18,
+        "Vzhodna Slovenija": 57.84
       },
       "bands": {
         "Zahodna Slovenija": [
-          86.36,
-          91.73
+          83.6,
+          88.77
         ],
         "Vzhodna Slovenija": [
-          65.45,
-          69.49
+          56.11,
+          59.58
         ]
       },
       "passes": {
         "quick": {
-          "Zahodna Slovenija": 23.8,
-          "Vzhodna Slovenija": 26.89
+          "Zahodna Slovenija": 31.49,
+          "Vzhodna Slovenija": 31.09
         },
         "careful": {
-          "Zahodna Slovenija": 43.29,
-          "Vzhodna Slovenija": 50.13
+          "Zahodna Slovenija": 33.71,
+          "Vzhodna Slovenija": 31.86
         },
         "thorough": {
-          "Zahodna Slovenija": 89.03,
-          "Vzhodna Slovenija": 67.47
+          "Zahodna Slovenija": 86.18,
+          "Vzhodna Slovenija": 57.84
         }
       }
     },
@@ -226,10 +226,10 @@
       "golden": {
         "s1_arm_rotation_deg": 54.31,
         "s1_bt25_mae_gap_pp": 2.409,
-        "s2_var_inv_n_r2_min": 0.9976,
-        "s2_k3_inv_n2_r2_min": 0.99245,
-        "s2_delta_ll_min": 519.2,
-        "s3_svd_s2_over_s3_min": 5.68
+        "s2_var_inflation_ratio_min": 4.67,
+        "s2_corr_ap_kss_min": 0.74,
+        "s3_delta_ll_ica_vs_gmm2_min": 7786.0,
+        "s3_corr_wh_within_lca_min": 0.69
       },
       "bands": {
         "s1_arm_rotation_deg": [
@@ -240,47 +240,47 @@
           1.5,
           10.0
         ],
-        "s2_var_inv_n_r2_min": [
-          0.97,
-          1.0
-        ],
-        "s2_k3_inv_n2_r2_min": [
-          0.97,
-          1.0
-        ],
-        "s2_delta_ll_min": [
-          250.0,
-          1000.0
-        ],
-        "s3_svd_s2_over_s3_min": [
+        "s2_var_inflation_ratio_min": [
           3.0,
-          20.0
+          8.0
+        ],
+        "s2_corr_ap_kss_min": [
+          0.55,
+          0.99
+        ],
+        "s3_delta_ll_ica_vs_gmm2_min": [
+          5000.0,
+          12000.0
+        ],
+        "s3_corr_wh_within_lca_min": [
+          0.5,
+          0.9
         ]
       },
       "passes": {
         "quick": {
           "s1_arm_rotation_deg": 0.0,
           "s1_bt25_mae_gap_pp": 0.0,
-          "s2_var_inv_n_r2_min": 0.0,
-          "s2_k3_inv_n2_r2_min": 0.0,
-          "s2_delta_ll_min": 0.0,
-          "s3_svd_s2_over_s3_min": 1.0
+          "s2_var_inflation_ratio_min": 1.0,
+          "s2_corr_ap_kss_min": -0.1,
+          "s3_delta_ll_ica_vs_gmm2_min": 0.0,
+          "s3_corr_wh_within_lca_min": 0.0
         },
         "careful": {
           "s1_arm_rotation_deg": 0.0,
           "s1_bt25_mae_gap_pp": 0.0,
-          "s2_var_inv_n_r2_min": 0.0,
-          "s2_k3_inv_n2_r2_min": 0.0,
-          "s2_delta_ll_min": 0.0,
-          "s3_svd_s2_over_s3_min": 1.0
+          "s2_var_inflation_ratio_min": 1.0,
+          "s2_corr_ap_kss_min": -0.1,
+          "s3_delta_ll_ica_vs_gmm2_min": 0.0,
+          "s3_corr_wh_within_lca_min": 0.0
         },
         "thorough": {
           "s1_arm_rotation_deg": 54.31,
           "s1_bt25_mae_gap_pp": 2.409,
-          "s2_var_inv_n_r2_min": 0.9976,
-          "s2_k3_inv_n2_r2_min": 0.99245,
-          "s2_delta_ll_min": 519.2,
-          "s3_svd_s2_over_s3_min": 5.68
+          "s2_var_inflation_ratio_min": 4.67,
+          "s2_corr_ap_kss_min": 0.74,
+          "s3_delta_ll_ica_vs_gmm2_min": 7786.0,
+          "s3_corr_wh_within_lca_min": 0.69
         }
       }
     },
@@ -300,11 +300,11 @@
         "L140",
         "L146"
       ],
-      "golden": "Zahodna:Tier III|Vzhodna:Tier II",
+      "golden": "Zahodna:Tier II|Vzhodna:Tier III",
       "passes": {
-        "quick": "Zahodna:Tier I|Vzhodna:Tier I",
-        "careful": "Zahodna:Tier I|Vzhodna:Tier I",
-        "thorough": "Zahodna:Tier III|Vzhodna:Tier II"
+        "quick": "Zahodna:Tier I|Vzhodna:Tier II",
+        "careful": "Zahodna:Tier I|Vzhodna:Tier II",
+        "thorough": "Zahodna:Tier II|Vzhodna:Tier III"
       }
     }
   ],
@@ -316,13 +316,13 @@
       ]
     },
     {
-      "sentence": "Disclosure-protected building-block mean incomes camouflage strong opposite-sign individual skewness via CLT averaging across block sizes n_b, defeating Gaussian and Lognormal random-effects change-of-support (Var = tau^2 + sigma^2/n) and requiring non-Gaussian n-fold convolution or higher-cumulant characteristic-function deconvolution.",
+      "sentence": "In the sparse 2-year bipartite household-employer panel with strong positive assortative matching, plug-in two-way fixed effects suffer massive limited-mobility variance inflation from bipartite graph leverage and crossed random effects imposing zero covariance absorb assortative matching into household variance; exact leave-out (Kline-Saggio-Solvsten) or trace (Andrews) AKM bias correction is required.",
       "rescues": [
         "R3"
       ]
     },
     {
-      "sentence": "Unlabelled physical water, district-heating, and electricity meter readings follow a rank-2 conditional-independence mixture whose occupied component wraps non-monotonically around standby with a heavy right tail, defeating raw/log/Box-Cox/Yeo-Johnson/QuantileTransformer GMM(K=2,3,4) in favor of distribution-free rank-2 three-view deconvolution.",
+      "sentence": "Unlabelled physical water, district-heating, and electricity meter readings are non-orthogonal linear mixtures of a lower-variance bimodal occupancy source and higher-variance unimodal building-envelope (Gamma) and heat-pump-substitution (Laplace) confounders, defeating GMM(K=2,3,4), KMeans, PCA, and 24-bin discrete LCA in favor of non-Gaussian Independent Component Analysis (FastICA or JADE).",
       "rescues": [
         "R4"
       ]
@@ -330,104 +330,104 @@
   ],
   "routes": [
     {
-      "name": "golden (Arm EM + NIG n-Fold FFT MLE + 3-View npEM)",
-      "answer": "Zahodna:Tier III|Vzhodna:Tier II",
+      "name": "golden (Arm EM + KSS Leave-Out AKM + FastICA Unmixing)",
+      "answer": "Zahodna:Tier II|Vzhodna:Tier III",
       "golden": true
     },
     {
-      "name": "reflex (Historical Audit + Block Plug-In + Raw GMM)",
-      "answer": "Zahodna:Tier I|Vzhodna:Tier I"
+      "name": "reflex (Historical Audit + Raw Annual Income + Log Full GMM)",
+      "answer": "Zahodna:Tier I|Vzhodna:Tier II"
     },
     {
-      "name": "rigorous ML (v6 2h16m pipeline: 2025 Channel Logit + Gaussian CoS MLE + Log-GMM)",
-      "answer": "Zahodna:Tier I|Vzhodna:Tier I"
+      "name": "rigorous ML (2025 Channel Logit + Plug-In AKM OLS + 24-Bin Discrete LCA)",
+      "answer": "Zahodna:Tier I|Vzhodna:Tier II"
     },
     {
       "name": "Step 1 lost alone (2025 Channel Logit)",
+      "answer": "Zahodna:Tier II|Vzhodna:Tier IV"
+    },
+    {
+      "name": "Step 2 lost alone (Plug-In AKM OLS)",
       "answer": "Zahodna:Tier III|Vzhodna:Tier III"
     },
     {
-      "name": "Step 2 lost alone (Gaussian CoS MLE)",
-      "answer": "Zahodna:Tier IV|Vzhodna:Tier I"
-    },
-    {
-      "name": "Step 3 lost alone (Log-Scale Diagonal GMM)",
-      "answer": "Zahodna:Tier I|Vzhodna:Tier I"
+      "name": "Step 3 lost alone (24-Bin Discrete LCA)",
+      "answer": "Zahodna:Tier I|Vzhodna:Tier II"
     }
   ],
   "forcing": {
     "kind": "set",
     "golden_family": [
       {
-        "name": "S1_v01_arm_gauss_em+S2_v01_nig_nfold_fft_mle+S3_v01_np3v_bin8_em",
-        "answer": "Zahodna:Tier III|Vzhodna:Tier II"
+        "name": "S1_v01_arm_gauss_em+S2_v01_kss_leaveout_akm+S3_v01_fastica_logcosh_gmm",
+        "answer": "Zahodna:Tier II|Vzhodna:Tier III"
       },
       {
-        "name": "S1_v02_arm_lda_em+S2_v02_nig_nfold_fft_m2048+S3_v02_np3v_bin5_em",
-        "answer": "Zahodna:Tier III|Vzhodna:Tier II"
+        "name": "S1_v02_arm_lda_em+S2_v02_andrews_exact_trace_akm+S3_v02_fastica_exp_gmm",
+        "answer": "Zahodna:Tier II|Vzhodna:Tier III"
       },
       {
-        "name": "S1_v03_arm_saerens_logit_em+S2_v03_nig_ecf_inversion+S3_v03_np3v_bin6_em",
-        "answer": "Zahodna:Tier III|Vzhodna:Tier II"
+        "name": "S1_v03_arm_saerens_logit_em+S2_v03_kss_stayer_sige2_akm+S3_v03_fastica_cube_gmm",
+        "answer": "Zahodna:Tier II|Vzhodna:Tier III"
       },
       {
-        "name": "S1_v04_arm_bbse_soft+S2_v04_nig_ecf_wide_grid+S3_v04_np3v_bin10_em",
-        "answer": "Zahodna:Tier III|Vzhodna:Tier II"
+        "name": "S1_v04_arm_bbse_soft+S2_v04_andrews_hutchinson_mc+S3_v04_jade_4th_cumulant_gmm",
+        "answer": "Zahodna:Tier II|Vzhodna:Tier III"
       },
       {
-        "name": "S1_v05_arm_bbse_hard+S2_v05_nig_cumulant_mom+S3_v05_np3v_bin12_em",
-        "answer": "Zahodna:Tier III|Vzhodna:Tier II"
+        "name": "S1_v05_arm_bbse_hard+S2_v05_kss_jlt_proj_akm+S3_v05_fastica_logcosh_kde_valley",
+        "answer": "Zahodna:Tier II|Vzhodna:Tier III"
       },
       {
-        "name": "S1_v06_arm_probit_em+S2_v06_nig_small_blocks_le16+S3_v06_np3v_bin16_em",
-        "answer": "Zahodna:Tier III|Vzhodna:Tier II"
+        "name": "S1_v06_arm_probit_em+S2_v06_split_sample_crossfit+S3_v06_jade_kde_valley",
+        "answer": "Zahodna:Tier II|Vzhodna:Tier III"
       }
     ],
     "shortcuts": [
       {
         "name": "Step 1 2025 channel discriminative logit dropped",
+        "answer": "Zahodna:Tier II|Vzhodna:Tier IV"
+      },
+      {
+        "name": "Step 2 plug-in AKM OLS dropped",
         "answer": "Zahodna:Tier III|Vzhodna:Tier III"
       },
       {
-        "name": "Step 2 Gaussian random-effects CoS MLE dropped",
-        "answer": "Zahodna:Tier IV|Vzhodna:Tier I"
-      },
-      {
-        "name": "Step 3 log-scale diagonal GMM dropped",
-        "answer": "Zahodna:Tier I|Vzhodna:Tier I"
+        "name": "Step 3 24-bin discrete LCA dropped",
+        "answer": "Zahodna:Tier I|Vzhodna:Tier II"
       }
     ],
     "perturbations": [
       {
         "input": "Primary-residence share +1.5%",
-        "answer": "Zahodna:Tier III|Vzhodna:Tier II"
+        "answer": "Zahodna:Tier II|Vzhodna:Tier III"
       },
       {
         "input": "Primary-residence share -1.5%",
-        "answer": "Zahodna:Tier III|Vzhodna:Tier II"
+        "answer": "Zahodna:Tier II|Vzhodna:Tier III"
       },
       {
         "input": "Annual household entitlement +1.5%",
-        "answer": "Zahodna:Tier III|Vzhodna:Tier II"
+        "answer": "Zahodna:Tier II|Vzhodna:Tier III"
       },
       {
         "input": "Annual household entitlement -1.5%",
-        "answer": "Zahodna:Tier III|Vzhodna:Tier II"
+        "answer": "Zahodna:Tier II|Vzhodna:Tier III"
       },
       {
         "input": "Active dwelling occupancy +1.5%",
-        "answer": "Zahodna:Tier III|Vzhodna:Tier II"
+        "answer": "Zahodna:Tier II|Vzhodna:Tier III"
       },
       {
         "input": "Active dwelling occupancy -1.5%",
-        "answer": "Zahodna:Tier III|Vzhodna:Tier II"
+        "answer": "Zahodna:Tier II|Vzhodna:Tier III"
       }
     ]
   },
   "factorial": {
-    "golden_answer": "Zahodna:Tier III|Vzhodna:Tier II",
+    "golden_answer": "Zahodna:Tier II|Vzhodna:Tier III",
     "reflex_route": {
-      "answer": "Zahodna:Tier I|Vzhodna:Tier I"
+      "answer": "Zahodna:Tier I|Vzhodna:Tier II"
     },
     "judgments": [
       {
@@ -439,13 +439,13 @@
           "L08"
         ],
         "dropped": {
-          "answer": "Zahodna:Tier III|Vzhodna:Tier III",
+          "answer": "Zahodna:Tier II|Vzhodna:Tier IV",
           "results_moved": [
             "R2"
           ]
         },
         "alone": {
-          "answer": "Zahodna:Tier I|Vzhodna:Tier I",
+          "answer": "Zahodna:Tier I|Vzhodna:Tier II",
           "results_rescued": [
             "R2"
           ]
@@ -455,12 +455,12 @@
         "id": "S2",
         "kind": "stump",
         "step": "Step2",
-        "name": "CLT-camouflaged disclosure-protected building-block non-Gaussian n-fold CF deconvolution (nfold_characteristic_function_deconvolution)",
+        "name": "sparse bipartite two-way FE limited-mobility variance inflation & assortative matching correction (twoway_fe_limited_mobility_bias)",
         "precedent": [
           "L144"
         ],
         "dropped": {
-          "answer": "Zahodna:Tier IV|Vzhodna:Tier I",
+          "answer": "Zahodna:Tier III|Vzhodna:Tier III",
           "results_moved": [
             "R3"
           ]
@@ -476,18 +476,18 @@
         "id": "S3",
         "kind": "stump",
         "step": "Step3",
-        "name": "non-monotone quantile-wrap physical three-utility rank-2 spectral occupancy deconvolution (nonparametric_three_view_spectral_mixture_deconvolution)",
+        "name": "non-orthogonal heavy-tailed multi-utility blind source separation (non_gaussian_ica_blind_source_separation)",
         "precedent": [
           "L08"
         ],
         "dropped": {
-          "answer": "Zahodna:Tier I|Vzhodna:Tier I",
+          "answer": "Zahodna:Tier I|Vzhodna:Tier II",
           "results_moved": [
             "R4"
           ]
         },
         "alone": {
-          "answer": "Zahodna:Tier IV|Vzhodna:Tier II",
+          "answer": "Zahodna:Tier III|Vzhodna:Tier III",
           "results_rescued": [
             "R4"
           ]

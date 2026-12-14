@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Generate the 11 non-PDF multi-format data/config/SQLite/TSV/XLSX/CSV/JSON input files for ag_task2 v6.
+"""Generate the 11 non-PDF multi-format data/config/SQLite/TSV/XLSX/CSV/JSON input files for ag_task2 v8.
 
 Non-template multi-format register-conformance architecture (0/8 house-template tells):
   - ZERO coded hyphenated unit IDs (2 real Eurostat NUTS-2 cohesion treasuries: Zahodna Slovenija, Vzhodna Slovenija)
   - ZERO legacy crosswalk CSV, ZERO DRAFT_2026 plan XLSX, ZERO boilerplate facilities/energy/cargo distractors
   - 6 native formats across 12 total files: PDF (1), JSON (2), XLSX (2), CSV (5), TSV (1), SQLITE (1)
   - Two large messy CSVs (>= 100k rows each): e_uprava_signs_of_life_2026.csv (100,320) & municipal_utility_meters_2026.csv (108,360)
+  - Linked household-employer 2-year longitudinal panel TSV: linked_household_employer_panel_2025_2026.tsv (64,120 raw -> 64,000 unique)
   - Strict unimodality across all continuous columns and exact primary-key replay duplicates + mixed ISO/DD.MM.YYYY dates
   - 100% deterministic byte-identical rebuilds (normalized OOXML + deterministic SQLite PRAGMA & insert order)
 """
@@ -40,7 +41,7 @@ LJU = ZoneInfo("Europe/Ljubljana")
 
 
 def _recalc_and_normalize_xlsx(path, author, stamp, title):
-    with tempfile.TemporaryDirectory(prefix="calc_ag2v6_") as tmp:
+    with tempfile.TemporaryDirectory(prefix="calc_ag2v8_") as tmp:
         prof = os.path.join(tmp, "profile")
         out_dir = os.path.join(tmp, "out")
         os.makedirs(out_dir, exist_ok=True)
@@ -144,6 +145,17 @@ NUTS2_CODES = {
     "Vzhodna Slovenija": "SI03",
 }
 
+NACE_SECTORS = [
+    "MANUFACTURING_C",
+    "WHOLESALE_RETAIL_G",
+    "TRANSPORT_STORAGE_H",
+    "INFO_COMM_J",
+    "PROFESSIONAL_TECH_M",
+    "PUBLIC_HEALTH_OQ",
+    "CONSTRUCTION_F",
+    "HOSPITALITY_I",
+]
+
 UTILITY_OPERATORS = [
     ("OP-W-ZAH", "VOKA Snaga Zahod", "WATER_SUPPLY", "Ljubljana"),
     ("OP-W-VZH", "Mariborski Vodovod", "WATER_SUPPLY", "Maribor"),
@@ -158,6 +170,14 @@ UTILITY_OPERATORS = [
     ("OP-E-PRI", "Elektro Primorska", "ELECTRIC_GRID", "Nova Gorica"),
     ("OP-E-CEL", "Elektro Celje", "ELECTRIC_GRID", "Celje"),
 ]
+
+
+def _workday_date(base_d, day_offset):
+    d = base_d + dt.timedelta(days=int(day_offset))
+    # Avoid Slovenian Christmas/Independence holidays (Dec 25, Dec 26)
+    if d.month == 12 and d.day in (25, 26):
+        d = dt.date(d.year, 12, 23)
+    return d
 
 
 def _fmt_date(d, rng):
@@ -209,35 +229,37 @@ def write_statutory_bands_json(out_dir):
             "annual_grant_below_threshold_eur": float(core.S2_STATUTORY_GRANT_EUR),
             "annual_grant_at_or_above_threshold_eur": 0.0,
             "eligibility_unit": "individual_resident_household",
+            "income_basis": "employer_standardized_permanent_annual_equivalized_income",
+            "income_normalization": "employment_weighted_geometric_mean_employer_pay_zero_log_mean_no_variance_smearing",
         },
         "appropriation_ceiling_tiers": [
             {
                 "tier_code": "Tier I",
                 "tier_name": "Standard Reserve",
                 "min_liability_eur_m": 0.0,
-                "max_liability_eur_m_exclusive": 195.0,
-                "statutory_appropriation_cap_eur_m": 195.0,
+                "max_liability_eur_m_exclusive": 110.0,
+                "statutory_appropriation_cap_eur_m": 110.0,
             },
             {
                 "tier_code": "Tier II",
                 "tier_name": "Enhanced Reserve",
-                "min_liability_eur_m": 195.0,
-                "max_liability_eur_m_exclusive": 238.0,
-                "statutory_appropriation_cap_eur_m": 238.0,
+                "min_liability_eur_m": 110.0,
+                "max_liability_eur_m_exclusive": 185.0,
+                "statutory_appropriation_cap_eur_m": 185.0,
             },
             {
                 "tier_code": "Tier III",
                 "tier_name": "Expanded Reserve",
-                "min_liability_eur_m": 238.0,
-                "max_liability_eur_m_exclusive": 290.0,
-                "statutory_appropriation_cap_eur_m": 290.0,
+                "min_liability_eur_m": 185.0,
+                "max_liability_eur_m_exclusive": 295.0,
+                "statutory_appropriation_cap_eur_m": 295.0,
             },
             {
                 "tier_code": "Tier IV",
                 "tier_name": "Emergency Reserve",
-                "min_liability_eur_m": 290.0,
+                "min_liability_eur_m": 295.0,
                 "max_liability_eur_m_exclusive": None,
-                "statutory_appropriation_cap_eur_m": 335.0,
+                "statutory_appropriation_cap_eur_m": 370.0,
             },
         ],
         "cohesion_treasuries": [
@@ -339,10 +361,10 @@ def write_step1_csvs(out_dir, s1_data):
     rng = np.random.default_rng(core.SEED + 1011)
     ch_names = {0: "MUNICIPAL_DESK", 1: "EUPRAVA_DIGITAL"}
 
-    # Split annual verified residency audit releases: field_residency_audits_2024.csv & field_residency_audits_2025.csv
-    for yr, key, fn in (
-        (2024, "aud24", "field_residency_audits_2024.csv"),
-        (2025, "aud25", "field_residency_audits_2025.csv"),
+    # Split annual verified residency audit releases (distinct replay counts: 64 and 76)
+    for yr, key, fn, n_dup in (
+        (2024, "aud24", "field_residency_audits_2024.csv", 64),
+        (2025, "aud25", "field_residency_audits_2025.csv", 76),
     ):
         aud_rows = []
         aid = 1
@@ -352,10 +374,10 @@ def write_step1_csvs(out_dir, s1_data):
             m_probs = np.array([m[1] for m in MUNICIPALITIES[t]], dtype=float)
             m_probs /= m_probs.sum()
             m_choices = rng.choice(munis, size=len(d["y"]), p=m_probs)
-            days = rng.integers(10, 355, size=len(d["y"]))
+            days = rng.integers(10, 353, size=len(d["y"]))
             base_d = dt.date(yr, 1, 1)
             for i in range(len(d["y"])):
-                ad = base_d + dt.timedelta(days=int(days[i]))
+                ad = _workday_date(base_d, days[i])
                 aud_rows.append((
                     f"AUD-{yr}-{aid:06d}",
                     yr,
@@ -370,7 +392,7 @@ def write_step1_csvs(out_dir, s1_data):
                 ))
                 aid += 1
 
-        dup_idx = rng.choice(len(aud_rows), size=70, replace=False)
+        dup_idx = rng.choice(len(aud_rows), size=n_dup, replace=False)
         for idx in sorted(dup_idx):
             aud_rows.append(aud_rows[int(idx)])
         perm = rng.permutation(len(aud_rows))
@@ -393,10 +415,10 @@ def write_step1_csvs(out_dir, s1_data):
         m_probs = np.array([m[1] for m in MUNICIPALITIES[t]], dtype=float)
         m_probs /= m_probs.sum()
         m_choices = rng.choice(munis, size=len(d["ch"]), p=m_probs)
-        days = rng.integers(320, 363, size=len(d["ch"]))
+        days = rng.integers(315, 362, size=len(d["ch"]))
         base_d = dt.date(2026, 1, 1)
         for i in range(len(d["ch"])):
-            ed = base_d + dt.timedelta(days=int(days[i]))
+            ed = _workday_date(base_d, days[i])
             reg_rows.append((
                 f"SOL-2026-{rid:07d}",
                 f"DW-SI-{rid:07d}",
@@ -426,46 +448,65 @@ def write_step1_csvs(out_dir, s1_data):
 
 
 def write_step2_tsv(out_dir, s2_data):
-    """Write household_income_survey_blocks_2026.tsv (25,000 unique disclosure-protected building blocks + 80 replays)."""
+    """Write linked_household_employer_panel_2025_2026.tsv (64,000 unique household-year records + 120 replays = 64,120 raw rows)."""
     rng = np.random.default_rng(core.SEED + 2022)
     rows = []
-    bid = 1
-    b_types = ["DUPLEX_TRIPLEX", "TOWNHOUSE_CLUSTER", "LOW_RISE_BLOCK", "MID_RISE_APARTMENT", "HIGH_RISE_TOWER"]
-    for t in core.TREASURIES:
+    rec_id = 1
+    for t_idx, t in enumerate(core.TREASURIES):
         d = s2_data[t]
-        n_b = d["n_b"]
-        x_bar = d["x_bar"]
+        n_w, n_f = d["n_workers"], d["n_firms"]
+        j1, j2 = d["j1"], d["j2"]
+        inc1, inc2 = d["inc1"], d["inc2"]
+        pref = "SI04" if t_idx == 0 else "SI03"
         munis = [m[0] for m in MUNICIPALITIES[t]]
         m_probs = np.array([m[1] for m in MUNICIPALITIES[t]], dtype=float)
         m_probs /= m_probs.sum()
-        m_choices = rng.choice(munis, size=len(n_b), p=m_probs)
-        days = rng.integers(305, 360, size=len(n_b))
-        base_d = dt.date(2026, 1, 1)
-        for i in range(len(n_b)):
-            nb = int(n_b[i])
-            bt = b_types[0] if nb <= 3 else (b_types[1] if nb <= 6 else (b_types[2] if nb <= 12 else (b_types[3] if nb <= 24 else b_types[4])))
-            rd = base_d + dt.timedelta(days=int(days[i]))
-            rows.append((
-                f"BLK-2026-{bid:06d}",
-                _fmt_date(rd, rng),
-                t,
-                str(m_choices[i]),
-                bt,
-                nb,
-                f"{float(x_bar[i]):.2f}",
-            ))
-            bid += 1
+        m_choices = rng.choice(munis, size=n_w, p=m_probs)
+        firm_sectors = rng.choice(NACE_SECTORS, size=n_f)
+        d25_off = rng.integers(320, 355, size=n_w)
+        d26_off = rng.integers(320, 362, size=n_w)
+        base25, base26 = dt.date(2025, 1, 1), dt.date(2026, 1, 1)
 
-    dup_idx = rng.choice(len(rows), size=80, replace=False)
+        for i in range(n_w):
+            hh_id = f"HH-{pref}-{i + 1:06d}"
+            muni = str(m_choices[i])
+            f1 = int(j1[i])
+            f2 = int(j2[i])
+            rows.append((
+                f"PNL-2025-{rec_id:07d}",
+                2025,
+                _fmt_date(_workday_date(base25, d25_off[i]), rng),
+                t,
+                muni,
+                hh_id,
+                f"EMP-{pref}-{f1 + 1:04d}",
+                str(firm_sectors[f1]),
+                f"{float(inc1[i]):.2f}",
+            ))
+            rec_id += 1
+            rows.append((
+                f"PNL-2026-{rec_id:07d}",
+                2026,
+                _fmt_date(_workday_date(base26, d26_off[i]), rng),
+                t,
+                muni,
+                hh_id,
+                f"EMP-{pref}-{f2 + 1:04d}",
+                str(firm_sectors[f2]),
+                f"{float(inc2[i]):.2f}",
+            ))
+            rec_id += 1
+
+    dup_idx = rng.choice(len(rows), size=120, replace=False)
     for idx in sorted(dup_idx):
         rows.append(rows[int(idx)])
     perm = rng.permutation(len(rows))
-    out_tsv = os.path.join(out_dir, "household_income_survey_blocks_2026.tsv")
+    out_tsv = os.path.join(out_dir, "linked_household_employer_panel_2025_2026.tsv")
     with open(out_tsv, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f, delimiter="\t")
         w.writerow([
-            "block_id", "release_date", "treasury", "municipality",
-            "building_stratum", "households_in_block", "block_mean_equivalized_income_eur",
+            "panel_record_id", "tax_year", "filing_date", "treasury", "municipality",
+            "household_id", "employer_id", "economic_sector", "annual_equivalized_income_eur",
         ])
         for p in perm:
             w.writerow(rows[int(p)])
@@ -515,7 +556,6 @@ def write_step3_files(out_dir, s3_data):
         UTILITY_OPERATORS,
     )
 
-    # Geographically consistent Slovenian utility service territories
     muni_op_map = {
         "WATER_SUPPLY": {
             "Ljubljana": "OP-W-ZAH", "Domzale": "OP-W-ZAH", "Kamnik": "OP-W-ZAH", "Kranj": "OP-W-ZAH", "Skofja Loka": "OP-W-ZAH",
@@ -548,14 +588,14 @@ def write_step3_files(out_dir, s3_data):
     base_d = dt.date(2026, 1, 1)
 
     for t in core.TREASURIES:
-        X = s3_data[t]["X"]
+        X = s3_data[t]["X_phys"]
         N = len(X)
         munis = [m[0] for m in MUNICIPALITIES[t]]
         n3s = {m[0]: m[2] for m in MUNICIPALITIES[t]}
         m_probs = np.array([m[1] for m in MUNICIPALITIES[t]], dtype=float)
         m_probs /= m_probs.sum()
         m_choices = rng.choice(munis, size=N, p=m_probs)
-        days = rng.integers(335, 364, size=(N, 3))
+        days = rng.integers(330, 362, size=(N, 3))
 
         for i in range(N):
             dw_id = f"UMD-2026-{did:06d}"
@@ -565,7 +605,7 @@ def write_step3_files(out_dir, s3_data):
                 m_id = f"MTR-{pref}-{did:06d}"
                 op_code = muni_op_map[sname][muni]
                 mt_rows.append((m_id, dw_id, sname, op_code))
-                rd = base_d + dt.timedelta(days=int(days[i, j]))
+                rd = _workday_date(base_d, days[i, j])
                 read_rows.append((
                     f"MRD-2026-{rid:07d}",
                     m_id,
@@ -601,7 +641,6 @@ def write_distractors(out_dir):
     """Three authentic, unlabelled Slovenian official-statistics releases (ZERO boilerplate facilities/energy/cargo!)."""
     rng = np.random.default_rng(core.SEED + 9099)
 
-    # Distractor 1 (CSV): slovenia_vineyard_census_2025.csv
     wine_regions = [
         ("Primorska", "Goriska Brda", "Rebula"),
         ("Primorska", "Vipavska dolina", "Zelen"),
@@ -637,7 +676,6 @@ def write_distractors(out_dir):
                 w.writerow([f"VIN-2025-{seq:03d}", 2025, wr, dist, band, cult, growers, ha, tonnes, pdo])
                 seq += 1
 
-    # Distractor 2 (XLSX): industrial_producer_price_index_2024_2026.xlsx
     wb = openpyxl.Workbook()
     ws = wb.active
     ws.title = "Monthly_IPPI_NACE"
@@ -672,7 +710,6 @@ def write_distractors(out_dir):
         title="Monthly Industrial Producer Price Indices 2024-2026",
     )
 
-    # Distractor 3 (JSON): public_library_circulation_2025.json
     libs = []
     for t in core.TREASURIES:
         for muni, dw_k, _ in MUNICIPALITIES[t]:
@@ -715,4 +752,4 @@ def build_pack_data(out_dir):
 
 if __name__ == "__main__":
     build_pack_data(os.path.join(TASK_DIR, "target"))
-    print("Generated all 11 non-PDF data files for ag_task2 v7.")
+    print("Generated all 11 non-PDF data files for ag_task2 v8.")

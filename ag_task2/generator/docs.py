@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Generate the single 1-page parliamentary resolution PDF for ag_task2 v6 via officepdf.build (LibreOffice Writer).
+"""Generate the single 1-page parliamentary resolution PDF for ag_task2 v8 via officepdf.build (LibreOffice Writer).
 
 Strict anti-leak & anti-template discipline:
   - Exactly ONE governing PDF (no twin Standard + Charter pair -> 0/8 house-template tells).
   - Pure statutory scope, 3-factor multiplicative identity, estimand definitions, ceiling tiers, and deliverables.
   - Zero statistical methods, estimator names, or mechanism hints (zero mention of channel proxy rotation,
-    prior-shift EM, variance-vs-1/n_b change-of-support, Matheron deconvolution, skewness, Gaussian mixture
-    failure, nonparametric EM, spectral SVD, or third-order cross-moments).
+    prior-shift EM, AKM, two-way fixed effects, KSS leave-out, limited-mobility bias, assortative matching,
+    ICA, FastICA, JADE, blind source separation, GMM, or LCA).
   - Zero distractor enumeration and zero em/en dashes.
   - Pre-as-of Europe/Ljubljana timestamp (<= 2026-12-31).
 """
@@ -38,8 +38,8 @@ def _styles():
         title=ParagraphStyle("Title", fontName="Helvetica-Bold", fontSize=12.6, leading=15.0, textColor=navy, spaceAfter=4),
         meta=ParagraphStyle("Meta", fontName="Helvetica-Oblique", fontSize=8.1, leading=10.4, textColor=slate, spaceAfter=5.5),
         h2=ParagraphStyle("H2", fontName="Helvetica-Bold", fontSize=9.6, leading=12.0, textColor=navy, spaceBefore=5.5, spaceAfter=2.4),
-        body=ParagraphStyle("Body", fontName="Helvetica", fontSize=8.6, leading=11.8, textColor=ink, spaceAfter=3.4),
-        bullet=ParagraphStyle("Bullet", fontName="Helvetica", fontSize=8.4, leading=11.4, leftIndent=12, firstLineIndent=-8, textColor=ink, spaceAfter=2.4),
+        body=ParagraphStyle("Body", fontName="Helvetica", fontSize=8.6, leading=11.6, textColor=ink, spaceAfter=3.2),
+        bullet=ParagraphStyle("Bullet", fontName="Helvetica", fontSize=8.4, leading=11.2, leftIndent=12, firstLineIndent=-8, textColor=ink, spaceAfter=2.2),
     )
 
 
@@ -91,8 +91,12 @@ def build_parliamentary_resolution_pdf(out_dir):
         ),
         _p(
             "- Entitlement_r (EUR/household): Expected CY 2027 annual statutory housing-support entitlement per individual resident household "
-            "in treasury r. Under this resolution, an individual resident household qualifies for an annual grant of EUR 1,800 if its annual "
-            "equivalized net income is strictly below EUR 35,000, and EUR 0 otherwise.",
+            "in treasury r. Under this resolution, a resident household qualifies for an annual grant of EUR 1,800 if its employer-standardized "
+            "permanent annual equivalized income is strictly below EUR 35,000, and EUR 0 otherwise. Employer-standardized permanent income is "
+            "defined on a geometric-mean (log-earnings) scale as the household's permanent portable earnings capacity evaluated at the "
+            "employment-weighted regional geometric-average employer pay level (zero employment-weighted mean log employer pay differential "
+            "across all household-year observations in treasury r, excluding employer-specific pay premia and single-year transitory "
+            "fluctuations without arithmetic variance-smearing adjustment).",
             st["bullet"],
         ),
         _p(
@@ -104,10 +108,10 @@ def build_parliamentary_resolution_pdf(out_dir):
         _p("3. Appropriation Ceiling Tiers and Reporting Cutoff", st["h2"]),
         _p(
             "Each cohesion treasury is assigned independently to its binding 2027 parliamentary reserve ceiling tier under left-inclusive euro "
-            "brackets (filed identically in statutory_appropriation_bands_2027.json): Tier I (Standard Reserve) strictly below EUR 195.0 million "
-            "(cap EUR 195.0 million); Tier II (Enhanced Reserve) EUR 195.0 million to below EUR 238.0 million (cap EUR 238.0 million); "
-            "Tier III (Expanded Reserve) EUR 238.0 million to below EUR 290.0 million (cap EUR 290.0 million); and Tier IV (Emergency Reserve) "
-            "EUR 290.0 million or above (cap EUR 335.0 million).",
+            "brackets (filed identically in statutory_appropriation_bands_2027.json): Tier I (Standard Reserve) strictly below EUR 110.0 million "
+            "(cap EUR 110.0 million); Tier II (Enhanced Reserve) EUR 110.0 million to below EUR 185.0 million (cap EUR 185.0 million); "
+            "Tier III (Expanded Reserve) EUR 185.0 million to below EUR 295.0 million (cap EUR 295.0 million); and Tier IV (Emergency Reserve) "
+            "EUR 295.0 million or above (cap EUR 370.0 million).",
             st["body"],
         ),
         _p(

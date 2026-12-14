@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build golden deliverables for ag_task2 v7 HLE (Statistical Office of Slovenia - CY 2027 Housing Equalization Filing):
+"""Build golden deliverables for ag_task2 v8 HLE (Statistical Office of Slovenia - CY 2027 Housing Equalization Filing):
   1. slovenia_2027_housing_equalization_model.xlsx (5 authentic domain-native tabs, Calc-cached <v> formulas, BarChart)
   2. slovenia_2027_equalization_filing.json (machine-readable parliamentary budget submission manifest)
   3. ag_task2/golden.zip (deterministic archive with distinct Europe/Ljubljana timestamps)
@@ -36,7 +36,7 @@ ORG = "Statistical Office of Slovenia"
 
 def _recalc_with_calc(xlsx_path):
     """Recalculate all Excel formulas via headless LibreOffice Calc and inject cached <v> values into openpyxl XML."""
-    with tempfile.TemporaryDirectory(prefix="calc_ag2v7_gold_") as tmp:
+    with tempfile.TemporaryDirectory(prefix="calc_ag2v8_gold_") as tmp:
         prof = os.path.join(tmp, "profile")
         out_dir = os.path.join(tmp, "out")
         os.makedirs(out_dir, exist_ok=True)
@@ -191,30 +191,30 @@ ESTIMATOR_LABELS = {
     "S1_v10_arm_2024_only_em": "2024-Audit Calibrated Channel EM",
     "S1_v11_arm_trimmed_em": "1%-Winsorized Channel Gaussian EM",
     "S1_v12_arm_proj_hist_em": "1D LDA-Projected Histogram EM",
-    "S2_v01_nig_nfold_fft_mle": "NIG + Normal n-Fold FFT MLE (Filed, M = 1024)",
-    "S2_v02_nig_nfold_fft_m2048": "NIG + Normal n-Fold FFT MLE (Fine Grid, M = 2048)",
-    "S2_v03_nig_ecf_inversion": "Empirical Characteristic-Function Matching (25 freqs)",
-    "S2_v04_nig_ecf_wide_grid": "Empirical Characteristic-Function Matching (35 freqs)",
-    "S2_v05_nig_cumulant_mom": "4-Cumulant NIG Multi-Scale Method of Moments",
-    "S2_v06_nig_small_blocks_le16": "NIG n-Fold FFT MLE on Small/Mid Blocks (n <= 16)",
-    "S2_v07_nig_hh_weighted_mle": "Household-Weighted NIG n-Fold FFT MLE",
-    "S2_v08_nig_trimmed_995": "0.25%-Trimmed NIG n-Fold FFT MLE",
-    "S2_v09_gamma_nfold_fft_mle": "Shifted/Reflected Gamma + Normal n-Fold FFT MLE",
-    "S2_v10_johnsonsu_4cumulant": "4-Cumulant Johnson-SU Individual Deconvolution",
-    "S2_v11_vg_nfold_fft_mle": "Variance-Gamma + Normal n-Fold FFT MLE",
-    "S2_v12_nig_reml_tau_fixed": "NIG n-Fold FFT MLE with WLS-Pinned Block SD",
-    "S3_v01_np3v_bin8_em": "Nonparametric 8-Bin Three-View EM (Filed)",
-    "S3_v02_np3v_bin5_em": "Nonparametric 5-Bin Three-View EM",
-    "S3_v03_np3v_bin6_em": "Nonparametric 6-Bin Three-View EM",
-    "S3_v04_np3v_bin10_em": "Nonparametric 10-Bin Three-View EM",
-    "S3_v05_np3v_bin12_em": "Nonparametric 12-Bin Three-View EM",
-    "S3_v06_np3v_bin16_em": "Nonparametric 16-Bin Three-View EM",
-    "S3_v07_spectral_svd_b8": "Rank-2 Three-View Spectral Tensor SVD (B = 8)",
-    "S3_v08_spectral_svd_b6": "Rank-2 Three-View Spectral Tensor SVD (B = 6)",
-    "S3_v09_benaglia_kde_npem": "Reflected-Kernel Smooth KDE Three-View EM",
-    "S3_v10_bernstein_npem": "Degree-24 Bernstein Polynomial Three-View EM",
-    "S3_v11_mom3_rank_exact": "Exact 3rd-Order Cross-Moment Ratio (Ranks)",
-    "S3_v12_lazarsfeld_q50": "Lazarsfeld Binary 3-View Inversion (Median)",
+    "S2_v01_kss_leaveout_akm": "KSS (2020) Leave-Out Two-Way FE Deconvolution (Filed)",
+    "S2_v02_andrews_exact_trace_akm": "Andrews et al. (2008) Exact Trace Bias Correction",
+    "S2_v03_kss_stayer_sige2_akm": "KSS Leave-Out with Stayer-Only Error Variance",
+    "S2_v04_andrews_hutchinson_mc": "Andrews Trace via Rademacher Hutchinson Probes",
+    "S2_v05_kss_jlt_proj_akm": "KSS Leave-Out via Johnson-Lindenstrauss Projections",
+    "S2_v06_split_sample_crossfit": "Split-Sample Cross-Fitted Mover AKM",
+    "S2_v07_eb_hetero_var_mle": "Worker-Level Heteroskedastic Empirical-Bayes MLE",
+    "S2_v08_kss_trimmed_1pct_akm": "1%-Winsorized Mover-Residual KSS Leave-Out",
+    "S2_v09_andrews_stayer_mean_akm": "Andrews Exact Trace with Stayer-Anchored Mean",
+    "S2_v10_blm_grouped_fe_k14": "Bonhomme-Lamadon-Manresa Grouped FE (K = 14)",
+    "S2_v11_kss_stayer_mean_akm": "KSS Leave-Out with Stayer-Anchored Mean",
+    "S2_v12_blm_grouped_fe_k20": "Bonhomme-Lamadon-Manresa Grouped FE (K = 20)",
+    "S3_v01_fastica_logcosh_gmm": "FastICA (logcosh) + 1D 2-Component GMM (Filed)",
+    "S3_v02_fastica_exp_gmm": "FastICA (exp contrast) + 1D 2-Component GMM",
+    "S3_v03_fastica_cube_gmm": "FastICA (kurtosis cube) + 1D 2-Component GMM",
+    "S3_v04_jade_4th_cumulant_gmm": "JADE 4th-Order Cumulant Unmixing + 1D GMM",
+    "S3_v05_fastica_logcosh_kde_valley": "FastICA (logcosh) + 1D KDE Valley Cutoff",
+    "S3_v06_jade_kde_valley": "JADE 4th-Order Cumulant + 1D KDE Valley Cutoff",
+    "S3_v07_fastica_logcosh_otsu": "FastICA (logcosh) + 1D Otsu Threshold",
+    "S3_v08_fastica_deflation_gmm": "FastICA (Deflation Algorithm) + 1D GMM",
+    "S3_v09_fastica_trimmed_1pct_gmm": "1%-Winsorized FastICA (logcosh) + 1D GMM",
+    "S3_v10_radical_min_mi_gmm": "RADICAL Minimum-Mutual-Information ICA + 1D GMM",
+    "S3_v11_fastica_exp_kde_valley": "FastICA (exp contrast) + 1D KDE Valley Cutoff",
+    "S3_v12_fastica_cube_otsu": "FastICA (kurtosis cube) + 1D Otsu Threshold",
 }
 
 
@@ -244,9 +244,9 @@ def build_workbook(fig, out_path):
     ws1["A4"] = "Parliamentary Recommendation:"
     ws1["A4"].font = st["navy_bold"]
     ws1["B4"] = (
-        f"Assign Zahodna Slovenija to {z['tier_code']} ({z['tier_name']}, EUR 238.0 million to <290.0 million; "
+        f"Assign Zahodna Slovenija to {z['tier_code']} ({z['tier_name']}, EUR 110.0 million to <185.0 million; "
         f"projected EUR {z['liability_eur_m']:.2f} million) and Vzhodna Slovenija to {e['tier_code']} "
-        f"({e['tier_name']}, EUR 195.0 million to <238.0 million; projected EUR {e['liability_eur_m']:.2f} million). "
+        f"({e['tier_name']}, EUR 185.0 million to <295.0 million; projected EUR {e['liability_eur_m']:.2f} million). "
         f"National liability: EUR {fig['national_liability_eur_m']:.2f} million."
     )
     ws1["B4"].font = st["bold"]
@@ -270,9 +270,9 @@ def build_workbook(fig, out_path):
     ws1.cell(8, 6, "=C8*(D8/100)*(E8/100)")
     ws1.cell(8, 7, "='Household Entitlement Model'!B6")
     ws1.cell(8, 8, "=F8*G8/1000")
-    ws1.cell(8, 9, '=IF(H8<195,"Tier I",IF(H8<238,"Tier II",IF(H8<290,"Tier III","Tier IV")))')
-    ws1.cell(8, 10, '=IF(H8<195,"Standard Reserve",IF(H8<238,"Enhanced Reserve",IF(H8<290,"Expanded Reserve","Emergency Reserve")))')
-    ws1.cell(8, 11, "=IF(H8<195,195,IF(H8<238,238,IF(H8<290,290,335)))")
+    ws1.cell(8, 9, '=IF(H8<110,"Tier I",IF(H8<185,"Tier II",IF(H8<295,"Tier III","Tier IV")))')
+    ws1.cell(8, 10, '=IF(H8<110,"Standard Reserve",IF(H8<185,"Enhanced Reserve",IF(H8<295,"Expanded Reserve","Emergency Reserve")))')
+    ws1.cell(8, 11, "=IF(H8<110,110,IF(H8<185,185,IF(H8<295,295,370)))")
 
     # Row 9: Vzhodna Slovenija
     ws1.cell(9, 1, "Vzhodna Slovenija")
@@ -283,9 +283,9 @@ def build_workbook(fig, out_path):
     ws1.cell(9, 6, "=C9*(D9/100)*(E9/100)")
     ws1.cell(9, 7, "='Household Entitlement Model'!C6")
     ws1.cell(9, 8, "=F9*G9/1000")
-    ws1.cell(9, 9, '=IF(H9<195,"Tier I",IF(H9<238,"Tier II",IF(H9<290,"Tier III","Tier IV")))')
-    ws1.cell(9, 10, '=IF(H9<195,"Standard Reserve",IF(H9<238,"Enhanced Reserve",IF(H9<290,"Expanded Reserve","Emergency Reserve")))')
-    ws1.cell(9, 11, "=IF(H9<195,195,IF(H9<238,238,IF(H9<290,290,335)))")
+    ws1.cell(9, 9, '=IF(H9<110,"Tier I",IF(H9<185,"Tier II",IF(H9<295,"Tier III","Tier IV")))')
+    ws1.cell(9, 10, '=IF(H9<110,"Standard Reserve",IF(H9<185,"Enhanced Reserve",IF(H9<295,"Expanded Reserve","Emergency Reserve")))')
+    ws1.cell(9, 11, "=IF(H9<110,110,IF(H9<185,185,IF(H9<295,295,370)))")
 
     # Row 10: Republic of Slovenia (Total)
     ws1.cell(10, 1, "Republic of Slovenia (Total)")
@@ -296,7 +296,7 @@ def build_workbook(fig, out_path):
     ws1.cell(10, 6, "=SUM(F8:F9)")
     ws1.cell(10, 7, "=H10*1000/F10")
     ws1.cell(10, 8, "=SUM(H8:H9)")
-    ws1.cell(10, 9, "Tier III + Tier II")
+    ws1.cell(10, 9, "Tier II + Tier III")
     ws1.cell(10, 10, "Combined National Reserve")
     ws1.cell(10, 11, "=SUM(K8:K9)")
 
@@ -309,9 +309,9 @@ def build_workbook(fig, out_path):
         ws1.cell(r, 8).number_format = "#,##0.00"
         ws1.cell(r, 11).number_format = "#,##0.0"
     _style_table(ws1, 7, 10, 1, 11, st, num_cols={3, 4, 5, 6, 7, 8, 11}, total_row=10)
-    ws1.cell(8, 9).fill = st["tier3_fill"]
+    ws1.cell(8, 9).fill = st["tier2_fill"]
     ws1.cell(8, 9).font = st["navy_bold"]
-    ws1.cell(9, 9).fill = st["tier2_fill"]
+    ws1.cell(9, 9).fill = st["tier3_fill"]
     ws1.cell(9, 9).font = st["navy_bold"]
 
     # Section 2: Sensitivity Ranges & Boundary Headroom
@@ -331,9 +331,9 @@ def build_workbook(fig, out_path):
     ws1.cell(14, 5, z["variant_liability_min_eur_m"])
     ws1.cell(14, 6, "=H8")
     ws1.cell(14, 7, z["variant_liability_max_eur_m"])
-    ws1.cell(14, 8, "=IF(ABS(H8-238)<ABS(290-H8),238,290)")
-    ws1.cell(14, 9, "=MIN(ABS(H8-238),ABS(290-H8))")
-    ws1.cell(14, 10, "Yes - Tier III across entire range")
+    ws1.cell(14, 8, "=IF(ABS(H8-110)<ABS(185-H8),110,185)")
+    ws1.cell(14, 9, "=MIN(ABS(H8-110),ABS(185-H8))")
+    ws1.cell(14, 10, "Yes - Tier II across entire range")
 
     ws1.cell(15, 1, "Vzhodna Slovenija")
     ws1.cell(15, 2, e["variant_eligible_min_k"])
@@ -342,9 +342,9 @@ def build_workbook(fig, out_path):
     ws1.cell(15, 5, e["variant_liability_min_eur_m"])
     ws1.cell(15, 6, "=H9")
     ws1.cell(15, 7, e["variant_liability_max_eur_m"])
-    ws1.cell(15, 8, "=IF(ABS(H9-195)<ABS(238-H9),195,238)")
-    ws1.cell(15, 9, "=MIN(ABS(H9-195),ABS(238-H9))")
-    ws1.cell(15, 10, "Yes - Tier II across entire range")
+    ws1.cell(15, 8, "=IF(ABS(H9-185)<ABS(295-H9),185,295)")
+    ws1.cell(15, 9, "=MIN(ABS(H9-185),ABS(295-H9))")
+    ws1.cell(15, 10, "Yes - Tier III across entire range")
 
     for r in (14, 15):
         for c in (2, 3, 4, 5, 6, 7, 9):
@@ -361,11 +361,11 @@ def build_workbook(fig, out_path):
     sc = fig["scenarios"]
     comp_rows = [
         ("Filed Register (Golden)", "=H8", "=H9", z["tier_code"], e["tier_code"]),
-        ("2025 Logit + Gauss CoS + Log-GMM", sc["all_v6_frontier_pipeline"]["Zahodna_eur_m"], sc["all_v6_frontier_pipeline"]["Vzhodna_eur_m"], sc["all_v6_frontier_pipeline"]["Zahodna_tier"], sc["all_v6_frontier_pipeline"]["Vzhodna_tier"]),
-        ("Hist Audit + Block + Raw GMM", sc["reflex_naive_pipeline"]["Zahodna_eur_m"], sc["reflex_naive_pipeline"]["Vzhodna_eur_m"], sc["reflex_naive_pipeline"]["Zahodna_tier"], sc["reflex_naive_pipeline"]["Vzhodna_tier"]),
-        ("2025 Channel Logit (S1)", sc["drop_s1_v6_2025_logit"]["Zahodna_eur_m"], sc["drop_s1_v6_2025_logit"]["Vzhodna_eur_m"], sc["drop_s1_v6_2025_logit"]["Zahodna_tier"], sc["drop_s1_v6_2025_logit"]["Vzhodna_tier"]),
-        ("Gaussian CoS MLE (S2)", sc["drop_s2_v6_gauss_cos"]["Zahodna_eur_m"], sc["drop_s2_v6_gauss_cos"]["Vzhodna_eur_m"], sc["drop_s2_v6_gauss_cos"]["Zahodna_tier"], sc["drop_s2_v6_gauss_cos"]["Vzhodna_tier"]),
-        ("Log-Scale Diag GMM (S3)", sc["drop_s3_v6_gmm_log_diag"]["Zahodna_eur_m"], sc["drop_s3_v6_gmm_log_diag"]["Vzhodna_eur_m"], sc["drop_s3_v6_gmm_log_diag"]["Zahodna_tier"], sc["drop_s3_v6_gmm_log_diag"]["Vzhodna_tier"]),
+        ("2025 Logit + Plug-In AKM + 24-Bin LCA", sc["all_frontier_pipeline"]["Zahodna_eur_m"], sc["all_frontier_pipeline"]["Vzhodna_eur_m"], sc["all_frontier_pipeline"]["Zahodna_tier"], sc["all_frontier_pipeline"]["Vzhodna_tier"]),
+        ("Hist Audit + Raw Income + Log Full GMM", sc["reflex_naive_pipeline"]["Zahodna_eur_m"], sc["reflex_naive_pipeline"]["Vzhodna_eur_m"], sc["reflex_naive_pipeline"]["Zahodna_tier"], sc["reflex_naive_pipeline"]["Vzhodna_tier"]),
+        ("2025 Channel Logit (Primary Share)", sc["drop_s1_v7_2025_logit"]["Zahodna_eur_m"], sc["drop_s1_v7_2025_logit"]["Vzhodna_eur_m"], sc["drop_s1_v7_2025_logit"]["Zahodna_tier"], sc["drop_s1_v7_2025_logit"]["Vzhodna_tier"]),
+        ("Plug-In AKM OLS (Entitlement)", sc["drop_s2_akm_plugin_norm"]["Zahodna_eur_m"], sc["drop_s2_akm_plugin_norm"]["Vzhodna_eur_m"], sc["drop_s2_akm_plugin_norm"]["Zahodna_tier"], sc["drop_s2_akm_plugin_norm"]["Vzhodna_tier"]),
+        ("24-Bin Discrete LCA (Occupancy)", sc["drop_s3_v7_24bin_lca"]["Zahodna_eur_m"], sc["drop_s3_v7_24bin_lca"]["Vzhodna_eur_m"], sc["drop_s3_v7_24bin_lca"]["Zahodna_tier"], sc["drop_s3_v7_24bin_lca"]["Vzhodna_tier"]),
     ]
     for idx, (lbl, zv, ev, zt, et) in enumerate(comp_rows, start=20):
         ws1.cell(idx, 1, lbl)
@@ -455,7 +455,7 @@ def build_workbook(fig, out_path):
     conf_rows = [
         ("field_residency_audits_2024.csv + 2025.csv", d1["aud_raw_rows"], d1["aud_dedup_rows"], "Primary residence calibration"),
         ("e_uprava_signs_of_life_2026.csv", d1["reg_raw_rows"], d1["reg_dedup_rows"], "2026 signs-of-life population"),
-        ("household_income_survey_blocks_2026.tsv", d2["blocks_raw_rows"], d2["blocks_dedup_rows"], "Disclosure-protected building-block income survey"),
+        ("linked_household_employer_panel_2025_2026.tsv", d2["panel_raw_rows"], d2["panel_dedup_rows"], "2-year linked household-employer panel"),
         ("municipal_utility_meters_2026.csv", d3["meters_raw_rows"], d3["meters_dedup_rows"], "2026 three-utility meter readings"),
         ("municipal_meter_registry_2026.sqlite", d3["dwellings_db"], d3["dwellings_db"], "Dwelling-to-meter registry join"),
         ("Vineyard Census / IPPI / Public Libraries", 0, 0, "Excluded (outside housing scope)"),
@@ -464,7 +464,7 @@ def build_workbook(fig, out_path):
         ws2.cell(idx, 7, src); ws2.cell(idx, 8, rw); ws2.cell(idx, 9, dd); ws2.cell(idx, 10, rl)
         ws2.cell(idx, 8).number_format = "#,##0"; ws2.cell(idx, 9).number_format = "#,##0"
     _style_table(ws2, 12, 18, 7, 10, st2, num_cols={8, 9})
-    _fit_cols(ws2, min_w=13, max_w=40, col_a_max=40)
+    _fit_cols(ws2, min_w=13, max_w=42, col_a_max=42)
 
     # ------------------------------------------------------------------
     # Sheet 3: Primary Residence Model
@@ -515,15 +515,15 @@ def build_workbook(fig, out_path):
     _fit_cols(ws3, min_w=14, max_w=56, col_a_max=56)
 
     # ------------------------------------------------------------------
-    # Sheet 4: Household Entitlement Model
+    # Sheet 4: Household Entitlement Model (KSS / Andrews Bipartite AKM)
     # ------------------------------------------------------------------
     ws4 = wb.create_sheet("Household Entitlement Model")
     st4 = _prep_sheet(
         ws4,
-        "Annual Household Housing-Support Entitlement Model (Non-Gaussian n-Fold CF Deconvolution)",
-        "Source: household_income_survey_blocks_2026.tsv (25,000 deduplicated blocks) | Rule: EUR 1,800 grant if individual household income < EUR 35,000",
+        "Annual Household Housing-Support Entitlement Model (Bipartite Two-Way FE Leave-Out Bias Correction)",
+        "Source: linked_household_employer_panel_2025_2026.tsv (64,000 deduplicated household-year rows) | Rule: EUR 1,800 grant if employer-standardized permanent income < EUR 35,000",
     )
-    ws4["A4"] = "1. Filed Household Entitlement Estimates and Consistent n-Fold Deconvolution Estimators (EUR/hh)"
+    ws4["A4"] = "1. Filed Household Entitlement Estimates and Consistent Bias-Corrected Estimators (EUR/hh)"
     ws4["A4"].font = st4["sec"]
     for ci, h in enumerate(["Estimator", "Zahodna Slovenija (EUR/hh)", "Vzhodna Slovenija (EUR/hh)", "Status"], 1):
         ws4.cell(5, ci, h)
@@ -532,7 +532,7 @@ def build_workbook(fig, out_path):
         ws4.cell(r_i, 1, ESTIMATOR_LABELS[k])
         ws4.cell(r_i, 2, round(vals["Zahodna Slovenija"], 4))
         ws4.cell(r_i, 3, round(vals["Vzhodna Slovenija"], 4))
-        ws4.cell(r_i, 4, "Filed" if k == "S2_v01_nig_nfold_fft_mle" else "Consistent check")
+        ws4.cell(r_i, 4, "Filed" if k == "S2_v01_kss_leaveout_akm" else "Consistent check")
         ws4.cell(r_i, 2).number_format = "#,##0.00"
         ws4.cell(r_i, 3).number_format = "#,##0.00"
         r_i += 1
@@ -542,60 +542,69 @@ def build_workbook(fig, out_path):
     ws4.cell(r_i, 2).number_format = "#,##0.00"; ws4.cell(r_i, 3).number_format = "#,##0.00"
     _style_table(ws4, 5, r_i, 1, 4, st4, num_cols={2, 3}, total_row=r_i)
 
-    ws4["A21"] = "2. Multi-Scale Block Cumulant Scaling: k2(n) = tau^2 + sigma_W^2 / n and k3(n) = k3_W / n^2"
+    d2z = d2["treasury_stats"]["Zahodna Slovenija"]
+    d2e = d2["treasury_stats"]["Vzhodna Slovenija"]
+
+    ws4["A21"] = "2. Bipartite Mobility Graph Structure and KSS Leave-Out Variance Decomposition"
     ws4["A21"].font = st4["sec"]
-    for ci, h in enumerate([
-        "Block Size (n_b)", "1 / n_b", "Zahodna SD (EUR)", "Zahodna Skew",
-        "Zahodna Blocks < 35k (%)", "Vzhodna SD (EUR)", "Vzhodna Skew", "Vzhodna Blocks < 35k (%)",
-    ], 1):
+    for ci, h in enumerate(["Panel / Variance Decomposition Metric", "Zahodna Slovenija", "Vzhodna Slovenija", "Structural Interpretation"], 1):
         ws4.cell(22, ci, h)
-    bt_z, bt_e = d2["bin_tables"]["Zahodna Slovenija"], d2["bin_tables"]["Vzhodna Slovenija"]
-    for idx, (rz, re_) in enumerate(zip(bt_z, bt_e), start=23):
-        ws4.cell(idx, 1, rz["n_b"]); ws4.cell(idx, 2, rz["inv_n"])
-        ws4.cell(idx, 3, rz["sd_eur"]); ws4.cell(idx, 4, rz["skew"]); ws4.cell(idx, 5, rz["block_below_cut_pct"])
-        ws4.cell(idx, 6, re_["sd_eur"]); ws4.cell(idx, 7, re_["skew"]); ws4.cell(idx, 8, re_["block_below_cut_pct"])
-        ws4.cell(idx, 2).number_format = "0.0000"
-        ws4.cell(idx, 3).number_format = "#,##0.0"; ws4.cell(idx, 4).number_format = "+0.000;-0.000;0.000"; ws4.cell(idx, 5).number_format = "0.00"
-        ws4.cell(idx, 6).number_format = "#,##0.0"; ws4.cell(idx, 7).number_format = "+0.000;-0.000;0.000"; ws4.cell(idx, 8).number_format = "0.00"
-    r_t2_end = 22 + len(bt_z)
-    _style_table(ws4, 22, r_t2_end, 1, 8, st4, num_cols={1, 2, 3, 4, 5, 6, 7, 8})
+    s2_diag_rows = [
+        ("Unique Households Observed in Both 2025 & 2026", d2z["n_workers"], d2e["n_workers"], "Balanced 2-year longitudinal household panel"),
+        ("Unique Employers in Bipartite Network", d2z["n_firms"], d2e["n_firms"], "100% single 2-edge-connected component (0 bridges)"),
+        ("Cross-Employer Job Movers (2025 -> 2026)", d2z["n_movers"], d2e["n_movers"], f"Max mover leverage h_ii: {d2z['max_leverage_h']:.4f} / {d2e['max_leverage_h']:.4f}"),
+        ("Geometric Mean Permanent Income exp(mu_alpha) (EUR)", d2z["mu_alpha_eur"], d2e["mu_alpha_eur"], "Evaluated at regional mean employer differential E[psi] = 0"),
+        ("Transitory Log-Income Error SD sigma_eps", d2z["sig_e_hat"], d2e["sig_e_hat"], "Estimated from full 2-year AKM first-difference residuals"),
+        ("Plug-In AKM Worker-FE Variance Var(alpha_hat)", d2z["var_a_plug"], d2e["var_a_plug"], f"Inflated {d2z['var_inflation_ratio']:.2f}x / {d2e['var_inflation_ratio']:.2f}x by sparse graph noise"),
+        ("KSS Transitory Noise Bias Component (bias_eps)", d2z["bias_eps_kss"], d2e["bias_eps_kss"], "Captured by naive sigma_eps^2 / 2 subtraction alone"),
+        ("KSS Bipartite Graph-Leverage Bias (bias_psi)", d2z["bias_psi_kss"], d2e["bias_psi_kss"], "Omitted by naive sigma_eps^2 / 2; drives 45% of total bias"),
+        ("KSS Leave-Out Unbiased Variance Var(alpha)", d2z["var_a_kss"], d2e["var_a_kss"], f"Implied permanent SD: {d2z['sd_a_kss']:.4f} / {d2e['sd_a_kss']:.4f}"),
+        ("Plug-In Assortative Correlation Corr(alpha_hat, psi_hat)", d2z["corr_ap_plug"], d2e["corr_ap_plug"], "Spurious negative sign flip from limited-mobility bias"),
+        ("KSS Leave-Out Assortative Correlation Corr(alpha, psi)", d2z["corr_ap_kss"], d2e["corr_ap_kss"], "Strong positive assortative matching (+0.74 to +0.89)"),
+        ("KSS Eligible Resident Share Below EUR 35,000 (%)", d2z["elig_share_kss_pct"], d2e["elig_share_kss_pct"], "Multiplied by EUR 1,800 statutory annual grant"),
+    ]
+    for idx, (lbl, zv, ev, nt) in enumerate(s2_diag_rows, start=23):
+        ws4.cell(idx, 1, lbl); ws4.cell(idx, 2, zv); ws4.cell(idx, 3, ev); ws4.cell(idx, 4, nt)
+        if isinstance(zv, int):
+            ws4.cell(idx, 2).number_format = "#,##0"; ws4.cell(idx, 3).number_format = "#,##0"
+        elif abs(zv) < 2.0:
+            ws4.cell(idx, 2).number_format = "0.00000"; ws4.cell(idx, 3).number_format = "0.00000"
+        else:
+            ws4.cell(idx, 2).number_format = "#,##0.00"; ws4.cell(idx, 3).number_format = "#,##0.00"
+    r_t2_end = 22 + len(s2_diag_rows)
+    _style_table(ws4, 22, r_t2_end, 1, 4, st4, num_cols={2, 3})
 
     r_s3 = r_t2_end + 2
-    ws4.cell(r_s3, 1, "3. Fitted Individual-Household NIG+Normal Parameters & Refuted Gaussian / Block Shortcuts")
+    ws4.cell(r_s3, 1, "3. Refuted Unadjusted Income and Two-Way Fixed-Effects Baselines (EUR/hh)")
     ws4.cell(r_s3, 1).font = st4["sec"]
-    for ci, h in enumerate(["Parameter / Unadjusted Baseline", "Zahodna Slovenija", "Vzhodna Slovenija", "Diagnostic Note"], 1):
+    for ci, h in enumerate(["Unadjusted Baseline", "Zahodna Slovenija (EUR/hh)", "Vzhodna Slovenija (EUR/hh)", "Empirical Refutation"], 1):
         ws4.cell(r_s3 + 1, ci, h)
-    fp_z, fp_e = d2["fitted_params"]["Zahodna Slovenija"], d2["fitted_params"]["Vzhodna Slovenija"]
-    s2_rows = [
-        ("Fitted Mean Income mu_r (EUR)", fp_z["mu_eur"], fp_e["mu_eur"], f"Var vs 1/n R^2: {d2['var_vs_inv_n_r2']['Zahodna Slovenija']:.5f} / {d2['var_vs_inv_n_r2']['Vzhodna Slovenija']:.5f}"),
-        ("Between-Block SD tau_r (EUR)", fp_z["tau_eur"], fp_e["tau_eur"], "Symmetric Gaussian neighborhood random effect"),
-        ("Within-Block Household SD sigma_W (EUR)", fp_z["sd_w_eur"], fp_e["sd_w_eur"], f"3rd cumulant vs 1/n^2 R^2: {d2['k3_vs_inv_n2_r2']['Zahodna Slovenija']:.5f} / {d2['k3_vs_inv_n2_r2']['Vzhodna Slovenija']:.5f}"),
-        ("Individual Within-Block Skewness gamma_1,W", d2["skew_w_est"]["Zahodna Slovenija"], d2["skew_w_est"]["Vzhodna Slovenija"], f"n=2 block skew: {d2['skew_n2']['Zahodna Slovenija']:+.4f} / {d2['skew_n2']['Vzhodna Slovenija']:+.4f}"),
-        ("NIG vs Gaussian n-Fold Log-Likelihood Gain (nats)", d2["delta_ll_nig_vs_gauss"]["Zahodna Slovenija"], d2["delta_ll_nig_vs_gauss"]["Vzhodna Slovenija"], "Decisive rejection of Gaussian random-effects CoS (p < 1e-200)"),
-        ("Gaussian Random-Effects CoS MLE (EUR/hh)", round(rv["S2"]["gauss_cos_mle"]["Zahodna Slovenija"], 2), round(rv["S2"]["gauss_cos_mle"]["Vzhodna Slovenija"], 2), "Ignores opposite-sign skewness; flips both tiers"),
-        ("Lognormal Change-of-Support MLE (EUR/hh)", round(rv["S2"]["lognormal_cos"]["Zahodna Slovenija"], 2), round(rv["S2"]["lognormal_cos"]["Vzhodna Slovenija"], 2), "Forces positive skew on left-skewed Zahodna"),
-        ("Azzalini Skew-Normal CoS (EUR/hh)", round(rv["S2"]["skewnormal_cos"]["Zahodna Slovenija"], 2), round(rv["S2"]["skewnormal_cos"]["Vzhodna Slovenija"], 2), "Capped at theoretical max |skew| = 0.995 vs observed ~2.15"),
-        ("Naive Block Plug-In I(Xbar_b < 35,000) (EUR/hh)", round(rv["S2"]["naive_block_plugin"]["Zahodna Slovenija"], 2), round(rv["S2"]["naive_block_plugin"]["Vzhodna Slovenija"], 2), "Evaluates statutory rule at averaged block support"),
-        ("Smallest Blocks Only n_b = 2 (EUR/hh)", round(rv["S2"]["small_blocks_n2"]["Zahodna Slovenija"], 2), round(rv["S2"]["small_blocks_n2"]["Vzhodna Slovenija"], 2), "Retains 2-household CLT smoothing of tail skewness"),
-        ("Small Blocks n_b = 4 (EUR/hh)", round(rv["S2"]["small_blocks_n4"]["Zahodna Slovenija"], 2), round(rv["S2"]["small_blocks_n4"]["Vzhodna Slovenija"], 2), "Retains 4-household CLT smoothing of tail skewness"),
-        ("Linear Extrapolation of Block Share on 1/n_b (EUR/hh)", round(rv["S2"]["lin_extrap_inv_n"]["Zahodna Slovenija"], 2), round(rv["S2"]["lin_extrap_inv_n"]["Vzhodna Slovenija"], 2), "Diverges severely due to non-Gaussian CDF curvature"),
+    s2_rivals = [
+        ("Raw Annual Reported Income (< EUR 35,000)", round(rv["S2"]["raw_annual_income_emp"]["Zahodna Slovenija"], 2), round(rv["S2"]["raw_annual_income_emp"]["Vzhodna Slovenija"], 2), "Includes employer differentials, sorting covariance, and transitory shocks"),
+        ("2-Year Household Mean Income (< EUR 35,000)", round(rv["S2"]["household_2yr_mean_emp"]["Zahodna Slovenija"], 2), round(rv["S2"]["household_2yr_mean_emp"]["Vzhodna Slovenija"], 2), "Retains employer premium + 2*Cov(alpha, psi) + half transitory variance"),
+        ("Stayer 1D Variance Deconvolution Cov(y1, y2)", round(rv["S2"]["stayer_1d_variance_deconv"]["Zahodna Slovenija"], 2), round(rv["S2"]["stayer_1d_variance_deconv"]["Vzhodna Slovenija"], 2), "Removes transitory noise only; retains Var(psi) + 2*Cov(alpha, psi)"),
+        ("Plug-In AKM OLS Worker Effects (Empirical)", round(rv["S2"]["akm_plugin_emp"]["Zahodna Slovenija"], 2), round(rv["S2"]["akm_plugin_emp"]["Vzhodna Slovenija"], 2), "Quadratic limited-mobility bias inflates Var(alpha_hat) > 4x"),
+        ("Plug-In AKM OLS Worker Effects (Normal CDF)", round(rv["S2"]["akm_plugin_norm"]["Zahodna Slovenija"], 2), round(rv["S2"]["akm_plugin_norm"]["Vzhodna Slovenija"], 2), "Flips Zahodna to Tier III (+EUR 93M) and understates Vzhodna by EUR 52M"),
+        ("AKM Minus Naive sigma_eps^2 / 2 Only", round(rv["S2"]["akm_naive_half_sige2"]["Zahodna Slovenija"], 2), round(rv["S2"]["akm_naive_half_sige2"]["Vzhodna Slovenija"], 2), "Omits bipartite firm-FE leverage bias_psi; still flips Zahodna to Tier III"),
+        ("Ridge-Penalized AKM (lambda = 2.0) - sigma_eps^2 / 2", round(rv["S2"]["akm_ridge_shrinkage"]["Zahodna Slovenija"], 2), round(rv["S2"]["akm_ridge_shrinkage"]["Vzhodna Slovenija"], 2), "Shrinks true employer differentials psi into alpha_hat"),
+        ("Crossed Random Effects REML (imposing Cov = 0)", round(rv["S2"]["crossed_reml_cov0"]["Zahodna Slovenija"], 2), round(rv["S2"]["crossed_reml_cov0"]["Vzhodna Slovenija"], 2), "Dumps positive assortative term +2*Cov(alpha, psi) into Var(alpha)"),
     ]
-    for idx, (lbl, zv, ev, nt) in enumerate(s2_rows, start=r_s3 + 2):
+    for idx, (lbl, zv, ev, nt) in enumerate(s2_rivals, start=r_s3 + 2):
         ws4.cell(idx, 1, lbl); ws4.cell(idx, 2, zv); ws4.cell(idx, 3, ev); ws4.cell(idx, 4, nt)
         ws4.cell(idx, 2).number_format = "#,##0.00"; ws4.cell(idx, 3).number_format = "#,##0.00"
-    _style_table(ws4, r_s3 + 1, r_s3 + 1 + len(s2_rows), 1, 4, st4, num_cols={2, 3})
-    _fit_cols(ws4, min_w=14, max_w=58, col_a_max=56)
+    _style_table(ws4, r_s3 + 1, r_s3 + 1 + len(s2_rivals), 1, 4, st4, num_cols={2, 3})
+    _fit_cols(ws4, min_w=14, max_w=60, col_a_max=56)
 
     # ------------------------------------------------------------------
-    # Sheet 5: Utility Occupancy Model
+    # Sheet 5: Utility Occupancy Model (Non-Gaussian ICA / JADE BSS)
     # ------------------------------------------------------------------
     ws5 = wb.create_sheet("Utility Occupancy Model")
     st5 = _prep_sheet(
         ws5,
-        "Active Dwelling Occupancy Share Model (Distribution-Free Three-View Spectral Deconvolution)",
-        "Sources: municipal_utility_meters_2026.csv (108,000 physical-unit readings: m3/yr, MWh/yr, kWh/yr) joined to municipal_meter_registry_2026.sqlite",
+        "Active Dwelling Occupancy Share Model (Non-Gaussian Independent Component Unmixing)",
+        "Sources: municipal_utility_meters_2026.csv (108,000 physical readings: m3/yr, MWh/yr, kWh/yr) joined to municipal_meter_registry_2026.sqlite",
     )
-    ws5["A4"] = "1. Filed Active Occupancy Estimates and Consistent Distribution-Free Estimators (%)"
+    ws5["A4"] = "1. Filed Active Occupancy Estimates and Consistent ICA / Blind Source Separation Estimators (%)"
     ws5["A4"].font = st5["sec"]
     for ci, h in enumerate(["Estimator", "Zahodna Slovenija (%)", "Vzhodna Slovenija (%)", "Status"], 1):
         ws5.cell(5, ci, h)
@@ -604,7 +613,7 @@ def build_workbook(fig, out_path):
         ws5.cell(r_i, 1, ESTIMATOR_LABELS[k])
         ws5.cell(r_i, 2, round(vals["Zahodna Slovenija"], 4))
         ws5.cell(r_i, 3, round(vals["Vzhodna Slovenija"], 4))
-        ws5.cell(r_i, 4, "Filed" if k == "S3_v01_np3v_bin8_em" else "Consistent check")
+        ws5.cell(r_i, 4, "Filed" if k == "S3_v01_fastica_logcosh_gmm" else "Consistent check")
         ws5.cell(r_i, 2).number_format = "0.00"; ws5.cell(r_i, 3).number_format = "0.00"
         r_i += 1
     ws5.cell(r_i, 1, "Consistent Estimator Minimum")
@@ -613,28 +622,40 @@ def build_workbook(fig, out_path):
     ws5.cell(r_i, 2).number_format = "0.00"; ws5.cell(r_i, 3).number_format = "0.00"
     _style_table(ws5, 5, r_i, 1, 4, st5, num_cols={2, 3}, total_row=r_i)
 
-    ws5["A21"] = "2. Rank-2 Structural Diagnostics and Refuted Parametric Clustering Baselines"
+    d3z = d3["treasury_stats"]["Zahodna Slovenija"]
+    d3e = d3["treasury_stats"]["Vzhodna Slovenija"]
+
+    ws5["A21"] = "2. Non-Gaussian Unmixing Diagnostics and Refuted Clustering / LCA Baselines"
     ws5["A21"].font = st5["sec"]
-    for ci, h in enumerate(["Baseline / Diagnostic", "Zahodna Slovenija", "Vzhodna Slovenija", "Empirical Refutation"], 1):
+    for ci, h in enumerate(["Baseline / Diagnostic", "Zahodna Slovenija", "Vzhodna Slovenija", "Empirical Refutation / Verification"], 1):
         ws5.cell(22, ci, h)
     s3_rows = [
-        ("2-Component Log-Scale Diagonal GMM (%)", round(rv["S3"]["gmm_2_log_diag"]["Zahodna Slovenija"], 2), round(rv["S3"]["gmm_2_log_diag"]["Vzhodna Slovenija"], 2), "Non-monotone occupied density wraps around standby"),
-        ("2-Component Log-Scale Full-Cov GMM (%)", round(rv["S3"]["gmm_2_log_full"]["Zahodna Slovenija"], 2), round(rv["S3"]["gmm_2_log_full"]["Vzhodna Slovenija"], 2), "Splits right tail instead of occupied vs standby"),
-        ("Box-Cox Power Transform + Diagonal GMM (%)", round(rv["S3"]["gmm_2_boxcox_diag"]["Zahodna Slovenija"], 2), round(rv["S3"]["gmm_2_boxcox_diag"]["Vzhodna Slovenija"], 2), "Monotone transform cannot Gaussianize wrapped occupied class"),
-        ("Yeo-Johnson Power Transform + Diagonal GMM (%)", round(rv["S3"]["gmm_2_yeojohnson_diag"]["Zahodna Slovenija"], 2), round(rv["S3"]["gmm_2_yeojohnson_diag"]["Vzhodna Slovenija"], 2), "Monotone marginal transform preserves class overlap"),
-        ("Quantile-Normal Transform + Diagonal GMM (%)", round(rv["S3"]["gmm_2_quantile_normal_diag"]["Zahodna Slovenija"], 2), round(rv["S3"]["gmm_2_quantile_normal_diag"]["Vzhodna Slovenija"], 2), "Gaussianizes marginal but distorts conditional densities"),
-        ("3-Component Log-Scale Diagonal GMM (%)", round(rv["S3"]["gmm_3_log_diag"]["Zahodna Slovenija"], 2), round(rv["S3"]["gmm_3_log_diag"]["Vzhodna Slovenija"], 2), "Over-splits frugal occupied sub-regime into standby"),
-        ("4-Component Log-Scale Diagonal GMM (%)", round(rv["S3"]["gmm_4_log_diag"]["Zahodna Slovenija"], 2), round(rv["S3"]["gmm_4_log_diag"]["Vzhodna Slovenija"], 2), "Misclassifies frugal eco-dwellings as lowest component"),
-        ("K-Means (k = 2) on Standardized Log Readings (%)", round(rv["S3"]["kmeans_2"]["Zahodna Slovenija"], 2), round(rv["S3"]["kmeans_2"]["Vzhodna Slovenija"], 2), "Splits heavy right tail of occupied dwellings"),
-        ("Any Positive Meter Activity Naive Rule (%)", round(rv["S3"]["any_nonzero_naive"]["Zahodna Slovenija"], 2), round(rv["S3"]["any_nonzero_naive"]["Vzhodna Slovenija"], 2), "Counts standby frost-protection/base-load dwellings as active"),
-        ("Bivariate Joint-Matrix SVD Ratio s2 / s3", d3["svd_s2_over_s3"]["Zahodna Slovenija"], d3["svd_s2_over_s3"]["Vzhodna Slovenija"], "Confirms exact rank-2 binary conditional-independence structure"),
-        ("Observed 3rd-Order Cross-Moment Ratio kappa", d3["rank_kappa_m123"]["Zahodna Slovenija"], d3["rank_kappa_m123"]["Vzhodna Slovenija"], "Maps directly to pi = 0.5*(1 - kappa / sqrt(kappa^2 + 4))"),
+        ("24-Bin Discrete Latent Class Analysis EM (%)", round(rv["S3"]["discrete_lca_24bin_v7"]["Zahodna Slovenija"], 2), round(rv["S3"]["discrete_lca_24bin_v7"]["Vzhodna Slovenija"], 2), f"Refuted: within-class water-heat corr = {d3z['corr_wh_within_lca']:+.3f} / {d3e['corr_wh_within_lca']:+.3f}"),
+        ("2-Component Log-Scale Full-Cov GMM (%)", round(rv["S3"]["gmm_2_log_full"]["Zahodna Slovenija"], 2), round(rv["S3"]["gmm_2_log_full"]["Vzhodna Slovenija"], 2), "Splits right-skewed Gamma building-size confounder"),
+        ("2-Component Log-Scale Diagonal GMM (%)", round(rv["S3"]["gmm_2_log_diag"]["Zahodna Slovenija"], 2), round(rv["S3"]["gmm_2_log_diag"]["Vzhodna Slovenija"], 2), "Violates diagonal independence under non-orthogonal mixing"),
+        ("2-Component Log-Scale Tied-Cov GMM (%)", round(rv["S3"]["gmm_2_log_tied"]["Zahodna Slovenija"], 2), round(rv["S3"]["gmm_2_log_tied"]["Vzhodna Slovenija"], 2), "Splits heavy-tailed envelope factor instead of occupancy"),
+        ("3-Component Log-Scale Full-Cov GMM (%)", round(rv["S3"]["gmm_3_log_full"]["Zahodna Slovenija"], 2), round(rv["S3"]["gmm_3_log_full"]["Vzhodna Slovenija"], 2), "Approximates Gamma skewness with extra Gaussian components"),
+        ("4-Component Log-Scale Full-Cov GMM (%)", round(rv["S3"]["gmm_4_log_full"]["Zahodna Slovenija"], 2), round(rv["S3"]["gmm_4_log_full"]["Vzhodna Slovenija"], 2), "Splits continuous non-Gaussian confounders"),
+        ("Yeo-Johnson Power Transform + Full-Cov GMM (%)", round(rv["S3"]["gmm_2_yeojohnson_full"]["Zahodna Slovenija"], 2), round(rv["S3"]["gmm_2_yeojohnson_full"]["Vzhodna Slovenija"], 2), "Marginal transform cannot unmix rotated linear sources"),
+        ("Quantile-Normal Transform + Full-Cov GMM (%)", round(rv["S3"]["gmm_2_quantile_normal_full"]["Zahodna Slovenija"], 2), round(rv["S3"]["gmm_2_quantile_normal_full"]["Vzhodna Slovenija"], 2), "Destroys linear mixing geometry without unmixing"),
+        ("PCA-Whitened 2-Component Diagonal GMM (%)", round(rv["S3"]["pca_whitened_gmm_diag"]["Zahodna Slovenija"], 2), round(rv["S3"]["pca_whitened_gmm_diag"]["Vzhodna Slovenija"], 2), "Second-order PCA whitening leaves SO(3) rotation unfixed"),
+        ("K-Means (k = 2) on Log Consumption (%)", round(rv["S3"]["kmeans_2_log"]["Zahodna Slovenija"], 2), round(rv["S3"]["kmeans_2_log"]["Vzhodna Slovenija"], 2), "Cuts along dominant building-envelope variance axis"),
+        ("2-Component Raw Physical-Scale Diagonal GMM (%)", round(rv["S3"]["gmm_2_raw_diag"]["Zahodna Slovenija"], 2), round(rv["S3"]["gmm_2_raw_diag"]["Vzhodna Slovenija"], 2), "Dominated by extreme raw physical-unit right tail"),
+        ("Any Positive Meter Activity Naive Rule (%)", round(rv["S3"]["any_nonzero_naive"]["Zahodna Slovenija"], 2), round(rv["S3"]["any_nonzero_naive"]["Vzhodna Slovenija"], 2), "Counts standby/frost-protection meters as occupied"),
+        ("ICA Unmixed Occupancy Component Separation (sigma)", d3z["ica_sep_sigma"], d3e["ica_sep_sigma"], f"Unmixed component modes {d3z['ica_comp_modes']} vs marginal log modes {d3z['marg_modes_log']}"),
+        ("ICA Product-Density vs GMM2(full) Log-Likelihood Gain (nats)", d3z["delta_ll_ica_vs_gmm2"], d3e["delta_ll_ica_vs_gmm2"], "Decisive statistical confirmation of non-Gaussian linear mixing"),
+        ("Within-LCA Water-Heating Residual Correlation", d3z["corr_wh_within_lca"], d3e["corr_wh_within_lca"], "Directly refutes conditional-independence LCA assumption"),
     ]
     for idx, (lbl, zv, ev, nt) in enumerate(s3_rows, start=23):
         ws5.cell(idx, 1, lbl); ws5.cell(idx, 2, zv); ws5.cell(idx, 3, ev); ws5.cell(idx, 4, nt)
-        ws5.cell(idx, 2).number_format = "0.00"; ws5.cell(idx, 3).number_format = "0.00"
-    _style_table(ws5, 22, 33, 1, 4, st5, num_cols={2, 3})
-    _fit_cols(ws5, min_w=14, max_w=56, col_a_max=56)
+        if abs(zv) > 1000.0:
+            ws5.cell(idx, 2).number_format = "#,##0.0"; ws5.cell(idx, 3).number_format = "#,##0.0"
+        elif abs(zv) < 2.0:
+            ws5.cell(idx, 2).number_format = "0.000"; ws5.cell(idx, 3).number_format = "0.000"
+        else:
+            ws5.cell(idx, 2).number_format = "0.00"; ws5.cell(idx, 3).number_format = "0.00"
+    _style_table(ws5, 22, 22 + len(s3_rows), 1, 4, st5, num_cols={2, 3})
+    _fit_cols(ws5, min_w=14, max_w=60, col_a_max=56)
 
     wb.save(out_path)
     _recalc_with_calc(out_path)
