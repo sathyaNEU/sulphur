@@ -1,16 +1,16 @@
 {
   "task": "ag_task14",
   "project": "sulfur",
-  "architecture": "v5",
+  "architecture": "v6",
   "doctrine": "v6-2026-12-07",
   "depth_level": 5,
-  "drawn": "2026-12-13",
-  "registered": "2026-12-13T23:30:00Z",
+  "drawn": "2026-12-14",
+  "registered": "2026-12-14T15:35:00Z",
   "domain": "energy-systems-utilities",
   "subdomain": "distribution-losses-energy-balance",
   "client_domain": "energy-systems-utilities",
   "client_subdomain": "distribution-losses-energy-balance",
-  "niche": "Nordfjord Kraftsamband AS Western Norway Winter 2028/29 pumped-storage bilateral firm peak-shaving commitment band certified via multiplicative Net Arbitrage Coverage Ratio from nested multi-version SCADA dispatch JSON envelopes, Statnett hourly HVDC grid CSVs, nested Nord Pool NO5 Pay-As-Bid settlement JSON ledgers, and reversible Francis turbine governor JSON/SQLite maintenance histories conformed through a 1,250+ line stdlib ETL pipeline",
+  "niche": "Nordfjord Kraftsamband AS Western Norway Winter 2028/29 pumped-storage bilateral firm peak-shaving commitment band certified via multiplicative Net Arbitrage Coverage Ratio combining Lewbel/Rigobon heteroskedasticity-based hydraulic efficiency identification on 12-hour shift balances, Krasnokutskaya/Kotlarski unobserved auction-heterogeneity Pay-As-Bid deconvolution, and Rust Bellman dynamic discrete-choice turbine overhaul availability across nested JSON/NDJSON/SQLite/CSV archives conformed through a 1,500-line pure-stdlib ETL pipeline",
   "objective": "etl",
   "shape": "09",
   "answer_shape": "defined-metric",
@@ -23,17 +23,17 @@
     "synthesis"
   ],
   "results": [
-    "R1: Conformed multi-version nested JSON/NDJSON SCADA dispatch envelopes, Nord Pool NO5 settlement ledgers, governor event streams, SQLite outage historian, and hourly Statnett/off-peak CSVs via 1,250+ line stdlib ETL resolving parent-child double-counting, schema v1/v2 cutovers, RETRACTED tombstones, EUR/NOK FX, and Europe/Oslo DST folds (10 pts IF)",
-    "R2: Pumped-storage hydraulic round-trip conversion efficiency eta_rt isolated from simultaneous alpine catchment inflow endogeneity via overidentified 3-cable HVDC 2SLS/GMM (Step 1 hard, 25 pts)",
-    "R3: Winter 2028/29 realizable peak-to-pump price capture ratio M_capture under Uniform Marginal Clearing via nonparametric Guerre-Perrigne-Vuong Pay-As-Bid cost inversion across varying bidder counts (Step 2 hard, 25 pts)",
-    "R4: Winter 2028/29 firm three-unit peak availability factor A_firm under bilateral outage-penalty and peak-wear escalation via structural Bellman dynamic discrete-choice overhaul modeling (Step 3 hard, 25 pts)",
-    "R5: Binding Winter 2028/29 bilateral peak-shaving commitment band (COMMIT_REDUCED, 1.00 <= ACR_2029 < 1.15) from multiplicative Net Arbitrage Coverage Ratio ACR_2029 = eta_rt * M_capture * A_firm (REC, 15 pts)"
+    "R1: Conformed multi-version nested JSON/NDJSON SCADA 12-hour shift envelopes, Nord Pool NO5 settlement ledgers, governor event streams, SQLite outage historian, and hourly Statnett/off-peak CSVs via 1,500-line stdlib ETL resolving parent-child double-counting, protocol cutovers, RETRACTED tombstones, EUR/NOK FX, and Europe/Oslo DST folds (10 pts IF)",
+    "R2: Pumped-storage hydraulic round-trip conversion efficiency eta_rt isolated from simultaneous alpine catchment inflow under zero first-stage linear mean shift via Lewbel/Rigobon heteroskedasticity-based second-moment identification on hourly Statnett grid-volatility shifters (Step 1 hard, 25 pts)",
+    "R3: Winter 2028/29 realizable peak-to-pump price capture ratio M_capture under Uniform Marginal Clearing deconvolving unobserved common daily auction shocks A_t from private peaker costs X_it via Krasnokutskaya/Kotlarski pairwise-difference ECF inversion and adaptive Gauss-Hermite RE-MLE (Step 2 hard, 25 pts)",
+    "R4: Winter 2028/29 firm turbine availability factor A_firm under bilateral outage-penalty and peak-wear escalation via structural Bellman dynamic discrete-choice overhaul modeling (Step 3 hard, 25 pts)",
+    "R5: Binding Winter 2028/29 bilateral peak-shaving commitment band (COMMIT_REDUCED, 1.04 <= ACR_2029 < 1.19) from multiplicative Net Arbitrage Coverage Ratio ACR_2029 = eta_rt * M_capture * A_firm (REC, 15 pts)"
   ],
   "decision_type": "go_hold_or_stop",
   "answer_unit": "named_option",
   "scoring_unit": "per certified output",
-  "answer": "COMMIT_REDUCED (200 MW partial Winter 2028/29 bilateral firm peak-shaving block; certified Net Arbitrage Coverage Ratio ACR_2029 = 1.0812 inside [1.00, 1.15), G1 = 1.5094, G2 = 1.4646, eta_rt = 0.7382, M_capture = 2.0447, A_firm = 0.7163).",
-  "answer_source": "ag_task14/generator/figures.json (seed 145028, cut-pack verified by verify.py and determinism-judge Pass 2 APPROVE)",
+  "answer": "COMMIT_REDUCED (200 MW partial Winter 2028/29 bilateral firm peak-shaving block; certified ACR_2029 = 1.1224 inside [1.04, 1.19), G1 = 1.5713, G2 = 1.4991; eta_rt = 0.7487, M_capture = 2.0986, A_firm = 0.7143).",
+  "answer_source": "ag_task14/generator/figures.json (seed 146028, v6 cut-pack verified)",
   "gap": [
     "objective"
   ],
@@ -53,15 +53,15 @@
   "official_decoy": false,
   "validated_decoy": false,
   "stump_class": "analytical",
-  "analyst_test": "Careful analysts run OLS/GAM/XGBoost of net station output on pumping energy with coastal precipitation and weekly reservoir fill controls (achieving R^2 = 0.9347 and beating 2SLS on CV while retaining simultaneous alpine inflow bias), price Winter 2028/29 Uniform Marginal Clearing from raw Pay-As-Bid winning bids or 1/N extrapolations instead of GPV bid-shading inversion, and plug historical overhaul policies or reduced-form logit into the forward wear Markov chain instead of solving the forward-looking Bellman fixed point, inflating all three multiplicative coverage factors and wrongly certifying COMMIT_FULL.",
-  "domain_test": "Every stage is native Western Norway pumped-storage hydropower capacity planning: simultaneous synoptic Vestland snowmelt/rainfall inflow depressing NO5 prices while boosting Storevatn storage, Nord Pool / Statnett Pay-As-Bid to Uniform Marginal Clearing reserve market transition, and reversible Francis pump-turbine cavitation overhaul scheduling under bilateral firm peak-shaving liquidated damages.",
+  "analyst_test": "Careful analysts test linear 2SLS on hourly Statnett grid telemetry, find weak linear first-stage F < 4, and fall back to high-R^2 weather-controlled OLS/GAM/XGBoost (eta_rt ~0.90 vs true 0.75) instead of Lewbel/Rigobon heteroskedasticity-based second-moment identification; invert historical Pay-As-Bid lots with textbook symmetric i.i.d. IPV inversion (collapsing E[C_(1:5)] -52% by mistaking common auction shock A_t for private dispersion) or raw N=5 winning bids (+17%); and apply deterministic physical-downtime DP, static historical logit, or myopic beta=0 scaling instead of structural Rust Bellman DDC, missing 2 to 3 hard steps and filing COMMIT_FULL or DECLINE_MERCHANT.",
+  "domain_test": "Every stage is native Western Norway pumped-storage hydropower capacity planning: simultaneous synoptic Vestland snowmelt/rainfall inflow driving pumping and storage while zero-mean Statnett intraday wind-imbalance and intertie-ramp volatility widens pumping variance, Nord Pool NO5 Pay-As-Bid to Uniform Marginal Clearing reserve transition under shared daily TTF/balancing fuel shocks, and reversible Francis pump-turbine cavitation overhaul scheduling under bilateral firm peak-shaving liquidated damages.",
   "layer2_family": "estimand_identification",
-  "layer2_pattern": "own:nordfjord_psh_2sls_gpv_rust_ddc_multiplicative_acr",
+  "layer2_pattern": "own:nordfjord_psh_lewbel_kotlarski_rust_ddc_multiplicative_acr",
   "layer1": [
-    "4-level nested JSON/NDJSON SCADA dispatch, Nord Pool settlement, and governor event envelopes with STATION_COLLECTOR/AREA_AGGREGATE/CASCADE_GROUP parent-child double-counting traps",
+    "4-level nested JSON/NDJSON SCADA 12-hour shift dispatch, Nord Pool settlement, and governor event envelopes with STATION_COLLECTOR/AREA_AGGREGATE/CASCADE_GROUP parent-child double-counting traps",
     "NK-SCADA-2025 (cumulative MWh register) to NK-SCADA-2026B (unsigned interval delta kWh + flow sign) mid-archive cutover and late D+14 RETRACTED/AMENDED tombstones",
     "Europe/Oslo CET/CEST October autumn DST clock-fold alignment and mixed EUR/NOK settlement blocks converted via daily ECB FX reference CSV",
-    "Three unlabelled Western Norway hydro/grid distractors (salmon bypass river flow logs, Sogn snowpack LiDAR transects, Vestland industrial grid connection tariffs)"
+    "Four tempting unlabelled Norwegian hydro/market distractors (Aurland sister-station PSH benchmark, Nord Pool NO2 neighboring-zone spot archive, Sogn snowpack LiDAR transects, Vestland municipal water-rights concession fees)"
   ],
   "stakeholder_role": "VP of Generation Capacity Planning and Nordic Market Settlement",
   "role_family": "capacity_planner",
@@ -104,14 +104,14 @@
   },
   "spine": {
     "file": "scada_tunnel_dispatch_envelopes_2025_2027.jsonl",
-    "rows": 4882,
-    "entity": "one nested 4-level JSON telemetry envelope covering pumped-storage tunnel dispatch and unit bays across 2025-2027",
-    "grain": "envelope_station_day",
+    "rows": 9719,
+    "entity": "one nested 4-level JSON telemetry envelope covering pumped-storage 12-hour shift tunnel dispatch and unit bays across 2025-2027",
+    "grain": "envelope_station_shift",
     "source": "synthetic"
   },
-  "driver": "Certifying a pumped-storage hydropower station's Winter 2028/29 bilateral peak-shaving commitment band via a multiplicative three-stage Net Arbitrage Coverage Ratio combines three structural-vs-predictive identification problems across disjoint nested JSON/SQLite/CSV archives: isolating true hydraulic round-trip efficiency from simultaneous alpine catchment inflow endogeneity using overidentified exogenous HVDC submarine cable derates, inverting Pay-As-Bid strategic bid shading via nonparametric Guerre-Perrigne-Vuong estimation to price forward Uniform Marginal Clearing, and solving a forward-looking Bellman dynamic discrete-choice overhaul policy under escalated winter peak wear and liquidated-damages outage penalties.",
-  "driver_concrete": "Nordfjord Kraftsamband AS certifies COMMIT_REDUCED (200 MW partial Winter 2028/29 bilateral peak-shaving block) as its multiplicative Net Arbitrage Coverage Ratio ACR_2029 falls cleanly inside the 1.00 to 1.15 band.",
-  "stump": "Careful solvers estimate hydraulic efficiency with weather-controlled OLS/XGBoost (ignoring simultaneous alpine inflow endogeneity), forecast Uniform Marginal Clearing from raw Pay-As-Bid winning bids or 1/N extrapolations (ignoring GPV bid-shading inversion), and evaluate forward turbine availability with fixed historical overhaul policies or reduced-form logit (ignoring Bellman dynamic re-optimization), inflating ACR_2029 above 1.15 and wrongly certifying COMMIT_FULL.",
+  "driver": "Certifying a pumped-storage hydropower station's Winter 2028/29 bilateral peak-shaving commitment band via a multiplicative three-stage Net Arbitrage Coverage Ratio combines three doctoral-level structural identification problems across disjoint nested JSON/SQLite/CSV archives: isolating hydraulic round-trip efficiency from simultaneous alpine catchment inflow via Lewbel/Rigobon heteroskedasticity-based second-moment identification when Statnett hourly grid-volatility shifters carry zero linear mean shift, deconvolving unobserved common daily auction cost shocks from private peaker efficiencies via Krasnokutskaya/Kotlarski pairwise-difference ECF inversion and adaptive Gauss-Hermite RE-MLE to price forward Uniform Marginal Clearing, and solving a forward-looking Rust Bellman dynamic discrete-choice overhaul equilibrium under escalated winter peak wear and liquidated-damages outage penalties.",
+  "driver_concrete": "Nordfjord Kraftsamband AS certifies COMMIT_REDUCED (200 MW partial Winter 2028/29 bilateral firm peak-shaving block) as its multiplicative Net Arbitrage Coverage Ratio ACR_2029 = 1.1224 falls cleanly inside the 1.04 to 1.19 band.",
+  "stump": "Careful solvers find weak linear first-stage F < 4 in Statnett telemetry and fall back to weather-controlled OLS/GAM (ignoring Lewbel/Rigobon heteroskedasticity-based second-moment identification), price forward Uniform Marginal Clearing via raw N=5 Pay-As-Bid winning bids (+17%) or textbook symmetric i.i.d. IPV inversion (-52%, ignoring unobserved common auction heterogeneity A_t), and evaluate forward turbine availability with deterministic physical-downtime DP, static historical logit, or myopic scaling instead of structural Bellman DDC, missing 2 to 3 hard steps and landing on COMMIT_FULL or DECLINE_MERCHANT.",
   "lineage": [
     {
       "architecture": "v2",
@@ -155,7 +155,7 @@
         "second-sentence opener": "capacity",
         "deliverable set": "csv+py+xlsx"
       },
-      "fate": "tested 2026-12-13 on platform Response 1 (ag_task14/runs/v2_run1.md): Response 1 landed exact P1+P2 call and cracked all 3 steps unprompted (R202 Dawid-Skene EM, R203 ADMS-minus-bay subtraction, R204 log-log power-law drift), scoring 100/100; retired and re-rooted to v3 in fresh world, topology, and three 100% virgin mechanisms."
+      "fate": "tested 2026-12-13 on platform Response 1 (ag_task14/runs/v2_run1.md): Response 1 landed exact P1+P2 call and cracked all 3 steps unprompted (R202 Dawid-Skene EM, R203 ADMS-minus-bay subtraction, R204 log-log power-law drift), scoring 100/100; retired and re-rooted to v3."
     },
     {
       "architecture": "v3",
@@ -199,7 +199,7 @@
         "second-sentence opener": "statutory",
         "deliverable set": "pptx+py+xlsx"
       },
-      "fate": "tested 2026-12-13 on platform Response 1 (ag_task14/runs/v3_run1.md): OFF_CALL FY2031 vs golden FY2029; Step 2 (sub_nyquist_aliasing_lomb_scargle_eddy_loss, L151) completely stumped Response 1 (0/25, -99.83%), while Step 1 (Hawkes MLE, R206) and Step 3 (ASTM E1049 Rainflow, R207) were solved unprompted (60/100 projected, route REDESIGN). Upgraded to v4 retaining proven undefeated Step 2 and replacing Steps 1 and 3 with two harder non-spectral telemetry-acquisition inverse operators."
+      "fate": "tested 2026-12-13 on platform Response 1 (ag_task14/runs/v3_run1.md): OFF_CALL FY2031 vs golden FY2029; Step 2 (L151) stumped Response 1 while Steps 1 and 3 solved cleanly (60/100); upgraded to v4."
     },
     {
       "architecture": "v4",
@@ -243,7 +243,51 @@
         "second-sentence opener": "statutory",
         "deliverable set": "pptx+py+xlsx"
       },
-      "fate": "tested 2026-12-13 on platform Response 1 (ag_task14/runs/v4_run1.md): ON_CALL FY2029, 100.0/100 (0 of 3 hard steps missed; logged reflexes R211 OU interval-average lag-covariance kernel, R212 residual-driven super-Nyquist spectral scan, R213 160-multistart discrete CD + pair-swap on M=48); retired and re-rooted to v5 in a fresh world, subdomain, multiplicative ratio decision structure, complex nested JSON ETL, and three structural-vs-predictive stumps (2SLS/GMM, GPV auction inversion, Rust DDC)."
+      "fate": "tested 2026-12-13 on platform Response 1 (ag_task14/runs/v4_run1.md): ON_CALL FY2029, 100.0/100 (R211, R212, R213); retired and re-rooted to v5."
+    },
+    {
+      "architecture": "v5",
+      "drawn": "2026-12-13",
+      "driver": "Certifying a pumped-storage hydropower station's Winter 2028/29 bilateral peak-shaving commitment band via a multiplicative three-stage Net Arbitrage Coverage Ratio combines three structural-vs-predictive identification problems across disjoint nested JSON/SQLite/CSV archives: isolating true hydraulic round-trip efficiency from simultaneous alpine catchment inflow endogeneity using overidentified exogenous HVDC submarine cable derates, inverting Pay-As-Bid strategic bid shading via nonparametric Guerre-Perrigne-Vuong estimation to price forward Uniform Marginal Clearing, and solving a forward-looking Bellman dynamic discrete-choice overhaul policy under escalated winter peak wear and liquidated-damages outage penalties.",
+      "skeleton": {
+        "combination_structure": "multiplicative_or_ratio_composition",
+        "decision_form": "go_hold_stop_on_figure",
+        "answer_pattern": "each_correction_alone_flips",
+        "lessons": [
+          "simultaneous_hydro_inflow_iv_efficiency",
+          "first_price_gpv_auction_bid_inversion",
+          "dynamic_discrete_choice_overhaul_availability"
+        ],
+        "mechanisms": [
+          "vestland_psh_simultaneous_alpine_inflow_overidentified_hvdc_2sls",
+          "nordpool_no5_first_price_pay_as_bid_gpv_uniform_clearing_inversion",
+          "francis_pump_turbine_rust_bellman_dynamic_overhaul_availability"
+        ],
+        "detection": [
+          "second_source_at_other_grain",
+          "naive_ignores_what_it_should_depend_on",
+          "residual_by_subgroup"
+        ],
+        "moves": [
+          "overidentified_hvdc_2sls_gmm",
+          "nonparametric_gpv_bid_shading_inversion",
+          "bellman_nfxp_ccp_structural_overhaul"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "event_timeline",
+          "second_grain_source",
+          "schedule_or_plan",
+          "unused_distractor"
+        ]
+      },
+      "shell": {
+        "question form": "which",
+        "second-sentence opener": "trading",
+        "deliverable set": "json+py+xlsx"
+      },
+      "fate": "tested 2026-12-14 on platform Response 1 (1h 29m, 217 resources): OFF_CALL COMMIT_FULL (ACR=1.3413 vs golden COMMIT_REDUCED 1.0812); Step 3 Rust Bellman DDC (L155) completely stumped Response 1 (deterministic downtime DP -> A_firm=0.8811 vs 0.7163), while Step 1 (HVDC 2SLS, R221) and Step 2 (IPV LogNormal MLE, R222) were cracked unprompted (~55-60/100 projected). Upgraded to v6 retaining proven undefeated Step 3 (with tightened economic WHAT pin) and replacing Steps 1 and 2 with Lewbel/Rigobon heteroskedasticity-based IV (zero linear first-stage F, killing R221) and Krasnokutskaya/Kotlarski unobserved auction heterogeneity deconvolution (killing R222)."
     }
   ],
   "lineage_shells": [
@@ -261,25 +305,25 @@
   "skeleton": {
     "combination_structure": "multiplicative_or_ratio_composition",
     "decision_form": "go_hold_stop_on_figure",
-    "answer_pattern": "each_correction_alone_flips",
+    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
     "lessons": [
-      "simultaneous_hydro_inflow_iv_efficiency",
-      "first_price_gpv_auction_bid_inversion",
+      "heteroskedasticity_iv_structural_efficiency",
+      "auction_unobserved_heterogeneity_kotlarski_inversion",
       "dynamic_discrete_choice_overhaul_availability"
     ],
     "mechanisms": [
-      "vestland_psh_simultaneous_alpine_inflow_overidentified_hvdc_2sls",
-      "nordpool_no5_first_price_pay_as_bid_gpv_uniform_clearing_inversion",
+      "vestland_psh_lewbel_rigobon_heteroskedasticity_second_moment_efficiency",
+      "nordpool_no5_krasnokutskaya_kotlarski_common_shock_auction_deconvolution",
       "francis_pump_turbine_rust_bellman_dynamic_overhaul_availability"
     ],
     "detection": [
       "second_source_at_other_grain",
-      "naive_ignores_what_it_should_depend_on",
+      "units_move_together",
       "residual_by_subgroup"
     ],
     "moves": [
-      "overidentified_hvdc_2sls_gmm",
-      "nonparametric_gpv_bid_shading_inversion",
+      "lewbel_rigobon_heteroskedasticity_iv",
+      "kotlarski_re_mle_auction_deconvolution",
       "bellman_nfxp_ccp_structural_overhaul"
     ],
     "file_roles": [
@@ -291,8 +335,9 @@
       "unused_distractor"
     ]
   },
-  "notes": "v5 complete re-root after v4 Response 1 solved all three single-table inverse math puzzles (R211-R213, 100/100). Moves to fresh world (Western Norway pumped-storage hydro, NOK), fresh subdomain (generation-capacity-planning), fresh multiplicative_or_ratio_composition + banded_call_on_figure structure, rich 4-level nested JSON/NDJSON ETL conformation with natural parent/child double-count and tombstone traps, and three structural-vs-predictive identification problems (2SLS/GMM, GPV auction inversion, Rust Bellman DDC) where supervised ML/OLS passes in-sample CV cleanly yet fails on the structural estimand.",
+  "notes": "v6 upgrade after v5 Response 1 was stumped on Step 3 (L155 Rust Bellman DDC, OFF_CALL COMMIT_FULL vs COMMIT_REDUCED) while cracking Steps 1 (R221 HVDC 2SLS) and 2 (R222 i.i.d. IPV MLE). Retains proven undefeated Step 3 (hardened economic WHAT pin closing physical-downtime fork) and upgrades Steps 1 and 2 to Lewbel/Rigobon heteroskedasticity-based second-moment identification (zero linear first-stage F killing R221) and Krasnokutskaya/Kotlarski unobserved common auction heterogeneity deconvolution (killing R222), plus stronger tempting Norwegian hydro/market distractors.",
   "differentiation": {
-    "task25": "Nordfjord v5 certifies a multiplicative three-stage pumped-storage Arbitrage Coverage Ratio (eta_rt * M_capture * A_firm) via overidentified HVDC 2SLS, nonparametric GPV auction bid-shading inversion, and Bellman dynamic discrete-choice overhaul policy across nested JSON/SQLite/CSV streams."
+    "ag_task14": "v6 retains only proven undefeated Step 3 Rust Bellman DDC (L155) and replaces both cracked v5 mechanisms (R221 HVDC 2SLS and R222 i.i.d. IPV) with virgin Lewbel/Rigobon heteroskedasticity-based second-moment identification (zero linear first-stage F) and Krasnokutskaya/Kotlarski common-auction-shock deconvolution across 12-hour shifts and stronger tempting distractors.",
+    "task25": "Nordfjord v6 certifies a multiplicative three-stage pumped-storage Arbitrage Coverage Ratio (eta_rt * M_capture * A_firm) via Lewbel/Rigobon heteroskedasticity-based second-moment identification, Krasnokutskaya/Kotlarski common-auction-shock deconvolution, and Rust Bellman DDC across nested JSON/SQLite/CSV streams."
   }
 }

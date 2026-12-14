@@ -1,22 +1,23 @@
 #!/usr/bin/env python3
 """
-ag_task14 v5 -- Raw Operational Pack Generator (Nordfjord Kraftsamband AS)
-Builds all 13 raw operational files under target/, metadata.json, and target.zip.
+ag_task14 v6 -- Raw Operational Pack Generator (Nordfjord Kraftsamband AS)
+Builds all 14 raw operational files under target/, metadata.json, and target.zip.
 
 Files generated under target/:
-  1.  term_sheet_nk_psh_2029.pdf                         (officepdf.py, Reidun Thomassen)
-  2.  nordfjord_legacy_scada_etl.py                      (etl_template.py, Sverre Andreassen)
-  3.  scada_tunnel_dispatch_envelopes_2025_2027.jsonl    (4-level nested NDJSON, 1,080 days)
-  4.  statnett_grid_dispatch_telemetry_2025_2027.csv     (28k+ raw -> 26,280 hourly NO5 rows)
-  5.  nordpool_no5_settlement_ledger_2025_2027.json      (4-level nested JSON, 3,600 auctions)
-  6.  nordpool_no5_offpeak_pumping_prices_2025_2027.csv  (28k+ raw -> 26,280 hourly rows, EUR/NOK)
-  7.  ecb_eur_nok_fx_reference_2025_2027.csv             (1,095 daily ECB EUR/NOK FX rates)
-  8.  governor_event_streams_2025_2027.jsonl             (4-level nested NDJSON, 8,400 unit-months)
-  9.  turbine_outage_historian_2025_2027.sqlite          (unit_registry, monthly_condition_panel, notes)
-  10. nordfjord_winter2029_contract_schedule.xlsx        (postprocess.py, Stine Solberg)
-  11. vestland_salmon_bypass_flow_2027.csv               (unlabelled distractor #1)
-  12. sogn_snowpack_lidar_transects_2027.csv             (unlabelled distractor #2)
-  13. vestland_grid_tariff_connection_fees_2028.xlsx     (unlabelled distractor #3, Jon Larsen)
+  1.  term_sheet_nk_psh_2029.pdf                           (officepdf.py, Reidun Thomassen)
+  2.  nordfjord_legacy_scada_etl.py                        (etl_template.py, Sverre Andreassen, v4.2.0)
+  3.  scada_tunnel_dispatch_envelopes_2025_2027.jsonl      (4-level nested NDJSON, 2,160 12-hour shifts)
+  4.  statnett_grid_dispatch_telemetry_2025_2027.csv       (28k+ raw -> 26,280 hourly NO5 rows)
+  5.  nordpool_no5_settlement_ledger_2025_2027.json        (4-level nested JSON, 3,600 auctions)
+  6.  nordpool_no5_offpeak_pumping_prices_2025_2027.csv    (28k+ raw -> 26,280 hourly rows, EUR/NOK)
+  7.  ecb_eur_nok_fx_reference_2025_2027.csv               (1,095 daily ECB EUR/NOK FX rates)
+  8.  governor_event_streams_2025_2027.jsonl               (4-level nested NDJSON, 8,400 unit-months)
+  9.  turbine_outage_historian_2025_2027.sqlite            (unit_registry, monthly_condition_panel, notes)
+  10. nordfjord_winter2029_contract_schedule.xlsx          (postprocess.py, Stine Solberg)
+  11. aurland_sister_station_benchmark_2025_2027.csv       (unlabelled distractor #1: sister PSH station)
+  12. nordpool_no2_spot_clearing_archive_2025_2027.csv     (unlabelled distractor #2: neighboring NO2 zone)
+  13. sogn_snowpack_lidar_transects_2027.csv               (unlabelled distractor #3: catchment LiDAR)
+  14. vestland_municipal_water_rights_concession_2028.xlsx (unlabelled distractor #4: Jon Larsen)
 """
 
 from __future__ import annotations
@@ -51,7 +52,7 @@ import officepdf  # noqa: E402
 import postprocess  # noqa: E402
 
 ORG_NAME = "Nordfjord Kraftsamband AS"
-GRID_ORG_NAME = "Vestland Nett AS"
+MUNICIPAL_AUTHORITY = "Vestland Fylkeskommune"
 OSLO_TZ = ZoneInfo("Europe/Oslo")
 UTC_TZ = dt.timezone.utc
 
@@ -67,12 +68,13 @@ FILE_STAMPS: Dict[str, dt.datetime] = {
     "governor_event_streams_2025_2027.jsonl": dt.datetime(2028, 2, 8, 11, 48, 0, tzinfo=UTC_TZ),
     "turbine_outage_historian_2025_2027.sqlite": dt.datetime(2028, 2, 9, 8, 55, 0, tzinfo=UTC_TZ),
     "nordfjord_winter2029_contract_schedule.xlsx": dt.datetime(2028, 2, 12, 14, 35, 0, tzinfo=UTC_TZ),
-    "vestland_salmon_bypass_flow_2027.csv": dt.datetime(2028, 1, 22, 12, 18, 0, tzinfo=UTC_TZ),
+    "aurland_sister_station_benchmark_2025_2027.csv": dt.datetime(2028, 1, 19, 10, 32, 0, tzinfo=UTC_TZ),
+    "nordpool_no2_spot_clearing_archive_2025_2027.csv": dt.datetime(2028, 1, 23, 14, 18, 0, tzinfo=UTC_TZ),
     "sogn_snowpack_lidar_transects_2027.csv": dt.datetime(2028, 1, 26, 9, 50, 0, tzinfo=UTC_TZ),
-    "vestland_grid_tariff_connection_fees_2028.xlsx": dt.datetime(2028, 1, 30, 15, 12, 0, tzinfo=UTC_TZ),
+    "vestland_municipal_water_rights_concession_2028.xlsx": dt.datetime(2028, 1, 30, 15, 12, 0, tzinfo=UTC_TZ),
 }
 
-# Scheduled June tunnel dewatering inspection days excluded from station daily operating archive (15 days -> 1,080 operating days)
+# Scheduled June tunnel dewatering inspection days excluded from station operating archive (15 days -> 1,080 operating days)
 DEWATERING_DAYS = frozenset({
     "2025-06-11", "2025-06-12", "2025-06-13", "2025-06-14", "2025-06-15",
     "2026-06-11", "2026-06-12", "2026-06-13", "2026-06-14", "2026-06-15",
@@ -106,22 +108,22 @@ def _winter_contract_dates_450() -> List[dt.date]:
 # =============================================================================
 
 def _write_term_sheet_pdf(target_dir: Path) -> None:
-    st_title = ParagraphStyle("Title", fontName="Helvetica-Bold", fontSize=12.5, leading=15, spaceBefore=0, spaceAfter=3, textColor=colors.HexColor("#102A43"))
-    st_sub = ParagraphStyle("Sub", fontName="Helvetica", fontSize=8.5, leading=11, spaceBefore=0, spaceAfter=6, textColor=colors.HexColor("#486581"))
-    st_h1 = ParagraphStyle("H1", fontName="Helvetica-Bold", fontSize=9.1, leading=11.2, spaceBefore=4.5, spaceAfter=2.2, textColor=colors.HexColor("#102A43"))
-    st_body = ParagraphStyle("Body", fontName="Helvetica", fontSize=7.95, leading=10.1, spaceBefore=0, spaceAfter=2.6, textColor=colors.HexColor("#1F2933"))
-    st_tbl_h = ParagraphStyle("TH", fontName="Helvetica-Bold", fontSize=7.6, leading=9.2, textColor=colors.HexColor("#102A43"))
-    st_tbl_c = ParagraphStyle("TC", fontName="Helvetica", fontSize=7.5, leading=9.1, textColor=colors.HexColor("#1F2933"))
-    st_tbl_r = ParagraphStyle("TR", fontName="Helvetica", fontSize=7.5, leading=9.1, alignment=TA_RIGHT, textColor=colors.HexColor("#1F2933"))
+    st_title = ParagraphStyle("Title", fontName="Helvetica-Bold", fontSize=12.0, leading=14.5, spaceBefore=0, spaceAfter=2.5, textColor=colors.HexColor("#102A43"))
+    st_sub = ParagraphStyle("Sub", fontName="Helvetica", fontSize=8.0, leading=10.2, spaceBefore=0, spaceAfter=5, textColor=colors.HexColor("#486581"))
+    st_h1 = ParagraphStyle("H1", fontName="Helvetica-Bold", fontSize=8.9, leading=10.8, spaceBefore=4.0, spaceAfter=2.0, textColor=colors.HexColor("#102A43"))
+    st_body = ParagraphStyle("Body", fontName="Helvetica", fontSize=7.75, leading=9.8, spaceBefore=0, spaceAfter=2.4, textColor=colors.HexColor("#1F2933"))
+    st_tbl_h = ParagraphStyle("TH", fontName="Helvetica-Bold", fontSize=7.4, leading=8.9, textColor=colors.HexColor("#102A43"))
+    st_tbl_c = ParagraphStyle("TC", fontName="Helvetica", fontSize=7.35, leading=8.9, textColor=colors.HexColor("#1F2933"))
+    st_tbl_r = ParagraphStyle("TR", fontName="Helvetica", fontSize=7.35, leading=8.9, alignment=TA_RIGHT, textColor=colors.HexColor("#1F2933"))
 
     tbl_style = TableStyle([
         ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1B3B5A")),
         ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#F4F7FA")]),
         ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#CBD2D9")),
-        ("TOPPADDING", (0, 0), (-1, -1), 3),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
-        ("LEFTPADDING", (0, 0), (-1, -1), 5),
-        ("RIGHTPADDING", (0, 0), (-1, -1), 5),
+        ("TOPPADDING", (0, 0), (-1, -1), 2.5),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 2.5),
+        ("LEFTPADDING", (0, 0), (-1, -1), 4.5),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 4.5),
         ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
     ])
 
@@ -135,49 +137,53 @@ def _write_term_sheet_pdf(target_dir: Path) -> None:
         Paragraph("1. Certification Scope and Operational Conformation Authority", st_h1),
         Paragraph(
             "<b>1.1 Scope.</b> This schedule governs the Winter 2028/29 (1 November 2028 through 31 March 2029) bilateral firm "
-            "peak-shaving capacity certification for Nordfjord Kraftsamband AS at Storevatn Pumped-Storage Station (Vestland, "
-            "Norway, NO5 bidding zone, NOK settlement currency). Storevatn operates 24 reversible Francis pump-turbines "
+            "peak-shaving capacity certification for Nordfjord Kraftsamband AS at Storevatn Pumped-Storage Station (NK_STOREVATN, "
+            "Vestland, Norway, NO5 bidding zone, NOK settlement currency). Storevatn operates 24 reversible Francis pump-turbines "
             "(12 LOW_HEAD cascade units and 12 HIGH_HEAD cascade units) against a 420.0 m reference hydraulic head and a "
             "250.0 GWh contracted Winter 2028/29 peak turbine delivery block. All certification figures are stated in NOK, "
             "MWh/GWh, and dimensionless ratios without intermediate display rounding.",
             st_body,
         ),
         Paragraph(
-            "<b>1.2 Archive Conformation Rules.</b> Operational dispatch, grid telemetry, and market settlement records span "
-            "calendar 2025-01-01 through 2027-12-31, while the reversible turbine fleet reliability historian retains "
-            "350 cumulative operating months per unit since 1996-1998 commissioning (month_idx 0..349 across 24 units), "
-            "all conformed via the station conformation pipeline (nordfjord_legacy_scada_etl.py, Release 4.1.2). "
-            "Storevatn daily station energy records derive from leaf UNIT_BAY payloads in MWh across both the pre-July 2026 "
-            "cumulative register protocol (NK-SCADA-2025) and the post-July 2026 interval delta protocol (NK-SCADA-2026B), "
-            "with parent STATION_COLLECTOR roll-up summaries omitted. Nord Pool NO5 auction authority rests on ACTIVE "
-            "D+14_FINAL BIDDER_LOT records, with D+1_PROVISIONAL, RETRACTED, and AREA_AGGREGATE blocks omitted. EUR prices "
-            "translate to NOK/MWh at the delivery-date ECB EUR/NOK middle rate. Governor panel records retain leaf TURBINE_NODE "
+            "<b>1.2 Archive Conformation Rules.</b> Storevatn operational dispatch, Statnett NO5 grid telemetry, and Nord Pool NO5 "
+            "market settlement records span calendar 2025-01-01 through 2027-12-31, while the Storevatn reversible turbine reliability "
+            "historian retains 350 cumulative operating months per unit since 1996-1998 commissioning (month_idx 0..349 across 24 units), "
+            "all conformed via the station conformation pipeline (nordfjord_legacy_scada_etl.py, Release 4.2.0). "
+            "Storevatn station energy records are compiled at 12-hour UTC shift resolution (S1_NIGHT 00:00-11:59 UTC and S2_DAY "
+            "12:00-23:59 UTC) from leaf UNIT_BAY payloads in MWh across both the pre-July 2026 cumulative register protocol "
+            "(NK-SCADA-2025) and the post-July 2026 interval delta protocol (NK-SCADA-2026B), omitting parent STATION_COLLECTOR "
+            "roll-up summaries. Nord Pool NO5 auction authority rests on ACTIVE D+14_FINAL BIDDER_LOT records, omitting "
+            "D+1_PROVISIONAL, RETRACTED, and AREA_AGGREGATE blocks. EUR prices translate to NOK/MWh at the delivery-date ECB "
+            "EUR/NOK middle rate, and Statnett kW power fields convert to MW. Governor panel records retain leaf TURBINE_NODE "
             "entries aligned to the cavern historian unit registry, omitting CASCADE_GROUP roll-ups and superseded revisions, "
             "with Europe/Oslo local timestamps aligned to UTC across October autumn clock folds. This schedule applies strictly "
-            "to Storevatn station dispatch, Statnett NO5 grid telemetry, Nord Pool NO5 settlement and off-peak prices, ECB FX "
-            "reference rates, and Storevatn turbine governor/outage records.",
+            "to Storevatn station (NK_STOREVATN) and NO5 bidding zone records; benchmark exports from other stations, neighboring "
+            "bidding zones, catchment hydrology surveys, and municipal water concession fee schedules are outside scope.",
             st_body,
         ),
         Paragraph("2. Component Accounting Definitions (Winter 2028/29 Underwriting Basis)", st_h1),
         Paragraph(
-            "<b>2.1 Hydraulic Round-Trip Conversion Efficiency (eta_rt).</b> Daily net station output equals turbine generation "
-            "plus upper-reservoir storage change, Y_t = E_gen,t + Delta_Storage,t (MWh/day), evaluated at the 420.0 m reference "
-            "head across active pumping operating days (E_pump,t > 0). The certified conversion efficiency eta_rt measures "
-            "marginal mechanical-hydraulic energy returned per MWh of pumping input E_pump,t, isolated from natural alpine "
-            "catchment inflow entering Storevatn upper reservoir (E_nat, MWh/day). Gross Winter 2028/29 pumping input required "
-            "for the 250.0 GWh target turbine block equals 250.0 / eta_rt (GWh).",
+            "<b>2.1 Hydraulic Round-Trip Conversion Efficiency (eta_rt).</b> Each 12-hour operating shift block s records net "
+            "station output equal to turbine generation plus upper-reservoir storage change, Y_s = E_gen,s + Delta_Storage,s "
+            "(MWh/shift), across all 2,160 conformed Storevatn shift blocks (1,080 operating days x 2 shifts). Certified "
+            "conversion efficiency eta_rt measures marginal mechanical-hydraulic energy returned per MWh of pumping input "
+            "E_pump,s at the 420.0 m reference head, isolated from unmeasured natural alpine catchment inflow entering Storevatn "
+            "upper reservoir. Daily mean natural alpine inflow E_nat (MWh/day) is reported as twice the mean shift natural inflow "
+            "at the 420.0 m reference head, and gross Winter 2028/29 pumping input for the 250.0 GWh delivery block equals "
+            "250.0 / eta_rt (GWh).",
             st_body,
         ),
         Paragraph(
             "<b>2.2 Winter 2028/29 Peak-to-Pump Capture Ratio (M_capture).</b> Historical 2025-2027 NO5 winter reserve tenders "
-            "settled under first-price Pay-As-Bid rules across varying bidder counts (N in {3, 4, 5}). Effective Winter 2028/29, "
-            "Nord Pool NO5 winter reserve procurement transitions to Uniform Marginal Clearing against N = 5 competing "
-            "thermal/peaker bidders whose marginal operating costs draw independently from the underlying NO5 thermal/peaker "
-            "cost distribution. As an inframarginal hydro facility, Nordfjord receives the expected marginal cost of the "
-            "lowest-cost competing rival, E[C_(1:5)] (NOK/MWh). The certified capture ratio equals "
-            "M_capture = E[C_(1:5)] / P_pump_offpeak, where P_pump_offpeak is the conformed mean NOK/MWh price across the "
+            "settled under first-price Pay-As-Bid rules across varying bidder counts (N in {3, 4, 5}), where competing thermal "
+            "and peaker operating costs reflect both common daily fuel and grid balancing conditions and individual plant "
+            "operating efficiencies. Effective Winter 2028/29, Nord Pool NO5 transitions to Uniform Marginal Clearing against "
+            "N = 5 competing thermal/peaker bidders. As an inframarginal hydro facility, Nordfjord receives the expected marginal "
+            "cost of the lowest-cost competing rival in a five-bidder tender, E[C_(1:5)] (NOK/MWh). The certified capture ratio "
+            "equals M_capture = E[C_(1:5)] / P_pump_offpeak, where P_pump_offpeak is the conformed mean NOK/MWh price across the "
             "7,200 flagged winter off-peak pumping settlement hours (is_winter_offpeak = 1 across 2025-2027). Underwriting "
-            "reports E[C_(1:5)], M_capture, and the median competing peaker marginal cost (NOK/MWh).",
+            "reports E[C_(1:5)], M_capture, and the expected within-tender five-bidder competing marginal cost spread "
+            "E[C_(5:5) - C_(1:5)] (NOK/MWh).",
             st_body,
         ),
         Paragraph(
@@ -185,18 +191,17 @@ def _write_term_sheet_pdf(target_dir: Path) -> None:
             "cavitation wear state x in {0, 1, ..., 19}. A scheduled monthly preventive overhaul occurs at the start of the "
             "operating month, incurring 0.76 unit-month planned downtime and resetting wear to x = 0 before the month's "
             "stochastic wear increment dx draws (so next month's wear state follows x_{t+1} = 0 + dx). Deferring overhaul "
-            "incurs expected forced outage fraction 0.004 + 0.003 * x and advances wear from x to min(19, x + dx). Across the "
-            "350-month historical fleet reliability record (baseline penalty weight lambda_hist = 1.0), LOW_HEAD and HIGH_HEAD "
-            "cascades scheduled preventive overhauls on a forward-looking monthly basis at Nordfjord's filed corporate monthly "
-            "discount factor beta = 0.96, balancing overhaul cost against cumulative expected wear-outage exposure. Baseline "
-            "routine outage risk at zero wear (x = 0, forced outage 0.004) represents fixed normal operating baseline (zero "
-            "incremental wear-penalty disutility); under Winter 2028/29 bilateral peak-shaving duty, contractual liquidated-"
-            "damages exposure scales incremental wear disutility (proportional to wear state x) by lambda_W29 = 5.4 while "
-            "monthly wear advances per the four-step distribution (0.10, 0.35, 0.35, 0.20) for dx in {0, 1, 2, 3} "
-            "(mean +1.65 states/month, capped at x = 19). Certified firm availability A_firm is the steady-state unit "
-            "availability (1 - expected overhaul downtime - expected forced outage) under forward-looking optimal preventive "
-            "overhaul scheduling in the Winter 2028/29 duty regime, reported alongside equilibrium monthly overhaul rate and "
-            "steady-state mean wear state.",
+            "incurs expected forced outage fraction 0.004 + 0.003 * x and advances wear from x to min(19, x + dx). The relative "
+            "economic weighting between scheduled overhaul cost and incremental wear-outage disutility is established by "
+            "Nordfjord's actual 350-month historical fleet maintenance practice across both cascades (at baseline penalty weight "
+            "lambda_hist = 1.0 and corporate monthly discount factor beta = 0.96), rather than by scheduled downtime duration "
+            "(0.76 unit-month) alone. Routine forced outage risk at zero wear (x = 0, forced outage 0.004) is normal operating "
+            "baseline (zero incremental wear penalty); under Winter 2028/29 bilateral peak-shaving duty, contractual liquidated-"
+            "damages exposure scales incremental wear disutility (proportional to x) by lambda_W29 = 5.4 while monthly wear "
+            "advances per (0.10, 0.35, 0.35, 0.20) for dx in {0, 1, 2, 3} (mean +1.65 states/month, capped at x = 19). Certified "
+            "firm availability A_firm is the steady-state unit availability (1 - expected overhaul downtime - expected forced "
+            "outage) under forward-looking optimal preventive overhaul scheduling in the Winter 2028/29 duty regime, reported "
+            "alongside equilibrium monthly overhaul rate and steady-state mean wear state.",
             st_body,
         ),
         Paragraph("3. Multiplicative Coverage Ratios, Commitment Bands, and Required Package", st_h1),
@@ -204,16 +209,16 @@ def _write_term_sheet_pdf(target_dir: Path) -> None:
 
     band_rows = [
         [Paragraph("Commitment Band", st_tbl_h), Paragraph("Firm Block", st_tbl_h), Paragraph("Binding ACR_2029 Rule", st_tbl_h), Paragraph("G1 Diagnostic Band", st_tbl_h), Paragraph("G2 Diagnostic Band", st_tbl_h)],
-        [Paragraph("<b>COMMIT_FULL</b>", st_tbl_c), Paragraph("320 MW", st_tbl_r), Paragraph("ACR_2029 >= 1.15", st_tbl_c), Paragraph("G1 >= 1.66", st_tbl_c), Paragraph("G2 >= 1.58", st_tbl_c)],
-        [Paragraph("<b>COMMIT_REDUCED</b>", st_tbl_c), Paragraph("200 MW", st_tbl_r), Paragraph("1.00 <= ACR_2029 < 1.15", st_tbl_c), Paragraph("1.35 <= G1 < 1.66", st_tbl_c), Paragraph("1.30 <= G2 < 1.58", st_tbl_c)],
-        [Paragraph("<b>DECLINE_MERCHANT</b>", st_tbl_c), Paragraph("0 MW", st_tbl_r), Paragraph("ACR_2029 < 1.00", st_tbl_c), Paragraph("G1 < 1.35", st_tbl_c), Paragraph("G2 < 1.30", st_tbl_c)],
+        [Paragraph("<b>COMMIT_FULL</b>", st_tbl_c), Paragraph("320 MW", st_tbl_r), Paragraph("ACR_2029 >= 1.19", st_tbl_c), Paragraph("G1 >= 1.72", st_tbl_c), Paragraph("G2 >= 1.64", st_tbl_c)],
+        [Paragraph("<b>COMMIT_REDUCED</b>", st_tbl_c), Paragraph("200 MW", st_tbl_r), Paragraph("1.04 <= ACR_2029 < 1.19", st_tbl_c), Paragraph("1.42 <= G1 < 1.72", st_tbl_c), Paragraph("1.40 <= G2 < 1.64", st_tbl_c)],
+        [Paragraph("<b>DECLINE_MERCHANT</b>", st_tbl_c), Paragraph("0 MW", st_tbl_r), Paragraph("ACR_2029 < 1.04", st_tbl_c), Paragraph("G1 < 1.42", st_tbl_c), Paragraph("G2 < 1.40", st_tbl_c)],
     ]
     t_bands = Table(band_rows, colWidths=[110, 58, 128, 102, 102])
     t_bands.setStyle(tbl_style)
 
     param_rows = [
         [Paragraph("Filed Contract Parameter", st_tbl_h), Paragraph("Filed Value", st_tbl_h), Paragraph("Contract Reference", st_tbl_h)],
-        [Paragraph("Reference hydraulic head / Winter target delivery block", st_tbl_c), Paragraph("420.0 m  /  250.0 GWh", st_tbl_r), Paragraph("Section 2.1; Contract Schedule", st_tbl_c)],
+        [Paragraph("Reference hydraulic head / Shift basis / Target block", st_tbl_c), Paragraph("420.0 m  /  2x12h  /  250.0 GWh", st_tbl_r), Paragraph("Section 2.1; Contract Schedule", st_tbl_c)],
         [Paragraph("Winter 2028/29 competing Uniform Clearing thermal/peaker count", st_tbl_c), Paragraph("5 rivals (inframarginal PSH)", st_tbl_r), Paragraph("Section 2.2; Market Assumptions", st_tbl_c)],
         [Paragraph("Corporate monthly discount factor (beta) / Overhaul downtime", st_tbl_c), Paragraph("0.96  /  0.76 unit-month", st_tbl_r), Paragraph("Section 2.3; Overhaul Schedule", st_tbl_c)],
         [Paragraph("Forced outage schedule per wear state x in {0..19}", st_tbl_c), Paragraph("0.004 + 0.003 * x", st_tbl_r), Paragraph("Section 2.3; Overhaul Schedule", st_tbl_c)],
@@ -230,8 +235,8 @@ def _write_term_sheet_pdf(target_dir: Path) -> None:
             "inclusive at the lower bound (>=). ACR_2029 is the sole binding band classifier.",
             st_body,
         ),
-        KeepTogether([t_bands, Spacer(1, 5)]),
-        KeepTogether([t_params, Spacer(1, 5)]),
+        KeepTogether([t_bands, Spacer(1, 4)]),
+        KeepTogether([t_params, Spacer(1, 4)]),
         Paragraph(
             "<b>3.2 Required Filing Package.</b> Certification submission comprises three synchronized artifacts: "
             "(1) a machine-readable JSON settlement summary for the trading desk carrying the certified commitment band, "
@@ -252,18 +257,18 @@ def _write_term_sheet_pdf(target_dir: Path) -> None:
         footer="Nordfjord Kraftsamband AS  |  Term Sheet NK-PSH-2029  |  Effective 2028-02-18",
         created=dt.datetime(2028, 2, 14, 8, 40, 0, tzinfo=UTC_TZ),
         modified=FILE_STAMPS["term_sheet_nk_psh_2029.pdf"],
-        margin_mm=15,
-        top_mm=13,
-        bottom_mm=13,
+        margin_mm=14,
+        top_mm=12,
+        bottom_mm=12,
         producer="LibreOffice 25.8",
         header="NORDFJORD KRAFTSAMBAND AS  |  TERM SHEET NK-PSH-2029",
         page_of=True,
-        body_pt=8.0,
+        body_pt=7.8,
     )
 
 
 # =============================================================================
-# 2. CONTRACT SCHEDULE WORKBOOK + DISTRACTOR WORKBOOK (VIA POSTPROCESS)
+# 2. CONTRACT SCHEDULE WORKBOOK + 4 STRONG DISTRACTORS (VIA POSTPROCESS)
 # =============================================================================
 
 def _style_header_row(ws, row_idx: int, ncols: int, fill_hex: str = "1B3B5A") -> None:
@@ -296,21 +301,22 @@ def _write_contract_schedule_xlsx(target_dir: Path) -> None:
     ws1.title = "Underwriting_Hurdles"
     ws1.append(["Metric", "Code", "Commit_Reduced_Floor", "Commit_Full_Floor", "Binding_Rule", "Schedule_Ref"])
     _style_header_row(ws1, 1, 6)
-    ws1.append(["Net Arbitrage Coverage Ratio", "ACR_2029", 1.00, 1.15, "Binding commitment band classifier (inclusive >=)", "Sec 3.1"])
-    ws1.append(["Energy Spread Coverage Gate", "G1_Energy_Spread_Cov", 1.35, 1.66, "Diagnostic hurdle: eta_rt * M_capture", "Sec 3.1"])
-    ws1.append(["Firm Capture Yield Gate", "G2_Firm_Capture_Yield", 1.30, 1.58, "Diagnostic hurdle: M_capture * A_firm", "Sec 3.1"])
+    ws1.append(["Net Arbitrage Coverage Ratio", "ACR_2029", 1.04, 1.19, "Binding commitment band classifier (inclusive >=)", "Sec 3.1"])
+    ws1.append(["Energy Spread Coverage Gate", "G1_Energy_Spread_Cov", 1.42, 1.72, "Diagnostic hurdle: eta_rt * M_capture", "Sec 3.1"])
+    ws1.append(["Firm Capture Yield Gate", "G2_Firm_Capture_Yield", 1.40, 1.64, "Diagnostic hurdle: M_capture * A_firm", "Sec 3.1"])
     ws1.append(["", "", "", "", "", ""])
     ws1.append(["Commitment_Band", "Firm_Block_MW", "ACR_Min_Inclusive", "ACR_Max_Exclusive", "Contract_Horizon", "Settlement_Currency"])
     _style_header_row(ws1, 6, 6, fill_hex="334E68")
-    ws1.append(["COMMIT_FULL", 320, 1.15, "Unbounded", "2028-11-01 to 2029-03-31", "NOK"])
-    ws1.append(["COMMIT_REDUCED", 200, 1.00, 1.15, "2028-11-01 to 2029-03-31", "NOK"])
-    ws1.append(["DECLINE_MERCHANT", 0, 0.00, 1.00, "2028-11-01 to 2029-03-31", "NOK"])
+    ws1.append(["COMMIT_FULL", 320, 1.19, "Unbounded", "2028-11-01 to 2029-03-31", "NOK"])
+    ws1.append(["COMMIT_REDUCED", 200, 1.04, 1.19, "2028-11-01 to 2029-03-31", "NOK"])
+    ws1.append(["DECLINE_MERCHANT", 0, 0.00, 1.04, "2028-11-01 to 2029-03-31", "NOK"])
     _autofit_sheet(ws1)
 
     ws2 = wb.create_sheet("Station_Parameters")
     ws2.append(["Parameter", "Symbol", "Value", "Unit", "Effective_Date"])
     _style_header_row(ws2, 1, 5)
     ws2.append(["Reference hydraulic head (Storevatn Upper)", "H_ref", 420.0, "m", "2028-02-18"])
+    ws2.append(["Operating shift resolution (S1_NIGHT / S2_DAY)", "Shifts_day", 2, "12h shifts/day", "2028-02-18"])
     ws2.append(["Winter 2028/29 target turbine delivery block", "Q_block", 250.0, "GWh", "2028-11-01"])
     ws2.append(["Total reversible Francis pump-turbines", "N_units", 24, "units", "2028-02-18"])
     ws2.append(["LOW_HEAD cascade unit count", "N_low_head", 12, "units", "2028-02-18"])
@@ -325,6 +331,7 @@ def _write_contract_schedule_xlsx(target_dir: Path) -> None:
     ws3.append(["Winter 2028/29 NO5 reserve clearing format", "Rule_2029", "Uniform Marginal Clearing", "format", "Term Sheet Sec 2.2"])
     ws3.append(["Competing thermal/peaker bidders in Winter 2028/29", "N_rivals", 5, "bidders", "Term Sheet Sec 2.2"])
     ws3.append(["Nordfjord dispatch position", "Position", "Inframarginal", "status", "Receives E[C_(1:5)]"])
+    ws3.append(["Required competing cost dispersion metric", "Cost_spread", "E[C_(5:5) - C_(1:5)]", "NOK/MWh", "Term Sheet Sec 2.2"])
     ws3.append(["Authoritative settlement run", "Run_auth", "D+14_FINAL", "run_type", "Active BIDDER_LOT"])
     _autofit_sheet(ws3)
 
@@ -336,7 +343,7 @@ def _write_contract_schedule_xlsx(target_dir: Path) -> None:
     ws4.append(["Scheduled preventive overhaul downtime", "dt_oh", 0.76, "unit-month", "Sec 2.3"])
     ws4.append(["Forced outage base intercept (at x=0)", "f_0", 0.004, "fraction", "Sec 2.3"])
     ws4.append(["Forced outage wear slope (per wear state)", "f_1", 0.003, "fraction/state", "Sec 2.3"])
-    ws4.append(["Historical outage penalty weight (350-mo fleet record)", "lambda_hist", 1.0, "multiplier", "1996-1998 commissioned fleet"])
+    ws4.append(["Historical outage penalty weight (350-mo fleet record)", "lambda_hist", 1.0, "multiplier", "Calibrated to actual fleet practice"])
     ws4.append(["Winter 2028/29 bilateral outage penalty weight", "lambda_W29", 5.4, "multiplier", "Applies to incremental wear x > 0"])
     ws4.append(["Overhaul wear reset timing", "Reset_timing", "Start-of-month (x_next = 0 + dx)", "convention", "Sec 2.3; resets before dx draw"])
     ws4.append(["Winter 2028/29 P(dx = 0)", "p_w29_0", 0.10, "probability", "Sec 2.3"])
@@ -362,32 +369,60 @@ def _write_contract_schedule_xlsx(target_dir: Path) -> None:
 def _write_distractors(target_dir: Path, seed: int) -> None:
     rng = np.random.default_rng(seed + 9101)
 
-    # Distractor 1: vestland_salmon_bypass_flow_2027.csv (river bypass environmental monitoring)
-    p1 = target_dir / "vestland_salmon_bypass_flow_2027.csv"
-    d0 = dt.date(2027, 1, 1)
-    stations = ("GLOPPEN_WEIR_N", "STRYN_BYPASS_E", "EID_OUTFLOW_W")
+    # Distractor 1: aurland_sister_station_benchmark_2025_2027.csv (neighboring Vestland PSH sister station)
+    p1 = target_dir / "aurland_sister_station_benchmark_2025_2027.csv"
     with open(p1, "w", encoding="utf-8", newline="\n") as fh:
         w = csv.writer(fh, lineterminator="\n")
-        w.writerow(["obs_date", "monitoring_weir", "bypass_discharge_m3s", "river_deg_c", "dissolved_o2_mgl", "smolt_counter_count", "telemetry_qc"])
-        for k in range(365):
-            day = d0 + dt.timedelta(days=k)
-            seas = math.sin(2.0 * math.pi * (k - 110) / 365.0)
-            for st in stations:
-                q_m3s = max(1.8, 12.4 + 6.5 * seas + float(rng.normal(0.0, 1.9)))
-                wt = max(1.2, 7.2 + 5.8 * seas + float(rng.normal(0.0, 0.8)))
-                do2 = max(7.5, 11.8 - 0.25 * wt + float(rng.normal(0.0, 0.3)))
-                smolt = int(max(0, round((35.0 if 4 <= day.month <= 7 else 2.0) * rng.exponential(1.0))))
-                w.writerow([day.isoformat(), st, f"{q_m3s:.3f}", f"{wt:.2f}", f"{do2:.2f}", smolt, "PASS"])
+        w.writerow([
+            "station_code", "operating_month", "bidding_zone", "rated_head_m",
+            "gross_pump_mwh", "gross_gen_mwh", "storage_delta_mwh",
+            "implied_cycle_ratio", "forced_outage_rate", "audit_note",
+        ])
+        for yr in (2025, 2026, 2027):
+            for mo in range(1, 13):
+                seas = math.sin(2.0 * math.pi * (mo - 4) / 12.0)
+                pump = 148000.0 - 19000.0 * seas + float(rng.normal(0.0, 6200.0))
+                ratio = 0.794 + 0.008 * seas + float(rng.normal(0.0, 0.009))
+                d_stor = float(rng.normal(1800.0 * seas, 4200.0))
+                gen = pump * ratio - d_stor
+                fo_rate = max(0.008, 0.024 + float(rng.normal(0.0, 0.005)))
+                w.writerow([
+                    "NK_AURLAND_II", f"{yr}-{mo:02d}", "NO5", "485.0",
+                    f"{pump:.2f}", f"{gen:.2f}", f"{d_stor:.2f}",
+                    f"{ratio:.4f}", f"{fo_rate:.4f}", "SISTER_STATION_BENCHMARK",
+                ])
 
-    # Distractor 2: sogn_snowpack_lidar_transects_2027.csv (catchment airborne LiDAR transects)
-    p2 = target_dir / "sogn_snowpack_lidar_transects_2027.csv"
+    # Distractor 2: nordpool_no2_spot_clearing_archive_2025_2027.csv (neighboring NO2 zone clearing)
+    p2 = target_dir / "nordpool_no2_spot_clearing_archive_2025_2027.csv"
+    d0 = dt.date(2025, 1, 1)
+    with open(p2, "w", encoding="utf-8", newline="\n") as fh:
+        w = csv.writer(fh, lineterminator="\n")
+        w.writerow([
+            "delivery_date", "bidding_zone", "no2_peak_clear_nok_mwh",
+            "no2_offpeak_mean_nok_mwh", "no2_gb_nsl_flow_mw",
+            "no2_nl_norned_flow_mw", "no2_reserve_bids_count", "settlement_status",
+        ])
+        for k in range(1095):
+            day = d0 + dt.timedelta(days=k)
+            w_fac = 1.0 if day.month in (11, 12, 1, 2, 3) else 0.78
+            pk = max(180.0, (535.0 * w_fac) + 42.0 * math.cos(2.0 * math.pi * k / 365.0) + float(rng.normal(0.0, 78.0)))
+            op = max(85.0, (218.0 * w_fac) + 18.0 * math.cos(2.0 * math.pi * k / 365.0) + float(rng.normal(0.0, 29.0)))
+            nsl = float(rng.normal(780.0, 340.0))
+            norn = float(rng.normal(410.0, 220.0))
+            nbids = int(rng.integers(4, 9))
+            w.writerow([
+                day.isoformat(), "NO2", f"{pk:.2f}", f"{op:.2f}",
+                f"{nsl:.1f}", f"{norn:.1f}", nbids, "FINAL_NO2",
+            ])
+
+    # Distractor 3: sogn_snowpack_lidar_transects_2027.csv (catchment airborne LiDAR transects)
+    p3 = target_dir / "sogn_snowpack_lidar_transects_2027.csv"
     corridors = ("JOSTEDAL_NORTH", "BREHEIMEN_WEST", "MYKLEBUST_RIDGE", "ALFOTBREEN_SOUTH")
     survey_dates = ("2027-02-15", "2027-03-20", "2027-04-22", "2027-05-18", "2027-11-28", "2027-12-19")
-    with open(p2, "w", encoding="utf-8", newline="\n") as fh:
+    with open(p3, "w", encoding="utf-8", newline="\n") as fh:
         w = csv.writer(fh, lineterminator="\n")
         w.writerow(["survey_date", "transect_corridor", "elevation_band_m", "snow_depth_cm", "swe_mm", "crust_density_kgm3", "aircraft_pass_id"])
         for s_idx, sdate in enumerate(survey_dates):
-            # Winter/spring ripening increases snow density from Feb (~300) to May (~430); fresh Nov/Dec snow resets lower (~260-290)
             base_dens = (305.0, 345.0, 390.0, 435.0, 265.0, 285.0)[s_idx]
             for corr in corridors:
                 for elev in (900, 1100, 1300, 1500):
@@ -396,32 +431,44 @@ def _write_distractors(target_dir: Path, seed: int) -> None:
                     swe = depth * dens / 100.0
                     w.writerow([sdate, corr, elev, f"{depth:.1f}", f"{swe:.1f}", f"{dens:.1f}", f"LN-NVE-{20270 + s_idx}"])
 
-    # Distractor 3: vestland_grid_tariff_connection_fees_2028.xlsx (regional industrial grid tariff schedule)
+    # Distractor 4: vestland_municipal_water_rights_concession_2028.xlsx (hydro water-rights concession fees)
     wb = openpyxl.Workbook()
     ws = wb.active
-    ws.title = "Regional_Tariffs_2028"
-    ws.append(["Voltage_Level_kV", "Customer_Band", "Fixed_Charge_NOK_Yr", "Capacity_Fee_NOK_kW_Yr", "Energy_Surcharge_Ore_kWh", "Effective_From"])
+    ws.title = "Concession_Power_Fees_2028"
+    ws.append(["Municipality", "Watershed_Code", "Concession_Power_GWh", "Statutory_Fee_NOK_MWh", "Natural_Resource_Tax_Ore_kWh", "Effective_Year"])
     _style_header_row(ws, 1, 6, fill_hex="243B53")
-    rows_t = [
-        ("132 kV Regional", "Industrial > 25 MW", 485000, 148.50, 1.42, "2028-01-01"),
-        ("66 kV Regional", "Industrial 5-25 MW", 265000, 192.00, 1.85, "2028-01-01"),
-        ("22 kV Distribution", "Commercial > 1 MW", 98000, 312.40, 3.10, "2028-01-01"),
-        ("22 kV Distribution", "Commercial < 1 MW", 42000, 358.00, 3.65, "2028-01-01"),
-        ("0.4 kV Low Voltage", "Municipal Auxiliaries", 14500, 445.00, 4.95, "2028-01-01"),
+    rows_c = [
+        ("Gloppen", "VSL-087-N", 18.4, 132.40, 1.30, 2028),
+        ("Stryn", "VSL-088-E", 24.6, 132.40, 1.30, 2028),
+        ("Stad", "VSL-089-W", 11.2, 132.40, 1.30, 2028),
+        ("Sunnfjord", "VSL-084-S", 31.5, 132.40, 1.30, 2028),
+        ("Aurland", "VSL-072-A", 42.8, 132.40, 1.30, 2028),
     ]
-    for r in rows_t:
+    for r in rows_c:
         ws.append(list(r))
     _autofit_sheet(ws)
-    p3 = target_dir / "vestland_grid_tariff_connection_fees_2028.xlsx"
-    wb.save(p3)
+
+    ws_b = wb.create_sheet("Minimum_Bypass_Flow_Rules")
+    ws_b.append(["Release_Gate", "Summer_Min_m3s", "Winter_Min_m3s", "Smolt_Pulse_Window", "Authority"])
+    _style_header_row(ws_b, 1, 5, fill_hex="334E68")
+    for rb in (
+        ("Storevatn Lower Weir", 4.5, 1.8, "May 1 - Jun 20", "NVE Concession 1994/412"),
+        ("Gloppen Outfall Gate", 6.2, 2.4, "Apr 25 - Jun 15", "NVE Concession 1994/412"),
+        ("Aurland Tailrace Gate", 8.0, 3.1, "May 5 - Jun 25", "NVE Concession 1979/118"),
+    ):
+        ws_b.append(list(rb))
+    _autofit_sheet(ws_b)
+
+    p4 = target_dir / "vestland_municipal_water_rights_concession_2028.xlsx"
+    wb.save(p4)
     postprocess.normalize_ooxml(
-        str(p3),
+        str(p4),
         creator="Jon Larsen",
         last_by="Jon Larsen",
         created="2028-01-30T11:05:00Z",
         modified="2028-01-30T15:12:00Z",
         excel=True,
-        company=GRID_ORG_NAME,
+        company=MUNICIPAL_AUTHORITY,
     )
 
 
@@ -467,13 +514,13 @@ def _write_scada_jsonl(target_dir: Path, world: dict, seed: int) -> None:
 
     envelopes: List[Dict[str, Any]] = []
 
-    # Opening cumulative register anchors on 2024-12-31
+    # Opening cumulative register anchors on 2024-12-31 S2_DAY
     for bay in bays:
         envelopes.append({
-            "envelope_id": f"ENV-20241231-{bay}-ANCHOR",
+            "envelope_id": f"ENV-20241231-S2-{bay}-ANCHOR",
             "ingest_meta": {
                 "protocol_rev": "NK-SCADA-2025",
-                "settlement_epoch": 20241231,
+                "settlement_epoch": 2024123120,
                 "revision_seq": 1,
                 "lifecycle_state": "OPENING_ANCHOR",
                 "clock_zone": "Europe/Oslo",
@@ -482,8 +529,8 @@ def _write_scada_jsonl(target_dir: Path, world: dict, seed: int) -> None:
             "hierarchy": {"facility_code": "NK_STOREVATN", "node_tier": "UNIT_BAY", "bay_id": bay},
             "telemetry": {
                 "operating_date": "2024-12-31",
+                "shift_code": "S2_DAY",
                 "head_reading": {"value": 420.0, "unit": "m"},
-                "is_idle_day": 0,
                 "energy_block": {
                     "register_mode": "REGISTER_CUMULATIVE",
                     "cum_pump_mwh": round(cum_p[bay], 6),
@@ -493,31 +540,41 @@ def _write_scada_jsonl(target_dir: Path, world: dict, seed: int) -> None:
             },
         })
 
-    for idx, d in enumerate(op_dates):
+    for sh_idx in range(core.S1_N_SHIFTS):
+        d = op_dates[sh_idx // core.S1_SHIFTS_PER_DAY]
+        is_day = (sh_idx % core.S1_SHIFTS_PER_DAY == 1)
+        shift_code = "S2_DAY" if is_day else "S1_NIGHT"
+        sh_tag = "S2" if is_day else "S1"
+        sh_off = 20 if is_day else 10
+
         d_iso = d.isoformat()
         d_compact = d.strftime("%Y%m%d")
-        head_val = float(s1["head_m"][idx])
-        ep_day = float(s1["E_pump"][idx])
-        eg_day = float(s1["E_gen"][idx])
-        ds_day = float(s1["delta_stor"][idx])
-        idle_flag = 1 if bool(s1["is_idle"][idx]) else 0
+        head_val = float(s1["head_m"][sh_idx])
+        ep_sh = float(s1["E_pump"][sh_idx])
+        eg_sh = float(s1["E_gen"][sh_idx])
+        ds_sh = float(s1["delta_stor"][sh_idx])
         is_v2 = d >= cutover
         proto = "NK-SCADA-2026B" if is_v2 else "NK-SCADA-2025"
 
         # Compute realistic Oslo local timestamp (explicit +02:00 / +01:00 on October DST Sundays)
-        utc_ref = dt.datetime(d.year, d.month, d.day, 1, 0, 0, tzinfo=UTC_TZ) if (d.month == 10 and d.weekday() == 6 and d.day >= 25) else dt.datetime(d.year, d.month, d.day, 22, 0, 0, tzinfo=UTC_TZ)
+        if not is_day and d.month == 10 and d.weekday() == 6 and d.day >= 25:
+            utc_ref = dt.datetime(d.year, d.month, d.day, 1, 0, 0, tzinfo=UTC_TZ)
+        elif not is_day:
+            utc_ref = dt.datetime(d.year, d.month, d.day, 10, 0, 0, tzinfo=UTC_TZ)
+        else:
+            utc_ref = dt.datetime(d.year, d.month, d.day, 22, 0, 0, tzinfo=UTC_TZ)
         local_ts = utc_ref.astimezone(OSLO_TZ).isoformat()
 
-        # Partition exact daily totals across BAY_U1..U3 (sum = exact daily station value)
+        # Partition exact 12-hour shift totals across BAY_U1..U3 (sum = exact shift station value)
         w_jit = np.array(bay_shares) + rng.normal(0.0, 0.012, 3)
         w_jit = np.clip(w_jit, 0.25, 0.42)
         w_jit /= w_jit.sum()
-        bay_p = [round(ep_day * w_jit[0], 6), round(ep_day * w_jit[1], 6)]
-        bay_p.append(round(ep_day - bay_p[0] - bay_p[1], 6))
-        bay_g = [round(eg_day * w_jit[0], 6), round(eg_day * w_jit[1], 6)]
-        bay_g.append(round(eg_day - bay_g[0] - bay_g[1], 6))
-        bay_s = [round(ds_day * w_jit[0], 6), round(ds_day * w_jit[1], 6)]
-        bay_s.append(round(ds_day - bay_s[0] - bay_s[1], 6))
+        bay_p = [round(ep_sh * w_jit[0], 6), round(ep_sh * w_jit[1], 6)]
+        bay_p.append(round(ep_sh - bay_p[0] - bay_p[1], 6))
+        bay_g = [round(eg_sh * w_jit[0], 6), round(eg_sh * w_jit[1], 6)]
+        bay_g.append(round(eg_sh - bay_g[0] - bay_g[1], 6))
+        bay_s = [round(ds_sh * w_jit[0], 6), round(ds_sh * w_jit[1], 6)]
+        bay_s.append(round(ds_sh - bay_s[0] - bay_s[1], 6))
 
         for b_i, bay in enumerate(bays):
             dp, dg, ds = bay_p[b_i], bay_g[b_i], bay_s[b_i]
@@ -551,10 +608,10 @@ def _write_scada_jsonl(target_dir: Path, world: dict, seed: int) -> None:
                 else:
                     stale_eblk["gen_qty"] = round((dg + float(rng.normal(24.0, 6.0))) * 1000.0, 3)
                 envelopes.append({
-                    "envelope_id": f"ENV-{d_compact}-{bay}-R01",
+                    "envelope_id": f"ENV-{d_compact}-{sh_tag}-{bay}-R01",
                     "ingest_meta": {
                         "protocol_rev": proto,
-                        "settlement_epoch": int(d_compact) * 10 + 1,
+                        "settlement_epoch": int(d_compact) * 100 + sh_off + 1,
                         "revision_seq": 1,
                         "lifecycle_state": "ACTIVE",
                         "clock_zone": "Europe/Oslo",
@@ -563,16 +620,16 @@ def _write_scada_jsonl(target_dir: Path, world: dict, seed: int) -> None:
                     "hierarchy": {"facility_code": "NK_STOREVATN", "node_tier": "UNIT_BAY", "bay_id": bay},
                     "telemetry": {
                         "operating_date": d_iso,
+                        "shift_code": shift_code,
                         "head_reading": {"value": round(head_val, 6), "unit": "m"},
-                        "is_idle_day": idle_flag,
                         "energy_block": stale_eblk,
                     },
                 })
                 envelopes.append({
-                    "envelope_id": f"ENV-{d_compact}-{bay}-R02",
+                    "envelope_id": f"ENV-{d_compact}-{sh_tag}-{bay}-R02",
                     "ingest_meta": {
                         "protocol_rev": proto,
-                        "settlement_epoch": int(d_compact) * 10 + 4,
+                        "settlement_epoch": int(d_compact) * 100 + sh_off + 4,
                         "revision_seq": 2,
                         "lifecycle_state": "AMENDED",
                         "clock_zone": "Europe/Oslo",
@@ -581,17 +638,17 @@ def _write_scada_jsonl(target_dir: Path, world: dict, seed: int) -> None:
                     "hierarchy": {"facility_code": "NK_STOREVATN", "node_tier": "UNIT_BAY", "bay_id": bay},
                     "telemetry": {
                         "operating_date": d_iso,
+                        "shift_code": shift_code,
                         "head_reading": {"value": round(head_val, 6), "unit": "m"},
-                        "is_idle_day": idle_flag,
                         "energy_block": eblk,
                     },
                 })
             else:
                 envelopes.append({
-                    "envelope_id": f"ENV-{d_compact}-{bay}-R01",
+                    "envelope_id": f"ENV-{d_compact}-{sh_tag}-{bay}-R01",
                     "ingest_meta": {
                         "protocol_rev": proto,
-                        "settlement_epoch": int(d_compact) * 10 + 1,
+                        "settlement_epoch": int(d_compact) * 100 + sh_off + 1,
                         "revision_seq": 1,
                         "lifecycle_state": "ACTIVE",
                         "clock_zone": "Europe/Oslo",
@@ -600,8 +657,8 @@ def _write_scada_jsonl(target_dir: Path, world: dict, seed: int) -> None:
                     "hierarchy": {"facility_code": "NK_STOREVATN", "node_tier": "UNIT_BAY", "bay_id": bay},
                     "telemetry": {
                         "operating_date": d_iso,
+                        "shift_code": shift_code,
                         "head_reading": {"value": round(head_val, 6), "unit": "m"},
-                        "is_idle_day": idle_flag,
                         "energy_block": eblk,
                     },
                 })
@@ -613,10 +670,10 @@ def _write_scada_jsonl(target_dir: Path, world: dict, seed: int) -> None:
                 else:
                     re_blk["pump_qty"] = round((dp + 12.5) * 1000.0, 3)
                 envelopes.append({
-                    "envelope_id": f"ENV-{d_compact}-{bay}-RET",
+                    "envelope_id": f"ENV-{d_compact}-{sh_tag}-{bay}-RET",
                     "ingest_meta": {
                         "protocol_rev": proto,
-                        "settlement_epoch": int(d_compact) * 10 + 9,
+                        "settlement_epoch": int(d_compact) * 100 + sh_off + 9,
                         "revision_seq": 3,
                         "lifecycle_state": "RETRACTED",
                         "clock_zone": "Europe/Oslo",
@@ -625,8 +682,8 @@ def _write_scada_jsonl(target_dir: Path, world: dict, seed: int) -> None:
                     "hierarchy": {"facility_code": "NK_STOREVATN", "node_tier": "UNIT_BAY", "bay_id": bay},
                     "telemetry": {
                         "operating_date": d_iso,
+                        "shift_code": shift_code,
                         "head_reading": {"value": round(head_val, 6), "unit": "m"},
-                        "is_idle_day": idle_flag,
                         "energy_block": re_blk,
                     },
                 })
@@ -634,9 +691,9 @@ def _write_scada_jsonl(target_dir: Path, world: dict, seed: int) -> None:
         # Parent STATION_COLLECTOR roll-up envelope (must be pruned so station energy is not doubled!)
         if not is_v2:
             p_prev, g_prev, s_prev = st_cum_p, st_cum_g, st_cum_s
-            st_cum_p = round(p_prev + ep_day, 6)
-            st_cum_g = round(g_prev + eg_day, 6)
-            st_cum_s = round(s_prev + ds_day, 6)
+            st_cum_p = round(p_prev + ep_sh, 6)
+            st_cum_g = round(g_prev + eg_sh, 6)
+            st_cum_s = round(s_prev + ds_sh, 6)
             st_blk = {
                 "register_mode": "REGISTER_CUMULATIVE",
                 "prev_cum_pump_mwh": p_prev,
@@ -650,16 +707,16 @@ def _write_scada_jsonl(target_dir: Path, world: dict, seed: int) -> None:
             st_blk = {
                 "register_mode": "INTERVAL_DELTA",
                 "unit": "kWh",
-                "pump_qty": round(ep_day * 1000.0, 3),
-                "gen_qty": round(eg_day * 1000.0, 3),
-                "storage_abs_qty": round(abs(ds_day) * 1000.0, 3),
-                "storage_flow_sign": "INFLOW" if ds_day >= 0.0 else "DRAWDOWN",
+                "pump_qty": round(ep_sh * 1000.0, 3),
+                "gen_qty": round(eg_sh * 1000.0, 3),
+                "storage_abs_qty": round(abs(ds_sh) * 1000.0, 3),
+                "storage_flow_sign": "INFLOW" if ds_sh >= 0.0 else "DRAWDOWN",
             }
         envelopes.append({
-            "envelope_id": f"ENV-{d_compact}-STATION-COL",
+            "envelope_id": f"ENV-{d_compact}-{sh_tag}-STATION-COL",
             "ingest_meta": {
                 "protocol_rev": proto,
-                "settlement_epoch": int(d_compact) * 10 + 2,
+                "settlement_epoch": int(d_compact) * 100 + sh_off + 2,
                 "revision_seq": 1,
                 "lifecycle_state": "ACTIVE",
                 "clock_zone": "Europe/Oslo",
@@ -668,8 +725,8 @@ def _write_scada_jsonl(target_dir: Path, world: dict, seed: int) -> None:
             "hierarchy": {"facility_code": "NK_STOREVATN", "node_tier": "STATION_COLLECTOR", "bay_id": "STATION_SUM"},
             "telemetry": {
                 "operating_date": d_iso,
+                "shift_code": shift_code,
                 "head_reading": {"value": round(head_val, 6), "unit": "m"},
-                "is_idle_day": idle_flag,
                 "energy_block": st_blk,
             },
         })
@@ -682,13 +739,21 @@ def _write_scada_jsonl(target_dir: Path, world: dict, seed: int) -> None:
             fh.write(json.dumps(envelopes[int(i)], separators=(",", ":")) + "\n")
 
 
-def _split_nonneg_24h(daily_mean: float, rng: np.random.Generator) -> np.ndarray:
-    """Distribute a non-negative daily mean across 24 hours with exact arithmetic mean == daily_mean."""
-    if daily_mean <= 1e-12:
-        return np.zeros(24, dtype=float)
-    w = rng.uniform(0.35, 1.65, 24)
-    w *= 24.0 / float(np.sum(w))
-    return daily_mean * w
+def _split_nonneg_nh(mean_val: float, n_hrs: int, rng: np.random.Generator) -> np.ndarray:
+    """Distribute a non-negative mean across n_hrs hours with exact arithmetic mean == mean_val."""
+    if mean_val <= 1e-12:
+        return np.zeros(n_hrs, dtype=float)
+    w = rng.uniform(0.35, 1.65, n_hrs)
+    w *= float(n_hrs) / float(np.sum(w))
+    return mean_val * w
+
+
+def _split_bounded_nh(mean_val: float, n_hrs: int, lo: float, hi: float, sd: float, rng: np.random.Generator) -> np.ndarray:
+    noise = rng.normal(0.0, sd, n_hrs)
+    noise -= np.mean(noise)
+    arr = np.clip(mean_val + noise, lo, hi)
+    arr += mean_val - float(np.mean(arr))
+    return arr
 
 
 def _write_statnett_hourly_csv(target_dir: Path, world: dict, seed: int) -> None:
@@ -701,29 +766,32 @@ def _write_statnett_hourly_csv(target_dir: Path, world: dict, seed: int) -> None
     cols = [
         "obs_timestamp", "dst_fold", "power_unit", "record_state", "revision_seq", "batch_epoch",
         "area_load_mw", "wind_no5_mw", "hydro_reservoir_fill_pct", "precip_bergen_mm",
-        "air_deg_c_bergen", "freq_hz", "no5_no1_flow_mw", "hvdc_nsl_derate_mw",
-        "hvdc_skagerrak_derate_mw", "hvdc_norned_derate_mw", "spilled_mwh", "inertia_gws",
+        "air_deg_c_bergen", "freq_hz", "no5_no1_flow_mw", "wind_imbalance_mw",
+        "intertie_flow_ramp_mw", "no5_continental_spread_delta_nok", "spilled_mwh", "inertia_gws",
     ]
     rows: List[List[Any]] = []
 
     for day_k, d in enumerate(all_dates):
         d_iso = d.isoformat()
-        s_i = op_idx.get(d_iso)
-        if s_i is not None:
-            z_nsl_24 = _split_nonneg_24h(float(s1["Z_hvdc"][s_i, 0]), rng)
-            z_skag_24 = _split_nonneg_24h(float(s1["Z_hvdc"][s_i, 1]), rng)
-            z_norn_24 = _split_nonneg_24h(float(s1["Z_hvdc"][s_i, 2]), rng)
-            prec_24 = _split_nonneg_24h(float(s1["precip_bergen"][s_i]), rng)
-            bf_day = float(s1["basin_fill"][s_i])
-            bf_noise = rng.normal(0.0, 0.15, 24)
-            bf_noise -= np.mean(bf_noise)
-            bf_24 = np.clip(bf_day + bf_noise, 18.0, 96.0)
-            bf_24 += bf_day - float(np.mean(bf_24))
+        d_i = op_idx.get(d_iso)
+        if d_i is not None:
+            sh0, sh1 = 2 * d_i, 2 * d_i + 1
+            v_wind_24 = np.concatenate([s1["hourly_shocks"][sh0, :, 0], s1["hourly_shocks"][sh1, :, 0]])
+            v_ramp_24 = np.concatenate([s1["hourly_shocks"][sh0, :, 1], s1["hourly_shocks"][sh1, :, 1]])
+            v_sprd_24 = np.concatenate([s1["hourly_shocks"][sh0, :, 2], s1["hourly_shocks"][sh1, :, 2]])
+            prec_24 = np.concatenate([
+                _split_nonneg_nh(float(s1["precip_bergen"][sh0]), 12, rng),
+                _split_nonneg_nh(float(s1["precip_bergen"][sh1]), 12, rng),
+            ])
+            bf_24 = np.concatenate([
+                _split_bounded_nh(float(s1["basin_fill"][sh0]), 12, 18.0, 96.0, 0.15, rng),
+                _split_bounded_nh(float(s1["basin_fill"][sh1]), 12, 18.0, 96.0, 0.15, rng),
+            ])
         else:
-            z_nsl_24 = np.zeros(24)
-            z_skag_24 = np.zeros(24)
-            z_norn_24 = np.zeros(24)
-            prec_24 = _split_nonneg_24h(float(rng.uniform(1.0, 7.0)), rng)
+            v_wind_24 = rng.normal(0.0, 42.0, 24)
+            v_ramp_24 = rng.normal(0.0, 52.0, 24)
+            v_sprd_24 = rng.normal(0.0, 28.0, 24)
+            prec_24 = _split_nonneg_nh(float(rng.uniform(1.0, 7.0)), 24, rng)
             bf_24 = np.full(24, 68.5)
 
         seas_temp = 7.8 + 8.4 * math.sin(2.0 * math.pi * (day_k - 115) / 365.0)
@@ -763,9 +831,9 @@ def _write_statnett_hourly_csv(target_dir: Path, world: dict, seed: int) -> None
                     f"{temp_c:.3f}",
                     f"{freq_hz:.4f}",
                     f"{flow_no1 * scale:.4f}",
-                    f"{z_nsl_24[hr] * scale:.6f}",
-                    f"{z_skag_24[hr] * scale:.6f}",
-                    f"{z_norn_24[hr] * scale:.6f}",
+                    f"{(v_wind_24[hr] + 0.35 * pert) * scale:.6f}",
+                    f"{v_ramp_24[hr] * scale:.6f}",
+                    f"{v_sprd_24[hr]:.6f}",
                     f"{spill:.4f}",
                     f"{inertia:.3f}",
                 ]
@@ -1106,9 +1174,10 @@ def _write_metadata_json(out_root: Path, target_dir: Path) -> None:
         {"name": "governor_event_streams_2025_2027.jsonl", "category": "telemetry_archive", "source": "Storevatn Governor & Cavitation Monitoring Bus", "pull_date": "2028-02-08", "license": "Internal Operational Archive"},
         {"name": "turbine_outage_historian_2025_2027.sqlite", "category": "asset_historian", "source": "Nordfjord Kraftsamband AS Cavern Asset Historian", "pull_date": "2028-02-09", "license": "Internal Operational Archive"},
         {"name": "nordfjord_winter2029_contract_schedule.xlsx", "category": "contract_schedule", "source": "Nordfjord Kraftsamband AS Commercial Structuring", "pull_date": "2028-02-12", "license": "Internal Commercial Record"},
-        {"name": "vestland_salmon_bypass_flow_2027.csv", "category": "environmental_monitoring", "source": "Vestland River Environmental Telemetry", "pull_date": "2028-01-22", "license": "Public Environmental Data (NLOD 2.0)"},
+        {"name": "aurland_sister_station_benchmark_2025_2027.csv", "category": "sister_station_benchmark", "source": "Aurland II PSH Operations Monthly Benchmark Export", "pull_date": "2028-01-19", "license": "Internal Operational Benchmark"},
+        {"name": "nordpool_no2_spot_clearing_archive_2025_2027.csv", "category": "neighboring_zone_market", "source": "Nord Pool AS NO2 Southern Norway Clearing Extract", "pull_date": "2028-01-23", "license": "Market Participant Licensed Data"},
         {"name": "sogn_snowpack_lidar_transects_2027.csv", "category": "hydrology_survey", "source": "Sogn Catchment Seasonal Airborne Survey", "pull_date": "2028-01-26", "license": "Public Survey Data (NLOD 2.0)"},
-        {"name": "vestland_grid_tariff_connection_fees_2028.xlsx", "category": "regional_tariffs", "source": "Vestland Nett AS Published Connection Tariffs", "pull_date": "2028-01-30", "license": "Public Regulated Tariff Schedule"},
+        {"name": "vestland_municipal_water_rights_concession_2028.xlsx", "category": "water_concession_schedule", "source": "Vestland Fylkeskommune Municipal Water Rights Registry", "pull_date": "2028-01-30", "license": "Public Statutory Concession Schedule"},
     ]
     for entry in files_meta:
         fp = target_dir / entry["name"]
@@ -1116,7 +1185,7 @@ def _write_metadata_json(out_root: Path, target_dir: Path) -> None:
 
     meta = {
         "task_id": "ag_task14",
-        "version": "v5",
+        "version": "v6",
         "entity": ORG_NAME,
         "bidding_zone": "NO5",
         "currency": "NOK",
@@ -1124,23 +1193,25 @@ def _write_metadata_json(out_root: Path, target_dir: Path) -> None:
         "as_of": "2028-02-18",
         "seed": core.SEED,
         "distractor_files": [
-            "vestland_salmon_bypass_flow_2027.csv",
+            "aurland_sister_station_benchmark_2025_2027.csv",
+            "nordpool_no2_spot_clearing_archive_2025_2027.csv",
             "sogn_snowpack_lidar_transects_2027.csv",
-            "vestland_grid_tariff_connection_fees_2028.xlsx",
+            "vestland_municipal_water_rights_concession_2028.xlsx",
         ],
         "stated_inputs": [
             "420.0", "420", "250.0", "250", "5", "0.96", "0.76",
             "0.004", "0.003", "5.4", "1.65", "0.10", "0.35", "0.20",
-            "1.00", "1.15", "1.35", "1.66", "1.30", "1.58",
-            "200", "320", "24", "12", "20",
-            "26,280", "26280", "1,080", "1080", "14,400", "14400",
+            "1.04", "1.19", "1.42", "1.72", "1.40", "1.64",
+            "200", "320", "24", "12", "20", "350",
+            "26,280", "26280", "2,160", "2160", "1,080", "1080", "14,400", "14400",
             "8,400", "8400", "7,200", "7200", "3,600", "3600", "1,095", "1095",
         ],
         "field_terms": [
             "COMMIT_FULL", "COMMIT_REDUCED", "DECLINE_MERCHANT",
             "ACR_2029", "G1_Energy_Spread_Cov", "G2_Firm_Capture_Yield",
             "NK_STOREVATN", "NO5", "Pay-As-Bid", "Uniform Marginal Clearing",
-            "LOW_HEAD", "HIGH_HEAD", "D+14_FINAL", "UNIT_BAY", "BIDDER_LOT", "TURBINE_NODE",
+            "S1_NIGHT", "S2_DAY", "LOW_HEAD", "HIGH_HEAD", "D+14_FINAL",
+            "UNIT_BAY", "BIDDER_LOT", "TURBINE_NODE",
         ],
         "files": files_meta,
     }
@@ -1160,7 +1231,7 @@ def build_pack(seed: int = core.SEED, out_root: str | None = None) -> Path:
 
     world = core.simulate_world(seed)
 
-    # Emit 13 files in target/
+    # Emit 14 files in target/
     _write_term_sheet_pdf(target_dir)
     n_etl_lines = etl_template.write_etl_script(str(target_dir / "nordfjord_legacy_scada_etl.py"))
     fx_map = _write_ecb_fx_csv(target_dir, seed)
@@ -1177,7 +1248,7 @@ def build_pack(seed: int = core.SEED, out_root: str | None = None) -> Path:
     postprocess.zip_folder(str(target_dir), str(root / "target.zip"), zone="Europe/Oslo")
     _write_metadata_json(root, target_dir)
 
-    print(f"  Pack built: 13 files in {target_dir} (ETL={n_etl_lines} lines)")
+    print(f"  Pack built: 14 files in {target_dir} (ETL={n_etl_lines} lines)")
     return target_dir
 
 

@@ -1,16 +1,17 @@
 {
   "task_id": "ag_task14",
-  "version": "v5",
+  "version": "v6",
   "entity": "Nordfjord Kraftsamband AS",
   "bidding_zone": "NO5",
   "currency": "NOK",
   "timezone": "Europe/Oslo",
   "as_of": "2028-02-18",
-  "seed": 145028,
+  "seed": 146028,
   "distractor_files": [
-    "vestland_salmon_bypass_flow_2027.csv",
+    "aurland_sister_station_benchmark_2025_2027.csv",
+    "nordpool_no2_spot_clearing_archive_2025_2027.csv",
     "sogn_snowpack_lidar_transects_2027.csv",
-    "vestland_grid_tariff_connection_fees_2028.xlsx"
+    "vestland_municipal_water_rights_concession_2028.xlsx"
   ],
   "stated_inputs": [
     "420.0",
@@ -27,19 +28,22 @@
     "0.10",
     "0.35",
     "0.20",
-    "1.00",
-    "1.15",
-    "1.35",
-    "1.66",
-    "1.30",
-    "1.58",
+    "1.04",
+    "1.19",
+    "1.42",
+    "1.72",
+    "1.40",
+    "1.64",
     "200",
     "320",
     "24",
     "12",
     "20",
+    "350",
     "26,280",
     "26280",
+    "2,160",
+    "2160",
     "1,080",
     "1080",
     "14,400",
@@ -64,6 +68,8 @@
     "NO5",
     "Pay-As-Bid",
     "Uniform Marginal Clearing",
+    "S1_NIGHT",
+    "S2_DAY",
     "LOW_HEAD",
     "HIGH_HEAD",
     "D+14_FINAL",
@@ -78,7 +84,7 @@
       "source": "Nordfjord Kraftsamband AS Commercial Risk Desk",
       "pull_date": "2028-02-14",
       "license": "Internal Commercial Record",
-      "bytes": 54894
+      "bytes": 55247
     },
     {
       "name": "nordfjord_legacy_scada_etl.py",
@@ -86,7 +92,7 @@
       "source": "Nordfjord Kraftsamband AS Operations Data Engineering",
       "pull_date": "2028-02-10",
       "license": "Internal Engineering Script",
-      "bytes": 65884
+      "bytes": 67040
     },
     {
       "name": "scada_tunnel_dispatch_envelopes_2025_2027.jsonl",
@@ -94,7 +100,7 @@
       "source": "Storevatn SCADA Historian (NK_STOREVATN)",
       "pull_date": "2028-02-04",
       "license": "Internal Operational Archive",
-      "bytes": 2874893
+      "bytes": 5843684
     },
     {
       "name": "statnett_grid_dispatch_telemetry_2025_2027.csv",
@@ -102,7 +108,7 @@
       "source": "Statnett SF NO5 Grid Operations Export",
       "pull_date": "2028-02-05",
       "license": "Open Grid Data (NLOD 2.0)",
-      "bytes": 4294450
+      "bytes": 4382234
     },
     {
       "name": "nordpool_no5_settlement_ledger_2025_2027.json",
@@ -110,7 +116,7 @@
       "source": "Nord Pool AS NO5 Reserve Tender Settlement Extract",
       "pull_date": "2028-02-06",
       "license": "Market Participant Licensed Data",
-      "bytes": 3707333
+      "bytes": 3661134
     },
     {
       "name": "nordpool_no5_offpeak_pumping_prices_2025_2027.csv",
@@ -118,7 +124,7 @@
       "source": "Nord Pool AS NO5 Hourly Day-Ahead Settlement Extract",
       "pull_date": "2028-02-07",
       "license": "Market Participant Licensed Data",
-      "bytes": 1432472
+      "bytes": 1431662
     },
     {
       "name": "ecb_eur_nok_fx_reference_2025_2027.csv",
@@ -134,7 +140,7 @@
       "source": "Storevatn Governor & Cavitation Monitoring Bus",
       "pull_date": "2028-02-08",
       "license": "Internal Operational Archive",
-      "bytes": 3715903
+      "bytes": 3701872
     },
     {
       "name": "turbine_outage_historian_2025_2027.sqlite",
@@ -150,15 +156,23 @@
       "source": "Nordfjord Kraftsamband AS Commercial Structuring",
       "pull_date": "2028-02-12",
       "license": "Internal Commercial Record",
-      "bytes": 10792
+      "bytes": 10928
     },
     {
-      "name": "vestland_salmon_bypass_flow_2027.csv",
-      "category": "environmental_monitoring",
-      "source": "Vestland River Environmental Telemetry",
-      "pull_date": "2028-01-22",
-      "license": "Public Environmental Data (NLOD 2.0)",
-      "bytes": 55339
+      "name": "aurland_sister_station_benchmark_2025_2027.csv",
+      "category": "sister_station_benchmark",
+      "source": "Aurland II PSH Operations Monthly Benchmark Export",
+      "pull_date": "2028-01-19",
+      "license": "Internal Operational Benchmark",
+      "bytes": 3725
+    },
+    {
+      "name": "nordpool_no2_spot_clearing_archive_2025_2027.csv",
+      "category": "neighboring_zone_market",
+      "source": "Nord Pool AS NO2 Southern Norway Clearing Extract",
+      "pull_date": "2028-01-23",
+      "license": "Market Participant Licensed Data",
+      "bytes": 58426
     },
     {
       "name": "sogn_snowpack_lidar_transects_2027.csv",
@@ -166,15 +180,15 @@
       "source": "Sogn Catchment Seasonal Airborne Survey",
       "pull_date": "2028-01-26",
       "license": "Public Survey Data (NLOD 2.0)",
-      "bytes": 6080
+      "bytes": 6075
     },
     {
-      "name": "vestland_grid_tariff_connection_fees_2028.xlsx",
-      "category": "regional_tariffs",
-      "source": "Vestland Nett AS Published Connection Tariffs",
+      "name": "vestland_municipal_water_rights_concession_2028.xlsx",
+      "category": "water_concession_schedule",
+      "source": "Vestland Fylkeskommune Municipal Water Rights Registry",
       "pull_date": "2028-01-30",
-      "license": "Public Regulated Tariff Schedule",
-      "bytes": 6637
+      "license": "Public Statutory Concession Schedule",
+      "bytes": 7607
     }
   ]
 }

@@ -1,32 +1,33 @@
 {
   "task_id": "ag_task14",
-  "version": "v5",
+  "version": "v6",
   "entity": "Nordfjord Kraftsamband AS",
   "as_of": "2028-02-18",
   "commitment_band": "COMMIT_REDUCED",
   "commitment_block_mw": 200,
-  "etl_station_daily_rows": 1080,
-  "s1_eta_rt": 0.73821,
-  "s1_e_nat_mwh_day": 399.0071,
-  "s1_pump_req_gwh": 338.6569,
-  "s2_m_capture": 2.044659,
-  "s2_e_c15_nok_mwh": 376.828,
-  "s2_med_rival_cost_nok_mwh": 557.9879,
-  "s2_p_pump_offpeak_nok_mwh": 184.2987,
-  "s3_a_firm": 0.716329,
-  "s3_oh_rate_w29": 0.364682,
-  "s3_mean_wear_w29": 2.9735,
-  "g1_energy_spread_cov": 1.509388,
-  "g2_firm_capture_yield": 1.464649,
-  "acr_2029": 1.081219,
-  "acr_margin_below_full": 0.068781,
-  "acr_margin_above_decline": 0.081219,
-  "g1_margin_below_full": 0.150612,
-  "g1_margin_above_decline": 0.159388,
-  "g2_margin_below_full": 0.115351,
-  "g2_margin_above_decline": 0.164649,
+  "etl_station_shift_rows": 2160,
+  "s1_eta_rt": 0.748744,
+  "s1_e_nat_mwh_day": 475.3099,
+  "s1_pump_req_gwh": 333.8927,
+  "s2_m_capture": 2.098561,
+  "s2_e_c15_nok_mwh": 386.7273,
+  "s2_rival_cost_range_nok_mwh": 291.996,
+  "s2_p_pump_offpeak_nok_mwh": 184.2822,
+  "s3_a_firm": 0.714325,
+  "s3_oh_rate_w29": 0.367416,
+  "s3_mean_wear_w29": 2.9528,
+  "g1_energy_spread_cov": 1.571284,
+  "g2_firm_capture_yield": 1.499054,
+  "acr_2029": 1.122407,
+  "acr_margin_below_full": 0.067593,
+  "acr_margin_above_decline": 0.082407,
+  "g1_margin_below_full": 0.148716,
+  "g1_margin_above_decline": 0.151284,
+  "g2_margin_below_full": 0.140946,
+  "g2_margin_above_decline": 0.099054,
   "contract_constants": {
     "reference_head_m": 420.0,
+    "shifts_per_day": 2,
     "target_block_gwh": 250.0,
     "n_rivals_2029": 5,
     "beta_discount": 0.96,
@@ -42,66 +43,67 @@
       0.2
     ],
     "acr_lines": [
-      1.0,
-      1.15
+      1.04,
+      1.19
     ],
     "g1_lines": [
-      1.35,
-      1.66
+      1.42,
+      1.72
     ],
     "g2_lines": [
-      1.3,
-      1.58
+      1.4,
+      1.64
     ],
     "commit_full_mw": 320,
     "commit_reduced_mw": 200,
     "decline_mw": 0,
     "n_units_total": 24,
     "n_units_per_cascade": 12,
-    "n_wear_states": 20
+    "n_wear_states": 20,
+    "n_months_per_unit": 350
   },
   "bands": {
     "s1_eta_rt": [
-      0.712373,
-      0.764048
+      0.722538,
+      0.77495
     ],
     "s1_e_nat_mwh_day": [
-      385.041877,
-      412.972376
+      398.798395,
+      551.821405
     ],
     "s1_pump_req_gwh": [
-      326.803933,
-      350.509918
+      322.206438,
+      345.578926
     ],
     "s2_m_capture": [
-      1.973096,
-      2.116222
+      2.025111,
+      2.172011
     ],
     "s2_e_c15_nok_mwh": [
-      363.638981,
-      390.016939
+      373.191892,
+      400.262806
     ],
-    "s2_med_rival_cost_nok_mwh": [
-      538.458366,
-      577.517523
+    "s2_rival_cost_range_nok_mwh": [
+      279.879575,
+      304.11252
     ],
     "s3_a_firm": [
-      0.691258,
-      0.741401
+      0.689324,
+      0.739326
     ],
     "s3_oh_rate_w29": [
-      0.351919,
-      0.377446
+      0.354557,
+      0.380276
     ],
     "s3_mean_wear_w29": [
-      2.869462,
-      3.07761
+      2.849439,
+      3.056134
     ]
   },
   "counts": {
+    "n_station_shifts": 2160,
     "n_operating_days": 1080,
-    "n_active_pumping_days": 915,
-    "n_idle_days": 165,
+    "min_shift_pump_mwh": 632.69,
     "n_statnett_hours": 26280,
     "n_auctions_total": 3600,
     "n_auctions_by_n": {
@@ -113,29 +115,29 @@
     "n_panel_unit_months": 8400,
     "n_low_head_obs": 4200,
     "n_high_head_obs": 4200,
-    "n_low_head_overhauls": 389,
-    "n_high_head_overhauls": 550
+    "n_low_head_overhauls": 393,
+    "n_high_head_overhauls": 555
   },
   "etl_audit": {
-    "pipeline_version": "4.1.2",
+    "pipeline_version": "4.2.0",
     "health_summary": "6/6 PASS",
     "clock_stats": {
-      "iso_parses": 65682,
-      "norwegian_dot_parses": 4190,
-      "oslo_dst_fold_events": 30
+      "iso_parses": 75376,
+      "norwegian_dot_parses": 4228,
+      "oslo_dst_fold_events": 28
     },
     "control_totals": {
       "auction_lot_rows": 14400,
-      "auction_mean_bid_nok_mwh": 672.1243,
+      "auction_mean_bid_nok_mwh": 571.6439,
       "auction_unique_events": 3600,
       "offpeak_hourly_rows": 26280,
       "offpeak_winter_hours": 7200,
-      "offpeak_winter_mean_nok_mwh": 184.2987,
-      "station_daily_rows": 1080,
-      "station_total_net_out_mwh": 1422666.9989,
-      "station_total_pump_mwh": 1350139.5215,
+      "offpeak_winter_mean_nok_mwh": 184.2822,
+      "station_shift_rows": 2160,
+      "station_total_net_out_mwh": 5135154.7186,
+      "station_total_pump_mwh": 6173596.4676,
       "statnett_hourly_rows": 26280,
-      "turbine_overhaul_events": 939,
+      "turbine_overhaul_events": 948,
       "turbine_panel_rows": 8400
     },
     "stream_counters": {
@@ -162,24 +164,24 @@
         "parent_envelopes_pruned": 700,
         "parent_envelopes_seen": 700,
         "protocol_cutover_records": 0,
-        "raw_records": 10812,
-        "retracted_or_diag_dropped": 377,
-        "sha256_output": "d9326850694a0910a2709eaeaa66bfaf50a0e6da239d9bdb4682a50dc7777f3b",
+        "raw_records": 10771,
+        "retracted_or_diag_dropped": 397,
+        "sha256_output": "47144aa8762298168f8e882ecb3ff1be87f34115abaad97f2b3b9af20575e2c3",
         "stream_name": "governor_turbine_panel",
-        "superseded_revisions_dropped": 1335,
+        "superseded_revisions_dropped": 1274,
         "unit_conversions_applied": 0
       },
       "nordpool_settlement_ledger": {
         "conformed_rows": 14400,
         "dst_fold_timestamps_seen": 0,
-        "fx_conversions_applied": 5206,
+        "fx_conversions_applied": 5394,
         "malformed_rows": 0,
         "parent_envelopes_pruned": 7200,
         "parent_envelopes_seen": 7200,
         "protocol_cutover_records": 0,
         "raw_records": 14400,
-        "retracted_or_diag_dropped": 1455,
-        "sha256_output": "b29787d213052c63d7f5d1a4688870c7cc3ea27545cc0e51c85c14f7529317f9",
+        "retracted_or_diag_dropped": 1384,
+        "sha256_output": "362d386edc9c033b1cd47ef326fa1f560a39305b452c88a153f4433a277dfb45",
         "stream_name": "nordpool_settlement_ledger",
         "superseded_revisions_dropped": 0,
         "unit_conversions_applied": 0
@@ -187,32 +189,32 @@
       "offpeak_pumping_prices": {
         "conformed_rows": 26280,
         "dst_fold_timestamps_seen": 6,
-        "fx_conversions_applied": 12467,
+        "fx_conversions_applied": 12314,
         "malformed_rows": 0,
         "parent_envelopes_pruned": 0,
         "parent_envelopes_seen": 0,
         "protocol_cutover_records": 0,
-        "raw_records": 28016,
-        "retracted_or_diag_dropped": 332,
-        "sha256_output": "bf5caa80b7eeeea83f220a307a437b2f03d061af6b33c71452458b48061e1829",
+        "raw_records": 27986,
+        "retracted_or_diag_dropped": 333,
+        "sha256_output": "b2f894a91d7e65e8c41daa0cafc72b8d6dbacc2ad3419007b36b7b3c97541d87",
         "stream_name": "offpeak_pumping_prices",
-        "superseded_revisions_dropped": 1404,
+        "superseded_revisions_dropped": 1373,
         "unit_conversions_applied": 0
       },
       "scada_tunnel_envelopes": {
-        "conformed_rows": 1080,
-        "dst_fold_timestamps_seen": 17,
+        "conformed_rows": 2160,
+        "dst_fold_timestamps_seen": 15,
         "fx_conversions_applied": 0,
         "malformed_rows": 0,
-        "parent_envelopes_pruned": 1080,
-        "parent_envelopes_seen": 1080,
-        "protocol_cutover_records": 1835,
-        "raw_records": 4882,
-        "retracted_or_diag_dropped": 135,
-        "sha256_output": "18e3b01aad86195760bf6d998d7afa3868e3b77c686edd657770311a4800586d",
+        "parent_envelopes_pruned": 2160,
+        "parent_envelopes_seen": 2160,
+        "protocol_cutover_records": 3668,
+        "raw_records": 9719,
+        "retracted_or_diag_dropped": 262,
+        "sha256_output": "9f139a5170674727abe53e65825cffe685b901fa4a24bed6298c38ca2676b13a",
         "stream_name": "scada_tunnel_envelopes",
-        "superseded_revisions_dropped": 424,
-        "unit_conversions_applied": 1632
+        "superseded_revisions_dropped": 814,
+        "unit_conversions_applied": 3264
       },
       "statnett_hourly_telemetry": {
         "conformed_rows": 26280,
@@ -222,12 +224,12 @@
         "parent_envelopes_pruned": 0,
         "parent_envelopes_seen": 0,
         "protocol_cutover_records": 0,
-        "raw_records": 28021,
-        "retracted_or_diag_dropped": 311,
-        "sha256_output": "f6a89b8b0ee6f350a3271c7c93abaec43c2929cff4f82879901995c60d5d3a52",
+        "raw_records": 28089,
+        "retracted_or_diag_dropped": 290,
+        "sha256_output": "f350e588e954c1cd8eddf354c6c0b687e02636351a63ea8816677c361972ee4d",
         "stream_name": "statnett_hourly_telemetry",
-        "superseded_revisions_dropped": 1430,
-        "unit_conversions_applied": 5092
+        "superseded_revisions_dropped": 1519,
+        "unit_conversions_applied": 4985
       },
       "turbine_outage_sqlite": {
         "conformed_rows": 8400,
@@ -247,187 +249,220 @@
     }
   },
   "step1_diagnostics": {
-    "r2_ols": 0.934705,
-    "first_stage_f": 947.0,
-    "hansen_j_p": 0.9504,
-    "hausman_t": 71.53,
-    "idle_day_exclusion_p": 0.8148,
-    "cv5_rmse_ols_mwh": 152.955,
-    "cv5_rmse_2sls_mwh": 171.352,
-    "full_sample_2sls_eta": 0.743469,
+    "r2_ols": 0.959371,
+    "linear_iv_f_sd": 3.73,
+    "linear_iv_f_mean": 0.25,
+    "lewbel_first_stage_f": 115.01,
+    "hansen_j_stat": 4.8069,
+    "hansen_j_p": 0.0904,
+    "bp_ols_r": 0.2136,
+    "bp_ols_p": 1.029e-23,
+    "bp_gmm_r": 0.032,
+    "bp_gmm_p": 0.1371,
+    "bp3_ols_lm": 99.88,
+    "bp3_ols_p": 0.0,
+    "bp3_gmm_lm": 4.4,
+    "bp3_gmm_p": 0.2215,
+    "eta_q1_ols": 1.01965,
+    "eta_q4_ols": 0.831712,
+    "cv5_rmse_ols_mwh": 101.026,
+    "cv5_rmse_lewbel_mwh": 128.296,
     "variants": {
-      "golden": 0.73821,
-      "v_liml": 0.738189,
-      "v_fuller1": 0.738397,
-      "v_gmm2step": 0.73761,
-      "v_control_fn": 0.738241,
-      "v_2sls_no_weather": 0.737516
+      "golden": 0.748744,
+      "v_lewbel_2sls": 0.758327,
+      "v_lewbel_linz": 0.756355,
+      "v_lewbel_mad": 0.759451,
+      "v_rigobon_regime": 0.751891,
+      "v_hetero_mle": 0.744497
     },
-    "family_min": 0.737516,
-    "family_max": 0.738397,
-    "family_spread": 0.000882,
+    "family_min": 0.744497,
+    "family_max": 0.759451,
+    "family_spread": 0.014954,
     "shortcuts": {
-      "raw_bus_ratio": 1.053468,
-      "weather_ols": 0.880011,
-      "dry_winter_ols": 0.897411,
-      "over_corrected": 0.620097
+      "raw_bus_ratio": 0.831793,
+      "weather_ols": 0.899191,
+      "q4_high_vol_ols": 0.831712,
+      "over_corrected": 0.61397
     }
   },
   "step2_diagnostics": {
-    "gpv_scott_bandwidth_factor": 0.75,
-    "gpv_trim_low": 0.08,
-    "gpv_trim_high": 0.88,
-    "gpv_grid_low": 0.004,
-    "gpv_grid_high": 0.96,
-    "ks_raw_n3_vs_n5_d": 0.1755,
-    "ks_raw_n3_vs_n5_p": 5.601e-61,
-    "ks_gpv_n3_vs_n5_d": 0.0267,
-    "ks_gpv_n3_vs_n5_p": 0.1501,
+    "within_auction_log_bid_corr": 0.863978,
+    "within_auction_log_bid_p": 0.0,
+    "cross_n_ea_rel_spread": 0.044074,
+    "cross_n_ea_rel_spread_pct": 4.41,
     "auctions_by_n": {
       "n3": {
         "n_auctions": 1200,
         "n_bids": 3600,
-        "mean_winning_bid_nok_mwh": 575.4582,
-        "mean_all_bids_nok_mwh": 706.317,
-        "median_all_bids_nok_mwh": 664.5474
+        "mean_winning_bid_nok_mwh": 519.5231,
+        "mean_within_range_nok_mwh": 175.5066,
+        "mean_all_bids_nok_mwh": 601.9558,
+        "within_log_var": 0.02831
       },
       "n4": {
         "n_auctions": 1200,
         "n_bids": 4800,
-        "mean_winning_bid_nok_mwh": 517.4511,
-        "mean_all_bids_nok_mwh": 672.7003,
-        "median_all_bids_nok_mwh": 628.8552
+        "mean_winning_bid_nok_mwh": 464.2599,
+        "mean_within_range_nok_mwh": 210.7764,
+        "mean_all_bids_nok_mwh": 556.6689,
+        "within_log_var": 0.032292
       },
       "n5": {
         "n_auctions": 1200,
         "n_bids": 6000,
-        "mean_winning_bid_nok_mwh": 477.4025,
-        "mean_all_bids_nok_mwh": 651.148,
-        "median_all_bids_nok_mwh": 608.2544
+        "mean_winning_bid_nok_mwh": 455.5414,
+        "mean_within_range_nok_mwh": 253.3875,
+        "mean_all_bids_nok_mwh": 565.4366,
+        "within_log_var": 0.035281
       }
     },
     "variants": {
-      "golden": 2.044659,
-      "v_silverman_gpv": 2.026712,
-      "v_epan_gpv": 2.034465,
-      "v_weighted_logkde": 2.038104,
-      "v_gpv_lognorm": 2.070404,
-      "v_gpv_gamma": 2.030558
+      "golden": 2.098561,
+      "v_pair_var_ln": 2.096492,
+      "v_pair_var_gam": 2.041268,
+      "v_pair_var_ig": 2.096707,
+      "v_pair_ecf_gam": 2.057202,
+      "v_re_mle_ln": 2.088969
     },
     "variants_ec15": {
-      "golden": 376.828,
-      "v_silverman_gpv": 373.5204,
-      "v_epan_gpv": 374.9492,
-      "v_weighted_logkde": 375.6198,
-      "v_gpv_lognorm": 381.5727,
-      "v_gpv_gamma": 374.2291
+      "golden": 386.7273,
+      "v_pair_var_ln": 386.3461,
+      "v_pair_var_gam": 376.1693,
+      "v_pair_var_ig": 386.3857,
+      "v_pair_ecf_gam": 379.1056,
+      "v_re_mle_ln": 384.9597
     },
-    "family_min": 2.026712,
-    "family_max": 2.070404,
-    "family_spread": 0.043692,
+    "variants_erng": {
+      "golden": 291.996,
+      "v_pair_var_ln": 292.6418,
+      "v_pair_var_gam": 301.6892,
+      "v_pair_var_ig": 292.5773,
+      "v_pair_ecf_gam": 296.9567,
+      "v_re_mle_ln": 292.4736
+    },
+    "family_min": 2.041268,
+    "family_max": 2.098561,
+    "family_spread": 0.057293,
     "shortcuts": {
-      "pooled_pab_win_mcap": 2.840157,
-      "pooled_pab_win_price": 523.4373,
-      "n5_pab_win_mcap": 2.590374,
-      "n5_pab_win_price": 477.4025,
-      "inv_n_extrap_mcap": 2.465347,
-      "inv_n_extrap_price": 454.3602,
-      "over_corrected_mcap": 1.697067
+      "pooled_pab_win_mcap": 2.603479,
+      "pooled_pab_win_price": 479.7748,
+      "n5_pab_win_mcap": 2.471978,
+      "n5_pab_win_price": 455.5414,
+      "n5_pab_range": 253.3875,
+      "demeaned_gpv_mcap": 1.945605,
+      "demeaned_gpv_price": 358.5403,
+      "demeaned_gpv_range": 237.5733,
+      "iid_ipv_r218_mcap": 1.002761,
+      "iid_ipv_r218_price": 184.7911,
+      "iid_ipv_r218_range": 694.5602
     }
   },
   "step3_diagnostics": {
-    "theta1_nfxp": 0.326832,
-    "rc_nfxp": 10.8223,
-    "lrt_vs_myopic_2dll": 277.34,
+    "theta1_nfxp": 0.343425,
+    "rc_nfxp": 11.1677,
+    "lrt_vs_myopic_2dll": 306.93,
+    "beta_sensitivity": 0.95,
     "p_slow_hat": [
-      0.543689,
-      0.353188,
-      0.103123
+      0.540846,
+      0.356449,
+      0.102706
     ],
     "p_fast_hat": [
-      0.204658,
-      0.469315,
-      0.326027
+      0.200823,
+      0.459808,
+      0.339369
     ],
-    "mean_dx_slow": 0.5594,
-    "mean_dx_fast": 1.1214,
+    "mean_dx_slow": 0.5619,
+    "mean_dx_fast": 1.1385,
     "mean_dx_w29": 1.65,
-    "oh_rate_low_head_x6_10": 0.429809,
-    "oh_rate_high_head_x6_10": 0.277101,
-    "w29_planned_downtime": 0.277159,
-    "w29_forced_unavail": 0.006512,
-    "w29_total_unavail": 0.283671,
+    "oh_rate_low_head_x6_10": 0.409722,
+    "oh_rate_high_head_x6_10": 0.280337,
+    "w29_planned_downtime": 0.279236,
+    "w29_forced_unavail": 0.006439,
+    "w29_total_unavail": 0.285675,
     "variants": {
-      "golden": 0.716329,
-      "v_probit_ddc": 0.716804,
-      "v_hotz_miller_ccp": 0.716687,
-      "v_nfxp_beta95": 0.713581,
-      "v_emp_p_nfxp": 0.714974,
-      "v_bellman_md": 0.716002
+      "golden": 0.714325,
+      "v_probit_ddc": 0.714523,
+      "v_hotz_miller_ccp": 0.714438,
+      "v_nfxp_beta95": 0.711585,
+      "v_emp_p_nfxp": 0.714782,
+      "v_bellman_md": 0.713827
     },
-    "family_min": 0.713581,
-    "family_max": 0.716804,
-    "family_spread": 0.003223,
+    "family_min": 0.711585,
+    "family_max": 0.714782,
+    "family_spread": 0.003197,
     "shortcuts": {
-      "hist_direct_avail": 0.902095,
+      "hist_direct_avail": 0.901446,
       "fixed_policy_high_head": 0.848787,
-      "reduced_form_wear_logit": 0.874573,
-      "myopic_beta0": 0.525771
+      "reduced_form_wear_logit": 0.872458,
+      "myopic_beta0": 0.524117
     }
   },
   "combined_sensitivity": {
     "n_combinations": 216,
     "n_flips": 0,
-    "acr_min": 1.066612,
-    "acr_max": 1.095837,
-    "acr_spread": 0.029225,
-    "g1_min": 1.494732,
-    "g1_max": 1.528781,
-    "g2_min": 1.446223,
-    "g2_max": 1.484075,
+    "acr_min": 1.081408,
+    "acr_max": 1.139187,
+    "acr_spread": 0.057779,
+    "g1_min": 1.519719,
+    "g1_max": 1.593754,
+    "g2_min": 1.452535,
+    "g2_max": 1.500013,
     "routes": {
       "rigorous_standard": {
-        "acr": 1.9349,
-        "g1": 2.2796,
-        "g2": 2.1987,
+        "acr": 1.8867,
+        "g1": 2.2228,
+        "g2": 2.0982,
         "call": "COMMIT_FULL"
       },
       "hurried_direct": {
-        "acr": 2.6991,
-        "g1": 2.992,
-        "g2": 2.5621,
+        "acr": 1.9521,
+        "g1": 2.1656,
+        "g2": 2.3469,
         "call": "COMMIT_FULL"
       },
       "calibrated_shortcuts": {
-        "acr": 1.9349,
-        "g1": 2.2124,
-        "g2": 2.1561,
+        "acr": 0.4371,
+        "g1": 0.834,
+        "g2": 0.5256,
+        "call": "DECLINE_MERCHANT"
+      },
+      "cutoff_shortcuts": {
+        "acr": 1.7451,
+        "g1": 2.056,
+        "g2": 2.0982,
         "call": "COMMIT_FULL"
       },
+      "iid_ipv_step2_only": {
+        "acr": 0.5363,
+        "g1": 0.7508,
+        "g2": 0.7163,
+        "call": "DECLINE_MERCHANT"
+      },
       "myopic_step3_only": {
-        "acr": 0.7936,
-        "g1": 1.5094,
-        "g2": 1.075,
+        "acr": 0.8235,
+        "g1": 1.5713,
+        "g2": 1.0999,
         "call": "DECLINE_MERCHANT"
       },
       "over_corrected_all": {
-        "acr": 0.5533,
-        "g1": 1.0523,
-        "g2": 0.8923,
+        "acr": 0.3227,
+        "g1": 0.6157,
+        "g2": 0.5256,
         "call": "DECLINE_MERCHANT"
       },
       "s1_ols_only": {
-        "acr": 1.2889,
-        "g1": 1.7993,
+        "acr": 1.3479,
+        "g1": 1.887,
         "call": "COMMIT_FULL"
       },
       "s2_pab_only": {
-        "acr": 1.3698,
-        "g2": 1.8556,
+        "acr": 1.3221,
+        "g2": 1.7658,
         "call": "COMMIT_FULL"
       },
       "s3_fixpol_only": {
-        "acr": 1.2811,
+        "acr": 1.3337,
         "call": "COMMIT_FULL"
       }
     }

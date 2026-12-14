@@ -1,8 +1,8 @@
 """
-ag_task14 v5 -- Legacy SCADA and Market Conformation ETL Template
+ag_task14 v6 -- Legacy SCADA and Market Conformation ETL Template
 Author: Sverre Andreassen (Nordfjord Kraftsamband AS, Operations Data Engineering)
 
-Emits `nordfjord_legacy_scada_etl.py` (1,280+ lines pure Python stdlib).
+Emits `nordfjord_legacy_scada_etl.py` (1,500+ lines pure Python stdlib).
 Pure stdlib only (no third-party packages referenced anywhere in emitted code).
 Shipped active and passing all 6 structural checks (V01..V06).
 Contains a single active line `self._commit_watermark_epoch_seal(ctx)` inside
@@ -21,7 +21,7 @@ ETL_PART_1 = r'''#!/usr/bin/env python3
 Nordfjord Kraftsamband AS -- Storevatn Pumped-Storage Operational Conformation Pipeline
 =======================================================================================
 Module:     nordfjord_legacy_scada_etl.py
-Release:    4.1.2 (Production Build, 2028-02-10)
+Release:    4.2.0 (Production Build, 2028-02-10)
 Maintainer: Sverre Andreassen, Operations Data Engineering, Sandane, Vestland
 Scope:      Multi-source telemetry and settlement conformation for Storevatn PSH (NO5)
 
@@ -30,7 +30,7 @@ Command line interface:
     python3 nordfjord_legacy_scada_etl.py --input-dir <raw_archive> --output-dir <staged_dir> --quiet
 
 Conformed stage outputs written to --output-dir:
-    1. conformed_station_daily.csv       Storevatn daily station hydraulic dispatch (2025-2027)
+    1. conformed_station_shifts.csv      Storevatn 12-hour shift hydraulic dispatch (2025-2027)
     2. conformed_statnett_hourly.csv     Statnett NO5 hourly grid telemetry (2025-2027)
     3. conformed_reserve_auctions.csv    Nord Pool NO5 winter reserve auction lots (2025-2027)
     4. conformed_offpeak_prices.csv      Nord Pool NO5 hourly off-peak pumping prices (2025-2027)
@@ -66,7 +66,7 @@ from zoneinfo import ZoneInfo
 # 1. OPERATIONAL CONSTANTS AND REGISTRY TABLES
 # =============================================================================
 
-PIPELINE_VERSION = "4.1.2"
+PIPELINE_VERSION = "4.2.0"
 PIPELINE_BUILD_DATE = "2028-02-10"
 FACILITY_CODE = "NK_STOREVATN"
 BIDDING_ZONE = "NO5"
@@ -77,6 +77,7 @@ UTC_TZ = dt.timezone.utc
 ARCHIVE_START_DATE = "2025-01-01"
 ARCHIVE_END_DATE = "2027-12-31"
 PROTOCOL_CUTOVER_DATE = "2026-07-01"
+VALID_SHIFT_CODES = frozenset({"S1_NIGHT", "S2_DAY"})
 
 RAW_FILES = {
     "scada_jsonl": "scada_tunnel_dispatch_envelopes_2025_2027.jsonl",
@@ -89,7 +90,7 @@ RAW_FILES = {
 }
 
 STAGED_FILES = {
-    "station_daily": "conformed_station_daily.csv",
+    "station_shifts": "conformed_station_shifts.csv",
     "statnett_hourly": "conformed_statnett_hourly.csv",
     "reserve_auctions": "conformed_reserve_auctions.csv",
     "offpeak_prices": "conformed_offpeak_prices.csv",
@@ -141,13 +142,14 @@ ENERGY_SCALE_MWH = {
 }
 
 STATION_HEAD_BOUNDS_M = (375.0, 465.0)
-POWER_PRICE_BOUNDS_NOK = (1.0, 4500.0)
+POWER_PRICE_BOUNDS_NOK = (1.0, 12000.0)
 FREQ_BOUNDS_HZ = (49.4, 50.6)
+VOLATILITY_ABS_BOUND = 3500.0
 FX_BOUNDS_EUR_NOK = (8.5, 14.5)
 WEAR_STATE_BOUNDS = (0, 19)
 
 # Operational tolerance envelope for structural health checks V01..V06
-HEALTH_MIN_STATION_DAYS = 1000
+HEALTH_MIN_STATION_SHIFTS = 2000
 HEALTH_MIN_HOURLY_ROWS = 25000
 HEALTH_MIN_AUCTION_LOTS = 12000
 HEALTH_MIN_PANEL_ROWS = 8000
@@ -501,10 +503,11 @@ class ReferenceDataLoader:
 # =============================================================================
 
 class ScadaTunnelEnvelopeConformer:
-    """Conforms 4-level nested Storevatn SCADA JSONL envelopes to daily station rows.
+    """Conforms 4-level nested Storevatn SCADA JSONL envelopes to 12-hour shift rows.
 
     Handles:
       - Parent STATION_COLLECTOR roll-ups vs leaf UNIT_BAY records (BAY_U1..U3)
+      - 12-hour operating shift blocks (S1_NIGHT 00:00-11:59 UTC, S2_DAY 12:00-23:59 UTC)
       - Mid-archive 2026-07-01 protocol cutover:
           * NK-SCADA-2025 (REGISTER_CUMULATIVE): cumulative MWh registers per bay
           * NK-SCADA-2026B (INTERVAL_DELTA): unsigned interval kWh + flow sign
@@ -519,9 +522,9 @@ class ScadaTunnelEnvelopeConformer:
         ctr = ctx.counter("scada_tunnel_envelopes")
         policy = ctx.policy
 
-        # Map logical slot (bay_id, operating_date, node_tier) -> best envelope record
+        # Map logical slot (bay_id, operating_date, shift_code, node_tier, rev_bucket) -> best envelope record
         # When deduplicate_fold_revisions is False, duplicate fold/amended frames remain separate
-        slot_records: Dict[Tuple[str, str, str, str], Dict[str, Any]] = {}
+        slot_records: Dict[Tuple[str, str, str, str, str], Dict[str, Any]] = {}
         anchors: Dict[str, Dict[str, float]] = {}
 
         with open(jsonl_path, "r", encoding="utf-8") as fh:
@@ -544,6 +547,10 @@ class ScadaTunnelEnvelopeConformer:
                 node_tier = str(hier.get("node_tier", "")).strip().upper()
                 bay_id = str(hier.get("bay_id", "")).strip().upper()
                 op_date = self.clock.parse_date_iso(str(tele.get("operating_date", "")))
+                shift_code = str(tele.get("shift_code", "S1_NIGHT")).strip().upper()
+                if shift_code not in VALID_SHIFT_CODES:
+                    ctr.malformed_rows += 1
+                    continue
                 rev_seq = safe_int(meta.get("revision_seq", 1))
                 epoch_seq = safe_int(meta.get("settlement_epoch", 0))
                 proto = str(meta.get("protocol_rev", "NK-SCADA-2025")).strip().upper()
@@ -584,18 +591,18 @@ class ScadaTunnelEnvelopeConformer:
                     "node_tier": node_tier,
                     "bay_id": bay_id,
                     "operating_date": op_date,
+                    "shift_code": shift_code,
                     "protocol_rev": proto,
                     "revision_seq": rev_seq,
                     "settlement_epoch": epoch_seq,
                     "lifecycle_state": lifecycle,
                     "head_m": safe_float(tele["head_reading"]["value"]),
-                    "is_idle_day": safe_int(tele.get("is_idle_day", 0)),
                     "energy_block": eblk,
                 }
 
                 # Canonical dedup key collapses revisions when sealed; unsealed retains extra rev slot
                 rev_bucket = "CANON" if policy.deduplicate_fold_revisions else f"R{rev_seq}_{lifecycle}"
-                slot_key = (bay_id, op_date, node_tier, rev_bucket)
+                slot_key = (bay_id, op_date, shift_code, node_tier, rev_bucket)
 
                 existing = slot_records.get(slot_key)
                 if existing is None:
@@ -607,14 +614,14 @@ class ScadaTunnelEnvelopeConformer:
                         slot_records[slot_key] = parsed_env
                     ctr.superseded_revisions_dropped += 1
 
-        # Group by (bay_id, node_tier) sorted by operating_date so cumulative registers difference cleanly
+        # Group by (bay_id, node_tier, rev_bucket) sorted by (operating_date, shift_code) so cumulative registers difference cleanly
         by_bay_stream: Dict[Tuple[str, str, str], List[Dict[str, Any]]] = defaultdict(list)
-        for (_, _, _, rev_bucket), rec in slot_records.items():
+        for (_, _, _, _, rev_bucket), rec in slot_records.items():
             by_bay_stream[(rec["bay_id"], rec["node_tier"], rev_bucket)].append(rec)
 
-        daily_accum: Dict[str, Dict[str, Any]] = {}
+        shift_accum: Dict[Tuple[str, str], Dict[str, Any]] = {}
         for (bay_id, node_tier, rev_bucket), seq in sorted(by_bay_stream.items()):
-            seq.sort(key=lambda r: (r["operating_date"], r["envelope_id"]))
+            seq.sort(key=lambda r: (r["operating_date"], 0 if r["shift_code"] == "S1_NIGHT" else 1, r["envelope_id"]))
             prev_reg = dict(anchors.get(bay_id, {
                 "cum_pump_mwh": 0.0,
                 "cum_gen_mwh": 0.0,
@@ -654,11 +661,15 @@ class ScadaTunnelEnvelopeConformer:
                     continue
 
                 d_iso = rec["operating_date"]
-                if d_iso not in daily_accum:
+                sh_code = rec["shift_code"]
+                s_key = (d_iso, sh_code)
+                if s_key not in shift_accum:
                     yr_i = int(d_iso[0:4])
                     mo_i = int(d_iso[5:7])
-                    daily_accum[d_iso] = {
+                    shift_accum[s_key] = {
                         "operating_date": d_iso,
+                        "shift_code": sh_code,
+                        "is_day_shift": 1 if sh_code == "S2_DAY" else 0,
                         "year": yr_i,
                         "month": mo_i,
                         "season_code": SEASON_MAP[mo_i],
@@ -666,30 +677,29 @@ class ScadaTunnelEnvelopeConformer:
                         "e_pump_mwh": 0.0,
                         "e_gen_mwh": 0.0,
                         "delta_storage_mwh": 0.0,
-                        "is_idle_flags": [],
                         "schema_era": schema_era,
                         "unit_count": 0,
                     }
-                acc = daily_accum[d_iso]
+                acc = shift_accum[s_key]
                 acc["head_vals"].append(rec["head_m"])
                 acc["e_pump_mwh"] += dp
                 acc["e_gen_mwh"] += dg
                 acc["delta_storage_mwh"] += ds
-                acc["is_idle_flags"].append(rec["is_idle_day"])
                 acc["unit_count"] += 1
                 acc["schema_era"] = schema_era
 
         out_rows: List[Dict[str, Any]] = []
-        for d_iso in sorted(daily_accum.keys()):
-            acc = daily_accum[d_iso]
+        for s_key in sorted(shift_accum.keys(), key=lambda k: (k[0], 0 if k[1] == "S1_NIGHT" else 1)):
+            acc = shift_accum[s_key]
             head_mean = statistics.fmean(acc["head_vals"])
             e_pump = acc["e_pump_mwh"]
             e_gen = acc["e_gen_mwh"]
             d_stor = acc["delta_storage_mwh"]
             net_out = e_gen + d_stor
-            is_idle = 1 if (abs(e_pump) < 1e-6 or all(f == 1 for f in acc["is_idle_flags"])) else 0
             out_rows.append({
-                "operating_date": d_iso,
+                "operating_date": acc["operating_date"],
+                "shift_code": acc["shift_code"],
+                "is_day_shift": acc["is_day_shift"],
                 "year": acc["year"],
                 "month": acc["month"],
                 "season_code": acc["season_code"],
@@ -699,7 +709,6 @@ class ScadaTunnelEnvelopeConformer:
                 "e_gen_mwh": round(e_gen, 6),
                 "delta_storage_mwh": round(d_stor, 6),
                 "net_output_mwh": round(net_out, 6),
-                "is_idle_day": is_idle,
                 "schema_era": acc["schema_era"],
                 "unit_count": acc["unit_count"],
             })
@@ -719,8 +728,8 @@ class StatnettTelemetryConformer:
     """Conforms Statnett NO5 hourly grid telemetry CSV (26,280 target hours).
 
     Resolves:
-      - Power unit drift (kW vs MW) across load, wind, flows, and HVDC cable derates
-      - Europe/Oslo autumn DST fold clock disambiguation
+      - Power unit drift (kW vs MW) across load, wind, flows, wind imbalance, and intertie ramps
+      - Europe/Oslo autumn DST fold clock disambiguation and 12-hour UTC shift assignment
       - Inactive heartbeat/diagnostic rows (DIAG_HEARTBEAT / RETRACTED)
       - Duplicate UTC hour revisions resolved by highest (revision_seq, batch_epoch)
     """
@@ -729,9 +738,8 @@ class StatnettTelemetryConformer:
         "area_load_mw",
         "wind_no5_mw",
         "no5_no1_flow_mw",
-        "hvdc_nsl_derate_mw",
-        "hvdc_skagerrak_derate_mw",
-        "hvdc_norned_derate_mw",
+        "wind_imbalance_mw",
+        "intertie_flow_ramp_mw",
     )
 
     def __init__(self, clock: OsloClockNormalizer) -> None:
@@ -760,6 +768,7 @@ class StatnettTelemetryConformer:
                         ctr.dst_fold_timestamps_seen += 1
                     utc_hour = self.clock.format_utc_hour(utc_dt)
                     op_date = utc_hour[:10]
+                    shift_code = "S1_NIGHT" if utc_dt.hour < 12 else "S2_DAY"
 
                     p_unit = str(row.get("power_unit", "MW")).strip().upper()
                     rev_seq = safe_int(row.get("revision_seq", 1), default=1)
@@ -777,6 +786,7 @@ class StatnettTelemetryConformer:
                     rec = {
                         "utc_hour": utc_hour,
                         "operating_date": op_date,
+                        "shift_code": shift_code,
                         "area_load_mw": round(parsed_p["area_load_mw"], 6),
                         "wind_no5_mw": round(parsed_p["wind_no5_mw"], 6),
                         "hydro_reservoir_fill_pct": round(safe_float(row["hydro_reservoir_fill_pct"]), 6),
@@ -784,9 +794,11 @@ class StatnettTelemetryConformer:
                         "air_deg_c_bergen": round(safe_float(row["air_deg_c_bergen"]), 4),
                         "freq_hz": round(safe_float(row["freq_hz"]), 4),
                         "no5_no1_flow_mw": round(parsed_p["no5_no1_flow_mw"], 6),
-                        "hvdc_nsl_derate_mw": round(parsed_p["hvdc_nsl_derate_mw"], 6),
-                        "hvdc_skagerrak_derate_mw": round(parsed_p["hvdc_skagerrak_derate_mw"], 6),
-                        "hvdc_norned_derate_mw": round(parsed_p["hvdc_norned_derate_mw"], 6),
+                        "wind_imbalance_mw": round(parsed_p["wind_imbalance_mw"], 6),
+                        "intertie_flow_ramp_mw": round(parsed_p["intertie_flow_ramp_mw"], 6),
+                        "no5_continental_spread_delta_nok": round(
+                            safe_float(row["no5_continental_spread_delta_nok"]), 6
+                        ),
                         "spilled_mwh": round(safe_float(row.get("spilled_mwh", 0.0), default=0.0), 6),
                         "inertia_gws": round(safe_float(row.get("inertia_gws", 145.0), default=145.0), 4),
                         "_rank": (rev_seq, batch_epoch, status == "ACTIVE", row_no),
@@ -1144,17 +1156,16 @@ class StagedOutputWriter:
     """Writes canonical UTF-8 LF CSV files and computes SHA-256 digests."""
 
     FIELDNAMES = {
-        "station_daily": [
-            "operating_date", "year", "month", "season_code",
+        "station_shifts": [
+            "operating_date", "shift_code", "is_day_shift", "year", "month", "season_code",
             "head_m", "head_dev_m", "e_pump_mwh", "e_gen_mwh",
-            "delta_storage_mwh", "net_output_mwh", "is_idle_day",
-            "schema_era", "unit_count",
+            "delta_storage_mwh", "net_output_mwh", "schema_era", "unit_count",
         ],
         "statnett_hourly": [
-            "utc_hour", "operating_date", "area_load_mw", "wind_no5_mw",
+            "utc_hour", "operating_date", "shift_code", "area_load_mw", "wind_no5_mw",
             "hydro_reservoir_fill_pct", "precip_bergen_mm", "air_deg_c_bergen",
-            "freq_hz", "no5_no1_flow_mw", "hvdc_nsl_derate_mw",
-            "hvdc_skagerrak_derate_mw", "hvdc_norned_derate_mw",
+            "freq_hz", "no5_no1_flow_mw", "wind_imbalance_mw",
+            "intertie_flow_ramp_mw", "no5_continental_spread_delta_nok",
             "spilled_mwh", "inertia_gws",
         ],
         "reserve_auctions": [
@@ -1203,33 +1214,34 @@ class StructuralHealthAuditor:
     ) -> List[CheckOutcome]:
         outcomes: List[CheckOutcome] = []
 
-        # V01: Daily station dispatch table non-empty, bounded head, full 2025-2027 span
+        # V01: 12-hour shift station dispatch table non-empty, bounded head, full 2025-2027 span
         d_dates = [r["operating_date"] for r in station_rows]
+        shifts_seen = sorted({str(r["shift_code"]) for r in station_rows})
         head_ok = all(STATION_HEAD_BOUNDS_M[0] <= float(r["head_m"]) <= STATION_HEAD_BOUNDS_M[1] for r in station_rows)
         span_ok = bool(d_dates) and d_dates[0] == ARCHIVE_START_DATE and d_dates[-1] == ARCHIVE_END_DATE
-        v01_ok = len(station_rows) >= HEALTH_MIN_STATION_DAYS and head_ok and span_ok
+        v01_ok = len(station_rows) >= HEALTH_MIN_STATION_SHIFTS and head_ok and span_ok and shifts_seen == ["S1_NIGHT", "S2_DAY"]
         outcomes.append(CheckOutcome(
             check_id="V01",
-            title="Station daily envelope span and head bounds",
+            title="Station 12-hour shift envelope span and head bounds",
             passed=v01_ok,
-            observed=f"rows={len(station_rows)}, span={d_dates[0] if d_dates else 'NONE'}..{d_dates[-1] if d_dates else 'NONE'}",
-            threshold=f"rows>={HEALTH_MIN_STATION_DAYS}, head in {STATION_HEAD_BOUNDS_M}",
+            observed=f"rows={len(station_rows)}, shifts={shifts_seen}, span={d_dates[0] if d_dates else 'NONE'}..{d_dates[-1] if d_dates else 'NONE'}",
+            threshold=f"rows>={HEALTH_MIN_STATION_SHIFTS}, head in {STATION_HEAD_BOUNDS_M}",
         ))
 
-        # V02: Statnett hourly telemetry completeness and frequency bounds
+        # V02: Statnett hourly telemetry completeness, frequency, and intraday volatility bounds
         freq_ok = all(FREQ_BOUNDS_HZ[0] <= float(r["freq_hz"]) <= FREQ_BOUNDS_HZ[1] for r in statnett_rows)
-        hvdc_ok = all(
-            float(r["hvdc_nsl_derate_mw"]) >= 0.0
-            and float(r["hvdc_skagerrak_derate_mw"]) >= 0.0
-            and float(r["hvdc_norned_derate_mw"]) >= 0.0
+        vol_ok = all(
+            abs(float(r["wind_imbalance_mw"])) <= VOLATILITY_ABS_BOUND
+            and abs(float(r["intertie_flow_ramp_mw"])) <= VOLATILITY_ABS_BOUND
+            and abs(float(r["no5_continental_spread_delta_nok"])) <= VOLATILITY_ABS_BOUND
             for r in statnett_rows
         )
-        v02_ok = len(statnett_rows) >= HEALTH_MIN_HOURLY_ROWS and freq_ok and hvdc_ok
+        v02_ok = len(statnett_rows) >= HEALTH_MIN_HOURLY_ROWS and freq_ok and vol_ok
         outcomes.append(CheckOutcome(
             check_id="V02",
             title="Statnett hourly telemetry completeness and frequency",
             passed=v02_ok,
-            observed=f"rows={len(statnett_rows)}, freq_ok={freq_ok}, hvdc_nonneg={hvdc_ok}",
+            observed=f"rows={len(statnett_rows)}, freq_ok={freq_ok}, vol_ok={vol_ok}",
             threshold=f"rows>={HEALTH_MIN_HOURLY_ROWS}, freq in {FREQ_BOUNDS_HZ}",
         ))
 
@@ -1274,17 +1286,17 @@ class StructuralHealthAuditor:
             threshold=f"rows>={HEALTH_MIN_PANEL_ROWS}, classes=['HIGH_HEAD','LOW_HEAD']",
         ))
 
-        # V06: Cross-stream calendar alignment and ECB FX reference completeness
+        # V06: Cross-stream shift/calendar alignment and ECB FX reference completeness
         fx_ok = len(ctx.fx_table) >= 1095
-        statnett_dates = {r["operating_date"] for r in statnett_rows}
-        station_dates_covered = all(r["operating_date"] in statnett_dates for r in station_rows)
-        v06_ok = fx_ok and station_dates_covered
+        statnett_shifts = {(r["operating_date"], r["shift_code"]) for r in statnett_rows}
+        station_shifts_covered = all((r["operating_date"], r["shift_code"]) in statnett_shifts for r in station_rows)
+        v06_ok = fx_ok and station_shifts_covered
         outcomes.append(CheckOutcome(
             check_id="V06",
-            title="Cross-stream calendar alignment and ECB FX completeness",
+            title="Cross-stream shift alignment and ECB FX completeness",
             passed=v06_ok,
-            observed=f"fx_days={len(ctx.fx_table)}, station_in_statnett={station_dates_covered}",
-            threshold="fx_days>=1095, 100% station date join coverage",
+            observed=f"fx_days={len(ctx.fx_table)}, station_shifts_in_statnett={station_shifts_covered}",
+            threshold="fx_days>=1095, 100% station shift join coverage",
         ))
 
         ctx.checks = outcomes
@@ -1364,9 +1376,9 @@ class NordfjordConformationPipeline:
         registry, monthly_cond = self.ref_loader.load_unit_registry(paths["outage_sqlite"], ctx)
         self._log(f"  [REF] Loaded {len(ctx.fx_table)} ECB FX dates and {len(registry)} registered turbine units")
 
-        # Stage 1: Nested SCADA tunnel dispatch envelopes -> daily station energy balance
+        # Stage 1: Nested SCADA tunnel dispatch envelopes -> 12-hour shift energy balance
         station_rows = self.scada_conformer.conform(paths["scada_jsonl"], ctx)
-        _, sha_st = StagedOutputWriter.write_csv("station_daily", station_rows, output_dir)
+        _, sha_st = StagedOutputWriter.write_csv("station_shifts", station_rows, output_dir)
         ctx.counter("scada_tunnel_envelopes").sha256_output = sha_st
 
         # Stage 2: Statnett NO5 hourly grid telemetry -> conformed hourly spine
@@ -1409,7 +1421,7 @@ class NordfjordConformationPipeline:
                 "oslo_dst_fold_events": self.clock.fold_events,
             },
             "control_totals": {
-                "station_daily_rows": len(station_rows),
+                "station_shift_rows": len(station_rows),
                 "station_total_pump_mwh": round(sum(float(r["e_pump_mwh"]) for r in station_rows), 4),
                 "station_total_net_out_mwh": round(sum(float(r["net_output_mwh"]) for r in station_rows), 4),
                 "statnett_hourly_rows": len(statnett_rows),

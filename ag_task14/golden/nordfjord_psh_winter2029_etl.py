@@ -2,14 +2,14 @@
 """
 Nordfjord Kraftsamband AS -- Winter 2028/29 Peak-Shaving Certification Rebuild Script
 =====================================================================================
-Recommended Commitment Band: COMMIT_REDUCED (200 MW, ACR_2029 = 1.0812)
+Recommended Commitment Band: COMMIT_REDUCED (200 MW, ACR_2029 = 1.1224)
 
 Reproduces every Winter 2028/29 bilateral peak-shaving underwriting figure directly
 from the raw operational exports (directory or target.zip) by invoking the station
 conformation pipeline (nordfjord_legacy_scada_etl.py) and executing all three
 independent estimation stages:
-  1. Hydraulic round-trip efficiency eta_rt (3-cable HVDC 2SLS on active pumping days)
-  2. Uniform Marginal Clearing capture ratio M_capture (log-KDE GPV cost inversion)
+  1. Hydraulic round-trip efficiency eta_rt (Lewbel 2-step heteroskedasticity GMM on 2,160 shifts)
+  2. Uniform Marginal Clearing M_capture & cost spread (Krasnokutskaya Pairwise-ECF deconvolution)
   3. Firm turbine availability A_firm (forward-looking Rust Logit NFXP Bellman MLE)
 
 Usage:
@@ -36,6 +36,7 @@ import numpy as np
 from scipy import optimize, special, stats
 
 HEAD_REF_M = 420.0
+SHIFTS_PER_DAY = 2
 TARGET_BLOCK_GWH = 250.0
 N_RIVALS_2029 = 5
 N_STATES = 20
@@ -46,16 +47,17 @@ FORCED_SLOPE = 0.003
 LAM_HIST = 1.0
 LAM_W29 = 5.4
 P_W29_PROBS = (0.10, 0.35, 0.35, 0.20)
-ACR_FLOORS = (1.00, 1.15)
+ACR_FLOORS = (1.04, 1.19)
 
 EXPECTED_TARGETS = {
     "commitment_band": "COMMIT_REDUCED",
-    "s1_eta_rt": 0.73821,
-    "s2_m_capture": 2.044659,
-    "s3_a_firm": 0.716329,
-    "acr_2029": 1.081219,
-    "g1_energy_spread_cov": 1.509388,
-    "g2_firm_capture_yield": 1.464649
+    "s1_eta_rt": 0.748744,
+    "s2_m_capture": 2.098561,
+    "s2_rival_cost_range_nok_mwh": 291.996,
+    "s3_a_firm": 0.714325,
+    "acr_2029": 1.122407,
+    "g1_energy_spread_cov": 1.571284,
+    "g2_firm_capture_yield": 1.499054
 }
 
 
@@ -87,63 +89,81 @@ def run_conformation(raw_dir: Path, staged_dir: Path) -> dict:
 
 
 def estimate_stage1_hydraulic(staged_dir: Path) -> dict:
-    st_rows = sorted(csv.DictReader(open(staged_dir / "conformed_station_daily.csv", encoding="utf-8")), key=lambda r: r["operating_date"])
-    daily_sn: Dict[str, Dict[str, List[float]]] = defaultdict(lambda: defaultdict(list))
+    sh_rows = sorted(
+        csv.DictReader(open(staged_dir / "conformed_station_shifts.csv", encoding="utf-8")),
+        key=lambda r: (r["operating_date"], 0 if r["shift_code"] == "S1_NIGHT" else 1),
+    )
+    sh_sn: Dict[Tuple[str, str], Dict[str, List[float]]] = defaultdict(lambda: defaultdict(list))
     with open(staged_dir / "conformed_statnett_hourly.csv", encoding="utf-8") as fh:
         for r in csv.DictReader(fh):
-            d = r["operating_date"]
-            daily_sn[d]["precip"].append(float(r["precip_bergen_mm"]))
-            daily_sn[d]["fill"].append(float(r["hydro_reservoir_fill_pct"]))
-            daily_sn[d]["nsl"].append(float(r["hvdc_nsl_derate_mw"]))
-            daily_sn[d]["skag"].append(float(r["hvdc_skagerrak_derate_mw"]))
-            daily_sn[d]["norn"].append(float(r["hvdc_norned_derate_mw"]))
+            k = (r["operating_date"], r["shift_code"])
+            sh_sn[k]["precip"].append(float(r["precip_bergen_mm"]))
+            sh_sn[k]["fill"].append(float(r["hydro_reservoir_fill_pct"]))
+            sh_sn[k]["v_wind"].append(float(r["wind_imbalance_mw"]))
+            sh_sn[k]["v_ramp"].append(float(r["intertie_flow_ramp_mw"]))
+            sh_sn[k]["v_sprd"].append(float(r["no5_continental_spread_delta_nok"]))
 
-    Y = np.array([float(r["net_output_mwh"]) for r in st_rows])
-    D = np.array([float(r["e_pump_mwh"]) for r in st_rows])
-    head = np.array([float(r["head_m"]) - HEAD_REF_M for r in st_rows])
-    month = np.array([int(r["month"]) - 1 for r in st_rows], dtype=int)
-    idle = np.array([int(r["is_idle_day"]) == 1 for r in st_rows], dtype=bool)
-    precip = np.array([float(np.mean(daily_sn[r["operating_date"]]["precip"])) for r in st_rows])
-    fill = np.array([float(np.mean(daily_sn[r["operating_date"]]["fill"])) for r in st_rows])
-    Z = np.column_stack([
-        [float(np.mean(daily_sn[r["operating_date"]]["nsl"])) for r in st_rows],
-        [float(np.mean(daily_sn[r["operating_date"]]["skag"])) for r in st_rows],
-        [float(np.mean(daily_sn[r["operating_date"]]["norn"])) for r in st_rows],
+    n = len(sh_rows)
+    Y = np.array([float(r["net_output_mwh"]) for r in sh_rows])
+    D = np.array([float(r["e_pump_mwh"]) for r in sh_rows])
+    is_day = np.array([float(r["is_day_shift"]) for r in sh_rows])
+    head = np.array([float(r["head_m"]) - HEAD_REF_M for r in sh_rows])
+    month = np.array([int(r["month"]) - 1 for r in sh_rows], dtype=int)
+    precip = np.array([float(np.mean(sh_sn[(r["operating_date"], r["shift_code"])]["precip"])) for r in sh_rows])
+    fill = np.array([float(np.mean(sh_sn[(r["operating_date"], r["shift_code"])]["fill"])) - 60.0 for r in sh_rows])
+    Z_sd = np.column_stack([
+        [float(np.std(sh_sn[(r["operating_date"], r["shift_code"])]["v_wind"], ddof=1)) for r in sh_rows],
+        [float(np.std(sh_sn[(r["operating_date"], r["shift_code"])]["v_ramp"], ddof=1)) for r in sh_rows],
+        [float(np.std(sh_sn[(r["operating_date"], r["shift_code"])]["v_sprd"], ddof=1)) for r in sh_rows],
     ])
 
-    act = ~idle
-    Ya, Da, Za, ha = Y[act], D[act], Z[act], head[act]
-    M_dum = np.eye(12)[month[act]][:, 1:]
-    X_ctrl = np.column_stack([np.ones(len(Ya)), ha, precip[act], fill[act], M_dum])
+    M_dum = np.eye(12)[month][:, 1:]
+    X_ctrl = np.column_stack([np.ones(n), is_day, head, precip, fill, M_dum])
+    QX, _ = np.linalg.qr(X_ctrl)
+    e1 = D - QX @ (QX.T @ D)
+    e2 = Y - QX @ (QX.T @ Y)
 
-    # 3-cable HVDC 2SLS
-    W_iv = np.column_stack([Za, X_ctrl])
-    D_hat = W_iv @ np.linalg.lstsq(W_iv, Da, rcond=None)[0]
-    b_2sls = np.linalg.lstsq(np.column_stack([D_hat, X_ctrl]), Ya, rcond=None)[0]
-    eta_rt = float(b_2sls[0])
-    beta_h = float(b_2sls[2])
+    Z_sq = (Z_sd / np.mean(Z_sd, axis=0, keepdims=True)) ** 2
+    Z_sq_t = Z_sq - QX @ (QX.T @ Z_sq)
+    W = Z_sq_t * e1[:, None]
+    W = W - W.mean(axis=0)
 
-    # Diagnostics
-    res_r = Da - X_ctrl @ np.linalg.lstsq(X_ctrl, Da, rcond=None)[0]
-    res_u = Da - D_hat
-    n = len(Ya)
-    f_stat = float(((np.sum(res_r ** 2) - np.sum(res_u ** 2)) / 3.0) / (np.sum(res_u ** 2) / (n - W_iv.shape[1])))
-    e_2sls = Ya - np.column_stack([Da, X_ctrl]) @ b_2sls
-    z_t = Za - X_ctrl @ np.linalg.lstsq(X_ctrl, Za, rcond=None)[0]
-    Pz_e = z_t @ np.linalg.lstsq(z_t, e_2sls, rcond=None)[0]
-    j_p = float(1.0 - stats.chi2.cdf(float(n * np.sum(Pz_e ** 2) / np.sum(e_2sls ** 2)), df=2))
-    _, idle_p = stats.pearsonr(Y[idle], Z[idle].sum(axis=1))
+    # First-stage Lewbel 2SLS + 2-step efficient GMM
+    e1h = W @ np.linalg.lstsq(W, e1, rcond=None)[0]
+    f_lew = float((np.sum(e1h ** 2) / 3.0) / (np.sum((e1 - e1h) ** 2) / (n - X_ctrl.shape[1] - 3)))
+    eta_2sls = float((e1h @ e2) / (e1h @ e1))
+    r_2sls = e2 - eta_2sls * e1
+    g_2sls = W * r_2sls[:, None]
+    S_inv = np.linalg.inv((g_2sls.T @ g_2sls) / n)
+    Av = (W.T @ e1) / n
+    Bv = (W.T @ e2) / n
+    eta_rt = float((Av @ S_inv @ Bv) / (Av @ S_inv @ Av))
 
-    e_nat_mean = float(np.mean(Y - eta_rt * D - beta_h * head))
-    pump_req_gwh = TARGET_BLOCK_GWH / eta_rt
+    r_gmm = e2 - eta_rt * e1
+    mg = (W.T @ r_gmm) / n
+    gg = W * r_gmm[:, None]
+    j_stat = float(n * mg @ np.linalg.inv((gg.T @ gg) / n) @ mg)
+    j_p = float(1.0 - stats.chi2.cdf(j_stat, df=2))
+
+    b_nat = np.linalg.lstsq(X_ctrl, Y - eta_rt * D, rcond=None)[0]
+    X_ref = X_ctrl.copy()
+    X_ref[:, 2] = 0.0
+    e_nat_day = float(SHIFTS_PER_DAY * np.mean(X_ref @ b_nat))
     return {
         "eta_rt": eta_rt,
-        "e_nat_mwh_day": e_nat_mean,
-        "pump_req_gwh": pump_req_gwh,
-        "first_stage_f": f_stat,
+        "e_nat_mwh_day": e_nat_day,
+        "pump_req_gwh": TARGET_BLOCK_GWH / eta_rt,
+        "lewbel_first_stage_f": f_lew,
         "hansen_j_p": j_p,
-        "idle_day_p": float(idle_p),
     }
+
+
+def _ipv_bid_map(xg: np.ndarray, Sx: np.ndarray, N: int) -> np.ndarray:
+    SN = np.maximum(Sx ** (N - 1), 1e-300)
+    dx = np.diff(xg)
+    tail = np.zeros_like(xg)
+    tail[:-1] = np.cumsum((0.5 * (SN[:-1] + SN[1:]) * dx)[::-1])[::-1]
+    return xg + tail / SN
 
 
 def estimate_stage2_clearing(staged_dir: Path) -> dict:
@@ -160,27 +180,41 @@ def estimate_stage2_clearing(staged_dir: Path) -> dict:
     ])
     p_pump_mean = float(np.mean(p_pump))
 
-    u_g = np.linspace(0.004, 0.96, 1200)
-    w15 = float(N_RIVALS_2029) * ((1.0 - u_g) ** (N_RIVALS_2029 - 1))
-    w15_norm = float(np.trapezoid(w15, u_g))
+    u_ecf = np.linspace(0.5, 8.0, 16)
+    emp_ecf: Dict[int, np.ndarray] = {}
+    for N in (3, 4, 5):
+        lB = np.log(auctions[N])
+        diffs = np.concatenate([lB[:, i] - lB[:, j] for i in range(N) for j in range(i + 1, N)])
+        emp_ecf[N] = np.mean(np.cos(np.outer(u_ecf, diffs)), axis=1)
 
-    c_q = {}
-    for n_bid in (3, 4, 5):
-        b_arr = auctions[n_bid].ravel()
-        lb = np.log(b_arr)
-        b_q = np.quantile(b_arr, u_g)
-        kde = stats.gaussian_kde(lb, bw_method=lambda k: 0.75 * k.scotts_factor())
-        g_q = kde(np.log(b_q)) / b_q
-        c_q[n_bid] = b_q - (1.0 - u_g) / ((n_bid - 1) * np.maximum(g_q, 1e-12))
+    def obj(log_sx: float) -> float:
+        sx = math.exp(log_sx)
+        xg = np.exp(np.linspace(-4.5 * sx, 4.5 * sx, 1000))
+        fx = stats.lognorm.pdf(xg, s=sx)
+        Sx = stats.norm.sf(np.log(xg) / sx)
+        err = 0.0
+        for N in (3, 4, 5):
+            lbm = np.log(_ipv_bid_map(xg, Sx, N))
+            cu = np.trapezoid(np.cos(np.outer(u_ecf, lbm)) * fx[None, :], xg, axis=1)
+            su = np.trapezoid(np.sin(np.outer(u_ecf, lbm)) * fx[None, :], xg, axis=1)
+            err += float(np.mean((cu ** 2 + su ** 2 - emp_ecf[N]) ** 2))
+        return err
 
-    c_pool = np.mean([c_q[n] for n in (3, 4, 5)], axis=0)
-    e_c15 = float(np.trapezoid(c_pool * w15, u_g) / w15_norm)
-    med_c = float(np.interp(0.50, u_g, c_pool))
+    sx_hat = math.exp(float(optimize.minimize_scalar(obj, bounds=(math.log(0.08), math.log(0.55)), method="bounded").x))
+    xg = np.exp(np.linspace(-4.5 * sx_hat, 4.5 * sx_hat, 2000))
+    fx = stats.lognorm.pdf(xg, s=sx_hat)
+    Sx = stats.norm.sf(np.log(xg) / sx_hat)
+    ea_hat = float(np.mean([
+        float(np.mean(auctions[N])) / float(np.trapezoid(_ipv_bid_map(xg, Sx, N) * fx, xg))
+        for N in (3, 4, 5)
+    ]))
+    e_c15 = float(ea_hat * np.trapezoid(xg * float(N_RIVALS_2029) * (Sx ** (N_RIVALS_2029 - 1)) * fx, xg))
+    e_rng = float(ea_hat * np.trapezoid(xg * float(N_RIVALS_2029) * ((1.0 - Sx) ** (N_RIVALS_2029 - 1) - Sx ** (N_RIVALS_2029 - 1)) * fx, xg))
     return {
         "e_c15_nok_mwh": e_c15,
         "p_pump_offpeak_nok_mwh": p_pump_mean,
         "m_capture": e_c15 / p_pump_mean,
-        "med_rival_cost_nok_mwh": med_c,
+        "rival_cost_range_nok_mwh": e_rng,
     }
 
 
@@ -298,7 +332,7 @@ def main(argv=None) -> int:
         }
         print(f"RECOMMENDATION: Certify {band} ({block_mw} MW) | ACR_2029 = {acr:.4f} (G1={g1:.4f}, G2={g2:.4f})")
         print(f"  Stage 1: eta_rt = {s1['eta_rt']:.4f} | E_nat = {s1['e_nat_mwh_day']:.1f} MWh/day | Pump req = {s1['pump_req_gwh']:.1f} GWh")
-        print(f"  Stage 2: E[C_(1:5)] = {s2['e_c15_nok_mwh']:.2f} NOK/MWh | P_pump = {s2['p_pump_offpeak_nok_mwh']:.2f} NOK/MWh | M_capture = {s2['m_capture']:.4f}")
+        print(f"  Stage 2: E[C_(1:5)] = {s2['e_c15_nok_mwh']:.2f} NOK/MWh | Spread = {s2['rival_cost_range_nok_mwh']:.1f} NOK/MWh | P_pump = {s2['p_pump_offpeak_nok_mwh']:.2f} NOK/MWh | M_capture = {s2['m_capture']:.4f}")
         print(f"  Stage 3: A_firm = {s3['a_firm']:.4f} | OH_rate = {s3['oh_rate_w29']:.4f} | E[x_W29] = {s3['mean_wear_w29']:.3f}")
 
         if args.json_out:
@@ -306,16 +340,17 @@ def main(argv=None) -> int:
 
         if args.check:
             assert band == EXPECTED_TARGETS["commitment_band"], (band, EXPECTED_TARGETS["commitment_band"])
-            for k, val in (
-                ("s1_eta_rt", s1["eta_rt"]),
-                ("s2_m_capture", s2["m_capture"]),
-                ("s3_a_firm", s3["a_firm"]),
-                ("acr_2029", acr),
-                ("g1_energy_spread_cov", g1),
-                ("g2_firm_capture_yield", g2),
+            for k, val, tol in (
+                ("s1_eta_rt", s1["eta_rt"], 1e-4),
+                ("s2_m_capture", s2["m_capture"], 1e-4),
+                ("s2_rival_cost_range_nok_mwh", s2["rival_cost_range_nok_mwh"], 1e-1),
+                ("s3_a_firm", s3["a_firm"], 1e-4),
+                ("acr_2029", acr, 1e-4),
+                ("g1_energy_spread_cov", g1, 1e-4),
+                ("g2_firm_capture_yield", g2, 1e-4),
             ):
                 ref = float(EXPECTED_TARGETS[k])
-                assert abs(val - ref) <= 1e-4, f"{k}: got {val}, expected {ref}"
+                assert abs(val - ref) <= tol, f"{k}: got {val}, expected {ref}"
             print("CERTIFICATION REBUILD CHECK: PASS")
         return 0
     finally:

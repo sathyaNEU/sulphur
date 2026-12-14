@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-ag_task14 v5 -- Golden Deliverables, golden.zip, and submission.md Builder
+ag_task14 v6 -- Golden Deliverables, golden.zip, and submission.md Builder
 Reads ONLY figures.json and produces:
   1. golden/nordfjord_winter2029_commitment_summary.json
   2. golden/nordfjord_winter2029_coverage_model.xlsx       (7 domain-native sheets, live Excel formulas, postprocess)
@@ -49,6 +49,9 @@ def _write_commitment_json(golden_dir: Path, figs: Dict[str, Any]) -> Path:
     s3d = figs["step3_diagnostics"]
     cc = figs["contract_constants"]
     b = figs["bands"]
+    acr_lo, acr_hi = cc["acr_lines"]
+    g1_lo, g1_hi = cc["g1_lines"]
+    g2_lo, g2_hi = cc["g2_lines"]
 
     band = figs["commitment_band"]
     mw = figs["commitment_block_mw"]
@@ -56,7 +59,7 @@ def _write_commitment_json(golden_dir: Path, figs: Dict[str, Any]) -> Path:
         f"Certify {band} ({mw} MW Winter 2028/29 bilateral firm peak-shaving commitment block) "
         f"for Nordfjord Kraftsamband AS at Storevatn Pumped-Storage Station. "
         f"Certified Net Arbitrage Coverage Ratio ACR_2029 = {figs['acr_2029']:.4f} sits inside the "
-        f"[1.00, 1.15) COMMIT_REDUCED corridor (margin {figs['acr_margin_below_full']:.4f} below COMMIT_FULL "
+        f"[{acr_lo:.2f}, {acr_hi:.2f}) COMMIT_REDUCED corridor (margin {figs['acr_margin_below_full']:.4f} below COMMIT_FULL "
         f"and +{figs['acr_margin_above_decline']:.4f} above DECLINE_MERCHANT), supported by "
         f"G1_Energy_Spread_Cov = {figs['g1_energy_spread_cov']:.4f}, G2_Firm_Capture_Yield = {figs['g2_firm_capture_yield']:.4f}, "
         f"eta_rt = {figs['s1_eta_rt']:.4f}, M_capture = {figs['s2_m_capture']:.4f}, and A_firm = {figs['s3_a_firm']:.4f}."
@@ -78,13 +81,13 @@ def _write_commitment_json(golden_dir: Path, figs: Dict[str, Any]) -> Path:
             "firm_commitment_mw": mw,
             "target_delivery_block_gwh": cc["target_block_gwh"],
             "acr_2029": figs["acr_2029"],
-            "acr_thresholds": {"commit_reduced_min": 1.00, "commit_full_min": 1.15},
+            "acr_thresholds": {"commit_reduced_min": acr_lo, "commit_full_min": acr_hi},
             "acr_margin_below_full": figs["acr_margin_below_full"],
             "acr_margin_above_decline": figs["acr_margin_above_decline"],
             "g1_energy_spread_cov": figs["g1_energy_spread_cov"],
-            "g1_thresholds": {"commit_reduced_min": 1.35, "commit_full_min": 1.66},
+            "g1_thresholds": {"commit_reduced_min": g1_lo, "commit_full_min": g1_hi},
             "g2_firm_capture_yield": figs["g2_firm_capture_yield"],
-            "g2_thresholds": {"commit_reduced_min": 1.30, "commit_full_min": 1.58},
+            "g2_thresholds": {"commit_reduced_min": g2_lo, "commit_full_min": g2_hi},
         },
         "stage_1_hydraulic_efficiency": {
             "eta_rt": figs["s1_eta_rt"],
@@ -92,35 +95,41 @@ def _write_commitment_json(golden_dir: Path, figs: Dict[str, Any]) -> Path:
             "mean_natural_alpine_inflow_mwh_day": figs["s1_e_nat_mwh_day"],
             "gross_pumping_input_250gwh_block_gwh": figs["s1_pump_req_gwh"],
             "reference_head_m": cc["reference_head_m"],
-            "active_pumping_days": figs["counts"]["n_active_pumping_days"],
-            "idle_days": figs["counts"]["n_idle_days"],
+            "conformed_12h_shifts": figs["counts"]["n_station_shifts"],
+            "operating_days": figs["counts"]["n_operating_days"],
             "diagnostics": {
-                "first_stage_f_stat": s1d["first_stage_f"],
+                "lewbel_first_stage_f_stat": s1d["lewbel_first_stage_f"],
+                "linear_iv_f_sd_weak": s1d["linear_iv_f_sd"],
+                "linear_iv_f_mean_weak": s1d["linear_iv_f_mean"],
                 "hansen_j_pvalue": s1d["hansen_j_p"],
-                "idle_day_exclusion_pvalue": s1d["idle_day_exclusion_p"],
-                "durbin_wu_hausman_t": s1d["hausman_t"],
+                "sq_resid_vol_corr_ols_pvalue": s1d["bp_ols_p"],
+                "sq_resid_vol_corr_gmm_pvalue": s1d["bp_gmm_p"],
+                "bp_3df_ols_lm": s1d["bp3_ols_lm"],
+                "bp_3df_gmm_pvalue": s1d["bp3_gmm_p"],
                 "weather_ols_eta_biased": s1d["shortcuts"]["weather_ols"],
                 "weather_ols_r2": s1d["r2_ols"],
+                "q4_high_vol_ols_biased": s1d["shortcuts"]["q4_high_vol_ols"],
             },
-            "alternative_iv_estimators": s1d["variants"],
+            "alternative_estimators": s1d["variants"],
         },
         "stage_2_uniform_clearing": {
             "m_capture": figs["s2_m_capture"],
             "m_capture_band": b["s2_m_capture"],
             "expected_uniform_clearing_price_nok_mwh": figs["s2_e_c15_nok_mwh"],
-            "median_competing_peaker_cost_nok_mwh": figs["s2_med_rival_cost_nok_mwh"],
+            "expected_five_bidder_cost_spread_nok_mwh": figs["s2_rival_cost_range_nok_mwh"],
             "winter_offpeak_pumping_price_mean_nok_mwh": figs["s2_p_pump_offpeak_nok_mwh"],
             "competing_rivals_winter_2029": cc["n_rivals_2029"],
             "conformed_auctions_total": figs["counts"]["n_auctions_total"],
             "winter_offpeak_hours": figs["counts"]["n_winter_offpeak_hours"],
             "diagnostics": {
-                "ks_raw_bids_n3_vs_n5_d": s2d["ks_raw_n3_vs_n5_d"],
-                "ks_raw_bids_n3_vs_n5_p": s2d["ks_raw_n3_vs_n5_p"],
-                "ks_inverted_costs_n3_vs_n5_d": s2d["ks_gpv_n3_vs_n5_d"],
-                "ks_inverted_costs_n3_vs_n5_p": s2d["ks_gpv_n3_vs_n5_p"],
+                "within_auction_log_bid_corr": s2d["within_auction_log_bid_corr"],
+                "within_auction_log_bid_p": s2d["within_auction_log_bid_p"],
+                "cross_n_ea_rel_spread": s2d["cross_n_ea_rel_spread"],
                 "n5_pab_winning_bid_biased_nok_mwh": s2d["shortcuts"]["n5_pab_win_price"],
+                "iid_ipv_biased_price_nok_mwh": s2d["shortcuts"]["iid_ipv_r218_price"],
+                "iid_ipv_biased_spread_nok_mwh": s2d["shortcuts"]["iid_ipv_r218_range"],
             },
-            "alternative_inversion_estimators": s2d["variants"],
+            "alternative_deconvolution_estimators": s2d["variants"],
         },
         "stage_3_overhaul_availability": {
             "a_firm_winter_2029": figs["s3_a_firm"],
@@ -147,9 +156,10 @@ def _write_commitment_json(golden_dir: Path, figs: Dict[str, Any]) -> Path:
             "control_totals": figs["etl_audit"]["control_totals"],
             "clock_stats": figs["etl_audit"]["clock_stats"],
             "out_of_scope_excluded_files": [
-                "vestland_salmon_bypass_flow_2027.csv",
+                "aurland_sister_station_benchmark_2025_2027.csv",
+                "nordpool_no2_spot_clearing_archive_2025_2027.csv",
                 "sogn_snowpack_lidar_transects_2027.csv",
-                "vestland_grid_tariff_connection_fees_2028.xlsx",
+                "vestland_municipal_water_rights_concession_2028.xlsx",
             ],
         },
         "deliverable_pointers": {
@@ -237,6 +247,9 @@ def _write_coverage_workbook(golden_dir: Path, figs: Dict[str, Any]) -> Path:
     cc = figs["contract_constants"]
     etla = figs["etl_audit"]
     ct = etla["control_totals"]
+    acr_lo, acr_hi = cc["acr_lines"]
+    g1_lo, g1_hi = cc["g1_lines"]
+    g2_lo, g2_hi = cc["g2_lines"]
 
     wb = openpyxl.Workbook()
 
@@ -255,7 +268,7 @@ def _write_coverage_workbook(golden_dir: Path, figs: Dict[str, Any]) -> Path:
 
     ws_sum["A4"] = (
         f"CERTIFIED RECOMMENDATION: Lock in {figs['commitment_band']} ({figs['commitment_block_mw']} MW bilateral firm "
-        f"peak-shaving block) for Winter 2028/29; ACR_2029 = {figs['acr_2029']:.4f} sits inside [1.00, 1.15)."
+        f"peak-shaving block) for Winter 2028/29; ACR_2029 = {figs['acr_2029']:.4f} sits inside [{acr_lo:.2f}, {acr_hi:.2f})."
     )
     ws_sum["A4"].font = st["banner_font"]
     ws_sum["A4"].fill = st["banner_fill"]
@@ -271,13 +284,13 @@ def _write_coverage_workbook(golden_dir: Path, figs: Dict[str, Any]) -> Path:
     ws_sum.append(["Hydraulic round-trip conversion efficiency", "eta_rt", "=Hydraulic_Efficiency!C7", "MWh out / MWh pump", "Hydraulic_Efficiency", "Estimated"])
     ws_sum.append(["Winter 2028/29 peak-to-pump capture ratio", "M_capture", "=Uniform_Clearing!C9", "NOK/MWh ratio", "Uniform_Clearing", "Estimated"])
     ws_sum.append(["Winter 2028/29 firm turbine availability", "A_firm", "=Overhaul_Availability!C10", "Availability fraction", "Overhaul_Availability", "Estimated"])
-    ws_sum.append(["Energy Spread Coverage Gate", "G1_Energy_Spread_Cov", "=C7*C8", "[1.35, 1.66) corridor", "Live formula", '=IF(C10>=1.66,"FULL_BAND",IF(C10>=1.35,"REDUCED_BAND","DECLINE_BAND"))'])
-    ws_sum.append(["Firm Capture Yield Gate", "G2_Firm_Capture_Yield", "=C8*C9", "[1.30, 1.58) corridor", "Live formula", '=IF(C11>=1.58,"FULL_BAND",IF(C11>=1.30,"REDUCED_BAND","DECLINE_BAND"))'])
-    ws_sum.append(["Binding Net Arbitrage Coverage Ratio", "ACR_2029", "=C7*C8*C9", "[1.00, 1.15) corridor", "Live formula", '=IF(C12>=1.15,"COMMIT_FULL",IF(C12>=1.00,"COMMIT_REDUCED","DECLINE_MERCHANT"))'])
+    ws_sum.append(["Energy Spread Coverage Gate", "G1_Energy_Spread_Cov", "=C7*C8", f"[{g1_lo:.2f}, {g1_hi:.2f}) corridor", "Live formula", f'=IF(C10>={g1_hi:.2f},"FULL_BAND",IF(C10>={g1_lo:.2f},"REDUCED_BAND","DECLINE_BAND"))'])
+    ws_sum.append(["Firm Capture Yield Gate", "G2_Firm_Capture_Yield", "=C8*C9", f"[{g2_lo:.2f}, {g2_hi:.2f}) corridor", "Live formula", f'=IF(C11>={g2_hi:.2f},"FULL_BAND",IF(C11>={g2_lo:.2f},"REDUCED_BAND","DECLINE_BAND"))'])
+    ws_sum.append(["Binding Net Arbitrage Coverage Ratio", "ACR_2029", "=C7*C8*C9", f"[{acr_lo:.2f}, {acr_hi:.2f}) corridor", "Live formula", f'=IF(C12>={acr_hi:.2f},"COMMIT_FULL",IF(C12>={acr_lo:.2f},"COMMIT_REDUCED","DECLINE_MERCHANT"))'])
     ws_sum.append(["Certified Winter 2028/29 Commitment Band", "Band", "=F12", "Term Sheet Sec 3.1", "Binding classifier", "CERTIFIED"])
     ws_sum.append(["Certified Bilateral Firm Capacity Block", "Block_MW", '=IF(C13="COMMIT_FULL",320,IF(C13="COMMIT_REDUCED",200,0))', "MW firm block", "Live formula", "CERTIFIED"])
-    ws_sum.append(["Margin below COMMIT_FULL floor (1.15)", "Gap_Full", "=1.15-C12", "ratio units", "Live formula", "Headroom"])
-    ws_sum.append(["Margin above DECLINE_MERCHANT floor (1.00)", "Gap_Decline", "=C12-1.00", "ratio units", "Live formula", "Buffer"])
+    ws_sum.append([f"Margin below COMMIT_FULL floor ({acr_hi:.2f})", "Gap_Full", f"={acr_hi:.2f}-C12", "ratio units", "Live formula", "Headroom"])
+    ws_sum.append([f"Margin above DECLINE_MERCHANT floor ({acr_lo:.2f})", "Gap_Decline", f"=C12-{acr_lo:.2f}", "ratio units", "Live formula", "Buffer"])
     _fmt_body_rows(ws_sum, 7, 16, 6, st, num_fmts={3: "0.0000"})
     ws_sum["C13"].number_format = "@"
     ws_sum["C14"].number_format = "#,##0"
@@ -292,7 +305,7 @@ def _write_coverage_workbook(golden_dir: Path, figs: Dict[str, Any]) -> Path:
     ws_sum.append(["Mean natural alpine catchment inflow", "E_nat", "=Hydraulic_Efficiency!C8", "MWh/day", f"{figs['bands']['s1_e_nat_mwh_day'][0]:.1f} to {figs['bands']['s1_e_nat_mwh_day'][1]:.1f}", "Hydraulic_Efficiency"])
     ws_sum.append(["Gross pumping energy for 250 GWh winter block", "E_pump_req", "=Hydraulic_Efficiency!C9", "GWh", f"{figs['bands']['s1_pump_req_gwh'][0]:.1f} to {figs['bands']['s1_pump_req_gwh'][1]:.1f}", "Hydraulic_Efficiency"])
     ws_sum.append(["Expected Winter 2028/29 Uniform clearing price", "E[C_(1:5)]", "=Uniform_Clearing!C7", "NOK/MWh", f"{figs['bands']['s2_e_c15_nok_mwh'][0]:.1f} to {figs['bands']['s2_e_c15_nok_mwh'][1]:.1f}", "Uniform_Clearing"])
-    ws_sum.append(["Median competing thermal/peaker marginal cost", "Med(C)", "=Uniform_Clearing!C10", "NOK/MWh", f"{figs['bands']['s2_med_rival_cost_nok_mwh'][0]:.1f} to {figs['bands']['s2_med_rival_cost_nok_mwh'][1]:.1f}", "Uniform_Clearing"])
+    ws_sum.append(["Expected within-tender 5-bidder cost spread", "E[C_(5:5)-C_(1:5)]", "=Uniform_Clearing!C10", "NOK/MWh", f"{figs['bands']['s2_rival_cost_range_nok_mwh'][0]:.1f} to {figs['bands']['s2_rival_cost_range_nok_mwh'][1]:.1f}", "Uniform_Clearing"])
     ws_sum.append(["Conformed winter off-peak pumping price mean", "P_pump", "=Uniform_Clearing!C8", "NOK/MWh", "7,200 winter hours", "Uniform_Clearing"])
     ws_sum.append(["Winter 2028/29 equilibrium monthly overhaul rate", "OH_rate", "=Overhaul_Availability!C7", "per unit-month", f"{figs['bands']['s3_oh_rate_w29'][0]:.4f} to {figs['bands']['s3_oh_rate_w29'][1]:.4f}", "Overhaul_Availability"])
     ws_sum.append(["Winter 2028/29 steady-state mean wear index", "E[x_W29]", "=Overhaul_Availability!C11", "states (0..19)", f"{figs['bands']['s3_mean_wear_w29'][0]:.3f} to {figs['bands']['s3_mean_wear_w29'][1]:.3f}", "Overhaul_Availability"])
@@ -306,7 +319,7 @@ def _write_coverage_workbook(golden_dir: Path, figs: Dict[str, Any]) -> Path:
     ws_s1["A1"] = "STAGE 1: STOREVATN HYDRAULIC ROUND-TRIP CONVERSION EFFICIENCY (eta_rt)"
     ws_s1["A1"].font = st["title_font"]
     ws_s1.merge_cells("A1:E1")
-    ws_s1["A2"] = "Conformed daily SCADA energy balance (1,080 days) paired with Statnett NO5 hourly telemetry (26,280 hours)"
+    ws_s1["A2"] = "Conformed 12-hour shift SCADA energy balance (2,160 shifts) paired with Statnett NO5 hourly telemetry (26,280 hours)"
     ws_s1.merge_cells("A2:E2")
     ws_s1.append([])
     ws_s1.append(["Filed Reference Constants", "Value", "Unit", "Source", "Notes"])
@@ -316,56 +329,56 @@ def _write_coverage_workbook(golden_dir: Path, figs: Dict[str, Any]) -> Path:
     _fmt_body_rows(ws_s1, 5, 6, 5, st, num_fmts={2: "#,##0.0"})
 
     # Rows 7..13: Core Stage 1 estimates (C7 = eta_rt, C8 = E_nat, C9 = pump_req)
-    ws_s1.cell(7, 1, "Certified hydraulic round-trip efficiency (3-cable HVDC 2SLS)")
+    ws_s1.cell(7, 1, "Certified hydraulic round-trip efficiency (Lewbel 2-step GMM)")
     ws_s1.cell(7, 2, "eta_rt")
     ws_s1.cell(7, 3, figs["s1_eta_rt"])
     ws_s1.cell(7, 4, "MWh out / MWh pump")
-    ws_s1.cell(7, 5, f"Active pumping days n={figs['counts']['n_active_pumping_days']}")
-    ws_s1.cell(8, 1, "Mean natural alpine catchment inflow at 420 m head")
+    ws_s1.cell(7, 5, f"2,160 active 12-hour shifts (min E_pump = {figs['counts']['min_shift_pump_mwh']:.1f} MWh)")
+    ws_s1.cell(8, 1, "Mean daily natural alpine catchment inflow at 420.0 m head")
     ws_s1.cell(8, 2, "E_nat")
     ws_s1.cell(8, 3, figs["s1_e_nat_mwh_day"])
     ws_s1.cell(8, 4, "MWh/day")
-    ws_s1.cell(8, 5, "Residual balance after pumping conversion")
+    ws_s1.cell(8, 5, "Twice mean shift residual balance at 420.0 m head")
     ws_s1.cell(9, 1, "Gross pumping energy required for 250.0 GWh delivery block")
     ws_s1.cell(9, 2, "E_pump_req")
     ws_s1.cell(9, 3, "=B6/C7")
     ws_s1.cell(9, 4, "GWh")
     ws_s1.cell(9, 5, "Live formula: 250.0 / eta_rt")
-    ws_s1.cell(10, 1, "First-stage F-statistic (NSL, Skagerrak, NorNed cable derates)")
-    ws_s1.cell(10, 2, "F_first")
-    ws_s1.cell(10, 3, s1d["first_stage_f"])
+    ws_s1.cell(10, 1, "Lewbel second-moment first-stage F-statistic")
+    ws_s1.cell(10, 2, "F_lewbel")
+    ws_s1.cell(10, 3, s1d["lewbel_first_stage_f"])
     ws_s1.cell(10, 4, "F(3, n-k)")
-    ws_s1.cell(10, 5, "Strong first-stage relevance")
-    ws_s1.cell(11, 1, "Sargan overidentification test p-value (df=2)")
+    ws_s1.cell(10, 5, f"Strong variance modulation vs weak linear F_sd={s1d['linear_iv_f_sd']:.2f}, F_mean={s1d['linear_iv_f_mean']:.2f}")
+    ws_s1.cell(11, 1, "Hansen J overidentification test p-value (df=2)")
     ws_s1.cell(11, 2, "J_p")
     ws_s1.cell(11, 3, s1d["hansen_j_p"])
     ws_s1.cell(11, 4, "p-value")
-    ws_s1.cell(11, 5, "Consistent across all 3 HVDC cables")
-    ws_s1.cell(12, 1, "Zero-pumping idle-day exclusion check p-value")
-    ws_s1.cell(12, 2, "Idle_p")
-    ws_s1.cell(12, 3, s1d["idle_day_exclusion_p"])
+    ws_s1.cell(11, 5, "Consistent across wind imbalance, intertie ramp, and spread delta")
+    ws_s1.cell(12, 1, "Structural squared-residual homoskedasticity check (Lewbel GMM)")
+    ws_s1.cell(12, 2, "BP_gmm_p")
+    ws_s1.cell(12, 3, s1d["bp_gmm_p"])
     ws_s1.cell(12, 4, "p-value")
-    ws_s1.cell(12, 5, f"Idle days n={figs['counts']['n_idle_days']}; no direct HVDC effect on inflow")
-    ws_s1.cell(13, 1, "Durbin-Wu-Hausman endogeneity test t-statistic")
-    ws_s1.cell(13, 2, "Hausman_t")
-    ws_s1.cell(13, 3, s1d["hausman_t"])
-    ws_s1.cell(13, 4, "t-stat")
-    ws_s1.cell(13, 5, f"Refutes weather-controlled OLS (R2={s1d['r2_ols']:.4f}, 5-fold CV RMSE {s1d['cv5_rmse_ols_mwh']:.1f} vs 2SLS {s1d['cv5_rmse_2sls_mwh']:.1f} MWh)")
+    ws_s1.cell(12, 5, f"r = {s1d['bp_gmm_r']:.4f} (3-df BP p = {s1d['bp3_gmm_p']:.4f}) vs OLS r = {s1d['bp_ols_r']:.4f} (p = {s1d['bp_ols_p']:.2e}, 3-df LM = {s1d['bp3_ols_lm']:.2f})")
+    ws_s1.cell(13, 1, "Weather-controlled OLS R-squared (unshuffled 5-fold CV favors OLS)")
+    ws_s1.cell(13, 2, "R2_ols")
+    ws_s1.cell(13, 3, s1d["r2_ols"])
+    ws_s1.cell(13, 4, "R^2")
+    ws_s1.cell(13, 5, f"Unshuffled 5-fold CV RMSE OLS {s1d['cv5_rmse_ols_mwh']:.1f} vs Lewbel GMM {s1d['cv5_rmse_lewbel_mwh']:.1f} MWh/shift")
     _fmt_body_rows(ws_s1, 7, 13, 5, st, num_fmts={3: "#,##0.0000"})
 
     ws_s1.append([])
     ws_s1.append(["Stage 1 Estimator Comparison", "Specification", "eta_rt", "Pump Input (GWh)", "Assessment"])
     _fmt_hdr(ws_s1, 15, 5, st)
     s1_rows = [
-        ("2SLS (Primary)", "3-cable HVDC IV + head/weather/month controls", s1d["variants"]["golden"], "=B6/C16", "Certified basis"),
-        ("LIML", "Limited Information Maximum Likelihood (3-cable IV)", s1d["variants"]["v_liml"], "=B6/C17", "Consistent valid estimator"),
-        ("Fuller-1 LIML", "Modified LIML (alpha=1)", s1d["variants"]["v_fuller1"], "=B6/C18", "Consistent valid estimator"),
-        ("2-Step GMM", "Heteroskedasticity-robust optimal GMM", s1d["variants"]["v_gmm2step"], "=B6/C19", "Consistent valid estimator"),
-        ("Control Function (2SRI)", "First-stage residual + quadratic head", s1d["variants"]["v_control_fn"], "=B6/C20", "Consistent valid estimator"),
-        ("2SLS (No Weather Controls)", "Head + month controls only", s1d["variants"]["v_2sls_no_weather"], "=B6/C21", "Consistent valid estimator"),
-        ("Full-Sample 2SLS (Incl. Idle)", "All 1,080 operating days", s1d["full_sample_2sls_eta"], "=B6/C22", "Sample sensitivity check"),
-        ("Weather-Controlled OLS", "Head + Bergen precip + basin fill + month", s1d["shortcuts"]["weather_ols"], "=B6/C23", "Biased upward (simultaneous inflow endogeneity)"),
-        ("Raw Bus Ratio", "Total net output / total pumping", s1d["shortcuts"]["raw_bus_ratio"], "=B6/C24", "Biased upward (conflates natural alpine inflow)"),
+        ("Lewbel 2-Step GMM (Primary)", "Demeaned shift variances SD^2 x pumping residuals (FWL)", s1d["variants"]["golden"], "=B6/C16", "Certified basis"),
+        ("Lewbel 2SLS (Z^2)", "Generated-instrument 2SLS on shift variances SD^2", s1d["variants"]["v_lewbel_2sls"], "=B6/C17", "Consistent valid estimator"),
+        ("Lewbel 2SLS (Linear Z)", "Generated-instrument 2SLS on unsquared shift SDs", s1d["variants"]["v_lewbel_linz"], "=B6/C18", "Consistent valid estimator"),
+        ("Lewbel 2SLS (Hourly MAD)", "Generated-instrument 2SLS using shift MAD dispersion", s1d["variants"]["v_lewbel_mad"], "=B6/C19", "Consistent valid estimator"),
+        ("Rigobon Tercile Regime IV", "Top vs bottom volatility tercile covariance difference", s1d["variants"]["v_rigobon_regime"], "=B6/C20", "Consistent valid estimator"),
+        ("Heteroskedastic Bivariate MLE", "Full-information heteroskedastic Gaussian likelihood", s1d["variants"]["v_hetero_mle"], "=B6/C21", "Consistent valid estimator"),
+        ("Q4 High-Volatility OLS", "Top-quartile volatility subset OLS without differencing", s1d["shortcuts"]["q4_high_vol_ols"], "=B6/C22", "Biased upward (retains inflow confounding)"),
+        ("Weather-Controlled OLS", "Shift + head + Bergen precip + basin fill + month", s1d["shortcuts"]["weather_ols"], "=B6/C23", "Biased upward (simultaneous inflow endogeneity)"),
+        ("Raw Station Energy Ratio", "Total net output / total pumping", s1d["shortcuts"]["raw_bus_ratio"], "=B6/C24", "Biased upward (conflates natural alpine inflow)"),
     ]
     for r_data in s1_rows:
         ws_s1.append(list(r_data))
@@ -386,27 +399,27 @@ def _write_coverage_workbook(golden_dir: Path, figs: Dict[str, Any]) -> Path:
     _fmt_hdr(ws_s2, 4, 5, st)
     ws_s2.append(["Winter 2028/29 competing thermal/peaker count", "N_rivals", cc["n_rivals_2029"], "bidders", "Term Sheet Sec 2.2"])
     ws_s2.append(["Conformed historical winter Pay-As-Bid tenders", "N_auc", figs["counts"]["n_auctions_total"], "auctions", "1,200 each at N=3, 4, 5"])
-    ws_s2.append(["Expected Winter 2028/29 Uniform clearing price", "E[C_(1:5)]", figs["s2_e_c15_nok_mwh"], "NOK/MWh", "Nonparametric log-KDE GPV cost inversion"])
+    ws_s2.append(["Expected Winter 2028/29 Uniform clearing price", "E[C_(1:5)]", figs["s2_e_c15_nok_mwh"], "NOK/MWh", "Pairwise-ECF common-shock structural deconvolution"])
     ws_s2.append(["Conformed 2025-2027 winter off-peak pump price mean", "P_pump", figs["s2_p_pump_offpeak_nok_mwh"], "NOK/MWh", "7,200 NOK-conformed winter off-peak hours"])
     ws_s2.append(["Certified Peak-to-Pump Capture Ratio", "M_capture", "=C7/C8", "ratio", "Live formula: E[C_(1:5)] / P_pump"])
-    ws_s2.append(["Median competing thermal/peaker marginal cost", "Med(C)", figs["s2_med_rival_cost_nok_mwh"], "NOK/MWh", "50th percentile of recovered cost CDF"])
-    ws_s2.append(["Raw Pay-As-Bid KS test (N=3 vs N=5) D-stat", "KS_raw_D", s2d["ks_raw_n3_vs_n5_d"], "D-stat", f"p = {s2d['ks_raw_n3_vs_n5_p']:.2e} (rejects truthful bidding)"])
-    ws_s2.append(["Recovered cost KS test (N=3 vs N=5) p-value", "KS_gpv_p", s2d["ks_gpv_n3_vs_n5_p"], "p-value", f"D = {s2d['ks_gpv_n3_vs_n5_d']:.4f} (confirms invariant cost CDF)"])
+    ws_s2.append(["Expected 5-bidder within-tender marginal cost spread", "E[C_(5:5)-C_(1:5)]", figs["s2_rival_cost_range_nok_mwh"], "NOK/MWh", "Deconvolved E[A] * E[X_(5:5) - X_(1:5)]"])
+    ws_s2.append(["Within-auction pairwise log-bid correlation", "rho_within", s2d["within_auction_log_bid_corr"], "Pearson r", f"p = {s2d['within_auction_log_bid_p']:.2e} (rejects i.i.d. IPV)"])
+    ws_s2.append(["Cross-N implied common-shock mean relative spread", "EA_spread", s2d["cross_n_ea_rel_spread"], "rel fraction", "Confirms invariant common-vs-private decomposition across N=3,4,5"])
     _fmt_body_rows(ws_s2, 5, 12, 5, st, num_fmts={3: "#,##0.0000"})
 
     ws_s2.append([])
     ws_s2.append(["Stage 2 Estimator Comparison", "Specification", "E[C_(1:5)] NOK/MWh", "M_capture", "Assessment"])
     _fmt_hdr(ws_s2, 14, 5, st)
     s2_rows = [
-        ("Undersmoothed Log-KDE GPV (Primary)", "0.75 x Scott Gaussian log-KDE pooled N=3,4,5", s2d["variants_ec15"]["golden"], "=C15/$C$8", "Certified basis"),
-        ("Silverman Log-KDE GPV", "Silverman bandwidth log-KDE pooled N=3,4,5", s2d["variants_ec15"]["v_silverman_gpv"], "=C16/$C$8", "Consistent valid estimator"),
-        ("Epanechnikov Log-KDE GPV", "Compact-support Epanechnikov kernel", s2d["variants_ec15"]["v_epan_gpv"], "=C17/$C$8", "Consistent valid estimator"),
-        ("Bid-Count-Weighted Log-KDE", "Weighted by N_t across auctions", s2d["variants_ec15"]["v_weighted_logkde"], "=C18/$C$8", "Consistent valid estimator"),
-        ("LogNormal Parametric GPV", "Parametric LogNormal fit to inverted quantiles", s2d["variants_ec15"]["v_gpv_lognorm"], "=C19/$C$8", "Consistent valid estimator"),
-        ("Gamma Parametric GPV", "Parametric Gamma fit to inverted quantiles", s2d["variants_ec15"]["v_gpv_gamma"], "=C20/$C$8", "Consistent valid estimator"),
+        ("Pairwise-ECF LogNormal (Primary)", "Distribution-free-in-A pairwise log-bid ECF inversion", s2d["variants_ec15"]["golden"], "=C15/$C$8", "Certified basis"),
+        ("Pairwise-Variance LogNormal", "Unbiased within-auction log-bid variance inversion", s2d["variants_ec15"]["v_pair_var_ln"], "=C16/$C$8", "Consistent valid estimator"),
+        ("Pairwise-Variance Gamma", "Gamma private-cost law via within-auction variance", s2d["variants_ec15"]["v_pair_var_gam"], "=C17/$C$8", "Consistent valid estimator"),
+        ("Pairwise-Variance Inverse-Gaussian", "Inverse-Gaussian private-cost law via variance", s2d["variants_ec15"]["v_pair_var_ig"], "=C18/$C$8", "Consistent valid estimator"),
+        ("Pairwise-ECF Gamma", "Gamma private-cost law via pairwise ECF", s2d["variants_ec15"]["v_pair_ecf_gam"], "=C19/$C$8", "Consistent valid estimator"),
+        ("Adaptive Gauss-Hermite RE-MLE", "Full joint random-effects LogNormal likelihood", s2d["variants_ec15"]["v_re_mle_ln"], "=C20/$C$8", "Consistent valid estimator"),
         ("Empirical N=5 Pay-As-Bid Mean", "Unadjusted historical winning bid B_(1:5)", s2d["shortcuts"]["n5_pab_win_price"], "=C21/$C$8", "Biased upward (retains first-price bid shading)"),
-        ("Linear 1/N Extrapolation", "Linear regression of winning bids on 1/N", s2d["shortcuts"]["inv_n_extrap_price"], "=C22/$C$8", "Biased upward (no structural cost inversion)"),
-        ("Pooled Pay-As-Bid Winning Bid", "Mean winning bid across N=3,4,5", s2d["shortcuts"]["pooled_pab_win_price"], "=C23/$C$8", "Biased upward (mixes N and retains shading)"),
+        ("Within-Auction Demeaned GPV", "Naive log-demeaning without (N-1)/N deconvolution", s2d["shortcuts"]["demeaned_gpv_price"], "=C22/$C$8", "Biased downward (understates private spread)"),
+        ("Textbook i.i.d. IPV (Total Var)", "Pooled symmetric i.i.d. LogNormal IPV ignoring common shock A_t", s2d["shortcuts"]["iid_ipv_r218_price"], "=C23/$C$8", f"Biased downward (inflates spread to {s2d['shortcuts']['iid_ipv_r218_range']:.1f} NOK/MWh)"),
     ]
     for r_data in s2_rows:
         ws_s2.append(list(r_data))
@@ -470,18 +483,19 @@ def _write_coverage_workbook(golden_dir: Path, figs: Dict[str, Any]) -> Path:
 
     sc_rows = [
         ("Certified Primary Basis (Live Links)", "=Hydraulic_Efficiency!C7", "=Uniform_Clearing!C9", "=Overhaul_Availability!C10"),
-        ("Alternative Valid: LIML + Silverman + Probit", s1d["variants"]["v_liml"], s2d["variants"]["v_silverman_gpv"], s3d["variants"]["v_probit_ddc"]),
-        ("Alternative Valid: Fuller-1 + Epanechnikov + Hotz-Miller", s1d["variants"]["v_fuller1"], s2d["variants"]["v_epan_gpv"], s3d["variants"]["v_hotz_miller_ccp"]),
-        ("Alternative Valid: 2-Step GMM + Weighted KDE + Beta-0.95", s1d["variants"]["v_gmm2step"], s2d["variants"]["v_weighted_logkde"], s3d["variants"]["v_nfxp_beta95"]),
-        ("Alternative Valid: 2SRI + LogNormal GPV + Empirical-P NFXP", s1d["variants"]["v_control_fn"], s2d["variants"]["v_gpv_lognorm"], s3d["variants"]["v_emp_p_nfxp"]),
-        ("Alternative Valid: No-Weather IV + Gamma GPV + Min-Dist", s1d["variants"]["v_2sls_no_weather"], s2d["variants"]["v_gpv_gamma"], s3d["variants"]["v_bellman_md"]),
+        ("Alternative Valid: Lewbel 2SLS + Pairwise-Var LN + Probit", s1d["variants"]["v_lewbel_2sls"], s2d["variants"]["v_pair_var_ln"], s3d["variants"]["v_probit_ddc"]),
+        ("Alternative Valid: Lewbel LinZ + Pairwise-Var Gamma + Hotz-Miller", s1d["variants"]["v_lewbel_linz"], s2d["variants"]["v_pair_var_gam"], s3d["variants"]["v_hotz_miller_ccp"]),
+        ("Alternative Valid: Lewbel MAD + Pairwise-Var IG + Beta-0.95", s1d["variants"]["v_lewbel_mad"], s2d["variants"]["v_pair_var_ig"], s3d["variants"]["v_nfxp_beta95"]),
+        ("Alternative Valid: Rigobon IV + Pairwise-ECF Gamma + Empirical-P", s1d["variants"]["v_rigobon_regime"], s2d["variants"]["v_pair_ecf_gam"], s3d["variants"]["v_emp_p_nfxp"]),
+        ("Alternative Valid: Hetero MLE + Gauss-Hermite RE-MLE + Min-Dist", s1d["variants"]["v_hetero_mle"], s2d["variants"]["v_re_mle_ln"], s3d["variants"]["v_bellman_md"]),
         ("Stress: Standard Predictive Methods (OLS + N=5 PAB + Fixed Policy)", s1d["shortcuts"]["weather_ols"], s2d["shortcuts"]["n5_pab_win_mcap"], s3d["shortcuts"]["fixed_policy_high_head"]),
+        ("Stress: Textbook i.i.d. IPV Only (Ignores Common Auction Shock)", "=Hydraulic_Efficiency!C7", s2d["shortcuts"]["iid_ipv_r218_mcap"], "=Overhaul_Availability!C10"),
         ("Stress: Myopic Overhaul Scaling Only (beta=0)", "=Hydraulic_Efficiency!C7", "=Uniform_Clearing!C9", s3d["shortcuts"]["myopic_beta0"]),
         ("Stress: Historical Direct Averages (All Three Stages)", s1d["shortcuts"]["raw_bus_ratio"], s2d["shortcuts"]["pooled_pab_win_mcap"], s3d["shortcuts"]["hist_direct_avail"]),
     ]
     for idx_s, (label, v1, v2, v3) in enumerate(sc_rows, start=4):
         ws_g.append([label, v1, v2, v3, f"=B{idx_s}*C{idx_s}", f"=C{idx_s}*D{idx_s}", f"=B{idx_s}*C{idx_s}*D{idx_s}"])
-    _fmt_body_rows(ws_g, 4, 12, 7, st, num_fmts={2: "0.0000", 3: "0.0000", 4: "0.0000", 5: "0.0000", 6: "0.0000", 7: "0.0000"})
+    _fmt_body_rows(ws_g, 4, 13, 7, st, num_fmts={2: "0.0000", 3: "0.0000", 4: "0.0000", 5: "0.0000", 6: "0.0000", 7: "0.0000"})
     for c in range(1, 8):
         ws_g.cell(4, c).fill = st["hi_fill"]
         ws_g.cell(4, c).font = st["bold_font"]
@@ -491,7 +505,7 @@ def _write_coverage_workbook(golden_dir: Path, figs: Dict[str, Any]) -> Path:
     # TAB 6: ETL_Reconciliation
     # ------------------------------------------------------------------
     ws_e = wb.create_sheet("ETL_Reconciliation")
-    ws_e["A1"] = "OPERATIONAL ARCHIVE CONFORMATION RECONCILIATION (NK-ETL v4.1.2)"
+    ws_e["A1"] = f"OPERATIONAL ARCHIVE CONFORMATION RECONCILIATION (NK-ETL v{etla['pipeline_version']})"
     ws_e["A1"].font = st["title_font"]
     ws_e.merge_cells("A1:G1")
     ws_e.append([])
@@ -519,13 +533,14 @@ def _write_coverage_workbook(golden_dir: Path, figs: Dict[str, Any]) -> Path:
     ws_e.append([])
     ws_e.append(["Key Conformed Control Totals", "Value", "Unit"])
     _fmt_hdr(ws_e, 12, 3, st)
+    ws_e.append(["Station conformed 12-hour operating shift blocks (2025-2027)", ct["station_shift_rows"], "shifts"])
     ws_e.append(["Station total conformed pumping energy (2025-2027)", ct["station_total_pump_mwh"], "MWh"])
     ws_e.append(["Station total conformed net output (2025-2027)", ct["station_total_net_out_mwh"], "MWh"])
     ws_e.append(["Nord Pool conformed auction mean bid", ct["auction_mean_bid_nok_mwh"], "NOK/MWh"])
     ws_e.append(["Winter off-peak pumping mean price (7,200 h)", ct["offpeak_winter_mean_nok_mwh"], "NOK/MWh"])
-    ws_e.append(["Conformed turbine preventive overhauls (2025-2027)", ct["turbine_overhaul_events"], "events"])
+    ws_e.append(["Conformed turbine preventive overhauls (350-mo panel)", ct["turbine_overhaul_events"], "events"])
     ws_e.append(["Europe/Oslo autumn DST fold events aligned", etla["clock_stats"]["oslo_dst_fold_events"], "timestamps"])
-    _fmt_body_rows(ws_e, 13, 18, 3, st, num_fmts={2: "#,##0.00"})
+    _fmt_body_rows(ws_e, 13, 19, 3, st, num_fmts={2: "#,##0.00"})
     _autosize(ws_e)
 
     # ------------------------------------------------------------------
@@ -539,21 +554,21 @@ def _write_coverage_workbook(golden_dir: Path, figs: Dict[str, Any]) -> Path:
     ws_u.append(["Topic", "Underwriting Record"])
     _fmt_hdr(ws_u, 3, 2, st)
     notes_rows = [
-        ("Governing Authority", "Term Sheet NK-PSH-2029 (issued 2028-02-14, effective 2028-02-18) and nordfjord_winter2029_contract_schedule.xlsx govern all thresholds, delivery block size (250.0 GWh), reference head (420.0 m), competing bidder count (5), discount factor (0.96), and Winter 2028/29 duty/penalty parameters."),
-        ("Conformation Pipeline", "All raw telemetry and settlement feeds are processed through nordfjord_legacy_scada_etl.py (v4.1.2, 6/6 structural checks PASS), removing parent collector roll-ups, resolving the 2026-07-01 cumulative-to-interval SCADA protocol cutover, keeping ACTIVE D+14_FINAL lots, translating EUR to NOK via ECB daily FX, and aligning Europe/Oslo autumn clock folds."),
-        ("Excluded Regional Files", "Three regional reference files sit outside Term Sheet NK-PSH-2029 certification scope and do not enter any calculation: vestland_salmon_bypass_flow_2027.csv (environmental bypass flow), sogn_snowpack_lidar_transects_2027.csv (catchment airborne snow transects), and vestland_grid_tariff_connection_fees_2028.xlsx (regional industrial connection tariffs)."),
-        ("Hydraulic Identification", f"Daily Storevatn energy balance is confounded by unmeasured alpine catchment inflow that depresses NO5 spot prices (lifting pumping) while augmenting reservoir output. Using Statnett submarine HVDC interconnector cable derates (North Sea Link, Skagerrak, NorNed) isolates eta_rt = {figs['s1_eta_rt']:.4f} (first-stage F = {s1d['first_stage_f']:.1f}, Sargan p = {s1d['hansen_j_p']:.3f}, idle-day p = {s1d['idle_day_exclusion_p']:.3f})."),
-        ("Uniform Clearing Pricing", f"Historical 2025-2027 tenders settled under first-price Pay-As-Bid where competing thermal peakers shade bids above marginal cost (KS shift N=3 vs N=5 p = {s2d['ks_raw_n3_vs_n5_p']:.2e}). Nonparametric log-space KDE inversion recovers the invariant marginal cost distribution (KS p = {s2d['ks_gpv_n3_vs_n5_p']:.3f}) and yields E[C_(1:5)] = {figs['s2_e_c15_nok_mwh']:.2f} NOK/MWh and M_capture = {figs['s2_m_capture']:.4f}."),
-        ("Overhaul Scheduling", f"Comparing LOW_HEAD and HIGH_HEAD cascades at identical wear states rejects myopic scheduling (2*DeltaLL = {s3d['lrt_vs_myopic_2dll']:.1f}). Re-solving forward-looking Bellman overhaul equilibrium for Winter 2028/29 wear (+1.65/month) and 5.4x bilateral outage penalties raises equilibrium overhauls to {figs['s3_oh_rate_w29'] * 100.0:.2f}%/month and lowers A_firm to {figs['s3_a_firm']:.4f}."),
-        ("Decision Robustness", "Every valid structural specification across all three stages keeps ACR_2029 strictly inside [1.00, 1.15), certifying COMMIT_REDUCED (200 MW). Upward biases from unadjusted OLS, raw Pay-As-Bid winning bids, or fixed historical overhaul policies would overstate coverage above 1.15 and expose Storevatn to winter liquidated damages."),
+        ("Governing Authority", f"Term Sheet NK-PSH-2029 (issued 2028-02-14, effective 2028-02-18) and nordfjord_winter2029_contract_schedule.xlsx govern all band hurdles ([{acr_lo:.2f}, {acr_hi:.2f}), [{g1_lo:.2f}, {g1_hi:.2f}), [{g2_lo:.2f}, {g2_hi:.2f})), delivery block size (250.0 GWh), reference head (420.0 m), 12-hour shift basis, competing bidder count (5), discount factor (0.96), and Winter 2028/29 duty/penalty parameters."),
+        ("Conformation Pipeline", f"All raw telemetry and settlement feeds are processed through nordfjord_legacy_scada_etl.py (v{etla['pipeline_version']}, 6/6 structural checks PASS), pruning parent collector roll-ups, bridging the 2026-07-01 cumulative-to-interval SCADA protocol cutover across 2,160 shifts, keeping ACTIVE D+14_FINAL lots, converting kW to MW and EUR to NOK via ECB daily FX, and aligning Europe/Oslo autumn clock folds."),
+        ("Excluded Regional Files", "Four regional/benchmark files sit outside Term Sheet NK-PSH-2029 Storevatn/NO5 scope and do not enter any calculation: aurland_sister_station_benchmark_2025_2027.csv (sister station Aurland II), nordpool_no2_spot_clearing_archive_2025_2027.csv (neighboring NO2 zone), sogn_snowpack_lidar_transects_2027.csv (catchment snowpack transects), and vestland_municipal_water_rights_concession_2028.xlsx (municipal water concession fees)."),
+        ("Hydraulic Identification", f"12-hour Storevatn energy balance is confounded by unmeasured alpine catchment inflow while Statnett grid-volatility channels exhibit weak linear first-stage mean shift (F_sd = {s1d['linear_iv_f_sd']:.2f}, F_mean = {s1d['linear_iv_f_mean']:.2f}). Second-moment heteroskedasticity identification (Lewbel 2-step GMM) achieves F = {s1d['lewbel_first_stage_f']:.1f} (Hansen J p = {s1d['hansen_j_p']:.3f}; structural squared-residual homoskedasticity r = {s1d['bp_gmm_r']:.4f}, p = {s1d['bp_gmm_p']:.3f}, 3-df BP p = {s1d['bp3_gmm_p']:.3f} vs OLS 3-df LM = {s1d['bp3_ols_lm']:.2f}), isolating eta_rt = {figs['s1_eta_rt']:.4f}."),
+        ("Uniform Clearing Pricing", f"Historical NO5 Pay-As-Bid tenders exhibit strong within-auction log-bid correlation (r = {s2d['within_auction_log_bid_corr']:.4f}, p = {s2d['within_auction_log_bid_p']:.2e}) from common daily fuel/balancing shocks. Pairwise log-bid-difference ECF deconvolution separates common shocks from private plant efficiencies across N=3,4,5 (cross-N E[A] spread {s2d['cross_n_ea_rel_spread']*100:.2f}%), yielding E[C_(1:5)] = {figs['s2_e_c15_nok_mwh']:.2f} NOK/MWh, 5-bidder cost spread {figs['s2_rival_cost_range_nok_mwh']:.1f} NOK/MWh, and M_capture = {figs['s2_m_capture']:.4f}."),
+        ("Overhaul Scheduling", f"Comparing LOW_HEAD and HIGH_HEAD cascades at identical wear states rejects myopic scheduling (2*DeltaLL = {s3d['lrt_vs_myopic_2dll']:.1f}). Calibrating Nordfjord's economic cost-disutility tradeoff to its 350-month fleet practice at beta = 0.96 and re-solving Winter 2028/29 Bellman equilibrium (+1.65 wear/mo, 5.4x penalty) raises overhauls to {figs['s3_oh_rate_w29'] * 100.0:.2f}%/month and lowers A_firm to {figs['s3_a_firm']:.4f}."),
+        ("Decision Robustness", f"Every valid structural specification across all three stages (216/216 combinations) keeps ACR_2029 strictly inside [{acr_lo:.2f}, {acr_hi:.2f}), certifying COMMIT_REDUCED (200 MW). Upward biases from OLS, raw Pay-As-Bid winning bids, or fixed historical policies would overstate coverage above {acr_hi:.2f}, while textbook i.i.d. IPV or myopic scaling would falsely depress coverage below {acr_lo:.2f}."),
     ]
     for r_n in notes_rows:
         ws_u.append(list(r_n))
     _fmt_body_rows(ws_u, 4, 10, 2, st)
     ws_u.column_dimensions["A"].width = 24
-    ws_u.column_dimensions["B"].width = 96
+    ws_u.column_dimensions["B"].width = 98
     for r_i in range(4, 11):
-        ws_u.row_dimensions[r_i].height = 44
+        ws_u.row_dimensions[r_i].height = 48
 
     out_path = golden_dir / "nordfjord_winter2029_coverage_model.xlsx"
     wb.save(out_path)
@@ -583,8 +598,8 @@ Reproduces every Winter 2028/29 bilateral peak-shaving underwriting figure direc
 from the raw operational exports (directory or target.zip) by invoking the station
 conformation pipeline (nordfjord_legacy_scada_etl.py) and executing all three
 independent estimation stages:
-  1. Hydraulic round-trip efficiency eta_rt (3-cable HVDC 2SLS on active pumping days)
-  2. Uniform Marginal Clearing capture ratio M_capture (log-KDE GPV cost inversion)
+  1. Hydraulic round-trip efficiency eta_rt (Lewbel 2-step heteroskedasticity GMM on 2,160 shifts)
+  2. Uniform Marginal Clearing M_capture & cost spread (Krasnokutskaya Pairwise-ECF deconvolution)
   3. Firm turbine availability A_firm (forward-looking Rust Logit NFXP Bellman MLE)
 
 Usage:
@@ -611,6 +626,7 @@ import numpy as np
 from scipy import optimize, special, stats
 
 HEAD_REF_M = 420.0
+SHIFTS_PER_DAY = 2
 TARGET_BLOCK_GWH = 250.0
 N_RIVALS_2029 = 5
 N_STATES = 20
@@ -621,7 +637,7 @@ FORCED_SLOPE = 0.003
 LAM_HIST = 1.0
 LAM_W29 = 5.4
 P_W29_PROBS = (0.10, 0.35, 0.35, 0.20)
-ACR_FLOORS = (1.00, 1.15)
+ACR_FLOORS = (1.04, 1.19)
 
 EXPECTED_TARGETS = __EXPECTED_JSON__
 
@@ -654,63 +670,81 @@ def run_conformation(raw_dir: Path, staged_dir: Path) -> dict:
 
 
 def estimate_stage1_hydraulic(staged_dir: Path) -> dict:
-    st_rows = sorted(csv.DictReader(open(staged_dir / "conformed_station_daily.csv", encoding="utf-8")), key=lambda r: r["operating_date"])
-    daily_sn: Dict[str, Dict[str, List[float]]] = defaultdict(lambda: defaultdict(list))
+    sh_rows = sorted(
+        csv.DictReader(open(staged_dir / "conformed_station_shifts.csv", encoding="utf-8")),
+        key=lambda r: (r["operating_date"], 0 if r["shift_code"] == "S1_NIGHT" else 1),
+    )
+    sh_sn: Dict[Tuple[str, str], Dict[str, List[float]]] = defaultdict(lambda: defaultdict(list))
     with open(staged_dir / "conformed_statnett_hourly.csv", encoding="utf-8") as fh:
         for r in csv.DictReader(fh):
-            d = r["operating_date"]
-            daily_sn[d]["precip"].append(float(r["precip_bergen_mm"]))
-            daily_sn[d]["fill"].append(float(r["hydro_reservoir_fill_pct"]))
-            daily_sn[d]["nsl"].append(float(r["hvdc_nsl_derate_mw"]))
-            daily_sn[d]["skag"].append(float(r["hvdc_skagerrak_derate_mw"]))
-            daily_sn[d]["norn"].append(float(r["hvdc_norned_derate_mw"]))
+            k = (r["operating_date"], r["shift_code"])
+            sh_sn[k]["precip"].append(float(r["precip_bergen_mm"]))
+            sh_sn[k]["fill"].append(float(r["hydro_reservoir_fill_pct"]))
+            sh_sn[k]["v_wind"].append(float(r["wind_imbalance_mw"]))
+            sh_sn[k]["v_ramp"].append(float(r["intertie_flow_ramp_mw"]))
+            sh_sn[k]["v_sprd"].append(float(r["no5_continental_spread_delta_nok"]))
 
-    Y = np.array([float(r["net_output_mwh"]) for r in st_rows])
-    D = np.array([float(r["e_pump_mwh"]) for r in st_rows])
-    head = np.array([float(r["head_m"]) - HEAD_REF_M for r in st_rows])
-    month = np.array([int(r["month"]) - 1 for r in st_rows], dtype=int)
-    idle = np.array([int(r["is_idle_day"]) == 1 for r in st_rows], dtype=bool)
-    precip = np.array([float(np.mean(daily_sn[r["operating_date"]]["precip"])) for r in st_rows])
-    fill = np.array([float(np.mean(daily_sn[r["operating_date"]]["fill"])) for r in st_rows])
-    Z = np.column_stack([
-        [float(np.mean(daily_sn[r["operating_date"]]["nsl"])) for r in st_rows],
-        [float(np.mean(daily_sn[r["operating_date"]]["skag"])) for r in st_rows],
-        [float(np.mean(daily_sn[r["operating_date"]]["norn"])) for r in st_rows],
+    n = len(sh_rows)
+    Y = np.array([float(r["net_output_mwh"]) for r in sh_rows])
+    D = np.array([float(r["e_pump_mwh"]) for r in sh_rows])
+    is_day = np.array([float(r["is_day_shift"]) for r in sh_rows])
+    head = np.array([float(r["head_m"]) - HEAD_REF_M for r in sh_rows])
+    month = np.array([int(r["month"]) - 1 for r in sh_rows], dtype=int)
+    precip = np.array([float(np.mean(sh_sn[(r["operating_date"], r["shift_code"])]["precip"])) for r in sh_rows])
+    fill = np.array([float(np.mean(sh_sn[(r["operating_date"], r["shift_code"])]["fill"])) - 60.0 for r in sh_rows])
+    Z_sd = np.column_stack([
+        [float(np.std(sh_sn[(r["operating_date"], r["shift_code"])]["v_wind"], ddof=1)) for r in sh_rows],
+        [float(np.std(sh_sn[(r["operating_date"], r["shift_code"])]["v_ramp"], ddof=1)) for r in sh_rows],
+        [float(np.std(sh_sn[(r["operating_date"], r["shift_code"])]["v_sprd"], ddof=1)) for r in sh_rows],
     ])
 
-    act = ~idle
-    Ya, Da, Za, ha = Y[act], D[act], Z[act], head[act]
-    M_dum = np.eye(12)[month[act]][:, 1:]
-    X_ctrl = np.column_stack([np.ones(len(Ya)), ha, precip[act], fill[act], M_dum])
+    M_dum = np.eye(12)[month][:, 1:]
+    X_ctrl = np.column_stack([np.ones(n), is_day, head, precip, fill, M_dum])
+    QX, _ = np.linalg.qr(X_ctrl)
+    e1 = D - QX @ (QX.T @ D)
+    e2 = Y - QX @ (QX.T @ Y)
 
-    # 3-cable HVDC 2SLS
-    W_iv = np.column_stack([Za, X_ctrl])
-    D_hat = W_iv @ np.linalg.lstsq(W_iv, Da, rcond=None)[0]
-    b_2sls = np.linalg.lstsq(np.column_stack([D_hat, X_ctrl]), Ya, rcond=None)[0]
-    eta_rt = float(b_2sls[0])
-    beta_h = float(b_2sls[2])
+    Z_sq = (Z_sd / np.mean(Z_sd, axis=0, keepdims=True)) ** 2
+    Z_sq_t = Z_sq - QX @ (QX.T @ Z_sq)
+    W = Z_sq_t * e1[:, None]
+    W = W - W.mean(axis=0)
 
-    # Diagnostics
-    res_r = Da - X_ctrl @ np.linalg.lstsq(X_ctrl, Da, rcond=None)[0]
-    res_u = Da - D_hat
-    n = len(Ya)
-    f_stat = float(((np.sum(res_r ** 2) - np.sum(res_u ** 2)) / 3.0) / (np.sum(res_u ** 2) / (n - W_iv.shape[1])))
-    e_2sls = Ya - np.column_stack([Da, X_ctrl]) @ b_2sls
-    z_t = Za - X_ctrl @ np.linalg.lstsq(X_ctrl, Za, rcond=None)[0]
-    Pz_e = z_t @ np.linalg.lstsq(z_t, e_2sls, rcond=None)[0]
-    j_p = float(1.0 - stats.chi2.cdf(float(n * np.sum(Pz_e ** 2) / np.sum(e_2sls ** 2)), df=2))
-    _, idle_p = stats.pearsonr(Y[idle], Z[idle].sum(axis=1))
+    # First-stage Lewbel 2SLS + 2-step efficient GMM
+    e1h = W @ np.linalg.lstsq(W, e1, rcond=None)[0]
+    f_lew = float((np.sum(e1h ** 2) / 3.0) / (np.sum((e1 - e1h) ** 2) / (n - X_ctrl.shape[1] - 3)))
+    eta_2sls = float((e1h @ e2) / (e1h @ e1))
+    r_2sls = e2 - eta_2sls * e1
+    g_2sls = W * r_2sls[:, None]
+    S_inv = np.linalg.inv((g_2sls.T @ g_2sls) / n)
+    Av = (W.T @ e1) / n
+    Bv = (W.T @ e2) / n
+    eta_rt = float((Av @ S_inv @ Bv) / (Av @ S_inv @ Av))
 
-    e_nat_mean = float(np.mean(Y - eta_rt * D - beta_h * head))
-    pump_req_gwh = TARGET_BLOCK_GWH / eta_rt
+    r_gmm = e2 - eta_rt * e1
+    mg = (W.T @ r_gmm) / n
+    gg = W * r_gmm[:, None]
+    j_stat = float(n * mg @ np.linalg.inv((gg.T @ gg) / n) @ mg)
+    j_p = float(1.0 - stats.chi2.cdf(j_stat, df=2))
+
+    b_nat = np.linalg.lstsq(X_ctrl, Y - eta_rt * D, rcond=None)[0]
+    X_ref = X_ctrl.copy()
+    X_ref[:, 2] = 0.0
+    e_nat_day = float(SHIFTS_PER_DAY * np.mean(X_ref @ b_nat))
     return {
         "eta_rt": eta_rt,
-        "e_nat_mwh_day": e_nat_mean,
-        "pump_req_gwh": pump_req_gwh,
-        "first_stage_f": f_stat,
+        "e_nat_mwh_day": e_nat_day,
+        "pump_req_gwh": TARGET_BLOCK_GWH / eta_rt,
+        "lewbel_first_stage_f": f_lew,
         "hansen_j_p": j_p,
-        "idle_day_p": float(idle_p),
     }
+
+
+def _ipv_bid_map(xg: np.ndarray, Sx: np.ndarray, N: int) -> np.ndarray:
+    SN = np.maximum(Sx ** (N - 1), 1e-300)
+    dx = np.diff(xg)
+    tail = np.zeros_like(xg)
+    tail[:-1] = np.cumsum((0.5 * (SN[:-1] + SN[1:]) * dx)[::-1])[::-1]
+    return xg + tail / SN
 
 
 def estimate_stage2_clearing(staged_dir: Path) -> dict:
@@ -727,27 +761,41 @@ def estimate_stage2_clearing(staged_dir: Path) -> dict:
     ])
     p_pump_mean = float(np.mean(p_pump))
 
-    u_g = np.linspace(0.004, 0.96, 1200)
-    w15 = float(N_RIVALS_2029) * ((1.0 - u_g) ** (N_RIVALS_2029 - 1))
-    w15_norm = float(np.trapezoid(w15, u_g))
+    u_ecf = np.linspace(0.5, 8.0, 16)
+    emp_ecf: Dict[int, np.ndarray] = {}
+    for N in (3, 4, 5):
+        lB = np.log(auctions[N])
+        diffs = np.concatenate([lB[:, i] - lB[:, j] for i in range(N) for j in range(i + 1, N)])
+        emp_ecf[N] = np.mean(np.cos(np.outer(u_ecf, diffs)), axis=1)
 
-    c_q = {}
-    for n_bid in (3, 4, 5):
-        b_arr = auctions[n_bid].ravel()
-        lb = np.log(b_arr)
-        b_q = np.quantile(b_arr, u_g)
-        kde = stats.gaussian_kde(lb, bw_method=lambda k: 0.75 * k.scotts_factor())
-        g_q = kde(np.log(b_q)) / b_q
-        c_q[n_bid] = b_q - (1.0 - u_g) / ((n_bid - 1) * np.maximum(g_q, 1e-12))
+    def obj(log_sx: float) -> float:
+        sx = math.exp(log_sx)
+        xg = np.exp(np.linspace(-4.5 * sx, 4.5 * sx, 1000))
+        fx = stats.lognorm.pdf(xg, s=sx)
+        Sx = stats.norm.sf(np.log(xg) / sx)
+        err = 0.0
+        for N in (3, 4, 5):
+            lbm = np.log(_ipv_bid_map(xg, Sx, N))
+            cu = np.trapezoid(np.cos(np.outer(u_ecf, lbm)) * fx[None, :], xg, axis=1)
+            su = np.trapezoid(np.sin(np.outer(u_ecf, lbm)) * fx[None, :], xg, axis=1)
+            err += float(np.mean((cu ** 2 + su ** 2 - emp_ecf[N]) ** 2))
+        return err
 
-    c_pool = np.mean([c_q[n] for n in (3, 4, 5)], axis=0)
-    e_c15 = float(np.trapezoid(c_pool * w15, u_g) / w15_norm)
-    med_c = float(np.interp(0.50, u_g, c_pool))
+    sx_hat = math.exp(float(optimize.minimize_scalar(obj, bounds=(math.log(0.08), math.log(0.55)), method="bounded").x))
+    xg = np.exp(np.linspace(-4.5 * sx_hat, 4.5 * sx_hat, 2000))
+    fx = stats.lognorm.pdf(xg, s=sx_hat)
+    Sx = stats.norm.sf(np.log(xg) / sx_hat)
+    ea_hat = float(np.mean([
+        float(np.mean(auctions[N])) / float(np.trapezoid(_ipv_bid_map(xg, Sx, N) * fx, xg))
+        for N in (3, 4, 5)
+    ]))
+    e_c15 = float(ea_hat * np.trapezoid(xg * float(N_RIVALS_2029) * (Sx ** (N_RIVALS_2029 - 1)) * fx, xg))
+    e_rng = float(ea_hat * np.trapezoid(xg * float(N_RIVALS_2029) * ((1.0 - Sx) ** (N_RIVALS_2029 - 1) - Sx ** (N_RIVALS_2029 - 1)) * fx, xg))
     return {
         "e_c15_nok_mwh": e_c15,
         "p_pump_offpeak_nok_mwh": p_pump_mean,
         "m_capture": e_c15 / p_pump_mean,
-        "med_rival_cost_nok_mwh": med_c,
+        "rival_cost_range_nok_mwh": e_rng,
     }
 
 
@@ -865,7 +913,7 @@ def main(argv=None) -> int:
         }
         print(f"RECOMMENDATION: Certify {band} ({block_mw} MW) | ACR_2029 = {acr:.4f} (G1={g1:.4f}, G2={g2:.4f})")
         print(f"  Stage 1: eta_rt = {s1['eta_rt']:.4f} | E_nat = {s1['e_nat_mwh_day']:.1f} MWh/day | Pump req = {s1['pump_req_gwh']:.1f} GWh")
-        print(f"  Stage 2: E[C_(1:5)] = {s2['e_c15_nok_mwh']:.2f} NOK/MWh | P_pump = {s2['p_pump_offpeak_nok_mwh']:.2f} NOK/MWh | M_capture = {s2['m_capture']:.4f}")
+        print(f"  Stage 2: E[C_(1:5)] = {s2['e_c15_nok_mwh']:.2f} NOK/MWh | Spread = {s2['rival_cost_range_nok_mwh']:.1f} NOK/MWh | P_pump = {s2['p_pump_offpeak_nok_mwh']:.2f} NOK/MWh | M_capture = {s2['m_capture']:.4f}")
         print(f"  Stage 3: A_firm = {s3['a_firm']:.4f} | OH_rate = {s3['oh_rate_w29']:.4f} | E[x_W29] = {s3['mean_wear_w29']:.3f}")
 
         if args.json_out:
@@ -873,16 +921,17 @@ def main(argv=None) -> int:
 
         if args.check:
             assert band == EXPECTED_TARGETS["commitment_band"], (band, EXPECTED_TARGETS["commitment_band"])
-            for k, val in (
-                ("s1_eta_rt", s1["eta_rt"]),
-                ("s2_m_capture", s2["m_capture"]),
-                ("s3_a_firm", s3["a_firm"]),
-                ("acr_2029", acr),
-                ("g1_energy_spread_cov", g1),
-                ("g2_firm_capture_yield", g2),
+            for k, val, tol in (
+                ("s1_eta_rt", s1["eta_rt"], 1e-4),
+                ("s2_m_capture", s2["m_capture"], 1e-4),
+                ("s2_rival_cost_range_nok_mwh", s2["rival_cost_range_nok_mwh"], 1e-1),
+                ("s3_a_firm", s3["a_firm"], 1e-4),
+                ("acr_2029", acr, 1e-4),
+                ("g1_energy_spread_cov", g1, 1e-4),
+                ("g2_firm_capture_yield", g2, 1e-4),
             ):
                 ref = float(EXPECTED_TARGETS[k])
-                assert abs(val - ref) <= 1e-4, f"{k}: got {val}, expected {ref}"
+                assert abs(val - ref) <= tol, f"{k}: got {val}, expected {ref}"
             print("CERTIFICATION REBUILD CHECK: PASS")
         return 0
     finally:
@@ -900,6 +949,7 @@ def _write_repro_script(golden_dir: Path, figs: Dict[str, Any]) -> Path:
         "commitment_band": figs["commitment_band"],
         "s1_eta_rt": figs["s1_eta_rt"],
         "s2_m_capture": figs["s2_m_capture"],
+        "s2_rival_cost_range_nok_mwh": figs["s2_rival_cost_range_nok_mwh"],
         "s3_a_firm": figs["s3_a_firm"],
         "acr_2029": figs["acr_2029"],
         "g1_energy_spread_cov": figs["g1_energy_spread_cov"],
@@ -923,45 +973,49 @@ def _write_submission_md(out_root: Path, figs: Dict[str, Any]) -> Path:
     s3d = figs["step3_diagnostics"]
     cs = figs["combined_sensitivity"]
     ct = figs["etl_audit"]["control_totals"]
+    cc = figs["contract_constants"]
     b = figs["bands"]
+    acr_lo, acr_hi = cc["acr_lines"]
+    g1_lo, g1_hi = cc["g1_lines"]
+    g2_lo, g2_hi = cc["g2_lines"]
 
     band = figs["commitment_band"]
     mw = figs["commitment_block_mw"]
 
     md = f"""## Final Recommendation
 
-Certify **{band}** ({mw} MW firm bilateral peak-shaving commitment block) for Nordfjord Kraftsamband AS at Storevatn Pumped-Storage Station for Winter 2028/29. The binding Net Arbitrage Coverage Ratio is **ACR_2029 = {figs['acr_2029']:.4f}**, sitting inside the [1.00, 1.15) {band} corridor ({figs['acr_margin_below_full']:.4f} below the 1.15 COMMIT_FULL threshold and {figs['acr_margin_above_decline']:.4f} above the 1.00 DECLINE_MERCHANT floor). Both diagnostic underwriting gates confirm the same reduced band: **G1_Energy_Spread_Cov = {figs['g1_energy_spread_cov']:.4f}** (corridor 1.35 to 1.66) and **G2_Firm_Capture_Yield = {figs['g2_firm_capture_yield']:.4f}** (corridor 1.30 to 1.58). Committing to 320 MW (COMMIT_FULL) would misprice the Winter 2028/29 contract because mechanical hydraulic efficiency ({figs['s1_eta_rt']:.4f}), Uniform Marginal Clearing peak capture ({figs['s2_m_capture']:.4f}), and escalated-duty firm turbine availability ({figs['s3_a_firm']:.4f}) jointly fall short of the 1.15 hurdle once unmeasured alpine inflow, Pay-As-Bid shading, and dynamic overhaul re-optimization are accounted for.
+Certify **{band}** ({mw} MW firm bilateral peak-shaving commitment block) for Nordfjord Kraftsamband AS at Storevatn Pumped-Storage Station for Winter 2028/29. The binding Net Arbitrage Coverage Ratio is **ACR_2029 = {figs['acr_2029']:.4f}**, sitting inside the [{acr_lo:.2f}, {acr_hi:.2f}) {band} corridor ({figs['acr_margin_below_full']:.4f} below the {acr_hi:.2f} COMMIT_FULL threshold and {figs['acr_margin_above_decline']:.4f} above the {acr_lo:.2f} DECLINE_MERCHANT floor). Both diagnostic underwriting gates confirm the same reduced band: **G1_Energy_Spread_Cov = {figs['g1_energy_spread_cov']:.4f}** (corridor {g1_lo:.2f} to {g1_hi:.2f}) and **G2_Firm_Capture_Yield = {figs['g2_firm_capture_yield']:.4f}** (corridor {g2_lo:.2f} to {g2_hi:.2f}). Locking in 320 MW (COMMIT_FULL) would misprice the Winter 2028/29 contract because mechanical hydraulic efficiency ({figs['s1_eta_rt']:.4f}), Uniform Marginal Clearing peak capture ({figs['s2_m_capture']:.4f}), and escalated-duty firm turbine availability ({figs['s3_a_firm']:.4f}) jointly fall below {acr_hi:.2f} once simultaneous alpine inflow confounding, common-shock auction bid shading, and forward-looking overhaul re-optimization are accounted for.
 
 ## Supplementary Questions
 
 1. **Certified Winter 2028/29 commitment band and coverage ratios:** **{band}** ({mw} MW firm block, 250.0 GWh target delivery volume), with **ACR_2029 = {figs['acr_2029']:.4f}**, **G1_Energy_Spread_Cov = {figs['g1_energy_spread_cov']:.4f}**, and **G2_Firm_Capture_Yield = {figs['g2_firm_capture_yield']:.4f}**. Recorded in `nordfjord_winter2029_commitment_summary.json` (`certified_decision`), `nordfjord_winter2029_coverage_model.xlsx` (`Commitment_Summary` C10:C14), and printed by `nordfjord_psh_winter2029_etl.py`.
-2. **Hydraulic conversion stage driver:** Mechanical-hydraulic round-trip conversion efficiency is **eta_rt = {figs['s1_eta_rt']:.4f}** (band {b['s1_eta_rt'][0]:.4f} to {b['s1_eta_rt'][1]:.4f}), with mean natural alpine catchment inflow **E_nat = {figs['s1_e_nat_mwh_day']:.1f} MWh/day** and gross pumping input required for the 250.0 GWh winter delivery block equal to **{figs['s1_pump_req_gwh']:.1f} GWh**. Carried in `Hydraulic_Efficiency` (C7:C9) and `stage_1_hydraulic_efficiency`.
-3. **Uniform Marginal Clearing market stage driver:** Under Winter 2028/29 Uniform Marginal Clearing against 5 competing thermal/peaker rivals, expected inframarginal clearing price is **E[C_(1:5)] = {figs['s2_e_c15_nok_mwh']:.2f} NOK/MWh** (median competing peaker marginal cost **{figs['s2_med_rival_cost_nok_mwh']:.1f} NOK/MWh**), against a conformed winter off-peak pumping mean of **{figs['s2_p_pump_offpeak_nok_mwh']:.2f} NOK/MWh** over {figs['counts']['n_winter_offpeak_hours']:,} winter hours, yielding **M_capture = {figs['s2_m_capture']:.4f}** (band {b['s2_m_capture'][0]:.4f} to {b['s2_m_capture'][1]:.4f}). Carried in `Uniform_Clearing` (C7:C10) and `stage_2_uniform_clearing`.
+2. **Hydraulic conversion stage driver:** Mechanical-hydraulic round-trip conversion efficiency is **eta_rt = {figs['s1_eta_rt']:.4f}** (band {b['s1_eta_rt'][0]:.4f} to {b['s1_eta_rt'][1]:.4f}), with mean daily natural alpine catchment inflow **E_nat = {figs['s1_e_nat_mwh_day']:.1f} MWh/day** at 420.0 m head and gross pumping input required for the 250.0 GWh winter delivery block equal to **{figs['s1_pump_req_gwh']:.1f} GWh**. Carried in `Hydraulic_Efficiency` (C7:C9) and `stage_1_hydraulic_efficiency`.
+3. **Uniform Marginal Clearing market stage driver:** Under Winter 2028/29 Uniform Marginal Clearing against 5 competing thermal/peaker rivals, expected inframarginal clearing price is **E[C_(1:5)] = {figs['s2_e_c15_nok_mwh']:.2f} NOK/MWh** and expected within-tender five-bidder competing cost spread is **E[C_(5:5) - C_(1:5)] = {figs['s2_rival_cost_range_nok_mwh']:.1f} NOK/MWh**, against a conformed winter off-peak pumping mean of **{figs['s2_p_pump_offpeak_nok_mwh']:.2f} NOK/MWh** over {figs['counts']['n_winter_offpeak_hours']:,} winter hours, yielding **M_capture = {figs['s2_m_capture']:.4f}** (band {b['s2_m_capture'][0]:.4f} to {b['s2_m_capture'][1]:.4f}). Carried in `Uniform_Clearing` (C7:C10) and `stage_2_uniform_clearing`.
 4. **Turbine availability and overhaul stage driver:** Under Winter 2028/29 escalated wear (+1.65 states/month) and 5.4x bilateral outage liquidated-damages exposure at beta = 0.96, optimal forward-looking preventive overhauls rise to **{figs['s3_oh_rate_w29']:.4f}** per unit-month (steady-state mean wear **{figs['s3_mean_wear_w29']:.3f}**, planned overhaul downtime **{s3d['w29_planned_downtime']:.4f}**, forced outage **{s3d['w29_forced_unavail']:.4f}**), yielding **A_firm = {figs['s3_a_firm']:.4f}** (band {b['s3_a_firm'][0]:.4f} to {b['s3_a_firm'][1]:.4f}). Carried in `Overhaul_Availability` (C7:C11) and `stage_3_overhaul_availability`.
-5. **Conformation control totals and out-of-scope archives:** Running `nordfjord_legacy_scada_etl.py` (v{figs['etl_audit']['pipeline_version']}, 6/6 structural checks PASS) yields {ct['station_daily_rows']:,} operating days ({ct['station_total_pump_mwh']:,.2f} MWh pumping, {ct['station_total_net_out_mwh']:,.2f} MWh net output), {ct['statnett_hourly_rows']:,} Statnett NO5 hours, {ct['auction_lot_rows']:,} final auction lots ({ct['auction_unique_events']:,} tenders), {ct['offpeak_hourly_rows']:,} off-peak price hours ({ct['offpeak_winter_hours']:,} winter off-peak), and {ct['turbine_panel_rows']:,} turbine unit-months ({ct['turbine_overhaul_events']} historical overhauls), with {figs['etl_audit']['clock_stats']['oslo_dst_fold_events']} Europe/Oslo DST autumn fold timestamps aligned. Regional bypass flow (`vestland_salmon_bypass_flow_2027.csv`), snowpack transects (`sogn_snowpack_lidar_transects_2027.csv`), and regional grid connection fees (`vestland_grid_tariff_connection_fees_2028.xlsx`) fall outside Term Sheet NK-PSH-2029 scope.
+5. **Conformation control totals and out-of-scope archives:** Running `nordfjord_legacy_scada_etl.py` (v{figs['etl_audit']['pipeline_version']}, 6/6 structural checks PASS) yields {ct['station_shift_rows']:,} 12-hour operating shifts ({ct['station_total_pump_mwh']:,.2f} MWh pumping, {ct['station_total_net_out_mwh']:,.2f} MWh net output), {ct['statnett_hourly_rows']:,} Statnett NO5 hours, {ct['auction_lot_rows']:,} final auction lots ({ct['auction_unique_events']:,} tenders), {ct['offpeak_hourly_rows']:,} off-peak price hours ({ct['offpeak_winter_hours']:,} winter off-peak), and {ct['turbine_panel_rows']:,} turbine unit-months ({ct['turbine_overhaul_events']} historical overhauls), with {figs['etl_audit']['clock_stats']['oslo_dst_fold_events']} Europe/Oslo DST autumn fold timestamps aligned. Sister station Aurland II (`aurland_sister_station_benchmark_2025_2027.csv`), neighboring NO2 clearing (`nordpool_no2_spot_clearing_archive_2025_2027.csv`), snowpack transects (`sogn_snowpack_lidar_transects_2027.csv`), and municipal water concession fees (`vestland_municipal_water_rights_concession_2028.xlsx`) fall outside Term Sheet NK-PSH-2029 Storevatn/NO5 scope.
 
 ## Step-by-Step
 
 ### Independent step 1: Hydraulic round-trip conversion efficiency and alpine inflow balance
 
-1. Run `nordfjord_legacy_scada_etl.py` on the raw Storevatn archive to conform `scada_tunnel_dispatch_envelopes_2025_2027.jsonl` and `statnett_grid_dispatch_telemetry_2025_2027.csv`, removing parent `STATION_COLLECTOR` roll-ups, bridging the 2026-07-01 cumulative-to-interval protocol cutover, converting kW fields to MW, and aligning Europe/Oslo clock folds into {ct['station_daily_rows']:,} operating days ({figs['counts']['n_active_pumping_days']} active pumping days, {figs['counts']['n_idle_days']} zero-pumping idle days) joined to daily averages of {ct['statnett_hourly_rows']:,} hourly Statnett records.
-2. Test exogeneity of active pumping energy `E_pump` in the daily energy-balance equation `Y_t = E_gen,t + Delta_Storage,t` controlling for head deviation around 420.0 m, Bergen rainfall, regional reservoir fill, and calendar month. Weather-controlled OLS yields `eta_rt = {s1d['shortcuts']['weather_ols']:.4f}` (`R^2 = {s1d['r2_ols']:.4f}`, 5-fold CV RMSE {s1d['cv5_rmse_ols_mwh']:.1f} MWh vs 2SLS {s1d['cv5_rmse_2sls_mwh']:.1f} MWh), but the Durbin-Wu-Hausman test (`t = {s1d['hausman_t']:.2f}`) strongly rejects conditional exogeneity because unmeasured synoptic alpine inflow both lowers NO5 prices (lifting pumping) and increases Storevatn inflow.
-3. Instrument daily pumping `E_pump` using daily mean outage derates on the three exogenous submarine HVDC interconnectors in Statnett telemetry (North Sea Link, Skagerrak, NorNed). Verify instrument strength (`first-stage F = {s1d['first_stage_f']:.1f}`), cross-cable overidentification (`Sargan p = {s1d['hansen_j_p']:.4f}`), and zero-pumping idle-day exclusion on aggregate summed HVDC cable derates across the {figs['counts']['n_idle_days']} idle days (`p = {s1d['idle_day_exclusion_p']:.4f}`).
-4. Compute 2SLS on active pumping days to isolate mechanical conversion efficiency, derive mean natural alpine inflow `E_nat` at 420.0 m head, and divide the 250.0 GWh contracted winter turbine block by `eta_rt`.
-**Result:** Hydraulic round-trip conversion efficiency **eta_rt = {figs['s1_eta_rt']:.4f}** (band {b['s1_eta_rt'][0]:.4f} to {b['s1_eta_rt'][1]:.4f}), mean natural alpine inflow **{figs['s1_e_nat_mwh_day']:.1f} MWh/day** (band {b['s1_e_nat_mwh_day'][0]:.1f} to {b['s1_e_nat_mwh_day'][1]:.1f}), and gross pumping requirement **{figs['s1_pump_req_gwh']:.1f} GWh** (band {b['s1_pump_req_gwh'][0]:.1f} to {b['s1_pump_req_gwh'][1]:.1f}).
+1. Run `nordfjord_legacy_scada_etl.py` on the raw Storevatn archive to conform `scada_tunnel_dispatch_envelopes_2025_2027.jsonl` and `statnett_grid_dispatch_telemetry_2025_2027.csv`, removing parent `STATION_COLLECTOR` roll-ups, bridging the 2026-07-01 cumulative-to-interval protocol cutover, converting kW fields to MW, and aligning Europe/Oslo clock folds into {ct['station_shift_rows']:,} active 12-hour shifts (`S1_NIGHT`/`S2_DAY`, minimum shift pumping {figs['counts']['min_shift_pump_mwh']:.1f} MWh) joined by `(operating_date, shift_code)` to {ct['statnett_hourly_rows']:,} hourly Statnett records.
+2. Aggregate the 12 hourly Statnett telemetry readings inside each shift into mean Bergen rainfall, mean reservoir fill, and intraday dispersion (sample SD) across the three NO5 grid-volatility channels (`wind_imbalance_mw`, `intertie_flow_ramp_mw`, `no5_continental_spread_delta_nok`). Weather/shift/head/month-controlled OLS achieves `R^2 = {s1d['r2_ols']:.4f}` (unshuffled 5-fold CV RMSE {s1d['cv5_rmse_ols_mwh']:.1f} vs Lewbel 2-step GMM {s1d['cv5_rmse_lewbel_mwh']:.1f} MWh/shift) while returning `eta_rt = {s1d['shortcuts']['weather_ols']:.4f}`, and standard linear 2SLS fails weak-instrument tests (`F_sd = {s1d['linear_iv_f_sd']:.2f}`, `F_mean = {s1d['linear_iv_f_mean']:.2f}`) because volatility channels have zero linear mean shift on pumping. Yet squared OLS residuals correlate sharply with the composite normalized grid-volatility index `sum (SD_k / mean(SD_k))^2` (`r = {s1d['bp_ols_r']:.4f}`, `p = {s1d['bp_ols_p']:.2e}`; 3-df Breusch-Pagan `LM = {s1d['bp3_ols_lm']:.2f}` on shift variances), proving simultaneous alpine inflow endogeneity.
+3. Apply Lewbel (2012) second-moment heteroskedasticity identification: partial out shift, head, precipitation, reservoir fill, and month controls via Frisch-Waugh-Lovell, construct generated instruments `W_k = (Z_sq_t_k) * e1_t` from demeaned shift variances `SD_k^2` (equivalently mean-normalized squared SDs `(SD_k / mean(SD_k))^2`), verify strong first-stage relevance (`F_lewbel = {s1d['lewbel_first_stage_f']:.1f}`), overidentification (`Hansen J p = {s1d['hansen_j_p']:.4f}`), and structural squared-residual homoskedasticity (`r = {s1d['bp_gmm_r']:.4f}`, `p = {s1d['bp_gmm_p']:.4f}`; 3-df BP `p = {s1d['bp3_gmm_p']:.4f}`), and estimate 2-step efficient GMM.
+4. Recover mean daily natural alpine inflow `E_nat` at 420.0 m reference head (`2 x` mean shift residual balance) and divide the 250.0 GWh winter delivery block by `eta_rt`.
+**Result:** Hydraulic round-trip conversion efficiency **eta_rt = {figs['s1_eta_rt']:.4f}** (band {b['s1_eta_rt'][0]:.4f} to {b['s1_eta_rt'][1]:.4f}), mean daily natural alpine inflow **{figs['s1_e_nat_mwh_day']:.1f} MWh/day** (band {b['s1_e_nat_mwh_day'][0]:.1f} to {b['s1_e_nat_mwh_day'][1]:.1f}), and gross pumping requirement **{figs['s1_pump_req_gwh']:.1f} GWh** (band {b['s1_pump_req_gwh'][0]:.1f} to {b['s1_pump_req_gwh'][1]:.1f}).
 
-### Independent step 2: Winter 2028/29 Uniform Marginal Clearing price and peak-to-pump capture ratio
+### Independent step 2: Winter 2028/29 Uniform Marginal Clearing price, cost spread, and capture ratio
 
-1. Conform `nordpool_no5_settlement_ledger_2025_2027.json`, `nordpool_no5_offpeak_pumping_prices_2025_2027.csv`, and `ecb_eur_nok_fx_reference_2025_2027.csv` via the station ETL, retaining only `ACTIVE` `D+14_FINAL` `BIDDER_LOT` entries ({ct['auction_unique_events']:,} auctions, {ct['auction_lot_rows']:,} lots across 1,200 tenders each for N = 3, 4, and 5) and translating EUR-denominated prices to NOK/MWh using daily ECB FX rates, yielding a winter off-peak pumping mean of **{figs['s2_p_pump_offpeak_nok_mwh']:.2f} NOK/MWh** across {ct['offpeak_winter_hours']:,} flagged winter off-peak hours (`is_winter_offpeak = 1`).
-2. Compare submitted bid distributions across bidder counts N = 3 (mean winning bid {s2d['auctions_by_n']['n3']['mean_winning_bid_nok_mwh']:.2f} NOK/MWh) versus N = 5 (mean winning bid {s2d['auctions_by_n']['n5']['mean_winning_bid_nok_mwh']:.2f} NOK/MWh). A two-sample Kolmogorov-Smirnov test between N = 3 and N = 5 raw bids rejects equality (`D = {s2d['ks_raw_n3_vs_n5_d']:.4f}`, `p = {s2d['ks_raw_n3_vs_n5_p']:.2e}`), demonstrating first-price Pay-As-Bid equilibrium shading above underlying marginal cost.
-3. Apply nonparametric Guerre-Perrigne-Vuong inversion separately by N in {{3, 4, 5}} using an undersmoothed log-space Gaussian kernel density (`0.75 * Scott`) over interior trimmed quantiles (`0.08` to `0.88` for KS invariance, `0.004` to `0.96` for quadrature) to map observed bid quantiles `b(u)` onto private thermal/peaker marginal costs `c(u) = b(u) - (1 - u) / ((N - 1) * g_B(b(u)))`. Confirm that recovered interior pseudo-costs collapse onto one bidder-count-invariant cost distribution (`KS D = {s2d['ks_gpv_n3_vs_n5_d']:.4f}`, `p = {s2d['ks_gpv_n3_vs_n5_p']:.4f}`).
-4. Pool the recovered marginal-cost quantile curve across N = 3, 4, and 5, integrate the first-order statistic density `5 * (1 - u)^4` to obtain the Winter 2028/29 Uniform Marginal Clearing price `E[C_(1:5)]` paid to inframarginal Storevatn, and divide by the winter off-peak pumping mean.
-**Result:** Expected Uniform Marginal Clearing price **E[C_(1:5)] = {figs['s2_e_c15_nok_mwh']:.2f} NOK/MWh** (band {b['s2_e_c15_nok_mwh'][0]:.1f} to {b['s2_e_c15_nok_mwh'][1]:.1f}), median competing peaker marginal cost **{figs['s2_med_rival_cost_nok_mwh']:.1f} NOK/MWh** (band {b['s2_med_rival_cost_nok_mwh'][0]:.1f} to {b['s2_med_rival_cost_nok_mwh'][1]:.1f}), and capture ratio **M_capture = {figs['s2_m_capture']:.4f}** (band {b['s2_m_capture'][0]:.4f} to {b['s2_m_capture'][1]:.4f}).
+1. Conform `nordpool_no5_settlement_ledger_2025_2027.json`, `nordpool_no5_offpeak_pumping_prices_2025_2027.csv`, and `ecb_eur_nok_fx_reference_2025_2027.csv` via the station ETL, retaining only `ACTIVE` `D+14_FINAL` `BIDDER_LOT` entries ({ct['auction_unique_events']:,} auctions, {ct['auction_lot_rows']:,} lots across 1,200 tenders each for N = 3, 4, and 5) and translating EUR prices via daily ECB FX rates, yielding a winter off-peak pumping mean of **{figs['s2_p_pump_offpeak_nok_mwh']:.2f} NOK/MWh** across {ct['offpeak_winter_hours']:,} flagged winter off-peak hours (`is_winter_offpeak = 1`).
+2. Test bidder independence within historical Pay-As-Bid tenders: pairwise within-auction log-bid correlation is **r = {s2d['within_auction_log_bid_corr']:.4f}** (`p = {s2d['within_auction_log_bid_p']:.2e}`), showing that competing thermal/peaker costs carry a large multiplicative common daily fuel/balancing shock `A_t` alongside private plant efficiency `X_{{i,t}}` (`C_{{i,t}} = A_t * X_{{i,t}}`, `B_{{i,t}} = A_t * b_N(X_{{i,t}})`). This refutes both raw N = 5 Pay-As-Bid winning bids ({s2d['shortcuts']['n5_pab_win_price']:.2f} NOK/MWh) and pooled symmetric i.i.d. first-price LogNormal IPV inversion matching total log-bid variance ({s2d['shortcuts']['iid_ipv_r218_price']:.2f} NOK/MWh, which mistakes `Var(log A_t)` for private dispersion and inflates the 5-bidder cost spread to {s2d['shortcuts']['iid_ipv_r218_range']:.1f} NOK/MWh).
+3. Separate the common auction shock `A_t` from private plant efficiency `X_{{i,t}}` via Krasnokutskaya (2011) / Kotlarski (1967) pairwise log-bid-difference Empirical Characteristic Function deconvolution (`log B_{{i,t}} - log B_{{j,t}} = log b_N(X_{{i,t}}) - log b_N(X_{{j,t}})`, algebraically invariant to `A_t`), matching the exact equilibrium first-price bid map `b_N(x)` jointly across `N in {{3, 4, 5}}`. Verify that implied common-shock mean `E[A]` matches across `N = 3, 4, 5` within {s2d['cross_n_ea_rel_spread_pct']:.2f}%.
+4. Integrate the Winter 2028/29 5-bidder Uniform Marginal Clearing expectation `E[C_(1:5)] = E[A] * E[X_(1:5)]` and within-tender 5-bidder cost spread `E[C_(5:5) - C_(1:5)] = E[A] * E[X_(5:5) - X_(1:5)]`, and divide `E[C_(1:5)]` by the winter off-peak pumping mean.
+**Result:** Expected Uniform Marginal Clearing price **E[C_(1:5)] = {figs['s2_e_c15_nok_mwh']:.2f} NOK/MWh** (band {b['s2_e_c15_nok_mwh'][0]:.1f} to {b['s2_e_c15_nok_mwh'][1]:.1f}), expected 5-bidder cost spread **E[C_(5:5) - C_(1:5)] = {figs['s2_rival_cost_range_nok_mwh']:.1f} NOK/MWh** (band {b['s2_rival_cost_range_nok_mwh'][0]:.1f} to {b['s2_rival_cost_range_nok_mwh'][1]:.1f}), and capture ratio **M_capture = {figs['s2_m_capture']:.4f}** (band {b['s2_m_capture'][0]:.4f} to {b['s2_m_capture'][1]:.4f}).
 
 ### Independent step 3: Winter 2028/29 firm turbine availability and preventive overhaul equilibrium
 
 1. Conform `governor_event_streams_2025_2027.jsonl` joined to `turbine_outage_historian_2025_2027.sqlite` via the station ETL, excluding parent `CASCADE_GROUP` summaries and superseded revisions to obtain {ct['turbine_panel_rows']:,} unit-months across 24 reversible Francis units (12 `LOW_HEAD` units with mean monthly wear increment {s3d['mean_dx_slow']:.4f} and 12 `HIGH_HEAD` units with mean monthly wear increment {s3d['mean_dx_fast']:.4f}, totaling {ct['turbine_overhaul_events']} historical overhauls).
-2. Compare preventive overhaul rates across `LOW_HEAD` versus `HIGH_HEAD` units at identical wear states `x in {{6..10}}` ({s3d['oh_rate_low_head_x6_10']:.4f} vs {s3d['oh_rate_high_head_x6_10']:.4f}) and test dynamic continuation against a myopic (`beta = 0`) choice specification (`2 * DeltaLL = {s3d['lrt_vs_myopic_2dll']:.2f}`), establishing that overhaul scheduling responds to forward-looking Bellman continuation values rather than static wear thresholds.
+2. Compare preventive overhaul rates across `LOW_HEAD` versus `HIGH_HEAD` units at identical wear states `x in {{6..10}}` ({s3d['oh_rate_low_head_x6_10']:.4f} vs {s3d['oh_rate_high_head_x6_10']:.4f}) and test dynamic continuation against a myopic (`beta = 0`) choice specification (`2 * DeltaLL = {s3d['lrt_vs_myopic_2dll']:.2f}`), establishing that overhaul scheduling responds to forward-looking Bellman continuation values calibrated to Nordfjord's actual 350-month fleet practice rather than static thresholds or physical downtime hours alone.
 3. Estimate structural wear-outage disutility and preventive overhaul cost jointly across both cascades via Rust nested fixed-point Logit Bellman MLE at the filed discount factor `beta = 0.96` (`lambda_hist = 1.0`, start-of-month reset `x_{{t+1}} = 0 + dx`, baseline `x = 0` normalized to zero incremental penalty), recovering `theta_1 = {s3d['theta1_nfxp']:.4f}` and `RC = {s3d['rc_nfxp']:.4f}`.
 4. Solve the Winter 2028/29 Bellman fixed point using the filed four-step peak-shaving wear distribution `(0.10, 0.35, 0.35, 0.20)` (`E[dx] = 1.65/month`) and contractual outage penalty multiplier `lambda_W29 = 5.4`, compute the stationary Markov wear distribution `pi(x)`, and evaluate firm availability `A_firm = 1 - 0.76 * OH_rate - E[(1 - p(x)) * (0.004 + 0.003 * x)]`.
 **Result:** Winter 2028/29 firm turbine availability **A_firm = {figs['s3_a_firm']:.4f}** (band {b['s3_a_firm'][0]:.4f} to {b['s3_a_firm'][1]:.4f}), equilibrium monthly overhaul rate **{figs['s3_oh_rate_w29']:.4f}** (band {b['s3_oh_rate_w29'][0]:.4f} to {b['s3_oh_rate_w29'][1]:.4f}), and steady-state mean wear state **{figs['s3_mean_wear_w29']:.3f}** (band {b['s3_mean_wear_w29'][0]:.3f} to {b['s3_mean_wear_w29'][1]:.3f}).
@@ -969,25 +1023,25 @@ Certify **{band}** ({mw} MW firm bilateral peak-shaving commitment block) for No
 ### Combine
 
 Multiply the three independent stage estimates under Term Sheet NK-PSH-2029 Section 3.1:
-- **G1_Energy_Spread_Cov** = `eta_rt * M_capture` = `{figs['s1_eta_rt']:.4f} * {figs['s2_m_capture']:.4f}` = **{figs['g1_energy_spread_cov']:.4f}** (inside [1.35, 1.66)).
-- **G2_Firm_Capture_Yield** = `M_capture * A_firm` = `{figs['s2_m_capture']:.4f} * {figs['s3_a_firm']:.4f}` = **{figs['g2_firm_capture_yield']:.4f}** (inside [1.30, 1.58)).
-- **ACR_2029** = `eta_rt * M_capture * A_firm` = `{figs['s1_eta_rt']:.4f} * {figs['s2_m_capture']:.4f} * {figs['s3_a_firm']:.4f}` = **{figs['acr_2029']:.4f}** (inside [1.00, 1.15), certifying **{band}**, {mw} MW).
+- **G1_Energy_Spread_Cov** = `eta_rt * M_capture` = `{figs['s1_eta_rt']:.4f} * {figs['s2_m_capture']:.4f}` = **{figs['g1_energy_spread_cov']:.4f}** (inside [{g1_lo:.2f}, {g1_hi:.2f})).
+- **G2_Firm_Capture_Yield** = `M_capture * A_firm` = `{figs['s2_m_capture']:.4f} * {figs['s3_a_firm']:.4f}` = **{figs['g2_firm_capture_yield']:.4f}** (inside [{g2_lo:.2f}, {g2_hi:.2f})).
+- **ACR_2029** = `eta_rt * M_capture * A_firm` = `{figs['s1_eta_rt']:.4f} * {figs['s2_m_capture']:.4f} * {figs['s3_a_firm']:.4f}` = **{figs['acr_2029']:.4f}** (inside [{acr_lo:.2f}, {acr_hi:.2f}), certifying **{band}**, {mw} MW).
 
 ## Alternative Answers / Paths
 
 ### Valid routes
 
-1. **LIML / Fuller-1 / 2-Step GMM on the 3-cable HVDC instrument set:** Replacing 2SLS with LIML (`eta_rt = {s1d['variants']['v_liml']:.4f}`), Fuller-1 modified LIML (`{s1d['variants']['v_fuller1']:.4f}`), or heteroskedasticity-robust 2-step GMM (`{s1d['variants']['v_gmm2step']:.4f}`) yields virtually identical hydraulic efficiency and certifies **{band}** (`ACR_2029` within {cs['acr_min']:.4f} to {cs['acr_max']:.4f}).
-2. **Control-function (2SRI) or no-weather 2SLS:** Adding quadratic head curvature in a two-stage control function (`eta_rt = {s1d['variants']['v_control_fn']:.4f}`) or dropping noisy Bergen weather controls from 2SLS (`{s1d['variants']['v_2sls_no_weather']:.4f}`) preserves both efficiency and **{band}**.
-3. **Alternative nonparametric GPV kernels and weighting:** Using Silverman Gaussian log-KDE (`M_capture = {s2d['variants']['v_silverman_gpv']:.4f}`, `E[C_(1:5)] = {s2d['variants_ec15']['v_silverman_gpv']:.2f}`), compact Epanechnikov log-KDE (`{s2d['variants']['v_epan_gpv']:.4f}`), or bid-count-weighted log-KDE (`{s2d['variants']['v_weighted_logkde']:.4f}`) keeps `ACR_2029` squarely in [1.00, 1.15) (**{band}**).
-4. **Parametric GPV cost-distribution fits:** Fitting LogNormal (`M_capture = {s2d['variants']['v_gpv_lognorm']:.4f}`, `E[C_(1:5)] = {s2d['variants_ec15']['v_gpv_lognorm']:.2f}`) or Gamma (`{s2d['variants']['v_gpv_gamma']:.4f}`) distributions to the inverted interior cost quantiles yields the same **{band}** call.
+1. **Alternative Lewbel 2SLS scalings (squared SD, linear SD, or hourly MAD):** Using 2SLS on squared shift SDs (`eta_rt = {s1d['variants']['v_lewbel_2sls']:.4f}`), unsquared linear shift SDs (`{s1d['variants']['v_lewbel_linz']:.4f}`), or hourly MAD dispersion (`{s1d['variants']['v_lewbel_mad']:.4f}`) remains tightly inside the Step 1 band and certifies **{band}** (`ACR_2029` within {cs['acr_min']:.4f} to {cs['acr_max']:.4f}).
+2. **Rigobon (2003) tercile regime IV or Heteroskedastic Bivariate Gaussian MLE:** Splitting shifts into high- vs low-volatility terciles (`eta_rt = {s1d['variants']['v_rigobon_regime']:.4f}`) or maximizing the full heteroskedastic bivariate Gaussian likelihood (`{s1d['variants']['v_hetero_mle']:.4f}`) preserves both efficiency and **{band}**.
+3. **Pairwise log-bid-difference variance deconvolution across right-skewed cost families:** Matching unbiased within-auction log-bid variance under LogNormal (`M_capture = {s2d['variants']['v_pair_var_ln']:.4f}`, `E[C_(1:5)] = {s2d['variants_ec15']['v_pair_var_ln']:.2f}`), Gamma (`{s2d['variants']['v_pair_var_gam']:.4f}`, `{s2d['variants_ec15']['v_pair_var_gam']:.2f}`), or Inverse-Gaussian (`{s2d['variants']['v_pair_var_ig']:.4f}`, `{s2d['variants_ec15']['v_pair_var_ig']:.2f}`) private-cost laws keeps `ACR_2029` strictly inside [{acr_lo:.2f}, {acr_hi:.2f}) (**{band}**).
+4. **Pairwise-ECF Gamma or Adaptive Gauss-Hermite Random-Effects MLE:** Fitting Pairwise-ECF Gamma (`M_capture = {s2d['variants']['v_pair_ecf_gam']:.4f}`) or integrating out `log A_t` by adaptive Gauss-Hermite quadrature RE-MLE (`M_capture = {s2d['variants']['v_re_mle_ln']:.4f}`, `E[C_(1:5)] = {s2d['variants_ec15']['v_re_mle_ln']:.2f}`) yields the same **{band}** call.
 5. **Gaussian Probit DDC or Hotz-Miller CCP inversion:** Replacing Type-I EV Logit NFXP with Gaussian Probit Bellman MLE (`A_firm = {s3d['variants']['v_probit_ddc']:.4f}`) or two-step Hotz-Miller matrix-inversion CCP (`{s3d['variants']['v_hotz_miller_ccp']:.4f}`) produces tight agreement and certifies **{band}**.
-6. **Empirical-transition NFXP, Minimum-Distance Bellman, or beta = 0.95 sensitivity:** Using state-by-state empirical transitions (`A_firm = {s3d['variants']['v_emp_p_nfxp']:.4f}`), Chamberlain weighted minimum-distance Bellman (`{s3d['variants']['v_bellman_md']:.4f}`), or discount-factor sensitivity at `beta = 0.95` (`{s3d['variants']['v_nfxp_beta95']:.4f}`) holds **{band}** across all combinations (`ACR_2029` span {cs['acr_min']:.4f} to {cs['acr_max']:.4f}).
+6. **Empirical-transition NFXP, Minimum-Distance Bellman, or discount-factor sensitivity:** Using state-by-state empirical transitions (`A_firm = {s3d['variants']['v_emp_p_nfxp']:.4f}`), Chamberlain weighted minimum-distance Bellman (`{s3d['variants']['v_bellman_md']:.4f}`), or discount-factor sensitivity at `beta = {s3d['beta_sensitivity']:.2f}` (`{s3d['variants']['v_nfxp_beta95']:.4f}`) holds **{band}** across all valid model specifications (`ACR_2029` span {cs['acr_min']:.4f} to {cs['acr_max']:.4f}).
 
 ### Tempting wrong approaches
 
-1. **Standard predictive regression, empirical N=5 Pay-As-Bid mean, and fixed-policy Markov availability:** Fitting weather-controlled OLS/GAM (`eta_rt = {s1d['shortcuts']['weather_ols']:.4f}`), pricing Uniform Marginal Clearing from the historical N=5 Pay-As-Bid winning bid mean (`{s2d['shortcuts']['n5_pab_win_price']:.2f} NOK/MWh`, `M_capture = {s2d['shortcuts']['n5_pab_win_mcap']:.4f}`), and running a fixed high-head logistic overhaul policy on Winter 2028/29 wear (`A_firm = {s3d['shortcuts']['fixed_policy_high_head']:.4f}`) compounds upward bias to **ACR_2029 = {cs['routes']['rigorous_standard']['acr']:.4f}** and wrongly certifies **COMMIT_FULL** (320 MW). Ruled out by three internal data checks: Durbin-Wu-Hausman (`t = {s1d['hausman_t']:.2f}`) with HVDC overidentification (`Sargan p = {s1d['hansen_j_p']:.4f}`) rules out OLS; cross-N bid shift (`KS p = {s2d['ks_raw_n3_vs_n5_p']:.2e}`) collapsing onto one cost law after GPV inversion (`p = {s2d['ks_gpv_n3_vs_n5_p']:.4f}`) rules out unadjusted Pay-As-Bid prices; and slow-vs-fast identical-wear divergence (`2 * DeltaLL = {s3d['lrt_vs_myopic_2dll']:.2f}`) rules out static overhaul policies.
-2. **Myopic (beta = 0) overhaul penalty scaling:** Scaling a static myopic logit wear coefficient directly by `lambda_W29 = 5.4` without dynamic continuation values over-triggers preventive overhauls and collapses firm availability to **A_firm = {s3d['shortcuts']['myopic_beta0']:.4f}**, dragging **ACR_2029 = {cs['routes']['myopic_step3_only']['acr']:.4f}** below 1.00 and wrongly certifying **DECLINE_MERCHANT** (0 MW). Ruled out by the dynamic-vs-myopic likelihood-ratio data check (`2 * DeltaLL = {s3d['lrt_vs_myopic_2dll']:.2f}`) and Term Sheet NK-PSH-2029 Section 2.3 pinning forward-looking optimization at `beta = 0.96`.
+1. **Standard predictive OLS, empirical N=5 Pay-As-Bid mean, and fixed-policy Markov availability:** Fitting weather-controlled OLS/GAM (`eta_rt = {s1d['shortcuts']['weather_ols']:.4f}` after linear 2SLS fails weak-IV), pricing Uniform Marginal Clearing from the historical N=5 Pay-As-Bid winning bid mean (`{s2d['shortcuts']['n5_pab_win_price']:.2f} NOK/MWh`, `M_capture = {s2d['shortcuts']['n5_pab_win_mcap']:.4f}`), and running a fixed high-head logistic overhaul policy on Winter 2028/29 wear (`A_firm = {s3d['shortcuts']['fixed_policy_high_head']:.4f}`) compounds upward bias to **ACR_2029 = {cs['routes']['rigorous_standard']['acr']:.4f}** and wrongly certifies **COMMIT_FULL** (320 MW). Ruled out by three internal data checks: OLS squared-residual heteroskedasticity against composite volatility (`r = {s1d['bp_ols_r']:.4f}`, `p = {s1d['bp_ols_p']:.2e}`; 3-df BP `LM = {s1d['bp3_ols_lm']:.2f}`) versus Lewbel structural homoskedasticity (`r = {s1d['bp_gmm_r']:.4f}`, `p = {s1d['bp_gmm_p']:.4f}`; 3-df BP `p = {s1d['bp3_gmm_p']:.4f}`), cross-N Pay-As-Bid shading shift, and slow-vs-fast identical-wear divergence (`2 * DeltaLL = {s3d['lrt_vs_myopic_2dll']:.2f}`); similarly, a deterministic physical-downtime DP ignores Nordfjord's actual 350-month fleet practice pinned in Term Sheet Section 2.3.
+2. **Textbook symmetric i.i.d. IPV auction inversion ignoring common shocks or myopic (beta = 0) overhaul scaling:** Applying pooled symmetric i.i.d. first-price LogNormal IPV inversion matching total log-bid variance without separating `A_t` mistakes cross-auction fuel/balancing variance for private cost dispersion, crashing clearing price to **{s2d['shortcuts']['iid_ipv_r218_price']:.2f} NOK/MWh** (`M_capture = {s2d['shortcuts']['iid_ipv_r218_mcap']:.4f}`, dragging **ACR_2029 = {cs['routes']['iid_ipv_step2_only']['acr']:.4f}** into **DECLINE_MERCHANT**) and inflating the 5-bidder cost spread to **{s2d['shortcuts']['iid_ipv_r218_range']:.1f} NOK/MWh**; likewise, scaling a static myopic logit wear coefficient directly by `lambda_W29 = 5.4` collapses availability to **A_firm = {s3d['shortcuts']['myopic_beta0']:.4f}** (`ACR_2029 = {cs['routes']['myopic_step3_only']['acr']:.4f}`, **DECLINE_MERCHANT**). Both are ruled out by within-auction log-bid correlation (`r = {s2d['within_auction_log_bid_corr']:.4f}`, `p = {s2d['within_auction_log_bid_p']:.2e}`), the dynamic-vs-myopic likelihood-ratio check (`2 * DeltaLL = {s3d['lrt_vs_myopic_2dll']:.2f}`), and Term Sheet NK-PSH-2029 Sections 2.2 and 2.3.
 """
 
     out = out_root / "submission.md"

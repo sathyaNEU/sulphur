@@ -7,7 +7,7 @@
       "share": 25.0
     },
     "S2": {
-      "title": "Winter 2028/29 Uniform Marginal Clearing price and capture ratio",
+      "title": "Winter 2028/29 Uniform Marginal Clearing price, cost spread, and capture ratio",
       "hard": true,
       "share": 25.0
     },
@@ -22,21 +22,21 @@
       "id": "R1",
       "name": "Conformed multi-stream operating tables",
       "graded_as": "Instruction following",
-      "figure": "etl_station_daily_rows",
+      "figure": "etl_station_shift_rows",
       "depends": [],
-      "golden": 1080,
+      "golden": 2160,
       "band": [
-        1080,
-        1080
+        2160,
+        2160
       ],
       "passes": {
         "quick": {
-          "value": 2160,
+          "value": 4320,
           "grade": "missed",
           "why": "Unconformed read double-counts parent collector envelopes"
         },
-        "careful": 1080,
-        "thorough": 1080
+        "careful": 2160,
+        "thorough": 2160
       }
     },
     {
@@ -51,15 +51,15 @@
       "precedent": [
         "L114"
       ],
-      "golden": 0.73821,
+      "golden": 0.748744,
       "band": [
-        0.712373,
-        0.764048
+        0.722538,
+        0.77495
       ],
       "passes": {
-        "quick": 1.053468,
-        "careful": 0.880011,
-        "thorough": 0.73821
+        "quick": 0.831793,
+        "careful": 0.899191,
+        "thorough": 0.748744
       }
     },
     {
@@ -75,15 +75,15 @@
         "L151",
         "L09"
       ],
-      "golden": 2.044659,
+      "golden": 2.098561,
       "band": [
-        1.973096,
-        2.116222
+        2.025111,
+        2.172011
       ],
       "passes": {
-        "quick": 2.840157,
-        "careful": 2.590374,
-        "thorough": 2.044659
+        "quick": 2.603479,
+        "careful": 2.471978,
+        "thorough": 2.098561
       }
     },
     {
@@ -96,17 +96,18 @@
         "R1"
       ],
       "precedent": [
+        "L155",
         "N25"
       ],
-      "golden": 0.716329,
+      "golden": 0.714325,
       "band": [
-        0.691258,
-        0.741401
+        0.689324,
+        0.739326
       ],
       "passes": {
-        "quick": 0.902095,
+        "quick": 0.901446,
         "careful": 0.848787,
-        "thorough": 0.716329
+        "thorough": 0.714325
       }
     },
     {
@@ -132,19 +133,19 @@
   ],
   "hints": [
     {
-      "sentence": "Isolate hydraulic round-trip efficiency from simultaneous alpine inflow via HVDC interconnector derates",
+      "sentence": "Isolate hydraulic round-trip efficiency from simultaneous alpine inflow via heteroskedasticity-based second-moment IV on Statnett intraday grid-volatility channels",
       "rescues": [
         "R2"
       ]
     },
     {
-      "sentence": "Invert Pay-As-Bid shading across bidder counts to recover underlying thermal marginal costs for Uniform Marginal Clearing",
+      "sentence": "Deconvolve common auction fuel shocks from private bidder costs via pairwise log-bid differences or random-effects MLE before inverting Pay-As-Bid shading",
       "rescues": [
         "R3"
       ]
     },
     {
-      "sentence": "Re-optimize forward-looking preventive overhaul policy under Winter 2028/29 wear and outage penalties",
+      "sentence": "Re-optimize forward-looking preventive overhaul policy under Winter 2028/29 wear and outage penalties calibrated to Nordfjord's 350-month fleet practice",
       "rescues": [
         "R4"
       ]
@@ -152,7 +153,7 @@
   ],
   "routes": [
     {
-      "name": "Golden (2SLS + GPV LogKDE + Rust Logit NFXP)",
+      "name": "Golden (Lewbel 2-step GMM + Krasnokutskaya Pairwise-ECF + Rust Logit NFXP)",
       "answer": "COMMIT_REDUCED",
       "golden": true
     },
@@ -161,19 +162,19 @@
       "answer": "COMMIT_FULL"
     },
     {
-      "name": "Calibrated shortcuts (Dry-winter OLS + 1/N linear + Wear-speed logit)",
-      "answer": "COMMIT_FULL"
-    },
-    {
-      "name": "Cutoff shortcuts (Dry-winter OLS + N=5 B_(1:5) + High-head Markov)",
-      "answer": "COMMIT_FULL"
-    },
-    {
-      "name": "Over-corrected / Myopic (Over-corrected S1/S2 + beta=0 myopic S3)",
+      "name": "Calibrated shortcuts (Q4 high-vol OLS + Textbook i.i.d. IPV R222 + Myopic beta=0)",
       "answer": "DECLINE_MERCHANT"
     },
     {
-      "name": "Quick direct (Raw bus ratio + Pooled PAB win + Historical availability)",
+      "name": "Cutoff shortcuts (Q4 high-vol OLS + N=5 B_(1:5) + High-head Markov)",
+      "answer": "COMMIT_FULL"
+    },
+    {
+      "name": "Over-corrected / Myopic (Over-corrected S1 + i.i.d. IPV S2 + beta=0 myopic S3)",
+      "answer": "DECLINE_MERCHANT"
+    },
+    {
+      "name": "Quick direct (Raw energy ratio + Pooled PAB win + Historical availability)",
       "answer": "COMMIT_FULL"
     }
   ],
@@ -181,27 +182,27 @@
     "kind": "set",
     "golden_family": [
       {
-        "name": "2SLS + LogKDE GPV + Logit NFXP (Golden)",
+        "name": "Lewbel GMM + Pairwise-ECF LogNormal + Logit NFXP (Golden)",
         "answer": "COMMIT_REDUCED"
       },
       {
-        "name": "LIML + Silverman GPV + Probit DDC",
+        "name": "Lewbel 2SLS (Z^2) + Pairwise-Var LogNormal + Probit DDC",
         "answer": "COMMIT_REDUCED"
       },
       {
-        "name": "Fuller-1 + Epanechnikov GPV + Hotz-Miller CCP",
+        "name": "Lewbel 2SLS (linear Z) + Pairwise-Var Gamma + Hotz-Miller CCP",
         "answer": "COMMIT_REDUCED"
       },
       {
-        "name": "2-Step GMM + Bid-Weighted GPV + Beta-0.95 NFXP",
+        "name": "Lewbel 2SLS (MAD) + Pairwise-Var InvGauss + Beta-0.95 NFXP",
         "answer": "COMMIT_REDUCED"
       },
       {
-        "name": "2SRI Control Function + LogNormal GPV + Empirical-P NFXP",
+        "name": "Rigobon Tercile IV + Pairwise-ECF Gamma + Empirical-P NFXP",
         "answer": "COMMIT_REDUCED"
       },
       {
-        "name": "No-Weather 2SLS + Gamma GPV + Min-Distance Bellman",
+        "name": "Heteroskedastic MLE + Gauss-Hermite RE-MLE + Min-Distance Bellman",
         "answer": "COMMIT_REDUCED"
       }
     ],
@@ -211,12 +212,16 @@
         "answer": "COMMIT_FULL"
       },
       {
-        "name": "Calibrated shortcuts",
-        "answer": "COMMIT_FULL"
+        "name": "Calibrated shortcuts (Q4 OLS + i.i.d. IPV + Myopic)",
+        "answer": "DECLINE_MERCHANT"
       },
       {
         "name": "Direct historical averages",
         "answer": "COMMIT_FULL"
+      },
+      {
+        "name": "Textbook i.i.d. IPV R222 Step 2 only",
+        "answer": "DECLINE_MERCHANT"
       },
       {
         "name": "Myopic Step 3 overhaul scaling",
@@ -285,7 +290,7 @@
     "judgments": [
       {
         "id": "J1",
-        "name": "Overidentified HVDC 2SLS/GMM for eta_rt",
+        "name": "Lewbel/Rigobon heteroskedasticity-based second-moment IV for eta_rt",
         "kind": "stump",
         "step": "S1",
         "precedent": [
@@ -306,7 +311,7 @@
       },
       {
         "id": "J2",
-        "name": "Nonparametric GPV Pay-As-Bid cost inversion for M_capture",
+        "name": "Krasnokutskaya/Kotlarski common-shock Pay-As-Bid deconvolution for M_capture",
         "kind": "stump",
         "step": "S2",
         "precedent": [
@@ -332,6 +337,7 @@
         "kind": "stump",
         "step": "S3",
         "precedent": [
+          "L155",
           "N25"
         ],
         "dropped": {

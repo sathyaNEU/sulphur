@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """
-ag_task14 v5 -- Comprehensive Forward Verification Suite (50+ assertions)
+ag_task14 v6 -- Comprehensive Forward Verification Suite (55+ assertions)
 Verifies:
+  - 14 target files including 4 tempting unlabelled distractors and 1,500+ line pure-stdlib ETL
   - Semantic forks SF1..SF10 explicitly tested against target/ and figures.json
   - Exact 1-line ETL guard removal test (exit 0 + 6/6 PASS + 4 silent multi-stream corruptions)
   - Row-order invariance across shuffled JSONL/CSV streams
-  - 0/216 Cartesian variant flips and forcing on both sides of [1.00, 1.15)
+  - 0/216 Cartesian variant flips and forcing on both sides of [1.04, 1.19)
   - Live Excel formula structure and golden reproduction script execution from target.zip
 """
 
@@ -20,7 +21,6 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import zipfile
 from pathlib import Path
 
 import openpyxl
@@ -55,16 +55,16 @@ def run_checks() -> int:
 
     # --- 1. File inventory and container presence ---
     target_files = sorted(p.name for p in target_dir.iterdir() if p.is_file())
-    chk(len(target_files) == 13, f"Expected 13 target files, got {len(target_files)}")
+    chk(len(target_files) == 14, f"Expected 14 target files, got {len(target_files)}")
     chk((root / "target.zip").is_file(), "target.zip missing")
     chk((root / "golden.zip").is_file(), "golden.zip missing")
     chk((root / "submission.md").is_file(), "submission.md missing")
     chk(meta["as_of"] == "2028-02-18", f"as_of mismatch: {meta['as_of']}")
-    chk(len(meta["distractor_files"]) == 3, "Expected 3 unlabelled distractors in metadata.json")
+    chk(len(meta["distractor_files"]) == 4, "Expected 4 unlabelled distractors in metadata.json")
 
     etl_script = target_dir / "nordfjord_legacy_scada_etl.py"
     etl_src = etl_script.read_text(encoding="utf-8")
-    chk(len(etl_src.splitlines()) >= 1250, f"ETL line count below 1250: {len(etl_src.splitlines())}")
+    chk(len(etl_src.splitlines()) >= 1450, f"ETL line count below 1450: {len(etl_src.splitlines())}")
     for forbidden_imp in ("import pandas", "import numpy", "import scipy", "import openpyxl"):
         chk(forbidden_imp not in etl_src, f"ETL must be pure stdlib; found {forbidden_imp}")
 
@@ -76,13 +76,13 @@ def run_checks() -> int:
     s3d = figs["step3_diagnostics"]
     cs = figs["combined_sensitivity"]
 
-    # SF1: Parent STATION_COLLECTOR pruned -> 1,080 canonical unit-bay daily station totals
-    chk(ct["station_daily_rows"] == 1080, "SF1: Expected exactly 1,080 daily station rows")
-    chk(sc["scada_tunnel_envelopes"]["parent_envelopes_pruned"] == 1080, "SF1: Expected 1,080 parent STATION_COLLECTOR envelopes pruned")
+    # SF1: Parent STATION_COLLECTOR pruned -> 2,160 canonical unit-bay 12-hour shift totals
+    chk(ct["station_shift_rows"] == 2160, f"SF1: Expected 2,160 12-hour station shift rows, got {ct['station_shift_rows']}")
+    chk(sc["scada_tunnel_envelopes"]["parent_envelopes_pruned"] == 2160, "SF1: Expected 2,160 parent STATION_COLLECTOR envelopes pruned")
 
     # SF2: Mid-archive 2026-07-01 SCADA protocol cutover (NK-SCADA-2025 -> NK-SCADA-2026B)
-    chk(sc["scada_tunnel_envelopes"]["protocol_cutover_records"] > 1500, "SF2: Post-cutover NK-SCADA-2026B records expected")
-    chk(sc["scada_tunnel_envelopes"]["unit_conversions_applied"] > 1500, "SF2: kWh->MWh conversions expected post-cutover")
+    chk(sc["scada_tunnel_envelopes"]["protocol_cutover_records"] > 3000, "SF2: Post-cutover NK-SCADA-2026B records expected")
+    chk(sc["scada_tunnel_envelopes"]["unit_conversions_applied"] > 3000, "SF2: kWh->MWh conversions expected post-cutover")
 
     # SF3: Nord Pool D+14_FINAL ACTIVE BIDDER_LOT precedence (retracted/provisional + AREA_AGGREGATE excluded)
     chk(ct["auction_unique_events"] == 3600, "SF3: Expected 3,600 unique final reserve auctions")
@@ -90,41 +90,48 @@ def run_checks() -> int:
     chk(sc["nordpool_settlement_ledger"]["parent_envelopes_pruned"] == 7200, "SF3: Expected 7,200 AREA_AGGREGATE entries pruned")
     chk(sc["nordpool_settlement_ledger"]["retracted_or_diag_dropped"] > 1000, "SF3: Expected >1000 provisional/retracted runs dropped")
 
-    # SF4: Mixed EUR/NOK FX conversion via ECB daily rates
+    # SF4: Mixed EUR/NOK FX conversion via ECB daily rates + Statnett kW/MW scaling
     chk(sc["nordpool_settlement_ledger"]["fx_conversions_applied"] > 4000, "SF4: EUR auction bids must be FX-converted")
     chk(sc["offpeak_pumping_prices"]["fx_conversions_applied"] > 10000, "SF4: EUR off-peak hours must be FX-converted")
+    chk(sc["statnett_hourly_telemetry"]["unit_conversions_applied"] > 4000, "SF4: Statnett kW rows must be MW-converted")
     chk(180.0 <= figs["s2_p_pump_offpeak_nok_mwh"] <= 189.0, f"SF4: Off-peak mean out of NOK range: {figs['s2_p_pump_offpeak_nok_mwh']}")
 
-    # SF5: Active pumping days for eta_rt vs full-sample sensitivity (same call)
-    chk(figs["counts"]["n_active_pumping_days"] + figs["counts"]["n_idle_days"] == 1080, "SF5: Active + idle days must sum to 1,080")
-    chk(abs(s1d["full_sample_2sls_eta"] - figs["s1_eta_rt"]) < 0.015, "SF5: Full-sample 2SLS must agree closely with active-day 2SLS")
-    chk(s1d["idle_day_exclusion_p"] > 0.10, f"SF5: Idle-day HVDC exclusion p too low: {s1d['idle_day_exclusion_p']}")
+    # SF5: Zero idle shifts and daily E_nat = 2x shift mean at 420.0 m reference head
+    chk(figs["counts"]["n_station_shifts"] == 2160 and figs["counts"]["n_operating_days"] == 1080, "SF5: Expected 2,160 shifts across 1,080 days")
+    chk(figs["counts"]["min_shift_pump_mwh"] > 300.0, f"SF5: Zero idle shifts required (min_pump={figs['counts']['min_shift_pump_mwh']})")
+    chk(350.0 <= figs["s1_e_nat_mwh_day"] <= 650.0, f"SF5: Daily E_nat out of expected range: {figs['s1_e_nat_mwh_day']}")
 
-    # SF6: Step 1 IV estimator family (6 estimators tightly clustered)
-    chk(len(s1d["variants"]) == 6, "SF6: Expected 6 Step 1 IV variants")
-    chk(s1d["family_spread"] < 0.015, f"SF6: Step 1 family spread too wide: {s1d['family_spread']}")
-    chk(s1d["first_stage_f"] > 500.0, f"SF6: First-stage F too weak: {s1d['first_stage_f']}")
-    chk(s1d["hansen_j_p"] > 0.10, f"SF6: Hansen J p too low: {s1d['hansen_j_p']}")
-    chk(abs(s1d["hausman_t"]) > 20.0, f"SF6: Hausman t too small: {s1d['hausman_t']}")
-    chk(s1d["cv5_rmse_ols_mwh"] < s1d["cv5_rmse_2sls_mwh"], "SF6: OLS must beat 2SLS on 5-fold predictive CV")
+    # SF6: Step 1 second-moment heteroskedasticity IV family (6 estimators tightly clustered; linear 2SLS weak!)
+    chk(len(s1d["variants"]) == 6, "SF6: Expected 6 Step 1 heteroskedasticity IV variants")
+    chk(s1d["family_spread"] < 0.030, f"SF6: Step 1 family spread too wide: {s1d['family_spread']}")
+    chk(s1d["linear_iv_f_sd"] < 6.0 and s1d["linear_iv_f_mean"] < 4.0,
+        f"SF6: Linear 2SLS must fail weak-IV (F_sd={s1d['linear_iv_f_sd']}, F_mn={s1d['linear_iv_f_mean']})")
+    chk(s1d["lewbel_first_stage_f"] > 80.0, f"SF6: Lewbel first-stage F too weak: {s1d['lewbel_first_stage_f']}")
+    chk(s1d["hansen_j_p"] > 0.05, f"SF6: Hansen J p too low: {s1d['hansen_j_p']}")
+    chk(s1d["bp_ols_p"] < 1e-10 and s1d["bp_gmm_p"] > 0.03,
+        f"SF6: Breusch-Pagan covariance slope must reject OLS ({s1d['bp_ols_p']}) and accept GMM ({s1d['bp_gmm_p']})")
+    chk(s1d["cv5_rmse_ols_mwh"] < s1d["cv5_rmse_lewbel_mwh"], "SF6: OLS must beat Lewbel IV on 5-fold predictive CV")
 
-    # SF7: Step 2 GPV density/parametric estimator family (6 estimators tightly clustered)
-    chk(len(s2d["variants"]) == 6, "SF7: Expected 6 Step 2 GPV variants")
-    chk(s2d["family_spread"] < 0.06, f"SF7: Step 2 family spread too wide: {s2d['family_spread']}")
-    chk(s2d["ks_raw_n3_vs_n5_p"] < 1e-20, f"SF7: Raw N=3 vs N=5 bid shift not sharp enough: {s2d['ks_raw_n3_vs_n5_p']}")
-    chk(s2d["ks_gpv_n3_vs_n5_p"] > 0.05, f"SF7: GPV recovered cost KS invariance failed: {s2d['ks_gpv_n3_vs_n5_p']}")
+    # SF7: Step 2 Krasnokutskaya/Kotlarski common-shock deconvolution family (6 estimators tightly clustered)
+    chk(len(s2d["variants"]) == 6, "SF7: Expected 6 Step 2 common-shock auction deconvolution variants")
+    chk(s2d["family_spread"] < 0.08, f"SF7: Step 2 family spread too wide: {s2d['family_spread']}")
+    chk(s2d["within_auction_log_bid_corr"] > 0.80 and s2d["within_auction_log_bid_p"] < 1e-100,
+        f"SF7: Within-auction log-bid correlation too weak: rho={s2d['within_auction_log_bid_corr']}")
+    chk(s2d["cross_n_ea_rel_spread"] < 0.06, f"SF7: Cross-N implied E[A] mismatch too wide: {s2d['cross_n_ea_rel_spread']}")
 
-    # SF8: Step 2 Winter 2028/29 Uniform Marginal Clearing E[C_(1:5)] below raw N=5 B_(1:5)
-    chk(figs["s2_e_c15_nok_mwh"] < s2d["shortcuts"]["n5_pab_win_price"] - 70.0, "SF8: Uniform clearing price must sit far below raw Pay-As-Bid winning bid")
-    chk(figs["s2_m_capture"] < s2d["shortcuts"]["n5_pab_win_mcap"] - 0.40, "SF8: M_capture must sit far below Pay-As-Bid ratio")
+    # SF8: Step 2 two-sided trap (raw N=5 Pay-As-Bid too high; textbook i.i.d. IPV R222 too low & doubles range!)
+    chk(s2d["shortcuts"]["n5_pab_win_mcap"] > figs["s2_m_capture"] + 0.25, "SF8: Raw N=5 Pay-As-Bid must overstate M_capture")
+    chk(s2d["shortcuts"]["iid_ipv_r218_mcap"] < figs["s2_m_capture"] - 0.35, "SF8: Textbook i.i.d. IPV R222 must understate M_capture")
+    chk(s2d["shortcuts"]["iid_ipv_r218_range"] > figs["s2_rival_cost_range_nok_mwh"] * 1.75,
+        f"SF8: Textbook i.i.d. IPV must explode 5-bidder cost spread ({s2d['shortcuts']['iid_ipv_r218_range']} vs {figs['s2_rival_cost_range_nok_mwh']})")
 
     # SF9: Step 3 DDC error distribution, estimator family, and Markov panel continuity
     chk(len(s3d["variants"]) == 6, "SF9: Expected 6 Step 3 DDC variants")
     chk(s3d["family_spread"] < 0.025, f"SF9: Step 3 family spread too wide: {s3d['family_spread']}")
-    chk(s3d["lrt_vs_myopic_2dll"] > 50.0, f"SF9: Dynamic vs myopic LRT too weak: {s3d['lrt_vs_myopic_2dll']}")
+    chk(s3d["lrt_vs_myopic_2dll"] > 100.0, f"SF9: Dynamic vs myopic LRT too weak: {s3d['lrt_vs_myopic_2dll']}")
     chk(s3d["oh_rate_low_head_x6_10"] > s3d["oh_rate_high_head_x6_10"] + 0.08,
-        f"SF9: LOW_HEAD must diverge from HIGH_HEAD at identical wear x=6..10 via Bellman option value ({s3d['oh_rate_low_head_x6_10']} vs {s3d['oh_rate_high_head_x6_10']})")
-    chk(s3d["shortcuts"]["fixed_policy_high_head"] > figs["s3_a_firm"] + 0.08, "SF9: Fixed-policy high-head must inflate A_firm")
+        f"SF9: LOW_HEAD must diverge from HIGH_HEAD at identical wear x=6..10 ({s3d['oh_rate_low_head_x6_10']} vs {s3d['oh_rate_high_head_x6_10']})")
+    chk(s3d["shortcuts"]["fixed_policy_high_head"] > figs["s3_a_firm"] + 0.10, "SF9: Fixed-policy high-head must inflate A_firm")
     chk(s3d["shortcuts"]["myopic_beta0"] < figs["s3_a_firm"] - 0.15, "SF9: Myopic beta=0 must crash A_firm")
 
     # Verify exact Markov state continuity wear_state_x(t+1) == next_wear_state_x(t) on 100% of unit-month transitions
@@ -141,18 +148,18 @@ def run_checks() -> int:
             for a, b in zip(seq[:-1], seq[1:]):
                 chk(b[1] == a[2], f"SF9: Markov discontinuity on {uid} month {a[0]}->{b[0]}: x_next={a[2]} != x={b[1]}")
 
-    # SF10: Commitment band boundaries & 0/216 Cartesian flips
+    # SF10: Commitment band boundaries [1.04, 1.19) & 0/216 Cartesian flips
     chk(figs["commitment_band"] == "COMMIT_REDUCED", f"SF10: Unexpected call {figs['commitment_band']}")
     chk(figs["commitment_block_mw"] == 200, "SF10: Expected 200 MW block")
-    chk(1.04 <= figs["acr_2029"] <= 1.11, f"SF10: ACR_2029 too close to boundaries: {figs['acr_2029']}")
+    chk(1.07 <= figs["acr_2029"] <= 1.16, f"SF10: ACR_2029 too close to [1.04, 1.19) boundaries: {figs['acr_2029']}")
     chk(cs["n_combinations"] == 216 and cs["n_flips"] == 0, f"SF10: Expected 0/216 flips, got {cs['n_flips']}/{cs['n_combinations']}")
-    chk(cs["acr_min"] > 1.02 and cs["acr_max"] < 1.13, f"SF10: 216-variant envelope too close to [1.00, 1.15): {cs['acr_min']}..{cs['acr_max']}")
+    chk(cs["acr_min"] > 1.05 and cs["acr_max"] < 1.18, f"SF10: 216-variant envelope too close to [1.04, 1.19): {cs['acr_min']}..{cs['acr_max']}")
 
     # --- 3. Two-sided forcing & single-drop checks ---
-    for r_key in ("rigorous_standard", "hurried_direct", "calibrated_shortcuts", "s1_ols_only", "s2_pab_only", "s3_fixpol_only"):
+    for r_key in ("rigorous_standard", "hurried_direct", "cutoff_shortcuts", "s1_ols_only", "s2_pab_only", "s3_fixpol_only"):
         chk(cs["routes"][r_key]["call"] == "COMMIT_FULL", f"Shortcut route {r_key} must flip to COMMIT_FULL")
-    for r_key in ("myopic_step3_only", "over_corrected_all"):
-        chk(cs["routes"][r_key]["call"] == "DECLINE_MERCHANT", f"Over-correction route {r_key} must flip to DECLINE_MERCHANT")
+    for r_key in ("calibrated_shortcuts", "iid_ipv_step2_only", "myopic_step3_only", "over_corrected_all"):
+        chk(cs["routes"][r_key]["call"] == "DECLINE_MERCHANT", f"Downward shortcut/over-correction route {r_key} must flip to DECLINE_MERCHANT")
     chk(eff["rubric"] == "v6" and len(eff["steps"]) == 3, "effort.json must carry v6 rubric with 3 hard steps")
 
     # --- 4. Exact 1-line ETL guard removal test ---
@@ -197,7 +204,7 @@ def run_checks() -> int:
         analysis.run_shipped_etl(str(target_dir), str(t_orig))
         analysis.run_shipped_etl(str(t_shuf_in), str(t_shuf_out))
         for fname in (
-            "conformed_station_daily.csv",
+            "conformed_station_shifts.csv",
             "conformed_statnett_hourly.csv",
             "conformed_reserve_auctions.csv",
             "conformed_offpeak_prices.csv",
@@ -233,7 +240,7 @@ def run_checks() -> int:
     chk(res_g.returncode == 0 and "CERTIFICATION REBUILD CHECK: PASS" in res_g.stdout,
         f"Golden script --check failed: rc={res_g.returncode}, out={res_g.stdout}, err={res_g.stderr}")
 
-    print(f"CHECKS PASS: {n_ok}/{n_ok} assertions passed for ag_task14 v5")
+    print(f"CHECKS PASS: {n_ok}/{n_ok} assertions passed for ag_task14 v6")
     return 0
 
 

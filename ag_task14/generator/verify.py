@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """
-ag_task14 v5 -- Independent End-to-End Bundle Verifier
+ag_task14 v6 -- Independent End-to-End Bundle Verifier
 Zero shared code imports with core.py, pack.py, analysis.py, or goldens.py.
 Reads ONLY ag_task14/target.zip and ag_task14/golden.zip into scratch temp dirs,
-runs the shipped ETL, independently re-estimates eta_rt (2SLS), M_capture (GPV),
-and A_firm (Bellman NFXP), verifies live Excel formulas and JSON figures, and
-executes the golden Python script directly against target.zip.
+runs the shipped ETL, independently re-estimates eta_rt (Lewbel 2-step GMM),
+M_capture & cost range (Krasnokutskaya Pairwise-ECF deconvolution), and A_firm
+(Rust Logit NFXP), verifies live Excel formulas and JSON figures, and executes
+the golden Python script directly against target.zip.
 """
 
 from __future__ import annotations
@@ -13,7 +14,6 @@ from __future__ import annotations
 import csv
 import json
 import math
-import os
 import subprocess
 import sys
 import tempfile
@@ -29,60 +29,103 @@ TASK_DIR = Path(__file__).resolve().parents[1]
 
 
 def _independent_s1(staged: Path) -> tuple[float, float, float]:
-    rows = sorted(csv.DictReader(open(staged / "conformed_station_daily.csv", encoding="utf-8")), key=lambda r: r["operating_date"])
+    rows = sorted(
+        csv.DictReader(open(staged / "conformed_station_shifts.csv", encoding="utf-8")),
+        key=lambda r: (r["operating_date"], 0 if r["shift_code"] == "S1_NIGHT" else 1),
+    )
     sn = defaultdict(lambda: defaultdict(list))
     with open(staged / "conformed_statnett_hourly.csv", encoding="utf-8") as fh:
         for r in csv.DictReader(fh):
-            d = r["operating_date"]
-            sn[d]["p"].append(float(r["precip_bergen_mm"]))
-            sn[d]["f"].append(float(r["hydro_reservoir_fill_pct"]))
-            sn[d]["z1"].append(float(r["hvdc_nsl_derate_mw"]))
-            sn[d]["z2"].append(float(r["hvdc_skagerrak_derate_mw"]))
-            sn[d]["z3"].append(float(r["hvdc_norned_derate_mw"]))
+            k = (r["operating_date"], r["shift_code"])
+            sn[k]["p"].append(float(r["precip_bergen_mm"]))
+            sn[k]["f"].append(float(r["hydro_reservoir_fill_pct"]))
+            sn[k]["w"].append(float(r["wind_imbalance_mw"]))
+            sn[k]["r"].append(float(r["intertie_flow_ramp_mw"]))
+            sn[k]["s"].append(float(r["no5_continental_spread_delta_nok"]))
+
+    n = len(rows)
     Y = np.array([float(r["net_output_mwh"]) for r in rows])
     D = np.array([float(r["e_pump_mwh"]) for r in rows])
+    is_day = np.array([float(r["is_day_shift"]) for r in rows])
     H = np.array([float(r["head_m"]) - 420.0 for r in rows])
     M = np.array([int(r["month"]) - 1 for r in rows], dtype=int)
-    act = np.array([int(r["is_idle_day"]) == 0 for r in rows], dtype=bool)
-    P = np.array([float(np.mean(sn[r["operating_date"]]["p"])) for r in rows])
-    F = np.array([float(np.mean(sn[r["operating_date"]]["f"])) for r in rows])
-    Z = np.column_stack([
-        [float(np.mean(sn[r["operating_date"]]["z1"])) for r in rows],
-        [float(np.mean(sn[r["operating_date"]]["z2"])) for r in rows],
-        [float(np.mean(sn[r["operating_date"]]["z3"])) for r in rows],
+    P = np.array([float(np.mean(sn[(r["operating_date"], r["shift_code"])]["p"])) for r in rows])
+    F = np.array([float(np.mean(sn[(r["operating_date"], r["shift_code"])]["f"])) - 60.0 for r in rows])
+    Z_sd = np.column_stack([
+        [float(np.std(sn[(r["operating_date"], r["shift_code"])]["w"], ddof=1)) for r in rows],
+        [float(np.std(sn[(r["operating_date"], r["shift_code"])]["r"], ddof=1)) for r in rows],
+        [float(np.std(sn[(r["operating_date"], r["shift_code"])]["s"], ddof=1)) for r in rows],
     ])
-    X = np.column_stack([np.ones(int(act.sum())), H[act], P[act], F[act], np.eye(12)[M[act]][:, 1:]])
-    W = np.column_stack([Z[act], X])
-    D_hat = W @ np.linalg.lstsq(W, D[act], rcond=None)[0]
-    b = np.linalg.lstsq(np.column_stack([D_hat, X]), Y[act], rcond=None)[0]
-    eta = float(b[0])
-    e_nat = float(np.mean(Y - eta * D - float(b[2]) * H))
-    return eta, e_nat, 250.0 / eta
+    X = np.column_stack([np.ones(n), is_day, H, P, F, np.eye(12)[M][:, 1:]])
+    QX, _ = np.linalg.qr(X)
+    e1 = D - QX @ (QX.T @ D)
+    e2 = Y - QX @ (QX.T @ Y)
+    Z_sq = (Z_sd / np.mean(Z_sd, axis=0, keepdims=True)) ** 2
+    Z_sq_t = Z_sq - QX @ (QX.T @ Z_sq)
+    W = Z_sq_t * e1[:, None]
+    W = W - W.mean(axis=0)
+    e1h = W @ np.linalg.lstsq(W, e1, rcond=None)[0]
+    eta_2sls = float((e1h @ e2) / (e1h @ e1))
+    r1 = e2 - eta_2sls * e1
+    g1 = W * r1[:, None]
+    S_inv = np.linalg.inv((g1.T @ g1) / n)
+    Av = (W.T @ e1) / n
+    Bv = (W.T @ e2) / n
+    eta = float((Av @ S_inv @ Bv) / (Av @ S_inv @ Av))
+    b_nat = np.linalg.lstsq(X, Y - eta * D, rcond=None)[0]
+    X_ref = X.copy()
+    X_ref[:, 2] = 0.0
+    e_nat_day = float(2.0 * np.mean(X_ref @ b_nat))
+    return eta, e_nat_day, 250.0 / eta
 
 
 def _independent_s2(staged: Path) -> tuple[float, float, float]:
-    by_n = defaultdict(list)
+    by_auc = defaultdict(list)
     with open(staged / "conformed_reserve_auctions.csv", encoding="utf-8") as fh:
         for r in csv.DictReader(fh):
-            by_n[int(r["n_competing"])].append(float(r["bid_nok_mwh"]))
+            by_auc[(int(r["n_competing"]), r["auction_id"])].append(float(r["bid_nok_mwh"]))
+    auctions = {n: np.array([v for (nb, _), v in sorted(by_auc.items()) if nb == n], dtype=float) for n in (3, 4, 5)}
     p_pump = float(np.mean([
         float(r["pump_price_nok_mwh"])
         for r in csv.DictReader(open(staged / "conformed_offpeak_prices.csv", encoding="utf-8"))
         if int(r["is_winter_offpeak"]) == 1
     ]))
-    u = np.linspace(0.004, 0.96, 1200)
-    w = 5.0 * ((1.0 - u) ** 4)
-    c_curves = []
-    for n_b in (3, 4, 5):
-        arr = np.array(by_n[n_b], dtype=float)
-        bq = np.quantile(arr, u)
-        kde = stats.gaussian_kde(np.log(arr), bw_method=lambda k: 0.75 * k.scotts_factor())
-        gq = kde(np.log(bq)) / bq
-        c_curves.append(bq - (1.0 - u) / ((n_b - 1) * np.maximum(gq, 1e-12)))
-    c_pool = np.mean(c_curves, axis=0)
-    ec15 = float(np.trapezoid(c_pool * w, u) / np.trapezoid(w, u))
-    med_c = float(np.interp(0.50, u, c_pool))
-    return ec15 / p_pump, ec15, med_c
+
+    u_ecf = np.linspace(0.5, 8.0, 16)
+    emp_ecf = {}
+    for N in (3, 4, 5):
+        lB = np.log(auctions[N])
+        diffs = np.concatenate([lB[:, i] - lB[:, j] for i in range(N) for j in range(i + 1, N)])
+        emp_ecf[N] = np.mean(np.cos(np.outer(u_ecf, diffs)), axis=1)
+
+    def b_map(xg, Sx, N):
+        SN = np.maximum(Sx ** (N - 1), 1e-300)
+        dx = np.diff(xg)
+        tail = np.zeros_like(xg)
+        tail[:-1] = np.cumsum((0.5 * (SN[:-1] + SN[1:]) * dx)[::-1])[::-1]
+        return xg + tail / SN
+
+    def obj(lsx):
+        sx = math.exp(lsx)
+        xg = np.exp(np.linspace(-4.5 * sx, 4.5 * sx, 1000))
+        fx = stats.lognorm.pdf(xg, s=sx)
+        Sx = stats.norm.sf(np.log(xg) / sx)
+        err = 0.0
+        for N in (3, 4, 5):
+            lbm = np.log(b_map(xg, Sx, N))
+            cu = np.trapezoid(np.cos(np.outer(u_ecf, lbm)) * fx[None, :], xg, axis=1)
+            su = np.trapezoid(np.sin(np.outer(u_ecf, lbm)) * fx[None, :], xg, axis=1)
+            err += float(np.mean((cu ** 2 + su ** 2 - emp_ecf[N]) ** 2))
+        return err
+
+    sx_hat = math.exp(float(optimize.minimize_scalar(obj, bounds=(math.log(0.08), math.log(0.55)), method="bounded").x))
+    xg = np.exp(np.linspace(-4.5 * sx_hat, 4.5 * sx_hat, 2000))
+    fx = stats.lognorm.pdf(xg, s=sx_hat)
+    Sx = stats.norm.sf(np.log(xg) / sx_hat)
+    ea = float(np.mean([float(np.mean(auctions[N])) / float(np.trapezoid(b_map(xg, Sx, N) * fx, xg)) for N in (3, 4, 5)]))
+    ec15 = float(ea * np.trapezoid(xg * 5.0 * (Sx ** 4) * fx, xg))
+    erng = float(ea * np.trapezoid(xg * 5.0 * ((1.0 - Sx) ** 4 - Sx ** 4) * fx, xg))
+    return ec15 / p_pump, ec15, erng
 
 
 def _independent_s3(staged: Path) -> tuple[float, float, float]:
@@ -170,10 +213,10 @@ def verify_bundle(task_dir: str | None = None) -> int:
 
         # 2. Independent recomputation of all three stages
         eta, e_nat, p_req = _independent_s1(s_dir)
-        m_cap, ec15, med_c = _independent_s2(s_dir)
+        m_cap, ec15, erng = _independent_s2(s_dir)
         a_firm, oh_r, mx = _independent_s3(s_dir)
         g1, g2, acr = eta * m_cap, m_cap * a_firm, eta * m_cap * a_firm
-        band = "COMMIT_FULL" if acr >= 1.15 else ("COMMIT_REDUCED" if acr >= 1.00 else "DECLINE_MERCHANT")
+        band = "COMMIT_FULL" if acr >= 1.19 else ("COMMIT_REDUCED" if acr >= 1.04 else "DECLINE_MERCHANT")
 
         # 3. Verify against golden JSON inside golden.zip
         gj = json.loads((g_dir / "nordfjord_winter2029_commitment_summary.json").read_text(encoding="utf-8"))
@@ -183,12 +226,14 @@ def verify_bundle(task_dir: str | None = None) -> int:
         assert abs(gj["certified_decision"]["g2_firm_capture_yield"] - g2) < 1e-4
         assert abs(gj["stage_1_hydraulic_efficiency"]["eta_rt"] - eta) < 1e-4
         assert abs(gj["stage_2_uniform_clearing"]["m_capture"] - m_cap) < 1e-4
+        assert abs(gj["stage_2_uniform_clearing"]["expected_five_bidder_cost_spread_nok_mwh"] - erng) < 1e-1
         assert abs(gj["stage_3_overhaul_availability"]["a_firm_winter_2029"] - a_firm) < 1e-4
 
         # 4. Verify Excel workbook formula cells inside golden.zip
         wb = openpyxl.load_workbook(g_dir / "nordfjord_winter2029_coverage_model.xlsx", data_only=False)
         assert abs(float(wb["Hydraulic_Efficiency"]["C7"].value) - eta) < 1e-4
         assert abs(float(wb["Uniform_Clearing"]["C7"].value) - ec15) < 1e-2
+        assert abs(float(wb["Uniform_Clearing"]["C10"].value) - erng) < 1e-1
         assert abs(float(wb["Overhaul_Availability"]["C7"].value) - oh_r) < 1e-4
 
         # 5. Execute golden Python script directly against target.zip
@@ -200,7 +245,7 @@ def verify_bundle(task_dir: str | None = None) -> int:
 
     print(
         f"INDEPENDENT VERIFY PASS: band={band} | ACR={acr:.4f} (G1={g1:.4f}, G2={g2:.4f}) | "
-        f"eta={eta:.4f} M={m_cap:.4f} A={a_firm:.4f}"
+        f"eta={eta:.4f} M={m_cap:.4f} Rng={erng:.2f} A={a_firm:.4f}"
     )
     return 0
 
