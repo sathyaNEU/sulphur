@@ -3283,10 +3283,10 @@
     },
     {
       "id": "L152",
-      "kind": "lesson",
-      "class": "modeling",
+      "kind": "loss",
+      "class": "self-confirming check",
       "move": "multi-environment anti-causal OOD shift where 3 downstream environment-varying telemetry channels dominate pooled 5-fold CV (R2 0.945, AUC 0.985, ECE 0.0049) and LOHO RMSE by 4.12x while matching 1D target marginals, yet break cross-hub conditional invariance (F=2993/2003/1550) and unlabelled target joint correlation (0.38x-0.45x collapse, t=23.9-27.5); a 1h 20m frontier run kept all 12 channels in Poly2 Ridge/Logit, explicitly dismissed LOHO site probability drift as a caveat, collapsed p_surge by -9.1 to -14.1 pp (13.98/12.88/12.30% vs 28.06/21.94/22.11%), and flipped the governing release call from Deploy Cold-Chain to Deploy All 3",
-      "source": "task6/runs/run1.md (arch 20 platform response 1, 1h 20m, pasted 2026-12-13)",
+      "source": "task6/runs/arch20_round1_run1.md (arch 20 platform response 1, 1h 20m, pasted 2026-12-13)",
       "quote": "LOHO classifier probabilities were less site-stable (Alkmaar predicted 0.082683 vs observed 0.116625; Arnhem predicted 0.182079 vs observed 0.142125), so I treat surge transfer as the main site-shift caveat, while random-CV calibration is strong: OOF decile weighted ECE 0.004907"
     },
     {

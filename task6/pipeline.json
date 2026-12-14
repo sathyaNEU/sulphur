@@ -1,12 +1,12 @@
 {
  "task": "task6",
- "status": "RUNS",
+ "status": "READY",
  "domain": "general-statistics-data-science",
  "objective": "descriptive-distribution",
- "stage": 6,
- "stage_name": "runs",
- "updated": "2026-12-13",
- "architecture": 20,
+ "stage": 5,
+ "stage_name": "ready",
+ "updated": "2026-12-14",
+ "architecture": 21,
  "loops": 0,
  "returned": [
   {
@@ -146,9 +146,16 @@
    "portal": "Architecture 19 (Vasteras Keramik och Fiber AB, Sweden, SEK, seed 61901) platform Response 1 (298 resources) landed the exact 3-of-5 qualification call (Alumina-Dense 77.14%, Zirconia-Core 77.13%, Silicon-Nitride 75.47% qualify; Mullite-Fiber 58.05%, Spinel-Matrix 48.83% fail) and cracked all 3 inverse operators unprompted (R206 Bach 35um finite-slab Abel/Wicksell Beta unfolding, R207 Cox-Smith m=4 equilibrium renewal deconvolution, R208 Matheron-Hall 1D coalescing Boolean vacancy inversion).",
    "repair": "design (complete ground-up redesign to Architecture 20: authentic ML/statistical-learning pipeline on Rijnveld Datatechniek B.V., Netherlands, EUR, seed 62001, delivering standalone reproducible Python ML script + CSV + 5-tab executive XLSX)",
    "commit": ""
+  },
+  {
+   "date": "2026-12-13",
+   "source": "runs",
+   "portal": "Architecture 20 (Rijnveld Datatechniek B.V., seed 62001) platform Response 1 (1h 20m) missed call (Deploy All 3) and was genuinely stumped on Step 1 (L152, 0/25, 100% pinned), but cracked Step 2 (R214: degree-2 Ridge(alpha=1) on f01..f10 + dial) and Step 3 (R215: 9-param two-branch logistic NLS + 50k MC beating golden MLP RMSE 3.7967 vs 3.8059 and exposing +10-12.6 pp MLP drift vs oracle), scoring 60/100 fair (>=50 FAIL).",
+   "repair": "design (Architecture 21: retain proven Step 1 L152, replace Steps 2 & 3 with asymptotically CV-inverted Pearl Front-Door Mediation & Miao-Geng-TCT Proximal 2SLS Bridge, defeat all 14 real-ML adversaries, and enforce strict oracle-vs-golden accuracy gate)",
+   "commit": "98e8f62"
   }
  ],
- "resume": "RUNS (Arch 20 triaged 60/100 FAIL -> REDESIGN): keep proven Step 1 anti-causal OOD shift (L152), replace Steps 2 & 3 beyond R214-R215, and enforce oracle-vs-golden accuracy gate.",
+ "resume": "READY (Arch 21): upload task6/target.zip, task6/prompt.txt, task6/submission.md, and task6/golden.zip to platform for Response 1.",
  "approved": null,
  "approval_source": "the author's report of 2026-11-11 (approved on review; architecture 7 levelled up, the cut on file; the run scores are not in the repo), already filed in corpus/approved.json and the run record; confirmed by the author on 2026-11-13",
  "delivered": null,
@@ -163,7 +170,7 @@
  "portal_id": "4b456953-2f2b-421b-96c8-ea3ec25c3a32",
  "portal_status": "RETURNED",
  "portal_status_date": "2026-11-22",
- "seed": 62001,
+ "seed": 62105,
  "shipped": "2026-12-07",
  "gates_at_ship": "checks 0 failures; verify PASS; rebuild byte-identical; figures_check 117 of 117; precut 61 checks 0 FAIL; voice-check exit 0; leak.py REVIEW (ruled harmless); leak reader clean on the shipped cut; determinism judge DETERMINISTIC, APPROVE; heart exit 0 (WARN gate_g repeat and overuse); surface exit 0, no promoted pair",
  "migrated_from": {
@@ -174,17 +181,17 @@
   "note": "moved from Project Mark at the author's word: architecture 5 landed on the Mark portal and architecture 6 shipped there on 2026-11-07, pending; carried on here for the Sulfur bar"
  },
  "runs": {
-  "run1": 60.0,
+  "run1": null,
   "run2": null,
-  "average": 60.0,
-  "counterfactual_average": 100.0,
+  "average": null,
+  "counterfactual_average": null,
   "first_wrong_step": {
-   "run1": "Step 1 (method_shortcut / dismissed_own_evidence, L152): kept all 12 channels in Poly2 Ridge/Logit (13.98/12.88/12.30% vs 28.06/21.94/22.11%), dismissing LOHO site shift as a caveat and flipping the call to Deploy All 3; meanwhile cracked Step 2 (R214: degree-2 Ridge(alpha=1) on f01-f10+dial, 3/3 in band) and Step 3 (R215: 2-branch logistic NLS + 50k MC, beating golden MLP RMSE 3.7967 vs 3.8059 and hitting true DGP within 1.05 pp).",
+   "run1": "",
    "run2": ""
   },
-  "triage": "REDESIGN",
-  "recorded": "2026-12-13",
-  "note": "Arch 20 Response 1 (1h 20m) triaged 2026-12-13: genuine pinned stump on Step 1 (L152, 0/25 + wrong call), but cracked Step 2 (R214, 25/25) and Step 3 (R215, 25/25, exposing +10-12.6 pp golden MLP smoothing bias vs true DGP). Fair score 60/100 (>=50 FAIL). Route: REDESIGN (keep Step 1 L152, replace Steps 2 & 3).",
+  "triage": null,
+  "recorded": null,
+  "note": "Architecture 21 READY for platform run 1.",
   "history": [
    {
     "architecture": 6,
@@ -360,6 +367,21 @@
     },
     "triage": "REDESIGN",
     "lesson": "Classical closed-form stochastic-geometry and renewal inverse operators (Bach slab unfolding, Cox-Smith parallel equilibrium renewal, Matheron-Hall Boolean vacancy) are solved directly by frontier models via analytic likelihood derivation (R206-R208). Architecture 20 pivots to authentic General Statistics & ML traps where standard cross-validation, high-dimensional regularized prediction, and high-R2 deterministic 1-step rollout self-confirm and fail catastrophically."
+   },
+   {
+    "architecture": 20,
+    "date": "2026-12-13",
+    "run1": 60.0,
+    "run2": null,
+    "average": 60.0,
+    "counterfactual_average": 100.0,
+    "holistic_v6_run1": 60.0,
+    "first_wrong_step": {
+     "run1": "Step 1 (method_shortcut / dismissed_own_evidence, L152): kept all 12 channels in Poly2 Ridge/Logit (13.98/12.88/12.30% vs 28.06/21.94/22.11%), flipping call to Deploy All 3; cracked Step 2 (R214) and Step 3 (R215).",
+     "run2": ""
+    },
+    "triage": "REDESIGN",
+    "lesson": "Step 1 multi-environment anti-causal OOD shift (L152) genuinely stumped a 1h 20m frontier run cleanly and deterministically. Steps 2 and 3 were cracked whenever CV/NLS agrees with the oracle (R214, R215). Arch 21 keeps L152 and replaces Steps 2 & 3 with asymptotically CV-inverted causal-ML traps (Pearl Front-Door + Proximal Bridge) where all 14 real-ML adversaries fail even at N -> infinity."
    }
   ],
   "archived": [
@@ -415,15 +437,27 @@
     "average": 100.0,
     "triage": "REDESIGN",
     "note": "Arch 19 Response 1 (298 resources) archived under runs/arch19_round1_run1.md; logged R206-R208; routed REDESIGN to Architecture 20"
+   },
+   "runs/arch20_round1_run1.md",
+   "runs/arch20_round1_triage.md",
+   "runs/arch20_round1_holistic_v6.md",
+   {
+    "architecture": 20,
+    "recorded": "2026-12-13",
+    "files": [
+     "runs/arch20_round1_run1.md",
+     "runs/arch20_round1_triage.md",
+     "runs/arch20_round1_holistic_v6.md"
+    ],
+    "run1": 60.0,
+    "average": 60.0,
+    "triage": "REDESIGN",
+    "note": "Arch 20 Response 1 (1h 20m), triage, and Holistic Audit v6 archived under runs/arch20_round1_*; logged L152, R214, R215; routed REDESIGN to Architecture 21"
    }
   ],
   "single_response": true,
-  "files": [
-   "runs/run1.md",
-   "runs/triage.md",
-   "runs/holistic_check_v6.md"
-  ],
-  "holistic_v6_run1": 60.0
+  "files": [],
+  "holistic_v6_run1": null
  },
  "gates_at_reship": "gates.py task6, 2026-12-07 on the final cut: 10 gates, 0 FAIL, 4 WARN (precut: no generator/core.py, R2 upstream of four results, a near chain with task3, the variant battery line; voice: the written document and the question form; leak.py REVIEW, the same lines ruled harmless; heart: three WARNs); audit_containers 0 FAIL 0 WARN; generator checks all passed, verify PASS, goldens built twice byte-identical from the shipped pack; effort.py every row PASS (quick 11.0, careful 24.8, level 5, one stump lost 37, six distinct wrong lists over ten shortcuts)",
  "doctrine": "throughout",
@@ -1228,53 +1262,71 @@
     "submission.md": "ab157cfc598071077049d9ad93dd4e8a",
     "run1.md": "f14c38e2cb289a8b63cc6160e89c3e29"
    }
+  },
+  {
+   "date": "2026-12-14",
+   "mode": "determinism",
+   "architecture": 21,
+   "report": "determinism_check_report.md",
+   "verdict": "DETERMINISTIC",
+   "disposition": "APPROVE",
+   "correctness": "passed (0 mismatches across 319 figures in submission.md, 3 predictions CSV rows, 35+ live XLSX formulas with 0 LibreOffice Calc errors, standalone python3 -I pipeline byte-identical reproduction, strict oracle-vs-golden lock <=0.036M, distractor-deletion invariance, and 5/5 visually inspected XLSX tabs + 2/2 PDF pages)",
+   "determinism": "pinned (0/1,728 Cartesian valid cross-family flips + 0/8 extra independent scratch forks; Cold-Chain 3.637-3.864M [7.1x half-spread], Core-Sorting 5.357-5.508M [12.3x], Peak-Automated 5.154-5.338M [8.1x] vs 4.50M ceiling; 5/5 seeds 62101-62105 exact call)",
+   "depth_level": 5,
+   "must_fix": [],
+   "md5s": {
+    "prompt.txt": "5136622995954ad07a7c74d86fecf423",
+    "target.zip": "10282f442614312123e1f475fa1be8be",
+    "golden.zip": "e6868c985312d97e73259d94ce29da0b",
+    "submission.md": "d6fb4f92a2290e8d0d55dd248f887c8c"
+   }
   }
  ],
  "prompt_rewritten": false,
  "precut": {
   "exit": 0,
-  "date": "2026-12-13",
-  "note": "PASS task6: precut exit 0 (0 FAIL, 0 WARN); effort.py level 5 (pair 10.0, reflex 10.0, rigorous 10.0, two-lost 35.0); skeleton 0 BLOCK; template_check 0 BLOCK; voice-check 31/31 PASS (0/9 signals)"
+  "date": "2026-12-14",
+  "note": "PASS task6: precut exit 0 (0 FAIL, 0 WARN); effort.py level 5 (pair 10.0, reflex 10.0, two-lost 35.0, thorough 100.0); skeleton 0 BLOCK; template_check 0 BLOCK; voice-check 31/31 PASS (0/9 signals)"
  },
  "core": {
   "exit": 0,
-  "date": "2026-12-13",
-  "seed": 62001,
+  "date": "2026-12-14",
+  "seed": 62105,
   "level": 5,
-  "verdict": "CORE PASS level 5  task6 architecture 20 (seed 62001)",
-  "own_gates": "5/5 multiseed invariance (62001-62005) all file [Cold-Chain]; 2,366 valid Cartesian variants (13x14x13) 0 flips; reflex/rigorous/cutoff/generous/hedge all 10/100; any 2 hard steps lost 35/100; any 1 stump fixed alone 35/100; all 3 coded one-fact shortcuts 0% step credit",
-  "margins": "Cold-Chain EUR 3.936M (-0.564M, envelope 3.597-4.174M) DEPLOY; Core-Sorting EUR 6.393M (+1.893M, envelope 6.001-6.717M) HOLD; Peak-Automated EUR 6.717M (+2.217M, envelope 6.307-7.089M) HOLD vs EUR 4.50M ceiling"
+  "verdict": "CORE PASS level 5  task6 architecture 21 (seed 62105)",
+  "own_gates": "5/5 multiseed invariance (62101-62105) all file [Cold-Chain]; 1,728 valid Cartesian variants (12x12x12) 0 flips; all 14 real-ML adversaries defeated (Poly2-Ridge(alpha=1), pure-numpy GBDT, tanh MLP, Robinson DML, naive 2-stage mediation, noisy proxy control, all-proxy CV champion, classical 2SLS IV); strict oracle-vs-golden accuracy gate passed (max R_m drift 0.036M)",
+  "margins": "Cold-Chain EUR 3.693M (-0.807M, envelope 3.637-3.864M, 7.1x) DEPLOY; Core-Sorting EUR 5.437M (+0.937M, envelope 5.357-5.508M, 12.3x) HOLD; Peak-Automated EUR 5.244M (+0.744M, envelope 5.154-5.338M, 8.1x) HOLD vs EUR 4.50M ceiling"
  },
- "seed_world": 62001,
+ "seed_world": 62105,
  "precut_exit": 0,
  "paper_pair": 10.0,
- "call": "Deploy Cold-Chain to 2027 Hub-Maasvlakte production (projected annualized Composite SLA Risk EUR 3.936 million/yr, strictly below the EUR 4.50 million/yr MRGC-2027 ceiling by EUR 0.564 million/yr) and hold Core-Sorting (EUR 6.393 million/yr) and Peak-Automated (EUR 6.717 million/yr) in shadow mode for re-engineering.",
- "stump": "Three authentic statistical-learning / ML pipeline traps on Rijnveld Datatechniek B.V. (Netherlands, EUR, 2027, seed 62001, delivering standalone reproducible Python ML script + CSV + 5-tab executive XLSX): S1 multi-environment conditional-invariance OOD shift where all-12 ERM wins LOEO CV by 4.12x and 1D Hub-Maasvlakte marginals match history but 3 downstream telemetry channels reverse cross-hub conditional relationships (ANOVA F=215.7 vs 1.12, Maasvlakte t=27.5); S2 high-dimensional nonlinear regularization-induced confounding (60 channels, propensity R2=92.39%) where joint Ridge/MLP and linear DML reverse/distort throttle slope (+1.16/+2.48 vs -11.55) under decoupled 2027 schedules, resolved by PDS + 5-fold cross-fitted quadratic Robinson DML (|Corr|=0.0006); S3 stochastic bistable 30-hour queue dynamics (1-step MLP R2=97.31%, sigma=3.806) where deterministic and linearized EKF rollouts stay trapped at 0.00-0.01% escape while exact Chapman-Kolmogorov transition-kernel quadrature (or 8k/10k MC) captures Kramers barrier crossing (56.51% / 31.67% / 74.63%).",
- "chain": "S1 OOD overload surge p_surge >38.0 pts (Core 28.06%, Cold 21.94%, Peak 22.11%; 8,057 v1 rows conformed); S2 decoupled throttle unit cost C_ctrl (Cold EUR 53.16, Core EUR 59.44, Peak EUR 58.93); S3 30h peak queue escape q_esc >40.0 pts (Core 56.51% / E[Y30]=43.01, Cold 31.67% / 29.97, Peak 74.63% / 52.43); Combine (ungraded): R_m = (V_m/1,000,000)*p_surge*C_ctrl*(1+1.80*q_esc) < 4.50 -> Deploy Cold-Chain (3.936M), Hold Core-Sorting (6.393M) and Peak-Automated (6.717M).",
- "leak_verdict": "CLEAN (0 mechanical LEAKs; foreground Solver-eye read CLEAN across all 12 shipped target files and all 5 benign REVIEW lines ruled harmless)",
+ "call": "Deploy Cold-Chain to 2027 Hub-Maasvlakte production (projected annualized Composite SLA Risk EUR 3.693 million/yr, strictly below the EUR 4.50 million/yr MRGC-2027 ceiling by EUR 0.807 million/yr) and hold Core-Sorting (EUR 5.437 million/yr) and Peak-Automated (EUR 5.244 million/yr) in shadow mode for re-engineering.",
+ "stump": "Three asymptotically CV-inverted statistical-learning and causal-ML pipeline traps on Rijnveld Datatechniek B.V. (Netherlands, EUR, 2027, seed 62105, delivering standalone reproducible Python ML script + CSV + 5-tab executive XLSX): S1 multi-environment anti-causal OOD shift (L152, proven Arch 20 winner) where all-12 ERM wins LOHO CV 4.03x while 3 downstream telemetry channels break cross-hub invariance (ANOVA F=221.7 vs 0.96, Maasvlakte t=27.2); S2 nonlinear Pearl Front-Door mediated throttle cost under unobserved dock shocks where direct (X, A) Poly2-Ridge/GBDT/MLP/DML (R2=79.09%) and naive 2-stage mediation flip Cold-Chain to Hold (EUR 83.9-94.7 vs 57.68, refuted by MRGC-2027 \u00a72.2 & t(A|X,M)=+82.4); S3 Miao-Geng-TCT Proximal 2SLS outcome-bridge peak escalation under unobserved regional waves where direct (X,A), noisy proxy (X,A,W), CV-champion all-proxy (X,A,W,Z) (R2=76.81%), and classical 2SLS IV collapse Peak-Automated q_esc to 17.0-46.7% vs 68.80% (refuted by MRGC-2027 \u00a72.3, Stage-1 F=1,659, and |t(Z|X,A,W)|=74.9 vs |t(Z,e_prox)|=0.05).",
+ "chain": "S1 OOD overload surge p_surge >38.0 pts (Core 27.15%, Cold 21.92%, Peak 21.65%; 8,111 v1 rows conformed); S2 Pearl Front-Door throttle cost C_ctrl (Cold EUR 57.68, Core EUR 62.92, Peak EUR 62.92); S3 Proximal 2SLS Bridge peak escalation q_esc >40.0 pts (Core 54.94% / E[Y]=42.64, Cold 27.66% / 27.57, Peak 68.80% / 51.15); Combine (ungraded): R_m = (V_m/1,000,000)*p_surge*C_ctrl*(1+1.80*q_esc) < 4.50 -> Deploy Cold-Chain (3.693M), Hold Core-Sorting (5.437M) and Peak-Automated (5.244M).",
+ "leak_verdict": "CLEAN (0 mechanical LEAKs; foreground Solver-eye read CLEAN across all 12 fresh-unzipped target files and all 6 benign REVIEW lines ruled harmless)",
  "gates": {
   "precut": "PASS (exit 0, 0 FAIL, 0 WARN)",
-  "effort": "PASS (level 5, reflex 10.0, rigorous 10.0, two-lost 35.0, thorough 100.0)",
+  "effort": "PASS (level 5, reflex 10.0, two-lost 35.0, thorough 100.0)",
   "tells": "PASS (0 tells)",
   "voice": "PASS (31/31 PASS, 0/9 signals, 416 chars, where | py+csv+xlsx)",
-  "leak": "CLEAN (0 LEAK, 5 benign REVIEW lines ruled harmless in foreground Solver-eye read)",
-  "figures": "PASS (100% figures in graded blocks verified against figures.json)",
+  "leak": "CLEAN (0 LEAK, 6 benign REVIEW lines ruled harmless in foreground Solver-eye read)",
+  "figures": "PASS (319/319 figures in graded blocks verified against figures.json)",
   "stump": "PASS (pre-runs READY)",
   "steps": "PASS (Independent steps 1..3 ending on Result: + Combine + Alternatives Box with 6 valid + 2 wrong routes)",
   "containers": "PASS (audit_containers.py 0 FAIL, 0 WARN; 5 distinct Dutch authors across PDF/DOCX/XLSX)",
   "heart": "PASS (HEART VERDICT: PASS, 0 BLOCK, 0 WARN)",
-  "surface": "PASS (0 BLOCK, 0 WARN)",
+  "surface": "PASS (exit 0, 0 BLOCK)",
   "template": "PASS (0 BLOCK, 0 WARN)",
-  "checks": "PASS (30,885/30,885 assertions incl. SF1-SF8, R1-R7, LibreOffice Calc 0-error recalculation, distractor-deletion invariance 0 bytes diff)",
-  "verify": "PASS (zero-shared-code independent recomputation + standalone pipeline execution matched CSV, XLSX, and submission.md)",
+  "checks": "PASS (989/989 assertions incl. SF1-SF8, R1-R7, oracle-vs-golden lock, LibreOffice Calc 0-error recalculation, distractor-deletion invariance 0 bytes diff)",
+  "verify": "PASS (zero-shared-code independent recomputation + isolated python3 -I pipeline execution matched CSV, XLSX, and submission.md)",
   "rebuild": "PASS (2 independent builds 100% byte-identical)",
   "cut": "PASS (target.zip matches target/ byte-for-byte)"
  },
  "md5s": {
   "prompt.txt": "5136622995954ad07a7c74d86fecf423",
-  "target.zip": "c4141cfe15f3ba0603a36164cab8f55e",
-  "golden.zip": "c71362a36cea32713427dcb22557b466",
-  "submission.md": "ab157cfc598071077049d9ad93dd4e8a"
+  "target.zip": "10282f442614312123e1f475fa1be8be",
+  "golden.zip": "e6868c985312d97e73259d94ce29da0b",
+  "submission.md": "d6fb4f92a2290e8d0d55dd248f887c8c"
  },
  "duplicate_check": {
   "date": "2026-12-13",
@@ -1285,6 +1337,6 @@
   "nearest": "max similarity 0.04 across other task slots; 0 BLOCK, 0 WARN",
   "post_pull_h31": "2026-12-13 post-pull H31 after rebase onto 972b8a5: skeleton selftest PASS, guard.py validate PASS, template_check PASS (0 BLOCK), guard.py heart PASS (0 BLOCK, 0 WARN, max other-slot sim 0.04), guard.py surface PASS (exit 0, surface=0.077, 1/8 house-template tells), audit_containers PASS (0 FAIL, 0 WARN), voice-check 31/31 PASS (0/9 signals)."
  },
- "drawn_gates": "core.py CORE PASS level 5 (seed 62001, 5/5 multiseed 62001-62005 exact Deploy Cold-Chain call, reflex/rigorous/cutoff/generous/hedge 10/100); guard.py heart PASS (0 BLOCK); template_check PASS (0 BLOCK); voice-check 31/31 PASS (0/9 signals); precut PASS (0 FAIL, 0 WARN)",
- "gates_at_ready": "Arch 20 (2026-12-13): all 16 gates PASS (0 FAIL; leak REVIEW ruled CLEAN in foreground); precut PASS; effort level 5 PASS; tells 0; voice 31/31 PASS (0/9 signals); figures PASS; stump PASS; steps PASS; containers 0 FAIL 0 WARN; heart PASS; surface PASS; template PASS; checks 30,885/30,885 PASS; verify PASS (0 LibreOffice Calc formula errors, 5/5 visually inspected tabs + 2/2 PDF pages, standalone python3 -I pipeline byte-identical CSV); rebuild byte-identical; cut PASS; foreground Holistic Audit v6 determinism DETERMINISTIC/APPROVE (0/18 fork flips, 0/2,366 Cartesian flips, 5/5 multi-seed invariance, zero observational equivalence, must_fix empty)."
+ "drawn_gates": "core.py CORE PASS level 5 (seed 62105, 5/5 multiseed 62101-62105 exact Deploy Cold-Chain call, 14/14 real-ML adversaries defeated, oracle drift <=0.036M); guard.py heart PASS (0 BLOCK); template_check PASS (0 BLOCK); voice-check 31/31 PASS (0/9 signals); precut PASS (0 FAIL, 0 WARN)",
+ "gates_at_ready": "Arch 21 (2026-12-14): all 16 gates PASS (0 FAIL; leak REVIEW ruled CLEAN in foreground); precut PASS; effort level 5 PASS; tells 0; voice 31/31 PASS (0/9 signals); figures 319/319 PASS; stump PASS; steps PASS; containers 0 FAIL 0 WARN; heart PASS; surface PASS; template PASS; checks 989/989 PASS (incl. oracle gate); verify PASS (0 LibreOffice Calc formula errors, 5/5 visually inspected tabs + 2/2 PDF pages, isolated python3 -I pipeline byte-identical CSV); rebuild byte-identical; cut PASS; foreground Holistic Audit v6 determinism DETERMINISTIC/APPROVE (0/1,728 Cartesian flips + 0/8 extra scratch forks, must_fix empty)."
 }

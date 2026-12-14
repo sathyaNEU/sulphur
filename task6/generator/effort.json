@@ -7,12 +7,12 @@
       "share": 25.0
     },
     "ST2": {
-      "title": "Decoupled 2027 throttle-schedule unit disruption cost",
+      "title": "Interventional 2027 fixed-schedule throttle disruption unit cost",
       "hard": true,
       "share": 25.0
     },
     "ST3": {
-      "title": "30-hour peak upper-basin queue escape probability and expected end backlog",
+      "title": "Interventional 2027 fixed-bypass peak escalation probability and expected severity",
       "hard": true,
       "share": 25.0
     }
@@ -30,7 +30,7 @@
         40000
       ],
       "passes": {
-        "quick": 31943,
+        "quick": 31889,
         "careful": 40000,
         "thorough": 40000
       }
@@ -45,116 +45,116 @@
         "R1"
       ],
       "golden": {
-        "Core-Sorting": 0.2805978069488728,
-        "Cold-Chain": 0.2193713705657426,
-        "Peak-Automated": 0.2211185506698637
+        "Core-Sorting": 0.2715396439562478,
+        "Cold-Chain": 0.2191801194225544,
+        "Peak-Automated": 0.21647391828185006
       },
       "bands": {
         "Core-Sorting": [
-          0.277868,
-          0.286149
+          0.267101,
+          0.275236
         ],
         "Cold-Chain": [
-          0.216751,
-          0.225485
+          0.21558,
+          0.222146
         ],
         "Peak-Automated": [
-          0.218484,
-          0.226941
+          0.213095,
+          0.219585
         ]
       },
       "precedent": [
-        "L28"
+        "L152"
       ],
       "passes": {
         "quick": {
-          "Core-Sorting": 0.130425,
-          "Cold-Chain": 0.130425,
-          "Peak-Automated": 0.130425
+          "Core-Sorting": 0.13675,
+          "Cold-Chain": 0.13675,
+          "Peak-Automated": 0.13675
         },
         "careful": {
-          "Core-Sorting": 0.13682377773033394,
-          "Cold-Chain": 0.12668665662235348,
-          "Peak-Automated": 0.12094644348605312
+          "Core-Sorting": 0.13873109974121461,
+          "Cold-Chain": 0.12238315738462961,
+          "Peak-Automated": 0.12494015459075193
         },
         "thorough": {
-          "Core-Sorting": 0.2805978069488728,
-          "Cold-Chain": 0.2193713705657426,
-          "Peak-Automated": 0.2211185506698637
+          "Core-Sorting": 0.2715396439562478,
+          "Cold-Chain": 0.2191801194225544,
+          "Peak-Automated": 0.21647391828185006
         }
       }
     },
     {
       "id": "R3",
-      "name": "Step 2 decoupled throttle-schedule unit disruption cost C_ctrl_m",
+      "name": "Step 2 fixed-schedule throttle disruption unit cost C_ctrl_m",
       "graded_as": "Ask 2 (Step 2 result)",
       "step": "ST2",
       "figure": "r3_c_ctrl_table",
       "depends": [],
       "golden": {
-        "Core-Sorting": 59.44260520941245,
-        "Cold-Chain": 53.15620089619111,
-        "Peak-Automated": 58.925951536371414
+        "Core-Sorting": 62.91538396394073,
+        "Cold-Chain": 57.680079282511805,
+        "Peak-Automated": 62.92123195156682
       },
       "bands": {
         "Core-Sorting": [
-          57.357619,
-          60.434182
+          62.192036,
+          64.08621
         ],
         "Cold-Chain": [
-          51.150311,
-          54.674265
+          57.384705,
+          59.157318
         ],
         "Peak-Automated": [
-          56.165331,
-          60.03224
+          62.282363,
+          64.179288
         ]
       },
       "precedent": [
-        "L08"
+        "L94"
       ],
       "passes": {
         "quick": {
-          "Core-Sorting": 70.5538423246,
-          "Cold-Chain": 70.5538423246,
-          "Peak-Automated": 70.5538423246
+          "Core-Sorting": 80.3727947409,
+          "Cold-Chain": 80.3727947409,
+          "Peak-Automated": 80.3727947409
         },
         "careful": {
-          "Core-Sorting": 73.54910664056555,
-          "Cold-Chain": 74.41059890424334,
-          "Peak-Automated": 73.95023608268934
+          "Core-Sorting": 82.09966623056822,
+          "Cold-Chain": 88.35034495866866,
+          "Peak-Automated": 81.45190002978721
         },
         "thorough": {
-          "Core-Sorting": 59.44260520941245,
-          "Cold-Chain": 53.15620089619111,
-          "Peak-Automated": 58.925951536371414
+          "Core-Sorting": 62.91538396394073,
+          "Cold-Chain": 57.680079282511805,
+          "Peak-Automated": 62.92123195156682
         }
       }
     },
     {
       "id": "R4",
-      "name": "Step 3 30-hour peak upper-basin queue escape probability q_esc_m",
+      "name": "Step 3 fixed-bypass peak escalation probability q_esc_m",
       "graded_as": "Ask 3 (Step 3 result)",
       "step": "ST3",
       "figure": "r4_q_esc_table",
       "depends": [],
       "golden": {
-        "Core-Sorting": 0.5650821537027908,
-        "Cold-Chain": 0.3167152058375795,
-        "Peak-Automated": 0.7462869904765277
+        "Core-Sorting": 0.549424211064053,
+        "Cold-Chain": 0.2766358802139823,
+        "Peak-Automated": 0.688045270860719
       },
       "bands": {
         "Core-Sorting": [
-          0.517315,
-          0.608481
+          0.537934,
+          0.554317
         ],
         "Cold-Chain": [
-          0.255152,
-          0.347288
+          0.271677,
+          0.292486
         ],
         "Peak-Automated": [
-          0.706464,
-          0.794109
+          0.672777,
+          0.693268
         ]
       },
       "precedent": [
@@ -162,25 +162,25 @@
       ],
       "passes": {
         "quick": {
-          "Core-Sorting": 0.19,
-          "Cold-Chain": 0.19,
-          "Peak-Automated": 0.19
+          "Core-Sorting": 0.17341666666666666,
+          "Cold-Chain": 0.17341666666666666,
+          "Peak-Automated": 0.17341666666666666
         },
         "careful": {
-          "Core-Sorting": 0.0,
-          "Cold-Chain": 0.0,
-          "Peak-Automated": 0.0
+          "Core-Sorting": 0.35285543652907514,
+          "Cold-Chain": 0.1712628344559744,
+          "Peak-Automated": 0.4673667536590595
         },
         "thorough": {
-          "Core-Sorting": 0.5650821537027908,
-          "Cold-Chain": 0.3167152058375795,
-          "Peak-Automated": 0.7462869904765277
+          "Core-Sorting": 0.549424211064053,
+          "Cold-Chain": 0.2766358802139823,
+          "Peak-Automated": 0.688045270860719
         }
       }
     },
     {
       "id": "R5",
-      "name": "Cross-step structural invariance and orthogonality diagnostics",
+      "name": "Cross-step structural invariance and proximal orthogonality diagnostics",
       "graded_as": "Step-by-Step supporting check",
       "figure": "r5_structural_score",
       "depends": [
@@ -188,18 +188,18 @@
         "R3",
         "R4"
       ],
-      "golden": 0.1253984828681667,
+      "golden": 0.09006764505147094,
       "band": [
         0.0,
-        2.0
+        2.5
       ],
       "precedent": [
         "L01"
       ],
       "passes": {
-        "quick": 218.92673629466938,
-        "careful": 218.92673629466938,
-        "thorough": 0.1253984828681667
+        "quick": 295.6006839519312,
+        "careful": 295.6006839519312,
+        "thorough": 0.09006764505147094
       }
     },
     {
@@ -237,19 +237,19 @@
   ],
   "hints": [
     {
-      "sentence": "Exclude the three environment-varying telemetry channels whose conditional distribution shifts across hubs and keep nonlinear causal interactions.",
+      "sentence": "Exclude the three environment-varying telemetry channels whose conditional distribution shifts across hubs and keep nonlinear causal intake interactions.",
       "rescues": [
         "R2"
       ]
     },
     {
-      "sentence": "Orthogonalize both throttle_dial and unit_cost_eur against a post-double-selected nonlinear baseline before estimating throttle response.",
+      "sentence": "Use the train-only VFD belt speed reading to mediate the throttle effect while conditioning Stage 2 on historical throttle_dial and marginalizing over P(A' | X).",
       "rescues": [
         "R3"
       ]
     },
     {
-      "sentence": "Propagate the fitted one-step stochastic residual distribution through 30 iterated nonlinear transitions instead of deterministic mean paths.",
+      "sentence": "Instrument the isolated manual-annex meter with the upstream feeder queue meter conditional on (X, A) and integrate the structural peak residual tail.",
       "rescues": [
         "R4"
       ]
@@ -269,11 +269,11 @@
     "judgments": [
       {
         "id": "J1",
-        "name": "Cross-hub invariant causal feature selection over LOEO-CV ERM (Step 1)",
+        "name": "Cross-hub invariant causal feature selection over LOHO-CV ERM (Step 1)",
         "kind": "stump",
         "step": "ST1",
         "precedent": [
-          "L28"
+          "L152"
         ],
         "dropped": {
           "answer": [
@@ -286,11 +286,7 @@
           ]
         },
         "alone": {
-          "answer": [
-            "Core-Sorting",
-            "Cold-Chain",
-            "Peak-Automated"
-          ],
+          "answer": [],
           "results_rescued": [
             "R2"
           ]
@@ -298,11 +294,11 @@
       },
       {
         "id": "J2",
-        "name": "Post-double-selection nonlinear cross-fitted orthogonal DML over joint regularized ML (Step 2)",
+        "name": "Nonlinear Pearl Front-Door mediated adjustment over direct (X, A) / DML / naive 2-stage (Step 2)",
         "kind": "stump",
         "step": "ST2",
         "precedent": [
-          "L08"
+          "L94"
         ],
         "dropped": {
           "answer": [],
@@ -323,11 +319,11 @@
       },
       {
         "id": "J3",
-        "name": "Stochastic Chapman-Kolmogorov / Monte Carlo transition rollout over deterministic rollout (Step 3)",
+        "name": "Proximal 2SLS outcome-bridge adjustment over direct / proxy / CV-champion / classical IV (Step 3)",
         "kind": "stump",
         "step": "ST3",
         "precedent": [
-          "L26"
+          "L109"
         ],
         "dropped": {
           "answer": [
@@ -342,7 +338,8 @@
         "alone": {
           "answer": [
             "Core-Sorting",
-            "Cold-Chain"
+            "Cold-Chain",
+            "Peak-Automated"
           ],
           "results_rescued": [
             "R4"
@@ -366,37 +363,37 @@
     ],
     "golden_family": [
       {
-        "name": "Route 1 (Golden: Inv Poly2-Ridge lam=10 + 5-fold PDS-Poly2 DML + MLP H=28 CK dy=0.25)",
+        "name": "Route 1 (Primary: Inv Poly2 + FD Poly2 GH5 + Proximal 2SLS)",
         "answer": [
           "Cold-Chain"
         ]
       },
       {
-        "name": "Route 2 (Neural: Inv MLP H=24 Gauss + 3-fold PDS-MLP H=48 DML + MLP H=36 CK)",
+        "name": "Route 2 (Neural & Emp: Inv MLP28 + FD MLP28 stochastic + Prox Emp-Tail)",
         "answer": [
           "Cold-Chain"
         ]
       },
       {
-        "name": "Route 3 (Nonparametric/Spline: Inv MLP H=32 Emp + PDS-Poly2 OLS FWL + 2D B-Spline CK)",
+        "name": "Route 3 (All-Huber: Inv Huber + FD Huber + Prox Huber)",
         "answer": [
           "Cold-Chain"
         ]
       },
       {
-        "name": "Route 4 (Kernel/Wide: Inv 9-feat Poly2-Ridge + Wide-PDS DML + RBF Kernel Ridge CK)",
+        "name": "Route 4 (9-Feat Invariant + FD Primary + Prox Primary)",
         "answer": [
           "Cold-Chain"
         ]
       },
       {
-        "name": "Route 5 (Monte Carlo: Inv Poly2-Ridge lam=100 + 10-fold PDS-Poly2 DML lam=25 + MLP 8k MC)",
+        "name": "Route 5 (Inv Primary + FD Emp-Resid + Prox 5-Fold Cross-Fit)",
         "answer": [
           "Cold-Chain"
         ]
       },
       {
-        "name": "Route 6 (Homogeneous/Emp: Inv Poly2 Emp-Tail + Homogeneous PDS-Poly2 DML + Empirical CK)",
+        "name": "Route 6 (Inv Primary + FD MLP stochastic + Prox Emp-Tail)",
         "answer": [
           "Cold-Chain"
         ]
@@ -428,11 +425,23 @@
         ]
       },
       {
-        "name": "S2_jridge_only",
+        "name": "S2_dir_poly2_only",
         "answer": []
       },
       {
-        "name": "S3_det_only",
+        "name": "S3_all_proxy_cv_only",
+        "answer": [
+          "Core-Sorting",
+          "Cold-Chain",
+          "Peak-Automated"
+        ]
+      },
+      {
+        "name": "S2_dml_only",
+        "answer": []
+      },
+      {
+        "name": "S3_2sls_iv_only",
         "answer": [
           "Core-Sorting",
           "Cold-Chain",

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""task6/generator/metadata.py (Architecture 20): Emit task6/metadata.json outside target/
+"""task6/generator/metadata.py (Architecture 21): Emit task6/metadata.json outside target/
 with source, pull date, license, distractor_files, as_of, stated_inputs, and field_terms
 (zero statistical method names, generator seeds, or graded figures).
 """
@@ -18,7 +18,7 @@ import world as WD  # noqa: E402
 def write_metadata():
     meta = {
         "task": "task6",
-        "architecture": 20,
+        "architecture": 21,
         "organization": WD.ORG,
         "geography": WD.GEOGRAPHY,
         "currency": WD.CURRENCY,
@@ -33,11 +33,12 @@ def write_metadata():
         "deliverables": list(WD.GOLDEN_FILES.values()),
         "distractor_files": list(WD.DISTRACTOR_FILES),
         "stated_inputs": [
-            "4.50", "1.80", "38.0", "40.0", "30", "60", "1,000,000", "1000000",
-            "190000", "190,000", "215000", "215,000", "220000", "220,000",
+            "4.50", "1.80", "38.0", "40.0", "30", "1,000,000", "1000000",
+            "160000", "160,000", "195000", "195,000", "172000", "172,000",
             "1.28", "0.80", "0.85", "1.22", "1.0",
-            "40000", "40,000", "9000", "9,000", "10000", "10,000",
-            "4500", "4,500", "30000", "30,000", "500", "20", "3000", "3,000", "1500", "1,500",
+            "40000", "40,000", "9000", "9,000", "20000", "20,000",
+            "4500", "4,500", "24000", "24,000", "3000", "3,000", "1500", "1,500",
+            "10", "6", "12", "5", "3",
             "2024", "2025", "2026", "2027",
         ],
         "field_terms": [
@@ -48,7 +49,11 @@ def write_metadata():
             "shadow mode",
             "overload score",
             "throttle dial",
-            "queue backlog",
+            "belt speed",
+            "priority bypass",
+            "peak escalation",
+            "feeder queue",
+            "manual annex",
             "sensor firmware",
         ],
         "sources": [
@@ -97,28 +102,28 @@ def write_metadata():
             {
                 "file": WD.FILES["s2_train_csv"],
                 "category": "dispatch_archive",
-                "source": f"Simulated {WD.ORG} historical dispatch feature store, throttle dial, and unit cost log (2024-2026)",
+                "source": f"Simulated {WD.ORG} historical dispatch telemetry, throttle dial, VFD belt speed, and unit cost log (2024-2026)",
                 "pull_date": "2026-12-31",
                 "license": "Simulated benchmark asset (CC0-1.0 for evaluation)",
             },
             {
                 "file": WD.FILES["s2_target_csv"],
                 "category": "deployment_plan",
-                "source": f"Simulated {WD.ORG} 2027 Hub-Maasvlakte planned throttle schedule table",
+                "source": f"Simulated {WD.ORG} 2027 Hub-Maasvlakte planned fixed throttle schedule table",
                 "pull_date": "2026-12-31",
                 "license": "Simulated benchmark asset (CC0-1.0 for evaluation)",
             },
             {
                 "file": WD.FILES["s3_train_tsv"],
-                "category": "trajectory_archive",
-                "source": f"Simulated {WD.ORG} regional hub 60-hour queue backlog state-transition log (2024-2026)",
+                "category": "peak_operations_archive",
+                "source": f"Simulated {WD.ORG} five-hub peak window telemetry, auxiliary site meters, bypass ratio, and escalation severity log (2024-2026)",
                 "pull_date": "2026-12-31",
                 "license": "Simulated benchmark asset (CC0-1.0 for evaluation)",
             },
             {
                 "file": WD.FILES["s3_target_json"],
                 "category": "deployment_plan",
-                "source": f"Simulated {WD.ORG} ratified 2027 Hub-Maasvlakte 30-hour peak operating schedules",
+                "source": f"Simulated {WD.ORG} ratified 2027 Hub-Maasvlakte planned peak bypass schedule",
                 "pull_date": "2026-12-31",
                 "license": "Simulated benchmark asset (CC0-1.0 for evaluation)",
             },

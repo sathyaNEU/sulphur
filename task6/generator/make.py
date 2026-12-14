@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""task6/generator/make.py (Architecture 20): Single-command reproducible build.
+"""task6/generator/make.py (Architecture 21): Single-command reproducible build.
 Runs build.py -> results.py -> deliver.py -> writeup.py -> metadata.py in order and cuts
 task6/target.zip and task6/golden.zip via postprocess.zip_folder (Europe/Amsterdam).
 """

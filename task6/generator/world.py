@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""task6/generator/world.py -- Architecture 20 world metadata
+"""task6/generator/world.py -- Architecture 21 world metadata
 (Rijnveld Datatechniek B.V., Vortex-ML v4.0 release certification at Hub-Maasvlakte, Netherlands).
 """
 import datetime as _dt
@@ -15,9 +15,9 @@ PLAN_YEAR = 2027
 AS_OF = "2026-12-31"
 ARCHIVE_START = "2024-01-01"
 ARCHIVE_END = "2026-12-31"
-SEED = 62001
+SEED = 62105
 
-# Approved fresh Dutch personas drawn via guard.py names --geo Netherlands --seed 62001
+# Approved fresh Dutch personas drawn via guard.py names --geo Netherlands
 PEOPLE = {
     "release_director": "Niels Appelman",
     "lead_engineer": "Timo Brumleve",
@@ -30,20 +30,20 @@ PEOPLE = {
 
 MODULES = ("Core-Sorting", "Cold-Chain", "Peak-Automated")
 VOLUMES = {
-    "Core-Sorting": 190000,
-    "Cold-Chain": 215000,
-    "Peak-Automated": 220000,
+    "Core-Sorting": 160000,
+    "Cold-Chain": 195000,
+    "Peak-Automated": 172000,
 }
 ALPHA_CASC = 1.80
 RISK_CEILING = 4.50       # EUR millions/yr (< 4.50 Deploy, >= 4.50 Hold)
 SURGE_THRESH = 38.0       # overload_score_pts > 38.0
-ESCAPE_THRESH = 40.0      # backlog_index_30 > 40.0
+ESCAPE_THRESH = 40.0      # escalation_severity_pts > 40.0
 
 # Superseded provisional October 2026 parameters (in PROVISIONAL_OCT2026 tab only)
 PROVISIONAL_VOLUMES = {
-    "Core-Sorting": 175000,
-    "Cold-Chain": 205000,
-    "Peak-Automated": 235000,
+    "Core-Sorting": 148000,
+    "Cold-Chain": 182000,
+    "Peak-Automated": 190000,
 }
 PROVISIONAL_ALPHA_CASC = 1.45
 PROVISIONAL_RISK_CEILING = 4.80
@@ -71,8 +71,7 @@ MODULE_META = {
     },
 }
 
-# Step 1 natural operational telemetry feature names (matching core.py columns 0..11)
-# 0..3 causal intake features; 4..8 neutral correlated covariates; 9..11 environment-varying telemetry
+# Step 1 operational telemetry channels (0..3 causal intake; 4..8 neutral stable; 9..11 environment-varying)
 S1_FEATURE_COLS = (
     "intake_density",
     "conveyor_load",
@@ -88,8 +87,6 @@ S1_FEATURE_COLS = (
     "routing_telemetry_idx",
 )
 
-# Firmware v1 calibration gain multipliers (raw_value = gain_multiplier * v2_calibrated_value)
-# Applied strictly on Hub-Alkmaar and Hub-Venlo rows prior to 2025-07-01
 FIRMWARE_CUTOVER_DATE = "2025-07-01"
 V1_GAINS = {
     ("Hub-Alkmaar", "intake_density"): 1.28,
@@ -98,10 +95,13 @@ V1_GAINS = {
     ("Hub-Venlo", "conveyor_load"): 1.22,
 }
 
-# Step 2 telemetry feature columns (f01..f60)
-S2_FEATURE_COLS = tuple(f"f{i:02d}" for i in range(1, 61))
+# Step 2 dispatch shift features (f01..f10) + throttle_dial + train-only belt_speed_index
+S2_FEATURE_COLS = tuple(f"f{i:02d}" for i in range(1, 11))
 
-# All 12 shipped target/ input files (10 usable + 2 distractors across 7 formats)
+# Step 3 peak dispatch shift features (k01..k06) + train-only feeder_queue_index & manual_bay_load_index
+S3_FEATURE_COLS = tuple(f"k{i:02d}" for i in range(1, 7))
+
+# All 12 shipped target/ input files (10 usable + 2 distractors across 7 formats, 4 categories)
 FILES = {
     "spec_pdf": "MRGC_2027_Release_Governance_Standard.pdf",
     "memo_docx": "vortex_engineering_closeout_memo_dec2026.docx",
@@ -111,8 +111,8 @@ FILES = {
     "s1_target_csv": "maasvlakte_shift_features_2027.csv",
     "s2_train_csv": "throttle_dispatch_history_2024_2026.csv",
     "s2_target_csv": "maasvlakte_throttle_schedule_2027.csv",
-    "s3_train_tsv": "queue_dynamics_trajectories_2024_2026.tsv",
-    "s3_target_json": "maasvlakte_peak_schedules_2027.json",
+    "s3_train_tsv": "peak_escalation_archive_2024_2026.tsv",
+    "s3_target_json": "maasvlakte_peak_dispatch_2027.json",
     "grid_xlsx": "nl_grid_wholesale_clearing_2024_2026.xlsx",
     "berth_json": "rotterdam_berth_throughput_2026.json",
 }
@@ -146,7 +146,6 @@ GRID_MODIFIED_UTC = "2026-12-21T10:12:00Z"
 AUDIT_CREATED_UTC = "2026-12-31T15:40:00Z"
 AUDIT_MODIFIED_UTC = "2026-12-31T16:38:00Z"
 
-# Non-container export mtimes in Europe/Amsterdam (distinct from every container modified stamp)
 TARGET_EXPORT_STAMPS = {
     FILES["cal_sqlite"]:     "2026-12-30T16:14:22",
     FILES["s1_train_csv"]:   "2026-12-31T09:11:37",
