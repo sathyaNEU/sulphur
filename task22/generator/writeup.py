@@ -132,7 +132,91 @@ def _build_stump_block(task_dir, f):
     run1_path = os.path.join(task_dir, "runs", "arch16_run1.md")
     if not os.path.exists(run1_path):
         return []
-    return []
+    r1_txt = open(run1_path, "r", encoding="utf-8").read()
+    p_txt = open(os.path.join(task_dir, "prompt.txt"), "r", encoding="utf-8").read()
+    # Assert every quoted phrase verbatim against saved Response 1 or prompt.txt
+    q_r1_local = "DER additions treated as local, not system-wide export swings: Yes."
+    q_r1_twfe = "PanelOLS two-way fixed effects (substation and calendar month), weather-load severity controlled, coefficient split by class, covariance clustered by substation."
+    q_r1_month = "Shared month-to-month/regional operating swings are partialled out by calendar-month fixed effects; substation effects hold each unit's baseline fixed."
+    q_r1_call = "Projected 2028 compound exposure is 3,459.420415 MWh/yr (SE 98.102230), with two-sided 95% interval [3,267.140045, 3,651.700785] MWh/yr"
+    q_r1_s1 = "distributed-lag feeder fixed-effects regression of annual outage energy on current and one-, two- and three-year lagged winter ice-load index, year effects, feeder-clustered covariance, unavailable pre-2021 lags treated as zero."
+    q_r1_s3 = "joint conditional fixed-effects logit over the three cumulative thresholds S >= 1, 2, 3: common within-bay load coefficient, threshold-specific ice coefficients, bay-clustered sandwich covariance."
+    q_prompt = "Planned 2028 substation DER additions are local substation-specific interconnections rather than system-wide export swings."
+    for q in (q_r1_local, q_r1_twfe, q_r1_month, q_r1_call, q_r1_s1, q_r1_s3):
+        assert q in r1_txt, f"Missing quote in arch16_run1.md: {q}"
+    assert q_prompt in p_txt, f"Missing quote in prompt.txt: {q_prompt}"
+    for tok in ("2.633009", "2.358613", "2.509531", "3,294.937058", "2,395.524172", "423.122906", "284.383631"):
+        assert tok in r1_txt, f"Missing Response 1 figure: {tok}"
+
+    g = f["graded"]
+    b = f["bands"]
+    cmb = f["combine"]
+    sd = f["step_details"]
+    sc = f["shortcuts"]
+    return [
+        "## How is each model stumped?",
+        "",
+        "Single-response mode applies: Response 1 (`runs/arch16_run1.md`) was evaluated and Response 2 was not produced. Editorial gate note: only Independent step 2 cleanly stumped Response 1 and flipped the certification call; Independent step 3 was solved via joint conditional fixed-effects ordered logit (BUC) and Independent step 1 bypassed short-panel Nickell bias via zero-padded weather-lag OLS (landing Inland Forest in band and missing Baltic Coastal on lag-4 truncation without flipping the call), so Architecture 16 is routed to REDESIGN rather than submitted.",
+        "",
+        "### Independent step 2: 2028 local substation-specific DER reverse-flow severity multipliers",
+        "",
+        (
+            f"**Where it fails:** Response 1 missed Independent step 2 completely (0 of 2 multipliers in band) and "
+            f"flipped the statutory 2028 certification call from HOLD_BASELINE ({cmb['E_2028']:,.1f} "
+            f"[{cmb['LCB_95']:,.1f}, {cmb['UCB_95']:,.1f}] MWh/yr) to MANDATE_EXPANSION (\"{q_r1_call}\"). "
+            f"Response 1 acknowledged the local-interconnection scope pin (\"{q_r1_local}\") yet fitted standard "
+            f"additive two-way fixed effects (\"{q_r1_twfe}\"), assuming calendar-month fixed effects suffice "
+            f"(\"{q_r1_month}\"). That additive specification filed m_ring = 2.633009 vs golden "
+            f"{g['S2_Ring_DER_Multiplier']:.3f} (band {b['S2_Ring_DER_Multiplier'][0]:.3f} to "
+            f"{b['S2_Ring_DER_Multiplier'][1]:.3f}) and m_hub = 2.358613 vs golden "
+            f"{g['S2_Hub_DER_Multiplier']:.3f} (band {b['S2_Hub_DER_Multiplier'][0]:.3f} to "
+            f"{b['S2_Hub_DER_Multiplier'][1]:.3f}), inflating m_DER to 2.509531 vs golden {cmb['m_DER']:.4f}."
+        ),
+        "",
+        (
+            f"**Why it's fair:** Both the prompt (\"{q_prompt}\") and Directive `BTO-REL-2028-09` Section 2 state "
+            f"the local substation-specific estimand in plain operational terms. The cross-substation factor "
+            f"structure spans all 160 primary substations across all 8 counties and all 48 months of "
+            f"`substation_weekly_der_outages_2022_2025.csv` and `der_inverter_reverse_flow_2022_2025.jsonl`, not a "
+            f"planted row or anomaly. Inspecting Response 1's own additive TWFE residuals reveals extreme "
+            f"cross-sectional dependence: top residual singular values reach {sd['s2_sv_twfe_top4'][0]:.1f}, "
+            f"{sd['s2_sv_twfe_top4'][1]:.1f}, and {sd['s2_sv_twfe_top4'][2]:.1f} against an empirical "
+            f"Marchenko-Pastur bulk edge of {sd['s2_mp_edge']:.1f}, Pesaran scaled LM reaches "
+            f"{sd['s2_pesaran_lm_twfe']:,.1f}, and the two-way demeaned DER export matrix itself carries two shared "
+            f"synoptic factors (singular values {sd['s2_sv_x_top4'][0]:.1f} and {sd['s2_sv_x_top4'][1]:.1f} vs noise "
+            f"bulk {sd['s2_sv_x_top4'][2]:.1f})."
+        ),
+        "",
+        (
+            f"**Why it takes reasoning:** Recognizing cross-sectional dependence and applying obvious textbook "
+            f"repairs still fails. Adding County x Month fixed effects ({sc['s2_twfe_ctym'][0]:.3f} / "
+            f"{sc['s2_twfe_ctym'][1]:.3f}), running Pesaran CCEP ({sd['s2_ccep_global'][0]:.3f} / "
+            f"{sd['s2_ccep_global'][1]:.3f}), extracting Rank-1 Bai IFE ({sc['s2_rank1'][0]:.3f} / "
+            f"{sc['s2_rank1'][1]:.3f}, absorbing only the dominant orthogonal synoptic factor), stopping at Rank-2 "
+            f"Bai IFE ({sc['s2_rank2'][0]:.3f} / {sc['s2_rank2'][1]:.3f}, leaving residual SV1 = "
+            f"{sd['s2_sv_rank2_top3'][0]:.1f} and Bai-Ng IC_p2(2) = {sd['s2_ic_p2']['2']:.3f}), subtracting one PC "
+            f"from X ({sc['s2_fwl_pc1'][0]:.3f} / {sc['s2_fwl_pc1'][1]:.3f}), or running non-iterative 1-shot 3-PC "
+            f"subtraction ({sc['s2_1shot3pc'][0]:.3f} / {sc['s2_1shot3pc'][1]:.3f}) all leave shared synoptic bias "
+            f"unremoved and still certify MANDATE_EXPANSION. Recovering the local interconnection multipliers "
+            f"({g['S2_Ring_DER_Multiplier']:.3f} / {g['S2_Hub_DER_Multiplier']:.3f}) requires identifying full "
+            f"factor rank 3 via Bai-Ng IC_p2 (unique minimum {sd['s2_ic_p2']['3']:.3f} vs {sd['s2_ic_p2']['2']:.3f} "
+            f"at rank 2) and jointly estimating iterative Bai interactive fixed effects, converged iteratively "
+            f"debiased nuclear-norm regularization, or two-stage FWL projection, collapsing residual SV1 to "
+            f"{sd['s2_sv_golden_top3'][0]:.1f} and Pesaran scaled LM to {sd['s2_pesaran_lm_golden']:.2f}."
+        ),
+        "",
+        (
+            f"**Status of the other independent steps on Response 1:** Response 1 solved Independent step 3 dead-on "
+            f"(2 of 2 in band: 423.122906 Line and 284.383631 Xfmr vs golden {g['S3_Line_Bay_Burden_MWh']:,.1f} / "
+            f"{g['S3_Xfmr_Bay_Burden_MWh']:,.1f} MWh/yr) via \"{q_r1_s3}\" On Independent step 1, Response 1 bypassed "
+            f"dynamic AR(1) Nickell bias using a \"{q_r1_s1}\" That shortcut landed Inland Forest inside band "
+            f"(2,395.524172 vs golden {g['S1_Forest_Carryover_MWh']:,.1f} MWh/yr) and preserved HOLD_BASELINE when "
+            f"Step 2 is held at golden, while Baltic Coastal fell below the band floor (3,294.937058 vs golden "
+            f"{g['S1_Coastal_Carryover_MWh']:,.1f} MWh/yr) due to omitted lag-4 FE truncation bias compounded by "
+            f"finite-sample AB-GMM dispersion."
+        ),
+        "",
+    ]
 
 
 def write_submission(task_dir):

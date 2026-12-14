@@ -1,11 +1,11 @@
 {
   "task": "task22",
-  "status": "READY",
+  "status": "RUNS",
   "domain": "energy-systems-utilities",
   "subdomain": "grid-reliability-outage-analysis",
   "objective": "etl",
-  "stage": 5,
-  "stage_name": "ready",
+  "stage": 6,
+  "stage_name": "runs",
   "updated": "2026-12-14",
   "prompt_rewritten": false,
   "doctrine": "throughout",
@@ -18,7 +18,7 @@
     "prompt.txt": "b471648bc94a8587e011cc7b40ad193e",
     "target.zip": "04ee898583e0b968d17738c387feb204",
     "golden.zip": "decbcd6a766eff23c567ef3fce059b02",
-    "submission.md": "7483002ab4ea00cf6229e6a58d800817"
+    "submission.md": "c5303ecce8d843b44304c61d2120c1e9"
   },
   "precut": {
     "date": "2026-12-14",
@@ -51,6 +51,52 @@
     "two_hard_steps_lost": 35.0
   },
   "holistic": [
+    {
+      "date": "2026-12-14",
+      "architecture": 16,
+      "mode": "holistic",
+      "single_response": true,
+      "verdict": "passed",
+      "score": 5,
+      "failed_checks": [],
+      "rubric": {
+        "run1": 0.47,
+        "run2": null,
+        "mean": 0.47,
+        "stumped": true
+      },
+      "run1_score": 0.47,
+      "run2_score": null,
+      "correctness": "passed",
+      "determinism": "pinned",
+      "steps": {
+        "independent": 3,
+        "hard": 3,
+        "labels": "present",
+        "heaviest_share": 25,
+        "largest_item": 15
+      },
+      "independent_steps": "3 independent steps, 3 hard (R1 25%, R2 25%, R3 25%, REC 15%, IF 10%)",
+      "first_break": {
+        "run1": "method_shortcut (Step 2 R2: additive PanelOLS TWFE ignoring rank-3 interactive factors SV1=229.2 vs 15.8 / Pesaran LM=1,410.6 / IC_p2(3)=-0.116, filing m_ring=2.6330 / m_hub=2.3586 and flipping HOLD_BASELINE to MANDATE_EXPANSION at 3,459.42; Step 1 R1 Coastal only: zero-padded DL(0..3) FE omitting lag-4 W_{i,2021} [b4=0.3926, t=4.57, p=4.76e-6], -7.0% plim bias -> Coastal 3,294.94 below 3,390, while Forest 2,395.52 passed)",
+        "run2": null
+      },
+      "must_fix": [
+        "(required, not blocking) Widen the Baltic Coastal carryover band lower bound in submission.md from 3,536.4 to 3,390.0 MWh/yr so consistent unbiased nonparametric weather-lag IRFs (Jorda long-difference LP 3,396.2, full-lag DL(0..4) 3,493.7, FD-ALL 3,516.8) sit inside band while still excluding truncated lag-3 DL-OLS (3,294.9).",
+        "(required, not blocking) Update Alternative Answers / Paths in submission.md to list unbiased nonparametric weather-lag IRFs under valid routes and add lag-3 truncated zero-padded DL(0..3) (3,294.9 / 2,395.5, plus complete-case T=2 2,877.5 / 2,110.5) with lag-4 refutation (b4=0.3926, t=4.57) under tempting wrong approaches."
+      ],
+      "routes": [
+        "submission-writeup",
+        "stump-architect"
+      ],
+      "md5": {
+        "prompt.txt": "b471648bc94a8587e011cc7b40ad193e",
+        "target.zip": "04ee898583e0b968d17738c387feb204",
+        "submission.md": "7483002ab4ea00cf6229e6a58d800817"
+      },
+      "report": "task22/runs/arch16_holistic_check_v6.md",
+      "disagreements_with_triage": "Holistic Audit v6 passed Run 1 narrowly at 0.47 (score 5, warning of high 0.47 near-bar and single-step-miss risk) by ruling lag-3 truncated ZP-TWFE(L=3) (3,294.94) empirically refuted (b4 t=4.57) below a widened 3,390.0 Coastal floor; run-triage routed REDESIGN (counterfactual 60.0, strict v6 47.0) after 100-seed MC showed 0.00%-bias ZP-TWFE(L=4) (3,493.72) beats AB2 on RMSE, 63.3% of seed 22161 Coastal's gap came from a +2.02 sigma AB2 draw above DGP truth (3,341.0), and Response 1's Step 1 never flips HOLD_BASELINE (100/100 seeds)."
+    },
     {
       "date": "2026-12-14",
       "architecture": 15,
@@ -334,6 +380,30 @@
   ],
   "runs": {
     "history": [
+      {
+        "architecture": 16,
+        "recorded": "2026-12-14",
+        "single_response": true,
+        "file": "runs/arch16_run1.md",
+        "triage_file": "runs/arch16_triage.md",
+        "holistic_file": "runs/arch16_holistic_check_v6.md",
+        "run1": null,
+        "run1_estimated": 47.0,
+        "holistic_run1": 47.0,
+        "run2": null,
+        "average": null,
+        "counterfactual_estimated": 60.0,
+        "precedents": [
+          "R217",
+          "R218",
+          "L150"
+        ],
+        "spread": "1 of 3 independent all-hard steps held cleanly (Step 2 L150: 0/2 in band, m_ring 2.6330 vs 1.371 [+92.1%], m_hub 2.3586 vs 1.218 [+93.7%] via additive PanelOLS TWFE ignoring rank-3 IFE, solely flipping HOLD_BASELINE to MANDATE_EXPANSION at 3,459.42); Step 3 cracked 2/2 dead-on (+0.05%/+0.03%: 423.12/284.38 vs 422.9/284.3) via joint conditional FE ordered logit / BUC (R217); Step 1 structurally bypassed Nickell bias via zero-padded L=3 weather DL-OLS (R218), passing Forest 2,395.52 and preserving HOLD_BASELINE (1,794.2, 100/100 seeds) while Coastal missed band floor at 3,294.94 (-6.83%) from -6.32% lag-4 FE truncation stacked onto seed 22161's +2.02 sigma AB2 draw above truth 3,341.0; IF 10/10",
+        "first_wrong_step": {
+          "run1": "R3 (Step 2, L150) method_shortcut: additive PanelOLS TWFE ignoring rank-3 interactive factors (SV1=229.24 vs 15.8, Pesaran LM=1,433.0, IC_p2(3)=-0.116), flipping call to MANDATE_EXPANSION; secondary R2a (Step 1 Coastal only) method_shortcut / self_confirming_check compounded by Coastal band-floor determinism defect (ZP-TWFE L=3 omitted lag-4 t=4.09/4.57, -6.32% bias, 3,294.94 vs 3,536.4, while 0.00%-bias ZP-TWFE L=4 at 3,493.7 and truth 3,341.0 also fell below 3,536.4)"
+        },
+        "triage": "REDESIGN (Arch 16 spent: Holistic Audit v6 passed narrowly at 0.47 [score 5, flagged 0.45+ near-bar and single-step-miss risk]; run-triage scored 47.0 strict v6 / 35.0 strict grouped / 60.0 counterfactual and routed REDESIGN because Step 3 BUC cracked 2/2 dead-on as R217 and Step 1 was structurally bypassed via exogenous i.i.d. weather DL-OLS R218 landing Forest in band and preserving HOLD_BASELINE on 100/100 seeds, leaving only Step 2 L150 cleanly holding 3-for-3). Proceeding to Architecture 17."
+      },
       {
         "architecture": 15,
         "recorded": "2026-12-14",
@@ -628,13 +698,15 @@
       }
     ],
     "single_response": true,
-    "files": [],
-    "triage_file": null,
-    "holistic_file": null,
-    "run1_estimated": null,
-    "holistic_run1": null,
-    "counterfactual_estimated": null,
-    "triage": null
+    "files": [
+      "runs/arch16_run1.md"
+    ],
+    "triage_file": "runs/arch16_triage.md",
+    "holistic_file": "runs/arch16_holistic_check_v6.md",
+    "run1_estimated": 47.0,
+    "holistic_run1": 47.0,
+    "counterfactual_estimated": 60.0,
+    "triage": "REDESIGN (Arch 16 spent: Holistic Audit v6 passed narrowly at 0.47 [score 5, flagged 0.45+ near-bar and single-step-miss risk]; run-triage scored 47.0 strict v6 / 35.0 strict grouped / 60.0 counterfactual and routed REDESIGN because Step 3 BUC cracked 2/2 dead-on as R217 and Step 1 was structurally bypassed via exogenous i.i.d. weather DL-OLS R218 landing Forest in band and preserving HOLD_BASELINE on 100/100 seeds, leaving only Step 2 L150 cleanly holding 3-for-3). Proceeding to Architecture 17."
   },
   "returned": [
     {
@@ -735,7 +807,7 @@
       "note": "architecture 14 returned by platform Holistic Audit v6 (runs/arch14_platform_holistic_v6.md): (1) blocking Part B determinism on Step 2 DER identification (prompt/directive did not state whether 2028 DER shift is local substation-specific vs system-wide swing); (2) required non-blocking Step 1 freezing_rain_hours DL-OLS still certified HOLD (3,100.7/1,974.3) making chat-only score 0.60; (3) Step 3 plain SAR-MLE cracked (R202). Upgraded in-place to Architecture 15 (seed 22151): pinned local substation-specific DER interconnections in plain business terms + rank-3 IFE (2 shared factors in X), pinned Step 1 MWh shock + decoupled freezing_rain_hours so DL-OLS flips to RELEASE_STANDBY, and upgraded Step 3 to joint SARAR/SAC so Plain Concentrated SAR-MLE (lambda=0) flips to MANDATE_EXPANSION."
     }
   ],
-  "resume": "Stage 5 READY for Architecture 16 (seed 22161): all controllable gates PASS (precut 122/122, effort, tells, voice 31/31, figures 361/361, stump, steps, containers 0 FAIL/0 WARN, surface, template 0 BLOCK/0 WARN, skeleton 0 BLOCK/0 WARN, checks 74/74, verify 0 drift, rebuild byte-identical, cut), visual PDF/XLSX audit clean, isolated leak-reader CLEAN, determinism-judge DETERMINISTIC (all 3 FIX_NOW answer-block edits applied with prompt.txt, target.zip, and golden.zip MD5s unchanged). Ready for platform upload.",
+  "resume": "Stage 6 RUNS triage committed for Architecture 16 (REDESIGN: v6 0.47 / counterfactual 60.0; R217 BUC cracked, R218 exogenous weather DL-OLS bypass, Step 2 L150 undefeated 3-for-3). Starting Architecture 17 redesign.",
   "approved": null,
   "submitted": null,
   "portal": {
@@ -852,6 +924,13 @@
       "status": "READY",
       "architecture": 16,
       "note": "Stage 3-5 complete for Architecture 16 (Baltijos Tinklo Operavimas AB 2028 Statutory Grid Adequacy Certification, Lithuania, EUR, seed 22161): retained undefeated Steps 1 and 2 from Arch 15 (which passed Holistic Audit v6 5/5 at 0.35 before author reset platform runs) and replaced Step 3 (SARAR/SAC cracked as R216) with virgin short-panel Neyman-Scott incidental-parameters FE ordered logit (BUC / Das-van Soest / FCF / Gauss-Hermite CRE-RE ordered logit & probit) on 8,000 110 kV protection bays over T = 3 winters. Certifies HOLD_BASELINE at E_2028 = 1,853.6 MWh/yr, two-sided 95% CI [1,733.2, 1,982.4] MWh/yr strictly inside [1,450.0, 2,250.0] (+283.2 / +267.6 MWh/yr cushions; 0/3,328 Cartesian flips; 0/1,440 listed-route flips; 0/5 SE-propagation flips; 5/5 consecutive seeds 22161..22165 CORE PASS level 5). Shipped 12 files across 9 formats in target.zip (04ee898583e0b968d17738c387feb204) + 3 goldens (JSON, 10-row CSV, 5-tab formula-linked XLSX opening on 00 Adequacy Verdict) with untouched prompt.txt (b471648bc94a8587e011cc7b40ad193e). Visually audited 1-page A4 PDF and all 5 landscape XLSX tabs (zero clipping or errors). Stage 4 isolated leak-reader CLEAN (0 leaks, 12 REVIEW items harmless) and determinism-judge DETERMINISTIC (determinism_check_report_pass3.md; all 3 FIX_NOW answer-block edits applied without changing prompt.txt, target.zip, or golden.zip). All controllable gates PASS (precut 122/122, figures 361/361, checks 74/74, verify 0 drift, containers 0 FAIL/0 WARN, skeleton 0 BLOCK/0 WARN, template 0 BLOCK/0 WARN, zero em/en dashes). Ready for platform upload."
+    },
+    {
+      "date": "2026-12-14",
+      "stage": 6,
+      "status": "RUNS",
+      "architecture": 16,
+      "note": "Stage 6 /triage-runs completed on Architecture 16 single-response platform Run 1 (runs/arch16_run1.md): Holistic Audit v6 passed narrowly at 0.47 (score 5, 0.03 below 0.50 cliff, flagged near-bar 0.45+ and single-step-miss risk); run-triage scored 47.0 strict v6 / 35.0 grouped / 60.0 counterfactual and routed REDESIGN because Step 3 BUC cracked 2/2 dead-on (R217) and Step 1 was structurally bypassed by exogenous i.i.d. weather DL-OLS (R218: Forest 2,395.52 in band, HOLD_BASELINE preserved on 100/100 seeds, exact 0.00%-bias ZP-TWFE L=4 beats AB2 on RMSE 162.4 vs 217.3), leaving only Step 2 (Rank-3 IFE, L150) cleanly holding 3-for-3. Recorded R217 and R218 in precedents.json, emitted asserted How is each model stumped? block into submission.md, proceeding to Architecture 17."
     }
   ],
   "leak": {

@@ -3304,6 +3304,22 @@
       "move": "fitting static entity-FE regression omitting lagged outcomes and year FE followed by uncentered AR(1)+s25 covariance MLE on a short T=5 dynamic panel instead of Arellano-Bond GMM/LSDVC, violating the Sargan-Hendry common-factor restriction (z = 19.58 / 18.16, p < 1e-70), biasing weather slope down 26% and inflating persistence d upward by +0.12 (4,120.4 / 2,607.8 vs 3,105.4 / 2,285.1 MWh/yr, 0/2 in band)",
       "source": "task22/runs/arch15_run1.md (arch 15 platform response 1, saved 2026-12-13; Holistic Audit v6 passed 5/5, 0.35)",
       "quote": "C_coast = 4,120.380480 +/- 311.169082 MWh/yr... C_forest = 2,607.762005 +/- 217.258893 MWh/yr."
+    },
+    {
+      "id": "R217",
+      "kind": "reflex",
+      "class": "modeling",
+      "move": "unprompted diagnosis of correlated unobserved bay hardening in a T = 3, N = 8,000 ordinal severity panel, rejecting pooled ordered logit (0.000635 / 0.002621) and linear FE tier regression (0.037990 / 0.033121) and implementing Baetschmann-Staub-Winkelmann (2015) BUC joint conditional fixed-effects ordered logit over cumulative thresholds S >= 1, 2, 3 with bay-clustered sandwich covariance, proportional-odds threshold checks, and a 150-replicate bay-cluster bootstrap, matching golden within +0.05% / +0.03% (423.12 / 284.38 vs 422.9 / 284.3 MWh/yr, 2/2 in band); retires short-T conditional FE ordered logit / BUC as a standalone stump",
+      "source": "task22/runs/arch16_run1.md (arch 16 platform response 1, saved 2026-12-14; triage in task22/runs/arch16_triage.md)",
+      "quote": "I estimated each class separately by joint conditional fixed-effects logit over the three cumulative thresholds S >= 1, 2, 3: common within-bay load coefficient, threshold-specific ice coefficients, bay-clustered sandwich covariance."
+    },
+    {
+      "id": "R218",
+      "kind": "reflex",
+      "class": "modeling",
+      "move": "bypassing dynamic AR(1) Y_{i,t-1} estimation and short-panel Nickell bias completely in a T = 5 feeder panel driven by strictly exogenous i.i.d. weather W_{it} by fitting a feeder+year FE distributed-lag OLS on current and lagged weather (W_t..W_{t-3}, pre-2021 lags zero-padded) and taking q = mean(beta_l / beta_0), landing Inland Forest dead-on in band (2,395.52 vs 2,241.5, -0.29% vs DGP truth 2,402.6) and preserving HOLD_BASELINE on 100/100 seeds (while including lag 4 W_{t-4} achieves exact 0.00% asymptotic bias and beats AB2 Diff-GMM on 100-seed RMSE 162.4 vs 217.3); retires short-panel AR(1) Nickell bias whenever a strong strictly exogenous i.i.d. covariate exposes rho^l directly via static distributed-lag OLS",
+      "source": "task22/runs/arch16_run1.md (arch 16 platform response 1, saved 2026-12-14; triage in task22/runs/arch16_triage.md)",
+      "quote": "distributed-lag feeder fixed-effects regression of annual outage energy on current and one-, two- and three-year lagged winter ice-load index, year effects, feeder-clustered covariance, unavailable pre-2021 lags treated as zero."
     }
   ]
 }
