@@ -19,7 +19,7 @@ import os
 import sqlite3
 import numpy as np
 import openpyxl
-from scipy import optimize, sparse, stats
+from scipy import linalg, optimize, sparse, stats
 from scipy.sparse.csgraph import connected_components as _cc
 from scipy.sparse.linalg import lsqr as _lsqr
 from sklearn.cluster import KMeans
@@ -629,10 +629,11 @@ def analyze_step2(target_dir, grant_rule):
         var_a_jlt = var_a_plug - bias_eps_kss - bias_psi_jlt
         variants["S2_v05_kss_jlt_proj_akm"][t] = _ent_from_var(mu_a, var_a_jlt)
 
-        # V6: Split-sample cross-fitted AKM (8 random 50/50 mover splits via sparse lsqr)
+        # V6: Split-sample cross-fitted AKM (20 random 50/50 mover splits via sparse lsqr, standalone seeds 101/102)
+        rng_split = np.random.default_rng(101 + t_idx)
         var_splits = []
-        for _ in range(8):
-            perm = rng_h.permutation(len(mov_w))
+        for _ in range(20):
+            perm = rng_split.permutation(len(mov_w))
             half = len(mov_w) // 2
             m1, m2 = mov_w[perm[:half]], mov_w[perm[half:]]
             def _fit_half(mh):
@@ -719,11 +720,61 @@ def analyze_step2(target_dir, grant_rule):
         psi_r -= float(psi_r[f_all].mean())
         a_r = 0.5 * (y1 + y2) - 0.5 * (psi_r[j1] + psi_r[j2])
         rivals["akm_ridge_shrinkage"][t] = _ent_from_var(float(a_r.mean()), float(np.var(a_r)) - bias_eps_hom)
-        var_p_reml = max(0.5 * (float(np.var(dy[mov_w])) - 2.0 * sig_e2_hat), 1e-6)
-        var_a_reml = max(var_stay - var_p_reml, 1e-6)
-        rivals["crossed_reml_cov0"][t] = _ent_from_var(float(y_all.mean()), var_a_reml)
+        # Exact Crossed Random-Effects REML imposing Cov(alpha, psi) = 0
+        deg_f = np.bincount(f_all, minlength=n_f).astype(np.float64)
+        A_cross = np.zeros((n_f, n_f), dtype=np.float64)
+        np.add.at(A_cross, (j1, j2), 1.0)
+        np.add.at(A_cross, (j2, j1), 1.0)
+        ysum = y1 + y2
+        Zy_1 = np.bincount(j1, weights=y1, minlength=n_f) + np.bincount(j2, weights=y2, minlength=n_f)
+        Zy_s = np.bincount(j1, weights=ysum, minlength=n_f) + np.bincount(j2, weights=ysum, minlength=n_f)
+        sum_y2 = float(np.sum(y1 ** 2 + y2 ** 2))
+        sum_ysum2 = float(np.sum(ysum ** 2))
+        sum_y = float(np.sum(ysum))
+        idx_f = np.arange(n_f)
+
+        def _neg_reml(params):
+            sa2, sp2, se2 = np.exp(params)
+            d_r = 1.0 / se2
+            c_r = sa2 / (se2 * (se2 + 2.0 * sa2))
+            rs_r = 1.0 / (se2 + 2.0 * sa2)
+            logdet_R = n_w * (math.log(se2) + math.log(se2 + 2.0 * sa2))
+            M_r = -c_r * A_cross
+            M_r[idx_f, idx_f] += (1.0 / sp2) + (d_r - c_r) * deg_f
+            try:
+                L_r = linalg.cholesky(M_r, lower=True, check_finite=False)
+            except linalg.LinAlgError:
+                return 1e18
+            logdet_V = logdet_R + n_f * math.log(sp2) + 2.0 * float(np.sum(np.log(np.diag(L_r))))
+            v1 = rs_r * deg_f
+            w1 = linalg.cho_solve((L_r, True), v1, check_finite=False)
+            xVx = 2.0 * n_w * rs_r - float(v1 @ w1)
+            vy = d_r * Zy_1 - c_r * Zy_s
+            wy = linalg.cho_solve((L_r, True), vy, check_finite=False)
+            xVy = rs_r * sum_y - float(v1 @ wy)
+            mu_r = xVy / xVx
+            yVy = (d_r * sum_y2 - c_r * sum_ysum2) - float(vy @ wy)
+            return 0.5 * (logdet_V + math.log(xVx) + (yVy - mu_r * xVy))
+
+        res_reml = optimize.minimize(
+            _neg_reml, np.log([0.02, 0.08, 0.08]), method="L-BFGS-B", options={"ftol": 1e-12, "gtol": 1e-8}
+        )
+        var_a_reml, var_p_reml, _ = np.exp(res_reml.x)
+        rivals["crossed_reml_cov0"][t] = _ent_from_var(float(y_all.mean()), float(var_a_reml))
+
+        # Empirical coworker covariance (Hausman diagnostic against Cov(alpha, psi) = 0)
+        y_c = y_all - float(y_all.mean())
+        sum_y_f = np.bincount(f_all, weights=y_c, minlength=n_f)
+        sum_y2_f = np.bincount(f_all, weights=y_c ** 2, minlength=n_f)
+        tot_pair_sum = float(np.sum(sum_y_f ** 2 - sum_y2_f))
+        tot_pair_cnt = float(np.sum(deg_f * (deg_f - 1.0)))
+        # Exclude same-worker stayer pairs
+        st_y1 = y1[stay] - float(y_all.mean())
+        st_y2 = y2[stay] - float(y_all.mean())
+        cov_coworker = (tot_pair_sum - 2.0 * float(np.sum(st_y1 * st_y2))) / (tot_pair_cnt - 2.0 * float(np.sum(stay)))
 
         elig_kss_pct = 100.0 * variants["S2_v01_kss_leaveout_akm"][t] / grant
+        diag["split_sample_seeds"] = [101, 102]
         diag["treasury_stats"][t] = {
             "n_workers": n_w,
             "n_firms": n_f,
@@ -744,6 +795,9 @@ def analyze_step2(target_dir, grant_rule):
             "var_inflation_ratio": round(var_a_plug / max(var_a_kss, 1e-6), 2),
             "var_p_plug": round(var_p_plug, 5),
             "var_p_kss": round(var_p_kss, 5),
+            "var_a_reml": round(float(var_a_reml), 4),
+            "var_p_reml": round(float(var_p_reml), 4),
+            "cov_coworker": round(float(cov_coworker), 4),
             "cov_ap_plug": round(cov_ap_plug, 5),
             "cov_ap_kss": round(cov_ap_kss, 5),
             "corr_ap_plug": round(cov_ap_plug / math.sqrt(max(var_a_plug * var_p_plug, 1e-12)), 3),
@@ -963,6 +1017,8 @@ def analyze_step3(target_dir):
         "gmm_2_yeojohnson_full",
         "gmm_2_quantile_normal_full",
         "pca_whitened_gmm_diag",
+        "pca_whitened_gmm_diag_n10",
+        "water_1d_4gmm_run1",
         "discrete_lca_24bin_v7",
         "any_nonzero_naive",
     ]
@@ -973,12 +1029,14 @@ def analyze_step3(target_dir):
         "meters_dedup_rows": len(seen_r),
         "dwellings_db": n_dwellings_db,
         "operators_db": n_operators_db,
+        "water_1d_floors_m3": [35, 45],
         "treasury_stats": {},
     }
 
+    water_floors = {"Zahodna Slovenija": 35.0, "Vzhodna Slovenija": 45.0}
     for t in TREASURIES:
         keys = sorted(dw_vals[t].keys())
-        X_phys = np.array([dw_vals[t][k] for k in keys], dtype=np.float64)
+        X_phys = np.array([dw_vals[t][k] for k in keys], dtype=float)
         X_log = np.log(X_phys)
 
         marg_modes_log = [_count_kde_modes(X_log[:, j])[0] for j in range(3)]
@@ -1035,12 +1093,26 @@ def analyze_step3(target_dir):
         rivals["gmm_2_quantile_normal_full"][t], _ = _gmm_hi(X_qt, 2, "full")
         X_pw = PCA(n_components=3, whiten=True).fit_transform(X_log)
         gm_pw = GaussianMixture(n_components=2, covariance_type="diag", n_init=5, random_state=0).fit(X_pw)
-        rivals["pca_whitened_gmm_diag"][t] = 100.0 * float(gm_pw.weights_[int(np.argmax(gm_pw.means_.sum(axis=1)))])
+        lbl_pw = gm_pw.predict(X_pw)
+        hi_pw = int(np.argmax([X_log[lbl_pw == c].sum(axis=1).mean() for c in range(2)]))
+        rivals["pca_whitened_gmm_diag"][t] = 100.0 * float(gm_pw.weights_[hi_pw])
+        gm_pw10 = GaussianMixture(n_components=2, covariance_type="diag", n_init=10, random_state=0).fit(X_pw)
+        lbl_pw10 = gm_pw10.predict(X_pw)
+        hi_pw10 = int(np.argmax([X_log[lbl_pw10 == c].sum(axis=1).mean() for c in range(2)]))
+        rivals["pca_whitened_gmm_diag_n10"][t] = 100.0 * float(gm_pw10.weights_[hi_pw10])
+
+        # Univariate 4-component shifted-log water GMM (Response 1 route: floors 35 / 45 m3/yr)
+        w_shift = np.log10(np.maximum(X_phys[:, 0] - water_floors[t], 1e-6)).reshape(-1, 1)
+        gm_w4 = GaussianMixture(n_components=4, n_init=10, random_state=0, tol=1e-6, max_iter=500).fit(w_shift)
+        lo_w4 = int(np.argmin(gm_w4.means_.ravel()))
+        rivals["water_1d_4gmm_run1"][t] = 100.0 * (1.0 - float(gm_w4.weights_[lo_w4]))
 
         pi_lca, r_lca = _discrete_lca_24bin(X_log)
         rivals["discrete_lca_24bin_v7"][t] = 100.0 * pi_lca
         z_lca = r_lca > 0.5
         corr_wh_in_lca = float(np.corrcoef(X_log[z_lca, 0], X_log[z_lca, 1])[0, 1])
+        corr_wh_lo_lca = float(np.corrcoef(X_log[~z_lca, 0], X_log[~z_lca, 1])[0, 1])
+        corr_wh_weighted = float(z_lca.mean() * corr_wh_in_lca + (~z_lca).mean() * corr_wh_lo_lca)
         rivals["any_nonzero_naive"][t] = 100.0 * float(np.mean(np.all(X_phys > 0.0, axis=1)))
 
         diag["treasury_stats"][t] = {
@@ -1054,6 +1126,7 @@ def analyze_step3(target_dir):
             "ll_gmm3_full": round(ll_gmm3_full, 1),
             "delta_ll_ica_vs_gmm2": round(res_lc["ll_ica"] - ll_gmm_full, 1),
             "corr_wh_within_lca": round(corr_wh_in_lca, 3),
+            "corr_wh_within_lca_weighted": round(corr_wh_weighted, 3),
             "marginal_means": [round(float(X_phys[:, j].mean()), 2) for j in range(3)],
         }
 
@@ -1148,6 +1221,8 @@ def run_full_analysis(target_dir):
         "drop_s3_gmm_yj_full": (g1, g2, r3["gmm_2_yeojohnson_full"]),
         "drop_s3_gmm_qt_full": (g1, g2, r3["gmm_2_quantile_normal_full"]),
         "drop_s3_pca_white_gmm": (g1, g2, r3["pca_whitened_gmm_diag"]),
+        "drop_s3_pca_white_gmm_n10": (g1, g2, r3["pca_whitened_gmm_diag_n10"]),
+        "drop_s3_water_1d_4gmm_run1": (g1, g2, r3["water_1d_4gmm_run1"]),
         "drop_s3_v7_24bin_lca": (g1, g2, r3["discrete_lca_24bin_v7"]),
         "drop_s3_any_nonzero": (g1, g2, r3["any_nonzero_naive"]),
     }

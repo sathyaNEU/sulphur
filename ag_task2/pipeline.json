@@ -4,7 +4,7 @@
   "doctrine": "independent-steps-2026-12-07",
   "status": "RUNS",
   "stage": "RUNS",
-  "route": "SUBMISSION_WRITEUP",
+  "route": "SUBMIT",
   "domain": "survey-research-official-statistics",
   "subdomain": "census-register-administrative-data-quality",
   "objective": "etl",
@@ -20,8 +20,8 @@
   "checksums_md5": {
     "prompt.txt": "f1c01ea25f326a8a1c9d1f7e9f9b2bab",
     "target.zip": "fd6272f88e1a9f5a6ef5228a7f6fcacd",
-    "golden.zip": "8ea9cb7b05fef188b67798feee22e588",
-    "submission.md": "4259089f8e13617c0c0b018824c89333"
+    "golden.zip": "a7b8ec4777a6be79085c3d1f9489f0e1",
+    "submission.md": "ab57f396d4e356b42e4765e5b73b6ad3"
   },
   "checks": {
     "leak_verdict": "CLEAR",
@@ -33,7 +33,7 @@
     "surface_house_template_tells": "0/8",
     "template_check": "PASS (0 BLOCK, 0 WARN)",
     "containers": "PASS (0 FAIL, 0 WARN)",
-    "figures_check": "PASS (280/280, 0 absent)",
+    "figures_check": "PASS (304/304, 0 absent)",
     "steps_block_check": "PASS (3 independent steps + Combine; 3 valid routes, 2 wrong approaches)",
     "stump_block_check": "PASS (1656 words, Response 1 single-response mode, 3 hard steps, all quotes verified)",
     "voice_check": "PASS (0/9 signals)",
@@ -79,6 +79,41 @@
         "prompt.txt": "f1c01ea25f326a8a1c9d1f7e9f9b2bab",
         "target.zip": "fd6272f88e1a9f5a6ef5228a7f6fcacd",
         "submission.md": "5674774defc240d11a65140a0f1c042f",
+        "run1": "b91d43702eb345cc36f6d61e037655e7"
+      }
+    },
+    {
+      "date": "2026-12-14",
+      "mode": "holistic",
+      "report": "runs/holistic_check_v6_pass2.md",
+      "verdict": "passed",
+      "score": 4,
+      "failed_checks": [],
+      "rubric": {
+        "run1": 0.1,
+        "run2": null,
+        "mean": 0.1,
+        "stumped": true
+      },
+      "correctness": "passed",
+      "determinism": "pinned",
+      "steps": {
+        "independent": 3,
+        "hard": 3,
+        "labels": "present",
+        "heaviest_share": 25,
+        "largest_item": 15
+      },
+      "first_break": {
+        "run1": "method_shortcut",
+        "run2": null
+      },
+      "must_fix": [],
+      "routes": "none (SUBMIT)",
+      "md5s": {
+        "prompt.txt": "f1c01ea25f326a8a1c9d1f7e9f9b2bab",
+        "target.zip": "fd6272f88e1a9f5a6ef5228a7f6fcacd",
+        "submission.md": "ab57f396d4e356b42e4765e5b73b6ad3",
         "run1": "b91d43702eb345cc36f6d61e037655e7"
       }
     }

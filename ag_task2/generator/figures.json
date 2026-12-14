@@ -154,7 +154,8 @@
     "annual_grant_below_threshold_eur": 1800.0,
     "annual_grant_at_or_above_threshold_eur": 0.0,
     "eligibility_unit": "individual_resident_household",
-    "income_basis": "employer_standardized_permanent_annual_equivalized_income"
+    "income_basis": "employer_standardized_permanent_annual_equivalized_income",
+    "income_normalization": "employment_weighted_geometric_mean_employer_pay_zero_log_mean_no_variance_smearing"
   },
   "treasuries": {
     "Zahodna Slovenija": {
@@ -168,7 +169,7 @@
       "tier_name": "Enhanced Reserve",
       "appropriation_cap_eur_m": 185.0,
       "headroom_to_nearest_band_eur_m": 23.11,
-      "variant_liability_min_eur_m": 128.84,
+      "variant_liability_min_eur_m": 128.37,
       "variant_liability_max_eur_m": 139.71,
       "variant_eligible_min_k": 344.23,
       "variant_eligible_max_k": 350.58
@@ -184,7 +185,7 @@
       "tier_name": "Expanded Reserve",
       "appropriation_cap_eur_m": 295.0,
       "headroom_to_nearest_band_eur_m": 25.23,
-      "variant_liability_min_eur_m": 259.14,
+      "variant_liability_min_eur_m": 262.2,
       "variant_liability_max_eur_m": 277.99,
       "variant_eligible_min_k": 176.64,
       "variant_eligible_max_k": 182.29
@@ -271,8 +272,8 @@
         "Vzhodna Slovenija": 1497.925658669025
       },
       "S2_v06_split_sample_crossfit": {
-        "Zahodna Slovenija": 374.2742409323124,
-        "Vzhodna Slovenija": 1467.082374694029
+        "Zahodna Slovenija": 372.93272098870574,
+        "Vzhodna Slovenija": 1490.3135354259543
       },
       "S2_v07_eb_hetero_var_mle": {
         "Zahodna Slovenija": 398.5000874321992,
@@ -407,8 +408,8 @@
         "Vzhodna Slovenija": 1309.6876282774026
       },
       "crossed_reml_cov0": {
-        "Zahodna Slovenija": 623.1525768609832,
-        "Vzhodna Slovenija": 1257.351341167362
+        "Zahodna Slovenija": 281.240954035339,
+        "Vzhodna Slovenija": 1617.2188553278772
       }
     },
     "S3": {
@@ -449,8 +450,16 @@
         "Vzhodna Slovenija": 40.39886626028352
       },
       "pca_whitened_gmm_diag": {
-        "Zahodna Slovenija": 66.44461056870013,
+        "Zahodna Slovenija": 33.55538943129988,
         "Vzhodna Slovenija": 50.71768274558062
+      },
+      "pca_whitened_gmm_diag_n10": {
+        "Zahodna Slovenija": 36.01948786727128,
+        "Vzhodna Slovenija": 50.71768274558062
+      },
+      "water_1d_4gmm_run1": {
+        "Zahodna Slovenija": 90.92909306761013,
+        "Vzhodna Slovenija": 80.03194614943952
       },
       "discrete_lca_24bin_v7": {
         "Zahodna Slovenija": 33.7142856084063,
@@ -501,6 +510,9 @@
           "var_inflation_ratio": 5.06,
           "var_p_plug": 0.07668,
           "var_p_kss": 0.04179,
+          "var_a_reml": 0.0108,
+          "var_p_reml": 0.0909,
+          "cov_coworker": 0.0973,
           "cov_ap_plug": -0.00699,
           "cov_ap_kss": 0.02389,
           "corr_ap_plug": -0.085,
@@ -528,6 +540,9 @@
           "var_inflation_ratio": 4.67,
           "var_p_plug": 0.07872,
           "var_p_kss": 0.04455,
+          "var_a_reml": 0.0108,
+          "var_p_reml": 0.0921,
+          "cov_coworker": 0.0947,
           "cov_ap_plug": -0.00872,
           "cov_ap_kss": 0.02145,
           "corr_ap_plug": -0.105,
@@ -535,13 +550,21 @@
           "elig_share_kss_pct": 83.16,
           "log_inc_modes": 1
         }
-      }
+      },
+      "split_sample_seeds": [
+        101,
+        102
+      ]
     },
     "S3": {
       "meters_raw_rows": 108360,
       "meters_dedup_rows": 108000,
       "dwellings_db": 36000,
       "operators_db": 12,
+      "water_1d_floors_m3": [
+        35,
+        45
+      ],
       "treasury_stats": {
         "Zahodna Slovenija": {
           "marg_modes_log": [
@@ -570,6 +593,7 @@
           "ll_gmm3_full": 14636.9,
           "delta_ll_ica_vs_gmm2": 7786.0,
           "corr_wh_within_lca": 0.693,
+          "corr_wh_within_lca_weighted": 0.373,
           "marginal_means": [
             79.56,
             10.77,
@@ -603,6 +627,7 @@
           "ll_gmm3_full": 11821.3,
           "delta_ll_ica_vs_gmm2": 7876.1,
           "corr_wh_within_lca": 0.69,
+          "corr_wh_within_lca_weighted": 0.391,
           "marginal_means": [
             79.59,
             10.78,
@@ -712,9 +737,9 @@
       "matches_golden_tiers": false
     },
     "drop_s2_crossed_reml_cov0": {
-      "Zahodna_eur_m": 216.73,
-      "Zahodna_tier": "Tier III",
-      "Vzhodna_eur_m": 226.6,
+      "Zahodna_eur_m": 97.81,
+      "Zahodna_tier": "Tier I",
+      "Vzhodna_eur_m": 291.45,
       "Vzhodna_tier": "Tier III",
       "matches_golden_tiers": false
     },
@@ -782,10 +807,24 @@
       "matches_golden_tiers": false
     },
     "drop_s3_pca_white_gmm": {
-      "Zahodna_eur_m": 102.63,
+      "Zahodna_eur_m": 51.83,
       "Zahodna_tier": "Tier I",
       "Vzhodna_eur_m": 236.54,
       "Vzhodna_tier": "Tier III",
+      "matches_golden_tiers": false
+    },
+    "drop_s3_pca_white_gmm_n10": {
+      "Zahodna_eur_m": 55.63,
+      "Zahodna_tier": "Tier I",
+      "Vzhodna_eur_m": 236.54,
+      "Vzhodna_tier": "Tier III",
+      "matches_golden_tiers": false
+    },
+    "drop_s3_water_1d_4gmm_run1": {
+      "Zahodna_eur_m": 140.44,
+      "Zahodna_tier": "Tier II",
+      "Vzhodna_eur_m": 373.25,
+      "Vzhodna_tier": "Tier IV",
       "matches_golden_tiers": false
     },
     "drop_s3_v7_24bin_lca": {

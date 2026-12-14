@@ -246,8 +246,9 @@ def write_submission():
             f"plug-in AKM exhibits spurious negative assortative correlation ({d2z['corr_ap_plug']:+.3f} and {d2e['corr_ap_plug']:+.3f}) and {d2z['var_inflation_ratio']:.2f}x / {d2e['var_inflation_ratio']:.2f}x "
             f"variance inflation, whereas exact leave-out (KSS) and exact trace (Andrews) corrections remove both transitory noise ({d2z['bias_eps_kss']:.5f} / {d2e['bias_eps_kss']:.5f}) "
             f"and bipartite graph-leverage error ({d2z['bias_psi_kss']:.5f} / {d2e['bias_psi_kss']:.5f}) to recover strong positive assortative matching ({d2z['corr_ap_kss']:+.3f} / {d2e['corr_ap_kss']:+.3f}). "
-            f"(c) In the three-utility physical consumption archive, all three log-meter marginals are strictly unimodal, 24-bin discrete LCA leaves strong residual within-class water-heating correlation "
-            f"({d3z['corr_wh_within_lca']:+.3f} in Zahodna and {d3e['corr_wh_within_lca']:+.3f} in Vzhodna, directly refuting conditional independence), and non-Gaussian ICA unmixes a unique strictly-positive bimodal "
+            f"(c) In the three-utility physical consumption archive, all three log-meter marginals are strictly unimodal, 24-bin discrete LCA leaves strong upper-class within-class water-heating residual correlation "
+            f"({d3z['corr_wh_within_lca']:+.3f} in Zahodna and {d3e['corr_wh_within_lca']:+.3f} in Vzhodna; class-weighted average {d3z['corr_wh_within_lca_weighted']:+.3f} and {d3e['corr_wh_within_lca_weighted']:+.3f}, "
+            f"directly refuting conditional independence), and non-Gaussian ICA unmixes a unique strictly-positive bimodal "
             f"occupancy source ({d3z['ica_sep_sigma']:.2f} sigma and {d3e['ica_sep_sigma']:.2f} sigma mode separation) while beating full-covariance 2-component GMM by "
             f"{d3z['delta_ll_ica_vs_gmm2']:.1f} and {d3e['delta_ll_ica_vs_gmm2']:.1f} log-likelihood nats."
         ),
@@ -311,7 +312,8 @@ def write_submission():
         ),
         (
             f"2. Confirm that all three log-utility marginals are strictly unimodal and that discrete conditional-independence clustering fails residual independence "
-            f"(within-class water-heating correlation {d3z['corr_wh_within_lca']:+.3f} in Zahodna and {d3e['corr_wh_within_lca']:+.3f} in Vzhodna), reflecting shared continuous non-Gaussian building-envelope and heating-electrification confounders."
+            f"(upper-class within-class water-heating correlation {d3z['corr_wh_within_lca']:+.3f} in Zahodna and {d3e['corr_wh_within_lca']:+.3f} in Vzhodna; class-weighted average {d3z['corr_wh_within_lca_weighted']:+.3f} and {d3e['corr_wh_within_lca_weighted']:+.3f}), "
+            "reflecting shared continuous non-Gaussian building-envelope and heating-electrification confounders."
         ),
         (
             f"3. Apply non-Gaussian Independent Component Analysis (`FastICA` with `logcosh` contrast, fixed `random_state=0`, verified invariant across independent seeds and against `exp`/`cube`, JADE 4th-order cumulant joint diagonalization, and RADICAL minimum-mutual-information unmixing) "
@@ -356,7 +358,8 @@ def write_submission():
             f"Andrews et al. (2008) exact trace correction (`EUR {v['S2']['S2_v02_andrews_exact_trace_akm']['Zahodna Slovenija']:.2f}` / `EUR {v['S2']['S2_v02_andrews_exact_trace_akm']['Vzhodna Slovenija']:.2f}`), "
             f"Rademacher Hutchinson trace probes (`EUR {v['S2']['S2_v04_andrews_hutchinson_mc']['Zahodna Slovenija']:.2f}` / `EUR {v['S2']['S2_v04_andrews_hutchinson_mc']['Vzhodna Slovenija']:.2f}`), "
             f"Johnson-Lindenstrauss projected KSS (`EUR {v['S2']['S2_v05_kss_jlt_proj_akm']['Zahodna Slovenija']:.2f}` / `EUR {v['S2']['S2_v05_kss_jlt_proj_akm']['Vzhodna Slovenija']:.2f}`), "
-            f"split-sample cross-fitted mover AKM (`EUR {v['S2']['S2_v06_split_sample_crossfit']['Zahodna Slovenija']:.2f}` / `EUR {v['S2']['S2_v06_split_sample_crossfit']['Vzhodna Slovenija']:.2f}`; fixed deterministic RNG seeds), "
+            f"split-sample cross-fitted mover AKM (`EUR {v['S2']['S2_v06_split_sample_crossfit']['Zahodna Slovenija']:.2f}` / `EUR {v['S2']['S2_v06_split_sample_crossfit']['Vzhodna Slovenija']:.2f}`; "
+            f"20 random 50/50 mover splits drawn from standalone `numpy.random.default_rng` with integer seeds {d2['split_sample_seeds'][0]} for Zahodna and {d2['split_sample_seeds'][1]} for Vzhodna), "
             f"worker-level heteroskedastic Empirical-Bayes MLE (`EUR {v['S2']['S2_v07_eb_hetero_var_mle']['Zahodna Slovenija']:.2f}` / `EUR {v['S2']['S2_v07_eb_hetero_var_mle']['Vzhodna Slovenija']:.2f}`), "
             f"and Bonhomme-Lamadon-Manresa grouped FE (`EUR {v['S2']['S2_v10_blm_grouped_fe_k14']['Zahodna Slovenija']:.2f}` / `EUR {v['S2']['S2_v10_blm_grouped_fe_k14']['Vzhodna Slovenija']:.2f}` and `EUR {v['S2']['S2_v12_blm_grouped_fe_k20']['Zahodna Slovenija']:.2f}` / `EUR {v['S2']['S2_v12_blm_grouped_fe_k20']['Vzhodna Slovenija']:.2f}`) "
             "all produce identical statutory tiers across distinct limited-mobility correction families."
@@ -382,9 +385,11 @@ def write_submission():
             f"and EUR {rv['S2']['akm_plugin_norm']['Vzhodna Slovenija']:.2f} per household in Vzhodna ({sc['drop_s2_akm_plugin_norm']['Vzhodna_tier']} at EUR {sc['drop_s2_akm_plugin_norm']['Vzhodna_eur_m']:.2f} million); "
             f"subtracting only naive transitory variance `sigma_eps^2 / 2` omits bipartite graph-leverage error and still pushes Zahodna to EUR {rv['S2']['akm_naive_half_sige2']['Zahodna Slovenija']:.2f} "
             f"({sc['drop_s2_akm_naive_half_sige2']['Zahodna_tier']} at EUR {sc['drop_s2_akm_naive_half_sige2']['Zahodna_eur_m']:.2f} million); "
-            f"crossed random-effects REML imposing zero worker-employer covariance dumps assortative matching into worker variance and yields EUR {rv['S2']['crossed_reml_cov0']['Zahodna Slovenija']:.2f} / "
-            f"EUR {rv['S2']['crossed_reml_cov0']['Vzhodna Slovenija']:.2f} ({sc['drop_s2_crossed_reml_cov0']['Zahodna_tier']} EUR {sc['drop_s2_crossed_reml_cov0']['Zahodna_eur_m']:.2f} million / "
-            f"{sc['drop_s2_crossed_reml_cov0']['Vzhodna_tier']} EUR {sc['drop_s2_crossed_reml_cov0']['Vzhodna_eur_m']:.2f} million); "
+            f"exact crossed random-effects REML imposing zero worker-employer covariance dumps positive assortative matching into employer variance ({d2z['var_p_reml']:.4f} in Zahodna and {d2e['var_p_reml']:.4f} in Vzhodna), "
+            f"shrinks permanent worker variance to {d2z['var_a_reml']:.4f} / {d2e['var_a_reml']:.4f}, and yields EUR {rv['S2']['crossed_reml_cov0']['Zahodna Slovenija']:.2f} / "
+            f"EUR {rv['S2']['crossed_reml_cov0']['Vzhodna Slovenija']:.2f} per household ({sc['drop_s2_crossed_reml_cov0']['Zahodna_tier']} EUR {sc['drop_s2_crossed_reml_cov0']['Zahodna_eur_m']:.2f} million / "
+            f"{sc['drop_s2_crossed_reml_cov0']['Vzhodna_tier']} EUR {sc['drop_s2_crossed_reml_cov0']['Vzhodna_eur_m']:.2f} million), directly refuted by the empirical coworker-vs-mover Hausman test "
+            f"(coworker covariance {d2z['cov_coworker']:.4f} / {d2e['cov_coworker']:.4f} versus KSS mover-identified employer variance {d2z['var_p_kss']:.4f} / {d2e['var_p_kss']:.4f}); "
             f"and raw annual income, two-year household means, or Ridge-shrunk AKM all flip Zahodna into Tier III (EUR {sc['drop_s2_raw_annual']['Zahodna_eur_m']:.2f} million, "
             f"EUR {sc['drop_s2_hh_2yr_mean']['Zahodna_eur_m']:.2f} million, and EUR {sc['drop_s2_akm_ridge']['Zahodna_eur_m']:.2f} million). "
             f"Likewise, 2025 treasury-and-channel discriminative logistic regression yields {rv['S1']['arm_disc_logit_2025']['Zahodna Slovenija']:.2f}% / {rv['S1']['arm_disc_logit_2025']['Vzhodna Slovenija']:.2f}% "
@@ -392,20 +397,24 @@ def write_submission():
             f"audit-year trend extrapolation yields {rv['S1']['arm_disc_year_extrap']['Zahodna Slovenija']:.2f}% / {rv['S1']['arm_disc_year_extrap']['Vzhodna Slovenija']:.2f}% "
             f"({sc['drop_s1_v5_year_extrap']['Zahodna_tier']} EUR {sc['drop_s1_v5_year_extrap']['Zahodna_eur_m']:.2f} million / {sc['drop_s1_v5_year_extrap']['Vzhodna_tier']} EUR {sc['drop_s1_v5_year_extrap']['Vzhodna_eur_m']:.2f} million), "
             f"and pooled prior-shift EM without channel stratification flips Zahodna to {sc['drop_s1_pooled_em']['Zahodna_tier']} (EUR {sc['drop_s1_pooled_em']['Zahodna_eur_m']:.2f} million). "
-            "Both routes are ruled out by Resolution DZ-RS-2026-418 and by the data checks showing the plug-in assortative correlation sign flip, bipartite leverage variance inflation, and the 2024 to 2025 held-out audit transfer test."
+            "All these routes are ruled out by Resolution DZ-RS-2026-418 and by the data checks showing the plug-in assortative correlation sign flip, bipartite leverage variance inflation, the coworker-vs-mover Hausman test, and the 2024 to 2025 held-out audit transfer test."
         ),
         (
-            f"2. **Gaussian mixtures (K = 2, 3, 4), K-Means, PCA whitening, marginal power/quantile transforms, or discrete conditional-independence LCA on utility meters:** "
-            f"Full-covariance 2-component log GMM splits the heavy-tailed building-envelope confounder and yields {rv['S3']['gmm_2_log_full']['Zahodna Slovenija']:.2f}% / {rv['S3']['gmm_2_log_full']['Vzhodna Slovenija']:.2f}% "
+            f"2. **Univariate water-only mixtures, 3D Gaussian mixtures (K = 2, 3, 4), K-Means, PCA whitening, marginal power/quantile transforms, or discrete conditional-independence LCA on utility meters:** "
+            f"Dropping district heating and electricity to fit a 1D 4-component GMM on `log10(water - floor)` with unstated floors ({d3['water_1d_floors_m3'][0]} / {d3['water_1d_floors_m3'][1]} m3/yr) "
+            f"yields {rv['S3']['water_1d_4gmm_run1']['Zahodna Slovenija']:.2f}% / {rv['S3']['water_1d_4gmm_run1']['Vzhodna Slovenija']:.2f}%, flipping Vzhodna to "
+            f"{sc['drop_s3_water_1d_4gmm_run1']['Vzhodna_tier']} at EUR {sc['drop_s3_water_1d_4gmm_run1']['Vzhodna_eur_m']:.2f} million, and is ruled out because Resolution DZ-RS-2026-418 requires all three metered utilities and 1D log-water is strictly unimodal; "
+            f"full-covariance 2-component log GMM splits the heavy-tailed building-envelope confounder and yields {rv['S3']['gmm_2_log_full']['Zahodna Slovenija']:.2f}% / {rv['S3']['gmm_2_log_full']['Vzhodna Slovenija']:.2f}% "
             f"({sc['drop_s3_gmm_log_full']['Zahodna_tier']} EUR {sc['drop_s3_gmm_log_full']['Zahodna_eur_m']:.2f} million / {sc['drop_s3_gmm_log_full']['Vzhodna_tier']} EUR {sc['drop_s3_gmm_log_full']['Vzhodna_eur_m']:.2f} million); "
             f"24-bin discrete latent class analysis yields {rv['S3']['discrete_lca_24bin_v7']['Zahodna Slovenija']:.2f}% / {rv['S3']['discrete_lca_24bin_v7']['Vzhodna Slovenija']:.2f}% "
             f"({sc['drop_s3_v7_24bin_lca']['Zahodna_tier']} EUR {sc['drop_s3_v7_24bin_lca']['Zahodna_eur_m']:.2f} million / {sc['drop_s3_v7_24bin_lca']['Vzhodna_tier']} EUR {sc['drop_s3_v7_24bin_lca']['Vzhodna_eur_m']:.2f} million); "
             f"Yeo-Johnson and Quantile-Normal full GMM yield {rv['S3']['gmm_2_yeojohnson_full']['Zahodna Slovenija']:.2f}% / {rv['S3']['gmm_2_yeojohnson_full']['Vzhodna Slovenija']:.2f}% and "
             f"{rv['S3']['gmm_2_quantile_normal_full']['Zahodna Slovenija']:.2f}% / {rv['S3']['gmm_2_quantile_normal_full']['Vzhodna Slovenija']:.2f}%; "
-            f"PCA-whitened diagonal GMM yields {rv['S3']['pca_whitened_gmm_diag']['Zahodna Slovenija']:.2f}% / {rv['S3']['pca_whitened_gmm_diag']['Vzhodna Slovenija']:.2f}% "
-            f"({sc['drop_s3_pca_white_gmm']['Zahodna_tier']} EUR {sc['drop_s3_pca_white_gmm']['Zahodna_eur_m']:.2f} million); "
+            f"PCA-whitened diagonal GMM places the upper-consumption cluster at {rv['S3']['pca_whitened_gmm_diag']['Zahodna Slovenija']:.2f}% (n_init = 1 to 5) to "
+            f"{rv['S3']['pca_whitened_gmm_diag_n10']['Zahodna Slovenija']:.2f}% (n_init = 10) in Zahodna ({sc['drop_s3_pca_white_gmm']['Zahodna_tier']} EUR {sc['drop_s3_pca_white_gmm']['Zahodna_eur_m']:.2f} million to "
+            f"EUR {sc['drop_s3_pca_white_gmm_n10']['Zahodna_eur_m']:.2f} million) and {rv['S3']['pca_whitened_gmm_diag']['Vzhodna Slovenija']:.2f}% in Vzhodna; "
             f"and treating every positive reading as occupied inflates Vzhodna to {sc['drop_s3_any_nonzero']['Vzhodna_tier']} (EUR {sc['drop_s3_any_nonzero']['Vzhodna_eur_m']:.2f} million). "
-            "All clustering and LCA shortcuts are ruled out by Resolution DZ-RS-2026-418 and by the data check showing strong residual within-class water-heating correlation and the massive log-likelihood gain of non-Gaussian ICA unmixing over Gaussian mixtures."
+            "All univariate, clustering, and LCA shortcuts are ruled out by Resolution DZ-RS-2026-418 and by the data check showing strong residual within-class water-heating correlation and the massive log-likelihood gain of non-Gaussian ICA unmixing over Gaussian mixtures."
         ),
         "",
     ]

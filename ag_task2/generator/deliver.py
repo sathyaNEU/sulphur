@@ -587,7 +587,7 @@ def build_workbook(fig, out_path):
         ("Plug-In AKM OLS Worker Effects (Normal CDF)", round(rv["S2"]["akm_plugin_norm"]["Zahodna Slovenija"], 2), round(rv["S2"]["akm_plugin_norm"]["Vzhodna Slovenija"], 2), "Flips Zahodna to Tier III (+EUR 93M) and understates Vzhodna by EUR 52M"),
         ("AKM Minus Naive sigma_eps^2 / 2 Only", round(rv["S2"]["akm_naive_half_sige2"]["Zahodna Slovenija"], 2), round(rv["S2"]["akm_naive_half_sige2"]["Vzhodna Slovenija"], 2), "Omits bipartite firm-FE leverage bias_psi; still flips Zahodna to Tier III"),
         ("Ridge-Penalized AKM (lambda = 2.0) - sigma_eps^2 / 2", round(rv["S2"]["akm_ridge_shrinkage"]["Zahodna Slovenija"], 2), round(rv["S2"]["akm_ridge_shrinkage"]["Vzhodna Slovenija"], 2), "Shrinks true employer differentials psi into alpha_hat"),
-        ("Crossed Random Effects REML (imposing Cov = 0)", round(rv["S2"]["crossed_reml_cov0"]["Zahodna Slovenija"], 2), round(rv["S2"]["crossed_reml_cov0"]["Vzhodna Slovenija"], 2), "Dumps positive assortative term +2*Cov(alpha, psi) into Var(alpha)"),
+        ("Crossed Random Effects REML (imposing Cov = 0)", round(rv["S2"]["crossed_reml_cov0"]["Zahodna Slovenija"], 2), round(rv["S2"]["crossed_reml_cov0"]["Vzhodna Slovenija"], 2), f"Absorbs sorting into Var(psi) ({d2z['var_p_reml']:.4f} / {d2e['var_p_reml']:.4f}), shrinks Var(alpha) to {d2z['var_a_reml']:.4f}; flips Zahodna to Tier I"),
     ]
     for idx, (lbl, zv, ev, nt) in enumerate(s2_rivals, start=r_s3 + 2):
         ws4.cell(idx, 1, lbl); ws4.cell(idx, 2, zv); ws4.cell(idx, 3, ev); ws4.cell(idx, 4, nt)
@@ -630,7 +630,8 @@ def build_workbook(fig, out_path):
     for ci, h in enumerate(["Baseline / Diagnostic", "Zahodna Slovenija", "Vzhodna Slovenija", "Empirical Refutation / Verification"], 1):
         ws5.cell(22, ci, h)
     s3_rows = [
-        ("24-Bin Discrete Latent Class Analysis EM (%)", round(rv["S3"]["discrete_lca_24bin_v7"]["Zahodna Slovenija"], 2), round(rv["S3"]["discrete_lca_24bin_v7"]["Vzhodna Slovenija"], 2), f"Refuted: within-class water-heat corr = {d3z['corr_wh_within_lca']:+.3f} / {d3e['corr_wh_within_lca']:+.3f}"),
+        ("24-Bin Discrete Latent Class Analysis EM (%)", round(rv["S3"]["discrete_lca_24bin_v7"]["Zahodna Slovenija"], 2), round(rv["S3"]["discrete_lca_24bin_v7"]["Vzhodna Slovenija"], 2), f"Refuted: upper-class water-heat corr = {d3z['corr_wh_within_lca']:+.3f} / {d3e['corr_wh_within_lca']:+.3f} (weighted {d3z['corr_wh_within_lca_weighted']:+.3f} / {d3e['corr_wh_within_lca_weighted']:+.3f})"),
+        ("1D 4-Component Shifted-Log Water GMM (floors 35/45 m3) (%)", round(rv["S3"]["water_1d_4gmm_run1"]["Zahodna Slovenija"], 2), round(rv["S3"]["water_1d_4gmm_run1"]["Vzhodna Slovenija"], 2), "Drops heating & electricity; unidentifiable on unimodal water; flips Vzhodna to Tier IV"),
         ("2-Component Log-Scale Full-Cov GMM (%)", round(rv["S3"]["gmm_2_log_full"]["Zahodna Slovenija"], 2), round(rv["S3"]["gmm_2_log_full"]["Vzhodna Slovenija"], 2), "Splits right-skewed Gamma building-size confounder"),
         ("2-Component Log-Scale Diagonal GMM (%)", round(rv["S3"]["gmm_2_log_diag"]["Zahodna Slovenija"], 2), round(rv["S3"]["gmm_2_log_diag"]["Vzhodna Slovenija"], 2), "Violates diagonal independence under non-orthogonal mixing"),
         ("2-Component Log-Scale Tied-Cov GMM (%)", round(rv["S3"]["gmm_2_log_tied"]["Zahodna Slovenija"], 2), round(rv["S3"]["gmm_2_log_tied"]["Vzhodna Slovenija"], 2), "Splits heavy-tailed envelope factor instead of occupancy"),
@@ -638,13 +639,13 @@ def build_workbook(fig, out_path):
         ("4-Component Log-Scale Full-Cov GMM (%)", round(rv["S3"]["gmm_4_log_full"]["Zahodna Slovenija"], 2), round(rv["S3"]["gmm_4_log_full"]["Vzhodna Slovenija"], 2), "Splits continuous non-Gaussian confounders"),
         ("Yeo-Johnson Power Transform + Full-Cov GMM (%)", round(rv["S3"]["gmm_2_yeojohnson_full"]["Zahodna Slovenija"], 2), round(rv["S3"]["gmm_2_yeojohnson_full"]["Vzhodna Slovenija"], 2), "Marginal transform cannot unmix rotated linear sources"),
         ("Quantile-Normal Transform + Full-Cov GMM (%)", round(rv["S3"]["gmm_2_quantile_normal_full"]["Zahodna Slovenija"], 2), round(rv["S3"]["gmm_2_quantile_normal_full"]["Vzhodna Slovenija"], 2), "Destroys linear mixing geometry without unmixing"),
-        ("PCA-Whitened 2-Component Diagonal GMM (%)", round(rv["S3"]["pca_whitened_gmm_diag"]["Zahodna Slovenija"], 2), round(rv["S3"]["pca_whitened_gmm_diag"]["Vzhodna Slovenija"], 2), "Second-order PCA whitening leaves SO(3) rotation unfixed"),
+        ("PCA-Whitened 2-Component Diagonal GMM (upper cluster) (%)", round(rv["S3"]["pca_whitened_gmm_diag"]["Zahodna Slovenija"], 2), round(rv["S3"]["pca_whitened_gmm_diag"]["Vzhodna Slovenija"], 2), "Second-order PCA whitening leaves SO(3) rotation unfixed (33.56%-36.02% SI04)"),
         ("K-Means (k = 2) on Log Consumption (%)", round(rv["S3"]["kmeans_2_log"]["Zahodna Slovenija"], 2), round(rv["S3"]["kmeans_2_log"]["Vzhodna Slovenija"], 2), "Cuts along dominant building-envelope variance axis"),
         ("2-Component Raw Physical-Scale Diagonal GMM (%)", round(rv["S3"]["gmm_2_raw_diag"]["Zahodna Slovenija"], 2), round(rv["S3"]["gmm_2_raw_diag"]["Vzhodna Slovenija"], 2), "Dominated by extreme raw physical-unit right tail"),
         ("Any Positive Meter Activity Naive Rule (%)", round(rv["S3"]["any_nonzero_naive"]["Zahodna Slovenija"], 2), round(rv["S3"]["any_nonzero_naive"]["Vzhodna Slovenija"], 2), "Counts standby/frost-protection meters as occupied"),
         ("ICA Unmixed Occupancy Component Separation (sigma)", d3z["ica_sep_sigma"], d3e["ica_sep_sigma"], f"Unmixed component modes {d3z['ica_comp_modes']} vs marginal log modes {d3z['marg_modes_log']}"),
         ("ICA Product-Density vs GMM2(full) Log-Likelihood Gain (nats)", d3z["delta_ll_ica_vs_gmm2"], d3e["delta_ll_ica_vs_gmm2"], "Decisive statistical confirmation of non-Gaussian linear mixing"),
-        ("Within-LCA Water-Heating Residual Correlation", d3z["corr_wh_within_lca"], d3e["corr_wh_within_lca"], "Directly refutes conditional-independence LCA assumption"),
+        ("Upper-Class Within-LCA Water-Heating Residual Correlation", d3z["corr_wh_within_lca"], d3e["corr_wh_within_lca"], f"Weighted class average {d3z['corr_wh_within_lca_weighted']:+.3f} / {d3e['corr_wh_within_lca_weighted']:+.3f}; refutes conditional independence"),
     ]
     for idx, (lbl, zv, ev, nt) in enumerate(s3_rows, start=23):
         ws5.cell(idx, 1, lbl); ws5.cell(idx, 2, zv); ws5.cell(idx, 3, ev); ws5.cell(idx, 4, nt)

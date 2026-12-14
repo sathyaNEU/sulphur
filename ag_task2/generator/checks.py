@@ -113,10 +113,10 @@ def _check_with_dir(tdir):
         for t in analysis.TREASURIES:
             assert abs(res_nodist["treasuries"][t]["liability_eur_m"] - fig["treasuries"][t]["liability_eur_m"]) < 1e-6, "SF8 distractor leakage"
 
-    # SF9: Full 1,728-combination stability & all 27 shortcut scenarios miss golden tiers
+    # SF9: Full 1,728-combination stability & all 29 shortcut scenarios miss golden tiers
     assert fig["stability"]["total_combinations"] == 1728, "SF9 combo count"
     assert fig["stability"]["tier_flips"] == 0, f"SF9 flips={fig['stability']['tier_flips']}"
-    assert len(fig["scenarios"]) == 27, f"SF9 expected 27 scenarios, got {len(fig['scenarios'])}"
+    assert len(fig["scenarios"]) == 29, f"SF9 expected 29 scenarios, got {len(fig['scenarios'])}"
     for sname, sc in fig["scenarios"].items():
         assert sc["matches_golden_tiers"] is False, f"SF9 unstumped scenario: {sname}"
 

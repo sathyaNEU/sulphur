@@ -32,7 +32,7 @@ import math
 import os
 import sys
 import numpy as np
-from scipy import optimize, sparse, stats
+from scipy import linalg, optimize, sparse, stats
 from sklearn.cluster import KMeans
 from sklearn.decomposition import FastICA, PCA
 from sklearn.mixture import GaussianMixture
@@ -660,12 +660,13 @@ def solve_step2(s2):
         var_a_jlt = var_a_plug - bias_eps_kss - bias_psi_jlt
         variants["S2_v05_kss_jlt_proj_akm"][t] = _akm_ent_from_var(mu_a, var_a_jlt)
 
-        # V6: Split-sample cross-fitted AKM (average over 8 random 50/50 mover splits via sparse lsqr!)
+        # V6: Split-sample cross-fitted AKM (average over 20 random 50/50 mover splits via sparse lsqr, standalone seeds 101/102)
         from scipy.sparse.linalg import lsqr as _lsqr
         from scipy.sparse.csgraph import connected_components as _cc
+        rng_split = np.random.default_rng(101 + t_idx)
         var_splits = []
-        for _ in range(8):
-            perm = rng_h.permutation(len(mov_w))
+        for _ in range(20):
+            perm = rng_split.permutation(len(mov_w))
             half = len(mov_w) // 2
             m1, m2 = mov_w[perm[:half]], mov_w[perm[half:]]
             def _fit_half(mh):
@@ -759,10 +760,47 @@ def solve_step2(s2):
         psi_r -= float(psi_r[f_all].mean())
         a_r = 0.5 * (y1 + y2) - 0.5 * (psi_r[j1] + psi_r[j2])
         rivals["akm_ridge_shrinkage"][t] = _akm_ent_from_var(float(a_r.mean()), float(np.var(a_r)) - bias_eps_hom)
-        # Crossed Random Effects (REML imposing Cov(alpha, psi) = 0)
-        var_p_reml = max(0.5 * (float(np.var(dy[mov_w])) - 2.0 * sig_e2_hat), 1e-6)
-        var_a_reml = max(var_stay - var_p_reml, 1e-6)
-        rivals["crossed_reml_cov0"][t] = _akm_ent_from_var(float(y_all.mean()), var_a_reml)
+        # Exact Crossed Random-Effects REML imposing Cov(alpha, psi) = 0
+        deg_f = np.bincount(f_all, minlength=n_f).astype(np.float64)
+        A_cross = np.zeros((n_f, n_f), dtype=np.float64)
+        np.add.at(A_cross, (j1, j2), 1.0)
+        np.add.at(A_cross, (j2, j1), 1.0)
+        ysum = y1 + y2
+        Zy_1 = np.bincount(j1, weights=y1, minlength=n_f) + np.bincount(j2, weights=y2, minlength=n_f)
+        Zy_s = np.bincount(j1, weights=ysum, minlength=n_f) + np.bincount(j2, weights=ysum, minlength=n_f)
+        sum_y2 = float(np.sum(y1 ** 2 + y2 ** 2))
+        sum_ysum2 = float(np.sum(ysum ** 2))
+        sum_y = float(np.sum(ysum))
+        idx_f = np.arange(n_f)
+
+        def _neg_reml(params):
+            sa2, sp2, se2 = np.exp(params)
+            d_r = 1.0 / se2
+            c_r = sa2 / (se2 * (se2 + 2.0 * sa2))
+            rs_r = 1.0 / (se2 + 2.0 * sa2)
+            logdet_R = n_w * (math.log(se2) + math.log(se2 + 2.0 * sa2))
+            M_r = -c_r * A_cross
+            M_r[idx_f, idx_f] += (1.0 / sp2) + (d_r - c_r) * deg_f
+            try:
+                L_r = linalg.cholesky(M_r, lower=True, check_finite=False)
+            except linalg.LinAlgError:
+                return 1e18
+            logdet_V = logdet_R + n_f * math.log(sp2) + 2.0 * float(np.sum(np.log(np.diag(L_r))))
+            v1 = rs_r * deg_f
+            w1 = linalg.cho_solve((L_r, True), v1, check_finite=False)
+            xVx = 2.0 * n_w * rs_r - float(v1 @ w1)
+            vy = d_r * Zy_1 - c_r * Zy_s
+            wy = linalg.cho_solve((L_r, True), vy, check_finite=False)
+            xVy = rs_r * sum_y - float(v1 @ wy)
+            mu_r = xVy / xVx
+            yVy = (d_r * sum_y2 - c_r * sum_ysum2) - float(vy @ wy)
+            return 0.5 * (logdet_V + math.log(xVx) + (yVy - mu_r * xVy))
+
+        res_reml = optimize.minimize(
+            _neg_reml, np.log([0.02, 0.08, 0.08]), method="L-BFGS-B", options={"ftol": 1e-12, "gtol": 1e-8}
+        )
+        var_a_reml, var_p_reml, _ = np.exp(res_reml.x)
+        rivals["crossed_reml_cov0"][t] = _akm_ent_from_var(float(y_all.mean()), float(var_a_reml))
 
         diag[t] = {
             "n_workers": n_w, "n_firms": n_f, "n_movers": int(len(mov_w)),
@@ -1068,7 +1106,9 @@ def solve_step3(s3):
         rivals["gmm_2_quantile_normal_full"][t], _ = _gmm_hi(X_qt, 2, "full")
         X_pw = PCA(n_components=3, whiten=True).fit_transform(X_log)
         gm_pw = GaussianMixture(n_components=2, covariance_type="diag", n_init=8, random_state=0).fit(X_pw)
-        rivals["pca_whitened_gmm_diag"][t] = 100.0 * float(gm_pw.weights_[int(np.argmax(gm_pw.means_.sum(axis=1)))])
+        lbl_pw = gm_pw.predict(X_pw)
+        hi_pw = int(np.argmax([X_log[lbl_pw == c].sum(axis=1).mean() for c in range(2)]))
+        rivals["pca_whitened_gmm_diag"][t] = 100.0 * float(gm_pw.weights_[hi_pw])
 
         pi_lca, r_lca = _discrete_lca_24bin(X_log)
         rivals["discrete_lca_24bin_v7"][t] = 100.0 * pi_lca
