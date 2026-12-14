@@ -1,21 +1,21 @@
 {
   "task": "task22",
-  "status": "READY",
+  "status": "DESIGN",
   "domain": "energy-systems-utilities",
   "subdomain": "grid-reliability-outage-analysis",
   "objective": "etl",
-  "stage": 5,
-  "stage_name": "ready",
+  "stage": 2,
+  "stage_name": "design",
   "updated": "2026-12-14",
   "prompt_rewritten": false,
   "doctrine": "throughout",
-  "call": "Commit NZD 24.0M across three NZD 8.0M Base Tranches (W1_Feeder NZD 8.0M at BCR 1.785, W2_Substation NZD 8.0M at BCR 1.465, W3_Automation NZD 8.0M at BCR 1.769) and retain NZD 8.0M in Contingency Reserve under Waitaki-Canterbury Grid Lines Ltd's binding FY2028/29 NZD 32.0M reliability capital budget cap (zero Full Expansions, zero Deferrals).",
-  "chain": "R1 conformed FY2019-FY2026 Waitaki-Canterbury Grid Lines Ltd multi-format archives (1 April 2024 CanterGrid v2 to GridCore-NZ SCADA kWh/kW/seconds->MWh/MW/minutes cutover, SQLite legacy ID crosswalk, 46,080 semi-monthly -> 23,040 monthly substation rollup + NDJSON max-revision_no settlement, XML 160-circuit register, 28,000 unplanned restoration tickets after 2,800 planned-maintenance exclusions; 10 pts IF); R2 Step 1 (hard, S1, 25.0): 11 kV feeder avoided unplanned outage energy via simultaneous non-Gaussian Student-t PML / 4th-order cumulant GMM / FastICA correcting contemporaneous bidirectional load-shedding simultaneity (Plains Rural 49.02, Coastal Mixed 40.25 MWh/yr, W1 BCR 1.785); R3 Step 2 (hard, S2, 25.0): 33/11 kV zone-substation steady-state avoided thermal outage energy via Pesaran-Smith raw MG ARDL(1,0) / CCE-MG / HPJ-MG / per-unit IV-ARDL correcting pooled dynamic heterogeneity inconsistency (Industrial Baseload 38.58, Suburban Mixed 34.67 MWh/yr, W2 BCR 1.465); R4 Step 3 (hard, S3, 25.0): 66 kV regional fault-isolation system-wide unconditional P90 restoration savings via heteroskedastic linear-scale Gaussian MLE G-computation / CFVM DR / Machado-Mata / FFL Linear and Quadratic RIF-OLS correcting Koenker-Bassett CQR overstatement (Canterbury Plains 12.83, Foothills and Coastal 12.42 min saved, W3 BCR 1.769); R5 FY2028/29 NZD 32.0M reliability capital budget allocation (8.0M / 8.0M / 8.0M / 8.0M Reserve; 15.0 pts REC)",
-  "architecture": 18,
+  "call": "Commit NZD 24.0M across three NZD 8.0M Base Tranches (W1_Feeder NZD 8.0M at BCR 1.818, W2_Substation NZD 8.0M at BCR 1.627, W3_Automation NZD 8.0M at BCR 1.757) and retain NZD 8.0M in Contingency Reserve under Waitaki-Canterbury Grid Lines Ltd's binding FY2028/29 NZD 32.0M reliability capital budget cap (zero Full Expansions, zero Deferrals).",
+  "chain": "R1 conformed FY2019/20-FY2025/26 Waitaki-Canterbury Grid Lines Ltd multi-format archives (1 April 2024 CanterGrid v2 to GridCore-NZ SCADA kWh/kW/seconds->MWh/MW/minutes cutover, SQLite legacy feeder & 6,000-bay crosswalk, append-only NDJSON max-revision_no peak bay loads, XML 160-circuit register, 28,000 unplanned chronological restoration tickets after 2,800 planned-maintenance exclusions; 10 pts IF); R2 Step 1 (hard, S1, 25.0): 11 kV feeder avoided unplanned outage energy via simultaneous non-Gaussian Student-t PML / 4th-order cumulant GMM / FastICA correcting contemporaneous bidirectional load-shedding simultaneity (Plains Rural 49.37, Coastal Mixed 41.52 MWh/yr, W1 BCR 1.818); R3 Step 2 (hard, S2, 25.0): 33/11 kV transformer-bay post-trip reconditioning avoided thermal outage energy via Heckman joint initial-conditions dynamic RE MLE / Wooldridge CMLE / Rabe-Hesketh-Skrondal / 2-component mixture / Heckman-Singer K=5 correcting initial-conditions inflation, switcher-weighted AB-GMM bias, and dynamic FE collapse (Industrial Baseload 41.71, Suburban Mixed 39.65 MWh/yr, W2 BCR 1.627); R4 Step 3 (hard, S3, 25.0): 66 kV/11 kV two-stage regional automation expected restoration-time savings via Robins longitudinal G-methods (Sequential ICE, Parametric G-Comp, SNMM G-Estimation, MSM-IPTW, Sequential DR-AIPW, Sequential TMLE) correcting Stage-1 collider bias and Stage-2 time-varying confounding (Canterbury Plains 36.72, Foothills and Coastal 35.70 min saved, W3 BCR 1.757); R5 FY2028/29 NZD 32.0M reliability capital budget allocation (8.0M / 8.0M / 8.0M / 8.0M Reserve; 15.0 pts REC)",
+  "architecture": 19,
   "loops": 1,
   "level": 5,
   "md5": {
-    "prompt.txt": "627aaf2f5fa7deaa27399db9e4f38c36",
+    "prompt.txt": "70a222419c29df36faa97f881e8ffe70",
     "target.zip": "e455e11452b3cea902539c9f27bec35c",
     "golden.zip": "e9953e03b41e0a8a8a21f7362d5684af",
     "submission.md": "3947fadfff843fb32a8c791a5871f2eb"
@@ -23,23 +23,23 @@
   "precut": {
     "date": "2026-12-14",
     "exit": 0,
-    "note": "PASS task22: 119 checks, 0 FAIL, 0 WARN; core.py CORE PASS level 5 across 5/5 consecutive seeds 22181..22185 with 0/3,840 Cartesian flips (16x15x16 valid combinations incl. FastICA, raw MG, CCE-MG, Linear & Quad FFL RIF-OLS) and strict positivity min=0.550; effort.py --check-note 28/28 PASS (level 5, careful 10.0, 1-lost 60, 2-lost 35); voice-check.py 31/31 PASS (0 WARN); skeleton.py PASS (0 BLOCK, 0 WARN, severity none); template_check.py PASS (0 BLOCK, 0 WARN)"
+    "note": "PASS task22: 119 checks, 0 FAIL, 0 WARN; core.py CORE PASS level 5 across 5/5 consecutive seeds 22191..22195 (40.9-43.6s each) with 0/4,864 Cartesian flips (16x16x19 valid combinations) and strict positivity min>=6.34; voice-check.py 31/31 PASS (0 WARN, 548 chars); skeleton.py PASS (0 BLOCK, 0 WARN, severity none); template_check.py PASS (0 BLOCK, 0 WARN)"
   },
   "core": {
     "file": "generator/core.py",
-    "architecture": 18,
-    "seed": 22181,
+    "architecture": 19,
+    "seed": 22191,
     "exit": 0,
-    "corelib": "CORE PASS level 5  task22 architecture 18: Waitaki-Canterbury Grid Lines Ltd FY2028/29 Reliability Capital Allocation (seed 22181)",
-    "last_line": "CORE PASS level 5  task22 architecture 18: Waitaki-Canterbury Grid Lines Ltd FY2028/29 Reliability Capital Allocation (seed 22181)",
+    "corelib": "CORE PASS level 5  task22 architecture 19: Waitaki-Canterbury Grid Lines Ltd FY2028/29 Reliability Capital Allocation (seed 22191)",
+    "last_line": "CORE PASS level 5  task22 architecture 19: Waitaki-Canterbury Grid Lines Ltd FY2028/29 Reliability Capital Allocation (seed 22191)",
     "profile": "each",
     "steps": "3 all-hard independent zero-warning open steps at 25.0 / 25.0 / 25.0 + 15.0 REC + 10.0 IF = 100.0 exact",
-    "earns": "1 hard step lost 60/60/60; any 2 hard steps lost 35/35/35; reflex/rigorous/cutoff/generous/hedge 10; 0/3,840 Cartesian flips across 16x15x16 valid combinations; composite falsification 0.297 vs 6.46-6.85 (23.1x); 5/5 consecutive seeds 22181..22185 CORE PASS level 5 with strict positivity min(all Y,X) = +0.550"
+    "earns": "1 hard step lost 60/60/60; any 2 hard steps lost 35/35/35; reflex/rigorous/cutoff/generous/hedge 10; 0/4,864 Cartesian flips across 16x16x19 valid combinations; composite falsification 0.206 vs 6.17-7.36 (30.0x-35.7x); 5/5 consecutive seeds 22191..22195 CORE PASS level 5 in 40.9-43.6s with strict positivity min(all Y,X) >= 6.34"
   },
   "duplicate_check": {
-    "skeleton": "PASS (0 BLOCK, 0 WARN, severity none against every build on file and client library; 0 shared lessons, mechanisms, or moves)",
-    "template_check": "PASS (0 BLOCK, 0 WARN; combo=constrained_allocation_or_schedule, form=allocation_under_budget, grain=multi_unit_panel, formats=csv+json+jsonl+pdf+sqlite+tsv+txt+xlsx+xml, deliv=json+pptx+xlsx, cleaning=custom_domain_hygiene; nearest task27 v2 2/6)",
-    "guard": "0 WARN; 0 controllable BLOCK; nearest driver+stump text similarity 0.04; HOUSE-TEMPLATE FRAME AUDIT PASS (1/8 tells); only client-assigned ban.pairing on energy-systems-utilities / etl"
+    "skeleton": "PASS (0 BLOCK, 0 WARN, severity none against every build on file, own lineage including v18, and client library; 0 shared lessons, mechanisms, or moves with any external build)",
+    "template_check": "PASS (0 BLOCK, 0 WARN; combo=constrained_allocation_or_schedule, form=allocation_under_budget, grain=allocation_under_budget, formats=csv+json+jsonl+pdf+sqlite+tsv+txt+xlsx+xml, deliv=json+pptx+xlsx, cleaning=custom_domain_hygiene; nearest task13 v7 2/6, approved task457 v1 0/6)",
+    "guard": "0 WARN; 0 controllable BLOCK; nearest non-self driver similarity 0.05; only client-assigned ban.pairing on energy-systems-utilities / etl"
   },
   "paper_pair": 10.0,
   "effort": {
@@ -767,6 +767,25 @@
             "largest_hint": "The GIS shows today's network; the switching log moved customers between feeders (rescues R2, 1 of 9)"
           }
         }
+      },
+      {
+        "date": "2026-12-14",
+        "architecture": 18,
+        "single_response": true,
+        "files": [
+          "task22/runs/arch18_run1.md"
+        ],
+        "run1_estimated": 60.0,
+        "stumped_steps": [
+          "S1_W1_Feeder"
+        ],
+        "cracked_steps": [
+          "S2_W2_Substation",
+          "S3_W3_Automation"
+        ],
+        "recommendation_hit": false,
+        "route": "UPGRADE_STEPS_2_AND_3_ARCH_19",
+        "note": "Arch 18 single-response Run 1 scored 60.0/100 (NOT stumped vs strictly < 0.50 bar): Recommendation MISSED (0/15: deferred W1, committed 16M / 16M Reserve instead of 24M / 8M Reserve); Step 1 S1 HELD 100% (0/25: TWFE PanelOLS exact predicted bias 13.62/8.81 MWh/yr, BCR 0.449 DEFER -> logged L158); Step 2 S2 CRACKED (25/25: per-asset MG ARDL 38.77/34.77, BCR 1.471 -> logged R227); Step 3 S3 CRACKED (25/25: multi-quantile tau=0.1/0.5/0.9 IRLS location-scale counterfactual P90 13.56/12.56, BCR 1.831 -> logged R228). Keeping Arch 18 world, shape, and live-proven S1 while replacing S2 and S3 with two brand-new virgin mechanisms in Arch 19."
       }
     ],
     "single_response": true,
@@ -884,7 +903,7 @@
       "note": "architecture 17 spent on first single-response platform run (runs/arch17_run1.md, 37m, 170 resources): Response 1 scored 100.0/100 (Holistic Audit v6 failed, score 2, 1.00, correctness passed, determinism pinned), landing exact HOLD_BASELINE and cracking all 3 steps via R223 (prose-telegraphed predetermined-X AB FD-GMM), R224 (1-stage FWL SVD(tw(X)) rank-2 retiring L150), and R225 (PDF beta_i equation-in-prose rank-368 IWFE OLS exact to 6 decimals). Valid Stump?: no honest entry. Route REDESIGN to Architecture 18."
     }
   ],
-  "resume": "Architecture 18 (Waitaki-Canterbury Grid Lines Ltd FY2028/29 NZD 32.0M reliability capital allocation, seed 22181) is READY for platform upload: upload prompt.txt, target.zip, golden.zip, and submission.md, then run /triage-runs once platform Run 1 returns.",
+  "resume": "/build task22 from 3",
   "approved": null,
   "submitted": null,
   "portal": {
@@ -1040,14 +1059,28 @@
       "status": "READY",
       "architecture": 18,
       "note": "Stage 3-5 build, visual audit, and Stage 4 isolated judge sign-off complete for Architecture 18 (Waitaki-Canterbury Grid Lines Ltd FY2028/29 NZD 32.0M capital budget allocation, seed 22181). All Stage 3 gates green: checks.py 719/719, verify.py (117 LibreOffice-recalculated live formulas, 0 errors), figures_check.py 336/336, effort.py --check-note 28/28 (level 5, careful 10.0, 1-lost 60, 2-lost 35), precut.py 119/119 (0 FAIL, 0 WARN), steps_block_check.py PASS, construction_tells.py 0 tells, audit_containers.py PASS (0 FAIL, 0 WARN), template_check.py PASS (0 BLOCK, 0 WARN), skeleton.py PASS (severity none), voice-check.py 31/31 PASS, byte-identical 2-run rebuild PASS, and full 150-DPI visual audit of PDF (1 page), Excel (6 tabs), and PowerPoint (6 slides). Stage 4 leak-reader caught and verified fix of (Unconditional P90 Saved) -> (Zone-Wide P90 Saved) in wcgl_fy2029_workstream_parameters.xlsx plus 4 realism polish fixes, returning 12/12 CLEAN; determinism-judge verified 0.0000 drift across all 6 figures and 3 BCRs, 24 rival forks, and all 3 FIX_NOW clarifications in submission.md, returning DETERMINISTIC PASS / APPROVE SHIP on final MD5 manifest (prompt 627aaf2f, target e455e114, golden e9953e03, submission 3947fadf)."
+    },
+    {
+      "date": "2026-12-14",
+      "stage": 6,
+      "status": "RUNS",
+      "architecture": 18,
+      "note": "Arch 18 platform Response 1 (runs/arch18_run1.md): missed Step 1 (L158 simultaneous non-Gaussian cumulants/PML: TWFE 13.62/8.81 MWh/yr, BCR 0.449 DEFER vs 1.785 BASE) and missed recommendation (8/8/0/16M Reserve), while cracking Step 2 unprompted via per-asset T=96 MG ARDL (R227) and Step 3 via multi-quantile + IRLS location-scale Q0.90 (R228), scoring 60/100. Routed to Architecture 19 keeping undefeated Step 1 (L158) and replacing Steps 2 and 3 with two virgin mechanisms."
+    },
+    {
+      "date": "2026-12-14",
+      "stage": 2,
+      "status": "DESIGN",
+      "architecture": 19,
+      "note": "Stage 0-2 stump-architect draw complete for Architecture 19 (Waitaki-Canterbury Grid Lines Ltd FY2028/29 NZD 32.0M Reliability Capital Budget Allocation, NZD, seed 22191). Retains live-proven undefeated Step 1 (L158 simultaneous_non_gaussian_cumulant_identification: Plains 49.37 / Coastal 41.52 MWh/yr, BCR 1.818, 16 variants, worth 10.2x) and installs two brand-new virgin zero-collision mechanisms: Step 2 dynamic_binary_panel_initial_conditions_state_dependence (6,000 transformer bays x 7 FYs = 42,000 rows; Industrial 41.71 / Suburban 39.65 MWh/yr, BCR 1.627, 16 variants, worth 15.2x; Naive RE GLMM 2.957 FULL, AB-2SLS 2.435 FULL, TWFE 0.280 DEFER, Static BUC 0.451 DEFER; avoided twoway_fe_limited_mobility_bias due to ag_task2 v8 RUNS collision) and Step 3 time_varying_confounder_feedback_gformula (28,000 active chronological two-stage events, zero direct L2->Y mediation; Plains 36.72 / Foothills 35.70 min, BCR 1.757, 19 variants, worth 12.8x; OLS+L2 0.3563 DEFER at R^2=0.910, OLS-noL2 2.376 FULL, 1-fact 2.281 FULL). 5/5 consecutive seeds 22191..22195 CORE PASS level 5 (0/4,864 Cartesian flips, min_pos >= 6.34). Ready for /build task22 from 3."
     }
   ],
   "template_check": {
     "date": "2026-12-14",
-    "architecture": 18,
+    "architecture": 19,
     "verdict": "PASS",
     "blocks": 0,
     "warns": 0,
-    "nearest": "task27 v2 [READY] (2/6)"
+    "nearest": "task13 v7 [READY] (2/6)"
   }
 }
