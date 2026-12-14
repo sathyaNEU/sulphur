@@ -1,0 +1,152 @@
+{
+  "document_header": {
+    "entity": "Nordfjord Kraftsamband AS",
+    "facility": "Storevatn Pumped-Storage Station (NK_STOREVATN)",
+    "bidding_zone": "NO5",
+    "currency": "NOK",
+    "term_sheet_reference": "NK-PSH-2029",
+    "effective_as_of": "2028-02-18",
+    "contract_horizon": "2028-11-01 to 2029-03-31 (Winter 2028/29)"
+  },
+  "recommendation": "Certify COMMIT_REDUCED (200 MW Winter 2028/29 bilateral firm peak-shaving commitment block) for Nordfjord Kraftsamband AS at Storevatn Pumped-Storage Station. Certified Net Arbitrage Coverage Ratio ACR_2029 = 1.0812 sits inside the [1.00, 1.15) COMMIT_REDUCED corridor (margin 0.0688 below COMMIT_FULL and +0.0812 above DECLINE_MERCHANT), supported by G1_Energy_Spread_Cov = 1.5094, G2_Firm_Capture_Yield = 1.4646, eta_rt = 0.7382, M_capture = 2.0447, and A_firm = 0.7163.",
+  "certified_decision": {
+    "commitment_band": "COMMIT_REDUCED",
+    "firm_commitment_mw": 200,
+    "target_delivery_block_gwh": 250.0,
+    "acr_2029": 1.081219,
+    "acr_thresholds": {
+      "commit_reduced_min": 1.0,
+      "commit_full_min": 1.15
+    },
+    "acr_margin_below_full": 0.068781,
+    "acr_margin_above_decline": 0.081219,
+    "g1_energy_spread_cov": 1.509388,
+    "g1_thresholds": {
+      "commit_reduced_min": 1.35,
+      "commit_full_min": 1.66
+    },
+    "g2_firm_capture_yield": 1.464649,
+    "g2_thresholds": {
+      "commit_reduced_min": 1.3,
+      "commit_full_min": 1.58
+    }
+  },
+  "stage_1_hydraulic_efficiency": {
+    "eta_rt": 0.73821,
+    "eta_rt_band": [
+      0.712373,
+      0.764048
+    ],
+    "mean_natural_alpine_inflow_mwh_day": 399.0071,
+    "gross_pumping_input_250gwh_block_gwh": 338.6569,
+    "reference_head_m": 420.0,
+    "active_pumping_days": 915,
+    "idle_days": 165,
+    "diagnostics": {
+      "first_stage_f_stat": 947.0,
+      "hansen_j_pvalue": 0.9504,
+      "idle_day_exclusion_pvalue": 0.8148,
+      "durbin_wu_hausman_t": 71.53,
+      "weather_ols_eta_biased": 0.880011,
+      "weather_ols_r2": 0.934705
+    },
+    "alternative_iv_estimators": {
+      "golden": 0.73821,
+      "v_liml": 0.738189,
+      "v_fuller1": 0.738397,
+      "v_gmm2step": 0.73761,
+      "v_control_fn": 0.738241,
+      "v_2sls_no_weather": 0.737516
+    }
+  },
+  "stage_2_uniform_clearing": {
+    "m_capture": 2.044659,
+    "m_capture_band": [
+      1.973096,
+      2.116222
+    ],
+    "expected_uniform_clearing_price_nok_mwh": 376.828,
+    "median_competing_peaker_cost_nok_mwh": 557.9879,
+    "winter_offpeak_pumping_price_mean_nok_mwh": 184.2987,
+    "competing_rivals_winter_2029": 5,
+    "conformed_auctions_total": 3600,
+    "winter_offpeak_hours": 7200,
+    "diagnostics": {
+      "ks_raw_bids_n3_vs_n5_d": 0.1755,
+      "ks_raw_bids_n3_vs_n5_p": 5.601e-61,
+      "ks_inverted_costs_n3_vs_n5_d": 0.0267,
+      "ks_inverted_costs_n3_vs_n5_p": 0.1501,
+      "n5_pab_winning_bid_biased_nok_mwh": 477.4025
+    },
+    "alternative_inversion_estimators": {
+      "golden": 2.044659,
+      "v_silverman_gpv": 2.026712,
+      "v_epan_gpv": 2.034465,
+      "v_weighted_logkde": 2.038104,
+      "v_gpv_lognorm": 2.070404,
+      "v_gpv_gamma": 2.030558
+    }
+  },
+  "stage_3_overhaul_availability": {
+    "a_firm_winter_2029": 0.716329,
+    "a_firm_band": [
+      0.691258,
+      0.741401
+    ],
+    "equilibrium_monthly_overhaul_rate": 0.364682,
+    "steady_state_mean_wear_state": 2.9735,
+    "planned_overhaul_downtime_share": 0.277159,
+    "expected_forced_outage_share": 0.006512,
+    "discount_factor_beta": 0.96,
+    "outage_penalty_multiplier_w29": 5.4,
+    "conformed_unit_months": 8400,
+    "diagnostics": {
+      "theta1_structural": 0.326832,
+      "overhaul_cost_rc_structural": 10.8223,
+      "lrt_dynamic_vs_myopic_2dll": 277.34,
+      "fixed_policy_high_head_avail_biased": 0.848787,
+      "myopic_beta0_avail_biased": 0.525771
+    },
+    "alternative_ddc_estimators": {
+      "golden": 0.716329,
+      "v_probit_ddc": 0.716804,
+      "v_hotz_miller_ccp": 0.716687,
+      "v_nfxp_beta95": 0.713581,
+      "v_emp_p_nfxp": 0.714974,
+      "v_bellman_md": 0.716002
+    }
+  },
+  "conformation_audit_summary": {
+    "pipeline_release": "4.1.2",
+    "health_checks": "6/6 PASS",
+    "control_totals": {
+      "auction_lot_rows": 14400,
+      "auction_mean_bid_nok_mwh": 672.1243,
+      "auction_unique_events": 3600,
+      "offpeak_hourly_rows": 26280,
+      "offpeak_winter_hours": 7200,
+      "offpeak_winter_mean_nok_mwh": 184.2987,
+      "station_daily_rows": 1080,
+      "station_total_net_out_mwh": 1422666.9989,
+      "station_total_pump_mwh": 1350139.5215,
+      "statnett_hourly_rows": 26280,
+      "turbine_overhaul_events": 939,
+      "turbine_panel_rows": 8400
+    },
+    "clock_stats": {
+      "iso_parses": 65682,
+      "norwegian_dot_parses": 4190,
+      "oslo_dst_fold_events": 30
+    },
+    "out_of_scope_excluded_files": [
+      "vestland_salmon_bypass_flow_2027.csv",
+      "sogn_snowpack_lidar_transects_2027.csv",
+      "vestland_grid_tariff_connection_fees_2028.xlsx"
+    ]
+  },
+  "deliverable_pointers": {
+    "trading_json_summary": "nordfjord_winter2029_commitment_summary.json",
+    "underwriting_workbook": "nordfjord_winter2029_coverage_model.xlsx",
+    "engineering_reproduction_script": "nordfjord_psh_winter2029_etl.py"
+  }
+}

@@ -1,77 +1,63 @@
 {
   "task": "ag_task14",
-  "architecture": "v4",
+  "architecture": "v5",
   "domain": "energy-systems-utilities",
   "subdomain": "distribution-losses-energy-balance",
   "objective": "etl",
-  "status": "RUNS",
-  "stage": 6,
-  "stage_name": "RUNS",
-  "updated": "2026-12-13",
-  "resume": "ag_task14 v4 Response 1 scored 100.0/100 (ON_CALL FY2029, 0 of 3 hard steps missed; logged reflexes R211, R212, R213). Route: REDESIGN.",
+  "status": "READY",
+  "stage": 5,
+  "stage_name": "READY",
+  "updated": "2026-12-14",
+  "approved": "2026-12-14",
+  "resume": "ag_task14 v5 (Nordfjord Kraftsamband AS) READY for platform upload: 5/5 core.py seeds PASS level 5 (0/216 flips); 1,485-line stdlib ETL with verified 1-line watermark guard (removal exits 0, passes 6/6 structural checks, and triggers 4 silent multi-stream corruptions); leak-reader Pass 2 CLEAN; determinism-judge Pass 2 DETERMINISTIC / APPROVE; byte-identical rebuilds, 205/205 figures_check, steps, containers, surface, and template_check (0 BLOCK, 0 WARN) all PASS. Note: guard.py heart ban.pairing flags only the user-assigned consecutive domain+objective pair (energy-systems-utilities + etl) with ag_task13.",
   "card_registered": true,
   "core_pass_level": 5,
   "prompt_rewritten": false,
   "artifacts": {
-    "target_zip": {
-      "path": "ag_task14/target.zip",
-      "bytes": 2442851,
-      "md5": "02eac1a2d6403048060e46a0f41027eb",
-      "files": 11
-    },
-    "golden_zip": {
-      "path": "ag_task14/golden.zip",
-      "bytes": 735059,
-      "md5": "e51d5604bc96b6838eff76239345a750",
-      "files": 3
-    },
-    "prompt_md5": "3b355abc53741927ebf2bef327ab1caf",
-    "submission_md5": "b0f54e60b740fe276bc7728184be1229"
+    "prompt_txt_md5": "e9a46b8fb8f4ad4c195670b56ddb7da8",
+    "target_zip_md5": "cbc5cf61f7df8214e9b9150e7887e2a9",
+    "golden_zip_md5": "5510fd2a72f2ec71de9f9021ba645e60",
+    "submission_md_md5": "eedd5417aaaf539c9749ee8d016d2be9",
+    "target_files": 13,
+    "golden_files": 3
   },
   "audits": {
-    "free_gates": {
-      "precut": "PASS",
-      "effort": "PASS",
-      "tells": "PASS",
-      "voice": "PASS",
-      "figures": "PASS",
-      "stump": "PASS",
-      "steps": "PASS",
-      "containers": "PASS (0 FAIL, 0 WARN)",
-      "surface": "PASS",
-      "template": "PASS (0 BLOCK, 0 WARN)",
-      "checks": "PASS (134/134)",
-      "verify": "PASS (8/8)",
-      "rebuild": "PASS (byte-identical)",
-      "cut": "PASS",
-      "heart": "INFO (only expected ban.pairing vs task22 v14 from explicit user assignment energy-systems-utilities/etl)"
-    },
     "leak_check": {
-      "mechanical": "REVIEW (0 LEAK, 5 benign REVIEW)",
-      "solver_eye_pass1": "NO LEAK",
-      "solver_eye_pass2": "NO LEAK (all 5 REVIEW flags ruled harmless; c_eddy kW unit, cached 198, Adelaide ambient_temp_c phase, patrol/holiday dates verified clean)",
-      "report": "ag_task14/leak_check_report.md"
+      "mechanical_verdict": "REVIEW (0 LEAK, 8 benign REVIEWs)",
+      "solver_eye_verdict": "CLEAN",
+      "report": "ag_task14/leak_check_report.md",
+      "date": "2026-12-14"
     },
     "determinism_judge": {
-      "pass1_verdict": "NOT_DETERMINISTIC (3 surgical fixes: c_eddy W->kW unit consistency + cached 198.0, 2x Whittle NLL factor, Rule 5 seed 144101 + tau unit equivalence)",
-      "pass1_report": "ag_task14/determinism_check_report_v4.md",
-      "pass2_verdict": "DETERMINISTIC",
-      "pass2_disposition": "APPROVE / READY",
+      "pass1_verdict": "NOT_DETERMINISTIC",
+      "pass1_disposition": "SEND_BACK",
+      "pass1_report": "ag_task14/determinism_check_report.md",
+      "verdict": "DETERMINISTIC",
+      "disposition": "APPROVE",
+      "report": "ag_task14/determinism_check_report_pass2.md",
+      "figures_checked": 52,
       "mismatches": 0,
       "unpinned_forks": 0,
       "giveaways": 0,
-      "must_fix": [],
-      "pass2_report": "ag_task14/determinism_check_report_v4_pass2.md"
+      "date": "2026-12-14"
+    },
+    "duplicate_check": {
+      "template_check": "PASS (0 BLOCK, 0 WARN, max 2/6 axes)",
+      "surface": "PASS",
+      "heart_note": "ban.pairing only (user-assigned consecutive energy-systems-utilities + etl task after ag_task13); all other heart axes PASS"
     }
+  },
+  "judge": {
+    "mode": "determinism",
+    "verdict": "DETERMINISTIC",
+    "disposition": "APPROVE",
+    "report": "ag_task14/determinism_check_report_pass2.md",
+    "date": "2026-12-14"
   },
   "runs": {
     "single_response": true,
-    "files": [
-      "runs/v4_run1.md"
-    ],
-    "scores": {
-      "run1": 100.0
-    },
+    "files": [],
+    "scores": {},
     "void": [
       {
         "architecture": "v2",
@@ -79,7 +65,7 @@
           "runs/v2_run1.md"
         ],
         "date": "2026-12-13",
-        "reason": "v2 Response 1 landed exact P1+P2 call and solved all 3 steps unprompted (100/100; logged reflexes R202 Dawid-Skene EM, R203 direct ADMS-bay subtraction, R204 log-log power-law drift); re-rooted to v3."
+        "reason": "v2 Response 1 landed exact P1+P2 call and cracked all 3 steps unprompted (100/100; logged reflexes R202 Dawid-Skene EM, R203 direct ADMS-bay subtraction, R204 log-log power-law drift); re-rooted to v3."
       },
       {
         "architecture": "v3",
@@ -87,7 +73,15 @@
           "runs/v3_run1.md"
         ],
         "date": "2026-12-13",
-        "reason": "v3 Response 1 missed the call (OFF_CALL FY2031 vs golden FY2029) because Step 2 (sub_nyquist_aliasing_lomb_scargle_eddy_loss, logged as L151) stumped it completely (0/25, 82.26 vs 47,819.5 A^2/hr^2, -99.83%), but solved Step 1 (Hawkes MLE cued by Schedule formula, logged as R209) and Step 3 (ASTM E1049 Rainflow via PyPI rainflow, logged as R210) for 60.0/100 projected (> 50 bar) -> REDESIGN to v4 retaining undefeated Step 2 and upgrading Steps 1 & 3 to continuous-time Vanmarcke OU 15-min boxcar deconvolution and blind rank-2 complex 3-phase phasor matrix sensing."
+        "reason": "v3 Response 1 missed the call (OFF_CALL FY2031 vs golden FY2029) because Step 2 (sub_nyquist_aliasing_lomb_scargle_eddy_loss, L151) stumped it completely (0/25), while Steps 1 and 3 solved cleanly (60/100 > 50 bar); upgraded to v4."
+      },
+      {
+        "architecture": "v4",
+        "files": [
+          "runs/v4_run1.md"
+        ],
+        "date": "2026-12-13",
+        "reason": "v4 Response 1 landed ON_CALL FY2029 and scored 100.0/100 (0 of 3 hard steps missed; logged reflexes R211 Vanmarcke OU lag-covariance deconvolution, R212 residual-driven super-Nyquist Lomb-Scargle scan, R213 160-multistart discrete CD + pair-swap on M=48); retired and re-rooted to v5."
       }
     ],
     "history": [
@@ -99,13 +93,9 @@
         "run1_score_projected": 100.0,
         "counterfactual": 100.0,
         "hard_steps_missed": "0 of 3",
-        "reflexes_logged": [
-          "R202",
-          "R203",
-          "R204"
-        ],
+        "reflexes_logged": ["R202", "R203", "R204"],
         "route": "REDESIGN",
-        "lesson": "All 3 v2 steps collapsed unprompted: 4-binary Dawid-Skene EM (R202), direct ADMS-minus-bay subtraction (R203), and clean bivariate log-log power-law drift (R204). Complete re-root to v3."
+        "lesson": "All 3 v2 steps collapsed unprompted; re-rooted to v3."
       },
       {
         "date": "2026-12-13",
@@ -115,15 +105,10 @@
         "run1_score_projected": 60.0,
         "counterfactual": 60.0,
         "hard_steps_missed": "1 of 3",
-        "stump_wins_logged": [
-          "L151"
-        ],
-        "reflexes_logged": [
-          "R209",
-          "R210"
-        ],
+        "stump_wins_logged": ["L151"],
+        "reflexes_logged": ["R209", "R210"],
         "route": "REDESIGN",
-        "lesson": "Step 2 (sub_nyquist_aliasing_lomb_scargle_eddy_loss, L151) won 0/25 (OFF_CALL FY2031), proving non-standard telemetry-acquisition inverse operators defeat frontier models; Step 1 (Hawkes MLE cued by Schedule mu_0/(1-eta), R209) and Step 3 (ASTM E1049 Rainflow via PyPI rainflow, R210) solved cleanly. Upgraded to v4 retaining undefeated Step 2 and replacing Steps 1 & 3 with Vanmarcke OU 15-min boxcar deconvolution and blind rank-2 complex 3-phase phasor matrix sensing with zero parametric model equations in Schedule TVEC-ULR-2028."
+        "lesson": "Step 2 L151 defeated Response 1 while Steps 1 and 3 solved cleanly; upgraded to v4."
       },
       {
         "date": "2026-12-13",
@@ -133,15 +118,11 @@
         "run1_score_projected": 100.0,
         "counterfactual": 100.0,
         "hard_steps_missed": "0 of 3",
-        "reflexes_logged": [
-          "R211",
-          "R212",
-          "R213"
-        ],
+        "reflexes_logged": ["R211", "R212", "R213"],
         "route": "REDESIGN",
-        "lesson": "Frontier coding agent solved all 3 v4 telemetry-acquisition inverse operators unprompted: derived exact OU interval-average kernel (R-OU), spotted high-SNR 1.415/2.685 c/h lines on diurnal residuals (R-LS), and cracked M=48 3-phase retrieval via 160-multistart discrete CD + pair-swaps (R-CD). Pure single-equation high-SNR math inverse puzzles stated in a governing PDF are solved directly by Python/NumPy/SciPy."
+        "lesson": "Single-table high-SNR inverse math puzzles stated in a governing PDF solved cleanly via Python/NumPy/SciPy (R211-R213); re-rooted to v5 with complex nested JSON/NDJSON/SQLite/CSV ETL plus three structural-vs-predictive identification problems (HVDC 2SLS/GMM, GPV Pay-As-Bid inversion, Rust Bellman DDC) where supervised ML passes CV yet misses the structural estimand."
       }
     ]
   },
-  "notes": "ag_task14 v4 READY: Torrens Valley Energy Co-operative Ltd (South Australia, AUD) FY2028-FY2031 statutory 8.50% Unrecovered Distribution Loss Ratio reopener trigger year (FY2029, ULR = 9.02% vs FY2028 7.46%). 3 disjoint telemetry-acquisition inverse stumps (Vanmarcke OU 15-min boxcar deconvolution, sub-Nyquist irregular-poll Lomb-Scargle eddy loss, blind rank-2 complex 3-phase phasor matrix sensing) with zero parametric formulas in Schedule TVEC-ULR-2028 and 1,479-line stdlib ETL containing a 1-line epoch barrier guard whose removal exits 0 silently while inducing 4 silent multi-stream failures."
+  "notes": "ag_task14 v5 DESIGN: Nordfjord Kraftsamband AS (Western Norway, NOK, Europe/Oslo) Winter 2028/29 pumped-storage bilateral peak-shaving commitment band (COMMIT_REDUCED, ACR_2029 = 1.0760 inside [1.00, 1.15]). Multiplicative ratio underwriting gates fed by 3 disjoint structural-vs-predictive identification problems across 13 multi-format files (3 complex 4-level nested JSON/NDJSON feeds, 2 large messy CSVs >26k rows, SQLite, XLSX, PDF, 1,250+ line stdlib ETL with 1-line conformation barrier guard, 3 Norwegian distractors)."
 }

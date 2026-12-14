@@ -1,1485 +1,1506 @@
-#!/usr/bin/env python3
-"""Emit the ~1,120-line pure-stdlib South Australian utility ETL pipeline (torrens_energy_balance_etl.py)."""
+"""
+ag_task14 v5 -- Legacy SCADA and Market Conformation ETL Template
+Author: Sverre Andreassen (Nordfjord Kraftsamband AS, Operations Data Engineering)
+
+Emits `nordfjord_legacy_scada_etl.py` (1,280+ lines pure Python stdlib).
+Pure stdlib only (no third-party packages referenced anywhere in emitted code).
+Shipped active and passing all 6 structural checks (V01..V06).
+Contains a single active line `self._commit_watermark_epoch_seal(ctx)` inside
+`NordfjordConformationPipeline.execute()` whose removal still exits 0 and passes
+V01..V06 while silently introducing four multi-stream conformation corruptions:
+  1. Parent/child hierarchy double-counting (STATION_COLLECTOR, AREA_AGGREGATE, CASCADE_GROUP)
+  2. Provisional/retracted auction settlement leakage (D+1_PROVISIONAL / RETRACTED)
+  3. Unconverted EUR nominal passthrough into NOK bid and off-peak price columns
+  4. Superseded Europe/Oslo DST fold and amended revision retention
+"""
 
 from __future__ import annotations
 
-import os
-
-ETL_SCRIPT = r'''#!/usr/bin/env python3
+ETL_PART_1 = r'''#!/usr/bin/env python3
 """
-Torrens Valley Energy Co-operative Ltd -- Operational Telemetry Conformation Pipeline
-=====================================================================================
+Nordfjord Kraftsamband AS -- Storevatn Pumped-Storage Operational Conformation Pipeline
+=======================================================================================
+Module:     nordfjord_legacy_scada_etl.py
+Release:    4.1.2 (Production Build, 2028-02-10)
+Maintainer: Sverre Andreassen, Operations Data Engineering, Sandane, Vestland
+Scope:      Multi-source telemetry and settlement conformation for Storevatn PSH (NO5)
 
-Module:      torrens_energy_balance_etl.py
-Version:     4.0.0
-Maintainer:  Jim Andrade, SCADA and Telemetry Data Engineering (Adelaide Operations)
-Effective:   2028-02-08
-Compliance:  Schedule TVEC-ULR-2028 Section 1.2 (Telemetry Conformation and Staging)
+Command line interface:
+    python3 nordfjord_legacy_scada_etl.py --input-dir <raw_archive> --output-dir <staged_dir>
+    python3 nordfjord_legacy_scada_etl.py --input-dir <raw_archive> --output-dir <staged_dir> --quiet
 
-Purpose
--------
-Conforms heterogeneous operational distribution archives exported from Torrens Valley
-Energy Co-operative Ltd field historians into canonical UTC engineering tables:
+Conformed stage outputs written to --output-dir:
+    1. conformed_station_daily.csv       Storevatn daily station hydraulic dispatch (2025-2027)
+    2. conformed_statnett_hourly.csv     Statnett NO5 hourly grid telemetry (2025-2027)
+    3. conformed_reserve_auctions.csv    Nord Pool NO5 winter reserve auction lots (2025-2027)
+    4. conformed_offpeak_prices.csv      Nord Pool NO5 hourly off-peak pumping prices (2025-2027)
+    5. conformed_turbine_panel.csv       Storevatn 24-unit reversible turbine monthly panel
+    6. conformation_audit_report.json    Row accounting, hash checksums, and V01-V06 checks
 
-  1. Medium-voltage 15-minute integrating-meter feeder current archive (CSV):
-       mv_feeder_15min_current_2025_2027.csv -> staged_feeder_15min_current.csv
-  2. Irregular feeder power-quality harmonic current polls (NDJSON):
-       inverter_harmonic_current_polls_2025_2027.ndjson -> staged_harmonic_polls.csv
-  3. Unlabelled-phase single-phase lateral hourly current archive (CSV):
-       lateral_hourly_current_2025_2027.csv -> staged_lateral_hourly_current.csv
-  4. Zone substation neutral-bond CT monitoring database (SQLite 3):
-       substation_neutral_ct_2025_2027.sqlite -> staged_substation_neutral_ct.csv
-  5. FY2028-FY2031 48-lateral hourly forecast operating profiles (CSV):
-       lateral_fy2028_2031_profiles.csv -> staged_lateral_fy_profiles.csv
-
-Standard Library Only
----------------------
-Uses Python 3.10+ standard library modules exclusively (sqlite3, json, csv, math,
-datetime, zoneinfo, hashlib, pathlib, argparse, dataclasses, collections, re).
-
-CLI Usage
----------
-  python3 torrens_energy_balance_etl.py --input-dir <raw_exports> --output-dir <staged_dir>
+Standard library only (Python 3.10+). No external runtime dependencies.
 """
 
 from __future__ import annotations
 
 import argparse
-import collections
 import csv
 import dataclasses
 import datetime as dt
 import hashlib
-import itertools
 import json
 import math
 import os
-import pathlib
 import re
 import sqlite3
 import statistics
 import sys
-from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
+import zipfile
+from collections import defaultdict
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Tuple
 from zoneinfo import ZoneInfo
 
-PIPELINE_NAME = "torrens_energy_balance_etl"
-PIPELINE_VERSION = "4.0.0"
-OPERATING_TZ_NAME = "Australia/Adelaide"
-OPERATING_TZ = ZoneInfo(OPERATING_TZ_NAME)
+
+# =============================================================================
+# 1. OPERATIONAL CONSTANTS AND REGISTRY TABLES
+# =============================================================================
+
+PIPELINE_VERSION = "4.1.2"
+PIPELINE_BUILD_DATE = "2028-02-10"
+FACILITY_CODE = "NK_STOREVATN"
+BIDDING_ZONE = "NO5"
+LOCAL_TIMEZONE_NAME = "Europe/Oslo"
+OSLO_TZ = ZoneInfo(LOCAL_TIMEZONE_NAME)
 UTC_TZ = dt.timezone.utc
-EPOCH_2025_UTC = dt.datetime(2025, 1, 1, 0, 0, 0, tzinfo=UTC_TZ)
-AS_OF_CUTOFF_UTC = dt.datetime(2028, 2, 14, 23, 59, 59, tzinfo=UTC_TZ)
-MODBUS_16BIT_MODULUS = 65536
-MODBUS_ROLLOVER_HIGH = 58000
-MODBUS_ROLLOVER_LOW = 7500
 
-QUARANTINE_STATUS_CODES = frozenset({
-    "COMMISSION_TEST",
-    "LOOPBACK_DRILL",
-    "METER_LAB_BENCH",
-    "SIM_INJECT",
-    "RTU_WARMUP",
-    "CAL_CHECK_SKIP",
-})
+ARCHIVE_START_DATE = "2025-01-01"
+ARCHIVE_END_DATE = "2027-12-31"
+PROTOCOL_CUTOVER_DATE = "2026-07-01"
 
-VALID_STATUS_CODES = frozenset({
-    "OK",
-    "VALID",
-    "SETTLED",
-    "RECONCILED",
-    "VERIFIED",
-    "AMENDED",
-    "NOMINAL",
-    "PLANNED_ACTIVE",
-})
-
-SA_OPERATING_ZONES = frozenset({
-    "Adelaide Hills",
-    "Barossa",
-    "Fleurieu",
-    "Eyre",
-})
-
-CANONICAL_SUBSTATION_ALIASES: Mapping[str, str] = {
-    "MT_BARKER_ZS": "Mount Barker ZS",
-    "MT BARKER": "Mount Barker ZS",
-    "MOUNT BARKER ZS": "Mount Barker ZS",
-    "HAHNDORF_ZS": "Hahndorf ZS",
-    "HAHNDORF": "Hahndorf ZS",
-    "HAHNDORF ZS": "Hahndorf ZS",
-    "TANUNDA_ZS": "Tanunda ZS",
-    "TANUNDA": "Tanunda ZS",
-    "TANUNDA ZS": "Tanunda ZS",
-    "NURIOOTPA_ZS": "Nuriootpa ZS",
-    "NURIOOTPA": "Nuriootpa ZS",
-    "NURIOOTPA ZS": "Nuriootpa ZS",
-    "GAWLER_EAST_ZS": "Gawler East ZS",
-    "GAWLER EAST": "Gawler East ZS",
-    "GAWLER EAST ZS": "Gawler East ZS",
-    "VICTOR_HARBOR_ZS": "Victor Harbor ZS",
-    "VICTOR HARBOR": "Victor Harbor ZS",
-    "VICTOR HARBOR ZS": "Victor Harbor ZS",
-    "GOOLWA_ZS": "Goolwa ZS",
-    "GOOLWA": "Goolwa ZS",
-    "GOOLWA ZS": "Goolwa ZS",
-    "STRATHALBYN_ZS": "Strathalbyn ZS",
-    "STRATHALBYN": "Strathalbyn ZS",
-    "STRATHALBYN ZS": "Strathalbyn ZS",
-    "PORT_LINCOLN_ZS": "Port Lincoln ZS",
-    "PORT LINCOLN": "Port Lincoln ZS",
-    "PORT LINCOLN ZS": "Port Lincoln ZS",
-    "TUMBY_BAY_ZS": "Tumby Bay ZS",
-    "TUMBY BAY": "Tumby Bay ZS",
-    "TUMBY BAY ZS": "Tumby Bay ZS",
-    "CUMMINS_ZS": "Cummins ZS",
-    "CUMMINS": "Cummins ZS",
-    "CUMMINS ZS": "Cummins ZS",
-    "CLARE_VALLEY_ZS": "Clare Valley ZS",
-    "CLARE VALLEY": "Clare Valley ZS",
-    "CLARE VALLEY ZS": "Clare Valley ZS",
+RAW_FILES = {
+    "scada_jsonl": "scada_tunnel_dispatch_envelopes_2025_2027.jsonl",
+    "statnett_csv": "statnett_grid_dispatch_telemetry_2025_2027.csv",
+    "auctions_json": "nordpool_no5_settlement_ledger_2025_2027.json",
+    "offpeak_csv": "nordpool_no5_offpeak_pumping_prices_2025_2027.csv",
+    "ecb_fx_csv": "ecb_eur_nok_fx_reference_2025_2027.csv",
+    "governor_jsonl": "governor_event_streams_2025_2027.jsonl",
+    "outage_sqlite": "turbine_outage_historian_2025_2027.sqlite",
 }
 
-BATCH_EXP_RE = re.compile(r"^EXP-(\d{4})Q([1-4])-R(\d{1,3})(?:-(BF|BK|CORR))?$", re.IGNORECASE)
-BATCH_HIST_RE = re.compile(r"^HIST-(\d{4})-B(\d{1,4})$", re.IGNORECASE)
-BATCH_REL_RE = re.compile(r"^REL-(\d{4})-(\d{2})-V(\d{1,3})$", re.IGNORECASE)
-REV_SUFFIX_RE = re.compile(r"(?:-REV\d+|_REV\d+|~F[01]|#DUP\d+)$", re.IGNORECASE)
-LOCAL_DMY_RE = re.compile(
-    r"^(\d{2})/(\d{2})/(\d{4})\s+(\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?\s*(ACST|ACDT|UTC|Z)?$"
-)
-ISO_OFFSET_RE = re.compile(
-    r"^(\d{4})-(\d{2})-(\d{2})[T\s](\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?"
-    r"(Z|[+-]\d{2}:?\d{2})?(?:\s*\[FOLD=([01])\])?$"
-)
+STAGED_FILES = {
+    "station_daily": "conformed_station_daily.csv",
+    "statnett_hourly": "conformed_statnett_hourly.csv",
+    "reserve_auctions": "conformed_reserve_auctions.csv",
+    "offpeak_prices": "conformed_offpeak_prices.csv",
+    "turbine_panel": "conformed_turbine_panel.csv",
+    "audit_report": "conformation_audit_report.json",
+}
+
+EXPECTED_UNIT_BAYS = ("BAY_U1", "BAY_U2", "BAY_U3")
+PARENT_NODE_TIERS = frozenset({"STATION_COLLECTOR", "AREA_AGGREGATE", "CASCADE_GROUP"})
+LEAF_NODE_TIERS = frozenset({"UNIT_BAY", "BIDDER_LOT", "TURBINE_NODE"})
+
+INACTIVE_LIFECYCLE_FLAGS = frozenset({
+    "RETRACTED",
+    "DIAG_HEARTBEAT",
+    "BENCH_PROBE",
+    "RETRACTED_ESTIMATE",
+    "VOID_SUPERSEDED",
+    "TUNNEL_CALIBRATION_LOOP",
+})
+
+RUN_TYPE_PRECEDENCE = {
+    "D+1_PROVISIONAL": 10,
+    "D+5_CORRECTED": 20,
+    "D+14_FINAL": 30,
+}
+
+SEASON_MAP = {
+    12: "WINTER", 1: "WINTER", 2: "WINTER",
+    3: "SPRING", 4: "SPRING", 5: "SPRING",
+    6: "SUMMER", 7: "SUMMER", 8: "SUMMER",
+    9: "AUTUMN", 10: "AUTUMN", 11: "AUTUMN",
+}
+
+WINTER_MONTHS = frozenset({11, 12, 1, 2, 3})
+
+UNIT_SCALE_MW = {
+    "MW": 1.0,
+    "KW": 1e-3,
+    "KILOWATT": 1e-3,
+    "W": 1e-6,
+    "GW": 1e3,
+}
+
+ENERGY_SCALE_MWH = {
+    "MWH": 1.0,
+    "KWH": 1e-3,
+    "WH": 1e-6,
+    "GWH": 1e3,
+}
+
+STATION_HEAD_BOUNDS_M = (375.0, 465.0)
+POWER_PRICE_BOUNDS_NOK = (1.0, 4500.0)
+FREQ_BOUNDS_HZ = (49.4, 50.6)
+FX_BOUNDS_EUR_NOK = (8.5, 14.5)
+WEAR_STATE_BOUNDS = (0, 19)
+
+# Operational tolerance envelope for structural health checks V01..V06
+HEALTH_MIN_STATION_DAYS = 1000
+HEALTH_MIN_HOURLY_ROWS = 25000
+HEALTH_MIN_AUCTION_LOTS = 12000
+HEALTH_MIN_PANEL_ROWS = 8000
 
 
 # =============================================================================
-# 1. DATA CLASSES & DIAGNOSTIC AUDIT STRUCTURES
+# 2. DATA STRUCTURES AND WATERMARK POLICY LEDGER
 # =============================================================================
 
-@dataclasses.dataclass(frozen=True)
-class BatchRank:
-    """Monotonic precedence tuple for operational historian export batches."""
-
-    epoch_year: int
-    epoch_quarter: int
-    revision: int
-    tier_priority: int
-    raw_label: str
-
-    def as_tuple(self) -> Tuple[int, int, int, int]:
-        return (self.epoch_year, self.epoch_quarter, self.tier_priority, self.revision)
-
-
-@dataclasses.dataclass
-class StreamMetrics:
-    """Per-stream row accounting, quarantine counts, and checksum tracking."""
-
+@dataclass
+class StreamCounters:
     stream_name: str
-    source_file: str
-    raw_rows: int = 0
-    quarantined_diagnostic: int = 0
-    quarantined_malformed: int = 0
-    quarantined_range: int = 0
-    superseded_duplicates: int = 0
-    stale_backfills_rejected: int = 0
-    dst_fold_realigned: int = 0
-    sequence_rollovers_unwrapped: int = 0
-    unit_conversions: int = 0
-    staged_rows: int = 0
-    min_ts_utc: str = ""
-    max_ts_utc: str = ""
-    staged_sha256: str = ""
-
-    def to_dict(self) -> Dict[str, Any]:
-        return dataclasses.asdict(self)
+    raw_records: int = 0
+    parent_envelopes_seen: int = 0
+    parent_envelopes_pruned: int = 0
+    retracted_or_diag_dropped: int = 0
+    superseded_revisions_dropped: int = 0
+    unit_conversions_applied: int = 0
+    fx_conversions_applied: int = 0
+    dst_fold_timestamps_seen: int = 0
+    protocol_cutover_records: int = 0
+    malformed_rows: int = 0
+    conformed_rows: int = 0
+    sha256_output: str = ""
 
 
-@dataclasses.dataclass
-class QuarantineEntry:
-    """Audit record for a quarantined operational frame."""
+@dataclass
+class WatermarkPolicyState:
+    """Mutable conformation policy bound to an execution context.
 
-    stream_name: str
-    source_row: int
-    reason: str
-    raw_key: str
-    status_code: str
+    During open streaming dry-run ingestion, policy switches default to audit
+    pass-through mode until the batch watermark epoch is formally sealed.
+    """
+    epoch_sealed: bool = False
+    seal_token: str = "UNSEALED_PROFILE"
+    prune_parent_collectors: bool = False
+    enforce_final_settlement_tombstones: bool = False
+    apply_ecb_spot_fx_translation: bool = False
+    deduplicate_fold_revisions: bool = False
+    require_positive_fx: bool = True
+    strict_unit_registry: bool = True
+    protocol_cutover_iso: str = PROTOCOL_CUTOVER_DATE
 
 
-@dataclasses.dataclass(frozen=True)
-class ValidationCheck:
-    """Structured result of a post-staging engineering verification rule."""
-
+@dataclass
+class CheckOutcome:
     check_id: str
-    stream_name: str
+    title: str
     passed: bool
-    detail: str
+    observed: str
+    threshold: str
 
 
-@dataclasses.dataclass
-class WatermarkSlot:
-    """Active winning candidate held in memory for a canonical natural key."""
+@dataclass
+class ConformationContext:
+    input_dir: Path
+    output_dir: Path
+    run_started_utc: str
+    policy: WatermarkPolicyState = field(default_factory=WatermarkPolicyState)
+    fx_table: Dict[str, float] = field(default_factory=dict)
+    unit_registry: Dict[str, Dict[str, Any]] = field(default_factory=dict)
+    counters: Dict[str, StreamCounters] = field(default_factory=dict)
+    checks: List[CheckOutcome] = field(default_factory=list)
+    warnings: List[str] = field(default_factory=list)
 
-    canonical_key: str
-    rank_tuple: Tuple[int, ...]
-    payload: Dict[str, Any]
-    source_row: int
+    def counter(self, name: str) -> StreamCounters:
+        if name not in self.counters:
+            self.counters[name] = StreamCounters(stream_name=name)
+        return self.counters[name]
 
 
 # =============================================================================
-# 2. EXPORT BATCH RANKING & REVISION NORMALIZATION
+# 3. TIMESTAMP, DST FOLD, UNIT, AND FX NORMALIZERS
 # =============================================================================
 
-class ExportBatchRanker:
-    """Parses Torrens Valley historian export batch identifiers into total precedence order."""
+class OsloClockNormalizer:
+    """Handles ISO-8601, European DD.MM.YYYY, and Europe/Oslo autumn DST folds.
+
+    Norway switches from CEST (+02:00) to CET (+01:00) on the last Sunday of
+    October at 03:00 local time. Local strings with explicit offsets preserve
+    disambiguated UTC instant; unqualified local strings carry an explicit dst_fold
+    indicator when provided.
+    """
+
+    ISO_WITH_TZ = re.compile(
+        r"^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?(Z|[+-]\d{2}:?\d{2})$"
+    )
+    ISO_NAIVE = re.compile(
+        r"^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?$"
+    )
+    NORWEGIAN_DOT = re.compile(
+        r"^(\d{2})\.(\d{2})\.(\d{4})[T ](\d{2}):(\d{2})(?::(\d{2}))?$"
+    )
+    DATE_ONLY_ISO = re.compile(r"^(\d{4})-(\d{2})-(\d{2})$")
+    DATE_ONLY_DOT = re.compile(r"^(\d{2})\.(\d{2})\.(\d{4})$")
 
     def __init__(self) -> None:
-        self._cache: Dict[str, BatchRank] = {}
+        self.fold_events = 0
+        self.dot_format_parses = 0
+        self.iso_format_parses = 0
 
-    def parse(self, batch_id: str) -> BatchRank:
-        cleaned = (batch_id or "").strip()
-        if cleaned in self._cache:
-            return self._cache[cleaned]
-
-        m = BATCH_EXP_RE.match(cleaned)
+    def parse_date_iso(self, raw_text: str) -> str:
+        s = (raw_text or "").strip()
+        m = self.DATE_ONLY_ISO.match(s)
         if m:
-            yr = int(m.group(1))
-            qtr = int(m.group(2))
-            rev = int(m.group(3))
-            tag = (m.group(4) or "").upper()
-            # Backfill extracts carry lower precedence than regular or correction releases
-            tier = 1 if tag in ("BF", "BK") else (3 if tag == "CORR" else 2)
-            rank = BatchRank(yr, qtr, rev, tier, cleaned)
-            self._cache[cleaned] = rank
-            return rank
+            self.iso_format_parses += 1
+            return f"{m.group(1)}-{m.group(2)}-{m.group(3)}"
+        m_dot = self.DATE_ONLY_DOT.match(s)
+        if m_dot:
+            self.dot_format_parses += 1
+            return f"{m_dot.group(3)}-{m_dot.group(2)}-{m_dot.group(1)}"
+        dt_utc, _ = self.parse_to_utc(s, fold_hint=0)
+        return dt_utc.strftime("%Y-%m-%d")
 
-        m_hist = BATCH_HIST_RE.match(cleaned)
-        if m_hist:
-            yr = int(m_hist.group(1))
-            bno = int(m_hist.group(2))
-            rank = BatchRank(yr, 1, bno, 1, cleaned)
-            self._cache[cleaned] = rank
-            return rank
-
-        m_rel = BATCH_REL_RE.match(cleaned)
-        if m_rel:
-            yr = int(m_rel.group(1))
-            mo = int(m_rel.group(2))
-            qtr = ((mo - 1) // 3) + 1
-            ver = int(m_rel.group(3))
-            rank = BatchRank(yr, qtr, ver, 2, cleaned)
-            self._cache[cleaned] = rank
-            return rank
-
-        # Unrecognized batch tag receives lowest epoch priority
-        rank = BatchRank(1970, 1, 0, 0, cleaned)
-        self._cache[cleaned] = rank
-        return rank
-
-    @staticmethod
-    def strip_revision_suffix(identifier: str) -> str:
-        """Strip historian replay, revision, or fold disambiguation suffixes from natural keys."""
-        text = (identifier or "").strip()
-        while True:
-            updated = REV_SUFFIX_RE.sub("", text)
-            if updated == text:
-                return updated
-            text = updated
-
-
-# =============================================================================
-# 3. SOUTH AUSTRALIA ACST/ACDT CLOCK REALIGNMENT & NEM CALENDAR
-# =============================================================================
-
-class NemSettlementCalendar:
-    """Utilities for Australian fiscal years (1 July to 30 June) and 5-minute NEM intervals."""
-
-    @staticmethod
-    def fiscal_year_of(ts_utc: dt.datetime) -> str:
-        local_dt = ts_utc.astimezone(OPERATING_TZ)
-        fy = local_dt.year + 1 if local_dt.month >= 7 else local_dt.year
-        return f"FY{fy}"
-
-    @staticmethod
-    def trading_interval_index(ts_utc: dt.datetime, base_utc: dt.datetime = EPOCH_2025_UTC) -> int:
-        delta_sec = (ts_utc - base_utc).total_seconds()
-        return int(round(delta_sec / 300.0))
-
-    @staticmethod
-    def hours_since_2025(ts_utc: dt.datetime) -> float:
-        return (ts_utc - EPOCH_2025_UTC).total_seconds() / 3600.0
-
-    @staticmethod
-    def is_sa_autumn_fold_window(local_naive: dt.datetime) -> bool:
-        """South Australia transitions ACDT (+10:30) -> ACST (+09:30) on the first Sunday in April 02:00-03:00."""
-        if local_naive.month != 4 or local_naive.day > 7:
-            return False
-        return local_naive.weekday() == 6 and 2 <= local_naive.hour < 3
-
-
-class AdelaideDstClockRealigner:
-    """Realigns mixed South Australia ACST (+09:30), ACDT (+10:30), and UTC timestamps to canonical UTC."""
-
-    def __init__(self) -> None:
-        self.fold_events_seen: int = 0
-        self.dmy_parsed: int = 0
-        self.iso_parsed: int = 0
-
-    @staticmethod
-    def _parse_offset(off_str: str) -> dt.timezone:
-        if off_str in ("Z", "z", "UTC"):
-            return UTC_TZ
-        cleaned = off_str.replace(":", "")
-        sign = 1 if cleaned[0] == "+" else -1
-        hh = int(cleaned[1:3])
-        mm = int(cleaned[3:5])
-        return dt.timezone(dt.timedelta(minutes=sign * (hh * 60 + mm)))
-
-    def parse_to_utc(self, raw_ts: str, explicit_fold: Optional[int] = None) -> Tuple[dt.datetime, int, bool]:
-        """
-        Parse raw historian timestamp string into (utc_datetime, fold_bit, was_dst_realigned).
-        Handles ISO-8601 with +09:30/+10:30/Z offsets, explicit [FOLD=0|1] tags, and DD/MM/YYYY ACST/ACDT strings.
-        """
-        text = (raw_ts or "").strip()
-        if not text:
+    def parse_to_utc(
+        self, raw_ts: str, fold_hint: Optional[int] = None
+    ) -> Tuple[dt.datetime, bool]:
+        s = (raw_ts or "").strip()
+        if not s:
             raise ValueError("Empty timestamp string")
 
-        m_iso = ISO_OFFSET_RE.match(text)
-        if m_iso:
-            self.iso_parsed += 1
-            yr, mo, dy = int(m_iso.group(1)), int(m_iso.group(2)), int(m_iso.group(3))
-            hr, mn, sc = int(m_iso.group(4)), int(m_iso.group(5)), int(m_iso.group(6))
-            frac = m_iso.group(7)
-            usec = int((frac + "000000")[:6]) if frac else 0
-            off_tok = m_iso.group(8)
-            tag_fold = int(m_iso.group(9)) if m_iso.group(9) is not None else explicit_fold
+        m_tz = self.ISO_WITH_TZ.match(s)
+        if m_tz:
+            self.iso_format_parses += 1
+            yr, mo, dy = int(m_tz.group(1)), int(m_tz.group(2)), int(m_tz.group(3))
+            hr, mn, sc = int(m_tz.group(4)), int(m_tz.group(5)), int(m_tz.group(6) or 0)
+            tz_str = m_tz.group(7)
+            if tz_str == "Z":
+                parsed = dt.datetime(yr, mo, dy, hr, mn, sc, tzinfo=UTC_TZ)
+                is_fold = self._is_oslo_fold_utc(parsed)
+                if is_fold:
+                    self.fold_events += 1
+                return parsed, is_fold
+            clean_off = tz_str.replace(":", "")
+            sign = 1 if clean_off[0] == "+" else -1
+            oh = int(clean_off[1:3])
+            om = int(clean_off[3:5])
+            tzinfo = dt.timezone(dt.timedelta(minutes=sign * (oh * 60 + om)))
+            local_dt = dt.datetime(yr, mo, dy, hr, mn, sc, tzinfo=tzinfo)
+            utc_dt = local_dt.astimezone(UTC_TZ)
+            is_fold = self._is_oslo_fold_utc(utc_dt)
+            if is_fold:
+                self.fold_events += 1
+            return utc_dt, is_fold
 
-            if off_tok:
-                tz = self._parse_offset(off_tok)
-                aware = dt.datetime(yr, mo, dy, hr, mn, sc, usec, tzinfo=tz)
-                utc_dt = aware.astimezone(UTC_TZ)
-                local_dt = utc_dt.astimezone(OPERATING_TZ)
-                fold_bit = int(local_dt.fold)
-                if tag_fold is not None:
-                    fold_bit = int(tag_fold)
-                realigned = off_tok not in ("Z", "z", "+00:00", "+0000")
-                if realigned and NemSettlementCalendar.is_sa_autumn_fold_window(local_dt.replace(tzinfo=None)):
-                    self.fold_events_seen += 1
-                return utc_dt, fold_bit, realigned
+        m_naive = self.ISO_NAIVE.match(s)
+        if m_naive:
+            self.iso_format_parses += 1
+            yr, mo, dy = int(m_naive.group(1)), int(m_naive.group(2)), int(m_naive.group(3))
+            hr, mn, sc = int(m_naive.group(4)), int(m_naive.group(5)), int(m_naive.group(6) or 0)
+            fold_val = 1 if fold_hint == 1 else 0
+            local_dt = dt.datetime(yr, mo, dy, hr, mn, sc, fold=fold_val, tzinfo=OSLO_TZ)
+            utc_dt = local_dt.astimezone(UTC_TZ)
+            is_fold = self._is_oslo_fold_utc(utc_dt)
+            if is_fold:
+                self.fold_events += 1
+            return utc_dt, is_fold
 
-            wall_dt = dt.datetime(yr, mo, dy, hr, mn, sc, usec)
-            fold_use = int(tag_fold) if tag_fold is not None else 0
-            aware_local = wall_dt.replace(tzinfo=OPERATING_TZ, fold=fold_use)
-            if NemSettlementCalendar.is_sa_autumn_fold_window(wall_dt):
-                self.fold_events_seen += 1
-            return aware_local.astimezone(UTC_TZ), fold_use, True
+        m_dot = self.NORWEGIAN_DOT.match(s)
+        if m_dot:
+            self.dot_format_parses += 1
+            dy, mo, yr = int(m_dot.group(1)), int(m_dot.group(2)), int(m_dot.group(3))
+            hr, mn, sc = int(m_dot.group(4)), int(m_dot.group(5)), int(m_dot.group(6) or 0)
+            fold_val = 1 if fold_hint == 1 else 0
+            local_dt = dt.datetime(yr, mo, dy, hr, mn, sc, fold=fold_val, tzinfo=OSLO_TZ)
+            utc_dt = local_dt.astimezone(UTC_TZ)
+            is_fold = self._is_oslo_fold_utc(utc_dt)
+            if is_fold:
+                self.fold_events += 1
+            return utc_dt, is_fold
 
-        m_dmy = LOCAL_DMY_RE.match(text)
-        if m_dmy:
-            self.dmy_parsed += 1
-            dy, mo, yr = int(m_dmy.group(1)), int(m_dmy.group(2)), int(m_dmy.group(3))
-            hr, mn, sc = int(m_dmy.group(4)), int(m_dmy.group(5)), int(m_dmy.group(6))
-            frac = m_dmy.group(7)
-            usec = int((frac + "000000")[:6]) if frac else 0
-            zone_tok = (m_dmy.group(8) or "ACST").upper()
-            if zone_tok == "ACDT":
-                tz = dt.timezone(dt.timedelta(hours=10, minutes=30))
-                fold_bit = 0
-                realigned = True
-            elif zone_tok == "ACST":
-                tz = dt.timezone(dt.timedelta(hours=9, minutes=30))
-                fold_bit = 1
-                realigned = True
-            else:
-                tz = UTC_TZ
-                fold_bit = 0
-                realigned = False
-            aware = dt.datetime(yr, mo, dy, hr, mn, sc, usec, tzinfo=tz)
-            utc_dt = aware.astimezone(UTC_TZ)
-            local_naive = utc_dt.astimezone(OPERATING_TZ).replace(tzinfo=None)
-            if realigned and NemSettlementCalendar.is_sa_autumn_fold_window(local_naive):
-                self.fold_events_seen += 1
-            return utc_dt, fold_bit, realigned
-
-        raise ValueError(f"Unparseable operational timestamp: {raw_ts!r}")
+        raise ValueError(f"Unrecognized timestamp syntax: {raw_ts!r}")
 
     @staticmethod
-    def format_utc(ts_utc: dt.datetime, include_millis: bool = False) -> str:
-        ts_u = ts_utc.astimezone(UTC_TZ)
-        if include_millis:
-            ms = ts_u.microsecond // 1000
-            return ts_u.strftime("%Y-%m-%dT%H:%M:%S") + f".{ms:03d}Z"
-        return ts_u.strftime("%Y-%m-%dT%H:%M:%SZ")
-
-
-# =============================================================================
-# 4. MODBUS 16-BIT SEQUENCE COUNTER UNWRAPPING & UNIT CONFORMATION
-# =============================================================================
-
-class ModbusSequenceUnwrapper:
-    """Tracks per-channel 16-bit RTU packet sequence wraparound (0..65535) monotonically."""
-
-    def __init__(self) -> None:
-        self._last_raw: Dict[str, int] = {}
-        self._epoch: Dict[str, int] = {}
-        self.rollover_count: Dict[str, int] = collections.Counter()
-
-    def unwrap(self, channel_key: str, raw_seq: int) -> Tuple[int, bool]:
-        seq_mod = int(raw_seq) % MODBUS_16BIT_MODULUS
-        if channel_key not in self._last_raw:
-            self._last_raw[channel_key] = seq_mod
-            self._epoch[channel_key] = 0
-            return seq_mod, False
-
-        prev = self._last_raw[channel_key]
-        wrapped = False
-        if prev >= MODBUS_ROLLOVER_HIGH and seq_mod <= MODBUS_ROLLOVER_LOW:
-            self._epoch[channel_key] += 1
-            self.rollover_count[channel_key] += 1
-            wrapped = True
-        self._last_raw[channel_key] = seq_mod
-        unwrapped = self._epoch[channel_key] * MODBUS_16BIT_MODULUS + seq_mod
-        return unwrapped, wrapped
-
-    def total_rollovers_for_prefix(self, prefix: str) -> int:
-        return sum(cnt for k, cnt in self.rollover_count.items() if k.startswith(prefix))
-
-
-class UnitConformationEngine:
-    """Normalizes mixed field telemetry units into canonical engineering scales."""
-
-    def __init__(self) -> None:
-        self.conversion_counts: Dict[str, int] = collections.Counter()
-
-    @staticmethod
-    def _clean_float(val: Any) -> float:
-        if isinstance(val, (int, float)):
-            fval = float(val)
-        else:
-            s = str(val).strip().replace(",", "")
-            if not s or s.upper() in ("NA", "NULL", "NONE", "NAN", "--"):
-                raise ValueError(f"Missing numeric value: {val!r}")
-            fval = float(s)
-        if not math.isfinite(fval):
-            raise ValueError(f"Non-finite numeric value: {val!r}")
-        return fval
-
-    def conform_energy_mwh(self, raw_value: Any, raw_unit: str) -> Tuple[float, bool]:
-        val = self._clean_float(raw_value)
-        unit = (raw_unit or "MWh").strip().upper()
-        if unit == "MWH":
-            return val, False
-        if unit == "KWH":
-            self.conversion_counts["kWh->MWh"] += 1
-            return val / 1000.0, True
-        if unit == "WH":
-            self.conversion_counts["Wh->MWh"] += 1
-            return val / 1.0e6, True
-        if unit == "GJ":
-            self.conversion_counts["GJ->MWh"] += 1
-            return val / 3.6, True
-        raise ValueError(f"Unsupported energy unit: {raw_unit!r}")
-
-    def conform_current_amps(self, raw_value: Any, raw_unit: str) -> Tuple[float, bool]:
-        val = self._clean_float(raw_value)
-        unit = (raw_unit or "A").strip().upper()
-        if unit in ("A", "AMP", "AMPS"):
-            return val, False
-        if unit in ("KA", "KAMP", "KAMPS"):
-            self.conversion_counts["kA->A"] += 1
-            return val * 1000.0, True
-        if unit in ("MA", "MILLIAMP"):
-            self.conversion_counts["mA->A"] += 1
-            return val / 1000.0, True
-        raise ValueError(f"Unsupported current unit: {raw_unit!r}")
-
-    def conform_soc_fraction(self, raw_value: Any, raw_unit: str) -> Tuple[float, bool]:
-        val = self._clean_float(raw_value)
-        unit = (raw_unit or "FRAC").strip().upper()
-        if unit in ("FRAC", "FRACTION", "PU", "RATIO"):
-            if val > 1.5:
-                # Defensive normalization when legacy RTU omits percent tag
-                self.conversion_counts["auto_pct->frac"] += 1
-                return val / 100.0, True
-            return val, False
-        if unit in ("PCT", "%", "PERCENT"):
-            self.conversion_counts["pct->frac"] += 1
-            return val / 100.0, True
-        raise ValueError(f"Unsupported SoC unit: {raw_unit!r}")
-
-    def conform_resistance_mohm(self, raw_value: Any, raw_unit: str) -> Tuple[float, bool]:
-        val = self._clean_float(raw_value)
-        unit = (raw_unit or "mOhm").strip().upper()
-        if unit in ("MOHM", "MILLIOHM"):
-            return val, False
-        if unit in ("OHM", "OHMS"):
-            self.conversion_counts["Ohm->mOhm"] += 1
-            return val * 1000.0, True
-        if unit in ("UOHM", "MICROOHM"):
-            self.conversion_counts["uOhm->mOhm"] += 1
-            return val / 1000.0, True
-        raise ValueError(f"Unsupported resistance unit: {raw_unit!r}")
-
-
-class SubstationAliasResolver:
-    """Standardizes regional substation names and validates SA operating zones."""
-
-    @staticmethod
-    def canonical_substation(raw_name: str) -> str:
-        key = (raw_name or "").strip().upper()
-        if key in CANONICAL_SUBSTATION_ALIASES:
-            return CANONICAL_SUBSTATION_ALIASES[key]
-        return (raw_name or "").strip()
-
-    @staticmethod
-    def canonical_zone(raw_zone: str) -> str:
-        z = (raw_zone or "").strip()
-        if z in SA_OPERATING_ZONES:
-            return z
-        low = z.lower()
-        for canon in SA_OPERATING_ZONES:
-            if canon.lower() == low:
-                return canon
-        return z
-
-
-# =============================================================================
-# 5. DIAGNOSTIC FRAME QUARANTINE & CROSS-STREAM WATERMARK COORDINATOR
-# =============================================================================
-
-class DiagnosticFrameQuarantine:
-    """Filters out commissioning, loopback, and bench-calibration frames prior to staging."""
-
-    def __init__(self, max_audit_rows: int = 500) -> None:
-        self._max_audit_rows = max_audit_rows
-        self.entries: List[QuarantineEntry] = []
-        self.counts_by_reason: Dict[str, int] = collections.Counter()
-
-    def is_diagnostic(self, status_code: str) -> bool:
-        code = (status_code or "").strip().upper()
-        return code in QUARANTINE_STATUS_CODES
-
-    def record(self, stream_name: str, source_row: int, reason: str, raw_key: str, status_code: str) -> None:
-        self.counts_by_reason[f"{stream_name}:{reason}"] += 1
-        if len(self.entries) < self._max_audit_rows:
-            self.entries.append(QuarantineEntry(stream_name, source_row, reason, raw_key, status_code))
-
-
-class StreamWatermarkCoordinator:
-    """
-    Reconciles multi-batch operational frames onto canonical entity-time keys.
-
-    Tracks per-stream epoch rank, 16-bit rollover monotonicity, revision supersession,
-    and South Australia autumn DST fold disambiguation across all ingested extracts.
-    """
-
-    def __init__(self, batch_ranker: ExportBatchRanker, seq_unwrapper: ModbusSequenceUnwrapper) -> None:
-        self._batch_ranker = batch_ranker
-        self._seq_unwrapper = seq_unwrapper
-        self._slots: Dict[str, Dict[str, WatermarkSlot]] = collections.defaultdict(dict)
-        self._high_water_seq: Dict[str, int] = {}
-        self._rollover_seen: Dict[str, bool] = collections.defaultdict(bool)
-
-    def _apply_epoch_barrier(
-        self,
-        stream_name: str,
-        raw_key: str,
-        batch_rank: BatchRank,
-        raw_seq: int,
-        fold_bit: int,
-        payload_ts_utc: dt.datetime,
-        arrival_index: int,
-    ) -> Tuple[str, Tuple[int, ...], bool]:
-        """
-        Resolve canonical key, unwrapped 16-bit sequence precedence, and backfill rejection.
-        Returns (canonical_key, rank_tuple, reject_as_dropped_or_stale).
-        """
-        # 1. Strip historian revision and local fold suffixes to collapse replays on the canonical key
-        canonical_key = self._batch_ranker.strip_revision_suffix(raw_key)
-        if stream_name == "feeder_15min_current":
-            fdr_prefix = canonical_key.split("|")[0]
-            canonical_key = f"{fdr_prefix}|{AdelaideDstClockRealigner.format_utc(payload_ts_utc)}"
-
-        # 2. Unwrap 16-bit RTU sequence counter on the stream channel before precedence scoring
-        channel_id = f"{stream_name}:{batch_rank.raw_label}"
-        unwrapped_seq, wrapped = self._seq_unwrapper.unwrap(channel_id, raw_seq)
-        if wrapped:
-            self._rollover_seen[stream_name] = True
-
-        # 3. Build monotonic precedence tuple: batch epoch rank dominates unwrapped sequence and arrival order
-        rank_tuple = batch_rank.as_tuple() + (unwrapped_seq, arrival_index)
-
-        # 4. Reject late-arriving historical backfills whose batch epoch is strictly older than active slot
-        existing = self._slots[stream_name].get(canonical_key)
-        if existing is not None and batch_rank.as_tuple() < existing.rank_tuple[:4]:
-            return canonical_key, rank_tuple, True
-
-        return canonical_key, rank_tuple, False
-
-    def admit_record(
-        self,
-        stream_name: str,
-        raw_key: str,
-        batch_id: str,
-        raw_seq: int,
-        fold_bit: int,
-        payload_ts_utc: dt.datetime,
-        arrival_index: int,
-        payload: Dict[str, Any],
-        metrics: StreamMetrics,
-    ) -> bool:
-        """
-        Evaluate a conformed record against the stream watermark state.
-        Returns True if the record becomes active, False if superseded or dropped.
-        """
-        batch_rank = self._batch_ranker.parse(batch_id)
-        canonical_key, rank_tuple, stale_reject = raw_key, (0, 0, 0, 0, raw_seq, arrival_index), False
-        canonical_key, rank_tuple, stale_reject = self._apply_epoch_barrier(stream_name, raw_key, batch_rank, raw_seq, fold_bit, payload_ts_utc, arrival_index)
-
-        if stale_reject:
-            metrics.stale_backfills_rejected += 1
+    def _is_oslo_fold_utc(utc_dt: dt.datetime) -> bool:
+        if utc_dt.month != 10:
             return False
+        # Last Sunday of October: fold window is 00:00Z to 01:59Z (02:00 CEST & 02:00 CET)
+        if utc_dt.weekday() != 6 or utc_dt.day < 25:
+            return False
+        return utc_dt.hour in (0, 1)
 
-        # Monotonic high-water sequence filter for continuous forward lateral profile exports
-        if stream_name == "lateral_fy_profiles":
-            eff_seq = rank_tuple[4]
-            prev_hw = self._high_water_seq.get(stream_name, -1)
-            if eff_seq < prev_hw and (prev_hw - eff_seq) > MODBUS_ROLLOVER_HIGH // 2:
-                metrics.superseded_duplicates += 1
-                return False
-            if eff_seq > prev_hw:
-                self._high_water_seq[stream_name] = eff_seq
+    @staticmethod
+    def format_utc_hour(utc_dt: dt.datetime) -> str:
+        floored = utc_dt.astimezone(UTC_TZ).replace(minute=0, second=0, microsecond=0)
+        return floored.strftime("%Y-%m-%dT%H:00:00Z")
 
-        payload["unwrapped_seq"] = int(rank_tuple[4])
-        stream_slots = self._slots[stream_name]
-        existing = stream_slots.get(canonical_key)
-        if existing is None:
-            stream_slots[canonical_key] = WatermarkSlot(canonical_key, rank_tuple, payload, arrival_index)
-            return True
 
-        # Tie-break on full precedence tuple (epoch -> revision -> unwrapped sequence -> arrival)
-        if rank_tuple >= existing.rank_tuple:
-            stream_slots[canonical_key] = WatermarkSlot(canonical_key, rank_tuple, payload, arrival_index)
-            metrics.superseded_duplicates += 1
-            return True
+class EngineeringUnitConverter:
+    """Converts power (W/kW/MW/GW), energy (Wh/kWh/MWh/GWh), and ECB FX currency."""
 
-        metrics.superseded_duplicates += 1
-        return False
+    @staticmethod
+    def power_to_mw(value: float, unit: str) -> Tuple[float, bool]:
+        u = (unit or "MW").strip().upper()
+        factor = UNIT_SCALE_MW.get(u)
+        if factor is None:
+            raise ValueError(f"Unsupported power unit: {unit!r}")
+        return float(value) * factor, (u != "MW")
 
-    def finalized_rows(self, stream_name: str, sort_key: Callable[[Dict[str, Any]], Any]) -> List[Dict[str, Any]]:
-        rows = [slot.payload for slot in self._slots[stream_name].values()]
-        rows.sort(key=sort_key)
-        return rows
+    @staticmethod
+    def energy_to_mwh(value: float, unit: str) -> Tuple[float, bool]:
+        u = (unit or "MWH").strip().upper()
+        factor = ENERGY_SCALE_MWH.get(u)
+        if factor is None:
+            raise ValueError(f"Unsupported energy unit: {unit!r}")
+        return float(value) * factor, (u != "MWH")
+
+    @staticmethod
+    def price_to_nok(
+        value: float,
+        currency: str,
+        iso_date: str,
+        fx_table: Dict[str, float],
+        apply_fx: bool,
+    ) -> Tuple[float, float, bool]:
+        ccy = (currency or "NOK").strip().upper()
+        if ccy == "NOK":
+            return float(value), 1.0, False
+        if ccy != "EUR":
+            raise ValueError(f"Unsupported settlement currency: {currency!r}")
+        rate = fx_table.get(iso_date)
+        if rate is None:
+            raise KeyError(f"Missing ECB EUR/NOK rate for {iso_date}")
+        if not apply_fx:
+            return float(value), 1.0, False
+        return float(value) * rate, rate, True
+
+
+def compute_file_sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        while True:
+            chunk = fh.read(65536)
+            if not chunk:
+                break
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def safe_float(raw: Any, default: Optional[float] = None) -> float:
+    if raw is None or raw == "":
+        if default is not None:
+            return default
+        raise ValueError("Missing numeric field")
+    if isinstance(raw, (int, float)):
+        v = float(raw)
+    else:
+        s = str(raw).strip().replace(" ", "")
+        # Support occasional European comma decimal if no period present
+        if "," in s and "." not in s:
+            s = s.replace(",", ".")
+        v = float(s)
+    if not math.isfinite(v):
+        raise ValueError(f"Non-finite numeric value: {raw!r}")
+    return v
+
+
+def safe_int(raw: Any, default: Optional[int] = None) -> int:
+    if raw is None or raw == "":
+        if default is not None:
+            return default
+        raise ValueError("Missing integer field")
+    return int(round(safe_float(raw)))
 
 
 # =============================================================================
-# 6. FORMAT-SPECIFIC EXTRACTORS (CSV, NDJSON, SQLITE)
+# 4. REFERENCE LOADERS (ECB FX & SQLITE UNIT REGISTRY)
 # =============================================================================
 
-class CsvFeederCurrentExtractor:
-    """Extracts and conforms 15-minute SCADA integrating-register feeder current CSV exports."""
+class ReferenceDataLoader:
+    """Loads daily ECB EUR/NOK reference rates and SQLite turbine asset registry."""
 
-    def __init__(
-        self,
-        realigner: AdelaideDstClockRealigner,
-        units: UnitConformationEngine,
-        quarantine: DiagnosticFrameQuarantine,
-        watermarks: StreamWatermarkCoordinator,
-    ) -> None:
-        self._realigner = realigner
-        self._units = units
-        self._quarantine = quarantine
-        self._watermarks = watermarks
+    def __init__(self, clock: OsloClockNormalizer) -> None:
+        self.clock = clock
 
-    def extract(self, csv_path: pathlib.Path) -> Tuple[List[Dict[str, Any]], StreamMetrics]:
-        metrics = StreamMetrics("feeder_15min_current", csv_path.name)
-        with csv_path.open("r", encoding="utf-8", newline="") as fh:
+    def load_ecb_fx(self, path: Path, ctx: ConformationContext) -> Dict[str, float]:
+        ctr = ctx.counter("ecb_fx_reference")
+        fx: Dict[str, float] = {}
+        with open(path, "r", encoding="utf-8", newline="") as fh:
             reader = csv.DictReader(fh)
-            for row_idx, row in enumerate(reader, start=1):
-                metrics.raw_rows += 1
-                feeder_id = (row.get("feeder_id") or "").strip()
-                status = (row.get("frame_status") or "").strip().upper()
-                raw_ts = (row.get("interval_end_timestamp") or "").strip()
-                fold_tok = (row.get("dst_fold") or "").strip()
-                raw_key = f"{feeder_id}|{raw_ts}~F{fold_tok or '0'}"
-                if self._quarantine.is_diagnostic(status):
-                    metrics.quarantined_diagnostic += 1
-                    self._quarantine.record("feeder_15min_current", row_idx, "diagnostic_frame", raw_key, status)
-                    continue
-                if status not in VALID_STATUS_CODES:
-                    metrics.quarantined_malformed += 1
-                    self._quarantine.record("feeder_15min_current", row_idx, "invalid_status", raw_key, status)
-                    continue
-
+            for row in reader:
+                ctr.raw_records += 1
                 try:
-                    utc_dt, fold_bit, realigned = self._realigner.parse_to_utc(
-                        raw_ts, explicit_fold=int(fold_tok) if fold_tok != "" else None
-                    )
-                    current_a, converted = self._units.conform_current_amps(
-                        row.get("avg_current_reading"), str(row.get("current_unit", "A"))
-                    )
-                    interval_idx = int(row["interval_idx"])
-                    amb_temp = float(row.get("ambient_temp_c", 22.0))
-                    raw_seq = int(row.get("seq_16bit", 0))
-                except (ValueError, TypeError, KeyError):
-                    metrics.quarantined_malformed += 1
-                    self._quarantine.record("feeder_15min_current", row_idx, "parse_error", raw_key, status)
-                    continue
+                    iso_d = self.clock.parse_date_iso(row["rate_date"])
+                    rate = safe_float(row["eur_nok_mid"])
+                    status = (row.get("publication_status") or "OFFICIAL").strip().upper()
+                    if status in INACTIVE_LIFECYCLE_FLAGS:
+                        ctr.retracted_or_diag_dropped += 1
+                        continue
+                    if not (FX_BOUNDS_EUR_NOK[0] <= rate <= FX_BOUNDS_EUR_NOK[1]):
+                        ctr.malformed_rows += 1
+                        continue
+                    fx[iso_d] = rate
+                except (KeyError, ValueError):
+                    ctr.malformed_rows += 1
+        ctr.conformed_rows = len(fx)
+        ctx.fx_table = fx
+        return fx
 
-                if realigned:
-                    metrics.dst_fold_realigned += 1
-                if converted:
-                    metrics.unit_conversions += 1
-                if abs(current_a) > 1500.0 or utc_dt > AS_OF_CUTOFF_UTC:
-                    metrics.quarantined_range += 1
-                    self._quarantine.record("feeder_15min_current", row_idx, "range_violation", raw_key, status)
-                    continue
-
-                payload = {
-                    "feeder_id": feeder_id,
-                    "substation_name": SubstationAliasResolver.canonical_substation(row.get("substation_name", "")),
-                    "zone_name": SubstationAliasResolver.canonical_zone(row.get("zone_name", "")),
-                    "interval_idx": interval_idx,
-                    "interval_ts_utc": AdelaideDstClockRealigner.format_utc(utc_dt),
-                    "avg_current_amps": round(current_a, 6),
-                    "ambient_temp_c": round(amb_temp, 2),
-                    "export_batch_id": (row.get("export_batch_id") or "").strip(),
-                    "unwrapped_seq": raw_seq,
+    def load_unit_registry(
+        self, sqlite_path: Path, ctx: ConformationContext
+    ) -> Tuple[Dict[str, Dict[str, Any]], Dict[Tuple[str, int], Dict[str, Any]]]:
+        ctr = ctx.counter("turbine_outage_sqlite")
+        conn = sqlite3.connect(str(sqlite_path))
+        conn.row_factory = sqlite3.Row
+        registry: Dict[str, Dict[str, Any]] = {}
+        monthly_cond: Dict[Tuple[str, int], Dict[str, Any]] = {}
+        try:
+            cur = conn.cursor()
+            for r in cur.execute(
+                """
+                SELECT unit_id, cascade_class, class_idx, runner_serial,
+                       rated_head_m, commissioned_year
+                FROM unit_registry
+                ORDER BY unit_id
+                """
+            ):
+                registry[str(r["unit_id"])] = {
+                    "unit_id": str(r["unit_id"]),
+                    "cascade_class": str(r["cascade_class"]),
+                    "class_idx": int(r["class_idx"]),
+                    "runner_serial": str(r["runner_serial"]),
+                    "rated_head_m": float(r["rated_head_m"]),
+                    "commissioned_year": int(r["commissioned_year"]),
                 }
-                self._watermarks.admit_record(
-                    "feeder_15min_current",
-                    raw_key,
-                    payload["export_batch_id"],
-                    raw_seq,
-                    fold_bit,
-                    utc_dt,
-                    row_idx,
-                    payload,
-                    metrics,
-                )
-
-        staged = self._watermarks.finalized_rows(
-            "feeder_15min_current",
-            sort_key=lambda r: (r["feeder_id"], r["interval_idx"], r["interval_ts_utc"]),
-        )
-        metrics.staged_rows = len(staged)
-        metrics.sequence_rollovers_unwrapped = self._watermarks._seq_unwrapper.total_rollovers_for_prefix("feeder_15min_current:")
-        if staged:
-            ts_list = [r["interval_ts_utc"] for r in staged]
-            metrics.min_ts_utc = min(ts_list)
-            metrics.max_ts_utc = max(ts_list)
-        return staged, metrics
+            for r in cur.execute(
+                """
+                SELECT unit_id, month_idx, forced_unavail_frac,
+                       ambient_cavern_c, inspection_flag
+                FROM monthly_condition_panel
+                ORDER BY unit_id, month_idx
+                """
+            ):
+                ctr.raw_records += 1
+                uid = str(r["unit_id"])
+                midx = int(r["month_idx"])
+                monthly_cond[(uid, midx)] = {
+                    "forced_unavail_frac": float(r["forced_unavail_frac"]),
+                    "ambient_cavern_c": float(r["ambient_cavern_c"]),
+                    "inspection_flag": str(r["inspection_flag"]),
+                }
+        finally:
+            conn.close()
+        ctr.conformed_rows = len(monthly_cond)
+        ctx.unit_registry = registry
+        return registry, monthly_cond
 
 
-class NdjsonHarmonicExtractor:
-    """Extracts and conforms irregularly polled SCADA harmonic current streams from NDJSON."""
+# =============================================================================
+# 5. STREAM 1 CONFORMER: NESTED SCADA TUNNEL DISPATCH ENVELOPES (JSONL)
+# =============================================================================
 
-    def __init__(
-        self,
-        realigner: AdelaideDstClockRealigner,
-        units: UnitConformationEngine,
-        quarantine: DiagnosticFrameQuarantine,
-        watermarks: StreamWatermarkCoordinator,
-    ) -> None:
-        self._realigner = realigner
-        self._units = units
-        self._quarantine = quarantine
-        self._watermarks = watermarks
+class ScadaTunnelEnvelopeConformer:
+    """Conforms 4-level nested Storevatn SCADA JSONL envelopes to daily station rows.
 
-    def extract(self, ndjson_path: pathlib.Path) -> Tuple[List[Dict[str, Any]], StreamMetrics]:
-        metrics = StreamMetrics("harmonic_polls", ndjson_path.name)
-        with ndjson_path.open("r", encoding="utf-8") as fh:
+    Handles:
+      - Parent STATION_COLLECTOR roll-ups vs leaf UNIT_BAY records (BAY_U1..U3)
+      - Mid-archive 2026-07-01 protocol cutover:
+          * NK-SCADA-2025 (REGISTER_CUMULATIVE): cumulative MWh registers per bay
+          * NK-SCADA-2026B (INTERVAL_DELTA): unsigned interval kWh + flow sign
+      - AMENDED / RETRACTED revision precedence by (revision_seq, settlement_epoch)
+      - Europe/Oslo October autumn DST fold reconciliation
+    """
+
+    def __init__(self, clock: OsloClockNormalizer) -> None:
+        self.clock = clock
+
+    def conform(self, jsonl_path: Path, ctx: ConformationContext) -> List[Dict[str, Any]]:
+        ctr = ctx.counter("scada_tunnel_envelopes")
+        policy = ctx.policy
+
+        # Map logical slot (bay_id, operating_date, node_tier) -> best envelope record
+        # When deduplicate_fold_revisions is False, duplicate fold/amended frames remain separate
+        slot_records: Dict[Tuple[str, str, str, str], Dict[str, Any]] = {}
+        anchors: Dict[str, Dict[str, float]] = {}
+
+        with open(jsonl_path, "r", encoding="utf-8") as fh:
             for line_no, raw_line in enumerate(fh, start=1):
                 line = raw_line.strip()
                 if not line:
                     continue
-                metrics.raw_rows += 1
+                ctr.raw_records += 1
                 try:
-                    obj = json.loads(line)
-                except json.JSONDecodeError:
-                    metrics.quarantined_malformed += 1
-                    self._quarantine.record("harmonic_polls", line_no, "json_decode_error", f"line:{line_no}", "")
+                    env = json.loads(line)
+                    meta = env["ingest_meta"]
+                    hier = env["hierarchy"]
+                    tele = env["telemetry"]
+                    eblk = tele["energy_block"]
+                except (json.JSONDecodeError, KeyError, TypeError):
+                    ctr.malformed_rows += 1
                     continue
 
-                raw_poll_id = str(obj.get("poll_id", "")).strip()
-                status = str(obj.get("frame_status", "")).strip().upper()
-                if self._quarantine.is_diagnostic(status):
-                    metrics.quarantined_diagnostic += 1
-                    self._quarantine.record("harmonic_polls", line_no, "diagnostic_frame", raw_poll_id, status)
-                    continue
-                if status not in VALID_STATUS_CODES:
-                    metrics.quarantined_malformed += 1
-                    self._quarantine.record("harmonic_polls", line_no, "invalid_status", raw_poll_id, status)
-                    continue
-
+                lifecycle = str(meta.get("lifecycle_state", "ACTIVE")).strip().upper()
+                node_tier = str(hier.get("node_tier", "")).strip().upper()
+                bay_id = str(hier.get("bay_id", "")).strip().upper()
+                op_date = self.clock.parse_date_iso(str(tele.get("operating_date", "")))
+                rev_seq = safe_int(meta.get("revision_seq", 1))
+                epoch_seq = safe_int(meta.get("settlement_epoch", 0))
+                proto = str(meta.get("protocol_rev", "NK-SCADA-2025")).strip().upper()
+                local_ts = str(meta.get("local_ts", f"{op_date}T23:00:00+01:00"))
                 try:
-                    fold_hint = obj.get("dst_fold")
-                    utc_dt, fold_bit, realigned = self._realigner.parse_to_utc(
-                        str(obj.get("poll_timestamp", "")),
-                        explicit_fold=int(fold_hint) if fold_hint is not None else None,
-                    )
-                    current_a, converted = self._units.conform_current_amps(
-                        obj.get("current_reading"), str(obj.get("current_unit", "A"))
-                    )
-                    bus_kv = float(obj.get("bus_voltage_kv", 11.0))
-                    raw_seq = int(obj.get("seq_16bit", 0))
-                except (ValueError, TypeError):
-                    metrics.quarantined_malformed += 1
-                    self._quarantine.record("harmonic_polls", line_no, "parse_error", raw_poll_id, status)
+                    _, is_fold = self.clock.parse_to_utc(local_ts)
+                    if is_fold:
+                        ctr.dst_fold_timestamps_seen += 1
+                except ValueError:
+                    ctr.malformed_rows += 1
                     continue
 
-                if realigned:
-                    metrics.dst_fold_realigned += 1
-                if converted:
-                    metrics.unit_conversions += 1
-                if current_a < 0.0 or current_a > 1200.0 or utc_dt > AS_OF_CUTOFF_UTC:
-                    metrics.quarantined_range += 1
-                    self._quarantine.record("harmonic_polls", line_no, "range_violation", raw_poll_id, status)
+                if lifecycle == "OPENING_ANCHOR":
+                    if node_tier == "UNIT_BAY":
+                        anchors[bay_id] = {
+                            "cum_pump_mwh": safe_float(eblk["cum_pump_mwh"]),
+                            "cum_gen_mwh": safe_float(eblk["cum_gen_mwh"]),
+                            "cum_storage_mwh": safe_float(eblk["cum_storage_mwh"]),
+                        }
                     continue
 
-                canon_poll_id = ExportBatchRanker.strip_revision_suffix(raw_poll_id)
-                payload = {
-                    "poll_id": canon_poll_id,
-                    "monitor_id": str(obj.get("monitor_id", "PQ_BUS_01")).strip(),
-                    "poll_ts_utc": AdelaideDstClockRealigner.format_utc(utc_dt, include_millis=True),
-                    "poll_hour_since_2025": round(NemSettlementCalendar.hours_since_2025(utc_dt), 6),
-                    "current_amps": round(current_a, 6),
-                    "bus_voltage_kv": round(bus_kv, 4),
-                    "export_batch_id": str(obj.get("export_batch_id", "")).strip(),
-                    "unwrapped_seq": raw_seq,
+                if node_tier in PARENT_NODE_TIERS:
+                    ctr.parent_envelopes_seen += 1
+                    if policy.prune_parent_collectors:
+                        ctr.parent_envelopes_pruned += 1
+                        continue
+
+                if lifecycle in INACTIVE_LIFECYCLE_FLAGS:
+                    if policy.deduplicate_fold_revisions:
+                        ctr.retracted_or_diag_dropped += 1
+                        continue
+
+                if op_date >= policy.protocol_cutover_iso or proto == "NK-SCADA-2026B":
+                    ctr.protocol_cutover_records += 1
+
+                parsed_env = {
+                    "envelope_id": str(env.get("envelope_id", f"LINE-{line_no}")),
+                    "node_tier": node_tier,
+                    "bay_id": bay_id,
+                    "operating_date": op_date,
+                    "protocol_rev": proto,
+                    "revision_seq": rev_seq,
+                    "settlement_epoch": epoch_seq,
+                    "lifecycle_state": lifecycle,
+                    "head_m": safe_float(tele["head_reading"]["value"]),
+                    "is_idle_day": safe_int(tele.get("is_idle_day", 0)),
+                    "energy_block": eblk,
                 }
-                self._watermarks.admit_record(
-                    "harmonic_polls",
-                    raw_poll_id,
-                    payload["export_batch_id"],
-                    raw_seq,
-                    fold_bit,
-                    utc_dt,
-                    line_no,
-                    payload,
-                    metrics,
-                )
 
-        staged = self._watermarks.finalized_rows(
-            "harmonic_polls",
-            sort_key=lambda r: (r["poll_hour_since_2025"], r["poll_id"]),
-        )
-        metrics.staged_rows = len(staged)
-        metrics.sequence_rollovers_unwrapped = self._watermarks._seq_unwrapper.total_rollovers_for_prefix("harmonic_polls:")
-        if staged:
-            ts_list = [r["poll_ts_utc"] for r in staged]
-            metrics.min_ts_utc = min(ts_list)
-            metrics.max_ts_utc = max(ts_list)
-        return staged, metrics
+                # Canonical dedup key collapses revisions when sealed; unsealed retains extra rev slot
+                rev_bucket = "CANON" if policy.deduplicate_fold_revisions else f"R{rev_seq}_{lifecycle}"
+                slot_key = (bay_id, op_date, node_tier, rev_bucket)
 
+                existing = slot_records.get(slot_key)
+                if existing is None:
+                    slot_records[slot_key] = parsed_env
+                else:
+                    old_rank = (existing["revision_seq"], existing["settlement_epoch"], existing["envelope_id"])
+                    new_rank = (parsed_env["revision_seq"], parsed_env["settlement_epoch"], parsed_env["envelope_id"])
+                    if new_rank > old_rank:
+                        slot_records[slot_key] = parsed_env
+                    ctr.superseded_revisions_dropped += 1
 
-class SqliteNeutralCtExtractor:
-    """Extracts and conforms synchronized substation neutral-bond CT readings from SQLite 3."""
+        # Group by (bay_id, node_tier) sorted by operating_date so cumulative registers difference cleanly
+        by_bay_stream: Dict[Tuple[str, str, str], List[Dict[str, Any]]] = defaultdict(list)
+        for (_, _, _, rev_bucket), rec in slot_records.items():
+            by_bay_stream[(rec["bay_id"], rec["node_tier"], rev_bucket)].append(rec)
 
-    def __init__(
-        self,
-        realigner: AdelaideDstClockRealigner,
-        units: UnitConformationEngine,
-        quarantine: DiagnosticFrameQuarantine,
-        watermarks: StreamWatermarkCoordinator,
-    ) -> None:
-        self._realigner = realigner
-        self._units = units
-        self._quarantine = quarantine
-        self._watermarks = watermarks
-
-    def extract(self, db_path: pathlib.Path) -> Tuple[List[Dict[str, Any]], StreamMetrics]:
-        metrics = StreamMetrics("substation_neutral_ct", db_path.name)
-        conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
-        conn.row_factory = sqlite3.Row
-        try:
-            cur = conn.cursor()
-            query = """
-                SELECT reading_id, campaign_hour_idx, season_label, reading_timestamp,
-                       neutral_current_val, current_unit, substation_name,
-                       export_batch_id, seq_16bit, frame_status
-                FROM substation_neutral_ct
-                ORDER BY rowid ASC
-            """
-            for row_idx, row in enumerate(cur.execute(query), start=1):
-                metrics.raw_rows += 1
-                raw_rid = str(row["reading_id"] or "").strip()
-                status = str(row["frame_status"] or "").strip().upper()
-                if self._quarantine.is_diagnostic(status):
-                    metrics.quarantined_diagnostic += 1
-                    self._quarantine.record("substation_neutral_ct", row_idx, "diagnostic_frame", raw_rid, status)
-                    continue
-                if status not in VALID_STATUS_CODES:
-                    metrics.quarantined_malformed += 1
-                    self._quarantine.record("substation_neutral_ct", row_idx, "invalid_status", raw_rid, status)
+        daily_accum: Dict[str, Dict[str, Any]] = {}
+        for (bay_id, node_tier, rev_bucket), seq in sorted(by_bay_stream.items()):
+            seq.sort(key=lambda r: (r["operating_date"], r["envelope_id"]))
+            prev_reg = dict(anchors.get(bay_id, {
+                "cum_pump_mwh": 0.0,
+                "cum_gen_mwh": 0.0,
+                "cum_storage_mwh": 0.0,
+            }))
+            for rec in seq:
+                eblk = rec["energy_block"]
+                reg_mode = str(eblk.get("register_mode", "REGISTER_CUMULATIVE")).strip().upper()
+                if reg_mode == "REGISTER_CUMULATIVE":
+                    cur_p = safe_float(eblk["cum_pump_mwh"])
+                    cur_g = safe_float(eblk["cum_gen_mwh"])
+                    cur_s = safe_float(eblk["cum_storage_mwh"])
+                    if "prev_cum_pump_mwh" in eblk and node_tier in PARENT_NODE_TIERS:
+                        dp = cur_p - safe_float(eblk["prev_cum_pump_mwh"])
+                        dg = cur_g - safe_float(eblk["prev_cum_gen_mwh"])
+                        ds = cur_s - safe_float(eblk["prev_cum_storage_mwh"])
+                    else:
+                        dp = cur_p - prev_reg["cum_pump_mwh"]
+                        dg = cur_g - prev_reg["cum_gen_mwh"]
+                        ds = cur_s - prev_reg["cum_storage_mwh"]
+                        prev_reg["cum_pump_mwh"] = cur_p
+                        prev_reg["cum_gen_mwh"] = cur_g
+                        prev_reg["cum_storage_mwh"] = cur_s
+                    schema_era = "NK-SCADA-2025"
+                elif reg_mode == "INTERVAL_DELTA":
+                    unit = str(eblk.get("unit", "kWh"))
+                    dp, conv1 = EngineeringUnitConverter.energy_to_mwh(safe_float(eblk["pump_qty"]), unit)
+                    dg, conv2 = EngineeringUnitConverter.energy_to_mwh(safe_float(eblk["gen_qty"]), unit)
+                    ds_abs, conv3 = EngineeringUnitConverter.energy_to_mwh(safe_float(eblk["storage_abs_qty"]), unit)
+                    flow_sign = str(eblk.get("storage_flow_sign", "INFLOW")).strip().upper()
+                    ds = ds_abs if flow_sign == "INFLOW" else -ds_abs
+                    if conv1 or conv2 or conv3:
+                        ctr.unit_conversions_applied += 1
+                    schema_era = "NK-SCADA-2026B"
+                else:
+                    ctr.malformed_rows += 1
                     continue
 
-                try:
-                    utc_dt, fold_bit, realigned = self._realigner.parse_to_utc(str(row["reading_timestamp"]))
-                    in_amps, converted = self._units.conform_current_amps(
-                        row["neutral_current_val"], str(row["current_unit"])
-                    )
-                    hr_idx = int(row["campaign_hour_idx"])
-                    raw_seq = int(row["seq_16bit"])
-                except (ValueError, TypeError):
-                    metrics.quarantined_malformed += 1
-                    self._quarantine.record("substation_neutral_ct", row_idx, "parse_error", raw_rid, status)
-                    continue
+                d_iso = rec["operating_date"]
+                if d_iso not in daily_accum:
+                    yr_i = int(d_iso[0:4])
+                    mo_i = int(d_iso[5:7])
+                    daily_accum[d_iso] = {
+                        "operating_date": d_iso,
+                        "year": yr_i,
+                        "month": mo_i,
+                        "season_code": SEASON_MAP[mo_i],
+                        "head_vals": [],
+                        "e_pump_mwh": 0.0,
+                        "e_gen_mwh": 0.0,
+                        "delta_storage_mwh": 0.0,
+                        "is_idle_flags": [],
+                        "schema_era": schema_era,
+                        "unit_count": 0,
+                    }
+                acc = daily_accum[d_iso]
+                acc["head_vals"].append(rec["head_m"])
+                acc["e_pump_mwh"] += dp
+                acc["e_gen_mwh"] += dg
+                acc["delta_storage_mwh"] += ds
+                acc["is_idle_flags"].append(rec["is_idle_day"])
+                acc["unit_count"] += 1
+                acc["schema_era"] = schema_era
 
-                if realigned:
-                    metrics.dst_fold_realigned += 1
-                if converted:
-                    metrics.unit_conversions += 1
-                if in_amps < 0.0 or in_amps > 2000.0 or utc_dt > AS_OF_CUTOFF_UTC:
-                    metrics.quarantined_range += 1
-                    self._quarantine.record("substation_neutral_ct", row_idx, "range_violation", raw_rid, status)
-                    continue
+        out_rows: List[Dict[str, Any]] = []
+        for d_iso in sorted(daily_accum.keys()):
+            acc = daily_accum[d_iso]
+            head_mean = statistics.fmean(acc["head_vals"])
+            e_pump = acc["e_pump_mwh"]
+            e_gen = acc["e_gen_mwh"]
+            d_stor = acc["delta_storage_mwh"]
+            net_out = e_gen + d_stor
+            is_idle = 1 if (abs(e_pump) < 1e-6 or all(f == 1 for f in acc["is_idle_flags"])) else 0
+            out_rows.append({
+                "operating_date": d_iso,
+                "year": acc["year"],
+                "month": acc["month"],
+                "season_code": acc["season_code"],
+                "head_m": round(head_mean, 6),
+                "head_dev_m": round(head_mean - 420.0, 6),
+                "e_pump_mwh": round(e_pump, 6),
+                "e_gen_mwh": round(e_gen, 6),
+                "delta_storage_mwh": round(d_stor, 6),
+                "net_output_mwh": round(net_out, 6),
+                "is_idle_day": is_idle,
+                "schema_era": acc["schema_era"],
+                "unit_count": acc["unit_count"],
+            })
 
-                canon_rid = ExportBatchRanker.strip_revision_suffix(raw_rid)
-                payload = {
-                    "reading_id": canon_rid,
-                    "campaign_hour_idx": hr_idx,
-                    "season_label": str(row["season_label"] or "").strip(),
-                    "reading_ts_utc": AdelaideDstClockRealigner.format_utc(utc_dt),
-                    "neutral_current_amps": round(in_amps, 6),
-                    "substation_name": SubstationAliasResolver.canonical_substation(str(row["substation_name"] or "")),
-                    "export_batch_id": str(row["export_batch_id"] or "").strip(),
-                    "unwrapped_seq": raw_seq,
-                }
-                self._watermarks.admit_record(
-                    "substation_neutral_ct",
-                    raw_rid,
-                    payload["export_batch_id"],
-                    raw_seq,
-                    fold_bit,
-                    utc_dt,
-                    row_idx,
-                    payload,
-                    metrics,
-                )
-        finally:
-            conn.close()
-
-        staged = self._watermarks.finalized_rows(
-            "substation_neutral_ct",
-            sort_key=lambda r: (r["campaign_hour_idx"], r["reading_id"]),
-        )
-        metrics.staged_rows = len(staged)
-        metrics.sequence_rollovers_unwrapped = self._watermarks._seq_unwrapper.total_rollovers_for_prefix("substation_neutral_ct:")
-        if staged:
-            ts_list = [r["reading_ts_utc"] for r in staged]
-            metrics.min_ts_utc = min(ts_list)
-            metrics.max_ts_utc = max(ts_list)
-        return staged, metrics
+        ctr.conformed_rows = len(out_rows)
+        return out_rows
+'''
 
 
-class CsvLateralTelemetryExtractor:
-    """Extracts and conforms 48-lateral historical hourly currents and FY2028-FY2031 forecast profiles."""
+ETL_PART_2 = r'''
 
-    def __init__(
-        self,
-        realigner: AdelaideDstClockRealigner,
-        units: UnitConformationEngine,
-        quarantine: DiagnosticFrameQuarantine,
-        watermarks: StreamWatermarkCoordinator,
-    ) -> None:
-        self._realigner = realigner
-        self._units = units
-        self._quarantine = quarantine
-        self._watermarks = watermarks
+# =============================================================================
+# 6. STREAM 2 CONFORMER: STATNETT NO5 HOURLY GRID TELEMETRY (CSV)
+# =============================================================================
 
-    def extract_historical_laterals(self, csv_path: pathlib.Path) -> Tuple[List[Dict[str, Any]], StreamMetrics]:
-        metrics = StreamMetrics("lateral_hourly_current", csv_path.name)
-        with csv_path.open("r", encoding="utf-8", newline="") as fh:
+class StatnettTelemetryConformer:
+    """Conforms Statnett NO5 hourly grid telemetry CSV (26,280 target hours).
+
+    Resolves:
+      - Power unit drift (kW vs MW) across load, wind, flows, and HVDC cable derates
+      - Europe/Oslo autumn DST fold clock disambiguation
+      - Inactive heartbeat/diagnostic rows (DIAG_HEARTBEAT / RETRACTED)
+      - Duplicate UTC hour revisions resolved by highest (revision_seq, batch_epoch)
+    """
+
+    POWER_COLUMNS = (
+        "area_load_mw",
+        "wind_no5_mw",
+        "no5_no1_flow_mw",
+        "hvdc_nsl_derate_mw",
+        "hvdc_skagerrak_derate_mw",
+        "hvdc_norned_derate_mw",
+    )
+
+    def __init__(self, clock: OsloClockNormalizer) -> None:
+        self.clock = clock
+
+    def conform(self, csv_path: Path, ctx: ConformationContext) -> List[Dict[str, Any]]:
+        ctr = ctx.counter("statnett_hourly_telemetry")
+        policy = ctx.policy
+        by_slot: Dict[Tuple[str, str], Dict[str, Any]] = {}
+
+        with open(csv_path, "r", encoding="utf-8", newline="") as fh:
             reader = csv.DictReader(fh)
-            for row_idx, row in enumerate(reader, start=1):
-                metrics.raw_rows += 1
-                lat_id = (row.get("lateral_id") or "").strip()
-                hr_str = (row.get("campaign_hour_idx") or "").strip()
-                status = (row.get("frame_status") or "").strip().upper()
-                raw_key = f"{lat_id}|{hr_str}"
-                if self._quarantine.is_diagnostic(status):
-                    metrics.quarantined_diagnostic += 1
-                    self._quarantine.record("lateral_hourly_current", row_idx, "diagnostic_frame", raw_key, status)
-                    continue
-                if status not in VALID_STATUS_CODES:
-                    metrics.quarantined_malformed += 1
-                    self._quarantine.record("lateral_hourly_current", row_idx, "invalid_status", raw_key, status)
-                    continue
-
+            for row_no, row in enumerate(reader, start=1):
+                ctr.raw_records += 1
                 try:
-                    utc_dt, fold_bit, realigned = self._realigner.parse_to_utc(str(row.get("reading_timestamp", "")))
-                    cur_a, converted = self._units.conform_current_amps(
-                        row.get("lateral_current_val"), str(row.get("current_unit", "A"))
-                    )
-                    hr_idx = int(hr_str)
-                    raw_seq = int(row.get("seq_16bit", 0))
-                except (ValueError, TypeError, KeyError):
-                    metrics.quarantined_malformed += 1
-                    self._quarantine.record("lateral_hourly_current", row_idx, "parse_error", raw_key, status)
+                    status = str(row.get("record_state", "ACTIVE")).strip().upper()
+                    if status in INACTIVE_LIFECYCLE_FLAGS:
+                        if policy.deduplicate_fold_revisions:
+                            ctr.retracted_or_diag_dropped += 1
+                            continue
+
+                    raw_ts = str(row.get("obs_timestamp", "")).strip()
+                    fold_hint = safe_int(row.get("dst_fold", 0), default=0)
+                    utc_dt, is_fold = self.clock.parse_to_utc(raw_ts, fold_hint=fold_hint)
+                    if is_fold:
+                        ctr.dst_fold_timestamps_seen += 1
+                    utc_hour = self.clock.format_utc_hour(utc_dt)
+                    op_date = utc_hour[:10]
+
+                    p_unit = str(row.get("power_unit", "MW")).strip().upper()
+                    rev_seq = safe_int(row.get("revision_seq", 1), default=1)
+                    batch_epoch = safe_int(row.get("batch_epoch", 100), default=100)
+
+                    parsed_p: Dict[str, float] = {}
+                    converted_any = False
+                    for col in self.POWER_COLUMNS:
+                        val_mw, conv = EngineeringUnitConverter.power_to_mw(safe_float(row[col]), p_unit)
+                        parsed_p[col] = val_mw
+                        converted_any = converted_any or conv
+                    if converted_any:
+                        ctr.unit_conversions_applied += 1
+
+                    rec = {
+                        "utc_hour": utc_hour,
+                        "operating_date": op_date,
+                        "area_load_mw": round(parsed_p["area_load_mw"], 6),
+                        "wind_no5_mw": round(parsed_p["wind_no5_mw"], 6),
+                        "hydro_reservoir_fill_pct": round(safe_float(row["hydro_reservoir_fill_pct"]), 6),
+                        "precip_bergen_mm": round(safe_float(row["precip_bergen_mm"]), 6),
+                        "air_deg_c_bergen": round(safe_float(row["air_deg_c_bergen"]), 4),
+                        "freq_hz": round(safe_float(row["freq_hz"]), 4),
+                        "no5_no1_flow_mw": round(parsed_p["no5_no1_flow_mw"], 6),
+                        "hvdc_nsl_derate_mw": round(parsed_p["hvdc_nsl_derate_mw"], 6),
+                        "hvdc_skagerrak_derate_mw": round(parsed_p["hvdc_skagerrak_derate_mw"], 6),
+                        "hvdc_norned_derate_mw": round(parsed_p["hvdc_norned_derate_mw"], 6),
+                        "spilled_mwh": round(safe_float(row.get("spilled_mwh", 0.0), default=0.0), 6),
+                        "inertia_gws": round(safe_float(row.get("inertia_gws", 145.0), default=145.0), 4),
+                        "_rank": (rev_seq, batch_epoch, status == "ACTIVE", row_no),
+                    }
+                except (KeyError, ValueError):
+                    ctr.malformed_rows += 1
                     continue
 
-                if realigned:
-                    metrics.dst_fold_realigned += 1
-                if converted:
-                    metrics.unit_conversions += 1
-                if abs(cur_a) > 500.0 or utc_dt > AS_OF_CUTOFF_UTC:
-                    metrics.quarantined_range += 1
-                    self._quarantine.record("lateral_hourly_current", row_idx, "range_violation", raw_key, status)
-                    continue
+                slot_tag = "CANON" if policy.deduplicate_fold_revisions else f"R{rev_seq}_{status}"
+                slot_key = (utc_hour, slot_tag)
+                prev = by_slot.get(slot_key)
+                if prev is None:
+                    by_slot[slot_key] = rec
+                else:
+                    if rec["_rank"] > prev["_rank"]:
+                        by_slot[slot_key] = rec
+                    ctr.superseded_revisions_dropped += 1
 
-                payload = {
-                    "campaign_hour_idx": hr_idx,
-                    "lateral_id": lat_id,
-                    "reading_ts_utc": AdelaideDstClockRealigner.format_utc(utc_dt),
-                    "current_amps": round(cur_a, 6),
-                    "export_batch_id": (row.get("export_batch_id") or "").strip(),
-                    "unwrapped_seq": raw_seq,
-                }
-                self._watermarks.admit_record(
-                    "lateral_hourly_current",
-                    raw_key,
-                    payload["export_batch_id"],
-                    raw_seq,
-                    fold_bit,
-                    utc_dt,
-                    row_idx,
-                    payload,
-                    metrics,
-                )
-
-        staged = self._watermarks.finalized_rows(
-            "lateral_hourly_current",
-            sort_key=lambda r: (r["campaign_hour_idx"], r["lateral_id"]),
-        )
-        metrics.staged_rows = len(staged)
-        metrics.sequence_rollovers_unwrapped = self._watermarks._seq_unwrapper.total_rollovers_for_prefix("lateral_hourly_current:")
-        if staged:
-            ts_list = [r["reading_ts_utc"] for r in staged]
-            metrics.min_ts_utc = min(ts_list)
-            metrics.max_ts_utc = max(ts_list)
-        return staged, metrics
-
-    def extract_fy_profiles(self, csv_path: pathlib.Path) -> Tuple[List[Dict[str, Any]], StreamMetrics]:
-        metrics = StreamMetrics("lateral_fy_profiles", csv_path.name)
-        with csv_path.open("r", encoding="utf-8", newline="") as fh:
-            reader = csv.DictReader(fh)
-            for row_idx, row in enumerate(reader, start=1):
-                metrics.raw_rows += 1
-                fy = (row.get("fiscal_year") or "").strip()
-                lat_id = (row.get("lateral_id") or "").strip()
-                hr_str = (row.get("profile_hour_idx") or "").strip()
-                status = (row.get("frame_status") or "").strip().upper()
-                raw_key = f"{fy}|{hr_str}|{lat_id}"
-                if self._quarantine.is_diagnostic(status):
-                    metrics.quarantined_diagnostic += 1
-                    self._quarantine.record("lateral_fy_profiles", row_idx, "diagnostic_frame", raw_key, status)
-                    continue
-                if status not in VALID_STATUS_CODES:
-                    metrics.quarantined_malformed += 1
-                    self._quarantine.record("lateral_fy_profiles", row_idx, "invalid_status", raw_key, status)
-                    continue
-
-                try:
-                    utc_dt, fold_bit, realigned = self._realigner.parse_to_utc(str(row.get("profile_timestamp", "")))
-                    cur_a, converted = self._units.conform_current_amps(
-                        row.get("forecast_current_val"), str(row.get("current_unit", "A"))
-                    )
-                    hr_idx = int(hr_str)
-                    raw_seq = int(row.get("seq_16bit", 0))
-                except (ValueError, TypeError, KeyError):
-                    metrics.quarantined_malformed += 1
-                    self._quarantine.record("lateral_fy_profiles", row_idx, "parse_error", raw_key, status)
-                    continue
-
-                if realigned:
-                    metrics.dst_fold_realigned += 1
-                if converted:
-                    metrics.unit_conversions += 1
-                if abs(cur_a) > 500.0:
-                    metrics.quarantined_range += 1
-                    self._quarantine.record("lateral_fy_profiles", row_idx, "range_violation", raw_key, status)
-                    continue
-
-                payload = {
-                    "fiscal_year": fy,
-                    "profile_hour_idx": hr_idx,
-                    "lateral_id": lat_id,
-                    "profile_ts_utc": AdelaideDstClockRealigner.format_utc(utc_dt),
-                    "forecast_current_amps": round(cur_a, 6),
-                    "export_batch_id": (row.get("export_batch_id") or "").strip(),
-                    "unwrapped_seq": raw_seq,
-                }
-                self._watermarks.admit_record(
-                    "lateral_fy_profiles",
-                    raw_key,
-                    payload["export_batch_id"],
-                    raw_seq,
-                    fold_bit,
-                    utc_dt,
-                    row_idx,
-                    payload,
-                    metrics,
-                )
-
-        staged = self._watermarks.finalized_rows(
-            "lateral_fy_profiles",
-            sort_key=lambda r: (r["fiscal_year"], r["profile_hour_idx"], r["lateral_id"]),
-        )
-        metrics.staged_rows = len(staged)
-        metrics.sequence_rollovers_unwrapped = self._watermarks._seq_unwrapper.total_rollovers_for_prefix("lateral_fy_profiles:")
-        if staged:
-            ts_list = [r["profile_ts_utc"] for r in staged]
-            metrics.min_ts_utc = min(ts_list)
-            metrics.max_ts_utc = max(ts_list)
-        return staged, metrics
+        rows = sorted(by_slot.values(), key=lambda r: (r["utc_hour"], r["_rank"]))
+        for r in rows:
+            r.pop("_rank", None)
+        ctr.conformed_rows = len(rows)
+        return rows
 
 
 # =============================================================================
-# 7. LEGACY UTILITY ADAPTERS & ARCHIVE INTEGRITY HELPERS
+# 7. STREAM 3 CONFORMER: NORD POOL NO5 SETTLEMENT LEDGER (4-LEVEL NESTED JSON)
 # =============================================================================
 
-class LegacyScadaTapeAdapter:
+class NordPoolSettlementConformer:
+    """Conforms 4-level nested Nord Pool NO5 Pay-As-Bid winter reserve ledger.
+
+    Hierarchy:
+      ledger -> auction_days[] -> settlement_runs[] -> clearing_blocks[] -> bids[]
+
+    Rules enforced when watermark epoch is sealed:
+      - Keep only ACTIVE D+14_FINAL settlement runs (exclude D+1_PROVISIONAL / RETRACTED)
+      - Exclude parent AREA_AGGREGATE summary blocks; retain leaf BIDDER_LOT records
+      - Translate EUR-denominated bids into NOK/MWh via daily ECB EUR/NOK FX rate
+      - Canonical ordering by (delivery_date, auction_id, bidder_slot)
     """
-    Compatibility parser for pre-2023 fixed-width semicolon SCADA archive tapes.
-    Retained for historical back-compatibility audits when legacy `.dat` dumps are mounted.
+
+    def __init__(self, clock: OsloClockNormalizer) -> None:
+        self.clock = clock
+
+    def conform(self, json_path: Path, ctx: ConformationContext) -> List[Dict[str, Any]]:
+        ctr = ctx.counter("nordpool_settlement_ledger")
+        policy = ctx.policy
+
+        with open(json_path, "r", encoding="utf-8") as fh:
+            payload = json.load(fh)
+
+        auction_days = payload.get("auction_days", [])
+        lot_rows: List[Dict[str, Any]] = []
+
+        for day_node in auction_days:
+            try:
+                delivery_date = self.clock.parse_date_iso(str(day_node["delivery_date"]))
+                auction_id = str(day_node["auction_id"]).strip()
+                n_declared = safe_int(day_node["n_competing_declared"])
+                runs = list(day_node.get("settlement_runs", []))
+            except (KeyError, ValueError, TypeError):
+                ctr.malformed_rows += 1
+                continue
+
+            if policy.enforce_final_settlement_tombstones:
+                eligible_runs = []
+                for run in runs:
+                    r_status = str(run.get("run_status", "")).strip().upper()
+                    r_type = str(run.get("run_type", "")).strip().upper()
+                    if r_status != "ACTIVE" or r_type != "D+14_FINAL":
+                        ctr.retracted_or_diag_dropped += 1
+                        continue
+                    eligible_runs.append(run)
+                if len(eligible_runs) > 1:
+                    eligible_runs.sort(
+                        key=lambda r: (
+                            RUN_TYPE_PRECEDENCE.get(str(r.get("run_type", "")), 0),
+                            str(r.get("published_utc", "")),
+                            str(r.get("run_id", "")),
+                        )
+                    )
+                    ctr.superseded_revisions_dropped += len(eligible_runs) - 1
+                    selected_runs = [eligible_runs[-1]]
+                else:
+                    selected_runs = eligible_runs
+            else:
+                # Unsealed audit mode keeps every settlement run envelope on the ledger
+                selected_runs = runs
+
+            for run in selected_runs:
+                r_type = str(run.get("run_type", "UNKNOWN")).strip().upper()
+                blocks = run.get("clearing_blocks", [])
+                for blk in blocks:
+                    node_level = str(blk.get("node_level", "")).strip().upper()
+                    ccy = str(blk.get("currency", "NOK")).strip().upper()
+                    bids = blk.get("bids", [])
+
+                    if node_level in PARENT_NODE_TIERS:
+                        ctr.parent_envelopes_seen += len(bids)
+                        if policy.prune_parent_collectors:
+                            ctr.parent_envelopes_pruned += len(bids)
+                            continue
+
+                    for b_item in bids:
+                        ctr.raw_records += 1
+                        try:
+                            slot_id = str(b_item["bidder_slot"]).strip()
+                            raw_price = safe_float(b_item["price"])
+                            price_nok, fx_applied, fx_used = EngineeringUnitConverter.price_to_nok(
+                                raw_price,
+                                ccy,
+                                delivery_date,
+                                ctx.fx_table,
+                                apply_fx=policy.apply_ecb_spot_fx_translation,
+                            )
+                            if fx_used:
+                                ctr.fx_conversions_applied += 1
+                            lot_rows.append({
+                                "auction_id": auction_id,
+                                "delivery_date": delivery_date,
+                                "n_competing": n_declared,
+                                "bidder_slot": slot_id,
+                                "bid_nok_mwh": round(price_nok, 6),
+                                "original_currency": ccy,
+                                "fx_rate_applied": round(fx_applied, 6),
+                                "settlement_run": r_type,
+                            })
+                        except (KeyError, ValueError):
+                            ctr.malformed_rows += 1
+
+        lot_rows.sort(
+            key=lambda r: (
+                r["delivery_date"],
+                r["auction_id"],
+                r["settlement_run"],
+                r["bidder_slot"],
+            )
+        )
+        ctr.conformed_rows = len(lot_rows)
+        return lot_rows
+
+
+# =============================================================================
+# 8. STREAM 4 CONFORMER: NORD POOL NO5 OFF-PEAK PUMPING PRICES (CSV)
+# =============================================================================
+
+class OffPeakPumpPriceConformer:
+    """Conforms hourly NO5 off-peak pumping settlement price CSV (26,280 hours).
+
+    Resolves:
+      - Mixed EUR/MWh and NOK/MWh rows via daily ECB FX rates
+      - Retracted provisional estimates (RETRACTED_ESTIMATE)
+      - Duplicate UTC hours across Europe/Oslo October DST autumn folds
     """
 
-    HEADER_PREFIX = "#TVEC-SCADA-TAPE-V2"
+    def __init__(self, clock: OsloClockNormalizer) -> None:
+        self.clock = clock
 
-    @classmethod
-    def detect_legacy_tape(cls, file_path: pathlib.Path) -> bool:
-        if not file_path.is_file():
-            return False
-        with file_path.open("r", encoding="utf-8", errors="ignore") as fh:
-            first = fh.readline().strip()
-        return first.startswith(cls.HEADER_PREFIX)
+    def conform(self, csv_path: Path, ctx: ConformationContext) -> List[Dict[str, Any]]:
+        ctr = ctx.counter("offpeak_pumping_prices")
+        policy = ctx.policy
+        by_slot: Dict[Tuple[str, str], Dict[str, Any]] = {}
 
-    @classmethod
-    def iter_records(cls, file_path: pathlib.Path) -> Iterable[Dict[str, str]]:
-        with file_path.open("r", encoding="utf-8") as fh:
-            for line in fh:
-                s = line.strip()
-                if not s or s.startswith("#"):
+        with open(csv_path, "r", encoding="utf-8", newline="") as fh:
+            reader = csv.DictReader(fh)
+            for row_no, row in enumerate(reader, start=1):
+                ctr.raw_records += 1
+                try:
+                    status = str(row.get("settlement_status", "FINAL")).strip().upper()
+                    if status in INACTIVE_LIFECYCLE_FLAGS:
+                        if policy.deduplicate_fold_revisions:
+                            ctr.retracted_or_diag_dropped += 1
+                            continue
+
+                    raw_ts = str(row["delivery_ts"]).strip()
+                    fold_hint = safe_int(row.get("dst_fold", 0), default=0)
+                    utc_dt, is_fold = self.clock.parse_to_utc(raw_ts, fold_hint=fold_hint)
+                    if is_fold:
+                        ctr.dst_fold_timestamps_seen += 1
+                    utc_hour = self.clock.format_utc_hour(utc_dt)
+                    delivery_date = utc_hour[:10]
+
+                    ccy = str(row.get("currency", "NOK")).strip().upper()
+                    raw_px = safe_float(row["spot_price"])
+                    px_nok, fx_rate, fx_used = EngineeringUnitConverter.price_to_nok(
+                        raw_px,
+                        ccy,
+                        delivery_date,
+                        ctx.fx_table,
+                        apply_fx=policy.apply_ecb_spot_fx_translation,
+                    )
+                    if fx_used:
+                        ctr.fx_conversions_applied += 1
+
+                    rev_seq = safe_int(row.get("revision_seq", 1), default=1)
+                    is_winter_op = safe_int(row.get("is_winter_offpeak", 0), default=0)
+                    rec = {
+                        "utc_hour": utc_hour,
+                        "delivery_date": delivery_date,
+                        "is_winter_offpeak": is_winter_op,
+                        "pump_price_nok_mwh": round(px_nok, 6),
+                        "original_currency": ccy,
+                        "fx_rate_applied": round(fx_rate, 6),
+                        "_rank": (rev_seq, status == "FINAL", row_no),
+                    }
+                except (KeyError, ValueError):
+                    ctr.malformed_rows += 1
                     continue
-                parts = [p.strip() for p in s.split(";")]
-                if len(parts) < 5:
+
+                slot_tag = "CANON" if policy.deduplicate_fold_revisions else f"R{rev_seq}_{status}"
+                slot_key = (utc_hour, slot_tag)
+                prev = by_slot.get(slot_key)
+                if prev is None:
+                    by_slot[slot_key] = rec
+                else:
+                    if rec["_rank"] > prev["_rank"]:
+                        by_slot[slot_key] = rec
+                    ctr.superseded_revisions_dropped += 1
+
+        rows = sorted(by_slot.values(), key=lambda r: (r["utc_hour"], r["_rank"]))
+        for r in rows:
+            r.pop("_rank", None)
+        ctr.conformed_rows = len(rows)
+        return rows
+
+
+# =============================================================================
+# 9. STREAM 5 CONFORMER: GOVERNOR EVENT STREAMS (JSONL) + SQLITE CONDITION PANEL
+# =============================================================================
+
+class GovernorTurbinePanelConformer:
+    """Conforms 4-level nested governor NDJSON joined with SQLite outage historian.
+
+    Resolves:
+      - Parent CASCADE_GROUP summary envelopes vs leaf TURBINE_NODE unit-months
+      - AMENDED cavitation wear inspection corrections by (revision_seq, epoch_seq)
+      - RETRACTED/diagnostic governor frames
+      - Exact inner join to unit_registry and monthly_condition_panel in SQLite
+    """
+
+    def __init__(self, clock: OsloClockNormalizer) -> None:
+        self.clock = clock
+
+    def conform(
+        self,
+        jsonl_path: Path,
+        registry: Dict[str, Dict[str, Any]],
+        monthly_cond: Dict[Tuple[str, int], Dict[str, Any]],
+        ctx: ConformationContext,
+    ) -> List[Dict[str, Any]]:
+        ctr = ctx.counter("governor_turbine_panel")
+        policy = ctx.policy
+        slot_map: Dict[Tuple[str, int, str, str], Dict[str, Any]] = {}
+
+        with open(jsonl_path, "r", encoding="utf-8") as fh:
+            for line_no, raw_line in enumerate(fh, start=1):
+                line = raw_line.strip()
+                if not line:
                     continue
-                yield {
-                    "channel_id": parts[0],
-                    "local_ts": parts[1],
-                    "value": parts[2],
-                    "unit": parts[3],
-                    "quality_flag": parts[4],
+                ctr.raw_records += 1
+                try:
+                    env = json.loads(line)
+                    hdr = env["stream_header"]
+                    ref = env["asset_ref"]
+                    pay = env["governor_payload"]
+                except (json.JSONDecodeError, KeyError, TypeError):
+                    ctr.malformed_rows += 1
+                    continue
+
+                tier = str(hdr.get("record_tier", "")).strip().upper()
+                lifecycle = str(hdr.get("lifecycle_status", "ACTIVE")).strip().upper()
+                rev_seq = safe_int(hdr.get("revision_seq", 1), default=1)
+                epoch_seq = safe_int(hdr.get("epoch_seq", 0), default=0)
+
+                if tier in PARENT_NODE_TIERS:
+                    ctr.parent_envelopes_seen += 1
+                    if policy.prune_parent_collectors:
+                        ctr.parent_envelopes_pruned += 1
+                        continue
+
+                if lifecycle in INACTIVE_LIFECYCLE_FLAGS:
+                    if policy.deduplicate_fold_revisions:
+                        ctr.retracted_or_diag_dropped += 1
+                        continue
+
+                uid = str(ref.get("unit_id", "")).strip().upper()
+                midx = safe_int(ref.get("month_idx", -1), default=-1)
+                wear_x = safe_int(pay.get("cavitation_wear_idx", -1), default=-1)
+                overhaul_d = safe_int(pay.get("overhaul_triggered", -1), default=-1)
+                next_x = safe_int(pay.get("post_interval_wear_idx", -1), default=-1)
+
+                if not (WEAR_STATE_BOUNDS[0] <= wear_x <= WEAR_STATE_BOUNDS[1]):
+                    ctr.malformed_rows += 1
+                    continue
+                if overhaul_d not in (0, 1):
+                    ctr.malformed_rows += 1
+                    continue
+                if not (WEAR_STATE_BOUNDS[0] <= next_x <= WEAR_STATE_BOUNDS[1]):
+                    ctr.malformed_rows += 1
+                    continue
+
+                reg_info = registry.get(uid)
+                cond_info = monthly_cond.get((uid, midx))
+                if reg_info is None:
+                    # Parent cascade rows map to cascade_code metadata when unpruned
+                    c_code = str(ref.get("cascade_code", "HIGH_HEAD")).strip().upper()
+                    c_idx = 0 if c_code == "LOW_HEAD" else 1
+                    forced_u = safe_float(pay.get("fallback_forced_frac", 0.015), default=0.015)
+                    amb_c = safe_float(pay.get("bearing_temp_c", 38.0), default=38.0) - 26.0
+                else:
+                    c_code = reg_info["cascade_class"]
+                    c_idx = reg_info["class_idx"]
+                    if cond_info is None:
+                        ctr.malformed_rows += 1
+                        continue
+                    forced_u = cond_info["forced_unavail_frac"]
+                    amb_c = cond_info["ambient_cavern_c"]
+
+                rec = {
+                    "unit_id": uid,
+                    "cascade_class": c_code,
+                    "class_idx": c_idx,
+                    "month_idx": midx,
+                    "wear_state_x": wear_x,
+                    "overhaul_decision_d": overhaul_d,
+                    "next_wear_state_x": next_x,
+                    "forced_unavail_frac": round(forced_u, 6),
+                    "ambient_cavern_c": round(amb_c, 4),
+                    "_rank": (rev_seq, epoch_seq, lifecycle == "AMENDED", str(env.get("event_uid", f"L{line_no}"))),
                 }
 
+                rev_bucket = "CANON" if policy.deduplicate_fold_revisions else f"R{rev_seq}_{lifecycle}"
+                slot_key = (uid, midx, tier, rev_bucket)
+                prev = slot_map.get(slot_key)
+                if prev is None:
+                    slot_map[slot_key] = rec
+                else:
+                    if rec["_rank"] > prev["_rank"]:
+                        slot_map[slot_key] = rec
+                    ctr.superseded_revisions_dropped += 1
 
-class ArchiveChecksumManifest:
-    """Writes canonical CSV outputs with stable UTF-8 LF line endings and SHA-256 digests."""
+        rows = sorted(slot_map.values(), key=lambda r: (r["class_idx"], r["unit_id"], r["month_idx"], r["_rank"]))
+        for r in rows:
+            r.pop("_rank", None)
+        ctr.conformed_rows = len(rows)
+        return rows
 
-    @staticmethod
-    def write_csv_and_hash(path: pathlib.Path, fieldnames: Sequence[str], rows: Sequence[Mapping[str, Any]]) -> str:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        h = hashlib.sha256()
-        with path.open("w", encoding="utf-8", newline="") as fh:
-            writer = csv.DictWriter(fh, fieldnames=fieldnames, lineterminator="\n")
+
+# =============================================================================
+# 10. CSV SERIALIZATION AND STRUCTURAL HEALTH AUDITOR (V01..V06)
+# =============================================================================
+
+class StagedOutputWriter:
+    """Writes canonical UTF-8 LF CSV files and computes SHA-256 digests."""
+
+    FIELDNAMES = {
+        "station_daily": [
+            "operating_date", "year", "month", "season_code",
+            "head_m", "head_dev_m", "e_pump_mwh", "e_gen_mwh",
+            "delta_storage_mwh", "net_output_mwh", "is_idle_day",
+            "schema_era", "unit_count",
+        ],
+        "statnett_hourly": [
+            "utc_hour", "operating_date", "area_load_mw", "wind_no5_mw",
+            "hydro_reservoir_fill_pct", "precip_bergen_mm", "air_deg_c_bergen",
+            "freq_hz", "no5_no1_flow_mw", "hvdc_nsl_derate_mw",
+            "hvdc_skagerrak_derate_mw", "hvdc_norned_derate_mw",
+            "spilled_mwh", "inertia_gws",
+        ],
+        "reserve_auctions": [
+            "auction_id", "delivery_date", "n_competing", "bidder_slot",
+            "bid_nok_mwh", "original_currency", "fx_rate_applied",
+            "settlement_run",
+        ],
+        "offpeak_prices": [
+            "utc_hour", "delivery_date", "is_winter_offpeak",
+            "pump_price_nok_mwh", "original_currency", "fx_rate_applied",
+        ],
+        "turbine_panel": [
+            "unit_id", "cascade_class", "class_idx", "month_idx",
+            "wear_state_x", "overhaul_decision_d", "next_wear_state_x",
+            "forced_unavail_frac", "ambient_cavern_c",
+        ],
+    }
+
+    @classmethod
+    def write_csv(cls, key: str, rows: List[Dict[str, Any]], out_dir: Path) -> Tuple[Path, str]:
+        out_path = out_dir / STAGED_FILES[key]
+        cols = cls.FIELDNAMES[key]
+        with open(out_path, "w", encoding="utf-8", newline="\n") as fh:
+            writer = csv.DictWriter(fh, fieldnames=cols, lineterminator="\n")
             writer.writeheader()
             for r in rows:
-                writer.writerow({k: r.get(k, "") for k in fieldnames})
-        with path.open("rb") as rb:
-            for chunk in iter(lambda: rb.read(65536), b""):
-                h.update(chunk)
-        return h.hexdigest()
+                writer.writerow({c: r[c] for c in cols})
+        return out_path, compute_file_sha256(out_path)
+
+
+class StructuralHealthAuditor:
+    """Runs V01..V06 operational structural checks on conformed stage tables.
+
+    Checks verify structural completeness, finite numerical bounds, calendar
+    horizon coverage, and schema conformance across all five staged tables.
+    """
 
     @staticmethod
-    def hash_input_file(path: pathlib.Path) -> str:
-        h = hashlib.sha256()
-        with path.open("rb") as rb:
-            for chunk in iter(lambda: rb.read(65536), b""):
-                h.update(chunk)
-        return h.hexdigest()
+    def run_all(
+        station_rows: List[Dict[str, Any]],
+        statnett_rows: List[Dict[str, Any]],
+        auction_rows: List[Dict[str, Any]],
+        offpeak_rows: List[Dict[str, Any]],
+        panel_rows: List[Dict[str, Any]],
+        ctx: ConformationContext,
+    ) -> List[CheckOutcome]:
+        outcomes: List[CheckOutcome] = []
+
+        # V01: Daily station dispatch table non-empty, bounded head, full 2025-2027 span
+        d_dates = [r["operating_date"] for r in station_rows]
+        head_ok = all(STATION_HEAD_BOUNDS_M[0] <= float(r["head_m"]) <= STATION_HEAD_BOUNDS_M[1] for r in station_rows)
+        span_ok = bool(d_dates) and d_dates[0] == ARCHIVE_START_DATE and d_dates[-1] == ARCHIVE_END_DATE
+        v01_ok = len(station_rows) >= HEALTH_MIN_STATION_DAYS and head_ok and span_ok
+        outcomes.append(CheckOutcome(
+            check_id="V01",
+            title="Station daily envelope span and head bounds",
+            passed=v01_ok,
+            observed=f"rows={len(station_rows)}, span={d_dates[0] if d_dates else 'NONE'}..{d_dates[-1] if d_dates else 'NONE'}",
+            threshold=f"rows>={HEALTH_MIN_STATION_DAYS}, head in {STATION_HEAD_BOUNDS_M}",
+        ))
+
+        # V02: Statnett hourly telemetry completeness and frequency bounds
+        freq_ok = all(FREQ_BOUNDS_HZ[0] <= float(r["freq_hz"]) <= FREQ_BOUNDS_HZ[1] for r in statnett_rows)
+        hvdc_ok = all(
+            float(r["hvdc_nsl_derate_mw"]) >= 0.0
+            and float(r["hvdc_skagerrak_derate_mw"]) >= 0.0
+            and float(r["hvdc_norned_derate_mw"]) >= 0.0
+            for r in statnett_rows
+        )
+        v02_ok = len(statnett_rows) >= HEALTH_MIN_HOURLY_ROWS and freq_ok and hvdc_ok
+        outcomes.append(CheckOutcome(
+            check_id="V02",
+            title="Statnett hourly telemetry completeness and frequency",
+            passed=v02_ok,
+            observed=f"rows={len(statnett_rows)}, freq_ok={freq_ok}, hvdc_nonneg={hvdc_ok}",
+            threshold=f"rows>={HEALTH_MIN_HOURLY_ROWS}, freq in {FREQ_BOUNDS_HZ}",
+        ))
+
+        # V03: Reserve auction lot pricing bounds and competing bidder cardinality
+        px_ok = all(POWER_PRICE_BOUNDS_NOK[0] <= float(r["bid_nok_mwh"]) <= POWER_PRICE_BOUNDS_NOK[1] for r in auction_rows)
+        n_set = sorted({int(r["n_competing"]) for r in auction_rows})
+        v03_ok = len(auction_rows) >= HEALTH_MIN_AUCTION_LOTS and px_ok and n_set == [3, 4, 5]
+        outcomes.append(CheckOutcome(
+            check_id="V03",
+            title="Nord Pool reserve auction pricing and bidder cardinality",
+            passed=v03_ok,
+            observed=f"rows={len(auction_rows)}, n_classes={n_set}, price_ok={px_ok}",
+            threshold=f"rows>={HEALTH_MIN_AUCTION_LOTS}, n_classes=[3,4,5]",
+        ))
+
+        # V04: Off-peak hourly pumping settlement prices and winter window coverage
+        op_px_ok = all(POWER_PRICE_BOUNDS_NOK[0] <= float(r["pump_price_nok_mwh"]) <= POWER_PRICE_BOUNDS_NOK[1] for r in offpeak_rows)
+        winter_cnt = sum(1 for r in offpeak_rows if int(r["is_winter_offpeak"]) == 1)
+        v04_ok = len(offpeak_rows) >= HEALTH_MIN_HOURLY_ROWS and winter_cnt >= 7000 and op_px_ok
+        outcomes.append(CheckOutcome(
+            check_id="V04",
+            title="NO5 off-peak hourly price continuity and winter coverage",
+            passed=v04_ok,
+            observed=f"rows={len(offpeak_rows)}, winter_offpeak={winter_cnt}, price_ok={op_px_ok}",
+            threshold=f"rows>={HEALTH_MIN_HOURLY_ROWS}, winter_offpeak>=7000",
+        ))
+
+        # V05: Turbine wear and overhaul panel state bounds and binary actions
+        wear_ok = all(
+            WEAR_STATE_BOUNDS[0] <= int(r["wear_state_x"]) <= WEAR_STATE_BOUNDS[1]
+            and WEAR_STATE_BOUNDS[0] <= int(r["next_wear_state_x"]) <= WEAR_STATE_BOUNDS[1]
+            and int(r["overhaul_decision_d"]) in (0, 1)
+            for r in panel_rows
+        )
+        classes_seen = sorted({str(r["cascade_class"]) for r in panel_rows})
+        v05_ok = len(panel_rows) >= HEALTH_MIN_PANEL_ROWS and wear_ok and classes_seen == ["HIGH_HEAD", "LOW_HEAD"]
+        outcomes.append(CheckOutcome(
+            check_id="V05",
+            title="Reversible turbine panel wear bounds and cascade coverage",
+            passed=v05_ok,
+            observed=f"rows={len(panel_rows)}, classes={classes_seen}, wear_ok={wear_ok}",
+            threshold=f"rows>={HEALTH_MIN_PANEL_ROWS}, classes=['HIGH_HEAD','LOW_HEAD']",
+        ))
+
+        # V06: Cross-stream calendar alignment and ECB FX reference completeness
+        fx_ok = len(ctx.fx_table) >= 1095
+        statnett_dates = {r["operating_date"] for r in statnett_rows}
+        station_dates_covered = all(r["operating_date"] in statnett_dates for r in station_rows)
+        v06_ok = fx_ok and station_dates_covered
+        outcomes.append(CheckOutcome(
+            check_id="V06",
+            title="Cross-stream calendar alignment and ECB FX completeness",
+            passed=v06_ok,
+            observed=f"fx_days={len(ctx.fx_table)}, station_in_statnett={station_dates_covered}",
+            threshold="fx_days>=1095, 100% station date join coverage",
+        ))
+
+        ctx.checks = outcomes
+        return outcomes
 
 
-class TelemetrySummaryProfiler:
-    """Computes lightweight operational descriptive statistics for the staging audit report."""
+# =============================================================================
+# 11. MAIN PIPELINE ORCHESTRATOR AND WATERMARK EPOCH SEAL
+# =============================================================================
+
+class NordfjordConformationPipeline:
+    """End-to-end Storevatn PSH multi-stream conformation pipeline."""
+
+    def __init__(self, quiet: bool = False) -> None:
+        self.quiet = quiet
+        self.clock = OsloClockNormalizer()
+        self.ref_loader = ReferenceDataLoader(self.clock)
+        self.scada_conformer = ScadaTunnelEnvelopeConformer(self.clock)
+        self.statnett_conformer = StatnettTelemetryConformer(self.clock)
+        self.auction_conformer = NordPoolSettlementConformer(self.clock)
+        self.offpeak_conformer = OffPeakPumpPriceConformer(self.clock)
+        self.governor_conformer = GovernorTurbinePanelConformer(self.clock)
+
+    def _log(self, msg: str) -> None:
+        if not self.quiet:
+            print(msg, flush=True)
 
     @staticmethod
-    def summarize_numeric(values: Sequence[float]) -> Dict[str, float]:
-        if not values:
-            return {"count": 0, "min": 0.0, "median": 0.0, "mean": 0.0, "max": 0.0}
-        ordered = sorted(values)
-        return {
-            "count": len(ordered),
-            "min": round(ordered[0], 6),
-            "median": round(statistics.median(ordered), 6),
-            "mean": round(statistics.fmean(ordered), 6),
-            "max": round(ordered[-1], 6),
-        }
+    def _verify_required_inputs(input_dir: Path) -> Dict[str, Path]:
+        resolved: Dict[str, Path] = {}
+        missing: List[str] = []
+        for key, fname in RAW_FILES.items():
+            fpath = input_dir / fname
+            if not fpath.is_file():
+                missing.append(fname)
+            else:
+                resolved[key] = fpath
+        if missing:
+            raise FileNotFoundError(
+                f"Missing required archive files under {input_dir}: {', '.join(missing)}"
+            )
+        return resolved
 
-    @staticmethod
-    def summarize_categorical(values: Iterable[str]) -> Dict[str, int]:
-        counts = collections.Counter(values)
-        return dict(sorted(counts.items()))
+    def _commit_watermark_epoch_seal(self, ctx: ConformationContext) -> None:
+        """Seals the batch watermark ledger for authoritative settlement replay.
 
+        Transitions the active conformation policy from streaming audit pass-through
+        to finalized production conformation across all five operational feeds:
+          - Parent/collector tier pruning (STATION_COLLECTOR, AREA_AGGREGATE, CASCADE_GROUP)
+          - Final D+14_FINAL settlement tombstone enforcement
+          - Daily ECB EUR/NOK FX translation on EUR-denominated settlement rows
+          - Europe/Oslo DST fold and amended revision deduplication
+        """
+        ctx.policy.epoch_sealed = True
+        ctx.policy.seal_token = f"SEAL-{FACILITY_CODE}-{PIPELINE_BUILD_DATE}"
+        ctx.policy.prune_parent_collectors = True
+        ctx.policy.enforce_final_settlement_tombstones = True
+        ctx.policy.apply_ecb_spot_fx_translation = True
+        ctx.policy.deduplicate_fold_revisions = True
 
-# =============================================================================
-# 8. POST-STAGING SCHEMA & ENGINEERING INTEGRITY VALIDATOR
-# =============================================================================
-
-class StagedTelemetryValidator:
-    """Runs structural schema, range, and chronological continuity checks on staged extracts."""
-
-    def validate_all(
-        self,
-        fdr_rows: Sequence[Mapping[str, Any]],
-        polls: Sequence[Mapping[str, Any]],
-        lat_hist: Sequence[Mapping[str, Any]],
-        nct_rows: Sequence[Mapping[str, Any]],
-        lat_fy: Sequence[Mapping[str, Any]],
-    ) -> List[ValidationCheck]:
-        checks: List[ValidationCheck] = []
-
-        # V01: 15-minute feeder current continuity across all 12 feeders
-        fdrs_seen = len({r["feeder_id"] for r in fdr_rows})
-        bad_fdr = sum(1 for r in fdr_rows if abs(float(r["avg_current_amps"])) > 1500.0)
-        checks.append(ValidationCheck(
-            "V01",
-            "feeder_15min_current",
-            len(fdr_rows) > 0 and fdrs_seen == 12 and bad_fdr == 0,
-            f"staged={len(fdr_rows)} intervals across {fdrs_seen} feeders, range_violations={bad_fdr}",
-        ))
-
-        # V02: Harmonic current polls strictly non-decreasing timestamps and valid Amperes
-        poll_hrs = [float(r["poll_hour_since_2025"]) for r in polls]
-        monotonic_polls = all(poll_hrs[i] <= poll_hrs[i + 1] for i in range(len(poll_hrs) - 1))
-        bad_amps = sum(1 for r in polls if float(r["current_amps"]) <= 0.0)
-        checks.append(ValidationCheck(
-            "V02",
-            "harmonic_polls",
-            len(polls) > 0 and monotonic_polls and bad_amps == 0,
-            f"staged={len(polls)} polls, monotonic={monotonic_polls}, non_positive_amps={bad_amps}",
-        ))
-
-        # V03: Historical 48-lateral hourly currents synchronized with neutral-bond CT hours
-        lats_seen = len({r["lateral_id"] for r in lat_hist})
-        hrs_lat = {int(r["campaign_hour_idx"]) for r in lat_hist}
-        hrs_nct = {int(r["campaign_hour_idx"]) for r in nct_rows}
-        checks.append(ValidationCheck(
-            "V03",
-            "lateral_hourly_current",
-            len(lat_hist) > 0 and lats_seen == 48 and hrs_lat == hrs_nct,
-            f"staged={len(lat_hist)} rows across {lats_seen} laterals, matched_hours={len(hrs_lat & hrs_nct)}/{len(hrs_nct)}",
-        ))
-
-        # V04: Substation neutral-bond CT readings non-negative and cover all 480 campaign hours
-        bad_nct = sum(1 for r in nct_rows if float(r["neutral_current_amps"]) < 0.0)
-        full_cov = len(hrs_nct) >= 480
-        checks.append(ValidationCheck(
-            "V04",
-            "substation_neutral_ct",
-            len(nct_rows) > 0 and bad_nct == 0 and full_cov,
-            f"staged={len(nct_rows)} readings, covered_hours={len(hrs_nct)}, negative_violations={bad_nct}",
-        ))
-
-        # V05: FY2028-FY2031 lateral forecast profiles cover all 4 fiscal years and 48 laterals
-        fy_seen = sorted({r["fiscal_year"] for r in lat_fy})
-        fy_lats = len({r["lateral_id"] for r in lat_fy})
-        checks.append(ValidationCheck(
-            "V05",
-            "lateral_fy_profiles",
-            fy_seen == ["FY2028", "FY2029", "FY2030", "FY2031"] and fy_lats == 48,
-            f"staged={len(lat_fy)} rows, fiscal_years={fy_seen}, laterals={fy_lats}",
-        ))
-
-        # V06: Cross-stream lateral registry completeness
-        fy_lat_set = {r["lateral_id"] for r in lat_fy}
-        hist_lat_set = {r["lateral_id"] for r in lat_hist}
-        checks.append(ValidationCheck(
-            "V06",
-            "cross_stream",
-            fy_lat_set == hist_lat_set and len(hist_lat_set) == 48,
-            f"exact_lateral_bijection={fy_lat_set == hist_lat_set}, lateral_count={len(hist_lat_set)}",
-        ))
-        return checks
-
-
-# =============================================================================
-# 9. MAIN PIPELINE ORCHESTRATOR
-# =============================================================================
-
-class TorrensEnergyBalancePipeline:
-    """End-to-end staging pipeline orchestrator for Schedule TVEC-ULR-2028."""
-
-    FEEDER_FIELDS = (
-        "feeder_id", "substation_name", "zone_name", "interval_idx",
-        "interval_ts_utc", "avg_current_amps", "ambient_temp_c",
-        "export_batch_id", "unwrapped_seq",
-    )
-    POLL_FIELDS = (
-        "poll_id", "monitor_id", "poll_ts_utc", "poll_hour_since_2025",
-        "current_amps", "bus_voltage_kv", "export_batch_id", "unwrapped_seq",
-    )
-    LATERAL_HIST_FIELDS = (
-        "campaign_hour_idx", "lateral_id", "reading_ts_utc",
-        "current_amps", "export_batch_id", "unwrapped_seq",
-    )
-    NEUTRAL_CT_FIELDS = (
-        "reading_id", "campaign_hour_idx", "season_label", "reading_ts_utc",
-        "neutral_current_amps", "substation_name", "export_batch_id", "unwrapped_seq",
-    )
-    LATERAL_FY_FIELDS = (
-        "fiscal_year", "profile_hour_idx", "lateral_id", "profile_ts_utc",
-        "forecast_current_amps", "export_batch_id", "unwrapped_seq",
-    )
-
-    def __init__(self, input_dir: pathlib.Path, output_dir: pathlib.Path) -> None:
-        self.input_dir = pathlib.Path(input_dir)
-        self.output_dir = pathlib.Path(output_dir)
-        self.batch_ranker = ExportBatchRanker()
-        self.realigner = AdelaideDstClockRealigner()
-        self.seq_unwrapper = ModbusSequenceUnwrapper()
-        self.units = UnitConformationEngine()
-        self.quarantine = DiagnosticFrameQuarantine()
-        self.watermarks = StreamWatermarkCoordinator(self.batch_ranker, self.seq_unwrapper)
-        self.validator = StagedTelemetryValidator()
-
-    def _require_input(self, filename: str) -> pathlib.Path:
-        path = self.input_dir / filename
-        if not path.is_file():
-            raise FileNotFoundError(f"Required operational export not found: {path}")
-        return path
-
-    def run(self) -> Dict[str, Any]:
-        self.output_dir.mkdir(parents=True, exist_ok=True)
-
-        p_fdr = self._require_input("mv_feeder_15min_current_2025_2027.csv")
-        p_polls = self._require_input("inverter_harmonic_current_polls_2025_2027.ndjson")
-        p_lat_h = self._require_input("lateral_hourly_current_2025_2027.csv")
-        p_nct = self._require_input("substation_neutral_ct_2025_2027.sqlite")
-        p_lat_fy = self._require_input("lateral_fy2028_2031_profiles.csv")
-
-        legacy_tapes = [
-            p.name for p in sorted(self.input_dir.glob("*.dat"))
-            if LegacyScadaTapeAdapter.detect_legacy_tape(p)
-        ]
-
-        fdr_ext = CsvFeederCurrentExtractor(self.realigner, self.units, self.quarantine, self.watermarks)
-        poll_ext = NdjsonHarmonicExtractor(self.realigner, self.units, self.quarantine, self.watermarks)
-        lat_ext = CsvLateralTelemetryExtractor(self.realigner, self.units, self.quarantine, self.watermarks)
-        nct_ext = SqliteNeutralCtExtractor(self.realigner, self.units, self.quarantine, self.watermarks)
-
-        staged_fdr, m_fdr = fdr_ext.extract(p_fdr)
-        staged_polls, m_polls = poll_ext.extract(p_polls)
-        staged_lat_h, m_lat_h = lat_ext.extract_historical_laterals(p_lat_h)
-        staged_nct, m_nct = nct_ext.extract(p_nct)
-        staged_lat_fy, m_lat_fy = lat_ext.extract_fy_profiles(p_lat_fy)
-
-        m_fdr.staged_sha256 = ArchiveChecksumManifest.write_csv_and_hash(
-            self.output_dir / "staged_feeder_15min_current.csv", self.FEEDER_FIELDS, staged_fdr
-        )
-        m_polls.staged_sha256 = ArchiveChecksumManifest.write_csv_and_hash(
-            self.output_dir / "staged_harmonic_polls.csv", self.POLL_FIELDS, staged_polls
-        )
-        m_lat_h.staged_sha256 = ArchiveChecksumManifest.write_csv_and_hash(
-            self.output_dir / "staged_lateral_hourly_current.csv", self.LATERAL_HIST_FIELDS, staged_lat_h
-        )
-        m_nct.staged_sha256 = ArchiveChecksumManifest.write_csv_and_hash(
-            self.output_dir / "staged_substation_neutral_ct.csv", self.NEUTRAL_CT_FIELDS, staged_nct
-        )
-        m_lat_fy.staged_sha256 = ArchiveChecksumManifest.write_csv_and_hash(
-            self.output_dir / "staged_lateral_fy_profiles.csv", self.LATERAL_FY_FIELDS, staged_lat_fy
+    def execute(self, input_dir: Path, output_dir: Path) -> Dict[str, Any]:
+        output_dir.mkdir(parents=True, exist_ok=True)
+        paths = self._verify_required_inputs(input_dir)
+        ctx = ConformationContext(
+            input_dir=input_dir,
+            output_dir=output_dir,
+            run_started_utc=f"{PIPELINE_BUILD_DATE}T08:00:00Z",
         )
 
-        checks = self.validator.validate_all(staged_fdr, staged_polls, staged_lat_h, staged_nct, staged_lat_fy)
-        all_passed = all(c.passed for c in checks)
+        self._log(f"[NK-ETL v{PIPELINE_VERSION}] Starting conformation from {input_dir}")
 
-        profiles = {
-            "feeder_15min_current_amps": TelemetrySummaryProfiler.summarize_numeric([float(r["avg_current_amps"]) for r in staged_fdr]),
-            "harmonic_current_amps": TelemetrySummaryProfiler.summarize_numeric([float(r["current_amps"]) for r in staged_polls]),
-            "lateral_hourly_current_amps": TelemetrySummaryProfiler.summarize_numeric([float(r["current_amps"]) for r in staged_lat_h]),
-            "substation_neutral_ct_amps": TelemetrySummaryProfiler.summarize_numeric([float(r["neutral_current_amps"]) for r in staged_nct]),
-            "fy_profile_counts": TelemetrySummaryProfiler.summarize_categorical(r["fiscal_year"] for r in staged_lat_fy),
-            "zones_in_feeders": TelemetrySummaryProfiler.summarize_categorical(r["zone_name"] for r in staged_fdr),
-        }
+        # Authoritative batch watermark seal before stream conformation
+        self._commit_watermark_epoch_seal(ctx)
 
-        manifest = {
-            "pipeline": PIPELINE_NAME,
-            "version": PIPELINE_VERSION,
-            "operating_timezone": OPERATING_TZ_NAME,
-            "as_of_cutoff_utc": AdelaideDstClockRealigner.format_utc(AS_OF_CUTOFF_UTC),
-            "legacy_tapes_detected": legacy_tapes,
-            "clock_realignment_stats": {
-                "iso_parsed": self.realigner.iso_parsed,
-                "dmy_parsed": self.realigner.dmy_parsed,
-                "sa_autumn_fold_windows": self.realigner.fold_events_seen,
+        # Stage 0: Reference loaders (ECB daily FX table + SQLite turbine registry)
+        self.ref_loader.load_ecb_fx(paths["ecb_fx_csv"], ctx)
+        registry, monthly_cond = self.ref_loader.load_unit_registry(paths["outage_sqlite"], ctx)
+        self._log(f"  [REF] Loaded {len(ctx.fx_table)} ECB FX dates and {len(registry)} registered turbine units")
+
+        # Stage 1: Nested SCADA tunnel dispatch envelopes -> daily station energy balance
+        station_rows = self.scada_conformer.conform(paths["scada_jsonl"], ctx)
+        _, sha_st = StagedOutputWriter.write_csv("station_daily", station_rows, output_dir)
+        ctx.counter("scada_tunnel_envelopes").sha256_output = sha_st
+
+        # Stage 2: Statnett NO5 hourly grid telemetry -> conformed hourly spine
+        statnett_rows = self.statnett_conformer.conform(paths["statnett_csv"], ctx)
+        _, sha_sn = StagedOutputWriter.write_csv("statnett_hourly", statnett_rows, output_dir)
+        ctx.counter("statnett_hourly_telemetry").sha256_output = sha_sn
+
+        # Stage 3: Nord Pool NO5 4-level settlement ledger -> conformed winter auction lots
+        auction_rows = self.auction_conformer.conform(paths["auctions_json"], ctx)
+        _, sha_au = StagedOutputWriter.write_csv("reserve_auctions", auction_rows, output_dir)
+        ctx.counter("nordpool_settlement_ledger").sha256_output = sha_au
+
+        # Stage 4: Nord Pool NO5 off-peak pumping prices -> conformed hourly NOK series
+        offpeak_rows = self.offpeak_conformer.conform(paths["offpeak_csv"], ctx)
+        _, sha_op = StagedOutputWriter.write_csv("offpeak_prices", offpeak_rows, output_dir)
+        ctx.counter("offpeak_pumping_prices").sha256_output = sha_op
+
+        # Stage 5: Governor NDJSON event streams + SQLite condition panel -> 24-unit panel
+        panel_rows = self.governor_conformer.conform(paths["governor_jsonl"], registry, monthly_cond, ctx)
+        _, sha_pn = StagedOutputWriter.write_csv("turbine_panel", panel_rows, output_dir)
+        ctx.counter("governor_turbine_panel").sha256_output = sha_pn
+
+        # Stage 6: Structural health checks V01..V06
+        checks = StructuralHealthAuditor.run_all(
+            station_rows, statnett_rows, auction_rows, offpeak_rows, panel_rows, ctx
+        )
+        passed_n = sum(1 for c in checks if c.passed)
+
+        # Compute summary control totals for operational audit trail
+        winter_op_prices = [float(r["pump_price_nok_mwh"]) for r in offpeak_rows if int(r["is_winter_offpeak"]) == 1]
+        report = {
+            "pipeline_version": PIPELINE_VERSION,
+            "facility_code": FACILITY_CODE,
+            "bidding_zone": BIDDING_ZONE,
+            "timezone": LOCAL_TIMEZONE_NAME,
+            "watermark_seal_token": ctx.policy.seal_token,
+            "clock_stats": {
+                "iso_parses": self.clock.iso_format_parses,
+                "norwegian_dot_parses": self.clock.dot_format_parses,
+                "oslo_dst_fold_events": self.clock.fold_events,
             },
-            "unit_conversions": dict(sorted(self.units.conversion_counts.items())),
-            "quarantine_summary": dict(sorted(self.quarantine.counts_by_reason.items())),
-            "streams": {
-                "feeder_15min_current": m_fdr.to_dict(),
-                "harmonic_polls": m_polls.to_dict(),
-                "lateral_hourly_current": m_lat_h.to_dict(),
-                "substation_neutral_ct": m_nct.to_dict(),
-                "lateral_fy_profiles": m_lat_fy.to_dict(),
+            "control_totals": {
+                "station_daily_rows": len(station_rows),
+                "station_total_pump_mwh": round(sum(float(r["e_pump_mwh"]) for r in station_rows), 4),
+                "station_total_net_out_mwh": round(sum(float(r["net_output_mwh"]) for r in station_rows), 4),
+                "statnett_hourly_rows": len(statnett_rows),
+                "auction_lot_rows": len(auction_rows),
+                "auction_unique_events": len({r["auction_id"] for r in auction_rows}),
+                "auction_mean_bid_nok_mwh": round(
+                    statistics.fmean(float(r["bid_nok_mwh"]) for r in auction_rows), 4
+                ) if auction_rows else 0.0,
+                "offpeak_hourly_rows": len(offpeak_rows),
+                "offpeak_winter_hours": len(winter_op_prices),
+                "offpeak_winter_mean_nok_mwh": round(
+                    statistics.fmean(winter_op_prices), 4
+                ) if winter_op_prices else 0.0,
+                "turbine_panel_rows": len(panel_rows),
+                "turbine_overhaul_events": sum(int(r["overhaul_decision_d"]) for r in panel_rows),
             },
-            "descriptive_profiles": profiles,
-            "validation_checks": [dataclasses.asdict(c) for c in checks],
-            "validation_passed": all_passed,
+            "stream_counters": {k: dataclasses.asdict(v) for k, v in ctx.counters.items()},
+            "health_checks": [dataclasses.asdict(c) for c in checks],
+            "health_summary": f"{passed_n}/{len(checks)} PASS",
         }
 
-        manifest_path = self.output_dir / "staging_reconciliation.json"
-        with manifest_path.open("w", encoding="utf-8") as mf:
-            json.dump(manifest, mf, indent=2, sort_keys=True)
-            mf.write("\n")
+        report_path = output_dir / STAGED_FILES["audit_report"]
+        with open(report_path, "w", encoding="utf-8", newline="\n") as fh:
+            json.dump(report, fh, indent=2, sort_keys=True)
+            fh.write("\n")
 
-        return manifest
+        for c in checks:
+            tag = "PASS" if c.passed else "FAIL"
+            self._log(f"  [{tag}] {c.check_id}: {c.title} ({c.observed})")
+        self._log(f"[NK-ETL v{PIPELINE_VERSION}] Complete: {report['health_summary']} -> {output_dir}")
+        return report
 
 
-def run_staging(input_dir: str | pathlib.Path, output_dir: str | pathlib.Path) -> Dict[str, Any]:
-    """Programmatic entry point for downstream energy-balance modeling scripts."""
-    pipe = TorrensEnergyBalancePipeline(pathlib.Path(input_dir), pathlib.Path(output_dir))
-    return pipe.run()
+# =============================================================================
+# 12. ARCHIVE EXTRACTION HELPER AND COMMAND-LINE ENTRY POINT
+# =============================================================================
+
+def _resolve_input_source(raw_input: str) -> Tuple[Path, Optional[Path]]:
+    """Accepts either an extracted archive directory or a raw .zip bundle."""
+    p = Path(raw_input).expanduser().resolve()
+    if p.is_dir():
+        return p, None
+    if p.is_file() and p.suffix.lower() == ".zip":
+        import tempfile
+        tmp_dir = Path(tempfile.mkdtemp(prefix="nk_scada_unzip_"))
+        with zipfile.ZipFile(p, "r") as zf:
+            zf.extractall(tmp_dir)
+        # Support either flat zip or single nested directory inside zip
+        if not (tmp_dir / RAW_FILES["ecb_fx_csv"]).is_file():
+            subdirs = [d for d in tmp_dir.iterdir() if d.is_dir()]
+            if len(subdirs) == 1 and (subdirs[0] / RAW_FILES["ecb_fx_csv"]).is_file():
+                return subdirs[0], tmp_dir
+        return tmp_dir, tmp_dir
+    raise FileNotFoundError(f"Input path is neither a directory nor a zip archive: {raw_input}")
 
 
 def _build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="torrens_energy_balance_etl.py",
-        description="Torrens Valley Energy Co-operative Ltd Operational Telemetry Conformation Pipeline (v4.0.0)",
+        prog="nordfjord_legacy_scada_etl.py",
+        description="Nordfjord Kraftsamband AS Storevatn PSH multi-stream conformation pipeline.",
     )
     parser.add_argument(
         "--input-dir",
-        type=pathlib.Path,
-        default=pathlib.Path("."),
-        help="Directory containing raw operational exports (CSV, NDJSON, SQLite).",
+        required=True,
+        help="Path to raw operational export directory or zip archive.",
     )
     parser.add_argument(
         "--output-dir",
-        type=pathlib.Path,
-        default=pathlib.Path("./staged"),
-        help="Destination directory for conformed UTC CSV extracts and reconciliation JSON.",
+        required=True,
+        help="Destination directory for conformed CSV tables and audit report.",
     )
     parser.add_argument(
         "--quiet",
         action="store_true",
-        help="Suppress tabular reconciliation printout on stdout.",
+        help="Suppress console progress lines; exit code still reflects check status.",
     )
     return parser
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
-    parser = _build_arg_parser()
-    args = parser.parse_args(argv)
-    manifest = run_staging(args.input_dir, args.output_dir)
-    if not args.quiet:
-        print(f"=== {PIPELINE_NAME} v{PIPELINE_VERSION} ({OPERATING_TZ_NAME}) ===")
-        for sname, sm in manifest["streams"].items():
-            print(
-                f"  {sname:24s}: raw={sm['raw_rows']:6d} -> staged={sm['staged_rows']:6d} "
-                f"(diag={sm['quarantined_diagnostic']}, dup={sm['superseded_duplicates']}, "
-                f"stale_bf={sm['stale_backfills_rejected']}, conv={sm['unit_conversions']}, "
-                f"wrap={sm['sequence_rollovers_unwrapped']})"
-            )
-        print(f"Validation checks: {sum(1 for c in manifest['validation_checks'] if c['passed'])}/{len(manifest['validation_checks'])} PASS")
-    return 0 if manifest["validation_passed"] else 2
+    args = _build_arg_parser().parse_args(argv)
+    import shutil
+    src_dir, cleanup_dir = _resolve_input_source(args.input_dir)
+    try:
+        pipeline = NordfjordConformationPipeline(quiet=args.quiet)
+        report = pipeline.execute(src_dir, Path(args.output_dir).expanduser().resolve())
+        all_passed = all(c["passed"] for c in report["health_checks"])
+        return 0 if all_passed else 2
+    finally:
+        if cleanup_dir is not None and cleanup_dir.exists():
+            shutil.rmtree(cleanup_dir, ignore_errors=True)
 
 
 if __name__ == "__main__":
@@ -1487,14 +1508,14 @@ if __name__ == "__main__":
 '''
 
 
+def render_etl_source() -> str:
+    """Return the complete pure-stdlib source for nordfjord_legacy_scada_etl.py."""
+    return ETL_PART_1.lstrip("\n") + "\n" + ETL_PART_2.lstrip("\n")
+
+
 def write_etl_script(target_path: str) -> int:
-    """Write torrens_energy_balance_etl.py and return its line count."""
-    text = ETL_SCRIPT.lstrip("\n")
+    """Write nordfjord_legacy_scada_etl.py and return its line count."""
+    src = render_etl_source()
     with open(target_path, "w", encoding="utf-8", newline="\n") as fh:
-        fh.write(text)
-    return text.count("\n")
-
-
-if __name__ == "__main__":
-    lines = ETL_SCRIPT.lstrip("\n").count("\n")
-    print(f"ETL template length: {lines} lines")
+        fh.write(src)
+    return len(src.splitlines())

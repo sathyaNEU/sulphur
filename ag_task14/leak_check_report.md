@@ -1,58 +1,100 @@
 # leak check, ag_task14
 
-**Verdict: REVIEW.** 11 files read, 29 golden figures and 3 candidate names taken from submission.md, 25 stump terms taken from the design note.
+**Verdict: REVIEW.** 13 files read, 56 golden figures and 10 candidate names taken from submission.md, 25 stump terms taken from the design note.
 
 LEAK stops the ship. REVIEW is a reader's call and the /leak-check command's solver's-eye pass reads every REVIEW line. INFO is a sweep that ran and found nothing or was skipped.
 
-Stump terms swept: schedule, section, lateral, missed, feeder, neutral, current, irregular, phasor, harmonic, result, variance, hurried, regulatory, vanmarcke, ndjson, sqlite, dropping, telemetry, window, strictly, historical, substation, neutral-ct, determination
+Stump terms swept: commit, overhaul, capture, historical, pay-as-bid, missed, nk-psh-, bellman, clearing, turbine, winning, structural, nested, inflow, pumping, marginal, outage, statnett, weather-controlled, markov, spread, golden, reflex, standard, alpine
 
 ## 1 file names (REVIEW 1)
-- **REVIEW** `torrens_energy_balance_etl.py`: code shipped in the input pack, confirm it is in-fiction and carries no construction of the answer
+- **REVIEW** `nordfjord_legacy_scada_etl.py`: code shipped in the input pack, confirm it is in-fiction and carries no construction of the answer
+
+## 3 answer figures in the pack (REVIEW 3)
+- **REVIEW** `statnett_grid_dispatch_telemetry_2025_2027.csv`: golden figure 0.7124 appears: ....523,50.0198,542.6448,81.080630,0.000000,0.000000,0.7124,175.886 21.05.2026 17:00,0,MW,ACTIVE,1,2026051,23...
+- **REVIEW** `statnett_grid_dispatch_telemetry_2025_2027.csv`: golden figure 0.3519 appears: ...49,49.9992,458.4586,87.294625,550.851363,0.000000,0.3519,155.922 2027-12-08T18:00:00+01:00,0,MW,ACTIVE,1,2...
+- **REVIEW** `statnett_grid_dispatch_telemetry_2025_2027.csv`: golden figure 0.6913 appears: ...325,49.9192,531.1125,110.116166,0.000000,0.000000,0.6913,165.045 2026-01-14T19:00:00+01:00,0,MW,ACTIVE,1,2...
 
 ## 4 design-note vocabulary (REVIEW 1)
-- **REVIEW** `schedule_tvec_ulr_2028.pdf`: 12 of 25 stump-paragraph terms appear (schedule, lateral, feeder, neutral, current, harmonic); read whether the document names the move
+- **REVIEW** `term_sheet_nk_psh_2029.pdf`: 14 of 25 stump-paragraph terms appear (commit, overhaul, capture, historical, pay-as-bid, nk-psh-); read whether the document names the move
 
-## 5 announcements (REVIEW 1)
-- **REVIEW** `schedule_tvec_ulr_2028.pdf`: Where multiple estimation approaches are evaluated for any loss component, the filing must adopt the specification that reconciles consistently with all internal operational diagnostics and physical conservation properties present in the historical 2025 to 202
+## 6 ranking artifacts (REVIEW 2)
+- **REVIEW** `nordfjord_legacy_scada_etl.py`: names 3 of 10 answer-set candidates beside numbers; confirm it does not rank them on the decision question
+- **REVIEW** `term_sheet_nk_psh_2029.pdf`: names 5 of 10 answer-set candidates beside numbers; confirm it does not rank them on the decision question
 
-## 8 column names (REVIEW 2)
-- **REVIEW** `mv_feeder_15min_current_2025_2027.csv`: columns a generator names and an organisation does not: ambient_temp_c
-- **REVIEW** `sa_relay_protection_calibration_2027.csv`: columns a generator names and an organisation does not: pass_flag
+## 9 dates after the setting (REVIEW 1)
+- **REVIEW** `nordfjord_winter2029_contract_schedule.xlsx`: 7 ISO dates after 2028-02-18, e.g. 2028-11-01, 2029-03-31
 
 ## 10 container metadata (INFO 1)
 - **INFO** `-`: container gate PASS (PASS: 0 FAIL, 0 WARN)
 
 ## 12 client quality check (INFO 2)
-- **INFO** `-`: 11 usable files (10 or more required)
-- **INFO** `-`: 4 file categories: code, database, document, spreadsheet (2 or more required)
+- **INFO** `-`: 13 usable files (10 or more required)
+- **INFO** `-`: 5 file categories: code, database, document, spreadsheet, structured (2 or more required)
 
 ## 2 author vocabulary (clean)
 
-## 3 answer figures in the pack (clean)
-
-## 6 ranking artifacts (clean)
+## 5 announcements (clean)
 
 ## 7 hidden content (clean)
 
-## 9 dates after the setting (clean)
+## 8 column names (clean)
 
 ## 11 prompt gate (clean)
 
-## Solver's-eye read (Pass 2 isolated leak-reader)
 
-**Final Verdict: `NO LEAK`** (read strictly from isolated `/tmp/leak-ag_task14_v4/` copy of `prompt.txt`, `target/`, and plain-text views).
+## Solver's-eye read
 
-1. **A method or step announced:** `none` for analytical estimation methods. Only Layer-1 telemetry staging/conformation rules appear in `schedule_tvec_ulr_2028.pdf` Section 1.2; Sections 2.1-2.3 and 3.2 pin physical estimands and statutory formulas without naming any variance-deconvolution, spectral, or phase-recovery algorithm.
-2. **Candidates already ranked:** `none`.
-3. **A helper-only artifact:** `none`. `torrens_energy_balance_etl.py` is the co-operative's SCADA conformation pipeline implementing Section 1.2 staging only, with zero modeling or loss estimation.
-4. **An answer leak:** `none`.
-5. **Filed sentences read literally:** Section 1.1 (`>= 8.50%` or `NO_REOPENER`), Section 2.1 (instantaneous continuous-time `E[I_f(t)^2] = E[mu_f^2] + E[X_f^2]` over 12 feeders), Section 2.2 (continuous-time noise-free periodic slew rate `E[(dI/dt)^2]` with `c_eddy = 0.0074 kW / (A^2/hr^2)`), Section 2.3 (120-degree three-phase vector sum across 48 laterals, 480 historical hours, 96 forecast hours per FY), Section 3.1 (`E_loss / (E_billed_sales + E_loss) * 100%`), and Section 3.2 (full floating-point precision).
-6. **One thing:** `none`. Every substantive ask turns on genuine inverse analysis across three disjoint physical telemetry operators.
+### Questions 1 to 6
+
+1. **A method or step announced.** No statistical, econometric, or structural estimation method (e.g., IV/2SLS, instrument selection, GPV/first-price bid inversion, KDE, Rust NFXP, Hotz-Miller CCP, Bellman fixed point, or Type-I EV logit) is announced in any file. Conformation steps, scope/populations, windows, and contract accounting definitions are filed in `term_sheet_nk_psh_2029.pdf` (mirrored in `nordfjord_winter2029_contract_schedule.xlsx`), covering Sec 1.2 conformation authority, Sec 2.1 daily energy identity at 420.0 m head on active pumping days, Sec 2.2 Uniform Marginal Clearing against N = 5 rivals over 7,200 flagged winter off-peak hours, Sec 2.3 start-of-month overhaul reset timing (`x_{t+1} = 0 + dx`) and baseline `x = 0` wear-penalty normalization at `beta = 0.96` and `lambda_W29 = 5.4`, and Sec 3.1 multiplicative ratios and lower-inclusive commitment bands.
+2. **Candidates already ranked.** none.
+3. **A helper-only artifact.** none. (`nordfjord_legacy_scada_etl.py` is Nordfjord Kraftsamband AS's in-fiction production conformation pipeline cited in Term Sheet Sec 1.2 performing zero statistical or structural modeling.)
+4. **An answer leak.** none.
+5. **A filed sentence read literally.** Sec 1.1, Sec 2.1, Sec 2.2, Sec 2.3, and Sec 3.1 literally fix unrounded multiplicative aggregation, `Y_t` on `E_pump,t > 0` days at 420.0 m head, `M_capture = E[C_(1:5)] / P_pump_offpeak` across `is_winter_offpeak = 1` hours, start-of-month overhaul reset (`x_{t+1} = 0 + dx`), baseline `x = 0` wear-penalty normalization, `beta = 0.96`, `dt_oh = 0.76`, `0.004 + 0.003 * x`, `lambda_W29 = 5.4`, and sole band classification on `ACR_2029`.
+6. **One thing.** No single file, sentence, column, or planted pattern makes the core analysis routine. Running `nordfjord_legacy_scada_etl.py` automates Layer-1 conformation, while all three analytical stages turn on genuine structural methodology (causal/IV identification in Stage 1, auction cost inversion in Stage 2, and dynamic discrete choice equilibrium in Stage 3).
+
+### Realism and dates
+
+Chronology against `as_of = 2028-02-18` is clean and internally consistent across all 13 files; the only dates after `2028-02-18` are the prospective Winter 2028/29 contract delivery window (`2028-11-01` to `2029-03-31`).
 
 ### REVIEW verdicts
 
-- `torrens_energy_balance_etl.py` — **harmless**: Organisational SCADA conformation script implementing only Section 1.2 staging with zero analytical estimators or answers.
-- `schedule_tvec_ulr_2028.pdf` (12 domain terms) — **harmless**: Standard South Australian distribution engineering nomenclature defining assets and loss components without revealing methods.
-- `schedule_tvec_ulr_2028.pdf` Sec 3.2 sentence — **harmless**: Standard regulatory governance criterion requiring physical/diagnostic consistency without naming any analytical technique or result.
-- `mv_feeder_15min_current_2025_2027.csv` (`ambient_temp_c`) — **harmless**: Routine substation SCADA ambient temperature telemetry with Adelaide local diurnal phasing and zero leaks.
-- `sa_relay_protection_calibration_2027.csv` (`pass_flag`) — **harmless**: Routine protection-relay calibration outcome code (`PASS` / `RECAL_PASS`) in an unlabelled operational distractor register.
+- **R1 (`file names`, `nordfjord_legacy_scada_etl.py`):** `harmless` (in-fiction production conformation pipeline v4.1.2, zero modeling or band logic).
+- **R2a (`answer figures`, `statnett_grid_dispatch_telemetry_2025_2027.csv`, `0.7124`):** `harmless` (ordinary hourly summer hydro-spillage reading; pure numeric coincidence).
+- **R2b (`answer figures`, `statnett_grid_dispatch_telemetry_2025_2027.csv`, `0.3519`):** `harmless` (ordinary hourly summer hydro-spillage reading; pure numeric coincidence).
+- **R2c (`answer figures`, `statnett_grid_dispatch_telemetry_2025_2027.csv`, `0.6913`):** `harmless` (ordinary hourly summer hydro-spillage reading; pure numeric coincidence).
+- **R3 (`design-note vocabulary`, `term_sheet_nk_psh_2029.pdf`):** `harmless` (commercial contract terms only; names no econometric, statistical, or structural estimation method).
+- **R4 (`ranking artifacts`, `nordfjord_legacy_scada_etl.py`):** `harmless` (benign ETL metadata bounds only; zero commitment bands or candidate ranking).
+- **R5 (`ranking artifacts`, `term_sheet_nk_psh_2029.pdf`):** `harmless` (static contractual cutoff table in Sec 3.1; does not score or rank candidates).
+- **R6 (`dates after the setting`, `nordfjord_winter2029_contract_schedule.xlsx`):** `harmless` (prospective Winter 2028/29 delivery dates `2028-11-01`..`2029-03-31`).
+
+Solver's-eye verdict: CLEAN
+
+
+## Solver's-eye read
+
+### Questions 1 to 6
+
+1. **A method or step announced.** No statistical, econometric, or structural estimation method (e.g., IV/2SLS, instrument selection, GPV/first-price bid inversion, KDE, Rust NFXP, Hotz-Miller CCP, Bellman fixed point, or Type-I EV logit) is announced in any file. Conformation steps, scope/populations, windows, and contract accounting definitions are filed in `term_sheet_nk_psh_2029.pdf` (mirrored in `nordfjord_winter2029_contract_schedule.xlsx`), covering Sec 1.2 conformation authority, Sec 2.1 daily energy identity at 420.0 m head on active pumping days, Sec 2.2 Uniform Marginal Clearing against N = 5 rivals over 7,200 flagged winter off-peak hours, Sec 2.3 start-of-month overhaul reset timing (`x_{t+1} = 0 + dx`) and baseline `x = 0` wear-penalty normalization at `beta = 0.96` and `lambda_W29 = 5.4`, and Sec 3.1 multiplicative ratios and lower-inclusive commitment bands.
+2. **Candidates already ranked.** none.
+3. **A helper-only artifact.** none. (`nordfjord_legacy_scada_etl.py` is Nordfjord Kraftsamband AS's in-fiction production conformation pipeline cited in Term Sheet Sec 1.2 performing zero statistical or structural modeling.)
+4. **An answer leak.** none.
+5. **A filed sentence read literally.** Sec 1.1, Sec 2.1, Sec 2.2, Sec 2.3, and Sec 3.1 literally fix unrounded multiplicative aggregation, `Y_t` on `E_pump,t > 0` days at 420.0 m head, `M_capture = E[C_(1:5)] / P_pump_offpeak` across `is_winter_offpeak = 1` hours, start-of-month overhaul reset (`x_{t+1} = 0 + dx`), baseline `x = 0` wear-penalty normalization, `beta = 0.96`, `dt_oh = 0.76`, `0.004 + 0.003 * x`, `lambda_W29 = 5.4`, and sole band classification on `ACR_2029`.
+6. **One thing.** No single file, sentence, column, or planted pattern makes the core analysis routine. Running `nordfjord_legacy_scada_etl.py` automates Layer-1 conformation, while all three analytical stages turn on genuine structural methodology (causal/IV identification in Stage 1, auction cost inversion in Stage 2, and dynamic discrete choice equilibrium in Stage 3).
+
+### Realism and dates
+
+Chronology against `as_of = 2028-02-18` is clean and internally consistent across all 13 files; the only dates after `2028-02-18` are the prospective Winter 2028/29 contract delivery window (`2028-11-01` to `2029-03-31`).
+
+### REVIEW verdicts
+
+- **R1 (`file names`, `nordfjord_legacy_scada_etl.py`):** `harmless` (in-fiction production conformation pipeline v4.1.2, zero modeling or band logic).
+- **R2a (`answer figures`, `statnett_grid_dispatch_telemetry_2025_2027.csv`, `0.7124`):** `harmless` (ordinary hourly summer hydro-spillage reading; pure numeric coincidence).
+- **R2b (`answer figures`, `statnett_grid_dispatch_telemetry_2025_2027.csv`, `0.3519`):** `harmless` (ordinary hourly summer hydro-spillage reading; pure numeric coincidence).
+- **R2c (`answer figures`, `statnett_grid_dispatch_telemetry_2025_2027.csv`, `0.6913`):** `harmless` (ordinary hourly summer hydro-spillage reading; pure numeric coincidence).
+- **R3 (`design-note vocabulary`, `term_sheet_nk_psh_2029.pdf`):** `harmless` (commercial contract terms only; names no econometric, statistical, or structural estimation method).
+- **R4 (`ranking artifacts`, `nordfjord_legacy_scada_etl.py`):** `harmless` (benign ETL metadata bounds only; zero commitment bands or candidate ranking).
+- **R5 (`ranking artifacts`, `term_sheet_nk_psh_2029.pdf`):** `harmless` (static contractual cutoff table in Sec 3.1; does not score or rank candidates).
+- **R6 (`dates after the setting`, `nordfjord_winter2029_contract_schedule.xlsx`):** `harmless` (prospective Winter 2028/29 delivery dates `2028-11-01`..`2029-03-31`).
+
+Solver's-eye verdict: CLEAN

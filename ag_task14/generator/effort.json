@@ -2,17 +2,17 @@
   "rubric": "v6",
   "steps": {
     "S1": {
-      "title": "MV feeder conductor Joule heating loss (FY2028-FY2031)",
+      "title": "Hydraulic round-trip conversion efficiency and alpine inflow balance",
       "hard": true,
       "share": 25.0
     },
     "S2": {
-      "title": "Frequency-dependent harmonic eddy-current loss (FY2028-FY2031)",
+      "title": "Winter 2028/29 Uniform Marginal Clearing price and capture ratio",
       "hard": true,
       "share": 25.0
     },
     "S3": {
-      "title": "Three-phase neutral-return conductor loss (FY2028-FY2031)",
+      "title": "Winter 2028/29 firm turbine availability and preventive overhaul equilibrium",
       "hard": true,
       "share": 25.0
     }
@@ -20,193 +20,100 @@
   "results": [
     {
       "id": "R1",
-      "name": "Conformed telemetry spine",
+      "name": "Conformed multi-stream operating tables",
       "graded_as": "Instruction following",
-      "figure": "R1_staged_counts",
+      "figure": "etl_station_daily_rows",
       "depends": [],
-      "golden": {
-        "feeder_15min_current": 72000,
-        "harmonic_polls": 8400,
-        "lateral_hourly_current": 23040,
-        "substation_neutral_ct": 480,
-        "lateral_fy_profiles": 18432
-      },
+      "golden": 1080,
+      "band": [
+        1080,
+        1080
+      ],
       "passes": {
         "quick": {
-          "feeder_15min_current": 74451,
-          "harmonic_polls": 9044,
-          "lateral_hourly_current": 24451,
-          "substation_neutral_ct": 614,
-          "lateral_fy_profiles": 19471
+          "value": 2160,
+          "grade": "missed",
+          "why": "Unconformed read double-counts parent collector envelopes"
         },
-        "careful": {
-          "feeder_15min_current": 72000,
-          "harmonic_polls": 8400,
-          "lateral_hourly_current": 23040,
-          "substation_neutral_ct": 480,
-          "lateral_fy_profiles": 18432
-        },
-        "thorough": {
-          "feeder_15min_current": 72000,
-          "harmonic_polls": 8400,
-          "lateral_hourly_current": 23040,
-          "substation_neutral_ct": 480,
-          "lateral_fy_profiles": 18432
-        }
+        "careful": 1080,
+        "thorough": 1080
       }
     },
     {
       "id": "R2",
-      "name": "MV feeder Vanmarcke OU conductor loss",
-      "graded_as": "Step 1 result",
+      "name": "Hydraulic round-trip efficiency eta_rt",
       "step": "S1",
-      "figure": "R2_step1_table",
+      "graded_as": "Step 1 result",
+      "figure": "s1_eta_rt",
       "depends": [
         "R1"
       ],
       "precedent": [
-        "L08"
+        "L114"
       ],
-      "golden": {
-        "tau_ou_min": 9.98,
-        "econd_fy2029_gwh": 73.87,
-        "econd_fy2031_gwh": 106.88
-      },
-      "bands": {
-        "tau_ou_min": [
-          9.479885,
-          10.487708
-        ],
-        "econd_fy2029_gwh": [
-          71.28216,
-          76.452886
-        ],
-        "econd_fy2031_gwh": [
-          103.13862,
-          110.620178
-        ]
-      },
+      "golden": 0.73821,
+      "band": [
+        0.712373,
+        0.764048
+      ],
       "passes": {
-        "quick": {
-          "tau_ou_min": 60.0,
-          "econd_fy2029_gwh": 26.87,
-          "econd_fy2031_gwh": 37.08
-        },
-        "careful": {
-          "tau_ou_min": 15.0,
-          "econd_fy2029_gwh": 50.51,
-          "econd_fy2031_gwh": 72.19
-        },
-        "thorough": {
-          "tau_ou_min": 9.98,
-          "econd_fy2029_gwh": 73.87,
-          "econd_fy2031_gwh": 106.88
-        }
+        "quick": 1.053468,
+        "careful": 0.880011,
+        "thorough": 0.73821
       }
     },
     {
       "id": "R3",
-      "name": "Irregular SCADA sub-Nyquist eddy loss",
-      "graded_as": "Step 2 result",
+      "name": "Uniform Marginal Clearing capture ratio M_capture",
       "step": "S2",
-      "figure": "R3_step2_table",
+      "graded_as": "Step 2 result",
+      "figure": "s2_m_capture",
       "depends": [
         "R1"
       ],
       "precedent": [
-        "L151"
+        "L151",
+        "L09"
       ],
-      "golden": {
-        "slew_ms_a2hr2": 47829.3,
-        "eeddy_fy2030_gwh": 64.83,
-        "eeddy_fy2031_gwh": 66.81
-      },
-      "bands": {
-        "slew_ms_a2hr2": [
-          46155.255625,
-          49503.305256
-        ],
-        "eeddy_fy2030_gwh": [
-          62.558467,
-          67.096386
-        ],
-        "eeddy_fy2031_gwh": [
-          64.468539,
-          69.145013
-        ]
-      },
+      "golden": 2.044659,
+      "band": [
+        1.973096,
+        2.116222
+      ],
       "passes": {
-        "quick": {
-          "slew_ms_a2hr2": 519.5,
-          "eeddy_fy2030_gwh": 0.7,
-          "eeddy_fy2031_gwh": 0.73
-        },
-        "careful": {
-          "slew_ms_a2hr2": 1110.9,
-          "eeddy_fy2030_gwh": 1.51,
-          "eeddy_fy2031_gwh": 1.55
-        },
-        "thorough": {
-          "slew_ms_a2hr2": 47829.3,
-          "eeddy_fy2030_gwh": 64.83,
-          "eeddy_fy2031_gwh": 66.81
-        }
+        "quick": 2.840157,
+        "careful": 2.590374,
+        "thorough": 2.044659
       }
     },
     {
       "id": "R4",
-      "name": "Blind 3-phase phasor neutral-return loss",
-      "graded_as": "Step 3 result",
+      "name": "Winter 2028/29 firm turbine availability A_firm",
       "step": "S3",
-      "figure": "R4_step3_table",
+      "graded_as": "Step 3 result",
+      "figure": "s3_a_firm",
       "depends": [
         "R1"
       ],
       "precedent": [
-        "L28"
+        "N25"
       ],
-      "golden": {
-        "mean_in2_fy2031_a2": 84050.0,
-        "eneutral_fy2029_gwh": 34.27,
-        "eneutral_fy2031_gwh": 145.78
-      },
-      "bands": {
-        "mean_in2_fy2031_a2": [
-          81107.879296,
-          86991.352405
-        ],
-        "eneutral_fy2029_gwh": [
-          33.07227,
-          35.471295
-        ],
-        "eneutral_fy2031_gwh": [
-          140.679994,
-          150.884761
-        ]
-      },
+      "golden": 0.716329,
+      "band": [
+        0.691258,
+        0.741401
+      ],
       "passes": {
-        "quick": {
-          "mean_in2_fy2031_a2": 6872.0,
-          "eneutral_fy2029_gwh": 8.16,
-          "eneutral_fy2031_gwh": 11.92
-        },
-        "careful": {
-          "mean_in2_fy2031_a2": 7329.0,
-          "eneutral_fy2029_gwh": 9.45,
-          "eneutral_fy2031_gwh": 12.71
-        },
-        "thorough": {
-          "mean_in2_fy2031_a2": 84050.0,
-          "eneutral_fy2029_gwh": 34.27,
-          "eneutral_fy2031_gwh": 145.78
-        }
+        "quick": 0.902095,
+        "careful": 0.848787,
+        "thorough": 0.716329
       }
     },
     {
       "id": "R5",
-      "name": "Statutory ULR reopener trigger year",
+      "name": "Winter 2028/29 bilateral peak-shaving commitment band",
       "graded_as": "Recommendation",
-      "figure": "R5_trigger_year",
+      "figure": "commitment_band",
       "depends": [
         "R2",
         "R3",
@@ -215,29 +122,29 @@
       "precedent": [
         "L11"
       ],
-      "golden": "FY2029",
+      "golden": "COMMIT_REDUCED",
       "passes": {
-        "quick": "NO_REOPENER",
-        "careful": "NO_REOPENER",
-        "thorough": "FY2029"
+        "quick": "COMMIT_FULL",
+        "careful": "COMMIT_FULL",
+        "thorough": "COMMIT_REDUCED"
       }
     }
   ],
   "hints": [
     {
-      "sentence": "15-minute SCADA integrating-meter block averages attenuate instantaneous Ornstein-Uhlenbeck current variance by the Vanmarcke factor gamma(Delta/tau)",
+      "sentence": "Isolate hydraulic round-trip efficiency from simultaneous alpine inflow via HVDC interconnector derates",
       "rescues": [
         "R2"
       ]
     },
     {
-      "sentence": "Irregular SCADA current polls contain narrowband oscillations above 0.50 cyc/hr requiring Lomb-Scargle unfolding",
+      "sentence": "Invert Pay-As-Bid shading across bidder counts to recover underlying thermal marginal costs for Uniform Marginal Clearing",
       "rescues": [
         "R3"
       ]
     },
     {
-      "sentence": "Unlabelled 48-lateral currents combine as 120-degree complex phasors into substation neutral-CT I_N^2 requiring continuous rank-2 matrix sensing",
+      "sentence": "Re-optimize forward-looking preventive overhaul policy under Winter 2028/29 wear and outage penalties",
       "rescues": [
         "R4"
       ]
@@ -245,50 +152,153 @@
   ],
   "routes": [
     {
-      "name": "Golden (Vanmarcke OU MLE + Lomb-Scargle + Rank-2 3-Phase Sensing)",
-      "answer": "FY2029",
+      "name": "Golden (2SLS + GPV LogKDE + Rust Logit NFXP)",
+      "answer": "COMMIT_REDUCED",
       "golden": true
     },
     {
-      "name": "Drop S1 (Direct 15-min interval squaring)",
-      "answer": "FY2030"
+      "name": "Rigorous standard (Weather OLS + N=5 B_(1:5) + High-head fixed-policy Markov)",
+      "answer": "COMMIT_FULL"
     },
     {
-      "name": "Drop S2 (Cubic spline eddy derivative)",
-      "answer": "FY2031"
+      "name": "Calibrated shortcuts (Dry-winter OLS + 1/N linear + Wear-speed logit)",
+      "answer": "COMMIT_FULL"
     },
     {
-      "name": "Drop S3 (Diagonal I_m + I_m^2 OLS)",
-      "answer": "NO_REOPENER"
+      "name": "Cutoff shortcuts (Dry-winter OLS + N=5 B_(1:5) + High-head Markov)",
+      "answer": "COMMIT_FULL"
     },
     {
-      "name": "Rigorous standard (all three standard shortcuts)",
-      "answer": "NO_REOPENER"
+      "name": "Over-corrected / Myopic (Over-corrected S1/S2 + beta=0 myopic S3)",
+      "answer": "DECLINE_MERCHANT"
+    },
+    {
+      "name": "Quick direct (Raw bus ratio + Pooled PAB win + Historical availability)",
+      "answer": "COMMIT_FULL"
     }
   ],
+  "forcing": {
+    "kind": "set",
+    "golden_family": [
+      {
+        "name": "2SLS + LogKDE GPV + Logit NFXP (Golden)",
+        "answer": "COMMIT_REDUCED"
+      },
+      {
+        "name": "LIML + Silverman GPV + Probit DDC",
+        "answer": "COMMIT_REDUCED"
+      },
+      {
+        "name": "Fuller-1 + Epanechnikov GPV + Hotz-Miller CCP",
+        "answer": "COMMIT_REDUCED"
+      },
+      {
+        "name": "2-Step GMM + Bid-Weighted GPV + Beta-0.95 NFXP",
+        "answer": "COMMIT_REDUCED"
+      },
+      {
+        "name": "2SRI Control Function + LogNormal GPV + Empirical-P NFXP",
+        "answer": "COMMIT_REDUCED"
+      },
+      {
+        "name": "No-Weather 2SLS + Gamma GPV + Min-Distance Bellman",
+        "answer": "COMMIT_REDUCED"
+      }
+    ],
+    "shortcuts": [
+      {
+        "name": "Rigorous standard (OLS + N=5 PAB + Fixed-policy Markov)",
+        "answer": "COMMIT_FULL"
+      },
+      {
+        "name": "Calibrated shortcuts",
+        "answer": "COMMIT_FULL"
+      },
+      {
+        "name": "Direct historical averages",
+        "answer": "COMMIT_FULL"
+      },
+      {
+        "name": "Myopic Step 3 overhaul scaling",
+        "answer": "DECLINE_MERCHANT"
+      },
+      {
+        "name": "Over-corrected all stages",
+        "answer": "DECLINE_MERCHANT"
+      }
+    ],
+    "perturbations": [
+      {
+        "input": "eta_rt +3.5%",
+        "answer": "COMMIT_REDUCED"
+      },
+      {
+        "input": "eta_rt -3.5%",
+        "answer": "COMMIT_REDUCED"
+      },
+      {
+        "input": "M_capture +3.5%",
+        "answer": "COMMIT_REDUCED"
+      },
+      {
+        "input": "M_capture -3.5%",
+        "answer": "COMMIT_REDUCED"
+      },
+      {
+        "input": "A_firm +3.5%",
+        "answer": "COMMIT_REDUCED"
+      },
+      {
+        "input": "A_firm -3.5%",
+        "answer": "COMMIT_REDUCED"
+      }
+    ]
+  },
   "factorial": {
-    "profile": "each",
-    "golden_answer": "FY2029",
+    "golden_answer": "COMMIT_REDUCED",
     "reflex_route": {
-      "answer": "NO_REOPENER"
+      "answer": "COMMIT_FULL"
     },
+    "pairs": [
+      {
+        "steps": [
+          "S1",
+          "S2"
+        ],
+        "answer": "COMMIT_FULL"
+      },
+      {
+        "steps": [
+          "S1",
+          "S3"
+        ],
+        "answer": "COMMIT_FULL"
+      },
+      {
+        "steps": [
+          "S2",
+          "S3"
+        ],
+        "answer": "COMMIT_FULL"
+      }
+    ],
     "judgments": [
       {
         "id": "J1",
-        "name": "Continuous-time Vanmarcke OU boxcar deconvolution of 15-min integrating meters",
+        "name": "Overidentified HVDC 2SLS/GMM for eta_rt",
         "kind": "stump",
         "step": "S1",
         "precedent": [
-          "L08"
+          "L114"
         ],
         "dropped": {
-          "answer": "FY2030",
+          "answer": "COMMIT_FULL",
           "results_moved": [
             "R2"
           ]
         },
         "alone": {
-          "answer": "NO_REOPENER",
+          "answer": "COMMIT_FULL",
           "results_rescued": [
             "R2"
           ]
@@ -296,20 +306,21 @@
       },
       {
         "id": "J2",
-        "name": "Sub-Nyquist non-uniform Lomb-Scargle slew-rate unfolding",
+        "name": "Nonparametric GPV Pay-As-Bid cost inversion for M_capture",
         "kind": "stump",
         "step": "S2",
         "precedent": [
-          "L151"
+          "L151",
+          "L09"
         ],
         "dropped": {
-          "answer": "FY2031",
+          "answer": "COMMIT_FULL",
           "results_moved": [
             "R3"
           ]
         },
         "alone": {
-          "answer": "NO_REOPENER",
+          "answer": "COMMIT_FULL",
           "results_rescued": [
             "R3"
           ]
@@ -317,107 +328,33 @@
       },
       {
         "id": "J3",
-        "name": "Blind rank-2 complex 3-phase phasor matrix sensing from scalar neutral CT",
+        "name": "Structural Bellman NFXP/CCP equilibrium for A_firm",
         "kind": "stump",
         "step": "S3",
         "precedent": [
-          "L28"
+          "N25"
         ],
         "dropped": {
-          "answer": "NO_REOPENER",
+          "answer": "COMMIT_FULL",
           "results_moved": [
             "R4"
           ]
         },
         "alone": {
-          "answer": "NO_REOPENER",
+          "answer": "COMMIT_FULL",
           "results_rescued": [
             "R4"
           ]
         }
-      }
-    ]
-  },
-  "forcing": {
-    "kind": "numeric",
-    "line": 8.5,
-    "golden_side": "above",
-    "golden_family": [
-      {
-        "name": "Golden (OU ARMA(1,1) MLE + LS-OLS + BM 3-Phase)",
-        "value": 9.0201
       },
       {
-        "name": "Whittle OU + Huber LS + Amplitude Wirtinger",
-        "value": 9.0191
-      },
-      {
-        "name": "Lag-1 MoM OU + CLEAN + Huber Amplitude",
-        "value": 9.0073
-      },
-      {
-        "name": "Lag-2/Lag-1 OU + Hann NUDFT + Unit-Reg BM",
-        "value": 8.9704
-      },
-      {
-        "name": "Multi-Scale Vanmarcke NLS + Joint NLS + Continuous BM",
-        "value": 8.9969
-      },
-      {
-        "name": "Per-Feeder OU + 2-yr LS + 360h Split BM",
-        "value": 9.0095
-      }
-    ],
-    "shortcuts": [
-      {
-        "name": "Drop S1 (Direct 15-min interval squaring)",
-        "value": 7.8754
-      },
-      {
-        "name": "Drop S2 (30-min cubic-spline eddy derivative)",
-        "value": 6.9209
-      },
-      {
-        "name": "Drop S3 (Diagonal I_m + I_m^2 OLS)",
-        "value": 7.8027
-      },
-      {
-        "name": "Rigorous standard (all three shortcuts)",
-        "value": 4.4145
-      },
-      {
-        "name": "Hurried quick (60m rollup + 1-hr FFT + proportional sum I^2)",
-        "value": 3.034
-      },
-      {
-        "name": "One-fact partial (15m/30m linear + short-gap FD + deg-2 CV Ridge)",
-        "value": 5.9838
-      }
-    ],
-    "perturbations": [
-      {
-        "input": "Step 1 Vanmarcke OU lower variant bound",
-        "value": 8.9742
-      },
-      {
-        "input": "Step 1 Vanmarcke OU upper variant bound",
-        "value": 9.0201
-      },
-      {
-        "input": "Step 2 slew rate lower variant bound",
-        "value": 9.0136
-      },
-      {
-        "input": "Step 2 slew rate upper variant bound",
-        "value": 9.0201
-      },
-      {
-        "input": "Step 3 neutral-return lower variant bound",
-        "value": 9.0172
-      },
-      {
-        "input": "Step 3 neutral-return upper variant bound",
-        "value": 9.0201
+        "id": "J4",
+        "name": "Multi-stream nested JSON/FX/DST ETL conformation",
+        "kind": "reflex",
+        "precedent": [
+          "R209",
+          "R211"
+        ]
       }
     ]
   }

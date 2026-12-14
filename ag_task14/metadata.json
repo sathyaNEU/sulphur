@@ -1,96 +1,180 @@
 {
-  "task": "ag_task14",
-  "organisation": "Torrens Valley Energy Co-operative Ltd",
-  "as_of": "2028-02-14",
-  "decision": "Earliest fiscal year in FY2028 to FY2031 breaching the 8.50 percent Unrecovered Distribution Loss Ratio reopener ceiling",
-  "deliverables": [
-    "torrens_fy2028_ulr_reopener_model.xlsx",
-    "torrens_fy2028_ulr_regulatory_brief.pptx",
-    "torrens_fy2028_ulr_pipeline.py"
-  ],
-  "forward_files": [
-    "tvec_fy2028_2031_network_outlook.xlsx",
-    "lateral_fy2028_2031_profiles.csv",
-    "sa_streetlighting_luminaire_schedule_2028.xlsx"
-  ],
+  "task_id": "ag_task14",
+  "version": "v5",
+  "entity": "Nordfjord Kraftsamband AS",
+  "bidding_zone": "NO5",
+  "currency": "NOK",
+  "timezone": "Europe/Oslo",
+  "as_of": "2028-02-18",
+  "seed": 145028,
   "distractor_files": [
-    "sa_relay_protection_calibration_2027.csv",
-    "co_op_battery_inverter_warranty_2027.csv",
-    "sa_streetlighting_luminaire_schedule_2028.xlsx"
+    "vestland_salmon_bypass_flow_2027.csv",
+    "sogn_snowpack_lidar_transects_2027.csv",
+    "vestland_grid_tariff_connection_fees_2028.xlsx"
   ],
-  "stated_inputs": {
-    "ulr_ceiling_pct": 8.5,
-    "e_core_fixed_gwh": 18.0,
-    "c_eddy_kw_per_a2hr2": 0.0074,
-    "r_neutral_zone_ohm": 16.5,
-    "n_feeders": 12,
-    "n_laterals": 48
-  },
+  "stated_inputs": [
+    "420.0",
+    "420",
+    "250.0",
+    "250",
+    "5",
+    "0.96",
+    "0.76",
+    "0.004",
+    "0.003",
+    "5.4",
+    "1.65",
+    "0.10",
+    "0.35",
+    "0.20",
+    "1.00",
+    "1.15",
+    "1.35",
+    "1.66",
+    "1.30",
+    "1.58",
+    "200",
+    "320",
+    "24",
+    "12",
+    "20",
+    "26,280",
+    "26280",
+    "1,080",
+    "1080",
+    "14,400",
+    "14400",
+    "8,400",
+    "8400",
+    "7,200",
+    "7200",
+    "3,600",
+    "3600",
+    "1,095",
+    "1095"
+  ],
   "field_terms": [
-    "Unrecovered Distribution Loss Ratio",
-    "Schedule TVEC-ULR-2028",
-    "ACST",
-    "ACDT",
-    "SCADA",
-    "GIS",
-    "CT",
-    "Joule"
+    "COMMIT_FULL",
+    "COMMIT_REDUCED",
+    "DECLINE_MERCHANT",
+    "ACR_2029",
+    "G1_Energy_Spread_Cov",
+    "G2_Firm_Capture_Yield",
+    "NK_STOREVATN",
+    "NO5",
+    "Pay-As-Bid",
+    "Uniform Marginal Clearing",
+    "LOW_HEAD",
+    "HIGH_HEAD",
+    "D+14_FINAL",
+    "UNIT_BAY",
+    "BIDDER_LOT",
+    "TURBINE_NODE"
   ],
-  "files": {
-    "schedule_tvec_ulr_2028.pdf": {
-      "source": "Internal regulatory filing schedule (synthetic)",
+  "files": [
+    {
+      "name": "term_sheet_nk_psh_2029.pdf",
+      "category": "governing_document",
+      "source": "Nordfjord Kraftsamband AS Commercial Risk Desk",
+      "pull_date": "2028-02-14",
+      "license": "Internal Commercial Record",
+      "bytes": 54894
+    },
+    {
+      "name": "nordfjord_legacy_scada_etl.py",
+      "category": "operational_pipeline",
+      "source": "Nordfjord Kraftsamband AS Operations Data Engineering",
       "pull_date": "2028-02-10",
-      "license": "CC-BY-4.0"
+      "license": "Internal Engineering Script",
+      "bytes": 65884
     },
-    "torrens_energy_balance_etl.py": {
-      "source": "Internal SCADA telemetry ETL codebase (synthetic)",
-      "pull_date": "2028-02-08",
-      "license": "CC-BY-4.0"
+    {
+      "name": "scada_tunnel_dispatch_envelopes_2025_2027.jsonl",
+      "category": "telemetry_archive",
+      "source": "Storevatn SCADA Historian (NK_STOREVATN)",
+      "pull_date": "2028-02-04",
+      "license": "Internal Operational Archive",
+      "bytes": 2874893
     },
-    "mv_feeder_15min_current_2025_2027.csv": {
-      "source": "Simulated 15-minute MV feeder integrating-meter export",
-      "pull_date": "2028-01-22",
-      "license": "CC-BY-4.0"
-    },
-    "inverter_harmonic_current_polls_2025_2027.ndjson": {
-      "source": "Simulated power-quality SCADA historian polls",
-      "pull_date": "2028-01-25",
-      "license": "CC-BY-4.0"
-    },
-    "lateral_hourly_current_2025_2027.csv": {
-      "source": "Simulated 48-lateral hourly branch current campaigns",
-      "pull_date": "2028-01-28",
-      "license": "CC-BY-4.0"
-    },
-    "substation_neutral_ct_2025_2027.sqlite": {
-      "source": "Simulated substation neutral-bond CT monitoring database",
-      "pull_date": "2028-01-29",
-      "license": "CC-BY-4.0"
-    },
-    "lateral_fy2028_2031_profiles.csv": {
-      "source": "Simulated FY2028-FY2031 48-lateral seasonal operating profiles",
-      "pull_date": "2028-02-07",
-      "license": "CC-BY-4.0"
-    },
-    "tvec_fy2028_2031_network_outlook.xlsx": {
-      "source": "Simulated network planning regulatory outlook workbook",
-      "pull_date": "2028-02-09",
-      "license": "CC-BY-4.0"
-    },
-    "sa_relay_protection_calibration_2027.csv": {
-      "source": "Simulated zone-substation relay calibration log",
-      "pull_date": "2028-01-18",
-      "license": "CC-BY-4.0"
-    },
-    "co_op_battery_inverter_warranty_2027.csv": {
-      "source": "Simulated community BESS warranty register",
-      "pull_date": "2028-01-19",
-      "license": "CC-BY-4.0"
-    },
-    "sa_streetlighting_luminaire_schedule_2028.xlsx": {
-      "source": "Simulated SA public streetlighting tariff schedule",
+    {
+      "name": "statnett_grid_dispatch_telemetry_2025_2027.csv",
+      "category": "grid_telemetry",
+      "source": "Statnett SF NO5 Grid Operations Export",
       "pull_date": "2028-02-05",
-      "license": "CC-BY-4.0"
+      "license": "Open Grid Data (NLOD 2.0)",
+      "bytes": 4294450
+    },
+    {
+      "name": "nordpool_no5_settlement_ledger_2025_2027.json",
+      "category": "market_settlement",
+      "source": "Nord Pool AS NO5 Reserve Tender Settlement Extract",
+      "pull_date": "2028-02-06",
+      "license": "Market Participant Licensed Data",
+      "bytes": 3707333
+    },
+    {
+      "name": "nordpool_no5_offpeak_pumping_prices_2025_2027.csv",
+      "category": "market_settlement",
+      "source": "Nord Pool AS NO5 Hourly Day-Ahead Settlement Extract",
+      "pull_date": "2028-02-07",
+      "license": "Market Participant Licensed Data",
+      "bytes": 1432472
+    },
+    {
+      "name": "ecb_eur_nok_fx_reference_2025_2027.csv",
+      "category": "fx_reference",
+      "source": "European Central Bank Daily EUR/NOK Reference Rates",
+      "pull_date": "2028-02-03",
+      "license": "Public Reference Data (ECB)",
+      "bytes": 49204
+    },
+    {
+      "name": "governor_event_streams_2025_2027.jsonl",
+      "category": "telemetry_archive",
+      "source": "Storevatn Governor & Cavitation Monitoring Bus",
+      "pull_date": "2028-02-08",
+      "license": "Internal Operational Archive",
+      "bytes": 3715903
+    },
+    {
+      "name": "turbine_outage_historian_2025_2027.sqlite",
+      "category": "asset_historian",
+      "source": "Nordfjord Kraftsamband AS Cavern Asset Historian",
+      "pull_date": "2028-02-09",
+      "license": "Internal Operational Archive",
+      "bytes": 602112
+    },
+    {
+      "name": "nordfjord_winter2029_contract_schedule.xlsx",
+      "category": "contract_schedule",
+      "source": "Nordfjord Kraftsamband AS Commercial Structuring",
+      "pull_date": "2028-02-12",
+      "license": "Internal Commercial Record",
+      "bytes": 10792
+    },
+    {
+      "name": "vestland_salmon_bypass_flow_2027.csv",
+      "category": "environmental_monitoring",
+      "source": "Vestland River Environmental Telemetry",
+      "pull_date": "2028-01-22",
+      "license": "Public Environmental Data (NLOD 2.0)",
+      "bytes": 55339
+    },
+    {
+      "name": "sogn_snowpack_lidar_transects_2027.csv",
+      "category": "hydrology_survey",
+      "source": "Sogn Catchment Seasonal Airborne Survey",
+      "pull_date": "2028-01-26",
+      "license": "Public Survey Data (NLOD 2.0)",
+      "bytes": 6080
+    },
+    {
+      "name": "vestland_grid_tariff_connection_fees_2028.xlsx",
+      "category": "regional_tariffs",
+      "source": "Vestland Nett AS Published Connection Tariffs",
+      "pull_date": "2028-01-30",
+      "license": "Public Regulated Tariff Schedule",
+      "bytes": 6637
     }
-  }
+  ]
 }

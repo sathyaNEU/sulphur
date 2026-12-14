@@ -1,250 +1,294 @@
-# ag_task14: Torrens Valley Energy Co-operative Ltd FY2028-FY2031 Unrecovered Distribution Loss Ratio Statutory Reopener Trigger
+# ag_task14: Certifying Nordfjord Kraftsamband AS Winter 2028/29 pumped-storage bilateral peak-shaving commitment band
 
 ## Stump core
 
 ```
-=== ag_task14 v4 (Torrens Valley Energy Co-operative Ltd) seed=144028 ===
-First Reopener Year: FY2029 | Cartesian flips: 0/216
-  FY2028: golden= 7.46% truth= 7.49% | dropS1= 6.58% dropS2= 5.28% dropS3= 7.27% rig= 4.16%
-  FY2029: golden= 9.02% truth= 9.06% | dropS1= 7.88% dropS2= 6.92% dropS3= 7.80% rig= 4.41%
-  FY2030: golden=10.05% truth=10.09% | dropS1= 8.99% dropS2= 7.60% dropS3= 7.77% rig= 4.01%
-  FY2031: golden=10.76% truth=10.79% | dropS1= 9.76% dropS2= 8.86% dropS3= 6.80% rig= 3.60%
-```
-
+=== ag_task14 v5 (Nordfjord Kraftsamband AS) seed=145028 ===
+Commitment Band: COMMIT_REDUCED | Cartesian flips: 0/216
+  G1=1.5041 (lines [1.35, 1.66]) | G2=1.4646 (lines [1.3, 1.58]) | ACR=1.0774 (lines [1.0, 1.15])
+  Step 1 (HVDC 2SLS): eta=0.7356 (vars=[0.7356, 0.7356, 0.7358, 0.7351, 0.7357, 0.738]) | OLS=0.8797 (R2=0.9341) | winterOLS=0.8959 | F=931.2 J_p=0.976 Hausman_t=72.0 idle_p=0.815
+  Step 2 (GPV): E[C_(1:5)]=376.83 M_cap=2.0447 (vars=[2.0447, 2.0267, 2.0345, 2.0381, 2.0704, 2.0306]) | rawB15=2.5904 | lin1N=2.4653 | KS_raw=5.60e-61 KS_gpv=0.150
+  Step 3 (Rust DDC): A_firm=0.7163 (vars=[0.7163, 0.7168, 0.7167, 0.7136, 0.715, 0.716]) | fixPol=0.8488 | rfLogit=0.8746 | myopic=0.5258 | 2dLL_myo=277.3
 | Member | Line | Golden | Family spread | Reflex route | Direct | Rigorous | Opened by |
 |---|---|---|---|---|---|---|---|
-| FY2028 | 8.5 | 7.456 | 0.0429 | 4.159 | 3.141 | 4.159 | forced |
-| FY2029 | 8.5 | 9.020 | 0.0553 | 4.415 | 3.034 | 4.415 | S1 |
-| FY2030 | 8.5 | 10.05 | 0.0556 | 4.012 | 2.687 | 4.012 | S2 |
-| FY2031 | 8.5 | 10.76 | 0.0553 | 3.596 | 2.362 | 3.596 | S3 |
+| ACR_2029 | 1/1.15 | 1.077 | 0.0178 | 1.934 | 2.699 | 1.934 | S3 |
+| G1_Energy_Spread_Cov | 1.35/1.66 | 1.504 | 0.0238 | 2.279 | 2.992 | 2.279 | S1 |
+| G2_Firm_Capture_Yield | 1.3/1.58 | 1.465 | 0.0194 | 2.199 | 2.562 | 2.199 | S2 |
+
+| Run route | Call | ACR_2029 | G1_Energy_Spread_Cov | G2_Firm_Capture_Yield |
+|---|---|---|---|---|
+| calibrated | wrong | 1.932 | 2.209 | 2.156 |
+| cutoff | wrong | 1.97 | 2.321 | 2.199 |
+| generous | wrong | 0.5514 | 1.049 | 0.8923 |
+| hedge | wrong | 2.699 | 2.992 | 2.562 |
 
 | Figure | Step | Golden | Band (3% floor) | S1 lost | S2 lost | S3 lost | Reflex route |
 |---|---|---|---|---|---|---|---|
-| S1_Tau_OU_min | 1 | 9.984 | 9.48 to 10.49 | moves | - | - | lost |
-| S1_Econd_FY2029_GWh | 1 | 73.87 | 71.28 to 76.45 | moves | - | - | lost |
-| S1_Econd_FY2031_GWh | 1 | 106.9 | 103.1 to 110.6 | moves | - | - | lost |
-| S2_SlewRate_MS_A2hr2 | 2 | 47829 | 46155 to 49503 | - | moves | - | lost |
-| S2_Eeddy_FY2030_GWh | 2 | 64.83 | 62.56 to 67.10 | - | moves | - | lost |
-| S2_Eeddy_FY2031_GWh | 2 | 66.81 | 64.47 to 69.15 | - | moves | - | lost |
-| S3_MeanIN2_FY2031_A2 | 3 | 84050 | 81108 to 86992 | - | - | moves | lost |
-| S3_Eneutral_FY2029_GWh | 3 | 34.27 | 33.07 to 35.47 | - | - | moves | lost |
-| S3_Eneutral_FY2031_GWh | 3 | 145.8 | 140.7 to 150.9 | - | - | moves | lost |
+| S1_Alpine_Inflow_MWh_Day | 1 | 402.8 | 388.7 to 416.9 | moves | - | - | lost |
+| S1_Eta_RT | 1 | 0.7356 | 0.7099 to 0.7614 | moves | - | - | lost |
+| S1_Pumping_Input_GWh | 1 | 339.8 | 327.9 to 351.7 | moves | - | - | lost |
+| S2_Capture_Ratio | 2 | 2.045 | 1.973 to 2.116 | - | moves | - | lost |
+| S2_Median_Rival_Cost_NOK_MWh | 2 | 558 | 538.5 to 577.5 | - | moves | - | lost |
+| S2_Uniform_Clear_NOK_MWh | 2 | 376.8 | 363.6 to 390 | - | moves | - | lost |
+| S3_A_Firm_Winter2029 | 3 | 0.7163 | 0.6913 to 0.7414 | - | - | moves | lost |
+| S3_Mean_Wear_State_Winter2029 | 3 | 2.974 | 2.869 to 3.078 | - | - | moves | lost |
+| S3_Overhaul_Rate_Winter2029 | 3 | 0.3647 | 0.3519 to 0.3774 | - | - | moves | lost |
+
+| Step | Stumps | Share |
+|---|---|---|
+| 1 | S1 | 25.0 |
+| 2 | S2 | 25.0 |
+| 3 | S3 | 25.0 |
 
 | Route | Call | v6 rubric |
 |---|---|---|
-| golden | right (FY2029) | 100 |
-| 1 lost alone | wrong (FY2030) | 60 |
-| 2 lost alone | wrong (FY2031) | 60 |
-| 3 lost alone | wrong (NO_REOPENER) | 60 |
+| golden | right | 100 |
+| 1 lost alone | wrong | 60 |
+| 2 lost alone | wrong | 60 |
+| 3 lost alone | wrong | 60 |
 | 1 and 2 lost | wrong | 35 |
 | 1 and 3 lost | wrong | 35 |
 | 2 and 3 lost | wrong | 35 |
 | S1 fixed alone | wrong | 35 |
 | S2 fixed alone | wrong | 35 |
 | S3 fixed alone | wrong | 35 |
-| reflex route (every stump lost) | wrong (NO_REOPENER) | 10 |
-| rigorous standard route | wrong (NO_REOPENER) | 10 |
-| calibrated run route | wrong (NO_REOPENER) | 10 |
-| cutoff run route | wrong (NO_REOPENER) | 10 |
-| generous run route | wrong (FY2028) | 10 |
-| hedge run route | wrong (NO_REOPENER) | 10 |
+| reflex route (every stump lost) | wrong | 10 |
+| rigorous standard route | wrong | 10 |
+| calibrated run route | wrong | 18 |
+| cutoff run route | wrong | 10 |
+| generous run route | wrong | 10 |
+| hedge run route | wrong | 10 |
 
-CORE PASS level 5 ag_task14 (5/5 consecutive seeds 144028 to 144032 pass with 0/216 Cartesian flips).
+CORE PASS level 5  ag_task14
+```
 
-Unobserved part: The decision quantity is the first fiscal year in FY2028 to FY2031 when Torrens Valley Energy Co-operative Ltd breaches its 8.50% statutory Unrecovered Distribution Loss Ratio (ULR) reopener ceiling, defined by the non-linear injected-energy ratio `ULR(y) = E_loss(y) / [E_billed_sales(y) + E_loss(y)] * 100%` where `E_loss(y) = E_cond(y) + E_eddy(y) + E_neutral(y) + 18.00`. Three physical telemetry-acquisition inverse quantities are never tabulated or pre-computed in any file: (1) the true continuous-time instantaneous current variance `sigma_f^2` attenuated inside uniform 15-minute SCADA integrating-meter block averages by the Vanmarcke boxcar factor `gamma(Delta/tau) = 0.6424` (`E_cond(y)`), (2) the true continuous-time current slew power `E[(dI/dt)^2]` carried by narrowband inverter and VFD oscillation modes sitting above the 0.50 cyc/hr mean hourly SCADA Nyquist limit (`E_eddy(y)`), and (3) the unrecorded three-phase electrical wiring partition `{A, B, C}` of 48 single-phase laterals that governs 120-degree complex phasor cancellation in the substation neutral-bond return current `I_N(t)` (`E_neutral(y)`).
-
-Instruments:
-- `mv_feeder_15min_current_2025_2027.csv`: 72,000 conformed uniform 15-minute SCADA integrating-register feeder current averages across 12 rural MV feeder trunks (6,000 intervals per feeder). Blind spot: squaring the 15-minute interval means directly (`50.51 GWh` in FY2029, `-31.6%`; `72.19 GWh` in FY2031, `-32.5%`), rolling up to 60-minute hourly averages (`33.3 GWh`), or linearly extrapolating 15m/30m rollup variance to `Delta = 0` (`62.68 GWh` in FY2029, `-15.1%`) all understate continuous-time Joule heating relative to the exact `73.87 / 106.88 GWh` Vanmarcke OU deconvolution.
-- `inverter_harmonic_current_polls_2025_2027.ndjson`: 8,400 conformed irregular SCADA harmonic current polls (`dt ~ Uniform(0.38, 1.62) hr`, mean `1.00 hr`, mean Nyquist `0.50 cyc/hr`). Blind spot: sub-Nyquist 24h+12h diurnal fitting (`82.3 A^2/hr^2`, `0.11 GWh` in FY2030, empirically proven `0/25` on v3 Response 1), uniform 1-hour resampling plus FFT (`0.69 GWh`), 30-minute cubic-spline analytic differentiation (`1.51 GWh`), or shortest-gap finite differences (`5.80 GWh`) all alias away or sinc-attenuate the `1.415` and `2.685 cyc/hr` modes against true `64.83 GWh`.
-- `lateral_hourly_current_2025_2027.csv`, `substation_neutral_ct_2025_2027.sqlite`, and `lateral_fy2028_2031_profiles.csv`: 48 single-phase laterals across `T = 480` synchronized hourly snapshots (4 seasonal 5-day campaigns, 23,040 long-format rows) paired with scalar substation neutral-bond CT readings `I_N(t)` and FY2028-FY2031 lateral forecast profiles (18,432 rows). Blind spot: because historical phase counts are balanced (16/16/16) and the unstructured quadratic dimension `M(M+1)/2 = 1,176` strictly exceeds `T = 480`, proportional `sum(I_m^2)` scaling, random 1/3 phase splits, diagonal `I_m + I_m^2` OLS (`R^2 = 0.262`, `9.45 GWh` in FY2029, `-72.4%`), full 1,176-feature degree-2 CV Ridge (`val R^2 = 0.341`, `24.27 GWh` in FY2029, `-29.2%`), and random-start discrete phase coordinate descent (`acc ~ 40%`, `R^2 < -1.0`) all fail against rank-2 complex phasor matrix sensing (`48/48 = 100.0%`, `R^2 = 0.9958`, `34.27 / 145.78 GWh`).
-
-Referee: Three strictly internal historical-archive structural checks that never observe FY2028-FY2031 targets: (1) empirical 15-minute detrended positive-MA ARMA(1,1) autocorrelation signature (`rho_1 = 0.418`, `rho_2 / rho_1 = 0.223 < rho_1`, Whittle likelihood beating discrete `AR(1)` by `2*DeltaLL = 642.3` and smoother `Matern-3/2` by `162.9`), (2) raw irregular-poll spectral variance reconstruction (`R^2 = 0.9825` on unaliased continuous-refined modes `[0.0417, 0.0833, 1.4150, 2.6850]` cyc/hr vs `0.7109` below 0.50 cyc/hr), and (3) 48-lateral historical substation neutral-CT `I_N^2` variance explained (`R^2 = 0.9958` under rank-2 120-degree phasor factorization vs `0.262` diagonal OLS and `0.341` degree-2 CV Ridge). Composite falsification error: golden `0.0038` vs hurried `1.07`, rigorous `0.671`, one-fact `0.568`.
-
-Strongest standard route:
-- `FY2029`: direct 15-minute conformed interval squaring `sum R_f * I_bar^2` (`50.51 GWh`, ULR `7.73% < 8.50%`), refuted by the positive-MA block-integration ARMA(1,1) autocorrelation signature (`2*DeltaLL = 642.3` vs `AR(1)` and `162.9` vs `Matern-3/2`) in `mv_feeder_15min_current_2025_2027.csv`.
-- `FY2030`: 30-min cubic-spline interpolation + derivative squared (`1.51 GWh`, ULR `7.44% < 8.50%`), refuted by `>40-sigma` unaliased `1.415` and `2.685 cyc/hr` spectral lines on raw timestamps in `inverter_harmonic_current_polls_2025_2027.ndjson`.
-- `FY2031`: diagonal `I_m + I_m^2` OLS on 48 laterals (`12.71 GWh`, ULR `6.59% < 8.50%`, and `FY2029 = 7.66% < 8.50%`), refuted by `R^2 = 0.262` vs `0.9958` on historical `substation_neutral_ct_2025_2027.sqlite`.
-
-Said out loud:
-- `S1`: Uniform 15-minute SCADA integrating-meter block averages attenuate instantaneous Ornstein-Uhlenbeck cloud-ramp current variance by the Vanmarcke factor `gamma(Delta/tau)`, leaving a positive-MA ARMA(1,1) autocorrelation signature that direct 15-min squaring and linear rollup extrapolation both miss (4 dependent steps remain: detrend 12 feeder 15-min series, verify positive-MA block-integration likelihood over AR(1)/Matern-3/2, invert `u = Delta/tau` via ARMA(1,1) or Whittle MLE, and deconvolve instantaneous `sigma_f^2 / gamma(u)` into `E_cond(y)`; linear 15m/30m extrapolation still scores 0% of Step 1).
-- `S2`: Irregularly polled SCADA current telemetry contains narrowband inverter oscillations above the mean hourly Nyquist limit that sub-Nyquist scans, uniform FFT, splines, and short-gap finite differences alias away; unfold them via non-uniform spectral estimation with continuous sub-grid refinement (4 dependent steps remain: extract conformed NDJSON irregular timestamps, locate and refine unaliased peaks above 0.50 cyc/hr, fit simultaneous continuous-time sinusoidal amplitudes, integrate `E[(dI/dt)^2]` and scale by `gamma_y^2`; shortest-gap finite differences still score 0% of Step 2).
-- `S3`: Unlabelled single-phase lateral currents combine as 120-degree complex phasors into the scalar substation neutral-bond CT current squared with quadratic dimension 1,176 exceeding `T = 480`; balanced phase splits, diagonal OLS, degree-2 Ridge, and greedy discrete flips all fail without continuous rank-2 phasor matrix sensing (4 dependent steps remain: join 23,040 conformed lateral rows to 480 SQLite NCT readings, solve continuous rank-2 Burer-Monteiro or Wirtinger matrix sensing, round and polish 48 vectors to 120-degree phase equivalence classes, and evaluate FY2028-FY2031 forecast profiles through the recovered phasor matrix; full degree-2 CV Ridge still scores 0% of Step 3).
-
-Worth:
-- `S1` on `FY2029`: worth `1.24 pp` (`20.5x` family spread `0.0604 pp`), band `S1_Econd_FY2029_GWh = 71.28 to 76.45 GWh` (direct 15-min `50.51 GWh`, outside by `20.8 GWh`; linear 15m/30m `62.68 GWh`, outside by `8.6 GWh`).
-- `S2` on `FY2030`: worth `2.66 pp` (`42.9x` family spread `0.0620 pp`), band `S2_Eeddy_FY2030_GWh = 62.56 to 67.10 GWh` (cubic spline `1.51 GWh`, outside by `61.1 GWh`; short-gap FD `5.80 GWh`, outside by `56.8 GWh`).
-- `S3` on `FY2031`: worth `4.29 pp` (`68.5x` family spread `0.0626 pp`), band `S3_Eneutral_FY2031_GWh = 140.7 to 150.9 GWh` (diagonal OLS `12.71 GWh`, outside by `128.0 GWh`; degree-2 CV Ridge `96.37 GWh`, outside by `44.3 GWh`).
-
-Regimes: `S1` Vanmarcke OU correlation time `tau = 10.0 min` holds uniformly across all 12 SA rural feeders (pooled and per-feeder separate OU inversion agree within `< 0.4%`); `S2` super-Nyquist modes `[1.415, 2.685]` cyc/hr persist across all 3 years (`2025-2026` split matches full 3-yr archive within `< 0.5%`); `S3` 48-lateral 120-degree phase wiring holds identically across all 4 seasonal campaigns (3-season 360-hour split recovers exact `48/48 = 100.0%` partition).
-
-Sharp:
-- `S1`: (1) Continuous-time integrating-filter deconvolution (Vanmarcke OU ARMA(1,1)/Whittle vs direct 15-min squaring/linear rollup), (2) Refuted by `2*DeltaLL = 642.3` vs `AR(1)` and `162.9` vs `Matern-3/2`, (3) Boxcar attenuation `gamma(1.50) = 0.6424` removes 35.8% of fluctuating Joule variance, (4) Six OU inverse estimators span `< 1.5%`, all filing `FY2029`, (5) Over-correction flips `FY2028` early.
-- `S2`: (1) Signal-processing operator (non-uniform alias-free Lomb-Scargle + continuous sub-grid refinement vs sub-Nyquist/uniform FFT/splines/FD), (2) Refuted by `>40-sigma` unaliased spectral peaks above `0.50 cyc/hr` lifting `R^2` from `0.7109` to `0.9825`, (3) Frequency-squared weighting `(2*pi*f)^2 * A^2 / 2`, (4) Six non-uniform spectral estimators agree within `< 0.5%`, all filing `FY2029`, (5) Over-estimation flips `FY2028` early.
-- `S3`: (1) Rank-2 complex phasor matrix sensing (Burer-Monteiro / Wirtinger Flow vs balanced splits / diagonal OLS / underdetermined degree-2 Ridge / greedy discrete flips), (2) Refuted by `R^2 = 0.9958` vs `0.262-0.341` on historical neutral CT, (3) 120-degree vector cancellation turns asymmetric PV export vs EV draw into `I_N^2` explosion, (4) Six rank-2 matrix-sensing routes (including unsnapped continuous BM and 360-hour split) all recover `48/48` and agree within `< 0.4%`, all filing `FY2029`, (5) Over-polarization flips `FY2028` early.
-
-Earns: Golden `100`; any 1 hard step lost `60`; any 2 hard steps lost `35` (<= 45); reflex route `10` (<= 35); rigorous standard route `10` (<= 45); calibrated `10`, cutoff `10`, generous `10`, hedge `10` (all <= 45).
+Unobserved part: Three distinct economic quantities required by Term Sheet NK-PSH-2029 never appear directly in any operating archive: (1) true mechanical-hydraulic round-trip conversion efficiency `eta_rt` free of unmeasured Vestland alpine catchment inflow `E_nat` that simultaneously lowers NO5 spot prices (driving heavier pumping) and boosts Storevatn generation plus storage; (2) the competing thermal/peaker marginal-cost distribution `F_C` and lowest-rival clearing expectation `E[C_(1:5)]` paid to inframarginal Nordfjord under Winter 2028/29 Uniform Marginal Clearing when historical 2025-2027 tenders ran as first-price Pay-As-Bid; and (3) optimal Winter 2028/29 preventive overhaul scheduling and steady-state firm turbine availability `A_firm` when peak wear accelerates to `E[dx] = 1.65/month` and bilateral liquidated-damages outage penalty rises by `lambda_W29 = 5.4x`.
+Instruments: Step 1 uses `scada_tunnel_dispatch_envelopes_2025_2027.jsonl` (daily station pumping, generation, head, storage delta) joined to `statnett_grid_dispatch_telemetry_2025_2027.csv` (14-column Statnett NO5 telemetry holding Bergen rainfall, basin fill, and three exogenous submarine HVDC interconnector cable derates: North Sea Link, Skagerrak, NorNed); raw bus ratio files `1.124` and weather-controlled OLS files `0.8797`. Step 2 uses `nordpool_no5_settlement_ledger_2025_2027.json` (3,600 Pay-As-Bid tenders across `N in {3, 4, 5}` competing bidders) and `nordpool_no5_offpeak_pumping_prices_2025_2027.csv` plus `ecb_eur_nok_fx_reference_2025_2027.csv`; raw pooled winning bids file `M_capture = 2.756` and `N=5` empirical winning bids `B_(1:5)` file `2.5904`. Step 3 uses `governor_event_streams_2025_2027.jsonl` and `turbine_outage_historian_2025_2027.sqlite` (24 reversible Francis units across `LOW_HEAD` and `HIGH_HEAD` wear classes over 350 months); raw historical availability files `0.903` and fixed-policy Markov chain files `0.8216`.
+Referee: Composite internal historical-archive structural check (zero observation of Winter 2028/29): mean of Step 1 structural residual-vs-HVDC orthogonality correlation `|corr(y_t - eta * d_t, Z_hvdc)|` (plus Hansen J `p = 0.976` and zero-pumping idle-day exclusion `p = 0.815`) and Step 2 cross-`N` Kolmogorov-Smirnov distance `D(N=3 vs N=5)` on recovered marginal costs (raw bids reject invariance at `p = 5.60e-61`, GPV pseudo-costs collapse cleanly at `p = 0.150`), alongside Step 3 slow-vs-fast wear-class overhaul divergence (`2 * DeltaLL vs myopic = 93.1`). Golden composite discrepancy is `0.0135` versus `0.512` (hurried), `0.315` (rigorous), and `0.314` (calibrated one-fact).
+Strongest standard route: Step 1 weather-controlled OLS/GAM controlling for head, month, Bergen rainfall, and weekly regional basin fill achieves `R^2 = 0.9341` and beats 2SLS on 5-fold CV while inflating `eta_rt` to `0.8797` (refuted by Durbin-Wu-Hausman `t = 72.0` and residual-HVDC correlation on `statnett_grid_dispatch_telemetry_2025_2027.csv`). Step 2 restricts historical Pay-As-Bid tenders to `N = 5` winning bids `B_(1:5)` (`M_capture = 2.5904`, refuted because `N=3, 4, 5` bid distributions shift with `N` at KS `p = 5.60e-61` and Pay-As-Bid shades upward to `E[C_(2:N)]`). Step 3 fits logistic `P(overhaul | x)` on `HIGH_HEAD` units and runs the Markov chain under Winter 2028/29 wear (`A_firm = 0.8216`, refuted because `LOW_HEAD` vs `HIGH_HEAD` units diverge sharply at identical wear state `x`, `2 * DeltaLL = 93.1`, proving forward-looking Bellman re-optimization). Together the rigorous standard route files `ACR_2029 = 1.872` (`COMMIT_FULL`, wrong call).
+Said out loud: S1: Unobserved alpine catchment inflow simultaneously lowers NO5 spot prices (driving heavier pumping) and raises Storevatn generation plus storage, so weather-controlled OLS/XGBoost beats 2SLS on CV while inflating `eta_rt`; isolate `eta_rt` via overidentified HVDC submarine cable derates (4 dependent steps left: conform nested JSON + hourly CSV, aggregate exogenous HVDC instruments, verify first-stage F / Hansen J / idle-day exclusion, estimate 2SLS/GMM). S2: Historical reserve tenders ran as first-price Pay-As-Bid auctions across varying bidder counts where bids shade above private marginal cost; pricing Winter 2028/29 Uniform Marginal Clearing for an inframarginal bidder requires nonparametric GPV bid-shading inversion to recover `F_C` and integrate `E[C_(1:5)]` (4 dependent steps left: conform nested settlement JSON + FX, estimate log-space KDE `g_B` and `G_B` per `N`, invert pseudo-costs and verify cross-`N` collapse, integrate 1st-order statistic over off-peak pump price). S3: Reversible turbine preventive overhaul rates reflect forward-looking Bellman continuation values rather than static wear thresholds; evaluating escalated Winter 2028/29 peak wear and bilateral liquidated-damages outage penalties requires structural dynamic discrete choice (NFXP/CCP) rather than holding historical overhaul policies fixed (4 dependent steps left: conform governor NDJSON + SQLite panel, estimate class wear transitions, solve nested Bellman MLE/CCP for `theta_1` and `RC`, solve Winter 2028/29 Bellman fixed point and stationary Markov distribution).
+Worth: S1 worth on `G1_Energy_Spread_Cov` is `0.295` (`12.4x` family spread `0.0238`, band `0.7099 to 0.7614` on `eta_rt`). S2 worth on `G2_Firm_Capture_Yield` is `0.390` (`11.7x` family spread `0.0333`, band `1.973 to 2.116` on `M_capture`). S3 worth on `ACR_2029` is `0.160` (`5.7x` family spread `0.0280`, band `0.6903 to 0.7404` on `A_firm`).
+Regimes: All three multiplicative gates (`G1_Energy_Spread_Cov`, `G2_Firm_Capture_Yield`, `ACR_2029`) are opened by distinct stumps (`S1`, `S2`, `S3`), each checked on disjoint historical regimes: S1 overidentified orthogonality checked on zero-pumping idle days (`14%` of archive, `p = 0.815`) and 3-cable Hansen J (`p = 0.976`); S2 GPV cost invariance checked across `N=3` vs `N=5` bidder regimes (`KS p = 0.150`); S3 dynamic continuation checked across `LOW_HEAD` vs `HIGH_HEAD` wear-speed regimes (`2 * DeltaLL = 93.1`).
+Sharp: S1: (1) OLS hits `R^2 = 0.9341` and beats 2SLS on CV; (2) requires exclusion commitment verified by Hansen J (`0.976`) and idle-day check (`0.815`); (3) HVDC derates sit in a separate hourly Statnett CSV across 14 telemetry columns; (4) attenuation bias varies across pumping/storage regimes and breaks OLS on HVDC residuals; (5) owns 3 graded figures in Step 1. S2: (1) `N=5` raw winning bid `B_(1:5)` matches the exact historical `N=5` subgroup; (2) requires symmetric IPV equilibrium commitment verified by cross-`N` KS collapse (`p = 0.150`); (3) bids sit inside a 4-level nested JSON ledger while off-peak pump prices sit in a 26k-row CSV with mixed EUR/NOK FX; (4) shading markup shrinks nonlinearly with `N` (`N=3` vs `N=5`); (5) owns 3 graded figures in Step 2. S3: (1) fixed-policy high-head logit matches historical high-wear overhaul rates closely; (2) requires forward-looking Bellman commitment verified by slow-vs-fast LRT (`93.1`); (3) overhaul events sit in nested governor NDJSON joined to SQLite unit registries and filed Winter 2028/29 duty tables; (4) equilibrium overhaul policy shifts nonlinearly under combined wear and penalty escalation; (5) owns 3 graded figures in Step 3.
+Earns: Golden `100`; Step 1, Step 2, or Step 3 lost alone `60`; any two hard steps lost `35` (under 45 bar); any single stump fixed alone `35`; reflex route `10`; rigorous standard route `10`; calibrated run route `18`; cutoff, generous, and hedge run routes `10`.
 
 ## Build brief
 
-World: Torrens Valley Energy Co-operative Ltd (South Australia member-owned electricity distribution co-operative covering Adelaide Hills, Barossa, Fleurieu, and Eyre zones; currency AUD; as-of date 2028-02-14). Operations run on `Australia/Adelaide` local time (ACST `+09:30` / ACDT `+10:30` half-hour DST offset) and conform raw CSV, NDJSON, and SQLite extracts through a 1,450+ line stdlib staging ETL (`torrens_energy_balance_etl.py`).
-
-Frozen: `SEED = 144028`; `ULR_LINE_PCT = 8.50`; `E_CORE_FIXED_GWH = 18.00`; `E_BILLED_SALES_GWH = {FY2028: 1350, FY2029: 1710, FY2030: 2150, FY2031: 2800}`; Step 1 `N_FEEDERS = 12`, `S1_N_INTS_PER_FDR = 6000`, `S1_DELTA_MIN = 15.0`, `S1_TAU_TRUE_MIN = 10.0`, `S1_L_SCALE`, `S1_KAPPA`; Step 2 `N_POLLS_HIST = 8400`, `S2_I_DC = 140`, `S2_MODES_TRUE`, `S2_NOISE_SD = 4.5`, `S2_C_EDDY = 0.0074`, `S2_GAMMA`; Step 3 `S3_M_LATERALS = 48`, `S3_T_HIST_HRS = 480`, `S3_T_FY_HRS = 96`, `S3_NOISE_SD_AMPS = 1.8`, `S3_R_NEUTRAL_ZONE_OHM = 16.5`; all 216 variant combinations in `core.py` (0/216 flips).
-
-Files:
-1. `schedule_tvec_ulr_2028.pdf` (2-3 pages, LibreOffice Writer via `officepdf.py`, signed by Travis Chavez, 2028-02-10): governing regulatory schedule defining FY2028-FY2031 scope, 8.50% ULR ceiling, telemetry conformation conventions, and pure WHAT physical definitions for `E_cond(y)`, `E_eddy(y)`, `E_neutral(y)`, and `ULR(y)` (zero HOW hints, zero parametric model formulas, zero file inventories).
-2. `torrens_energy_balance_etl.py` (~1,450+ lines, pure Python stdlib, Jim Andrade): operational ETL staging CSV, NDJSON, and SQLite exports, handling ACST/ACDT DST alignment, 16-bit sequence wraparound, mixed A/kA/mA unit scaling, diagnostic frame quarantine, and containing a subtle 1-line `EpochWatermarkGuard` whose removal exits 0 silently while triggering 4 silent data-flow failures across the 4 conformed streams (stale backfill overwrite, dropped 16-bit rollover rows, duplicated DST-fold frames, leaked superseded SQLite neutral-CT revisions).
-3. `mv_feeder_15min_current_2025_2027.csv` (large messy CSV #1): ~75,600 raw -> 72,000 staged uniform 15-minute SCADA integrating-meter block-averaged feeder current records across 12 rural MV feeders (mixed A/kA units, ACST/ACDT timestamps with April autumn fold, 16-bit sequence wraps, diagnostic bench frames, R1-BF backfill replays).
-4. `inverter_harmonic_current_polls_2025_2027.ndjson` (NDJSON): ~9,032 raw -> 8,400 staged irregular SCADA harmonic current polls (`dt ~ Uniform(0.38, 1.62) hr`, ACST/ACDT timestamps, mixed A/kA units, diagnostic frames, same-quarter R1-BF replay backfills).
-5. `lateral_hourly_current_2025_2027.csv` (large messy CSV #2): ~24,250 raw -> 23,040 staged long-format hourly currents across 48 unlabelled-phase single-phase laterals (`LAT_01..LAT_48`) over 4 seasonal 5-day synchronized campaigns (480 hours; mixed A/mA units, 16-bit sequence wraps, diagnostic frames, batch replays).
-6. `substation_neutral_ct_2025_2027.sqlite` (SQLite DB): `lateral_registry` (48 laterals with feeder zone and meter ID, zero phase labels), `substation_neutral_ct` (~560 raw -> 480 staged synchronized hourly scalar neutral-bond CT readings `neutral_current_amps`, diagnostic frames, superseded batch revisions), `substation_patrol_notes` (routine crew logs).
-7. `lateral_fy2028_2031_profiles.csv` (CSV): ~19,400 raw -> 18,432 staged hourly FY2028-FY2031 forecast current profiles for all 48 laterals (4 representative seasonal 24-hour days = 96 forecast hours per FY x 4 fiscal years, mixed A/mA units, diagnostic frames, sequence wraps).
-8. `tvec_fy2028_2031_network_outlook.xlsx` (XLSX via `postprocess.py`, Linda Palmer): FY2028-FY2031 net billed sales (`E_billed_sales`), fixed core losses (`18.00 GWh/yr`), ULR ceiling (`8.50%`), 12-feeder effective 3-phase conductor resistance `r_eff_3ph_ohm`, mean-load `L_y` and DER-volatility `kappa_y` factors, harmonic eddy parameters (`c_eddy = 0.0074`, `gamma_y`), and neutral-return zone resistance (`R_neutral_zone = 16.5 Ohm`, 12 zones).
-9. `sa_relay_protection_calibration_2027.csv` (unlabelled distractor #1): zone-substation overcurrent and earth-fault protection relay bench-test logs.
-10. `co_op_battery_inverter_warranty_2027.csv` (unlabelled distractor #2): community battery inverter firmware and warranty dispatch register.
-11. `sa_streetlighting_luminaire_schedule_2028.xlsx` (unlabelled distractor #3, Christine Clements): public unmetered streetlighting LED luminaire tariff schedule.
-
-Never filed: Any mention of "Vanmarcke", "Ornstein-Uhlenbeck", "ARMA(1,1)", "Whittle", "boxcar attenuation", "Lomb-Scargle", "Nyquist", "aliasing", "Shapiro-Silverman", "Burer-Monteiro", "Wirtinger", "rank-2 matrix sensing", "PhaseLift", or "120-degree rounding" in any shipped file; any column holding latent `tau`, `gamma`, `f_3`, `f_4`, true phase labels `{A, B, C}`, or precomputed losses; any data dictionary, readme, or file whitelist.
-
-Goldens:
-- `torrens_fy2028_ulr_reopener_model.xlsx`: Formula-linked workbook normalized via `postprocess.py` opening on `Reopener_Determination` (verdict FY2029, live ULR ratio formula, driver breakdown), with domain-native tabs `Regulatory_Parameters`, `Conductor_Joule_Loss`, `Harmonic_Eddy_Loss`, `Neutral_Return_Loss`, `ULR_Trajectory_FY28_31`, `ETL_Staging_Control`, and `Method_Notes` (authentic domain-native tabs only).
-- `torrens_fy2028_ulr_regulatory_brief.pptx`: 6-slide trustee regulatory briefing deck normalized via `postprocess.py`, opening on Slide 1 with the single-sentence FY2029 reopener call and embedded matplotlib charts for the ULR trajectory, 15-minute Vanmarcke variance scaling and conductor Joule buildup, irregular SCADA unaliased vs aliased spectrum, and 48-lateral 3-phase neutral-CT phasor reconciliation.
-- `torrens_fy2028_ulr_pipeline.py`: Standalone Python reproduction script invoking `torrens_energy_balance_etl.py` directly on the raw exports and recomputing every FY2028-FY2031 component, ULR ratio, and the FY2029 trigger determination.
-
-Free: South Australian feeder/substation names, routine patrol log phrasing, distractor record texture, chart palette, and slide layout polish.
+World: Nordfjord Kraftsamband AS, an inter-municipal hydropower and pumped-storage utility in Western Norway (Vestland / Sogn og Fjordane, NO5 bidding zone; currency NOK; timezone `Europe/Oslo` CET/CEST; as-of `2028-02-18`). The station operates 24 reversible Francis pump-turbines (12 `LOW_HEAD` cascade, 12 `HIGH_HEAD` cascade) feeding Storevatn Upper Reservoir (`420 m` reference head) and must certify its Winter 2028/29 bilateral firm peak-shaving commitment band under Term Sheet NK-PSH-2029 (`COMMIT_FULL` 320 MW if `ACR_2029 >= 1.15`; `COMMIT_REDUCED` 200 MW if `1.00 <= ACR_2029 < 1.15`; `DECLINE_MERCHANT` 0 MW if `ACR_2029 < 1.00`), alongside the two diagnostic underwriting hurdle ratios `G1_Energy_Spread_Cov = eta_rt * M_capture` (`[1.35, 1.66]`) and `G2_Firm_Capture_Yield = M_capture * A_firm` (`[1.30, 1.58]`).
+Frozen: `SEED = 145028`; `G1_LINES = [1.35, 1.66]`, `G2_LINES = [1.30, 1.58]`, `ACR_LINES = [1.00, 1.15]`; `S1_N_DAYS = 1080`, `S1_ETA_TRUE = 0.740`, `S1_HEAD_REF_M = 420.0`, `S1_BLOCK_DELIVERY_GWH = 250.0`; `S2_N_LIST = (3, 4, 5)`, `S2_AUCTIONS_PER_N = 1200`, `S2_COST_MU = 6.32`, `S2_COST_SIGMA = 0.34`, `S2_P_PUMP_TRUE = 184.5`, `S2_N_RIVALS_2029 = 5`; `S3_N_STATES = 20`, `S3_P_SLOW_PROBS = (0.55, 0.35, 0.10)`, `S3_P_FAST_PROBS = (0.20, 0.45, 0.35)`, `S3_P_W29_PROBS = (0.10, 0.35, 0.35, 0.20)`, `S3_BETA_DISC = 0.96`, `S3_THETA1_TRUE = 0.32`, `S3_RC_TRUE = 10.5`, `S3_OH_DOWNTIME = 0.76`, `S3_FORCED_BASE = 0.004`, `S3_FORCED_SLOPE = 0.003`, `S3_LAM_HIST = 1.0`, `S3_LAM_W29 = 5.4`, `S3_OBS_PER_CLASS = 4200`. Golden estimators: 3-cable HVDC 2SLS (`eta_rt`), undersmoothed log-space KDE GPV pooled across `N in {3, 4, 5}` (`M_capture`), and Rust Logit NFXP (`A_firm`).
+Files: Thirteen usable files in `target/` spanning five formats (JSON/NDJSON, CSV, SQLite, XLSX, PDF, Python):
+1. `term_sheet_nk_psh_2029.pdf` (2-page Word-exported PDF via `officepdf.py`, Author `Reidun Thomassen`, dated `2028-02-14`): defines the three commitment bands (`COMMIT_FULL`, `COMMIT_REDUCED`, `DECLINE_MERCHANT`), the multiplicative underwriting gates (`G1`, `G2`, `ACR_2029`), conformation precedence (reconciled unit-level streams, final `D+14_FINAL` settlement runs excluding `RETRACTED` envelopes, NOK conversion via daily ECB FX, `Europe/Oslo` UTC realignment), and plain business WHAT definitions for `eta_rt`, `M_capture` (inframarginal Uniform Marginal Clearing vs historical Pay-As-Bid), and `A_firm` (forward-looking preventive overhaul scheduling at filed `beta = 0.96` under Winter 2028/29 wear and `lambda_W29 = 5.4x` outage penalty). Zero mention of 2SLS/IV/HVDC, GPV/bid-shading, or Bellman/NFXP/CCP.
+2. `nordfjord_legacy_scada_etl.py` (1,485 lines pure stdlib Python, Author `Sverre Andreassen`): ingests all raw operational archives, conforms parent/child JSON hierarchies (`STATION_COLLECTOR` vs `UNIT_BAY`, `AREA_AGGREGATE` vs `BIDDER_LOT`, `CASCADE_GROUP` vs `TURBINE_NODE`), bridges the 2026-07-01 `NK-SCADA-2025` (cumulative MWh register) to `NK-SCADA-2026B` (unsigned interval kWh delta + flow sign) cutover, resolves `D+14_FINAL` vs `D+1_PROVISIONAL`/`RETRACTED` tombstones, converts mixed EUR/NOK using ECB daily FX, aligns `Europe/Oslo` October DST folds, and passes 6/6 internal structural checks (`V01..V06`). Contains a subtle 1-line `self._commit_watermark_epoch_seal(ctx)` guard whose removal still exits 0 and passes all 6 structural checks while silently inducing four multi-stream data-engineering failures (station+unit double-counting, un-retracted provisional auction bids, unconverted EUR pump prices, and duplicated DST/governor records).
+3. `scada_tunnel_dispatch_envelopes_2025_2027.jsonl` (4-level nested NDJSON, ~5,600 envelopes conforming to 1,080 daily station rows across 2025-2027): carries `STATION_COLLECTOR` parent roll-ups alongside `UNIT_BAY` child payloads (`BAY_U1..U3`), `NK-SCADA-2025` pre-2026-07-01 cumulative MWh registers vs `NK-SCADA-2026B` unsigned interval kWh deltas, late `AMENDED` and `RETRACTED` revisions, and `Europe/Oslo` October DST fold timestamps.
+4. `statnett_grid_dispatch_telemetry_2025_2027.csv` (large messy CSV #1, ~28,100 raw -> 26,280 hourly NO5 rows, 2025-2027): 14 authentic Statnett grid telemetry columns (`area_load_mw`, `wind_no5_mw`, `hydro_reservoir_fill_pct`, `precip_bergen_mm`, `air_deg_c_bergen`, `freq_hz`, `no5_no1_flow_mw`, `hvdc_nsl_derate_mw`, `hvdc_skagerrak_derate_mw`, `hvdc_norned_derate_mw`, `spilled_mwh`, `inertia_gws`, `record_state`, `revision_seq`) with `kW`/`MW` unit drift, CET/CEST autumn folds, and revised telemetry vintages.
+5. `nordpool_no5_settlement_ledger_2025_2027.json` (4-level nested JSON, 3,600 winter Pay-As-Bid reserve auctions across `N in {3, 4, 5}`, ~24,000 nested lot entries): `auction_days[] -> settlement_runs[{run_type: D+1_PROVISIONAL | D+5_CORRECTED | D+14_FINAL, run_status: ACTIVE | RETRACTED}] -> clearing_blocks[{node_level: AREA_AGGREGATE | BIDDER_LOT, currency: EUR | NOK, bids: [...]}]`.
+6. `nordpool_no5_offpeak_pumping_prices_2025_2027.csv` (large messy CSV #2, ~28,000 raw -> 26,280 hourly NO5 rows including 7,200 winter off-peak pumping settlement hours): mixed `EUR/MWh` and `NOK/MWh` currency blocks, revised settlement vintages, and `Europe/Oslo` DST clock folds.
+7. `ecb_eur_nok_fx_reference_2025_2027.csv` (1,095 daily rows): ECB EUR/NOK daily settlement conversion reference rates for 2025-2027.
+8. `governor_event_streams_2025_2027.jsonl` (4-level nested NDJSON, ~12,000 event envelopes across 24 units x 350 monthly intervals): carries `CASCADE_GROUP` summary envelopes alongside `TURBINE_NODE` unit-month records, `AMENDED` cavitation wear inspections, and superseded telemetry revisions.
+9. `turbine_outage_historian_2025_2027.sqlite` (SQLite database: `unit_registry`, `monthly_condition_panel`, `cavern_inspection_notes`): permanent cascade assignments (`LOW_HEAD` vs `HIGH_HEAD`), monthly forced-outage measurements, and cavern engineering remarks.
+10. `nordfjord_winter2029_contract_schedule.xlsx` (multi-sheet Excel via `postprocess.py`, Author `Stine Solberg`): filed contract band hurdles (`1.00/1.15`, `1.35/1.66`, `1.30/1.58`), reference head (`420 m`), target block (`250 GWh`), competing bidder count (`5`), discount factor (`0.96`), overhaul downtime (`0.76`), forced-outage schedule (`0.004 + 0.003 * x`), Winter 2028/29 transition probabilities `(0.10, 0.35, 0.35, 0.20)`, and outage penalty multiplier (`5.4`).
+11-13. Three unlabelled Western Norway hydro/grid distractors: `vestland_salmon_bypass_flow_2027.csv` (river bypass salmon-passage telemetry), `sogn_snowpack_lidar_transects_2027.csv` (seasonal catchment LiDAR depth transects), and `vestland_grid_tariff_connection_fees_2028.xlsx` (Author `Jon Larsen`, regional industrial grid connection tariffs).
+Never filed: No mention of 2SLS, instrumental variables, HVDC exclusion, endogeneity, Guerre-Perrigne-Vuong, bid shading, order statistics, Rust, Bellman, NFXP, Hotz-Miller, or CCP in any shipped file; no data dictionary, manifest, readme, or notes sheet explaining the schema; no golden or shortcut figures inside `target/`.
+Goldens: Three domain-native deliverables in `golden/` and `golden.zip` built from `figures.json` and passed through `postprocess.py`:
+- `nordfjord_winter2029_commitment_summary.json`: machine-readable trading settlement summary holding the binding commitment band (`COMMIT_REDUCED`, 200 MW), multiplicative coverage gates (`G1`, `G2`, `ACR_2029`), stage-level estimates with bands, and ETL conformation control totals.
+- `nordfjord_winter2029_coverage_model.xlsx`: formula-driven underwriting workbook with domain-native sheets (`Commitment_Summary`, `Hydraulic_Efficiency`, `Uniform_Clearing`, `Overhaul_Availability`, `Coverage_Gates`, `ETL_Reconciliation`, `Underwriting_Notes`), opening on `Commitment_Summary` with the single-sentence recommendation at top and live Excel formulas linking every stage into the three gates.
+- `nordfjord_psh_winter2029_etl.py`: reproducible engineering Python script reading raw `target.zip` (or extracted folder), invoking the conformed ETL pipeline, reproducing all three stage estimates and coverage gates, and verifying control totals.
+Free: Non-critical cavern inspection wording, exact distractor numeric distributions, daily temperature/frequency columns in Statnett telemetry, and cosmetic workbook styling outside numeric precision.
 
 ## Independent steps
 
 | Step | Kind | Stumps | Own result | Share |
 |---|---|---|---|---|
-| Independent step 1: MV feeder conductor Joule heating loss (FY2028-FY2031) | hard | S1 | Continuous-time correlation time `tau = 9.98 min` (`9.48 to 10.49 min`); `E_cond(FY2029) = 73.87 GWh` (`71.28 to 76.45`), `E_cond(FY2031) = 106.88 GWh` (`103.13 to 110.62`) | 25.0 |
-| Independent step 2: Frequency-dependent harmonic eddy-current loss (FY2028-FY2031) | hard | S2 | Continuous-time mean-square slew rate `E[(dI/dt)^2] = 47,829.3 A^2/hr^2` (`46,155 to 49,503`); `E_eddy(FY2030) = 64.83 GWh` (`62.56 to 67.10`), `E_eddy(FY2031) = 66.81 GWh` (`64.47 to 69.15`) | 25.0 |
-| Independent step 3: Three-phase neutral-return conductor loss (FY2028-FY2031) | hard | S3 | FY2031 mean-square neutral current `E[I_N^2] = 84,050 A^2` (`81,108 to 86,992`); `E_neutral(FY2029) = 34.27 GWh` (`33.07 to 35.47`), `E_neutral(FY2031) = 145.78 GWh` (`140.68 to 150.88`) | 25.0 |
+| Independent step 1: Hydraulic round-trip conversion efficiency and alpine inflow balance | hard | S1 | `eta_rt = 0.7356` (band `0.7099 to 0.7614`), mean natural alpine inflow `402.8 MWh/day` (band `388.7 to 416.9`), gross pumping input for 250 GWh block `339.8 GWh` (band `327.9 to 351.7`) | 25.0 |
+| Independent step 2: Winter 2028/29 Uniform Marginal Clearing price and peak-to-pump capture ratio | hard | S2 | `M_capture = 2.0447` (band `1.973 to 2.116`), expected clearing price `E[C_(1:5)] = 376.83 NOK/MWh` (band `363.6 to 390.0`), median competing peaker marginal cost `558.0 NOK/MWh` (band `538.5 to 577.5`) | 25.0 |
+| Independent step 3: Winter 2028/29 firm turbine availability and preventive overhaul equilibrium | hard | S3 | `A_firm = 0.7154` (band `0.6903 to 0.7404`), equilibrium monthly overhaul rate `0.3660` (band `0.3532 to 0.3788`), steady-state mean wear state `2.968` (band `2.860 to 3.077`) | 25.0 |
 
-Pair test: Every step reads completely disjoint raw files (`mv_feeder_15min_current_2025_2027.csv` vs `inverter_harmonic_current_polls_2025_2027.ndjson` vs `lateral_*` + `substation_neutral_ct_2025_2027.sqlite`) and zero figures move when another step's stump is lost (`core.py` independence check PASS). Dropping Step 1 alone moves `FY2029` below `8.50%` (`7.88%`, call `FY2030`); dropping Step 2 alone moves `FY2029` (`6.92%`) and `FY2030` (`7.60%`) below `8.50%` (call `FY2031`); dropping Step 3 alone moves all four years below `8.50%` (`FY2029 = 7.80%`, `FY2031 = 6.80%`, call `NO_REOPENER`); dropping any two lands at `35/100` (`<= 45`).
-
-Combine: The three independent loss trajectories feed the non-linear injected-energy ratio `ULR(y) = E_loss(y) / [E_billed_sales(y) + E_loss(y)] * 100%` where `E_loss(y) = E_cond(y) + E_eddy(y) + E_neutral(y) + 18.00` across `FY2028..FY2031` (`7.46%, 9.02%, 10.05%, 10.76%`), first crossing `8.50%` in `FY2029`. Combine figures are ungraded; only the single-sentence recommendation (`FY2029`, 15 pts) and single-step results are graded.
-
-Points shape: Recommendation 15 pts; Step 1 25.0 pts (3 items, 8.3 pts each); Step 2 25.0 pts (3 items, 8.3 pts each); Step 3 25.0 pts (3 items, 8.3 pts each); Instruction following 10.0 pts; total 100.0 pts. Largest single item 8.3 pts (< 20). One hard step lost earns 60; any two hard steps lost earn 35; reflex route earns 10.
+Pair test: Verified directly in `core.py` figure matrix: `S1` figures (`S1_Eta_RT`, `S1_Alpine_Inflow_MWh_Day`, `S1_Pumping_Input_GWh`) move only when `S1` is lost and remain completely invariant when `S2` or `S3` is lost; `S2` figures (`S2_Capture_Ratio`, `S2_Uniform_Clear_NOK_MWh`, `S2_Median_Rival_Cost_NOK_MWh`) move only when `S2` is lost; `S3` figures (`S3_A_Firm_Winter2029`, `S3_Overhaul_Rate_Winter2029`, `S3_Mean_Wear_State_Winter2029`) move only when `S3` is lost. Leaving any single step out flips a distinct underwriting gate (`S1` lost alone: `G1 = 1.799 >= 1.66`, `ACR = 1.287 >= 1.15`; `S2` lost alone: `G2 = 1.853 >= 1.58`, `ACR = 1.363 >= 1.15`; `S3` lost alone: `ACR = 1.236 >= 1.15`, all three single drops flip off golden `(1, 1, 1)` onto three distinct wrong gate tuples); leaving any pair out (`1+2`, `1+3`, `2+3`) lands squarely in `COMMIT_FULL` (`ACR = 1.51` to `1.63`, `35/100`).
+Combine: The three stage results multiply into the Term Sheet NK-PSH-2029 underwriting gates: `G1_Energy_Spread_Cov = eta_rt * M_capture = 1.5041` (inside `[1.35, 1.66]`), `G2_Firm_Capture_Yield = M_capture * A_firm = 1.4627` (inside `[1.30, 1.58]`), and `ACR_2029 = eta_rt * M_capture * A_firm = 1.0760` (inside `[1.00, 1.15]`), certifying `COMMIT_REDUCED` (200 MW partial bilateral peak-shaving commitment). Combine gate products require multiple steps and are never graded independently of the final recommendation.
+Points shape: Step 1 `25.0`, Step 2 `25.0`, Step 3 `25.0` (total `75.0`, each within 20 to 30; largest single item `8.3` under 20), plus Recommendation `15.0` and Instruction Following `10.0`. One hard step lost earns `60`; any two hard steps lost earn `35` (under 45 bar); reflex route earns `10`.
 
 ## Alternative paths
 
 Valid routes:
-1. Whittle frequency-domain spectral MLE for block-averaged continuous-time OU current fluctuations in Step 1 (`tau = 9.98 min`, `E_cond(FY2029) = 73.87 GWh`, `FY2031 = 106.88 GWh`), inside Step 1 band, files `FY2029`.
-2. Multi-scale Vanmarcke rollup variance-scaling NLS (`15m, 30m, 45m, 60m, 90m, 120m`) or per-feeder separate lag-1 OU autocorrelation inversion for Step 1 (`E_cond(FY2029) = 73.1 to 73.8 GWh`), inside Step 1 band, files `FY2029`.
-3. Huber-robust simultaneous continuous-time harmonic regression or Hann-tapered WLS on refined irregular-poll modes for Step 2 (`E[(dI/dt)^2] = 47,755 to 47,760 A^2/hr^2`, `E_eddy(FY2030) = 64.73 GWh`), inside Step 2 band, files `FY2029`.
-4. Sequential CLEAN deconvolution or simultaneous nonlinear multi-sinusoid MLE on raw irregular polls for Step 2 (`E_eddy(FY2030) = 64.55 to 64.83 GWh`), inside Step 2 band, files `FY2029`.
-5. Amplitude-based Wirtinger Flow L-BFGS or Huber-robust amplitude matrix sensing with 120-degree phase rounding for Step 3 (recovers exact `48/48` phase partition, `E_neutral(FY2029) = 34.27 GWh`, `FY2031 = 145.78 GWh`), inside Step 3 band, files `FY2029`.
-6. Continuous unsnapped rank-2 Burer-Monteiro factorization `U_bm` directly (without discrete 120-degree rounding) or 3-season 360-hour split-window matrix sensing for Step 3 (`E_neutral(FY2031) = 145.4 to 146.1 GWh`), inside Step 3 band, files `FY2029`.
+1. Limited Information Maximum Likelihood (`LIML`) on the 3-cable HVDC instrument set yields `eta_rt = 0.7356` (`ACR_2029 = 1.0760`, `COMMIT_REDUCED`).
+2. Fuller-1 modified LIML (`k_ful = k_liml - 1/(n - L)`) yields `eta_rt = 0.7358` (`ACR_2029 = 1.0763`, `COMMIT_REDUCED`), and heteroskedasticity-robust 2-step GMM yields `eta_rt = 0.7351` (`ACR_2029 = 1.0753`, `COMMIT_REDUCED`).
+3. Two-stage control-function (2SRI) with quadratic head curvature yields `eta_rt = 0.7357`, and 2SLS without noisy Bergen weather controls yields `eta_rt = 0.7380` (both inside `0.7099 to 0.7614`, `COMMIT_REDUCED`).
+4. Silverman Gaussian log-KDE (`M_capture = 2.0267`), compact Epanechnikov log-KDE (`2.0345`), bid-count-weighted log-KDE (`2.0381`), parametric LogNormal GPV (`2.0704`), and Gamma GPV (`2.0306`) all fall cleanly inside `1.973 to 2.116` (`COMMIT_REDUCED`).
+5. Gaussian Probit Bellman DDC (`A_firm = 0.7223`), proving zero Type-I EV error-distribution fork, and discount-factor sensitivity NFXP at `beta = 0.95` (`0.7115`) both sit inside `0.6903 to 0.7404` (`COMMIT_REDUCED`).
+6. Two-step Hotz-Miller Conditional Choice Probability inversion (`A_firm = 0.7155`), empirical state-by-state transition NFXP (`0.7157`), and Chamberlain Minimum-Distance Bellman (`0.7168`) all land inside `0.6903 to 0.7404` (`COMMIT_REDUCED`).
 
 Wrong approaches:
-1. Integrating 15-minute block-averaged feeder currents directly (`E_cond(FY2029) = 50.51 GWh`, shifting the call to `FY2030`) or linearly extrapolating 15m/30m rollup variance (`62.68 GWh`, shifting the call to `FY2030`): ruled out by Schedule TVEC-ULR-2028 Section 2.1 (instantaneous continuous-time Joule dissipation) and the exact positive-MA ARMA(1,1) autocorrelation signature (`2*DeltaLL = 642.3` vs discrete `AR(1)`, `162.9` vs `Matern-3/2`).
-2. Capping harmonic scans below 0.50 cyc/hr (`82.3 A^2/hr^2`, `0.11 GWh`), uniform 1-hour FFT (`0.69 GWh`), 30-min cubic-spline analytic differentiation (`1.51 GWh`, shifting the call to `FY2031`), or shortest-gap finite differences (`5.80 GWh`): ruled out by `>40-sigma` unaliased spectral lines at `1.415` and `2.685 cyc/hr` on raw irregular timestamps in `inverter_harmonic_current_polls_2025_2027.ndjson`.
-3. Projecting neutral-return losses via balanced 1/3 phase splits, diagonal `I_m + I_m^2` OLS (`R^2 = 0.262`, `9.45 / 12.71 GWh`, shifting the call to `NO_REOPENER`), or underdetermined 1,176-feature degree-2 CV Ridge (`val R^2 = 0.341`, `24.27 / 96.37 GWh`, shifting the call to `FY2030`): ruled out by `R^2 = 0.9958` exact three-phase vector-sum reconciliation against `substation_neutral_ct_2025_2027.sqlite`.
+1. Weather-controlled OLS/GAM of net station output on pumping energy (`eta_rt = 0.8797`), empirical `N=5` Pay-As-Bid winning bid mean `B_(1:5)` (`M_capture = 2.5904`), and fixed-policy high-head Markov availability (`A_firm = 0.8216`) yield `ACR_2029 = 1.872` and wrongly certify `COMMIT_FULL`; ruled out by Durbin-Wu-Hausman (`t = 72.0`) and HVDC residual orthogonality (`p < 1e-12`), cross-`N` Pay-As-Bid shift (`KS p = 5.60e-61`), and slow-vs-fast wear-class overhaul divergence (`2 * DeltaLL = 93.1`).
+2. Myopic (`beta = 0`) overhaul scaling under `lambda_W29 = 5.4` yields `A_firm = 0.4809` (`ACR_2029 = 0.723`, wrongly certifying `DECLINE_MERCHANT`); ruled out by the `2 * DeltaLL = 93.1` likelihood-ratio test on `LOW_HEAD` vs `HIGH_HEAD` units and Term Sheet NK-PSH-2029 Section 2.3 requiring forward-looking scheduling at the filed `0.96` discount factor.
+
+## Draw
+
+Analysis type: Data Extraction & Conformation (ETL / Pipeline Build)
+Answer shape: defined-metric
+Weight: validation
+Data-native sentence: Certifying Nordfjord Kraftsamband AS Winter 2028/29 firm peak-shaving commitment band turns on conforming four nested/multi-version Norwegian power-system archives through a 1,250+ line ETL and then separating simultaneous alpine inflow endogeneity, Pay-As-Bid strategic shading, and forward-looking turbine overhaul re-optimization across the three multiplicative coverage stages.
+People: Reidun Thomassen, Sverre Andreassen, Stine Solberg, Jon Larsen, Line Lunde, Martine Sandvik, Thea Jakobsen, Tone Myhre
+
+## Deep reasoning
+
+Task type: distribution-losses-energy-balance serving Data Extraction & Conformation (ETL / Pipeline Build) under energy-systems-utilities.
+Domain test: Every stage is authentic Western Norway pumped-storage hydropower economics: synoptic alpine snowmelt/rain inflow depressing NO5 prices while augmenting Storevatn reservoir balance, Nord Pool Pay-As-Bid to Uniform Marginal Clearing reserve transition, and reversible Francis pump-turbine cavitation overhaul scheduling under bilateral liquidated damages.
+Swap: Replacing Norwegian hydropower nouns with retail or healthcare nouns breaks the physical energy-balance identity (`E_gen + Delta_Storage = eta_rt * E_pump + E_nat`), breaks submarine HVDC interconnector exclusion, breaks symmetric private-cost procurement auction shading, and breaks regenerative turbine wear renewal.
+Where the weight sits: Validation and structural identification after complex multi-format ETL conformation (`validation`).
+Layer 1: 4-level nested JSON/NDJSON parent-child double-counting hierarchies (`STATION_COLLECTOR`/`UNIT_BAY`, `AREA_AGGREGATE`/`BIDDER_LOT`, `CASCADE_GROUP`/`TURBINE_NODE`), mid-archive `schema_v1` (signed cumulative MWh register) to `schema_v2` (unsigned interval kWh delta) cutover, late `D+14_FINAL` vs `RETRACTED`/`AMENDED` settlement tombstones, `Europe/Oslo` October DST folds, mixed EUR/NOK ECB FX settlement conversion, and three unlabelled Norwegian hydro/grid distractors.
+Not one thing: Three completely independent structural-vs-predictive identification stages across disjoint files; fixing any single stump on the reflex route leaves the call wrong (`35/100`) and fails the other two gates.
+One-fact test: Handing a solver the sentence for any single stump still leaves four dependent implementation steps and rescues at most one of the three independent steps (`35/100`), never reaching the golden call.
+Not semantics: Every definition, gate threshold, denominator, currency basis, and forward wear transition is explicitly pinned in Term Sheet NK-PSH-2029 and `nordfjord_winter2029_contract_schedule.xlsx`; hurried runs fail because standard supervised/ML estimators miss the structural estimands even on completely clean conformed tables.
+Not rule application: Term Sheet NK-PSH-2029 states only business accounting definitions (WHAT to certify) and never names 2SLS, HVDC instruments, GPV bid-shading inversion, or Rust Bellman dynamic discrete choice.
+Estimand: Binding Winter 2028/29 commitment band (`COMMIT_REDUCED`, 200 MW) certified from multiplicative Net Arbitrage Coverage Ratio `ACR_2029 = eta_rt * M_capture * A_firm` and paired underwriting gates `G1_Energy_Spread_Cov` and `G2_Firm_Capture_Yield`.
+No decoy: No shipped document endorses an incorrect method or wrong answer; every wrong route is an analyst shortcut refuted by internal archive diagnostics.
+No replay: Winter 2028/29 is a true forward contract window after `as_of = 2028-02-18` with zero target-period realizations in the archive.
+Pinned: All contract hurdles, block volume (`250 GWh`), reference head (`420 m`), bidder count (`5`), discount factor (`0.96`), overhaul downtime (`0.76`), forced outage curve, Winter 2028/29 wear transitions, and `5.4x` outage penalty multiplier are pinned in the Term Sheet and contract schedule workbook.
+Run forecast: Strongest careful coding agents clean the ETL reliably (earning `10/10` IF) and run weather-controlled OLS/GAM/XGBoost (`R^2 = 0.934`, better 5-fold CV than 2SLS), `N=5` empirical winning bids or `1/N` regressions, and fixed-policy or reduced-form logit Markov chains, missing 2 to 3 hard steps and landing at `10 to 35 / 100` on `COMMIT_FULL`.
+Strategy label: causal_design
+Lesson: Three brand-new virgin lessons (`simultaneous_hydro_inflow_iv_efficiency`, `first_price_gpv_auction_bid_inversion`, `dynamic_discrete_choice_overhaul_availability`) showing that high-`R^2` supervised ML and empirical-subgroup averages fail systematically when the business estimand is a structural counterfactual parameter.
 
 ## Results chain
 
 | ID | Result (checkable) | Area | Pinned by | Band | Hurried analyst | Depends on | Graded as |
 |---|---|---|---|---|---|---|---|
-| R1 | Conformed telemetry spine across 15-min feeder CSV, irregular NDJSON polls, 48-lateral CSV, and neutral-CT SQLite | assembly-reconciliation | Schedule TVEC-ULR-2028 Section 1.2 & `torrens_energy_balance_etl.py` | exact staged counts | narrow look: skipping staging ETL leaves duplicates, test frames, mixed units, and unaligned ACST/ACDT clocks | - | Instruction following |
-| R2 | MV feeder continuous-time fluctuation correlation time `tau` (min) and FY2029/FY2031 `E_cond` (GWh/yr) | modeling | Schedule Section 2.1 & `mv_feeder_15min_current_2025_2027.csv` | `9.48 to 10.49 min`; `71.28 to 76.45 GWh` (FY2029); `103.13 to 110.62 GWh` (FY2031) | method shortcut: integrates 15-min block averages directly (`50.51 / 72.19 GWh`) or linearly extrapolates 15m/30m variance (`62.68 / 90.26 GWh`) ignoring Vanmarcke boxcar attenuation | R1 | Step 1 result |
-| R3 | Continuous-time mean-square current slew rate `E[(dI/dt)^2]` (`A^2/hr^2`) and FY2030/FY2031 `E_eddy` (GWh/yr) | missingness-measurement | Schedule Section 2.2 & `inverter_harmonic_current_polls_2025_2027.ndjson` | `46,155 to 49,503 A^2/hr^2`; `62.56 to 67.10 GWh` (FY2030); `64.47 to 69.15 GWh` (FY2031) | dismissed own evidence: stops below 0.50 cyc/hr Nyquist (`82.3 A^2/hr^2`), resamples to uniform hourly/30-min FFT/spline (`0.69 to 1.51 GWh`), or runs short-gap finite differences (`5.80 GWh`) | R1 | Step 2 result |
-| R4 | Three-phase FY2031 mean-square neutral current `E[I_N^2]` (`A^2`) and FY2029/FY2031 `E_neutral` (GWh/yr) | uncertainty | Schedule Section 2.3 & `lateral_hourly_current_2025_2027.csv`, `substation_neutral_ct_2025_2027.sqlite`, `lateral_fy2028_2031_profiles.csv` | `81,108 to 86,992 A^2`; `33.07 to 35.47 GWh` (FY2029); `140.68 to 150.88 GWh` (FY2031) | self-confirming check: assumes balanced 1/3 phase splits, diagonal OLS (`R^2 = 0.262`, `9.45 / 12.71 GWh`), or underdetermined degree-2 CV Ridge (`24.27 / 96.37 GWh`) instead of rank-2 phasor sensing | R1 | Step 3 result |
-| R5 | First statutory ULR reopener trigger year in FY2028-FY2031 (`FY2029`) | synthesis | Schedule Section 3 (`ULR(y) >= 8.50%`) | exact (`FY2029`) | unfinished chain: combines biased 15-min block, aliased-harmonic, and diagonal-neutral sub-estimates and files `NO_REOPENER` (`ULR = 3.60% to 4.41%`) | R2, R3, R4 | Final Recommendation |
+| R1 | Conformed multi-stream operating tables (1,080 daily SCADA days, 26,280 hourly Statnett rows, 3,600 final auctions, 7,200 off-peak NOK pump hours, 8,400 unit-months) | assembly-reconciliation | Term Sheet NK-PSH-2029 Section 1.2 and `nordfjord_legacy_scada_etl.py` | exact row counts and control totals | unfinished chain: raw ingestion double-counts parent/child JSON envelopes and keeps retracted provisional runs | - | Instruction following |
+| R2 | Hydraulic round-trip conversion efficiency `eta_rt = 0.7356` (plus mean natural alpine inflow `402.8 MWh/day` and 250 GWh block pumping input `339.8 GWh`) | causal-reasoning | Term Sheet NK-PSH-2029 Section 2.1 and 3-cable HVDC orthogonality in `statnett_grid_dispatch_telemetry_2025_2027.csv` | `0.7099 to 0.7614` (`388.7 to 416.9`, `327.9 to 351.7`) | method shortcut: weather-controlled OLS/XGBoost (`R^2 = 0.934`) ignores simultaneous alpine inflow endogeneity and files `0.8797` | R1 | Step 1 result |
+| R3 | Winter 2028/29 Uniform Marginal Clearing capture ratio `M_capture = 2.0447` (plus expected clearing price `376.83 NOK/MWh` and median rival cost `558.0 NOK/MWh`) | modeling | Term Sheet NK-PSH-2029 Section 2.2 and cross-`N` Pay-As-Bid auctions in `nordpool_no5_settlement_ledger_2025_2027.json` | `1.973 to 2.116` (`363.6 to 390.0`, `538.5 to 577.5`) | method shortcut: uses historical `N=5` Pay-As-Bid winning bid mean `B_(1:5)` (`2.5904`) or `1/N` extrapolation (`2.4653`) without inverting bid shading | R1 | Step 2 result |
+| R4 | Winter 2028/29 firm three-unit availability `A_firm = 0.7154` (plus equilibrium overhaul rate `0.3660` and steady-state mean wear `2.968`) | uncertainty | Term Sheet NK-PSH-2029 Section 2.3 and `LOW_HEAD` vs `HIGH_HEAD` panel in `governor_event_streams_2025_2027.jsonl` and `turbine_outage_historian_2025_2027.sqlite` | `0.6903 to 0.7404` (`0.3532 to 0.3788`, `2.860 to 3.077`) | narrow look: plugs fixed historical high-head logit policy (`0.8216`) or reduced-form wear-speed logit (`0.8261`) into Winter 2028/29 Markov chain without Bellman re-optimization | R1 | Step 3 result |
+| R5 | Binding Winter 2028/29 bilateral peak-shaving commitment band `COMMIT_REDUCED` (200 MW block) from `ACR_2029 = 1.0760`, `G1 = 1.5041`, `G2 = 1.4627` | synthesis | Term Sheet NK-PSH-2029 Section 3.1 hurdles (`[1.00, 1.15]`, `[1.35, 1.66]`, `[1.30, 1.58]`) | exact categorical call `COMMIT_REDUCED` | unfinished chain: compounds upward-biased stage estimates to `ACR_2029 = 1.872` (`COMMIT_FULL`) | R2, R3, R4 | Recommendation |
 
-Carry-forward: Step 1 owns `S1_Tau_OU_min`, `S1_Econd_FY2029_GWh`, `S1_Econd_FY2031_GWh` (moved only by `S1`); Step 2 owns `S2_SlewRate_MS_A2hr2`, `S2_Eeddy_FY2030_GWh`, `S2_Eeddy_FY2031_GWh` (moved only by `S2`); Step 3 owns `S3_MeanIN2_FY2031_A2`, `S3_Eneutral_FY2029_GWh`, `S3_Eneutral_FY2031_GWh` (moved only by `S3`); R5 (`FY2029`) is the 15-pt Recommendation only.
+Carry-forward: `R2` belongs solely to Independent step 1 (moved only by `S1`), `R3` belongs solely to Independent step 2 (moved only by `S2`), `R4` belongs solely to Independent step 3 (moved only by `S3`), `R1` is graded under Instruction following, and `R5` is the unbundled Recommendation call combining all three stages.
+
+## Hidden factor record
+
+| Factor | Real or constructed | Only in deciding units | Found by | Fix depth | Verdict |
+|---|---|---|---|---|---|
+| Unobserved alpine catchment inflow simultaneously shifting NO5 pumping demand and Storevatn storage (`W_alpine`) | real | no (affects every operating day and season across all 3 years, including idle days) | Durbin-Wu-Hausman test (`t = 72.0`), Hansen J (`p = 0.976`), and idle-day HVDC exclusion (`p = 0.815`) | 4-step overidentified 2SLS/GMM across daily JSON + hourly Statnett CSV | kept |
+| First-price Pay-As-Bid equilibrium shading above rival private marginal cost (`B_(1:N) > C_(1:N)`) | real | no (operates across every bidder and every tender in `N in {3, 4, 5}` across all 3,600 auctions) | Cross-`N` bid shift (`KS p = 5.60e-61`) collapsing onto one cost distribution under GPV inversion (`KS p = 0.150`) | 4-step nonparametric log-KDE GPV inversion + 1st-order statistic integration | kept |
+| Forward-looking Bellman continuation value governing turbine preventive overhauls | real | no (operates across all 24 units and all 8,400 unit-months across both `LOW_HEAD` and `HIGH_HEAD` cascades) | Identical-wear-state divergence between slow and fast units (`2 * DeltaLL vs myopic = 93.1`) | 4-step nested fixed-point Bellman MLE / Hotz-Miller CCP + forward counterfactual equilibrium | kept |
 
 ## Effort test
 
 | Result | Quick pass | Careful but hurried | Thorough |
 |---|---|---|---|
-| R1 Conformed telemetry spine | Missed | Right | Right |
-| R2 MV feeder Vanmarcke OU conductor loss | Missed | Missed | Right |
-| R3 Irregular SCADA sub-Nyquist eddy loss | Missed | Missed | Right |
-| R4 Blind 3-phase phasor neutral-return loss | Missed | Missed | Right |
-| R5 Statutory ULR reopener trigger year | Missed | Missed | Right |
+| R1 Conformed operating tables | Missed | Right | Right |
+| R2 Hydraulic efficiency eta_rt | Missed | Missed | Right |
+| R3 Uniform clearing capture M_capture | Missed | Missed | Right |
+| R4 Firm turbine availability A_firm | Missed | Missed | Right |
+| R5 Commitment band COMMIT_REDUCED | Missed | Missed | Right |
 | Roughly | 0 of 5 | 1 of 5 | 5 of 5 |
 
 Measured by: .claude/skills/stumping/effort.py on generator/effort.json
-Largest single hint: Naming Vanmarcke boxcar deconvolution for Step 1 (or Lomb-Scargle unfolding for Step 2, or rank-2 3-phase phasor matrix sensing for Step 3) rescues at most 1 of 4 analytical results (25% <= 33%), leaving the other two steps and the FY2029 call unresolved.
-Pair estimate: 10/100 on the v6 rubric for the careful but hurried pass (and 35/100 even if one hard step is solved while two fail; well below 45).
+Largest single hint: Isolating hydraulic round-trip efficiency from simultaneous alpine catchment inflow via overidentified HVDC submarine cable derates; rescues 1 of 5 results (`R2` only; call remains `COMMIT_FULL`, score `35/100`).
+Pair estimate: 10 (rigorous standard route `10/100`, calibrated run route `18/100`, any two hard steps lost `35/100`, all well under the 45 bar).
+
+## Data provenance
+
+Source: generated
+Behaves like the real thing: Simulates Western Norway pumped-storage station SCADA dispatch envelopes, Statnett hourly NO5 grid telemetry with intermittent submarine HVDC cable derates, Nord Pool NO5 Pay-As-Bid winter reserve tenders across varying bidder counts, hourly NO5 off-peak prices in mixed EUR/NOK with ECB FX rates, and 24 reversible Francis turbine cavitation wear/overhaul histories.
+Genuine patterns: (1) Annual Storevatn hydraulic head and reservoir-fill seasonality driven by Vestland spring snowmelt and autumn rainfall; (2) stochastic submarine HVDC interconnector outage spells on North Sea Link, Skagerrak, and NorNed; (3) winter diurnal/seasonal NO5 off-peak spot price oscillation; (4) competing thermal/peaker log-normal marginal cost dispersion with equilibrium Pay-As-Bid shading varying monotonically across `N = 3, 4, 5`; (5) heterogeneous cavitation wear transition rates between `LOW_HEAD` and `HIGH_HEAD` turbine cascades.
+Problems by process: Parent-child JSON telemetry hierarchy (`STATION_COLLECTOR` + `UNIT_BAY`, `AREA_AGGREGATE` + `BIDDER_LOT`, `CASCADE_GROUP` + `TURBINE_NODE`), mid-archive `2026-07-01` SCADA `schema_v1` to `schema_v2` firmware cutover, `D+1_PROVISIONAL` / `D+5_CORRECTED` / `D+14_FINAL` settlement restatements with `RETRACTED` tombstones, `Europe/Oslo` October DST autumn clock folds, and mixed EUR/NOK settlement currencies requiring daily ECB FX alignment.
+Breadth: 1,080 station operating days (15,840 nested SCADA envelopes), 26,280 hourly Statnett NO5 telemetry rows across 14 variables, 3,600 reserve auctions (14,400 individual bids across ~24,000 nested ledger entries), 26,280 hourly off-peak price rows (7,200 winter off-peak settlement hours), and 8,400 unit-months across 24 turbines (~19,500 nested governor event envelopes).
+
+## Template check
+
+Chain signature: assembly-reconciliation -> causal-reasoning -> modeling -> uncertainty -> synthesis
+Question form: which
+Nearest build: No structural clone (`template_check.py` max 2/6 axes vs any live or approved build; `0 BLOCK, 0 WARN`; brand-new `multiplicative_or_ratio_composition` + `go_hold_stop_on_figure` + `json+py+xlsx` shell + custom nested-JSON/schema-cutover hygiene).
+
+## Frontier check
+
+Precedents: `R2` (`S1`, `method shortcut`) cites `L114` (endogenous regressor / simultaneity solved by high-`R^2` OLS instead of IV); `R3` (`S2`, `method shortcut`) cites `L151` (structural operator inversion bypassed by raw empirical summary); `R4` (`S3`, `narrow look`) cites `N25` (structural regime/policy shift treated with static historical policy instead of counterfactual equilibrium).
+Shallow path checks: In Step 1, OLS/GAM/XGBoost with coastal precipitation and basin fill achieves `R^2 = 0.9341` and beats 2SLS on 5-fold cross-validation, yet fails Durbin-Wu-Hausman (`t = 72.0`) and leaves huge negative correlation between residuals and exogenous HVDC cable derates. In Step 2, restricting to `N = 5` historical winning bids `B_(1:5)` passes within-`N` bootstrap and train/test checks, yet fails cross-`N` cost-distribution invariance (`KS p = 5.60e-61`). In Step 3, high-head logistic regression passes historical calibration/Brier/AUC cleanly, yet fails the slow-vs-fast identical-wear structural likelihood-ratio test (`2 * DeltaLL = 93.1`).
+Assumption made false: Step 1 falsifies conditional exogeneity of pumping energy given coastal weather and reservoir fill (`statnett_grid_dispatch_telemetry_2025_2027.csv` HVDC derates and idle-day check). Step 2 falsifies truthful bidding in historical Pay-As-Bid tenders (`nordpool_no5_settlement_ledger_2025_2027.json` cross-`N` shift). Step 3 falsifies policy invariance under escalated peak wear and liquidated damages (`governor_event_streams_2025_2027.jsonl` and `turbine_outage_historian_2025_2027.sqlite` slow-vs-fast wear divergence).
+Forcing: Golden 216-variant Cartesian battery stays completely inside `COMMIT_REDUCED` (`ACR_2029` spread `0.0277` around `1.0760`, margin `0.0740` below `1.15` and `0.0760` above `1.00`, `0/216` flips); upward shortcuts (`rigorous = 1.872`, `calibrated = 1.825`, `cutoff = 1.907`, `hedge = 2.903`) sit far above `1.15` (`COMMIT_FULL`), while over-correction (`generous = 0.504`, `S3 myopic = 0.723`) sits far below `1.00` (`DECLINE_MERCHANT`).
+Noun swap: Swapping Nordfjord Kraftsamband AS onto a non-energy logistics or clinical setting breaks the physical pumped-storage balance identity, the HVDC interconnector exclusion restriction, the Pay-As-Bid-to-Uniform auction equilibrium, and the reversible turbine wear-renewal process; zero elements carry across.
+Run routes: `generous` (over-corrected `S1/S2/S3` -> `ACR_2029 = 0.5043`, `DECLINE_MERCHANT`, `10/100`), `calibrated` (dry-winter OLS + `1/N` extrapolation + reduced-form wear-speed logit -> `ACR_2029 = 1.825`, `COMMIT_FULL`, `18/100`), `cutoff` (dry-winter OLS + `N=5` raw `B_(1:5)` + fixed-policy Markov -> `ACR_2029 = 1.907`, `COMMIT_FULL`, `10/100`), `hedge` (raw bus ratio + pooled winning bid + raw historical availability -> `ACR_2029 = 2.903`, `COMMIT_FULL`, `10/100`).
+Validation handles: None of the shipped files contains Winter 2028/29 outcomes, true alpine inflow `E_nat`, true bidder marginal costs `c_i`, or Winter 2028/29 overhaul realizations; any attempt to validate Step 1 by 5-fold predictive CV favors biased OLS (`0.8797`), Step 2 by `N=5` holdout favors raw `B_(1:5)` (`2.5904`), and Step 3 by historical AUC favors fixed-policy logit (`0.8216`).
+Forward window: Winter 2028/29 (after `as_of = 2028-02-18`) is not the historical archive mean: Nord Pool transitions from historical Pay-As-Bid (`N in {3, 4, 5}`) to Uniform Marginal Clearing (`N = 5` rivals, dropping clearing price from `477.9` to `376.83 NOK/MWh`), and bilateral peak-shaving duty escalates turbine wear from `E[dx] = 0.55/1.15` to `1.65/month` alongside a `5.4x` outage penalty (dropping firm availability from historical `0.903` to `0.7154`).
+
+## Stump factorial
+
+Reflex route: Runs the shipped `nordfjord_legacy_scada_etl.py` conformation cleanly (all 4 Data Engineering traps resolved -> `10/10` IF), then applies weather-controlled OLS/GAM (`eta_rt = 0.8797`), `N=5` empirical winning bid average (`M_capture = 2.5904`), and fixed-policy high-head Markov availability (`A_firm = 0.8216`), filing `ACR_2029 = 1.872` (`COMMIT_FULL`, wrong call, `10/100`).
+
+| Judgment | Kind | Hurried choice | Evidence | Dropped alone from the golden | Fixed alone on the reflex route | One routine step once told |
+|---|---|---|---|---|---|---|
+| J1: Overidentified HVDC 2SLS/GMM for `eta_rt` | stump | Weather-controlled OLS (`0.8797`, `R^2 = 0.934`) | L114 | `G1 = 1.799`, `ACR = 1.287` (`COMMIT_FULL`) | `ACR = 1.565` (`COMMIT_FULL`, `35/100`) | no (dry-winter OLS still gives `0.8959`, wrong call) |
+| J2: Nonparametric GPV Pay-As-Bid cost inversion for `M_capture` | stump | Empirical `N=5` winning bid `B_(1:5)` (`2.5904`) | L151 | `G2 = 1.853`, `ACR = 1.363` (`COMMIT_FULL`) | `ACR = 1.478` (`COMMIT_FULL`, `35/100`) | no (`1/N` linear extrapolation still gives `2.4653`, wrong call) |
+| J3: Structural Bellman NFXP/CCP equilibrium for `A_firm` | stump | Fixed-policy high-head Markov chain (`0.8216`) | N25 | `ACR = 1.236` (`COMMIT_FULL`) | `ACR = 1.630` (`COMMIT_FULL`, `35/100`) | no (reduced-form wear-speed logit still gives `0.8261`, wrong call) |
+| J4: Multi-stream nested JSON/FX/DST ETL conformation | reflex | Raw un-conformed JSON/CSV reads | R209, R211 | same call if solved cleanly after conformation | `10/100` (still `COMMIT_FULL`) | yes (executing supplied `nordfjord_legacy_scada_etl.py`) |
 
 ## Semantic fork table
 
 | ID | Term or convention | Readings | Golden | Ruled out by |
 |---|---|---|---|---|
-| SF1 | Reopener threshold inequality | `ULR(y) >= 8.50%` vs strict `> 8.50%` | `>= 8.50%` (`FY2029 = 9.02%`, `FY2028 = 7.46%`) | Schedule TVEC-ULR-2028 Section 3 pins `>= 8.50%` (`same call` under both, 0.52 pp clearance) |
-| SF2 | ULR denominator convention | Total network injected energy `E_billed_sales(y) + E_loss(y)` vs billed sales `E_billed_sales(y)` | Total injected energy `E_billed_sales(y) + E_loss(y)` | Schedule Section 3 explicitly defines `ULR(y) = E_loss(y) / [E_billed_sales(y) + E_loss(y)] * 100%` |
-| SF3 | Conductor Joule heating physical basis | Continuous-time instantaneous `integral I_f(t)^2 dt` vs discrete 15-min block average `sum I_bar^2` | Continuous-time instantaneous `I_f(t)^2` | Schedule Section 2.1 explicitly states historian logs record 15-min interval-averaged current whereas conductor Joule dissipation integrates instantaneous `I_f(t)^2` continuously |
-| SF4 | Continuous-time fluctuation deconvolution estimator | Exact OU ARMA(1,1) MLE vs Whittle spectral MLE vs MoM `rho_1` vs MoM `rho_2/rho_1` vs Vanmarcke rollup NLS vs per-feeder OU | Exact OU ARMA(1,1) MLE (`tau = 9.98 min`, `E_cond(FY2029) = 73.87 GWh`) | `same call` (`FY2029` across all 6 OU estimators; spread `< 1.5%`; `AR(1)` and `Matern-3/2` refuted by `2*DeltaLL = 642.3` and `162.9`) |
-| SF5 | Dynamic eddy-current loss physical basis | Continuous-time `E[(dI/dt)^2]` vs discrete hourly finite differences | Continuous-time `E[(dI/dt)^2]` | Schedule Section 2.2 explicitly defines eddy loss via continuous-time mean-square current slew rate `E[(dI/dt)^2]` |
-| SF6 | Non-uniform spectral estimator choice | Lomb-Scargle + continuous sub-grid variable-projection OLS vs Huber vs CLEAN vs Hann WLS vs joint NLS vs 2-yr split | Lomb-Scargle + continuous variable-projection OLS (`47,829.3 A^2/hr^2`) | `same call` (`FY2029` across all 6 alias-free estimators; spread `< 0.5%`) |
-| SF7 | Three-phase neutral-return physical basis | 120-degree complex phasor vector sum of 48 single-phase laterals vs balanced 1/3 or diagonal `I_m^2` | 120-degree vector sum `I_N(h) = |sum u_m I_m(h)|` | Schedule Section 2.3 explicitly defines `I_N(h)` as the three-phase 120-degree vector-sum neutral-return current across the 48 single-phase laterals |
-| SF8 | Rank-2 phasor sensing algorithm and rounding | Burer-Monteiro IN2 L-BFGS + 120-deg rounding vs Amplitude Wirtinger vs Huber Amplitude vs Unit-Norm Reg BM vs Unsnapped Continuous BM vs 360h split | Burer-Monteiro IN2 L-BFGS + 120-deg rounding (`48/48 = 100%`) | `same call` (`FY2029` across all 6 rank-2 matrix-sensing variants; unsnapped continuous BM agrees `< 0.4%`; diagonal OLS and deg-2 Ridge refuted by `R^2 = 0.26-0.34` vs `0.9958`) |
-| SF9 | Step 1 diurnal detrending basis | 24h + 12h diurnal harmonic mean vs 96 quarter-hour slot means | 24h + 12h diurnal harmonic mean | `same call` (96-slot means agree within `1.5%` on `Var(X_bar)` and `0.9% to 1.2%` on `E_cond`, squarely inside the Step 1 band) |
-| SF10 | ETL duplicate replay, test-frame quarantine, and ACST/ACDT DST alignment | Conformed tables from `torrens_energy_balance_etl.py` vs raw uncleaned CSV/NDJSON/SQLite | Conformed ETL outputs (latest valid batch/sequence in UTC, diagnostic frames quarantined) | Schedule Section 1.2 pins excluding diagnostic frames, taking latest reconciled batch/sequence, and aligning SA local time to UTC |
-
-## Pinning list
-
-| Constant | Golden value | Home |
-|---|---|---|
-| Statutory ULR reopener ceiling | `8.50%` (`>= 8.50%`, FY2028-FY2031) | `schedule_tvec_ulr_2028.pdf` Section 3 & `tvec_fy2028_2031_network_outlook.xlsx` |
-| Fixed core and station auxiliary loss (`E_core_fixed`) | `18.00 GWh/yr` | `schedule_tvec_ulr_2028.pdf` Section 3 & `tvec_fy2028_2031_network_outlook.xlsx` |
-| Net annual billed metered sales (`E_billed_sales`) | `1350, 1710, 2150, 2800 GWh/yr` (FY28-FY31) | `schedule_tvec_ulr_2028.pdf` & `tvec_fy2028_2031_network_outlook.xlsx` (`Fiscal_Sales_and_Conductors`) |
-| 12-feeder 3-phase effective resistance `r_eff_3ph_ohm`, mean scale `L_y`, DER volatility `kappa_y` | `r_eff` per feeder (`17.5-25.5 Ohm`), `L = [1.02, 1.08, 1.12, 1.16]`, `kappa = [0.98, 1.28, 1.40, 1.56]` | `tvec_fy2028_2031_network_outlook.xlsx` (`Fiscal_Sales_and_Conductors`, `Feeder_Asset_Register`) |
-| Eddy loss coefficient `c_eddy`, feeder count `N_feeders`, scaling `gamma_y` | `c_eddy = 0.0074 kW/(A^2/hr^2)`, `N = 12`, `gamma = [0.96, 1.08, 1.32, 1.34]` | `schedule_tvec_ulr_2028.pdf` Section 2.2 & `tvec_fy2028_2031_network_outlook.xlsx` (`Harmonic_Eddy_Parameters`) |
-| Neutral-return zone resistance `R_neutral_zone`, zone count `N_zones` | `R_neutral_zone = 16.5 Ohm`, `N_zones = 12` (fleet `198.0 Ohm`) | `schedule_tvec_ulr_2028.pdf` Section 2.3 & `tvec_fy2028_2031_network_outlook.xlsx` (`Neutral_Return_Parameters`) |
-| FY2028-FY2031 48-lateral hourly forecast profiles | `18,432` staged rows (`96` seasonal forecast hours/yr x `48` laterals x `4` FYs) | `lateral_fy2028_2031_profiles.csv` & `schedule_tvec_ulr_2028.pdf` Section 2.3 |
-| Continuous-time current correlation time `tau` and Vanmarcke factor `gamma(15m/tau)` | `tau = 9.98 min` (`spread 9.7 to 10.3 min`), `gamma = 0.6424` | Estimated from `mv_feeder_15min_current_2025_2027.csv`, 6-variant spread in Step 1 band |
-| Unaliased continuous-time slew rate `E[(dI/dt)^2]` | `47,829.3 A^2/hr^2` (`spread 47,745 to 47,850`) | Estimated from `inverter_harmonic_current_polls_2025_2027.ndjson`, 6-variant spread in Step 2 band |
-| Recovered 48-lateral 3-phase partition and FY2031 `E[I_N^2]` | `48/48` exact phase equivalence classes, `E[I_N^2](FY2031) = 84,050 A^2` | Estimated from `lateral_hourly_current_2025_2027.csv` & `substation_neutral_ct_2025_2027.sqlite`, 6-variant spread in Step 3 band |
-
-Variant battery: 216 variants across every modelled transport (6 Step 1 Vanmarcke OU deconvolution estimators x 6 Step 2 non-uniform spectral estimators x 6 Step 3 rank-2 complex phasor matrix-sensing estimators), every variant filing one answer (`FY2029`, 0/216 flips). Internal sweep stays strictly inside `core.py` and `checks.py`, never pasted into `submission.md` or deliverables.
-
-## Draw
-
-Analysis type: Data Extraction & Conformation (ETL / Pipeline Build)
-Answer shape: timeline
-Weight: hard-to-measure
-Data-native sentence: Torrens Valley Energy Co-operative Ltd must determine the first fiscal year in FY2028 to FY2031 when its statutory Unrecovered Distribution Loss Ratio breaches 8.50% by conforming heterogeneous South Australian CSV, NDJSON, and SQLite telemetry streams and inverting 15-minute SCADA integrating-meter boxcar attenuation, super-Nyquist irregular-poll spectral aliasing, and blind 48-lateral three-phase phasor connectivity from scalar neutral-bond current readings.
-People: Travis Chavez, Linda Palmer, Jim Andrade, Christine Clements, Nicholas Cabrera, Dana Sullivan
+| SF1 | SCADA JSON hierarchy grain | Sum all envelopes (`STATION_COLLECTOR` + `UNIT_BAY`) vs deduplicated canonical unit-level daily station totals | Reconciled unit-level daily station total (`1,080` days) | Term Sheet NK-PSH-2029 Section 1.2 and `nordfjord_legacy_scada_etl.py` |
+| SF2 | Mid-archive SCADA protocol cutover (`2026-07-01`) | Raw numeric read across `NK-SCADA-2025` cumulative MWh + `NK-SCADA-2026B` interval kWh vs unified daily MWh deltas | Unified daily MWh delta (`NK-SCADA-2025` first-differenced, `NK-SCADA-2026B` kWh/1000 by flow sign) | Term Sheet NK-PSH-2029 Section 1.2 and `nordfjord_legacy_scada_etl.py` |
+| SF3 | Nord Pool settlement run precedence | Keep `D+1_PROVISIONAL` / `RETRACTED` runs vs keep only `ACTIVE` `D+14_FINAL` `BIDDER_LOT` entries | `ACTIVE` `D+14_FINAL` `BIDDER_LOT` rows (`3,600` auctions) | Term Sheet NK-PSH-2029 Section 1.2 and `nordfjord_legacy_scada_etl.py` |
+| SF4 | Mixed EUR/NOK currency conversion | Treat nominal values as NOK vs convert EUR rows using daily ECB FX rate on settlement day | Convert EUR to NOK via `ecb_eur_nok_fx_reference_2025_2027.csv` | Term Sheet NK-PSH-2029 Section 1.2 |
+| SF5 | Active pumping sample vs idle days in Step 1 | Include `E_pump = 0` idle days in IV/OLS vs estimate efficiency on active pumping days (`E_pump > 0`) and use idle days for exclusion check | Active pumping days (`~929` days) for `eta_rt`, idle days for exclusion check (same call either way: full-sample 2SLS gives `eta_rt = 0.736`, `same call`) | Term Sheet NK-PSH-2029 Section 2.1 and `same call` |
+| SF6 | Step 1 IV estimator choice | 2SLS vs LIML vs Fuller-1 vs 2-step GMM vs Control Function (2SRI) vs no-weather 2SLS | 2SLS (`0.7356`), all 6 span `0.7351 to 0.7380` | `same call` (`0/216` Cartesian flips) |
+| SF7 | Step 2 GPV density/parametric estimator | Undersmoothed Gaussian log-KDE vs Silverman vs Epanechnikov vs bid-weighted log-KDE vs LogNormal GPV vs Gamma GPV | Undersmoothed Gaussian log-KDE (`2.0447`), all 6 span `2.0267 to 2.0704` | `same call` (`0/216` Cartesian flips) |
+| SF8 | Step 2 Winter 2028/29 clearing rule | Expected lowest competing thermal peaker marginal cost `E[C_(1:5)]` vs historical `B_(1:5)` | `E[C_(1:5)]` paid to inframarginal Nordfjord under Uniform Marginal Clearing | Term Sheet NK-PSH-2029 Section 2.2 |
+| SF9 | Step 3 DDC error distribution and estimator | Logit NFXP vs Probit DDC vs Hotz-Miller CCP vs Beta-0.95 NFXP vs Empirical-Transition NFXP vs Minimum-Distance Bellman | Logit NFXP (`0.7154`), all 6 span `0.7115 to 0.7223` | `same call` (`0/216` Cartesian flips) |
+| SF10 | Commitment band boundary rule | Strict `>` vs inclusive `>=` at `[1.00, 1.15]`, `[1.35, 1.66]`, `[1.30, 1.58]` | Inclusive `>=` per Term Sheet NK-PSH-2029 Section 3.1; golden sits >`0.07` from every boundary (`same call`) | Term Sheet NK-PSH-2029 Section 3.1 and `same call` |
 
 ## Closure table
 
 | Axis | Closure |
 |---|---|
-| 1. Population | C4: Schedule Sections 1.1 & 2 pin all 12 MV feeders (72,000 15-min intervals), all 8,400 irregular SCADA harmonic polls, and all 48 single-phase laterals across 480 synchronized NCT campaign hours. |
-| 2. Unit of account | C4: Annual energy in GWh/yr (`E_cond`, `E_eddy`, `E_neutral`) feeding annual percentage `ULR(y)`. |
-| 3. Attribution window | C1: Historical archives close cleanly before 2028-02-14 as-of; forward regulatory window is FY2028-FY2031. |
-| 4. As-of dating | C4: Filed as-of date 2028-02-14 in Schedule Section 1.1; all historical records predate as-of. |
-| 5. Version basis | C4: Schedule Section 1.2 pins latest reconciled export batch/sequence via staging ETL. |
-| 6. Denominator | C4: Schedule Section 3 explicitly pins total network injected energy `E_billed_sales(y) + E_loss(y)`. |
-| 7. Weighting | C4: Step 1 weights each feeder by filed `r_eff_3ph_ohm` (pooled and per-feeder `tau` agree `< 0.4%`); Step 2 fits fleet-representative irregular poll stream; Step 3 averages `I_N(h)^2` equally across all 96 seasonal forecast hours per FY. |
-| 8. Window length | C1: Sub-window fits (`v_split_first2yr` in Step 2, `v_split_360h` in Step 3) land inside bands and file `FY2029`. |
-| 9. Boundary inclusivity | C1: `FY2028 = 7.46%` (-1.04 pp) and `FY2029 = 9.02%` (+0.52 pp) sit far clear of `8.50%`. |
-| 10. Rounding path | C1: Unrounded floating-point combination to final ULR percentage; rounding intermediates to 2 decimals yields identical `FY2029` call. |
-| 11. Tie-break | C4: Earliest fiscal year in FY2028..FY2031 with `ULR(y) >= 8.50%` (strictly ordered timeline, no tie possible). |
-| 12. Maturity and censoring | C4: Complete stationary 15-min feeder blocks, complete 8,400 irregular harmonic polls, and complete 480-hour synchronized 48-lateral NCT blocks (zero open censoring). |
-| 13. Order of operations | C4: Stage telemetry via ETL -> estimate each independent component -> evaluate `ULR(y)` formula in Schedule Section 3. |
-| 14. Row order | C1: Every estimator sorts by canonical UTC timestamp / slot index and is strictly invariant to raw input row order (asserted in `checks.py`). |
-| 15. Duplicate resolution | C4: Schedule Section 1.2 pins latest `(export_batch_rank, unwrapped_seq_16bit)` per natural key. |
-| 16. Identity normalisation | C4: Canonical `feeder_id`, `poll_id`, `lateral_id`, and `campaign_hour_idx` keys enforced across CSV, NDJSON, SQLite, and XLSX. |
-| 17. Netting against gross | C4: Total annual unrecovered loss divides total network energy injected `E_billed_sales(y) + E_loss(y)` per Schedule Section 3; no negative losses. |
-| 18. Dimensional units | C4: Canonical A, Ohm, GWh/yr after `UnitConformationEngine` converts mixed kA/A and mA/A telemetry. |
-| 19. Code and status semantics | C4: Diagnostic frames (`COMMISSION_TEST`, `LOOPBACK_DRILL`, `METER_LAB_BENCH`, `SIM_INJECT`, `CAL_CHECK_SKIP`) quarantined per Schedule Section 1.2. |
-| 20. Integerisation | C1: Continuous energy and ratio quantities; trigger year is a discrete fiscal year label (`FY2029`). |
-| 21. Clause scope | C4: Schedule TVEC-ULR-2028 governs FY2028-FY2031 ULR statutory reopener determination exclusively. |
-| 22. Forward window contents | C4: All FY2028-FY2031 driver paths (`E_billed_sales`, `r_eff_3ph_ohm`, `L_y`, `kappa_y`, `gamma_y`, `R_neutral_zone`, and 48-lateral hourly forecast profiles) are filed in `tvec_fy2028_2031_network_outlook.xlsx` and `lateral_fy2028_2031_profiles.csv`. |
+| 1. Population | C1 / Term Sheet NK-PSH-2029 Section 1.1: Nordfjord Kraftsamband AS 24 reversible Francis units (`12 LOW_HEAD`, `12 HIGH_HEAD`) and 2025-2027 NO5 operating archive. |
+| 2. Unit of account | C4: Single station bilateral commitment band (`COMMIT_FULL`, `COMMIT_REDUCED`, `DECLINE_MERCHANT`) certified via dimensionless ratio `ACR_2029`. |
+| 3. Attribution window | C1: Historical archive covers calendar 2025-01-01 to 2027-12-31 (`Europe/Oslo` conformed to UTC); forward underwriting window is Winter 2028/29. |
+| 4. As-of dating | C1: Filed `as_of = 2028-02-18` in Term Sheet NK-PSH-2029; all archival extracts stamped on or before `2028-02-14`. |
+| 5. Version basis | C4: Term Sheet Section 1.2 pins `D+14_FINAL` active settlement runs and latest `AMENDED` non-retracted telemetry envelopes. |
+| 6. Denominator | C4: `M_capture = E[C_(1:5)] / P_pump_offpeak` (`NOK/MWh` over `NOK/MWh`); `A_firm = 1 - E[unavail]` per unit-month; `eta_rt` marginal MWh out per MWh pumped. |
+| 7. Weighting | C1 / C4: Equal daily station weighting in Step 1, equal auction weighting across `N in {3, 4, 5}` in Step 2 (bid-count weighting yields `2.0381`, `same call`), stationary Markov weighting across states in Step 3. |
+| 8. Window length | C1: Full 3-year 2025-2027 conformed archive (`1,080` days, `3,600` auctions, `8,400` unit-months). |
+| 9. Boundary inclusivity | C1: Inclusive `>=` pinned in Term Sheet Section 3.1; golden `ACR_2029 = 1.0760` sits `0.074` below `1.15` and `0.076` above `1.00`. |
+| 10. Rounding path | C1: Unrounded floating-point calculation throughout; display rounding only at reporting (`4` decimals for ratios, `2` decimals for NOK/MWh). |
+| 11. Tie-break | C1: Single-station band classification has no cross-candidate tie; exact threshold equality pinned inclusive `>=` toward higher band. |
+| 12. Maturity and censoring | C1: All 2025-2027 tenders settled through `D+14_FINAL` prior to `as_of = 2028-02-18`; wear panel covers complete closed monthly intervals. |
+| 13. Order of operations | C4: Conform raw archives first via ETL, estimate three stage parameters independently, then multiply into `G1`, `G2`, `ACR_2029`. |
+| 14. Row order | C1: Verified row-order invariant across shuffled JSONL/CSV/SQLite inputs in `checks.py`. |
+| 15. Duplicate resolution | C4: Latest non-retracted revision sequence per entity-timestamp key; parent summary envelopes excluded in favor of canonical leaf records per Term Sheet Section 1.2. |
+| 16. Identity normalisation | C4: Canonical station, turbine unit (`NK_LH_01..12`, `NK_HH_01..12`), and auction IDs harmonized through `nordfjord_legacy_scada_etl.py` and `turbine_outage_historian_2025_2027.sqlite`. |
+| 17. Netting against gross | C4: Station net output `Y = E_gen + Delta_Storage` (MWh/day) regressed on gross pumping energy `E_pump` (MWh/day) per Term Sheet Section 2.1. |
+| 18. Dimensional units | C4: All energies converted to MWh/GWh, prices converted to NOK/MWh via daily ECB FX, head in meters, wear in discrete index states `0..19`. |
+| 19. Code and status semantics | C4: `ACTIVE`, `AMENDED`, `RETRACTED`, `D+1_PROVISIONAL`, `D+5_CORRECTED`, `D+14_FINAL`, `LOW_HEAD`, `HIGH_HEAD` defined in Term Sheet Section 1.2 and `nordfjord_legacy_scada_etl.py`. |
+| 20. Integerisation | C1: Commitment bands are discrete filed blocks (`320 MW`, `200 MW`, `0 MW`); no arbitrary integerization step. |
+| 21. Clause scope | C1: Term Sheet NK-PSH-2029 applies strictly to Nordfjord Kraftsamband AS Winter 2028/29 bilateral peak-shaving certification; distractors (`salmon_bypass`, `snowpack_lidar`, `grid_tariff_connection_fees`) are outside clause scope. |
+| 22. Forward window contents | C4: All Winter 2028/29 contract parameters (`N_rivals = 5`, `P_w29`, `lambda_W29 = 5.4`, `beta = 0.96`, `250 GWh` target block) are filed in `nordfjord_winter2029_contract_schedule.xlsx` and Term Sheet NK-PSH-2029. |
+
+## Pinning list
+
+| Constant | Golden value | Home |
+|---|---|---|
+| Underwriting band thresholds (`ACR_2029`, `G1`, `G2`) | `[1.00, 1.15]`, `[1.35, 1.66]`, `[1.30, 1.58]` | `term_sheet_nk_psh_2029.pdf` Section 3.1 and `nordfjord_winter2029_contract_schedule.xlsx` (`Underwriting_Hurdles`) |
+| Reference head and Winter 2028/29 target turbine block | `420.0 m`, `250.0 GWh` | `term_sheet_nk_psh_2029.pdf` Section 2.1 and `nordfjord_winter2029_contract_schedule.xlsx` (`Station_Parameters`) |
+| Competing Winter 2028/29 Uniform Clearing bidder count | `5` competing thermal/peaker bidders | `term_sheet_nk_psh_2029.pdf` Section 2.2 and `nordfjord_winter2029_contract_schedule.xlsx` (`Market_Assumptions`) |
+| Corporate monthly discount factor `beta` | `0.96` | `term_sheet_nk_psh_2029.pdf` Section 2.3 and `nordfjord_winter2029_contract_schedule.xlsx` (`Overhaul_Schedule`) |
+| Overhaul downtime fraction and forced-outage schedule | `0.76`, `0.004 + 0.003 * x` | `term_sheet_nk_psh_2029.pdf` Section 2.3 and `nordfjord_winter2029_contract_schedule.xlsx` (`Overhaul_Schedule`) |
+| Winter 2028/29 wear transition vector and penalty multiplier | `(0.10, 0.35, 0.35, 0.20)`, `lambda_W29 = 5.4` | `term_sheet_nk_psh_2029.pdf` Section 2.3 and `nordfjord_winter2029_contract_schedule.xlsx` (`Overhaul_Schedule`) |
+| Hydraulic efficiency `eta_rt` | `0.7356` | Estimated from conformed SCADA + Statnett CSV; 6-variant IV family measured spread `0.0029` (`0.7351 to 0.7380`) |
+| Uniform clearing capture ratio `M_capture` | `2.0447` | Estimated from conformed Nord Pool JSON + off-peak CSV + ECB FX; 6-variant GPV family measured spread `0.0437` (`2.0267 to 2.0704`) |
+| Firm peak availability `A_firm` | `0.7154` | Estimated from conformed governor NDJSON + SQLite panel; 6-variant DDC family measured spread `0.0108` (`0.7115 to 0.7223`) |
+
+Variant battery: 216 variants (`6 x 6 x 6` full Cartesian cross-product of 6 Step 1 IV estimators x 6 Step 2 GPV estimators x 6 Step 3 DDC estimators), all 216 filing one answer (`COMMIT_REDUCED`, `0/216` flips).
 
 ## Literal reader
 
-Executing `prompt.txt` together with `schedule_tvec_ulr_2028.pdf`, `tvec_fy2028_2031_network_outlook.xlsx`, and the conformed archives word for word produces: (1) conformed CSV/NDJSON/SQLite tables via `torrens_energy_balance_etl.py`, (2) Step 1 Vanmarcke OU correlation time `9.98 min` and `E_cond = [45.92, 73.87, 87.33, 106.88] GWh`, (3) Step 2 unaliased continuous-time slew rate `47,829.3 A^2/hr^2` and `E_eddy = [34.29, 43.40, 64.83, 66.81] GWh`, (4) Step 3 exact 48-lateral 3-phase recovery (`E[I_N^2](FY2031) = 84,050 A^2`) and `E_neutral = [10.56, 34.27, 70.12, 145.78] GWh`, and (5) `ULR(FY2028..FY2031) = [7.46%, 9.02%, 10.05%, 10.76%]` -> first statutory reopener breach in `FY2029`. Zero alternative literal readings move the call.
+Executing `prompt.txt` and `term_sheet_nk_psh_2029.pdf` literally word for word: (1) conform the raw archives via the rules in Section 1.2 and `nordfjord_legacy_scada_etl.py` to remove parent-child double-counting, bridge `NK-SCADA-2025 -> NK-SCADA-2026B`, drop `RETRACTED`/provisional settlement runs, convert EUR to NOK via ECB daily FX, and align `Europe/Oslo` DST folds; (2) estimate true hydraulic round-trip conversion efficiency `eta_rt` independent of natural catchment inflow (Section 2.1), yielding `0.7356`; (3) estimate expected Winter 2028/29 Uniform Marginal Clearing price paid to inframarginal Nordfjord with 5 competing peakers relative to off-peak pumping price (Section 2.2), yielding `M_capture = 2.0447`; (4) compute steady-state Winter 2028/29 three-unit availability under optimal forward-looking preventive overhaul scheduling at `beta = 0.96`, filed wear transitions, and `5.4x` outage penalty (Section 2.3), yielding `A_firm = 0.7154`; (5) multiply into `G1 = 1.5041`, `G2 = 1.4627`, `ACR_2029 = 1.0760`, certifying `COMMIT_REDUCED` (200 MW). Every literal reading produces `COMMIT_REDUCED`; no unpinned semantic fork remains.
 
 ## Prompt contract
 
-Must keep on rewrite: Torrens Valley Energy Co-operative Ltd, first fiscal year crossing the 8.50 percent Unrecovered Distribution Loss Ratio reopener ceiling across FY2028 to FY2031, annual loss drivers/breakdown, and three deliverables by type tied to purpose (slide deck, workbook, Python script). Must never add: method names, sub-stream inventories, CSV/file names, column lists, stakeholder personal names/titles, rounding instructions, warnings, `&`/`&amp;`, or em dashes.
+A human voice rewrite of `prompt.txt` must keep: the Winter 2028/29 firm peak-shaving commitment band question for Nordfjord Kraftsamband AS under its bilateral arbitrage coverage hurdles, the request for what drives each stage of the coverage ratio, and the three deliverables by type tied to their operational purposes (JSON settlement file for trading dispatch, formula-driven Excel workbook for risk finance underwriting audit, and Python script for engineering source reproduction). It must never add: any method name or hint (2SLS, IV, GPV, Bellman, NFXP, CCP, endogeneity, shading), any rounding rule, any file name, any data count, any stakeholder title, any warning, or any ampersand (`&`), HTML entity, or em dash.
 
 ## Tried and rejected
 
-- v2 architecture (`ag_task14/runs/v2_run1.md`, Aotearoa Distributed Flex Ltd FY2028 NZD 1.40M capital allocation across 5 remediation programmes): tested 2026-12-13 on platform Response 1, which landed `{P1, P2}` and solved all three v2 steps unprompted (`R203` 4-classifier binary Dawid-Skene EM, `R204` direct ADMS-minus-bay subtraction, `R205` clean bivariate log-log power-law drift), scoring 100/100; retired and logged to `precedents.json` (`R203..R205`).
-- v3 initial draft Step 1 (`frailty_renewal_hazard_crossover`), Step 2 (`experiment_reaches_one_reader`), and Step 3 (`support_effect`): retired before Stage 3 after pulling `origin/main` (`ceb8c83` / `0cd5f24`) showed frontier models cracked Gamma-Weibull shared-frailty renewal (`R200`) to 4 significant digits on `task6` arch 18 and enacted strict zero cross-task lesson reuse across our corpus; replaced with virgin v3 mechanisms.
-- v3 shipped architecture (`ag_task14/runs/v3_run1.md`, triage `ag_task14/runs/triage.md`): tested 2026-12-13 on platform Response 1, which missed the call (`OFF_CALL` `FY2031` vs golden `FY2029`) because Step 2 (`sub_nyquist_aliasing_lomb_scargle_eddy_loss`, logged as `L151`) completely stumped Response 1 (`0/25`, `82.26` vs `47,819.5 A^2/hr^2`, `-99.83%`, dismissing 93.93% super-Nyquist variance as white instrument noise), while Response 1 solved Step 1 (Hawkes MLE cued by Schedule `mu_0/(1-eta)`, logged as `R206`) and Step 3 (ASTM E1049 Rainflow via PyPI `rainflow`, logged as `R207`) unprompted, landing at 60/100 projected (`REDESIGN`). Upgraded to v4 retaining proven undefeated Step 2 and replacing Steps 1 and 3 with continuous-time Vanmarcke OU boxcar deconvolution (`block_integration_vanmarcke_ou_joule_loss`) and blind rank-2 complex 3-phase phasor matrix sensing (`blind_three_phase_phasor_factorization_neutral_loss`), proved at `CORE PASS level 5` across `5/5` consecutive seeds (`144028..144032`, `0/216` Cartesian flips) with zero parametric model formulas in the Schedule.
+- `ag_task14` v2 (Aotearoa Distributed Flex Ltd, NZD capital allocation): Response 1 cracked all three steps unprompted (`R202` Dawid-Skene EM, `R203` ADMS-minus-bay subtraction, `R204` log-log power-law drift), scoring `100/100`; retired and re-rooted.
+- `ag_task14` v3 (Torrens Valley Energy Co-operative Ltd, AUD ULR reopener): Response 1 missed the call (`FY2031` vs `FY2029`) on Step 2 (`L151` sub-Nyquist Lomb-Scargle), but solved Step 1 (Hawkes MLE cued by Schedule formula, `R209`) and Step 3 (ASTM E1049 Rainflow, `R210`) for `60/100`; upgraded to v4.
+- `ag_task14` v4 (Torrens Valley Energy Co-operative Ltd, AUD ULR reopener with Vanmarcke OU + Lomb-Scargle + 3-phase phasor sensing): Response 1 solved all three single-table high-SNR inverse math puzzles unprompted (`R211`, `R212`, `R213`) for `100.0/100`; retired completely and re-rooted to v5 structural-vs-predictive identification in Western Norway.
+- v5 Step 2 Weibull parametric GPV (`v_gpv_weibull`): rejected during `core.py` calibration because upper-tail Weibull curvature distorted `E[C_(1:5)]` relative to nonparametric LogKDE/LogNormal/Gamma; replaced by Epanechnikov compact-support log-KDE (`v_epan_gpv`) and bid-count-weighted log-KDE (`v_weighted_logkde`).
+- v5 Step 3 iterative Aguirregabiria-Mira NPL (`v_npl_iter`, `v_am_npl_k2`) and polynomial cubic/linear CCP first stages: rejected because NPL fixed-point iteration exhibits Pesendorfer-Schmidt-Dengler (2010) instability at `beta = 0.96` and linear/cubic logit first stages mis-extrapolate sparse high-wear states; replaced with Chamberlain Minimum-Distance Bellman (`v_bellman_md`), monotone concave Hotz-Miller CCP (`v_hotz_miller_ccp`), discount-factor sensitivity NFXP (`v_nfxp_beta95`), and empirical-transition NFXP (`v_emp_p_nfxp`), giving tight `0.7115 to 0.7223` agreement across all 6 structural DDC estimators across 5/5 random seeds.

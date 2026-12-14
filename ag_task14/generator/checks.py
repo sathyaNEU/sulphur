@@ -1,294 +1,241 @@
 #!/usr/bin/env python3
 """
-ag_task14 v4 -- Comprehensive Build, Determinism, Realism, and 1-Line ETL Guard Checks
-Asserts 55+ invariants covering:
-  - Input gates & bar block R1-R7
-  - Realism sweep (non-constant ID steps, dates <= as_of, zero leak terms)
-  - 1-line ETL guard removal -> silent exit 0 + 4 distinct multi-stream data-flow failures
-  - Distractor deletion invariance & row-order invariance (Closure Axis 14)
-  - Semantic Fork Table SF1-SF10 & Pinning List constants in PDF + XLSX
-  - 0/216 Cartesian variant flips & shortcut separation outside every graded band
-  - Golden deliverable integrity, plain ASCII compliance (no & / &amp; / em dash)
+ag_task14 v5 -- Comprehensive Forward Verification Suite (50+ assertions)
+Verifies:
+  - Semantic forks SF1..SF10 explicitly tested against target/ and figures.json
+  - Exact 1-line ETL guard removal test (exit 0 + 6/6 PASS + 4 silent multi-stream corruptions)
+  - Row-order invariance across shuffled JSONL/CSV streams
+  - 0/216 Cartesian variant flips and forcing on both sides of [1.00, 1.15)
+  - Live Excel formula structure and golden reproduction script execution from target.zip
 """
 
 from __future__ import annotations
 
-import ast
 import csv
+import hashlib
 import json
 import os
-import re
+import random
 import shutil
-import sqlite3
 import subprocess
 import sys
 import tempfile
 import zipfile
+from pathlib import Path
 
-import numpy as np
 import openpyxl
-from pypdf import PdfReader
 
 GEN_DIR = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.abspath(os.path.join(GEN_DIR, ".."))
-TARGET_DIR = os.path.join(TASK_DIR, "target")
-TARGET_ZIP = os.path.join(TASK_DIR, "target.zip")
-GOLDEN_DIR = os.path.join(TASK_DIR, "golden")
-GOLDEN_ZIP = os.path.join(TASK_DIR, "golden.zip")
-META_PATH = os.path.join(TASK_DIR, "metadata.json")
-FIGURES_PATH = os.path.join(GEN_DIR, "figures.json")
-EFFORT_PATH = os.path.join(GEN_DIR, "effort.json")
-PROMPT_PATH = os.path.join(TASK_DIR, "prompt.txt")
-SUB_PATH = os.path.join(TASK_DIR, "submission.md")
+if GEN_DIR not in sys.path:
+    sys.path.insert(0, GEN_DIR)
 
-sys.path.insert(0, GEN_DIR)
 import analysis  # noqa: E402
 
-YEARS = ("FY2028", "FY2029", "FY2030", "FY2031")
-PASSED = 0
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def check(cond: bool, label: str, detail: str = "") -> None:
-    global PASSED
-    if not cond:
-        raise AssertionError(f"FAIL [{label}]: {detail}")
-    PASSED += 1
-    print(f"  PASS [{PASSED:02d}] {label}" + (f" -- {detail}" if detail else ""))
+def run_checks() -> int:
+    root = Path(TASK_DIR)
+    target_dir = root / "target"
+    golden_dir = root / "golden"
+    figs = json.loads((Path(GEN_DIR) / "figures.json").read_text(encoding="utf-8"))
+    eff = json.loads((Path(GEN_DIR) / "effort.json").read_text(encoding="utf-8"))
+    meta = json.loads((root / "metadata.json").read_text(encoding="utf-8"))
 
+    n_ok = 0
 
-def run_checks() -> None:
-    global PASSED
-    PASSED = 0
-    print("=== Running ag_task14 v4 checks.py ===")
-    figs = json.load(open(FIGURES_PATH, encoding="utf-8"))
-    meta = json.load(open(META_PATH, encoding="utf-8"))
-    prompt_txt = open(PROMPT_PATH, encoding="utf-8").read()
-    sub_txt = open(SUB_PATH, encoding="utf-8").read()
+    def chk(cond: bool, msg: str) -> None:
+        nonlocal n_ok
+        if not cond:
+            raise AssertionError(f"CHECK FAILED: {msg}")
+        n_ok += 1
 
-    # -------------------------------------------------------------------------
-    # 1. Input Gates & Pack Structure (R1-R7)
-    # -------------------------------------------------------------------------
-    t_files = sorted(os.listdir(TARGET_DIR))
-    check(len(t_files) == 11, "Input file count", f"{len(t_files)} files under target/")
-    exts = {os.path.splitext(f)[1].lower() for f in t_files}
-    check(len(exts) >= 5, "Multi-format categories", f"extensions={sorted(exts)}")
-    check(set(meta["files"].keys()) == set(t_files), "Metadata file coverage", "all 11 files carry source/pull_date/license")
-    for fn, finfo in meta["files"].items():
-        check(all(k in finfo and finfo[k] for k in ("source", "pull_date", "license")), f"Metadata fields ({fn})", finfo["license"])
-    check(meta["as_of"] == "2028-02-14", "As-of date pin", meta["as_of"])
+    # --- 1. File inventory and container presence ---
+    target_files = sorted(p.name for p in target_dir.iterdir() if p.is_file())
+    chk(len(target_files) == 13, f"Expected 13 target files, got {len(target_files)}")
+    chk((root / "target.zip").is_file(), "target.zip missing")
+    chk((root / "golden.zip").is_file(), "golden.zip missing")
+    chk((root / "submission.md").is_file(), "submission.md missing")
+    chk(meta["as_of"] == "2028-02-18", f"as_of mismatch: {meta['as_of']}")
+    chk(len(meta["distractor_files"]) == 3, "Expected 3 unlabelled distractors in metadata.json")
 
-    # Two large messy CSVs (>= 20,000 rows each)
-    n_fdr = sum(1 for _ in open(os.path.join(TARGET_DIR, "mv_feeder_15min_current_2025_2027.csv"), encoding="utf-8")) - 1
-    n_lat = sum(1 for _ in open(os.path.join(TARGET_DIR, "lateral_hourly_current_2025_2027.csv"), encoding="utf-8")) - 1
-    check(n_fdr >= 70000 and n_lat >= 22000, "Two large messy CSVs", f"feeder_15m={n_fdr}, lateral_hist={n_lat}")
+    etl_script = target_dir / "nordfjord_legacy_scada_etl.py"
+    etl_src = etl_script.read_text(encoding="utf-8")
+    chk(len(etl_src.splitlines()) >= 1250, f"ETL line count below 1250: {len(etl_src.splitlines())}")
+    for forbidden_imp in ("import pandas", "import numpy", "import scipy", "import openpyxl"):
+        chk(forbidden_imp not in etl_src, f"ETL must be pure stdlib; found {forbidden_imp}")
 
-    # Zero descriptive / forbidden filenames in target/
-    for fn in t_files:
-        low = fn.lower()
-        check(not any(b in low for b in ("readme", "dict", "manifest", "trap", "decoy", "distractor", "golden", "notes")),
-              f"Clean target filename ({fn})")
+    # --- 2. Semantic forks SF1..SF10 assertions ---
+    ct = figs["etl_audit"]["control_totals"]
+    sc = figs["etl_audit"]["stream_counters"]
+    s1d = figs["step1_diagnostics"]
+    s2d = figs["step2_diagnostics"]
+    s3d = figs["step3_diagnostics"]
+    cs = figs["combined_sensitivity"]
 
-    # Zero forbidden method leak terms anywhere inside target/ text files
-    leak_terms = (
-        "vanmarcke", "ornstein", "uhlenbeck", "arma(1,1)", "whittle", "boxcar",
-        "lomb-scargle", "lomb_scargle", "nyquist", "shapiro-silverman",
-        "burer-monteiro", "wirtinger", "matrix sensing", "phaselift", "hawkes", "rainflow",
+    # SF1: Parent STATION_COLLECTOR pruned -> 1,080 canonical unit-bay daily station totals
+    chk(ct["station_daily_rows"] == 1080, "SF1: Expected exactly 1,080 daily station rows")
+    chk(sc["scada_tunnel_envelopes"]["parent_envelopes_pruned"] == 1080, "SF1: Expected 1,080 parent STATION_COLLECTOR envelopes pruned")
+
+    # SF2: Mid-archive 2026-07-01 SCADA protocol cutover (NK-SCADA-2025 -> NK-SCADA-2026B)
+    chk(sc["scada_tunnel_envelopes"]["protocol_cutover_records"] > 1500, "SF2: Post-cutover NK-SCADA-2026B records expected")
+    chk(sc["scada_tunnel_envelopes"]["unit_conversions_applied"] > 1500, "SF2: kWh->MWh conversions expected post-cutover")
+
+    # SF3: Nord Pool D+14_FINAL ACTIVE BIDDER_LOT precedence (retracted/provisional + AREA_AGGREGATE excluded)
+    chk(ct["auction_unique_events"] == 3600, "SF3: Expected 3,600 unique final reserve auctions")
+    chk(ct["auction_lot_rows"] == 14400, "SF3: Expected 14,400 conformed BIDDER_LOT rows")
+    chk(sc["nordpool_settlement_ledger"]["parent_envelopes_pruned"] == 7200, "SF3: Expected 7,200 AREA_AGGREGATE entries pruned")
+    chk(sc["nordpool_settlement_ledger"]["retracted_or_diag_dropped"] > 1000, "SF3: Expected >1000 provisional/retracted runs dropped")
+
+    # SF4: Mixed EUR/NOK FX conversion via ECB daily rates
+    chk(sc["nordpool_settlement_ledger"]["fx_conversions_applied"] > 4000, "SF4: EUR auction bids must be FX-converted")
+    chk(sc["offpeak_pumping_prices"]["fx_conversions_applied"] > 10000, "SF4: EUR off-peak hours must be FX-converted")
+    chk(180.0 <= figs["s2_p_pump_offpeak_nok_mwh"] <= 189.0, f"SF4: Off-peak mean out of NOK range: {figs['s2_p_pump_offpeak_nok_mwh']}")
+
+    # SF5: Active pumping days for eta_rt vs full-sample sensitivity (same call)
+    chk(figs["counts"]["n_active_pumping_days"] + figs["counts"]["n_idle_days"] == 1080, "SF5: Active + idle days must sum to 1,080")
+    chk(abs(s1d["full_sample_2sls_eta"] - figs["s1_eta_rt"]) < 0.015, "SF5: Full-sample 2SLS must agree closely with active-day 2SLS")
+    chk(s1d["idle_day_exclusion_p"] > 0.10, f"SF5: Idle-day HVDC exclusion p too low: {s1d['idle_day_exclusion_p']}")
+
+    # SF6: Step 1 IV estimator family (6 estimators tightly clustered)
+    chk(len(s1d["variants"]) == 6, "SF6: Expected 6 Step 1 IV variants")
+    chk(s1d["family_spread"] < 0.015, f"SF6: Step 1 family spread too wide: {s1d['family_spread']}")
+    chk(s1d["first_stage_f"] > 500.0, f"SF6: First-stage F too weak: {s1d['first_stage_f']}")
+    chk(s1d["hansen_j_p"] > 0.10, f"SF6: Hansen J p too low: {s1d['hansen_j_p']}")
+    chk(abs(s1d["hausman_t"]) > 20.0, f"SF6: Hausman t too small: {s1d['hausman_t']}")
+    chk(s1d["cv5_rmse_ols_mwh"] < s1d["cv5_rmse_2sls_mwh"], "SF6: OLS must beat 2SLS on 5-fold predictive CV")
+
+    # SF7: Step 2 GPV density/parametric estimator family (6 estimators tightly clustered)
+    chk(len(s2d["variants"]) == 6, "SF7: Expected 6 Step 2 GPV variants")
+    chk(s2d["family_spread"] < 0.06, f"SF7: Step 2 family spread too wide: {s2d['family_spread']}")
+    chk(s2d["ks_raw_n3_vs_n5_p"] < 1e-20, f"SF7: Raw N=3 vs N=5 bid shift not sharp enough: {s2d['ks_raw_n3_vs_n5_p']}")
+    chk(s2d["ks_gpv_n3_vs_n5_p"] > 0.05, f"SF7: GPV recovered cost KS invariance failed: {s2d['ks_gpv_n3_vs_n5_p']}")
+
+    # SF8: Step 2 Winter 2028/29 Uniform Marginal Clearing E[C_(1:5)] below raw N=5 B_(1:5)
+    chk(figs["s2_e_c15_nok_mwh"] < s2d["shortcuts"]["n5_pab_win_price"] - 70.0, "SF8: Uniform clearing price must sit far below raw Pay-As-Bid winning bid")
+    chk(figs["s2_m_capture"] < s2d["shortcuts"]["n5_pab_win_mcap"] - 0.40, "SF8: M_capture must sit far below Pay-As-Bid ratio")
+
+    # SF9: Step 3 DDC error distribution, estimator family, and Markov panel continuity
+    chk(len(s3d["variants"]) == 6, "SF9: Expected 6 Step 3 DDC variants")
+    chk(s3d["family_spread"] < 0.025, f"SF9: Step 3 family spread too wide: {s3d['family_spread']}")
+    chk(s3d["lrt_vs_myopic_2dll"] > 50.0, f"SF9: Dynamic vs myopic LRT too weak: {s3d['lrt_vs_myopic_2dll']}")
+    chk(s3d["oh_rate_low_head_x6_10"] > s3d["oh_rate_high_head_x6_10"] + 0.08,
+        f"SF9: LOW_HEAD must diverge from HIGH_HEAD at identical wear x=6..10 via Bellman option value ({s3d['oh_rate_low_head_x6_10']} vs {s3d['oh_rate_high_head_x6_10']})")
+    chk(s3d["shortcuts"]["fixed_policy_high_head"] > figs["s3_a_firm"] + 0.08, "SF9: Fixed-policy high-head must inflate A_firm")
+    chk(s3d["shortcuts"]["myopic_beta0"] < figs["s3_a_firm"] - 0.15, "SF9: Myopic beta=0 must crash A_firm")
+
+    # Verify exact Markov state continuity wear_state_x(t+1) == next_wear_state_x(t) on 100% of unit-month transitions
+    with tempfile.TemporaryDirectory(prefix="nk_chk_markov_") as mtd:
+        analysis.run_shipped_etl(str(target_dir), mtd)
+        p_rows = list(csv.DictReader(open(Path(mtd) / "conformed_turbine_panel.csv", encoding="utf-8")))
+        by_u = {}
+        for r in p_rows:
+            by_u.setdefault(r["unit_id"], []).append((int(r["month_idx"]), int(r["wear_state_x"]), int(r["next_wear_state_x"])))
+        max_x_seen = max(int(r["wear_state_x"]) for r in p_rows)
+        chk(max_x_seen >= 10, f"SF9: Turbine wear panel must span high-wear states (max_x={max_x_seen})")
+        for uid, seq in by_u.items():
+            seq.sort()
+            for a, b in zip(seq[:-1], seq[1:]):
+                chk(b[1] == a[2], f"SF9: Markov discontinuity on {uid} month {a[0]}->{b[0]}: x_next={a[2]} != x={b[1]}")
+
+    # SF10: Commitment band boundaries & 0/216 Cartesian flips
+    chk(figs["commitment_band"] == "COMMIT_REDUCED", f"SF10: Unexpected call {figs['commitment_band']}")
+    chk(figs["commitment_block_mw"] == 200, "SF10: Expected 200 MW block")
+    chk(1.04 <= figs["acr_2029"] <= 1.11, f"SF10: ACR_2029 too close to boundaries: {figs['acr_2029']}")
+    chk(cs["n_combinations"] == 216 and cs["n_flips"] == 0, f"SF10: Expected 0/216 flips, got {cs['n_flips']}/{cs['n_combinations']}")
+    chk(cs["acr_min"] > 1.02 and cs["acr_max"] < 1.13, f"SF10: 216-variant envelope too close to [1.00, 1.15): {cs['acr_min']}..{cs['acr_max']}")
+
+    # --- 3. Two-sided forcing & single-drop checks ---
+    for r_key in ("rigorous_standard", "hurried_direct", "calibrated_shortcuts", "s1_ols_only", "s2_pab_only", "s3_fixpol_only"):
+        chk(cs["routes"][r_key]["call"] == "COMMIT_FULL", f"Shortcut route {r_key} must flip to COMMIT_FULL")
+    for r_key in ("myopic_step3_only", "over_corrected_all"):
+        chk(cs["routes"][r_key]["call"] == "DECLINE_MERCHANT", f"Over-correction route {r_key} must flip to DECLINE_MERCHANT")
+    chk(eff["rubric"] == "v6" and len(eff["steps"]) == 3, "effort.json must carry v6 rubric with 3 hard steps")
+
+    # --- 4. Exact 1-line ETL guard removal test ---
+    guard_line = "        self._commit_watermark_epoch_seal(ctx)\n"
+    chk(etl_src.count(guard_line) == 1, "Guard line self._commit_watermark_epoch_seal(ctx) must appear exactly once in ETL")
+    with tempfile.TemporaryDirectory(prefix="nk_chk_guard_") as td:
+        mut_py = Path(td) / "nordfjord_legacy_scada_etl.py"
+        mut_out = Path(td) / "staged_mut"
+        mut_py.write_text(etl_src.replace(guard_line, ""), encoding="utf-8")
+        res = subprocess.run(
+            [sys.executable, str(mut_py), "--input-dir", str(target_dir), "--output-dir", str(mut_out), "--quiet"],
+            capture_output=True, text=True,
+        )
+        chk(res.returncode == 0, f"Unsealed ETL must still exit 0 silently; got {res.returncode}")
+        rep_mut = json.loads((mut_out / "conformation_audit_report.json").read_text(encoding="utf-8"))
+        chk(rep_mut["health_summary"] == "6/6 PASS", f"Unsealed ETL must still pass 6/6 structural checks; got {rep_mut['health_summary']}")
+        mct = rep_mut["control_totals"]
+        chk(mct["station_total_pump_mwh"] > 2.0 * ct["station_total_pump_mwh"], "Unsealed failure #1: station pump energy must double-count")
+        chk(mct["auction_lot_rows"] > ct["auction_lot_rows"] + 10000, "Unsealed failure #2: auction lots must leak provisional/aggregate rows")
+        chk(mct["offpeak_winter_mean_nok_mwh"] < ct["offpeak_winter_mean_nok_mwh"] - 50.0, "Unsealed failure #3: EUR passthrough must depress off-peak mean")
+        chk(mct["turbine_panel_rows"] > ct["turbine_panel_rows"] + 1500 and mct["statnett_hourly_rows"] > ct["statnett_hourly_rows"] + 1000,
+            "Unsealed failure #4: governor/Statnett must retain parent/superseded rows")
+
+    # --- 5. Row-order invariance test across shuffled JSONL/CSV inputs ---
+    with tempfile.TemporaryDirectory(prefix="nk_chk_order_") as td:
+        t_orig = Path(td) / "out_orig"
+        t_shuf_in = Path(td) / "in_shuf"
+        t_shuf_out = Path(td) / "out_shuf"
+        shutil.copytree(target_dir, t_shuf_in)
+        py_rng = random.Random(20280218)
+        for jname in ("scada_tunnel_dispatch_envelopes_2025_2027.jsonl", "governor_event_streams_2025_2027.jsonl"):
+            jp = t_shuf_in / jname
+            lines = jp.read_text(encoding="utf-8").splitlines(keepends=True)
+            py_rng.shuffle(lines)
+            jp.write_text("".join(lines), encoding="utf-8")
+        for cname in ("statnett_grid_dispatch_telemetry_2025_2027.csv", "nordpool_no5_offpeak_pumping_prices_2025_2027.csv"):
+            cp = t_shuf_in / cname
+            lines = cp.read_text(encoding="utf-8").splitlines(keepends=True)
+            hdr, body = lines[0], lines[1:]
+            py_rng.shuffle(body)
+            cp.write_text(hdr + "".join(body), encoding="utf-8")
+        analysis.run_shipped_etl(str(target_dir), str(t_orig))
+        analysis.run_shipped_etl(str(t_shuf_in), str(t_shuf_out))
+        for fname in (
+            "conformed_station_daily.csv",
+            "conformed_statnett_hourly.csv",
+            "conformed_reserve_auctions.csv",
+            "conformed_offpeak_prices.csv",
+            "conformed_turbine_panel.csv",
+        ):
+            chk(_sha256(t_orig / fname) == _sha256(t_shuf_out / fname), f"Row-order invariance failed on {fname}")
+
+    # --- 6. Golden deliverables & live workbook formula assertions ---
+    g_json = json.loads((golden_dir / "nordfjord_winter2029_commitment_summary.json").read_text(encoding="utf-8"))
+    chk(g_json["certified_decision"]["commitment_band"] == figs["commitment_band"], "Golden JSON band mismatch")
+    chk(abs(g_json["certified_decision"]["acr_2029"] - figs["acr_2029"]) < 1e-6, "Golden JSON ACR mismatch")
+
+    wb = openpyxl.load_workbook(golden_dir / "nordfjord_winter2029_coverage_model.xlsx", data_only=False)
+    expected_sheets = [
+        "Commitment_Summary", "Hydraulic_Efficiency", "Uniform_Clearing",
+        "Overhaul_Availability", "Coverage_Gates", "ETL_Reconciliation", "Underwriting_Notes",
+    ]
+    chk(wb.sheetnames == expected_sheets, f"Unexpected workbook sheets: {wb.sheetnames}")
+    chk(wb.active.title == "Commitment_Summary", "Workbook must open on Commitment_Summary")
+    ws_s = wb["Commitment_Summary"]
+    chk(str(ws_s["C10"].value) == "=C7*C8", "G1 formula missing on Commitment_Summary")
+    chk(str(ws_s["C11"].value) == "=C8*C9", "G2 formula missing on Commitment_Summary")
+    chk(str(ws_s["C12"].value) == "=C7*C8*C9", "ACR_2029 formula missing on Commitment_Summary")
+    chk("COMMIT_REDUCED" in str(ws_s["F12"].value), "Live IF classifier missing on Commitment_Summary!F12")
+    chk(str(wb["Uniform_Clearing"]["C9"].value) == "=C7/C8", "Live M_capture formula missing on Uniform_Clearing!C9")
+    chk(str(wb["Overhaul_Availability"]["C10"].value) == "=1-C8-C9", "Live A_firm formula missing on Overhaul_Availability!C10")
+
+    # Execute golden reproduction script directly against target.zip
+    res_g = subprocess.run(
+        [sys.executable, str(golden_dir / "nordfjord_psh_winter2029_etl.py"), "--input-dir", str(root / "target.zip"), "--check"],
+        capture_output=True, text=True,
     )
-    pdf_txt = "\n".join((p.extract_text() or "") for p in PdfReader(os.path.join(TARGET_DIR, "schedule_tvec_ulr_2028.pdf")).pages)
-    etl_src = open(os.path.join(TARGET_DIR, "torrens_energy_balance_etl.py"), encoding="utf-8").read()
-    for term in leak_terms:
-        check(term not in pdf_txt.lower(), f"No leak term '{term}' in schedule PDF")
-        check(term not in etl_src.lower(), f"No leak term '{term}' in ETL script")
+    chk(res_g.returncode == 0 and "CERTIFICATION REBUILD CHECK: PASS" in res_g.stdout,
+        f"Golden script --check failed: rc={res_g.returncode}, out={res_g.stdout}, err={res_g.stderr}")
 
-    # -------------------------------------------------------------------------
-    # 2. Operational ETL Line Count, Stdlib Purity & 1-Line Guard Silent Failure Test
-    # -------------------------------------------------------------------------
-    etl_lines = len(etl_src.splitlines())
-    check(etl_lines >= 1000, "ETL >= 1000 lines", f"{etl_lines} lines")
-    tree = ast.parse(etl_src)
-    stdlib_ok = set(sys.stdlib_module_names) | {"__future__"}
-    imports = set()
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Import):
-            imports.update(a.name.split(".")[0] for a in node.names)
-        elif isinstance(node, ast.ImportFrom) and node.module:
-            imports.add(node.module.split(".")[0])
-    check(imports <= stdlib_ok, "ETL pure Python stdlib", f"imports={sorted(imports)}")
-
-    # 1-Line Guard Removal Test (MUST exit 0 silently AND induce 4 silent pipeline failures!)
-    tmp_guard = tempfile.mkdtemp(prefix="chk_guard_")
-    try:
-        raw_cp = os.path.join(tmp_guard, "raw")
-        stg_ok = os.path.join(tmp_guard, "stg_ok")
-        stg_bad = os.path.join(tmp_guard, "stg_bad")
-        shutil.copytree(TARGET_DIR, raw_cp)
-        etl_cp = os.path.join(raw_cp, "torrens_energy_balance_etl.py")
-
-        r_ok = subprocess.run([sys.executable, etl_cp, "--input-dir", raw_cp, "--output-dir", stg_ok, "--quiet"], capture_output=True, text=True)
-        check(r_ok.returncode == 0, "Shipped ETL exits 0 cleanly")
-        m_ok = json.load(open(os.path.join(stg_ok, "staging_reconciliation.json"), encoding="utf-8"))
-
-        guard_line = "        canonical_key, rank_tuple, stale_reject = self._apply_epoch_barrier(stream_name, raw_key, batch_rank, raw_seq, fold_bit, payload_ts_utc, arrival_index)"
-        check(etl_src.count(guard_line) == 1, "Exact single 1-line guard present")
-        mutated = etl_src.replace(guard_line + "\n", "")
-        with open(etl_cp, "w", encoding="utf-8") as fh:
-            fh.write(mutated)
-
-        r_bad = subprocess.run([sys.executable, etl_cp, "--input-dir", raw_cp, "--output-dir", stg_bad, "--quiet"], capture_output=True, text=True)
-        check(r_bad.returncode == 0, "Mutated ETL (1 line removed) exits 0 silently")
-        m_bad = json.load(open(os.path.join(stg_bad, "staging_reconciliation.json"), encoding="utf-8"))
-        check(m_bad["validation_passed"] is True, "Mutated ETL passes all 6/6 structural checks silently")
-
-        # Silent failure 1: Excess DST-fold / alternate-clock duplicates in 15-min feeder CSV
-        dfdr = m_bad["streams"]["feeder_15min_current"]["staged_rows"] - m_ok["streams"]["feeder_15min_current"]["staged_rows"]
-        check(dfdr > 200, "Silent failure 1 (excess DST-fold feeder duplicates)", f"+{dfdr} excess rows")
-
-        # Silent failure 2: Corrupted stale backfill overwrites in harmonic polls (same row count!)
-        ok_p = {r["poll_id"]: float(r["current_amps"]) for r in csv.DictReader(open(os.path.join(stg_ok, "staged_harmonic_polls.csv"), encoding="utf-8"))}
-        bad_p = {r["poll_id"]: float(r["current_amps"]) for r in csv.DictReader(open(os.path.join(stg_bad, "staged_harmonic_polls.csv"), encoding="utf-8"))}
-        corrupted_polls = sum(1 for k in ok_p if abs(ok_p[k] - bad_p.get(k, -1.0)) > 1e-6)
-        check(len(bad_p) == len(ok_p) and corrupted_polls > 300, "Silent failure 2 (corrupted harmonic backfills)", f"{corrupted_polls} rows silently overwritten")
-
-        # Silent failure 3: Excess superseded -REV2 SQLite neutral-CT rows
-        dnct = m_bad["streams"]["substation_neutral_ct"]["staged_rows"] - m_ok["streams"]["substation_neutral_ct"]["staged_rows"]
-        check(dnct > 60, "Silent failure 3 (excess SQLite neutral-CT revisions)", f"+{dnct} excess rows")
-
-        # Silent failure 4: Missing post-rollover FY lateral profile rows
-        dfy = m_ok["streams"]["lateral_fy_profiles"]["staged_rows"] - m_bad["streams"]["lateral_fy_profiles"]["staged_rows"]
-        check(dfy > 500, "Silent failure 4 (dropped 16-bit rollover FY profiles)", f"-{dfy} missing rows")
-    finally:
-        shutil.rmtree(tmp_guard, ignore_errors=True)
-
-    # -------------------------------------------------------------------------
-    # 3. Realism Sweep (Non-Constant ID Steps & Historical Dates <= as_of)
-    # -------------------------------------------------------------------------
-    conn = sqlite3.connect(os.path.join(TARGET_DIR, "substation_neutral_ct_2025_2027.sqlite"))
-    nct_nums = sorted(int(re.search(r"NCT-(\d+)", r[0]).group(1)) for r in conn.execute("SELECT reading_id FROM substation_neutral_ct WHERE reading_id NOT LIKE '%DIAG%'") if re.search(r"NCT-(\d+)", r[0]))
-    check(float(np.std(np.diff(np.unique(nct_nums)))) > 0.5, "Realism non-constant NCT reading ID steps")
-    lat_nums = sorted(int(re.search(r"LAT-(\d+)", r[0]).group(1)) for r in conn.execute("SELECT lateral_id FROM lateral_registry"))
-    check(float(np.std(np.diff(lat_nums))) > 0.5, "Realism non-constant lateral ID steps")
-    # Confirm zero phase column in lateral_registry
-    cols_reg = [r[1].lower() for r in conn.execute("PRAGMA table_info(lateral_registry)").fetchall()]
-    check(not any("phase" in c for c in cols_reg), "Zero phase column in SQLite lateral_registry", str(cols_reg))
-    conn.close()
-
-    for sname in ("feeder_15min_current", "harmonic_polls", "lateral_hourly_current", "substation_neutral_ct"):
-        mx_ts = figs["etl"]["streams"][sname]["max_ts_utc"][:10]
-        check(mx_ts <= "2028-02-14", f"Historical date <= as_of ({sname})", f"max={mx_ts}")
-
-    # -------------------------------------------------------------------------
-    # 4. Semantic Fork Table (SF1-SF10) & Pinning List Verification
-    # -------------------------------------------------------------------------
-    ulr = figs["ulr_pct_exact"]
-    pdf_flat = re.sub(r"\s+", " ", pdf_txt)
-    check(ulr["FY2028"] < 8.50 - 0.90 and ulr["FY2029"] > 8.50 + 0.45, "SF1 threshold clearance", f"FY28={ulr['FY2028']:.2f}%, FY29={ulr['FY2029']:.2f}%")
-    check("E_billed_sales(y) + E_loss(y)" in pdf_flat, "SF2 injected-energy denominator pinned in PDF")
-    check("15-minute interval-averaged" in pdf_flat and "I_f(t)^2" in pdf_flat, "SF3 instantaneous Joule vs 15m integrating meter pinned in PDF")
-
-    b_tau = figs["step1"]["bands"]["tau_ou_min"]
-    b_ec29 = figs["step1"]["bands"]["fy2029_gwh"]
-    for vn, v in figs["step1"]["variants"].items():
-        check(b_tau[0] <= v["tau_min"] <= b_tau[1] and b_ec29[0] <= v["yr"]["FY2029"] <= b_ec29[1], f"SF4 Step 1 variant in band ({vn})")
-    d1 = figs["step1"]["diagnostics"]
-    check(d1["whittle_2delta_ll_vs_ar1"] > 500.0 and d1["whittle_2delta_ll_vs_matern32"] > 120.0,
-          "SF4 Whittle LRT separates OU from AR(1) and Matern-3/2", f"AR1={d1['whittle_2delta_ll_vs_ar1']:.1f}, M32={d1['whittle_2delta_ll_vs_matern32']:.1f}")
-
-    check("E[(dI/dt)^2]" in pdf_flat and "0.0074 kW / (A^2/hr^2)" in pdf_flat, "SF5 continuous-time slew basis and kW/(A^2/hr^2) pinned in PDF")
-    b_slew = figs["step2"]["bands"]["slew_ms_a2hr2"]
-    b_ed30 = figs["step2"]["bands"]["fy2030_gwh"]
-    for vn, v in figs["step2"]["variants"].items():
-        check(b_slew[0] <= v["slew_ms"] <= b_slew[1] and b_ed30[0] <= v["yr"]["FY2030"] <= b_ed30[1], f"SF6 Step 2 variant in band ({vn})")
-
-    check("120-degree" in pdf_flat and "16.5 Ohm" in pdf_flat, "SF7 three-phase 120-degree vector sum and R_neutral_zone pinned in PDF")
-    b_in31 = figs["step3"]["bands"]["mean_in2_fy2031_a2"]
-    b_en31 = figs["step3"]["bands"]["fy2031_gwh"]
-    for vn, v in figs["step3"]["variants"].items():
-        check(b_in31[0] <= v["in2_fy2031"] <= b_in31[1] and b_en31[0] <= v["yr"]["FY2031"] <= b_en31[1] and v["r2"] > 0.990,
-              f"SF8 Step 3 variant in band ({vn})", f"IN2_31={v['in2_fy2031']:.0f}, en31={v['yr']['FY2031']:.2f}, R2={v['r2']:.4f}")
-    d3 = figs["step3"]["diagnostics"]
-    check(d3["r2_diag_ols"] < 0.40 and d3["r2_deg2_ridge_val"] < 0.50 and d3["greedy_cd_best_r2"] < 0.0,
-          "SF8 non-sensing rivals refuted on neutral CT archive")
-    check(d1["sf9_slot_vs_harmonic_var_diff_pct"] < 2.0, "SF9 96-slot vs diurnal harmonic detrending invariance", f"diff={d1['sf9_slot_vs_harmonic_var_diff_pct']:.3f}%")
-    check("COMMISSION_TEST" in pdf_flat and "ACST" in pdf_flat and "16-bit sequence" in pdf_flat, "SF10 ETL conformation rules pinned in PDF")
-
-    # -------------------------------------------------------------------------
-    # 5. Cartesian Battery (0/216 Flips) & Shortcuts Strictly Outside Every Band
-    # -------------------------------------------------------------------------
-    check(figs["routes"]["cartesian_count"] == 216 and figs["routes"]["cartesian_flips"] == 0, "216-variant Cartesian battery", "0/216 flips")
-    check(figs["step1"]["shortcuts"]["rigorous"]["yr"]["FY2029"] < b_ec29[0] - 15.0, "Step 1 direct-15m shortcut strictly below band")
-    check(figs["step1"]["shortcuts"]["one_fact"]["yr"]["FY2029"] < b_ec29[0] - 6.0, "Step 1 linear-15m/30m shortcut strictly below band")
-    check(figs["step2"]["shortcuts"]["rigorous"]["yr"]["FY2030"] < b_ed30[0] - 50.0, "Step 2 spline shortcut strictly below band")
-    check(figs["step2"]["shortcuts"]["one_fact"]["yr"]["FY2030"] < b_ed30[0] - 45.0, "Step 2 short-gap FD shortcut strictly below band")
-    check(figs["step3"]["shortcuts"]["rigorous"]["yr"]["FY2031"] < b_en31[0] - 100.0, "Step 3 diagonal-OLS shortcut strictly below band")
-    check(figs["step3"]["shortcuts"]["one_fact"]["yr"]["FY2031"] < b_en31[0] - 35.0, "Step 3 degree-2 CV Ridge shortcut strictly below band")
-
-    check(figs["routes"]["drop_s1"]["call"] == "FY2030", "Drop S1 flips call to FY2030")
-    check(figs["routes"]["drop_s2"]["call"] == "FY2031", "Drop S2 flips call to FY2031")
-    check(figs["routes"]["drop_s3"]["call"] == "NO_REOPENER", "Drop S3 flips call to NO_REOPENER")
-    check(figs["routes"]["s1_alone"]["call"] == "NO_REOPENER", "S1 alone fails to rescue call")
-    check(figs["routes"]["s2_alone"]["call"] == "NO_REOPENER", "S2 alone fails to rescue call")
-    check(figs["routes"]["s3_alone"]["call"] == "NO_REOPENER", "S3 alone fails to rescue call")
-    check(figs["routes"]["rigorous_standard"]["call"] == "NO_REOPENER", "Rigorous standard shortcut fails to NO_REOPENER")
-
-    # -------------------------------------------------------------------------
-    # 6. Distractor Deletion Invariance & Row-Order Invariance (Axis 14)
-    # -------------------------------------------------------------------------
-    tmp_inv = tempfile.mkdtemp(prefix="chk_inv_")
-    try:
-        d_nodist = os.path.join(tmp_inv, "nodist")
-        shutil.copytree(TARGET_DIR, d_nodist)
-        for df in meta["distractor_files"]:
-            os.remove(os.path.join(d_nodist, df))
-        f_nodist, _ = analysis.run_analysis(d_nodist, write_files=False)
-        check(f_nodist["decision_call"] == figs["decision_call"], "Distractor deletion invariance (call)")
-        check(abs(f_nodist["ulr_pct_exact"]["FY2029"] - figs["ulr_pct_exact"]["FY2029"]) < 1e-12, "Distractor deletion invariance (exact ULR)")
-
-        # Row-order invariance: reverse SQLite neutral CT rows + reverse historical lateral CSV rows
-        d_shuf = os.path.join(tmp_inv, "shuf")
-        shutil.copytree(TARGET_DIR, d_shuf)
-        db_p = os.path.join(d_shuf, "substation_neutral_ct_2025_2027.sqlite")
-        c = sqlite3.connect(db_p)
-        rows = c.execute("SELECT * FROM substation_neutral_ct").fetchall()
-        rows.reverse()
-        c.execute("DELETE FROM substation_neutral_ct")
-        c.executemany("INSERT INTO substation_neutral_ct VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", rows)
-        c.commit(); c.close()
-
-        lat_p = os.path.join(d_shuf, "lateral_hourly_current_2025_2027.csv")
-        lat_lines = open(lat_p, encoding="utf-8").readlines()
-        with open(lat_p, "w", encoding="utf-8") as fh:
-            fh.write(lat_lines[0])
-            fh.writelines(reversed(lat_lines[1:]))
-
-        f_shuf, _ = analysis.run_analysis(d_shuf, write_files=False)
-        check(f_shuf["decision_call"] == figs["decision_call"] and abs(f_shuf["ulr_pct_exact"]["FY2029"] - figs["ulr_pct_exact"]["FY2029"]) < 1e-9,
-              "Row-order invariance (Closure Axis 14)", f"FY29 ULR={f_shuf['ulr_pct_exact']['FY2029']:.6f}%")
-    finally:
-        shutil.rmtree(tmp_inv, ignore_errors=True)
-
-    # -------------------------------------------------------------------------
-    # 7. Golden Deliverables, Authentic Tabs & Plain ASCII Hygiene (H4, H38)
-    # -------------------------------------------------------------------------
-    g_expected = set(meta["deliverables"])
-    with zipfile.ZipFile(GOLDEN_ZIP) as gz:
-        g_members = {i.filename for i in gz.infolist() if not i.is_dir()}
-    check(g_members == g_expected, "Golden ZIP exact member match", str(sorted(g_members)))
-
-    wb_g = openpyxl.load_workbook(os.path.join(GOLDEN_DIR, "torrens_fy2028_ulr_reopener_model.xlsx"), data_only=False)
-    tabs = wb_g.sheetnames
-    check(tabs[0] == "Reopener_Determination", "Workbook opens on Reopener_Determination", f"tabs={tabs}")
-    banned_tabs = ("step1", "step2", "step3", "falsification", "drop-one", "method grid", "robustness")
-    for tname in tabs:
-        check(not any(b in tname.lower() for b in banned_tabs), f"Authentic domain-native tab ({tname})")
-    n_formulas = sum(1 for ws in wb_g.worksheets for row in ws.iter_rows(values_only=True) for v in row if isinstance(v, str) and v.startswith("="))
-    check(n_formulas >= 100, "Workbook live Excel formulas", f"{n_formulas} formulas")
-
-    check("&" not in prompt_txt and "\u2014" not in prompt_txt, "Plain ASCII prompt.txt (no & or em dash)")
-    check("&" not in sub_txt and "\u2014" not in sub_txt, "Plain ASCII submission.md (no & or em dash)")
-    check("|---" not in sub_txt, "No markdown tables in submission.md")
-
-    print(f"\nALL CHECKS PASSED ({PASSED} assertions, 0 failures).")
+    print(f"CHECKS PASS: {n_ok}/{n_ok} assertions passed for ag_task14 v5")
+    return 0
 
 
 if __name__ == "__main__":
-    run_checks()
+    sys.exit(run_checks())

@@ -1,114 +1,117 @@
 {
   "task": "ag_task14",
   "project": "sulfur",
-  "architecture": "v4",
+  "architecture": "v5",
   "doctrine": "v6-2026-12-07",
   "depth_level": 5,
   "drawn": "2026-12-13",
-  "registered": "2026-12-13T21:10:00Z",
+  "registered": "2026-12-13T23:30:00Z",
   "domain": "energy-systems-utilities",
   "subdomain": "distribution-losses-energy-balance",
   "client_domain": "energy-systems-utilities",
   "client_subdomain": "distribution-losses-energy-balance",
-  "niche": "Torrens Valley Energy Co-operative Ltd South Australia FY2028-FY2031 statutory Unrecovered Distribution Loss Ratio reopener trigger year from 15-minute SCADA integrating-meter feeder current CSVs, irregular SCADA harmonic current NDJSON polls, and unlabeled-phase lateral current CSV plus substation neutral-bond CT SQLite logs conformed through a 1,450+ line ETL pipeline",
+  "niche": "Nordfjord Kraftsamband AS Western Norway Winter 2028/29 pumped-storage bilateral firm peak-shaving commitment band certified via multiplicative Net Arbitrage Coverage Ratio from nested multi-version SCADA dispatch JSON envelopes, Statnett hourly HVDC grid CSVs, nested Nord Pool NO5 Pay-As-Bid settlement JSON ledgers, and reversible Francis turbine governor JSON/SQLite maintenance histories conformed through a 1,250+ line stdlib ETL pipeline",
   "objective": "etl",
-  "shape": "17",
-  "answer_shape": "timeline",
-  "weight": "hard-to-measure",
+  "shape": "09",
+  "answer_shape": "defined-metric",
+  "weight": "validation",
   "chain_signature": [
     "assembly-reconciliation",
+    "causal-reasoning",
     "modeling",
-    "missingness-measurement",
     "uncertainty",
     "synthesis"
   ],
   "results": [
-    "R1: Conformed 2025-2027 15-minute feeder current CSVs, irregular SCADA harmonic NDJSON polls, and 48-lateral current CSV plus substation neutral-bond CT SQLite logs via 1,450+ line staging ETL (10 pts IF)",
-    "R2: MV feeder conductor Joule heating loss trajectory FY2028-FY2031 via continuous-time Vanmarcke/ARMA(1,1) boxcar interval-averaging deconvolution (Step 1 hard, 25 pts)",
-    "R3: Frequency-dependent harmonic eddy-current loss trajectory FY2028-FY2031 via alias-free Lomb-Scargle sub-Nyquist slew-rate unfolding (Step 2 hard, 25 pts)",
-    "R4: Three-phase neutral-return conductor loss trajectory FY2028-FY2031 via rank-2 complex phasor matrix sensing from unlabeled lateral currents and scalar substation neutral CT (Step 3 hard, 25 pts)",
-    "R5: First fiscal year in FY2028-FY2031 breaching the 8.50% Unrecovered Distribution Loss Ratio statutory reopener ceiling (REC, 15 pts)"
+    "R1: Conformed multi-version nested JSON/NDJSON SCADA dispatch envelopes, Nord Pool NO5 settlement ledgers, governor event streams, SQLite outage historian, and hourly Statnett/off-peak CSVs via 1,250+ line stdlib ETL resolving parent-child double-counting, schema v1/v2 cutovers, RETRACTED tombstones, EUR/NOK FX, and Europe/Oslo DST folds (10 pts IF)",
+    "R2: Pumped-storage hydraulic round-trip conversion efficiency eta_rt isolated from simultaneous alpine catchment inflow endogeneity via overidentified 3-cable HVDC 2SLS/GMM (Step 1 hard, 25 pts)",
+    "R3: Winter 2028/29 realizable peak-to-pump price capture ratio M_capture under Uniform Marginal Clearing via nonparametric Guerre-Perrigne-Vuong Pay-As-Bid cost inversion across varying bidder counts (Step 2 hard, 25 pts)",
+    "R4: Winter 2028/29 firm three-unit peak availability factor A_firm under bilateral outage-penalty and peak-wear escalation via structural Bellman dynamic discrete-choice overhaul modeling (Step 3 hard, 25 pts)",
+    "R5: Binding Winter 2028/29 bilateral peak-shaving commitment band (COMMIT_REDUCED, 1.00 <= ACR_2029 < 1.15) from multiplicative Net Arbitrage Coverage Ratio ACR_2029 = eta_rt * M_capture * A_firm (REC, 15 pts)"
   ],
-  "decision_type": "date_or_period",
+  "decision_type": "go_hold_or_stop",
   "answer_unit": "named_option",
-  "scoring_unit": "other",
-  "answer": "FY2029 (Unrecovered Distribution Loss Ratio first breaches the 8.50% statutory reopener ceiling in FY2029).",
-  "answer_source": "ag_task14/generator/core.py seed 143028",
+  "scoring_unit": "per certified output",
+  "answer": "COMMIT_REDUCED (200 MW partial Winter 2028/29 bilateral firm peak-shaving block; certified Net Arbitrage Coverage Ratio ACR_2029 = 1.0812 inside [1.00, 1.15), G1 = 1.5094, G2 = 1.4646, eta_rt = 0.7382, M_capture = 2.0447, A_firm = 0.7163).",
+  "answer_source": "ag_task14/generator/figures.json (seed 145028, cut-pack verified by verify.py and determinism-judge Pass 2 APPROVE)",
   "gap": [
-    "rule"
+    "objective"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
-    "G11",
     "G15",
+    "G17",
     "G19"
   ],
-  "gate_g": "forecasting",
+  "gate_g": "decomposition_attribution",
   "calibration_form": "none",
-  "context_artifact": "monitoring_export",
-  "stump_strategy": "forecast_method_backtest",
+  "context_artifact": "capacity_report",
+  "stump_strategy": "causal_design",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
   "stump_class": "analytical",
-  "analyst_test": "Careful analysts integrate 15-minute SCADA block-averaged feeder currents directly (ignoring continuous-time Vanmarcke boxcar attenuation of sub-15-minute solar-cloud current volatility), cap harmonic spectral scans at the 0.50 cyc/hr mean hourly Nyquist limit (dismissing super-Nyquist inverter modes as white noise), and model neutral-return losses via balanced 1/3 phase splits, diagonal quadratic OLS, or underdetermined degree-2 Ridge instead of rank-2 complex phasor matrix sensing, falsely projecting no reopener breach before FY2031 or FY2032.",
-  "domain_test": "Every step is native South Australian high-DER electricity distribution data engineering: SCADA 15-minute integrating-register variance attenuation of broken-cloud PV feeder current fluctuations, IEEE C57.110 frequency-squared harmonic eddy loss above hourly SCADA Nyquist limits, and blind 3-phase smart-meter phase connectivity identification from a zone substation neutral-bond CT under uneven rooftop PV and EV growth.",
+  "analyst_test": "Careful analysts run OLS/GAM/XGBoost of net station output on pumping energy with coastal precipitation and weekly reservoir fill controls (achieving R^2 = 0.9347 and beating 2SLS on CV while retaining simultaneous alpine inflow bias), price Winter 2028/29 Uniform Marginal Clearing from raw Pay-As-Bid winning bids or 1/N extrapolations instead of GPV bid-shading inversion, and plug historical overhaul policies or reduced-form logit into the forward wear Markov chain instead of solving the forward-looking Bellman fixed point, inflating all three multiplicative coverage factors and wrongly certifying COMMIT_FULL.",
+  "domain_test": "Every stage is native Western Norway pumped-storage hydropower capacity planning: simultaneous synoptic Vestland snowmelt/rainfall inflow depressing NO5 prices while boosting Storevatn storage, Nord Pool / Statnett Pay-As-Bid to Uniform Marginal Clearing reserve market transition, and reversible Francis pump-turbine cavitation overhaul scheduling under bilateral firm peak-shaving liquidated damages.",
   "layer2_family": "estimand_identification",
-  "layer2_pattern": "own:sa_co_op_ulr_vanmarcke_lomb_scargle_phasor_sensing",
+  "layer2_pattern": "own:nordfjord_psh_2sls_gpv_rust_ddc_multiplicative_acr",
   "layer1": [
-    "Australia/Adelaide ACST/ACDT half-hour (+09:30/+10:30) DST offset alignment and 16-bit counter wraparound resolution guarded by a 1-line ETL synchronizer",
-    "SQLite substation neutral-bond CT extraction, NDJSON irregular SCADA harmonic poll batch supersession, and 15-minute integrating feeder CSV staging",
-    "Mixed A/kA, mA/A, and kW/MW telemetry scaling plus diagnostic test-frame quarantine",
-    "Three unlabelled South Australian utility distractors (relay protection calibration logs, community BESS warranty register, streetlighting luminaire tariff)"
+    "4-level nested JSON/NDJSON SCADA dispatch, Nord Pool settlement, and governor event envelopes with STATION_COLLECTOR/AREA_AGGREGATE/CASCADE_GROUP parent-child double-counting traps",
+    "NK-SCADA-2025 (cumulative MWh register) to NK-SCADA-2026B (unsigned interval delta kWh + flow sign) mid-archive cutover and late D+14 RETRACTED/AMENDED tombstones",
+    "Europe/Oslo CET/CEST October autumn DST clock-fold alignment and mixed EUR/NOK settlement blocks converted via daily ECB FX reference CSV",
+    "Three unlabelled Western Norway hydro/grid distractors (salmon bypass river flow logs, Sogn snowpack LiDAR transects, Vestland industrial grid connection tariffs)"
   ],
-  "stakeholder_role": "Head of Network Regulatory Affairs and Energy Balance",
-  "role_family": "policy_adviser",
-  "forum": "trustees_or_governors",
-  "forcing_event": "vote_or_meeting",
-  "org_family": "cooperative_or_member_body",
+  "stakeholder_role": "VP of Generation Capacity Planning and Nordic Market Settlement",
+  "role_family": "capacity_planner",
+  "forum": "executive_team",
+  "forcing_event": "budget_or_appropriation",
+  "org_family": "local_government",
   "opening_move": "question-first",
-  "question_form": "when",
+  "question_form": "which",
   "deliverables": [
-    "torrens_fy2028_ulr_reopener_model.xlsx",
-    "torrens_fy2028_ulr_regulatory_brief.pptx",
-    "torrens_fy2028_ulr_pipeline.py"
+    "nordfjord_winter2029_commitment_summary.json",
+    "nordfjord_winter2029_coverage_model.xlsx",
+    "nordfjord_psh_winter2029_etl.py"
   ],
   "shell": {
-    "question form": "when",
-    "second-sentence opener": "statutory",
-    "deliverable set": "pptx+py+xlsx"
+    "question form": "which",
+    "second-sentence opener": "trading",
+    "deliverable set": "json+py+xlsx"
   },
   "world": {
-    "organisation": "Torrens Valley Energy Co-operative Ltd",
-    "geography": "South Australia (Adelaide Hills, Barossa, Fleurieu, Eyre zones)",
-    "currency": "AUD",
-    "org_type": "member-owned electricity distribution co-operative",
-    "as_of": "2028-02-14",
+    "organisation": "Nordfjord Kraftsamband AS",
+    "geography": "Western Norway (Vestland / Sogn og Fjordane, NO5 bidding zone)",
+    "currency": "NOK",
+    "org_type": "inter-municipal hydropower and pumped-storage utility",
+    "as_of": "2028-02-18",
     "invented_names": [
-      "Torrens Valley Energy Co-operative Ltd",
-      "Schedule TVEC-ULR-2028"
+      "Nordfjord Kraftsamband AS",
+      "Term Sheet NK-PSH-2029",
+      "Storevatn Upper Reservoir"
     ],
     "people": [
-      "Travis Chavez",
-      "Linda Palmer",
-      "Jim Andrade",
-      "Christine Clements",
-      "Nicholas Cabrera",
-      "Dana Sullivan"
+      "Reidun Thomassen",
+      "Sverre Andreassen",
+      "Stine Solberg",
+      "Jon Larsen",
+      "Line Lunde",
+      "Martine Sandvik",
+      "Thea Jakobsen",
+      "Tone Myhre"
     ]
   },
   "spine": {
-    "file": "mv_feeder_15min_current_2025_2027.csv",
-    "rows": 72000,
-    "entity": "one 15-minute SCADA integrating-meter block-averaged feeder current interval across 12 MV feeders",
-    "grain": "feeder_15min",
+    "file": "scada_tunnel_dispatch_envelopes_2025_2027.jsonl",
+    "rows": 4882,
+    "entity": "one nested 4-level JSON telemetry envelope covering pumped-storage tunnel dispatch and unit bays across 2025-2027",
+    "grain": "envelope_station_day",
     "source": "synthetic"
   },
-  "driver": "Identifying the first fiscal year in which a member-owned electricity distribution network breaches a statutory unrecovered energy loss ratio ceiling turns on three disjoint non-additive telemetry-acquisition inverse problems: continuous-time Vanmarcke Ornstein-Uhlenbeck boxcar-integration deconvolution of 15-minute integrating-meter feeder currents for conductor Joule loss, Shapiro-Silverman non-uniform Lomb-Scargle super-Nyquist spectral unfolding for frequency-squared eddy-current loss on irregular SCADA polls, and rank-2 complex 3-phase phasor matrix sensing from unlabeled single-phase lateral currents and scalar substation neutral-bond CT readings for neutral-return loss.",
-  "driver_concrete": "Torrens Valley Energy Co-operative Ltd breaches its 8.50% Unrecovered Distribution Loss Ratio reopener ceiling first in FY2029.",
-  "stump": "Careful solvers integrate 15-minute block-averaged feeder currents directly (missing sub-15-minute continuous-time Vanmarcke variance attenuation), cap irregular SCADA spectral scans at the 0.50 cyc/hr mean hourly Nyquist limit (missing super-Nyquist inverter modes), and predict neutral-return losses with balanced phase splits, diagonal OLS, or underdetermined degree-2 Ridge instead of rank-2 complex phasor factorization, falsely deferring the FY2029 statutory reopener trigger.",
+  "driver": "Certifying a pumped-storage hydropower station's Winter 2028/29 bilateral peak-shaving commitment band via a multiplicative three-stage Net Arbitrage Coverage Ratio combines three structural-vs-predictive identification problems across disjoint nested JSON/SQLite/CSV archives: isolating true hydraulic round-trip efficiency from simultaneous alpine catchment inflow endogeneity using overidentified exogenous HVDC submarine cable derates, inverting Pay-As-Bid strategic bid shading via nonparametric Guerre-Perrigne-Vuong estimation to price forward Uniform Marginal Clearing, and solving a forward-looking Bellman dynamic discrete-choice overhaul policy under escalated winter peak wear and liquidated-damages outage penalties.",
+  "driver_concrete": "Nordfjord Kraftsamband AS certifies COMMIT_REDUCED (200 MW partial Winter 2028/29 bilateral peak-shaving block) as its multiplicative Net Arbitrage Coverage Ratio ACR_2029 falls cleanly inside the 1.00 to 1.15 band.",
+  "stump": "Careful solvers estimate hydraulic efficiency with weather-controlled OLS/XGBoost (ignoring simultaneous alpine inflow endogeneity), forecast Uniform Marginal Clearing from raw Pay-As-Bid winning bids or 1/N extrapolations (ignoring GPV bid-shading inversion), and evaluate forward turbine availability with fixed historical overhaul policies or reduced-form logit (ignoring Bellman dynamic re-optimization), inflating ACR_2029 above 1.15 and wrongly certifying COMMIT_FULL.",
   "lineage": [
     {
       "architecture": "v2",
@@ -197,6 +200,50 @@
         "deliverable set": "pptx+py+xlsx"
       },
       "fate": "tested 2026-12-13 on platform Response 1 (ag_task14/runs/v3_run1.md): OFF_CALL FY2031 vs golden FY2029; Step 2 (sub_nyquist_aliasing_lomb_scargle_eddy_loss, L151) completely stumped Response 1 (0/25, -99.83%), while Step 1 (Hawkes MLE, R206) and Step 3 (ASTM E1049 Rainflow, R207) were solved unprompted (60/100 projected, route REDESIGN). Upgraded to v4 retaining proven undefeated Step 2 and replacing Steps 1 and 3 with two harder non-spectral telemetry-acquisition inverse operators."
+    },
+    {
+      "architecture": "v4",
+      "drawn": "2026-12-13",
+      "driver": "Identifying the first fiscal year in which a member-owned electricity distribution network breaches a statutory unrecovered energy loss ratio ceiling turns on three disjoint non-additive telemetry-acquisition inverse problems: continuous-time Vanmarcke Ornstein-Uhlenbeck boxcar-integration deconvolution of 15-minute integrating-meter feeder currents for conductor Joule loss, Shapiro-Silverman non-uniform Lomb-Scargle super-Nyquist spectral unfolding for frequency-squared eddy-current loss on irregular SCADA polls, and rank-2 complex 3-phase phasor matrix sensing from unlabeled single-phase lateral currents and scalar substation neutral-bond CT readings for neutral-return loss.",
+      "skeleton": {
+        "combination_structure": "multi_period_trajectory_or_timing",
+        "decision_form": "timing_or_schedule_choice",
+        "answer_pattern": "each_correction_alone_flips",
+        "lessons": [
+          "block_integration_vanmarcke_ou_joule_loss",
+          "sub_nyquist_aliasing_lomb_scargle_eddy_loss",
+          "blind_three_phase_phasor_factorization_neutral_loss"
+        ],
+        "mechanisms": [
+          "scada_15min_boxcar_vanmarcke_ou_conductor_joule_deconvolution",
+          "irregular_scada_sub_nyquist_lomb_scargle_slew_eddy_loss",
+          "unlabeled_48_lateral_rank2_burer_monteiro_3phase_neutral_sensing"
+        ],
+        "detection": [
+          "naive_ignores_what_it_should_depend_on",
+          "residual_by_subgroup",
+          "layout_or_physics"
+        ],
+        "moves": [
+          "vanmarcke_ou_boxcar_deconvolution",
+          "non_uniform_lomb_scargle_spectral_unfolding",
+          "rank2_burer_monteiro_3phase_phasor_sensing"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "event_timeline",
+          "schedule_or_plan",
+          "reference_register",
+          "unused_distractor"
+        ]
+      },
+      "shell": {
+        "question form": "when",
+        "second-sentence opener": "statutory",
+        "deliverable set": "pptx+py+xlsx"
+      },
+      "fate": "tested 2026-12-13 on platform Response 1 (ag_task14/runs/v4_run1.md): ON_CALL FY2029, 100.0/100 (0 of 3 hard steps missed; logged reflexes R211 OU interval-average lag-covariance kernel, R212 residual-driven super-Nyquist spectral scan, R213 160-multistart discrete CD + pair-swap on M=48); retired and re-rooted to v5 in a fresh world, subdomain, multiplicative ratio decision structure, complex nested JSON ETL, and three structural-vs-predictive stumps (2SLS/GMM, GPV auction inversion, Rust DDC)."
     }
   ],
   "lineage_shells": [
@@ -204,43 +251,48 @@
       "question form": "how-much",
       "second-sentence opener": "capacity",
       "deliverable set": "csv+py+xlsx"
+    },
+    {
+      "question form": "when",
+      "second-sentence opener": "statutory",
+      "deliverable set": "pptx+py+xlsx"
     }
   ],
   "skeleton": {
-    "combination_structure": "multi_period_trajectory_or_timing",
-    "decision_form": "timing_or_schedule_choice",
+    "combination_structure": "multiplicative_or_ratio_composition",
+    "decision_form": "go_hold_stop_on_figure",
     "answer_pattern": "each_correction_alone_flips",
     "lessons": [
-      "block_integration_vanmarcke_ou_joule_loss",
-      "sub_nyquist_aliasing_lomb_scargle_eddy_loss",
-      "blind_three_phase_phasor_factorization_neutral_loss"
+      "simultaneous_hydro_inflow_iv_efficiency",
+      "first_price_gpv_auction_bid_inversion",
+      "dynamic_discrete_choice_overhaul_availability"
     ],
     "mechanisms": [
-      "scada_15min_boxcar_vanmarcke_ou_conductor_joule_deconvolution",
-      "irregular_scada_sub_nyquist_lomb_scargle_slew_eddy_loss",
-      "unlabeled_48_lateral_rank2_burer_monteiro_3phase_neutral_sensing"
+      "vestland_psh_simultaneous_alpine_inflow_overidentified_hvdc_2sls",
+      "nordpool_no5_first_price_pay_as_bid_gpv_uniform_clearing_inversion",
+      "francis_pump_turbine_rust_bellman_dynamic_overhaul_availability"
     ],
     "detection": [
+      "second_source_at_other_grain",
       "naive_ignores_what_it_should_depend_on",
-      "residual_by_subgroup",
-      "layout_or_physics"
+      "residual_by_subgroup"
     ],
     "moves": [
-      "vanmarcke_ou_boxcar_deconvolution",
-      "non_uniform_lomb_scargle_spectral_unfolding",
-      "rank2_burer_monteiro_3phase_phasor_sensing"
+      "overidentified_hvdc_2sls_gmm",
+      "nonparametric_gpv_bid_shading_inversion",
+      "bellman_nfxp_ccp_structural_overhaul"
     ],
     "file_roles": [
       "governing_standard",
       "primary_record",
       "event_timeline",
+      "second_grain_source",
       "schedule_or_plan",
-      "reference_register",
       "unused_distractor"
     ]
   },
-  "notes": "v4 upgrade after v3 Response 1 (ag_task14/runs/v3_run1.md) proved Step 2 (sub_nyquist_aliasing_lomb_scargle_eddy_loss, L151) completely stumps the frontier model (0/25, -99.83%, OFF_CALL FY2031 vs FY2029) while solving Hawkes MLE (R206) and ASTM E1049 Rainflow (R207). Replaces Steps 1 and 3 with two brand-new non-spectral telemetry-acquisition inverse operators (0 prior corpus hits, 0 closed-strategy overlap).",
+  "notes": "v5 complete re-root after v4 Response 1 solved all three single-table inverse math puzzles (R211-R213, 100/100). Moves to fresh world (Western Norway pumped-storage hydro, NOK), fresh subdomain (generation-capacity-planning), fresh multiplicative_or_ratio_composition + banded_call_on_figure structure, rich 4-level nested JSON/NDJSON ETL conformation with natural parent/child double-count and tombstone traps, and three structural-vs-predictive identification problems (2SLS/GMM, GPV auction inversion, Rust Bellman DDC) where supervised ML/OLS passes in-sample CV cleanly yet fails on the structural estimand.",
   "differentiation": {
-    "ag_task14": "v4 retains the empirically undefeated Step 2 sub-Nyquist Lomb-Scargle stump (L151, 0/25 on v3_run1) and replaces solved Hawkes (R206) and Rainflow (R207) with continuous-time Vanmarcke OU boxcar deconvolution (Step 1) and rank-2 complex 3-phase phasor matrix sensing (Step 3)."
+    "task25": "Nordfjord v5 certifies a multiplicative three-stage pumped-storage Arbitrage Coverage Ratio (eta_rt * M_capture * A_firm) via overidentified HVDC 2SLS, nonparametric GPV auction bid-shading inversion, and Bellman dynamic discrete-choice overhaul policy across nested JSON/SQLite/CSV streams."
   }
 }

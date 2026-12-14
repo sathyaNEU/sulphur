@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-ag_task14 v4 -- Independent Bundle-Only Verifier
-Shares ZERO code with generator/core.py or generator/analysis.py.
-Reads ONLY shipped archives (target.zip, golden.zip) plus prompt.txt and submission.md,
-executes the golden reproduction script against freshly unzipped target.zip, independently
-verifies staged counts, Step 1 Vanmarcke OU deconvolution, and ULR formulas from scratch,
-validates workbook formulas and deck slides, and reconciles every figure against submission.md.
+ag_task14 v5 -- Independent End-to-End Bundle Verifier
+Zero shared code imports with core.py, pack.py, analysis.py, or goldens.py.
+Reads ONLY ag_task14/target.zip and ag_task14/golden.zip into scratch temp dirs,
+runs the shipped ETL, independently re-estimates eta_rt (2SLS), M_capture (GPV),
+and A_firm (Bellman NFXP), verifies live Excel formulas and JSON figures, and
+executes the golden Python script directly against target.zip.
 """
 
 from __future__ import annotations
@@ -14,171 +14,196 @@ import csv
 import json
 import math
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
 import zipfile
+from collections import defaultdict
+from pathlib import Path
 
 import numpy as np
 import openpyxl
-from pptx import Presentation
-from pypdf import PdfReader
-from scipy.optimize import brentq
+from scipy import optimize, special, stats
 
-GEN_DIR = os.path.dirname(os.path.abspath(__file__))
-TASK_DIR = os.path.abspath(os.path.join(GEN_DIR, ".."))
-TARGET_ZIP = os.path.join(TASK_DIR, "target.zip")
-GOLDEN_ZIP = os.path.join(TASK_DIR, "golden.zip")
-SUB_PATH = os.path.join(TASK_DIR, "submission.md")
-PROMPT_PATH = os.path.join(TASK_DIR, "prompt.txt")
-
-YEARS = ("FY2028", "FY2029", "FY2030", "FY2031")
+TASK_DIR = Path(__file__).resolve().parents[1]
 
 
-def verify_bundle() -> None:
-    print("=== Running ag_task14 v4 independent verify.py (bundle-only) ===")
-    tmp = tempfile.mkdtemp(prefix="ag14_verify_")
-    try:
-        t_dir = os.path.join(tmp, "target")
-        g_dir = os.path.join(tmp, "golden")
-        stg_dir = os.path.join(tmp, "staged")
-        os.makedirs(t_dir); os.makedirs(g_dir)
+def _independent_s1(staged: Path) -> tuple[float, float, float]:
+    rows = sorted(csv.DictReader(open(staged / "conformed_station_daily.csv", encoding="utf-8")), key=lambda r: r["operating_date"])
+    sn = defaultdict(lambda: defaultdict(list))
+    with open(staged / "conformed_statnett_hourly.csv", encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            d = r["operating_date"]
+            sn[d]["p"].append(float(r["precip_bergen_mm"]))
+            sn[d]["f"].append(float(r["hydro_reservoir_fill_pct"]))
+            sn[d]["z1"].append(float(r["hvdc_nsl_derate_mw"]))
+            sn[d]["z2"].append(float(r["hvdc_skagerrak_derate_mw"]))
+            sn[d]["z3"].append(float(r["hvdc_norned_derate_mw"]))
+    Y = np.array([float(r["net_output_mwh"]) for r in rows])
+    D = np.array([float(r["e_pump_mwh"]) for r in rows])
+    H = np.array([float(r["head_m"]) - 420.0 for r in rows])
+    M = np.array([int(r["month"]) - 1 for r in rows], dtype=int)
+    act = np.array([int(r["is_idle_day"]) == 0 for r in rows], dtype=bool)
+    P = np.array([float(np.mean(sn[r["operating_date"]]["p"])) for r in rows])
+    F = np.array([float(np.mean(sn[r["operating_date"]]["f"])) for r in rows])
+    Z = np.column_stack([
+        [float(np.mean(sn[r["operating_date"]]["z1"])) for r in rows],
+        [float(np.mean(sn[r["operating_date"]]["z2"])) for r in rows],
+        [float(np.mean(sn[r["operating_date"]]["z3"])) for r in rows],
+    ])
+    X = np.column_stack([np.ones(int(act.sum())), H[act], P[act], F[act], np.eye(12)[M[act]][:, 1:]])
+    W = np.column_stack([Z[act], X])
+    D_hat = W @ np.linalg.lstsq(W, D[act], rcond=None)[0]
+    b = np.linalg.lstsq(np.column_stack([D_hat, X]), Y[act], rcond=None)[0]
+    eta = float(b[0])
+    e_nat = float(np.mean(Y - eta * D - float(b[2]) * H))
+    return eta, e_nat, 250.0 / eta
 
-        with zipfile.ZipFile(TARGET_ZIP) as zt:
-            zt.extractall(t_dir)
-        with zipfile.ZipFile(GOLDEN_ZIP) as zg:
-            zg.extractall(g_dir)
 
-        # 1. Verify governing schedule PDF readable & carries key constants
-        pdf_text = "\n".join((p.extract_text() or "") for p in PdfReader(os.path.join(t_dir, "schedule_tvec_ulr_2028.pdf")).pages)
-        for tok in ("TVEC-ULR-2028", "8.50", "18.00", "0.0074", "16.5 Ohm", "FY2028", "FY2031"):
-            assert tok in pdf_text, f"Schedule PDF missing token: {tok}"
-        print("  PASS [1] Schedule PDF extracted & pinned constants verified")
+def _independent_s2(staged: Path) -> tuple[float, float, float]:
+    by_n = defaultdict(list)
+    with open(staged / "conformed_reserve_auctions.csv", encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            by_n[int(r["n_competing"])].append(float(r["bid_nok_mwh"]))
+    p_pump = float(np.mean([
+        float(r["pump_price_nok_mwh"])
+        for r in csv.DictReader(open(staged / "conformed_offpeak_prices.csv", encoding="utf-8"))
+        if int(r["is_winter_offpeak"]) == 1
+    ]))
+    u = np.linspace(0.004, 0.96, 1200)
+    w = 5.0 * ((1.0 - u) ** 4)
+    c_curves = []
+    for n_b in (3, 4, 5):
+        arr = np.array(by_n[n_b], dtype=float)
+        bq = np.quantile(arr, u)
+        kde = stats.gaussian_kde(np.log(arr), bw_method=lambda k: 0.75 * k.scotts_factor())
+        gq = kde(np.log(bq)) / bq
+        c_curves.append(bq - (1.0 - u) / ((n_b - 1) * np.maximum(gq, 1e-12)))
+    c_pool = np.mean(c_curves, axis=0)
+    ec15 = float(np.trapezoid(c_pool * w, u) / np.trapezoid(w, u))
+    med_c = float(np.interp(0.50, u, c_pool))
+    return ec15 / p_pump, ec15, med_c
 
-        # 2. Execute golden reproduction script on freshly unzipped target.zip
-        out_json = os.path.join(tmp, "repro_out.json")
-        py_script = os.path.join(g_dir, "torrens_fy2028_ulr_pipeline.py")
-        proc = subprocess.run(
-            [sys.executable, py_script, "--input-dir", t_dir, "--output-json", out_json, "--quiet"],
-            capture_output=True, text=True, check=False,
+
+def _independent_s3(staged: Path) -> tuple[float, float, float]:
+    rows = list(csv.DictReader(open(staged / "conformed_turbine_panel.csv", encoding="utf-8")))
+    cls = np.array([int(r["class_idx"]) for r in rows])
+    x = np.array([int(r["wear_state_x"]) for r in rows])
+    d = np.array([int(r["overhaul_decision_d"]) for r in rows], dtype=float)
+    xn = np.array([int(r["next_wear_state_x"]) for r in rows])
+
+    def _P(probs):
+        M = np.zeros((20, 20))
+        for i in range(20):
+            for k, p in enumerate(probs):
+                M[i, min(19, i + k)] += p
+        return M
+
+    Ps = []
+    for ci in (0, 1):
+        m = (cls == ci) & (d == 0) & (x <= 17)
+        cnt = np.bincount(np.clip(xn[m] - x[m], 0, 2), minlength=3).astype(float)
+        Ps.append(_P(cnt / cnt.sum()))
+    Pw = _P((0.10, 0.35, 0.35, 0.20))
+
+    def _bell(th, rc, P, lam):
+        xa = np.arange(20, dtype=float)
+        u0, u1 = -lam * th * xa, np.full(20, -rc)
+        ev = np.zeros(20)
+        for _ in range(1200):
+            v0, v1 = u0 + 0.96 * (P @ ev), u1 + 0.96 * (P[0] @ ev)
+            mx = np.maximum(v0, v1)
+            ev2 = mx + np.log(np.exp(v0 - mx) + np.exp(v1 - mx))
+            if np.max(np.abs(ev2 - ev)) < 1e-12:
+                ev = ev2
+                break
+            ev = ev2
+        return special.expit((u1 + 0.96 * (P[0] @ ev)) - (u0 + 0.96 * (P @ ev)))
+
+    x0, d0 = x[cls == 0], d[cls == 0]
+    x1, d1 = x[cls == 1], d[cls == 1]
+
+    def nll(w):
+        th, rc = math.exp(float(w[0])), math.exp(float(w[1]))
+        q0 = np.clip(_bell(th, rc, Ps[0], 1.0)[x0], 1e-12, 1.0 - 1e-12)
+        q1 = np.clip(_bell(th, rc, Ps[1], 1.0)[x1], 1e-12, 1.0 - 1e-12)
+        return float(-np.sum(d0 * np.log(q0) + (1 - d0) * np.log(1 - q0)) - np.sum(d1 * np.log(q1) + (1 - d1) * np.log(1 - q1)))
+
+    res = optimize.minimize(nll, [math.log(0.30), math.log(10.0)], method="Nelder-Mead", options={"xatol": 1e-6, "fatol": 1e-6})
+    pw = _bell(math.exp(float(res.x[0])), math.exp(float(res.x[1])), Pw, 5.4)
+    T = (1.0 - pw)[:, None] * Pw + pw[:, None] * Pw[0][None, :]
+    A = T.T - np.eye(20)
+    A[-1, :] = 1.0
+    rhs = np.zeros(20)
+    rhs[-1] = 1.0
+    pi = np.linalg.solve(A, rhs)
+    pi = np.maximum(pi, 0.0)
+    pi /= pi.sum()
+    xa = np.arange(20, dtype=float)
+    oh = float(np.sum(pi * pw))
+    fu = float(np.sum(pi * (1.0 - pw) * (0.004 + 0.003 * xa)))
+    return 1.0 - (0.76 * oh + fu), oh, float(np.sum(pi * xa))
+
+
+def verify_bundle(task_dir: str | None = None) -> int:
+    root = Path(task_dir) if task_dir else TASK_DIR
+    tz = root / "target.zip"
+    gz = root / "golden.zip"
+    assert tz.is_file() and gz.is_file(), "target.zip and golden.zip must exist"
+
+    with tempfile.TemporaryDirectory(prefix="nk_verify_") as td:
+        t_dir = Path(td) / "raw"
+        g_dir = Path(td) / "gold"
+        s_dir = Path(td) / "staged"
+        with zipfile.ZipFile(tz) as zf:
+            zf.extractall(t_dir)
+        with zipfile.ZipFile(gz) as zf:
+            zf.extractall(g_dir)
+
+        # 1. Execute shipped ETL from target.zip
+        subprocess.run(
+            [sys.executable, str(t_dir / "nordfjord_legacy_scada_etl.py"), "--input-dir", str(t_dir), "--output-dir", str(s_dir), "--quiet"],
+            check=True,
         )
-        assert proc.returncode == 0, f"Golden script failed: {proc.stderr}\n{proc.stdout}"
-        rep = json.load(open(out_json, encoding="utf-8"))
-        assert rep["first_reopener_year"] == "FY2029", f"Unexpected call: {rep['first_reopener_year']}"
-        print(f"  PASS [2] Golden script reproduced cleanly from target.zip: call={rep['first_reopener_year']}")
+        rep = json.loads((s_dir / "conformation_audit_report.json").read_text(encoding="utf-8"))
+        assert rep["health_summary"] == "6/6 PASS", rep["health_summary"]
 
-        # 3. Independently run shipped operational ETL and verify all 5 staged counts
-        etl_proc = subprocess.run(
-            [sys.executable, os.path.join(t_dir, "torrens_energy_balance_etl.py"), "--input-dir", t_dir, "--output-dir", stg_dir, "--quiet"],
-            capture_output=True, text=True, check=False,
+        # 2. Independent recomputation of all three stages
+        eta, e_nat, p_req = _independent_s1(s_dir)
+        m_cap, ec15, med_c = _independent_s2(s_dir)
+        a_firm, oh_r, mx = _independent_s3(s_dir)
+        g1, g2, acr = eta * m_cap, m_cap * a_firm, eta * m_cap * a_firm
+        band = "COMMIT_FULL" if acr >= 1.15 else ("COMMIT_REDUCED" if acr >= 1.00 else "DECLINE_MERCHANT")
+
+        # 3. Verify against golden JSON inside golden.zip
+        gj = json.loads((g_dir / "nordfjord_winter2029_commitment_summary.json").read_text(encoding="utf-8"))
+        assert gj["certified_decision"]["commitment_band"] == band, (gj["certified_decision"]["commitment_band"], band)
+        assert abs(gj["certified_decision"]["acr_2029"] - acr) < 1e-4, (gj["certified_decision"]["acr_2029"], acr)
+        assert abs(gj["certified_decision"]["g1_energy_spread_cov"] - g1) < 1e-4
+        assert abs(gj["certified_decision"]["g2_firm_capture_yield"] - g2) < 1e-4
+        assert abs(gj["stage_1_hydraulic_efficiency"]["eta_rt"] - eta) < 1e-4
+        assert abs(gj["stage_2_uniform_clearing"]["m_capture"] - m_cap) < 1e-4
+        assert abs(gj["stage_3_overhaul_availability"]["a_firm_winter_2029"] - a_firm) < 1e-4
+
+        # 4. Verify Excel workbook formula cells inside golden.zip
+        wb = openpyxl.load_workbook(g_dir / "nordfjord_winter2029_coverage_model.xlsx", data_only=False)
+        assert abs(float(wb["Hydraulic_Efficiency"]["C7"].value) - eta) < 1e-4
+        assert abs(float(wb["Uniform_Clearing"]["C7"].value) - ec15) < 1e-2
+        assert abs(float(wb["Overhaul_Availability"]["C7"].value) - oh_r) < 1e-4
+
+        # 5. Execute golden Python script directly against target.zip
+        res = subprocess.run(
+            [sys.executable, str(g_dir / "nordfjord_psh_winter2029_etl.py"), "--input-dir", str(tz), "--check"],
+            capture_output=True, text=True, check=True,
         )
-        assert etl_proc.returncode == 0, f"ETL failed: {etl_proc.stderr}"
-        m = json.load(open(os.path.join(stg_dir, "staging_reconciliation.json"), encoding="utf-8"))
-        assert m["validation_passed"] is True
-        expected_counts = {
-            "feeder_15min_current": 72000,
-            "harmonic_polls": 8400,
-            "lateral_hourly_current": 23040,
-            "substation_neutral_ct": 480,
-            "lateral_fy_profiles": 18432,
-        }
-        for k, v in expected_counts.items():
-            assert m["streams"][k]["staged_rows"] == v, f"{k}: {m['streams'][k]['staged_rows']} != {v}"
-        print("  PASS [3] Independent ETL staging counts matched 5/5 streams")
+        assert "CERTIFICATION REBUILD CHECK: PASS" in res.stdout
 
-        # 4. Independent check of injected-energy ULR equation from outlook workbook + script components
-        wb_ol = openpyxl.load_workbook(os.path.join(t_dir, "tvec_fy2028_2031_network_outlook.xlsx"), data_only=False)
-        ws_ol = wb_ol["Fiscal_Sales_and_Conductors"]
-        sales = {str(r[0]): float(r[1]) for r in ws_ol.iter_rows(min_row=5, max_row=8, values_only=True)}
-        for yr in YEARS:
-            e1 = rep["conductor_joule_loss"]["econd_gwh"][yr]
-            e2 = rep["harmonic_eddy_loss"]["eeddy_gwh"][yr]
-            e3 = rep["neutral_return_loss"]["eneutral_gwh"][yr]
-            tot = e1 + e2 + e3 + 18.0
-            ulr_chk = 100.0 * tot / (sales[yr] + tot)
-            assert abs(ulr_chk - rep["ulr_pct"][yr]) < 1e-9, f"ULR mismatch on {yr}"
-        assert rep["ulr_pct"]["FY2028"] < 8.50 and rep["ulr_pct"]["FY2029"] >= 8.50
-        print(f"  PASS [4] Independent ULR identity verified: {[round(rep['ulr_pct'][y], 2) for y in YEARS]}")
-
-        # 5. Independently verify Step 1 Vanmarcke OU correlation time tau from staged 15-min feeder CSV (MoM lag-1 ACF)
-        fdr_map = {}
-        for row in csv.DictReader(open(os.path.join(stg_dir, "staged_feeder_15min_current.csv"), encoding="utf-8")):
-            fdr_map.setdefault(row["feeder_id"], []).append((int(row["interval_idx"]), float(row["avg_current_amps"])))
-        z_rows = []
-        for fid in sorted(fdr_map):
-            arr = np.array([v for _, v in sorted(fdr_map[fid])], dtype=float)
-            t_hr = np.arange(len(arr)) * 0.25
-            X = np.column_stack([np.ones(len(arr)), np.cos(2 * math.pi * t_hr / 24), np.sin(2 * math.pi * t_hr / 24), np.cos(4 * math.pi * t_hr / 24), np.sin(4 * math.pi * t_hr / 24)])
-            r = arr - X @ np.linalg.lstsq(X, arr, rcond=None)[0]
-            z_rows.append(r / np.std(r))
-        Z = np.array(z_rows)
-        rho1 = float(np.mean(Z[:, :-1] * Z[:, 1:]))
-        u_mom = float(brentq(lambda u: ((1.0 - math.exp(-u)) ** 2) / (2.0 * (u - 1.0 + math.exp(-u))) - rho1, 0.05, 10.0))
-        tau_mom = 15.0 / u_mom
-        assert abs(tau_mom - rep["conductor_joule_loss"]["tau_ou_min"]) < 0.25, f"tau drift: {tau_mom:.3f} vs {rep['conductor_joule_loss']['tau_ou_min']:.3f}"
-        print(f"  PASS [5] Independent Vanmarcke OU MoM matched tau={tau_mom:.2f} min (MLE={rep['conductor_joule_loss']['tau_ou_min']:.2f} min)")
-
-        # 6. Verify golden workbook formulas & zero error cells
-        wb_g = openpyxl.load_workbook(os.path.join(g_dir, "torrens_fy2028_ulr_reopener_model.xlsx"), data_only=False)
-        err_tokens = ("#REF!", "#DIV/0!", "#VALUE!", "#NAME?", "#N/A", "#NUM!")
-        for ws in wb_g.worksheets:
-            for row in ws.iter_rows(values_only=True):
-                for v in row:
-                    if isinstance(v, str):
-                        assert not any(e in v for e in err_tokens), f"Error token in {ws.title}: {v}"
-        assert wb_g.sheetnames[0] == "Reopener_Determination"
-        assert "FY2029" in str(wb_g["Reopener_Determination"]["B4"].value)
-        print(f"  PASS [6] Golden workbook structure & formulas clean ({len(wb_g.sheetnames)} tabs)")
-
-        # 7. Verify golden PowerPoint deck slides & key numbers
-        prs = Presentation(os.path.join(g_dir, "torrens_fy2028_ulr_regulatory_brief.pptx"))
-        assert len(prs.slides) == 6, f"Expected 6 slides, got {len(prs.slides)}"
-        slide_texts = []
-        for sl in prs.slides:
-            parts = []
-            for sh in sl.shapes:
-                if sh.has_text_frame:
-                    parts.append(sh.text_frame.text)
-                if sh.has_table:
-                    for row in sh.table.rows:
-                        parts.append(" ".join(c.text for c in row.cells))
-            slide_texts.append("\n".join(parts))
-        all_deck = "\n".join(slide_texts)
-        assert "FY2029" in slide_texts[0], "Slide 1 missing FY2029 call"
-        for num_str in (
-            f"{rep['ulr_pct']['FY2029']:.2f}%",
-            f"{rep['conductor_joule_loss']['econd_gwh']['FY2029']:.2f}",
-            f"{rep['harmonic_eddy_loss']['eeddy_gwh']['FY2030']:.2f}",
-            f"{rep['neutral_return_loss']['eneutral_gwh']['FY2031']:.2f}",
-        ):
-            assert num_str in all_deck, f"Golden deck missing figure: {num_str}"
-        print("  PASS [7] Golden 6-slide PPTX carries call and all deciding figures")
-
-        # 8. Verify submission.md reconciles every deciding figure & plain ASCII
-        sub_txt = open(SUB_PATH, encoding="utf-8").read()
-        prompt_txt = open(PROMPT_PATH, encoding="utf-8").read()
-        assert "&" not in prompt_txt and "&" not in sub_txt
-        assert "\u2014" not in prompt_txt and "\u2014" not in sub_txt
-        for tok in (
-            "FY2029",
-            f"{rep['conductor_joule_loss']['tau_ou_min']:.2f}",
-            f"{rep['conductor_joule_loss']['econd_gwh']['FY2029']:.2f}",
-            f"{rep['conductor_joule_loss']['econd_gwh']['FY2031']:.2f}",
-            f"{rep['harmonic_eddy_loss']['slew_ms_a2hr2']:,.1f}",
-            f"{rep['harmonic_eddy_loss']['eeddy_gwh']['FY2030']:.2f}",
-            f"{rep['harmonic_eddy_loss']['eeddy_gwh']['FY2031']:.2f}",
-            f"{rep['neutral_return_loss']['mean_in2_yr_a2']['FY2031']:,.0f}",
-            f"{rep['neutral_return_loss']['eneutral_gwh']['FY2029']:.2f}",
-            f"{rep['neutral_return_loss']['eneutral_gwh']['FY2031']:.2f}",
-        ):
-            assert tok in sub_txt, f"submission.md missing recomputed figure: {tok}"
-        print("  PASS [8] submission.md reconciles 100% with independent recomputation")
-
-        print("\nINDEPENDENT VERIFICATION PASSED (8/8 checks).")
-    finally:
-        shutil.rmtree(tmp, ignore_errors=True)
+    print(
+        f"INDEPENDENT VERIFY PASS: band={band} | ACR={acr:.4f} (G1={g1:.4f}, G2={g2:.4f}) | "
+        f"eta={eta:.4f} M={m_cap:.4f} A={a_firm:.4f}"
+    )
+    return 0
 
 
 if __name__ == "__main__":
-    verify_bundle()
+    sys.exit(verify_bundle())
