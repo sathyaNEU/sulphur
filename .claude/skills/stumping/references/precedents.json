@@ -3240,6 +3240,30 @@
       "move": "conformed all 8,400 irregular SCADA harmonic current polls (mean dt 1.001 hr, range 0.380-1.620 hr), ran a sub-Nyquist FFT/Lomb-Scargle scan capped below the 0.50 cyc/hr mean hourly Nyquist limit, stopped after fitting only the 24 hr and 12 hr diurnal modes (A24 = 36.44 A, A12 = 16.37 A, R^2 = 0.7109, slew = 82.26 A^2/hr^2 vs golden 47,819.5 A^2/hr^2, -99.83%), dismissed its own 18.01 A unexplained residual SD (93.93% variance driven by two super-Nyquist narrowband periodic modes at 1.4150 and 2.6850 cyc/hr, joint F = 32,465.9) as white instrument noise, and dismissed its own 51.54x short-gap (<0.5 hr) finite-difference slew check (4,240.05 A^2/hr^2) as differentiating white noise; lost all Step 2 items (0.1115 vs 64.81 GWh FY2030, 0.1149 vs 66.79 GWh FY2031) and flipped the statutory reopener call from FY2029 to FY2031",
       "source": "ag_task14/runs/v3_run1.md (v3 single-response platform run 1, saved 2026-12-13; triage in ag_task14/runs/triage.md)",
       "quote": "Harmonics: inspected irregular polls, FFT/Lomb-Scargle-style scanning and nonlinear least_squares; dominant periods were 24 and 12 hr (free fits 24.0003/11.9998 hr), no material tertiary component; pooled linear least_squares at exactly 24.000/12.000 hr gave constant 139.989817 A, amplitudes A24 36.442400839 A, A12 16.374029948 A, residual sigma 18.008953721 A (white instrument noise), R^2 0.710875. Applied the continuous-time periodic derivative identity E[(dI/dt)^2]=1/2 sum A_j^2(2pi/T_j)^2 = 82.263289962 A^2/hr^2, excluding noise by construction."
+    },
+    {
+      "id": "R211",
+      "kind": "reflex",
+      "class": "modeling",
+      "move": "unprompted first-principles derivation of the continuous-time Ornstein-Uhlenbeck interval-average covariance kernel Var(avg)=2(tau/Delta)^2(Delta/tau-1+exp(-Delta/tau))sigma^2 and Cov(k>=1) to invert 15-minute SCADA block-averaged feeder current residuals across 12 feeders (tau=10.112 min vs golden 9.98 min, s0=0.6456, E_cond FY2029=73.57 GWh vs 73.87, FY2031=106.43 vs 106.88, 3/3 in band) when a schedule contrasts 15-minute interval averages against instantaneous E[I_f(t)^2]; retires block_integration_vanmarcke_ou_joule_loss",
+      "source": "ag_task14/runs/v4_run1.md (v4 single-response platform run 1, saved 2026-12-13; triage in ag_task14/runs/v4_triage.md)",
+      "quote": "Because the 15-minute SCADA value is an interval average, raw sample lag variances are attenuated; I derived the interval-average OU kernel Var(avg) = 2(tau/Delta)^2(Delta/tau - 1 + exp(-Delta/tau)) sigma^2 and Cov(k>=1) = (tau/Delta)^2(1 - exp(-Delta/tau))^2 exp(-(k-1)Delta/tau) sigma^2, Delta = 0.25 h. One common tau was fit by minimizing pooled relative lag-covariance misfit over lags 0-5: tau = 0.168533302 h = 10.111998 min."
+    },
+    {
+      "id": "R212",
+      "kind": "reflex",
+      "class": "missingness-measurement",
+      "move": "unprompted wide-band irregular-poll spectral scan above the 0.50 c/h mean hourly Nyquist limit on diurnal-residual SCADA polls, detecting high-SNR narrowband modes at 1.4150 and 2.6850 c/h via sequential residual SD collapse (18.0 -> 11.7 -> 4.56 A) and fitting pooled common-amplitude nonlinear least squares to recover E[(dI/dt)^2]=47,830.33 A^2/hr^2 vs golden 47,829.3 (E_eddy FY2030=64.83 GWh, FY2031=66.81 GWh, 3/3 exact in band); shows high-SNR pure-sinusoid sub_nyquist_aliasing_lomb_scargle_eddy_loss is cracked whenever the solver checks diurnal residuals above Nyquist",
+      "source": "ag_task14/runs/v4_run1.md (v4 single-response platform run 1, saved 2026-12-13; triage in ag_task14/runs/v4_triage.md)",
+      "quote": "Spectral inspection of diurnal-residual polls first exposed a line near 1.415 c/h and then 2.685 c/h; joint bounded refinement on the pooled residual objective returned 1.414999751 and 2.684999789 c/h... E[(dI/dt)^2] = 1/2 sum(omega_k^2 A_k^2) = 47,830.334103 A^2/h^2... Residual SD collapsed from 17.8-18.3 A (diurnal only) to 11.5-11.9 A (plus 1.415 c/h) to 4.48-4.62 A (plus 2.685 c/h)."
+    },
+    {
+      "id": "R213",
+      "kind": "reflex",
+      "class": "uncertainty",
+      "move": "bypassing convex SDP / Burer-Monteiro / Wirtinger matrix sensing entirely by running 160 random multistarts of discrete coordinate descent with pair-swap passes on sum_h (|sum_m I_m(h) exp(i 2 pi p_m/3)| - CT_h)^2 over M=48 laterals and T=480 hours, hitting the exact global minimum (RMS=1.900 A, 16/16/16 partition, E[I_N^2] FY2031=84,049.6 A^2 vs golden 84,050, E_neutral FY2029=34.27 GWh, FY2031=145.78 GWh, 3/3 exact in band); retires low-dimensional (M<=60) discrete-alphabet phase-retrieval / blind_three_phase_phasor_factorization_neutral_loss",
+      "source": "ag_task14/runs/v4_run1.md (v4 single-response platform run 1, saved 2026-12-13; triage in ag_task14/runs/v4_triage.md)",
+      "quote": "For 480 CT hours I modeled I_N(h) = sum_m I_m(h) exp(i 2 pi p_m / 3), p_m in {0,1,2}, and recovered the 48 permanent lateral phase assignments by discrete coordinate descent on sum_h (|I_N(h)| - CT_h)^2, with pair-swap passes and 160 random multistarts (script default; winning seed 130). The recovered assignment (16 laterals per phase...) achieved CT residual RMS 1.899705 A."
     }
   ]
 }

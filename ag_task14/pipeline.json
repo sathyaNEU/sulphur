@@ -4,11 +4,11 @@
   "domain": "energy-systems-utilities",
   "subdomain": "distribution-losses-energy-balance",
   "objective": "etl",
-  "status": "READY",
-  "stage": 5,
-  "stage_name": "READY",
+  "status": "RUNS",
+  "stage": 6,
+  "stage_name": "RUNS",
   "updated": "2026-12-13",
-  "resume": "Stage 5 READY for ag_task14 v4 (level 5 core, 134/134 checks, 8/8 verify, byte-identical rebuild, 0 FAIL/0 WARN containers, template 0 BLOCK/0 WARN, Pass 2 leak-reader NO LEAK, Pass 2 determinism-judge DETERMINISTIC with 0 mismatches and 0 unpinned forks). Ready to upload target.zip and prompt.txt to platform for v4 run.",
+  "resume": "ag_task14 v4 Response 1 scored 100.0/100 (ON_CALL FY2029, 0 of 3 hard steps missed; logged reflexes R211, R212, R213). Route: REDESIGN.",
   "card_registered": true,
   "core_pass_level": 5,
   "prompt_rewritten": false,
@@ -66,8 +66,12 @@
   },
   "runs": {
     "single_response": true,
-    "files": [],
-    "scores": null,
+    "files": [
+      "runs/v4_run1.md"
+    ],
+    "scores": {
+      "run1": 100.0
+    },
     "void": [
       {
         "architecture": "v2",
@@ -120,6 +124,22 @@
         ],
         "route": "REDESIGN",
         "lesson": "Step 2 (sub_nyquist_aliasing_lomb_scargle_eddy_loss, L151) won 0/25 (OFF_CALL FY2031), proving non-standard telemetry-acquisition inverse operators defeat frontier models; Step 1 (Hawkes MLE cued by Schedule mu_0/(1-eta), R209) and Step 3 (ASTM E1049 Rainflow via PyPI rainflow, R210) solved cleanly. Upgraded to v4 retaining undefeated Step 2 and replacing Steps 1 & 3 with Vanmarcke OU 15-min boxcar deconvolution and blind rank-2 complex 3-phase phasor matrix sensing with zero parametric model equations in Schedule TVEC-ULR-2028."
+      },
+      {
+        "date": "2026-12-13",
+        "architecture": "v4",
+        "single_response": true,
+        "run1_call": "FY2029 (ON_CALL vs golden FY2029, 9.006% vs 9.020%)",
+        "run1_score_projected": 100.0,
+        "counterfactual": 100.0,
+        "hard_steps_missed": "0 of 3",
+        "reflexes_logged": [
+          "R211",
+          "R212",
+          "R213"
+        ],
+        "route": "REDESIGN",
+        "lesson": "Frontier coding agent solved all 3 v4 telemetry-acquisition inverse operators unprompted: derived exact OU interval-average kernel (R-OU), spotted high-SNR 1.415/2.685 c/h lines on diurnal residuals (R-LS), and cracked M=48 3-phase retrieval via 160-multistart discrete CD + pair-swaps (R-CD). Pure single-equation high-SNR math inverse puzzles stated in a governing PDF are solved directly by Python/NumPy/SciPy."
       }
     ]
   },
