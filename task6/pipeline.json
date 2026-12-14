@@ -162,7 +162,7 @@
    "commit": "3052d36"
   }
  ],
- "resume": "RUNS (Arch 22 Waalkade Datatechniek B.V., run1 35/100, Holistic Audit v6 PASSED score 5 -> SUBMIT): Ready to paste submission.md blocks on portal with unchanged Waalkade target.zip, prompt.txt, and golden.zip, then confirm SUBMITTED.",
+ "resume": "RUNS (Arch 22 Waalkade, platform Holistic Audit v6 PASSED at 0.35; non-blocking Step 2 bimodality wording fixed in submission.md without touching target.zip/golden.zip): Paste updated Step 2 wording from submission.md and submit on portal, then confirm SUBMITTED.",
  "approved": null,
  "approval_source": "the author's report of 2026-11-11 (approved on review; architecture 7 levelled up, the cut on file; the run scores are not in the repo), already filed in corpus/approved.json and the run record; confirmed by the author on 2026-11-13",
  "delivered": null,
@@ -1470,7 +1470,7 @@
  "precut_exit": 0,
  "paper_pair": 10.0,
  "call": "Deploy Cold-Chain to 2027 Hub-Maasvlakte production (projected annualized Composite SLA Risk EUR 3.816 million/yr, strictly below the EUR 4.50 million/yr MRGC-2027 ceiling by EUR 0.684 million/yr) and hold Core-Sorting (EUR 5.761 million/yr) and Peak-Automated (EUR 5.256 million/yr) in shadow mode for re-engineering.",
- "stump": "Three zero-prose-hint, zero-extra-column, asymptotically CV-inverted statistical-learning pipeline traps on Waalkade Datatechniek B.V. (Netherlands, EUR, 2027, seed 62201, delivering standalone reproducible Python ML script + CSV + 5-tab executive XLSX): S1 proven multi-environment anti-causal OOD shift (L152/L154) where all-12 ERM wins LOHO CV 4.09x while 3 downstream telemetry channels break cross-hub invariance (ANOVA F=212.1 vs 0.37, Maasvlakte t=28.2); S2 multi-environment latent-regime prior-shift EM on identical 8-feature dispatch telemetry with matched 1D N(0,1) marginals and unimodal Y where pooled Poly2/GBDT/MLP, Hub-FE, covariate-shift IWERM/DR, and even the infinite-sample training Bayes regressor E_tr[Y|X] all overstate Cold-Chain by +19 to +23 EUR (72.1-76.1 vs 53.07) and flip Cold-Chain to Hold (refuted by cross-hub ANOVA F=252.6 vs 0.53 and LOHO RMSE 6.64 vs 0.51 EUR); S3 zero-correlation covariate-gated shared-volatility 5-to-12-lane tail-copula scaling where pairwise Pearson=-0.0085, Spearman=+0.0013, and LMM ICC=-0.0084 yet Corr(|e_i|,|e_j|)=+0.5375 and NLL gain is 39,598 nats, causing Ind-Gauss/Ind-1D/Logit+PB/GBDT+PB/MLP+PB/HetGauss/Uncond-EM to collapse Peak-Automated q_esc from 25.66% to 0.07%-15.27% and flip Peak-Automated to Deploy.",
+ "stump": "Three zero-prose-hint, zero-extra-column, asymptotically CV-inverted statistical-learning pipeline traps on Waalkade Datatechniek B.V. (Netherlands, EUR, 2027, seed 62201, delivering standalone reproducible Python ML script + CSV + 5-tab executive XLSX): S1 proven multi-environment anti-causal OOD shift (L152/L154) where all-12 ERM wins LOHO CV 4.09x while 3 downstream telemetry channels break cross-hub invariance (ANOVA F=212.1 vs 0.37, Maasvlakte t=28.2); S2 multi-environment latent-regime prior-shift EM on identical 8-feature dispatch telemetry with matched 1D N(0,1) marginals and bimodal Y (peaks near EUR 45 and EUR 100) where pooled Poly2/GBDT/MLP, Hub-FE, covariate-shift IWERM/DR, and even the infinite-sample training Bayes regressor E_tr[Y|X] all overstate Cold-Chain by +19 to +23 EUR (72.1-76.1 vs 53.07) and flip Cold-Chain to Hold (refuted by cross-hub ANOVA F=252.6 vs 0.53 and LOHO RMSE 6.64 vs 0.51 EUR); S3 zero-correlation covariate-gated shared-volatility 5-to-12-lane tail-copula scaling where pairwise Pearson=-0.0085, Spearman=+0.0013, and LMM ICC=-0.0084 yet Corr(|e_i|,|e_j|)=+0.5375 and NLL gain is 39,598 nats, causing Ind-Gauss/Ind-1D/Logit+PB/GBDT+PB/MLP+PB/HetGauss/Uncond-EM to collapse Peak-Automated q_esc from 25.66% to 0.07%-15.27% and flip Peak-Automated to Deploy.",
  "chain": "S1 OOD overload surge p_surge >38.0 pts (Core 28.11%, Cold 21.84%, Peak 20.87%; 7,993 v1 rows conformed); S2 multi-hub latent-regime dispatch cost C_ctrl (Cold EUR 53.07, Core EUR 73.41, Peak EUR 71.94); S3 covariate-gated shared-volatility 12-lane peak escalation q_esc >=6 of 12 |dev|>32.0 (Core 18.37%, Cold 3.22%, Peak 25.66%); Combine (ungraded): R_m = (V_m/1,000,000)*p_surge*C_ctrl*(1+3.60*q_esc) < 4.50 -> Deploy Cold-Chain (3.816M), Hold Core-Sorting (5.761M) and Peak-Automated (5.256M).",
  "leak_verdict": "CLEAN (0 mechanical LEAKs; foreground Solver-eye read CLEAN across all 12 fresh-unzipped target files and all 7 benign REVIEW lines ruled harmless)",
  "gates": {
@@ -1495,7 +1495,7 @@
   "prompt.txt": "5136622995954ad07a7c74d86fecf423",
   "target.zip": "7217e52cdf8ffb9da23da2dcd2508469",
   "golden.zip": "b18bb60d7eb9bbf1d4be6021f288ec0f",
-  "submission.md": "b0fdaef21f89065fe6bb6f6115b84bc3"
+  "submission.md": "b2c457f968d6c4845cd46dab50115284"
  },
  "duplicate_check": {
   "date": "2026-12-14",
@@ -1507,5 +1507,20 @@
   "post_pull_h31": "2026-12-14 post-pull H31 after rebase onto 8114dec (incl. ag_task14 v6 and task22 v17): skeleton selftest PASS; template_check PASS (0 BLOCK, 0 WARN); guard.py heart PASS (0 BLOCK, 0 WARN; ag_task14 sim 0.04, zero collision with task22); guard.py surface PASS (exit 0, 0 BLOCK, task22 gap=0/pattern=0/decision=no, 6/6 exact Dutch personas, 1/8 house-template tells); audit_containers PASS (0 FAIL, 0 WARN); figures_check PASS (324/324); verify.py PASS."
  },
  "drawn_gates": "core.py CORE PASS level 5 (seed 62201, 5/5 multiseed 62201-62205 exact Deploy Cold-Chain call, 17/17 real-ML adversaries defeated, oracle accuracy gate passed); guard.py heart PASS (0 BLOCK, 0 WARN); template_check PASS (0 BLOCK, 0 WARN); voice-check 31/31 PASS (0/9 signals); precut PASS (0 FAIL, 0 WARN)",
- "gates_at_ready": "Arch 22 (2026-12-14): all 16 gates PASS (0 FAIL; leak REVIEW ruled CLEAN in foreground); precut PASS (0 FAIL, 0 WARN); effort level 5 PASS; tells 0; voice 31/31 PASS (0/9 signals); figures 324/324 PASS; stump PASS; steps PASS; containers 0 FAIL 0 WARN; heart PASS (0 BLOCK, 0 WARN); surface PASS; template PASS (0 BLOCK, 0 WARN); checks 1,170/1,170 PASS (incl. zero-prose-leak & oracle gate); verify PASS (0 LibreOffice Calc formula errors, 5/5 visually inspected tabs + 2/2 PDF pages, isolated python3 -I pipeline byte-identical CSV); rebuild byte-identical; cut PASS; foreground Holistic Audit v6 determinism DETERMINISTIC/APPROVE (0/1,728 Cartesian flips + 0/10 extra scratch forks, must_fix empty)."
+ "gates_at_ready": "Arch 22 (2026-12-14): all 16 gates PASS (0 FAIL; leak REVIEW ruled CLEAN in foreground); precut PASS (0 FAIL, 0 WARN); effort level 5 PASS; tells 0; voice 31/31 PASS (0/9 signals); figures 324/324 PASS; stump PASS; steps PASS; containers 0 FAIL 0 WARN; heart PASS (0 BLOCK, 0 WARN); surface PASS; template PASS (0 BLOCK, 0 WARN); checks 1,170/1,170 PASS (incl. zero-prose-leak & oracle gate); verify PASS (0 LibreOffice Calc formula errors, 5/5 visually inspected tabs + 2/2 PDF pages, isolated python3 -I pipeline byte-identical CSV); rebuild byte-identical; cut PASS; foreground Holistic Audit v6 determinism DETERMINISTIC/APPROVE (0/1,728 Cartesian flips + 0/10 extra scratch forks, must_fix empty).",
+ "platform_audit": {
+  "date": "2026-12-14",
+  "architecture": 22,
+  "audit": "Holistic Audit v6 One Model",
+  "verdict": "PASSED",
+  "score": 0.35,
+  "stumped_items": "items 1-6 (Recommendation 0/15, Step 1 0/25, Step 2 0/25); passed Step 3 (25/25) + IF (10/10) = 35/100",
+  "non_blocking_fix_applied": "Reworded Step 2 item 1 in submission.md (and writeup.py/DESIGN_NOTE.md) from 'unimodal' to 'clearly bimodal across the two underlying cost regimes (regime means EUR 47.80 and EUR 105.77, skew = -0.39, excess kurtosis = -0.95)'; zero figures or ZIPs changed.",
+  "md5s": {
+   "prompt.txt": "5136622995954ad07a7c74d86fecf423",
+   "target.zip": "7217e52cdf8ffb9da23da2dcd2508469",
+   "golden.zip": "b18bb60d7eb9bbf1d4be6021f288ec0f",
+   "submission.md": "b2c457f968d6c4845cd46dab50115284"
+  }
+ }
 }
