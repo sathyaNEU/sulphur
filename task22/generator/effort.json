@@ -1,0 +1,475 @@
+{
+  "task": "task22",
+  "rubric": "v6",
+  "steps": {
+    "S1_Step": {
+      "title": "Independent step 1: 11 kV feeder load-transfer avoided outage energy",
+      "hard": true,
+      "share": 25.0
+    },
+    "S2_Step": {
+      "title": "Independent step 2: 33/11 kV zone-substation steady-state thermal avoided outage energy",
+      "hard": true,
+      "share": 25.0
+    },
+    "S3_Step": {
+      "title": "Independent step 3: 66 kV regional automation unconditional P90 restoration-duration reduction",
+      "hard": true,
+      "share": 25.0
+    }
+  },
+  "results": [
+    {
+      "id": "R1",
+      "name": "Conformed FY2019-FY2026 WCGL operational archives",
+      "graded_as": "Instruction following",
+      "figure": "conformation_total_rows",
+      "depends": [],
+      "independent": "",
+      "golden": 65440,
+      "band": [
+        65440,
+        65440
+      ],
+      "passes": {
+        "quick": 91280,
+        "careful": 65440,
+        "thorough": 65440
+      }
+    },
+    {
+      "id": "R2",
+      "name": "11 kV feeder avoided outage energy (Plains Rural and Coastal Mixed)",
+      "graded_as": "Ask 1",
+      "step": "S1_Step",
+      "figure": "R2_step1_pair",
+      "depends": [
+        "R1"
+      ],
+      "independent": "feeder_monthly_transfer_outages_2021_2026.csv",
+      "precedent": [
+        "L08",
+        "L09"
+      ],
+      "golden": {
+        "Plains": 49.02,
+        "Coastal": 40.25
+      },
+      "bands": {
+        "Plains": [
+          46.13,
+          52.82
+        ],
+        "Coastal": [
+          38.55,
+          42.93
+        ]
+      },
+      "passes": {
+        "quick": {
+          "Plains": -22.41,
+          "Coastal": -34.94
+        },
+        "careful": {
+          "Plains": 13.62,
+          "Coastal": 8.81
+        },
+        "thorough": {
+          "Plains": 49.02,
+          "Coastal": 40.25
+        }
+      }
+    },
+    {
+      "id": "R3",
+      "name": "33/11 kV zone-substation steady-state avoided thermal outage energy",
+      "graded_as": "Ask 2",
+      "step": "S2_Step",
+      "figure": "R3_step2_pair",
+      "depends": [
+        "R1"
+      ],
+      "independent": "substation_semimonthly_thermal_telemetry_2018_2026.csv",
+      "precedent": [
+        "L28",
+        "L29"
+      ],
+      "golden": {
+        "Industrial": 38.58,
+        "Suburban": 34.67
+      },
+      "bands": {
+        "Industrial": [
+          36.82,
+          45.5
+        ],
+        "Suburban": [
+          33.34,
+          37.91
+        ]
+      },
+      "passes": {
+        "quick": {
+          "Industrial": 9.29,
+          "Suburban": 9.96
+        },
+        "careful": {
+          "Industrial": 24.75,
+          "Suburban": 24.0
+        },
+        "thorough": {
+          "Industrial": 38.58,
+          "Suburban": 34.67
+        }
+      }
+    },
+    {
+      "id": "R4",
+      "name": "66 kV regional automation unconditional P90 restoration-duration savings",
+      "graded_as": "Ask 3",
+      "step": "S3_Step",
+      "figure": "R4_step3_pair",
+      "depends": [
+        "R1"
+      ],
+      "independent": "regional_restoration_tickets_2022_2026.csv",
+      "precedent": [
+        "L01",
+        "L02"
+      ],
+      "golden": {
+        "Plains": 12.83,
+        "Foothills": 12.42
+      },
+      "bands": {
+        "Plains": [
+          11.53,
+          15.89
+        ],
+        "Foothills": [
+          10.75,
+          13.9
+        ]
+      },
+      "passes": {
+        "quick": {
+          "Plains": -19.95,
+          "Foothills": -15.82
+        },
+        "careful": {
+          "Plains": 21.74,
+          "Foothills": 19.89
+        },
+        "thorough": {
+          "Plains": 12.83,
+          "Foothills": 12.42
+        }
+      }
+    },
+    {
+      "id": "R5",
+      "name": "FY2028/29 NZD 32.0M capital budget allocation recommendation",
+      "graded_as": "Recommendation",
+      "figure": "call_verdict_list",
+      "depends": [
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "independent": "",
+      "precedent": [
+        "L11",
+        "L32"
+      ],
+      "golden": [
+        "W1:8.0M|W2:8.0M|W3:8.0M|RES:8.0M"
+      ],
+      "passes": {
+        "quick": [
+          "W1:0.0M|W2:0.0M|W3:0.0M|RES:32.0M"
+        ],
+        "careful": [
+          "W1:0.0M|W2:0.0M|W3:16.0M|RES:16.0M"
+        ],
+        "thorough": [
+          "W1:8.0M|W2:8.0M|W3:8.0M|RES:8.0M"
+        ]
+      }
+    }
+  ],
+  "routes": [
+    {
+      "name": "golden",
+      "answer": [
+        "W1:8.0M|W2:8.0M|W3:8.0M|RES:8.0M"
+      ],
+      "golden": true
+    },
+    {
+      "name": "reflex_twfe_pooldyn_cqr",
+      "answer": [
+        "W1:0.0M|W2:0.0M|W3:16.0M|RES:16.0M"
+      ]
+    },
+    {
+      "name": "quick_pols_stat_uqr",
+      "answer": [
+        "W1:0.0M|W2:0.0M|W3:0.0M|RES:32.0M"
+      ]
+    },
+    {
+      "name": "drop_s1_alone",
+      "answer": [
+        "W1:0.0M|W2:8.0M|W3:8.0M|RES:16.0M"
+      ]
+    },
+    {
+      "name": "drop_s2_alone",
+      "answer": [
+        "W1:8.0M|W2:0.0M|W3:8.0M|RES:16.0M"
+      ]
+    },
+    {
+      "name": "drop_s3_alone",
+      "answer": [
+        "W1:8.0M|W2:8.0M|W3:16.0M|RES:0.0M"
+      ]
+    }
+  ],
+  "forcing": {
+    "kind": "set",
+    "golden_answer": [
+      "W1:8.0M|W2:8.0M|W3:8.0M|RES:8.0M"
+    ],
+    "golden_family": [
+      {
+        "name": "S1 Student-t PML + S2 Raw MG + S3 Linear-Scale MLE",
+        "answer": [
+          "W1:8.0M|W2:8.0M|W3:8.0M|RES:8.0M"
+        ]
+      },
+      {
+        "name": "S1 FastICA(logcosh) + S2 CCE-MG + S3 FFL Linear RIF-OLS",
+        "answer": [
+          "W1:8.0M|W2:8.0M|W3:8.0M|RES:8.0M"
+        ]
+      },
+      {
+        "name": "S1 2-Step Cumulant GMM + S2 HPJ-MG + S3 CFVM Logit DR",
+        "answer": [
+          "W1:8.0M|W2:8.0M|W3:8.0M|RES:8.0M"
+        ]
+      },
+      {
+        "name": "S1 Laplace PML + S2 ARDL(2,2)-MG + S3 Machado-Mata 39",
+        "answer": [
+          "W1:8.0M|W2:8.0M|W3:8.0M|RES:8.0M"
+        ]
+      },
+      {
+        "name": "S1 42m Subperiod + S2 72m Subperiod + S3 FFL Quad RIF-OLS",
+        "answer": [
+          "W1:8.0M|W2:8.0M|W3:8.0M|RES:8.0M"
+        ]
+      }
+    ],
+    "shortcuts": [
+      {
+        "name": "Reflex TWFE + Pooled Dyn TWFE + CQR(0.90)",
+        "answer": [
+          "W1:0.0M|W2:0.0M|W3:16.0M|RES:16.0M"
+        ]
+      },
+      {
+        "name": "Rigorous TWFE + Pooled ARDL(2,2) + CQR(0.90)",
+        "answer": [
+          "W1:0.0M|W2:0.0M|W3:16.0M|RES:16.0M"
+        ]
+      },
+      {
+        "name": "Generous Het-Exog + Pooled DL(18) + Quad CQR",
+        "answer": [
+          "W1:0.0M|W2:0.0M|W3:16.0M|RES:16.0M"
+        ]
+      },
+      {
+        "name": "Hedge FD-OLS + Pooled ARDL(4,4) + Mean OLS",
+        "answer": [
+          "W1:0.0M|W2:0.0M|W3:0.0M|RES:32.0M"
+        ]
+      }
+    ],
+    "perturbations": [
+      {
+        "input": "W1 BCR +/- family spread (0.093)",
+        "answer": [
+          "W1:8.0M|W2:8.0M|W3:8.0M|RES:8.0M"
+        ]
+      },
+      {
+        "input": "W2 BCR +/- family spread (0.159)",
+        "answer": [
+          "W1:8.0M|W2:8.0M|W3:8.0M|RES:8.0M"
+        ]
+      },
+      {
+        "input": "W3 BCR +/- family spread (0.216)",
+        "answer": [
+          "W1:8.0M|W2:8.0M|W3:8.0M|RES:8.0M"
+        ]
+      }
+    ]
+  },
+  "factorial": {
+    "profile": "each",
+    "golden_answer": [
+      "W1:8.0M|W2:8.0M|W3:8.0M|RES:8.0M"
+    ],
+    "reflex_route": {
+      "answer": [
+        "W1:0.0M|W2:0.0M|W3:16.0M|RES:16.0M"
+      ]
+    },
+    "pairs": [
+      {
+        "steps": [
+          "S1_Step",
+          "S2_Step"
+        ],
+        "answer": [
+          "W1:0.0M|W2:0.0M|W3:8.0M|RES:24.0M"
+        ]
+      },
+      {
+        "steps": [
+          "S1_Step",
+          "S3_Step"
+        ],
+        "answer": [
+          "W1:0.0M|W2:8.0M|W3:16.0M|RES:8.0M"
+        ]
+      },
+      {
+        "steps": [
+          "S2_Step",
+          "S3_Step"
+        ],
+        "answer": [
+          "W1:8.0M|W2:0.0M|W3:16.0M|RES:8.0M"
+        ]
+      }
+    ],
+    "judgments": [
+      {
+        "id": "S1",
+        "name": "Simultaneous non-Gaussian 11 kV feeder identification",
+        "kind": "stump",
+        "step": "S1_Step",
+        "precedent": [
+          "L08",
+          "L09"
+        ],
+        "dropped": {
+          "answer": [
+            "W1:0.0M|W2:8.0M|W3:8.0M|RES:16.0M"
+          ],
+          "results_moved": [
+            "R2"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "W1:8.0M|W2:0.0M|W3:16.0M|RES:8.0M"
+          ],
+          "results_rescued": [
+            "R2"
+          ]
+        }
+      },
+      {
+        "id": "S2",
+        "name": "Pesaran-Smith dynamic heterogeneous substation panel ARDL",
+        "kind": "stump",
+        "step": "S2_Step",
+        "precedent": [
+          "L28",
+          "L29"
+        ],
+        "dropped": {
+          "answer": [
+            "W1:8.0M|W2:0.0M|W3:8.0M|RES:16.0M"
+          ],
+          "results_moved": [
+            "R3"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "W1:0.0M|W2:8.0M|W3:16.0M|RES:8.0M"
+          ],
+          "results_rescued": [
+            "R3"
+          ]
+        }
+      },
+      {
+        "id": "S3",
+        "name": "Unconditional vs conditional P90 restoration shift",
+        "kind": "stump",
+        "step": "S3_Step",
+        "precedent": [
+          "L01",
+          "L02"
+        ],
+        "dropped": {
+          "answer": [
+            "W1:8.0M|W2:8.0M|W3:16.0M|RES:0.0M"
+          ],
+          "results_moved": [
+            "R4"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "W1:0.0M|W2:0.0M|W3:8.0M|RES:24.0M"
+          ],
+          "results_rescued": [
+            "R4"
+          ]
+        }
+      },
+      {
+        "id": "R0",
+        "name": "FY2024 SCADA unit cutover, SQLite crosswalk, NDJSON revisions, planned-maintenance filter",
+        "kind": "reflex",
+        "precedent": [
+          "R197",
+          "R198"
+        ]
+      }
+    ]
+  },
+  "hints": [
+    {
+      "id": "H1",
+      "sentence": "Monthly 11 kV feeder outages and transfer load are simultaneously determined with non-Gaussian shocks.",
+      "rescues": [
+        "R2"
+      ]
+    },
+    {
+      "id": "H2",
+      "sentence": "Zone substations differ in dynamic thermal persistence and load autocorrelation.",
+      "rescues": [
+        "R3"
+      ]
+    },
+    {
+      "id": "H3",
+      "sentence": "Automated fault isolation compresses restoration variance across dominant storm covariates.",
+      "rescues": [
+        "R4"
+      ]
+    }
+  ]
+}

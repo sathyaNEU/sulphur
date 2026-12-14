@@ -1,0 +1,639 @@
+{
+  "task": "task22",
+  "architecture": 18,
+  "seed": 22181,
+  "call_verdict": "W1:8.0M|W2:8.0M|W3:8.0M|RES:8.0M",
+  "call_verdict_list": [
+    "W1:8.0M|W2:8.0M|W3:8.0M|RES:8.0M"
+  ],
+  "conformation_total_rows": 65440,
+  "R2_step1_pair": {
+    "Plains": 49.02,
+    "Coastal": 40.25
+  },
+  "R3_step2_pair": {
+    "Industrial": 38.58,
+    "Suburban": 34.67
+  },
+  "R4_step3_pair": {
+    "Plains": 12.83,
+    "Foothills": 12.42
+  },
+  "R1": 49.02,
+  "R2": 38.58,
+  "R3": 12.83,
+  "R4": 12.42,
+  "allocation": {
+    "W1_Feeder_NZDM": 8.0,
+    "W2_Substation_NZDM": 8.0,
+    "W3_Automation_NZDM": 8.0,
+    "Contingency_Reserve_NZDM": 8.0,
+    "Total_Committed_NZDM": 24.0,
+    "Budget_Cap_NZDM": 32.0,
+    "Tranche_Size_NZDM": 8.0,
+    "Annual_Capex_Charge_NZDM": 1.2,
+    "Tranches_Committed": 3,
+    "Max_Tranches": 4,
+    "Tranches_Per_Workstream": {
+      "W1_Feeder": 1,
+      "W2_Substation": 1,
+      "W3_Automation": 1
+    },
+    "Tiers": {
+      "W1_Feeder": "BASE TRANCHE",
+      "W2_Substation": "BASE TRANCHE",
+      "W3_Automation": "BASE TRANCHE"
+    }
+  },
+  "graded": {
+    "W1_Plains_Avoided_MWh": 49.02,
+    "W1_Coastal_Avoided_MWh": 40.25,
+    "W2_Industrial_Avoided_MWh": 38.58,
+    "W2_Suburban_Avoided_MWh": 34.67,
+    "W3_Plains_P90_Saved_Min": 12.83,
+    "W3_Foothills_P90_Saved_Min": 12.42
+  },
+  "graded_exact": {
+    "W1_Plains_Avoided_MWh": 49.01709482870758,
+    "W1_Coastal_Avoided_MWh": 40.24724263778686,
+    "W2_Industrial_Avoided_MWh": 38.57702771788787,
+    "W2_Suburban_Avoided_MWh": 34.67351693726798,
+    "W3_Plains_P90_Saved_Min": 12.830891740539641,
+    "W3_Foothills_P90_Saved_Min": 12.419913706615489
+  },
+  "se": {
+    "W1_Plains_Avoided_MWh": 1.93,
+    "W1_Coastal_Avoided_MWh": 1.47,
+    "W2_Industrial_Avoided_MWh": 4.04,
+    "W2_Suburban_Avoided_MWh": 3.58,
+    "W3_Plains_P90_Saved_Min": 0.47,
+    "W3_Foothills_P90_Saved_Min": 0.49
+  },
+  "bands": {
+    "W1_Plains_Avoided_MWh": [
+      46.13,
+      52.82
+    ],
+    "W1_Coastal_Avoided_MWh": [
+      38.55,
+      42.93
+    ],
+    "W2_Industrial_Avoided_MWh": [
+      36.82,
+      45.5
+    ],
+    "W2_Suburban_Avoided_MWh": [
+      33.34,
+      37.91
+    ],
+    "W3_Plains_P90_Saved_Min": [
+      11.53,
+      15.89
+    ],
+    "W3_Foothills_P90_Saved_Min": [
+      10.75,
+      13.9
+    ]
+  },
+  "workstreams": {
+    "W1_Feeder": {
+      "annual_benefit_nzdm": 2.142,
+      "bcr": 1.785,
+      "bcr_exact": 1.785286749329889,
+      "bcr_family_min": 1.747,
+      "bcr_family_max": 1.878,
+      "bcr_spread": 0.1313,
+      "headroom_floor": 0.535,
+      "headroom_expansion": 0.465,
+      "total_avoided_mwh": 89.26
+    },
+    "W2_Substation": {
+      "annual_benefit_nzdm": 1.758,
+      "bcr": 1.465,
+      "bcr_exact": 1.4650108931031174,
+      "bcr_family_min": 1.447,
+      "bcr_family_max": 1.624,
+      "bcr_spread": 0.1766,
+      "headroom_floor": 0.215,
+      "headroom_expansion": 0.785,
+      "total_avoided_mwh": 73.25
+    },
+    "W3_Automation": {
+      "annual_benefit_nzdm": 2.123,
+      "bcr": 1.769,
+      "bcr_exact": 1.7689263080806061,
+      "bcr_family_min": 1.697,
+      "bcr_family_max": 1.985,
+      "bcr_spread": 0.2877,
+      "headroom_floor": 0.519,
+      "headroom_expansion": 0.481
+    }
+  },
+  "step_details": {
+    "step1": {
+      "beta_plains": 0.1792,
+      "beta_coastal": 0.1553,
+      "delta_plains": -1.8657,
+      "delta_coastal": -1.7496,
+      "twfe_plains_mwh": 13.62,
+      "twfe_coastal_mwh": 8.81,
+      "twfe_bcr": 0.449,
+      "pols_bcr": -1.147,
+      "het_plains_mwh": 13.68,
+      "het_coastal_mwh": 9.78,
+      "het_bcr": 0.469,
+      "fd_plains_mwh": 13.09,
+      "fd_coastal_mwh": 8.57,
+      "fd_bcr": 0.433,
+      "trim5_bcr": 0.383,
+      "inv_bcr": 19.993,
+      "r2_twfe_plains": 0.76,
+      "r2_twfe_coastal": 0.735,
+      "sv1_sv2_plains": 1.06,
+      "sv1_sv2_coastal": 1.0,
+      "k_gold_plains": 0.147,
+      "k_gold_coastal": 0.106,
+      "k_twfe_plains": 2.273,
+      "k_twfe_coastal": 1.54,
+      "lr_vs_hom_plains": 531.7,
+      "lr_vs_hom_coastal": 425.3,
+      "lr_vs_het_plains": 224.8,
+      "lr_vs_het_coastal": 194.8,
+      "variants": [
+        {
+          "name": "Student-t Simultaneous PML (golden)",
+          "plains_mwh": 49.02,
+          "coastal_mwh": 40.25,
+          "bcr": 1.785
+        },
+        {
+          "name": "Laplace Simultaneous PML",
+          "plains_mwh": 47.24,
+          "coastal_mwh": 40.1,
+          "bcr": 1.747
+        },
+        {
+          "name": "Generalized Gaussian PML (p=1.15)",
+          "plains_mwh": 48.13,
+          "coastal_mwh": 39.91,
+          "bcr": 1.761
+        },
+        {
+          "name": "Generalized Gaussian PML (p=1.30)",
+          "plains_mwh": 48.34,
+          "coastal_mwh": 39.96,
+          "bcr": 1.766
+        },
+        {
+          "name": "Hyperbolic-Secant PML",
+          "plains_mwh": 48.88,
+          "coastal_mwh": 40.25,
+          "bcr": 1.783
+        },
+        {
+          "name": "Skew-t Simultaneous PML",
+          "plains_mwh": 49.02,
+          "coastal_mwh": 40.25,
+          "bcr": 1.785
+        },
+        {
+          "name": "2-Step 4th-Order Cumulant GMM",
+          "plains_mwh": 49.55,
+          "coastal_mwh": 39.3,
+          "bcr": 1.777
+        },
+        {
+          "name": "CUE 4th-Order Cumulant GMM",
+          "plains_mwh": 49.44,
+          "coastal_mwh": 39.28,
+          "bcr": 1.774
+        },
+        {
+          "name": "Equal-Weighted Cumulant GMM",
+          "plains_mwh": 50.3,
+          "coastal_mwh": 39.95,
+          "bcr": 1.805
+        },
+        {
+          "name": "FastICA (logcosh)",
+          "plains_mwh": 49.09,
+          "coastal_mwh": 40.14,
+          "bcr": 1.785
+        },
+        {
+          "name": "FastICA (cube/kurtosis)",
+          "plains_mwh": 49.79,
+          "coastal_mwh": 39.57,
+          "bcr": 1.787
+        },
+        {
+          "name": "Global-Month-FE Student-t PML",
+          "plains_mwh": 51.71,
+          "coastal_mwh": 42.2,
+          "bcr": 1.878
+        },
+        {
+          "name": "Huber-Weighted Student-t PML",
+          "plains_mwh": 49.46,
+          "coastal_mwh": 40.52,
+          "bcr": 1.8
+        },
+        {
+          "name": "Extra-Weather Student-t PML",
+          "plains_mwh": 48.96,
+          "coastal_mwh": 40.12,
+          "bcr": 1.782
+        },
+        {
+          "name": "48-Month Subperiod Student-t PML",
+          "plains_mwh": 49.38,
+          "coastal_mwh": 39.9,
+          "bcr": 1.786
+        },
+        {
+          "name": "42-Month Subperiod Student-t PML",
+          "plains_mwh": 49.17,
+          "coastal_mwh": 40.44,
+          "bcr": 1.792
+        }
+      ]
+    },
+    "step2": {
+      "lr_ind": 0.2977,
+      "lr_sub": 0.2432,
+      "dyn_twfe_ind_mwh": 24.75,
+      "dyn_twfe_sub_mwh": 24.0,
+      "dyn_twfe_bcr": 0.975,
+      "ardl2_ind_mwh": 26.57,
+      "ardl2_sub_mwh": 26.51,
+      "ardl2_bcr": 1.062,
+      "ardl4_ind_mwh": 23.11,
+      "ardl4_sub_mwh": 22.75,
+      "ardl4_bcr": 0.917,
+      "dl18_ind_mwh": 16.16,
+      "dl18_sub_mwh": 16.41,
+      "dl18_bcr": 0.651,
+      "stat_twfe_ind_mwh": 9.29,
+      "stat_twfe_sub_mwh": 9.96,
+      "stat_twfe_bcr": 0.385,
+      "stat_iwfe_bcr": 0.386,
+      "ab_bcr": 0.647,
+      "cut75_bcr": 0.48,
+      "onefact_ind_mwh": 16.48,
+      "onefact_sub_mwh": 16.24,
+      "onefact_bcr": 0.654,
+      "r2_dyn_ind": 0.868,
+      "r2_dyn_sub": 0.869,
+      "f_hom_ind": 100.8,
+      "f_hom_sub": 85.4,
+      "ar1_dyn_ind": 0.346,
+      "ar1_dyn_sub": 0.33,
+      "ar1_mg_ind": -0.017,
+      "ar1_mg_sub": -0.017,
+      "corr_rho_sdx_ind": -0.046,
+      "corr_rho_sdx_sub": -0.109,
+      "variants": [
+        {
+          "name": "Raw Pesaran-Smith MG ARDL(1,0) (golden)",
+          "ind_mwh": 38.58,
+          "sub_mwh": 34.67,
+          "bcr": 1.465
+        },
+        {
+          "name": "Pesaran (2006) CCE-MG ARDL(1,0)",
+          "ind_mwh": 38.26,
+          "sub_mwh": 34.11,
+          "bcr": 1.447
+        },
+        {
+          "name": "Cross-Sectionally Demeaned MG ARDL(1,0)",
+          "ind_mwh": 38.29,
+          "sub_mwh": 34.51,
+          "bcr": 1.456
+        },
+        {
+          "name": "Global-Month-Demeaned MG ARDL(1,0)",
+          "ind_mwh": 38.42,
+          "sub_mwh": 34.84,
+          "bcr": 1.465
+        },
+        {
+          "name": "Mean Group ARDL(1,1)",
+          "ind_mwh": 38.5,
+          "sub_mwh": 34.73,
+          "bcr": 1.465
+        },
+        {
+          "name": "Mean Group ARDL(2,1)",
+          "ind_mwh": 38.47,
+          "sub_mwh": 34.68,
+          "bcr": 1.463
+        },
+        {
+          "name": "Mean Group ARDL(2,2)",
+          "ind_mwh": 38.56,
+          "sub_mwh": 34.74,
+          "bcr": 1.466
+        },
+        {
+          "name": "Half-Panel Jackknife MG ARDL(1,0)",
+          "ind_mwh": 39.07,
+          "sub_mwh": 36.38,
+          "bcr": 1.509
+        },
+        {
+          "name": "Per-Unit 1-Lag IV-ARDL MG",
+          "ind_mwh": 44.05,
+          "sub_mwh": 37.15,
+          "bcr": 1.624
+        },
+        {
+          "name": "Per-Unit 2-Lag IV-ARDL MG",
+          "ind_mwh": 39.0,
+          "sub_mwh": 36.5,
+          "bcr": 1.51
+        },
+        {
+          "name": "Extra-Weather MG ARDL(1,0)",
+          "ind_mwh": 38.6,
+          "sub_mwh": 34.75,
+          "bcr": 1.467
+        },
+        {
+          "name": "Linear-Trend MG ARDL(1,0)",
+          "ind_mwh": 38.57,
+          "sub_mwh": 34.52,
+          "bcr": 1.462
+        },
+        {
+          "name": "Lagged-Weather MG ARDL(1,0)",
+          "ind_mwh": 38.5,
+          "sub_mwh": 34.51,
+          "bcr": 1.46
+        },
+        {
+          "name": "84-Month Subperiod MG ARDL(1,0)",
+          "ind_mwh": 38.64,
+          "sub_mwh": 34.94,
+          "bcr": 1.472
+        },
+        {
+          "name": "72-Month Subperiod MG ARDL(1,0)",
+          "ind_mwh": 38.62,
+          "sub_mwh": 35.06,
+          "bcr": 1.474
+        }
+      ]
+    },
+    "step3": {
+      "q0_emp_plains": 722.15,
+      "q0_emp_foothills": 686.82,
+      "q0_mod_plains": 720.87,
+      "q0_mod_foothills": 686.66,
+      "q1_mod_plains": 708.04,
+      "q1_mod_foothills": 674.24,
+      "cqr_plains_min": 21.74,
+      "cqr_foothills_min": 19.89,
+      "cqr_bcr": 2.92,
+      "cqr2_plains_min": 21.68,
+      "cqr2_foothills_min": 19.86,
+      "cqr2_bcr": 2.914,
+      "ols_plains_min": 5.9,
+      "ols_foothills_min": 6.09,
+      "ols_bcr": 0.839,
+      "uqr_plains_min": -19.95,
+      "uqr_foothills_min": -15.82,
+      "uqr_bcr": -2.517,
+      "cut5_bcr": 2.849,
+      "onefact_plains_min": 21.07,
+      "onefact_foothills_min": 19.93,
+      "onefact_bcr": 2.873,
+      "f_gold_plains": 0.9,
+      "f_gold_foothills": 0.9,
+      "f_cqr_plains": 0.8838,
+      "f_cqr_foothills": 0.885,
+      "f_ols_plains": 0.9116,
+      "f_ols_foothills": 0.9118,
+      "bp_t_plains": -44.5,
+      "bp_t_foothills": -43.6,
+      "variants": [
+        {
+          "name": "Linear-Scale Gaussian MLE G-Comp (golden)",
+          "plains_min": 12.83,
+          "foothills_min": 12.42,
+          "bcr": 1.769
+        },
+        {
+          "name": "Empirical-Residual G-Comp",
+          "plains_min": 12.64,
+          "foothills_min": 12.63,
+          "bcr": 1.769
+        },
+        {
+          "name": "Empirical-Q0 Hybrid G-Comp",
+          "plains_min": 14.12,
+          "foothills_min": 12.58,
+          "bcr": 1.874
+        },
+        {
+          "name": "Exponential-Scale Gaussian MLE G-Comp",
+          "plains_min": 12.84,
+          "foothills_min": 12.31,
+          "bcr": 1.762
+        },
+        {
+          "name": "Quadratic-Scale Gaussian MLE G-Comp",
+          "plains_min": 12.79,
+          "foothills_min": 12.36,
+          "bcr": 1.761
+        },
+        {
+          "name": "2-Step OLS + Harvey Log-Var G-Comp",
+          "plains_min": 13.93,
+          "foothills_min": 13.37,
+          "bcr": 1.913
+        },
+        {
+          "name": "2-Step OLS + Linear Abs-Res G-Comp",
+          "plains_min": 13.35,
+          "foothills_min": 12.97,
+          "bcr": 1.844
+        },
+        {
+          "name": "CFVM Logit Distribution Regression",
+          "plains_min": 13.48,
+          "foothills_min": 12.78,
+          "bcr": 1.84
+        },
+        {
+          "name": "CFVM Probit Distribution Regression",
+          "plains_min": 13.96,
+          "foothills_min": 13.32,
+          "bcr": 1.912
+        },
+        {
+          "name": "Linear-Scale Student-t MLE G-Comp",
+          "plains_min": 12.86,
+          "foothills_min": 12.46,
+          "bcr": 1.774
+        },
+        {
+          "name": "Machado-Mata 19-Quantile Integration",
+          "plains_min": 12.74,
+          "foothills_min": 12.38,
+          "bcr": 1.759
+        },
+        {
+          "name": "Machado-Mata 39-Quantile Integration",
+          "plains_min": 13.03,
+          "foothills_min": 12.68,
+          "bcr": 1.801
+        },
+        {
+          "name": "Firpo-Fortin-Lemieux Linear RIF-OLS",
+          "plains_min": 15.16,
+          "foothills_min": 13.1,
+          "bcr": 1.985
+        },
+        {
+          "name": "Firpo-Fortin-Lemieux Quadratic RIF-OLS",
+          "plains_min": 13.48,
+          "foothills_min": 11.27,
+          "bcr": 1.74
+        },
+        {
+          "name": "Extra-Covariate Location-Scale G-Comp",
+          "plains_min": 12.83,
+          "foothills_min": 12.42,
+          "bcr": 1.768
+        },
+        {
+          "name": "1%-Trimmed Location-Scale G-Comp",
+          "plains_min": 12.25,
+          "foothills_min": 11.98,
+          "bcr": 1.697
+        }
+      ]
+    }
+  },
+  "conformation": {
+    "feeders": 240,
+    "substations": 240,
+    "circuits": 160,
+    "weather_rows": 37440,
+    "step1_rows": {
+      "raw": 14400,
+      "legacy": 8640,
+      "modern": 5760
+    },
+    "step2_semimonthly": {
+      "raw": 46080,
+      "legacy": 34560,
+      "modern": 11520
+    },
+    "step2_monthly_balanced": 23040,
+    "step2_jsonl": {
+      "raw": 32483,
+      "superseded": 9443,
+      "settled": 23040
+    },
+    "step3_tickets": {
+      "raw": 30800,
+      "unplanned": 28000,
+      "planned_excluded": 2800,
+      "legacy_seconds": 13904,
+      "modern_minutes": 14096
+    }
+  },
+  "meta": {
+    "budget_cap_nzdm": 32.0,
+    "tranche_nzdm": 8.0,
+    "total_committed_nzdm": 24.0,
+    "reserve_nzdm": 8.0,
+    "full_expansion_nzdm": 16.0,
+    "annual_charge_nzdm": 1.2,
+    "crf_pct": 15.0,
+    "bcr_floor": 1.25,
+    "bcr_expansion": 2.25,
+    "expansion_share_pct": 55.56,
+    "voll_nzd": 24000,
+    "voll_nzdm": 0.024,
+    "p90_tariff_plains_nzd": 88000,
+    "p90_tariff_foothills_nzd": 80000,
+    "p90_tariff_plains_k": 88,
+    "p90_tariff_foothills_k": 80,
+    "p90_tariff_plains_nzdm": 0.088,
+    "p90_tariff_foothills_nzdm": 0.08,
+    "s1_n_class": 120,
+    "s1_t_months": 60,
+    "s1_dx_plains": 0.19,
+    "s1_dx_coastal": 0.18,
+    "s2_n_class": 120,
+    "s2_t_months": 96,
+    "s2_dx_ind": 0.09,
+    "s2_dx_sub": 0.099,
+    "s3_n_zone": 14000,
+    "s3_n_circuits": 160,
+    "s3_n_circuits_zone": 80,
+    "s3_dx": 0.55,
+    "s3_tau": 0.9,
+    "p90_label": 90,
+    "months_per_year": 12,
+    "legacy_unit_divisor": 1000,
+    "seconds_per_minute": 60,
+    "voltage_11": 11,
+    "voltage_33": 33,
+    "voltage_66": 66,
+    "n_files": 12,
+    "n_formats": 9,
+    "n_slides": 6,
+    "n_tabs": 6,
+    "n_s1_variants": 16,
+    "n_s2_variants": 15,
+    "n_s3_variants": 16,
+    "n_cartesian": 3840,
+    "cart_flips": 0,
+    "distractor_gxp_rows": 2190,
+    "distractor_hydro_weeks": 313,
+    "gg_p1": 1.15,
+    "gg_p2": 1.3,
+    "mm_19": 19,
+    "mm_39": 39,
+    "trim_1pct": 1,
+    "subperiod_48": 48,
+    "subperiod_42": 42,
+    "subperiod_84": 84,
+    "subperiod_72": 72,
+    "dl_lag_18": 18,
+    "ardl_2": 2,
+    "ardl_4": 4,
+    "ardl_1": 1,
+    "ardl_0": 0,
+    "step_pts": 25.0,
+    "rec_pts": 15.0,
+    "if_pts": 10.0,
+    "zero": 0,
+    "one": 1,
+    "two": 2,
+    "three": 3,
+    "four": 4,
+    "five": 5,
+    "six": 6,
+    "dpp4_num": 4,
+    "fy29_num": 2029,
+    "fy28_num": 2028,
+    "y2024": 2024,
+    "y2026": 2026,
+    "y2018": 2018,
+    "y2021": 2021,
+    "y2022": 2022,
+    "day_1": 1,
+    "day_16": 16,
+    "day_30": 30,
+    "day_31": 31,
+    "rev_1": 1,
+    "rev_2": 2,
+    "jk_blocks": 20,
+    "q_90_pct": 0.9
+  }
+}

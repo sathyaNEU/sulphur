@@ -1,0 +1,127 @@
+{
+  "task": "task22",
+  "architecture": 18,
+  "domain": "energy-systems-utilities",
+  "subdomain": "grid-reliability-outage-analysis",
+  "objective": "etl",
+  "organisation": "Waitaki-Canterbury Grid Lines Ltd",
+  "geography": "South Island, New Zealand (Canterbury and North Otago)",
+  "currency": "NZD",
+  "as_of": "2026-06-30",
+  "planning_year": "FY2028/29",
+  "decision": "Allocate Waitaki-Canterbury Grid Lines Ltd's binding FY2028/29 NZD 32.0M reliability capital budget across Feeder Hardening, Zone-Substation Upgrades, Fault-Isolation Automation, and Contingency Reserve.",
+  "deliverables": [
+    "wcgl_fy2029_reliability_allocation.json",
+    "wcgl_fy2029_capital_allocation_model.xlsx",
+    "wcgl_fy2029_board_capital_briefing.pptx"
+  ],
+  "distractor_files": [
+    "transpower_gxp_spot_prices_2024_2026.json",
+    "nz_south_island_hydro_storage_2020_2026.xlsx"
+  ],
+  "stated_inputs": [
+    "wcgl_amp_fy2029_capital_standard.pdf",
+    "scada_cutover_notice_fy2024.txt",
+    "wcgl_fy2029_workstream_parameters.xlsx",
+    "wcgl_network_assets.sqlite",
+    "subtransmission_circuit_register.xml"
+  ],
+  "field_terms": [
+    "DPP4",
+    "VoLL",
+    "BCR",
+    "CanterGrid v2",
+    "GridCore-NZ",
+    "P90",
+    "11 kV",
+    "33/11 kV",
+    "66 kV",
+    "NZD"
+  ],
+  "files": [
+    {
+      "name": "wcgl_amp_fy2029_capital_standard.pdf",
+      "source": "WCGL Regulatory Affairs (WCGL-AMP-2028-04)",
+      "pull_date": "2026-05-19",
+      "license": "Internal governance standard (synthetic)",
+      "how_made": "Generated via LibreOffice Writer from ODT/DOCX story"
+    },
+    {
+      "name": "scada_cutover_notice_fy2024.txt",
+      "source": "WCGL OT Systems Architecture (CHG-2024-0401-GCNZ)",
+      "pull_date": "2024-03-14",
+      "license": "Internal OT notice (synthetic)",
+      "how_made": "Plain-text engineering changeover bulletin"
+    },
+    {
+      "name": "wcgl_network_assets.sqlite",
+      "source": "WCGL Enterprise Asset Register",
+      "pull_date": "2026-04-11",
+      "license": "Internal operational database (synthetic)",
+      "how_made": "SQLite 3 relational export of 240 feeders, 240 substations, 2 zones, and cutover log"
+    },
+    {
+      "name": "feeder_monthly_transfer_outages_2021_2026.csv",
+      "source": "WCGL SCADA Outage & Transfer Historian",
+      "pull_date": "2026-04-18",
+      "license": "Internal operational extract (synthetic)",
+      "how_made": "Simulated 240-feeder x 60-month panel spanning FY2024/25 SCADA cutover"
+    },
+    {
+      "name": "substation_semimonthly_thermal_telemetry_2018_2026.csv",
+      "source": "WCGL Zone-Substation Thermal Telemetry Archive",
+      "pull_date": "2026-04-20",
+      "license": "Internal operational extract (synthetic)",
+      "how_made": "Simulated 240-substation x 192 semi-monthly thermal outage records"
+    },
+    {
+      "name": "substation_load_settlement_revisions.jsonl",
+      "source": "WCGL Monthly Load Settlement Feed",
+      "pull_date": "2026-04-21",
+      "license": "Internal settlement stream (synthetic)",
+      "how_made": "Append-only NDJSON monthly base-load postings with provisional and settled revisions"
+    },
+    {
+      "name": "regional_restoration_tickets_2022_2026.csv",
+      "source": "WCGL Control Room Outage Management System",
+      "pull_date": "2026-04-23",
+      "license": "Internal OMS extract (synthetic)",
+      "how_made": "Simulated 30,800 regional restoration tickets (28,000 unplanned + 2,800 planned maintenance)"
+    },
+    {
+      "name": "niwa_canterbury_otago_weather_2020_2026.tsv",
+      "source": "NIWA Canterbury and North Otago Climate Feed",
+      "pull_date": "2026-04-22",
+      "license": "Regional meteorological extract (synthetic)",
+      "how_made": "Tab-delimited monthly wind severity and frost indices aligned to network assets"
+    },
+    {
+      "name": "subtransmission_circuit_register.xml",
+      "source": "WCGL EMS 66/33/11 kV Circuit Register",
+      "pull_date": "2026-04-12",
+      "license": "Internal EMS register (synthetic)",
+      "how_made": "XML circuit engineering attributes across 160 regional restoration circuits"
+    },
+    {
+      "name": "wcgl_fy2029_workstream_parameters.xlsx",
+      "source": "WCGL Asset Management Finance",
+      "pull_date": "2026-06-11",
+      "license": "Internal planning workbook (synthetic)",
+      "how_made": "Normalized Excel parameter workbook holding DPP4 rates, levers, and budget hurdles"
+    },
+    {
+      "name": "transpower_gxp_spot_prices_2024_2026.json",
+      "source": "Transpower NZ Wholesale Nodal Price Feed",
+      "pull_date": "2026-04-22",
+      "license": "Wholesale market extract (synthetic)",
+      "how_made": "Daily South Island GXP spot price series (Benmore, Islington, Waitaki)"
+    },
+    {
+      "name": "nz_south_island_hydro_storage_2020_2026.xlsx",
+      "source": "South Island Hydro Catchment Storage Bulletin",
+      "pull_date": "2026-04-27",
+      "license": "Wholesale energy extract (synthetic)",
+      "how_made": "Weekly Waitaki, Tekapo, and Pukaki controlled storage workbook"
+    }
+  ]
+}
