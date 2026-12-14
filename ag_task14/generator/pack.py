@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-ag_task14 v3 -- Multi-Format Operational Input Pack Builder
+ag_task14 v4 -- Multi-Format Operational Input Pack Builder
 Generates 11 realistic South Australian utility operational files under ag_task14/target/,
 cuts deterministic ag_task14/target.zip, and writes provenance ag_task14/metadata.json outside target/.
 """
@@ -12,7 +12,6 @@ import datetime as dt
 import json
 import math
 import os
-import pathlib
 import shutil
 import sqlite3
 import sys
@@ -21,7 +20,7 @@ from zoneinfo import ZoneInfo
 
 import numpy as np
 import openpyxl
-from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+from openpyxl.styles import Alignment, Font, PatternFill
 from reportlab.lib import colors
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.platypus import KeepTogether, Paragraph, Spacer, Table, TableStyle
@@ -78,6 +77,14 @@ DIAG_CODES = ("COMMISSION_TEST", "LOOPBACK_DRILL", "METER_LAB_BENCH")
 FY_DIAG_CODES = ("SIM_INJECT", "CAL_CHECK_SKIP")
 CREW_NAMES = ("Nicholas Cabrera", "Dana Sullivan", "Jim Andrade", "Christine Clements")
 
+# 4 seasonal 5-day synchronized campaigns (120 hr each = 480 hr total, all in 2026)
+CAMPAIGN_BASES = (
+    ("Summer_2026", dt.datetime(2026, 1, 12, 0, 0, 0, tzinfo=UTC_TZ)),
+    ("Autumn_2026", dt.datetime(2026, 4, 4, 0, 0, 0, tzinfo=UTC_TZ)),
+    ("Winter_2026", dt.datetime(2026, 7, 13, 0, 0, 0, tzinfo=UTC_TZ)),
+    ("Spring_2026", dt.datetime(2026, 10, 12, 0, 0, 0, tzinfo=UTC_TZ)),
+)
+
 
 def _fmt_mixed_ts(ts_utc: dt.datetime, rng: np.random.Generator, millis: bool = False) -> Tuple[str, int]:
     """Format a UTC timestamp using realistic mixed ISO (+09:30/+10:30/Z) and AU DD/MM/YYYY ACST/ACDT conventions."""
@@ -110,7 +117,7 @@ def _write_governing_schedule_pdf(out_path: str) -> None:
         Paragraph("TORRENS VALLEY ENERGY CO-OPERATIVE LTD", st_sub),
         Paragraph("Schedule TVEC-ULR-2028: Unrecovered Distribution Loss Ratio Statutory Reopener Basis", st_title),
         Paragraph(
-            "<b>Document Reference:</b> TVEC-ULR-2028-REV1   |   <b>Issued:</b> 10 February 2028   |   "
+            "<b>Document Reference:</b> TVEC-ULR-2028-REV2   |   <b>Issued:</b> 10 February 2028   |   "
             "<b>As-Of Cutoff:</b> 14 February 2028   |   <b>Authority:</b> Head of Network Regulatory Affairs and Energy Balance (Travis Chavez)",
             st_note,
         ),
@@ -130,32 +137,33 @@ def _write_governing_schedule_pdf(out_path: str) -> None:
             "1.2 Telemetry Staging and Conformation Rules. Prior to engineering estimation, raw operational field "
             "exports must be conformed to canonical UTC timestamps (realigning South Australian ACST +09:30 and ACDT "
             "+10:30 local records including April autumn daylight-saving transitions) and canonical engineering units "
-            "(MWh, Amperes, milliohms, and 0-to-1 State-of-Charge fraction). Commissioning, loopback, and bench diagnostic "
-            "frames (COMMISSION_TEST, LOOPBACK_DRILL, METER_LAB_BENCH, SIM_INJECT, RTU_WARMUP, CAL_CHECK_SKIP) are "
+            "(Amperes, Ohms, and GWh per year). Commissioning, loopback, and bench diagnostic frames "
+            "(COMMISSION_TEST, LOOPBACK_DRILL, METER_LAB_BENCH, SIM_INJECT, RTU_WARMUP, CAL_CHECK_SKIP) are "
             "excluded. Where multiple export batches or retransmissions exist for the same entity-time key, the latest "
             "reconciled export batch revision and unwrapped 16-bit sequence transmission governs.",
             st_body,
         ),
         Paragraph("2. Loss Component Definitions (FY2028 to FY2031)", st_h1),
-        Paragraph("2.1 Medium-Voltage Feeder Cascading Fault Energy Loss -- E_cascade(y)", st_h2),
+        Paragraph("2.1 Medium-Voltage Feeder Conductor Joule Heating Loss -- E_cond(y)", st_h2),
         Paragraph(
-            "Across the co-operative's twelve medium-voltage distribution feeders (observed over 26,280 continuous hours "
-            "per feeder across calendar years 2025 to 2027), primary exogenous weather and third-party faults initiate at "
-            "stationary baseline rate mu_0 (faults per feeder-hour), while each confirmed fault (primary or induced) can "
-            "trigger secondary switching-transient and dielectric faults on the same feeder with expected secondary count "
-            "eta per fault, yielding historical steady-state arrival intensity mu_0 / (1 - eta) per feeder-hour. Over "
-            "FY2028 to FY2031, exogenous primary fault arrivals scale proportionally with the filed network circuit-length "
-            "factor L_y and per-fault secondary propagation scales proportionally with the filed distributed-inverter "
-            "fault-infeed ratio phi_y, giving eta(y) = eta * phi_y. Expected annual cascading fault energy loss (GWh/yr) is:",
+            "Across the co-operative's twelve rural medium-voltage feeder trunks, physical conductor Joule heating "
+            "integrates instantaneous squared current I_f(t)^2 continuously over each operating year. Field SCADA "
+            "integrating meters archive uniform 15-minute interval-averaged feeder current I_bar_f(t) over 6,000 "
+            "consecutive intervals per feeder. Decomposing continuous-time feeder current into its periodic diurnal "
+            "mean load profile mu_f(t) and stationary zero-mean sub-hourly distributed-generation fluctuation X_f(t) "
+            "gives instantaneous mean-square current E[I_f(t)^2] = E[mu_f^2] + E[X_f^2]. Across FY2028 to FY2031, "
+            "periodic diurnal mean load scales by filed load factor L_y and instantaneous sub-hourly fluctuation "
+            "standard deviation scales by filed distributed-generation volatility factor kappa_y. Expected annual "
+            "conductor Joule heating loss (GWh/yr) is:",
             st_body,
         ),
         Paragraph(
-            "<b>E_cascade(y) = 12 * 8,760 * [ mu_0 * L_y / (1 - eta * phi_y) ] * MWh_per_fault / 1,000</b>",
+            "<b>E_cond(y) = sum_{f=1..12} R_eff,f * [ (L_y^2) * E[mu_f^2] + (kappa_y^2) * E[X_f^2] ] * 8,760 / 1,000,000,000</b>",
             st_body,
         ),
         Paragraph(
-            "where MWh_per_fault is the arithmetic mean unserved and pre-trip dielectric loss energy per confirmed MV "
-            "fault across the conformed 2025 to 2027 fault archive.",
+            "where R_eff,f is each feeder's filed effective three-phase trunk conductor resistance (in Ohms) recorded "
+            "in the network regulatory outlook register.",
             st_body,
         ),
         Paragraph("2.2 Frequency-Dependent Harmonic Eddy-Current Loss -- E_eddy(y)", st_h2),
@@ -173,61 +181,63 @@ def _write_governing_schedule_pdf(out_path: str) -> None:
             st_body,
         ),
         Paragraph(
-            "where c_eddy = 0.0074 W / (A^2/hr^2) is the filed co-operative eddy-loss coefficient and gamma_y is the "
+            "where c_eddy = 0.0074 kW / (A^2/hr^2) is the filed co-operative eddy-loss coefficient and gamma_y is the "
             "filed FY2028 to FY2031 inverter-connected current growth multiplier.",
             st_body,
         ),
-        Paragraph("2.3 Community Battery Storage Electrochemical Ohmic Loss -- E_bess(y)", st_h2),
+        Paragraph("2.3 Three-Phase Neutral-Return Conductor Loss -- E_neutral(y)", st_h2),
         Paragraph(
-            "Torrens Valley's community battery energy storage (BESS) fleet enters FY2028 at fresh commissioned internal "
-            "resistance R_0 = 3.5 mOhm per rack. Annual internal-resistance growth Delta_R(y) (mOhm/yr) is governed by "
-            "the empirical nonlinear cycle-fatigue law relating cumulative charge-discharge State-of-Charge cycle fatigue "
-            "to measured annual electrochemical impedance spectroscopy (EIS) resistance growth across the 48 monitored "
-            "2025 to 2027 community BESS racks (each monitored for 576 five-minute NEM intervals representing 2 full "
-            "operating days, annualized by 105,120 / 576 = 182.5, and matched against three annual EIS tests per rack). "
-            "Evaluating the fitted fatigue law over the filed FY2028 to FY2031 five-minute NEM fleet dispatch profiles "
-            "(5,760 intervals representing 20 operating days per fiscal year, annualized by 105,120 / 5,760 = 18.25), "
-            "end-of-year fleet resistance accumulates as R_int(y) = R_0 + sum_{tau <= y} Delta_R(tau), and annual BESS "
-            "ohmic loss (GWh/yr) is:",
+            "Across Torrens Valley's twelve distribution feeder zones (each with filed effective neutral-return resistance "
+            "R_neutral_zone = 16.5 Ohm, aggregate 198.0 Ohm), forty-eight single-phase distribution laterals carry hourly "
+            "branch current I_m(h) (m = 1..48). Each lateral is permanently wired to one of the three balanced 120-degree "
+            "AC phases (A, B, or C); legacy GIS phase designations are unrecorded in the current asset register. By "
+            "three-phase AC current conservation, the substation neutral-bond return current magnitude I_N(h) equals the "
+            "120-degree vector sum of the forty-eight lateral currents, monitored across four synchronized seasonal "
+            "five-day campaigns (480 hours). Evaluating neutral return across the filed FY2028 to FY2031 representative "
+            "seasonal hourly lateral operating profiles (96 hours per fiscal year), expected annual neutral-return loss "
+            "(GWh/yr) is:",
             st_body,
         ),
         Paragraph(
-            "<b>E_bess(y) = N_racks(y) * (R_int(y) * 10^-3) * (I_rms(y)^2) * 8,760 / 1,000,000,000</b>",
+            "<b>E_neutral(y) = 12 * R_neutral_zone * E[I_N(y)^2] * 8,760 / 1,000,000,000</b>",
             st_body,
         ),
         Paragraph(
-            "where N_racks(y) and I_rms(y) (in Amperes) are the filed FY2028 to FY2031 active community BESS rack count "
-            "and fleet RMS operating current.",
+            "where E[I_N(y)^2] is the arithmetic mean of squared neutral-return current I_N(h)^2 across the 96 filed "
+            "representative seasonal hours of fiscal year y.",
             st_body,
         ),
         Paragraph("3. Unrecovered Distribution Loss Ratio Formula and Specification Standard", st_h1),
         Paragraph(
-            "3.1 Statutory ULR Definition. Because MV feeder fault unserved energy reduces verified retail metered sales "
-            "while adding directly to unrecovered distribution energy, E_cascade(y) enters both numerator and denominator. "
-            "With fixed transformer no-load iron core and station auxiliary loss E_core_fixed = 18.00 GWh/yr and filed "
-            "gross metered distribution sales baseline E_gross_sales(y) (GWh/yr), the statutory ULR for fiscal year y is:",
+            "3.1 Statutory ULR Definition. Under South Australian energy-balance accounting, total annual unrecovered "
+            "distribution loss E_loss(y) equals the sum of conductor Joule heating, harmonic eddy-current loss, "
+            "neutral-return loss, and fixed transformer iron-core and station auxiliary loss E_core_fixed = 18.00 GWh/yr. "
+            "With filed net annual billed metered sales E_billed_sales(y) (GWh/yr), total network energy injected is "
+            "E_billed_sales(y) + E_loss(y), and the statutory ULR for fiscal year y is:",
             st_body,
         ),
         Paragraph(
-            "<b>ULR(y) = [ E_cascade(y) + E_eddy(y) + E_bess(y) + 18.00 ] / [ E_gross_sales(y) - E_cascade(y) ] * 100%</b>",
+            "<b>E_loss(y) = E_cond(y) + E_eddy(y) + E_neutral(y) + 18.00</b>",
+            st_body,
+        ),
+        Paragraph(
+            "<b>ULR(y) = E_loss(y) / [ E_billed_sales(y) + E_loss(y) ] * 100%</b>",
             st_body,
         ),
         Spacer(1, 4),
     ]
 
-    # Compact regulatory parameter summary table (pulled dynamically from core constants)
     tbl_data = [
         ["Parameter", "Symbol", *core.YEARS, "Unit"],
-        ["Gross metered sales baseline", "E_gross_sales", *[f"{core.E_GROSS_SALES_GWH[y]:,.1f}" for y in core.YEARS], "GWh/yr"],
+        ["Net annual billed metered sales", "E_billed_sales", *[f"{core.E_BILLED_SALES_GWH[y]:,.1f}" for y in core.YEARS], "GWh/yr"],
         ["Fixed iron-core and aux loss", "E_core_fixed", *[f"{core.E_CORE_FIXED_GWH:.2f}" for _ in core.YEARS], "GWh/yr"],
-        ["MV circuit-length scale factor", "L_y", *[f"{core.S1_L_SCALE[y]:.2f}" for y in core.YEARS], "ratio"],
-        ["MV inverter fault-infeed ratio", "phi_y", *[f"{core.S1_PHI[y]:.2f}" for y in core.YEARS], "ratio"],
+        ["Diurnal mean load scale factor", "L_y", *[f"{core.S1_L_SCALE[y]:.2f}" for y in core.YEARS], "ratio"],
+        ["Sub-hourly DER volatility factor", "kappa_y", *[f"{core.S1_KAPPA[y]:.2f}" for y in core.YEARS], "ratio"],
         ["Inverter harmonic current factor", "gamma_y", *[f"{core.S2_GAMMA[y]:.2f}" for y in core.YEARS], "ratio"],
-        ["Active community BESS racks", "N_racks", *[f"{int(core.S3_N_RACKS_FY[y])}" for y in core.YEARS], "racks"],
-        ["Community BESS RMS current", "I_rms", *[f"{int(core.S3_I_RMS_FY[y]):,}" for y in core.YEARS], "A"],
+        ["Zone neutral-return resistance", "R_neutral_zone", *[f"{core.S3_R_NEUTRAL_ZONE_OHM:.1f}" for _ in core.YEARS], "Ohm"],
         ["Statutory ULR reopener ceiling", "ULR_max", *[f"{core.ULR_LINE_PCT:.2f}%" for _ in core.YEARS], "percent"],
     ]
-    tbl = Table(tbl_data, colWidths=[148, 68, 48, 48, 48, 48, 52])
+    tbl = Table(tbl_data, colWidths=[152, 72, 46, 46, 46, 46, 52])
     tbl.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#102A43")),
         ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
@@ -264,140 +274,108 @@ def _write_governing_schedule_pdf(out_path: str) -> None:
     )
 
 
-def _write_mv_faults_sqlite(world: dict, out_path: str, rng: np.random.Generator) -> dict:
-    """Build mv_fault_events_2025_2027.sqlite with feeder_registry, mv_fault_events, and feeder_patrol_notes."""
-    if os.path.exists(out_path):
-        os.remove(out_path)
-    conn = sqlite3.connect(out_path)
-    cur = conn.cursor()
-    cur.execute("""
-        CREATE TABLE feeder_registry (
-            feeder_id TEXT PRIMARY KEY,
-            substation_name TEXT NOT NULL,
-            zone_name TEXT NOT NULL,
-            circuit_km REAL NOT NULL,
-            nominal_kv REAL NOT NULL
-        )
-    """)
-    cur.executemany(
-        "INSERT INTO feeder_registry VALUES (?, ?, ?, ?, ?)",
-        FEEDER_META,
-    )
+def _write_feeder_15min_csv(world: dict, out_path: str, rng: np.random.Generator) -> dict:
+    """Build mv_feeder_15min_current_2025_2027.csv (Large Messy CSV #1, ~75,200 raw -> 72,000 staged)."""
+    y_15m = world["s1"]["y_15m"]
+    # Anchor 6,000 x 15-min intervals (62.5 days) across SA April 5, 2026 autumn DST fold!
+    base_utc = dt.datetime(2026, 3, 5, 0, 0, 0, tzinfo=UTC_TZ)
 
-    cur.execute("""
-        CREATE TABLE mv_fault_events (
-            event_id TEXT NOT NULL,
-            feeder_id TEXT NOT NULL,
-            event_timestamp TEXT NOT NULL,
-            energy_loss_val REAL NOT NULL,
-            energy_unit TEXT NOT NULL,
-            protection_stage TEXT NOT NULL,
-            export_batch_id TEXT NOT NULL,
-            seq_16bit INTEGER NOT NULL,
-            frame_status TEXT NOT NULL
-        )
-    """)
-
-    feeder_events = world["s1"]["feeder_events"]
-    fault_mwh = world["s1"]["fault_mwh"]
-    rows_to_insert: List[Tuple] = []
-    ev_num = 10417
-    f_offset = 0
-    stages = ("STAGE_1_INST", "STAGE_2_IDMT", "AUTO_RECLOSE_L1", "EARTH_FAULT_EF")
-    seq_cur = 1840
-
-    superseded_pairs = 0
+    fieldnames = [
+        "feeder_id", "substation_name", "zone_name", "interval_idx",
+        "interval_end_timestamp", "dst_fold", "avg_current_reading",
+        "current_unit", "ambient_temp_c", "export_batch_id", "seq_16bit", "frame_status",
+    ]
+    rows: List[dict] = []
+    seq_cur = 12400
+    alt_dup_count = 0
     diag_count = 0
 
-    for f_idx, ev_arr in enumerate(feeder_events):
-        fid = FEEDER_META[f_idx][0]
-        for t_hr in ev_arr:
-            ev_num += int(rng.integers(1, 5))  # non-constant ID step!
-            ev_id = f"TVF-{ev_num:06d}"
-            e_mwh = float(fault_mwh[f_offset])
-            f_offset += 1
-
-            ts_utc = EPOCH_2025 + dt.timedelta(seconds=round(float(t_hr) * 3600.0, 3))
-            yr = ts_utc.year
-            qtr = ((ts_utc.month - 1) // 3) + 1
-            batch_main = f"EXP-{yr}Q{qtr}-R1"
-            ts_str, _ = _fmt_mixed_ts(ts_utc, rng, millis=True)
-            stage = stages[int(rng.integers(0, len(stages)))]
-
-            # Mixed MWh / kWh / GJ units (~22% converted)
-            u_unit = float(rng.random())
-            if u_unit < 0.78:
-                val, unit = round(e_mwh, 6), "MWh"
-            elif u_unit < 0.93:
-                val, unit = round(e_mwh * 1000.0, 3), "kWh"
+    for f_idx, fm in enumerate(FEEDER_META):
+        fid, canon_sub, zone_name, _, _ = fm
+        aliases = SUB_ALIASES_RAW[canon_sub]
+        arr = y_15m[f_idx]
+        temp_cur = float(rng.normal(21.4, 1.8))
+        for k in range(len(arr)):
+            ts_utc = base_utc + dt.timedelta(minutes=15 * k)
+            ts_str, fold_bit = _fmt_mixed_ts(ts_utc, rng, millis=False)
+            val_a = float(arr[k])
+            if float(rng.random()) < 0.20:
+                c_val, c_unit = round(val_a / 1000.0, 7), "kA"
             else:
-                val, unit = round(e_mwh * 3.6, 5), "GJ"
+                c_val, c_unit = round(val_a, 6), "A"
+            sub_raw = aliases[int(rng.integers(0, len(aliases)))]
+            # Peak around 15:00 Adelaide local time (~05:00 UTC -> k%96 == 20, sin peak at +pi/2 when offset -4 -> 20-(-4)=24=quarter day)
+            diurnal_t = 22.0 + 5.2 * math.sin(2.0 * math.pi * (k + 4) / 96.0)
+            temp_cur = 0.94 * temp_cur + 0.06 * diurnal_t + float(rng.normal(0.0, 0.25))
+            temp_c = round(temp_cur, 2)
+            seq_cur = (seq_cur + int(rng.integers(1, 4))) % 65536
 
-            seq_cur = (seq_cur + int(rng.integers(1, 9))) % 65536
+            rows.append({
+                "feeder_id": fid,
+                "substation_name": sub_raw,
+                "zone_name": zone_name,
+                "interval_idx": k,
+                "interval_end_timestamp": ts_str,
+                "dst_fold": fold_bit,
+                "avg_current_reading": c_val,
+                "current_unit": c_unit,
+                "ambient_temp_c": temp_c,
+                "export_batch_id": "EXP-2026Q2-R2",
+                "seq_16bit": seq_cur,
+                "frame_status": "VERIFIED",
+            })
 
-            # ~3.2% amended revisions: insert an older draft row first (with slightly shifted preliminary energy)
-            # and a superseding -REV2 row in R2 carrying the exact true settled energy!
-            if float(rng.random()) < 0.032:
-                superseded_pairs += 1
-                prelim_val = round(e_mwh * float(rng.uniform(0.72, 1.32)), 6)
-                rows_to_insert.append((ev_id, fid, ts_str, prelim_val, "MWh", stage, batch_main, seq_cur, "RECONCILED"))
-                seq_cur = (seq_cur + int(rng.integers(1, 7))) % 65536
-                batch_rev = f"EXP-{yr}Q{qtr}-R2"
-                rows_to_insert.append((f"{ev_id}-REV2", fid, ts_str, val, unit, stage, batch_rev, seq_cur, "AMENDED"))
-            else:
-                rows_to_insert.append((ev_id, fid, ts_str, val, unit, stage, batch_main, seq_cur, "SETTLED"))
+            # Duplicate re-transmission in alternate local ACST/ACDT vs UTC clock string during SA April fold
+            # plus occasional gateway clock replays (~280 total): collapsed cleanly by 1-line epoch barrier guard,
+            # leaked silently as excess duplicate rows when guard is removed!
+            local_naive = ts_utc.astimezone(ADELAIDE_TZ).replace(tzinfo=None)
+            in_fold = (local_naive.month == 4 and local_naive.day == 5 and local_naive.hour == 2)
+            if in_fold or float(rng.random()) < 0.0028:
+                alt_dup_count += 1
+                if "Z" not in ts_str:
+                    alt_ts = ts_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
+                else:
+                    loc_d = ts_utc.astimezone(ADELAIDE_TZ)
+                    alt_ts = loc_d.strftime("%d/%m/%Y %H:%M:%S ") + (loc_d.tzname() or "ACST")
+                rows.append({
+                    "feeder_id": fid,
+                    "substation_name": sub_raw,
+                    "zone_name": zone_name,
+                    "interval_idx": k,
+                    "interval_end_timestamp": alt_ts,
+                    "dst_fold": fold_bit,
+                    "avg_current_reading": round(val_a * float(rng.uniform(0.94, 1.06)), 6),
+                    "current_unit": "A",
+                    "ambient_temp_c": temp_c,
+                    "export_batch_id": "EXP-2026Q2-R1",
+                    "seq_16bit": seq_cur,
+                    "frame_status": "OK",
+                })
 
-            # ~2.8% diagnostic test frames interleaved
-            if float(rng.random()) < 0.028:
+            # ~3.1% diagnostic bench/loopback frames
+            if float(rng.random()) < 0.031:
                 diag_count += 1
-                d_ts = ts_utc + dt.timedelta(minutes=int(rng.integers(5, 55)))
-                if d_ts <= dt.datetime(2027, 12, 31, 23, 50, tzinfo=UTC_TZ):
-                    d_str, _ = _fmt_mixed_ts(d_ts, rng, millis=True)
-                    d_code = DIAG_CODES[int(rng.integers(0, len(DIAG_CODES)))]
-                    seq_cur = (seq_cur + 1) % 65536
-                    rows_to_insert.append((f"TVF-DIAG-{ev_num:06d}", fid, d_str, round(float(rng.uniform(1.5, 42.0)), 4), "MWh", "TEST_TRIP", batch_main, seq_cur, d_code))
+                d_code = DIAG_CODES[int(rng.integers(0, len(DIAG_CODES)))]
+                rows.append({
+                    "feeder_id": fid,
+                    "substation_name": sub_raw,
+                    "zone_name": zone_name,
+                    "interval_idx": k,
+                    "interval_end_timestamp": ts_str,
+                    "dst_fold": fold_bit,
+                    "avg_current_reading": round(float(rng.uniform(-45.0, 260.0)), 4),
+                    "current_unit": "A",
+                    "ambient_temp_c": temp_c,
+                    "export_batch_id": "EXP-2026Q2-R2",
+                    "seq_16bit": (seq_cur + 1) % 65536,
+                    "frame_status": d_code,
+                })
 
-    # Deterministic shuffle of non-ordered rows while preserving chronological batch mix
-    perm = rng.permutation(len(rows_to_insert))
-    cur.executemany(
-        "INSERT INTO mv_fault_events VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-        [rows_to_insert[i] for i in perm],
-    )
-
-    # Routine crew inspection notes table (authentic utility DB texture, zero analytical hints)
-    cur.execute("""
-        CREATE TABLE feeder_patrol_notes (
-            patrol_id TEXT PRIMARY KEY,
-            feeder_id TEXT NOT NULL,
-            patrol_date TEXT NOT NULL,
-            inspector TEXT NOT NULL,
-            note_text TEXT NOT NULL
-        )
-    """)
-    note_templates = [
-        "Visual thermal scan completed along 11kV air-break switch span; hardware clear.",
-        "Insulator wash scheduled ahead of summer wind corridor; clearance within spec.",
-        "Recloser cabinet seal replaced and battery float voltage verified at 27.1V.",
-        "Padmount kiosk lock serviced and earth-grid continuity recorded nominal.",
-        "Pole-top fuse carrier aligned after routine line crew patrol; no defect logged.",
-        "Underground pit lid inspected for storm drainage runoff; dry on inspection.",
-    ]
-    patrol_rows = []
-    pid = 4100
-    for k in range(132):
-        pid += int(rng.integers(2, 9))
-        f_pick = FEEDER_META[int(rng.integers(0, len(FEEDER_META)))][0]
-        day_off = int(rng.integers(15, 1085))
-        p_dt = (dt.date(2025, 1, 1) + dt.timedelta(days=day_off)).isoformat()
-        insp = CREW_NAMES[int(rng.integers(0, len(CREW_NAMES)))]
-        txt = note_templates[int(rng.integers(0, len(note_templates)))]
-        patrol_rows.append((f"PAT-{pid:05d}", f_pick, p_dt, insp, txt))
-    cur.executemany("INSERT INTO feeder_patrol_notes VALUES (?, ?, ?, ?, ?)", patrol_rows)
-
-    conn.commit()
-    conn.execute("VACUUM")
-    conn.close()
-    return {"raw_rows": len(rows_to_insert), "staged_expected": f_offset, "superseded_pairs": superseded_pairs, "diag": diag_count}
+    with open(out_path, "w", encoding="utf-8", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=fieldnames, lineterminator="\n")
+        w.writeheader()
+        w.writerows(rows)
+    return {"raw_rows": len(rows), "staged_expected": int(y_15m.size), "alt_dups": alt_dup_count, "diag": diag_count}
 
 
 def _write_harmonic_polls_ndjson(world: dict, out_path: str, rng: np.random.Generator) -> dict:
@@ -444,9 +422,7 @@ def _write_harmonic_polls_ndjson(world: dict, out_path: str, rng: np.random.Gene
         }
         records.append(rec)
 
-        # ~4.5% late-arriving stale same-quarter backfill frames (older batch revision EXP-YYYYQ#-R1-BF < R2,
-        # corrupted uncalibrated current reading) appended AFTER main records!
-        # Guard cleanly rejects stale backfill; deleting the 1-line guard silently overwrites ~380 rows!
+        # ~4.5% late-arriving stale same-quarter backfill frames (older batch revision EXP-YYYYQ#-R1-BF < R2)
         if float(rng.random()) < 0.045:
             stale_batch = f"EXP-{yr}Q{qtr}-R1-BF"
             corrupt_a = round(max(15.0, val_a * float(rng.uniform(0.55, 0.72))), 6)
@@ -480,7 +456,6 @@ def _write_harmonic_polls_ndjson(world: dict, out_path: str, rng: np.random.Gene
                 "frame_status": d_code,
             })
 
-    # Write main records followed by late-arriving backfill tail
     all_lines = records + backfill_records
     with open(out_path, "w", encoding="utf-8", newline="\n") as fh:
         for obj in all_lines:
@@ -488,236 +463,296 @@ def _write_harmonic_polls_ndjson(world: dict, out_path: str, rng: np.random.Gene
     return {"raw_rows": len(all_lines), "staged_expected": len(t_polls), "stale_backfills": len(backfill_records), "diag": diag_count}
 
 
-def _write_bess_soc_csv(world: dict, out_path: str, rng: np.random.Generator) -> Tuple[List[str], dict]:
-    """Build bess_5min_soc_telemetry_2025_2027.csv (Large Messy CSV #1, ~29,400 raw -> 27,648 staged)."""
-    rack_socs = world["s3"]["rack_socs"]
-    rack_ids: List[str] = []
-    # Assign non-sequential rack IDs across the 12 substations
-    sub_names = [m[1] for m in FEEDER_META]
-    r_code = 108
-    for i in range(len(rack_socs)):
-        r_code += int(rng.integers(2, 7))
-        rack_ids.append(f"BESS-R{r_code:03d}")
+def _make_lateral_ids(rng: np.random.Generator) -> List[str]:
+    """Generate 48 realistic non-constant-step South Australian single-phase lateral IDs (zero phase hints)."""
+    ids: List[str] = []
+    num = 107
+    for _ in range(core.S3_M_LATERALS):
+        num += int(rng.integers(2, 7))
+        ids.append(f"LAT-{num:03d}")
+    return ids
 
-    # Anchor the 2-day 5-minute capture cleanly across the South Australia April 2026 autumn DST transition
-    # (2026-04-04 12:00 UTC -> 2026-04-06 12:00 UTC spans SA's April 5 02:00-03:00 ACDT->ACST fold!)
-    base_utc = dt.datetime(2026, 4, 4, 12, 0, 0, tzinfo=UTC_TZ)
 
-    fieldnames = [
-        "rack_id", "substation_name", "interval_idx", "interval_timestamp", "dst_fold",
-        "soc_reading", "soc_unit", "rack_temp_c", "export_batch_id", "seq_16bit", "frame_status",
-    ]
-    rows: List[dict] = []
-    seq_cur = 9100
-    fold_dup_count = 0
+def _campaign_ts(hr_idx: int) -> Tuple[str, dt.datetime]:
+    camp = hr_idx // 120
+    off_h = hr_idx % 120
+    label, base = CAMPAIGN_BASES[camp]
+    return label, base + dt.timedelta(hours=off_h)
+
+
+def _write_neutral_ct_sqlite(world: dict, lateral_ids: List[str], out_path: str, rng: np.random.Generator) -> dict:
+    """Build substation_neutral_ct_2025_2027.sqlite with lateral_registry (NO phase labels), substation_neutral_ct, and patrol notes."""
+    if os.path.exists(out_path):
+        os.remove(out_path)
+    conn = sqlite3.connect(out_path)
+    cur = conn.cursor()
+
+    cur.execute("""
+        CREATE TABLE lateral_registry (
+            lateral_id TEXT PRIMARY KEY,
+            feeder_id TEXT NOT NULL,
+            substation_name TEXT NOT NULL,
+            zone_name TEXT NOT NULL,
+            customer_count INTEGER NOT NULL,
+            meter_model TEXT NOT NULL
+        )
+    """)
+    meter_models = ("EDMI-Mk7C", "Landis+Gyr-E350", "Secure-Sprint350", "Itron-ACE2000")
+    reg_rows = []
+    for idx, lid in enumerate(lateral_ids):
+        fm = FEEDER_META[idx % len(FEEDER_META)]
+        cust = int(rng.integers(24, 92))
+        mmod = meter_models[int(rng.integers(0, len(meter_models)))]
+        reg_rows.append((lid, fm[0], fm[1], fm[2], cust, mmod))
+    cur.executemany("INSERT INTO lateral_registry VALUES (?, ?, ?, ?, ?, ?)", reg_rows)
+
+    cur.execute("""
+        CREATE TABLE substation_neutral_ct (
+            reading_id TEXT NOT NULL,
+            campaign_hour_idx INTEGER NOT NULL,
+            season_label TEXT NOT NULL,
+            reading_timestamp TEXT NOT NULL,
+            neutral_current_val REAL NOT NULL,
+            current_unit TEXT NOT NULL,
+            substation_name TEXT NOT NULL,
+            export_batch_id TEXT NOT NULL,
+            seq_16bit INTEGER NOT NULL,
+            frame_status TEXT NOT NULL
+        )
+    """)
+
+    in_obs = world["s3"]["in_obs_hist"]
+    rows_to_insert: List[Tuple] = []
+    rid_num = 30400
+    seq_cur = 2210
+    superseded_pairs = 0
     diag_count = 0
 
-    for i, soc_arr in enumerate(rack_socs):
-        rid = rack_ids[i]
-        canon_sub = sub_names[i % len(sub_names)]
-        aliases = SUB_ALIASES_RAW[canon_sub]
-        temp_cur = float(rng.normal(25.8, 1.4))
-        for k in range(len(soc_arr)):
-            ts_utc = base_utc + dt.timedelta(minutes=5 * k)
-            ts_str, fold_bit = _fmt_mixed_ts(ts_utc, rng, millis=False)
-            soc_val = float(soc_arr[k])
-            if float(rng.random()) < 0.24:
-                s_val, s_unit = round(soc_val * 100.0, 4), "PCT"
-            else:
-                s_val, s_unit = round(soc_val, 6), "FRAC"
-            sub_raw = aliases[int(rng.integers(0, len(aliases)))]
-            diurnal_target = 26.5 + 3.5 * math.sin(2.0 * math.pi * (k - 72) / 288.0)
-            temp_cur = 0.96 * temp_cur + 0.04 * diurnal_target + float(rng.normal(0.0, 0.18))
-            temp_c = round(temp_cur, 2)
-            seq_cur = (seq_cur + int(rng.integers(1, 5))) % 65536
-            rows.append({
-                "rack_id": rid,
-                "substation_name": sub_raw,
-                "interval_idx": k,
-                "interval_timestamp": ts_str,
-                "dst_fold": fold_bit,
-                "soc_reading": s_val,
-                "soc_unit": s_unit,
-                "rack_temp_c": temp_c,
-                "export_batch_id": "EXP-2026Q2-R2",
-                "seq_16bit": seq_cur,
-                "frame_status": "VALID",
-            })
+    for h_idx in range(len(in_obs)):
+        rid_num += int(rng.integers(2, 7))
+        rid = f"NCT-{rid_num:06d}"
+        s_label, ts_utc = _campaign_ts(h_idx)
+        qtr = ((ts_utc.month - 1) // 3) + 1
+        batch_r1 = f"EXP-2026Q{qtr}-R1"
+        batch_r2 = f"EXP-2026Q{qtr}-R2"
+        ts_str, _ = _fmt_mixed_ts(ts_utc, rng, millis=False)
+        val_a = float(in_obs[h_idx])
+        if float(rng.random()) < 0.22:
+            c_val, c_unit = round(val_a / 1000.0, 7), "kA"
+        else:
+            c_val, c_unit = round(val_a, 6), "A"
+        sub_raw = SUB_ALIASES_RAW["Mount Barker ZS"][int(rng.integers(0, 3))]
+        seq_cur = (seq_cur + int(rng.integers(1, 6))) % 65536
 
-            # Duplicate re-transmission in alternate local ACST/ACDT clock format during the SA April fold window
-            # (~240 duplicate fold frames: collapsed cleanly by guard; leaked as excess rows if guard removed!)
-            local_naive = ts_utc.astimezone(ADELAIDE_TZ).replace(tzinfo=None)
-            if local_naive.month == 4 and local_naive.day == 5 and local_naive.hour == 2 and (k % 3 == 0):
-                fold_dup_count += 1
-                alt_ts = ts_utc.strftime("%Y-%m-%dT%H:%M:%SZ") if "Z" not in ts_str else ts_utc.astimezone(ADELAIDE_TZ).strftime("%d/%m/%Y %H:%M:%S ") + (ts_utc.astimezone(ADELAIDE_TZ).tzname() or "ACST")
+        # ~20% amended -REV2 revisions (~95 pairs): collapsed cleanly onto canonical reading_id by guard,
+        # leaked silently as excess duplicate rows if 1-line guard is deleted!
+        if float(rng.random()) < 0.20:
+            superseded_pairs += 1
+            prelim = round(max(1.0, val_a * float(rng.uniform(0.70, 1.30))), 6)
+            rows_to_insert.append((rid, h_idx, s_label, ts_str, prelim, "A", sub_raw, batch_r1, seq_cur, "RECONCILED"))
+            seq_cur = (seq_cur + int(rng.integers(1, 5))) % 65536
+            rows_to_insert.append((f"{rid}-REV2", h_idx, s_label, ts_str, c_val, c_unit, sub_raw, batch_r2, seq_cur, "AMENDED"))
+        else:
+            rows_to_insert.append((rid, h_idx, s_label, ts_str, c_val, c_unit, sub_raw, batch_r1, seq_cur, "SETTLED"))
+
+        if float(rng.random()) < 0.08:
+            diag_count += 1
+            d_code = DIAG_CODES[int(rng.integers(0, len(DIAG_CODES)))]
+            seq_cur = (seq_cur + 1) % 65536
+            rows_to_insert.append((f"NCT-DIAG-{rid_num:06d}", h_idx, s_label, ts_str, round(float(rng.uniform(8.0, 195.0)), 4), "A", sub_raw, batch_r1, seq_cur, d_code))
+
+    perm = rng.permutation(len(rows_to_insert))
+    cur.executemany(
+        "INSERT INTO substation_neutral_ct VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        [rows_to_insert[i] for i in perm],
+    )
+
+    cur.execute("""
+        CREATE TABLE substation_patrol_notes (
+            patrol_id TEXT PRIMARY KEY,
+            substation_name TEXT NOT NULL,
+            patrol_date TEXT NOT NULL,
+            inspector TEXT NOT NULL,
+            note_text TEXT NOT NULL
+        )
+    """)
+    note_templates = [
+        "Visual thermal scan completed along 11kV air-break switch span; hardware clear.",
+        "Insulator wash scheduled ahead of peak wind corridor; clearance within spec.",
+        "Neutral earthing resistor cabinet seal replaced and earth-grid continuity verified nominal.",
+        "Padmount kiosk lock serviced and busbar torque inspection logged clear.",
+        "Pole-top fuse carrier aligned after routine line crew patrol; no defect logged.",
+        "Underground pit lid inspected for storm drainage runoff; dry on inspection.",
+    ]
+    patrol_rows = []
+    pid = 4100
+    for _ in range(132):
+        pid += int(rng.integers(2, 9))
+        s_pick = FEEDER_META[int(rng.integers(0, len(FEEDER_META)))][1]
+        day_off = int(rng.integers(15, 1085))
+        p_dt_obj = dt.date(2025, 1, 1) + dt.timedelta(days=day_off)
+        if p_dt_obj.month == 12 and p_dt_obj.day in (25, 26):
+            p_dt_obj += dt.timedelta(days=3)
+        p_dt = p_dt_obj.isoformat()
+        insp = CREW_NAMES[int(rng.integers(0, len(CREW_NAMES)))]
+        txt = note_templates[int(rng.integers(0, len(note_templates)))]
+        patrol_rows.append((f"PAT-{pid:05d}", s_pick, p_dt, insp, txt))
+    cur.executemany("INSERT INTO substation_patrol_notes VALUES (?, ?, ?, ?, ?)", patrol_rows)
+
+    conn.commit()
+    conn.execute("VACUUM")
+    conn.close()
+    return {"raw_rows": len(rows_to_insert), "staged_expected": len(in_obs), "superseded_pairs": superseded_pairs, "diag": diag_count}
+
+
+def _write_lateral_hist_csv(world: dict, lateral_ids: List[str], out_path: str, rng: np.random.Generator) -> dict:
+    """Build lateral_hourly_current_2025_2027.csv (Large Messy CSV #2, ~24,400 raw -> 23,040 staged)."""
+    I_hist = world["s3"]["I_lat_hist"]  # (480, 48)
+    fieldnames = [
+        "campaign_hour_idx", "lateral_id", "reading_timestamp",
+        "lateral_current_val", "current_unit", "export_batch_id", "seq_16bit", "frame_status",
+    ]
+    rows: List[dict] = []
+    seq_cur = 7400
+    dup_count = 0
+    diag_count = 0
+
+    for h_idx in range(I_hist.shape[0]):
+        _, ts_utc = _campaign_ts(h_idx)
+        qtr = ((ts_utc.month - 1) // 3) + 1
+        b_r1 = f"EXP-2026Q{qtr}-R1"
+        b_r2 = f"EXP-2026Q{qtr}-R2"
+        for m_idx, lid in enumerate(lateral_ids):
+            ts_str, _ = _fmt_mixed_ts(ts_utc, rng, millis=False)
+            val_a = float(I_hist[h_idx, m_idx])
+            if float(rng.random()) < 0.22:
+                c_val, c_unit = round(val_a * 1000.0, 3), "mA"
+            else:
+                c_val, c_unit = round(val_a, 6), "A"
+            seq_cur = (seq_cur + int(rng.integers(1, 5))) % 65536
+
+            if float(rng.random()) < 0.024:
+                dup_count += 1
                 rows.append({
-                    "rack_id": rid,
-                    "substation_name": sub_raw,
-                    "interval_idx": k,
-                    "interval_timestamp": alt_ts,
-                    "dst_fold": fold_bit,
-                    "soc_reading": round(soc_val, 6),
-                    "soc_unit": "FRAC",
-                    "rack_temp_c": temp_c,
-                    "export_batch_id": "EXP-2026Q2-R1",
+                    "campaign_hour_idx": h_idx,
+                    "lateral_id": lid,
+                    "reading_timestamp": ts_str,
+                    "lateral_current_val": round(val_a * float(rng.uniform(0.82, 1.18)), 6),
+                    "current_unit": "A",
+                    "export_batch_id": b_r1,
                     "seq_16bit": seq_cur,
-                    "frame_status": "OK",
+                    "frame_status": "RECONCILED",
+                })
+                seq_cur = (seq_cur + 1) % 65536
+                rows.append({
+                    "campaign_hour_idx": h_idx,
+                    "lateral_id": lid,
+                    "reading_timestamp": ts_str,
+                    "lateral_current_val": c_val,
+                    "current_unit": c_unit,
+                    "export_batch_id": b_r2,
+                    "seq_16bit": seq_cur,
+                    "frame_status": "VERIFIED",
+                })
+            else:
+                rows.append({
+                    "campaign_hour_idx": h_idx,
+                    "lateral_id": lid,
+                    "reading_timestamp": ts_str,
+                    "lateral_current_val": c_val,
+                    "current_unit": c_unit,
+                    "export_batch_id": b_r1,
+                    "seq_16bit": seq_cur,
+                    "frame_status": "SETTLED",
                 })
 
-            # ~3.6% diagnostic bench/loopback frames
             if float(rng.random()) < 0.036:
                 diag_count += 1
-                d_code = DIAG_CODES[int(rng.integers(0, len(DIAG_CODES)))]
                 rows.append({
-                    "rack_id": rid,
-                    "substation_name": sub_raw,
-                    "interval_idx": k,
-                    "interval_timestamp": ts_str,
-                    "dst_fold": fold_bit,
-                    "soc_reading": round(float(rng.uniform(0.05, 0.95)), 6),
-                    "soc_unit": "FRAC",
-                    "rack_temp_c": temp_c,
-                    "export_batch_id": "EXP-2026Q2-R2",
+                    "campaign_hour_idx": h_idx,
+                    "lateral_id": lid,
+                    "reading_timestamp": ts_str,
+                    "lateral_current_val": round(float(rng.uniform(-12.0, 68.0)), 4),
+                    "current_unit": "A",
+                    "export_batch_id": b_r1,
                     "seq_16bit": (seq_cur + 1) % 65536,
-                    "frame_status": d_code,
+                    "frame_status": DIAG_CODES[int(rng.integers(0, len(DIAG_CODES)))],
                 })
 
     with open(out_path, "w", encoding="utf-8", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=fieldnames, lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
-    return rack_ids, {"raw_rows": len(rows), "staged_expected": sum(len(s) for s in rack_socs), "fold_dups": fold_dup_count, "diag": diag_count}
+    return {"raw_rows": len(rows), "staged_expected": int(I_hist.size), "dups": dup_count, "diag": diag_count}
 
 
-def _write_bess_eis_csv(world: dict, rack_ids: List[str], out_path: str, rng: np.random.Generator) -> dict:
-    """Build bess_rack_impedance_tests_2025_2027.csv (144 staged annual EIS tests across 48 racks x 3 yrs, chronological IDs)."""
-    dr_mat = world["s3"]["rack_dr"]
+def _write_lateral_fy_csv(world: dict, lateral_ids: List[str], out_path: str, rng: np.random.Generator) -> dict:
+    """Build lateral_fy2028_2031_profiles.csv (~19,450 raw -> 18,432 staged) with 16-bit sequence rollover."""
+    I_fy = world["s3"]["I_lat_fy"]
     fieldnames = [
-        "test_id", "rack_id", "test_year", "test_timestamp",
-        "delta_r_val", "delta_r_unit", "ambient_temp_c", "export_batch_id", "seq_16bit", "frame_status",
-    ]
-    raw_events = []
-    for y_idx, yr in enumerate((2025, 2026, 2027)):
-        for i, rid in enumerate(rack_ids):
-            day_m = int(rng.integers(4, 24))
-            ts_utc = dt.datetime(yr, 11, day_m, int(rng.integers(1, 8)), int(rng.integers(0, 59)), 0, tzinfo=UTC_TZ)
-            ts_str, _ = _fmt_mixed_ts(ts_utc, rng, millis=False)
-            dr_val = float(dr_mat[i, y_idx])
-            if float(rng.random()) < 0.25:
-                val, unit = round(dr_val / 1000.0, 8), "Ohm"
-            else:
-                val, unit = round(dr_val, 6), "mOhm"
-            amb = round(float(rng.normal(23.0, 2.4)), 2)
-            has_diag = float(rng.random()) < 0.22
-            diag_val = round(float(rng.uniform(2.0, 45.0)), 4)
-            raw_events.append((yr, ts_utc, rid, ts_str, val, unit, amb, has_diag, diag_val))
-
-    raw_events.sort(key=lambda item: (item[0], item[1], item[2]))
-    rows: List[dict] = []
-    tid_num = 6100
-    seq_cur = 3100
-    diag_count = 0
-    for yr, _ts_utc, rid, ts_str, val, unit, amb, has_diag, diag_val in raw_events:
-        tid_num += int(rng.integers(2, 7))
-        tid = f"EIS-{yr}-{tid_num:05d}"
-        seq_cur = (seq_cur + int(rng.integers(1, 5))) % 65536
-        batch_id = f"EXP-{yr}Q4-R2"
-        rows.append({
-            "test_id": tid,
-            "rack_id": rid,
-            "test_year": yr,
-            "test_timestamp": ts_str,
-            "delta_r_val": val,
-            "delta_r_unit": unit,
-            "ambient_temp_c": amb,
-            "export_batch_id": batch_id,
-            "seq_16bit": seq_cur,
-            "frame_status": "VERIFIED",
-        })
-        if has_diag:
-            diag_count += 1
-            rows.append({
-                "test_id": f"{tid}-CAL",
-                "rack_id": rid,
-                "test_year": yr,
-                "test_timestamp": ts_str,
-                "delta_r_val": diag_val,
-                "delta_r_unit": "mOhm",
-                "ambient_temp_c": amb,
-                "export_batch_id": batch_id,
-                "seq_16bit": (seq_cur + 1) % 65536,
-                "frame_status": "METER_LAB_BENCH",
-            })
-
-    with open(out_path, "w", encoding="utf-8", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=fieldnames, lineterminator="\n")
-        w.writeheader()
-        w.writerows(rows)
-    return {"raw_rows": len(rows), "staged_expected": len(rack_ids) * 3, "diag": diag_count}
-
-
-def _write_fy_dispatch_csv(world: dict, out_path: str, rng: np.random.Generator) -> dict:
-    """Build bess_fy2028_2031_dispatch_profiles.csv (Large Messy CSV #2, ~24,500 raw -> 23,040 staged) with 16-bit sequence rollover."""
-    fy_socs = world["s3"]["fy_socs"]
-    fieldnames = [
-        "fiscal_year", "interval_idx", "interval_timestamp",
-        "fleet_soc_val", "soc_unit", "export_batch_id", "seq_16bit", "frame_status",
+        "fiscal_year", "profile_hour_idx", "lateral_id", "profile_timestamp",
+        "forecast_current_val", "current_unit", "export_batch_id", "seq_16bit", "frame_status",
     ]
     rows: List[dict] = []
-    # Start raw 16-bit sequence at 43200 so that partway through FY2031 (~22,336 rows later) it cleanly wraps past 65535 -> 0!
-    # With guard intact: unwrapped_seq climbs past 65536 smoothly -> exact 23,040 rows!
-    # With 1-line guard deleted: wrapped seq < 700 gets silently dropped by the high-water filter -> missing ~700 FY2031 rows!
-    seq_abs = 43200
+    # Start raw 16-bit sequence at 47800 so that partway through FY2031 (after 17,735 rows) it wraps past 65535 -> 0!
+    # With guard intact: unwrapped_seq climbs past 65536 cleanly -> exact 18,432 rows!
+    # With 1-line guard deleted: wrapped seq 0..696 gets silently dropped by high-water filter -> missing ~696 rows!
+    seq_abs = 47800
     diag_count = 0
 
-    base_starts = {
-        "FY2028": dt.datetime(2027, 7, 1, 0, 0, 0, tzinfo=UTC_TZ),
-        "FY2029": dt.datetime(2028, 7, 1, 0, 0, 0, tzinfo=UTC_TZ),
-        "FY2030": dt.datetime(2029, 7, 1, 0, 0, 0, tzinfo=UTC_TZ),
-        "FY2031": dt.datetime(2030, 7, 1, 0, 0, 0, tzinfo=UTC_TZ),
+    season_starts = {
+        "FY2028": (dt.datetime(2027, 7, 15, 0, 0, tzinfo=UTC_TZ), dt.datetime(2027, 10, 15, 0, 0, tzinfo=UTC_TZ), dt.datetime(2028, 1, 15, 0, 0, tzinfo=UTC_TZ), dt.datetime(2028, 4, 15, 0, 0, tzinfo=UTC_TZ)),
+        "FY2029": (dt.datetime(2028, 7, 15, 0, 0, tzinfo=UTC_TZ), dt.datetime(2028, 10, 15, 0, 0, tzinfo=UTC_TZ), dt.datetime(2029, 1, 15, 0, 0, tzinfo=UTC_TZ), dt.datetime(2029, 4, 15, 0, 0, tzinfo=UTC_TZ)),
+        "FY2030": (dt.datetime(2029, 7, 15, 0, 0, tzinfo=UTC_TZ), dt.datetime(2029, 10, 15, 0, 0, tzinfo=UTC_TZ), dt.datetime(2030, 1, 15, 0, 0, tzinfo=UTC_TZ), dt.datetime(2030, 4, 15, 0, 0, tzinfo=UTC_TZ)),
+        "FY2031": (dt.datetime(2030, 7, 15, 0, 0, tzinfo=UTC_TZ), dt.datetime(2030, 10, 15, 0, 0, tzinfo=UTC_TZ), dt.datetime(2031, 1, 15, 0, 0, tzinfo=UTC_TZ), dt.datetime(2031, 4, 15, 0, 0, tzinfo=UTC_TZ)),
     }
 
     for yr in core.YEARS:
-        arr = fy_socs[yr]
-        t0 = base_starts[yr]
-        for k in range(len(arr)):
-            seq_abs += 1
-            raw_seq = seq_abs % 65536
-            ts_utc = t0 + dt.timedelta(minutes=5 * k)
-            ts_str, _ = _fmt_mixed_ts(ts_utc, rng, millis=False)
-            val = float(arr[k])
-            if float(rng.random()) < 0.20:
-                s_val, s_unit = round(val * 100.0, 4), "PCT"
-            else:
-                s_val, s_unit = round(val, 6), "FRAC"
-            rows.append({
-                "fiscal_year": yr,
-                "interval_idx": k,
-                "interval_timestamp": ts_str,
-                "fleet_soc_val": s_val,
-                "soc_unit": s_unit,
-                "export_batch_id": "EXP-2028Q1-R1",
-                "seq_16bit": raw_seq,
-                "frame_status": "PLANNED_ACTIVE",
-            })
-            if float(rng.random()) < 0.055:
-                diag_count += 1
+        mat = I_fy[yr]  # (96, 48)
+        s_bases = season_starts[yr]
+        for h_idx in range(mat.shape[0]):
+            s_i = h_idx // 24
+            hod = h_idx % 24
+            ts_utc = s_bases[s_i] + dt.timedelta(hours=hod)
+            for m_idx, lid in enumerate(lateral_ids):
+                seq_abs += 1
+                raw_seq = seq_abs % 65536
+                ts_str, _ = _fmt_mixed_ts(ts_utc, rng, millis=False)
+                val_a = float(mat[h_idx, m_idx])
+                if float(rng.random()) < 0.20:
+                    c_val, c_unit = round(val_a * 1000.0, 3), "mA"
+                else:
+                    c_val, c_unit = round(val_a, 6), "A"
                 rows.append({
                     "fiscal_year": yr,
-                    "interval_idx": k,
-                    "interval_timestamp": ts_str,
-                    "fleet_soc_val": round(float(rng.uniform(0.10, 0.90)), 6),
-                    "soc_unit": "FRAC",
+                    "profile_hour_idx": h_idx,
+                    "lateral_id": lid,
+                    "profile_timestamp": ts_str,
+                    "forecast_current_val": c_val,
+                    "current_unit": c_unit,
                     "export_batch_id": "EXP-2028Q1-R1",
                     "seq_16bit": raw_seq,
-                    "frame_status": FY_DIAG_CODES[int(rng.integers(0, len(FY_DIAG_CODES)))],
+                    "frame_status": "PLANNED_ACTIVE",
                 })
+                if float(rng.random()) < 0.055:
+                    diag_count += 1
+                    rows.append({
+                        "fiscal_year": yr,
+                        "profile_hour_idx": h_idx,
+                        "lateral_id": lid,
+                        "profile_timestamp": ts_str,
+                        "forecast_current_val": round(float(rng.uniform(-15.0, 65.0)), 4),
+                        "current_unit": "A",
+                        "export_batch_id": "EXP-2028Q1-R1",
+                        "seq_16bit": raw_seq,
+                        "frame_status": FY_DIAG_CODES[int(rng.integers(0, len(FY_DIAG_CODES)))],
+                    })
 
     with open(out_path, "w", encoding="utf-8", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=fieldnames, lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
-    return {"raw_rows": len(rows), "staged_expected": sum(len(a) for a in fy_socs.values()), "diag": diag_count, "max_seq_abs": seq_abs}
+    return {"raw_rows": len(rows), "staged_expected": sum(int(m.size) for m in I_fy.values()), "diag": diag_count, "max_seq_abs": seq_abs}
 
 
 def _style_header(ws, row_idx: int, ncols: int, fill_hex: str = "102A43") -> None:
@@ -736,29 +771,29 @@ def _autosize(ws) -> None:
         ws.column_dimensions[col[0].column_letter].width = min(42, max(12, mx + 4))
 
 
-def _write_network_outlook_xlsx(out_path: str) -> None:
+def _write_network_outlook_xlsx(world: dict, out_path: str) -> None:
     """Build tvec_fy2028_2031_network_outlook.xlsx normalized via postprocess.normalize_ooxml."""
     wb = openpyxl.Workbook()
 
-    # Sheet 1: Fiscal_Sales_and_Cascades
+    # Sheet 1: Fiscal_Sales_and_Conductors
     ws1 = wb.active
-    ws1.title = "Fiscal_Sales_and_Cascades"
+    ws1.title = "Fiscal_Sales_and_Conductors"
     ws1["A1"] = "Torrens Valley Energy Co-operative Ltd -- FY2028-FY2031 Network Regulatory Outlook"
     ws1["A1"].font = Font(name="Calibri", size=12, bold=True, color="102A43")
     ws1["A2"] = "Prepared by Linda Palmer (Network Planning) | Schedule TVEC-ULR-2028 | As-of 2028-02-14"
     ws1["A2"].font = Font(name="Calibri", size=9.5, italic=True, color="486581")
 
-    headers1 = ["Fiscal_Year", "Gross_Metered_Sales_GWh", "Fixed_Core_Aux_Loss_GWh", "ULR_Reopener_Ceiling_Pct", "MV_Circuit_Length_Scale_Ly", "MV_Fault_Infeed_Ratio_Phiy"]
+    headers1 = ["Fiscal_Year", "Net_Billed_Sales_GWh", "Fixed_Core_Aux_Loss_GWh", "ULR_Reopener_Ceiling_Pct", "Diurnal_Mean_Load_Scale_Ly", "DER_Volatility_Scale_Kappay"]
     for c, h in enumerate(headers1, start=1):
         ws1.cell(4, c, h)
     _style_header(ws1, 4, len(headers1))
     for r_i, yr in enumerate(core.YEARS, start=5):
         ws1.cell(r_i, 1, yr)
-        ws1.cell(r_i, 2, core.E_GROSS_SALES_GWH[yr]).number_format = "#,##0.0"
+        ws1.cell(r_i, 2, core.E_BILLED_SALES_GWH[yr]).number_format = "#,##0.0"
         ws1.cell(r_i, 3, core.E_CORE_FIXED_GWH).number_format = "0.00"
         ws1.cell(r_i, 4, core.ULR_LINE_PCT).number_format = "0.00"
         ws1.cell(r_i, 5, core.S1_L_SCALE[yr]).number_format = "0.00"
-        ws1.cell(r_i, 6, core.S1_PHI[yr]).number_format = "0.00"
+        ws1.cell(r_i, 6, core.S1_KAPPA[yr]).number_format = "0.00"
     ws1.freeze_panes = "A5"
     _autosize(ws1)
 
@@ -766,7 +801,7 @@ def _write_network_outlook_xlsx(out_path: str) -> None:
     ws2 = wb.create_sheet("Harmonic_Eddy_Parameters")
     ws2["A1"] = "Dynamic Harmonic Eddy-Current Loss Parameters (Schedule Section 2.2)"
     ws2["A1"].font = Font(name="Calibri", size=11, bold=True, color="102A43")
-    headers2 = ["Fiscal_Year", "Inverter_Connected_Feeders", "Eddy_Loss_Coeff_W_per_A2hr2", "Inverter_Current_Factor_Gammay", "Hours_Per_Year"]
+    headers2 = ["Fiscal_Year", "Inverter_Connected_Feeders", "Eddy_Loss_Coeff_kW_per_A2hr2", "Inverter_Current_Factor_Gammay", "Hours_Per_Year"]
     for c, h in enumerate(headers2, start=1):
         ws2.cell(3, c, h)
     _style_header(ws2, 3, len(headers2))
@@ -779,33 +814,36 @@ def _write_network_outlook_xlsx(out_path: str) -> None:
     ws2.freeze_panes = "A4"
     _autosize(ws2)
 
-    # Sheet 3: BESS_Fleet_Parameters
-    ws3 = wb.create_sheet("BESS_Fleet_Parameters")
-    ws3["A1"] = "Community BESS Fleet Operating Outlook (Schedule Section 2.3)"
+    # Sheet 3: Neutral_Return_Parameters
+    ws3 = wb.create_sheet("Neutral_Return_Parameters")
+    ws3["A1"] = "Three-Phase Neutral-Return Conductor Loss Parameters (Schedule Section 2.3)"
     ws3["A1"].font = Font(name="Calibri", size=11, bold=True, color="102A43")
-    headers3 = ["Fiscal_Year", "Active_BESS_Racks", "Fleet_RMS_Current_A", "Fresh_Resistance_R0_mOhm", "Profile_Days_Filed", "Annualization_Multiplier"]
+    headers3 = ["Fiscal_Year", "Feeder_Zones", "Neutral_Return_Resistance_Ohm", "Aggregate_Neutral_Resistance_Ohm", "Representative_Forecast_Hours", "Hours_Per_Year"]
     for c, h in enumerate(headers3, start=1):
         ws3.cell(3, c, h)
     _style_header(ws3, 3, len(headers3))
+    agg_neut = float(core.N_FEEDERS * core.S3_R_NEUTRAL_ZONE_OHM)
     for r_i, yr in enumerate(core.YEARS, start=4):
         ws3.cell(r_i, 1, yr)
-        ws3.cell(r_i, 2, int(core.S3_N_RACKS_FY[yr])).number_format = "0"
-        ws3.cell(r_i, 3, core.S3_I_RMS_FY[yr]).number_format = "#,##0"
-        ws3.cell(r_i, 4, core.S3_R0_MOHM).number_format = "0.00"
-        ws3.cell(r_i, 5, 20).number_format = "0"
-        ws3.cell(r_i, 6, "=365/E" + str(r_i)).number_format = "0.00"
+        ws3.cell(r_i, 2, core.N_FEEDERS).number_format = "0"
+        ws3.cell(r_i, 3, core.S3_R_NEUTRAL_ZONE_OHM).number_format = "0.00"
+        ws3.cell(r_i, 4, agg_neut).number_format = "0.00"
+        ws3.cell(r_i, 5, core.S3_T_FY_HRS).number_format = "0"
+        ws3.cell(r_i, 6, 8760).number_format = "#,##0"
     ws3.freeze_panes = "A4"
     _autosize(ws3)
 
     # Sheet 4: Feeder_Asset_Register
     ws4 = wb.create_sheet("Feeder_Asset_Register")
-    headers4 = ["Feeder_ID", "Zone_Substation", "SA_Operating_Zone", "Circuit_km", "Nominal_kV"]
+    headers4 = ["Feeder_ID", "Zone_Substation", "SA_Operating_Zone", "Circuit_km", "Nominal_kV", "Effective_3Ph_Resistance_Ohm"]
     for c, h in enumerate(headers4, start=1):
         ws4.cell(1, c, h)
     _style_header(ws4, 1, len(headers4))
-    for r_i, fm in enumerate(FEEDER_META, start=2):
+    r_eff_fdr = world["s1"]["r_eff_fdr"]
+    for r_i, (fm, r_ohm) in enumerate(zip(FEEDER_META, r_eff_fdr), start=2):
         for c_i, v in enumerate(fm, start=1):
             ws4.cell(r_i, c_i, v)
+        ws4.cell(r_i, 6, float(r_ohm)).number_format = "0.000"
     ws4.freeze_panes = "A2"
     _autosize(ws4)
 
@@ -824,7 +862,7 @@ def _write_network_outlook_xlsx(out_path: str) -> None:
 
 def _write_distractors(rng: np.random.Generator, target_dir: str = TARGET_DIR) -> None:
     """Write 3 realistic unlabelled South Australian distribution distractors (never read by golden)."""
-    # 1. sa_relay_protection_calibration_2027.csv (chronological IDs matching test_date)
+    # 1. sa_relay_protection_calibration_2027.csv
     p1 = os.path.join(target_dir, "sa_relay_protection_calibration_2027.csv")
     relay_models = ("SEL-751A", "ABB-REF615", "GE-F650", "Siemens-7SJ82")
     rly_raw = []
@@ -832,7 +870,10 @@ def _write_distractors(rng: np.random.Generator, target_dir: str = TARGET_DIR) -
         sub = FEEDER_META[int(rng.integers(0, len(FEEDER_META)))][1]
         mod = relay_models[int(rng.integers(0, len(relay_models)))]
         d_off = int(rng.integers(3, 360))
-        t_dt = (dt.date(2027, 1, 1) + dt.timedelta(days=d_off)).isoformat()
+        t_dt_obj = dt.date(2027, 1, 1) + dt.timedelta(days=d_off)
+        if t_dt_obj.month == 12 and t_dt_obj.day in (25, 26):
+            t_dt_obj += dt.timedelta(days=3)
+        t_dt = t_dt_obj.isoformat()
         pickup = round(float(rng.uniform(210.0, 580.0)), 1)
         delay = round(float(rng.uniform(42.0, 310.0)), 1)
         pf = "PASS" if float(rng.random()) < 0.96 else "RECAL_PASS"
@@ -847,7 +888,7 @@ def _write_distractors(rng: np.random.Generator, target_dir: str = TARGET_DIR) -
             cid += int(rng.integers(1, 5))
             w.writerow([f"RLY-{cid:05d}", sub, mod, t_dt, pickup, delay, pf, tech])
 
-    # 2. co_op_battery_inverter_warranty_2027.csv (chronological IDs matching opened_date)
+    # 2. co_op_battery_inverter_warranty_2027.csv
     p2 = os.path.join(target_dir, "co_op_battery_inverter_warranty_2027.csv")
     oems = ("Sungrow-SC500", "SMA-SCS2500", "PowerElectronics-FP3", "Fronius-Tauro")
     disps = ("CLOSED_FIRMWARE", "PART_REPLACED", "NO_FAULT_FOUND", "VENDOR_CREDIT")
@@ -857,7 +898,10 @@ def _write_distractors(rng: np.random.Generator, target_dir: str = TARGET_DIR) -
         oem = oems[int(rng.integers(0, len(oems)))]
         fw = f"v{int(rng.integers(3, 6))}.{int(rng.integers(0, 14))}.{int(rng.integers(1, 9))}"
         d_off = int(rng.integers(2, 362))
-        o_dt = (dt.date(2027, 1, 1) + dt.timedelta(days=d_off)).isoformat()
+        o_dt_obj = dt.date(2027, 1, 1) + dt.timedelta(days=d_off)
+        if o_dt_obj.month == 12 and o_dt_obj.day in (25, 26):
+            o_dt_obj += dt.timedelta(days=3)
+        o_dt = o_dt_obj.isoformat()
         amt = round(float(rng.uniform(420.0, 14800.0)), 2)
         disp = disps[int(rng.integers(0, len(disps)))]
         wrt_raw.append((o_dt, sub, oem, fw, amt, disp))
@@ -919,26 +963,27 @@ def build_pack(seed: int = core.SEED, out_root: str = TASK_DIR) -> dict:
 
     world = core.simulate_world(seed)
     rng = np.random.default_rng(seed + 777)
+    lateral_ids = _make_lateral_ids(rng)
 
     # 1. Governing regulatory schedule PDF
     _write_governing_schedule_pdf(os.path.join(target_dir, "schedule_tvec_ulr_2028.pdf"))
 
-    # 2. ~1,457-line operational ETL script
+    # 2. ~1,480-line operational ETL script
     etl_lines = etl_template.write_etl_script(os.path.join(target_dir, "torrens_energy_balance_etl.py"))
 
-    # 3. SQLite MV feeder fault archive
-    s1_info = _write_mv_faults_sqlite(world, os.path.join(target_dir, "mv_fault_events_2025_2027.sqlite"), rng)
+    # 3. Large Messy CSV #1: 15-minute SCADA integrating-meter feeder current archive
+    s1_info = _write_feeder_15min_csv(world, os.path.join(target_dir, "mv_feeder_15min_current_2025_2027.csv"), rng)
 
     # 4. NDJSON irregular SCADA harmonic current polls
     s2_info = _write_harmonic_polls_ndjson(world, os.path.join(target_dir, "inverter_harmonic_current_polls_2025_2027.ndjson"), rng)
 
-    # 5-7. 5-minute NEM community BESS telemetry CSVs (two large messy CSVs > 24,000 rows + annual EIS CSV)
-    rack_ids, soc_info = _write_bess_soc_csv(world, os.path.join(target_dir, "bess_5min_soc_telemetry_2025_2027.csv"), rng)
-    eis_info = _write_bess_eis_csv(world, rack_ids, os.path.join(target_dir, "bess_rack_impedance_tests_2025_2027.csv"), rng)
-    fy_info = _write_fy_dispatch_csv(world, os.path.join(target_dir, "bess_fy2028_2031_dispatch_profiles.csv"), rng)
+    # 5-7. Unlabelled-phase 48-lateral CSVs (Large Messy CSV #2 + FY profiles) + SQLite neutral-bond CT DB
+    lat_h_info = _write_lateral_hist_csv(world, lateral_ids, os.path.join(target_dir, "lateral_hourly_current_2025_2027.csv"), rng)
+    nct_info = _write_neutral_ct_sqlite(world, lateral_ids, os.path.join(target_dir, "substation_neutral_ct_2025_2027.sqlite"), rng)
+    lat_fy_info = _write_lateral_fy_csv(world, lateral_ids, os.path.join(target_dir, "lateral_fy2028_2031_profiles.csv"), rng)
 
     # 8. Network regulatory outlook workbook
-    _write_network_outlook_xlsx(os.path.join(target_dir, "tvec_fy2028_2031_network_outlook.xlsx"))
+    _write_network_outlook_xlsx(world, os.path.join(target_dir, "tvec_fy2028_2031_network_outlook.xlsx"))
 
     # 9-11. Three unlabelled SA utility distractors
     _write_distractors(rng, target_dir=target_dir)
@@ -946,18 +991,18 @@ def build_pack(seed: int = core.SEED, out_root: str = TASK_DIR) -> dict:
     # Distinct per-file timestamps strictly before as_of (2028-02-14)
     fallback_mtimes = {
         "torrens_energy_balance_etl.py": dt.datetime(2028, 2, 8, 5, 14, 22, tzinfo=UTC_TZ),
-        "mv_fault_events_2025_2027.sqlite": dt.datetime(2028, 1, 22, 3, 41, 10, tzinfo=UTC_TZ),
+        "mv_feeder_15min_current_2025_2027.csv": dt.datetime(2028, 1, 22, 3, 41, 10, tzinfo=UTC_TZ),
         "inverter_harmonic_current_polls_2025_2027.ndjson": dt.datetime(2028, 1, 25, 4, 17, 36, tzinfo=UTC_TZ),
-        "bess_5min_soc_telemetry_2025_2027.csv": dt.datetime(2028, 1, 28, 2, 53, 44, tzinfo=UTC_TZ),
-        "bess_rack_impedance_tests_2025_2027.csv": dt.datetime(2028, 1, 29, 6, 12, 18, tzinfo=UTC_TZ),
-        "bess_fy2028_2031_dispatch_profiles.csv": dt.datetime(2028, 2, 7, 1, 39, 52, tzinfo=UTC_TZ),
+        "lateral_hourly_current_2025_2027.csv": dt.datetime(2028, 1, 28, 2, 53, 44, tzinfo=UTC_TZ),
+        "substation_neutral_ct_2025_2027.sqlite": dt.datetime(2028, 1, 29, 6, 12, 18, tzinfo=UTC_TZ),
+        "lateral_fy2028_2031_profiles.csv": dt.datetime(2028, 2, 7, 1, 39, 52, tzinfo=UTC_TZ),
         "sa_relay_protection_calibration_2027.csv": dt.datetime(2028, 1, 18, 4, 28, 6, tzinfo=UTC_TZ),
         "co_op_battery_inverter_warranty_2027.csv": dt.datetime(2028, 1, 19, 5, 5, 48, tzinfo=UTC_TZ),
     }
     postprocess.own_mtimes(target_dir, fallback_mtimes)
     postprocess.zip_folder(target_dir, target_zip, zone="Australia/Adelaide")
 
-    # Write metadata.json OUTSIDE target/ (source, pull_date, license, distractors, as_of, zero method/figure leaks)
+    # Write metadata.json OUTSIDE target/
     meta = {
         "task": "ag_task14",
         "organisation": ORG_NAME,
@@ -970,7 +1015,7 @@ def build_pack(seed: int = core.SEED, out_root: str = TASK_DIR) -> dict:
         ],
         "forward_files": [
             "tvec_fy2028_2031_network_outlook.xlsx",
-            "bess_fy2028_2031_dispatch_profiles.csv",
+            "lateral_fy2028_2031_profiles.csv",
             "sa_streetlighting_luminaire_schedule_2028.xlsx",
         ],
         "distractor_files": [
@@ -981,28 +1026,29 @@ def build_pack(seed: int = core.SEED, out_root: str = TASK_DIR) -> dict:
         "stated_inputs": {
             "ulr_ceiling_pct": 8.50,
             "e_core_fixed_gwh": 18.00,
-            "c_eddy_w_per_a2hr2": 0.0074,
-            "bess_fresh_r0_mohm": 3.5,
+            "c_eddy_kw_per_a2hr2": 0.0074,
+            "r_neutral_zone_ohm": 16.5,
             "n_feeders": 12,
+            "n_laterals": 48,
         },
         "field_terms": [
             "Unrecovered Distribution Loss Ratio",
             "Schedule TVEC-ULR-2028",
             "ACST",
             "ACDT",
-            "NEM",
-            "BESS",
-            "EIS",
             "SCADA",
+            "GIS",
+            "CT",
+            "Joule",
         ],
         "files": {
             "schedule_tvec_ulr_2028.pdf": {"source": "Internal regulatory filing schedule (synthetic)", "pull_date": "2028-02-10", "license": "CC-BY-4.0"},
             "torrens_energy_balance_etl.py": {"source": "Internal SCADA telemetry ETL codebase (synthetic)", "pull_date": "2028-02-08", "license": "CC-BY-4.0"},
-            "mv_fault_events_2025_2027.sqlite": {"source": "Simulated OMS/ADMS MV feeder fault database", "pull_date": "2028-01-22", "license": "CC-BY-4.0"},
+            "mv_feeder_15min_current_2025_2027.csv": {"source": "Simulated 15-minute MV feeder integrating-meter export", "pull_date": "2028-01-22", "license": "CC-BY-4.0"},
             "inverter_harmonic_current_polls_2025_2027.ndjson": {"source": "Simulated power-quality SCADA historian polls", "pull_date": "2028-01-25", "license": "CC-BY-4.0"},
-            "bess_5min_soc_telemetry_2025_2027.csv": {"source": "Simulated 5-minute NEM community BESS SoC export", "pull_date": "2028-01-28", "license": "CC-BY-4.0"},
-            "bess_rack_impedance_tests_2025_2027.csv": {"source": "Simulated annual BESS rack EIS test register", "pull_date": "2028-01-29", "license": "CC-BY-4.0"},
-            "bess_fy2028_2031_dispatch_profiles.csv": {"source": "Simulated FY2028-FY2031 NEM BESS dispatch schedule", "pull_date": "2028-02-07", "license": "CC-BY-4.0"},
+            "lateral_hourly_current_2025_2027.csv": {"source": "Simulated 48-lateral hourly branch current campaigns", "pull_date": "2028-01-28", "license": "CC-BY-4.0"},
+            "substation_neutral_ct_2025_2027.sqlite": {"source": "Simulated substation neutral-bond CT monitoring database", "pull_date": "2028-01-29", "license": "CC-BY-4.0"},
+            "lateral_fy2028_2031_profiles.csv": {"source": "Simulated FY2028-FY2031 48-lateral seasonal operating profiles", "pull_date": "2028-02-07", "license": "CC-BY-4.0"},
             "tvec_fy2028_2031_network_outlook.xlsx": {"source": "Simulated network planning regulatory outlook workbook", "pull_date": "2028-02-09", "license": "CC-BY-4.0"},
             "sa_relay_protection_calibration_2027.csv": {"source": "Simulated zone-substation relay calibration log", "pull_date": "2028-01-18", "license": "CC-BY-4.0"},
             "co_op_battery_inverter_warranty_2027.csv": {"source": "Simulated community BESS warranty register", "pull_date": "2028-01-19", "license": "CC-BY-4.0"},
@@ -1015,11 +1061,11 @@ def build_pack(seed: int = core.SEED, out_root: str = TASK_DIR) -> dict:
 
     return {
         "etl_lines": etl_lines,
-        "s1": s1_info,
-        "s2": s2_info,
-        "soc": soc_info,
-        "eis": eis_info,
-        "fy": fy_info,
+        "feeder_15min": s1_info,
+        "harmonic_polls": s2_info,
+        "lateral_hist": lat_h_info,
+        "neutral_ct": nct_info,
+        "lateral_fy": lat_fy_info,
         "files_count": len(os.listdir(target_dir)),
         "target_zip_bytes": os.path.getsize(target_zip),
     }
@@ -1027,4 +1073,4 @@ def build_pack(seed: int = core.SEED, out_root: str = TASK_DIR) -> dict:
 
 if __name__ == "__main__":
     summary = build_pack(core.SEED)
-    print("Built ag_task14 v3 pack:", json.dumps(summary, indent=2))
+    print("Built ag_task14 v4 pack:", json.dumps(summary, indent=2))

@@ -2,7 +2,7 @@
   "rubric": "v6",
   "steps": {
     "S1": {
-      "title": "MV feeder cascading fault energy loss (FY2028-FY2031)",
+      "title": "MV feeder conductor Joule heating loss (FY2028-FY2031)",
       "hard": true,
       "share": 25.0
     },
@@ -12,7 +12,7 @@
       "share": 25.0
     },
     "S3": {
-      "title": "Community BESS electrochemical ohmic loss (FY2028-FY2031)",
+      "title": "Three-phase neutral-return conductor loss (FY2028-FY2031)",
       "hard": true,
       "share": 25.0
     }
@@ -25,39 +25,39 @@
       "figure": "R1_staged_counts",
       "depends": [],
       "golden": {
-        "mv_fault_events": 7695,
+        "feeder_15min_current": 72000,
         "harmonic_polls": 8400,
-        "bess_soc_telemetry": 27648,
-        "bess_eis_tests": 144,
-        "bess_fy_dispatch": 23040
+        "lateral_hourly_current": 23040,
+        "substation_neutral_ct": 480,
+        "lateral_fy_profiles": 18432
       },
       "passes": {
         "quick": {
-          "mv_fault_events": 8192,
-          "harmonic_polls": 9032,
-          "bess_soc_telemetry": 29045,
-          "bess_eis_tests": 173,
-          "bess_fy_dispatch": 24238
+          "feeder_15min_current": 74451,
+          "harmonic_polls": 9044,
+          "lateral_hourly_current": 24451,
+          "substation_neutral_ct": 614,
+          "lateral_fy_profiles": 19471
         },
         "careful": {
-          "mv_fault_events": 7695,
+          "feeder_15min_current": 72000,
           "harmonic_polls": 8400,
-          "bess_soc_telemetry": 27648,
-          "bess_eis_tests": 144,
-          "bess_fy_dispatch": 23040
+          "lateral_hourly_current": 23040,
+          "substation_neutral_ct": 480,
+          "lateral_fy_profiles": 18432
         },
         "thorough": {
-          "mv_fault_events": 7695,
+          "feeder_15min_current": 72000,
           "harmonic_polls": 8400,
-          "bess_soc_telemetry": 27648,
-          "bess_eis_tests": 144,
-          "bess_fy_dispatch": 23040
+          "lateral_hourly_current": 23040,
+          "substation_neutral_ct": 480,
+          "lateral_fy_profiles": 18432
         }
       }
     },
     {
       "id": "R2",
-      "name": "MV fault Hawkes branching cascade",
+      "name": "MV feeder Vanmarcke OU conductor loss",
       "graded_as": "Step 1 result",
       "step": "S1",
       "figure": "R2_step1_table",
@@ -65,42 +65,42 @@
         "R1"
       ],
       "precedent": [
-        "L129"
+        "L08"
       ],
       "golden": {
-        "eta": 0.6277,
-        "ecascade_fy2029_gwh": 75.79,
-        "ecascade_fy2031_gwh": 101.68
+        "tau_ou_min": 9.98,
+        "econd_fy2029_gwh": 73.87,
+        "econd_fy2031_gwh": 106.88
       },
       "bands": {
-        "eta": [
-          0.605742,
-          0.649682
+        "tau_ou_min": [
+          9.479885,
+          10.487708
         ],
-        "ecascade_fy2029_gwh": [
-          73.139636,
-          78.445102
+        "econd_fy2029_gwh": [
+          71.28216,
+          76.452886
         ],
-        "ecascade_fy2031_gwh": [
-          98.117083,
-          105.234385
+        "econd_fy2031_gwh": [
+          103.13862,
+          110.620178
         ]
       },
       "passes": {
         "quick": {
-          "eta": 0.0,
-          "ecascade_fy2029_gwh": 43.84,
-          "ecascade_fy2031_gwh": 46.82
+          "tau_ou_min": 60.0,
+          "econd_fy2029_gwh": 26.87,
+          "econd_fy2031_gwh": 37.08
         },
         "careful": {
-          "eta": 0.0,
-          "ecascade_fy2029_gwh": 54.8,
-          "ecascade_fy2031_gwh": 61.8
+          "tau_ou_min": 15.0,
+          "econd_fy2029_gwh": 50.51,
+          "econd_fy2031_gwh": 72.19
         },
         "thorough": {
-          "eta": 0.6277,
-          "ecascade_fy2029_gwh": 75.79,
-          "ecascade_fy2031_gwh": 101.68
+          "tau_ou_min": 9.98,
+          "econd_fy2029_gwh": 73.87,
+          "econd_fy2031_gwh": 106.88
         }
       }
     },
@@ -114,48 +114,48 @@
         "R1"
       ],
       "precedent": [
-        "L26"
+        "L151"
       ],
       "golden": {
-        "slew_ms_a2hr2": 47819.5,
-        "eeddy_fy2030_gwh": 64.81,
-        "eeddy_fy2031_gwh": 66.79
+        "slew_ms_a2hr2": 47829.3,
+        "eeddy_fy2030_gwh": 64.83,
+        "eeddy_fy2031_gwh": 66.81
       },
       "bands": {
         "slew_ms_a2hr2": [
-          46145.862476,
-          49493.230739
+          46155.255625,
+          49503.305256
         ],
         "eeddy_fy2030_gwh": [
-          62.545735,
-          67.082732
+          62.558467,
+          67.096386
         ],
         "eeddy_fy2031_gwh": [
-          64.455419,
-          69.130942
+          64.468539,
+          69.145013
         ]
       },
       "passes": {
         "quick": {
-          "slew_ms_a2hr2": 508.7,
-          "eeddy_fy2030_gwh": 0.69,
-          "eeddy_fy2031_gwh": 0.71
+          "slew_ms_a2hr2": 519.5,
+          "eeddy_fy2030_gwh": 0.7,
+          "eeddy_fy2031_gwh": 0.73
         },
         "careful": {
-          "slew_ms_a2hr2": 1128.3,
-          "eeddy_fy2030_gwh": 1.53,
-          "eeddy_fy2031_gwh": 1.58
+          "slew_ms_a2hr2": 1110.9,
+          "eeddy_fy2030_gwh": 1.51,
+          "eeddy_fy2031_gwh": 1.55
         },
         "thorough": {
-          "slew_ms_a2hr2": 47819.5,
-          "eeddy_fy2030_gwh": 64.81,
-          "eeddy_fy2031_gwh": 66.79
+          "slew_ms_a2hr2": 47829.3,
+          "eeddy_fy2030_gwh": 64.83,
+          "eeddy_fy2031_gwh": 66.81
         }
       }
     },
     {
       "id": "R4",
-      "name": "Community BESS Rainflow fatigue loss",
+      "name": "Blind 3-phase phasor neutral-return loss",
       "graded_as": "Step 3 result",
       "step": "S3",
       "figure": "R4_step3_table",
@@ -163,42 +163,42 @@
         "R1"
       ],
       "precedent": [
-        "L01"
+        "L28"
       ],
       "golden": {
-        "delta_r_fy2031_mohm": 32.82,
-        "ebess_fy2030_gwh": 76.33,
-        "ebess_fy2031_gwh": 164.03
+        "mean_in2_fy2031_a2": 84050.0,
+        "eneutral_fy2029_gwh": 34.27,
+        "eneutral_fy2031_gwh": 145.78
       },
       "bands": {
-        "delta_r_fy2031_mohm": [
-          28.718517,
-          36.928575
+        "mean_in2_fy2031_a2": [
+          81107.879296,
+          86991.352405
         ],
-        "ebess_fy2030_gwh": [
-          68.694339,
-          83.959239
+        "eneutral_fy2029_gwh": [
+          33.07227,
+          35.471295
         ],
-        "ebess_fy2031_gwh": [
-          145.863159,
-          182.200981
+        "eneutral_fy2031_gwh": [
+          140.679994,
+          150.884761
         ]
       },
       "passes": {
         "quick": {
-          "delta_r_fy2031_mohm": 14.29,
-          "ebess_fy2030_gwh": 52.08,
-          "ebess_fy2031_gwh": 94.51
+          "mean_in2_fy2031_a2": 6872.0,
+          "eneutral_fy2029_gwh": 8.16,
+          "eneutral_fy2031_gwh": 11.92
         },
         "careful": {
-          "delta_r_fy2031_mohm": 8.46,
-          "ebess_fy2030_gwh": 39.69,
-          "ebess_fy2031_gwh": 66.82
+          "mean_in2_fy2031_a2": 7329.0,
+          "eneutral_fy2029_gwh": 9.45,
+          "eneutral_fy2031_gwh": 12.71
         },
         "thorough": {
-          "delta_r_fy2031_mohm": 32.82,
-          "ebess_fy2030_gwh": 76.33,
-          "ebess_fy2031_gwh": 164.03
+          "mean_in2_fy2031_a2": 84050.0,
+          "eneutral_fy2029_gwh": 34.27,
+          "eneutral_fy2031_gwh": 145.78
         }
       }
     },
@@ -225,7 +225,7 @@
   ],
   "hints": [
     {
-      "sentence": "MV feeder faults follow a self-exciting Hawkes branching cascade scaling through 1/(1 - eta * phi_y)",
+      "sentence": "15-minute SCADA integrating-meter block averages attenuate instantaneous Ornstein-Uhlenbeck current variance by the Vanmarcke factor gamma(Delta/tau)",
       "rescues": [
         "R2"
       ]
@@ -237,7 +237,7 @@
       ]
     },
     {
-      "sentence": "Community BESS impedance growth follows a super-linear power law of ASTM E1049 Rainflow closed hysteresis loops",
+      "sentence": "Unlabelled 48-lateral currents combine as 120-degree complex phasors into substation neutral-CT I_N^2 requiring continuous rank-2 matrix sensing",
       "rescues": [
         "R4"
       ]
@@ -245,12 +245,12 @@
   ],
   "routes": [
     {
-      "name": "Golden (Hawkes MLE + Lomb-Scargle + ASTM E1049 Rainflow)",
+      "name": "Golden (Vanmarcke OU MLE + Lomb-Scargle + Rank-2 3-Phase Sensing)",
       "answer": "FY2029",
       "golden": true
     },
     {
-      "name": "Drop S1 (Linear MV fault scaling)",
+      "name": "Drop S1 (Direct 15-min interval squaring)",
       "answer": "FY2030"
     },
     {
@@ -258,8 +258,8 @@
       "answer": "FY2031"
     },
     {
-      "name": "Drop S3 (Daily max-min BESS DoD)",
-      "answer": "FY2030"
+      "name": "Drop S3 (Diagonal I_m + I_m^2 OLS)",
+      "answer": "NO_REOPENER"
     },
     {
       "name": "Rigorous standard (all three standard shortcuts)",
@@ -275,11 +275,11 @@
     "judgments": [
       {
         "id": "J1",
-        "name": "Self-exciting Hawkes branching pole 1/(1 - eta * phi_y)",
+        "name": "Continuous-time Vanmarcke OU boxcar deconvolution of 15-min integrating meters",
         "kind": "stump",
         "step": "S1",
         "precedent": [
-          "L129"
+          "L08"
         ],
         "dropped": {
           "answer": "FY2030",
@@ -300,7 +300,7 @@
         "kind": "stump",
         "step": "S2",
         "precedent": [
-          "L26"
+          "L151"
         ],
         "dropped": {
           "answer": "FY2031",
@@ -317,14 +317,14 @@
       },
       {
         "id": "J3",
-        "name": "ASTM E1049 Rainflow closed-loop hysteresis BESS fatigue",
+        "name": "Blind rank-2 complex 3-phase phasor matrix sensing from scalar neutral CT",
         "kind": "stump",
         "step": "S3",
         "precedent": [
-          "L01"
+          "L28"
         ],
         "dropped": {
-          "answer": "FY2030",
+          "answer": "NO_REOPENER",
           "results_moved": [
             "R4"
           ]
@@ -344,80 +344,80 @@
     "golden_side": "above",
     "golden_family": [
       {
-        "name": "Golden (Exp Hawkes + LS-OLS + 4-pt RF NLS)",
-        "value": 8.9576
+        "name": "Golden (OU ARMA(1,1) MLE + LS-OLS + BM 3-Phase)",
+        "value": 9.0201
       },
       {
-        "name": "Double-Exp Hawkes + Huber LS + RF Log-Log",
-        "value": 9.0015
+        "name": "Whittle OU + Huber LS + Amplitude Wirtinger",
+        "value": 9.0191
       },
       {
-        "name": "EM Branching + CLEAN + RF Huber",
-        "value": 8.9474
+        "name": "Lag-1 MoM OU + CLEAN + Huber Amplitude",
+        "value": 9.0073
       },
       {
-        "name": "Feeder-FE Hawkes + Hann NUDFT + 3-pt RF",
-        "value": 8.8773
+        "name": "Lag-2/Lag-1 OU + Hann NUDFT + Unit-Reg BM",
+        "value": 8.9704
       },
       {
-        "name": "MAP Hawkes + Joint NLS + 3-pt RF Log-Log",
-        "value": 8.8433
+        "name": "Multi-Scale Vanmarcke NLS + Joint NLS + Continuous BM",
+        "value": 8.9969
       },
       {
-        "name": "Stationary Hawkes + 2-yr LS + 2-yr RF",
-        "value": 8.945
+        "name": "Per-Feeder OU + 2-yr LS + 360h Split BM",
+        "value": 9.0095
       }
     ],
     "shortcuts": [
       {
-        "name": "Drop S1 (Linear fault-infeed scaling)",
-        "value": 7.7698
+        "name": "Drop S1 (Direct 15-min interval squaring)",
+        "value": 7.8754
       },
       {
         "name": "Drop S2 (30-min cubic-spline eddy derivative)",
-        "value": 6.7328
+        "value": 6.9209
       },
       {
-        "name": "Drop S3 (Daily max-min BESS DoD)",
-        "value": 8.3932
+        "name": "Drop S3 (Diagonal I_m + I_m^2 OLS)",
+        "value": 7.8027
       },
       {
         "name": "Rigorous standard (all three shortcuts)",
-        "value": 5.011
+        "value": 4.4145
       },
       {
-        "name": "Hurried quick (constant faults + 1-hr FFT + EFC)",
-        "value": 4.6408
+        "name": "Hurried quick (60m rollup + 1-hr FFT + proportional sum I^2)",
+        "value": 3.034
       },
       {
-        "name": "One-fact partial (1-gen burst + short-gap FD + local TP)",
-        "value": 5.2345
+        "name": "One-fact partial (15m/30m linear + short-gap FD + deg-2 CV Ridge)",
+        "value": 5.9838
       }
     ],
     "perturbations": [
       {
-        "input": "Step 1 eta lower defensible bound (-1.5x spread)",
-        "value": 8.9548
+        "input": "Step 1 Vanmarcke OU lower variant bound",
+        "value": 8.9742
       },
       {
-        "input": "Step 1 eta upper defensible bound (+1.5x spread)",
-        "value": 9.0403
+        "input": "Step 1 Vanmarcke OU upper variant bound",
+        "value": 9.0201
       },
       {
         "input": "Step 2 slew rate lower variant bound",
-        "value": 8.938
+        "value": 9.0136
       },
       {
         "input": "Step 2 slew rate upper variant bound",
-        "value": 8.9576
+        "value": 9.0201
       },
       {
-        "input": "Step 3 BESS fatigue lower variant bound",
-        "value": 8.8461
+        "input": "Step 3 neutral-return lower variant bound",
+        "value": 9.0172
       },
       {
-        "input": "Step 3 BESS fatigue upper variant bound",
-        "value": 8.9647
+        "input": "Step 3 neutral-return upper variant bound",
+        "value": 9.0201
       }
     ]
   }

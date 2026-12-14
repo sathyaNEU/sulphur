@@ -10,7 +10,7 @@
   ],
   "forward_files": [
     "tvec_fy2028_2031_network_outlook.xlsx",
-    "bess_fy2028_2031_dispatch_profiles.csv",
+    "lateral_fy2028_2031_profiles.csv",
     "sa_streetlighting_luminaire_schedule_2028.xlsx"
   ],
   "distractor_files": [
@@ -21,19 +21,20 @@
   "stated_inputs": {
     "ulr_ceiling_pct": 8.5,
     "e_core_fixed_gwh": 18.0,
-    "c_eddy_w_per_a2hr2": 0.0074,
-    "bess_fresh_r0_mohm": 3.5,
-    "n_feeders": 12
+    "c_eddy_kw_per_a2hr2": 0.0074,
+    "r_neutral_zone_ohm": 16.5,
+    "n_feeders": 12,
+    "n_laterals": 48
   },
   "field_terms": [
     "Unrecovered Distribution Loss Ratio",
     "Schedule TVEC-ULR-2028",
     "ACST",
     "ACDT",
-    "NEM",
-    "BESS",
-    "EIS",
-    "SCADA"
+    "SCADA",
+    "GIS",
+    "CT",
+    "Joule"
   ],
   "files": {
     "schedule_tvec_ulr_2028.pdf": {
@@ -46,8 +47,8 @@
       "pull_date": "2028-02-08",
       "license": "CC-BY-4.0"
     },
-    "mv_fault_events_2025_2027.sqlite": {
-      "source": "Simulated OMS/ADMS MV feeder fault database",
+    "mv_feeder_15min_current_2025_2027.csv": {
+      "source": "Simulated 15-minute MV feeder integrating-meter export",
       "pull_date": "2028-01-22",
       "license": "CC-BY-4.0"
     },
@@ -56,18 +57,18 @@
       "pull_date": "2028-01-25",
       "license": "CC-BY-4.0"
     },
-    "bess_5min_soc_telemetry_2025_2027.csv": {
-      "source": "Simulated 5-minute NEM community BESS SoC export",
+    "lateral_hourly_current_2025_2027.csv": {
+      "source": "Simulated 48-lateral hourly branch current campaigns",
       "pull_date": "2028-01-28",
       "license": "CC-BY-4.0"
     },
-    "bess_rack_impedance_tests_2025_2027.csv": {
-      "source": "Simulated annual BESS rack EIS test register",
+    "substation_neutral_ct_2025_2027.sqlite": {
+      "source": "Simulated substation neutral-bond CT monitoring database",
       "pull_date": "2028-01-29",
       "license": "CC-BY-4.0"
     },
-    "bess_fy2028_2031_dispatch_profiles.csv": {
-      "source": "Simulated FY2028-FY2031 NEM BESS dispatch schedule",
+    "lateral_fy2028_2031_profiles.csv": {
+      "source": "Simulated FY2028-FY2031 48-lateral seasonal operating profiles",
       "pull_date": "2028-02-07",
       "license": "CC-BY-4.0"
     },

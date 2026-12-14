@@ -1,6 +1,6 @@
 {
   "task": "ag_task14",
-  "architecture": "v3",
+  "architecture": "v4",
   "domain": "energy-systems-utilities",
   "subdomain": "distribution-losses-energy-balance",
   "objective": "etl",
@@ -8,65 +8,60 @@
   "stage": 5,
   "stage_name": "READY",
   "updated": "2026-12-13",
-  "resume": "Stage 5 READY: await author voice rewrite of prompt.txt (if desired), upload target.zip + prompt.txt to platform, save platform response(s) into ag_task14/runs/, and run /triage-runs.",
+  "resume": "Stage 5 READY for ag_task14 v4 (level 5 core, 134/134 checks, 8/8 verify, byte-identical rebuild, 0 FAIL/0 WARN containers, template 0 BLOCK/0 WARN, Pass 2 leak-reader NO LEAK, Pass 2 determinism-judge DETERMINISTIC with 0 mismatches and 0 unpinned forks). Ready to upload target.zip and prompt.txt to platform for v4 run.",
   "card_registered": true,
   "core_pass_level": 5,
   "prompt_rewritten": false,
   "artifacts": {
     "target_zip": {
       "path": "ag_task14/target.zip",
-      "bytes": 1517823,
-      "md5": "445c3f0982bdd09c7e1574edcb8fc2bb",
+      "bytes": 2442851,
+      "md5": "02eac1a2d6403048060e46a0f41027eb",
       "files": 11
     },
     "golden_zip": {
       "path": "ag_task14/golden.zip",
-      "bytes": 744685,
-      "md5": "d19eeed30e8965fb037eca534ec02e1c",
+      "bytes": 735059,
+      "md5": "e51d5604bc96b6838eff76239345a750",
       "files": 3
     },
     "prompt_md5": "3b355abc53741927ebf2bef327ab1caf",
-    "submission_md5": "e0fe50f7c59393ee84851a733f049c04"
+    "submission_md5": "b0f54e60b740fe276bc7728184be1229"
   },
   "audits": {
-    "gates_free": {
+    "free_gates": {
       "precut": "PASS",
-      "effort": "PASS (29/29, level 5, careful=10.0, thorough=100.0)",
-      "tells": "PASS (0 tells)",
+      "effort": "PASS",
+      "tells": "PASS",
       "voice": "PASS",
-      "leak_mechanical": "REVIEW (0 LEAK, 6 benign REVIEW flags)",
-      "figures": "PASS (182/182)",
+      "figures": "PASS",
       "stump": "PASS",
       "steps": "PASS",
       "containers": "PASS (0 FAIL, 0 WARN)",
       "surface": "PASS",
-      "template": "PASS (0 BLOCK, 0 WARN; nearest approved 2/6)",
-      "checks": "PASS (118/118, 0/216 Cartesian flips, 4/4 silent 1-line ETL guard failures)",
-      "verify": "PASS (8/8 independent bundle-only verification)",
-      "rebuild": "PASS (byte-identical target.zip and golden.zip)",
-      "heart_note": "ban.pairing against task22 (v14) is expected because the user explicitly assigned energy-systems-utilities / etl sequentially across ag_task13 and ag_task14; subdomain is disjoint (distribution-losses-energy-balance vs grid-reliability-outage-analysis) and all 3 v3 mechanisms have 0 prior corpus hits."
+      "template": "PASS (0 BLOCK, 0 WARN)",
+      "checks": "PASS (134/134)",
+      "verify": "PASS (8/8)",
+      "rebuild": "PASS (byte-identical)",
+      "cut": "PASS",
+      "heart": "INFO (only expected ban.pairing vs task22 v14 from explicit user assignment energy-systems-utilities/etl)"
     },
-    "leak_reader": {
-      "pass": 2,
-      "verdict": "NO LEAK",
-      "review_flags_harmless": 6,
+    "leak_check": {
+      "mechanical": "REVIEW (0 LEAK, 5 benign REVIEW)",
+      "solver_eye_pass1": "NO LEAK",
+      "solver_eye_pass2": "NO LEAK (all 5 REVIEW flags ruled harmless; c_eddy kW unit, cached 198, Adelaide ambient_temp_c phase, patrol/holiday dates verified clean)",
       "report": "ag_task14/leak_check_report.md"
     },
     "determinism_judge": {
-      "pass": 2,
-      "verdict": "DETERMINISTIC",
-      "correctness": "correct",
-      "figures_checked": 44,
-      "numeric_mismatches": 0,
-      "decision_reproduces": true,
-      "unpinned_forks": "none",
-      "giveaways": "none",
-      "fork_battery_rows": 28,
-      "post_pass2_fix": "Applied the exact prose-only shortcut wording fix in submission.md (by phi_y -> by L_y * phi_y, plus analytic spline derivative, dt <= 0.50 hr finite differences, and 1.0/0.5 rainflow weights) with zero changes to prompt.txt, target.zip, or any computed figure.",
-      "reports": [
-        "ag_task14/determinism_check_report.md",
-        "ag_task14/determinism_check_report_pass2.md"
-      ]
+      "pass1_verdict": "NOT_DETERMINISTIC (3 surgical fixes: c_eddy W->kW unit consistency + cached 198.0, 2x Whittle NLL factor, Rule 5 seed 144101 + tau unit equivalence)",
+      "pass1_report": "ag_task14/determinism_check_report_v4.md",
+      "pass2_verdict": "DETERMINISTIC",
+      "pass2_disposition": "APPROVE / READY",
+      "mismatches": 0,
+      "unpinned_forks": 0,
+      "giveaways": 0,
+      "must_fix": [],
+      "pass2_report": "ag_task14/determinism_check_report_v4_pass2.md"
     }
   },
   "runs": {
@@ -80,7 +75,15 @@
           "runs/v2_run1.md"
         ],
         "date": "2026-12-13",
-        "reason": "v2 Response 1 landed exact P1+P2 call and solved all 3 steps unprompted (100/100; logged reflexes R202 Dawid-Skene EM, R203 direct ADMS-bay subtraction, R204 log-log power-law drift); re-rooted to v3 in fresh world, non-repeating multi_period_trajectory_or_timing topology, and 3 100% virgin mechanisms."
+        "reason": "v2 Response 1 landed exact P1+P2 call and solved all 3 steps unprompted (100/100; logged reflexes R202 Dawid-Skene EM, R203 direct ADMS-bay subtraction, R204 log-log power-law drift); re-rooted to v3."
+      },
+      {
+        "architecture": "v3",
+        "files": [
+          "runs/v3_run1.md"
+        ],
+        "date": "2026-12-13",
+        "reason": "v3 Response 1 missed the call (OFF_CALL FY2031 vs golden FY2029) because Step 2 (sub_nyquist_aliasing_lomb_scargle_eddy_loss, logged as L151) stumped it completely (0/25, 82.26 vs 47,819.5 A^2/hr^2, -99.83%), but solved Step 1 (Hawkes MLE cued by Schedule formula, logged as R209) and Step 3 (ASTM E1049 Rainflow via PyPI rainflow, logged as R210) for 60.0/100 projected (> 50 bar) -> REDESIGN to v4 retaining undefeated Step 2 and upgrading Steps 1 & 3 to continuous-time Vanmarcke OU 15-min boxcar deconvolution and blind rank-2 complex 3-phase phasor matrix sensing."
       }
     ],
     "history": [
@@ -98,9 +101,27 @@
           "R204"
         ],
         "route": "REDESIGN",
-        "lesson": "All 3 v2 steps collapsed unprompted: 4-binary Dawid-Skene EM (R202), direct ADMS-minus-bay subtraction (R203), and clean bivariate log-log power-law drift (R204). Complete re-root to v3 with fresh South Australian co-operative world, multi_period_trajectory_or_timing / timing_or_schedule_choice (shape 17, timeline), SQLite+NDJSON+CSV+XLSX+PDF+PY pack, and 3 100% virgin mechanisms (hawkes_branching_cascade_amplification, sub_nyquist_aliasing_lomb_scargle_eddy_loss, rainflow_hysteresis_cycle_fatigue)."
+        "lesson": "All 3 v2 steps collapsed unprompted: 4-binary Dawid-Skene EM (R202), direct ADMS-minus-bay subtraction (R203), and clean bivariate log-log power-law drift (R204). Complete re-root to v3."
+      },
+      {
+        "date": "2026-12-13",
+        "architecture": "v3",
+        "single_response": true,
+        "run1_call": "FY2031 (OFF_CALL vs golden FY2029)",
+        "run1_score_projected": 60.0,
+        "counterfactual": 60.0,
+        "hard_steps_missed": "1 of 3",
+        "stump_wins_logged": [
+          "L151"
+        ],
+        "reflexes_logged": [
+          "R209",
+          "R210"
+        ],
+        "route": "REDESIGN",
+        "lesson": "Step 2 (sub_nyquist_aliasing_lomb_scargle_eddy_loss, L151) won 0/25 (OFF_CALL FY2031), proving non-standard telemetry-acquisition inverse operators defeat frontier models; Step 1 (Hawkes MLE cued by Schedule mu_0/(1-eta), R209) and Step 3 (ASTM E1049 Rainflow via PyPI rainflow, R210) solved cleanly. Upgraded to v4 retaining undefeated Step 2 and replacing Steps 1 & 3 with Vanmarcke OU 15-min boxcar deconvolution and blind rank-2 complex 3-phase phasor matrix sensing with zero parametric model equations in Schedule TVEC-ULR-2028."
       }
     ]
   },
-  "notes": "ag_task14 v3 READY: Torrens Valley Energy Co-operative Ltd (South Australia, AUD) FY2028-FY2031 statutory 8.50% Unrecovered Distribution Loss Ratio reopener trigger year (FY2029, ULR = 8.96% vs FY2028 6.78%). 1,458-line stdlib ETL with 1-line epoch barrier guard inducing 4 silent multi-stream failures if removed."
+  "notes": "ag_task14 v4 READY: Torrens Valley Energy Co-operative Ltd (South Australia, AUD) FY2028-FY2031 statutory 8.50% Unrecovered Distribution Loss Ratio reopener trigger year (FY2029, ULR = 9.02% vs FY2028 7.46%). 3 disjoint telemetry-acquisition inverse stumps (Vanmarcke OU 15-min boxcar deconvolution, sub-Nyquist irregular-poll Lomb-Scargle eddy loss, blind rank-2 complex 3-phase phasor matrix sensing) with zero parametric formulas in Schedule TVEC-ULR-2028 and 1,479-line stdlib ETL containing a 1-line epoch barrier guard whose removal exits 0 silently while inducing 4 silent multi-stream failures."
 }

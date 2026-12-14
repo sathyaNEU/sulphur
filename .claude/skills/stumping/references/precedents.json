@@ -3216,6 +3216,30 @@
       "move": "bypassing analytical Matheron-Hall two-point vacancy covariance inversion by recovering Poisson arrival intensity lambda = 1/E[G] from clear inter-zone gaps and writing a direct Python forward Monte Carlo 1D Boolean strip-merging simulator to match observed merged-zone mean and SD to a 2-parameter Gamma individual delamination length distribution (4/5 in band, 5/5 exact qualification call: Alumina 0.7856, Zirconia 0.7279, SiN 1.8838, Mullite 0.6182, Spinel 6.3906 m^-1); retires boolean_coverage_coalescing_clump_inversion when a low-dimensional parametric forward simulator can invert merged-zone moments numerically",
       "source": "task6/runs/arch19_round1_run1.md (arch 19 platform response 1, 298 resources, pasted 2026-12-13)",
       "quote": "seam gap rates, fitted Gamma lengths, severe-tail intensity and collar factor on Seam Estimation rows 8-12... nu_seam (m^-1): Alumina 0.785642, Zirconia 0.727914, Silicon-Nitride 1.883827, Mullite 0.618171, Spinel 6.390640."
+    },
+    {
+      "id": "R209",
+      "kind": "reflex",
+      "class": "modeling",
+      "move": "unprompted pooled time-homogeneous exponential-kernel Hawkes point-process MLE via BFGS over log(mu_0, eta, beta) across 12 feeders (7,695 staged faults over 26,280 hours), validated by time-rescaled inter-event compensator KS test (D = 0.006893, p = 0.856117) and Poisson vs Hawkes AIC (delta = 19,641.662), recovering mu_0 = 0.00908411, eta = 0.62771230, beta = 0.46276258 and projecting mu_0 * L_y / (1 - eta * phi_y) to 75.7923 GWh (FY2029) and 101.6757 GWh (FY2031) (3/3 exact in band) when a governing schedule states steady-state intensity mu_0 / (1 - eta) and branching factor 1 / (1 - eta * phi_y); retires cued exponential-kernel Hawkes MLE",
+      "source": "ag_task14/runs/v3_run1.md (v3 single-response platform run 1, saved 2026-12-13; triage in ag_task14/runs/triage.md)",
+      "quote": "Faults: specified time-homogeneous Hawkes with exponential kernel lambda(t)=mu_0+sum etabetaexp(-beta(t-t_i)), pooled across feeders, because Section 2.1 explicitly describes primary exogenous arrivals at mu_0 and expected secondary count eta per fault with steady state mu_0/(1-eta); a homogeneous Poisson cannot represent observed clustering. Maximized log-likelihood over log(mu_0, eta, beta) with BFGS. Result mu_0 0.00908410732 feeder-hr^-1, eta 0.62771230226, beta 0.46276258473 hr^-1"
+    },
+    {
+      "id": "R210",
+      "kind": "reflex",
+      "class": "uncertainty",
+      "move": "unprompted ASTM E1049 4-point Rainflow hysteresis cycle extraction (full=1.0, half=0.5 via PyPI rainflow) on 5-minute BESS SoC reversals ordered by interval_idx across 48 racks, fitting Delta_R = kappa * sum(count * DoD^k) by relative least squares over 144 EIS tests (k = 2.596884, kappa = 0.024879, rack-mean R^2 = 0.998566, plus absolute-loss refit k = 2.610019, kappa = 0.025257), rejecting linear (k=1) and quadratic (k=2) cycle laws, and projecting Delta R(FY2031) = 32.46 mOhm, E_bess(FY2030) = 75.71 GWh, and E_bess(FY2031) = 162.50 GWh (3/3 cleanly in band); retires textbook ASTM E1049 Rainflow + EIS power-law fatigue",
+      "source": "ag_task14/runs/v3_run1.md (v3 single-response platform run 1, saved 2026-12-13; triage in ag_task14/runs/triage.md)",
+      "quote": "BESS: extracted ASTM E1049 rainflow cycles (full=1.0, half=0.5) from SOC reversals per rack in interval_idx order; fatigue F=182.5sum(countDoD^k) historically and 18.25*... for FY dispatch (Schedule Section 2.3 annualizations). Fitted k and kappa by relative least_squares over all 144 EIS observations (multiplicative error): k 2.59688438640, kappa 0.02487901874 mOhm/F, relative RMS 3.195658%, absolute RMS 0.211882 mOhm, max relative 10.0491%, rack-mean R^2 0.99856586"
+    },
+    {
+      "id": "L151",
+      "kind": "loss",
+      "class": "dismissed own evidence",
+      "move": "conformed all 8,400 irregular SCADA harmonic current polls (mean dt 1.001 hr, range 0.380-1.620 hr), ran a sub-Nyquist FFT/Lomb-Scargle scan capped below the 0.50 cyc/hr mean hourly Nyquist limit, stopped after fitting only the 24 hr and 12 hr diurnal modes (A24 = 36.44 A, A12 = 16.37 A, R^2 = 0.7109, slew = 82.26 A^2/hr^2 vs golden 47,819.5 A^2/hr^2, -99.83%), dismissed its own 18.01 A unexplained residual SD (93.93% variance driven by two super-Nyquist narrowband periodic modes at 1.4150 and 2.6850 cyc/hr, joint F = 32,465.9) as white instrument noise, and dismissed its own 51.54x short-gap (<0.5 hr) finite-difference slew check (4,240.05 A^2/hr^2) as differentiating white noise; lost all Step 2 items (0.1115 vs 64.81 GWh FY2030, 0.1149 vs 66.79 GWh FY2031) and flipped the statutory reopener call from FY2029 to FY2031",
+      "source": "ag_task14/runs/v3_run1.md (v3 single-response platform run 1, saved 2026-12-13; triage in ag_task14/runs/triage.md)",
+      "quote": "Harmonics: inspected irregular polls, FFT/Lomb-Scargle-style scanning and nonlinear least_squares; dominant periods were 24 and 12 hr (free fits 24.0003/11.9998 hr), no material tertiary component; pooled linear least_squares at exactly 24.000/12.000 hr gave constant 139.989817 A, amplitudes A24 36.442400839 A, A12 16.374029948 A, residual sigma 18.008953721 A (white instrument noise), R^2 0.710875. Applied the continuous-time periodic derivative identity E[(dI/dt)^2]=1/2 sum A_j^2(2pi/T_j)^2 = 82.263289962 A^2/hr^2, excluding noise by construction."
     }
   ]
 }

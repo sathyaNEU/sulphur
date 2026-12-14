@@ -11,7 +11,7 @@ Torrens Valley Energy Co-operative Ltd -- Operational Telemetry Conformation Pip
 =====================================================================================
 
 Module:      torrens_energy_balance_etl.py
-Version:     3.8.1
+Version:     4.0.0
 Maintainer:  Jim Andrade, SCADA and Telemetry Data Engineering (Adelaide Operations)
 Effective:   2028-02-08
 Compliance:  Schedule TVEC-ULR-2028 Section 1.2 (Telemetry Conformation and Staging)
@@ -21,16 +21,16 @@ Purpose
 Conforms heterogeneous operational distribution archives exported from Torrens Valley
 Energy Co-operative Ltd field historians into canonical UTC engineering tables:
 
-  1. Medium-voltage distribution fault database (SQLite 3):
-       mv_fault_events_2025_2027.sqlite -> staged_mv_fault_events.csv
+  1. Medium-voltage 15-minute integrating-meter feeder current archive (CSV):
+       mv_feeder_15min_current_2025_2027.csv -> staged_feeder_15min_current.csv
   2. Irregular feeder power-quality harmonic current polls (NDJSON):
        inverter_harmonic_current_polls_2025_2027.ndjson -> staged_harmonic_polls.csv
-  3. Community BESS 5-minute NEM State-of-Charge telemetry (CSV):
-       bess_5min_soc_telemetry_2025_2027.csv -> staged_bess_soc_telemetry.csv
-  4. Community BESS annual EIS internal-resistance bench tests (CSV):
-       bess_rack_impedance_tests_2025_2027.csv -> staged_bess_eis_tests.csv
-  5. FY2028-FY2031 5-minute NEM fleet dispatch profiles (CSV):
-       bess_fy2028_2031_dispatch_profiles.csv -> staged_bess_fy_dispatch.csv
+  3. Unlabelled-phase single-phase lateral hourly current archive (CSV):
+       lateral_hourly_current_2025_2027.csv -> staged_lateral_hourly_current.csv
+  4. Zone substation neutral-bond CT monitoring database (SQLite 3):
+       substation_neutral_ct_2025_2027.sqlite -> staged_substation_neutral_ct.csv
+  5. FY2028-FY2031 48-lateral hourly forecast operating profiles (CSV):
+       lateral_fy2028_2031_profiles.csv -> staged_lateral_fy_profiles.csv
 
 Standard Library Only
 ---------------------
@@ -63,7 +63,7 @@ from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Seque
 from zoneinfo import ZoneInfo
 
 PIPELINE_NAME = "torrens_energy_balance_etl"
-PIPELINE_VERSION = "3.8.1"
+PIPELINE_VERSION = "4.0.0"
 OPERATING_TZ_NAME = "Australia/Adelaide"
 OPERATING_TZ = ZoneInfo(OPERATING_TZ_NAME)
 UTC_TZ = dt.timezone.utc
@@ -595,9 +595,9 @@ class StreamWatermarkCoordinator:
         """
         # 1. Strip historian revision and local fold suffixes to collapse replays on the canonical key
         canonical_key = self._batch_ranker.strip_revision_suffix(raw_key)
-        if stream_name == "bess_soc_telemetry":
-            rack_prefix = canonical_key.split("|")[0]
-            canonical_key = f"{rack_prefix}|{AdelaideDstClockRealigner.format_utc(payload_ts_utc)}"
+        if stream_name == "feeder_15min_current":
+            fdr_prefix = canonical_key.split("|")[0]
+            canonical_key = f"{fdr_prefix}|{AdelaideDstClockRealigner.format_utc(payload_ts_utc)}"
 
         # 2. Unwrap 16-bit RTU sequence counter on the stream channel before precedence scoring
         channel_id = f"{stream_name}:{batch_rank.raw_label}"
@@ -639,8 +639,8 @@ class StreamWatermarkCoordinator:
             metrics.stale_backfills_rejected += 1
             return False
 
-        # Monotonic high-water sequence filter for continuous dispatch schedule exports
-        if stream_name == "bess_fy_dispatch":
+        # Monotonic high-water sequence filter for continuous forward lateral profile exports
+        if stream_name == "lateral_fy_profiles":
             eff_seq = rank_tuple[4]
             prev_hw = self._high_water_seq.get(stream_name, -1)
             if eff_seq < prev_hw and (prev_hw - eff_seq) > MODBUS_ROLLOVER_HIGH // 2:
@@ -672,11 +672,11 @@ class StreamWatermarkCoordinator:
 
 
 # =============================================================================
-# 6. FORMAT-SPECIFIC EXTRACTORS (SQLITE, NDJSON, CSV)
+# 6. FORMAT-SPECIFIC EXTRACTORS (CSV, NDJSON, SQLITE)
 # =============================================================================
 
-class SqliteFaultExtractor:
-    """Extracts and conforms second-level MV feeder fault archives from SQLite 3."""
+class CsvFeederCurrentExtractor:
+    """Extracts and conforms 15-minute SCADA integrating-register feeder current CSV exports."""
 
     def __init__(
         self,
@@ -690,69 +690,64 @@ class SqliteFaultExtractor:
         self._quarantine = quarantine
         self._watermarks = watermarks
 
-    def extract(self, db_path: pathlib.Path) -> Tuple[List[Dict[str, Any]], StreamMetrics]:
-        metrics = StreamMetrics("mv_fault_events", db_path.name)
-        conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
-        conn.row_factory = sqlite3.Row
-        try:
-            cur = conn.cursor()
-            feeder_zones: Dict[str, str] = {}
-            for row in cur.execute("SELECT feeder_id, zone_name FROM feeder_registry"):
-                feeder_zones[str(row["feeder_id"]).strip()] = SubstationAliasResolver.canonical_zone(str(row["zone_name"]))
-
-            query = """
-                SELECT event_id, feeder_id, event_timestamp, energy_loss_val, energy_unit,
-                       protection_stage, export_batch_id, seq_16bit, frame_status
-                FROM mv_fault_events
-                ORDER BY rowid ASC
-            """
-            for row_idx, row in enumerate(cur.execute(query), start=1):
+    def extract(self, csv_path: pathlib.Path) -> Tuple[List[Dict[str, Any]], StreamMetrics]:
+        metrics = StreamMetrics("feeder_15min_current", csv_path.name)
+        with csv_path.open("r", encoding="utf-8", newline="") as fh:
+            reader = csv.DictReader(fh)
+            for row_idx, row in enumerate(reader, start=1):
                 metrics.raw_rows += 1
-                raw_ev_id = str(row["event_id"] or "").strip()
-                status = str(row["frame_status"] or "").strip().upper()
+                feeder_id = (row.get("feeder_id") or "").strip()
+                status = (row.get("frame_status") or "").strip().upper()
+                raw_ts = (row.get("interval_end_timestamp") or "").strip()
+                fold_tok = (row.get("dst_fold") or "").strip()
+                raw_key = f"{feeder_id}|{raw_ts}~F{fold_tok or '0'}"
                 if self._quarantine.is_diagnostic(status):
                     metrics.quarantined_diagnostic += 1
-                    self._quarantine.record("mv_fault_events", row_idx, "diagnostic_frame", raw_ev_id, status)
+                    self._quarantine.record("feeder_15min_current", row_idx, "diagnostic_frame", raw_key, status)
                     continue
                 if status not in VALID_STATUS_CODES:
                     metrics.quarantined_malformed += 1
-                    self._quarantine.record("mv_fault_events", row_idx, "invalid_status", raw_ev_id, status)
+                    self._quarantine.record("feeder_15min_current", row_idx, "invalid_status", raw_key, status)
                     continue
 
                 try:
-                    utc_dt, fold_bit, realigned = self._realigner.parse_to_utc(str(row["event_timestamp"]))
-                    energy_mwh, converted = self._units.conform_energy_mwh(row["energy_loss_val"], str(row["energy_unit"]))
-                    raw_seq = int(row["seq_16bit"])
-                except (ValueError, TypeError):
+                    utc_dt, fold_bit, realigned = self._realigner.parse_to_utc(
+                        raw_ts, explicit_fold=int(fold_tok) if fold_tok != "" else None
+                    )
+                    current_a, converted = self._units.conform_current_amps(
+                        row.get("avg_current_reading"), str(row.get("current_unit", "A"))
+                    )
+                    interval_idx = int(row["interval_idx"])
+                    amb_temp = float(row.get("ambient_temp_c", 22.0))
+                    raw_seq = int(row.get("seq_16bit", 0))
+                except (ValueError, TypeError, KeyError):
                     metrics.quarantined_malformed += 1
-                    self._quarantine.record("mv_fault_events", row_idx, "parse_error", raw_ev_id, status)
+                    self._quarantine.record("feeder_15min_current", row_idx, "parse_error", raw_key, status)
                     continue
 
                 if realigned:
                     metrics.dst_fold_realigned += 1
                 if converted:
                     metrics.unit_conversions += 1
-                if energy_mwh <= 0.0 or energy_mwh > 250.0 or utc_dt > AS_OF_CUTOFF_UTC:
+                if abs(current_a) > 1500.0 or utc_dt > AS_OF_CUTOFF_UTC:
                     metrics.quarantined_range += 1
-                    self._quarantine.record("mv_fault_events", row_idx, "range_violation", raw_ev_id, status)
+                    self._quarantine.record("feeder_15min_current", row_idx, "range_violation", raw_key, status)
                     continue
 
-                feeder_id = str(row["feeder_id"]).strip()
-                canon_ev_id = ExportBatchRanker.strip_revision_suffix(raw_ev_id)
                 payload = {
-                    "event_id": canon_ev_id,
                     "feeder_id": feeder_id,
-                    "zone_name": feeder_zones.get(feeder_id, "Adelaide Hills"),
-                    "event_ts_utc": AdelaideDstClockRealigner.format_utc(utc_dt, include_millis=True),
-                    "event_hour_since_2025": round(NemSettlementCalendar.hours_since_2025(utc_dt), 6),
-                    "fault_energy_mwh": round(energy_mwh, 6),
-                    "protection_stage": str(row["protection_stage"] or "STAGE_1").strip(),
-                    "export_batch_id": str(row["export_batch_id"]).strip(),
+                    "substation_name": SubstationAliasResolver.canonical_substation(row.get("substation_name", "")),
+                    "zone_name": SubstationAliasResolver.canonical_zone(row.get("zone_name", "")),
+                    "interval_idx": interval_idx,
+                    "interval_ts_utc": AdelaideDstClockRealigner.format_utc(utc_dt),
+                    "avg_current_amps": round(current_a, 6),
+                    "ambient_temp_c": round(amb_temp, 2),
+                    "export_batch_id": (row.get("export_batch_id") or "").strip(),
                     "unwrapped_seq": raw_seq,
                 }
                 self._watermarks.admit_record(
-                    "mv_fault_events",
-                    raw_ev_id,
+                    "feeder_15min_current",
+                    raw_key,
                     payload["export_batch_id"],
                     raw_seq,
                     fold_bit,
@@ -761,17 +756,15 @@ class SqliteFaultExtractor:
                     payload,
                     metrics,
                 )
-        finally:
-            conn.close()
 
         staged = self._watermarks.finalized_rows(
-            "mv_fault_events",
-            sort_key=lambda r: (r["feeder_id"], r["event_hour_since_2025"], r["event_id"]),
+            "feeder_15min_current",
+            sort_key=lambda r: (r["feeder_id"], r["interval_idx"], r["interval_ts_utc"]),
         )
         metrics.staged_rows = len(staged)
-        metrics.sequence_rollovers_unwrapped = self._watermarks._seq_unwrapper.total_rollovers_for_prefix("mv_fault_events:")
+        metrics.sequence_rollovers_unwrapped = self._watermarks._seq_unwrapper.total_rollovers_for_prefix("feeder_15min_current:")
         if staged:
-            ts_list = [r["event_ts_utc"] for r in staged]
+            ts_list = [r["interval_ts_utc"] for r in staged]
             metrics.min_ts_utc = min(ts_list)
             metrics.max_ts_utc = max(ts_list)
         return staged, metrics
@@ -879,8 +872,8 @@ class NdjsonHarmonicExtractor:
         return staged, metrics
 
 
-class CsvBessTelemetryExtractor:
-    """Extracts and conforms 5-minute NEM community BESS telemetry, EIS tests, and FY dispatch CSVs."""
+class SqliteNeutralCtExtractor:
+    """Extracts and conforms synchronized substation neutral-bond CT readings from SQLite 3."""
 
     def __init__(
         self,
@@ -894,60 +887,156 @@ class CsvBessTelemetryExtractor:
         self._quarantine = quarantine
         self._watermarks = watermarks
 
-    def extract_soc_telemetry(self, csv_path: pathlib.Path) -> Tuple[List[Dict[str, Any]], StreamMetrics]:
-        metrics = StreamMetrics("bess_soc_telemetry", csv_path.name)
-        with csv_path.open("r", encoding="utf-8", newline="") as fh:
-            reader = csv.DictReader(fh)
-            for row_idx, row in enumerate(reader, start=1):
+    def extract(self, db_path: pathlib.Path) -> Tuple[List[Dict[str, Any]], StreamMetrics]:
+        metrics = StreamMetrics("substation_neutral_ct", db_path.name)
+        conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
+        conn.row_factory = sqlite3.Row
+        try:
+            cur = conn.cursor()
+            query = """
+                SELECT reading_id, campaign_hour_idx, season_label, reading_timestamp,
+                       neutral_current_val, current_unit, substation_name,
+                       export_batch_id, seq_16bit, frame_status
+                FROM substation_neutral_ct
+                ORDER BY rowid ASC
+            """
+            for row_idx, row in enumerate(cur.execute(query), start=1):
                 metrics.raw_rows += 1
-                rack_id = (row.get("rack_id") or "").strip()
-                status = (row.get("frame_status") or "").strip().upper()
-                raw_ts = (row.get("interval_timestamp") or "").strip()
-                fold_tok = (row.get("dst_fold") or "").strip()
-                raw_key = f"{rack_id}|{raw_ts}~F{fold_tok or '0'}"
+                raw_rid = str(row["reading_id"] or "").strip()
+                status = str(row["frame_status"] or "").strip().upper()
                 if self._quarantine.is_diagnostic(status):
                     metrics.quarantined_diagnostic += 1
-                    self._quarantine.record("bess_soc_telemetry", row_idx, "diagnostic_frame", raw_key, status)
+                    self._quarantine.record("substation_neutral_ct", row_idx, "diagnostic_frame", raw_rid, status)
                     continue
                 if status not in VALID_STATUS_CODES:
                     metrics.quarantined_malformed += 1
-                    self._quarantine.record("bess_soc_telemetry", row_idx, "invalid_status", raw_key, status)
+                    self._quarantine.record("substation_neutral_ct", row_idx, "invalid_status", raw_rid, status)
                     continue
 
                 try:
-                    utc_dt, fold_bit, realigned = self._realigner.parse_to_utc(
-                        raw_ts, explicit_fold=int(fold_tok) if fold_tok != "" else None
+                    utc_dt, fold_bit, realigned = self._realigner.parse_to_utc(str(row["reading_timestamp"]))
+                    in_amps, converted = self._units.conform_current_amps(
+                        row["neutral_current_val"], str(row["current_unit"])
                     )
-                    soc_frac, converted = self._units.conform_soc_fraction(row.get("soc_reading"), str(row.get("soc_unit", "FRAC")))
-                    interval_idx = int(row["interval_idx"])
-                    rack_temp = float(row.get("rack_temp_c", 26.0))
-                    raw_seq = int(row.get("seq_16bit", 0))
-                except (ValueError, TypeError, KeyError):
+                    hr_idx = int(row["campaign_hour_idx"])
+                    raw_seq = int(row["seq_16bit"])
+                except (ValueError, TypeError):
                     metrics.quarantined_malformed += 1
-                    self._quarantine.record("bess_soc_telemetry", row_idx, "parse_error", raw_key, status)
+                    self._quarantine.record("substation_neutral_ct", row_idx, "parse_error", raw_rid, status)
                     continue
 
                 if realigned:
                     metrics.dst_fold_realigned += 1
                 if converted:
                     metrics.unit_conversions += 1
-                if soc_frac < 0.0 or soc_frac > 1.0 or utc_dt > AS_OF_CUTOFF_UTC:
+                if in_amps < 0.0 or in_amps > 2000.0 or utc_dt > AS_OF_CUTOFF_UTC:
                     metrics.quarantined_range += 1
-                    self._quarantine.record("bess_soc_telemetry", row_idx, "range_violation", raw_key, status)
+                    self._quarantine.record("substation_neutral_ct", row_idx, "range_violation", raw_rid, status)
+                    continue
+
+                canon_rid = ExportBatchRanker.strip_revision_suffix(raw_rid)
+                payload = {
+                    "reading_id": canon_rid,
+                    "campaign_hour_idx": hr_idx,
+                    "season_label": str(row["season_label"] or "").strip(),
+                    "reading_ts_utc": AdelaideDstClockRealigner.format_utc(utc_dt),
+                    "neutral_current_amps": round(in_amps, 6),
+                    "substation_name": SubstationAliasResolver.canonical_substation(str(row["substation_name"] or "")),
+                    "export_batch_id": str(row["export_batch_id"] or "").strip(),
+                    "unwrapped_seq": raw_seq,
+                }
+                self._watermarks.admit_record(
+                    "substation_neutral_ct",
+                    raw_rid,
+                    payload["export_batch_id"],
+                    raw_seq,
+                    fold_bit,
+                    utc_dt,
+                    row_idx,
+                    payload,
+                    metrics,
+                )
+        finally:
+            conn.close()
+
+        staged = self._watermarks.finalized_rows(
+            "substation_neutral_ct",
+            sort_key=lambda r: (r["campaign_hour_idx"], r["reading_id"]),
+        )
+        metrics.staged_rows = len(staged)
+        metrics.sequence_rollovers_unwrapped = self._watermarks._seq_unwrapper.total_rollovers_for_prefix("substation_neutral_ct:")
+        if staged:
+            ts_list = [r["reading_ts_utc"] for r in staged]
+            metrics.min_ts_utc = min(ts_list)
+            metrics.max_ts_utc = max(ts_list)
+        return staged, metrics
+
+
+class CsvLateralTelemetryExtractor:
+    """Extracts and conforms 48-lateral historical hourly currents and FY2028-FY2031 forecast profiles."""
+
+    def __init__(
+        self,
+        realigner: AdelaideDstClockRealigner,
+        units: UnitConformationEngine,
+        quarantine: DiagnosticFrameQuarantine,
+        watermarks: StreamWatermarkCoordinator,
+    ) -> None:
+        self._realigner = realigner
+        self._units = units
+        self._quarantine = quarantine
+        self._watermarks = watermarks
+
+    def extract_historical_laterals(self, csv_path: pathlib.Path) -> Tuple[List[Dict[str, Any]], StreamMetrics]:
+        metrics = StreamMetrics("lateral_hourly_current", csv_path.name)
+        with csv_path.open("r", encoding="utf-8", newline="") as fh:
+            reader = csv.DictReader(fh)
+            for row_idx, row in enumerate(reader, start=1):
+                metrics.raw_rows += 1
+                lat_id = (row.get("lateral_id") or "").strip()
+                hr_str = (row.get("campaign_hour_idx") or "").strip()
+                status = (row.get("frame_status") or "").strip().upper()
+                raw_key = f"{lat_id}|{hr_str}"
+                if self._quarantine.is_diagnostic(status):
+                    metrics.quarantined_diagnostic += 1
+                    self._quarantine.record("lateral_hourly_current", row_idx, "diagnostic_frame", raw_key, status)
+                    continue
+                if status not in VALID_STATUS_CODES:
+                    metrics.quarantined_malformed += 1
+                    self._quarantine.record("lateral_hourly_current", row_idx, "invalid_status", raw_key, status)
+                    continue
+
+                try:
+                    utc_dt, fold_bit, realigned = self._realigner.parse_to_utc(str(row.get("reading_timestamp", "")))
+                    cur_a, converted = self._units.conform_current_amps(
+                        row.get("lateral_current_val"), str(row.get("current_unit", "A"))
+                    )
+                    hr_idx = int(hr_str)
+                    raw_seq = int(row.get("seq_16bit", 0))
+                except (ValueError, TypeError, KeyError):
+                    metrics.quarantined_malformed += 1
+                    self._quarantine.record("lateral_hourly_current", row_idx, "parse_error", raw_key, status)
+                    continue
+
+                if realigned:
+                    metrics.dst_fold_realigned += 1
+                if converted:
+                    metrics.unit_conversions += 1
+                if abs(cur_a) > 500.0 or utc_dt > AS_OF_CUTOFF_UTC:
+                    metrics.quarantined_range += 1
+                    self._quarantine.record("lateral_hourly_current", row_idx, "range_violation", raw_key, status)
                     continue
 
                 payload = {
-                    "rack_id": rack_id,
-                    "substation_name": SubstationAliasResolver.canonical_substation(row.get("substation_name", "")),
-                    "interval_idx": interval_idx,
-                    "interval_ts_utc": AdelaideDstClockRealigner.format_utc(utc_dt),
-                    "soc_frac": round(soc_frac, 6),
-                    "rack_temp_c": round(rack_temp, 2),
+                    "campaign_hour_idx": hr_idx,
+                    "lateral_id": lat_id,
+                    "reading_ts_utc": AdelaideDstClockRealigner.format_utc(utc_dt),
+                    "current_amps": round(cur_a, 6),
                     "export_batch_id": (row.get("export_batch_id") or "").strip(),
                     "unwrapped_seq": raw_seq,
                 }
                 self._watermarks.admit_record(
-                    "bess_soc_telemetry",
+                    "lateral_hourly_current",
                     raw_key,
                     payload["export_batch_id"],
                     raw_seq,
@@ -959,137 +1048,69 @@ class CsvBessTelemetryExtractor:
                 )
 
         staged = self._watermarks.finalized_rows(
-            "bess_soc_telemetry",
-            sort_key=lambda r: (r["rack_id"], r["interval_idx"], r["interval_ts_utc"]),
+            "lateral_hourly_current",
+            sort_key=lambda r: (r["campaign_hour_idx"], r["lateral_id"]),
         )
         metrics.staged_rows = len(staged)
-        metrics.sequence_rollovers_unwrapped = self._watermarks._seq_unwrapper.total_rollovers_for_prefix("bess_soc_telemetry:")
+        metrics.sequence_rollovers_unwrapped = self._watermarks._seq_unwrapper.total_rollovers_for_prefix("lateral_hourly_current:")
         if staged:
-            ts_list = [r["interval_ts_utc"] for r in staged]
+            ts_list = [r["reading_ts_utc"] for r in staged]
             metrics.min_ts_utc = min(ts_list)
             metrics.max_ts_utc = max(ts_list)
         return staged, metrics
 
-    def extract_eis_tests(self, csv_path: pathlib.Path) -> Tuple[List[Dict[str, Any]], StreamMetrics]:
-        metrics = StreamMetrics("bess_eis_tests", csv_path.name)
-        with csv_path.open("r", encoding="utf-8", newline="") as fh:
-            reader = csv.DictReader(fh)
-            for row_idx, row in enumerate(reader, start=1):
-                metrics.raw_rows += 1
-                raw_tid = (row.get("test_id") or "").strip()
-                status = (row.get("frame_status") or "").strip().upper()
-                if self._quarantine.is_diagnostic(status):
-                    metrics.quarantined_diagnostic += 1
-                    self._quarantine.record("bess_eis_tests", row_idx, "diagnostic_frame", raw_tid, status)
-                    continue
-                if status not in VALID_STATUS_CODES:
-                    metrics.quarantined_malformed += 1
-                    self._quarantine.record("bess_eis_tests", row_idx, "invalid_status", raw_tid, status)
-                    continue
-
-                try:
-                    utc_dt, fold_bit, realigned = self._realigner.parse_to_utc(str(row.get("test_timestamp", "")))
-                    dr_mohm, converted = self._units.conform_resistance_mohm(row.get("delta_r_val"), str(row.get("delta_r_unit", "mOhm")))
-                    test_year = int(row["test_year"])
-                    amb_temp = float(row.get("ambient_temp_c", 22.0))
-                    raw_seq = int(row.get("seq_16bit", 0))
-                except (ValueError, TypeError, KeyError):
-                    metrics.quarantined_malformed += 1
-                    self._quarantine.record("bess_eis_tests", row_idx, "parse_error", raw_tid, status)
-                    continue
-
-                if realigned:
-                    metrics.dst_fold_realigned += 1
-                if converted:
-                    metrics.unit_conversions += 1
-                if dr_mohm <= 0.0 or dr_mohm > 200.0 or utc_dt > AS_OF_CUTOFF_UTC:
-                    metrics.quarantined_range += 1
-                    self._quarantine.record("bess_eis_tests", row_idx, "range_violation", raw_tid, status)
-                    continue
-
-                canon_tid = ExportBatchRanker.strip_revision_suffix(raw_tid)
-                payload = {
-                    "test_id": canon_tid,
-                    "rack_id": (row.get("rack_id") or "").strip(),
-                    "test_year": test_year,
-                    "test_date_utc": AdelaideDstClockRealigner.format_utc(utc_dt),
-                    "delta_r_mohm": round(dr_mohm, 6),
-                    "ambient_temp_c": round(amb_temp, 2),
-                    "export_batch_id": (row.get("export_batch_id") or "").strip(),
-                    "unwrapped_seq": raw_seq,
-                }
-                self._watermarks.admit_record(
-                    "bess_eis_tests",
-                    raw_tid,
-                    payload["export_batch_id"],
-                    raw_seq,
-                    fold_bit,
-                    utc_dt,
-                    row_idx,
-                    payload,
-                    metrics,
-                )
-
-        staged = self._watermarks.finalized_rows(
-            "bess_eis_tests",
-            sort_key=lambda r: (r["rack_id"], r["test_year"], r["test_id"]),
-        )
-        metrics.staged_rows = len(staged)
-        metrics.sequence_rollovers_unwrapped = self._watermarks._seq_unwrapper.total_rollovers_for_prefix("bess_eis_tests:")
-        if staged:
-            ts_list = [r["test_date_utc"] for r in staged]
-            metrics.min_ts_utc = min(ts_list)
-            metrics.max_ts_utc = max(ts_list)
-        return staged, metrics
-
-    def extract_fy_dispatch(self, csv_path: pathlib.Path) -> Tuple[List[Dict[str, Any]], StreamMetrics]:
-        metrics = StreamMetrics("bess_fy_dispatch", csv_path.name)
+    def extract_fy_profiles(self, csv_path: pathlib.Path) -> Tuple[List[Dict[str, Any]], StreamMetrics]:
+        metrics = StreamMetrics("lateral_fy_profiles", csv_path.name)
         with csv_path.open("r", encoding="utf-8", newline="") as fh:
             reader = csv.DictReader(fh)
             for row_idx, row in enumerate(reader, start=1):
                 metrics.raw_rows += 1
                 fy = (row.get("fiscal_year") or "").strip()
+                lat_id = (row.get("lateral_id") or "").strip()
+                hr_str = (row.get("profile_hour_idx") or "").strip()
                 status = (row.get("frame_status") or "").strip().upper()
-                idx_str = (row.get("interval_idx") or "").strip()
-                raw_key = f"{fy}|{idx_str}"
+                raw_key = f"{fy}|{hr_str}|{lat_id}"
                 if self._quarantine.is_diagnostic(status):
                     metrics.quarantined_diagnostic += 1
-                    self._quarantine.record("bess_fy_dispatch", row_idx, "diagnostic_frame", raw_key, status)
+                    self._quarantine.record("lateral_fy_profiles", row_idx, "diagnostic_frame", raw_key, status)
                     continue
                 if status not in VALID_STATUS_CODES:
                     metrics.quarantined_malformed += 1
-                    self._quarantine.record("bess_fy_dispatch", row_idx, "invalid_status", raw_key, status)
+                    self._quarantine.record("lateral_fy_profiles", row_idx, "invalid_status", raw_key, status)
                     continue
 
                 try:
-                    utc_dt, fold_bit, realigned = self._realigner.parse_to_utc(str(row.get("interval_timestamp", "")))
-                    soc_frac, converted = self._units.conform_soc_fraction(row.get("fleet_soc_val"), str(row.get("soc_unit", "FRAC")))
-                    interval_idx = int(idx_str)
+                    utc_dt, fold_bit, realigned = self._realigner.parse_to_utc(str(row.get("profile_timestamp", "")))
+                    cur_a, converted = self._units.conform_current_amps(
+                        row.get("forecast_current_val"), str(row.get("current_unit", "A"))
+                    )
+                    hr_idx = int(hr_str)
                     raw_seq = int(row.get("seq_16bit", 0))
                 except (ValueError, TypeError, KeyError):
                     metrics.quarantined_malformed += 1
-                    self._quarantine.record("bess_fy_dispatch", row_idx, "parse_error", raw_key, status)
+                    self._quarantine.record("lateral_fy_profiles", row_idx, "parse_error", raw_key, status)
                     continue
 
                 if realigned:
                     metrics.dst_fold_realigned += 1
                 if converted:
                     metrics.unit_conversions += 1
-                if soc_frac < 0.0 or soc_frac > 1.0:
+                if abs(cur_a) > 500.0:
                     metrics.quarantined_range += 1
-                    self._quarantine.record("bess_fy_dispatch", row_idx, "range_violation", raw_key, status)
+                    self._quarantine.record("lateral_fy_profiles", row_idx, "range_violation", raw_key, status)
                     continue
 
                 payload = {
                     "fiscal_year": fy,
-                    "interval_idx": interval_idx,
-                    "interval_ts_utc": AdelaideDstClockRealigner.format_utc(utc_dt),
-                    "fleet_soc_frac": round(soc_frac, 6),
+                    "profile_hour_idx": hr_idx,
+                    "lateral_id": lat_id,
+                    "profile_ts_utc": AdelaideDstClockRealigner.format_utc(utc_dt),
+                    "forecast_current_amps": round(cur_a, 6),
                     "export_batch_id": (row.get("export_batch_id") or "").strip(),
                     "unwrapped_seq": raw_seq,
                 }
                 self._watermarks.admit_record(
-                    "bess_fy_dispatch",
+                    "lateral_fy_profiles",
                     raw_key,
                     payload["export_batch_id"],
                     raw_seq,
@@ -1101,13 +1122,13 @@ class CsvBessTelemetryExtractor:
                 )
 
         staged = self._watermarks.finalized_rows(
-            "bess_fy_dispatch",
-            sort_key=lambda r: (r["fiscal_year"], r["interval_idx"]),
+            "lateral_fy_profiles",
+            sort_key=lambda r: (r["fiscal_year"], r["profile_hour_idx"], r["lateral_id"]),
         )
         metrics.staged_rows = len(staged)
-        metrics.sequence_rollovers_unwrapped = self._watermarks._seq_unwrapper.total_rollovers_for_prefix("bess_fy_dispatch:")
+        metrics.sequence_rollovers_unwrapped = self._watermarks._seq_unwrapper.total_rollovers_for_prefix("lateral_fy_profiles:")
         if staged:
-            ts_list = [r["interval_ts_utc"] for r in staged]
+            ts_list = [r["profile_ts_utc"] for r in staged]
             metrics.min_ts_utc = min(ts_list)
             metrics.max_ts_utc = max(ts_list)
         return staged, metrics
@@ -1209,23 +1230,22 @@ class StagedTelemetryValidator:
 
     def validate_all(
         self,
-        faults: Sequence[Mapping[str, Any]],
+        fdr_rows: Sequence[Mapping[str, Any]],
         polls: Sequence[Mapping[str, Any]],
-        soc_rows: Sequence[Mapping[str, Any]],
-        eis_rows: Sequence[Mapping[str, Any]],
-        fy_rows: Sequence[Mapping[str, Any]],
+        lat_hist: Sequence[Mapping[str, Any]],
+        nct_rows: Sequence[Mapping[str, Any]],
+        lat_fy: Sequence[Mapping[str, Any]],
     ) -> List[ValidationCheck]:
         checks: List[ValidationCheck] = []
 
-        # V01: MV fault event energy positivity and finite UTC hours
-        bad_faults = sum(
-            1 for r in faults if float(r["fault_energy_mwh"]) <= 0.0 or float(r["event_hour_since_2025"]) < 0.0
-        )
+        # V01: 15-minute feeder current continuity across all 12 feeders
+        fdrs_seen = len({r["feeder_id"] for r in fdr_rows})
+        bad_fdr = sum(1 for r in fdr_rows if abs(float(r["avg_current_amps"])) > 1500.0)
         checks.append(ValidationCheck(
             "V01",
-            "mv_fault_events",
-            len(faults) > 0 and bad_faults == 0,
-            f"staged={len(faults)} events, positive_energy_violations={bad_faults}",
+            "feeder_15min_current",
+            len(fdr_rows) > 0 and fdrs_seen == 12 and bad_fdr == 0,
+            f"staged={len(fdr_rows)} intervals across {fdrs_seen} feeders, range_violations={bad_fdr}",
         ))
 
         # V02: Harmonic current polls strictly non-decreasing timestamps and valid Amperes
@@ -1239,43 +1259,45 @@ class StagedTelemetryValidator:
             f"staged={len(polls)} polls, monotonic={monotonic_polls}, non_positive_amps={bad_amps}",
         ))
 
-        # V03: BESS 5-minute SoC bounded in [0, 1] across all staged racks
-        bad_soc = sum(1 for r in soc_rows if not (0.0 <= float(r["soc_frac"]) <= 1.0))
-        racks_seen = len({r["rack_id"] for r in soc_rows})
+        # V03: Historical 48-lateral hourly currents synchronized with neutral-bond CT hours
+        lats_seen = len({r["lateral_id"] for r in lat_hist})
+        hrs_lat = {int(r["campaign_hour_idx"]) for r in lat_hist}
+        hrs_nct = {int(r["campaign_hour_idx"]) for r in nct_rows}
         checks.append(ValidationCheck(
             "V03",
-            "bess_soc_telemetry",
-            len(soc_rows) > 0 and bad_soc == 0 and racks_seen > 0,
-            f"staged={len(soc_rows)} rows across {racks_seen} racks, soc_bounds_violations={bad_soc}",
+            "lateral_hourly_current",
+            len(lat_hist) > 0 and lats_seen == 48 and hrs_lat == hrs_nct,
+            f"staged={len(lat_hist)} rows across {lats_seen} laterals, matched_hours={len(hrs_lat & hrs_nct)}/{len(hrs_nct)}",
         ))
 
-        # V04: EIS annual impedance tests link cleanly to staged rack IDs
-        rack_set = {r["rack_id"] for r in soc_rows}
-        orphan_eis = sum(1 for r in eis_rows if r["rack_id"] not in rack_set)
+        # V04: Substation neutral-bond CT readings non-negative and cover all 480 campaign hours
+        bad_nct = sum(1 for r in nct_rows if float(r["neutral_current_amps"]) < 0.0)
+        full_cov = len(hrs_nct) >= 480
         checks.append(ValidationCheck(
             "V04",
-            "bess_eis_tests",
-            len(eis_rows) > 0 and orphan_eis == 0,
-            f"staged={len(eis_rows)} EIS tests, orphan_racks={orphan_eis}",
+            "substation_neutral_ct",
+            len(nct_rows) > 0 and bad_nct == 0 and full_cov,
+            f"staged={len(nct_rows)} readings, covered_hours={len(hrs_nct)}, negative_violations={bad_nct}",
         ))
 
-        # V05: FY2028-FY2031 dispatch profiles cover all four regulatory fiscal years
-        fy_seen = sorted({r["fiscal_year"] for r in fy_rows})
-        bad_fy_soc = sum(1 for r in fy_rows if not (0.0 <= float(r["fleet_soc_frac"]) <= 1.0))
+        # V05: FY2028-FY2031 lateral forecast profiles cover all 4 fiscal years and 48 laterals
+        fy_seen = sorted({r["fiscal_year"] for r in lat_fy})
+        fy_lats = len({r["lateral_id"] for r in lat_fy})
         checks.append(ValidationCheck(
             "V05",
-            "bess_fy_dispatch",
-            fy_seen == ["FY2028", "FY2029", "FY2030", "FY2031"] and bad_fy_soc == 0,
-            f"staged={len(fy_rows)} rows, fiscal_years={fy_seen}, soc_bounds_violations={bad_fy_soc}",
+            "lateral_fy_profiles",
+            fy_seen == ["FY2028", "FY2029", "FY2030", "FY2031"] and fy_lats == 48,
+            f"staged={len(lat_fy)} rows, fiscal_years={fy_seen}, laterals={fy_lats}",
         ))
 
-        # V06: Cross-stream feeder registry coverage
-        feeders_seen = len({r["feeder_id"] for r in faults})
+        # V06: Cross-stream lateral registry completeness
+        fy_lat_set = {r["lateral_id"] for r in lat_fy}
+        hist_lat_set = {r["lateral_id"] for r in lat_hist}
         checks.append(ValidationCheck(
             "V06",
             "cross_stream",
-            feeders_seen >= 10,
-            f"active_feeders_in_fault_archive={feeders_seen}",
+            fy_lat_set == hist_lat_set and len(hist_lat_set) == 48,
+            f"exact_lateral_bijection={fy_lat_set == hist_lat_set}, lateral_count={len(hist_lat_set)}",
         ))
         return checks
 
@@ -1287,26 +1309,26 @@ class StagedTelemetryValidator:
 class TorrensEnergyBalancePipeline:
     """End-to-end staging pipeline orchestrator for Schedule TVEC-ULR-2028."""
 
-    FAULT_FIELDS = (
-        "event_id", "feeder_id", "zone_name", "event_ts_utc",
-        "event_hour_since_2025", "fault_energy_mwh", "protection_stage",
+    FEEDER_FIELDS = (
+        "feeder_id", "substation_name", "zone_name", "interval_idx",
+        "interval_ts_utc", "avg_current_amps", "ambient_temp_c",
         "export_batch_id", "unwrapped_seq",
     )
     POLL_FIELDS = (
         "poll_id", "monitor_id", "poll_ts_utc", "poll_hour_since_2025",
         "current_amps", "bus_voltage_kv", "export_batch_id", "unwrapped_seq",
     )
-    SOC_FIELDS = (
-        "rack_id", "substation_name", "interval_idx", "interval_ts_utc",
-        "soc_frac", "rack_temp_c", "export_batch_id", "unwrapped_seq",
+    LATERAL_HIST_FIELDS = (
+        "campaign_hour_idx", "lateral_id", "reading_ts_utc",
+        "current_amps", "export_batch_id", "unwrapped_seq",
     )
-    EIS_FIELDS = (
-        "test_id", "rack_id", "test_year", "test_date_utc",
-        "delta_r_mohm", "ambient_temp_c", "export_batch_id", "unwrapped_seq",
+    NEUTRAL_CT_FIELDS = (
+        "reading_id", "campaign_hour_idx", "season_label", "reading_ts_utc",
+        "neutral_current_amps", "substation_name", "export_batch_id", "unwrapped_seq",
     )
-    FY_DISPATCH_FIELDS = (
-        "fiscal_year", "interval_idx", "interval_ts_utc",
-        "fleet_soc_frac", "export_batch_id", "unwrapped_seq",
+    LATERAL_FY_FIELDS = (
+        "fiscal_year", "profile_hour_idx", "lateral_id", "profile_ts_utc",
+        "forecast_current_amps", "export_batch_id", "unwrapped_seq",
     )
 
     def __init__(self, input_dir: pathlib.Path, output_dir: pathlib.Path) -> None:
@@ -1329,55 +1351,54 @@ class TorrensEnergyBalancePipeline:
     def run(self) -> Dict[str, Any]:
         self.output_dir.mkdir(parents=True, exist_ok=True)
 
-        p_faults = self._require_input("mv_fault_events_2025_2027.sqlite")
+        p_fdr = self._require_input("mv_feeder_15min_current_2025_2027.csv")
         p_polls = self._require_input("inverter_harmonic_current_polls_2025_2027.ndjson")
-        p_soc = self._require_input("bess_5min_soc_telemetry_2025_2027.csv")
-        p_eis = self._require_input("bess_rack_impedance_tests_2025_2027.csv")
-        p_fy = self._require_input("bess_fy2028_2031_dispatch_profiles.csv")
+        p_lat_h = self._require_input("lateral_hourly_current_2025_2027.csv")
+        p_nct = self._require_input("substation_neutral_ct_2025_2027.sqlite")
+        p_lat_fy = self._require_input("lateral_fy2028_2031_profiles.csv")
 
-        # Scan input directory for optional legacy pre-2023 SCADA tape archives (.dat)
         legacy_tapes = [
             p.name for p in sorted(self.input_dir.glob("*.dat"))
             if LegacyScadaTapeAdapter.detect_legacy_tape(p)
         ]
 
-        fault_ext = SqliteFaultExtractor(self.realigner, self.units, self.quarantine, self.watermarks)
+        fdr_ext = CsvFeederCurrentExtractor(self.realigner, self.units, self.quarantine, self.watermarks)
         poll_ext = NdjsonHarmonicExtractor(self.realigner, self.units, self.quarantine, self.watermarks)
-        bess_ext = CsvBessTelemetryExtractor(self.realigner, self.units, self.quarantine, self.watermarks)
+        lat_ext = CsvLateralTelemetryExtractor(self.realigner, self.units, self.quarantine, self.watermarks)
+        nct_ext = SqliteNeutralCtExtractor(self.realigner, self.units, self.quarantine, self.watermarks)
 
-        staged_faults, m_faults = fault_ext.extract(p_faults)
+        staged_fdr, m_fdr = fdr_ext.extract(p_fdr)
         staged_polls, m_polls = poll_ext.extract(p_polls)
-        staged_soc, m_soc = bess_ext.extract_soc_telemetry(p_soc)
-        staged_eis, m_eis = bess_ext.extract_eis_tests(p_eis)
-        staged_fy, m_fy = bess_ext.extract_fy_dispatch(p_fy)
+        staged_lat_h, m_lat_h = lat_ext.extract_historical_laterals(p_lat_h)
+        staged_nct, m_nct = nct_ext.extract(p_nct)
+        staged_lat_fy, m_lat_fy = lat_ext.extract_fy_profiles(p_lat_fy)
 
-        # Write canonical staged CSVs and capture canonical SHA-256 digests
-        m_faults.staged_sha256 = ArchiveChecksumManifest.write_csv_and_hash(
-            self.output_dir / "staged_mv_fault_events.csv", self.FAULT_FIELDS, staged_faults
+        m_fdr.staged_sha256 = ArchiveChecksumManifest.write_csv_and_hash(
+            self.output_dir / "staged_feeder_15min_current.csv", self.FEEDER_FIELDS, staged_fdr
         )
         m_polls.staged_sha256 = ArchiveChecksumManifest.write_csv_and_hash(
             self.output_dir / "staged_harmonic_polls.csv", self.POLL_FIELDS, staged_polls
         )
-        m_soc.staged_sha256 = ArchiveChecksumManifest.write_csv_and_hash(
-            self.output_dir / "staged_bess_soc_telemetry.csv", self.SOC_FIELDS, staged_soc
+        m_lat_h.staged_sha256 = ArchiveChecksumManifest.write_csv_and_hash(
+            self.output_dir / "staged_lateral_hourly_current.csv", self.LATERAL_HIST_FIELDS, staged_lat_h
         )
-        m_eis.staged_sha256 = ArchiveChecksumManifest.write_csv_and_hash(
-            self.output_dir / "staged_bess_eis_tests.csv", self.EIS_FIELDS, staged_eis
+        m_nct.staged_sha256 = ArchiveChecksumManifest.write_csv_and_hash(
+            self.output_dir / "staged_substation_neutral_ct.csv", self.NEUTRAL_CT_FIELDS, staged_nct
         )
-        m_fy.staged_sha256 = ArchiveChecksumManifest.write_csv_and_hash(
-            self.output_dir / "staged_bess_fy_dispatch.csv", self.FY_DISPATCH_FIELDS, staged_fy
+        m_lat_fy.staged_sha256 = ArchiveChecksumManifest.write_csv_and_hash(
+            self.output_dir / "staged_lateral_fy_profiles.csv", self.LATERAL_FY_FIELDS, staged_lat_fy
         )
 
-        checks = self.validator.validate_all(staged_faults, staged_polls, staged_soc, staged_eis, staged_fy)
+        checks = self.validator.validate_all(staged_fdr, staged_polls, staged_lat_h, staged_nct, staged_lat_fy)
         all_passed = all(c.passed for c in checks)
 
         profiles = {
-            "mv_fault_energy_mwh": TelemetrySummaryProfiler.summarize_numeric([float(r["fault_energy_mwh"]) for r in staged_faults]),
+            "feeder_15min_current_amps": TelemetrySummaryProfiler.summarize_numeric([float(r["avg_current_amps"]) for r in staged_fdr]),
             "harmonic_current_amps": TelemetrySummaryProfiler.summarize_numeric([float(r["current_amps"]) for r in staged_polls]),
-            "bess_soc_frac": TelemetrySummaryProfiler.summarize_numeric([float(r["soc_frac"]) for r in staged_soc]),
-            "bess_eis_delta_r_mohm": TelemetrySummaryProfiler.summarize_numeric([float(r["delta_r_mohm"]) for r in staged_eis]),
-            "fy_dispatch_counts": TelemetrySummaryProfiler.summarize_categorical(r["fiscal_year"] for r in staged_fy),
-            "zones_in_faults": TelemetrySummaryProfiler.summarize_categorical(r["zone_name"] for r in staged_faults),
+            "lateral_hourly_current_amps": TelemetrySummaryProfiler.summarize_numeric([float(r["current_amps"]) for r in staged_lat_h]),
+            "substation_neutral_ct_amps": TelemetrySummaryProfiler.summarize_numeric([float(r["neutral_current_amps"]) for r in staged_nct]),
+            "fy_profile_counts": TelemetrySummaryProfiler.summarize_categorical(r["fiscal_year"] for r in staged_lat_fy),
+            "zones_in_feeders": TelemetrySummaryProfiler.summarize_categorical(r["zone_name"] for r in staged_fdr),
         }
 
         manifest = {
@@ -1394,11 +1415,11 @@ class TorrensEnergyBalancePipeline:
             "unit_conversions": dict(sorted(self.units.conversion_counts.items())),
             "quarantine_summary": dict(sorted(self.quarantine.counts_by_reason.items())),
             "streams": {
-                "mv_fault_events": m_faults.to_dict(),
+                "feeder_15min_current": m_fdr.to_dict(),
                 "harmonic_polls": m_polls.to_dict(),
-                "bess_soc_telemetry": m_soc.to_dict(),
-                "bess_eis_tests": m_eis.to_dict(),
-                "bess_fy_dispatch": m_fy.to_dict(),
+                "lateral_hourly_current": m_lat_h.to_dict(),
+                "substation_neutral_ct": m_nct.to_dict(),
+                "lateral_fy_profiles": m_lat_fy.to_dict(),
             },
             "descriptive_profiles": profiles,
             "validation_checks": [dataclasses.asdict(c) for c in checks],
@@ -1422,13 +1443,13 @@ def run_staging(input_dir: str | pathlib.Path, output_dir: str | pathlib.Path) -
 def _build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="torrens_energy_balance_etl.py",
-        description="Torrens Valley Energy Co-operative Ltd Operational Telemetry Conformation Pipeline (v3.8.1)",
+        description="Torrens Valley Energy Co-operative Ltd Operational Telemetry Conformation Pipeline (v4.0.0)",
     )
     parser.add_argument(
         "--input-dir",
         type=pathlib.Path,
         default=pathlib.Path("."),
-        help="Directory containing raw operational exports (SQLite, NDJSON, CSV).",
+        help="Directory containing raw operational exports (CSV, NDJSON, SQLite).",
     )
     parser.add_argument(
         "--output-dir",
@@ -1452,7 +1473,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         print(f"=== {PIPELINE_NAME} v{PIPELINE_VERSION} ({OPERATING_TZ_NAME}) ===")
         for sname, sm in manifest["streams"].items():
             print(
-                f"  {sname:20s}: raw={sm['raw_rows']:6d} -> staged={sm['staged_rows']:6d} "
+                f"  {sname:24s}: raw={sm['raw_rows']:6d} -> staged={sm['staged_rows']:6d} "
                 f"(diag={sm['quarantined_diagnostic']}, dup={sm['superseded_duplicates']}, "
                 f"stale_bf={sm['stale_backfills_rejected']}, conv={sm['unit_conversions']}, "
                 f"wrap={sm['sequence_rollovers_unwrapped']})"

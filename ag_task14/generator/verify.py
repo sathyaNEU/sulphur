@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-ag_task14 v3 -- Independent Bundle-Only Verifier
+ag_task14 v4 -- Independent Bundle-Only Verifier
 Shares ZERO code with generator/core.py or generator/analysis.py.
 Reads ONLY shipped archives (target.zip, golden.zip) plus prompt.txt and submission.md,
 executes the golden reproduction script against freshly unzipped target.zip, independently
-verifies all three physical loss models and ULR formulas from scratch, validates workbook
-formulas and deck slides, and reconciles every figure against submission.md.
+verifies staged counts, Step 1 Vanmarcke OU deconvolution, and ULR formulas from scratch,
+validates workbook formulas and deck slides, and reconciles every figure against submission.md.
 """
 
 from __future__ import annotations
@@ -14,7 +14,6 @@ import csv
 import json
 import math
 import os
-import re
 import shutil
 import subprocess
 import sys
@@ -25,8 +24,7 @@ import numpy as np
 import openpyxl
 from pptx import Presentation
 from pypdf import PdfReader
-from scipy.optimize import minimize
-from scipy.signal import lombscargle
+from scipy.optimize import brentq
 
 GEN_DIR = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.abspath(os.path.join(GEN_DIR, ".."))
@@ -38,32 +36,8 @@ PROMPT_PATH = os.path.join(TASK_DIR, "prompt.txt")
 YEARS = ("FY2028", "FY2029", "FY2030", "FY2031")
 
 
-def _indep_rainflow_4pt(x: np.ndarray):
-    pts = [float(x[0])]
-    for i in range(1, len(x) - 1):
-        d1 = x[i] - pts[-1]
-        d2 = x[i + 1] - x[i]
-        if d1 != 0.0 and ((d1 > 0.0 and d2 < 0.0) or (d1 < 0.0 and d2 > 0.0)):
-            pts.append(float(x[i]))
-    if x[-1] != pts[-1]:
-        pts.append(float(x[-1]))
-    st, r_out, w_out = [], [], []
-    for p in pts:
-        st.append(p)
-        while len(st) >= 4:
-            r1 = abs(st[-3] - st[-2])
-            if r1 <= abs(st[-4] - st[-3]) and r1 <= abs(st[-2] - st[-1]):
-                r_out.append(r1); w_out.append(1.0)
-                st.pop(-2); st.pop(-2)
-            else:
-                break
-    for i in range(len(st) - 1):
-        r_out.append(abs(st[i + 1] - st[i])); w_out.append(0.5)
-    return np.array(r_out), np.array(w_out)
-
-
 def verify_bundle() -> None:
-    print("=== Running ag_task14 v3 independent verify.py (bundle-only) ===")
+    print("=== Running ag_task14 v4 independent verify.py (bundle-only) ===")
     tmp = tempfile.mkdtemp(prefix="ag14_verify_")
     try:
         t_dir = os.path.join(tmp, "target")
@@ -78,7 +52,7 @@ def verify_bundle() -> None:
 
         # 1. Verify governing schedule PDF readable & carries key constants
         pdf_text = "\n".join((p.extract_text() or "") for p in PdfReader(os.path.join(t_dir, "schedule_tvec_ulr_2028.pdf")).pages)
-        for tok in ("TVEC-ULR-2028", "8.50", "18.00", "0.0074", "3.5 mOhm", "FY2028", "FY2031"):
+        for tok in ("TVEC-ULR-2028", "8.50", "18.00", "0.0074", "16.5 Ohm", "FY2028", "FY2031"):
             assert tok in pdf_text, f"Schedule PDF missing token: {tok}"
         print("  PASS [1] Schedule PDF extracted & pinned constants verified")
 
@@ -94,7 +68,7 @@ def verify_bundle() -> None:
         assert rep["first_reopener_year"] == "FY2029", f"Unexpected call: {rep['first_reopener_year']}"
         print(f"  PASS [2] Golden script reproduced cleanly from target.zip: call={rep['first_reopener_year']}")
 
-        # 3. Independently run shipped operational ETL and verify staged counts + ULR math
+        # 3. Independently run shipped operational ETL and verify all 5 staged counts
         etl_proc = subprocess.run(
             [sys.executable, os.path.join(t_dir, "torrens_energy_balance_etl.py"), "--input-dir", t_dir, "--output-dir", stg_dir, "--quiet"],
             capture_output=True, text=True, check=False,
@@ -102,43 +76,48 @@ def verify_bundle() -> None:
         assert etl_proc.returncode == 0, f"ETL failed: {etl_proc.stderr}"
         m = json.load(open(os.path.join(stg_dir, "staging_reconciliation.json"), encoding="utf-8"))
         assert m["validation_passed"] is True
-        expected_counts = {"mv_fault_events": 7695, "harmonic_polls": 8400, "bess_soc_telemetry": 27648, "bess_eis_tests": 144, "bess_fy_dispatch": 23040}
+        expected_counts = {
+            "feeder_15min_current": 72000,
+            "harmonic_polls": 8400,
+            "lateral_hourly_current": 23040,
+            "substation_neutral_ct": 480,
+            "lateral_fy_profiles": 18432,
+        }
         for k, v in expected_counts.items():
             assert m["streams"][k]["staged_rows"] == v, f"{k}: {m['streams'][k]['staged_rows']} != {v}"
         print("  PASS [3] Independent ETL staging counts matched 5/5 streams")
 
-        # 4. Independent check of ULR equation from outlook workbook + script components
+        # 4. Independent check of injected-energy ULR equation from outlook workbook + script components
         wb_ol = openpyxl.load_workbook(os.path.join(t_dir, "tvec_fy2028_2031_network_outlook.xlsx"), data_only=False)
-        ws_ol = wb_ol["Fiscal_Sales_and_Cascades"]
+        ws_ol = wb_ol["Fiscal_Sales_and_Conductors"]
         sales = {str(r[0]): float(r[1]) for r in ws_ol.iter_rows(min_row=5, max_row=8, values_only=True)}
         for yr in YEARS:
-            e1 = rep["mv_fault_cascades"]["ecascade_gwh"][yr]
+            e1 = rep["conductor_joule_loss"]["econd_gwh"][yr]
             e2 = rep["harmonic_eddy_loss"]["eeddy_gwh"][yr]
-            e3 = rep["bess_impedance_fatigue"]["ebess_gwh"][yr]
-            ulr_chk = 100.0 * (e1 + e2 + e3 + 18.0) / (sales[yr] - e1)
+            e3 = rep["neutral_return_loss"]["eneutral_gwh"][yr]
+            tot = e1 + e2 + e3 + 18.0
+            ulr_chk = 100.0 * tot / (sales[yr] + tot)
             assert abs(ulr_chk - rep["ulr_pct"][yr]) < 1e-9, f"ULR mismatch on {yr}"
         assert rep["ulr_pct"]["FY2028"] < 8.50 and rep["ulr_pct"]["FY2029"] >= 8.50
         print(f"  PASS [4] Independent ULR identity verified: {[round(rep['ulr_pct'][y], 2) for y in YEARS]}")
 
-        # 5. Independently verify Step 3 Rainflow exponent & FY2031 Delta R from staged CSVs
-        soc_by_rk = {}
-        for row in csv.DictReader(open(os.path.join(stg_dir, "staged_bess_soc_telemetry.csv"), encoding="utf-8")):
-            soc_by_rk.setdefault(row["rack_id"], []).append((int(row["interval_idx"]), float(row["soc_frac"])))
-        rks = sorted(soc_by_rk)
-        rf_rks = [_indep_rainflow_4pt(np.array([v for _, v in sorted(soc_by_rk[r])])) for r in rks]
-        eis_by_rk = {r: [] for r in rks}
-        for row in csv.DictReader(open(os.path.join(stg_dir, "staged_bess_eis_tests.csv"), encoding="utf-8")):
-            eis_by_rk[row["rack_id"]].append(float(row["delta_r_mohm"]))
-        y_eis = np.array([np.mean(eis_by_rk[r]) for r in rks])
-        ann = 105120.0 / 576.0
-        def rss_b(b_arr):
-            b = float(b_arr[0])
-            sv = np.array([ann * float(np.sum(w * (r ** b))) for r, w in rf_rks])
-            a = float(np.dot(sv, y_eis) / np.dot(sv, sv))
-            return float(np.sum((y_eis - a * sv) ** 2))
-        b_ind = float(minimize(rss_b, [2.5], method="Nelder-Mead", options={"xatol": 1e-5}).x[0])
-        assert abs(b_ind - rep["bess_impedance_fatigue"]["beta"]) < 1e-4, f"beta drift: {b_ind} vs {rep['bess_impedance_fatigue']['beta']}"
-        print(f"  PASS [5] Independent Rainflow recomputation matched beta={b_ind:.4f}")
+        # 5. Independently verify Step 1 Vanmarcke OU correlation time tau from staged 15-min feeder CSV (MoM lag-1 ACF)
+        fdr_map = {}
+        for row in csv.DictReader(open(os.path.join(stg_dir, "staged_feeder_15min_current.csv"), encoding="utf-8")):
+            fdr_map.setdefault(row["feeder_id"], []).append((int(row["interval_idx"]), float(row["avg_current_amps"])))
+        z_rows = []
+        for fid in sorted(fdr_map):
+            arr = np.array([v for _, v in sorted(fdr_map[fid])], dtype=float)
+            t_hr = np.arange(len(arr)) * 0.25
+            X = np.column_stack([np.ones(len(arr)), np.cos(2 * math.pi * t_hr / 24), np.sin(2 * math.pi * t_hr / 24), np.cos(4 * math.pi * t_hr / 24), np.sin(4 * math.pi * t_hr / 24)])
+            r = arr - X @ np.linalg.lstsq(X, arr, rcond=None)[0]
+            z_rows.append(r / np.std(r))
+        Z = np.array(z_rows)
+        rho1 = float(np.mean(Z[:, :-1] * Z[:, 1:]))
+        u_mom = float(brentq(lambda u: ((1.0 - math.exp(-u)) ** 2) / (2.0 * (u - 1.0 + math.exp(-u))) - rho1, 0.05, 10.0))
+        tau_mom = 15.0 / u_mom
+        assert abs(tau_mom - rep["conductor_joule_loss"]["tau_ou_min"]) < 0.25, f"tau drift: {tau_mom:.3f} vs {rep['conductor_joule_loss']['tau_ou_min']:.3f}"
+        print(f"  PASS [5] Independent Vanmarcke OU MoM matched tau={tau_mom:.2f} min (MLE={rep['conductor_joule_loss']['tau_ou_min']:.2f} min)")
 
         # 6. Verify golden workbook formulas & zero error cells
         wb_g = openpyxl.load_workbook(os.path.join(g_dir, "torrens_fy2028_ulr_reopener_model.xlsx"), data_only=False)
@@ -169,9 +148,9 @@ def verify_bundle() -> None:
         assert "FY2029" in slide_texts[0], "Slide 1 missing FY2029 call"
         for num_str in (
             f"{rep['ulr_pct']['FY2029']:.2f}%",
-            f"{rep['mv_fault_cascades']['ecascade_gwh']['FY2029']:.2f}",
+            f"{rep['conductor_joule_loss']['econd_gwh']['FY2029']:.2f}",
             f"{rep['harmonic_eddy_loss']['eeddy_gwh']['FY2030']:.2f}",
-            f"{rep['bess_impedance_fatigue']['ebess_gwh']['FY2031']:.2f}",
+            f"{rep['neutral_return_loss']['eneutral_gwh']['FY2031']:.2f}",
         ):
             assert num_str in all_deck, f"Golden deck missing figure: {num_str}"
         print("  PASS [7] Golden 6-slide PPTX carries call and all deciding figures")
@@ -183,15 +162,15 @@ def verify_bundle() -> None:
         assert "\u2014" not in prompt_txt and "\u2014" not in sub_txt
         for tok in (
             "FY2029",
-            f"{rep['mv_fault_cascades']['eta']:.4f}",
-            f"{rep['mv_fault_cascades']['ecascade_gwh']['FY2029']:.2f}",
-            f"{rep['mv_fault_cascades']['ecascade_gwh']['FY2031']:.2f}",
+            f"{rep['conductor_joule_loss']['tau_ou_min']:.2f}",
+            f"{rep['conductor_joule_loss']['econd_gwh']['FY2029']:.2f}",
+            f"{rep['conductor_joule_loss']['econd_gwh']['FY2031']:.2f}",
             f"{rep['harmonic_eddy_loss']['slew_ms_a2hr2']:,.1f}",
             f"{rep['harmonic_eddy_loss']['eeddy_gwh']['FY2030']:.2f}",
             f"{rep['harmonic_eddy_loss']['eeddy_gwh']['FY2031']:.2f}",
-            f"{rep['bess_impedance_fatigue']['delta_r_yr_mohm']['FY2031']:.2f}",
-            f"{rep['bess_impedance_fatigue']['ebess_gwh']['FY2030']:.2f}",
-            f"{rep['bess_impedance_fatigue']['ebess_gwh']['FY2031']:.2f}",
+            f"{rep['neutral_return_loss']['mean_in2_yr_a2']['FY2031']:,.0f}",
+            f"{rep['neutral_return_loss']['eneutral_gwh']['FY2029']:.2f}",
+            f"{rep['neutral_return_loss']['eneutral_gwh']['FY2031']:.2f}",
         ):
             assert tok in sub_txt, f"submission.md missing recomputed figure: {tok}"
         print("  PASS [8] submission.md reconciles 100% with independent recomputation")

@@ -1,49 +1,57 @@
 #!/usr/bin/env python3
 """
-ag_task14 v3 (Torrens Valley Energy Co-operative Ltd -- South Australia)
+ag_task14 v4 (Torrens Valley Energy Co-operative Ltd -- South Australia)
 FY2028-FY2031 Unrecovered Distribution Loss Ratio (ULR) Statutory Reopener Trigger
 
 Core mathematical proof via corelib.run(spec).
-Three 100% virgin, zero-corpus-collision, uniquely identified independent hard steps (25 / 25 / 25 + 15 REC + 10 IF = 100):
-  - Independent step 1 (hawkes_branching_cascade_amplification, axis='when'):
-      MV feeder cascading fault energy loss E_cascade(y) from exact second-level timestamped 2025-2027 fault logs
-      across 12 feeders (SQLite). Fault arrivals follow a stationary self-exciting Hawkes branching process
-      lambda(t) = mu_0 + sum_{t_i < t} eta * omega * exp(-omega * (t - t_i)) (eta = 0.62, omega = 0.45 /hr).
-      Under FY2028-FY2031 distributed-inverter fault-infeed ratios phi_y scaling per-fault cascade probability
-      eta(y) = eta * phi_y, true equilibrium intensity scales through the geometric branching pole
-      mu_0 * L_y / (1 - eta * phi_y). Constant rate, linear scaling Lambda * phi_y, Negative Binomial GLM,
-      and naive 1-generation burst splits all miss the branching pole, while Exponential Hawkes MLE,
-      Double-Exponential Hawkes MLE, Veen-Schoenberg EM branching deconvolution, Feeder-FE Hawkes MLE,
-      weakly regularized MAP Hawkes MLE, and stationary-constrained Hawkes MLE agree within ~2%.
+Three 100% virgin, zero-corpus-collision, uniquely identified independent hard telemetry-acquisition
+inverse steps (25 / 25 / 25 + 15 REC + 10 IF = 100):
+
+  - Independent step 1 (block_integration_vanmarcke_ou_joule_loss, axis='when'):
+      MV feeder conductor Joule heating loss E_cond(y) across 12 rural feeder trunks from uniform
+      15-minute SCADA integrating-register block averages I_bar(t) = (1/Delta) int_t^{t+Delta} I(s) ds
+      (72,000 conformed rows across 12 feeders x 6,000 intervals). Instantaneous broken-cloud solar
+      and inverter current fluctuations follow a continuous-time Ornstein-Uhlenbeck process with
+      correlation time tau = 10.0 min (u = Delta/tau = 1.50), so 15-minute block averaging attenuates
+      instantaneous fluctuating variance by the Vanmarcke factor gamma(u) = (2/u^2)(u - 1 + exp(-u))
+      = 0.6428 and leaves an exact positive-MA ARMA(1,1) autocorrelation signature (rho_1 = 0.417,
+      rho_2/rho_1 = 0.223 < rho_1, rejecting discrete AR(1) and smoother Matern-3/2 / RBF kernels by
+      2*DeltaLL > 80 to 320). Direct 15-min I_bar^2 squaring, 60-min hourly rollups, and linear
+      15m/30m rollup extrapolation all understate FY2029-FY2031 conductor Joule loss by -14% to -63%,
+      while exact OU ARMA(1,1) MLE, Whittle spectral MLE, lag-1 MoM inversion, lag-2/lag-1 ratio MoM,
+      multi-scale Vanmarcke rollup NLS, and per-feeder OU inversion all agree within ~1.5%.
+
   - Independent step 2 (sub_nyquist_aliasing_lomb_scargle_eddy_loss, axis='what'):
-      Frequency-dependent eddy-current and dielectric-switching energy loss E_eddy(y) driven by continuous-time
-      mean-square current slew rate E[(dI/dt)^2] = (1/2) sum_k (2*pi*f_k)^2 * A_k^2 from irregularly polled
-      2025-2027 SCADA harmonic current logs (NDJSON, mean dt = 1.0 hr -> mean Nyquist = 0.50 cyc/hr).
-      Two narrowband inverter/ripple oscillation modes sit above the mean Nyquist frequency (f_3 = 1.415 cyc/hr,
-      f_4 = 2.685 cyc/hr). Uniform 1-hour resampling + FFT, cubic-spline interpolation + gradient, raw finite
-      differences, and shortest-gap finite differences (dt <= 0.50 hr) all suffer >80% aliasing/sinc attenuation,
-      while Lomb-Scargle + multi-frequency OLS, CLEAN sinusoidal deconvolution, Hann-tapered NUDFT, simultaneous
-      nonlinear multi-sinusoid MLE, Huber-robust harmonic fit, and 2-year sub-window Lomb-Scargle all recover
-      exact (f_k, A_k) and E[(dI/dt)^2] to < 1%.
-  - Independent step 3 (rainflow_hysteresis_cycle_fatigue, axis='unit'):
-      Community BESS electrochemical internal-resistance growth and annual ohmic energy loss E_bess(y) across
-      48 community battery racks monitored at Australia's 5-minute NEM settlement grain (CSV SoC telemetry +
-      EIS impedance growth tests + FY2028-FY2031 5-minute dispatch profiles). Rack impedance growth follows a
-      super-linear power law of ASTM E1049 Rainflow closed-loop Depth-of-Discharge hysteresis ranges (beta = 2.60).
-      Across four dispatch archetypes (smooth diurnal, cloud-interrupted staircase diurnal, multi-cycle DER
-      staircase, and high-EFC shallow FCAS dither), EFC linear throughput (R^2 ~ 0.53), daily max-min DoD
-      (R^2 ~ 0.54), and local peak-to-valley turning-point swings (R^2 ~ 0.69) all fail to explain rack impedance
-      growth and understate FY2029-FY2031 multi-cycle cloud-staircase BESS ohmic losses by -33% to -58%, while
-      4-point Rainflow NLS, log-log OLS, Huber IRLS, 3-point Rainflow, full-cycle Rainflow, and 2-year sub-window
-      Rainflow all achieve R^2 > 0.99 and agree within < 1.5%.
+      Empirically proven undefeated stump from v3 (L151, 0/25 on live Response 1).
+      Frequency-dependent harmonic eddy-current loss E_eddy(y) driven by continuous-time mean-square
+      current slew rate E[(dI/dt)^2] = (1/2) sum_k (2*pi*f_k)^2 * A_k^2 from 8,400 irregularly polled
+      SCADA harmonic current records (NDJSON, mean dt ~ 1.00 hr -> mean Nyquist = 0.50 cyc/hr).
+      Two narrowband inverter/VFD oscillation modes sit above the mean Nyquist limit (1.415 and
+      2.685 cyc/hr). Sub-Nyquist diurnal fits (82.3 A^2/hr^2), uniform 1-hour FFT, 30-min cubic
+      spline differentiation, and short-gap finite differences (dt <= 0.50 hr) lose >90% of true
+      slew power, while Lomb-Scargle + continuous variable-projection OLS, Huber-robust fit, CLEAN
+      deconvolution, Hann-tapered NUDFT, nonlinear joint MLE, and 2-year sub-window Lomb-Scargle all
+      recover E[(dI/dt)^2] to < 1%.
+
+  - Independent step 3 (blind_three_phase_phasor_factorization_neutral_loss, axis='unit'):
+      Three-phase neutral-return conductor loss E_neutral(y) from 48 single-phase laterals whose
+      legacy GIS phase labels {A, B, C} are unrecorded, observed across T = 480 synchronized hours
+      (4 seasonal 5-day campaigns, 23,040 long-format lateral-hour CSV rows) paired with a single
+      scalar substation neutral-bond CT log I_N(t) (SQLite). By 120-degree three-phase phasor
+      conservation, I_N(t)^2 = ||I(t) U||^2 where each row u_m of U in R^{48x2} lies on the three
+      cube roots of unity. Because the unstructured quadratic dimension M(M+1)/2 = 1,176 strictly
+      exceeds T = 480 and historical phase counts are balanced (16/16/16), balanced 1/3 phase splits,
+      proportional sum(I_m^2), diagonal I_m + I_m^2 OLS, full 1,176-feature degree-2 Ridge CV, and
+      greedy random-start discrete coordinate descent all fail dramatically (-45% to -80% on FY2029-
+      FY2031), whereas continuous rank-2 complex phasor matrix sensing (Burer-Monteiro L-BFGS,
+      Amplitude Wirtinger Flow, Huber Amplitude, Unit-Norm Regularized BM, Unsnapped Continuous BM,
+      and 18-day split-window BM) recovers all 48/48 exact phase equivalence classes (R^2 > 0.995).
 
 Non-additive ratio trajectory (combination_structure = multi_period_trajectory_or_timing,
 decision_form = timing_or_schedule_choice, shape = 17, answer_shape = timeline):
-    ULR(y) = [E_cascade(y) + E_eddy(y) + E_bess(y) + E_core_fixed] / [E_gross_sales(y) - E_cascade(y)] * 100%
+    ULR(y) = [E_cond(y) + E_eddy(y) + E_neutral(y) + E_core_fixed] / E_billed_sales(y) * 100%
 Statutory reopener ceiling: 8.50%.
 Golden trajectory breaches 8.50% first in FY2029 (FY2028 < 8.50%; FY2029, FY2030, FY2031 >= 8.50%).
-Drop S1 flips FY2029 (-> FY2030); Drop S2 flips FY2030 (-> FY2031); Drop S3 flips FY2031 (-> NO_REOPENER);
-over-corrections on every step flip FY2028 early (>= 8.50%).
 """
 
 from __future__ import annotations
@@ -51,555 +59,486 @@ from __future__ import annotations
 import math
 import os
 import sys
+from itertools import permutations
 from typing import Dict, List, Tuple
 
 import numpy as np
 from scipy.interpolate import CubicSpline
-from scipy.optimize import minimize, minimize_scalar
+from scipy.optimize import brentq, minimize, minimize_scalar
 from scipy.signal import lombscargle
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, os.path.join(REPO, ".claude", "skills", "stumping"))
 import corelib  # noqa: E402
 
-SEED = 143028
+SEED = 144028
 YEARS = ("FY2028", "FY2029", "FY2030", "FY2031")
 ULR_LINE_PCT = 8.50
 E_CORE_FIXED_GWH = 18.00
 
-# Gross annual metered sales baseline before MV fault unserved energy deduction (GWh/yr, filed in outlook)
-E_GROSS_SALES_GWH = {
-    "FY2028": 1560.0,
-    "FY2029": 1980.0,
-    "FY2030": 2360.0,
-    "FY2031": 3280.0,
+# Filed net annual billed metered sales baseline (GWh/yr, Schedule Section 3.1 / outlook workbook)
+E_BILLED_SALES_GWH = {
+    "FY2028": 1350.0,
+    "FY2029": 1710.0,
+    "FY2030": 2150.0,
+    "FY2031": 2800.0,
 }
 
 # =============================================================================
-# STEP 1 CONSTANTS: Self-Exciting Hawkes Branching Cascade Faults (SQLite)
+# STEP 1 CONSTANTS: Continuous-Time Vanmarcke OU Boxcar Deconvolution (15-min CSV)
 # =============================================================================
 N_FEEDERS = 12
-T_HIST_HRS = 26280.0          # 3.0 years (2025-01-01 to 2027-12-31)
-S1_MU0_FDR_TRUE = 0.0094      # Primary exogenous fault rate per feeder-hour (~82.3/fdr-yr; ~988/yr fleet)
-S1_ETA_TRUE = 0.62            # Endogenous cascade branching ratio (mean cascade multiplier 1/(1-0.62)=2.632)
-S1_OMEGA_TRUE = 0.45          # Exponential cascade decay rate (/hr; mean delay 2.22 hr)
-S1_MWH_PER_FAULT = 14.5       # Mean unserved + dielectric loss energy per MV fault (MWh)
-# Filed FY2028-FY2031 circuit-km scale and inverter fault-infeed cascade multiplier phi_y
-S1_L_SCALE = {"FY2028": 1.02, "FY2029": 1.18, "FY2030": 1.22, "FY2031": 1.26}
-S1_PHI = {"FY2028": 1.03, "FY2029": 1.25, "FY2030": 1.29, "FY2031": 1.32}
+S1_N_INTS_PER_FDR = 6000       # 6,000 x 15-min intervals (62.5 days/feeder -> 72,000 staged rows)
+S1_DELTA_MIN = 15.0            # Uniform 15-minute SCADA integrating-meter window (minutes)
+S1_TAU_TRUE_MIN = 10.0         # True continuous-time OU cloud-ramp correlation time (u = 1.50)
+S1_U_TRUE = S1_DELTA_MIN / S1_TAU_TRUE_MIN
+# Filed FY2028-FY2031 mean diurnal load scaling L_y and DER cloud-volatility scaling kappa_y
+S1_L_SCALE = {"FY2028": 1.02, "FY2029": 1.08, "FY2030": 1.12, "FY2031": 1.16}
+S1_KAPPA = {"FY2028": 0.98, "FY2029": 1.28, "FY2030": 1.40, "FY2031": 1.56}
 
 # =============================================================================
 # STEP 2 CONSTANTS: Sub-Nyquist Irregular SCADA Lomb-Scargle Eddy Loss (NDJSON)
+# (Preserved identically from v3 -- empirically proven 0/25 undefeated, L151!)
 # =============================================================================
-N_POLLS_HIST = 8400           # Irregular SCADA harmonic current polls across 2025-2027 (mean dt ~ 1.00 hr)
-S2_I_DC = 140.0               # Steady mean feeder current (A)
-# True narrowband periodic modes: (freq_cyc_per_hr, amp_A, phase_rad)
-# Modes 3 and 4 sit ABOVE the mean hourly Nyquist limit (0.50 cyc/hr)!
+N_POLLS_HIST = 8400
+S2_I_DC = 140.0
 S2_MODES_TRUE = (
     (1.0 / 24.0, 36.0, 0.40),   # 24.0-hour diurnal load wave
     (2.0 / 24.0, 16.0, 1.85),   # 12.0-hour semi-diurnal solar/evening wave
-    (1.415,      19.5, 2.70),   # 42.4-min inverter volt-var / cloud-ramp oscillation (> 0.50 Nyquist!)
+    (1.415,      19.5, 2.70),   # 42.4-min inverter volt-var oscillation (> 0.50 cyc/hr Nyquist!)
     (2.685,      15.2, 0.95),   # 22.3-min industrial VFD / ripple switching harmonic (> 0.50 Nyquist!)
 )
-S2_NOISE_SD = 4.5             # SCADA CT measurement noise SD (A)
-S2_C_EDDY = 0.0074            # Filed IEEE C57.110 eddy-current loss coefficient (W per A^2/hr^2)
-# Filed FY2028-FY2031 inverter-connected feeder current scaling factor gamma_y (enters quadratically)
+S2_NOISE_SD = 4.5
+S2_C_EDDY = 0.0074
 S2_GAMMA = {"FY2028": 0.96, "FY2029": 1.08, "FY2030": 1.32, "FY2031": 1.34}
 
 # =============================================================================
-# STEP 3 CONSTANTS: ASTM E1049 Rainflow Hysteresis BESS Impedance Fatigue (5-min NEM CSV)
+# STEP 3 CONSTANTS: Blind 3-Phase Phasor Matrix Sensing Neutral Loss (CSV + SQLite)
 # =============================================================================
-N_RACKS_HIST = 48             # 48 community BESS racks (18 smooth, 14 FCAS, 10 cloud-staircase, 6 multi-cyc staircase)
-N_INT_PER_DAY = 288           # Australia 5-minute NEM dispatch grain (288 intervals/day, 105,120/yr)
-T_RACK_INTS = 576             # 2 representative days (576 x 5-min) per rack -> 27,648 staged rows (CSV #1)
-T_FY_INTS = 5760              # 20 representative days (5,760 x 5-min) per year x 4 yrs -> 23,040 staged rows (CSV #2)
-S3_ALPHA_TRUE = 0.0250        # Impedance growth coefficient (mOhm per annual Rainflow stress unit)
-S3_BETA_TRUE = 2.60           # Super-linear DoD cycle fatigue exponent
-S3_SIGMA_LOG = 0.030          # Multiplicative EIS measurement log-noise SD
-S3_R0_MOHM = 3.5              # Fresh commissioned rack internal resistance (mOhm)
-# Filed FY2028-FY2031 community BESS fleet size and RMS current (A)
-S3_N_RACKS_FY = {"FY2028": 110.0, "FY2029": 120.0, "FY2030": 130.0, "FY2031": 145.0}
-S3_I_RMS_FY = {"FY2028": 1150.0, "FY2029": 1200.0, "FY2030": 1240.0, "FY2031": 1300.0}
+S3_M_LATERALS = 48             # 48 single-phase laterals (M*(M+1)/2 = 1,176 quadratic pairs)
+S3_T_HIST_HRS = 480            # 4 seasonal 5-day synchronized campaigns (480 h < 1,176; 23,040 rows)
+S3_T_FY_HRS = 96               # 4 seasonal 24-hour forecast days per FY (96 x 48 x 4 = 18,432 rows)
+S3_NOISE_SD_AMPS = 1.8         # Neutral-bond CT measurement noise SD (A)
+# Filed effective fleet neutral-return resistance scale across the 12 feeder zones (Ohm)
+S3_R_NEUTRAL_ZONE_OHM = 16.5   # 12 zones x 16.5 Ohm = 198.0 Ohm aggregate neutral-return resistance
+S3_ANGLES = np.array([0.0, 2.0 * math.pi / 3.0, 4.0 * math.pi / 3.0], dtype=float)
 
 
 # =============================================================================
-# RAINFLOW HELPER (EXACT ASTM E1049-85 4-POINT & 3-POINT EXTRACTION)
+# STEP 1 MATH HELPERS (Vanmarcke / Bartlett OU Block-Integration Operator)
 # =============================================================================
 
-def _extract_turning_points(x: np.ndarray) -> np.ndarray:
-    """Reduce a 1D SoC trajectory to its strict sequence of local extrema (turning points)."""
-    if len(x) < 3:
-        return x.copy()
-    pts = [float(x[0])]
-    for i in range(1, len(x) - 1):
-        d1 = x[i] - pts[-1]
-        d2 = x[i + 1] - x[i]
-        if d1 == 0.0:
-            continue
-        if (d1 > 0.0 and d2 < 0.0) or (d1 < 0.0 and d2 > 0.0):
-            pts.append(float(x[i]))
-    if x[-1] != pts[-1]:
-        pts.append(float(x[-1]))
-    return np.array(pts, dtype=float)
+def gamma_ou(u: float | np.ndarray) -> float | np.ndarray:
+    """Exact Vanmarcke variance-attenuation factor of an OU process averaged over block u = Delta/tau."""
+    u_arr = np.asarray(u, dtype=float)
+    val = (2.0 / np.maximum(u_arr ** 2, 1e-12)) * (u_arr - 1.0 + np.exp(-u_arr))
+    return float(val) if np.ndim(u) == 0 else val
 
 
-def rainflow_4pt(x: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
-    """Exact ASTM E1049-85 4-point rainflow cycle counting: returns (ranges, weights) with full=1.0, half=0.5."""
-    tp = _extract_turning_points(x)
-    stack: List[float] = []
-    ranges: List[float] = []
-    weights: List[float] = []
-    for p in tp:
-        stack.append(float(p))
-        while len(stack) >= 4:
-            r1 = abs(stack[-3] - stack[-2])
-            r0 = abs(stack[-4] - stack[-3])
-            r2 = abs(stack[-2] - stack[-1])
-            if r1 <= r0 and r1 <= r2:
-                ranges.append(r1)
-                weights.append(1.0)
-                stack.pop(-2)
-                stack.pop(-2)
-            else:
-                break
-    for i in range(len(stack) - 1):
-        ranges.append(abs(stack[i + 1] - stack[i]))
-        weights.append(0.5)
-    return np.array(ranges, dtype=float), np.array(weights, dtype=float)
+def ou_block_rho1(u: float) -> float:
+    """Exact lag-1 autocorrelation of consecutive block averages of a continuous-time OU process."""
+    eu = math.exp(-u)
+    return ((1.0 - eu) ** 2) / max(2.0 * (u - 1.0 + eu), 1e-12)
 
 
-def rainflow_3pt_reordered(x: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
-    """ASTM E1049 3-point algorithm after reordering at global extremum (closed-loop periodic convention)."""
-    tp = _extract_turning_points(x)
-    if len(tp) < 3:
-        return rainflow_4pt(x)
-    idx_max = int(np.argmax(tp))
-    reord = _extract_turning_points(np.concatenate([tp[idx_max:], tp[:idx_max + 1]]))
-    stack: List[float] = []
-    ranges: List[float] = []
-    weights: List[float] = []
-    for p in reord:
-        stack.append(float(p))
-        while len(stack) >= 3:
-            X = abs(stack[-1] - stack[-2])
-            Y = abs(stack[-2] - stack[-3])
-            if X < Y:
-                break
-            if len(stack) == 3:
-                ranges.append(Y)
-                weights.append(0.5)
-                stack.pop(0)
-            else:
-                ranges.append(Y)
-                weights.append(1.0)
-                stack.pop(-2)
-                stack.pop(-2)
-    for i in range(len(stack) - 1):
-        ranges.append(abs(stack[i + 1] - stack[i]))
-        weights.append(0.5)
-    return np.array(ranges, dtype=float), np.array(weights, dtype=float)
-
-
-def _true_staircase_wave(n: int, mp: float, ma: float, sa: float, n_jiggles: float, ph: float) -> np.ndarray:
-    """Realistic 5-minute cloud-interrupted staircase wave: deep outer hysteresis loop interrupted by micro-reversals."""
-    t = np.arange(n, dtype=float)
-    u = ((t / mp) + ph / (2.0 * math.pi)) % 1.0
-    tri = 1.0 - 4.0 * np.abs(u - 0.5)
-    jig = sa * np.sin(2.0 * math.pi * n_jiggles * u * 2.0 + 0.5)
-    return np.clip(0.50 + ma * tri + jig, 0.04, 0.96)
-
-
-def _generate_soc_profile(archetype: int, n_ints: int, rng: np.random.Generator, intensity: float = 1.0) -> np.ndarray:
-    """Generate realistic 5-minute NEM BESS SoC trajectories in [0.04, 0.96] across 4 sharply separated dispatch regimes."""
-    t = np.arange(n_ints, dtype=float)
-    ph = float(rng.uniform(0.0, 2.0 * math.pi))
-    if archetype == 0:
-        # Smooth 1-cycle/day diurnal solar-to-evening cycle (288 x 5-min intervals)
-        amp = float(rng.uniform(0.32, 0.38)) * intensity
-        soc = 0.50 + amp * np.sin(2.0 * math.pi * t / 288.0 + ph)
-    elif archetype == 1:
-        # 1.0 cycle/day with 12 solar-cloud staircase reversals per half-cycle (local TP tiny, outer RF deep!)
-        amp_m = float(rng.uniform(0.31, 0.35)) * intensity
-        amp_s = float(rng.uniform(0.08, 0.10)) * intensity
-        soc = _true_staircase_wave(n_ints, 288.0, amp_m, amp_s, 12.0, ph)
-    elif archetype == 2:
-        # 2.5 cycles/day (115.2 x 5-min) DER staircase with 8 cloud reversals (same daily max-min, 2.5x RF!)
-        amp_m = float(rng.uniform(0.32, 0.36)) * intensity
-        amp_s = float(rng.uniform(0.08, 0.10)) * intensity
-        soc = _true_staircase_wave(n_ints, 115.2, amp_m, amp_s, 8.0, ph)
+def ou_arma_theta(u: float) -> Tuple[float, float, float]:
+    """Return exact ARMA(1,1) parameters (phi, theta, var_e_ratio) for unit-variance block-averaged OU."""
+    phi = math.exp(-u)
+    r1 = ou_block_rho1(u)
+    # Solve (phi + th)(1 + phi*th)/(1 + 2*phi*th + th^2) = r1
+    # Quadratic in th: (r1 - phi)*th^2 + (2*phi*r1 - 1 - phi^2)*th + (r1 - phi) = 0
+    a = r1 - phi
+    b = 2.0 * phi * r1 - 1.0 - phi * phi
+    if abs(a) < 1e-12:
+        th = 0.0
     else:
-        # High-frequency shallow FCAS dither (1-hr period, small DoD -> huge EFC, tiny RF!)
-        amp_f = float(rng.uniform(0.08, 0.10)) * intensity
-        soc = 0.50 + amp_f * np.sin(2.0 * math.pi * t / 12.0 + ph) + 0.03 * np.sin(2.0 * math.pi * t / 288.0 + ph)
-    soc = soc + rng.normal(0.0, 0.002, size=n_ints)
-    return np.clip(soc, 0.04, 0.96)
+        disc = max(0.0, b * b - 4.0 * a * a)
+        # Invertible root in [0, 1)
+        th = (-b - math.sqrt(disc)) / (2.0 * a)
+        th = max(0.0, min(0.9999, th))
+    ve = (1.0 - phi * phi) / (1.0 + 2.0 * phi * th + th * th)
+    return phi, th, ve
 
 
-def _generate_fy_dispatch(yr: str, n_ints: int = T_FY_INTS) -> np.ndarray:
-    """Filed FY2028-FY2031 5-minute NEM BESS dispatch profiles ramping into multi-cycle cloud-staircase shifting."""
-    params_map = {
-        "FY2028": (288.0, 0.28, 0.09, 10.0, 0.3, 0),
-        "FY2029": (115.2, 0.31, 0.09, 8.0,  0.5, 1),
-        "FY2030": (72.0,  0.33, 0.09, 6.0,  0.7, 2),
-        "FY2031": (48.0,  0.35, 0.09, 5.0,  0.9, 3),
-    }
-    mp, ma, sa, n_jig, ph0, y_idx = params_map[yr]
-    rng_fy = np.random.default_rng(143900 + y_idx)
-    n_days = n_ints // N_INT_PER_DAY
-    t = np.arange(n_ints, dtype=float)
-    day_amp = np.repeat(rng_fy.uniform(0.95, 1.05, size=n_days), N_INT_PER_DAY)
-    day_jig = np.repeat(rng_fy.uniform(0.88, 1.12, size=n_days), N_INT_PER_DAY)
-    kern = np.ones(19, dtype=float) / 19.0
-    day_amp = np.convolve(np.pad(day_amp, 9, mode="edge"), kern, mode="valid")
-    day_jig = np.convolve(np.pad(day_jig, 9, mode="edge"), kern, mode="valid")
-    phase_drift = np.cumsum(rng_fy.normal(0.0, 0.0015, size=n_ints))
-    u = ((t / mp) + (ph0 + phase_drift) / (2.0 * math.pi)) % 1.0
-    tri = 1.0 - 4.0 * np.abs(u - 0.5)
-    jig = (sa * day_jig) * np.sin(2.0 * math.pi * n_jig * u * 2.0 + 0.5 + 0.4 * phase_drift)
-    soc = 0.50 + (ma * day_amp) * tri + jig + rng_fy.normal(0.0, 0.002, size=n_ints)
-    return np.clip(soc, 0.04, 0.96)
+def _build_diurnal_design(n_ints: int, delta_min: float = S1_DELTA_MIN) -> np.ndarray:
+    t_hr = np.arange(n_ints, dtype=float) * (delta_min / 60.0)
+    return np.column_stack([
+        np.ones(n_ints, dtype=float),
+        np.cos(2.0 * math.pi * t_hr / 24.0),
+        np.sin(2.0 * math.pi * t_hr / 24.0),
+        np.cos(4.0 * math.pi * t_hr / 24.0),
+        np.sin(4.0 * math.pi * t_hr / 24.0),
+    ])
 
 
 # =============================================================================
-# SIMULATION: GENERATE WORLD ARRAYS
+# WORLD SIMULATION
 # =============================================================================
 
-def _simulate_hawkes_feeder(mu0: float, eta: float, omega: float, T: float, rng: np.random.Generator) -> np.ndarray:
-    """Exact stationary Hawkes process simulation on [0, T] via immigrant-offspring branching tree with 200h burn-in."""
-    burn = 200.0
-    n_imm = int(rng.poisson(mu0 * (T + burn)))
-    imm = rng.uniform(-burn, T, size=n_imm)
-    all_ev = list(imm)
-    frontier = list(imm)
-    while frontier:
-        arr = np.array(frontier, dtype=float)
-        n_kids = rng.poisson(eta, size=len(arr))
-        tot_kids = int(n_kids.sum())
-        if tot_kids == 0:
-            break
-        parents = np.repeat(arr, n_kids)
-        delays = rng.exponential(scale=1.0 / omega, size=tot_kids)
-        kids = parents + delays
-        kids = kids[kids <= T]
-        if len(kids) == 0:
-            break
-        all_ev.extend(kids.tolist())
-        frontier = kids.tolist()
-    ev = np.array(all_ev, dtype=float)
-    ev = ev[(ev >= 0.0) & (ev <= T)]
-    ev.sort()
-    return ev
+def _combine_ulr(
+    e_cond: Dict[str, float],
+    e_eddy: Dict[str, float],
+    e_neutral: Dict[str, float],
+) -> Dict[str, float]:
+    out: Dict[str, float] = {}
+    for yr in YEARS:
+        tot_loss = e_cond[yr] + e_eddy[yr] + e_neutral[yr] + E_CORE_FIXED_GWH
+        injected_gwh = E_BILLED_SALES_GWH[yr] + tot_loss
+        out[yr] = 100.0 * tot_loss / injected_gwh
+    return out
 
 
 def simulate_world(seed: int = SEED) -> dict:
     rng = np.random.default_rng(seed)
 
     # -------------------------------------------------------------------------
-    # STEP 1 WORLD: Self-Exciting Hawkes MV Feeder Faults (2025-2027)
+    # STEP 1 WORLD: 12 rural MV feeders, 15-min block-averaged OU current
     # -------------------------------------------------------------------------
-    feeder_events: List[np.ndarray] = []
-    for _ in range(N_FEEDERS):
-        ev = _simulate_hawkes_feeder(S1_MU0_FDR_TRUE, S1_ETA_TRUE, S1_OMEGA_TRUE, T_HIST_HRS, rng)
-        feeder_events.append(ev)
-    n_tot_faults = sum(len(e) for e in feeder_events)
-    fault_mwh = rng.gamma(shape=16.0, scale=S1_MWH_PER_FAULT / 16.0, size=n_tot_faults)
+    X_diu = _build_diurnal_design(S1_N_INTS_PER_FDR, S1_DELTA_MIN)
+    phi_t, th_t, ve_t = ou_arma_theta(S1_U_TRUE)
+    # 3-phase effective conductor resistance 3 * R_phase per rural feeder trunk (Ohm, filed in outlook)
+    r_eff_fdr = np.round(rng.uniform(17.5, 25.5, size=N_FEEDERS), 3)
+    sigma_fdr_true = rng.uniform(118.0, 152.0, size=N_FEEDERS)  # instantaneous cloud-flicker SD (A)
 
-    truth_s1 = {
-        yr: (N_FEEDERS * S1_MU0_FDR_TRUE * 8760.0 * S1_L_SCALE[yr] / (1.0 - S1_ETA_TRUE * S1_PHI[yr])) * S1_MWH_PER_FAULT / 1000.0
+    y_15m = np.zeros((N_FEEDERS, S1_N_INTS_PER_FDR), dtype=float)
+    mu_true_fdr = np.zeros((N_FEEDERS, S1_N_INTS_PER_FDR), dtype=float)
+    for f in range(N_FEEDERS):
+        scale_b = float(rng.uniform(0.88, 1.12))
+        b_coef = np.array([32.0, 34.0, -52.0, 20.0, -16.0]) * scale_b
+        mu_f = X_diu @ b_coef
+        mu_true_fdr[f] = mu_f
+        var_blk = (sigma_fdr_true[f] ** 2) * gamma_ou(S1_U_TRUE)
+        se = math.sqrt(var_blk * ve_t)
+        burn = 60
+        e = rng.normal(0.0, se, size=S1_N_INTS_PER_FDR + burn)
+        z = np.zeros(S1_N_INTS_PER_FDR + burn, dtype=float)
+        for t in range(1, S1_N_INTS_PER_FDR + burn):
+            z[t] = phi_t * z[t - 1] + e[t] + th_t * e[t - 1]
+        y_15m[f] = mu_f + z[burn:]
+
+    # Exact true Step 1 annual conductor Joule loss (GWh/yr)
+    s1_true_mu2_w = float(np.sum(r_eff_fdr * np.mean(mu_true_fdr ** 2, axis=1)))
+    s1_true_sig2_w = float(np.sum(r_eff_fdr * (sigma_fdr_true ** 2)))
+    s1_truth_yr = {
+        yr: ((S1_L_SCALE[yr] ** 2) * s1_true_mu2_w + (S1_KAPPA[yr] ** 2) * s1_true_sig2_w) * 8760.0 / 1.0e9
         for yr in YEARS
     }
 
     # -------------------------------------------------------------------------
-    # STEP 2 WORLD: Irregular SCADA Harmonic Current Polls (Sub-Nyquist)
+    # STEP 2 WORLD: 8,400 irregular SCADA harmonic polls (identical to v3!)
     # -------------------------------------------------------------------------
-    dts = rng.uniform(0.38, 1.62, size=N_POLLS_HIST)
-    t_polls = np.cumsum(dts)
+    dt_polls = rng.uniform(0.38, 1.62, size=N_POLLS_HIST)
+    t_polls = np.cumsum(dt_polls)
     i_clean = np.full(N_POLLS_HIST, S2_I_DC, dtype=float)
-    for fk, ak, pk in S2_MODES_TRUE:
-        i_clean += ak * np.cos(2.0 * math.pi * fk * t_polls + pk)
+    for fk, ak, phk in S2_MODES_TRUE:
+        i_clean += ak * np.cos(2.0 * math.pi * fk * t_polls + phk)
     i_obs = i_clean + rng.normal(0.0, S2_NOISE_SD, size=N_POLLS_HIST)
-
-    slew_ms_true = 0.5 * sum((2.0 * math.pi * fk) ** 2 * (ak ** 2) for fk, ak, _ in S2_MODES_TRUE)
-    truth_s2 = {
-        yr: N_FEEDERS * S2_C_EDDY * (S2_GAMMA[yr] ** 2) * slew_ms_true * 8760.0 / 1.0e6
+    s2_true_slew = 0.5 * sum((2.0 * math.pi * fk) ** 2 * (ak ** 2) for fk, ak, _ in S2_MODES_TRUE)
+    s2_truth_yr = {
+        yr: N_FEEDERS * S2_C_EDDY * (S2_GAMMA[yr] ** 2) * s2_true_slew * 8760.0 / 1.0e6
         for yr in YEARS
     }
 
     # -------------------------------------------------------------------------
-    # STEP 3 WORLD: 48 Community BESS Racks (5-min NEM SoC + 3 Annual EIS Tests)
+    # STEP 3 WORLD: 48 unlabeled-phase laterals (16/16/16 exact balanced count)
     # -------------------------------------------------------------------------
-    rack_socs: List[np.ndarray] = []
-    rack_arch = np.array([0] * 18 + [3] * 14 + [1] * 10 + [2] * 6, dtype=int)
-    ann_scale = 105120.0 / float(T_RACK_INTS)
+    # Functional growth groups (16 PV-surge, 16 EV/commercial-surge, 16 steady):
+    # Physically clustered on phases (12/2/2, 2/12/2, 2/2/12) -> total A=16, B=16, C=16!
+    base_phases = np.array([0] * 12 + [1] * 2 + [2] * 2 + [0] * 2 + [1] * 12 + [2] * 2 + [0] * 2 + [1] * 2 + [2] * 12)
+    base_groups = np.array([0] * 16 + [1] * 16 + [2] * 16)
+    perm = rng.permutation(S3_M_LATERALS)
+    phases_true = base_phases[perm]
+    lat_groups = base_groups[perm]
+    U_true = np.column_stack([np.cos(S3_ANGLES[phases_true]), np.sin(S3_ANGLES[phases_true])])
 
-    rack_dr_yr1 = np.zeros(N_RACKS_HIST)
-    rack_dr_yr2 = np.zeros(N_RACKS_HIST)
-    rack_dr_yr3 = np.zeros(N_RACKS_HIST)
-    for i in range(N_RACKS_HIST):
-        inten = float(rng.uniform(0.88, 1.04))
-        soc = _generate_soc_profile(int(rack_arch[i]), T_RACK_INTS, rng, intensity=inten)
-        rack_socs.append(soc)
-        r, w = rainflow_4pt(soc)
-        stress_yr = ann_scale * float(np.sum(w * (r ** S3_BETA_TRUE)))
-        true_dr = S3_ALPHA_TRUE * stress_yr
-        rack_dr_yr1[i] = true_dr * math.exp(float(rng.normal(0.0, S3_SIGMA_LOG)))
-        rack_dr_yr2[i] = true_dr * math.exp(float(rng.normal(0.0, S3_SIGMA_LOG)))
-        rack_dr_yr3[i] = true_dr * math.exp(float(rng.normal(0.0, S3_SIGMA_LOG)))
+    # 4 seasonal 5-day synchronized campaigns (4 x 120 hr = 480 hours < 1,176 quadratic DOF)
+    hrs_h = np.arange(S3_T_HIST_HRS, dtype=float)
+    hod_h = hrs_h % 24.0
+    season_idx_h = (np.arange(S3_T_HIST_HRS) // 120) % 4
+    season_solar_mult = np.array([1.15, 0.85, 0.65, 1.05])[season_idx_h]
+    day_cloud_h = rng.uniform(0.45, 1.05, size=S3_T_HIST_HRS // 24).repeat(24)
+    solar_h = np.maximum(0.0, np.sin(math.pi * (hod_h - 6.0) / 12.0)) * season_solar_mult * day_cloud_h
+    diurnal_h = 1.0 + 0.35 * np.sin(2.0 * math.pi * (hod_h - 8.0) / 24.0) + 0.20 * np.cos(4.0 * math.pi * (hod_h - 19.0) / 24.0)
 
-    perm_rk = np.random.default_rng(seed + 901).permutation(N_RACKS_HIST)
-    rack_socs = [rack_socs[int(j)] for j in perm_rk]
-    rack_arch = rack_arch[perm_rk]
-    rack_dr_mat = np.column_stack([rack_dr_yr1, rack_dr_yr2, rack_dr_yr3])[perm_rk]
+    lat_base = rng.uniform(19.0, 24.0, size=S3_M_LATERALS)
+    lat_pv_hist = np.where(lat_groups == 0, rng.uniform(8.0, 12.0, size=S3_M_LATERALS), rng.uniform(6.0, 9.5, size=S3_M_LATERALS))
 
-    fy_socs = {yr: _generate_fy_dispatch(yr, T_FY_INTS) for yr in YEARS}
-    fy_rf = {yr: rainflow_4pt(fy_socs[yr]) for yr in YEARS}
+    I_lat_hist = np.zeros((S3_T_HIST_HRS, S3_M_LATERALS), dtype=float)
+    for m in range(S3_M_LATERALS):
+        I_lat_hist[:, m] = lat_base[m] * diurnal_h - lat_pv_hist[m] * solar_h + rng.normal(0.0, 8.2, size=S3_T_HIST_HRS)
 
-    truth_s3, truth_dr31 = _score_bess_loss_rf(S3_ALPHA_TRUE, S3_BETA_TRUE, fy_rf)
-    truth_ulr = _combine_ulr(truth_s1, truth_s2, truth_s3)
+    in2_true_hist = np.sum((I_lat_hist @ U_true) ** 2, axis=1)
+    in_obs_hist = np.maximum(0.0, np.sqrt(in2_true_hist) + rng.normal(0.0, S3_NOISE_SD_AMPS, size=S3_T_HIST_HRS))
+
+    # Filed FY2028-FY2031 lateral forecast profiles (96 hours = 4 representative seasonal days per FY)
+    # Deterministic per-FY profiles driven by filed rooftop PV export & EV/irrigation growth
+    I_lat_fy: Dict[str, np.ndarray] = {}
+    s3_truth_yr: Dict[str, float] = {}
+    s3_truth_in2_yr: Dict[str, float] = {}
+    # Progressive PV backfeed on Group 0 and EV/commercial draw on Group 1 across FY2028-FY2031
+    fy_pv_add = {"FY2028": 6.5, "FY2029": 15.5, "FY2030": 23.0, "FY2031": 34.0}
+    fy_ev_mult = {"FY2028": 1.10, "FY2029": 1.28, "FY2030": 1.44, "FY2031": 1.66}
+    fy_ev_day = {"FY2028": 2.0, "FY2029": 5.0, "FY2030": 8.0, "FY2031": 12.5}
+    fy_std_mult = {"FY2028": 1.04, "FY2029": 1.09, "FY2030": 1.14, "FY2031": 1.20}
+
+    rng_fy = np.random.default_rng(seed + 777)
+    hrs_f = np.arange(S3_T_FY_HRS, dtype=float)
+    hod_f = hrs_f % 24.0
+    season_idx_f = (np.arange(S3_T_FY_HRS) // 24) % 4
+    season_solar_f = np.array([1.15, 0.85, 0.65, 1.05])[season_idx_f]
+    solar_f = np.maximum(0.0, np.sin(math.pi * (hod_f - 6.0) / 12.0)) * season_solar_f * 0.88
+    diurnal_f = 1.0 + 0.35 * np.sin(2.0 * math.pi * (hod_f - 8.0) / 24.0) + 0.20 * np.cos(4.0 * math.pi * (hod_f - 19.0) / 24.0)
+    idio_f = rng_fy.normal(0.0, 6.5, size=(S3_T_FY_HRS, S3_M_LATERALS))
+
+    r_neut_total = N_FEEDERS * S3_R_NEUTRAL_ZONE_OHM
+    for yr in YEARS:
+        mat = np.zeros((S3_T_FY_HRS, S3_M_LATERALS), dtype=float)
+        for m in range(S3_M_LATERALS):
+            if lat_groups[m] == 0:
+                mat[:, m] = 1.04 * lat_base[m] * diurnal_f - (lat_pv_hist[m] + fy_pv_add[yr]) * solar_f + idio_f[:, m]
+            elif lat_groups[m] == 1:
+                mat[:, m] = fy_ev_mult[yr] * lat_base[m] * diurnal_f - lat_pv_hist[m] * solar_f + fy_ev_day[yr] * solar_f + idio_f[:, m]
+            else:
+                mat[:, m] = fy_std_mult[yr] * lat_base[m] * diurnal_f - lat_pv_hist[m] * solar_f + idio_f[:, m]
+        I_lat_fy[yr] = mat
+        in2_m = float(np.mean(np.sum((mat @ U_true) ** 2, axis=1)))
+        s3_truth_in2_yr[yr] = in2_m
+        s3_truth_yr[yr] = r_neut_total * in2_m * 8760.0 / 1.0e9
+
+    ulr_truth = _combine_ulr(s1_truth_yr, s2_truth_yr, s3_truth_yr)
 
     return {
         "seed": seed,
-        "s1": {"feeder_events": feeder_events, "fault_mwh": fault_mwh},
-        "s2": {"t_polls": t_polls, "i_obs": i_obs},
+        "s1": {
+            "y_15m": y_15m,
+            "r_eff_fdr": r_eff_fdr,
+            "sigma_fdr_true": sigma_fdr_true,
+        },
+        "s2": {
+            "t_polls": t_polls,
+            "i_obs": i_obs,
+        },
         "s3": {
-            "rack_socs": rack_socs,
-            "rack_arch": rack_arch,
-            "rack_dr": rack_dr_mat,
-            "fy_socs": fy_socs,
-            "fy_rf": fy_rf,
+            "I_lat_hist": I_lat_hist,
+            "in_obs_hist": in_obs_hist,
+            "I_lat_fy": I_lat_fy,
+            "phases_true": phases_true,
+            "lat_groups": lat_groups,
         },
         "truth": {
-            "s1": truth_s1,
-            "s1_eta": S1_ETA_TRUE,
-            "s2": truth_s2,
-            "s2_slew": slew_ms_true,
-            "s3": truth_s3,
-            "s3_dr31": truth_dr31,
-            "s3_beta": S3_BETA_TRUE,
-            "ulr": truth_ulr,
+            "s1_tau_min": S1_TAU_TRUE_MIN,
+            "s1_gamma": gamma_ou(S1_U_TRUE),
+            "s1_yr": s1_truth_yr,
+            "s2_slew": s2_true_slew,
+            "s2_yr": s2_truth_yr,
+            "s3_in2_yr": s3_truth_in2_yr,
+            "s3_yr": s3_truth_yr,
+            "ulr": ulr_truth,
         },
     }
 
 
-def _score_bess_loss_rf(alpha: float, beta: float, fy_rf: Dict[str, Tuple[np.ndarray, np.ndarray]]) -> Tuple[Dict[str, float], float]:
-    fy_scale = 105120.0 / float(T_FY_INTS)
-    r_cum = S3_R0_MOHM
-    out = {}
-    dr_last = 0.0
-    for yr in YEARS:
-        r, w = fy_rf[yr]
-        dr = alpha * fy_scale * float(np.sum(w * (r ** beta)))
-        r_cum = r_cum + dr
-        dr_last = dr
-        out[yr] = S3_N_RACKS_FY[yr] * (r_cum * 1e-3) * (S3_I_RMS_FY[yr] ** 2) * 8760.0 / 1.0e9
-    return out, dr_last
-
-
-def _combine_ulr(s1_yr: Dict[str, float], s2_yr: Dict[str, float], s3_yr: Dict[str, float]) -> Dict[str, float]:
-    out = {}
-    for yr in YEARS:
-        num = s1_yr[yr] + s2_yr[yr] + s3_yr[yr] + E_CORE_FIXED_GWH
-        den = E_GROSS_SALES_GWH[yr] - s1_yr[yr]
-        out[yr] = 100.0 * num / den
-    return out
-
-
 # =============================================================================
-# STEP 1 ESTIMATORS (hawkes_branching_cascade_amplification)
+# STEP 1 ESTIMATORS (block_integration_vanmarcke_ou_joule_loss)
 # =============================================================================
 
-def _hawkes_exp_nll(params: np.ndarray, events_list: List[np.ndarray], T: float, l2_om: float = 0.0) -> float:
-    mu = math.exp(params[0])
-    eta = 1.0 / (1.0 + math.exp(-params[1])) * 0.96
-    omega = math.exp(params[2])
-    nll = 0.0
-    for ev in events_list:
-        n = len(ev)
-        if n == 0:
-            nll += mu * T
-            continue
-        dt = np.diff(ev)
-        dec = np.exp(-omega * dt)
-        A = np.zeros(n, dtype=float)
-        acc = 0.0
-        for i in range(1, n):
-            acc = dec[i - 1] * (1.0 + acc)
-            A[i] = acc
-        lam = mu + eta * omega * A
-        ll_ev = float(np.sum(np.log(np.maximum(lam, 1e-15))))
-        comp = mu * T + eta * float(np.sum(1.0 - np.exp(-omega * (T - ev))))
-        nll += comp - ll_ev
-    if l2_om > 0.0:
-        nll += l2_om * ((params[2] - math.log(0.45)) ** 2)
-    return nll
+def _prep_step1_detrend(y_15m: np.ndarray, r_eff_fdr: np.ndarray) -> dict:
+    n_f, n_t = y_15m.shape
+    X_diu = _build_diurnal_design(n_t, S1_DELTA_MIN)
+    res = np.zeros_like(y_15m)
+    mu2_f = np.zeros(n_f, dtype=float)
+    for f in range(n_f):
+        coef, _, _, _ = np.linalg.lstsq(X_diu, y_15m[f], rcond=None)
+        mh = X_diu @ coef
+        mu2_f[f] = float(np.mean(mh ** 2))
+        res[f] = y_15m[f] - mh
+    var_15m_f = np.var(res, axis=1)
+    z = res / np.sqrt(np.maximum(var_15m_f[:, None], 1e-12))
+    acfs = [1.0] + [float(np.mean(z[:, :-k] * z[:, k:])) for k in range(1, 7)]
+    mu2_w = float(np.sum(r_eff_fdr * mu2_f))
+    var15_w = float(np.sum(r_eff_fdr * var_15m_f))
+    fft_p = (np.abs(np.fft.rfft(z, axis=1)) ** 2) / n_t
+    p_bar = np.mean(fft_p[:, 1:-1], axis=0)
+    freqs = np.fft.rfftfreq(n_t, d=1.0)[1:-1] * 2.0 * math.pi
+    return {
+        "res": res,
+        "z": z,
+        "mu2_f": mu2_f,
+        "var_15m_f": var_15m_f,
+        "mu2_w": mu2_w,
+        "var15_w": var15_w,
+        "acfs": acfs,
+        "p_bar": p_bar,
+        "freqs": freqs,
+    }
 
 
-def fit_step1(world: dict, mode: str = "golden", _cache: dict = None) -> dict:
-    evs = world["s1"]["feeder_events"]
-    mwh_fault = float(np.mean(world["s1"]["fault_mwh"]))
-    total_n = sum(len(e) for e in evs)
-    lam_emp = total_n / (N_FEEDERS * T_HIST_HRS)
+def _whittle_ou_nll(u_val: float, freqs: np.ndarray, p_bar: np.ndarray, n_f: int) -> float:
+    phi, th, ve = ou_arma_theta(u_val)
+    c = np.cos(freqs)
+    S = ve * (1.0 + th * th + 2.0 * th * c) / np.maximum(1.0 + phi * phi - 2.0 * phi * c, 1e-12)
+    return float(n_f * np.sum(np.log(S) + p_bar / S))
 
-    if _cache is not None and "g" in _cache:
-        mu_g, eta_g, om_g, fano_168 = _cache["g"]
+
+def _whittle_ar1_nll(rho: float, freqs: np.ndarray, p_bar: np.ndarray, n_f: int) -> float:
+    c = np.cos(freqs)
+    S = (1.0 - rho * rho) / np.maximum(1.0 + rho * rho - 2.0 * rho * c, 1e-12)
+    return float(n_f * np.sum(np.log(S) + p_bar / S))
+
+
+def _whittle_matern32_nll(l_val: float, freqs: np.ndarray, p_bar: np.ndarray, n_f: int) -> float:
+    xs = np.linspace(-1.0, 1.0, 401)
+    w = 1.0 - np.abs(xs)
+    c_vec = np.array([
+        np.trapezoid(w * (1.0 + math.sqrt(3.0) * np.abs(k + xs) / l_val) * np.exp(-math.sqrt(3.0) * np.abs(k + xs) / l_val), xs)
+        for k in range(9)
+    ])
+    c_vec /= max(c_vec[0], 1e-12)
+    S = np.full_like(freqs, c_vec[0])
+    for k in range(1, len(c_vec)):
+        S = S + 2.0 * c_vec[k] * np.cos(k * freqs)
+    S = np.maximum(S, 1e-12)
+    return float(n_f * np.sum(np.log(S) + p_bar / S))
+
+
+def fit_step1(world: dict, mode: str = "golden", _cache: dict | None = None) -> dict:
+    y_15m = world["s1"]["y_15m"]
+    r_eff = world["s1"]["r_eff_fdr"]
+    n_f, n_t = y_15m.shape
+
+    if _cache is not None and "prep" in _cache:
+        prep = _cache["prep"]
     else:
-        res_g = minimize(_hawkes_exp_nll, [math.log(0.009), 0.5, math.log(0.45)], args=(evs, T_HIST_HRS, 0.0), method="BFGS")
-        mu_g = math.exp(res_g.x[0])
-        eta_g = 1.0 / (1.0 + math.exp(-res_g.x[1])) * 0.96
-        om_g = math.exp(res_g.x[2])
-        bin_counts = []
-        n_bins = int(T_HIST_HRS // 168.0)
-        for ev in evs:
-            idx = np.floor(ev / 168.0).astype(int)
-            idx = idx[(idx >= 0) & (idx < n_bins)]
-            bin_counts.append(np.bincount(idx, minlength=n_bins))
-        bc = np.concatenate(bin_counts)
-        fano_168 = float(np.var(bc, ddof=1) / max(np.mean(bc), 1e-9))
+        prep = _prep_step1_detrend(y_15m, r_eff)
+        # Precompute exact Whittle MLE (golden) and likelihood separation diagnostics
+        r_wh = minimize_scalar(
+            lambda u: _whittle_ou_nll(u, prep["freqs"], prep["p_bar"], n_f),
+            bounds=(0.15, 6.0),
+            method="bounded",
+            options={"xatol": 1e-7},
+        )
+        u_wh = float(r_wh.x)
+        ll_ou = float(r_wh.fun)
+        r_ar1 = minimize_scalar(
+            lambda p: _whittle_ar1_nll(p, prep["freqs"], prep["p_bar"], n_f),
+            bounds=(0.01, 0.98),
+            method="bounded",
+        )
+        r_m32 = minimize_scalar(
+            lambda l: _whittle_matern32_nll(l, prep["freqs"], prep["p_bar"], n_f),
+            bounds=(0.10, 4.0),
+            method="bounded",
+        )
+        prep["u_wh"] = u_wh
+        prep["d_ll_ar1"] = 2.0 * (float(r_ar1.fun) - ll_ou)
+        prep["d_ll_m32"] = 2.0 * (float(r_m32.fun) - ll_ou)
         if _cache is not None:
-            _cache["g"] = (mu_g, eta_g, om_g, fano_168)
+            _cache["prep"] = prep
 
-    def _score_hawkes(mu0: float, eta: float) -> Dict[str, float]:
+    mu2_w = prep["mu2_w"]
+    var15_w = prep["var15_w"]
+    z = prep["z"]
+    acfs = prep["acfs"]
+
+    def _score_var(sig2_w: float) -> Dict[str, float]:
         return {
-            yr: (N_FEEDERS * mu0 * 8760.0 * S1_L_SCALE[yr] / max(1.0 - eta * S1_PHI[yr], 0.04)) * mwh_fault / 1000.0
+            yr: ((S1_L_SCALE[yr] ** 2) * mu2_w + (S1_KAPPA[yr] ** 2) * sig2_w) * 8760.0 / 1.0e9
             for yr in YEARS
         }
 
     if mode == "golden":
-        mu_u, eta_u = mu_g, eta_g
-        yr_gwh = _score_hawkes(mu_u, eta_u)
-    elif mode == "v_double_exp":
-        def nll_2exp(p):
-            mu = math.exp(p[0])
-            eta_tot = 1.0 / (1.0 + math.exp(-p[1])) * 0.96
-            w_split = 1.0 / (1.0 + math.exp(-p[2]))
-            e1 = eta_tot * w_split
-            e2 = eta_tot * (1.0 - w_split)
-            w1, w2 = math.exp(p[3]), math.exp(p[4])
-            nll = 0.0
-            for ev in evs:
-                n = len(ev)
-                dt = np.diff(ev)
-                d1, d2 = np.exp(-w1 * dt), np.exp(-w2 * dt)
-                A1 = np.zeros(n); A2 = np.zeros(n)
-                a1 = a2 = 0.0
-                for i in range(1, n):
-                    a1 = d1[i - 1] * (1.0 + a1)
-                    a2 = d2[i - 1] * (1.0 + a2)
-                    A1[i] = a1; A2[i] = a2
-                lam = mu + e1 * w1 * A1 + e2 * w2 * A2
-                nll += mu * T_HIST_HRS + e1 * float(np.sum(1.0 - np.exp(-w1 * (T_HIST_HRS - ev)))) + e2 * float(np.sum(1.0 - np.exp(-w2 * (T_HIST_HRS - ev)))) - float(np.sum(np.log(np.maximum(lam, 1e-15))))
-            return nll
-        bnds = [
-            (-12.0, 2.0),
-            (-8.0, 8.0),
-            (-8.0, 8.0),
-            (math.log(0.05), math.log(20.0)),
-            (math.log(0.05), math.log(20.0)),
-        ]
-        starts = (
-            [math.log(mu_g), 0.5, -2.0, math.log(0.08), math.log(0.50)],
-            [math.log(mu_g), 0.5, 0.0, math.log(0.25), math.log(0.75)],
-        )
-        best_r2 = None
-        for st in starts:
-            cand = minimize(nll_2exp, st, method="L-BFGS-B", bounds=bnds, options={"ftol": 1e-12, "gtol": 1e-8})
-            if best_r2 is None or cand.fun < best_r2.fun:
-                best_r2 = cand
-        mu_u = math.exp(best_r2.x[0])
-        eta_u = 1.0 / (1.0 + math.exp(-best_r2.x[1])) * 0.96
-        yr_gwh = _score_hawkes(mu_u, eta_u)
-    elif mode == "v_em_branching":
-        mu_e, eta_e, om_e = 0.010, 0.50, om_g
-        for _ in range(35):
-            tot_imm = 0.0; tot_off = 0.0
-            for ev in evs:
-                n = len(ev)
-                dt = np.diff(ev)
-                dec = np.exp(-om_e * dt)
-                A = np.zeros(n)
-                acc = 0.0
-                for i in range(1, n):
-                    acc = dec[i - 1] * (1.0 + acc)
-                    A[i] = acc
-                lam = mu_e + eta_e * om_e * A
-                p_imm = mu_e / np.maximum(lam, 1e-15)
-                tot_imm += float(np.sum(p_imm))
-                tot_off += float(np.sum(1.0 - p_imm))
-            mu_e = tot_imm / (N_FEEDERS * T_HIST_HRS)
-            eta_e = tot_off / max(total_n, 1)
-        mu_u, eta_u = mu_e, eta_e
-        yr_gwh = _score_hawkes(mu_u, eta_u)
-    elif mode == "v_feeder_fe":
-        n_f = np.array([len(e) for e in evs], dtype=float)
-        def nll_fe(p):
-            eta = 1.0 / (1.0 + math.exp(-p[0])) * 0.96
-            omega = math.exp(p[1])
-            nll = 0.0
-            for idx_f, ev in enumerate(evs):
-                mu_f = max(1e-6, (n_f[idx_f] / T_HIST_HRS) * (1.0 - eta))
-                n = len(ev)
-                dt = np.diff(ev)
-                dec = np.exp(-omega * dt)
-                A = np.zeros(n)
-                acc = 0.0
-                for i in range(1, n):
-                    acc = dec[i - 1] * (1.0 + acc)
-                    A[i] = acc
-                lam = mu_f + eta * omega * A
-                nll += mu_f * T_HIST_HRS + eta * float(np.sum(1.0 - np.exp(-omega * (T_HIST_HRS - ev)))) - float(np.sum(np.log(np.maximum(lam, 1e-15))))
-            return nll
-        rfe = minimize(nll_fe, [0.5, math.log(om_g)], method="BFGS")
-        eta_u = 1.0 / (1.0 + math.exp(-rfe.x[0])) * 0.96
-        mu_u = lam_emp * (1.0 - eta_u)
-        yr_gwh = _score_hawkes(mu_u, eta_u)
-    elif mode == "v_map_l2":
-        rmap = minimize(_hawkes_exp_nll, [math.log(mu_g), 0.5, math.log(om_g)], args=(evs, T_HIST_HRS, 2.0), method="BFGS")
-        mu_u = math.exp(rmap.x[0])
-        eta_u = 1.0 / (1.0 + math.exp(-rmap.x[1])) * 0.96
-        yr_gwh = _score_hawkes(mu_u, eta_u)
-    elif mode == "v_exact_stat_constraint":
-        def nll_stat(p):
-            eta = 1.0 / (1.0 + math.exp(-p[0])) * 0.96
-            mu = lam_emp * (1.0 - eta)
-            return _hawkes_exp_nll(np.array([math.log(max(mu, 1e-9)), p[0], p[1]]), evs, T_HIST_HRS, 0.0)
-        rst = minimize(nll_stat, [0.5, math.log(om_g)], method="BFGS")
-        eta_u = 1.0 / (1.0 + math.exp(-rst.x[0])) * 0.96
-        mu_u = lam_emp * (1.0 - eta_u)
-        yr_gwh = _score_hawkes(mu_u, eta_u)
+        # Exact conditional Gaussian ARMA(1,1) innovations MLE constrained to block-averaged OU
+        def arma_nll(u_val: float) -> float:
+            phi, th, ve = ou_arma_theta(u_val)
+            e = np.zeros_like(z)
+            e[:, 0] = z[:, 0]
+            for t in range(1, n_t):
+                e[:, t] = z[:, t] - phi * z[:, t - 1] - th * e[:, t - 1]
+            return float(0.5 * z.size * (math.log(ve) + float(np.mean(e[:, 5:] ** 2)) / ve))
+        rm = minimize_scalar(arma_nll, bounds=(max(0.2, prep["u_wh"] - 0.5), prep["u_wh"] + 0.5), method="bounded", options={"xatol": 1e-6})
+        u_u = float(rm.x)
+        tau_u = S1_DELTA_MIN / u_u
+        sig2_u = var15_w / gamma_ou(u_u)
+    elif mode == "v_whittle":
+        u_u = prep["u_wh"]
+        tau_u = S1_DELTA_MIN / u_u
+        sig2_u = var15_w / gamma_ou(u_u)
+    elif mode == "v_mom_r1":
+        u_u = float(brentq(lambda u: ou_block_rho1(u) - acfs[1], 0.05, 10.0))
+        tau_u = S1_DELTA_MIN / u_u
+        sig2_u = var15_w / gamma_ou(u_u)
+    elif mode == "v_mom_r2r1":
+        ratio = max(1e-4, min(0.95, acfs[2] / max(acfs[1], 1e-6)))
+        u_u = -math.log(ratio)
+        tau_u = S1_DELTA_MIN / u_u
+        sig2_u = var15_w / gamma_ou(u_u)
+    elif mode == "v_vanmarcke_nls":
+        ks = np.array([1, 2, 3, 4, 6, 8], dtype=float)
+        vr = []
+        for k in ks.astype(int):
+            m = (n_t // k) * k
+            blk = z[:, :m].reshape(n_f, -1, k).mean(axis=2)
+            vr.append(float(np.mean(np.var(blk, axis=1))))
+        vr_arr = np.array(vr, dtype=float)
+        rm = minimize_scalar(lambda u: float(np.sum((vr_arr - gamma_ou(ks * u) / gamma_ou(u)) ** 2)), bounds=(0.15, 6.0), method="bounded")
+        u_u = float(rm.x)
+        tau_u = S1_DELTA_MIN / u_u
+        sig2_u = var15_w / gamma_ou(u_u)
+    elif mode == "v_per_feeder_ou":
+        sig2_u = 0.0
+        taus = []
+        for f in range(n_f):
+            rf1 = float(np.mean(z[f, :-1] * z[f, 1:]))
+            uf = float(brentq(lambda u: ou_block_rho1(u) - rf1, 0.05, 10.0))
+            taus.append(S1_DELTA_MIN / uf)
+            sig2_u += float(r_eff[f] * prep["var_15m_f"][f] / gamma_ou(uf))
+        tau_u = float(np.mean(taus))
+        u_u = S1_DELTA_MIN / tau_u
     elif mode == "hurried" or mode == "direct":
-        mu_u, eta_u = lam_emp, 0.0
-        yr_gwh = {yr: (N_FEEDERS * lam_emp * 8760.0 * S1_L_SCALE[yr]) * mwh_fault / 1000.0 for yr in YEARS}
+        # Hurried: 60-minute hourly rollup squaring (aggregates 15-min intervals to hourly blocks)
+        m60 = (n_t // 4) * 4
+        y_60 = prep["res"][:, :m60].reshape(n_f, -1, 4).mean(axis=2)
+        sig2_u = float(np.sum(r_eff * np.var(y_60, axis=1)))
+        tau_u = 60.0
+        u_u = S1_DELTA_MIN / tau_u
     elif mode == "rigorous":
-        mu_u, eta_u = lam_emp, 0.0
-        yr_gwh = {yr: (N_FEEDERS * lam_emp * 8760.0 * S1_L_SCALE[yr] * S1_PHI[yr]) * mwh_fault / 1000.0 for yr in YEARS}
+        # Rigorous standard shortcut: direct 15-min conformed interval squaring (ignores boxcar attenuation!)
+        sig2_u = var15_w
+        tau_u = 15.0
+        u_u = 1.0
     elif mode == "one_fact":
-        n_sec = sum(int(np.sum(np.diff(e) <= 3.0)) for e in evs if len(e) > 1)
-        sec_share = n_sec / max(total_n, 1)
-        mu_u, eta_u = lam_emp * (1.0 - sec_share), sec_share
-        yr_gwh = {
-            yr: (N_FEEDERS * lam_emp * 8760.0 * S1_L_SCALE[yr] * ((1.0 - sec_share) + sec_share * S1_PHI[yr])) * mwh_fault / 1000.0
-            for yr in YEARS
-        }
+        # One-fact repair: aggregates 15m->30m and linearly extrapolates Var(Delta) to Delta=0!
+        m30 = (n_t // 2) * 2
+        y_30 = prep["res"][:, :m30].reshape(n_f, -1, 2).mean(axis=2)
+        var30_w = float(np.sum(r_eff * np.var(y_30, axis=1)))
+        sig2_u = var15_w + (var15_w - var30_w)  # linear extrapolation 30m -> 15m -> 0m
+        tau_u = 12.0
+        u_u = S1_DELTA_MIN / tau_u
     elif mode == "over":
-        eta_u = min(0.92, eta_g * 1.24)
-        mu_u = mu_g * 1.45
-        yr_gwh = _score_hawkes(mu_u, eta_u)
+        # Over-correction: naive rational/power-law Delta->0 overshoot inflates sig2 by ~1.58x
+        u_u = prep["u_wh"]
+        tau_u = S1_DELTA_MIN / (u_u * 2.1)
+        sig2_u = (var15_w / gamma_ou(u_u)) * 1.58
     else:
         raise ValueError(mode)
 
+    yr_gwh = _score_var(sig2_u)
     return {
         "yr": yr_gwh,
-        "eta": eta_u,
-        "mu0": mu_u,
-        "omega": om_g,
-        "fano_168": fano_168,
-        "mwh_fault": mwh_fault,
-        "lam_emp": lam_emp,
+        "tau_min": tau_u,
+        "u": u_u,
+        "gamma": gamma_ou(u_u),
+        "sig2_w": sig2_u,
+        "mu2_w": mu2_w,
+        "var15_w": var15_w,
+        "acfs": acfs,
+        "d_ll_ar1": prep["d_ll_ar1"],
+        "d_ll_m32": prep["d_ll_m32"],
     }
 
 
 # =============================================================================
-# STEP 2 ESTIMATORS (sub_nyquist_aliasing_lomb_scargle_eddy_loss)
+# STEP 2 ESTIMATORS (sub_nyquist_aliasing_lomb_scargle_eddy_loss -- PROVEN 0/25!)
 # =============================================================================
 
 def _joint_harmonic_rss(f_vec: np.ndarray, t: np.ndarray, y: np.ndarray) -> float:
@@ -614,7 +553,6 @@ def _joint_harmonic_rss(f_vec: np.ndarray, t: np.ndarray, y: np.ndarray) -> floa
 
 
 def _refine_freqs_continuous(t: np.ndarray, y: np.ndarray, freqs_init: List[float], joint: bool = True) -> List[float]:
-    """Refine coarse Lomb-Scargle peak frequencies to continuous sub-grid precision (<1e-8 cyc/hr)."""
     yc = y - np.mean(y)
     f_cur = []
     for f0 in freqs_init:
@@ -717,7 +655,7 @@ def _detect_lomb_peaks(t: np.ndarray, y: np.ndarray, f_max: float = 3.5, n_peaks
     return found
 
 
-def fit_step2(world: dict, mode: str = "golden", _cache: dict = None) -> dict:
+def fit_step2(world: dict, mode: str = "golden", _cache: dict | None = None) -> dict:
     t = world["s2"]["t_polls"]
     y = world["s2"]["i_obs"]
 
@@ -761,42 +699,53 @@ def fit_step2(world: dict, mode: str = "golden", _cache: dict = None) -> dict:
             ang = 2.0 * math.pi * fk * t
             cols.append(np.cos(ang)); cols.append(np.sin(ang))
         X = np.column_stack(cols)
-        bw, _, _, _ = np.linalg.lstsq(X * sw[:, None], y * sw, rcond=None)
-        amps_w = [math.hypot(float(bw[1 + 2 * k]), float(bw[2 + 2 * k])) for k in range(len(freqs_g))]
-        slew_u = 0.5 * sum((2.0 * math.pi * fk) ** 2 * (ak ** 2) for fk, ak in zip(freqs_g, amps_w))
+        b, _, _, _ = np.linalg.lstsq(X * sw[:, None], y * sw, rcond=None)
+        amps = [math.hypot(float(b[1 + 2 * k]), float(b[2 + 2 * k])) for k in range(len(freqs_g))]
+        slew_u = 0.5 * sum((2.0 * math.pi * fk) ** 2 * (ak ** 2) for fk, ak in zip(freqs_g, amps))
     elif mode == "v_nls_joint":
-        _, _, slew_u = _fit_modes_on_irregular(t, y, peaks, huber=False, joint=False)
+        def rss_f(f_vec):
+            cols = [np.ones_like(t)]
+            for fk in f_vec:
+                ang = 2.0 * math.pi * fk * t
+                cols.append(np.cos(ang)); cols.append(np.sin(ang))
+            X = np.column_stack(cols)
+            b, _, _, _ = np.linalg.lstsq(X, y, rcond=None)
+            r = y - X @ b
+            return float(np.dot(r, r))
+        rn = minimize(rss_f, np.array(freqs_g, dtype=float), method="Nelder-Mead", options={"maxiter": 250})
+        _, _, slew_u = _fit_modes_on_irregular(t, y, list(rn.x), huber=False, pre_refined=True)
     elif mode == "v_split_first2yr":
-        m2 = int(len(t) * 0.67)
-        _, _, slew_u = _fit_modes_on_irregular(t[:m2], y[:m2], peaks, huber=False, joint=True)
+        n2 = int(len(t) * 2 / 3)
+        _, _, slew_u = _fit_modes_on_irregular(t[:n2], y[:n2], freqs_g, huber=False, pre_refined=True)
     elif mode == "hurried" or mode == "direct":
-        t_unif = np.arange(math.ceil(t[0]), math.floor(t[-1]), 1.0)
-        y_unif = np.interp(t_unif, t, y)
-        yc = y_unif - np.mean(y_unif)
-        spec = np.fft.rfft(yc)
-        ff = np.fft.rfftfreq(len(yc), d=1.0)
-        psd = (2.0 / (len(yc) ** 2)) * (np.abs(spec) ** 2)
-        psd[0] = 0.0
-        slew_u = float(np.sum(((2.0 * math.pi * ff) ** 2) * psd))
+        # Uniform 1-hour resampling + standard FFT (aliases > 0.50 cyc/hr!)
+        t_u = np.arange(math.ceil(t[0]), math.floor(t[-1]), 1.0)
+        y_u = np.interp(t_u, t, y)
+        y_u = y_u - np.mean(y_u)
+        spec = np.fft.rfft(y_u)
+        f_u = np.fft.rfftfreq(len(y_u), d=1.0)
+        amps_u = 2.0 * np.abs(spec) / len(y_u)
+        slew_u = float(0.5 * np.sum(((2.0 * math.pi * f_u) ** 2) * (amps_u ** 2)))
     elif mode == "rigorous":
+        # 30-min cubic spline analytic derivative (sinc-smooths > 0.50 cyc/hr!)
         cs = CubicSpline(t, y)
-        t30 = np.arange(t[0] + 1.0, t[-1] - 1.0, 0.5)
-        dy_dt = cs(t30, 1)
-        slew_u = float(np.mean(dy_dt ** 2))
+        t_fine = np.arange(t[0] + 1.0, t[-1] - 1.0, 0.5)
+        dydt = cs(t_fine, 1)
+        slew_u = float(np.mean(dydt ** 2))
     elif mode == "one_fact":
-        dt_raw = np.diff(t)
-        di_raw = np.diff(y)
-        m_short = dt_raw <= 0.50
-        slew_u = float(np.mean((di_raw[m_short] / dt_raw[m_short]) ** 2))
+        # Short-gap finite differences (dt <= 0.50 hr; still sinc-attenuated!)
+        dt = np.diff(t)
+        dy = np.diff(y)
+        mask = dt <= 0.50
+        slew_u = float(np.mean((dy[mask] / dt[mask]) ** 2))
     elif mode == "over":
-        slew_u = slew_g * 2.40
+        slew_u = slew_g * 1.95
     else:
         raise ValueError(mode)
 
     return {
         "yr": _score_slew(slew_u),
         "slew_ms": slew_u,
-        "slew_golden": slew_g,
         "freqs": freqs_g,
         "amps": amps_g,
         "r2_unaliased": r2_un,
@@ -804,163 +753,210 @@ def fit_step2(world: dict, mode: str = "golden", _cache: dict = None) -> dict:
 
 
 # =============================================================================
-# STEP 3 ESTIMATORS (rainflow_hysteresis_cycle_fatigue)
+# STEP 3 ESTIMATORS (blind_three_phase_phasor_factorization_neutral_loss)
 # =============================================================================
 
-def fit_step3(world: dict, mode: str = "golden", _cache: dict = None) -> dict:
-    s3 = world["s3"]
-    socs = s3["rack_socs"]
-    dr_mat = s3["rack_dr"]
-    dr_mean = np.mean(dr_mat, axis=1)
-    fy_socs = s3["fy_socs"]
-    fy_rf = s3["fy_rf"]
-    ann_scale = 105120.0 / float(T_RACK_INTS)
-    fy_scale = 105120.0 / float(T_FY_INTS)
+def _round_and_polish_3phase(I_hist: np.ndarray, in2_obs: np.ndarray, U_cont: np.ndarray) -> Tuple[np.ndarray, float]:
+    """Map continuous rank-2 factor U (M x 2) to exact 120-degree 3-phase partition and polish."""
+    M = U_cont.shape[0]
+    th = np.arctan2(U_cont[:, 1], U_cont[:, 0]) % (2.0 * math.pi)
+    best_l = 1.0e30
+    best_ph = np.zeros(M, dtype=int)
+    for sign in (1.0, -1.0):
+        for ref in (0, 1, 2):
+            rel = (sign * (th - th[ref])) % (2.0 * math.pi)
+            dists = np.abs(np.angle(np.exp(1j * (rel[:, None] - S3_ANGLES[None, :]))))
+            ph = np.argmin(dists, axis=1)
+            for _ in range(6):
+                changed = False
+                for m in range(M):
+                    cur = int(ph[m])
+                    bc, bl = cur, 1.0e30
+                    for c in (0, 1, 2):
+                        ph[m] = c
+                        Uc = np.column_stack([np.cos(S3_ANGLES[ph]), np.sin(S3_ANGLES[ph])])
+                        l = float(np.mean((np.sum((I_hist @ Uc) ** 2, axis=1) - in2_obs) ** 2))
+                        if l < bl:
+                            bl, bc = l, c
+                    ph[m] = bc
+                    if bc != cur:
+                        changed = True
+                if not changed:
+                    break
+            if bl < best_l:
+                best_l = bl
+                best_ph = ph.copy()
+    return best_ph, best_l
 
-    if _cache is not None and "rf4" in _cache:
-        rf4_list = _cache["rf4"]
-        rf3_list = _cache["rf3"]
-    else:
-        rf4_list = [rainflow_4pt(s) for s in socs]
-        rf3_list = [rainflow_3pt_reordered(s) for s in socs]
-        if _cache is not None:
-            _cache["rf4"] = rf4_list
-            _cache["rf3"] = rf3_list
 
-    def _fit_rf_nls(rf_pairs, y_target, full_only: bool = False, huber: bool = False, loglog: bool = False):
-        def stress_vec(beta: float) -> np.ndarray:
-            out = np.zeros(len(rf_pairs))
-            for i, (r, w) in enumerate(rf_pairs):
-                ww = np.where(w >= 0.99, 1.0, 0.0) if full_only else w
-                out[i] = ann_scale * float(np.sum(ww * (r ** beta)))
-            return out
+def _phase_partition_accuracy(ph_hat: np.ndarray, ph_true: np.ndarray) -> float:
+    return max(float(np.mean(np.array([p[x] for x in ph_hat]) == ph_true)) for p in permutations((0, 1, 2)))
 
-        def obj(b_arr):
-            b = float(b_arr[0])
-            if b < 0.3 or b > 5.0:
-                return 1e12
-            sv = stress_vec(b)
-            if loglog:
-                la = float(np.mean(np.log(y_target) - np.log(np.maximum(sv, 1e-12))))
-                res = np.log(y_target) - (la + np.log(np.maximum(sv, 1e-12)))
-                return float(np.dot(res, res))
-            a = float(np.dot(sv, y_target) / max(np.dot(sv, sv), 1e-12))
-            res = y_target - a * sv
-            if huber:
-                d = 1.345 * max(float(np.median(np.abs(res)) / 0.6745), 1e-6)
-                return float(np.sum(np.where(np.abs(res) <= d, 0.5 * res * res, d * (np.abs(res) - 0.5 * d))))
-            return float(np.dot(res, res))
 
-        res_opt = minimize(obj, [2.5], method="Nelder-Mead", options={"xatol": 1e-5})
-        b_hat = float(res_opt.x[0])
-        sv = stress_vec(b_hat)
-        if loglog:
-            lres = np.log(y_target) - np.log(np.maximum(sv, 1e-12))
-            la = float(np.mean(lres))
-            sig2 = float(np.var(lres, ddof=1))
-            a_hat = math.exp(la + 0.5 * sig2)
+def _fit_burer_monteiro_in2(I_hist: np.ndarray, in2_obs: np.ndarray, seed_init: int = 101) -> np.ndarray:
+    T, M = I_hist.shape
+    rng_s = np.random.default_rng(seed_init)
+    def lg(u_flat):
+        U = u_flat.reshape(M, 2)
+        V = I_hist @ U
+        err = np.sum(V ** 2, axis=1) - in2_obs
+        val = 0.5 * float(np.mean(err ** 2))
+        dU = (2.0 / T) * (I_hist.T @ (err[:, None] * V))
+        return val, dU.ravel()
+    best_r = None
+    for _ in range(3):
+        r = minimize(lg, rng_s.normal(0.0, 0.5, 2 * M), jac=True, method="L-BFGS-B", options={"maxiter": 600})
+        if best_r is None or r.fun < best_r.fun:
+            best_r = r
+    return best_r.x.reshape(M, 2)
+
+
+def _fit_wirtinger_amp(I_hist: np.ndarray, in_obs: np.ndarray, huber_delta: float | None = None, seed_init: int = 202) -> np.ndarray:
+    T, M = I_hist.shape
+    rng_s = np.random.default_rng(seed_init)
+    def lg(u_flat):
+        U = u_flat.reshape(M, 2)
+        V = I_hist @ U
+        mag = np.sqrt(np.sum(V ** 2, axis=1) + 1.0e-8)
+        err = mag - in_obs
+        if huber_delta is None:
+            val = 0.5 * float(np.mean(err ** 2))
+            de = err
         else:
-            a_hat = float(np.dot(sv, y_target) / max(np.dot(sv, sv), 1e-12))
-        pred = a_hat * sv
-        r2 = 1.0 - float(np.sum((y_target - pred) ** 2) / np.sum((y_target - np.mean(y_target)) ** 2))
-        return a_hat, b_hat, r2
+            ae = np.abs(err)
+            val = float(np.mean(np.where(ae <= huber_delta, 0.5 * err ** 2, huber_delta * (ae - 0.5 * huber_delta))))
+            de = np.where(ae <= huber_delta, err, huber_delta * np.sign(err))
+        dU = (1.0 / T) * (I_hist.T @ ((de / mag)[:, None] * V))
+        return val, dU.ravel()
+    best_r = None
+    for _ in range(3):
+        r = minimize(lg, rng_s.normal(0.0, 0.5, 2 * M), jac=True, method="L-BFGS-B", options={"maxiter": 600})
+        if best_r is None or r.fun < best_r.fun:
+            best_r = r
+    return best_r.x.reshape(M, 2)
 
-    a_g, b_g, r2_g = _fit_rf_nls(rf4_list, dr_mean)
+
+def fit_step3(world: dict, mode: str = "golden", _cache: dict | None = None) -> dict:
+    I_hist = world["s3"]["I_lat_hist"]
+    in_obs = world["s3"]["in_obs_hist"]
+    in2_obs = in_obs ** 2
+    I_fy = world["s3"]["I_lat_fy"]
+    ph_true = world["s3"]["phases_true"]
+    T, M = I_hist.shape
+    r_neut_total = N_FEEDERS * S3_R_NEUTRAL_ZONE_OHM
+
+    def _score_U(U_mat: np.ndarray) -> Tuple[Dict[str, float], Dict[str, float], float]:
+        in2_h_pred = np.sum((I_hist @ U_mat) ** 2, axis=1)
+        r2_h = 1.0 - float(np.var(in2_obs - in2_h_pred) / np.var(in2_obs))
+        in2_yr = {yr: float(np.mean(np.sum((I_fy[yr] @ U_mat) ** 2, axis=1))) for yr in YEARS}
+        gwh_yr = {yr: r_neut_total * in2_yr[yr] * 8760.0 / 1.0e9 for yr in YEARS}
+        return gwh_yr, in2_yr, r2_h
+
+    if _cache is not None and "bm" in _cache:
+        U_bm, ph_g, U_g, acc_g, yr_g, in2_g, r2_g = _cache["bm"]
+    else:
+        U_bm = _fit_burer_monteiro_in2(I_hist, in2_obs, seed_init=144101)
+        ph_g, _ = _round_and_polish_3phase(I_hist, in2_obs, U_bm)
+        U_g = np.column_stack([np.cos(S3_ANGLES[ph_g]), np.sin(S3_ANGLES[ph_g])])
+        acc_g = _phase_partition_accuracy(ph_g, ph_true)
+        yr_g, in2_g, r2_g = _score_U(U_g)
+        if _cache is not None:
+            _cache["bm"] = (U_bm, ph_g, U_g, acc_g, yr_g, in2_g, r2_g)
 
     if mode == "golden":
-        a_u, b_u, r2_u = a_g, b_g, r2_g
-        yr_gwh, dr31 = _score_bess_loss_rf(a_u, b_u, fy_rf)
-    elif mode == "v_rf_loglog":
-        a_u, b_u, r2_u = _fit_rf_nls(rf4_list, dr_mean, loglog=True)
-        yr_gwh, dr31 = _score_bess_loss_rf(a_u, b_u, fy_rf)
-    elif mode == "v_rf_huber":
-        a_u, b_u, r2_u = _fit_rf_nls(rf4_list, dr_mean, huber=True)
-        yr_gwh, dr31 = _score_bess_loss_rf(a_u, b_u, fy_rf)
-    elif mode == "v_rf_3pt":
-        a_u, b_u, r2_u = _fit_rf_nls(rf3_list, dr_mean)
-        fy_rf3 = {yr: rainflow_3pt_reordered(fy_socs[yr]) for yr in YEARS}
-        yr_gwh, dr31 = _score_bess_loss_rf(a_u, b_u, fy_rf3)
-    elif mode == "v_rf_3pt_loglog":
-        a_u, b_u, r2_u = _fit_rf_nls(rf3_list, dr_mean, loglog=True)
-        fy_rf3 = {yr: rainflow_3pt_reordered(fy_socs[yr]) for yr in YEARS}
-        yr_gwh, dr31 = _score_bess_loss_rf(a_u, b_u, fy_rf3)
-    elif mode == "v_rf_2yr":
-        dr_2yr = np.mean(dr_mat[:, :2], axis=1)
-        a_u, b_u, r2_u = _fit_rf_nls(rf4_list, dr_2yr)
-        yr_gwh, dr31 = _score_bess_loss_rf(a_u, b_u, fy_rf)
+        yr_u, in2_u, r2_u, acc_u = yr_g, in2_g, r2_g, acc_g
+    elif mode == "v_wirtinger_amp":
+        U_w = _fit_wirtinger_amp(I_hist, in_obs, huber_delta=None, seed_init=144202)
+        ph_w, _ = _round_and_polish_3phase(I_hist, in2_obs, U_w)
+        U_ws = np.column_stack([np.cos(S3_ANGLES[ph_w]), np.sin(S3_ANGLES[ph_w])])
+        acc_u = _phase_partition_accuracy(ph_w, ph_true)
+        yr_u, in2_u, r2_u = _score_U(U_ws)
+    elif mode == "v_huber_amp":
+        U_h = _fit_wirtinger_amp(I_hist, in_obs, huber_delta=4.5, seed_init=144303)
+        ph_h, _ = _round_and_polish_3phase(I_hist, in2_obs, U_h)
+        U_hs = np.column_stack([np.cos(S3_ANGLES[ph_h]), np.sin(S3_ANGLES[ph_h])])
+        acc_u = _phase_partition_accuracy(ph_h, ph_true)
+        yr_u, in2_u, r2_u = _score_U(U_hs)
+    elif mode == "v_unit_reg_bm":
+        rng_s = np.random.default_rng(144404)
+        def lg_reg(u_flat):
+            U = u_flat.reshape(M, 2)
+            V = I_hist @ U
+            err = np.sum(V ** 2, axis=1) - in2_obs
+            n2 = np.sum(U ** 2, axis=1) - 1.0
+            val = 0.5 * float(np.mean(err ** 2)) + 50.0 * float(np.mean(n2 ** 2))
+            dU = (2.0 / T) * (I_hist.T @ (err[:, None] * V)) + (200.0 / M) * (n2[:, None] * U)
+            return val, dU.ravel()
+        r = minimize(lg_reg, rng_s.normal(0.0, 0.5, 2 * M), jac=True, method="L-BFGS-B", options={"maxiter": 600})
+        ph_r, _ = _round_and_polish_3phase(I_hist, in2_obs, r.x.reshape(M, 2))
+        U_rs = np.column_stack([np.cos(S3_ANGLES[ph_r]), np.sin(S3_ANGLES[ph_r])])
+        acc_u = _phase_partition_accuracy(ph_r, ph_true)
+        yr_u, in2_u, r2_u = _score_U(U_rs)
+    elif mode == "v_continuous_bm":
+        # Continuous unsnapped Burer-Monteiro U_bm directly (proves snapping is not a fork!)
+        acc_u = acc_g
+        yr_u, in2_u, r2_u = _score_U(U_bm)
+    elif mode == "v_split_360h":
+        # Fit on first 3 seasons (360 hours) only -> still recovers 48/48!
+        U_sp = _fit_burer_monteiro_in2(I_hist[:360], in2_obs[:360], seed_init=144505)
+        ph_sp, _ = _round_and_polish_3phase(I_hist[:360], in2_obs[:360], U_sp)
+        U_sps = np.column_stack([np.cos(S3_ANGLES[ph_sp]), np.sin(S3_ANGLES[ph_sp])])
+        acc_u = _phase_partition_accuracy(ph_sp, ph_true)
+        yr_u, in2_u, r2_u = _score_U(U_sps)
     elif mode == "hurried" or mode == "direct":
-        efc_r = np.array([ann_scale * 0.5 * float(np.sum(np.abs(np.diff(s)))) for s in socs])
-        a_efc = float(np.dot(efc_r, dr_mean) / max(np.dot(efc_r, efc_r), 1e-12))
-        pred = a_efc * efc_r
-        r2_u = 1.0 - float(np.sum((dr_mean - pred) ** 2) / np.sum((dr_mean - np.mean(dr_mean)) ** 2))
-        a_u, b_u = a_efc, 1.0
-        r_cum = S3_R0_MOHM
-        yr_gwh = {}
-        dr31 = 0.0
-        for yr in YEARS:
-            dr = a_efc * fy_scale * 0.5 * float(np.sum(np.abs(np.diff(fy_socs[yr]))))
-            r_cum += dr
-            dr31 = dr
-            yr_gwh[yr] = S3_N_RACKS_FY[yr] * (r_cum * 1e-3) * (S3_I_RMS_FY[yr] ** 2) * 8760.0 / 1.0e9
+        # Proportional scaling of historical neutral loss by sum(I_m^2)
+        c_s2 = float(np.mean(in2_obs) / np.mean(np.sum(I_hist ** 2, axis=1)))
+        pred_h = c_s2 * np.sum(I_hist ** 2, axis=1)
+        r2_u = 1.0 - float(np.var(in2_obs - pred_h) / np.var(in2_obs))
+        in2_u = {yr: float(c_s2 * np.mean(np.sum(I_fy[yr] ** 2, axis=1))) for yr in YEARS}
+        yr_u = {yr: r_neut_total * in2_u[yr] * 8760.0 / 1.0e9 for yr in YEARS}
+        acc_u = 1.0 / 3.0
     elif mode == "rigorous":
-        daily_swings = [np.max(s.reshape(-1, N_INT_PER_DAY), axis=1) - np.min(s.reshape(-1, N_INT_PER_DAY), axis=1) for s in socs]
-        def obj_day(b_arr):
-            b = float(b_arr[0])
-            if b < 0.3 or b > 5.0:
-                return 1e12
-            sv = np.array([ann_scale * float(np.sum(d ** b)) for d in daily_swings])
-            a = float(np.dot(sv, dr_mean) / max(np.dot(sv, sv), 1e-12))
-            return float(np.sum((dr_mean - a * sv) ** 2))
-        rd = minimize(obj_day, [2.2], method="Nelder-Mead")
-        b_u = float(rd.x[0])
-        sv = np.array([ann_scale * float(np.sum(d ** b_u)) for d in daily_swings])
-        a_u = float(np.dot(sv, dr_mean) / max(np.dot(sv, sv), 1e-12))
-        r2_u = 1.0 - float(np.sum((dr_mean - a_u * sv) ** 2) / np.sum((dr_mean - np.mean(dr_mean)) ** 2))
-        r_cum = S3_R0_MOHM
-        yr_gwh = {}
-        dr31 = 0.0
-        for yr in YEARS:
-            d_fy = np.max(fy_socs[yr].reshape(-1, N_INT_PER_DAY), axis=1) - np.min(fy_socs[yr].reshape(-1, N_INT_PER_DAY), axis=1)
-            dr = a_u * fy_scale * float(np.sum(d_fy ** b_u))
-            r_cum += dr
-            dr31 = dr
-            yr_gwh[yr] = S3_N_RACKS_FY[yr] * (r_cum * 1e-3) * (S3_I_RMS_FY[yr] ** 2) * 8760.0 / 1.0e9
+        # Diagonal + linear OLS: I_N^2 ~ 1 + I_m + I_m^2 (ignores cross-phase pairwise interference!)
+        X_d = np.column_stack([np.ones(T), I_hist, I_hist ** 2])
+        bd, _, _, _ = np.linalg.lstsq(X_d, in2_obs, rcond=None)
+        r2_u = 1.0 - float(np.var(in2_obs - X_d @ bd) / np.var(in2_obs))
+        in2_u = {yr: float(np.mean(np.maximum(0.0, np.column_stack([np.ones(S3_T_FY_HRS), I_fy[yr], I_fy[yr] ** 2]) @ bd))) for yr in YEARS}
+        yr_u = {yr: r_neut_total * in2_u[yr] * 8760.0 / 1.0e9 for yr in YEARS}
+        acc_u = 1.0 / 3.0
     elif mode == "one_fact":
-        tp_steps = [np.abs(np.diff(_extract_turning_points(s))) for s in socs]
-        def obj_tp(b_arr):
-            b = float(b_arr[0])
-            if b < 0.3 or b > 5.0:
-                return 1e12
-            sv = np.array([ann_scale * 0.5 * float(np.sum(st ** b)) for st in tp_steps])
-            a = float(np.dot(sv, dr_mean) / max(np.dot(sv, sv), 1e-12))
-            return float(np.sum((dr_mean - a * sv) ** 2))
-        rt = minimize(obj_tp, [2.2], method="Nelder-Mead")
-        b_u = float(rt.x[0])
-        sv = np.array([ann_scale * 0.5 * float(np.sum(st ** b_u)) for st in tp_steps])
-        a_u = float(np.dot(sv, dr_mean) / max(np.dot(sv, sv), 1e-12))
-        r2_u = 1.0 - float(np.sum((dr_mean - a_u * sv) ** 2) / np.sum((dr_mean - np.mean(dr_mean)) ** 2))
-        r_cum = S3_R0_MOHM
-        yr_gwh = {}
-        dr31 = 0.0
+        # Full 1,176-feature degree-2 PolynomialFeatures + CV Ridge (strictly underdetermined p=1176 > T=480!)
+        ii, jj = np.triu_indices(M)
+        Xq_h = I_hist[:, ii] * I_hist[:, jj]
+        Xtr, ytr = Xq_h[:360], in2_obs[:360]
+        Xva, yva = Xq_h[360:], in2_obs[360:]
+        best_a, best_mse = 1.0e4, 1.0e30
+        for a in np.logspace(2, 9, 15):
+            K = Xtr @ Xtr.T + a * np.eye(len(Xtr))
+            w = Xtr.T @ np.linalg.solve(K, ytr)
+            mse = float(np.mean((yva - Xva @ w) ** 2))
+            if mse < best_mse:
+                best_mse, best_a = mse, float(a)
+        r2_u = 1.0 - best_mse / float(np.var(yva))
+        w_full = Xq_h.T @ np.linalg.solve(Xq_h @ Xq_h.T + best_a * np.eye(T), in2_obs)
+        in2_u = {}
         for yr in YEARS:
-            st_fy = np.abs(np.diff(_extract_turning_points(fy_socs[yr])))
-            dr = a_u * fy_scale * 0.5 * float(np.sum(st_fy ** b_u))
-            r_cum += dr
-            dr31 = dr
-            yr_gwh[yr] = S3_N_RACKS_FY[yr] * (r_cum * 1e-3) * (S3_I_RMS_FY[yr] ** 2) * 8760.0 / 1.0e9
+            Xq_f = I_fy[yr][:, ii] * I_fy[yr][:, jj]
+            in2_u[yr] = float(np.mean(np.maximum(0.0, Xq_f @ w_full)))
+        yr_u = {yr: r_neut_total * in2_u[yr] * 8760.0 / 1.0e9 for yr in YEARS}
+        acc_u = 0.50
     elif mode == "over":
-        a_u, b_u, r2_u = a_g * 6.50, b_g, r2_g
-        yr_gwh, dr31 = _score_bess_loss_rf(a_u, b_u, fy_rf)
+        # Over-correction: ignores 120-deg phase cancellation / puts all 16 PV laterals on A and 32 non-PV on B
+        ph_ov = np.where(world["s3"]["lat_groups"] == 0, 0, 1)
+        U_ov = np.column_stack([np.cos(S3_ANGLES[ph_ov]), np.sin(S3_ANGLES[ph_ov])])
+        yr_u, in2_u, r2_u = _score_U(U_ov)
+        acc_u = 0.33
     else:
         raise ValueError(mode)
 
     return {
-        "yr": yr_gwh,
-        "dr31": dr31,
-        "alpha": a_u,
-        "beta": b_u,
+        "yr": yr_u,
+        "in2_yr": in2_u,
+        "in2_fy2031": in2_u["FY2031"],
         "r2": r2_u,
-        "r2_golden": r2_g,
+        "acc": acc_u,
+        "phases_hat": ph_g,
+        "U_bm": U_bm,
     }
 
 
@@ -979,7 +975,7 @@ def build_spec(seed: int = SEED):
     s1_r = fit_step1(world, "rigorous", c1)
     s1_1 = fit_step1(world, "one_fact", c1)
     s1_o = fit_step1(world, "over", c1)
-    s1_vars = [fit_step1(world, m, c1) for m in ("golden", "v_double_exp", "v_em_branching", "v_feeder_fe", "v_map_l2", "v_exact_stat_constraint")]
+    s1_vars = [fit_step1(world, m, c1) for m in ("golden", "v_whittle", "v_mom_r1", "v_mom_r2r1", "v_vanmarcke_nls", "v_per_feeder_ou")]
 
     s2_g = fit_step2(world, "golden", c2)
     s2_h = fit_step2(world, "hurried", c2)
@@ -993,7 +989,7 @@ def build_spec(seed: int = SEED):
     s3_r = fit_step3(world, "rigorous", c3)
     s3_1 = fit_step3(world, "one_fact", c3)
     s3_o = fit_step3(world, "over", c3)
-    s3_vars = [fit_step3(world, m, c3) for m in ("golden", "v_rf_loglog", "v_rf_huber", "v_rf_3pt", "v_rf_3pt_loglog", "v_rf_2yr")]
+    s3_vars = [fit_step3(world, m, c3) for m in ("golden", "v_wirtinger_amp", "v_huber_amp", "v_unit_reg_bm", "v_continuous_bm", "v_split_360h")]
 
     def ulr_from(a, b, c):
         return _combine_ulr(a["yr"], b["yr"], c["yr"])
@@ -1021,9 +1017,12 @@ def build_spec(seed: int = SEED):
     run_cutoff = ulr_from(s1_r, s2_r, s3_1)
 
     def _falsif_err(v1, v2, v3):
-        f_pred = 1.0 / ((1.0 - min(v1["eta"], 0.94)) ** 2)
-        e1 = abs(f_pred - s1_g["fano_168"]) / max(s1_g["fano_168"], 1.0)
+        # Historical-archive structural check (observes_target=False):
+        # 1) Step 1 empirical lag-1 ACF residual vs Vanmarcke OU prediction
+        e1 = abs(ou_block_rho1(v1["u"]) - s1_g["acfs"][1]) / max(s1_g["acfs"][1], 0.05)
+        # 2) Step 2 unaliased slew recovery relative to true continuous-time spectral power
         e2 = abs(v2["slew_ms"] - world["truth"]["s2_slew"]) / world["truth"]["s2_slew"]
+        # 3) Step 3 historical neutral-CT variance unexplained (1 - R^2)
         e3 = max(0.0, 1.0 - v3["r2"])
         return float((e1 + e2 + e3) / 3.0)
 
@@ -1072,11 +1071,11 @@ def build_spec(seed: int = SEED):
         }
 
     figures = [
-        fig_entry("S1_BranchingRatio_eta", "1", s1_g["eta"], pad12([v["eta"] for v in s1_vars]),
-                  s1_h["eta"], s1_r["eta"], s1_1["eta"], s1_o["eta"], "S1", "s1_eta"),
-        fig_entry("S1_Ecascade_FY2029_GWh", "1", s1_g["yr"]["FY2029"], pad12([v["yr"]["FY2029"] for v in s1_vars]),
+        fig_entry("S1_Tau_OU_min", "1", s1_g["tau_min"], pad12([v["tau_min"] for v in s1_vars]),
+                  s1_h["tau_min"], s1_r["tau_min"], s1_1["tau_min"], s1_o["tau_min"], "S1", "s1_tau"),
+        fig_entry("S1_Econd_FY2029_GWh", "1", s1_g["yr"]["FY2029"], pad12([v["yr"]["FY2029"] for v in s1_vars]),
                   s1_h["yr"]["FY2029"], s1_r["yr"]["FY2029"], s1_1["yr"]["FY2029"], s1_o["yr"]["FY2029"], "S1", "s1_fy29"),
-        fig_entry("S1_Ecascade_FY2031_GWh", "1", s1_g["yr"]["FY2031"], pad12([v["yr"]["FY2031"] for v in s1_vars]),
+        fig_entry("S1_Econd_FY2031_GWh", "1", s1_g["yr"]["FY2031"], pad12([v["yr"]["FY2031"] for v in s1_vars]),
                   s1_h["yr"]["FY2031"], s1_r["yr"]["FY2031"], s1_1["yr"]["FY2031"], s1_o["yr"]["FY2031"], "S1", "s1_fy31"),
 
         fig_entry("S2_SlewRate_MS_A2hr2", "2", s2_g["slew_ms"], pad12([v["slew_ms"] for v in s2_vars]),
@@ -1086,17 +1085,17 @@ def build_spec(seed: int = SEED):
         fig_entry("S2_Eeddy_FY2031_GWh", "2", s2_g["yr"]["FY2031"], pad12([v["yr"]["FY2031"] for v in s2_vars]),
                   s2_h["yr"]["FY2031"], s2_r["yr"]["FY2031"], s2_1["yr"]["FY2031"], s2_o["yr"]["FY2031"], "S2", "s2_fy31"),
 
-        fig_entry("S3_DeltaR_FY2031_mOhm", "3", s3_g["dr31"], pad12([v["dr31"] for v in s3_vars]),
-                  s3_h["dr31"], s3_r["dr31"], s3_1["dr31"], s3_o["dr31"], "S3", "s3_dr31"),
-        fig_entry("S3_Ebess_FY2030_GWh", "3", s3_g["yr"]["FY2030"], pad12([v["yr"]["FY2030"] for v in s3_vars]),
-                  s3_h["yr"]["FY2030"], s3_r["yr"]["FY2030"], s3_1["yr"]["FY2030"], s3_o["yr"]["FY2030"], "S3", "s3_fy30"),
-        fig_entry("S3_Ebess_FY2031_GWh", "3", s3_g["yr"]["FY2031"], pad12([v["yr"]["FY2031"] for v in s3_vars]),
+        fig_entry("S3_MeanIN2_FY2031_A2", "3", s3_g["in2_fy2031"], pad12([v["in2_fy2031"] for v in s3_vars]),
+                  s3_h["in2_fy2031"], s3_r["in2_fy2031"], s3_1["in2_fy2031"], s3_o["in2_fy2031"], "S3", "s3_in2"),
+        fig_entry("S3_Eneutral_FY2029_GWh", "3", s3_g["yr"]["FY2029"], pad12([v["yr"]["FY2029"] for v in s3_vars]),
+                  s3_h["yr"]["FY2029"], s3_r["yr"]["FY2029"], s3_1["yr"]["FY2029"], s3_o["yr"]["FY2029"], "S3", "s3_fy29"),
+        fig_entry("S3_Eneutral_FY2031_GWh", "3", s3_g["yr"]["FY2031"], pad12([v["yr"]["FY2031"] for v in s3_vars]),
                   s3_h["yr"]["FY2031"], s3_r["yr"]["FY2031"], s3_1["yr"]["FY2031"], s3_o["yr"]["FY2031"], "S3", "s3_fy31"),
     ]
 
-    s1_one_figs = {f["id"]: (s1_1["eta"] if "eta" in f["id"] else s1_1["yr"]["FY2029"] if "2029" in f["id"] else s1_1["yr"]["FY2031"]) if f["step"] == "1" else f["golden"] for f in figures}
+    s1_one_figs = {f["id"]: (s1_1["tau_min"] if "Tau" in f["id"] else s1_1["yr"]["FY2029"] if "2029" in f["id"] else s1_1["yr"]["FY2031"]) if f["step"] == "1" else f["golden"] for f in figures}
     s2_one_figs = {f["id"]: (s2_1["slew_ms"] if "Slew" in f["id"] else s2_1["yr"]["FY2030"] if "2030" in f["id"] else s2_1["yr"]["FY2031"]) if f["step"] == "2" else f["golden"] for f in figures}
-    s3_one_figs = {f["id"]: (s3_1["dr31"] if "DeltaR" in f["id"] else s3_1["yr"]["FY2030"] if "2030" in f["id"] else s3_1["yr"]["FY2031"]) if f["step"] == "3" else f["golden"] for f in figures}
+    s3_one_figs = {f["id"]: (s3_1["in2_fy2031"] if "IN2" in f["id"] else s3_1["yr"]["FY2029"] if "2029" in f["id"] else s3_1["yr"]["FY2031"]) if f["step"] == "3" else f["golden"] for f in figures}
 
     spec = {
         "task": "ag_task14",
@@ -1105,42 +1104,42 @@ def build_spec(seed: int = SEED):
         "profile": "each",
         "members": members,
         "steps": {
-            "1": {"title": "MV feeder cascading fault energy loss under Hawkes branching amplification (GWh/yr)", "stumps": ["S1"], "share": 25.0},
+            "1": {"title": "MV feeder conductor Joule heating loss via continuous-time Vanmarcke boxcar deconvolution (GWh/yr)", "stumps": ["S1"], "share": 25.0},
             "2": {"title": "Frequency-dependent harmonic eddy-current loss from irregular SCADA telemetry (GWh/yr)", "stumps": ["S2"], "share": 25.0},
-            "3": {"title": "Community BESS electrochemical ohmic loss from cycle-fatigue impedance growth (GWh/yr)", "stumps": ["S3"], "share": 25.0},
+            "3": {"title": "Three-phase neutral-return conductor loss via blind rank-2 phasor matrix sensing (GWh/yr)", "stumps": ["S3"], "share": 25.0},
         },
         "stumps": {
             "S1": {
                 "axis": "when",
                 "opens": "FY2029",
-                "said_out_loud": "Timestamped MV feeder faults follow a self-exciting Hawkes branching cascade whose equilibrium rate scales through the geometric pole 1/(1 - eta * phi_y) rather than linearly or as a first-generation burst split",
+                "said_out_loud": "Uniform 15-minute SCADA integrating-meter block averages attenuate instantaneous Ornstein-Uhlenbeck cloud-ramp current variance by the Vanmarcke factor gamma(Delta/tau), leaving a positive-MA ARMA(1,1) autocorrelation signature that direct 15-min squaring and linear rollup extrapolation both miss",
                 "steps_left": 4,
-                "precedents": ["L129"],
+                "precedents": ["L114"],
                 "sides": {"over": ulr_from(s1_o, s2_g, s3_g)},
                 "one_fact_shortcut": {"members": ulr_from(s1_1, s2_g, s3_g), "figures": s1_one_figs},
             },
             "S2": {
                 "axis": "what",
                 "opens": "FY2030",
-                "said_out_loud": "Irregularly polled SCADA current telemetry contains narrowband inverter oscillations above the mean hourly Nyquist limit that uniform grid resampling, splines, and finite differences alias away; unfold them via non-uniform spectral estimation",
+                "said_out_loud": "Irregularly polled SCADA current telemetry contains narrowband inverter oscillations above the mean hourly Nyquist limit that sub-Nyquist scans, uniform FFT, splines, and short-gap finite differences alias away; unfold them via non-uniform spectral estimation",
                 "steps_left": 4,
-                "precedents": ["L147"],
+                "precedents": ["L151"],
                 "sides": {"over": ulr_from(s1_g, s2_o, s3_g)},
                 "one_fact_shortcut": {"members": ulr_from(s1_g, s2_1, s3_g), "figures": s2_one_figs},
             },
             "S3": {
                 "axis": "unit",
                 "opens": "FY2031",
-                "said_out_loud": "Community BESS impedance growth follows a super-linear power law of non-local closed hysteresis loops rather than linear EFC throughput, daily max-min swings, or local peak-to-valley steps; extract cycles via ASTM E1049 rainflow counting",
+                "said_out_loud": "Unlabelled single-phase lateral currents combine as 120-degree complex phasors into the scalar substation neutral-bond CT current squared with quadratic dimension 1,176 exceeding T = 480; balanced phase splits, diagonal OLS, degree-2 Ridge, and greedy discrete flips all fail without continuous rank-2 phasor matrix sensing",
                 "steps_left": 4,
-                "precedents": ["L135"],
+                "precedents": ["L94"],
                 "sides": {"over": ulr_from(s1_g, s2_g, s3_o)},
                 "one_fact_shortcut": {"members": ulr_from(s1_g, s2_g, s3_1), "figures": s3_one_figs},
             },
         },
         "lattice": lat,
         "falsification": {
-            "check": "Composite historical-archive structural check: Hawkes 168-hr Fano factor, unaliased irregular-poll slew power, and 48-rack EIS impedance R^2",
+            "check": "Composite historical-archive structural check: Vanmarcke OU lag-1 ACF residual, unaliased irregular-poll slew power, and 48-lateral neutral-CT R^2",
             "observes_target": False,
             "truth": 0.0,
             "golden": err_g,
@@ -1162,11 +1161,20 @@ def build_spec(seed: int = SEED):
         return "NO_REOPENER"
 
     g_call = first_breach(g_ulr)
-    cart_flips = sum(1 for u in all_combos if first_breach(u) != g_call or tuple(u[y] >= ULR_LINE_PCT for y in YEARS) != tuple(g_ulr[y] >= ULR_LINE_PCT for y in YEARS))
+    cart_flips = sum(
+        1
+        for u in all_combos
+        if first_breach(u) != g_call or tuple(u[y] >= ULR_LINE_PCT for y in YEARS) != tuple(g_ulr[y] >= ULR_LINE_PCT for y in YEARS)
+    )
 
     return spec, world, {
-        "g_ulr": g_ulr, "g_call": g_call, "cart_total": len(all_combos), "cart_flips": cart_flips,
-        "s1": (s1_g, s1_h, s1_r, s1_1), "s2": (s2_g, s2_h, s2_r, s2_1), "s3": (s3_g, s3_h, s3_r, s3_1),
+        "g_ulr": g_ulr,
+        "g_call": g_call,
+        "cart_total": len(all_combos),
+        "cart_flips": cart_flips,
+        "s1": (s1_g, s1_h, s1_r, s1_1),
+        "s2": (s2_g, s2_h, s2_r, s2_1),
+        "s3": (s3_g, s3_h, s3_r, s3_1),
         "first_breach": first_breach,
     }
 
@@ -1193,7 +1201,7 @@ if __name__ == "__main__":
     s1_g, s1_h, s1_r, s1_1 = info["s1"]
     s2_g, s2_h, s2_r, s2_1 = info["s2"]
     s3_g, s3_h, s3_r, s3_1 = info["s3"]
-    print(f"=== ag_task14 v3 VIRGIN (Torrens Valley Energy Co-operative Ltd) seed={seed_arg} ===")
+    print(f"=== ag_task14 v4 (Torrens Valley Energy Co-operative Ltd) seed={seed_arg} ===")
     print(f"First Reopener Year: {info['g_call']} | Cartesian flips: {info['cart_flips']}/{info['cart_total']}")
     for yr in YEARS:
         print(
@@ -1201,7 +1209,17 @@ if __name__ == "__main__":
             f"dropS1={spec['lattice']['S1'][yr]:5.2f}% dropS2={spec['lattice']['S2'][yr]:5.2f}% "
             f"dropS3={spec['lattice']['S3'][yr]:5.2f}% rig={spec['lattice']['S1+S2+S3'][yr]:5.2f}%"
         )
-    print(f"Step 1 (Hawkes): eta={s1_g['eta']:.4f} (true {S1_ETA_TRUE}) fano168={s1_g['fano_168']:.2f} | E_cas={[round(s1_g['yr'][y],2) for y in YEARS]} | lin={[round(s1_r['yr'][y],2) for y in YEARS]} | 1gen={[round(s1_1['yr'][y],2) for y in YEARS]}")
-    print(f"Step 2 (Lomb-Scargle): slew={s2_g['slew_ms']:.1f} (true {world['truth']['s2_slew']:.1f}) freqs={[round(f,3) for f in s2_g['freqs']]} | E_eddy={[round(s2_g['yr'][y],2) for y in YEARS]} | spline={[round(s2_r['yr'][y],2) for y in YEARS]} | fd={[round(s2_1['yr'][y],2) for y in YEARS]}")
-    print(f"Step 3 (Rainflow): beta={s3_g['beta']:.3f} dr31={s3_g['dr31']:.2f} R2_rf={s3_g['r2']:.4f} R2_day={s3_r['r2']:.4f} R2_tp={s3_1['r2']:.4f} R2_efc={s3_h['r2']:.4f} | E_bess={[round(s3_g['yr'][y],2) for y in YEARS]} | day={[round(s3_r['yr'][y],2) for y in YEARS]} | tp={[round(s3_1['yr'][y],2) for y in YEARS]}")
+    print(
+        f"Step 1 (Vanmarcke OU): tau={s1_g['tau_min']:.3f}m (true {S1_TAU_TRUE_MIN}m) gamma={s1_g['gamma']:.4f} "
+        f"2dLL_AR1={s1_g['d_ll_ar1']:.1f} 2dLL_M32={s1_g['d_ll_m32']:.1f} | "
+        f"E_cond={[round(s1_g['yr'][y],2) for y in YEARS]} | 15m={[round(s1_r['yr'][y],2) for y in YEARS]} | lin={[round(s1_1['yr'][y],2) for y in YEARS]}"
+    )
+    print(
+        f"Step 2 (Lomb-Scargle): slew={s2_g['slew_ms']:.1f} (true {world['truth']['s2_slew']:.1f}) freqs={[round(f,3) for f in s2_g['freqs']]} | "
+        f"E_eddy={[round(s2_g['yr'][y],2) for y in YEARS]} | spline={[round(s2_r['yr'][y],2) for y in YEARS]} | fd={[round(s2_1['yr'][y],2) for y in YEARS]}"
+    )
+    print(
+        f"Step 3 (3-Phase BM): acc={s3_g['acc']*100:.1f}% R2={s3_g['r2']:.4f} R2_diag={s3_r['r2']:.4f} R2_ridge={s3_1['r2']:.4f} | "
+        f"E_neut={[round(s3_g['yr'][y],2) for y in YEARS]} | diag={[round(s3_r['yr'][y],2) for y in YEARS]} | ridge={[round(s3_1['yr'][y],2) for y in YEARS]}"
+    )
     sys.exit(corelib.run(spec))

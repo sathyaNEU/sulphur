@@ -6,72 +6,72 @@
   "ulr_ceiling_pct": 8.5,
   "e_core_fixed_gwh": 18.0,
   "R1_staged_counts": {
-    "mv_fault_events": 7695,
+    "feeder_15min_current": 72000,
     "harmonic_polls": 8400,
-    "bess_soc_telemetry": 27648,
-    "bess_eis_tests": 144,
-    "bess_fy_dispatch": 23040
+    "lateral_hourly_current": 23040,
+    "substation_neutral_ct": 480,
+    "lateral_fy_profiles": 18432
   },
   "R2_step1_table": {
-    "eta": 0.6277,
-    "ecascade_fy2029_gwh": 75.79,
-    "ecascade_fy2031_gwh": 101.68
+    "tau_ou_min": 9.98,
+    "econd_fy2029_gwh": 73.87,
+    "econd_fy2031_gwh": 106.88
   },
   "R3_step2_table": {
-    "slew_ms_a2hr2": 47819.5,
-    "eeddy_fy2030_gwh": 64.81,
-    "eeddy_fy2031_gwh": 66.79
+    "slew_ms_a2hr2": 47829.3,
+    "eeddy_fy2030_gwh": 64.83,
+    "eeddy_fy2031_gwh": 66.81
   },
   "R4_step3_table": {
-    "delta_r_fy2031_mohm": 32.82,
-    "ebess_fy2030_gwh": 76.33,
-    "ebess_fy2031_gwh": 164.03
+    "mean_in2_fy2031_a2": 84050.0,
+    "eneutral_fy2029_gwh": 34.27,
+    "eneutral_fy2031_gwh": 145.78
   },
   "R5_trigger_year": "FY2029",
   "ulr_pct": {
-    "FY2028": 6.78,
-    "FY2029": 8.96,
-    "FY2030": 10.91,
-    "FY2031": 11.03
+    "FY2028": 7.46,
+    "FY2029": 9.02,
+    "FY2030": 10.05,
+    "FY2031": 10.76
   },
   "ulr_pct_exact": {
-    "FY2028": 6.782232094237554,
-    "FY2029": 8.957583235900543,
-    "FY2030": 10.91202390186961,
-    "FY2031": 11.027854766999205
+    "FY2028": 7.456212099924433,
+    "FY2029": 9.020107179442123,
+    "FY2030": 10.052324147943617,
+    "FY2031": 10.75607762644422
   },
-  "ulr_margin_fy2028_pp": -1.72,
-  "ulr_margin_fy2029_pp": 0.46,
-  "net_billed_sales_gwh": {
-    "FY2028": 1520.08,
-    "FY2029": 1904.21,
-    "FY2030": 2271.3,
-    "FY2031": 3178.32
+  "ulr_margin_fy2028_pp": -1.04,
+  "ulr_margin_fy2029_pp": 0.52,
+  "injected_energy_gwh": {
+    "FY2028": 1458.77,
+    "FY2029": 1879.54,
+    "FY2030": 2390.28,
+    "FY2031": 3137.47
   },
   "total_unrecovered_loss_gwh": {
-    "FY2028": 103.1,
-    "FY2029": 170.57,
-    "FY2030": 247.84,
-    "FY2031": 350.5
+    "FY2028": 108.77,
+    "FY2029": 169.54,
+    "FY2030": 240.28,
+    "FY2031": 337.47
   },
   "outlook": {
-    "gross_sales_gwh": {
-      "FY2028": 1560.0,
-      "FY2029": 1980.0,
-      "FY2030": 2360.0,
-      "FY2031": 3280.0
+    "billed_sales_gwh": {
+      "FY2028": 1350.0,
+      "FY2029": 1710.0,
+      "FY2030": 2150.0,
+      "FY2031": 2800.0
     },
     "l_scale": {
       "FY2028": 1.02,
-      "FY2029": 1.18,
-      "FY2030": 1.22,
-      "FY2031": 1.26
+      "FY2029": 1.08,
+      "FY2030": 1.12,
+      "FY2031": 1.16
     },
-    "phi": {
-      "FY2028": 1.03,
-      "FY2029": 1.25,
-      "FY2030": 1.29,
-      "FY2031": 1.32
+    "kappa": {
+      "FY2028": 0.98,
+      "FY2029": 1.28,
+      "FY2030": 1.4,
+      "FY2031": 1.56
     },
     "gamma": {
       "FY2028": 0.96,
@@ -79,1158 +79,1340 @@
       "FY2030": 1.32,
       "FY2031": 1.34
     },
-    "n_racks_fy": {
-      "FY2028": 110.0,
-      "FY2029": 120.0,
-      "FY2030": 130.0,
-      "FY2031": 145.0
-    },
-    "i_rms_fy": {
-      "FY2028": 1150.0,
-      "FY2029": 1200.0,
-      "FY2030": 1240.0,
-      "FY2031": 1300.0
-    },
     "n_feeders": 12,
     "c_eddy": 0.0074,
-    "r0_mohm": 3.5,
+    "n_zones": 12,
+    "r_neutral_zone_ohm": 16.5,
+    "r_neutral_total_ohm": 198.0,
+    "forecast_hours": 96,
     "hours_per_year": 8760.0
   },
   "etl": {
     "raw_counts": {
-      "mv_fault_events": 8192,
-      "harmonic_polls": 9032,
-      "bess_soc_telemetry": 29045,
-      "bess_eis_tests": 173,
-      "bess_fy_dispatch": 24238
+      "feeder_15min_current": 74451,
+      "harmonic_polls": 9044,
+      "lateral_hourly_current": 24451,
+      "substation_neutral_ct": 614,
+      "lateral_fy_profiles": 19471
     },
     "staged_counts": {
-      "mv_fault_events": 7695,
+      "feeder_15min_current": 72000,
       "harmonic_polls": 8400,
-      "bess_soc_telemetry": 27648,
-      "bess_eis_tests": 144,
-      "bess_fy_dispatch": 23040
+      "lateral_hourly_current": 23040,
+      "substation_neutral_ct": 480,
+      "lateral_fy_profiles": 18432
     },
     "streams": {
-      "mv_fault_events": {
-        "stream_name": "mv_fault_events",
-        "source_file": "mv_fault_events_2025_2027.sqlite",
-        "raw_rows": 8192,
-        "quarantined_diagnostic": 243,
+      "feeder_15min_current": {
+        "stream_name": "feeder_15min_current",
+        "source_file": "mv_feeder_15min_current_2025_2027.csv",
+        "raw_rows": 74451,
+        "quarantined_diagnostic": 2152,
         "quarantined_malformed": 0,
         "quarantined_range": 0,
-        "superseded_duplicates": 127,
-        "stale_backfills_rejected": 127,
-        "dst_fold_realigned": 4183,
-        "sequence_rollovers_unwrapped": 0,
-        "unit_conversions": 1673,
-        "staged_rows": 7695,
-        "min_ts_utc": "2025-01-01T00:41:50.621Z",
-        "max_ts_utc": "2027-12-31T13:38:02.197Z",
-        "staged_sha256": "a054f2a345bd2431ee6bea2d41ab38da713eb94f2ab285ea7a5f4c1b336c5b73"
+        "superseded_duplicates": 0,
+        "stale_backfills_rejected": 299,
+        "dst_fold_realigned": 37518,
+        "sequence_rollovers_unwrapped": 4,
+        "unit_conversions": 14222,
+        "staged_rows": 72000,
+        "min_ts_utc": "2026-03-05T00:00:00Z",
+        "max_ts_utc": "2026-05-06T11:45:00Z",
+        "staged_sha256": "44a3ea6bf114acaca0f6cf9947cadb289db5ddc63917a93963775529f424f424"
       },
       "harmonic_polls": {
         "stream_name": "harmonic_polls",
         "source_file": "inverter_harmonic_current_polls_2025_2027.ndjson",
-        "raw_rows": 9032,
-        "quarantined_diagnostic": 265,
+        "raw_rows": 9044,
+        "quarantined_diagnostic": 245,
         "quarantined_malformed": 0,
         "quarantined_range": 0,
         "superseded_duplicates": 0,
-        "stale_backfills_rejected": 367,
-        "dst_fold_realigned": 4555,
+        "stale_backfills_rejected": 399,
+        "dst_fold_realigned": 4575,
         "sequence_rollovers_unwrapped": 0,
-        "unit_conversions": 1481,
+        "unit_conversions": 1538,
         "staged_rows": 8400,
-        "min_ts_utc": "2025-01-01T00:49:29.760Z",
-        "max_ts_utc": "2025-12-17T11:18:07.373Z",
-        "staged_sha256": "f3c04b14e4617dfda5f70e57df55a59c721ccb79ddaa2abe3408c0dc2f1d7635"
+        "min_ts_utc": "2025-01-01T01:27:42.345Z",
+        "max_ts_utc": "2025-12-16T20:18:30.673Z",
+        "staged_sha256": "66a46958d4eced048902525ed14f647310e7b9be2d2ee234848b9fc5b8a4e391"
       },
-      "bess_soc_telemetry": {
-        "stream_name": "bess_soc_telemetry",
-        "source_file": "bess_5min_soc_telemetry_2025_2027.csv",
-        "raw_rows": 29045,
-        "quarantined_diagnostic": 1013,
+      "lateral_hourly_current": {
+        "stream_name": "lateral_hourly_current",
+        "source_file": "lateral_hourly_current_2025_2027.csv",
+        "raw_rows": 24451,
+        "quarantined_diagnostic": 869,
         "quarantined_malformed": 0,
         "quarantined_range": 0,
-        "superseded_duplicates": 0,
-        "stale_backfills_rejected": 384,
-        "dst_fold_realigned": 14503,
-        "sequence_rollovers_unwrapped": 2,
-        "unit_conversions": 6651,
-        "staged_rows": 27648,
-        "min_ts_utc": "2026-04-04T12:00:00Z",
-        "max_ts_utc": "2026-04-06T11:55:00Z",
-        "staged_sha256": "c767d1cae5d65fd87ea4d92165606646c3782a73fbe7121508e5f89b38dfa291"
-      },
-      "bess_eis_tests": {
-        "stream_name": "bess_eis_tests",
-        "source_file": "bess_rack_impedance_tests_2025_2027.csv",
-        "raw_rows": 173,
-        "quarantined_diagnostic": 29,
-        "quarantined_malformed": 0,
-        "quarantined_range": 0,
-        "superseded_duplicates": 0,
+        "superseded_duplicates": 542,
         "stale_backfills_rejected": 0,
-        "dst_fold_realigned": 72,
+        "dst_fold_realigned": 12402,
         "sequence_rollovers_unwrapped": 0,
-        "unit_conversions": 32,
-        "staged_rows": 144,
-        "min_ts_utc": "2025-11-04T04:35:00Z",
-        "max_ts_utc": "2027-11-23T06:20:00Z",
-        "staged_sha256": "d8109aff535f8ffa1c5fe634da33cebaa21b828b48c5aa53cd1d85d1c9696712"
+        "unit_conversions": 5004,
+        "staged_rows": 23040,
+        "min_ts_utc": "2026-01-12T00:00:00Z",
+        "max_ts_utc": "2026-10-16T23:00:00Z",
+        "staged_sha256": "670d1bc81e0681fc7762f227f092666681b40e4fe0e80d213154016fef8b79ea"
       },
-      "bess_fy_dispatch": {
-        "stream_name": "bess_fy_dispatch",
-        "source_file": "bess_fy2028_2031_dispatch_profiles.csv",
-        "raw_rows": 24238,
-        "quarantined_diagnostic": 1198,
+      "substation_neutral_ct": {
+        "stream_name": "substation_neutral_ct",
+        "source_file": "substation_neutral_ct_2025_2027.sqlite",
+        "raw_rows": 614,
+        "quarantined_diagnostic": 36,
+        "quarantined_malformed": 0,
+        "quarantined_range": 0,
+        "superseded_duplicates": 62,
+        "stale_backfills_rejected": 36,
+        "dst_fold_realigned": 293,
+        "sequence_rollovers_unwrapped": 0,
+        "unit_conversions": 113,
+        "staged_rows": 480,
+        "min_ts_utc": "2026-01-12T00:00:00Z",
+        "max_ts_utc": "2026-10-16T23:00:00Z",
+        "staged_sha256": "92900b5e51c0c12c59ab9c058c3743fdb36d685c3b95cde79e5ec192d5a2678c"
+      },
+      "lateral_fy_profiles": {
+        "stream_name": "lateral_fy_profiles",
+        "source_file": "lateral_fy2028_2031_profiles.csv",
+        "raw_rows": 19471,
+        "quarantined_diagnostic": 1039,
         "quarantined_malformed": 0,
         "quarantined_range": 0,
         "superseded_duplicates": 0,
         "stale_backfills_rejected": 0,
-        "dst_fold_realigned": 12013,
+        "dst_fold_realigned": 9682,
         "sequence_rollovers_unwrapped": 1,
-        "unit_conversions": 4652,
-        "staged_rows": 23040,
-        "min_ts_utc": "2027-07-01T00:00:00Z",
-        "max_ts_utc": "2030-07-20T23:55:00Z",
-        "staged_sha256": "dcab62d1323044c9a683ec8772ab0d07f656ecd419b3392ffd6375b717aae390"
+        "unit_conversions": 3650,
+        "staged_rows": 18432,
+        "min_ts_utc": "2027-07-15T00:00:00Z",
+        "max_ts_utc": "2031-04-15T23:00:00Z",
+        "staged_sha256": "098ed7222d8b2dced65f1a6ea996afdd4e7f585dd56fe4c9f0cb92b2515bf0ff"
       }
     },
     "validation_passed": true,
     "clock_realignment_stats": {
-      "iso_parsed": 54189,
-      "dmy_parsed": 13743,
-      "sa_autumn_fold_windows": 782
+      "iso_parsed": 98717,
+      "dmy_parsed": 24973,
+      "sa_autumn_fold_windows": 154
     },
     "unit_conversions": {
-      "GJ->MWh": 524,
-      "Ohm->mOhm": 32,
-      "kA->A": 1481,
-      "kWh->MWh": 1149,
-      "pct->frac": 11303
+      "kA->A": 15873,
+      "mA->A": 8654
     },
     "quarantine_summary": {
-      "bess_eis_tests:diagnostic_frame": 29,
-      "bess_fy_dispatch:diagnostic_frame": 1198,
-      "bess_soc_telemetry:diagnostic_frame": 1013,
-      "harmonic_polls:diagnostic_frame": 265,
-      "mv_fault_events:diagnostic_frame": 243
+      "feeder_15min_current:diagnostic_frame": 2152,
+      "harmonic_polls:diagnostic_frame": 245,
+      "lateral_fy_profiles:diagnostic_frame": 1039,
+      "lateral_hourly_current:diagnostic_frame": 869,
+      "substation_neutral_ct:diagnostic_frame": 36
     }
   },
   "step1": {
-    "eta": 0.6277121828116475,
-    "mu0_per_fdr_hr": 0.009084118445743562,
-    "omega_per_hr": 0.46276227957863564,
-    "ecascade_gwh": {
-      "FY2028": 39.91832539729616,
-      "FY2029": 75.79236889470981,
-      "FY2030": 88.7034046420112,
-      "FY2031": 101.67573392371985
+    "tau_ou_min": 9.983796441849078,
+    "tau_ou_hr": 0.1664,
+    "tau_ou_sec": 599,
+    "u_ratio": 1.5024344784439416,
+    "gamma_vanmarcke": 0.6423772531154516,
+    "attenuation_loss_pct": 35.8,
+    "econd_gwh": {
+      "FY2028": 45.91770126132242,
+      "FY2029": 73.8675230138488,
+      "FY2030": 87.33236456400384,
+      "FY2031": 106.87939905017947
     },
     "bands": {
-      "eta": [
-        0.6057,
-        0.6497
+      "tau_ou_min": [
+        9.48,
+        10.49
       ],
       "fy2029_gwh": [
-        73.14,
-        78.45
+        71.28,
+        76.45
       ],
       "fy2031_gwh": [
-        98.12,
-        105.23
+        103.14,
+        110.62
       ]
     },
     "variants": {
       "golden": {
-        "eta": 0.6277121828116475,
-        "mu0": 0.009084118445743562,
+        "tau_min": 9.983796441849078,
+        "gamma": 0.6423772531154516,
         "yr": {
-          "FY2028": 39.91832539729616,
-          "FY2029": 75.79236889470981,
-          "FY2030": 88.7034046420112,
-          "FY2031": 101.67573392371985
+          "FY2028": 45.91770126132242,
+          "FY2029": 73.8675230138488,
+          "FY2030": 87.33236456400384,
+          "FY2031": 106.87939905017947
         }
       },
-      "v_double_exp": {
-        "eta": 0.6316470997966561,
-        "mu0": 0.008988333164426704,
+      "v_whittle": {
+        "tau_min": 9.98580370018561,
+        "gamma": 0.6424274858768442,
         "yr": {
-          "FY2028": 39.95557322845645,
-          "FY2029": 76.74601267295003,
-          "FY2030": 90.17400119685182,
-          "FY2031": 103.74722008252549
+          "FY2028": 45.914707953581264,
+          "FY2029": 73.86241656299174,
+          "FY2030": 87.32625577269536,
+          "FY2031": 106.8718141754201
         }
       },
-      "v_em_branching": {
-        "eta": 0.6277104162866759,
-        "mu0": 0.009084120835470664,
+      "v_mom_r1": {
+        "tau_min": 10.03537807295728,
+        "gamma": 0.6436637687440423,
         "yr": {
-          "FY2028": 39.91813040818915,
-          "FY2029": 75.79161171623987,
-          "FY2030": 88.70236550587649,
-          "FY2031": 101.6743776018702
+          "FY2028": 45.8411866401602,
+          "FY2029": 73.73699244813432,
+          "FY2030": 87.17621227591768,
+          "FY2031": 106.68551527044146
         }
       },
-      "v_feeder_fe": {
-        "eta": 0.6275734028433806,
-        "mu0": 0.009087464057331894,
+      "v_mom_r2r1": {
+        "tau_min": 10.371420553105311,
+        "gamma": 0.6518293422402885,
         "yr": {
-          "FY2028": 39.91688399444453,
-          "FY2029": 75.75925762721492,
-          "FY2030": 88.65265142437795,
-          "FY2031": 101.60459958114315
+          "FY2028": 45.362587068480586,
+          "FY2029": 72.92052270819276,
+          "FY2030": 86.19947845616336,
+          "FY2031": 105.47277066648529
         }
       },
-      "v_map_l2": {
-        "eta": 0.6277143499288789,
-        "mu0": 0.009084064652478985,
+      "v_vanmarcke_nls": {
+        "tau_min": 10.130303845861377,
+        "gamma": 0.6460079453521839,
         "yr": {
-          "FY2028": 39.9183411039887,
-          "FY2029": 75.79287343479568,
-          "FY2030": 88.704182801336,
-          "FY2031": 101.67682857913073
+          "FY2028": 45.70255192694744,
+          "FY2029": 73.50048774787635,
+          "FY2030": 86.8932842897692,
+          "FY2031": 106.33422264437465
         }
       },
-      "v_exact_stat_constraint": {
-        "eta": 0.6277111367868056,
-        "mu0": 0.009084103254774009,
+      "v_per_feeder_ou": {
+        "tau_min": 10.040364898978696,
+        "gamma": 0.6437876694732988,
         "yr": {
-          "FY2028": 39.91813696522244,
-          "FY2029": 75.79178198975856,
-          "FY2030": 88.70262717694058,
-          "FY2031": 101.67474492637015
+          "FY2028": 45.81114495308354,
+          "FY2029": 73.68574265627012,
+          "FY2030": 87.11490271045511,
+          "FY2031": 106.60939131201816
         }
       }
     },
     "shortcuts": {
       "hurried": {
-        "eta": 0.0,
-        "mu0": 0.02440068493150685,
+        "tau_min": 60.0,
+        "sig2_w": 1275916.6751856192,
         "yr": {
-          "FY2028": 37.8989742981,
-          "FY2029": 43.843911442899994,
-          "FY2030": 45.330145729099996,
-          "FY2031": 46.8163800153
+          "FY2028": 18.370666505725723,
+          "FY2029": 26.87349787477173,
+          "FY2030": 31.113926287275905,
+          "FY2031": 37.07675038168704
         }
       },
       "rigorous": {
-        "eta": 0.0,
-        "mu0": 0.02440068493150685,
+        "tau_min": 15.0,
+        "sig2_w": 2922956.3247953416,
         "yr": {
-          "FY2028": 39.035943527043,
-          "FY2029": 54.804889303625,
-          "FY2030": 58.47588799053899,
-          "FY2031": 61.797621620196
+          "FY2028": 32.227382370015874,
+          "FY2029": 50.512443389195916,
+          "FY2030": 59.39293825521499,
+          "FY2031": 72.18889503738937
         }
       },
       "one_fact": {
-        "eta": 0.5595841455490578,
-        "mu0": 0.01074644850329782,
+        "tau_min": 12.0,
+        "sig2_w": 3770604.546311854,
         "yr": {
-          "FY2028": 38.535204252593644,
-          "FY2029": 49.97750087347594,
-          "FY2030": 52.68629468007547,
-          "FY2031": 55.19964529803972
+          "FY2028": 39.35873501304933,
+          "FY2029": 62.67821616131796,
+          "FY2030": 73.9467191593649,
+          "FY2031": 90.25934463348082
         }
       }
     },
     "diagnostics": {
-      "hist_horizon_hrs": 26280.0,
-      "fano_window_hrs": 168,
-      "total_staged_faults": 7695,
-      "mean_mwh_per_fault": 14.485714290448342,
-      "empirical_rate_per_fdr_hr": 0.02440068493150685,
-      "fano_168_empirical": 8.166966143519021,
-      "fano_asymptotic_hawkes": 7.215099937533567,
-      "hawkes_vs_poisson_lrt": 19645.662061712443,
-      "sec_3hr_burst_share": 0.5595841455490578,
-      "feeder_stats": [
+      "n_feeders": 12,
+      "n_intervals_per_feeder": 6000,
+      "delta_min": 15.0,
+      "mu2_weighted_ohm_a2": 837867.8140624361,
+      "var15_weighted_ohm_a2": 2922956.3247953416,
+      "sigma2_deconv_weighted_ohm_a2": 4550217.665117123,
+      "arma_phi": 0.22258761525823298,
+      "arma_theta": 0.23744991171557842,
+      "acfs_lag0_to_6": [
+        1.0,
+        0.4184067667314477,
+        0.09851137025885043,
+        0.02106072922709556,
+        0.005092111613785796,
+        0.006898778007222704,
+        0.003722441477080939
+      ],
+      "rho2_over_rho1": 0.23544401785948996,
+      "whittle_2delta_ll_vs_ar1": 642.2570539837034,
+      "whittle_2delta_ll_vs_matern32": 162.938896141648,
+      "sf9_slot_vs_harmonic_var_diff_pct": 1.4617888433855004,
+      "rollup_table": [
+        {
+          "window_min": 15,
+          "k_blocks": 1,
+          "empirical_var_ratio": 1.0,
+          "ou_predicted_ratio": 1.0,
+          "weighted_var_ohm_a2": 2922956.3247953416
+        },
+        {
+          "window_min": 30,
+          "k_blocks": 2,
+          "empirical_var_ratio": 0.709455392705352,
+          "ou_predicted_ratio": 0.7083971030675048,
+          "weighted_var_ohm_a2": 2075308.1032788293
+        },
+        {
+          "window_min": 45,
+          "k_blocks": 3,
+          "empirical_var_ratio": 0.5401661698973255,
+          "ou_predicted_ratio": 0.5391914757037911,
+          "weighted_var_ohm_a2": 1580800.26048517
+        },
+        {
+          "window_min": 60,
+          "k_blocks": 4,
+          "empirical_var_ratio": 0.4355315054574131,
+          "ou_predicted_ratio": 0.43207240585847684,
+          "weighted_var_ohm_a2": 1275916.6751856192
+        },
+        {
+          "window_min": 90,
+          "k_blocks": 6,
+          "empirical_var_ratio": 0.3111100118705896,
+          "ou_predicted_ratio": 0.3070683623359468,
+          "weighted_var_ohm_a2": 911867.4028132753
+        },
+        {
+          "window_min": 120,
+          "k_blocks": 8,
+          "empirical_var_ratio": 0.23996248630923364,
+          "ou_predicted_ratio": 0.23748159601310648,
+          "weighted_var_ohm_a2": 703579.7203391729
+        }
+      ],
+      "feeder_table": [
         {
           "feeder_id": "FDR_AH_104",
-          "staged_events": 653,
-          "rate_per_yr": 217.67,
-          "fano_168": 5.136
+          "substation": "Mount Barker ZS",
+          "zone": "Adelaide Hills",
+          "r_eff_ohm": 25.134,
+          "mu2_a2": 3249.8896115134385,
+          "var_15m_a2": 10424.343349632822,
+          "sigma2_deconv_a2": 16227.759154104577,
+          "rho1_emp": 0.41588441587860253,
+          "tau_fdr_min": 9.954803615493987,
+          "econd_fy2029_gwh": 6.6884919568331584,
+          "econd_fy2031_gwh": 9.657909229269855
         },
         {
           "feeder_id": "FDR_BA_211",
-          "staged_events": 545,
-          "rate_per_yr": 181.67,
-          "fano_168": 6.396
+          "substation": "Tanunda ZS",
+          "zone": "Barossa",
+          "r_eff_ohm": 17.671,
+          "mu2_a2": 3338.1085702591054,
+          "var_15m_a2": 10437.495612012024,
+          "sigma2_deconv_a2": 16248.233512926305,
+          "rho1_emp": 0.3993279982451794,
+          "tau_fdr_min": 9.440436870339543,
+          "econd_fy2029_gwh": 4.723609536645887,
+          "econd_fy2031_gwh": 6.816289774973529
         },
         {
           "feeder_id": "FDR_FL_307",
-          "staged_events": 663,
-          "rate_per_yr": 221.0,
-          "fano_168": 5.909
+          "substation": "Victor Harbor ZS",
+          "zone": "Fleurieu",
+          "r_eff_ohm": 19.958,
+          "mu2_a2": 2944.04430544995,
+          "var_15m_a2": 13447.74699333521,
+          "sigma2_deconv_a2": 20934.344932226773,
+          "rho1_emp": 0.412039886387852,
+          "tau_fdr_min": 9.833145401989274,
+          "econd_fy2029_gwh": 6.596897616863132,
+          "econd_fy2031_gwh": 9.599562334292449
         },
         {
           "feeder_id": "FDR_EY_419",
-          "staged_events": 671,
-          "rate_per_yr": 223.67,
-          "fano_168": 6.586
+          "substation": "Port Lincoln ZS",
+          "zone": "Eyre",
+          "r_eff_ohm": 17.683,
+          "mu2_a2": 2764.564962531855,
+          "var_15m_a2": 11154.115712759576,
+          "sigma2_deconv_a2": 17363.808663310338,
+          "rho1_emp": 0.4211267123717043,
+          "tau_fdr_min": 10.122947498960059,
+          "econd_fy2029_gwh": 4.906315375336693,
+          "econd_fy2031_gwh": 7.121911274852849
         },
         {
           "feeder_id": "FDR_AH_118",
-          "staged_events": 583,
-          "rate_per_yr": 194.33,
-          "fano_168": 4.827
+          "substation": "Hahndorf ZS",
+          "zone": "Adelaide Hills",
+          "r_eff_ohm": 23.096,
+          "mu2_a2": 3432.549270684077,
+          "var_15m_a2": 14556.71059524603,
+          "sigma2_deconv_a2": 22660.68813091957,
+          "rho1_emp": 0.4331332695056928,
+          "tau_fdr_min": 10.518258104241141,
+          "econd_fy2029_gwh": 8.32166277917695,
+          "econd_fy2031_gwh": 12.09189202438802
         },
         {
           "feeder_id": "FDR_BA_224",
-          "staged_events": 555,
-          "rate_per_yr": 185.0,
-          "fano_168": 6.87
+          "substation": "Nuriootpa ZS",
+          "zone": "Barossa",
+          "r_eff_ohm": 25.128,
+          "mu2_a2": 2623.5218874445986,
+          "var_15m_a2": 11575.811180284358,
+          "sigma2_deconv_a2": 18020.269435356066,
+          "rho1_emp": 0.4033238857327329,
+          "tau_fdr_min": 9.562338720551857,
+          "econd_fy2029_gwh": 7.172538628314572,
+          "econd_fy2031_gwh": 10.430301297521709
         },
         {
           "feeder_id": "FDR_FL_315",
-          "staged_events": 731,
-          "rate_per_yr": 243.67,
-          "fano_168": 16.02
+          "substation": "Goolwa ZS",
+          "zone": "Fleurieu",
+          "r_eff_ohm": 18.0,
+          "mu2_a2": 3614.5564440627754,
+          "var_15m_a2": 9400.823726661654,
+          "sigma2_deconv_a2": 14634.428104464787,
+          "rho1_emp": 0.4156667155712888,
+          "tau_fdr_min": 9.947877628551879,
+          "econd_fy2029_gwh": 4.445482590542502,
+          "econd_fy2031_gwh": 6.382585449769137
         },
         {
           "feeder_id": "FDR_EY_431",
-          "staged_events": 725,
-          "rate_per_yr": 241.67,
-          "fano_168": 10.724
+          "substation": "Tumby Bay ZS",
+          "zone": "Eyre",
+          "r_eff_ohm": 21.01,
+          "mu2_a2": 2756.6428965577247,
+          "var_15m_a2": 13537.273876917914,
+          "sigma2_deconv_a2": 21073.713010950778,
+          "rho1_emp": 0.42519120611048394,
+          "tau_fdr_min": 10.255149682146333,
+          "econd_fy2029_gwh": 6.946420163526723,
+          "econd_fy2031_gwh": 10.121573836319913
         },
         {
           "feeder_id": "FDR_BA_239",
-          "staged_events": 678,
-          "rate_per_yr": 226.0,
-          "fano_168": 12.094
+          "substation": "Gawler East ZS",
+          "zone": "Barossa",
+          "r_eff_ohm": 22.231,
+          "mu2_a2": 3121.166966297196,
+          "var_15m_a2": 10566.356835078182,
+          "sigma2_deconv_a2": 16448.83405169258,
+          "rho1_emp": 0.4200283626776599,
+          "tau_fdr_min": 10.087499826988608,
+          "econd_fy2029_gwh": 5.957263701417921,
+          "econd_fy2031_gwh": 8.613454068887131
         },
         {
           "feeder_id": "FDR_FL_328",
-          "staged_events": 614,
-          "rate_per_yr": 204.67,
-          "fano_168": 7.872
+          "substation": "Strathalbyn ZS",
+          "zone": "Fleurieu",
+          "r_eff_ohm": 25.048,
+          "mu2_a2": 4013.461561550868,
+          "var_15m_a2": 12133.172402533948,
+          "sigma2_deconv_a2": 18887.923480617563,
+          "rho1_emp": 0.43256852936788315,
+          "tau_fdr_min": 10.49933545236366,
+          "econd_fy2029_gwh": 7.817353868490573,
+          "econd_fy2031_gwh": 11.270788461496167
         },
         {
           "feeder_id": "FDR_EY_446",
-          "staged_events": 657,
-          "rate_per_yr": 219.0,
-          "fano_168": 6.519
+          "substation": "Cummins ZS",
+          "zone": "Eyre",
+          "r_eff_ohm": 20.374,
+          "mu2_a2": 4116.872178532328,
+          "var_15m_a2": 9555.7310370776,
+          "sigma2_deconv_a2": 14875.575046802274,
+          "rho1_emp": 0.42901304634807785,
+          "tau_fdr_min": 10.380959342705365,
+          "econd_fy2029_gwh": 5.20687686732126,
+          "econd_fy2031_gwh": 7.44975221786734
         },
         {
           "feeder_id": "FDR_AH_127",
-          "staged_events": 620,
-          "rate_per_yr": 206.67,
-          "fano_168": 7.097
+          "substation": "Clare Valley ZS",
+          "zone": "Adelaide Hills",
+          "r_eff_ohm": 20.334,
+          "mu2_a2": 3323.5090272871053,
+          "var_15m_a2": 9671.927002824776,
+          "sigma2_deconv_a2": 15056.459356113726,
+          "rho1_emp": 0.4135771725802156,
+          "tau_fdr_min": 9.881626643412636,
+          "econd_fy2029_gwh": 5.084609929379444,
+          "econd_fy2031_gwh": 7.323379080541388
         }
       ]
     }
   },
   "step2": {
-    "slew_ms_a2hr2": 47819.54660754014,
+    "slew_ms_a2hr2": 47829.28044021858,
+    "scan_fmax_cyc_hr": 3.5,
     "freqs_cyc_hr": [
-      0.04166660730193946,
-      0.08333306786246507,
-      1.4150000408438577,
-      2.6849992174111286
+      0.041666770523214755,
+      0.08333319558477587,
+      1.4149997651327948,
+      2.684999830739682
     ],
     "amps_a": [
-      36.02781792976557,
-      16.09380645506958,
-      19.5356311266147,
-      15.148649650782524
+      35.98379277479418,
+      16.037601742143092,
+      19.489396796311365,
+      15.167515710861567
     ],
     "eeddy_gwh": {
-      "FY2028": 34.281908556084815,
-      "FY2029": 43.388040516294836,
-      "FY2030": 64.81423336384785,
-      "FY2031": 66.79318034212878
+      "FY2028": 34.28888675611922,
+      "FY2029": 43.39687230071339,
+      "FY2030": 64.82742652328791,
+      "FY2031": 66.8067763230118
     },
     "bands": {
       "slew_ms_a2hr2": [
-        46146.0,
-        49493.0
+        46155.0,
+        49503.0
       ],
       "fy2030_gwh": [
-        62.55,
-        67.08
+        62.56,
+        67.1
       ],
       "fy2031_gwh": [
-        64.46,
-        69.13
+        64.47,
+        69.15
       ]
     },
     "variants": {
       "golden": {
-        "slew_ms": 47819.54660754014,
+        "slew_ms": 47829.28044021858,
         "yr": {
-          "FY2028": 34.281908556084815,
-          "FY2029": 43.388040516294836,
-          "FY2030": 64.81423336384785,
-          "FY2031": 66.79318034212878
+          "FY2028": 34.28888675611922,
+          "FY2029": 43.39687230071339,
+          "FY2030": 64.82742652328791,
+          "FY2031": 66.8067763230118
         }
       },
       "v_huber_ls": {
-        "slew_ms": 47755.22093930166,
+        "slew_ms": 47812.51690641898,
         "yr": {
-          "FY2028": 34.23579338283862,
-          "FY2029": 43.32967600015514,
-          "FY2030": 64.72704686442927,
-          "FY2031": 66.70333181231015
+          "FY2028": 34.2768689522385,
+          "FY2029": 43.38166226767685,
+          "FY2030": 64.80470536282591,
+          "FY2031": 66.7833614264751
         }
       },
       "v_clean_seq": {
-        "slew_ms": 47605.31056499426,
+        "slew_ms": 47681.14960695964,
         "yr": {
-          "FY2028": 34.12832239851933,
-          "FY2029": 43.19365803562602,
-          "FY2030": 64.5238595347006,
-          "FY2031": 66.49394064537903
+          "FY2028": 34.18269152759067,
+          "FY2029": 43.26246896460694,
+          "FY2030": 64.6266511693511,
+          "FY2031": 66.59987077576152
         }
       },
       "v_nudft_hann": {
-        "slew_ms": 47746.93194697731,
+        "slew_ms": 47742.055636880454,
         "yr": {
-          "FY2028": 34.22985099113806,
-          "FY2029": 43.32215516065911,
-          "FY2030": 64.71581203012039,
-          "FY2031": 66.6917539493137
+          "FY2028": 34.226355156721155,
+          "FY2029": 43.31773074522521,
+          "FY2030": 64.70920271817593,
+          "FY2031": 66.68494283789985
         }
       },
       "v_nls_joint": {
-        "slew_ms": 47761.42912302405,
+        "slew_ms": 47770.25904117263,
         "yr": {
-          "FY2028": 34.2402440395631,
-          "FY2029": 43.33530886257205,
-          "FY2030": 64.73546138729898,
-          "FY2031": 66.71200325243002
+          "FY2028": 34.24657422184215,
+          "FY2029": 43.343320499518974,
+          "FY2030": 64.74742938817032,
+          "FY2031": 66.72433666746937
         }
       },
       "v_split_first2yr": {
-        "slew_ms": 47407.56825804456,
+        "slew_ms": 47787.18927256429,
         "yr": {
-          "FY2028": 33.98656062607605,
-          "FY2029": 43.01424079237749,
-          "FY2030": 64.25584118367503,
-          "FY2031": 66.21773899759349
+          "FY2028": 34.25871153149015,
+          "FY2029": 43.35868178204221,
+          "FY2030": 64.77037648922357,
+          "FY2031": 66.74798440315072
         }
       }
     },
     "shortcuts": {
       "hurried": {
-        "slew_ms": 508.7485252486269,
+        "slew_ms": 519.5104482376391,
         "yr": {
-          "FY2028": 0.3647226219804094,
-          "FY2029": 0.4616020684439556,
-          "FY2030": 0.6895537071817115,
-          "FY2031": 0.7106075738151292
+          "FY2028": 0.3724378615836801,
+          "FY2029": 0.47136666856684517,
+          "FY2030": 0.7041403320566452,
+          "FY2031": 0.725639566253967
         }
       },
       "rigorous": {
-        "slew_ms": 1128.272866545708,
+        "slew_ms": 1110.9017128961198,
         "yr": {
-          "FY2028": 0.8088606016003654,
-          "FY2029": 1.0237141989004628,
-          "FY2030": 1.5292520749006915,
-          "FY2031": 1.5759441148368234
+          "FY2028": 0.7964071940886561,
+          "FY2029": 1.0079528550184553,
+          "FY2030": 1.5057073513238655,
+          "FY2031": 1.5516805096631847
         }
       },
       "one_fact": {
-        "slew_ms": 4541.942618303318,
+        "slew_ms": 4281.661090046794,
         "yr": {
-          "FY2028": 3.2561258429645403,
-          "FY2029": 4.121034270001997,
-          "FY2030": 6.1561129218548345,
-          "FY2031": 6.344075047338465
+          "FY2028": 3.069529603904398,
+          "FY2029": 3.8848734049415037,
+          "FY2030": 5.803329407381752,
+          "FY2031": 5.980520135384914
         }
       }
     },
     "diagnostics": {
       "n_polls": 8400,
-      "mean_dt_hr": 1.0013664858911775,
-      "min_dt_hr": 0.3800409999994372,
-      "max_dt_hr": 1.6199809999998251,
-      "mean_nyquist_cyc_hr": 0.49931768942218924,
-      "r2_unaliased_4modes": 0.9824523397384246,
-      "r2_sub_nyquist_only": 0.7108598572984757,
-      "slew_sub_nyquist_only": 82.25767789053779,
+      "mean_dt_hr": 0.999505507441362,
+      "min_dt_hr": 0.38004000000000815,
+      "max_dt_hr": 1.6197440000005372,
+      "mean_nyquist_cyc_hr": 0.5002473686012515,
+      "r2_unaliased_4modes": 0.981020300464587,
+      "r2_sub_nyquist_only": 0.7051557837570914,
+      "slew_sub_nyquist_only": 80.1431170708434,
       "modes": [
         {
           "mode_idx": 1,
-          "freq_cyc_hr": 0.04166660730193946,
-          "period_min": 1440.0020516478953,
-          "amp_amps": 36.02781792976557,
-          "slew_contrib_a2hr2": 44.48175756305006,
-          "share_of_slew_pct": 0.09302003201351185,
+          "freq_cyc_hr": 0.041666770523214755,
+          "period_min": 1439.9964107266446,
+          "amp_amps": 35.98379277479418,
+          "slew_contrib_a2hr2": 44.37346028724281,
+          "share_of_slew_pct": 0.09277467668096079,
           "above_mean_nyquist": false
         },
         {
           "mode_idx": 2,
-          "freq_cyc_hr": 0.08333306786246507,
-          "period_min": 720.0022936756087,
-          "amp_amps": 16.09380645506958,
-          "slew_contrib_a2hr2": 35.50438794271308,
-          "share_of_slew_pct": 0.0742466009435455,
+          "freq_cyc_hr": 0.08333319558477587,
+          "period_min": 720.0011901495038,
+          "amp_amps": 16.037601742143092,
+          "slew_contrib_a2hr2": 35.25694371169297,
+          "share_of_slew_pct": 0.07371414202176914,
           "above_mean_nyquist": false
         },
         {
           "mode_idx": 3,
-          "freq_cyc_hr": 1.4150000408438577,
-          "period_min": 42.40282563116963,
-          "amp_amps": 19.5356311266147,
-          "slew_contrib_a2hr2": 15083.340613284932,
-          "share_of_slew_pct": 31.542207493256754,
+          "freq_cyc_hr": 1.4149997651327948,
+          "period_min": 42.40283389331102,
+          "amp_amps": 19.489396796311365,
+          "slew_contrib_a2hr2": 15012.024762607529,
+          "share_of_slew_pct": 31.386683271078965,
           "above_mean_nyquist": true
         },
         {
           "mode_idx": 4,
-          "freq_cyc_hr": 2.6849992174111286,
-          "period_min": 22.346375228314553,
-          "amp_amps": 15.148649650782524,
-          "slew_contrib_a2hr2": 32656.21984874945,
-          "share_of_slew_pct": 68.2905258737862,
+          "freq_cyc_hr": 2.684999830739682,
+          "period_min": 22.346370123781647,
+          "amp_amps": 15.167515710861567,
+          "slew_contrib_a2hr2": 32737.625273612113,
+          "share_of_slew_pct": 68.4468279102183,
           "above_mean_nyquist": true
         }
       ]
     }
   },
   "step3": {
-    "alpha": 0.025257052756934944,
-    "beta": 2.610015869140625,
-    "r2": 0.998752463258066,
-    "delta_r_yr_mohm": {
-      "FY2028": 5.049565813884178,
-      "FY2029": 13.50893751671529,
-      "FY2030": 21.53142607207797,
-      "FY2031": 32.82354591143556
+    "bm_seed": 144101,
+    "mean_in2_yr_a2": {
+      "FY2028": 6089.615028522862,
+      "FY2029": 19759.110736852745,
+      "FY2030": 40426.385176584125,
+      "FY2031": 84049.61585069548
     },
-    "r_cum_yr_mohm": {
-      "FY2028": 8.549565813884179,
-      "FY2029": 22.05850333059947,
-      "FY2030": 43.58992940267744,
-      "FY2031": 76.413475314113
-    },
-    "ebess_gwh": {
-      "FY2028": 10.895233240147256,
-      "FY2029": 33.39057412962168,
-      "FY2030": 76.32678936195532,
-      "FY2031": 164.0320698213369
+    "mean_in2_fy2031_a2": 84049.61585069548,
+    "r2": 0.995832426850878,
+    "rmse_amps": 1.8997052546257047,
+    "eneutral_gwh": {
+      "FY2028": 10.562315474672335,
+      "FY2029": 34.27178239085635,
+      "FY2030": 70.11875656108164,
+      "FY2031": 145.7823777007143
     },
     "bands": {
-      "delta_r_fy2031_mohm": [
-        28.72,
-        36.93
+      "mean_in2_fy2031_a2": [
+        81108.0,
+        86991.0
       ],
-      "fy2030_gwh": [
-        68.69,
-        83.96
+      "fy2029_gwh": [
+        33.07,
+        35.47
       ],
       "fy2031_gwh": [
-        145.86,
-        182.2
+        140.68,
+        150.88
       ]
     },
     "variants": {
       "golden": {
-        "alpha": 0.025257052756934944,
-        "beta": 2.610015869140625,
-        "r2": 0.998752463258066,
-        "dr31": 32.82354591143556,
+        "in2_fy2031": 84049.61585069548,
+        "r2": 0.995832426850878,
         "yr": {
-          "FY2028": 10.895233240147256,
-          "FY2029": 33.39057412962168,
-          "FY2030": 76.32678936195532,
-          "FY2031": 164.0320698213369
+          "FY2028": 10.562315474672335,
+          "FY2029": 34.27178239085635,
+          "FY2030": 70.11875656108164,
+          "FY2031": 145.7823777007143
         }
       },
-      "v_rf_loglog": {
-        "alpha": 0.024939207182851274,
-        "beta": 2.5972976684570312,
-        "r2": 0.9986448848267121,
-        "dr31": 32.536736748144286,
+      "v_wirtinger_amp": {
+        "in2_fy2031": 84049.61585069548,
+        "r2": 0.995832426850878,
         "yr": {
-          "FY2028": 10.87327352513598,
-          "FY2029": 33.24600104482593,
-          "FY2030": 75.86688242842759,
-          "FY2031": 162.85257766500646
+          "FY2028": 10.562315474672335,
+          "FY2029": 34.27178239085635,
+          "FY2030": 70.11875656108164,
+          "FY2031": 145.7823777007143
         }
       },
-      "v_rf_huber": {
-        "alpha": 0.02510659816198913,
-        "beta": 2.5998001098632812,
-        "r2": 0.9987326648756247,
-        "dr31": 32.73000194631703,
+      "v_huber_amp": {
+        "in2_fy2031": 84049.61585069548,
+        "r2": 0.995832426850878,
         "yr": {
-          "FY2028": 10.904545975993948,
-          "FY2029": 33.391926460189254,
-          "FY2030": 76.25057258169923,
-          "FY2031": 163.7378278564506
+          "FY2028": 10.562315474672335,
+          "FY2029": 34.27178239085635,
+          "FY2030": 70.11875656108164,
+          "FY2031": 145.7823777007143
         }
       },
-      "v_rf_3pt": {
-        "alpha": 0.02329273533452228,
-        "beta": 2.566162109375,
-        "r2": 0.9952346243021908,
-        "dr31": 30.73580748177263,
+      "v_unit_reg_bm": {
+        "in2_fy2031": 84049.61585069548,
+        "r2": 0.995832426850878,
         "yr": {
-          "FY2028": 10.619176101351245,
-          "FY2029": 31.9636217120313,
-          "FY2030": 72.41075150827173,
-          "FY2031": 154.74963733818817
+          "FY2028": 10.562315474672335,
+          "FY2029": 34.27178239085635,
+          "FY2030": 70.11875656108164,
+          "FY2031": 145.7823777007143
         }
       },
-      "v_rf_3pt_loglog": {
-        "alpha": 0.022268882953947813,
-        "beta": 2.5358657836914062,
-        "r2": 0.9929425241884391,
-        "dr31": 29.665831069751356,
+      "v_continuous_bm": {
+        "in2_fy2031": 83860.78979231845,
+        "r2": 0.9971414783109852,
         "yr": {
-          "FY2028": 10.483325540939544,
-          "FY2029": 31.267059007045006,
-          "FY2030": 70.45567407619464,
-          "FY2031": 150.0559844809212
+          "FY2028": 10.547569832451481,
+          "FY2029": 34.212359841893864,
+          "FY2030": 69.97625694875993,
+          "FY2031": 145.4548626789805
         }
       },
-      "v_rf_2yr": {
-        "alpha": 0.025406182306575556,
-        "beta": 2.61187744140625,
-        "r2": 0.9982881870689633,
-        "dr31": 32.998643756814694,
+      "v_split_360h": {
+        "in2_fy2031": 84049.61585069548,
+        "r2": 0.995832426850878,
         "yr": {
-          "FY2028": 10.924513576705985,
-          "FY2029": 33.52557604595602,
-          "FY2030": 76.67866171410652,
-          "FY2031": 164.8393146783935
+          "FY2028": 10.562315474672335,
+          "FY2029": 34.27178239085635,
+          "FY2030": 70.11875656108164,
+          "FY2031": 145.7823777007143
         }
       }
     },
     "shortcuts": {
       "hurried": {
-        "alpha": 0.0037288294026460406,
-        "beta": 1.0,
-        "r2": 0.4069029848488197,
-        "dr31": 14.286826085542229,
+        "in2_fy2031": 6872.460503745831,
+        "in2_yr": {
+          "FY2028": 4057.560199426026,
+          "FY2029": 4705.012126541746,
+          "FY2030": 5499.827069148655,
+          "FY2031": 6872.460503745831
+        },
+        "r2": -0.19380278110300098,
         "yr": {
-          "FY2028": 10.639187651764964,
-          "FY2029": 27.54811642700224,
-          "FY2030": 52.078191381575465,
-          "FY2031": 94.51320071677915
+          "FY2028": 7.037757014700453,
+          "FY2029": 8.160749433244128,
+          "FY2030": 9.53934005489696,
+          "FY2031": 11.92014529453707
         }
       },
       "rigorous": {
-        "alpha": 0.0545442374539102,
-        "beta": 4.179248046875006,
-        "r2": 0.3996336322048175,
-        "dr31": 8.463515591622983,
+        "in2_fy2031": 7328.640289675685,
+        "in2_yr": {
+          "FY2028": 4356.662117025599,
+          "FY2029": 5451.010996473872,
+          "FY2030": 6319.678017085885,
+          "FY2031": 7328.640289675685
+        },
+        "r2": 0.26202121364209463,
         "yr": {
-          "FY2028": 10.64907654587787,
-          "FY2029": 22.643384258300273,
-          "FY2030": 39.68911516886659,
-          "FY2031": 66.82444009133307
+          "FY2028": 7.556543308738561,
+          "FY2029": 9.454669553164,
+          "FY2030": 10.961355127075127,
+          "FY2031": 12.711380009636683
         }
       },
       "one_fact": {
-        "alpha": 0.039812582615145975,
-        "beta": 2.384443359375001,
-        "r2": 0.651466515384076,
-        "dr31": 17.071422304023844,
+        "in2_fy2031": 55560.458324417974,
+        "in2_yr": {
+          "FY2028": 4931.969352123318,
+          "FY2029": 13994.444681091947,
+          "FY2030": 27460.684933858593,
+          "FY2031": 55560.458324417974
+        },
+        "r2": 0.3406443369670584,
         "yr": {
-          "FY2028": 10.800405564157103,
-          "FY2029": 28.92915592675126,
-          "FY2030": 56.24663631557694,
-          "FY2031": 105.60096966879446
+          "FY2028": 8.554402201870852,
+          "FY2029": 24.27308441046036,
+          "FY2030": 47.630008804079054,
+          "FY2031": 96.36850375453649
         }
       }
     },
     "diagnostics": {
-      "n_racks": 48,
-      "r2_rainflow_4pt": 0.998752463258066,
-      "r2_daily_maxmin": 0.3996336322048175,
-      "r2_local_tp": 0.651466515384076,
-      "r2_efc_linear": 0.4069029848488197,
-      "fy_rainflow_stress": {
-        "FY2028": 199.92696148990288,
-        "FY2029": 534.8580314069336,
-        "FY2030": 852.4916299335831,
-        "FY2031": 1299.5794175717135
+      "n_laterals": 48,
+      "n_hist_hours": 480,
+      "n_quad_dof": 1176,
+      "phase_counts": {
+        "Phase_Class_1": 16,
+        "Phase_Class_2": 16,
+        "Phase_Class_3": 16
       },
-      "rack_table": [
+      "r2_bm_3phase": 0.995832426850878,
+      "rmse_bm_amps": 1.8997052546257047,
+      "r2_continuous_bm": 0.9971414783109852,
+      "r2_diag_ols": 0.26202121364209463,
+      "r2_deg2_ridge_val": 0.3406443369670584,
+      "r2_proportional": -0.19380278110300098,
+      "greedy_cd_best_r2": -0.6038429053496961,
+      "hist_mean_in2_obs": 3995.056421345815,
+      "hist_mean_in2_pred": 3990.2297362490335,
+      "all_discrete_variants_identical_partition": true,
+      "lateral_table": [
         {
-          "rack_id": "BESS-R112",
-          "eis_mean_mohm_yr": 2.1723006666666667,
-          "rf_stress_yr": 85.62773168448608,
-          "rf_pred_mohm_yr": 2.1627041366117346,
-          "daily_mm_pred_mohm_yr": 0.0431808849011075,
-          "tp_pred_mohm_yr": 5.029445061177308,
-          "efc_ann_cycles": 1479.9868525000002,
-          "daily_mean_dod": 0.23046049999999996
+          "lateral_id": "LAT-110",
+          "phase_class": "Phase_Class_1",
+          "phase_idx": 0,
+          "bm_norm": 1.0032041891461705,
+          "bm_rel_deg": 0.0,
+          "hist_mean_amps": 19.859367977083334,
+          "fy2028_mean_amps": 21.838921343750002,
+          "fy2031_mean_amps": 36.4876005,
+          "fy31_minus_hist_amps": 16.628232522916665
         },
         {
-          "rack_id": "BESS-R114",
-          "eis_mean_mohm_yr": 7.928339666666667,
-          "rf_stress_yr": 314.75897307505494,
-          "rf_pred_mohm_yr": 7.949883988675328,
-          "daily_mm_pred_mohm_yr": 10.221509371131846,
-          "tp_pred_mohm_yr": 7.707627724267079,
-          "efc_ann_cycles": 1749.07972625,
-          "daily_mean_dod": 0.852537
+          "lateral_id": "LAT-112",
+          "phase_class": "Phase_Class_2",
+          "phase_idx": 1,
+          "bm_norm": 1.009927571571062,
+          "bm_rel_deg": 240.32172789725874,
+          "hist_mean_amps": 17.921917945833336,
+          "fy2028_mean_amps": 15.853051364583331,
+          "fy2031_mean_amps": 8.768428208333333,
+          "fy31_minus_hist_amps": -9.153489737500003
         },
         {
-          "rack_id": "BESS-R120",
-          "eis_mean_mohm_yr": 11.33417,
-          "rf_stress_yr": 455.8834270579314,
-          "rf_pred_mohm_yr": 11.514271768214476,
-          "daily_mm_pred_mohm_yr": 5.701291880429181,
-          "tp_pred_mohm_yr": 8.623055098930882,
-          "efc_ann_cycles": 2412.1453875,
-          "daily_mean_dod": 0.741405
+          "lateral_id": "LAT-116",
+          "phase_class": "Phase_Class_3",
+          "phase_idx": 2,
+          "bm_norm": 1.026743276557103,
+          "bm_rel_deg": 120.14880909082987,
+          "hist_mean_amps": 21.67674787916667,
+          "fy2028_mean_amps": 23.61337121875,
+          "fy2031_mean_amps": 39.299275260416664,
+          "fy31_minus_hist_amps": 17.622527381249995
         },
         {
-          "rack_id": "BESS-R125",
-          "eis_mean_mohm_yr": 4.3481250000000005,
-          "rf_stress_yr": 171.81283598814508,
-          "rf_pred_mohm_yr": 4.339485862871191,
-          "daily_mm_pred_mohm_yr": 6.039023624228279,
-          "tp_pred_mohm_yr": 3.9159880378236083,
-          "efc_ann_cycles": 289.5814187499999,
-          "daily_mean_dod": 0.7516835
+          "lateral_id": "LAT-120",
+          "phase_class": "Phase_Class_3",
+          "phase_idx": 2,
+          "bm_norm": 1.0030590379168904,
+          "bm_rel_deg": 120.09903527074361,
+          "hist_mean_amps": 20.905059245833336,
+          "fy2028_mean_amps": 20.22011115625,
+          "fy2031_mean_amps": 13.135488052083332,
+          "fy31_minus_hist_amps": -7.769571193750004
         },
         {
-          "rack_id": "BESS-R127",
-          "eis_mean_mohm_yr": 4.387607,
-          "rf_stress_yr": 174.46311457245204,
-          "rf_pred_mohm_yr": 4.406424088895607,
-          "daily_mm_pred_mohm_yr": 6.58446880255126,
-          "tp_pred_mohm_yr": 5.772524071116355,
-          "efc_ann_cycles": 297.9551575,
-          "daily_mean_dod": 0.7674000000000001
+          "lateral_id": "LAT-126",
+          "phase_class": "Phase_Class_2",
+          "phase_idx": 1,
+          "bm_norm": 0.9886044880195377,
+          "bm_rel_deg": 240.80666891201045,
+          "hist_mean_amps": 21.70976460625,
+          "fy2028_mean_amps": 19.64957133333333,
+          "fy2031_mean_amps": 12.564948166666667,
+          "fy31_minus_hist_amps": -9.144816439583334
         },
         {
-          "rack_id": "BESS-R131",
-          "eis_mean_mohm_yr": 4.6450793333333324,
-          "rf_stress_yr": 191.27158097873124,
-          "rf_pred_mohm_yr": 4.830956411682169,
-          "daily_mm_pred_mohm_yr": 5.591139785453096,
-          "tp_pred_mohm_yr": 3.9050838656544635,
-          "efc_ann_cycles": 1305.5854725,
-          "daily_mean_dod": 0.737935
+          "lateral_id": "LAT-131",
+          "phase_class": "Phase_Class_3",
+          "phase_idx": 2,
+          "bm_norm": 0.965131622579058,
+          "bm_rel_deg": 119.89035802677058,
+          "hist_mean_amps": 19.158787937499998,
+          "fy2028_mean_amps": 20.0315525,
+          "fy2031_mean_amps": 23.310388125000003,
+          "fy31_minus_hist_amps": 4.151600187500005
         },
         {
-          "rack_id": "BESS-R136",
-          "eis_mean_mohm_yr": 2.7601193333333334,
-          "rf_stress_yr": 111.29475911985058,
-          "rf_pred_mohm_yr": 2.8109776026604325,
-          "daily_mm_pred_mohm_yr": 3.970786574989888,
-          "tp_pred_mohm_yr": 3.1603950784576162,
-          "efc_ann_cycles": 263.14255249999997,
-          "daily_mean_dod": 0.6799295000000001
+          "lateral_id": "LAT-137",
+          "phase_class": "Phase_Class_2",
+          "phase_idx": 1,
+          "bm_norm": 1.0049239395504876,
+          "bm_rel_deg": 240.90229867134803,
+          "hist_mean_amps": 18.901170837499997,
+          "fy2028_mean_amps": 17.811961260416666,
+          "fy2031_mean_amps": 10.72733809375,
+          "fy31_minus_hist_amps": -8.173832743749998
         },
         {
-          "rack_id": "BESS-R138",
-          "eis_mean_mohm_yr": 4.559866333333333,
-          "rf_stress_yr": 182.81706057699373,
-          "rf_pred_mohm_yr": 4.617420143860902,
-          "daily_mm_pred_mohm_yr": 5.449351140727407,
-          "tp_pred_mohm_yr": 4.131229323849348,
-          "efc_ann_cycles": 1338.40362625,
-          "daily_mean_dod": 0.7334255000000001
+          "lateral_id": "LAT-142",
+          "phase_class": "Phase_Class_2",
+          "phase_idx": 1,
+          "bm_norm": 1.02281651132098,
+          "bm_rel_deg": 242.16728717475203,
+          "hist_mean_amps": 17.961951489583335,
+          "fy2028_mean_amps": 16.453828989583332,
+          "fy2031_mean_amps": 9.3692058125,
+          "fy31_minus_hist_amps": -8.592745677083334
         },
         {
-          "rack_id": "BESS-R144",
-          "eis_mean_mohm_yr": 3.523103666666666,
-          "rf_stress_yr": 139.8400151011032,
-          "rf_pred_mohm_yr": 3.531946638939143,
-          "daily_mm_pred_mohm_yr": 4.547506478759058,
-          "tp_pred_mohm_yr": 2.760476407025821,
-          "efc_ann_cycles": 272.2510362499999,
-          "daily_mean_dod": 0.7023585
+          "lateral_id": "LAT-146",
+          "phase_class": "Phase_Class_2",
+          "phase_idx": 1,
+          "bm_norm": 1.0044454285583007,
+          "bm_rel_deg": 241.6248571925751,
+          "hist_mean_amps": 18.035348993750002,
+          "fy2028_mean_amps": 16.494313770833333,
+          "fy2031_mean_amps": 9.409690645833335,
+          "fy31_minus_hist_amps": -8.625658347916668
         },
         {
-          "rack_id": "BESS-R149",
-          "eis_mean_mohm_yr": 2.257038,
-          "rf_stress_yr": 88.57401536127564,
-          "rf_pred_mohm_yr": 2.237118578873305,
-          "daily_mm_pred_mohm_yr": 0.04518226665276323,
-          "tp_pred_mohm_yr": 5.193794154745002,
-          "efc_ann_cycles": 1500.2747387499999,
-          "daily_mean_dod": 0.2329875
+          "lateral_id": "LAT-152",
+          "phase_class": "Phase_Class_1",
+          "phase_idx": 0,
+          "bm_norm": 1.0062606902146025,
+          "bm_rel_deg": 2.3725617388729323,
+          "hist_mean_amps": 16.8658110625,
+          "fy2028_mean_amps": 19.10309134375,
+          "fy2031_mean_amps": 32.47516120833333,
+          "fy31_minus_hist_amps": 15.609350145833332
         },
         {
-          "rack_id": "BESS-R152",
-          "eis_mean_mohm_yr": 2.6819626666666667,
-          "rf_stress_yr": 103.21636113745346,
-          "rf_pred_mohm_yr": 2.6069410786275116,
-          "daily_mm_pred_mohm_yr": 0.05393167211477488,
-          "tp_pred_mohm_yr": 5.97106596040919,
-          "efc_ann_cycles": 1590.37389375,
-          "daily_mean_dod": 0.24303049999999998
+          "lateral_id": "LAT-156",
+          "phase_class": "Phase_Class_3",
+          "phase_idx": 2,
+          "bm_norm": 0.9594173359488936,
+          "bm_rel_deg": 118.88371786508904,
+          "hist_mean_amps": 21.033962429166664,
+          "fy2028_mean_amps": 21.522881229166668,
+          "fy2031_mean_amps": 25.180098583333333,
+          "fy31_minus_hist_amps": 4.146136154166669
         },
         {
-          "rack_id": "BESS-R156",
-          "eis_mean_mohm_yr": 4.504506999999999,
-          "rf_stress_yr": 176.34316192353933,
-          "rf_pred_mohm_yr": 4.453908544027554,
-          "daily_mm_pred_mohm_yr": 4.835793939819269,
-          "tp_pred_mohm_yr": 4.433573032184689,
-          "efc_ann_cycles": 1382.47062375,
-          "daily_mean_dod": 0.7127574999999999
+          "lateral_id": "LAT-158",
+          "phase_class": "Phase_Class_3",
+          "phase_idx": 2,
+          "bm_norm": 1.0039696653385246,
+          "bm_rel_deg": 123.03963127866969,
+          "hist_mean_amps": 18.374638954166667,
+          "fy2028_mean_amps": 17.862930614583334,
+          "fy2031_mean_amps": 21.064181604166667,
+          "fy31_minus_hist_amps": 2.68954265
         },
         {
-          "rack_id": "BESS-R161",
-          "eis_mean_mohm_yr": 1.4621396666666666,
-          "rf_stress_yr": 57.99781210206994,
-          "rf_pred_mohm_yr": 1.4648538000487805,
-          "daily_mm_pred_mohm_yr": 0.027998391870942777,
-          "tp_pred_mohm_yr": 3.514214118598414,
-          "efc_ann_cycles": 1273.92008,
-          "daily_mean_dod": 0.2077685
+          "lateral_id": "LAT-160",
+          "phase_class": "Phase_Class_1",
+          "phase_idx": 0,
+          "bm_norm": 0.965169210319208,
+          "bm_rel_deg": 0.9861143610997646,
+          "hist_mean_amps": 17.163072620833336,
+          "fy2028_mean_amps": 19.966911208333332,
+          "fy2031_mean_amps": 33.368674125000005,
+          "fy31_minus_hist_amps": 16.20560150416667
         },
         {
-          "rack_id": "BESS-R165",
-          "eis_mean_mohm_yr": 2.2120526666666667,
-          "rf_stress_yr": 87.47246288520088,
-          "rf_pred_mohm_yr": 2.2092966098705524,
-          "daily_mm_pred_mohm_yr": 0.04428550483191209,
-          "tp_pred_mohm_yr": 5.1319685654643745,
-          "efc_ann_cycles": 1492.48563875,
-          "daily_mean_dod": 0.2318725
+          "lateral_id": "LAT-165",
+          "phase_class": "Phase_Class_1",
+          "phase_idx": 0,
+          "bm_norm": 1.014014877433753,
+          "bm_rel_deg": 2.9806348110305594,
+          "hist_mean_amps": 18.829856106250002,
+          "fy2028_mean_amps": 21.935128000000002,
+          "fy2031_mean_amps": 36.689491385416666,
+          "fy31_minus_hist_amps": 17.859635279166664
         },
         {
-          "rack_id": "BESS-R169",
-          "eis_mean_mohm_yr": 2.5807303333333333,
-          "rf_stress_yr": 98.32342758862463,
-          "rf_pred_mohm_yr": 2.4833599978485648,
-          "daily_mm_pred_mohm_yr": 0.053264162813139844,
-          "tp_pred_mohm_yr": 5.7158771991341775,
-          "efc_ann_cycles": 1562.72258875,
-          "daily_mean_dod": 0.24233600000000002
+          "lateral_id": "LAT-171",
+          "phase_class": "Phase_Class_2",
+          "phase_idx": 1,
+          "bm_norm": 0.9662787956076277,
+          "bm_rel_deg": 241.919093825961,
+          "hist_mean_amps": 21.82649454375,
+          "fy2028_mean_amps": 24.136156781249998,
+          "fy2031_mean_amps": 40.160643739583335,
+          "fy31_minus_hist_amps": 18.334149195833334
         },
         {
-          "rack_id": "BESS-R171",
-          "eis_mean_mohm_yr": 6.213719,
-          "rf_stress_yr": 241.75800977778655,
-          "rf_pred_mohm_yr": 6.106094807369149,
-          "daily_mm_pred_mohm_yr": 7.341275128216497,
-          "tp_pred_mohm_yr": 6.243556947455288,
-          "efc_ann_cycles": 1599.0808775000003,
-          "daily_mean_dod": 0.7876405
+          "lateral_id": "LAT-174",
+          "phase_class": "Phase_Class_1",
+          "phase_idx": 0,
+          "bm_norm": 0.9902348090873101,
+          "bm_rel_deg": 1.2699171287339175,
+          "hist_mean_amps": 17.599432722916667,
+          "fy2028_mean_amps": 19.56840671875,
+          "fy2031_mean_amps": 33.196743,
+          "fy31_minus_hist_amps": 15.59731027708333
         },
         {
-          "rack_id": "BESS-R176",
-          "eis_mean_mohm_yr": 1.7318386666666667,
-          "rf_stress_yr": 68.03537111693134,
-          "rf_pred_mohm_yr": 1.718372957637983,
-          "daily_mm_pred_mohm_yr": 0.033479955384047605,
-          "tp_pred_mohm_yr": 4.073604880067029,
-          "efc_ann_cycles": 1355.17063125,
-          "daily_mean_dod": 0.21686099999999997
+          "lateral_id": "LAT-179",
+          "phase_class": "Phase_Class_3",
+          "phase_idx": 2,
+          "bm_norm": 0.9805381134096034,
+          "bm_rel_deg": 120.45048187304069,
+          "hist_mean_amps": 21.94297503541667,
+          "fy2028_mean_amps": 22.05678882291667,
+          "fy2031_mean_amps": 25.847455874999998,
+          "fy31_minus_hist_amps": 3.9044808395833286
         },
         {
-          "rack_id": "BESS-R179",
-          "eis_mean_mohm_yr": 1.5786959999999999,
-          "rf_stress_yr": 60.996206912625325,
-          "rf_pred_mohm_yr": 1.5405844159650977,
-          "daily_mm_pred_mohm_yr": 0.028919009908771654,
-          "tp_pred_mohm_yr": 3.6851556874298503,
-          "efc_ann_cycles": 1300.3933475000001,
-          "daily_mean_dod": 0.20938100000000004
+          "lateral_id": "LAT-182",
+          "phase_class": "Phase_Class_2",
+          "phase_idx": 1,
+          "bm_norm": 0.9748726260710252,
+          "bm_rel_deg": 242.65914143749893,
+          "hist_mean_amps": 19.58537069375,
+          "fy2028_mean_amps": 19.828141375,
+          "fy2031_mean_amps": 12.743518229166668,
+          "fy31_minus_hist_amps": -6.841852464583333
         },
         {
-          "rack_id": "BESS-R182",
-          "eis_mean_mohm_yr": 3.954215,
-          "rf_stress_yr": 161.99347499617377,
-          "rf_pred_mohm_yr": 4.091477744257583,
-          "daily_mm_pred_mohm_yr": 6.674324273318569,
-          "tp_pred_mohm_yr": 4.678300916751732,
-          "efc_ann_cycles": 293.98258875,
-          "daily_mean_dod": 0.7698895
+          "lateral_id": "LAT-186",
+          "phase_class": "Phase_Class_3",
+          "phase_idx": 2,
+          "bm_norm": 0.9942760702332156,
+          "bm_rel_deg": 122.22534707309254,
+          "hist_mean_amps": 21.861714941666666,
+          "fy2028_mean_amps": 21.92350516666666,
+          "fy2031_mean_amps": 25.661145739583333,
+          "fy31_minus_hist_amps": 3.799430797916667
         },
         {
-          "rack_id": "BESS-R188",
-          "eis_mean_mohm_yr": 1.9720776666666666,
-          "rf_stress_yr": 76.88337538836775,
-          "rf_pred_mohm_yr": 1.941847468315238,
-          "daily_mm_pred_mohm_yr": 0.038675474619482675,
-          "tp_pred_mohm_yr": 4.556456442248982,
-          "efc_ann_cycles": 1420.6294575000002,
-          "daily_mean_dod": 0.22447399999999998
+          "lateral_id": "LAT-191",
+          "phase_class": "Phase_Class_1",
+          "phase_idx": 0,
+          "bm_norm": 1.0018337865189866,
+          "bm_rel_deg": 0.3676032636579862,
+          "hist_mean_amps": 22.542732035416666,
+          "fy2028_mean_amps": 24.915635145833335,
+          "fy2031_mean_amps": 41.04866033333334,
+          "fy31_minus_hist_amps": 18.50592829791667
         },
         {
-          "rack_id": "BESS-R190",
-          "eis_mean_mohm_yr": 2.3943849999999998,
-          "rf_stress_yr": 93.14623005918808,
-          "rf_pred_mohm_yr": 2.352599246714513,
-          "daily_mm_pred_mohm_yr": 0.05061078568620569,
-          "tp_pred_mohm_yr": 5.427092850998397,
-          "efc_ann_cycles": 1527.96290875,
-          "daily_mean_dod": 0.2393695
+          "lateral_id": "LAT-196",
+          "phase_class": "Phase_Class_2",
+          "phase_idx": 1,
+          "bm_norm": 1.0112781280281933,
+          "bm_rel_deg": 239.683198868795,
+          "hist_mean_amps": 18.056664270833334,
+          "fy2028_mean_amps": 19.925093354166666,
+          "fy2031_mean_amps": 33.82616496875,
+          "fy31_minus_hist_amps": 15.769500697916666
         },
         {
-          "rack_id": "BESS-R193",
-          "eis_mean_mohm_yr": 2.8799856666666668,
-          "rf_stress_yr": 114.3342740833222,
-          "rf_pred_mohm_yr": 2.8877467924483287,
-          "daily_mm_pred_mohm_yr": 4.146855177178264,
-          "tp_pred_mohm_yr": 2.002567205025629,
-          "efc_ann_cycles": 267.6977525,
-          "daily_mean_dod": 0.6870275
+          "lateral_id": "LAT-199",
+          "phase_class": "Phase_Class_1",
+          "phase_idx": 0,
+          "bm_norm": 1.0302104161783763,
+          "bm_rel_deg": 1.8734370697209781,
+          "hist_mean_amps": 21.307850366666667,
+          "fy2028_mean_amps": 21.170227458333333,
+          "fy2031_mean_amps": 14.085604302083334,
+          "fy31_minus_hist_amps": -7.222246064583333
         },
         {
-          "rack_id": "BESS-R198",
-          "eis_mean_mohm_yr": 3.3805910000000003,
-          "rf_stress_yr": 133.98468808183796,
-          "rf_pred_mohm_yr": 3.384058335504454,
-          "daily_mm_pred_mohm_yr": 4.684077489116718,
-          "tp_pred_mohm_yr": 4.00585046833622,
-          "efc_ann_cycles": 272.54102874999995,
-          "daily_mean_dod": 0.7073325
+          "lateral_id": "LAT-202",
+          "phase_class": "Phase_Class_2",
+          "phase_idx": 1,
+          "bm_norm": 1.033194743782965,
+          "bm_rel_deg": 241.3438439045749,
+          "hist_mean_amps": 17.845105693749996,
+          "fy2028_mean_amps": 18.314929635416664,
+          "fy2031_mean_amps": 21.438934760416668,
+          "fy31_minus_hist_amps": 3.5938290666666717
         },
         {
-          "rack_id": "BESS-R203",
-          "eis_mean_mohm_yr": 13.320184333333332,
-          "rf_stress_yr": 526.4999919297254,
-          "rf_pred_mohm_yr": 13.297838072694898,
-          "daily_mm_pred_mohm_yr": 6.9416215148811276,
-          "tp_pred_mohm_yr": 11.266319115713856,
-          "efc_ann_cycles": 2717.09659125,
-          "daily_mean_dod": 0.7771555
+          "lateral_id": "LAT-207",
+          "phase_class": "Phase_Class_1",
+          "phase_idx": 0,
+          "bm_norm": 1.025081923950651,
+          "bm_rel_deg": 359.5596753712687,
+          "hist_mean_amps": 22.02412440625,
+          "fy2028_mean_amps": 22.20677278125,
+          "fy2031_mean_amps": 25.947819,
+          "fy31_minus_hist_amps": 3.9236945937499996
         },
         {
-          "rack_id": "BESS-R208",
-          "eis_mean_mohm_yr": 6.162724666666667,
-          "rf_stress_yr": 243.37320921350604,
-          "rf_pred_mohm_yr": 6.1468899847300875,
-          "daily_mm_pred_mohm_yr": 7.651238193039228,
-          "tp_pred_mohm_yr": 5.917702039538655,
-          "efc_ann_cycles": 1561.4894362500002,
-          "daily_mean_dod": 0.795472
+          "lateral_id": "LAT-211",
+          "phase_class": "Phase_Class_3",
+          "phase_idx": 2,
+          "bm_norm": 1.0255299288891746,
+          "bm_rel_deg": 122.47525215236953,
+          "hist_mean_amps": 21.089428727083334,
+          "fy2028_mean_amps": 22.159717166666667,
+          "fy2031_mean_amps": 25.858509645833333,
+          "fy31_minus_hist_amps": 4.769080918749999
         },
         {
-          "rack_id": "BESS-R213",
-          "eis_mean_mohm_yr": 7.169298,
-          "rf_stress_yr": 288.4053972602113,
-          "rf_pred_mohm_yr": 7.284270333985938,
-          "daily_mm_pred_mohm_yr": 9.833658236883684,
-          "tp_pred_mohm_yr": 7.121802877822818,
-          "efc_ann_cycles": 1689.1177087500002,
-          "daily_mean_dod": 0.8446910000000001
+          "lateral_id": "LAT-216",
+          "phase_class": "Phase_Class_2",
+          "phase_idx": 1,
+          "bm_norm": 1.0284054300150787,
+          "bm_rel_deg": 241.27100422859394,
+          "hist_mean_amps": 20.174399672916667,
+          "fy2028_mean_amps": 19.232207729166667,
+          "fy2031_mean_amps": 12.147584552083332,
+          "fy31_minus_hist_amps": -8.026815120833335
         },
         {
-          "rack_id": "BESS-R216",
-          "eis_mean_mohm_yr": 3.1786056666666664,
-          "rf_stress_yr": 132.39333252079658,
-          "rf_pred_mohm_yr": 3.34386538414419,
-          "daily_mm_pred_mohm_yr": 5.164468154098582,
-          "tp_pred_mohm_yr": 3.4741283761924784,
-          "efc_ann_cycles": 279.1879525,
-          "daily_mean_dod": 0.7240614999999999
+          "lateral_id": "LAT-220",
+          "phase_class": "Phase_Class_3",
+          "phase_idx": 2,
+          "bm_norm": 0.9768539771862685,
+          "bm_rel_deg": 120.0472954477223,
+          "hist_mean_amps": 20.56611939375,
+          "fy2028_mean_amps": 19.56690746875,
+          "fy2031_mean_amps": 12.482284333333332,
+          "fy31_minus_hist_amps": -8.083835060416668
         },
         {
-          "rack_id": "BESS-R218",
-          "eis_mean_mohm_yr": 4.058228000000001,
-          "rf_stress_yr": 154.49807380609641,
-          "rf_pred_mohm_yr": 3.902166000965406,
-          "daily_mm_pred_mohm_yr": 5.51241748291016,
-          "tp_pred_mohm_yr": 3.7816532638374665,
-          "efc_ann_cycles": 286.9606275000001,
-          "daily_mean_dod": 0.735442
+          "lateral_id": "LAT-226",
+          "phase_class": "Phase_Class_3",
+          "phase_idx": 2,
+          "bm_norm": 0.9836856496261587,
+          "bm_rel_deg": 123.64042891329801,
+          "hist_mean_amps": 20.777399095833335,
+          "fy2028_mean_amps": 21.87576307291667,
+          "fy2031_mean_amps": 25.441737010416663,
+          "fy31_minus_hist_amps": 4.664337914583328
         },
         {
-          "rack_id": "BESS-R220",
-          "eis_mean_mohm_yr": 3.8853373333333336,
-          "rf_stress_yr": 155.16056648259377,
-          "rf_pred_mohm_yr": 3.9188986134467827,
-          "daily_mm_pred_mohm_yr": 6.2518684350675136,
-          "tp_pred_mohm_yr": 5.038375258440602,
-          "efc_ann_cycles": 290.58133625000005,
-          "daily_mean_dod": 0.7579405
+          "lateral_id": "LAT-232",
+          "phase_class": "Phase_Class_2",
+          "phase_idx": 1,
+          "bm_norm": 1.0113091875259261,
+          "bm_rel_deg": 241.03994277745284,
+          "hist_mean_amps": 18.78591833333333,
+          "fy2028_mean_amps": 17.84421321875,
+          "fy2031_mean_amps": 10.759590072916668,
+          "fy31_minus_hist_amps": -8.026328260416664
         },
         {
-          "rack_id": "BESS-R225",
-          "eis_mean_mohm_yr": 12.595986666666667,
-          "rf_stress_yr": 510.7679662853402,
-          "rf_pred_mohm_yr": 12.900493471021207,
-          "daily_mm_pred_mohm_yr": 6.453116590640731,
-          "tp_pred_mohm_yr": 9.418463388337274,
-          "efc_ann_cycles": 2505.64442625,
-          "daily_mean_dod": 0.7636944999999999
+          "lateral_id": "LAT-237",
+          "phase_class": "Phase_Class_1",
+          "phase_idx": 0,
+          "bm_norm": 1.0020106883668787,
+          "bm_rel_deg": 3.705864490418243,
+          "hist_mean_amps": 18.332429945833333,
+          "fy2028_mean_amps": 19.93807044791666,
+          "fy2031_mean_amps": 33.787673239583334,
+          "fy31_minus_hist_amps": 15.455243293750001
         },
         {
-          "rack_id": "BESS-R229",
-          "eis_mean_mohm_yr": 2.0637996666666667,
-          "rf_stress_yr": 81.0058777905455,
-          "rf_pred_mohm_yr": 2.0459697289776324,
-          "daily_mm_pred_mohm_yr": 0.04052126634067383,
-          "tp_pred_mohm_yr": 4.781000891491594,
-          "efc_ann_cycles": 1448.8716975,
-          "daily_mean_dod": 0.226996
+          "lateral_id": "LAT-242",
+          "phase_class": "Phase_Class_1",
+          "phase_idx": 0,
+          "bm_norm": 1.0039630071737091,
+          "bm_rel_deg": 359.7522753114052,
+          "hist_mean_amps": 21.80178092291667,
+          "fy2028_mean_amps": 23.68767657291666,
+          "fy2031_mean_amps": 39.630916354166665,
+          "fy31_minus_hist_amps": 17.829135431249995
         },
         {
-          "rack_id": "BESS-R234",
-          "eis_mean_mohm_yr": 2.0697686666666666,
-          "rf_stress_yr": 82.66410354910516,
-          "rf_pred_mohm_yr": 2.0878516244444825,
-          "daily_mm_pred_mohm_yr": 2.382209725608442,
-          "tp_pred_mohm_yr": 1.5099636470983067,
-          "efc_ann_cycles": 238.7503325,
-          "daily_mean_dod": 0.6016865
+          "lateral_id": "LAT-244",
+          "phase_class": "Phase_Class_1",
+          "phase_idx": 0,
+          "bm_norm": 0.9768504875030635,
+          "bm_rel_deg": 0.7195959603561151,
+          "hist_mean_amps": 16.561445897916666,
+          "fy2028_mean_amps": 19.681864083333334,
+          "fy2031_mean_amps": 33.085491937499995,
+          "fy31_minus_hist_amps": 16.52404603958333
         },
         {
-          "rack_id": "BESS-R236",
-          "eis_mean_mohm_yr": 6.655334333333333,
-          "rf_stress_yr": 267.0877228822917,
-          "rf_pred_mohm_yr": 6.745848707567662,
-          "daily_mm_pred_mohm_yr": 8.140741454101647,
-          "tp_pred_mohm_yr": 7.1387912609816855,
-          "efc_ann_cycles": 1694.0557937500002,
-          "daily_mean_dod": 0.807364
+          "lateral_id": "LAT-247",
+          "phase_class": "Phase_Class_1",
+          "phase_idx": 0,
+          "bm_norm": 0.9817278448273764,
+          "bm_rel_deg": 1.9387294380992135,
+          "hist_mean_amps": 19.064222006250002,
+          "fy2028_mean_amps": 21.615748531249995,
+          "fy2031_mean_amps": 35.88551311458334,
+          "fy31_minus_hist_amps": 16.821291108333337
         },
         {
-          "rack_id": "BESS-R238",
-          "eis_mean_mohm_yr": 5.529905333333333,
-          "rf_stress_yr": 221.98157978189596,
-          "rf_pred_mohm_yr": 5.606600471619109,
-          "daily_mm_pred_mohm_yr": 6.609067885085531,
-          "tp_pred_mohm_yr": 5.526515673138275,
-          "efc_ann_cycles": 1520.5442837500002,
-          "daily_mean_dod": 0.7680815
+          "lateral_id": "LAT-253",
+          "phase_class": "Phase_Class_2",
+          "phase_idx": 1,
+          "bm_norm": 1.012371580850685,
+          "bm_rel_deg": 241.4242733055094,
+          "hist_mean_amps": 18.81036158333333,
+          "fy2028_mean_amps": 18.224332041666667,
+          "fy2031_mean_amps": 11.139708875000002,
+          "fy31_minus_hist_amps": -7.670652708333327
         },
         {
-          "rack_id": "BESS-R240",
-          "eis_mean_mohm_yr": 2.980052,
-          "rf_stress_yr": 119.11108760941372,
-          "rf_pred_mohm_yr": 3.0083950236868624,
-          "daily_mm_pred_mohm_yr": 3.50995276179002,
-          "tp_pred_mohm_yr": 3.4875667273747957,
-          "efc_ann_cycles": 260.82462,
-          "daily_mean_dod": 0.6601545
+          "lateral_id": "LAT-258",
+          "phase_class": "Phase_Class_2",
+          "phase_idx": 1,
+          "bm_norm": 0.9991349530586805,
+          "bm_rel_deg": 239.54973129665862,
+          "hist_mean_amps": 17.440296325000002,
+          "fy2028_mean_amps": 16.50416109375,
+          "fy2031_mean_amps": 9.419537927083333,
+          "fy31_minus_hist_amps": -8.02075839791667
         },
         {
-          "rack_id": "BESS-R244",
-          "eis_mean_mohm_yr": 1.8345736666666665,
-          "rf_stress_yr": 72.14200584846006,
-          "rf_pred_mohm_yr": 1.8220944477056649,
-          "daily_mm_pred_mohm_yr": 0.03800601236068559,
-          "tp_pred_mohm_yr": 4.287619505207318,
-          "efc_ann_cycles": 1383.9976012500001,
-          "daily_mean_dod": 0.22353699999999999
+          "lateral_id": "LAT-260",
+          "phase_class": "Phase_Class_3",
+          "phase_idx": 2,
+          "bm_norm": 1.008651664243796,
+          "bm_rel_deg": 121.77871700122036,
+          "hist_mean_amps": 18.83273423958333,
+          "fy2028_mean_amps": 19.02127686458333,
+          "fy2031_mean_amps": 22.263677072916668,
+          "fy31_minus_hist_amps": 3.4309428333333365
         },
         {
-          "rack_id": "BESS-R248",
-          "eis_mean_mohm_yr": 3.116496,
-          "rf_stress_yr": 121.17523838022834,
-          "rf_pred_mohm_yr": 3.060529388603595,
-          "daily_mm_pred_mohm_yr": 4.581783386169485,
-          "tp_pred_mohm_yr": 2.8170283498169297,
-          "efc_ann_cycles": 275.01363,
-          "daily_mean_dod": 0.7036184999999999
+          "lateral_id": "LAT-266",
+          "phase_class": "Phase_Class_1",
+          "phase_idx": 0,
+          "bm_norm": 1.0407714961120569,
+          "bm_rel_deg": 0.5233083557876678,
+          "hist_mean_amps": 22.090955072916667,
+          "fy2028_mean_amps": 25.464162760416666,
+          "fy2031_mean_amps": 41.49383855208333,
+          "fy31_minus_hist_amps": 19.402883479166665
         },
         {
-          "rack_id": "BESS-R250",
-          "eis_mean_mohm_yr": 2.486302333333333,
-          "rf_stress_yr": 99.22057450091344,
-          "rf_pred_mohm_yr": 2.506019284742965,
-          "daily_mm_pred_mohm_yr": 2.97523300588542,
-          "tp_pred_mohm_yr": 2.185772235088429,
-          "efc_ann_cycles": 250.18897625000005,
-          "daily_mean_dod": 0.6345575
+          "lateral_id": "LAT-271",
+          "phase_class": "Phase_Class_3",
+          "phase_idx": 2,
+          "bm_norm": 0.9754052100990875,
+          "bm_rel_deg": 120.42281528400608,
+          "hist_mean_amps": 19.52638,
+          "fy2028_mean_amps": 20.378557124999997,
+          "fy2031_mean_amps": 23.68023334375,
+          "fy31_minus_hist_amps": 4.153853343750001
         },
         {
-          "rack_id": "BESS-R252",
-          "eis_mean_mohm_yr": 2.4618040000000003,
-          "rf_stress_yr": 100.52230034896085,
-          "rf_pred_mohm_yr": 2.538897043162164,
-          "daily_mm_pred_mohm_yr": 3.3469755006723245,
-          "tp_pred_mohm_yr": 1.9760852756246499,
-          "efc_ann_cycles": 250.40688125,
-          "daily_mean_dod": 0.6526805
+          "lateral_id": "LAT-276",
+          "phase_class": "Phase_Class_1",
+          "phase_idx": 0,
+          "bm_norm": 0.9832355846278122,
+          "bm_rel_deg": 1.0238487102720693,
+          "hist_mean_amps": 20.67630288333333,
+          "fy2028_mean_amps": 23.052796333333333,
+          "fy2031_mean_amps": 38.63175834375,
+          "fy31_minus_hist_amps": 17.95545546041667
         },
         {
-          "rack_id": "BESS-R258",
-          "eis_mean_mohm_yr": 3.8556523333333335,
-          "rf_stress_yr": 152.76587163009654,
-          "rf_pred_mohm_yr": 3.8584156792204998,
-          "daily_mm_pred_mohm_yr": 6.259160312279101,
-          "tp_pred_mohm_yr": 3.5853777803081983,
-          "efc_ann_cycles": 290.38879875000003,
-          "daily_mean_dod": 0.7581525
+          "lateral_id": "LAT-281",
+          "phase_class": "Phase_Class_3",
+          "phase_idx": 2,
+          "bm_norm": 1.0317528321327174,
+          "bm_rel_deg": 123.16279502606872,
+          "hist_mean_amps": 22.943056641666665,
+          "fy2028_mean_amps": 23.095708687499997,
+          "fy2031_mean_amps": 26.894743229166668,
+          "fy31_minus_hist_amps": 3.951686587500003
         },
         {
-          "rack_id": "BESS-R260",
-          "eis_mean_mohm_yr": 12.187837333333334,
-          "rf_stress_yr": 487.23224052804187,
-          "rf_pred_mohm_yr": 12.30605040389637,
-          "daily_mm_pred_mohm_yr": 6.505547717145293,
-          "tp_pred_mohm_yr": 8.816697398148282,
-          "efc_ann_cycles": 2431.1513025,
-          "daily_mean_dod": 0.765189
+          "lateral_id": "LAT-287",
+          "phase_class": "Phase_Class_1",
+          "phase_idx": 0,
+          "bm_norm": 0.9454155666332839,
+          "bm_rel_deg": 3.0529717855209206,
+          "hist_mean_amps": 19.631020454166666,
+          "fy2028_mean_amps": 19.24887734375,
+          "fy2031_mean_amps": 12.164254229166668,
+          "fy31_minus_hist_amps": -7.466766224999999
         },
         {
-          "rack_id": "BESS-R266",
-          "eis_mean_mohm_yr": 2.5625173333333335,
-          "rf_stress_yr": 99.3667203048583,
-          "rf_pred_mohm_yr": 2.5097104970234048,
-          "daily_mm_pred_mohm_yr": 0.05192642237422731,
-          "tp_pred_mohm_yr": 5.770182272121168,
-          "efc_ann_cycles": 1567.86981875,
-          "daily_mean_dod": 0.24087300000000003
+          "lateral_id": "LAT-289",
+          "phase_class": "Phase_Class_2",
+          "phase_idx": 1,
+          "bm_norm": 0.9621764771470919,
+          "bm_rel_deg": 241.66996585751258,
+          "hist_mean_amps": 17.194791216666665,
+          "fy2028_mean_amps": 18.631781104166667,
+          "fy2031_mean_amps": 21.682636937499996,
+          "fy31_minus_hist_amps": 4.487845720833331
         },
         {
-          "rack_id": "BESS-R270",
-          "eis_mean_mohm_yr": 6.054871000000001,
-          "rf_stress_yr": 241.88323786170935,
-          "rf_pred_mohm_yr": 6.109257699691437,
-          "daily_mm_pred_mohm_yr": 8.136092244032088,
-          "tp_pred_mohm_yr": 5.871466000962277,
-          "efc_ann_cycles": 1555.5768012500002,
-          "daily_mean_dod": 0.807254
+          "lateral_id": "LAT-293",
+          "phase_class": "Phase_Class_3",
+          "phase_idx": 2,
+          "bm_norm": 0.9777893450588847,
+          "bm_rel_deg": 120.69232332459049,
+          "hist_mean_amps": 19.83867516666667,
+          "fy2028_mean_amps": 23.52912491666667,
+          "fy2031_mean_amps": 38.281790968749995,
+          "fy31_minus_hist_amps": 18.443115802083327
         },
         {
-          "rack_id": "BESS-R272",
-          "eis_mean_mohm_yr": 11.657412,
-          "rf_stress_yr": 455.4166630503251,
-          "rf_pred_mohm_yr": 11.502482685049326,
-          "daily_mm_pred_mohm_yr": 6.200933451915686,
-          "tp_pred_mohm_yr": 7.134213167927286,
-          "efc_ann_cycles": 2205.9282350000003,
-          "daily_mean_dod": 0.756457
+          "lateral_id": "LAT-297",
+          "phase_class": "Phase_Class_2",
+          "phase_idx": 1,
+          "bm_norm": 0.9723859099909,
+          "bm_rel_deg": 241.25557593331575,
+          "hist_mean_amps": 18.275630183333337,
+          "fy2028_mean_amps": 16.245718874999998,
+          "fy2031_mean_amps": 9.161095708333333,
+          "fy31_minus_hist_amps": -9.114534475000005
         },
         {
-          "rack_id": "BESS-R277",
-          "eis_mean_mohm_yr": 1.6025289999999999,
-          "rf_stress_yr": 65.06213804612247,
-          "rf_pred_mohm_yr": 1.6432778531098995,
-          "daily_mm_pred_mohm_yr": 0.03254510977753903,
-          "tp_pred_mohm_yr": 3.906409874339824,
-          "efc_ann_cycles": 1331.22644875,
-          "daily_mean_dod": 0.21539650000000005
+          "lateral_id": "LAT-300",
+          "phase_class": "Phase_Class_3",
+          "phase_idx": 2,
+          "bm_norm": 1.0219782659748857,
+          "bm_rel_deg": 121.35292894155118,
+          "hist_mean_amps": 22.2034786,
+          "fy2028_mean_amps": 23.519272552083333,
+          "fy2031_mean_amps": 27.340164062500005,
+          "fy31_minus_hist_amps": 5.1366854625000045
         },
         {
-          "rack_id": "BESS-R281",
-          "eis_mean_mohm_yr": 2.627158,
-          "rf_stress_yr": 105.18449003421092,
-          "rf_pred_mohm_yr": 2.656650214005363,
-          "daily_mm_pred_mohm_yr": 2.7608784410666707,
-          "tp_pred_mohm_yr": 2.1708180243051345,
-          "efc_ann_cycles": 252.71130875000003,
-          "daily_mean_dod": 0.623301
+          "lateral_id": "LAT-303",
+          "phase_class": "Phase_Class_1",
+          "phase_idx": 0,
+          "bm_norm": 0.9926636064511553,
+          "bm_rel_deg": 1.222128907835702,
+          "hist_mean_amps": 21.64817371666667,
+          "fy2028_mean_amps": 22.532451895833333,
+          "fy2031_mean_amps": 26.36536592708333,
+          "fy31_minus_hist_amps": 4.717192210416663
         },
         {
-          "rack_id": "BESS-R287",
-          "eis_mean_mohm_yr": 2.5876403333333333,
-          "rf_stress_yr": 105.67335045593234,
-          "rf_pred_mohm_yr": 2.6689973874675585,
-          "daily_mm_pred_mohm_yr": 2.732242612957506,
-          "tp_pred_mohm_yr": 2.2202525305296543,
-          "efc_ann_cycles": 248.17417624999993,
-          "daily_mean_dod": 0.6217524999999999
+          "lateral_id": "LAT-306",
+          "phase_class": "Phase_Class_3",
+          "phase_idx": 2,
+          "bm_norm": 1.0344684242335993,
+          "bm_rel_deg": 122.36066119761543,
+          "hist_mean_amps": 17.835139997916666,
+          "fy2028_mean_amps": 18.724051,
+          "fy2031_mean_amps": 21.878822770833334,
+          "fy31_minus_hist_amps": 4.043682772916668
         },
         {
-          "rack_id": "BESS-R292",
-          "eis_mean_mohm_yr": 15.098245333333333,
-          "rf_stress_yr": 574.6844171846429,
-          "rf_pred_mohm_yr": 14.514834643420937,
-          "daily_mm_pred_mohm_yr": 8.808072010127661,
-          "tp_pred_mohm_yr": 9.632281393467833,
-          "efc_ann_cycles": 2515.9218225,
-          "daily_mean_dod": 0.822728
+          "lateral_id": "LAT-311",
+          "phase_class": "Phase_Class_2",
+          "phase_idx": 1,
+          "bm_norm": 0.9624524797024375,
+          "bm_rel_deg": 241.4328322995971,
+          "hist_mean_amps": 20.090458897916665,
+          "fy2028_mean_amps": 18.523443125,
+          "fy2031_mean_amps": 11.438820010416668,
+          "fy31_minus_hist_amps": -8.651638887499997
         }
       ]
     }
@@ -1239,95 +1421,95 @@
     "cartesian_count": 216,
     "cartesian_flips": 0,
     "cartesian_ulr_min": {
-      "FY2028": 6.736,
-      "FY2029": 8.825,
-      "FY2030": 10.626,
-      "FY2031": 10.568
+      "FY2028": 7.413,
+      "FY2029": 8.965,
+      "FY2030": 9.997,
+      "FY2031": 10.701
     },
     "cartesian_ulr_max": {
-      "FY2028": 6.787,
-      "FY2029": 9.019,
-      "FY2030": 10.999,
-      "FY2031": 11.126
+      "FY2028": 7.456,
+      "FY2029": 9.02,
+      "FY2030": 10.052,
+      "FY2031": 10.756
     },
     "drop_s1": {
       "ulr": {
-        "FY2028": 6.72028276330884,
-        "FY2029": 7.769784117903494,
-        "FY2030": 9.45533916333124,
-        "FY2031": 9.652061469796193
+        "FY2028": 6.579475027447881,
+        "FY2029": 7.875368315726975,
+        "FY2030": 8.988511404712117,
+        "FY2031": 9.758289000166625
       },
       "call": "FY2030"
     },
     "drop_s2": {
       "ulr": {
-        "FY2028": 4.580176210415841,
-        "FY2029": 6.732808708933431,
-        "FY2030": 8.125730759076756,
-        "FY2031": 8.975916992009234
+        "FY2028": 5.281531544773246,
+        "FY2029": 6.9209072755641,
+        "FY2030": 7.604645961234829,
+        "FY2031": 8.860499475296399
       },
       "call": "FY2031"
     },
     "drop_s3": {
       "ulr": {
-        "FY2028": 6.766038445015796,
-        "FY2029": 8.393191533243451,
-        "FY2030": 9.29895081102063,
-        "FY2031": 7.969399380066359
+        "FY2028": 7.265133252126768,
+        "FY2029": 7.802748546074129,
+        "FY2030": 7.7697011375191405,
+        "FY2031": 6.8032792470030845
       },
-      "call": "FY2030"
+      "call": "NO_REOPENER"
     },
     "s1_alone": {
       "ulr": {
-        "FY2028": 4.563982561194083,
-        "FY2029": 6.16841700627634,
-        "FY2030": 6.512657668227777,
-        "FY2031": 5.9174616050763875
+        "FY2028": 5.081357171682261,
+        "FY2029": 5.64633026054985,
+        "FY2030": 5.194437640194369,
+        "FY2031": 4.734117569444412
       },
       "call": "NO_REOPENER"
     },
     "s2_alone": {
       "ulr": {
-        "FY2028": 6.704098508774896,
-        "FY2029": 7.211545121159212,
-        "FY2030": 7.863451683121426,
-        "FY2031": 6.631504702358128
+        "FY2028": 6.384754753084411,
+        "FY2029": 6.626972367099645,
+        "FY2030": 6.6508742485094885,
+        "FY2031": 5.7146057989708305
       },
       "call": "NO_REOPENER"
     },
     "s3_alone": {
       "ulr": {
-        "FY2028": 4.5195043943507445,
-        "FY2029": 5.569262930101885,
-        "FY2030": 6.705640345981332,
-        "FY2031": 7.625550127146404
+        "FY2028": 4.362901052861035,
+        "FY2029": 5.722385389994195,
+        "FY2030": 6.481786611407116,
+        "FY2031": 7.819626613645951
       },
       "call": "NO_REOPENER"
     },
     "rigorous_standard": {
       "ulr": {
-        "FY2028": 4.5033201398167995,
-        "FY2029": 5.0110239333576025,
-        "FY2030": 5.1137528657715166,
-        "FY2031": 4.604993359708341
+        "FY2028": 4.158820871321318,
+        "FY2029": 4.414542567264779,
+        "FY2030": 4.011857915413572,
+        "FY2031": 3.596270730416306
       },
       "call": "NO_REOPENER"
     },
     "hurried_quick": {
       "ulr": {
-        "FY2028": 4.3954299643805745,
-        "FY2029": 4.640825730393909,
-        "FY2030": 5.015742983978463,
-        "FY2031": 4.949925742437468
+        "FY2028": 3.1411581687668426,
+        "FY2029": 3.0340484063405535,
+        "FY2030": 2.686636688790922,
+        "FY2031": 2.36154420137274
       },
       "call": "NO_REOPENER"
     },
     "one_fact_partial": {
       "ulr": {
-        "FY2028": 4.639721921731203,
-        "FY2029": 5.234534370244471,
-        "FY2030": 5.768138229779793,
-        "FY2031": 5.741276037266002
+        "FY2028": 4.861417156946307,
+        "FY2029": 5.983836011946003,
+        "FY2030": 6.333594164678198,
+        "FY2031": 6.995541855438948
       },
       "call": "NO_REOPENER"
     }
