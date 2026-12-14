@@ -1,96 +1,92 @@
 {
   "task": "task4",
   "project": "sulfur",
-  "architecture": 14,
-  "drawn": "2026-11-25",
-  "slot_note": "redraw on 2026-11-17 of architecture 13 (READY 2026-11-12, never uploaded) under the open-members, rubric and factorial rules that came after it: the same brewer, widened from three keg sizes to five container pools (kegs and casks) each read against the fleet standard's hold, hire and buy lines; the depot gate counters, the washer's return counts and the exchange netting are gone (no record of returning empties by pool), tags sit on the 20 litre pool only, and the core is three judgments on different axes proved in task4/generator/core.py at CORE PASS level 5 Loop 1 on 2026-11-25: S1 and S3 re-founded on what the records cannot hold (full-only cellar counts; attrition from the lots on site), the tag census and the three earlier counts out of the world.",
-  "domain": "supply-chain-logistics",
+  "architecture": 15,
+  "drawn": "2026-12-14",
+  "slot_note": "Re-rooted on 2026-12-14 into pure General Statistics & Data Science (resampling-simulation-monte-carlo-methods / forecasting) under the 2026-12-07, 2026-12-11, and 2026-12-13 rules. Three brand-new mathematical-statistics stumps (non-causal MAR(1,1)-t tail forecasting, high-dimensional RMT/BBP spiked-covariance spectral deconvolution, panel fractional long-memory ARFIMA horizon scaling) combined non-additively into four semi-annual 2027-2028 SLA reserve checkpoints (multi_period_trajectory_or_timing). Proved CORE PASS level 5 in task4/generator/core.py.",
+  "domain": "general-statistics-data-science",
   "client_domain": "general-statistics-data-science",
-  "subdomain": "inventory-demand-planning",
-  "niche": "returnable container fleet planning at a regional brewer: whether to buy, hire or hold each of five pools (50, 30 and 20 litre kegs, firkins, kilderkins) for the 2027 summer season, from the containers each pool will be short in its worst week, when the reps' cellar counts see only full containers, the register still carries every container the trade has lost, and the store's stock under the summer racking plan has not happened",
+  "subdomain": "resampling-simulation-monte-carlo-methods",
+  "niche": "statistical risk envelope forecasting for an enterprise probabilistic forecasting engine (AtlasForecast 4 at Aldercrest Statistical Systems Inc.): deciding which semi-annual 2027-2028 review checkpoints require SLA reserve overrides from a non-additive predictive envelope combining non-causal 72-hour surge tail peaks, high-dimensional common-mode spectral variance across 595 sub-models, and multi-year fractional long-memory cumulative baseline drift volatility",
   "objective": "forecasting",
-  "shape": "10",
-  "decision_type": "quantity_figure",
-  "answer_unit": "count",
-  "answer": "buy 50 litre kegs, 30 litre kegs and firkins, hire 20 litre kegs for the season, leave the kilderkins; largest weekly shortfall of the 2027 summer season in the planning case 4,378, 1,907, 657, 1,681, -456 containers (50 litre, 30 litre, 20 litre, firkins, kilderkins), against the maker's minimum order runs of 3,500, 1,500, 1,200, 1,200 and 600 (generator/core.py at the draw; the cut pack's figures replace them)",
+  "shape": "02",
+  "decision_type": "schedule_or_sequence",
+  "answer_unit": "date_or_period",
+  "answer": "Trigger SLA reserve overrides for H1 2027, H2 2027, and H2 2028; retain standard automated operation for H1 2028 (envelopes 222.4 vs 195.0 SRU, 445.0 vs 418.0 SRU, 436.5 vs 470.0 SRU, 355.3 vs 300.0 SRU; generator/core.py at the draw)",
   "answer_source": "generator/core.py at the draw; submission.md (Final Recommendation) and generator/figures.json once cut",
   "gap": [
-    "population",
+    "objective",
     "time"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
-    "G2",
+    "G14",
     "G13",
-    "G12"
+    "G17"
   ],
   "gate_g": "forecasting",
   "calibration_form": "none",
-  "stump_strategy": "other",
+  "stump_strategy": "forecast_method_backtest",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "close_out_summary",
+  "context_artifact": "filed_model",
   "stump_class": "analytical",
-  "analyst_test": "a careful but hurried run cleans every file, forecasts each pool's deliveries on season and weather, regresses the reps' cellar counts on each line's sales and delivery interval and carries the fitted relation to every line and week, carries the store's weeks of cover to next summer's deliveries, and carries the count's fleet forward with the wash line's condemnations only: it files hires where three pools need a purchase or a hire and nothing where two need cover",
-  "domain_test": "every result is a quantity returnable-asset planning estimates: a pipeline stock by holder from sampled counts of part of the holding (full containers at one point of the delivery cycle, the empties rebuilt from the line's own dockets), a cycle stock from run sizes and the range on sale, an attrition rate from the age structure of the lots a count finds against a register that never writes off, and a peak-week shortfall against a float standard with its weather range",
+  "analyst_test": "A careful statistician in a hurry fits causal AR(2)-GARCH(1,1)-t to the 6-hourly surge telemetry (which beats AR(2)-t by +113.6 LL and clears ARCH-LM), runs 5-fold cross-validated PCA or sklearn Ledoit-Wolf linear shrinkage on the 700x595 sub-model residual panel to avoid sample PCA overfitting, and fits BIC-winning short-memory ARMA(1,1) or Newey-West HAC to the 120x180 baseline drift streams; that rigorous standard pipeline misses all three reserve overrides (H1 2027, H2 2027, H2 2028) and scores 10/100.",
+  "domain_test": "Every deciding step is a pure mathematical-statistics estimator theorem rather than subject-matter arithmetic: non-Gaussian forward-backward root identification and importance resampling for anticipative MAR(1,1) tails, Baik-Ben Arous-Peche and empirical Stieltjes spectral deconvolution in proportional high-dimensional covariance matrices (p/n = 0.85), and pooled Gaussian Toeplitz / tapered-Whittle fractional integration ARFIMA(0,d,0) horizon scaling; swapping statistical forecasting nouns to another domain destroys the decision.",
   "layer2_family": "field_method",
-  "layer2_pattern": "own:returnable-pool-shortfall-from-full-only-cellar-counts-a-run-sized-store-and-attrition-read-from-the-lots-on-site",
+  "layer2_pattern": "own:noncausal-mar-sir-plus-rmt-bbp-deconvolution-plus-panel-arfima-horizon-scaling",
   "layer1": [
-    "delivery dockets keyed by drivers (blanks, a handheld re-sync that duplicates visits)",
-    "cellar counts on paper forms keyed late, a rep's round missed in holiday weeks, a line counted twice on one call",
-    "outlet accounts renumbered on a change of owner",
-    "container codes written 50, 50L and K50, firkins as FIR, 9G and F9",
-    "register lots with and without the maker's prefix, a lot keyed under the invoice year and the delivery year",
-    "count sheets by site with a neck-ring colour for the purchase year, two colours reused a decade apart"
+    "SQLite telemetry schema cutover on 2025-01-01 moving surge readings from scaled milli-units table v1 to base index table v2 with operational deployment JSON notice",
+    "multi-sheet Excel planning schedule carrying provisional Q3-2026 draft parameters beside the ratified December 2026 checkpoint schedule tab",
+    "wide 700x595 CSV calibration matrix with calibration-window key normalization and late-settled metadata flags across two fiscal extraction quarters",
+    "long 21,600-row baseline drift stream CSV carrying late-settled vintage restatements superseding provisional settlement rows on (stream_id, operating_day)"
   ],
-  "stakeholder_role": "the brewery's head of supply chain, who takes the 2027 container order to the December order meeting",
-  "role_family": "operations_director",
+  "stakeholder_role": "chief statistician and model risk governance lead setting 2027-2028 semi-annual SLA reserve override windows",
+  "role_family": "research_desk",
   "scoring_unit": "other",
   "spine": {
-    "file": "delivery_dockets_dec2023_nov2026.csv",
-    "rows": 830633,
-    "entity": "one delivery of one container type to one outlet line",
-    "grain": "docket line",
+    "file": "baseline_drift_streams_2025_2026.csv",
+    "rows": 21600,
+    "entity": "one operating-day baseline forecast error for one independent workload stream",
+    "grain": "stream-day",
     "source": "synthetic"
   },
   "forum": "line_manager_or_team",
-  "forcing_event": "season_or_peak",
-  "org_family": "manufacturer",
+  "forcing_event": "period_close",
+  "org_family": "software_or_platform",
   "world": {
-    "geography": "England (West and North Yorkshire)",
-    "currency": "GBP",
-    "org_type": "a regional brewer filling 50, 30 and 20 litre kegs, firkins and kilderkins for 2,300 pubs, clubs and restaurants from its Brighouse cold store and three depots",
+    "geography": "Canada (Toronto, Ontario)",
+    "currency": "CAD",
+    "org_type": "an enterprise probabilistic forecasting and statistical modeling software provider operating AtlasForecast 4 under SLA reserve governance",
     "invented_names": [
-      "Wrenfold Brewery Ltd",
-      "Maplestead Inns",
-      "Pennine Container Pool Ltd",
-      "Lindqvist Fass GmbH",
-      "KegTrace Recovery Services"
+      "Aldercrest Statistical Systems Inc.",
+      "AtlasForecast 4",
+      "Predictive Risk Governance Standard PRG-2027"
     ],
     "people": [
-      "Kim Taylor",
-      "Justin Francis",
-      "Edward Moss",
-      "Louise White",
-      "Amelia Hodgson",
-      "Toby Morley"
+      "Janice Bailey",
+      "Charles Anderson",
+      "Carrie Moran",
+      "Deborah Cox",
+      "Jasmin Rivera",
+      "Sabrina Robbins"
     ]
   },
   "deliverables": [
-    "wrenfold_container_fleet_2027.xlsx",
-    "wrenfold_container_order_2027.pptx"
+    "aldercrest_predictive_risk_model_2027_2028.xlsx",
+    "aldercrest_governance_brief_2027_2028.pptx"
   ],
   "opening_move": "question-first",
-  "question_form": "how-many",
-  "driver": "Several pools of returnable containers circulate between a plant and many holders, and each pool's shortfall in its worst forward week decides whether it is bought, hired or left alone; no record holds what the holders have, how many containers are still alive, or what the plant's store will hold. The field team's counts at the holders see the full containers on the day an order is taken and never the emptied ones waiting to be collected, so what a holder has must be rebuilt from its own deliveries before any relation to its throughput is fitted; the store takes each item a whole production run at a time, so its stock follows the runs and the number of items on sale, which the forward plan changes; and the register never loses a container, so the yearly loss has to be estimated from how the share of each purchase lot still found on site falls with the lot's age. The counts fitted as they stand, days of cover and the register as the fleet pass every check the record allows and understate every pool.",
-  "driver_concrete": "Wrenfold reads each pool's largest weekly shortfall in the 2027 summer season against two lines in its fleet standard (none: hold; under the maker's minimum order run: hire for the season; the minimum order run or more: buy). The reps count a line's full containers on the account's order day, four to six days after the dray on a weekly round, so the counts miss the empties: fitted as they stand they give a line 0.09 to 0.33 containers per container sold a week where the line holds 0.78 to 1.04, and the five pools' summer rise is 5,741 containers where the counts as they stand give 3,604; the 2027 brew plan's longer runs and wider range put 10,417 full containers in the store at its fullest where 2026's weeks of cover give 6,414; and the register holds 114,676 containers where about 48,550 are alive, the trade losing 5,103 a year (2.9 to 13.0 per cent of each pool), read from the share of each purchase lot the count of 30 November 2026 found on site. Figures from generator/core.py at the draw; the cut pack's replace them.",
-  "stump": "A careful but hurried analyst fits what a line holds on the cellar counts as they stand (the 50 litre shortfall then falls under the maker's minimum run where it clears it), carries 2026's store cover in weeks to 2027's deliveries (the 20 litre pool then has kegs to spare where it is hundreds short under the summer range's 200-keg runs), and takes the fleet at the count forward with no loss, because the register shows none (the firkins' shortfall then falls under the maker's minimum run where it clears it).",
-  "deep_chain": "(1) each cellar count turned into what the line holds: the full containers counted and the containers the line has sold since the dray last called, from the day of its last docket and its weekly sales; (2) what a line holds as a fixed number and a number per container sold a week by delivery interval, by pool, checked on the counts' own fall with the containers sold since the delivery; (3) each pool's deliveries week by week through the 2027 season at normal weather and across the ten summers on record, the estate's lines added from their listing dates; (4) the rise in the trade's stock from the count to each season week, the estate's cellars line by line; (5) the share of each purchase lot the count found on site against the lot's age, fitted for the yearly rate of leaving and the share of the fleet on site, by pool, and the fleet alive; (6) the store's stock as its cover beside half a racking run per beer on sale, rebuilt under the 2027 plan's runs, range and dates; (7) each pool's weekly shortfall, its largest in the season in the planning case and in the hot case, and the cover against nil and the maker's minimum run",
-  "judgment": "a count that sees part of what a holder has, rebuilt from the holder's own delivery cycle; a store stock set by run size and range under a forward plan that changes both; a loss no record holds, estimated from the age structure of what a count finds against a register that never writes off",
-  "one_fact_test": "the strongest sentence (a rep's count is of full containers on the order day, and the empties wait for the dray) rescues S1 only, 1 of 3 judgments, and still leaves the rebuild to do: the 20 litre pool is still read with kegs to spare and the firkins under the minimum run",
+  "question_form": "when",
+  "driver": "A forward multi-horizon risk trajectory combines three independent statistical quantities non-additively (a conditional short-horizon tail multiplier times the root-sum-of-squares of cross-sectional common-mode variance and cumulative longitudinal drift variance) across four future checkpoints; each input defeats standard diagnostics for a distinct mathematical-statistics reason: an anticipative non-Gaussian series mimics causal ARCH volatility while concealing heavy-tailed surge continuation, a proportional high-dimensional residual matrix (p/n = 0.85) makes sample PCA overstate and both K-fold CV PCA and linear shrinkage understate true spiked eigenvalues, and stationary fractional long memory across short panels makes short-memory ARMA/HAC understate and static random-intercept mixed models overstate two-year cumulative uncertainty.",
+  "driver_concrete": "Aldercrest evaluates four semi-annual SLA checkpoints (H1 2027 through H2 2028) by E_h = (1 + delta_h * Q95_72h / 10) * sqrt(w_h^2 * Lambda3_pop + s_h^2 * sigma_cum(H_h)^2) against ceilings 195, 418, 470, and 300 SRU: non-causal MAR(1,1)-t MLE plus importance resampling yields Q95_72h = 19.68 and P(>12.5) = 22.44% where causal AR(2)-GARCH-t yields 12.63 and 5.36% (missing H1 2027); RMT/BBP spectral deconvolution yields Lambda3_pop = 33.59 DU^2 (lam1 = 12.15) where 5-fold CV PCA yields 20.87, Ledoit-Wolf linear yields 12.85 (missing H2 2027), and sample PCA yields 49.42 (falsely tripping H1 2028); pooled Toeplitz ARFIMA(0,d,0) yields d = 0.334 and sigma_cum(730) = 280.8 DU (sigma_cum(365) = 157.5) where ARMA(1,1) yields 105.2 and empirical sqrt scaling yields 183.9 (missing H2 2028) while MixedLM RE+AR(1) yields 359.4 (falsely tripping H1 2028).",
+  "stump": "The rigorous standard statistical workflow (causal AR(2)-GARCH(1,1)-t on the surge index, 5-fold CV PCA or Ledoit-Wolf linear shrinkage on the 700x595 model panel, and BIC-selected ARMA(1,1) or Newey-West HAC on the 120x180 drift streams) misses all three SLA reserve overrides (H1 2027, H2 2027, H2 2028), while naive raw sample PCA or MixedLM random intercepts over-correct and falsely trigger H1 2028.",
+  "deep_chain": "(1) conform the 6-hourly SQLite surge archive across its 2025-01-01 schema cutover and fit non-causal MAR(1,1)-t MLE, refuting causal AR(2)-GARCH-t by +344 nats and complete ARCH-LM elimination, then compute Q95_72h and P(>12.5) via exact Gourieroux-Jasiak SIR; (2) clean the 700x595 sub-model calibration matrix and deconvolve the three population spiked eigenvalues via Marchenko-Pastur BBP / empirical Stieltjes inversion, verified by MP bulk KS fit and subsample c-invariance; (3) settle vintage restatements on the 120x180 baseline drift panel and fit pooled Toeplitz ARFIMA(0,d,0) MLE to project 180-, 365-, 545-, and 730-day cumulative drift volatility, verified by +187/+474 nat likelihood dominance over ARMA(1,1) and MixedLM RE+AR(1) and log-variance slope 1+2d; (4) combine the three independent estimates non-additively into each checkpoint's reserve envelope against PRG-2027 ceilings.",
+  "judgment": "non-Gaussian forward-backward root identification with exact SIR tail simulation; proportional high-dimensional RMT/BBP spiked-covariance spectral deconvolution; stationary panel fractional long-memory ARFIMA horizon scaling",
+  "one_fact_test": "Any single-sentence hint about one statistical mechanism rescues at most 2 of 6 graded figures (one-third of step weight) and leaves both remaining hard steps and the four-checkpoint call wrong; even on the named step itself, the naive 1-step post-hint fix (backward Gaussian OLS, 10-fold CV PCA, or MixedLM random intercept) still misses its band and the call.",
   "strategy_label": "own",
   "mechanism_source": "design_note",
   "lineage": [
@@ -772,9 +768,95 @@
       },
       "architecture": "v13",
       "fate": "READY on 2026-11-12 and never uploaded; set aside on 2026-11-17 under the open-members and rubric rules that came after it (three keg sizes gave three members, the order was a count read against no line, and asks sited on the usable fleet and the busiest week's fills were figures a run that lost one stump still earned); its gate-counter loss residual was a netting of two records, which the house no longer prices"
+    },
+    {
+      "architecture": "v14",
+      "domain": "supply-chain-logistics",
+      "client_domain": "general-statistics-data-science",
+      "subdomain": "inventory-demand-planning",
+      "objective": "forecasting",
+      "shape": "10",
+      "decision_type": "quantity_figure",
+      "answer_unit": "count",
+      "gap": [
+        "population",
+        "time"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "generators": [
+        "G2",
+        "G13",
+        "G12"
+      ],
+      "gate_g": "forecasting",
+      "driver": "Several pools of returnable containers circulate between a plant and many holders, and each pool's shortfall in its worst forward week decides whether it is bought, hired or left alone; no record holds what the holders have, how many containers are still alive, or what the plant's store will hold. The field team's counts at the holders see the full containers on the day an order is taken and never the emptied ones waiting to be collected, so what a holder has must be rebuilt from its own deliveries before any relation to its throughput is fitted; the store takes each item a whole production run at a time, so its stock follows the runs and the number of items on sale, which the forward plan changes; and the register never loses a container, so the yearly loss has to be estimated from how the share of each purchase lot still found on site falls with the lot's age. The counts fitted as they stand, days of cover and the register as the fleet pass every check the record allows and understate every pool.",
+      "stump": "A careful but hurried analyst fits what a line holds on the cellar counts as they stand (the 50 litre shortfall then falls under the maker's minimum run where it clears it), carries 2026's store cover in weeks to 2027's deliveries (the 20 litre pool then has kegs to spare where it is hundreds short under the summer range's 200-keg runs), and takes the fleet at the count forward with no loss, because the register shows none (the firkins' shortfall then falls under the maker's minimum run where it clears it).",
+      "answer_shape": "reconciled-table",
+      "weight": "measurement",
+      "chain_signature": [
+        "assembly-reconciliation",
+        "missingness-measurement",
+        "modeling",
+        "forecasting",
+        "forecasting",
+        "uncertainty",
+        "synthesis"
+      ],
+      "skeleton": {
+        "decision_form": "banded_call_on_figure",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "uncounted_state_rebuilt_from_own_cycle",
+          "attrition_from_age_structure_of_survivors",
+          "lot_size_cycle_stock",
+          "forward_window_structure_change",
+          "fixed_nuisance_component"
+        ],
+        "mechanisms": [
+          "rep_counts_full_containers_on_the_order_day",
+          "empties_wait_in_the_cellar_for_the_dray",
+          "register_never_loses_a_container",
+          "older_purchase_lots_are_thinner_on_site",
+          "store_takes_each_beer_a_whole_racking_run_at_a_time",
+          "summer_plan_lengthens_runs_and_widens_the_range",
+          "cask_ale_sells_best_in_the_cold_months"
+        ],
+        "detection": [
+          "document_defines_estimand",
+          "second_source_at_other_grain",
+          "record_time_against_event_time",
+          "naive_ignores_what_it_should_depend_on",
+          "split_half_replication"
+        ],
+        "moves": [
+          "invert_recording_algorithm",
+          "fixed_plus_covariate_fit",
+          "per_cohort_curves",
+          "simulate_with_fitted_inputs",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "primary_record",
+          "panel_or_survey_sample",
+          "reference_register",
+          "schedule_or_plan",
+          "governing_standard",
+          "exogenous_long_record",
+          "quotes_or_costs",
+          "field_legend_or_dictionary",
+          "unused_distractor"
+        ]
+      },
+      "shell": {
+        "question form": "how-many",
+        "second-sentence opener": "nobody",
+        "deliverable set": "pptx+xlsx"
+      },
+      "fate": "retired 2026-12-14 before upload: built 2026-11-25 under pre-12-07 rules, failed four mandatory 2026-12-11/12-13 fingerprint blockers (OS-03 closed survivorship, Fellow-ID method reuse against task34 and ag_task5, saturated banded_call_on_figure shell) and used supply-chain-logistics framing rather than pure General Statistics & Data Science"
     }
   ],
-  "notes": "architecture 14, loop 1 (2026-11-25): the core repaired before any platform round, against the client's guidelines of 11/20, its closed page of 2026-11-21 and the house rules that followed (the runs' four routes, two-sided stumps, no validation handle). The first cut's S1 (a fixed stock per line fitted on counts that recorded every state) sat next to the margin card and was scored by the tagged pool's census; its S3 (the loss as the residual of a stock account across four counts) closed by subtraction and took its default from the tags' recovery cases. The tags and the earlier counts have left the world, the cellar counts record full containers only, and the one count is tallied by purchase lot. The call per pool is banded (hold, hire, buy). fixed_nuisance_component stays in the chain as a supporting lesson: fitted on the counts as they stand it files the wrong cover on the 50 and 30 litre pools, which the note's Closed strategies line answers.",
   "lineage_shells": [
     {
       "question form": "which",
@@ -814,76 +896,70 @@
       "question form": "how-many",
       "second-sentence opener": "for",
       "deliverable set": "pdf+xlsx"
+    },
+    {
+      "question form": "how-many",
+      "second-sentence opener": "nobody",
+      "deliverable set": "pptx+xlsx"
     }
   ],
-  "answer_shape": "reconciled-table",
-  "weight": "measurement",
+  "answer_shape": "forecast-bands-drivers",
+  "weight": "attribution",
   "chain_signature": [
     "assembly-reconciliation",
-    "missingness-measurement",
     "modeling",
-    "forecasting",
-    "forecasting",
     "uncertainty",
+    "exploration-triage",
+    "validation",
+    "forecasting",
     "synthesis"
   ],
   "depth_level": 5,
   "doctrine": "throughout",
-  "client_subdomain": "regression-classification-model-diagnostics",
-  "results": "R1 each pool's account at the count of 30 November 2026 (on site by state and by purchase lot, on the register by lot) and its weekly deliveries on one container coding; R2 what a line holds (a fixed number and a number per container sold, from the full-only counts and the dockets) and the trade's rise from the count to its summer peak, the estate's cellars included; R3 the containers the trade loses in a year by pool, from the share of each purchase lot found on site against its age; R4 the full containers in the store at its fullest under the summer racking plan; R5 each pool's largest weekly shortfall in the planning case; R6 the same in the hot case; R7 the cover per pool",
+  "client_subdomain": "resampling-simulation-monte-carlo-methods",
+  "results": "R1 conformed 6-hourly surge series, 700x595 residual panel, and 120x180 drift streams; R2 72-hour conditional 95th-percentile peak surge index (19.68) and escalation probability above 12.5 (22.44%) from non-causal MAR(1,1)-t MLE + SIR; R3 population leading common-mode variance (12.15 DU^2) and top-3 common-mode variance sum (33.59 DU^2) via RMT/BBP spectral deconvolution; R4 12-month (157.5 DU) and 24-month (280.8 DU) cumulative baseline drift volatility via pooled Toeplitz ARFIMA(0,d,0) MLE; R5 2027-2028 semi-annual checkpoint reserve envelopes and override schedule (OVERRIDE H1 2027, H2 2027, H2 2028; STANDARD H1 2028).",
   "architecture_spent": false,
   "skeleton": {
-    "decision_form": "banded_call_on_figure",
+    "combination_structure": "multi_period_trajectory_or_timing",
+    "decision_form": "forecast_figure_with_range",
     "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
     "lessons": [
-      "uncounted_state_rebuilt_from_own_cycle",
-      "attrition_from_age_structure_of_survivors",
-      "lot_size_cycle_stock",
-      "forward_window_structure_change",
-      "fixed_nuisance_component"
+      "noncausal_nongaussian_mar_tail",
+      "rmt_bbp_spiked_covariance_deconvolution",
+      "fractional_long_memory_horizon_scaling"
     ],
     "mechanisms": [
-      "rep_counts_full_containers_on_the_order_day",
-      "empties_wait_in_the_cellar_for_the_dray",
-      "register_never_loses_a_container",
-      "older_purchase_lots_are_thinner_on_site",
-      "store_takes_each_beer_a_whole_racking_run_at_a_time",
-      "summer_plan_lengthens_runs_and_widens_the_range",
-      "cask_ale_sells_best_in_the_cold_months"
+      "anticipative_mar11_t_spurious_arch_continuation",
+      "bbp_highdim_spiked_covariance_angle_attenuation",
+      "panel_arfima_hyperbolic_horizon_variance_scaling"
     ],
     "detection": [
-      "document_defines_estimand",
-      "second_source_at_other_grain",
-      "record_time_against_event_time",
       "naive_ignores_what_it_should_depend_on",
+      "naive_depends_on_what_it_should_not",
       "split_half_replication"
     ],
     "moves": [
-      "invert_recording_algorithm",
-      "fixed_plus_covariate_fit",
-      "per_cohort_curves",
-      "simulate_with_fitted_inputs",
+      "noncausal_mar_mle_and_sir_forecast",
+      "rmt_bbp_stieltjes_spectral_deconvolution",
+      "panel_arfima_toeplitz_whittle_scaling",
       "variant_sweep_holds_call"
     ],
     "file_roles": [
       "primary_record",
+      "second_grain_source",
       "panel_or_survey_sample",
-      "reference_register",
       "schedule_or_plan",
       "governing_standard",
-      "exogenous_long_record",
-      "quotes_or_costs",
-      "field_legend_or_dictionary",
+      "changeover_note",
+      "incumbent_figure_or_method",
       "unused_distractor"
     ]
   },
-  "differentiation": {
-    "task4": "the slot's earlier architectures forecast a count through one fitted mechanism (a shop queue for rotable parts in v12, a per-unit energy forecast in v6 to v10, a workload rate in v11), and v13 sized a keg order from gate counters and turns; this build decides five container pools against two filed lines from three quantities no record holds, each rebuilt from a record that sees part of it (the trade's stock from full-only counts and the dockets, the store from its runs under the plan, the loss from the age structure of the lots on site)"
-  },
+  "differentiation": {},
   "shell": {
-    "question form": "how-many",
-    "second-sentence opener": "nobody",
+    "question form": "when",
+    "second-sentence opener": "prepare",
     "deliverable set": "pptx+xlsx"
   },
-  "registered": "2026-11-25T19:05:41Z"
+  "registered": "2026-12-14T22:59:56Z"
 }
