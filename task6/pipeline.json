@@ -1,10 +1,10 @@
 {
  "task": "task6",
- "status": "READY",
+ "status": "RUNS",
  "domain": "general-statistics-data-science",
  "objective": "descriptive-distribution",
- "stage": 5,
- "stage_name": "ready",
+ "stage": 6,
+ "stage_name": "runs",
  "updated": "2026-12-13",
  "architecture": 20,
  "loops": 0,
@@ -148,7 +148,7 @@
    "commit": ""
   }
  ],
- "resume": "READY (Architecture 20): upload prompt.txt, target.zip, submission.md, and golden.zip to platform, then run /triage-runs task6 once Response 1 returns.",
+ "resume": "RUNS (Arch 20 triaged 60/100 FAIL -> REDESIGN): keep proven Step 1 anti-causal OOD shift (L152), replace Steps 2 & 3 beyond R214-R215, and enforce oracle-vs-golden accuracy gate.",
  "approved": null,
  "approval_source": "the author's report of 2026-11-11 (approved on review; architecture 7 levelled up, the cut on file; the run scores are not in the repo), already filed in corpus/approved.json and the run record; confirmed by the author on 2026-11-13",
  "delivered": null,
@@ -174,14 +174,17 @@
   "note": "moved from Project Mark at the author's word: architecture 5 landed on the Mark portal and architecture 6 shipped there on 2026-11-07, pending; carried on here for the Sulfur bar"
  },
  "runs": {
-  "run1": null,
+  "run1": 60.0,
   "run2": null,
-  "average": null,
-  "counterfactual_average": null,
-  "first_wrong_step": null,
-  "triage": null,
-  "recorded": null,
-  "note": "Architecture 20 READY (2026-12-13); awaiting platform run(s). Prior Architecture 19 run archived in runs/arch19_round1_run1.md.",
+  "average": 60.0,
+  "counterfactual_average": 100.0,
+  "first_wrong_step": {
+   "run1": "Step 1 (method_shortcut / dismissed_own_evidence, L152): kept all 12 channels in Poly2 Ridge/Logit (13.98/12.88/12.30% vs 28.06/21.94/22.11%), dismissing LOHO site shift as a caveat and flipping the call to Deploy All 3; meanwhile cracked Step 2 (R214: degree-2 Ridge(alpha=1) on f01-f10+dial, 3/3 in band) and Step 3 (R215: 2-branch logistic NLS + 50k MC, beating golden MLP RMSE 3.7967 vs 3.8059 and hitting true DGP within 1.05 pp).",
+   "run2": ""
+  },
+  "triage": "REDESIGN",
+  "recorded": "2026-12-13",
+  "note": "Arch 20 Response 1 (1h 20m) triaged 2026-12-13: genuine pinned stump on Step 1 (L152, 0/25 + wrong call), but cracked Step 2 (R214, 25/25) and Step 3 (R215, 25/25, exposing +10-12.6 pp golden MLP smoothing bias vs true DGP). Fair score 60/100 (>=50 FAIL). Route: REDESIGN (keep Step 1 L152, replace Steps 2 & 3).",
   "history": [
    {
     "architecture": 6,
@@ -415,8 +418,12 @@
    }
   ],
   "single_response": true,
-  "files": [],
-  "holistic_v6_run1": null
+  "files": [
+   "runs/run1.md",
+   "runs/triage.md",
+   "runs/holistic_check_v6.md"
+  ],
+  "holistic_v6_run1": 60.0
  },
  "gates_at_reship": "gates.py task6, 2026-12-07 on the final cut: 10 gates, 0 FAIL, 4 WARN (precut: no generator/core.py, R2 upstream of four results, a near chain with task3, the variant battery line; voice: the written document and the question form; leak.py REVIEW, the same lines ruled harmless; heart: three WARNs); audit_containers 0 FAIL 0 WARN; generator checks all passed, verify PASS, goldens built twice byte-identical from the shipped pack; effort.py every row PASS (quick 11.0, careful 24.8, level 5, one stump lost 37, six distinct wrong lists over ten shortcuts)",
  "doctrine": "throughout",
@@ -1177,6 +1184,49 @@
     "target.zip": "c4141cfe15f3ba0603a36164cab8f55e",
     "golden.zip": "c71362a36cea32713427dcb22557b466",
     "submission.md": "ab157cfc598071077049d9ad93dd4e8a"
+   }
+  },
+  {
+   "date": "2026-12-13",
+   "mode": "holistic",
+   "architecture": 20,
+   "report": "runs/holistic_check_v6.md",
+   "verdict": "failed",
+   "score": 2,
+   "failed_checks": [
+    "too easy: Response 1 scored 0.60 (60/100) on the frozen fair rubric (single-response mode), failing the strict below-0.50 bar (missed call 0/15 and genuinely stumped on Step 1 0/25 [L152], but solved Step 2 25/25 [R214] and Step 3 25/25 [R215] plus deliverables 10/10)",
+    "golden correctness (minor): golden Step 3 tanh MLP (H=28, sigma=3.8059) over-estimated q_esc by +9.8..+12.6 pp vs the true DGP (56.51/31.67/74.63% vs 43.95/21.86/63.36%), whereas Response 1 two-branch logistic NLS (RMSE 3.7967) hit true DGP within 1.05 pp (44.56/21.78/64.41%)"
+   ],
+   "rubric": {
+    "run1": 0.6,
+    "run2": null,
+    "mean": 0.6,
+    "counterfactual_if_s1_fixed": 1.0,
+    "stumped": false
+   },
+   "correctness": "failed_minor (Step 3 golden MLP +10-12.6 pp vs true DGP; call unchanged)",
+   "determinism": "pinned",
+   "steps": {
+    "independent": 3,
+    "hard": 3,
+    "labels": true,
+    "heaviest_share": 25.0,
+    "largest_item": 15.0
+   },
+   "first_break": {
+    "run1": "Step 1 (method_shortcut / dismissed_own_evidence, L152); Steps 2 (R214) and 3 (R215) cracked",
+    "run2": null
+   },
+   "must_fix": [
+    "(blocking) Replace Steps 2 and 3 (retaining Step 1 anti-causal OOD shift L152) with two genuinely uncracked ML/statistical-learning traps beyond R214-R215 so Response 1 misses >= 2 hard steps and scores < 0.50 (target 10-35/100)",
+    "(blocking) Enforce oracle-vs-golden accuracy gate in checks.py so golden bands always tightly cover the true DGP"
+   ],
+   "routes": "stump-architect (REDESIGN to Architecture 21 keeping proven Step 1 L152)",
+   "md5s": {
+    "prompt.txt": "5136622995954ad07a7c74d86fecf423",
+    "target.zip": "c4141cfe15f3ba0603a36164cab8f55e",
+    "submission.md": "ab157cfc598071077049d9ad93dd4e8a",
+    "run1.md": "f14c38e2cb289a8b63cc6160e89c3e29"
    }
   }
  ],

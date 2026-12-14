@@ -3264,6 +3264,30 @@
       "move": "bypassing convex SDP / Burer-Monteiro / Wirtinger matrix sensing entirely by running 160 random multistarts of discrete coordinate descent with pair-swap passes on sum_h (|sum_m I_m(h) exp(i 2 pi p_m/3)| - CT_h)^2 over M=48 laterals and T=480 hours, hitting the exact global minimum (RMS=1.900 A, 16/16/16 partition, E[I_N^2] FY2031=84,049.6 A^2 vs golden 84,050, E_neutral FY2029=34.27 GWh, FY2031=145.78 GWh, 3/3 exact in band); retires low-dimensional (M<=60) discrete-alphabet phase-retrieval / blind_three_phase_phasor_factorization_neutral_loss",
       "source": "ag_task14/runs/v4_run1.md (v4 single-response platform run 1, saved 2026-12-13; triage in ag_task14/runs/v4_triage.md)",
       "quote": "For 480 CT hours I modeled I_N(h) = sum_m I_m(h) exp(i 2 pi p_m / 3), p_m in {0,1,2}, and recovered the 48 permanent lateral phase assignments by discrete coordinate descent on sum_h (|I_N(h)| - CT_h)^2, with pair-swap passes and 160 random multistarts (script default; winning seed 130). The recovered assignment (16 laterals per phase...) achieved CT residual RMS 1.899705 A."
+    },
+    {
+      "id": "R214",
+      "kind": "reflex",
+      "class": "modeling",
+      "move": "screening out 50 pure-noise channels (f11-f60) via held-out CV and fitting lightly regularized degree-2 PolynomialFeatures + Ridge(alpha=1) directly on the 10 active confounders plus throttle_dial (78 terms on N=10,000 rows), bypassing regularization-induced confounding completely and recovering all 3 decoupled 2027 throttle unit costs within EUR 0.15-0.28 of golden (59.29 / 53.01 / 58.64 vs 59.44 / 53.16 / 58.93); retires low-dimensional degree-2 regularization_induced_confounding_orthogonal_dml whenever K_active << N allows near-OLS polynomial regression after noise-feature pruning",
+      "source": "task6/runs/run1.md (arch 20 platform response 1, 1h 20m, pasted 2026-12-13)",
+      "quote": "Dispatch modeling: Ridge(alpha=1) on f01-f10 plus throttle_dial, degree 2. I chose it because the archive behaves like a smooth quadratic law and f01-f10 are the dial-assignment confounders; f11-f60 are extra noise channels under the held-out check."
+    },
+    {
+      "id": "R215",
+      "kind": "reflex",
+      "class": "modeling",
+      "move": "diagnosing a 2D bistable Markov transition surface directly as a 9-parameter two-branch logistic switch next = (1-s)(a0+a1Y+a2u) + s(b0+b1Y+b2u) + eps with s = expit((Y-(c0-c1u))/c2), fitting all parameters by nonlinear least squares to near-exact oracle precision (1-step RMSE 3.7967 vs true 3.7971), and rolling out 50,000 Gaussian stochastic Monte Carlo paths per 30-hour schedule to match true oracle barrier-escape probabilities within 0.07-1.05 pp (44.56% / 21.78% / 64.41% vs true 43.95% / 21.86% / 63.36%); retires 2D smooth logistic-switch stochastic_markov_rollout_barrier_escape",
+      "source": "task6/runs/run1.md (arch 20 platform response 1, 1h 20m, pasted 2026-12-13)",
+      "quote": "Queue modeling: nonlinear least squares for next backlog = (1-s)(a0+a1Y+a2u) + s(b0+b1Y+b2u) + eps, s = expit((Y-(c0-c1u))/c2)... For each schedule I propagated 50,000 paths for 30 hours with fresh Gaussian residuals (seed 20261214), counted strict Y_30>40.0, then averaged schedule probabilities with weight 1/20."
+    },
+    {
+      "id": "L152",
+      "kind": "lesson",
+      "class": "modeling",
+      "move": "multi-environment anti-causal OOD shift where 3 downstream environment-varying telemetry channels dominate pooled 5-fold CV (R2 0.945, AUC 0.985, ECE 0.0049) and LOHO RMSE by 4.12x while matching 1D target marginals, yet break cross-hub conditional invariance (F=2993/2003/1550) and unlabelled target joint correlation (0.38x-0.45x collapse, t=23.9-27.5); a 1h 20m frontier run kept all 12 channels in Poly2 Ridge/Logit, explicitly dismissed LOHO site probability drift as a caveat, collapsed p_surge by -9.1 to -14.1 pp (13.98/12.88/12.30% vs 28.06/21.94/22.11%), and flipped the governing release call from Deploy Cold-Chain to Deploy All 3",
+      "source": "task6/runs/run1.md (arch 20 platform response 1, 1h 20m, pasted 2026-12-13)",
+      "quote": "LOHO classifier probabilities were less site-stable (Alkmaar predicted 0.082683 vs observed 0.116625; Arnhem predicted 0.182079 vs observed 0.142125), so I treat surge transfer as the main site-shift caveat, while random-CV calibration is strong: OOF decile weighted ECE 0.004907"
     }
   ]
 }
