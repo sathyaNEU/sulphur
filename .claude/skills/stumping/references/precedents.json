@@ -3320,6 +3320,30 @@
       "move": "bypassing dynamic AR(1) Y_{i,t-1} estimation and short-panel Nickell bias completely in a T = 5 feeder panel driven by strictly exogenous i.i.d. weather W_{it} by fitting a feeder+year FE distributed-lag OLS on current and lagged weather (W_t..W_{t-3}, pre-2021 lags zero-padded) and taking q = mean(beta_l / beta_0), landing Inland Forest dead-on in band (2,395.52 vs 2,241.5, -0.29% vs DGP truth 2,402.6) and preserving HOLD_BASELINE on 100/100 seeds (while including lag 4 W_{t-4} achieves exact 0.00% asymptotic bias and beats AB2 Diff-GMM on 100-seed RMSE 162.4 vs 217.3); retires short-panel AR(1) Nickell bias whenever a strong strictly exogenous i.i.d. covariate exposes rho^l directly via static distributed-lag OLS",
       "source": "task22/runs/arch16_run1.md (arch 16 platform response 1, saved 2026-12-14; triage in task22/runs/arch16_triage.md)",
       "quote": "distributed-lag feeder fixed-effects regression of annual outage energy on current and one-, two- and three-year lagged winter ice-load index, year effects, feeder-clustered covariance, unavailable pre-2021 lags treated as zero."
+    },
+    {
+      "id": "R219",
+      "kind": "reflex",
+      "class": "causal-reasoning",
+      "move": "reading prose hardware exclusion axioms in the governing standard/memo (dial acts strictly through closed-loop belt speed with no floor-supervisor input into the motor servo and no direct physical path to cost), recognizing Pearl front-door identification immediately, fitting degree-2 OLS for Y|(X,M,A), M|(X,A), and archived policy A|X, and evaluating the quadratic Gaussian front-door integral E_{M|a,x}[E_{A_prime|x}[E(Y|X,M,A_prime)]] in closed form via Gaussian moments to hit all 3 target unit costs inside band (63.27 / 58.20 / 63.29 vs golden 62.92 / 57.68 / 62.92); retires prose-telegraphed front_door_mediated_policy_confounding whenever the governing document explicitly states the front-door exclusion axioms",
+      "source": "task6/runs/run1.md (arch 21 platform response 1, 2h 7m, 133 resources, saved 2026-12-14)",
+      "quote": "the memo says the dial is only a closed-loop belt-speed reference, has no other physical cost pathway, and the drive receives no floor input. I therefore used the front-door functional E[Y|do(d),x] = E_{B|d,x}[ E_{D'|x}[ E(Y|B,D',x) ] ], with D' drawn from the archived policy D|f01-f06 (not fixed at d) and Gaussian B,D' moments."
+    },
+    {
+      "id": "R220",
+      "kind": "reflex",
+      "class": "causal-reasoning",
+      "move": "translating prose negative-control meter exclusion axioms in the governing standard/memo (30-min prior feeder meter has no direct physical effect on severity; isolated manual-annex meter has zero linkage to automated bypass or feeder) literally into a 4-equation scalar-Gaussian latent-factor EM after FWL degree-2 covariate projection (Z=a_Z U+e_Z, M=a_M U+e_M, D=c_Z Z+a_D U+e_D, Y=Ab+a_Y U+e_Y, 3,286 iterations to 6.94e-18) and integrating P(Y>40)=Phi((mu-40)/sqrt(a_Y^2+sigma_e^2)) to nail all 6 peak escalation figures within 0.11-0.29 pp of golden (55.15/27.77/69.09% vs 54.94/27.66/68.80%); retires prose-telegraphed proximal_negative_control_bridge_confounding whenever the governing document states the negative-control DAG exclusions explicitly",
+      "source": "task6/runs/run1.md (arch 21 platform response 1, 2h 7m, 133 resources, saved 2026-12-14)",
+      "quote": "Physical meter restrictions are taken literally: feeder may enter coordinator bypass (c_Z), manual bay never enters D, neither meter directly enters severity... Fit scalar-Gaussian latent-factor EM on sufficient statistics: Z = a_Z U + e_Z; M = a_M U + e_M; D = c_Z Z + a_D U + e_D; Y = A b + a_Y U + e_Y"
+    },
+    {
+      "id": "L154",
+      "kind": "loss",
+      "class": "self-confirming check",
+      "move": "second consecutive platform victory (2h 7m, 133 resources) for silent, zero-prose-telegraphing multi-environment anti-causal OOD shift: after cleanly solving two prose-specified causal DAGs (Pearl front-door and 4-equation latent-factor EM), the same 2h 7m frontier solver accepted all 12 shift telemetry channels under pooled 5-fold CV Poly2 Ridge/LogisticRegression (RMSE 2.5508, AUC 0.984164, CV predicted surge 0.136777 vs base rate 0.136750), declared hub-held-out validation impossible, collapsed Hub-Maasvlakte p_surge by -9.5 to -13.5 pp (13.64/11.88/12.19% vs 27.15/21.92/21.65%), and flipped the governing release call from Deploy Cold-Chain to Deploy All 3",
+      "source": "task6/runs/run1.md (arch 21 platform response 1, 2h 7m, 133 resources, saved 2026-12-14)",
+      "quote": "No hub-held-out validation was possible (no 2027 Maasvlakte outcomes and only five historical hubs), so peak/shift transportability is assessed by plan-range inspection and archive-half/CV stability, not by new-site accuracy."
     }
   ]
 }
