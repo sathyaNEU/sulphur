@@ -1,4 +1,4 @@
-release_module,module_code,site_zone,annual_block_volume_v_m,expected_overload_score_pts,p_surge_m,c_ctrl_m_eur,q_esc_m,expected_peak_severity_pts,cascade_factor,composite_sla_risk_eur_m,annual_risk_ceiling_eur_m,margin_vs_ceiling_eur_m,release_verdict
-Core-Sorting,VTX-CS-40,Maasvlakte Hall A,160000,33.737004,0.271540,62.915384,0.549424,42.635979,1.988964,5.436719,4.50,0.936719,Hold
-Cold-Chain,VTX-CC-40,Maasvlakte Cold Annex B,195000,31.509027,0.219180,57.680079,0.276636,27.574457,1.497945,3.692813,4.50,-0.807187,Deploy
-Peak-Automated,VTX-PA-40,Maasvlakte Cross-Dock C,172000,31.088363,0.216474,62.921232,0.688045,51.147614,2.238481,5.244266,4.50,0.744266,Hold
+release_module,module_code,site_zone,annual_block_volume_v_m,expected_overload_score_pts,p_surge_m,c_ctrl_m_eur,q_esc_m,expected_breaching_lanes_of_12,cascade_factor,composite_sla_risk_eur_m,annual_risk_ceiling_eur_m,margin_vs_ceiling_eur_m,release_verdict
+Core-Sorting,VTX-CS-40,Maasvlakte Hall A,168000,34.245410,0.281145,73.405367,0.183749,2.086367,1.661496,5.760596,4.50,1.260596,Hold
+Cold-Chain,VTX-CC-40,Maasvlakte Cold Annex B,295000,31.437044,0.218401,53.071154,0.032235,0.366349,1.116045,3.816080,4.50,-0.683920,Deploy
+Peak-Automated,VTX-PA-40,Maasvlakte Cross-Dock C,182000,31.025698,0.208690,71.935767,0.256592,2.912803,1.923733,5.256096,4.50,0.756096,Hold

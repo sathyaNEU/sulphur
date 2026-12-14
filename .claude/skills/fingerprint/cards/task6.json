@@ -1,8 +1,8 @@
 {
   "task": "task6",
   "project": "sulfur",
-  "architecture": "v21",
-  "drawn": "2026-12-13",
+  "architecture": "v22",
+  "drawn": "2026-12-14",
   "domain": "general-statistics-data-science",
   "subdomain": "robustness-analysis",
   "client_domain": "general-statistics-data-science",
@@ -10,40 +10,40 @@
   "objective": "descriptive-distribution",
   "shape": "13",
   "answer_shape": "distribution-cut",
-  "weight": "validation",
-  "decision_type": "go_hold_or_stop",
+  "weight": "triage",
+  "decision_type": "structural_verdict",
   "answer_unit": "currency",
   "scoring_unit": "per certified output",
-  "answer": "Deploy Cold-Chain to 2027 production (EUR 3.69 million annual SLA risk, below the EUR 4.50 million ceiling) and hold Core-Sorting (EUR 5.44 million) and Peak-Automated (EUR 5.24 million) in shadow mode for re-engineering.",
-  "answer_source": "task6/generator/core.py and task6/generator/results.py, seed 62105",
+  "answer": "Deploy Cold-Chain to 2027 Hub-Maasvlakte production (EUR 3.816 million/yr annual SLA risk, below the EUR 4.50 million/yr ceiling) and hold Core-Sorting (EUR 5.761 million/yr) and Peak-Automated (EUR 5.256 million/yr) in shadow mode for re-engineering.",
+  "answer_source": "task6/generator/core.py and task6/generator/results.py, seed 62201",
   "gap": [
     "objective",
-    "rule"
+    "population"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
-    "G14",
     "G17",
-    "G13"
+    "G6",
+    "G14"
   ],
   "gate_g": "signal_vs_noise_or_hold",
   "calibration_form": "none",
-  "stump_strategy": "causal_design",
+  "stump_strategy": "uncertainty_hold",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "close_out_summary",
+  "context_artifact": "monitoring_export",
   "stump_class": "analytical",
-  "analyst_test": "After conforming legacy firmware v1 sensor readings via SQLite and reading MRGC-2027 literally, a strong ML engineer fits all-12 Poly2-Ridge/GBDT/Logit on historical hubs (winning 5-fold and LOHO CV by 4x while collapsing Core-Sorting p_surge from 27.2% to 13.9%), drops train-only belt_speed_index and fits direct Poly2-Ridge(alpha=1)/GBDT/MLP/DML on (X, throttle_dial) (achieving 5-fold CV R2=0.79 while reversing the throttle slope and inflating Cold-Chain C_ctrl from EUR 57.7 to EUR 86.2-94.7, or runs naive 2-stage Y~X+M_hat without conditioning on A and still gets EUR 83.9), and fits direct (X,A), noisy-proxy (X,A,W), CV-champion all-feature (X,A,W,Z) Poly2/GBDT (winning 5-fold CV at R2=0.77), or classical 2SLS IV (A~Z) on peak escalations (collapsing Peak-Automated q_esc from 68.8% to 17.0-46.7%), landing 10/100 on reflex/rigorous/cutoff/generous/hedge routes and 35/100 if any single step is cracked.",
-  "domain_test": "All three independent steps are foundational theorems of modern statistical learning and causal machine learning: multi-environment Invariant Causal Prediction against anti-causal OOD shift (L152), nonlinear Pearl Front-Door mediated policy adjustment through a train-only mechanical actuator under unobserved confounding, and Miao-Geng-Tchetgen Tchetgen Proximal Causal Inference via negative-control outcome/exposure bridge regression; swapping nouns outside ML breaks the task.",
+  "analyst_test": "After conforming legacy firmware v1 sensor readings via SQLite and reading MRGC-2027 literally (with zero prose hints on any statistical mechanism), a strong ML engineer fits all-12 Poly2-Ridge/GBDT/Logit on historical hubs (winning 5-fold and LOHO CV by 4.1x while collapsing Core-Sorting p_surge from 28.11% to 14.05%), fits pooled Poly2/GBDT/MLP, hub-FE averaging, or covariate-shift IWERM/DR on identical 8-feature dispatch telemetry with matched 1D N(0,1) marginals (all asymptotically biased by +19 to +23 EUR on Cold-Chain, inflating Cold-Chain from EUR 53.07 to EUR 72.1-76.1 and flipping Cold-Chain to Hold), and observes zero cross-lane Pearson/Spearman correlation and zero LMM ICC on 5-lane peak archives before applying independent Gaussian, exact 1D heavy-tail, direct 1-lane Logit/GBDT/MLP + Poisson-Binomial, heteroskedastic independent-lane Gaussian, or unconditional scale EM onto 12-lane Hub-Maasvlakte windows (collapsing Peak-Automated q_esc from 25.66% to 0.05%-15.27% and flipping Peak-Automated to Deploy), earning 10/100 on reflex, rigorous, cutoff, generous, and hedge routes and 35/100 if any single step is cracked.",
+  "domain_test": "All three independent steps are foundational theorems of statistical learning and multivariate probability: multi-environment Invariant Causal Prediction against anti-causal OOD shift (L152/L154), multi-environment latent-regime prior-shift mixture adaptation with overlapping marginally-matched covariance regimes defeating even the infinite-sample training Bayes regressor E_tr[Y|X], and zero-correlation covariate-gated shared-volatility elliptical tail-dependence copula scaling from 5 to 12 parallel lanes; swapping nouns outside statistical ML breaks the task.",
   "layer2_family": "estimation_fit",
-  "layer2_pattern": "own:icp_anticausal_shift_pearl_front_door_mediation_and_proximal_negative_control_bridge",
+  "layer2_pattern": "own:icp_anticausal_shift_multidomain_latent_regime_prior_shift_and_zero_corr_shared_volatility_tail_copula",
   "layer1": [
     "telemetry sensor firmware v1-to-v2 gain scaling stored in SQLite sensor_firmware_calibration_2024_2026.sqlite for conforming Hub-Alkmaar and Hub-Venlo intake_density and conveyor_load records",
-    "multi-format ML operations archive spanning CSV feature tables, TSV negative-control peak logs, JSON 2027 dispatch plans, SQLite calibration tables, and XLSX ratified governance parameters",
-    "superseded PROVISIONAL_OCT2026 draft sheet inside MRGC_2027_Parameters.xlsx alongside the governing RATIFIED_2027 schedule"
+    "multi-format ML operations archive spanning CSV telemetry tables, TSV five-lane peak window archives, JSON twelve-lane 2027 deployment plans, SQLite calibration tables, and XLSX ratified governance parameters",
+    "superseded PROVISIONAL_OCT2026 draft worksheet inside MRGC_2027_Parameters.xlsx alongside the governing RATIFIED_2027 schedule"
   ],
   "stakeholder_role": "not stated in the prompt",
   "role_family": "product_manager",
@@ -94,11 +94,12 @@
     "second-sentence opener": "deployment",
     "deliverable set": "csv+py+xlsx"
   },
-  "driver": "Certifying which Vortex-ML v4.0 release modules clear a EUR 4.50 million annual SLA risk ceiling at newly commissioned Hub-Maasvlakte multiplies three CV-inverted statistical-learning and causal-ML estimates where every standard supervised pipeline (Poly2-Ridge, GBDT, MLP, Robinson DML, naive 2-stage, and classical 2SLS IV) passes cross-validation yet fails asymptotically. First, five-hub shift archives include three downstream anti-causal telemetry channels that beat invariant causal predictors fourfold on LOHO and 5-fold CV while matching 1D target marginals, collapsing OOD surge probability until cross-hub conditional invariance isolates the four causal intake predictors. Second, historical throttle dispatch records carry an unobserved live dock shock confounding supervisor dial settings and unit cost alongside a train-only mechanical VFD belt-speed actuator, causing direct (X, A) ML models (R2=0.79) and naive 2-stage plug-in omitting A to reverse the throttle response until Pearl front-door adjustment marginalizes historical dial over P(A|X). Third, peak escalation archives carry an unobserved regional parcel wave alongside an upstream feeder-gate exposure proxy and an isolated manual-bay outcome proxy, causing direct (X, A), noisy proxy control (X, A, W), CV-champion all-feature (X, A, W, Z) models (R2=0.77), and classical 2SLS IV (A~Z) to severely understate 2027 bypass escalation risk until proximal 2SLS bridge regression instruments W with Z conditional on (X, A) and integrates the structural residual tail.",
-  "driver_concrete": "Rijnveld Datatechniek B.V. deploys Cold-Chain (EUR 3.69M annual SLA risk, below EUR 4.50M) and holds Core-Sorting (EUR 5.44M) and Peak-Automated (EUR 5.24M) in shadow mode at Hub-Maasvlakte in 2027.",
-  "stump": "Three all-hard CV-inverted statistical-learning and causal-ML steps (25/25/25 + 15 Rec + 10 IF = 100) combined multiplicatively via R_m = (V_m/1e6) * p_surge_m * C_ctrl_m * (1 + 1.80 * q_esc_m): S1 proven multi-environment ICP anti-causal OOD shift (L152) opening Core-Sorting, S2 nonlinear Pearl Front-Door mediated throttle cost opening Cold-Chain against direct Poly2/GBDT/MLP/DML and naive 2-stage, and S3 Proximal Negative-Control Bridge peak escalation opening Peak-Automated against direct, noisy-proxy, CV-champion all-feature Poly2/GBDT, and classical 2SLS IV; all 14 real-ML adversaries fail and reflex/rigorous/cutoff/generous/hedge routes all earn 10/100.",
+  "driver": "Certifying which Vortex-ML v4.0 release modules clear a EUR 4.50 million annual SLA risk ceiling at newly commissioned Hub-Maasvlakte multiplies three zero-prose-hint, asymptotically CV-inverted statistical-learning estimates where standard supervised pipelines pass every routine check yet fail as N -> infinity. First, five-hub shift archives carry three environment-varying anti-causal telemetry channels that beat invariant causal predictors fourfold on LOHO and 5-fold CV with matched 1D target marginals while collapsing OOD surge risk. Second, five-hub dispatch logs mix two unlabelled latent operating regimes whose multivariate covariance matrices (matched 1D N(0,1) marginals) and conditional cost laws stay invariant while latent regime prevalence shifts across hubs and onto Hub-Maasvlakte, causing pooled ML, hub-FE averaging, covariate-shift IWERM/DR, and even the infinite-sample training Bayes regressor E_tr[Y|X] to overstate Cold-Chain unit cost by +19 to +23 EUR until multi-environment latent-regime EM and unlabelled target-prior MLE/BBSE recover true costs. Third, historical five-lane peak windows carry a covariate-gated shared-volatility scale mixture with zero pairwise Pearson/Spearman correlation and zero linear mixed-model ICC, causing independent-lane, exact 1D heavy-tail, direct 1-lane classifier plus Poisson-Binomial, heteroskedastic independent-lane, and unconditional scale models to collapse 12-lane simultaneous co-exceedance risk (>= 6 of 12 lanes |dev| > 32.0) until covariate-gated shared-volatility modeling scales the joint tail from five to twelve parallel lanes.",
+  "driver_concrete": "Rijnveld Datatechniek B.V. deploys Cold-Chain (EUR 3.816M annual SLA risk, below EUR 4.50M) and holds Core-Sorting (EUR 5.761M) and Peak-Automated (EUR 5.256M) in shadow mode at Hub-Maasvlakte in 2027.",
+  "stump": "Three all-hard zero-prose-hint asymptotically CV-inverted statistical-learning steps (25/25/25 + 15 Rec + 10 IF = 100) combined multiplicatively via R_m = (V_m/1e6) * p_surge_m * C_ctrl_m * (1 + 3.60 * q_esc_m): S1 proven multi-environment ICP anti-causal OOD shift (L152/L154) opening Core-Sorting, S2 multi-environment latent-regime prior-shift EM opening Cold-Chain against pooled ML, IWERM/DR, and infinite-sample Bayes-Tr, and S3 zero-correlation covariate-gated shared-volatility 5-to-12-lane tail copula opening Peak-Automated against independent Gaussian/1D/Logit/GBDT/MLP/HetGauss and unconditional scale EM; all 17 real-ML adversaries fail and all reflex/run routes earn 10/100.",
   "differentiation": {
-    "task6": "v21 keeps v20 proven pinned Step 1 anti-causal OOD shift (L152, 0/25 on 1h20m Response 1) and replaces both cracked steps (R214 low-dim degree-2 RIC and R215 2D bistable NLS+MC) with two asymptotically CV-inverted unobserved-confounding causal-ML mechanisms: nonlinear Pearl Front-Door mediated adjustment through train-only belt_speed_index (Step 2) and Miao-Geng-Tchetgen Tchetgen Proximal Negative-Control 2SLS bridge regression via paired proxies Z and W (Step 3), defeating all 14 real-ML adversaries."
+    "task6": "v22 keeps v20/v21 proven 2-for-2 pinned Step 1 anti-causal OOD shift (L152/L154) and replaces prose-telegraphed Front-Door/Proximal steps (R219/R220) with two completely silent, zero-extra-column, zero-prose-hint asymptotic statistical-learning theorems: multi-hub latent-regime prior-shift adaptation (Step 2) and zero-correlation covariate-gated shared-volatility 5-to-12-lane tail-copula scaling (Step 3), defeating all 17 real-ML adversaries.",
+    "task24": "task6 certifies 2027 autonomous parcel-sorting ML deployment modules via multi-environment ICP anti-causal OOD shift, multi-hub overlapping-covariance latent-regime prior-shift EM, and zero-ICC covariate-gated shared-volatility 5-to-12-lane tail-copula scaling, with zero overlap in domain, deliverables, or statistical mechanisms."
   },
   "chain_signature": [
     "assembly-reconciliation",
@@ -108,8 +109,8 @@
     "uncertainty",
     "synthesis"
   ],
-  "results": "R1 legacy firmware v1 conformation from SQLite; R2 Step 1 invariant OOD surge probability and expected overload score via cross-hub invariance; R3 Step 2 interventional 2027 throttle unit cost via Pearl Front-Door mediated adjustment; R4 Step 3 interventional 2027 peak escalation probability (>40.0 pts) and expected severity via Proximal 2SLS bridge regression; R5 cross-step structural invariance, unobserved-confounding, and proximal-orthogonality diagnostics; R6 multiplicative release verdict deploying Cold-Chain and holding Core-Sorting and Peak-Automated.",
-  "one_fact_test": "No single sentence rescues more than one-third of graded results or lands the call: excluding anti-causal proxies via linear invariant regression misses the X0*X1 correlation shift (0% of Step 1); routing through belt_speed_index via naive 2-stage plug-in omitting A in stage 2 stays confounded via M <- A <- U -> Y (0% of Step 2); controlling directly for the manual-bay proxy W without instrumenting W by Z leaves severe attenuation bias (0% of Step 3).",
+  "results": "R1 legacy firmware v1 conformation from SQLite; R2 Step 1 invariant OOD surge probability and expected overload score via cross-hub invariance; R3 Step 2 target 2027 dispatch unit cost via multi-environment latent-regime prior-shift EM; R4 Step 3 target 12-lane simultaneous peak escalation probability (>= 6 of 12 lanes |dev| > 32.0) via covariate-gated shared-volatility scale-mixture copula; R5 cross-step historical archive invariance, hub-mixture ANOVA, zero-ICC/|e|-dependence, and 5-lane joint calibration diagnostics; R6 multiplicative release verdict deploying Cold-Chain and holding Core-Sorting and Peak-Automated.",
+  "one_fact_test": "No single sentence rescues more than one-third of graded results or lands the call: excluding anti-causal proxies via linear invariant OLS misses the X0*X1 correlation shift (0% of Step 1); noticing multivariate Cov(X) shift on Step 2 and applying covariate-shift IWERM/DR leaves +19 EUR bias on Cold-Chain because E_tr[Y|X] itself shifts under latent prior shift (0% of Step 2); modeling shared volatility unconditionally without window covariates W collapses Peak-Automated and Core-Sorting q_esc (0% of Step 3).",
   "doctrine": "independent-steps-2026-12-07",
   "depth_level": 5,
   "lineage": [
@@ -703,6 +704,60 @@
       ],
       "decision_type": "go_hold_or_stop",
       "gate_g": "signal_vs_noise_or_hold"
+    },
+    {
+      "architecture": "v21",
+      "date": "2026-12-13",
+      "fate": "spent 2026-12-14: platform Response 1 (2h 7m, 133 resources) missed call (Deploy All 3) and was genuinely stumped on Step 1 L152/L154 (0/25, 100% pinned), but cracked Step 2 Pearl front-door (R219) and Step 3 proximal negative-control bridge (R220) because PDF/memo prose spelled out the exact DAG exclusion axioms; Holistic Audit v6 FAILED at 0.60 (>=0.50); routed REDESIGN.",
+      "driver": "Certifying which Vortex-ML v4.0 release modules clear a EUR 4.50 million annual SLA risk ceiling at newly commissioned Hub-Maasvlakte multiplies three CV-inverted statistical-learning and causal-ML estimates where every standard supervised pipeline (Poly2-Ridge, GBDT, MLP, Robinson DML, naive 2-stage, and classical 2SLS IV) passes cross-validation yet fails asymptotically. First, five-hub shift archives include three downstream anti-causal telemetry channels that beat invariant causal predictors fourfold on LOHO and 5-fold CV while matching 1D target marginals, collapsing OOD surge probability until cross-hub conditional invariance isolates the four causal intake predictors. Second, historical throttle dispatch records carry an unobserved live dock shock confounding supervisor dial settings and unit cost alongside a train-only mechanical VFD belt-speed actuator, causing direct (X, A) ML models (R2=0.79) and naive 2-stage plug-in omitting A to reverse the throttle response until Pearl front-door adjustment marginalizes historical dial over P(A|X). Third, peak escalation archives carry an unobserved regional parcel wave alongside an upstream feeder-gate exposure proxy and an isolated manual-bay outcome proxy, causing direct (X, A), noisy proxy control (X, A, W), CV-champion all-feature (X, A, W, Z) models (R2=0.77), and classical 2SLS IV (A~Z) to severely understate 2027 bypass escalation risk until proximal 2SLS bridge regression instruments W with Z conditional on (X, A) and integrates the structural residual tail.",
+      "skeleton": {
+        "combination_structure": "counterfactual_or_program_verdict",
+        "decision_form": "go_hold_stop_on_figure",
+        "answer_pattern": "each_correction_alone_flips",
+        "lessons": [
+          "invariant_causal_prediction_anticausal_shift",
+          "front_door_mediated_policy_confounding",
+          "proximal_negative_control_bridge_confounding"
+        ],
+        "mechanisms": [
+          "multi_environment_icp_marginally_matched_anticausal_echo_shift",
+          "nonlinear_pearl_front_door_train_only_actuator_mediation",
+          "proximal_negative_control_2sls_bridge_tail_escalation"
+        ],
+        "detection": [
+          "naive_depends_on_what_it_should_not",
+          "residual_by_subgroup",
+          "layout_or_physics"
+        ],
+        "moves": [
+          "multi_environment_invariance_selection",
+          "pearl_front_door_mediated_adjustment",
+          "proximal_negative_control_2sls_bridge",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "second_grain_source",
+          "schedule_or_plan",
+          "changeover_note",
+          "unused_distractor"
+        ]
+      },
+      "gap": [
+        "objective",
+        "rule"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "generators": [
+        "G14",
+        "G17",
+        "G13"
+      ],
+      "decision_type": "go_hold_or_stop",
+      "gate_g": "signal_vs_noise_or_hold"
     }
   ],
   "lineage_shells": [
@@ -783,27 +838,27 @@
   ],
   "skeleton": {
     "combination_structure": "counterfactual_or_program_verdict",
-    "decision_form": "go_hold_stop_on_figure",
+    "decision_form": "certify_figure_against_line",
     "answer_pattern": "each_correction_alone_flips",
     "lessons": [
       "invariant_causal_prediction_anticausal_shift",
-      "front_door_mediated_policy_confounding",
-      "proximal_negative_control_bridge_confounding"
+      "multidomain_latent_regime_prior_shift",
+      "zero_correlation_shared_volatility_tail_copula"
     ],
     "mechanisms": [
       "multi_environment_icp_marginally_matched_anticausal_echo_shift",
-      "nonlinear_pearl_front_door_train_only_actuator_mediation",
-      "proximal_negative_control_2sls_bridge_tail_escalation"
+      "multihub_overlapping_covariance_latent_regime_prior_shift_em_bbse",
+      "zero_icc_covariate_gated_shared_volatility_5_to_12_lane_tail_copula"
     ],
     "detection": [
       "naive_depends_on_what_it_should_not",
       "residual_by_subgroup",
-      "layout_or_physics"
+      "units_move_together"
     ],
     "moves": [
       "multi_environment_invariance_selection",
-      "pearl_front_door_mediated_adjustment",
-      "proximal_negative_control_2sls_bridge",
+      "multidomain_latent_regime_em_prior_adaptation",
+      "covariate_gated_shared_volatility_copula_scaling",
       "variant_sweep_holds_call"
     ],
     "file_roles": [

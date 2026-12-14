@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""task6/generator/deliver.py -- Architecture 21 Golden Deliverables Generator.
+"""task6/generator/deliver.py -- Architecture 22 Golden Deliverables Generator.
 
 Produces all three golden artifacts inside task6/golden/:
   1. rijnveld_vortex_ml_pipeline.py -- standalone reproducible Python ML training & inference script
@@ -36,9 +36,9 @@ import world as WD        # noqa: E402
 PIPELINE_SCRIPT = '''#!/usr/bin/env python3
 """Rijnveld Datatechniek B.V. - Vortex-ML v4.0 Production Release Certification Pipeline (MRGC-2027).
 
-Standalone, reproducible statistical-learning and causal-ML pipeline trained on the 2024 to 2026
-Dutch regional hub archives to certify the three Hub-Maasvlakte 2027 Vortex-ML v4.0 modules
-(Core-Sorting, Cold-Chain, Peak-Automated) against the EUR 4.50 million/yr annual SLA risk ceiling.
+Standalone, reproducible statistical-learning pipeline trained on the 2024 to 2026 Dutch regional
+hub archives to certify the three Hub-Maasvlakte 2027 Vortex-ML v4.0 modules (Core-Sorting,
+Cold-Chain, Peak-Automated) against the EUR 4.50 million/yr annual SLA risk ceiling.
 
 Usage:
     python3 rijnveld_vortex_ml_pipeline.py --data-dir ../target --out-csv rijnveld_maasvlakte_2027_predictions.csv
@@ -52,7 +52,7 @@ import sqlite3
 
 import numpy as np
 import openpyxl
-from scipy import special, stats
+from scipy import optimize, special, stats
 
 MODULES = ("Core-Sorting", "Cold-Chain", "Peak-Automated")
 HUBS = ("Hub-Alkmaar", "Hub-Breda", "Hub-Zwolle", "Hub-Venlo", "Hub-Arnhem")
@@ -62,13 +62,33 @@ S1_COLS = (
     "drive_torque_index", "roller_drag_index",
     "lane_recirculation_idx", "buffer_utilization_idx", "routing_telemetry_idx",
 )
-S2_COLS = tuple(f"f{i:02d}" for i in range(1, 11))
-S3_COLS = tuple(f"k{i:02d}" for i in range(1, 7))
+S2_COLS = tuple(f"f{i:02d}" for i in range(1, 9))
+S3_COLS = ("k01", "k02", "k03", "k04")
 
 
 def normal_sf(x, mu, sigma):
-    z = (np.asarray(x, dtype=float) - np.asarray(mu, dtype=float)) / (float(sigma) * math.sqrt(2.0))
+    z = (np.asarray(x, dtype=float) - np.asarray(mu, dtype=float)) / (np.asarray(sigma, dtype=float) * math.sqrt(2.0))
     return 0.5 * special.erfc(z)
+
+
+def normal_twosided_sf(tau, mu, sigma):
+    m = np.asarray(mu, dtype=float)
+    s = np.asarray(sigma, dtype=float) * math.sqrt(2.0)
+    return 0.5 * special.erfc((tau - m) / s) + 0.5 * special.erfc((tau + m) / s)
+
+
+def poiss_bin_ge(p_mat, k_req):
+    """Exact Poisson-Binomial P(sum_{k=1}^K B_k >= k_req) for row-wise probabilities p_mat (N, K)."""
+    n, k_tot = p_mat.shape
+    dp = np.zeros((n, k_tot + 1), dtype=float)
+    dp[:, 0] = 1.0
+    for k in range(k_tot):
+        pk = p_mat[:, k:k + 1]
+        dn = np.zeros_like(dp)
+        dn[:, 0] = dp[:, 0] * (1.0 - pk[:, 0])
+        dn[:, 1:] = dp[:, 1:] * (1.0 - pk) + dp[:, :-1] * pk
+        dp = dn
+    return np.sum(dp[:, k_req:], axis=1)
 
 
 def poly2_features(X):
@@ -80,11 +100,14 @@ def poly2_features(X):
     return np.hstack(cols)
 
 
-def fit_ridge(Phi, y, lam):
+def fit_ridge(Phi, y, lam, w=None):
     p = Phi.shape[1]
     pen = lam * np.eye(p)
     pen[0, 0] = 0.0
-    return np.linalg.solve(Phi.T @ Phi + pen, Phi.T @ y)
+    if w is None:
+        return np.linalg.solve(Phi.T @ Phi + pen, Phi.T @ y)
+    Phi_w = Phi * w[:, None]
+    return np.linalg.solve(Phi_w.T @ Phi + pen, Phi_w.T @ y)
 
 
 def load_ratified_parameters(data_dir):
@@ -177,137 +200,208 @@ def fit_invariant_surge_model(data_dir, gains, surge_thresh):
     }
 
 
-def fit_front_door_throttle_model(data_dir):
-    """Step 2: Nonlinear Pearl Front-Door mediated throttle disruption unit cost model.
-    Stage 1 fits mechanical belt_speed_index M | (X, A); Stage 2 fits unit_cost_eur Y | (X, M, A)
-    blocking back-door path M <- A <- U -> Y, then integrates over M | (X, a_2027) via 5-point
-    Gauss-Hermite quadrature while marginalizing historical A' over P(A' | X)."""
-    X_tr, A_tr, M_tr, Y_tr = [], [], [], []
-    with open(os.path.join(data_dir, "throttle_dispatch_history_2024_2026.csv"), encoding="utf-8") as f:
+def fit_latent_regime_dispatch_model(data_dir):
+    """Step 2: Multi-environment 2-regime latent prior-shift EM on dispatch telemetry.
+    Estimates invariant regime Gaussian densities (mu_z, Sigma_z) and quadratic regression laws
+    (beta_z, sigma_z) across 5 regional hubs with hub-specific priors pi_e = P_e(Z=1), then
+    adapts each 2027 module's latent prior pi_m by 1D concave MLE on unlabelled target features X_m."""
+    hub_to_idx = {h: i for i, h in enumerate(HUBS)}
+    X_tr, Y_tr, E_tr = [], [], []
+    with open(os.path.join(data_dir, "dispatch_telemetry_history_2024_2026.csv"), encoding="utf-8") as f:
         for row in csv.DictReader(f):
             X_tr.append([float(row[c]) for c in S2_COLS])
-            A_tr.append(float(row["throttle_dial"]))
-            M_tr.append(float(row["belt_speed_index"]))
             Y_tr.append(float(row["unit_cost_eur"]))
+            E_tr.append(hub_to_idx[row["hub_id"]])
     X_tr = np.asarray(X_tr, dtype=float)
-    A_tr = np.asarray(A_tr, dtype=float)
-    M_tr = np.asarray(M_tr, dtype=float)
     Y_tr = np.asarray(Y_tr, dtype=float)
+    E_tr = np.asarray(E_tr, dtype=int)
 
     te_X = {m: [] for m in MODULES}
-    te_A = {m: [] for m in MODULES}
-    with open(os.path.join(data_dir, "maasvlakte_throttle_schedule_2027.csv"), encoding="utf-8") as f:
+    with open(os.path.join(data_dir, "maasvlakte_dispatch_plan_2027.csv"), encoding="utf-8") as f:
         for row in csv.DictReader(f):
-            m = row["release_module"]
-            te_X[m].append([float(row[c]) for c in S2_COLS])
-            te_A[m].append(float(row["throttle_dial"]))
-    te = {m: (np.asarray(te_X[m], dtype=float), np.asarray(te_A[m], dtype=float)) for m in MODULES}
+            te_X[row["release_module"]].append([float(row[c]) for c in S2_COLS])
+    te_X = {m: np.asarray(te_X[m], dtype=float) for m in MODULES}
 
-    lam = 5.0
-    Phi1 = poly2_features(np.column_stack([X_tr, A_tr]))
-    w_m = fit_ridge(Phi1, M_tr, lam)
-    sig_m = float(np.std(M_tr - Phi1 @ w_m, ddof=Phi1.shape[1]))
+    n, p = X_tr.shape
+    lam = 10.0
+    cov_reg = 1e-4
+    Phi = poly2_features(X_tr)
+    r0 = Y_tr - Phi @ fit_ridge(Phi, Y_tr, lam)
+    resp = np.clip(special.expit(r0 / max(float(np.std(r0)), 1e-6)), 0.05, 0.95)
 
-    PhiX = poly2_features(X_tr)
-    w_a = fit_ridge(PhiX, A_tr, lam)
-    var_ea = float(np.var(A_tr - PhiX @ w_a))
+    for _ in range(75):
+        pis = np.clip([float(np.mean(resp[E_tr == e])) for e in range(len(HUBS))], 0.01, 0.99)
+        w0 = 1.0 - resp
+        w1 = resp
+        n0, n1 = float(np.sum(w0)), float(np.sum(w1))
+        mx0 = np.sum(w0[:, None] * X_tr, axis=0) / n0
+        mx1 = np.sum(w1[:, None] * X_tr, axis=0) / n1
+        D0, D1 = X_tr - mx0, X_tr - mx1
+        C0 = (D0.T * w0) @ D0 / n0 + cov_reg * np.eye(p)
+        C1 = (D1.T * w1) @ D1 / n1 + cov_reg * np.eye(p)
+        b0 = fit_ridge(Phi, Y_tr, lam, w=w0)
+        b1 = fit_ridge(Phi, Y_tr, lam, w=w1)
+        r_0 = Y_tr - Phi @ b0
+        r_1 = Y_tr - Phi @ b1
+        s0 = math.sqrt(float(np.sum(w0 * r_0 * r_0)) / n0)
+        s1 = math.sqrt(float(np.sum(w1 * r_1 * r_1)) / n1)
+        pi_row = pis[E_tr]
+        lp0 = np.log(1.0 - pi_row) + stats.multivariate_normal.logpdf(X_tr, mx0, C0) + stats.norm.logpdf(r_0, 0.0, s0)
+        lp1 = np.log(pi_row) + stats.multivariate_normal.logpdf(X_tr, mx1, C1) + stats.norm.logpdf(r_1, 0.0, s1)
+        resp = special.expit(np.clip(lp1 - lp0, -30.0, 30.0))
 
-    def build_stage2(Xm, Mm, Am):
-        return np.hstack([
-            poly2_features(Xm),
-            Mm[:, None], (Mm ** 2)[:, None], Mm[:, None] * Xm,
-            Am[:, None], (Am ** 2)[:, None], Am[:, None] * Xm,
-        ])
+    mean_y0 = float(np.sum((1.0 - resp) * Y_tr) / np.sum(1.0 - resp))
+    mean_y1 = float(np.sum(resp * Y_tr) / np.sum(resp))
+    if mean_y1 < mean_y0:
+        pis = 1.0 - pis
+        mx0, mx1 = mx1, mx0
+        C0, C1 = C1, C0
+        b0, b1 = b1, b0
+        s0, s1 = s1, s0
+        resp = 1.0 - resp
+        mean_y0, mean_y1 = mean_y1, mean_y0
 
-    Phi2 = build_stage2(X_tr, M_tr, A_tr)
-    w_y = fit_ridge(Phi2, Y_tr, lam)
+    l0_tr = stats.multivariate_normal.logpdf(X_tr, mx0, C0)
+    l1_tr = stats.multivariate_normal.logpdf(X_tr, mx1, C1)
+    g_tr_x = special.expit(np.clip(np.log(pis[E_tr] / (1.0 - pis[E_tr])) + l1_tr - l0_tr, -30.0, 30.0))
+    res_mix = Y_tr - ((1.0 - g_tr_x) * (Phi @ b0) + g_tr_x * (Phi @ b1))
+    f_mix = float(stats.f_oneway(*[res_mix[E_tr == e] for e in range(len(HUBS))]).statistic)
 
-    gh_x, gh_w = np.polynomial.hermite.hermgauss(5)
-    gh_nodes = math.sqrt(2.0) * gh_x
-    gh_wts = gh_w / math.sqrt(math.pi)
-
-    p_x = PhiX.shape[1]
-    idx_a2 = p_x + 2 + X_tr.shape[1] + 1
-
-    c_ctrl = {}
+    c_ctrl, pi_mods = {}, {}
     for m in MODULES:
-        Xm, Am = te[m]
-        m_hat = poly2_features(np.column_stack([Xm, Am])) @ w_m
-        a_bar = poly2_features(Xm) @ w_a
-        acc = np.zeros(len(Xm))
-        for node, wt in zip(gh_nodes, gh_wts):
-            Phi_ev = build_stage2(Xm, m_hat + sig_m * node, a_bar)
-            Phi_ev[:, idx_a2] += var_ea
-            acc += wt * (Phi_ev @ w_y)
-        c_ctrl[m] = float(np.mean(acc))
+        Xm = te_X[m]
+        Phim = poly2_features(Xm)
+        l0 = stats.multivariate_normal.logpdf(Xm, mx0, C0)
+        l1 = stats.multivariate_normal.logpdf(Xm, mx1, C1)
+        pim = 0.5
+        for _ in range(90):
+            gm = special.expit(np.clip(math.log(pim / (1.0 - pim)) + l1 - l0, -30.0, 30.0))
+            pim = float(np.clip(np.mean(gm), 0.001, 0.999))
+        gm = special.expit(np.clip(math.log(pim / (1.0 - pim)) + l1 - l0, -30.0, 30.0))
+        c_ctrl[m] = float(np.mean((1.0 - gm) * (Phim @ b0) + gm * (Phim @ b1)))
+        pi_mods[m] = pim
 
     return {
         "c_ctrl": c_ctrl,
-        "sig_m": sig_m,
-        "beta_M": float(w_y[p_x]),
-        "beta_A_given_M": float(w_y[p_x + 2 + X_tr.shape[1]]),
+        "pi_mods": pi_mods,
+        "pis_hub": [float(x) for x in pis],
+        "f_mix": f_mix,
+        "mean_y0": mean_y0,
+        "mean_y1": mean_y1,
     }
 
 
-def fit_proximal_peak_model(data_dir, escape_thresh):
-    """Step 3: Miao-Geng-Tchetgen Tchetgen Proximal 2SLS Bridge model for peak escalation risk.
-    Stage 1 instruments isolated outcome proxy manual_bay_load_index (W) using upstream exposure
-    proxy feeder_queue_index (Z) conditional on (X, A); Stage 2 fits the proximal bridge equation
-    to recover exact structural mean g_Y(X) + tau(X)*A and structural residual R = gamma_Y*U + eps_Y."""
-    X_tr, Z_tr, W_tr, A_tr, Y_tr = [], [], [], [], []
-    with open(os.path.join(data_dir, "peak_escalation_archive_2024_2026.tsv"), encoding="utf-8") as f:
+def fit_shared_volatility_peak_model(data_dir, dev_thresh, k_min):
+    """Step 3: Covariate-gated shared-volatility scale-mixture EM on 5-lane peak archives,
+    scaled analytically to 12-lane Hub-Maasvlakte windows via exact Poisson-Binomial co-exceedance."""
+    win_order = []
+    win_map = {}
+    with open(os.path.join(data_dir, "peak_lane_archive_2024_2026.tsv"), encoding="utf-8") as f:
         for row in csv.DictReader(f, delimiter="\\t"):
-            X_tr.append([float(row[c]) for c in S3_COLS])
-            Z_tr.append(float(row["feeder_queue_index"]))
-            W_tr.append(float(row["manual_bay_load_index"]))
-            A_tr.append(float(row["bypass_ratio"]))
-            Y_tr.append(float(row["escalation_severity_pts"]))
-    X_tr = np.asarray(X_tr, dtype=float)
-    Z_tr = np.asarray(Z_tr, dtype=float)
-    W_tr = np.asarray(W_tr, dtype=float)
-    A_tr = np.asarray(A_tr, dtype=float)
-    Y_tr = np.asarray(Y_tr, dtype=float)
+            wid = row["window_id"]
+            if wid not in win_map:
+                win_order.append(wid)
+                win_map[wid] = {"w": [float(row["k01"]), float(row["k02"])], "lanes": []}
+            win_map[wid]["lanes"].append((
+                int(row["lane_id"]),
+                [float(row[c]) for c in S3_COLS],
+                float(row["lane_deviation_pts"]),
+            ))
 
-    with open(os.path.join(data_dir, "maasvlakte_peak_dispatch_2027.json"), encoding="utf-8") as f:
+    n_win = len(win_order)
+    k_hist = len(win_map[win_order[0]]["lanes"])
+    W_tr = np.empty((n_win, 2), dtype=float)
+    X_tr = np.empty((n_win, k_hist, 4), dtype=float)
+    Y_tr = np.empty((n_win, k_hist), dtype=float)
+    for t, wid in enumerate(win_order):
+        rec = win_map[wid]
+        lanes = sorted(rec["lanes"], key=lambda z: z[0])
+        W_tr[t] = rec["w"]
+        for k, (_, xf, yf) in enumerate(lanes):
+            X_tr[t, k] = xf
+            Y_tr[t, k] = yf
+
+    with open(os.path.join(data_dir, "maasvlakte_peak_lane_plan_2027.json"), encoding="utf-8") as f:
         doc = json.load(f)
+    te_W = {m: [] for m in MODULES}
     te_X = {m: [] for m in MODULES}
-    te_A = {m: [] for m in MODULES}
-    for rec in doc["windows"]:
-        m = rec["release_module"]
-        te_X[m].append([float(rec[c]) for c in S3_COLS])
-        te_A[m].append(float(rec["bypass_ratio"]))
-    te = {m: (np.asarray(te_X[m], dtype=float), np.asarray(te_A[m], dtype=float)) for m in MODULES}
+    for wrec in doc["windows"]:
+        m = wrec["release_module"]
+        k01, k02 = float(wrec["k01"]), float(wrec["k02"])
+        lanes = sorted(wrec["lanes"], key=lambda z: int(z["lane_id"]))
+        te_W[m].append([k01, k02])
+        te_X[m].append([[k01, k02, float(ln["k03"]), float(ln["k04"])] for ln in lanes])
+    te = {m: (np.asarray(te_W[m], dtype=float), np.asarray(te_X[m], dtype=float)) for m in MODULES}
 
-    lam = 5.0
-    PhiX = poly2_features(X_tr)
-    Phi1 = np.hstack([PhiX, A_tr[:, None], A_tr[:, None] * X_tr, Z_tr[:, None]])
-    W_hat = Phi1 @ fit_ridge(Phi1, W_tr, lam)
+    # Stage A: Lane-level quadratic mean mu(k01..k04)
+    X_flat = X_tr.reshape(-1, 4)
+    Y_flat = Y_tr.reshape(-1)
+    w_mu = fit_ridge(poly2_features(X_flat), Y_flat, 5.0)
+    mu_tr = (poly2_features(X_flat) @ w_mu).reshape(n_win, k_hist)
+    res_tr = Y_tr - mu_tr
+    ss_tr = np.sum(res_tr ** 2, axis=1)
 
-    Phi2 = np.hstack([PhiX, A_tr[:, None], A_tr[:, None] * X_tr, W_hat[:, None]])
-    w2 = fit_ridge(Phi2, Y_tr, lam)
+    # Stage B: 2-regime covariate-gated shared-volatility EM on window sum-of-squares
+    M = 2
+    lam_gate = 2.0
+    Pw = poly2_features(W_tr)
+    p_w = Pw.shape[1]
+    sgs = np.geomspace(2.2, 42.0, M)
+    lp = -k_hist * np.log(sgs)[None, :] - ss_tr[:, None] / (2.0 * (sgs ** 2)[None, :])
+    resp = np.exp(lp - lp.max(axis=1, keepdims=True))
+    resp /= resp.sum(axis=1, keepdims=True)
+    Wg = np.zeros((p_w, M))
+    pen = np.full((p_w, M), lam_gate)
+    pen[0, :] = 0.0
 
-    w_wx = fit_ridge(PhiX, W_tr, lam)
-    ew_tr = PhiX @ w_wx
-    Phi2_struct_tr = np.hstack([PhiX, A_tr[:, None], A_tr[:, None] * X_tr, ew_tr[:, None]])
-    R_tr = Y_tr - Phi2_struct_tr @ w2
-    R_tr = R_tr - float(np.mean(R_tr))
-    sig_R = float(np.std(R_tr, ddof=Phi2.shape[1]))
+    for _ in range(55):
+        sgs = np.sqrt(np.sum(resp * ss_tr[:, None], axis=0) / np.maximum(k_hist * np.sum(resp, axis=0), 1e-9))
 
-    q_esc, ey = {}, {}
+        def lg_gate(th):
+            G = th.reshape(p_w, M)
+            Z = Pw @ G
+            Z -= Z.max(axis=1, keepdims=True)
+            lpr = Z - np.log(np.sum(np.exp(Z), axis=1, keepdims=True))
+            pr = np.exp(lpr)
+            loss = -float(np.sum(resp * lpr)) + 0.5 * float(np.sum(pen * G * G))
+            grad = Pw.T @ (pr - resp) + pen * G
+            return loss, grad.ravel()
+
+        Wg = optimize.minimize(lg_gate, Wg.ravel(), method="L-BFGS-B", jac=True, options={"maxiter": 35}).x.reshape(p_w, M)
+        Z = Pw @ Wg
+        Z -= Z.max(axis=1, keepdims=True)
+        lpr = Z - np.log(np.sum(np.exp(Z), axis=1, keepdims=True))
+        lp = lpr - k_hist * np.log(sgs)[None, :] - ss_tr[:, None] / (2.0 * (sgs ** 2)[None, :])
+        resp = np.exp(lp - lp.max(axis=1, keepdims=True))
+        resp /= resp.sum(axis=1, keepdims=True)
+
+    order = np.argsort(sgs)
+    sgs = sgs[order]
+    Wg = Wg[:, order]
+
+    # Stage C: Scale analytically to 12-lane Hub-Maasvlakte windows
+    q_esc, e_breach = {}, {}
     for m in MODULES:
-        Xm, Am = te[m]
-        px_m = poly2_features(Xm)
-        ew_m = px_m @ w_wx
-        mu_m = np.hstack([px_m, Am[:, None], Am[:, None] * Xm, ew_m[:, None]]) @ w2
-        ey[m] = float(np.mean(mu_m))
-        q_esc[m] = float(np.mean(normal_sf(escape_thresh, mu_m, sig_R)))
+        Wm, Xm = te[m]
+        n_te_w, k_t, _ = Xm.shape
+        mum = (poly2_features(Xm.reshape(-1, 4)) @ w_mu).reshape(n_te_w, k_t)
+        Zm = poly2_features(Wm) @ Wg
+        Zm -= Zm.max(axis=1, keepdims=True)
+        prm = np.exp(Zm)
+        prm /= prm.sum(axis=1, keepdims=True)
+        q_acc = np.zeros(n_te_w)
+        eb_acc = np.zeros(n_te_w)
+        for j in range(M):
+            pl = normal_twosided_sf(dev_thresh, mum, sgs[j])
+            q_acc += prm[:, j] * poiss_bin_ge(pl, k_min)
+            eb_acc += prm[:, j] * np.sum(pl, axis=1)
+        q_esc[m] = float(np.mean(q_acc))
+        e_breach[m] = float(np.mean(eb_acc))
 
     return {
         "q_esc": q_esc,
-        "ey": ey,
-        "tau0": float(w2[PhiX.shape[1]]),
-        "beta_W": float(w2[-1]),
-        "sig_R": sig_R,
+        "e_breach": e_breach,
+        "scales": [float(x) for x in sgs],
     }
 
 
@@ -320,13 +414,14 @@ def main():
     params = load_ratified_parameters(args.data_dir)
     gains = load_firmware_gains(args.data_dir)
     surge_thresh = float(params[MODULES[0]]["surge_threshold_pts"])
-    escape_thresh = float(params[MODULES[0]]["escape_threshold_pts"])
+    dev_thresh = float(params[MODULES[0]]["lane_deviation_threshold_pts"])
+    k_min = int(params[MODULES[0]]["min_simultaneous_breach_lanes"])
     alpha_casc = float(params[MODULES[0]]["cascade_multiplier_alpha"])
     ceiling = float(params[MODULES[0]]["annual_risk_ceiling_eur_m"])
 
     s1 = fit_invariant_surge_model(args.data_dir, gains, surge_thresh)
-    s2 = fit_front_door_throttle_model(args.data_dir)
-    s3 = fit_proximal_peak_model(args.data_dir, escape_thresh)
+    s2 = fit_latent_regime_dispatch_model(args.data_dir)
+    s3 = fit_shared_volatility_peak_model(args.data_dir, dev_thresh, k_min)
 
     rows = []
     for m in MODULES:
@@ -336,7 +431,7 @@ def main():
         mu_s = s1["mean_score"][m]
         c_c = s2["c_ctrl"][m]
         q_e = s3["q_esc"][m]
-        ey_p = s3["ey"][m]
+        eb = s3["e_breach"][m]
         r_m = (vol / 1_000_000.0) * p_s * c_c * (1.0 + alpha_casc * q_e)
         verdict = "Deploy" if r_m < ceiling else "Hold"
         rows.append({
@@ -348,7 +443,7 @@ def main():
             "p_surge_m": f"{p_s:.6f}",
             "c_ctrl_m_eur": f"{c_c:.6f}",
             "q_esc_m": f"{q_e:.6f}",
-            "expected_peak_severity_pts": f"{ey_p:.6f}",
+            "expected_breaching_lanes_of_12": f"{eb:.6f}",
             "cascade_factor": f"{1.0 + alpha_casc * q_e:.6f}",
             "composite_sla_risk_eur_m": f"{r_m:.6f}",
             "annual_risk_ceiling_eur_m": f"{ceiling:.2f}",
@@ -366,12 +461,12 @@ def main():
 
     print("Rijnveld Datatechniek B.V. - Vortex-ML v4.0 2027 Release Certification (MRGC-2027)")
     print(f"  Step 1: Conformed v1 rows={s1['n_v1_conformed']:,} | Invariant cols={s1['invariant_cols']} (ANOVA F={s1['anova_F']:.2f})")
-    print(f"  Step 2: Front-Door beta_M={s2['beta_M']:.2f} | beta_A|M={s2['beta_A_given_M']:+.2f} | sig_M={s2['sig_m']:.4f}")
-    print(f"  Step 3: Proximal tau0={s3['tau0']:+.2f} | beta_W={s3['beta_W']:+.2f} | sig_R={s3['sig_R']:.4f}")
+    print(f"  Step 2: Latent-Regime EM hub priors={[round(x, 3) for x in s2['pis_hub']]} | target priors={ {m: round(s2['pi_mods'][m], 3) for m in MODULES} } (Mix ANOVA F={s2['f_mix']:.2f})")
+    print(f"  Step 3: Shared-Volatility EM scales={[round(x, 2) for x in s3['scales']]} pts")
     for r in rows:
         print(
             f"  {r['release_module']:15s} p_surge={float(r['p_surge_m']):.4f} (mean {float(r['expected_overload_score_pts']):.2f}) | "
-            f"C_ctrl=EUR {float(r['c_ctrl_m_eur']):.2f} | q_esc={float(r['q_esc_m']):.4f} (E[Y]={float(r['expected_peak_severity_pts']):.2f}) | "
+            f"C_ctrl=EUR {float(r['c_ctrl_m_eur']):.2f} | q_esc={float(r['q_esc_m']):.4f} | "
             f"R_m=EUR {float(r['composite_sla_risk_eur_m']):.3f}M -> {r['release_verdict']}"
         )
     print(f"Wrote predictions CSV: {args.out_csv}")
@@ -502,18 +597,18 @@ def build_workbook(cache, out_path):
 
     _section_bar(ws1, 6, "Ratified MRGC-2027 Governance Constants (MRGC_2027_Parameters.xlsx, RATIFIED_2027)", 13)
     _write_table_header(ws1, 7, [
-        "Overload Threshold", "Peak Escalation Threshold", "Cascade Multiplier", "Annual SLA Ceiling",
-        "Deploy Modules", "Hold Modules", "Archive Records", "Conformed v1 Rows",
+        "Overload Threshold", "Lane Dev Threshold", "Cascade Multiplier", "Annual SLA Ceiling",
+        "Deploy Modules", "Hold Modules", "Target Parallel Lanes", "Min Breach Lanes",
         "Valid Spec Crosses", "Cross-Spec Flips", "Min Hold Margin", "Deploy Margin", "Evaluation Basis",
     ])
     ws1.cell(8, 1, params["surge_thresh"])
-    ws1.cell(8, 2, params["escape_thresh"])
+    ws1.cell(8, 2, params["dev_thresh"])
     ws1.cell(8, 3, params["alpha_casc"])
     ws1.cell(8, 4, params["ceiling"])
     ws1.cell(8, 5, '=COUNTIF(M12:M14,"Deploy")')
     ws1.cell(8, 6, '=COUNTIF(M12:M14,"Hold")')
-    ws1.cell(8, 7, counts["s1_train_rows"] + counts["s2_train_rows"] + counts["s3_train_rows"] + counts["s1_target_rows"] + counts["s2_target_rows"] + counts["s3_target_rows"])
-    ws1.cell(8, 8, counts["s1_v1_conformed_rows"])
+    ws1.cell(8, 7, params["k_targ"])
+    ws1.cell(8, 8, params["k_min"])
     ws1.cell(8, 9, comb["cartesian_count"])
     ws1.cell(8, 10, comb["cartesian_flips"])
     ws1.cell(8, 11, "=MIN(K12,K14)-D8")
@@ -521,7 +616,7 @@ def build_workbook(cache, out_path):
     ws1.cell(8, 13, "Unrounded R_m")
     _style_data_row(ws1, 8, 13, num_fmts={
         1: "0.0", 2: "0.0", 3: "0.00", 4: "0.00", 5: "0", 6: "0",
-        7: "#,##0", 8: "#,##0", 9: "#,##0", 10: "0", 11: "+0.000;-0.000", 12: "+0.000;-0.000",
+        7: "0", 8: "0", 9: "#,##0", 10: "0", 11: "+0.000;-0.000", 12: "+0.000;-0.000",
     })
     ws1.row_dimensions[9].height = 8
 
@@ -529,7 +624,7 @@ def build_workbook(cache, out_path):
     _write_table_header(ws1, 11, [
         "Release Module", "Code", "Site Zone", "Annual Blocks V_m",
         "Mean Overload Pts", "Surge Prob p_surge", "Unit Cost C_ctrl EUR",
-        "Peak Escape q_esc", "Expected Peak E[Y]", "Cascade Factor",
+        "Peak Escape q_esc", "Exp Breached Lanes", "Cascade Factor",
         "Annual Risk R_m EUR M", "Ceiling EUR M", "Release Call",
     ])
     for idx, m in enumerate(WD.MODULES):
@@ -542,9 +637,9 @@ def build_workbook(cache, out_path):
         ws1.cell(r, 4, params["volumes"][m])
         ws1.cell(r, 5, f"='OOD Surge Model'!B{tab_r}")
         ws1.cell(r, 6, f"='OOD Surge Model'!C{tab_r}")
-        ws1.cell(r, 7, f"='Front-Door Throttle Model'!B{tab_r}")
-        ws1.cell(r, 8, f"='Proximal Peak Model'!C{tab_r}")
-        ws1.cell(r, 9, f"='Proximal Peak Model'!B{tab_r}")
+        ws1.cell(r, 7, f"='Latent-Regime Dispatch Model'!B{tab_r}")
+        ws1.cell(r, 8, f"='Shared-Volatility Peak Model'!C{tab_r}")
+        ws1.cell(r, 9, f"='Shared-Volatility Peak Model'!B{tab_r}")
         ws1.cell(r, 10, f"=1+$C$8*H{r}")
         ws1.cell(r, 11, f"=(D{r}/1000000)*F{r}*G{r}*J{r}")
         ws1.cell(r, 12, "=$D$8")
@@ -561,7 +656,7 @@ def build_workbook(cache, out_path):
     _write_table_header(ws1, 17, [
         "Release Module", "Annual Risk R_m", "Margin vs 4.50M", "Valid Envelope Low",
         "Valid Envelope High", "Envelope Half-Spread", "Margin / Half-Spread",
-        "All-CV ML Risk", "ERM Only Risk", "Direct (X,A) Risk", "All-Proxy CV Risk",
+        "All-CV ML Risk", "ERM Only Risk", "Pooled S2 Risk", "Logit+PB S3 Risk",
         "Envelope Verdict", "Status",
     ])
     for idx, m in enumerate(WD.MODULES):
@@ -630,7 +725,7 @@ def build_workbook(cache, out_path):
         ws2.cell(r, 6, round(v1_mlp["p_surge"][m], 6))
         ws2.cell(r, 7, round(v1_9f["p_surge"][m], 6))
         ws2.cell(r, 8, round(s1["shortcuts"]["erm_p"][m], 6))
-        ws2.cell(r, 9, f"GBDT {100*s1['shortcuts']['gbdt_p'][m]:.2f}% | Lin {100*s1['shortcuts']['lin_inv_p'][m]:.2f}%")
+        ws2.cell(r, 9, f"GBDT {100*s1['shortcuts']['gbdt_p'][m]:.2f}% | Lin {100*s1['shortcuts']['linear_inv_p'][m]:.2f}%")
         _style_data_row(ws2, r, 9, num_fmts={2: "0.00", 3: "0.00%", 4: "0.00%", 5: "0.00%", 6: "0.00%", 7: "0.00%", 8: "0.00%"},
                         zebra=(idx % 2 == 1), highlight={8: (WARN_BG, WARN_FG, False), 9: (WARN_BG, WARN_FG, False)})
 
@@ -688,163 +783,161 @@ def build_workbook(cache, out_path):
         _style_data_row(ws2, r, 9, num_fmts={2: "0.00", 3: "0.00", 4: "0.00", 5: "0.00", 6: "0.000", 7: "0.00", 8: "0.00"},
                         zebra=(idx_f % 2 == 1), highlight=hl)
 
-    # =================== TAB 3: Front-Door Throttle Model ===================
-    ws3 = wb.create_sheet("Front-Door Throttle Model")
+    # =================== TAB 3: Latent-Regime Dispatch Model ===================
+    ws3 = wb.create_sheet("Latent-Regime Dispatch Model")
     _setup_sheet(
         ws3,
-        "Model 2: Interventional Fixed-Schedule Throttle Unit Cost (C_ctrl,m)",
-        "Nonlinear Pearl Front-Door mediated adjustment trained on 20,000 dispatch records (with belt_speed_index), scored on 4,500 Hub-Maasvlakte slots",
-        [24, 15, 13, 13, 15, 15, 15, 15, 15, 34],
+        "Model 2: Multi-Environment Latent-Regime Prior-Shift Dispatch Unit Cost (C_ctrl,m)",
+        "2-regime Joint EM trained across 24,000 five-hub dispatch logs with hub-varying priors, adapted via 1D target-prior MLE on 6,000 Hub-Maasvlakte slots",
+        [24, 14, 13, 13, 14, 14, 14, 14, 14, 24],
         10,
     )
     _section_bar(ws3, 5, "2027 Hub-Maasvlakte Module Disruption Unit Costs (EUR per Surge Event-Block)", 10)
     _write_table_header(ws3, 6, [
-        "Release Module", "Primary FD EUR", "Band Low", "Band High",
-        "FD MLP-MC EUR", "FD Emp-Res EUR", "Direct Poly2 EUR",
-        "Direct GBDT EUR", "Poly2 DML EUR", "Naive 2-Stage EUR",
+        "Release Module", "Primary EM EUR", "Band Low", "Band High",
+        "Fitted Target pi_m", "Unsup X-GMM EUR", "Pooled Poly2 EUR",
+        "GBDT / MLP EUR", "Cov-Shift IWERM EUR", "Cov-Shift DR / Hub-FE",
     ])
-    v2_mlp = next(v for v in s2["valid_variants"] if v["name"] == "S2_fd_mlp_H28_mc")
-    v2_emp = next(v for v in s2["valid_variants"] if v["name"] == "S2_fd_emp_resid")
+    v2_xgmm = next(v for v in s2["valid_variants"] if v["name"] == "S2_unsup_xgmm_moment")
     for idx, m in enumerate(WD.MODULES):
         r = 7 + idx
         ws3.cell(r, 1, m)
         ws3.cell(r, 2, round(s2["golden_c_ctrl"][m], 6))
         ws3.cell(r, 3, round(s2["bands_c_ctrl"][m][0], 6))
         ws3.cell(r, 4, round(s2["bands_c_ctrl"][m][1], 6))
-        ws3.cell(r, 5, round(v2_mlp["c_ctrl"][m], 6))
-        ws3.cell(r, 6, round(v2_emp["c_ctrl"][m], 6))
-        ws3.cell(r, 7, round(s2["shortcuts"]["dir_poly2_c"][m], 6))
-        ws3.cell(r, 8, round(s2["shortcuts"]["gbdt_c"][m], 6))
-        ws3.cell(r, 9, round(s2["shortcuts"]["dml_c"][m], 6))
-        ws3.cell(r, 10, round(s2["shortcuts"]["naive2s_c"][m], 6))
-        _style_data_row(ws3, r, 10, num_fmts={j: "#,##0.00" for j in range(2, 11)},
+        ws3.cell(r, 5, round(s2["fitted_pi_mods"][m], 4))
+        ws3.cell(r, 6, round(v2_xgmm["c_ctrl"][m], 6))
+        ws3.cell(r, 7, round(s2["shortcuts"]["pooled_poly2_c"][m], 6))
+        ws3.cell(r, 8, f"{s2['shortcuts']['gbdt_c'][m]:.2f} / {s2['shortcuts']['mlp_c'][m]:.2f}")
+        ws3.cell(r, 9, round(s2["shortcuts"]["iwerm_c"][m], 6))
+        ws3.cell(r, 10, f"DR {s2['shortcuts']['dr_c'][m]:.2f} | FE {s2['shortcuts']['hubfe_c'][m]:.2f}")
+        _style_data_row(ws3, r, 10, num_fmts={2: "#,##0.00", 3: "#,##0.00", 4: "#,##0.00", 5: "0.00%", 6: "#,##0.00", 7: "#,##0.00", 9: "#,##0.00"},
                         zebra=(idx % 2 == 1), highlight={j: (WARN_BG, WARN_FG, False) for j in (7, 8, 9, 10)})
 
-    _section_bar(ws3, 11, "Front-Door Mediation Identification and Unobserved-Shock Diagnostics", 10)
+    _section_bar(ws3, 11, "Five-Hub Latent-Regime Prevalence Shift and LOHO Hub-Mean Calibration Diagnostics", 10)
     _write_table_header(ws3, 12, [
-        "Diagnostic Quantity", "Estimate", "t-Statistic", "Reference / Baseline",
-        "Stage-1 M|X,A R2", "Direct (X,A) 5f-CV R2", "Stage-1 Sigma_M", "Training Rows", "Target Slots", "Interpretation",
+        "Regional Hub", "Rows", "Obs Mean Cost EUR", "Avg Pair Corr (f1-f6)",
+        "Fitted Regime-1 pi_e", "Pooled Poly2 Bias EUR", "Pooled Hub ANOVA F",
+        "Mixture Hub ANOVA F", "LOHO RMSE (Pooled)", "LOHO RMSE (Latent EM)",
     ])
-    ws3.cell(13, 1, "Stage-2 Partial Belt Speed Slope (beta_M | X, A)")
-    ws3.cell(13, 2, round(s2["beta_M"], 4))
-    ws3.cell(13, 3, round(s2["t_M"], 2))
-    ws3.cell(13, 4, f"Direct A slope {s2['direct_linear_slope_a']:+.2f}")
-    ws3.cell(13, 5, round(s2["stage1_r2"], 4))
-    ws3.cell(13, 6, round(s2["direct_cv5_r2"], 4))
-    ws3.cell(13, 7, round(s2["sig_M"], 4))
-    ws3.cell(13, 8, counts["s2_train_rows"])
-    ws3.cell(13, 9, counts["s2_target_rows"])
-    ws3.cell(13, 10, "Higher belt speed strongly reduces disruption cost")
-    _style_data_row(ws3, 13, 10, num_fmts={2: "0.000", 3: "0.00", 5: "0.00%", 6: "0.00%", 7: "0.000", 8: "#,##0", 9: "#,##0"})
-    ws3.row_dimensions[13].height = 34
+    for idx_h, hs in enumerate(s2["hub_summary"]):
+        r = 13 + idx_h
+        ws3.cell(r, 1, hs["hub_id"])
+        ws3.cell(r, 2, hs["n_rows"])
+        ws3.cell(r, 3, round(hs["mean_unit_cost_eur"], 4))
+        ws3.cell(r, 4, round(hs["avg_pair_corr"], 4))
+        ws3.cell(r, 5, round(hs["fitted_pi_regime1"], 4))
+        ws3.cell(r, 6, round(hs["pooled_poly2_mean_bias"], 4))
+        ws3.cell(r, 7, round(s2["anova_F_pooled"], 2) if idx_h == 0 else "-")
+        ws3.cell(r, 8, round(s2["anova_F_mix"], 2) if idx_h == 0 else "-")
+        ws3.cell(r, 9, round(s2["loho_hub_rmse_pooled"], 3) if idx_h == 0 else "-")
+        ws3.cell(r, 10, round(s2["loho_hub_rmse_mix"], 3) if idx_h == 0 else "-")
+        hl = {7: (HOLD_BG, HOLD_FG, True), 8: (GO_BG, GO_FG, True), 9: (HOLD_BG, HOLD_FG, True), 10: (GO_BG, GO_FG, True)} if idx_h == 0 else None
+        _style_data_row(ws3, r, 10, num_fmts={
+            2: "#,##0", 3: "#,##0.00", 4: "+0.000;-0.000", 5: "0.00%", 6: "+0.00;-0.00",
+            **({7: "0.0", 8: "0.00", 9: "0.00", 10: "0.00"} if idx_h == 0 else {}),
+        }, zebra=(idx_h % 2 == 1), highlight=hl)
 
-    ws3.cell(14, 1, "Stage-2 Partial Historical Dial Slope (beta_A | X, M)")
-    ws3.cell(14, 2, round(s2["beta_A_given_M"], 4))
-    ws3.cell(14, 3, round(s2["t_A_given_M"], 2))
-    ws3.cell(14, 4, "0.00 if unconfounded")
-    ws3.cell(14, 5, "-")
-    ws3.cell(14, 6, "-")
-    ws3.cell(14, 7, "-")
-    ws3.cell(14, 8, counts["s2_train_rows"])
-    ws3.cell(14, 9, counts["s2_target_rows"])
-    ws3.cell(14, 10, "Proves unobserved dock shock U; refutes direct (X,A) & naive 2S")
-    _style_data_row(ws3, 14, 10, num_fmts={2: "+0.000;-0.000", 3: "+0.00;-0.00", 8: "#,##0", 9: "#,##0"}, zebra=True,
-                    highlight={3: (HOLD_BG, HOLD_FG, True)})
-    ws3.row_dimensions[14].height = 34
-
-    _section_bar(ws3, 16, "Valid Front-Door Estimator Convergence (All 12 Specifications)", 10)
-    _write_table_header(ws3, 17, [
-        "Front-Door Specification", "Core-Sorting EUR", "Cold-Chain EUR", "Peak-Automated EUR",
-        "Cold-Chain vs Primary", "Core vs Primary", "Peak vs Primary", "Stage-2 Family", "Integration Rule", "Band Status",
+    _section_bar(ws3, 19, "Valid Multi-Hub Latent-Regime Estimator Convergence (All 12 Specifications)", 10)
+    _write_table_header(ws3, 20, [
+        "Latent-Regime Specification", "Core-Sorting EUR", "Cold-Chain EUR", "Peak-Automated EUR",
+        "Cold-Chain vs Primary", "Core vs Primary", "Peak vs Primary", "Regime Model", "Target Prior Rule", "Band Status",
     ])
     for idx_v, v in enumerate(s2["valid_variants"]):
-        r = 18 + idx_v
-        ws3.cell(r, 1, v["name"])
+        r = 21 + idx_v
+        nm = v["name"]
+        ws3.cell(r, 1, nm)
         ws3.cell(r, 2, round(v["c_ctrl"]["Core-Sorting"], 4))
         ws3.cell(r, 3, round(v["c_ctrl"]["Cold-Chain"], 4))
         ws3.cell(r, 4, round(v["c_ctrl"]["Peak-Automated"], 4))
         ws3.cell(r, 5, round(v["c_ctrl"]["Cold-Chain"] - s2["golden_c_ctrl"]["Cold-Chain"], 4))
         ws3.cell(r, 6, round(v["c_ctrl"]["Core-Sorting"] - s2["golden_c_ctrl"]["Core-Sorting"], 4))
         ws3.cell(r, 7, round(v["c_ctrl"]["Peak-Automated"] - s2["golden_c_ctrl"]["Peak-Automated"], 4))
-        ws3.cell(r, 8, "Neural MLP" if "mlp" in v["name"] else ("Huber Poly2" if "huber" in v["name"] else "Poly2 Ridge"))
-        ws3.cell(r, 9, "16-draw MC" if "mc" in v["name"] else ("Emp resid" if "emp" in v["name"] else ("Plug-in M_hat" if "plugin" in v["name"] else "5-pt Gauss-Hermite")))
+        ws3.cell(r, 8, "Unsup X-GMM + Moment" if "xgmm" in nm else ("Huber Poly2 EM" if "huber" in nm else ("Linear Expert EM" if "linear" in nm else "Poly2 Joint EM")))
+        ws3.cell(r, 9, "Cov-Proj BBSE" if "cov_bbse" in nm else ("Prior Mean Blend" if "prior_mean" in nm else "1D Concave MLE"))
         ws3.cell(r, 10, "In band / same call")
         _style_data_row(ws3, r, 10, num_fmts={2: "#,##0.00", 3: "#,##0.00", 4: "#,##0.00", 5: "+0.00;-0.00", 6: "+0.00;-0.00", 7: "+0.00;-0.00"},
                         zebra=(idx_v % 2 == 1), highlight={10: (GO_BG, GO_FG, False)})
+        if "xgmm" in nm:
+            ws3.row_dimensions[r].height = 28
 
-    # =================== TAB 4: Proximal Peak Model ===================
-    ws4 = wb.create_sheet("Proximal Peak Model")
+    # =================== TAB 4: Shared-Volatility Peak Model ===================
+    ws4 = wb.create_sheet("Shared-Volatility Peak Model")
     _setup_sheet(
         ws4,
-        "Model 3: Interventional Fixed-Bypass Peak Escalation Risk (q_esc,m and E[Y])",
-        f"Proximal 2SLS Bridge trained on 24,000 peak windows (Stage-1 F={s3['f_stage1']:.1f}, sigma_R={s3['sig_R']:.3f}), scored on 4,500 Hub-Maasvlakte windows",
-        [24, 14, 14, 13, 13, 14, 14, 15, 15, 16],
+        "Model 3: Covariate-Gated Shared-Volatility 12-Lane Peak Escalation Risk (q_esc,m)",
+        f"2-regime covariate-gated scale-mixture EM trained on 6,000 5-lane windows (30,000 lane rows), scaled via exact Poisson-Binomial to 4,500 12-lane windows (>= 6 of 12 |dev| > 32.0)",
+        [24, 14, 14, 13, 13, 14, 14, 14, 14, 24],
         10,
     )
-    _section_bar(ws4, 5, "2027 Hub-Maasvlakte Peak Escalation Probabilities (P(Y > 40.0)) and Expected Severity", 10)
+    _section_bar(ws4, 5, "2027 Hub-Maasvlakte 12-Lane Co-Exceedance Probabilities P(>= 6 of 12 lanes |dev| > 32.0)", 10)
     _write_table_header(ws4, 6, [
-        "Release Module", "Primary E[Y]", "Primary q_esc", "Band Low", "Band High",
-        "5f-CF Prox q_esc", "Emp-Tail q_esc", "Direct (X,A) q_esc",
-        "All-Proxy CV q_esc", "Classical 2SLS IV",
+        "Release Module", "Exp Breached Lanes", "Primary q_esc", "Band Low", "Band High",
+        "EM M=4 q_esc", "2-Stage MLP q_esc", "Logit+PB q_esc",
+        "Ind-HetGauss q_esc", "Ind-1D / Uncond-EM",
     ])
-    v3_cf = next(v for v in s3["valid_variants"] if v["name"] == "S3_prox_5f_crossfit")
-    v3_emp = next(v for v in s3["valid_variants"] if v["name"] == "S3_prox_emp_tail")
+    v3_em4 = next(v for v in s3["valid_variants"] if v["name"] == "S3_em4_poly2")
+    v3_2s = next(v for v in s3["valid_variants"] if v["name"] == "S3_2stage_rms_mlp")
     for idx, m in enumerate(WD.MODULES):
         r = 7 + idx
         ws4.cell(r, 1, m)
-        ws4.cell(r, 2, round(s3["golden_ey"][m], 6))
+        ws4.cell(r, 2, round(s3["golden_e_breach"][m], 6))
         ws4.cell(r, 3, round(s3["golden_q_esc"][m], 6))
         ws4.cell(r, 4, round(s3["bands_q_esc"][m][0], 6))
         ws4.cell(r, 5, round(s3["bands_q_esc"][m][1], 6))
-        ws4.cell(r, 6, round(v3_cf["q_esc"][m], 6))
-        ws4.cell(r, 7, round(v3_emp["q_esc"][m], 6))
-        ws4.cell(r, 8, round(s3["shortcuts"]["xa_q"][m], 6))
-        ws4.cell(r, 9, round(s3["shortcuts"]["all_q"][m], 6))
-        ws4.cell(r, 10, round(s3["shortcuts"]["iv_q"][m], 6))
-        _style_data_row(ws4, r, 10, num_fmts={2: "0.00", **{j: "0.00%" for j in range(3, 11)}},
+        ws4.cell(r, 6, round(v3_em4["q_esc"][m], 6))
+        ws4.cell(r, 7, round(v3_2s["q_esc"][m], 6))
+        ws4.cell(r, 8, round(s3["shortcuts"]["logit_q"][m], 6))
+        ws4.cell(r, 9, round(s3["shortcuts"]["hetg_q"][m], 6))
+        ws4.cell(r, 10, f"1D {100*s3['shortcuts']['ind1d_q'][m]:.2f}% | Unc {100*s3['shortcuts']['uncond_em_q'][m]:.2f}%")
+        _style_data_row(ws4, r, 10, num_fmts={2: "0.00", **{j: "0.00%" for j in range(3, 10)}},
                         zebra=(idx % 2 == 1), highlight={j: (WARN_BG, WARN_FG, False) for j in (8, 9, 10)})
 
-    _section_bar(ws4, 11, "Proximal Negative-Control Bridge Identification and CV-Inversion Diagnostics", 10)
+    _section_bar(ws4, 11, "Historical 5-Lane Cross-Lane Dependence and Joint Tail Calibration Diagnostics", 10)
     _write_table_header(ws4, 12, [
-        "Stage-1 F (Z -> W|X,A)", "Bridge Slope tau_0", "Proxy Slope beta_W", "Structural SD sigma_R",
-        "Direct (X,A) 5f-CV R2", "All-Proxy (X,A,W,Z) CV R2", "Leakage |t(Z|X,A,W)|",
-        "Proximal |t(Z, e_prox)|", "Corr(Z,W|X)", "Corr(A,W|X)",
+        "Pairwise Pearson r", "Pairwise Spearman rho", "Linear LMM ICC", "Pairwise Corr(|e_i|,|e_j|)",
+        "Pairwise Corr(e_i^2,e_j^2)", "Fitted Calm/Storm SD", "Hist5 Obs P(>=4/5)",
+        "Hist5 Gated EM P(>=4/5)", "Hist5 Ind-1D P(>=4/5)", "NLL Gain vs Ind-Gauss",
     ])
-    ws4.cell(13, 1, round(s3["f_stage1"], 1))
-    ws4.cell(13, 2, round(s3["tau0"], 4))
-    ws4.cell(13, 3, round(s3["beta_W"], 4))
-    ws4.cell(13, 4, round(s3["sig_R"], 4))
-    ws4.cell(13, 5, round(s3["cv5_xa_r2"], 4))
-    ws4.cell(13, 6, round(s3["cv5_all_r2"], 4))
-    ws4.cell(13, 7, round(s3["t_z_given_w"], 2))
-    ws4.cell(13, 8, round(s3["t_z_prox"], 4))
-    ws4.cell(13, 9, round(s3["corr_zw_given_x"], 4))
-    ws4.cell(13, 10, round(s3["corr_aw_given_x"], 4))
+    ws4.cell(13, 1, round(s3["corr_pearson"], 4))
+    ws4.cell(13, 2, round(s3["corr_spearman"], 4))
+    ws4.cell(13, 3, round(s3["lmm_icc"], 4))
+    ws4.cell(13, 4, round(s3["corr_abs"], 4))
+    ws4.cell(13, 5, round(s3["corr_sq"], 4))
+    ws4.cell(13, 6, f"{s3['fitted_scales'][0]:.2f} / {s3['fitted_scales'][1]:.2f} pts")
+    ws4.cell(13, 7, round(s3["hist5_obs_ge4"], 6))
+    ws4.cell(13, 8, round(s3["hist5_gold_ge4"], 6))
+    ws4.cell(13, 9, round(s3["hist5_ind1d_ge4"], 6))
+    ws4.cell(13, 10, round(s3["nll_ind_gauss"] - s3["nll_gated_em2"], 1))
     _style_data_row(ws4, 13, 10, num_fmts={
-        1: "#,##0.0", 2: "+0.000;-0.000", 3: "+0.000;-0.000", 4: "0.000",
-        5: "0.00%", 6: "0.00%", 7: "0.00", 8: "0.000", 9: "+0.000;-0.000", 10: "+0.000;-0.000",
-    }, highlight={7: (HOLD_BG, HOLD_FG, True), 8: (GO_BG, GO_FG, True)})
+        1: "+0.0000;-0.0000", 2: "+0.0000;-0.0000", 3: "+0.0000;-0.0000",
+        4: "+0.0000;-0.0000", 5: "+0.0000;-0.0000",
+        7: "0.00%", 8: "0.00%", 9: "0.00%", 10: "#,##0.0",
+    }, highlight={4: (GO_BG, GO_FG, True), 8: (GO_BG, GO_FG, True), 9: (HOLD_BG, HOLD_FG, True)})
     ws4.row_dimensions[13].height = 26
 
-    _section_bar(ws4, 15, "Valid Proximal Bridge Estimator Convergence (All 12 Specifications)", 10)
+    _section_bar(ws4, 15, "Valid Covariate-Gated Shared-Volatility Estimator Convergence (All 12 Specifications)", 10)
     _write_table_header(ws4, 16, [
-        "Proximal Specification", "Core q_esc", "Cold q_esc", "Peak q_esc",
-        "Core E[Y]", "Cold E[Y]", "Peak E[Y]", "Stage-1 Form", "Tail Integration", "Band Status",
+        "Copula Specification", "Core q_esc", "Cold q_esc", "Peak q_esc",
+        "Core Exp Lanes", "Cold Exp Lanes", "Peak Exp Lanes", "Volatility Regimes", "Gate / Tail Form", "Band Status",
     ])
     for idx_v, v in enumerate(s3["valid_variants"]):
         r = 17 + idx_v
-        ws4.cell(r, 1, v["name"])
+        nm = v["name"]
+        ws4.cell(r, 1, nm)
         ws4.cell(r, 2, round(v["q_esc"]["Core-Sorting"], 6))
         ws4.cell(r, 3, round(v["q_esc"]["Cold-Chain"], 6))
         ws4.cell(r, 4, round(v["q_esc"]["Peak-Automated"], 6))
-        ws4.cell(r, 5, round(v["ey"]["Core-Sorting"], 4))
-        ws4.cell(r, 6, round(v["ey"]["Cold-Chain"], 4))
-        ws4.cell(r, 7, round(v["ey"]["Peak-Automated"], 4))
-        ws4.cell(r, 8, "Poly2(X,A,Z)" if "s1_poly2" in v["name"] else ("5-fold CF" if "crossfit" in v["name"] else "Linear Z + Poly2(X)"))
-        ws4.cell(r, 9, "Empirical quantiles" if "emp_tail" in v["name"] else "Gaussian R_tr")
+        ws4.cell(r, 5, round(v["e_breach"]["Core-Sorting"], 4))
+        ws4.cell(r, 6, round(v["e_breach"]["Cold-Chain"], 4))
+        ws4.cell(r, 7, round(v["e_breach"]["Peak-Automated"], 4))
+        ws4.cell(r, 8, "M=4 Scale EM" if "em4" in nm else ("M=3 Scale EM" if "em3" in nm else ("2-Stage Log-RMS" if "2stage" in nm else "M=2 Scale EM")))
+        ws4.cell(r, 9, "MLP Gate" if "mlp" in nm else ("Emp Within-Regime" if "emp_within" in nm else ("Linear Gate" if "lin_gate" in nm else "Poly2 Gate + PB")))
         ws4.cell(r, 10, "In band / same call")
         _style_data_row(ws4, r, 10, num_fmts={2: "0.00%", 3: "0.00%", 4: "0.00%", 5: "0.00", 6: "0.00", 7: "0.00"},
                         zebra=(idx_v % 2 == 1), highlight={10: (GO_BG, GO_FG, False)})
+        if "emp_within" in nm:
+            ws4.row_dimensions[r].height = 28
 
     # =================== TAB 5: Model Diagnostics ===================
     ws5 = wb.create_sheet("Model Diagnostics")
@@ -860,16 +953,16 @@ def build_workbook(cache, out_path):
         "Archive File", "Category", "Records", "Used in Gating", "Preprocessing Applied", "Scope Authority", "Disposition Notes",
     ])
     file_rows = [
-        (WD.FILES["spec_pdf"], "Governing Standard", 2, "Yes", "Read verbatim", "MRGC-2027", "Pins estimands, hardware/facility facts, EUR 4.50M gate"),
-        (WD.FILES["memo_docx"], "Engineering Memo", 4, "Context", "Read verbatim", "Dec 2026 Handoff", "Confirms ratification, v1-v2 retrofit, VFD/annex architecture"),
+        (WD.FILES["spec_pdf"], "Governing Standard", 2, "Yes", "Read verbatim", "MRGC-2027", "Pins estimands, risk formula, EUR 4.50M unrounded gate"),
+        (WD.FILES["memo_docx"], "Engineering Memo", 4, "Context", "Read verbatim", "Dec 2026 Handoff", "Confirms ratification, v1-v2 retrofit, 5-to-12 lane layout"),
         (WD.FILES["params_xlsx"], "Parameters XLSX", 3, "Yes (RATIFIED)", "Excluded PROVISIONAL", "MRGC-2027 §1.2", "PROVISIONAL_OCT2026 superseded 14 Dec 2026"),
         (WD.FILES["cal_sqlite"], "SQLite Register", counts["cal_gain_rows"], "Yes", "Joined on hub+ver", "MRGC-2027 §2.1", f"Conformed {counts['s1_v1_conformed_rows']:,} legacy v1 rows to v2"),
         (WD.FILES["s1_train_csv"], "Hub Telemetry CSV", counts["s1_train_rows"], "Yes (Model 1)", "Firmware v2 scaling", "MRGC-2027 §2.1", "5 Dutch hubs x 8,000 shift intervals (2024-2026)"),
         (WD.FILES["s1_target_csv"], "2027 Shift CSV", counts["s1_target_rows"], "Yes (Model 1)", "Verified v2 scale", "MRGC-2027 §2.1", "3 modules x 3,000 planned Hub-Maasvlakte shifts"),
-        (WD.FILES["s2_train_csv"], "Dispatch Log CSV", counts["s2_train_rows"], "Yes (Model 2)", "Front-Door mediation", "MRGC-2027 §2.2", "10 features + dial + train-only belt speed + unit cost"),
-        (WD.FILES["s2_target_csv"], "2027 Schedule CSV", counts["s2_target_rows"], "Yes (Model 2)", "Scored via Front-Door", "MRGC-2027 §2.2", "3 modules x 1,500 fixed planned slots (no belt speed)"),
-        (WD.FILES["s3_train_tsv"], "Peak Archive TSV", counts["s3_train_rows"], "Yes (Model 3)", "Proximal 2SLS bridge", "MRGC-2027 §2.3", "6 features + feeder queue + manual bay + bypass + severity"),
-        (WD.FILES["s3_target_json"], "2027 Peak JSON", counts["s3_target_rows"], "Yes (Model 3)", "Scored via Proximal", "MRGC-2027 §2.3", "3 modules x 1,500 fixed planned peak windows"),
+        (WD.FILES["s2_train_csv"], "Dispatch Log CSV", counts["s2_train_rows"], "Yes (Model 2)", "Multi-hub 2-regime EM", "MRGC-2027 §2.2", "5 Dutch hubs x 4,800 dispatches (f01..f08 + unit cost)"),
+        (WD.FILES["s2_target_csv"], "2027 Dispatch CSV", counts["s2_target_rows"], "Yes (Model 2)", "1D target-prior MLE", "MRGC-2027 §2.2", "3 modules x 2,000 planned slots (identical f01..f08 schema)"),
+        (WD.FILES["s3_train_tsv"], "Peak Lane TSV", counts["s3_train_lane_rows"], "Yes (Model 3)", "Gated scale-mix EM", "MRGC-2027 §2.3", "6,000 5-lane historical windows (30,000 lane rows)"),
+        (WD.FILES["s3_target_json"], "2027 Peak JSON", counts["s3_target_windows"], "Yes (Model 3)", "12-lane PB scaling", "MRGC-2027 §2.3", "4,500 12-lane windows (54,000 lane evaluations)"),
         (WD.FILES["grid_xlsx"], "Commercial XLSX", 36, "Excluded", "None", "MRGC-2027 §1.3", "Dutch wholesale power clearing; non-gating context"),
         (WD.FILES["berth_json"], "Port Liaison JSON", 4, "Excluded", "None", "MRGC-2027 §1.3", "Rotterdam quarterly berth volume; non-gating context"),
     ]
@@ -887,17 +980,20 @@ def build_workbook(cache, out_path):
     ])
     vr = comb["valid_route_risks"]
     summary_rows = [
-        ("Primary (Inv Poly2 + FD Poly2 + Proximal 2SLS)", comb["golden_R_m"], True),
-        ("All-Neural & Empirical Tail (MLP28 + FD-MLP + Prox-Emp)", vr["R_all_neural_emp"], True),
-        ("All-Huber Robust (Inv Huber + FD Huber + Prox Huber)", vr["R_all_huber"], True),
-        ("9-Feat Invariant + FD Primary + Proximal Primary", vr["R_s1_inv9"], True),
-        ("Primary S1 + Emp-Residual FD + 5-Fold CF Proximal", {m: (params["volumes"][m]/1e6)*s1["golden_p_surge"][m]*v2_emp["c_ctrl"][m]*(1+params["alpha_casc"]*v3_cf["q_esc"][m]) for m in WD.MODULES}, True),
-        ("Biased Standard ML (All-12 ERM + Direct Poly2 + All-Proxy CV)", comb["routes_R_m"]["reflex_all_lost"], False),
-        ("Biased GBDT Pipeline (GBDT ERM + Direct GBDT + GBDT All-Proxy)", comb["routes_R_m"]["rigorous_standard_ml"], False),
-        ("Partial Shortcut: Poly2 Robinson DML (X, A) on Model 2", comb["routes_R_m"]["s2_dml_route"], False),
-        ("Partial Shortcut: Classical 2SLS IV (A ~ Z) on Model 3", comb["routes_R_m"]["s3_2sls_iv_route"], False),
+        ("Primary (Inv Poly2 + Multi-Hub Latent EM + Gated Scale EM)", comb["golden_R_m"]),
+        ("All-Alt Family (Inv MLP28 + Unsup X-GMM Moment + 2-Stage MLP)", vr["R_all_alt_family"]),
+        ("All-Huber Robust (Inv Huber + Huber Latent EM + Huber Scale EM)", vr["R_all_huber"]),
+        ("9-Feat Invariant + Cov-Proj BBSE + M=4 Scale EM", {
+            m: (params["volumes"][m] / 1e6) * v1_9f["p_surge"][m] * next(v for v in s2["valid_variants"] if v["name"] == "S2_em_cov_bbse")["c_ctrl"][m] * (1.0 + params["alpha_casc"] * v3_em4["q_esc"][m])
+            for m in WD.MODULES
+        }),
+        ("Biased Standard ML (All-12 ERM + Pooled Poly2 + Direct Logit+PB)", comb["routes_R_m"]["reflex_all_lost"]),
+        ("Biased GBDT Pipeline (All-12 GBDT + Pooled GBDT + GBDT+PB)", comb["routes_R_m"]["rigorous_standard_ml"]),
+        ("Partial Shortcut: Covariate-Shift IWERM on Model 2", comb["routes_R_m"]["one_fact_iwerm"]),
+        ("Partial Shortcut: Heteroskedastic Ind-Gauss on Model 3", comb["routes_R_m"]["s3_hetg_route"]),
+        ("Partial Shortcut: Unconditional Scale EM on Model 3", comb["routes_R_m"]["one_fact_uncond_em"]),
     ]
-    for idx_s, (label, rmap, ok) in enumerate(summary_rows):
+    for idx_s, (label, rmap) in enumerate(summary_rows):
         r = 22 + idx_s
         dep = [m for m in WD.MODULES if rmap[m] < params["ceiling"]]
         hld = [m for m in WD.MODULES if rmap[m] >= params["ceiling"]]

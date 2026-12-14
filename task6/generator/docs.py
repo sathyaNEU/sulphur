@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""task6/generator/docs.py -- Architecture 21 governing standard PDF (MRGC-2027) and
-engineering close-out memo DOCX for Rijnveld Datatechniek B.V.
+"""task6/generator/docs.py -- Architecture 22 governing standard PDF (MRGC-2027) and
+engineering handoff memo DOCX for Rijnveld Datatechniek B.V.
 
-Pure WHAT specifications: pins module scope, archive conventions, physical actuator/facility
-architecture, target 2027 estimands, multiplicative risk formula, EUR 4.50M ceiling, and
-deliverables without naming or hinting at any statistical/causal estimation method or
-quoting verbatim CSV column names.
+Pure WHAT specifications across all three independent steps: pins module scope, archive
+conventions, firmware v1-to-v2 gain alignment, target 2027 estimands (zero hints about
+anti-causal shift, latent regimes, prior shift, volatility mixtures, or copulas),
+multiplicative risk formula, EUR 4.50M unrounded ceiling, and required deliverables.
 """
 import os
 import sys
@@ -43,26 +43,26 @@ def write_spec_pdf(out_dir):
     st_title = ParagraphStyle("title", parent=base["Normal"], fontName="Helvetica-Bold", fontSize=13.5,
                               textColor=navy, spaceBefore=0, spaceAfter=3)
     st_sub = ParagraphStyle("sub", parent=base["Normal"], fontName="Helvetica", fontSize=8.2,
-                            textColor=muted, spaceBefore=0, spaceAfter=6)
-    st_h2 = ParagraphStyle("h2", parent=base["Normal"], fontName="Helvetica-Bold", fontSize=9.8,
-                           textColor=navy, spaceBefore=6, spaceAfter=2.5)
-    st_body = ParagraphStyle("body", parent=base["Normal"], fontName="Helvetica", fontSize=8.5,
-                             leading=11.1, textColor=colors.HexColor("#1E293B"), spaceBefore=0, spaceAfter=3.8)
+                            textColor=muted, spaceBefore=0, spaceAfter=7)
+    st_h2 = ParagraphStyle("h2", parent=base["Normal"], fontName="Helvetica-Bold", fontSize=10.0,
+                           textColor=navy, spaceBefore=7, spaceAfter=3)
+    st_body = ParagraphStyle("body", parent=base["Normal"], fontName="Helvetica", fontSize=8.7,
+                             leading=11.6, textColor=colors.HexColor("#1E293B"), spaceBefore=0, spaceAfter=4.5)
     st_note = ParagraphStyle("note", parent=base["Normal"], fontName="Helvetica-Oblique", fontSize=8.0,
-                             leading=10.4, textColor=slate, spaceBefore=2, spaceAfter=3)
+                             leading=10.5, textColor=slate, spaceBefore=3, spaceAfter=3)
 
     t_style = TableStyle([
         ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#E8EEF5")),
         ("TEXTCOLOR", (0, 0), (-1, 0), navy),
         ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
         ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
-        ("FONTSIZE", (0, 0), (-1, -1), 8.1),
+        ("FONTSIZE", (0, 0), (-1, -1), 8.2),
         ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#CBD5E1")),
         ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
         ("LEFTPADDING", (0, 0), (-1, -1), 5),
         ("RIGHTPADDING", (0, 0), (-1, -1), 5),
-        ("TOPPADDING", (0, 0), (-1, -1), 3.2),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 3.2),
+        ("TOPPADDING", (0, 0), (-1, -1), 3.4),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 3.4),
     ])
 
     story = [
@@ -79,13 +79,13 @@ def write_spec_pdf(out_dir):
             "the three Vortex-ML v4.0 autonomous operations modules scheduled for deployment at "
             "Hub-Maasvlakte (Rotterdam): <b>Core-Sorting</b>, <b>Cold-Chain</b>, and <b>Peak-Automated</b>. "
             "Each module is certified independently against the annual SLA risk ceiling in Section 3. "
-            "Modules clearing the ceiling enter live 2027 production; modules at or above the ceiling remain "
-            "in shadow mode for re-engineering.",
+            "Modules strictly below the ceiling enter live 2027 production; modules at or above the ceiling "
+            "remain in shadow mode pending re-engineering.",
             st_body,
         ),
         Paragraph(
             "<b>1.2 Archive Freeze and Parameter Precedence.</b> Historical operating archives span "
-            "1 January 2024 through 31 December 2026 across Rijnveld's five active regional hubs "
+            "1 January 2024 through 31 December 2026 across Rijnveld's five active Dutch regional hubs "
             "(Hub-Alkmaar, Hub-Breda, Hub-Zwolle, Hub-Venlo, and Hub-Arnhem). All contractual parameters, "
             "annualized block volumes, risk thresholds, and the risk ceiling shall be taken exclusively from "
             "the <b>RATIFIED_2027</b> worksheet of <b>MRGC_2027_Parameters.xlsx</b> (ratified 14 December "
@@ -116,38 +116,33 @@ def write_spec_pdf(out_dir):
             st_body,
         ),
         Paragraph(
-            "<b>2.2 Fixed-Schedule Throttle Disruption Unit Cost (C_ctrl,m).</b> For each release module m, "
+            "<b>2.2 Planned Dispatch Disruption Unit Cost (C_ctrl,m).</b> For each release module m, "
             "C_ctrl,m is defined as the expected 2027 disruption unit cost in EUR per surge event-block "
-            "realized when Hub-Maasvlakte executes the pre-committed fixed throttle dial settings across "
-            "the 1,500 planned 2027 dispatch slots per module in <b>maasvlakte_throttle_schedule_2027.csv</b> "
-            "(ten standardized shift features and fixed continuous dial setting, without manual floor "
-            "override), estimated from the 2024 to 2026 dispatch archive in "
-            "<b>throttle_dispatch_history_2024_2026.csv</b>. During 2024 to 2026, regional shift "
-            "supervisors adjusted the throttle dial during live shifts in response to unlogged dock-floor "
-            "conditions. On Rijnveld sorting hardware, the PLC throttle dial acts strictly as a closed-loop "
-            "speed reference to the variable-frequency belt drive (logged as belt speed in the historical "
-            "archive); the dial has no physical pathway to parcel disruption cost other than through the "
-            "resulting belt speed, and the motor drive controller takes no input from floor supervisor "
-            "observations.",
+            "realized across the 2,000 planned 2027 Hub-Maasvlakte dispatch slots per module in "
+            "<b>maasvlakte_dispatch_plan_2027.csv</b> (eight standardized operational dispatch features), "
+            "estimated from the 2024 to 2026 five-hub dispatch archive in "
+            "<b>dispatch_telemetry_history_2024_2026.csv</b> (24,000 historical slots across the five "
+            "regional hubs). The certification package shall report expected C_ctrl,m in EUR per event-block "
+            "for each module.",
             st_body,
         ),
         Paragraph(
-            "<b>2.3 Peak Escalation Risk Under Pre-Scheduled Priority Bypass (q_esc,m).</b> For each "
-            "release module m, q_esc,m is defined as the expected fraction of realized 2027 Hub-Maasvlakte "
-            "peak operating windows whose realized peak escalation severity strictly exceeds <b>40.0 points</b> "
-            "when Hub-Maasvlakte executes the fixed pre-scheduled priority bypass settings across the 1,500 "
-            "planned 2027 peak windows per module in <b>maasvlakte_peak_dispatch_2027.json</b> (six "
-            "standardized shift features and fixed bypass ratio, without manual coordinator override), "
-            "estimated from the 2024 to 2026 peak archive in <b>peak_escalation_archive_2024_2026.tsv</b>. "
-            "During 2024 to 2026, regional coordinators adjusted the priority bypass ratio during live peak "
-            "windows in response to unlogged regional parcel waves. Alongside the historical windows, the "
-            "archive logs two auxiliary site meters: an inbound highway feeder queue reading recorded 30 "
-            "minutes prior to dispatch (reflecting incoming regional waves and visible to coordinators "
-            "before setting the bypass ratio, with no direct physical effect on automated sorter escalation "
-            "once the live regional wave and bypass ratio are realized) and a manual annex bay load reading "
-            "recorded in the physically isolated oversize manual-handling hall (sharing the same regional "
-            "parcel waves, with zero mechanical or control linkage to the automated sorter bypass ratio or "
-            "automated feeder gate). Report q_esc,m and expected peak escalation severity E[Y] per module.",
+            "<b>2.3 Parallel-Bank Peak Escalation Risk (q_esc,m).</b> Regional hubs operated five parallel "
+            "sorter lanes per peak operating window (6,000 historical five-lane windows = 30,000 lane "
+            "records in <b>peak_lane_archive_2024_2026.tsv</b>), whereas Hub-Maasvlakte is commissioned with "
+            "<b>12 parallel sorter lanes</b> per peak operating window (1,500 planned twelve-lane windows "
+            "per module in <b>maasvlakte_peak_lane_plan_2027.json</b>). For each release module m, q_esc,m "
+            "is defined as the expected fraction of realized 2027 Hub-Maasvlakte 12-lane peak windows in "
+            "which <b>at least 6 of the 12 parallel lanes</b> simultaneously record a lane balance deviation "
+            "strictly exceeding <b>32.0 points in absolute magnitude</b> (|lane deviation| &gt; 32.0 points). "
+            "The certification package shall report q_esc,m for each module.",
+            st_body,
+        ),
+        Paragraph(
+            "<b>2.4 Model Validation Basis.</b> All Section 2 forecasts shall be estimated strictly from "
+            "the frozen 2024 to 2026 five-hub operating archives and evaluated on the ratified 2027 "
+            "Hub-Maasvlakte schedules without incorporating excluded commercial liaison files or "
+            "superseded provisional parameter tables.",
             st_body,
         ),
         PageBreak(),
@@ -188,8 +183,8 @@ def write_spec_pdf(out_dir):
                 [
                     ["Governance Constant", "Symbol", "Ratified Value", "Definition"],
                     ["Overload Surge Threshold", "tau_surge", "> 38.0 pts", "Strict shift-interval overload exceedance"],
-                    ["Peak Escalation Threshold", "tau_esc", "> 40.0 pts", "Strict peak-window severity exceedance"],
-                    ["Cascading Recovery Multiplier", "alpha_casc", "1.80", "Additional disruption burden on peak escalation"],
+                    ["Peak Lane Tolerance", "tau_dev", "|dev| > 32.0 pts", "Strict lane balance deviation on >= 6 of 12 lanes"],
+                    ["Cascading Recovery Multiplier", "alpha_casc", f"{WD.ALPHA_CASC:.2f}", "Additional disruption burden on peak escalation"],
                     ["Annual SLA Risk Ceiling", "R_max", "EUR 4.50M / yr", "Deploy strictly below; Hold at or above"],
                 ],
                 colWidths=[125, 62, 85, 214],
@@ -206,10 +201,10 @@ def write_spec_pdf(out_dir):
                     [WD.FILES["cal_sqlite"], "Sensor firmware v1-to-v2 engineering gain calibration register"],
                     [WD.FILES["s1_train_csv"], "2024-2026 five-hub shift telemetry and realized overload scores"],
                     [WD.FILES["s1_target_csv"], "2027 Hub-Maasvlakte planned shift telemetry (3,000 rows/module)"],
-                    [WD.FILES["s2_train_csv"], "2024-2026 dispatch telemetry, throttle dial, belt speed, and unit cost"],
-                    [WD.FILES["s2_target_csv"], "2027 Hub-Maasvlakte planned dispatch slots and fixed throttle schedule"],
-                    [WD.FILES["s3_train_tsv"], "2024-2026 regional peak windows, auxiliary meters, bypass ratio, severity"],
-                    [WD.FILES["s3_target_json"], "2027 Hub-Maasvlakte planned peak windows and fixed bypass schedule"],
+                    [WD.FILES["s2_train_csv"], "2024-2026 five-hub dispatch telemetry and realized unit costs"],
+                    [WD.FILES["s2_target_csv"], "2027 Hub-Maasvlakte planned dispatch telemetry (2,000 rows/module)"],
+                    [WD.FILES["s3_train_tsv"], "2024-2026 five-lane peak window telemetry and lane balance deviations"],
+                    [WD.FILES["s3_target_json"], "2027 Hub-Maasvlakte 12-lane planned peak windows (1,500/module)"],
                 ],
                 colWidths=[206, 280],
                 style=t_style,
@@ -221,10 +216,10 @@ def write_spec_pdf(out_dir):
             "internally consistent artifacts: (1) a self-contained, reproducible Python script trained on "
             "the 2024 to 2026 archives that executes without manual edits and outputs the 2027 "
             "Hub-Maasvlakte predictions CSV; (2) the structured predictions CSV containing each module's "
-            "expected overload score, p_surge,m, C_ctrl,m, q_esc,m, expected peak severity E[Y], composite "
-            "annual risk R_m, and Deploy/Hold release verdict; and (3) an Excel workbook opening on the "
-            "release decision and each module's 2027 risk components, backed by model summaries and "
-            "diagnostic checks on the historical archives.",
+            "expected overload score, p_surge,m, C_ctrl,m, q_esc,m, composite annual risk R_m, and "
+            "Deploy/Hold release verdict; and (3) an Excel workbook opening on the release decision and "
+            "each module's 2027 risk components, backed by model summaries and diagnostic checks on the "
+            "historical archives.",
             st_body,
         ),
         Paragraph(
@@ -255,7 +250,7 @@ def write_spec_pdf(out_dir):
 
 
 def write_memo_docx(out_dir):
-    """Write vortex_engineering_closeout_memo_dec2026.docx via python-docx + normalize_docx."""
+    """Write vortex_engineering_handoff_memo_dec2026.docx via python-docx + normalize_docx."""
     path = os.path.join(out_dir, WD.FILES["memo_docx"])
     doc = Document()
 
@@ -271,7 +266,7 @@ def write_memo_docx(out_dir):
     normal.font.color.rgb = RGBColor(0x1E, 0x29, 0x3B)
 
     h = doc.add_paragraph()
-    r = h.add_run("RIJNVELD DATATECHNIEK B.V.  |  ENGINEERING CLOSE-OUT MEMORANDUM")
+    r = h.add_run("RIJNVELD DATATECHNIEK B.V.  |  ENGINEERING ARCHIVE HANDOFF MEMORANDUM")
     r.bold = True
     r.font.size = Pt(12.0)
     r.font.color.rgb = RGBColor(0x1B, 0x36, 0x5D)
@@ -281,7 +276,7 @@ def write_memo_docx(out_dir):
         ("To:", f"{WD.PEOPLE['release_director']} (Release Governance), {WD.PEOPLE['site_manager']} (Hub-Maasvlakte Operations)"),
         ("From:", f"{WD.PEOPLE['lead_engineer']} (Telemetry & Systems Engineering, Eindhoven)"),
         ("Date:", "18 December 2026"),
-        ("Subject:", "Vortex-ML v4.0 Hub-Maasvlakte Archive Handoff and Hardware Notes (MRGC-2027)"),
+        ("Subject:", "Vortex-ML v4.0 Hub-Maasvlakte Year-End Archive Handoff (MRGC-2027)"),
     ]
     for k, v in meta_lines:
         p = doc.add_paragraph()
@@ -313,34 +308,26 @@ def write_memo_docx(out_dir):
     )
 
     add_section(
-        "2. Historical Sensor Firmware v1-to-v2 Retrofit and Belt Drive Architecture",
+        "2. Sensor Firmware v1-to-v2 Retrofit Across Regional Hubs",
         "During Q2 2025, systems engineering completed the transducer firmware standardization program "
-        "across Rijnveld's Dutch sorting network. Prior to 1 July 2025, Hub-Alkmaar and Hub-Venlo "
-        "logged raw intake density and conveyor load signals under legacy firmware v1, whereas "
-        "Hub-Breda, Hub-Zwolle, Hub-Arnhem, all post-retrofit records from 1 July 2025 onward, and "
-        "the newly commissioned Hub-Maasvlakte hardware log directly on firmware v2. Exact per-hub "
+        "across Rijnveld's five Dutch regional sorting hubs. Prior to 1 July 2025, Hub-Alkmaar and "
+        "Hub-Venlo logged raw intake density and conveyor load signals under legacy firmware v1, whereas "
+        "Hub-Breda, Hub-Zwolle, Hub-Arnhem, all post-retrofit records from 1 July 2025 onward, and the "
+        "newly commissioned Hub-Maasvlakte instrumentation log directly on firmware v2. Exact per-hub "
         f"calibration ratios are stored in {WD.FILES['cal_sqlite']}; dividing legacy v1 readings by "
-        "each hub's calibration ratio places all historical shift records on the firmware v2 scale. "
-        "Separately, during 2024 to 2026 dispatch operations, shift supervisors manually varied the "
-        "PLC throttle dial in response to live dock-floor conditions not captured in the daily archive; "
-        "the PLC dial regulates only the variable-frequency drive belt speed in closed loop with zero "
-        "supervisor floor input into the motor servo and no direct physical effect on disruption cost "
-        "apart from belt speed. At Hub-Maasvlakte in 2027, each slot executes the fixed planned dial "
-        "setting without live manual override.",
+        "each hub's calibration ratio places all historical shift records on the uniform firmware v2 scale.",
     )
 
     add_section(
-        "3. Regional Peak Operations, Auxiliary Meters, and Archive Cutoff",
+        "3. Hub-Maasvlakte Commissioning Configuration and Archive Cutoff",
         "Historical archives freeze at 23:59 CET on 31 December 2026 across all five regional Dutch "
-        "hubs; no live 2027 Hub-Maasvlakte outcomes exist as of freeze. During historical peak windows, "
-        "regional coordinators adjusted the automated sorter priority bypass ratio in response to "
-        "unlogged regional parcel waves. Two auxiliary site meters recorded alongside each peak window "
-        "reflect those same regional parcel waves: an inbound highway feeder gate queue index logged "
-        "30 minutes before dispatch (viewed by coordinators before setting bypass, with no direct "
-        "downstream effect once the live wave and bypass setting occur) and an oversize manual-handling "
-        "annex bay load index logged in an electrically and mechanically isolated building unconnected "
-        "to the automated sorter bypass control or automated feeder gate. Hub-Maasvlakte 2027 peak "
-        "windows run on the pre-scheduled fixed bypass ratios in the ratified JSON plan.",
+        "hubs; no live 2027 Hub-Maasvlakte outcomes exist as of freeze. Dispatch telemetry archives "
+        f"({WD.FILES['s2_train_csv']}) and 2027 planned dispatch slots ({WD.FILES['s2_target_csv']}) "
+        "share the identical eight standardized operational feature channels. For peak cross-dock "
+        "sortation, the five regional hubs each run a five-lane parallel sorter bank "
+        f"({WD.FILES['s3_train_tsv']}), while Hub-Maasvlakte commissions an expanded twelve-lane "
+        f"parallel sorter bank ({WD.FILES['s3_target_json']}) sharing the same four window and lane "
+        "telemetry channels.",
     )
 
     add_section(
@@ -369,7 +356,7 @@ def write_memo_docx(out_dir):
         revision=2,
         total_time=46,
         seed=WD.SEED,
-        title="Vortex-ML v4.0 Hub-Maasvlakte Archive Handoff and Hardware Notes",
+        title="Vortex-ML v4.0 Hub-Maasvlakte Year-End Archive Handoff",
         company=WD.ORG,
     )
     return path

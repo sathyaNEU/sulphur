@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""task6/generator/pack.py -- Architecture 21 data-pack generator for Rijnveld Datatechniek B.V.
+"""task6/generator/pack.py -- Architecture 22 data-pack generator for Rijnveld Datatechniek B.V.
 Writes all 10 data files into out_dir from core.generate_world(world.SEED):
   1. MRGC_2027_Parameters.xlsx (RATIFIED_2027 + PROVISIONAL_OCT2026)
   2. sensor_firmware_calibration_2024_2026.sqlite
   3. hub_environment_training_2024_2026.csv (40,000 rows, raw v1 gains applied pre-2025-07-01 on Alkmaar/Venlo)
   4. maasvlakte_shift_features_2027.csv (9,000 unlabelled rows, 3,000/module)
-  5. throttle_dispatch_history_2024_2026.csv (20,000 rows: f01..f10, throttle_dial, belt_speed_index, unit_cost_eur)
-  6. maasvlakte_throttle_schedule_2027.csv (4,500 rows: f01..f10, fixed throttle_dial; NO belt_speed_index)
-  7. peak_escalation_archive_2024_2026.tsv (24,000 rows: k01..k06, feeder_queue_index, manual_bay_load_index, bypass_ratio, escalation_severity_pts)
-  8. maasvlakte_peak_dispatch_2027.json (4,500 planned 2027 peak windows = 1,500/module; NO proxy meters)
+  5. dispatch_telemetry_history_2024_2026.csv (24,000 rows across 5 hubs: f01..f08, unit_cost_eur)
+  6. maasvlakte_dispatch_plan_2027.csv (6,000 rows = 2,000/module: identical f01..f08)
+  7. peak_lane_archive_2024_2026.tsv (30,000 rows = 6,000 historical 5-lane windows x 5 lanes: k01..k04, lane_deviation_pts)
+  8. maasvlakte_peak_lane_plan_2027.json (4,500 planned 12-lane Hub-Maasvlakte windows = 1,500/module x 12 lanes)
   9. nl_grid_wholesale_clearing_2024_2026.xlsx (commercial distractor #1)
  10. rotterdam_berth_throughput_2026.json (commercial distractor #2)
 """
@@ -79,40 +79,43 @@ def write_params_xlsx(out_dir):
     ws.title = "RATIFIED_2027"
     ws.append([
         "release_module", "module_code", "site_zone", "annual_block_volume_v_m",
-        "surge_threshold_pts", "escape_threshold_pts", "cascade_multiplier_alpha",
+        "surge_threshold_pts", "lane_deviation_threshold_pts", "parallel_lanes_target",
+        "min_simultaneous_breach_lanes", "cascade_multiplier_alpha",
         "annual_risk_ceiling_eur_m", "ratification_status", "plan_year",
     ])
     for m in WD.MODULES:
         meta = WD.MODULE_META[m]
         ws.append([
             m, meta["code"], meta["site_zone"], int(WD.VOLUMES[m]),
-            float(WD.SURGE_THRESH), float(WD.ESCAPE_THRESH), float(WD.ALPHA_CASC),
+            float(WD.SURGE_THRESH), float(WD.DEV_THRESH), int(WD.K_TARG),
+            int(WD.K_MIN), float(WD.ALPHA_CASC),
             float(WD.RISK_CEILING), "RATIFIED_2026-12-14", int(WD.PLAN_YEAR),
         ])
     _style_sheet(
         ws,
-        [18, 14, 24, 24, 20, 20, 24, 24, 20, 12],
-        num_fmts={4: "#,##0", 5: "0.0", 6: "0.0", 7: "0.00", 8: "0.00", 10: "0"},
+        [18, 14, 24, 24, 20, 26, 20, 28, 24, 24, 22, 12],
+        num_fmts={4: "#,##0", 5: "0.0", 6: "0.0", 7: "0", 8: "0", 9: "0.00", 10: "0.00", 12: "0"},
     )
 
     ws2 = wb.create_sheet("PROVISIONAL_OCT2026")
     ws2.append([
         "release_module", "module_code", "site_zone", "annual_block_volume_v_m",
-        "surge_threshold_pts", "escape_threshold_pts", "cascade_multiplier_alpha",
+        "surge_threshold_pts", "lane_deviation_threshold_pts", "parallel_lanes_target",
+        "min_simultaneous_breach_lanes", "cascade_multiplier_alpha",
         "annual_risk_ceiling_eur_m", "ratification_status", "plan_year",
     ])
     for m in WD.MODULES:
         meta = WD.MODULE_META[m]
         ws2.append([
             m, meta["code"], meta["site_zone"], int(WD.PROVISIONAL_VOLUMES[m]),
-            float(WD.PROVISIONAL_SURGE_THRESH), float(WD.PROVISIONAL_ESCAPE_THRESH),
-            float(WD.PROVISIONAL_ALPHA_CASC), float(WD.PROVISIONAL_RISK_CEILING),
-            "SUPERSEDED_DRAFT_2026-10-16", int(WD.PLAN_YEAR),
+            float(WD.PROVISIONAL_SURGE_THRESH), float(WD.PROVISIONAL_DEV_THRESH), int(WD.K_TARG),
+            int(WD.K_MIN), float(WD.PROVISIONAL_ALPHA_CASC),
+            float(WD.PROVISIONAL_RISK_CEILING), "SUPERSEDED_DRAFT_2026-10-16", int(WD.PLAN_YEAR),
         ])
     _style_sheet(
         ws2,
-        [18, 14, 24, 24, 20, 20, 24, 24, 26, 12],
-        num_fmts={4: "#,##0", 5: "0.0", 6: "0.0", 7: "0.00", 8: "0.00", 10: "0"},
+        [18, 14, 24, 24, 20, 26, 20, 28, 24, 24, 26, 12],
+        num_fmts={4: "#,##0", 5: "0.0", 6: "0.0", 7: "0", 8: "0", 9: "0.00", 10: "0.00", 12: "0"},
     )
 
     wb.save(path)
@@ -253,108 +256,116 @@ def write_step1_csvs(out_dir, W):
 
 
 def write_step2_csvs(out_dir, W):
-    """Step 2 Front-Door archive: train CSV includes belt_speed_index; 2027 schedule CSV omits it."""
+    """Step 2 Multi-Hub Dispatch Telemetry: identical f01..f08 columns in train and target (zero extra columns!)."""
     S2 = W["S2"]
-    X2, A2, M2, Y2, E2 = S2["X_tr"], S2["A_tr"], S2["M_tr"], S2["Y_tr"], S2["E_tr"]
+    X2, Y2, E2 = S2["X_tr"], S2["Y_tr"], S2["E_tr"]
     rng = np.random.default_rng(WD.SEED + 902)
 
     start_d = dt.date(2024, 1, 1)
     n_days = (dt.date(2026, 12, 31) - start_d).days + 1
-    day_offsets = np.sort(rng.integers(0, n_days, size=len(Y2)))
 
     tr_path = os.path.join(out_dir, WD.FILES["s2_train_csv"])
-    header = [
-        "dispatch_id", "dispatch_date", "hub_id",
-        *WD.S2_FEATURE_COLS, "throttle_dial", "belt_speed_index", "unit_cost_eur",
-    ]
+    header = ["dispatch_id", "dispatch_date", "hub_id", *WD.S2_FEATURE_COLS, "unit_cost_eur"]
     with open(tr_path, "w", encoding="utf-8", newline="\n") as f:
         w = csv.writer(f)
         w.writerow(header)
-        for i in range(len(Y2)):
-            rec_d = start_d + dt.timedelta(days=int(day_offsets[i]))
-            hub = WD.HUBS[int(E2[i])]
-            w.writerow([
-                f"DSP-{rec_d.year}-{i + 1:05d}",
-                rec_d.isoformat(),
-                hub,
-                *[f"{v:.6f}" for v in X2[i]],
-                f"{A2[i]:.6f}",
-                f"{M2[i]:.6f}",
-                f"{Y2[i]:.6f}",
-            ])
+        seq_global = 0
+        for e_idx, hub in enumerate(WD.HUBS):
+            mask = np.where(E2 == e_idx)[0]
+            day_offsets = np.sort(rng.integers(0, n_days, size=len(mask)))
+            for row_i, doff in zip(mask, day_offsets):
+                seq_global += 1
+                rec_d = start_d + dt.timedelta(days=int(doff))
+                w.writerow([
+                    f"DSP-{rec_d.year}-{seq_global:05d}",
+                    rec_d.isoformat(),
+                    hub,
+                    *[f"{v:.6f}" for v in X2[row_i]],
+                    f"{Y2[row_i]:.6f}",
+                ])
 
     te_path = os.path.join(out_dir, WD.FILES["s2_target_csv"])
-    te_header = ["schedule_slot_id", "hub_id", "release_module", *WD.S2_FEATURE_COLS, "throttle_dial"]
+    te_header = ["schedule_slot_id", "hub_id", "release_module", *WD.S2_FEATURE_COLS]
     with open(te_path, "w", encoding="utf-8", newline="\n") as f:
         w = csv.writer(f)
         w.writerow(te_header)
         for m in WD.MODULES:
-            Xm, Am = S2["te"][m]["X"], S2["te"][m]["A"]
+            Xm = S2["te"][m]["X"]
             m_tag = WD.MODULE_META[m]["code"].split("-")[1]
-            for i in range(len(Am)):
+            for i in range(len(Xm)):
                 w.writerow([
                     f"SCH-2027-{m_tag}-{i + 1:04d}",
                     WD.TARGET_HUB,
                     m,
                     *[f"{v:.6f}" for v in Xm[i]],
-                    f"{Am[i]:.6f}",
                 ])
     return tr_path, te_path
 
 
 def write_step3_files(out_dir, W):
-    """Step 3 Proximal Bridge archive: TSV holds (k01..k06, feeder_queue_index, manual_bay_load_index,
-    bypass_ratio, escalation_severity_pts); JSON holds 4,500 planned 2027 Hub-Maasvlakte windows."""
+    """Step 3 Parallel-Bank Peak Archive:
+    - TSV: 6,000 historical 5-lane peak windows x 5 lanes = 30,000 rows (k01, k02 window; k03, k04 lane; lane_deviation_pts)
+    - JSON: 4,500 planned 12-lane Hub-Maasvlakte windows (1,500/module x 12 lanes, identical k01..k04 schema).
+    """
     S3 = W["S3"]
-    X3, Z3, W3, A3, Y3, E3 = S3["X_tr"], S3["Z_tr"], S3["W_tr"], S3["A_tr"], S3["Y_tr"], S3["E_tr"]
+    X3, Y3, E3 = S3["X_tr"], S3["Y_tr"], S3["E_tr"]
+    n_win, k_hist, _ = X3.shape
     rng = np.random.default_rng(WD.SEED + 903)
 
     start_d = dt.date(2024, 1, 1)
     n_days = (dt.date(2026, 12, 31) - start_d).days + 1
-    day_offsets = np.sort(rng.integers(0, n_days, size=len(Y3)))
+    day_offsets = np.sort(rng.integers(0, n_days, size=n_win))
 
     tsv_path = os.path.join(out_dir, WD.FILES["s3_train_tsv"])
     with open(tsv_path, "w", encoding="utf-8", newline="\n") as f:
         w = csv.writer(f, delimiter="\t")
         w.writerow([
-            "window_id", "hub_id", "window_date",
-            *WD.S3_FEATURE_COLS,
-            "feeder_queue_index", "manual_bay_load_index", "bypass_ratio", "escalation_severity_pts",
+            "window_id", "hub_id", "window_date", "lane_id",
+            *WD.S3_FEATURE_COLS, "lane_deviation_pts",
         ])
-        for i in range(len(Y3)):
-            rec_d = start_d + dt.timedelta(days=int(day_offsets[i]))
-            hub = WD.HUBS[int(E3[i])]
-            w.writerow([
-                f"PKW-{rec_d.year}-{i + 1:05d}",
-                hub,
-                rec_d.isoformat(),
-                *[f"{v:.6f}" for v in X3[i]],
-                f"{Z3[i]:.6f}",
-                f"{W3[i]:.6f}",
-                f"{A3[i]:.6f}",
-                f"{Y3[i]:.6f}",
-            ])
+        for t in range(n_win):
+            rec_d = start_d + dt.timedelta(days=int(day_offsets[t]))
+            hub = WD.HUBS[int(E3[t])]
+            wid = f"PKW-{rec_d.year}-{t + 1:05d}"
+            for k in range(k_hist):
+                w.writerow([
+                    wid,
+                    hub,
+                    rec_d.isoformat(),
+                    k + 1,
+                    *[f"{v:.6f}" for v in X3[t, k]],
+                    f"{Y3[t, k]:.6f}",
+                ])
 
     json_path = os.path.join(out_dir, WD.FILES["s3_target_json"])
     payload = {
         "site": WD.TARGET_HUB,
         "plan_year": WD.PLAN_YEAR,
         "ratified_date": "2026-12-14",
-        "escape_threshold_pts": WD.ESCAPE_THRESH,
+        "parallel_lanes": WD.K_TARG,
+        "min_simultaneous_breach_lanes": WD.K_MIN,
+        "lane_deviation_threshold_pts": WD.DEV_THRESH,
         "windows": [],
     }
     for m in WD.MODULES:
-        Xm, Am = S3["te"][m]["X"], S3["te"][m]["A"]
+        Xm = S3["te"][m]["X"]  # (1500, 12, 4)
         m_tag = WD.MODULE_META[m]["code"].split("-")[1]
-        for i in range(len(Am)):
-            rec = {
+        for i in range(Xm.shape[0]):
+            lanes = [
+                {
+                    "lane_id": k + 1,
+                    "k03": round(float(Xm[i, k, 2]), 6),
+                    "k04": round(float(Xm[i, k, 3]), 6),
+                }
+                for k in range(Xm.shape[1])
+            ]
+            payload["windows"].append({
                 "window_id": f"PKP-2027-{m_tag}-{i + 1:04d}",
                 "release_module": m,
-                "bypass_ratio": round(float(Am[i]), 6),
-            }
-            for j, col in enumerate(WD.S3_FEATURE_COLS):
-                rec[col] = round(float(Xm[i, j]), 6)
-            payload["windows"].append(rec)
+                "k01": round(float(Xm[i, 0, 0]), 6),
+                "k02": round(float(Xm[i, 0, 1]), 6),
+                "lanes": lanes,
+            })
     with open(json_path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(payload, f, separators=(",", ":"))
         f.write("\n")

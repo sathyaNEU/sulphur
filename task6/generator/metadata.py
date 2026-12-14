@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""task6/generator/metadata.py (Architecture 21): Emit task6/metadata.json outside target/
+"""task6/generator/metadata.py (Architecture 22): Emit task6/metadata.json outside target/
 with source, pull date, license, distractor_files, as_of, stated_inputs, and field_terms
 (zero statistical method names, generator seeds, or graded figures).
 """
@@ -18,7 +18,7 @@ import world as WD  # noqa: E402
 def write_metadata():
     meta = {
         "task": "task6",
-        "architecture": 21,
+        "architecture": 22,
         "organization": WD.ORG,
         "geography": WD.GEOGRAPHY,
         "currency": WD.CURRENCY,
@@ -33,12 +33,14 @@ def write_metadata():
         "deliverables": list(WD.GOLDEN_FILES.values()),
         "distractor_files": list(WD.DISTRACTOR_FILES),
         "stated_inputs": [
-            "4.50", "1.80", "38.0", "40.0", "30", "1,000,000", "1000000",
-            "160000", "160,000", "195000", "195,000", "172000", "172,000",
+            "4.50", "3.60", "38.0", "32.0", "1,000,000", "1000000",
+            "168000", "168,000", "295000", "295,000", "182000", "182,000",
             "1.28", "0.80", "0.85", "1.22", "1.0",
-            "40000", "40,000", "9000", "9,000", "20000", "20,000",
-            "4500", "4,500", "24000", "24,000", "3000", "3,000", "1500", "1,500",
-            "10", "6", "12", "5", "3",
+            "40000", "40,000", "9000", "9,000",
+            "24000", "24,000", "6000", "6,000",
+            "30000", "30,000", "4500", "4,500", "54000", "54,000",
+            "3000", "3,000", "2000", "2,000", "1500", "1,500",
+            "12", "8", "6", "5", "4", "3",
             "2024", "2025", "2026", "2027",
         ],
         "field_terms": [
@@ -48,12 +50,11 @@ def write_metadata():
             "SLA risk ceiling",
             "shadow mode",
             "overload score",
-            "throttle dial",
-            "belt speed",
-            "priority bypass",
+            "dispatch telemetry",
+            "unit cost",
+            "sorter lane",
+            "lane deviation",
             "peak escalation",
-            "feeder queue",
-            "manual annex",
             "sensor firmware",
         ],
         "sources": [
@@ -102,28 +103,28 @@ def write_metadata():
             {
                 "file": WD.FILES["s2_train_csv"],
                 "category": "dispatch_archive",
-                "source": f"Simulated {WD.ORG} historical dispatch telemetry, throttle dial, VFD belt speed, and unit cost log (2024-2026)",
+                "source": f"Simulated {WD.ORG} five-hub dispatch telemetry and unit handling cost ledger (2024-2026)",
                 "pull_date": "2026-12-31",
                 "license": "Simulated benchmark asset (CC0-1.0 for evaluation)",
             },
             {
                 "file": WD.FILES["s2_target_csv"],
                 "category": "deployment_plan",
-                "source": f"Simulated {WD.ORG} 2027 Hub-Maasvlakte planned fixed throttle schedule table",
+                "source": f"Simulated {WD.ORG} 2027 Hub-Maasvlakte planned dispatch telemetry schedule",
                 "pull_date": "2026-12-31",
                 "license": "Simulated benchmark asset (CC0-1.0 for evaluation)",
             },
             {
                 "file": WD.FILES["s3_train_tsv"],
                 "category": "peak_operations_archive",
-                "source": f"Simulated {WD.ORG} five-hub peak window telemetry, auxiliary site meters, bypass ratio, and escalation severity log (2024-2026)",
+                "source": f"Simulated {WD.ORG} five-hub 5-lane peak window telemetry and lane deviation log (2024-2026)",
                 "pull_date": "2026-12-31",
                 "license": "Simulated benchmark asset (CC0-1.0 for evaluation)",
             },
             {
                 "file": WD.FILES["s3_target_json"],
                 "category": "deployment_plan",
-                "source": f"Simulated {WD.ORG} ratified 2027 Hub-Maasvlakte planned peak bypass schedule",
+                "source": f"Simulated {WD.ORG} ratified 2027 Hub-Maasvlakte 12-lane peak window schedule",
                 "pull_date": "2026-12-31",
                 "license": "Simulated benchmark asset (CC0-1.0 for evaluation)",
             },

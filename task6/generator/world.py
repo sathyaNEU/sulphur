@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""task6/generator/world.py -- Architecture 21 world metadata
+"""task6/generator/world.py -- Architecture 22 world metadata
 (Rijnveld Datatechniek B.V., Vortex-ML v4.0 release certification at Hub-Maasvlakte, Netherlands).
 """
 import datetime as _dt
@@ -15,7 +15,7 @@ PLAN_YEAR = 2027
 AS_OF = "2026-12-31"
 ARCHIVE_START = "2024-01-01"
 ARCHIVE_END = "2026-12-31"
-SEED = 62105
+SEED = 62201
 
 # Approved fresh Dutch personas drawn via guard.py names --geo Netherlands
 PEOPLE = {
@@ -30,25 +30,28 @@ PEOPLE = {
 
 MODULES = ("Core-Sorting", "Cold-Chain", "Peak-Automated")
 VOLUMES = {
-    "Core-Sorting": 160000,
-    "Cold-Chain": 195000,
-    "Peak-Automated": 172000,
+    "Core-Sorting": 168000,
+    "Cold-Chain": 295000,
+    "Peak-Automated": 182000,
 }
-ALPHA_CASC = 1.80
+ALPHA_CASC = 3.60
 RISK_CEILING = 4.50       # EUR millions/yr (< 4.50 Deploy, >= 4.50 Hold)
 SURGE_THRESH = 38.0       # overload_score_pts > 38.0
-ESCAPE_THRESH = 40.0      # escalation_severity_pts > 40.0
+DEV_THRESH = 32.0         # |lane_deviation_pts| > 32.0
+K_HIST = 5                # regional historical hubs run 5 parallel sorter lanes per window
+K_TARG = 12               # Hub-Maasvlakte runs 12 parallel sorter lanes per window
+K_MIN = 6                 # escalation triggers when >= 6 of 12 lanes breach simultaneously
 
 # Superseded provisional October 2026 parameters (in PROVISIONAL_OCT2026 tab only)
 PROVISIONAL_VOLUMES = {
-    "Core-Sorting": 148000,
-    "Cold-Chain": 182000,
-    "Peak-Automated": 190000,
+    "Core-Sorting": 152000,
+    "Cold-Chain": 268000,
+    "Peak-Automated": 198000,
 }
-PROVISIONAL_ALPHA_CASC = 1.45
+PROVISIONAL_ALPHA_CASC = 2.40
 PROVISIONAL_RISK_CEILING = 4.80
 PROVISIONAL_SURGE_THRESH = 40.0
-PROVISIONAL_ESCAPE_THRESH = 44.0
+PROVISIONAL_DEV_THRESH = 36.0
 
 HUBS = ("Hub-Alkmaar", "Hub-Breda", "Hub-Zwolle", "Hub-Venlo", "Hub-Arnhem")
 TARGET_HUB = "Hub-Maasvlakte"
@@ -95,24 +98,24 @@ V1_GAINS = {
     ("Hub-Venlo", "conveyor_load"): 1.22,
 }
 
-# Step 2 dispatch shift features (f01..f10) + throttle_dial + train-only belt_speed_index
-S2_FEATURE_COLS = tuple(f"f{i:02d}" for i in range(1, 11))
+# Step 2 dispatch shift features (f01..f08; identical schema in train and target)
+S2_FEATURE_COLS = tuple(f"f{i:02d}" for i in range(1, 9))
 
-# Step 3 peak dispatch shift features (k01..k06) + train-only feeder_queue_index & manual_bay_load_index
-S3_FEATURE_COLS = tuple(f"k{i:02d}" for i in range(1, 7))
+# Step 3 peak-window and lane telemetry features (k01, k02 window-level; k03, k04 lane-level)
+S3_FEATURE_COLS = ("k01", "k02", "k03", "k04")
 
 # All 12 shipped target/ input files (10 usable + 2 distractors across 7 formats, 4 categories)
 FILES = {
     "spec_pdf": "MRGC_2027_Release_Governance_Standard.pdf",
-    "memo_docx": "vortex_engineering_closeout_memo_dec2026.docx",
+    "memo_docx": "vortex_engineering_handoff_memo_dec2026.docx",
     "params_xlsx": "MRGC_2027_Parameters.xlsx",
     "cal_sqlite": "sensor_firmware_calibration_2024_2026.sqlite",
     "s1_train_csv": "hub_environment_training_2024_2026.csv",
     "s1_target_csv": "maasvlakte_shift_features_2027.csv",
-    "s2_train_csv": "throttle_dispatch_history_2024_2026.csv",
-    "s2_target_csv": "maasvlakte_throttle_schedule_2027.csv",
-    "s3_train_tsv": "peak_escalation_archive_2024_2026.tsv",
-    "s3_target_json": "maasvlakte_peak_dispatch_2027.json",
+    "s2_train_csv": "dispatch_telemetry_history_2024_2026.csv",
+    "s2_target_csv": "maasvlakte_dispatch_plan_2027.csv",
+    "s3_train_tsv": "peak_lane_archive_2024_2026.tsv",
+    "s3_target_json": "maasvlakte_peak_lane_plan_2027.json",
     "grid_xlsx": "nl_grid_wholesale_clearing_2024_2026.xlsx",
     "berth_json": "rotterdam_berth_throughput_2026.json",
 }

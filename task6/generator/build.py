@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""task6/generator/build.py (Architecture 21): Build the complete target/ input pack cleanly
+"""task6/generator/build.py (Architecture 22): Build the complete target/ input pack cleanly
 with distinct deterministic timestamps (Europe/Amsterdam) and zero stale residue.
 """
 import argparse

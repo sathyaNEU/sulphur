@@ -7,12 +7,12 @@
       "share": 25.0
     },
     "ST2": {
-      "title": "Interventional 2027 fixed-schedule throttle disruption unit cost",
+      "title": "Multi-environment latent-regime prior-shift dispatch unit cost",
       "hard": true,
       "share": 25.0
     },
     "ST3": {
-      "title": "Interventional 2027 fixed-bypass peak escalation probability and expected severity",
+      "title": "Covariate-gated shared-volatility 12-lane peak escalation probability",
       "hard": true,
       "share": 25.0
     }
@@ -30,7 +30,7 @@
         40000
       ],
       "passes": {
-        "quick": 31889,
+        "quick": 32007,
         "careful": 40000,
         "thorough": 40000
       }
@@ -45,22 +45,22 @@
         "R1"
       ],
       "golden": {
-        "Core-Sorting": 0.2715396439562478,
-        "Cold-Chain": 0.2191801194225544,
-        "Peak-Automated": 0.21647391828185006
+        "Core-Sorting": 0.281145402985859,
+        "Cold-Chain": 0.21840136543603345,
+        "Peak-Automated": 0.20869033281210472
       },
       "bands": {
         "Core-Sorting": [
-          0.267101,
-          0.275236
+          0.276475,
+          0.284896
         ],
         "Cold-Chain": [
-          0.21558,
-          0.222146
+          0.215039,
+          0.221588
         ],
         "Peak-Automated": [
-          0.213095,
-          0.219585
+          0.205391,
+          0.211647
         ]
       },
       "precedent": [
@@ -68,46 +68,46 @@
       ],
       "passes": {
         "quick": {
-          "Core-Sorting": 0.13675,
-          "Cold-Chain": 0.13675,
-          "Peak-Automated": 0.13675
+          "Core-Sorting": 0.25,
+          "Cold-Chain": 0.25,
+          "Peak-Automated": 0.25
         },
         "careful": {
-          "Core-Sorting": 0.13873109974121461,
-          "Cold-Chain": 0.12238315738462961,
-          "Peak-Automated": 0.12494015459075193
+          "Core-Sorting": 0.14045387382699848,
+          "Cold-Chain": 0.12418804902116885,
+          "Peak-Automated": 0.11956131589044909
         },
         "thorough": {
-          "Core-Sorting": 0.2715396439562478,
-          "Cold-Chain": 0.2191801194225544,
-          "Peak-Automated": 0.21647391828185006
+          "Core-Sorting": 0.281145402985859,
+          "Cold-Chain": 0.21840136543603345,
+          "Peak-Automated": 0.20869033281210472
         }
       }
     },
     {
       "id": "R3",
-      "name": "Step 2 fixed-schedule throttle disruption unit cost C_ctrl_m",
+      "name": "Step 2 multi-hub latent-regime prior-shift dispatch unit cost C_ctrl_m",
       "graded_as": "Ask 2 (Step 2 result)",
       "step": "ST2",
       "figure": "r3_c_ctrl_table",
       "depends": [],
       "golden": {
-        "Core-Sorting": 62.91538396394073,
-        "Cold-Chain": 57.680079282511805,
-        "Peak-Automated": 62.92123195156682
+        "Core-Sorting": 73.40536708942882,
+        "Cold-Chain": 53.071153850207374,
+        "Peak-Automated": 71.93576683070081
       },
       "bands": {
         "Core-Sorting": [
-          62.192036,
-          64.08621
+          72.208951,
+          74.408208
         ],
         "Cold-Chain": [
-          57.384705,
-          59.157318
+          52.611485,
+          54.213865
         ],
         "Peak-Automated": [
-          62.282363,
-          64.179288
+          70.885209,
+          73.04415
         ]
       },
       "precedent": [
@@ -115,46 +115,46 @@
       ],
       "passes": {
         "quick": {
-          "Core-Sorting": 80.3727947409,
-          "Cold-Chain": 80.3727947409,
-          "Peak-Automated": 80.3727947409
+          "Core-Sorting": 86.1205349475,
+          "Cold-Chain": 86.1205349475,
+          "Peak-Automated": 86.1205349475
         },
         "careful": {
-          "Core-Sorting": 82.09966623056822,
-          "Cold-Chain": 88.35034495866866,
-          "Peak-Automated": 81.45190002978721
+          "Core-Sorting": 81.60160536683446,
+          "Cold-Chain": 75.21806667624081,
+          "Peak-Automated": 81.30571140484776
         },
         "thorough": {
-          "Core-Sorting": 62.91538396394073,
-          "Cold-Chain": 57.680079282511805,
-          "Peak-Automated": 62.92123195156682
+          "Core-Sorting": 73.40536708942882,
+          "Cold-Chain": 53.071153850207374,
+          "Peak-Automated": 71.93576683070081
         }
       }
     },
     {
       "id": "R4",
-      "name": "Step 3 fixed-bypass peak escalation probability q_esc_m",
+      "name": "Step 3 covariate-gated shared-volatility 12-lane peak escalation q_esc_m",
       "graded_as": "Ask 3 (Step 3 result)",
       "step": "ST3",
       "figure": "r4_q_esc_table",
       "depends": [],
       "golden": {
-        "Core-Sorting": 0.549424211064053,
-        "Cold-Chain": 0.2766358802139823,
-        "Peak-Automated": 0.688045270860719
+        "Core-Sorting": 0.18374896054911324,
+        "Cold-Chain": 0.032234648911124764,
+        "Peak-Automated": 0.2565924145184812
       },
       "bands": {
         "Core-Sorting": [
-          0.537934,
-          0.554317
+          0.182917,
+          0.189498
         ],
         "Cold-Chain": [
-          0.271677,
-          0.292486
+          0.03186,
+          0.033461
         ],
         "Peak-Automated": [
-          0.672777,
-          0.693268
+          0.254364,
+          0.26459
         ]
       },
       "precedent": [
@@ -162,25 +162,25 @@
       ],
       "passes": {
         "quick": {
-          "Core-Sorting": 0.17341666666666666,
-          "Cold-Chain": 0.17341666666666666,
-          "Peak-Automated": 0.17341666666666666
+          "Core-Sorting": 0.03233333333333333,
+          "Cold-Chain": 0.03233333333333333,
+          "Peak-Automated": 0.03233333333333333
         },
         "careful": {
-          "Core-Sorting": 0.35285543652907514,
-          "Cold-Chain": 0.1712628344559744,
-          "Peak-Automated": 0.4673667536590595
+          "Core-Sorting": 0.046920059819941726,
+          "Cold-Chain": 0.0004976780563588139,
+          "Peak-Automated": 0.10964601671384966
         },
         "thorough": {
-          "Core-Sorting": 0.549424211064053,
-          "Cold-Chain": 0.2766358802139823,
-          "Peak-Automated": 0.688045270860719
+          "Core-Sorting": 0.18374896054911324,
+          "Cold-Chain": 0.032234648911124764,
+          "Peak-Automated": 0.2565924145184812
         }
       }
     },
     {
       "id": "R5",
-      "name": "Cross-step structural invariance and proximal orthogonality diagnostics",
+      "name": "Cross-step historical archive invariance, hub-mixture ANOVA, and 5-lane joint calibration diagnostics",
       "graded_as": "Step-by-Step supporting check",
       "figure": "r5_structural_score",
       "depends": [
@@ -188,18 +188,18 @@
         "R3",
         "R4"
       ],
-      "golden": 0.09006764505147094,
+      "golden": 1.3005,
       "band": [
         0.0,
-        2.5
+        3.0
       ],
       "precedent": [
         "L01"
       ],
       "passes": {
-        "quick": 295.6006839519312,
-        "careful": 295.6006839519312,
-        "thorough": 0.09006764505147094
+        "quick": 465.9216,
+        "careful": 465.9216,
+        "thorough": 1.3005
       }
     },
     {
@@ -243,13 +243,13 @@
       ]
     },
     {
-      "sentence": "Use the train-only VFD belt speed reading to mediate the throttle effect while conditioning Stage 2 on historical throttle_dial and marginalizing over P(A' | X).",
+      "sentence": "Fit a multi-hub two-regime latent mixture model with invariant regime covariances and regression surfaces, then adapt each target module's latent prior via 1D concave MLE.",
       "rescues": [
         "R3"
       ]
     },
     {
-      "sentence": "Instrument the isolated manual-annex meter with the upstream feeder queue meter conditional on (X, A) and integrate the structural peak residual tail.",
+      "sentence": "Fit a covariate-gated window-level shared-volatility scale mixture on historical 5-lane residual sums of squares and scale to 12 parallel lanes via exact Poisson-Binomial co-exceedance.",
       "rescues": [
         "R4"
       ]
@@ -286,7 +286,9 @@
           ]
         },
         "alone": {
-          "answer": [],
+          "answer": [
+            "Peak-Automated"
+          ],
           "results_rescued": [
             "R2"
           ]
@@ -294,7 +296,7 @@
       },
       {
         "id": "J2",
-        "name": "Nonlinear Pearl Front-Door mediated adjustment over direct (X, A) / DML / naive 2-stage (Step 2)",
+        "name": "Multi-hub latent-regime prior-shift adaptation over pooled ML / IWERM / DR (Step 2)",
         "kind": "stump",
         "step": "ST2",
         "precedent": [
@@ -319,11 +321,11 @@
       },
       {
         "id": "J3",
-        "name": "Proximal 2SLS outcome-bridge adjustment over direct / proxy / CV-champion / classical IV (Step 3)",
+        "name": "Covariate-gated shared-volatility 5-to-12-lane tail copula over independent / unconditional models (Step 3)",
         "kind": "stump",
         "step": "ST3",
         "precedent": [
-          "L109"
+          "L26"
         ],
         "dropped": {
           "answer": [
@@ -363,37 +365,37 @@
     ],
     "golden_family": [
       {
-        "name": "Route 1 (Primary: Inv Poly2 + FD Poly2 GH5 + Proximal 2SLS)",
+        "name": "Route 1 (Primary: Inv Poly2 + Multi-Hub Latent EM + Gated Scale EM)",
         "answer": [
           "Cold-Chain"
         ]
       },
       {
-        "name": "Route 2 (Neural & Emp: Inv MLP28 + FD MLP28 stochastic + Prox Emp-Tail)",
+        "name": "Route 2 (All-Alt Family: Inv MLP28 + Unsup X-GMM Moment + 2-Stage MLP)",
         "answer": [
           "Cold-Chain"
         ]
       },
       {
-        "name": "Route 3 (All-Huber: Inv Huber + FD Huber + Prox Huber)",
+        "name": "Route 3 (All-Huber: Inv Huber + Huber Latent EM + Huber Scale EM)",
         "answer": [
           "Cold-Chain"
         ]
       },
       {
-        "name": "Route 4 (9-Feat Invariant + FD Primary + Prox Primary)",
+        "name": "Route 4 (9-Feat Invariant + Latent EM + Gated Scale EM)",
         "answer": [
           "Cold-Chain"
         ]
       },
       {
-        "name": "Route 5 (Inv Primary + FD Emp-Resid + Prox 5-Fold Cross-Fit)",
+        "name": "Route 5 (Inv Primary + Cov-Proj BBSE + M=4 Scale EM)",
         "answer": [
           "Cold-Chain"
         ]
       },
       {
-        "name": "Route 6 (Inv Primary + FD MLP stochastic + Prox Emp-Tail)",
+        "name": "Route 6 (Inv Primary + Unsup X-GMM + 2-Stage RMS MLP)",
         "answer": [
           "Cold-Chain"
         ]
@@ -425,11 +427,11 @@
         ]
       },
       {
-        "name": "S2_dir_poly2_only",
+        "name": "S2_pooled_only",
         "answer": []
       },
       {
-        "name": "S3_all_proxy_cv_only",
+        "name": "S3_logit_pb_only",
         "answer": [
           "Core-Sorting",
           "Cold-Chain",
@@ -437,14 +439,20 @@
         ]
       },
       {
-        "name": "S2_dml_only",
+        "name": "S2_iwerm_only",
         "answer": []
       },
       {
-        "name": "S3_2sls_iv_only",
+        "name": "S3_hetg_only",
         "answer": [
           "Core-Sorting",
           "Cold-Chain",
+          "Peak-Automated"
+        ]
+      },
+      {
+        "name": "S3_uncond_em_only",
+        "answer": [
           "Peak-Automated"
         ]
       }
