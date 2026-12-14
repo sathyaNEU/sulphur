@@ -13,7 +13,7 @@
       "share": 25.0
     },
     "Step3": {
-      "title": "2028 110 kV meshed network equilibrium multiplier and cascading burden (MWh/yr)",
+      "title": "2028 110 kV protection-bay contingency severity burden by bay class (MWh/yr)",
       "hard": true,
       "share": 25.0
     }
@@ -30,7 +30,7 @@
         "quick": {
           "value": 0,
           "grade": "missed",
-          "why": "Skips DMS-Legacy kWh/1,000 cutover, legacy ID crosswalk, or NDJSON rev_seq settlement"
+          "why": "Skips DMS-Legacy kWh/kW unit cutover, legacy ID crosswalk, XML bay register, or NDJSON rev_seq settlement"
         },
         "careful": 30720,
         "thorough": 30720
@@ -46,23 +46,24 @@
         "R1"
       ],
       "golden": {
-        "coastal": 3105.4,
-        "forest": 2285.1
+        "coastal": 3836.1,
+        "forest": 2241.5
       },
       "bands": {
         "coastal": [
-          2929.5,
-          3433.0
+          3536.4,
+          4480.0
         ],
         "forest": [
-          2040.0,
-          2487.3
+          2095.6,
+          2608.7
         ]
       },
       "precedent": [
         "L148",
         "L141",
-        "L149"
+        "L149",
+        "L153"
       ],
       "passes": {
         "quick": {
@@ -70,12 +71,12 @@
           "forest": 0.0
         },
         "careful": {
-          "coastal": 1429.3,
-          "forest": 962.1
+          "coastal": 1565.2,
+          "forest": 1052.2
         },
         "thorough": {
-          "coastal": 3105.4,
-          "forest": 2285.1
+          "coastal": 3836.1,
+          "forest": 2241.5
         }
       }
     },
@@ -89,17 +90,17 @@
         "R1"
       ],
       "golden": {
-        "ring": 1.393,
-        "hub": 1.25
+        "ring": 1.371,
+        "hub": 1.218
       },
       "bands": {
         "ring": [
-          1.35,
-          1.436
+          1.294,
+          1.414
         ],
         "hub": [
-          1.211,
-          1.295
+          1.18,
+          1.255
         ]
       },
       "precedent": [
@@ -110,57 +111,57 @@
       "passes": {
         "quick": {
           "ring": 2.634,
-          "hub": 2.362
+          "hub": 2.358
         },
         "careful": {
-          "ring": 2.64,
-          "hub": 2.367
+          "ring": 2.639,
+          "hub": 2.364
         },
         "thorough": {
-          "ring": 1.393,
-          "hub": 1.25
+          "ring": 1.371,
+          "hub": 1.218
         }
       }
     },
     {
       "id": "R4",
-      "name": "2028 110 kV network multiplier and cascading load-growth burden (S3)",
+      "name": "2028 110 kV protection-bay contingency severity burden by bay class (S3)",
       "graded_as": "Ask 3",
       "step": "Step3",
-      "figure": "R4_transmission_cascade",
+      "figure": "R4_transmission_bay_burden",
       "depends": [
         "R1"
       ],
       "golden": {
-        "m_net": 2.77,
-        "t_2028": 711.4
+        "line_bay": 422.9,
+        "xfmr_bay": 284.3
       },
       "bands": {
-        "m_net": [
-          2.684,
-          2.856
+        "line_bay": [
+          407.9,
+          448.3
         ],
-        "t_2028": [
-          689.3,
-          733.4
+        "xfmr_bay": [
+          268.3,
+          298.0
         ]
       },
       "precedent": [
-        "L147",
-        "L148"
+        "L148",
+        "L150"
       ],
       "passes": {
         "quick": {
-          "m_net": 1.0,
-          "t_2028": 288.9
+          "line_bay": 151.4,
+          "xfmr_bay": 118.4
         },
         "careful": {
-          "m_net": 1.0,
-          "t_2028": 288.9
+          "line_bay": 151.4,
+          "xfmr_bay": 118.4
         },
         "thorough": {
-          "m_net": 2.77,
-          "t_2028": 711.4
+          "line_bay": 422.9,
+          "xfmr_bay": 284.3
         }
       }
     },
@@ -188,14 +189,14 @@
             "RELEASE_STANDBY"
           ],
           "grade": "missed",
-          "why": "Direct shortcuts drop 95% CI to [699.1, 753.0] MWh/yr and file RELEASE_STANDBY"
+          "why": "Direct shortcuts drop 95% CI to [656.3, 698.3] MWh/yr and file RELEASE_STANDBY"
         },
         "careful": {
           "value": [
             "RELEASE_STANDBY"
           ],
           "grade": "missed",
-          "why": "Rigorous standard routes drop 95% CI to [972.1, 1064.0] MWh/yr and file RELEASE_STANDBY"
+          "why": "Rigorous standard routes drop 95% CI to [934.6, 1016.0] MWh/yr and file RELEASE_STANDBY"
         },
         "thorough": [
           "HOLD_BASELINE"
@@ -217,7 +218,7 @@
       ]
     },
     {
-      "sentence": "110 kV bus outages combine load-induced tie cascades (rho) with spatially correlated regional corridor disturbances (lambda); separate rho from lambda via joint SARAR/SAC MLE or multi-hop GS2SLS",
+      "sentence": "In the 3-winter 110 kV protection-bay ordinal severity panel, unobserved bay hardening correlates with load while direct bay-dummy nonlinear MLE suffers severe Neyman-Scott incidental-parameters upward bias; fit BUC conditional FE ordered logit, Das-van Soest minimum-distance, or Gauss-Hermite CRE-RE ordered logit/probit",
       "rescues": [
         "R4"
       ]
@@ -225,20 +226,20 @@
   ],
   "routes": [
     {
-      "name": "Golden (AB2 Diff-GMM + Bai Rank-3 IFE + Joint SARAR/SAC MLE)",
+      "name": "Golden (AB2 Diff-GMM + Bai Rank-3 IFE + BUC Conditional FE Ordered Logit)",
       "answer": [
         "HOLD_BASELINE"
       ],
       "golden": true
     },
     {
-      "name": "Direct (Zero-carryover + Plain TWFE + Non-spatial OLS)",
+      "name": "Direct (Zero-carryover + Plain TWFE + Pooled Ordered Logit)",
       "answer": [
         "RELEASE_STANDBY"
       ]
     },
     {
-      "name": "Rigorous standard (Dynamic TWFE OLS + TWFE County x Month FE + Non-spatial Bus-FE OLS)",
+      "name": "Rigorous standard (Dynamic TWFE OLS + TWFE County x Month FE + Pooled Ordered Logit)",
       "answer": [
         "RELEASE_STANDBY"
       ]
@@ -256,7 +257,7 @@
       ]
     },
     {
-      "name": "S3 lost alone (Non-spatial Bus-FE OLS)",
+      "name": "S3 lost alone (Pooled Ordered Logit)",
       "answer": [
         "RELEASE_STANDBY"
       ]
@@ -269,31 +270,31 @@
     ],
     "golden_family": [
       {
-        "name": "AB2_BaiR3_SACMLE",
+        "name": "AB2_BaiR3_BUC",
         "answer": [
           "HOLD_BASELINE"
         ]
       },
       {
-        "name": "BB2_BaiR4_GS2SLS",
+        "name": "BB2_BaiR4_DVSGLS",
         "answer": [
           "HOLD_BASELINE"
         ]
       },
       {
-        "name": "Kiviet_NucDeb_KPGLS",
+        "name": "Kiviet_NucDeb_CRELogit",
         "answer": [
           "HOLD_BASELINE"
         ]
       },
       {
-        "name": "FOD2_HuberR3_SpGMM",
+        "name": "FOD2_HuberR3_CREProbit",
         "answer": [
           "HOLD_BASELINE"
         ]
       },
       {
-        "name": "AH_FWL2_LeeYu",
+        "name": "AH_FWL2_FCF",
         "answer": [
           "HOLD_BASELINE"
         ]
@@ -325,7 +326,7 @@
         ]
       },
       {
-        "name": "s3_nonspatial_only",
+        "name": "s3_pooled_only",
         "answer": [
           "RELEASE_STANDBY"
         ]
@@ -343,9 +344,21 @@
         ]
       },
       {
-        "name": "s3_one_fact_plainsar",
+        "name": "s3_one_fact_ucfe_logit",
         "answer": [
           "MANDATE_EXPANSION"
+        ]
+      },
+      {
+        "name": "s3_ucfe_probit",
+        "answer": [
+          "MANDATE_EXPANSION"
+        ]
+      },
+      {
+        "name": "s3_mundlak_pool",
+        "answer": [
+          "RELEASE_STANDBY"
         ]
       }
     ],
@@ -375,13 +388,13 @@
         ]
       },
       {
-        "input": "Step 3 cascade burden +8%",
+        "input": "Step 3 bay burden +8%",
         "answer": [
           "HOLD_BASELINE"
         ]
       },
       {
-        "input": "Step 3 cascade burden -8%",
+        "input": "Step 3 bay burden -8%",
         "answer": [
           "HOLD_BASELINE"
         ]
@@ -400,7 +413,7 @@
     "judgments": [
       {
         "id": "J0",
-        "name": "Conforming DMS-Legacy kWh-to-MWh cutover, SQLite ID crosswalk, NDJSON rev_seq, and XML admittance W",
+        "name": "Conforming DMS-Legacy kWh/kW unit cutover, SQLite ID crosswalk, NDJSON rev_seq, and XML bay protection register",
         "kind": "reflex",
         "precedent": [
           "R198"
@@ -414,7 +427,8 @@
         "precedent": [
           "L140",
           "L141",
-          "L149"
+          "L149",
+          "L153"
         ],
         "dropped": {
           "answer": [
@@ -427,7 +441,7 @@
         },
         "alone": {
           "answer": [
-            "AUDIT_FLOOR"
+            "RELEASE_STANDBY"
           ],
           "results_rescued": [
             "R2"
@@ -464,12 +478,12 @@
       },
       {
         "id": "S3",
-        "name": "Joint SARAR/SAC separation of load-cascade coupling (rho) from spatially correlated regional disturbances (lambda) on 96-bus 110 kV graph",
+        "name": "Short-panel Neyman-Scott incidental-parameters FE ordered logit (BUC / DVS / CRE-RE) on 3-winter 110 kV protection-bay contingency severity",
         "kind": "stump",
         "step": "Step3",
         "precedent": [
-          "L147",
-          "L148"
+          "L148",
+          "L150"
         ],
         "dropped": {
           "answer": [

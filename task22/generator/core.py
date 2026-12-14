@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""task22 Architecture 15 core proof: Baltijos Tinklo Operavimas AB (Lithuania, EUR)
+"""task22 Architecture 16 core proof: Baltijos Tinklo Operavimas AB (Lithuania, EUR)
 FY2028 System-Wide Grid Reliability Adequacy Certification (BTO-REL-2028-09).
 
 Combination structure: single_figure_and_uncertainty_bound (act_if_interval_clears_line)
 Three independent all-hard virgin econometric/statistical steps (25 / 25 / 25 + 15 REC + 10 IF = 100.0):
-  Step 1 (S1, dynamic_panel_nickell_bias, axis=when):
+  Step 1 (S1, dynamic_panel_nickell_bias, axis=when, FROZEN from Arch 15):
     Short-panel (T=5, N=2,400 feeders: 1,200 Baltic Coastal + 1,200 Inland Forest) AR(1) post-storm
     outage persistence and annualized 2026-2028 carryover from the documented Dec 2025 excess outage
     shock -> F_carry. Within-FE OLS suffers Nickell bias (~0.42 vs 0.68/0.62); FD-OLS collapses;
-    Pooled OLS overshoots; weather-duration DL-OLS fails. Recovered by Arellano-Bond/Blundell-Bond
-    GMM, Anderson-Hsiao IV, Kiviet bias-corrected LSDV, FOD-GMM, weather-lag IV, and unconstrained IRF.
-  Step 2 (S2, interactive_fixed_effects_factor_bias, axis=against):
+    Pooled OLS overshoots; static-FE AR(1)-error MLE violates Sargan-Hendry COMFAC. Recovered by
+    Arellano-Bond/Blundell-Bond GMM, Anderson-Hsiao IV, Kiviet bias-corrected LSDV, FOD-GMM, and IRF.
+  Step 2 (S2, interactive_fixed_effects_factor_bias, axis=against, FROZEN from Arch 15):
     Monthly primary-substation panel (N=160: 80 Industrial-Ring + 80 Regional-Hub across 8 counties,
     T=48 months rolled from 30,720 calendar-aligned weekly records) with rank-3 county-demeaned
     unobserved interactive factors (Factor 1 dominant orthogonal to DER; Factors 2 and 3 both
@@ -20,33 +20,40 @@ Three independent all-hard virgin econometric/statistical steps (25 / 25 / 25 + 
     CountyxMonth FE, Pesaran CCEP, rank-1 IFE, rank-2 IFE, 1-PC X-purging, and 1-shot 3-PC PCA all
     overstate m_DER and flip to MANDATE_EXPANSION. Recovered by Bai (2009) IFE (r>=3), debiased
     nuclear-norm IFE, ALS, Huber/trimmed, and sub-period IFE.
-  Step 3 (S3, spatial_lag_vs_spatial_error_confounding, axis=unit):
-    Meshed 110 kV transmission topology (96 interconnected buses with physical admittance-share graph W
-    x 250 weekly peak-stress snapshots = 24,000 rows): SARAR/SAC process Y = rho*W*Y + beta*X + gamma*Z
-    + mu_bus + u, u = lam*W*u + eps (rho=0.44 -> M_net=1.786; lam=0.72 correlated regional corridor
-    disturbances) -> 2028 cascading load-growth burden T_2028. Non-spatial OLS and SEM miss cascades
-    (RELEASE_STANDBY); plain concentrated SAR-MLE (lam=0) and 1-hop SDM-MLE confound corridor error
-    correlation into rho (~0.74, M_net ~3.8, MANDATE_EXPANSION). Recovered by joint exact-Jacobian
-    SAC/SARAR-MLE, Lee-Yu SAC-MLE, 2-way SAC-MLE, Kelejian-Prucha GS2SLS/GLS, Spatial GMM, and LIML.
+  Step 3 (S3, incidental_parameters_nonlinear_fe_bias, axis=unit, BRAND-NEW Arch 16):
+    Short-panel (T=3 winter peak cycles 2023-2025, N=8,000 protection-monitored 110 kV transmission
+    bays: 4,000 Overhead Line Bays + 4,000 Substation Autotransformer Bays = 24,000 bay-winter rows)
+    ordinal contingency severity panel S_it in {0, 1, 2, 3} (0=None, 1=Transient Auto-Reclose,
+    2=Sustained Single-Element Trip, 3=Severe Busbar Lockout; filed tier energies 0.0, 0.5, 2.5,
+    12.0 MWh/event) with strong negative correlation between persistent bay hardening alpha_i and
+    baseline loading -> 2028 transmission contingency burden T_2028 = T_line + T_xfmr. Pooled Ordered
+    Logit, Plain RE Ordered Logit, Pooled Mundlak CRE, and Linear/Quadratic FE OLS on tier MWh all
+    understate T_2028 (flipping to RELEASE_STANDBY), whereas Unconditional Fixed-Effects Ordered Logit
+    MLE and Ordered Probit MLE (estimating N=4,000 incidental bay intercepts at T=3) suffer severe
+    Neyman-Scott (1948) upward inflation (+35% to +45%, flipping to MANDATE_EXPANSION). Recovered by
+    Baetschmann-Staub-Winkelmann (2015) Blow-Up and Cluster (BUC) FE Ordered Logit, Das-van Soest
+    (1999) Minimum-Distance FE Ordered Logit, Ferrer-i-Carbonell-Frijters (2004), Pairwise BUC, and
+    Gauss-Hermite Correlated-Random-Effects Ordered Logit and Probit.
 
 Single system-wide adequacy metric + honest 95% confidence interval:
   E_2028 = T_2028 * m_DER * F_carry  (MWh/yr),  [LCB_95, UCB_95] vs deadband [1,450.0, 2,250.0] MWh/yr.
 """
+from itertools import combinations
 import os
 import sys
 import numpy as np
-from scipy import optimize
+from scipy import optimize, special, stats
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", ".claude", "skills", "stumping"))
 import corelib  # noqa: E402
 
 # ------------------------- FROZEN STRUCTURAL CONSTANTS -------------------------
-SEED_DEFAULT = 22151
+SEED_DEFAULT = 22161
 DEADBAND_LINES = [1450.0, 2250.0]  # MWh/yr: <1450 RELEASE_STANDBY, [1450,2250) HOLD_BASELINE, >=2250 MANDATE_EXPANSION
 Z_95 = 1.959963984540054
 
-# Step 1 constants (10 kV overhead distribution feeders, 2021-2025 annual panel)
+# Step 1 constants (10 kV overhead distribution feeders, 2021-2025 annual panel, FROZEN from Arch 15)
 S1_N_CLASS = 1200         # 1,200 Baltic Coastal + 1,200 Inland Forest = 2,400 feeders (12,000 feeder-years)
 S1_T_YEARS = 5            # 2021, 2022, 2023, 2024, 2025
 S1_DIST_REF_MWH = 6000.0  # Filed 2021-2024 baseline distribution outage reference (MWh/yr)
@@ -55,7 +62,7 @@ S1_CFG = {
     "forest": {"rho": 0.62, "bw": 1.65, "sig_a": 2.15, "sig_e": 1.80, "mu_a": 17.60, "shock25": 4.90},
 }
 
-# Step 2 constants (110/10 kV primary substations, 2022-2025 monthly panel from 192 calendar-aligned weekly logs)
+# Step 2 constants (110/10 kV primary substations, 2022-2025 monthly panel, FROZEN from Arch 15)
 S2_N_SUB = 160            # 80 Industrial-Ring + 80 Regional-Hub across 8 counties (10 + 10 per county)
 S2_N_COUNTIES = 8
 S2_T_MONTHS = 48          # Jan 2022 .. Dec 2025
@@ -76,15 +83,40 @@ S2_Y0_HUB = 2.00
 S2_W_RING = 0.55          # Filed load share of Industrial-Ring substations
 S2_W_HUB = 0.45           # Filed load share of Regional-Hub substations
 
-# Step 3 constants (96 interconnected 110 kV transmission buses x 250 peak-stress operating snapshots, SARAR/SAC)
-S3_N_BUS = 96
-S3_S_SNAP = 250           # 96 x 250 = 24,000 rows
-S3_RHO = 0.64             # Structural load-cascade coupling (true multiplier M_net = 1/(1-0.64) = 2.7778)
-S3_LAM = 0.55             # Spatially correlated regional transmission-corridor storm/switching disturbance
-S3_BETA = 0.595           # Direct bus load-stress outage slope (MWh/yr per MW -> true T_2028 ~ 710.7 MWh/yr)
-S3_GAMMA = 1.15           # Exogenous bus storm-wind control
-S3_SIG_EPS = 0.72
-S3_TOTAL_DL_MW = 430.0    # Scheduled 2028 regional industrial/electrification bus load additions (MW)
+# Step 3 constants (8,000 110 kV protection bays x 3 winter peak cycles 2023-2025 = 24,000 rows, FE Ordered Logit)
+S3_N_CLASS = 4000         # 4,000 Overhead Line Bays + 4,000 Substation Autotransformer Bays = 8,000 bays
+S3_T_WINTERS = 3          # 2023 (Winter 2022/23 pre-cutover), 2024 (Winter 2023/24), 2025 (Winter 2024/25)
+S3_TIER_MWH = np.array([0.0, 0.5, 2.5, 12.0])  # Filed statutory expected outage energy per severity tier (MWh/event)
+S3_CFG = {
+    "line": {
+        "beta_mw": 0.142,       # True log-odds slope per MW (0.142 * 10 = 1.42 per 10 MW block)
+        "gamma_z": 0.85,        # Weather-icing stress slope
+        "cuts": np.array([0.0, 1.35, 2.80]),
+        "mu_load_mw": 88.0,     # Mean bus-bay peak loading (MW; 110 kV bay ~85 MVA, zero clipping)
+        "sd_between_mw": 12.0,  # Cross-bay baseline loading spread (MW)
+        "sd_within_mw": 9.2,    # Within-bay winter-to-winter loading spread (MW)
+        "a0": -1.25,            # Baseline intercept (quiet historical tier distribution)
+        "a_corr": -0.225,       # Strong negative correlation of bay hardening alpha_i with baseline load (per MW)
+        "sig_v": 1.80,          # Unobserved bay-level hardening dispersion (causes Mundlak scale attenuation)
+        "cum_p0": np.array([0.36, 0.18, 0.07]),  # Filed 2028 pre-addition bay baseline P(S >= 1, 2, 3)
+        "dL_mw": 9.5,           # Filed 2028 scheduled per-bay load addition (+9.5 MW/bay)
+        "n_bays_2028": 125,     # Scheduled 2028 expansion-corridor Overhead Line Bays -> T_line ~ 424 MWh/yr
+    },
+    "xfmr": {
+        "beta_mw": 0.128,       # True log-odds slope per MW
+        "gamma_z": 0.80,
+        "cuts": np.array([0.0, 1.30, 2.75]),
+        "mu_load_mw": 82.0,
+        "sd_between_mw": 11.5,
+        "sd_within_mw": 9.0,
+        "a0": -1.30,
+        "a_corr": -0.205,
+        "sig_v": 1.75,
+        "cum_p0": np.array([0.33, 0.165, 0.062]), # Filed 2028 pre-addition bay baseline P(S >= 1, 2, 3)
+        "dL_mw": 9.0,           # Filed 2028 scheduled per-bay load addition (+9.0 MW/bay)
+        "n_bays_2028": 107,     # Scheduled 2028 expansion-corridor Autotransformer Bays -> T_xfmr ~ 291 MWh/yr
+    },
+}
 
 
 # ----------------------------- ARRAY HELPERS -----------------------------------
@@ -184,36 +216,26 @@ def simulate_world(seed=SEED_DEFAULT):
         "m_DER": float(S2_W_RING * m_ring_true + S2_W_HUB * m_hub_true),
     }
 
-    # Step 3 world: 96 meshed 110 kV buses x 250 peak-stress snapshots (SARAR / SAC process)
+    # Step 3 world: 8,000 110 kV protection bays (4,000 LINE_BAY + 4,000 XFMR_BAY) x 3 winter cycles (2023-2025)
     r3 = np.random.default_rng(seed + 303)
-    Adj = np.zeros((S3_N_BUS, S3_N_BUS))
-    for i in range(S3_N_BUS):
-        j1 = (i + 1) % S3_N_BUS
-        w1 = round(float(r3.uniform(0.8, 1.5)), 4)
-        Adj[i, j1] = Adj[j1, i] = w1
-        for hop in (5, 13):
-            if r3.random() < 0.45:
-                j2 = (i + hop) % S3_N_BUS
-                w2 = round(float(r3.uniform(0.5, 1.2)), 4)
-                Adj[i, j2] = Adj[j2, i] = w2
-    W3 = Adj / Adj.sum(axis=1, keepdims=True)
-    I_N = np.eye(S3_N_BUS)
-    Minv = np.linalg.inv(I_N - S3_RHO * W3)
-    Linv = np.linalg.inv(I_N - S3_LAM * W3)
-    mu_bus = r3.normal(13.5, 1.6, S3_N_BUS)[:, None]
-    X3 = np.round(40.0 + r3.normal(0.0, 1.0, (S3_N_BUS, S3_S_SNAP)), 4)
-    Z3 = np.round(r3.normal(0.0, 1.0, (S3_N_BUS, S3_S_SNAP)), 4)
-    eps3 = r3.normal(0.0, S3_SIG_EPS, (S3_N_BUS, S3_S_SNAP))
-    u3 = Linv @ eps3
-    Y3 = Minv @ (S3_BETA * (X3 - 40.0) + S3_GAMMA * Z3 + mu_bus + u3)
-    Y3 = np.round(Y3, 3)
-    dL3 = r3.uniform(1.8, 7.2, S3_N_BUS)
-    dL3 = np.round(dL3 * (S3_TOTAL_DL_MW / dL3.sum()), 3)
-    s3 = {"W": W3, "Adj": Adj, "Y": Y3, "X": X3, "Z": Z3, "dL": dL3}
-    s3_true = {
-        "M_net": float(1.0 / (1.0 - S3_RHO)),
-        "T_2028": float(np.sum(Minv @ (dL3 * S3_BETA))),
-    }
+    s3 = {}
+    s3_true = {}
+    for cls, p in S3_CFG.items():
+        mu_x = r3.normal(p["mu_load_mw"], p["sd_between_mw"], (S3_N_CLASS, 1))
+        X = np.round(np.maximum(mu_x + r3.normal(0.0, p["sd_within_mw"], (S3_N_CLASS, S3_T_WINTERS)), 8.0), 3)
+        Z = np.round(r3.normal(0.0, 0.85, (S3_N_CLASS, S3_T_WINTERS)), 4)
+        # Correlated bay-level hardening fixed effect (busier corridors historically pre-hardened with dual-pilot relays)
+        alpha = p["a0"] + p["a_corr"] * (mu_x[:, 0] - p["mu_load_mw"]) + r3.normal(0.0, p["sig_v"], S3_N_CLASS)
+        lin = alpha[:, None, None] + (p["beta_mw"] * (X - p["mu_load_mw"]) + p["gamma_z"] * Z)[:, :, None] - p["cuts"][None, None, :]
+        F = special.expit(lin)
+        U = r3.random((S3_N_CLASS, S3_T_WINTERS))
+        S = ((U < F[:, :, 0]).astype(int) + (U < F[:, :, 1]).astype(int) + (U < F[:, :, 2]).astype(int))
+        s3[cls] = {"S": S, "X": X, "Z": Z}
+        blo = special.logit(p["cum_p0"])
+        cp = special.expit(blo + p["beta_mw"] * p["dL_mw"])
+        pm = np.array([1.0 - cp[0], cp[0] - cp[1], cp[1] - cp[2], cp[2]])
+        s3_true[cls] = float(p["n_bays_2028"] * np.sum(pm * S3_TIER_MWH))
+    s3_true["T_2028"] = float(s3_true["line"] + s3_true["xfmr"])
 
     E_true = s3_true["T_2028"] * s2_true["m_DER"] * s1_true["F_carry"]
     return {
@@ -772,300 +794,437 @@ def solve_step2(w):
     }
 
 
-# ============================= STEP 3 ESTIMATORS (SARAR / SAC) =================
-def solve_step3(w):
-    W, Y, X, Z, dL = w["s3"]["W"], w["s3"]["Y"], w["s3"]["X"], w["s3"]["Z"], w["s3"]["dL"]
-    N, S = Y.shape
-    Yd, Xd, Zd = _bus_dm(Y), _bus_dm(X), _bus_dm(Z)
-    WY = W @ Yd
-    W2Y = W @ WY
-    WX = W @ Xd
-    W2X = W @ WX
-    W3X = W @ W2X
-    WZ = W @ Zd
-    W2Z = W @ WZ
-    W3Z = W @ W2Z
-    eigs_W = np.linalg.eigvals(W).real
-    A_xz = np.column_stack([Xd.ravel(), Zd.ravel()])
-    I_N = np.eye(N)
+# =================== STEP 3 ESTIMATORS (FE ORDERED LOGIT / NEYMAN-SCOTT) =======
+def _s3_proj_mwh(beta_mw, se_beta_mw, cfg, link="logit"):
+    """Project 2028 class transmission contingency burden (MWh/yr) + Delta-method SE."""
+    cum_p0 = cfg["cum_p0"]
+    dL = cfg["dL_mw"]
+    n_bays = cfg["n_bays_2028"]
+    if link == "logit":
+        base = special.logit(cum_p0)
+        lin = base + beta_mw * dL
+        cp = special.expit(lin)
+        dcp = cp * (1.0 - cp) * dL
+    elif link == "probit":
+        base = stats.norm.ppf(cum_p0)
+        lin = base + beta_mw * dL
+        cp = special.ndtr(lin)
+        dcp = stats.norm.pdf(lin) * dL
+    else:
+        base = np.log(-np.log(1.0 - cum_p0))
+        lin = np.clip(base + beta_mw * dL, -20.0, 4.0)
+        cp = 1.0 - np.exp(-np.exp(lin))
+        dcp = np.exp(lin - np.exp(lin)) * dL
+    pm = np.array([1.0 - cp[0], cp[0] - cp[1], cp[1] - cp[2], cp[2]])
+    # E[M] = c0 + sum_{k=1..3} (E_k - E_{k-1}) * P(S >= k)
+    dE = np.diff(S3_TIER_MWH)
+    m_per_bay = float(np.sum(pm * S3_TIER_MWH))
+    dm_db = float(np.sum(dE * dcp))
+    return float(n_bays * m_per_bay), float(abs(n_bays * dm_db * se_beta_mw))
 
-    def eval_sar(rho, beta, se_T=0.0):
-        M_net = float(1.0 / (1.0 - rho))
-        T_2028 = float(np.sum(np.linalg.solve(I_N - rho * W, dL * beta)))
-        return {"M_net": M_net, "T_2028": T_2028, "rho": float(rho), "beta": float(beta), "se_T": float(se_T)}
 
-    def fit_sac_mle(Y_in, X_in, Z_in=None, leeyu=False, init=(0.64, 0.55)):
-        n_s = Y_in.shape[1]
-        WY_in = W @ Y_in
-        W2Y_in = W @ WY_in
-        WX_in = W @ X_in
-        WZ_in = W @ Z_in if Z_in is not None else None
-        eff_S = (n_s - 1.0) if leeyu else float(n_s)
-        n_obs = N * eff_S
+def _fit_clogit_nr(D, X, Z, weights=None, cluster_ids=None):
+    """Exact Newton-Raphson Chamberlain (1980) Conditional Logit with bay-clustered sandwich SE."""
+    N, T = D.shape
+    s = D.sum(axis=1).astype(int)
+    sw = (s > 0) & (s < T)
+    Ds, Xs, Zs, ss = D[sw], X[sw], Z[sw], s[sw]
+    ws = np.ones(len(Ds)) if weights is None else weights[sw]
+    cids = np.arange(N)[sw] if cluster_ids is None else cluster_ids[sw]
+    subsets = {k: np.array(list(combinations(range(T), k))) for k in range(1, T)}
+    th = np.array([0.10, 0.50])
+    for _ in range(30):
+        b, g = th
+        eta = b * Xs + g * Zs
+        grad = np.zeros(2)
+        H = np.zeros((2, 2))
+        for k, C in subsets.items():
+            idx = ss == k
+            if not np.any(idx):
+                continue
+            ek, dk, xk, zk, wk = eta[idx], Ds[idx], Xs[idx], Zs[idx], ws[idx]
+            es = np.sum(ek[:, C], axis=2)
+            lse = special.logsumexp(es, axis=1)
+            pr = np.exp(es - lse[:, None])
+            xc = np.sum(xk[:, C], axis=2)
+            zc = np.sum(zk[:, C], axis=2)
+            ex = np.sum(pr * xc, axis=1)
+            ez = np.sum(pr * zc, axis=1)
+            grad[0] += float(np.sum(wk * (np.sum(dk * xk, axis=1) - ex)))
+            grad[1] += float(np.sum(wk * (np.sum(dk * zk, axis=1) - ez)))
+            H[0, 0] += float(np.sum(wk * np.sum(pr * (xc - ex[:, None]) ** 2, axis=1)))
+            H[1, 1] += float(np.sum(wk * np.sum(pr * (zc - ez[:, None]) ** 2, axis=1)))
+            H[0, 1] += float(np.sum(wk * np.sum(pr * (xc - ex[:, None]) * (zc - ez[:, None]), axis=1)))
+            H[1, 0] = H[0, 1]
+        step = np.linalg.solve(H + 1e-12 * np.eye(2), grad)
+        th += step
+        if np.max(np.abs(step)) < 1e-11:
+            break
+    b, g = th
+    eta = b * Xs + g * Zs
+    sc = np.zeros((len(Ds), 2))
+    for k, C in subsets.items():
+        idx = ss == k
+        if not np.any(idx):
+            continue
+        ek, dk, xk, zk, wk = eta[idx], Ds[idx], Xs[idx], Zs[idx], ws[idx]
+        es = np.sum(ek[:, C], axis=2)
+        lse = special.logsumexp(es, axis=1)
+        pr = np.exp(es - lse[:, None])
+        xc = np.sum(xk[:, C], axis=2)
+        zc = np.sum(zk[:, C], axis=2)
+        sc[idx, 0] = wk * (np.sum(dk * xk, axis=1) - np.sum(pr * xc, axis=1))
+        sc[idx, 1] = wk * (np.sum(dk * zk, axis=1) - np.sum(pr * zc, axis=1))
+    uniq, inv = np.unique(cids, return_inverse=True)
+    S_cl = np.zeros((len(uniq), 2))
+    np.add.at(S_cl, inv, sc)
+    Hinv = np.linalg.inv(H)
+    V_cl = Hinv @ (S_cl.T @ S_cl) @ Hinv
+    return float(th[0]), float(th[1]), float(np.sqrt(V_cl[0, 0]))
 
-        def nll(params):
-            rh, lm = params
-            if abs(rh) >= 0.94 or abs(lm) >= 0.94:
-                return 1e12
-            by = (Y_in - (rh + lm) * WY_in + (rh * lm) * W2Y_in).ravel()
-            if Z_in is not None:
-                M = np.column_stack([(X_in - lm * WX_in).ravel(), (Z_in - lm * WZ_in).ravel()])
-            else:
-                M = (X_in - lm * WX_in).ravel()[:, None]
-            b = np.linalg.lstsq(M, by, rcond=None)[0]
-            e = by - M @ b
-            sig2 = float((e @ e) / n_obs)
-            ld = float(np.sum(np.log(np.abs(1.0 - rh * eigs_W))) + np.sum(np.log(np.abs(1.0 - lm * eigs_W))))
-            return 0.5 * n_obs * np.log(max(sig2, 1e-12)) - eff_S * ld
 
-        opt = optimize.minimize(nll, list(init), method="Nelder-Mead", options={"xatol": 1e-6, "fatol": 1e-6, "maxiter": 600})
-        rh, lm = float(opt.x[0]), float(opt.x[1])
-        by = (Y_in - (rh + lm) * WY_in + (rh * lm) * W2Y_in).ravel()
-        if Z_in is not None:
-            M = np.column_stack([(X_in - lm * WX_in).ravel(), (Z_in - lm * WZ_in).ravel()])
+def _fit_buc_class(S, X, Z, cuts_use=(1, 2, 3), weights=None, tw=False):
+    N = S.shape[0]
+    Xu = (X - X.mean(axis=0, keepdims=True)) if tw else X
+    Zu = (Z - Z.mean(axis=0, keepdims=True)) if tw else Z
+    D_all = np.vstack([(S >= k).astype(int) for k in cuts_use])
+    X_all = np.vstack([Xu] * len(cuts_use))
+    Z_all = np.vstack([Zu] * len(cuts_use))
+    cids = np.tile(np.arange(N), len(cuts_use))
+    w_all = None if weights is None else np.tile(weights, len(cuts_use))
+    return _fit_clogit_nr(D_all, X_all, Z_all, weights=w_all, cluster_ids=cids)
+
+
+def _fit_uc_fe_ordered(S, X, Z, link="logit"):
+    """Unconditional Fixed-Effects Ordered Logit / Probit MLE (profile over N incidental alpha_i)."""
+    N, T = S.shape
+    keep = ~((S == 0).all(axis=1) | (S == 3).all(axis=1))
+    Sk, Xk, Zk = S[keep], X[keep], Z[keep]
+    # Center Xk for numerical stability (invariant to alpha_i!)
+    Xc = (Xk - Xk.mean()) / 10.0
+    Nk = Sk.shape[0]
+    ii = np.arange(Nk)[:, None]
+    tt = np.arange(T)[None, :]
+
+    def cdf_d1_d2(u):
+        if link == "logit":
+            F = special.expit(u)
+            d1 = F * (1.0 - F)
+            d2 = d1 * (1.0 - 2.0 * F)
+            return F, d1, d2
+        F = special.ndtr(u)
+        d1 = stats.norm.pdf(u)
+        d2 = -u * d1
+        return F, d1, d2
+
+    def solve_alpha(b, g, cuts):
+        eta0 = b * Xc + g * Zk
+        a = np.zeros(Nk)
+        for _ in range(25):
+            F, d1, d2 = cdf_d1_d2(a[:, None, None] + eta0[:, :, None] - cuts[None, None, :])
+            Fp = np.concatenate([np.ones((Nk, T, 1)), F, np.zeros((Nk, T, 1))], axis=2)
+            d1p = np.concatenate([np.zeros((Nk, T, 1)), d1, np.zeros((Nk, T, 1))], axis=2)
+            d2p = np.concatenate([np.zeros((Nk, T, 1)), d2, np.zeros((Nk, T, 1))], axis=2)
+            pm = np.maximum(Fp[ii, tt, Sk] - Fp[ii, tt, Sk + 1], 1e-13)
+            dp = d1p[ii, tt, Sk] - d1p[ii, tt, Sk + 1]
+            d2pm = d2p[ii, tt, Sk] - d2p[ii, tt, Sk + 1]
+            gr = (dp / pm).sum(axis=1)
+            he = np.minimum(((d2pm * pm - dp ** 2) / (pm ** 2)).sum(axis=1), -1e-7)
+            step = np.clip(-gr / he, -1.8, 1.8)
+            a += step
+            if np.max(np.abs(step)) < 1e-9:
+                break
+        return a
+
+    def nll_grad(th):
+        b, g, ld1, ld2 = th
+        e1 = np.exp(np.clip(ld1, -5.0, 5.0))
+        e2 = np.exp(np.clip(ld2, -5.0, 5.0))
+        cuts = np.array([0.0, e1, e1 + e2])
+        a = solve_alpha(b, g, cuts)
+        F, d1, _ = cdf_d1_d2(a[:, None, None] + (b * Xc + g * Zk)[:, :, None] - cuts[None, None, :])
+        Fp = np.concatenate([np.ones((Nk, T, 1)), F, np.zeros((Nk, T, 1))], axis=2)
+        d1p = np.concatenate([np.zeros((Nk, T, 1)), d1, np.zeros((Nk, T, 1))], axis=2)
+        pm = np.maximum(Fp[ii, tt, Sk] - Fp[ii, tt, Sk + 1], 1e-15)
+        dhi, dlo = d1p[ii, tt, Sk], d1p[ii, tt, Sk + 1]
+        dp = dhi - dlo
+        val = -float(np.sum(np.log(pm)))
+        gb = -float(np.sum((dp / pm) * Xc))
+        gg = -float(np.sum((dp / pm) * Zk))
+        g_ld1 = -float(np.sum(((-dhi * (Sk >= 2) + dlo * (Sk + 1 >= 2)) / pm))) * e1
+        g_ld2 = -float(np.sum(((-dhi * (Sk == 3) + dlo * (Sk + 1 == 3)) / pm))) * e2
+        return val, np.array([gb, gg, g_ld1, g_ld2])
+
+    init = [1.4, 0.8, 0.3, 0.3] if link == "logit" else [0.8, 0.45, -0.2, -0.2]
+    res = optimize.minimize(nll_grad, init, jac=True, method="BFGS")
+    return float(res.x[0] / 10.0), float(res.x[1])
+
+
+def _fit_cre_re_ordered(S, X, Z, link="logit", n_quad=15, include_xbar=True, quad_xbar=False):
+    """Gauss-Hermite Random-Effects / Correlated-Random-Effects Ordered Logit or Probit MLE."""
+    N, T = S.shape
+    Xc = (X - X.mean()) / 10.0
+    Xbar = np.repeat(Xc.mean(axis=1)[:, None], T, axis=1)
+    Zbar = np.repeat(Z.mean(axis=1)[:, None], T, axis=1)
+    Xb2 = Xbar ** 2 - float(np.mean(Xbar ** 2))
+    nodes, weights = np.polynomial.hermite.hermgauss(n_quad)
+    nodes = nodes * np.sqrt(2.0)
+    log_w = np.log(weights / np.sqrt(np.pi))
+    cdf = special.expit if link == "logit" else special.ndtr
+    ii = np.arange(N)[:, None]
+    tt = np.arange(T)[None, :]
+
+    def nll(th):
+        if include_xbar and quad_xbar:
+            a0, b, g, p1, p2, p3, lsig, ld1, ld2 = th
+        elif include_xbar:
+            a0, b, g, p1, p2, lsig, ld1, ld2 = th
+            p3 = 0.0
         else:
-            M = (X_in - lm * WX_in).ravel()[:, None]
-        b = np.linalg.lstsq(M, by, rcond=None)[0]
-        e = by - M @ b
-        sig2 = float((e @ e) / (n_obs - N - M.shape[1]))
-        return rh, lm, b, sig2, e.reshape(N, n_s)
+            a0, b, g, lsig, ld1, ld2 = th
+            p1 = p2 = p3 = 0.0
+        sig = np.exp(np.clip(lsig, -4.0, 3.0))
+        e1 = np.exp(np.clip(ld1, -4.0, 4.0))
+        e2 = np.exp(np.clip(ld2, -4.0, 4.0))
+        cuts = np.array([0.0, e1, e1 + e2])
+        base = a0 + b * Xc + g * Z + p1 * Xbar + p2 * Zbar + p3 * Xb2
+        log_Lq = np.zeros((N, n_quad))
+        for q in range(n_quad):
+            F = cdf((base + sig * nodes[q])[:, :, None] - cuts[None, None, :])
+            Fp = np.concatenate([np.ones((N, T, 1)), F, np.zeros((N, T, 1))], axis=2)
+            pm = np.maximum(Fp[ii, tt, S] - Fp[ii, tt, S + 1], 1e-15)
+            log_Lq[:, q] = np.sum(np.log(pm), axis=1) + log_w[q]
+        return -float(np.sum(special.logsumexp(log_Lq, axis=1)))
 
-    # Golden: Joint exact-Jacobian SAC/SARAR-MLE (1-way Bus FE)
-    rho_g, lam_g, b_g, sig2_g, e_g = fit_sac_mle(Yd, Xd, Zd)
+    if include_xbar and quad_xbar:
+        init = [-1.0, 1.2, 0.7, -1.4, 0.0, 0.0, 0.4, 0.3, 0.3]
+    elif include_xbar:
+        init = ([-1.0, 1.2, 0.7, -1.4, 0.0, 0.4, 0.3, 0.3] if link == "logit"
+                else [-0.6, 0.7, 0.4, -0.8, 0.0, 0.0, -0.2, -0.2])
+    else:
+        init = [-1.0, 0.6, 0.5, 0.4, 0.3, 0.3]
+    res = optimize.minimize(nll, init, method="BFGS")
+    return float(res.x[1] / 10.0), float(res.fun), res.x
 
-    # 4x4 joint numerical Hessian over (rho, lam, beta, gamma) for exact Delta-method SE(T_2028)
-    def joint_sac_nll(theta):
-        rh, lm, bt, gm = theta
-        e = (Yd - (rh + lm) * WY + (rh * lm) * W2Y - bt * (Xd - lm * WX) - gm * (Zd - lm * WZ)).ravel()
-        ld = float(np.sum(np.log(np.abs(1.0 - rh * eigs_W))) + np.sum(np.log(np.abs(1.0 - lm * eigs_W))))
-        return 0.5 * (e @ e) / sig2_g - S * ld
 
-    eps_h = 1e-4
-    th0 = np.array([rho_g, lam_g, b_g[0], b_g[1]])
-    H_num = np.zeros((4, 4))
-    for i in range(4):
-        for j in range(4):
-            ei = np.zeros(4); ei[i] = eps_h
-            ej = np.zeros(4); ej[j] = eps_h
-            H_num[i, j] = (
-                joint_sac_nll(th0 + ei + ej) - joint_sac_nll(th0 + ei - ej)
-                - joint_sac_nll(th0 - ei + ej) + joint_sac_nll(th0 - ei - ej)
-            ) / (4 * eps_h * eps_h)
-    cov_th = np.linalg.inv(H_num)
-    inv_g = np.linalg.inv(I_N - rho_g * W)
-    dT_db = float(np.sum(inv_g @ dL))
-    dT_dr = float(np.sum(inv_g @ W @ inv_g @ (dL * b_g[0])))
-    grad_T = np.array([dT_dr, dT_db])
-    cov_rb = cov_th[np.ix_([0, 2], [0, 2])]
-    se_T_g = float(np.sqrt(grad_T @ cov_rb @ grad_T))
+def _fit_pooled_ologit(S, X, Z, include_xbar=False, mask=None):
+    """Pooled Ordered Logit (or Pooled Mundlak without RE integration)."""
+    N, T = S.shape
+    Xc = (X - X.mean()) / 10.0
+    Xbar = np.repeat(Xc.mean(axis=1)[:, None], T, axis=1)
+    Zbar = np.repeat(Z.mean(axis=1)[:, None], T, axis=1)
+    s_v = S.ravel()
+    x_v = Xc.ravel()
+    z_v = Z.ravel()
+    xb_v = Xbar.ravel()
+    zb_v = Zbar.ravel()
+    if mask is not None:
+        m = mask.ravel()
+        s_v, x_v, z_v, xb_v, zb_v = s_v[m], x_v[m], z_v[m], xb_v[m], zb_v[m]
+    n_obs = len(s_v)
+    idx_o = np.arange(n_obs)
 
-    # Consistent variants: Lee-Yu SAC, 2-way FE SAC, GS2SLS (2-hop, 3-hop, X-only, GLS, trim2), GMM2, LIML, sub1, sub2
-    rho_ly, lam_ly, b_ly, _, _ = fit_sac_mle(Yd, Xd, Zd, leeyu=True, init=(rho_g, lam_g))
-    rho_2w, lam_2w, b_2w, _, _ = fit_sac_mle(_tw_dm(Y), _tw_dm(X), _tw_dm(Z), init=(rho_g, lam_g))
-    rho_sub1, _, b_sub1, _, _ = fit_sac_mle(_bus_dm(Y[:, :200]), _bus_dm(X[:, :200]), _bus_dm(Z[:, :200]), init=(rho_g, lam_g))
-    rho_sub2, _, b_sub2, _, _ = fit_sac_mle(_bus_dm(Y[:, 50:]), _bus_dm(X[:, 50:]), _bus_dm(Z[:, 50:]), init=(rho_g, lam_g))
+    def nll(th):
+        if include_xbar:
+            a0, b, g, p1, p2, ld1, ld2 = th
+        else:
+            a0, b, g, ld1, ld2 = th
+            p1 = p2 = 0.0
+        e1 = np.exp(np.clip(ld1, -5.0, 5.0))
+        e2 = np.exp(np.clip(ld2, -5.0, 5.0))
+        cuts = np.array([0.0, e1, e1 + e2])
+        F = special.expit((a0 + b * x_v + g * z_v + p1 * xb_v + p2 * zb_v)[:, None] - cuts[None, :])
+        Fp = np.concatenate([np.ones((n_obs, 1)), F, np.zeros((n_obs, 1))], axis=1)
+        pm = np.maximum(Fp[idx_o, s_v] - Fp[idx_o, s_v + 1], 1e-15)
+        return -float(np.sum(np.log(pm)))
 
-    def fit_gs2sls(Z_iv, mask=None):
-        X_end = np.column_stack([WY.ravel(), Xd.ravel(), Zd.ravel()])
-        y_v = Yd.ravel()
-        if mask is not None:
-            Z_iv, X_end, y_v = Z_iv[mask], X_end[mask], y_v[mask]
-        P_X = Z_iv @ np.linalg.lstsq(Z_iv, X_end, rcond=None)[0]
-        c = np.linalg.lstsq(P_X, y_v, rcond=None)[0]
-        return float(c[0]), float(c[1]), float(c[2])
+    init = [-1.0, 0.7, 0.5, -0.8, 0.0, 0.3, 0.3] if include_xbar else [-1.0, 0.3, 0.4, 0.3, 0.3]
+    res = optimize.minimize(nll, init, method="BFGS")
+    se_p1 = float(np.sqrt(max(res.hess_inv[3, 3], 1e-10))) if include_xbar else 1.0
+    z_mundlak = float(abs(res.x[3]) / se_p1) if include_xbar else 0.0
+    se_b = float(np.sqrt(max(res.hess_inv[1, 1], 1e-10)) / 10.0)
+    return float(res.x[1] / 10.0), se_b, float(res.fun), z_mundlak
 
-    Z_w2 = np.column_stack([Xd.ravel(), Zd.ravel(), WX.ravel(), W2X.ravel(), WZ.ravel(), W2Z.ravel()])
-    Z_w3 = np.column_stack([Xd.ravel(), Zd.ravel(), WX.ravel(), W2X.ravel(), W3X.ravel(), WZ.ravel(), W2Z.ravel(), W3Z.ravel()])
-    r_2s2, b_2s2, g_2s2 = fit_gs2sls(Z_w2)
-    r_2s3, b_2s3, g_2s3 = fit_gs2sls(Z_w3)
-    # 2-way demeaned full-IV GS2SLS
-    Y2w, X2w, Z2w = _tw_dm(Y), _tw_dm(X), _tw_dm(Z)
-    WY2w, WX2w, WZ2w = W @ Y2w, W @ X2w, W @ Z2w
-    Z_2w = np.column_stack([X2w.ravel(), Z2w.ravel(), WX2w.ravel(), (W @ WX2w).ravel(), WZ2w.ravel(), (W @ WZ2w).ravel()])
-    X_end_2w = np.column_stack([WY2w.ravel(), X2w.ravel(), Z2w.ravel()])
-    c_2s2w = np.linalg.lstsq(Z_2w @ np.linalg.lstsq(Z_2w, X_end_2w, rcond=None)[0], Y2w.ravel(), rcond=None)[0]
-    r_2s2w, b_2s2w = float(c_2s2w[0]), float(c_2s2w[1])
 
-    # Kelejian-Prucha Cochrane-Orcutt Spatial GLS 2SLS (estimate lambda from 1st-stage GS2SLS residuals, then GLS-2SLS)
-    u_1s = (Yd - r_2s2 * WY - b_2s2 * Xd - g_2s2 * Zd)
-    Wu_1s = W @ u_1s
-    lam_kp = float(np.clip((u_1s.ravel() @ Wu_1s.ravel()) / (Wu_1s.ravel() @ Wu_1s.ravel()), -0.9, 0.9))
-    y_kp = (Yd - lam_kp * WY).ravel()
-    X_kp = np.column_stack([(WY - lam_kp * W2Y).ravel(), (Xd - lam_kp * WX).ravel(), (Zd - lam_kp * WZ).ravel()])
-    P_kp = Z_w2 @ np.linalg.lstsq(Z_w2, X_kp, rcond=None)[0]
-    c_kp = np.linalg.lstsq(P_kp, y_kp, rcond=None)[0]
+def _s3_fit_class(S, X, Z, cfg):
+    N, T = S.shape
+    # 1. Golden: Baetschmann, Staub & Winkelmann (2015) Blow-Up and Cluster (BUC) FE Ordered Logit
+    b_buc, g_buc, se_buc = _fit_buc_class(S, X, Z, cuts_use=(1, 2, 3))
+    T_g, se_T_g = _s3_proj_mwh(b_buc, se_buc, cfg, link="logit")
 
-    # Optimal 2-step Spatial GMM on W^2 instruments
-    e_1s = u_1s.ravel()
-    X_end_full = np.column_stack([WY.ravel(), Xd.ravel(), Zd.ravel()])
-    S_gmm = (Z_w2 * (e_1s ** 2)[:, None]).T @ Z_w2
-    W_opt = np.linalg.pinv(S_gmm)
-    ZX_s = Z_w2.T @ X_end_full
-    Zy_s = Z_w2.T @ Yd.ravel()
-    c_gmm2 = np.linalg.solve(ZX_s.T @ W_opt @ ZX_s, ZX_s.T @ W_opt @ Zy_s)
+    # 2. Consistent variant battery (13 estimators across 5 theoretical families)
+    b_tw, _, _ = _fit_buc_class(S, X, Z, cuts_use=(1, 2, 3), tw=True)
+    # Pairwise all-2-winter BUC
+    D_pw, X_pw, Z_pw, c_pw = [], [], [], []
+    for t1, t2 in combinations(range(T), 2):
+        for k in (1, 2, 3):
+            D_pw.append((S[:, [t1, t2]] >= k).astype(int))
+            X_pw.append(X[:, [t1, t2]])
+            Z_pw.append(Z[:, [t1, t2]])
+            c_pw.append(np.arange(N))
+    b_pw, _, _ = _fit_clogit_nr(np.vstack(D_pw), np.vstack(X_pw), np.vstack(Z_pw), cluster_ids=np.concatenate(c_pw))
+    # Das & van Soest (1999) Minimum-Distance FE Ordered Logit (GLS + Equal weight)
+    bs_k, vs_k = [], []
+    for k in (1, 2, 3):
+        bk, _, sek = _fit_clogit_nr((S >= k).astype(int), X, Z)
+        bs_k.append(bk)
+        vs_k.append(max(sek ** 2, 1e-10))
+    w_dvs = 1.0 / np.array(vs_k)
+    b_dvs_gls = float(np.sum(w_dvs * bs_k) / np.sum(w_dvs))
+    b_dvs_eq = float(np.mean(bs_k))
+    # Ferrer-i-Carbonell & Frijters (2004) bay-mean-threshold Conditional Logit
+    cut_i = np.clip(np.ceil(S.mean(axis=1)).astype(int), 1, 3)
+    b_fcf, _, _ = _fit_clogit_nr((S >= cut_i[:, None]).astype(int), X, Z)
+    # Threshold subsets
+    b_c12, _, _ = _fit_buc_class(S, X, Z, cuts_use=(1, 2))
+    b_c23, _, _ = _fit_buc_class(S, X, Z, cuts_use=(2, 3))
+    # Trimmed 2% & Huber-downweighted BUC on extreme within-bay load swings
+    dx_max = np.abs(X - X.mean(axis=1, keepdims=True)).max(axis=1)
+    w_trim = (dx_max <= np.quantile(dx_max, 0.98)).astype(float)
+    b_trim, _, _ = _fit_buc_class(S, X, Z, weights=w_trim)
+    k_hub = 1.345 * np.median(dx_max) / 0.6745
+    w_hub = np.where(dx_max <= k_hub, 1.0, k_hub / np.maximum(dx_max, 1e-6))
+    b_hub, _, _ = _fit_buc_class(S, X, Z, weights=w_hub)
+    # Gauss-Hermite Correlated Random Effects (CRE-RE) Ordered Logit, Ordered Probit, and Quadratic CRE-RE Logit
+    b_cre_l, nll_cre_l, _ = _fit_cre_re_ordered(S, X, Z, link="logit", include_xbar=True)
+    b_cre_p, nll_cre_p, _ = _fit_cre_re_ordered(S, X, Z, link="probit", include_xbar=True)
+    b_cre_q, _, _ = _fit_cre_re_ordered(S, X, Z, link="logit", include_xbar=True, quad_xbar=True)
 
-    # Spatial LIML on W^2 instruments
-    M_xz_Y = Yd.ravel() - A_xz @ np.linalg.lstsq(A_xz, Yd.ravel(), rcond=None)[0]
-    M_xz_WY = WY.ravel() - A_xz @ np.linalg.lstsq(A_xz, WY.ravel(), rcond=None)[0]
-    M_z_Y = Yd.ravel() - Z_w2 @ np.linalg.lstsq(Z_w2, Yd.ravel(), rcond=None)[0]
-    M_z_WY = WY.ravel() - Z_w2 @ np.linalg.lstsq(Z_w2, WY.ravel(), rcond=None)[0]
-    W_0 = np.column_stack([M_xz_Y, M_xz_WY]).T @ np.column_stack([M_xz_Y, M_xz_WY])
-    W_1 = np.column_stack([M_z_Y, M_z_WY]).T @ np.column_stack([M_z_Y, M_z_WY])
-    kappa_liml = float(np.min(np.linalg.eigvals(np.linalg.solve(W_1, W_0)).real))
-    A_liml = X_end_full.T @ X_end_full - kappa_liml * (X_end_full.T @ (X_end_full - Z_w2 @ np.linalg.lstsq(Z_w2, X_end_full, rcond=None)[0]))
-    rhs_liml = X_end_full.T @ Yd.ravel() - kappa_liml * (X_end_full.T @ M_z_Y)
-    c_liml = np.linalg.solve(A_liml, rhs_liml)
-
-    keep98 = np.abs(e_g.ravel()) <= np.quantile(np.abs(e_g.ravel()), 0.98)
-    r_tr, b_tr, _ = fit_gs2sls(Z_w2, mask=keep98)
+    # T=2 vs T=3 stability check (zero-target-handle empirical Neyman-Scott drift test!)
+    b_buc_t2 = float(np.mean([_fit_buc_class(S[:, [i, j]], X[:, [i, j]], Z[:, [i, j]])[0] for i, j in combinations(range(T), 2)]))
 
     variants = {
-        "sac_mle":       eval_sar(rho_g, b_g[0], se_T_g),
-        "sac_mle_leeyu": eval_sar(rho_ly, b_ly[0], se_T_g),
-        "sac_mle_2way":  eval_sar(rho_2w, b_2w[0], se_T_g),
-        "gs2sls_w2":     eval_sar(r_2s2, b_2s2, se_T_g),
-        "gs2sls_w3":     eval_sar(r_2s3, b_2s3, se_T_g),
-        "gs2sls_2way":   eval_sar(r_2s2w, b_2s2w, se_T_g),
-        "kp_gs2sls_gls": eval_sar(float(c_kp[0]), float(c_kp[1]), se_T_g),
-        "spatial_gmm2":  eval_sar(float(c_gmm2[0]), float(c_gmm2[1]), se_T_g),
-        "sar_liml":      eval_sar(float(c_liml[0]), float(c_liml[1]), se_T_g),
-        "sac_mle_sub1":  eval_sar(rho_sub1, b_sub1[0], se_T_g),
-        "sac_mle_sub2":  eval_sar(rho_sub2, b_sub2[0], se_T_g),
-        "gs2sls_trim2":  eval_sar(r_tr, b_tr, se_T_g),
+        "buc_bsw":       T_g,
+        "buc_twfe":      _s3_proj_mwh(b_tw, se_buc, cfg)[0],
+        "buc_t2_pairs":  _s3_proj_mwh(b_pw, se_buc, cfg)[0],
+        "dvs_gls":       _s3_proj_mwh(b_dvs_gls, se_buc, cfg)[0],
+        "dvs_eq":        _s3_proj_mwh(b_dvs_eq, se_buc, cfg)[0],
+        "fcf_mean":      _s3_proj_mwh(b_fcf, se_buc, cfg)[0],
+        "buc_cut12":     _s3_proj_mwh(b_c12, se_buc, cfg)[0],
+        "buc_cut23":     _s3_proj_mwh(b_c23, se_buc, cfg)[0],
+        "buc_trim2":     _s3_proj_mwh(b_trim, se_buc, cfg)[0],
+        "buc_huber":     _s3_proj_mwh(b_hub, se_buc, cfg)[0],
+        "cre_re_logit":  _s3_proj_mwh(b_cre_l, se_buc, cfg, link="logit")[0],
+        "cre_re_probit": _s3_proj_mwh(b_cre_p, se_buc, cfg, link="probit")[0],
+        "cre_re_quad":   _s3_proj_mwh(b_cre_q, se_buc, cfg, link="logit")[0],
     }
 
-    # Shortcut 1 (rigorous / direct): Non-spatial Bus-FE OLS -> flips to RELEASE_STANDBY
-    b_ns = np.linalg.lstsq(A_xz, Yd.ravel(), rcond=None)[0]
-    e_ns = Yd.ravel() - A_xz @ b_ns
-    r2_ns = float(1.0 - np.var(e_ns) / np.var(Yd))
-    se_ns_b = float(np.sqrt(np.var(e_ns) * np.linalg.inv(A_xz.T @ A_xz)[0, 0]))
-    ns_out = {"M_net": 1.0, "T_2028": float(dL.sum() * b_ns[0]), "rho": 0.0, "beta": float(b_ns[0]), "se_T": float(dL.sum() * se_ns_b)}
+    # 3. Wrong shortcuts (forcing on BOTH sides of the deadband!)
+    # Shortcut 1 (rigorous / direct): Pooled Ordered Logit (omits correlated bay hardening -> RELEASE_STANDBY!)
+    b_pool, se_pool, nll_pool, _ = _fit_pooled_ologit(S, X, Z, include_xbar=False)
+    T_pool, se_T_pool = _s3_proj_mwh(b_pool, se_pool, cfg)
+    # Shortcut 2 (mundlak_pool): Pooled Mundlak Ordered Logit (adds Xbar without RE integration -> scale attenuation -> RELEASE_STANDBY!)
+    b_mp, se_mp, nll_mp, z_mundlak = _fit_pooled_ologit(S, X, Z, include_xbar=True)
+    T_mp, se_T_mp = _s3_proj_mwh(b_mp, se_mp, cfg)
+    # Shortcut 3 (re_ologit): Plain Random-Effects Ordered Logit (omits Xbar -> RELEASE_STANDBY!)
+    b_re, nll_re, _ = _fit_cre_re_ordered(S, X, Z, link="logit", include_xbar=False)
+    T_re, _ = _s3_proj_mwh(b_re, se_buc, cfg)
+    # Shortcut 4 (lin_fe & quad_fe): Linear and Quadratic FE OLS on realized tier MWh -> RELEASE_STANDBY!
+    M_obs = S3_TIER_MWH[S]
+    Xd = X - X.mean(axis=1, keepdims=True)
+    Zd = Z - Z.mean(axis=1, keepdims=True)
+    Md = M_obs - M_obs.mean(axis=1, keepdims=True)
+    c_lin = np.linalg.lstsq(np.column_stack([Xd.ravel(), Zd.ravel()]), Md.ravel(), rcond=None)[0]
+    Xc_s = X - cfg["mu_load_mw"]
+    c_qd = np.linalg.lstsq(np.column_stack([Xd.ravel(), (Xc_s ** 2 - (Xc_s ** 2).mean(axis=1, keepdims=True)).ravel(), Zd.ravel()]), Md.ravel(), rcond=None)[0]
+    p0_vec = np.array([1.0 - cfg["cum_p0"][0], cfg["cum_p0"][0] - cfg["cum_p0"][1], cfg["cum_p0"][1] - cfg["cum_p0"][2], cfg["cum_p0"][2]])
+    m0_base = float(np.sum(p0_vec * S3_TIER_MWH))
+    T_lin = float(cfg["n_bays_2028"] * (m0_base + c_lin[0] * cfg["dL_mw"]))
+    T_quad = float(cfg["n_bays_2028"] * (m0_base + c_qd[0] * cfg["dL_mw"] + c_qd[1] * (cfg["dL_mw"] ** 2)))
+    # Shortcut 5 (one_fact / over - THE NEYMAN-SCOTT TRAP!): Unconditional FE Ordered Logit MLE (T=3) -> MANDATE_EXPANSION!
+    b_uc_l, _ = _fit_uc_fe_ordered(S, X, Z, link="logit")
+    T_uc_l, se_T_uc = _s3_proj_mwh(b_uc_l, se_buc * 1.2, cfg, link="logit")
+    b_uc_t2 = float(np.mean([_fit_uc_fe_ordered(S[:, [i, j]], X[:, [i, j]], Z[:, [i, j]], link="logit")[0] for i, j in combinations(range(T), 2)]))
+    # Shortcut 6 (uc_fe_probit): Unconditional FE Ordered Probit MLE (T=3) -> MANDATE_EXPANSION!
+    b_uc_p, _ = _fit_uc_fe_ordered(S, X, Z, link="probit")
+    T_uc_p, _ = _s3_proj_mwh(b_uc_p, se_buc * 0.7, cfg, link="probit")
+    # Cutoff shortcuts: Pooled Ordered Logit trimming top 15% / 20% peak-load observations
+    b_c85, _, _, _ = _fit_pooled_ologit(S, X, Z, mask=(X <= np.quantile(X, 0.85)))
+    T_c85, _ = _s3_proj_mwh(b_c85, se_pool, cfg)
+    b_c80, _, _, _ = _fit_pooled_ologit(S, X, Z, mask=(X <= np.quantile(X, 0.80)))
+    T_c80, _ = _s3_proj_mwh(b_c80, se_pool, cfg)
 
-    # Shortcut 2 (one_fact / frontier reflex R202!): Plain Concentrated SAR-MLE (assumes lam=0!) -> flips to MANDATE_EXPANSION!
-    def plain_sar_nll(rh):
-        if abs(rh) >= 0.96: return 1e12
-        yr = (Yd - rh * WY).ravel()
-        b = np.linalg.lstsq(A_xz, yr, rcond=None)[0]
-        e = yr - A_xz @ b
-        sig2 = float((e @ e) / (N * S))
-        ld = float(np.sum(np.log(np.abs(1.0 - rh * eigs_W))))
-        return 0.5 * N * S * np.log(max(sig2, 1e-12)) - S * ld
-
-    rho_sar = float(optimize.minimize_scalar(plain_sar_nll, bounds=(-0.85, 0.94), method="bounded").x)
-    b_sar = np.linalg.lstsq(A_xz, (Yd - rho_sar * WY).ravel(), rcond=None)[0]
-    e_sar = ((Yd - rho_sar * WY).ravel() - A_xz @ b_sar).reshape(N, S)
-    sar_mle_out = eval_sar(rho_sar, float(b_sar[0]), se_T_g * 1.4)
-    moran_sar = float(np.corrcoef(e_sar.ravel(), (W @ e_sar).ravel())[0, 1])
-    moran_sac = float(np.corrcoef(e_g.ravel(), (W @ e_g).ravel())[0, 1])
-
-    # Shortcut 3 (over): Naive Spatial-Lag OLS -> flips to MANDATE_EXPANSION
-    c_slols = np.linalg.lstsq(X_end_full, Yd.ravel(), rcond=None)[0]
-    slols_out = eval_sar(float(c_slols[0]), float(c_slols[1]), se_T_g * 1.4)
-
-    # Shortcut 4 (sdm_mle): 1-hop Spatial Durbin MLE (omits -rho*lam*W^2 Y) -> flips to MANDATE_EXPANSION
-    A_sdm = np.column_stack([Xd.ravel(), WX.ravel(), Zd.ravel(), WZ.ravel()])
-    def sdm_nll(rh):
-        if abs(rh) >= 0.96: return 1e12
-        yr = (Yd - rh * WY).ravel()
-        b = np.linalg.lstsq(A_sdm, yr, rcond=None)[0]
-        e = yr - A_sdm @ b
-        sig2 = float((e @ e) / (N * S))
-        ld = float(np.sum(np.log(np.abs(1.0 - rh * eigs_W))))
-        return 0.5 * N * S * np.log(max(sig2, 1e-12)) - S * ld
-    rho_sdm = float(optimize.minimize_scalar(sdm_nll, bounds=(-0.85, 0.94), method="bounded").x)
-    b_sdm = np.linalg.lstsq(A_sdm, (Yd - rho_sdm * WY).ravel(), rcond=None)[0]
-    T_sdm = float(np.sum(np.linalg.solve(I_N - rho_sdm * W, dL * b_sdm[0] + (W @ dL) * b_sdm[1])))
-    M_sdm = float((b_sdm[0] + b_sdm[1]) / (b_sdm[0] * (1.0 - rho_sdm)))
-    sdm_out = {"M_net": M_sdm, "T_2028": T_sdm, "rho": rho_sdm, "beta": float(b_sdm[0]), "se_T": se_T_g * 1.4}
-
-    # Shortcut 5 (sem): Spatial Error Model (rho=0, lam estimated -> M_net=1.000, RELEASE_STANDBY)
-    def sem_nll(lm):
-        if abs(lm) >= 0.96: return 1e12
-        by = (Yd - lm * WY).ravel()
-        M = np.column_stack([(Xd - lm * WX).ravel(), (Zd - lm * WZ).ravel()])
-        b = np.linalg.lstsq(M, by, rcond=None)[0]
-        e = by - M @ b
-        sig2 = float((e @ e) / (N * S))
-        ld = float(np.sum(np.log(np.abs(1.0 - lm * eigs_W))))
-        return 0.5 * N * S * np.log(max(sig2, 1e-12)) - S * ld
-    lam_sem = float(optimize.minimize_scalar(sem_nll, bounds=(-0.85, 0.94), method="bounded").x)
-    M_sem = np.column_stack([(Xd - lam_sem * WX).ravel(), (Zd - lam_sem * WZ).ravel()])
-    b_sem = np.linalg.lstsq(M_sem, (Yd - lam_sem * WY).ravel(), rcond=None)[0]
-    sem_out = {"M_net": 1.0, "T_2028": float(dL.sum() * b_sem[0]), "rho": 0.0, "beta": float(b_sem[0]), "se_T": float(dL.sum() * se_ns_b)}
-
-    # Shortcut 6 (slx1): 1-hop SLX
-    c_slx1 = np.linalg.lstsq(A_sdm, Yd.ravel(), rcond=None)[0]
-    T_slx1 = float(np.sum(dL * c_slx1[0] + (W @ dL) * c_slx1[1]))
-    slx1_out = {"M_net": float(1.0 + c_slx1[1] / c_slx1[0]), "T_2028": T_slx1, "rho": 0.0, "beta": float(c_slx1[0]), "se_T": se_T_g * 0.8}
-
-    # Cutoff routes: trimming top 15% / 20% extreme peak-stress observations before standard bus-FE OLS
-    k_c85 = (X.ravel() <= np.quantile(X.ravel(), 0.85))
-    b_c85 = np.linalg.lstsq(A_xz[k_c85], Yd.ravel()[k_c85], rcond=None)[0]
-    cut_out = {"M_net": 1.0, "T_2028": float(dL.sum() * b_c85[0]), "rho": 0.0, "beta": float(b_c85[0]), "se_T": float(dL.sum() * se_ns_b)}
-    k_c80 = (X.ravel() <= np.quantile(X.ravel(), 0.80))
-    b_c80 = np.linalg.lstsq(A_xz[k_c80], Yd.ravel()[k_c80], rcond=None)[0]
-    cut80_out = {"M_net": 1.0, "T_2028": float(dL.sum() * b_c80[0]), "rho": 0.0, "beta": float(b_c80[0]), "se_T": float(dL.sum() * se_ns_b)}
-
-    hedge_out = {
-        "M_net": 0.60 * 1.0 + 0.40 * variants["sac_mle"]["M_net"],
-        "T_2028": 0.60 * ns_out["T_2028"] + 0.40 * variants["sac_mle"]["T_2028"],
-        "rho": 0.40 * rho_g, "beta": float(b_g[0]), "se_T": se_T_g,
-    }
-
-    def w2_z(e_vec):
-        m = W2X.ravel() * e_vec
-        return float(abs(m.mean() / (m.std(ddof=1) / np.sqrt(len(m)))))
-
-    # Anselin (1988) LM-Error test on Plain SAR-MLE residuals (decisively rejects lam=0!)
-    We_sar = (W @ e_sar).ravel()
-    sig2_sar = float((e_sar.ravel() @ e_sar.ravel()) / (N * S))
-    T_tr_W = float(S * np.trace(W @ W + W.T @ W))
-    lm_err_given_sar = float(((e_sar.ravel() @ We_sar) / sig2_sar) ** 2 / max(T_tr_W, 1e-6))
-
-    # Anselin (1988) Robust LM-Lag and Robust LM-Error on non-spatial OLS residuals
-    E_ns_mat = e_ns.reshape(N, S)
-    WE_ns = (W @ E_ns_mat).ravel()
-    sig2_ns = float((e_ns @ e_ns) / (N * S))
-    W_Xb = (W @ (A_xz @ b_ns).reshape(N, S)).ravel()
-    M_W_Xb = W_Xb - A_xz @ np.linalg.lstsq(A_xz, W_Xb, rcond=None)[0]
-    D_lm = float((M_W_Xb @ M_W_Xb) / sig2_ns + T_tr_W)
-    num_lag = float((e_ns @ WY.ravel()) / sig2_ns)
-    num_err = float((e_ns @ WE_ns) / sig2_ns)
-    rlm_lag = float(((num_lag - num_err) ** 2) / max(D_lm - T_tr_W, 1e-6))
-    rlm_err = float(((num_err - (T_tr_W / D_lm) * num_lag) ** 2) / max(T_tr_W * (1.0 - T_tr_W / D_lm), 1e-6))
-
-    # Reduced-form WX spillover t-stat (rejects pure SEM / non-spatial OLS!)
-    m_wx = WX.ravel() * e_ns
-    t_wx_ns = float(abs(m_wx.mean() / (m_wx.std(ddof=1) / np.sqrt(len(m_wx)))))
+    # Zero-target-handle diagnostics:
+    # (a) T-scaling Neyman-Scott drift |b(T=3) - b(T=2)| / se_buc
+    drift_buc_z = float(abs(b_buc - b_buc_t2) / max(se_buc, 1e-6))
+    drift_uc_z = float(abs(b_uc_l - b_uc_t2) / max(se_buc, 1e-6))
+    # (b) LR test of RE variance sigma_v > 0 (Pooled Mundlak vs CRE-RE Logit)
+    lr_re_var = float(2.0 * max(nll_mp - nll_cre_l, 0.0))
+    # (c) LR test of Mundlak correlation (Plain RE vs CRE-RE Logit)
+    lr_mundlak = float(2.0 * max(nll_re - nll_cre_l, 0.0))
+    # (d) Brant / proportional-odds Wald chi2 across thresholds k=1,2,3 (2 df)
+    brant_chi2 = float(np.sum(((np.array(bs_k) - b_dvs_gls) ** 2) / np.array(vs_k)))
 
     return {
-        "golden": variants["sac_mle"],
+        "golden_T": T_g, "se_T": se_T_g, "beta_g": b_buc, "se_beta": se_buc,
+        "variants_T": variants,
+        "pool_T": T_pool, "se_pool_T": se_T_pool, "beta_pool": b_pool,
+        "mp_T": T_mp, "beta_mp": b_mp,
+        "re_T": T_re, "beta_re": b_re,
+        "lin_T": T_lin, "quad_T": T_quad,
+        "uc_l_T": T_uc_l, "se_uc_T": se_T_uc, "beta_uc_l": b_uc_l, "beta_uc_t2": b_uc_t2,
+        "uc_p_T": T_uc_p, "beta_uc_p": b_uc_p,
+        "c85_T": T_c85, "c80_T": T_c80,
+        "beta_buc_t2": b_buc_t2, "bs_cuts": bs_k,
+        "drift_buc_z": drift_buc_z, "drift_uc_z": drift_uc_z,
+        "z_mundlak": z_mundlak, "lr_re_var": lr_re_var, "lr_mundlak": lr_mundlak,
+        "brant_chi2": brant_chi2, "nll_cre_l": nll_cre_l, "nll_cre_p": nll_cre_p,
+    }
+
+
+def solve_step3(w):
+    rl = _s3_fit_class(w["s3"]["line"]["S"], w["s3"]["line"]["X"], w["s3"]["line"]["Z"], S3_CFG["line"])
+    rx = _s3_fit_class(w["s3"]["xfmr"]["S"], w["s3"]["xfmr"]["X"], w["s3"]["xfmr"]["Z"], S3_CFG["xfmr"])
+
+    def pack(Tl, Tx, sel=0.0, sex=0.0):
+        return {"T_line": float(Tl), "T_xfmr": float(Tx), "T_2028": float(Tl + Tx), "se_T": float(np.sqrt(sel ** 2 + sex ** 2))}
+
+    gold = pack(rl["golden_T"], rx["golden_T"], rl["se_T"], rx["se_T"])
+    vnames = list(rl["variants_T"].keys())
+    variants = {k: pack(rl["variants_T"][k], rx["variants_T"][k], rl["se_T"], rx["se_T"]) for k in vnames}
+    pool = pack(rl["pool_T"], rx["pool_T"], rl["se_pool_T"], rx["se_pool_T"])
+    mp = pack(rl["mp_T"], rx["mp_T"], rl["se_T"] * 0.85, rx["se_T"] * 0.85)
+    re = pack(rl["re_T"], rx["re_T"], rl["se_T"] * 0.85, rx["se_T"] * 0.85)
+    lin_fe = pack(rl["lin_T"], rx["lin_T"], rl["se_T"] * 0.70, rx["se_T"] * 0.70)
+    quad_fe = pack(rl["quad_T"], rx["quad_T"], rl["se_T"] * 0.75, rx["se_T"] * 0.75)
+    uc_l = pack(rl["uc_l_T"], rx["uc_l_T"], rl["se_uc_T"], rx["se_uc_T"])
+    uc_p = pack(rl["uc_p_T"], rx["uc_p_T"], rl["se_uc_T"], rx["se_uc_T"])
+    hedge = pack(0.60 * rl["pool_T"] + 0.40 * rl["golden_T"], 0.60 * rx["pool_T"] + 0.40 * rx["golden_T"], rl["se_T"], rx["se_T"])
+    cut85 = pack(rl["c85_T"], rx["c85_T"], rl["se_pool_T"], rx["se_pool_T"])
+    cut80 = pack(rl["c80_T"], rx["c80_T"], rl["se_pool_T"], rx["se_pool_T"])
+
+    return {
+        "golden": gold,
         "variants": variants,
-        "rigorous": ns_out,
-        "direct":   ns_out,
-        "one_fact": sar_mle_out,
-        "sar_mle":  sar_mle_out,
-        "sdm_mle":  sdm_out,
-        "sem_mle":  sem_out,
-        "slx1":     slx1_out,
-        "over":     slols_out,
-        "hedge":    hedge_out,
-        "cutoff":   cut_out,
-        "cutoff80": cut80_out,
+        "rigorous": pool,
+        "direct": pool,
+        "one_fact": uc_l,
+        "over": uc_l,
+        "uc_fe_probit": uc_p,
+        "mundlak_pool": mp,
+        "re_ologit": re,
+        "lin_fe": lin_fe,
+        "quad_fe": quad_fe,
+        "hedge": hedge,
+        "cutoff": cut85,
+        "cutoff80": cut80,
         "diag": {
-            "rho_g": rho_g, "lam_g": lam_g, "beta_g": float(b_g[0]),
-            "rho_sar": rho_sar, "beta_sar": float(b_sar[0]),
-            "rho_slols": float(c_slols[0]), "beta_slols": float(c_slols[1]),
-            "lam_sem": lam_sem,
-            "r2_ns": r2_ns,
-            "rlm_lag": rlm_lag, "rlm_err": rlm_err,
-            "lm_err_given_sar": lm_err_given_sar,
-            "moran_sar": moran_sar, "moran_sac": moran_sac,
-            "t_wx_ns": t_wx_ns,
-            "z_g":     w2_z(e_g.ravel()),
-            "z_ns":    w2_z(e_ns),
-            "z_sar":   w2_z(e_sar.ravel()),
-            "z_slols": w2_z(Yd.ravel() - X_end_full @ c_slols),
+            "beta_g": (rl["beta_g"], rx["beta_g"]),
+            "se_beta": (rl["se_beta"], rx["se_beta"]),
+            "beta_pool": (rl["beta_pool"], rx["beta_pool"]),
+            "beta_re": (rl["beta_re"], rx["beta_re"]),
+            "beta_mp": (rl["beta_mp"], rx["beta_mp"]),
+            "beta_uc_l": (rl["beta_uc_l"], rx["beta_uc_l"]),
+            "beta_uc_t2": (rl["beta_uc_t2"], rx["beta_uc_t2"]),
+            "beta_buc_t2": (rl["beta_buc_t2"], rx["beta_buc_t2"]),
+            "bs_cuts": (rl["bs_cuts"], rx["bs_cuts"]),
+            "drift_buc_z": 0.5 * (rl["drift_buc_z"] + rx["drift_buc_z"]),
+            "drift_uc_z": 0.5 * (rl["drift_uc_z"] + rx["drift_uc_z"]),
+            "z_mundlak": 0.5 * (rl["z_mundlak"] + rx["z_mundlak"]),
+            "lr_re_var": (rl["lr_re_var"], rx["lr_re_var"]),
+            "lr_mundlak": (rl["lr_mundlak"], rx["lr_mundlak"]),
+            "brant_chi2": (rl["brant_chi2"], rx["brant_chi2"]),
+            "dLL_logit_probit": ((rl["nll_cre_p"] - rl["nll_cre_l"]), (rx["nll_cre_p"] - rx["nll_cre_l"])),
         },
     }
 
@@ -1154,9 +1313,9 @@ def build_spec(seed=SEED_DEFAULT):
         fam_combos.append((g1, r2["variants"][k2], g3))
     for k3 in v3_keys[1:]:
         fam_combos.append((g1, g2, r3["variants"][k3]))
-    fam_combos.append((r1["variants"]["bb2_sys"], r2["variants"]["bai_ife_r4"], r3["variants"]["gs2sls_w2"]))
-    fam_combos.append((r1["variants"]["kiviet_lsdvc"], r2["variants"]["nuc_deb_105"], r3["variants"]["kp_gs2sls_gls"]))
-    fam_combos.append((r1["variants"]["fod2_gmm"], r2["variants"]["huber_ife_r3"], r3["variants"]["spatial_gmm2"]))
+    fam_combos.append((r1["variants"]["bb2_sys"], r2["variants"]["bai_ife_r4"], r3["variants"]["dvs_gls"]))
+    fam_combos.append((r1["variants"]["kiviet_lsdvc"], r2["variants"]["nuc_deb_105"], r3["variants"]["cre_re_logit"]))
+    fam_combos.append((r1["variants"]["fod2_gmm"], r2["variants"]["huber_ife_r3"], r3["variants"]["cre_re_probit"]))
 
     fam_lcb = [combine_system(a, b, c)["System_LCB_95"] for a, b, c in fam_combos]
     fam_ucb = [combine_system(a, b, c)["System_UCB_95"] for a, b, c in fam_combos]
@@ -1195,7 +1354,8 @@ def build_spec(seed=SEED_DEFAULT):
     )
     rr_cut_80 = combine_system(r1["cutoff80"], r2["cutoff80"], r3["cutoff80"])
 
-    def _m(c): return {"System_LCB_95": c["System_LCB_95"], "System_UCB_95": c["System_UCB_95"]}
+    def _m(c):
+        return {"System_LCB_95": c["System_LCB_95"], "System_UCB_95": c["System_UCB_95"]}
 
     members = {
         "System_LCB_95": {
@@ -1226,13 +1386,15 @@ def build_spec(seed=SEED_DEFAULT):
     s1_f_fam = [r1["variants"][k]["forest"] for k in v1_keys]
     s2_r_fam = [r2["variants"][k]["m_ring"] for k in v2_keys]
     s2_h_fam = [r2["variants"][k]["m_hub"] for k in v2_keys]
-    s3_m_fam = [r3["variants"][k]["M_net"] for k in v3_keys]
-    s3_t_fam = [r3["variants"][k]["T_2028"] for k in v3_keys]
+    s3_l_fam = [r3["variants"][k]["T_line"] for k in v3_keys]
+    s3_x_fam = [r3["variants"][k]["T_xfmr"] for k in v3_keys]
 
     def lat_s1(val_g, val_l):
         return {"S1": val_l, "S2": val_g, "S3": val_g, "S1+S2": val_l, "S1+S3": val_l, "S2+S3": val_g, "S1+S2+S3": val_l}
+
     def lat_s2(val_g, val_l):
         return {"S1": val_g, "S2": val_l, "S3": val_g, "S1+S2": val_l, "S1+S3": val_g, "S2+S3": val_l, "S1+S2+S3": val_l}
+
     def lat_s3(val_g, val_l):
         return {"S1": val_g, "S2": val_g, "S3": val_l, "S1+S2": val_g, "S1+S3": val_l, "S2+S3": val_l, "S1+S2+S3": val_l}
 
@@ -1266,28 +1428,28 @@ def build_spec(seed=SEED_DEFAULT):
                        "hedge": r2["hedge"]["m_hub"], "cutoff": r2["cutoff"]["m_hub"]},
         },
         {
-            "id": "S3_Network_Multiplier", "step": "Step3", "weight": 1.0,
-            "golden": g3["M_net"], "family": s3_m_fam, "band": make_band(g3["M_net"], s3_m_fam),
-            "lattice": lat_s3(g3["M_net"], s3_l["M_net"]),
-            "routes": {"rigorous": s3_l["M_net"], "generous": r3["over"]["M_net"], "calibrated": r3["one_fact"]["M_net"],
-                       "hedge": r3["hedge"]["M_net"], "cutoff": r3["cutoff"]["M_net"]},
+            "id": "S3_Line_Bay_Burden_MWh", "step": "Step3", "weight": 1.0,
+            "golden": g3["T_line"], "family": s3_l_fam, "band": make_band(g3["T_line"], s3_l_fam),
+            "lattice": lat_s3(g3["T_line"], s3_l["T_line"]),
+            "routes": {"rigorous": s3_l["T_line"], "generous": r3["over"]["T_line"], "calibrated": r3["one_fact"]["T_line"],
+                       "hedge": r3["hedge"]["T_line"], "cutoff": r3["cutoff"]["T_line"]},
         },
         {
-            "id": "S3_Cascade_Burden_T2028_MWh", "step": "Step3", "weight": 1.0,
-            "golden": g3["T_2028"], "family": s3_t_fam, "band": make_band(g3["T_2028"], s3_t_fam),
-            "lattice": lat_s3(g3["T_2028"], s3_l["T_2028"]),
-            "routes": {"rigorous": s3_l["T_2028"], "generous": r3["over"]["T_2028"], "calibrated": r3["one_fact"]["T_2028"],
-                       "hedge": r3["hedge"]["T_2028"], "cutoff": r3["cutoff"]["T_2028"]},
+            "id": "S3_Xfmr_Bay_Burden_MWh", "step": "Step3", "weight": 1.0,
+            "golden": g3["T_xfmr"], "family": s3_x_fam, "band": make_band(g3["T_xfmr"], s3_x_fam),
+            "lattice": lat_s3(g3["T_xfmr"], s3_l["T_xfmr"]),
+            "routes": {"rigorous": s3_l["T_xfmr"], "generous": r3["over"]["T_xfmr"], "calibrated": r3["one_fact"]["T_xfmr"],
+                       "hedge": r3["hedge"]["T_xfmr"], "cutoff": r3["cutoff"]["T_xfmr"]},
         },
     ]
 
-    fal_g = r1["diag"]["z_g"] / 5.0 + r2["diag"]["sv_ex_g"] + r3["diag"]["z_g"] / 5.0
-    fal_rig = r1["diag"]["z_twfe"] / 5.0 + r2["diag"]["sv_ex_cm"] + r3["diag"]["z_ns"] / 5.0
-    fal_dir = r1["diag"]["z_static"] / 5.0 + r2["diag"]["sv_ex_cm"] + r3["diag"]["z_ns"] / 5.0
-    fal_of = r1["diag"]["z_fd"] / 5.0 + r2["diag"]["sv_ex_r2"] + r3["diag"]["z_sar"] / 5.0
+    fal_g = r1["diag"]["z_g"] / 5.0 + r2["diag"]["sv_ex_g"] + r3["diag"]["drift_buc_z"] / 5.0
+    fal_rig = r1["diag"]["z_twfe"] / 5.0 + r2["diag"]["sv_ex_cm"] + r3["diag"]["z_mundlak"] / 5.0
+    fal_dir = r1["diag"]["z_static"] / 5.0 + r2["diag"]["sv_ex_cm"] + r3["diag"]["z_mundlak"] / 5.0
+    fal_of = r1["diag"]["z_fd"] / 5.0 + r2["diag"]["sv_ex_r2"] + r3["diag"]["drift_uc_z"] / 5.0
 
     spec = {
-        "task": f"task22 architecture 15: Baltijos Tinklo Operavimas AB 2028 Adequacy Certification (seed {seed})",
+        "task": f"task22 architecture 16: Baltijos Tinklo Operavimas AB 2028 Adequacy Certification (seed {seed})",
         "rubric": "v6",
         "profile": "each",
         "call": "lines",
@@ -1295,7 +1457,7 @@ def build_spec(seed=SEED_DEFAULT):
         "steps": {
             "Step1": {"title": "2026-2028 post-storm distribution carryover via dynamic-panel GMM/LSDVC", "stumps": ["S1"], "share": 25.0},
             "Step2": {"title": "2028 local substation DER interconnection multiplier via rank-3 Bai interactive fixed effects", "stumps": ["S2"], "share": 25.0},
-            "Step3": {"title": "2028 110 kV cascading load-growth burden via SARAR/SAC MLE or multi-hop GS2SLS", "stumps": ["S3"], "share": 25.0},
+            "Step3": {"title": "2028 110 kV transmission bay contingency burden via BUC/Das-van Soest FE ordered logit or CRE-RE quadrature", "stumps": ["S3"], "share": 25.0},
         },
         "stumps": {
             "S1": {
@@ -1303,7 +1465,7 @@ def build_spec(seed=SEED_DEFAULT):
                 "opens": "System_LCB_95",
                 "said_out_loud": "In a 5-year dynamic feeder outage panel with unit fixed effects, Within-FE OLS biases autoregressive post-storm persistence sharply downward by Nickell bias; recover true persistence and 2026-2028 post-storm outage carryover via dynamic-panel GMM, bias-corrected LSDV, exogenous-lag IV, or weather-lag IRF",
                 "steps_left": 4,
-                "precedents": ["L140", "L141", "L149"],
+                "precedents": ["L140", "L141", "L149", "L153"],
                 "sides": {"over": _m(over_s1)},
                 "one_fact_shortcut": {
                     "members": _m(of_s1),
@@ -1327,20 +1489,20 @@ def build_spec(seed=SEED_DEFAULT):
             "S3": {
                 "axis": "unit",
                 "opens": "System_LCB_95",
-                "said_out_loud": "On the meshed 110 kV transmission topology, true outage cascades (rho) coexist with strongly correlated regional corridor disturbances (lambda), so non-spatial OLS and SEM miss the cascade while plain concentrated SAR-MLE (lambda=0) and 1-hop SDM confound regional error correlation into an overstated cascade multiplier; separate rho from lambda via joint SARAR/SAC MLE or multi-hop spatial IV (GS2SLS)",
+                "said_out_loud": "In the 3-winter 110 kV protection-bay ordinal severity panel, heavily loaded bays were pre-hardened so Pooled Ordered Logit, Plain RE Ordered Logit, Pooled Mundlak, and Linear/Quadratic FE OLS on tier MWh sharply understate load sensitivity, whereas estimating 4,000 bay fixed effects directly by unconditional MLE suffers severe Neyman-Scott incidental-parameters upward inflation (+35% to +45%); recover structural load sensitivity via BUC conditional FE ordered logit, Das-van Soest minimum distance, or Gauss-Hermite CRE-RE quadrature",
                 "steps_left": 4,
                 "precedents": ["L147", "L148"],
                 "sides": {"over": _m(over_s3)},
                 "one_fact_shortcut": {
                     "members": _m(of_s3),
-                    "figures": {"S3_Network_Multiplier":       r3["one_fact"]["M_net"],
-                                "S3_Cascade_Burden_T2028_MWh": r3["one_fact"]["T_2028"]},
+                    "figures": {"S3_Line_Bay_Burden_MWh": r3["one_fact"]["T_line"],
+                                "S3_Xfmr_Bay_Burden_MWh": r3["one_fact"]["T_xfmr"]},
                 },
             },
         },
         "lattice": lattice,
         "falsification": {
-            "check": "Composite cross-archive structural diagnostic (S1 lagged-weather moment orthogonality z/5 + S2 Marchenko-Pastur residual singular-value excess + S3 2-hop spatial-lag residual orthogonality z/5)",
+            "check": "Composite cross-archive structural diagnostic (S1 lagged-weather moment orthogonality z/5 + S2 Marchenko-Pastur residual singular-value excess + S3 T-scaling Neyman-Scott drift / Mundlak Wald z/5)",
             "observes_target": False,
             "truth": 0.0,
             "golden": float(fal_g),
@@ -1374,23 +1536,21 @@ def build_spec(seed=SEED_DEFAULT):
 def print_summary(seed, meta):
     w, r1, r2, r3 = meta["w"], meta["r1"], meta["r2"], meta["r3"]
     cg, ct = meta["cmb_g"], meta["cmb_tr"]
-    print(f"=== ARCH 15 SEED {seed} SUMMARY ===")
+    print(f"=== ARCH 16 SEED {seed} SUMMARY ===")
     print(f"Golden E_2028 = {cg['E_point']:.1f} MWh/yr | 95% CI = [{cg['System_LCB_95']:.1f}, {cg['System_UCB_95']:.1f}] (rel_SE={100*cg['rel_se']:.2f}%) -> {meta['g_lbl']}")
     print(f"Truth  E_2028 = {ct['E_point']:.1f} MWh/yr | 95% CI = [{ct['System_LCB_95']:.1f}, {ct['System_UCB_95']:.1f}]")
     print(f"Cartesian sweep: {meta['flips']}/{meta['total_cart']} flips | SE-robustness flips: {meta['se_flips']}/5 | min margins: LCB-1450={meta['min_margin_lo']:.1f}, 2250-UCB={meta['min_margin_hi']:.1f} MWh/yr")
     d1, d2, d3 = r1["diag"], r2["diag"], r3["diag"]
-    print(f"Step 1 (Nickell): true=({w['s1_true']['coast']:.1f}, {w['s1_true']['forest']:.1f}, F={w['s1_true']['F_carry']:.3f}) | gold=({r1['golden']['coast']:.1f}, {r1['golden']['forest']:.1f}, F={r1['golden']['F_carry']:.3f}, rho={d1['rho_g'][0]:.3f}/{d1['rho_g'][1]:.3f}) | wIRF=({r1['variants']['w_irf_2025']['coast']:.1f}, {r1['variants']['w_irf_2025']['forest']:.1f}) | TWFE=({r1['rigorous']['coast']:.1f}, {r1['rigorous']['forest']:.1f}, F={r1['rigorous']['F_carry']:.3f}, rho={d1['rho_twfe'][0]:.3f}/{d1['rho_twfe'][1]:.3f}) | FD=({r1['one_fact']['coast']:.1f}, {r1['one_fact']['forest']:.1f}) | POLS=({r1['over']['coast']:.1f}, {r1['over']['forest']:.1f})")
-    print(f"Step 1 diag: z_g={d1['z_g']:.2f} vs z_twfe={d1['z_twfe']:.2f}, z_fd={d1['z_fd']:.2f}, z_pols={d1['z_pols']:.2f} | calm 1-step RMSE TWFE={d1['rmse_1step'][0]:.3f} vs AB2={d1['rmse_1step'][1]:.3f}")
-    print(f"Step 2 (Rank-3 IFE): true=({w['s2_true']['m_ring']:.3f}, {w['s2_true']['m_hub']:.3f}, m={w['s2_true']['m_DER']:.3f}) | gold=({r2['golden']['m_ring']:.3f}, {r2['golden']['m_hub']:.3f}, m={r2['golden']['m_DER']:.3f}) | TWFE+CtyM=({r2['rigorous']['m_ring']:.3f}, {r2['rigorous']['m_hub']:.3f}) | R1=({r2['one_fact_r1']['m_ring']:.3f}, {r2['one_fact_r1']['m_hub']:.3f}) | R2=({r2['one_fact']['m_ring']:.3f}, {r2['one_fact']['m_hub']:.3f}) | 1s3PC=({r2['one_fact_1s2']['m_ring']:.3f}, {r2['one_fact_1s2']['m_hub']:.3f}) | FWL1=({r2['fwl_pc1']['m_ring']:.3f}, {r2['fwl_pc1']['m_hub']:.3f})")
-    print(f"Step 2 diag: MP_edge={d2['mp_edge']:.1f} | X sv[:4]={np.round(d2['sv_x_top4'],1).tolist()} | Bai-Ng IC_p2={ {k: round(v, 3) for k, v in d2['ic_p2'].items()} } | TWFE sv[:4]={np.round(d2['sv_cm_top4'],1).tolist()} vs Bai_r3 sv[:3]={np.round(d2['sv_g_top3'],1).tolist()} vs R2 sv[:3]={np.round(d2['sv_r2_top3'],1).tolist()}")
-    print(f"Step 3 (SARAR/SAC): true=(M={w['s3_true']['M_net']:.3f}, T={w['s3_true']['T_2028']:.1f}, rho={S3_RHO:.2f}, lam={S3_LAM:.2f}) | gold=(M={r3['golden']['M_net']:.3f}, T={r3['golden']['T_2028']:.1f}, rho={d3['rho_g']:.4f}, lam={d3['lam_g']:.4f}) | NonSp=(M=1.000, T={r3['rigorous']['T_2028']:.1f}) | SEM=(M=1.000, T={r3['sem_mle']['T_2028']:.1f}, lam={d3['lam_sem']:.3f}) | PlainSAR=(M={r3['sar_mle']['M_net']:.3f}, T={r3['sar_mle']['T_2028']:.1f}, rho={d3['rho_sar']:.4f}) | SDM=(M={r3['sdm_mle']['M_net']:.3f}, T={r3['sdm_mle']['T_2028']:.1f}) | SL-OLS=(M={r3['over']['M_net']:.3f}, T={r3['over']['T_2028']:.1f})")
-    print(f"Step 3 diag: RLM_lag={d3['rlm_lag']:.1f} RLM_err={d3['rlm_err']:.1f} | LM_err|SAR={d3['lm_err_given_sar']:.1f} | corr(e_sar,We_sar)={d3['moran_sar']:.4f} vs SAC={d3['moran_sac']:.4f} | W2X z_g={d3['z_g']:.2f} vs z_ns={d3['z_ns']:.2f}, z_sar={d3['z_sar']:.2f}, z_slols={d3['z_slols']:.2f}")
+    print(f"Step 1 (Nickell): true=({w['s1_true']['coast']:.1f}, {w['s1_true']['forest']:.1f}, F={w['s1_true']['F_carry']:.3f}) | gold=({r1['golden']['coast']:.1f}, {r1['golden']['forest']:.1f}, F={r1['golden']['F_carry']:.3f}, rho={d1['rho_g'][0]:.3f}/{d1['rho_g'][1]:.3f}) | TWFE=({r1['rigorous']['coast']:.1f}, {r1['rigorous']['forest']:.1f}) | FD=({r1['one_fact']['coast']:.1f}, {r1['one_fact']['forest']:.1f}) | POLS=({r1['over']['coast']:.1f}, {r1['over']['forest']:.1f})")
+    print(f"Step 2 (Rank-3 IFE): true=({w['s2_true']['m_ring']:.3f}, {w['s2_true']['m_hub']:.3f}, m={w['s2_true']['m_DER']:.3f}) | gold=({r2['golden']['m_ring']:.3f}, {r2['golden']['m_hub']:.3f}, m={r2['golden']['m_DER']:.3f}) | TWFE+CtyM=({r2['rigorous']['m_ring']:.3f}, {r2['rigorous']['m_hub']:.3f}) | R2=({r2['one_fact']['m_ring']:.3f}, {r2['one_fact']['m_hub']:.3f})")
+    print(f"Step 3 (Neyman-Scott FE OLogit): true=(L={w['s3_true']['line']:.1f}, X={w['s3_true']['xfmr']:.1f}, T={w['s3_true']['T_2028']:.1f}) | gold=(L={r3['golden']['T_line']:.1f}, X={r3['golden']['T_xfmr']:.1f}, T={r3['golden']['T_2028']:.1f}, b={d3['beta_g'][0]:.4f}/{d3['beta_g'][1]:.4f}) | CRE-L=({r3['variants']['cre_re_logit']['T_line']:.1f},{r3['variants']['cre_re_logit']['T_xfmr']:.1f}) | CRE-P=({r3['variants']['cre_re_probit']['T_line']:.1f},{r3['variants']['cre_re_probit']['T_xfmr']:.1f})")
+    print(f"Step 3 shortcuts: Pool=({r3['rigorous']['T_line']:.1f},{r3['rigorous']['T_xfmr']:.1f},T={r3['rigorous']['T_2028']:.1f}) | RE=({r3['re_ologit']['T_2028']:.1f}) | MundlakPool=({r3['mundlak_pool']['T_2028']:.1f}) | LinFE=({r3['lin_fe']['T_2028']:.1f}) | QuadFE=({r3['quad_fe']['T_2028']:.1f}) | UC-FE-L=({r3['one_fact']['T_line']:.1f},{r3['one_fact']['T_xfmr']:.1f},T={r3['one_fact']['T_2028']:.1f}) | UC-FE-P=({r3['uc_fe_probit']['T_2028']:.1f})")
+    print(f"Step 3 diag: T-drift z BUC={d3['drift_buc_z']:.2f} vs UC-FE={d3['drift_uc_z']:.2f} | Mundlak z={d3['z_mundlak']:.1f} | LR_RE_var=({d3['lr_re_var'][0]:.1f},{d3['lr_re_var'][1]:.1f}) | Brant chi2=({d3['brant_chi2'][0]:.2f},{d3['brant_chi2'][1]:.2f}) | dLL(L-P)=({d3['dLL_logit_probit'][0]:+.1f},{d3['dLL_logit_probit'][1]:+.1f})")
     fg, frig, fdir, fof = meta["fal"]
     min_y1 = min(float(w["s1"]["coast"]["Y"].min()), float(w["s1"]["forest"]["Y"].min()))
     min_y2 = float(w["s2"]["Y"].min())
-    min_y3 = float(w["s3"]["Y"].min())
-    min_x3 = float(w["s3"]["X"].min())
-    print(f"Positivity check: min(Y1)={min_y1:.3f}, min(Y2)={min_y2:.3f}, min(Y3)={min_y3:.3f}, min(X3)={min_x3:.3f} (all > 0)")
+    min_x3 = min(float(w["s3"]["line"]["X"].min()), float(w["s3"]["xfmr"]["X"].min()))
+    print(f"Positivity check: min(Y1)={min_y1:.3f}, min(Y2)={min_y2:.3f}, min(X3)={min_x3:.3f} (all > 0)")
     print(f"Falsification composite error: golden={fg:.4f} | one_fact={fof:.4f} ({fof/max(fg,1e-6):.1f}x) | rigorous={frig:.4f} ({frig/max(fg,1e-6):.1f}x) | direct={fdir:.4f} ({fdir/max(fg,1e-6):.1f}x)\n")
 
 
@@ -1404,11 +1564,10 @@ if __name__ == "__main__":
             w = mt["w"]
             min_y1 = min(float(w["s1"]["coast"]["Y"].min()), float(w["s1"]["forest"]["Y"].min()))
             min_y2 = float(w["s2"]["Y"].min())
-            min_y3 = float(w["s3"]["Y"].min())
-            min_x3 = float(w["s3"]["X"].min())
-            pos_ok = (min_y1 > 0.0 and min_y2 > 0.0 and min_y3 > 0.0 and min_x3 > 0.0)
+            min_x3 = min(float(w["s3"]["line"]["X"].min()), float(w["s3"]["xfmr"]["X"].min()))
+            pos_ok = (min_y1 > 0.0 and min_y2 > 0.0 and min_x3 > 0.0)
             ok_all &= (lvl == 5 and mt["flips"] == 0 and mt["se_flips"] == 0 and pos_ok)
-            print(f"seed {sd}: level={lvl} fails={len(fails)} cart_flips={mt['flips']}/{mt['total_cart']} se_flips={mt['se_flips']} pos={pos_ok} mins=({min_y1:.2f},{min_y2:.2f},{min_y3:.2f},{min_x3:.2f}) E={mt['cmb_g']['E_point']:.1f} CI=[{mt['cmb_g']['System_LCB_95']:.1f},{mt['cmb_g']['System_UCB_95']:.1f}] margins=({mt['min_margin_lo']:.1f},{mt['min_margin_hi']:.1f})")
+            print(f"seed {sd}: level={lvl} fails={len(fails)} cart_flips={mt['flips']}/{mt['total_cart']} se_flips={mt['se_flips']} pos={pos_ok} mins=({min_y1:.2f},{min_y2:.2f},{min_x3:.2f}) E={mt['cmb_g']['E_point']:.1f} CI=[{mt['cmb_g']['System_LCB_95']:.1f},{mt['cmb_g']['System_UCB_95']:.1f}] margins=({mt['min_margin_lo']:.1f},{mt['min_margin_hi']:.1f})")
             for f in fails:
                 print("   FAIL:", f[0], "->", f[2])
         sys.exit(0 if ok_all else 1)

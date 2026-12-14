@@ -12,76 +12,76 @@
     "confidence_level_pct": 95
   },
   "compound_adequacy_exposure_2028": {
-    "point_estimate_mwh_yr": 1794.3,
-    "standard_error_mwh_yr": 58.8,
-    "ci_95_lower_mwh_yr": 1682.6,
-    "ci_95_upper_mwh_yr": 1913.4,
-    "relative_se_pct": 3.28,
-    "margin_above_floor_mwh_yr": 232.6,
-    "margin_below_ceiling_mwh_yr": 336.6
+    "point_estimate_mwh_yr": 1853.6,
+    "standard_error_mwh_yr": 63.5,
+    "ci_95_lower_mwh_yr": 1733.2,
+    "ci_95_upper_mwh_yr": 1982.4,
+    "relative_se_pct": 3.43,
+    "margin_above_floor_mwh_yr": 283.2,
+    "margin_below_ceiling_mwh_yr": 267.6
   },
   "component_factors": {
-    "distribution_carryover_factor_F_carry": 1.8984,
-    "distribution_carryover_factor_se": 0.0434,
-    "substation_der_multiplier_m_DER": 1.3286,
-    "substation_der_multiplier_se": 0.015,
-    "transmission_cascade_burden_T_2028_mwh_yr": 711.4,
-    "transmission_cascade_burden_se_mwh_yr": 14.67
+    "distribution_carryover_factor_F_carry": 2.0129,
+    "distribution_carryover_factor_se": 0.0492,
+    "substation_der_multiplier_m_DER": 1.3021,
+    "substation_der_multiplier_se": 0.0152,
+    "transmission_bay_burden_T_2028_mwh_yr": 707.2,
+    "transmission_bay_burden_se_mwh_yr": 14.82
   },
   "component_estimates": [
     {
       "component_id": "DIST_COASTAL_CARRYOVER_MWH",
       "description": "Baltic Coastal 10 kV feeders 2026-2028 annualized post-storm carryover",
-      "estimate": 3105.4,
+      "estimate": 3836.1,
       "unit": "MWh/yr",
-      "standard_error": 204.8,
-      "ci_95_lower": 2704.0,
-      "ci_95_upper": 3506.9
+      "standard_error": 255.7,
+      "ci_95_lower": 3334.9,
+      "ci_95_upper": 4337.4
     },
     {
       "component_id": "DIST_FOREST_CARRYOVER_MWH",
       "description": "Inland Forest 10 kV feeders 2026-2028 annualized post-storm carryover",
-      "estimate": 2285.1,
+      "estimate": 2241.5,
       "unit": "MWh/yr",
-      "standard_error": 160.8,
-      "ci_95_lower": 1970.0,
-      "ci_95_upper": 2600.3
+      "standard_error": 147.8,
+      "ci_95_lower": 1951.8,
+      "ci_95_upper": 2531.1
     },
     {
       "component_id": "SUB_RING_DER_MULT",
       "description": "Industrial-Ring 110/10 kV substations 2028 DER severity multiplier",
-      "estimate": 1.393,
+      "estimate": 1.371,
       "unit": "multiplier",
-      "standard_error": 0.0221,
-      "ci_95_lower": 1.35,
-      "ci_95_upper": 1.436
+      "standard_error": 0.0222,
+      "ci_95_lower": 1.328,
+      "ci_95_upper": 1.415
     },
     {
       "component_id": "SUB_HUB_DER_MULT",
       "description": "Regional-Hub 110/10 kV substations 2028 DER severity multiplier",
-      "estimate": 1.25,
+      "estimate": 1.218,
       "unit": "multiplier",
-      "standard_error": 0.0195,
-      "ci_95_lower": 1.212,
-      "ci_95_upper": 1.288
+      "standard_error": 0.0202,
+      "ci_95_lower": 1.178,
+      "ci_95_upper": 1.257
     },
     {
-      "component_id": "TX110_NETWORK_MULT",
-      "description": "110 kV meshed transmission equilibrium network multiplier M_net",
-      "estimate": 2.77,
-      "unit": "multiplier",
-      "standard_error": 0.0506,
-      "ci_95_lower": 2.671,
-      "ci_95_upper": 2.869
-    },
-    {
-      "component_id": "TX110_CASCADE_BURDEN_MWH",
-      "description": "110 kV scheduled 430.0 MW load-growth cascading outage burden T_2028",
-      "estimate": 711.4,
+      "component_id": "TX110_LINE_BAY_BURDEN_MWH",
+      "description": "110 kV Overhead Line Bays (LINE_BAY) 2028 projected contingency burden T_line",
+      "estimate": 422.9,
       "unit": "MWh/yr",
-      "standard_error": 14.67,
-      "ci_95_lower": 682.6,
-      "ci_95_upper": 740.1
+      "standard_error": 12.42,
+      "ci_95_lower": 398.5,
+      "ci_95_upper": 447.2
+    },
+    {
+      "component_id": "TX110_XFMR_BAY_BURDEN_MWH",
+      "description": "110 kV Substation Autotransformer Bays (XFMR_BAY) 2028 projected contingency burden T_xfmr",
+      "estimate": 284.3,
+      "unit": "MWh/yr",
+      "standard_error": 8.09,
+      "ci_95_lower": 268.5,
+      "ci_95_upper": 300.2
     }
   ]
 }

@@ -28,12 +28,12 @@ VILNIUS_TZ = ZoneInfo("Europe/Vilnius")
 FILE_MTIMES = {
     "gridpulse_migration_release_note.txt":           "2023-06-19T14:22:08+03:00",
     "bto_asset_registry.sqlite":                      "2026-02-09T11:14:32+02:00",
-    "grid_110kv_intertie_topology.xml":               "2026-02-12T16:40:18+02:00",
+    "grid_110kv_bay_protection_register.xml":         "2026-02-12T16:40:18+02:00",
     "county_winter_weather_2021_2025.tsv":            "2026-02-17T09:53:44+02:00",
     "feeder_annual_outages_2021_2025.csv":            "2026-02-20T13:27:10+02:00",
     "der_inverter_reverse_flow_2022_2025.jsonl":      "2026-02-22T08:11:54+02:00",
     "substation_weekly_der_outages_2022_2025.csv":    "2026-02-24T17:04:26+02:00",
-    "grid_110kv_bus_contingency_2021_2025.csv":       "2026-02-26T15:39:12+02:00",
+    "grid_110kv_bay_contingencies_2023_2025.csv":     "2026-02-26T15:39:12+02:00",
     "nordbalt_hvdc_market_flows_2022_2025.json":      "2026-03-06T12:18:40+02:00",
     "vilnius_kaunas_chp_district_heating_2022_2025.xlsx": "2026-03-14T16:41:09+02:00",
     "bto_2028_adequacy_standard.pdf":                 "2026-05-18T14:15:37+03:00",
@@ -75,18 +75,27 @@ def _write_sqlite(db_path, bw):
             thermal_rating_mw REAL NOT NULL,
             commissioned_year INTEGER NOT NULL
         );
+        CREATE TABLE bays_110kv (
+            bay_id TEXT PRIMARY KEY,
+            legacy_dms_code TEXT NOT NULL UNIQUE,
+            parent_bus_id TEXT NOT NULL,
+            county TEXT NOT NULL,
+            commissioned_year INTEGER NOT NULL
+        );
         CREATE TABLE schema_cutover_log (
             system_version TEXT PRIMARY KEY,
             effective_from TEXT NOT NULL,
             effective_to TEXT NOT NULL,
             outage_energy_unit TEXT NOT NULL,
             unit_divisor_to_mwh REAL NOT NULL,
+            power_load_unit TEXT NOT NULL,
+            load_divisor_to_mw REAL NOT NULL,
             timestamp_tz TEXT NOT NULL,
             asset_id_scheme TEXT NOT NULL,
             change_ticket TEXT NOT NULL
         );
     """)
-    # Insert in realistic non-alphabetical order (by legacy code hash / shuffled)
+    # Insert in realistic non-alphabetical order
     f_rows = sorted(bw["feeders"], key=lambda r: (r["commissioned_year"], r["line_km"], r["feeder_id"]))
     cur.executemany(
         "INSERT INTO feeders VALUES (?, ?, ?, ?, ?, ?, ?)",
@@ -105,11 +114,16 @@ def _write_sqlite(db_path, bw):
         [(r["bus_id"], r["legacy_dms_code"], r["county"], r["voltage_kv"],
           r["thermal_rating_mw"], r["commissioned_year"]) for r in b_rows],
     )
+    bay_rows = sorted(bw["bays"], key=lambda r: (r["commissioned_year"], r["rated_mva"], r["bay_id"]))
     cur.executemany(
-        "INSERT INTO schema_cutover_log VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO bays_110kv VALUES (?, ?, ?, ?, ?)",
+        [(r["bay_id"], r["legacy_dms_code"], r["parent_bus_id"], r["county"], r["commissioned_year"]) for r in bay_rows],
+    )
+    cur.executemany(
+        "INSERT INTO schema_cutover_log VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         [
-            ("DMS-Legacy", "2016-01-01", "2023-06-30", "kWh", 1000.0, "Europe/Vilnius", "legacy_dms_code", "CHG-2023-0701-GP4"),
-            ("GridPulse v4", "2023-07-01", "2026-06-15", "MWh", 1.0, "UTC", "canonical_id", "CHG-2023-0701-GP4"),
+            ("DMS-Legacy", "2016-01-01", "2023-06-30", "kWh", 1000.0, "kW", 1000.0, "Europe/Vilnius", "legacy_dms_code", "CHG-2023-0701-GP4"),
+            ("GridPulse v4", "2023-07-01", "2026-06-15", "MWh", 1.0, "MW", 1.0, "UTC", "canonical_id", "CHG-2023-0701-GP4"),
         ],
     )
     conn.commit()
@@ -123,24 +137,24 @@ def _write_csv(path, rows, fieldnames, delimiter=","):
         w.writerows(rows)
 
 
-def _write_xml_topology(path, bw):
-    root = ET.Element("bto_110kv_topology", {
+def _write_xml_protection_register(path, bw):
+    root = ET.Element("bto_110kv_protection_register", {
         "operator": "Baltijos Tinklo Operavimas AB",
-        "network": "Lithuania-110kV-Meshed",
+        "network": "Lithuania-110kV-Transmission",
         "effective_date": "2025-12-31",
         "bus_count": str(len(bw["buses"])),
-        "tie_line_count": str(len(bw["tie_lines"])),
+        "protection_bay_count": str(len(bw["bays"])),
     })
-    lines_el = ET.SubElement(root, "tie_lines")
-    for tl in bw["tie_lines"]:
-        ET.SubElement(lines_el, "tie_line", {
-            "line_id": tl["line_id"],
-            "bus_a": tl["bus_a"],
-            "bus_b": tl["bus_b"],
-            "length_km": f"{tl['length_km']:.2f}",
-            "reactance_ohm": f"{tl['reactance_ohm']:.4f}",
-            "admittance_siemens": f"{tl['admittance_siemens']:.4f}",
-            "thermal_limit_mw": f"{tl['thermal_limit_mw']:.1f}",
+    bays_el = ET.SubElement(root, "protection_bays")
+    for bay in bw["bays_xml"]:
+        ET.SubElement(bays_el, "bay", {
+            "bay_id": bay["bay_id"],
+            "parent_bus_id": bay["parent_bus_id"],
+            "bay_class": bay["bay_class"],
+            "county": bay["county"],
+            "rated_mva": f"{bay['rated_mva']:.1f}",
+            "relay_generation": bay["relay_generation"],
+            "commissioned_year": str(bay["commissioned_year"]),
         })
     ET.indent(root, space="  ")
     tree = ET.ElementTree(root)
@@ -202,7 +216,7 @@ def build_pack(target_dir, zip_path=None, seed=core.SEED_DEFAULT):
         delimiter="\t",
     )
 
-    # 3. Step 2 large messy CSV #1 (30,720 weekly rows) + NDJSON inverter log (~9,830 lines)
+    # 3. Step 2 large messy CSV #1 (30,720 weekly rows) + NDJSON inverter log (~9,860 lines)
     _write_csv(
         os.path.join(target_dir, "substation_weekly_der_outages_2022_2025.csv"),
         bw["sub_weekly_rows"],
@@ -212,14 +226,15 @@ def build_pack(target_dir, zip_path=None, seed=core.SEED_DEFAULT):
     )
     _write_jsonl(os.path.join(target_dir, "der_inverter_reverse_flow_2022_2025.jsonl"), bw["ndjson_records"])
 
-    # 4. Step 3 large messy CSV #2 (24,000 bus snapshot rows) + XML physical topology
+    # 4. Step 3 large messy CSV #2 (24,000 bay-winter rows) + XML 110 kV protection register (8,000 bays)
     _write_csv(
-        os.path.join(target_dir, "grid_110kv_bus_contingency_2021_2025.csv"),
-        bw["bus_snap_rows"],
-        ["snapshot_id", "snapshot_ts", "asset_code", "annualized_contingency_ens_mwh_yr",
-         "bus_peak_load_mw", "storm_wind_idx", "source_system", "export_date"],
+        os.path.join(target_dir, "grid_110kv_bay_contingencies_2023_2025.csv"),
+        bw["bay_winter_rows"],
+        ["event_record_id", "winter_year", "peak_cycle_ts", "asset_code", "bay_peak_load_val",
+         "load_unit", "winter_ice_load_idx", "contingency_severity_tier", "severity_code",
+         "source_system", "export_date"],
     )
-    _write_xml_topology(os.path.join(target_dir, "grid_110kv_intertie_topology.xml"), bw)
+    _write_xml_protection_register(os.path.join(target_dir, "grid_110kv_bay_protection_register.xml"), bw)
 
     # 5. Documents & Workbooks
     docs.write_standard_pdf(os.path.join(target_dir, "bto_2028_adequacy_standard.pdf"))

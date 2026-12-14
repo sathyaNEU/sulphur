@@ -128,8 +128,8 @@ def _compute_run1_step1_refutation(target_dir):
 
 
 def _build_stump_block(task_dir, f):
-    """Build mandatory How is each model stumped? block once Architecture 15 runs arrive."""
-    run1_path = os.path.join(task_dir, "runs", "arch15_run1.md")
+    """Build mandatory How is each model stumped? block once Architecture 16 runs arrive."""
+    run1_path = os.path.join(task_dir, "runs", "arch16_run1.md")
     if not os.path.exists(run1_path):
         return []
     return []
@@ -174,9 +174,10 @@ def write_submission(task_dir):
             f"Scheduled 2028 local substation-specific DER interconnection additions raise voltage-protection severity "
             f"multipliers to {g['S2_Ring_DER_Multiplier']:.3f} on Industrial-Ring substations and "
             f"{g['S2_Hub_DER_Multiplier']:.3f} on Regional-Hub substations. "
-            f"Across the meshed high-voltage transmission ring, isolating load-induced tie-line cascades from shared "
-            f"corridor disturbances yields a network equilibrium multiplier of {g['S3_Network_Multiplier']:.3f} and a "
-            f"cascading load-growth outage burden of {g['S3_Cascade_Burden_T2028_MWh']:,.1f} MWh/yr."
+            f"Across the high-voltage transmission protection bays, isolating within-bay load-stress ordinal severity from "
+            f"unobserved bay hardening without incidental-parameters inflation projects a 2028 contingency burden of "
+            f"{g['S3_Line_Bay_Burden_MWh']:,.1f} MWh/yr on Overhead Line Bays and "
+            f"{g['S3_Xfmr_Bay_Burden_MWh']:,.1f} MWh/yr on Autotransformer Bays."
         ),
         "",
         *stump_lines,
@@ -186,10 +187,10 @@ def write_submission(task_dir):
         "Ministry portal JSON certification payload reporting the HOLD_BASELINE verdict, compound 2028 adequacy exposure and 95 percent interval against the statutory deadband, and all six component estimates with standard errors.",
         "",
         "### bto_2028_reliability_components.csv",
-        "Nine-row conformed 2028 component summary table reporting the six individual estimates, standard errors, relative standard errors, 95 percent confidence bounds, system factors, compound adequacy interval, and HOLD_BASELINE verdict.",
+        "Ten-row conformed 2028 component summary table reporting the six individual estimates, standard errors, relative standard errors, 95 percent confidence bounds, three system factors (F_carry, m_DER, T_2028), compound adequacy interval, and HOLD_BASELINE verdict.",
         "",
         "### bto_2028_adequacy_certification_model.xlsx",
-        "Five-tab live formula-linked certification workbook opening directly on 00 Adequacy Verdict, supported by 01 Feeder Carryover, 02 Substation DER Factors, 03 Meshed Cascade Network, and 04 Conformation Ledger.",
+        "Five-tab live formula-linked certification workbook opening directly on 00 Adequacy Verdict, supported by 01 Feeder Carryover, 02 Substation DER Factors, 03 HV Bay Severity, and 04 Conformation Ledger.",
         "",
         "1. Projected 2026-2028 annualized post-storm distribution outage carryover from the December 2025 freezing-rain event (MWh/yr):",
         f"a. Baltic Coastal overhead feeders: {g['S1_Coastal_Carryover_MWh']:,.1f} MWh/yr (SE {gse['S1_Coastal_Carryover_MWh']:.1f}; band {b['S1_Coastal_Carryover_MWh'][0]:,.1f} to {b['S1_Coastal_Carryover_MWh'][1]:,.1f}).",
@@ -199,9 +200,9 @@ def write_submission(task_dir):
         f"a. Industrial-Ring primary substations: {g['S2_Ring_DER_Multiplier']:.3f} (SE {gse['S2_Ring_DER_Multiplier']:.4f}; band {b['S2_Ring_DER_Multiplier'][0]:.3f} to {b['S2_Ring_DER_Multiplier'][1]:.3f}).",
         f"b. Regional-Hub primary substations: {g['S2_Hub_DER_Multiplier']:.3f} (SE {gse['S2_Hub_DER_Multiplier']:.4f}; band {b['S2_Hub_DER_Multiplier'][0]:.3f} to {b['S2_Hub_DER_Multiplier'][1]:.3f}).",
         "",
-        "3. Projected 2028 high-voltage meshed transmission equilibrium network multiplier and cascading load-growth outage burden:",
-        f"a. Equilibrium network multiplier M_net: {g['S3_Network_Multiplier']:.3f} (SE {gse['S3_Network_Multiplier']:.4f}; band {b['S3_Network_Multiplier'][0]:.3f} to {b['S3_Network_Multiplier'][1]:.3f}).",
-        f"b. Scheduled 2028 load-growth cascading burden T_2028: {g['S3_Cascade_Burden_T2028_MWh']:,.1f} MWh/yr (SE {gse['S3_Cascade_Burden_T2028_MWh']:.2f}; band {b['S3_Cascade_Burden_T2028_MWh'][0]:,.1f} to {b['S3_Cascade_Burden_T2028_MWh'][1]:,.1f}).",
+        "3. Projected 2028 high-voltage transmission protection-bay contingency outage burden across scheduled load-growth corridors (MWh/yr):",
+        f"a. Overhead Line Bays (LINE_BAY): {g['S3_Line_Bay_Burden_MWh']:,.1f} MWh/yr (SE {gse['S3_Line_Bay_Burden_MWh']:.2f}; band {b['S3_Line_Bay_Burden_MWh'][0]:,.1f} to {b['S3_Line_Bay_Burden_MWh'][1]:,.1f}).",
+        f"b. Substation Autotransformer Bays (XFMR_BAY): {g['S3_Xfmr_Bay_Burden_MWh']:,.1f} MWh/yr (SE {gse['S3_Xfmr_Bay_Burden_MWh']:.2f}; band {b['S3_Xfmr_Bay_Burden_MWh'][0]:,.1f} to {b['S3_Xfmr_Bay_Burden_MWh'][1]:,.1f}).",
         "",
         "## Step-by-Step",
         "",
@@ -216,29 +217,34 @@ def write_submission(task_dir):
         ),
         (
             f"2. Evaluated standard dynamic panel estimators against exogenous lagged-weather differenced-residual "
-            f"orthogonality: Dynamic Within-FE OLS yields within-R^2 of {sd['s1_r2_twfe_coast']:.3f} Coastal and "
-            f"{sd['s1_r2_twfe_forest']:.3f} Forest and beats 2-step GMM on calm 2022-2024 Coastal within-sample 2024 "
-            f"residual RMSE ({sd['s1_rmse_twfe_2024']:.3f} vs {sd['s1_rmse_ab2_2024']:.3f}; while strict 2021-2023-trained "
-            f"2024 out-of-sample Coastal RMSE is {sd['s1_oos_twfe_2024']:.3f} vs {sd['s1_oos_ab2_2024']:.3f}), yet "
-            f"suffers short-panel Nickell downward bias (persistence {sd['s1_twfe_rho_coast']:.3f} / "
-            f"{sd['s1_twfe_rho_forest']:.3f}, carryover {sc['s1_twfe'][0]:,.1f} / {sc['s1_twfe'][1]:,.1f} MWh/yr, "
-            f"orthogonality |z| = {sd['s1_z_twfe']:.2f}). First-Differenced OLS collapses persistence to "
-            f"{sc['s1_fd_ols'][0]:,.1f} / {sc['s1_fd_ols'][1]:,.1f} MWh/yr (|z| = {sd['s1_z_fd']:.2f}), Pooled OLS "
-            f"overstates carryover at {sc['s1_pols'][0]:,.1f} / {sc['s1_pols'][1]:,.1f} MWh/yr (|z| = "
-            f"{sd['s1_z_pols']:.2f}), and regressing outages on lagged station freezing-rain hours yields "
-            f"{sc['s1_frz_dl'][0]:,.1f} / {sc['s1_frz_dl'][1]:,.1f} MWh/yr because station hours are decoupled from "
-            f"feeder-level outage state dynamics."
+            f"orthogonality and Sargan-Hendry common-factor (COMFAC) diagnostics: Dynamic Within-FE OLS yields "
+            f"within-R^2 of {sd['s1_r2_twfe_coast']:.3f} Coastal and {sd['s1_r2_twfe_forest']:.3f} Forest and beats "
+            f"2-step GMM on calm 2022-2024 Coastal within-sample 2024 residual RMSE ({sd['s1_rmse_twfe_2024']:.3f} vs "
+            f"{sd['s1_rmse_ab2_2024']:.3f}; strict 2021-2023-trained 2024 OOS RMSE {sd['s1_oos_twfe_2024']:.3f} vs "
+            f"{sd['s1_oos_ab2_2024']:.3f}), yet suffers short-panel Nickell downward bias (persistence "
+            f"{sd['s1_twfe_rho_coast']:.3f} / {sd['s1_twfe_rho_forest']:.3f}, carryover {sc['s1_twfe'][0]:,.1f} / "
+            f"{sc['s1_twfe'][1]:,.1f} MWh/yr, orthogonality |z| = {sd['s1_z_twfe']:.2f}). First-Differenced OLS "
+            f"collapses persistence to {sc['s1_fd_ols'][0]:,.1f} / {sc['s1_fd_ols'][1]:,.1f} MWh/yr (|z| = "
+            f"{sd['s1_z_fd']:.2f}), Pooled OLS overstates carryover at {sc['s1_pols'][0]:,.1f} / "
+            f"{sc['s1_pols'][1]:,.1f} MWh/yr (|z| = {sd['s1_z_pols']:.2f}), static entity-FE with AR(1) error "
+            f"disturbances violates the Sargan-Hendry COMFAC restriction decisively (|z| = {sd['s1_comfac_z'][0]:.2f} "
+            f"Coastal / {sd['s1_comfac_z'][1]:.2f} Forest), and regressing outages on lagged station freezing-rain "
+            f"hours yields {sc['s1_frz_dl'][0]:,.1f} / {sc['s1_frz_dl'][1]:,.1f} MWh/yr because station hours are "
+            f"decoupled from feeder-level outage state dynamics."
         ),
         (
-            f"3. Estimated separate 2-step Arellano-Bond Difference GMM AR(1) models with year effects, strictly "
-            f"exogenous winter wind-icing lag instruments (w_t, w_{{t-1}}, w_{{t-2}}) alongside lagged-outcome GMM "
-            f"instruments, and winter wind-icing controls by feeder class, recovering persistence {sd['s1_rho_coast']:.3f} "
-            f"Coastal and {sd['s1_rho_forest']:.3f} Forest (lagged-weather orthogonality |z| = {sd['s1_z_golden']:.2f}), "
-            f"extracted the 2025 excess outage energy shock as the model-implied 2025 year-effect innovation "
-            f"({sd['s1_shock_innov'][0]:,.1f} Coastal / {sd['s1_shock_innov'][1]:,.1f} Forest MWh; raw 2025 minus "
-            f"2022-2024 baseline excess {sd['s1_shock_raw'][0]:,.1f} / {sd['s1_shock_raw'][1]:,.1f} MWh yields "
-            f"{sd['s1_raw_carry'][0]:,.1f} / {sd['s1_raw_carry'][1]:,.1f} MWh/yr inside both bands), and annualized "
-            f"2026-2028 geometric decay per Directive `BTO-REL-2028-09` Section 2."
+            f"3. Estimated separate 2-step Arellano-Bond Difference GMM AR(1) models with year effects, uncollapsed "
+            f"period-specific strictly exogenous winter wind-icing lag instruments (w_t, w_{{t-1}}, w_{{t-2}}, "
+            f"{sd['s1_ab2_n_instruments']} instrument columns including year dummies; collapsed weather instruments "
+            f"yield {sd['s1_ab2_collapsed_w'][0]:,.1f} Coastal / {sd['s1_ab2_collapsed_w'][1]:,.1f} Forest MWh/yr) "
+            f"alongside lagged-outcome GMM instruments and winter wind-icing controls by feeder class, recovering "
+            f"persistence {sd['s1_rho_coast']:.3f} Coastal and {sd['s1_rho_forest']:.3f} Forest (lagged-weather "
+            f"orthogonality |z| = {sd['s1_z_golden']:.2f}), extracted the 2025 excess outage energy shock as the "
+            f"model-implied 2025 year-effect innovation ({sd['s1_shock_innov'][0]:,.1f} Coastal / "
+            f"{sd['s1_shock_innov'][1]:,.1f} Forest MWh; raw 2025 minus 2022-2024 baseline excess "
+            f"{sd['s1_shock_raw'][0]:,.1f} / {sd['s1_shock_raw'][1]:,.1f} MWh yields {sd['s1_raw_carry'][0]:,.1f} / "
+            f"{sd['s1_raw_carry'][1]:,.1f} MWh/yr inside both bands), and annualized 2026-2028 geometric decay per "
+            f"Directive `BTO-REL-2028-09` Section 2."
         ),
         (
             f"4. Result: Annualized 2026-2028 post-storm distribution outage carryover is "
@@ -301,50 +307,56 @@ def write_submission(task_dir):
             f"{b['S2_Hub_DER_Multiplier'][1]:.3f})."
         ),
         "",
-        "### Independent step 3: 2028 high-voltage meshed network equilibrium multiplier and cascading load-growth burden",
+        "### Independent step 3: 2028 110 kV transmission protection-bay contingency outage burden",
         (
-            f"1. Parsed all {cnt['xml_tie_lines']} physical tie-lines in `grid_110kv_intertie_topology.xml` into "
-            f"the symmetric 96 x 96 electrical admittance matrix and row-normalized admittance-share matrix W "
-            f"per `BTO-REL-2028-09` Section 2, conformed all {cnt['bus_contingency_rows']:,} peak-stress bus "
-            f"snapshots in `grid_110kv_bus_contingency_2021_2025.csv` ({cnt['bus_legacy_rows']:,} pre-cutover "
-            f"Europe/Vilnius legacy rows aligned to UTC and canonical bus IDs via `bto_asset_registry.sqlite`), "
-            f"and loaded the scheduled {m['s3_total_dl_mw']:.1f} MW bus load additions from "
+            f"1. Parsed all {cnt['xml_protection_bays']:,} 110 kV protection bays in "
+            f"`grid_110kv_bay_protection_register.xml` ({cnt['line_bays']:,} LINE_BAY and {cnt['xfmr_bays']:,} "
+            f"XFMR_BAY linked to 96 parent 110 kV buses), conformed all {cnt['bay_contingency_rows']:,} bay-winter "
+            f"records in `grid_110kv_bay_contingencies_2023_2025.csv` (converting {cnt['bay_legacy_kw_rows']:,} "
+            f"Winter 2023 `DMS-Legacy` kW rows by dividing by 1,000, mapping `BAY_OLD_*` codes via "
+            f"`bto_asset_registry.sqlite`, and aligning `Europe/Vilnius` timestamps to UTC across winters 2023-2025), "
+            f"and loaded the 2028 expansion bay counts ({m['s3_n_line']} Line / {m['s3_n_xfmr']} Transformer), "
+            f"per-bay load additions (+{m['s3_dl_line']:.1f} / +{m['s3_dl_xfmr']:.1f} MW), baseline cumulative "
+            f"probabilities P_0(S >= 1, 2, 3), and severity tier energies (0.0 / 0.5 / 2.5 / 12.0 MWh/event) from "
             f"`bto_2028_adequacy_plan.xlsx`."
         ),
         (
-            f"2. Tested non-spatial and single-channel spatial specifications against joint lag-and-error diagnostics: "
-            f"non-spatial bus-FE OLS achieves R^2 = {sd['s3_r2_nonspatial']:.3f} yet misses cascading spillovers "
-            f"({sc['s3_nonspatial'][0]:.3f} multiplier, {sc['s3_nonspatial'][1]:,.1f} MWh/yr burden), rejected by "
-            f"Anselin Robust LM-Lag ({sd['s3_rlm_lag']:,.1f}), Robust LM-Error ({sd['s3_rlm_err']:,.1f}), neighbor-load "
-            f"spillover (|t| = {sd['s3_t_wx_ns']:.1f}), and 2-hop W^2 X orthogonality (|z| = {sd['s3_z_nonspatial']:.2f}). "
-            f"A pure Spatial Error Model sets cascade coupling to zero ({sc['s3_sem_mle'][0]:.3f} / "
-            f"{sc['s3_sem_mle'][1]:,.1f} MWh/yr, lambda = {sd['s3_lam_sem']:.3f}), missing the strong reduced-form "
-            f"neighbor-load cascade. Conversely, Plain Concentrated SAR-MLE imposing lambda = 0 absorbs shared "
-            f"corridor disturbances into coupling (rho = {sd['s3_rho_sar']:.4f}, M_net = {sc['s3_plain_sar'][0]:.3f}, "
-            f"T_2028 = {sc['s3_plain_sar'][1]:,.1f} MWh/yr) and is decisively refuted by severe residual spatial "
-            f"autocorrelation (corr(e, We) = {sd['s3_moran_sar']:.4f}, LM-Error given SAR = "
-            f"{sd['s3_lm_err_given_sar']:,.1f}, 2-hop W^2 X |z| = {sd['s3_z_sar']:.2f}); 1-hop Spatial Durbin MLE "
-            f"({sc['s3_sdm_mle'][0]:.3f} / {sc['s3_sdm_mle'][1]:,.1f} MWh/yr) omits the second-order -rho*lambda*W^2 Y "
-            f"interaction, and Spatial-Lag OLS ({sc['s3_slols'][0]:.3f} / {sc['s3_slols'][1]:,.1f} MWh/yr, |z| = "
-            f"{sd['s3_z_slols']:.2f}) suffers acute simultaneity bias."
+            f"2. Tested standard ordered-response and linear fixed-effects estimators against correlated bay hardening "
+            f"and short-panel incidental-parameters diagnostics: Pooled Ordered Logit omits negative load-hardening "
+            f"correlation (Mundlak Wald |z| = {sd['s3_z_mundlak']:.1f}, LR_Mundlak = {sd['s3_lr_mund_line']:,.1f} / "
+            f"{sd['s3_lr_mund_xfmr']:,.1f}), collapsing burdens to {sc['s3_pooled'][0]:,.1f} Line / "
+            f"{sc['s3_pooled'][1]:,.1f} Xfmr MWh/yr (T_2028 = {sc['s3_pooled'][2]:,.1f}); Plain Random-Effects "
+            f"Ordered Logit yields {sc['s3_re_ologit'][0]:,.1f} / {sc['s3_re_ologit'][1]:,.1f} (T_2028 = "
+            f"{sc['s3_re_ologit'][2]:,.1f}); Pooled Mundlak Ordered Logit adds bay-mean load without integrating over "
+            f"unobserved bay-hardening dispersion (LR_RE_var = {sd['s3_lr_re_line']:,.1f} / "
+            f"{sd['s3_lr_re_xfmr']:,.1f}), suffering logistic scale attenuation ({sc['s3_mundlak_pool'][0]:,.1f} / "
+            f"{sc['s3_mundlak_pool'][1]:,.1f}, T_2028 = {sc['s3_mundlak_pool'][2]:,.1f}); and linear/quadratic FE OLS "
+            f"on realized tier MWh understates nonlinear severe-tier risk ({sc['s3_lin_fe'][2]:,.1f} / "
+            f"{sc['s3_quad_fe'][2]:,.1f} MWh/yr). Conversely, directly estimating 4,000 bay fixed-effect intercepts at "
+            f"T = 3 via Unconditional FE Ordered Logit MLE ({sc['s3_uc_fe_logit'][0]:,.1f} / "
+            f"{sc['s3_uc_fe_logit'][1]:,.1f}, T_2028 = {sc['s3_uc_fe_logit'][2]:,.1f}) or Unconditional FE Ordered "
+            f"Probit MLE ({sc['s3_uc_fe_probit'][2]:,.1f} MWh/yr) suffers severe Neyman-Scott incidental-parameters "
+            f"upward inflation, decisively refuted by the T = 2 vs T = 3 stability test (UC-FE slope drifts by "
+            f"|z| = {sd['s3_drift_uc_z']:.2f} vs BUC |z| = {sd['s3_drift_buc_z']:.2f})."
         ),
         (
-            f"3. Maximized the joint exact-Jacobian SARAR/SAC Gaussian likelihood with bus fixed effects and local "
-            f"storm-wind controls, separating structural load-cascade coupling rho = {sd['s3_rho_golden']:.4f} "
-            f"(SE {sd['s3_se_rho']:.4f}) from spatially correlated regional corridor disturbances lambda = "
-            f"{sd['s3_lam_golden']:.4f} (SE {sd['s3_se_lam']:.4f}) and direct load-stress slope beta = "
-            f"{sd['s3_beta_golden']:.4f} (MWh/yr)/MW (eliminating residual spatial correlation to "
-            f"{sd['s3_moran_sac']:.4f}; 2-hop W^2 X |z| = {sd['s3_z_golden']:.2f}), and evaluated the 96-bus "
-            f"equilibrium response to the scheduled {m['s3_total_dl_mw']:.1f} MW 2028 load additions "
-            f"({sd['s3_direct_sum_mwh']:,.1f} MWh/yr direct local plus {sd['s3_indirect_sum_mwh']:,.1f} MWh/yr "
-            f"multi-hop network spillover)."
+            f"3. Estimated separate Baetschmann-Staub-Winkelmann (2015) Blow-Up and Cluster (BUC) conditional "
+            f"fixed-effects ordered logit models controlling for local winter ice-load index with bay-clustered "
+            f"sandwich standard errors, conditioning out all 8,000 incidental bay intercepts cleanly and recovering "
+            f"within-bay load-stress log-odds slopes beta = {sd['s3_beta_line']:.4f} /MW (SE {sd['s3_se_beta_line']:.4f}, "
+            f"Brant proportional-odds chi2 = {sd['s3_brant_line']:.2f}) for Overhead Line Bays and "
+            f"{sd['s3_beta_xfmr']:.4f} /MW (SE {sd['s3_se_beta_xfmr']:.4f}, Brant chi2 = {sd['s3_brant_xfmr']:.2f}) "
+            f"for Autotransformer Bays. Shifting each expansion bay's filed pre-addition cumulative profile "
+            f"P_0(S >= 1, 2, 3) by beta * dL per Directive `BTO-REL-2028-09` Section 2 yields projected 2028 expected "
+            f"contingency energy across all scheduled expansion bays."
         ),
         (
-            f"4. Result: Projected 2028 high-voltage equilibrium network multiplier is {g['S3_Network_Multiplier']:.3f} "
-            f"(SE {gse['S3_Network_Multiplier']:.4f}; band {b['S3_Network_Multiplier'][0]:.3f} to "
-            f"{b['S3_Network_Multiplier'][1]:.3f}) and cascading load-growth outage burden is "
-            f"{g['S3_Cascade_Burden_T2028_MWh']:,.1f} MWh/yr (SE {gse['S3_Cascade_Burden_T2028_MWh']:.2f}; band "
-            f"{b['S3_Cascade_Burden_T2028_MWh'][0]:,.1f} to {b['S3_Cascade_Burden_T2028_MWh'][1]:,.1f})."
+            f"4. Result: Projected 2028 high-voltage transmission bay contingency outage burden is "
+            f"{g['S3_Line_Bay_Burden_MWh']:,.1f} MWh/yr on Overhead Line Bays (SE "
+            f"{gse['S3_Line_Bay_Burden_MWh']:.2f}; band {b['S3_Line_Bay_Burden_MWh'][0]:,.1f} to "
+            f"{b['S3_Line_Bay_Burden_MWh'][1]:,.1f}) and {g['S3_Xfmr_Bay_Burden_MWh']:,.1f} MWh/yr on "
+            f"Autotransformer Bays (SE {gse['S3_Xfmr_Bay_Burden_MWh']:.2f}; band "
+            f"{b['S3_Xfmr_Bay_Burden_MWh'][0]:,.1f} to {b['S3_Xfmr_Bay_Burden_MWh'][1]:,.1f})."
         ),
         "",
         "### Combine",
@@ -356,19 +368,20 @@ def write_submission(task_dir):
             f"`BTO-REL-2028-09` Section 1: distribution carryover factor F_carry = {cmb['F_carry']:.4f} "
             f"(SE {cmb['se_F_carry']:.4f}, dividing combined carryover by statutory reference "
             f"{m['e_dist_ref_mwh_yr']:,.1f} MWh/yr), load-weighted DER multiplier m_DER = {cmb['m_DER']:.4f} "
-            f"(SE {cmb['se_m_DER']:.4f} at {m['s2_w_ring']:.2f} / {m['s2_w_hub']:.2f} weights), and high-voltage "
-            f"cascading burden T_2028 = {cmb['T_2028']:,.1f} MWh/yr (SE {cmb['se_T_2028']:.2f}). Their product "
-            f"gives projected 2028 compound grid adequacy exposure E_2028 = {cmb['E_2028']:,.1f} MWh/yr (SE "
-            f"{cmb['E_2028_se_mwh_yr']:.1f} MWh/yr, independent relative standard error {cmb['rel_se_pct']:.2f}%) "
-            f"and two-sided 95 percent confidence interval [{cmb['LCB_95']:,.1f}, {cmb['UCB_95']:,.1f}] MWh/yr. "
-            f"Both confidence bounds sit strictly inside the statutory [{m['deadband_lo_mwh_yr']:,.1f}, "
-            f"{m['deadband_hi_mwh_yr']:,.1f}] MWh/yr deadband with clear cushions (+{cmb['margin_above_floor']:,.1f} "
-            f"MWh/yr above the floor and +{cmb['margin_below_ceiling']:,.1f} MWh/yr below the ceiling; minimum "
-            f"buffer +{cmb['min_listed_margin_above_floor']:,.1f} / +{cmb['min_listed_margin_below_ceiling']:,.1f} "
-            f"MWh/yr across listed valid route pairings under baseline SEs, and "
-            f"+{cmb['min_cart_margin_above_floor']:,.1f} / +{cmb['min_cart_margin_below_ceiling']:,.1f} MWh/yr "
-            f"across the full estimator battery with estimator-specific SEs, invariant under linear Delta-method and "
-            f"0.80x to 1.50x conservative SE scaling), certifying HOLD_BASELINE."
+            f"(SE {cmb['se_m_DER']:.4f} at {m['s2_w_ring']:.2f} / {m['s2_w_hub']:.2f} weights), and total 110 kV "
+            f"transmission bay burden T_2028 = T_line + T_xfmr = {cmb['T_2028']:,.1f} MWh/yr (SE "
+            f"{cmb['se_T_2028']:.2f}). Their product gives projected 2028 compound grid adequacy exposure E_2028 = "
+            f"{cmb['E_2028']:,.1f} MWh/yr (SE {cmb['E_2028_se_mwh_yr']:.1f} MWh/yr, independent relative standard "
+            f"error {cmb['rel_se_pct']:.2f}%) and two-sided 95 percent confidence interval [{cmb['LCB_95']:,.1f}, "
+            f"{cmb['UCB_95']:,.1f}] MWh/yr. Both confidence bounds sit strictly inside the statutory "
+            f"[{m['deadband_lo_mwh_yr']:,.1f}, {m['deadband_hi_mwh_yr']:,.1f}] MWh/yr deadband with clear cushions "
+            f"(+{cmb['margin_above_floor']:,.1f} MWh/yr above the floor and +{cmb['margin_below_ceiling']:,.1f} MWh/yr "
+            f"below the ceiling; minimum buffer +{cmb['min_listed_margin_above_floor']:,.1f} / "
+            f"+{cmb['min_listed_margin_below_ceiling']:,.1f} MWh/yr across all {cmb['n_listed_pairings']:,} listed "
+            f"valid-route pairings under baseline SEs, and +{cmb['min_cart_margin_above_floor']:,.1f} / "
+            f"+{cmb['min_cart_margin_below_ceiling']:,.1f} MWh/yr across all {cmb['n_cart_total']:,} combinations of "
+            f"the full {cmb['n_cart_s1']} x {cmb['n_cart_s2']} x {cmb['n_cart_s3']} estimator battery, invariant under "
+            f"linear Delta-method and 0.80x to 1.50x conservative SE scaling), certifying HOLD_BASELINE."
         ),
         "",
         "## Alternative Answers / Paths",
@@ -380,12 +393,12 @@ def write_submission(task_dir):
             f"Blundell-Bond 2-step System GMM ({v1['bb2_sys'][0]:,.1f} / {v1['bb2_sys'][1]:,.1f}), fixed-point "
             f"Nickell-Kiviet LSDVC ({v1['kiviet_lsdvc'][0]:,.1f} / {v1['kiviet_lsdvc'][1]:,.1f}), Arellano-Bover "
             f"2-step FOD-GMM ({v1['fod2_gmm'][0]:,.1f} / {v1['fod2_gmm'][1]:,.1f}), canonical single-IV "
-            f"Anderson-Hsiao Diff-IV ({sd['s1_ah_single'][0]:,.1f} / {sd['s1_ah_single'][1]:,.1f}), "
-            f"weather-augmented Anderson-Hsiao Diff-IV ({v1['ah_yw'][0]:,.1f} / {v1['ah_yw'][1]:,.1f}), exogenous "
-            f"weather-lag Diff-IV ({v1['w_lags_iv'][0]:,.1f} / {v1['w_lags_iv'][1]:,.1f}), raw-excess shock "
-            f"({sd['s1_raw_carry'][0]:,.1f} / {sd['s1_raw_carry'][1]:,.1f}), and pooled 2024-2025 weather-lag IRF "
-            f"({v1['w_irf_2025'][0]:,.1f} / {v1['w_irf_2025'][1]:,.1f}) all land inside the carryover bands and "
-            f"certify HOLD_BASELINE."
+            f"Anderson-Hsiao Diff-IV point-estimate weak-IV check ({sd['s1_ah_single'][0]:,.1f} / "
+            f"{sd['s1_ah_single'][1]:,.1f}), weather-augmented Anderson-Hsiao Diff-IV ({v1['ah_yw'][0]:,.1f} / "
+            f"{v1['ah_yw'][1]:,.1f}), exogenous weather-lag Diff-IV ({v1['w_lags_iv'][0]:,.1f} / "
+            f"{v1['w_lags_iv'][1]:,.1f}), raw-excess shock ({sd['s1_raw_carry'][0]:,.1f} / "
+            f"{sd['s1_raw_carry'][1]:,.1f}), and pooled 2024-2025 weather-lag IRF ({v1['w_irf_2025'][0]:,.1f} / "
+            f"{v1['w_irf_2025'][1]:,.1f}) all land inside the carryover bands and certify HOLD_BASELINE."
         ),
         (
             f"2. Alternative consistent local substation-specific DER estimators: over-specified Bai IFE at rank 4 "
@@ -393,9 +406,8 @@ def write_submission(task_dir):
             f"({v2['bai_ife_r5'][0]:.3f} / {v2['bai_ife_r5'][1]:.3f}), global-demeaned tw(X*I_c) rank-3 IFE "
             f"({sd['s2_tw_xi'][0]:.3f} / {sd['s2_tw_xi'][1]:.3f}), separate-class N = 80 rank-3 IFE "
             f"({sd['s2_sep_class'][0]:.3f} / {sd['s2_sep_class'][1]:.3f}), county-demeaned Bai IFE rank 3 "
-            f"({v2['bai_ife_cty_r3'][0]:.3f} / {v2['bai_ife_cty_r3'][1]:.3f}), small-penalty (lambda = 3.0) top-3 "
-            f"subspace debiased nuclear-norm IFE ({sd['s2_nuc_small'][0]:.3f} / {sd['s2_nuc_small'][1]:.3f}; "
-            f"iteratively debiased converges to {v2['nuc_deb_105'][0]:.3f} / {v2['nuc_deb_105'][1]:.3f}), "
+            f"({v2['bai_ife_cty_r3'][0]:.3f} / {v2['bai_ife_cty_r3'][1]:.3f}), converged iteratively debiased "
+            f"nuclear-norm IFE ({v2['nuc_deb_105'][0]:.3f} / {v2['nuc_deb_105'][1]:.3f}), "
             f"2-stage FWL time-PC(X) projection ({v2['fwl_x_pc2'][0]:.3f} / {v2['fwl_x_pc2'][1]:.3f} at k = 2), "
             f"1-stage FWL PC(X) k = 2 ({sd['s2_fwl1_k2_twxi'][0]:.3f} / {sd['s2_fwl1_k2_twxi'][1]:.3f} under "
             f"tw(X*I_c) and {sd['s2_fwl1_k2_twx'][0]:.3f} / {sd['s2_fwl1_k2_twx'][1]:.3f} under tw(X)*I_c), "
@@ -404,15 +416,18 @@ def write_submission(task_dir):
             f"all land inside the DER multiplier bands and certify HOLD_BASELINE."
         ),
         (
-            f"3. Alternative consistent SARAR/SAC and spatial-IV transmission cascade estimators: Lee-Yu bias-corrected "
-            f"SAC-MLE ({v3['sac_mle_leeyu'][0]:.3f} multiplier / {v3['sac_mle_leeyu'][1]:,.1f} MWh/yr burden), "
-            f"two-way FE SAC-MLE ({v3['sac_mle_2way'][0]:.3f} / {v3['sac_mle_2way'][1]:,.1f}), Kelejian-Prucha "
-            f"GS2SLS-GLS ({v3['kp_gs2sls_gls'][0]:.3f} / {v3['kp_gs2sls_gls'][1]:,.1f}), Kelejian-Prucha GS2SLS "
-            f"using 2-hop ({v3['gs2sls_w2'][0]:.3f} / {v3['gs2sls_w2'][1]:,.1f}) or 3-hop instruments "
-            f"({v3['gs2sls_w3'][0]:.3f} / {v3['gs2sls_w3'][1]:,.1f}), optimal 2-step Spatial GMM "
-            f"({v3['spatial_gmm2'][0]:.3f} / {v3['spatial_gmm2'][1]:,.1f}), and Spatial LIML "
-            f"({v3['sar_liml'][0]:.3f} / {v3['sar_liml'][1]:,.1f}) all land inside the network bands and certify "
-            f"HOLD_BASELINE."
+            f"3. Alternative consistent short-panel FE ordered-response and CRE quadrature estimators: two-way "
+            f"demeaned BUC ({v3['buc_twfe'][0]:,.1f} Line / {v3['buc_twfe'][1]:,.1f} Xfmr MWh/yr), pairwise T = 2 BUC "
+            f"({v3['buc_t2_pairs'][0]:,.1f} / {v3['buc_t2_pairs'][1]:,.1f}), Das-van Soest (1999) minimum-distance "
+            f"GLS ({v3['dvs_gls'][0]:,.1f} / {v3['dvs_gls'][1]:,.1f}) and equal-weight ({v3['dvs_eq'][0]:,.1f} / "
+            f"{v3['dvs_eq'][1]:,.1f}), Ferrer-i-Carbonell-Frijters (2004) bay-mean cutoff S >= mean(S_i) "
+            f"({v3['fcf_mean'][0]:,.1f} / {v3['fcf_mean'][1]:,.1f}), BUC cut subsets (1,2) and (2,3) "
+            f"({v3['buc_cut12'][0]:,.1f} / {v3['buc_cut12'][1]:,.1f} and {v3['buc_cut23'][0]:,.1f} / "
+            f"{v3['buc_cut23'][1]:,.1f}), trimmed/Huber BUC ({v3['buc_trim2'][0]:,.1f} / {v3['buc_trim2'][1]:,.1f}), "
+            f"and Gauss-Hermite Correlated-Random-Effects Ordered Logit ({v3['cre_re_logit'][0]:,.1f} / "
+            f"{v3['cre_re_logit'][1]:,.1f}), Ordered Probit ({v3['cre_re_probit'][0]:,.1f} / "
+            f"{v3['cre_re_probit'][1]:,.1f}), and Quadratic CRE-RE Logit ({v3['cre_re_quad'][0]:,.1f} / "
+            f"{v3['cre_re_quad'][1]:,.1f}) all land inside the bay-burden bands and certify HOLD_BASELINE."
         ),
         (
             f"4. Alternative confidence interval propagation formulas: linear Delta-method 95 percent interval "
@@ -424,44 +439,42 @@ def write_submission(task_dir):
         "",
         "Tempting wrong approaches:",
         (
-            f"1. Standard careful panel and non-spatial regressions after clean ETL conformation: Dynamic "
-            f"Within-FE OLS ({sc['s1_twfe'][0]:,.1f} / {sc['s1_twfe'][1]:,.1f} MWh/yr, dropping the interval "
-            f"alone to [{sc['combine_s1_lost']['LCB_95']:,.1f}, {sc['combine_s1_lost']['UCB_95']:,.1f}] "
-            f"RELEASE_STANDBY), additive TWFE plus County x Month FE ({sc['s2_twfe_ctym'][0]:.3f} / "
-            f"{sc['s2_twfe_ctym'][1]:.3f}, pushing the interval alone to "
-            f"[{sc['combine_s2_lost']['LCB_95']:,.1f}, {sc['combine_s2_lost']['UCB_95']:,.1f}] MANDATE_EXPANSION), "
-            f"and non-spatial Bus-FE OLS ({sc['s3_nonspatial'][0]:.3f} / {sc['s3_nonspatial'][1]:,.1f} MWh/yr, "
-            f"dropping the interval alone to [{sc['combine_s3_lost']['LCB_95']:,.1f}, "
-            f"{sc['combine_s3_lost']['UCB_95']:,.1f}] RELEASE_STANDBY) or pure SEM ({sc['s3_sem_mle'][0]:.3f} / "
-            f"{sc['s3_sem_mle'][1]:,.1f} MWh/yr, RELEASE_STANDBY); combined the three standard routes certify "
-            f"RELEASE_STANDBY at [{sc['combine_rigorous']['LCB_95']:,.1f}, {sc['combine_rigorous']['UCB_95']:,.1f}] "
-            f"MWh/yr. Ruled out by Directive `BTO-REL-2028-09` Section 3 empirical reconciliation, lagged-weather "
-            f"moment orthogonality (|z| = {sd['s1_z_twfe']:.2f} vs {sd['s1_z_golden']:.2f}), cross-substation "
-            f"residual spectrum (SV1 = {sd['s2_sv_twfe_top4'][0]:.1f} vs bulk edge {sd['s2_mp_edge']:.1f}, "
-            f"Pesaran LM = {sd['s2_pesaran_lm_twfe']:,.1f}), and Anselin Robust LM-Lag ({sd['s3_rlm_lag']:,.1f}, "
-            f"WX spillover |t| = {sd['s3_t_wx_ns']:.1f})."
+            f"1. Standard careful panel and pooled ordered-response regressions after clean ETL conformation: Dynamic "
+            f"Within-FE OLS ({sc['s1_twfe'][0]:,.1f} / {sc['s1_twfe'][1]:,.1f} MWh/yr, dropping the interval alone to "
+            f"[{sc['combine_s1_lost']['LCB_95']:,.1f}, {sc['combine_s1_lost']['UCB_95']:,.1f}] RELEASE_STANDBY), "
+            f"additive TWFE plus County x Month FE ({sc['s2_twfe_ctym'][0]:.3f} / {sc['s2_twfe_ctym'][1]:.3f}, "
+            f"pushing the interval alone to [{sc['combine_s2_lost']['LCB_95']:,.1f}, "
+            f"{sc['combine_s2_lost']['UCB_95']:,.1f}] MANDATE_EXPANSION), and Pooled Ordered Logit "
+            f"({sc['s3_pooled'][0]:,.1f} / {sc['s3_pooled'][1]:,.1f} MWh/yr, dropping the interval alone to "
+            f"[{sc['combine_s3_lost']['LCB_95']:,.1f}, {sc['combine_s3_lost']['UCB_95']:,.1f}] RELEASE_STANDBY), "
+            f"Plain RE Ordered Logit ({sc['s3_re_ologit'][2]:,.1f} MWh/yr, RELEASE_STANDBY), Pooled Mundlak Ordered "
+            f"Logit ({sc['s3_mundlak_pool'][2]:,.1f} MWh/yr, RELEASE_STANDBY), or Linear/Quadratic FE OLS on tier MWh "
+            f"({sc['s3_lin_fe'][2]:,.1f} / {sc['s3_quad_fe'][2]:,.1f} MWh/yr, RELEASE_STANDBY); combined the three "
+            f"standard routes certify RELEASE_STANDBY at [{sc['combine_rigorous']['LCB_95']:,.1f}, "
+            f"{sc['combine_rigorous']['UCB_95']:,.1f}] MWh/yr. Ruled out by lagged-weather moment orthogonality "
+            f"(|z| = {sd['s1_z_twfe']:.2f} vs {sd['s1_z_golden']:.2f}), cross-substation residual spectrum "
+            f"(SV1 = {sd['s2_sv_twfe_top4'][0]:.1f} vs bulk edge {sd['s2_mp_edge']:.1f}, Pesaran LM = "
+            f"{sd['s2_pesaran_lm_twfe']:,.1f}), Mundlak Wald |z| = {sd['s3_z_mundlak']:.1f}, and LR_RE_var = "
+            f"{sd['s3_lr_re_line']:,.1f} / {sd['s3_lr_re_xfmr']:,.1f}."
         ),
         (
-            f"2. Single-channel structural shortcuts and under-specified factor models: First-Differenced OLS "
-            f"({sc['s1_fd_ols'][0]:,.1f} / {sc['s1_fd_ols'][1]:,.1f} MWh/yr, RELEASE_STANDBY at "
-            f"[{sc['combine_of_s1']['LCB_95']:,.1f}, {sc['combine_of_s1']['UCB_95']:,.1f}]) or freezing-rain-hours "
-            f"DL-OLS ({sc['s1_frz_dl'][0]:,.1f} / {sc['s1_frz_dl'][1]:,.1f} MWh/yr, RELEASE_STANDBY at "
-            f"[{sc['combine_frz_dl']['LCB_95']:,.1f}, {sc['combine_frz_dl']['UCB_95']:,.1f}]); Rank-1/Rank-2 "
-            f"interactive factor models ({sc['s2_rank1'][0]:.3f} / {sc['s2_rank1'][1]:.3f} and "
-            f"{sc['s2_rank2'][0]:.3f} / {sc['s2_rank2'][1]:.3f}, MANDATE_EXPANSION at "
-            f"[{sc['combine_of_s2']['LCB_95']:,.1f}, {sc['combine_of_s2']['UCB_95']:,.1f}]), 1-PC X-purging "
-            f"({sc['s2_fwl_pc1'][0]:.3f} / {sc['s2_fwl_pc1'][1]:.3f}), or Pesaran CCEP ({sd['s2_ccep_global'][0]:.3f} "
-            f"/ {sd['s2_ccep_global'][1]:.3f}, MANDATE_EXPANSION at [{sc['combine_ccep_global']['LCB_95']:,.1f}, "
-            f"{sc['combine_ccep_global']['UCB_95']:,.1f}]); and Plain Concentrated SAR-MLE imposing lambda = 0 "
-            f"({sc['s3_plain_sar'][0]:.3f} / {sc['s3_plain_sar'][1]:,.1f} MWh/yr, MANDATE_EXPANSION at "
-            f"[{sc['combine_of_s3']['LCB_95']:,.1f}, {sc['combine_of_s3']['UCB_95']:,.1f}]) or 1-hop SDM-MLE "
-            f"({sc['s3_sdm_mle'][0]:.3f} / {sc['s3_sdm_mle'][1]:,.1f} MWh/yr, MANDATE_EXPANSION at "
-            f"[{sc['combine_sdm_s3']['LCB_95']:,.1f}, {sc['combine_sdm_s3']['UCB_95']:,.1f}]). Ruled out by "
-            f"Bai-Ng IC_p2(2) = {sd['s2_ic_p2']['2']:.3f} vs IC_p2(3) = {sd['s2_ic_p2']['3']:.3f} (Rank-2 residual "
-            f"SV1 = {sd['s2_sv_rank2_top3'][0]:.1f} vs bulk edge {sd['s2_mp_edge']:.1f}) and Plain SAR residual "
-            f"spatial correlation corr(e, We) = {sd['s3_moran_sar']:.4f} (LM-Error given SAR = "
-            f"{sd['s3_lm_err_given_sar']:,.1f}, 2-hop W^2 X |z| = {sd['s3_z_sar']:.2f} vs SAC "
-            f"corr(e, We) = {sd['s3_moran_sac']:.4f})."
+            f"2. Partial structural repairs and unconditional fixed-effects MLE: First-Differenced OLS "
+            f"({sc['s1_fd_ols'][0]:,.1f} / {sc['s1_fd_ols'][1]:,.1f} MWh/yr, RELEASE_STANDBY), static entity-FE with "
+            f"AR(1) errors (violating Sargan-Hendry COMFAC |z| = {sd['s1_comfac_z'][0]:.2f} / "
+            f"{sd['s1_comfac_z'][1]:.2f}), or freezing-rain-hours DL-OLS ({sc['s1_frz_dl'][0]:,.1f} / "
+            f"{sc['s1_frz_dl'][1]:,.1f} MWh/yr, RELEASE_STANDBY); Rank-1/Rank-2 interactive factor models "
+            f"({sc['s2_rank1'][0]:.3f} / {sc['s2_rank1'][1]:.3f} and {sc['s2_rank2'][0]:.3f} / "
+            f"{sc['s2_rank2'][1]:.3f}, MANDATE_EXPANSION at [{sc['combine_of_s2']['LCB_95']:,.1f}, "
+            f"{sc['combine_of_s2']['UCB_95']:,.1f}]), 1-PC X-purging ({sc['s2_fwl_pc1'][0]:.3f} / "
+            f"{sc['s2_fwl_pc1'][1]:.3f}), or Pesaran CCEP ({sd['s2_ccep_global'][0]:.3f} / "
+            f"{sd['s2_ccep_global'][1]:.3f}, MANDATE_EXPANSION); and Unconditional Fixed-Effects Ordered Logit MLE "
+            f"({sc['s3_uc_fe_logit'][0]:,.1f} / {sc['s3_uc_fe_logit'][1]:,.1f} MWh/yr, MANDATE_EXPANSION at "
+            f"[{sc['combine_of_s3']['LCB_95']:,.1f}, {sc['combine_of_s3']['UCB_95']:,.1f}]) or Unconditional FE "
+            f"Ordered Probit MLE ({sc['s3_uc_fe_probit'][0]:,.1f} / {sc['s3_uc_fe_probit'][1]:,.1f} MWh/yr, "
+            f"MANDATE_EXPANSION at [{sc['combine_uc_probit_s3']['LCB_95']:,.1f}, "
+            f"{sc['combine_uc_probit_s3']['UCB_95']:,.1f}]). Ruled out by Bai-Ng IC_p2(2) = {sd['s2_ic_p2']['2']:.3f} "
+            f"vs IC_p2(3) = {sd['s2_ic_p2']['3']:.3f} and the T = 2 vs T = 3 Neyman-Scott drift test (UC-FE slope "
+            f"shifts by |z| = {sd['s3_drift_uc_z']:.2f} vs BUC invariance |z| = {sd['s3_drift_buc_z']:.2f})."
         ),
         "",
     ]
@@ -478,7 +491,7 @@ def write_metadata(task_dir):
     """Write task22/metadata.json outside target/ (provenance, as_of, distractors; zero graded figures/methods)."""
     meta = {
         "task": "task22",
-        "architecture": 15,
+        "architecture": 16,
         "organisation": "Baltijos Tinklo Operavimas AB",
         "geography": "Lithuania (8 counties)",
         "currency": "EUR",
@@ -500,19 +513,25 @@ def write_metadata(task_dir):
             "1,450",
             "2,250",
             "6,000.0",
-            "430.0",
             "2.00",
             "1.80",
             "0.55",
             "0.45",
+            "9.5",
+            "9.0",
+            "125",
+            "107",
+            "0.5",
+            "2.5",
+            "12.0",
             "95",
         ],
         "field_terms": [
-            "110 kV meshed transmission bus",
+            "110 kV transmission protection bay",
             "110/10 kV primary substation",
             "10 kV overhead distribution feeder",
             "DER reverse power flow",
-            "tie-line electrical admittance share",
+            "contingency severity tier",
             "DMS-Legacy to GridPulse v4 cutover",
         ],
         "files": [
@@ -535,7 +554,7 @@ def write_metadata(task_dir):
                 "source": "Baltijos Tinklo Operavimas AB Enterprise Asset Registry (synthetic simulation)",
                 "pull_date": "2026-02-09",
                 "license": "Internal synthetic benchmark data (CC0-1.0)",
-                "how_made": "SQLite database of 10 kV feeders, 110/10 kV substations, 110 kV buses, and cutover log",
+                "how_made": "SQLite database of 10 kV feeders, 110/10 kV substations, 110 kV buses, 110 kV protection bays, and cutover log",
             },
             {
                 "filename": "feeder_annual_outages_2021_2025.csv",
@@ -566,25 +585,25 @@ def write_metadata(task_dir):
                 "how_made": "Append-only JSON lines journal of monthly substation DER export indices and settlements",
             },
             {
-                "filename": "grid_110kv_bus_contingency_2021_2025.csv",
-                "source": "Baltijos Tinklo Operavimas AB 110 kV EMS Historian (synthetic simulation)",
+                "filename": "grid_110kv_bay_contingencies_2023_2025.csv",
+                "source": "Baltijos Tinklo Operavimas AB 110 kV Protection Historian (synthetic simulation)",
                 "pull_date": "2026-02-26",
                 "license": "Internal synthetic benchmark data (CC0-1.0)",
-                "how_made": "Peak-stress 110 kV bus annualized contingency ENS, bus peak load, and local wind archive",
+                "how_made": "Winter peak-stress 110 kV protection-bay load, ice-load index, and contingency severity tier archive across 2023-2025",
             },
             {
-                "filename": "grid_110kv_intertie_topology.xml",
-                "source": "Baltijos Tinklo Operavimas AB Network Topology Model (synthetic simulation)",
+                "filename": "grid_110kv_bay_protection_register.xml",
+                "source": "Baltijos Tinklo Operavimas AB EMS Protection Engineering Register (synthetic simulation)",
                 "pull_date": "2026-02-12",
                 "license": "Internal synthetic benchmark data (CC0-1.0)",
-                "how_made": "XML physical tie-line register carrying bus pairs, lengths, reactances, and admittances",
+                "how_made": "XML register of 8,000 protection-monitored 110 kV bays with parent bus, bay class, rating, and relay generation",
             },
             {
                 "filename": "bto_2028_adequacy_plan.xlsx",
                 "source": "Baltijos Tinklo Operavimas AB System Planning Department (synthetic filing workbook)",
                 "pull_date": "2026-06-04",
                 "license": "Internal synthetic benchmark data (CC0-1.0)",
-                "how_made": "4-sheet FY2028 bus load additions, DER targets, carryover reference, and statutory deadband",
+                "how_made": "4-sheet FY2028 transmission bay expansion plan, DER targets, carryover reference, and statutory deadband",
             },
             {
                 "filename": "nordbalt_hvdc_market_flows_2022_2025.json",

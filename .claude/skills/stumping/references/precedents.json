@@ -3288,6 +3288,22 @@
       "move": "multi-environment anti-causal OOD shift where 3 downstream environment-varying telemetry channels dominate pooled 5-fold CV (R2 0.945, AUC 0.985, ECE 0.0049) and LOHO RMSE by 4.12x while matching 1D target marginals, yet break cross-hub conditional invariance (F=2993/2003/1550) and unlabelled target joint correlation (0.38x-0.45x collapse, t=23.9-27.5); a 1h 20m frontier run kept all 12 channels in Poly2 Ridge/Logit, explicitly dismissed LOHO site probability drift as a caveat, collapsed p_surge by -9.1 to -14.1 pp (13.98/12.88/12.30% vs 28.06/21.94/22.11%), and flipped the governing release call from Deploy Cold-Chain to Deploy All 3",
       "source": "task6/runs/run1.md (arch 20 platform response 1, 1h 20m, pasted 2026-12-13)",
       "quote": "LOHO classifier probabilities were less site-stable (Alkmaar predicted 0.082683 vs observed 0.116625; Arnhem predicted 0.182079 vs observed 0.142125), so I treat surge transfer as the main site-shift caveat, while random-CV calibration is strong: OOF decile weighted ECE 0.004907"
+    },
+    {
+      "id": "R216",
+      "kind": "reflex",
+      "class": "uncertainty",
+      "move": "unprompted concentrated two-way FE exact-Jacobian Gaussian SARAR/SAC MLE (Y = rho W Y + beta Load + gamma Storm + bus FE + snapshot FE + u, u = lam W u + eps) after spotting ~0.19 residual tie correlation in pure SAR (rho ~ 0.800), rejecting SDM, and recovering rho = 0.6371, lam = 0.5333, M_net = 2.7553 (band 2.684-2.856) and T_2028 = 703.63 MWh/yr (band 689.3-733.4), 2/2 in band; retires textbook W-matrix spatial-lag vs spatial-error SARAR/SAC separation",
+      "source": "task22/runs/arch15_run1.md (arch 15 platform response 1, saved 2026-12-13)",
+      "quote": "A pure spatial-lag model gives rho about 0.800 but leaves strong residual spatial correlation (residual tie correlation about 0.19)... The chosen model is SARAR, Y_it = rho W_i.Y_t + beta Load_it + gamma StormWind_it + mu_i + delta_t + u_it with u = lambda W u + eps, concentrated maximum likelihood after two-way demeaning... rho = 0.637065 +/- 0.006463, lambda = 0.533255 +/- 0.009937, beta = 0.593890 +/- 0.004496... M_Net = 2.755313, T_2028 = 703.628467."
+    },
+    {
+      "id": "L153",
+      "kind": "loss",
+      "class": "method shortcut",
+      "move": "fitting static entity-FE regression omitting lagged outcomes and year FE followed by uncentered AR(1)+s25 covariance MLE on a short T=5 dynamic panel instead of Arellano-Bond GMM/LSDVC, violating the Sargan-Hendry common-factor restriction (z = 19.58 / 18.16, p < 1e-70), biasing weather slope down 26% and inflating persistence d upward by +0.12 (4,120.4 / 2,607.8 vs 3,105.4 / 2,285.1 MWh/yr, 0/2 in band)",
+      "source": "task22/runs/arch15_run1.md (arch 15 platform response 1, saved 2026-12-13; Holistic Audit v6 passed 5/5, 0.35)",
+      "quote": "C_coast = 4,120.380480 +/- 311.169082 MWh/yr... C_forest = 2,607.762005 +/- 217.258893 MWh/yr."
     }
   ]
 }

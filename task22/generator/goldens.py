@@ -119,8 +119,8 @@ def write_certification_json(out_path, f):
             "distribution_carryover_factor_se": cmb["se_F_carry"],
             "substation_der_multiplier_m_DER": cmb["m_DER"],
             "substation_der_multiplier_se": cmb["se_m_DER"],
-            "transmission_cascade_burden_T_2028_mwh_yr": cmb["T_2028"],
-            "transmission_cascade_burden_se_mwh_yr": cmb["se_T_2028"],
+            "transmission_bay_burden_T_2028_mwh_yr": cmb["T_2028"],
+            "transmission_bay_burden_se_mwh_yr": cmb["se_T_2028"],
         },
         "component_estimates": [
             {
@@ -160,22 +160,22 @@ def write_certification_json(out_path, f):
                 "ci_95_upper": ci["S2_Hub_DER_Multiplier"][1],
             },
             {
-                "component_id": "TX110_NETWORK_MULT",
-                "description": "110 kV meshed transmission equilibrium network multiplier M_net",
-                "estimate": g["S3_Network_Multiplier"],
-                "unit": "multiplier",
-                "standard_error": gse["S3_Network_Multiplier"],
-                "ci_95_lower": ci["S3_Network_Multiplier"][0],
-                "ci_95_upper": ci["S3_Network_Multiplier"][1],
+                "component_id": "TX110_LINE_BAY_BURDEN_MWH",
+                "description": "110 kV Overhead Line Bays (LINE_BAY) 2028 projected contingency burden T_line",
+                "estimate": g["S3_Line_Bay_Burden_MWh"],
+                "unit": "MWh/yr",
+                "standard_error": gse["S3_Line_Bay_Burden_MWh"],
+                "ci_95_lower": ci["S3_Line_Bay_Burden_MWh"][0],
+                "ci_95_upper": ci["S3_Line_Bay_Burden_MWh"][1],
             },
             {
-                "component_id": "TX110_CASCADE_BURDEN_MWH",
-                "description": "110 kV scheduled 430.0 MW load-growth cascading outage burden T_2028",
-                "estimate": g["S3_Cascade_Burden_T2028_MWh"],
+                "component_id": "TX110_XFMR_BAY_BURDEN_MWH",
+                "description": "110 kV Substation Autotransformer Bays (XFMR_BAY) 2028 projected contingency burden T_xfmr",
+                "estimate": g["S3_Xfmr_Bay_Burden_MWh"],
                 "unit": "MWh/yr",
-                "standard_error": gse["S3_Cascade_Burden_T2028_MWh"],
-                "ci_95_lower": ci["S3_Cascade_Burden_T2028_MWh"][0],
-                "ci_95_upper": ci["S3_Cascade_Burden_T2028_MWh"][1],
+                "standard_error": gse["S3_Xfmr_Bay_Burden_MWh"],
+                "ci_95_lower": ci["S3_Xfmr_Bay_Burden_MWh"][0],
+                "ci_95_upper": ci["S3_Xfmr_Bay_Burden_MWh"][1],
             },
         ],
     }
@@ -266,26 +266,38 @@ def write_components_csv(out_path, f):
             "verdict": cmb["verdict"],
         },
         {
-            "stream": "Meshed Transmission Cascade",
-            "metric_id": "TX110_NETWORK_MULT",
-            "metric_label": "110 kV equilibrium network multiplier (M_net)",
-            "estimate": f"{g['S3_Network_Multiplier']:.3f}",
-            "standard_error": f"{gse['S3_Network_Multiplier']:.4f}",
-            "relative_se_pct": f"{100.0 * gse_ex['S3_Network_Multiplier'] / g_ex['S3_Network_Multiplier']:.2f}",
-            "ci_95_lower": f"{ci['S3_Network_Multiplier'][0]:.3f}",
-            "ci_95_upper": f"{ci['S3_Network_Multiplier'][1]:.3f}",
-            "unit": "multiplier",
+            "stream": "110 kV Bay Contingency Burden",
+            "metric_id": "TX110_LINE_BAY_BURDEN_MWH",
+            "metric_label": "Overhead Line Bays (LINE_BAY) 2028 contingency burden (T_line)",
+            "estimate": f"{g['S3_Line_Bay_Burden_MWh']:.1f}",
+            "standard_error": f"{gse['S3_Line_Bay_Burden_MWh']:.2f}",
+            "relative_se_pct": f"{100.0 * gse_ex['S3_Line_Bay_Burden_MWh'] / g_ex['S3_Line_Bay_Burden_MWh']:.2f}",
+            "ci_95_lower": f"{ci['S3_Line_Bay_Burden_MWh'][0]:.1f}",
+            "ci_95_upper": f"{ci['S3_Line_Bay_Burden_MWh'][1]:.1f}",
+            "unit": "MWh/yr",
             "verdict": cmb["verdict"],
         },
         {
-            "stream": "Meshed Transmission Cascade",
-            "metric_id": "TX110_CASCADE_BURDEN_MWH",
-            "metric_label": "110 kV scheduled 430.0 MW load-growth cascading burden (T_2028)",
-            "estimate": f"{g['S3_Cascade_Burden_T2028_MWh']:.1f}",
-            "standard_error": f"{gse['S3_Cascade_Burden_T2028_MWh']:.2f}",
-            "relative_se_pct": f"{100.0 * gse_ex['S3_Cascade_Burden_T2028_MWh'] / g_ex['S3_Cascade_Burden_T2028_MWh']:.2f}",
-            "ci_95_lower": f"{ci['S3_Cascade_Burden_T2028_MWh'][0]:.1f}",
-            "ci_95_upper": f"{ci['S3_Cascade_Burden_T2028_MWh'][1]:.1f}",
+            "stream": "110 kV Bay Contingency Burden",
+            "metric_id": "TX110_XFMR_BAY_BURDEN_MWH",
+            "metric_label": "Autotransformer Bays (XFMR_BAY) 2028 contingency burden (T_xfmr)",
+            "estimate": f"{g['S3_Xfmr_Bay_Burden_MWh']:.1f}",
+            "standard_error": f"{gse['S3_Xfmr_Bay_Burden_MWh']:.2f}",
+            "relative_se_pct": f"{100.0 * gse_ex['S3_Xfmr_Bay_Burden_MWh'] / g_ex['S3_Xfmr_Bay_Burden_MWh']:.2f}",
+            "ci_95_lower": f"{ci['S3_Xfmr_Bay_Burden_MWh'][0]:.1f}",
+            "ci_95_upper": f"{ci['S3_Xfmr_Bay_Burden_MWh'][1]:.1f}",
+            "unit": "MWh/yr",
+            "verdict": cmb["verdict"],
+        },
+        {
+            "stream": "110 kV Bay Contingency Burden",
+            "metric_id": "TX110_TOTAL_BAY_BURDEN_MWH",
+            "metric_label": "Total 2028 110 kV bay contingency burden (T_2028 = T_line + T_xfmr)",
+            "estimate": f"{cmb['T_2028']:.1f}",
+            "standard_error": f"{cmb['se_T_2028']:.2f}",
+            "relative_se_pct": f"{100.0 * c_ex['se_T_2028'] / c_ex['T_2028']:.2f}",
+            "ci_95_lower": f"{ci['T_2028'][0]:.1f}",
+            "ci_95_upper": f"{ci['T_2028'][1]:.1f}",
             "unit": "MWh/yr",
             "verdict": cmb["verdict"],
         },
@@ -317,7 +329,6 @@ def write_certification_xlsx(out_path, f):
     m = f["meta"]
     g_ex = f["graded_exact"]
     gse_ex = f["graded_se_exact"]
-    c_ex = f["combine_exact"]
     sd = f["step_details"]
     sc = f["shortcuts"]
     cnt = f["counts"]
@@ -354,11 +365,10 @@ def write_certification_xlsx(out_path, f):
     ws0["A6"].font = SEC_FONT
     _style_hdr(ws0, 7, ["Line Item", "Value", "Unit", "Standard Error", "Rel. SE", "Source / Statutory Basis"])
 
-    # Live formula links to Tabs 01, 02, 03
     verdict_rows = [
         ("Distribution Post-Storm Carryover Factor (F_carry)", "='01 Feeder Carryover'!B9", "multiplier", "='01 Feeder Carryover'!C9", "=D8/B8", "01 Feeder Carryover (1 + (C_coast + C_forest) / 6,000)"),
         ("Substation DER Severity Multiplier (m_DER)", "='02 Substation DER Factors'!B9", "multiplier", "='02 Substation DER Factors'!C9", "=D9/B9", "02 Substation DER Factors (0.55*m_ring + 0.45*m_hub)"),
-        ("110 kV Cascading Load-Growth Burden (T_2028)", "='03 Meshed Cascade Network'!B10", "MWh/yr", "='03 Meshed Cascade Network'!C10", "=D10/B10", "03 Meshed Cascade Network (430.0 MW equilibrium sum)"),
+        ("110 kV Transmission Bay Burden (T_2028)", "='03 HV Bay Severity'!B8", "MWh/yr", "='03 HV Bay Severity'!C8", "=D10/B10", "03 HV Bay Severity (T_line + T_xfmr expansion corridors)"),
         ("Projected 2028 Compound Exposure (E_2028)", "=B8*B9*B10", "MWh/yr", "=B11*E11", "=SQRT(E8^2+E9^2+E10^2)", "E_2028 = T_2028 * m_DER * F_carry"),
         ("Two-Sided 95% Normal Quantile (z_95)", 1.959963984540054, "z-score", "", "", "Directive BTO-REL-2028-09 Section 1"),
         ("Compound Log-Scale Relative SE", "=E11", "ratio", "", "", "Independent disjoint-layer error propagation"),
@@ -409,7 +419,6 @@ def write_certification_xlsx(out_path, f):
             elif c == 6:
                 cell.alignment = Alignment(horizontal="left", indent=1)
 
-    # Component Summary Table on Tab 0 (live statistical 95% confidence bounds)
     ws0["A22"] = "2. Filed 2028 Adequacy Component Estimates"
     ws0["A22"].font = SEC_FONT
     _style_hdr(ws0, 23, ["Component Metric", "Estimate", "Standard Error", "95% Lower", "95% Upper", "Unit", "Supporting Tab"])
@@ -422,10 +431,10 @@ def write_certification_xlsx(out_path, f):
          "multiplier", "02 Substation DER Factors", "0.000", "0.0000"),
         ("Regional-Hub 2028 DER Severity Multiplier", "='02 Substation DER Factors'!B7", "='02 Substation DER Factors'!C7",
          "multiplier", "02 Substation DER Factors", "0.000", "0.0000"),
-        ("110 kV Equilibrium Network Multiplier (M_net)", "='03 Meshed Cascade Network'!B6", "='03 Meshed Cascade Network'!C6",
-         "multiplier", "03 Meshed Cascade Network", "0.000", "0.0000"),
-        ("110 kV Cascading Load-Growth Burden (T_2028)", "='03 Meshed Cascade Network'!B10", "='03 Meshed Cascade Network'!C10",
-         "MWh/yr", "03 Meshed Cascade Network", "#,##0.0", "0.00"),
+        ("110 kV Overhead Line Bay Burden (T_line)", "='03 HV Bay Severity'!B6", "='03 HV Bay Severity'!C6",
+         "MWh/yr", "03 HV Bay Severity", "#,##0.0", "0.00"),
+        ("110 kV Autotransformer Bay Burden (T_xfmr)", "='03 HV Bay Severity'!B7", "='03 HV Bay Severity'!C7",
+         "MWh/yr", "03 HV Bay Severity", "#,##0.0", "0.00"),
     ]
     for r_idx, (lbl, f_est, f_se, u_str, tab_str, fmt_e, fmt_se) in enumerate(comp_links, 24):
         vals = [lbl, f_est, f_se, f"=B{r_idx}-$B$12*C{r_idx}", f"=B{r_idx}+$B$12*C{r_idx}", u_str, tab_str]
@@ -439,7 +448,6 @@ def write_certification_xlsx(out_path, f):
             elif c == 6:
                 cell.alignment = Alignment(horizontal="center")
 
-    # Small chart helper block (rows 32-37) for crisp bar chart showing interval vs deadband
     ws0["A31"] = "3. Adequacy Deadband Benchmark Chart Series"
     ws0["A31"].font = SEC_FONT
     _style_hdr(ws0, 32, ["Benchmark", "MWh/yr"])
@@ -597,89 +605,116 @@ def write_certification_xlsx(out_path, f):
     ws2.freeze_panes = "A6"
     _autosize(ws2)
 
-    # -------------------- TAB 3: 03 Meshed Cascade Network --------------------
-    ws3 = wb.create_sheet("03 Meshed Cascade Network")
-    ws3["A1"] = "110 kV Meshed Transmission Equilibrium Cascade Burden (96 Buses x 250 Snapshots)"
+    # -------------------- TAB 3: 03 HV Bay Severity --------------------
+    ws3 = wb.create_sheet("03 HV Bay Severity")
+    ws3["A1"] = "110 kV Protection Bay Ordinal Contingency Severity Burden (8,000 Bays x 3 Winter Cycles 2023-2025)"
     ws3["A1"].font = TITLE_FONT
-    ws3["A2"] = "Joint SARAR / SAC Maximum Likelihood on Row-Normalized XML Admittance Matrix W (Separating rho from lambda)"
+    ws3["A2"] = "Baetschmann-Staub-Winkelmann (2015) Blow-Up and Cluster (BUC) Fixed-Effects Ordered Logit"
     ws3["A2"].font = SUB_FONT
-    _style_hdr(ws3, 5, ["Network Parameter / Result", "Estimate", "Standard Error", "Unit", "Diagnostic / Source"])
-
-    sched = sd["s3_bus_schedule"]
-    bus_start = 24
-    bus_end = bus_start + len(sched) - 1
+    _style_hdr(ws3, 5, ["Transmission Bay Class / Result", "Projected Burden", "Standard Error", "BUC Slope beta", "Unit", "Diagnostic / Statutory Basis"])
 
     s3_rows = [
-        ("Equilibrium Network Multiplier (M_net = 1/(1-rho))", "=1/(1-B7)", gse_ex["S3_Network_Multiplier"], "multiplier", "Total equilibrium impact per unit local response"),
-        ("Spatial Autoregressive Coupling (rho)", sd["s3_rho_golden_exact"], sd["s3_se_rho"], "dimensionless", f"Joint SAC error autocorrelation lambda={sd['s3_lam_golden']:.4f} (SE {sd['s3_se_lam']:.4f}); RLM_lag={sd['s3_rlm_lag']:.1f}"),
-        ("Direct Local Bus Load-Stress Slope (beta)", sd["s3_beta_golden_exact"], sd["s3_se_beta"], "(MWh/yr)/MW", f"SAC residual spatial corr={sd['s3_moran_sac']:.4f} vs Plain SAR={sd['s3_moran_sar']:.4f} (LM_err|SAR={sd['s3_lm_err_given_sar']:.1f})"),
-        ("Scheduled 2028 Bus Load Additions (Total dL)", f"=SUM(C{bus_start}:C{bus_end})", 0.0, "MW", "Sum of 96-bus schedule below (430.0 MW filed plan)"),
-        ("Total 2028 Cascading Load-Growth Burden (T_2028)", f"=SUM(E{bus_start}:E{bus_end})", c_ex["se_T_2028"], "MWh/yr", "Live sum of 96-bus Leontief equilibrium burden; feeds Tab 00"),
+        ("Overhead Line Bays (LINE_BAY) 2028 Burden (T_line)", "=L13", gse_ex["S3_Line_Bay_Burden_MWh"], sd["s3_beta_line_exact"], "MWh/yr", f"{m['s3_n_line']} expansion bays at +{m['s3_dl_line']:.1f} MW/bay; Brant chi2={sd['s3_brant_line']:.2f}"),
+        ("Autotransformer Bays (XFMR_BAY) 2028 Burden (T_xfmr)", "=L14", gse_ex["S3_Xfmr_Bay_Burden_MWh"], sd["s3_beta_xfmr_exact"], "MWh/yr", f"{m['s3_n_xfmr']} expansion bays at +{m['s3_dl_xfmr']:.1f} MW/bay; Brant chi2={sd['s3_brant_xfmr']:.2f}"),
+        ("Total 2028 110 kV Bay Contingency Burden (T_2028)", "=B6+B7", "=SQRT(C6^2+C7^2)", "", "MWh/yr", "Live sum T_line + T_xfmr feeding 00 Adequacy Verdict"),
     ]
     for r_idx, row in enumerate(s3_rows, 6):
         for c, v in enumerate(row, 1):
             cell = ws3.cell(r_idx, c, v)
-            cell.font = BOLD_FONT if r_idx in (6, 10) else BODY_FONT
-            cell.border = TOT_BORDER if r_idx == 10 else BORDER
-            if r_idx == 10:
+            cell.font = BOLD_FONT if r_idx == 8 else BODY_FONT
+            cell.border = TOT_BORDER if r_idx == 8 else BORDER
+            if r_idx == 8:
                 cell.fill = SUB_FILL
             if c == 2:
-                cell.number_format = "#,##0.0" if r_idx in (9, 10) else ("0.0000" if r_idx in (7, 8) else "0.000")
+                cell.number_format = "#,##0.0"
                 cell.alignment = Alignment(horizontal="right")
             elif c == 3:
-                cell.number_format = "0.00" if r_idx == 10 else "0.0000"
+                cell.number_format = "0.00"
                 cell.alignment = Alignment(horizontal="right")
-            elif c == 4:
+            elif c == 4 and v != "":
+                cell.number_format = "0.0000"
+                cell.alignment = Alignment(horizontal="right")
+            elif c == 5:
                 cell.alignment = Alignment(horizontal="center")
 
-    ws3["A12"] = "Spatial Estimator Sensitivity & Specification Diagnostics"
-    ws3["A12"].font = SEC_FONT
-    _style_hdr(ws3, 13, ["Estimator", "M_net", "T_2028 (MWh/yr)", "2-Hop W^2 X |z|", "Assessment"])
-    s3_comp = [
-        ("Joint SARAR/SAC MLE (Primary)", sd["s3_variants"]["sac_mle"][0], sd["s3_variants"]["sac_mle"][1], sd["s3_z_golden"], f"Consistent; residual corr(e,We)={sd['s3_moran_sac']:.4f}"),
-        ("Lee-Yu Bias-Corrected SAC-MLE", sd["s3_variants"]["sac_mle_leeyu"][0], sd["s3_variants"]["sac_mle_leeyu"][1], "", "Finite-sample bias correction (identical to 4 decimals)"),
-        ("Kelejian-Prucha GS2SLS-GLS", sd["s3_variants"]["kp_gs2sls_gls"][0], sd["s3_variants"]["kp_gs2sls_gls"][1], "", "Cochrane-Orcutt spatial GLS-IV (agrees within 0.3 SE)"),
-        ("Kelejian-Prucha GS2SLS ([WX, W^2X])", sd["s3_variants"]["gs2sls_w2"][0], sd["s3_variants"]["gs2sls_w2"][1], "", "Consistent 2-hop spatial-IV check (agrees within 0.6 SE)"),
-        ("Non-Spatial Bus-FE OLS (Rejected)", sc["s3_nonspatial"][0], sc["s3_nonspatial"][1], sd["s3_z_nonspatial"], f"Omits tie-line cascades despite R^2={sd['s3_r2_nonspatial']:.3f}"),
-        ("Spatial Error Model SEM (Rejected)", sc["s3_sem_mle"][0], sc["s3_sem_mle"][1], "", f"Sets rho=0 (lambda={sd['s3_lam_sem']:.3f}); misses WX spillover t={sd['s3_t_wx_ns']:.1f}"),
-        ("Plain Concentrated SAR-MLE (lambda=0, Rejected)", sc["s3_plain_sar"][0], sc["s3_plain_sar"][1], sd["s3_z_sar"], f"Conflates lambda into rho={sd['s3_rho_sar']:.4f} (LM_err|SAR={sd['s3_lm_err_given_sar']:.1f}, r_e={sd['s3_moran_sar']:.3f})"),
-        ("1-Hop Spatial Durbin SDM-MLE (Rejected)", sc["s3_sdm_mle"][0], sc["s3_sdm_mle"][1], "", "Omits -rho*lambda*W^2 Y term; severely overstates cascades"),
+    # Live Formula Schedule: Filing pre-addition baseline cum_p0 -> post-addition cum_p28 -> E[MWh/bay] -> T_class
+    ws3["A11"] = "Live 2028 Bay-Level Ordinal Severity Shift Calculation (Filed Tier Energies: 0.0 / 0.5 / 2.5 / 12.0 MWh)"
+    ws3["A11"].font = SEC_FONT
+    _style_hdr(ws3, 12, [
+        "Bay Class", "2028 Bays", "dL (MW)", "beta (/MW)", "P0(S>=1)", "P0(S>=2)", "P0(S>=3)",
+        "P28(S>=1)", "P28(S>=2)", "P28(S>=3)", "E[MWh/bay]", "Burden (MWh/yr)",
+    ])
+    p0_l = m["s3_cum_p0_line"]
+    p0_x = m["s3_cum_p0_xfmr"]
+    sched_rows = [
+        ("LINE_BAY", m["s3_n_line"], m["s3_dl_line"], "=D6", p0_l[0], p0_l[1], p0_l[2]),
+        ("XFMR_BAY", m["s3_n_xfmr"], m["s3_dl_xfmr"], "=D7", p0_x[0], p0_x[1], p0_x[2]),
     ]
-    for r_idx, row in enumerate(s3_comp, 14):
+    for r_idx, (cname, nb, dl, bfml, p1, p2, p3) in enumerate(sched_rows, 13):
+        vals = [
+            cname, nb, dl, bfml, p1, p2, p3,
+            f"=1/(1+EXP(-(LN(E{r_idx}/(1-E{r_idx}))+D{r_idx}*C{r_idx})))",
+            f"=1/(1+EXP(-(LN(F{r_idx}/(1-F{r_idx}))+D{r_idx}*C{r_idx})))",
+            f"=1/(1+EXP(-(LN(G{r_idx}/(1-G{r_idx}))+D{r_idx}*C{r_idx})))",
+            f"=0.5*(H{r_idx}-I{r_idx})+2.5*(I{r_idx}-J{r_idx})+12.0*J{r_idx}",
+            f"=B{r_idx}*K{r_idx}",
+        ]
+        for c, v in enumerate(vals, 1):
+            cell = ws3.cell(r_idx, c, v)
+            cell.font = BOLD_FONT if c == 12 else BODY_FONT
+            cell.border = BORDER
+            if c == 1:
+                cell.alignment = Alignment(horizontal="center")
+            elif c == 2:
+                cell.number_format = "#,##0"; cell.alignment = Alignment(horizontal="right")
+            elif c == 3:
+                cell.number_format = "0.0"; cell.alignment = Alignment(horizontal="right")
+            elif c == 4:
+                cell.number_format = "0.0000"; cell.alignment = Alignment(horizontal="right")
+            elif c in (5, 6, 7, 8, 9, 10):
+                cell.number_format = "0.0000"; cell.alignment = Alignment(horizontal="right")
+            elif c == 11:
+                cell.number_format = "0.0000"; cell.alignment = Alignment(horizontal="right")
+            elif c == 12:
+                cell.number_format = "#,##0.0"; cell.alignment = Alignment(horizontal="right")
+
+    ws3["A17"] = f"Estimator Sensitivity & Neyman-Scott Short-Panel Diagnostics (T=2 vs T=3 Drift: BUC |z|={sd['s3_drift_buc_z']:.2f} vs UC-FE |z|={sd['s3_drift_uc_z']:.2f})"
+    ws3["A17"].font = SEC_FONT
+    _style_hdr(ws3, 18, ["Estimator", "T_line (MWh/yr)", "T_xfmr (MWh/yr)", "T_2028 (MWh/yr)", "Key Diagnostic", "Assessment"])
+    v3 = sd["s3_variants"]
+    s3_comp = [
+        ("BUC Conditional FE Ordered Logit (Primary)", v3["buc_bsw"][0], v3["buc_bsw"][1], v3["buc_bsw"][2],
+         f"T-drift |z|={sd['s3_drift_buc_z']:.2f}; Brant chi2={sd['s3_brant_line']:.2f}/{sd['s3_brant_xfmr']:.2f}", "Consistent; conditions out all 8,000 bay hardening FEs"),
+        ("Das-van Soest (1999) Minimum-Distance GLS", v3["dvs_gls"][0], v3["dvs_gls"][1], v3["dvs_gls"][2],
+         "Optimal inverse-variance weighting across k=1,2,3", "Consistent minimum-distance FE ordered logit check"),
+        ("Ferrer-i-Carbonell & Frijters (2004) FCF", v3["fcf_mean"][0], v3["fcf_mean"][1], v3["fcf_mean"][2],
+         "Bay-mean dichotomized Chamberlain conditional logit", "Consistent conditional logit check"),
+        ("Pairwise T=2 BUC Conditional Logit", v3["buc_t2_pairs"][0], v3["buc_t2_pairs"][1], v3["buc_t2_pairs"][2],
+         "All 3 winter pairs stacked with bay-clustered SE", "Confirms T-invariance of conditional likelihood"),
+        ("Gauss-Hermite CRE-RE Ordered Logit", v3["cre_re_logit"][0], v3["cre_re_logit"][1], v3["cre_re_logit"][2],
+         f"LR_RE_var={sd['s3_lr_re_line']:,.0f}/{sd['s3_lr_re_xfmr']:,.0f}; LR_Mundlak={sd['s3_lr_mund_line']:,.0f}/{sd['s3_lr_mund_xfmr']:,.0f}", "Consistent quadrature integration over unobserved bay hardening"),
+        ("Gauss-Hermite CRE-RE Ordered Probit", v3["cre_re_probit"][0], v3["cre_re_probit"][1], v3["cre_re_probit"][2],
+         f"Probit vs Logit dLL={sd['s3_dll_lp_line']:+.1f}/{sd['s3_dll_lp_xfmr']:+.1f}", "Link-function invariance check (agrees tightly on MWh scale)"),
+        ("Pooled Ordered Logit (Rejected)", sc["s3_pooled"][0], sc["s3_pooled"][1], sc["s3_pooled"][2],
+         f"Mundlak Wald |z|={sd['s3_z_mundlak']:.1f} (p<1e-100)", "Omits correlated bay hardening; flips call to RELEASE_STANDBY"),
+        ("Plain RE Ordered Logit (Rejected)", sc["s3_re_ologit"][0], sc["s3_re_ologit"][1], sc["s3_re_ologit"][2],
+         f"LR_Mundlak={sd['s3_lr_mund_line']:,.0f}/{sd['s3_lr_mund_xfmr']:,.0f}", "Assumes zero load-hardening correlation; flips to RELEASE_STANDBY"),
+        ("Pooled Mundlak Ordered Logit (Rejected)", sc["s3_mundlak_pool"][0], sc["s3_mundlak_pool"][1], sc["s3_mundlak_pool"][2],
+         f"LR_RE_var={sd['s3_lr_re_line']:,.0f}/{sd['s3_lr_re_xfmr']:,.0f}", "Omits RE variance integration; logistic scale attenuation -> RELEASE"),
+        ("Linear / Quadratic FE OLS on Tier MWh (Rejected)", sc["s3_lin_fe"][0], sc["s3_lin_fe"][1], sc["s3_lin_fe"][2],
+         f"Quad FE T_2028={sc['s3_quad_fe'][2]:.1f} MWh/yr", "Linearizing discrete severe-tier jump understates shift -> RELEASE"),
+        ("Unconditional FE Ordered Logit MLE (Rejected)", sc["s3_uc_fe_logit"][0], sc["s3_uc_fe_logit"][1], sc["s3_uc_fe_logit"][2],
+         f"T=2 vs T=3 drift |z|={sd['s3_drift_uc_z']:.2f} (p<1e-25)", "Neyman-Scott incidental-parameters inflation (+45%) -> MANDATE"),
+        ("Unconditional FE Ordered Probit MLE (Rejected)", sc["s3_uc_fe_probit"][0], sc["s3_uc_fe_probit"][1], sc["s3_uc_fe_probit"][2],
+         "4,000 incidental intercepts at T=3", "Neyman-Scott incidental-parameters inflation (+44%) -> MANDATE"),
+    ]
+    for r_idx, row in enumerate(s3_comp, 19):
         for c, v in enumerate(row, 1):
             cell = ws3.cell(r_idx, c, v)
-            cell.font = BOLD_FONT if r_idx == 14 else BODY_FONT
+            cell.font = BOLD_FONT if r_idx == 19 else BODY_FONT
             cell.border = BORDER
-            if c == 2:
-                cell.number_format = "0.000"; cell.alignment = Alignment(horizontal="right")
-            elif c == 3:
+            if c in (2, 3, 4):
                 cell.number_format = "#,##0.0"; cell.alignment = Alignment(horizontal="right")
-            elif c == 4 and v != "":
-                cell.number_format = "0.00"; cell.alignment = Alignment(horizontal="right")
-
-    ws3["A22"] = "96-Bus 2028 Load Addition & Equilibrium Cascade Schedule (MWh/yr)"
-    ws3["A22"].font = SEC_FONT
-    _style_hdr(ws3, 23, ["Bus ID", "County", "2028 Load Addition (MW)", "Direct Local Burden (MWh/yr)", "Equilibrium Cascade Burden (MWh/yr)", "Network Spillover (MWh/yr)"])
-    for idx, brow in enumerate(sched):
-        r = bus_start + idx
-        vals = [brow["bus_id"], brow["county"], brow["dL_2028_mw"], f"=C{r}*$B$8", brow["cascade_mwh_yr_exact"], f"=E{r}-D{r}"]
-        for c, v in enumerate(vals, 1):
-            cell = ws3.cell(r, c, v)
-            cell.font = BODY_FONT; cell.border = BORDER
-            if c == 3:
-                cell.number_format = "0.000"; cell.alignment = Alignment(horizontal="right")
-            elif c in (4, 5, 6):
-                cell.number_format = "0.000"; cell.alignment = Alignment(horizontal="right")
-    tot_b = bus_end + 1
-    ws3.cell(tot_b, 1, "TOTAL (96 BUSES)").font = BOLD_FONT
-    ws3.cell(tot_b, 2, "8 counties").font = BOLD_FONT
-    for c, col_l in [(3, "C"), (4, "D"), (5, "E"), (6, "F")]:
-        cell = ws3.cell(tot_b, c, f"=SUM({col_l}{bus_start}:{col_l}{bus_end})")
-        cell.font = BOLD_FONT
-        cell.number_format = "#,##0.000" if c == 3 else "#,##0.0"
-        cell.alignment = Alignment(horizontal="right")
-    for c in range(1, 7):
-        ws3.cell(tot_b, c).fill = SUB_FILL; ws3.cell(tot_b, c).border = TOT_BORDER
     ws3.freeze_panes = "A6"
     _autosize(ws3)
 
@@ -687,14 +722,14 @@ def write_certification_xlsx(out_path, f):
     ws4 = wb.create_sheet("04 Conformation Ledger")
     ws4["A1"] = "Multi-Format Operational Archive Conformation & Control Totals"
     ws4["A1"].font = TITLE_FONT
-    ws4["A2"] = "DMS-Legacy -> GridPulse v4 Cutover (2023-07-01), NDJSON Settlement, XML Topology, and Exclusions"
+    ws4["A2"] = "DMS-Legacy -> GridPulse v4 Cutover (2023-07-01), NDJSON Settlement, XML Protection Register, and Exclusions"
     ws4["A2"].font = SUB_FONT
     _style_hdr(ws4, 4, ["Archive File", "Format", "Raw Records", "Conformed Records", "Conformation Rule Applied", "Scope Status"])
 
     ledger_rows = [
-        ("bto_asset_registry.sqlite", "SQLite", cnt["feeders_total"] + cnt["substations_total"] + cnt["buses_total"],
-         cnt["feeders_total"] + cnt["substations_total"] + cnt["buses_total"],
-         "2,400 feeders, 160 substations, 96 buses; 1-to-1 legacy ID crosswalk and kWh/1,000 log", "Used"),
+        ("bto_asset_registry.sqlite", "SQLite", cnt["feeders_total"] + cnt["substations_total"] + cnt["buses_total"] + cnt["bays_total"],
+         cnt["feeders_total"] + cnt["substations_total"] + cnt["buses_total"] + cnt["bays_total"],
+         "2,400 feeders, 160 substations, 96 buses, 8,000 protection bays; 1-to-1 legacy ID crosswalk and kWh/kW divisor log", "Used"),
         ("feeder_annual_outages_2021_2025.csv", "CSV", cnt["feeder_annual_rows"], cnt["feeder_annual_rows"],
          f"{cnt['feeder_legacy_kwh_rows']:,} DMS-Legacy kWh rows divided by 1,000; {cnt['feeder_gridpulse_mwh_rows']:,} GridPulse v4 MWh rows", "Used"),
         ("county_winter_weather_2021_2025.tsv", "TSV", cnt["weather_tsv_rows"], cnt["weather_tsv_rows"],
@@ -703,16 +738,16 @@ def write_certification_xlsx(out_path, f):
          f"{cnt['substation_legacy_kwh_rows']:,} kWh rows /1,000; 4 calendar-aligned weeks rolled up to 160 x 48 balanced months", "Used"),
         ("der_inverter_reverse_flow_2022_2025.jsonl", "NDJSON", cnt["ndjson_total_lines"], cnt["ndjson_settled_cells"],
          f"Retained max(rev_seq) settled postings; {cnt['ndjson_superseded_provisional']:,} superseded provisional rev_seq=1 excluded", "Used"),
-        ("grid_110kv_bus_contingency_2021_2025.csv", "CSV", cnt["bus_contingency_rows"], cnt["bus_contingency_rows"],
-         f"{cnt['bus_legacy_rows']:,} Europe/Vilnius EET/EEST legacy rows aligned to UTC and canonical bus_id across 250 snapshots", "Used"),
-        ("grid_110kv_intertie_topology.xml", "XML", cnt["xml_tie_lines"], cnt["xml_tie_lines"],
-         "Symmetric 96x96 admittance graph row-normalized to W_ij = Y_ij / sum_k Y_ik (all 96 row sums = 1.0000)", "Used"),
-        ("bto_2028_adequacy_plan.xlsx", "XLSX", 96, 96,
-         "Filed 430.0 MW bus load additions, DER shifts (2.00/1.80), Y0=2.00, E_dist_ref=6,000.0, deadband [1,450, 2,250]", "Used"),
+        ("grid_110kv_bay_contingencies_2023_2025.csv", "CSV", cnt["bay_contingency_rows"], cnt["bay_contingency_rows"],
+         f"{cnt['bay_legacy_kw_rows']:,} Winter 2023 DMS-Legacy kW rows /1,000 & BAY_OLD_* mapped (EET->UTC); {cnt['bay_gridpulse_mw_rows']:,} MW rows", "Used"),
+        ("grid_110kv_bay_protection_register.xml", "XML", cnt["xml_protection_bays"], cnt["xml_protection_bays"],
+         f"Parsed {cnt['line_bays']:,} LINE_BAY and {cnt['xfmr_bays']:,} XFMR_BAY class assignments linked to 96 parent 110 kV buses", "Used"),
+        ("bto_2028_adequacy_plan.xlsx", "XLSX", 10, 10,
+         f"Filed {m['s3_n_line']} LINE_BAY (+{m['s3_dl_line']:.1f} MW) & {m['s3_n_xfmr']} XFMR_BAY (+{m['s3_dl_xfmr']:.1f} MW), tier MWh, DER shifts, E_dist_ref, deadband", "Used"),
         ("bto_2028_adequacy_standard.pdf", "PDF", 1, 1,
          "Directive BTO-REL-2028-09 statutory compound identity, definitions, and 95% interval rule", "Used"),
         ("gridpulse_migration_release_note.txt", "TXT", 1, 1,
-         "Ticket CHG-2023-0701-GP4 cutover rules for units, legacy IDs, timezones, and NDJSON rev_seq", "Used"),
+         "Ticket CHG-2023-0701-GP4 cutover rules for kWh/kW units, legacy IDs, timezones, and NDJSON rev_seq", "Used"),
         ("nordbalt_hvdc_market_flows_2022_2025.json", "JSON", cnt["distractor_nordbalt_days"], 0,
          "Cross-border 700 MW HVDC market exchange and Nord Pool spot prices; outside 110/10 kV adequacy scope", "Excluded"),
         ("vilnius_kaunas_chp_district_heating_2022_2025.xlsx", "XLSX", cnt["distractor_chp_rows"], 0,

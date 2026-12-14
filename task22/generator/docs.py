@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate governing documents and planning/distractor workbooks for task22 Architecture 15.
+"""Generate governing documents and planning/distractor workbooks for task22 Architecture 16.
 
 - bto_2028_adequacy_standard.pdf via LibreOffice Writer (officepdf.build, NEVER ReportLab)
   filing strictly the WHAT (zero method names, zero estimator hints, zero golden figures).
@@ -20,9 +20,11 @@ from reportlab.platypus import Paragraph, Spacer, Table
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 WRITERS = os.path.join(REPO, ".claude", "skills", "reduce-house-fixes", "scripts", "writers")
-if WRITERS not in sys.path:
-    sys.path.insert(0, WRITERS)
+for p in (HERE, WRITERS):
+    if p not in sys.path:
+        sys.path.insert(0, p)
 
+import core  # noqa: E402
 import officepdf  # noqa: E402
 import postprocess  # noqa: E402
 
@@ -41,7 +43,7 @@ TITLE_FONT = Font(name="Calibri", size=13, bold=True, color=NAVY)
 SUB_FONT = Font(name="Calibri", size=9.5, italic=True, color="4B5563")
 
 
-def _autosize(ws, min_w=11, max_w=42):
+def _autosize(ws, min_w=11, max_w=46):
     for col_idx in range(1, ws.max_column + 1):
         best = min_w
         for row_idx in range(1, min(ws.max_row + 1, 200)):
@@ -58,6 +60,11 @@ def write_standard_pdf(out_path):
     st_sub = ParagraphStyle("s", fontName="Helvetica-Oblique", fontSize=7.6, spaceBefore=0, spaceAfter=3.8)
     st_h = ParagraphStyle("h", fontName="Helvetica-Bold", fontSize=8.9, spaceBefore=4.2, spaceAfter=1.6)
     st_b = ParagraphStyle("b", fontName="Helvetica", fontSize=7.8, spaceBefore=0, spaceAfter=2.5)
+
+    n_line = core.S3_CFG["line"]["n_bays_2028"]
+    n_xfmr = core.S3_CFG["xfmr"]["n_bays_2028"]
+    dl_line = core.S3_CFG["line"]["dL_mw"]
+    dl_xfmr = core.S3_CFG["xfmr"]["dL_mw"]
 
     table_data = [
         ["Certification Verdict", "Two-Sided 95% Interval Condition (MWh/yr)", "Mandatory Operating Disposition"],
@@ -79,20 +86,20 @@ def write_standard_pdf(out_path):
         Paragraph(
             "Baltijos Tinklo Operavimas AB (BTO) submits one annual system-wide reliability adequacy certification for "
             "the 2028 planning year to the Lithuanian Ministry of Energy Adequacy Commission. The certification covers "
-            "all operated 110 kV transmission buses, 110/10 kV primary substations, and 10 kV overhead distribution "
-            "feeders across BTO's eight served counties using closed operational archives through 31 December 2025. "
-            "Bulk cross-border subsea electricity market exchanges and municipal thermal district-heating generation "
-            "sit outside 110/10 kV electric adequacy accounting and are excluded from the certification.",
+            "all operated 110 kV transmission protection bays, 110/10 kV primary substations, and 10 kV overhead "
+            "distribution feeders across BTO's eight served counties using closed operational archives through "
+            "31 December 2025. Bulk cross-border subsea electricity market exchanges and municipal thermal "
+            "district-heating generation sit outside 110/10 kV electric adequacy accounting and are excluded.",
             st_b,
         ),
         Paragraph(
             "Projected 2028 compound grid adequacy exposure E_2028 (in MWh/yr) is defined as the product of three "
             "physically disjoint reliability streams: E_2028 = T_2028 x m_DER x F_carry, where T_2028 (MWh/yr) is "
-            "the projected 2028 equilibrium 110 kV cascading load-growth outage burden, m_DER (dimensionless) is the "
-            "projected 2028 primary-substation distributed energy resource (DER) severity multiplier, and F_carry "
-            "(dimensionless) is the projected 2028 distribution post-storm carryover multiplier. Certification is "
-            "governed by the full two-sided 95 percent confidence interval [LCB_95, UCB_95] for E_2028 against the "
-            "statutory adequacy deadband of 1,450.0 to 2,250.0 MWh/yr:",
+            "the projected 2028 110 kV transmission bay contingency outage burden across scheduled load-growth "
+            "corridors, m_DER (dimensionless) is the projected 2028 primary-substation distributed energy resource "
+            "(DER) severity multiplier, and F_carry (dimensionless) is the projected 2028 distribution post-storm "
+            "carryover multiplier. Certification is governed by the full two-sided 95 percent confidence interval "
+            "[LCB_95, UCB_95] for E_2028 against the statutory adequacy deadband of 1,450.0 to 2,250.0 MWh/yr:",
             st_b,
         ),
         Spacer(1, 2),
@@ -125,23 +132,28 @@ def write_standard_pdf(out_path):
             st_b,
         ),
         Paragraph(
-            "<b>110 kV Equilibrium Cascading Load-Growth Burden (T_2028 and M_net).</b> Scheduled 2028 industrial, rail, and "
-            "district-electrification load additions totaling 430.0 MW across the 96 interconnected 110 kV buses "
-            "propagate fault-current stress through adjacent transmission ties. Physical electrical coupling between "
-            "connected buses i and j is defined by the row-normalized tie-line admittance share W_ij = Y_ij / sum_k Y_ik "
-            "constructed symmetrically from physical tie-line admittances (in Siemens) in the 110 kV network topology "
-            "register. Evaluating annualized bus contingency outage rates (MWh/yr) against bus peak load (MW) across "
-            "closed 2021-2025 peak-stress snapshots determines both the system-wide equilibrium network multiplier "
-            "M_net (total equilibrium bus outage response per unit of direct local bus response) and the total 2028 "
-            "cascading load-growth outage burden T_2028 (MWh/yr) induced by the filed 96-bus load-addition schedule, "
-            "isolating load-induced fault propagation across connected ties from shared corridor-wide operating disturbances.",
+            "<b>110 kV Transmission Bay Contingency Burden (T_line, T_xfmr, and T_2028).</b> Scheduled 2028 industrial, "
+            f"rail, and district-electrification connections add +{dl_line:.1f} MW per bay across {n_line} Overhead Line "
+            f"Bays (LINE_BAY) and +{dl_xfmr:.1f} MW per bay across {n_xfmr} Substation Autotransformer Bays (XFMR_BAY). "
+            "Closed winter peak-stress logs across 2023-2025 record each monitored bay's peak loading, local winter "
+            "ice-load index, and discrete contingency severity tier S in {0, 1, 2, 3} (0 = None, 1 = Transient "
+            "Auto-Reclose, 2 = Sustained Element Trip, 3 = Severe Busbar Lockout; Commission-filed tier energies 0.0, "
+            "0.5, 2.5, and 12.0 MWh/event). Because historically heavier-loaded corridors received unobserved bay-specific "
+            "insulation and dual-pilot relay hardening, each class's load-stress response measures the within-bay "
+            "contingency severity shift induced by adding load to an existing bay (holding fixed that bay's own baseline "
+            "hardening and local winter ice conditions). Each scheduled expansion bay enters 2028 at its class's filed "
+            "pre-addition cumulative tier profile P_0(S >= 1, 2, 3) in the 2028 adequacy plan (evaluated directly from "
+            "each bay's filed baseline profile without re-averaging across heterogeneous historical bays); applying the "
+            "within-bay load-stress response at the scheduled per-bay load addition yields post-addition tier "
+            "probabilities P_2028(S = k), projected class burden T_class = N_expansion_class x sum_k P_2028(S = k) x "
+            "E_tier[k] (in MWh/yr), and total transmission burden T_2028 = T_line + T_xfmr.",
             st_b,
         ),
         Paragraph("3. Archive Conformation, Empirical Reconciliation, and Uncertainty", st_h),
         Paragraph(
             "Operational archives spanning 2021-2025 cross the 1 July 2023 migration from DMS-Legacy to GridPulse v4. "
-            "All pre-migration records must be conformed to canonical asset identifiers, MWh energy scale, settled "
-            "monthly inverter export revisions, and unified UTC snapshot timestamps in accordance with BTO's OT "
+            "All pre-migration records must be conformed to canonical asset identifiers, MWh energy and MW power scales, "
+            "settled monthly inverter export revisions, and unified UTC timestamps in accordance with BTO's OT "
             "migration documentation before estimation. Each component estimate must reconcile empirically against "
             "the closed 2021-2025 operational archives, and estimation uncertainty across the three disjoint grid "
             "layers propagates independently into the two-sided 95 percent confidence interval [LCB_95, UCB_95].",
@@ -168,11 +180,11 @@ def write_standard_pdf(out_path):
         footer="Baltijos Tinklo Operavimas AB  |  Directive BTO-REL-2028-09  |  Effective 1 June 2026",
         created=dt.datetime(2026, 5, 18, 9, 42, 11, tzinfo=dt.timezone.utc),
         modified=dt.datetime(2026, 5, 18, 14, 15, 37, tzinfo=dt.timezone.utc),
-        margin_mm=14,
-        top_mm=12,
-        bottom_mm=12,
+        margin_mm=13,
+        top_mm=11,
+        bottom_mm=11,
         page_of=True,
-        body_pt=7.8,
+        body_pt=7.6,
     )
 
 
@@ -185,23 +197,27 @@ def write_migration_note_txt(out_path):
         "Author: Ignas Kairys, OT Systems Lead",
         "Subject: Cutover from DMS-Legacy to GridPulse v4 (Effective 1 July 2023 00:00 UTC)",
         "",
-        "1. Energy Reporting Units",
+        "1. Energy and Peak-Load Reporting Units",
         "Effective 00:00 UTC on 1 July 2023, GridPulse v4 replaces DMS-Legacy for operational outage",
-        "accounting. All DMS-Legacy exports carrying energy_unit = kWh (annual feeder logs for calendar",
-        "years 2021 and 2022, and weekly primary-substation telemetry prior to July 2023) report energy",
-        "in kilowatt-hours and must be divided by 1,000 to express MWh on the GridPulse v4 scale.",
-        "Annualized 110 kV bus contingency rates are already normalized to MWh/yr in both systems.",
+        "and bay loading accounting. All DMS-Legacy exports carrying energy_unit = kWh (annual feeder",
+        "logs for calendar years 2021 and 2022, and weekly primary-substation telemetry prior to July",
+        "2023) report energy in kilowatt-hours and must be divided by 1,000 to express MWh on the",
+        "GridPulse v4 scale. Likewise, DMS-Legacy 110 kV protection-bay winter logs prior to July 2023",
+        "carrying load_unit = kW report peak bay load in kilowatts and must be divided by 1,000 to",
+        "express MW on the GridPulse v4 scale.",
         "",
         "2. Asset Identifier Crosswalk",
         "GridPulse v4 introduces standardized county-prefixed asset identifiers across 10 kV feeders,",
-        "110/10 kV primary substations, and 110 kV buses. Pre-cutover exports carry DMS-Legacy codes",
-        "(DMS-F-*, DMS-S-*, BUS_LT_OLD_*). Exact one-to-one legacy-to-canonical mappings and cutover",
-        "metadata are maintained in the operational asset registry database.",
+        "110/10 kV primary substations, 110 kV buses, and 110 kV protection bays. Pre-cutover exports",
+        "carry DMS-Legacy codes (DMS-F-*, DMS-S-*, BUS_LT_OLD_*, BAY_OLD_*). Exact one-to-one",
+        "legacy-to-canonical mappings and cutover metadata are maintained in the operational asset",
+        "registry database, while bay protection class assignments are maintained in the EMS protection",
+        "register XML.",
         "",
-        "3. Snapshot Timestamps and Timezone Alignment",
-        "DMS-Legacy bus contingency snapshots were stamped in local Lithuanian time (Europe/Vilnius,",
-        "UTC+02:00 EET / UTC+03:00 EEST). From 1 July 2023 onward, GridPulse v4 stamps all network",
-        "snapshots in UTC (ISO-8601 Z). Historical snapshots must be converted to UTC before alignment.",
+        "3. Timestamps and Timezone Alignment",
+        "DMS-Legacy operational records were stamped in local Lithuanian time (Europe/Vilnius,",
+        "UTC+02:00 EET / UTC+03:00 EEST). From 1 July 2023 onward, GridPulse v4 stamps all winter",
+        "peak-cycle records in UTC (ISO-8601 Z). Pre-cutover timestamps must be converted to UTC.",
         "",
         "4. Monthly DER Inverter Reverse-Flow Settlement",
         "The DER telemetry gateway publishes monthly substation reverse-power-flow exports as an",
@@ -223,47 +239,85 @@ def write_adequacy_plan_xlsx(out_path, bw):
     """Build 4-sheet filed 2028 adequacy plan workbook and normalize OOXML."""
     wb = openpyxl.Workbook()
 
-    # Sheet 1: 01_2028_Load_Additions
+    # Sheet 1: 01_2028_Transmission_Plan
     ws1 = wb.active
-    ws1.title = "01_2028_Load_Additions"
+    ws1.title = "01_2028_Transmission_Plan"
     ws1.views.sheetView[0].showGridLines = True
-    ws1["A1"] = "Baltijos Tinklo Operavimas AB - Scheduled 2028 110 kV Bus Load Additions"
+    ws1["A1"] = "Baltijos Tinklo Operavimas AB - Scheduled 2028 110 kV Transmission Bay Expansion Plan"
     ws1["A1"].font = TITLE_FONT
-    ws1["A2"] = "Filing Reference: BTO-REL-2028-09  |  Approved Capital Connection Queue (MW)  |  As of 2026-06-04"
+    ws1["A2"] = "Filing Reference: BTO-REL-2028-09  |  Expansion Corridor Bay Additions & Statutory Severity Energy Schedule  |  As of 2026-06-04"
     ws1["A2"].font = SUB_FONT
 
-    headers1 = ["bus_id", "county", "scheduled_load_addition_mw", "project_category", "in_service_quarter"]
+    headers1 = [
+        "bay_class",
+        "expansion_bay_count_2028",
+        "scheduled_load_addition_mw_per_bay",
+        "baseline_p_ge_tier1",
+        "baseline_p_ge_tier2",
+        "baseline_p_ge_tier3",
+    ]
     for c, h in enumerate(headers1, 1):
         cell = ws1.cell(4, c, h)
         cell.font = HDR_FONT
         cell.fill = HDR_FILL
-        cell.alignment = Alignment(horizontal="center" if c != 4 else "left", vertical="center")
+        cell.alignment = Alignment(horizontal="center", vertical="center")
         cell.border = BORDER
     ws1.freeze_panes = "A5"
 
-    rows1 = bw["plan_load_rows"]
-    for r_idx, row in enumerate(rows1, 5):
-        vals = [row["bus_id"], row["county"], row["scheduled_load_addition_mw"], row["project_category"], row["in_service_quarter"]]
+    for r_idx, row in enumerate(bw["plan_tx_rows"], 5):
+        vals = [
+            row["bay_class"],
+            row["expansion_bay_count_2028"],
+            row["scheduled_load_addition_mw_per_bay"],
+            row["baseline_p_ge_tier1"],
+            row["baseline_p_ge_tier2"],
+            row["baseline_p_ge_tier3"],
+        ]
         for c, v in enumerate(vals, 1):
             cell = ws1.cell(r_idx, c, v)
             cell.font = BODY_FONT
             cell.border = BORDER
-            if c == 3:
+            if c == 1:
+                cell.alignment = Alignment(horizontal="center")
+            elif c == 2:
+                cell.number_format = "#,##0"
+                cell.alignment = Alignment(horizontal="right")
+            elif c == 3:
+                cell.number_format = "0.0"
+                cell.alignment = Alignment(horizontal="right")
+            else:
                 cell.number_format = "0.000"
                 cell.alignment = Alignment(horizontal="right")
-            elif c in (1, 5):
-                cell.alignment = Alignment(horizontal="center")
 
-    tot_r = 5 + len(rows1)
-    ws1.cell(tot_r, 1, "TOTAL").font = BOLD_FONT
-    ws1.cell(tot_r, 2, f"{len(rows1)} buses").font = BOLD_FONT
-    c_tot = ws1.cell(tot_r, 3, f"=SUM(C5:C{tot_r - 1})")
+    ws1.cell(7, 1, "TOTAL_EXPANSION_BAYS").font = BOLD_FONT
+    c_tot = ws1.cell(7, 2, "=SUM(B5:B6)")
     c_tot.font = BOLD_FONT
-    c_tot.number_format = "0.000"
+    c_tot.number_format = "#,##0"
     c_tot.alignment = Alignment(horizontal="right")
-    for c in range(1, 6):
-        ws1.cell(tot_r, c).fill = SUB_FILL
-        ws1.cell(tot_r, c).border = BORDER
+    for c in range(1, 7):
+        ws1.cell(7, c).fill = SUB_FILL
+        ws1.cell(7, c).border = BORDER
+
+    ws1["A9"] = "Commission-Filed 110 kV Contingency Severity Tier Expected Outage Energy Schedule"
+    ws1["A9"].font = BOLD_FONT
+    tier_hdrs = ["severity_tier", "severity_code", "expected_outage_energy_mwh_per_event", "operational_definition"]
+    for c, h in enumerate(tier_hdrs, 1):
+        cell = ws1.cell(10, c, h)
+        cell.font = HDR_FONT
+        cell.fill = HDR_FILL
+        cell.alignment = Alignment(horizontal="center" if c < 4 else "left", vertical="center")
+        cell.border = BORDER
+    for r_idx, trow in enumerate(bw["plan_tier_rows"], 11):
+        vals = [trow["severity_tier"], trow["severity_code"], trow["expected_outage_energy_mwh_per_event"], trow["operational_definition"]]
+        for c, v in enumerate(vals, 1):
+            cell = ws1.cell(r_idx, c, v)
+            cell.font = BODY_FONT
+            cell.border = BORDER
+            if c == 1:
+                cell.alignment = Alignment(horizontal="center")
+            elif c == 3:
+                cell.number_format = "0.0"
+                cell.alignment = Alignment(horizontal="right")
     _autosize(ws1)
 
     # Sheet 2: 02_2028_DER_Targets

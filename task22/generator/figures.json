@@ -1,24 +1,24 @@
 {
   "R1_substation_weekly_rows": 30720,
   "R2_distribution_carryover_mwh": {
-    "coastal": 3105.4,
-    "forest": 2285.1
+    "coastal": 3836.1,
+    "forest": 2241.5
   },
   "R3_substation_der_multipliers": {
-    "ring": 1.393,
-    "hub": 1.25
+    "ring": 1.371,
+    "hub": 1.218
   },
-  "R4_transmission_cascade": {
-    "m_net": 2.77,
-    "t_2028": 711.4
+  "R4_transmission_bay_burden": {
+    "line_bay": 422.9,
+    "xfmr_bay": 284.3
   },
   "call_verdict": [
     "HOLD_BASELINE"
   ],
   "meta": {
     "task": "task22",
-    "architecture": 15,
-    "seed": 22151,
+    "architecture": 16,
+    "seed": 22161,
     "organisation": "Baltijos Tinklo Operavimas AB",
     "short_org": "BTO",
     "directive": "BTO-REL-2028-09",
@@ -38,7 +38,26 @@
     "s2_y0_hub": 2.0,
     "s2_w_ring": 0.55,
     "s2_w_hub": 0.45,
-    "s3_total_dl_mw": 430.0,
+    "s3_n_line": 125,
+    "s3_n_xfmr": 107,
+    "s3_dl_line": 9.5,
+    "s3_dl_xfmr": 9.0,
+    "s3_cum_p0_line": [
+      0.36,
+      0.18,
+      0.07
+    ],
+    "s3_cum_p0_xfmr": [
+      0.33,
+      0.165,
+      0.062
+    ],
+    "s3_tier_mwh": [
+      0.0,
+      0.5,
+      2.5,
+      12.0
+    ],
     "voltage_kv": 110,
     "kwh_to_mwh_divisor": 1000
   },
@@ -46,6 +65,7 @@
     "feeders_total": 2400,
     "substations_total": 160,
     "buses_total": 96,
+    "bays_total": 8000,
     "feeder_annual_rows": 12000,
     "feeder_legacy_kwh_rows": 4800,
     "feeder_gridpulse_mwh_rows": 7200,
@@ -56,1633 +76,842 @@
     "substation_legacy_kwh_rows": 11520,
     "substation_gridpulse_mwh_rows": 19200,
     "substation_monthly_cells": 7680,
-    "ndjson_total_lines": 9867,
-    "ndjson_superseded_provisional": 2187,
+    "ndjson_total_lines": 9859,
+    "ndjson_superseded_provisional": 2179,
     "ndjson_settled_cells": 7680,
-    "bus_contingency_rows": 24000,
-    "bus_legacy_rows": 12480,
-    "bus_gridpulse_rows": 11520,
-    "bus_snapshots": 250,
-    "xml_tie_lines": 190,
-    "plan_total_dl_mw": 429.998,
+    "bay_contingency_rows": 24000,
+    "bay_legacy_kw_rows": 8000,
+    "bay_gridpulse_mw_rows": 16000,
+    "line_bays": 4000,
+    "xfmr_bays": 4000,
+    "xml_protection_bays": 8000,
     "distractor_nordbalt_days": 1461,
     "distractor_chp_rows": 192,
     "substations_per_class": 80
   },
   "verdict": "HOLD_BASELINE",
   "graded": {
-    "S1_Coastal_Carryover_MWh": 3105.4,
-    "S1_Forest_Carryover_MWh": 2285.1,
-    "S2_Ring_DER_Multiplier": 1.393,
-    "S2_Hub_DER_Multiplier": 1.25,
-    "S3_Network_Multiplier": 2.77,
-    "S3_Cascade_Burden_T2028_MWh": 711.4
+    "S1_Coastal_Carryover_MWh": 3836.1,
+    "S1_Forest_Carryover_MWh": 2241.5,
+    "S2_Ring_DER_Multiplier": 1.371,
+    "S2_Hub_DER_Multiplier": 1.218,
+    "S3_Line_Bay_Burden_MWh": 422.9,
+    "S3_Xfmr_Bay_Burden_MWh": 284.3
   },
   "graded_exact": {
-    "S1_Coastal_Carryover_MWh": 3105.4218050564245,
-    "S1_Forest_Carryover_MWh": 2285.1325407799563,
-    "S2_Ring_DER_Multiplier": 1.3929147949752518,
-    "S2_Hub_DER_Multiplier": 1.2499989336732527,
-    "S3_Network_Multiplier": 2.769938402050838,
-    "S3_Cascade_Burden_T2028_MWh": 711.3871070003538
+    "S1_Coastal_Carryover_MWh": 3836.1467527626246,
+    "S1_Forest_Carryover_MWh": 2241.4779919621346,
+    "S2_Ring_DER_Multiplier": 1.3711566466459923,
+    "S2_Hub_DER_Multiplier": 1.2176907668744519,
+    "S3_Line_Bay_Burden_MWh": 422.8683643685977,
+    "S3_Xfmr_Bay_Burden_MWh": 284.3340721060102
   },
   "graded_se": {
-    "S1_Coastal_Carryover_MWh": 204.8,
-    "S1_Forest_Carryover_MWh": 160.8,
-    "S2_Ring_DER_Multiplier": 0.0221,
-    "S2_Hub_DER_Multiplier": 0.0195,
-    "S3_Network_Multiplier": 0.0506,
-    "S3_Cascade_Burden_T2028_MWh": 14.67
+    "S1_Coastal_Carryover_MWh": 255.7,
+    "S1_Forest_Carryover_MWh": 147.8,
+    "S2_Ring_DER_Multiplier": 0.0222,
+    "S2_Hub_DER_Multiplier": 0.0202,
+    "S3_Line_Bay_Burden_MWh": 12.42,
+    "S3_Xfmr_Bay_Burden_MWh": 8.09
   },
   "graded_se_exact": {
-    "S1_Coastal_Carryover_MWh": 204.82860171802355,
-    "S1_Forest_Carryover_MWh": 160.7791496108234,
-    "S2_Ring_DER_Multiplier": 0.022118480416612137,
-    "S2_Hub_DER_Multiplier": 0.01951983582134028,
-    "S3_Network_Multiplier": 0.050568545643394046,
-    "S3_Cascade_Burden_T2028_MWh": 14.665597271274848
+    "S1_Coastal_Carryover_MWh": 255.73958404248893,
+    "S1_Forest_Carryover_MWh": 147.77503340403783,
+    "S2_Ring_DER_Multiplier": 0.02221882558925141,
+    "S2_Hub_DER_Multiplier": 0.0202137241199193,
+    "S3_Line_Bay_Burden_MWh": 12.424232968437154,
+    "S3_Xfmr_Bay_Burden_MWh": 8.085357911114738
   },
   "graded_ci95": {
     "S1_Coastal_Carryover_MWh": [
-      2704.0,
-      3506.9
+      3334.9,
+      4337.4
     ],
     "S1_Forest_Carryover_MWh": [
-      1970.0,
-      2600.3
+      1951.8,
+      2531.1
     ],
     "F_carry": [
-      1.8134,
-      1.9835
+      1.9165,
+      2.1094
     ],
     "S2_Ring_DER_Multiplier": [
-      1.35,
-      1.436
+      1.328,
+      1.415
     ],
     "S2_Hub_DER_Multiplier": [
-      1.212,
-      1.288
+      1.178,
+      1.257
     ],
     "m_DER": [
-      1.2992,
-      1.358
+      1.2722,
+      1.332
     ],
-    "S3_Network_Multiplier": [
-      2.671,
-      2.869
+    "S3_Line_Bay_Burden_MWh": [
+      398.5,
+      447.2
     ],
-    "S3_Cascade_Burden_T2028_MWh": [
-      682.6,
-      740.1
+    "S3_Xfmr_Bay_Burden_MWh": [
+      268.5,
+      300.2
+    ],
+    "T_2028": [
+      678.1,
+      736.3
     ]
   },
   "bands": {
     "S1_Coastal_Carryover_MWh": [
-      2929.5,
-      3433.0
+      3536.4,
+      4480.0
     ],
     "S1_Forest_Carryover_MWh": [
-      2040.0,
-      2487.3
+      2095.6,
+      2608.7
     ],
     "S2_Ring_DER_Multiplier": [
-      1.35,
-      1.436
+      1.294,
+      1.414
     ],
     "S2_Hub_DER_Multiplier": [
-      1.211,
-      1.295
+      1.18,
+      1.255
     ],
-    "S3_Network_Multiplier": [
-      2.684,
-      2.856
+    "S3_Line_Bay_Burden_MWh": [
+      407.9,
+      448.3
     ],
-    "S3_Cascade_Burden_T2028_MWh": [
-      689.3,
-      733.4
+    "S3_Xfmr_Bay_Burden_MWh": [
+      268.3,
+      298.0
     ]
   },
   "bands_exact": {
     "S1_Coastal_Carryover_MWh": [
-      2929.5,
-      3433.0
+      3536.4,
+      4480.0
     ],
     "S1_Forest_Carryover_MWh": [
-      2040.0,
-      2487.3
+      2095.6,
+      2608.7
     ],
     "S2_Ring_DER_Multiplier": [
-      1.3497,
-      1.4361
+      1.294,
+      1.4137
     ],
     "S2_Hub_DER_Multiplier": [
-      1.2112,
-      1.295
+      1.1799,
+      1.2554
     ],
-    "S3_Network_Multiplier": [
-      2.6841,
-      2.8558
+    "S3_Line_Bay_Burden_MWh": [
+      407.9,
+      448.3
     ],
-    "S3_Cascade_Burden_T2028_MWh": [
-      689.3341,
-      733.4401
+    "S3_Xfmr_Bay_Burden_MWh": [
+      268.3,
+      298.0
     ]
   },
   "combine": {
-    "F_carry": 1.8984,
-    "se_F_carry": 0.0434,
-    "m_DER": 1.3286,
-    "se_m_DER": 0.015,
-    "T_2028": 711.4,
-    "se_T_2028": 14.67,
-    "E_2028": 1794.3,
-    "E_2028_se_mwh_yr": 58.8,
-    "LCB_95": 1682.6,
-    "UCB_95": 1913.4,
-    "rel_se_pct": 3.28,
-    "margin_above_floor": 232.6,
-    "margin_below_ceiling": 336.6,
-    "min_cart_margin_above_floor": 181.0,
-    "min_cart_margin_below_ceiling": 224.8,
-    "min_listed_margin_above_floor": 182.7,
-    "min_listed_margin_below_ceiling": 262.8,
+    "F_carry": 2.0129,
+    "se_F_carry": 0.0492,
+    "m_DER": 1.3021,
+    "se_m_DER": 0.0152,
+    "T_2028": 707.2,
+    "se_T_2028": 14.82,
+    "E_2028": 1853.6,
+    "E_2028_se_mwh_yr": 63.5,
+    "LCB_95": 1733.2,
+    "UCB_95": 1982.4,
+    "rel_se_pct": 3.43,
+    "margin_above_floor": 283.2,
+    "margin_below_ceiling": 267.6,
+    "min_cart_margin_above_floor": 222.4,
+    "min_cart_margin_below_ceiling": 109.7,
+    "min_listed_margin_above_floor": 177.9,
+    "min_listed_margin_below_ceiling": 105.6,
+    "n_listed_pairings": 1440,
+    "n_cart_s1": 16,
+    "n_cart_s2": 16,
+    "n_cart_s3": 13,
+    "n_cart_total": 3328,
     "verdict": "HOLD_BASELINE",
     "se_checks": {
       "log_delta_0.80x": {
-        "lcb": 1704.4,
-        "ucb": 1889.0,
+        "lcb": 1756.6,
+        "ucb": 1955.9,
         "verdict": "HOLD_BASELINE"
       },
       "log_delta_1.00x": {
-        "lcb": 1682.6,
-        "ucb": 1913.4,
+        "lcb": 1733.2,
+        "ucb": 1982.4,
         "verdict": "HOLD_BASELINE"
       },
       "log_delta_1.25x": {
-        "lcb": 1655.8,
-        "ucb": 1944.4,
+        "lcb": 1704.3,
+        "ucb": 2015.9,
         "verdict": "HOLD_BASELINE"
       },
       "log_delta_1.50x": {
-        "lcb": 1629.4,
-        "ucb": 1975.9,
+        "lcb": 1676.0,
+        "ucb": 2050.1,
         "verdict": "HOLD_BASELINE"
       },
       "linear_delta_1.00x": {
-        "lcb": 1679.0,
-        "ucb": 1909.6,
+        "lcb": 1729.1,
+        "ucb": 1978.1,
         "verdict": "HOLD_BASELINE"
       }
     }
   },
   "combine_exact": {
-    "F_carry": 1.8984257243060636,
-    "se_F_carry": 0.043398889844781185,
-    "m_DER": 1.3286026573893523,
-    "se_m_DER": 0.015004951809203273,
-    "T_2028": 711.3871070003538,
-    "se_T_2028": 14.665597271274848,
-    "E_2028": 1794.2985935742747,
-    "E_2028_se_mwh_yr": 58.8340886945051,
-    "LCB_95": 1682.6131339982812,
-    "UCB_95": 1913.3973091320877,
-    "rel_se": 0.03278946375213199
+    "F_carry": 2.0129374574541266,
+    "se_F_carry": 0.04922741877805208,
+    "m_DER": 1.3020970007487993,
+    "se_m_DER": 0.015234089039464023,
+    "T_2028": 707.2024364746079,
+    "se_T_2028": 14.823446880021745,
+    "E_2028": 1853.6057510766657,
+    "E_2028_se_mwh_yr": 63.51959374913309,
+    "LCB_95": 1733.1984312849854,
+    "UCB_95": 1982.3779080374331,
+    "rel_se": 0.034268125091993146
   },
   "step_details": {
-    "s1_rho_coast": 0.652,
-    "s1_rho_forest": 0.601,
-    "s1_se_rho_coast": 0.0246,
-    "s1_se_rho_forest": 0.0249,
-    "s1_twfe_rho_coast": 0.4,
-    "s1_twfe_rho_forest": 0.34,
-    "s1_r2_twfe_coast": 0.441,
-    "s1_r2_twfe_forest": 0.418,
-    "s1_z_golden": 0.25,
-    "s1_z_twfe": 7.29,
-    "s1_z_fd": 14.68,
-    "s1_z_pols": 8.58,
-    "s1_rmse_twfe_2024": 1.536,
-    "s1_rmse_ab2_2024": 1.609,
-    "s1_oos_twfe_2024": 2.441,
-    "s1_oos_ab2_2024": 2.387,
+    "s1_rho_coast": 0.734,
+    "s1_rho_forest": 0.59,
+    "s1_se_rho_coast": 0.0268,
+    "s1_se_rho_forest": 0.023,
+    "s1_twfe_rho_coast": 0.423,
+    "s1_twfe_rho_forest": 0.361,
+    "s1_r2_twfe_coast": 0.444,
+    "s1_r2_twfe_forest": 0.438,
+    "s1_z_golden": 0.8,
+    "s1_z_twfe": 7.9,
+    "s1_z_fd": 14.49,
+    "s1_z_pols": 7.0,
+    "s1_comfac_z": [
+      18.2,
+      18.03
+    ],
+    "s1_rmse_twfe_2024": 1.561,
+    "s1_rmse_ab2_2024": 1.69,
+    "s1_oos_twfe_2024": 2.476,
+    "s1_oos_ab2_2024": 2.477,
     "s1_ah_single": [
-      3323.2,
-      2109.7
+      4336.3,
+      2168.8
     ],
     "s1_ab2_yonly": [
-      3153.5,
-      2084.1
+      4234.5,
+      2125.6
+    ],
+    "s1_ab2_n_instruments": 18,
+    "s1_ab2_collapsed_w": [
+      3844.6,
+      2190.6
     ],
     "s1_shock_innov": [
-      6882.3,
-      5810.0
+      6894.1,
+      5875.7
     ],
     "s1_shock_raw": [
-      6837.2,
-      5906.8
+      7079.3,
+      5976.2
     ],
     "s1_raw_carry": [
-      3085.1,
-      2323.2
+      3939.2,
+      2279.8
     ],
     "s1_frz_dl": [
+      193.2,
       0.0,
-      259.3,
-      1.0432
+      1.0322
     ],
     "s1_variants": {
       "ab2_yw": [
-        3105.4,
-        2285.1,
-        1.8984
+        3836.1,
+        2241.5,
+        2.0129
       ],
       "ab1_yw": [
-        3145.7,
-        2302.3,
-        1.908
+        3841.8,
+        2229.0,
+        2.0118
       ],
       "bb2_sys": [
-        3232.8,
-        2324.0,
-        1.9261
+        3817.7,
+        2293.9,
+        2.0186
       ],
       "bb1_sys": [
-        3305.0,
-        2244.1,
-        1.9249
+        3901.8,
+        2307.4,
+        2.0349
       ],
       "kiviet_lsdvc": [
-        3285.2,
-        2319.7,
-        1.9342
+        3645.1,
+        2532.7,
+        2.0296
       ],
       "ah_yw": [
-        3209.6,
-        2173.6,
-        1.8972
+        4080.2,
+        2380.4,
+        2.0768
       ],
       "fod2_gmm": [
-        3024.9,
-        2206.7,
-        1.8719
+        3810.1,
+        2336.4,
+        2.0244
       ],
       "fod1_gmm": [
-        3013.4,
-        2244.5,
-        1.8763
+        3854.0,
+        2313.1,
+        2.0279
       ],
       "ab2_coll": [
-        3107.5,
-        2303.9,
-        1.9019
+        3827.1,
+        2276.2,
+        2.0172
       ],
       "ab1_coll": [
-        3149.3,
-        2305.2,
-        1.9091
+        3848.1,
+        2269.8,
+        2.0197
       ],
       "ab2_w_only": [
-        3073.5,
-        2331.5,
-        1.9008
+        3772.7,
+        2313.9,
+        2.0144
       ],
       "w_lags_iv": [
-        3082.6,
-        2229.0,
-        1.8853
+        3846.8,
+        2344.3,
+        2.0318
       ],
       "ab2_trim2": [
-        3098.4,
-        2395.2,
-        1.9156
+        3978.8,
+        2255.8,
+        2.0391
       ],
       "ab2_huber": [
-        3107.0,
-        2307.0,
-        1.9023
+        3876.1,
+        2242.7,
+        2.0198
       ],
       "bb2_trim2": [
-        3336.6,
-        2424.6,
-        1.9602
+        3941.5,
+        2306.8,
+        2.0414
       ],
       "w_irf_2025": [
-        3349.1,
-        2356.3,
-        1.9509
+        3729.8,
+        2489.8,
+        2.0366
       ]
     },
-    "s2_beta_ring": 0.3929,
-    "s2_beta_hub": 0.2778,
-    "s2_beta_ring_exact": 0.3929147949752518,
-    "s2_beta_hub_exact": 0.27777659297028073,
-    "s2_se_beta_ring": 0.0221,
-    "s2_se_beta_hub": 0.0217,
-    "s2_twfe_beta_ring": 1.6405,
-    "s2_twfe_beta_hub": 1.519,
-    "s2_r2_twfe_cty": 0.667,
-    "s2_mp_edge": 15.6,
+    "s2_beta_ring": 0.3712,
+    "s2_beta_hub": 0.2419,
+    "s2_beta_ring_exact": 0.37115664664599224,
+    "s2_beta_hub_exact": 0.24187862986050204,
+    "s2_se_beta_ring": 0.0222,
+    "s2_se_beta_hub": 0.0225,
+    "s2_twfe_beta_ring": 1.6389,
+    "s2_twfe_beta_hub": 1.5161,
+    "s2_r2_twfe_cty": 0.671,
+    "s2_mp_edge": 15.8,
     "s2_sv_x_top4": [
-      123.5,
-      98.1,
-      12.3,
-      11.9
+      123.0,
+      97.6,
+      11.9,
+      11.8
     ],
     "s2_sv_twfe_top4": [
-      228.0,
-      27.1,
-      23.7,
-      21.5
+      229.2,
+      28.0,
+      24.1,
+      21.2
     ],
     "s2_sv_golden_top3": [
-      15.4,
-      15.0,
-      14.7
+      16.3,
+      15.1,
+      15.0
     ],
     "s2_sv_rank1_top3": [
-      27.5,
-      24.1,
-      21.7
+      27.9,
+      24.2,
+      21.6
     ],
     "s2_sv_rank2_top3": [
-      35.3,
-      20.6,
-      19.9
+      34.0,
+      20.7,
+      20.5
     ],
-    "s2_cd_abs_twfe": 449.4,
-    "s2_cd_abs_golden": 94.4,
-    "s2_cd_signed_twfe": -4.59,
-    "s2_cd_signed_golden": -4.8,
-    "s2_pesaran_lm_twfe": 1449.9,
-    "s2_pesaran_lm_golden": 6.94,
+    "s2_cd_abs_twfe": 438.5,
+    "s2_cd_abs_golden": 94.5,
+    "s2_cd_signed_twfe": -4.33,
+    "s2_cd_signed_golden": -4.85,
+    "s2_pesaran_lm_twfe": 1433.0,
+    "s2_pesaran_lm_golden": 7.11,
     "s2_nuc_small": [
-      1.405,
-      1.28
+      1.388,
+      1.245
     ],
     "s2_tw_xi": [
-      1.402,
-      1.242
+      1.374,
+      1.215
     ],
     "s2_sep_class": [
-      1.398,
-      1.244
+      1.37,
+      1.218
     ],
     "s2_fwl1_k2_twx": [
-      1.353,
-      1.293
+      1.299,
+      1.207
     ],
     "s2_fwl1_k2_twxi": [
-      1.366,
-      1.281
+      1.304,
+      1.202
     ],
     "s2_ccep_global": [
-      2.627,
-      2.363,
-      222.9
+      2.643,
+      2.368,
+      221.6
     ],
     "s2_ccep_county": [
-      2.641,
-      2.355,
-      149.2
+      2.622,
+      2.389,
+      150.2
     ],
     "s2_ic_p2": {
-      "0": 2.099,
-      "1": 0.431,
-      "2": 0.433,
-      "3": -0.146,
-      "4": -0.092,
-      "5": -0.037
+      "0": 2.113,
+      "1": 0.461,
+      "2": 0.471,
+      "3": -0.116,
+      "4": -0.066,
+      "5": -0.01
     },
     "s2_variants": {
       "bai_ife_r3": [
-        1.393,
-        1.25,
-        1.3286
+        1.371,
+        1.218,
+        1.3021
       ],
       "bai_ife_r4": [
-        1.394,
-        1.248,
-        1.3282
+        1.367,
+        1.22,
+        1.3007
       ],
       "bai_ife_r5": [
-        1.395,
-        1.246,
-        1.3278
+        1.368,
+        1.213,
+        1.2981
       ],
       "bai_ife_r6": [
-        1.393,
-        1.243,
-        1.3255
+        1.371,
+        1.208,
+        1.298
       ],
       "bai_ife_cty_r3": [
-        1.395,
-        1.251,
-        1.33
+        1.362,
+        1.23,
+        1.3025
       ],
       "bai_ife_cty_r4": [
-        1.396,
-        1.245,
-        1.328
+        1.357,
+        1.234,
+        1.3013
       ],
       "nuc_deb_105": [
-        1.393,
-        1.25,
-        1.3286
+        1.371,
+        1.218,
+        1.3021
       ],
       "nuc_deb_120": [
-        1.393,
-        1.25,
-        1.3286
+        1.371,
+        1.218,
+        1.3021
       ],
       "als_ife_r3": [
-        1.393,
-        1.25,
-        1.3286
+        1.371,
+        1.218,
+        1.3021
       ],
       "ridge_ife_r3": [
-        1.392,
-        1.249,
-        1.3275
+        1.37,
+        1.217,
+        1.3011
       ],
       "huber_ife_r3": [
-        1.401,
-        1.247,
-        1.3318
+        1.38,
+        1.23,
+        1.3124
       ],
       "trim2_ife_r3": [
-        1.414,
-        1.249,
-        1.34
+        1.376,
+        1.239,
+        1.3142
       ],
       "sub_23_25_ife": [
-        1.381,
-        1.241,
-        1.318
+        1.362,
+        1.208,
+        1.2925
       ],
       "sub_22_24_ife": [
-        1.414,
-        1.251,
-        1.3406
+        1.386,
+        1.227,
+        1.3144
       ],
       "fwl_x_pc2": [
-        1.407,
-        1.247,
-        1.335
+        1.368,
+        1.213,
+        1.2984
       ],
       "fwl_x_pc3": [
-        1.408,
-        1.252,
-        1.3378
+        1.37,
+        1.209,
+        1.2976
       ]
     },
-    "s3_rho_golden": 0.639,
-    "s3_lam_golden": 0.5575,
-    "s3_beta_golden": 0.5941,
-    "s3_rho_golden_exact": 0.6389811415085589,
-    "s3_lam_golden_exact": 0.5575007751699399,
-    "s3_beta_golden_exact": 0.594056824568833,
-    "s3_se_rho": 0.0066,
-    "s3_se_lam": 0.0098,
-    "s3_se_beta": 0.0045,
-    "s3_rho_sar": 0.8079,
-    "s3_lam_sem": 0.9222,
-    "s3_rho_slols": 0.9194,
-    "s3_r2_nonspatial": 0.504,
-    "s3_rlm_lag": 3610.3,
-    "s3_rlm_err": 539.2,
-    "s3_lm_err_given_sar": 1648.5,
-    "s3_moran_sar": 0.3536,
-    "s3_moran_sac": 0.0001,
-    "s3_t_wx_ns": 26.27,
-    "s3_z_golden": 2.29,
-    "s3_z_nonspatial": 5.13,
-    "s3_z_sar": 5.72,
-    "s3_z_slols": 8.04,
+    "s3_beta_line": 0.1415,
+    "s3_beta_xfmr": 0.1246,
+    "s3_beta_line_exact": 0.14145488158397657,
+    "s3_beta_xfmr_exact": 0.1245519909174327,
+    "s3_se_beta_line": 0.0046,
+    "s3_se_beta_xfmr": 0.0044,
+    "s3_beta_pool": [
+      0.0006,
+      0.0026
+    ],
+    "s3_beta_uc_l": [
+      0.2111,
+      0.1798
+    ],
+    "s3_beta_uc_t2": [
+      0.2656,
+      0.2263
+    ],
+    "s3_beta_buc_t2": [
+      0.1427,
+      0.1246
+    ],
+    "s3_drift_buc_z": 0.13,
+    "s3_drift_uc_z": 11.2,
+    "s3_z_mundlak": 31.0,
+    "s3_lr_re_line": 1733.3,
+    "s3_lr_re_xfmr": 1512.9,
+    "s3_lr_mund_line": 1625.0,
+    "s3_lr_mund_xfmr": 1210.8,
+    "s3_brant_line": 1.72,
+    "s3_brant_xfmr": 0.03,
+    "s3_dll_lp_line": 8.4,
+    "s3_dll_lp_xfmr": 4.1,
     "s3_variants": {
-      "sac_mle": [
-        2.77,
-        711.4
+      "buc_bsw": [
+        422.9,
+        284.3,
+        707.2
       ],
-      "sac_mle_leeyu": [
-        2.77,
-        711.4
+      "buc_twfe": [
+        422.8,
+        284.3,
+        707.1
       ],
-      "sac_mle_2way": [
-        2.75,
-        706.2
+      "buc_t2_pairs": [
+        424.3,
+        284.5,
+        708.7
       ],
-      "gs2sls_w2": [
-        2.757,
-        708.3
+      "dvs_gls": [
+        422.7,
+        284.4,
+        707.1
       ],
-      "gs2sls_w3": [
-        2.753,
-        707.4
+      "dvs_eq": [
+        423.5,
+        284.1,
+        707.6
       ],
-      "gs2sls_2way": [
-        2.78,
-        713.6
+      "fcf_mean": [
+        415.1,
+        273.3,
+        688.4
       ],
-      "kp_gs2sls_gls": [
-        2.791,
-        716.2
+      "buc_cut12": [
+        421.0,
+        284.5,
+        705.6
       ],
-      "spatial_gmm2": [
-        2.754,
-        707.9
+      "buc_cut23": [
+        414.6,
+        283.4,
+        698.0
       ],
-      "sar_liml": [
-        2.755,
-        707.8
-      ],
-      "sac_mle_sub1": [
-        2.744,
+      "buc_trim2": [
+        421.3,
+        284.2,
         705.5
       ],
-      "sac_mle_sub2": [
-        2.817,
-        723.8
+      "buc_huber": [
+        422.1,
+        284.8,
+        706.9
       ],
-      "gs2sls_trim2": [
-        2.763,
-        705.7
+      "cre_re_logit": [
+        434.9,
+        282.7,
+        717.7
+      ],
+      "cre_re_probit": [
+        441.6,
+        293.0,
+        734.6
+      ],
+      "cre_re_quad": [
+        434.9,
+        282.8,
+        717.7
       ]
-    },
-    "s3_direct_sum_mwh": 255.4,
-    "s3_indirect_sum_mwh": 455.9,
-    "s3_bus_schedule": [
-      {
-        "bus_id": "BTO-110-ALY-176",
-        "county": "Alytus",
-        "dL_2028_mw": 5.104,
-        "direct_mwh_yr": 3.0321,
-        "cascade_mwh_yr": 7.8068,
-        "cascade_mwh_yr_exact": 7.806844007819118,
-        "indirect_spillover_mwh_yr": 4.7748
-      },
-      {
-        "bus_id": "BTO-110-ALY-417",
-        "county": "Alytus",
-        "dL_2028_mw": 1.88,
-        "direct_mwh_yr": 1.1168,
-        "cascade_mwh_yr": 5.0933,
-        "cascade_mwh_yr_exact": 5.0933303426304235,
-        "indirect_spillover_mwh_yr": 3.9765
-      },
-      {
-        "bus_id": "BTO-110-ALY-456",
-        "county": "Alytus",
-        "dL_2028_mw": 6.215,
-        "direct_mwh_yr": 3.6921,
-        "cascade_mwh_yr": 9.0794,
-        "cascade_mwh_yr_exact": 9.079395438825703,
-        "indirect_spillover_mwh_yr": 5.3873
-      },
-      {
-        "bus_id": "BTO-110-ALY-518",
-        "county": "Alytus",
-        "dL_2028_mw": 4.076,
-        "direct_mwh_yr": 2.4214,
-        "cascade_mwh_yr": 7.0784,
-        "cascade_mwh_yr_exact": 7.078436631872077,
-        "indirect_spillover_mwh_yr": 4.6571
-      },
-      {
-        "bus_id": "BTO-110-ALY-659",
-        "county": "Alytus",
-        "dL_2028_mw": 4.942,
-        "direct_mwh_yr": 2.9358,
-        "cascade_mwh_yr": 7.6383,
-        "cascade_mwh_yr_exact": 7.638260157550524,
-        "indirect_spillover_mwh_yr": 4.7024
-      },
-      {
-        "bus_id": "BTO-110-ALY-761",
-        "county": "Alytus",
-        "dL_2028_mw": 3.229,
-        "direct_mwh_yr": 1.9182,
-        "cascade_mwh_yr": 6.7227,
-        "cascade_mwh_yr_exact": 6.7227403929998255,
-        "indirect_spillover_mwh_yr": 4.8045
-      },
-      {
-        "bus_id": "BTO-110-ALY-938",
-        "county": "Alytus",
-        "dL_2028_mw": 4.83,
-        "direct_mwh_yr": 2.8693,
-        "cascade_mwh_yr": 7.2313,
-        "cascade_mwh_yr_exact": 7.231287878801803,
-        "indirect_spillover_mwh_yr": 4.362
-      },
-      {
-        "bus_id": "BTO-110-KLP-338",
-        "county": "Klaipeda",
-        "dL_2028_mw": 4.169,
-        "direct_mwh_yr": 2.4766,
-        "cascade_mwh_yr": 6.7846,
-        "cascade_mwh_yr_exact": 6.784609981932955,
-        "indirect_spillover_mwh_yr": 4.308
-      },
-      {
-        "bus_id": "BTO-110-KLP-464",
-        "county": "Klaipeda",
-        "dL_2028_mw": 2.51,
-        "direct_mwh_yr": 1.4911,
-        "cascade_mwh_yr": 6.0769,
-        "cascade_mwh_yr_exact": 6.076879865101943,
-        "indirect_spillover_mwh_yr": 4.5858
-      },
-      {
-        "bus_id": "BTO-110-KLP-539",
-        "county": "Klaipeda",
-        "dL_2028_mw": 3.521,
-        "direct_mwh_yr": 2.0917,
-        "cascade_mwh_yr": 6.5322,
-        "cascade_mwh_yr_exact": 6.532245489660462,
-        "indirect_spillover_mwh_yr": 4.4406
-      },
-      {
-        "bus_id": "BTO-110-KLP-611",
-        "county": "Klaipeda",
-        "dL_2028_mw": 4.932,
-        "direct_mwh_yr": 2.9299,
-        "cascade_mwh_yr": 7.9417,
-        "cascade_mwh_yr_exact": 7.94173909512237,
-        "indirect_spillover_mwh_yr": 5.0119
-      },
-      {
-        "bus_id": "BTO-110-KNS-492",
-        "county": "Kaunas",
-        "dL_2028_mw": 3.943,
-        "direct_mwh_yr": 2.3424,
-        "cascade_mwh_yr": 6.8582,
-        "cascade_mwh_yr_exact": 6.858206758724334,
-        "indirect_spillover_mwh_yr": 4.5158
-      },
-      {
-        "bus_id": "BTO-110-KNS-507",
-        "county": "Kaunas",
-        "dL_2028_mw": 4.752,
-        "direct_mwh_yr": 2.823,
-        "cascade_mwh_yr": 8.1704,
-        "cascade_mwh_yr_exact": 8.170377416373222,
-        "indirect_spillover_mwh_yr": 5.3474
-      },
-      {
-        "bus_id": "BTO-110-KNS-784",
-        "county": "Kaunas",
-        "dL_2028_mw": 6.756,
-        "direct_mwh_yr": 4.0134,
-        "cascade_mwh_yr": 9.1325,
-        "cascade_mwh_yr_exact": 9.132475742511959,
-        "indirect_spillover_mwh_yr": 5.119
-      },
-      {
-        "bus_id": "BTO-110-KNS-866",
-        "county": "Kaunas",
-        "dL_2028_mw": 6.257,
-        "direct_mwh_yr": 3.717,
-        "cascade_mwh_yr": 8.7057,
-        "cascade_mwh_yr_exact": 8.705738531618708,
-        "indirect_spillover_mwh_yr": 4.9887
-      },
-      {
-        "bus_id": "BTO-110-KNS-947",
-        "county": "Kaunas",
-        "dL_2028_mw": 2.199,
-        "direct_mwh_yr": 1.3063,
-        "cascade_mwh_yr": 5.5966,
-        "cascade_mwh_yr_exact": 5.596569532179252,
-        "indirect_spillover_mwh_yr": 4.2902
-      },
-      {
-        "bus_id": "BTO-110-MRJ-520",
-        "county": "Marijampole",
-        "dL_2028_mw": 6.281,
-        "direct_mwh_yr": 3.7313,
-        "cascade_mwh_yr": 7.9798,
-        "cascade_mwh_yr_exact": 7.979839521633574,
-        "indirect_spillover_mwh_yr": 4.2486
-      },
-      {
-        "bus_id": "BTO-110-MRJ-855",
-        "county": "Marijampole",
-        "dL_2028_mw": 5.244,
-        "direct_mwh_yr": 3.1152,
-        "cascade_mwh_yr": 7.8995,
-        "cascade_mwh_yr_exact": 7.899538459601524,
-        "indirect_spillover_mwh_yr": 4.7843
-      },
-      {
-        "bus_id": "BTO-110-PNV-476",
-        "county": "Panevezys",
-        "dL_2028_mw": 5.495,
-        "direct_mwh_yr": 3.2643,
-        "cascade_mwh_yr": 7.724,
-        "cascade_mwh_yr_exact": 7.7240138548316635,
-        "indirect_spillover_mwh_yr": 4.4597
-      },
-      {
-        "bus_id": "BTO-110-SIA-235",
-        "county": "Siauliai",
-        "dL_2028_mw": 3.217,
-        "direct_mwh_yr": 1.9111,
-        "cascade_mwh_yr": 6.3433,
-        "cascade_mwh_yr_exact": 6.343317692116473,
-        "indirect_spillover_mwh_yr": 4.4322
-      },
-      {
-        "bus_id": "BTO-110-SIA-435",
-        "county": "Siauliai",
-        "dL_2028_mw": 5.7,
-        "direct_mwh_yr": 3.3861,
-        "cascade_mwh_yr": 8.5241,
-        "cascade_mwh_yr_exact": 8.524147387202257,
-        "indirect_spillover_mwh_yr": 5.138
-      },
-      {
-        "bus_id": "BTO-110-SIA-609",
-        "county": "Siauliai",
-        "dL_2028_mw": 6.879,
-        "direct_mwh_yr": 4.0865,
-        "cascade_mwh_yr": 8.9873,
-        "cascade_mwh_yr_exact": 8.9872939023635,
-        "indirect_spillover_mwh_yr": 4.9008
-      },
-      {
-        "bus_id": "BTO-110-SIA-747",
-        "county": "Siauliai",
-        "dL_2028_mw": 4.904,
-        "direct_mwh_yr": 2.9133,
-        "cascade_mwh_yr": 8.2245,
-        "cascade_mwh_yr_exact": 8.224473174744285,
-        "indirect_spillover_mwh_yr": 5.3112
-      },
-      {
-        "bus_id": "BTO-110-UTN-374",
-        "county": "Utena",
-        "dL_2028_mw": 4.295,
-        "direct_mwh_yr": 2.5515,
-        "cascade_mwh_yr": 6.7185,
-        "cascade_mwh_yr_exact": 6.718482353306949,
-        "indirect_spillover_mwh_yr": 4.167
-      },
-      {
-        "bus_id": "BTO-110-UTN-381",
-        "county": "Utena",
-        "dL_2028_mw": 4.175,
-        "direct_mwh_yr": 2.4802,
-        "cascade_mwh_yr": 6.8944,
-        "cascade_mwh_yr_exact": 6.8944079772859475,
-        "indirect_spillover_mwh_yr": 4.4142
-      },
-      {
-        "bus_id": "BTO-110-UTN-468",
-        "county": "Utena",
-        "dL_2028_mw": 4.741,
-        "direct_mwh_yr": 2.8164,
-        "cascade_mwh_yr": 7.747,
-        "cascade_mwh_yr_exact": 7.746977052097578,
-        "indirect_spillover_mwh_yr": 4.9306
-      },
-      {
-        "bus_id": "BTO-110-UTN-511",
-        "county": "Utena",
-        "dL_2028_mw": 6.914,
-        "direct_mwh_yr": 4.1073,
-        "cascade_mwh_yr": 9.006,
-        "cascade_mwh_yr_exact": 9.006012821330017,
-        "indirect_spillover_mwh_yr": 4.8987
-      },
-      {
-        "bus_id": "BTO-110-UTN-903",
-        "county": "Utena",
-        "dL_2028_mw": 5.103,
-        "direct_mwh_yr": 3.0315,
-        "cascade_mwh_yr": 7.6954,
-        "cascade_mwh_yr_exact": 7.69539337996412,
-        "indirect_spillover_mwh_yr": 4.6639
-      },
-      {
-        "bus_id": "BTO-110-UTN-908",
-        "county": "Utena",
-        "dL_2028_mw": 1.929,
-        "direct_mwh_yr": 1.1459,
-        "cascade_mwh_yr": 5.1677,
-        "cascade_mwh_yr_exact": 5.1676711646008755,
-        "indirect_spillover_mwh_yr": 4.0217
-      },
-      {
-        "bus_id": "BTO-110-VNO-154",
-        "county": "Vilnius",
-        "dL_2028_mw": 2.871,
-        "direct_mwh_yr": 1.7055,
-        "cascade_mwh_yr": 7.1158,
-        "cascade_mwh_yr_exact": 7.115767925007336,
-        "indirect_spillover_mwh_yr": 5.4102
-      },
-      {
-        "bus_id": "BTO-110-VNO-390",
-        "county": "Vilnius",
-        "dL_2028_mw": 6.849,
-        "direct_mwh_yr": 4.0687,
-        "cascade_mwh_yr": 8.8314,
-        "cascade_mwh_yr_exact": 8.83140541507537,
-        "indirect_spillover_mwh_yr": 4.7627
-      },
-      {
-        "bus_id": "BTO-110-VNO-577",
-        "county": "Vilnius",
-        "dL_2028_mw": 5.21,
-        "direct_mwh_yr": 3.095,
-        "cascade_mwh_yr": 7.8074,
-        "cascade_mwh_yr_exact": 7.807400352096587,
-        "indirect_spillover_mwh_yr": 4.7124
-      },
-      {
-        "bus_id": "HV110.ALY.529",
-        "county": "Alytus",
-        "dL_2028_mw": 2.352,
-        "direct_mwh_yr": 1.3972,
-        "cascade_mwh_yr": 6.4061,
-        "cascade_mwh_yr_exact": 6.406096911193271,
-        "indirect_spillover_mwh_yr": 5.0089
-      },
-      {
-        "bus_id": "HV110.ALY.593",
-        "county": "Alytus",
-        "dL_2028_mw": 7.147,
-        "direct_mwh_yr": 4.2457,
-        "cascade_mwh_yr": 9.0339,
-        "cascade_mwh_yr_exact": 9.033886994645512,
-        "indirect_spillover_mwh_yr": 4.7882
-      },
-      {
-        "bus_id": "HV110.ALY.777",
-        "county": "Alytus",
-        "dL_2028_mw": 2.148,
-        "direct_mwh_yr": 1.276,
-        "cascade_mwh_yr": 5.9405,
-        "cascade_mwh_yr_exact": 5.940530601413001,
-        "indirect_spillover_mwh_yr": 4.6645
-      },
-      {
-        "bus_id": "HV110.ALY.801",
-        "county": "Alytus",
-        "dL_2028_mw": 2.014,
-        "direct_mwh_yr": 1.1964,
-        "cascade_mwh_yr": 6.1973,
-        "cascade_mwh_yr_exact": 6.197267392786815,
-        "indirect_spillover_mwh_yr": 5.0008
-      },
-      {
-        "bus_id": "HV110.KLP.217",
-        "county": "Klaipeda",
-        "dL_2028_mw": 4.126,
-        "direct_mwh_yr": 2.4511,
-        "cascade_mwh_yr": 7.0217,
-        "cascade_mwh_yr_exact": 7.021656675953213,
-        "indirect_spillover_mwh_yr": 4.5706
-      },
-      {
-        "bus_id": "HV110.KLP.292",
-        "county": "Klaipeda",
-        "dL_2028_mw": 5.886,
-        "direct_mwh_yr": 3.4966,
-        "cascade_mwh_yr": 8.5459,
-        "cascade_mwh_yr_exact": 8.545921005625472,
-        "indirect_spillover_mwh_yr": 5.0493
-      },
-      {
-        "bus_id": "HV110.KLP.643",
-        "county": "Klaipeda",
-        "dL_2028_mw": 7.073,
-        "direct_mwh_yr": 4.2018,
-        "cascade_mwh_yr": 9.0311,
-        "cascade_mwh_yr_exact": 9.031076723851871,
-        "indirect_spillover_mwh_yr": 4.8293
-      },
-      {
-        "bus_id": "HV110.KNS.119",
-        "county": "Kaunas",
-        "dL_2028_mw": 4.636,
-        "direct_mwh_yr": 2.754,
-        "cascade_mwh_yr": 7.8701,
-        "cascade_mwh_yr_exact": 7.870142591561111,
-        "indirect_spillover_mwh_yr": 5.1161
-      },
-      {
-        "bus_id": "HV110.KNS.123",
-        "county": "Kaunas",
-        "dL_2028_mw": 5.257,
-        "direct_mwh_yr": 3.123,
-        "cascade_mwh_yr": 6.7992,
-        "cascade_mwh_yr_exact": 6.799171172736126,
-        "indirect_spillover_mwh_yr": 3.6762
-      },
-      {
-        "bus_id": "HV110.KNS.267",
-        "county": "Kaunas",
-        "dL_2028_mw": 2.366,
-        "direct_mwh_yr": 1.4055,
-        "cascade_mwh_yr": 6.3182,
-        "cascade_mwh_yr_exact": 6.318239559538478,
-        "indirect_spillover_mwh_yr": 4.9127
-      },
-      {
-        "bus_id": "HV110.KNS.639",
-        "county": "Kaunas",
-        "dL_2028_mw": 2.434,
-        "direct_mwh_yr": 1.4459,
-        "cascade_mwh_yr": 6.1781,
-        "cascade_mwh_yr_exact": 6.178072919453898,
-        "indirect_spillover_mwh_yr": 4.7321
-      },
-      {
-        "bus_id": "HV110.KNS.831",
-        "county": "Kaunas",
-        "dL_2028_mw": 7.122,
-        "direct_mwh_yr": 4.2309,
-        "cascade_mwh_yr": 8.9993,
-        "cascade_mwh_yr_exact": 8.99931881037723,
-        "indirect_spillover_mwh_yr": 4.7684
-      },
-      {
-        "bus_id": "HV110.MRJ.264",
-        "county": "Marijampole",
-        "dL_2028_mw": 2.726,
-        "direct_mwh_yr": 1.6194,
-        "cascade_mwh_yr": 6.732,
-        "cascade_mwh_yr_exact": 6.732041601420786,
-        "indirect_spillover_mwh_yr": 5.1126
-      },
-      {
-        "bus_id": "HV110.MRJ.295",
-        "county": "Marijampole",
-        "dL_2028_mw": 2.926,
-        "direct_mwh_yr": 1.7382,
-        "cascade_mwh_yr": 6.0633,
-        "cascade_mwh_yr_exact": 6.063328321413024,
-        "indirect_spillover_mwh_yr": 4.3251
-      },
-      {
-        "bus_id": "HV110.MRJ.392",
-        "county": "Marijampole",
-        "dL_2028_mw": 2.282,
-        "direct_mwh_yr": 1.3556,
-        "cascade_mwh_yr": 6.0804,
-        "cascade_mwh_yr_exact": 6.080354323203542,
-        "indirect_spillover_mwh_yr": 4.7247
-      },
-      {
-        "bus_id": "HV110.MRJ.748",
-        "county": "Marijampole",
-        "dL_2028_mw": 6.318,
-        "direct_mwh_yr": 3.7533,
-        "cascade_mwh_yr": 8.8346,
-        "cascade_mwh_yr_exact": 8.834599092373267,
-        "indirect_spillover_mwh_yr": 5.0813
-      },
-      {
-        "bus_id": "HV110.PNV.521",
-        "county": "Panevezys",
-        "dL_2028_mw": 2.741,
-        "direct_mwh_yr": 1.6283,
-        "cascade_mwh_yr": 6.5774,
-        "cascade_mwh_yr_exact": 6.577408219464404,
-        "indirect_spillover_mwh_yr": 4.9491
-      },
-      {
-        "bus_id": "HV110.PNV.563",
-        "county": "Panevezys",
-        "dL_2028_mw": 2.397,
-        "direct_mwh_yr": 1.424,
-        "cascade_mwh_yr": 5.9604,
-        "cascade_mwh_yr_exact": 5.960389721538434,
-        "indirect_spillover_mwh_yr": 4.5364
-      },
-      {
-        "bus_id": "HV110.PNV.766",
-        "county": "Panevezys",
-        "dL_2028_mw": 4.148,
-        "direct_mwh_yr": 2.4641,
-        "cascade_mwh_yr": 6.321,
-        "cascade_mwh_yr_exact": 6.321043817703721,
-        "indirect_spillover_mwh_yr": 3.8569
-      },
-      {
-        "bus_id": "HV110.SIA.467",
-        "county": "Siauliai",
-        "dL_2028_mw": 1.872,
-        "direct_mwh_yr": 1.1121,
-        "cascade_mwh_yr": 5.6706,
-        "cascade_mwh_yr_exact": 5.67059856658079,
-        "indirect_spillover_mwh_yr": 4.5585
-      },
-      {
-        "bus_id": "HV110.SIA.533",
-        "county": "Siauliai",
-        "dL_2028_mw": 6.931,
-        "direct_mwh_yr": 4.1174,
-        "cascade_mwh_yr": 9.7538,
-        "cascade_mwh_yr_exact": 9.753792343490716,
-        "indirect_spillover_mwh_yr": 5.6364
-      },
-      {
-        "bus_id": "HV110.SIA.759",
-        "county": "Siauliai",
-        "dL_2028_mw": 6.09,
-        "direct_mwh_yr": 3.6178,
-        "cascade_mwh_yr": 8.228,
-        "cascade_mwh_yr_exact": 8.227988330301997,
-        "indirect_spillover_mwh_yr": 4.6102
-      },
-      {
-        "bus_id": "HV110.SIA.839",
-        "county": "Siauliai",
-        "dL_2028_mw": 3.487,
-        "direct_mwh_yr": 2.0715,
-        "cascade_mwh_yr": 6.9523,
-        "cascade_mwh_yr_exact": 6.952260260838391,
-        "indirect_spillover_mwh_yr": 4.8808
-      },
-      {
-        "bus_id": "HV110.SIA.860",
-        "county": "Siauliai",
-        "dL_2028_mw": 6.151,
-        "direct_mwh_yr": 3.654,
-        "cascade_mwh_yr": 8.6484,
-        "cascade_mwh_yr_exact": 8.648421530730378,
-        "indirect_spillover_mwh_yr": 4.9944
-      },
-      {
-        "bus_id": "HV110.SIA.892",
-        "county": "Siauliai",
-        "dL_2028_mw": 2.582,
-        "direct_mwh_yr": 1.5339,
-        "cascade_mwh_yr": 5.8577,
-        "cascade_mwh_yr_exact": 5.857655172164951,
-        "indirect_spillover_mwh_yr": 4.3238
-      },
-      {
-        "bus_id": "HV110.SIA.973",
-        "county": "Siauliai",
-        "dL_2028_mw": 4.556,
-        "direct_mwh_yr": 2.7065,
-        "cascade_mwh_yr": 7.6837,
-        "cascade_mwh_yr_exact": 7.683710686020963,
-        "indirect_spillover_mwh_yr": 4.9772
-      },
-      {
-        "bus_id": "HV110.UTN.133",
-        "county": "Utena",
-        "dL_2028_mw": 2.86,
-        "direct_mwh_yr": 1.699,
-        "cascade_mwh_yr": 5.7991,
-        "cascade_mwh_yr_exact": 5.799068486974498,
-        "indirect_spillover_mwh_yr": 4.1001
-      },
-      {
-        "bus_id": "HV110.UTN.421",
-        "county": "Utena",
-        "dL_2028_mw": 4.591,
-        "direct_mwh_yr": 2.7273,
-        "cascade_mwh_yr": 6.9244,
-        "cascade_mwh_yr_exact": 6.924429355330894,
-        "indirect_spillover_mwh_yr": 4.1971
-      },
-      {
-        "bus_id": "HV110.VNO.356",
-        "county": "Vilnius",
-        "dL_2028_mw": 5.234,
-        "direct_mwh_yr": 3.1093,
-        "cascade_mwh_yr": 7.8959,
-        "cascade_mwh_yr_exact": 7.895908887665289,
-        "indirect_spillover_mwh_yr": 4.7866
-      },
-      {
-        "bus_id": "HV110.VNO.645",
-        "county": "Vilnius",
-        "dL_2028_mw": 7.139,
-        "direct_mwh_yr": 4.241,
-        "cascade_mwh_yr": 9.1534,
-        "cascade_mwh_yr_exact": 9.153353063804838,
-        "indirect_spillover_mwh_yr": 4.9124
-      },
-      {
-        "bus_id": "HV110.VNO.841",
-        "county": "Vilnius",
-        "dL_2028_mw": 5.665,
-        "direct_mwh_yr": 3.3653,
-        "cascade_mwh_yr": 8.3693,
-        "cascade_mwh_yr_exact": 8.369265410758684,
-        "indirect_spillover_mwh_yr": 5.0039
-      },
-      {
-        "bus_id": "HV110.VNO.972",
-        "county": "Vilnius",
-        "dL_2028_mw": 2.091,
-        "direct_mwh_yr": 1.2422,
-        "cascade_mwh_yr": 6.4611,
-        "cascade_mwh_yr_exact": 6.46110360229213,
-        "indirect_spillover_mwh_yr": 5.2189
-      },
-      {
-        "bus_id": "LT110-ALY129",
-        "county": "Alytus",
-        "dL_2028_mw": 4.14,
-        "direct_mwh_yr": 2.4594,
-        "cascade_mwh_yr": 6.7928,
-        "cascade_mwh_yr_exact": 6.79279988273459,
-        "indirect_spillover_mwh_yr": 4.3334
-      },
-      {
-        "bus_id": "LT110-ALY317",
-        "county": "Alytus",
-        "dL_2028_mw": 5.473,
-        "direct_mwh_yr": 3.2513,
-        "cascade_mwh_yr": 7.4453,
-        "cascade_mwh_yr_exact": 7.44530336884919,
-        "indirect_spillover_mwh_yr": 4.194
-      },
-      {
-        "bus_id": "LT110-ALY358",
-        "county": "Alytus",
-        "dL_2028_mw": 6.718,
-        "direct_mwh_yr": 3.9909,
-        "cascade_mwh_yr": 8.7165,
-        "cascade_mwh_yr_exact": 8.71654167646436,
-        "indirect_spillover_mwh_yr": 4.7257
-      },
-      {
-        "bus_id": "LT110-ALY610",
-        "county": "Alytus",
-        "dL_2028_mw": 5.859,
-        "direct_mwh_yr": 3.4806,
-        "cascade_mwh_yr": 8.0866,
-        "cascade_mwh_yr_exact": 8.086628813382118,
-        "indirect_spillover_mwh_yr": 4.606
-      },
-      {
-        "bus_id": "LT110-ALY684",
-        "county": "Alytus",
-        "dL_2028_mw": 4.88,
-        "direct_mwh_yr": 2.899,
-        "cascade_mwh_yr": 7.7329,
-        "cascade_mwh_yr_exact": 7.732898016009789,
-        "indirect_spillover_mwh_yr": 4.8339
-      },
-      {
-        "bus_id": "LT110-ALY775",
-        "county": "Alytus",
-        "dL_2028_mw": 4.042,
-        "direct_mwh_yr": 2.4012,
-        "cascade_mwh_yr": 7.5727,
-        "cascade_mwh_yr_exact": 7.572687206243245,
-        "indirect_spillover_mwh_yr": 5.1715
-      },
-      {
-        "bus_id": "LT110-ALY928",
-        "county": "Alytus",
-        "dL_2028_mw": 6.353,
-        "direct_mwh_yr": 3.774,
-        "cascade_mwh_yr": 8.6406,
-        "cascade_mwh_yr_exact": 8.640579393464806,
-        "indirect_spillover_mwh_yr": 4.8665
-      },
-      {
-        "bus_id": "LT110-ALY962",
-        "county": "Alytus",
-        "dL_2028_mw": 5.869,
-        "direct_mwh_yr": 3.4865,
-        "cascade_mwh_yr": 8.5371,
-        "cascade_mwh_yr_exact": 8.537131717967693,
-        "indirect_spillover_mwh_yr": 5.0506
-      },
-      {
-        "bus_id": "LT110-KLP189",
-        "county": "Klaipeda",
-        "dL_2028_mw": 5.488,
-        "direct_mwh_yr": 3.2602,
-        "cascade_mwh_yr": 7.7093,
-        "cascade_mwh_yr_exact": 7.7093037179731745,
-        "indirect_spillover_mwh_yr": 4.4491
-      },
-      {
-        "bus_id": "LT110-KLP657",
-        "county": "Klaipeda",
-        "dL_2028_mw": 4.971,
-        "direct_mwh_yr": 2.9531,
-        "cascade_mwh_yr": 8.1576,
-        "cascade_mwh_yr_exact": 8.157558638928803,
-        "indirect_spillover_mwh_yr": 5.2045
-      },
-      {
-        "bus_id": "LT110-KLP692",
-        "county": "Klaipeda",
-        "dL_2028_mw": 7.099,
-        "direct_mwh_yr": 4.2172,
-        "cascade_mwh_yr": 9.5587,
-        "cascade_mwh_yr_exact": 9.55865812067241,
-        "indirect_spillover_mwh_yr": 5.3414
-      },
-      {
-        "bus_id": "LT110-KLP949",
-        "county": "Klaipeda",
-        "dL_2028_mw": 6.876,
-        "direct_mwh_yr": 4.0847,
-        "cascade_mwh_yr": 9.101,
-        "cascade_mwh_yr_exact": 9.10096739177723,
-        "indirect_spillover_mwh_yr": 5.0162
-      },
-      {
-        "bus_id": "LT110-KNS128",
-        "county": "Kaunas",
-        "dL_2028_mw": 3.219,
-        "direct_mwh_yr": 1.9123,
-        "cascade_mwh_yr": 6.7909,
-        "cascade_mwh_yr_exact": 6.790854445575167,
-        "indirect_spillover_mwh_yr": 4.8786
-      },
-      {
-        "bus_id": "LT110-KNS202",
-        "county": "Kaunas",
-        "dL_2028_mw": 3.625,
-        "direct_mwh_yr": 2.1535,
-        "cascade_mwh_yr": 7.7092,
-        "cascade_mwh_yr_exact": 7.709195136489544,
-        "indirect_spillover_mwh_yr": 5.5557
-      },
-      {
-        "bus_id": "LT110-KNS686",
-        "county": "Kaunas",
-        "dL_2028_mw": 3.929,
-        "direct_mwh_yr": 2.334,
-        "cascade_mwh_yr": 6.9858,
-        "cascade_mwh_yr_exact": 6.985778017857012,
-        "indirect_spillover_mwh_yr": 4.6517
-      },
-      {
-        "bus_id": "LT110-KNS710",
-        "county": "Kaunas",
-        "dL_2028_mw": 4.201,
-        "direct_mwh_yr": 2.4956,
-        "cascade_mwh_yr": 7.0255,
-        "cascade_mwh_yr_exact": 7.025545183702518,
-        "indirect_spillover_mwh_yr": 4.5299
-      },
-      {
-        "bus_id": "LT110-MRJ115",
-        "county": "Marijampole",
-        "dL_2028_mw": 2.87,
-        "direct_mwh_yr": 1.7049,
-        "cascade_mwh_yr": 6.5764,
-        "cascade_mwh_yr_exact": 6.576366752782701,
-        "indirect_spillover_mwh_yr": 4.8714
-      },
-      {
-        "bus_id": "LT110-MRJ344",
-        "county": "Marijampole",
-        "dL_2028_mw": 2.618,
-        "direct_mwh_yr": 1.5552,
-        "cascade_mwh_yr": 6.9619,
-        "cascade_mwh_yr_exact": 6.961899249976608,
-        "indirect_spillover_mwh_yr": 5.4067
-      },
-      {
-        "bus_id": "LT110-MRJ637",
-        "county": "Marijampole",
-        "dL_2028_mw": 2.934,
-        "direct_mwh_yr": 1.743,
-        "cascade_mwh_yr": 6.324,
-        "cascade_mwh_yr_exact": 6.3240129779962055,
-        "indirect_spillover_mwh_yr": 4.5811
-      },
-      {
-        "bus_id": "LT110-MRJ647",
-        "county": "Marijampole",
-        "dL_2028_mw": 5.63,
-        "direct_mwh_yr": 3.3445,
-        "cascade_mwh_yr": 8.4644,
-        "cascade_mwh_yr_exact": 8.464437566184944,
-        "indirect_spillover_mwh_yr": 5.1199
-      },
-      {
-        "bus_id": "LT110-MRJ886",
-        "county": "Marijampole",
-        "dL_2028_mw": 4.056,
-        "direct_mwh_yr": 2.4095,
-        "cascade_mwh_yr": 7.8148,
-        "cascade_mwh_yr_exact": 7.814784466043774,
-        "indirect_spillover_mwh_yr": 5.4053
-      },
-      {
-        "bus_id": "LT110-PNV640",
-        "county": "Panevezys",
-        "dL_2028_mw": 6.238,
-        "direct_mwh_yr": 3.7057,
-        "cascade_mwh_yr": 8.8329,
-        "cascade_mwh_yr_exact": 8.832949173452727,
-        "indirect_spillover_mwh_yr": 5.1272
-      },
-      {
-        "bus_id": "LT110-SIA164",
-        "county": "Siauliai",
-        "dL_2028_mw": 3.813,
-        "direct_mwh_yr": 2.2651,
-        "cascade_mwh_yr": 5.7974,
-        "cascade_mwh_yr_exact": 5.797384461994298,
-        "indirect_spillover_mwh_yr": 3.5322
-      },
-      {
-        "bus_id": "LT110-SIA197",
-        "county": "Siauliai",
-        "dL_2028_mw": 2.89,
-        "direct_mwh_yr": 1.7168,
-        "cascade_mwh_yr": 6.7012,
-        "cascade_mwh_yr_exact": 6.70124370322109,
-        "indirect_spillover_mwh_yr": 4.9844
-      },
-      {
-        "bus_id": "LT110-SIA266",
-        "county": "Siauliai",
-        "dL_2028_mw": 2.369,
-        "direct_mwh_yr": 1.4073,
-        "cascade_mwh_yr": 5.7417,
-        "cascade_mwh_yr_exact": 5.741709162669738,
-        "indirect_spillover_mwh_yr": 4.3344
-      },
-      {
-        "bus_id": "LT110-SIA621",
-        "county": "Siauliai",
-        "dL_2028_mw": 4.559,
-        "direct_mwh_yr": 2.7083,
-        "cascade_mwh_yr": 7.4716,
-        "cascade_mwh_yr_exact": 7.471609584276794,
-        "indirect_spillover_mwh_yr": 4.7633
-      },
-      {
-        "bus_id": "LT110-UTN880",
-        "county": "Utena",
-        "dL_2028_mw": 4.627,
-        "direct_mwh_yr": 2.7487,
-        "cascade_mwh_yr": 7.9816,
-        "cascade_mwh_yr_exact": 7.981573398194673,
-        "indirect_spillover_mwh_yr": 5.2329
-      },
-      {
-        "bus_id": "LT110-UTN887",
-        "county": "Utena",
-        "dL_2028_mw": 4.578,
-        "direct_mwh_yr": 2.7196,
-        "cascade_mwh_yr": 6.8285,
-        "cascade_mwh_yr_exact": 6.828471735407712,
-        "indirect_spillover_mwh_yr": 4.1089
-      },
-      {
-        "bus_id": "LT110-VNO198",
-        "county": "Vilnius",
-        "dL_2028_mw": 4.011,
-        "direct_mwh_yr": 2.3828,
-        "cascade_mwh_yr": 7.5723,
-        "cascade_mwh_yr_exact": 7.5723183768973135,
-        "indirect_spillover_mwh_yr": 5.1896
-      },
-      {
-        "bus_id": "LT110-VNO420",
-        "county": "Vilnius",
-        "dL_2028_mw": 3.334,
-        "direct_mwh_yr": 1.9806,
-        "cascade_mwh_yr": 6.5338,
-        "cascade_mwh_yr_exact": 6.53375671340569,
-        "indirect_spillover_mwh_yr": 4.5532
-      },
-      {
-        "bus_id": "LT110-VNO693",
-        "county": "Vilnius",
-        "dL_2028_mw": 5.187,
-        "direct_mwh_yr": 3.0814,
-        "cascade_mwh_yr": 7.7232,
-        "cascade_mwh_yr_exact": 7.7232433817284765,
-        "indirect_spillover_mwh_yr": 4.6419
-      },
-      {
-        "bus_id": "LT110-VNO958",
-        "county": "Vilnius",
-        "dL_2028_mw": 3.072,
-        "direct_mwh_yr": 1.8249,
-        "cascade_mwh_yr": 6.0755,
-        "cascade_mwh_yr_exact": 6.075533717838951,
-        "indirect_spillover_mwh_yr": 4.2506
-      }
-    ]
+    }
   },
   "shortcuts": {
     "s1_twfe": [
-      1429.3,
-      962.1,
-      1.3986
+      1565.2,
+      1052.2,
+      1.4362
     ],
     "s1_fd_ols": [
-      342.1,
-      113.5,
-      1.0759
+      370.1,
+      196.6,
+      1.0944
     ],
     "s1_pols": [
-      6095.9,
-      4854.0,
-      2.825
+      6153.9,
+      4864.9,
+      2.8365
     ],
     "s1_re_gls": [
-      1847.0,
-      1325.1,
-      1.5287
+      2003.2,
+      1398.9,
+      1.567
     ],
     "s1_frz_dl": [
+      193.2,
       0.0,
-      259.3,
-      1.0432
+      1.0322
     ],
     "s2_twfe_ctym": [
-      2.64,
-      2.367,
-      2.5174
+      2.639,
+      2.364,
+      2.5154
     ],
     "s2_rank1": [
-      2.641,
-      2.359,
-      2.5142
+      2.645,
+      2.364,
+      2.5186
     ],
     "s2_rank2": [
-      2.558,
-      2.17,
-      2.3832
+      2.523,
+      2.255,
+      2.402
     ],
     "s2_1shot3pc": [
-      2.528,
-      2.27,
-      2.412
+      2.53,
+      2.276,
+      2.4157
     ],
     "s2_fwl_pc1": [
-      2.508,
-      2.213,
-      2.3753
+      2.469,
+      2.226,
+      2.3598
     ],
-    "s3_nonspatial": [
-      1.0,
-      288.9
+    "s3_pooled": [
+      151.4,
+      118.4,
+      269.7
     ],
-    "s3_sem_mle": [
-      1.0,
-      211.3
+    "s3_re_ologit": [
+      230.8,
+      164.8,
+      395.7
     ],
-    "s3_plain_sar": [
-      5.206,
-      1292.2
+    "s3_mundlak_pool": [
+      301.0,
+      210.3,
+      511.3
     ],
-    "s3_sdm_mle": [
-      6.053,
-      1469.7
+    "s3_lin_fe": [
+      280.0,
+      203.9,
+      483.9
     ],
-    "s3_slx1": [
-      1.696,
-      496.2
+    "s3_quad_fe": [
+      274.2,
+      198.1,
+      472.2
     ],
-    "s3_slols": [
-      12.41,
-      3009.0
+    "s3_uc_fe_logit": [
+      631.3,
+      399.2,
+      1030.4
+    ],
+    "s3_uc_fe_probit": [
+      618.7,
+      403.0,
+      1021.8
     ],
     "combine_rigorous": {
-      "E_point": 1017.0,
-      "LCB_95": 972.1,
-      "UCB_95": 1064.0,
-      "rel_se_pct": 2.31,
+      "E_point": 974.5,
+      "LCB_95": 934.6,
+      "UCB_95": 1016.0,
+      "rel_se_pct": 2.13,
       "verdict": "RELEASE_STANDBY"
     },
     "combine_direct": {
-      "E_point": 725.6,
-      "LCB_95": 699.1,
-      "UCB_95": 753.0,
-      "rel_se_pct": 1.89,
+      "E_point": 676.9,
+      "LCB_95": 656.3,
+      "UCB_95": 698.3,
+      "rel_se_pct": 1.58,
       "verdict": "RELEASE_STANDBY"
     },
     "combine_s1_lost": {
-      "E_point": 1321.9,
-      "LCB_95": 1248.7,
-      "UCB_95": 1399.3,
-      "rel_se_pct": 2.9,
+      "E_point": 1322.6,
+      "LCB_95": 1245.8,
+      "UCB_95": 1404.1,
+      "rel_se_pct": 3.05,
       "verdict": "RELEASE_STANDBY"
     },
     "combine_s2_lost": {
-      "E_point": 3399.9,
-      "LCB_95": 3196.4,
-      "UCB_95": 3616.2,
-      "rel_se_pct": 3.15,
+      "E_point": 3580.8,
+      "LCB_95": 3357.2,
+      "UCB_95": 3819.2,
+      "rel_se_pct": 3.29,
       "verdict": "MANDATE_EXPANSION"
     },
     "combine_s3_lost": {
-      "E_point": 728.6,
-      "LCB_95": 688.1,
-      "UCB_95": 771.3,
-      "rel_se_pct": 2.91,
+      "E_point": 707.0,
+      "LCB_95": 669.1,
+      "UCB_95": 747.0,
+      "rel_se_pct": 2.81,
       "verdict": "RELEASE_STANDBY"
     },
     "combine_s1_s2_lost": {
-      "E_point": 2504.7,
-      "LCB_95": 2373.0,
-      "UCB_95": 2643.7,
-      "rel_se_pct": 2.76,
+      "E_point": 2554.9,
+      "LCB_95": 2413.9,
+      "UCB_95": 2704.2,
+      "rel_se_pct": 2.9,
       "verdict": "MANDATE_EXPANSION"
     },
     "combine_s1_s3_lost": {
-      "E_point": 536.7,
-      "LCB_95": 511.2,
-      "UCB_95": 563.5,
-      "rel_se_pct": 2.48,
+      "E_point": 504.4,
+      "LCB_95": 481.8,
+      "UCB_95": 528.1,
+      "rel_se_pct": 2.34,
       "verdict": "RELEASE_STANDBY"
     },
     "combine_s2_s3_lost": {
-      "E_point": 1380.5,
-      "LCB_95": 1307.7,
-      "UCB_95": 1457.3,
-      "rel_se_pct": 2.76,
-      "verdict": "AUDIT_FLOOR"
+      "E_point": 1365.7,
+      "LCB_95": 1296.9,
+      "UCB_95": 1438.3,
+      "rel_se_pct": 2.64,
+      "verdict": "RELEASE_STANDBY"
     },
     "combine_of_s1": {
-      "E_point": 1016.9,
-      "LCB_95": 959.4,
-      "UCB_95": 1077.9,
-      "rel_se_pct": 2.97,
+      "E_point": 1007.8,
+      "LCB_95": 947.7,
+      "UCB_95": 1071.8,
+      "rel_se_pct": 3.14,
       "verdict": "RELEASE_STANDBY"
     },
     "combine_frz_dl": {
-      "E_point": 986.0,
-      "LCB_95": 921.9,
-      "UCB_95": 1054.5,
-      "rel_se_pct": 3.43,
+      "E_point": 950.5,
+      "LCB_95": 883.4,
+      "UCB_95": 1022.7,
+      "rel_se_pct": 3.74,
       "verdict": "RELEASE_STANDBY"
     },
     "combine_of_s2": {
-      "E_point": 3218.6,
-      "LCB_95": 3028.7,
-      "UCB_95": 3420.3,
-      "rel_se_pct": 3.1,
+      "E_point": 3419.4,
+      "LCB_95": 3208.9,
+      "UCB_95": 3643.8,
+      "rel_se_pct": 3.24,
       "verdict": "MANDATE_EXPANSION"
     },
     "combine_of_s2_r1": {
-      "E_point": 3395.5,
-      "LCB_95": 3195.9,
-      "UCB_95": 3607.5,
-      "rel_se_pct": 3.09,
+      "E_point": 3585.4,
+      "LCB_95": 3365.3,
+      "UCB_95": 3820.0,
+      "rel_se_pct": 3.23,
       "verdict": "MANDATE_EXPANSION"
     },
     "combine_of_s2_fwl1": {
-      "E_point": 3207.9,
-      "LCB_95": 3015.5,
-      "UCB_95": 3412.6,
-      "rel_se_pct": 3.16,
+      "E_point": 3359.3,
+      "LCB_95": 3149.1,
+      "UCB_95": 3583.7,
+      "rel_se_pct": 3.3,
       "verdict": "MANDATE_EXPANSION"
     },
     "combine_of_s3": {
-      "E_point": 3259.2,
-      "LCB_95": 3072.8,
-      "UCB_95": 3456.9,
-      "rel_se_pct": 3.0,
+      "E_point": 2700.8,
+      "LCB_95": 2525.0,
+      "UCB_95": 2888.8,
+      "rel_se_pct": 3.43,
       "verdict": "MANDATE_EXPANSION"
     },
-    "combine_sdm_s3": {
-      "E_point": 3706.9,
-      "LCB_95": 3501.6,
-      "UCB_95": 3924.3,
-      "rel_se_pct": 2.91,
+    "combine_uc_probit_s3": {
+      "E_point": 2678.1,
+      "LCB_95": 2503.2,
+      "UCB_95": 2865.1,
+      "rel_se_pct": 3.44,
       "verdict": "MANDATE_EXPANSION"
     },
-    "combine_sem_s3": {
-      "E_point": 532.9,
-      "LCB_95": 500.6,
-      "UCB_95": 567.3,
-      "rel_se_pct": 3.19,
+    "combine_re_s3": {
+      "E_point": 1037.0,
+      "LCB_95": 955.4,
+      "UCB_95": 1125.6,
+      "rel_se_pct": 4.18,
+      "verdict": "RELEASE_STANDBY"
+    },
+    "combine_mp_s3": {
+      "E_point": 1340.0,
+      "LCB_95": 1247.2,
+      "UCB_95": 1439.8,
+      "rel_se_pct": 3.66,
+      "verdict": "RELEASE_STANDBY"
+    },
+    "combine_lin_s3": {
+      "E_point": 1268.4,
+      "LCB_95": 1185.3,
+      "UCB_95": 1357.3,
+      "rel_se_pct": 3.46,
+      "verdict": "RELEASE_STANDBY"
+    },
+    "combine_quad_s3": {
+      "E_point": 1237.8,
+      "LCB_95": 1153.7,
+      "UCB_95": 1328.0,
+      "rel_se_pct": 3.59,
       "verdict": "RELEASE_STANDBY"
     },
     "combine_ov_s1": {
-      "E_point": 2670.0,
-      "LCB_95": 2539.7,
-      "UCB_95": 2807.1,
-      "rel_se_pct": 2.55,
+      "E_point": 2612.0,
+      "LCB_95": 2479.6,
+      "UCB_95": 2751.3,
+      "rel_se_pct": 2.65,
       "verdict": "MANDATE_EXPANSION"
     },
     "combine_ov_s3": {
-      "E_point": 7589.4,
-      "LCB_95": 7206.7,
-      "UCB_95": 7992.3,
-      "rel_se_pct": 2.64,
+      "E_point": 2700.8,
+      "LCB_95": 2525.0,
+      "UCB_95": 2888.8,
+      "rel_se_pct": 3.43,
       "verdict": "MANDATE_EXPANSION"
     },
     "combine_ccep_global": {
-      "E_point": 3387.5,
-      "LCB_95": 3185.6,
-      "UCB_95": 3602.2,
-      "rel_se_pct": 3.14,
+      "E_point": 3585.7,
+      "LCB_95": 3362.6,
+      "UCB_95": 3823.6,
+      "rel_se_pct": 3.28,
       "verdict": "MANDATE_EXPANSION"
     }
   }

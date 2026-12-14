@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Process-native world layer for task22 Architecture 15 (Baltijos Tinklo Operavimas AB, Lithuania).
+"""Process-native world layer for task22 Architecture 16 (Baltijos Tinklo Operavimas AB, Lithuania).
 
 Builds deterministic entity registries, non-sequential irregular IDs, weekly calendar-aligned splits,
-NDJSON provisional/settled inverter revisions, XML tie-line attributes, real Europe/Vilnius DST
-snapshot timestamps, and authentic non-admin Baltic energy distractors directly around
-core.simulate_world(seed=22151) with zero drift on every core array.
+NDJSON provisional/settled inverter revisions, XML 110 kV protection-bay register, real Europe/Vilnius
+winter peak-cycle timestamps with pre-cutover kW-to-MW load scaling, and authentic non-admin Baltic
+energy distractors directly around core.simulate_world(seed=22161) with zero drift on every core array.
 """
 import calendar
 import datetime as dt
@@ -29,6 +29,15 @@ COUNTIES = [
     ("Utena", "UTN"),
     ("Marijampole", "MRJ"),
 ]
+
+N_BUSES_110KV = 96
+
+SEVERITY_CODES = {
+    0: "NONE",
+    1: "TRANSIENT_AUTO_RECLOSE",
+    2: "SUSTAINED_ELEMENT_TRIP",
+    3: "SEVERE_BUSBAR_LOCKOUT",
+}
 
 # Personas drawn via guard.py names --geo lithuania --seed 22141
 PERSONAS = {
@@ -64,8 +73,6 @@ def build_world(seed=core.SEED_DEFAULT):
     leg_f_nums = _irregular_codes(rng, 2 * core.S1_N_CLASS, 11041, 89917)
 
     feeders = []
-    # Keep index order mapping exact to core.py arrays (0..1199 coast, 0..1199 forest)
-    # We shuffle output row order when serializing CSV/SQLite, while keeping exact feeder_id lookup!
     f_idx = 0
     for cls_key, cls_label, cprobs in [
         ("coast", "BALTIC_COASTAL", coastal_probs),
@@ -74,7 +81,6 @@ def build_world(seed=core.SEED_DEFAULT):
         cty_draw = rng.choice(len(COUNTIES), size=core.S1_N_CLASS, p=cprobs)
         for j in range(core.S1_N_CLASS):
             cname, ccode = COUNTIES[int(cty_draw[j])]
-            # Vary ID shapes organically (3 realistic regional naming variants)
             shape = f_idx % 3
             num = f_nums[f_idx]
             if shape == 0:
@@ -132,13 +138,13 @@ def build_world(seed=core.SEED_DEFAULT):
             "primary_kv": 110,
         })
 
-    # 3. Step 3 110 kV Transmission Buses (96 buses across 8 counties, irregular distribution)
-    b_nums = _irregular_codes(rng, core.S3_N_BUS, 111, 977)
-    leg_b_nums = _irregular_codes(rng, core.S3_N_BUS, 304, 896)
+    # 3. Parent 110 kV Transmission Buses (96 buses across 8 counties) + 8,000 Protection Bays (4,000 LINE_BAY + 4,000 XFMR_BAY)
+    b_nums = _irregular_codes(rng, N_BUSES_110KV, 111, 977)
+    leg_b_nums = _irregular_codes(rng, N_BUSES_110KV, 304, 896)
     bus_cty_probs = np.array([0.17, 0.16, 0.14, 0.12, 0.11, 0.10, 0.10, 0.10])
-    bus_ctys = rng.choice(len(COUNTIES), size=core.S3_N_BUS, p=bus_cty_probs)
+    bus_ctys = rng.choice(len(COUNTIES), size=N_BUSES_110KV, p=bus_cty_probs)
     buses = []
-    for i in range(core.S3_N_BUS):
+    for i in range(N_BUSES_110KV):
         cname, ccode = COUNTIES[int(bus_ctys[i])]
         shape = i % 3
         num = b_nums[i]
@@ -149,17 +155,54 @@ def build_world(seed=core.SEED_DEFAULT):
         else:
             bid = f"LT110-{ccode}{num:03d}"
         leg_id = f"BUS_LT_OLD_{leg_b_nums[i]}"
-        therm_mw = round(float(rng.uniform(62.0, 148.0)), 1)
+        therm_mw = round(float(rng.uniform(95.0, 210.0)), 1)
         comm_yr = int(rng.integers(1968, 2020))
         buses.append({
             "bus_idx": i,
             "bus_id": bid,
             "legacy_dms_code": leg_id,
             "county": cname,
+            "county_code": ccode,
             "voltage_kv": 110,
             "thermal_rating_mw": therm_mw,
             "commissioned_year": comm_yr,
         })
+
+    n_bays_tot = 2 * core.S3_N_CLASS
+    bay_nums = _irregular_codes(rng, n_bays_tot, 10011, 98993)
+    leg_bay_nums = _irregular_codes(rng, n_bays_tot, 110013, 899971)
+    relay_gens = ["ABB-REL670", "Siemens-7SL87", "SEL-421-Dual", "GE-D60-Legacy"]
+    bays = []
+    bay_pos = 0
+    for cls_key, cls_label in [("line", "LINE_BAY"), ("xfmr", "XFMR_BAY")]:
+        parent_draws = rng.integers(0, N_BUSES_110KV, size=core.S3_N_CLASS)
+        for j in range(core.S3_N_CLASS):
+            pbus = buses[int(parent_draws[j])]
+            ccode = pbus["county_code"]
+            shape = bay_pos % 3
+            num = bay_nums[bay_pos]
+            if shape == 0:
+                bay_id = f"LT-110B-{ccode}-{num}"
+            elif shape == 1:
+                bay_id = f"BTO.BAY.{ccode}{num}"
+            else:
+                bay_id = f"PB110-{ccode}-{num:05d}"
+            leg_id = f"BAY_OLD_{leg_bay_nums[bay_pos]}"
+            rated_mva = round(float(rng.choice([125.0, 140.0, 160.0, 180.0, 200.0]) + rng.uniform(-2.4, 2.4)), 1)
+            comm_yr = int(rng.integers(1975, 2021))
+            bays.append({
+                "cls_key": cls_key,
+                "cls_idx": j,
+                "bay_id": bay_id,
+                "legacy_dms_code": leg_id,
+                "bay_class": cls_label,
+                "parent_bus_id": pbus["bus_id"],
+                "county": pbus["county"],
+                "rated_mva": rated_mva,
+                "relay_generation": relay_gens[int(rng.integers(0, len(relay_gens)))],
+                "commissioned_year": comm_yr,
+            })
+            bay_pos += 1
 
     # 4. Step 2 calendar-aligned 4 weekly settlement periods per month (48 x 4 = 192 periods -> 30,720 rows)
     # Every period date sits strictly inside its calendar month (days 1-7, 8-14, 15-21, 22-end)
@@ -288,79 +331,52 @@ def build_world(seed=core.SEED_DEFAULT):
     # Sort chronologically by posted_utc with irregular tie-break (authentic append-only log)
     ndjson_records.sort(key=lambda r: (r["posted_utc"], r["msg_id"]))
 
-    # 6. Step 3 250 weekly peak-stress snapshots (2021..2025, 50 snapshots/yr, daytime Europe/Vilnius -> UTC)
-    # Build 250 distinct realistic peak-stress dates spanning 2021-01-05 .. 2025-12-23
-    snap_meta = []
-    cur = dt.date(2021, 1, 5)
-    for s_idx in range(core.S3_S_SNAP):
-        # Advance by 6, 7, or 8 days with realistic irregular peak-day timing (no fixed increment!)
-        if s_idx > 0:
-            step_days = int(rng.choice([6, 7, 7, 7, 8]))
-            cur = cur + dt.timedelta(days=step_days)
-            if cur > dt.date(2025, 12, 27):
-                cur = dt.date(2025, 12, 27)
-        hr_local = int(rng.integers(14, 19))  # 14:00..18:00 local -> 11:00..16:00 UTC (never splits date!)
-        mn_local = int(rng.choice([0, 15, 30, 45]))
-        dt_local = dt.datetime(cur.year, cur.month, cur.day, hr_local, mn_local, 0, tzinfo=VILNIUS_TZ)
-        dt_utc = dt_local.astimezone(UTC_TZ)
-        is_legacy = dt_utc < dt.datetime(2023, 7, 1, 0, 0, 0, tzinfo=UTC_TZ)
-        # Format pre-cutover in EET/EEST ISO offset, post-cutover in UTC Z
-        ts_str = dt_local.isoformat(sep=" ") if is_legacy else dt_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
-        snap_meta.append({
-            "snap_idx": s_idx,
-            "snapshot_id": f"SNP-{cur.year}-{(s_idx + 1):03d}",
-            "dt_utc": dt_utc,
-            "ts_str": ts_str,
-            "is_legacy": is_legacy,
-        })
-    # Ensure strict chronological spacing and unique dates within 2021..2025
-    assert len({m["dt_utc"] for m in snap_meta}) == core.S3_S_SNAP
-    assert snap_meta[-1]["dt_utc"].date() <= dt.date(2025, 12, 31)
-
-    Y3, X3, Z3 = w["s3"]["Y"], w["s3"]["X"], w["s3"]["Z"]
-    bus_snap_rows = []
-    for s_idx, sm in enumerate(snap_meta):
-        src_sys = "DMS-Legacy" if sm["is_legacy"] else "GridPulse v4"
-        exp_d = f"2026-02-{int(rng.integers(11, 25)):02d}"
-        for b_idx in range(core.S3_N_BUS):
-            b = buses[b_idx]
-            bus_snap_rows.append({
-                "snapshot_id": sm["snapshot_id"],
-                "snapshot_ts": sm["ts_str"],
-                "asset_code": b["legacy_dms_code"] if sm["is_legacy"] else b["bus_id"],
-                "annualized_contingency_ens_mwh_yr": round(float(Y3[b_idx, s_idx]), 3),
-                "bus_peak_load_mw": round(float(X3[b_idx, s_idx]), 4),
-                "storm_wind_idx": round(float(Z3[b_idx, s_idx]), 4),
-                "source_system": src_sys,
+    # 6. Step 3 24,000 bay-winter ordinal contingency records (8,000 bays x 3 winter cycles: 2023, 2024, 2025)
+    # Winter 2023 (Jan-Feb 2023) sits before July 1, 2023 DMS-Legacy cutover -> BAY_OLD_*, kW (*1000), Europe/Vilnius (+02:00)
+    # Winters 2024 & 2025 sit after cutover -> canonical bay_id, MW, UTC (Z)
+    ev_nums = _irregular_codes(rng, len(bays) * core.S3_T_WINTERS, 100003, 989987)
+    ev_pos = 0
+    winter_years = [2023, 2024, 2025]
+    bay_winter_rows = []
+    for bay in bays:
+        cls_k = bay["cls_key"]
+        j = bay["cls_idx"]
+        S_arr = w["s3"][cls_k]["S"][j]
+        X_arr = w["s3"][cls_k]["X"][j]
+        Z_arr = w["s3"][cls_k]["Z"][j]
+        for t_idx, wyr in enumerate(winter_years):
+            is_legacy = (wyr == 2023)
+            # Peak winter stress day in mid-Jan to mid-Feb
+            day_off = int(rng.integers(0, 38))
+            d_peak = dt.date(wyr, 1, 10) + dt.timedelta(days=day_off)
+            hr_local = int(rng.integers(16, 20))
+            mn_local = int(rng.choice([0, 15, 30, 45]))
+            dt_local = dt.datetime(d_peak.year, d_peak.month, d_peak.day, hr_local, mn_local, 0, tzinfo=VILNIUS_TZ)
+            dt_utc = dt_local.astimezone(UTC_TZ)
+            ts_str = dt_local.isoformat(sep=" ") if is_legacy else dt_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
+            x_mw = float(X_arr[t_idx])
+            load_val = int(round(x_mw * 1000.0)) if is_legacy else round(x_mw, 3)
+            sev_tier = int(S_arr[t_idx])
+            exp_d = f"2026-02-{int(rng.integers(11, 26)):02d}"
+            bay_winter_rows.append({
+                "event_record_id": f"BCT-{ev_nums[ev_pos]}",
+                "winter_year": wyr,
+                "peak_cycle_ts": ts_str,
+                "asset_code": bay["legacy_dms_code"] if is_legacy else bay["bay_id"],
+                "bay_peak_load_val": load_val,
+                "load_unit": "kW" if is_legacy else "MW",
+                "winter_ice_load_idx": round(float(Z_arr[t_idx]), 4),
+                "contingency_severity_tier": sev_tier,
+                "severity_code": SEVERITY_CODES[sev_tier],
+                "source_system": "DMS-Legacy" if is_legacy else "GridPulse v4",
                 "export_date": exp_d,
             })
-    rng.shuffle(bus_snap_rows)
+            ev_pos += 1
+    rng.shuffle(bay_winter_rows)
 
-    # 7. Step 3 XML tie-lines from symmetric Adj matrix (strictly consistent reactance & admittance)
-    Adj = w["s3"]["Adj"]
-    tie_lines = []
-    n_edges = int(np.sum(np.triu(Adj, 1) > 0))
-    tl_nums = _irregular_codes(rng, n_edges, 1004, 8991)
-    tpos = 0
-    for i in range(core.S3_N_BUS):
-        for j in range(i + 1, core.S3_N_BUS):
-            adm = float(Adj[i, j])
-            if adm > 0.0:
-                # 110 kV line: realistic admittance_siemens = adm, reactance_ohm = 1 / adm
-                length_km = round(float(max(4.5, 22.0 / adm + rng.normal(0.0, 2.4))), 2)
-                react_ohm = round(1.0 / adm, 4)
-                limit_mw = round(float(rng.choice([95.0, 115.0, 135.0, 155.0]) + rng.uniform(-3.0, 3.0)), 1)
-                tie_lines.append({
-                    "line_id": f"TL-110-{tl_nums[tpos]}",
-                    "bus_a": buses[i]["bus_id"],
-                    "bus_b": buses[j]["bus_id"],
-                    "length_km": length_km,
-                    "reactance_ohm": react_ohm,
-                    "admittance_siemens": round(adm, 4),
-                    "thermal_limit_mw": limit_mw,
-                })
-                tpos += 1
-    rng.shuffle(tie_lines)
+    # 7. Step 3 XML protection register ordering (non-alphabetical organic order)
+    bays_xml = list(bays)
+    rng.shuffle(bays_xml)
 
     # 8. Step 1 annual feeder rows (12,000) and TSV weather rows (12,000)
     f_annual_rows = []
@@ -369,7 +385,6 @@ def build_world(seed=core.SEED_DEFAULT):
     obs_nums = _irregular_codes(rng, 2 * core.S1_N_CLASS * core.S1_T_YEARS, 200019, 979963)
     rpos = 0
     stations = ["LHMT-Klaipeda", "LHMT-Kaunas", "LHMT-Vilnius", "LHMT-Siauliai", "LHMT-Panevezys", "LHMT-Utena", "LHMT-Lazdijai"]
-    # County-year seasonal freezing-rain hours (meteorological station summary, independent of feeder-level W)
     cty_frz_yr = {}
     for cname, _ in COUNTIES:
         for yr in range(2021, 2026):
@@ -378,10 +393,9 @@ def build_world(seed=core.SEED_DEFAULT):
         Y_arr = w["s1"][f["cls_key"]]["Y"][f["cls_idx"]]
         W_arr = w["s1"][f["cls_key"]]["W"][f["cls_idx"]]
         for t_idx, yr in enumerate(range(2021, 2026)):
-            is_legacy = yr <= 2022  # pre-July-2023 annual accounting closed in DMS-Legacy
+            is_legacy = yr <= 2022
             y_val = float(Y_arr[t_idx])
             w_val = float(W_arr[t_idx])
-            # Exact integer kWh in DMS-Legacy -> /1000 matches core.py 3-decimal Y1 with 0.000 drift
             out_val = int(round(y_val * 1000.0)) if is_legacy else round(y_val, 3)
             int_cnt = max(2, int(round(y_val * 0.42 + rng.normal(0.0, 2.2))))
             exp_d = f"2026-02-{int(rng.integers(12, 22)):02d}"
@@ -458,33 +472,66 @@ def build_world(seed=core.SEED_DEFAULT):
                 "biomass_fuel_share": bio_share,
             })
 
-    # 11. 2028 load additions schedule (exact dL3 vector summing to 430.000 MW)
-    dL3 = w["s3"]["dL"]
-    proj_cats = ["Industrial Park Connection", "Rail Electrification Feeder", "Data Campus Substation", "Heat-Pump District Reinforcement"]
-    plan_load_rows = []
-    for i, b in enumerate(buses):
-        plan_load_rows.append({
-            "bus_id": b["bus_id"],
-            "county": b["county"],
-            "scheduled_load_addition_mw": round(float(dL3[i]), 3),
-            "project_category": proj_cats[int(rng.integers(0, len(proj_cats)))],
-            "in_service_quarter": f"2028-Q{int(rng.integers(1, 5))}",
-        })
-    # Shuffle plan rows so bus order is not trivial
-    rng.shuffle(plan_load_rows)
+    # 11. 2028 Transmission Bay Expansion Plan & Severity Tier Energy Schedule (directly from core.S3_CFG)
+    plan_tx_rows = [
+        {
+            "bay_class": "LINE_BAY",
+            "expansion_bay_count_2028": int(core.S3_CFG["line"]["n_bays_2028"]),
+            "scheduled_load_addition_mw_per_bay": float(core.S3_CFG["line"]["dL_mw"]),
+            "baseline_p_ge_tier1": float(core.S3_CFG["line"]["cum_p0"][0]),
+            "baseline_p_ge_tier2": float(core.S3_CFG["line"]["cum_p0"][1]),
+            "baseline_p_ge_tier3": float(core.S3_CFG["line"]["cum_p0"][2]),
+        },
+        {
+            "bay_class": "XFMR_BAY",
+            "expansion_bay_count_2028": int(core.S3_CFG["xfmr"]["n_bays_2028"]),
+            "scheduled_load_addition_mw_per_bay": float(core.S3_CFG["xfmr"]["dL_mw"]),
+            "baseline_p_ge_tier1": float(core.S3_CFG["xfmr"]["cum_p0"][0]),
+            "baseline_p_ge_tier2": float(core.S3_CFG["xfmr"]["cum_p0"][1]),
+            "baseline_p_ge_tier3": float(core.S3_CFG["xfmr"]["cum_p0"][2]),
+        },
+    ]
+    plan_tier_rows = [
+        {
+            "severity_tier": 0,
+            "severity_code": "NONE",
+            "expected_outage_energy_mwh_per_event": float(core.S3_TIER_MWH[0]),
+            "operational_definition": "No protection relay trip or customer outage interruption",
+        },
+        {
+            "severity_tier": 1,
+            "severity_code": "TRANSIENT_AUTO_RECLOSE",
+            "expected_outage_energy_mwh_per_event": float(core.S3_TIER_MWH[1]),
+            "operational_definition": "Transient 110 kV fault cleared by high-speed automatic reclose",
+        },
+        {
+            "severity_tier": 2,
+            "severity_code": "SUSTAINED_ELEMENT_TRIP",
+            "expected_outage_energy_mwh_per_event": float(core.S3_TIER_MWH[2]),
+            "operational_definition": "Sustained single-element trip requiring manual switching restoration",
+        },
+        {
+            "severity_tier": 3,
+            "severity_code": "SEVERE_BUSBAR_LOCKOUT",
+            "expected_outage_energy_mwh_per_event": float(core.S3_TIER_MWH[3]),
+            "operational_definition": "Severe busbar lockout or multi-breaker protection isolation",
+        },
+    ]
 
     return {
         "core_world": w,
         "feeders": feeders,
         "substations": substations,
         "buses": buses,
+        "bays": bays,
+        "bays_xml": bays_xml,
         "f_annual_rows": f_annual_rows,
         "f_weather_rows": f_weather_rows,
         "sub_weekly_rows": sub_weekly_rows,
         "ndjson_records": ndjson_records,
-        "bus_snap_rows": bus_snap_rows,
-        "tie_lines": tie_lines,
-        "plan_load_rows": plan_load_rows,
+        "bay_winter_rows": bay_winter_rows,
+        "plan_tx_rows": plan_tx_rows,
+        "plan_tier_rows": plan_tier_rows,
         "nordbalt_days": nordbalt_days,
         "chp_rows": chp_rows,
     }
@@ -495,6 +542,5 @@ if __name__ == "__main__":
     print(
         f"world OK: feeders={len(bw['feeders'])}, f_ann={len(bw['f_annual_rows'])}, "
         f"sub_wk={len(bw['sub_weekly_rows'])}, ndjson={len(bw['ndjson_records'])}, "
-        f"bus_snaps={len(bw['bus_snap_rows'])}, ties={len(bw['tie_lines'])}, "
-        f"dL_sum={sum(r['scheduled_load_addition_mw'] for r in bw['plan_load_rows']):.3f} MW"
+        f"bays={len(bw['bays'])}, bay_winters={len(bw['bay_winter_rows'])}"
     )
