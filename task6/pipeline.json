@@ -1329,13 +1329,13 @@
   "submission.md": "d6fb4f92a2290e8d0d55dd248f887c8c"
  },
  "duplicate_check": {
-  "date": "2026-12-13",
-  "skeleton": "PASS (0 BLOCK, 0 WARN; 3 virgin ML/statistical-learning lessons, 0 closed strategies, 0 approved collisions)",
-  "heart": "PASS (0 BLOCK, 0 WARN; max driver/stump similarity 0.04 against other slots, 0.07 own slot)",
-  "surface": "PASS (exit 0; surface=0.077, 1/8 house-template frame tells; 7/7 exact Dutch personas from guard.py names)",
-  "template": "PASS (0 BLOCK, 0 WARN)",
+  "date": "2026-12-14",
+  "skeleton": "PASS (0 BLOCK, 0 WARN; 2 virgin causal-ML lessons + proven L152, 0 closed strategies, 0 approved collisions)",
+  "heart": "PASS/WARN (0 BLOCK, 1 soft WARN ban.strategy causal_design against ag_task12; max other-slot similarity 0.04)",
+  "surface": "PASS (exit 0, 0 BLOCK; surface=0.077, 1/8 house-template frame tells; 6/6 exact Dutch personas)",
+  "template": "PASS (0 BLOCK, 0 WARN; nearest 2/6)",
   "nearest": "max similarity 0.04 across other task slots; 0 BLOCK, 0 WARN",
-  "post_pull_h31": "2026-12-13 post-pull H31 after rebase onto 972b8a5: skeleton selftest PASS, guard.py validate PASS, template_check PASS (0 BLOCK), guard.py heart PASS (0 BLOCK, 0 WARN, max other-slot sim 0.04), guard.py surface PASS (exit 0, surface=0.077, 1/8 house-template tells), audit_containers PASS (0 FAIL, 0 WARN), voice-check 31/31 PASS (0/9 signals)."
+  "post_pull_h31": "2026-12-14 post-pull H31 after rebase onto bf34d8a: skeleton selftest PASS, guard.py validate PASS, template_check PASS (0 BLOCK), guard.py heart 0 BLOCK (1 soft WARN ban.strategy, max other-slot sim 0.04), guard.py surface PASS (exit 0, 0 BLOCK, 6/6 Dutch personas, 1/8 house-template tells), audit_containers PASS (0 FAIL, 0 WARN), voice-check 31/31 PASS (0/9 signals)."
  },
  "drawn_gates": "core.py CORE PASS level 5 (seed 62105, 5/5 multiseed 62101-62105 exact Deploy Cold-Chain call, 14/14 real-ML adversaries defeated, oracle drift <=0.036M); guard.py heart PASS (0 BLOCK); template_check PASS (0 BLOCK); voice-check 31/31 PASS (0/9 signals); precut PASS (0 FAIL, 0 WARN)",
  "gates_at_ready": "Arch 21 (2026-12-14): all 16 gates PASS (0 FAIL; leak REVIEW ruled CLEAN in foreground); precut PASS; effort level 5 PASS; tells 0; voice 31/31 PASS (0/9 signals); figures 319/319 PASS; stump PASS; steps PASS; containers 0 FAIL 0 WARN; heart PASS; surface PASS; template PASS; checks 989/989 PASS (incl. oracle gate); verify PASS (0 LibreOffice Calc formula errors, 5/5 visually inspected tabs + 2/2 PDF pages, isolated python3 -I pipeline byte-identical CSV); rebuild byte-identical; cut PASS; foreground Holistic Audit v6 determinism DETERMINISTIC/APPROVE (0/1,728 Cartesian flips + 0/8 extra scratch forks, must_fix empty)."
