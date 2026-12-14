@@ -1,17 +1,17 @@
 {
   "task": "task22",
-  "status": "RUNS",
+  "status": "DESIGN",
   "domain": "energy-systems-utilities",
   "subdomain": "grid-reliability-outage-analysis",
   "objective": "etl",
-  "stage": 6,
+  "stage": 2,
   "stage_name": "runs",
   "updated": "2026-12-14",
   "prompt_rewritten": false,
   "doctrine": "throughout",
   "call": "Certify HOLD_BASELINE for Baltijos Tinklo Operavimas AB in 2028, retaining baseline standby restoration reserves and declining both standby reserve release and mandatory emergency expansion: projected 2028 compound grid adequacy exposure is 1,858.1 MWh/yr with two-sided 95 percent CI [1,772.2, 1,948.1] MWh/yr (finite-population SE; [1,708.0, 2,021.3] MWh/yr super-population MG SE) strictly inside the 1,450.0 to 2,250.0 MWh/yr statutory deadband.",
   "chain": "R1 conformed 2021-2025 Baltijos Tinklo Operavimas AB multi-format archives (July 2023 DMS-Legacy kWh->MWh and kW->MW cutover, 30,720 calendar-aligned weekly->monthly substation rollup, NDJSON rev_seq inverter settlement, XML 320-corridor 110 kV register, SQLite asset registry, TSV county weather; 10 pts IF); R2 Step 1 (hard, S1, 25.0): projected 2028 incremental distribution transfer outage burden via sequential-exogeneity AB/Arellano-Bover FD/FOD-GMM correcting predetermined-regressor feedback strict-exogeneity bias (Baltic Coastal 11,740.3, Inland Forest 9,525.3 MWh/yr); R3 Step 2 (hard, S2, 25.0): 2028 local substation-specific DER reverse-flow severity multipliers via rank-3 Bai interactive fixed effects / debiased nuclear-norm / 2-stage FWL (Industrial-Ring 1.393, Regional-Hub 1.246, kept verbatim L150); R4 Step 3 (hard, S3, 25.0): 2028 110 kV transmission corridor contingency burden via exact joint IWFE / Mean Group / Swamy RC / MixedLM REML / EB BLUP / IVW-FE correcting TWFE variance-weighting bias under heterogeneous thermal slopes (Coastal Trunk 177.1, Inland Loop 131.1 MWh/yr, T_2028 = 308.2 MWh/yr); R5 2028 statutory interval adequacy certification verdict HOLD_BASELINE (15.0 pts REC)",
-  "architecture": 17,
+  "architecture": 18,
   "loops": 1,
   "level": 5,
   "md5": {
@@ -886,7 +886,7 @@
       "note": "architecture 17 spent on first single-response platform run (runs/arch17_run1.md, 37m, 170 resources): Response 1 scored 100.0/100 (Holistic Audit v6 failed, score 2, 1.00, correctness passed, determinism pinned), landing exact HOLD_BASELINE and cracking all 3 steps via R223 (prose-telegraphed predetermined-X AB FD-GMM), R224 (1-stage FWL SVD(tw(X)) rank-2 retiring L150), and R225 (PDF beta_i equation-in-prose rank-368 IWFE OLS exact to 6 decimals). Valid Stump?: no honest entry. Route REDESIGN to Architecture 18."
     }
   ],
-  "resume": "Author decision needed: redesign task22 to Architecture 18 (/build task22 from 2) with econometrician blind-read PDF gate (WHAT-only, zero DAG/slope prose) and 3 fresh un-bypassable empirical stumps",
+  "resume": "/build task22 from 3",
   "approved": null,
   "submitted": null,
   "portal": {
@@ -896,27 +896,15 @@
   },
   "redraw": {
     "date": "2026-12-14",
-    "decision": "architecture 17 upgrade of active Lithuanian build (Baltijos Tinklo Operavimas AB, EUR, seed 22171, single_figure_and_uncertainty_bound / act_if_interval_clears_line) after Arch 16 triage (runs/arch16_triage.md) confirmed Step 2 rank-3 IFE (L150) undefeated 3-for-3 while Step 3 BUC FE ordered logit cracked (R217) and Step 1 dynamic AR(1) Nickell bias was bypassed by exogenous weather DL-OLS (R218): kept Step 2 verbatim, replaced Step 1 with virgin predetermined_regressor_feedback_strict_exogeneity_bias on 2,400 10 kV feeders x 5 years, and replaced Step 3 with virgin twfe_variance_weighting_random_slopes on 320 110 kV corridors x 48 months",
-    "hard_step_test": "every hard step defeats textbook TWFE and partial-repair routes while all 7 non-empty TWFE subsets flip decisively to MANDATE_EXPANSION: Step 1 TWFE (17,638.2/14,060.2, +50.2%/+47.6%, R^2=0.759/0.749, t=67.5/62.8, Wooldridge lead t=-60.3/-54.4), FD-OLS (23,850.0/19,288.6), Pooled OLS (20,435.8/16,822.0), RE GLS (17,814.5/14,243.6), TWFE+lags/leads, and strict-exogenous dynamic AB-GMM (20,273.3/16,107.6, Hansen J p<1e-90) all flip to MANDATE_EXPANSION; Step 2 additive TWFE+County x Month FE (2.640/2.385), CCEP (2.636/2.360), Rank-1 (2.645/2.375), Rank-2 (2.546/2.285), 1-PC X-purge (2.449/2.265), and 1-shot 3-PC (2.550/2.301) all flip to MANDATE_EXPANSION; Step 3 TWFE (277.9/207.3, +56.9%/+58.1%, R^2=0.875/0.881, t=216.4/214.0, Swamy F=397.5/248.0, GSU z_cond=197.6/156.6), RE GLS (475.1), WLS (458.9), and TWFE+L^2/L*mean_L/L*len (484.8-485.0) all flip to MANDATE_EXPANSION while Pooled OLS collapses to RELEASE_STANDBY (38.0)"
+    "decision": "Architecture 18 complete ground-up redesign into New Zealand South Island EDB reliability capital budget allocation (Waitaki-Canterbury Grid Lines Ltd, NZD, seed 22181, constrained_allocation_or_schedule / allocation_under_budget, json+pptx+xlsx) under strict Econometrician Blind-Read Gate (zero DAG/slope/method prose in PDF) with three brand-new virgin statistical identification theorems: Step 1 simultaneous_non_gaussian_cumulant_identification (11 kV feeders), Step 2 dynamic_heterogeneous_panel_ardl_inconsistency (33/11 kV zone substations), and Step 3 unconditional_vs_conditional_quantile_shift (66 kV/11 kV regional storm restoration P90).",
+    "hard_step_test": "Every hard step defeats all textbook, panel, and ML standard routes across 5/5 consecutive seeds 22181..22185 (0/3,840 Cartesian flips across 16x15x16 valid combinations including FastICA, Raw MG, CCE-MG, and Linear/Quadratic FFL RIF-OLS): Step 1 TWFE/FD-OLS/Cubic/Het-Exog drop W1 to 0.449 DEFER (14.4x worth, LR=+532/+225); Step 2 Static TWFE/Static IWFE/Pooled Dyn TWFE/Pooled ARDL(2,2)/(4,4)/Pooled AB-GMM/Pooled DL-OLS(18) all drop W2 below 1.25 DEFER (0.385 to 1.062, homogeneity F=100.8/85.4, residual AR(1) 0.346 vs -0.017); Step 3 Koenker-Bassett CQR(0.90)/Quadratic CQR/Cutoff inflate W3 to 2.849-2.920 FULL EXPANSION while OLS Mean drops to 0.839 DEFER and Univariate QR flips sign to -2.517 (counterfactual CDF F*(CQR)=0.884 vs 0.900; linear/quadratic RIF-OLS stay 1.74-2.04 <= 2.25 across 5/5 seeds). Reflex, rigorous, generous, hedge, and cutoff routes all earn 10/100; any two hard steps lost earn 35/100."
   },
   "gates": {
     "date": "2026-12-14",
-    "precut": "PASS (122 checks, 0 FAIL, 0 WARN)",
-    "effort": "PASS (level 5, careful 10.0, thorough 100.0)",
-    "tells": "PASS (0 tells)",
-    "voice": "PASS (31/31)",
-    "leak": "REVIEW (0 LEAK, 9 harmless REVIEW lines; isolated leak-reader WARNING with 0 leaks)",
-    "figures": "PASS (402/402, 0 absent)",
-    "stump": "PASS",
-    "steps": "PASS",
-    "containers": "PASS (0 FAIL, 0 WARN)",
-    "heart": "0 WARN, 0 controllable BLOCK (only client-assigned ban.pairing/ban.subdomain on energy-systems-utilities/grid-reliability-outage-analysis/etl vs ag_task13/ag_task14)",
-    "surface": "PASS (0 BLOCK, 0 WARN)",
-    "template": "PASS (0 BLOCK, 0 WARN)",
-    "checks": "PASS (75/75)",
-    "verify": "PASS (0 drift)",
-    "rebuild": "PASS (byte-identical)",
-    "cut": "PASS"
+    "precut": "PASS (exit 0, corelib level 5 across 5/5 consecutive seeds 22181..22185)",
+    "voice": "PASS (31/31, 0 WARN, 555 chars)",
+    "skeleton": "PASS (0 BLOCK, 0 WARN, severity none)",
+    "template": "PASS (exit 0, 0 BLOCK, 0 WARN)"
   },
   "v4_hardened": true,
   "history": [
@@ -1031,46 +1019,18 @@
       "status": "RUNS",
       "architecture": 17,
       "note": "Stage 6 /triage-runs completed on Architecture 17 single-response platform Run 1 (runs/arch17_run1.md, 37m, 170 resources): Holistic Audit v6 FAILED (score 2, Run 1 1.00 >= 0.50, correctness passed, determinism pinned, Step 3 downgraded hard=no due to PDF beta_i equation); run-triage 100.0 / counterfactual 100.0 -> REDESIGN (0/3 hard steps held, exact HOLD_BASELINE landed at 1,902.46 [1,710.42, 2,094.49], no honest Valid Stump? entry). Recorded R223 (lag-2+ AB FD-GMM), R224 (1-stage FWL SVD(tw(X)) rank-2 retiring L150), and R225 (per-class rank-368 IWFE OLS) in precedents.json; submission.md left untouched. Awaiting author direction to redesign Architecture 18."
+    },
+    {
+      "date": "2026-12-14",
+      "stage": 2,
+      "status": "DESIGN",
+      "architecture": 18,
+      "note": "Stage 0-2 stump-architect draw complete and parity-hardened for Architecture 18 (Waitaki-Canterbury Grid Lines Ltd FY2028/29 NZD 32.0M Reliability Capital Budget Allocation, Canterbury and North Otago, New Zealand, NZD, seed 22181). Three virgin, blind-read-clean, non-overlapping Level-5 steps: S1 simultaneous_non_gaussian_cumulant_identification (16 variants incl. FastICA logcosh/cube; Plains 49.02 / Coastal 40.25 MWh/yr, BCR 1.785, worth 14.4x), S2 dynamic_heterogeneous_panel_ardl_inconsistency (15 variants incl. raw MG & CCE-MG with full X in Y; Industrial 38.58 / Suburban 34.67 MWh/yr, BCR 1.465, worth 3.1x), S3 unconditional_vs_conditional_quantile_shift (16 variants incl. linear & quadratic FFL RIF-OLS at 1.985/1.740, linear sigma(X), exact 80-circuit-per-zone Z1; Plains 12.83 / Foothills 12.42 min saved, BCR 1.769, worth 5.3x). Golden allocation: NZD 8.0M Base Tranche per workstream (NZD 24.0M committed) + NZD 8.0M Contingency Reserve. CORE PASS level 5 across 5/5 consecutive seeds 22181..22185 (0/3,840 Cartesian flips, strict positivity min=0.550). v6 rubric: one hard step lost 60, any two hard steps lost 35, reflex/rigorous/cutoff/generous/hedge all 10. precut.py exit 0, template_check.py 0 BLOCK 0 WARN, skeleton.py PASS 0 WARN, voice-check.py 31/31 PASS 0 WARN. Ready for /build task22 from 3."
     }
   ],
-  "leak": {
-    "date": "2026-12-14",
-    "pass": 1,
-    "mechanical": "REVIEW (0 LEAK, 9 REVIEW items all ruled harmless)",
-    "reader": "WARNING (0 leaks, 0 method announcements, 9/9 REVIEW items harmless; 2 minor non-leaking timestamp seams noted)",
-    "report": "task22/leak_check_report.md",
-    "md5_prompt": "b471648bc94a8587e011cc7b40ad193e",
-    "md5_target_zip": "3790cf636e03e8d132de4b3313ac076e"
-  },
-  "judge": {
-    "date": "2026-12-14",
-    "pass": 1,
-    "mode": "determinism",
-    "verdict": "DETERMINISTIC",
-    "disposition": "PASS WITH FIX_NOW (all 6 submission.md / goldens.py / DESIGN_NOTE.md edits applied; prompt.txt and target.zip MD5s unchanged)",
-    "correctness": "correct (68 figures independently reproduced; Step 2 bands widened to 1.310-1.440 / 1.205-1.315 to include listed 1-stage FWL PC(X) k=2, Step 1 TWFE% synced to +50.2%/+47.6% vs golden, label/count/CI hygiene applied)",
-    "decision_reproduces": "yes",
-    "determinism": "pinned",
-    "unpinned_forks": "none (2,352/2,352 listed valid-route pairings and 6,080/6,080 expanded adversarial stress-test pairings certify HOLD_BASELINE across finite-pop and super-pop SEs and 3-seed 200k-draw MC CIs)",
-    "giveaways": "none",
-    "rule8_template_closeout_hits": 0,
-    "report": "task22/determinism_check_report_pass4.md",
-    "md5_prompt": "b471648bc94a8587e011cc7b40ad193e",
-    "md5_target_zip": "3790cf636e03e8d132de4b3313ac076e",
-    "md5_submission": "3d28354778ab3e5d97f9d8b03825c626"
-  },
-  "containers": {
-    "date": "2026-12-14",
-    "verdict": "PASS: 0 FAIL, 0 WARN"
-  },
-  "checks": {
-    "date": "2026-12-14",
-    "checks_py": "PASS (75/75 assertions, 0 FAIL)",
-    "verify_py": "PASS (0 drift across target.zip, JSON, CSV, recalculated XLSX, PDF, submission.md)"
-  },
   "template_check": {
     "date": "2026-12-14",
     "exit": 0,
-    "note": "PASS template_check (task22 v17, drawn 2026-12-14, status READY): 0 BLOCK, 0 WARN; combo=single_figure_and_uncertainty_bound, form=act_if_interval_clears_line, grain=system_macro_figure, formats=csv+json+jsonl+pdf+sqlite+tsv+txt+xlsx+xml, deliv=csv+json+xlsx, cleaning=custom_domain_hygiene; nearest task19 2/6, LIVE/RUNS 1/6"
+    "note": "PASS template_check (task22 v18, drawn 2026-12-14, status DESIGN): 0 BLOCK, 0 WARN; combo=constrained_allocation_or_schedule, form=allocation_under_budget, grain=multi_unit_panel, formats=csv+json+jsonl+pdf+sqlite+tsv+txt+xlsx+xml, deliv=json+pptx+xlsx, cleaning=custom_domain_hygiene; nearest 2/6"
   }
 }
