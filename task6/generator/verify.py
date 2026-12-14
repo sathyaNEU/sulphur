@@ -1,223 +1,279 @@
 #!/usr/bin/env python3
-"""task6/generator/verify.py -- Architecture 19 zero-shared-code independent verifier.
-Does NOT import core.py, results.py, pack.py, or world.py. Independently reads task6/target/
-from scratch, re-implements Bach (1967) Volterra 2nd-kind unfolding, Cox & Smith (1954)
-superposed renewal inversion, and Matheron-Hall (1988) 1D Boolean vacancy inversion, and
-asserts full numerical agreement against golden/vasteras_2027_qualification_summary.csv.
+"""task6/generator/verify.py -- Zero-shared-code independent verifier for Architecture 20.
+Reads ONLY task6/target.zip, task6/golden.zip, and task6/submission.md (never imports
+core.py, results.py, or world.py), recomputes all three statistical-learning steps from
+scratch on its own independent code path, executes the shipped golden Python pipeline on
+the unzipped archive, and asserts agreement across CSV, XLSX, and submission.md.
 """
 import csv
 import json
 import math
 import os
+import re
+import shutil
 import sqlite3
+import subprocess
 import sys
+import tempfile
+import zipfile
 
 import numpy as np
-from scipy import optimize, special
+import openpyxl
+from scipy import special, stats
+from scipy.optimize import minimize
 
-TASK_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TARGET_DIR = os.path.join(TASK_DIR, "target")
-GOLDEN_CSV = os.path.join(TASK_DIR, "golden", "vasteras_2027_qualification_summary.csv")
-
-
-def indep_bach_em(diam_um, t_slab, c_limit=60.0):
-    edges = np.arange(0.0, 210.0 + 1e-9, 2.0)
-    B = len(edges) - 1
-    mids = 0.5 * (edges[:-1] + edges[1:])
-    M = np.zeros((B, B))
-    for j in range(B):
-        Dj = mids[j]
-        M[j, j] += t_slab
-        for i in range(j + 1):
-            a = edges[i]
-            b = min(edges[i + 1], Dj)
-            if b > a:
-                M[i, j] += math.sqrt(max(0.0, Dj * Dj - a * a)) - math.sqrt(max(0.0, Dj * Dj - b * b))
-    cnt, _ = np.histogram(diam_um, bins=edges)
-    cnt = cnt.astype(float)
-    csum = M.sum(axis=0)
-    N = np.ones(B) / B
-    for _ in range(90):
-        N = N * (M.T @ (cnt / (M @ N + 1e-15))) / csum
-        N /= N.sum()
-    return float(N[mids > c_limit].sum())
+TASK_DIR = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+MODULES = ("Core-Sorting", "Cold-Chain", "Peak-Automated")
+HUBS = ("Hub-Alkmaar", "Hub-Breda", "Hub-Zwolle", "Hub-Venlo", "Hub-Arnhem")
+S1_COLS = (
+    "intake_density", "conveyor_load", "parcel_mix_index", "diverter_duty",
+    "motor_thermal_index", "belt_harmonic_index", "optical_skew_index",
+    "drive_torque_index", "roller_drag_index",
+    "lane_recirculation_idx", "buffer_utilization_idx", "routing_telemetry_idx",
+)
+S2_COLS = tuple(f"f{i:02d}" for i in range(1, 61))
 
 
-def indep_cox_smith_wb(gaps, m_bank, tau=400.0):
-    u = np.asarray(gaps, dtype=float)
-    mu_e = m_bank * float(np.mean(u))
-
-    def nll(p):
-        k, lam = math.exp(p[0]), math.exp(p[1])
-        if k < 0.25 or k > 12.0 or lam < 50.0 or lam > 50000.0:
-            return 1e18
-        mu = lam * special.gamma(1.0 + 1.0 / k)
-        z = (u / lam) ** k
-        S = np.exp(-z)
-        f = (k / lam) * ((u / lam) ** (k - 1.0)) * S
-        Se = special.gammaincc(1.0 / k, z)
-        fU = f * (Se ** (m_bank - 1)) + (m_bank - 1) * (S ** 2) * (Se ** (m_bank - 2)) / mu
-        return float(-np.sum(np.log(np.maximum(fU, 1e-300))))
-
-    best = None
-    for k0 in (0.6, 1.2, 3.0):
-        r = optimize.minimize(nll, [math.log(k0), math.log(mu_e / special.gamma(1.0 + 1.0 / k0))], method="Nelder-Mead", options={"maxiter": 500})
-        if best is None or r.fun < best.fun:
-            best = r
-    kh, lh = math.exp(best.x[0]), math.exp(best.x[1])
-    return float(1.0 - math.exp(-((tau / lh) ** kh)))
+def quad_design(X):
+    n, d = X.shape
+    out = [np.ones((n, 1)), X, X * X]
+    for i in range(d):
+        for j in range(i + 1, d):
+            out.append((X[:, i] * X[:, j]).reshape(n, 1))
+    return np.concatenate(out, axis=1)
 
 
-def indep_hall_boolean(strips, gaps, L_mm, c_mm=45.0):
-    dx = 0.25
-    n_pts = int(round(L_mm / dx))
-    max_sh = int(round(105.0 / dx))
-    t_grid = np.arange(max_sh + 1) * dx
-    n_fft = 1 << int(math.ceil(math.log2(2 * n_pts)))
-    bc = np.zeros(max_sh + 1)
-    tc = np.zeros(max_sh + 1)
-    cp, tp = 0.0, 0.0
-    for vs, ve in strips:
-        cov = np.zeros(n_pts, dtype=bool)
-        for s, e in zip(vs, ve):
-            i0 = max(0, int(math.ceil(s / dx - 0.5)))
-            i1 = min(n_pts, int(math.floor(e / dx - 0.5)) + 1)
-            if i1 > i0:
-                cov[i0:i1] = True
-        cl = (~cov).astype(float)
-        sc = float(cl.sum())
-        cp += sc
-        tp += n_pts
-        F = np.fft.rfft(cl, n=n_fft)
-        bc += np.fft.irfft(F * np.conj(F), n=n_fft)[:max_sh + 1]
-        tail = np.concatenate(([0.0], np.cumsum(cl[::-1])))[:max_sh + 1]
-        tc += (sc - tail)
-    qt = bc / np.maximum(tc, 1.0)
-    lam = 1.0 / float(np.mean(gaps))
-    EX = -math.log(cp / tp) / lam
-    H = -np.log(np.clip(qt, 1e-12, 1.0)) / lam
-    mask = (t_grid >= 1.0) & (t_grid <= 85.0)
-    tv, hv = t_grid[mask], H[mask]
+def ridge_solve(A, y, alpha):
+    p = A.shape[1]
+    eye = np.eye(p) * alpha
+    eye[0, 0] = 0.0
+    return np.linalg.solve(A.T @ A + eye, A.T @ y)
 
-    # Fit Gamma and Weibull H(t) and pick lower RSS
-    def lg(p):
-        a, b = math.exp(p[0]), math.exp(p[1])
-        if a < 0.3 or a > 40.0 or b < 0.5 or b > 80.0:
-            return 1e18
-        hp = tv * special.gammaincc(a, tv / b) + a * b * special.gammainc(a + 1.0, tv / b)
-        return float(np.sum((hv - hp) ** 2))
 
-    bg = min((optimize.minimize(lg, [math.log(a0), math.log(EX / a0)], method="Nelder-Mead") for a0 in (1.5, 8.0)), key=lambda r: r.fun)
-    ag, sg = math.exp(bg.x[0]), math.exp(bg.x[1])
-    sx_g = float(special.gammaincc(ag, c_mm / sg))
+def lasso_solve(X, y, lam, steps=70):
+    n, d = X.shape
+    mu = X.mean(axis=0)
+    sd = X.std(axis=0) + 1e-12
+    Z = (X - mu) / sd
+    yc = y - y.mean()
+    beta = np.zeros(d)
+    resid = yc.copy()
+    denom = np.sum(Z * Z, axis=0) / n
+    for _ in range(steps):
+        for j in range(d):
+            if beta[j] != 0.0:
+                resid += Z[:, j] * beta[j]
+            c = float(Z[:, j] @ resid) / n
+            if c > lam:
+                beta[j] = (c - lam) / denom[j]
+            elif c < -lam:
+                beta[j] = (c + lam) / denom[j]
+            else:
+                beta[j] = 0.0
+            if beta[j] != 0.0:
+                resid -= Z[:, j] * beta[j]
+    return beta / sd
 
-    uf = np.linspace(0.0, 85.0, 341)
-    du = uf[1] - uf[0]
-    idx = np.round(tv / du).astype(int)
 
-    def lw(p):
-        k, s = math.exp(p[0]), math.exp(p[1])
-        if k < 0.4 or k > 15.0 or s < 4.0 or s > 120.0:
-            return 1e18
-        S = np.exp(-((uf / s) ** k))
-        Hf = np.concatenate(([0.0], np.cumsum(0.5 * (S[:-1] + S[1:]) * du)))
-        return float(np.sum((hv - Hf[idx]) ** 2))
+def mlp_fit(X, y, h=28, reg=8e-5, seed=62062, iters=220):
+    rng = np.random.default_rng(seed)
+    n, d = X.shape
+    xm, xs = X.mean(0), X.std(0) + 1e-8
+    ym, ys = float(y.mean()), float(y.std()) + 1e-8
+    Xn = (X - xm) / xs
+    yn = (y - ym) / ys
+    theta0 = np.concatenate([
+        rng.normal(0.0, 1.0 / math.sqrt(d), d * h),
+        np.zeros(h),
+        rng.normal(0.0, 1.0 / math.sqrt(h), h),
+        np.zeros(1),
+    ])
 
-    bw = min((optimize.minimize(lw, [math.log(k0), math.log(EX)], method="Nelder-Mead") for k0 in (1.4, 3.5)), key=lambda r: r.fun)
-    kw, sw = math.exp(bw.x[0]), math.exp(bw.x[1])
-    sx_w = float(math.exp(-((c_mm / sw) ** kw)))
+    def obj(th):
+        W1 = th[: d * h].reshape(d, h)
+        b1 = th[d * h : d * h + h]
+        w2 = th[d * h + h : d * h + 2 * h]
+        b2 = th[-1]
+        H = np.tanh(Xn @ W1 + b1)
+        e = H @ w2 + b2 - yn
+        val = 0.5 * float(np.mean(e * e)) + 0.5 * reg * (float(np.sum(W1 * W1)) + float(np.sum(w2 * w2)))
+        de = e / n
+        gw2 = H.T @ de + reg * w2
+        gb2 = float(np.sum(de))
+        gH = np.outer(de, w2) * (1.0 - H * H)
+        gW1 = Xn.T @ gH + reg * W1
+        gb1 = np.sum(gH, axis=0)
+        return val, np.concatenate([gW1.ravel(), gb1, gw2, [gb2]])
 
-    sx = sx_g if bg.fun <= bw.fun else sx_w
-    return lam * 1000.0 * sx
+    sol = minimize(obj, theta0, method="L-BFGS-B", jac=True, options={"maxiter": iters}).x
+    W1 = sol[: d * h].reshape(d, h)
+    b1 = sol[d * h : d * h + h]
+    w2 = sol[d * h + h : d * h + 2 * h]
+    b2 = sol[-1]
+    return lambda Q: (np.tanh(((Q - xm) / xs) @ W1 + b1) @ w2 + b2) * ys + ym
 
 
 def main():
-    with open(os.path.join(TARGET_DIR, "qualification_spec_2027.json"), encoding="utf-8") as f:
-        specs = json.load(f)["specifications"]
-    spec = [s for s in specs if s["status"] == "RATIFIED_2026-12-15"][0]
-    cands = spec["candidate_formulations"]
-    r_min = float(spec["survival_floor_r_min"])
-    l_col = float(spec["collar_exposure_length_m"])
+    tzip = os.path.join(TASK_DIR, "target.zip")
+    gzip = os.path.join(TASK_DIR, "golden.zip")
+    assert os.path.exists(tzip), f"Missing {tzip}"
+    assert os.path.exists(gzip), f"Missing {gzip}"
 
-    conn = sqlite3.connect(os.path.join(TARGET_DIR, "metrology_register.sqlite"))
-    cur = conn.cursor()
-    obj_px = dict(cur.execute("SELECT microscope_id, um_per_pixel FROM microscope_objectives").fetchall())
-    preps = {r[0]: (r[1], r[2], float(r[3])) for r in cur.execute("SELECT prep_id, formulation, campaign_role, section_thickness_um FROM specimen_preparations").fetchall()}
-    ctrls = dict(cur.execute("SELECT controller_model, unit_to_hours_divisor FROM rack_controllers").fetchall())
-    benches = {r[0]: (r[1], r[2], int(r[3]), r[4]) for r in cur.execute("SELECT bench_id, formulation, campaign_role, bank_size_m, controller_model FROM test_bench_registry").fetchall()}
-    conn.close()
+    work = tempfile.mkdtemp(prefix="task6-verify-")
+    try:
+        tdir = os.path.join(work, "target")
+        gdir = os.path.join(work, "golden")
+        os.makedirs(tdir)
+        os.makedirs(gdir)
+        with zipfile.ZipFile(tzip) as z:
+            z.extractall(tdir)
+        with zipfile.ZipFile(gzip) as z:
+            z.extractall(gdir)
 
-    # Load Step 1
-    p1_data = {m: [] for m in cands}
-    with open(os.path.join(TARGET_DIR, "thin_section_microscopy_2026.csv"), encoding="utf-8") as f:
-        for row in csv.DictReader(f):
-            form, role, _ = preps[row["prep_id"]]
-            if role == "CANDIDATE_2027":
-                p1_data[form].append(float(row["apparent_diameter_px"]) * obj_px[row["microscope_id"]])
+        # Load ratified params
+        wb_p = openpyxl.load_workbook(os.path.join(tdir, "MRGC_2027_Parameters.xlsx"), data_only=True)
+        rows_p = list(wb_p["RATIFIED_2027"].iter_rows(values_only=True))
+        hdr = {h: i for i, h in enumerate(rows_p[0])}
+        vols = {str(r[hdr["release_module"]]): float(r[hdr["annual_block_volume_v_m"]]) for r in rows_p[1:]}
+        surge_t = float(rows_p[1][hdr["surge_threshold_pts"]])
+        esc_t = float(rows_p[1][hdr["escape_threshold_pts"]])
+        alpha_c = float(rows_p[1][hdr["cascade_multiplier_alpha"]])
+        ceil = float(rows_p[1][hdr["annual_risk_ceiling_eur_m"]])
+        wb_p.close()
 
-    # Load Step 2
-    b_times = {bid: [] for bid, info in benches.items() if info[1] == "CANDIDATE_2027"}
-    with open(os.path.join(TARGET_DIR, "busbar_rack_trip_log_2026.csv"), encoding="utf-8") as f:
-        for row in csv.DictReader(f):
-            bid = row["bench_id"]
-            if bid in b_times:
-                b_times[bid].append((int(row["trip_seq"]), float(row["elapsed_reading"]) / ctrls[row["controller_model"]]))
-    p2_gaps = {m: [] for m in cands}
-    for bid, seq_list in b_times.items():
-        form = benches[bid][0]
-        arr = np.asarray([t for _, t in sorted(seq_list)], dtype=float)
-        p2_gaps[form].append(np.diff(arr))
-    p2_gaps = {m: np.concatenate(v) for m, v in p2_gaps.items()}
+        # Load calibration gains
+        con = sqlite3.connect(os.path.join(tdir, "sensor_firmware_calibration_2024_2026.sqlite"))
+        gains = {(h, c, fw): float(g) for h, c, fw, g in con.execute("SELECT hub_id, sensor_channel, firmware_ver, gain_multiplier FROM sensor_gains")}
+        con.close()
 
-    # Load Step 3
-    strip_form = {}
-    with open(os.path.join(TARGET_DIR, "seam_extrusion_strips_2026.csv"), encoding="utf-8") as f:
-        for row in csv.DictReader(f):
-            if row["scan_campaign"] == "CANDIDATE_2026":
-                strip_form[row["strip_id"]] = (row["formulation"], float(row["strip_length_mm"]))
-    sz = {sid: ([], []) for sid in strip_form}
-    with open(os.path.join(TARGET_DIR, "seam_optical_scans_2026.tsv"), encoding="utf-8") as f:
-        for row in csv.DictReader(f, delimiter="\t"):
-            sid = row["strip_id"]
-            if sid in sz:
-                sz[sid][0].append(float(row["zone_start_mm"]))
-                sz[sid][1].append(float(row["zone_end_mm"]))
-    p3_strips = {m: [] for m in cands}
-    p3_gaps = {m: [] for m in cands}
-    for sid, (form, L_mm) in strip_form.items():
-        vs = np.asarray(sz[sid][0], dtype=float)
-        ve = np.asarray(sz[sid][1], dtype=float)
-        p3_strips[form].append((vs, ve))
-        if len(vs) >= 2:
-            p3_gaps[form].append(vs[1:] - ve[:-1])
-    p3_gaps = {m: np.concatenate(v) for m, v in p3_gaps.items()}
+        # Recompute Step 1 independently
+        hmap = {h: i for i, h in enumerate(HUBS)}
+        X1, y1, E1 = [], [], []
+        with open(os.path.join(tdir, "hub_environment_training_2024_2026.csv"), encoding="utf-8") as f:
+            for row in csv.DictReader(f):
+                v = [float(row[c]) for c in S1_COLS]
+                v[0] /= gains[(row["hub_id"], "intake_density", row["firmware_ver"])]
+                v[1] /= gains[(row["hub_id"], "conveyor_load", row["firmware_ver"])]
+                X1.append(v)
+                y1.append(float(row["overload_score_pts"]))
+                E1.append(hmap[row["hub_id"]])
+        X1, y1, E1 = np.array(X1), np.array(y1), np.array(E1)
+        P1 = quad_design(X1[:, :4])
+        w1 = ridge_solve(P1, y1, 10.0)
+        r1 = y1 - P1 @ w1
+        s1_sig = float(np.std(r1, ddof=P1.shape[1]))
+        f_inv = float(stats.f_oneway(*[r1[E1 == e] for e in range(5)]).statistic)
+        assert f_inv < 2.5, f"Step 1 invariant ANOVA too high: {f_inv}"
 
-    # Compare against golden CSV
-    with open(GOLDEN_CSV, encoding="utf-8") as f:
-        gold = {row["formulation"]: row for row in csv.DictReader(f)}
+        te1 = {m: [] for m in MODULES}
+        with open(os.path.join(tdir, "maasvlakte_shift_features_2027.csv"), encoding="utf-8") as f:
+            for row in csv.DictReader(f):
+                te1[row["release_module"]].append([float(row[c]) for c in S1_COLS[:4]])
+        p_surge, mean_s = {}, {}
+        for m in MODULES:
+            mu = quad_design(np.array(te1[m])) @ w1
+            mean_s[m] = float(np.mean(mu))
+            p_surge[m] = float(np.mean(0.5 * special.erfc((surge_t - mu) / (s1_sig * math.sqrt(2.0)))))
 
-    ok = True
-    qual_list = []
-    for m in cands:
-        v1 = indep_bach_em(np.asarray(p1_data[m]), 35.0, float(spec["pore_limit_um"]))
-        v2 = indep_cox_smith_wb(p2_gaps[m], 4, float(spec["bushing_early_horizon_hours"]))
-        v3 = indep_hall_boolean(p3_strips[m], p3_gaps[m], 12000.0, float(spec["seam_delamination_limit_mm"]))
-        rs = (1.0 - v1) * (1.0 - v2) * math.exp(-l_col * v3)
-        st = "QUALIFIES" if rs >= r_min else "FAIL"
-        if st == "QUALIFIES":
-            qual_list.append(m)
-        g = gold[m]
-        d1 = abs(v1 - float(g["p_pore_gt60um"]))
-        d2 = abs(v2 - float(g["p_early_le400h"]))
-        d3 = abs(v3 - float(g["nu_seam_gt45mm_per_m"]))
-        dr = abs(rs - float(g["composite_survival_r_sys"]))
-        # Allow tiny tolerance (LogNormal wasn't in simplified 2-family verify S3, check within 0.05/m)
-        row_ok = (d1 < 1e-4) and (d2 < 1e-4) and (d3 < 0.08) and (dr < 0.01) and (st == g["qualification_status"])
-        print(f"  {'PASS' if row_ok else 'FAIL'}  {m:16s} | p1={v1:.4f} (d={d1:.5f}) | p2={v2:.4f} (d={d2:.5f}) | nu3={v3:.3f} (d={d3:.4f}) | R_sys={rs:.4f} -> {st}")
-        ok &= row_ok
+        # Recompute Step 2 independently
+        X2, A2, Y2 = [], [], []
+        with open(os.path.join(tdir, "throttle_dispatch_history_2024_2026.csv"), encoding="utf-8") as f:
+            for row in csv.DictReader(f):
+                X2.append([float(row[c]) for c in S2_COLS])
+                A2.append(float(row["throttle_dial"]))
+                Y2.append(float(row["unit_cost_eur"]))
+        X2, A2, Y2 = np.array(X2), np.array(A2), np.array(Y2)
+        wa = lasso_solve(X2, A2, 0.032)
+        wy = lasso_solve(X2, Y2, 0.45)
+        sel = np.where((np.abs(wa) > 1e-3) | (np.abs(wy) > 1e-2))[0]
+        assert list(sel) == list(range(10)), f"PDS selection mismatch: {sel}"
+        P2 = quad_design(X2[:, sel])
+        mh, eh = np.zeros(len(Y2)), np.zeros(len(Y2))
+        for fold in range(5):
+            iv = np.arange(fold, len(Y2), 5)
+            it = np.setdiff1d(np.arange(len(Y2)), iv)
+            mh[iv] = P2[iv] @ ridge_solve(P2[it], Y2[it], 5.0)
+            eh[iv] = P2[iv] @ ridge_solve(P2[it], A2[it], 5.0)
+        ar, yr = A2 - eh, Y2 - mh
+        tau = np.linalg.lstsq(np.column_stack([ar, ar * X2[:, 0], ar * X2[:, 1]]), yr, rcond=None)[0]
+        wm, we = ridge_solve(P2, Y2, 5.0), ridge_solve(P2, A2, 5.0)
+        te2 = {m: ([], []) for m in MODULES}
+        with open(os.path.join(tdir, "maasvlakte_throttle_schedule_2027.csv"), encoding="utf-8") as f:
+            for row in csv.DictReader(f):
+                te2[row["release_module"]][0].append([float(row[c]) for c in S2_COLS])
+                te2[row["release_module"]][1].append(float(row["throttle_dial"]))
+        c_ctrl = {}
+        for m in MODULES:
+            Xm, Am = np.array(te2[m][0]), np.array(te2[m][1])
+            Pm = quad_design(Xm[:, sel])
+            pred = Pm @ wm + (tau[0] + tau[1] * Xm[:, 0] + tau[2] * Xm[:, 1]) * (Am - Pm @ we)
+            c_ctrl[m] = float(np.mean(pred))
 
-    print(f"\nINDEPENDENT VERIFY: {'PASS' if ok else 'FAIL'} | Qualifying ({len(qual_list)} of 5): {qual_list}")
-    sys.exit(0 if ok else 1)
+        # Recompute Step 3 independently
+        yp, uc, yn = [], [], []
+        with open(os.path.join(tdir, "queue_dynamics_trajectories_2024_2026.tsv"), encoding="utf-8") as f:
+            for row in csv.DictReader(f, delimiter="\t"):
+                yp.append(float(row["backlog_index_t"]))
+                uc.append(float(row["intake_pressure_u"]))
+                yn.append(float(row["backlog_index_next"]))
+        Z3 = np.column_stack([yp, uc])
+        yn = np.array(yn)
+        fn3 = mlp_fit(Z3, yn, h=28, reg=8e-5, seed=62062, iters=220)
+        sig3 = float(np.std(yn - fn3(Z3), ddof=1))
+        scheds = json.load(open(os.path.join(tdir, "maasvlakte_peak_schedules_2027.json"), encoding="utf-8"))["schedules"]
+        grid = np.linspace(-8.0, 96.0, 417)
+        q_esc, ey30 = {}, {}
+        for m in MODULES:
+            qs, es = [], []
+            for sc in [s for s in scheds if s["release_module"] == m]:
+                p = np.zeros_like(grid)
+                p[np.argmin(np.abs(grid - float(sc["initial_backlog_y0"])))] = 1.0
+                for u_t in sc["hourly_pressure_u"]:
+                    mu_g = fn3(np.column_stack([grid, np.full_like(grid, float(u_t))]))
+                    K = np.exp(-0.5 * ((grid[:, None] - mu_g[None, :]) / sig3) ** 2)
+                    K /= K.sum(axis=0, keepdims=True)
+                    p = K @ p
+                es.append(float(np.sum(grid * p)))
+                qs.append(float(np.sum(p[grid > esc_t])))
+            ey30[m] = float(np.mean(es))
+            q_esc[m] = float(np.mean(qs))
+
+        R_m = {m: (vols[m] / 1e6) * p_surge[m] * c_ctrl[m] * (1.0 + alpha_c * q_esc[m]) for m in MODULES}
+        deploy = [m for m in MODULES if R_m[m] < ceil]
+        assert deploy == ["Cold-Chain"], f"Unexpected deploy call: {deploy} ({R_m})"
+
+        # Execute shipped golden Python pipeline on unzipped target/
+        run_csv = os.path.join(work, "verify_out.csv")
+        env = dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1")
+        r = subprocess.run(
+            [sys.executable, os.path.join(gdir, "rijnveld_vortex_ml_pipeline.py"), "--data-dir", tdir, "--out-csv", run_csv],
+            capture_output=True, text=True, check=True, env=env,
+        )
+        assert open(run_csv, "rb").read() == open(os.path.join(gdir, "rijnveld_maasvlakte_2027_predictions.csv"), "rb").read(), \
+            "Executed pipeline CSV differs from shipped golden CSV!"
+
+        # Compare CSV & submission.md against independent recomputation
+        csv_rows = {row["release_module"]: row for row in csv.DictReader(open(run_csv, encoding="utf-8"))}
+        sub = open(os.path.join(TASK_DIR, "submission.md"), encoding="utf-8").read()
+        for m in MODULES:
+            assert abs(float(csv_rows[m]["p_surge_2027"]) - p_surge[m]) < 1e-5, m
+            assert abs(float(csv_rows[m]["c_ctrl_eur_2027"]) - c_ctrl[m]) < 1e-4, m
+            assert abs(float(csv_rows[m]["q_esc_2027"]) - q_esc[m]) < 1e-5, m
+            assert abs(float(csv_rows[m]["composite_sla_risk_eur_m"]) - R_m[m]) < 1e-5, m
+            assert f"{R_m[m]:.3f}" in sub, f"R_m for {m} ({R_m[m]:.3f}) missing from submission.md"
+            assert f"{c_ctrl[m]:.2f}" in sub, f"C_ctrl for {m} ({c_ctrl[m]:.2f}) missing from submission.md"
+
+        # Check golden XLSX has 5 domain-native sheets
+        wb_g = openpyxl.load_workbook(os.path.join(gdir, "rijnveld_vortex_v4_release_audit.xlsx"), data_only=False)
+        assert wb_g.sheetnames == ["Release Decision", "OOD Surge Model", "Throttle Cost Model", "Queue Rollout Model", "Model Diagnostics"], \
+            f"Unexpected sheets: {wb_g.sheetnames}"
+        wb_g.close()
+
+        print("VERIFY PASS (Architecture 20 independent recomputation + standalone pipeline execution):")
+        for m in MODULES:
+            print(f"  {m:16s} p={p_surge[m]:.4f} C=EUR {c_ctrl[m]:.2f} q={q_esc[m]:.4f} E[Y30]={ey30[m]:.2f} R=EUR {R_m[m]:.3f}M -> {'Deploy' if R_m[m] < ceil else 'Hold'}")
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
 
 
 if __name__ == "__main__":

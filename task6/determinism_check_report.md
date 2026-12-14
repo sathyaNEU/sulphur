@@ -1,105 +1,92 @@
-# Determinism Check Report -- task6 (Architecture 19)
+# Holistic Audit v6 — Determinism Mode Report (`task6`, Architecture 20)
 
-- **Audit Mode:** Pre-platform Holistic Audit v6 (`holistic.py task6 --mode determinism`, Step 0 + Part A + Part B + Gates A to E)
-- **Date:** 2026-12-13
-- **Verdict:** **DETERMINISTIC**
-- **Disposition:** **APPROVE**
-- **Must-fix:** None
-- **Scoped Cut MD5s:**
-  - `prompt.txt`: `e9978c20614837ce8445d5a4f842d1de`
-  - `target.zip`: `5b92fe8b7ab91040fdd05b27ff2784b7`
-  - `golden.zip`: `8784625f9c03fa4f8cd2781693b278b3`
-  - `submission.md`: `f1a5af2bcd3f5bfcd0682da2c0d75d4c`
+In-house foreground replay of the platform's Holistic Audit v6 (determinism mode: Step 0, Part A, and Part B), `2026-12-13`; `prompt.txt` `5136622995954ad07a7c74d86fecf423`, `target.zip` `c4141cfe15f3ba0603a36164cab8f55e`, `golden.zip` `c71362a36cea32713427dcb22557b466`, `submission.md` `ab157cfc598071077049d9ad93dd4e8a`; `holistic.py task6 --mode determinism --check` -> `CHECK PASS` (12 files in `target.zip`; answer fields: Final Recommendation, Supplementary Questions, Step-by-Step, Alternative Answers / Paths; left out: Tags).
 
----
-
-## Step 0: Pre-flight Verification
-
-1. **Answer completeness:** PASS. `submission.md` supplies complete computed figures across `Final Recommendation`, `Supplementary Questions`, `Step-by-Step` (`Independent step 1`, `Independent step 2`, `Independent step 3`, each ending on a `Result:` line, plus `Combine`), and `Alternative Answers / Paths` (6 valid routes + 2 tempting wrong approaches with explicit pins). Zero placeholder prose.
-2. **Inputs belong to this task:** PASS. Fresh extraction of `target.zip` into `/tmp/task6_v19_det/inputs/` confirms all 11 files belong to Vasteras Keramik och Fiber AB (`VKF-TQ-2027`), archive close `2026-12-31`, qualification year `2027`, five candidate formulations (`Alumina-Dense`, `Zirconia-Core`, `Silicon-Nitride`, `Mullite-Fiber`, `Spinel-Matrix`), and calibration reference lot `Corundum-Ref-2025`.
+- **Verdict:** `DETERMINISTIC`
+- **Disposition:** `APPROVE`
+- **Correctness:** `passed` (`0` mismatches across all archive counts, 12 component estimates, 3 composite risks, 3 release calls, all published bands, 6 valid routes, 2 wrong approaches, and standalone pipeline reproduction)
+- **Figures checked:** `78` golden figures in `submission.md` + `3` module rows in `rijnveld_maasvlakte_2027_predictions.csv` + `60+` live formulas in `rijnveld_vortex_v4_release_audit.xlsx` (`0` LibreOffice Calc formula errors)
+- **Mismatches:** `0`
+- **Decision reproduces:** `yes` (`Deploy: Cold-Chain`; `Hold: Core-Sorting, Peak-Automated`)
+- **Determinism:** `pinned` (`0` unpinned forks across 18 code-run forks, `0/2,366` Cartesian cross-family flips, `5/5` multi-seed simulation invariance `62001..62005`, zero observational equivalence)
+- **Unpinned forks:** `none`
+- **Giveaways:** `none` (0 method announcements, 0 verbatim CSV column names in prose docs, 0 ranking artifacts, 0 template closeout boilerplate in `submission.md`)
+- **Must-fix:** `None`
 
 ---
 
-## Part A: Independent Solution Correctness (Zero Shared Code)
+## Step 0 — Pre-Flight & Bundle Integrity
 
-An isolated `python3 -I` script (`/tmp/task6_v19_det/work/audit_v6.py`) reading strictly from `/tmp/task6_v19_det/inputs/` independently derived all archive counts, calibration normalizations, all 15 component estimates, all 5 composite series-system survivals, all 3 `Corundum-Ref-2025` calibration consistency checks, and all valid/wrong routes before comparing with `submission.md`:
-
-- **Archive & SQLite reconciliation:** `94,000` micrograph rows (`5 x 14,000` candidate at `t = 35.0 um` + `2 x 12,000` `Corundum-Ref-2025` at `t = 15.0` and `60.0 um`), `89,100` endurance trip rows (`1,350` benches; `44,550` `ABB-PLC-V2` in hours and `44,550` `ABB-PLC-V3` in minutes `/60.0`), `140,655` optical seam zone rows across `1,420` continuous `12,000.0 mm` strips, and `RATIFIED_2026-12-15` JSON specification (`R_min = 0.700`, `L_collar = 0.095 m`, `C_pore = 60.0 um`, `tau_early = 400.0 h`, `C_seam = 45.0 mm`). Exact match (`0` discrepancies).
-- **Independent Step 1 (`p_pore,g = P(D_3D > 60.0 um)`, Bach 1967 finite-thickness `t = 35.0 um` Volterra-Abel 2nd-kind EM):**
-  - `Alumina-Dense`: independent `12.07%` vs author `12.07%` (band `11.71%` to `12.43%`) -> EXACT
-  - `Zirconia-Core`: independent `13.05%` vs author `13.05%` (band `12.05%` to `16.32%`) -> EXACT
-  - `Silicon-Nitride`: independent `4.74%` vs author `4.74%` (band `3.81%` to `8.72%`) -> EXACT
-  - `Mullite-Fiber`: independent `2.32%` vs author `2.32%` (band `2.25%` to `2.42%`) -> EXACT
-  - `Spinel-Matrix`: independent `4.13%` vs author `4.13%` (band `3.19%` to `8.34%`) -> EXACT
-  - `Corundum-Ref-2025`: `t = 15.0 um` `27.34%` vs `t = 60.0 um` `27.58%` (gap `0.24 pp`, vs Wicksell `t = 0` `12.86 pp`). Exact match.
-- **Independent Step 2 (`p_early,g = P(T_indiv <= 400.0 h)`, Cox & Smith 1954 superposed equilibrium renewal marginal MLE):**
-  - `Alumina-Dense`: independent `6.10%` vs author `6.11%` (band `5.84%` to `6.29%`) -> AGREE (`0.01 pp` optimizer tol)
-  - `Zirconia-Core`: independent `5.41%` vs author `5.41%` (band `1.42%` to `6.46%`) -> EXACT
-  - `Silicon-Nitride`: independent `4.64%` vs author `4.64%` (band `3.91%` to `4.79%`) -> EXACT
-  - `Mullite-Fiber`: independent `38.98%` vs author `38.98%` (band `37.81%` to `40.14%`) -> EXACT
-  - `Spinel-Matrix`: independent `5.14%` vs author `5.14%` (band `4.88%` to `5.49%`) -> EXACT
-  - `Corundum-Ref-2025`: `m = 2` `3.66%` vs `m = 6` `3.35%` (gap `0.31 pp`). Candidate Fano factors (`0.740, 0.158, 0.735, 2.350, 0.838`): exact match.
-- **Independent Step 3 (`nu_seam,g` > `45.0 mm` per m, Matheron-Hall 1988 1D Boolean vacancy covariance inversion):**
-  - Arrival rates `lambda_hat`: `5.315, 5.047, 28.115, 4.249, 51.826 /m` (exact to 3 decimals).
-  - Round-grid (`dx = 0.25 mm`) vacancy fits: `Alumina-Dense 0.784/m` (author `0.777`, band `0.743-0.876`), `Zirconia-Core 0.754/m` (author `0.759`, band `0.728-0.817`), `Silicon-Nitride 1.390/m` (author `1.393`, band `1.254-2.030`), `Mullite-Fiber 0.640/m` (author `0.640`, band `0.601-0.675`), `Spinel-Matrix 6.834/m` (author `6.829`, band `6.624-7.034`) -> ALL 5 AGREE within `<= 0.007/m` and sit well inside declared bands.
-  - `Corundum-Ref-2025`: low rate `7.26%` vs high rate `7.70%` (gap `0.44 pp` floor/ceil; `0.40 pp` round-grid).
-- **Combine (`R_sys,g = (1 - p_pore,g) * (1 - p_early,g) * exp(-0.095 * nu_seam,g)` vs `0.700`):**
-  - `Alumina-Dense 76.69% (+6.69 pp, QUALIFIES)`, `Zirconia-Core 76.52% (+6.52 pp, QUALIFIES)`, `Silicon-Nitride 79.59% (+9.59 pp, QUALIFIES)`, `Mullite-Fiber 56.10% (-13.90 pp, FAIL)`, `Spinel-Matrix 47.54% (-22.46 pp, FAIL)` -> **3 of 5 qualify** (`Alumina-Dense`, `Zirconia-Core`, `Silicon-Nitride`).
-  - Internal consistency across Final Recommendation, Supplementary Questions, Step-by-Step, CSV, and LibreOffice Calc recalculated XLSX: `0` arithmetic errors, `0` formula errors, `0` discrepancies across all 448 graded figures.
+1. **Archive & Prompt Alignment:** `target.zip` unpacks to 12 files (`MRGC_2027_Release_Governance_Standard.pdf` [2 pages], `vortex_engineering_closeout_memo_dec2026.docx`, `MRGC_2027_Parameters.xlsx`, `sensor_firmware_calibration_2024_2026.sqlite`, `hub_environment_training_2024_2026.csv` [40,000 rows], `maasvlakte_shift_features_2027.csv` [9,000 rows], `throttle_dispatch_history_2024_2026.csv` [10,000 x 65], `maasvlakte_throttle_schedule_2027.csv` [4,500 x 63], `queue_dynamics_trajectories_2024_2026.tsv` [30,000 rows = 500 x 60h], `maasvlakte_peak_schedules_2027.json` [60 x 30h], plus commercial exclusions `nl_grid_wholesale_clearing_2024_2026.xlsx` and `rotterdam_berth_throughput_2026.json`).
+2. **Governing Pins (`MRGC_2027_Release_Governance_Standard.pdf`):** Pure-WHAT governance standard pinning: (i) `RATIFIED_2027` supersedes `PROVISIONAL_OCT2026` (§1.2), (ii) exclusion of the two commercial liaison files (§1.3), (iii) legacy firmware v1-to-v2 engineering scale conversion via `sensor_firmware_calibration_2024_2026.sqlite` (§2.1), (iv) strict thresholds `> 38.0` pts (`p_surge,m`) and `> 40.0` pts (`q_esc,m`) and realized expected disruption cost under the planned 2027 throttle schedule (`C_ctrl,m`) (§2.1–2.3), and (v) unrounded multiplicative risk `R_m = (V_m / 1,000,000) * p_surge,m * C_ctrl,m * (1 + 1.80 * q_esc,m)` against EUR `4.50` million/yr (`< 4.50` Deploy; `>= 4.50` Hold) (§3.1–3.2).
+3. **Zero Template Closeout:** `submission.md` uses domain reasoning throughout without internal generator tags (`F1`/`F2`/`F3` checklists, drop-one lattice boilerplate, or Cartesian grid tags).
 
 ---
 
-## Part B: Determinism, Observational-Equivalence Audit, and Adversarial Fork Table
+## Part A — Independent Correctness & Deliverable Verification
 
-### 1. Committed Answer and Nonparametric Mathematical Identifiability
+All figures were independently recomputed from a fresh unzip of `target.zip` using zero-shared-code scripts (`python3 -I` standalone audit + `verify.py`) and by directly executing the shipped deliverable script `rijnveld_vortex_ml_pipeline.py` under `python3 -I`:
 
-- **Committed call:** **3 of 5** formulations qualify (`Alumina-Dense`, `Zirconia-Core`, `Silicon-Nitride`); `Mullite-Fiber` and `Spinel-Matrix` fail.
-- **Zero Observational Equivalence Proof (all three steps are nonparametrically uniquely identified):**
-  1. **Step 1 (Bach 1967):** For every slab thickness `t > 0`, the forward integral operator `f_obs(d; t) = [t f_3D(d) + d integral_d^inf f_3D(D)/sqrt(D^2-d^2) dD] / (E[D] + t)` is a Volterra integral equation of the second kind with strictly positive diagonal `t > 0`, guaranteeing a unique bounded nonparametric inverse `f_3D`.
-  2. **Step 2 (Cox & Smith 1954):** For every parallel bank size `m >= 2` in steady-state equilibrium, the individual survival function satisfies the exact closed-form nonparametric identity `S(u) = S_U(u) / (E[(U - u)_+] / E[U])^{(m-1)/m}` requiring zero parametric assumptions.
-  3. **Step 3 (Matheron / Hall 1988):** For every 1D stationary Boolean coverage process, inter-zone clear gaps uniquely identify `lambda = 1 / E[G]` and the two-point clean vacancy conditional probability uniquely identifies `S_X(t) = -(1 / lambda) * d/dt ln P(I(x+t)=1 | I(x)=1)` nonparametrically for all `t >= 0`.
+| Quantity | Core-Sorting | Cold-Chain | Peak-Automated | Independent Drift |
+|---|---:|---:|---:|---:|
+| Step 1 `p_surge,m` (`> 38.0` pts) | `28.06%` (`0.2806`) | `21.94%` (`0.2194`) | `22.11%` (`0.2211`) | `0.0000` |
+| Step 1 Expected Overload Score (pts) | `34.06` | `31.55` | `31.53` | `0.00` |
+| Step 2 `C_ctrl,m` (EUR / event-block) | `59.44` | `53.16` | `58.93` | `0.00` |
+| Step 3 `q_esc,m` (`Y_30 > 40.0` pts) | `56.51%` (`0.5651`) | `31.67%` (`0.3167`) | `74.63%` (`0.7463`) | `0.0000` |
+| Step 3 Expected Hour-30 Backlog `E[Y_30]` | `43.01` | `29.97` | `52.43` | `0.00` |
+| Composite Annual SLA Risk `R_m` (EUR M/yr) | `6.393` | `3.936` | `6.717` | `0.000` |
+| Margin vs EUR `4.50M` Ceiling | `+1.893M` | `-0.564M` | `+2.217M` | `0.000` |
+| Governing Release Verdict (`< 4.50` Deploy) | **Hold** | **Deploy** | **Hold** | Exact match |
 
-### 2. Adversarial Fork & Alternatives Table (13 Variants Executed in Code)
-
-| # | Alternative / Fork | Source | Independent Code Result (`Alu / Zir / Sil / Mul / Spi`) | Call | Pin / Disposition |
-|---|---|---|---|---|---|
-| 1 | Golden (Bach EM `2.0 um` + Cox-Smith renewal Weibull MLE + Hall RSS-best) | Box valid route 1 | `76.69 / 76.52 / 79.59 / 56.10 / 47.54%` | **3/5** (`Alu, Zir, Sil`) | Golden baseline |
-| 2 | Pure Nonparametric (Bach Tikhonov NNLS + Cox-Smith `S_U/G^{3/4}` + Hall local-linear `H'(45)`) | Box valid route 2 / adversarial | `76.38 / 76.96 / 77.77 / 55.83 / 47.28%` | **3/5** (`Alu, Zir, Sil`) | Same call; all 15 component figures inside bands |
-| 3 | Adversarial S2 Gamma renewal MLE (with Steps 1 & 3 golden) | Adversarial family check | `76.57 / 77.95 / 79.51 / 60.29 / 47.17%` | **3/5** (`Alu, Zir, Sil`) | Same call; 4/5 inside bands (`dNLL = +99.1` rules out Gamma on `Mullite-Fiber`) |
-| 4 | Adversarial S2 LogNormal renewal MLE (with Steps 1 & 3 golden) | Adversarial family check | `79.65 / 78.96 / 81.99 / 44.52 / 48.79%` | **3/5** (`Alu, Zir, Sil`) | Same call; LogNormal rejected by `dNLL = +31.3` to `+921.2` on 4 of 5 formulations |
-| 5 | Adversarial S3 Gamma vacancy fit (all 5 formulations forced Gamma) | Adversarial family check | `76.47 / 76.41 / 79.17 / 56.01 / 47.06%` | **3/5** (`Alu, Zir, Sil`) | Same call; all 5 inside bands |
-| 6 | Adversarial S3 Weibull vacancy fit (all 5 formulations forced Weibull) | Adversarial family check | `76.46 / 76.40 / 83.60 / 55.99 / 47.09%` | **3/5** (`Alu, Zir, Sil`) | Same call; RSS selects Gamma over Weibull on `Silicon-Nitride` |
-| 7 | Adversarial S3 LogNormal vacancy fit (all 5 formulations forced LogNormal) | Adversarial family check | `76.59 / 76.51 / 78.18 / 56.08 / 47.13%` | **3/5** (`Alu, Zir, Sil`) | Same call; all 5 inside bands |
-| 8 | Step 3 outward `floor/ceil` vs `round` `0.25 mm` grid discretization | Choice point | `76.46 / 76.41 / 79.17 / 55.99 / 47.09%` | **3/5** (`Alu, Zir, Sil`) | Same call; all 5 inside bands |
-| 9 | Provisional `2026-09-14` draft JSON (`R_min=0.74, L_collar=0.110 m`) | Choice point (superseded) | `75.54 / 75.53 / 77.47 / 55.44 / 42.44%` | **3/5** (`Alu, Zir, Sil`) | Explicitly ruled out by `VKF-TQ-2027` §1.2 ("the earlier provisional 2026-09-14 draft is superseded") AND preserves identical 3/5 call |
-| 10 | Raw direct observables (2D silhouettes + Exp hazard + merged seam zones) | Box wrong approach 1 | `62.47 / 53.31 / 57.13 / 77.17 / 51.42%` | 1/5 (`Mul` only) | Ruled out by `VKF-TQ-2027` §2.1-2.3 (true 3D pores, individual bushing life, individual micro-delaminations) and `Corundum-Ref-2025` divergence (`36.15 pp` vs `0.94 pp`) |
-| 11 | Textbook one-fact proxies (ASTM `4/pi` + fresh-min `1-S_U^{1/4}` + rescaled clumps) | Box wrong approach 2 | `62.17 / 24.42 / 32.34 / 72.43 / 22.37%` | 1/5 (`Mul` only) | Ruled out by `VKF-TQ-2027` §3.3 `Corundum-Ref-2025` divergence (`28.46 pp` vs `0.94 pp`) and bench Fano dispersion |
-| 12 | Zero-thickness planar Wicksell (`t = 0`) unfolding alone | Tempting rival (Step 1) | `82.46 / 65.48 / 74.73 / 56.77 / 44.87%` | 2/5 (`Alu, Sil`) | Ruled out by `VKF-TQ-2027` §2.1 (`t = 35.0 um` finite slab) and `Corundum-Ref-2025` `12.86 pp` drift (`37.25%` at `15 um` vs `50.11%` at `60 um`) |
-| 13 | Fresh-series fourth-root `1 - S_U^{1/4}` alone / Rescaled clumps alone | Tempting rivals (Steps 2 & 3) | `74.63/50.44/76.85/74.75/45.56%` (wrong 3/5) / `76.26/76.30/59.40/56.17/41.16%` (2/5) | Wrong set / 2/5 | Ruled out by steady-state renewal physics (`VKF-TQ-2027` §2.2), `Corundum-Ref-2025` `m=2 vs 6` (`11.62 pp`), and pass-rate drift (`5.16 pp`) |
-
-**NO PIN FOUND count:** **0**. Every answer-changing alternative has a direct, quotable pin in `VKF_TQ_2027_Qualification_Standard.pdf` AND a >30x physical-invariance refutation on `Corundum-Ref-2025`.
-
-### 3. Prompt-Instruction Replay
-
-- Sentence 1 ("How many of Vasteras Keramik och Fiber AB's five candidate 2027 insulator formulations clear the 70.0% type-qualification survival floor, and which ones qualify?"): Followed literally -- commits exact count (`3 of 5`) and exact qualifying list (`Alumina-Dense`, `Zirconia-Core`, `Silicon-Nitride`).
-- Sentence 2 ("Deliver the formulation-level qualification table in a CSV alongside an Excel workbook carrying each formulation's composite survival score and its pore, bushing early-life, and sheath-seam reliability estimates from the laboratory test archives."): Followed literally -- delivers `vasteras_2027_qualification_summary.csv` and `vasteras_2027_reliability_audit.xlsx` (exact filenames pinned in `VKF_TQ_2027_Qualification_Standard.pdf` Section 3.4) with all five candidate formulations, composite survival scores, and all three component reliability estimates.
-- Sentence 3 ("Back each estimate up with the calibration-lot checks from the same archives."): Followed literally -- backs every component estimate with the `Corundum-Ref-2025` cross-regime calibration checks (`t = 15.0` vs `60.0 um`, `m = 2` vs `6` + Fano dispersion, low vs high extrusion pass rate) on sheet `Calibration Checks` and in `submission.md`.
-
-### 4. Margin Robustness, Reproducibility, Anomalies, and Giveaways
-
-- **Margin robustness:** Nearest qualifying formulation `Zirconia-Core` (`76.52%`, `+6.52 pp` above `70.0%`; full defensible variant envelope `74.27%` to `79.07%`, still `+4.27 pp` above `70.0%`). Nearest failing formulation `Mullite-Fiber` (`56.10%`, `-13.90 pp` below `70.0%`; defensible envelope `55.73%` to `56.24%`). Zero defensible variants cross `70.0%`.
-- **Reproducibility:** All golden and rival estimators in `results.py` and `audit_v6.py` are purely deterministic (zero RNG calls). Multi-seed world check across 5 consecutive DGP seeds (`61901..61905`) preserves the exact `3 of 5` call (`5/5 PASS`). Two consecutive `build.py` runs are byte-identical (`SHA-256` match).
-- **Data anomalies:** Zero duplicates, zero missing values, zero post-freeze dates (`> 2026-12-31`), zero orphaned foreign keys; microscope `um_per_pixel` and PLC `unit_to_hours_divisor` unit conversions are pinned in `VKF-TQ-2027` §1.3 and `metrology_register.sqlite`; superseded JSON draft and three administrative distractors are explicitly pinned out by `VKF-TQ-2027` §1.2.
-- **Giveaways:** Zero (`leak.py` 0 LEAK; foreground Solver's-eye read `CLEAN`).
+- **Archive & Diagnostic Checks Verified:** `8,057` legacy `v1` rows conformed (`Hub-Alkmaar` `4,020`, `Hub-Venlo` `4,037`), invariant residual ANOVA `F = 1.12` (`p = 0.3454`) vs all-12 ERM `F = 215.7` and Maasvlakte conditional shift `t = 27.5 / 24.7 / 23.9`; PDS exact `10/60` (`f01..f10`), 5-fold cross-fitted quadratic propensity `R^2 = 92.39%`, residual interaction balance `|Corr(A_res, f01*f02)| = 0.0006` (vs `0.4242` raw / `0.5328` linear DML), `tau(X) = -11.55 - 3.27*f01 + 2.66*f02`; 1-step queue MLP `R^2 = 97.31%`, `sigma_hat = 3.8059`, saddle-zone empirical next-hour crossings `7.22%` (of `263` obs) vs stochastic `4.38%` and deterministic `3.42%`.
+- **Deliverables Verified:**
+  1. `rijnveld_vortex_ml_pipeline.py` executed standalone under `python3 -I` against `target.zip` (and again with both distractors deleted) and produced a **byte-identical** `rijnveld_maasvlakte_2027_predictions.csv`.
+  2. `rijnveld_vortex_v4_release_audit.xlsx` recalculated cleanly in headless LibreOffice Calc with **`0` formula errors** (`60+` live formulas), exact recalculated `R_m` and Deploy/Hold verdicts on `Release Decision`, and all 5 tabs visually verified via rendered PNGs (zero clipping, zero `###`).
 
 ---
 
-## Gates A to E Summary
+## Part B — Determinism, Fork Battery & Identification Audit
 
-- **Gate A (Correctness):** PASS -- zero drift on counts, all 15 component estimates, all 5 composite survivals, all 6 valid routes, both wrong approaches, and all calibration checks; 0 LibreOffice Calc errors.
-- **Gate B (All decisive facts present):** PASS -- every threshold, formula, unit conversion, revision rule, exclusion, and reference-lot check lives inside shipped `target.zip` files; all Final Recommendation vocabulary grounded in `VKF-TQ-2027`.
-- **Gate C (Uniquely forced, zero defensible alternatives):** PASS -- all three inverse problems are nonparametrically uniquely identified; 0/13 adversarial forks flip the call without violating a quoted pin and >30x `Corundum-Ref-2025` invariance; worst defensible variant margin is `+4.27 pp` (`> 0`).
-- **Gate D (Difficulty analytical, not semantic):** PASS -- every stump is a classic inverse operator in stochastic geometry / renewal theory; literal definitions leave zero ambiguity.
-- **Gate E (Prompt unambiguous on decision, open on method):** PASS -- `voice-check.py` `31/31 PASS` (`0/9` signals, 486 chars, plain ASCII, question-first, zero method hints).
+### 1. Code-Run Fork Battery (18 Substantive Forks & Rivals)
 
-**FINAL VERDICT: DETERMINISTIC -- APPROVE (Must-fix: None)**
+| Fork / Rival Specification | Core-Sorting `R_m` | Cold-Chain `R_m` | Peak-Automated `R_m` | Deploy Set | Flips Call? | Status / Pin |
+|---|---:|---:|---:|---|---|---|
+| Primary (Poly2 Inv + 5f PDS-Poly2 DML + MLP H=28 CK) | `6.393` | `3.936` | `6.717` | `Cold-Chain` | No | Golden |
+| F1a: Step 1 Invariant `tanh` MLP (`H=24`, Gaussian tail) | `6.378` | `3.946` | `6.723` | `Cold-Chain` | No | Valid (in band) |
+| F1b: Step 1 9-Feature Invariant Poly2-Ridge (retains 5 stable neutral channels) | `6.388` | `3.934` | `6.714` | `Cold-Chain` | No | Valid (in band) |
+| F1c: Step 1 Invariant Poly2-Ridge + Empirical-Residual Tail Integration | `6.433` | `3.980` | `6.757` | `Cold-Chain` | No | Valid (in band) |
+| F1d: Step 1 Huber-Robust Invariant Poly2 (`delta=1.35`) | `6.394` | `3.937` | `6.719` | `Cold-Chain` | No | Valid (in band) |
+| F2a: Step 2 3-Fold Cross-Fitted Neural PDS-MLP (`H=48`) DML | `6.455` | `4.014` | `6.785` | `Cold-Chain` | No | Valid (in band) |
+| F2b: Step 2 Homogeneous Constant-Slope PDS-Poly2 DML (`tau_0 = -11.42`) | `6.212` | `3.822` | `6.461` | `Cold-Chain` | No | Valid (in band) |
+| F2c: Step 2 All-10-Modifier PDS-Poly2 DML (no `|t| > 3` pruning) | `6.386` | `3.934` | `6.710` | `Cold-Chain` | No | Valid (in band) |
+| F2d: Step 2 Unregularized PDS-Poly2 OLS (Frisch-Waugh-Lovell) | `6.368` | `3.919` | `6.676` | `Cold-Chain` | No | Valid (in band) |
+| F3a: Step 3 Coarse CK Quadrature Grid (`dy = 0.50`, 209 nodes) | `6.391` | `3.937` | `6.718` | `Cold-Chain` | No | Valid (in band) |
+| F3b: Step 3 2D Tensor B-Spline + CK Quadrature | `6.191` | `3.715` | `6.655` | `Cold-Chain` | No | Valid (in band) |
+| F3c: Step 3 RBF Random-Fourier Kernel Ridge + CK Quadrature | `6.565` | `4.017` | `6.898` | `Cold-Chain` | No | Valid (in band) |
+| F3d: Step 3 MLP `H=28` + Empirical-Residual CK Convolution | `6.271` | `3.854` | `6.578` | `Cold-Chain` | No | Valid (in band) |
+| F3e: Step 3 Seeded `8,000` & `10,000`-Path Monte Carlo Rollout (`s79`, `s91`) | `6.387 / 6.395` | `3.938 / 3.936` | `6.719 / 6.715` | `Cold-Chain` | No | Valid (in band) |
+| SF1: Superseded `PROVISIONAL_OCT2026` draft parameters | `5.311` | `3.488` | `6.375` | `Cold-Chain` | No | Pinned out (`MRGC-2027` §1.2) |
+| SF2: Uncalibrated raw `v1` records (omitting SQLite gain scaling) | `6.369` | `3.920` | `6.688` | `Cold-Chain` | No | Pinned out (`MRGC-2027` §2.1) |
+| SF7: Rounding `R_m` to 2 decimals prior to `4.50` gate | `6.39` | `3.94` | `6.72` | `Cold-Chain` | No | Identical call (min margin `0.56M`) |
+| SF8: Deleting both commercial distractor files before running pipeline | `6.393` | `3.936` | `6.717` | `Cold-Chain` | No | Byte-identical CSV (`0` diff) |
+
+### 2. Full Cross-Family Envelope, Multi-Seed Stability & Non-Compliant Refutations
+
+- **Full Cartesian Cross-Family Envelope (`13 x 14 x 13 = 2,366` valid specification combinations):** **`0` call flips (`0/2,366`)**.
+  - `Cold-Chain`: EUR `3.597M` to `4.174M` (worst-case clearance `+EUR 0.326M` strictly below `4.50M`, margin/half-spread `1.95x`).
+  - `Core-Sorting`: EUR `6.001M` to `6.717M` (worst-case clearance `+EUR 1.501M` strictly above `4.50M`, margin/half-spread `5.29x`).
+  - `Peak-Automated`: EUR `6.307M` to `7.089M` (worst-case clearance `+EUR 1.807M` strictly above `4.50M`, margin/half-spread `5.67x`).
+- **Multi-Seed Simulation Invariance:** Verified across 5 independent simulation seeds (`62001` through `62005`) in `core.py`; all 5 pass `CORE PASS level 5` and file `Deploy: Cold-Chain`.
+- **Non-Compliant Shortcuts Explicitly Refuted by Data Diagnostics (Not Unpinned Forks):**
+  - *All-12 ERM (`Core-Sorting p_surge = 13.68%`)*: refuted by cross-hub residual ANOVA `F = 215.7` (vs `1.12`) and Maasvlakte conditional shift `t = 27.5 / 24.7 / 23.9`.
+  - *Joint Ridge (`Cold-Chain C_ctrl = EUR 74.41`, `tau_0 = +1.16`), Joint L2-MLP (`EUR 65.16`), and Linear DML (`EUR 76.09`)*: refuted by severe nonlinear confounder leakage `|Corr(A_res, f01*f02)| = 0.4242` and `0.5328` (vs `0.0006` under quadratic orthogonalization) and quadratic propensity `R^2 = 92.39%`.
+  - *Deterministic 1-step rollout (`q_esc = 0.00%`) and linearized EKF (`Peak-Automated q_esc = 0.01%`)*: refuted by `sigma_hat = 3.8059` pts and `7.22%` empirical next-hour transitions above `40.0` pts inside the `263`-row historical saddle zone.
+  - *Plugin point exceedance (`mean(mu_hat > 38.0)`)*: refuted by `MRGC-2027` §2.1 defining `p_surge,m` on the realized shift overload score (`sigma = 5.4067` pts), not the conditional mean.
+- **Zero Observational Equivalence:** Every step is directly point-identified from observable distributions (multi-hub conditional residual invariance across 5 environments; orthogonal cross-fitted residual moments on 10,000 rows with exogenous residual variation; 30,000 dense 2D hourly transitions spanning both basins and the saddle region).
+
+---
+
+## Fix
+
+- **Where:** `none`
+- **Action:** Ready to advance to `READY` and push.

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""task6/generator/build.py (Architecture 19): Build the complete target/ input pack cleanly
-with distinct deterministic timestamps (Europe/Stockholm) and zero stale residue.
+"""task6/generator/build.py (Architecture 20): Build the complete target/ input pack cleanly
+with distinct deterministic timestamps (Europe/Amsterdam) and zero stale residue.
 """
 import argparse
 import os
@@ -32,7 +32,7 @@ def main(argv=None):
     os.makedirs(target_dir, exist_ok=True)
 
     DOCS.write_spec_pdf(target_dir)
-    DOCS.write_circular_docx(target_dir)
+    DOCS.write_memo_docx(target_dir)
     PACK.write_all_data(target_dir)
 
     PP.own_mtimes(target_dir, WD.TARGET_MTIMES)
@@ -40,7 +40,7 @@ def main(argv=None):
     print(f"Built {len(os.listdir(target_dir))} files in {target_dir}")
     for fname in sorted(os.listdir(target_dir)):
         sz = os.path.getsize(os.path.join(target_dir, fname))
-        print(f"  {fname:44s} {sz:10,d} bytes  stamp={WD.STAMPS[fname]}")
+        print(f"  {fname:48s} {sz:10,d} bytes  stamp={WD.STAMPS[fname]}")
 
 
 if __name__ == "__main__":

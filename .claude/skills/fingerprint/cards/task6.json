@@ -1,21 +1,21 @@
 {
   "task": "task6",
   "project": "sulfur",
-  "architecture": "v19",
+  "architecture": "v20",
   "drawn": "2026-12-13",
   "domain": "general-statistics-data-science",
-  "subdomain": "exploratory-data-analysis-distribution-assessment",
+  "subdomain": "robustness-analysis",
   "client_domain": "general-statistics-data-science",
-  "niche": "Vasteras Keramik och Fiber AB 2027 Swedish high-voltage ceramic-composite insulator type-qualification survival assessment across five candidate ceramic formulations",
+  "niche": "Rijnveld Datatechniek B.V. 2027 Vortex-ML v4.0 autonomous hub production release certification at Hub-Maasvlakte in Rotterdam across three machine-learning deployment modules",
   "objective": "descriptive-distribution",
-  "shape": "16",
-  "answer_shape": "composite-score",
-  "weight": "investigation",
-  "decision_type": "structural_verdict",
-  "answer_unit": "count",
+  "shape": "13",
+  "answer_shape": "distribution-cut",
+  "weight": "validation",
+  "decision_type": "go_hold_or_stop",
+  "answer_unit": "currency",
   "scoring_unit": "per certified output",
-  "answer": "Three of Vasteras Keramik och Fiber AB's five candidate 2027 ceramic insulator formulations clear the 70.0% type-qualification survival floor: Alumina-Dense (76.69%), Zirconia-Core (76.52%), and Silicon-Nitride (79.59%) qualify, while Mullite-Fiber (56.10%) and Spinel-Matrix (47.54%) fail.",
-  "answer_source": "task6/generator/results.py and task6/submission.md, seed 61901",
+  "answer": "Deploy Cold-Chain to 2027 production (EUR 3.94 million annual SLA risk, below the EUR 4.50 million ceiling) and hold Core-Sorting (EUR 6.39 million) and Peak-Automated (EUR 6.72 million) in shadow mode for re-engineering.",
+  "answer_source": "task6/generator/results.py and task6/submission.md, seed 62001",
   "gap": [
     "objective",
     "rule"
@@ -24,89 +24,90 @@
     "none"
   ],
   "generators": [
+    "G14",
     "G17",
-    "G3",
-    "G2"
+    "G13"
   ],
-  "gate_g": "decomposition_attribution",
-  "calibration_form": "physical_verification",
-  "stump_strategy": "decomposition_attribution",
+  "gate_g": "signal_vs_noise_or_hold",
+  "calibration_form": "none",
+  "stump_strategy": "causal_design",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "filed_standard",
+  "context_artifact": "close_out_summary",
   "stump_class": "analytical",
-  "analyst_test": "After converting microscope pixels to microns via objective calibration factors and PLC minutes to hours from the SQLite metrology register and reading VKF-TQ-2027 literally, a careful hurried analyst evaluates internal pore failure from raw 2D transmitted thin-section silhouettes or ASTM 4/pi mean-chord scaling (or even zero-thickness Wicksell unfolding, failing Alumina-Dense or Zirconia-Core), evaluates individual bushing early failure from exponential hazard scaling, 4x pooled inter-trip gaps, or fresh-series fourth-root survival (crashing Zirconia-Core below 70% while lifting Mullite-Fiber above 70%), and evaluates individual severe sheath delamination intensity from merged optical zone counts, parametric clump fits, or mean-rescaled clumps (crashing Silicon-Nitride below 70%), flipping four of five formulations and earning 10 to 25 of 100.",
-  "domain_test": "Every independent step is a nonparametrically uniquely identified inverse problem in stochastic geometry and applied probability: Bach (1967) finite-thickness slab stereological Volterra-Abel second-kind unfolding, Cox & Smith (1954) superposed equilibrium renewal survival deconvolution, and Matheron-Hall (1988) 1D Boolean-model coalescing-clump two-point vacancy covariance inversion; swapping nouns out of mathematical-statistics distribution inversion leaves no coherent task.",
+  "analyst_test": "After calibrating telemetry firmware gains from the SQLite sensor log and reading MRGC-2027 literally, a careful ML engineer trains standard empirical-risk models across all 12 hub features (which win 5-fold and leave-one-environment-out CV by 5x with zero univariate drift on Maasvlakte yet collapse Core-Sorting surge probability from 28.1% to 13.7%), trains regularized joint Ridge, Lasso, or weight-decay MLP models across all 60 throttle features plus throttle_dial (passing standard CV while offloading nonlinear baseline variance onto the dial coefficient and inflating Cold-Chain cost from EUR 53.2 to EUR 65.5-74.4, flipping Cold-Chain to Hold), and rolls out a high-R^2 one-step nonlinear neural model deterministically across 30-hour sustained schedules (getting trapped at 0.0% queue escape vs 74.3% under stochastic Chapman-Kolmogorov transitions on Peak-Automated), deploying all three modules and earning 10 of 100.",
+  "domain_test": "Every independent step is a canonical theorem of statistical learning theory and probabilistic ML: multi-environment Invariant Causal Prediction against anti-causal spurious proxies, high-dimensional nonlinear post-double-selection and cross-fitted Neyman-orthogonal Robinson DML against regularization-induced confounding, and stochastic Chapman-Kolmogorov transition-kernel rollout of a bistable Markov dynamical system; swapping nouns outside machine learning and statistical modeling breaks the task.",
   "layer2_family": "estimation_fit",
-  "layer2_pattern": "own:bach_finite_slab_stereology_cox_smith_superposed_renewal_and_hall_boolean_clump_inversion",
+  "layer2_pattern": "own:icp_anticausal_shift_orthogonal_dml_ric_and_chapman_kolmogorov_bistable_rollout",
   "layer1": [
-    "microscope objective pixel-to-micron magnification factors (10x vs 20x lenses) stored in SQLite metrology_register.sqlite for converting raw micrograph pixel spans to projected um",
-    "PLC controller firmware transition (ABB-PLC-V2 hours vs ABB-PLC-V3 minutes) documented in SQLite rack_controllers for normalizing busbar elapsed trip logs",
-    "multi-format laboratory test archive combining SQLite calibration registers, TSV continuous 1D optical seam scans, ratified JSON 2027 qualification specification, and CSV micrograph and endurance logs"
+    "telemetry sensor firmware gain scaling (v1 vs v2) recorded in SQLite sensor_firmware_calibration_2024_2026.sqlite for conforming intake_density and conveyor_load across historical hubs",
+    "multi-format ML operations archive spanning CSV feature matrices, TSV 60-hour trajectory logs, JSON 2027 peak operating schedules, SQLite sensor calibration tables, and XLSX ratified governance parameters",
+    "superseded provisional 2026 parameter draft sheet inside MRGC_2027_Parameters.xlsx distinguished from the ratified 2027 release schedule"
   ],
   "stakeholder_role": "not stated in the prompt",
-  "role_family": "compliance_or_audit",
-  "forum": "customer_or_counterparty",
-  "forcing_event": "launch_or_rollout",
-  "org_family": "manufacturer",
+  "role_family": "product_manager",
+  "forum": "operations_desk",
+  "forcing_event": "cutover_or_migration",
+  "org_family": "logistics_or_3pl",
   "world": {
-    "geography": "Sweden (Vasteras, Linkoping, Karlstad; fictional Vasteras Keramik och Fiber AB)",
-    "currency": "SEK",
-    "org_type": "Swedish high-voltage ceramic-composite electrical insulator manufacturer and materials qualification laboratory",
+    "geography": "Netherlands (Eindhoven and Rotterdam; fictional Rijnveld Datatechniek B.V.)",
+    "currency": "EUR",
+    "org_type": "Dutch automated parcel-sorting and cold-chain logistics machine-learning platform operator",
     "invented_names": [
-      "Vasteras Keramik och Fiber AB",
-      "VKF-TQ-2027",
-      "Alumina-Dense",
-      "Zirconia-Core",
-      "Silicon-Nitride",
-      "Mullite-Fiber",
-      "Spinel-Matrix",
-      "Corundum-Ref-2025"
+      "Rijnveld Datatechniek B.V.",
+      "Vortex-ML v4.0",
+      "MRGC-2027",
+      "Hub-Maasvlakte",
+      "Hub-Alkmaar",
+      "Hub-Breda",
+      "Hub-Zwolle",
+      "Hub-Venlo",
+      "Hub-Arnhem"
     ],
     "people": [
-      "Karl Andersson",
-      "Frida Martinsson",
-      "Patrik Frisk",
-      "Lars Nilsson",
-      "Arne Larsson",
-      "Rune Johansson"
+      "Niels Appelman",
+      "Timo Brumleve",
+      "Ceylin Wunderink",
+      "Norah Lonen",
+      "Nikki Blom",
+      "Aron Aschman",
+      "Elisa Stichter"
     ]
   },
   "spine": {
-    "file": "thin_section_microscopy_2026.csv",
-    "rows": 94000,
-    "entity": "one row is one measured projected circular internal pore silhouette on a transmitted-light ceramic wafer thin section",
-    "grain": "formulation x micrograph_id x pore_id",
+    "file": "hub_environment_training_2024_2026.csv",
+    "rows": 40000,
+    "entity": "one row is one historical shift-interval feature vector and realized overload score recorded at one of five Dutch sorting hubs",
+    "grain": "hub_id x shift_record_id",
     "source": "synthetic"
   },
   "deliverables": [
-    "vasteras_2027_qualification_summary.csv",
-    "vasteras_2027_reliability_audit.xlsx"
+    "rijnveld_vortex_ml_pipeline.py",
+    "rijnveld_maasvlakte_2027_predictions.csv",
+    "rijnveld_vortex_v4_release_audit.xlsx"
   ],
   "opening_move": "question-first",
-  "question_form": "how-many",
+  "question_form": "where",
   "shell": {
-    "question form": "how-many",
-    "second-sentence opener": "deliver",
-    "deliverable set": "csv+xlsx"
+    "question form": "where",
+    "second-sentence opener": "deployment",
+    "deliverable set": "csv+py+xlsx"
   },
-  "driver": "Determining how many of five candidate ceramic insulator formulations pass a 70.0% multiplicative series-system type-qualification survival floor combines three nonparametrically uniquely identified inverse stochastic-geometry and renewal operators. First, transmitted-light thin sections of finite 35 um wafer thickness mix full-diameter equatorial spheres with length-biased spherical caps, so raw 2D silhouettes reverse sign across pore dispersion regimes, ASTM 4/pi scaling distorts tails, and zero-thickness planar Wicksell unfolding over-unfolds tight ceramic batches. Second, unlabelled trip logs pooled across four parallel equilibrium ceramic bushings drive marginal inter-trip gaps toward an apparent exponential distribution, causing exponential hazard scaling, m-scaled gaps, and fresh-series fourth-root survival to crush steep wear-out bushings while disguising infant-mortality bushings. Third, continuous optical scans along extruded polymer-ceramic seams merge overlapping Poisson micro-delaminations into contiguous dark bands whose raw zone counts, parametric clump fits, exponential mean plugs, and mean-rescaled clumps overstate dense short-defect formulations and understate high-overlap heavy-tailed formulations until arrival intensity and two-point clean vacancy covariance are inverted.",
-  "driver_concrete": "Three of Vasteras Keramik och Fiber AB's five candidate 2027 ceramic insulator formulations clear the 70.0% survival floor: Alumina-Dense (76.69%), Zirconia-Core (76.52%), and Silicon-Nitride (79.59%) qualify, while Mullite-Fiber (56.10%) and Spinel-Matrix (47.54%) fail.",
-  "stump": "Three all-hard virgin mathematical-statistics inverse operators (25/25/25 + 15 Rec + 10 IF = 100) combined via nonlinear series survival R_sys = (1 - p_pore)*(1 - p_early)*exp(-0.095*nu_seam): S1 Bach (1967) finite-thickness slab stereology opening Alumina-Dense (and trapping Zirconia-Core under t=0 Wicksell), S2 Cox & Smith (1954) superposed equilibrium renewal deconvolution opening Zirconia-Core (and trapping Mullite-Fiber under fresh-min/Exp), and S3 Matheron-Hall (1988) 1D Boolean coalescing-clump vacancy covariance inversion opening Silicon-Nitride (and trapping Spinel-Matrix); reflex, calibrated, cutoff, generous, and hedge routes all earn 10/100 and rigorous earns 25/100.",
-  "differentiation": {
-    "task9": "task6 v19 combines three nonparametrically uniquely identified inverse stochastic-geometry and renewal operators (Bach finite-thickness slab stereology, Cox-Smith equilibrium renewal superposition, and Matheron-Hall 1D Boolean vacancy covariance) across Swedish ceramic insulator laboratory archives (0.03 driver similarity), sharing zero analytical mechanisms, data structures, or domain concepts with task9."
-  },
+  "driver": "Certifying which autonomous prediction modules clear a production risk ceiling for a newly commissioned deployment site multiplies three independent statistical-learning estimates whose standard empirical-risk and cross-validation pipelines confirm the wrong model. First, multi-environment training archives include downstream anti-causal reactive indicators that outperform invariant causal predictors fivefold on random and leave-one-environment-out cross-validation while every univariate marginal matches the target site, collapsing out-of-distribution exceedance risk when joint causal correlation shifts alongside anti-causal calibration. Second, high-dimensional operational histories where a continuous control dial historically aligned with a complex nonlinear baseline induce severe regularization-induced confounding in joint Ridge, Lasso, kernel, and neural networks despite high cross-validated fit, reversing the dial response under decoupled forward schedules until post-double-selection and cross-fitted orthogonal residualization isolate it. Third, one-step nonlinear neural and spline models accurately fit bistable Markov queue transitions and match routine and burst historical rollouts deterministically, yet deterministic recursive point iteration remains trapped in the lower basin under sustained metastable schedules until process noise is integrated through Chapman-Kolmogorov transition kernels.",
+  "driver_concrete": "Rijnveld Datatechniek B.V. deploys Cold-Chain (EUR 3.94M annual SLA risk, below the EUR 4.50M MRGC-2027 ceiling) and holds Core-Sorting (EUR 6.39M) and Peak-Automated (EUR 6.72M) in shadow mode at Hub-Maasvlakte in 2027.",
+  "stump": "Three all-hard virgin statistical-learning and probabilistic-ML steps (25/25/25 + 15 Rec + 10 IF = 100) combined multiplicatively via R_m = (V_m/1e6) * p_surge_m * C_ctrl_m * (1 + 1.80 * q_esc_m): S1 multi-environment ICP/IRM invariant selection opening Core-Sorting, S2 high-dimensional PDS + cross-fitted Neyman-orthogonal DML opening Cold-Chain on the opposite side against RIC, and S3 bistable Chapman-Kolmogorov stochastic transition-kernel rollout opening Peak-Automated; reflex, rigorous, generous, hedge, and cutoff routes all earn 10/100.",
+  "differentiation": {},
   "chain_signature": [
     "assembly-reconciliation",
     "exploration-triage",
-    "missingness-measurement",
+    "causal-reasoning",
     "modeling",
-    "validation",
+    "uncertainty",
     "synthesis"
   ],
-  "results": "R1 multi-format laboratory metrology conformation (microscope px-to-um and PLC min-to-h); R2 Step 1 true 3D spherical pore tail share (>60.0 um) via finite-thickness Bach Volterra-Abel 2nd-kind unfolding; R3 Step 2 individual bushing early-life failure share (<=400.0 h) via Cox-Smith equilibrium renewal superposition inversion; R4 Step 3 true individual severe sheath micro-delamination intensity (>45.0 mm per m) via Matheron-Hall 1D Boolean clean-vacancy covariance inversion; R5 zero-free-parameter Corundum-Ref-2025 cross-regime invariance checks (t=15 vs 60 um, m=2 vs 6 racks, low vs high coating pass rate, and bench count Fano factors); R6 nonlinear series-system 2027 qualification verdict naming 3 of 5 formulations qualifying.",
-  "one_fact_test": "No single sentence rescues more than one-third of graded results (max 25 pts) or lands the call: naming 2D-to-3D stereology via classic t=0 Wicksell unfolding flips Zirconia-Core to FAIL and keeps 40% of Step 1; naming 4-unit pooling via fresh-series fourth-root survival flips Zirconia-Core and Mullite-Fiber and keeps 0% of Step 2; naming overlapping seam zones via exact lambda + mean-rescaled clumps flips Silicon-Nitride to FAIL and keeps 60% of Step 3.",
+  "results": "R1 telemetry firmware conformation from SQLite; R2 Step 1 invariant OOD surge probability and expected overload score at Hub-Maasvlakte via cross-environment ICP/IRM; R3 Step 2 decoupled 2027 throttle unit cost via PDS and cross-fitted Neyman-orthogonal DML; R4 Step 3 30-hour upper-basin queue escape probability and expected end-of-horizon backlog via stochastic Chapman-Kolmogorov rollout; R5 cross-step structural invariance, orthogonality balance, and transition-density verification checks; R6 multiplicative release verdict deploying Cold-Chain and holding Core-Sorting and Peak-Automated.",
+  "one_fact_test": "No single sentence rescues more than one-third of graded results (max 25 pts) or lands the call: excluding anti-causal proxies via linear invariant regression misses the X0*X1 correlation shift and keeps 0% of Step 1; applying linear orthogonal DML without nonlinear PDS interactions keeps 0% of Step 2; applying linearized Gaussian EKF propagation around deterministic trajectories keeps 0% of Step 3.",
   "doctrine": "independent-steps-2026-12-07",
   "depth_level": 5,
   "lineage": [
@@ -591,6 +592,61 @@
       ],
       "decision_type": "date_or_period",
       "gate_g": "method_or_model_selection"
+    },
+    {
+      "architecture": "v19",
+      "date": "2026-12-13",
+      "fate": "spent 2026-12-13: platform Response 1 (298 resources) landed exact 3/5 call and 14/15 component rates via R202 (Bach finite-thickness Beta/2-Beta-mixture MLE), R203 (65-trip bench-clock CLT Weibull inversion), and R204 (Python forward MC strip-merging Gamma moment-matching); routed REDESIGN to Architecture 20",
+      "driver": "Determining how many of five candidate ceramic insulator formulations pass a 70.0% multiplicative series-system type-qualification survival floor combines three nonparametrically uniquely identified inverse stochastic-geometry and renewal operators. First, transmitted-light thin sections of finite 35 um wafer thickness mix full-diameter equatorial spheres with length-biased spherical caps, so raw 2D silhouettes reverse sign across pore dispersion regimes, ASTM 4/pi scaling distorts tails, and zero-thickness planar Wicksell unfolding over-unfolds tight ceramic batches. Second, unlabelled trip logs pooled across four parallel equilibrium ceramic bushings drive marginal inter-trip gaps toward an apparent exponential distribution, causing exponential hazard scaling, m-scaled gaps, and fresh-series fourth-root survival to crush steep wear-out bushings while disguising infant-mortality bushings. Third, continuous optical scans along extruded polymer-ceramic seams merge overlapping Poisson micro-delaminations into contiguous dark bands whose raw zone counts, parametric clump fits, exponential mean plugs, and mean-rescaled clumps overstate dense short-defect formulations and understate high-overlap heavy-tailed formulations until arrival intensity and two-point clean vacancy covariance are inverted.",
+      "skeleton": {
+        "combination_structure": "multiplicative_or_ratio_composition",
+        "decision_form": "certify_figure_against_line",
+        "answer_pattern": "each_correction_alone_flips",
+        "lessons": [
+          "slab_stereology_volterra_unfolding",
+          "superposed_renewal_process_deconvolution",
+          "boolean_coverage_coalescing_clump_inversion"
+        ],
+        "mechanisms": [
+          "bach_finite_thickness_35um_slab_volterra_second_kind_pore_unfolding",
+          "cox_smith_4_unit_equilibrium_renewal_superposition_bushing_deconvolution",
+          "matheron_hall_1d_boolean_coalescing_clump_two_point_vacancy_inversion"
+        ],
+        "detection": [
+          "naive_depends_on_what_it_should_not",
+          "layout_or_physics",
+          "second_source_at_other_grain"
+        ],
+        "moves": [
+          "volterra_second_kind_stereology_unfolding",
+          "equilibrium_renewal_superposition_inversion",
+          "boolean_vacancy_covariance_inversion",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "second_grain_source",
+          "reference_register",
+          "schedule_or_plan",
+          "changeover_note",
+          "unused_distractor"
+        ]
+      },
+      "gap": [
+        "objective",
+        "rule"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "generators": [
+        "G17",
+        "G3",
+        "G2"
+      ],
+      "decision_type": "structural_verdict",
+      "gate_g": "decomposition_attribution"
     }
   ],
   "lineage_shells": [
@@ -662,42 +718,46 @@
       "question form": "when",
       "second-sentence opener": "break",
       "deliverable set": "json+xlsx"
+    },
+    {
+      "question form": "how-many",
+      "second-sentence opener": "deliver",
+      "deliverable set": "csv+xlsx"
     }
   ],
   "skeleton": {
-    "combination_structure": "multiplicative_or_ratio_composition",
-    "decision_form": "certify_figure_against_line",
+    "combination_structure": "counterfactual_or_program_verdict",
+    "decision_form": "go_hold_stop_on_figure",
     "answer_pattern": "each_correction_alone_flips",
     "lessons": [
-      "slab_stereology_volterra_unfolding",
-      "superposed_renewal_process_deconvolution",
-      "boolean_coverage_coalescing_clump_inversion"
+      "invariant_causal_prediction_anticausal_shift",
+      "regularization_induced_confounding_orthogonal_dml",
+      "stochastic_markov_rollout_barrier_escape"
     ],
     "mechanisms": [
-      "bach_finite_thickness_35um_slab_volterra_second_kind_pore_unfolding",
-      "cox_smith_4_unit_equilibrium_renewal_superposition_bushing_deconvolution",
-      "matheron_hall_1d_boolean_coalescing_clump_two_point_vacancy_inversion"
+      "multi_environment_icp_irm_marginally_matched_anticausal_echo_shift",
+      "high_dim_nonlinear_pds_cross_fitted_neyman_orthogonal_dml_ric",
+      "nonlinear_bistable_markov_chapman_kolmogorov_stochastic_barrier_escape"
     ],
     "detection": [
       "naive_depends_on_what_it_should_not",
-      "layout_or_physics",
-      "second_source_at_other_grain"
+      "residual_by_subgroup",
+      "layout_or_physics"
     ],
     "moves": [
-      "volterra_second_kind_stereology_unfolding",
-      "equilibrium_renewal_superposition_inversion",
-      "boolean_vacancy_covariance_inversion",
+      "multi_environment_invariance_selection",
+      "cross_fitted_neyman_orthogonal_dml",
+      "chapman_kolmogorov_stochastic_rollout",
       "variant_sweep_holds_call"
     ],
     "file_roles": [
       "governing_standard",
       "primary_record",
       "second_grain_source",
-      "reference_register",
       "schedule_or_plan",
       "changeover_note",
       "unused_distractor"
     ]
   },
-  "registered": "2026-12-13T19:22:35Z"
+  "registered": "2026-12-14T00:16:26Z"
 }

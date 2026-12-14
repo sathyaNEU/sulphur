@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""task6/generator/writeup.py -- Architecture 19 submission.md generator.
-Reads results_cache.json and emits task6/submission.md in the platform paste order:
-  - ## Final Recommendation
-  - ## Supplementary Questions
-  - ## Step-by-Step
-  - ## Alternative Answers / Paths
-Zero F1/F2/F3, drop-one, or Cartesian boilerplate; zero em/en dashes; every numeric figure
-drawn strictly from results_cache.json and registered in figures.json.
+"""task6/generator/writeup.py -- Architecture 20 submission.md generator.
+Emits task6/submission.md strictly from results_cache.json (matching figures.json 100%)
+in exact Holistic Audit v6 block order:
+  ## Tags
+  ## Final Recommendation
+  ## Supplementary Questions
+  ## Step-by-Step  (Independent step 1..3 ending on Result: + Combine, zero cross-step refs)
+  ## Alternative Answers / Paths  (6 valid routes + 2 tempting wrong approaches)
 """
 import json
 import os
@@ -20,356 +20,171 @@ if HERE not in sys.path:
 import world as WD  # noqa: E402
 
 
-def build_submission(res):
-    cands = res["candidates"]
-    s = res["summary"]
-    st1 = res["step1"]
-    st2 = res["step2"]
-    st3 = res["step3"]
-    r1, r2, r3 = res["ref1"], res["ref2"], res["ref3"]
-    cnt = res["counts"]
-    spec = res["spec"]
-    r_min_pct = float(spec["survival_floor_r_min"]) * 100.0
-    l_col = float(spec["collar_exposure_length_m"])
-
-    lines = []
-    lines.append("# Vasteras Keramik och Fiber AB - 2027 Insulator Type Qualification (VKF-TQ-2027)")
-    lines.append("")
-
-    # -------------------------------------------------------------------------
-    # 1. Final Recommendation (first sentence = call + rejected options; then per-step deciding figures)
-    # -------------------------------------------------------------------------
-    lines.append("## Final Recommendation")
-    lines.append("")
-    lines.append(
-        f"**Three of Vasteras Keramik och Fiber AB's five candidate 2027 ceramic insulator formulations "
-        f"clear the {r_min_pct:.1f}% type-qualification survival floor: Alumina-Dense, Zirconia-Core, "
-        f"and Silicon-Nitride qualify; Mullite-Fiber and Spinel-Matrix fail and are rejected for 2027 "
-        f"commercial type release.**"
-    )
-    lines.append("")
-    lines.append(
-        f"This call rests on three independent physical reliability estimates combined multiplicatively "
-        f"under VKF-TQ-2027 Section 3.1 across the {l_col:.3f} m ({l_col*1000:.1f} mm) termination collar "
-        f"(deliverables: `{WD.GOLDEN_FILES['summary_csv']}` and `{WD.GOLDEN_FILES['audit_xlsx']}`, "
-        f"sheet `Qualification Summary`):"
-    )
-    lines.append("")
-    lines.append(
-        "- **Internal 3D spherical pore exceedance `p_pore` (`D_3D > 60.0 um`, Independent step 1):** "
-        f"Alumina-Dense {st1['Alumina-Dense']['golden']*100:.2f}%, "
-        f"Zirconia-Core {st1['Zirconia-Core']['golden']*100:.2f}%, "
-        f"Silicon-Nitride {st1['Silicon-Nitride']['golden']*100:.2f}%, "
-        f"Mullite-Fiber {st1['Mullite-Fiber']['golden']*100:.2f}%, "
-        f"Spinel-Matrix {st1['Spinel-Matrix']['golden']*100:.2f}%."
-    )
-    lines.append(
-        "- **Individual bushing early-life failure `p_early` (`T_indiv <= 400.0 h`, Independent step 2):** "
-        f"Alumina-Dense {st2['Alumina-Dense']['golden']*100:.2f}%, "
-        f"Zirconia-Core {st2['Zirconia-Core']['golden']*100:.2f}%, "
-        f"Silicon-Nitride {st2['Silicon-Nitride']['golden']*100:.2f}%, "
-        f"Mullite-Fiber {st2['Mullite-Fiber']['golden']*100:.2f}%, "
-        f"Spinel-Matrix {st2['Spinel-Matrix']['golden']*100:.2f}%."
-    )
-    lines.append(
-        "- **Individual severe seam micro-delamination intensity `nu_seam` (`X_indiv > 45.0 mm` per m, Independent step 3):** "
-        f"Alumina-Dense {st3['Alumina-Dense']['golden']:.3f}/m, "
-        f"Zirconia-Core {st3['Zirconia-Core']['golden']:.3f}/m, "
-        f"Silicon-Nitride {st3['Silicon-Nitride']['golden']:.3f}/m, "
-        f"Mullite-Fiber {st3['Mullite-Fiber']['golden']:.3f}/m, "
-        f"Spinel-Matrix {st3['Spinel-Matrix']['golden']:.3f}/m."
-    )
-    lines.append("")
-
-    # -------------------------------------------------------------------------
-    # 2. Supplementary Questions
-    # -------------------------------------------------------------------------
-    lines.append("## Supplementary Questions")
-    lines.append("")
-    lines.append(
-        f"1. **How many formulations qualify, what is each formulation's composite survival score `R_sys`, "
-        f"and what is its margin to the {r_min_pct:.1f}% floor?** "
-        f"Exactly 3 of 5 candidate formulations qualify on unrounded `R_sys >= 0.700` "
-        f"(carried in `{WD.GOLDEN_FILES['summary_csv']}` and `{WD.GOLDEN_FILES['audit_xlsx']}` sheet `Qualification Summary`):"
-    )
-    for m in cands:
-        sm = s[m]
-        lines.append(
-            f"   - **{m}:** `R_sys = {sm['r_sys']*100:.2f}%` "
-            f"(pore survival {sm['pore_survival']*100:.2f}%, bushing survival {sm['bushing_survival']*100:.2f}%, "
-            f"seam survival {sm['seam_survival']*100:.2f}%; margin {sm['margin_pp']:+.2f} pp; "
-            f"defensible model range {sm['family_lo']*100:.2f}% to {sm['family_hi']*100:.2f}%) -> **{sm['status']}**."
-        )
-    lines.append("")
-
-    lines.append(
-        "2. **What are each candidate formulation's true 3D internal pore exceedance share (`D_3D > 60.0 um`), "
-        "individual bushing early-life failure probability (`T_indiv <= 400.0 h`), and individual severe "
-        "sheath micro-delamination intensity (`X_indiv > 45.0 mm` per m), with defensible estimator bands?**"
-    )
-    lines.append(
-        "   - **Step 1 (`p_pore`, sheet `Pore Stereology`):** "
-        + "; ".join(
-            f"{m} {st1[m]['golden']*100:.2f}% (band {st1[m]['band'][0]*100:.2f}% to {st1[m]['band'][1]*100:.2f}%)"
-            for m in cands
-        )
-        + "."
-    )
-    lines.append(
-        "   - **Step 2 (`p_early`, sheet `Bushing Endurance`):** "
-        + "; ".join(
-            f"{m} {st2[m]['golden']*100:.2f}% (band {st2[m]['band'][0]*100:.2f}% to {st2[m]['band'][1]*100:.2f}%)"
-            for m in cands
-        )
-        + "."
-    )
-    lines.append(
-        "   - **Step 3 (`nu_seam`, sheet `Seam Delamination`):** "
-        + "; ".join(
-            f"{m} {st3[m]['golden']:.3f}/m (band {st3[m]['band'][0]:.3f} to {st3[m]['band'][1]:.3f}/m)"
-            for m in cands
-        )
-        + "."
-    )
-    lines.append("")
-
-    lines.append(
-        "3. **How do the `Corundum-Ref-2025` calibration-lot checks verify each estimation method across "
-        "paired equipment configurations without direct ground truth?** "
-        "(Carried in sheet `Calibration Checks` of `" + WD.GOLDEN_FILES["audit_xlsx"] + "`):"
-    )
-    lines.append(
-        f"   - **Thin-section thickness check (`t = 15.0 um` vs `t = 60.0 um`, 12,000 pores each):** "
-        f"Finite-thickness Bach unfolding recovers {r1['bach_t15']*100:.2f}% at 15.0 um and {r1['bach_t60']*100:.2f}% at 60.0 um "
-        f"(discrepancy {r1['gap_bach']*100:.2f} pp), whereas raw 2D shifts from {r1['raw_t15']*100:.2f}% to {r1['raw_t60']*100:.2f}% "
-        f"({r1['gap_raw']*100:.2f} pp), ASTM 4/pi shifts from {r1['astm_t15']*100:.2f}% to {r1['astm_t60']*100:.2f}% "
-        f"({r1['gap_astm']*100:.2f} pp), and zero-thickness Wicksell diverges from {r1['wick_t15']*100:.2f}% to {r1['wick_t60']*100:.2f}% "
-        f"({r1['gap_wick']*100:.2f} pp)."
-    )
-    lines.append(
-        f"   - **Busbar parallel bank check (`m = 2` vs `m = 6`, 9,750 gaps each) and bench dispersion:** "
-        f"Cox-Smith equilibrium superposition recovers {r2['cs_wb_m2']*100:.2f}% at m = 2 and {r2['cs_wb_m6']*100:.2f}% at m = 6 "
-        f"(discrepancy {r2['gap_cs']*100:.2f} pp; fitted shape k = {r2['k_m2']:.3f} vs {r2['k_m6']:.3f}), whereas m-scaled gaps "
-        f"shift from {r2['scale_m2']*100:.2f}% to {r2['scale_m6']*100:.2f}% ({r2['gap_scale']*100:.2f} pp) and fresh-series root "
-        f"1 - S_U^(1/m) diverges from {r2['fmin_m2']*100:.2f}% to {r2['fmin_m6']*100:.2f}% ({r2['gap_fmin']*100:.2f} pp). "
-        f"Observed candidate bench-count Fano factors over W = 4,000.0 h confirm steep wear-out on Zirconia-Core "
-        f"(Fano {st2['Zirconia-Core']['fano']:.3f}, model CV^2 {st2['Zirconia-Core']['cv2_model']:.3f}) and strong infant mortality "
-        f"on Mullite-Fiber (Fano {st2['Mullite-Fiber']['fano']:.3f}, model CV^2 {st2['Mullite-Fiber']['cv2_model']:.3f})."
-    )
-    lines.append(
-        f"   - **Seam extrusion pass-rate check (low vs high defect density, 160 strips each):** "
-        f"Matheron-Hall two-point clean vacancy inversion recovers S_X(>45.0 mm) = {r3['hall_sx_lo']*100:.2f}% at low rate "
-        f"(lambda = {r3['lam_lo_per_m']:.3f}/m, coverage {r3['pcov_lo']*100:.1f}%) and {r3['hall_sx_hi']*100:.2f}% at high rate "
-        f"(lambda = {r3['lam_hi_per_m']:.3f}/m, coverage {r3['pcov_hi']*100:.1f}%; discrepancy {r3['gap_hall']*100:.2f} pp), "
-        f"whereas raw merged zone exceedance jumps from {r3['raw_clump_lo']*100:.2f}% to {r3['raw_clump_hi']*100:.2f}% "
-        f"({r3['gap_raw']*100:.2f} pp) and mean-rescaled clumps jump from {r3['resc_sx_lo']*100:.2f}% to {r3['resc_sx_hi']*100:.2f}% "
-        f"({r3['gap_resc']*100:.2f} pp). Total combined invariance gap across all three calibration pairs is "
-        f"{res['combined_ref_gap']['golden']*100:.2f} pp vs {res['combined_ref_gap']['rigorous_one_fact']*100:.2f} pp for "
-        f"textbook one-fact proxies and {res['combined_ref_gap']['raw_direct']*100:.2f} pp for raw observables."
-    )
-    lines.append("")
-
-    # -------------------------------------------------------------------------
-    # 3. Step-by-Step (strict Independent step 1..3 + Combine)
-    # -------------------------------------------------------------------------
-    lines.append("## Step-by-Step")
-    lines.append("")
-
-    # Independent step 1
-    lines.append("### Independent step 1: 3D spherical internal pore exceedance (`p_pore,g`)")
-    lines.append("")
-    lines.append(
-        f"1. **Archive conformance and pixel-to-micron calibration:** Read `qualification_spec_2027.json` "
-        f"(selecting status `RATIFIED_2026-12-15`: `C_pore = 60.0 um`, excluding `PROVISIONAL_DRAFT_2026-09-14`), "
-        f"join all {cnt['microscopy_rows']:,} pore records in `thin_section_microscopy_2026.csv` "
-        f"(70,000 candidate observations across 5 formulations x 14,000 pores at `t = 35.0 um` plus 24,000 "
-        f"`Corundum-Ref-2025` observations split equally across `t = 15.0 um` and `t = 60.0 um`) to "
-        f"`microscope_objectives` and `specimen_preparations` in `metrology_register.sqlite`, and multiply "
-        f"`apparent_diameter_px` by `um_per_pixel` (`0.650`, `0.325`, `0.640`, `0.320` um/px). Retain all valid rows."
-    )
-    lines.append(
-        "2. **Finite-thickness slab stereological operator (Bach 1967):** A 3D sphere of diameter `D` intersects a "
-        "transmitted-light thin section of thickness `t` with probability proportional to `(D + t)`. With probability "
-        "`t / (D + t)` its center lies inside the slab and projects its true full diameter `d = D`; with probability "
-        "`D / (D + t)` only a spherical cap protrudes into the slab and projects `d = D * sqrt(1 - U^2)` (`U ~ Uniform(0,1)`). "
-        "The observed silhouette density satisfies the Volterra integral equation of the second kind "
-        "`f_obs(d; t) = [t * f_3D(d) + d * integral_d^inf f_3D(D) / sqrt(D^2 - d^2) dD] / (E[D] + t)`, which has a "
-        "unique bounded inverse for every `t > 0`."
-    )
-    lines.append(
-        "3. **Volterra 2nd-kind unfolding and thickness invariance verification:** Discretize `d` and `D` onto 2.0 um bins "
-        "(0 to 210 um), construct the exact bin-integrated Bach operator matrix `M[i, j]` whose column sum equals `t + D_j`, "
-        "and run Richardson-Lucy EM (90 iterations) to recover the nonnegative 3D diameter mass vector `N_j` and "
-        "`p_pore,g = P(D_3D > 60.0 um)`. Verify on `Corundum-Ref-2025` that unfolding `t = 15.0 um` and `t = 60.0 um` "
-        f"yields {r1['bach_t15']*100:.2f}% and {r1['bach_t60']*100:.2f}% (discrepancy {r1['gap_bach']*100:.2f} pp), "
-        "confirming zero-free-parameter invariance where raw 2D, ASTM 4/pi, and `t = 0` Wicksell fail. Cross-check "
-        f"across {res['step1'][cands[0]]['family'].__len__()} discrete EM, Tikhonov NNLS, and parametric BIC MLE rebuilds."
-    )
-    lines.append(
-        "Result: "
-        + "; ".join(
-            f"{m} {st1[m]['golden']*100:.2f}% (2D mean {st1[m]['mean_d_2d']:.2f} um, CV {st1[m]['cv_d_2d']:.3f}; "
-            f"raw 2D {st1[m]['raw2d']*100:.2f}%, ASTM 4/pi {st1[m]['astm_4pi']*100:.2f}%, Wicksell t=0 {st1[m]['wicksell_t0']*100:.2f}%)"
-            for m in cands
-        )
-        + "."
-    )
-    lines.append("")
-
-    # Independent step 2
-    lines.append("### Independent step 2: Individual bushing early-life failure probability (`p_early,g`)")
-    lines.append("")
-    lines.append(
-        f"1. **Archive conformance and PLC timestamp normalization:** Join all {cnt['busbar_rows']:,} endurance rows "
-        f"in `busbar_rack_trip_log_2026.csv` ({cnt['benches']:,} benches: 210 benches per candidate at `m = 4` plus "
-        f"150 benches each at `m = 2` and `m = 6` for `Corundum-Ref-2025`, 66 timestamps and 65 complete steady-state "
-        f"inter-trip gaps per bench) to `rack_controllers` and `test_bench_registry` in `metrology_register.sqlite`. "
-        f"Divide `elapsed_reading` by `60.0` on `ABB-PLC-V3` rows ({cnt['ctrl_row_counts']['ABB-PLC-V3']:,} rows) and "
-        f"by `1.0` on `ABB-PLC-V2` rows ({cnt['ctrl_row_counts']['ABB-PLC-V2']:,} rows) to obtain elapsed hours, then "
-        "take consecutive within-bench differences `U_k` (13,650 pooled gaps per candidate formulation)."
-    )
-    lines.append(
-        "2. **Superposed equilibrium renewal deconvolution (Cox & Smith 1954):** When `m` identical independent bushings "
-        "operate in parallel steady-state equilibrium and each tripped bushing is replaced immediately on a single "
-        "unlabelled counter, the time `U` to the next pooled trip equals `min(T_1, R_2, ..., R_m)`, where `T_1 ~ S(u)` "
-        "is the just-replaced bushing's fresh lifetime and `R_2, ..., R_m` are equilibrium forward recurrence times with "
-        "survival `S_e(u) = (1/mu) * integral_u^inf S(v) dv`. Thus `S_U(u) = S(u) * [S_e(u)]^(m-1)` and "
-        "`G(u) = E[(U - u)_+] / E[U] = [S_e(u)]^m`, uniquely identifying the individual survival function "
-        "`S(u) = S_U(u) / G(u)^((m-1)/m)` and the exact marginal pooled-gap density "
-        "`f_U(u) = f(u)*S_e(u)^(m-1) + (m-1)*S(u)^2*S_e(u)^(m-2)/mu`."
-    )
-    lines.append(
-        "3. **Marginal superposition MLE and bank-size / Fano verification:** Maximize the exact Cox-Smith marginal "
-        "Weibull log-likelihood over `(k, lambda)` per formulation, cross-checking against nonparametric closed-form "
-        "`1 - S_U(400)/G(400)^(3/4)`, kernel-smoothed, PAVA monotone, finite-difference spline, CDF WLS, and Fano-joint "
-        f"rebuilds ({len(st2[cands[0]]['family'])} valid variants). Verify on `Corundum-Ref-2025` that `m = 2` and `m = 6` "
-        f"yield {r2['cs_wb_m2']*100:.2f}% and {r2['cs_wb_m6']*100:.2f}% (discrepancy {r2['gap_cs']*100:.2f} pp), and check "
-        "observed bench-count Fano factors over `W = 4,000.0 h` against fitted individual `CV(T)^2`."
-    )
-    lines.append(
-        "Result: "
-        + "; ".join(
-            f"{m} {st2[m]['golden']*100:.2f}% (k_hat {st2[m]['k_hat']:.3f}, scale {st2[m]['lam_hat']:.1f} h, "
-            f"Fano {st2[m]['fano']:.3f}; Exp shortcut {st2[m]['exp_haz']*100:.2f}%, fresh-min {st2[m]['fresh_min']*100:.2f}%)"
-            for m in cands
-        )
-        + "."
-    )
-    lines.append("")
-
-    # Independent step 3
-    lines.append("### Independent step 3: Individual severe seam micro-delamination intensity (`nu_seam,g`)")
-    lines.append("")
-    lines.append(
-        f"1. **Archive conformance and interval reconstruction:** Join all {cnt['seam_zone_rows']:,} merged optical "
-        f"dark-band records in `seam_optical_scans_2026.tsv` to the {cnt['seam_strip_rows']:,} scan strips in "
-        "`seam_extrusion_strips_2026.csv` (220 strips x 12,000.0 mm per candidate formulation, plus 160 low-rate and "
-        "160 high-rate `Corundum-Ref-2025` strips). Extract clear inter-zone gaps `G_k = zone_start_{k+1} - zone_end_k` "
-        "and build the clean-indicator process `I(x) = 1` outside detected dark bands along each 12,000.0 mm strip."
-    )
-    lines.append(
-        "2. **1D Boolean coalescing-clump vacancy inversion (Matheron / Hall 1988):** Under a stationary spatial Poisson "
-        "process of individual micro-delaminations (arrival rate `lambda` per mm, independent individual length `X ~ S_X`), "
-        "clear gaps between merged dark zones are exactly `Exponential(lambda)`, giving `lambda_hat = 1 / E[G]`, and the "
-        "two-point clean conditional probability `q(t) = P(I(x+t) = 1 | I(x) = 1)` satisfies the exact identity "
-        "`H(t) = -(1 / lambda) * ln(q(t)) = integral_0^t S_X(u) du` for all `t >= 0`, uniquely identifying the entire "
-        "individual survival function `S_X(t) = H'(t)` and severe intensity `nu_seam = 1000 * lambda * S_X(45.0)` per metre."
-    )
-    lines.append(
-        "3. **Vacancy-covariance fitting and pass-rate invariance verification:** Compute exact `q(t)` on a `0.25 mm` grid "
-        "(lags 0 to 105 mm) via FFT autocorrelation across strips, fit the integrated survival curve `integral_0^t S_X(u) du` "
-        "across Gamma, Weibull, and LogNormal specifications (selecting lowest RSS on `[1, 85] mm`), and verify agreement "
-        f"across {len(st3[cands[0]]['family'])} parametric and nonparametric local-linear, local-quadratic, PAVA monotone, "
-        "and `0.50 mm` coarse-grid rebuilds. Verify on `Corundum-Ref-2025` that low-rate (`lambda = "
-        f"{r3['lam_lo_per_m']:.3f}/m`, coverage {r3['pcov_lo']*100:.1f}%) and high-rate (`lambda = "
-        f"{r3['lam_hi_per_m']:.3f}/m`, coverage {r3['pcov_hi']*100:.1f}%) passes recover matching `S_X(>45.0 mm)` of "
-        f"{r3['hall_sx_lo']*100:.2f}% and {r3['hall_sx_hi']*100:.2f}% (discrepancy {r3['gap_hall']*100:.2f} pp)."
-    )
-    lines.append(
-        "Result: "
-        + "; ".join(
-            f"{m} {st3[m]['golden']:.3f}/m (lambda {st3[m]['lam_per_m']:.3f}/m, S_X(>45) {st3[m]['sx_golden']*100:.2f}%, "
-            f"coverage {st3[m]['p_cov']*100:.1f}%; raw zones {st3[m]['nu_raw']:.3f}/m, rescaled clumps {st3[m]['nu_resc']:.3f}/m)"
-            for m in cands
-        )
-        + "."
-    )
-    lines.append("")
-
-    # Combine
-    lines.append("### Combine: Series-system survival and 2027 qualification verdict")
-    lines.append("")
-    lines.append(
-        f"Applying `R_sys,g = (1 - p_pore,g) * (1 - p_early,g) * exp(-{l_col:.3f} * nu_seam,g)` from "
-        f"`VKF_TQ_2027_Qualification_Standard.pdf` Section 3.1 to the unrounded step estimates yields:"
-    )
-    for m in cands:
-        sm = s[m]
-        lines.append(
-            f"- **{m}:** `(1 - {sm['p_pore']:.4f}) * (1 - {sm['p_early']:.4f}) * exp(-{l_col:.3f} * {sm['nu_seam']:.3f}) "
-            f"= {sm['pore_survival']*100:.2f}% * {sm['bushing_survival']*100:.2f}% * {sm['seam_survival']*100:.2f}% "
-            f"= {sm['r_sys']*100:.2f}%` ({sm['margin_pp']:+.2f} pp vs {r_min_pct:.1f}%) -> **{sm['status']}**."
-        )
-    min_q = min((s[m] for m in cands if s[m]["qualifies"]), key=lambda x: x["margin_pp"])
-    max_f = max((s[m] for m in cands if not s[m]["qualifies"]), key=lambda x: x["margin_pp"])
-    min_q_name = next(m for m in cands if s[m] is min_q)
-    max_f_name = next(m for m in cands if s[m] is max_f)
-    lines.append(
-        f"Every qualifying formulation clears {r_min_pct:.1f}% by at least {min_q['margin_pp']:+.2f} pp "
-        f"(`{min_q_name}` {min_q['r_sys']*100:.2f}%), and every failing formulation sits at least "
-        f"{abs(max_f['margin_pp']):.2f} pp below it (`{max_f_name}` {max_f['r_sys']*100:.2f}%). "
-        f"Exactly **{res['qualifying_count']} of {len(cands)}** formulations qualify: "
-        f"**{', '.join(res['qualifying_set'][:-1])}, and {res['qualifying_set'][-1]}**."
-    )
-    lines.append("")
-
-    # -------------------------------------------------------------------------
-    # 4. Alternative Answers / Paths
-    # -------------------------------------------------------------------------
-    lines.append("## Alternative Answers / Paths")
-    lines.append("")
-    lines.append("### Valid alternative routes (all filing the identical 3-of-5 call)")
-    lines.append("")
-    for vr in res["valid_routes"]:
-        vals_str = ", ".join(f"{m} {vr['r_sys'][m]*100:.2f}%" for m in cands)
-        lines.append(f"- **{vr['name']}:** {vals_str} -> **3 of 5 qualify** (Alumina-Dense, Zirconia-Core, Silicon-Nitride).")
-    lines.append("")
-    lines.append(
-        "Every single valid parametric and nonparametric inversion across all three steps keeps all 15 component figures "
-        "inside their declared bands and preserves the identical 3-of-5 qualification call without exception."
-    )
-    lines.append("")
-    lines.append("### Tempting wrong approaches (and what rules each out)")
-    lines.append("")
-    wr = res["wrong_routes"]
-    lines.append(
-        "- **Raw direct observables (2D thin-section silhouettes + exponential pooled hazard + raw merged seam zones):** "
-        + ", ".join(f"{m} {wr['raw_direct']['r_sys'][m]*100:.2f}%" for m in cands)
-        + f" -> files **1 of 5** (`Mullite-Fiber` only), inverting four of five formulations. Ruled out by VKF-TQ-2027 "
-        f"Section 2 definitions (which require true 3D pores, individual bushing life, and individual micro-delaminations) "
-        f"and by `Corundum-Ref-2025` cross-regime divergence ({res['combined_ref_gap']['raw_direct']*100:.2f} pp vs "
-        f"golden {res['combined_ref_gap']['golden']*100:.2f} pp)."
-    )
-    lines.append(
-        "- **Textbook one-fact proxies (ASTM 4/pi mean-chord scaling + fresh-series fourth-root `1 - S_U^(1/4)` + "
-        "mean-rescaled clumps `C * E[X]/E[C]`):** "
-        + ", ".join(f"{m} {wr['rigorous_textbook']['r_sys'][m]*100:.2f}%" for m in cands)
-        + f" -> files **1 of 5** (`Mullite-Fiber` only). Ruled out by `Corundum-Ref-2025` divergence "
-        f"({res['combined_ref_gap']['rigorous_textbook']*100:.2f} pp across the three paired regimes, plus zero-thickness "
-        f"Wicksell drifting {r1['gap_wick']*100:.2f} pp between 15.0 um and 60.0 um) and bench Fano dispersion."
-    )
-    lines.append("")
-    return "\n".join(lines)
-
-
 def main():
     with open(os.path.join(HERE, "results_cache.json"), encoding="utf-8") as f:
-        res = json.load(f)
-    md = build_submission(res)
+        C = json.load(f)
+
+    s1 = C["step1"]
+    s2 = C["step2"]
+    s3 = C["step3"]
+    comb = C["combine"]
+    params = C["params"]
+    counts = C["archive_counts"]
+
+    p_core = s1["golden_p_surge"]["Core-Sorting"]
+    p_cold = s1["golden_p_surge"]["Cold-Chain"]
+    p_peak = s1["golden_p_surge"]["Peak-Automated"]
+    m_core = s1["golden_mean_score"]["Core-Sorting"]
+    m_cold = s1["golden_mean_score"]["Cold-Chain"]
+    m_peak = s1["golden_mean_score"]["Peak-Automated"]
+
+    c_core = s2["golden_c_ctrl"]["Core-Sorting"]
+    c_cold = s2["golden_c_ctrl"]["Cold-Chain"]
+    c_peak = s2["golden_c_ctrl"]["Peak-Automated"]
+
+    q_core = s3["golden_q_esc"]["Core-Sorting"]
+    q_cold = s3["golden_q_esc"]["Cold-Chain"]
+    q_peak = s3["golden_q_esc"]["Peak-Automated"]
+    e_core = s3["golden_ey30"]["Core-Sorting"]
+    e_cold = s3["golden_ey30"]["Cold-Chain"]
+    e_peak = s3["golden_ey30"]["Peak-Automated"]
+
+    r_core = comb["golden_R_m"]["Core-Sorting"]
+    r_cold = comb["golden_R_m"]["Cold-Chain"]
+    r_peak = comb["golden_R_m"]["Peak-Automated"]
+
+    bp = s1["bands_p_surge"]
+    bm = s1["bands_mean_score"]
+    bc = s2["bands_c_ctrl"]
+    bq = s3["bands_q_esc"]
+    be = s3["bands_ey30"]
+
+    v1_map = {v["name"]: v for v in s1["valid_variants"]}
+    v2_map = {v["name"]: v for v in s2["valid_variants"]}
+    v3_map = {v["name"]: v for v in s3["valid_variants"]}
+
+    t_z0 = next(x["maasvlakte_cond_shift_t"] for x in s1["feature_screen"] if x["feature"] == "lane_recirculation_idx")
+    t_z1 = next(x["maasvlakte_cond_shift_t"] for x in s1["feature_screen"] if x["feature"] == "buffer_utilization_idx")
+    t_z2 = next(x["maasvlakte_cond_shift_t"] for x in s1["feature_screen"] if x["feature"] == "routing_telemetry_idx")
+    f_z0 = next(x["add_to_inv_residual_F"] for x in s1["feature_screen"] if x["feature"] == "lane_recirculation_idx")
+
+    # Helper to compute R_m for display in valid routes
+    def risk_of(pm, cm, qm):
+        return {
+            m: (params["volumes"][m] / 1e6) * pm[m] * cm[m] * (1.0 + params["alpha_casc"] * qm[m])
+            for m in WD.MODULES
+        }
+
+    r_v1_mlp = risk_of(v1_map["S1_mlp_H24_gauss"]["p_surge"], s2["golden_c_ctrl"], s3["golden_q_esc"])
+    r_v1_9 = risk_of(v1_map["S1_poly2_inv9_lam50"]["p_surge"], s2["golden_c_ctrl"], s3["golden_q_esc"])
+    r_v2_mlp = risk_of(s1["golden_p_surge"], v2_map["S2_pds_mlp_H48_dml_3f"]["c_ctrl"], s3["golden_q_esc"])
+    r_v2_ols = risk_of(s1["golden_p_surge"], v2_map["S2_pds_poly2_ols_fwl"]["c_ctrl"], s3["golden_q_esc"])
+    r_v3_bs = risk_of(s1["golden_p_surge"], s2["golden_c_ctrl"], v3_map["S3_bspline2d_ck"]["q_esc"])
+    r_v3_mc = risk_of(s1["golden_p_surge"], s2["golden_c_ctrl"], v3_map["S3_mlp_H28_mc8000_s79"]["q_esc"])
+
+    lines = [
+        "## Tags",
+        "",
+        "- Domain: general-statistics-data-science",
+        "- Subdomain: robustness-analysis",
+        "- Objective: descriptive-distribution",
+        "- Decision type: go_hold_or_stop",
+        "- Deliverables: rijnveld_vortex_ml_pipeline.py, rijnveld_maasvlakte_2027_predictions.csv, rijnveld_vortex_v4_release_audit.xlsx",
+        "",
+        "## Final Recommendation",
+        "",
+        f"Deploy **Cold-Chain** to 2027 Hub-Maasvlakte production (projected annualized Composite SLA Risk **EUR {r_cold:.3f} million/yr**, strictly below the EUR 4.50 million/yr MRGC-2027 ceiling by EUR {4.50 - r_cold:.3f} million/yr) and **hold Core-Sorting (EUR {r_core:.3f} million/yr)** and **Peak-Automated (EUR {r_peak:.3f} million/yr)** in shadow mode for re-engineering (above the ceiling by EUR {r_core - 4.50:.3f} million/yr and EUR {r_peak - 4.50:.3f} million/yr, respectively).",
+        "",
+        "Under MRGC-2027 Section 3.1 and the ratified `RATIFIED_2027` schedule in `MRGC_2027_Parameters.xlsx`, each module's unrounded annual SLA risk combines annualized block volume `V_m`, shift-interval overload surge probability `p_surge,m`, scheduled throttle disruption unit cost `C_ctrl,m`, and 30-hour peak queue escape probability `q_esc,m` via `R_m = (V_m / 1,000,000) * p_surge,m * C_ctrl,m * (1 + 1.80 * q_esc,m)`. The release call holds identically across every defensible statistical-learning specification family tested (zero call flips across all valid cross-family combinations; Cold-Chain range EUR "
+        f"{comb['cartesian_min_R_m']['Cold-Chain']:.3f}M to {comb['cartesian_max_R_m']['Cold-Chain']:.3f}M, Core-Sorting range EUR {comb['cartesian_min_R_m']['Core-Sorting']:.3f}M to {comb['cartesian_max_R_m']['Core-Sorting']:.3f}M, Peak-Automated range EUR {comb['cartesian_min_R_m']['Peak-Automated']:.3f}M to {comb['cartesian_max_R_m']['Peak-Automated']:.3f}M). "
+        "The reproducible training and inference script (`rijnveld_vortex_ml_pipeline.py`), generated predictions CSV (`rijnveld_maasvlakte_2027_predictions.csv`), and executive workbook (`rijnveld_vortex_v4_release_audit.xlsx`, opening on `Release Decision`) carry identical module predictions and release decisions.",
+        "",
+        "## Supplementary Questions",
+        "",
+        "1. **2027 Hub-Maasvlakte Overload Surge Probabilities (`p_surge,m = P(overload_score_pts > 38.0)`) and Expected Overload Scores:**",
+        f"   - **Core-Sorting:** `p_surge` = **{100*p_core:.2f}%** (`{p_core:.4f}`; band `{100*bp['Core-Sorting'][0]:.2f}%` to `{100*bp['Core-Sorting'][1]:.2f}%`), expected overload score = **{m_core:.2f} pts** (band `{bm['Core-Sorting'][0]:.2f}` to `{bm['Core-Sorting'][1]:.2f}` pts).",
+        f"   - **Cold-Chain:** `p_surge` = **{100*p_cold:.2f}%** (`{p_cold:.4f}`; band `{100*bp['Cold-Chain'][0]:.2f}%` to `{100*bp['Cold-Chain'][1]:.2f}%`), expected overload score = **{m_cold:.2f} pts**.",
+        f"   - **Peak-Automated:** `p_surge` = **{100*p_peak:.2f}%** (`{p_peak:.4f}`; band `{100*bp['Peak-Automated'][0]:.2f}%` to `{100*bp['Peak-Automated'][1]:.2f}%`), expected overload score = **{m_peak:.2f} pts**.",
+        f"   - Legacy firmware conformation aligned **{counts['s1_v1_conformed_rows']:,}** `v1` rows across `Hub-Alkmaar` ({counts['s1_v1_by_hub']['Hub-Alkmaar']:,}) and `Hub-Venlo` ({counts['s1_v1_by_hub']['Hub-Venlo']:,}) onto the uniform firmware `v2` scale across all 40,000 historical shift records.",
+        "",
+        "2. **2027 Scheduled Throttle Disruption Unit Costs (`C_ctrl,m`, EUR per surge event-block):**",
+        f"   - **Cold-Chain:** **EUR {c_cold:.2f}** (band EUR `{bc['Cold-Chain'][0]:.2f}` to `{bc['Cold-Chain'][1]:.2f}`).",
+        f"   - **Core-Sorting:** **EUR {c_core:.2f}** (band EUR `{bc['Core-Sorting'][0]:.2f}` to `{bc['Core-Sorting'][1]:.2f}`).",
+        f"   - **Peak-Automated:** **EUR {c_peak:.2f}** (band EUR `{bc['Peak-Automated'][0]:.2f}` to `{bc['Peak-Automated'][1]:.2f}`).",
+        f"   - Post-double-selection isolated all **{len(s2['pds_selected_cols'])}** active confounder channels (`f01` through `f10`) from 60 telemetry features; 5-fold cross-fitted quadratic orthogonal residualization achieved propensity `R^2` = **{100*s2['propensity_r2']:.2f}%**, residual interaction balance `|Corr(A_res, f01*f02)|` = **{s2['corr_a_res_x01_gold']:.4f}**, and heterogeneous throttle slope `tau(X)` = **{s2['tau_gold'][0]:.2f} + ({s2['tau_gold'][1]:.2f})*f01 + ({s2['tau_gold'][2]:.2f})*f02** EUR per dial unit.",
+        "",
+        "3. **2027 30-Hour Peak Queue Escape Probabilities (`q_esc,m = P(Y_30 > 40.0)`) and Expected End-of-Horizon Backlog (`E[Y_30]`):**",
+        f"   - **Core-Sorting:** `q_esc` = **{100*q_core:.2f}%** (`{q_core:.4f}`; band `{100*bq['Core-Sorting'][0]:.2f}%` to `{100*bq['Core-Sorting'][1]:.2f}%`), `E[Y_30]` = **{e_core:.2f} pts** (band `{be['Core-Sorting'][0]:.2f}` to `{be['Core-Sorting'][1]:.2f}` pts).",
+        f"   - **Cold-Chain:** `q_esc` = **{100*q_cold:.2f}%** (`{q_cold:.4f}`; band `{100*bq['Cold-Chain'][0]:.2f}%` to `{100*bq['Cold-Chain'][1]:.2f}%`), `E[Y_30]` = **{e_cold:.2f} pts** (band `{be['Cold-Chain'][0]:.2f}` to `{be['Cold-Chain'][1]:.2f}` pts).",
+        f"   - **Peak-Automated:** `q_esc` = **{100*q_peak:.2f}%** (`{q_peak:.4f}`; band `{100*bq['Peak-Automated'][0]:.2f}%` to `{100*bq['Peak-Automated'][1]:.2f}%`), `E[Y_30]` = **{e_peak:.2f} pts** (band `{be['Peak-Automated'][0]:.2f}` to `{be['Peak-Automated'][1]:.2f}` pts).",
+        "",
+        "4. **Composite Annual SLA Risk (`R_m`) and Deliverable Verification:**",
+        f"   - **Cold-Chain:** `(215,000 / 1,000,000) * {p_cold:.4f} * {c_cold:.2f} * (1 + 1.80 * {q_cold:.4f})` = **EUR {r_cold:.3f}M/yr** (`< 4.50M` -> **Deploy**).",
+        f"   - **Core-Sorting:** `(190,000 / 1,000,000) * {p_core:.4f} * {c_core:.2f} * (1 + 1.80 * {q_core:.4f})` = **EUR {r_core:.3f}M/yr** (`>= 4.50M` -> **Hold**).",
+        f"   - **Peak-Automated:** `(220,000 / 1,000,000) * {p_peak:.4f} * {c_peak:.2f} * (1 + 1.80 * {q_peak:.4f})` = **EUR {r_peak:.3f}M/yr** (`>= 4.50M` -> **Hold**).",
+        "   - Running `rijnveld_vortex_ml_pipeline.py` directly on the 2024 to 2026 archive reproduces `rijnveld_maasvlakte_2027_predictions.csv` and all module figures on `Release Decision` of `rijnveld_vortex_v4_release_audit.xlsx` identically. Commercial utility (`nl_grid_wholesale_clearing_2024_2026.xlsx`) and port berth (`rotterdam_berth_throughput_2026.json`) files plus `PROVISIONAL_OCT2026` are excluded per MRGC-2027 Sections 1.2 and 1.3.",
+        "",
+        "## Step-by-Step",
+        "",
+        "### Independent step 1: Multi-Environment Invariant OOD Overload Surge Risk (`p_surge,m`)",
+        "",
+        "1. **Conform Historical Firmware Scale:** Load `sensor_gains` from `sensor_firmware_calibration_2024_2026.sqlite` and divide raw `intake_density` and `conveyor_load` values in `hub_environment_training_2024_2026.csv` (40,000 rows across 5 Dutch hubs) by each row's `(hub_id, sensor_channel, firmware_ver)` multiplier (`Hub-Alkmaar` v1: 1.28 and 0.80; `Hub-Venlo` v1: 0.85 and 1.22; all `v2` rows: 1.00). Exactly "
+        f"{counts['s1_v1_conformed_rows']:,} legacy `v1` records are conformed (`Hub-Alkmaar` {counts['s1_v1_by_hub']['Hub-Alkmaar']:,}, `Hub-Venlo` {counts['s1_v1_by_hub']['Hub-Venlo']:,}), leaving zero unconformed records.",
+        "2. **Screen Telemetry Channels for Cross-Hub Conditional Invariance:** Fit pooled quadratic Ridge regression across all 12 channels and inspect cross-hub residual stability alongside leave-one-environment-out (LOEO) MSE. Although all-12 ERM wins LOEO CV by "
+        f"{s1['loeo_ratio']:.2f}x (MSE {s1['loeo_mse_erm']:.3f} vs {s1['loeo_mse_inv']:.3f}) and 5-fold CV (MSE {s1['cv5_mse_erm']:.3f} vs {s1['cv5_mse_inv']:.3f}) while every 1D marginal on `maasvlakte_shift_features_2027.csv` matches historical mean and standard deviation closely, cross-hub residual ANOVA rejects the 12-feature model decisively (`F = {s1['anova_F_erm']:.1f}`). Testing each channel's conditional stability across hubs and on unlabelled `Hub-Maasvlakte` identifies three environment-varying downstream telemetry indicators (`lane_recirculation_idx` added-residual `F = {f_z0:.1f}`, Maasvlakte conditional shift `t = {t_z0:.1f}`; `buffer_utilization_idx` `t = {t_z1:.1f}`; `routing_telemetry_idx` `t = {t_z2:.1f}`), while the four core intake channels (`intake_density`, `conveyor_load`, `parcel_mix_index`, `diverter_duty`) yield invariant cross-hub residuals (`F = {s1['anova_F_inv']:.2f}`, `p = {s1['anova_p_inv']:.4f}`).",
+        "3. **Estimate Nonlinear Invariant Model and Integrate Predictive Tail Exceedance:** Fit quadratic Ridge regression (`lam = 10.0`, 15 polynomial terms including `intake_density * conveyor_load`) on the four invariant causal features across all 40,000 conformed historical rows, obtaining residual dispersion `sigma = "
+        f"{s1['golden_sigma']:.4f}` pts (`ddof = 15`). Evaluate predicted conditional means `mu_hat` on each module's 3,000 rows in `maasvlakte_shift_features_2027.csv` and integrate the full predictive exceedance probability `p_surge,m = mean(P(Y > 38.0 | X)) = mean(1 - Phi((38.0 - mu_hat) / sigma))`.",
+        f"4. **Result:** Expected 2027 Hub-Maasvlakte overload surge probabilities are **Core-Sorting {100*p_core:.2f}%** (`{p_core:.4f}`; band `{100*bp['Core-Sorting'][0]:.2f}%` to `{100*bp['Core-Sorting'][1]:.2f}%`), **Cold-Chain {100*p_cold:.2f}%** (`{p_cold:.4f}`; band `{100*bp['Cold-Chain'][0]:.2f}%` to `{100*bp['Cold-Chain'][1]:.2f}%`), and **Peak-Automated {100*p_peak:.2f}%** (`{p_peak:.4f}`; band `{100*bp['Peak-Automated'][0]:.2f}%` to `{100*bp['Peak-Automated'][1]:.2f}%`); expected Core-Sorting overload score is **{m_core:.2f} pts** (band `{bm['Core-Sorting'][0]:.2f}` to `{bm['Core-Sorting'][1]:.2f}` pts; Cold-Chain `{m_cold:.2f}`, Peak-Automated `{m_peak:.2f}`).",
+        "",
+        "### Independent step 2: High-Dimensional Nonlinear Decoupled-Throttle Unit Cost (`C_ctrl,m`)",
+        "",
+        "1. **Post-Double-Selection Across 60 Telemetry Channels:** Load `throttle_dispatch_history_2024_2026.csv` (10,000 rows, features `f01` through `f60`, `throttle_dial`, `unit_cost_eur`). Run L1 coordinate-descent Lasso separately for the treatment equation (`throttle_dial ~ f01..f60`, `alpha = 0.032`) and outcome equation (`unit_cost_eur ~ f01..f60`, `alpha = 0.45`) and take the active union (`|w_A| > 0.001` or `|w_Y| > 0.01`), isolating the exact 10 active confounding channels (`f01` through `f10`) from the 50 noise channels.",
+        "2. **5-Fold Cross-Fitted Nonlinear Nuisance Orthogonalization:** Construct the full quadratic polynomial basis on the 10 selected confounders (66 terms including squares and pairwise interactions). Using 5-fold cross-fitting (`fold = i mod 5`), fit quadratic Ridge regressions (`lam = 5.0`) out-of-fold for both `m_hat(X) = E[unit_cost_eur | X]` and `e_hat(X) = E[throttle_dial | X]`. Historical throttle alignment is tightly nonlinear (`propensity R^2 = "
+        f"{100*s2['propensity_r2']:.2f}%`), and quadratic orthogonalization reduces residual interaction leakage `|Corr(A_res, f01*f02)|` from `{s2['corr_a_raw_x01']:.4f}` to `{s2['corr_a_res_x01_gold']:.4f}`.",
+        "3. **Estimate Heterogeneous Orthogonal Throttle Response and Score 2027 Schedule:** Regress `Y_res = Y - m_hat` on orthogonalized treatment interactions `A_res * [1, f01..f10]` to screen effect modifiers at `|t| > 3.0`, selecting `f01` and `f02` cleanly (`tau_0 = "
+        f"{s2['tau_gold'][0]:.2f}`, `tau_f01 = {s2['tau_gold'][1]:.2f}`, `tau_f02 = {s2['tau_gold'][2]:.2f}` EUR per dial unit). Refit full-sample quadratic Ridge nuisances `wm` and `we` (`lam = 5.0`) and evaluate `C_hat(x, a) = Phi(x)@wm + tau(x)*(a - Phi(x)@we)` across each module's 1,500 decoupled rows in `maasvlakte_throttle_schedule_2027.csv`.",
+        f"4. **Result:** Expected 2027 decoupled throttle unit disruption costs are **Cold-Chain EUR {c_cold:.2f}** (band EUR `{bc['Cold-Chain'][0]:.2f}` to `{bc['Cold-Chain'][1]:.2f}`), **Core-Sorting EUR {c_core:.2f}** (band EUR `{bc['Core-Sorting'][0]:.2f}` to `{bc['Core-Sorting'][1]:.2f}`), and **Peak-Automated EUR {c_peak:.2f}** (band EUR `{bc['Peak-Automated'][0]:.2f}` to `{bc['Peak-Automated'][1]:.2f}`).",
+        "",
+        "### Independent step 3: Stochastic Bistable 30-Hour Peak Queue Rollout (`q_esc,m` and `E[Y_30]`)",
+        "",
+        "1. **Fit One-Step Nonlinear Queue Transition Surface:** Load all 30,000 hourly transitions `(backlog_index_t, intake_pressure_u) -> backlog_index_next` across 500 historical 60-hour runs from `queue_dynamics_trajectories_2024_2026.tsv`. Train a one-step `tanh` neural network (`H = 28` hidden units, L2 penalty `0.00008`, exact L-BFGS-B optimization, `maxiter = 220`, seed `62062`) on standardized `(backlog_index_t, intake_pressure_u)`, achieving one-step `R^2 = "
+        f"{100*s3['one_step_r2']:.2f}%` and residual standard deviation `sigma_hat = {s3['golden_sigma']:.4f}` pts.",
+        "2. **Verify Saddle-Zone Stochastic Transition Dynamics:** Inspect the "
+        f"{s3['n_saddle_obs']:,} historical transitions inside the intermediate shoulder zone (`backlog_index_t` in `[20, 38]` and `intake_pressure_u` in `[0.20, 0.45]`): empirically `{100*s3['emp_saddle_gt40']:.2f}%` cross above `40.0` pts on the next hour, closely matched by the stochastic one-step kernel (`{100*s3['pred_saddle_gt40']:.2f}%`), whereas deterministic point predictions miss transitions driven by `sigma_hat = {s3['golden_sigma']:.4f}`.",
+        "3. **Propagate Full State Density via Chapman-Kolmogorov Quadrature:** Load all 60 ratified 30-hour schedules (20 per module) from `maasvlakte_peak_schedules_2027.json`. On the uniform state grid `[-8.0, 96.0]` with step `dy = 0.25` (417 nodes), initialize a point mass at `initial_backlog_y0` and iteratively apply the normalized Gaussian transition kernel `K(y' | y, u_t) proportional to exp(-0.5 * ((y' - f_hat(y, u_t)) / sigma_hat)^2)` across all 30 hourly values of `hourly_pressure_u`, integrating `E[Y_30] = sum(y * p_30(y))` and `q_esc = sum_{y > 40.0} p_30(y)` per schedule and averaging equally over each module's 20 schedules.",
+        f"4. **Result:** Expected 2027 30-hour queue escape probabilities and end-of-horizon backlogs are **Core-Sorting `q_esc` = {100*q_core:.2f}%** (`{q_core:.4f}`; band `{100*bq['Core-Sorting'][0]:.2f}%` to `{100*bq['Core-Sorting'][1]:.2f}%`) and `E[Y_30]` = **{e_core:.2f} pts** (band `{be['Core-Sorting'][0]:.2f}` to `{be['Core-Sorting'][1]:.2f}`), **Cold-Chain `q_esc` = {100*q_cold:.2f}%** (`{q_cold:.4f}`; band `{100*bq['Cold-Chain'][0]:.2f}%` to `{100*bq['Cold-Chain'][1]:.2f}%`) and `E[Y_30]` = **{e_cold:.2f} pts** (band `{be['Cold-Chain'][0]:.2f}` to `{be['Cold-Chain'][1]:.2f}`), and **Peak-Automated `q_esc` = {100*q_peak:.2f}%** (`{q_peak:.4f}`; band `{100*bq['Peak-Automated'][0]:.2f}%` to `{100*bq['Peak-Automated'][1]:.2f}%`) and `E[Y_30]` = **{e_peak:.2f} pts** (band `{be['Peak-Automated'][0]:.2f}` to `{be['Peak-Automated'][1]:.2f}`).",
+        "",
+        "### Combine",
+        "",
+        "Combine the ratified `RATIFIED_2027` block volumes (`190,000` Core-Sorting, `215,000` Cold-Chain, `220,000` Peak-Automated) and cascade multiplier (`1.80`) from `MRGC_2027_Parameters.xlsx` with the three independent model estimates under MRGC-2027 Section 3.1 (`R_m = (V_m / 1,000,000) * p_surge,m * C_ctrl,m * (1 + 1.80 * q_esc,m)`), tested unrounded against EUR `4.50` million/yr:",
+        f"- **Cold-Chain:** `(215,000 / 1,000,000) * {p_cold:.6f} * {c_cold:.2f} * (1 + 1.80 * {q_cold:.6f})` = **EUR {r_cold:.3f}M/yr** (`-EUR {4.50 - r_cold:.3f}M` below ceiling) -> **Deploy**.",
+        f"- **Core-Sorting:** `(190,000 / 1,000,000) * {p_core:.6f} * {c_core:.2f} * (1 + 1.80 * {q_core:.6f})` = **EUR {r_core:.3f}M/yr** (`+EUR {r_core - 4.50:.3f}M` above ceiling) -> **Hold**.",
+        f"- **Peak-Automated:** `(220,000 / 1,000,000) * {p_peak:.6f} * {c_peak:.2f} * (1 + 1.80 * {q_peak:.6f})` = **EUR {r_peak:.3f}M/yr** (`+EUR {r_peak - 4.50:.3f}M` above ceiling) -> **Hold**.",
+        "",
+        "## Alternative Answers / Paths",
+        "",
+        "### Valid routes",
+        "",
+        f"1. **Invariant Neural MLP (`H = 24`, Gaussian tail) for Overload Surge Risk:** Replaces the quadratic Ridge overload model on the four invariant features with an L2-regularized `tanh` MLP (`H = 24`), yielding `p_surge` = `{100*v1_map['S1_mlp_H24_gauss']['p_surge']['Core-Sorting']:.2f}%` (Core-Sorting), `{100*v1_map['S1_mlp_H24_gauss']['p_surge']['Cold-Chain']:.2f}%` (Cold-Chain), and `{100*v1_map['S1_mlp_H24_gauss']['p_surge']['Peak-Automated']:.2f}%` (Peak-Automated), and composite risk EUR `{r_v1_mlp['Cold-Chain']:.3f}M / {r_v1_mlp['Core-Sorting']:.3f}M / {r_v1_mlp['Peak-Automated']:.3f}M` (identical Deploy Cold-Chain call).",
+        f"2. **Invariant 9-Channel Poly2-Ridge (`lam = 50`, retaining neutral stable covariates) for Overload Surge Risk:** Keeps the five hub-stable neutral covariates alongside the four causal intake features (excluding only the three environment-varying telemetry channels), giving `p_surge` = `{100*v1_map['S1_poly2_inv9_lam50']['p_surge']['Core-Sorting']:.2f}% / {100*v1_map['S1_poly2_inv9_lam50']['p_surge']['Cold-Chain']:.2f}% / {100*v1_map['S1_poly2_inv9_lam50']['p_surge']['Peak-Automated']:.2f}%` and composite risk EUR `{r_v1_9['Cold-Chain']:.3f}M / {r_v1_9['Core-Sorting']:.3f}M / {r_v1_9['Peak-Automated']:.3f}M` (identical call).",
+        f"3. **Cross-Fitted Neural PDS-MLP (`H = 48`) Robinson DML for Throttle Cost:** Fits 3-fold cross-fitted `tanh` MLP nuisances (`H = 48`) on the 10 PDS-selected channels instead of quadratic Ridge nuisances, giving `C_ctrl` = EUR `{v2_map['S2_pds_mlp_H48_dml_3f']['c_ctrl']['Cold-Chain']:.2f}` (Cold-Chain), `{v2_map['S2_pds_mlp_H48_dml_3f']['c_ctrl']['Core-Sorting']:.2f}` (Core-Sorting), and `{v2_map['S2_pds_mlp_H48_dml_3f']['c_ctrl']['Peak-Automated']:.2f}` (Peak-Automated), and composite risk EUR `{r_v2_mlp['Cold-Chain']:.3f}M / {r_v2_mlp['Core-Sorting']:.3f}M / {r_v2_mlp['Peak-Automated']:.3f}M` (identical call).",
+        f"4. **Unregularized Post-Double-Selection Poly2-OLS (Frisch-Waugh-Lovell Equivalent) or Homogeneous DML for Throttle Cost:** Fits unregularized quadratic OLS on the 10 PDS confounders plus throttle interactions (`C_ctrl` = EUR `{v2_map['S2_pds_poly2_ols_fwl']['c_ctrl']['Cold-Chain']:.2f} / {v2_map['S2_pds_poly2_ols_fwl']['c_ctrl']['Core-Sorting']:.2f} / {v2_map['S2_pds_poly2_ols_fwl']['c_ctrl']['Peak-Automated']:.2f}`, composite risk EUR `{r_v2_ols['Cold-Chain']:.3f}M / {r_v2_ols['Core-Sorting']:.3f}M / {r_v2_ols['Peak-Automated']:.3f}M`), or homogeneous constant-slope PDS-Poly2 DML (`tau_0 = {s2['tau_homogeneous']:.2f}`, Cold-Chain EUR `{v2_map['S2_pds_poly2_dml_homogeneous_tau']['c_ctrl']['Cold-Chain']:.2f}`); both land tightly inside band with identical call.",
+        f"5. **2D Tensor B-Spline or RBF Kernel Ridge + Chapman-Kolmogorov Quadrature for Queue Rollout:** Replaces the one-step MLP with a smooth 2D tensor B-spline (`q_esc` = `{100*v3_map['S3_bspline2d_ck']['q_esc']['Core-Sorting']:.2f}% / {100*v3_map['S3_bspline2d_ck']['q_esc']['Cold-Chain']:.2f}% / {100*v3_map['S3_bspline2d_ck']['q_esc']['Peak-Automated']:.2f}%`, composite risk EUR `{r_v3_bs['Cold-Chain']:.3f}M / {r_v3_bs['Core-Sorting']:.3f}M / {r_v3_bs['Peak-Automated']:.3f}M`) or RBF random-Fourier kernel ridge (`Peak-Automated q_esc = {100*v3_map['S3_rbf_kernel_ck']['q_esc']['Peak-Automated']:.2f}%`), both preserving the identical call.",
+        f"6. **Seeded Large-Ensemble Monte Carlo Rollout (`8,000` trajectories per schedule) or Empirical-Residual Quadrature for Queue Rollout:** Propagates stochastic noise via 8,000 simulated paths per schedule (`q_esc` = `{100*v3_map['S3_mlp_H28_mc8000_s79']['q_esc']['Core-Sorting']:.2f}% / {100*v3_map['S3_mlp_H28_mc8000_s79']['q_esc']['Cold-Chain']:.2f}% / {100*v3_map['S3_mlp_H28_mc8000_s79']['q_esc']['Peak-Automated']:.2f}%`, composite risk EUR `{r_v3_mc['Cold-Chain']:.3f}M / {r_v3_mc['Core-Sorting']:.3f}M / {r_v3_mc['Peak-Automated']:.3f}M`) or non-Gaussian empirical-residual convolution (`Peak-Automated q_esc = {100*v3_map['S3_mlp_H28_empirical_ck']['q_esc']['Peak-Automated']:.2f}%`), landing strictly inside every band with zero call flips.",
+        "",
+        "### Tempting wrong approaches",
+        "",
+        f"1. **Standard Cross-Validated ML Pipeline (All-12 ERM + Joint Regularized L2-MLP/Ridge + Deterministic 1-Step Neural Rollout):** Selects all-12 ERM because it wins LOEO CV by {s1['loeo_ratio']:.2f}x (`Core-Sorting p_surge = {100*s1['shortcuts']['erm_all12_p']['Core-Sorting']:.2f}%`), fits joint L2-MLP (`Cold-Chain C_ctrl = EUR {s2['shortcuts']['jmlp_c']['Cold-Chain']:.2f}`) or joint Ridge (`EUR {s2['shortcuts']['jridge_c']['Cold-Chain']:.2f}`, wrong-signed `tau_0 = +{s2['tau_jridge'][0]:.2f}`), and rolls out the 1-step neural model deterministically (`q_esc = 0.00%` across all modules, `Peak-Automated E[Y_30] = {s3['shortcuts']['det_rollout_e']['Peak-Automated']:.2f}` pts), producing composite risks of **EUR {comb['routes_R_m']['rigorous_standard_ml']['Core-Sorting']:.3f}M / {comb['routes_R_m']['rigorous_standard_ml']['Cold-Chain']:.3f}M / {comb['routes_R_m']['rigorous_standard_ml']['Peak-Automated']:.3f}M** (joint Ridge: EUR `{comb['routes_R_m']['reflex_all_lost']['Core-Sorting']:.3f}M / {comb['routes_R_m']['reflex_all_lost']['Cold-Chain']:.3f}M / {comb['routes_R_m']['reflex_all_lost']['Peak-Automated']:.3f}M`) and wrongly deploying all three modules. This is **ruled out by** three direct data checks in the archive: cross-hub residual ANOVA (`F = {s1['anova_F_erm']:.1f}` vs `{s1['anova_F_inv']:.2f}`) plus Hub-Maasvlakte conditional channel shift (`t = {t_z0:.1f}`), nonlinear confounder leakage in raw/linear throttle regressions (`|Corr(A_res, f01*f02)| = {s2['corr_a_raw_x01']:.4f}` vs `{s2['corr_a_res_x01_gold']:.4f}`), and dense historical saddle-zone transitions with `sigma_hat = {s3['golden_sigma']:.4f}` (`{100*s3['emp_saddle_gt40']:.2f}%` empirical next-hour crossings vs `{100*s3['det_saddle_gt40']:.2f}%` deterministic).",
+        f"2. **Linearized Partial Corrections (Linear Invariant OLS + Linear Robinson DML + Linearized Gaussian EKF Rollout):** Drops the three environment-varying channels but fits a linear invariant regression without `intake_density * conveyor_load` (`Core-Sorting p_surge = {100*s1['shortcuts']['lin_inv_p']['Core-Sorting']:.2f}%`), applies linear Robinson DML without quadratic confounder basis (`Cold-Chain C_ctrl = EUR {s2['shortcuts']['lindml_c']['Cold-Chain']:.2f}`, `|Corr(A_res, f01*f02)| = {s2['corr_a_res_x01_lin']:.4f}`), or propagates local Gaussian EKF variance around the deterministic trajectory (`Peak-Automated q_esc = {100*s3['shortcuts']['ekf_rollout_q']['Peak-Automated']:.2f}%`, `E[Y_30] = {s3['shortcuts']['ekf_rollout_e']['Peak-Automated']:.2f}` pts), flipping Core-Sorting (EUR `{comb['routes_R_m']['one_fact_lin_inv']['Core-Sorting']:.3f}M`), Cold-Chain (EUR `{comb['routes_R_m']['one_fact_lin_dml']['Cold-Chain']:.3f}M`), or Peak-Automated (EUR `{comb['routes_R_m']['one_fact_ekf']['Peak-Automated']:.3f}M`) across the EUR 4.50M ceiling. Each partial shortcut is **ruled out by** clear residual nonlinearity tests on the training archives (`intake_density * conveyor_load` interaction, quadratic propensity `R^2 = {100*s2['propensity_r2']:.2f}%`, and bimodal upper-basin transitions incompatible with local Gaussian linearization).",
+        "",
+    ]
+
     out_path = os.path.join(TASK_DIR, "submission.md")
+    text = "\n".join(lines)
+    assert "\u2014" not in text and "\u2013" not in text, "Unicode dash found in submission.md!"
     with open(out_path, "w", encoding="utf-8", newline="\n") as f:
-        f.write(md)
-    print(f"Wrote {out_path} ({len(md):,} chars)")
+        f.write(text)
+    print(f"Wrote {out_path} ({os.path.getsize(out_path):,} bytes)")
 
 
 if __name__ == "__main__":

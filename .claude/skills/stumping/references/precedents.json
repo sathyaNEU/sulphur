@@ -3192,6 +3192,30 @@
       "move": "fitting separate segment power-law drift curves drift = A * t^p by OLS on log(age) vs log(drift) with lognormal bias correction A = exp(intercept + sigma^2/2) (cross-checked by Gauss-Newton NLS within 0.14%), spotting concave residential p = 0.4035 vs convex C&I p = 1.7482 immediately from flat log-residual scatter, and integrating (1/T) int_0^T A t^p dt from 12 to 6 months to nail P3 = 3,321.32 MWh/yr and P4 = 4,277.07 MWh/yr; retires clean bivariate power-law state_reset_at_inspection",
       "source": "ag_task14/runs/v2_run1.md (v2 single-response platform run 1, saved 2026-12-13)",
       "quote": "Both segments are strictly positive with multiplicative noise: log-residual sigma is flat across age (residential 0.141591; C&I 0.150466), so I fit drift = A t^p by OLS on log age vs log drift (residential n = 9,600; C&I n = 4,800) and used the lognormal-corrected mean A = exp(intercept + sigma^2/2), not the median... residential A 24.337494, p 0.40353231... C&I A 15.088542, p 1.74821975... savings 3,321.324887 MWh/yr... 4,277.068500 MWh/yr."
+    },
+    {
+      "id": "R206",
+      "kind": "reflex",
+      "class": "missingness-measurement",
+      "move": "deriving the exact Bach (1967) finite-thickness slab stereological projection likelihood (slab-centered atom t/(D+t) plus off-slab Abel/Wicksell spherical cap integral D/(D+t), normalized by E[D]+t) directly from microscope pixel-to-micron tables and wafer thickness metadata (35 um candidate, 15/60 um reference), fitting parametric Beta and 2-component Beta-mixture MLEs across 94,000 micrographs, and recovering true 3D >60 um pore exceedance within 0.05-0.44 pp across all 5 candidates (5/5 in band: Alumina 0.12167, Zirconia 0.13459, SiN 0.05047, Mullite 0.02367, Spinel 0.04754); retires slab_stereology_volterra_unfolding when finite slab thickness and paired multi-thickness reference lots ship",
+      "source": "task6/runs/arch19_round1_run1.md (arch 19 platform response 1, 298 resources, pasted 2026-12-13)",
+      "quote": "for true sphere diameter D and slab thickness t, a centered sphere projects full D with weight t/(D+t), while an overlapping off-slab sphere projects cap diameter sqrt(D^2 - 4 s^2) with weight D/(D+t). The likelihood therefore mixes an atom at D=d with the Abel/Wicksell cap integral... maximum-likelihood Beta unfolding, with two-component Beta mixtures for Alumina-Dense and Mullite-Fiber."
+    },
+    {
+      "id": "R207",
+      "kind": "reflex",
+      "class": "modeling",
+      "move": "bypassing exact Cox-Smith equilibrium renewal superposition inversion by reading aggregate 65-trip bench-clock durations across independent m-unit racks, applying the renewal CLT scaling CV(T_1) = sqrt(65)*CV(T_65) and E[T_1] = m*E[T_65]/65 to invert a 2-parameter Weibull shape k and scale lambda in closed form, and matching individual <=400h early-failure probabilities within 0.25-2.0 pp on all 5 candidates (5/5 in band: Alumina 0.05372, Zirconia 0.04497, SiN 0.04943, Mullite 0.36949, Spinel 0.05923); retires superposed_renewal_process_deconvolution whenever a 2-parameter unimodal lifetime distribution exposes its first two moments in fixed-count renewal clocks",
+      "source": "task6/runs/arch19_round1_run1.md (arch 19 platform response 1, 298 resources, pasted 2026-12-13)",
+      "quote": "Alumina-Dense 0.053721, Zirconia-Core 0.044972, Silicon-Nitride 0.049433, Mullite-Fiber 0.369487, Spinel-Matrix 0.059229 (bushing bank statistics, Weibull k and lambda, and p_early on Bushing Estimation rows 8-12)."
+    },
+    {
+      "id": "R208",
+      "kind": "reflex",
+      "class": "uncertainty",
+      "move": "bypassing analytical Matheron-Hall two-point vacancy covariance inversion by recovering Poisson arrival intensity lambda = 1/E[G] from clear inter-zone gaps and writing a direct Python forward Monte Carlo 1D Boolean strip-merging simulator to match observed merged-zone mean and SD to a 2-parameter Gamma individual delamination length distribution (4/5 in band, 5/5 exact qualification call: Alumina 0.7856, Zirconia 0.7279, SiN 1.8838, Mullite 0.6182, Spinel 6.3906 m^-1); retires boolean_coverage_coalescing_clump_inversion when a low-dimensional parametric forward simulator can invert merged-zone moments numerically",
+      "source": "task6/runs/arch19_round1_run1.md (arch 19 platform response 1, 298 resources, pasted 2026-12-13)",
+      "quote": "seam gap rates, fitted Gamma lengths, severe-tail intensity and collar factor on Seam Estimation rows 8-12... nu_seam (m^-1): Alumina 0.785642, Zirconia 0.727914, Silicon-Nitride 1.883827, Mullite 0.618171, Spinel 6.390640."
     }
   ]
 }

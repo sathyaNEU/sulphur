@@ -1,15 +1,19 @@
 #!/usr/bin/env python3
-"""Generate governing PDF specification (via officepdf.py) and Swedish lab circular DOCX
-(via python-docx + postprocess.normalize_docx) for task6 (Architecture 19).
+"""task6/generator/docs.py -- Architecture 20 governing standard PDF (MRGC-2027) and
+engineering close-out memo DOCX for Rijnveld Datatechniek B.V.
+
+Pure WHAT specifications: pins module scope, archive conventions, target 2027 estimands,
+compound annual risk formula, EUR 4.50M release ceiling, and deliverables without naming
+or hinting at any statistical or ML estimation method.
 """
 import os
 import sys
 
 from docx import Document
-from docx.shared import Mm, Pt, RGBColor
+from docx.shared import Inches, Pt, RGBColor
 from reportlab.lib import colors
-from reportlab.lib.styles import ParagraphStyle
-from reportlab.platypus import KeepTogether, Paragraph, Spacer, Table
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.platypus import KeepTogether, PageBreak, Paragraph, Spacer, Table, TableStyle
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.dirname(HERE)
@@ -25,210 +29,331 @@ import postprocess as PP  # noqa: E402
 import world as WD        # noqa: E402
 
 
-def _styles():
-    navy = colors.HexColor("#1B365D")
-    slate = colors.HexColor("#3A4A5A")
-    dark = colors.HexColor("#111111")
-    return {
-        "kicker": ParagraphStyle("Kicker", fontName="Helvetica-Bold", fontSize=8.0, textColor=slate, spaceAfter=2),
-        "title": ParagraphStyle("Title", fontName="Helvetica-Bold", fontSize=14.0, textColor=navy, spaceAfter=4),
-        "subtitle": ParagraphStyle("Subtitle", fontName="Helvetica-Oblique", fontSize=9.0, textColor=slate, spaceAfter=8),
-        "h1": ParagraphStyle("H1", fontName="Helvetica-Bold", fontSize=10.5, textColor=navy, spaceBefore=9, spaceAfter=3),
-        "body": ParagraphStyle("Body", fontName="Helvetica", fontSize=9.0, textColor=dark, spaceAfter=4.5),
-        "cell_h": ParagraphStyle("CellH", fontName="Helvetica-Bold", fontSize=8.2, textColor=navy),
-        "cell": ParagraphStyle("Cell", fontName="Helvetica", fontSize=8.2, textColor=dark),
-    }
-
-
 def write_spec_pdf(out_dir):
-    """Write VKF_TQ_2027_Qualification_Standard.pdf through officepdf.build."""
-    st = _styles()
-    p = lambda txt, key="body": Paragraph(txt, st[key])
-    ch = lambda txt: Paragraph(txt, st["cell_h"])
-    cc = lambda txt: Paragraph(txt, st["cell"])
+    """Write MRGC_2027_Release_Governance_Standard.pdf (2 pages) via officepdf.build."""
+    path = os.path.join(out_dir, WD.FILES["spec_pdf"])
+    base = getSampleStyleSheet()
+    navy = colors.HexColor("#1B365D")
+    slate = colors.HexColor("#334155")
+    muted = colors.HexColor("#526071")
 
-    tbl_data = [
-        [ch("Parameter"), ch("Ratified Value"), ch("Qualification Meaning")],
-        [cc("Candidate Formulations"), cc("Alumina-Dense, Zirconia-Core, Silicon-Nitride, Mullite-Fiber, Spinel-Matrix"), cc("Five candidate 2027 insulator bodies assessed independently")],
-        [cc("Internal Pore Limit (C_pore)"), cc("60.0 um (strictly greater)"), cc("True 3D spherical internal pore diameter D_3D > 60.0 um")],
-        [cc("Bushing Early Horizon (tau_early)"), cc("400.0 operating hours (at or below)"), cc("Single individual bushing lifetime T_indiv <= 400.0 h")],
-        [cc("Severe Seam Limit (C_seam)"), cc("45.0 mm (strictly greater)"), cc("Individual micro-delamination length X_indiv > 45.0 mm per m")],
-        [cc("Collar Exposure Length (L_collar)"), cc("0.095 m (95.0 mm)"), cc("Standardized HV termination collar length in survival factor")],
-        [cc("Survival Qualification Floor (R_min)"), cc("0.700 (70.0%, unrounded)"), cc("Qualifies iff unrounded R_sys,g >= 0.700; fails strictly below")],
-    ]
-    tbl = Table(tbl_data, colWidths=[125, 145, 210])
-    tbl.setStyle([
+    st_tag = ParagraphStyle("tag", parent=base["Normal"], fontName="Helvetica-Bold", fontSize=8.0,
+                            textColor=navy, spaceBefore=0, spaceAfter=2)
+    st_title = ParagraphStyle("title", parent=base["Normal"], fontName="Helvetica-Bold", fontSize=14.0,
+                              textColor=navy, spaceBefore=0, spaceAfter=4)
+    st_sub = ParagraphStyle("sub", parent=base["Normal"], fontName="Helvetica", fontSize=8.5,
+                            textColor=muted, spaceBefore=0, spaceAfter=8)
+    st_h2 = ParagraphStyle("h2", parent=base["Normal"], fontName="Helvetica-Bold", fontSize=10.2,
+                           textColor=navy, spaceBefore=8, spaceAfter=3)
+    st_body = ParagraphStyle("body", parent=base["Normal"], fontName="Helvetica", fontSize=8.9,
+                             leading=11.8, textColor=colors.HexColor("#1E293B"), spaceBefore=0, spaceAfter=4.5)
+    st_note = ParagraphStyle("note", parent=base["Normal"], fontName="Helvetica-Oblique", fontSize=8.1,
+                             leading=10.8, textColor=slate, spaceBefore=2, spaceAfter=4)
+
+    t_style = TableStyle([
         ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#E8EEF5")),
-        ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#BCC8D6")),
-        ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ("TOPPADDING", (0, 0), (-1, -1), 3.5),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 3.5),
+        ("TEXTCOLOR", (0, 0), (-1, 0), navy),
+        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+        ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+        ("FONTSIZE", (0, 0), (-1, -1), 8.2),
+        ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#CBD5E1")),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
         ("LEFTPADDING", (0, 0), (-1, -1), 5),
         ("RIGHTPADDING", (0, 0), (-1, -1), 5),
+        ("TOPPADDING", (0, 0), (-1, -1), 3.5),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 3.5),
     ])
 
     story = [
-        p("VASTERAS KERAMIK OCH FIBER AB  |  TYPE-QUALIFICATION STANDARD VKF-TQ-2027", "kicker"),
-        p("2027 High-Voltage Ceramic Insulator Type-Qualification Standard", "title"),
-        p(f"Issued: 15 December 2026  |  Effective: 1 January 2027  |  Owner: {WD.PEOPLE['director']} (Materials Qualification, Vasteras)", "subtitle"),
-
-        p("1. Scope, Archive Freeze, and Metrology Conformance", "h1"),
-        p("<b>1.1 Covered Candidate Formulations.</b> This standard governs 2027 commercial type qualification for five "
-          "candidate ceramic-composite high-voltage insulator formulations manufactured by Vasteras Keramik och Fiber AB "
-          "across Vasteras, Linkoping, and Karlstad, Sweden: Alumina-Dense, Zirconia-Core, Silicon-Nitride, "
-          "Mullite-Fiber, and Spinel-Matrix. The archived ceramic lot Corundum-Ref-2025 is a laboratory reference "
-          "material tested across multiple equipment configurations for calibration verification and is not a 2027 "
-          "qualification candidate."),
-        p("<b>1.2 Archive Close, Ratified Specification, and Excluded Records.</b> All laboratory test archives close on "
-          "2026-12-31. Only the RATIFIED_2026-12-15 entry in qualification_spec_2027.json governs 2027 qualification; "
-          "the earlier provisional 2026-09-14 draft is superseded and shall not be used for qualification calls. "
-          "Nord Pool SE3 furnace sintering electricity tariffs (kiln_sintering_energy_tariff_2026.xlsx), incoming raw "
-          "ceramic oxide powder vendor purity certificates (raw_powder_batch_assay_certs_2026.json), and the SWEDAC "
-          "ISO/IEC 17025 laboratory accreditation schedule (iso_17025_lab_accreditation_schedule.txt) are administrative "
-          "and procurement records outside the survival identity and do not enter any component estimate."),
-        p("<b>1.3 Instrument Unit Normalization.</b> Raw micrograph pore spans (apparent_diameter_px) in "
-          "thin_section_microscopy_2026.csv shall be converted to microns (um) by multiplying by each objective's "
-          "calibrated um_per_pixel factor in the microscope_objectives table of metrology_register.sqlite. Raw busbar "
-          "controller readings (elapsed_reading) in busbar_rack_trip_log_2026.csv shall be placed on a common hour "
-          "basis by dividing by unit_to_hours_divisor in rack_controllers of metrology_register.sqlite (1.0 for "
-          "ABB-PLC-V2 logging hours; 60.0 for ABB-PLC-V3 logging minutes). All valid laboratory records are retained "
-          "without outlier deletion or value imputation."),
-
-        p("2. Component Reliability Definitions", "h1"),
-        p("<b>2.1 Internal Pore Exceedance Share (p_pore,g).</b> For each candidate formulation g, p_pore,g is the "
-          "fraction (decimal in [0, 1]) of true three-dimensional spherical internal pores in the sintered ceramic body "
-          "whose true 3D diameter strictly exceeds 60.0 um. Petrographic inspection examines sparse, non-overlapping "
-          "spherical internal voids in transmitted-light wafer thin sections whose prepared slab thickness is recorded "
-          "in specimen_preparations of metrology_register.sqlite (35.0 um for all candidate materials; 15.0 um and "
-          "60.0 um for Corundum-Ref-2025)."),
-        p("<b>2.2 Individual Bushing Early-Life Failure Probability (p_early,g).</b> For each candidate formulation g, "
-          "p_early,g is the probability (decimal in [0, 1]) that a single individual ceramic bushing fails at or before "
-          "400.0 operating hours from commissioning. High-voltage endurance benches run identical parallel bushings "
-          "continuously in steady-state operation (m = 4 per candidate rack; m = 2 and m = 6 for Corundum-Ref-2025, "
-          "filed in test_bench_registry of metrology_register.sqlite), replacing each tripped bushing immediately upon "
-          "failure while recording combined rack trip times on one shared, unlabelled event counter."),
-        p("<b>2.3 Individual Severe Seam Micro-Delamination Intensity (nu_seam,g).</b> For each candidate formulation g, "
-          "nu_seam,g is the expected number per metre of extruded sheath of individual micro-delaminations whose "
-          "individual length strictly exceeds 45.0 mm. Continuous line-scan optics inspect 12,000.0 mm (12.0 m) "
-          "extruded liner strips catalogued in seam_extrusion_strips_2026.csv and log start and end positions of "
-          "contiguous detected dark bands in seam_optical_scans_2026.tsv. Individual micro-delaminations initiate at "
-          "independent random positions along the seam; wherever two or more individual delaminations overlap along "
-          "the strip, the optical scanner reports one merged contiguous dark zone. Corundum-Ref-2025 was scanned "
-          "across both low-rate (REF_LOW_RATE_2025) and high-rate (REF_HIGH_RATE_2025) extrusion passes."),
-
-        p("3. Series-System Survival Formula, Decision Rule, and Deliverables", "h1"),
-        p("<b>3.1 Composite Series-System Survival Identity.</b> Each candidate formulation's composite 2027 "
-          "type-qualification survival probability R_sys,g combines the three independent reliability factors "
-          "multiplicatively across the standardized 0.095 m (95.0 mm) high-voltage termination collar: "
-          "R_sys,g = (1 - p_pore,g) * (1 - p_early,g) * exp(-0.095 * nu_seam,g)."),
-        KeepTogether([Spacer(1, 3), tbl, Spacer(1, 5)]),
-        p("<b>3.2 Statutory Qualification Decision Rule.</b> Qualification is determined strictly on the unrounded "
-          "composite survival score R_sys,g against the 0.700 (70.0%) floor: a formulation qualifies if and only if "
-          "R_sys,g >= 0.700 and fails if R_sys,g < 0.700. Report the exact count of qualifying formulations and name "
-          "which formulations qualify."),
-        p("<b>3.3 Calibration Consistency Criterion.</b> Where rival estimation methods are considered for any "
-          "component, prefer models whose recovered physical quantities remain consistent across the distinct "
-          "operating configurations recorded for Corundum-Ref-2025 (15.0 um vs 60.0 um thin sections, 2-unit vs "
-          "6-unit endurance banks alongside observed bench trip-count dispersion, and low-rate vs high-rate seam "
-          "scan passes)."),
-        p("<b>3.4 Required Submission Package.</b> Deliver (1) vasteras_2027_qualification_summary.csv carrying the "
-          "five candidate formulations, component reliability figures, survival factors, composite survival R_sys,g, "
-          "margin to 70.0%, and qualification status, and (2) vasteras_2027_reliability_audit.xlsx carrying the "
-          "qualification scorecard and chart on the first worksheet, dedicated estimation tabs for pore, bushing, and "
-          "seam reliability, the Corundum-Ref-2025 calibration checks, and archive reconciliation records."),
-        Spacer(1, 4),
-        p(f"Ratified for 2027 Type Qualification by {WD.PEOPLE['director']} and {WD.PEOPLE['qa_reviewer']}, Vasteras Keramik och Fiber AB.", "subtitle"),
+        Paragraph(f"RIJNVELD DATATECHNIEK B.V.   |   GOVERNANCE STANDARD {WD.STANDARD_CODE}", st_tag),
+        Paragraph("Vortex-ML v4.0 Production Release Certification Standard (Hub-Maasvlakte 2027)", st_title),
+        Paragraph(
+            f"Document ref: {WD.STANDARD_CODE} (Rev. 2.0)   |   Ratified: 14 December 2026   |   "
+            f"Issuing Officer: {WD.PEOPLE['release_director']}, Eindhoven",
+            st_sub,
+        ),
+        Paragraph("1. Scope, Archive Freeze, and Governing Parameters", st_h2),
+        Paragraph(
+            "<b>1.1 Certification Scope.</b> This standard governs the 2027 production release decision for "
+            "the three Vortex-ML v4.0 autonomous operations modules scheduled for deployment at "
+            "Hub-Maasvlakte (Rotterdam): <b>Core-Sorting</b>, <b>Cold-Chain</b>, and <b>Peak-Automated</b>. "
+            "Each module is certified independently against the annual SLA risk ceiling in Section 3. "
+            "Modules clearing the ceiling enter live 2027 production; modules at or above the ceiling remain "
+            "in shadow mode for re-engineering.",
+            st_body,
+        ),
+        Paragraph(
+            "<b>1.2 Archive Freeze and Parameter Precedence.</b> Historical operating archives span "
+            "1 January 2024 through 31 December 2026 across Rijnveld's five active regional hubs "
+            "(Hub-Alkmaar, Hub-Breda, Hub-Zwolle, Hub-Venlo, and Hub-Arnhem). All contractual parameters, "
+            "annualized block volumes, risk thresholds, and the risk ceiling shall be taken exclusively from "
+            "the <b>RATIFIED_2027</b> worksheet of <b>MRGC_2027_Parameters.xlsx</b> (ratified 14 December "
+            "2026). The superseded <b>PROVISIONAL_OCT2026</b> draft worksheet shall not be used for release "
+            "gating.",
+            st_body,
+        ),
+        Paragraph(
+            "<b>1.3 Scope Exclusions.</b> Commercial energy-clearing records "
+            "(nl_grid_wholesale_clearing_2024_2026.xlsx) and port container throughput reports "
+            "(rotterdam_berth_throughput_2026.json) are included in the release repository for facility "
+            "budgeting context only. Neither file defines a term in Section 3 and neither shall enter the "
+            "composite SLA risk calculation.",
+            st_body,
+        ),
+        Paragraph("2. Target 2027 Module Risk Quantities", st_h2),
+        Paragraph(
+            "<b>2.1 Shift-Interval Overload Surge Risk (p_surge,m).</b> For each release module m, "
+            "p_surge,m is defined as the expected fraction of realized 2027 Hub-Maasvlakte shift intervals "
+            "whose realized shift overload score strictly exceeds <b>38.0 points</b>, evaluated across "
+            "the 3,000 planned 2027 shift intervals per module in "
+            "<b>maasvlakte_shift_features_2027.csv</b> using historical shift observations in "
+            "<b>hub_environment_training_2024_2026.csv</b>. Before modeling, all historical sensor channels "
+            "shall be expressed on the uniform firmware v2 engineering scale by dividing recorded readings "
+            "by the applicable calibration ratio in <b>sensor_firmware_calibration_2024_2026.sqlite</b>. "
+            "The certification package shall report p_surge,m and expected shift overload score for each "
+            "module.",
+            st_body,
+        ),
+        Paragraph(
+            "<b>2.2 Scheduled Throttle Disruption Unit Cost (C_ctrl,m).</b> For each release module m, "
+            "C_ctrl,m is defined as the expected 2027 disruption unit cost in EUR per surge event-block "
+            "evaluated across the 1,500 planned 2027 dispatch slots per module in "
+            "<b>maasvlakte_throttle_schedule_2027.csv</b> (sixty standardized telemetry channels and "
+            "planned continuous throttle setting), estimated from the 2024 to 2026 dispatch archive in "
+            "<b>throttle_dispatch_history_2024_2026.csv</b>. C_ctrl,m represents the expected disruption "
+            "cost realized under the planned 2027 Hub-Maasvlakte throttle schedule.",
+            st_body,
+        ),
+        Paragraph(
+            "<b>2.3 30-Hour Peak Queue Escape Risk (q_esc,m).</b> For each release module m, q_esc,m is "
+            "defined as the expected fraction of 2027 peak operating episodes whose end-of-horizon queue "
+            "backlog at hour 30 strictly exceeds <b>40.0 points</b>, averaged equally across module m's "
+            "20 ratified 30-hour schedules in <b>maasvlakte_peak_schedules_2027.json</b>. Each schedule "
+            "begins at hour 0 with its initial queue backlog and advances one hour per step through the "
+            "30 hourly intake-pressure settings to hour 30. Historical hourly queue backlog transitions "
+            "under regional intake pressure are recorded in "
+            "<b>queue_dynamics_trajectories_2024_2026.tsv</b>. The certification package shall report "
+            "q_esc,m and expected hour-30 backlog E[Y_30] for each module.",
+            st_body,
+        ),
+        PageBreak(),
+        Paragraph("3. Composite Annual SLA Risk Equation and Release Gate", st_h2),
+        Paragraph(
+            "<b>3.1 Multiplicative Annual Risk Index.</b> For each module m in {Core-Sorting, Cold-Chain, "
+            "Peak-Automated}, projected annualized Composite SLA Risk R_m (in EUR millions per year) "
+            "combines the three independent 2027 module risk estimates from Section 2 as:",
+            st_body,
+        ),
+        Paragraph(
+            "<b>R_m  =  (V_m / 1,000,000)  *  p_surge,m  *  C_ctrl,m  *  (1  +  alpha_casc * q_esc,m)</b>",
+            ParagraphStyle("eq", parent=st_body, fontName="Helvetica-Bold", fontSize=9.4,
+                           alignment=1, spaceBefore=3, spaceAfter=6, textColor=navy),
+        ),
+        Paragraph(
+            "<b>3.2 Unrounded Release Gating Rule.</b> Comparison against the annual risk ceiling of "
+            "<b>EUR 4.50 million/yr</b> shall be performed on unrounded R_m: a module with "
+            "<b>R_m &lt; 4.50</b> receives status <b>Deploy</b> (approved for 2027 Hub-Maasvlakte "
+            "production); a module with <b>R_m &gt;= 4.50</b> receives status <b>Hold</b> (retained in "
+            "shadow mode pending model and control re-engineering).",
+            st_body,
+        ),
+        KeepTogether([
+            Paragraph("<b>Table 1. Ratified MRGC-2027 Governance Parameters (RATIFIED_2027)</b>", st_body),
+            Table(
+                [
+                    ["Release Module", "Module Code", "Site Zone", "Annual Block Volume V_m", "Release Ceiling"],
+                    ["Core-Sorting", "VTX-CS-40", "Maasvlakte Hall A", "190,000", "EUR 4.50M / yr"],
+                    ["Cold-Chain", "VTX-CC-40", "Maasvlakte Cold Annex B", "215,000", "EUR 4.50M / yr"],
+                    ["Peak-Automated", "VTX-PA-40", "Maasvlakte Cross-Dock C", "220,000", "EUR 4.50M / yr"],
+                ],
+                colWidths=[92, 68, 126, 110, 90],
+                style=t_style,
+            ),
+            Spacer(1, 5),
+            Table(
+                [
+                    ["Governance Constant", "Symbol", "Ratified Value", "Definition"],
+                    ["Overload Surge Threshold", "tau_surge", "> 38.0 pts", "Strict shift-interval overload exceedance"],
+                    ["Queue Escape Threshold", "tau_esc", "> 40.0 pts", "Strict hour-30 backlog exceedance"],
+                    ["Cascading Recovery Multiplier", "alpha_casc", "1.80", "Additional disruption burden on queue escape"],
+                    ["Annual SLA Risk Ceiling", "R_max", "EUR 4.50M / yr", "Deploy strictly below; Hold at or above"],
+                ],
+                colWidths=[125, 62, 85, 214],
+                style=t_style,
+            ),
+        ]),
+        Spacer(1, 6),
+        Paragraph("4. Archive Inventory and Certification Deliverables", st_h2),
+        KeepTogether([
+            Table(
+                [
+                    ["Archive File", "Role in MRGC-2027 Certification"],
+                    [WD.FILES["params_xlsx"], "Ratified 2027 volumes, thresholds, and ceiling (RATIFIED_2027 tab)"],
+                    [WD.FILES["cal_sqlite"], "Sensor firmware v1-to-v2 engineering gain calibration register"],
+                    [WD.FILES["s1_train_csv"], "2024-2026 five-hub shift telemetry and realized overload scores"],
+                    [WD.FILES["s1_target_csv"], "2027 Hub-Maasvlakte planned shift telemetry (3,000 rows/module)"],
+                    [WD.FILES["s2_train_csv"], "2024-2026 dispatch telemetry, throttle dial, and disruption unit cost"],
+                    [WD.FILES["s2_target_csv"], "2027 Hub-Maasvlakte planned dispatch slots and throttle schedule"],
+                    [WD.FILES["s3_train_tsv"], "2024-2026 hourly backlog state transitions across regional hubs"],
+                    [WD.FILES["s3_target_json"], "2027 Hub-Maasvlakte 30-hour peak operating schedules (20/module)"],
+                ],
+                colWidths=[206, 280],
+                style=t_style,
+            ),
+        ]),
+        Spacer(1, 6),
+        Paragraph(
+            "<b>4.1 Required Deliverables.</b> Every release certification submission shall deliver three "
+            "internally consistent artifacts: (1) a self-contained, reproducible Python script trained on "
+            "the 2024 to 2026 archives that executes without manual edits and outputs the 2027 "
+            "Hub-Maasvlakte predictions CSV; (2) the structured predictions CSV containing each module's "
+            "expected overload score, p_surge,m, C_ctrl,m, q_esc,m, E[Y_30], composite annual risk R_m, "
+            "and Deploy/Hold release verdict; and (3) an Excel workbook opening on the release decision "
+            "and each module's 2027 risk components, backed by model summaries and diagnostic checks on "
+            "the historical archives.",
+            st_body,
+        ),
+        Paragraph(
+            f"Approved for release certification circulation on 14 December 2026. "
+            f"Prepared by {WD.PEOPLE['release_director']}; reviewed by {WD.PEOPLE['qa_reviewer']}.",
+            st_note,
+        ),
     ]
 
-    out_path = os.path.join(out_dir, WD.FILES["spec_pdf"])
     OPDF.build(
-        out_path,
-        story,
-        title="Type-Qualification Standard VKF-TQ-2027",
-        author=WD.PEOPLE["director"],
-        subject="2027 High-Voltage Ceramic Insulator Type-Qualification Standard",
-        footer="Vasteras Keramik och Fiber AB  |  VKF-TQ-2027",
+        path=path,
+        story=story,
+        title=f"{WD.STANDARD_CODE} Vortex-ML v4.0 Production Release Certification Standard",
+        author=WD.PEOPLE["release_director"],
+        subject="Vortex-ML v4.0 Hub-Maasvlakte 2027 Release Governance",
+        footer=f"{WD.ORG}  |  {WD.STANDARD_CODE} (Rev. 2.0)",
         created=WD.SPEC_CREATED,
         modified=WD.SPEC_MODIFIED,
+        margin_mm=16,
+        top_mm=15,
+        bottom_mm=15,
         producer="LibreOffice 25.8",
-        header="VKF-TQ-2027  |  2027 Type-Qualification Standard",
+        header=f"{WD.STANDARD_CODE}  |  Vortex-ML v4.0 Release Certification",
         page_of=True,
+        body_pt=9.0,
     )
-    return out_path
+    return path
 
 
-def write_circular_docx(out_dir):
-    """Write materials_qualification_circular_dec2026.docx via python-docx + normalize_docx."""
+def write_memo_docx(out_dir):
+    """Write vortex_v4_engineering_closeout_memo_dec2026.docx via python-docx + postprocess.normalize_docx."""
+    path = os.path.join(out_dir, WD.FILES["memo_docx"])
     doc = Document()
-    sec = doc.sections[0]
-    sec.page_width, sec.page_height = Mm(210), Mm(297)
-    sec.left_margin = sec.right_margin = Mm(22)
-    sec.top_margin = sec.bottom_margin = Mm(20)
+
+    for sec in doc.sections:
+        sec.top_margin = Inches(0.85)
+        sec.bottom_margin = Inches(0.85)
+        sec.left_margin = Inches(0.9)
+        sec.right_margin = Inches(0.9)
+
     normal = doc.styles["Normal"]
     normal.font.name = "Calibri"
     normal.font.size = Pt(10.5)
+    normal.font.color.rgb = RGBColor(0x1E, 0x29, 0x3B)
 
-    def add_p(text, bold=False, size=10.5, after=6, color=None):
-        par = doc.add_paragraph()
-        par.paragraph_format.space_after = Pt(after)
-        r = par.add_run(text)
-        r.font.name = "Calibri"
-        r.font.size = Pt(size)
-        r.font.bold = bold
-        if color:
-            r.font.color.rgb = RGBColor.from_string(color)
-        return par
+    h = doc.add_paragraph()
+    r = h.add_run("RIJNVELD DATATECHNIEK B.V.  |  ENGINEERING CLOSE-OUT MEMORANDUM")
+    r.bold = True
+    r.font.size = Pt(12.5)
+    r.font.color.rgb = RGBColor(0x1B, 0x36, 0x5D)
+    h.paragraph_format.space_after = Pt(6)
 
-    add_p("VASTERAS KERAMIK OCH FIBER AB", bold=True, size=12.5, after=2, color="1B365D")
-    add_p("MATERIALS QUALIFICATION LABORATORY CIRCULAR  |  REF: VKF-LAB-2026-12", bold=True, size=9.5, after=10, color="4A5A6A")
-    add_p(f"From: {WD.PEOPLE['qa_reviewer']}, Quality Assurance Lead (Vasteras)", after=2)
-    add_p(f"To: Materials Qualification Director ({WD.PEOPLE['director']}) and Laboratory Leads ({WD.PEOPLE['petrography']}, {WD.PEOPLE['endurance']}, {WD.PEOPLE['optical_seam']})", after=2)
-    add_p("Date: 18 December 2026", after=2)
-    add_p("Subject: 2026 Laboratory Archive Freeze, Instrumentation Cutovers, and Corundum-Ref-2025 Reference Campaigns", bold=True, after=10)
+    meta_lines = [
+        ("To:", f"{WD.PEOPLE['release_director']} (Release Governance), {WD.PEOPLE['site_manager']} (Hub-Maasvlakte Operations)"),
+        ("From:", f"{WD.PEOPLE['lead_engineer']} (Telemetry & Systems Engineering, Eindhoven)"),
+        ("Date:", "18 December 2026"),
+        ("Subject:", "Vortex-ML v4.0 Hub-Maasvlakte Archive Handoff and Pre-Freeze Notes (MRGC-2027)"),
+    ]
+    for k, v in meta_lines:
+        p = doc.add_paragraph()
+        p.paragraph_format.space_after = Pt(2)
+        rk = p.add_run(f"{k} ")
+        rk.bold = True
+        rk.font.size = Pt(10.0)
+        rv = p.add_run(v)
+        rv.font.size = Pt(10.0)
 
-    add_p("1. Ratification of 2027 Qualification Parameters", bold=True, size=11, after=4, color="1B365D")
-    add_p("On 15 December 2026 the type-review committee ratified the 2027 qualification thresholds and termination "
-          "collar geometry recorded under status RATIFIED_2026-12-15 in qualification_spec_2027.json. The preliminary "
-          "September working draft remains in the JSON file for internal change tracking only and is superseded for "
-          "all 2027 qualification calls.")
+    def add_section(heading, body):
+        ph = doc.add_paragraph()
+        ph.paragraph_format.space_before = Pt(9)
+        ph.paragraph_format.space_after = Pt(3)
+        rh = ph.add_run(heading)
+        rh.bold = True
+        rh.font.size = Pt(11.0)
+        rh.font.color.rgb = RGBColor(0x1B, 0x36, 0x5D)
+        pb = doc.add_paragraph(body)
+        pb.paragraph_format.space_after = Pt(4)
 
-    add_p("2. Microscope Objective Swaps and PLC Controller Migration", bold=True, size=11, after=4, color="1B365D")
-    add_p("Two routine laboratory hardware updates took place across the 2025-2026 test campaign. In petrography, "
-          f"{WD.PEOPLE['petrography']}'s team operated four calibrated Olympus and Zeiss optical objectives (10x and "
-          "20x magnifications); the automated image analyzer logs pixel spans per detected pore, and each objective's "
-          "verified micron-per-pixel scale factor is stored in microscope_objectives inside metrology_register.sqlite. "
-          f"In the high-voltage endurance hall, {WD.PEOPLE['endurance']}'s group migrated half of the busbar test "
-          "racks from legacy ABB-PLC-V2 loggers (elapsed time in hours) to ABB-PLC-V3 controllers (elapsed time in "
-          "minutes); controller divisors and parallel bank counts are catalogued in rack_controllers and "
-          "test_bench_registry of the same SQLite database.")
+    add_section(
+        "1. Ratification of 2027 Release Governance Parameters",
+        f"Following final throughput confirmation with {WD.PEOPLE['site_manager']} on 14 December 2026, "
+        f"{WD.PEOPLE['governance_analyst']} locked the RATIFIED_2027 worksheet in "
+        f"{WD.FILES['params_xlsx']}. The earlier PROVISIONAL_OCT2026 worksheet remains inside the "
+        "workbook strictly for change-control traceability and is superseded by RATIFIED_2027 for "
+        "all 2027 Hub-Maasvlakte release-gating calculations.",
+    )
 
-    add_p("3. Corundum-Ref-2025 Calibration Reference Campaigns", bold=True, size=11, after=4, color="1B365D")
-    add_p("To support equipment verification across test setups without destructive 3D tomography or single-bushing "
-          "isolation rigs, the central laboratory ran the archived reference ceramic Corundum-Ref-2025 under paired "
-          "test configurations: thin sections ground to both 15.0 um and 60.0 um, endurance benches configured with "
-          "2-unit and 6-unit parallel busbar banks, and optical sheath extrusion passes run at both low and high "
-          "coating defect rates. Candidate 2027 wafers were sectioned at the standard 35.0 um thickness, tested on "
-          "4-unit endurance banks, and scanned on 12.0 m extruded liner strips.")
+    add_section(
+        "2. Historical Sensor Firmware v1-to-v2 Retrofit",
+        "During Q2 2025, systems engineering completed the transducer firmware standardization program "
+        "across Rijnveld's Dutch sorting network. Prior to 1 July 2025, Hub-Alkmaar and Hub-Venlo "
+        "logged raw intake density and conveyor load transducer signals under legacy firmware v1, "
+        "whereas Hub-Breda, Hub-Zwolle, Hub-Arnhem, all post-retrofit shift records from 1 July 2025 "
+        "onward, and the newly commissioned Hub-Maasvlakte hardware log directly on firmware v2. Exact "
+        f"per-hub calibration ratios are maintained in {WD.FILES['cal_sqlite']}; dividing legacy v1 "
+        "readings by each hub's recorded calibration ratio places all historical shift records on "
+        "the firmware v2 engineering scale used at Hub-Maasvlakte.",
+    )
 
-    add_p("4. Archive Freeze and Administrative Attachments", bold=True, size=11, after=4, color="1B365D")
-    add_p("All laboratory tables close on 2026-12-31. Production planning ("
-          f"{WD.PEOPLE['planning']}) bundled the Nord Pool SE3 kiln electricity tariff workbook, raw oxide powder "
-          "vendor purity records, and the SWEDAC ISO/IEC 17025 lab accreditation calendar into the year-end "
-          "transfer folder for commercial and audit record-keeping; those three administrative files do not enter "
-          "the VKF-TQ-2027 qualification survival score.")
+    add_section(
+        "3. Hub-Maasvlakte Commissioning and Archive Cutoff",
+        "Hub-Maasvlakte is scheduled to begin live automated parcel sorting in January 2027 under "
+        "three Vortex-ML v4.0 release modules (Core-Sorting, Cold-Chain, and Peak-Automated). "
+        "Historical archives freeze at 23:59 CET on 31 December 2026 and contain complete operating "
+        "logs from the five regional Dutch hubs across 2024 to 2026. The 2027 Hub-Maasvlakte shift, "
+        "throttle-schedule, and peak-operating files reflect ratified 2027 site operating plans; no "
+        "live 2027 Hub-Maasvlakte outcome observations exist as of the archive freeze date.",
+    )
 
-    out_path = os.path.join(out_dir, WD.FILES["circular_docx"])
-    doc.save(out_path)
+    add_section(
+        "4. Commercial Liaison Enclosures Outside MRGC-2027",
+        f"At the request of Rotterdam facility planning, {WD.PEOPLE['commercial_ops']} attached "
+        f"{WD.FILES['grid_xlsx']} (Dutch wholesale power clearing summary, 2024 to 2026) and "
+        f"{WD.FILES['berth_json']} (Port of Rotterdam 2026 quarterly container berth throughput) "
+        "to the year-end handoff folder. These files support 2027 utility and drayage budgeting "
+        "only and do not enter any MRGC-2027 risk component or gating threshold.",
+    )
+
+    p_sig = doc.add_paragraph()
+    p_sig.paragraph_format.space_before = Pt(10)
+    rs = p_sig.add_run(f"Issued: 18 December 2026  |  {WD.PEOPLE['lead_engineer']}  |  QA check: {WD.PEOPLE['qa_reviewer']}")
+    rs.italic = True
+    rs.font.size = Pt(9.0)
+    rs.font.color.rgb = RGBColor(0x52, 0x60, 0x71)
+
+    doc.save(path)
     PP.normalize_docx(
-        out_path,
-        creator=WD.PEOPLE["qa_reviewer"],
+        path=path,
+        creator=WD.PEOPLE["lead_engineer"],
         last_by=WD.PEOPLE["qa_reviewer"],
-        created=WD.CIRCULAR_CREATED_UTC,
-        modified=WD.CIRCULAR_MODIFIED_UTC,
+        created=WD.MEMO_CREATED_UTC,
+        modified=WD.MEMO_MODIFIED_UTC,
         revision=2,
-        total_time=29,
-        seed="vkf-lab-2026-12-circular",
-        title="Materials Qualification Laboratory Circular VKF-LAB-2026-12",
+        total_time=46,
+        seed=WD.SEED,
+        title="Vortex-ML v4.0 Hub-Maasvlakte Archive Handoff and Pre-Freeze Notes",
         company=WD.ORG,
     )
-    return out_path
+    return path
+
+
+if __name__ == "__main__":
+    out = os.path.join(TASK_DIR, "target")
+    os.makedirs(out, exist_ok=True)
+    print("Wrote:", write_spec_pdf(out))
+    print("Wrote:", write_memo_docx(out))

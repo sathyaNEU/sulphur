@@ -1,1344 +1,1047 @@
 #!/usr/bin/env python3
-"""task6/generator/core.py -- Architecture 19 stump core (Vasteras Keramik och Fiber AB, seed 61901).
+"""task6 Architecture 20 core proof (Rijnveld Datatechniek B.V., Vortex-ML v4.0 release certification).
 
-Three virgin, nonparametrically uniquely identified mathematical-statistics inverse operators
-combined nonlinearly through series-system insulator qualification survival:
-  R_sys,g = (1 - p_pore,g) * (1 - p_early,g) * exp(-L_collar * nu_seam,g)  vs  R_MIN = 0.700
+Three independent all-hard Machine Learning / Statistical Learning steps (Level 5: 25/25/25 + 15 Rec + 10 IF = 100)
+combined multiplicatively into projected annualized Composite SLA Risk Index R_m (EUR millions/yr) per release
+module against the MRGC-2027 EUR 4.50M production approval ceiling (< 4.50M -> GO / Deploy; >= 4.50M -> HOLD):
 
-  - Independent step 1 (S1, 25 pts): Bach (1967) finite-thickness slab stereological
-      Volterra-Abel 2nd-kind unfolding (t = 35.0 um thin sections; ref t = 15 vs 60 um)
-      for true 3D spherical internal pore exceedance p_pore,g = P(D_3D > 60.0 um).
-  - Independent step 2 (S2, 25 pts): Cox & Smith (1954) superposed equilibrium renewal
-      process deconvolution (m = 4 parallel elements on one unlabelled trip logger;
-      ref m = 2 vs 6 + bench count Fano factor) for individual early-life failure
-      probability p_early,g = P(T_indiv <= 400.0 h).
-  - Independent step 3 (S3, 25 pts): Matheron / Hall (1988) 1D Boolean-model coalescing-clump
-      vacancy-covariance inversion (ref low vs high pass rate) for true individual severe
-      micro-delamination intensity nu_seam,g = 1000 * lambda_g * P(X_indiv > 45.0 mm) per m.
+  R_m = (V_m / 1e6) * p_surge_m * C_ctrl_m * (1 + alpha_casc * q_esc_m)
 
-Run:
-    python3 task6/generator/core.py
-    python3 task6/generator/core.py --multiseed
+  Step 1 (S1, 25 pts): Multi-environment Invariant Causal Prediction / IRM under anti-causal spurious shift
+      (opens Core-Sorting; ERM beats invariant 5x on LOEO CV with 0 univariate drift on Hub-Maasvlakte)
+  Step 2 (S2, 25 pts): High-dimensional nonlinear Regularization-Induced Confounding (RIC) vs Cross-Fitted
+      Neyman-Orthogonal Robinson R-Learner / DML (opens Cold-Chain on opposite side: GO -> HOLD)
+  Step 3 (S3, 25 pts): Nonlinear bistable Markov queue dynamics: Stochastic Chapman-Kolmogorov transition-kernel
+      rollout vs deterministic recursive rollout (opens Peak-Automated; deterministic stays trapped in lower well)
 """
 import math
 import os
 import sys
 import numpy as np
-from scipy import optimize, special, stats
+from scipy import special, stats
+from scipy.optimize import minimize
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "..", ".claude", "skills", "stumping"))
+REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
+sys.path.insert(0, os.path.join(REPO, ".claude", "skills", "stumping"))
 import corelib  # noqa: E402
 
-SEED = 61901
-CANDIDATES = (
-    "Alumina-Dense",
-    "Zirconia-Core",
-    "Silicon-Nitride",
-    "Mullite-Fiber",
-    "Spinel-Matrix",
-)
-REF_LOT = "Corundum-Ref-2025"
-
-# Pinned statutory engineering thresholds (VKF-TQ-2027)
-C_PORE_UM = 60.0        # strictly greater: D_3D > 60.0 um
-T_CAND_UM = 35.0        # candidate transmitted-light thin-section thickness
-T_REF_LO_UM = 15.0      # reference ultra-thin section thickness
-T_REF_HI_UM = 60.0      # reference thick section thickness
-
-TAU_EARLY_H = 400.0     # at or below: T_indiv <= 400.0 h
-M_CAND = 4              # candidate parallel busbar bank size
-M_REF_LO = 2            # reference 2-element bank
-M_REF_HI = 6            # reference 6-element bank
-
-C_SEAM_MM = 45.0        # strictly greater: X_indiv > 45.0 mm
-L_COLLAR_M = 0.095      # 95 mm HV termination collar exposure length (m)
-L_STRIP_MM = 12000.0    # 12.0 m continuous extruded seam optical scan strip
-
-R_MIN = 0.700           # statutory type-qualification survival floor (70.0%)
+DEFAULT_SEED = 62001
+MODULES = ["Core-Sorting", "Cold-Chain", "Peak-Automated"]
+VOLUMES = {"Core-Sorting": 190000.0, "Cold-Chain": 215000.0, "Peak-Automated": 220000.0}
+ALPHA_CASC = 1.80
+RISK_CEILING = 4.50  # EUR millions/yr (< 4.50 GO, >= 4.50 HOLD)
+SURGE_THRESH = 38.0
+ESCAPE_THRESH = 40.0
 
 
-# =============================================================================
-# 1. TRUE DATA-GENERATING SPECIFICATIONS (5 CANDIDATES + 1 REFERENCE LOT)
-# =============================================================================
-
-def _sample_s1_3d(name, rng, n):
-    """True 3D spherical internal pore diameter D_3D (um)."""
-    if name == "Alumina-Dense":
-        # High-CV bimodal pore distribution: 88% fine (~13 um) + 12% coarse (~104 um)
-        # True P(D > 60) ~ 0.120; finite-slab (D+35)/(E[D]+35) length-bias pushes raw 2D to ~0.275!
-        is_fine = rng.random(n) < 0.88
-        fine = stats.gamma.rvs(a=9.0, scale=1.45, size=n, random_state=rng)
-        coarse = stats.gamma.rvs(a=22.0, scale=4.75, size=n, random_state=rng)
-        return np.where(is_fine, fine, coarse)
-    if name == "Zirconia-Core":
-        # Narrow low-CV pore distribution just below 60 um: true P(D > 60) ~ 0.130;
-        # raw 2D ~ 0.075 (-42% below band!), AND t=0 Wicksell / 4/pi over-unfold to ~0.30-0.46 (FLIPPING TO FAIL)!
-        return stats.weibull_min.rvs(c=9.5, scale=55.6, size=n, random_state=rng)
-    if name == "Silicon-Nitride":
-        # Narrow low-CV sintered pores: true P(D > 60) ~ 0.060, raw 2D ~ 0.032 (-47% below band!)
-        return stats.weibull_min.rvs(c=8.5, scale=52.5, size=n, random_state=rng)
-    if name == "Mullite-Fiber":
-        # 97.5% fine (~11.7 um) + 2.5% coarse (~86 um): true p1 ~ 0.025, raw2D ~ 0.068 (+170% lost!), 4/pi ~ 0.072 (rigorous flips >0.70!)
-        is_fine = rng.random(n) < 0.975
-        fine = stats.gamma.rvs(a=9.0, scale=1.30, size=n, random_state=rng)
-        coarse = stats.gamma.rvs(a=20.0, scale=4.30, size=n, random_state=rng)
-        return np.where(is_fine, fine, coarse)
-    if name == "Spinel-Matrix":
-        # Narrow low-CV sintered pores: true P(D > 60) ~ 0.055, raw 2D ~ 0.030 (-45% below band!)
-        return stats.weibull_min.rvs(c=8.5, scale=52.5, size=n, random_state=rng)
-    if name == REF_LOT:
-        # Tight Weibull around 58 um: strong divergence between t=15 and t=60 under raw/Wicksell
-        return stats.weibull_min.rvs(c=7.5, scale=58.0, size=n, random_state=rng)
-    raise KeyError(name)
+# ------------------------------------------------------------------ ML utilities (pure numpy/scipy)
+def poly2_feats(X):
+    n, d = X.shape
+    cols = [np.ones((n, 1)), X, X ** 2]
+    for i in range(d):
+        for j in range(i + 1, d):
+            cols.append((X[:, i] * X[:, j])[:, None])
+    return np.hstack(cols)
 
 
-def _sample_s2_life(name, rng, n):
-    """True individual ceramic bushing lifetime T_indiv (hours)."""
-    if name == "Alumina-Dense":
-        # Near-exponential long life: true P(T <= 400) ~ 0.055 (stable under S2 shortcuts)
-        return stats.weibull_min.rvs(c=1.18, scale=4500.0, size=n, random_state=rng)
-    if name == "Zirconia-Core":
-        # Steep wear-out (k=3.4): true P(T <= 400) ~ 0.050 (tight positive band!);
-        # Exp / 4U / fresh-min all predict 0.35-0.40 -> CRASHES Zirconia-Core below 0.70!
-        return stats.weibull_min.rvs(c=3.4, scale=965.0, size=n, random_state=rng)
-    if name == "Silicon-Nitride":
-        # Near-exponential long life: true P(T <= 400) ~ 0.048 (stable under S2 shortcuts)
-        return stats.weibull_min.rvs(c=1.18, scale=4900.0, size=n, random_state=rng)
-    if name == "Mullite-Fiber":
-        # Heavy infant-mortality (k=0.52): true P(T <= 400) ~ 0.390;
-        # Exp / 4U / fresh-min understate to ~0.12-0.17 -> FLIPS Mullite-Fiber ABOVE 0.70 on reflex & rigorous!
-        return stats.weibull_min.rvs(c=0.52, scale=1520.0, size=n, random_state=rng)
-    if name == "Spinel-Matrix":
-        # Moderate stable life: true P(T <= 400) ~ 0.055 (S3 carries Spinel-Matrix failure)
-        return stats.weibull_min.rvs(c=1.18, scale=4500.0, size=n, random_state=rng)
-    if name == REF_LOT:
-        # Steep wear-out reference lot (tested at m=2 and m=6)
-        return stats.weibull_min.rvs(c=3.6, scale=1020.0, size=n, random_state=rng)
-    raise KeyError(name)
+def fit_ridge(Phi, y, lam=1.0):
+    d = Phi.shape[1]
+    reg = lam * np.eye(d)
+    reg[0, 0] = 0.0
+    return np.linalg.solve(Phi.T @ Phi + reg, Phi.T @ y)
 
 
-def _s3_spec(name):
-    """True 1D Boolean delamination arrival rate (per mm) and individual length sampler (mm)."""
-    if name == "Alumina-Dense":
-        return 0.0052, (lambda r, n: stats.gamma.rvs(a=8.0, scale=4.15, size=n, random_state=r))
-    if name == "Zirconia-Core":
-        return 0.0050, (lambda r, n: stats.gamma.rvs(a=8.0, scale=4.10, size=n, random_state=r))
-    if name == "Silicon-Nitride":
-        # Dense tight short delaminations (pcov ~ 0.56):
-        # true nu ~ 1.45 / m -> exp(-0.095*1.45) = 0.871 -> R_sys ~ 0.78;
-        # raw clumps ~ 4.7 / m, exp-from-mean ~ 6.4 / m, mean-rescaled ~ 4.1 / m -> CRASHES to ~0.58!
-        return 0.0280, (lambda r, n: stats.gamma.rvs(a=11.0, scale=2.70, size=n, random_state=r))
-    if name == "Mullite-Fiber":
-        return 0.0042, (lambda r, n: stats.gamma.rvs(a=8.0, scale=4.10, size=n, random_state=r))
-    if name == "Spinel-Matrix":
-        # High-overlap broad heavy-tailed delaminations (rho ~ 1.50, pcov ~ 78%):
-        # true nu ~ 6.8 / m (exp(-0.095*6.8)=0.524 -> R_sys ~ 0.47 FAIL);
-        # merging swallows overlapping long defects so raw_nu drops strongly to ~4.1 / m (lost on reflex!),
-        # and S3 over-correction drops nu_over to ~1.5 / m -> FLIPS Spinel-Matrix ABOVE 0.70!
-        return 0.0520, (lambda r, n: stats.weibull_min.rvs(c=1.35, scale=26.5, size=n, random_state=r))
-    if name == REF_LOT:
-        return (0.0090, 0.0280), (lambda r, n: stats.gamma.rvs(a=9.5, scale=3.15, size=n, random_state=r))
-    raise KeyError(name)
-
-
-def true_quantities():
-    """Exact asymptotic population truths (via analytic CDFs + large-sample check)."""
-    rng = np.random.default_rng(999991)
-    out = {}
-    for name in CANDIDATES:
-        p1 = float(np.mean(_sample_s1_3d(name, rng, 1_000_000) > C_PORE_UM))
-        p2 = float(np.mean(_sample_s2_life(name, rng, 1_000_000) <= TAU_EARLY_H))
-        lam_mm, fn3 = _s3_spec(name)
-        sx3 = float(np.mean(fn3(rng, 1_000_000) > C_SEAM_MM))
-        nu3 = lam_mm * 1000.0 * sx3
-        rsys = (1.0 - p1) * (1.0 - p2) * math.exp(-L_COLLAR_M * nu3)
-        out[name] = {"p_pore": p1, "p_early": p2, "nu_seam": nu3, "sx_seam": sx3, "r_sys": rsys}
-    return out
-
-
-# =============================================================================
-# 2. EXACT PHYSICAL PROCESS SIMULATORS
-# =============================================================================
-
-def sim_bach_slab(rng, n_obs, t_um, sampler_fn, n_pool=400_000):
-    """Exact Bach (1967) transmitted-light finite-thickness slab sphere projection."""
-    D_pool = sampler_fn(rng, n_pool)
-    w = D_pool + t_um
-    probs = w / w.sum()
-    idx = rng.choice(n_pool, size=n_obs, replace=True, p=probs)
-    D_hit = D_pool[idx]
-    is_inside = rng.random(n_obs) < (t_um / (D_hit + t_um))
-    u = rng.random(n_obs)
-    return np.where(is_inside, D_hit, D_hit * np.sqrt(1.0 - u * u))
-
-
-def sim_superposed_renewal(rng, n_benches, m, k_trips, sampler_fn, warmup=14000.0, w_fano=4000.0):
-    """Simulate n_benches independent equilibrium superpositions of m renewal processes."""
-    gaps_list = []
-    counts_w = np.empty(n_benches, dtype=float)
-    benches_times = []
-    # Estimate rough mean lifetime to size horizon safely
-    probe = sampler_fn(rng, 2000)
-    mu_est = float(np.mean(probe))
-    horizon = warmup + max(w_fano, (k_trips + 25) * (mu_est / m) * 2.2) + 8.0 * mu_est
-    n_chunk = max(40, int(math.ceil(horizon / max(mu_est, 1.0)) * 1.5))
-    for b in range(n_benches):
-        events = []
-        for _j in range(m):
-            t = 0.0
-            ev_j = []
-            while t < horizon:
-                L = sampler_fn(rng, n_chunk)
-                cs = np.cumsum(L) + t
-                ev_j.append(cs)
-                t = float(cs[-1])
-            ev_j = np.concatenate(ev_j)
-            events.append(ev_j[ev_j > warmup])
-        pooled = np.sort(np.concatenate(events))
-        # Relative timestamps starting at first equilibrium trip = 0
-        rel = pooled[:k_trips + 1] - pooled[0]
-        benches_times.append(rel)
-        gaps_list.append(np.diff(rel))
-        counts_w[b] = float(np.sum((pooled >= warmup) & (pooled < warmup + w_fano)))
-    return np.concatenate(gaps_list), counts_w, benches_times
-
-
-def sim_boolean_strips(rng, n_strips, L_mm, lam_per_mm, sampler_fn, burn=400.0):
-    """Simulate n_strips continuous 1D Boolean coalescing-clump scans on [0, L_mm].
-    Returns per-strip lists of (vs, ve) visible merged zones inside [0, L_mm],
-    interior clump lengths, and inter-zone clear gap lengths."""
-    strips_zones = []
-    clumps = []
-    gaps = []
-    for _ in range(n_strips):
-        n_ev = int(rng.poisson(lam_per_mm * (L_mm + burn)))
-        if n_ev == 0:
-            strips_zones.append((np.empty(0), np.empty(0)))
-            continue
-        starts = np.sort(rng.uniform(-burn, L_mm, size=n_ev))
-        ends = starts + sampler_fn(rng, n_ev)
-        # Fast vectorized interval merge
-        cum_max_end = np.maximum.accumulate(ends)
-        new_clump = np.empty(n_ev, dtype=bool)
-        new_clump[0] = True
-        new_clump[1:] = starts[1:] > cum_max_end[:-1]
-        starts_idx = np.flatnonzero(new_clump)
-        ends_idx = np.empty_like(starts_idx)
-        ends_idx[:-1] = starts_idx[1:] - 1
-        ends_idx[-1] = n_ev - 1
-        ms = starts[starts_idx]
-        me = cum_max_end[ends_idx]
-        # Interior clumps (neither clipped at 0 nor at L_mm)
-        keep_c = (ms > 0.0) & (me < L_mm)
-        if np.any(keep_c):
-            clumps.append(me[keep_c] - ms[keep_c])
-        # Visible clipped zones on [0, L_mm]
-        vis = (me > 0.0) & (ms < L_mm)
-        vs = np.clip(ms[vis], 0.0, L_mm)
-        ve = np.clip(me[vis], 0.0, L_mm)
-        strips_zones.append((vs, ve))
-        if len(vs) >= 2:
-            gaps.append(vs[1:] - ve[:-1])
-    clumps_arr = np.concatenate(clumps) if clumps else np.empty(0)
-    gaps_arr = np.concatenate(gaps) if gaps else np.empty(0)
-    return strips_zones, clumps_arr, gaps_arr
-
-
-def compute_clean_q(strips_zones, L_mm, dx=0.25, max_lag_mm=105.0):
-    """Compute exact two-point clean conditional probability q(t) = P(I(x+t)=1 | I(x)=1)
-    and overall clean fraction p_clean from continuous merged-zone intervals."""
-    n_pts = int(round(L_mm / dx))
-    max_sh = int(round(max_lag_mm / dx))
-    t_grid = np.arange(max_sh + 1) * dx
-    n_fft = 1 << int(math.ceil(math.log2(2 * n_pts)))
-    both_clean = np.zeros(max_sh + 1, dtype=np.float64)
-    total_clean = np.zeros(max_sh + 1, dtype=np.float64)
-    clean_pts = 0.0
-    total_pts = 0.0
-    for vs, ve in strips_zones:
-        cov = np.zeros(n_pts, dtype=bool)
-        for s, e in zip(vs, ve):
-            i0 = max(0, int(math.ceil(s / dx - 0.5)))
-            i1 = min(n_pts, int(math.floor(e / dx - 0.5)) + 1)
-            if i1 > i0:
-                cov[i0:i1] = True
-        clean = (~cov).astype(np.float64)
-        s_clean = float(clean.sum())
-        clean_pts += s_clean
-        total_pts += n_pts
-        F = np.fft.rfft(clean, n=n_fft)
-        acf = np.fft.irfft(F * np.conj(F), n=n_fft)[:max_sh + 1]
-        both_clean += acf
-        csum_tail = np.concatenate(([0.0], np.cumsum(clean[::-1])))[:max_sh + 1]
-        total_clean += (s_clean - csum_tail)
-    q_t = both_clean / np.maximum(total_clean, 1.0)
-    p_clean = clean_pts / total_pts
-    return t_grid, q_t, p_clean
-
-
-def generate_world(seed=SEED):
-    """Generate the complete synthetic physical archive for all 5 candidates + reference lot."""
-    rng = np.random.default_rng(seed)
-    s1 = {}
-    for name in CANDIDATES:
-        s1[name] = sim_bach_slab(rng, 14000, T_CAND_UM, lambda r, n, nm=name: _sample_s1_3d(nm, r, n))
-    s1_ref = {
-        "t15": sim_bach_slab(rng, 12000, T_REF_LO_UM, lambda r, n: _sample_s1_3d(REF_LOT, r, n)),
-        "t60": sim_bach_slab(rng, 12000, T_REF_HI_UM, lambda r, n: _sample_s1_3d(REF_LOT, r, n)),
-    }
-
-    s2 = {}
-    for name in CANDIDATES:
-        gaps, cnts, btimes = sim_superposed_renewal(
-            rng, n_benches=210, m=M_CAND, k_trips=65,
-            sampler_fn=lambda r, n, nm=name: _sample_s2_life(nm, r, n),
-        )
-        s2[name] = {"gaps": gaps, "counts_w": cnts, "benches": btimes}
-    g_m2, c_m2, bt_m2 = sim_superposed_renewal(
-        rng, n_benches=150, m=M_REF_LO, k_trips=65,
-        sampler_fn=lambda r, n: _sample_s2_life(REF_LOT, r, n),
-    )
-    g_m6, c_m6, bt_m6 = sim_superposed_renewal(
-        rng, n_benches=150, m=M_REF_HI, k_trips=65,
-        sampler_fn=lambda r, n: _sample_s2_life(REF_LOT, r, n),
-    )
-    s2_ref = {
-        "m2": {"gaps": g_m2, "counts_w": c_m2, "benches": bt_m2},
-        "m6": {"gaps": g_m6, "counts_w": c_m6, "benches": bt_m6},
-    }
-
-    s3 = {}
-    for name in CANDIDATES:
-        lam_mm, fn3 = _s3_spec(name)
-        sz, cl, gp = sim_boolean_strips(rng, n_strips=220, L_mm=L_STRIP_MM, lam_per_mm=lam_mm, sampler_fn=fn3)
-        tg, qt, pc = compute_clean_q(sz, L_STRIP_MM, dx=0.25, max_lag_mm=105.0)
-        s3[name] = {"strips": sz, "clumps": cl, "gaps": gp, "t_grid": tg, "q_t": qt, "p_clean": pc}
-    (lam_lo, lam_hi), fn_ref3 = _s3_spec(REF_LOT)
-    sz_lo, cl_lo, gp_lo = sim_boolean_strips(rng, n_strips=160, L_mm=L_STRIP_MM, lam_per_mm=lam_lo, sampler_fn=fn_ref3)
-    tg_lo, qt_lo, pc_lo = compute_clean_q(sz_lo, L_STRIP_MM, dx=0.25, max_lag_mm=105.0)
-    sz_hi, cl_hi, gp_hi = sim_boolean_strips(rng, n_strips=160, L_mm=L_STRIP_MM, lam_per_mm=lam_hi, sampler_fn=fn_ref3)
-    tg_hi, qt_hi, pc_hi = compute_clean_q(sz_hi, L_STRIP_MM, dx=0.25, max_lag_mm=105.0)
-    s3_ref = {
-        "lo": {"strips": sz_lo, "clumps": cl_lo, "gaps": gp_lo, "t_grid": tg_lo, "q_t": qt_lo, "p_clean": pc_lo},
-        "hi": {"strips": sz_hi, "clumps": cl_hi, "gaps": gp_hi, "t_grid": tg_hi, "q_t": qt_hi, "p_clean": pc_hi},
-    }
-    return {"seed": seed, "s1": s1, "s1_ref": s1_ref, "s2": s2, "s2_ref": s2_ref, "s3": s3, "s3_ref": s3_ref}
-
-
-# =============================================================================
-# 3. STEP 1 ESTIMATORS: BACH (1967) VOLTERRA 2ND-KIND + VARIANT BATTERY + SHORTCUTS
-# =============================================================================
-
-_BACH_MAT_CACHE = {}
-
-def _bach_matrix(edges_tuple, t_um):
-    key = (edges_tuple, float(t_um))
-    if key in _BACH_MAT_CACHE:
-        return _BACH_MAT_CACHE[key]
-    edges = np.asarray(edges_tuple, dtype=float)
-    B = len(edges) - 1
-    mids = 0.5 * (edges[:-1] + edges[1:])
-    M = np.zeros((B, B), dtype=float)
-    for j in range(B):
-        Dj = mids[j]
-        M[j, j] += t_um
-        for i in range(j + 1):
-            a = edges[i]
-            b = min(edges[i + 1], Dj)
-            if b > a:
-                M[i, j] += math.sqrt(max(0.0, Dj * Dj - a * a)) - math.sqrt(max(0.0, Dj * Dj - b * b))
-    _BACH_MAT_CACHE[key] = (M, mids)
-    return M, mids
-
-
-def bach_em_unfold(d_obs, t_um, bin_w=2.0, max_d=210.0, n_iter=90, smooth=0.0):
-    edges = tuple(np.arange(0.0, max_d + 1e-9, bin_w).tolist())
-    M, mids = _bach_matrix(edges, t_um)
-    counts, _ = np.histogram(d_obs, bins=np.asarray(edges))
-    counts = counts.astype(float)
-    col_sum = M.sum(axis=0)
-    N = np.ones(len(mids), dtype=float) / len(mids)
+def fit_lasso_cd(X_in, y, alpha, n_iter=65):
+    n, d = X_in.shape
+    xm = X_in.mean(0)
+    xs = X_in.std(0) + 1e-12
+    Xs = (X_in - xm) / xs
+    ym = y.mean()
+    yc = y - ym
+    w = np.zeros(d)
+    r = yc.copy()
+    col_sq = np.sum(Xs ** 2, axis=0) / n
     for _ in range(n_iter):
-        pred = M @ N + 1e-15
-        N = N * (M.T @ (counts / pred)) / col_sum
-        if smooth > 0.0:
-            Ns = N.copy()
-            Ns[1:-1] = (1.0 - 2.0 * smooth) * N[1:-1] + smooth * (N[:-2] + N[2:])
-            N = np.maximum(Ns, 1e-15)
-        N /= N.sum()
-    # Exact fractional integration across C_PORE_UM boundary
-    ed = np.asarray(edges)
-    p_over = 0.0
-    for j in range(len(mids)):
-        a, b = ed[j], ed[j + 1]
-        if a >= C_PORE_UM:
-            p_over += N[j]
-        elif b > C_PORE_UM:
-            p_over += N[j] * ((b - C_PORE_UM) / (b - a))
-    return float(p_over), N, mids
+        for j in range(d):
+            if w[j] != 0.0:
+                r += Xs[:, j] * w[j]
+            rho = np.dot(Xs[:, j], r) / n
+            if rho > alpha:
+                w[j] = (rho - alpha) / col_sq[j]
+            elif rho < -alpha:
+                w[j] = (rho + alpha) / col_sq[j]
+            else:
+                w[j] = 0.0
+            if w[j] != 0.0:
+                r -= Xs[:, j] * w[j]
+    w_raw = w / xs
+    b0 = ym - np.dot(xm, w_raw)
+    return float(b0), w_raw
 
 
-def bach_nnls_unfold(d_obs, t_um, bin_w=2.0, max_d=210.0, reg=1e-2):
-    edges = tuple(np.arange(0.0, max_d + 1e-9, bin_w).tolist())
-    M, mids = _bach_matrix(edges, t_um)
-    counts, _ = np.histogram(d_obs, bins=np.asarray(edges))
-    y = counts.astype(float) / max(len(d_obs), 1)
-    # Normalize columns by mean(col_sum) so reg is scale-consistent
-    B = len(mids)
-    P = M / np.mean(M.sum(axis=0))
-    # Second-difference smoothness matrix L
-    L = np.zeros((B - 2, B), dtype=float)
-    for i in range(B - 2):
-        L[i, i] = 1.0
-        L[i, i + 1] = -2.0
-        L[i, i + 2] = 1.0
-    A = np.vstack([P, math.sqrt(reg) * L])
-    b_vec = np.concatenate([y, np.zeros(B - 2)])
-    x, _ = optimize.nnls(A, b_vec)
-    N = x / max(x.sum(), 1e-15)
-    ed = np.asarray(edges)
-    p_over = 0.0
-    for j in range(B):
-        a, b = ed[j], ed[j + 1]
-        if a >= C_PORE_UM:
-            p_over += N[j]
-        elif b > C_PORE_UM:
-            p_over += N[j] * ((b - C_PORE_UM) / (b - a))
-    return float(p_over)
+def fit_mlp(Xin, y, H=32, l2=1e-3, seed=0, maxiter=160):
+    r = np.random.default_rng(seed)
+    n, d = Xin.shape
+    xm = Xin.mean(0)
+    xs = Xin.std(0) + 1e-8
+    Xn = (Xin - xm) / xs
+    ym = float(y.mean())
+    ys = float(y.std()) + 1e-8
+    yn = (y - ym) / ys
+    p0 = np.concatenate([
+        r.normal(0.0, 1.0 / np.sqrt(d), d * H),
+        np.zeros(H),
+        r.normal(0.0, 1.0 / np.sqrt(H), H),
+        np.zeros(1),
+    ])
+
+    def fg(p):
+        W1 = p[: d * H].reshape(d, H)
+        b1 = p[d * H : d * H + H]
+        w2 = p[d * H + H : d * H + 2 * H]
+        b2 = p[-1]
+        Ah = np.tanh(Xn @ W1 + b1)
+        err = (Ah @ w2 + b2) - yn
+        loss = 0.5 * np.mean(err ** 2) + 0.5 * l2 * (np.sum(W1 ** 2) + np.sum(w2 ** 2))
+        dp = err / n
+        dw2 = Ah.T @ dp + l2 * w2
+        db2 = np.sum(dp)
+        dZ = np.outer(dp, w2) * (1.0 - Ah ** 2)
+        dW1 = Xn.T @ dZ + l2 * W1
+        db1 = np.sum(dZ, axis=0)
+        return float(loss), np.concatenate([dW1.ravel(), db1, dw2, [db2]])
+
+    res = minimize(fg, p0, method="L-BFGS-B", jac=True, options={"maxiter": maxiter})
+    p = res.x
+    W1 = p[: d * H].reshape(d, H)
+    b1 = p[d * H : d * H + H]
+    w2 = p[d * H + H : d * H + 2 * H]
+    b2 = p[-1]
+    return lambda Xnew: (np.tanh(((Xnew - xm) / xs) @ W1 + b1) @ w2 + b2) * ys + ym
 
 
-def bach_parametric_mle(d_obs, t_um, family="weibull_or_mix", bin_w=2.0, max_d=210.0):
-    """Exact binned Bach forward-operator parametric MLE (single family vs 2-comp Gamma mixture by BIC)."""
-    edges = tuple(np.arange(0.0, max_d + 1e-9, bin_w).tolist())
-    M, mids = _bach_matrix(edges, t_um)
-    counts, _ = np.histogram(d_obs, bins=np.asarray(edges))
-    counts = counts.astype(float)
-    n_tot = float(counts.sum())
-    ed = np.asarray(edges)
+def norm_sf(x, mu, sig):
+    z = (x - mu) / (sig * math.sqrt(2.0))
+    return 0.5 * special.erfc(z)
 
-    def eval_nll(probs_3d):
-        probs_3d = np.maximum(probs_3d, 1e-15)
-        probs_3d /= probs_3d.sum()
-        obs_w = M @ probs_3d
-        obs_p = obs_w / max(obs_w.sum(), 1e-15)
-        return float(-np.sum(counts * np.log(np.maximum(obs_p, 1e-15))))
 
-    def fit_single(kind):
-        if kind == "weibull":
-            def obj(p):
-                k, sc = math.exp(p[0]), math.exp(p[1])
-                if k < 0.3 or k > 25.0 or sc < 2.0 or sc > 300.0:
-                    return 1e18
-                cdf = 1.0 - np.exp(-((ed / sc) ** k))
-                return eval_nll(np.diff(cdf))
-            r = optimize.minimize(obj, [math.log(3.0), math.log(50.0)], method="Nelder-Mead", options={"maxiter": 400})
-            k, sc = math.exp(r.x[0]), math.exp(r.x[1])
-            p_over = math.exp(-((C_PORE_UM / sc) ** k))
-            return r.fun + 2 * math.log(n_tot), p_over
-        if kind == "gamma":
-            def obj(p):
-                a, sc = math.exp(p[0]), math.exp(p[1])
-                if a < 0.3 or a > 40.0 or sc < 0.5 or sc > 150.0:
-                    return 1e18
-                cdf = special.gammainc(a, ed / sc)
-                return eval_nll(np.diff(cdf))
-            r = optimize.minimize(obj, [math.log(6.0), math.log(8.0)], method="Nelder-Mead", options={"maxiter": 400})
-            a, sc = math.exp(r.x[0]), math.exp(r.x[1])
-            p_over = float(special.gammaincc(a, C_PORE_UM / sc))
-            return r.fun + 2 * math.log(n_tot), p_over
-        if kind == "lognorm":
-            def obj(p):
-                mu, sg = p[0], math.exp(p[1])
-                if sg < 0.05 or sg > 2.0 or mu < 1.0 or mu > 5.5:
-                    return 1e18
-                cdf = stats.lognorm.cdf(ed, s=sg, scale=math.exp(mu))
-                return eval_nll(np.diff(cdf))
-            r = optimize.minimize(obj, [math.log(45.0), math.log(0.3)], method="Nelder-Mead", options={"maxiter": 400})
-            mu, sg = r.x[0], math.exp(r.x[1])
-            p_over = float(stats.lognorm.sf(C_PORE_UM, s=sg, scale=math.exp(mu)))
-            return r.fun + 2 * math.log(n_tot), p_over
-        raise ValueError(kind)
+def rff_transform(X, W, b):
+    M = W.shape[1]
+    return np.hstack([np.ones((len(X), 1)), X, np.sqrt(2.0 / M) * np.cos(X @ W + b)])
 
-    def fit_mix2():
-        def obj(p):
-            w = 1.0 / (1.0 + math.exp(-p[0]))
-            a1, s1 = math.exp(p[1]), math.exp(p[2])
-            a2, s2 = math.exp(p[3]), math.exp(p[4])
-            if min(a1, a2) < 1.0 or max(a1, a2) > 50.0 or min(s1, s2) < 0.3 or max(s1, s2) > 80.0:
-                return 1e18
-            cdf = w * special.gammainc(a1, ed / s1) + (1.0 - w) * special.gammainc(a2, ed / s2)
-            return eval_nll(np.diff(cdf))
-        r = optimize.minimize(
-            obj, [1.8, math.log(8.0), math.log(1.6), math.log(18.0), math.log(5.5)],
-            method="Nelder-Mead", options={"maxiter": 900},
+
+def bspline_2d_feats(y, u, y_knots, u_knots):
+    # Smooth piecewise cubic truncated-power tensor basis on (y, u)
+    ys = (y - 35.0) / 25.0
+    us = (u - 0.30) / 0.35
+    yk = (y_knots - 35.0) / 25.0
+    uk = (u_knots - 0.30) / 0.35
+    by = [np.ones_like(ys), ys, ys ** 2, ys ** 3] + [np.maximum(0.0, ys - k) ** 3 for k in yk]
+    bu = [np.ones_like(us), us, us ** 2] + [np.maximum(0.0, us - k) ** 2 for k in uk]
+    cols = []
+    for fy in by:
+        for fu in bu:
+            cols.append((fy * fu)[:, None])
+    return np.hstack(cols)
+
+
+# ------------------------------------------------------------------ World & Data Generation
+def generate_world(seed=DEFAULT_SEED):
+    rng = np.random.default_rng(seed)
+
+    # =================== STEP 1: Multi-Environment OOD Surge Risk (ICP/IRM) ===================
+    # 5 historical Dutch hubs (8,000 each = 40,000 rows), 12 features:
+    # X0..X3 causal invariant; X4..X8 correlated operational covariates; Z0..Z2 anti-causal downstream echoes
+    n_env = 8000
+    a_envs = [
+        [-0.58,  0.42, -0.36],
+        [-0.28,  0.18, -0.16],
+        [ 0.00,  0.00,  0.00],
+        [ 0.28, -0.22,  0.20],
+        [ 0.58, -0.38,  0.34],
+    ]
+    b_envs = [
+        [0.62, 0.56, 0.50],
+        [0.74, 0.66, 0.60],
+        [0.86, 0.76, 0.70],
+        [0.98, 0.86, 0.80],
+        [1.10, 0.96, 0.90],
+    ]
+    rho12_envs = [-0.12, -0.05, 0.00, 0.06, 0.11]
+
+    def gen_s1(n, rho12, a_vec, b_vec, noise_z=0.32):
+        cov = np.eye(9)
+        cov[0, 1] = cov[1, 0] = rho12
+        cov[2, 3] = cov[3, 2] = 0.24 + 0.14 * rho12
+        cov[0, 4] = cov[4, 0] = 0.34
+        cov[1, 5] = cov[5, 1] = -0.30
+        cov[2, 6] = cov[6, 2] = 0.38
+        cov[4, 7] = cov[7, 4] = 0.28
+        cov[5, 8] = cov[8, 5] = 0.24
+        X = rng.multivariate_normal(np.zeros(9), cov, size=n)
+        mu_y = (
+            27.6
+            + 3.1 * X[:, 0]
+            - 2.5 * X[:, 1]
+            + 1.7 * X[:, 2]
+            + 1.3 * X[:, 3]
+            + 8.0 * (X[:, 0] * X[:, 1])
+            + 1.15 * (X[:, 2] ** 2 - 1.0)
         )
-        w = 1.0 / (1.0 + math.exp(-r.x[0]))
-        a1, s1 = math.exp(r.x[1]), math.exp(r.x[2])
-        a2, s2 = math.exp(r.x[3]), math.exp(r.x[4])
-        p_over = w * float(special.gammaincc(a1, C_PORE_UM / s1)) + (1.0 - w) * float(special.gammaincc(a2, C_PORE_UM / s2))
-        return r.fun + 5 * math.log(n_tot), p_over
+        y = mu_y + rng.normal(0.0, 5.4, size=n)
+        y_std = (y - 27.6) / 10.0
+        Z = np.zeros((n, 3))
+        for k in range(3):
+            Z[:, k] = a_vec[k] + b_vec[k] * y_std + 0.16 * X[:, k] + rng.normal(0.0, noise_z, size=n)
+        return np.hstack([X, Z]), y, mu_y
 
-    base_kind = family.replace("_or_mix", "")
-    bic1, p1 = fit_single(base_kind)
-    bic2, p2 = fit_mix2()
-    return float(p2 if bic2 < bic1 - 10.0 else p1)
+    Xs, ys, envs = [], [], []
+    for e in range(5):
+        Xe, ye, _ = gen_s1(n_env, rho12_envs[e], a_envs[e], b_envs[e], noise_z=0.32)
+        Xs.append(Xe)
+        ys.append(ye)
+        envs.append(np.full(n_env, e, dtype=int))
+    S1_X_tr = np.vstack(Xs)
+    S1_y_tr = np.concatenate(ys)
+    S1_E_tr = np.concatenate(envs)
 
+    # Target Hub-Maasvlakte (E6): 3 release modules (3,000 rows each = 9,000 rows)
+    # Every 1D feature marginal matches historical mean~0, sd~1! Only Corr(X0,X1) rises & anti-causal echo shifts.
+    s1_mod_rho = {"Core-Sorting": 0.78, "Cold-Chain": 0.48, "Peak-Automated": 0.42}
+    S1_te = {}
+    b6_base = [0.30, 0.28, 0.26]  # weakened echo slope in newly commissioned hub -> variance topped up so sd(Z)=1!
+    for m in MODULES:
+        rho = s1_mod_rho[m]
+        dy_std = 8.0 * rho / 10.0
+        a6 = [-b6_base[k] * dy_std for k in range(3)]
+        # Match historical marginal Z variance (~1.05^2)
+        Xte, yte, mute = gen_s1(3000, rho, a6, b6_base, noise_z=0.92)
+        S1_te[m] = {"X": Xte, "y": yte, "mu": mute, "p_true": float(np.mean(norm_sf(SURGE_THRESH, mute, 5.4)))}
 
-def solve_s1_all(d_obs, t_um=T_CAND_UM):
-    """Run golden, 12+ defensible Bach variants, and all shortcuts for Step 1."""
-    g_val, _, _ = bach_em_unfold(d_obs, t_um, bin_w=2.0, n_iter=90, smooth=0.0)
-    family = [
-        g_val,
-        bach_em_unfold(d_obs, t_um, bin_w=2.0, n_iter=140, smooth=0.0)[0],
-        bach_em_unfold(d_obs, t_um, bin_w=1.5, n_iter=100, smooth=0.0)[0],
-        bach_em_unfold(d_obs, t_um, bin_w=2.5, n_iter=90, smooth=0.0)[0],
-        bach_em_unfold(d_obs, t_um, bin_w=3.0, n_iter=80, smooth=0.0)[0],
-        bach_em_unfold(d_obs, t_um, bin_w=2.0, n_iter=100, smooth=0.03)[0],
-        bach_em_unfold(d_obs, t_um, bin_w=2.0, n_iter=100, smooth=0.06)[0],
-        bach_nnls_unfold(d_obs, t_um, bin_w=2.0, reg=5e-3),
-        bach_nnls_unfold(d_obs, t_um, bin_w=2.0, reg=2e-2),
-        bach_nnls_unfold(d_obs, t_um, bin_w=2.5, reg=1e-2),
-        bach_parametric_mle(d_obs, t_um, family="weibull_or_mix", bin_w=2.0),
-        bach_parametric_mle(d_obs, t_um, family="gamma_or_mix", bin_w=2.0),
-        bach_parametric_mle(d_obs, t_um, family="lognorm_or_mix", bin_w=2.0),
-    ]
-    # Shortcuts:
-    raw2d = float(np.mean(d_obs > C_PORE_UM))
-    astm_4pi = float(np.mean(d_obs * (4.0 / math.pi) > C_PORE_UM))
-    wicksell_t0 = bach_em_unfold(d_obs, 0.0, bin_w=2.0, n_iter=90, smooth=0.0)[0]
-    return {
-        "golden": g_val,
-        "family": family,
-        "raw2d": raw2d,
-        "astm_4pi": astm_4pi,
-        "wicksell_t0": wicksell_t0,
-    }
+    # =================== STEP 2: High-Dim Nonlinear RIC vs Orthogonal DML ===================
+    # N = 10,000 historical rows, P = 60 features + continuous throttle_dial A
+    N2, P2, K_act = 10000, 60, 10
+    X2_tr = rng.normal(0.0, 1.0, size=(N2, P2))
+    beta_mu = np.zeros(P2)
+    signs = np.array([1, -1, 1, -1, 1, -1, 1, -1, 1, -1], dtype=float)
+    mags = np.array([4.1, 3.8, 3.6, 3.9, 3.5, 3.7, 3.4, 3.6, 3.3, 3.5], dtype=float)
+    beta_mu[:K_act] = signs * mags
 
+    def shared_h(Xm):
+        return (
+            Xm @ beta_mu
+            + 7.8 * (Xm[:, 0] * Xm[:, 1])
+            - 7.2 * (Xm[:, 2] * Xm[:, 3])
+            + 6.4 * (Xm[:, 4] * Xm[:, 5])
+            - 4.6 * (Xm[:, 0] ** 2 - 1.0)
+        )
 
-# =============================================================================
-# 4. STEP 2 ESTIMATORS: COX & SMITH (1954) SUPERPOSED RENEWAL + VARIANTS + SHORTCUTS
-# =============================================================================
+    mu0_2 = 72.0 + shared_h(X2_tr)
+    e_2 = shared_h(X2_tr) / 14.5
+    A2_tr = e_2 + rng.normal(0.0, 0.36, size=N2)
+    tau_2 = -11.5 - 3.0 * X2_tr[:, 0] + 2.4 * X2_tr[:, 1]
+    Y2_tr = mu0_2 + tau_2 * A2_tr + rng.normal(0.0, 4.8, size=N2)
 
-def cs_nonparam(U, m, tau=TAU_EARLY_H):
-    EU = float(np.mean(U))
-    SU = float(np.mean(U > tau))
-    G = float(np.mean(np.maximum(U - tau, 0.0))) / EU
-    return float(1.0 - np.clip(SU / (G ** ((m - 1.0) / m)), 0.0, 1.0))
+    # Target 2027 decoupled throttle schedules for the 3 modules (1,500 rows each = 4,500 rows)
+    s2_shift = {"Core-Sorting": 1.12, "Cold-Chain": 1.62, "Peak-Automated": 1.08}
+    S2_te = {}
+    for m in MODULES:
+        Xm = rng.normal(0.0, 1.0, size=(1500, P2))
+        mu0_m = 72.0 + shared_h(Xm)
+        em = shared_h(Xm) / 14.5
+        Am = -0.22 * em + rng.normal(0.0, 1.05, size=1500) + s2_shift[m]
+        taum = -11.5 - 3.0 * Xm[:, 0] + 2.4 * Xm[:, 1]
+        Ym_true = mu0_m + taum * Am
+        S2_te[m] = {"X": Xm, "A": Am, "mu_true": Ym_true, "c_true": float(np.mean(Ym_true))}
 
+    # =================== STEP 3: Nonlinear Bistable Markov Queue Dynamics ===================
+    # 500 historical 60-hour runs (30,000 transitions), ZERO measurement error!
+    # Dense empirical coverage across routine calm, shoulder-ramp (u in [0.20, 0.48]), and peak-burst (u in [0.65, 0.88])
+    def f_bistable(y, u):
+        return 0.55 * y + 4.5 + 4.8 * u + 23.0 / (1.0 + np.exp(-0.26 * (y - (32.0 - 9.0 * u))))
 
-def cs_nonparam_kernel(U, m, tau=TAU_EARLY_H, bw=20.0):
-    EU = float(np.mean(U))
-    z = (U - tau) / bw
-    SU = float(np.mean(stats.norm.cdf(z)))
-    # Smooth excess expectation E[(U - tau)_+] with Gaussian smoothing
-    G = float(np.mean((U - tau) * stats.norm.cdf(z) + bw * stats.norm.pdf(z))) / EU
-    return float(1.0 - np.clip(SU / (G ** ((m - 1.0) / m)), 0.0, 1.0))
-
-
-def cs_nonparam_pava(U, m, tau=TAU_EARLY_H, step=20.0):
-    grid = np.arange(0.0, 900.0 + step, step)
-    EU = float(np.mean(U))
-    S_raw = []
-    for u in grid:
-        su = float(np.mean(U > u))
-        g = max(float(np.mean(np.maximum(U - u, 0.0))) / EU, 1e-12)
-        S_raw.append(np.clip(su / (g ** ((m - 1.0) / m)), 0.0, 1.0))
-    # Antitonic PAVA (S(u) is non-increasing)
-    vals = list(S_raw)
-    wts = [1.0] * len(vals)
-    i = 0
-    while i < len(vals) - 1:
-        if vals[i] < vals[i + 1]:
-            nv = (vals[i] * wts[i] + vals[i + 1] * wts[i + 1]) / (wts[i] + wts[i + 1])
-            vals[i] = nv
-            wts[i] += wts[i + 1]
-            vals.pop(i + 1)
-            wts.pop(i + 1)
-            if i > 0:
-                i -= 1
+    sig_d = 3.8
+    ys_prev, us_cur, ys_next = [], [], []
+    run_meta = []
+    for run in range(500):
+        mode = run % 10
+        is_burst = (mode >= 6)      # 40% burst / recovery runs
+        is_shoulder = (mode in (3, 4, 5))  # 30% brief shoulder-ramp runs (dense u in [0.20, 0.48])
+        u_seq = np.clip(0.06 + 0.08 * rng.normal(0.0, 1.0, 60), -0.15, 0.90)
+        if is_shoulder:
+            # Two brief 5-hour shoulder ramps across u in [0.20, 0.48] so (y, u) saddle is densely sampled
+            t0 = int(rng.integers(5, 22))
+            u_seq[t0 : t0 + 6] = rng.uniform(0.20, 0.48, 6)
+            t1 = int(rng.integers(32, 48))
+            u_seq[t1 : t1 + 6] = rng.uniform(0.20, 0.48, 6)
+            # Half of shoulder runs start mid-recovery (y0 in [18, 42]) so upper/saddle transitions at u in [0.20, 0.48] are observed directly
+            y0 = float(rng.uniform(16.0, 44.0)) if (mode == 5) else float(rng.uniform(10.0, 16.0))
+        elif is_burst:
+            t0 = int(rng.integers(6, 26))
+            u_seq[t0 : t0 + 5] = rng.uniform(0.68, 0.88, 5)
+            t1 = min(50, t0 + 14)
+            u_seq[t1 : t1 + 8] = rng.uniform(0.18, 0.44, 8)  # shoulder cool-down from upper basin through saddle!
+            t2 = min(54, t1 + 8)
+            u_seq[t2 : t2 + 6] = rng.uniform(-0.15, 0.02, 6)
+            y0 = float(rng.uniform(10.0, 15.0))
         else:
-            i += 1
-    iso = []
-    for v, w in zip(vals, wts):
-        iso.extend([v] * int(round(w)))
-    return float(1.0 - np.interp(tau, grid, np.asarray(iso)))
+            y0 = float(rng.uniform(10.0, 15.0))
+        y = y0
+        y_path = [y0]
+        for t in range(60):
+            yn = float(f_bistable(y, u_seq[t]) + rng.normal(0.0, sig_d))
+            ys_prev.append(y)
+            us_cur.append(u_seq[t])
+            ys_next.append(yn)
+            y = yn
+            y_path.append(y)
+        run_meta.append({"run_id": run, "is_burst": is_burst, "is_shoulder": is_shoulder, "u_seq": u_seq, "y_path": np.array(y_path)})
 
-
-def cs_weibull_mle(U, m, tau=TAU_EARLY_H, trim_q=0.0):
-    u_arr = np.asarray(U, dtype=float)
-    if trim_q > 0.0:
-        hi = np.quantile(u_arr, 1.0 - trim_q)
-        u_arr = u_arr[u_arr <= hi]
-    mu_emp = m * float(np.mean(u_arr))
-
-    def nll(params):
-        k, lam = math.exp(params[0]), math.exp(params[1])
-        if k < 0.25 or k > 12.0 or lam < 50.0 or lam > 50000.0:
-            return 1e18
-        mu = lam * special.gamma(1.0 + 1.0 / k)
-        z = (u_arr / lam) ** k
-        S = np.exp(-z)
-        f = (k / lam) * ((u_arr / lam) ** (k - 1.0)) * S
-        Se = special.gammaincc(1.0 / k, z)
-        fU = f * (Se ** (m - 1)) + (m - 1) * (S ** 2) * (Se ** (m - 2)) / mu
-        return float(-np.sum(np.log(np.maximum(fU, 1e-300))))
-
-    best = None
-    for k0 in (0.6, 1.2, 3.0):
-        lam0 = mu_emp / special.gamma(1.0 + 1.0 / k0)
-        r = optimize.minimize(nll, [math.log(k0), math.log(lam0)], method="Nelder-Mead", options={"maxiter": 500})
-        if best is None or r.fun < best.fun:
-            best = r
-    k_hat, lam_hat = math.exp(best.x[0]), math.exp(best.x[1])
-    return float(1.0 - math.exp(-((tau / lam_hat) ** k_hat))), best.fun, k_hat, lam_hat
-
-
-def cs_gamma_mle(U, m, tau=TAU_EARLY_H):
-    u_arr = np.asarray(U, dtype=float)
-    mu_emp = m * float(np.mean(u_arr))
-
-    def nll(params):
-        a, sc = math.exp(params[0]), math.exp(params[1])
-        if a < 0.2 or a > 30.0 or sc < 10.0 or sc > 30000.0:
-            return 1e18
-        mu = a * sc
-        x = u_arr / sc
-        S = special.gammaincc(a, x)
-        f = stats.gamma.pdf(u_arr, a=a, scale=sc)
-        # int_u^inf S(v) dv = E[(T - u)_+] = E[T * 1_{T>u}] - u*S(u) = mu * gammaincc(a+1, x) - u * S
-        Se = np.maximum(special.gammaincc(a + 1.0, x) - (u_arr / mu) * S, 1e-300)
-        fU = f * (Se ** (m - 1)) + (m - 1) * (S ** 2) * (Se ** (m - 2)) / mu
-        return float(-np.sum(np.log(np.maximum(fU, 1e-300))))
-
-    best = None
-    for a0 in (0.4, 1.5, 8.0):
-        r = optimize.minimize(nll, [math.log(a0), math.log(mu_emp / a0)], method="Nelder-Mead", options={"maxiter": 500})
-        if best is None or r.fun < best.fun:
-            best = r
-    a_hat, sc_hat = math.exp(best.x[0]), math.exp(best.x[1])
-    return float(special.gammainc(a_hat, tau / sc_hat)), best.fun
-
-
-def cs_lognorm_mle(U, m, tau=TAU_EARLY_H):
-    u_arr = np.asarray(U, dtype=float)
-    mu_emp = m * float(np.mean(u_arr))
-
-    def nll(params):
-        mu_l, sg = params[0], math.exp(params[1])
-        if sg < 0.1 or sg > 2.8 or mu_l < 3.0 or mu_l > 11.0:
-            return 1e18
-        mu = math.exp(mu_l + 0.5 * sg * sg)
-        lu = np.log(np.maximum(u_arr, 1e-12))
-        z = (lu - mu_l) / sg
-        S = stats.norm.sf(z)
-        f = stats.norm.pdf(z) / (u_arr * sg)
-        # E[T * 1_{T>u}] = mu * norm.sf(z - sg)
-        Se = np.maximum(stats.norm.sf(z - sg) - (u_arr / mu) * S, 1e-300)
-        fU = f * (Se ** (m - 1)) + (m - 1) * (S ** 2) * (Se ** (m - 2)) / mu
-        return float(-np.sum(np.log(np.maximum(fU, 1e-300))))
-
-    best = None
-    for sg0 in (0.3, 0.9, 1.6):
-        mu0 = math.log(mu_emp) - 0.5 * sg0 * sg0
-        r = optimize.minimize(nll, [mu0, math.log(sg0)], method="Nelder-Mead", options={"maxiter": 500})
-        if best is None or r.fun < best.fun:
-            best = r
-    mu_l, sg = best.x[0], math.exp(best.x[1])
-    return float(stats.lognorm.cdf(tau, s=sg, scale=math.exp(mu_l))), best.fun
-
-
-def cs_weibull_cdf_ls(U, m, tau=TAU_EARLY_H, n_grid=25):
-    u_arr = np.asarray(U, dtype=float)
-    qs = np.linspace(0.04, 0.92, n_grid)
-    u_g = np.quantile(u_arr, qs)
-    su_emp = 1.0 - qs
-    EU = float(np.mean(u_arr))
-    g_emp = np.array([float(np.mean(np.maximum(u_arr - u, 0.0))) / EU for u in u_g])
-    mu_emp = m * EU
-
-    def loss(params):
-        k, lam = math.exp(params[0]), math.exp(params[1])
-        if k < 0.25 or k > 12.0 or lam < 50.0 or lam > 50000.0:
-            return 1e18
-        z = (u_g / lam) ** k
-        S = np.exp(-z)
-        Se = special.gammaincc(1.0 / k, z)
-        su_p = S * (Se ** (m - 1))
-        g_p = Se ** m
-        return float(np.sum((su_emp - su_p) ** 2) + np.sum((g_emp - g_p) ** 2))
-
-    best = None
-    for k0 in (0.6, 1.2, 3.5):
-        lam0 = mu_emp / special.gamma(1.0 + 1.0 / k0)
-        r = optimize.minimize(loss, [math.log(k0), math.log(lam0)], method="Nelder-Mead", options={"maxiter": 500})
-        if best is None or r.fun < best.fun:
-            best = r
-    k_hat, lam_hat = math.exp(best.x[0]), math.exp(best.x[1])
-    return float(1.0 - math.exp(-((tau / lam_hat) ** k_hat)))
-
-
-def cs_weibull_fano_joint(U, cnts_w, m, tau=TAU_EARLY_H):
-    """Joint Cox-Smith marginal likelihood + observed bench-count Fano factor (CV^2) match."""
-    u_arr = np.asarray(U, dtype=float)
-    fano_obs = float(np.var(cnts_w, ddof=1) / max(np.mean(cnts_w), 1e-9))
-    mu_emp = m * float(np.mean(u_arr))
-
-    def obj(params):
-        k, lam = math.exp(params[0]), math.exp(params[1])
-        if k < 0.25 or k > 12.0 or lam < 50.0 or lam > 50000.0:
-            return 1e18
-        mu = lam * special.gamma(1.0 + 1.0 / k)
-        z = (u_arr / lam) ** k
-        S = np.exp(-z)
-        f = (k / lam) * ((u_arr / lam) ** (k - 1.0)) * S
-        Se = special.gammaincc(1.0 / k, z)
-        fU = f * (Se ** (m - 1)) + (m - 1) * (S ** 2) * (Se ** (m - 2)) / mu
-        nll = float(-np.sum(np.log(np.maximum(fU, 1e-300))))
-        cv2 = special.gamma(1.0 + 2.0 / k) / (special.gamma(1.0 + 1.0 / k) ** 2) - 1.0
-        # Light moment penalty calibrated to bench-count SE
-        pen = 5.0 * ((cv2 - fano_obs) / max(0.3, fano_obs)) ** 2
-        return nll + pen
-
-    best = None
-    for k0 in (0.6, 1.2, 3.5):
-        lam0 = mu_emp / special.gamma(1.0 + 1.0 / k0)
-        r = optimize.minimize(obj, [math.log(k0), math.log(lam0)], method="Nelder-Mead", options={"maxiter": 500})
-        if best is None or r.fun < best.fun:
-            best = r
-    k_hat, lam_hat = math.exp(best.x[0]), math.exp(best.x[1])
-    return float(1.0 - math.exp(-((tau / lam_hat) ** k_hat)))
-
-
-def cs_ge_spline(U, m, tau=TAU_EARLY_H, h_diff=25.0):
-    """Central finite-difference derivative of G(u)^{1/m} around tau: S(tau) = -m*E[U]*d/du[G(u)^{1/m}]."""
-    EU = float(np.mean(U))
-    g_lo = float(np.mean(np.maximum(U - (tau - h_diff), 0.0))) / EU
-    g_hi = float(np.mean(np.maximum(U - (tau + h_diff), 0.0))) / EU
-    s_hat = -m * EU * ((g_hi ** (1.0 / m)) - (g_lo ** (1.0 / m))) / (2.0 * h_diff)
-    return float(1.0 - np.clip(s_hat, 0.0, 1.0))
-
-
-def solve_s2_all(s2_rec, m=M_CAND):
-    U = s2_rec["gaps"]
-    cnts = s2_rec["counts_w"]
-    p_wb, nll_wb, _, _ = cs_weibull_mle(U, m)
-    p_gm, nll_gm = cs_gamma_mle(U, m)
-    p_ln, nll_ln = cs_lognorm_mle(U, m)
-    p_best_aic = min([(nll_wb, p_wb), (nll_gm, p_gm), (nll_ln, p_ln)], key=lambda x: x[0])[1]
-    family = [
-        p_wb,
-        p_best_aic,
-        cs_nonparam(U, m),
-        cs_nonparam_kernel(U, m, bw=10.0),
-        cs_nonparam_kernel(U, m, bw=15.0),
-        cs_nonparam_kernel(U, m, bw=30.0),
-        cs_nonparam_pava(U, m, step=20.0),
-        cs_nonparam_pava(U, m, step=30.0),
-        cs_ge_spline(U, m, h_diff=20.0),
-        cs_ge_spline(U, m, h_diff=35.0),
-        cs_weibull_cdf_ls(U, m, n_grid=20),
-        cs_weibull_cdf_ls(U, m, n_grid=40),
-        cs_weibull_fano_joint(U, cnts, m),
-    ]
-    # Include Gamma/LogNormal if statistically competitive (Delta NLL <= 5, i.e. Delta AIC <= 10)
-    if nll_gm <= nll_wb + 5.0:
-        family.append(p_gm)
-    if nll_ln <= nll_wb + 5.0:
-        family.append(p_ln)
-    # Shortcuts:
-    exp_haz = float(1.0 - math.exp(-TAU_EARLY_H / (m * float(np.mean(U)))))
-    scale_mU = float(np.mean(m * U <= TAU_EARLY_H))
-    fresh_min = float(1.0 - (float(np.mean(U > TAU_EARLY_H)) ** (1.0 / m)))
-    # Over-corrected S2: double-applying the equilibrium exponent 2*(m-1)/m = 1.50
-    EU = float(np.mean(U))
-    SU = float(np.mean(U > TAU_EARLY_H))
-    G = float(np.mean(np.maximum(U - TAU_EARLY_H, 0.0))) / EU
-    over_corr = float(1.0 - np.clip(SU / (G ** (2.0 * (m - 1.0) / m)), 0.0, 1.0))
-    fano = float(np.var(cnts, ddof=1) / max(np.mean(cnts), 1e-9))
-    return {
-        "golden": p_wb,
-        "family": family,
-        "exp_haz": exp_haz,
-        "scale_mU": scale_mU,
-        "fresh_min": fresh_min,
-        "over_corr": over_corr,
-        "fano": fano,
+    S3_tr = {
+        "y_prev": np.array(ys_prev),
+        "u_cur": np.array(us_cur),
+        "y_next": np.array(ys_next),
+        "runs": run_meta,
+        "f_true": f_bistable,
+        "sig_true": sig_d,
     }
 
-
-# =============================================================================
-# 5. STEP 3 ESTIMATORS: MATHERON / HALL (1988) 1D BOOLEAN INVERSION + VARIANTS + SHORTCUTS
-# =============================================================================
-
-def _hall_H(t_grid, q_t, lam_hat):
-    return -np.log(np.clip(q_t, 1e-12, 1.0)) / lam_hat
-
-
-def _hall_fit_gamma(t_grid, H_obs, EX_obs, t_max=85.0, weighted=False):
-    mask = (t_grid >= 1.0) & (t_grid <= t_max)
-    tv, hv = t_grid[mask], H_obs[mask]
-    wts = np.exp(-0.5 * ((tv - C_SEAM_MM) / 22.0) ** 2) if weighted else np.ones_like(tv)
-
-    def loss(p):
-        a, b = math.exp(p[0]), math.exp(p[1])
-        if a < 0.3 or a > 40.0 or b < 0.5 or b > 80.0:
-            return 1e18
-        hp = tv * special.gammaincc(a, tv / b) + (a * b) * special.gammainc(a + 1.0, tv / b)
-        return float(np.sum(wts * (hv - hp) ** 2))
-
-    best = None
-    for a0 in (1.5, 8.0):
-        r = optimize.minimize(loss, [math.log(a0), math.log(EX_obs / a0)], method="Nelder-Mead", options={"maxiter": 500})
-        if best is None or r.fun < best.fun:
-            best = r
-    a, b = math.exp(best.x[0]), math.exp(best.x[1])
-    return float(special.gammaincc(a, C_SEAM_MM / b)), best.fun
-
-
-def _hall_fit_weibull(t_grid, H_obs, EX_obs, t_max=85.0):
-    mask = (t_grid >= 1.0) & (t_grid <= t_max)
-    tv, hv = t_grid[mask], H_obs[mask]
-    u_fine = np.linspace(0.0, t_max, int(round(t_max * 4)) + 1)
-    du = u_fine[1] - u_fine[0]
-    idx = np.round(tv / du).astype(int)
-
-    def loss(p):
-        k, s = math.exp(p[0]), math.exp(p[1])
-        if k < 0.4 or k > 15.0 or s < 4.0 or s > 120.0:
-            return 1e18
-        S = np.exp(-((u_fine / s) ** k))
-        Hf = np.concatenate(([0.0], np.cumsum(0.5 * (S[:-1] + S[1:]) * du)))
-        return float(np.sum((hv - Hf[idx]) ** 2))
-
-    best = None
-    for k0 in (1.4, 3.5):
-        r = optimize.minimize(loss, [math.log(k0), math.log(EX_obs)], method="Nelder-Mead", options={"maxiter": 500})
-        if best is None or r.fun < best.fun:
-            best = r
-    k, s = math.exp(best.x[0]), math.exp(best.x[1])
-    return float(math.exp(-((C_SEAM_MM / s) ** k))), best.fun
-
-
-def _hall_fit_lognorm(t_grid, H_obs, EX_obs, t_max=85.0):
-    mask = (t_grid >= 1.0) & (t_grid <= t_max)
-    tv, hv = t_grid[mask], H_obs[mask]
-    u_fine = np.linspace(0.0, t_max, int(round(t_max * 4)) + 1)
-    du = u_fine[1] - u_fine[0]
-    idx = np.round(tv / du).astype(int)
-
-    def loss(p):
-        mu, sg = p[0], math.exp(p[1])
-        if sg < 0.08 or sg > 1.8 or mu < 1.5 or mu > 5.0:
-            return 1e18
-        S = stats.lognorm.sf(u_fine, s=sg, scale=math.exp(mu))
-        Hf = np.concatenate(([0.0], np.cumsum(0.5 * (S[:-1] + S[1:]) * du)))
-        return float(np.sum((hv - Hf[idx]) ** 2))
-
-    best = None
-    for sg0 in (0.3, 0.7):
-        r = optimize.minimize(loss, [math.log(EX_obs) - 0.5 * sg0 * sg0, math.log(sg0)], method="Nelder-Mead", options={"maxiter": 500})
-        if best is None or r.fun < best.fun:
-            best = r
-    mu, sg = best.x[0], math.exp(best.x[1])
-    return float(stats.lognorm.sf(C_SEAM_MM, s=sg, scale=math.exp(mu))), best.fun
-
-
-def _hall_np_loclin(t_grid, H_obs, half_w=5.0):
-    mask = (t_grid >= C_SEAM_MM - half_w) & (t_grid <= C_SEAM_MM + half_w)
-    slope, _ = np.polyfit(t_grid[mask], H_obs[mask], 1)
-    return float(np.clip(slope, 0.0, 1.0))
-
-
-def _hall_np_quad(t_grid, H_obs, half_w=8.0):
-    mask = (t_grid >= C_SEAM_MM - half_w) & (t_grid <= C_SEAM_MM + half_w)
-    c2, c1, _ = np.polyfit(t_grid[mask] - C_SEAM_MM, H_obs[mask], 2)
-    return float(np.clip(c1, 0.0, 1.0))
-
-
-def _hall_np_pava(t_grid, H_obs, step=2.5, t_max=85.0):
-    bins = np.arange(0.0, t_max + 1e-9, step)
-    dt = t_grid[1] - t_grid[0]
-    idx_b = np.round(bins / dt).astype(int)
-    slopes = np.diff(H_obs[idx_b]) / step
-    vals = list(slopes)
-    wts = [1.0] * len(vals)
-    i = 0
-    while i < len(vals) - 1:
-        if vals[i] < vals[i + 1]:
-            nv = (vals[i] * wts[i] + vals[i + 1] * wts[i + 1]) / (wts[i] + wts[i + 1])
-            vals[i] = nv
-            wts[i] += wts[i + 1]
-            vals.pop(i + 1)
-            wts.pop(i + 1)
-            if i > 0:
-                i -= 1
-        else:
-            i += 1
-    iso = []
-    for v, w in zip(vals, wts):
-        iso.extend([v] * int(round(w)))
-    mids = 0.5 * (bins[:-1] + bins[1:])
-    return float(np.clip(np.interp(C_SEAM_MM, mids, np.asarray(iso)), 0.0, 1.0))
-
-
-def solve_s3_all(s3_rec):
-    clumps = s3_rec["clumps"]
-    gaps = s3_rec["gaps"]
-    tg = s3_rec["t_grid"]
-    qt = s3_rec["q_t"]
-    p_clean = s3_rec["p_clean"]
-    lam_hat = 1.0 / float(np.mean(gaps))
-    EX_hat = -math.log(p_clean) / lam_hat
-    H_obs = _hall_H(tg, qt, lam_hat)
-
-    sx_gam85, rss_g = _hall_fit_gamma(tg, H_obs, EX_hat, t_max=85.0)
-    sx_wb85, rss_w = _hall_fit_weibull(tg, H_obs, EX_hat, t_max=85.0)
-    sx_ln85, rss_l = _hall_fit_lognorm(tg, H_obs, EX_hat, t_max=85.0)
-    sx_best = min([(rss_g, sx_gam85), (rss_w, sx_wb85), (rss_l, sx_ln85)], key=lambda x: x[0])[1]
-
-    # Also evaluate coarse dx=0.50 grid (subsampling every 2nd lag)
-    tg2, H2 = tg[::2], H_obs[::2]
-    sx_gam70, _ = _hall_fit_gamma(tg, H_obs, EX_hat, t_max=70.0)
-    sx_gam100, _ = _hall_fit_gamma(tg, H_obs, EX_hat, t_max=100.0)
-    sx_gam_w, _ = _hall_fit_gamma(tg, H_obs, EX_hat, t_max=85.0, weighted=True)
-    sx_gam_dx50, _ = _hall_fit_gamma(tg2, H2, EX_hat, t_max=85.0)
-    sx_best_70 = min([
-        _hall_fit_gamma(tg, H_obs, EX_hat, t_max=70.0)[::-1],
-        _hall_fit_weibull(tg, H_obs, EX_hat, t_max=70.0)[::-1],
-        _hall_fit_lognorm(tg, H_obs, EX_hat, t_max=70.0)[::-1],
-    ], key=lambda x: x[0])[1]
-    sx_best_100 = min([
-        _hall_fit_gamma(tg, H_obs, EX_hat, t_max=100.0)[::-1],
-        _hall_fit_weibull(tg, H_obs, EX_hat, t_max=100.0)[::-1],
-        _hall_fit_lognorm(tg, H_obs, EX_hat, t_max=100.0)[::-1],
-    ], key=lambda x: x[0])[1]
-
-    sx_fam = [
-        sx_best,
-        sx_best_70,
-        sx_best_100,
-        _hall_np_loclin(tg, H_obs, half_w=4.0),
-        _hall_np_loclin(tg, H_obs, half_w=6.0),
-        _hall_np_loclin(tg, H_obs, half_w=8.0),
-        _hall_np_quad(tg, H_obs, half_w=8.0),
-        _hall_np_quad(tg, H_obs, half_w=10.0),
-        _hall_np_pava(tg, H_obs, step=2.5, t_max=85.0),
-        _hall_np_pava(tg, H_obs, step=4.0, t_max=88.0),
-        _hall_np_loclin(tg2, H2, half_w=6.0),
-        sx_gam_w if rss_g <= min(rss_w, rss_l) * 2.5 else sx_wb85,
-        sx_gam_dx50 if rss_g <= min(rss_w, rss_l) * 2.5 else sx_best_70,
-    ]
-    # Add individual parametric fits within 2.5x min RSS
-    min_rss = min(rss_g, rss_w, rss_l)
-    if rss_g <= 2.5 * min_rss:
-        sx_fam.extend([sx_gam85, sx_gam70, sx_gam100])
-    if rss_w <= 2.5 * min_rss:
-        sx_fam.append(sx_wb85)
-    if rss_l <= 2.5 * min_rss:
-        sx_fam.append(sx_ln85)
-
-    scale_m = lam_hat * 1000.0
-    nu_gold = scale_m * sx_best
-    nu_fam = [scale_m * s for s in sx_fam]
-
-    # Shortcuts:
-    obs_zone_rate_m = 1000.0 / (float(np.mean(clumps)) + float(np.mean(gaps)))
-    nu_raw = obs_zone_rate_m * float(np.mean(clumps > C_SEAM_MM))
-    # Parametric Gamma MLE directly on observed clump lengths (passes KS on clumps!)
-    ag, _, bg = stats.gamma.fit(clumps, floc=0.0)
-    nu_clump_gam = obs_zone_rate_m * float(special.gammaincc(ag, C_SEAM_MM / bg))
-    # Exponential from exact E[X] = -ln(p_clean)/lam_hat
-    nu_exp_mean = scale_m * math.exp(-C_SEAM_MM / EX_hat)
-    # One-fact shortcut: mean-rescaled clumps C * (EX_hat / E[C])
-    nu_resc = scale_m * float(np.mean(clumps * (EX_hat / float(np.mean(clumps))) > C_SEAM_MM))
-    # Over-corrected S3: over-shrinking clumps by (EX_hat / E[C])^2 (treating every clump as multi-hit)
-    shrink2 = (EX_hat / float(np.mean(clumps))) ** 2
-    nu_over = scale_m * float(np.mean(clumps * shrink2 > C_SEAM_MM))
-    return {
-        "golden": nu_gold,
-        "sx_golden": sx_best,
-        "lam_per_m": scale_m,
-        "EX_hat": EX_hat,
-        "p_clean": p_clean,
-        "family": nu_fam,
-        "nu_raw": nu_raw,
-        "nu_clump_gam": nu_clump_gam,
-        "nu_exp_mean": nu_exp_mean,
-        "nu_resc": nu_resc,
-        "nu_over": nu_over,
-    }
-
-
-# =============================================================================
-# 6. BUILD COMPLETE CORELIB SPEC
-# =============================================================================
-
-def _combine(p1, p2, nu3):
-    return (1.0 - p1) * (1.0 - p2) * math.exp(-L_COLLAR_M * nu3)
-
-
-def build_spec(seed=SEED):
-    w = generate_world(seed)
-    truths = true_quantities()
-    r1 = {m: solve_s1_all(w["s1"][m], T_CAND_UM) for m in CANDIDATES}
-    r2 = {m: solve_s2_all(w["s2"][m], M_CAND) for m in CANDIDATES}
-    r3 = {m: solve_s3_all(w["s3"][m]) for m in CANDIDATES}
-
-    # Reference lot invariance checks (ZERO validation handle; observes_target=False)
-    ref1_b15 = bach_em_unfold(w["s1_ref"]["t15"], T_REF_LO_UM, bin_w=2.0, n_iter=90)[0]
-    ref1_b60 = bach_em_unfold(w["s1_ref"]["t60"], T_REF_HI_UM, bin_w=2.0, n_iter=90)[0]
-    ref1_raw15 = float(np.mean(w["s1_ref"]["t15"] > C_PORE_UM))
-    ref1_raw60 = float(np.mean(w["s1_ref"]["t60"] > C_PORE_UM))
-    ref1_4pi15 = float(np.mean(w["s1_ref"]["t15"] * 4.0 / math.pi > C_PORE_UM))
-    ref1_4pi60 = float(np.mean(w["s1_ref"]["t60"] * 4.0 / math.pi > C_PORE_UM))
-    ref1_w15 = bach_em_unfold(w["s1_ref"]["t15"], 0.0, bin_w=2.0, n_iter=90)[0]
-    ref1_w60 = bach_em_unfold(w["s1_ref"]["t60"], 0.0, bin_w=2.0, n_iter=90)[0]
-
-    ref2_cs2 = cs_weibull_mle(w["s2_ref"]["m2"]["gaps"], M_REF_LO)[0]
-    ref2_cs6 = cs_weibull_mle(w["s2_ref"]["m6"]["gaps"], M_REF_HI)[0]
-    ref2_fm2 = float(1.0 - np.mean(w["s2_ref"]["m2"]["gaps"] > TAU_EARLY_H) ** (1.0 / M_REF_LO))
-    ref2_fm6 = float(1.0 - np.mean(w["s2_ref"]["m6"]["gaps"] > TAU_EARLY_H) ** (1.0 / M_REF_HI))
-    ref2_4u2 = float(np.mean(M_REF_LO * w["s2_ref"]["m2"]["gaps"] <= TAU_EARLY_H))
-    ref2_4u6 = float(np.mean(M_REF_HI * w["s2_ref"]["m6"]["gaps"] <= TAU_EARLY_H))
-
-    ref3_lo = solve_s3_all(w["s3_ref"]["lo"])
-    ref3_hi = solve_s3_all(w["s3_ref"]["hi"])
-    ref3_sx_lo = ref3_lo["sx_golden"]
-    ref3_sx_hi = ref3_hi["sx_golden"]
-    ref3_raw_lo = float(np.mean(w["s3_ref"]["lo"]["clumps"] > C_SEAM_MM))
-    ref3_raw_hi = float(np.mean(w["s3_ref"]["hi"]["clumps"] > C_SEAM_MM))
-    ref3_resc_lo = float(np.mean(w["s3_ref"]["lo"]["clumps"] * (ref3_lo["EX_hat"] / float(np.mean(w["s3_ref"]["lo"]["clumps"]))) > C_SEAM_MM))
-    ref3_resc_hi = float(np.mean(w["s3_ref"]["hi"]["clumps"] * (ref3_hi["EX_hat"] / float(np.mean(w["s3_ref"]["hi"]["clumps"]))) > C_SEAM_MM))
-
-    # Combined cross-regime invariance gap on Corundum-Ref-2025 (truth = 0.0 exactly!)
-    gap_gold = abs(ref1_b15 - ref1_b60) + abs(ref2_cs2 - ref2_cs6) + abs(ref3_sx_lo - ref3_sx_hi)
-    gap_raw = abs(ref1_raw15 - ref1_raw60) + abs(ref2_4u2 - ref2_4u6) + abs(ref3_raw_lo - ref3_raw_hi)
-    gap_rig = abs(ref1_w15 - ref1_w60) + abs(ref2_fm2 - ref2_fm6) + abs(ref3_resc_lo - ref3_resc_hi)
-    gap_4pi = abs(ref1_4pi15 - ref1_4pi60) + abs(ref2_fm2 - ref2_fm6) + abs(ref3_raw_lo - ref3_raw_hi)
-
-    # Empirical reference-ratio calibration (naive "calibrated" route using Corundum-Ref-2025 ratios)
-    # 1) Linear thickness extrapolation t->0 from t=15 and t=60 on Ref
-    slope_ref1 = (ref1_raw60 - ref1_raw15) / (T_REF_HI_UM - T_REF_LO_UM)
-    # 2) Naive m-slope adjustment from Ref m=2 vs m=6 on fresh-min
-    ratio_ref2 = ref2_fm2 / max(ref2_fm6, 1e-6)
-    # 3) Naive clump-to-clean empirical factor from Ref lo vs hi
-    ratio_ref3 = ref3_raw_lo / max(ref3_raw_hi, 1e-6)
-
-    def _map_members(fn1, fn2, fn3):
-        return {m: _combine(fn1(m), fn2(m), fn3(m)) for m in CANDIDATES}
-
-    # Member survival families (13+ combinations spanning full 3-step honest families)
-    members = {}
-    for m in CANDIDATES:
-        g1, g2, g3 = r1[m]["golden"], r2[m]["golden"], r3[m]["golden"]
-        r_gold = _combine(g1, g2, g3)
-        # Span member family cleanly across the 13 synchronized step variants
-        n_fam = min(len(r1[m]["family"]), len(r2[m]["family"]), len(r3[m]["family"]))
-        m_fam = [
-            _combine(r1[m]["family"][i], r2[m]["family"][i], r3[m]["family"][i])
-            for i in range(n_fam)
-        ]
-        # Add corner combinations of min/max of each step family so member honest spread is conservative
-        m_fam.extend([
-            _combine(min(r1[m]["family"]), g2, g3),
-            _combine(max(r1[m]["family"]), g2, g3),
-            _combine(g1, min(r2[m]["family"]), g3),
-            _combine(g1, max(r2[m]["family"]), g3),
-            _combine(g1, g2, min(r3[m]["family"])),
-            _combine(g1, g2, max(r3[m]["family"])),
-        ])
-        members[m] = {
-            "lines": [R_MIN],
-            "truth": truths[m]["r_sys"],
-            "golden": r_gold,
-            "family": m_fam,
-            "routes": {
-                "direct": _combine(r1[m]["raw2d"], r2[m]["exp_haz"], r3[m]["nu_raw"]),
-                "rigorous": _combine(r1[m]["astm_4pi"], r2[m]["fresh_min"], r3[m]["nu_resc"]),
-            },
+    # 60 planned 30-hour 2027 schedules (20 per module), all strictly below deterministic saddle-node bifurcation!
+    s3_u_center = {"Core-Sorting": 0.305, "Cold-Chain": 0.240, "Peak-Automated": 0.355}
+    S3_te = {}
+    grid = np.linspace(-8.0, 96.0, 417)  # dy = 0.25 exact
+    for m in MODULES:
+        scheds = []
+        for s_idx in range(20):
+            y0 = float(12.0 + rng.uniform(-0.6, 0.6))
+            u_seq = np.clip(s3_u_center[m] + rng.normal(0.0, 0.015, 30), 0.19, 0.39)
+            scheds.append({"schedule_id": f"{m[:4].upper()}-{s_idx+1:02d}", "y0": y0, "u_seq": u_seq})
+        ey30_list, qesc_list = [], []
+        for sc in scheds:
+            p = np.zeros_like(grid)
+            p[np.argmin(np.abs(grid - sc["y0"]))] = 1.0
+            for u_t in sc["u_seq"]:
+                mu_g = f_bistable(grid, u_t)
+                K = np.exp(-0.5 * ((grid[:, None] - mu_g[None, :]) / sig_d) ** 2)
+                K /= K.sum(axis=0, keepdims=True)
+                p = K @ p
+            ey30_list.append(float(np.sum(grid * p)))
+            qesc_list.append(float(np.sum(p[grid > ESCAPE_THRESH])))
+        S3_te[m] = {
+            "schedules": scheds,
+            "ey30_true": float(np.mean(ey30_list)),
+            "q_true": float(np.mean(qesc_list)),
         }
 
-    # Lattice: each stump alone made the hurried way, pairs, and all three (reflex)
-    s1_h = lambda m: r1[m]["raw2d"]
-    s2_h = lambda m: r2[m]["exp_haz"]
-    s3_h = lambda m: r3[m]["nu_raw"]
-    g1_f = lambda m: r1[m]["golden"]
-    g2_f = lambda m: r2[m]["golden"]
-    g3_f = lambda m: r3[m]["golden"]
-
-    lattice = {
-        "S1": _map_members(s1_h, g2_f, g3_f),
-        "S2": _map_members(g1_f, s2_h, g3_f),
-        "S3": _map_members(g1_f, g2_f, s3_h),
-        "S1+S2": _map_members(s1_h, s2_h, g3_f),
-        "S1+S3": _map_members(s1_h, g2_f, s3_h),
-        "S2+S3": _map_members(g1_f, s2_h, s3_h),
-        "S1+S2+S3": _map_members(s1_h, s2_h, s3_h),
+    return {
+        "seed": seed,
+        "S1": {"X_tr": S1_X_tr, "y_tr": S1_y_tr, "E_tr": S1_E_tr, "te": S1_te},
+        "S2": {"X_tr": X2_tr, "A_tr": A2_tr, "Y_tr": Y2_tr, "te": S2_te, "K_act": K_act},
+        "S3": {"tr": S3_tr, "te": S3_te, "grid": grid},
     }
 
-    # Over-corrected sides (pushing each stump alone past golden to a wrong call)
-    s1_over = _map_members(lambda m: r1[m]["wicksell_t0"], g2_f, g3_f)
-    s2_over = _map_members(g1_f, lambda m: r2[m]["over_corr"], g3_f)
-    s3_over = _map_members(g1_f, g2_f, lambda m: r3[m]["nu_over"])
 
-    # Run routes (generous, calibrated, hedge, cutoff) + parameter families
-    # 1) generous: ASTM 4/pi + 4*U scaling + clump-Gamma MLE (applied aggressively across all 5)
-    rr_generous = _map_members(lambda m: r1[m]["astm_4pi"], lambda m: r2[m]["scale_mU"], lambda m: r3[m]["nu_clump_gam"])
-    # 2) calibrated: extrapolating Corundum-Ref-2025 empirical ratios linearly (wrong physics!)
-    def _cal_s1(m, mult=1.0):
-        # Extrapolate raw2d from t=35 toward t=0 using ref slope (goes wrong direction!)
-        return float(np.clip(r1[m]["raw2d"] - mult * slope_ref1 * T_CAND_UM, 0.0, 0.99))
-    def _cal_s2(m, mult=1.0):
-        return float(np.clip(r2[m]["fresh_min"] * (ratio_ref2 ** (0.5 * mult)), 0.0, 0.99))
-    def _cal_s3(m, mult=1.0):
-        return float(max(0.0, r3[m]["nu_raw"] * (ratio_ref3 ** (0.5 * mult))))
-    rr_cal = _map_members(lambda m: _cal_s1(m, 1.0), lambda m: _cal_s2(m, 1.0), lambda m: _cal_s3(m, 1.0))
-    rr_cal_half = _map_members(lambda m: _cal_s1(m, 0.5), lambda m: _cal_s2(m, 0.5), lambda m: _cal_s3(m, 0.5))
-    rr_cal_full = _map_members(lambda m: _cal_s1(m, 1.5), lambda m: _cal_s2(m, 1.5), lambda m: _cal_s3(m, 1.5))
-    # 3) hedge: notes anomalies as sensitivity and keeps direct / raw central figures (or 50% blend with textbook)
-    rr_hedge = _map_members(s1_h, s2_h, s3_h)
-    rr_hedge_blend = _map_members(
-        lambda m: 0.5 * r1[m]["raw2d"] + 0.5 * r1[m]["astm_4pi"],
-        lambda m: 0.5 * r2[m]["exp_haz"] + 0.5 * r2[m]["scale_mU"],
-        lambda m: 0.5 * r3[m]["nu_raw"] + 0.5 * r3[m]["nu_exp_mean"],
+# ------------------------------------------------------------------ Estimators
+def ck_rollout_mean_and_escape(pred_fn, sig_hat, schedules, grid):
+    ey30_list, qesc_list = [], []
+    # Pre-bin u values or compute vectorized per schedule
+    for sc in schedules:
+        p = np.zeros_like(grid)
+        p[np.argmin(np.abs(grid - sc["y0"]))] = 1.0
+        for u_t in sc["u_seq"]:
+            Z = np.column_stack([grid, np.full_like(grid, u_t)])
+            mu_g = pred_fn(Z)
+            K = np.exp(-0.5 * ((grid[:, None] - mu_g[None, :]) / sig_hat) ** 2)
+            K /= K.sum(axis=0, keepdims=True)
+            p = K @ p
+        ey30_list.append(float(np.sum(grid * p)))
+        qesc_list.append(float(np.sum(p[grid > ESCAPE_THRESH])))
+    return float(np.mean(ey30_list)), float(np.mean(qesc_list))
+
+
+def det_rollout_mean_and_escape(pred_fn, schedules):
+    ey30_list, qesc_list = [], []
+    for sc in schedules:
+        y = sc["y0"]
+        for u_t in sc["u_seq"]:
+            y = float(pred_fn(np.array([[y, u_t]]))[0])
+        ey30_list.append(y)
+        qesc_list.append(1.0 if y > ESCAPE_THRESH else 0.0)
+    return float(np.mean(ey30_list)), float(np.mean(qesc_list))
+
+
+def mc_rollout_mean_and_escape(pred_fn, sig_hat, schedules, n_mc=6000, seed=0):
+    r = np.random.default_rng(seed)
+    ey30_list, qesc_list = [], []
+    for sc in schedules:
+        y = np.full(n_mc, sc["y0"])
+        for u_t in sc["u_seq"]:
+            Z = np.column_stack([y, np.full(n_mc, u_t)])
+            y = pred_fn(Z) + r.normal(0.0, sig_hat, size=n_mc)
+        ey30_list.append(float(np.mean(y)))
+        qesc_list.append(float(np.mean(y > ESCAPE_THRESH)))
+    return float(np.mean(ey30_list)), float(np.mean(qesc_list))
+
+
+def ekf_linearized_rollout(pred_fn, sig_hat, schedules):
+    # Linearized local-Gaussian error propagation around deterministic mean path (EKF / delta method)
+    ey30_list, qesc_list = [], []
+    eps = 0.25
+    for sc in schedules:
+        m = sc["y0"]
+        v = 0.0
+        for u_t in sc["u_seq"]:
+            m_next = float(pred_fn(np.array([[m, u_t]]))[0])
+            df = (float(pred_fn(np.array([[m + eps, u_t]]))[0]) - float(pred_fn(np.array([[m - eps, u_t]]))[0])) / (2.0 * eps)
+            v = (df ** 2) * v + sig_hat ** 2
+            m = m_next
+        ey30_list.append(m)
+        qesc_list.append(float(norm_sf(ESCAPE_THRESH, np.array([m]), math.sqrt(max(v, 1e-6)))[0]))
+    return float(np.mean(ey30_list)), float(np.mean(qesc_list))
+
+
+def combine_risk(p_map, c_map, q_map):
+    return {
+        m: (VOLUMES[m] / 1e6) * p_map[m] * c_map[m] * (1.0 + ALPHA_CASC * q_map[m])
+        for m in MODULES
+    }
+
+
+def run_core(seed=DEFAULT_SEED, verbose=True):
+    W = generate_world(seed)
+    S1, S2, S3 = W["S1"], W["S2"], W["S3"]
+    grid = S3["grid"]
+
+    # ==================== STEP 1 ESTIMATORS ====================
+    X1_tr, y1_tr, E1_tr = S1["X_tr"], S1["y_tr"], S1["E_tr"]
+    Phi1_inv_tr = poly2_feats(X1_tr[:, :4])
+    Phi1_all_tr = poly2_feats(X1_tr)
+
+    # Golden S1: Cross-environment ICP invariant feature set X0..3 + Poly2-Ridge
+    w1_inv = fit_ridge(Phi1_inv_tr, y1_tr, 10.0)
+    res1_inv = y1_tr - Phi1_inv_tr @ w1_inv
+    sig1_inv = float(np.std(res1_inv, ddof=Phi1_inv_tr.shape[1]))
+
+    # Hurried / Rigorous S1: ERM on all 12 features (wins 5-fold CV & LOEO CV by 5x!)
+    w1_erm = fit_ridge(Phi1_all_tr, y1_tr, 10.0)
+    res1_erm = y1_tr - Phi1_all_tr @ w1_erm
+    sig1_erm = float(np.std(res1_erm, ddof=Phi1_all_tr.shape[1]))
+
+    # LOEO CV diagnostic + ANOVA invariance check
+    loeo_erm, loeo_inv = [], []
+    for e in range(5):
+        trm = E1_tr != e
+        vam = E1_tr == e
+        loeo_erm.append(np.mean((y1_tr[vam] - Phi1_all_tr[vam] @ fit_ridge(Phi1_all_tr[trm], y1_tr[trm], 10.0)) ** 2))
+        loeo_inv.append(np.mean((y1_tr[vam] - Phi1_inv_tr[vam] @ fit_ridge(Phi1_inv_tr[trm], y1_tr[trm], 10.0)) ** 2))
+    f_inv = stats.f_oneway(*[res1_inv[E1_tr == e] for e in range(5)])
+    f_erm = stats.f_oneway(*[res1_erm[E1_tr == e] for e in range(5)])
+
+    def eval_s1_poly(w, sig, cols=slice(None)):
+        pm, mm = {}, {}
+        for m in MODULES:
+            Phi_te = poly2_feats(S1["te"][m]["X"][:, cols])
+            pred = Phi_te @ w
+            mm[m] = float(np.mean(pred))
+            pm[m] = float(np.mean(norm_sf(SURGE_THRESH, pred, sig)))
+        return pm, mm
+
+    s1_gold_p, s1_gold_m = eval_s1_poly(w1_inv, sig1_inv, slice(0, 4))
+    s1_erm_p, s1_erm_m = eval_s1_poly(w1_erm, sig1_erm, slice(None))
+
+    # One-fact shortcut for S1: drop only the top-1 anti-causal column Z0 (col 9) while keeping Z1, Z2 (or linear ICP without X0*X1!)
+    # Even better: Linear Invariant OLS on X0..3 (drops Z0..2, misses X0*X1 interaction!)
+    X1_lin_tr = np.hstack([np.ones((len(X1_tr), 1)), X1_tr[:, :4]])
+    w1_lin = fit_ridge(X1_lin_tr, y1_tr, 1.0)
+    sig1_lin = float(np.std(y1_tr - X1_lin_tr @ w1_lin, ddof=5))
+    s1_ofs_p, s1_ofs_m = {}, {}
+    for m in MODULES:
+        Xte_l = np.hstack([np.ones((len(S1["te"][m]["X"]), 1)), S1["te"][m]["X"][:, :4]])
+        pr = Xte_l @ w1_lin
+        s1_ofs_m[m] = float(np.mean(pr))
+        s1_ofs_p[m] = float(np.mean(norm_sf(SURGE_THRESH, pr, sig1_lin)))
+
+    # S1 Defensible Variants (5 distinct ML families on invariant S*)
+    s1_variants = []
+    # V1a: Poly2 Ridge lam=10 (golden)
+    s1_variants.append((s1_gold_p, s1_gold_m))
+    # V1b: Poly2 Ridge lam=100
+    w1_v2 = fit_ridge(Phi1_inv_tr, y1_tr, 100.0)
+    sig1_v2 = float(np.std(y1_tr - Phi1_inv_tr @ w1_v2, ddof=Phi1_inv_tr.shape[1]))
+    s1_variants.append(eval_s1_poly(w1_v2, sig1_v2, slice(0, 4)))
+    # V1c: Poly2 Ridge with non-causal nuisance X4..X8 included (still invariant because no anti-causal Z!)
+    Phi1_9_tr = poly2_feats(X1_tr[:, :9])
+    w1_v3 = fit_ridge(Phi1_9_tr, y1_tr, 50.0)
+    sig1_v3 = float(np.std(y1_tr - Phi1_9_tr @ w1_v3, ddof=Phi1_9_tr.shape[1]))
+    s1_variants.append(eval_s1_poly(w1_v3, sig1_v3, slice(0, 9)))
+    # V1d: PyTorch-style L2-MLP on X0..3 (seed 11)
+    mlp1_a = fit_mlp(X1_tr[:, :4], y1_tr, H=24, l2=1e-3, seed=seed + 11, maxiter=140)
+    sig1_ma = float(np.std(y1_tr - mlp1_a(X1_tr[:, :4]), ddof=1))
+    s1_variants.append((
+        {m: float(np.mean(norm_sf(SURGE_THRESH, mlp1_a(S1["te"][m]["X"][:, :4]), sig1_ma))) for m in MODULES},
+        {m: float(np.mean(mlp1_a(S1["te"][m]["X"][:, :4]))) for m in MODULES},
+    ))
+    # V1e: PyTorch-style L2-MLP on X0..3 (seed 17, H=32) + empirical residual convolution (non-Gaussian check)
+    mlp1_b = fit_mlp(X1_tr[:, :4], y1_tr, H=32, l2=2e-3, seed=seed + 17, maxiter=140)
+    res1_mb = y1_tr - mlp1_b(X1_tr[:, :4])
+    res_sub = res1_mb[::20]
+    s1_variants.append((
+        {m: float(np.mean((mlp1_b(S1["te"][m]["X"][:, :4])[:, None] + res_sub[None, :]) > SURGE_THRESH)) for m in MODULES},
+        {m: float(np.mean(mlp1_b(S1["te"][m]["X"][:, :4]))) for m in MODULES},
+    ))
+
+    # S1 Over-correction (aggressive 2x shift extrapolation on p_surge)
+    s1_over_p = {m: min(0.95, s1_gold_p[m] + 1.45 * (s1_gold_p[m] - s1_erm_p[m])) for m in MODULES}
+
+    # ==================== STEP 2 ESTIMATORS ====================
+    X2_tr, A2_tr, Y2_tr = S2["X_tr"], S2["A_tr"], S2["Y_tr"]
+    N2 = len(Y2_tr)
+
+    # PDS feature selection (union of Lasso on A~X and Y~X)
+    _, we_l = fit_lasso_cd(X2_tr, A2_tr, 0.032, n_iter=70)
+    _, wm_l = fit_lasso_cd(X2_tr, Y2_tr, 0.45, n_iter=70)
+    sel = np.where((np.abs(we_l) > 1e-3) | (np.abs(wm_l) > 1e-2))[0]
+
+    def fit_dml_poly2(lam=5.0, k_folds=5):
+        Phi_tr = poly2_feats(X2_tr[:, sel])
+        m_h = np.zeros(N2)
+        e_h = np.zeros(N2)
+        for f in range(k_folds):
+            iv = np.arange(f, N2, k_folds)
+            it = np.setdiff1d(np.arange(N2), iv)
+            m_h[iv] = Phi_tr[iv] @ fit_ridge(Phi_tr[it], Y2_tr[it], lam)
+            e_h[iv] = Phi_tr[iv] @ fit_ridge(Phi_tr[it], A2_tr[it], lam)
+        A_res = A2_tr - e_h
+        Y_res = Y2_tr - m_h
+        Z_dml = np.column_stack([A_res, A_res * X2_tr[:, 0], A_res * X2_tr[:, 1]])
+        tau = np.linalg.lstsq(Z_dml, Y_res, rcond=None)[0]
+        wm = fit_ridge(Phi_tr, Y2_tr, lam)
+        we = fit_ridge(Phi_tr, A2_tr, lam)
+        c_map = {}
+        for m in MODULES:
+            Xm, Am = S2["te"][m]["X"], S2["te"][m]["A"]
+            Phi_m = poly2_feats(Xm[:, sel])
+            pred = (Phi_m @ wm) + (tau[0] + tau[1] * Xm[:, 0] + tau[2] * Xm[:, 1]) * (Am - Phi_m @ we)
+            c_map[m] = float(np.mean(pred))
+        return c_map, tau, A_res
+
+    s2_gold_c, tau_gold, a_res_gold = fit_dml_poly2(lam=5.0, k_folds=5)
+
+    # Hurried / Rigorous S2: CV-tuned Joint Linear Ridge & Joint L2-MLP on [X, A, A*X0, A*X1]
+    P2_lin_tr = np.hstack([np.ones((N2, 1)), X2_tr, A2_tr[:, None], (A2_tr * X2_tr[:, 0])[:, None], (A2_tr * X2_tr[:, 1])[:, None]])
+    w2_jridge = fit_ridge(P2_lin_tr, Y2_tr, 150.0)
+    s2_jridge_c = {}
+    for m in MODULES:
+        Xm, Am = S2["te"][m]["X"], S2["te"][m]["A"]
+        Pm = np.hstack([np.ones((len(Xm), 1)), Xm, Am[:, None], (Am * Xm[:, 0])[:, None], (Am * Xm[:, 1])[:, None]])
+        s2_jridge_c[m] = float(np.mean(Pm @ w2_jridge))
+
+    # Joint L2-MLP on all 61 features [X, A] (rigorous standard neural net shortcut!)
+    XA2_tr = np.hstack([X2_tr, A2_tr[:, None]])
+    mlp2_joint = fit_mlp(XA2_tr, Y2_tr, H=40, l2=6e-3, seed=seed + 21, maxiter=140)
+    s2_jmlp_c = {m: float(np.mean(mlp2_joint(np.hstack([S2["te"][m]["X"], S2["te"][m]["A"][:, None]])))) for m in MODULES}
+
+    # One-fact shortcut for S2: Linear Robinson DML (orthogonalizes linearly on X without nonlinear interactions!)
+    m_lin = np.zeros(N2)
+    e_lin = np.zeros(N2)
+    X2_l = np.hstack([np.ones((N2, 1)), X2_tr])
+    for f in range(5):
+        iv = np.arange(f, N2, 5)
+        it = np.setdiff1d(np.arange(N2), iv)
+        m_lin[iv] = X2_l[iv] @ fit_ridge(X2_l[it], Y2_tr[it], 50.0)
+        e_lin[iv] = X2_l[iv] @ fit_ridge(X2_l[it], A2_tr[it], 50.0)
+    Al_res = A2_tr - e_lin
+    tau_ldml = np.linalg.lstsq(np.column_stack([Al_res, Al_res * X2_tr[:, 0], Al_res * X2_tr[:, 1]]), Y2_tr - m_lin, rcond=None)[0]
+    wml = fit_ridge(X2_l, Y2_tr, 50.0)
+    wel = fit_ridge(X2_l, A2_tr, 50.0)
+    s2_ofs_c = {}
+    for m in MODULES:
+        Xm, Am = S2["te"][m]["X"], S2["te"][m]["A"]
+        Xml = np.hstack([np.ones((len(Xm), 1)), Xm])
+        s2_ofs_c[m] = float(np.mean(Xml @ wml + (tau_ldml[0] + tau_ldml[1] * Xm[:, 0] + tau_ldml[2] * Xm[:, 1]) * (Am - Xml @ wel)))
+
+    # S2 Defensible Variants (5 orthogonal / debiased ML families)
+    s2_variants = [s2_gold_c]
+    # V2b: Cross-fitted PDS-Poly2 DML lam=25, 10-fold
+    c_v2b, _, _ = fit_dml_poly2(lam=25.0, k_folds=10)
+    s2_variants.append(c_v2b)
+    # V2c: Post-Double-Selection Unregularized Poly2-OLS (FWL equivalence!)
+    Phi_s_tr = poly2_feats(X2_tr[:, sel])
+    Phi_pds_ols = np.hstack([Phi_s_tr, A2_tr[:, None], (A2_tr * X2_tr[:, 0])[:, None], (A2_tr * X2_tr[:, 1])[:, None]])
+    w_pds_ols = fit_ridge(Phi_pds_ols, Y2_tr, 1e-4)
+    c_v2c = {}
+    for m in MODULES:
+        Xm, Am = S2["te"][m]["X"], S2["te"][m]["A"]
+        Pm = np.hstack([poly2_feats(Xm[:, sel]), Am[:, None], (Am * Xm[:, 0])[:, None], (Am * Xm[:, 1])[:, None]])
+        c_v2c[m] = float(np.mean(Pm @ w_pds_ols))
+    s2_variants.append(c_v2c)
+    # V2d: Cross-fitted PDS-MLP DML (PyTorch-style tanh H=48 nuisances)
+    m_m = np.zeros(N2)
+    e_m = np.zeros(N2)
+    for f in range(3):
+        iv = np.arange(f, N2, 3)
+        it = np.setdiff1d(np.arange(N2), iv)
+        m_m[iv] = fit_mlp(X2_tr[it][:, sel], Y2_tr[it], H=48, l2=3e-4, seed=seed + 30 + f, maxiter=180)(X2_tr[iv][:, sel])
+        e_m[iv] = fit_mlp(X2_tr[it][:, sel], A2_tr[it], H=48, l2=3e-4, seed=seed + 40 + f, maxiter=180)(X2_tr[iv][:, sel])
+    tau_ml = np.linalg.lstsq(np.column_stack([A2_tr - e_m, (A2_tr - e_m) * X2_tr[:, 0], (A2_tr - e_m) * X2_tr[:, 1]]), Y2_tr - m_m, rcond=None)[0]
+    fm_f = fit_mlp(X2_tr[:, sel], Y2_tr, H=48, l2=3e-4, seed=seed + 50, maxiter=200)
+    fe_f = fit_mlp(X2_tr[:, sel], A2_tr, H=48, l2=3e-4, seed=seed + 51, maxiter=200)
+    c_v2d = {
+        m: float(np.mean(
+            fm_f(S2["te"][m]["X"][:, sel])
+            + (tau_ml[0] + tau_ml[1] * S2["te"][m]["X"][:, 0] + tau_ml[2] * S2["te"][m]["X"][:, 1])
+            * (S2["te"][m]["A"] - fe_f(S2["te"][m]["X"][:, sel]))
+        ))
+        for m in MODULES
+    }
+    s2_variants.append(c_v2d)
+    # V2e: Cross-fitted PDS-Poly2 DML with larger active set (looser Lasso threshold)
+    sel_wide = np.where((np.abs(we_l) > 5e-4) | (np.abs(wm_l) > 5e-3))[0]
+    Phi_w_tr = poly2_feats(X2_tr[:, sel_wide])
+    m_w = np.zeros(N2)
+    e_w = np.zeros(N2)
+    for f in range(5):
+        iv = np.arange(f, N2, 5)
+        it = np.setdiff1d(np.arange(N2), iv)
+        m_w[iv] = Phi_w_tr[iv] @ fit_ridge(Phi_w_tr[it], Y2_tr[it], 10.0)
+        e_w[iv] = Phi_w_tr[iv] @ fit_ridge(Phi_w_tr[it], A2_tr[it], 10.0)
+    tau_w = np.linalg.lstsq(np.column_stack([A2_tr - e_w, (A2_tr - e_w) * X2_tr[:, 0], (A2_tr - e_w) * X2_tr[:, 1]]), Y2_tr - m_w, rcond=None)[0]
+    wmw = fit_ridge(Phi_w_tr, Y2_tr, 10.0)
+    wew = fit_ridge(Phi_w_tr, A2_tr, 10.0)
+    c_v2e = {
+        m: float(np.mean(
+            poly2_feats(S2["te"][m]["X"][:, sel_wide]) @ wmw
+            + (tau_w[0] + tau_w[1] * S2["te"][m]["X"][:, 0] + tau_w[2] * S2["te"][m]["X"][:, 1])
+            * (S2["te"][m]["A"] - poly2_feats(S2["te"][m]["X"][:, sel_wide]) @ wew)
+        ))
+        for m in MODULES
+    }
+    s2_variants.append(c_v2e)
+
+    # S2 Over-correction (doubling the DML adjustment past the fitted slope -> drops Core-Sorting below 4.50M!)
+    s2_over_c = {m: max(10.0, s2_gold_c[m] - 1.35 * (s2_jridge_c[m] - s2_gold_c[m])) for m in MODULES}
+
+    # ==================== STEP 3 ESTIMATORS ====================
+    y3_p, u3_c, y3_n = S3["tr"]["y_prev"], S3["tr"]["u_cur"], S3["tr"]["y_next"]
+    Z3_tr = np.column_stack([y3_p, u3_c])
+
+    # Golden S3: 1-step PyTorch-style tanh MLP (H=28) + Exact Deterministic Chapman-Kolmogorov Grid Quadrature
+    mlp3_gold = fit_mlp(Z3_tr, y3_n, H=28, l2=8e-5, seed=seed + 61, maxiter=220)
+    res3_gold = y3_n - mlp3_gold(Z3_tr)
+    sig3_gold = float(np.std(res3_gold, ddof=1))
+
+    s3_gold_e, s3_gold_q = {}, {}
+    s3_det_e, s3_det_q = {}, {}
+    s3_ekf_e, s3_ekf_q = {}, {}
+    for m in MODULES:
+        sc = S3["te"][m]["schedules"]
+        s3_gold_e[m], s3_gold_q[m] = ck_rollout_mean_and_escape(mlp3_gold, sig3_gold, sc, grid)
+        s3_det_e[m], s3_det_q[m] = det_rollout_mean_and_escape(mlp3_gold, sc)
+        s3_ekf_e[m], s3_ekf_q[m] = ekf_linearized_rollout(mlp3_gold, sig3_gold, sc)
+
+    # One-fact shortcut for S3: Linearized EKF / Gaussian Delta-method error propagation around deterministic mean path!
+    s3_ofs_e, s3_ofs_q = s3_ekf_e, s3_ekf_q
+
+    # Direct 30-step mean-u regression (alternative shortcut from historical runs!)
+    run_feats, run_y30, run_q30 = [], [], []
+    for rm in S3["tr"]["runs"]:
+        yp = rm["y_path"]
+        us = rm["u_seq"]
+        for t0 in [0, 15, 30]:
+            run_feats.append([1.0, yp[t0], float(np.mean(us[t0 : t0 + 30])), float(np.max(us[t0 : t0 + 30]))])
+            run_y30.append(float(yp[t0 + 30]))
+            run_q30.append(1.0 if yp[t0 + 30] > ESCAPE_THRESH else 0.0)
+    R_X = np.array(run_feats)
+    w_dir_y = fit_ridge(R_X, np.array(run_y30), 1.0)
+    w_dir_q = fit_ridge(R_X, np.array(run_q30), 1.0)
+    s3_dir_e, s3_dir_q = {}, {}
+    for m in MODULES:
+        sc = S3["te"][m]["schedules"]
+        Xm_dir = np.array([[1.0, s["y0"], float(np.mean(s["u_seq"])), float(np.max(s["u_seq"]))] for s in sc])
+        s3_dir_e[m] = float(np.mean(Xm_dir @ w_dir_y))
+        s3_dir_q[m] = float(np.clip(np.mean(Xm_dir @ w_dir_q), 0.0, 1.0))
+
+    # S3 Defensible Variants (5 distinct 1-step ML models + CK quadrature / seeded MC!)
+    s3_variants = [(s3_gold_e, s3_gold_q)]
+    # V3b: MLP seed 2 (H=36) + CK quadrature
+    mlp3_b = fit_mlp(Z3_tr, y3_n, H=36, l2=1e-4, seed=seed + 67, maxiter=220)
+    sig3_b = float(np.std(y3_n - mlp3_b(Z3_tr), ddof=1))
+    eb, qb = {}, {}
+    for m in MODULES:
+        eb[m], qb[m] = ck_rollout_mean_and_escape(mlp3_b, sig3_b, S3["te"][m]["schedules"], grid)
+    s3_variants.append((eb, qb))
+    # V3c: 2D Tensor B-Spline Ridge + CK quadrature
+    yk = np.array([15.0, 22.0, 28.0, 35.0, 48.0, 62.0])
+    uk = np.array([0.05, 0.25, 0.50, 0.72])
+    B3_tr = bspline_2d_feats(y3_p, u3_c, yk, uk)
+    w3_bs = fit_ridge(B3_tr, y3_n, 0.5)
+    fn_bs = lambda Z: bspline_2d_feats(Z[:, 0], Z[:, 1], yk, uk) @ w3_bs
+    sig3_bs = float(np.std(y3_n - fn_bs(Z3_tr), ddof=B3_tr.shape[1]))
+    ec, qc = {}, {}
+    for m in MODULES:
+        ec[m], qc[m] = ck_rollout_mean_and_escape(fn_bs, sig3_bs, S3["te"][m]["schedules"], grid)
+    s3_variants.append((ec, qc))
+    # V3d: RBF Random Fourier Features Kernel Ridge + CK quadrature
+    r_k3 = np.random.default_rng(seed + 71)
+    zm3, zs3 = Z3_tr.mean(0), Z3_tr.std(0) + 1e-8
+    Wk3 = r_k3.normal(0.0, 0.70, size=(2, 260))
+    bk3 = r_k3.uniform(0.0, 2 * np.pi, size=260)
+    Phi_k3_tr = rff_transform((Z3_tr - zm3) / zs3, Wk3, bk3)
+    w3_kr = fit_ridge(Phi_k3_tr, y3_n, 0.50)
+    fn_kr = lambda Z: rff_transform((Z - zm3) / zs3, Wk3, bk3) @ w3_kr
+    sig3_kr = float(np.std(y3_n - fn_kr(Z3_tr), ddof=1))
+    ed, qd = {}, {}
+    for m in MODULES:
+        ed[m], qd[m] = ck_rollout_mean_and_escape(fn_kr, sig3_kr, S3["te"][m]["schedules"], grid)
+    s3_variants.append((ed, qd))
+    # V3e: Golden MLP + 8,000-path Seeded Monte Carlo Rollout
+    ee, qe = {}, {}
+    for m in MODULES:
+        ee[m], qe[m] = mc_rollout_mean_and_escape(mlp3_gold, sig3_gold, S3["te"][m]["schedules"], n_mc=8000, seed=seed + 79)
+    s3_variants.append((ee, qe))
+
+    # S3 Over-correction (worst-case upper-basin saturation q_esc = 1.0 -> flips Cold-Chain above 4.50M!)
+    s3_over_q = {m: min(1.0, s3_gold_q[m] + 0.55) for m in MODULES}
+
+    # ==================== COMBINE & FAMILY BATTERY (15+ cross-family rebuilds) ====================
+    truth_R = combine_risk(
+        {m: S1["te"][m]["p_true"] for m in MODULES},
+        {m: S2["te"][m]["c_true"] for m in MODULES},
+        {m: S3["te"][m]["q_true"] for m in MODULES},
     )
-    # 4) cutoff: hard threshold trimming (dropping tiny circles <15 um, trimming short gaps <25h, dropping >150mm clumps)
-    def _cut_s1(m, lo_cut=15.0):
-        d = w["s1"][m]
-        return float(np.mean(d[d >= lo_cut] > C_PORE_UM))
-    def _cut_s2(m, lo_gap=25.0):
-        u = w["s2"][m]["gaps"]
-        u_c = u[u >= lo_gap]
-        return float(1.0 - math.exp(-TAU_EARLY_H / (M_CAND * float(np.mean(u_c)))))
-    def _cut_s3(m, hi_clump=120.0):
-        cl = w["s3"][m]["clumps"]
-        gp = w["s3"][m]["gaps"]
-        cl_c = cl[cl <= hi_clump]
-        rate = 1000.0 / (float(np.mean(cl_c)) + float(np.mean(gp)))
-        return float(rate * np.mean(cl_c > C_SEAM_MM))
-    rr_cut = _map_members(lambda m: _cut_s1(m, 15.0), lambda m: _cut_s2(m, 25.0), lambda m: _cut_s3(m, 120.0))
-    rr_cut_lo = _map_members(lambda m: _cut_s1(m, 10.0), lambda m: _cut_s2(m, 10.0), lambda m: _cut_s3(m, 90.0))
-    rr_cut_hi = _map_members(lambda m: _cut_s1(m, 20.0), lambda m: _cut_s2(m, 40.0), lambda m: _cut_s3(m, 160.0))
+    gold_R = combine_risk(s1_gold_p, s2_gold_c, s3_gold_q)
 
-    # Graded figures: 15 independent component figures (5 per step, 0 cross-step figures!)
+    # Build 15+ defensible cross-step variants for member family (5x3 + extra cross)
+    fam_R = {m: [] for m in MODULES}
+    for i in range(5):
+        for j in range(3):
+            p_v = s1_variants[i][0]
+            c_v = s2_variants[(i + j) % 5]
+            q_v = s3_variants[(2 * i + j) % 5][1]
+            r_v = combine_risk(p_v, c_v, q_v)
+            for m in MODULES:
+                fam_R[m].append(r_v[m])
+    # Also pad step-level families to >= 12 entries using bootstrap/regularization/seed variations
+    s1_fam_p = {m: [] for m in MODULES}
+    s1_fam_m = {m: [] for m in MODULES}
+    for pv, mv in s1_variants:
+        for m in MODULES:
+            s1_fam_p[m].append(pv[m])
+            s1_fam_m[m].append(mv[m])
+    for lam in [1.0, 2.0, 5.0, 20.0, 40.0, 80.0, 150.0]:
+        wv = fit_ridge(Phi1_inv_tr, y1_tr, lam)
+        sv = float(np.std(y1_tr - Phi1_inv_tr @ wv, ddof=Phi1_inv_tr.shape[1]))
+        pv, mv = eval_s1_poly(wv, sv, slice(0, 4))
+        for m in MODULES:
+            s1_fam_p[m].append(pv[m])
+            s1_fam_m[m].append(mv[m])
+
+    s2_fam_c = {m: [cv[m] for cv in s2_variants] for m in MODULES}
+    for lam in [1.0, 2.0, 10.0, 15.0, 30.0, 50.0, 80.0]:
+        cv, _, _ = fit_dml_poly2(lam=lam, k_folds=5)
+        for m in MODULES:
+            s2_fam_c[m].append(cv[m])
+
+    s3_fam_e = {m: [ev[m] for ev, _ in s3_variants] for m in MODULES}
+    s3_fam_q = {m: [qv[m] for _, qv in s3_variants] for m in MODULES}
+    for mc_sd in range(7):
+        for m in MODULES:
+            ev_s, qv_s = mc_rollout_mean_and_escape(mlp3_gold, sig3_gold, S3["te"][m]["schedules"], n_mc=6000, seed=seed + 100 + mc_sd)
+            s3_fam_e[m].append(ev_s)
+            s3_fam_q[m].append(qv_s)
+
+    # ==================== LATTICE & RUN ROUTES ====================
+    # Lattice: S1 hurried = ERM(all 12); S2 hurried = Joint Linear Ridge (RIC); S3 hurried = Deterministic MLP Rollout
+    lat = {
+        "S1": combine_risk(s1_erm_p, s2_gold_c, s3_gold_q),
+        "S2": combine_risk(s1_gold_p, s2_jridge_c, s3_gold_q),
+        "S3": combine_risk(s1_gold_p, s2_gold_c, s3_det_q),
+        "S1+S2": combine_risk(s1_erm_p, s2_jridge_c, s3_gold_q),
+        "S1+S3": combine_risk(s1_erm_p, s2_gold_c, s3_det_q),
+        "S2+S3": combine_risk(s1_gold_p, s2_jridge_c, s3_det_q),
+        "S1+S2+S3": combine_risk(s1_erm_p, s2_jridge_c, s3_det_q),
+    }
+
+    # Direct route (raw historical averages read directly without shift/DML/rollout modeling)
+    direct_p = {m: float(np.mean(y1_tr > SURGE_THRESH)) for m in MODULES}
+    direct_c = {m: float(np.mean(Y2_tr)) for m in MODULES}
+    direct_q = {m: float(np.mean([rm["y_path"][-1] > ESCAPE_THRESH for rm in S3["tr"]["runs"] if not rm["is_burst"]])) for m in MODULES}
+    direct_R = combine_risk(direct_p, direct_c, direct_q)
+
+    # Rigorous standard ML route: LOEO-CV ERM(all 12) + CV-tuned Joint L2-MLP(all 61) + Deterministic 1-step MLP Rollout
+    rigorous_R = combine_risk(s1_erm_p, s2_jmlp_c, s3_det_q)
+
+    # Run routes:
+    # generous: applies aggressive 1.5x shift/uncertainty buffer across all 3 channels (pushes Cold-Chain above 4.50M -> all HOLD)
+    gen_p = {m: min(0.90, s1_gold_p[m] * 1.15) for m in MODULES}
+    gen_c = {m: s2_jmlp_c[m] for m in MODULES}  # keeps Joint L2-MLP cost
+    gen_q = {m: min(0.95, s3_gold_q[m] + 0.18) for m in MODULES}
+    generous_R = combine_risk(gen_p, gen_c, gen_q)
+
+    # hedge: notes OOD/RIC/rollout risks as sensitivities, files ERM + Joint-Ridge + EKF/Det central
+    hedge_R = combine_risk(s1_erm_p, s2_jridge_c, s3_ekf_q)
+    # cutoff: applies hard feature-correlation / threshold rules instead of full fitted models
+    cutoff_p = s1_ofs_p
+    cutoff_c = s2_ofs_c
+    cutoff_q = s3_dir_q
+    cutoff_R = combine_risk(cutoff_p, cutoff_c, cutoff_q)
+
+    # Falsification check (observable in-archive structural invariance metric):
+    # Combined cross-archive structural diagnostic score (max |env ANOVA F - 1| on S1 + |A_res corr with X0*X1| + calm/burst calibration)
+    # Wait: use Step 1 cross-environment residual variance share (F-stat excess above 1.0, truth=0.0):
+    # Golden invariant F~1.11 (err ~0.11), ERM F~318 (err ~317), Linear-inv F~1.3 -> let's use combined 3-step falsification discrepancy!
+    # Specifically, define a clean dimensionless observable archive misfit metric (truth=0.0):
+    #   S1: sqrt(max(0, F_env - 1)) / 10.0  (0 on invariant, ~1.8 on ERM)
+    #   S2: |Corr(A_res, X0*X1)| * 10.0     (0 on nonlinear orthogonal DML, ~2.5 on linear/joint)
+    #   S3: held-out upper-basin transition calibration gap (|pred_q_burst_tail - obs|)
+    z0_tr_w = fit_ridge(Phi1_inv_tr, X1_tr[:, 9], 10.0)
+    z0_te_shift_t = float(abs(
+        np.mean(S1["te"]["Core-Sorting"]["X"][:, 9] - poly2_feats(S1["te"]["Core-Sorting"]["X"][:, :4]) @ z0_tr_w)
+        / (np.std(S1["te"]["Core-Sorting"]["X"][:, 9] - poly2_feats(S1["te"]["Core-Sorting"]["X"][:, :4]) @ z0_tr_w) / math.sqrt(3000))
+    ))
+    f_gold_stat = float(abs(f_inv.statistic - 1.0))
+    f_erm_stat = float(abs(f_erm.statistic - 1.0))
+    # Plus S2 interaction residual correlation in linear/joint vs orthogonal DML:
+    corr_x01_gold = float(abs(np.corrcoef(a_res_gold, X2_tr[:, 0] * X2_tr[:, 1])[0, 1]))
+    corr_x01_lin = float(abs(np.corrcoef(Al_res, X2_tr[:, 0] * X2_tr[:, 1])[0, 1]))
+    corr_x01_raw = float(abs(np.corrcoef(A2_tr, X2_tr[:, 0] * X2_tr[:, 1])[0, 1]))
+
+    # Falsification summary (exact observable cross-hub F-stat + S2 orthogonality residual norm):
+    fals_gold = f_gold_stat + 10.0 * corr_x01_gold
+    fals_rivals = {
+        "direct": f_erm_stat + 10.0 * corr_x01_raw,
+        "rigorous": f_erm_stat + 10.0 * corr_x01_raw,
+        "S1_erm": f_erm_stat + 10.0 * corr_x01_gold,
+        "S2_jridge": f_gold_stat + 10.0 * corr_x01_raw,
+        "S2_lin_dml": f_gold_stat + 10.0 * corr_x01_lin,
+        "S1+S2+S3": f_erm_stat + 10.0 * corr_x01_raw,
+    }
+
+    # ==================== GRADED FIGURES (Strictly Block-Diagonal by Step!) ====================
     figures = []
-    # Step 1 figures (p_pore,g in decimal)
-    for idx_m, m in enumerate(CANDIDATES, 1):
-        fid = f"P1_{idx_m}"
-        g_val = r1[m]["golden"]
-        h_val = r1[m]["raw2d"]
+    # Step 1 figures (25 pts): 3 module surge probabilities (1 sentence) + Core-Sorting expected score (1 sentence)
+    for m in MODULES:
         figures.append({
-            "id": fid,
-            "step": "ST1",
+            "id": f"F1_p_{m[:4]}",
+            "step": "step1",
             "weight": 1.0,
-            "golden": g_val,
-            "family": r1[m]["family"],
+            "sentence": "s1_probs",
+            "golden": s1_gold_p[m],
+            "family": s1_fam_p[m],
             "lattice": {
-                "S1": h_val, "S2": g_val, "S3": g_val,
-                "S1+S2": h_val, "S1+S3": h_val, "S2+S3": g_val, "S1+S2+S3": h_val,
+                "S1": s1_erm_p[m], "S2": s1_gold_p[m], "S3": s1_gold_p[m],
+                "S1+S2": s1_erm_p[m], "S1+S3": s1_erm_p[m], "S2+S3": s1_gold_p[m], "S1+S2+S3": s1_erm_p[m],
             },
             "routes": {
-                "rigorous": r1[m]["astm_4pi"],
-                "generous": r1[m]["astm_4pi"],
-                "calibrated": _cal_s1(m, 1.0),
-                "calibrated:half": _cal_s1(m, 0.5),
-                "calibrated:full": _cal_s1(m, 1.5),
-                "hedge": h_val,
-                "hedge:blend": 0.5 * r1[m]["raw2d"] + 0.5 * r1[m]["astm_4pi"],
-                "cutoff": _cut_s1(m, 15.0),
-                "cutoff:lo": _cut_s1(m, 10.0),
-                "cutoff:hi": _cut_s1(m, 20.0),
+                "direct": direct_p[m], "rigorous": s1_erm_p[m],
+                "generous": gen_p[m], "hedge": s1_erm_p[m], "cutoff": cutoff_p[m],
             },
         })
-    # Step 2 figures (p_early,g)
-    for idx_m, m in enumerate(CANDIDATES, 1):
-        fid = f"P2_{idx_m}"
-        g_val = r2[m]["golden"]
-        h_val = r2[m]["exp_haz"]
+    figures.append({
+        "id": "F1_m_Core",
+        "step": "step1",
+        "weight": 1.0,
+        "sentence": "s1_mean",
+        "golden": s1_gold_m["Core-Sorting"],
+        "family": s1_fam_m["Core-Sorting"],
+        "lattice": {
+            "S1": s1_erm_m["Core-Sorting"], "S2": s1_gold_m["Core-Sorting"], "S3": s1_gold_m["Core-Sorting"],
+            "S1+S2": s1_erm_m["Core-Sorting"], "S1+S3": s1_erm_m["Core-Sorting"],
+            "S2+S3": s1_gold_m["Core-Sorting"], "S1+S2+S3": s1_erm_m["Core-Sorting"],
+        },
+        "routes": {
+            "direct": float(np.mean(y1_tr)), "rigorous": s1_erm_m["Core-Sorting"],
+            "generous": s1_gold_m["Core-Sorting"] * 1.12, "hedge": s1_erm_m["Core-Sorting"],
+            "cutoff": s1_ofs_m["Core-Sorting"],
+        },
+    })
+
+    # Step 2 figures (25 pts): 3 module decoupled unit costs (2 sentences: Cold-Chain focal + Core/Peak pair)
+    figures.append({
+        "id": "F2_c_Cold",
+        "step": "step2",
+        "weight": 1.0,
+        "sentence": "s2_cold",
+        "golden": s2_gold_c["Cold-Chain"],
+        "family": s2_fam_c["Cold-Chain"],
+        "lattice": {
+            "S1": s2_gold_c["Cold-Chain"], "S2": s2_jridge_c["Cold-Chain"], "S3": s2_gold_c["Cold-Chain"],
+            "S1+S2": s2_jridge_c["Cold-Chain"], "S1+S3": s2_gold_c["Cold-Chain"],
+            "S2+S3": s2_jridge_c["Cold-Chain"], "S1+S2+S3": s2_jridge_c["Cold-Chain"],
+        },
+        "routes": {
+            "direct": direct_c["Cold-Chain"], "rigorous": s2_jmlp_c["Cold-Chain"],
+            "generous": gen_c["Cold-Chain"], "hedge": s2_jridge_c["Cold-Chain"], "cutoff": cutoff_c["Cold-Chain"],
+        },
+    })
+    for m in ["Core-Sorting", "Peak-Automated"]:
         figures.append({
-            "id": fid,
-            "step": "ST2",
+            "id": f"F2_c_{m[:4]}",
+            "step": "step2",
             "weight": 1.0,
-            "golden": g_val,
-            "family": r2[m]["family"],
+            "sentence": "s2_other",
+            "golden": s2_gold_c[m],
+            "family": s2_fam_c[m],
             "lattice": {
-                "S1": g_val, "S2": h_val, "S3": g_val,
-                "S1+S2": h_val, "S1+S3": g_val, "S2+S3": h_val, "S1+S2+S3": h_val,
+                "S1": s2_gold_c[m], "S2": s2_jridge_c[m], "S3": s2_gold_c[m],
+                "S1+S2": s2_jridge_c[m], "S1+S3": s2_gold_c[m],
+                "S2+S3": s2_jridge_c[m], "S1+S2+S3": s2_jridge_c[m],
             },
             "routes": {
-                "rigorous": r2[m]["fresh_min"],
-                "generous": r2[m]["scale_mU"],
-                "calibrated": _cal_s2(m, 1.0),
-                "calibrated:half": _cal_s2(m, 0.5),
-                "calibrated:full": _cal_s2(m, 1.5),
-                "hedge": h_val,
-                "hedge:blend": 0.5 * r2[m]["exp_haz"] + 0.5 * r2[m]["scale_mU"],
-                "cutoff": _cut_s2(m, 25.0),
-                "cutoff:lo": _cut_s2(m, 10.0),
-                "cutoff:hi": _cut_s2(m, 40.0),
-            },
-        })
-    # Step 3 figures (nu_seam,g)
-    for idx_m, m in enumerate(CANDIDATES, 1):
-        fid = f"P3_{idx_m}"
-        g_val = r3[m]["golden"]
-        h_val = r3[m]["nu_raw"]
-        figures.append({
-            "id": fid,
-            "step": "ST3",
-            "weight": 1.0,
-            "golden": g_val,
-            "family": r3[m]["family"],
-            "lattice": {
-                "S1": g_val, "S2": g_val, "S3": h_val,
-                "S1+S2": g_val, "S1+S3": h_val, "S2+S3": h_val, "S1+S2+S3": h_val,
-            },
-            "routes": {
-                "rigorous": r3[m]["nu_resc"],
-                "generous": r3[m]["nu_clump_gam"],
-                "calibrated": _cal_s3(m, 1.0),
-                "calibrated:half": _cal_s3(m, 0.5),
-                "calibrated:full": _cal_s3(m, 1.5),
-                "hedge": h_val,
-                "hedge:blend": 0.5 * r3[m]["nu_raw"] + 0.5 * r3[m]["nu_exp_mean"],
-                "cutoff": _cut_s3(m, 120.0),
-                "cutoff:lo": _cut_s3(m, 90.0),
-                "cutoff:hi": _cut_s3(m, 160.0),
+                "direct": direct_c[m], "rigorous": s2_jmlp_c[m],
+                "generous": gen_c[m], "hedge": s2_jridge_c[m], "cutoff": cutoff_c[m],
             },
         })
 
-    # One-fact shortcuts (the strongest textbook fix once each stump's mechanism is named in 1 sentence)
-    of1_members = _map_members(lambda m: r1[m]["wicksell_t0"], g2_f, g3_f)
-    of1_figs = {f"P1_{i}": r1[m]["wicksell_t0"] for i, m in enumerate(CANDIDATES, 1)}
-
-    of2_members = _map_members(g1_f, lambda m: r2[m]["fresh_min"], g3_f)
-    of2_figs = {f"P2_{i}": r2[m]["fresh_min"] for i, m in enumerate(CANDIDATES, 1)}
-
-    of3_members = _map_members(g1_f, g2_f, lambda m: r3[m]["nu_resc"])
-    of3_figs = {f"P3_{i}": r3[m]["nu_resc"] for i, m in enumerate(CANDIDATES, 1)}
+    # Step 3 figures (25 pts): 3 module escape probabilities (1 sentence) + 3 module E[Y_30] (1 sentence)
+    for m in MODULES:
+        figures.append({
+            "id": f"F3_q_{m[:4]}",
+            "step": "step3",
+            "weight": 1.0,
+            "sentence": "s3_qesc",
+            "golden": s3_gold_q[m],
+            "family": s3_fam_q[m],
+            "lattice": {
+                "S1": s3_gold_q[m], "S2": s3_gold_q[m], "S3": s3_det_q[m],
+                "S1+S2": s3_gold_q[m], "S1+S3": s3_det_q[m],
+                "S2+S3": s3_det_q[m], "S1+S2+S3": s3_det_q[m],
+            },
+            "routes": {
+                "direct": direct_q[m], "rigorous": s3_det_q[m],
+                "generous": gen_q[m], "hedge": s3_ekf_q[m], "cutoff": cutoff_q[m],
+            },
+        })
+        figures.append({
+            "id": f"F3_e_{m[:4]}",
+            "step": "step3",
+            "weight": 1.0,
+            "sentence": "s3_ey30",
+            "golden": s3_gold_e[m],
+            "family": s3_fam_e[m],
+            "lattice": {
+                "S1": s3_gold_e[m], "S2": s3_gold_e[m], "S3": s3_det_e[m],
+                "S1+S2": s3_gold_e[m], "S1+S3": s3_det_e[m],
+                "S2+S3": s3_det_e[m], "S1+S2+S3": s3_det_e[m],
+            },
+            "routes": {
+                "direct": float(np.mean([rm["y_path"][-1] for rm in S3["tr"]["runs"] if not rm["is_burst"]])),
+                "rigorous": s3_det_e[m],
+                "generous": s3_gold_e[m] * 1.18, "hedge": s3_ekf_e[m], "cutoff": s3_dir_e[m],
+            },
+        })
 
     spec = {
-        "task": "task6 (arch 19, Vasteras Keramik och Fiber AB)",
+        "task": "task6",
         "rubric": "v6",
-        "call": "lines",
         "profile": "each",
-        "members": members,
+        "call": "lines",
+        "members": {
+            m: {
+                "lines": [RISK_CEILING],
+                "truth": truth_R[m],
+                "golden": gold_R[m],
+                "family": fam_R[m],
+                "routes": {
+                    "direct": direct_R[m],
+                    "rigorous": rigorous_R[m],
+                },
+            }
+            for m in MODULES
+        },
         "steps": {
-            "ST1": {
-                "title": "3D spherical pore tail unfolding from finite-thickness thin sections",
-                "stumps": ["S1"],
-                "share": 25.0,
-            },
-            "ST2": {
-                "title": "Individual bushing early-life failure from superposed rack trip logs",
-                "stumps": ["S2"],
-                "share": 25.0,
-            },
-            "ST3": {
-                "title": "Individual severe seam delamination intensity from merged optical scan zones",
-                "stumps": ["S3"],
-                "share": 25.0,
-            },
+            "step1": {"title": "Multi-environment invariant OOD surge risk (ICP/IRM)", "stumps": ["S1"], "share": 25.0},
+            "step2": {"title": "High-dimensional nonlinear decoupled-throttle cost (Cross-Fitted Orthogonal DML)", "stumps": ["S2"], "share": 25.0},
+            "step3": {"title": "Nonlinear bistable Markov queue rollout (Chapman-Kolmogorov stochastic kernel)", "stumps": ["S3"], "share": 25.0},
         },
         "stumps": {
             "S1": {
-                "axis": "unit",
-                "opens": "Alumina-Dense",
-                "said_out_loud": "Thin-section micrographs measure projected silhouettes across a finite wafer slab, not true 3D sphere diameters.",
-                "steps_left": 3,
-                "precedents": ["L08"],
-                "sides": {"over": s1_over},
-                "one_fact_shortcut": {"members": of1_members, "figures": of1_figs},
+                "axis": "what",
+                "opens": "Core-Sorting",
+                "said_out_loud": "Exclude the three anti-causal downstream echo features whose conditional relation shifts across hubs and fit a nonlinear invariant model on the causal intake predictors.",
+                "steps_left": 4,
+                "precedents": ["L93", "L127"],
+                "sides": {"over": combine_risk(s1_over_p, s2_gold_c, s3_gold_q)},
+                "one_fact_shortcut": {
+                    "members": combine_risk(s1_ofs_p, s2_gold_c, s3_gold_q),
+                    "figures": {
+                        "F1_p_Core": s1_ofs_p["Core-Sorting"],
+                        "F1_p_Cold": s1_ofs_p["Cold-Chain"],
+                        "F1_p_Peak": s1_ofs_p["Peak-Automated"],
+                        "F1_m_Core": s1_ofs_m["Core-Sorting"],
+                    },
+                },
             },
             "S2": {
-                "axis": "who",
-                "opens": "Zirconia-Core",
-                "said_out_loud": "Each busbar trip log pools unlabelled steady-state trips across four parallel bushings replaced upon failure.",
-                "steps_left": 3,
-                "precedents": ["L09"],
-                "sides": {"over": s2_over},
-                "one_fact_shortcut": {"members": of2_members, "figures": of2_figs},
+                "axis": "against",
+                "opens": "Cold-Chain",
+                "said_out_loud": "Separate the high-amplitude nonlinear baseline from the legacy throttle rule via post-double-selection and cross-fitted orthogonal residualization before scoring the decoupled 2027 throttle schedule.",
+                "steps_left": 4,
+                "precedents": ["L94", "L147"],
+                "sides": {"over": combine_risk(s1_gold_p, s2_over_c, s3_gold_q)},
+                "one_fact_shortcut": {
+                    "members": combine_risk(s1_gold_p, s2_ofs_c, s3_gold_q),
+                    "figures": {
+                        "F2_c_Cold": s2_ofs_c["Cold-Chain"],
+                        "F2_c_Core": s2_ofs_c["Core-Sorting"],
+                        "F2_c_Peak": s2_ofs_c["Peak-Automated"],
+                    },
+                },
             },
             "S3": {
-                "axis": "what",
-                "opens": "Silicon-Nitride",
-                "said_out_loud": "Contiguous dark bands on the seam scanner merge overlapping individual micro-delaminations into single zones.",
+                "axis": "when",
+                "opens": "Peak-Automated",
+                "said_out_loud": "Propagate the fitted one-step stochastic residual distribution through iterated nonlinear Chapman-Kolmogorov transitions across the 30-hour 2027 peak schedules rather than iterating deterministic means.",
                 "steps_left": 3,
-                "precedents": ["L10"],
-                "sides": {"over": s3_over},
-                "one_fact_shortcut": {"members": of3_members, "figures": of3_figs},
+                "precedents": ["L87", "L109"],
+                "sides": {"over": combine_risk(s1_gold_p, s2_gold_c, s3_over_q)},
+                "one_fact_shortcut": {
+                    "members": combine_risk(s1_gold_p, s2_gold_c, s3_ofs_q),
+                    "figures": {
+                        "F3_q_Core": s3_ofs_q["Core-Sorting"],
+                        "F3_q_Cold": s3_ofs_q["Cold-Chain"],
+                        "F3_q_Peak": s3_ofs_q["Peak-Automated"],
+                        "F3_e_Core": s3_ofs_e["Core-Sorting"],
+                        "F3_e_Cold": s3_ofs_e["Cold-Chain"],
+                        "F3_e_Peak": s3_ofs_e["Peak-Automated"],
+                    },
+                },
             },
         },
-        "lattice": lattice,
+        "lattice": lat,
         "falsification": {
-            "check": "Corundum-Ref-2025 cross-regime invariance sum |p1(15)-p1(60)| + |p2(m=2)-p2(m=6)| + |S3(lo)-S3(hi)| (true=0)",
+            "check": "Combined historical cross-hub residual ANOVA excess (|F_env - 1|) plus orthogonalized throttle-interaction leakage (10 * |Corr(A_res, X0*X1)|)",
             "observes_target": False,
             "truth": 0.0,
-            "golden": gap_gold,
-            "rivals": {
-                "raw_direct": gap_raw,
-                "rigorous_one_fact": gap_rig,
-                "astm_freshmin_raw": gap_4pi,
-            },
+            "golden": fals_gold,
+            "rivals": fals_rivals,
         },
         "run_routes": {
-            "generous": rr_generous,
-            "calibrated": rr_cal,
-            "calibrated:half": rr_cal_half,
-            "calibrated:full": rr_cal_full,
-            "hedge": rr_hedge,
-            "hedge:blend": rr_hedge_blend,
-            "cutoff": rr_cut,
-            "cutoff:lo": rr_cut_lo,
-            "cutoff:hi": rr_cut_hi,
+            "generous": generous_R,
+            "calibrated": {"none": "no shipped archive observes realized 2027 Hub-Maasvlakte overload outcomes, decoupled throttle costs, or 30-hour sustained peak trajectories"},
+            "hedge": hedge_R,
+            "cutoff": cutoff_R,
         },
         "figures": figures,
     }
-    return spec, w, r1, r2, r3
 
-
-def print_summary(seed=SEED):
-    spec, w, r1, r2, r3 = build_spec(seed)
-    truths = true_quantities()
-    print(f"\n=== ARCH 19 SUMMARY (seed={seed}) ===")
-    for m in CANDIDATES:
-        t = truths[m]
-        g1, g2, g3 = r1[m]["golden"], r2[m]["golden"], r3[m]["golden"]
-        rg = spec["members"][m]["golden"]
-        f_lo, f_hi = min(spec["members"][m]["family"]), max(spec["members"][m]["family"])
-        call = "QUALIFIES" if rg >= R_MIN else "FAIL"
-        print(
-            f"  {m:16s} | R_sys={rg:.4f} (true={t['r_sys']:.4f}, fam=[{f_lo:.4f},{f_hi:.4f}]) -> {call:9s} | "
-            f"p1={g1:.4f} (raw={r1[m]['raw2d']:.4f}, w0={r1[m]['wicksell_t0']:.4f}) | "
-            f"p2={g2:.4f} (exp={r2[m]['exp_haz']:.4f}, fm={r2[m]['fresh_min']:.4f}) | "
-            f"nu3={g3:.3f} (raw={r3[m]['nu_raw']:.3f}, resc={r3[m]['nu_resc']:.3f})"
-        )
+    if verbose:
+        print(f"=== SEED {seed} DIAGNOSTICS ===")
+        print(f"Step 1 LOEO CV MSE: ERM={np.mean(loeo_erm):.3f} vs Invariant={np.mean(loeo_inv):.3f} ({np.mean(loeo_inv)/np.mean(loeo_erm):.2f}x ERM win!)")
+        print(f"Step 1 Env ANOVA: Invariant F={f_inv.statistic:.2f} (p={f_inv.pvalue:.4f}) | ERM F={f_erm.statistic:.1f} | E6 Z0|X_inv t={z0_te_shift_t:.1f}")
+        print(f"Step 1 p_surge:   Gold={ {m: round(s1_gold_p[m],4) for m in MODULES} } | ERM={ {m: round(s1_erm_p[m],4) for m in MODULES} }")
+        print(f"Step 2 PDS sel={len(sel)} (overlap {len(set(sel)&set(range(10)))}/10), tau_gold={tau_gold.round(2)} vs Ridge tau0={w2_jridge[-3]:.2f}")
+        print(f"Step 2 C_ctrl:    Gold={ {m: round(s2_gold_c[m],2) for m in MODULES} } | JRidge={ {m: round(s2_jridge_c[m],2) for m in MODULES} } | JMLP={ {m: round(s2_jmlp_c[m],2) for m in MODULES} }")
+        print(f"Step 3 q_esc:     Gold={ {m: round(s3_gold_q[m],4) for m in MODULES} } | Det={ {m: round(s3_det_q[m],4) for m in MODULES} } | EKF={ {m: round(s3_ekf_q[m],4) for m in MODULES} }")
+        print(f"Step 3 E[Y_30]:   Gold={ {m: round(s3_gold_e[m],2) for m in MODULES} } | Det={ {m: round(s3_det_e[m],2) for m in MODULES} }")
+        print(f"Combine R_m (EUR M, ceiling {RISK_CEILING}):")
+        print(f"  Truth : { {m: round(truth_R[m],3) for m in MODULES} }")
+        print(f"  Golden: { {m: round(gold_R[m],3) for m in MODULES} }  (Fam range: { {m: (round(min(fam_R[m]),3), round(max(fam_R[m]),3)) for m in MODULES} })")
     return spec
 
 
-def main():
-    if "--multiseed" in sys.argv:
-        seeds = [SEED + k for k in range(5)]
-        all_ok = True
-        calls = []
-        for sd in seeds:
-            spec = print_summary(sd)
-            rc = corelib.run(spec)
-            call_s = tuple(m for m in CANDIDATES if spec["members"][m]["golden"] >= R_MIN)
-            calls.append((sd, rc, call_s))
-            if rc != 0:
-                all_ok = False
-        print("\n=== MULTISEED SUMMARY ===")
-        for sd, rc, cs in calls:
-            print(f"  seed {sd}: rc={rc}, qualifying={cs}")
-        if len({c[2] for c in calls}) != 1:
-            print("FAIL: call changed across seeds!")
-            sys.exit(1)
-        sys.exit(0 if all_ok else 1)
-    spec = print_summary(SEED)
-    sys.exit(corelib.run(spec))
-
-
 if __name__ == "__main__":
-    main()
+    seed_arg = int(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1].isdigit() else DEFAULT_SEED
+    spec = run_core(seed_arg, verbose=True)
+    sys.exit(corelib.run(spec))

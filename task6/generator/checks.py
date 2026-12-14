@@ -1,16 +1,10 @@
 #!/usr/bin/env python3
-"""task6/generator/checks.py -- Architecture 19 mechanical, statistical, and semantic-fork assertions.
-Verifies:
-  - Target pack breadth (11 files, 8 formats, 2 large messy CSVs >20,000 rows, 3 distractors)
-  - Normalized-whitespace PDF governing-clause assertions
-  - SF1..SF9 semantic fork closures (each SF token asserted explicitly)
-  - R1..R7 bar assertions (data integrity, no leaks, zero dates > 2026-12-31, exact SQLite joins)
-  - Exact CSV / XLSX / submission.md parity and live Excel formulas (zero error tokens)
-  - Distractor deletion invariance (deleting all 3 distractors leaves results bit-identical)
+"""task6/generator/checks.py -- Architecture 20 comprehensive pack, deliverable, bar-block (R1-R7),
+semantic-fork (SF1-SF8), standalone Python pipeline execution, distractor-deletion invariance,
+and LibreOffice Calc zero-formula-error audit.
 """
 import csv
 import json
-import math
 import os
 import re
 import shutil
@@ -19,13 +13,12 @@ import subprocess
 import sys
 import tempfile
 
+import numpy as np
 import openpyxl
 from pypdf import PdfReader
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.dirname(HERE)
-TARGET_DIR = os.path.join(TASK_DIR, "target")
-GOLDEN_DIR = os.path.join(TASK_DIR, "golden")
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
@@ -33,138 +26,206 @@ import results as RES  # noqa: E402
 import world as WD     # noqa: E402
 
 
-def _norm_ws(txt):
-    return re.sub(r"-\s+", "-", re.sub(r"\s+", " ", txt)).strip()
+class Checker:
+    def __init__(self):
+        self.passed = 0
+        self.failed = []
 
-
-def run_checks():
-    failures = []
-
-    def check(cond, msg):
+    def check(self, cond, msg):
         if cond:
-            print(f"  PASS  {msg}")
+            self.passed += 1
         else:
-            print(f"  FAIL  {msg}")
-            failures.append(msg)
+            self.failed.append(msg)
+            print(f"FAIL: {msg}")
 
-    # -------------------------------------------------------------------------
-    # 1. Pack inventory & R1-R7 data-pack bar
-    # -------------------------------------------------------------------------
-    target_files = sorted(os.listdir(TARGET_DIR))
-    expected_files = sorted(WD.FILES.values())
-    check(target_files == expected_files, f"R1 pack inventory exact ({len(target_files)} files)")
-    exts = {os.path.splitext(f)[1].lower() for f in target_files}
-    check(len(exts) >= 6, f"R2 multi-format diversity ({len(exts)} formats: {', '.join(sorted(exts))})")
-    check(len(WD.DISTRACTOR_FILES) >= 3, f"R3 unlabelled distractors ({len(WD.DISTRACTOR_FILES)})")
+    def summary(self):
+        print(f"checks.py summary: {self.passed} PASS, {len(self.failed)} FAIL")
+        if self.failed:
+            sys.exit(1)
 
-    with open(os.path.join(TARGET_DIR, WD.FILES["microscopy_csv"]), encoding="utf-8") as f:
-        n_micro = sum(1 for _ in f) - 1
-    with open(os.path.join(TARGET_DIR, WD.FILES["busbar_csv"]), encoding="utf-8") as f:
-        n_busbar = sum(1 for _ in f) - 1
-    check(n_micro >= 20000 and n_busbar >= 20000, f"R4 two large CSVs >= 20,000 rows ({n_micro:,}, {n_busbar:,})")
 
-    # -------------------------------------------------------------------------
-    # 2. Governing PDF normalized-whitespace pin checks (SF1..SF9)
-    # -------------------------------------------------------------------------
-    pdf_path = os.path.join(TARGET_DIR, WD.FILES["spec_pdf"])
-    reader = PdfReader(pdf_path)
-    pdf_txt = _norm_ws(" ".join((pg.extract_text() or "") for pg in reader.pages))
-    check(len(reader.pages) == 2, f"PDF page count == 2 (got {len(reader.pages)})")
-    check("true three-dimensional spherical internal pores" in pdf_txt and "60.0 um" in pdf_txt, "SF1 pinned in PDF: 3D spherical internal pore diameter > 60.0 um")
-    check("apparent_diameter_px" in pdf_txt and "um_per_pixel" in pdf_txt, "SF2 pinned in PDF: pixel-to-micron objective conversion")
-    check("single individual ceramic bushing fails at or before 400.0 operating hours" in pdf_txt, "SF3 pinned in PDF: individual bushing lifetime <= 400.0 h")
-    check("unit_to_hours_divisor" in pdf_txt and "60.0 for ABB-PLC-V3" in pdf_txt, "SF4 pinned in PDF: PLC timestamp normalization to hours")
-    check("individual micro-delaminations whose individual length strictly exceeds 45.0 mm" in pdf_txt, "SF5 pinned in PDF: individual micro-delaminations > 45.0 mm per m")
-    check("RATIFIED_2026-12-15" in pdf_txt and "2026-09-14 draft is superseded" in pdf_txt, "SF6 pinned in PDF: ratified 2026-12-15 JSON spec governs")
-    check("R_sys,g >= 0.700" in pdf_txt and "unrounded composite survival score" in pdf_txt, "SF8 pinned in PDF: unrounded R_sys,g >= 0.700 floor")
-    check("kiln_sintering_energy_tariff_2026.xlsx" in pdf_txt and "raw_powder_batch_assay_certs_2026.json" in pdf_txt and "iso_17025_lab_accreditation_schedule.txt" in pdf_txt, "SF9 pinned in PDF: three administrative distractors excluded")
-
-    # Zero method-leak scan on governing PDF (word-boundary regex so 'unlabelled'/'shall' do not false-trigger)
-    for forbidden in ("bach", "wicksell", "saltykov", "volterra", "abel", "cox", "palm", "matheron", "hall", "boolean", "m/g/inf", "vacancy", "richardson"):
-        check(re.search(rf"\b{re.escape(forbidden)}\b", pdf_txt.lower()) is None, f"R5 zero method leak in PDF ('{forbidden}')")
-
-    # -------------------------------------------------------------------------
-    # 3. SQLite relational integrity & R6 no post-freeze dates
-    # -------------------------------------------------------------------------
-    conn = sqlite3.connect(os.path.join(TARGET_DIR, WD.FILES["sqlite_db"]))
-    cur = conn.cursor()
-    n_obj = cur.execute("SELECT COUNT(*) FROM microscope_objectives").fetchone()[0]
-    n_prep = cur.execute("SELECT COUNT(*) FROM specimen_preparations").fetchone()[0]
-    n_ctrl = cur.execute("SELECT COUNT(*) FROM rack_controllers").fetchone()[0]
-    n_bench = cur.execute("SELECT COUNT(*) FROM test_bench_registry").fetchone()[0]
-    conn.close()
-    check(n_obj == 4 and n_prep == 7 and n_ctrl == 2 and n_bench == 1350, f"R6 SQLite tables complete ({n_obj}/{n_prep}/{n_ctrl}/{n_bench})")
-
-    # -------------------------------------------------------------------------
-    # 4. Results cache, SF7 variant invariance, golden CSV & XLSX parity
-    # -------------------------------------------------------------------------
+def main():
+    ck = Checker()
+    target_dir = os.path.join(TASK_DIR, "target")
+    golden_dir = os.path.join(TASK_DIR, "golden")
     with open(os.path.join(HERE, "results_cache.json"), encoding="utf-8") as f:
-        res = json.load(f)
-    gold_set = res["qualifying_set"]
-    check(gold_set == ["Alumina-Dense", "Zirconia-Core", "Silicon-Nitride"], f"Golden call exact: {gold_set}")
-    all_vr_same = all(vr["qualifying"] == gold_set for vr in res["valid_routes"])
-    check(all_vr_same and len(res["valid_routes"]) >= 6, f"SF7 all {len(res['valid_routes'])} valid routes file identical call")
-    check(res["combined_ref_gap"]["golden"] < 0.03 and res["combined_ref_gap"]["raw_direct"] > 0.25, f"R7 Corundum-Ref-2025 invariance separation ({res['combined_ref_gap']['golden']:.4f} vs {res['combined_ref_gap']['raw_direct']:.4f})")
+        C = json.load(f)
 
-    # Golden CSV parity
-    csv_path = os.path.join(GOLDEN_DIR, WD.GOLDEN_FILES["summary_csv"])
-    with open(csv_path, encoding="utf-8", newline="") as f:
-        rows = list(csv.DictReader(f))
-    check(len(rows) == 5, f"Golden CSV has 5 candidate rows (got {len(rows)})")
-    for row in rows:
-        m = row["formulation"]
-        sm = res["summary"][m]
-        check(abs(float(row["composite_survival_r_sys"]) - sm["r_sys"]) < 1e-6, f"CSV R_sys matches cache for {m}")
-        check(row["qualification_status"] == sm["status"], f"CSV status matches cache for {m}")
+    # 1. File inventory & R1-R7 bar block
+    actual_files = sorted(os.listdir(target_dir))
+    expected_files = sorted(WD.FILES.values())
+    ck.check(actual_files == expected_files, f"target/ files mismatch: {actual_files} vs {expected_files}")
+    ck.check(len(actual_files) == 12, f"Expected 12 target files, got {len(actual_files)}")
+    ck.check(len(WD.DISTRACTOR_FILES) >= 2, "Need >= 2 unlabelled distractors")
+    for fn in WD.DISTRACTOR_FILES:
+        ck.check(os.path.exists(os.path.join(target_dir, fn)), f"Missing distractor {fn}")
 
-    # Golden XLSX formula structure & LibreOffice Calc 0-error recalculation
-    xlsx_path = os.path.join(GOLDEN_DIR, WD.GOLDEN_FILES["audit_xlsx"])
-    wb_f = openpyxl.load_workbook(xlsx_path, data_only=False)
-    want_tabs = ["Qualification Summary", "Pore Stereology", "Bushing Endurance", "Seam Delamination", "Calibration Checks", "Audit Notes"]
-    check(wb_f.sheetnames == want_tabs, f"Golden XLSX domain-native tabs exact: {wb_f.sheetnames}")
-    ws_sum = wb_f["Qualification Summary"]
-    check(str(ws_sum["J9"].value).startswith("=") and str(ws_sum["F5"].value).startswith("="), "Qualification Summary uses live Excel formulas")
+    # Large CSV check (2 large CSVs > 1 MB each)
+    s1_sz = os.path.getsize(os.path.join(target_dir, WD.FILES["s1_train_csv"]))
+    s2_sz = os.path.getsize(os.path.join(target_dir, WD.FILES["s2_train_csv"]))
+    ck.check(s1_sz > 2_000_000, f"s1_train_csv too small: {s1_sz}")
+    ck.check(s2_sz > 2_000_000, f"s2_train_csv too small: {s2_sz}")
 
-    with tempfile.TemporaryDirectory(prefix="t6_lo_calc_") as tmpd:
-        lo_prof = os.path.join(tmpd, "lo_prof")
-        subprocess.run(
-            ["libreoffice", f"-env:UserInstallation=file://{lo_prof}", "--headless", "--convert-to", "xlsx", "--outdir", tmpd, xlsx_path],
-            check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    # 2. Governing PDF check (exact 2 pages, pure WHAT, zero method leaks)
+    pdf_path = os.path.join(target_dir, WD.FILES["spec_pdf"])
+    reader = PdfReader(pdf_path)
+    ck.check(len(reader.pages) == 2, f"Expected 2-page PDF, got {len(reader.pages)}")
+    pdf_txt = "\n".join(p.extract_text() or "" for p in reader.pages)
+    for must_have in ("MRGC-2027", "4.50", "1.80", "38.0", "40.0", "RATIFIED_2027", "PROVISIONAL_OCT2026",
+                      "Core-Sorting", "Cold-Chain", "Peak-Automated", "190,000", "215,000", "220,000"):
+        ck.check(must_have in pdf_txt, f"PDF missing required pin: {must_have}")
+    for forbidden in ("invariant causal", "anti-causal", "regularization-induced", "post-double-selection",
+                      "Robinson", "Chapman-Kolmogorov", "Kramers", "bistable", "saddle-node", "Monte Carlo",
+                      "spurious", "orthogonalization", "DML", "ICP", "IRM", "EKF"):
+        ck.check(re.search(rf"\b{re.escape(forbidden)}\b", pdf_txt, re.I) is None,
+                 f"PDF leaked forbidden term: {forbidden}")
+
+    # 3. SQLite calibration register & exact firmware v1 conformation check
+    con = sqlite3.connect(os.path.join(target_dir, WD.FILES["cal_sqlite"]))
+    n_gains = con.execute("SELECT COUNT(*) FROM sensor_gains").fetchone()[0]
+    n_hubs = con.execute("SELECT COUNT(*) FROM hub_registry").fetchone()[0]
+    con.close()
+    ck.check(n_gains == 16, f"Expected 16 sensor_gains rows, got {n_gains}")
+    ck.check(n_hubs == 6, f"Expected 6 hub_registry rows, got {n_hubs}")
+    ck.check(C["archive_counts"]["s1_v1_conformed_rows"] > 6000, "Too few v1 rows conformed")
+
+    # 4. Data integrity & continuity checks (TSV state continuity, no NaN, dates <= 2026-12-31)
+    with open(os.path.join(target_dir, WD.FILES["s3_train_tsv"]), encoding="utf-8") as f:
+        rdr = csv.DictReader(f, delimiter="\t")
+        prev_by_run = {}
+        n_tsv = 0
+        max_cont_err = 0.0
+        for row in rdr:
+            n_tsv += 1
+            ck.check(row["run_date"] <= WD.AS_OF, f"TSV date past as_of: {row['run_date']}")
+            rid = row["run_id"]
+            t = int(row["hour_t"])
+            y0 = float(row["backlog_index_t"])
+            y1 = float(row["backlog_index_next"])
+            if rid in prev_by_run:
+                max_cont_err = max(max_cont_err, abs(y0 - prev_by_run[rid]))
+            prev_by_run[rid] = y1
+    ck.check(n_tsv == 30000, f"Expected 30,000 TSV rows, got {n_tsv}")
+    ck.check(max_cont_err < 1e-6, f"TSV state continuity broken: max diff {max_cont_err}")
+
+    # 5. Core numerical / structural checks (R1-R7 + SF1-SF8)
+    s1, s2, s3, comb = C["step1"], C["step2"], C["step3"], C["combine"]
+    ck.check(comb["golden_deploy"] == ["Cold-Chain"], f"Wrong golden deploy set: {comb['golden_deploy']}")
+    ck.check(comb["cartesian_count"] >= 1728, f"Cartesian count too low: {comb['cartesian_count']}")
+    ck.check(comb["cartesian_flips"] == 0, f"Cartesian flips detected: {comb['cartesian_flips']}")
+    ck.check(s1["loeo_ratio"] > 3.5, f"ERM LOEO dominance too weak: {s1['loeo_ratio']}")
+    ck.check(s1["anova_F_inv"] < 2.5 and s1["anova_F_erm"] > 100.0, "S1 ANOVA separation weak")
+    ck.check(s2["propensity_r2"] > 0.90, f"S2 propensity R^2 too low: {s2['propensity_r2']}")
+    ck.check(s2["tau_jridge"][0] > 0.0 and s2["tau_gold"][0] < -10.0, "S2 RIC sign flip absent")
+    ck.check(s3["one_step_r2"] > 0.95, f"S3 1-step R^2 too low: {s3['one_step_r2']}")
+    ck.check(all(v == 0.0 for v in s3["shortcuts"]["det_rollout_q"].values()), "S3 deterministic rollout escaped")
+    ck.check(s3["golden_q_esc"]["Peak-Automated"] > 0.70, "S3 Peak-Automated escape too low")
+    # Every single-stump loss flips the call!
+    for key in ("S1_lost", "S2_lost", "S3_lost", "reflex_all_lost", "rigorous_standard_ml",
+                "one_fact_lin_inv", "one_fact_lin_dml", "one_fact_ekf"):
+        ck.check(comb["routes_deploy"][key] != comb["golden_deploy"], f"Route {key} landed golden call!")
+    # Margin vs valid half-spread >= 1.8x and worst-case Cartesian clearance >= EUR 0.25M on every module
+    for m in WD.MODULES:
+        margin = abs(4.50 - comb["golden_R_m"][m])
+        hspread = 0.5 * (comb["cartesian_max_R_m"][m] - comb["cartesian_min_R_m"][m])
+        worst_clear = (4.50 - comb["cartesian_max_R_m"][m]) if m in comb["golden_deploy"] else (comb["cartesian_min_R_m"][m] - 4.50)
+        ck.check(margin / hspread >= 1.8 and worst_clear >= 0.25,
+                 f"Module {m} margin/half-spread or clearance too thin: {margin/hspread:.2f}x, clear {worst_clear:.3f}M")
+    # SF1 provisional fork differs cleanly
+    ck.check(comb["sf1_provisional_R_m"]["Cold-Chain"] != comb["golden_R_m"]["Cold-Chain"], "SF1 provisional identical")
+    # SF2 uncalibrated v1 fork shifts Step 1
+    ck.check(abs(s1["shortcuts"]["uncal_p"]["Core-Sorting"] - s1["golden_p_surge"]["Core-Sorting"]) > 5e-4, "SF2 uncal had no effect")
+    # SF3 plugin mean>38 differs strongly from full predictive tail
+    ck.check(abs(s1["shortcuts"]["plugin_mean_gt38_p"]["Cold-Chain"] - s1["golden_p_surge"]["Cold-Chain"]) > 0.02, "SF3 plugin close to tail")
+    # SF4 Step 1 invariant model family convergence (all 13 valid variants inside band & same call)
+    ck.check(len(s1["valid_variants"]) >= 12, f"SF4 too few Step 1 valid variants: {len(s1['valid_variants'])}")
+    # SF5 Step 2 orthogonal DML family convergence (all 14 valid variants inside band & same call)
+    ck.check(len(s2["valid_variants"]) >= 12, f"SF5 too few Step 2 valid variants: {len(s2['valid_variants'])}")
+    # SF6 Step 3 stochastic rollout family convergence (all 13 valid variants inside band & same call)
+    ck.check(len(s3["valid_variants"]) >= 12, f"SF6 too few Step 3 valid variants: {len(s3['valid_variants'])}")
+    # SF7 rounding before threshold comparison gives identical call (min margin > 0.60M)
+    rounded_deploy = [m for m in WD.MODULES if round(comb["golden_R_m"][m], 2) < 4.50]
+    ck.check(rounded_deploy == comb["golden_deploy"], f"SF7 rounding flipped call: {rounded_deploy}")
+    # SF8 distractor files excluded from R_m (verified below via distractor-deletion invariance)
+    ck.check(len(WD.DISTRACTOR_FILES) == 2, "SF8 distractor count check")
+
+    # 6. Distractor-deletion invariance test (copy target without distractors, run standalone pipeline!)
+    tmp_dir = tempfile.mkdtemp(prefix="task6-checks-")
+    try:
+        clean_dir = os.path.join(tmp_dir, "no_distractors")
+        os.makedirs(clean_dir)
+        for fn in os.listdir(target_dir):
+            if fn not in WD.DISTRACTOR_FILES:
+                shutil.copy2(os.path.join(target_dir, fn), os.path.join(clean_dir, fn))
+        py_path = os.path.join(golden_dir, WD.GOLDEN_FILES["pipeline_py"])
+        out_csv = os.path.join(tmp_dir, "pred_no_dist.csv")
+        env = dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1")
+        r = subprocess.run([sys.executable, py_path, "--data-dir", clean_dir, "--out-csv", out_csv],
+                           capture_output=True, text=True, env=env, timeout=180)
+        ck.check(r.returncode == 0, f"Standalone pipeline failed without distractors: {r.stderr}")
+        if r.returncode == 0:
+            gold_csv_bytes = open(os.path.join(golden_dir, WD.GOLDEN_FILES["predictions_csv"]), "rb").read()
+            nodist_bytes = open(out_csv, "rb").read()
+            ck.check(gold_csv_bytes == nodist_bytes, "Pipeline output changed when distractors were deleted!")
+
+        # 7. LibreOffice Calc formula recalculation check on golden workbook (isolated profile!)
+        xlsx_src = os.path.join(golden_dir, WD.GOLDEN_FILES["audit_xlsx"])
+        lo_out = os.path.join(tmp_dir, "lo_recalc")
+        os.makedirs(lo_out)
+        prof = "file://" + os.path.join(tmp_dir, "lo_profile")
+        r_lo = subprocess.run(
+            ["soffice", f"-env:UserInstallation={prof}", "--headless", "--convert-to", "xlsx", "--outdir", lo_out, xlsx_src],
+            capture_output=True, text=True, timeout=120,
         )
-        recalc_path = os.path.join(tmpd, os.path.basename(xlsx_path))
-        wb_v = openpyxl.load_workbook(recalc_path, data_only=True)
-        err_cells = []
-        for sname in wb_v.sheetnames:
-            ws = wb_v[sname]
-            for row in ws.iter_rows(values_only=False):
+        ck.check(r_lo.returncode == 0, f"LibreOffice Calc conversion failed: {r_lo.stderr}")
+        recalc_path = os.path.join(lo_out, WD.GOLDEN_FILES["audit_xlsx"])
+        if os.path.exists(recalc_path):
+            wb_val = openpyxl.load_workbook(recalc_path, data_only=True)
+            wb_frm = openpyxl.load_workbook(xlsx_src, data_only=False)
+            n_formulas = 0
+            err_cells = []
+            for sname in wb_val.sheetnames:
+                ws_v = wb_val[sname]
+                ws_f = wb_frm[sname]
+                for row in ws_f.iter_rows():
+                    for cell in row:
+                        if isinstance(cell.value, str) and cell.value.startswith("="):
+                            n_formulas += 1
+                            val = ws_v[cell.coordinate].value
+                            if val is None or (isinstance(val, str) and val.startswith("#")):
+                                err_cells.append(f"{sname}!{cell.coordinate}={val!r}")
+            ck.check(n_formulas >= 60, f"Too few live Excel formulas: {n_formulas}")
+            ck.check(len(err_cells) == 0, f"Formula errors after LibreOffice Calc recalc: {err_cells[:8]}")
+            # Verify recalculated Release Decision R_m and calls match cache!
+            ws_dec = wb_val["Release Decision"]
+            for idx_m, m in enumerate(WD.MODULES):
+                rr = 12 + idx_m
+                val_r = float(ws_dec.cell(rr, 11).value)
+                val_c = str(ws_dec.cell(rr, 13).value)
+                exp_c = "Deploy" if m in comb["golden_deploy"] else "Hold"
+                ck.check(abs(val_r - comb["golden_R_m"][m]) < 1e-4, f"XLSX {m} R_m mismatch: {val_r} vs {comb['golden_R_m'][m]}")
+                ck.check(val_c == exp_c, f"XLSX {m} call mismatch: {val_c} vs {exp_c}")
+            wb_val.close()
+            wb_frm.close()
+
+        # 8. Header newline & ASCII cleanliness check on golden XLSX + submission.md
+        wb_chk = openpyxl.load_workbook(xlsx_src, data_only=False)
+        for sname in wb_chk.sheetnames:
+            ws = wb_chk[sname]
+            for row in ws.iter_rows(max_row=25):
                 for cell in row:
-                    if isinstance(cell.value, str) and cell.value.startswith("#"):
-                        err_cells.append(f"{sname}!{cell.coordinate}={cell.value}")
-        check(not err_cells, f"LibreOffice Calc recalculation zero formula errors (errors={err_cells})")
-        ws_sv = wb_v["Qualification Summary"]
-        check(int(ws_sv["F5"].value) == 3, f"LibreOffice recalculated COUNTIF qualifying_count == 3 (got {ws_sv['F5'].value})")
-        for idx, m in enumerate(res["candidates"]):
-            val = float(ws_sv.cell(row=9 + idx, column=10).value)
-            check(abs(val - res["summary"][m]["r_sys"]) < 1e-6, f"LibreOffice recalculated R_sys exact for {m} ({val:.6f})")
+                    if isinstance(cell.value, str):
+                        ck.check("\n" not in cell.value, f"Newline in XLSX cell {sname}!{cell.coordinate}")
+                        ck.check("\u2014" not in cell.value and "\u2013" not in cell.value, f"Unicode dash in {sname}!{cell.coordinate}")
+        wb_chk.close()
+    finally:
+        shutil.rmtree(tmp_dir, ignore_errors=True)
 
-    # Distractor deletion invariance (SF9 runtime proof)
-    with tempfile.TemporaryDirectory(prefix="t6_nodist_") as tmpd:
-        for fn in target_files:
-            if fn in WD.DISTRACTOR_FILES:
-                continue
-            shutil.copy2(os.path.join(TARGET_DIR, fn), os.path.join(tmpd, fn))
-        res_nd = RES.compute_all(tmpd)
-        max_diff = max(abs(res_nd["summary"][m]["r_sys"] - res["summary"][m]["r_sys"]) for m in res["candidates"])
-        check(max_diff < 1e-12 and res_nd["qualifying_set"] == gold_set, f"SF9 distractor-deletion invariance exact (max_diff={max_diff:.2e})")
-
-    # submission.md check: zero em/en dashes, zero boilerplate tells
     sub_txt = open(os.path.join(TASK_DIR, "submission.md"), encoding="utf-8").read()
-    check("\u2014" not in sub_txt and "\u2013" not in sub_txt, "submission.md contains zero em/en dashes")
-    check("Alumina-Dense, Zirconia-Core, and Silicon-Nitride qualify" in sub_txt, "submission.md states exact qualifying set")
+    ck.check("\u2014" not in sub_txt and "\u2013" not in sub_txt, "Unicode dash in submission.md")
 
-    print(f"\nCHECKS SUMMARY: {len(failures)} failures")
-    return 1 if failures else 0
+    ck.summary()
 
 
 if __name__ == "__main__":
-    sys.exit(run_checks())
+    main()
