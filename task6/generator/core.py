@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """task6/generator/core.py -- Architecture 22 Core Proof & Adversarial ML Gate.
 
-World: Rijnveld Datatechniek B.V. (Netherlands, Eindhoven / Hub-Maasvlakte Rotterdam, EUR, as-of 2026-12-31).
+World: Waalkade Datatechniek B.V. (Netherlands, Eindhoven / Hub-Maasvlakte Rotterdam, EUR, as-of 2026-12-31).
 Decision: Vortex-ML v4.0 2027 Production Release Certification across 3 modules
   (Core-Sorting, Cold-Chain, Peak-Automated) against the EUR 4.50M/yr MRGC-2027 risk ceiling.
   R_m = (V_m / 1,000,000) * p_surge,m * C_ctrl,m * (1 + 3.60 * q_esc,m).

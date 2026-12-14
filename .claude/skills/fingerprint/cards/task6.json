@@ -6,7 +6,7 @@
   "domain": "general-statistics-data-science",
   "subdomain": "robustness-analysis",
   "client_domain": "general-statistics-data-science",
-  "niche": "Rijnveld Datatechniek B.V. 2027 Vortex-ML v4.0 autonomous hub production release certification at Hub-Maasvlakte in Rotterdam across three machine-learning deployment modules",
+  "niche": "Waalkade Datatechniek B.V. 2027 Vortex-ML v4.0 autonomous hub production release certification at Hub-Maasvlakte in Rotterdam across three machine-learning deployment modules",
   "objective": "descriptive-distribution",
   "shape": "13",
   "answer_shape": "distribution-cut",
@@ -51,11 +51,11 @@
   "forcing_event": "cutover_or_migration",
   "org_family": "logistics_or_3pl",
   "world": {
-    "geography": "Netherlands (Eindhoven and Rotterdam; fictional Rijnveld Datatechniek B.V.)",
+    "geography": "Netherlands (Eindhoven and Rotterdam; fictional Waalkade Datatechniek B.V.)",
     "currency": "EUR",
     "org_type": "Dutch automated parcel-sorting and cold-chain logistics machine-learning platform operator",
     "invented_names": [
-      "Rijnveld Datatechniek B.V.",
+      "Waalkade Datatechniek B.V.",
       "Vortex-ML v4.0",
       "MRGC-2027",
       "Hub-Maasvlakte",
@@ -83,9 +83,9 @@
     "source": "synthetic"
   },
   "deliverables": [
-    "rijnveld_vortex_ml_pipeline.py",
-    "rijnveld_maasvlakte_2027_predictions.csv",
-    "rijnveld_vortex_v4_release_audit.xlsx"
+    "waalkade_vortex_ml_pipeline.py",
+    "waalkade_maasvlakte_2027_predictions.csv",
+    "waalkade_vortex_v4_release_audit.xlsx"
   ],
   "opening_move": "question-first",
   "question_form": "where",
@@ -95,7 +95,7 @@
     "deliverable set": "csv+py+xlsx"
   },
   "driver": "Certifying which Vortex-ML v4.0 release modules clear a EUR 4.50 million annual SLA risk ceiling at newly commissioned Hub-Maasvlakte multiplies three zero-prose-hint, asymptotically CV-inverted statistical-learning estimates where standard supervised pipelines pass every routine check yet fail as N -> infinity. First, five-hub shift archives carry three environment-varying anti-causal telemetry channels that beat invariant causal predictors fourfold on LOHO and 5-fold CV with matched 1D target marginals while collapsing OOD surge risk. Second, five-hub dispatch logs mix two unlabelled latent operating regimes whose multivariate covariance matrices (matched 1D N(0,1) marginals) and conditional cost laws stay invariant while latent regime prevalence shifts across hubs and onto Hub-Maasvlakte, causing pooled ML, hub-FE averaging, covariate-shift IWERM/DR, and even the infinite-sample training Bayes regressor E_tr[Y|X] to overstate Cold-Chain unit cost by +19 to +23 EUR until multi-environment latent-regime EM and unlabelled target-prior MLE/BBSE recover true costs. Third, historical five-lane peak windows carry a covariate-gated shared-volatility scale mixture with zero pairwise Pearson/Spearman correlation and zero linear mixed-model ICC, causing independent-lane, exact 1D heavy-tail, direct 1-lane classifier plus Poisson-Binomial, heteroskedastic independent-lane, and unconditional scale models to collapse 12-lane simultaneous co-exceedance risk (>= 6 of 12 lanes |dev| > 32.0) until covariate-gated shared-volatility modeling scales the joint tail from five to twelve parallel lanes.",
-  "driver_concrete": "Rijnveld Datatechniek B.V. deploys Cold-Chain (EUR 3.816M annual SLA risk, below EUR 4.50M) and holds Core-Sorting (EUR 5.761M) and Peak-Automated (EUR 5.256M) in shadow mode at Hub-Maasvlakte in 2027.",
+  "driver_concrete": "Waalkade Datatechniek B.V. deploys Cold-Chain (EUR 3.816M annual SLA risk, below EUR 4.50M) and holds Core-Sorting (EUR 5.761M) and Peak-Automated (EUR 5.256M) in shadow mode at Hub-Maasvlakte in 2027.",
   "stump": "Three all-hard zero-prose-hint asymptotically CV-inverted statistical-learning steps (25/25/25 + 15 Rec + 10 IF = 100) combined multiplicatively via R_m = (V_m/1e6) * p_surge_m * C_ctrl_m * (1 + 3.60 * q_esc_m): S1 proven multi-environment ICP anti-causal OOD shift (L152/L154) opening Core-Sorting, S2 multi-environment latent-regime prior-shift EM opening Cold-Chain against pooled ML, IWERM/DR, and infinite-sample Bayes-Tr, and S3 zero-correlation covariate-gated shared-volatility 5-to-12-lane tail copula opening Peak-Automated against independent Gaussian/1D/Logit/GBDT/MLP/HetGauss and unconditional scale EM; all 17 real-ML adversaries fail and all reflex/run routes earn 10/100.",
   "differentiation": {
     "task6": "v22 keeps v20/v21 proven 2-for-2 pinned Step 1 anti-causal OOD shift (L152/L154) and replaces prose-telegraphed Front-Door/Proximal steps (R219/R220) with two completely silent, zero-extra-column, zero-prose-hint asymptotic statistical-learning theorems: multi-hub latent-regime prior-shift adaptation (Step 2) and zero-correlation covariate-gated shared-volatility 5-to-12-lane tail-copula scaling (Step 3), defeating all 17 real-ML adversaries.",

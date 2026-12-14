@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Rijnveld Datatechniek B.V. - Vortex-ML v4.0 Production Release Certification Pipeline (MRGC-2027).
+"""Waalkade Datatechniek B.V. - Vortex-ML v4.0 Production Release Certification Pipeline (MRGC-2027).
 
 Standalone, reproducible statistical-learning pipeline trained on the 2024 to 2026 Dutch regional
 hub archives to certify the three Hub-Maasvlakte 2027 Vortex-ML v4.0 modules (Core-Sorting,
 Cold-Chain, Peak-Automated) against the EUR 4.50 million/yr annual SLA risk ceiling.
 
 Usage:
-    python3 rijnveld_vortex_ml_pipeline.py --data-dir ../target --out-csv rijnveld_maasvlakte_2027_predictions.csv
+    python3 waalkade_vortex_ml_pipeline.py --data-dir ../target --out-csv waalkade_maasvlakte_2027_predictions.csv
 """
 import argparse
 import csv
@@ -371,9 +371,9 @@ def fit_shared_volatility_peak_model(data_dir, dev_thresh, k_min):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Rijnveld Vortex-ML v4.0 2027 Certification Pipeline")
+    ap = argparse.ArgumentParser(description="Waalkade Vortex-ML v4.0 2027 Certification Pipeline")
     ap.add_argument("--data-dir", default="target", help="Directory containing MRGC-2027 archive files")
-    ap.add_argument("--out-csv", default="rijnveld_maasvlakte_2027_predictions.csv", help="Output predictions CSV")
+    ap.add_argument("--out-csv", default="waalkade_maasvlakte_2027_predictions.csv", help="Output predictions CSV")
     args = ap.parse_args()
 
     params = load_ratified_parameters(args.data_dir)
@@ -424,7 +424,7 @@ def main():
         w.writeheader()
         w.writerows(rows)
 
-    print("Rijnveld Datatechniek B.V. - Vortex-ML v4.0 2027 Release Certification (MRGC-2027)")
+    print("Waalkade Datatechniek B.V. - Vortex-ML v4.0 2027 Release Certification (MRGC-2027)")
     print(f"  Step 1: Conformed v1 rows={s1['n_v1_conformed']:,} | Invariant cols={s1['invariant_cols']} (ANOVA F={s1['anova_F']:.2f})")
     print(f"  Step 2: Latent-Regime EM hub priors={[round(x, 3) for x in s2['pis_hub']]} | target priors={ {m: round(s2['pi_mods'][m], 3) for m in MODULES} } (Mix ANOVA F={s2['f_mix']:.2f})")
     print(f"  Step 3: Shared-Volatility EM scales={[round(x, 2) for x in s3['scales']]} pts")

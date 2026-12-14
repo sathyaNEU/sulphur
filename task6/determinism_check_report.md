@@ -1,4 +1,4 @@
-# Determinism Check Report - `task6` (Architecture 22: Rijnveld Datatechniek B.V. - Vortex-ML v4.0 Release Certification)
+# Determinism Check Report - `task6` (Architecture 22: Waalkade Datatechniek B.V. - Vortex-ML v4.0 Release Certification)
 
 - **Audit mode:** Holistic Audit v6 - Determinism Mode (Pre-Platform Audit, Foreground Independent Replay)
 - **Date:** 2026-12-14
@@ -21,8 +21,8 @@
 | Commercial liaison exclusions (SF8) | Pinned | `MRGC-2027` §1.3 + memo §4: `nl_grid_wholesale_clearing_2024_2026.xlsx` and `rotterdam_berth_throughput_2026.json` excluded; distractor-deletion invariance verified (`0` bytes CSV diff) |
 | Firmware v1-to-v2 scaling (SF2) | Pinned | `MRGC-2027` §2.1 + `sensor_firmware_calibration_2024_2026.sqlite`: divide raw `intake_density` and `conveyor_load` by `gain_multiplier` (`7,993` v1 rows conformed cleanly) |
 | Step 2 & Step 3 pure-WHAT specification | Pinned (zero hints) | `MRGC-2027` §2.2-2.4 & memo §3 define exact 2027 target estimands and 5-lane vs 12-lane hardware geometry with zero prose hints about any statistical mechanism; identification is 100% data-driven |
-| Deliverables | Pinned | `rijnveld_vortex_ml_pipeline.py` (MD5 `334b81a09f93f6c33d3d42e76b95c278`), `rijnveld_maasvlakte_2027_predictions.csv` (MD5 `0bdb39a09f93f6c33d3d42e76b95c278`), `rijnveld_vortex_v4_release_audit.xlsx` (MD5 `d579caf78b13e2b5308923faae978853`) |
-| Standalone isolated pipeline execution | Verified | `python3 -I rijnveld_vortex_ml_pipeline.py` on fresh-unzipped `target.zip` reproduces `rijnveld_maasvlakte_2027_predictions.csv` byte-for-byte identically |
+| Deliverables | Pinned | `waalkade_vortex_ml_pipeline.py` (MD5 `334b81a09f93f6c33d3d42e76b95c278`), `waalkade_maasvlakte_2027_predictions.csv` (MD5 `0bdb39a09f93f6c33d3d42e76b95c278`), `waalkade_vortex_v4_release_audit.xlsx` (MD5 `d579caf78b13e2b5308923faae978853`) |
+| Standalone isolated pipeline execution | Verified | `python3 -I waalkade_vortex_ml_pipeline.py` on fresh-unzipped `target.zip` reproduces `waalkade_maasvlakte_2027_predictions.csv` byte-for-byte identically |
 | LibreOffice Calc formula audit | Verified | `0` formula errors (`#REF!`, `#NAME?`, `#VALUE!`, `#N/A`, `#DIV/0!`) across all 5 tabs; recalculated `Release Decision` matches `submission.md` and CSV to `< 1e-4` |
 
 ---

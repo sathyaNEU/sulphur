@@ -51,16 +51,16 @@
       },
       "bands": {
         "Core-Sorting": [
-          0.276475,
-          0.284896
+          0.276469,
+          0.284889
         ],
         "Cold-Chain": [
-          0.215039,
-          0.221588
+          0.215033,
+          0.221582
         ],
         "Peak-Automated": [
-          0.205391,
-          0.211647
+          0.205482,
+          0.21174
         ]
       },
       "precedent": [
@@ -73,9 +73,9 @@
           "Peak-Automated": 0.25
         },
         "careful": {
-          "Core-Sorting": 0.14045387382699848,
-          "Cold-Chain": 0.12418804902116885,
-          "Peak-Automated": 0.11956131589044909
+          "Core-Sorting": 0.1404538738270278,
+          "Cold-Chain": 0.12418804902119912,
+          "Peak-Automated": 0.11956131589048387
         },
         "thorough": {
           "Core-Sorting": 0.281145402985859,
@@ -92,9 +92,9 @@
       "figure": "r3_c_ctrl_table",
       "depends": [],
       "golden": {
-        "Core-Sorting": 73.40536708942882,
-        "Cold-Chain": 53.071153850207374,
-        "Peak-Automated": 71.93576683070081
+        "Core-Sorting": 73.40536708942884,
+        "Cold-Chain": 53.07115385020735,
+        "Peak-Automated": 71.93576683070076
       },
       "bands": {
         "Core-Sorting": [
@@ -121,13 +121,13 @@
         },
         "careful": {
           "Core-Sorting": 81.60160536683446,
-          "Cold-Chain": 75.21806667624081,
+          "Cold-Chain": 75.2180666762408,
           "Peak-Automated": 81.30571140484776
         },
         "thorough": {
-          "Core-Sorting": 73.40536708942882,
-          "Cold-Chain": 53.071153850207374,
-          "Peak-Automated": 71.93576683070081
+          "Core-Sorting": 73.40536708942884,
+          "Cold-Chain": 53.07115385020735,
+          "Peak-Automated": 71.93576683070076
         }
       }
     },

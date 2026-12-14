@@ -265,11 +265,11 @@ def main():
         run_csv = os.path.join(work, "verify_out.csv")
         env = dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1")
         subprocess.run(
-            [sys.executable, "-I", os.path.join(gdir, "rijnveld_vortex_ml_pipeline.py"),
+            [sys.executable, "-I", os.path.join(gdir, "waalkade_vortex_ml_pipeline.py"),
              "--data-dir", tdir, "--out-csv", run_csv],
             capture_output=True, text=True, check=True, env=env,
         )
-        assert open(run_csv, "rb").read() == open(os.path.join(gdir, "rijnveld_maasvlakte_2027_predictions.csv"), "rb").read(), \
+        assert open(run_csv, "rb").read() == open(os.path.join(gdir, "waalkade_maasvlakte_2027_predictions.csv"), "rb").read(), \
             "Executed pipeline CSV differs from shipped golden CSV!"
 
         # Compare CSV & submission.md against independent recomputation
@@ -284,7 +284,7 @@ def main():
             assert f"{c_ctrl[m]:.2f}" in sub, f"C_ctrl for {m} ({c_ctrl[m]:.2f}) missing from submission.md"
 
         # Check golden XLSX has exact 5 domain-native sheets
-        wb_g = openpyxl.load_workbook(os.path.join(gdir, "rijnveld_vortex_v4_release_audit.xlsx"), data_only=False)
+        wb_g = openpyxl.load_workbook(os.path.join(gdir, "waalkade_vortex_v4_release_audit.xlsx"), data_only=False)
         assert wb_g.sheetnames == [
             "Release Decision", "OOD Surge Model", "Latent-Regime Dispatch Model",
             "Shared-Volatility Peak Model", "Model Diagnostics",

@@ -26,7 +26,7 @@ def write_metadata():
         "as_of": WD.AS_OF,
         "archive_window": f"{WD.ARCHIVE_START} to {WD.ARCHIVE_END}",
         "decision_summary": (
-            "Determine where Rijnveld Datatechniek B.V.'s three Vortex-ML v4.0 release modules "
+            "Determine where Waalkade Datatechniek B.V.'s three Vortex-ML v4.0 release modules "
             "land against the EUR 4.50 million annual SLA risk ceiling for 2027 production "
             "deployment versus shadow hold at Hub-Maasvlakte."
         ),

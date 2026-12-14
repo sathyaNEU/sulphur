@@ -170,7 +170,7 @@ def main():
         "- Subdomain: robustness-analysis",
         "- Objective: descriptive-distribution",
         "- Decision type: structural_verdict",
-        "- Deliverables: rijnveld_vortex_ml_pipeline.py, rijnveld_maasvlakte_2027_predictions.csv, rijnveld_vortex_v4_release_audit.xlsx",
+        "- Deliverables: waalkade_vortex_ml_pipeline.py, waalkade_maasvlakte_2027_predictions.csv, waalkade_vortex_v4_release_audit.xlsx",
         "",
         "## Final Recommendation",
         "",
@@ -178,7 +178,7 @@ def main():
         "",
         "Under MRGC-2027 Section 3.1 and the ratified `RATIFIED_2027` schedule in `MRGC_2027_Parameters.xlsx`, each module's unrounded annual SLA risk combines annualized block volume `V_m`, shift-interval overload surge probability `p_surge,m`, expected dispatch disruption unit cost `C_ctrl,m`, and 12-lane simultaneous peak escalation probability `q_esc,m` via `R_m = (V_m / 1,000,000) * p_surge,m * C_ctrl,m * (1 + 3.60 * q_esc,m)`. The release verdict holds with zero flips across all "
         f"{comb['cartesian_count']:,} valid cross-family estimator combinations tested (Cold-Chain range EUR {comb['cartesian_min_R_m']['Cold-Chain']:.3f}M to {comb['cartesian_max_R_m']['Cold-Chain']:.3f}M, Core-Sorting range EUR {comb['cartesian_min_R_m']['Core-Sorting']:.3f}M to {comb['cartesian_max_R_m']['Core-Sorting']:.3f}M, Peak-Automated range EUR {comb['cartesian_min_R_m']['Peak-Automated']:.3f}M to {comb['cartesian_max_R_m']['Peak-Automated']:.3f}M). "
-        "The standalone reproducible pipeline (`rijnveld_vortex_ml_pipeline.py`), generated predictions CSV (`rijnveld_maasvlakte_2027_predictions.csv`), and executive workbook (`rijnveld_vortex_v4_release_audit.xlsx`, opening on `Release Decision`) report identical module predictions and release calls.",
+        "The standalone reproducible pipeline (`waalkade_vortex_ml_pipeline.py`), generated predictions CSV (`waalkade_maasvlakte_2027_predictions.csv`), and executive workbook (`waalkade_vortex_v4_release_audit.xlsx`, opening on `Release Decision`) report identical module predictions and release calls.",
         "",
     ] + _build_stump_block(C) + [
         "## Supplementary Questions",
@@ -205,7 +205,7 @@ def main():
         f"   - **Cold-Chain:** `(295,000 / 1,000,000) * {p_cold:.4f} * {c_cold:.2f} * (1 + 3.60 * {q_cold:.4f})` = **EUR {r_cold:.3f}M/yr** (`< 4.50M` -> **Deploy**).",
         f"   - **Core-Sorting:** `(168,000 / 1,000,000) * {p_core:.4f} * {c_core:.2f} * (1 + 3.60 * {q_core:.4f})` = **EUR {r_core:.3f}M/yr** (`>= 4.50M` -> **Hold**).",
         f"   - **Peak-Automated:** `(182,000 / 1,000,000) * {p_peak:.4f} * {c_peak:.2f} * (1 + 3.60 * {q_peak:.4f})` = **EUR {r_peak:.3f}M/yr** (`>= 4.50M` -> **Hold**).",
-        "   - Running `rijnveld_vortex_ml_pipeline.py` directly on the 2024 to 2026 archive generates `rijnveld_maasvlakte_2027_predictions.csv` byte-identically and matches every linked cell on `Release Decision` of `rijnveld_vortex_v4_release_audit.xlsx`. Commercial electricity (`nl_grid_wholesale_clearing_2024_2026.xlsx`), port berth (`rotterdam_berth_throughput_2026.json`), and `PROVISIONAL_OCT2026` draft parameters are excluded per MRGC-2027 Sections 1.2 and 1.3.",
+        "   - Running `waalkade_vortex_ml_pipeline.py` directly on the 2024 to 2026 archive generates `waalkade_maasvlakte_2027_predictions.csv` byte-identically and matches every linked cell on `Release Decision` of `waalkade_vortex_v4_release_audit.xlsx`. Commercial electricity (`nl_grid_wholesale_clearing_2024_2026.xlsx`), port berth (`rotterdam_berth_throughput_2026.json`), and `PROVISIONAL_OCT2026` draft parameters are excluded per MRGC-2027 Sections 1.2 and 1.3.",
         "",
         "## Step-by-Step",
         "",

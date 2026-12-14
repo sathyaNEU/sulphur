@@ -9,9 +9,9 @@
     "Peak-Automated": 0.20869033281210472
   },
   "r3_c_ctrl_table": {
-    "Core-Sorting": 73.40536708942882,
-    "Cold-Chain": 53.071153850207374,
-    "Peak-Automated": 71.93576683070081
+    "Core-Sorting": 73.40536708942884,
+    "Cold-Chain": 53.07115385020735,
+    "Peak-Automated": 71.93576683070076
   },
   "r4_q_esc_table": {
     "Core-Sorting": 0.18374896054911324,
@@ -133,54 +133,54 @@
     "erm_sigma": 2.5549540448993135,
     "bands_p": {
       "Core-Sorting": [
-        0.276475,
-        0.284896
+        0.276469,
+        0.284889
       ],
       "Cold-Chain": [
-        0.215039,
-        0.221588
+        0.215033,
+        0.221582
       ],
       "Peak-Automated": [
-        0.205391,
-        0.211647
+        0.205482,
+        0.21174
       ]
     },
     "bands_p_pct": {
       "Core-Sorting": [
-        27.6475,
-        28.4896
+        27.6469,
+        28.4889
       ],
       "Cold-Chain": [
-        21.5039,
-        22.1588
+        21.5033,
+        22.1582
       ],
       "Peak-Automated": [
-        20.5391,
-        21.1647
+        20.5482,
+        21.174
       ]
     },
     "bands_mean": {
       "Core-Sorting": [
-        33.836429,
-        34.519994
+        33.838166,
+        34.521766
       ],
       "Cold-Chain": [
-        31.11088,
-        31.739383
+        31.117766,
+        31.746408
       ],
       "Peak-Automated": [
-        30.712524,
-        31.332979
+        30.719364,
+        31.339957
       ]
     },
-    "anova_F_inv": 0.3683711025501302,
+    "anova_F_inv": 0.3683711025501304,
     "anova_p_inv": 0.8313260522364065,
-    "anova_F_erm": 212.12296941408815,
+    "anova_F_erm": 212.12296941408246,
     "cv5_mse_inv": 29.248542212630035,
-    "cv5_mse_erm": 6.547920928069874,
+    "cv5_mse_erm": 6.54792092806986,
     "loeo_mse_inv": 29.247971563719403,
-    "loeo_mse_erm": 7.1526303570387295,
-    "loeo_ratio": 4.089121079063898,
+    "loeo_mse_erm": 7.152630357038642,
+    "loeo_ratio": 4.089121079063948,
     "echo_F": {
       "lane_recirculation_idx": 2913.48,
       "buffer_utilization_idx": 2117.34,
@@ -243,14 +243,14 @@
         "Peak-Automated": 20.9646
       },
       "S1_inv_mlp_H20": {
-        "Core-Sorting": 27.9934,
-        "Cold-Chain": 21.7337,
-        "Peak-Automated": 20.7393
+        "Core-Sorting": 28.0928,
+        "Cold-Chain": 21.8189,
+        "Peak-Automated": 20.8088
       },
       "S1_inv_mlp_H28": {
-        "Core-Sorting": 27.9125,
-        "Cold-Chain": 21.7243,
-        "Peak-Automated": 20.7585
+        "Core-Sorting": 27.9113,
+        "Cold-Chain": 21.7231,
+        "Peak-Automated": 20.7576
       },
       "S1_inv_per_hub_avg": {
         "Core-Sorting": 28.0903,
@@ -261,9 +261,9 @@
   },
   "step2": {
     "c_ctrl": {
-      "Core-Sorting": 73.40536708942882,
-      "Cold-Chain": 53.071153850207374,
-      "Peak-Automated": 71.93576683070081
+      "Core-Sorting": 73.40536708942884,
+      "Cold-Chain": 53.07115385020735,
+      "Peak-Automated": 71.93576683070076
     },
     "bands_c_ctrl": {
       "Core-Sorting": [
@@ -280,11 +280,11 @@
       ]
     },
     "pooled_cv5_r2_pct": 29.6105,
-    "anova_F_pooled": 252.62016867572112,
-    "anova_F_mix": 0.5267096056834596,
-    "anova_p_mix": 0.7161170152076773,
-    "loho_hub_rmse_pooled": 6.637192250853477,
-    "loho_hub_rmse_mix": 0.5045277165134144,
+    "anova_F_pooled": 252.6201686757212,
+    "anova_F_mix": 0.5267096056834465,
+    "anova_p_mix": 0.716117015207687,
+    "loho_hub_rmse_pooled": 6.637192250853479,
+    "loho_hub_rmse_mix": 0.5045277165133801,
     "fitted_pis_hub_pct": [
       46.0009,
       56.5362,
@@ -297,7 +297,7 @@
       "Cold-Chain": 9.3329,
       "Peak-Automated": 41.5179
     },
-    "regime0_mean_eur": 47.8023181279125,
+    "regime0_mean_eur": 47.80231812791251,
     "regime1_mean_eur": 105.77253496512044,
     "max_1d_mean_diff_cold": 0.06126724408333347,
     "max_1d_std_diff_cold": 0.03749477232417375,
@@ -306,7 +306,7 @@
     "shortcuts": {
       "pooled_poly2_c": {
         "Core-Sorting": 81.60160536683446,
-        "Cold-Chain": 75.21806667624081,
+        "Cold-Chain": 75.2180666762408,
         "Peak-Automated": 81.30571140484776
       },
       "gbdt_c": {
@@ -325,61 +325,61 @@
         "Peak-Automated": 81.67760515788206
       },
       "iwerm_c": {
-        "Core-Sorting": 80.43892024953033,
-        "Cold-Chain": 72.1097466842591,
-        "Peak-Automated": 80.08610487208396
+        "Core-Sorting": 80.43892024953036,
+        "Cold-Chain": 72.10974668425905,
+        "Peak-Automated": 80.086104872084
       },
       "dr_c": {
         "Core-Sorting": 80.47104946939443,
-        "Cold-Chain": 72.2979413429864,
-        "Peak-Automated": 80.04063068038569
+        "Cold-Chain": 72.29794134298639,
+        "Peak-Automated": 80.04063068038568
       }
     },
     "valid_variants": {
       "S2_em_poly2_lam1": {
-        "Core-Sorting": 73.40551718790616,
-        "Cold-Chain": 53.07120124562849,
-        "Peak-Automated": 71.93584323054286
+        "Core-Sorting": 73.40551718790617,
+        "Cold-Chain": 53.07120124562851,
+        "Peak-Automated": 71.9358432305429
       },
       "S2_em_poly2_lam5": {
-        "Core-Sorting": 73.40545032112259,
-        "Cold-Chain": 53.07117994395552,
-        "Peak-Automated": 71.93580916200419
+        "Core-Sorting": 73.4054503211226,
+        "Cold-Chain": 53.07117994395555,
+        "Peak-Automated": 71.9358091620042
       },
       "S2_em_poly2_lam10": {
-        "Core-Sorting": 73.40536708942882,
-        "Cold-Chain": 53.071153850207374,
-        "Peak-Automated": 71.93576683070081
+        "Core-Sorting": 73.40536708942884,
+        "Cold-Chain": 53.07115385020735,
+        "Peak-Automated": 71.93576683070076
       },
       "S2_em_poly2_lam30": {
-        "Core-Sorting": 73.40503802269802,
-        "Cold-Chain": 53.07105530969598,
-        "Peak-Automated": 71.9356002858851
+        "Core-Sorting": 73.40503802269798,
+        "Cold-Chain": 53.071055309695936,
+        "Peak-Automated": 71.93560028588506
       },
       "S2_em_tied_sig": {
-        "Core-Sorting": 73.45910670109207,
-        "Cold-Chain": 53.226643928943915,
-        "Peak-Automated": 71.99844741419881
+        "Core-Sorting": 73.45910670109213,
+        "Cold-Chain": 53.226643928943965,
+        "Peak-Automated": 71.99844741419886
       },
       "S2_em_linear_exp": {
-        "Core-Sorting": 73.43558677392703,
-        "Cold-Chain": 53.17657774348201,
-        "Peak-Automated": 71.96215187313831
+        "Core-Sorting": 73.43558677392708,
+        "Cold-Chain": 53.176577743482,
+        "Peak-Automated": 71.96215187313832
       },
       "S2_em_huber_exp": {
-        "Core-Sorting": 73.42450507017479,
-        "Cold-Chain": 53.05384438573685,
-        "Peak-Automated": 71.93835037798824
+        "Core-Sorting": 73.42450507017477,
+        "Cold-Chain": 53.0538443857369,
+        "Peak-Automated": 71.9383503779882
       },
       "S2_em_cov_bbse": {
-        "Core-Sorting": 73.27979097761931,
-        "Cold-Chain": 54.12592343097009,
-        "Peak-Automated": 72.21140730707977
+        "Core-Sorting": 73.27979097761933,
+        "Cold-Chain": 54.12592343097008,
+        "Peak-Automated": 72.21140730707974
       },
       "S2_em_prior_mean": {
-        "Core-Sorting": 73.38612413509907,
-        "Cold-Chain": 53.21264374125036,
-        "Peak-Automated": 71.87033465698053
+        "Core-Sorting": 73.38612413509908,
+        "Cold-Chain": 53.21264374125032,
+        "Peak-Automated": 71.87033465698048
       },
       "S2_em_lam2_tied": {
         "Core-Sorting": 73.45923012830343,
@@ -387,9 +387,9 @@
         "Peak-Automated": 71.9985012468929
       },
       "S2_em_covreg_1e3": {
-        "Core-Sorting": 73.40074725968057,
-        "Cold-Chain": 53.0547570988124,
-        "Peak-Automated": 71.93123923468225
+        "Core-Sorting": 73.40074725968064,
+        "Cold-Chain": 53.054757098812374,
+        "Peak-Automated": 71.93123923468224
       },
       "S2_unsup_xgmm_moment": {
         "Core-Sorting": 73.15792877808802,
@@ -558,9 +558,9 @@
   },
   "combine": {
     "R_m": {
-      "Core-Sorting": 5.760596428499072,
-      "Cold-Chain": 3.816080245722988,
-      "Peak-Automated": 5.256096410135152
+      "Core-Sorting": 5.760596428499073,
+      "Cold-Chain": 3.8160802457229863,
+      "Peak-Automated": 5.256096410135148
     },
     "margins": {
       "Core-Sorting": 1.260596,
@@ -573,52 +573,52 @@
       "Peak-Automated": 0.756096
     },
     "cart_min": {
-      "Core-Sorting": 5.689651592023677,
-      "Cold-Chain": 3.7646930158919094,
-      "Peak-Automated": 5.185882195937769
+      "Core-Sorting": 5.689397729336204,
+      "Cold-Chain": 3.7644829317412754,
+      "Peak-Automated": 5.190479695427723
     },
     "cart_max": {
       "Core-Sorting": 5.8594779733795015,
-      "Cold-Chain": 3.9249131746653942,
-      "Peak-Automated": 5.379718065726935
+      "Cold-Chain": 3.924913174665394,
+      "Peak-Automated": 5.379718065726933
     },
     "cartesian_count": 1728,
     "cartesian_flips": 0,
     "routes_R_m": {
       "S1_lost": {
-        "Core-Sorting": 2.8778634661771885,
-        "Cold-Chain": 2.1699111618574665,
-        "Peak-Automated": 3.0112837273043707
+        "Core-Sorting": 2.8778634661777893,
+        "Cold-Chain": 2.1699111618579945,
+        "Peak-Automated": 3.0112837273052446
       },
       "S2_lost": {
         "Core-Sorting": 6.4038085370963715,
-        "Cold-Chain": 5.408553565178526,
+        "Cold-Chain": 5.408553565178525,
         "Peak-Automated": 5.940725687185139
       },
       "S3_lost": {
-        "Core-Sorting": 4.052751548886397,
-        "Cold-Chain": 3.4254158171015727,
-        "Peak-Automated": 3.810723061999351
+        "Core-Sorting": 4.052751548886398,
+        "Cold-Chain": 3.4254158171015714,
+        "Peak-Automated": 3.810723061999348
       },
       "S1_S2_lost": {
-        "Core-Sorting": 3.19919766330602,
-        "Cold-Chain": 3.075428186746995,
-        "Peak-Automated": 3.403516449147418
+        "Core-Sorting": 3.1991976633066876,
+        "Cold-Chain": 3.0754281867477444,
+        "Peak-Automated": 3.4035164491484085
       },
       "S1_S3_lost": {
-        "Core-Sorting": 2.024662856493846,
-        "Cold-Chain": 1.9477703656421936,
-        "Peak-Automated": 2.1832111609929665
+        "Core-Sorting": 2.0246628564942686,
+        "Cold-Chain": 1.9477703656426675,
+        "Peak-Automated": 2.1832111609936002
       },
       "S2_S3_lost": {
         "Core-Sorting": 4.505270468018421,
-        "Cold-Chain": 4.854862512539648,
+        "Cold-Chain": 4.854862512539647,
         "Peak-Automated": 4.3070862127862375
       },
       "reflex_all_lost": {
-        "Core-Sorting": 2.2507310564255936,
-        "Cold-Chain": 2.7605866954842546,
-        "Peak-Automated": 2.467583851706158
+        "Core-Sorting": 2.250731056426063,
+        "Cold-Chain": 2.760586695484927,
+        "Peak-Automated": 2.4675838517068756
       },
       "rigorous_standard_ml": {
         "Core-Sorting": 1.704415294216133,
@@ -626,24 +626,24 @@
         "Peak-Automated": 1.7797344214138977
       },
       "one_fact_lin_inv": {
-        "Core-Sorting": 3.2441166331334546,
-        "Cold-Chain": 2.8038148608771034,
-        "Peak-Automated": 4.1837935730068425
+        "Core-Sorting": 3.2441166331334554,
+        "Cold-Chain": 2.8038148608771025,
+        "Peak-Automated": 4.183793573006839
       },
       "one_fact_iwerm": {
-        "Core-Sorting": 6.312565076300768,
-        "Cold-Chain": 5.185049878933706,
-        "Peak-Automated": 5.851613277586117
+        "Core-Sorting": 6.3125650763007695,
+        "Cold-Chain": 5.185049878933703,
+        "Peak-Automated": 5.851613277586119
       },
       "one_fact_uncond_em": {
-        "Core-Sorting": 4.831445949072953,
-        "Cold-Chain": 4.762901758256349,
-        "Peak-Automated": 3.8079671902677767
+        "Core-Sorting": 4.831445949072954,
+        "Cold-Chain": 4.762901758256347,
+        "Peak-Automated": 3.807967190267774
       },
       "s2_dr_route": {
         "Core-Sorting": 6.315086465083881,
-        "Cold-Chain": 5.198582012068533,
-        "Peak-Automated": 5.848290636481844
+        "Cold-Chain": 5.198582012068531,
+        "Peak-Automated": 5.848290636481843
       },
       "s2_hubfe_route": {
         "Core-Sorting": 6.431181655250202,
@@ -651,36 +651,36 @@
         "Peak-Automated": 5.967898670895393
       },
       "s3_indg_route": {
-        "Core-Sorting": 3.4887636225430816,
-        "Cold-Chain": 3.4398959247221423,
-        "Peak-Automated": 2.7495213666177616
+        "Core-Sorting": 3.488763622543082,
+        "Cold-Chain": 3.439895924722141,
+        "Peak-Automated": 2.74952136661776
       },
       "s3_ind1d_route": {
-        "Core-Sorting": 3.4757669838971075,
-        "Cold-Chain": 3.427816814488051,
-        "Peak-Automated": 2.7390578889200854
+        "Core-Sorting": 3.475766983897108,
+        "Cold-Chain": 3.42781681448805,
+        "Peak-Automated": 2.7390578889200836
       },
       "s3_hetg_route": {
-        "Core-Sorting": 4.3771668497975496,
-        "Cold-Chain": 3.4335739077217826,
-        "Peak-Automated": 4.233915754420505
+        "Core-Sorting": 4.37716684979755,
+        "Cold-Chain": 3.4335739077217813,
+        "Peak-Automated": 4.233915754420503
       }
     },
     "valid_route_risks": {
       "R_s1_mlp28": {
-        "Core-Sorting": 5.7192039320317445,
-        "Cold-Chain": 3.7958352130192528,
-        "Peak-Automated": 5.228253976064013
+        "Core-Sorting": 5.7189487507685515,
+        "Cold-Chain": 3.795623391015888,
+        "Peak-Automated": 5.228040899718615
       },
       "R_s1_inv9": {
-        "Core-Sorting": 5.743547336651273,
-        "Cold-Chain": 3.805525072195117,
-        "Peak-Automated": 5.248201134468129
+        "Core-Sorting": 5.743547336651274,
+        "Cold-Chain": 3.805525072195115,
+        "Peak-Automated": 5.2482011344681245
       },
       "R_s2_cov_bbse": {
-        "Core-Sorting": 5.7507416545243935,
-        "Cold-Chain": 3.891923431124588,
-        "Peak-Automated": 5.276236501527979
+        "Core-Sorting": 5.750741654524394,
+        "Cold-Chain": 3.8919234311245874,
+        "Peak-Automated": 5.276236501527976
       },
       "R_s2_xgmm": {
         "Core-Sorting": 5.741178335393603,
@@ -688,24 +688,24 @@
         "Peak-Automated": 5.240181397630927
       },
       "R_s3_em4": {
-        "Core-Sorting": 5.762564127745302,
-        "Cold-Chain": 3.811468644221271,
-        "Peak-Automated": 5.255592223552704
+        "Core-Sorting": 5.762564127745303,
+        "Cold-Chain": 3.8114686442212693,
+        "Peak-Automated": 5.255592223552701
       },
       "R_s3_2stage_mlp": {
-        "Core-Sorting": 5.75228239707277,
-        "Cold-Chain": 3.8311760471643437,
-        "Peak-Automated": 5.23418229761821
+        "Core-Sorting": 5.752282397072771,
+        "Cold-Chain": 3.8311760471643423,
+        "Peak-Automated": 5.234182297618206
       },
       "R_all_huber": {
-        "Core-Sorting": 5.784308112017185,
-        "Cold-Chain": 3.8325270822107655,
-        "Peak-Automated": 5.279136807675124
+        "Core-Sorting": 5.784308112017183,
+        "Cold-Chain": 3.832527082210769,
+        "Peak-Automated": 5.279136807675121
       },
       "R_all_alt_family": {
-        "Core-Sorting": 5.6916988993438045,
-        "Cold-Chain": 3.7841585629412444,
-        "Peak-Automated": 5.1906912409120745
+        "Core-Sorting": 5.691444945308922,
+        "Cold-Chain": 3.7839473925392477,
+        "Peak-Automated": 5.190479695427723
       }
     }
   }

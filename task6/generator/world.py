@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """task6/generator/world.py -- Architecture 22 world metadata
-(Rijnveld Datatechniek B.V., Vortex-ML v4.0 release certification at Hub-Maasvlakte, Netherlands).
+(Waalkade Datatechniek B.V., Vortex-ML v4.0 release certification at Hub-Maasvlakte, Netherlands).
 """
 import datetime as _dt
 from zoneinfo import ZoneInfo as _ZoneInfo
 
-ORG = "Rijnveld Datatechniek B.V."
-ORG_SHORT = "RDT"
+ORG = "Waalkade Datatechniek B.V."
+ORG_SHORT = "WDT"
 STANDARD_CODE = "MRGC-2027"
 GEOGRAPHY = "Netherlands (Eindhoven and Rotterdam)"
 CURRENCY = "EUR"
@@ -126,9 +126,9 @@ DISTRACTOR_FILES = (
 )
 
 GOLDEN_FILES = {
-    "pipeline_py": "rijnveld_vortex_ml_pipeline.py",
-    "predictions_csv": "rijnveld_maasvlakte_2027_predictions.csv",
-    "audit_xlsx": "rijnveld_vortex_v4_release_audit.xlsx",
+    "pipeline_py": "waalkade_vortex_ml_pipeline.py",
+    "predictions_csv": "waalkade_maasvlakte_2027_predictions.csv",
+    "audit_xlsx": "waalkade_vortex_v4_release_audit.xlsx",
 }
 
 # Distinct per-file timestamps (no two files share a stamp; all <= 2026-12-31 in Europe/Amsterdam, CET = UTC+1)

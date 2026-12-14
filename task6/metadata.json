@@ -1,17 +1,17 @@
 {
   "task": "task6",
   "architecture": 22,
-  "organization": "Rijnveld Datatechniek B.V.",
+  "organization": "Waalkade Datatechniek B.V.",
   "geography": "Netherlands (Eindhoven and Rotterdam)",
   "currency": "EUR",
   "plan_year": 2027,
   "as_of": "2026-12-31",
   "archive_window": "2024-01-01 to 2026-12-31",
-  "decision_summary": "Determine where Rijnveld Datatechniek B.V.'s three Vortex-ML v4.0 release modules land against the EUR 4.50 million annual SLA risk ceiling for 2027 production deployment versus shadow hold at Hub-Maasvlakte.",
+  "decision_summary": "Determine where Waalkade Datatechniek B.V.'s three Vortex-ML v4.0 release modules land against the EUR 4.50 million annual SLA risk ceiling for 2027 production deployment versus shadow hold at Hub-Maasvlakte.",
   "deliverables": [
-    "rijnveld_vortex_ml_pipeline.py",
-    "rijnveld_maasvlakte_2027_predictions.csv",
-    "rijnveld_vortex_v4_release_audit.xlsx"
+    "waalkade_vortex_ml_pipeline.py",
+    "waalkade_maasvlakte_2027_predictions.csv",
+    "waalkade_vortex_v4_release_audit.xlsx"
   ],
   "distractor_files": [
     "nl_grid_wholesale_clearing_2024_2026.xlsx",
@@ -84,70 +84,70 @@
     {
       "file": "MRGC_2027_Release_Governance_Standard.pdf",
       "category": "governing_document",
-      "source": "Simulated Rijnveld Datatechniek B.V. production release governance standard (MRGC-2027)",
+      "source": "Simulated Waalkade Datatechniek B.V. production release governance standard (MRGC-2027)",
       "pull_date": "2026-12-14",
       "license": "Simulated benchmark asset (CC0-1.0 for evaluation)"
     },
     {
       "file": "vortex_engineering_handoff_memo_dec2026.docx",
       "category": "narrative_memo",
-      "source": "Simulated Rijnveld Datatechniek B.V. Eindhoven/Rotterdam engineering handoff memorandum (Dec 2026)",
+      "source": "Simulated Waalkade Datatechniek B.V. Eindhoven/Rotterdam engineering handoff memorandum (Dec 2026)",
       "pull_date": "2026-12-18",
       "license": "Simulated benchmark asset (CC0-1.0 for evaluation)"
     },
     {
       "file": "MRGC_2027_Parameters.xlsx",
       "category": "governance_parameters",
-      "source": "Simulated Rijnveld Datatechniek B.V. 2027 release parameter workbook (RATIFIED_2027 and provisional draft)",
+      "source": "Simulated Waalkade Datatechniek B.V. 2027 release parameter workbook (RATIFIED_2027 and provisional draft)",
       "pull_date": "2026-12-14",
       "license": "Simulated benchmark asset (CC0-1.0 for evaluation)"
     },
     {
       "file": "sensor_firmware_calibration_2024_2026.sqlite",
       "category": "database",
-      "source": "Simulated Rijnveld Datatechniek B.V. SQLite transducer firmware calibration and hub registry",
+      "source": "Simulated Waalkade Datatechniek B.V. SQLite transducer firmware calibration and hub registry",
       "pull_date": "2026-12-30",
       "license": "Simulated benchmark asset (CC0-1.0 for evaluation)"
     },
     {
       "file": "hub_environment_training_2024_2026.csv",
       "category": "telemetry_archive",
-      "source": "Simulated Rijnveld Datatechniek B.V. five-hub shift-interval telemetry and overload score ledger (2024-2026)",
+      "source": "Simulated Waalkade Datatechniek B.V. five-hub shift-interval telemetry and overload score ledger (2024-2026)",
       "pull_date": "2026-12-31",
       "license": "Simulated benchmark asset (CC0-1.0 for evaluation)"
     },
     {
       "file": "maasvlakte_shift_features_2027.csv",
       "category": "deployment_plan",
-      "source": "Simulated Rijnveld Datatechniek B.V. 2027 Hub-Maasvlakte planned shift telemetry table",
+      "source": "Simulated Waalkade Datatechniek B.V. 2027 Hub-Maasvlakte planned shift telemetry table",
       "pull_date": "2026-12-31",
       "license": "Simulated benchmark asset (CC0-1.0 for evaluation)"
     },
     {
       "file": "dispatch_telemetry_history_2024_2026.csv",
       "category": "dispatch_archive",
-      "source": "Simulated Rijnveld Datatechniek B.V. five-hub dispatch telemetry and unit handling cost ledger (2024-2026)",
+      "source": "Simulated Waalkade Datatechniek B.V. five-hub dispatch telemetry and unit handling cost ledger (2024-2026)",
       "pull_date": "2026-12-31",
       "license": "Simulated benchmark asset (CC0-1.0 for evaluation)"
     },
     {
       "file": "maasvlakte_dispatch_plan_2027.csv",
       "category": "deployment_plan",
-      "source": "Simulated Rijnveld Datatechniek B.V. 2027 Hub-Maasvlakte planned dispatch telemetry schedule",
+      "source": "Simulated Waalkade Datatechniek B.V. 2027 Hub-Maasvlakte planned dispatch telemetry schedule",
       "pull_date": "2026-12-31",
       "license": "Simulated benchmark asset (CC0-1.0 for evaluation)"
     },
     {
       "file": "peak_lane_archive_2024_2026.tsv",
       "category": "peak_operations_archive",
-      "source": "Simulated Rijnveld Datatechniek B.V. five-hub 5-lane peak window telemetry and lane deviation log (2024-2026)",
+      "source": "Simulated Waalkade Datatechniek B.V. five-hub 5-lane peak window telemetry and lane deviation log (2024-2026)",
       "pull_date": "2026-12-31",
       "license": "Simulated benchmark asset (CC0-1.0 for evaluation)"
     },
     {
       "file": "maasvlakte_peak_lane_plan_2027.json",
       "category": "deployment_plan",
-      "source": "Simulated Rijnveld Datatechniek B.V. ratified 2027 Hub-Maasvlakte 12-lane peak window schedule",
+      "source": "Simulated Waalkade Datatechniek B.V. ratified 2027 Hub-Maasvlakte 12-lane peak window schedule",
       "pull_date": "2026-12-31",
       "license": "Simulated benchmark asset (CC0-1.0 for evaluation)"
     },

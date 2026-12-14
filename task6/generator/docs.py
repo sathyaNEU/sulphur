@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """task6/generator/docs.py -- Architecture 22 governing standard PDF (MRGC-2027) and
-engineering handoff memo DOCX for Rijnveld Datatechniek B.V.
+engineering handoff memo DOCX for Waalkade Datatechniek B.V.
 
 Pure WHAT specifications across all three independent steps: pins module scope, archive
 conventions, firmware v1-to-v2 gain alignment, target 2027 estimands (zero hints about
@@ -66,7 +66,7 @@ def write_spec_pdf(out_dir):
     ])
 
     story = [
-        Paragraph(f"RIJNVELD DATATECHNIEK B.V.   |   GOVERNANCE STANDARD {WD.STANDARD_CODE}", st_tag),
+        Paragraph(f"WAALKADE DATATECHNIEK B.V.   |   GOVERNANCE STANDARD {WD.STANDARD_CODE}", st_tag),
         Paragraph("Vortex-ML v4.0 Production Release Certification Standard (Hub-Maasvlakte 2027)", st_title),
         Paragraph(
             f"Document ref: {WD.STANDARD_CODE} (Rev. 2.0)   |   Ratified: 14 December 2026   |   "
@@ -85,7 +85,7 @@ def write_spec_pdf(out_dir):
         ),
         Paragraph(
             "<b>1.2 Archive Freeze and Parameter Precedence.</b> Historical operating archives span "
-            "1 January 2024 through 31 December 2026 across Rijnveld's five active Dutch regional hubs "
+            "1 January 2024 through 31 December 2026 across Waalkade's five active Dutch regional hubs "
             "(Hub-Alkmaar, Hub-Breda, Hub-Zwolle, Hub-Venlo, and Hub-Arnhem). All contractual parameters, "
             "annualized block volumes, risk thresholds, and the risk ceiling shall be taken exclusively from "
             "the <b>RATIFIED_2027</b> worksheet of <b>MRGC_2027_Parameters.xlsx</b> (ratified 14 December "
@@ -266,7 +266,7 @@ def write_memo_docx(out_dir):
     normal.font.color.rgb = RGBColor(0x1E, 0x29, 0x3B)
 
     h = doc.add_paragraph()
-    r = h.add_run("RIJNVELD DATATECHNIEK B.V.  |  ENGINEERING ARCHIVE HANDOFF MEMORANDUM")
+    r = h.add_run("WAALKADE DATATECHNIEK B.V.  |  ENGINEERING ARCHIVE HANDOFF MEMORANDUM")
     r.bold = True
     r.font.size = Pt(12.0)
     r.font.color.rgb = RGBColor(0x1B, 0x36, 0x5D)
@@ -310,7 +310,7 @@ def write_memo_docx(out_dir):
     add_section(
         "2. Sensor Firmware v1-to-v2 Retrofit Across Regional Hubs",
         "During Q2 2025, systems engineering completed the transducer firmware standardization program "
-        "across Rijnveld's five Dutch regional sorting hubs. Prior to 1 July 2025, Hub-Alkmaar and "
+        "across Waalkade's five Dutch regional sorting hubs. Prior to 1 July 2025, Hub-Alkmaar and "
         "Hub-Venlo logged raw intake density and conveyor load signals under legacy firmware v1, whereas "
         "Hub-Breda, Hub-Zwolle, Hub-Arnhem, all post-retrofit records from 1 July 2025 onward, and the "
         "newly commissioned Hub-Maasvlakte instrumentation log directly on firmware v2. Exact per-hub "

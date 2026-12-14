@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""task6/generator/pack.py -- Architecture 22 data-pack generator for Rijnveld Datatechniek B.V.
+"""task6/generator/pack.py -- Architecture 22 data-pack generator for Waalkade Datatechniek B.V.
 Writes all 10 data files into out_dir from core.generate_world(world.SEED):
   1. MRGC_2027_Parameters.xlsx (RATIFIED_2027 + PROVISIONAL_OCT2026)
   2. sensor_firmware_calibration_2024_2026.sqlite
