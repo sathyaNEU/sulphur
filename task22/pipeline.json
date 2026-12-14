@@ -1,11 +1,11 @@
 {
   "task": "task22",
-  "status": "READY",
+  "status": "RUNS",
   "domain": "energy-systems-utilities",
   "subdomain": "grid-reliability-outage-analysis",
   "objective": "etl",
-  "stage": 5,
-  "stage_name": "ready",
+  "stage": 6,
+  "stage_name": "runs",
   "updated": "2026-12-14",
   "prompt_rewritten": false,
   "doctrine": "throughout",
@@ -51,6 +51,54 @@
     "two_hard_steps_lost": 35.0
   },
   "holistic": [
+    {
+      "date": "2026-12-14",
+      "architecture": 17,
+      "mode": "holistic",
+      "single_response": true,
+      "verdict": "failed",
+      "score": 2,
+      "failed_checks": [
+        "too easy: Run 1 scored 1.00 on the fair rubric (mean 1.00 against the strictly below 0.50 bar; gate rests on one usable run, thin evidence), solving all three independent steps and reaching HOLD_BASELINE."
+      ],
+      "rubric": {
+        "run1": 1.0,
+        "run2": null,
+        "mean": 1.0,
+        "stumped": false
+      },
+      "run1_score": 1.0,
+      "run2_score": null,
+      "correctness": "passed",
+      "determinism": "pinned",
+      "steps": {
+        "independent": 3,
+        "hard": 2,
+        "labels": "present",
+        "heaviest_share": 26,
+        "largest_item": 15
+      },
+      "independent_steps": "3 independent steps, 2 hard (R1 26%, R2 26%, R3 23% [downgraded hard=no due to Directive beta_i equation], REC 15%, Other 3% + IF 7%)",
+      "first_break": {
+        "run1": "none (0 lost points across all three independent steps and HOLD_BASELINE recommendation)",
+        "run2": null
+      },
+      "must_fix": [
+        "(blocking) Redesign or harden Step 3 (110 kV transmission corridors) so Directive BTO-REL-2028-09 Section 2 does not telegraph the exact corridor-indexed beta_i and sum_i (beta_i x Delta_P_i) formula, or replace Step 3 with a genuinely hard analytical mechanism whose remedy is not written in the governing formula.",
+        "(blocking) Close the 1-stage SVD-of-X bypass in Step 2 (primary-substation DER multipliers) or replace Step 2 with a stronger analytical stump where simple PCA/SVD purging of the regressor matrix alone does not recover the local slope inside the valid band.",
+        "(blocking) Harden or replace Step 1 (distribution backup-transfer burden) so the Q4 prior-outage feedback direction/timing is not explicitly telegraphed in Directive Section 2, ensuring at least two independent hard steps genuinely stump a frontier run and verifying via re-run a mean score strictly below 0.50."
+      ],
+      "routes": [
+        "stump-architect"
+      ],
+      "md5": {
+        "prompt.txt": "b471648bc94a8587e011cc7b40ad193e",
+        "target.zip": "3790cf636e03e8d132de4b3313ac076e",
+        "submission.md": "3d28354778ab3e5d97f9d8b03825c626"
+      },
+      "report": "task22/runs/arch17_holistic_check_v6.md",
+      "disagreements_with_triage": "None on score (1.00 / 100.0), correctness (passed), determinism (pinned), 0/3 steps stumped, or REDESIGN route; minor Step 3 rubric classification detail only (Holistic Audit v6 downgraded Step 3 to hard=no at 23% due to Directive beta_i formula while run-triage kept effort.json 25/25/25 pricing; both yield 100.0)."
+    },
     {
       "date": "2026-12-14",
       "architecture": 16,
@@ -381,6 +429,30 @@
   "runs": {
     "history": [
       {
+        "architecture": 17,
+        "recorded": "2026-12-14",
+        "single_response": true,
+        "file": "runs/arch17_run1.md",
+        "triage_file": "runs/arch17_triage.md",
+        "holistic_file": "runs/arch17_holistic_check_v6.md",
+        "run1": null,
+        "run1_estimated": 100.0,
+        "holistic_run1": 100.0,
+        "run2": null,
+        "average": null,
+        "counterfactual_estimated": 100.0,
+        "precedents": [
+          "R223",
+          "R224",
+          "R225"
+        ],
+        "spread": "0 of 3 independent hard steps held (exact HOLD_BASELINE call landed at E_2028 = 1,902.46 [1,710.42, 2,094.49] MWh/yr; Step 1 cracked 2/2 via lag-2+ 2-step AB FD-GMM 12,742.09 / 9,464.51 triggered by PDF Q4 feedback prose [R223]; Step 2 cracked 2/2 via 1-stage FWL SVD(tw(X)) rank-2 purging 1.3158 / 1.3097 exploiting 10.4x/8.0x X-SVD cliff, retiring previously 3-for-3 undefeated L150 [R224]; Step 3 cracked 2/2 exact to 6 decimals 177.102077 / 131.090662 via rank-368 per-class beta_i IWFE OLS literally telegraphed by PDF equation [R225]; IF 10/10; Valid Stump?: no honest entry)",
+        "first_wrong_step": {
+          "run1": "None on any graded criterion (0 losses; all 6 figures in band and HOLD_BASELINE landed; only ungraded efficiency cost is unremoved orthogonal Factor 1 SV1 = 228.89 in Step 2 residuals tripling DER SE to 0.0702 / 0.0670 while keeping 0.0% asymptotic bias)"
+        },
+        "triage": "REDESIGN (Arch 17 completely spent: Holistic Audit v6 failed, score 2, Run 1 1.00 >= 0.50; run-triage 100.0 strict / 100.0 counterfactual, 0/3 hard steps held, no honest Valid Stump? entry). Recorded R223, R224 (retiring L150), and R225 in precedents.json. Awaiting author confirmation to re-root to Architecture 18 with mandatory econometrician blind-read PDF gate and zero 1-matrix SVD shortcuts."
+      },
+      {
         "architecture": 16,
         "recorded": "2026-12-14",
         "single_response": true,
@@ -698,13 +770,15 @@
       }
     ],
     "single_response": true,
-    "files": [],
-    "triage_file": null,
-    "holistic_file": null,
-    "run1_estimated": null,
-    "holistic_run1": null,
-    "counterfactual_estimated": null,
-    "triage": null
+    "files": [
+      "runs/arch17_run1.md"
+    ],
+    "triage_file": "runs/arch17_triage.md",
+    "holistic_file": "runs/arch17_holistic_check_v6.md",
+    "run1_estimated": 100.0,
+    "holistic_run1": 100.0,
+    "counterfactual_estimated": 100.0,
+    "triage": "REDESIGN (Arch 17 completely spent: Holistic Audit v6 failed, score 2, Run 1 1.00 >= 0.50; run-triage 100.0 strict / 100.0 counterfactual, 0/3 hard steps held, no honest Valid Stump? entry). Recorded R223, R224 (retiring L150), and R225 in precedents.json. Awaiting author confirmation to re-root to Architecture 18 with mandatory econometrician blind-read PDF gate and zero 1-matrix SVD shortcuts."
   },
   "returned": [
     {
@@ -803,9 +877,16 @@
       "repair": "fix_determinism_and_harden",
       "commit": "",
       "note": "architecture 14 returned by platform Holistic Audit v6 (runs/arch14_platform_holistic_v6.md): (1) blocking Part B determinism on Step 2 DER identification (prompt/directive did not state whether 2028 DER shift is local substation-specific vs system-wide swing); (2) required non-blocking Step 1 freezing_rain_hours DL-OLS still certified HOLD (3,100.7/1,974.3) making chat-only score 0.60; (3) Step 3 plain SAR-MLE cracked (R202). Upgraded in-place to Architecture 15 (seed 22151): pinned local substation-specific DER interconnections in plain business terms + rank-3 IFE (2 shared factors in X), pinned Step 1 MWh shock + decoupled freezing_rain_hours so DL-OLS flips to RELEASE_STANDBY, and upgraded Step 3 to joint SARAR/SAC so Plain Concentrated SAR-MLE (lambda=0) flips to MANDATE_EXPANSION."
+    },
+    {
+      "date": "2026-12-14",
+      "source": "triage",
+      "repair": "design",
+      "commit": "",
+      "note": "architecture 17 spent on first single-response platform run (runs/arch17_run1.md, 37m, 170 resources): Response 1 scored 100.0/100 (Holistic Audit v6 failed, score 2, 1.00, correctness passed, determinism pinned), landing exact HOLD_BASELINE and cracking all 3 steps via R223 (prose-telegraphed predetermined-X AB FD-GMM), R224 (1-stage FWL SVD(tw(X)) rank-2 retiring L150), and R225 (PDF beta_i equation-in-prose rank-368 IWFE OLS exact to 6 decimals). Valid Stump?: no honest entry. Route REDESIGN to Architecture 18."
     }
   ],
-  "resume": "Upload target.zip + prompt.txt + golden.zip + submission.md to platform; save response to task22/runs/arch17_run1.md and run /triage-runs task22",
+  "resume": "Author decision needed: redesign task22 to Architecture 18 (/build task22 from 2) with econometrician blind-read PDF gate (WHAT-only, zero DAG/slope prose) and 3 fresh un-bypassable empirical stumps",
   "approved": null,
   "submitted": null,
   "portal": {
@@ -943,6 +1024,13 @@
       "status": "READY",
       "architecture": 17,
       "note": "Stage 3-5 complete for Architecture 17 (Baltijos Tinklo Operavimas AB 2028 Statutory Grid Adequacy Certification, Lithuania, EUR, seed 22171): retained undefeated Step 2 rank-3 IFE (L150, 3-for-3) and replaced Step 1 (weather-DL bypassed R218) with virgin predetermined_regressor_feedback_strict_exogeneity_bias (2,400 feeders x 5 yrs: Coastal 11,740.3 / Forest 9,525.3 MWh/yr, 14 sequential-exogeneity estimators) and Step 3 (BUC cracked R217) with virgin twfe_variance_weighting_random_slopes (320 corridors x 48 mos: Coastal Trunk 177.1 / Inland Loop 131.1 MWh/yr, 14 heterogeneous-slope IWFE/MG/Swamy/REML/EB/IVW-FE estimators). Certifies HOLD_BASELINE at E_2028 = 1,858.1 MWh/yr, finite-pop 95% CI [1,772.2, 1,948.1] (+322.2 / +301.9 cushions) and super-pop MG SE CI [1,708.0, 2,021.3] (+258.0 / +228.7 cushions) strictly inside [1,450.0, 2,250.0]; 0/3,136 Cartesian flips; 0/6,080 expanded judge stress-test flips; all 7/7 TWFE subsets flip to MANDATE_EXPANSION; 5/5 consecutive seeds 22171..22175 CORE PASS level 5. Shipped 12 files across 9 formats in target.zip (3790cf636e03e8d132de4b3313ac076e) + 3 goldens in golden.zip (3fa89ef45f1bd6f6df148497a6437626: JSON, 10-row CSV, 5-tab visually audited formula-linked XLSX opening on 00 Adequacy Verdict) with untouched prompt.txt (b471648bc94a8587e011cc7b40ad193e). Stage 4 isolated leak-reader WARNING (0 leaks, 9/9 REVIEW items harmless, 2 minor non-leaking timestamp seams) and determinism-judge DETERMINISTIC / PASS WITH FIX_NOW (determinism_check_report_pass4.md; all 6 answer-block/band/workbook-label edits applied cleanly without changing prompt.txt or target.zip MD5s). Ready for platform upload."
+    },
+    {
+      "date": "2026-12-14",
+      "stage": 6,
+      "status": "RUNS",
+      "architecture": 17,
+      "note": "Stage 6 /triage-runs completed on Architecture 17 single-response platform Run 1 (runs/arch17_run1.md, 37m, 170 resources): Holistic Audit v6 FAILED (score 2, Run 1 1.00 >= 0.50, correctness passed, determinism pinned, Step 3 downgraded hard=no due to PDF beta_i equation); run-triage 100.0 / counterfactual 100.0 -> REDESIGN (0/3 hard steps held, exact HOLD_BASELINE landed at 1,902.46 [1,710.42, 2,094.49], no honest Valid Stump? entry). Recorded R223 (lag-2+ AB FD-GMM), R224 (1-stage FWL SVD(tw(X)) rank-2 retiring L150), and R225 (per-class rank-368 IWFE OLS) in precedents.json; submission.md left untouched. Awaiting author direction to redesign Architecture 18."
     }
   ],
   "leak": {
