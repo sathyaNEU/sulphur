@@ -1,23 +1,23 @@
 {
  "task": "task4",
- "status": "READY",
+ "status": "DRAWN",
  "domain": "general-statistics-data-science",
- "subdomain": "resampling-simulation-monte-carlo-methods",
+ "subdomain": "regression-classification-model-diagnostics",
  "client_domain": "general-statistics-data-science",
  "objective": "forecasting",
- "stage": 5,
- "stage_name": "ready",
- "updated": "2026-12-14",
+ "stage": 2,
+ "stage_name": "design",
+ "updated": "2026-12-15",
  "doctrine": "throughout",
- "architecture": 15,
+ "architecture": 16,
  "loops": 0,
- "call": "Trigger SLA reserve overrides for H1 2027, H2 2027, and H2 2028; retain standard automated operation for H1 2028 (envelopes 220.0 vs 195.0, 442.0 vs 418.0, 433.5 vs 470.0, 354.5 vs 300.0 SRU)",
- "chain": "R1 conformed 6-hourly surge DB (5,844 windows), 700x595 calibration CSV, and 120x180 drift streams CSV (21,600 rows); R2 72-hour conditional surge peak Q95 (19.40) and P(>12.5) (22.16%) via non-causal MAR(1,1)-t MLE + SIR (M=1,000,000, seed 415099); R3 total population covariance eigenvalues lam1 (12.15 DU^2) and Lambda3 (33.59 DU^2) via RMT/BBP deconvolution; R4 12-month (157.5 DU) and 24-month (280.8 DU) cumulative drift SD via pooled Toeplitz ARFIMA(0,d,0); R5 internal structural verification diagnostics; R6 non-additive 2027-2028 semi-annual checkpoint envelopes and override call",
- "stump": "Level 5 (three all-hard 25/25/25 steps): rigorous standard route (AR(2)-GARCH-t + 5-fold CV PCA + ARMA(1,1)) earns 10/100 and misses all three overrides; any two hard steps lost earn 35/100; S1 opens H1_2027 (10.6x spread), S2 opens H2_2027 (7.8x spread), S3 opens H2_2028 (14.1x spread), H1_2028 guards upper over-corrections on all three axes",
- "zip_md5": "38eba95608f5c561c7f1ca3117968096",
- "zip_sha256_16": "ff3b85308d661d73",
- "golden_zip_md5": "d33d422e97543faee42f0a31688b9cc7",
- "golden_zip_sha256_16": "5315f795826df185",
+ "call": "Activate Monitoring Rule Profile Band-2 / Band-2 / Band-2 (Gate_Cls 1.99 vs [1.55, 2.75], Gate_Nov 28,545 vs [24,000, 32,000], Gate_Tail 15.61 vs [9.5, 21.0]) and Systemic Reserve Escalation Dial-B (Dial_Sys 6.48 vs [5.10, 7.95]) for the January 2027 RASE-4 rollout",
+ "chain": "R1 conformed 3,200x544 cohort CSV, 30,000-event signature log CSV, and 60,000-window SQLite stress archive; R2 debiased structural log-odds slope beta_1 (0.943) and population predictor norm gamma (2.112) via Sur-Candes / Salehi logistic AMP; R3 expected unseen anomaly signatures U(2.0) (20,089) and U(3.0) (28,545) via Kiefer-Wolfowitz NPMLE / Orlitsky-Suresh-Wu SGT; R4 residual upper-tail dependence eta (0.800) and simultaneous 1-in-5,000 dual-breach rate E_dual (15.61/M) via Ledford-Tawn Frechet-Hill/GPD; R5 internal structural invariance diagnostics; R6 2027 monitoring rule profile and Dial-B call",
+ "stump": "Level 5 (three all-hard 25/25/25 steps): rigorous CV/AIC standard route (5-fold CV Ridge L2=140 + Heaps R^2=0.9993 + AIC-winning Student-t copula) earns 10/100 and misses every control gate and Dial-B; all 6 rival routes earn 10/100; any two hard steps lost earn 35/100; every coded one-fact shortcut earns 0% of its step",
+ "zip_md5": "",
+ "zip_sha256_16": "",
+ "golden_zip_md5": "",
+ "golden_zip_sha256_16": "",
  "precut": {
   "exit": 0,
   "date": "2026-12-14",
@@ -136,9 +136,9 @@
  "approved": "",
  "delivered": "",
  "portal": {
-  "status": "READY",
-  "date": "2026-12-14",
-  "note": "ready for author prompt voice rewrite, voice-check.py --rewrite, and upload with target.zip (ff3b85308d661d73)"
+  "status": "DRAWN",
+  "date": "2026-12-15",
+  "note": "Architecture 16 DRAWN (CORE PASS level 5, guard/skeleton/template/voice/precut PASS); starting Stage 3 BUILD"
  },
  "portal_id": "",
  "portal_status": "",
@@ -267,6 +267,10 @@
   {
    "date": "2026-12-14",
    "event": "Stage 3 BUILD & Stage 4 CHECK completed for Architecture 15: converged SIR to M=1,000,000 (Q95=19.40, P_esc=22.16%, envelopes 220.0/442.0/433.5/354.5 SRU); built full 12-file target pack, 5-tab golden workbook, 6-slide golden deck, submission.md, metadata.json, checks.py (60/60 PASS), and independent verify.py (PASS). Pass 1 Stage 4 audits caught an unpinned Step 2 total-eigenvalue vs net-factor-variance fork in PRG-2027 Section 3.2, 3 non-headline wording/reproduction fixes, 2 tight upper bands, and 6 date/chronology polish items; all repaired cleanly in one generator pass. Pass 2 isolated leak-reader ruled all 3 REVIEW files harmless with Realism and dates: none; Pass 2 determinism-judge returned DETERMINISTIC APPROVE (46/46 figures, 0 mismatches, 0 unpinned forks, 0 giveaways, Gates A-E all PASS). Final gates.py --full 16/16 PASS (0 FAIL), audit_containers.py 0 FAIL 0 WARN, byte-identical rebuild PASS; status READY on target.zip ff3b85308d661d73 and golden.zip 5315f795826df185."
+  },
+  {
+   "date": "2026-12-15",
+   "event": "Architecture 15 platform Run 1 triaged at 75.0/100 (REDESIGN): exact O/O/S/O call landed; Step 2 RMT+BBP (R229) and Step 3 panel ARFIMA ReML (R230) cracked cleanly, Step 1 MAR(1,1)-t approximated to ~3% via K=4 MS-AR(2)-t Hamilton EM (R231). Archived to runs/arch15/ and re-rooting task4 to Architecture 16 in general-statistics-data-science / forecasting."
   }
  ],
  "runs": {
@@ -344,6 +348,15 @@
     "graded": false,
     "verdict": "returned by the holistic audit (determinism of the holdings); runs found the exposure and the watch list, split on the shop",
     "file": "runs/arch12/runs.md"
+   },
+   {
+    "architecture": 15,
+    "date": "2026-12-15",
+    "graded": true,
+    "run1_score": 75.0,
+    "verdict": "not stumped (REDESIGN): Response 1 landed exact 4-checkpoint override call O/O/S/O (H1_2027 224.3, H2_2027 448.3, H1_2028 436.9, H2_2028 349.6 SRU), cracked Step 2 RMT+BBP (12.17/33.78 vs 12.15/33.59 DU^2) and Step 3 panel ARFIMA ReML (154.7/275.3 vs 157.5/280.8 DU) dead-center, and approximated Step 1 MAR(1,1)-t tail within ~3% via 29-param K=4 MS-AR(2)-t Hamilton EM (20.07 vs 19.40). Logged R229, R230, R231. Re-rooting to Architecture 16.",
+    "texts": "runs/arch15/run1.md",
+    "triage": "runs/arch15/triage.md"
    }
   ]
  },
@@ -356,9 +369,9 @@
  },
  "prompt_rewritten": false,
  "draw": {
-  "answer_shape": "forecast-bands-drivers",
-  "weight": "attribution",
+  "answer_shape": "monitoring-rule",
+  "weight": "hard-to-measure",
   "depth_level": 5,
-  "world": "Aldercrest Statistical Systems Inc. (Toronto, ON): AtlasForecast 4 semi-annual 2027-2028 SLA reserve override trajectory under PRG-2027"
+  "world": "Stichting Rijnwaard Statistiek (Utrecht, Netherlands): 2027 RASE-4 monitoring rule profile and systemic reserve escalation dial under MRS-2027"
  }
 }

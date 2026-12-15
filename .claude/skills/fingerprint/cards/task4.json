@@ -1,18 +1,18 @@
 {
   "task": "task4",
   "project": "sulfur",
-  "architecture": 15,
-  "drawn": "2026-12-14",
-  "slot_note": "Re-rooted on 2026-12-14 into pure General Statistics & Data Science (resampling-simulation-monte-carlo-methods / forecasting) under the 2026-12-07, 2026-12-11, and 2026-12-13 rules. Three brand-new mathematical-statistics stumps (non-causal MAR(1,1)-t tail forecasting, high-dimensional RMT/BBP spiked-covariance spectral deconvolution, panel fractional long-memory ARFIMA horizon scaling) combined non-additively into four semi-annual 2027-2028 SLA reserve checkpoints (multi_period_trajectory_or_timing). Proved CORE PASS level 5 in task4/generator/core.py.",
+  "architecture": 16,
+  "drawn": "2026-12-15",
+  "slot_note": "Re-rooted on 2026-12-15 into General Statistics & Data Science (regression-classification-model-diagnostics / forecasting) after Architecture 15 scored 75/100 on platform Run 1. Three brand-new, zero-overlap, false-green-light mathematical-statistics stumps (Sur & Candes 2019 high-dimensional logistic AMP debiasing, Orlitsky-Suresh-Wu 2016 Smoothed Good-Toulmin / Kiefer-Wolfowitz unseen-discovery horizon forecasting at t=2.0x and t=3.0x, and Ledford & Tawn 1996 sub-asymptotic residual tail dependence under asymptotic independence) combined non-additively into a banded 2027 monitoring rule profile and systemic reserve escalation dial (policy_dial_or_rule_optimization / monitoring_rule_with_alerts). Proved CORE PASS level 5 (37/37 PASS) in task4/generator/core.py.",
   "domain": "general-statistics-data-science",
   "client_domain": "general-statistics-data-science",
-  "subdomain": "resampling-simulation-monte-carlo-methods",
-  "niche": "statistical risk envelope forecasting for an enterprise probabilistic forecasting engine (AtlasForecast 4 at Aldercrest Statistical Systems Inc.): deciding which semi-annual 2027-2028 review checkpoints require SLA reserve overrides from a non-additive predictive envelope combining non-causal 72-hour surge tail peaks, high-dimensional common-mode spectral variance across 595 sub-models, and multi-year fractional long-memory cumulative baseline drift volatility",
+  "subdomain": "regression-classification-model-diagnostics",
+  "niche": "statistical monitoring-rule calibration for an automated national payment-anomaly screening engine (RASE-4 at Stichting Rijnwaard Statistiek, Utrecht): setting the 2027 three-gate monitoring rule bands and non-additive systemic reserve escalation dial from debiased high-dimensional logistic structural signal parameters (p/n = 0.170), multi-horizon unseen anomaly-signature discovery counts at 2x and 3x volume, and sub-asymptotic dual-channel simultaneous 1-in-5,000 extreme breach exposure",
   "objective": "forecasting",
-  "shape": "02",
-  "decision_type": "schedule_or_sequence",
-  "answer_unit": "date_or_period",
-  "answer": "Trigger SLA reserve overrides for H1 2027, H2 2027, and H2 2028; retain standard automated operation for H1 2028 (envelopes 220.0 vs 195.0 SRU, 442.0 vs 418.0 SRU, 433.5 vs 470.0 SRU, 354.5 vs 300.0 SRU; submission.md and generator/figures.json)",
+  "shape": "04",
+  "decision_type": "dial_setting",
+  "answer_unit": "named_option",
+  "answer": "Activate Monitoring Rule Profile Band-2 / Band-2 / Band-2 with Systemic Reserve Escalation Dial-B for the January 2027 RASE-4 rollout (Gate_Cls 1.99 vs [1.55, 2.75], Gate_Nov 28,545 vs [24,000, 32,000], Gate_Tail 15.61 vs [9.5, 21.0], Dial_Sys 6.48 vs [5.10, 7.95]; submission.md and generator/figures.json)",
   "answer_source": "submission.md (Final Recommendation) and generator/figures.json",
   "gap": [
     "objective",
@@ -22,71 +22,71 @@
     "none"
   ],
   "generators": [
-    "G14",
+    "G18",
     "G13",
-    "G17"
+    "G16"
   ],
   "gate_g": "forecasting",
   "calibration_form": "none",
-  "stump_strategy": "forecast_method_backtest",
+  "stump_strategy": "other",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "filed_model",
+  "context_artifact": "register",
   "stump_class": "analytical",
-  "analyst_test": "A careful statistician in a hurry fits causal AR(2)-GARCH(1,1)-t to the 6-hourly surge telemetry (which beats AR(2)-t by +113.6 LL and clears ARCH-LM), runs 5-fold cross-validated PCA or sklearn Ledoit-Wolf linear shrinkage on the 700x595 sub-model residual panel to avoid sample PCA overfitting, and fits BIC-winning short-memory ARMA(1,1) or Newey-West HAC to the 120x180 baseline drift streams; that rigorous standard pipeline misses all three reserve overrides (H1 2027, H2 2027, H2 2028) and scores 10/100.",
-  "domain_test": "Every deciding step is a pure mathematical-statistics estimator theorem rather than subject-matter arithmetic: non-Gaussian forward-backward root identification and importance resampling for anticipative MAR(1,1) tails, Baik-Ben Arous-Peche and empirical Stieltjes spectral deconvolution in proportional high-dimensional covariance matrices (p/n = 0.85), and pooled Gaussian Toeplitz / tapered-Whittle fractional integration ARFIMA(0,d,0) horizon scaling; swapping statistical forecasting nouns to another domain destroys the decision.",
+  "analyst_test": "A careful statistician running a thorough cross-validation and AIC workflow selects 5-fold CV-winning Ridge logistic regression (cal_slope near 1.0, beating unpenalized MLE by 0.17 log-loss), fits Heaps power law to the observed rarefaction curve (R^2 = 0.9993) or Chao-2009 finite-horizon extrapolation (validated on a 50/50 split), and chooses AIC-winning Student-t copula (beating Gaussian by +7,868 log-likelihood points); that rigorous standard workflow misses all three control gates, misses the overarching systemic dial, and scores 10/100.",
+  "domain_test": "Every deciding step turns on an exact mathematical-statistics estimation theorem rather than domain arithmetic: Sur & Candes (2019) / Salehi-Abbasi-Hassibi (2019) high-dimensional logistic AMP phase-transition inversion at kappa = 0.170, Orlitsky-Suresh-Wu (2016) Smoothed Good-Toulmin / Kiefer-Wolfowitz Poisson-mixture NPMLE for multi-horizon unseen discovery at t > 1, and Ledford & Tawn (1996) upper-tail structure-variable estimation of residual tail dependence eta under asymptotic independence; swapping statistical nouns to another field breaks every estimator and governance dial.",
   "layer2_family": "field_method",
-  "layer2_pattern": "own:noncausal-mar-sir-plus-rmt-bbp-deconvolution-plus-panel-arfima-horizon-scaling",
+  "layer2_pattern": "own:sur-candes-logistic-amp-plus-orlitsky-sgt-unseen-discovery-plus-ledford-tawn-tail-eta",
   "layer1": [
-    "SQLite telemetry schema cutover on 2025-01-01 moving surge readings from scaled milli-units table v1 to base index table v2 with operational deployment JSON notice",
-    "multi-sheet Excel planning schedule carrying provisional Q3-2026 draft parameters beside the ratified December 2026 checkpoint schedule tab",
-    "wide 700x595 CSV calibration matrix with calibration-window key normalization and late-settled metadata flags across two fiscal extraction quarters",
-    "long 21,600-row baseline drift stream CSV carrying late-settled vintage restatements superseding provisional settlement rows on (stream_id, operating_day)"
+    "wide 3,480x544 benchmark cohort CSV mixing 280 unlabelled provisional holdout rows (null label) and 200 afternoon re-extraction duplicates superseded by newer extracted_utc, with canonical velocity indicator VEL_SIG_01 mapped through a JSON feature registry",
+    "32,200-row anomaly-signature event CSV mixing 1,400 legacy pre-v4 signature prefixes remapped through a TSV crosswalk and 800 shadow-replay harness rows excluded per deployment changelog",
+    "60,000-window paired dual-channel clearing stress SQLite database split across 2025 basis-point-scaled table stress_2025_v1 and 2026 native-unit table stress_2026_v2 requiring pre-rank scale conformation",
+    "multi-sheet Excel monitoring dial register carrying a superseded Q2-2026 provisional schedule alongside the ratified December 2026 MRS-2027 control-band thresholds"
   ],
-  "stakeholder_role": "chief statistician and model risk governance lead setting 2027-2028 semi-annual SLA reserve override windows",
-  "role_family": "research_desk",
+  "stakeholder_role": "chief methodology director setting the 2027 RASE-4 statistical monitoring rule and systemic reserve escalation dial",
+  "role_family": "statistical_office_head",
   "scoring_unit": "other",
   "spine": {
-    "file": "baseline_drift_streams_2025_2026.csv",
-    "rows": 21600,
-    "entity": "one operating-day baseline forecast error for one independent workload stream",
-    "grain": "stream-day",
+    "file": "signature_event_log_2026.csv",
+    "rows": 32200,
+    "entity": "one screened interbank clearing anomaly-signature event",
+    "grain": "event",
     "source": "synthetic"
   },
-  "forum": "line_manager_or_team",
-  "forcing_event": "period_close",
-  "org_family": "software_or_platform",
+  "forum": "auditor",
+  "forcing_event": "launch_or_rollout",
+  "org_family": "nonprofit_or_charity",
   "world": {
-    "geography": "Canada (Toronto, Ontario)",
-    "currency": "CAD",
-    "org_type": "an enterprise probabilistic forecasting and statistical modeling software provider operating AtlasForecast 4 under SLA reserve governance",
+    "geography": "Netherlands (Utrecht)",
+    "currency": "EUR",
+    "org_type": "an independent national quantitative methodology and payment-telemetry statistical research bureau operating the RASE-4 automated anomaly screening engine",
     "invented_names": [
-      "Aldercrest Statistical Systems Inc.",
-      "AtlasForecast 4",
-      "Predictive Risk Governance Standard PRG-2027"
+      "Stichting Rijnwaard Statistiek",
+      "RASE-4 Automated Anomaly Screening Engine",
+      "Monitoring Rule Standard MRS-2027"
     ],
     "people": [
-      "Janice Bailey",
-      "Charles Anderson",
-      "Carrie Moran",
-      "Deborah Cox",
-      "Jasmin Rivera",
-      "Sabrina Robbins"
+      "Tobias Hoekstra",
+      "Finn Coolen",
+      "Benthe Gellemeyer",
+      "Emily Timmerman",
+      "Femke Reijers",
+      "Phileine Verbeek"
     ]
   },
   "deliverables": [
-    "aldercrest_predictive_risk_model_2027_2028.xlsx",
-    "aldercrest_governance_brief_2027_2028.pptx"
+    "rijnwaard_monitoring_rule_2027.json",
+    "rijnwaard_statistical_calibration_2027.xlsx"
   ],
   "opening_move": "question-first",
-  "question_form": "when",
-  "driver": "A forward multi-horizon risk trajectory combines three independent statistical quantities non-additively (a conditional short-horizon tail multiplier times the root-sum-of-squares of cross-sectional common-mode variance and cumulative longitudinal drift variance) across four future checkpoints; each input defeats standard diagnostics for a distinct mathematical-statistics reason: an anticipative non-Gaussian series mimics causal ARCH volatility while concealing heavy-tailed surge continuation, a proportional high-dimensional residual matrix (p/n = 0.85) makes sample PCA overstate and both K-fold CV PCA and linear shrinkage understate true spiked eigenvalues, and stationary fractional long memory across short panels makes short-memory ARMA/HAC understate and static random-intercept mixed models overstate two-year cumulative uncertainty.",
-  "driver_concrete": "Aldercrest evaluates four semi-annual SLA checkpoints (H1 2027 through H2 2028) by E_h = (1 + delta_h * Q95_72h / 10) * sqrt(w_h^2 * Lambda3_pop + s_h^2 * sigma_cum(H_h)^2) against ceilings 195, 418, 470, and 300 SRU: non-causal MAR(1,1)-t MLE plus importance resampling yields Q95_72h = 19.40 and P(>12.5) = 22.16% where causal AR(2)-GARCH-t yields 12.63 and 5.36% (missing H1 2027); RMT/BBP spectral deconvolution yields Lambda3_pop = 33.59 DU^2 (lam1 = 12.15) where 5-fold CV PCA yields 20.87, Ledoit-Wolf linear yields 12.85 (missing H2 2027), and sample PCA yields 49.42 (falsely tripping H1 2028); pooled Toeplitz ARFIMA(0,d,0) yields d = 0.334 and sigma_cum(730) = 280.8 DU (sigma_cum(365) = 157.5) where ARMA(1,1) yields 105.2 and empirical sqrt scaling yields 183.9 (missing H2 2028) while MixedLM RE+AR(1) yields 359.4 (falsely tripping H1 2028).",
-  "stump": "The rigorous standard statistical workflow (causal AR(2)-GARCH(1,1)-t on the surge index, 5-fold CV PCA or Ledoit-Wolf linear shrinkage on the 700x595 model panel, and BIC-selected ARMA(1,1) or Newey-West HAC on the 120x180 drift streams) misses all three SLA reserve overrides (H1 2027, H2 2027, H2 2028), while naive raw sample PCA or MixedLM random intercepts over-correct and falsely trigger H1 2028.",
-  "deep_chain": "(1) conform the 6-hourly SQLite surge archive across its 2025-01-01 schema cutover and fit non-causal MAR(1,1)-t MLE, refuting causal AR(2)-GARCH-t by +344 nats and complete ARCH-LM elimination, then compute Q95_72h and P(>12.5) via exact Gourieroux-Jasiak SIR; (2) clean the 700x595 sub-model calibration matrix and deconvolve the three population spiked eigenvalues via Marchenko-Pastur BBP / empirical Stieltjes inversion, verified by MP bulk KS fit and subsample c-invariance; (3) settle vintage restatements on the 120x180 baseline drift panel and fit pooled Toeplitz ARFIMA(0,d,0) MLE to project 180-, 365-, 545-, and 730-day cumulative drift volatility, verified by +187/+474 nat likelihood dominance over ARMA(1,1) and MixedLM RE+AR(1) and log-variance slope 1+2d; (4) combine the three independent estimates non-additively into each checkpoint's reserve envelope against PRG-2027 ceilings.",
-  "judgment": "non-Gaussian forward-backward root identification with exact SIR tail simulation; proportional high-dimensional RMT/BBP spiked-covariance spectral deconvolution; stationary panel fractional long-memory ARFIMA horizon scaling",
-  "one_fact_test": "Any single-sentence hint about one statistical mechanism rescues at most 2 of 6 graded figures (one-third of step weight) and leaves both remaining hard steps and the four-checkpoint call wrong; even on the named step itself, the naive 1-step post-hint fix (backward Gaussian OLS, 10-fold CV PCA, or MixedLM random intercept) still misses its band and the call.",
+  "question_form": "what",
+  "driver": "A 2027 statistical monitoring rule combines three independent population estimates non-additively into three banded control gates and a multiplicative-power systemic escalation dial; each estimate defeats standard cross-validation, goodness-of-fit, and AIC selection via a distinct false-green-light theorem: proportional high-dimensional logistic regression (p/n = 0.170) makes unpenalized MLE inflate while CV-winning Ridge and univariate/Platt fits shrink both structural slope and population signal norm; multi-horizon unseen-category forecasting at t = 2x and 3x over a heterogeneous rare spectrum makes R^2 = 0.999 Heaps extrapolation overshoot, Chao-2009 and Gamma-Poisson undershoot, and raw Good-Toulmin explode despite passing a t = 1 split; and an asymptotically independent bivariate stress copula with strong residual tail dependence eta near 0.80 makes AIC-winning Student-t and Gumbel massively overstate rare joint breaches while Gaussian, Survival-Gumbel, and BIC-winning GMM(3) severely understate them.",
+  "driver_concrete": "Stichting Rijnwaard Statistiek calibrates the 2027 RASE-4 monitoring rule (Gate_Cls, Gate_Nov, Gate_Tail, and non-additive Dial_Sys = Gate_Cls^0.70 * (Gate_Nov/10000)^0.65 * (1 + Gate_Tail/10)^0.75) against MRS-2027 control bands: Sur-Candes / Salehi logistic AMP inversion on the 3,200x544 cohort gives beta_1 = 0.943 and gamma = 2.112 (Gate_Cls = 1.99 -> Band-2) where CV-winning Ridge gives 0.98 (Band-1) and MLE gives 4.23 (Band-3); Kiefer-Wolfowitz Poisson NPMLE / Orlitsky-Suresh-Wu SGT on 30,000 signature events gives U(2.0) = 20,089 and U(3.0) = 28,545 (Gate_Nov -> Band-2) where Chao-2009 gives 22,588 (Band-1) and Heaps gives 35,106 (Band-3); Ledford-Tawn Frechet-Hill/GPD on 60,000 paired windows gives eta = 0.800 and E_dual = 15.61/M (Gate_Tail -> Band-2) where Gaussian gives 4.80 (Band-1) and AIC-winning Student-t gives 85.00 (Band-3); together Dial_Sys = 6.48 selects Dial-B.",
+  "stump": "The rigorous standard workflow (5-fold CV-winning Ridge logistic regression, R^2=0.999 Heaps power-law rarefaction extrapolation or backtest-passing Chao-2009, and AIC-winning Student-t copula MLE) misses every control gate and the systemic escalation dial, scoring 10/100, while direct raw estimation (unpenalized MLE, linear Good-Turing, Gaussian copula) and one-step named shortcuts (Hybrid unpenalized-X1 Ridge, Chao-2009, BIC-winning GMM(3)) fail on both sides of the band thresholds.",
+  "deep_chain": "(1) conform the 3,480x544 benchmark cohort (3,200 settled labelled rows) and apply Sur-Candes / Salehi-Abbasi-Hassibi logistic AMP inversion across L2 penalty levels to recover structural slope beta_1 and population signal norm gamma; (2) conform the 32,200-row anomaly-signature log through the legacy prefix crosswalk (30,000 settled events) and forecast U(2.0) and U(3.0) via Kiefer-Wolfowitz Poisson-mixture NPMLE corroborated by Orlitsky-Suresh-Wu Smoothed Good-Toulmin and Efron-Thisted NNLS; (3) conform the 60,000-window SQLite stress archive across its 2025/2026 unit schema cutover and estimate Ledford-Tawn residual tail dependence eta and 1-in-5,000 concurrent breach count E_dual via Frechet-Hill/GPD verified by decaying empirical chi(u); (4) assemble Gate_Cls, Gate_Nov, Gate_Tail, and non-additive Dial_Sys under MRS-2027.",
+  "judgment": "proportional high-dimensional logistic AMP phase-transition debiasing; multi-horizon nonparametric Smoothed Good-Toulmin / Poisson-mixture unseen-discovery forecasting; Ledford-Tawn sub-asymptotic residual tail-dependence estimation under asymptotic independence",
+  "one_fact_test": "Any single-sentence hint naming one statistical phenomenon leaves the other two hard steps and the full monitoring rule wrong; even on the named step itself, the coded one-step shortcut (Hybrid unpenalized-X1 Ridge, Chao-2009 finite-horizon extrapolation, or BIC-winning GMM(3) on normal scores) earns 0% of its step and flips its control gate.",
   "strategy_label": "own",
   "mechanism_source": "design_note",
   "lineage": [
@@ -261,9 +261,9 @@
     {
       "architecture": "v7",
       "driver": "A fitted physical model is carried to new units that sit outside its range on one covariate, whose value for the new units is itself an estimate: a planned figure corrected by a weather-dependent ratio the old units show; beside it, a slope under source-specific measurement error, a nonlinear response chosen out of sample and a degradation separated from a reversible seasonal effect.",
-      "driver_concrete": "Each Värnamo duty's battery energy on the January design day is forecast from the Jönköping pilot's telematics, whose payloads are the shippers' declared weights: the furniture and packaging shippers' clerks estimate them (scattered around the weighed load), the dairy declares a standard load the weighed one scatters around, and the timber merchant prints its own weighbridge figure, so the pilot's fitted payload slope is about 0.8 kWh per tonne per 100 km where the loads' true effect is about 2.1, and only each shipper's declarations calibrated on the Värnamo weighbridge's weighed loads give the slope that the heavy steel and aggregates duties and the light insulation duty turn on.",
+      "driver_concrete": "Each V\u00e4rnamo duty's battery energy on the January design day is forecast from the J\u00f6nk\u00f6ping pilot's telematics, whose payloads are the shippers' declared weights: the furniture and packaging shippers' clerks estimate them (scattered around the weighed load), the dairy declares a standard load the weighed one scatters around, and the timber merchant prints its own weighbridge figure, so the pilot's fitted payload slope is about 0.8 kWh per tonne per 100 km where the loads' true effect is about 2.1, and only each shipper's declarations calibrated on the V\u00e4rnamo weighbridge's weighed loads give the slope that the heavy steel and aggregates duties and the light insulation duty turn on.",
       "stump": "The careful pass that makes the platform run's three corrections (2.1 kWh per tonne per 100 km, a curved cold form, 3.8 per cent loss) forecasts in proportion to distance at the pilot's speeds and orders 9 (V03, V11, V30 in), every energy 9 to 21 kWh low; adding speed at the routing tool's figure orders 3 and at the year's actual-to-planned ratio 5; only the ratio read at -5 C (0.82) lands the six.",
-      "answer": "Order 6 battery-electric tractors for Värnamo duties V02, V05, V09, V14, V16 and V18; V03, V07, V11, V21, V24, V27, V30 and V33 stay on diesel",
+      "answer": "Order 6 battery-electric tractors for V\u00e4rnamo duties V02, V05, V09, V14, V16 and V18; V03, V07, V11, V21, V24, V27, V30 and V33 stay on diesel",
       "chain_signature": [
         "missingness-measurement",
         "modeling",
@@ -306,7 +306,7 @@
     {
       "architecture": "v8",
       "driver": "A fitted physical model is carried to new units through covariates the old units' own records reveal only by joins to other registers: each new unit's speed (a planned figure corrected by a weather-dependent ratio), its whole moving mass on every leg (an equipment register's tare, read by item), the share of its route the load actually rides (each consignment taken off at its stop), and a time-based auxiliary draw present only on items whose equipment code says they take power from the unit; beside them a slope under source-specific measurement error and a degradation separated from a reversible seasonal effect.",
-      "driver_concrete": "Each Värnamo duty's January design-day energy is forecast from the Jönköping pilot: the declared payloads calibrated on the weighbridge, the combination's tare carried on every leg from the trailer register (double decks 22.5 to 22.7 t with the 2027 tractor against the pilot's 20.3), each note taken off at its stop (V03 and V11's loads ride 0.60 and 0.57 of their loaded km), the SR-60e ePTO fridge units drawing 4.4 kW for the whole duty (V24, V30) while the diesel and axle-generator units draw nothing (V33), and each duty's speed at the pilot's -5 C actual-to-planned ratio (0.77, against 0.89 over the year).",
+      "driver_concrete": "Each V\u00e4rnamo duty's January design-day energy is forecast from the J\u00f6nk\u00f6ping pilot: the declared payloads calibrated on the weighbridge, the combination's tare carried on every leg from the trailer register (double decks 22.5 to 22.7 t with the 2027 tractor against the pilot's 20.3), each note taken off at its stop (V03 and V11's loads ride 0.60 and 0.57 of their loaded km), the SR-60e ePTO fridge units drawing 4.4 kW for the whole duty (V24, V30) while the diesel and axle-generator units draw nothing (V33), and each duty's speed at the pilot's -5 C actual-to-planned ratio (0.77, against 0.89 over the year).",
       "stump": "The careful pass the architecture 7 runs made (calibrated payloads, the curved cold form, the loss net of the cold, squared speed at the year's ratio, energy per km and per departing tonne) orders 5, pricing V03 and V11 near 500 kWh on a payload term of 2.9; with the trailer left out it orders 9 (V02, V14 in), with every load to the last drop 5 (V03, V11 out), without the fridge term 9 (V24, V30 in), with every reefer drawing 7 (V30 in, V33 out), at the routing tool's speed 0, at the year's ratio 4; only all of them lands the seven.",
       "answer": "Order 7 battery-electric tractors, for V03, V05, V09, V11, V16, V18 and V33; V02, V07, V14, V21, V24, V27 and V30 stay on diesel",
       "chain_signature": [
@@ -360,7 +360,7 @@
     {
       "architecture": "v9",
       "driver": "A fitted model is carried to new units through three estimates the old units' records support only after diagnostics: a slope on a covariate known through third-party reports whose error model transfers between two populations but whose calibration line does not, because the populations' true levels differ; a permanent decline whose early part a straight line misses and a checks-at-a-year-apart reading confirms wrongly; and a speed set by a planned figure corrected at the design condition rather than on average.",
-      "driver_concrete": "Each Värnamo duty's January design-day energy is forecast from the Jönköping pilot: the pilot's regional duties carry 75 to 89 per cent of the loads the same shippers declare at Värnamo, so each pilot duty's loads come from its own declarations with the shipper's declaration error read on the Värnamo weighbridge (payload term 1.9; the terminal's line gives 1.5, and Gränna Dryckes' scale days confirm the duties' own loads); the batteries lose 4.6 per cent in the first year, most of it in the first four months (a straight line gives 3.1, the same months a year apart 2.8); each duty runs at 0.76 of the routing tool's speed at -5 C (0.89 over the year).",
+      "driver_concrete": "Each V\u00e4rnamo duty's January design-day energy is forecast from the J\u00f6nk\u00f6ping pilot: the pilot's regional duties carry 75 to 89 per cent of the loads the same shippers declare at V\u00e4rnamo, so each pilot duty's loads come from its own declarations with the shipper's declaration error read on the V\u00e4rnamo weighbridge (payload term 1.9; the terminal's line gives 1.5, and Gr\u00e4nna Dryckes' scale days confirm the duties' own loads); the batteries lose 4.6 per cent in the first year, most of it in the first four months (a straight line gives 3.1, the same months a year apart 2.8); each duty runs at 0.76 of the routing tool's speed at -5 C (0.89 over the year).",
       "stump": "The careful pass (the union of the recorded runs) orders 5, pricing V02, V14 and V18 at 450 kWh against its own 445 kWh limit; at the design-day speed it orders 10 (V07, V21 in on a payload term of 1.5); each of the three estimates put right alone still orders wrongly (2, 3 or 10 duties); only all three land the eight.",
       "answer": "Order 8 battery-electric tractors, for V02, V03, V05, V09, V11, V14, V16 and V18; V07, V21, V24, V27, V30 and V33 stay on diesel",
       "chain_signature": [
@@ -543,11 +543,11 @@
         "currency": "EUR",
         "org_type": "a third-party logistics provider running an e-commerce fulfilment centre for one online retailer, which is moving the brand it acquired into the same centre",
         "invented_names": [
-          "Telkkä Logistics Oy",
+          "Telkk\u00e4 Logistics Oy",
           "Saarnela fulfilment centre",
           "Kotikaari Oy",
           "Huippu Sport",
-          "Työpiste Henkilöstö Oy"
+          "Ty\u00f6piste Henkil\u00f6st\u00f6 Oy"
         ],
         "people": [
           "Helena Korhonen",
@@ -855,6 +855,117 @@
         "deliverable set": "pptx+xlsx"
       },
       "fate": "retired 2026-12-14 before upload: built 2026-11-25 under pre-12-07 rules, failed four mandatory 2026-12-11/12-13 fingerprint blockers (OS-03 closed survivorship, Fellow-ID method reuse against task34 and ag_task5, saturated banded_call_on_figure shell) and used supply-chain-logistics framing rather than pure General Statistics & Data Science"
+    },
+    {
+      "architecture": "v15",
+      "domain": "general-statistics-data-science",
+      "client_domain": "general-statistics-data-science",
+      "subdomain": "resampling-simulation-monte-carlo-methods",
+      "objective": "forecasting",
+      "shape": "02",
+      "decision_type": "schedule_or_sequence",
+      "answer_unit": "date_or_period",
+      "gap": [
+        "objective",
+        "time"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "generators": [
+        "G14",
+        "G13",
+        "G17"
+      ],
+      "gate_g": "forecasting",
+      "calibration_form": "none",
+      "stump_strategy": "forecast_method_backtest",
+      "context_artifact": "filed_model",
+      "driver": "A forward multi-horizon risk trajectory combines three independent statistical quantities non-additively (a conditional short-horizon tail multiplier times the root-sum-of-squares of cross-sectional common-mode variance and cumulative longitudinal drift variance) across four future checkpoints; each input defeats standard diagnostics for a distinct mathematical-statistics reason: an anticipative non-Gaussian series mimics causal ARCH volatility while concealing heavy-tailed surge continuation, a proportional high-dimensional residual matrix (p/n = 0.85) makes sample PCA overstate and both K-fold CV PCA and linear shrinkage understate true spiked eigenvalues, and stationary fractional long memory across short panels makes short-memory ARMA/HAC understate and static random-intercept mixed models overstate two-year cumulative uncertainty.",
+      "driver_concrete": "Aldercrest evaluates four semi-annual SLA checkpoints (H1 2027 through H2 2028) by E_h = (1 + delta_h * Q95_72h / 10) * sqrt(w_h^2 * Lambda3_pop + s_h^2 * sigma_cum(H_h)^2) against ceilings 195, 418, 470, and 300 SRU: non-causal MAR(1,1)-t MLE plus importance resampling yields Q95_72h = 19.40 and P(>12.5) = 22.16% where causal AR(2)-GARCH-t yields 12.63 and 5.36% (missing H1 2027); RMT/BBP spectral deconvolution yields Lambda3_pop = 33.59 DU^2 (lam1 = 12.15) where 5-fold CV PCA yields 20.87, Ledoit-Wolf linear yields 12.85 (missing H2 2027), and sample PCA yields 49.42 (falsely tripping H1 2028); pooled Toeplitz ARFIMA(0,d,0) yields d = 0.334 and sigma_cum(730) = 280.8 DU (sigma_cum(365) = 157.5) where ARMA(1,1) yields 105.2 and empirical sqrt scaling yields 183.9 (missing H2 2028) while MixedLM RE+AR(1) yields 359.4 (falsely tripping H1 2028).",
+      "stump": "The rigorous standard statistical workflow (causal AR(2)-GARCH(1,1)-t on the surge index, 5-fold CV PCA or Ledoit-Wolf linear shrinkage on the 700x595 model panel, and BIC-selected ARMA(1,1) or Newey-West HAC on the 120x180 drift streams) misses all three SLA reserve overrides (H1 2027, H2 2027, H2 2028), while naive raw sample PCA or MixedLM random intercepts over-correct and falsely trigger H1 2028.",
+      "answer": "Trigger SLA reserve overrides for H1 2027, H2 2027, and H2 2028; retain standard automated operation for H1 2028 (envelopes 220.0 vs 195.0 SRU, 442.0 vs 418.0 SRU, 433.5 vs 470.0 SRU, 354.5 vs 300.0 SRU; submission.md and generator/figures.json)",
+      "answer_shape": "forecast-bands-drivers",
+      "weight": "attribution",
+      "chain_signature": [
+        "assembly-reconciliation",
+        "modeling",
+        "uncertainty",
+        "exploration-triage",
+        "validation",
+        "forecasting",
+        "synthesis"
+      ],
+      "forum": "line_manager_or_team",
+      "forcing_event": "period_close",
+      "org_family": "software_or_platform",
+      "role_family": "research_desk",
+      "deliverables": [
+        "aldercrest_predictive_risk_model_2027_2028.xlsx",
+        "aldercrest_governance_brief_2027_2028.pptx"
+      ],
+      "question_form": "when",
+      "world": {
+        "geography": "Canada (Toronto, Ontario)",
+        "currency": "CAD",
+        "org_type": "an enterprise probabilistic forecasting and statistical modeling software provider operating AtlasForecast 4 under SLA reserve governance",
+        "invented_names": [
+          "Aldercrest Statistical Systems Inc.",
+          "AtlasForecast 4",
+          "Predictive Risk Governance Standard PRG-2027"
+        ],
+        "people": [
+          "Janice Bailey",
+          "Charles Anderson",
+          "Carrie Moran",
+          "Deborah Cox",
+          "Jasmin Rivera",
+          "Sabrina Robbins"
+        ]
+      },
+      "niche": "statistical risk envelope forecasting for an enterprise probabilistic forecasting engine (AtlasForecast 4 at Aldercrest Statistical Systems Inc.): deciding which semi-annual 2027-2028 review checkpoints require SLA reserve overrides from a non-additive predictive envelope combining non-causal 72-hour surge tail peaks, high-dimensional common-mode spectral variance across 595 sub-models, and multi-year fractional long-memory cumulative baseline drift volatility",
+      "skeleton": {
+        "combination_structure": "multi_period_trajectory_or_timing",
+        "decision_form": "forecast_figure_with_range",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "noncausal_nongaussian_mar_tail",
+          "rmt_bbp_spiked_covariance_deconvolution",
+          "fractional_long_memory_horizon_scaling"
+        ],
+        "mechanisms": [
+          "anticipative_mar11_t_spurious_arch_continuation",
+          "bbp_highdim_spiked_covariance_angle_attenuation",
+          "panel_arfima_hyperbolic_horizon_variance_scaling"
+        ],
+        "detection": [
+          "naive_ignores_what_it_should_depend_on",
+          "naive_depends_on_what_it_should_not",
+          "split_half_replication"
+        ],
+        "moves": [
+          "noncausal_mar_mle_and_sir_forecast",
+          "rmt_bbp_stieltjes_spectral_deconvolution",
+          "panel_arfima_toeplitz_whittle_scaling",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "primary_record",
+          "second_grain_source",
+          "panel_or_survey_sample",
+          "schedule_or_plan",
+          "governing_standard",
+          "changeover_note",
+          "incumbent_figure_or_method",
+          "unused_distractor"
+        ]
+      },
+      "shell": {
+        "question form": "when",
+        "second-sentence opener": "prepare",
+        "deliverable set": "pptx+xlsx"
+      },
+      "fate": "spent 2026-12-15 on the platform (Response 1 scored 75.0/100, REDESIGN): exact 4-checkpoint override call O/O/S/O landed; Response 1 cracked Step 2 RMT+BBP (12.17/33.78 vs 12.15/33.59 DU^2, R229) and Step 3 panel ARFIMA ReML (154.7/275.3 vs 157.5/280.8 DU, R230) dead-center and approximated Step 1 MAR(1,1)-t tail to ~3% via K=4 MS-AR(2)-t Hamilton EM (20.07 vs 19.40, R231). Re-rooted to Architecture 16."
     }
   ],
   "lineage_shells": [
@@ -901,47 +1012,51 @@
       "question form": "how-many",
       "second-sentence opener": "nobody",
       "deliverable set": "pptx+xlsx"
+    },
+    {
+      "question form": "when",
+      "second-sentence opener": "prepare",
+      "deliverable set": "pptx+xlsx"
     }
   ],
-  "answer_shape": "forecast-bands-drivers",
-  "weight": "attribution",
+  "answer_shape": "monitoring-rule",
+  "weight": "hard-to-measure",
   "chain_signature": [
     "assembly-reconciliation",
     "modeling",
-    "uncertainty",
-    "exploration-triage",
     "validation",
     "forecasting",
+    "uncertainty",
     "synthesis"
   ],
   "depth_level": 5,
   "doctrine": "throughout",
-  "client_subdomain": "resampling-simulation-monte-carlo-methods",
-  "results": "R1 conformed 6-hourly surge series, 700x595 residual panel, and 120x180 drift streams; R2 72-hour conditional 95th-percentile peak surge index (19.40) and escalation probability above 12.5 (22.16%) from non-causal MAR(1,1)-t MLE + SIR; R3 total population covariance eigenvalues (leading 12.15 DU^2, top-3 sum 33.59 DU^2) via RMT/BBP spectral deconvolution; R4 12-month (157.5 DU) and 24-month (280.8 DU) cumulative baseline drift volatility via pooled Toeplitz ARFIMA(0,d,0) MLE; R5 2027-2028 semi-annual checkpoint reserve envelopes and override schedule (OVERRIDE H1 2027, H2 2027, H2 2028; STANDARD H1 2028).",
+  "client_subdomain": "regression-classification-model-diagnostics",
+  "results": "R1 conformed 3,200x544 cohort CSV, 30,000-event signature log CSV, and 60,000-window SQLite stress archive; R2 debiased structural log-odds slope beta_1 (0.943) and population linear-predictor norm gamma (2.112) via Sur-Candes / Salehi logistic AMP; R3 expected unseen anomaly signatures U(2.0) (20,089) and U(3.0) (28,545) via Kiefer-Wolfowitz NPMLE / Orlitsky-Suresh-Wu SGT; R4 residual upper-tail dependence coefficient eta (0.800) and 2027 simultaneous 1-in-5,000 dual breaches E_dual (15.61/M) via Ledford-Tawn Frechet-Hill/GPD; R5 internal structural invariance diagnostics; R6 2027 RASE-4 monitoring rule determination (Band-2 / Band-2 / Band-2 and Dial-B).",
   "architecture_spent": false,
   "skeleton": {
-    "combination_structure": "multi_period_trajectory_or_timing",
-    "decision_form": "forecast_figure_with_range",
+    "combination_structure": "policy_dial_or_rule_optimization",
+    "decision_form": "monitoring_rule_with_alerts",
     "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
     "lessons": [
-      "noncausal_nongaussian_mar_tail",
-      "rmt_bbp_spiked_covariance_deconvolution",
-      "fractional_long_memory_horizon_scaling"
+      "highdim_logistic_amp_phase_debiasing",
+      "smoothed_good_toulmin_unseen_discovery_forecasting",
+      "ledford_tawn_subasymptotic_tail_dependence"
     ],
     "mechanisms": [
-      "anticipative_mar11_t_spurious_arch_continuation",
-      "bbp_highdim_spiked_covariance_angle_attenuation",
-      "panel_arfima_hyperbolic_horizon_variance_scaling"
+      "sur_candes_proportional_logistic_inflation_and_ridge_shrinkage",
+      "heterogeneous_rare_spectrum_heaps_overshoot_and_chao_f2_bias",
+      "asymptotically_independent_subasymptotic_tail_copula_aic_trap"
     ],
     "detection": [
-      "naive_ignores_what_it_should_depend_on",
       "naive_depends_on_what_it_should_not",
+      "naive_ignores_what_it_should_depend_on",
       "split_half_replication"
     ],
     "moves": [
-      "noncausal_mar_mle_and_sir_forecast",
-      "rmt_bbp_stieltjes_spectral_deconvolution",
-      "panel_arfima_toeplitz_whittle_scaling",
+      "sur_candes_amp_logistic_debiasing",
+      "orlitsky_sgt_and_efron_thisted_npmle",
+      "ledford_tawn_frechet_gpd_tail_estimation",
       "variant_sweep_holds_call"
     ],
     "file_roles": [
@@ -951,15 +1066,14 @@
       "schedule_or_plan",
       "governing_standard",
       "changeover_note",
-      "incumbent_figure_or_method",
       "unused_distractor"
     ]
   },
   "differentiation": {},
   "shell": {
-    "question form": "when",
-    "second-sentence opener": "prepare",
-    "deliverable set": "pptx+xlsx"
+    "question form": "what",
+    "second-sentence opener": "estimate",
+    "deliverable set": "json+xlsx"
   },
-  "registered": "2026-12-14T22:59:56Z"
+  "registered": "2026-12-15T13:21:53Z"
 }
