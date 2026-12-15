@@ -1,0 +1,5 @@
+rank,proposal_name,proposal_code,target_sector,karst_conduit,receiving_arm,sector_load_t_p_yr,capture_fraction_eta,conduit_delivery_share_pct,arm_causal_sensitivity_ug_l_per_t_yr,capital_cost_aud_m,abatement_yield_ug_l_per_aud_m
+1,Gorse-South Bioreactor,GSB,Gorse Horticulture,Gorse -> South,South,121.66,0.44,22.64,1.212,6.40,2.2945
+2,Gorse-East Wetland,GEW,Gorse Horticulture,Gorse -> East,East,121.66,0.42,62.97,1.260,20.80,1.9493
+3,Cinder-North Diversion,CND,Cinder Quarry-Mill,Cinder -> North,North,80.91,0.45,30.51,0.625,3.60,1.9289
+4,Kestrel-North Interceptor,KNI,Kestrel Pastoral,Kestrel -> North,North,82.33,0.40,75.12,0.625,8.20,1.8856

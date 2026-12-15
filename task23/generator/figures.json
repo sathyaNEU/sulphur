@@ -1,0 +1,369 @@
+{
+  "recommended_proposal": "Gorse-South Bioreactor",
+  "step1_loads": {
+    "Kestrel": 82.33,
+    "Cinder": 80.91,
+    "Gorse": 121.66
+  },
+  "step1_alpine_load": 95.1,
+  "step1_shares_pct": {
+    "Kestrel": 21.67,
+    "Cinder": 21.29,
+    "Gorse": 32.01,
+    "Alpine": 25.03
+  },
+  "step2_shares_pct": {
+    "gorse_south": 22.64,
+    "gorse_east": 62.97,
+    "cinder_north": 30.51,
+    "kestrel_north": 75.12
+  },
+  "step2_shares_frac": {
+    "gorse_south": 0.2264,
+    "gorse_east": 0.6297,
+    "cinder_north": 0.3051,
+    "kestrel_north": 0.7512
+  },
+  "step2_all_flows_mld": [
+    [
+      72.2,
+      14.01,
+      9.9
+    ],
+    [
+      26.33,
+      32.24,
+      27.74
+    ],
+    [
+      11.74,
+      51.4,
+      18.48
+    ]
+  ],
+  "step2_all_shares_pct": [
+    [
+      75.12,
+      14.58,
+      10.3
+    ],
+    [
+      30.51,
+      37.35,
+      32.14
+    ],
+    [
+      14.39,
+      62.97,
+      22.64
+    ]
+  ],
+  "step2_diagnostics": {
+    "c_gold": 2.0125,
+    "phi_gold": 0.3181,
+    "c_mc": 1.9944,
+    "lr_chi2_vs_c1": 4624.8,
+    "cov_frob_golden": 0.00802,
+    "cov_frob_nnls": 0.1014,
+    "cov_frob_vardi": 0.2648,
+    "cov_frob_ipfp": 0.4651,
+    "nnls_vs_cao_ratio": 12.7
+  },
+  "step3_betas": {
+    "North": 0.625,
+    "East": 1.2602,
+    "South": 1.2116
+  },
+  "step3_ll_gaps": {
+    "North": 650.0,
+    "East": 586.8,
+    "South": 641.7
+  },
+  "step3_arm_stats": {
+    "North": {
+      "r2_u": 0.734,
+      "r2_uw": 0.871,
+      "skew_u": -0.022,
+      "skew_w": -0.015,
+      "skew_y": -0.007,
+      "kurt_u": 1.41,
+      "kurt_w": 2.93,
+      "kurt_y": 2.14
+    },
+    "East": {
+      "r2_u": 0.704,
+      "r2_uw": 0.932,
+      "skew_u": -0.03,
+      "skew_w": 0.11,
+      "skew_y": 0.044,
+      "kurt_u": 3.43,
+      "kurt_w": 1.1,
+      "kurt_y": 1.77
+    },
+    "South": {
+      "r2_u": 0.708,
+      "r2_uw": 0.873,
+      "skew_u": 0.01,
+      "skew_w": -0.001,
+      "skew_y": 0.001,
+      "kurt_u": 3.14,
+      "kurt_w": 1.62,
+      "kurt_y": 1.76
+    }
+  },
+  "combine_yields": {
+    "Gorse-South Bioreactor": 2.2945,
+    "Gorse-East Wetland": 1.9493,
+    "Cinder-North Diversion": 1.9289,
+    "Kestrel-North Interceptor": 1.8856
+  },
+  "combine_margin": {
+    "lead_over_2nd": 0.3452,
+    "lead_pct": 17.7
+  },
+  "variant_ranges": {
+    "L_kestrel": [
+      81.96,
+      83.78
+    ],
+    "L_cinder": [
+      79.76,
+      82.38
+    ],
+    "L_gorse": [
+      118.97,
+      122.07
+    ],
+    "f_gorse_south": [
+      22.47,
+      22.75
+    ],
+    "f_gorse_east": [
+      62.4,
+      64.03
+    ],
+    "f_cinder_north": [
+      29.34,
+      30.61
+    ],
+    "f_kestrel_north": [
+      74.64,
+      76.97
+    ],
+    "beta_north": [
+      0.6207,
+      0.6289
+    ],
+    "beta_east": [
+      1.2566,
+      1.271
+    ],
+    "beta_south": [
+      1.2057,
+      1.2153
+    ]
+  },
+  "valid_route_examples": {
+    "huber_c2_t5_yields": {
+      "Gorse-South Bioreactor": 2.2846,
+      "Gorse-East Wetland": 1.949,
+      "Cinder-North Diversion": 1.938,
+      "Kestrel-North Interceptor": 1.8876
+    },
+    "softplus_mc_k22_yields": {
+      "Gorse-South Bioreactor": 2.2416,
+      "Gorse-East Wetland": 1.8944,
+      "Cinder-North Diversion": 1.9254,
+      "Kestrel-North Interceptor": 1.9555
+    },
+    "huber_mcipfp_gn_yields": {
+      "Gorse-South Bioreactor": 2.304,
+      "Gorse-East Wetland": 1.9521,
+      "Cinder-North Diversion": 1.8487,
+      "Kestrel-North Interceptor": 1.9054
+    },
+    "init15_c205_huber_yields": {
+      "Gorse-South Bioreactor": 2.3059,
+      "Gorse-East Wetland": 1.9478,
+      "Cinder-North Diversion": 1.9423,
+      "Kestrel-North Interceptor": 1.8808
+    },
+    "split_half1_yields": {
+      "Gorse-South Bioreactor": 2.2748,
+      "Gorse-East Wetland": 1.9391,
+      "Cinder-North Diversion": 1.9041,
+      "Kestrel-North Interceptor": 1.8922
+    }
+  },
+  "rivals": {
+    "nmf_loads": [
+      103.32,
+      97.89,
+      92.01,
+      86.78
+    ],
+    "vca_loads": [
+      83.42,
+      123.55,
+      148.32,
+      24.7
+    ],
+    "nnls_shares_pct": {
+      "gorse_south": 18.27,
+      "gorse_east": 80.63,
+      "cinder_north": 23.45,
+      "kestrel_north": 92.71
+    },
+    "vardi_shares_pct": {
+      "gorse_south": 14.63,
+      "gorse_east": 81.92,
+      "cinder_north": 21.94,
+      "kestrel_north": 92.84
+    },
+    "ipfp_shares_pct": {
+      "gorse_south": 21.25,
+      "gorse_east": 37.03,
+      "cinder_north": 41.73,
+      "kestrel_north": 41.73
+    },
+    "mult_ols_betas": {
+      "North": 0.625,
+      "East": 0.7229,
+      "South": 0.4591
+    },
+    "huber_mult_betas": {
+      "North": 0.6275,
+      "East": 0.7149,
+      "South": 0.4548
+    },
+    "biv_ols_betas": {
+      "North": 1.3057,
+      "East": 1.2602,
+      "South": 1.2116
+    },
+    "rigorous_yields": {
+      "Gorse-South Bioreactor": 0.5256,
+      "Gorse-East Wetland": 1.071,
+      "Cinder-North Diversion": 1.8005,
+      "Kestrel-North Interceptor": 2.9318
+    },
+    "reflex_yields": {
+      "Gorse-South Bioreactor": 0.5306,
+      "Gorse-East Wetland": 1.0828,
+      "Cinder-North Diversion": 1.7935,
+      "Kestrel-North Interceptor": 2.9204
+    },
+    "vca_vardi_biv_yields": {
+      "Gorse-South Bioreactor": 1.8078,
+      "Gorse-East Wetland": 3.0919,
+      "Cinder-North Diversion": 4.4238,
+      "Kestrel-North Interceptor": 4.9326
+    }
+  },
+  "bands": {
+    "L_kestrel": [
+      78.2138,
+      86.4468
+    ],
+    "L_cinder": [
+      76.869,
+      84.9605
+    ],
+    "L_gorse": [
+      115.5727,
+      127.7382
+    ],
+    "f_gorse_south": [
+      21.5112,
+      23.7756
+    ],
+    "f_gorse_east": [
+      59.8219,
+      66.119
+    ],
+    "f_cinder_north": [
+      28.9864,
+      32.0376
+    ],
+    "f_kestrel_north": [
+      71.3652,
+      78.8774
+    ],
+    "beta_north": [
+      0.5938,
+      0.6563
+    ],
+    "beta_east": [
+      1.1972,
+      1.3232
+    ],
+    "beta_south": [
+      1.151,
+      1.2721
+    ]
+  },
+  "constants": {
+    "total_drp_load_tpy": 380.0,
+    "n_geo_routine": 10000,
+    "n_geo_blind_splits": 400,
+    "n_geo_maint_blackouts": 148,
+    "n_geo_total_rows": 10548,
+    "sigma_lab_dup": 0.0803,
+    "sv_rms": [
+      4.1352,
+      2.562,
+      1.8426,
+      0.0808
+    ],
+    "geo_m1_offset_permil": 1.8,
+    "t_karst": 20000,
+    "mld_per_m3s": 86.4,
+    "north_rev2a_offset_mld": 4.2,
+    "n_arm_events_each": 6000,
+    "n_arm_events_total": 18000,
+    "po4_to_p_factor": 3.066185,
+    "po4_molar_mass": 94.9714,
+    "p_atomic_mass": 30.9738,
+    "proposals_eta": {
+      "GSB": 0.44,
+      "GEW": 0.42,
+      "CND": 0.45,
+      "KNI": 0.4
+    },
+    "proposals_eta_pct": {
+      "GSB": 44.0,
+      "GEW": 42.0,
+      "CND": 45.0,
+      "KNI": 40.0
+    },
+    "proposals_cost_aud_m": {
+      "GSB": 6.4,
+      "GEW": 20.8,
+      "CND": 3.6,
+      "KNI": 8.2
+    },
+    "annual_weir_loads": [
+      374.2,
+      386.5,
+      378.8,
+      383.1,
+      377.4
+    ],
+    "mean_inflow_mld": 264.06,
+    "variant_c_205": 2.05,
+    "pct_base": 100.0,
+    "sisal_lambda": 15000.0,
+    "sisal_noise_tol": 0.01,
+    "sisal_init_expand": [
+      1.2,
+      1.35,
+      1.5
+    ],
+    "split_half_counts": [
+      5000,
+      10000,
+      3500
+    ],
+    "nmf_seed": 42
+  }
+}

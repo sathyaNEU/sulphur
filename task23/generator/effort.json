@@ -1,0 +1,402 @@
+{
+  "rubric": "v6",
+  "steps": {
+    "R1": {
+      "title": "Upstream sector annual DRP loads via minimum-volume simplex unmixing",
+      "hard": true,
+      "share": 25.0
+    },
+    "R2": {
+      "title": "Subsurface karst conduit delivery fractions via power-law network tomography",
+      "hard": true,
+      "share": 25.0
+    },
+    "R3": {
+      "title": "Lake-arm causal DRP sensitivities via 3-node non-Gaussian DAG discovery",
+      "hard": true,
+      "share": 25.0
+    }
+  },
+  "results": [
+    {
+      "id": "R1",
+      "name": "Upstream sector annual DRP loads",
+      "step": "R1",
+      "graded_as": "Step 1 result",
+      "figure": "step1_loads",
+      "depends": [],
+      "golden": {
+        "Kestrel": 82.33,
+        "Cinder": 80.91,
+        "Gorse": 121.66
+      },
+      "bands": {
+        "Kestrel": [
+          78.2135,
+          86.4465
+        ],
+        "Cinder": [
+          76.8645,
+          84.9555
+        ],
+        "Gorse": [
+          115.577,
+          127.743
+        ]
+      },
+      "partly_share": 0.5,
+      "precedent": [
+        "L08",
+        "N30"
+      ],
+      "passes": {
+        "quick": {
+          "Kestrel": 86.91,
+          "Cinder": 90.02,
+          "Gorse": 100.02
+        },
+        "careful": {
+          "Kestrel": 103.32,
+          "Cinder": 97.89,
+          "Gorse": 92.01
+        },
+        "thorough": {
+          "Kestrel": 82.33,
+          "Cinder": 80.91,
+          "Gorse": 121.66
+        }
+      }
+    },
+    {
+      "id": "R2",
+      "name": "Subsurface karst conduit delivery fractions",
+      "step": "R2",
+      "graded_as": "Step 2 result",
+      "figure": "step2_shares_pct",
+      "depends": [],
+      "golden": {
+        "gorse_south": 22.64,
+        "gorse_east": 62.97,
+        "cinder_north": 30.51,
+        "kestrel_north": 75.12
+      },
+      "bands": {
+        "gorse_south": [
+          21.508,
+          23.772
+        ],
+        "gorse_east": [
+          59.8215,
+          66.1185
+        ],
+        "cinder_north": [
+          28.9845,
+          32.0355
+        ],
+        "kestrel_north": [
+          71.364,
+          78.876
+        ]
+      },
+      "partly_share": 0.5,
+      "precedent": [
+        "L28",
+        "N01"
+      ],
+      "passes": {
+        "quick": {
+          "gorse_south": 21.25,
+          "gorse_east": 37.03,
+          "cinder_north": 41.73,
+          "kestrel_north": 41.73
+        },
+        "careful": {
+          "gorse_south": 18.27,
+          "gorse_east": 80.63,
+          "cinder_north": 23.45,
+          "kestrel_north": 92.71
+        },
+        "thorough": {
+          "gorse_south": 22.64,
+          "gorse_east": 62.97,
+          "cinder_north": 30.51,
+          "kestrel_north": 75.12
+        }
+      }
+    },
+    {
+      "id": "R3",
+      "name": "Lake-arm causal DRP concentration sensitivities",
+      "step": "R3",
+      "graded_as": "Step 3 result",
+      "figure": "step3_betas",
+      "depends": [],
+      "golden": {
+        "North": 0.625,
+        "East": 1.2602,
+        "South": 1.2116
+      },
+      "bands": {
+        "North": [
+          0.5938,
+          0.6562
+        ],
+        "East": [
+          1.1972,
+          1.3232
+        ],
+        "South": [
+          1.151,
+          1.2722
+        ]
+      },
+      "partly_share": 0.33,
+      "precedent": [
+        "L26",
+        "L01",
+        "L29"
+      ],
+      "passes": {
+        "quick": {
+          "North": 0.9046,
+          "East": 1.1156,
+          "South": 1.1144
+        },
+        "careful": {
+          "North": 0.625,
+          "East": 0.7229,
+          "South": 0.4591
+        },
+        "thorough": {
+          "North": 0.625,
+          "East": 1.2602,
+          "South": 1.2116
+        }
+      }
+    },
+    {
+      "id": "R4",
+      "name": "FY2027/28 remediation proposal recommendation",
+      "graded_as": "Recommendation",
+      "figure": "recommended_proposal",
+      "depends": [
+        "R1",
+        "R2",
+        "R3"
+      ],
+      "golden": "Gorse-South Bioreactor",
+      "precedent": [
+        "L11",
+        "L08",
+        "L28"
+      ],
+      "passes": {
+        "quick": "Cinder-North Diversion",
+        "careful": "Kestrel-North Interceptor",
+        "thorough": "Gorse-South Bioreactor"
+      }
+    }
+  ],
+  "hints": [
+    {
+      "sentence": "No pure-source geochemical sample exists at Tallowmere Main Weir, so exterior end-members must be recovered from the minimum-volume enclosing simplex facets.",
+      "rescues": [
+        "R1"
+      ]
+    },
+    {
+      "sentence": "Subsurface karst conduit flows follow constant-CV quadratic variance scaling, so margin regression recovers squared variance shares rather than mean flow shares.",
+      "rescues": [
+        "R2"
+      ]
+    },
+    {
+      "sentence": "Specific conductance has a different causal role in each lake arm (confounder, collider, or mediator), requiring 3-node non-Gaussian causal-order discovery.",
+      "rescues": [
+        "R3"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "name": "Golden (SISAL + Cao QMLE + DirectLiNGAM)",
+      "answer": "Gorse-South Bioreactor",
+      "golden": true
+    },
+    {
+      "name": "Reflex / Rigorous standard (NMF + NNLS + Multiple OLS)",
+      "answer": "Kestrel-North Interceptor"
+    },
+    {
+      "name": "S1 dropped alone (NMF + Cao + DirectLiNGAM)",
+      "answer": "Kestrel-North Interceptor"
+    },
+    {
+      "name": "S2 dropped alone (SISAL + NNLS + DirectLiNGAM)",
+      "answer": "Gorse-East Wetland"
+    },
+    {
+      "name": "S3 dropped alone (SISAL + Cao + Multiple OLS)",
+      "answer": "Cinder-North Diversion"
+    },
+    {
+      "name": "Direct route (Dominant tracer + IPFP + Bivariate OLS)",
+      "answer": "Cinder-North Diversion"
+    }
+  ],
+  "forcing": {
+    "kind": "set",
+    "golden_answer": "Gorse-South Bioreactor",
+    "golden_family": [
+      {
+        "name": "Quadratic SISAL + Cao free-c QMLE + Laplace DirectLiNGAM (golden)",
+        "answer": "Gorse-South Bioreactor"
+      },
+      {
+        "name": "Huber SISAL + Cao c=2.0 QMLE + Student-t5 DirectLiNGAM",
+        "answer": "Gorse-South Bioreactor"
+      },
+      {
+        "name": "Softplus SISAL + Cross-covariance margin closure + k22 DirectLiNGAM",
+        "answer": "Gorse-South Bioreactor"
+      },
+      {
+        "name": "Huber SISAL (400) + IPFP-polished margin closure + GenNorm DirectLiNGAM",
+        "answer": "Gorse-South Bioreactor"
+      },
+      {
+        "name": "Multi-init SISAL + Cao c=2.05 + Huber-slope DirectLiNGAM",
+        "answer": "Gorse-South Bioreactor"
+      },
+      {
+        "name": "Split-half 1 SISAL + Split-half 1 Cao QMLE + Split-half 1 DirectLiNGAM",
+        "answer": "Gorse-South Bioreactor"
+      }
+    ],
+    "perturbations": [
+      {
+        "input": "Gorse Horticulture load -5%",
+        "answer": "Gorse-South Bioreactor"
+      },
+      {
+        "input": "Gorse Horticulture load +5%",
+        "answer": "Gorse-South Bioreactor"
+      },
+      {
+        "input": "Gorse->South conduit share -5%",
+        "answer": "Gorse-South Bioreactor"
+      },
+      {
+        "input": "Gorse->East conduit share +5%",
+        "answer": "Gorse-South Bioreactor"
+      },
+      {
+        "input": "South Arm causal sensitivity -5%",
+        "answer": "Gorse-South Bioreactor"
+      },
+      {
+        "input": "North Arm causal sensitivity +5%",
+        "answer": "Gorse-South Bioreactor"
+      }
+    ]
+  },
+  "factorial": {
+    "profile": "each",
+    "golden_answer": "Gorse-South Bioreactor",
+    "reflex_route": {
+      "answer": "Kestrel-North Interceptor"
+    },
+    "judgments": [
+      {
+        "id": "S1",
+        "name": "Minimum-volume enclosing simplex unmixing (no pure pixels)",
+        "kind": "stump",
+        "step": "R1",
+        "precedent": [
+          "L08",
+          "N30"
+        ],
+        "dropped": {
+          "answer": "Kestrel-North Interceptor",
+          "results_moved": [
+            "R1"
+          ]
+        },
+        "alone": {
+          "answer": "Kestrel-North Interceptor",
+          "results_rescued": [
+            "R1"
+          ]
+        }
+      },
+      {
+        "id": "S2",
+        "name": "Power-law constant-CV karst network flow tomography (Cao QMLE)",
+        "kind": "stump",
+        "step": "R2",
+        "precedent": [
+          "L28",
+          "N01"
+        ],
+        "dropped": {
+          "answer": "Gorse-East Wetland",
+          "results_moved": [
+            "R2"
+          ]
+        },
+        "alone": {
+          "answer": "Kestrel-North Interceptor",
+          "results_rescued": [
+            "R2"
+          ]
+        }
+      },
+      {
+        "id": "S3",
+        "name": "Zero-skew 3-node DirectLiNGAM arm DAG disambiguation",
+        "kind": "stump",
+        "step": "R3",
+        "precedent": [
+          "L26",
+          "L01",
+          "L29"
+        ],
+        "dropped": {
+          "answer": "Cinder-North Diversion",
+          "results_moved": [
+            "R3"
+          ]
+        },
+        "alone": {
+          "answer": "Kestrel-North Interceptor",
+          "results_rescued": [
+            "R3"
+          ]
+        }
+      }
+    ],
+    "pairs": [
+      {
+        "steps": [
+          "R1",
+          "R2"
+        ],
+        "answer": "Kestrel-North Interceptor"
+      },
+      {
+        "steps": [
+          "R1",
+          "R3"
+        ],
+        "answer": "Kestrel-North Interceptor"
+      },
+      {
+        "steps": [
+          "R2",
+          "R3"
+        ],
+        "answer": "Kestrel-North Interceptor"
+      }
+    ]
+  }
+}

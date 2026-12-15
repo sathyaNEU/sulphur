@@ -1,11 +1,11 @@
 {
  "task": "task23",
- "status": "DESIGN",
+ "status": "READY",
  "domain": "physical-environmental-sciences",
  "subdomain": "pollution-source-attribution",
  "objective": "comparative-explanation",
- "stage": 2,
- "stage_name": "design",
+ "stage": 5,
+ "stage_name": "ready",
  "updated": "2026-12-15",
  "doctrine": "throughout",
  "v4_hardened": true,
@@ -18,20 +18,54 @@
   "exit": 0,
   "checks": 121,
   "fail": 0,
-  "warn": 2,
+  "warn": 0,
   "core_level": 5
  },
- "leak": null,
+ "leak": {
+  "date": "2026-12-15",
+  "mechanical": "REVIEW (0 LEAK, 9 harmless REVIEW)",
+  "solver_eye_read": "CLEAN (0 leaks across all 6 questions; all 9 REVIEW lines ruled harmless; 5 visual/realism polishes applied)",
+  "report": "leak_check_report.md"
+ },
  "duplicate_check": {
   "date": "2026-12-15",
   "guard": "PASS",
   "skeleton": "PASS",
   "template": "PASS",
+  "heart": "PASS",
+  "surface": "PASS",
   "nearest_driver": 0.04
  },
- "judge": null,
- "paper_pair": 18,
- "effort": null,
+ "judge": {
+  "date": "2026-12-15",
+  "mode": "determinism",
+  "passes": 2,
+  "verdict": "DETERMINISTIC",
+  "disposition": "APPROVE",
+  "determinism": "pinned",
+  "unpinned_forks": 0,
+  "mismatches": 0,
+  "figures_checked": 34,
+  "report": "determinism_check_report_pass2.md",
+  "md5": {
+   "prompt.txt": "b5df61fbd3098bdac718e30cd60dbed6",
+   "target.zip": "e7df1037743bc2e3a73f2b9d210e5f80",
+   "submission.md": "564e9e21b1cbb883139ca651461cb4aa"
+  }
+ },
+ "paper_pair": 22.5,
+ "effort": {
+  "date": "2026-12-15",
+  "exit": 0,
+  "rubric": "v6",
+  "level": 5,
+  "quick": 10.0,
+  "careful": 22.5,
+  "thorough": 100.0,
+  "one_lost": 60.0,
+  "two_lost_max": 35.0,
+  "largest_hint_rescues": "1 of 4"
+ },
  "runs": {
   "run1": null,
   "run2": null,
@@ -65,16 +99,27 @@
    "commit": ""
   }
  ],
- "resume": "",
+ "resume": "Rewrite prompt.txt in author's own voice (voice-check.py task23 --rewrite) and run /approve before uploading to portal.",
  "approved": null,
  "submitted": null,
  "portal": {
   "task_id": "2b769a92-a02b-4eb0-aa4a-34423553d9e7",
   "fellow_id": "d1b48eec-a3bc-463b-8b68-12075d238b7f",
-  "status": "RETURNED",
+  "status": "READY",
   "date": "2026-12-15",
-  "note": "Review 2 failed (avg 0.76); full v2 re-root in progress"
+  "note": "v2 re-root built, verified, leak-cleared, and pass-2 determinism APPROVE; ready for own-voice prompt rewrite and /approve"
  },
  "prompt_rewritten": false,
- "zips": {}
+ "zips": {
+  "target.zip": {
+   "md5": "e7df1037743bc2e3a73f2b9d210e5f80",
+   "bytes": 1385742,
+   "files": 13
+  },
+  "golden.zip": {
+   "md5": "50d22e907031fc67ff35013a33d0fa5e",
+   "bytes": 15621,
+   "files": 2
+  }
+ }
 }
