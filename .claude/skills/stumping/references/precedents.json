@@ -3488,6 +3488,30 @@
       "move": "first platform victory for zero-hint dynamic binary panel initial-conditions and unobserved-heterogeneity state dependence (dynamic_binary_panel_initial_conditions_state_dependence): on a cleanly conformed 6,000-bay x 7-year 33/11 kV transformer-bay thermal-trip panel joined 1:1 to 42,000 settled NDJSON peak-load records (60,166 raw lines), Response 1 fitted Pooled Dynamic Logit (forced_thermal_trip ~ prior_trip + MW) over the 36,000 transition bay-years without bay random effects or initial-conditions modeling (Y_0), conflating permanent bay fragility with true post-trip carryover (gamma = 3.314/3.290 vs golden 1.3485/1.3525 and Honore-Kyriazidou 1.486/1.319; distant-lag recurrence 0.162 predicted vs 0.395/0.367 observed; combined LR +1,734.8/+1,676.7), tested only interaction/year/district/MVA AIC variants and provisional load revisions, and inflated avoided thermal outage energy nearly 4x to 162.09/153.34 MWh/yr (W2 BCR 6.309 FULL EXPANSION vs golden 41.71/39.65, BCR 1.627 BASE TRANCHE), missing Step 2 and the capital allocation call (earlier voided pre-SF11 run arch19_run1.md had cracked this step via stationary-initial dynamic RE logit R232, confirming high difficulty without being a deterministic trap).",
       "source": "task22/runs/arch19_sf11_run1.md (arch 19 post-SF11 13-file build, platform response 1, 22m, saved 2026-12-15; triage in task22/runs/arch19_sf11_triage.md)",
       "quote": "Class logistic forced_thermal_trip ~ prior_trip + MW... Industrial Baseload 942.3712071407768 expected excess forced trips avoided per year x 0.172 = 162.0878476282136 MWh/yr; Suburban Mixed 935.014482445294 x 0.164 = 153.34237512102823 MWh/yr... BCR_2 = 6.308604454984836, expansion marginal 3.5047802527693537; Full Expansion... Interaction/year/district/MVA variants were checked and rejected (higher AIC / immaterial)."
+    },
+    {
+      "id": "R233",
+      "kind": "reflex",
+      "class": "missingness-measurement",
+      "move": "unprompted two-pointer Hayashi-Yoshida overlapping-interval covariation across 36 asynchronous 12-hour high-wind sessions (45,417 irregular JSONL SCADA packets vs 39,133 CSV MIBEL price ticks, ~35-40 s spacing) after diagnosing Epps attenuation on legacy 30s ASOF forward-fill (-36.865 vs -113.557), matching golden Sigma_WP = -113.556986, Sigma_WW = 98.783732, beta_imb = 1.149551, and c_opp = 187.369026 EUR k/MW-yr (MID) to 6 decimal places with zero prose telegraphing; retires standalone asynchronous_epps_hayashi_yoshida_covariation",
+      "source": "ag_task14/runs/v7_run1.md (v7 single-response platform run 1, saved 2026-12-15; triage in ag_task14/runs/triage.md)",
+      "quote": "Result: HY covariation -49,056.617754 over 432 h -> Sigma_WP -113.556986; wind variation 42,674.572142 -> Sigma_WW 98.783732; beta_imb 1.149551; c_opp 187.369026 MID. ... I chose HY because ticks arrive asynchronously at ~35-40 s irregular spacing and forward-filling destroys the timing that carries covariation; resampling onto a 30 s grid is the legacy failure mode."
+    },
+    {
+      "id": "R234",
+      "kind": "reflex",
+      "class": "validation",
+      "move": "unprompted 150-iteration deterministic all-permutation Joint Bipartite EM with profiled substation fixed effects across 480 GDPR-anonymized blocks (m in {4,5,6}, m! <= 720, N = 2,400, zero shared UUID, 3 noisy premise linkage keys) after diagnosing attenuation in legacy greedy (0.158039) and hard Hungarian 1-to-1 (0.197305), jointly estimating beta_DR = 0.300436 (+0.50% vs golden 0.298947), R_vpp = 31.545803 MW (VPP_30MW), residual scale 1.696453 kW, and 3-key linkage discrepancy variances [7.6548, 5.5926, 4.4969] without an audit sample; retires small-block (m <= 6) bipartite_record_linkage_lahiri_larsen_fe",
+      "source": "ag_task14/runs/v7_run1.md (v7 single-response platform run 1, saved 2026-12-15; triage in ag_task14/runs/triage.md)",
+      "quote": "I therefore implemented deterministic EM over all within-block assignment permutations: assignment score combines diagonal attribute residuals R_d with the FE baseline-profiled regression residual SS_pi(beta) = Syy - 2 beta S_pi + beta^2 Sxx... Converged beta_DR 0.300436, residual sigma 1.696453 kW, tier VPP_30MW."
+    },
+    {
+      "id": "L161",
+      "kind": "loss",
+      "class": "method shortcut",
+      "move": "replacing legacy static 2.4*MAD ACE jump flagging with a locally adaptive 24-tick (4 h) rolling MAD 4.0-sigma hard truncation rule and cross-checking only nearby hard cutoffs (3.5-sigma, 3.75-sigma, 48-tick) plus unthresholded bipower variation (which analytically absorbs 71.5% of isolated 2.3*sigma_t jumps into BV and ~80% with storm clustering) on 52,560 calendar-2027 10-minute ACE intervals with smooth unimodal log-OU volatility and submerged storm-coupled contingency trips, never testing unflagged residual Gaussianity (JB = 1,372.0, p = 1.17e-298) and abandoning mixture deconvolution after a constant-volatility mixture failed; collapses JV_hr from 1,721.17 to 292.31 MW^2/h (-83.0%), inflates IV_hr from 2,768.19 to 4,182.21 MW^2/h (+51.1%), cuts sigma_jump from 29.1041 to 11.9939 MW (-58.8%), and flips the reserve lock-in OFF_CALL from FCR_50MW|VPP_30MW|MID to FCR_30MW|VPP_30MW|MID",
+      "source": "ag_task14/runs/v7_run1.md (v7 single-response platform run 1, saved 2026-12-15; triage in ag_task14/runs/triage.md)",
+      "quote": "computed rolling 24-tick centered median absolute ACE around each tick (window [i-12, i+12), truncated at edges), scaled by 1/0.67448975, flagged |r_i| > 4.0 sigma_i, and set JV_ann to flagged squared variation and IV_ann = RV - JV. ... JV = 2,560,607.080384; IV = 36,636,192.582536; 296 flags; sigma_jump = 11.993929 MW. ... Lock FCR_30MW and VPP_30MW for IberRed Meseta Norte 2028/29 balancing schedule."
     }
   ]
 }

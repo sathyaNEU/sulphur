@@ -4,12 +4,12 @@
   "domain": "energy-systems-utilities",
   "subdomain": "distribution-losses-energy-balance",
   "objective": "etl",
-  "status": "READY",
-  "stage": 5,
-  "stage_name": "READY",
-  "updated": "2026-12-14",
+  "status": "RUNS",
+  "stage": 6,
+  "stage_name": "RUNS",
+  "updated": "2026-12-15",
   "approved": "2026-12-14",
-  "resume": "ag_task14 v7 (IberRed Grid Storage and Balancing S.A., Spain / MIBEL / REE, seed 147028) is READY and approved for platform upload (target.zip, prompt.txt, golden.zip, submission.md). Next: upload and run /triage-runs when platform Response 1 returns.",
+  "resume": "ag_task14 v7 Response 1 saved verbatim to runs/v7_run1.md; running run-triage and Holistic Audit v6 determinism-judge in holistic mode.",
   "card_registered": true,
   "core_pass_level": 5,
   "prompt_rewritten": false,
@@ -17,7 +17,7 @@
     "prompt_txt_md5": "3efa0de43182645c269f94cae14b6ce3",
     "target_zip_md5": "afd30dbc7b865ae2a6224ab83c0f691b",
     "golden_zip_md5": "95aab4b1d00d513defe855f7d211532d",
-    "submission_md_md5": "49a78bb05890ed215fc56af82abd5fc4",
+    "submission_md_md5": "2199762163a57081fa5c83db7995b4de",
     "target_files": 14,
     "golden_files": 3
   },
@@ -54,10 +54,38 @@
     "report": "ag_task14/determinism_check_report_pass6.md",
     "date": "2026-12-14"
   },
+  "holistic": {
+    "mode": "holistic",
+    "single_response": true,
+    "correctness": "passed",
+    "determinism": "pinned",
+    "gate": "Run 1 0.61, Run 2 n/a (no output), mean 0.61, failed (0.50 or above; gate rests on one run, thin evidence)",
+    "steps": "3 independent steps (3 hard), labels present, heaviest step share 25%, largest item 16%",
+    "verdict": "failed",
+    "score": 2,
+    "run1_score": 0.61,
+    "routes": [
+      "HARDEN_STUMPS"
+    ],
+    "must_fix": [
+      "(blocking) Harden at least one of Independent step 1 or Independent step 3 so strong runs miss at least two independent steps and average below 0.50, then collect two complete solver runs.",
+      "(required, not blocking) Add Bipower Variation (13.26 MW -> FCR_30MW) and 24-tick centered MAD 4.0*sigma truncation (11.99 MW -> FCR_30MW) to the Alternatives Box under Tempting Wrong Approaches with their empirical residual-kurtosis, zero-density ceiling, ECF, and non-infill refutations."
+    ],
+    "report": "ag_task14/runs/holistic_check_v6.md",
+    "date": "2026-12-15"
+  },
   "runs": {
     "single_response": true,
-    "files": [],
-    "scores": {},
+    "files": [
+      "runs/v7_run1.md"
+    ],
+    "triage": "runs/triage.md",
+    "scores": {
+      "run1_projected_triage": 60.0,
+      "run1_holistic_v6": 61.0,
+      "counterfactual": 60.0,
+      "platform_rubric_owed": true
+    },
     "void": [
       {
         "architecture": "v2",
@@ -182,9 +210,32 @@
         ],
         "route": "REDESIGN",
         "lesson": "Term Sheet prose telegraphing + pairwise hourly cross-product screening cracked v6 (R229-R231); completely re-rooted to v7 IberRed with zero prose telegraphing and 3 virgin DE/ETL conformation stumps."
+      },
+      {
+        "date": "2026-12-15",
+        "architecture": "v7",
+        "single_response": true,
+        "run1_call": "FCR_30MW|VPP_30MW|MID (OFF_CALL vs golden FCR_50MW|VPP_30MW|MID; C(30)=1.5732M vs C(50)=12.9162M)",
+        "run1_score_projected": 60.0,
+        "run1_holistic_v6": 61.0,
+        "counterfactual": 60.0,
+        "hard_steps_missed": "1 of 3",
+        "loss_classes": [
+          "method_shortcut",
+          "self_confirming_check"
+        ],
+        "stump_wins_logged": [
+          "L161"
+        ],
+        "reflexes_logged": [
+          "R233",
+          "R234"
+        ],
+        "route": "REDESIGN",
+        "lesson": "Step 2 (L161 smooth log-OU SVJ submerged contingency jump deconvolution) defeated Response 1 completely (0/25; 24-tick MAD 4.0-sigma truncation 11.99 MW + self-confirming Bipower 13.26 MW vs golden 29.10 MW -> OFF_CALL FCR_30MW; correctness passed & determinism pinned on Holistic Audit v6), while Step 1 (R233 plain two-pointer Hayashi-Yoshida) and Step 3 (R234 small-block m<=6 all-permutation Joint Bipartite EM) were cracked unprompted, leaving score at 60/100 triage (0.61 holistic v6 >= 0.50 bar). Route REDESIGN to v8: KEEP L161 + IberRed world + sealed ETL + convex dial spine, and replace/harden Steps 1 & 3."
       }
     ]
   },
-  "notes": "ag_task14 v7 READY: IberRed Grid Storage and Balancing S.A. (Meseta Norte Balancing Hub, Spain / MIBEL / REE, EUR, Europe/Madrid, as_of 2028-03-15, seed 147028) 2028/29 Fast-Reserve Allocation Dial (FCR_50MW | VPP_30MW | MID, R* = 49.035 MW, C(50) = EUR 12.9162M/yr, runner-up FCR_40MW at EUR 13.6244M/yr, margin EUR 0.7082M/yr). Built on 3 independent cutting-edge Energy Systems Data Engineering / ETL Conformation stumps (Hayashi-Yoshida asynchronous Epps covariation c_opp = 187.3690 EUR k/MW-yr; smooth Gaussian-kernel SVJ-EM submerged contingency deconvolution sigma_jump = 29.1041 MW; exact bipartite-permutation Lahiri-Larsen within-FE VPP accreditation R_vpp = 31.3894 MW) across 14 multi-format files including a 1,920-line pure-stdlib ETL v2.4.0 with active 1-line watermark guard (4 verified silent failures on removal), zero prose telegraphing, 0/216 author and 0/810 independent valid-rival Cartesian flips, leak-reader CLEAN, and Holistic Audit v6 determinism-judge Pass 6 DETERMINISTIC / APPROVE (94/94 figures, 0 mismatches).",
+  "notes": "ag_task14 v7 RUNS: Response 1 triaged (runs/v7_run1.md, runs/triage.md, runs/holistic_check_v6.md). OFF_CALL FCR_30MW vs golden FCR_50MW (Step 2 L161 stumped cleanly at 0/25 with correctness=passed & determinism=pinned), but Steps 1 (R233 HY) and 3 (R234 all-perm EM m<=6) cracked unprompted for 60.0/100 triage / 0.61 holistic v6 (>= 0.50 bar). Route: REDESIGN to v8 keeping L161 and upgrading Steps 1 & 3.",
   "v4_hardened": true
 }

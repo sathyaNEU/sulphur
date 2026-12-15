@@ -1306,12 +1306,49 @@ def _write_submission_md(out_root: Path, figs: Dict[str, Any]) -> Path:
     s2_w = s2["wrong_triages"]
     s3_w = s3["wrong_triages"]
 
+    # Mandatory Valid Stump? block emitted once Response 1 is saved (asserts every quote verbatim against saved response)
+    stump_section = ""
+    run1_path = out_root / "runs" / "v7_run1.md"
+    pj_path = out_root / "pipeline.json"
+    pj_data = json.loads(pj_path.read_text(encoding="utf-8")) if pj_path.exists() else {}
+    active_files = (pj_data.get("runs") or {}).get("files") or []
+    if run1_path.exists() and "runs/v7_run1.md" in active_files:
+        r1_norm = " ".join(run1_path.read_text(encoding="utf-8").replace("\u2019", "'").replace("\u2018", "'").split())
+        quotes = [
+            "computed rolling 24-tick centered median absolute ACE around each tick (window [i-12, i+12), truncated at edges), scaled by 1/0.67448975, flagged |r_i| > 4.0 sigma_i, and set JV_ann to flagged squared variation and IV_ann = RV - JV.",
+            "locally adaptive truncation flags 296 intervals, 0.563166%, assigning JV_ann = 2,560,607.080384 MW^2",
+            "FCR_40MW overtakes FCR_30MW only above sigma_jump approximately 15.923108 MW at certified c_opp and cover; the certified 11.993929 and even bipower 13.257224 lie below it.",
+            "Lock FCR_30MW and VPP_30MW for IberRed Meseta Norte 2028/29 balancing schedule.",
+            "I also computed bipower variation (JV_hr 357.125679; sigma 13.257224, used only as sensitivity) and rolling threshold/window grids before fixing the documented 24-tick/4.0 rule",
+            "a reviewer preferring a looser 3.5-sigma rule could push sigma_jump toward 15.617704 and nearly reach the 15.923108 flip line",
+            "I did not use a constant-volatility mixture fit because local scale estimates showed genuine regime variation and the mixture absorbed it as fictitious jump probability",
+        ]
+        for q in quotes:
+            assert q in r1_norm, f"Stump quote missing from runs/v7_run1.md: {q}"
+
+        stump_section = f"""
+## How is each model stumped?
+
+### Independent step 2: Smooth stochastic-volatility ACE jump deconvolution
+
+**Where it fails**
+In this single-response run (Response 1 only; no Response 2 was supplied), Response 1 missed Independent step 2 completely (0 of 25 points) and consequently committed to the wrong reserve schedule (`FCR_30MW` at EUR 1.573242 million/yr instead of golden `{d['fcr_block_code']}` at EUR {d['min_annual_cost_eur_m']:.4f} million/yr). After correctly conforming the 52,560-interval calendar-2027 REE ACE series (`RV_ann = {s2['rv_ann']:,.2f} MW^2`) and rejecting the legacy static 2.4-MAD tagger ({s2_w['legacy_static_mad']['sig_jump_mw']:.4f} MW), Response 1 stopped at a local hard-truncation rule: it "{quotes[0]}" That rule reported that "{quotes[1]}", yielding `JV_hr = 292.3067 MW^2/h` (golden `{s2['jv_hr']:,.4f} MW^2/h`, off by -83.0%), `IV_hr = 4,182.2138 MW^2/h` (golden `{s2['iv_hr']:,.4f} MW^2/h`, off by +51.1%), and `sigma_jump = 11.9939 MW` (golden `{s2['sig_jump_mw']:.4f} MW`, off by -58.8%). Response 1 then declared its estimate safe because "{quotes[2]}" That understatement erased expected contingency shortfall penalties above 30 MW and drove the wrong commitment: "{quotes[3]}"
+
+**Why it's fair**
+Every piece of evidence needed to detect and separate submerged contingency jumps sits openly across all 52,560 intervals of `ree_ace_10min_telemetry_2027.csv`, with the exact accounting definitions (`IV_ann`, `JV_ann`, `JV_hr`, `IV_hr`, `sigma_jump = sqrt(JV_ann / 17,800)`) stated in Section 2.2 of `schedule_ir_bal_2028.pdf`. Nothing is planted in an isolated outlier row or hidden document: synoptic Atlantic weather fronts move local continuous ramp volatility smoothly across the entire year, while storm-coupled discrete contingency trips arrive throughout all four volatility quartiles at roughly 2.3 times local volatility. Any careful analyst who checks whether the unflagged 99.44% continuous-diffusion residuals actually follow a Gaussian diffusion discovers the failure immediately: standardizing Response 1's own unflagged intervals by a smooth local volatility kernel yields excess kurtosis of 0.7937 (`JB = 1,372.0`, `p = 1.17e-298`) against 0.1539 under pure smooth Gaussian diffusion, and leaves 23.7% unexplained excess variance inside the unflagged series.
+
+**Why it takes reasoning**
+The obvious repair after seeing local volatility vary across weather fronts is to lower the rolling threshold or cross-check with bipower variation, yet both fail on this data. Response 1 ran both checks: it noted that "{quotes[4]}" and noted that "{quotes[5]}". Even a rolling 18-hour 3.0-sigma MAD cut recovers only `24.1375 MW` (`FCR_40MW`), while unthresholded bipower variation analytically absorbs 71.5% of an isolated 2.3-sigma discrete jump into its adjacent absolute-return products (`~80%` with storm clustering), creating a self-confirming bias alongside hard cutoffs. Response 1 also explicitly abandoned mixture modeling after testing only a constant-volatility fit ("{quotes[6]}"). Solving Independent step 2 requires recognizing that submerged storm-coupled trips cannot be isolated by hard truncation or infill multipower formulas, and instead building a joint smooth stochastic-volatility jump deconvolution model (such as Gaussian-kernel or EWMA SVJ-EM, or volatility-stratified empirical characteristic function deconvolution), across which all six non-threshold estimators converge in `[28.97, 30.39]` MW and lock `{d['fcr_block_code']}`.
+
+**Steps made:** Response 1 completed telemetry conformation (`R1`), Independent step 1 (`|Sigma_WP| = {s1['abs_cov_wp']:.4f}`, `beta_imb = {s1['beta_imb']:.4f}`, `c_opp = {s1['c_opp_eur_k_mw_yr']:.4f} EUR k/MW-yr` `{d['merchant_opp_band']}` via Hayashi-Yoshida), and Independent step 3 (`beta_DR = 0.300436 kW/kWh`, `R_vpp = 31.5458 MW` `{d['vpp_tier_code']}` via all-permutation Joint Bipartite EM), missing only Independent step 2 and the resulting reserve-block recommendation.
+"""
+
     text = f"""## Final Recommendation
 
 Lock in **{d['fcr_block_code']}** ({d['fcr_block_mw']} MW) for IberRed Grid Storage and Balancing S.A.'s 2028/29 Meseta Norte fast-reserve obligation, paired with **{d['vpp_tier_code']}** virtual power plant accreditation and the **{d['merchant_opp_band']}** merchant opportunity shadow band (**`{d['call']}`**).
 
 Under Schedule IR-BAL-2028 Section 3.1, {d['fcr_block_code']} achieves the lowest expected annual net reserve cost across the seven contractual 10 MW blocks at **EUR {d['min_annual_cost_eur_m']:.4f} million/yr** (continuous optimum {d['continuous_r_star_mw']:.3f} MW; grid-scale BESS lock-up {d['bess_lockup_discrete_mw']:.4f} MW after {s3['r_vpp_mw']:.4f} MW of accredited VPP cover). It saves **EUR {d['cost_margin_eur_m']:.4f} million/yr** (EUR {d['cost_margin_eur_k']:.1f} k/yr) against runner-up {d['runner_up_code']} (EUR {d['runner_up_cost_eur_m']:.4f} million/yr) and EUR {curve['FCR_60MW']['total_cost_eur_m'] - d['min_annual_cost_eur_m']:.4f} million/yr against third-place FCR_60MW (EUR {curve['FCR_60MW']['total_cost_eur_m']:.4f} million/yr). Alternative asynchronous covariation, stochastic-volatility jump deconvolution, and bipartite record-linkage estimators all support the same `{d['call']}` schedule.
-
+{stump_section}
 ## Supplementary Questions
 
 **1. Optimal 2028/29 fast-reserve block, VPP accreditation tier, and annual cost curve.**
