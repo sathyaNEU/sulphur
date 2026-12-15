@@ -6,7 +6,7 @@ Proves the Level-5 core on the world's own simulated arrays before any pack exis
   Step 1 (S1, axis when): Non-causal (anticipative) MAR(1,1)-t_nu 72-hour surge tail
                           forecasting via exact non-Gaussian MLE + Gourieroux-Jasiak SIR.
   Step 2 (S2, axis unit): High-dimensional spiked-covariance RMT / BBP spectral
-                          deconvolution across p=440 sub-models over n=800 windows (c=0.55).
+                          deconvolution across p=595 sub-models over n=700 windows (c=0.85).
   Step 3 (S3, axis against): Panel fractional long-memory ARFIMA(0,d,0) cumulative
                              multi-horizon drift scaling across J=120 streams x T=180 days.
 
@@ -231,7 +231,7 @@ def fit_mar11_skewt(x):
             "nu": float(2.05 + math.exp(res.x[3])), "gamma": float(math.exp(res.x[4])), "ll": float(-res.fun)}
 
 
-def mar11_sir_forecast(x_T, x_Tm1, phi, psi, nu, sc, mu=0.0, H=H_SURGE, M_sim=150000, seed=SIR_SEED,
+def mar11_sir_forecast(x_T, x_Tm1, phi, psi, nu, sc, mu=0.0, H=H_SURGE, M_sim=1000000, seed=SIR_SEED,
                        phi2=0.0, x_Tm2=None, psi2=0.0, gamma=1.0):
     """Exact Gourieroux-Jasiak (2016) Sampling-Importance-Resampling predictive peak distribution."""
     rr = np.random.default_rng(seed)
@@ -242,12 +242,12 @@ def mar11_sir_forecast(x_T, x_Tm1, phi, psi, nu, sc, mu=0.0, H=H_SURGE, M_sim=15
 
     K = 50
     if abs(gamma - 1.0) < 1e-6:
-        eps_b = stats.t.rvs(df=nu, scale=sc, size=(M_sim, K + H), random_state=rr)
+        eps_b = rr.standard_t(df=nu, size=(M_sim, K + H)) * sc
     else:
         # Draw from Fernandez-Steel skew-t: p(>=0) = gamma^2 / (1 + gamma^2)
         p_pos = (gamma ** 2) / (1.0 + gamma ** 2)
         sgn = np.where(rr.random((M_sim, K + H)) < p_pos, 1.0, -1.0)
-        mag = np.abs(stats.t.rvs(df=nu, scale=sc, size=(M_sim, K + H), random_state=rr))
+        mag = np.abs(rr.standard_t(df=nu, size=(M_sim, K + H)) * sc)
         eps_b = np.where(sgn > 0, mag * gamma, -mag / gamma)
 
     if abs(psi2) < 1e-6:
@@ -729,7 +729,7 @@ def evaluate_core(world=None):
     x_T, x_Tm1, x_Tm2 = float(X1[-1]), float(X1[-2]), float(X1[-3])
 
     # ---- TRUTH ----
-    s1_true = mar11_sir_forecast(x_T, x_Tm1, PHI_TRUE, PSI_TRUE, NU_TRUE, SC1_TRUE, M_sim=250000, seed=SIR_SEED)
+    s1_true = mar11_sir_forecast(x_T, x_Tm1, PHI_TRUE, PSI_TRUE, NU_TRUE, SC1_TRUE, M_sim=1000000, seed=SIR_SEED)
     lam_true = world["lam_true"]
     lam1_true, lam3_true = float(lam_true[0]), float(np.sum(lam_true))
     g3_true = arfima0d0_acov(D_TRUE, SIG_XI_TRUE ** 2, 740)
@@ -738,7 +738,7 @@ def evaluate_core(world=None):
 
     # ---- STEP 1: GOLDEN, VARIANTS, RIVALS ----
     m11 = fit_mar11_t(X1, demean=False, trim=0)
-    s1_gold = mar11_sir_forecast(x_T, x_Tm1, m11["phi"], m11["psi"], m11["nu"], m11["sc"], seed=SIR_SEED)
+    s1_gold = mar11_sir_forecast(x_T, x_Tm1, m11["phi"], m11["psi"], m11["nu"], m11["sc"], M_sim=1000000, seed=SIR_SEED)
 
     # Step 1 Honest Variants (6 distinct valid non-causal specifications)
     m11_dm = fit_mar11_t(X1, demean=True, trim=0)
@@ -748,12 +748,12 @@ def evaluate_core(world=None):
     m_sk = fit_mar11_skewt(X1)
     s1_vars = {
         "mar11_t": s1_gold,
-        "mar11_demean": mar11_sir_forecast(x_T, x_Tm1, m11_dm["phi"], m11_dm["psi"], m11_dm["nu"], m11_dm["sc"], mu=m11_dm["mu"], seed=SIR_SEED + 1),
-        "mar11_trim15": mar11_sir_forecast(x_T, x_Tm1, m11_tr["phi"], m11_tr["psi"], m11_tr["nu"], m11_tr["sc"], seed=SIR_SEED + 2),
-        "mar21_t": mar11_sir_forecast(x_T, x_Tm1, m21["phi1"], m21["psi"], m21["nu"], m21["sc"], phi2=m21["phi2"], x_Tm2=x_Tm2, seed=SIR_SEED + 3),
-        "mar12_t": mar11_sir_forecast(x_T, x_Tm1, m12["phi"], m12["psi1"], m12["nu"], m12["sc"], psi2=m12["psi2"], seed=SIR_SEED + 4),
-        "mar11_skewt": mar11_sir_forecast(x_T, x_Tm1, m_sk["phi"], m_sk["psi"], m_sk["nu"], m_sk["sc"], gamma=m_sk["gamma"], seed=SIR_SEED + 5),
-        "mar11_seed2": mar11_sir_forecast(x_T, x_Tm1, m11["phi"], m11["psi"], m11["nu"], m11["sc"], seed=SIR_SEED + 101),
+        "mar11_demean": mar11_sir_forecast(x_T, x_Tm1, m11_dm["phi"], m11_dm["psi"], m11_dm["nu"], m11_dm["sc"], mu=m11_dm["mu"], M_sim=500000, seed=SIR_SEED + 1),
+        "mar11_trim15": mar11_sir_forecast(x_T, x_Tm1, m11_tr["phi"], m11_tr["psi"], m11_tr["nu"], m11_tr["sc"], M_sim=500000, seed=SIR_SEED + 2),
+        "mar21_t": mar11_sir_forecast(x_T, x_Tm1, m21["phi1"], m21["psi"], m21["nu"], m21["sc"], phi2=m21["phi2"], x_Tm2=x_Tm2, M_sim=500000, seed=SIR_SEED + 3),
+        "mar12_t": mar11_sir_forecast(x_T, x_Tm1, m12["phi"], m12["psi1"], m12["nu"], m12["sc"], psi2=m12["psi2"], M_sim=500000, seed=SIR_SEED + 4),
+        "mar11_skewt": mar11_sir_forecast(x_T, x_Tm1, m_sk["phi"], m_sk["psi"], m_sk["nu"], m_sk["sc"], gamma=m_sk["gamma"], M_sim=500000, seed=SIR_SEED + 5),
+        "mar11_seed2": mar11_sir_forecast(x_T, x_Tm1, m11["phi"], m11["psi"], m11["nu"], m11["sc"], M_sim=500000, seed=SIR_SEED + 101),
     }
 
     # Step 1 Rivals
@@ -763,8 +763,8 @@ def evaluate_core(world=None):
     s1_causal_g = causal_ar2_forecast(x_T, x_Tm1, float(c_ar2["b_ols"][0]), float(c_ar2["b_ols"][1]), float(np.std(c_ar2["r_ols"])), nu=None)
     s1_garch = causal_garch_forecast(x_T, x_Tm1, c_garch)
     s1_analog = empirical_analog_forecast(X1, x_T, tol=0.10)
-    # Over-corrected side: overly heavy-tailed pure non-causal Cauchy-like tail (nu=2.3, phi=0)
-    s1_over = mar11_sir_forecast(x_T, x_Tm1, 0.0, 0.85, 2.35, m11["sc"], seed=SIR_SEED + 7)
+    # Over-corrected side: overly heavy-tailed pure non-causal Cauchy-like tail (nu=2.35, phi=0)
+    s1_over = mar11_sir_forecast(x_T, x_Tm1, 0.0, 0.85, 2.35, m11["sc"], M_sim=500000, seed=SIR_SEED + 7)
     # One-fact shortcut: told "backward root", fits backward Gaussian OLS (still time-reversible!)
     psi_b_ols = float(np.dot(X1[:-1], X1[1:]) / np.dot(X1[1:], X1[1:]))
     sc_b_ols = float(np.std(X1[:-1] - psi_b_ols * X1[1:]))
@@ -1063,7 +1063,7 @@ def evaluate_core(world=None):
             "S2": {
                 "axis": "unit",
                 "opens": "H2_2027",
-                "said_out_loud": "At aspect ratio p/n = 0.55 across 440 sub-models, sample PCA eigenvalues inflate via the BBP transition while sample eigenvectors tilt away from the true subspaces, biasing both sample PCA and K-fold CV PCA.",
+                "said_out_loud": "At aspect ratio p/n = 0.85 across 595 sub-models, sample PCA eigenvalues inflate via the BBP transition while sample eigenvectors tilt away from the true subspaces, biasing both sample PCA and K-fold CV PCA.",
                 "steps_left": 4,
                 "precedents": ["L150", "L153"],
                 "sides": {"over": over_s2},
@@ -1092,7 +1092,7 @@ def evaluate_core(world=None):
         },
         "lattice": lattice,
         "falsification": {
-            "check": "Composite structural identity score across Step 1 residual-squared ARCH elimination, Step 2 subsample aspect-ratio invariance (c=0.55 vs c=1.10), and Step 3 multi-scale variance-time scaling exponent",
+            "check": "Composite structural identity score across Step 1 residual-squared ARCH elimination, Step 2 subsample aspect-ratio invariance (c=0.85 vs c=1.70), and Step 3 multi-scale variance-time scaling exponent",
             "observes_target": False,
             "truth": 0.0,
             "golden": falsif_gold,
