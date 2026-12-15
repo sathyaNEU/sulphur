@@ -125,6 +125,8 @@
   },
   "archive_conformation": {
     "feeder_monthly_rows": 14400,
+    "feeder_control_switching_events": 11765,
+    "feeder_unplanned_curtailments": 10376,
     "bay_thermal_trip_rows": 42000,
     "bay_load_jsonl_raw_lines": 60166,
     "bay_load_settled_rows": 42000,
@@ -140,6 +142,26 @@
   },
   "key_diagnostics": {
     "W1_Feeder": {
+      "operational_curtailment_evidence": {
+        "source": "feeder_control_switching_log_2021_2026.csv",
+        "unplanned_curtailment_events": [
+          5177,
+          5199
+        ],
+        "mean_instantaneous_load_change_mw": [
+          -3.38,
+          -3.39
+        ],
+        "pct_curtailed_below_pre_switch": [
+          100.0,
+          100.0
+        ],
+        "monthly_outage_curtailment_corr": [
+          0.319,
+          0.316
+        ],
+        "cubic_exogenous_bcr": 0.332
+      },
       "lr_vs_homoskedastic_exog": [
         544.5,
         503.7

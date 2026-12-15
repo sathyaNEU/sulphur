@@ -121,6 +121,8 @@ def _write_json_filing(golden_dir, figs):
         },
         "archive_conformation": {
             "feeder_monthly_rows": cf["step1_rows"]["raw"],
+            "feeder_control_switching_events": cf["step1_switching_log"]["raw"],
+            "feeder_unplanned_curtailments": sd["step1"]["sw_unplanned_total"],
             "bay_thermal_trip_rows": cf["step2_trips"]["raw"],
             "bay_load_jsonl_raw_lines": cf["step2_jsonl"]["raw"],
             "bay_load_settled_rows": cf["step2_jsonl"]["settled"],
@@ -136,6 +138,14 @@ def _write_json_filing(golden_dir, figs):
         },
         "key_diagnostics": {
             "W1_Feeder": {
+                "operational_curtailment_evidence": {
+                    "source": "feeder_control_switching_log_2021_2026.csv",
+                    "unplanned_curtailment_events": [sd["step1"]["sw_unplanned_plains"], sd["step1"]["sw_unplanned_coastal"]],
+                    "mean_instantaneous_load_change_mw": [sd["step1"]["sw_mean_drop_plains_mw"], sd["step1"]["sw_mean_drop_coastal_mw"]],
+                    "pct_curtailed_below_pre_switch": [sd["step1"]["sw_pct_neg_plains"], sd["step1"]["sw_pct_neg_coastal"]],
+                    "monthly_outage_curtailment_corr": [sd["step1"]["sw_corr_y_count_plains"], sd["step1"]["sw_corr_y_count_coastal"]],
+                    "cubic_exogenous_bcr": sd["step1"]["cubic_bcr"],
+                },
                 "lr_vs_homoskedastic_exog": [sd["step1"]["lr_vs_hom_plains"], sd["step1"]["lr_vs_hom_coastal"]],
                 "lr_vs_heteroskedastic_exog": [sd["step1"]["lr_vs_het_plains"], sd["step1"]["lr_vs_het_coastal"]],
                 "cumulant_norm_golden_vs_twfe": {
@@ -302,8 +312,9 @@ def _write_xlsx_model(golden_dir, figs):
         ("2-Step 4th-Order Cumulant GMM", sd["step1"]["variants"][6]["plains_mwh"], sd["step1"]["variants"][6]["coastal_mwh"], sd["step1"]["variants"][6]["bcr"], "BASE TRANCHE", "Consistent higher-moment GMM inside band"),
         ("Laplace Simultaneous PML", sd["step1"]["variants"][1]["plains_mwh"], sd["step1"]["variants"][1]["coastal_mwh"], sd["step1"]["variants"][1]["bcr"], "BASE TRANCHE", "Consistent heavy-tail PML inside band"),
         ("42-Month Subperiod Student-t PML", sd["step1"]["variants"][15]["plains_mwh"], sd["step1"]["variants"][15]["coastal_mwh"], sd["step1"]["variants"][15]["bcr"], "BASE TRANCHE", "Subperiod stability check inside band"),
-        ("Two-Way FE Panel OLS (Refuted)", sd["step1"]["twfe_plains_mwh"], sd["step1"]["twfe_coastal_mwh"], sd["step1"]["twfe_bcr"], "DEFER", f"Simultaneity bias; R^2={sd['step1']['r2_twfe_plains']:.3f}/{sd['step1']['r2_twfe_coastal']:.3f}, cumulant norm {sd['step1']['k_twfe_plains']:.3f}/{sd['step1']['k_twfe_coastal']:.3f}"),
-        ("Heteroskedastic Exog Student-t MLE (Refuted)", sd["step1"]["het_plains_mwh"], sd["step1"]["het_coastal_mwh"], sd["step1"]["het_bcr"], "DEFER", f"Imposes zero reverse feedback; LR rejected by +{sd['step1']['lr_vs_het_plains']:.1f}/+{sd['step1']['lr_vs_het_coastal']:.1f}"),
+        ("Two-Way FE Panel OLS (Refuted)", sd["step1"]["twfe_plains_mwh"], sd["step1"]["twfe_coastal_mwh"], sd["step1"]["twfe_bcr"], "DEFER", f"Contradicted by {sd['step1']['sw_unplanned_total']:,} switching curtailments ({sd['step1']['sw_mean_drop_plains_mw']:.2f}/{sd['step1']['sw_mean_drop_coastal_mw']:.2f} MW) and cumulant norm {sd['step1']['k_twfe_plains']:.3f}/{sd['step1']['k_twfe_coastal']:.3f}"),
+        ("Cubic Exogenous FE OLS (Refuted)", sd["step1"]["cubic_plains_mwh"], sd["step1"]["cubic_coastal_mwh"], sd["step1"]["cubic_bcr"], "DEFER", f"Assumes zero reverse curtailment; contradicted by switching log ({sd['step1']['sw_pct_neg_plains']:.1f}% < 0, r={sd['step1']['sw_corr_y_count_plains']:.3f}/{sd['step1']['sw_corr_y_count_coastal']:.3f})"),
+        ("Heteroskedastic Exog Student-t MLE (Refuted)", sd["step1"]["het_plains_mwh"], sd["step1"]["het_coastal_mwh"], sd["step1"]["het_bcr"], "DEFER", f"Imposes zero reverse feedback; contradicted by switching log and LR +{sd['step1']['lr_vs_het_plains']:.1f}/+{sd['step1']['lr_vs_het_coastal']:.1f}"),
         ("First-Differenced OLS (Refuted)", sd["step1"]["fd_plains_mwh"], sd["step1"]["fd_coastal_mwh"], sd["step1"]["fd_bcr"], "DEFER", "Differencing preserves contemporaneous feedback bias"),
     ]
     for r_i, row in enumerate(s1_comp, 11):
@@ -749,6 +760,7 @@ def _write_xlsx_model(golden_dir, figs):
     conf_rows = [
         ("wcgl_network_assets.sqlite", 6240, 6240, "100% matched crosswalk: 240 11 kV feeders (CG2-F* -> canonical) and 6,000 33/11 kV transformer bays (CG2-B* -> canonical)"),
         ("feeder_monthly_transfer_outages_2021_2026.csv", cf["step1_rows"]["raw"], cf["step1_rows"]["raw"], f"{cf['step1_rows']['legacy']:,} CanterGrid v2 rows divided by 1,000 (kWh->MWh, kW->MW); {cf['step1_rows']['modern']:,} GridCore-NZ rows retained"),
+        ("feeder_control_switching_log_2021_2026.csv", cf["step1_switching_log"]["raw"], cf["step1_switching_log"]["raw"], f"{cf['step1_switching_log']['legacy_kw']:,} pre-FY2024/25 kW/CG2-F* rows conformed; {sd['step1']['sw_unplanned_total']:,} unplanned curtailments ({sd['step1']['sw_mean_drop_plains_mw']:.2f}/{sd['step1']['sw_mean_drop_coastal_mw']:.2f} MW, 100% < 0)"),
         ("substation_bay_thermal_trips_2019_2026.csv", cf["step2_trips"]["raw"], cf["step2_trips"]["raw"], f"{cf['step2_trips']['legacy']:,} pre-FY2024/25 CG2-B* codes mapped to canonical bay_id; 6,000 bays x 7 FYs balanced binary panel"),
         ("bay_load_settlement_revisions.jsonl", cf["step2_jsonl"]["raw"], cf["step2_jsonl"]["settled"], f"Retained strictly max revision_no per (bay_id, fy_year); {cf['step2_jsonl']['superseded']:,} superseded provisional rev_1 rows excluded; pre-cutover kW divided by 1,000"),
         ("niwa_canterbury_otago_weather_2019_2026.tsv", cf["weather_rows"], cf["weather_rows"], "100% 1-to-1 join on canonical (asset_id, period_key) supplying monthly feeder wind severity and annual bay weather anomalies"),
@@ -777,7 +789,7 @@ def _write_xlsx_model(golden_dir, figs):
     ws_exec.column_dimensions["B"].width = 34
     ws_cap.column_dimensions["A"].width = 46
     ws_s1.column_dimensions["A"].width = 44
-    ws_s1.column_dimensions["F"].width = 62
+    ws_s1.column_dimensions["F"].width = 80
     ws_s2.column_dimensions["A"].width = 44
     ws_s2.column_dimensions["F"].width = 68
     ws_s3.column_dimensions["A"].width = 44
@@ -1115,9 +1127,9 @@ def _write_pptx_deck(golden_dir, figs):
     ntf3.word_wrap = True
     p3 = ntf3.paragraphs[0]
     p3.text = (
-        f"Key Finding: TWFE achieves R^2 = {sd['step1']['r2_twfe_plains']:.3f}/{sd['step1']['r2_twfe_coastal']:.3f} "
-        f"with flat regressor SVD ({sd['step1']['sv1_sv2_plains']:.2f}/{sd['step1']['sv1_sv2_coastal']:.2f}), yet "
-        "non-Gaussian 4th-order cross-cumulants and simultaneous Student-t PML LR reject exogeneity decisively. "
+        f"Key Finding: Control-room switching logs document {sd['step1']['sw_unplanned_total']:,} unplanned load "
+        f"curtailments ({sd['step1']['sw_mean_drop_plains_mw']:.2f}/{sd['step1']['sw_mean_drop_coastal_mw']:.2f} MW, 100% < 0), "
+        "ruling out zero-feedback TWFE and cubic OLS directly alongside 4th-order cross-cumulants and simultaneous LR. "
         f"All 16 consistent estimators hold W1 BCR in [{ws['W1_Feeder']['bcr_family_min']:.3f}, {ws['W1_Feeder']['bcr_family_max']:.3f}] (BASE TRANCHE, NZD 8.0M)."
     )
     p3.font.name = "Calibri"

@@ -137,6 +137,54 @@ def conform_pack(target_dir):
         s1_data[ck]["W"][i, t] = w_v
         s1_data[ck]["W_extra"][i, t] = we_v
 
+    # 3b. Step 1 control-room switching log (operational curtailment evidence)
+    sw_counts = {
+        "raw": 0, "legacy_kw": 0, "modern_mw": 0,
+        "unplanned_plains": 0, "unplanned_coastal": 0,
+        "planned_plains": 0, "planned_coastal": 0,
+        "feeders_seen": set(), "months_seen": set(),
+    }
+    sw_data = {
+        ck: {
+            "unpl_drops": [],
+            "plan_shifts": [],
+            "n_unpl": np.zeros((len(s1_fids[ck]), len(s1_months))),
+            "sum_drop": np.zeros((len(s1_fids[ck]), len(s1_months))),
+        }
+        for ck in ("plains", "coastal")
+    }
+    with open(target_dir / "feeder_control_switching_log_2021_2026.csv", "r", encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            sw_counts["raw"] += 1
+            fid = f_map[r["asset_code"]]
+            ck = "plains" if f_meta[fid]["class"] == "Plains Rural" else "coastal"
+            i, t = s1_f_idx[ck][fid], s1_m_idx[r["fy_month"]]
+            sw_counts["feeders_seen"].add(fid)
+            sw_counts["months_seen"].add(r["fy_month"])
+            pre = float(r["pre_switch_transfer_load"])
+            post = float(r["post_switch_transfer_load"])
+            if r["load_unit"] == "kW":
+                pre /= 1000.0
+                post /= 1000.0
+                sw_counts["legacy_kw"] += 1
+            else:
+                sw_counts["modern_mw"] += 1
+            assert pre > 0.0 and post > 0.0, f"Non-positive switch load: {r}"
+            diff = post - pre
+            if r["switching_action"] == "UNPLANNED_OUTAGE_LOAD_CURTAILMENT":
+                sw_counts[f"unplanned_{ck}"] += 1
+                sw_data[ck]["unpl_drops"].append(diff)
+                sw_data[ck]["n_unpl"][i, t] += 1.0
+                sw_data[ck]["sum_drop"][i, t] += -diff
+            else:
+                sw_counts[f"planned_{ck}"] += 1
+                sw_data[ck]["plan_shifts"].append(diff)
+
+    for ck in ("plains", "coastal"):
+        s1_data[ck]["sw"] = sw_data[ck]
+    sw_counts["feeders_covered"] = len(sw_counts.pop("feeders_seen"))
+    sw_counts["months_covered"] = len(sw_counts.pop("months_seen"))
+
     # 4. Step 2 annual transformer-bay thermal trips (42,000 rows) + NDJSON peak-load revisions
     s2_fy_idx = {fy: i for i, fy in enumerate(S2_FYS)}
     s2_bids = {
@@ -266,12 +314,93 @@ def conform_pack(target_dir):
         "circuits": len(circ_z1),
         "weather_rows": w_rows_count,
         "step1_rows": s1_counts,
+        "step1_switching_log": sw_counts,
         "step2_trips": s2_csv_counts,
         "step2_jsonl": jsonl_counts,
         "step3_tickets": s3_counts,
         "conformation_total_rows": s1_counts["raw"] + jsonl_counts["settled"] + s3_counts["unplanned"],
     }
     return gov, levers, rates, s1_data, s2_data, s3_data, conformation
+
+
+def _compute_step1_switching_diagnostics(s1_data):
+    """Compute operational curtailment diagnostics, cubic exogenous OLS, and backdoor checks."""
+    out = {}
+    for ck in ("plains", "coastal"):
+        d = s1_data[ck]
+        Y, X, W = d["Y"], d["X"], d["W"]
+        N, T = Y.shape
+        scale = N * 12.0 * d["dx"]
+        yr_1d, xr_1d, _, _, _ = core._resid_w(Y, X, W)
+
+        sw = d["sw"]
+        drops = np.array(sw["unpl_drops"], dtype=float)
+        pshifts = np.array(sw["plan_shifts"], dtype=float)
+        mean_drop = float(drops.mean())
+        t_drop = float(mean_drop / (drops.std(ddof=1) / np.sqrt(len(drops))))
+        pct_neg = float(100.0 * np.mean(drops < 0.0))
+        plan_mean = float(pshifts.mean())
+        plan_t = float(plan_mean / (pshifts.std(ddof=1) / np.sqrt(len(pshifts))))
+
+        nr_1d, _, _, _, _ = core._resid_w(sw["n_unpl"], X, W)
+        sr_1d, _, _, _, _ = core._resid_w(sw["sum_drop"], X, W)
+        r_yn = float(np.corrcoef(yr_1d, nr_1d)[0, 1])
+        r_ys = float(np.corrcoef(yr_1d, sr_1d)[0, 1])
+        t_yn = float(r_yn * np.sqrt((N * T - 2) / max(1.0 - r_yn ** 2, 1e-12)))
+        t_ys = float(r_ys * np.sqrt((N * T - 2) / max(1.0 - r_ys ** 2, 1e-12)))
+
+        # Cubic exogenous OLS on two-way + wind residualized (yr, xr)
+        Xc = np.column_stack([xr_1d, xr_1d ** 2, xr_1d ** 3])
+        b_cub = np.linalg.lstsq(Xc, yr_1d, rcond=None)[0]
+        avg_cub_slope = float(np.mean(b_cub[0] + 2.0 * b_cub[1] * xr_1d + 3.0 * b_cub[2] * xr_1d ** 2))
+
+        # Backdoor checks (must all fail outside W1 valid bands)
+        # 1. TWFE controlling for switching counts and total curtailed MW
+        X_ctrl = np.column_stack([xr_1d, nr_1d, sr_1d])
+        b_ctrl = float(np.linalg.lstsq(X_ctrl, yr_1d, rcond=None)[0][0])
+        # 2. 2SLS IV(Y ~ X | n_unpl)
+        b_iv_yx = float(np.dot(nr_1d, yr_1d) / np.dot(nr_1d, xr_1d))
+        # 3. Reverse 2SLS IV(X ~ Y | n_unpl) -> delta_hat
+        d_iv_xy = float(np.dot(nr_1d, xr_1d) / np.dot(nr_1d, yr_1d))
+        # 4. Add-back X_adj = X + sum_drop * 4 / 720
+        _, x_add_1d, _, _, _ = core._resid_w(Y, X + sw["sum_drop"] * (4.0 / 720.0), W)
+        b_add4 = float(np.dot(x_add_1d, yr_1d) / np.dot(x_add_1d, x_add_1d))
+        # 5. Zero-curtailment subsample TWFE (exact re-demeaning on n_unpl == 0)
+        idx_i, idx_t = np.where(sw["n_unpl"] == 0)
+        n0 = len(idx_i)
+        Dm = np.zeros((n0, 1 + N + T - 1))
+        Dm[:, 0] = W[idx_i, idx_t]
+        Dm[np.arange(n0), 1 + idx_i] = 1.0
+        nz_t = idx_t > 0
+        Dm[np.where(nz_t)[0], 1 + N + idx_t[nz_t] - 1] = 1.0
+        y0 = Y[idx_i, idx_t]
+        x0 = X[idx_i, idx_t]
+        y0_r = y0 - Dm @ np.linalg.lstsq(Dm, y0, rcond=None)[0]
+        x0_r = x0 - Dm @ np.linalg.lstsq(Dm, x0, rcond=None)[0]
+        b_zero = float(np.dot(x0_r, y0_r) / np.dot(x0_r, x0_r))
+
+        out[ck] = {
+            "n_unplanned": int(len(drops)),
+            "n_planned": int(len(pshifts)),
+            "mean_drop_mw": mean_drop,
+            "t_drop": t_drop,
+            "pct_negative": pct_neg,
+            "planned_mean_shift_mw": plan_mean,
+            "planned_t_shift": plan_t,
+            "corr_y_count": r_yn,
+            "t_y_count": t_yn,
+            "corr_y_mw": r_ys,
+            "t_y_mw": t_ys,
+            "cubic_linear_slope": float(b_cub[0]),
+            "cubic_avg_slope": avg_cub_slope,
+            "cubic_mwh": avg_cub_slope * scale,
+            "ctrl_mwh": b_ctrl * scale,
+            "iv_yx_mwh": b_iv_yx * scale,
+            "rev_iv_delta": d_iv_xy,
+            "addback4h_mwh": b_add4 * scale,
+            "zero_shed_mwh": b_zero * scale,
+        }
+    return out
 
 
 def _jackknife_se(vals):
@@ -421,6 +550,8 @@ def run_analysis(target_dir=None, write_outputs=True):
     s1 = core.analyze_step1(s1_data)
     s2 = core.analyze_step2(s2_data)
     s3 = core.analyze_step3(s3_data)
+    sw_diag = _compute_step1_switching_diagnostics(s1_data)
+    bcr1_cubic = core.bcr_w1(sw_diag["plains"]["cubic_mwh"], sw_diag["coastal"]["cubic_mwh"])
     s2_stat = _fit_step2_stationary_re(s2_data)
     bcr2_stat = core.bcr_w2(s2_stat["ind"], s2_stat["sub"])
 
@@ -747,6 +878,43 @@ def run_analysis(target_dir=None, write_outputs=True):
                 "fd_bcr": round(bcr1_fd, 3),
                 "pols_bcr": round(bcr1_pols, 3),
                 "inv_bcr": round(bcr1_inv, 3),
+                "cubic_plains_mwh": round(sw_diag["plains"]["cubic_mwh"], 2),
+                "cubic_coastal_mwh": round(sw_diag["coastal"]["cubic_mwh"], 2),
+                "cubic_bcr": round(bcr1_cubic, 3),
+                "cubic_lin_slope_plains": round(sw_diag["plains"]["cubic_linear_slope"], 4),
+                "cubic_lin_slope_coastal": round(sw_diag["coastal"]["cubic_linear_slope"], 4),
+                "sw_unplanned_total": sw_diag["plains"]["n_unplanned"] + sw_diag["coastal"]["n_unplanned"],
+                "sw_unplanned_plains": sw_diag["plains"]["n_unplanned"],
+                "sw_unplanned_coastal": sw_diag["coastal"]["n_unplanned"],
+                "sw_planned_total": sw_diag["plains"]["n_planned"] + sw_diag["coastal"]["n_planned"],
+                "sw_mean_drop_plains_mw": round(sw_diag["plains"]["mean_drop_mw"], 2),
+                "sw_mean_drop_coastal_mw": round(sw_diag["coastal"]["mean_drop_mw"], 2),
+                "sw_t_drop_plains": round(sw_diag["plains"]["t_drop"], 1),
+                "sw_t_drop_coastal": round(sw_diag["coastal"]["t_drop"], 1),
+                "sw_pct_neg_plains": round(sw_diag["plains"]["pct_negative"], 1),
+                "sw_pct_neg_coastal": round(sw_diag["coastal"]["pct_negative"], 1),
+                "sw_planned_mean_plains_mw": round(sw_diag["plains"]["planned_mean_shift_mw"], 2),
+                "sw_planned_mean_coastal_mw": round(sw_diag["coastal"]["planned_mean_shift_mw"], 2),
+                "sw_planned_t_plains": round(sw_diag["plains"]["planned_t_shift"], 2),
+                "sw_planned_t_coastal": round(sw_diag["coastal"]["planned_t_shift"], 2),
+                "sw_corr_y_count_plains": round(sw_diag["plains"]["corr_y_count"], 3),
+                "sw_corr_y_count_coastal": round(sw_diag["coastal"]["corr_y_count"], 3),
+                "sw_t_y_count_plains": round(sw_diag["plains"]["t_y_count"], 1),
+                "sw_t_y_count_coastal": round(sw_diag["coastal"]["t_y_count"], 1),
+                "sw_corr_y_mw_plains": round(sw_diag["plains"]["corr_y_mw"], 3),
+                "sw_corr_y_mw_coastal": round(sw_diag["coastal"]["corr_y_mw"], 3),
+                "sw_t_y_mw_plains": round(sw_diag["plains"]["t_y_mw"], 1),
+                "sw_t_y_mw_coastal": round(sw_diag["coastal"]["t_y_mw"], 1),
+                "sw_backdoor_ctrl_plains_mwh": round(sw_diag["plains"]["ctrl_mwh"], 2),
+                "sw_backdoor_ctrl_coastal_mwh": round(sw_diag["coastal"]["ctrl_mwh"], 2),
+                "sw_backdoor_iv_plains_mwh": round(sw_diag["plains"]["iv_yx_mwh"], 2),
+                "sw_backdoor_iv_coastal_mwh": round(sw_diag["coastal"]["iv_yx_mwh"], 2),
+                "sw_backdoor_rev_iv_delta_plains": round(sw_diag["plains"]["rev_iv_delta"], 3),
+                "sw_backdoor_rev_iv_delta_coastal": round(sw_diag["coastal"]["rev_iv_delta"], 3),
+                "sw_backdoor_add4h_plains_mwh": round(sw_diag["plains"]["addback4h_mwh"], 2),
+                "sw_backdoor_add4h_coastal_mwh": round(sw_diag["coastal"]["addback4h_mwh"], 2),
+                "sw_backdoor_zero_shed_plains_mwh": round(sw_diag["plains"]["zero_shed_mwh"], 2),
+                "sw_backdoor_zero_shed_coastal_mwh": round(sw_diag["coastal"]["zero_shed_mwh"], 2),
                 "variants": [
                     {
                         "name": nm,
@@ -917,6 +1085,7 @@ def run_analysis(target_dir=None, write_outputs=True):
             "voltage_33": 33,
             "voltage_66": 66,
             "n_files": 12,
+            "n_pack_files": 13,
             "n_formats": 9,
             "n_slides": 6,
             "n_tabs": 6,

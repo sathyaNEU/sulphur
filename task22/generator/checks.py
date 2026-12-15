@@ -78,6 +78,7 @@ def run_checks() -> int:
         "scada_cutover_notice_fy2024.txt",
         "wcgl_network_assets.sqlite",
         "feeder_monthly_transfer_outages_2021_2026.csv",
+        "feeder_control_switching_log_2021_2026.csv",
         "substation_bay_thermal_trips_2019_2026.csv",
         "bay_load_settlement_revisions.jsonl",
         "regional_restoration_tickets_2022_2026.csv",
@@ -88,7 +89,7 @@ def run_checks() -> int:
         "nz_south_island_hydro_storage_2020_2026.xlsx",
     }
     actual_files = {p.name for p in TARGET_DIR.iterdir() if p.is_file()}
-    check(actual_files == expected_files, "IG1_exact_12_files", f"got {sorted(actual_files)}")
+    check(actual_files == expected_files, "IG1_exact_13_files", f"got {sorted(actual_files)}")
     exts = {p.suffix.lower() for p in TARGET_DIR.iterdir() if p.is_file()}
     check(len(exts) >= 8, "IG2_format_breadth", f"extensions={sorted(exts)}")
     for fn in expected_files:
@@ -308,6 +309,68 @@ def run_checks() -> int:
         and alloc["Budget_Cap_NZDM"] == 32.0,
         "SF10_budget_tranche_allocation",
         str(alloc),
+    )
+
+    # SF11: Operational 11 kV control-room switching log pins reverse load curtailment & kills backdoors
+    with open(TARGET_DIR / "feeder_control_switching_log_2021_2026.csv", encoding="utf-8") as fh:
+        sw_rows = list(csv.DictReader(fh))
+    check(len(sw_rows) > 10000, "SF11_switching_log_row_count", f"rows={len(sw_rows)}")
+    sw_pre_u = {r["load_unit"] for r in sw_rows if r["fy_month"] < "2024-04"}
+    sw_post_u = {r["load_unit"] for r in sw_rows if r["fy_month"] >= "2024-04"}
+    check(sw_pre_u == {"kW"} and sw_post_u == {"MW"}, "SF11_switching_unit_cutover", f"{sw_pre_u} vs {sw_post_u}")
+    for r in sw_rows:
+        check(r["event_timestamp_utc"][:7] == r["fy_month"], "SF11_ts_matches_month", r["switch_event_id"])
+        check(r["event_timestamp_utc"][:10] <= "2026-06-30", "SF11_ts_le_asof", r["event_timestamp_utc"])
+        pre_v = float(r["pre_switch_transfer_load"])
+        post_v = float(r["post_switch_transfer_load"])
+        check(pre_v > 0.0 and post_v > 0.0, "SF11_positive_loads", r["switch_event_id"])
+        if r["switching_action"] == "UNPLANNED_OUTAGE_LOAD_CURTAILMENT":
+            check(post_v < pre_v, "SF11_unplanned_strictly_curtailed", r["switch_event_id"])
+    sd1_sw = figs["step_details"]["step1"]
+    sw_cf = figs["conformation"]["step1_switching_log"]
+    check(sw_cf["feeders_covered"] == 240 and sw_cf["months_covered"] == 60, "SF11_full_panel_coverage", str(sw_cf))
+    check(
+        sd1_sw["sw_mean_drop_plains_mw"] < -2.5
+        and sd1_sw["sw_mean_drop_coastal_mw"] < -2.5
+        and sd1_sw["sw_t_drop_plains"] < -100.0
+        and sd1_sw["sw_t_drop_coastal"] < -100.0
+        and sd1_sw["sw_pct_neg_plains"] == 100.0
+        and sd1_sw["sw_pct_neg_coastal"] == 100.0,
+        "SF11_event_curtailment_signal",
+        str(sd1_sw["sw_mean_drop_plains_mw"]),
+    )
+    check(
+        abs(sd1_sw["sw_planned_mean_plains_mw"]) < 0.25 and abs(sd1_sw["sw_planned_mean_coastal_mw"]) < 0.25,
+        "SF11_planned_zero_shift",
+        f"{sd1_sw['sw_planned_mean_plains_mw']}, {sd1_sw['sw_planned_mean_coastal_mw']}",
+    )
+    check(
+        sd1_sw["sw_corr_y_count_plains"] > 0.25
+        and sd1_sw["sw_corr_y_count_coastal"] > 0.25
+        and sd1_sw["sw_t_y_count_plains"] > 20.0
+        and sd1_sw["sw_t_y_count_coastal"] > 20.0,
+        "SF11_monthly_panel_linkage",
+        f"{sd1_sw['sw_corr_y_count_plains']}, {sd1_sw['sw_corr_y_count_coastal']}",
+    )
+    check(sd1_sw["cubic_bcr"] < 1.25, "SF11_cubic_exog_defer", f"cubic_bcr={sd1_sw['cubic_bcr']}")
+    # Backdoors must all fail strictly outside W1 valid bands
+    b1p = figs["bands"]["W1_Plains_Avoided_MWh"]
+    b1c = figs["bands"]["W1_Coastal_Avoided_MWh"]
+    for label, vp, vc in [
+        ("ctrl", sd1_sw["sw_backdoor_ctrl_plains_mwh"], sd1_sw["sw_backdoor_ctrl_coastal_mwh"]),
+        ("iv", sd1_sw["sw_backdoor_iv_plains_mwh"], sd1_sw["sw_backdoor_iv_coastal_mwh"]),
+        ("add4h", sd1_sw["sw_backdoor_add4h_plains_mwh"], sd1_sw["sw_backdoor_add4h_coastal_mwh"]),
+        ("zero_shed", sd1_sw["sw_backdoor_zero_shed_plains_mwh"], sd1_sw["sw_backdoor_zero_shed_coastal_mwh"]),
+    ]:
+        check(
+            not (b1p[0] <= vp <= b1p[1]) and not (b1c[0] <= vc <= b1c[1]),
+            f"SF11_backdoor_blocked_{label}",
+            f"vp={vp} vs {b1p}, vc={vc} vs {b1c}",
+        )
+    check(
+        sd1_sw["sw_backdoor_rev_iv_delta_plains"] > 0.0 and sd1_sw["sw_backdoor_rev_iv_delta_coastal"] > 0.0,
+        "SF11_rev_iv_wrong_sign",
+        f"{sd1_sw['sw_backdoor_rev_iv_delta_plains']}, {sd1_sw['sw_backdoor_rev_iv_delta_coastal']}",
     )
 
     # ------------------------------------------------------------------

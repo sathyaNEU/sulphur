@@ -56,7 +56,7 @@ def run_verify() -> int:
 
         t_root = t_out / "target" if (t_out / "target").is_dir() else t_out
         t_files = sorted(p.name for p in t_root.iterdir() if p.is_file())
-        assert_eq(len(t_files) == 12, f"Expected 12 target files, got {len(t_files)}: {t_files}")
+        assert_eq(len(t_files) == 13, f"Expected 13 target files, got {len(t_files)}: {t_files}")
 
         # 1. Independently verify target archive structures
         conn = sqlite3.connect(t_root / "wcgl_network_assets.sqlite")
@@ -70,6 +70,12 @@ def run_verify() -> int:
 
         with open(t_root / "feeder_monthly_transfer_outages_2021_2026.csv", encoding="utf-8") as fh:
             assert_eq(sum(1 for _ in csv.DictReader(fh)) == 14400, "feeder csv != 14400")
+        with open(t_root / "feeder_control_switching_log_2021_2026.csv", encoding="utf-8") as fh:
+            sw_rows = list(csv.DictReader(fh))
+            unpl_sw = [r for r in sw_rows if r["switching_action"] == "UNPLANNED_OUTAGE_LOAD_CURTAILMENT"]
+            assert_eq(len(unpl_sw) > 9000, f"unplanned switching events too low: {len(unpl_sw)}")
+            for r in unpl_sw:
+                assert_eq(float(r["post_switch_transfer_load"]) < float(r["pre_switch_transfer_load"]), f"non-curtailed row {r['switch_event_id']}")
         with open(t_root / "substation_bay_thermal_trips_2019_2026.csv", encoding="utf-8") as fh:
             assert_eq(sum(1 for _ in csv.DictReader(fh)) == 42000, "bay trips csv != 42000")
         with open(t_root / "regional_restoration_tickets_2022_2026.csv", encoding="utf-8") as fh:
@@ -217,7 +223,7 @@ def run_verify() -> int:
             assert_eq(num_str in sub, f"submission.md missing {num_str}")
 
     print(
-        f"verify.py PASS (Arch 19): 12 target files verified, LibreOffice recalc verified "
+        f"verify.py PASS (Arch 19): 13 target files verified, LibreOffice recalc verified "
         f"({n_formulas} live formulas, 0 errors), {n_charts} PPTX native charts, JSON + submission.md reconciled."
     )
     return 0

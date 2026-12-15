@@ -67,6 +67,13 @@
       "how_made": "Simulated 240-feeder x 60-month panel spanning FY2024/25 SCADA cutover"
     },
     {
+      "name": "feeder_control_switching_log_2021_2026.csv",
+      "source": "WCGL Control Room 11 kV Switching Log",
+      "pull_date": "2026-04-19",
+      "license": "Internal operational extract (synthetic)",
+      "how_made": "Event-level 11 kV feeder control-room switching archive across FY2021/22 to FY2025/26"
+    },
+    {
       "name": "substation_bay_thermal_trips_2019_2026.csv",
       "source": "WCGL Zone-Substation Transformer-Bay Outage Archive",
       "pull_date": "2026-04-20",

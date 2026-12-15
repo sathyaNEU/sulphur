@@ -29,6 +29,7 @@ EXPORT_MTIMES = {
     "wcgl_network_assets.sqlite": dt.datetime(2026, 4, 11, 2, 35, 18, tzinfo=dt.timezone.utc),
     "subtransmission_circuit_register.xml": dt.datetime(2026, 4, 12, 5, 11, 44, tzinfo=dt.timezone.utc),
     "feeder_monthly_transfer_outages_2021_2026.csv": dt.datetime(2026, 4, 18, 3, 14, 22, tzinfo=dt.timezone.utc),
+    "feeder_control_switching_log_2021_2026.csv": dt.datetime(2026, 4, 19, 2, 17, 44, tzinfo=dt.timezone.utc),
     "substation_bay_thermal_trips_2019_2026.csv": dt.datetime(2026, 4, 20, 1, 49, 10, tzinfo=dt.timezone.utc),
     "bay_load_settlement_revisions.jsonl": dt.datetime(2026, 4, 21, 6, 22, 51, tzinfo=dt.timezone.utc),
     "niwa_canterbury_otago_weather_2019_2026.tsv": dt.datetime(2026, 4, 22, 0, 58, 17, tzinfo=dt.timezone.utc),

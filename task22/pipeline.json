@@ -1,11 +1,11 @@
 {
   "task": "task22",
-  "status": "RUNS",
+  "status": "READY",
   "domain": "energy-systems-utilities",
   "subdomain": "grid-reliability-outage-analysis",
   "objective": "etl",
-  "stage": 6,
-  "stage_name": "runs",
+  "stage": 5,
+  "stage_name": "ready",
   "updated": "2026-12-15",
   "prompt_rewritten": false,
   "doctrine": "throughout",
@@ -16,9 +16,9 @@
   "level": 5,
   "md5": {
     "prompt.txt": "70a222419c29df36faa97f881e8ffe70",
-    "target.zip": "406c442efb15a25a0e49d3f0e9896aac",
-    "golden.zip": "13494862388cf8edd086e0895eacddf8",
-    "submission.md": "c5aab708aff6bd7715bd70cf29665a91"
+    "target.zip": "279ad77d1d8c35df77ee3a6a3121fefa",
+    "golden.zip": "8ab2e20514675d206b2111c4a7afbaab",
+    "submission.md": "5d8890a6555bfbee1966502af2408cf2"
   },
   "precut": {
     "date": "2026-12-14",
@@ -855,18 +855,34 @@
         "recommendation_hit": false,
         "route": "UPGRADE_STEPS_2_AND_3_ARCH_19",
         "note": "Arch 18 single-response Run 1 scored 60.0/100 (NOT stumped vs strictly < 0.50 bar): Recommendation MISSED (0/15: deferred W1, committed 16M / 16M Reserve instead of 24M / 8M Reserve); Step 1 S1 HELD 100% (0/25: TWFE PanelOLS exact predicted bias 13.62/8.81 MWh/yr, BCR 0.449 DEFER -> logged L158); Step 2 S2 CRACKED (25/25: per-asset MG ARDL 38.77/34.77, BCR 1.471 -> logged R227); Step 3 S3 CRACKED (25/25: multi-quantile tau=0.1/0.5/0.9 IRLS location-scale counterfactual P90 13.56/12.56, BCR 1.831 -> logged R228). Keeping Arch 18 world, shape, and live-proven S1 while replacing S2 and S3 with two brand-new virgin mechanisms in Arch 19."
+      },
+      {
+        "date": "2026-12-15",
+        "architecture": 19,
+        "pack_version": "pre-SF11 (12 files, md5 406c442efb15a25a0e49d3f0e9896aac)",
+        "single_response": true,
+        "files": [
+          "runs/arch19_run1.md"
+        ],
+        "triage_file": "runs/arch19_triage.md",
+        "holistic_file": "runs/arch19_holistic_check_v6.md",
+        "platform_holistic_file": "runs/arch19_platform_holistic_v6.md",
+        "run1_estimated": 35.0,
+        "platform_provisional_score": 60.0,
+        "platform_pinned_score": 35.0,
+        "triage": "FIX_DETERMINISM (SF11)",
+        "note": "Pre-SF11 12-file Arch 19 Run 1 voided after platform Holistic Audit v6 returned Decision not robust: W1 estimator (requiring operational load-curtailment log to rule out zero-feedback TWFE and cubic exogenous OLS while confirming correctness PASS, W2 & W3 well built/pinned, and 0.35 score once W1 pinned). Preserved verbatim in task22/runs/."
       }
     ],
     "single_response": true,
-    "files": [
-      "runs/arch19_run1.md"
-    ],
-    "triage_file": "runs/arch19_triage.md",
-    "holistic_file": "runs/arch19_holistic_check_v6.md",
-    "run1_estimated": 35.0,
-    "holistic_run1": 35.0,
-    "counterfactual_estimated": 35.0,
-    "triage": "SUBMIT"
+    "files": [],
+    "void": "pre-SF11 12-file Arch 19 run (runs/arch19_run1.md) voided after adding feeder_control_switching_log_2021_2026.csv (13-file target.zip) for platform Holistic Audit v6 W1 determinism pin; preserved in runs.history",
+    "triage_file": null,
+    "holistic_file": null,
+    "run1_estimated": null,
+    "holistic_run1": null,
+    "counterfactual_estimated": null,
+    "triage": null
   },
   "returned": [
     {
@@ -972,6 +988,14 @@
       "repair": "design",
       "commit": "",
       "note": "architecture 17 spent on first single-response platform run (runs/arch17_run1.md, 37m, 170 resources): Response 1 scored 100.0/100 (Holistic Audit v6 failed, score 2, 1.00, correctness passed, determinism pinned), landing exact HOLD_BASELINE and cracking all 3 steps via R223 (prose-telegraphed predetermined-X AB FD-GMM), R224 (1-stage FWL SVD(tw(X)) rank-2 retiring L150), and R225 (PDF beta_i equation-in-prose rank-368 IWFE OLS exact to 6 decimals). Valid Stump?: no honest entry. Route REDESIGN to Architecture 18."
+    },
+    {
+      "date": "2026-12-15",
+      "architecture": 19,
+      "source": "platform_holistic_audit",
+      "repair": "determinism",
+      "commit": "",
+      "note": "Platform Holistic Audit v6 (runs/arch19_platform_holistic_v6.md) passed correctness and confirmed W2 & W3 well built and pinned (Response 1 missed W3 on backlog confounding; 0.35 score once W1 pinned), but returned Decision not robust: W1 estimator because no input file operationally documented reverse curtailment of transfer load during unplanned outages. Repaired via SF11 by shipping feeder_control_switching_log_2021_2026.csv (11,765 rows, 10,376 unplanned curtailments at -3.38/-3.39 MW, 100% < 0, t = -182.7/-181.8 vs +0.03/-0.05 MW planned; monthly r = +0.319/+0.316, t = +28.6/+28.3) with zero method hints, zero backdoors, and zero moved golden figures/bands/call (freeze.py --mode determinism PASS)."
     }
   ],
   "resume": null,
@@ -988,26 +1012,28 @@
     "hard_step_test": "Every hard step defeats all textbook, panel, and ML standard routes across 5/5 consecutive seeds 22181..22185 (0/3,840 Cartesian flips across 16x15x16 valid combinations including FastICA, Raw MG, CCE-MG, and Linear/Quadratic FFL RIF-OLS): Step 1 TWFE/FD-OLS/Cubic/Het-Exog drop W1 to 0.449 DEFER (14.4x worth, LR=+532/+225); Step 2 Static TWFE/Static IWFE/Pooled Dyn TWFE/Pooled ARDL(2,2)/(4,4)/Pooled AB-GMM/Pooled DL-OLS(18) all drop W2 below 1.25 DEFER (0.385 to 1.062, homogeneity F=100.8/85.4, residual AR(1) 0.346 vs -0.017); Step 3 Koenker-Bassett CQR(0.90)/Quadratic CQR/Cutoff inflate W3 to 2.849-2.920 FULL EXPANSION while OLS Mean drops to 0.839 DEFER and Univariate QR flips sign to -2.517 (counterfactual CDF F*(CQR)=0.884 vs 0.900; linear/quadratic RIF-OLS stay 1.74-2.04 <= 2.25 across 5/5 seeds). Reflex, rigorous, generous, hedge, and cutoff routes all earn 10/100; any two hard steps lost earn 35/100."
   },
   "gates": {
-    "date": "2026-12-14",
+    "date": "2026-12-15",
     "architecture": 19,
-    "checks_py": "PASS (37,599 assertions, 0 failed)",
-    "verify_py": "PASS (12 target files, 124 LibreOffice-recalculated live formulas 0 errors, 4 native PPTX charts)",
-    "figures_check": "PASS (358 figures, 0 absent)",
-    "effort_check_note": "PASS (28/28, level 5, careful 10.0, 1-lost 60, 2-lost 35)",
-    "precut": "PASS (119 checks, 0 FAIL, 0 WARN)",
+    "repair": "SF11_determinism",
+    "freeze_determinism": "PASS (0 frozen figures, 0 ask figures, 0 main-call items moved)",
+    "checks_py": "PASS (83,290 assertions, 0 failed)",
+    "verify_py": "PASS (13 target files, 124 LibreOffice-recalculated live formulas 0 errors, 4 native PPTX charts)",
+    "figures_check": "PASS (0 absent)",
+    "effort_check_note": "PASS (level 5, careful 10.0, 1-lost 60, 2-lost 35)",
+    "precut": "PASS (0 FAIL, 0 WARN)",
     "steps_block_check": "PASS (3 independent steps + Combine, 3 valid routes, 2 wrong approaches)",
-    "stump_block_check": "PASS",
+    "stump_block_check": "PASS (pre-SF11 run recorded void in pipeline.json)",
     "construction_tells": "PASS (0 tells)",
     "audit_containers": "PASS (0 FAIL, 0 WARN)",
     "voice_check": "PASS (31/31, 0 WARN, 548 chars)",
     "template_check": "PASS (0 BLOCK, 0 WARN)",
     "skeleton_check": "PASS (0 BLOCK, 0 WARN, severity none)",
     "surface_check": "PASS (0 BLOCK, 0 WARN)",
-    "heart_check": "0 WARN, 0 controllable BLOCK (nearest similarity 0.06; only author-slot ban.pairing on energy-systems-utilities/etl against ag_task14 v6)",
-    "byte_identical_rebuild": "PASS (target.zip e03c8473a40b..., golden.zip 107f0607bcfa...)",
-    "visual_audit": "PASS (1-page PDF, 6 landscape Excel tabs, 6 PPTX slides visually audited at 150 DPI after fixing Slide 4/5 title wrap)",
-    "leak_reader": "CLEAN (12/12 files + prompt.txt, 0 LEAK, all REVIEW items harmless, task22/leak_check_report.md)",
-    "determinism_judge": "PASS / DETERMINISTIC / APPROVE (62 figures checked, 0 mismatches, 42 adversarial forks, unpinned_forks none, giveaways none, must_fix none; prompt 70a22241, target 406c442e, golden e8554b0c, submission fb62d1d3; task22/determinism_check_report.md)"
+    "heart_check": "0 WARN, 0 controllable BLOCK (only author-slot ban.pairing on energy-systems-utilities/etl against ag_task14 v7)",
+    "byte_identical_rebuild": "PASS (target.zip 8a37976b1796..., golden.zip 6d0e1dcbdeb2...)",
+    "visual_audit": "PASS (Tab 3 Column F widened 62->80, Tab 6 Conformation Notes, Slide 3 PPTX visually verified at 150 DPI)",
+    "leak_reader": "CLEAN (13/13 files + prompt.txt, 0 LEAK, all 10 leak.py REVIEW lines harmless, task22/leak_check_report.md)",
+    "determinism_judge": "PASS / DETERMINISTIC / APPROVE (Pass 2 post-SF11: 68 figures checked, 0 mismatches, 0/18 unpinned forks, all 6 switching-log backdoors blocked, giveaways none, must_fix none; prompt 70a22241, target 279ad77d, golden 8ab2e205, submission 5d8890a6; task22/determinism_check_report_pass2.md)"
   },
   "v4_hardened": true,
   "history": [
@@ -1164,6 +1190,14 @@
       "status": "RUNS",
       "architecture": 19,
       "note": "Stage 6 /triage-runs completed on Architecture 19 single-response platform Run 1 (runs/arch19_run1.md, 22m, 151 resources): Holistic Audit v6 PASSED (score 5/5, Run 1 0.35 < 0.50, correctness passed, determinism pinned, 3 independent hard steps, 0 failed checks); run-triage SUBMIT (35.0 fair counterfactual / 22.5 pre-widening strict band, 2/3 hard steps stumped, Recommendation OFF_CALL, 0 catches). Step 1 (L158 simultaneous non-Gaussian cumulants/PML) won 2-for-2 live (TWFE 11.77/9.68, BCR 0.429 DEFER); Step 3 (virgin Robins longitudinal collider-confounder feedback L159) won live (OLS/IPW omitting L2 -> 50.17/48.00 min, BCR 2.382 FULL EXPANSION); Step 2 cracked via stationary-initial dynamic RE logit (39.19/39.22, BCR 1.568 BASE -> R232). Recorded L158 corroboration, L159, and R232 in precedents.json; applied both non-blocking band-floor (39.10/38.46/35.61/34.62) and stationary-initial valid-route updates plus emitted asserted How is each model stumped? block into submission.md and synchronized golden.zip without modifying prompt.txt (70a22241) or target.zip (406c442e). All gates PASS (stump_block_check, figures_check 362/362, steps_block_check, checks, verify 124 formulas 0 errors, audit_containers 0 FAIL/0 WARN). Ready to paste submission.md and submit."
+    },
+    {
+      "date": "2026-12-15",
+      "stage": 5,
+      "status": "READY",
+      "architecture": 19,
+      "repair": "RESHIPPED_DETERMINISM_SF11",
+      "note": "Completed /fix-determinism (SF11) on Architecture 19 following platform Holistic Audit v6 return (runs/arch19_platform_holistic_v6.md: Decision not robust: W1 estimator). Added operational control-room record feeder_control_switching_log_2021_2026.csv (13th pack file, dedicated RNG seed+1901 driven strictly by realized monthly Y so all 12 prior files stay unchanged, 10,376 unplanned load curtailments averaging -3.38/-3.39 MW with 100% post < pre and monthly within-feeder outage correlation r = +0.319/+0.316 vs +0.03/-0.05 MW on 1,389 planned tie reconfigurations) and updated scada_cutover_notice_fy2024.txt neutrally (3 words: and feeder switching logs), submission.md Step-by-Step & Tempting wrong approaches, and golden Tab 3/Tab 6/Slide 3/JSON without modifying prompt.txt (70a22241), wcgl_amp_fy2029_capital_standard.pdf, or any golden figure/band/BCR/allocation call. freeze.py check task22 --mode determinism PASS (0 moved items); byte-identical rebuild PASS; all controllable gates PASS; audit_containers PASS (0 FAIL, 0 WARN); isolated leak-reader CLEAN (13/13 files, 0 leaks); Holistic Audit v6 determinism-judge Pass 2 PASS / DETERMINISTIC / APPROVE (68 figures 0 mismatches, 0 unpinned forks, all 6 switching-log backdoors blocked, giveaways none, must_fix none). Pre-SF11 run archived in runs.history and voided in runs.void; ready to re-upload target.zip and golden.zip for fresh platform run."
     }
   ],
   "template_check": {

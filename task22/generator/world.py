@@ -6,6 +6,7 @@ Imports simulate_step1, simulate_step2, simulate_step3 directly from core.py
 and wholesale bulk-energy files into task22/target/ with zero drift against
 core.py and authentic New Zealand South Island EDB operational structure.
 """
+import calendar
 import csv
 import datetime as dt
 import json
@@ -764,6 +765,108 @@ def _write_distractors(target_dir, seed):
     )
 
 
+def _write_step1_switching_log(target_dir, s1_raw, feeders, seed):
+    rng = np.random.default_rng(seed + 1901)
+    months = _fy_months("2021-04", core.S1_T)
+    dcode_map = {dname: dcode for dname, dcode, _ in (PLAINS_DISTRICTS + COASTAL_DISTRICTS)}
+
+    # Assign 2 authentic field switch devices per feeder matching its district code
+    sw_prefixes = ("ABSW", "LBS", "RCL")
+    sw_nums = _unique_codes(rng, len(feeders) * 2, 102, 899)
+    feeder_switches = {}
+    for idx_f, f in enumerate(feeders):
+        dc = dcode_map[f["district"]]
+        p0 = sw_prefixes[int(rng.integers(0, len(sw_prefixes)))]
+        p1 = sw_prefixes[int(rng.integers(0, len(sw_prefixes)))]
+        feeder_switches[f["feeder_id"]] = (
+            f"{p0}-{dc}-{sw_nums[2 * idx_f]}",
+            f"{p1}-{dc}-{sw_nums[2 * idx_f + 1]}",
+        )
+
+    # Precompute class-level realized Y normalized intensity and two-way + wind residualized Y
+    class_lam = {}
+    for ck in ("plains", "coastal"):
+        d = s1_raw[ck]
+        Y, X, W = d["Y"], d["X"], d["W"]
+        N, T = Y.shape
+        yr_1d, _, _, _, _ = core._resid_w(Y, X, W)
+        yr = yr_1d.reshape(N, T)
+        y_p15 = float(np.percentile(Y, 15))
+        y_p95 = float(np.percentile(Y, 95))
+        y_norm = np.clip((Y - y_p15) / max(y_p95 - y_p15, 1e-6), 0.05, 3.0)
+        yr_z = np.clip(yr / max(float(yr.std()), 1e-6), -2.0, 3.0)
+        class_lam[ck] = np.maximum(0.05, 0.45 + 0.55 * np.maximum(0.0, yr_z) + 0.15 * y_norm)
+
+    events = []
+    for f in feeders:
+        ck = f["class_key"]
+        i = f["class_idx"]
+        X_i = s1_raw[ck]["X"][i]
+        lam_i = class_lam[ck][i]
+        sw_pair = feeder_switches[f["feeder_id"]]
+        n_unpl_arr = rng.poisson(lam_i)
+        n_plan_arr = rng.poisson(0.10, size=core.S1_T)
+
+        for t, ym in enumerate(months):
+            yr_num, mo_num = int(ym[:4]), int(ym[5:7])
+            max_day = calendar.monthrange(yr_num, mo_num)[1]
+            x_mw = float(X_i[t])
+            is_legacy = ym < CUTOVER_MONTH
+            asset_code = f["legacy_feeder_id"] if is_legacy else f["feeder_id"]
+            l_unit = "kW" if is_legacy else "MW"
+            sys_name = "CanterGrid v2" if is_legacy else "GridCore-NZ"
+
+            for _ in range(int(n_unpl_arr[t])):
+                dr = float(np.clip(rng.gamma(6.5, 0.52), 0.9, 0.45 * max(x_mw, 6.0)))
+                pre_mw = max(4.5, x_mw + 0.5 * dr + float(rng.normal(0.0, 1.4)))
+                dr = min(dr, 0.55 * pre_mw)
+                post_mw = pre_mw - dr
+                day = int(rng.integers(1, max_day + 1))
+                hr = int(rng.integers(0, 24))
+                mn = int(rng.integers(0, 60))
+                sc = int(rng.integers(0, 60))
+                ts = f"{yr_num:04d}-{mo_num:02d}-{day:02d}T{hr:02d}:{mn:02d}:{sc:02d}Z"
+                sw_id = sw_pair[int(rng.integers(0, 2))]
+                pre_s = f"{pre_mw * 1000.0:.3f}" if is_legacy else f"{pre_mw:.6f}"
+                post_s = f"{post_mw * 1000.0:.3f}" if is_legacy else f"{post_mw:.6f}"
+                events.append((
+                    ts, ym, asset_code, f["feeder_class"], sw_id,
+                    "UNPLANNED_OUTAGE_LOAD_CURTAILMENT", pre_s, post_s, l_unit, sys_name,
+                ))
+
+            for _ in range(int(n_plan_arr[t])):
+                pre_mw = max(5.5, x_mw + float(rng.normal(0.0, 1.2)))
+                post_mw = max(2.0, pre_mw + float(rng.normal(0.0, 0.8)))
+                day = int(rng.integers(1, max_day + 1))
+                hr = int(rng.integers(0, 24))
+                mn = int(rng.integers(0, 60))
+                sc = int(rng.integers(0, 60))
+                ts = f"{yr_num:04d}-{mo_num:02d}-{day:02d}T{hr:02d}:{mn:02d}:{sc:02d}Z"
+                sw_id = sw_pair[int(rng.integers(0, 2))]
+                pre_s = f"{pre_mw * 1000.0:.3f}" if is_legacy else f"{pre_mw:.6f}"
+                post_s = f"{post_mw * 1000.0:.3f}" if is_legacy else f"{post_mw:.6f}"
+                events.append((
+                    ts, ym, asset_code, f["feeder_class"], sw_id,
+                    "PLANNED_TIE_RECONFIGURATION", pre_s, post_s, l_unit, sys_name,
+                ))
+
+    events.sort(key=lambda r: (r[0], r[2], r[4], r[5]))
+    ev_codes = _unique_codes(rng, len(events), 100401, 989701)
+    out_path = target_dir / "feeder_control_switching_log_2021_2026.csv"
+    with open(out_path, "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow([
+            "switch_event_id", "event_timestamp_utc", "fy_month", "asset_code",
+            "feeder_class", "switch_device_id", "switching_action",
+            "pre_switch_transfer_load", "post_switch_transfer_load",
+            "load_unit", "scada_system",
+        ])
+        for idx_e, ev in enumerate(events):
+            ym_tag = ev[1][2:4] + ev[1][5:7]
+            w.writerow((f"SWL-{ym_tag}-{ev_codes[idx_e]}",) + ev)
+    return len(events)
+
+
 def build_world(target_dir, seed=core.DEFAULT_SEED):
     target_dir = Path(target_dir)
     target_dir.mkdir(parents=True, exist_ok=True)
@@ -778,10 +881,12 @@ def build_world(target_dir, seed=core.DEFAULT_SEED):
     _write_weather_tsv(target_dir, s1_raw, s2_raw, feeders, bays, seed)
     _write_step3_files(target_dir, s3_raw, circuits, seed)
     _write_distractors(target_dir, seed)
+    n_sw = _write_step1_switching_log(target_dir, s1_raw, feeders, seed)
     return {
         "feeders": len(feeders),
         "transformer_bays": len(bays),
         "circuits": len(circuits),
+        "switching_events": n_sw,
     }
 
 

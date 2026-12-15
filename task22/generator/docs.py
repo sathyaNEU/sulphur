@@ -46,10 +46,11 @@ To: Network Planning, Asset Management, and Control Room Operations
 Subject: FY2024/25 Cutover from CanterGrid v2 to GridCore-NZ SCADA (Effective 1 April 2024)
 
 Effective 00:00 NZDT on 1 April 2024 (start of FY2024/25), Waitaki-Canterbury Grid Lines Ltd
-transitions all 11 kV feeder historians, 33/11 kV transformer-bay thermal trip logs, annual
-bay peak-load settlement journals, and regional restoration dispatch logging from CanterGrid v2
-to the GridCore-NZ enterprise platform. Analysts querying multi-year operational extracts
-spanning pre-cutover and post-cutover financial years must apply the following conformation rules:
+transitions all 11 kV feeder historians and feeder switching logs, 33/11 kV transformer-bay
+thermal trip logs, annual bay peak-load settlement journals, and regional restoration dispatch
+logging from CanterGrid v2 to the GridCore-NZ enterprise platform. Analysts querying multi-year
+operational extracts spanning pre-cutover and post-cutover financial years must apply the following
+conformation rules:
 
 1. Engineering Measurement Units
    - Energy: CanterGrid v2 feeder exports prior to 1 April 2024 report monthly unplanned outage
