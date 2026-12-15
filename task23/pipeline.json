@@ -1,42 +1,37 @@
 {
  "task": "task23",
- "status": "READY",
+ "status": "DESIGN",
  "domain": "physical-environmental-sciences",
- "subdomain": "emissions-inventory",
+ "subdomain": "pollution-source-attribution",
  "objective": "comparative-explanation",
- "stage": 5,
- "stage_name": "ready",
- "updated": "2026-11-13",
+ "stage": 2,
+ "stage_name": "design",
+ "updated": "2026-12-15",
  "doctrine": "throughout",
- "call": "fund package D (USD 2.38 million: horizontal collectors in cell 5, pumps in cell 4's flooded wells and 18 vertical wells with pumps in cell 5, all from May 2027): 2027 at 4,507 t against the Council's 5,500 t limit, package C at 6,489 t over it; Fernhallow emitted 4,924 t in 2025 against the report's 2,149 t and the survey's 3,537 t",
- "chain": "R1 cell 5's municipal waste through October 2026 (701,823 short tons); R2 the actual 2025 emission from the campaigns carried to every hour through the chambers' pressure response (4,924 t); R3 cell 4's generation change from 2022 read on the dry and pumped wells (+85.1 per cent); R4 cell 5's 2027 generation on the recirculated decay (4,732 t); R5 cell 5's cover oxidation at its own 2027 flux (14.1 per cent); R6 the 2025 bridge (collection +3,191, oxidation -412, the survey's unsampled hours +1,387); R7 2027 by package (7,868; 7,371; 6,489; 4,507; 4,124); R8 package D",
- "architecture": 1,
+ "v4_hardened": true,
+ "call": "Gorse-South Bioreactor",
+ "chain": "decomposition-attribution -> modeling -> causal-reasoning -> synthesis",
+ "architecture": 2,
  "loops": 1,
  "precut": {
+  "date": "2026-12-15",
   "exit": 0,
-  "date": "2026-11-13"
+  "checks": 121,
+  "fail": 0,
+  "warn": 2,
+  "core_level": 5
  },
- "leak": {
-  "leak_py": "REVIEW (no LEAK; the field's own words in the documents, unit-bearing column names, the options paper carrying the decision's words, the prompt's deliverable quota; ruled in leak_check_report.md)",
-  "reader": "isolated reader on the repaired cut: no instruction, no ranking or helper file, no answer figure, nothing settling more than one ask; its question-5 readings of the design basis (capture, the pumps' scope at the last 2026 gauging, the closed cells at 92 per cent) execute to the golden; realism note fixed (the 2019 study's failed-run count); its follow-up read the gas model's delay as a convention that settles no ask"
- },
+ "leak": null,
  "duplicate_check": {
-  "heart": "BLOCK on ban.pattern, ban.shape, ban.forcing_event and ban.org_family against task22 v2 and task9 v3, raised when task20's re-root re-stamped its card after this build's draw and moved this card's window back onto them (at the READY commit 3bf7d67 the same card gave WARN; the card is unchanged); overridden by the author on 2026-11-13, every label kept as the build is",
-  "nearest": "skeleton severity none against everything on file (nearest task1 v5); guard validate 0 invalid",
-  "surface": "PASS"
+  "date": "2026-12-15",
+  "guard": "PASS",
+  "skeleton": "PASS",
+  "template": "PASS",
+  "nearest_driver": 0.04
  },
- "judge": {
-  "verdict": "DETERMINISTIC (pass 3 and its follow-up 3b on the repaired cut)",
-  "disposition": "APPROVE: the pumps' yield-loss slope reproduces at 0.82 by the audit's own method, cell 4's carry moves 1 to 3 per cent, and its one note (a 32-hour lag fits better than the 24-hour change already swept) taken: the sweep carries an 8- and a 32-hour lag, 162 combinations, all package D; pass 3b on the gas model's six-month delay filed after pass 3: no other delay survives the filed sentence, the sweep's nearest sentences APPROVE, FIX_NOW (Step 5 names the delay) made in the blocks, no re-judge",
-  "report": "determinism_check_report_pass3.md (passes 1 and 2 on the READY cut: determinism_check_report.md, determinism_check_report_pass2.md)"
- },
- "paper_pair": 20.8,
- "effort": {
-  "quick": 13.9,
-  "careful": 20.8,
-  "thorough": 100.0,
-  "largest_hint": "each sentence rescues one result or none (pressure R2, recirculation R3, oxidation none)"
- },
+ "judge": null,
+ "paper_pair": 18,
+ "effort": null,
  "runs": {
   "run1": null,
   "run2": null,
@@ -55,9 +50,18 @@
    "date": "2026-11-13",
    "source": "review",
    "by": "holistic audit (pasted by the author; runs/holistic_audit_2026-11-13.md)",
-   "why": "determinism not_pinned (margin and boundary fragility): package C sat 8.8 per cent over the 5,100 t limit and a careful run with every intermediate inside its band (a 24-hour pressure lag, a pump gain about 16 per cent larger, cell 5's generation low in its 12 per cent band) put C at 5,076 t; R4's band straddled the flip; the pumps' recovery and cell 4's carry unpinned. Depth level 4, no one-thing flip; its run made all three priced judgments",
-   "repair": "the margin widened from the world and the filed design basis, never a method: a transfer contract's trailers on the tickets from April 2026 (about 60 per cent more municipal waste into cell 5, after every 2026 campaign, so no 2025 figure, R2, R3 or the prompt moves), the horizontal collectors' capture 15 per cent, D's wells at 78 per cent from May 1, the limit 5,500 t, the closure plan's design collection 92 per cent; the pumps' level and scope and the gas model's six-month delay filed in the options paper as WHATs, the pumps' level read off the pilot wells; R4's band 7 per cent and R5's 3 points (their rivals' spread); the audit's sweep (162 combinations, all D) asserted in checks.py and recorded in effort.json; golden C 6,489 t (18.0 per cent over), D 4,507 t (18.1 per cent under), nearest in-band C 5,806 t. Graded figures moved on purpose (R1, R4, R5, R6's first two bars, R7, the limit): freeze.py --mode determinism exit 1 (285 items) and --mode rubric exit 1 (the call's numbers and the chain), the prompt's call sentence and the card's stump and driver unmoved",
+   "why": "determinism not_pinned (margin and boundary fragility): package C sat 8.8 per cent over the 5,100 t limit and a careful run with every intermediate inside its band put C at 5,076 t; R4's band straddled the flip; the pumps' recovery and cell 4's carry unpinned",
+   "repair": "widened margin via transfer contract trailers and filed design basis; passed stage 4 judge pass 3 and 3b",
    "repair_kind": "determinism (forcing)",
+   "commit": ""
+  },
+  {
+   "date": "2026-12-15",
+   "source": "review",
+   "by": "Review 2 (Task ID 2b769a92-a02b-4eb0-aa4a-34423553d9e7, Review sheet November 21, Version 17)",
+   "why": "Failed final review (Make the task harder): four post-pause test responses averaged 0.76 (0.45, 0.81, 0.88, 0.91) and all four picked package D. All four got cell 5 waste exact (701,823) and cell 4 flooded-well rise in band (77.6 to 87.2 vs 85.1 per cent); three got package C (6,351 to 6,776 vs 6,489) and D (4,442 to 4,658 vs 4,507) right; prompt's ordered figure list walked the chain. Furthermore, all three v1 deciding lessons (scaling_diminishing_returns OS-50, cancellation_of_offsetting_effects, common_error_benchmark) are now closed or Fellow-ID spent under December 2026 rules.",
+   "repair": "Full clean-sheet re-root to architecture 2 in physical-environmental-sciences / comparative-explanation (pollution-source-attribution), replacing all cracked/closed v1 stumps with three brand-new open, Level-5 independent hard analytical steps (25/25/25 + 15 REC + 10 IF, missing 2 hard steps + call = 35) combined multiplicatively in a new Tasmanian catchment remediation world (Tallowmere Basin Authority).",
+   "repair_kind": "redesign (re-root to architecture 2)",
    "commit": ""
   }
  ],
@@ -65,13 +69,12 @@
  "approved": null,
  "submitted": null,
  "portal": {
-  "status": "",
-  "date": "",
-  "note": ""
+  "task_id": "2b769a92-a02b-4eb0-aa4a-34423553d9e7",
+  "fellow_id": "d1b48eec-a3bc-463b-8b68-12075d238b7f",
+  "status": "RETURNED",
+  "date": "2026-12-15",
+  "note": "Review 2 failed (avg 0.76); full v2 re-root in progress"
  },
  "prompt_rewritten": false,
- "zips": {
-  "target.zip": "96d2270af79419a2",
-  "golden.zip": "dcd4e29511920e25"
- }
+ "zips": {}
 }
