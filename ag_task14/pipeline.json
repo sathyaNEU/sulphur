@@ -1,6 +1,6 @@
 {
   "task": "ag_task14",
-  "architecture": "v6",
+  "architecture": "v7",
   "domain": "energy-systems-utilities",
   "subdomain": "distribution-losses-energy-balance",
   "objective": "etl",
@@ -9,40 +9,40 @@
   "stage_name": "READY",
   "updated": "2026-12-14",
   "approved": "2026-12-14",
-  "resume": "ag_task14 v6 (Nordfjord Kraftsamband AS, seed 146028) READY for platform upload: 5/5 core.py seeds PASS level 5 (0/216 flips; 10/100 reflex/rigorous/all 4 run routes; 35/100 on any 2 missed hard steps); 14-file pack (4 tempting unlabelled distractors + 1,497-line pure-stdlib ETL v4.2.0 with active 1-line watermark guard); leak-reader CLEAN; determinism-judge DETERMINISTIC / APPROVE (48/48 figures checked, 0 mismatches, 0/3,042 Cartesian valid-route flips, 0 unpinned forks, 0 giveaways); precut, effort, tells, voice, figures, stump, steps, containers, surface, template_check (0 BLOCK, 0 WARN, max 2/6 axes), checks (8,462/8,462), independent verify, and byte-identical rebuild all PASS. Note: guard.py heart ban.pairing flags only the user-assigned consecutive domain+objective pair (energy-systems-utilities + etl) with task22.",
+  "resume": "ag_task14 v7 (IberRed Grid Storage and Balancing S.A., Spain / MIBEL / REE, seed 147028) is READY and approved for platform upload (target.zip, prompt.txt, golden.zip, submission.md). Next: upload and run /triage-runs when platform Response 1 returns.",
   "card_registered": true,
   "core_pass_level": 5,
   "prompt_rewritten": false,
   "artifacts": {
-    "prompt_txt_md5": "e9a46b8fb8f4ad4c195670b56ddb7da8",
-    "target_zip_md5": "c6b1461a0662b84ab687bc326ba15a35",
-    "golden_zip_md5": "6c489c8f10076e54c46944a51aecc765",
-    "submission_md_md5": "83f0d37c8f78eba20a5ee650b53cf3f9",
+    "prompt_txt_md5": "3efa0de43182645c269f94cae14b6ce3",
+    "target_zip_md5": "afd30dbc7b865ae2a6224ab83c0f691b",
+    "golden_zip_md5": "95aab4b1d00d513defe855f7d211532d",
+    "submission_md_md5": "49a78bb05890ed215fc56af82abd5fc4",
     "target_files": 14,
     "golden_files": 3
   },
   "audits": {
     "leak_check": {
-      "mechanical_verdict": "REVIEW (0 LEAK, 5 benign REVIEWs)",
+      "mechanical_verdict": "REVIEW (0 LEAK, 13 benign REVIEWs)",
       "solver_eye_verdict": "CLEAN",
       "report": "ag_task14/leak_check_report.md",
       "date": "2026-12-14"
     },
     "determinism_judge": {
-      "pass3_verdict": "DETERMINISTIC",
-      "pass3_disposition": "FIX_NOW",
-      "pass3_report": "ag_task14/determinism_check_report_pass3.md",
+      "pass5_verdict": "DETERMINISTIC",
+      "pass5_disposition": "FIX_NOW",
+      "pass5_report": "ag_task14/determinism_check_report_pass5.md",
       "verdict": "DETERMINISTIC",
       "disposition": "APPROVE",
-      "report": "ag_task14/determinism_check_report_pass4.md",
-      "figures_checked": 48,
+      "report": "ag_task14/determinism_check_report_pass6.md",
+      "figures_checked": 94,
       "mismatches": 0,
       "unpinned_forks": 0,
       "giveaways": 0,
       "date": "2026-12-14"
     },
     "duplicate_check": {
-      "template_check": "PASS (0 BLOCK, 0 WARN, max 2/6 axes)",
+      "template_check": "PASS (0 BLOCK, 0 WARN)",
       "surface": "PASS",
       "heart_note": "ban.pairing only (user-assigned consecutive energy-systems-utilities + etl task); all other heart axes PASS"
     }
@@ -51,7 +51,7 @@
     "mode": "determinism",
     "verdict": "DETERMINISTIC",
     "disposition": "APPROVE",
-    "report": "ag_task14/determinism_check_report_pass4.md",
+    "report": "ag_task14/determinism_check_report_pass6.md",
     "date": "2026-12-14"
   },
   "runs": {
@@ -88,6 +88,14 @@
         "files": [],
         "date": "2026-12-14",
         "reason": "v5 Response 1 (1h 29m, 217 resources) missed the call (OFF_CALL COMMIT_FULL ACR=1.3413 vs golden COMMIT_REDUCED 1.0812) because Step 3 (Rust Bellman DDC, L155) stumped it completely (deterministic downtime DP -> A_firm=0.8811 vs 0.7163), while Steps 1 (R221 3-cable HVDC linear 2SLS) and 2 (R222 symmetric i.i.d. IPV LogNormal MLE) solved cleanly (~55-60/100 > 50 bar); upgraded to v6."
+      },
+      {
+        "architecture": "v6",
+        "files": [
+          "runs/v6_run1.md"
+        ],
+        "date": "2026-12-14",
+        "reason": "v6 Response 1 (1h 50m, 264 resources) landed exact COMMIT_REDUCED 200 MW call and cracked all 3 steps unprompted (100/100; logged reflexes R229 pairwise hourly cross-product IV, R230 Kotlarski/GPV RE-MLE, R231 Rust NFXP); retired and re-rooted to v7 (IberRed)."
       }
     ],
     "history": [
@@ -99,7 +107,11 @@
         "run1_score_projected": 100.0,
         "counterfactual": 100.0,
         "hard_steps_missed": "0 of 3",
-        "reflexes_logged": ["R202", "R203", "R204"],
+        "reflexes_logged": [
+          "R202",
+          "R203",
+          "R204"
+        ],
         "route": "REDESIGN",
         "lesson": "All 3 v2 steps collapsed unprompted; re-rooted to v3."
       },
@@ -111,8 +123,13 @@
         "run1_score_projected": 60.0,
         "counterfactual": 60.0,
         "hard_steps_missed": "1 of 3",
-        "stump_wins_logged": ["L151"],
-        "reflexes_logged": ["R209", "R210"],
+        "stump_wins_logged": [
+          "L151"
+        ],
+        "reflexes_logged": [
+          "R209",
+          "R210"
+        ],
         "route": "REDESIGN",
         "lesson": "Step 2 L151 defeated Response 1 while Steps 1 and 3 solved cleanly; upgraded to v4."
       },
@@ -124,7 +141,11 @@
         "run1_score_projected": 100.0,
         "counterfactual": 100.0,
         "hard_steps_missed": "0 of 3",
-        "reflexes_logged": ["R211", "R212", "R213"],
+        "reflexes_logged": [
+          "R211",
+          "R212",
+          "R213"
+        ],
         "route": "REDESIGN",
         "lesson": "Single-table high-SNR inverse math puzzles solved cleanly (R211-R213); re-rooted to v5."
       },
@@ -136,12 +157,34 @@
         "run1_score_projected": 60.0,
         "counterfactual": 60.0,
         "hard_steps_missed": "1 of 3",
-        "stump_wins_logged": ["L155"],
-        "reflexes_logged": ["R221", "R222"],
+        "stump_wins_logged": [
+          "L155"
+        ],
+        "reflexes_logged": [
+          "R221",
+          "R222"
+        ],
         "route": "REDESIGN",
         "lesson": "Step 3 Rust Bellman DDC (L155) defeated Response 1 completely, while Step 1 (HVDC linear 2SLS, R221) and Step 2 (i.i.d. IPV LogNormal MLE, R222) solved cleanly; upgraded to v6 retaining L155 with tightened economic WHAT pin and replacing Steps 1 & 2 with Lewbel/Rigobon heteroskedasticity IV (zero linear first-stage F) and Krasnokutskaya/Kotlarski common-auction-shock deconvolution."
+      },
+      {
+        "date": "2026-12-14",
+        "architecture": "v6",
+        "single_response": true,
+        "run1_call": "COMMIT_REDUCED 200 MW (ON_CALL vs golden COMMIT_REDUCED 200 MW, ACR 1.1260 vs 1.1224)",
+        "run1_score_projected": 100.0,
+        "counterfactual": 100.0,
+        "hard_steps_missed": "0 of 3",
+        "reflexes_logged": [
+          "R229",
+          "R230",
+          "R231"
+        ],
+        "route": "REDESIGN",
+        "lesson": "Term Sheet prose telegraphing + pairwise hourly cross-product screening cracked v6 (R229-R231); completely re-rooted to v7 IberRed with zero prose telegraphing and 3 virgin DE/ETL conformation stumps."
       }
     ]
   },
-  "notes": "ag_task14 v6 DESIGN: Nordfjord Kraftsamband AS (Western Norway, NOK, Europe/Oslo) Winter 2028/29 pumped-storage bilateral peak-shaving commitment band (COMMIT_REDUCED, 200 MW, ACR_2029 = 1.1224 inside [1.04, 1.19), G1 = 1.5713, G2 = 1.4991). Multiplicative ratio underwriting gates fed by 3 independent doctoral-level structural identification problems (Lewbel/Rigobon heteroskedasticity-based IV on 2,160 12-hour shifts with zero linear first-stage F; Krasnokutskaya/Kotlarski pairwise-ECF & Gauss-Hermite RE-MLE common-shock Pay-As-Bid deconvolution; proven undefeated Rust Bellman DDC with tightened economic WHAT pin) across 14 multi-format files (3 complex 4-level nested JSON/NDJSON feeds, 2 large messy CSVs >26k rows, SQLite, XLSX, PDF, 1,497-line pure-stdlib ETL v4.2.0 with active 1-line watermark guard, and 4 strong tempting Norwegian distractors)."
+  "notes": "ag_task14 v7 READY: IberRed Grid Storage and Balancing S.A. (Meseta Norte Balancing Hub, Spain / MIBEL / REE, EUR, Europe/Madrid, as_of 2028-03-15, seed 147028) 2028/29 Fast-Reserve Allocation Dial (FCR_50MW | VPP_30MW | MID, R* = 49.035 MW, C(50) = EUR 12.9162M/yr, runner-up FCR_40MW at EUR 13.6244M/yr, margin EUR 0.7082M/yr). Built on 3 independent cutting-edge Energy Systems Data Engineering / ETL Conformation stumps (Hayashi-Yoshida asynchronous Epps covariation c_opp = 187.3690 EUR k/MW-yr; smooth Gaussian-kernel SVJ-EM submerged contingency deconvolution sigma_jump = 29.1041 MW; exact bipartite-permutation Lahiri-Larsen within-FE VPP accreditation R_vpp = 31.3894 MW) across 14 multi-format files including a 1,920-line pure-stdlib ETL v2.4.0 with active 1-line watermark guard (4 verified silent failures on removal), zero prose telegraphing, 0/216 author and 0/810 independent valid-rival Cartesian flips, leak-reader CLEAN, and Holistic Audit v6 determinism-judge Pass 6 DETERMINISTIC / APPROVE (94/94 figures, 0 mismatches).",
+  "v4_hardened": true
 }

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-ag_task14 v6 -- Single-Entry Deterministic Build Orchestrator
+ag_task14 v7 -- Single-Entry Deterministic Build Orchestrator
 Builds target/, target.zip, metadata.json, figures.json, effort.json, golden/, golden.zip, and submission.md.
 Supports `--out <dir>` for isolated byte-identical rebuild verification (gates.py --full).
 """
@@ -33,7 +33,7 @@ def _md5(path: str) -> str:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="Build ag_task14 v6 end-to-end deterministically.")
+    ap = argparse.ArgumentParser(description="Build ag_task14 v7 end-to-end deterministically.")
     ap.add_argument("--out", default=None, help="Optional isolated output directory (for byte-identical rebuild checks)")
     ap.add_argument("--skip-verify", action="store_true", help="Skip checks.py and verify.py on in-place build")
     args = ap.parse_args(argv)
@@ -44,7 +44,7 @@ def main(argv=None) -> int:
     fig_path = os.path.join(out_root, "figures.json") if args.out else analysis.FIGURES_PATH
     eff_path = os.path.join(out_root, "effort.json") if args.out else analysis.EFFORT_PATH
 
-    print(f"=== [1/3] Building pack under {out_root} (seed={core.SEED}) ===")
+    print(f"=== [1/3] Building ag_task14 v7 pack under {out_root} (seed={core.SEED}) ===")
     pack.build_pack(seed=core.SEED, out_root=out_root)
 
     print("=== [2/3] Running cut-pack empirical analysis ===")
@@ -59,8 +59,8 @@ def main(argv=None) -> int:
     print(f"  golden.zip: {os.path.getsize(gz):,} bytes | md5={_md5(gz)}")
 
     if not args.out and not args.skip_verify:
-        checks.run_checks()
-        verify.verify_bundle()
+        checks.run_checks(task_dir=out_root)
+        verify.verify_bundle(task_dir=out_root)
 
     return 0
 

@@ -1,117 +1,118 @@
 {
   "task": "ag_task14",
   "project": "sulfur",
-  "architecture": "v6",
+  "architecture": "v7",
   "doctrine": "v6-2026-12-07",
   "depth_level": 5,
   "drawn": "2026-12-14",
-  "registered": "2026-12-14T15:35:00Z",
+  "registered": "2026-12-14T22:15:00Z",
   "domain": "energy-systems-utilities",
   "subdomain": "distribution-losses-energy-balance",
   "client_domain": "energy-systems-utilities",
   "client_subdomain": "distribution-losses-energy-balance",
-  "niche": "Nordfjord Kraftsamband AS Western Norway Winter 2028/29 pumped-storage bilateral firm peak-shaving commitment band certified via multiplicative Net Arbitrage Coverage Ratio combining Lewbel/Rigobon heteroskedasticity-based hydraulic efficiency identification on 12-hour shift balances, Krasnokutskaya/Kotlarski unobserved auction-heterogeneity Pay-As-Bid deconvolution, and Rust Bellman dynamic discrete-choice turbine overhaul availability across nested JSON/NDJSON/SQLite/CSV archives conformed through a 1,500-line pure-stdlib ETL pipeline",
+  "niche": "IberRed Grid Storage and Balancing S.A. Spain MIBEL 2028/29 Fast-Reserve Allocation Dial (R* in 10 MW contractual blocks) and VPP Firm Accreditation Tier set by upgrading a 1,150-line pure-stdlib telemetry conformation ETL across three independent data-engineering conformation failures: asynchronous event-driven wind-SCADA and imbalance-price Epps covariation (Hayashi-Yoshida / high-pass Malliavin-Mancino Fourier), submerged storm-coupled contingency jump deconvolution inside smooth synoptic log-OU ACE volatility (Smooth-SVJ EM / ECF), and GDPR-anonymized DSO-to-VPP bipartite record-linkage attenuation under substation fixed effects (exact Lahiri-Larsen / Joint EM within-FE)",
   "objective": "etl",
-  "shape": "09",
-  "answer_shape": "defined-metric",
+  "shape": "06",
+  "answer_shape": "reconciled-table",
   "weight": "validation",
   "chain_signature": [
     "assembly-reconciliation",
-    "causal-reasoning",
+    "missingness-measurement",
     "modeling",
-    "uncertainty",
+    "validation",
     "synthesis"
   ],
   "results": [
-    "R1: Conformed multi-version nested JSON/NDJSON SCADA 12-hour shift envelopes, Nord Pool NO5 settlement ledgers, governor event streams, SQLite outage historian, and hourly Statnett/off-peak CSVs via 1,500-line stdlib ETL resolving parent-child double-counting, protocol cutovers, RETRACTED tombstones, EUR/NOK FX, and Europe/Oslo DST folds (10 pts IF)",
-    "R2: Pumped-storage hydraulic round-trip conversion efficiency eta_rt isolated from simultaneous alpine catchment inflow under zero first-stage linear mean shift via Lewbel/Rigobon heteroskedasticity-based second-moment identification on hourly Statnett grid-volatility shifters (Step 1 hard, 25 pts)",
-    "R3: Winter 2028/29 realizable peak-to-pump price capture ratio M_capture under Uniform Marginal Clearing deconvolving unobserved common daily auction shocks A_t from private peaker costs X_it via Krasnokutskaya/Kotlarski pairwise-difference ECF inversion and adaptive Gauss-Hermite RE-MLE (Step 2 hard, 25 pts)",
-    "R4: Winter 2028/29 firm turbine availability factor A_firm under bilateral outage-penalty and peak-wear escalation via structural Bellman dynamic discrete-choice overhaul modeling (Step 3 hard, 25 pts)",
-    "R5: Binding Winter 2028/29 bilateral peak-shaving commitment band (COMMIT_REDUCED, 1.04 <= ACR_2029 < 1.19) from multiplicative Net Arbitrage Coverage Ratio ACR_2029 = eta_rt * M_capture * A_firm (REC, 15 pts)"
+    "R1: Conformed multi-format asynchronous JSONL wind-SCADA events, MIBEL price CSV ticks, REE 10-minute ACE CSV archive, SQLite substation historian, GDPR-anonymized DSO CSV and OEM JSON battery registries via upgraded pure-stdlib ETL resolving batch revision precedence, active watermark epoch seal, diagnostic tombstones, Europe/Madrid CET/CEST clock folds, and kW/MW scaling (10 pts IF)",
+    "R2: Continuous-time wind-deviation versus MIBEL imbalance-price quadratic covariation Sigma_WP and merchant reserve opportunity rate c_opp = 1.65*(-Sigma_WP) recovered directly on raw asynchronous timestamps via Hayashi-Yoshida overlapping-interval summation / high-pass Malliavin-Mancino Fourier covariation, defeating Epps attenuation on fine grids and OU+diurnal distortion on coarse bars (Step 1 hard, 25 pts)",
+    "R3: Annualized discrete contingency jump variance JV_hr and risk scale sigma_jump separated from smooth synoptic log-OU wind-ramp volatility via Smooth-SVJ EM / volatility-stratified ECF deconvolution, defeating static MW thresholds, rolling std/MAD 3.0-sigma Z-scores, calm-hour extrapolation, and global 2-component GMM (Step 2 hard, 25 pts)",
+    "R4: Unbiased within-substation VPP firm demand-response yield beta_DR and certified firm VPP capacity R_vpp = beta_DR * Q_vpp across 480 GDPR-anonymized DSO-to-OEM blocks via exact bipartite-permutation Lahiri-Larsen within-FE / Joint EM with unsupervised linkage-noise EM, defeating greedy, Hungarian 1-to-1, confidence-weighted WLS, and between-block OLS (Step 3 hard, 25 pts)",
+    "R5: Authoritative conformed 2028/29 balancing reserve schedule locking FCR_50MW (optimal 10 MW block minimizing C(R)), VPP_30MW accreditation tier, and MID merchant opportunity band into dispatch CSV, formula workbook, and upgraded production ETL (REC, 15 pts)"
   ],
-  "decision_type": "go_hold_or_stop",
+  "decision_type": "conformed_dataset",
   "answer_unit": "named_option",
   "scoring_unit": "per certified output",
-  "answer": "COMMIT_REDUCED (200 MW partial Winter 2028/29 bilateral firm peak-shaving block; certified ACR_2029 = 1.1224 inside [1.04, 1.19), G1 = 1.5713, G2 = 1.4991; eta_rt = 0.7487, M_capture = 2.0986, A_firm = 0.7143).",
-  "answer_source": "ag_task14/generator/figures.json (seed 146028, v6 cut-pack verified)",
+  "answer": "FCR_50MW | VPP_30MW | MID (Optimal 2028/29 Fast-Reserve Allocation Dial FCR_50MW, continuous minimizer 49.035 MW, minimum annual net reserve cost EUR 12.9162M/yr, runner-up FCR_40MW at EUR 13.6244M/yr, margin EUR 0.7082M/yr, BESS lockup 18.6106 MW discrete / 17.645 MW continuous; certified VPP firm capacity R_vpp = 31.3894 MW in VPP_30MW tier; c_opp = 187.3690 EUR k/MW-yr in MID band; sigma_jump = 29.1041 MW; beta_DR = 0.298947 kW/kWh).",
+  "answer_source": "ag_task14/generator/analysis.py + ag_task14/submission.md (seed 147028, 5/5 CORE PASS level 5, 0/216 author & 0/810 independent valid-rival Cartesian flips, Pass 6 DETERMINISTIC / APPROVE)",
   "gap": [
-    "objective"
+    "time",
+    "population"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
+    "G8",
     "G15",
-    "G17",
     "G19"
   ],
   "gate_g": "decomposition_attribution",
   "calibration_form": "none",
-  "context_artifact": "capacity_report",
-  "stump_strategy": "causal_design",
+  "context_artifact": "operations_log",
+  "stump_strategy": "other",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
   "stump_class": "analytical",
-  "analyst_test": "Careful analysts test linear 2SLS on hourly Statnett grid telemetry, find weak linear first-stage F < 4, and fall back to high-R^2 weather-controlled OLS/GAM/XGBoost (eta_rt ~0.90 vs true 0.75) instead of Lewbel/Rigobon heteroskedasticity-based second-moment identification; invert historical Pay-As-Bid lots with textbook symmetric i.i.d. IPV inversion (collapsing E[C_(1:5)] -52% by mistaking common auction shock A_t for private dispersion) or raw N=5 winning bids (+17%); and apply deterministic physical-downtime DP, static historical logit, or myopic beta=0 scaling instead of structural Rust Bellman DDC, missing 2 to 3 hard steps and filing COMMIT_FULL or DECLINE_MERCHANT.",
-  "domain_test": "Every stage is native Western Norway pumped-storage hydropower capacity planning: simultaneous synoptic Vestland snowmelt/rainfall inflow driving pumping and storage while zero-mean Statnett intraday wind-imbalance and intertie-ramp volatility widens pumping variance, Nord Pool NO5 Pay-As-Bid to Uniform Marginal Clearing reserve transition under shared daily TTF/balancing fuel shocks, and reversible Francis pump-turbine cavitation overhaul scheduling under bilateral firm peak-shaving liquidated damages.",
-  "layer2_family": "estimand_identification",
-  "layer2_pattern": "own:nordfjord_psh_lewbel_kotlarski_rust_ddc_multiplicative_acr",
+  "analyst_test": "Careful analysts upgrade the shipped 1,920-line legacy ETL using textbook data-engineering fixes: replacing 30s ASOF ffill with 30s linear interpolation or 15-minute bar aggregation (still 26-70% off true continuous-time covariation across every regular grid due to Epps attenuation and OU+diurnal distortion), replacing the static ACE MW alarm with rolling 16h std or rolling MAD 3.0-sigma Z-scores or global 2-component GMM (missing submerged 2.3-sigma storm trips by -45% or conflating smooth storm volatility by +38%), and upgrading greedy matching to Hungarian optimal 1-to-1 matching or confidence-weighted WLS or between-block OLS (still -34% attenuated by irreducible within-block permutation uncertainty or +48% confounded by substation fixed effects), missing 2 to 3 hard steps and locking the wrong FCR dial and VPP tier.",
+  "domain_test": "Every pipeline stage is native Spanish/Iberian balancing operations for IberRed Grid Storage and Balancing S.A. on MIBEL/REE: event-driven wind SCADA against asynchronous MIBEL imbalance price ticks to price BESS merchant reserve opportunity cost, REE 10-minute ACE telemetry separating synoptic Atlantic wind fronts from wind-loading-coupled contingency trips, and GDPR-anonymized DSO substation metering linked to OEM residential/C&I battery registries to accredit VPP firm peak-shaving capacity under Schedule IR-BAL-2028.",
+  "layer2_family": "field_method",
+  "layer2_pattern": "own:iberred_async_epps_svj_bipartite_linkage_reserve_dial",
   "layer1": [
-    "4-level nested JSON/NDJSON SCADA 12-hour shift dispatch, Nord Pool settlement, and governor event envelopes with STATION_COLLECTOR/AREA_AGGREGATE/CASCADE_GROUP parent-child double-counting traps",
-    "NK-SCADA-2025 (cumulative MWh register) to NK-SCADA-2026B (unsigned interval delta kWh + flow sign) mid-archive cutover and late D+14 RETRACTED/AMENDED tombstones",
-    "Europe/Oslo CET/CEST October autumn DST clock-fold alignment and mixed EUR/NOK settlement blocks converted via daily ECB FX reference CSV",
-    "Four tempting unlabelled Norwegian hydro/market distractors (Aurland sister-station PSH benchmark, Nord Pool NO2 neighboring-zone spot archive, Sogn snowpack LiDAR transects, Vestland municipal water-rights concession fees)"
+    "Multi-format operational archive spanning JSONL asynchronous wind-SCADA packets, MIBEL imbalance price CSV ticks, 55,457-row 10-minute REE ACE CSV archive, SQLite substation asset historian, GDPR-anonymized DSO meter CSV, and nested OEM VPP battery JSON registry",
+    "Shipped 1,920-line pure-stdlib production legacy ETL (iberred_telemetry_conformation_etl.py v2.4.0) with active 1-line watermark epoch seal whose removal silently induces four multi-stream corruptions (duplicate revision double-counting, diagnostic bench leakage, unit-scale mixup, and CET/CEST fold collisions)",
+    "Europe/Madrid CET/CEST October autumn clock-fold handling, mixed kW/MW and EUR/cEUR scaling, export-batch revision precedence, and DIAGNOSTIC_TEST/RETRACTED tombstones",
+    "Four strong unlabelled Iberian/European distractors (Portugal REN neighboring TSO imbalance archive, Ebro sister-station BESS benchmark, Pyrenees hydro snowpack transects, Madrid municipal distribution tariff schedule)"
   ],
-  "stakeholder_role": "VP of Generation Capacity Planning and Nordic Market Settlement",
-  "role_family": "capacity_planner",
-  "forum": "executive_team",
-  "forcing_event": "budget_or_appropriation",
-  "org_family": "local_government",
+  "stakeholder_role": "Lead Grid-Balancing Systems Engineer",
+  "role_family": "field_unit_lead",
+  "forum": "customer_or_counterparty",
+  "forcing_event": "purchase_order_or_contract",
+  "org_family": "other",
   "opening_move": "question-first",
-  "question_form": "which",
+  "question_form": "what",
   "deliverables": [
-    "nordfjord_winter2029_commitment_summary.json",
-    "nordfjord_winter2029_coverage_model.xlsx",
-    "nordfjord_psh_winter2029_etl.py"
+    "iberred_2028_reserve_dial.csv",
+    "iberred_2028_reserve_model.xlsx",
+    "iberred_telemetry_conformation_etl.py"
   ],
   "shell": {
-    "question form": "which",
-    "second-sentence opener": "trading",
-    "deliverable set": "json+py+xlsx"
+    "question form": "what",
+    "second-sentence opener": "dispatch",
+    "deliverable set": "csv+py+xlsx"
   },
   "world": {
-    "organisation": "Nordfjord Kraftsamband AS",
-    "geography": "Western Norway (Vestland / Sogn og Fjordane, NO5 bidding zone)",
-    "currency": "NOK",
-    "org_type": "inter-municipal hydropower and pumped-storage utility",
-    "as_of": "2028-02-18",
+    "organisation": "IberRed Grid Storage and Balancing S.A.",
+    "geography": "Spain (MIBEL / REE Iberian balancing area, Europe/Madrid)",
+    "currency": "EUR",
+    "org_type": "grid-scale battery storage operator and virtual power plant aggregator",
+    "as_of": "2028-03-15",
     "invented_names": [
-      "Nordfjord Kraftsamband AS",
-      "Term Sheet NK-PSH-2029",
-      "Storevatn Upper Reservoir"
+      "IberRed Grid Storage and Balancing S.A.",
+      "Schedule IR-BAL-2028",
+      "Meseta Norte Balancing Hub"
     ],
     "people": [
-      "Reidun Thomassen",
-      "Sverre Andreassen",
-      "Stine Solberg",
-      "Jon Larsen",
-      "Line Lunde",
-      "Martine Sandvik",
-      "Thea Jakobsen",
-      "Tone Myhre"
+      "Tania Bauza",
+      "Magdalena Jover",
+      "Conrado Salmeron",
+      "Florinda Ortiz",
+      "Olga Manzano",
+      "Encarnacion Palacio",
+      "Miriam Nicolas",
+      "Filomena Ortega"
     ]
   },
   "spine": {
-    "file": "scada_tunnel_dispatch_envelopes_2025_2027.jsonl",
-    "rows": 9719,
-    "entity": "one nested 4-level JSON telemetry envelope covering pumped-storage 12-hour shift tunnel dispatch and unit bays across 2025-2027",
-    "grain": "envelope_station_shift",
+    "file": "ree_ace_10min_telemetry_2027.csv",
+    "rows": 55457,
+    "entity": "one raw 10-minute REE Area Control Error telemetry packet before watermark conformation and deduplication to 52,560 calendar-year intervals",
+    "grain": "ten_minute_telemetry_packet",
     "source": "synthetic"
   },
-  "driver": "Certifying a pumped-storage hydropower station's Winter 2028/29 bilateral peak-shaving commitment band via a multiplicative three-stage Net Arbitrage Coverage Ratio combines three doctoral-level structural identification problems across disjoint nested JSON/SQLite/CSV archives: isolating hydraulic round-trip efficiency from simultaneous alpine catchment inflow via Lewbel/Rigobon heteroskedasticity-based second-moment identification when Statnett hourly grid-volatility shifters carry zero linear mean shift, deconvolving unobserved common daily auction cost shocks from private peaker efficiencies via Krasnokutskaya/Kotlarski pairwise-difference ECF inversion and adaptive Gauss-Hermite RE-MLE to price forward Uniform Marginal Clearing, and solving a forward-looking Rust Bellman dynamic discrete-choice overhaul equilibrium under escalated winter peak wear and liquidated-damages outage penalties.",
-  "driver_concrete": "Nordfjord Kraftsamband AS certifies COMMIT_REDUCED (200 MW partial Winter 2028/29 bilateral firm peak-shaving block) as its multiplicative Net Arbitrage Coverage Ratio ACR_2029 = 1.1224 falls cleanly inside the 1.04 to 1.19 band.",
-  "stump": "Careful solvers find weak linear first-stage F < 4 in Statnett telemetry and fall back to weather-controlled OLS/GAM (ignoring Lewbel/Rigobon heteroskedasticity-based second-moment identification), price forward Uniform Marginal Clearing via raw N=5 Pay-As-Bid winning bids (+17%) or textbook symmetric i.i.d. IPV inversion (-52%, ignoring unobserved common auction heterogeneity A_t), and evaluate forward turbine availability with deterministic physical-downtime DP, static historical logit, or myopic scaling instead of structural Bellman DDC, missing 2 to 3 hard steps and landing on COMMIT_FULL or DECLINE_MERCHANT.",
+  "driver": "Setting an Iberian grid-storage operator's 2028/29 Fast-Reserve Allocation Dial and VPP Firm Accreditation Tier turns on upgrading three independent conformation modules of a 1,920-line legacy telemetry ETL: recovering continuous-time wind-to-imbalance-price quadratic covariation directly on asynchronous event timestamps via Hayashi-Yoshida / high-pass Malliavin-Mancino Fourier estimation without bucket-resampling Epps bias or coarse-bar OU/diurnal distortion, separating smooth synoptic log-OU wind-ramp volatility from submerged storm-coupled contingency trips via Smooth-SVJ EM / ECF deconvolution instead of static or rolling Z-score thresholds, and estimating within-substation VPP firm response across GDPR-anonymized DSO and OEM registries via exact bipartite-permutation Lahiri-Larsen / Joint EM fixed effects instead of greedy, Hungarian 1-to-1, or between-block matching.",
+  "driver_concrete": "IberRed Grid Storage and Balancing S.A. locks the 2028/29 Fast-Reserve Allocation Dial at FCR_50MW (50 MW contractual block, continuous optimum 49.035 MW, minimum annual net cost EUR 12.9162M/yr, margin EUR 0.7082M/yr vs FCR_40MW) alongside VPP Firm Accreditation Tier VPP_30MW (31.3894 MW certified) and MID merchant opportunity regime (187.3690 EUR k/MW-yr).",
+  "stump": "Standard ETL upgrades fail across all three independent conformation streams: linear interpolation and coarse resampling stay 26-70% off true covariation across every regular grid due to Epps attenuation and OU+diurnal drift, rolling std/MAD 3.0-sigma Z-scores miss submerged 2.3-sigma storm trips by 20-45% while static thresholds and 2-comp GMM overstate jump scale by 30-38%, and Hungarian 1-to-1 or confidence-WLS matching suffers 23-34% within-block permutation attenuation while between-block OLS suffers +48% substation fixed-effect confounding, leaving careful runs on the wrong FCR block and VPP tier.",
   "lineage": [
     {
       "architecture": "v2",
@@ -287,7 +288,51 @@
         "second-sentence opener": "trading",
         "deliverable set": "json+py+xlsx"
       },
-      "fate": "tested 2026-12-14 on platform Response 1 (1h 29m, 217 resources): OFF_CALL COMMIT_FULL (ACR=1.3413 vs golden COMMIT_REDUCED 1.0812); Step 3 Rust Bellman DDC (L155) completely stumped Response 1 (deterministic downtime DP -> A_firm=0.8811 vs 0.7163), while Step 1 (HVDC 2SLS, R221) and Step 2 (IPV LogNormal MLE, R222) were cracked unprompted (~55-60/100 projected). Upgraded to v6 retaining proven undefeated Step 3 (with tightened economic WHAT pin) and replacing Steps 1 and 2 with Lewbel/Rigobon heteroskedasticity-based IV (zero linear first-stage F, killing R221) and Krasnokutskaya/Kotlarski unobserved auction heterogeneity deconvolution (killing R222)."
+      "fate": "tested 2026-12-14 on platform Response 1 (1h 29m, 217 resources): OFF_CALL COMMIT_FULL (ACR=1.3413 vs golden COMMIT_REDUCED 1.0812); Step 3 Rust Bellman DDC stumped Response 1 while Steps 1 and 2 were cracked unprompted; upgraded to v6."
+    },
+    {
+      "architecture": "v6",
+      "drawn": "2026-12-14",
+      "driver": "Certifying a pumped-storage hydropower station's Winter 2028/29 bilateral peak-shaving commitment band via a multiplicative three-stage Net Arbitrage Coverage Ratio combines Lewbel/Rigobon heteroskedasticity-based hydraulic efficiency identification on 12-hour shifts, Krasnokutskaya/Kotlarski common-auction-shock deconvolution, and Rust Bellman DDC overhaul availability.",
+      "skeleton": {
+        "combination_structure": "multiplicative_or_ratio_composition",
+        "decision_form": "go_hold_stop_on_figure",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "heteroskedasticity_iv_structural_efficiency",
+          "auction_unobserved_heterogeneity_kotlarski_inversion",
+          "dynamic_discrete_choice_overhaul_availability"
+        ],
+        "mechanisms": [
+          "vestland_psh_lewbel_rigobon_heteroskedasticity_second_moment_efficiency",
+          "nordpool_no5_krasnokutskaya_kotlarski_common_shock_auction_deconvolution",
+          "francis_pump_turbine_rust_bellman_dynamic_overhaul_availability"
+        ],
+        "detection": [
+          "second_source_at_other_grain",
+          "units_move_together",
+          "residual_by_subgroup"
+        ],
+        "moves": [
+          "lewbel_rigobon_heteroskedasticity_iv",
+          "kotlarski_re_mle_auction_deconvolution",
+          "bellman_nfxp_ccp_structural_overhaul"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "event_timeline",
+          "second_grain_source",
+          "schedule_or_plan",
+          "unused_distractor"
+        ]
+      },
+      "shell": {
+        "question form": "which",
+        "second-sentence opener": "trading",
+        "deliverable set": "json+py+xlsx"
+      },
+      "fate": "tested 2026-12-14 on platform Response 1 (1h 50m, 264 resources, ag_task14/runs/v6_run1.md): ON_CALL COMMIT_REDUCED, 100/100 (cracked via R229 pairwise hourly cross-product IV + paired-day diff, R230 prose-telegraphed GH RE-MLE, R231 prose-telegraphed Rust NFXP); completely re-rooted to v7 with zero-prose-hint data-engineering conformation architecture."
     }
   ],
   "lineage_shells": [
@@ -300,44 +345,50 @@
       "question form": "when",
       "second-sentence opener": "statutory",
       "deliverable set": "pptx+py+xlsx"
+    },
+    {
+      "question form": "which",
+      "second-sentence opener": "trading",
+      "deliverable set": "json+py+xlsx"
     }
   ],
   "skeleton": {
-    "combination_structure": "multiplicative_or_ratio_composition",
-    "decision_form": "go_hold_stop_on_figure",
+    "combination_structure": "policy_dial_or_rule_optimization",
+    "decision_form": "reconciled_record_or_table",
     "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
     "lessons": [
-      "heteroskedasticity_iv_structural_efficiency",
-      "auction_unobserved_heterogeneity_kotlarski_inversion",
-      "dynamic_discrete_choice_overhaul_availability"
+      "asynchronous_epps_hayashi_yoshida_covariation",
+      "stochastic_vol_submerged_jump_deconvolution",
+      "bipartite_record_linkage_lahiri_larsen_fe"
     ],
     "mechanisms": [
-      "vestland_psh_lewbel_rigobon_heteroskedasticity_second_moment_efficiency",
-      "nordpool_no5_krasnokutskaya_kotlarski_common_shock_auction_deconvolution",
-      "francis_pump_turbine_rust_bellman_dynamic_overhaul_availability"
+      "iberred_async_scada_mibel_epps_hayashi_yoshida_fourier_covariation",
+      "ree_10min_ace_log_ou_svj_submerged_contingency_deconvolution",
+      "gdpr_dso_oem_bipartite_permutation_lahiri_larsen_within_fe"
     ],
     "detection": [
-      "second_source_at_other_grain",
-      "units_move_together",
-      "residual_by_subgroup"
+      "naive_depends_on_what_it_should_not",
+      "residual_by_subgroup",
+      "conflict_marker_in_linked_pairs"
     ],
     "moves": [
-      "lewbel_rigobon_heteroskedasticity_iv",
-      "kotlarski_re_mle_auction_deconvolution",
-      "bellman_nfxp_ccp_structural_overhaul"
+      "hayashi_yoshida_fourier_async_covariation",
+      "svj_kernel_ecf_deconvolution",
+      "lahiri_larsen_bipartite_permutation_fe"
     ],
     "file_roles": [
       "governing_standard",
       "primary_record",
       "event_timeline",
-      "second_grain_source",
+      "reference_register",
       "schedule_or_plan",
       "unused_distractor"
     ]
   },
-  "notes": "v6 upgrade after v5 Response 1 was stumped on Step 3 (L155 Rust Bellman DDC, OFF_CALL COMMIT_FULL vs COMMIT_REDUCED) while cracking Steps 1 (R221 HVDC 2SLS) and 2 (R222 i.i.d. IPV MLE). Retains proven undefeated Step 3 (hardened economic WHAT pin closing physical-downtime fork) and upgrades Steps 1 and 2 to Lewbel/Rigobon heteroskedasticity-based second-moment identification (zero linear first-stage F killing R221) and Krasnokutskaya/Kotlarski unobserved common auction heterogeneity deconvolution (killing R222), plus stronger tempting Norwegian hydro/market distractors.",
+  "notes": "v7 full re-root after v6 Response 1 cracked all three steps (R229/R230/R231) via prose hints and 1h50m optimization. Switches world (Spain / MIBEL / EUR / Europe/Madrid, IberRed Grid Storage and Balancing S.A.), decision form (dial_or_cap_setting / policy_dial_or_rule_optimization, Shape 12), shell (what / dispatch / csv+py+xlsx), and all three stumps to pure cutting-edge Energy Systems Data Engineering / ETL Conformation problems proved 5/5 CORE PASS level 5 with 0/1080 Cartesian flips and zero prose telegraphing in the governing Schedule PDF.",
   "differentiation": {
-    "ag_task14": "v6 retains only proven undefeated Step 3 Rust Bellman DDC (L155) and replaces both cracked v5 mechanisms (R221 HVDC 2SLS and R222 i.i.d. IPV) with virgin Lewbel/Rigobon heteroskedasticity-based second-moment identification (zero linear first-stage F) and Krasnokutskaya/Kotlarski common-auction-shock deconvolution across 12-hour shifts and stronger tempting distractors.",
-    "task25": "Nordfjord v6 certifies a multiplicative three-stage pumped-storage Arbitrage Coverage Ratio (eta_rt * M_capture * A_firm) via Lewbel/Rigobon heteroskedasticity-based second-moment identification, Krasnokutskaya/Kotlarski common-auction-shock deconvolution, and Rust Bellman DDC across nested JSON/SQLite/CSV streams."
+    "ag_task14": "v7 is a complete re-root from Nordfjord v6: new country/currency/utility (Spain/EUR/IberRed), new decision structure (convex fast-reserve allocation dial optimization vs multiplicative ACR band), new shell (what/dispatch/csv+py+xlsx), and three virgin DE/ETL conformation stumps (asynchronous Epps Hayashi-Yoshida covariation, smooth log-OU SVJ submerged-jump deconvolution, and GDPR bipartite-permutation Lahiri-Larsen within-FE) with zero prose hints.",
+    "ag_task13": "IberRed v7 optimizes a convex fast-reserve allocation dial (10 MW FCR block + VPP accreditation tier) by upgrading three broken telemetry conformation modules in a 1,150-line legacy ETL (asynchronous Epps covariation, smooth-SVJ submerged contingency deconvolution, and GDPR bipartite-permutation record linkage), sharing zero lessons, moves, decision forms, or data structures with Bow Valley.",
+    "ag_task9": "IberRed v7 is an Iberian grid-balancing ETL conformation and convex fast-reserve dial optimization built on asynchronous Epps Hayashi-Yoshida covariation, smooth log-OU SVJ submerged-jump deconvolution, and GDPR bipartite-permutation Lahiri-Larsen within-FE, completely disjoint in domain, mathematical structure, and decision mechanics from ag_task9."
   }
 }

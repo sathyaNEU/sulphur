@@ -1,28 +1,29 @@
 #!/usr/bin/env python3
 """
-ag_task14 v6 -- Comprehensive Forward Verification Suite (55+ assertions)
-Verifies:
-  - 14 target files including 4 tempting unlabelled distractors and 1,500+ line pure-stdlib ETL
-  - Semantic forks SF1..SF10 explicitly tested against target/ and figures.json
-  - Exact 1-line ETL guard removal test (exit 0 + 6/6 PASS + 4 silent multi-stream corruptions)
-  - Row-order invariance across shuffled JSONL/CSV streams
-  - 0/216 Cartesian variant flips and forcing on both sides of [1.04, 1.19)
-  - Live Excel formula structure and golden reproduction script execution from target.zip
+ag_task14 v7 -- Comprehensive Verification & Semantic Fork Test Suite
+Asserts:
+  - SF1..SF9 semantic fork closures (exact alignment with DESIGN_NOTE.md)
+  - Active 1-line watermark epoch seal test (removing `self._commit_watermark_epoch_seal(ctx)`
+    exits 0 while silently inducing 4 multi-stream corruptions)
+  - Row-order permutation invariance across Steps 1, 2, and 3
+  - Full 216-variant Cartesian stability (0/216 flips)
+  - Golden deliverable sync across CSV, formula-driven XLSX (live formulas + cached values),
+    and upgraded production ETL (`--input target.zip --check`)
 """
 
 from __future__ import annotations
 
 import csv
-import hashlib
 import json
+import math
 import os
-import random
-import shutil
 import subprocess
 import sys
 import tempfile
+import zipfile
 from pathlib import Path
 
+import numpy as np
 import openpyxl
 
 GEN_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -31,216 +32,224 @@ if GEN_DIR not in sys.path:
     sys.path.insert(0, GEN_DIR)
 
 import analysis  # noqa: E402
+import core  # noqa: E402
 
 
-def _sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+def _check_watermark_one_liner(target_dir: Path, sealed_manifest: dict) -> None:
+    """Prove removing the single line `self._commit_watermark_epoch_seal(ctx)` exits 0 while causing 4 silent failures."""
+    etl_src = (target_dir / "iberred_telemetry_conformation_etl.py").read_text(encoding="utf-8")
+    seal_line = "        self._commit_watermark_epoch_seal(ctx)\n"
+    assert etl_src.count(seal_line) == 1, "Expected exactly one active watermark seal call in shipped ETL"
+    stripped_src = etl_src.replace(seal_line, "        # seal removed for fault-injection test\n", 1)
 
-
-def run_checks() -> int:
-    root = Path(TASK_DIR)
-    target_dir = root / "target"
-    golden_dir = root / "golden"
-    figs = json.loads((Path(GEN_DIR) / "figures.json").read_text(encoding="utf-8"))
-    eff = json.loads((Path(GEN_DIR) / "effort.json").read_text(encoding="utf-8"))
-    meta = json.loads((root / "metadata.json").read_text(encoding="utf-8"))
-
-    n_ok = 0
-
-    def chk(cond: bool, msg: str) -> None:
-        nonlocal n_ok
-        if not cond:
-            raise AssertionError(f"CHECK FAILED: {msg}")
-        n_ok += 1
-
-    # --- 1. File inventory and container presence ---
-    target_files = sorted(p.name for p in target_dir.iterdir() if p.is_file())
-    chk(len(target_files) == 14, f"Expected 14 target files, got {len(target_files)}")
-    chk((root / "target.zip").is_file(), "target.zip missing")
-    chk((root / "golden.zip").is_file(), "golden.zip missing")
-    chk((root / "submission.md").is_file(), "submission.md missing")
-    chk(meta["as_of"] == "2028-02-18", f"as_of mismatch: {meta['as_of']}")
-    chk(len(meta["distractor_files"]) == 4, "Expected 4 unlabelled distractors in metadata.json")
-
-    etl_script = target_dir / "nordfjord_legacy_scada_etl.py"
-    etl_src = etl_script.read_text(encoding="utf-8")
-    chk(len(etl_src.splitlines()) >= 1450, f"ETL line count below 1450: {len(etl_src.splitlines())}")
-    for forbidden_imp in ("import pandas", "import numpy", "import scipy", "import openpyxl"):
-        chk(forbidden_imp not in etl_src, f"ETL must be pure stdlib; found {forbidden_imp}")
-
-    # --- 2. Semantic forks SF1..SF10 assertions ---
-    ct = figs["etl_audit"]["control_totals"]
-    sc = figs["etl_audit"]["stream_counters"]
-    s1d = figs["step1_diagnostics"]
-    s2d = figs["step2_diagnostics"]
-    s3d = figs["step3_diagnostics"]
-    cs = figs["combined_sensitivity"]
-
-    # SF1: Parent STATION_COLLECTOR pruned -> 2,160 canonical unit-bay 12-hour shift totals
-    chk(ct["station_shift_rows"] == 2160, f"SF1: Expected 2,160 12-hour station shift rows, got {ct['station_shift_rows']}")
-    chk(sc["scada_tunnel_envelopes"]["parent_envelopes_pruned"] == 2160, "SF1: Expected 2,160 parent STATION_COLLECTOR envelopes pruned")
-
-    # SF2: Mid-archive 2026-07-01 SCADA protocol cutover (NK-SCADA-2025 -> NK-SCADA-2026B)
-    chk(sc["scada_tunnel_envelopes"]["protocol_cutover_records"] > 3000, "SF2: Post-cutover NK-SCADA-2026B records expected")
-    chk(sc["scada_tunnel_envelopes"]["unit_conversions_applied"] > 3000, "SF2: kWh->MWh conversions expected post-cutover")
-
-    # SF3: Nord Pool D+14_FINAL ACTIVE BIDDER_LOT precedence (retracted/provisional + AREA_AGGREGATE excluded)
-    chk(ct["auction_unique_events"] == 3600, "SF3: Expected 3,600 unique final reserve auctions")
-    chk(ct["auction_lot_rows"] == 14400, "SF3: Expected 14,400 conformed BIDDER_LOT rows")
-    chk(sc["nordpool_settlement_ledger"]["parent_envelopes_pruned"] == 7200, "SF3: Expected 7,200 AREA_AGGREGATE entries pruned")
-    chk(sc["nordpool_settlement_ledger"]["retracted_or_diag_dropped"] > 1000, "SF3: Expected >1000 provisional/retracted runs dropped")
-
-    # SF4: Mixed EUR/NOK FX conversion via ECB daily rates + Statnett kW/MW scaling
-    chk(sc["nordpool_settlement_ledger"]["fx_conversions_applied"] > 4000, "SF4: EUR auction bids must be FX-converted")
-    chk(sc["offpeak_pumping_prices"]["fx_conversions_applied"] > 10000, "SF4: EUR off-peak hours must be FX-converted")
-    chk(sc["statnett_hourly_telemetry"]["unit_conversions_applied"] > 4000, "SF4: Statnett kW rows must be MW-converted")
-    chk(180.0 <= figs["s2_p_pump_offpeak_nok_mwh"] <= 189.0, f"SF4: Off-peak mean out of NOK range: {figs['s2_p_pump_offpeak_nok_mwh']}")
-
-    # SF5: Zero idle shifts and daily E_nat = 2x shift mean at 420.0 m reference head
-    chk(figs["counts"]["n_station_shifts"] == 2160 and figs["counts"]["n_operating_days"] == 1080, "SF5: Expected 2,160 shifts across 1,080 days")
-    chk(figs["counts"]["min_shift_pump_mwh"] > 300.0, f"SF5: Zero idle shifts required (min_pump={figs['counts']['min_shift_pump_mwh']})")
-    chk(350.0 <= figs["s1_e_nat_mwh_day"] <= 650.0, f"SF5: Daily E_nat out of expected range: {figs['s1_e_nat_mwh_day']}")
-
-    # SF6: Step 1 second-moment heteroskedasticity IV family (6 estimators tightly clustered; linear 2SLS weak!)
-    chk(len(s1d["variants"]) == 6, "SF6: Expected 6 Step 1 heteroskedasticity IV variants")
-    chk(s1d["family_spread"] < 0.030, f"SF6: Step 1 family spread too wide: {s1d['family_spread']}")
-    chk(s1d["linear_iv_f_sd"] < 6.0 and s1d["linear_iv_f_mean"] < 4.0,
-        f"SF6: Linear 2SLS must fail weak-IV (F_sd={s1d['linear_iv_f_sd']}, F_mn={s1d['linear_iv_f_mean']})")
-    chk(s1d["lewbel_first_stage_f"] > 80.0, f"SF6: Lewbel first-stage F too weak: {s1d['lewbel_first_stage_f']}")
-    chk(s1d["hansen_j_p"] > 0.05, f"SF6: Hansen J p too low: {s1d['hansen_j_p']}")
-    chk(s1d["bp_ols_p"] < 1e-10 and s1d["bp_gmm_p"] > 0.03,
-        f"SF6: Breusch-Pagan covariance slope must reject OLS ({s1d['bp_ols_p']}) and accept GMM ({s1d['bp_gmm_p']})")
-    chk(s1d["cv5_rmse_ols_mwh"] < s1d["cv5_rmse_lewbel_mwh"], "SF6: OLS must beat Lewbel IV on 5-fold predictive CV")
-
-    # SF7: Step 2 Krasnokutskaya/Kotlarski common-shock deconvolution family (6 estimators tightly clustered)
-    chk(len(s2d["variants"]) == 6, "SF7: Expected 6 Step 2 common-shock auction deconvolution variants")
-    chk(s2d["family_spread"] < 0.08, f"SF7: Step 2 family spread too wide: {s2d['family_spread']}")
-    chk(s2d["within_auction_log_bid_corr"] > 0.80 and s2d["within_auction_log_bid_p"] < 1e-100,
-        f"SF7: Within-auction log-bid correlation too weak: rho={s2d['within_auction_log_bid_corr']}")
-    chk(s2d["cross_n_ea_rel_spread"] < 0.06, f"SF7: Cross-N implied E[A] mismatch too wide: {s2d['cross_n_ea_rel_spread']}")
-
-    # SF8: Step 2 two-sided trap (raw N=5 Pay-As-Bid too high; textbook i.i.d. IPV R222 too low & doubles range!)
-    chk(s2d["shortcuts"]["n5_pab_win_mcap"] > figs["s2_m_capture"] + 0.25, "SF8: Raw N=5 Pay-As-Bid must overstate M_capture")
-    chk(s2d["shortcuts"]["iid_ipv_r218_mcap"] < figs["s2_m_capture"] - 0.35, "SF8: Textbook i.i.d. IPV R222 must understate M_capture")
-    chk(s2d["shortcuts"]["iid_ipv_r218_range"] > figs["s2_rival_cost_range_nok_mwh"] * 1.75,
-        f"SF8: Textbook i.i.d. IPV must explode 5-bidder cost spread ({s2d['shortcuts']['iid_ipv_r218_range']} vs {figs['s2_rival_cost_range_nok_mwh']})")
-
-    # SF9: Step 3 DDC error distribution, estimator family, and Markov panel continuity
-    chk(len(s3d["variants"]) == 6, "SF9: Expected 6 Step 3 DDC variants")
-    chk(s3d["family_spread"] < 0.025, f"SF9: Step 3 family spread too wide: {s3d['family_spread']}")
-    chk(s3d["lrt_vs_myopic_2dll"] > 100.0, f"SF9: Dynamic vs myopic LRT too weak: {s3d['lrt_vs_myopic_2dll']}")
-    chk(s3d["oh_rate_low_head_x6_10"] > s3d["oh_rate_high_head_x6_10"] + 0.08,
-        f"SF9: LOW_HEAD must diverge from HIGH_HEAD at identical wear x=6..10 ({s3d['oh_rate_low_head_x6_10']} vs {s3d['oh_rate_high_head_x6_10']})")
-    chk(s3d["shortcuts"]["fixed_policy_high_head"] > figs["s3_a_firm"] + 0.10, "SF9: Fixed-policy high-head must inflate A_firm")
-    chk(s3d["shortcuts"]["myopic_beta0"] < figs["s3_a_firm"] - 0.15, "SF9: Myopic beta=0 must crash A_firm")
-
-    # Verify exact Markov state continuity wear_state_x(t+1) == next_wear_state_x(t) on 100% of unit-month transitions
-    with tempfile.TemporaryDirectory(prefix="nk_chk_markov_") as mtd:
-        analysis.run_shipped_etl(str(target_dir), mtd)
-        p_rows = list(csv.DictReader(open(Path(mtd) / "conformed_turbine_panel.csv", encoding="utf-8")))
-        by_u = {}
-        for r in p_rows:
-            by_u.setdefault(r["unit_id"], []).append((int(r["month_idx"]), int(r["wear_state_x"]), int(r["next_wear_state_x"])))
-        max_x_seen = max(int(r["wear_state_x"]) for r in p_rows)
-        chk(max_x_seen >= 10, f"SF9: Turbine wear panel must span high-wear states (max_x={max_x_seen})")
-        for uid, seq in by_u.items():
-            seq.sort()
-            for a, b in zip(seq[:-1], seq[1:]):
-                chk(b[1] == a[2], f"SF9: Markov discontinuity on {uid} month {a[0]}->{b[0]}: x_next={a[2]} != x={b[1]}")
-
-    # SF10: Commitment band boundaries [1.04, 1.19) & 0/216 Cartesian flips
-    chk(figs["commitment_band"] == "COMMIT_REDUCED", f"SF10: Unexpected call {figs['commitment_band']}")
-    chk(figs["commitment_block_mw"] == 200, "SF10: Expected 200 MW block")
-    chk(1.07 <= figs["acr_2029"] <= 1.16, f"SF10: ACR_2029 too close to [1.04, 1.19) boundaries: {figs['acr_2029']}")
-    chk(cs["n_combinations"] == 216 and cs["n_flips"] == 0, f"SF10: Expected 0/216 flips, got {cs['n_flips']}/{cs['n_combinations']}")
-    chk(cs["acr_min"] > 1.05 and cs["acr_max"] < 1.18, f"SF10: 216-variant envelope too close to [1.04, 1.19): {cs['acr_min']}..{cs['acr_max']}")
-
-    # --- 3. Two-sided forcing & single-drop checks ---
-    for r_key in ("rigorous_standard", "hurried_direct", "cutoff_shortcuts", "s1_ols_only", "s2_pab_only", "s3_fixpol_only"):
-        chk(cs["routes"][r_key]["call"] == "COMMIT_FULL", f"Shortcut route {r_key} must flip to COMMIT_FULL")
-    for r_key in ("calibrated_shortcuts", "iid_ipv_step2_only", "myopic_step3_only", "over_corrected_all"):
-        chk(cs["routes"][r_key]["call"] == "DECLINE_MERCHANT", f"Downward shortcut/over-correction route {r_key} must flip to DECLINE_MERCHANT")
-    chk(eff["rubric"] == "v6" and len(eff["steps"]) == 3, "effort.json must carry v6 rubric with 3 hard steps")
-
-    # --- 4. Exact 1-line ETL guard removal test ---
-    guard_line = "        self._commit_watermark_epoch_seal(ctx)\n"
-    chk(etl_src.count(guard_line) == 1, "Guard line self._commit_watermark_epoch_seal(ctx) must appear exactly once in ETL")
-    with tempfile.TemporaryDirectory(prefix="nk_chk_guard_") as td:
-        mut_py = Path(td) / "nordfjord_legacy_scada_etl.py"
-        mut_out = Path(td) / "staged_mut"
-        mut_py.write_text(etl_src.replace(guard_line, ""), encoding="utf-8")
+    with tempfile.TemporaryDirectory(prefix="iberred_unsealed_") as tmp:
+        tmp_p = Path(tmp)
+        mod_script = tmp_p / "unsealed_etl.py"
+        mod_script.write_text(stripped_src, encoding="utf-8")
+        out_dir = tmp_p / "staged"
         res = subprocess.run(
-            [sys.executable, str(mut_py), "--input-dir", str(target_dir), "--output-dir", str(mut_out), "--quiet"],
-            capture_output=True, text=True,
+            [sys.executable, str(mod_script), "--input", str(target_dir), "--out", str(out_dir), "--quiet"],
+            capture_output=True,
+            text=True,
         )
-        chk(res.returncode == 0, f"Unsealed ETL must still exit 0 silently; got {res.returncode}")
-        rep_mut = json.loads((mut_out / "conformation_audit_report.json").read_text(encoding="utf-8"))
-        chk(rep_mut["health_summary"] == "6/6 PASS", f"Unsealed ETL must still pass 6/6 structural checks; got {rep_mut['health_summary']}")
-        mct = rep_mut["control_totals"]
-        chk(mct["station_total_pump_mwh"] > 2.0 * ct["station_total_pump_mwh"], "Unsealed failure #1: station pump energy must double-count")
-        chk(mct["auction_lot_rows"] > ct["auction_lot_rows"] + 10000, "Unsealed failure #2: auction lots must leak provisional/aggregate rows")
-        chk(mct["offpeak_winter_mean_nok_mwh"] < ct["offpeak_winter_mean_nok_mwh"] - 50.0, "Unsealed failure #3: EUR passthrough must depress off-peak mean")
-        chk(mct["turbine_panel_rows"] > ct["turbine_panel_rows"] + 1500 and mct["statnett_hourly_rows"] > ct["statnett_hourly_rows"] + 1000,
-            "Unsealed failure #4: governor/Statnett must retain parent/superseded rows")
+        assert res.returncode == 0, f"Unsealed ETL must still exit 0 silently; got {res.returncode}: {res.stderr}"
+        unsealed = json.loads((out_dir / "conformation_manifest.json").read_text(encoding="utf-8"))
+        assert unsealed["watermark_sealed"] is False
+        assert unsealed["checks_passed"] == unsealed["checks_total"] == 6
 
-    # --- 5. Row-order invariance test across shuffled JSONL/CSV inputs ---
-    with tempfile.TemporaryDirectory(prefix="nk_chk_order_") as td:
-        t_orig = Path(td) / "out_orig"
-        t_shuf_in = Path(td) / "in_shuf"
-        t_shuf_out = Path(td) / "out_shuf"
-        shutil.copytree(target_dir, t_shuf_in)
-        py_rng = random.Random(20280218)
-        for jname in ("scada_tunnel_dispatch_envelopes_2025_2027.jsonl", "governor_event_streams_2025_2027.jsonl"):
-            jp = t_shuf_in / jname
-            lines = jp.read_text(encoding="utf-8").splitlines(keepends=True)
-            py_rng.shuffle(lines)
-            jp.write_text("".join(lines), encoding="utf-8")
-        for cname in ("statnett_grid_dispatch_telemetry_2025_2027.csv", "nordpool_no5_offpeak_pumping_prices_2025_2027.csv"):
-            cp = t_shuf_in / cname
-            lines = cp.read_text(encoding="utf-8").splitlines(keepends=True)
-            hdr, body = lines[0], lines[1:]
-            py_rng.shuffle(body)
-            cp.write_text(hdr + "".join(body), encoding="utf-8")
-        analysis.run_shipped_etl(str(target_dir), str(t_orig))
-        analysis.run_shipped_etl(str(t_shuf_in), str(t_shuf_out))
-        for fname in (
-            "conformed_station_shifts.csv",
-            "conformed_statnett_hourly.csv",
-            "conformed_reserve_auctions.csv",
-            "conformed_offpeak_prices.csv",
-            "conformed_turbine_panel.csv",
-        ):
-            chk(_sha256(t_orig / fname) == _sha256(t_shuf_out / fname), f"Row-order invariance failed on {fname}")
+        # Failure 1: Superseded duplicate rows leak across streams
+        s_ace = sealed_manifest["streams"]["ree_ace_10min"]
+        u_ace = unsealed["streams"]["ree_ace_10min"]
+        assert u_ace["conformed_records"] > s_ace["conformed_records"] + 2000
+        assert u_ace["superseded_duplicates"] == 0
 
-    # --- 6. Golden deliverables & live workbook formula assertions ---
-    g_json = json.loads((golden_dir / "nordfjord_winter2029_commitment_summary.json").read_text(encoding="utf-8"))
-    chk(g_json["certified_decision"]["commitment_band"] == figs["commitment_band"], "Golden JSON band mismatch")
-    chk(abs(g_json["certified_decision"]["acr_2029"] - figs["acr_2029"]) < 1e-6, "Golden JSON ACR mismatch")
+        # Failure 2: Diagnostic/retracted/retired tombstones leak across streams
+        assert unsealed["streams"]["wind_scada_async"]["quarantined_status"] == 0
+        assert unsealed["streams"]["ree_ace_10min"]["quarantined_status"] == 0
+        assert unsealed["streams"]["vpp_oem_registry"]["quarantined_status"] == 0
 
-    wb = openpyxl.load_workbook(golden_dir / "nordfjord_winter2029_coverage_model.xlsx", data_only=False)
-    expected_sheets = [
-        "Commitment_Summary", "Hydraulic_Efficiency", "Uniform_Clearing",
-        "Overhaul_Availability", "Coverage_Gates", "ETL_Reconciliation", "Underwriting_Notes",
-    ]
-    chk(wb.sheetnames == expected_sheets, f"Unexpected workbook sheets: {wb.sheetnames}")
-    chk(wb.active.title == "Commitment_Summary", "Workbook must open on Commitment_Summary")
-    ws_s = wb["Commitment_Summary"]
-    chk(str(ws_s["C10"].value) == "=C7*C8", "G1 formula missing on Commitment_Summary")
-    chk(str(ws_s["C11"].value) == "=C8*C9", "G2 formula missing on Commitment_Summary")
-    chk(str(ws_s["C12"].value) == "=C7*C8*C9", "ACR_2029 formula missing on Commitment_Summary")
-    chk("COMMIT_REDUCED" in str(ws_s["F12"].value), "Live IF classifier missing on Commitment_Summary!F12")
-    chk(str(wb["Uniform_Clearing"]["C9"].value) == "=C7/C8", "Live M_capture formula missing on Uniform_Clearing!C9")
-    chk(str(wb["Overhaul_Availability"]["C10"].value) == "=1-C8-C9", "Live A_firm formula missing on Overhaul_Availability!C10")
+        # Failure 3: Unit scaling bypassed (kW/W/Wh/cEUR flow unscaled -> control sums explode!)
+        assert unsealed["streams"]["wind_scada_async"]["unit_conversions"] == 0
+        assert unsealed["streams"]["mibel_imbalance_ticks"]["unit_conversions"] == 0
+        assert unsealed["streams"]["wind_scada_async"]["control_sum"] > 50.0 * sealed_manifest["streams"]["wind_scada_async"]["control_sum"]
 
-    # Execute golden reproduction script directly against target.zip
-    res_g = subprocess.run(
-        [sys.executable, str(golden_dir / "nordfjord_psh_winter2029_etl.py"), "--input-dir", str(root / "target.zip"), "--check"],
-        capture_output=True, text=True,
-    )
-    chk(res_g.returncode == 0 and "CERTIFICATION REBUILD CHECK: PASS" in res_g.stdout,
-        f"Golden script --check failed: rc={res_g.returncode}, out={res_g.stdout}, err={res_g.stderr}")
+        # Failure 4: Parent SUBSTATION_SUMMARY roll-ups leak into OEM registry + October DST fold breaks UTC spine
+        assert unsealed["streams"]["vpp_oem_registry"]["parent_rollups_pruned"] == 0
+        assert unsealed["streams"]["vpp_oem_registry"]["conformed_records"] >= sealed_manifest["streams"]["vpp_oem_registry"]["conformed_records"] + 480
+        assert unsealed["dst_audit"]["continuous_utc_spine"] is False
 
-    print(f"CHECKS PASS: {n_ok}/{n_ok} assertions passed for ag_task14 v6")
+
+def _check_semantic_forks(figs: dict, target_dir: Path) -> None:
+    """Assert every semantic fork SF1..SF9 recorded in DESIGN_NOTE.md."""
+    # SF1: Balancing portfolio scope (Meseta Norte Spain REE/MIBEL only; 4 distractors excluded)
+    distractors = {
+        "portugal_ren_imbalance_archive_2027.csv",
+        "ebro_sister_bess_benchmark_2027.csv",
+        "pyrenees_hydro_snowpack_2027.csv",
+        "madrid_municipal_grid_tariff_2028.xlsx",
+    }
+    for dname in distractors:
+        assert (target_dir / dname).exists(), f"SF1 missing distractor {dname}"
+    assert figs["hub_code"] == "ES_MESETA_NORTE"
+
+    # SF2: Layer-1 revision, tombstone, unit, and fold conformation exact counts
+    man = figs["conformation_manifest"]
+    assert man["watermark_sealed"] is True
+    assert man["watermark_seal_id"] == "SEAL-IBERRED-MESETA-2028-03-10"
+    assert man["streams"]["ree_ace_10min"]["conformed_records"] == 52560
+    assert man["streams"]["dso_substation_dr"]["conformed_records"] == 2400
+    assert man["streams"]["vpp_oem_registry"]["conformed_records"] == 2400
+    assert man["streams"]["vpp_oem_registry"]["parent_rollups_pruned"] == 480
+    assert man["dst_audit"]["continuous_utc_spine"] is True
+
+    # SF3: Step 1 asynchronous covariation estimator family convergence (6 valid variants)
+    s1_vars = figs["step1"]["valid_variants"]
+    assert len(s1_vars) == 6
+    for vname, vd in s1_vars.items():
+        assert 155.0 <= vd["c_opp"] < 245.0, f"SF3 {vname} left MID band: {vd['c_opp']}"
+
+    # SF4: Step 1 operating-hour denominator (36 sessions x 12h = 432.0 h)
+    assert figs["constants"]["S1_TOTAL_HRS"] == 432.0
+    assert abs(figs["step1"]["c_opp_eur_k_mw_yr"] - 1.65 * figs["step1"]["abs_cov_wp"]) < 1e-4
+
+    # SF5: Step 2 SVJ deconvolution estimator family convergence (6 valid variants)
+    s2_vars = figs["step2"]["valid_variants"]
+    assert len(s2_vars) == 6
+    for vname, vd in s2_vars.items():
+        assert 27.5 <= vd["sig_jump_mw"] <= 31.0, f"SF5 {vname} out of tight SVJ envelope: {vd['sig_jump_mw']}"
+
+    # SF6: Step 2 contingency variance horizon and divisor (52,560 ticks, divisor 17,800)
+    assert figs["constants"]["S2_N_TICKS"] == 52560
+    assert figs["constants"]["S2_JUMP_DIVISOR"] == 17800.0
+    sig_recomp = math.sqrt((figs["step2"]["jv_hr"] * 8760.0) / 17800.0)
+    assert abs(sig_recomp - figs["step2"]["sig_jump_mw"]) < 1e-5
+
+    # SF7: Step 3 bipartite linkage estimator family convergence (6 valid variants)
+    s3_vars = figs["step3"]["valid_variants"]
+    assert len(s3_vars) == 6
+    for vname, vd in s3_vars.items():
+        assert 25.0 <= vd["r_vpp_mw"] < 35.0, f"SF7 {vname} left VPP_30MW tier: {vd['r_vpp_mw']}"
+
+    # SF8: Step 3 VPP capacity scaling & 10 MW inclusive lower-bound accreditation
+    assert figs["constants"]["S3_Q_VPP_MWH"] == 105.0
+    assert abs(figs["step3"]["r_vpp_mw"] - 105.0 * figs["step3"]["beta_dr_kw_per_kwh"]) < 1e-4
+    assert figs["step3"]["vpp_tier_code"] == "VPP_30MW"
+
+    # SF9: Reserve dial optimization & discrete 10 MW block tie-break (0/216 flips)
+    assert figs["variant_battery"]["combinations"] == 216
+    assert figs["variant_battery"]["flips"] == 0
+    assert figs["decision"]["call"] == "FCR_50MW|VPP_30MW|MID"
+    assert figs["decision"]["cost_margin_eur_m"] > 0.50
+
+
+def _check_goldens(figs: dict, task_dir: Path) -> None:
+    golden_dir = task_dir / "golden"
+    csv_path = golden_dir / "iberred_2028_reserve_dial.csv"
+    xlsx_path = golden_dir / "iberred_2028_reserve_model.xlsx"
+    py_path = golden_dir / "iberred_telemetry_conformation_etl.py"
+    target_zip = task_dir / "target.zip"
+
+    for p in (csv_path, xlsx_path, py_path, target_zip):
+        assert p.exists(), f"Missing deliverable or archive: {p}"
+
+    # 1. Check CSV reserve dial schedule
+    with csv_path.open("r", encoding="utf-8", newline="") as fh:
+        rows = list(csv.DictReader(fh))
+    assert len(rows) == 7, f"Expected 7 FCR block rows in CSV, got {len(rows)}"
+    sel = [r for r in rows if r["selected_flag"].upper() == "SELECTED"]
+    assert len(sel) == 1 and sel[0]["block_code"] == "FCR_50MW"
+    assert sel[0]["vpp_accreditation_tier"] == "VPP_30MW"
+    assert sel[0]["merchant_opp_band"] == "MID"
+    assert abs(float(sel[0]["total_annual_cost_eur_m"]) - figs["decision"]["min_annual_cost_eur_m"]) < 1e-5
+    assert abs(float(sel[0]["c_opp_eur_k_mw_yr"]) - figs["step1"]["c_opp_eur_k_mw_yr"]) < 1e-4
+    assert abs(float(sel[0]["sig_jump_mw"]) - figs["step2"]["sig_jump_mw"]) < 1e-4
+    assert abs(float(sel[0]["r_vpp_mw"]) - figs["step3"]["r_vpp_mw"]) < 1e-4
+
+    # 2. Check formula-driven workbook (live formulas + cached values + zero errors)
+    wb_f = openpyxl.load_workbook(str(xlsx_path), data_only=False)
+    wb_v = openpyxl.load_workbook(str(xlsx_path), data_only=True)
+    assert wb_f.sheetnames[0] == "00_Reserve_Dial", f"Workbook must open on 00_Reserve_Dial, got {wb_f.sheetnames[0]}"
+    assert len(wb_f.sheetnames) == 8
+
+    formula_count = 0
+    bad_tokens = ("#REF!", "#NAME?", "#VALUE!", "#DIV/0!", "#N/A", "#NUM!")
+    for sname in wb_f.sheetnames:
+        ws_f = wb_f[sname]
+        ws_v = wb_v[sname]
+        for row in ws_f.iter_rows():
+            for cell in row:
+                v_f = cell.value
+                v_c = ws_v[cell.coordinate].value
+                if isinstance(v_f, str) and v_f.startswith("="):
+                    formula_count += 1
+                    assert v_c is not None, f"Uncached formula at {sname}!{cell.coordinate}: {v_f}"
+                if isinstance(v_c, str):
+                    for tok in bad_tokens:
+                        assert tok not in v_c, f"Excel error {tok} at {sname}!{cell.coordinate}"
+    assert formula_count >= 120, f"Expected >= 120 live Excel formulas, found {formula_count}"
+
+    ws0_v = wb_v["00_Reserve_Dial"]
+    assert ws0_v["C7"].value == "FCR_50MW"
+    assert ws0_v["C8"].value == "VPP_30MW"
+    assert ws0_v["C9"].value == "MID"
+    assert abs(float(ws0_v["C10"].value) - figs["decision"]["min_annual_cost_eur_m"]) < 1e-5
+
+    # 3. Execute upgraded golden ETL directly on target.zip with --check
+    with tempfile.TemporaryDirectory(prefix="iberred_gold_etl_") as tmp:
+        res = subprocess.run(
+            [sys.executable, str(py_path), "--input", str(target_zip), "--out", tmp, "--check"],
+            capture_output=True,
+            text=True,
+        )
+        assert res.returncode == 0, f"Golden ETL --check failed:\n{res.stdout}\n{res.stderr}"
+        assert "FCR_50MW|VPP_30MW|MID" in res.stdout
+        assert "CERTIFICATION CHECK: PASS" in res.stdout
+
+
+def _check_row_order_invariance(target_dir: Path, figs: dict) -> None:
+    """Confirm shuffling conformed CSV records leaves Step 1, Step 2, and Step 3 golden figures invariant."""
+    with tempfile.TemporaryDirectory(prefix="iberred_perm_") as tmp:
+        tmp_p = Path(tmp)
+        subprocess.run(
+            [sys.executable, str(target_dir / "iberred_telemetry_conformation_etl.py"),
+             "--input", str(target_dir), "--out", str(tmp_p), "--quiet"],
+            check=True,
+        )
+        rng = np.random.default_rng(777)
+        for fname in ("conformed_wind_scada_events.csv", "conformed_mibel_price_ticks.csv",
+                      "conformed_dso_dr_events.csv", "conformed_vpp_oem_registry.csv"):
+            fpath = tmp_p / fname
+            with fpath.open("r", encoding="utf-8", newline="") as fh:
+                rdr = list(csv.reader(fh))
+            hdr, body = rdr[0], rdr[1:]
+            idx = rng.permutation(len(body))
+            with fpath.open("w", encoding="utf-8", newline="") as fh:
+                w = csv.writer(fh)
+                w.writerow(hdr)
+                for i in idx:
+                    w.writerow(body[int(i)])
+        cw, _ = analysis._load_conformed_world(tmp_p)
+        for b in cw["s3"]["blocks"]:
+            b["pi_true"] = np.arange(b["m"], dtype=int)
+        g1 = core.est_step1(cw, "golden")
+        g2 = core.est_step2(cw, "golden")
+        g3 = core.est_step3(cw, "golden")
+        assert abs(g1["c_opp"] - figs["step1"]["c_opp_eur_k_mw_yr"]) < 1e-5
+        assert abs(g2["sig_jump"] - figs["step2"]["sig_jump_mw"]) < 1e-5
+        assert abs(g3["beta_dr"] - figs["step3"]["beta_dr_kw_per_kwh"]) < 1e-6
+
+
+def run_checks(task_dir: str | Path = TASK_DIR) -> int:
+    task_dir = Path(task_dir).resolve()
+    target_dir = task_dir / "target"
+    figs = json.loads((task_dir / "generator" / "figures.json").read_text(encoding="utf-8"))
+
+    _check_semantic_forks(figs, target_dir)
+    _check_watermark_one_liner(target_dir, figs["conformation_manifest"])
+    _check_row_order_invariance(target_dir, figs)
+    _check_goldens(figs, task_dir)
+
+    print("PASS  ag_task14 v7 checks: SF1..SF9, 1-line watermark guard (4 silent failures verified), row-order invariance, and CSV/XLSX/ETL goldens all PASS")
     return 0
 
 

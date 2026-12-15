@@ -1,251 +1,242 @@
 #!/usr/bin/env python3
 """
-ag_task14 v6 -- Independent End-to-End Bundle Verifier
-Zero shared code imports with core.py, pack.py, analysis.py, or goldens.py.
-Reads ONLY ag_task14/target.zip and ag_task14/golden.zip into scratch temp dirs,
-runs the shipped ETL, independently re-estimates eta_rt (Lewbel 2-step GMM),
-M_capture & cost range (Krasnokutskaya Pairwise-ECF deconvolution), and A_firm
-(Rust Logit NFXP), verifies live Excel formulas and JSON figures, and executes
-the golden Python script directly against target.zip.
+ag_task14 v7 -- Zero-Shared-Import Independent Bundle Verifier
+Opens ag_task14/target.zip from scratch, executes the archive's own ETL into a temporary
+staging directory, independently recomputes Step 1 (Hayashi-Yoshida), Step 2 (Smooth Gaussian-Kernel
+Joint SVJ-EM Posterior), Step 3 (Exact Bipartite-Permutation Lahiri-Larsen Within-FE with
+unsupervised EM linkage noise), and Schedule Sec. 3.1 reserve-dial C(R) without importing any
+generator module, and asserts exact parity with generator/figures.json and golden deliverables.
 """
 
 from __future__ import annotations
 
 import csv
+import itertools
 import json
 import math
+import os
 import subprocess
 import sys
 import tempfile
 import zipfile
-from collections import defaultdict
 from pathlib import Path
+from typing import Dict, List, Tuple
 
 import numpy as np
-import openpyxl
-from scipy import optimize, special, stats
+from scipy import ndimage, optimize
 
-TASK_DIR = Path(__file__).resolve().parents[1]
+GEN_DIR = Path(__file__).resolve().parent
+TASK_DIR = GEN_DIR.parent
 
 
-def _independent_s1(staged: Path) -> tuple[float, float, float]:
-    rows = sorted(
-        csv.DictReader(open(staged / "conformed_station_shifts.csv", encoding="utf-8")),
-        key=lambda r: (r["operating_date"], 0 if r["shift_code"] == "S1_NIGHT" else 1),
+def _indep_hy_cov(tw: np.ndarray, W: np.ndarray, tp: np.ndarray, P: np.ndarray) -> Tuple[float, float]:
+    dw = np.diff(W)
+    dp = np.diff(P)
+    j0 = np.searchsorted(tp[1:], tw[:-1], side="right")
+    j1 = np.searchsorted(tp[:-1], tw[1:], side="left")
+    cs = np.concatenate([[0.0], np.cumsum(dp)])
+    ok = j1 > j0
+    cov = float(np.sum(dw[ok] * (cs[j1[ok]] - cs[j0[ok]])))
+    vw = float(np.sum(dw * dw))
+    return cov, vw
+
+
+def _indep_svj_em(r: np.ndarray) -> Tuple[float, float]:
+    n = len(r)
+    r2 = r * r
+    sig = np.maximum(ndimage.median_filter(np.abs(r), size=109, mode="nearest") / 0.67448975, 1.0)
+    kx = np.arange(-120, 121, dtype=float)
+    kern = np.exp(-0.5 * (kx / 32.0) ** 2)
+    kern /= np.sum(kern)
+    den = np.convolve(np.ones(n, dtype=float), kern, mode="same")
+    p_t = np.full(n, 0.07, dtype=float)
+    m_j, vj = 2.25, 0.06
+    for _ in range(32):
+        u = r / np.maximum(sig, 1.0)
+        v1 = 1.0 + vj
+        l0 = np.log(np.maximum(1.0 - p_t, 1e-8)) - 0.5 * (u * u)
+        lp = np.log(np.maximum(0.5 * p_t, 1e-8)) - 0.5 * math.log(v1) - 0.5 * ((u - m_j) ** 2) / v1
+        lm = np.log(np.maximum(0.5 * p_t, 1e-8)) - 0.5 * math.log(v1) - 0.5 * ((u + m_j) ** 2) / v1
+        mx = np.maximum(l0, np.maximum(lp, lm))
+        w0, wp, wm = np.exp(l0 - mx), np.exp(lp - mx), np.exp(lm - mx)
+        tot = w0 + wp + wm
+        g0, gp, gm = w0 / tot, wp / tot, wm / tot
+        gj = gp + gm
+        m_j = float(np.clip(np.sum(gp * u - gm * u) / max(np.sum(gj), 1e-8), 1.2, 4.5))
+        v1_new = float(np.sum(gp * ((u - m_j) ** 2) + gm * ((u + m_j) ** 2)) / max(np.sum(gj), 1e-8))
+        vj = max(v1_new - 1.0, 0.005)
+        qs = np.quantile(sig, np.linspace(0.0, 1.0, 9))
+        for q in range(8):
+            mk = (sig >= qs[q]) & (sig <= qs[q + 1] + (1e-9 if q == 7 else -1e-9))
+            if np.any(mk):
+                p_t[mk] = float(np.clip(np.mean(gj[mk]), 0.002, 0.40))
+        wd = 1.0 / (1.0 + vj)
+        erd2 = (
+            g0 * r2
+            + gp * ((wd * (r - m_j * sig)) ** 2 + (vj * wd) * (sig * sig))
+            + gm * ((wd * (r + m_j * sig)) ** 2 + (vj * wd) * (sig * sig))
+        )
+        sig = np.sqrt(np.maximum(np.convolve(erd2, kern, mode="same") / den, 1.0))
+    wj = vj / (1.0 + vj)
+    jv_post = float(
+        np.sum(
+            gp * ((m_j * sig + wj * (r - m_j * sig)) ** 2 + wj * (sig * sig))
+            + gm * ((-m_j * sig + wj * (r + m_j * sig)) ** 2 + wj * (sig * sig))
+        )
     )
-    sn = defaultdict(lambda: defaultdict(list))
-    with open(staged / "conformed_statnett_hourly.csv", encoding="utf-8") as fh:
-        for r in csv.DictReader(fh):
-            k = (r["operating_date"], r["shift_code"])
-            sn[k]["p"].append(float(r["precip_bergen_mm"]))
-            sn[k]["f"].append(float(r["hydro_reservoir_fill_pct"]))
-            sn[k]["w"].append(float(r["wind_imbalance_mw"]))
-            sn[k]["r"].append(float(r["intertie_flow_ramp_mw"]))
-            sn[k]["s"].append(float(r["no5_continental_spread_delta_nok"]))
-
-    n = len(rows)
-    Y = np.array([float(r["net_output_mwh"]) for r in rows])
-    D = np.array([float(r["e_pump_mwh"]) for r in rows])
-    is_day = np.array([float(r["is_day_shift"]) for r in rows])
-    H = np.array([float(r["head_m"]) - 420.0 for r in rows])
-    M = np.array([int(r["month"]) - 1 for r in rows], dtype=int)
-    P = np.array([float(np.mean(sn[(r["operating_date"], r["shift_code"])]["p"])) for r in rows])
-    F = np.array([float(np.mean(sn[(r["operating_date"], r["shift_code"])]["f"])) - 60.0 for r in rows])
-    Z_sd = np.column_stack([
-        [float(np.std(sn[(r["operating_date"], r["shift_code"])]["w"], ddof=1)) for r in rows],
-        [float(np.std(sn[(r["operating_date"], r["shift_code"])]["r"], ddof=1)) for r in rows],
-        [float(np.std(sn[(r["operating_date"], r["shift_code"])]["s"], ddof=1)) for r in rows],
-    ])
-    X = np.column_stack([np.ones(n), is_day, H, P, F, np.eye(12)[M][:, 1:]])
-    QX, _ = np.linalg.qr(X)
-    e1 = D - QX @ (QX.T @ D)
-    e2 = Y - QX @ (QX.T @ Y)
-    Z_sq = (Z_sd / np.mean(Z_sd, axis=0, keepdims=True)) ** 2
-    Z_sq_t = Z_sq - QX @ (QX.T @ Z_sq)
-    W = Z_sq_t * e1[:, None]
-    W = W - W.mean(axis=0)
-    e1h = W @ np.linalg.lstsq(W, e1, rcond=None)[0]
-    eta_2sls = float((e1h @ e2) / (e1h @ e1))
-    r1 = e2 - eta_2sls * e1
-    g1 = W * r1[:, None]
-    S_inv = np.linalg.inv((g1.T @ g1) / n)
-    Av = (W.T @ e1) / n
-    Bv = (W.T @ e2) / n
-    eta = float((Av @ S_inv @ Bv) / (Av @ S_inv @ Av))
-    b_nat = np.linalg.lstsq(X, Y - eta * D, rcond=None)[0]
-    X_ref = X.copy()
-    X_ref[:, 2] = 0.0
-    e_nat_day = float(2.0 * np.mean(X_ref @ b_nat))
-    return eta, e_nat_day, 250.0 / eta
+    iv_smooth = float(np.sum(sig * sig))
+    return jv_post, iv_smooth
 
 
-def _independent_s2(staged: Path) -> tuple[float, float, float]:
-    by_auc = defaultdict(list)
-    with open(staged / "conformed_reserve_auctions.csv", encoding="utf-8") as fh:
-        for r in csv.DictReader(fh):
-            by_auc[(int(r["n_competing"]), r["auction_id"])].append(float(r["bid_nok_mwh"]))
-    auctions = {n: np.array([v for (nb, _), v in sorted(by_auc.items()) if nb == n], dtype=float) for n in (3, 4, 5)}
-    p_pump = float(np.mean([
-        float(r["pump_price_nok_mwh"])
-        for r in csv.DictReader(open(staged / "conformed_offpeak_prices.csv", encoding="utf-8"))
-        if int(r["is_winter_offpeak"]) == 1
-    ]))
+def _indep_bipartite_ll(blocks: List[dict]) -> Tuple[float, float]:
+    perms_map = {m: np.array(list(itertools.permutations(range(m))), dtype=int) for m in (4, 5, 6)}
+    dsq_list = [(b["Kd"][:, None, :] - b["Ko"][None, :, :]) ** 2 for b in blocks]
+    sig2 = np.maximum(np.mean(np.vstack([np.var(b["Ko"], axis=0) for b in blocks]), axis=0), 1.0)
+    n_tot = sum(b["m"] for b in blocks)
 
-    u_ecf = np.linspace(0.5, 8.0, 16)
-    emp_ecf = {}
-    for N in (3, 4, 5):
-        lB = np.log(auctions[N])
-        diffs = np.concatenate([lB[:, i] - lB[:, j] for i in range(N) for j in range(i + 1, N)])
-        emp_ecf[N] = np.mean(np.cos(np.outer(u_ecf, diffs)), axis=1)
+    def _post(dsq: np.ndarray, s2: np.ndarray, m: int) -> np.ndarray:
+        perms = perms_map[m]
+        C = -0.5 * np.sum(dsq / s2[None, None, :], axis=2)
+        lw = np.sum(C[np.arange(m)[None, :], perms], axis=1)
+        lw -= np.max(lw)
+        w = np.exp(lw)
+        w /= np.sum(w)
+        P = np.zeros((m, m), dtype=float)
+        for i in range(m):
+            np.add.at(P[i], perms[:, i], w)
+        return P
 
-    def b_map(xg, Sx, N):
-        SN = np.maximum(Sx ** (N - 1), 1e-300)
-        dx = np.diff(xg)
-        tail = np.zeros_like(xg)
-        tail[:-1] = np.cumsum((0.5 * (SN[:-1] + SN[1:]) * dx)[::-1])[::-1]
-        return xg + tail / SN
+    for _ in range(80):
+        acc = np.zeros(3, dtype=float)
+        for b, dsq in zip(blocks, dsq_list):
+            P = _post(dsq, sig2, b["m"])
+            acc += np.sum(P[:, :, None] * dsq, axis=(0, 1))
+        s2_new = np.maximum(acc / n_tot, 0.05)
+        if float(np.max(np.abs(s2_new - sig2) / np.maximum(sig2, 0.1))) < 1e-5:
+            sig2 = s2_new
+            break
+        sig2 = s2_new
 
-    def obj(lsx):
-        sx = math.exp(lsx)
-        xg = np.exp(np.linspace(-4.5 * sx, 4.5 * sx, 1000))
-        fx = stats.lognorm.pdf(xg, s=sx)
-        Sx = stats.norm.sf(np.log(xg) / sx)
-        err = 0.0
-        for N in (3, 4, 5):
-            lbm = np.log(b_map(xg, Sx, N))
-            cu = np.trapezoid(np.cos(np.outer(u_ecf, lbm)) * fx[None, :], xg, axis=1)
-            su = np.trapezoid(np.sin(np.outer(u_ecf, lbm)) * fx[None, :], xg, axis=1)
-            err += float(np.mean((cu ** 2 + su ** 2 - emp_ecf[N]) ** 2))
-        return err
-
-    sx_hat = math.exp(float(optimize.minimize_scalar(obj, bounds=(math.log(0.08), math.log(0.55)), method="bounded").x))
-    xg = np.exp(np.linspace(-4.5 * sx_hat, 4.5 * sx_hat, 2000))
-    fx = stats.lognorm.pdf(xg, s=sx_hat)
-    Sx = stats.norm.sf(np.log(xg) / sx_hat)
-    ea = float(np.mean([float(np.mean(auctions[N])) / float(np.trapezoid(b_map(xg, Sx, N) * fx, xg)) for N in (3, 4, 5)]))
-    ec15 = float(ea * np.trapezoid(xg * 5.0 * (Sx ** 4) * fx, xg))
-    erng = float(ea * np.trapezoid(xg * 5.0 * ((1.0 - Sx) ** 4 - Sx ** 4) * fx, xg))
-    return ec15 / p_pump, ec15, erng
+    num, den = 0.0, 0.0
+    p_max_all = []
+    for b, dsq in zip(blocks, dsq_list):
+        m = b["m"]
+        P = _post(dsq, sig2, m)
+        xt = P @ b["Xo"]
+        xd = xt - np.mean(xt)
+        yd = b["Yd"] - np.mean(b["Yd"])
+        num += float(xd @ yd)
+        den += float(xd @ xd)
+        D_mat = np.sum(dsq / sig2[None, None, :], axis=2)
+        ri, ci = optimize.linear_sum_assignment(D_mat)
+        p_max_all.append(P[ri, ci])
+    beta_dr = num / den
+    hung_mm = float(1.0 - np.mean(np.concatenate(p_max_all)))
+    return beta_dr, hung_mm
 
 
-def _independent_s3(staged: Path) -> tuple[float, float, float]:
-    rows = list(csv.DictReader(open(staged / "conformed_turbine_panel.csv", encoding="utf-8")))
-    cls = np.array([int(r["class_idx"]) for r in rows])
-    x = np.array([int(r["wear_state_x"]) for r in rows])
-    d = np.array([int(r["overhaul_decision_d"]) for r in rows], dtype=float)
-    xn = np.array([int(r["next_wear_state_x"]) for r in rows])
+def verify_bundle(task_dir: str | Path = TASK_DIR) -> int:
+    task_dir = Path(task_dir).resolve()
+    tz = task_dir / "target.zip"
+    figs = json.loads((task_dir / "generator" / "figures.json").read_text(encoding="utf-8"))
+    assert tz.exists(), f"Missing {tz}"
 
-    def _P(probs):
-        M = np.zeros((20, 20))
-        for i in range(20):
-            for k, p in enumerate(probs):
-                M[i, min(19, i + k)] += p
-        return M
-
-    Ps = []
-    for ci in (0, 1):
-        m = (cls == ci) & (d == 0) & (x <= 17)
-        cnt = np.bincount(np.clip(xn[m] - x[m], 0, 2), minlength=3).astype(float)
-        Ps.append(_P(cnt / cnt.sum()))
-    Pw = _P((0.10, 0.35, 0.35, 0.20))
-
-    def _bell(th, rc, P, lam):
-        xa = np.arange(20, dtype=float)
-        u0, u1 = -lam * th * xa, np.full(20, -rc)
-        ev = np.zeros(20)
-        for _ in range(1200):
-            v0, v1 = u0 + 0.96 * (P @ ev), u1 + 0.96 * (P[0] @ ev)
-            mx = np.maximum(v0, v1)
-            ev2 = mx + np.log(np.exp(v0 - mx) + np.exp(v1 - mx))
-            if np.max(np.abs(ev2 - ev)) < 1e-12:
-                ev = ev2
-                break
-            ev = ev2
-        return special.expit((u1 + 0.96 * (P[0] @ ev)) - (u0 + 0.96 * (P @ ev)))
-
-    x0, d0 = x[cls == 0], d[cls == 0]
-    x1, d1 = x[cls == 1], d[cls == 1]
-
-    def nll(w):
-        th, rc = math.exp(float(w[0])), math.exp(float(w[1]))
-        q0 = np.clip(_bell(th, rc, Ps[0], 1.0)[x0], 1e-12, 1.0 - 1e-12)
-        q1 = np.clip(_bell(th, rc, Ps[1], 1.0)[x1], 1e-12, 1.0 - 1e-12)
-        return float(-np.sum(d0 * np.log(q0) + (1 - d0) * np.log(1 - q0)) - np.sum(d1 * np.log(q1) + (1 - d1) * np.log(1 - q1)))
-
-    res = optimize.minimize(nll, [math.log(0.30), math.log(10.0)], method="Nelder-Mead", options={"xatol": 1e-6, "fatol": 1e-6})
-    pw = _bell(math.exp(float(res.x[0])), math.exp(float(res.x[1])), Pw, 5.4)
-    T = (1.0 - pw)[:, None] * Pw + pw[:, None] * Pw[0][None, :]
-    A = T.T - np.eye(20)
-    A[-1, :] = 1.0
-    rhs = np.zeros(20)
-    rhs[-1] = 1.0
-    pi = np.linalg.solve(A, rhs)
-    pi = np.maximum(pi, 0.0)
-    pi /= pi.sum()
-    xa = np.arange(20, dtype=float)
-    oh = float(np.sum(pi * pw))
-    fu = float(np.sum(pi * (1.0 - pw) * (0.004 + 0.003 * xa)))
-    return 1.0 - (0.76 * oh + fu), oh, float(np.sum(pi * xa))
-
-
-def verify_bundle(task_dir: str | None = None) -> int:
-    root = Path(task_dir) if task_dir else TASK_DIR
-    tz = root / "target.zip"
-    gz = root / "golden.zip"
-    assert tz.is_file() and gz.is_file(), "target.zip and golden.zip must exist"
-
-    with tempfile.TemporaryDirectory(prefix="nk_verify_") as td:
-        t_dir = Path(td) / "raw"
-        g_dir = Path(td) / "gold"
-        s_dir = Path(td) / "staged"
-        with zipfile.ZipFile(tz) as zf:
-            zf.extractall(t_dir)
-        with zipfile.ZipFile(gz) as zf:
-            zf.extractall(g_dir)
-
-        # 1. Execute shipped ETL from target.zip
+    with tempfile.TemporaryDirectory(prefix="iberred_indep_verify_") as tmp:
+        tmp_p = Path(tmp)
+        ext_dir = tmp_p / "extracted"
+        stg_dir = tmp_p / "staged"
+        with zipfile.ZipFile(tz, "r") as zf:
+            zf.extractall(ext_dir)
+        etl = ext_dir / "iberred_telemetry_conformation_etl.py"
+        assert etl.exists()
         subprocess.run(
-            [sys.executable, str(t_dir / "nordfjord_legacy_scada_etl.py"), "--input-dir", str(t_dir), "--output-dir", str(s_dir), "--quiet"],
+            [sys.executable, str(etl), "--input", str(ext_dir), "--out", str(stg_dir), "--quiet"],
             check=True,
         )
-        rep = json.loads((s_dir / "conformation_audit_report.json").read_text(encoding="utf-8"))
-        assert rep["health_summary"] == "6/6 PASS", rep["health_summary"]
 
-        # 2. Independent recomputation of all three stages
-        eta, e_nat, p_req = _independent_s1(s_dir)
-        m_cap, ec15, erng = _independent_s2(s_dir)
-        a_firm, oh_r, mx = _independent_s3(s_dir)
-        g1, g2, acr = eta * m_cap, m_cap * a_firm, eta * m_cap * a_firm
-        band = "COMMIT_FULL" if acr >= 1.19 else ("COMMIT_REDUCED" if acr >= 1.04 else "DECLINE_MERCHANT")
+        # Step 1 independent recomputation
+        w_s: Dict[int, List[Tuple[float, float]]] = {}
+        p_s: Dict[int, List[Tuple[float, float]]] = {}
+        with (stg_dir / "conformed_wind_scada_events.csv").open("r", encoding="utf-8", newline="") as fh:
+            for r in csv.DictReader(fh):
+                w_s.setdefault(int(r["session_id"]), []).append((float(r["t_rel_hr"]), float(r["wind_mw"])))
+        with (stg_dir / "conformed_mibel_price_ticks.csv").open("r", encoding="utf-8", newline="") as fh:
+            for r in csv.DictReader(fh):
+                p_s.setdefault(int(r["session_id"]), []).append((float(r["t_rel_hr"]), float(r["price_eur_mwh"])))
+        hy_c, hy_vw = 0.0, 0.0
+        for sid in sorted(w_s):
+            ws = sorted(w_s[sid], key=lambda x: x[0])
+            ps = sorted(p_s[sid], key=lambda x: x[0])
+            c, vw = _indep_hy_cov(
+                np.array([x[0] for x in ws]), np.array([x[1] for x in ws]),
+                np.array([x[0] for x in ps]), np.array([x[1] for x in ps]),
+            )
+            hy_c += c
+            hy_vw += vw
+        cov_wp = hy_c / 432.0
+        var_w = hy_vw / 432.0
+        c_opp = 1.65 * (-cov_wp)
+        beta_imb = (-cov_wp) / var_w
 
-        # 3. Verify against golden JSON inside golden.zip
-        gj = json.loads((g_dir / "nordfjord_winter2029_commitment_summary.json").read_text(encoding="utf-8"))
-        assert gj["certified_decision"]["commitment_band"] == band, (gj["certified_decision"]["commitment_band"], band)
-        assert abs(gj["certified_decision"]["acr_2029"] - acr) < 1e-4, (gj["certified_decision"]["acr_2029"], acr)
-        assert abs(gj["certified_decision"]["g1_energy_spread_cov"] - g1) < 1e-4
-        assert abs(gj["certified_decision"]["g2_firm_capture_yield"] - g2) < 1e-4
-        assert abs(gj["stage_1_hydraulic_efficiency"]["eta_rt"] - eta) < 1e-4
-        assert abs(gj["stage_2_uniform_clearing"]["m_capture"] - m_cap) < 1e-4
-        assert abs(gj["stage_2_uniform_clearing"]["expected_five_bidder_cost_spread_nok_mwh"] - erng) < 1e-1
-        assert abs(gj["stage_3_overhaul_availability"]["a_firm_winter_2029"] - a_firm) < 1e-4
+        # Step 2 independent recomputation
+        with (stg_dir / "conformed_ree_ace_10min.csv").open("r", encoding="utf-8", newline="") as fh:
+            r_ace = np.array([float(r["ace_delta_mw"]) for r in csv.DictReader(fh)], dtype=float)
+        assert len(r_ace) == 52560
+        jv_ann, iv_ann = _indep_svj_em(r_ace)
+        jv_hr = jv_ann / 8760.0
+        iv_hr = iv_ann / 8760.0
+        sig_jump = math.sqrt(jv_ann / 17800.0)
 
-        # 4. Verify Excel workbook formula cells inside golden.zip
-        wb = openpyxl.load_workbook(g_dir / "nordfjord_winter2029_coverage_model.xlsx", data_only=False)
-        assert abs(float(wb["Hydraulic_Efficiency"]["C7"].value) - eta) < 1e-4
-        assert abs(float(wb["Uniform_Clearing"]["C7"].value) - ec15) < 1e-2
-        assert abs(float(wb["Uniform_Clearing"]["C10"].value) - erng) < 1e-1
-        assert abs(float(wb["Overhaul_Availability"]["C7"].value) - oh_r) < 1e-4
+        # Step 3 independent recomputation
+        d_b: Dict[int, List[dict]] = {}
+        o_b: Dict[int, List[dict]] = {}
+        with (stg_dir / "conformed_dso_dr_events.csv").open("r", encoding="utf-8", newline="") as fh:
+            for r in csv.DictReader(fh):
+                d_b.setdefault(int(r["block_id"]), []).append(r)
+        with (stg_dir / "conformed_vpp_oem_registry.csv").open("r", encoding="utf-8", newline="") as fh:
+            for r in csv.DictReader(fh):
+                o_b.setdefault(int(r["block_id"]), []).append(r)
+        blocks = []
+        for bid in sorted(d_b):
+            ds = sorted(d_b[bid], key=lambda x: x["dso_anon_token"])
+            os_ = sorted(o_b[bid], key=lambda x: x["oem_unit_token"])
+            blocks.append({
+                "m": len(ds),
+                "Yd": np.array([float(x["peak_shave_kw"]) for x in ds]),
+                "Xo": np.array([float(x["battery_kwh"]) for x in os_]),
+                "Kd": np.array([[float(x["dso_annual_billed_mwh"]), float(x["dso_winter_peak_kw"]), float(x["dso_summer_base_kw"])] for x in ds]),
+                "Ko": np.array([[float(x["oem_annual_billed_mwh"]), float(x["oem_winter_peak_kw"]), float(x["oem_summer_base_kw"])] for x in os_]),
+            })
+        beta_dr, hung_mm = _indep_bipartite_ll(blocks)
+        r_vpp = 105.0 * beta_dr
 
-        # 5. Execute golden Python script directly against target.zip
-        res = subprocess.run(
-            [sys.executable, str(g_dir / "nordfjord_psh_winter2029_etl.py"), "--input-dir", str(tz), "--check"],
-            capture_output=True, text=True, check=True,
-        )
-        assert "CERTIFICATION REBUILD CHECK: PASS" in res.stdout
+        # Sec. 3.1 reserve cost curve
+        def cost(r_mw: float) -> float:
+            rb = max(0.0, r_mw - r_vpp)
+            return (c_opp * rb + 0.5 * 6.20 * (rb ** 2) + 4.00 * 400.0 * sig_jump * math.exp(-r_mw / sig_jump)) / 1000.0
+
+        costs = {r_mw: cost(float(r_mw)) for r_mw in (20, 30, 40, 50, 60, 70, 80)}
+        best_r = min(costs, key=lambda r_mw: (costs[r_mw], r_mw))
+        vpp_tier = f"VPP_{int(10 * round(r_vpp / 10.0))}MW"
+        opp_band = "LOW" if c_opp < 155.0 else ("HIGH" if c_opp >= 245.0 else "MID")
+        call = f"FCR_{best_r}MW|{vpp_tier}|{opp_band}"
+
+        # Assert exact parity with generator/figures.json
+        assert abs(abs(cov_wp) - figs["step1"]["abs_cov_wp"]) < 1e-5
+        assert abs(beta_imb - figs["step1"]["beta_imb"]) < 1e-5
+        assert abs(c_opp - figs["step1"]["c_opp_eur_k_mw_yr"]) < 1e-4
+        assert abs(jv_hr - figs["step2"]["jv_hr"]) < 1e-4
+        assert abs(iv_hr - figs["step2"]["iv_hr"]) < 1e-4
+        assert abs(sig_jump - figs["step2"]["sig_jump_mw"]) < 1e-5
+        assert abs(beta_dr - figs["step3"]["beta_dr_kw_per_kwh"]) < 1e-6
+        assert abs(r_vpp - figs["step3"]["r_vpp_mw"]) < 1e-5
+        assert abs(hung_mm - figs["step3"]["hung_mismatch_rate"]) < 1e-6
+        assert abs(costs[best_r] - figs["decision"]["min_annual_cost_eur_m"]) < 1e-5
+        assert call == figs["decision"]["call"] == "FCR_50MW|VPP_30MW|MID"
 
     print(
-        f"INDEPENDENT VERIFY PASS: band={band} | ACR={acr:.4f} (G1={g1:.4f}, G2={g2:.4f}) | "
-        f"eta={eta:.4f} M={m_cap:.4f} Rng={erng:.2f} A={a_firm:.4f}"
+        f"PASS  ag_task14 v7 independent verify: {call} | c_opp={c_opp:.4f} | "
+        f"sig_jump={sig_jump:.4f} MW | R_vpp={r_vpp:.4f} MW | C(50)={costs[best_r]:.6f} EUR M/yr"
     )
     return 0
 

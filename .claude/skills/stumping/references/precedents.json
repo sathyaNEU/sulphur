@@ -3440,6 +3440,30 @@
       "move": "first platform victory for zero-hint simultaneous non-Gaussian cumulant/PML identification (simultaneous_non_gaussian_cumulant_identification): on a cleanly conformed 240-feeder x 60-month 11 kV outage/transfer-load panel with high within-R2 (0.656/0.617), zero lag autocorrelation, flat regressor SVD, and zero external instrument, Response 1 fitted textbook two-way fixed-effects PanelOLS, explicitly rejected dynamic and per-feeder specifications, never checked 4th-order residual-regressor cross-cumulants or non-Gaussian simultaneous PML/FastICA, and fell into the exact -75% reverse-feedback bias (13.62/8.81 MWh/yr, BCR 0.449 DEFER vs golden 49.02/40.25, BCR 1.785 BASE), missing both Step 1 and the portfolio capital recommendation",
       "source": "task22/runs/arch18_run1.md (arch 18 platform response 1, saved 2026-12-14)",
       "quote": "Per class, two-way within estimator (240 feeders x 60 months; absorb feeder and FY-month effects), outage MWh/month on transfer MW and NIWA wind severity; coefficients solved by 2x2 normal equations and cross-checked with linearmodels.PanelOLS... Base BCR 0.448620002868, tier Defer, 0 tranches"
+    },
+    {
+      "id": "R229",
+      "kind": "reflex",
+      "class": "causal-reasoning",
+      "move": "bypassing Lewbel/Rigobon heteroskedasticity-based second-moment IV entirely by brute-force screening pairwise hourly cross-products in a joined telemetry CSV until finding Z_s = min_h(wind_imbalance * spread_delta) with finite-sample linear first-stage F = 21.61 and cross-checking with paired-day S2-S1 differencing (0.7596), hitting eta_rt = 0.7498 (golden 0.7487), E_nat = 467.9 (golden 475.3), and gross pumping 333.4 GWh (golden 333.9); warns against multi-column hourly shift telemetry that allows nonlinear cross-product IV screening or within-day shift differencing backdoors",
+      "source": "ag_task14/runs/v6_run1.md (v6 platform response 1, 1h 50m, 264 resources, saved 2026-12-14)",
+      "quote": "Pairwise hourly product screening found the worst signed balancing-cost product Z_s = min_h(wind_imbalance_MW_h x spread_delta_NOK_h) to be the strongest remaining dispatch shifter: product-minimum F was about 21.61... The certified coefficient is 0.749794... Checked Stage 1 by paired-day S2 minus S1 differencing: eta=0.759564."
+    },
+    {
+      "id": "R230",
+      "kind": "reflex",
+      "class": "modeling",
+      "move": "reading prose common-plus-private cost wording in the governing PDF ('reflecting both common daily fuel and grid balancing conditions and individual plant operating efficiencies'), immediately specifying c_it = K_t * theta_it lognormal multiplicative random-effects first-price Pay-As-Bid equilibrium MLE with fixed log-K numerical quadrature and bounded L-BFGS-B across N in {3,4,5}, hitting E[C_(1:5)] = 387.43 NOK/MWh (golden 386.73), spread 289.34 (golden 292.0), and M_capture = 2.1023 (golden 2.0986); retires prose-telegraphed auction_unobserved_heterogeneity_kotlarski_inversion",
+      "source": "ag_task14/runs/v6_run1.md (v6 platform response 1, 1h 50m, 264 resources, saved 2026-12-14)",
+      "quote": "I modeled costs c_it = K_t theta_it, K_t lognormal, theta_it lognormal with median 1... integrated each auction likelihood over a fixed log-K quadrature, then optimized mu, sigma_K and sigma_theta by bounded L-BFGS-B... E[C_(1:5)] = 387.425, spread = 289.340, M_capture = 2.102348."
+    },
+    {
+      "id": "R231",
+      "kind": "reflex",
+      "class": "modeling",
+      "move": "reading prose anti-downtime-weighting wording in the governing PDF ('relative economic weighting established by actual 350-month historical fleet maintenance practice... rather than by scheduled downtime duration alone'), immediately rejecting deterministic physical-downtime DP and writing pooled Rust NFXP logit Bellman MLE over 20 wear states across two cascades at beta=0.96, recovering RC=0.097562, sigma=0.008733, OH_rate=0.367400, mean wear=2.9529, and A_firm=0.714337 (exact match to golden 0.7143); retires prose-telegraphed dynamic_discrete_choice_overhaul_availability",
+      "source": "ag_task14/runs/v6_run1.md (v6 platform response 1, 1h 50m, 264 resources, saved 2026-12-14)",
+      "quote": "Using 0.76 unit-month downtime itself as the overhaul control cost: rejected because ... the schedule explicitly says downtime alone is not the relative weighting. I used a Rust/NFXP logit Bellman model with state x 0..19... A_firm = 0.714337."
     }
   ]
 }

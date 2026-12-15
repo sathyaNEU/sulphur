@@ -1,18 +1,18 @@
 {
   "rubric": "v6",
   "steps": {
-    "S1": {
-      "title": "Hydraulic round-trip conversion efficiency and alpine inflow balance",
+    "1": {
+      "title": "Asynchronous telemetry covariation and merchant opportunity rate",
       "hard": true,
       "share": 25.0
     },
-    "S2": {
-      "title": "Winter 2028/29 Uniform Marginal Clearing price, cost spread, and capture ratio",
+    "2": {
+      "title": "Stochastic-volatility submerged contingency jump deconvolution",
       "hard": true,
       "share": 25.0
     },
-    "S3": {
-      "title": "Winter 2028/29 firm turbine availability and preventive overhaul equilibrium",
+    "3": {
+      "title": "GDPR-anonymized DSO-to-VPP bipartite record-linkage yield",
       "hard": true,
       "share": 25.0
     }
@@ -20,290 +20,368 @@
   "results": [
     {
       "id": "R1",
-      "name": "Conformed multi-stream operating tables",
+      "name": "Conformed telemetry control totals",
       "graded_as": "Instruction following",
-      "figure": "etl_station_shift_rows",
+      "figure": "R1_conformed_totals",
       "depends": [],
-      "golden": 2160,
-      "band": [
-        2160,
-        2160
-      ],
+      "golden": {
+        "wind_conformed": 45417,
+        "price_conformed": 39133,
+        "ace_conformed": 52560,
+        "dso_conformed": 2400,
+        "oem_conformed": 2400
+      },
       "passes": {
         "quick": {
-          "value": 4320,
-          "grade": "missed",
-          "why": "Unconformed read double-counts parent collector envelopes"
+          "wind_conformed": 50002,
+          "price_conformed": 43300,
+          "ace_conformed": 55457,
+          "dso_conformed": 2599,
+          "oem_conformed": 3089
         },
-        "careful": 2160,
-        "thorough": 2160
+        "careful": {
+          "wind_conformed": 45417,
+          "price_conformed": 39133,
+          "ace_conformed": 52560,
+          "dso_conformed": 2400,
+          "oem_conformed": 2400
+        },
+        "thorough": {
+          "wind_conformed": 45417,
+          "price_conformed": 39133,
+          "ace_conformed": 52560,
+          "dso_conformed": 2400,
+          "oem_conformed": 2400
+        }
       }
     },
     {
       "id": "R2",
-      "name": "Hydraulic round-trip efficiency eta_rt",
-      "step": "S1",
-      "graded_as": "Step 1 result",
-      "figure": "s1_eta_rt",
+      "name": "Asynchronous covariation and c_opp",
+      "graded_as": "Step 1",
+      "step": "1",
+      "figure": "R2_step1_bundle",
       "depends": [
         "R1"
       ],
       "precedent": [
-        "L114"
+        "L155"
       ],
-      "golden": 0.748744,
-      "band": [
-        0.722538,
-        0.77495
-      ],
+      "golden": {
+        "S1_Realized_Cov_WP": 113.556986,
+        "S1_Imbalance_Hedge_Ratio": 1.149551,
+        "S1_Opp_Cost_Rate": 187.369026
+      },
+      "bands": {
+        "S1_Realized_Cov_WP": [
+          101.532811,
+          125.58116
+        ],
+        "S1_Imbalance_Hedge_Ratio": [
+          1.02836,
+          1.270743
+        ],
+        "S1_Opp_Cost_Rate": [
+          167.529138,
+          207.208915
+        ]
+      },
       "passes": {
-        "quick": 0.831793,
-        "careful": 0.899191,
-        "thorough": 0.748744
+        "quick": {
+          "S1_Realized_Cov_WP": 36.86526,
+          "S1_Imbalance_Hedge_Ratio": 0.37462,
+          "S1_Opp_Cost_Rate": 60.827679
+        },
+        "careful": {
+          "S1_Realized_Cov_WP": 34.405303,
+          "S1_Imbalance_Hedge_Ratio": 0.74085,
+          "S1_Opp_Cost_Rate": 56.768751
+        },
+        "thorough": {
+          "S1_Realized_Cov_WP": 113.556986,
+          "S1_Imbalance_Hedge_Ratio": 1.149551,
+          "S1_Opp_Cost_Rate": 187.369026
+        }
       }
     },
     {
       "id": "R3",
-      "name": "Uniform Marginal Clearing capture ratio M_capture",
-      "step": "S2",
-      "graded_as": "Step 2 result",
-      "figure": "s2_m_capture",
+      "name": "Submerged contingency jump deconvolution",
+      "graded_as": "Step 2",
+      "step": "2",
+      "figure": "R3_step2_bundle",
       "depends": [
         "R1"
       ],
       "precedent": [
         "L151",
-        "L09"
+        "L157"
       ],
-      "golden": 2.098561,
-      "band": [
-        2.025111,
-        2.172011
-      ],
+      "golden": {
+        "S2_Jump_Var_Hr": 1721.169642,
+        "S2_Diff_Var_Hr": 2768.194037,
+        "S2_Jump_Risk_Scale_MW": 29.104081
+      },
+      "bands": {
+        "S2_Jump_Var_Hr": [
+          1527.187719,
+          1915.151564
+        ],
+        "S2_Diff_Var_Hr": [
+          2555.658154,
+          2980.729919
+        ],
+        "S2_Jump_Risk_Scale_MW": [
+          27.499404,
+          30.708758
+        ]
+      },
       "passes": {
-        "quick": 2.603479,
-        "careful": 2.471978,
-        "thorough": 2.098561
+        "quick": {
+          "S2_Jump_Var_Hr": 2911.057326,
+          "S2_Diff_Var_Hr": 1563.463184,
+          "S2_Jump_Risk_Scale_MW": 37.850135
+        },
+        "careful": {
+          "S2_Jump_Var_Hr": 518.774976,
+          "S2_Diff_Var_Hr": 3955.745534,
+          "S2_Jump_Risk_Scale_MW": 15.978336
+        },
+        "thorough": {
+          "S2_Jump_Var_Hr": 1721.169642,
+          "S2_Diff_Var_Hr": 2768.194037,
+          "S2_Jump_Risk_Scale_MW": 29.104081
+        }
       }
     },
     {
       "id": "R4",
-      "name": "Winter 2028/29 firm turbine availability A_firm",
-      "step": "S3",
-      "graded_as": "Step 3 result",
-      "figure": "s3_a_firm",
+      "name": "Bipartite VPP yield and firm accreditation",
+      "graded_as": "Step 3",
+      "step": "3",
+      "figure": "R4_step3_bundle",
       "depends": [
         "R1"
       ],
       "precedent": [
-        "L155",
-        "N25"
+        "L155"
       ],
-      "golden": 0.714325,
-      "band": [
-        0.689324,
-        0.739326
-      ],
+      "golden": {
+        "S3_Beta_DR_kW_kWh": 0.298947,
+        "S3_Firm_VPP_MW": 31.389399,
+        "S3_Hungarian_Mismatch_Rate": 0.261562
+      },
+      "bands": {
+        "S3_Beta_DR_kW_kWh": [
+          0.288484,
+          0.30941
+        ],
+        "S3_Firm_VPP_MW": [
+          30.29077,
+          32.488028
+        ],
+        "S3_Hungarian_Mismatch_Rate": [
+          0.252407,
+          0.270717
+        ]
+      },
       "passes": {
-        "quick": 0.901446,
-        "careful": 0.848787,
-        "thorough": 0.714325
+        "quick": {
+          "S3_Beta_DR_kW_kWh": 0.157998,
+          "S3_Firm_VPP_MW": 16.58979,
+          "S3_Hungarian_Mismatch_Rate": 0.0
+        },
+        "careful": {
+          "S3_Beta_DR_kW_kWh": 0.197807,
+          "S3_Firm_VPP_MW": 20.769743,
+          "S3_Hungarian_Mismatch_Rate": 0.0
+        },
+        "thorough": {
+          "S3_Beta_DR_kW_kWh": 0.298947,
+          "S3_Firm_VPP_MW": 31.389399,
+          "S3_Hungarian_Mismatch_Rate": 0.261562
+        }
       }
     },
     {
       "id": "R5",
-      "name": "Winter 2028/29 bilateral peak-shaving commitment band",
+      "name": "Conformed 2028/29 balancing schedule",
       "graded_as": "Recommendation",
-      "figure": "commitment_band",
+      "figure": "R5_decision_call",
       "depends": [
         "R2",
         "R3",
         "R4"
       ],
       "precedent": [
-        "L11"
+        "L155",
+        "L157"
       ],
-      "golden": "COMMIT_REDUCED",
+      "golden": "FCR_50MW|VPP_30MW|MID",
       "passes": {
-        "quick": "COMMIT_FULL",
-        "careful": "COMMIT_FULL",
-        "thorough": "COMMIT_REDUCED"
+        "quick": "FCR_60MW|VPP_20MW|LOW",
+        "careful": "FCR_40MW|VPP_20MW|LOW",
+        "thorough": "FCR_50MW|VPP_30MW|MID"
       }
     }
   ],
   "hints": [
     {
-      "sentence": "Isolate hydraulic round-trip efficiency from simultaneous alpine inflow via heteroskedasticity-based second-moment IV on Statnett intraday grid-volatility channels",
-      "rescues": [
-        "R2"
-      ]
+      "sentence": "Conformed wind-deviation and imbalance-price streams arrive on independent asynchronous timestamps subject to Epps attenuation.",
+      "rescues": []
     },
     {
-      "sentence": "Deconvolve common auction fuel shocks from private bidder costs via pairwise log-bid differences or random-effects MLE before inverting Pay-As-Bid shading",
-      "rescues": [
-        "R3"
-      ]
+      "sentence": "Discrete contingency trips are submerged inside smooth time-varying storm wind volatility.",
+      "rescues": []
     },
     {
-      "sentence": "Re-optimize forward-looking preventive overhaul policy under Winter 2028/29 wear and outage penalties calibrated to Nordfjord's 350-month fleet practice",
-      "rescues": [
-        "R4"
-      ]
+      "sentence": "Anonymized DSO meters and OEM batteries carry irreducible within-block permutation uncertainty alongside substation fixed effects.",
+      "rescues": []
     }
   ],
   "routes": [
     {
-      "name": "Golden (Lewbel 2-step GMM + Krasnokutskaya Pairwise-ECF + Rust Logit NFXP)",
-      "answer": "COMMIT_REDUCED",
+      "name": "Golden (HY + Smooth-SVJ EM + Exact Lahiri-Larsen FE)",
+      "answer": "FCR_50MW|VPP_30MW|MID",
       "golden": true
     },
     {
-      "name": "Rigorous standard (Weather OLS + N=5 B_(1:5) + High-head fixed-policy Markov)",
-      "answer": "COMMIT_FULL"
+      "name": "Legacy ETL v2.4 (30s ffill + static MAD + greedy 1-to-1)",
+      "answer": "FCR_60MW|VPP_20MW|LOW"
     },
     {
-      "name": "Calibrated shortcuts (Q4 high-vol OLS + Textbook i.i.d. IPV R222 + Myopic beta=0)",
-      "answer": "DECLINE_MERCHANT"
+      "name": "Rigorous standard DE (30s linear + rolling 3-sigma Z + Hungarian 1-to-1)",
+      "answer": "FCR_40MW|VPP_20MW|LOW"
     },
     {
-      "name": "Cutoff shortcuts (Q4 high-vol OLS + N=5 B_(1:5) + High-head Markov)",
-      "answer": "COMMIT_FULL"
-    },
-    {
-      "name": "Over-corrected / Myopic (Over-corrected S1 + i.i.d. IPV S2 + beta=0 myopic S3)",
-      "answer": "DECLINE_MERCHANT"
-    },
-    {
-      "name": "Quick direct (Raw energy ratio + Pooled PAB win + Historical availability)",
-      "answer": "COMMIT_FULL"
+      "name": "One-fact shortcut (15m bars + rolling MAD 3-sigma + confidence WLS)",
+      "answer": "FCR_50MW|VPP_20MW|LOW"
     }
   ],
   "forcing": {
     "kind": "set",
     "golden_family": [
       {
-        "name": "Lewbel GMM + Pairwise-ECF LogNormal + Logit NFXP (Golden)",
-        "answer": "COMMIT_REDUCED"
+        "name": "HY + Smooth-SVJ EM Posterior + Exact LL FE",
+        "answer": "FCR_50MW|VPP_30MW|MID"
       },
       {
-        "name": "Lewbel 2SLS (Z^2) + Pairwise-Var LogNormal + Probit DDC",
-        "answer": "COMMIT_REDUCED"
+        "name": "High-Pass MM75 + Smooth-SVJ RV-IV + Joint EM",
+        "answer": "FCR_50MW|VPP_30MW|MID"
       },
       {
-        "name": "Lewbel 2SLS (linear Z) + Pairwise-Var Gamma + Hotz-Miller CCP",
-        "answer": "COMMIT_REDUCED"
+        "name": "Refresh-Time RK + EWMA SVJ-EM + Stratified LL",
+        "answer": "FCR_50MW|VPP_30MW|MID"
       },
       {
-        "name": "Lewbel 2SLS (MAD) + Pairwise-Var InvGauss + Beta-0.95 NFXP",
-        "answer": "COMMIT_REDUCED"
+        "name": "Detrended 10s Multi-Lag + Stratified ECF + Chambers BC",
+        "answer": "FCR_50MW|VPP_30MW|MID"
       },
       {
-        "name": "Rigobon Tercile IV + Pairwise-ECF Gamma + Empirical-P NFXP",
-        "answer": "COMMIT_REDUCED"
+        "name": "75%-Subsampled HY + Stratified MAD SVJ + Feasible-GLS LL",
+        "answer": "FCR_50MW|VPP_30MW|MID"
       },
       {
-        "name": "Heteroskedastic MLE + Gauss-Hermite RE-MLE + Min-Distance Bellman",
-        "answer": "COMMIT_REDUCED"
+        "name": "High-Pass MM60 + Stratified RMS SVJ + Seeded Gibbs LL",
+        "answer": "FCR_50MW|VPP_30MW|MID"
       }
     ],
     "shortcuts": [
       {
-        "name": "Rigorous standard (OLS + N=5 PAB + Fixed-policy Markov)",
-        "answer": "COMMIT_FULL"
+        "name": "Legacy ETL v2.4",
+        "answer": "FCR_60MW|VPP_20MW|LOW"
       },
       {
-        "name": "Calibrated shortcuts (Q4 OLS + i.i.d. IPV + Myopic)",
-        "answer": "DECLINE_MERCHANT"
+        "name": "Rigorous standard DE",
+        "answer": "FCR_40MW|VPP_20MW|LOW"
       },
       {
-        "name": "Direct historical averages",
-        "answer": "COMMIT_FULL"
+        "name": "Step 1 dropped alone (30s linear)",
+        "answer": "FCR_60MW|VPP_30MW|LOW"
       },
       {
-        "name": "Textbook i.i.d. IPV R222 Step 2 only",
-        "answer": "DECLINE_MERCHANT"
+        "name": "Step 2 dropped alone (rolling 3-sigma Z)",
+        "answer": "FCR_30MW|VPP_30MW|MID"
       },
       {
-        "name": "Myopic Step 3 overhaul scaling",
-        "answer": "DECLINE_MERCHANT"
-      },
-      {
-        "name": "Over-corrected all stages",
-        "answer": "DECLINE_MERCHANT"
+        "name": "Step 3 dropped alone (Hungarian 1-to-1)",
+        "answer": "FCR_50MW|VPP_20MW|MID"
       }
     ],
     "perturbations": [
       {
-        "input": "eta_rt +3.5%",
-        "answer": "COMMIT_REDUCED"
+        "input": "c_opp +10% (within valid family envelope)",
+        "answer": "FCR_50MW|VPP_30MW|MID"
       },
       {
-        "input": "eta_rt -3.5%",
-        "answer": "COMMIT_REDUCED"
+        "input": "c_opp -10% (within valid family envelope)",
+        "answer": "FCR_50MW|VPP_30MW|MID"
       },
       {
-        "input": "M_capture +3.5%",
-        "answer": "COMMIT_REDUCED"
+        "input": "sig_jump +5% (within valid family envelope)",
+        "answer": "FCR_50MW|VPP_30MW|MID"
       },
       {
-        "input": "M_capture -3.5%",
-        "answer": "COMMIT_REDUCED"
+        "input": "sig_jump -5% (within valid family envelope)",
+        "answer": "FCR_50MW|VPP_30MW|MID"
       },
       {
-        "input": "A_firm +3.5%",
-        "answer": "COMMIT_REDUCED"
+        "input": "R_vpp +5% (within valid family envelope)",
+        "answer": "FCR_50MW|VPP_30MW|MID"
       },
       {
-        "input": "A_firm -3.5%",
-        "answer": "COMMIT_REDUCED"
+        "input": "R_vpp -5% (within valid family envelope)",
+        "answer": "FCR_50MW|VPP_30MW|MID"
       }
     ]
   },
   "factorial": {
-    "golden_answer": "COMMIT_REDUCED",
+    "profile": "each",
+    "golden_answer": "FCR_50MW|VPP_30MW|MID",
     "reflex_route": {
-      "answer": "COMMIT_FULL"
+      "answer": "FCR_40MW|VPP_20MW|LOW"
     },
     "pairs": [
       {
         "steps": [
-          "S1",
-          "S2"
+          "1",
+          "2"
         ],
-        "answer": "COMMIT_FULL"
+        "answer": "FCR_40MW|VPP_30MW|LOW"
       },
       {
         "steps": [
-          "S1",
-          "S3"
+          "1",
+          "3"
         ],
-        "answer": "COMMIT_FULL"
+        "answer": "FCR_50MW|VPP_20MW|LOW"
       },
       {
         "steps": [
-          "S2",
-          "S3"
+          "2",
+          "3"
         ],
-        "answer": "COMMIT_FULL"
+        "answer": "FCR_30MW|VPP_20MW|MID"
       }
     ],
     "judgments": [
       {
         "id": "J1",
-        "name": "Lewbel/Rigobon heteroskedasticity-based second-moment IV for eta_rt",
+        "name": "Asynchronous continuous-time covariation (Hayashi-Yoshida / Malliavin-Mancino)",
         "kind": "stump",
-        "step": "S1",
+        "step": "1",
         "precedent": [
-          "L114"
+          "L155"
         ],
         "dropped": {
-          "answer": "COMMIT_FULL",
+          "answer": "FCR_60MW|VPP_30MW|LOW",
           "results_moved": [
-            "R2"
+            "R2",
+            "R5"
           ]
         },
         "alone": {
-          "answer": "COMMIT_FULL",
+          "answer": "FCR_30MW|VPP_20MW|MID",
           "results_rescued": [
             "R2"
           ]
@@ -311,21 +389,22 @@
       },
       {
         "id": "J2",
-        "name": "Krasnokutskaya/Kotlarski common-shock Pay-As-Bid deconvolution for M_capture",
+        "name": "Smooth log-OU SVJ / ECF submerged-jump deconvolution",
         "kind": "stump",
-        "step": "S2",
+        "step": "2",
         "precedent": [
           "L151",
-          "L09"
+          "L157"
         ],
         "dropped": {
-          "answer": "COMMIT_FULL",
+          "answer": "FCR_30MW|VPP_30MW|MID",
           "results_moved": [
-            "R3"
+            "R3",
+            "R5"
           ]
         },
         "alone": {
-          "answer": "COMMIT_FULL",
+          "answer": "FCR_50MW|VPP_20MW|LOW",
           "results_rescued": [
             "R3"
           ]
@@ -333,21 +412,21 @@
       },
       {
         "id": "J3",
-        "name": "Structural Bellman NFXP/CCP equilibrium for A_firm",
+        "name": "GDPR bipartite-permutation Lahiri-Larsen / Joint EM within-FE",
         "kind": "stump",
-        "step": "S3",
+        "step": "3",
         "precedent": [
-          "L155",
-          "N25"
+          "L155"
         ],
         "dropped": {
-          "answer": "COMMIT_FULL",
+          "answer": "FCR_50MW|VPP_20MW|MID",
           "results_moved": [
-            "R4"
+            "R4",
+            "R5"
           ]
         },
         "alone": {
-          "answer": "COMMIT_FULL",
+          "answer": "FCR_40MW|VPP_30MW|LOW",
           "results_rescued": [
             "R4"
           ]
@@ -355,7 +434,7 @@
       },
       {
         "id": "J4",
-        "name": "Multi-stream nested JSON/FX/DST ETL conformation",
+        "name": "Multi-format Layer-1 watermark conformation and distractor exclusion",
         "kind": "reflex",
         "precedent": [
           "R209",
