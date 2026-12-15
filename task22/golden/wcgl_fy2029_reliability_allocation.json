@@ -21,33 +21,33 @@
       "funding_tier": "BASE TRANCHE",
       "tranches": 1,
       "allocated_capex_nzdm": 8.0,
-      "annual_benefit_nzdm": 2.142,
+      "annual_benefit_nzdm": 2.181,
       "annual_capex_charge_nzdm": 1.2,
-      "base_bcr": 1.785,
-      "bcr_headroom_above_1_25": 0.535,
-      "bcr_margin_below_2_25": 0.465,
+      "base_bcr": 1.818,
+      "bcr_headroom_above_1_25": 0.568,
+      "bcr_margin_below_2_25": 0.432,
       "valid_family_bcr_range": [
-        1.747,
-        1.878
+        1.681,
+        1.89
       ],
       "primary_method": "Student-t simultaneous pseudo-maximum likelihood on weather- and two-way-FE-residualized 11 kV feeder panel"
     },
     {
       "workstream_id": "W2_Substation",
-      "title": "33/11 kV Zone-Substation Thermal Capacity Upgrade",
+      "title": "33/11 kV Transformer-Bay Thermal Reconditioning",
       "funding_tier": "BASE TRANCHE",
       "tranches": 1,
       "allocated_capex_nzdm": 8.0,
-      "annual_benefit_nzdm": 1.758,
+      "annual_benefit_nzdm": 1.953,
       "annual_capex_charge_nzdm": 1.2,
-      "base_bcr": 1.465,
-      "bcr_headroom_above_1_25": 0.215,
-      "bcr_margin_below_2_25": 0.785,
+      "base_bcr": 1.627,
+      "bcr_headroom_above_1_25": 0.377,
+      "bcr_margin_below_2_25": 0.623,
       "valid_family_bcr_range": [
-        1.447,
-        1.624
+        1.604,
+        1.715
       ],
-      "primary_method": "Pesaran-Smith Mean Group dynamic ARDL(1,0) over 96 monthly settled substation periods"
+      "primary_method": "Heckman (1981) joint initial-conditions dynamic random-effects logit MLE across 6,000 transformer bays over 7 NZ financial years"
     },
     {
       "workstream_id": "W3_Automation",
@@ -55,79 +55,80 @@
       "funding_tier": "BASE TRANCHE",
       "tranches": 1,
       "allocated_capex_nzdm": 8.0,
-      "annual_benefit_nzdm": 2.123,
+      "annual_benefit_nzdm": 2.108,
       "annual_capex_charge_nzdm": 1.2,
-      "base_bcr": 1.769,
-      "bcr_headroom_above_1_25": 0.519,
-      "bcr_margin_below_2_25": 0.481,
+      "base_bcr": 1.757,
+      "bcr_headroom_above_1_25": 0.507,
+      "bcr_margin_below_2_25": 0.493,
       "valid_family_bcr_range": [
-        1.697,
-        1.985
+        1.75,
+        1.867
       ],
-      "primary_method": "Heteroskedastic linear-scale Gaussian MLE G-computation with exact unconditional P90 CDF inversion"
+      "primary_method": "Robins (1986) sequential iterated conditional expectations (ICE) G-formula evaluating full two-stage automation (1,1) versus manual switching (0,0)"
     }
   ],
   "subclass_reliability_estimates": {
     "W1_Plains_Avoided_MWh": {
-      "estimate": 49.02,
-      "se": 1.93,
+      "estimate": 49.37,
+      "se": 1.45,
       "band": [
-        46.13,
-        52.82
+        43.33,
+        53.54
       ],
       "unit": "MWh/yr"
     },
     "W1_Coastal_Avoided_MWh": {
-      "estimate": 40.25,
-      "se": 1.47,
+      "estimate": 41.52,
+      "se": 1.27,
       "band": [
-        38.55,
-        42.93
+        38.14,
+        43.56
       ],
       "unit": "MWh/yr"
     },
     "W2_Industrial_Avoided_MWh": {
-      "estimate": 38.58,
-      "se": 4.04,
+      "estimate": 41.71,
+      "se": 2.63,
       "band": [
-        36.82,
-        45.5
+        39.54,
+        45.14
       ],
       "unit": "MWh/yr"
     },
     "W2_Suburban_Avoided_MWh": {
-      "estimate": 34.67,
-      "se": 3.58,
+      "estimate": 39.65,
+      "se": 2.16,
       "band": [
-        33.34,
-        37.91
+        38.5,
+        42.44
       ],
       "unit": "MWh/yr"
     },
-    "W3_Plains_P90_Saved_Min": {
-      "estimate": 12.83,
-      "se": 0.47,
+    "W3_Plains_Saved_Min": {
+      "estimate": 36.72,
+      "se": 0.5,
       "band": [
-        11.53,
-        15.89
+        36.07,
+        39.41
       ],
-      "unit": "P90 minutes saved"
+      "unit": "expected minutes saved"
     },
-    "W3_Foothills_P90_Saved_Min": {
-      "estimate": 12.42,
-      "se": 0.49,
+    "W3_Foothills_Saved_Min": {
+      "estimate": 35.7,
+      "se": 0.46,
       "band": [
-        10.75,
-        13.9
+        34.82,
+        38.76
       ],
-      "unit": "P90 minutes saved"
+      "unit": "expected minutes saved"
     }
   },
   "archive_conformation": {
     "feeder_monthly_rows": 14400,
-    "substation_semimonthly_rows": 46080,
-    "substation_settled_monthly_rows": 23040,
-    "substation_superseded_provisional_rows": 9443,
+    "bay_thermal_trip_rows": 42000,
+    "bay_load_jsonl_raw_lines": 60166,
+    "bay_load_settled_rows": 42000,
+    "bay_load_superseded_provisional_rows": 18166,
     "restoration_tickets_raw": 30800,
     "restoration_tickets_unplanned_active": 28000,
     "restoration_tickets_planned_excluded": 2800,
@@ -140,51 +141,67 @@
   "key_diagnostics": {
     "W1_Feeder": {
       "lr_vs_homoskedastic_exog": [
-        531.7,
-        425.3
+        544.5,
+        503.7
       ],
       "lr_vs_heteroskedastic_exog": [
-        224.8,
-        194.8
+        229.4,
+        246.9
       ],
       "cumulant_norm_golden_vs_twfe": {
         "plains": [
-          0.147,
-          2.273
+          0.118,
+          2.466
         ],
         "coastal": [
-          0.106,
-          1.54
+          0.21,
+          1.775
         ]
       }
     },
     "W2_Substation": {
-      "dynamic_homogeneity_f": [
-        100.8,
-        85.4
+      "lr_wooldridge_vs_naive_re": [
+        1658.2,
+        1488.8
       ],
-      "within_residual_ar1_mg_vs_pooled": {
+      "distant_lag_recurrence_obs_vs_gold_vs_naive_re": {
         "industrial": [
-          -0.017,
-          0.346
+          0.395,
+          0.389,
+          0.146
         ],
         "suburban": [
-          -0.017,
-          0.33
+          0.367,
+          0.365,
+          0.146
         ]
-      }
+      },
+      "honore_kyriazidou_gamma": [
+        1.486,
+        1.319
+      ]
     },
     "W3_Automation": {
-      "counterfactual_cdf_at_p90_golden_vs_cqr_vs_ols": {
+      "collider_confounder_triad_tstats": {
         "plains": [
-          0.9,
-          0.8838,
-          0.9116
+          -59.2,
+          -51.3,
+          234.8
         ],
         "foothills": [
-          0.9,
-          0.885,
-          0.9118
+          -62.0,
+          -51.4,
+          233.5
+        ]
+      },
+      "stage2_propensity_bounds": {
+        "plains": [
+          0.004,
+          0.989
+        ],
+        "foothills": [
+          0.011,
+          0.995
         ]
       }
     }

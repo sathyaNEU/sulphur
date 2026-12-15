@@ -1,28 +1,11 @@
 {
-  "task": "task22",
-  "architecture": 18,
-  "seed": 22181,
+  "architecture": 19,
+  "seed": 22191,
   "call_verdict": "W1:8.0M|W2:8.0M|W3:8.0M|RES:8.0M",
   "call_verdict_list": [
     "W1:8.0M|W2:8.0M|W3:8.0M|RES:8.0M"
   ],
-  "conformation_total_rows": 65440,
-  "R2_step1_pair": {
-    "Plains": 49.02,
-    "Coastal": 40.25
-  },
-  "R3_step2_pair": {
-    "Industrial": 38.58,
-    "Suburban": 34.67
-  },
-  "R4_step3_pair": {
-    "Plains": 12.83,
-    "Foothills": 12.42
-  },
-  "R1": 49.02,
-  "R2": 38.58,
-  "R3": 12.83,
-  "R4": 12.42,
+  "conformation_total_rows": 84400,
   "allocation": {
     "W1_Feeder_NZDM": 8.0,
     "W2_Substation_NZDM": 8.0,
@@ -30,520 +13,588 @@
     "Contingency_Reserve_NZDM": 8.0,
     "Total_Committed_NZDM": 24.0,
     "Budget_Cap_NZDM": 32.0,
-    "Tranche_Size_NZDM": 8.0,
-    "Annual_Capex_Charge_NZDM": 1.2,
     "Tranches_Committed": 3,
     "Max_Tranches": 4,
-    "Tranches_Per_Workstream": {
-      "W1_Feeder": 1,
-      "W2_Substation": 1,
-      "W3_Automation": 1
-    },
-    "Tiers": {
-      "W1_Feeder": "BASE TRANCHE",
-      "W2_Substation": "BASE TRANCHE",
-      "W3_Automation": "BASE TRANCHE"
-    }
-  },
-  "graded": {
-    "W1_Plains_Avoided_MWh": 49.02,
-    "W1_Coastal_Avoided_MWh": 40.25,
-    "W2_Industrial_Avoided_MWh": 38.58,
-    "W2_Suburban_Avoided_MWh": 34.67,
-    "W3_Plains_P90_Saved_Min": 12.83,
-    "W3_Foothills_P90_Saved_Min": 12.42
-  },
-  "graded_exact": {
-    "W1_Plains_Avoided_MWh": 49.01709482870758,
-    "W1_Coastal_Avoided_MWh": 40.24724263778686,
-    "W2_Industrial_Avoided_MWh": 38.57702771788787,
-    "W2_Suburban_Avoided_MWh": 34.67351693726798,
-    "W3_Plains_P90_Saved_Min": 12.830891740539641,
-    "W3_Foothills_P90_Saved_Min": 12.419913706615489
-  },
-  "se": {
-    "W1_Plains_Avoided_MWh": 1.93,
-    "W1_Coastal_Avoided_MWh": 1.47,
-    "W2_Industrial_Avoided_MWh": 4.04,
-    "W2_Suburban_Avoided_MWh": 3.58,
-    "W3_Plains_P90_Saved_Min": 0.47,
-    "W3_Foothills_P90_Saved_Min": 0.49
-  },
-  "bands": {
-    "W1_Plains_Avoided_MWh": [
-      46.13,
-      52.82
-    ],
-    "W1_Coastal_Avoided_MWh": [
-      38.55,
-      42.93
-    ],
-    "W2_Industrial_Avoided_MWh": [
-      36.82,
-      45.5
-    ],
-    "W2_Suburban_Avoided_MWh": [
-      33.34,
-      37.91
-    ],
-    "W3_Plains_P90_Saved_Min": [
-      11.53,
-      15.89
-    ],
-    "W3_Foothills_P90_Saved_Min": [
-      10.75,
-      13.9
-    ]
+    "Annual_Capex_Charge_NZDM": 1.2,
+    "Portfolio_Benefit_NZDM": 6.243,
+    "Portfolio_BCR": 1.734
   },
   "workstreams": {
     "W1_Feeder": {
-      "annual_benefit_nzdm": 2.142,
-      "bcr": 1.785,
-      "bcr_exact": 1.785286749329889,
-      "bcr_family_min": 1.747,
-      "bcr_family_max": 1.878,
-      "bcr_spread": 0.1313,
-      "headroom_floor": 0.535,
-      "headroom_expansion": 0.465,
-      "total_avoided_mwh": 89.26
+      "annual_benefit_nzdm": 2.181,
+      "annual_benefit_exact": 2.181389384917154,
+      "bcr": 1.818,
+      "bcr_exact": 1.8178244874309617,
+      "bcr_family_min": 1.681,
+      "bcr_family_max": 1.89,
+      "headroom_floor": 0.568,
+      "headroom_expansion": 0.432,
+      "tier": "BASE TRANCHE",
+      "tranches": 1,
+      "capex_nzdm": 8.0
     },
     "W2_Substation": {
-      "annual_benefit_nzdm": 1.758,
-      "bcr": 1.465,
-      "bcr_exact": 1.4650108931031174,
-      "bcr_family_min": 1.447,
-      "bcr_family_max": 1.624,
-      "bcr_spread": 0.1766,
-      "headroom_floor": 0.215,
-      "headroom_expansion": 0.785,
-      "total_avoided_mwh": 73.25
+      "annual_benefit_nzdm": 1.953,
+      "annual_benefit_exact": 1.9527360088935428,
+      "bcr": 1.627,
+      "bcr_exact": 1.6272800074112856,
+      "bcr_family_min": 1.604,
+      "bcr_family_max": 1.715,
+      "headroom_floor": 0.377,
+      "headroom_expansion": 0.623,
+      "tier": "BASE TRANCHE",
+      "tranches": 1,
+      "capex_nzdm": 8.0
     },
     "W3_Automation": {
-      "annual_benefit_nzdm": 2.123,
-      "bcr": 1.769,
-      "bcr_exact": 1.7689263080806061,
-      "bcr_family_min": 1.697,
-      "bcr_family_max": 1.985,
-      "bcr_spread": 0.2877,
-      "headroom_floor": 0.519,
-      "headroom_expansion": 0.481
+      "annual_benefit_nzdm": 2.108,
+      "annual_benefit_exact": 2.108392497882856,
+      "bcr": 1.757,
+      "bcr_exact": 1.7569937482357134,
+      "bcr_family_min": 1.75,
+      "bcr_family_max": 1.867,
+      "headroom_floor": 0.507,
+      "headroom_expansion": 0.493,
+      "tier": "BASE TRANCHE",
+      "tranches": 1,
+      "capex_nzdm": 8.0
     }
+  },
+  "graded": {
+    "W1_Plains_Avoided_MWh": 49.37,
+    "W1_Coastal_Avoided_MWh": 41.52,
+    "W2_Industrial_Avoided_MWh": 41.71,
+    "W2_Suburban_Avoided_MWh": 39.65,
+    "W3_Plains_Saved_Min": 36.72,
+    "W3_Foothills_Saved_Min": 35.7
+  },
+  "graded_exact": {
+    "W1_Plains_Avoided_MWh": 49.36881989270794,
+    "W1_Coastal_Avoided_MWh": 41.522404478840144,
+    "W2_Industrial_Avoided_MWh": 41.71424206408968,
+    "W2_Suburban_Avoided_MWh": 39.6497583064746,
+    "W3_Plains_Saved_Min": 36.724012650354325,
+    "W3_Foothills_Saved_Min": 35.70482115853159
+  },
+  "R2_step1_pair": {
+    "Plains": 49.37,
+    "Coastal": 41.52
+  },
+  "R3_step2_pair": {
+    "Industrial": 41.71,
+    "Suburban": 39.65
+  },
+  "R4_step3_pair": {
+    "Plains": 36.72,
+    "Foothills": 35.7
+  },
+  "se": {
+    "W1_Plains_Avoided_MWh": 1.45,
+    "W1_Coastal_Avoided_MWh": 1.27,
+    "W2_Industrial_Avoided_MWh": 2.63,
+    "W2_Suburban_Avoided_MWh": 2.16,
+    "W3_Plains_Saved_Min": 0.5,
+    "W3_Foothills_Saved_Min": 0.46
+  },
+  "bands": {
+    "W1_Plains_Avoided_MWh": [
+      43.33,
+      53.54
+    ],
+    "W1_Coastal_Avoided_MWh": [
+      38.14,
+      43.56
+    ],
+    "W2_Industrial_Avoided_MWh": [
+      39.54,
+      45.14
+    ],
+    "W2_Suburban_Avoided_MWh": [
+      38.5,
+      42.44
+    ],
+    "W3_Plains_Saved_Min": [
+      36.07,
+      39.41
+    ],
+    "W3_Foothills_Saved_Min": [
+      34.82,
+      38.76
+    ]
   },
   "step_details": {
     "step1": {
-      "beta_plains": 0.1792,
-      "beta_coastal": 0.1553,
-      "delta_plains": -1.8657,
-      "delta_coastal": -1.7496,
-      "twfe_plains_mwh": 13.62,
-      "twfe_coastal_mwh": 8.81,
-      "twfe_bcr": 0.449,
-      "pols_bcr": -1.147,
-      "het_plains_mwh": 13.68,
-      "het_coastal_mwh": 9.78,
-      "het_bcr": 0.469,
-      "fd_plains_mwh": 13.09,
-      "fd_coastal_mwh": 8.57,
+      "beta_plains": 0.1804,
+      "beta_coastal": 0.1602,
+      "delta_plains": -1.9395,
+      "delta_coastal": -1.8526,
+      "r2_twfe_plains": 0.75,
+      "r2_twfe_coastal": 0.736,
+      "sv1_sv2_plains": 1.01,
+      "sv1_sv2_coastal": 1.02,
+      "lr_vs_hom_plains": 544.5,
+      "lr_vs_hom_coastal": 503.7,
+      "lr_vs_het_plains": 229.4,
+      "lr_vs_het_coastal": 246.9,
+      "k_gold_plains": 0.118,
+      "k_gold_coastal": 0.21,
+      "k_twfe_plains": 2.466,
+      "k_twfe_coastal": 1.775,
+      "twfe_plains_mwh": 11.77,
+      "twfe_coastal_mwh": 9.68,
+      "twfe_bcr": 0.429,
+      "het_plains_mwh": 12.63,
+      "het_coastal_mwh": 10.59,
+      "het_bcr": 0.465,
+      "fd_plains_mwh": 12.02,
+      "fd_coastal_mwh": 9.6,
       "fd_bcr": 0.433,
-      "trim5_bcr": 0.383,
-      "inv_bcr": 19.993,
-      "r2_twfe_plains": 0.76,
-      "r2_twfe_coastal": 0.735,
-      "sv1_sv2_plains": 1.06,
-      "sv1_sv2_coastal": 1.0,
-      "k_gold_plains": 0.147,
-      "k_gold_coastal": 0.106,
-      "k_twfe_plains": 2.273,
-      "k_twfe_coastal": 1.54,
-      "lr_vs_hom_plains": 531.7,
-      "lr_vs_hom_coastal": 425.3,
-      "lr_vs_het_plains": 224.8,
-      "lr_vs_het_coastal": 194.8,
+      "pols_bcr": -1.292,
+      "inv_bcr": 20.185,
       "variants": [
         {
-          "name": "Student-t Simultaneous PML (golden)",
-          "plains_mwh": 49.02,
-          "coastal_mwh": 40.25,
-          "bcr": 1.785
+          "name": "Student-t Simultaneous PML (Golden)",
+          "plains_mwh": 49.37,
+          "coastal_mwh": 41.52,
+          "bcr": 1.818
         },
         {
           "name": "Laplace Simultaneous PML",
-          "plains_mwh": 47.24,
-          "coastal_mwh": 40.1,
-          "bcr": 1.747
+          "plains_mwh": 51.84,
+          "coastal_mwh": 42.66,
+          "bcr": 1.89
         },
         {
           "name": "Generalized Gaussian PML (p=1.15)",
-          "plains_mwh": 48.13,
-          "coastal_mwh": 39.91,
-          "bcr": 1.761
+          "plains_mwh": 51.23,
+          "coastal_mwh": 42.39,
+          "bcr": 1.872
         },
         {
           "name": "Generalized Gaussian PML (p=1.30)",
-          "plains_mwh": 48.34,
-          "coastal_mwh": 39.96,
-          "bcr": 1.766
+          "plains_mwh": 50.83,
+          "coastal_mwh": 42.27,
+          "bcr": 1.862
         },
         {
           "name": "Hyperbolic-Secant PML",
-          "plains_mwh": 48.88,
-          "coastal_mwh": 40.25,
-          "bcr": 1.783
+          "plains_mwh": 49.44,
+          "coastal_mwh": 41.74,
+          "bcr": 1.824
         },
         {
           "name": "Skew-t Simultaneous PML",
-          "plains_mwh": 49.02,
-          "coastal_mwh": 40.25,
-          "bcr": 1.785
+          "plains_mwh": 49.37,
+          "coastal_mwh": 41.52,
+          "bcr": 1.818
         },
         {
           "name": "2-Step 4th-Order Cumulant GMM",
-          "plains_mwh": 49.55,
-          "coastal_mwh": 39.3,
-          "bcr": 1.777
+          "plains_mwh": 49.8,
+          "coastal_mwh": 39.74,
+          "bcr": 1.791
         },
         {
           "name": "CUE 4th-Order Cumulant GMM",
-          "plains_mwh": 49.44,
-          "coastal_mwh": 39.28,
-          "bcr": 1.774
+          "plains_mwh": 49.78,
+          "coastal_mwh": 39.37,
+          "bcr": 1.783
         },
         {
           "name": "Equal-Weighted Cumulant GMM",
-          "plains_mwh": 50.3,
-          "coastal_mwh": 39.95,
-          "bcr": 1.805
+          "plains_mwh": 50.03,
+          "coastal_mwh": 41.58,
+          "bcr": 1.832
         },
         {
           "name": "FastICA (logcosh)",
-          "plains_mwh": 49.09,
-          "coastal_mwh": 40.14,
-          "bcr": 1.785
+          "plains_mwh": 49.38,
+          "coastal_mwh": 41.55,
+          "bcr": 1.819
         },
         {
           "name": "FastICA (cube/kurtosis)",
-          "plains_mwh": 49.79,
-          "coastal_mwh": 39.57,
-          "bcr": 1.787
+          "plains_mwh": 49.39,
+          "coastal_mwh": 40.78,
+          "bcr": 1.803
         },
         {
           "name": "Global-Month-FE Student-t PML",
-          "plains_mwh": 51.71,
-          "coastal_mwh": 42.2,
-          "bcr": 1.878
+          "plains_mwh": 45.03,
+          "coastal_mwh": 39.04,
+          "bcr": 1.681
         },
         {
           "name": "Huber-Weighted Student-t PML",
-          "plains_mwh": 49.46,
-          "coastal_mwh": 40.52,
-          "bcr": 1.8
+          "plains_mwh": 49.54,
+          "coastal_mwh": 41.9,
+          "bcr": 1.829
         },
         {
           "name": "Extra-Weather Student-t PML",
-          "plains_mwh": 48.96,
-          "coastal_mwh": 40.12,
-          "bcr": 1.782
+          "plains_mwh": 49.19,
+          "coastal_mwh": 41.39,
+          "bcr": 1.811
         },
         {
           "name": "48-Month Subperiod Student-t PML",
-          "plains_mwh": 49.38,
-          "coastal_mwh": 39.9,
-          "bcr": 1.786
+          "plains_mwh": 49.17,
+          "coastal_mwh": 42.04,
+          "bcr": 1.824
         },
         {
           "name": "42-Month Subperiod Student-t PML",
-          "plains_mwh": 49.17,
-          "coastal_mwh": 40.44,
-          "bcr": 1.792
+          "plains_mwh": 48.69,
+          "coastal_mwh": 41.98,
+          "bcr": 1.813
         }
       ]
     },
     "step2": {
-      "lr_ind": 0.2977,
-      "lr_sub": 0.2432,
-      "dyn_twfe_ind_mwh": 24.75,
-      "dyn_twfe_sub_mwh": 24.0,
-      "dyn_twfe_bcr": 0.975,
-      "ardl2_ind_mwh": 26.57,
-      "ardl2_sub_mwh": 26.51,
-      "ardl2_bcr": 1.062,
-      "ardl4_ind_mwh": 23.11,
-      "ardl4_sub_mwh": 22.75,
-      "ardl4_bcr": 0.917,
-      "dl18_ind_mwh": 16.16,
-      "dl18_sub_mwh": 16.41,
-      "dl18_bcr": 0.651,
-      "stat_twfe_ind_mwh": 9.29,
-      "stat_twfe_sub_mwh": 9.96,
-      "stat_twfe_bcr": 0.385,
-      "stat_iwfe_bcr": 0.386,
-      "ab_bcr": 0.647,
-      "cut75_bcr": 0.48,
-      "onefact_ind_mwh": 16.48,
-      "onefact_sub_mwh": 16.24,
-      "onefact_bcr": 0.654,
-      "r2_dyn_ind": 0.868,
-      "r2_dyn_sub": 0.869,
-      "f_hom_ind": 100.8,
-      "f_hom_sub": 85.4,
-      "ar1_dyn_ind": 0.346,
-      "ar1_dyn_sub": 0.33,
-      "ar1_mg_ind": -0.017,
-      "ar1_mg_sub": -0.017,
-      "corr_rho_sdx_ind": -0.046,
-      "corr_rho_sdx_sub": -0.109,
+      "gamma_ind": 1.3485,
+      "gamma_sub": 1.3525,
+      "gamma_wl_ind": 1.3728,
+      "gamma_wl_sub": 1.3676,
+      "gamma_hk_ind": 1.486,
+      "gamma_hk_sub": 1.319,
+      "avoid_rate_ind": 0.0808415543877707,
+      "avoid_rate_sub": 0.0805889396473061,
+      "avoid_trips_ind": 242.52,
+      "avoid_trips_sub": 241.77,
+      "nre_ind_mwh": 80.34,
+      "nre_sub_mwh": 67.51,
+      "nre_bcr": 2.957,
+      "nre_sig_ind": 1.84,
+      "nre_sig_sub": 2.04,
+      "lr_nre_vs_pool_ind": 76.6,
+      "lr_nre_vs_pool_sub": 187.9,
+      "lr_wl_vs_nre_ind": 1658.2,
+      "lr_wl_vs_nre_sub": 1488.8,
+      "p_dl_obs_ind": 0.395,
+      "p_dl_obs_sub": 0.367,
+      "p_dl_gold_ind": 0.389,
+      "p_dl_gold_sub": 0.365,
+      "p_dl_nre_ind": 0.146,
+      "p_dl_nre_sub": 0.146,
+      "pool_ind_mwh": 162.09,
+      "pool_sub_mwh": 153.34,
+      "pool_bcr": 6.309,
+      "onefact_ind_mwh": 119.31,
+      "onefact_sub_mwh": 118.2,
+      "onefact_bcr": 4.75,
+      "ab_ind_mwh": 64.83,
+      "ab_sub_mwh": 56.9,
+      "ab_bcr": 2.435,
+      "twfe_ind_mwh": 7.78,
+      "twfe_sub_mwh": 6.2,
+      "twfe_bcr": 0.28,
+      "buc_ind_mwh": 11.66,
+      "buc_sub_mwh": 10.89,
+      "buc_bcr": 0.451,
+      "buc_g_ind": 0.191,
+      "buc_g_sub": 0.188,
+      "buc_b_ind": 0.693,
+      "buc_b_sub": 0.692,
+      "cut_swp_bcr": 3.115,
+      "dl_err_gold_ind": 0.0066,
+      "dl_err_gold_sub": 0.0018,
+      "dl_err_nre_ind": 0.2492,
+      "dl_err_nre_sub": 0.221,
       "variants": [
         {
-          "name": "Raw Pesaran-Smith MG ARDL(1,0) (golden)",
-          "ind_mwh": 38.58,
-          "sub_mwh": 34.67,
-          "bcr": 1.465
+          "name": "Heckman Joint RE Logit MLE Q=20 (Golden)",
+          "ind_mwh": 41.71,
+          "sub_mwh": 39.65,
+          "bcr": 1.627
         },
         {
-          "name": "Pesaran (2006) CCE-MG ARDL(1,0)",
-          "ind_mwh": 38.26,
-          "sub_mwh": 34.11,
-          "bcr": 1.447
+          "name": "Heckman Joint RE Logit MLE Q=32",
+          "ind_mwh": 41.32,
+          "sub_mwh": 39.16,
+          "bcr": 1.609
         },
         {
-          "name": "Cross-Sectionally Demeaned MG ARDL(1,0)",
-          "ind_mwh": 38.29,
-          "sub_mwh": 34.51,
-          "bcr": 1.456
+          "name": "Heckman Joint RE Logit Marginal Identity",
+          "ind_mwh": 41.69,
+          "sub_mwh": 39.7,
+          "bcr": 1.628
         },
         {
-          "name": "Global-Month-Demeaned MG ARDL(1,0)",
-          "ind_mwh": 38.42,
-          "sub_mwh": 34.84,
-          "bcr": 1.465
+          "name": "Heckman Joint RE Logit FY2025/26 Final Year",
+          "ind_mwh": 40.47,
+          "sub_mwh": 39.74,
+          "bcr": 1.604
         },
         {
-          "name": "Mean Group ARDL(1,1)",
-          "ind_mwh": 38.5,
-          "sub_mwh": 34.73,
-          "bcr": 1.465
+          "name": "Heckman Joint RE Probit MLE",
+          "ind_mwh": 43.18,
+          "sub_mwh": 40.88,
+          "bcr": 1.681
         },
         {
-          "name": "Mean Group ARDL(2,1)",
-          "ind_mwh": 38.47,
-          "sub_mwh": 34.68,
-          "bcr": 1.463
+          "name": "Wooldridge Dynamic RE Logit CMLE Q=20",
+          "ind_mwh": 42.89,
+          "sub_mwh": 40.29,
+          "bcr": 1.664
         },
         {
-          "name": "Mean Group ARDL(2,2)",
-          "ind_mwh": 38.56,
-          "sub_mwh": 34.74,
-          "bcr": 1.466
+          "name": "Wooldridge CMLE Logit Marginal Identity",
+          "ind_mwh": 42.98,
+          "sub_mwh": 40.36,
+          "bcr": 1.667
         },
         {
-          "name": "Half-Panel Jackknife MG ARDL(1,0)",
-          "ind_mwh": 39.07,
-          "sub_mwh": 36.38,
-          "bcr": 1.509
+          "name": "Wooldridge Dynamic RE Logit CMLE Q=32",
+          "ind_mwh": 42.88,
+          "sub_mwh": 40.28,
+          "bcr": 1.663
         },
         {
-          "name": "Per-Unit 1-Lag IV-ARDL MG",
-          "ind_mwh": 44.05,
-          "sub_mwh": 37.15,
-          "bcr": 1.624
+          "name": "Wooldridge Dynamic RE Probit CMLE",
+          "ind_mwh": 44.21,
+          "sub_mwh": 41.53,
+          "bcr": 1.715
         },
         {
-          "name": "Per-Unit 2-Lag IV-ARDL MG",
-          "ind_mwh": 39.0,
-          "sub_mwh": 36.5,
-          "bcr": 1.51
+          "name": "Wooldridge Heteroskedastic-Variance sig(Y0) CMLE",
+          "ind_mwh": 43.36,
+          "sub_mwh": 40.3,
+          "bcr": 1.673
         },
         {
-          "name": "Extra-Weather MG ARDL(1,0)",
-          "ind_mwh": 38.6,
-          "sub_mwh": 34.75,
-          "bcr": 1.467
+          "name": "Rabe-Hesketh-Skrondal Constrained CMLE",
+          "ind_mwh": 42.99,
+          "sub_mwh": 40.36,
+          "bcr": 1.667
         },
         {
-          "name": "Linear-Trend MG ARDL(1,0)",
-          "ind_mwh": 38.57,
-          "sub_mwh": 34.52,
-          "bcr": 1.462
+          "name": "Full-Mundlak Period-Specific CMLE",
+          "ind_mwh": 42.91,
+          "sub_mwh": 40.19,
+          "bcr": 1.662
         },
         {
-          "name": "Lagged-Weather MG ARDL(1,0)",
-          "ind_mwh": 38.5,
-          "sub_mwh": 34.51,
-          "bcr": 1.46
+          "name": "2-Component Gaussian-Mixture RE CMLE",
+          "ind_mwh": 42.27,
+          "sub_mwh": 40.93,
+          "bcr": 1.664
         },
         {
-          "name": "84-Month Subperiod MG ARDL(1,0)",
-          "ind_mwh": 38.64,
-          "sub_mwh": 34.94,
-          "bcr": 1.472
+          "name": "Heckman-Singer K=5 Discrete-Mass MLE",
+          "ind_mwh": 41.21,
+          "sub_mwh": 40.92,
+          "bcr": 1.643
         },
         {
-          "name": "72-Month Subperiod MG ARDL(1,0)",
-          "ind_mwh": 38.62,
-          "sub_mwh": 35.06,
-          "bcr": 1.474
+          "name": "Year-FE + Extra-Weather Wooldridge CMLE",
+          "ind_mwh": 43.0,
+          "sub_mwh": 40.25,
+          "bcr": 1.665
+        },
+        {
+          "name": "T-1 Subperiod Wooldridge CMLE",
+          "ind_mwh": 42.64,
+          "sub_mwh": 41.79,
+          "bcr": 1.688
         }
       ]
     },
     "step3": {
-      "q0_emp_plains": 722.15,
-      "q0_emp_foothills": 686.82,
-      "q0_mod_plains": 720.87,
-      "q0_mod_foothills": 686.66,
-      "q1_mod_plains": 708.04,
-      "q1_mod_foothills": 674.24,
-      "cqr_plains_min": 21.74,
-      "cqr_foothills_min": 19.89,
-      "cqr_bcr": 2.92,
-      "cqr2_plains_min": 21.68,
-      "cqr2_foothills_min": 19.86,
-      "cqr2_bcr": 2.914,
-      "ols_plains_min": 5.9,
-      "ols_foothills_min": 6.09,
-      "ols_bcr": 0.839,
-      "uqr_plains_min": -19.95,
-      "uqr_foothills_min": -15.82,
-      "uqr_bcr": -2.517,
-      "cut5_bcr": 2.849,
-      "onefact_plains_min": 21.07,
-      "onefact_foothills_min": 19.93,
-      "onefact_bcr": 2.873,
-      "f_gold_plains": 0.9,
-      "f_gold_foothills": 0.9,
-      "f_cqr_plains": 0.8838,
-      "f_cqr_foothills": 0.885,
-      "f_ols_plains": 0.9116,
-      "f_ols_foothills": 0.9118,
-      "bp_t_plains": -44.5,
-      "bp_t_foothills": -43.6,
+      "ey00_plains": 234.00075240853798,
+      "ey11_plains": 197.27673975818365,
+      "ey00_foothills": 220.09575810463107,
+      "ey11_foothills": 184.3909369460995,
+      "ey00_plains_r2": 234.0,
+      "ey11_plains_r2": 197.28,
+      "ey00_foothills_r2": 220.1,
+      "ey11_foothills_r2": 184.39,
+      "r2_olsL_plains": 0.91,
+      "r2_olsL_foothills": 0.91,
+      "t_a1_L2_plains": -59.2,
+      "t_a1_L2_foothills": -62.0,
+      "t_L2_a2_plains": -51.3,
+      "t_L2_a2_foothills": -51.4,
+      "t_L2_Y_plains": 234.8,
+      "t_L2_Y_foothills": 233.5,
+      "p2_min_plains": 0.004,
+      "p2_max_plains": 0.989,
+      "p2_min_foothills": 0.011,
+      "p2_max_foothills": 0.995,
+      "ols_L2_plains_min": 7.47,
+      "ols_L2_foothills_min": 7.21,
+      "ols_L2_bcr": 0.356,
+      "ols_qL2_plains_min": 7.47,
+      "ols_qL2_foothills_min": 7.23,
+      "ols_qL2_bcr": 0.357,
+      "qr50_L2_plains_min": 7.86,
+      "qr50_L2_foothills_min": 7.48,
+      "qr50_L2_bcr": 0.372,
+      "ols_noL2_plains_min": 50.11,
+      "ols_noL2_foothills_min": 47.82,
+      "ols_noL2_bcr": 2.376,
+      "ipw_1stage_plains_min": 50.16,
+      "ipw_1stage_foothills_min": 47.97,
+      "ipw_1stage_bcr": 2.381,
+      "raw_plains_min": 60.39,
+      "raw_foothills_min": 56.96,
+      "raw_bcr": 2.848,
+      "onefact_plains_min": 47.83,
+      "onefact_foothills_min": 46.19,
+      "onefact_bcr": 2.281,
+      "fal_gold_plains": 0.0,
+      "fal_gold_foothills": 0.0,
+      "fal_olsL_plains": 2.9312,
+      "fal_olsL_foothills": 2.8486,
+      "fal_noL_plains": 1.8597,
+      "fal_noL_foothills": 1.7697,
       "variants": [
         {
-          "name": "Linear-Scale Gaussian MLE G-Comp (golden)",
-          "plains_min": 12.83,
-          "foothills_min": 12.42,
-          "bcr": 1.769
+          "name": "Sequential ICE Interacted (Golden)",
+          "plains_min": 36.72,
+          "foothills_min": 35.7,
+          "bcr": 1.757
         },
         {
-          "name": "Empirical-Residual G-Comp",
-          "plains_min": 12.64,
-          "foothills_min": 12.63,
-          "bcr": 1.769
+          "name": "Sequential ICE Linear",
+          "plains_min": 36.74,
+          "foothills_min": 35.67,
+          "bcr": 1.757
         },
         {
-          "name": "Empirical-Q0 Hybrid G-Comp",
-          "plains_min": 14.12,
-          "foothills_min": 12.58,
-          "bcr": 1.874
+          "name": "Sequential ICE Quadratic",
+          "plains_min": 36.62,
+          "foothills_min": 35.5,
+          "bcr": 1.75
         },
         {
-          "name": "Exponential-Scale Gaussian MLE G-Comp",
-          "plains_min": 12.84,
-          "foothills_min": 12.31,
+          "name": "Sequential ICE Ridge (alpha=1)",
+          "plains_min": 36.73,
+          "foothills_min": 35.71,
+          "bcr": 1.757
+        },
+        {
+          "name": "Sequential ICE Spline in L2",
+          "plains_min": 36.84,
+          "foothills_min": 35.81,
           "bcr": 1.762
         },
         {
-          "name": "Quadratic-Scale Gaussian MLE G-Comp",
-          "plains_min": 12.79,
-          "foothills_min": 12.36,
-          "bcr": 1.761
+          "name": "Parametric G-Computation Linear",
+          "plains_min": 36.79,
+          "foothills_min": 35.7,
+          "bcr": 1.758
         },
         {
-          "name": "2-Step OLS + Harvey Log-Var G-Comp",
-          "plains_min": 13.93,
-          "foothills_min": 13.37,
-          "bcr": 1.913
-        },
-        {
-          "name": "2-Step OLS + Linear Abs-Res G-Comp",
-          "plains_min": 13.35,
-          "foothills_min": 12.97,
-          "bcr": 1.844
-        },
-        {
-          "name": "CFVM Logit Distribution Regression",
-          "plains_min": 13.48,
-          "foothills_min": 12.78,
-          "bcr": 1.84
-        },
-        {
-          "name": "CFVM Probit Distribution Regression",
-          "plains_min": 13.96,
-          "foothills_min": 13.32,
-          "bcr": 1.912
-        },
-        {
-          "name": "Linear-Scale Student-t MLE G-Comp",
-          "plains_min": 12.86,
-          "foothills_min": 12.46,
-          "bcr": 1.774
-        },
-        {
-          "name": "Machado-Mata 19-Quantile Integration",
-          "plains_min": 12.74,
-          "foothills_min": 12.38,
+          "name": "Parametric G-Computation Quadratic",
+          "plains_min": 36.78,
+          "foothills_min": 35.72,
           "bcr": 1.759
         },
         {
-          "name": "Machado-Mata 39-Quantile Integration",
-          "plains_min": 13.03,
-          "foothills_min": 12.68,
-          "bcr": 1.801
+          "name": "Parametric G-Computation Interacted",
+          "plains_min": 36.78,
+          "foothills_min": 35.69,
+          "bcr": 1.758
         },
         {
-          "name": "Firpo-Fortin-Lemieux Linear RIF-OLS",
-          "plains_min": 15.16,
-          "foothills_min": 13.1,
-          "bcr": 1.985
+          "name": "Robins SNMM G-Estimation Linear",
+          "plains_min": 36.79,
+          "foothills_min": 35.67,
+          "bcr": 1.758
         },
         {
-          "name": "Firpo-Fortin-Lemieux Quadratic RIF-OLS",
-          "plains_min": 13.48,
-          "foothills_min": 11.27,
-          "bcr": 1.74
+          "name": "Robins SNMM G-Estimation Interacted",
+          "plains_min": 36.79,
+          "foothills_min": 35.67,
+          "bcr": 1.758
         },
         {
-          "name": "Extra-Covariate Location-Scale G-Comp",
-          "plains_min": 12.83,
-          "foothills_min": 12.42,
-          "bcr": 1.768
+          "name": "MSM-IPTW Logit Hajek",
+          "plains_min": 36.81,
+          "foothills_min": 36.89,
+          "bcr": 1.787
         },
         {
-          "name": "1%-Trimmed Location-Scale G-Comp",
-          "plains_min": 12.25,
-          "foothills_min": 11.98,
-          "bcr": 1.697
+          "name": "MSM-IPTW Logit Stabilized",
+          "plains_min": 36.81,
+          "foothills_min": 36.89,
+          "bcr": 1.787
+        },
+        {
+          "name": "MSM-IPTW Probit Hajek",
+          "plains_min": 37.57,
+          "foothills_min": 37.5,
+          "bcr": 1.82
+        },
+        {
+          "name": "MSM-IPTW Logit Trimmed 1-99%",
+          "plains_min": 38.85,
+          "foothills_min": 38.11,
+          "bcr": 1.867
+        },
+        {
+          "name": "Sequential DR-AIPW Logit",
+          "plains_min": 36.79,
+          "foothills_min": 35.7,
+          "bcr": 1.758
+        },
+        {
+          "name": "Sequential DR-AIPW Probit",
+          "plains_min": 36.75,
+          "foothills_min": 35.68,
+          "bcr": 1.757
+        },
+        {
+          "name": "Sequential 1-Step TMLE",
+          "plains_min": 36.79,
+          "foothills_min": 35.69,
+          "bcr": 1.758
+        },
+        {
+          "name": "Extra-Covariate Sequential ICE",
+          "plains_min": 36.73,
+          "foothills_min": 35.71,
+          "bcr": 1.757
+        },
+        {
+          "name": "75% Chronological Subperiod ICE",
+          "plains_min": 36.81,
+          "foothills_min": 35.48,
+          "bcr": 1.754
         }
       ]
     }
   },
   "conformation": {
     "feeders": 240,
-    "substations": 240,
+    "transformer_bays": 6000,
     "circuits": 160,
-    "weather_rows": 37440,
+    "weather_rows": 56400,
     "step1_rows": {
       "raw": 14400,
       "legacy": 8640,
       "modern": 5760
     },
-    "step2_semimonthly": {
-      "raw": 46080,
-      "legacy": 34560,
-      "modern": 11520
+    "step2_trips": {
+      "raw": 42000,
+      "legacy": 30000,
+      "modern": 12000
     },
-    "step2_monthly_balanced": 23040,
     "step2_jsonl": {
-      "raw": 32483,
-      "superseded": 9443,
-      "settled": 23040
+      "raw": 60166,
+      "superseded": 18166,
+      "settled": 42000,
+      "legacy_kw": 42956,
+      "modern_mw": 17210
     },
     "step3_tickets": {
       "raw": 30800,
       "unplanned": 28000,
       "planned_excluded": 2800,
-      "legacy_seconds": 13904,
-      "modern_minutes": 14096
-    }
+      "legacy_seconds": 13918,
+      "modern_minutes": 14082
+    },
+    "conformation_total_rows": 84400
   },
   "meta": {
     "budget_cap_nzdm": 32.0,
@@ -558,26 +609,23 @@
     "expansion_share_pct": 55.56,
     "voll_nzd": 24000,
     "voll_nzdm": 0.024,
-    "p90_tariff_plains_nzd": 88000,
-    "p90_tariff_foothills_nzd": 80000,
-    "p90_tariff_plains_k": 88,
-    "p90_tariff_foothills_k": 80,
-    "p90_tariff_plains_nzdm": 0.088,
-    "p90_tariff_foothills_nzdm": 0.08,
+    "s2_mwh_trip_ind": 0.172,
+    "s2_mwh_trip_sub": 0.164,
+    "s3_tariff_plains_nzd": 29800,
+    "s3_tariff_foothills_nzd": 28400,
+    "s3_tariff_plains_nzdm": 0.0298,
+    "s3_tariff_foothills_nzdm": 0.0284,
     "s1_n_class": 120,
     "s1_t_months": 60,
     "s1_dx_plains": 0.19,
     "s1_dx_coastal": 0.18,
-    "s2_n_class": 120,
-    "s2_t_months": 96,
-    "s2_dx_ind": 0.09,
-    "s2_dx_sub": 0.099,
+    "s2_n_class": 3000,
+    "s2_n_total": 6000,
+    "s2_n_fys": 7,
+    "s2_t_trans": 6,
     "s3_n_zone": 14000,
     "s3_n_circuits": 160,
     "s3_n_circuits_zone": 80,
-    "s3_dx": 0.55,
-    "s3_tau": 0.9,
-    "p90_label": 90,
     "months_per_year": 12,
     "legacy_unit_divisor": 1000,
     "seconds_per_minute": 60,
@@ -589,26 +637,25 @@
     "n_slides": 6,
     "n_tabs": 6,
     "n_s1_variants": 16,
-    "n_s2_variants": 15,
-    "n_s3_variants": 16,
-    "n_cartesian": 3840,
+    "n_s2_variants": 16,
+    "n_s3_variants": 19,
+    "n_cartesian": 4864,
     "cart_flips": 0,
+    "fal_gold": 0.206,
+    "fal_rig": 7.361,
     "distractor_gxp_rows": 2190,
     "distractor_hydro_weeks": 313,
     "gg_p1": 1.15,
     "gg_p2": 1.3,
-    "mm_19": 19,
-    "mm_39": 39,
-    "trim_1pct": 1,
+    "gh_q20": 20,
+    "gh_q32": 32,
+    "hs_k5": 5,
     "subperiod_48": 48,
     "subperiod_42": 42,
-    "subperiod_84": 84,
-    "subperiod_72": 72,
-    "dl_lag_18": 18,
-    "ardl_2": 2,
-    "ardl_4": 4,
-    "ardl_1": 1,
-    "ardl_0": 0,
+    "subperiod_75_pct": 75,
+    "trim_1": 1,
+    "trim_99": 99,
+    "qr_50": 0.5,
     "step_pts": 25.0,
     "rec_pts": 15.0,
     "if_pts": 10.0,
@@ -619,21 +666,28 @@
     "four": 4,
     "five": 5,
     "six": 6,
+    "seven": 7,
     "dpp4_num": 4,
     "fy29_num": 2029,
     "fy28_num": 2028,
     "y2024": 2024,
     "y2026": 2026,
-    "y2018": 2018,
+    "y2019": 2019,
+    "y2020": 2020,
     "y2021": 2021,
     "y2022": 2022,
+    "y2025": 2025,
     "day_1": 1,
-    "day_16": 16,
     "day_30": 30,
     "day_31": 31,
     "rev_1": 1,
     "rev_2": 2,
     "jk_blocks": 20,
-    "q_90_pct": 0.9
+    "h_yr_1981": 1981,
+    "w_yr_2005": 2005,
+    "rhs_yr_2013": 2013,
+    "hk_yr_2000": 2000,
+    "hs_yr_1984": 1984,
+    "r_yr_1986": 1986
   }
 }

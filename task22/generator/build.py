@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""build.py: End-to-end deterministic Stage 3 orchestrator for task22 Architecture 18."""
+"""build.py: End-to-end deterministic Stage 3 orchestrator for task22 Architecture 19."""
 from __future__ import annotations
 
 import hashlib
@@ -31,6 +31,14 @@ def run_once() -> tuple[str, str]:
 
 
 def main() -> int:
+    if "--out" in sys.argv:
+        idx = sys.argv.index("--out")
+        out_dir = Path(sys.argv[idx + 1]).resolve()
+        out_dir.mkdir(parents=True, exist_ok=True)
+        sys.path.insert(0, str(GEN_DIR))
+        import pack  # noqa: E402
+        pack.cut_pack(target_dir=out_dir / "target", zip_path=out_dir / "target.zip")
+        return 0
     check_repro = "--check-repro" in sys.argv
     h_t1, h_g1 = run_once()
     print(f"Build 1 SHA-256: target.zip={h_t1} | golden.zip={h_g1}", flush=True)

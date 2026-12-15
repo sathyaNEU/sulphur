@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""task22/generator/pack.py -- Cut task22/target/ and task22/target.zip cleanly.
+"""task22/generator/pack.py -- Cut task22/target/ and task22/target.zip cleanly (Arch 19).
 
 Every file gets a distinct UTC mtime strictly >= its internal export/record
 timestamps and <= as_of (2026-06-30), and target.zip is packed with
@@ -29,9 +29,9 @@ EXPORT_MTIMES = {
     "wcgl_network_assets.sqlite": dt.datetime(2026, 4, 11, 2, 35, 18, tzinfo=dt.timezone.utc),
     "subtransmission_circuit_register.xml": dt.datetime(2026, 4, 12, 5, 11, 44, tzinfo=dt.timezone.utc),
     "feeder_monthly_transfer_outages_2021_2026.csv": dt.datetime(2026, 4, 18, 3, 14, 22, tzinfo=dt.timezone.utc),
-    "substation_semimonthly_thermal_telemetry_2018_2026.csv": dt.datetime(2026, 4, 20, 1, 49, 10, tzinfo=dt.timezone.utc),
-    "substation_load_settlement_revisions.jsonl": dt.datetime(2026, 4, 21, 6, 22, 51, tzinfo=dt.timezone.utc),
-    "niwa_canterbury_otago_weather_2020_2026.tsv": dt.datetime(2026, 4, 22, 0, 58, 17, tzinfo=dt.timezone.utc),
+    "substation_bay_thermal_trips_2019_2026.csv": dt.datetime(2026, 4, 20, 1, 49, 10, tzinfo=dt.timezone.utc),
+    "bay_load_settlement_revisions.jsonl": dt.datetime(2026, 4, 21, 6, 22, 51, tzinfo=dt.timezone.utc),
+    "niwa_canterbury_otago_weather_2019_2026.tsv": dt.datetime(2026, 4, 22, 0, 58, 17, tzinfo=dt.timezone.utc),
     "transpower_gxp_spot_prices_2024_2026.json": dt.datetime(2026, 4, 22, 4, 31, 5, tzinfo=dt.timezone.utc),
     "regional_restoration_tickets_2022_2026.csv": dt.datetime(2026, 4, 23, 2, 44, 39, tzinfo=dt.timezone.utc),
     "nz_south_island_hydro_storage_2020_2026.xlsx": dt.datetime(2026, 4, 27, 4, 41, 9, tzinfo=dt.timezone.utc),
@@ -63,4 +63,4 @@ def cut_pack(target_dir=None, zip_path=None, seed=core.DEFAULT_SEED):
 
 if __name__ == "__main__":
     n, sz = cut_pack()
-    print(f"pack.py OK: {n} files packed into task22/target.zip ({sz:,} bytes)")
+    print(f"pack.py OK (Arch 19): {n} files packed into task22/target.zip ({sz:,} bytes)")

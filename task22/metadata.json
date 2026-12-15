@@ -1,6 +1,6 @@
 {
   "task": "task22",
-  "architecture": 18,
+  "architecture": 19,
   "domain": "energy-systems-utilities",
   "subdomain": "grid-reliability-outage-analysis",
   "objective": "etl",
@@ -9,7 +9,7 @@
   "currency": "NZD",
   "as_of": "2026-06-30",
   "planning_year": "FY2028/29",
-  "decision": "Allocate Waitaki-Canterbury Grid Lines Ltd's binding FY2028/29 NZD 32.0M reliability capital budget across Feeder Hardening, Zone-Substation Upgrades, Fault-Isolation Automation, and Contingency Reserve.",
+  "decision": "Allocate Waitaki-Canterbury Grid Lines Ltd's binding FY2028/29 NZD 32.0M reliability capital budget across Feeder Hardening, Substation Thermal Reconditioning, Fault-Isolation Automation, and Contingency Reserve.",
   "deliverables": [
     "wcgl_fy2029_reliability_allocation.json",
     "wcgl_fy2029_capital_allocation_model.xlsx",
@@ -32,7 +32,6 @@
     "BCR",
     "CanterGrid v2",
     "GridCore-NZ",
-    "P90",
     "11 kV",
     "33/11 kV",
     "66 kV",
@@ -58,42 +57,42 @@
       "source": "WCGL Enterprise Asset Register",
       "pull_date": "2026-04-11",
       "license": "Internal operational database (synthetic)",
-      "how_made": "SQLite 3 relational export of 240 feeders, 240 substations, 2 zones, and cutover log"
+      "how_made": "SQLite 3 relational export of 240 feeders, 6,000 transformer bays, 2 zones, and cutover log"
     },
     {
       "name": "feeder_monthly_transfer_outages_2021_2026.csv",
-      "source": "WCGL SCADA Outage & Transfer Historian",
+      "source": "WCGL SCADA Outage and Transfer Historian",
       "pull_date": "2026-04-18",
       "license": "Internal operational extract (synthetic)",
       "how_made": "Simulated 240-feeder x 60-month panel spanning FY2024/25 SCADA cutover"
     },
     {
-      "name": "substation_semimonthly_thermal_telemetry_2018_2026.csv",
-      "source": "WCGL Zone-Substation Thermal Telemetry Archive",
+      "name": "substation_bay_thermal_trips_2019_2026.csv",
+      "source": "WCGL Zone-Substation Transformer-Bay Outage Archive",
       "pull_date": "2026-04-20",
       "license": "Internal operational extract (synthetic)",
-      "how_made": "Simulated 240-substation x 192 semi-monthly thermal outage records"
+      "how_made": "Simulated 6,000-bay x 7-FY binary thermal-trip panel across FY2019/20 to FY2025/26"
     },
     {
-      "name": "substation_load_settlement_revisions.jsonl",
-      "source": "WCGL Monthly Load Settlement Feed",
+      "name": "bay_load_settlement_revisions.jsonl",
+      "source": "WCGL Annual Bay Peak-Load Settlement Feed",
       "pull_date": "2026-04-21",
       "license": "Internal settlement stream (synthetic)",
-      "how_made": "Append-only NDJSON monthly base-load postings with provisional and settled revisions"
+      "how_made": "Append-only NDJSON annual peak bay-load postings with provisional and settled revisions"
     },
     {
       "name": "regional_restoration_tickets_2022_2026.csv",
       "source": "WCGL Control Room Outage Management System",
       "pull_date": "2026-04-23",
       "license": "Internal OMS extract (synthetic)",
-      "how_made": "Simulated 30,800 regional restoration tickets (28,000 unplanned + 2,800 planned maintenance)"
+      "how_made": "Regional OMS outage dispatch archive covering 28,000 unplanned incidents and 2,800 scheduled maintenance entries"
     },
     {
-      "name": "niwa_canterbury_otago_weather_2020_2026.tsv",
+      "name": "niwa_canterbury_otago_weather_2019_2026.tsv",
       "source": "NIWA Canterbury and North Otago Climate Feed",
       "pull_date": "2026-04-22",
       "license": "Regional meteorological extract (synthetic)",
-      "how_made": "Tab-delimited monthly wind severity and frost indices aligned to network assets"
+      "how_made": "Tab-delimited monthly feeder wind severity and annual bay weather anomaly archive"
     },
     {
       "name": "subtransmission_circuit_register.xml",

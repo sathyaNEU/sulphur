@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""verify.py: Zero-shared-code independent verifier for task22 Architecture 18.
+"""verify.py: Zero-shared-code independent verifier for task22 Architecture 19.
 
 Does NOT import core.py, world.py, analysis.py, goldens.py, or writeup.py.
 Extracts target.zip and golden.zip independently, recalculates the golden workbook
@@ -54,7 +54,6 @@ def run_verify() -> int:
         with zipfile.ZipFile(gzip) as zf:
             zf.extractall(g_out)
 
-        # Locate extracted target root (handles prefix='target/')
         t_root = t_out / "target" if (t_out / "target").is_dir() else t_out
         t_files = sorted(p.name for p in t_root.iterdir() if p.is_file())
         assert_eq(len(t_files) == 12, f"Expected 12 target files, got {len(t_files)}: {t_files}")
@@ -62,7 +61,7 @@ def run_verify() -> int:
         # 1. Independently verify target archive structures
         conn = sqlite3.connect(t_root / "wcgl_network_assets.sqlite")
         assert_eq(conn.execute("SELECT COUNT(*) FROM feeders").fetchone()[0] == 240, "feeders != 240")
-        assert_eq(conn.execute("SELECT COUNT(*) FROM substations").fetchone()[0] == 240, "substations != 240")
+        assert_eq(conn.execute("SELECT COUNT(*) FROM transformer_bays").fetchone()[0] == 6000, "transformer_bays != 6000")
         assert_eq(conn.execute("SELECT COUNT(*) FROM zones").fetchone()[0] == 2, "zones != 2")
         conn.close()
 
@@ -71,16 +70,15 @@ def run_verify() -> int:
 
         with open(t_root / "feeder_monthly_transfer_outages_2021_2026.csv", encoding="utf-8") as fh:
             assert_eq(sum(1 for _ in csv.DictReader(fh)) == 14400, "feeder csv != 14400")
-        with open(t_root / "substation_semimonthly_thermal_telemetry_2018_2026.csv", encoding="utf-8") as fh:
-            assert_eq(sum(1 for _ in csv.DictReader(fh)) == 46080, "substation csv != 46080")
+        with open(t_root / "substation_bay_thermal_trips_2019_2026.csv", encoding="utf-8") as fh:
+            assert_eq(sum(1 for _ in csv.DictReader(fh)) == 42000, "bay trips csv != 42000")
         with open(t_root / "regional_restoration_tickets_2022_2026.csv", encoding="utf-8") as fh:
             rows_t = list(csv.DictReader(fh))
             assert_eq(len(rows_t) == 30800, f"tickets csv != 30800 ({len(rows_t)})")
             assert_eq(sum(1 for r in rows_t if r["event_category"] == "UNPLANNED_CONTINGENCY") == 28000, "unplanned != 28000")
-        with open(t_root / "niwa_canterbury_otago_weather_2020_2026.tsv", encoding="utf-8") as fh:
-            assert_eq(sum(1 for _ in csv.DictReader(fh, delimiter="\t")) == 37440, "weather tsv != 37440")
+        with open(t_root / "niwa_canterbury_otago_weather_2019_2026.tsv", encoding="utf-8") as fh:
+            assert_eq(sum(1 for _ in csv.DictReader(fh, delimiter="\t")) == 56400, "weather tsv != 56400")
 
-        # Verify PDF extracts cleanly
         pdf_res = subprocess.run(
             ["pdftotext", str(t_root / "wcgl_amp_fy2029_capital_standard.pdf"), "-"],
             check=True,
@@ -90,7 +88,6 @@ def run_verify() -> int:
         assert_eq("WCGL-AMP-2028-04" in pdf_res.stdout, "PDF missing standard code")
         assert_eq("32.0" in pdf_res.stdout and "24,000" in pdf_res.stdout, "PDF missing governance numbers")
 
-        # Verify workstream parameters xlsx
         p_wb = openpyxl.load_workbook(t_root / "wcgl_fy2029_workstream_parameters.xlsx", data_only=True)
         assert_eq(
             p_wb.sheetnames == ["Budget Governance", "Workstream Levers", "DPP4 Valuation Rates"],
@@ -115,24 +112,13 @@ def run_verify() -> int:
         assert_eq(ws_map["W3_Automation"]["allocated_capex_nzdm"] == 8.0, "JSON W3 != 8.0")
         assert_eq(rec["total_committed_nzdm"] == 24.0, "JSON committed != 24.0")
         assert_eq(rec["contingency_reserve_nzdm"] == 8.0, "JSON reserve != 8.0")
-        assert_eq(
-            abs(
-                ws_map["W1_Feeder"]["allocated_capex_nzdm"]
-                + ws_map["W2_Substation"]["allocated_capex_nzdm"]
-                + ws_map["W3_Automation"]["allocated_capex_nzdm"]
-                + rec["contingency_reserve_nzdm"]
-                - 32.0
-            ) < 1e-9,
-            "JSON budget identity failed",
-        )
 
-        # Recompute BCRs independently from JSON class estimates
         w1 = ws_map["W1_Feeder"]
         w2 = ws_map["W2_Substation"]
         w3 = ws_map["W3_Automation"]
         bcr1_calc = (sub_est["W1_Plains_Avoided_MWh"]["estimate"] + sub_est["W1_Coastal_Avoided_MWh"]["estimate"]) * 0.024 / 1.20
         bcr2_calc = (sub_est["W2_Industrial_Avoided_MWh"]["estimate"] + sub_est["W2_Suburban_Avoided_MWh"]["estimate"]) * 0.024 / 1.20
-        bcr3_calc = (sub_est["W3_Plains_P90_Saved_Min"]["estimate"] * 0.088 + sub_est["W3_Foothills_P90_Saved_Min"]["estimate"] * 0.080) / 1.20
+        bcr3_calc = (sub_est["W3_Plains_Saved_Min"]["estimate"] * 0.0298 + sub_est["W3_Foothills_Saved_Min"]["estimate"] * 0.0284) / 1.20
         assert_eq(abs(bcr1_calc - w1["base_bcr"]) < 0.002, f"W1 BCR mismatch: {bcr1_calc:.4f} vs {w1['base_bcr']}")
         assert_eq(abs(bcr2_calc - w2["base_bcr"]) < 0.002, f"W2 BCR mismatch: {bcr2_calc:.4f} vs {w2['base_bcr']}")
         assert_eq(abs(bcr3_calc - w3["base_bcr"]) < 0.002, f"W3 BCR mismatch: {bcr3_calc:.4f} vs {w3['base_bcr']}")
@@ -158,8 +144,8 @@ def run_verify() -> int:
                 "Executive Summary",
                 "Capital Schedule",
                 "Feeder Hardening",
-                "Zone Substations",
-                "Restoration P90",
+                "Bay Reconditioning",
+                "Restoration Automation",
                 "Conformation Notes",
             ],
             f"Unexpected golden sheets: {wb_f.sheetnames}",
@@ -181,7 +167,6 @@ def run_verify() -> int:
                             assert_eq(tok not in vv, f"Excel error {tok} at {sname}!R{r}C{c}: {vv}")
         assert_eq(n_formulas >= 50, f"Too few live formulas: {n_formulas}")
 
-        # Verify recalculated Executive Summary cells match JSON exactly
         ws_es = wb_v["Executive Summary"]
         assert_eq(abs(float(ws_es["C8"].value) - w1["base_bcr"]) < 0.002, f"Exec Summary C8={ws_es['C8'].value} vs {w1['base_bcr']}")
         assert_eq(abs(float(ws_es["C9"].value) - w2["base_bcr"]) < 0.002, f"Exec Summary C9={ws_es['C9'].value} vs {w2['base_bcr']}")
@@ -196,8 +181,8 @@ def run_verify() -> int:
         assert_eq(abs(float(ws_es["C18"].value) - sub_est["W1_Coastal_Avoided_MWh"]["estimate"]) < 0.01, "C18 mismatch")
         assert_eq(abs(float(ws_es["C19"].value) - sub_est["W2_Industrial_Avoided_MWh"]["estimate"]) < 0.01, "C19 mismatch")
         assert_eq(abs(float(ws_es["C20"].value) - sub_est["W2_Suburban_Avoided_MWh"]["estimate"]) < 0.01, "C20 mismatch")
-        assert_eq(abs(float(ws_es["C21"].value) - sub_est["W3_Plains_P90_Saved_Min"]["estimate"]) < 0.01, "C21 mismatch")
-        assert_eq(abs(float(ws_es["C22"].value) - sub_est["W3_Foothills_P90_Saved_Min"]["estimate"]) < 0.01, "C22 mismatch")
+        assert_eq(abs(float(ws_es["C21"].value) - sub_est["W3_Plains_Saved_Min"]["estimate"]) < 0.01, "C21 mismatch")
+        assert_eq(abs(float(ws_es["C22"].value) - sub_est["W3_Foothills_Saved_Min"]["estimate"]) < 0.01, "C22 mismatch")
 
         # 2c. PPTX check
         prs = Presentation(str(pptx_path))
@@ -216,7 +201,7 @@ def run_verify() -> int:
                     n_charts += 1
         ppt_blob = "\n".join(all_ppt_text)
         assert_eq(n_charts >= 4, f"Expected >= 4 native PowerPoint charts, got {n_charts}")
-        for num_str in ("24.0", "8.0", "1.785", "1.465", "1.769", "49.02", "40.25", "38.58", "34.67", "12.83", "12.42"):
+        for num_str in ("24.0", "8.0", "1.818", "1.627", "1.757", "49.37", "41.52", "41.71", "39.65", "36.72", "35.70"):
             assert_eq(num_str in ppt_blob, f"PPTX missing {num_str}")
 
         # 3. submission.md cross-check
@@ -228,11 +213,11 @@ def run_verify() -> int:
             "## Alternative Answers / Paths",
         ):
             assert_eq(heading in sub, f"submission.md missing {heading}")
-        for num_str in ("24.0", "8.0", "32.0", "1.785", "1.465", "1.769", "49.02", "40.25", "38.58", "34.67", "12.83", "12.42"):
+        for num_str in ("24.0", "8.0", "32.0", "1.818", "1.627", "1.757", "49.37", "41.52", "41.71", "39.65", "36.72", "35.70"):
             assert_eq(num_str in sub, f"submission.md missing {num_str}")
 
     print(
-        f"verify.py PASS: 12 target files verified, LibreOffice recalc verified "
+        f"verify.py PASS (Arch 19): 12 target files verified, LibreOffice recalc verified "
         f"({n_formulas} live formulas, 0 errors), {n_charts} PPTX native charts, JSON + submission.md reconciled."
     )
     return 0

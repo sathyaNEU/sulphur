@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
-"""task22/generator/world.py -- Architecture 18 operational data generator.
+"""task22/generator/world.py -- Architecture 19 operational data generator.
 
 Imports simulate_step1, simulate_step2, simulate_step3 directly from core.py
-(seed 22181) and writes the 9 operational, telemetry, register, meteorological,
+(seed 22191) and writes the 9 operational, telemetry, register, meteorological,
 and wholesale bulk-energy files into task22/target/ with zero drift against
 core.py and authentic New Zealand South Island EDB operational structure.
 """
 import csv
 import datetime as dt
 import json
-import os
 import sqlite3
 import sys
 import xml.etree.ElementTree as ET
@@ -32,6 +31,25 @@ import core  # noqa: E402
 import postprocess  # noqa: E402
 
 CUTOVER_MONTH = "2024-04"
+CUTOVER_FY = "FY2024/25"
+S2_FYS = [
+    "FY2019/20",
+    "FY2020/21",
+    "FY2021/22",
+    "FY2022/23",
+    "FY2023/24",
+    "FY2024/25",
+    "FY2025/26",
+]
+S2_FY_END_YEAR = {
+    "FY2019/20": 2020,
+    "FY2020/21": 2021,
+    "FY2021/22": 2022,
+    "FY2022/23": 2023,
+    "FY2023/24": 2024,
+    "FY2024/25": 2025,
+    "FY2025/26": 2026,
+}
 
 # Geographically coherent Canterbury & North Otago districts paired with NIWA stations
 PLAINS_DISTRICTS = [
@@ -53,13 +71,13 @@ FOOTHILLS_DISTRICTS = [
     ("Mackenzie-Foothills", "MCK", "NIWA-Fairlie"),
     ("Hurunui-Coastal", "HUR", "NIWA-Waipara-West"),
 ]
-IND_SUB_DISTRICTS = [
+IND_BAY_DISTRICTS = [
     ("Rolleston", "RLS", "NIWA-Darfield"),
     ("Ashburton", "ASH", "NIWA-Ashburton-Aero"),
     ("Timaru", "TIM", "NIWA-Timaru-Aero"),
     ("Waitaki-Oamaru", "OAM", "NIWA-Oamaru-Aero"),
 ]
-SUB_MIX_DISTRICTS = [
+SUB_BAY_DISTRICTS = [
     ("Rangiora", "RNG", "NIWA-Rangiora"),
     ("Kaiapoi", "KAI", "NIWA-Rangiora"),
     ("Hornby", "HRN", "NIWA-Lincoln-Broadfield"),
@@ -85,7 +103,7 @@ def _unique_codes(rng, n, lo, hi):
 
 
 def _make_asset_catalog(seed):
-    rng = np.random.default_rng(seed + 8818)
+    rng = np.random.default_rng(seed + 8819)
 
     # 240 11 kV feeders: 120 Plains Rural, 120 Coastal Mixed (mixed non-sequential shapes)
     f_nums = _unique_codes(rng, 240, 1013, 9871)
@@ -105,7 +123,7 @@ def _make_asset_catalog(seed):
         fid = shape_fn(dcode, f_nums[idx])
         leg_id = f"CG2-F{f_leg_nums[idx]}"
         length_km = round(float(rng.uniform(14.2, 68.7) if is_plains else rng.uniform(9.8, 52.4)), 2)
-        comm_fy = f"FY{int(rng.integers(1984, 2020))}"
+        comm_fy = f"FY{int(rng.integers(1984, 2019))}"
         feeders.append({
             "class_key": "plains" if is_plains else "coastal",
             "class_idx": idx if is_plains else idx - core.S1_N_CLASS,
@@ -118,31 +136,40 @@ def _make_asset_catalog(seed):
             "commissioned_fy": comm_fy,
         })
 
-    # 240 33/11 kV zone substations: 120 Industrial Baseload, 120 Suburban Mixed
-    s_nums = _unique_codes(rng, 240, 117, 9643)
-    s_leg_nums = _unique_codes(rng, 240, 1409, 8841)
-    sub_shapes = [
-        lambda dcode, num: f"ZSS-{dcode}-{num:04d}",
-        lambda dcode, num: f"S33.{dcode}.{num:04d}",
-        lambda dcode, num: f"ZN-{dcode}{num:04d}",
+    # 6,000 33/11 kV zone-substation transformer bays: 3,000 Industrial Baseload, 3,000 Suburban Mixed
+    # Grouped logically under 120 Industrial + 120 Suburban parent zone substations (25 bays each)
+    n_bays_tot = 2 * core.S2_N_CLASS
+    b_nums = _unique_codes(rng, n_bays_tot, 10113, 98941)
+    b_leg_nums = _unique_codes(rng, n_bays_tot, 12041, 97882)
+    bay_shapes = [
+        lambda dcode, num: f"BAY-{dcode}-{num}",
+        lambda dcode, num: f"TX33.{dcode}.{num}",
+        lambda dcode, num: f"ZB-{dcode}{num}",
     ]
-    substations = []
-    for idx in range(240):
+    parent_subs_ind = [f"ZSS-{IND_BAY_DISTRICTS[k % 4][1]}-{101 + k:03d}" for k in range(120)]
+    parent_subs_sub = [f"ZSS-{SUB_BAY_DISTRICTS[k % 4][1]}-{301 + k:03d}" for k in range(120)]
+    bays = []
+    for idx in range(n_bays_tot):
         is_ind = idx < core.S2_N_CLASS
+        c_idx = idx if is_ind else idx - core.S2_N_CLASS
         cname = "Industrial Baseload" if is_ind else "Suburban Mixed"
-        pool = IND_SUB_DISTRICTS if is_ind else SUB_MIX_DISTRICTS
-        dname, dcode, station = pool[int(rng.integers(0, len(pool)))]
-        shape_fn = sub_shapes[int(rng.integers(0, len(sub_shapes)))]
-        sid = shape_fn(dcode, s_nums[idx])
-        leg_id = f"CG2-S{s_leg_nums[idx]}"
-        rated_mva = float(rng.choice([45.0, 50.0, 60.0, 75.0]) if is_ind else rng.choice([45.0, 50.0, 60.0]))
-        comm_fy = f"FY{int(rng.integers(1978, 2018))}"
-        substations.append({
+        pool = IND_BAY_DISTRICTS if is_ind else SUB_BAY_DISTRICTS
+        sub_slot = c_idx % 120
+        dname, dcode, station = pool[sub_slot % len(pool)]
+        parent_sub = parent_subs_ind[sub_slot] if is_ind else parent_subs_sub[sub_slot]
+        shape_fn = bay_shapes[int(rng.integers(0, len(bay_shapes)))]
+        bid = shape_fn(dcode, b_nums[idx])
+        leg_id = f"CG2-B{b_leg_nums[idx]}"
+        # Rated MVA strictly above maximum simulated bay peak load (~24 MW) for 100% of bays
+        rated_mva = float(rng.choice([30.0, 35.0, 40.0, 45.0, 50.0]) if is_ind else rng.choice([25.0, 30.0, 35.0, 40.0]))
+        comm_fy = f"FY{int(rng.integers(1979, 2018))}"
+        bays.append({
             "class_key": "ind" if is_ind else "sub",
-            "class_idx": idx if is_ind else idx - core.S2_N_CLASS,
-            "substation_id": sid,
-            "legacy_substation_id": leg_id,
-            "substation_class": cname,
+            "class_idx": c_idx,
+            "bay_id": bid,
+            "legacy_bay_id": leg_id,
+            "bay_class": cname,
+            "parent_substation_id": parent_sub,
             "district": dname,
             "niwa_station": station,
             "rated_mva": rated_mva,
@@ -179,10 +206,10 @@ def _make_asset_catalog(seed):
             "conductor_type": cond,
         })
 
-    return feeders, substations, circuits
+    return feeders, bays, circuits
 
 
-def _write_sqlite_registry(target_dir, feeders, substations, seed):
+def _write_sqlite_registry(target_dir, feeders, bays, seed):
     rng = np.random.default_rng(seed + 8821)
     db_path = target_dir / "wcgl_network_assets.sqlite"
     if db_path.exists():
@@ -198,10 +225,11 @@ def _write_sqlite_registry(target_dir, feeders, substations, seed):
             length_km REAL NOT NULL,
             commissioned_fy TEXT NOT NULL
         );
-        CREATE TABLE substations (
-            substation_id TEXT PRIMARY KEY,
-            legacy_substation_id TEXT NOT NULL UNIQUE,
-            substation_class TEXT NOT NULL,
+        CREATE TABLE transformer_bays (
+            bay_id TEXT PRIMARY KEY,
+            legacy_bay_id TEXT NOT NULL UNIQUE,
+            bay_class TEXT NOT NULL,
+            parent_substation_id TEXT NOT NULL,
             district TEXT NOT NULL,
             rated_mva REAL NOT NULL,
             commissioned_fy TEXT NOT NULL
@@ -224,20 +252,37 @@ def _write_sqlite_registry(target_dir, feeders, substations, seed):
     """)
 
     f_order = rng.permutation(len(feeders))
-    for i in f_order:
-        f = feeders[int(i)]
-        cur.execute(
-            "INSERT INTO feeders VALUES (?, ?, ?, ?, ?, ?)",
-            (f["feeder_id"], f["legacy_feeder_id"], f["feeder_class"], f["district"], f["length_km"], f["commissioned_fy"]),
-        )
+    cur.executemany(
+        "INSERT INTO feeders VALUES (?, ?, ?, ?, ?, ?)",
+        [
+            (
+                feeders[int(i)]["feeder_id"],
+                feeders[int(i)]["legacy_feeder_id"],
+                feeders[int(i)]["feeder_class"],
+                feeders[int(i)]["district"],
+                feeders[int(i)]["length_km"],
+                feeders[int(i)]["commissioned_fy"],
+            )
+            for i in f_order
+        ],
+    )
 
-    s_order = rng.permutation(len(substations))
-    for i in s_order:
-        s = substations[int(i)]
-        cur.execute(
-            "INSERT INTO substations VALUES (?, ?, ?, ?, ?, ?)",
-            (s["substation_id"], s["legacy_substation_id"], s["substation_class"], s["district"], s["rated_mva"], s["commissioned_fy"]),
-        )
+    b_order = rng.permutation(len(bays))
+    cur.executemany(
+        "INSERT INTO transformer_bays VALUES (?, ?, ?, ?, ?, ?, ?)",
+        [
+            (
+                bays[int(i)]["bay_id"],
+                bays[int(i)]["legacy_bay_id"],
+                bays[int(i)]["bay_class"],
+                bays[int(i)]["parent_substation_id"],
+                bays[int(i)]["district"],
+                bays[int(i)]["rated_mva"],
+                bays[int(i)]["commissioned_fy"],
+            )
+            for i in b_order
+        ],
+    )
 
     cur.executemany(
         "INSERT INTO zones VALUES (?, ?, ?, ?)",
@@ -300,7 +345,6 @@ def _write_step1_csv(target_dir, s1_raw, feeders, seed):
             ))
             k += 1
 
-    # Realistic ordering: sorted by fy_month with randomized asset sequence inside each month
     order = np.lexsort((rng.random(len(rows)), [r[2] for r in rows]))
     out_path = target_dir / "feeder_monthly_transfer_outages_2021_2026.csv"
     with open(out_path, "w", newline="", encoding="utf-8") as fh:
@@ -314,96 +358,74 @@ def _write_step1_csv(target_dir, s1_raw, feeders, seed):
             w.writerow(rows[int(idx)])
 
 
-def _write_step2_files(target_dir, s2_raw, substations, seed):
+def _write_step2_files(target_dir, s2_raw, bays, seed):
     rng = np.random.default_rng(seed + 8841)
-    months = _fy_months("2018-04", core.S2_T)  # 96 NZ financial months: 2018-04 .. 2026-03
-    n_sub = len(substations)
-    n_semi = n_sub * core.S2_T * 2
+    n_tot = len(bays) * len(S2_FYS)  # 42,000 bay-year records
 
-    # 1. Semi-monthly thermal telemetry CSV (46,080 rows)
-    semi_ids = _unique_codes(rng, n_semi, 102001, 998901)
-    semi_rows = []
+    # 1. Annual transformer-bay thermal trips CSV (42,000 rows > 20,000 large messy CSV #1)
+    rec_ids = _unique_codes(rng, n_tot, 104001, 998501)
+    trip_rows = []
     k = 0
-    for s in substations:
-        d = s2_raw[s["class_key"]]
-        i = s["class_idx"]
-        for t, ym in enumerate(months):
-            y_tot = float(d["Y"][i, t])
-            w1 = float(rng.uniform(0.39, 0.61))
-            y1 = round(y_tot * w1, 6)
-            y2 = round(y_tot - y1, 6)
-            # Ensure exact sum y1 + y2 == round(y_tot, 6) and strict positivity
-            is_legacy = ym < CUTOVER_MONTH
-            asset_code = s["legacy_substation_id"] if is_legacy else s["substation_id"]
-            fy_year = int(ym[:4]) if int(ym[5:7]) >= 4 else int(ym[:4]) - 1
-            fy_label = f"FY{fy_year}/{str(fy_year + 1)[-2:]}"
-            for half_idx, (day_s, half_tag, y_half) in enumerate((("01", "H1", y1), ("16", "H2", y2))):
-                if is_legacy:
-                    e_str = f"{y_half * 1000.0:.3f}"
-                    e_unit = "kWh"
-                    sys_name = "CanterGrid v2"
-                else:
-                    e_str = f"{y_half:.6f}"
-                    e_unit = "MWh"
-                    sys_name = "GridCore-NZ"
-                exp_day = int(rng.integers(14, 19))
-                semi_rows.append((
-                    f"ZST-{semi_ids[k]}",
-                    asset_code,
-                    ym,
-                    fy_label,
-                    f"{ym}-{day_s}",
-                    half_tag,
-                    e_str,
-                    e_unit,
-                    sys_name,
-                    f"2026-04-{exp_day:02d}",
-                ))
-                k += 1
+    for b in bays:
+        d = s2_raw[b["class_key"]]
+        i = b["class_idx"]
+        for t, fy in enumerate(S2_FYS):
+            y_bin = int(d["Y"][i, t])
+            is_legacy = fy < CUTOVER_FY
+            bay_code = b["legacy_bay_id"] if is_legacy else b["bay_id"]
+            sys_name = "CanterGrid v2" if is_legacy else "GridCore-NZ"
+            exp_day = int(rng.integers(14, 19))
+            trip_rows.append((
+                f"BTR-{rec_ids[k]}",
+                bay_code,
+                fy,
+                b["bay_class"],
+                y_bin,
+                sys_name,
+                f"2026-04-{exp_day:02d}",
+            ))
+            k += 1
 
-    semi_order = np.lexsort((rng.random(len(semi_rows)), [r[4] for r in semi_rows]))
-    csv_path = target_dir / "substation_semimonthly_thermal_telemetry_2018_2026.csv"
+    trip_order = np.lexsort((rng.random(len(trip_rows)), [r[2] for r in trip_rows]))
+    csv_path = target_dir / "substation_bay_thermal_trips_2019_2026.csv"
     with open(csv_path, "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)
         w.writerow([
-            "telemetry_id", "asset_code", "fy_month", "financial_year",
-            "period_start", "half_period", "outage_energy", "energy_unit",
-            "scada_system", "export_date",
+            "record_id", "bay_code", "fy_year", "bay_class",
+            "forced_thermal_trip", "system_source", "export_date",
         ])
-        for idx in semi_order:
-            w.writerow(semi_rows[int(idx)])
+        for idx in trip_order:
+            w.writerow(trip_rows[int(idx)])
 
-    # 2. Append-only NDJSON monthly base-load settlement revisions (~32,500 lines)
+    # 2. Append-only NDJSON annual peak bay-load settlement revisions (~60,000 lines)
     jsonl_entries = []
-    for s in substations:
-        d = s2_raw[s["class_key"]]
-        i = s["class_idx"]
-        for t, ym in enumerate(months):
+    for b in bays:
+        d = s2_raw[b["class_key"]]
+        i = b["class_idx"]
+        for t, fy in enumerate(S2_FYS):
             x_mw = float(d["X"][i, t])
-            is_legacy = ym < CUTOVER_MONTH
-            asset_code = s["legacy_substation_id"] if is_legacy else s["substation_id"]
-            # Base settlement posting timestamp: 3-6 days into the following calendar month
-            yy, mm = int(ym[:4]), int(ym[5:7])
-            ny, nm = (yy + 1, 1) if mm == 12 else (yy, mm + 1)
-            base_day = int(rng.integers(3, 7))
+            is_legacy = fy < CUTOVER_FY
+            bay_code = b["legacy_bay_id"] if is_legacy else b["bay_id"]
+            end_yr = S2_FY_END_YEAR[fy]
+            # Annual settlement posted in early April following 31 March FY close
+            base_day = int(rng.integers(3, 8))
             base_hr = int(rng.integers(0, 23))
             base_min = int(rng.integers(0, 60))
-            base_dt = dt.datetime(ny, nm, base_day, base_hr, base_min, 0, tzinfo=dt.timezone.utc)
+            base_dt = dt.datetime(end_yr, 4, base_day, base_hr, base_min, 0, tzinfo=dt.timezone.utc)
 
-            has_rev2 = bool(rng.random() < 0.4106)  # ~9,460 superseded provisional rev_1 rows
+            has_rev2 = bool(rng.random() < 0.4286)  # ~18,000 superseded provisional rev_1 lines -> ~60,000 total
             if has_rev2:
-                # Provisional rev_1 with realistic metering revision error (+/- 1.6% to 4.4%)
-                pert = float(rng.choice([-1.0, 1.0]) * rng.uniform(0.016, 0.044))
-                x_prov = max(1.0, x_mw * (1.0 + pert))
-                rev2_dt = base_dt + dt.timedelta(days=int(rng.integers(4, 12)), minutes=int(rng.integers(7, 53)))
+                pert = float(rng.choice([-1.0, 1.0]) * rng.uniform(0.018, 0.048))
+                x_prov = max(4.0, x_mw * (1.0 + pert))
+                rev2_dt = base_dt + dt.timedelta(days=int(rng.integers(4, 11)), minutes=int(rng.integers(5, 55)))
                 jsonl_entries.append((
                     base_dt.strftime("%Y-%m-%dT%H:%M:%SZ"),
                     {
-                        "asset_code": asset_code,
-                        "fy_month": ym,
+                        "bay_code": bay_code,
+                        "fy_year": fy,
                         "revision_no": 1,
                         "settlement_status": "PROVISIONAL",
-                        "base_load": round(x_prov * 1000.0, 3) if is_legacy else round(x_prov, 6),
+                        "annual_peak_load": round(x_prov * 1000.0, 3) if is_legacy else round(x_prov, 6),
                         "load_unit": "kW" if is_legacy else "MW",
                         "posted_utc": base_dt.strftime("%Y-%m-%dT%H:%M:%SZ"),
                         "source_system": "CanterGrid v2" if is_legacy else "GridCore-NZ",
@@ -412,11 +434,11 @@ def _write_step2_files(target_dir, s2_raw, substations, seed):
                 jsonl_entries.append((
                     rev2_dt.strftime("%Y-%m-%dT%H:%M:%SZ"),
                     {
-                        "asset_code": asset_code,
-                        "fy_month": ym,
+                        "bay_code": bay_code,
+                        "fy_year": fy,
                         "revision_no": 2,
                         "settlement_status": "SETTLED",
-                        "base_load": round(x_mw * 1000.0, 3) if is_legacy else round(x_mw, 6),
+                        "annual_peak_load": round(x_mw * 1000.0, 3) if is_legacy else round(x_mw, 6),
                         "load_unit": "kW" if is_legacy else "MW",
                         "posted_utc": rev2_dt.strftime("%Y-%m-%dT%H:%M:%SZ"),
                         "source_system": "CanterGrid v2" if is_legacy else "GridCore-NZ",
@@ -426,29 +448,29 @@ def _write_step2_files(target_dir, s2_raw, substations, seed):
                 jsonl_entries.append((
                     base_dt.strftime("%Y-%m-%dT%H:%M:%SZ"),
                     {
-                        "asset_code": asset_code,
-                        "fy_month": ym,
+                        "bay_code": bay_code,
+                        "fy_year": fy,
                         "revision_no": 1,
                         "settlement_status": "SETTLED",
-                        "base_load": round(x_mw * 1000.0, 3) if is_legacy else round(x_mw, 6),
+                        "annual_peak_load": round(x_mw * 1000.0, 3) if is_legacy else round(x_mw, 6),
                         "load_unit": "kW" if is_legacy else "MW",
                         "posted_utc": base_dt.strftime("%Y-%m-%dT%H:%M:%SZ"),
                         "source_system": "CanterGrid v2" if is_legacy else "GridCore-NZ",
                     },
                 ))
 
-    jsonl_entries.sort(key=lambda pair: (pair[0], pair[1]["asset_code"], pair[1]["revision_no"]))
-    jsonl_path = target_dir / "substation_load_settlement_revisions.jsonl"
+    jsonl_entries.sort(key=lambda pair: (pair[0], pair[1]["bay_code"], pair[1]["revision_no"]))
+    jsonl_path = target_dir / "bay_load_settlement_revisions.jsonl"
     with open(jsonl_path, "w", encoding="utf-8") as fh:
         for _, obj in jsonl_entries:
             fh.write(json.dumps(obj, separators=(",", ":")) + "\n")
 
 
-def _write_weather_tsv(target_dir, s1_raw, s2_raw, feeders, substations, seed):
+def _write_weather_tsv(target_dir, s1_raw, s2_raw, feeders, bays, seed):
     rng = np.random.default_rng(seed + 8851)
     m_s1 = _fy_months("2021-04", core.S1_T)
-    m_s2 = _fy_months("2018-04", core.S2_T)
     rows = []
+    # Monthly feeder weather (14,400 rows: 240 feeders x 60 months)
     for f in feeders:
         d = s1_raw[f["class_key"]]
         i = f["class_idx"]
@@ -462,27 +484,29 @@ def _write_weather_tsv(target_dir, s1_raw, s2_raw, feeders, substations, seed):
                 f"{float(d['W'][i, t]):.6f}",
                 f"{float(d['W_extra'][i, t]):.6f}",
             ))
-    for s in substations:
-        d = s2_raw[s["class_key"]]
-        i = s["class_idx"]
-        for t, ym in enumerate(m_s2):
+    # Annual transformer-bay weather (42,000 rows: 6,000 bays x 7 FYs)
+    ann_wind = rng.normal(0.0, 0.85, size=(len(bays), len(S2_FYS)))
+    for idx_b, b in enumerate(bays):
+        d = s2_raw[b["class_key"]]
+        i = b["class_idx"]
+        for t, fy in enumerate(S2_FYS):
             rows.append((
-                s["substation_id"],
-                "33_11kV_SUBSTATION",
-                s["district"],
-                s["niwa_station"],
-                ym,
-                f"{float(d['W'][i, t]):.6f}",
+                b["bay_id"],
+                "33_11kV_TRANSFORMER_BAY",
+                b["district"],
+                b["niwa_station"],
+                fy,
+                f"{float(ann_wind[idx_b, t]):.6f}",
                 f"{float(d['W_extra'][i, t]):.6f}",
             ))
 
     order = np.lexsort((rng.random(len(rows)), [r[4] for r in rows]))
-    tsv_path = target_dir / "niwa_canterbury_otago_weather_2020_2026.tsv"
+    tsv_path = target_dir / "niwa_canterbury_otago_weather_2019_2026.tsv"
     with open(tsv_path, "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh, delimiter="\t")
         w.writerow([
             "asset_id", "asset_layer", "district", "niwa_station",
-            "fy_month", "wind_severity_idx", "frost_days_idx",
+            "period_key", "wind_severity_idx", "ambient_heat_anomaly_idx",
         ])
         for idx in order:
             w.writerow(rows[int(idx)])
@@ -531,7 +555,8 @@ def _write_step3_files(target_dir, s3_raw, circuits, seed):
     for zkey, zlabel in (("plains", "Canterbury Plains"), ("foothills", "Foothills and Coastal")):
         d = s3_raw[zkey]
         zcircs = circ_by_zone[zkey]
-        day_offsets = rng.integers(0, n_days, size=core.S3_N_ZONE)
+        # Assign monotonically non-decreasing dates across index j so 75% subperiod slice matches chronologically
+        day_offsets = np.sort(rng.integers(0, n_days, size=core.S3_N_ZONE))
         for j in range(core.S3_N_ZONE):
             ev_date = start_d + dt.timedelta(days=int(day_offsets[j]))
             ev_iso = ev_date.strftime("%Y-%m-%d")
@@ -549,7 +574,12 @@ def _write_step3_files(target_dir, s3_raw, circuits, seed):
                 cid,
                 zlabel,
                 "UNPLANNED_CONTINGENCY",
-                f"{float(d['X'][j]):.6f}",
+                f"{float(d['t_stage1'][j]):.2f}",
+                int(round(float(d["A1"][j]))),
+                f"{float(d['t_backlog'][j]):.2f}",
+                f"{float(d['L2'][j]):.6f}",
+                f"{float(d['t_stage2'][j]):.2f}",
+                int(round(float(d["A2"][j]))),
                 f"{float(d['Z2'][j]):.6f}",
                 f"{temp_c:.2f}",
                 dur_str,
@@ -566,12 +596,17 @@ def _write_step3_files(target_dir, s3_raw, circuits, seed):
             ev_iso = ev_date.strftime("%Y-%m-%d")
             is_legacy = ev_iso < "2024-04-01"
             cid = zcircs[int(pm_circs[j])]["circuit_id"]
-            pm_x = float(np.clip(rng.normal(2.25, 0.58), 0.70, 3.60))
+            pm_t1 = float(rng.uniform(3.0, 9.0))
+            pm_tl = pm_t1 + float(rng.uniform(5.0, 12.0))
+            pm_t2 = pm_tl + float(rng.uniform(6.0, 14.0))
+            pm_a1 = int(rng.random() < 0.72)
+            pm_l2 = float(np.clip(rng.normal(2.8, 0.9), 0.2, 6.5))
+            pm_a2 = int(rng.random() < 0.68)
             pm_z2 = float(np.clip(rng.normal(-0.35, 0.72), -2.1, 1.8))
             pm_ze = float(rng.normal(0.0, 0.95))
             doy = ev_date.timetuple().tm_yday
             pm_temp_c = 14.5 + 4.8 * float(np.cos(2.0 * np.pi * (doy - 15.0) / 365.25)) + 2.2 * pm_ze
-            pm_min = float(np.clip(rng.normal(132.0 if zkey == "plains" else 144.0, 34.0), 42.0, 265.0))
+            pm_min = float(np.clip(rng.normal(128.0 if zkey == "plains" else 138.0, 28.0), 50.0, 245.0))
             dur_str = f"{pm_min * 60.0:.2f}" if is_legacy else f"{pm_min:.4f}"
             dur_unit = "seconds" if is_legacy else "minutes"
             sys_name = "CanterGrid v2" if is_legacy else "GridCore-NZ"
@@ -581,7 +616,12 @@ def _write_step3_files(target_dir, s3_raw, circuits, seed):
                 cid,
                 zlabel,
                 "PLANNED_MAINTENANCE",
-                f"{pm_x:.6f}",
+                f"{pm_t1:.2f}",
+                pm_a1,
+                f"{pm_tl:.2f}",
+                f"{pm_l2:.6f}",
+                f"{pm_t2:.2f}",
+                pm_a2,
                 f"{pm_z2:.6f}",
                 f"{pm_temp_c:.2f}",
                 dur_str,
@@ -596,7 +636,10 @@ def _write_step3_files(target_dir, s3_raw, circuits, seed):
         w = csv.writer(fh)
         w.writerow([
             "ticket_id", "event_date", "circuit_id", "zone", "event_category",
-            "automation_coverage_idx", "storm_gust_idx", "ambient_temp_c",
+            "stage1_isolation_min", "stage1_auto_isolation_active",
+            "backlog_reading_min", "post_isolation_backlog_idx",
+            "stage2_backfeed_min", "stage2_auto_backfeed_active",
+            "storm_gust_idx", "ambient_temp_c",
             "restoration_duration", "duration_unit", "scada_system",
         ])
         for idx in order:
@@ -619,7 +662,6 @@ def _write_distractors(target_dir, seed):
     for d_off in range(n_days):
         cur_d = start_d + dt.timedelta(days=d_off)
         doy = cur_d.timetuple().tm_yday
-        # NZ Southern Hemisphere winter peak around June-August (days 150-240)
         seasonal = 38.0 * np.cos(2.0 * np.pi * (doy - 200.0) / 365.25)
         base_price = 0.86 * base_price + 0.14 * (128.0 + seasonal) + float(rng.normal(0.0, 14.5))
         base_price = float(np.clip(base_price, 28.0, 395.0))
@@ -661,7 +703,7 @@ def _write_distractors(target_dir, seed):
 
     headers = [
         "Week Ending", "Financial Year", "Lake Pukaki (GWh)", "Lake Tekapo (GWh)",
-        "Lake Ohau & Waitaki (GWh)", "Total Controlled Storage (GWh)", "Share of Long-Run Mean (%)",
+        "Lake Ohau and Waitaki (GWh)", "Total Controlled Storage (GWh)", "Share of Long-Run Mean (%)",
     ]
     ws.append(headers)
     for c_i in range(1, len(headers) + 1):
@@ -679,7 +721,6 @@ def _write_distractors(target_dir, seed):
     for w_i in range(n_weeks):
         wk_d = w_start + dt.timedelta(days=7 * w_i)
         doy = wk_d.timetuple().tm_yday
-        # Spring/summer snowmelt builds storage (Nov-Feb), winter drawdown (May-Aug)
         inflow_cyc = 32.0 * np.cos(2.0 * np.pi * (doy - 35.0) / 365.25)
         pukaki = float(np.clip(0.95 * pukaki + 0.05 * (1280.0 + 7.5 * inflow_cyc) + rng.normal(0.0, 38.0), 520.0, 1780.0))
         tekapo = float(np.clip(0.94 * tekapo + 0.06 * (510.0 + 3.2 * inflow_cyc) + rng.normal(0.0, 18.0), 190.0, 760.0))
@@ -704,7 +745,7 @@ def _write_distractors(target_dir, seed):
             else:
                 cell.alignment = Alignment(horizontal="center")
 
-    widths = [14, 14, 20, 20, 25, 29, 26]
+    widths = [14, 14, 20, 20, 26, 29, 26]
     for c_i, w_val in enumerate(widths, 1):
         ws.column_dimensions[get_column_letter(c_i)].width = w_val
     ws.freeze_panes = "A2"
@@ -729,21 +770,21 @@ def build_world(target_dir, seed=core.DEFAULT_SEED):
     s1_raw = core.simulate_step1(seed)
     s2_raw = core.simulate_step2(seed)
     s3_raw = core.simulate_step3(seed)
-    feeders, substations, circuits = _make_asset_catalog(seed)
+    feeders, bays, circuits = _make_asset_catalog(seed)
 
-    _write_sqlite_registry(target_dir, feeders, substations, seed)
+    _write_sqlite_registry(target_dir, feeders, bays, seed)
     _write_step1_csv(target_dir, s1_raw, feeders, seed)
-    _write_step2_files(target_dir, s2_raw, substations, seed)
-    _write_weather_tsv(target_dir, s1_raw, s2_raw, feeders, substations, seed)
+    _write_step2_files(target_dir, s2_raw, bays, seed)
+    _write_weather_tsv(target_dir, s1_raw, s2_raw, feeders, bays, seed)
     _write_step3_files(target_dir, s3_raw, circuits, seed)
     _write_distractors(target_dir, seed)
     return {
         "feeders": len(feeders),
-        "substations": len(substations),
+        "transformer_bays": len(bays),
         "circuits": len(circuits),
     }
 
 
 if __name__ == "__main__":
     info = build_world(TASK_DIR / "target", core.DEFAULT_SEED)
-    print("world.py OK:", info)
+    print("world.py OK (Arch 19):", info)
