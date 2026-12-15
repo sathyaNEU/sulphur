@@ -729,7 +729,7 @@ def _write_xlsx_model(golden_dir, figs):
             else:
                 cell.alignment = Alignment(horizontal="left", indent=1)
 
-    ws_exec["A24"] = "Note: Unrounded live formulas link tabs 02-05 into Capital Schedule and Executive Summary; figures display to 2 decimal places (MWh/min) and 3 decimal places (NZD M / BCR)."
+    ws_exec["A24"] = "Note: Unrounded live formulas link the workstream tabs into Capital Schedule and Executive Summary; figures display to 2 decimal places (MWh/min) and 3 decimal places (NZD M / BCR)."
     ws_exec["A24"].font = f_note
 
     # =========================================================================

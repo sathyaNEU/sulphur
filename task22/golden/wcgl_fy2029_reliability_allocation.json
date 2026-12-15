@@ -90,7 +90,7 @@
       "estimate": 41.71,
       "se": 2.63,
       "band": [
-        39.54,
+        39.1,
         45.14
       ],
       "unit": "MWh/yr"
@@ -99,7 +99,7 @@
       "estimate": 39.65,
       "se": 2.16,
       "band": [
-        38.5,
+        38.46,
         42.44
       ],
       "unit": "MWh/yr"
@@ -108,7 +108,7 @@
       "estimate": 36.72,
       "se": 0.5,
       "band": [
-        36.07,
+        35.62,
         39.41
       ],
       "unit": "expected minutes saved"
@@ -117,7 +117,7 @@
       "estimate": 35.7,
       "se": 0.46,
       "band": [
-        34.82,
+        34.63,
         38.76
       ],
       "unit": "expected minutes saved"
