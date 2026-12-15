@@ -22,9 +22,9 @@
     "none"
   ],
   "generators": [
-    "G18",
     "G13",
-    "G16"
+    "G16",
+    "G17"
   ],
   "gate_g": "forecasting",
   "calibration_form": "none",
@@ -44,8 +44,8 @@
     "60,000-window paired dual-channel clearing stress SQLite database split across 2025 basis-point-scaled table stress_2025_v1 and 2026 native-unit table stress_2026_v2 requiring pre-rank scale conformation",
     "multi-sheet Excel monitoring dial register carrying an archived Q2-2026 provisional schedule alongside the ratified December 2026 MRS-2027 control-band thresholds"
   ],
-  "stakeholder_role": "chief methodology director setting the 2027 RASE-4 statistical monitoring rule and systemic reserve escalation dial",
-  "role_family": "statistical_office_head",
+  "stakeholder_role": "chair of monitoring governance and lead quantitative auditor certifying the 2027 RASE-4 statistical monitoring rule and systemic reserve escalation dial",
+  "role_family": "compliance_or_audit",
   "scoring_unit": "other",
   "spine": {
     "file": "signature_event_log_2026.csv",
@@ -1035,7 +1035,7 @@
   "results": "R1 conformed 3,200x544 cohort CSV, 30,000-event signature log CSV, and 60,000-window SQLite stress archive; R2 debiased structural log-odds slope beta_1 (0.943) and population linear-predictor norm gamma (2.112) via Sur-Candes / Salehi logistic AMP; R3 expected unseen anomaly signatures U(2.0) (20,776) and U(3.0) (30,256) via Kiefer-Wolfowitz NPMLE / Orlitsky-Suresh-Wu SGT; R4 residual upper-tail dependence coefficient eta (0.799) and 2027 simultaneous 1-in-5,000 dual breaches E_dual (15.61/M) via Ledford-Tawn Frechet-Hill/GPD; R5 internal structural invariance diagnostics; R6 2027 RASE-4 monitoring rule determination (Band-2 / Band-2 / Band-2 and Dial-B).",
   "architecture_spent": false,
   "skeleton": {
-    "combination_structure": "policy_dial_or_rule_optimization",
+    "combination_structure": "multigate_banded_rule_profile",
     "decision_form": "monitoring_rule_with_alerts",
     "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
     "lessons": [

@@ -34,7 +34,7 @@
   "guard": "PASS (0 BLOCK, 0 WARN)",
   "heart": "PASS (0 BLOCK, 0 WARN)",
   "surface": "PASS (0 BLOCK, 0 WARN)",
-  "template_check": "PASS (0 BLOCK, 0 WARN, combo=policy_dial_or_rule_optimization, form=monitoring_rule_with_alerts)"
+  "template_check": "PASS (0 BLOCK, 0 WARN, combo=multigate_banded_rule_profile, form=monitoring_rule_with_alerts)"
  },
  "judge": {
   "date": "2026-12-15",
@@ -270,7 +270,7 @@
   },
   {
    "date": "2026-12-15",
-   "event": "Architecture 15 platform Run 1 triaged at 75.0/100 (REDESIGN): exact O/O/S/O call landed; Step 2 RMT+BBP (R229) and Step 3 panel ARFIMA ReML (R230) cracked cleanly, Step 1 MAR(1,1)-t approximated to ~3% via K=4 MS-AR(2)-t Hamilton EM (R231). Archived to runs/arch15/ and re-rooting task4 to Architecture 16 in general-statistics-data-science / forecasting."
+   "event": "Architecture 15 platform Run 1 triaged at 75.0/100 (REDESIGN): exact O/O/S/O call landed; Step 2 RMT+BBP (R235) and Step 3 panel ARFIMA ReML (R236) cracked cleanly, Step 1 MAR(1,1)-t approximated to ~3% via K=4 MS-AR(2)-t Hamilton EM (R237). Archived to runs/arch15/ and re-rooting task4 to Architecture 16 in general-statistics-data-science / forecasting."
   },
   {
    "date": "2026-12-15",
@@ -358,7 +358,7 @@
     "date": "2026-12-15",
     "graded": true,
     "run1_score": 75.0,
-    "verdict": "not stumped (REDESIGN): Response 1 landed exact 4-checkpoint override call O/O/S/O (H1_2027 224.3, H2_2027 448.3, H1_2028 436.9, H2_2028 349.6 SRU), cracked Step 2 RMT+BBP (12.17/33.78 vs 12.15/33.59 DU^2) and Step 3 panel ARFIMA ReML (154.7/275.3 vs 157.5/280.8 DU) dead-center, and approximated Step 1 MAR(1,1)-t tail within ~3% via 29-param K=4 MS-AR(2)-t Hamilton EM (20.07 vs 19.40). Logged R229, R230, R231. Re-rooting to Architecture 16.",
+    "verdict": "not stumped (REDESIGN): Response 1 landed exact 4-checkpoint override call O/O/S/O (H1_2027 224.3, H2_2027 448.3, H1_2028 436.9, H2_2028 349.6 SRU), cracked Step 2 RMT+BBP (12.17/33.78 vs 12.15/33.59 DU^2) and Step 3 panel ARFIMA ReML (154.7/275.3 vs 157.5/280.8 DU) dead-center, and approximated Step 1 MAR(1,1)-t tail within ~3% via 29-param K=4 MS-AR(2)-t Hamilton EM (20.07 vs 19.40). Logged R235, R236, R237. Re-rooting to Architecture 16.",
     "texts": "runs/arch15/run1.md",
     "triage": "runs/arch15/triage.md"
    }

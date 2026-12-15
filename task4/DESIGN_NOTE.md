@@ -165,7 +165,7 @@ Variant battery: 12 variants of every modelled transport (AMP penalties l2=0..18
 ## Tried and rejected
 
 - Architectures 1-14 (2026-10-20 to 2026-11-25): Earlier physical/logistics/fleet designs retired after platform runs or 2026-12-11/12-13 anti-template and closed-strategy audits (archived in `cards/task4.json` lineage).
-- Architecture 15 (2026-12-14 to 2026-12-15, Aldercrest Statistical Systems Inc., MAR(1,1)-t + RMT/BBP + panel ARFIMA): Platform Response 1 scored 75.0/100 (REDESIGN), cracking Step 2 RMT+BBP (`R229`) and Step 3 panel ARFIMA ReML (`R230`) cleanly and approximating Step 1 MAR(1,1)-t via 29-param K=4 MS-AR(2)-t Hamilton EM (`R231`). World and all three mechanisms permanently retired; re-rooted to Architecture 16.
+- Architecture 15 (2026-12-14 to 2026-12-15, Aldercrest Statistical Systems Inc., MAR(1,1)-t + RMT/BBP + panel ARFIMA): Platform Response 1 scored 75.0/100 (REDESIGN), cracking Step 2 RMT+BBP (`R235`) and Step 3 panel ARFIMA ReML (`R236`) cleanly and approximating Step 1 MAR(1,1)-t via 29-param K=4 MS-AR(2)-t Hamilton EM (`R237`). World and all three mechanisms permanently retired; re-rooted to Architecture 16.
 - Arch 16 Candidate A (KSS leave-one-out bipartite variance decomposition): Discarded immediately after checking `skeleton_vocab.json` showed `twoway_fe_limited_mobility_bias` already existed on file.
 - Arch 16 Candidate B (Superposed renewal deconvolution / Boolean coverage / Cumulant-cancelling convolution): Discarded immediately after checking `precedents.json` showed `R207`, `R208`, and `R201` had already retired them.
 - Arch 16 Candidate C (Nonparametric 3-view BJR spectral mixture at K=3): Prototyped in Python and discarded because overlapping K=3 singular value s_3=0.010 gave wider spectral variance while GMM(K=3) landed within ~8% on class 2.
@@ -237,7 +237,7 @@ Keep in any voice rewrite: the decision question (2027 monitoring rule profile a
 
 ## Frontier check
 
-Precedents: Checked `precedents.json` through `R231` (including Arch 15 reflexes `R229`-`R231`) and `skeleton.py closed` (`OS-01`..`OS-55`); zero overlap across all three mechanisms.
+Precedents: Checked `precedents.json` through `R237` (including Arch 15 reflexes `R235`-`R237`) and `skeleton.py closed` (`OS-01`..`OS-55`); zero overlap across all three mechanisms.
 Shallow path checks: 5-fold CV logistic regression, rarefaction Heaps power law (`R^2=0.9993`), 50/50 split Chao-2009, full-sample AIC-winning Student-t copula, and BIC-winning GMM(3) all earn 10/100.
 Assumption made false: (1) That 5-fold CV calibration slope ~ 1.0 certifies unbiased structural slopes and signal norm in proportional high-dimensional logit; (2) That R^2=0.9993 rarefaction fit or t=1 backtest certifies t=3 unseen discovery; (3) That +7,868 log-likelihood copula AIC dominance certifies asymptotic dependence chi > 0 at p=0.0002.
 Forcing: Every golden variant across all 12 full-chain specs holds Band-2 / Band-2 / Band-2 and Dial-B with > 3x family spread margin on every open gate; every shortcut crosses a band boundary in the opposite or lower direction.
