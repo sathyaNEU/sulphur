@@ -1,0 +1,680 @@
+{
+  "rubric": "v6",
+  "steps": {
+    "Step1": {
+      "title": "Full-model structural signal sensitivity and linear-predictor dispersion",
+      "hard": true,
+      "share": 25.0
+    },
+    "Step2": {
+      "title": "Multi-horizon unseen anomaly-signature discovery forecasts",
+      "hard": true,
+      "share": 25.0
+    },
+    "Step3": {
+      "title": "Sub-asymptotic dual-channel simultaneous extreme breach exposure",
+      "hard": true,
+      "share": 25.0
+    }
+  },
+  "results": [
+    {
+      "id": "R1",
+      "name": "Conformed telemetry and cohort archives",
+      "graded_as": "Instruction following",
+      "figure": "r1_counts",
+      "depends": [],
+      "independent": "",
+      "golden": [
+        3200,
+        30000,
+        60000
+      ],
+      "ordered": true,
+      "passes": {
+        "quick": [
+          3680,
+          30800,
+          60000
+        ],
+        "careful": [
+          3200,
+          30000,
+          60000
+        ],
+        "thorough": [
+          3200,
+          30000,
+          60000
+        ]
+      }
+    },
+    {
+      "id": "R2",
+      "name": "Debiased logistic signal (beta_1, gamma)",
+      "graded_as": "Step 1 result",
+      "step": "Step1",
+      "figure": "r2_pair",
+      "depends": [
+        "R1"
+      ],
+      "independent": "",
+      "golden": {
+        "beta1": 0.9428282988304981,
+        "gamma": 2.112031418775763
+      },
+      "bands": {
+        "beta1": [
+          0.9145434498655831,
+          0.9711131477954131
+        ],
+        "gamma": [
+          2.04867047621249,
+          2.175392361339036
+        ]
+      },
+      "precedent": [
+        "N30",
+        "N35"
+      ],
+      "passes": {
+        "quick": {
+          "beta1": 1.2768405039612598,
+          "gamma": 3.316237486561973
+        },
+        "careful": {
+          "beta1": 0.6194009712310579,
+          "gamma": 1.5813650897217264
+        },
+        "thorough": {
+          "beta1": 0.9428282988304981,
+          "gamma": 2.112031418775763
+        }
+      }
+    },
+    {
+      "id": "R3",
+      "name": "Multi-horizon unseen signatures U(2.0), U(3.0)",
+      "graded_as": "Step 2 result",
+      "step": "Step2",
+      "figure": "r3_pair",
+      "depends": [
+        "R1"
+      ],
+      "independent": "",
+      "golden": {
+        "u2": 20775.808633087025,
+        "u3": 30255.641643495885
+      },
+      "bands": {
+        "u2": [
+          19486.0,
+          21007.135916570893
+        ],
+        "u3": [
+          25900.0,
+          30812.11827621744
+        ]
+      },
+      "precedent": [
+        "N01",
+        "N02"
+      ],
+      "passes": {
+        "quick": {
+          "u2": 24836.0,
+          "u3": 37254.0
+        },
+        "careful": {
+          "u2": 24372.691013074167,
+          "u3": 35105.589447801234
+        },
+        "thorough": {
+          "u2": 20775.808633087025,
+          "u3": 30255.641643495885
+        }
+      }
+    },
+    {
+      "id": "R4",
+      "name": "Sub-asymptotic dual-channel tail (eta, E_dual)",
+      "graded_as": "Step 3 result",
+      "step": "Step3",
+      "figure": "r4_pair",
+      "depends": [
+        "R1"
+      ],
+      "independent": "",
+      "golden": {
+        "eta": 0.7994856027452424,
+        "e_dual": 15.605140490989635
+      },
+      "bands": {
+        "eta": [
+          0.7537897218210791,
+          0.8234701708275997
+        ],
+        "e_dual": [
+          11.5,
+          17.0
+        ]
+      },
+      "precedent": [
+        "N29"
+      ],
+      "passes": {
+        "quick": {
+          "eta": 0.7347228205100828,
+          "e_dual": 4.799423397483515
+        },
+        "careful": {
+          "eta": 1.0,
+          "e_dual": 95.0
+        },
+        "thorough": {
+          "eta": 0.7994856027452424,
+          "e_dual": 15.605140490989635
+        }
+      }
+    },
+    {
+      "id": "R5",
+      "name": "Internal structural invariance diagnostics",
+      "graded_as": "Step-by-Step",
+      "figure": "r5_invariance",
+      "depends": [
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "independent": "",
+      "golden": "PASS",
+      "precedent": [
+        "N05"
+      ],
+      "passes": {
+        "quick": "FAIL",
+        "careful": "FAIL",
+        "thorough": "PASS"
+      }
+    },
+    {
+      "id": "R6",
+      "name": "2027 monitoring rule profile and Dial-B call",
+      "graded_as": "Final Recommendation",
+      "figure": "r6_call",
+      "depends": [
+        "R2",
+        "R3",
+        "R4",
+        "R5"
+      ],
+      "independent": "",
+      "golden": [
+        "Band-2",
+        "Band-2",
+        "Band-2",
+        "Dial-B"
+      ],
+      "ordered": true,
+      "precedent": [
+        "N41",
+        "N45"
+      ],
+      "passes": {
+        "quick": [
+          "Band-3",
+          "Band-3",
+          "Band-1",
+          "Dial-C"
+        ],
+        "careful": [
+          "Band-1",
+          "Band-3",
+          "Band-3",
+          "Dial-C"
+        ],
+        "thorough": [
+          "Band-2",
+          "Band-2",
+          "Band-2",
+          "Dial-B"
+        ]
+      }
+    }
+  ],
+  "hints": [
+    {
+      "sentence": "Unpenalized high-dimensional logistic MLE inflates slopes and norm at kappa=0.170 while CV-winning Ridge shrinks both.",
+      "rescues": [
+        "R2"
+      ]
+    },
+    {
+      "sentence": "Rarefaction Heaps extrapolation overshoots and Chao-2009 undershoots multi-horizon unseen signature counts at t=3x.",
+      "rescues": [
+        "R3"
+      ]
+    },
+    {
+      "sentence": "The dual-channel stress copula is asymptotically independent despite Student-t winning full-sample AIC.",
+      "rescues": [
+        "R4"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "name": "Golden (AMP + KW/OSW + Ledford-Tawn)",
+      "answer": [
+        "Band-2",
+        "Band-2",
+        "Band-2",
+        "Dial-B"
+      ],
+      "golden": true
+    },
+    {
+      "name": "Rigorous standard (RidgeCV + Heaps + Student-t AIC)",
+      "answer": [
+        "Band-1",
+        "Band-3",
+        "Band-3",
+        "Dial-C"
+      ]
+    },
+    {
+      "name": "Reflex (RidgeCV + Chao-2009 + Gaussian)",
+      "answer": [
+        "Band-1",
+        "Band-1",
+        "Band-1",
+        "Dial-A"
+      ]
+    },
+    {
+      "name": "Direct raw (MLE + Linear GT + Gaussian)",
+      "answer": [
+        "Band-3",
+        "Band-3",
+        "Band-1",
+        "Dial-C"
+      ]
+    },
+    {
+      "name": "Generous (MLE + Heaps + Gumbel)",
+      "answer": [
+        "Band-3",
+        "Band-3",
+        "Band-3",
+        "Dial-C"
+      ]
+    },
+    {
+      "name": "Calibrated (Platt + 50/50 split + const chi98)",
+      "answer": [
+        "Band-1",
+        "Band-3",
+        "Band-3",
+        "Dial-B"
+      ]
+    },
+    {
+      "name": "Hedge (Univariate + ZTNB + Surv-Gumbel)",
+      "answer": [
+        "Band-1",
+        "Band-1",
+        "Band-1",
+        "Dial-A"
+      ]
+    },
+    {
+      "name": "Cutoff (Top-20 + Chao-2009 + BIC GMM3)",
+      "answer": [
+        "Band-1",
+        "Band-1",
+        "Band-1",
+        "Dial-A"
+      ]
+    }
+  ],
+  "forcing": {
+    "kind": "set",
+    "golden_family": [
+      {
+        "name": "amp_l2_0 + kw_k18_g160 + lt_frechet_hill_960",
+        "answer": [
+          "Band-2",
+          "Band-2",
+          "Band-2",
+          "Dial-B"
+        ]
+      },
+      {
+        "name": "amp_l2_25 + kw_k15_g160 + lt_frechet_hill_970",
+        "answer": [
+          "Band-2",
+          "Band-2",
+          "Band-2",
+          "Dial-B"
+        ]
+      },
+      {
+        "name": "amp_l2_50 + kw_k22_g200 + lt_frechet_hill_975",
+        "answer": [
+          "Band-2",
+          "Band-2",
+          "Band-2",
+          "Dial-B"
+        ]
+      },
+      {
+        "name": "amp_l2_80 + kw_allk + lt_frechet_hill_980",
+        "answer": [
+          "Band-2",
+          "Band-2",
+          "Band-2",
+          "Dial-B"
+        ]
+      },
+      {
+        "name": "amp_l2_120 + kw_lam005 + lt_frechet_hill_985",
+        "answer": [
+          "Band-2",
+          "Band-2",
+          "Band-2",
+          "Dial-B"
+        ]
+      },
+      {
+        "name": "amp_l2_180 + et_nnls_k15 + lt_frechet_hill_990",
+        "answer": [
+          "Band-2",
+          "Band-2",
+          "Band-2",
+          "Dial-B"
+        ]
+      },
+      {
+        "name": "amp_sub2900_l2_50 + et_nnls_k18 + lt_frechet_weib_975",
+        "answer": [
+          "Band-2",
+          "Band-2",
+          "Band-2",
+          "Dial-B"
+        ]
+      },
+      {
+        "name": "amp_sub3040_l2_50 + et_nnls_k22 + lt_frechet_weib_985",
+        "answer": [
+          "Band-2",
+          "Band-2",
+          "Band-2",
+          "Dial-B"
+        ]
+      },
+      {
+        "name": "amp_sub3040_mle + osw_bin_k2 + lt_pareto_hill_975",
+        "answer": [
+          "Band-2",
+          "Band-2",
+          "Band-2",
+          "Dial-B"
+        ]
+      },
+      {
+        "name": "amp_colstd_mle + osw_bin_k3 + lt_pareto_hill_985",
+        "answer": [
+          "Band-2",
+          "Band-2",
+          "Band-2",
+          "Dial-B"
+        ]
+      },
+      {
+        "name": "amp_colstd_l2_50 + osw_bin_k4 + lt_frechet_ols_975",
+        "answer": [
+          "Band-2",
+          "Band-2",
+          "Band-2",
+          "Dial-B"
+        ]
+      },
+      {
+        "name": "amp_colstd_l2_120 + kw_k12_g160 + lt_frechet_ols_985",
+        "answer": [
+          "Band-2",
+          "Band-2",
+          "Band-2",
+          "Dial-B"
+        ]
+      }
+    ],
+    "shortcuts": [
+      {
+        "name": "Rigorous standard (RidgeCV + Heaps + Student-t)",
+        "answer": [
+          "Band-1",
+          "Band-3",
+          "Band-3",
+          "Dial-C"
+        ]
+      },
+      {
+        "name": "Direct raw (MLE + LinGT + Gaussian)",
+        "answer": [
+          "Band-3",
+          "Band-3",
+          "Band-1",
+          "Dial-C"
+        ]
+      },
+      {
+        "name": "Reflex (RidgeCV + Chao-2009 + Gaussian)",
+        "answer": [
+          "Band-1",
+          "Band-1",
+          "Band-1",
+          "Dial-A"
+        ]
+      },
+      {
+        "name": "Cutoff (Top-20 + Chao-2009 + GMM3)",
+        "answer": [
+          "Band-1",
+          "Band-1",
+          "Band-1",
+          "Dial-A"
+        ]
+      }
+    ],
+    "perturbations": [
+      {
+        "input": "beta_1 -10%",
+        "answer": [
+          "Band-2",
+          "Band-2",
+          "Band-2",
+          "Dial-B"
+        ]
+      },
+      {
+        "input": "beta_1 +10%",
+        "answer": [
+          "Band-2",
+          "Band-2",
+          "Band-2",
+          "Dial-B"
+        ]
+      },
+      {
+        "input": "gamma -10%",
+        "answer": [
+          "Band-2",
+          "Band-2",
+          "Band-2",
+          "Dial-B"
+        ]
+      },
+      {
+        "input": "gamma +10%",
+        "answer": [
+          "Band-2",
+          "Band-2",
+          "Band-2",
+          "Dial-B"
+        ]
+      },
+      {
+        "input": "U(3.0) -15%",
+        "answer": [
+          "Band-2",
+          "Band-2",
+          "Band-2",
+          "Dial-B"
+        ]
+      },
+      {
+        "input": "U(3.0) +5%",
+        "answer": [
+          "Band-2",
+          "Band-2",
+          "Band-2",
+          "Dial-B"
+        ]
+      },
+      {
+        "input": "E_dual -20%",
+        "answer": [
+          "Band-2",
+          "Band-2",
+          "Band-2",
+          "Dial-B"
+        ]
+      },
+      {
+        "input": "E_dual +20%",
+        "answer": [
+          "Band-2",
+          "Band-2",
+          "Band-2",
+          "Dial-B"
+        ]
+      }
+    ]
+  },
+  "factorial": {
+    "golden_answer": [
+      "Band-2",
+      "Band-2",
+      "Band-2",
+      "Dial-B"
+    ],
+    "reflex_route": {
+      "answer": [
+        "Band-1",
+        "Band-3",
+        "Band-3",
+        "Dial-C"
+      ]
+    },
+    "judgments": [
+      {
+        "id": "S1",
+        "name": "High-dimensional logistic AMP phase-transition debiasing",
+        "kind": "stump",
+        "step": "Step1",
+        "precedent": [
+          "N30"
+        ],
+        "dropped": {
+          "answer": [
+            "Band-1",
+            "Band-2",
+            "Band-2",
+            "Dial-A"
+          ],
+          "results_moved": [
+            "R2",
+            "R6"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "Band-2",
+            "Band-3",
+            "Band-3",
+            "Dial-C"
+          ],
+          "results_rescued": [
+            "R2"
+          ]
+        }
+      },
+      {
+        "id": "S2",
+        "name": "Multi-horizon nonparametric unseen-signature discovery (KW NPMLE / OSW SGT)",
+        "kind": "stump",
+        "step": "Step2",
+        "precedent": [
+          "N01"
+        ],
+        "dropped": {
+          "answer": [
+            "Band-2",
+            "Band-3",
+            "Band-2",
+            "Dial-B"
+          ],
+          "results_moved": [
+            "R3",
+            "R6"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "Band-1",
+            "Band-2",
+            "Band-3",
+            "Dial-C"
+          ],
+          "results_rescued": [
+            "R3"
+          ]
+        }
+      },
+      {
+        "id": "S3",
+        "name": "Ledford-Tawn sub-asymptotic residual tail dependence under asymptotic independence",
+        "kind": "stump",
+        "step": "Step3",
+        "precedent": [
+          "N29"
+        ],
+        "dropped": {
+          "answer": [
+            "Band-2",
+            "Band-2",
+            "Band-3",
+            "Dial-C"
+          ],
+          "results_moved": [
+            "R4",
+            "R6"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "Band-1",
+            "Band-3",
+            "Band-2",
+            "Dial-A"
+          ],
+          "results_rescued": [
+            "R4"
+          ]
+        }
+      }
+    ]
+  }
+}

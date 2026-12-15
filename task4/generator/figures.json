@@ -1,0 +1,1673 @@
+{
+  "task": "task4",
+  "architecture": 16,
+  "as_of": "2026-12-31",
+  "organization": "Stichting Rijnwaard Statistiek",
+  "standard": "MRS-2027",
+  "call": "Band-2 / Band-2 / Band-2 + Dial-B",
+  "call_list": [
+    "Band-2",
+    "Band-2",
+    "Band-2",
+    "Dial-B"
+  ],
+  "call_sentence": "Activate Monitoring Rule Profile Band-2 (Elevated) for Gate_Cls, Band-2 (Expanded) for Gate_Nov, and Band-2 (Active-Breaker) for Gate_Tail with Systemic Reserve Escalation Dial-B (Elevated Monitoring) for the January 2027 RASE-4 rollout, rejecting both the Band-1/Dial-A under-provisioning profile and the Band-3/Dial-C over-escalation profile.",
+  "conformation": {
+    "cohort": {
+      "raw_rows": 3680,
+      "provisional_excluded": 280,
+      "duplicates_superseded": 200,
+      "settled_rows": 3200,
+      "n_features": 544,
+      "positive_rate": 0.45125
+    },
+    "signatures": {
+      "raw_rows": 30800,
+      "shadow_excluded": 800,
+      "legacy_remapped": 1405,
+      "settled_events": 30000,
+      "s_obs": 16820,
+      "crosswalk_entries": 1517
+    },
+    "stress": {
+      "v1_2025_rows": 30000,
+      "v2_2026_rows": 30000,
+      "total_windows": 60000,
+      "v1_scale_divisor": 100.0
+    },
+    "phi_1_to_10": [
+      12418,
+      2278,
+      1218,
+      524,
+      156,
+      57,
+      18,
+      5,
+      1,
+      7
+    ]
+  },
+  "graded": {
+    "F1_beta1": {
+      "value": 0.9428282988304981,
+      "display": 0.943,
+      "band": [
+        0.915,
+        0.971
+      ],
+      "unit": "log-odds per SD"
+    },
+    "F1_gamma": {
+      "value": 2.112031418775763,
+      "display": 2.112,
+      "band": [
+        2.049,
+        2.175
+      ],
+      "unit": "log-odds SD"
+    },
+    "F2_u2": {
+      "value": 20775.808633087025,
+      "display": 20776,
+      "band": [
+        19486,
+        21008
+      ],
+      "unit": "unseen signature codes"
+    },
+    "F2_u3": {
+      "value": 30255.641643495885,
+      "display": 30256,
+      "band": [
+        25900,
+        30813
+      ],
+      "unit": "unseen signature codes"
+    },
+    "F3_eta": {
+      "value": 0.7994856027452424,
+      "display": 0.799,
+      "band": [
+        0.754,
+        0.823
+      ],
+      "unit": "tail scaling exponent"
+    },
+    "F3_e_dual": {
+      "value": 15.605140490989635,
+      "display": 15.61,
+      "band": [
+        11.5,
+        17.0
+      ],
+      "unit": "breaches per 1,000,000 windows"
+    }
+  },
+  "beta1": 0.9428282988304981,
+  "gamma": 2.112031418775763,
+  "u2": 20775.808633087025,
+  "u3": 30255.641643495885,
+  "eta": 0.7994856027452424,
+  "e_dual": 15.605140490989635,
+  "r1_counts": [
+    3200,
+    30000,
+    60000
+  ],
+  "r2_pair": {
+    "beta1": 0.9428282988304981,
+    "gamma": 2.112031418775763
+  },
+  "r3_pair": {
+    "u2": 20775.808633087025,
+    "u3": 30255.641643495885
+  },
+  "r4_pair": {
+    "eta": 0.7994856027452424,
+    "e_dual": 15.605140490989635
+  },
+  "r5_invariance": "PASS",
+  "r6_call": [
+    "Band-2",
+    "Band-2",
+    "Band-2",
+    "Dial-B"
+  ],
+  "display": {
+    "beta1": 0.943,
+    "gamma": 2.112,
+    "u2": 20776,
+    "u3": 30256,
+    "eta": 0.799,
+    "e_dual": 15.61,
+    "gate_cls": 1.99,
+    "gate_nov": 30256,
+    "gate_tail": 15.61,
+    "dial_sys": 6.73
+  },
+  "gates_ratified": {
+    "Gate_Cls": {
+      "name": "Classifier Signal Gate",
+      "l1": 1.55,
+      "l2": 2.75,
+      "labels": [
+        "Band-1 (Standard)",
+        "Band-2 (Elevated)",
+        "Band-3 (Maximum)"
+      ],
+      "status": "RATIFIED_DEC2026"
+    },
+    "Gate_Nov": {
+      "name": "Novel-Signature Quarantine Gate",
+      "l1": 24000.0,
+      "l2": 32000.0,
+      "labels": [
+        "Band-1 (Routine)",
+        "Band-2 (Expanded)",
+        "Band-3 (Surge-Quarantine)"
+      ],
+      "status": "RATIFIED_DEC2026"
+    },
+    "Gate_Tail": {
+      "name": "Dual-Channel Concurrency Gate",
+      "l1": 9.5,
+      "l2": 21.0,
+      "labels": [
+        "Band-1 (Passive)",
+        "Band-2 (Active-Breaker)",
+        "Band-3 (Hard-Lockout)"
+      ],
+      "status": "RATIFIED_DEC2026"
+    },
+    "Dial_Sys": {
+      "name": "Systemic Reserve Escalation Dial",
+      "l1": 5.1,
+      "l2": 7.95,
+      "labels": [
+        "Dial-A (Baseline)",
+        "Dial-B (Elevated Monitoring)",
+        "Dial-C (Full Escalation)"
+      ],
+      "status": "RATIFIED_DEC2026"
+    }
+  },
+  "params_ratified": {
+    "rollout_effective_date": "2027-01-01",
+    "as_of_cutoff_date": "2026-12-31",
+    "primary_velocity_feature": "VEL_SIG_01",
+    "expansion_multiple_phase1": 2.0,
+    "expansion_multiple_full2027": 3.0,
+    "marginal_extreme_tail_level": 0.0002,
+    "planned_windows_2027": 1000000.0,
+    "isys_exponent_cls": 0.7,
+    "isys_exponent_nov": 0.65,
+    "isys_exponent_tail": 0.75,
+    "boundary_rule": ">="
+  },
+  "rule_golden": {
+    "values": {
+      "Gate_Cls": 1.9912829896409159,
+      "Gate_Nov": 30255.641643495885,
+      "Gate_Tail": 15.605140490989635,
+      "Dial_Sys": 6.732286660635611
+    },
+    "bands": {
+      "Gate_Cls": {
+        "index": 1,
+        "label": "Band-2 (Elevated)",
+        "short": "Band-2",
+        "value": 1.9912829896409159
+      },
+      "Gate_Nov": {
+        "index": 1,
+        "label": "Band-2 (Expanded)",
+        "short": "Band-2",
+        "value": 30255.641643495885
+      },
+      "Gate_Tail": {
+        "index": 1,
+        "label": "Band-2 (Active-Breaker)",
+        "short": "Band-2",
+        "value": 15.605140490989635
+      },
+      "Dial_Sys": {
+        "index": 1,
+        "label": "Dial-B (Elevated Monitoring)",
+        "short": "Dial-B",
+        "value": 6.732286660635611
+      }
+    },
+    "profile_str": "Band-2 / Band-2 / Band-2 + Dial-B",
+    "code_list": [
+      "Band-2",
+      "Band-2",
+      "Band-2",
+      "Dial-B"
+    ]
+  },
+  "step1": {
+    "golden": {
+      "beta1": 0.9428282988304981,
+      "gamma": 2.112031418775763,
+      "b0": -0.346413322146504,
+      "alpha": 1.354266206842833,
+      "tau": 1.6782088999462337,
+      "lam": 2.0900192784465395,
+      "raw_b1": 1.2768405039612598,
+      "raw_norm": 3.316237486561973,
+      "raw_b0": -0.4691871531163788,
+      "ok": true
+    },
+    "rivals": {
+      "cv_table": {
+        "0.0": {
+          "ll": 0.7298064619512684,
+          "cal_slope": 0.3451616357301497
+        },
+        "20.0": {
+          "ll": 0.6003946361313894,
+          "cal_slope": 0.513343976984643
+        },
+        "50.0": {
+          "ll": 0.5567201059710336,
+          "cal_slope": 0.6627533507541776
+        },
+        "90.0": {
+          "ll": 0.5392700564326873,
+          "cal_slope": 0.8095880006722954
+        },
+        "140.0": {
+          "ll": 0.5337501649876235,
+          "cal_slope": 0.9579442935553061
+        },
+        "200.0": {
+          "ll": 0.5344112635336127,
+          "cal_slope": 1.1099009533270023
+        },
+        "300.0": {
+          "ll": 0.5405716581138048,
+          "cal_slope": 1.3296689917839601
+        }
+      },
+      "best_l2": 140.0,
+      "mle": {
+        "beta1": 1.2768405039612598,
+        "gamma": 3.316237486561973
+      },
+      "ridge_cv": {
+        "beta1": 0.6194009712310579,
+        "gamma": 1.5813650897217264
+      },
+      "ridge_half": {
+        "beta1": 0.7709963077624518,
+        "gamma": 1.9739212716683208
+      },
+      "hybrid": {
+        "beta1": 0.8476833564879194,
+        "gamma": 1.721265988756771
+      },
+      "univariate": {
+        "beta1": 0.6148400917512828,
+        "gamma": 0.6148400917512828
+      },
+      "platt": {
+        "beta1": 0.4407163569137771,
+        "gamma": 1.1446379553313708
+      },
+      "cutoff_top20": {
+        "beta1": 0.653323134928514,
+        "gamma": 0.9770865964051891
+      },
+      "pboot": {
+        "beta1": 0.5886758919831578,
+        "gamma": 0.9863769709729624
+      }
+    },
+    "variants": {
+      "amp_l2_0": {
+        "beta1": 0.9428282988304981,
+        "gamma": 2.112031418775763,
+        "b0": -0.346413322146504,
+        "alpha": 1.354266206842833,
+        "tau": 1.6782088999462337,
+        "lam": 2.0900192784465395,
+        "raw_b1": 1.2768405039612598,
+        "raw_norm": 3.316237486561973,
+        "raw_b0": -0.4691871531163788,
+        "ok": true
+      },
+      "amp_l2_25": {
+        "beta1": 0.9402308034552225,
+        "gamma": 2.10126944360899,
+        "b0": -0.3415948210792238,
+        "alpha": 1.0413323003578625,
+        "tau": 1.251008549575688,
+        "lam": 1.541385004743281,
+        "raw_b1": 0.9790927054293481,
+        "raw_norm": 2.5204940790453865,
+        "raw_b0": -0.3828532548822669,
+        "ok": true
+      },
+      "amp_l2_50": {
+        "beta1": 0.9380759934552227,
+        "gamma": 2.093264898111002,
+        "b0": -0.33848091928845964,
+        "alpha": 0.8985335510322294,
+        "tau": 1.0656680712000832,
+        "lam": 1.2974758454900222,
+        "raw_b1": 0.8428927535374077,
+        "raw_norm": 2.1617852953462386,
+        "raw_b0": -0.3453211658654808,
+        "ok": true
+      },
+      "amp_l2_80": {
+        "beta1": 0.9363192461463303,
+        "gamma": 2.0865677266598874,
+        "b0": -0.33593561344458106,
+        "alpha": 0.7923855990133748,
+        "tau": 0.9326254164491858,
+        "lam": 1.120630557059478,
+        "raw_b1": 0.7419258867254115,
+        "raw_norm": 1.8982650020837366,
+        "raw_b0": -0.3187043870426221,
+        "ok": true
+      },
+      "amp_l2_120": {
+        "beta1": 0.9348587472781262,
+        "gamma": 2.080591357245588,
+        "b0": -0.3336577040687826,
+        "alpha": 0.6985623150400458,
+        "tau": 0.8185960971123262,
+        "lam": 0.9683576971026457,
+        "raw_b1": 0.653057090734045,
+        "raw_norm": 1.6680938700142316,
+        "raw_b0": -0.29636834499083337,
+        "ok": true
+      },
+      "amp_l2_180": {
+        "beta1": 0.9336664745019233,
+        "gamma": 2.0750116553545355,
+        "b0": -0.33150809784338586,
+        "alpha": 0.6052936494281144,
+        "tau": 0.7085177340197822,
+        "lam": 0.8213716469613186,
+        "raw_b1": 0.5651423876999506,
+        "raw_norm": 1.4420512195179302,
+        "raw_b0": -0.2755064399193703,
+        "ok": true
+      },
+      "amp_sub2900_l2_50": {
+        "beta1": 0.9493882661303135,
+        "gamma": 2.0637492654175364,
+        "b0": -0.3128894296667355,
+        "alpha": 0.8894482951656835,
+        "tau": 1.1106741659608366,
+        "lam": 1.43176012169003,
+        "raw_b1": 0.8444317747599115,
+        "raw_norm": 2.145464540897666,
+        "raw_b0": -0.32047614288334475,
+        "ok": true
+      },
+      "amp_sub3040_l2_50": {
+        "beta1": 0.9294769142512873,
+        "gamma": 2.095741980660259,
+        "b0": -0.33204777954417475,
+        "alpha": 0.8913333198811598,
+        "tau": 1.0891919354428226,
+        "lam": 1.3701811618253277,
+        "raw_b1": 0.828473743732496,
+        "raw_norm": 2.1623553065326515,
+        "raw_b0": -0.33861241697125394,
+        "ok": true
+      },
+      "amp_sub3040_mle": {
+        "beta1": 0.9305791244538523,
+        "gamma": 2.108691409319851,
+        "b0": -0.3398957381865478,
+        "alpha": 1.3866760970940206,
+        "tau": 1.7779119995810428,
+        "lam": 2.2925053429571665,
+        "raw_b1": 1.2904118283348387,
+        "raw_norm": 3.422158380931231,
+        "raw_b0": -0.471376634301985,
+        "ok": true
+      },
+      "amp_colstd_mle": {
+        "beta1": 0.9361711327196994,
+        "gamma": 2.1089763128878496,
+        "b0": -0.3356571311109494,
+        "alpha": 1.3536225019656525,
+        "tau": 1.6759349889938282,
+        "lam": 2.0853063158252763,
+        "raw_b1": 1.2672223109400584,
+        "raw_norm": 3.3103474357511584,
+        "raw_b0": -0.45439987754324657,
+        "ok": true
+      },
+      "amp_colstd_l2_50": {
+        "beta1": 0.9324641150820894,
+        "gamma": 2.0897637208015447,
+        "b0": -0.33164992816635125,
+        "alpha": 0.8990639629851481,
+        "tau": 1.0655068748786825,
+        "lam": 1.29629467357628,
+        "raw_b1": 0.8383448826471425,
+        "raw_norm": 2.159933280424133,
+        "raw_b0": -0.3385100643026495,
+        "ok": true
+      },
+      "amp_colstd_l2_120": {
+        "beta1": 0.9304321309502569,
+        "gamma": 2.077686365648791,
+        "b0": -0.32929593451658834,
+        "alpha": 0.6990380714581367,
+        "tau": 0.8186579221561606,
+        "lam": 0.9679305963566239,
+        "raw_b1": 0.6504074824421521,
+        "raw_norm": 1.6672174094024401,
+        "raw_b0": -0.29265883972210177,
+        "ok": true
+      }
+    },
+    "kappa": 0.17
+  },
+  "step2": {
+    "golden": {
+      "u2": 20775.808633087025,
+      "u3": 30255.641643495885
+    },
+    "rivals": {
+      "heaps_r2": 0.9992728644274812,
+      "backtest_50_50": {
+        "actual": 7063.0,
+        "sgt": 6800.28125,
+        "kw": 6812.804080910775,
+        "chao": 6649.9400335947685,
+        "heaps": 8100.538663514984
+      },
+      "heaps": {
+        "u2": 24372.691013074167,
+        "u3": 35105.589447801234
+      },
+      "chao2009": {
+        "u2": 17597.16488228617,
+        "u3": 22587.64348130981
+      },
+      "ztnb": {
+        "u2": 13235.364148191184,
+        "u3": 17181.75586331573
+      },
+      "lin_gt": {
+        "u2": 24836.0,
+        "u3": 37254.0
+      },
+      "raw_gt": {
+        "u2": 25084.0,
+        "u3": 679332.0
+      },
+      "split_power": {
+        "u2": 23053.556640390725,
+        "u3": 33165.65235667428
+      }
+    },
+    "variants": {
+      "kw_k18_g160": {
+        "u2": 20775.808633087025,
+        "u3": 30255.641643495885
+      },
+      "kw_k15_g160": {
+        "u2": 20776.979556877108,
+        "u3": 30248.76132309748
+      },
+      "kw_k22_g200": {
+        "u2": 20781.353622627525,
+        "u3": 30268.28254171187
+      },
+      "kw_allk": {
+        "u2": 20840.412615645728,
+        "u3": 30446.75718993818
+      },
+      "kw_lam005": {
+        "u2": 20804.958166336088,
+        "u3": 30343.711308899557
+      },
+      "et_nnls_k15": {
+        "u2": 20771.208669930333,
+        "u3": 30248.01283338366
+      },
+      "et_nnls_k18": {
+        "u2": 20771.41150904187,
+        "u3": 30243.8945983241
+      },
+      "et_nnls_k22": {
+        "u2": 20773.938798324718,
+        "u3": 30249.70142322778
+      },
+      "osw_bin_k2": {
+        "u2": 20201.076055479345,
+        "u3": 28012.141410827637
+      },
+      "osw_bin_k3": {
+        "u2": 20237.204242804,
+        "u3": 28144.126210927963
+      },
+      "osw_bin_k4": {
+        "u2": 20233.681985394433,
+        "u3": 28129.65011805296
+      },
+      "kw_k12_g160": {
+        "u2": 20780.38068102038,
+        "u3": 30234.715846120554
+      }
+    },
+    "osw_thm1": {
+      "r2": 3.1265443094951277,
+      "r3": 2.064732367054021,
+      "u2": 19724.897723029902,
+      "u3": 26228.96561068774
+    }
+  },
+  "step3": {
+    "golden": {
+      "eta": 0.7994856027452424,
+      "p_joint": 1.5605140490989634e-05,
+      "e_dual": 15.605140490989635
+    },
+    "rivals": {
+      "rho_g": 0.4694456410201655,
+      "tau_e": 0.353340495674928,
+      "ll_gauss": 7468.429320581551,
+      "ll_t": 15336.052440396052,
+      "rho_t": 0.5852508294647635,
+      "nu_t": 2.000000000000004,
+      "bic_gm2": 305598.6337073732,
+      "bic_gm3": 304329.87122703105,
+      "chi_curve": {
+        "0.9": 0.39600000000000013,
+        "0.95": 0.3239999999999997,
+        "0.98": 0.2683333333333331,
+        "0.99": 0.19333333333333316,
+        "0.995": 0.1766666666666665
+      },
+      "gaussian": {
+        "eta": 0.7347228205100828,
+        "e_dual": 4.799423397483515
+      },
+      "student_t": {
+        "eta": 1.0,
+        "e_dual": 95.0
+      },
+      "gumbel": {
+        "eta": 1.0,
+        "e_dual": 86.9098959084269
+      },
+      "surv_gumbel": {
+        "eta": 0.6387576173046101,
+        "e_dual": 1.6185196449711843
+      },
+      "gmm3_bic": {
+        "eta": 0.62,
+        "e_dual": 4.352316721028259
+      },
+      "gmm2": {
+        "eta": 0.85,
+        "e_dual": 22.78945184302337
+      },
+      "const_chi98": {
+        "eta": 1.0,
+        "e_dual": 53.66666666666662
+      }
+    },
+    "variants": {
+      "lt_frechet_hill_960": {
+        "eta": 0.7981766404325159,
+        "p_joint": 1.5439016804523416e-05,
+        "e_dual": 15.439016804523416
+      },
+      "lt_frechet_hill_970": {
+        "eta": 0.7970560285035573,
+        "p_joint": 1.5295368256271463e-05,
+        "e_dual": 15.295368256271463
+      },
+      "lt_frechet_hill_975": {
+        "eta": 0.7994856027452424,
+        "p_joint": 1.5605140490989634e-05,
+        "e_dual": 15.605140490989635
+      },
+      "lt_frechet_hill_980": {
+        "eta": 0.7940852367614706,
+        "p_joint": 1.4945433480561479e-05,
+        "e_dual": 14.94543348056148
+      },
+      "lt_frechet_hill_985": {
+        "eta": 0.7936649497946928,
+        "p_joint": 1.4895628085931794e-05,
+        "e_dual": 14.895628085931794
+      },
+      "lt_frechet_hill_990": {
+        "eta": 0.8019443180265781,
+        "p_joint": 1.5806894988036458e-05,
+        "e_dual": 15.806894988036458
+      },
+      "lt_frechet_weib_975": {
+        "eta": 0.7988713288546193,
+        "p_joint": 1.5512413580845084e-05,
+        "e_dual": 15.512413580845084
+      },
+      "lt_frechet_weib_985": {
+        "eta": 0.7927907157347378,
+        "p_joint": 1.4776055773176486e-05,
+        "e_dual": 14.776055773176486
+      },
+      "lt_pareto_hill_975": {
+        "eta": 0.7833235388672453,
+        "p_joint": 1.4034512109412212e-05,
+        "e_dual": 14.034512109412212
+      },
+      "lt_pareto_hill_985": {
+        "eta": 0.7829578472595919,
+        "p_joint": 1.3973144828995205e-05,
+        "e_dual": 13.973144828995204
+      },
+      "lt_frechet_ols_975": {
+        "eta": 0.7794937635552786,
+        "p_joint": 1.3253041552479886e-05,
+        "e_dual": 13.253041552479887
+      },
+      "lt_frechet_ols_985": {
+        "eta": 0.7690290320362564,
+        "p_joint": 1.232923906054666e-05,
+        "e_dual": 12.329239060546659
+      }
+    },
+    "ext_variants": {
+      "lt_frechet_hill_950": {
+        "eta": 0.8080972697707568,
+        "p_joint": 1.680264971193474e-05,
+        "e_dual": 16.80264971193474
+      },
+      "lt_frechet_gpd_975": {
+        "eta": 0.7666145226415955,
+        "p_joint": 1.2532264728925099e-05,
+        "e_dual": 12.5322647289251
+      },
+      "lt_frechet_gpd_985": {
+        "eta": 0.7537897218210791,
+        "p_joint": 1.1654057185369787e-05,
+        "e_dual": 11.654057185369787
+      }
+    }
+  },
+  "routes": {
+    "golden": {
+      "values": {
+        "Gate_Cls": 1.9912829896409159,
+        "Gate_Nov": 30255.641643495885,
+        "Gate_Tail": 15.605140490989635,
+        "Dial_Sys": 6.732286660635611
+      },
+      "bands": {
+        "Gate_Cls": {
+          "index": 1,
+          "label": "Band-2 (Elevated)",
+          "short": "Band-2",
+          "value": 1.9912829896409159
+        },
+        "Gate_Nov": {
+          "index": 1,
+          "label": "Band-2 (Expanded)",
+          "short": "Band-2",
+          "value": 30255.641643495885
+        },
+        "Gate_Tail": {
+          "index": 1,
+          "label": "Band-2 (Active-Breaker)",
+          "short": "Band-2",
+          "value": 15.605140490989635
+        },
+        "Dial_Sys": {
+          "index": 1,
+          "label": "Dial-B (Elevated Monitoring)",
+          "short": "Dial-B",
+          "value": 6.732286660635611
+        }
+      },
+      "profile_str": "Band-2 / Band-2 / Band-2 + Dial-B",
+      "code_list": [
+        "Band-2",
+        "Band-2",
+        "Band-2",
+        "Dial-B"
+      ]
+    },
+    "rigorous_standard": {
+      "values": {
+        "Gate_Cls": 0.9794990724445263,
+        "Gate_Nov": 35105.589447801234,
+        "Gate_Tail": 95.0,
+        "Dial_Sys": 13.004371566611503
+      },
+      "bands": {
+        "Gate_Cls": {
+          "index": 0,
+          "label": "Band-1 (Standard)",
+          "short": "Band-1",
+          "value": 0.9794990724445263
+        },
+        "Gate_Nov": {
+          "index": 2,
+          "label": "Band-3 (Surge-Quarantine)",
+          "short": "Band-3",
+          "value": 35105.589447801234
+        },
+        "Gate_Tail": {
+          "index": 2,
+          "label": "Band-3 (Hard-Lockout)",
+          "short": "Band-3",
+          "value": 95.0
+        },
+        "Dial_Sys": {
+          "index": 2,
+          "label": "Dial-C (Full Escalation)",
+          "short": "Dial-C",
+          "value": 13.004371566611503
+        }
+      },
+      "profile_str": "Band-1 / Band-3 / Band-3 + Dial-C",
+      "code_list": [
+        "Band-1",
+        "Band-3",
+        "Band-3",
+        "Dial-C"
+      ]
+    },
+    "reflex": {
+      "values": {
+        "Gate_Cls": 0.9794990724445263,
+        "Gate_Nov": 22587.64348130981,
+        "Gate_Tail": 4.799423397483515,
+        "Dial_Sys": 2.2459625866103923
+      },
+      "bands": {
+        "Gate_Cls": {
+          "index": 0,
+          "label": "Band-1 (Standard)",
+          "short": "Band-1",
+          "value": 0.9794990724445263
+        },
+        "Gate_Nov": {
+          "index": 0,
+          "label": "Band-1 (Routine)",
+          "short": "Band-1",
+          "value": 22587.64348130981
+        },
+        "Gate_Tail": {
+          "index": 0,
+          "label": "Band-1 (Passive)",
+          "short": "Band-1",
+          "value": 4.799423397483515
+        },
+        "Dial_Sys": {
+          "index": 0,
+          "label": "Dial-A (Baseline)",
+          "short": "Dial-A",
+          "value": 2.2459625866103923
+        }
+      },
+      "profile_str": "Band-1 / Band-1 / Band-1 + Dial-A",
+      "code_list": [
+        "Band-1",
+        "Band-1",
+        "Band-1",
+        "Dial-A"
+      ]
+    },
+    "direct_raw": {
+      "values": {
+        "Gate_Cls": 4.234306343597011,
+        "Gate_Nov": 37254.0,
+        "Gate_Tail": 4.799423397483515,
+        "Dial_Sys": 8.663504006904665
+      },
+      "bands": {
+        "Gate_Cls": {
+          "index": 2,
+          "label": "Band-3 (Maximum)",
+          "short": "Band-3",
+          "value": 4.234306343597011
+        },
+        "Gate_Nov": {
+          "index": 2,
+          "label": "Band-3 (Surge-Quarantine)",
+          "short": "Band-3",
+          "value": 37254.0
+        },
+        "Gate_Tail": {
+          "index": 0,
+          "label": "Band-1 (Passive)",
+          "short": "Band-1",
+          "value": 4.799423397483515
+        },
+        "Dial_Sys": {
+          "index": 2,
+          "label": "Dial-C (Full Escalation)",
+          "short": "Dial-C",
+          "value": 8.663504006904665
+        }
+      },
+      "profile_str": "Band-3 / Band-3 / Band-1 + Dial-C",
+      "code_list": [
+        "Band-3",
+        "Band-3",
+        "Band-1",
+        "Dial-C"
+      ]
+    },
+    "generous": {
+      "values": {
+        "Gate_Cls": 4.234306343597011,
+        "Gate_Nov": 35105.589447801234,
+        "Gate_Tail": 86.9098959084269,
+        "Dial_Sys": 34.12072599107448
+      },
+      "bands": {
+        "Gate_Cls": {
+          "index": 2,
+          "label": "Band-3 (Maximum)",
+          "short": "Band-3",
+          "value": 4.234306343597011
+        },
+        "Gate_Nov": {
+          "index": 2,
+          "label": "Band-3 (Surge-Quarantine)",
+          "short": "Band-3",
+          "value": 35105.589447801234
+        },
+        "Gate_Tail": {
+          "index": 2,
+          "label": "Band-3 (Hard-Lockout)",
+          "short": "Band-3",
+          "value": 86.9098959084269
+        },
+        "Dial_Sys": {
+          "index": 2,
+          "label": "Dial-C (Full Escalation)",
+          "short": "Dial-C",
+          "value": 34.12072599107448
+        }
+      },
+      "profile_str": "Band-3 / Band-3 / Band-3 + Dial-C",
+      "code_list": [
+        "Band-3",
+        "Band-3",
+        "Band-3",
+        "Dial-C"
+      ]
+    },
+    "calibrated": {
+      "values": {
+        "Gate_Cls": 0.5044606696588765,
+        "Gate_Nov": 33165.65235667428,
+        "Gate_Tail": 53.66666666666662,
+        "Dial_Sys": 5.412036993693335
+      },
+      "bands": {
+        "Gate_Cls": {
+          "index": 0,
+          "label": "Band-1 (Standard)",
+          "short": "Band-1",
+          "value": 0.5044606696588765
+        },
+        "Gate_Nov": {
+          "index": 2,
+          "label": "Band-3 (Surge-Quarantine)",
+          "short": "Band-3",
+          "value": 33165.65235667428
+        },
+        "Gate_Tail": {
+          "index": 2,
+          "label": "Band-3 (Hard-Lockout)",
+          "short": "Band-3",
+          "value": 53.66666666666662
+        },
+        "Dial_Sys": {
+          "index": 1,
+          "label": "Dial-B (Elevated Monitoring)",
+          "short": "Dial-B",
+          "value": 5.412036993693335
+        }
+      },
+      "profile_str": "Band-1 / Band-3 / Band-3 + Dial-B",
+      "code_list": [
+        "Band-1",
+        "Band-3",
+        "Band-3",
+        "Dial-B"
+      ]
+    },
+    "hedge": {
+      "values": {
+        "Gate_Cls": 0.3780283384247259,
+        "Gate_Nov": 17181.75586331573,
+        "Gate_Tail": 1.6185196449711843,
+        "Dial_Sys": 0.8052376099917955
+      },
+      "bands": {
+        "Gate_Cls": {
+          "index": 0,
+          "label": "Band-1 (Standard)",
+          "short": "Band-1",
+          "value": 0.3780283384247259
+        },
+        "Gate_Nov": {
+          "index": 0,
+          "label": "Band-1 (Routine)",
+          "short": "Band-1",
+          "value": 17181.75586331573
+        },
+        "Gate_Tail": {
+          "index": 0,
+          "label": "Band-1 (Passive)",
+          "short": "Band-1",
+          "value": 1.6185196449711843
+        },
+        "Dial_Sys": {
+          "index": 0,
+          "label": "Dial-A (Baseline)",
+          "short": "Dial-A",
+          "value": 0.8052376099917955
+        }
+      },
+      "profile_str": "Band-1 / Band-1 / Band-1 + Dial-A",
+      "code_list": [
+        "Band-1",
+        "Band-1",
+        "Band-1",
+        "Dial-A"
+      ]
+    },
+    "cutoff": {
+      "values": {
+        "Gate_Cls": 0.6383532782600699,
+        "Gate_Nov": 22587.64348130981,
+        "Gate_Tail": 4.352316721028259,
+        "Dial_Sys": 1.6264861637257322
+      },
+      "bands": {
+        "Gate_Cls": {
+          "index": 0,
+          "label": "Band-1 (Standard)",
+          "short": "Band-1",
+          "value": 0.6383532782600699
+        },
+        "Gate_Nov": {
+          "index": 0,
+          "label": "Band-1 (Routine)",
+          "short": "Band-1",
+          "value": 22587.64348130981
+        },
+        "Gate_Tail": {
+          "index": 0,
+          "label": "Band-1 (Passive)",
+          "short": "Band-1",
+          "value": 4.352316721028259
+        },
+        "Dial_Sys": {
+          "index": 0,
+          "label": "Dial-A (Baseline)",
+          "short": "Dial-A",
+          "value": 1.6264861637257322
+        }
+      },
+      "profile_str": "Band-1 / Band-1 / Band-1 + Dial-A",
+      "code_list": [
+        "Band-1",
+        "Band-1",
+        "Band-1",
+        "Dial-A"
+      ]
+    },
+    "drop_s1": {
+      "values": {
+        "Gate_Cls": 0.9794990724445263,
+        "Gate_Nov": 30255.641643495885,
+        "Gate_Tail": 15.605140490989635,
+        "Dial_Sys": 4.097060070939064
+      },
+      "bands": {
+        "Gate_Cls": {
+          "index": 0,
+          "label": "Band-1 (Standard)",
+          "short": "Band-1",
+          "value": 0.9794990724445263
+        },
+        "Gate_Nov": {
+          "index": 1,
+          "label": "Band-2 (Expanded)",
+          "short": "Band-2",
+          "value": 30255.641643495885
+        },
+        "Gate_Tail": {
+          "index": 1,
+          "label": "Band-2 (Active-Breaker)",
+          "short": "Band-2",
+          "value": 15.605140490989635
+        },
+        "Dial_Sys": {
+          "index": 0,
+          "label": "Dial-A (Baseline)",
+          "short": "Dial-A",
+          "value": 4.097060070939064
+        }
+      },
+      "profile_str": "Band-1 / Band-2 / Band-2 + Dial-A",
+      "code_list": [
+        "Band-1",
+        "Band-2",
+        "Band-2",
+        "Dial-A"
+      ]
+    },
+    "drop_s2": {
+      "values": {
+        "Gate_Cls": 1.9912829896409159,
+        "Gate_Nov": 35105.589447801234,
+        "Gate_Tail": 15.605140490989635,
+        "Dial_Sys": 7.415373595500631
+      },
+      "bands": {
+        "Gate_Cls": {
+          "index": 1,
+          "label": "Band-2 (Elevated)",
+          "short": "Band-2",
+          "value": 1.9912829896409159
+        },
+        "Gate_Nov": {
+          "index": 2,
+          "label": "Band-3 (Surge-Quarantine)",
+          "short": "Band-3",
+          "value": 35105.589447801234
+        },
+        "Gate_Tail": {
+          "index": 1,
+          "label": "Band-2 (Active-Breaker)",
+          "short": "Band-2",
+          "value": 15.605140490989635
+        },
+        "Dial_Sys": {
+          "index": 1,
+          "label": "Dial-B (Elevated Monitoring)",
+          "short": "Dial-B",
+          "value": 7.415373595500631
+        }
+      },
+      "profile_str": "Band-2 / Band-3 / Band-2 + Dial-B",
+      "code_list": [
+        "Band-2",
+        "Band-3",
+        "Band-2",
+        "Dial-B"
+      ]
+    },
+    "drop_s3": {
+      "values": {
+        "Gate_Cls": 1.9912829896409159,
+        "Gate_Nov": 30255.641643495885,
+        "Gate_Tail": 95.0,
+        "Dial_Sys": 19.400333778838938
+      },
+      "bands": {
+        "Gate_Cls": {
+          "index": 1,
+          "label": "Band-2 (Elevated)",
+          "short": "Band-2",
+          "value": 1.9912829896409159
+        },
+        "Gate_Nov": {
+          "index": 1,
+          "label": "Band-2 (Expanded)",
+          "short": "Band-2",
+          "value": 30255.641643495885
+        },
+        "Gate_Tail": {
+          "index": 2,
+          "label": "Band-3 (Hard-Lockout)",
+          "short": "Band-3",
+          "value": 95.0
+        },
+        "Dial_Sys": {
+          "index": 2,
+          "label": "Dial-C (Full Escalation)",
+          "short": "Dial-C",
+          "value": 19.400333778838938
+        }
+      },
+      "profile_str": "Band-2 / Band-2 / Band-3 + Dial-C",
+      "code_list": [
+        "Band-2",
+        "Band-2",
+        "Band-3",
+        "Dial-C"
+      ]
+    },
+    "drop_s2_chao": {
+      "values": {
+        "Gate_Cls": 1.9912829896409159,
+        "Gate_Nov": 22587.64348130981,
+        "Gate_Tail": 15.605140490989635,
+        "Dial_Sys": 5.567427391110702
+      },
+      "bands": {
+        "Gate_Cls": {
+          "index": 1,
+          "label": "Band-2 (Elevated)",
+          "short": "Band-2",
+          "value": 1.9912829896409159
+        },
+        "Gate_Nov": {
+          "index": 0,
+          "label": "Band-1 (Routine)",
+          "short": "Band-1",
+          "value": 22587.64348130981
+        },
+        "Gate_Tail": {
+          "index": 1,
+          "label": "Band-2 (Active-Breaker)",
+          "short": "Band-2",
+          "value": 15.605140490989635
+        },
+        "Dial_Sys": {
+          "index": 1,
+          "label": "Dial-B (Elevated Monitoring)",
+          "short": "Dial-B",
+          "value": 5.567427391110702
+        }
+      },
+      "profile_str": "Band-2 / Band-1 / Band-2 + Dial-B",
+      "code_list": [
+        "Band-2",
+        "Band-1",
+        "Band-2",
+        "Dial-B"
+      ]
+    },
+    "drop_s3_gauss": {
+      "values": {
+        "Gate_Cls": 1.9912829896409159,
+        "Gate_Nov": 30255.641643495885,
+        "Gate_Tail": 4.799423397483515,
+        "Dial_Sys": 4.462732174645642
+      },
+      "bands": {
+        "Gate_Cls": {
+          "index": 1,
+          "label": "Band-2 (Elevated)",
+          "short": "Band-2",
+          "value": 1.9912829896409159
+        },
+        "Gate_Nov": {
+          "index": 1,
+          "label": "Band-2 (Expanded)",
+          "short": "Band-2",
+          "value": 30255.641643495885
+        },
+        "Gate_Tail": {
+          "index": 0,
+          "label": "Band-1 (Passive)",
+          "short": "Band-1",
+          "value": 4.799423397483515
+        },
+        "Dial_Sys": {
+          "index": 0,
+          "label": "Dial-A (Baseline)",
+          "short": "Dial-A",
+          "value": 4.462732174645642
+        }
+      },
+      "profile_str": "Band-2 / Band-2 / Band-1 + Dial-A",
+      "code_list": [
+        "Band-2",
+        "Band-2",
+        "Band-1",
+        "Dial-A"
+      ]
+    },
+    "alone_s1": {
+      "values": {
+        "Gate_Cls": 1.9912829896409159,
+        "Gate_Nov": 35105.589447801234,
+        "Gate_Tail": 95.0,
+        "Dial_Sys": 21.36877558834059
+      },
+      "bands": {
+        "Gate_Cls": {
+          "index": 1,
+          "label": "Band-2 (Elevated)",
+          "short": "Band-2",
+          "value": 1.9912829896409159
+        },
+        "Gate_Nov": {
+          "index": 2,
+          "label": "Band-3 (Surge-Quarantine)",
+          "short": "Band-3",
+          "value": 35105.589447801234
+        },
+        "Gate_Tail": {
+          "index": 2,
+          "label": "Band-3 (Hard-Lockout)",
+          "short": "Band-3",
+          "value": 95.0
+        },
+        "Dial_Sys": {
+          "index": 2,
+          "label": "Dial-C (Full Escalation)",
+          "short": "Dial-C",
+          "value": 21.36877558834059
+        }
+      },
+      "profile_str": "Band-2 / Band-3 / Band-3 + Dial-C",
+      "code_list": [
+        "Band-2",
+        "Band-3",
+        "Band-3",
+        "Dial-C"
+      ]
+    },
+    "alone_s2": {
+      "values": {
+        "Gate_Cls": 0.9794990724445263,
+        "Gate_Nov": 30255.641643495885,
+        "Gate_Tail": 95.0,
+        "Dial_Sys": 11.8064391632229
+      },
+      "bands": {
+        "Gate_Cls": {
+          "index": 0,
+          "label": "Band-1 (Standard)",
+          "short": "Band-1",
+          "value": 0.9794990724445263
+        },
+        "Gate_Nov": {
+          "index": 1,
+          "label": "Band-2 (Expanded)",
+          "short": "Band-2",
+          "value": 30255.641643495885
+        },
+        "Gate_Tail": {
+          "index": 2,
+          "label": "Band-3 (Hard-Lockout)",
+          "short": "Band-3",
+          "value": 95.0
+        },
+        "Dial_Sys": {
+          "index": 2,
+          "label": "Dial-C (Full Escalation)",
+          "short": "Dial-C",
+          "value": 11.8064391632229
+        }
+      },
+      "profile_str": "Band-1 / Band-2 / Band-3 + Dial-C",
+      "code_list": [
+        "Band-1",
+        "Band-2",
+        "Band-3",
+        "Dial-C"
+      ]
+    },
+    "alone_s3": {
+      "values": {
+        "Gate_Cls": 0.9794990724445263,
+        "Gate_Nov": 35105.589447801234,
+        "Gate_Tail": 15.605140490989635,
+        "Dial_Sys": 4.512765513516193
+      },
+      "bands": {
+        "Gate_Cls": {
+          "index": 0,
+          "label": "Band-1 (Standard)",
+          "short": "Band-1",
+          "value": 0.9794990724445263
+        },
+        "Gate_Nov": {
+          "index": 2,
+          "label": "Band-3 (Surge-Quarantine)",
+          "short": "Band-3",
+          "value": 35105.589447801234
+        },
+        "Gate_Tail": {
+          "index": 1,
+          "label": "Band-2 (Active-Breaker)",
+          "short": "Band-2",
+          "value": 15.605140490989635
+        },
+        "Dial_Sys": {
+          "index": 0,
+          "label": "Dial-A (Baseline)",
+          "short": "Dial-A",
+          "value": 4.512765513516193
+        }
+      },
+      "profile_str": "Band-1 / Band-3 / Band-2 + Dial-A",
+      "code_list": [
+        "Band-1",
+        "Band-3",
+        "Band-2",
+        "Dial-A"
+      ]
+    }
+  },
+  "family_battery": [
+    {
+      "name": "amp_l2_0 + kw_k18_g160 + lt_frechet_hill_960",
+      "profile_str": "Band-2 / Band-2 / Band-2 + Dial-B",
+      "code_list": [
+        "Band-2",
+        "Band-2",
+        "Band-2",
+        "Dial-B"
+      ],
+      "values": {
+        "Gate_Cls": 1.9912829896409159,
+        "Gate_Nov": 30255.641643495885,
+        "Gate_Tail": 15.439016804523416,
+        "Dial_Sys": 6.69950120074821
+      },
+      "beta1": 0.9428282988304981,
+      "gamma": 2.112031418775763,
+      "u2": 20775.808633087025,
+      "u3": 30255.641643495885,
+      "eta": 0.7981766404325159,
+      "e_dual": 15.439016804523416
+    },
+    {
+      "name": "amp_l2_25 + kw_k15_g160 + lt_frechet_hill_970",
+      "profile_str": "Band-2 / Band-2 / Band-2 + Dial-B",
+      "code_list": [
+        "Band-2",
+        "Band-2",
+        "Band-2",
+        "Dial-B"
+      ],
+      "values": {
+        "Gate_Cls": 1.9756782572403888,
+        "Gate_Nov": 30248.76132309748,
+        "Gate_Tail": 15.295368256271463,
+        "Dial_Sys": 6.633489497348958
+      },
+      "beta1": 0.9402308034552225,
+      "gamma": 2.10126944360899,
+      "u2": 20776.979556877108,
+      "u3": 30248.76132309748,
+      "eta": 0.7970560285035573,
+      "e_dual": 15.295368256271463
+    },
+    {
+      "name": "amp_l2_50 + kw_k22_g200 + lt_frechet_hill_975",
+      "profile_str": "Band-2 / Band-2 / Band-2 + Dial-B",
+      "code_list": [
+        "Band-2",
+        "Band-2",
+        "Band-2",
+        "Dial-B"
+      ],
+      "values": {
+        "Gate_Cls": 1.9636415488604237,
+        "Gate_Nov": 30268.28254171187,
+        "Gate_Tail": 15.605140490989635,
+        "Dial_Sys": 6.668543335724348
+      },
+      "beta1": 0.9380759934552227,
+      "gamma": 2.093264898111002,
+      "u2": 20781.353622627525,
+      "u3": 30268.28254171187,
+      "eta": 0.7994856027452424,
+      "e_dual": 15.605140490989635
+    },
+    {
+      "name": "amp_l2_80 + kw_allk + lt_frechet_hill_980",
+      "profile_str": "Band-2 / Band-2 / Band-2 + Dial-B",
+      "code_list": [
+        "Band-2",
+        "Band-2",
+        "Band-2",
+        "Dial-B"
+      ],
+      "values": {
+        "Gate_Cls": 1.9536935208594481,
+        "Gate_Nov": 30446.75718993818,
+        "Gate_Tail": 14.94543348056148,
+        "Dial_Sys": 6.541004910627966
+      },
+      "beta1": 0.9363192461463303,
+      "gamma": 2.0865677266598874,
+      "u2": 20840.412615645728,
+      "u3": 30446.75718993818,
+      "eta": 0.7940852367614706,
+      "e_dual": 14.94543348056148
+    },
+    {
+      "name": "amp_l2_120 + kw_lam005 + lt_frechet_hill_985",
+      "profile_str": "Band-2 / Band-2 / Band-2 + Dial-B",
+      "code_list": [
+        "Band-2",
+        "Band-2",
+        "Band-2",
+        "Dial-B"
+      ],
+      "values": {
+        "Gate_Cls": 1.9450590298323067,
+        "Gate_Nov": 30343.711308899557,
+        "Gate_Tail": 14.895628085931794,
+        "Dial_Sys": 6.496656719593615
+      },
+      "beta1": 0.9348587472781262,
+      "gamma": 2.080591357245588,
+      "u2": 20804.958166336088,
+      "u3": 30343.711308899557,
+      "eta": 0.7936649497946928,
+      "e_dual": 14.895628085931794
+    },
+    {
+      "name": "amp_l2_180 + et_nnls_k15 + lt_frechet_hill_990",
+      "profile_str": "Band-2 / Band-2 / Band-2 + Dial-B",
+      "code_list": [
+        "Band-2",
+        "Band-2",
+        "Band-2",
+        "Dial-B"
+      ],
+      "values": {
+        "Gate_Cls": 1.937368816805269,
+        "Gate_Nov": 30248.01283338366,
+        "Gate_Tail": 15.806894988036458,
+        "Dial_Sys": 6.642068974392211
+      },
+      "beta1": 0.9336664745019233,
+      "gamma": 2.0750116553545355,
+      "u2": 20771.208669930333,
+      "u3": 30248.01283338366,
+      "eta": 0.8019443180265781,
+      "e_dual": 15.806894988036458
+    },
+    {
+      "name": "amp_sub2900_l2_50 + et_nnls_k18 + lt_frechet_weib_975",
+      "profile_str": "Band-2 / Band-2 / Band-2 + Dial-B",
+      "code_list": [
+        "Band-2",
+        "Band-2",
+        "Band-2",
+        "Dial-B"
+      ],
+      "values": {
+        "Gate_Cls": 1.959299336822463,
+        "Gate_Nov": 30243.8945983241,
+        "Gate_Tail": 15.512413580845084,
+        "Dial_Sys": 6.6366471675427166
+      },
+      "beta1": 0.9493882661303135,
+      "gamma": 2.0637492654175364,
+      "u2": 20771.41150904187,
+      "u3": 30243.8945983241,
+      "eta": 0.7988713288546193,
+      "e_dual": 15.512413580845084
+    },
+    {
+      "name": "amp_sub3040_l2_50 + et_nnls_k22 + lt_frechet_weib_985",
+      "profile_str": "Band-2 / Band-2 / Band-2 + Dial-B",
+      "code_list": [
+        "Band-2",
+        "Band-2",
+        "Band-2",
+        "Dial-B"
+      ],
+      "values": {
+        "Gate_Cls": 1.9479437892509786,
+        "Gate_Nov": 30249.70142322778,
+        "Gate_Tail": 14.776055773176486,
+        "Dial_Sys": 6.466902777632716
+      },
+      "beta1": 0.9294769142512873,
+      "gamma": 2.095741980660259,
+      "u2": 20773.938798324718,
+      "u3": 30249.70142322778,
+      "eta": 0.7927907157347378,
+      "e_dual": 14.776055773176486
+    },
+    {
+      "name": "amp_sub3040_mle + osw_bin_k2 + lt_pareto_hill_975",
+      "profile_str": "Band-2 / Band-2 / Band-2 + Dial-B",
+      "code_list": [
+        "Band-2",
+        "Band-2",
+        "Band-2",
+        "Dial-B"
+      ],
+      "values": {
+        "Gate_Cls": 1.962304205428227,
+        "Gate_Nov": 28012.141410827637,
+        "Gate_Tail": 14.034512109412212,
+        "Dial_Sys": 6.0441887571299935
+      },
+      "beta1": 0.9305791244538523,
+      "gamma": 2.108691409319851,
+      "u2": 20201.076055479345,
+      "u3": 28012.141410827637,
+      "eta": 0.7833235388672453,
+      "e_dual": 14.034512109412212
+    },
+    {
+      "name": "amp_colstd_mle + osw_bin_k3 + lt_pareto_hill_985",
+      "profile_str": "Band-2 / Band-2 / Band-2 + Dial-B",
+      "code_list": [
+        "Band-2",
+        "Band-2",
+        "Band-2",
+        "Dial-B"
+      ],
+      "values": {
+        "Gate_Cls": 1.9743627437152333,
+        "Gate_Nov": 28144.126210927963,
+        "Gate_Tail": 13.973144828995204,
+        "Dial_Sys": 6.077076035594976
+      },
+      "beta1": 0.9361711327196994,
+      "gamma": 2.1089763128878496,
+      "u2": 20237.204242804,
+      "u3": 28144.126210927963,
+      "eta": 0.7829578472595919,
+      "e_dual": 13.973144828995204
+    },
+    {
+      "name": "amp_colstd_l2_50 + osw_bin_k4 + lt_frechet_ols_975",
+      "profile_str": "Band-2 / Band-2 / Band-2 + Dial-B",
+      "code_list": [
+        "Band-2",
+        "Band-2",
+        "Band-2",
+        "Dial-B"
+      ],
+      "values": {
+        "Gate_Cls": 1.948629678647867,
+        "Gate_Nov": 28129.65011805296,
+        "Gate_Tail": 13.253041552479887,
+        "Dial_Sys": 5.883383517245235
+      },
+      "beta1": 0.9324641150820894,
+      "gamma": 2.0897637208015447,
+      "u2": 20233.681985394433,
+      "u3": 28129.65011805296,
+      "eta": 0.7794937635552786,
+      "e_dual": 13.253041552479887
+    },
+    {
+      "name": "amp_colstd_l2_120 + kw_k12_g160 + lt_frechet_ols_985",
+      "profile_str": "Band-2 / Band-2 / Band-2 + Dial-B",
+      "code_list": [
+        "Band-2",
+        "Band-2",
+        "Band-2",
+        "Dial-B"
+      ],
+      "values": {
+        "Gate_Cls": 1.9331461526368994,
+        "Gate_Nov": 30234.715846120554,
+        "Gate_Tail": 12.329239060546659,
+        "Dial_Sys": 5.947980752940018
+      },
+      "beta1": 0.9304321309502569,
+      "gamma": 2.077686365648791,
+      "u2": 20780.38068102038,
+      "u3": 30234.715846120554,
+      "eta": 0.7690290320362564,
+      "e_dual": 12.329239060546659
+    }
+  ],
+  "method_diagnostics": {
+    "cv_folds": 5,
+    "cv_seed": 4160,
+    "amp_quadrature_nodes": 45,
+    "amp_l2_grid": [
+      0,
+      25,
+      50,
+      80,
+      120,
+      180
+    ],
+    "kw_k_fit": 18,
+    "kw_n_grid": 160,
+    "kw_lam_min": 0.01,
+    "kw_lam_max": 20.0,
+    "osw_thm1_r2": 3.127,
+    "osw_thm1_r3": 2.065,
+    "horizon_events_2x": 60000,
+    "horizon_events_3x": 90000,
+    "lt_q_primary": 0.975,
+    "lt_q_grid": [
+      0.96,
+      0.97,
+      0.975,
+      0.98,
+      0.985,
+      0.99
+    ],
+    "lt_exceedances_primary": 1500,
+    "lt_hill_q960_990_eta_min": 0.7936649497946928,
+    "lt_hill_q960_990_eta_max": 0.8019443180265781,
+    "lt_hill_q960_990_edual_min": 14.895628085931794,
+    "lt_hill_q960_990_edual_max": 15.806894988036458,
+    "chi_u_levels": [
+      0.9,
+      0.95,
+      0.98,
+      0.99,
+      0.995
+    ],
+    "student_t_nu_min": 2.0,
+    "student_t_mc_seed": 41688,
+    "student_t_mc_draws": 600000,
+    "gauss_chi995": 0.0865092920949273,
+    "gauss_chi995_understatement_pct": 51.0
+  }
+}

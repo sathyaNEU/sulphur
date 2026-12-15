@@ -1,58 +1,58 @@
 {
  "task": "task4",
- "status": "DRAWN",
+ "status": "READY",
  "domain": "general-statistics-data-science",
  "subdomain": "regression-classification-model-diagnostics",
  "client_domain": "general-statistics-data-science",
  "objective": "forecasting",
- "stage": 2,
- "stage_name": "design",
+ "stage": 5,
+ "stage_name": "ready",
  "updated": "2026-12-15",
  "doctrine": "throughout",
  "architecture": 16,
  "loops": 0,
- "call": "Activate Monitoring Rule Profile Band-2 / Band-2 / Band-2 (Gate_Cls 1.99 vs [1.55, 2.75], Gate_Nov 28,545 vs [24,000, 32,000], Gate_Tail 15.61 vs [9.5, 21.0]) and Systemic Reserve Escalation Dial-B (Dial_Sys 6.48 vs [5.10, 7.95]) for the January 2027 RASE-4 rollout",
- "chain": "R1 conformed 3,200x544 cohort CSV, 30,000-event signature log CSV, and 60,000-window SQLite stress archive; R2 debiased structural log-odds slope beta_1 (0.943) and population predictor norm gamma (2.112) via Sur-Candes / Salehi logistic AMP; R3 expected unseen anomaly signatures U(2.0) (20,089) and U(3.0) (28,545) via Kiefer-Wolfowitz NPMLE / Orlitsky-Suresh-Wu SGT; R4 residual upper-tail dependence eta (0.800) and simultaneous 1-in-5,000 dual-breach rate E_dual (15.61/M) via Ledford-Tawn Frechet-Hill/GPD; R5 internal structural invariance diagnostics; R6 2027 monitoring rule profile and Dial-B call",
+ "call": "Activate Monitoring Rule Profile Band-2 / Band-2 / Band-2 (Gate_Cls 1.99 vs [1.55, 2.75], Gate_Nov 30,256 vs [24,000, 32,000], Gate_Tail 15.61 vs [9.5, 21.0]) and Systemic Reserve Escalation Dial-B (Dial_Sys 6.73 vs [5.10, 7.95]) for the January 2027 RASE-4 rollout",
+ "chain": "R1 conformed 3,200x544 cohort CSV, 30,000-event signature log CSV, and 60,000-window SQLite stress archive; R2 debiased structural log-odds slope beta_1 (0.943) and population predictor norm gamma (2.112) via Sur-Candes / Salehi logistic AMP; R3 expected unseen anomaly signatures U(2.0) (20,776) and U(3.0) (30,256) via KKT-converged Kiefer-Wolfowitz NPMLE / Orlitsky-Suresh-Wu SGT; R4 residual upper-tail dependence eta (0.799) and simultaneous 1-in-5,000 dual-breach rate E_dual (15.61/M) via Ledford-Tawn Frechet-Hill/GPD; R5 internal structural invariance diagnostics; R6 2027 monitoring rule profile and Dial-B call",
  "stump": "Level 5 (three all-hard 25/25/25 steps): rigorous CV/AIC standard route (5-fold CV Ridge L2=140 + Heaps R^2=0.9993 + AIC-winning Student-t copula) earns 10/100 and misses every control gate and Dial-B; all 6 rival routes earn 10/100; any two hard steps lost earn 35/100; every coded one-fact shortcut earns 0% of its step",
- "zip_md5": "",
- "zip_sha256_16": "",
- "golden_zip_md5": "",
- "golden_zip_sha256_16": "",
+ "zip_md5": "d65bff1ec87afd6a4e75f0ccd4a3d45e",
+ "zip_sha256_16": "0223acae48d26535",
+ "golden_zip_md5": "231b10016315815ee9293bac9e9a9945",
+ "golden_zip_sha256_16": "f9e8d7804f020510",
  "precut": {
   "exit": 0,
-  "date": "2026-12-14",
-  "checks": "gates.py task4 --full: 16/16 gates PASS (0 FAIL, 1 routine leak WARN); checks.py 60/60 PASS; verify.py PASS; audit_containers.py 0 FAIL 0 WARN; byte-identical rebuild PASS; core.py CORE PASS level 5 (37/37 PASS); template_check.py PASS; voice-check.py PASS (0 WARN)"
+  "date": "2026-12-15",
+  "checks": "precut.py 118/118 PASS (0 FAIL, 0 WARN); gates.py task4: 13/13 PASS (0 FAIL, 1 routine leak REVIEW); checks.py 57/57 PASS; verify.py PASS (zero drift); audit_containers.py 0 FAIL 0 WARN; byte-identical rebuild PASS; core.py CORE PASS level 5 (37/37 PASS); template_check.py PASS; voice-check.py 28/28 PASS (0 WARN)"
  },
  "leak": {
-  "date": "2026-12-14",
-  "mechanical": "REVIEW (0 LEAK, 5 routine REVIEW lines: sla_governance_correspondence_2026.txt filename, section heading 3.2 in both PDFs, and design-note vocabulary in both PDFs)",
-  "reader": "CLEAN (Pass 2 isolated leak-reader: all 3 REVIEW files ruled harmless, Realism and dates: none, 0 method leaks, 0 giveaways)",
+  "date": "2026-12-15",
+  "mechanical": "REVIEW (0 LEAK, 10 routine REVIEW lines across governance_correspondence_dec2026.txt, rase4_deployment_notes_2026.txt, MRS-2027_monitoring_rule_standard.pdf, rase4_retrospective_review_2025.pdf, monitoring_dial_schedule_2027.xlsx)",
+  "reader": "CLEAN (Pass 2 isolated leak-reader: all 7 handed-over REVIEW items ruled harmless, Sweep 4 domain nouns ruled harmless by main thread, 0 method leaks, 0 giveaways, all 2026 calendar weekdays/timestamps/sums verified)",
   "report": "task4/leak_check_report.md"
  },
  "duplicate_check": {
   "skeleton": "PASS (0 BLOCK, 0 WARN, severity none)",
-  "guard": "PASS (0 BLOCK, 0 WARN, nearest driver 0.06)",
+  "guard": "PASS (0 BLOCK, 0 WARN)",
   "heart": "PASS (0 BLOCK, 0 WARN)",
   "surface": "PASS (0 BLOCK, 0 WARN)",
-  "template_check": "PASS (0 BLOCK, 0 WARN, combo=multi_period_trajectory_or_timing, form=forecast_figure_with_range)"
+  "template_check": "PASS (0 BLOCK, 0 WARN, combo=policy_dial_or_rule_optimization, form=monitoring_rule_with_alerts)"
  },
  "judge": {
-  "date": "2026-12-14",
+  "date": "2026-12-15",
   "mode": "determinism",
   "pass": 2,
   "verdict": "DETERMINISTIC",
   "disposition": "APPROVE",
   "correctness": "correct",
-  "figures_checked": 46,
+  "figures_checked": 58,
   "mismatches": 0,
   "decision_reproduces": "yes",
   "determinism": "pinned",
   "unpinned_forks": "none",
   "giveaways": "none",
   "manifest_md5": {
-   "prompt.txt": "4bb07fc151904d63a14b8584eee825f0",
-   "target.zip": "38eba95608f5c561c7f1ca3117968096",
-   "submission.md": "bb636eddea1c10002bc47490f66ef77b"
+   "prompt.txt": "552f5a2f8d03b175d930b99f46e94266",
+   "target.zip": "d65bff1ec87afd6a4e75f0ccd4a3d45e",
+   "submission.md": "56cc548f2a39228e59d66f157e2878ea"
   },
   "report": "task4/determinism_check_report_pass2.md",
   "pass1_report": "task4/determinism_check_report.md"
@@ -136,9 +136,9 @@
  "approved": "",
  "delivered": "",
  "portal": {
-  "status": "DRAWN",
+  "status": "READY",
   "date": "2026-12-15",
-  "note": "Architecture 16 DRAWN (CORE PASS level 5, guard/skeleton/template/voice/precut PASS); starting Stage 3 BUILD"
+  "note": "Architecture 16 READY (Band-2/Band-2/Band-2 + Dial-B, I_sys=6.73): Pass 2 leak-reader CLEAN, Pass 2 determinism-judge DETERMINISTIC APPROVE (58 figures, 0 mismatches, 0 unpinned forks), precut 118/118, checks 57/57, verify PASS, audit_containers 0 FAIL 0 WARN, byte-identical rebuild PASS"
  },
  "portal_id": "",
  "portal_status": "",
@@ -271,6 +271,10 @@
   {
    "date": "2026-12-15",
    "event": "Architecture 15 platform Run 1 triaged at 75.0/100 (REDESIGN): exact O/O/S/O call landed; Step 2 RMT+BBP (R229) and Step 3 panel ARFIMA ReML (R230) cracked cleanly, Step 1 MAR(1,1)-t approximated to ~3% via K=4 MS-AR(2)-t Hamilton EM (R231). Archived to runs/arch15/ and re-rooting task4 to Architecture 16 in general-statistics-data-science / forecasting."
+  },
+  {
+   "date": "2026-12-15",
+   "event": "Stage 3 BUILD and Stage 4 CHECK completed for Architecture 16 (Stichting Rijnwaard Statistiek, RASE-4 / MRS-2027): built full 12-file target pack across 7 formats, JSON + 6-tab live-formula Excel golden deliverables, submission.md, metadata.json, checks.py (57/57 PASS), and independent verify.py (PASS zero drift). Pass 1 Stage 4 audits caught premature 600-iter EM stop in Step 2 KW NPMLE, ZTNB Nelder-Mead stop, tight Step 2/3 bands, XML inequality stripping in MRS-2027 Section 4.1, and changelog/date realism tells; all repaired in one generator pass (exact Wang 2007 CNM KKT NPMLE U(2.0)=20,776, U(3.0)=30,256, I_sys=6.73; exact ZTNB 17,182; widened bands; authentic changelog and calendar dates). Pass 2 isolated leak-reader returned CLEAN (all 7 REVIEW items harmless, Sweep 4 domain nouns harmless, 0 leaks); Pass 2 determinism-judge returned DETERMINISTIC APPROVE (58 figures checked, 0 deciding mismatches, 0 unpinned forks across 28 tested forks and strongest rivals, 0 giveaways). Final gates.py task4 PASS (0 FAIL), precut 118/118 (0 FAIL 0 WARN), audit_containers.py 0 FAIL 0 WARN, byte-identical rebuild PASS; status READY on target.zip 0223acae48d26535 and golden.zip f9e8d7804f020510."
   }
  ],
  "runs": {

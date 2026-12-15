@@ -12,7 +12,7 @@
   "shape": "04",
   "decision_type": "dial_setting",
   "answer_unit": "named_option",
-  "answer": "Activate Monitoring Rule Profile Band-2 / Band-2 / Band-2 with Systemic Reserve Escalation Dial-B for the January 2027 RASE-4 rollout (Gate_Cls 1.99 vs [1.55, 2.75], Gate_Nov 28,545 vs [24,000, 32,000], Gate_Tail 15.61 vs [9.5, 21.0], Dial_Sys 6.48 vs [5.10, 7.95]; submission.md and generator/figures.json)",
+  "answer": "Activate Monitoring Rule Profile Band-2 / Band-2 / Band-2 with Systemic Reserve Escalation Dial-B for the January 2027 RASE-4 rollout (Gate_Cls 1.99 vs [1.55, 2.75], Gate_Nov 30,256 vs [24,000, 32,000], Gate_Tail 15.61 vs [9.5, 21.0], Dial_Sys 6.73 vs [5.10, 7.95]; submission.md and generator/figures.json)",
   "answer_source": "submission.md (Final Recommendation) and generator/figures.json",
   "gap": [
     "objective",
@@ -39,17 +39,17 @@
   "layer2_family": "field_method",
   "layer2_pattern": "own:sur-candes-logistic-amp-plus-orlitsky-sgt-unseen-discovery-plus-ledford-tawn-tail-eta",
   "layer1": [
-    "wide 3,480x544 benchmark cohort CSV mixing 280 unlabelled provisional holdout rows (null label) and 200 afternoon re-extraction duplicates superseded by newer extracted_utc, with canonical velocity indicator VEL_SIG_01 mapped through a JSON feature registry",
-    "32,200-row anomaly-signature event CSV mixing 1,400 legacy pre-v4 signature prefixes remapped through a TSV crosswalk and 800 shadow-replay harness rows excluded per deployment changelog",
+    "wide 3,680x544 benchmark cohort CSV mixing 280 unlabelled provisional holdout rows (null label) and 200 afternoon re-extraction duplicates superseded by newer extracted_utc, with canonical velocity indicator VEL_SIG_01 mapped through a JSON feature registry",
+    "30,800-row anomaly-signature event CSV mixing 1,405 legacy pre-v4 signature prefixes remapped through a TSV crosswalk and 800 shadow-replay harness rows excluded per MRS-2027",
     "60,000-window paired dual-channel clearing stress SQLite database split across 2025 basis-point-scaled table stress_2025_v1 and 2026 native-unit table stress_2026_v2 requiring pre-rank scale conformation",
-    "multi-sheet Excel monitoring dial register carrying a superseded Q2-2026 provisional schedule alongside the ratified December 2026 MRS-2027 control-band thresholds"
+    "multi-sheet Excel monitoring dial register carrying an archived Q2-2026 provisional schedule alongside the ratified December 2026 MRS-2027 control-band thresholds"
   ],
   "stakeholder_role": "chief methodology director setting the 2027 RASE-4 statistical monitoring rule and systemic reserve escalation dial",
   "role_family": "statistical_office_head",
   "scoring_unit": "other",
   "spine": {
     "file": "signature_event_log_2026.csv",
-    "rows": 32200,
+    "rows": 30800,
     "entity": "one screened interbank clearing anomaly-signature event",
     "grain": "event",
     "source": "synthetic"
@@ -82,9 +82,9 @@
   "opening_move": "question-first",
   "question_form": "what",
   "driver": "A 2027 statistical monitoring rule combines three independent population estimates non-additively into three banded control gates and a multiplicative-power systemic escalation dial; each estimate defeats standard cross-validation, goodness-of-fit, and AIC selection via a distinct false-green-light theorem: proportional high-dimensional logistic regression (p/n = 0.170) makes unpenalized MLE inflate while CV-winning Ridge and univariate/Platt fits shrink both structural slope and population signal norm; multi-horizon unseen-category forecasting at t = 2x and 3x over a heterogeneous rare spectrum makes R^2 = 0.999 Heaps extrapolation overshoot, Chao-2009 and Gamma-Poisson undershoot, and raw Good-Toulmin explode despite passing a t = 1 split; and an asymptotically independent bivariate stress copula with strong residual tail dependence eta near 0.80 makes AIC-winning Student-t and Gumbel massively overstate rare joint breaches while Gaussian, Survival-Gumbel, and BIC-winning GMM(3) severely understate them.",
-  "driver_concrete": "Stichting Rijnwaard Statistiek calibrates the 2027 RASE-4 monitoring rule (Gate_Cls, Gate_Nov, Gate_Tail, and non-additive Dial_Sys = Gate_Cls^0.70 * (Gate_Nov/10000)^0.65 * (1 + Gate_Tail/10)^0.75) against MRS-2027 control bands: Sur-Candes / Salehi logistic AMP inversion on the 3,200x544 cohort gives beta_1 = 0.943 and gamma = 2.112 (Gate_Cls = 1.99 -> Band-2) where CV-winning Ridge gives 0.98 (Band-1) and MLE gives 4.23 (Band-3); Kiefer-Wolfowitz Poisson NPMLE / Orlitsky-Suresh-Wu SGT on 30,000 signature events gives U(2.0) = 20,089 and U(3.0) = 28,545 (Gate_Nov -> Band-2) where Chao-2009 gives 22,588 (Band-1) and Heaps gives 35,106 (Band-3); Ledford-Tawn Frechet-Hill/GPD on 60,000 paired windows gives eta = 0.800 and E_dual = 15.61/M (Gate_Tail -> Band-2) where Gaussian gives 4.80 (Band-1) and AIC-winning Student-t gives 85.00 (Band-3); together Dial_Sys = 6.48 selects Dial-B.",
+  "driver_concrete": "Stichting Rijnwaard Statistiek calibrates the 2027 RASE-4 monitoring rule (Gate_Cls, Gate_Nov, Gate_Tail, and non-additive Dial_Sys = Gate_Cls^0.70 * (Gate_Nov/10000)^0.65 * (1 + Gate_Tail/10)^0.75) against MRS-2027 control bands: Sur-Candes / Salehi logistic AMP inversion on the 3,200x544 cohort gives beta_1 = 0.943 and gamma = 2.112 (Gate_Cls = 1.99 -> Band-2) where CV-winning Ridge gives 0.98 (Band-1) and MLE gives 4.23 (Band-3); KKT-converged Kiefer-Wolfowitz Poisson NPMLE / Orlitsky-Suresh-Wu SGT on 30,000 signature events gives U(2.0) = 20,776 and U(3.0) = 30,256 (Gate_Nov -> Band-2) where Chao-2009 gives 22,588 (Band-1) and Heaps gives 35,106 (Band-3); Ledford-Tawn Frechet-Hill/GPD on 60,000 paired windows gives eta = 0.799 and E_dual = 15.61/M (Gate_Tail -> Band-2) where Gaussian gives 4.80 (Band-1) and AIC-winning Student-t gives 95.00 (Band-3); together Dial_Sys = 6.73 selects Dial-B.",
   "stump": "The rigorous standard workflow (5-fold CV-winning Ridge logistic regression, R^2=0.999 Heaps power-law rarefaction extrapolation or backtest-passing Chao-2009, and AIC-winning Student-t copula MLE) misses every control gate and the systemic escalation dial, scoring 10/100, while direct raw estimation (unpenalized MLE, linear Good-Turing, Gaussian copula) and one-step named shortcuts (Hybrid unpenalized-X1 Ridge, Chao-2009, BIC-winning GMM(3)) fail on both sides of the band thresholds.",
-  "deep_chain": "(1) conform the 3,480x544 benchmark cohort (3,200 settled labelled rows) and apply Sur-Candes / Salehi-Abbasi-Hassibi logistic AMP inversion across L2 penalty levels to recover structural slope beta_1 and population signal norm gamma; (2) conform the 32,200-row anomaly-signature log through the legacy prefix crosswalk (30,000 settled events) and forecast U(2.0) and U(3.0) via Kiefer-Wolfowitz Poisson-mixture NPMLE corroborated by Orlitsky-Suresh-Wu Smoothed Good-Toulmin and Efron-Thisted NNLS; (3) conform the 60,000-window SQLite stress archive across its 2025/2026 unit schema cutover and estimate Ledford-Tawn residual tail dependence eta and 1-in-5,000 concurrent breach count E_dual via Frechet-Hill/GPD verified by decaying empirical chi(u); (4) assemble Gate_Cls, Gate_Nov, Gate_Tail, and non-additive Dial_Sys under MRS-2027.",
+  "deep_chain": "(1) conform the 3,680x544 benchmark cohort (3,200 settled labelled rows) and apply Sur-Candes / Salehi-Abbasi-Hassibi logistic AMP inversion across L2 penalty levels to recover structural slope beta_1 and population signal norm gamma; (2) conform the 30,800-row anomaly-signature log through the legacy prefix crosswalk (30,000 settled events) and forecast U(2.0) and U(3.0) via Kiefer-Wolfowitz Poisson-mixture NPMLE corroborated by Orlitsky-Suresh-Wu Smoothed Good-Toulmin and Efron-Thisted NNLS; (3) conform the 60,000-window SQLite stress archive across its 2025/2026 unit schema cutover and estimate Ledford-Tawn residual tail dependence eta and 1-in-5,000 concurrent breach count E_dual via Frechet-Hill/GPD verified by decaying empirical chi(u); (4) assemble Gate_Cls, Gate_Nov, Gate_Tail, and non-additive Dial_Sys under MRS-2027.",
   "judgment": "proportional high-dimensional logistic AMP phase-transition debiasing; multi-horizon nonparametric Smoothed Good-Toulmin / Poisson-mixture unseen-discovery forecasting; Ledford-Tawn sub-asymptotic residual tail-dependence estimation under asymptotic independence",
   "one_fact_test": "Any single-sentence hint naming one statistical phenomenon leaves the other two hard steps and the full monitoring rule wrong; even on the named step itself, the coded one-step shortcut (Hybrid unpenalized-X1 Ridge, Chao-2009 finite-horizon extrapolation, or BIC-winning GMM(3) on normal scores) earns 0% of its step and flips its control gate.",
   "strategy_label": "own",
@@ -1032,7 +1032,7 @@
   "depth_level": 5,
   "doctrine": "throughout",
   "client_subdomain": "regression-classification-model-diagnostics",
-  "results": "R1 conformed 3,200x544 cohort CSV, 30,000-event signature log CSV, and 60,000-window SQLite stress archive; R2 debiased structural log-odds slope beta_1 (0.943) and population linear-predictor norm gamma (2.112) via Sur-Candes / Salehi logistic AMP; R3 expected unseen anomaly signatures U(2.0) (20,089) and U(3.0) (28,545) via Kiefer-Wolfowitz NPMLE / Orlitsky-Suresh-Wu SGT; R4 residual upper-tail dependence coefficient eta (0.800) and 2027 simultaneous 1-in-5,000 dual breaches E_dual (15.61/M) via Ledford-Tawn Frechet-Hill/GPD; R5 internal structural invariance diagnostics; R6 2027 RASE-4 monitoring rule determination (Band-2 / Band-2 / Band-2 and Dial-B).",
+  "results": "R1 conformed 3,200x544 cohort CSV, 30,000-event signature log CSV, and 60,000-window SQLite stress archive; R2 debiased structural log-odds slope beta_1 (0.943) and population linear-predictor norm gamma (2.112) via Sur-Candes / Salehi logistic AMP; R3 expected unseen anomaly signatures U(2.0) (20,776) and U(3.0) (30,256) via Kiefer-Wolfowitz NPMLE / Orlitsky-Suresh-Wu SGT; R4 residual upper-tail dependence coefficient eta (0.799) and 2027 simultaneous 1-in-5,000 dual breaches E_dual (15.61/M) via Ledford-Tawn Frechet-Hill/GPD; R5 internal structural invariance diagnostics; R6 2027 RASE-4 monitoring rule determination (Band-2 / Band-2 / Band-2 and Dial-B).",
   "architecture_spent": false,
   "skeleton": {
     "combination_structure": "policy_dial_or_rule_optimization",
@@ -1063,6 +1063,7 @@
       "primary_record",
       "second_grain_source",
       "panel_or_survey_sample",
+      "crosswalk_or_migration_map",
       "schedule_or_plan",
       "governing_standard",
       "changeover_note",

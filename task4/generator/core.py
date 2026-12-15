@@ -349,18 +349,48 @@ def efron_thisted_nnls(phi, t, k_fit=18, n_grid=160, lam_min=0.01):
     return float(np.sum(w_hat * np.exp(-lam_grid) * (1.0 - np.exp(-t * lam_grid))))
 
 
-def kiefer_wolfowitz_npmle(phi, s_obs, t, k_fit=18, n_grid=160, lam_min=0.01, n_iter=600):
-    lam_grid = np.geomspace(lam_min, 20.0, n_grid)
+def kiefer_wolfowitz_npmle(phi, s_obs, t, k_fit=18, n_grid=160, lam_min=0.01, lam_max=20.0):
+    """Exact KKT-converged Kiefer-Wolfowitz zero-truncated Poisson-mixture NPMLE (Wang 2007 CNM)."""
+    lam_grid = np.geomspace(lam_min, lam_max, n_grid)
     kf = min(k_fit, len(phi) - 1)
     ks = np.arange(1, kf + 1, dtype=float)
-    A = stats.poisson.pmf(ks[:, None], lam_grid[None, :])
-    y = phi[1: kf + 1].astype(float)
     p_obs = 1.0 - np.exp(-lam_grid)
-    w = np.full(n_grid, float(s_obs) / n_grid)
-    for _ in range(n_iter):
-        pred = A @ w
-        w = w * (A.T @ (y / np.maximum(pred, 1e-15))) / p_obs
-    return float(np.sum(w * np.exp(-lam_grid) * (1.0 - np.exp(-t * lam_grid))))
+    P = stats.poisson.pmf(ks[:, None], lam_grid[None, :]) / p_obs[None, :]
+    y = phi[1: kf + 1].astype(float)
+    y_sum = float(np.sum(y))
+
+    # Warm-start observed species mass v = G * p_obs via 50 fast EM steps
+    v = np.full(n_grid, y_sum / float(n_grid))
+    for _ in range(50):
+        v = v * (P.T @ (y / np.maximum(P @ v, 1e-300)))
+
+    # Active-set convex solver until KKT < 1e-9
+    for _ in range(120):
+        pred = np.maximum(P @ v, 1e-300)
+        grad = 1.0 - P.T @ (y / pred)
+        kkt = float(-np.min(grad))
+        supp_err = float(np.max(np.abs(v * grad)))
+        if kkt < 1e-9 and supp_err < 1e-7:
+            break
+        j_star = int(np.argmin(grad))
+        active = sorted(set(np.where(v > 1e-12)[0].tolist()) | {j_star})
+        Pa = P[:, active]
+        va = v[active].copy()
+
+        def sub_obj(u):
+            pu = np.maximum(Pa @ u, 1e-300)
+            return float(np.sum(u) - np.dot(y, np.log(pu))), 1.0 - Pa.T @ (y / pu)
+
+        res = optimize.minimize(
+            sub_obj, va, jac=True, method="L-BFGS-B",
+            bounds=[(0.0, None)] * len(active),
+            options={"ftol": 1e-15, "gtol": 1e-13, "maxiter": 500},
+        )
+        v = np.zeros(n_grid)
+        v[active] = np.maximum(res.x, 0.0)
+
+    G = v / p_obs
+    return float(np.sum(G * np.exp(-lam_grid) * (1.0 - np.exp(-t * lam_grid))))
 
 
 def eval_step2_rivals(stream, t1=T_H1, t2=T_H2):
@@ -381,7 +411,7 @@ def eval_step2_rivals(stream, t1=T_H1, t2=T_H2):
     chao1 = (f1 ** 2) / (2.0 * max(f2, 1.0))
     chao_u = lambda t: float(chao1 * (1.0 - (1.0 - f1 / (n_ * chao1 + f1)) ** (t * n_)))
 
-    # Zero-Truncated Negative Binomial (Gamma-Poisson) MLE
+    # Zero-Truncated Negative Binomial (Gamma-Poisson) exact all-k MLE (r -> 0+ logarithmic-series boundary)
     def ztnb_nll(params):
         r = math.exp(params[0])
         p_nb = float(special.expit(params[1]))
@@ -389,13 +419,21 @@ def eval_step2_rivals(stream, t1=T_H1, t2=T_H2):
             special.gammaln(obs + r) - special.gammaln(r) - special.gammaln(obs + 1.0)
             + r * math.log(max(p_nb, 1e-15)) + obs * math.log(max(1.0 - p_nb, 1e-15))
         )
-        return -float(np.sum(logp - math.log(max(1.0 - p_nb ** r, 1e-15))))
+        return -float(np.sum(logp - math.log(max(-math.expm1(r * math.log(max(p_nb, 1e-15))), 1e-300))))
 
-    res_nb = optimize.minimize(ztnb_nll, [math.log(0.5), 0.0], method="Nelder-Mead")
+    res_nb = optimize.minimize(
+        ztnb_nll, [math.log(0.1), 0.0], method="L-BFGS-B",
+        bounds=[(-16.0, 5.0), (-12.0, 12.0)],
+        options={"ftol": 1e-14, "gtol": 1e-10, "maxiter": 1000},
+    )
     r_nb = math.exp(res_nb.x[0])
     p_nb = float(special.expit(res_nb.x[1]))
-    s_nb = s_obs / (1.0 - p_nb ** r_nb)
-    ztnb_u = lambda t: float(s_nb * (p_nb ** r_nb - (p_nb / (p_nb + (1.0 + t) * (1.0 - p_nb))) ** r_nb))
+    denom_nb = -math.expm1(r_nb * math.log(max(p_nb, 1e-15)))
+    s_nb = s_obs / max(denom_nb, 1e-300)
+    ztnb_u = lambda t: float(s_nb * (
+        math.exp(r_nb * math.log(max(p_nb, 1e-15)))
+        - math.exp(r_nb * math.log(max(p_nb / (p_nb + (1.0 + t) * (1.0 - p_nb)), 1e-15)))
+    ))
 
     # Linear Good-Turing (t * f1) and Raw Good-Toulmin (truncated k=10 for finite display, huge!)
     lin_u = lambda t: float(t * f1)
@@ -421,7 +459,7 @@ def eval_step2_rivals(stream, t1=T_H1, t2=T_H2):
     pt_tr, _ = optimize.curve_fit(lambda N, K, b: K * (N ** b), ns_tr, sc_tr, p0=[10.0, 0.7])
     heaps_cv = float(pt_tr[0] * ((2 * half) ** pt_tr[1]) - len(obs_tr))
     sgt_cv = osw_binomial_sgt(phi_tr, half, 1.0, k_shift=0)
-    kw_cv = kiefer_wolfowitz_npmle(phi_tr, len(obs_tr), 1.0, n_iter=300)
+    kw_cv = kiefer_wolfowitz_npmle(phi_tr, len(obs_tr), 1.0)
 
     return {
         "heaps_r2": heaps_r2,
@@ -630,6 +668,8 @@ def evaluate_core():
                         "u3": kiefer_wolfowitz_npmle(phi2, s_obs2, T_H2, k_fit=15, n_grid=160)},
         "kw_k22_g200": {"u2": kiefer_wolfowitz_npmle(phi2, s_obs2, T_H1, k_fit=22, n_grid=200),
                         "u3": kiefer_wolfowitz_npmle(phi2, s_obs2, T_H2, k_fit=22, n_grid=200)},
+        "kw_allk":     {"u2": kiefer_wolfowitz_npmle(phi2, s_obs2, T_H1, k_fit=len(phi2) - 1, n_grid=220, lam_min=1e-4, lam_max=650.0),
+                        "u3": kiefer_wolfowitz_npmle(phi2, s_obs2, T_H2, k_fit=len(phi2) - 1, n_grid=220, lam_min=1e-4, lam_max=650.0)},
         "kw_lam005":   {"u2": kiefer_wolfowitz_npmle(phi2, s_obs2, T_H1, k_fit=18, n_grid=160, lam_min=0.005),
                         "u3": kiefer_wolfowitz_npmle(phi2, s_obs2, T_H2, k_fit=18, n_grid=160, lam_min=0.005)},
         "et_nnls_k15": {"u2": efron_thisted_nnls(phi2, T_H1, k_fit=15, n_grid=160),
@@ -638,16 +678,14 @@ def evaluate_core():
                         "u3": efron_thisted_nnls(phi2, T_H2, k_fit=18, n_grid=160)},
         "et_nnls_k22": {"u2": efron_thisted_nnls(phi2, T_H1, k_fit=22, n_grid=200),
                         "u3": efron_thisted_nnls(phi2, T_H2, k_fit=22, n_grid=200)},
-        "osw_bin_k0":  {"u2": osw_binomial_sgt(phi2, N2, T_H1, k_shift=0),
-                        "u3": osw_binomial_sgt(phi2, N2, T_H2, k_shift=0)},
         "osw_bin_k2":  {"u2": osw_binomial_sgt(phi2, N2, T_H1, k_shift=2),
                         "u3": osw_binomial_sgt(phi2, N2, T_H2, k_shift=2)},
         "osw_bin_k3":  {"u2": osw_binomial_sgt(phi2, N2, T_H1, k_shift=3),
                         "u3": osw_binomial_sgt(phi2, N2, T_H2, k_shift=3)},
         "osw_bin_k4":  {"u2": osw_binomial_sgt(phi2, N2, T_H1, k_shift=4),
                         "u3": osw_binomial_sgt(phi2, N2, T_H2, k_shift=4)},
-        "osw_pois_12": {"u2": osw_poisson_sgt(phi2, N2, T_H1, r_mult=1.25),
-                        "u3": osw_poisson_sgt(phi2, N2, T_H2, r_mult=1.25)},
+        "kw_k12_g160": {"u2": kiefer_wolfowitz_npmle(phi2, s_obs2, T_H1, k_fit=12, n_grid=160),
+                        "u3": kiefer_wolfowitz_npmle(phi2, s_obs2, T_H2, k_fit=12, n_grid=160)},
     }
 
     # ---- STEP 3: Ledford & Tawn (1996) Sub-Asymptotic Tail Dependence ----
