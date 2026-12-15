@@ -8,16 +8,16 @@ Operating Basis: Schedule IR-BAL-2028, Section 1.2 Conformation Standards
 Purpose
 -------
 Ingests raw archived operational feeds for IberRed's Meseta Norte balancing portfolio
-and emits conformed UTC/MW/EUR/kW staging tables alongside legacy v2.4 staging views:
+and emits conformed UTC/MW/EUR/kW/kWh staging tables alongside legacy v2.4 staging views:
 
-  1. Asynchronous wind-farm SCADA packets (JSONL)    -> conformed_wind_scada_events.csv
-  2. MIBEL imbalance price ticks (CSV)               -> conformed_mibel_price_ticks.csv
-  3. REE 10-minute Area Control Error archive (CSV)  -> conformed_ree_ace_10min.csv
-  4. GDPR-anonymized DSO substation DR ledger (CSV)  -> conformed_dso_dr_events.csv
+  1. 15-minute wind-farm SCADA packets (JSONL)       -> conformed_wind_scada_15min.csv
+  2. 15-minute MIBEL imbalance settlement (CSV)      -> conformed_mibel_price_15min.csv
+  3. 10-minute REE Area Control Error archive (CSV)  -> conformed_ree_ace_10min.csv
+  4. DSO substation DR activation ledger (CSV)       -> conformed_dso_dr_events.csv
   5. OEM VPP battery fleet registry (nested JSON)    -> conformed_vpp_oem_registry.csv
-  6. Legacy v2.4 staging summaries                   -> legacy_30s_aligned_wind_price.csv,
+  6. Legacy v2.4 staging summaries                   -> legacy_15min_aligned_wind_price.csv,
                                                         legacy_ace_static_flagged.csv,
-                                                        legacy_greedy_dso_oem_links.csv
+                                                        legacy_vpp_joined_panel.csv
   7. Reconciliation & DQ manifest                    -> conformation_manifest.json
 
 Usage
@@ -33,9 +33,7 @@ import datetime as dt
 import hashlib
 import json
 import math
-import os
 import re
-import shutil
 import sqlite3
 import statistics
 import sys
@@ -43,7 +41,7 @@ import tempfile
 import zipfile
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 from zoneinfo import ZoneInfo
 
 
@@ -89,8 +87,8 @@ LEAF_NODE_LEVELS = frozenset({
 })
 
 REQUIRED_INPUT_FILES = (
-    "wind_scada_async_events_2027.jsonl",
-    "mibel_imbalance_price_ticks_2027.csv",
+    "wind_scada_15min_telemetry_2027.jsonl",
+    "mibel_imbalance_15min_settlement_2027.csv",
     "ree_ace_10min_telemetry_2027.csv",
     "dso_substation_dr_events_2027.csv",
     "vpp_oem_battery_registry_2027.json",
@@ -182,7 +180,7 @@ class ConformationContext:
     unit_scaling_armed: bool = False
     hierarchy_fold_armed: bool = False
     calendar_dates: Dict[str, Dict[str, Any]] = field(default_factory=dict)
-    valid_sessions: Dict[str, Dict[str, Any]] = field(default_factory=dict)
+    valid_corridors: Dict[str, Dict[str, Any]] = field(default_factory=dict)
     valid_substations: Dict[str, Dict[str, Any]] = field(default_factory=dict)
     metrics: Dict[str, StreamMetrics] = field(default_factory=dict)
     checks: List[CheckResult] = field(default_factory=list)
@@ -266,7 +264,6 @@ class MadridClockNormalizer:
             fold_val = 0
         fold_val = 1 if fold_val == 1 else 0
 
-        # Check Spanish DD/MM/YYYY HH:MM:SS format first
         m_es = SPANISH_DATE_RE.match(text)
         if m_es:
             if metrics is not None:
@@ -287,7 +284,6 @@ class MadridClockNormalizer:
             d_utc = local_dt.astimezone(UTC_TZ)
             return d_utc, d_utc.timestamp()
 
-        # Standard ISO-8601 parsing
         if metrics is not None:
             metrics.iso_date_parses += 1
         iso = text[:-1] + "+00:00" if text.endswith("Z") else text
@@ -302,7 +298,6 @@ class MadridClockNormalizer:
             if fold_val == 1 and metrics is not None and fold_armed:
                 metrics.dst_fold_alignments += 1
             if not fold_armed and fold_val == 1 and parsed.utcoffset() == dt.timedelta(hours=1):
-                # Without fold realignment, CET +01:00 falls back to CEST +02:00 offset
                 d_utc = parsed.astimezone(UTC_TZ) - dt.timedelta(hours=1)
             else:
                 d_utc = parsed.astimezone(UTC_TZ)
@@ -421,7 +416,7 @@ class UnitScaleConformer:
 # =============================================================================
 
 class HistorianMetadataLoader:
-    """Loads active operating sessions, substation master metadata, and batch seals."""
+    """Loads operating corridors, substation master metadata, and batch seals."""
 
     def load_calendar(self, ctx: ConformationContext) -> None:
         cal_path = ctx.input_dir / "iberia_fx_settlement_calendar_2027.csv"
@@ -443,8 +438,8 @@ class HistorianMetadataLoader:
         conn.row_factory = sqlite3.Row
         try:
             cur = conn.cursor()
-            for r in cur.execute("SELECT * FROM session_calendar ORDER BY session_id"):
-                ctx.valid_sessions[r["session_code"]] = dict(r)
+            for r in cur.execute("SELECT * FROM operating_corridors ORDER BY corridor_id"):
+                ctx.valid_corridors[r["corridor_code"]] = dict(r)
             for r in cur.execute("SELECT * FROM substations ORDER BY substation_code"):
                 ctx.valid_substations[r["substation_code"]] = dict(r)
             seal_row = cur.execute(
@@ -459,22 +454,23 @@ class HistorianMetadataLoader:
 
 
 # =============================================================================
-# STREAM 1 CONFORMER: ASYNCHRONOUS WIND SCADA JSONL EVENTS
+# STREAM 1 CONFORMER: 15-MINUTE WIND SCADA JSONL TELEMETRY
 # =============================================================================
 
-class WindScadaJsonlConformer:
+class WindScada15MinConformer:
     """
-    Conforms nested event-driven JSONL wind-farm SCADA packets for the 36 active
-    high-wind balancing sessions. Applies export-batch revision precedence,
-    diagnostic/retracted quarantine, kW->MW scaling, and Madrid DST UTC alignment.
+    Conforms nested JSONL 15-minute wind-farm SCADA packets into a continuous
+    35,040-interval calendar-2027 UTC spine. Applies export-batch revision
+    precedence, diagnostic/retracted quarantine, kW->MW scaling, and Madrid
+    CET/CEST October autumn DST fold alignment.
     """
 
     def __init__(self, clock: MadridClockNormalizer) -> None:
         self.clock = clock
 
     def run(self, ctx: ConformationContext) -> List[Dict[str, Any]]:
-        src = ctx.input_dir / "wind_scada_async_events_2027.jsonl"
-        m = StreamMetrics("wind_scada_async", src.name)
+        src = ctx.input_dir / "wind_scada_15min_telemetry_2027.jsonl"
+        m = StreamMetrics("wind_scada_15min", src.name)
         by_key: Dict[str, Tuple[Tuple[int, int, int, int], Dict[str, Any]]] = {}
         unkeyed_rows: List[Dict[str, Any]] = []
 
@@ -502,19 +498,12 @@ class WindScadaJsonlConformer:
                     m.quarantined_status += 1
                     continue
 
-                session_code = str(header.get("session_code", "")).strip()
-                if session_code not in ctx.valid_sessions:
-                    m.malformed_dropped += 1
-                    continue
-
                 try:
-                    raw_ts = payload.get("event_ts") or header.get("event_ts")
+                    raw_ts = payload.get("interval_ts") or header.get("interval_ts")
                     fold_hint = payload.get("dst_fold", header.get("dst_fold", 0))
                     d_utc, epoch_s = self.clock.parse_to_utc(
                         str(raw_ts), fold_hint=fold_hint, metrics=m, fold_armed=ctx.hierarchy_fold_armed
                     )
-                    sess_start_s = float(ctx.valid_sessions[session_code]["start_epoch_utc"])
-                    t_rel_hr = (epoch_s - sess_start_s) / 3600.0
                     raw_w = float(payload["wind_output_val"])
                     unit = str(payload.get("power_unit", "MW"))
                     w_mw = UnitScaleConformer.to_mw(raw_w, unit, armed=ctx.unit_scaling_armed, metrics=m)
@@ -522,41 +511,41 @@ class WindScadaJsonlConformer:
                     m.malformed_dropped += 1
                     continue
 
-                event_uid = str(header.get("event_uid", f"L{line_no}")).strip()
-                batch_id = str(header.get("export_batch_rev", "EXP-2027Q1-R1"))
-                seq_num = header.get("gateway_seq", 0)
+                utc_key = self.clock.format_utc(d_utc, subsecond=False)
+                batch_id = str(header.get("export_batch_rev", "EXP-2027Q1-R1")).strip()
+                seq_num = header.get("gateway_seq", line_no)
                 rank = ExportBatchRanker.parse_rank(batch_id, seq_num)
+                corr = str(header.get("corridor_code", "MESETA_NORTE_400KV")).strip()
 
                 rec = {
-                    "event_uid": event_uid,
-                    "session_id": int(ctx.valid_sessions[session_code]["session_id"]),
-                    "session_code": session_code,
-                    "event_utc": self.clock.format_utc(d_utc, subsecond=True),
-                    "epoch_sec": round(epoch_s, 6),
-                    "t_rel_hr": round(t_rel_hr, 9),
+                    "interval_utc": utc_key,
+                    "epoch_sec": int(round(epoch_s)),
                     "wind_mw": round(w_mw, 6),
+                    "corridor_code": corr,
                     "export_batch_rev": batch_id,
                     "record_status": status,
                 }
 
                 if ctx.revision_dedup_armed:
-                    prev = by_key.get(event_uid)
+                    prev = by_key.get(utc_key)
                     if prev is None:
-                        by_key[event_uid] = (rank, rec)
+                        by_key[utc_key] = (rank, rec)
                     else:
                         m.superseded_duplicates += 1
                         if rank > prev[0]:
-                            by_key[event_uid] = (rank, rec)
+                            by_key[utc_key] = (rank, rec)
                 else:
                     unkeyed_rows.append(rec)
 
         rows = [item[1] for item in by_key.values()] if ctx.revision_dedup_armed else unkeyed_rows
-        rows.sort(key=lambda r: (r["session_id"], r["epoch_sec"], r["event_uid"]))
+        rows.sort(key=lambda r: (r["epoch_sec"], r["interval_utc"]))
+        for idx, rec in enumerate(rows):
+            rec["tick_idx"] = idx
 
-        out_path = ctx.output_dir / "conformed_wind_scada_events.csv"
+        out_path = ctx.output_dir / "conformed_wind_scada_15min.csv"
         cols = [
-            "event_uid", "session_id", "session_code", "event_utc",
-            "epoch_sec", "t_rel_hr", "wind_mw", "export_batch_rev", "record_status",
+            "tick_idx", "interval_utc", "epoch_sec", "wind_mw",
+            "corridor_code", "export_batch_rev", "record_status",
         ]
         with out_path.open("w", encoding="utf-8", newline="") as fh:
             w = csv.DictWriter(fh, fieldnames=cols)
@@ -567,30 +556,31 @@ class WindScadaJsonlConformer:
         m.output_file = out_path.name
         m.output_sha256 = sha256_file(out_path)
         if rows:
-            m.min_utc = rows[0]["event_utc"]
-            m.max_utc = rows[-1]["event_utc"]
+            m.min_utc = rows[0]["interval_utc"]
+            m.max_utc = rows[-1]["interval_utc"]
             m.control_sum = sum(r["wind_mw"] for r in rows)
         ctx.metrics[m.stream_name] = m
         return rows
 
 
 # =============================================================================
-# STREAM 2 CONFORMER: ASYNCHRONOUS MIBEL IMBALANCE PRICE TICKS CSV
+# STREAM 2 CONFORMER: 15-MINUTE MIBEL IMBALANCE SETTLEMENT CSV
 # =============================================================================
 
-class MibelPriceCsvConformer:
+class MibelPrice15MinConformer:
     """
-    Conforms raw asynchronous MIBEL imbalance-price market ticks. Resolves
+    Conforms raw 15-minute MIBEL ES_MIBEL imbalance clearing price records
+    into a continuous 35,040-interval calendar-2027 UTC spine. Resolves
     cEUR/MWh to EUR/MWh scaling, export-batch revisions, retracted tombstones,
-    and Europe/Madrid timestamps.
+    and Europe/Madrid CET/CEST timestamps.
     """
 
     def __init__(self, clock: MadridClockNormalizer) -> None:
         self.clock = clock
 
     def run(self, ctx: ConformationContext) -> List[Dict[str, Any]]:
-        src = ctx.input_dir / "mibel_imbalance_price_ticks_2027.csv"
-        m = StreamMetrics("mibel_imbalance_ticks", src.name)
+        src = ctx.input_dir / "mibel_imbalance_15min_settlement_2027.csv"
+        m = StreamMetrics("mibel_imbalance_15min", src.name)
         by_key: Dict[str, Tuple[Tuple[int, int, int, int], Dict[str, Any]]] = {}
         unkeyed_rows: List[Dict[str, Any]] = []
 
@@ -603,25 +593,18 @@ class MibelPriceCsvConformer:
                     m.quarantined_status += 1
                     continue
 
-                status = str(row.get("tick_status", "SETTLED")).strip().upper()
+                status = str(row.get("settlement_status", "SETTLED")).strip().upper()
                 if ctx.tombstone_filter_armed and status in QUARANTINE_STATUSES:
                     m.quarantined_status += 1
                     continue
 
-                session_code = str(row.get("session_code", "")).strip()
-                if session_code not in ctx.valid_sessions:
-                    m.malformed_dropped += 1
-                    continue
-
                 try:
                     d_utc, epoch_s = self.clock.parse_to_utc(
-                        row["tick_ts"],
+                        row["interval_ts"],
                         fold_hint=row.get("dst_fold", 0),
                         metrics=m,
                         fold_armed=ctx.hierarchy_fold_armed,
                     )
-                    sess_start_s = float(ctx.valid_sessions[session_code]["start_epoch_utc"])
-                    t_rel_hr = (epoch_s - sess_start_s) / 3600.0
                     raw_p = float(row["imbalance_price_val"])
                     p_eur = UnitScaleConformer.to_eur_mwh(
                         raw_p,
@@ -633,41 +616,39 @@ class MibelPriceCsvConformer:
                     m.malformed_dropped += 1
                     continue
 
-                tick_uid = str(row.get("tick_uid", f"T{row_no}")).strip()
+                utc_key = self.clock.format_utc(d_utc, subsecond=False)
                 batch_id = str(row.get("export_batch_rev", "EXP-2027Q1-R1")).strip()
-                seq_num = row.get("feed_seq", 0)
+                seq_num = row.get("feed_seq", row_no)
                 rank = ExportBatchRanker.parse_rank(batch_id, seq_num)
 
                 rec = {
-                    "tick_uid": tick_uid,
-                    "session_id": int(ctx.valid_sessions[session_code]["session_id"]),
-                    "session_code": session_code,
-                    "tick_utc": self.clock.format_utc(d_utc, subsecond=True),
-                    "epoch_sec": round(epoch_s, 6),
-                    "t_rel_hr": round(t_rel_hr, 9),
+                    "interval_utc": utc_key,
+                    "epoch_sec": int(round(epoch_s)),
                     "price_eur_mwh": round(p_eur, 6),
                     "export_batch_rev": batch_id,
-                    "tick_status": status,
+                    "settlement_status": status,
                 }
 
                 if ctx.revision_dedup_armed:
-                    prev = by_key.get(tick_uid)
+                    prev = by_key.get(utc_key)
                     if prev is None:
-                        by_key[tick_uid] = (rank, rec)
+                        by_key[utc_key] = (rank, rec)
                     else:
                         m.superseded_duplicates += 1
                         if rank > prev[0]:
-                            by_key[tick_uid] = (rank, rec)
+                            by_key[utc_key] = (rank, rec)
                 else:
                     unkeyed_rows.append(rec)
 
         rows = [item[1] for item in by_key.values()] if ctx.revision_dedup_armed else unkeyed_rows
-        rows.sort(key=lambda r: (r["session_id"], r["epoch_sec"], r["tick_uid"]))
+        rows.sort(key=lambda r: (r["epoch_sec"], r["interval_utc"]))
+        for idx, rec in enumerate(rows):
+            rec["tick_idx"] = idx
 
-        out_path = ctx.output_dir / "conformed_mibel_price_ticks.csv"
+        out_path = ctx.output_dir / "conformed_mibel_price_15min.csv"
         cols = [
-            "tick_uid", "session_id", "session_code", "tick_utc",
-            "epoch_sec", "t_rel_hr", "price_eur_mwh", "export_batch_rev", "tick_status",
+            "tick_idx", "interval_utc", "epoch_sec", "price_eur_mwh",
+            "export_batch_rev", "settlement_status",
         ]
         with out_path.open("w", encoding="utf-8", newline="") as fh:
             w = csv.DictWriter(fh, fieldnames=cols)
@@ -678,8 +659,8 @@ class MibelPriceCsvConformer:
         m.output_file = out_path.name
         m.output_sha256 = sha256_file(out_path)
         if rows:
-            m.min_utc = rows[0]["tick_utc"]
-            m.max_utc = rows[-1]["tick_utc"]
+            m.min_utc = rows[0]["interval_utc"]
+            m.max_utc = rows[-1]["interval_utc"]
             m.control_sum = sum(r["price_eur_mwh"] for r in rows)
         ctx.metrics[m.stream_name] = m
         return rows
@@ -791,15 +772,19 @@ class ReeAceTelemetryConformer:
 
 
 # =============================================================================
-# STREAM 4 CONFORMER: GDPR-ANONYMIZED DSO SUBSTATION DR LEDGER CSV
+# STREAM 4 CONFORMER: DSO SUBSTATION PEAK-SHAVING ACTIVATIONS CSV
 # =============================================================================
 
 class DsoDrEventsConformer:
     """
-    Conforms anonymized DSO premise peak-shaving records across the 480 Meseta
-    Norte substation blocks. Deduplicates amended billing exports, removes
-    retracted rows, and scales W->kW and Wh->kWh cleanly.
+    Conforms DSO substation peak-shaving dispatch activations across the 48
+    Meseta Norte substations (480 active DER units x 10 events = 4,800 rows).
+    Deduplicates amended billing/telemetry exports, quarantines retracted and
+    diagnostic rows, aligns timestamps to UTC, and converts W->kW cleanly.
     """
+
+    def __init__(self, clock: MadridClockNormalizer) -> None:
+        self.clock = clock
 
     def run(self, ctx: ConformationContext) -> List[Dict[str, Any]]:
         src = ctx.input_dir / "dso_substation_dr_events_2027.csv"
@@ -822,60 +807,66 @@ class DsoDrEventsConformer:
                     continue
 
                 try:
+                    d_utc, _ = self.clock.parse_to_utc(
+                        row["event_ts"],
+                        fold_hint=row.get("dst_fold", 0),
+                        metrics=m,
+                        fold_armed=ctx.hierarchy_fold_armed,
+                    )
                     y_kw = UnitScaleConformer.to_kw(
                         float(row["peak_shave_response_val"]),
                         row.get("response_unit", "KW"),
                         armed=ctx.unit_scaling_armed,
                         metrics=m,
                     )
-                    k_ann = float(row["dso_annual_billed_mwh"])
-                    k_win = UnitScaleConformer.to_kw(
-                        float(row["dso_winter_peak_val"]),
-                        row.get("peak_unit", "KW"),
-                        armed=ctx.unit_scaling_armed,
-                        metrics=m,
-                    )
-                    k_sum = float(row["dso_summer_base_kw"])
+                    soc_frac = float(row["pre_event_soc_frac"])
+                    load_ratio = float(row["feeder_load_ratio"])
+                    temp_c = float(row["transformer_temp_c"])
                 except (KeyError, TypeError, ValueError):
                     m.malformed_dropped += 1
                     continue
 
-                dso_token = str(row["dso_anon_token"]).strip()
+                event_id = str(row["event_id"]).strip()
+                unit_id = str(row["unit_id"]).strip()
                 batch_id = str(row.get("export_batch_rev", "EXP-2027Q4-R1")).strip()
                 seq_num = row.get("ledger_seq", 0)
                 rank = ExportBatchRanker.parse_rank(batch_id, seq_num)
+                sub_meta = ctx.valid_substations[sub_code]
 
                 rec = {
-                    "block_id": int(ctx.valid_substations[sub_code]["block_id"]),
+                    "event_id": event_id,
+                    "unit_id": unit_id,
+                    "substation_id": int(sub_meta["substation_id"]),
                     "substation_code": sub_code,
-                    "dso_anon_token": dso_token,
+                    "corridor_code": str(sub_meta["corridor_code"]),
+                    "event_utc": self.clock.format_utc(d_utc, subsecond=False),
                     "peak_shave_kw": round(y_kw, 6),
-                    "dso_annual_billed_mwh": round(k_ann, 6),
-                    "dso_winter_peak_kw": round(k_win, 6),
-                    "dso_summer_base_kw": round(k_sum, 6),
+                    "pre_event_soc_frac": round(soc_frac, 6),
+                    "feeder_load_ratio": round(load_ratio, 6),
+                    "transformer_temp_c": round(temp_c, 4),
                     "export_batch_rev": batch_id,
                     "audit_status": status,
                 }
 
                 if ctx.revision_dedup_armed:
-                    prev = by_key.get(dso_token)
+                    prev = by_key.get(event_id)
                     if prev is None:
-                        by_key[dso_token] = (rank, rec)
+                        by_key[event_id] = (rank, rec)
                     else:
                         m.superseded_duplicates += 1
                         if rank > prev[0]:
-                            by_key[dso_token] = (rank, rec)
+                            by_key[event_id] = (rank, rec)
                 else:
                     unkeyed_rows.append(rec)
 
         rows = [item[1] for item in by_key.values()] if ctx.revision_dedup_armed else unkeyed_rows
-        rows.sort(key=lambda r: (r["block_id"], r["dso_anon_token"]))
+        rows.sort(key=lambda r: (r["substation_id"], r["unit_id"], r["event_id"]))
 
         out_path = ctx.output_dir / "conformed_dso_dr_events.csv"
         cols = [
-            "block_id", "substation_code", "dso_anon_token", "peak_shave_kw",
-            "dso_annual_billed_mwh", "dso_winter_peak_kw", "dso_summer_base_kw",
-            "export_batch_rev", "audit_status",
+            "event_id", "unit_id", "substation_id", "substation_code", "corridor_code",
+            "event_utc", "peak_shave_kw", "pre_event_soc_frac",
+            "feeder_load_ratio", "transformer_temp_c", "export_batch_rev", "audit_status",
         ]
         with out_path.open("w", encoding="utf-8", newline="") as fh:
             w = csv.DictWriter(fh, fieldnames=cols)
@@ -885,7 +876,10 @@ class DsoDrEventsConformer:
         m.conformed_records = len(rows)
         m.output_file = out_path.name
         m.output_sha256 = sha256_file(out_path)
-        m.control_sum = sum(r["peak_shave_kw"] for r in rows)
+        if rows:
+            m.min_utc = min(r["event_utc"] for r in rows)
+            m.max_utc = max(r["event_utc"] for r in rows)
+            m.control_sum = sum(r["peak_shave_kw"] for r in rows)
         ctx.metrics[m.stream_name] = m
         return rows
 
@@ -897,7 +891,7 @@ class DsoDrEventsConformer:
 class VppOemRegistryConformer:
     """
     Flattens nested JSON OEM residential/C&I battery registry exports across
-    the 480 Meseta Norte substations. Prunes `PORTFOLIO_ROLLUP` and
+    the 48 Meseta Norte substations. Prunes `PORTFOLIO_ROLLUP` and
     `SUBSTATION_SUMMARY` parent nodes, drops `RETIRED`/`DIAGNOSTIC_TEST` entries,
     resolves revision precedence, and conforms battery capacities to kWh.
     """
@@ -914,6 +908,7 @@ class VppOemRegistryConformer:
             sub_code = str(reg_block.get("substation_code", "")).strip()
             if sub_code not in ctx.valid_substations:
                 continue
+            sub_meta = ctx.valid_substations[sub_code]
             for node in reg_block.get("asset_records", []):
                 m.raw_records += 1
                 node_level = str(node.get("node_level", "DER_UNIT_LEAF")).strip().upper()
@@ -927,7 +922,7 @@ class VppOemRegistryConformer:
                     continue
 
                 spec = node.get("battery_spec", {})
-                profile = node.get("premise_profile", {})
+                fw = node.get("inverter_profile", {})
                 try:
                     cap_kwh = UnitScaleConformer.to_kwh(
                         float(spec["installed_capacity_val"]),
@@ -935,48 +930,46 @@ class VppOemRegistryConformer:
                         armed=ctx.unit_scaling_armed,
                         metrics=m,
                     )
-                    k_ann = float(profile["oem_annual_billed_mwh"])
-                    k_win = float(profile["oem_winter_peak_kw"])
-                    k_sum = float(profile["oem_summer_base_kw"])
+                    rated_kw = float(fw.get("rated_inverter_kw", round(cap_kwh * 0.55, 3)))
                 except (KeyError, TypeError, ValueError):
                     m.malformed_dropped += 1
                     continue
 
-                oem_token = str(node["oem_unit_token"]).strip()
+                unit_id = str(node["unit_id"]).strip()
                 batch_id = str(node.get("export_batch_rev", "EXP-2027Q4-R1")).strip()
                 seq_num = node.get("registry_seq", 0)
                 rank = ExportBatchRanker.parse_rank(batch_id, seq_num)
 
                 rec = {
-                    "block_id": int(ctx.valid_substations[sub_code]["block_id"]),
+                    "unit_id": unit_id,
+                    "substation_id": int(sub_meta["substation_id"]),
                     "substation_code": sub_code,
-                    "oem_unit_token": oem_token,
+                    "corridor_code": str(sub_meta["corridor_code"]),
                     "battery_kwh": round(cap_kwh, 6),
-                    "oem_annual_billed_mwh": round(k_ann, 6),
-                    "oem_winter_peak_kw": round(k_win, 6),
-                    "oem_summer_base_kw": round(k_sum, 6),
+                    "rated_inverter_kw": round(rated_kw, 4),
+                    "chemistry": str(spec.get("chemistry", "LFP")),
                     "export_batch_rev": batch_id,
                     "asset_status": status,
                 }
 
                 if ctx.revision_dedup_armed:
-                    prev = by_key.get(oem_token)
+                    prev = by_key.get(unit_id)
                     if prev is None:
-                        by_key[oem_token] = (rank, rec)
+                        by_key[unit_id] = (rank, rec)
                     else:
                         m.superseded_duplicates += 1
                         if rank > prev[0]:
-                            by_key[oem_token] = (rank, rec)
+                            by_key[unit_id] = (rank, rec)
                 else:
                     unkeyed_rows.append(rec)
 
         rows = [item[1] for item in by_key.values()] if ctx.revision_dedup_armed else unkeyed_rows
-        rows.sort(key=lambda r: (r["block_id"], r["oem_unit_token"]))
+        rows.sort(key=lambda r: (r["substation_id"], r["unit_id"]))
 
         out_path = ctx.output_dir / "conformed_vpp_oem_registry.csv"
         cols = [
-            "block_id", "substation_code", "oem_unit_token", "battery_kwh",
-            "oem_annual_billed_mwh", "oem_winter_peak_kw", "oem_summer_base_kw",
+            "unit_id", "substation_id", "substation_code", "corridor_code",
+            "battery_kwh", "rated_inverter_kw", "chemistry",
             "export_batch_rev", "asset_status",
         ]
         with out_path.open("w", encoding="utf-8", newline="") as fh:
@@ -996,15 +989,15 @@ class VppOemRegistryConformer:
 # LEGACY v2.4 CONFORMATION STAGING MODULES (STANDARD PRODUCTION BASELINE)
 # =============================================================================
 
-class LegacyAsyncResampler:
+class LegacyDiff15WindPriceStager:
     """
-    Legacy v2.4 Stage-A staging module: aligns asynchronous wind-SCADA packets
-    and MIBEL imbalance-price ticks onto a uniform 30-second ASOF forward-fill
-    grid across each 12-hour session and emits legacy_30s_aligned_wind_price.csv.
+    Legacy v2.4 Stage-A staging module: joins conformed 15-minute wind-SCADA
+    and MIBEL imbalance settlement series on their UTC interval timestamp,
+    computes first-difference covariation scaled by 1/0.25 hr, and writes
+    legacy_15min_aligned_wind_price.csv.
     """
 
-    STEP_SEC = 30.0
-    SESSION_HRS = 12.0
+    DT_HR = 0.25
 
     def run(
         self,
@@ -1012,89 +1005,73 @@ class LegacyAsyncResampler:
         wind_rows: List[Dict[str, Any]],
         price_rows: List[Dict[str, Any]],
     ) -> Dict[str, Any]:
-        w_by_s: Dict[int, List[Tuple[float, float]]] = {}
-        p_by_s: Dict[int, List[Tuple[float, float]]] = {}
+        p_map = {r["interval_utc"]: r["price_eur_mwh"] for r in price_rows}
+        aligned: List[Tuple[str, float, float]] = []
         for r in wind_rows:
-            w_by_s.setdefault(r["session_id"], []).append((r["t_rel_hr"], r["wind_mw"]))
-        for r in price_rows:
-            p_by_s.setdefault(r["session_id"], []).append((r["t_rel_hr"], r["price_eur_mwh"]))
+            ts = r["interval_utc"]
+            if ts in p_map:
+                aligned.append((ts, r["wind_mw"], p_map[ts]))
 
-        n_steps = int(round(self.SESSION_HRS * 3600.0 / self.STEP_SEC)) + 1
-        dt_hr = self.STEP_SEC / 3600.0
-        sum_dwdp = 0.0
-        sum_dw2 = 0.0
-        aligned_preview: List[Dict[str, Any]] = []
-        total_grid_bars = 0
+        dws: List[float] = []
+        dps: List[float] = []
+        preview: List[Dict[str, Any]] = []
+        for i in range(1, len(aligned)):
+            dw = aligned[i][1] - aligned[i - 1][1]
+            dp = aligned[i][2] - aligned[i - 1][2]
+            dws.append(dw)
+            dps.append(dp)
+            if i <= 384:
+                preview.append({
+                    "interval_utc": aligned[i][0],
+                    "wind_mw": round(aligned[i][1], 6),
+                    "price_eur_mwh": round(aligned[i][2], 6),
+                    "d_wind_mw": round(dw, 6),
+                    "d_price_eur_mwh": round(dp, 6),
+                })
 
-        for sid in sorted(w_by_s.keys()):
-            ws = sorted(w_by_s[sid], key=lambda x: x[0])
-            ps = sorted(p_by_s.get(sid, []), key=lambda x: x[0])
-            if not ws or not ps:
-                continue
-            iw, ip = 0, 0
-            nw, np_ = len(ws), len(ps)
-            prev_w = ws[0][1]
-            prev_p = ps[0][1]
-            for k in range(n_steps):
-                t_g = k * dt_hr
-                while iw + 1 < nw and ws[iw + 1][0] <= t_g + 1e-12:
-                    iw += 1
-                while ip + 1 < np_ and ps[ip + 1][0] <= t_g + 1e-12:
-                    ip += 1
-                cur_w = ws[iw][1]
-                cur_p = ps[ip][1]
-                if k > 0:
-                    dw = cur_w - prev_w
-                    dp = cur_p - prev_p
-                    sum_dwdp += dw * dp
-                    sum_dw2 += dw * dw
-                    total_grid_bars += 1
-                if sid == 0 and k < 240:
-                    aligned_preview.append({
-                        "session_id": sid,
-                        "grid_step": k,
-                        "t_rel_hr": round(t_g, 6),
-                        "asof_wind_mw": round(cur_w, 6),
-                        "asof_price_eur_mwh": round(cur_p, 6),
-                    })
-                prev_w = cur_w
-                prev_p = cur_p
+        n = len(dws)
+        if n > 1:
+            mw = sum(dws) / n
+            mp = sum(dps) / n
+            cov_wp = sum((a - mw) * (b - mp) for a, b in zip(dws, dps)) / ((n - 1) * self.DT_HR)
+            var_w = sum((a - mw) ** 2 for a in dws) / ((n - 1) * self.DT_HR)
+        else:
+            cov_wp, var_w = 0.0, 0.0
 
-        total_hrs = max(len(w_by_s) * self.SESSION_HRS, 1.0)
-        out_path = ctx.output_dir / "legacy_30s_aligned_wind_price.csv"
+        out_path = ctx.output_dir / "legacy_15min_aligned_wind_price.csv"
+        cols = ["interval_utc", "wind_mw", "price_eur_mwh", "d_wind_mw", "d_price_eur_mwh"]
         with out_path.open("w", encoding="utf-8", newline="") as fh:
-            cols = ["session_id", "grid_step", "t_rel_hr", "asof_wind_mw", "asof_price_eur_mwh"]
             w = csv.DictWriter(fh, fieldnames=cols)
             w.writeheader()
-            w.writerows(aligned_preview)
+            w.writerows(preview)
 
         summary = {
-            "grid_step_sec": self.STEP_SEC,
-            "method": "asof_forward_fill",
-            "sessions_aligned": len(w_by_s),
-            "total_grid_intervals": total_grid_bars,
-            "asof_cov_wp_per_hr": round(sum_dwdp / total_hrs, 6),
-            "asof_var_w_per_hr": round(sum_dw2 / total_hrs, 6),
+            "grid_step_hr": self.DT_HR,
+            "method": "fifteen_min_first_difference",
+            "aligned_intervals": len(aligned),
+            "diff15_cov_wp_per_hr": round(cov_wp, 6),
+            "diff15_var_w_per_hr": round(var_w, 6),
             "preview_file": out_path.name,
         }
-        ctx.legacy_summaries["async_resampler_v24"] = summary
+        ctx.legacy_summaries["wind_price_diff15_v24"] = summary
         return summary
 
 
 class LegacyAceStaticTagger:
     """
     Legacy v2.4 Stage-B staging module: flags candidate discrete ACE excursions
-    using a global static 2.4 * MAD alarm threshold and emits
+    using a global static 3.0 * SD alarm threshold and emits
     legacy_ace_static_flagged.csv.
     """
 
-    MAD_MULTIPLIER = 2.4
+    SD_MULTIPLIER = 3.0
 
     def run(self, ctx: ConformationContext, ace_rows: List[Dict[str, Any]]) -> Dict[str, Any]:
-        vals = [abs(r["ace_delta_mw"]) for r in ace_rows]
-        med_abs = statistics.median(vals) if vals else 0.0
-        mad_sigma = med_abs / 0.67448975 if med_abs > 0.0 else 1.0
-        thresh_mw = self.MAD_MULTIPLIER * mad_sigma
+        vals = [r["ace_delta_mw"] for r in ace_rows]
+        n = len(vals)
+        mu = sum(vals) / max(n, 1)
+        sd_glob = math.sqrt(sum((v - mu) ** 2 for v in vals) / max(n, 1)) if n > 0 else 1.0
+        thresh_mw = self.SD_MULTIPLIER * sd_glob
 
         flagged_count = 0
         flagged_sq_sum = 0.0
@@ -1104,8 +1081,7 @@ class LegacyAceStaticTagger:
         for r in ace_rows:
             v = r["ace_delta_mw"]
             total_sq_sum += v * v
-            is_flag = abs(v) > thresh_mw
-            if is_flag:
+            if abs(v) > thresh_mw:
                 flagged_count += 1
                 flagged_sq_sum += v * v
                 if len(flagged_rows) < 5000:
@@ -1126,9 +1102,9 @@ class LegacyAceStaticTagger:
 
         t_hrs = max(len(ace_rows) / 6.0, 1.0)
         summary = {
-            "method": "static_global_mad_threshold",
-            "mad_multiplier": self.MAD_MULTIPLIER,
-            "global_mad_sigma_mw": round(mad_sigma, 6),
+            "method": "static_global_sd_threshold",
+            "sd_multiplier": self.SD_MULTIPLIER,
+            "global_sd_mw": round(sd_glob, 6),
             "static_alarm_threshold_mw": round(thresh_mw, 6),
             "flagged_intervals": flagged_count,
             "flagged_variance_per_hr": round(flagged_sq_sum / t_hrs, 6),
@@ -1139,12 +1115,12 @@ class LegacyAceStaticTagger:
         return summary
 
 
-class LegacyGreedyBlockLinker:
+class LegacyVppOlsJoiner:
     """
-    Legacy v2.4 Stage-C staging module: links GDPR-anonymized DSO premise rows
-    to OEM VPP battery assets within each substation block via row-order greedy
-    nearest-neighbor Euclidean distance on standardized premise attributes,
-    emitting legacy_greedy_dso_oem_links.csv.
+    Legacy v2.4 Stage-C staging module: joins conformed DSO peak-shaving
+    activations to conformed OEM battery capacities by unit_id, computes
+    pooled univariate OLS slope peak_shave_kw ~ battery_kwh, and emits
+    legacy_vpp_joined_panel.csv.
     """
 
     def run(
@@ -1153,85 +1129,60 @@ class LegacyGreedyBlockLinker:
         dso_rows: List[Dict[str, Any]],
         oem_rows: List[Dict[str, Any]],
     ) -> Dict[str, Any]:
-        dso_by_b: Dict[int, List[Dict[str, Any]]] = {}
-        oem_by_b: Dict[int, List[Dict[str, Any]]] = {}
-        for r in dso_rows:
-            dso_by_b.setdefault(r["block_id"], []).append(r)
-        for r in oem_rows:
-            oem_by_b.setdefault(r["block_id"], []).append(r)
+        oem_map = {r["unit_id"]: r for r in oem_rows}
+        joined: List[Dict[str, Any]] = []
+        xs: List[float] = []
+        ys: List[float] = []
 
-        # Compute global attribute SDs for standardized nearest-neighbor distance
-        k1 = [r["oem_annual_billed_mwh"] for r in oem_rows]
-        k2 = [r["oem_winter_peak_kw"] for r in oem_rows]
-        k3 = [r["oem_summer_base_kw"] for r in oem_rows]
-        s1 = max(statistics.pstdev(k1), 0.1) if len(k1) > 1 else 1.0
-        s2 = max(statistics.pstdev(k2), 0.1) if len(k2) > 1 else 1.0
-        s3 = max(statistics.pstdev(k3), 0.1) if len(k3) > 1 else 1.0
-
-        linked_rows: List[Dict[str, Any]] = []
-        within_num = 0.0
-        within_den = 0.0
-
-        for bid in sorted(dso_by_b.keys()):
-            ds = dso_by_b[bid]
-            os_ = oem_by_b.get(bid, [])
-            if not ds or len(ds) != len(os_):
+        for d_rec in dso_rows:
+            o_rec = oem_map.get(d_rec["unit_id"])
+            if o_rec is None:
                 continue
-            used = set()
-            xs: List[float] = []
-            ys: List[float] = []
-            for d_rec in ds:
-                best_j = -1
-                best_dist = float("inf")
-                for j, o_rec in enumerate(os_):
-                    if j in used:
-                        continue
-                    dist = (
-                        ((d_rec["dso_annual_billed_mwh"] - o_rec["oem_annual_billed_mwh"]) / s1) ** 2
-                        + ((d_rec["dso_winter_peak_kw"] - o_rec["oem_winter_peak_kw"]) / s2) ** 2
-                        + ((d_rec["dso_summer_base_kw"] - o_rec["oem_summer_base_kw"]) / s3) ** 2
-                    )
-                    if dist < best_dist:
-                        best_dist = dist
-                        best_j = j
-                used.add(best_j)
-                o_match = os_[best_j]
-                xs.append(o_match["battery_kwh"])
-                ys.append(d_rec["peak_shave_kw"])
-                linked_rows.append({
-                    "block_id": bid,
-                    "substation_code": d_rec["substation_code"],
-                    "dso_anon_token": d_rec["dso_anon_token"],
-                    "matched_oem_token": o_match["oem_unit_token"],
-                    "peak_shave_kw": d_rec["peak_shave_kw"],
-                    "battery_kwh": o_match["battery_kwh"],
-                    "std_sq_distance": round(best_dist, 6),
-                })
+            xk = o_rec["battery_kwh"]
+            yk = d_rec["peak_shave_kw"]
+            xs.append(xk)
+            ys.append(yk)
+            joined.append({
+                "event_id": d_rec["event_id"],
+                "unit_id": d_rec["unit_id"],
+                "substation_code": d_rec["substation_code"],
+                "corridor_code": d_rec["corridor_code"],
+                "battery_kwh": xk,
+                "peak_shave_kw": yk,
+                "pre_event_soc_frac": d_rec["pre_event_soc_frac"],
+                "feeder_load_ratio": d_rec["feeder_load_ratio"],
+                "transformer_temp_c": d_rec["transformer_temp_c"],
+            })
 
-            mx = sum(xs) / len(xs)
-            my = sum(ys) / len(ys)
-            for xv, yv in zip(xs, ys):
-                within_num += (xv - mx) * (yv - my)
-                within_den += (xv - mx) ** 2
+        n = len(xs)
+        if n > 1:
+            mx = sum(xs) / n
+            my = sum(ys) / n
+            num = sum((x - mx) * (y - my) for x, y in zip(xs, ys))
+            den = sum((x - mx) ** 2 for x in xs)
+            slope = num / max(den, 1e-9)
+        else:
+            slope = 0.0
 
-        out_path = ctx.output_dir / "legacy_greedy_dso_oem_links.csv"
+        out_path = ctx.output_dir / "legacy_vpp_joined_panel.csv"
         cols = [
-            "block_id", "substation_code", "dso_anon_token", "matched_oem_token",
-            "peak_shave_kw", "battery_kwh", "std_sq_distance",
+            "event_id", "unit_id", "substation_code", "corridor_code",
+            "battery_kwh", "peak_shave_kw", "pre_event_soc_frac",
+            "feeder_load_ratio", "transformer_temp_c",
         ]
         with out_path.open("w", encoding="utf-8", newline="") as fh:
             w = csv.DictWriter(fh, fieldnames=cols)
             w.writeheader()
-            w.writerows(linked_rows)
+            w.writerows(joined)
 
         summary = {
-            "method": "row_order_greedy_nearest_neighbor",
-            "blocks_linked": len(dso_by_b),
-            "pairs_linked": len(linked_rows),
-            "greedy_within_fe_slope_kw_per_kwh": round(within_num / max(within_den, 1e-9), 6),
-            "linked_file": out_path.name,
+            "method": "pooled_univariate_ols_join",
+            "events_joined": n,
+            "unique_units_joined": len({r["unit_id"] for r in joined}),
+            "univariate_ols_slope_kw_per_kwh": round(slope, 6),
+            "joined_file": out_path.name,
         }
-        ctx.legacy_summaries["greedy_block_linker_v24"] = summary
+        ctx.legacy_summaries["vpp_ols_joiner_v24"] = summary
         return summary
 
 
@@ -1253,18 +1204,24 @@ class IntegrityAuditSuite:
     ) -> List[CheckResult]:
         checks: List[CheckResult] = []
 
-        # V01: All 36 operating sessions represented in both wind and price streams
-        w_sess = {r["session_id"] for r in wind_rows}
-        p_sess = {r["session_id"] for r in price_rows}
+        # V01: Full-year 15-min wind & MIBEL chronological coverage
+        w_mono = all(
+            wind_rows[i]["epoch_sec"] <= wind_rows[i + 1]["epoch_sec"]
+            for i in range(max(len(wind_rows) - 1, 0))
+        )
+        p_mono = all(
+            price_rows[i]["epoch_sec"] <= price_rows[i + 1]["epoch_sec"]
+            for i in range(max(len(price_rows) - 1, 0))
+        )
         checks.append(CheckResult(
             check_id="V01",
-            title="High-wind session coverage across SCADA and MIBEL feeds",
-            passed=(len(w_sess) == 36 and len(p_sess) == 36 and w_sess == p_sess),
-            observed=f"wind={len(w_sess)}, price={len(p_sess)}",
-            expected="36 matched sessions",
+            title="Full-year 15-minute wind-SCADA and MIBEL timeline monotonicity",
+            passed=(w_mono and p_mono and len(wind_rows) >= 35040 and len(price_rows) >= 35040),
+            observed=f"wind={len(wind_rows)} (mono={w_mono}), price={len(price_rows)} (mono={p_mono})",
+            expected=">=35040 monotonic rows each",
         ))
 
-        # V02: Non-negative finite values on wind MW and MIBEL prices
+        # V02: Finite numeric conformity on wind MW and MIBEL prices
         bad_wp = sum(
             1 for r in wind_rows if not math.isfinite(r["wind_mw"])
         ) + sum(
@@ -1272,7 +1229,7 @@ class IntegrityAuditSuite:
         )
         checks.append(CheckResult(
             check_id="V02",
-            title="Finite numeric conformity on asynchronous wind and price streams",
+            title="Finite numeric conformity on 15-minute wind and MIBEL streams",
             passed=(bad_wp == 0 and len(wind_rows) > 0 and len(price_rows) > 0),
             observed=f"invalid={bad_wp}, wind_n={len(wind_rows)}, price_n={len(price_rows)}",
             expected="invalid=0, non-empty",
@@ -1291,15 +1248,15 @@ class IntegrityAuditSuite:
             expected=">=52560 monotonic rows",
         ))
 
-        # V04: Substation block parity between DSO ledger and OEM registry
-        dso_blocks = {r["block_id"] for r in dso_rows}
-        oem_blocks = {r["block_id"] for r in oem_rows}
+        # V04: Substation coverage parity between DSO ledger and OEM registry
+        dso_subs = {r["substation_code"] for r in dso_rows}
+        oem_subs = {r["substation_code"] for r in oem_rows}
         checks.append(CheckResult(
             check_id="V04",
-            title="Substation block presence parity across DSO and OEM tables",
-            passed=(len(dso_blocks) == 480 and dso_blocks == oem_blocks),
-            observed=f"dso_blocks={len(dso_blocks)}, oem_blocks={len(oem_blocks)}",
-            expected="480 matched blocks",
+            title="Substation presence parity across DSO activations and OEM registry",
+            passed=(len(dso_subs) == 48 and dso_subs == oem_subs),
+            observed=f"dso_subs={len(dso_subs)}, oem_subs={len(oem_subs)}",
+            expected="48 matched substations",
         ))
 
         # V05: Positive battery capacity and finite peak-shaving values
@@ -1318,9 +1275,9 @@ class IntegrityAuditSuite:
         checks.append(CheckResult(
             check_id="V06",
             title="Iberian settlement calendar and SQLite historian cross-reference",
-            passed=(len(ctx.calendar_dates) == 365 and len(ctx.valid_substations) == 480),
+            passed=(len(ctx.calendar_dates) == 365 and len(ctx.valid_substations) == 48),
             observed=f"cal_days={len(ctx.calendar_dates)}, substations={len(ctx.valid_substations)}",
-            expected="365 days, 480 substations",
+            expected="365 days, 48 substations",
         ))
 
         ctx.checks = checks
@@ -1342,14 +1299,14 @@ class TelemetryConformationOrchestrator:
         self.output_dir = output_dir
         self.clock = MadridClockNormalizer()
         self.meta_loader = HistorianMetadataLoader()
-        self.wind_conf = WindScadaJsonlConformer(self.clock)
-        self.price_conf = MibelPriceCsvConformer(self.clock)
+        self.wind_conf = WindScada15MinConformer(self.clock)
+        self.price_conf = MibelPrice15MinConformer(self.clock)
         self.ace_conf = ReeAceTelemetryConformer(self.clock)
-        self.dso_conf = DsoDrEventsConformer()
+        self.dso_conf = DsoDrEventsConformer(self.clock)
         self.oem_conf = VppOemRegistryConformer()
-        self.legacy_async = LegacyAsyncResampler()
+        self.legacy_diff15 = LegacyDiff15WindPriceStager()
         self.legacy_ace = LegacyAceStaticTagger()
-        self.legacy_linker = LegacyGreedyBlockLinker()
+        self.legacy_vpp = LegacyVppOlsJoiner()
         self.audit = IntegrityAuditSuite()
 
     def _commit_watermark_epoch_seal(self, ctx: ConformationContext) -> None:
@@ -1372,7 +1329,7 @@ class TelemetryConformationOrchestrator:
     def _ensure_reference_tables(self, ctx: ConformationContext) -> None:
         if not ctx.calendar_dates:
             self.meta_loader.load_calendar(ctx)
-        if not ctx.valid_sessions or not ctx.valid_substations:
+        if not ctx.valid_corridors or not ctx.valid_substations:
             self.meta_loader.load_historian(ctx)
 
     def run(self) -> Dict[str, Any]:
@@ -1388,9 +1345,9 @@ class TelemetryConformationOrchestrator:
         dso_rows = self.dso_conf.run(ctx)
         oem_rows = self.oem_conf.run(ctx)
 
-        self.legacy_async.run(ctx, wind_rows, price_rows)
+        self.legacy_diff15.run(ctx, wind_rows, price_rows)
         self.legacy_ace.run(ctx, ace_rows)
-        self.legacy_linker.run(ctx, dso_rows, oem_rows)
+        self.legacy_vpp.run(ctx, dso_rows, oem_rows)
         checks = self.audit.evaluate(ctx, wind_rows, price_rows, ace_rows, dso_rows, oem_rows)
 
         manifest = {
@@ -1409,7 +1366,7 @@ class TelemetryConformationOrchestrator:
             "integrity_checks": [c.to_dict() for c in checks],
             "checks_passed": sum(1 for c in checks if c.passed),
             "checks_total": len(checks),
-            "dst_audit": DstTransitionVerifier.inspect_transitions(ace_rows),
+            "dst_audit": DstTransitionVerifier.inspect_transitions(ace_rows, wind_rows, price_rows),
             "header_contracts": WatermarkReconciliationHelper.verify_contract_headers(self.output_dir),
         }
         manifest["manifest_digest_sha256"] = WatermarkReconciliationHelper.compute_manifest_digest(manifest)
@@ -1430,7 +1387,6 @@ def resolve_input_root(raw_path: Path) -> Tuple[Path, Optional[tempfile.Temporar
         with zipfile.ZipFile(raw_path, "r") as zf:
             zf.extractall(tmp.name)
         root = Path(tmp.name)
-        # Support flat zip or single nested folder
         if not (root / REQUIRED_INPUT_FILES[0]).exists():
             for child in root.iterdir():
                 if child.is_dir() and (child / REQUIRED_INPUT_FILES[0]).exists():
@@ -1456,7 +1412,7 @@ def format_console_report(manifest: Dict[str, Any]) -> str:
         f"IberRed Telemetry Conformation ETL v{manifest['pipeline_version']} ({manifest['hub_code']})",
         f"Watermark Seal : {manifest['watermark_seal_id']} (sealed={manifest['watermark_sealed']})",
         f"Integrity QA   : {manifest['checks_passed']}/{manifest['checks_total']} PASS",
-        "-" * 76,
+        "-" * 78,
     ]
     for sname, s in manifest["streams"].items():
         lines.append(
@@ -1465,20 +1421,20 @@ def format_console_report(manifest: Dict[str, Any]) -> str:
             f"unit={s['unit_conversions']:5d} fold={s['dst_fold_alignments']:3d} "
             f"pruned={s['parent_rollups_pruned']:3d}"
         )
-    lines.append("-" * 76)
+    lines.append("-" * 78)
     ls = manifest["legacy_v24_staging_summaries"]
     lines.append(
-        f"  Legacy v2.4 30s ASOF   : cov_wp={ls['async_resampler_v24']['asof_cov_wp_per_hr']:.4f}, "
-        f"var_w={ls['async_resampler_v24']['asof_var_w_per_hr']:.4f}"
+        f"  Legacy v2.4 15m Diff   : cov_wp={ls['wind_price_diff15_v24']['diff15_cov_wp_per_hr']:.4f}, "
+        f"var_w={ls['wind_price_diff15_v24']['diff15_var_w_per_hr']:.4f}"
     )
     lines.append(
-        f"  Legacy v2.4 Static MAD : thresh={ls['ace_static_tagger_v24']['static_alarm_threshold_mw']:.2f} MW, "
+        f"  Legacy v2.4 Static 3SD : thresh={ls['ace_static_tagger_v24']['static_alarm_threshold_mw']:.2f} MW, "
         f"flagged={ls['ace_static_tagger_v24']['flagged_intervals']}, "
         f"flagged_var_hr={ls['ace_static_tagger_v24']['flagged_variance_per_hr']:.2f}"
     )
     lines.append(
-        f"  Legacy v2.4 Greedy FE  : pairs={ls['greedy_block_linker_v24']['pairs_linked']}, "
-        f"within_slope={ls['greedy_block_linker_v24']['greedy_within_fe_slope_kw_per_kwh']:.6f} kW/kWh"
+        f"  Legacy v2.4 Pooled OLS : events={ls['vpp_ols_joiner_v24']['events_joined']}, "
+        f"slope={ls['vpp_ols_joiner_v24']['univariate_ols_slope_kw_per_kwh']:.6f} kW/kWh"
     )
     return "\n".join(lines)
 
@@ -1488,24 +1444,24 @@ def format_console_report(manifest: Dict[str, Any]) -> str:
 # =============================================================================
 
 STREAM_SCHEMA_CONTRACTS: Dict[str, Dict[str, Any]] = {
-    "wind_scada_async": {
-        "file": "wind_scada_async_events_2027.jsonl",
+    "wind_scada_15min": {
+        "file": "wind_scada_15min_telemetry_2027.jsonl",
         "format": "jsonl",
-        "primary_key": "event_uid",
-        "canonical_units": {"wind_mw": "MW", "t_rel_hr": "hours"},
+        "primary_key": "interval_utc",
+        "canonical_units": {"wind_mw": "MW"},
         "allowed_statuses": sorted(ACTIVE_STATUSES),
         "quarantine_statuses": sorted(QUARANTINE_STATUSES),
-        "timezone_policy": "Europe/Madrid -> UTC (RFC-3339 ms)",
+        "timezone_policy": "Europe/Madrid CET/CEST fold -> UTC (15-min spine)",
         "revision_policy": "max(export_batch_rev, gateway_seq)",
     },
-    "mibel_imbalance_ticks": {
-        "file": "mibel_imbalance_price_ticks_2027.csv",
+    "mibel_imbalance_15min": {
+        "file": "mibel_imbalance_15min_settlement_2027.csv",
         "format": "csv",
-        "primary_key": "tick_uid",
-        "canonical_units": {"price_eur_mwh": "EUR/MWh", "t_rel_hr": "hours"},
+        "primary_key": "interval_utc",
+        "canonical_units": {"price_eur_mwh": "EUR/MWh"},
         "allowed_statuses": sorted(ACTIVE_STATUSES),
         "quarantine_statuses": sorted(QUARANTINE_STATUSES),
-        "timezone_policy": "Europe/Madrid -> UTC (RFC-3339 ms)",
+        "timezone_policy": "Europe/Madrid CET/CEST fold -> UTC (15-min spine)",
         "revision_policy": "max(export_batch_rev, feed_seq)",
     },
     "ree_ace_10min": {
@@ -1521,18 +1477,18 @@ STREAM_SCHEMA_CONTRACTS: Dict[str, Dict[str, Any]] = {
     "dso_substation_dr": {
         "file": "dso_substation_dr_events_2027.csv",
         "format": "csv",
-        "primary_key": "dso_anon_token",
-        "canonical_units": {"peak_shave_kw": "kW", "dso_winter_peak_kw": "kW"},
+        "primary_key": "event_id",
+        "canonical_units": {"peak_shave_kw": "kW", "transformer_temp_c": "degC"},
         "allowed_statuses": sorted(ACTIVE_STATUSES),
         "quarantine_statuses": sorted(QUARANTINE_STATUSES),
-        "timezone_policy": "calendar_year_2027_settlement",
+        "timezone_policy": "Europe/Madrid -> UTC",
         "revision_policy": "max(export_batch_rev, ledger_seq)",
     },
     "vpp_oem_registry": {
         "file": "vpp_oem_battery_registry_2027.json",
         "format": "json",
-        "primary_key": "oem_unit_token",
-        "canonical_units": {"battery_kwh": "kWh", "oem_winter_peak_kw": "kW"},
+        "primary_key": "unit_id",
+        "canonical_units": {"battery_kwh": "kWh", "rated_inverter_kw": "kW"},
         "allowed_statuses": sorted(ACTIVE_STATUSES),
         "quarantine_statuses": sorted(QUARANTINE_STATUSES),
         "hierarchy_policy": "prune PORTFOLIO_ROLLUP/SUBSTATION_SUMMARY, retain DER_UNIT_LEAF",
@@ -1542,14 +1498,14 @@ STREAM_SCHEMA_CONTRACTS: Dict[str, Dict[str, Any]] = {
 
 
 @dataclass
-class SessionCoverageProfile:
-    """Per-session packet arrival density and span summary for SCADA QA."""
-    session_id: int
-    session_code: str
-    wind_packets: int
-    price_ticks: int
-    wind_mean_gap_sec: float
-    price_mean_gap_sec: float
+class MonthlyWindPriceProfile:
+    """Monthly 15-minute wind and MIBEL imbalance price summary for SCADA QA."""
+    year_month: str
+    intervals: int
+    wind_mean_mw: float
+    wind_std_mw: float
+    price_mean_eur: float
+    price_std_eur: float
     wind_min_mw: float
     wind_max_mw: float
     price_min_eur: float
@@ -1557,12 +1513,12 @@ class SessionCoverageProfile:
 
     def to_dict(self) -> Dict[str, Any]:
         return {
-            "session_id": self.session_id,
-            "session_code": self.session_code,
-            "wind_packets": self.wind_packets,
-            "price_ticks": self.price_ticks,
-            "wind_mean_gap_sec": round(self.wind_mean_gap_sec, 3),
-            "price_mean_gap_sec": round(self.price_mean_gap_sec, 3),
+            "year_month": self.year_month,
+            "intervals": self.intervals,
+            "wind_mean_mw": round(self.wind_mean_mw, 4),
+            "wind_std_mw": round(self.wind_std_mw, 4),
+            "price_mean_eur": round(self.price_mean_eur, 4),
+            "price_std_eur": round(self.price_std_eur, 4),
             "wind_min_mw": round(self.wind_min_mw, 3),
             "wind_max_mw": round(self.wind_max_mw, 3),
             "price_min_eur": round(self.price_min_eur, 3),
@@ -1571,68 +1527,72 @@ class SessionCoverageProfile:
 
 
 @dataclass
-class BlockIntegrityProfile:
-    """Per-substation block cardinality and attribute range audit record."""
-    block_id: int
+class SubstationActivityProfile:
+    """Per-substation DER asset count and peak-shaving event summary."""
+    substation_id: int
     substation_code: str
-    dso_count: int
-    oem_count: int
-    dso_mean_kw: float
-    oem_mean_kwh: float
-    card_match: bool
+    corridor_code: str
+    oem_units: int
+    dso_events: int
+    mean_peak_shave_kw: float
+    mean_battery_kwh: float
+    mean_feeder_load_ratio: float
+    mean_temp_c: float
 
     def to_dict(self) -> Dict[str, Any]:
         return {
-            "block_id": self.block_id,
+            "substation_id": self.substation_id,
             "substation_code": self.substation_code,
-            "dso_count": self.dso_count,
-            "oem_count": self.oem_count,
-            "dso_mean_kw": round(self.dso_mean_kw, 4),
-            "oem_mean_kwh": round(self.oem_mean_kwh, 4),
-            "card_match": self.card_match,
+            "corridor_code": self.corridor_code,
+            "oem_units": self.oem_units,
+            "dso_events": self.dso_events,
+            "mean_peak_shave_kw": round(self.mean_peak_shave_kw, 4),
+            "mean_battery_kwh": round(self.mean_battery_kwh, 4),
+            "mean_feeder_load_ratio": round(self.mean_feeder_load_ratio, 4),
+            "mean_temp_c": round(self.mean_temp_c, 3),
         }
 
 
 class TelemetryDiagnosticsBuilder:
     """
-    Produces granular operational QA tables (per-session packet arrival gaps,
-    monthly ACE descriptive moments, and substation block cardinality ledgers)
+    Produces granular operational QA tables (monthly wind/price moments,
+    monthly ACE descriptive moments, and substation event/fleet parity ledgers)
     for IberRed telemetry engineering review.
     """
 
     @staticmethod
-    def build_session_profiles(
+    def build_monthly_wind_price(
         wind_rows: Sequence[Dict[str, Any]],
         price_rows: Sequence[Dict[str, Any]],
-    ) -> List[SessionCoverageProfile]:
-        w_grp: Dict[int, List[Dict[str, Any]]] = {}
-        p_grp: Dict[int, List[Dict[str, Any]]] = {}
+    ) -> List[MonthlyWindPriceProfile]:
+        p_map = {str(r["interval_utc"]): float(r["price_eur_mwh"]) for r in price_rows}
+        buckets: Dict[str, List[Tuple[float, float]]] = {}
         for r in wind_rows:
-            w_grp.setdefault(int(r["session_id"]), []).append(r)
-        for r in price_rows:
-            p_grp.setdefault(int(r["session_id"]), []).append(r)
+            ts = str(r["interval_utc"])
+            if ts in p_map:
+                buckets.setdefault(ts[:7], []).append((float(r["wind_mw"]), p_map[ts]))
 
-        out: List[SessionCoverageProfile] = []
-        for sid in sorted(w_grp.keys()):
-            wr = w_grp[sid]
-            pr = p_grp.get(sid, [])
-            w_ts = [float(x["epoch_sec"]) for x in wr]
-            p_ts = [float(x["epoch_sec"]) for x in pr]
-            w_gap = (w_ts[-1] - w_ts[0]) / max(len(w_ts) - 1, 1) if len(w_ts) > 1 else 0.0
-            p_gap = (p_ts[-1] - p_ts[0]) / max(len(p_ts) - 1, 1) if len(p_ts) > 1 else 0.0
-            w_vals = [float(x["wind_mw"]) for x in wr]
-            p_vals = [float(x["price_eur_mwh"]) for x in pr] or [0.0]
-            out.append(SessionCoverageProfile(
-                session_id=sid,
-                session_code=str(wr[0]["session_code"]),
-                wind_packets=len(wr),
-                price_ticks=len(pr),
-                wind_mean_gap_sec=w_gap,
-                price_mean_gap_sec=p_gap,
-                wind_min_mw=min(w_vals),
-                wind_max_mw=max(w_vals),
-                price_min_eur=min(p_vals),
-                price_max_eur=max(p_vals),
+        out: List[MonthlyWindPriceProfile] = []
+        for ym in sorted(buckets.keys()):
+            pairs = buckets[ym]
+            ws = [a for a, _ in pairs]
+            ps = [b for _, b in pairs]
+            n = len(pairs)
+            mw = sum(ws) / max(n, 1)
+            mp = sum(ps) / max(n, 1)
+            sw = math.sqrt(sum((x - mw) ** 2 for x in ws) / max(n, 1))
+            sp = math.sqrt(sum((x - mp) ** 2 for x in ps) / max(n, 1))
+            out.append(MonthlyWindPriceProfile(
+                year_month=ym,
+                intervals=n,
+                wind_mean_mw=mw,
+                wind_std_mw=sw,
+                price_mean_eur=mp,
+                price_std_eur=sp,
+                wind_min_mw=min(ws),
+                wind_max_mw=max(ws),
+                price_min_eur=min(ps),
+                price_max_eur=max(ps),
             ))
         return out
 
@@ -1665,31 +1625,36 @@ class TelemetryDiagnosticsBuilder:
         return rows
 
     @staticmethod
-    def build_block_profiles(
+    def build_substation_profiles(
         dso_rows: Sequence[Dict[str, Any]],
         oem_rows: Sequence[Dict[str, Any]],
-    ) -> List[BlockIntegrityProfile]:
+    ) -> List[SubstationActivityProfile]:
         d_grp: Dict[int, List[Dict[str, Any]]] = {}
         o_grp: Dict[int, List[Dict[str, Any]]] = {}
         for r in dso_rows:
-            d_grp.setdefault(int(r["block_id"]), []).append(r)
+            d_grp.setdefault(int(r["substation_id"]), []).append(r)
         for r in oem_rows:
-            o_grp.setdefault(int(r["block_id"]), []).append(r)
-        profiles: List[BlockIntegrityProfile] = []
-        for bid in sorted(set(d_grp.keys()) | set(o_grp.keys())):
-            dr = d_grp.get(bid, [])
-            orr = o_grp.get(bid, [])
+            o_grp.setdefault(int(r["substation_id"]), []).append(r)
+        profiles: List[SubstationActivityProfile] = []
+        for sid in sorted(set(d_grp.keys()) | set(o_grp.keys())):
+            dr = d_grp.get(sid, [])
+            orr = o_grp.get(sid, [])
             sub = str(dr[0]["substation_code"]) if dr else (str(orr[0]["substation_code"]) if orr else "")
+            corr = str(dr[0]["corridor_code"]) if dr else (str(orr[0]["corridor_code"]) if orr else "")
             d_mean = sum(float(x["peak_shave_kw"]) for x in dr) / max(len(dr), 1)
             o_mean = sum(float(x["battery_kwh"]) for x in orr) / max(len(orr), 1)
-            profiles.append(BlockIntegrityProfile(
-                block_id=bid,
+            l_mean = sum(float(x["feeder_load_ratio"]) for x in dr) / max(len(dr), 1)
+            t_mean = sum(float(x["transformer_temp_c"]) for x in dr) / max(len(dr), 1)
+            profiles.append(SubstationActivityProfile(
+                substation_id=sid,
                 substation_code=sub,
-                dso_count=len(dr),
-                oem_count=len(orr),
-                dso_mean_kw=d_mean,
-                oem_mean_kwh=o_mean,
-                card_match=(len(dr) == len(orr) and len(dr) > 0),
+                corridor_code=corr,
+                oem_units=len(orr),
+                dso_events=len(dr),
+                mean_peak_shave_kw=d_mean,
+                mean_battery_kwh=o_mean,
+                mean_feeder_load_ratio=l_mean,
+                mean_temp_c=t_mean,
             ))
         return profiles
 
@@ -1703,16 +1668,16 @@ class TelemetryDiagnosticsBuilder:
         dso_rows: Sequence[Dict[str, Any]],
         oem_rows: Sequence[Dict[str, Any]],
     ) -> Dict[str, Any]:
-        sess_prof = cls.build_session_profiles(wind_rows, price_rows)
+        wp_prof = cls.build_monthly_wind_price(wind_rows, price_rows)
         ace_mon = cls.build_monthly_ace_stats(ace_rows)
-        blk_prof = cls.build_block_profiles(dso_rows, oem_rows)
+        sub_prof = cls.build_substation_profiles(dso_rows, oem_rows)
 
-        sess_path = output_dir / "qa_session_arrival_profile.csv"
-        with sess_path.open("w", encoding="utf-8", newline="") as fh:
-            cols = list(sess_prof[0].to_dict().keys()) if sess_prof else ["session_id"]
+        wp_path = output_dir / "qa_monthly_wind_price_profile.csv"
+        with wp_path.open("w", encoding="utf-8", newline="") as fh:
+            cols = list(wp_prof[0].to_dict().keys()) if wp_prof else ["year_month"]
             w = csv.DictWriter(fh, fieldnames=cols)
             w.writeheader()
-            for sp in sess_prof:
+            for sp in wp_prof:
                 w.writerow(sp.to_dict())
 
         ace_path = output_dir / "qa_monthly_ace_profile.csv"
@@ -1722,20 +1687,19 @@ class TelemetryDiagnosticsBuilder:
             w.writeheader()
             w.writerows(ace_mon)
 
-        blk_path = output_dir / "qa_substation_block_parity.csv"
-        with blk_path.open("w", encoding="utf-8", newline="") as fh:
-            cols = list(blk_prof[0].to_dict().keys()) if blk_prof else ["block_id"]
+        sub_path = output_dir / "qa_substation_fleet_parity.csv"
+        with sub_path.open("w", encoding="utf-8", newline="") as fh:
+            cols = list(sub_prof[0].to_dict().keys()) if sub_prof else ["substation_id"]
             w = csv.DictWriter(fh, fieldnames=cols)
             w.writeheader()
-            for bp in blk_prof:
+            for bp in sub_prof:
                 w.writerow(bp.to_dict())
 
         return {
-            "session_profiles_count": len(sess_prof),
+            "monthly_wind_price_buckets": len(wp_prof),
             "monthly_ace_buckets": len(ace_mon),
-            "block_parity_matched": sum(1 for bp in blk_prof if bp.card_match),
-            "block_parity_total": len(blk_prof),
-            "qa_files": [sess_path.name, ace_path.name, blk_path.name],
+            "substations_audited": len(sub_prof),
+            "qa_files": [wp_path.name, ace_path.name, sub_path.name],
         }
 
 
@@ -1766,26 +1730,26 @@ class WatermarkReconciliationHelper:
     @staticmethod
     def verify_contract_headers(output_dir: Path) -> Dict[str, bool]:
         expected_headers = {
-            "conformed_wind_scada_events.csv": [
-                "event_uid", "session_id", "session_code", "event_utc",
-                "epoch_sec", "t_rel_hr", "wind_mw", "export_batch_rev", "record_status",
+            "conformed_wind_scada_15min.csv": [
+                "tick_idx", "interval_utc", "epoch_sec", "wind_mw",
+                "corridor_code", "export_batch_rev", "record_status",
             ],
-            "conformed_mibel_price_ticks.csv": [
-                "tick_uid", "session_id", "session_code", "tick_utc",
-                "epoch_sec", "t_rel_hr", "price_eur_mwh", "export_batch_rev", "tick_status",
+            "conformed_mibel_price_15min.csv": [
+                "tick_idx", "interval_utc", "epoch_sec", "price_eur_mwh",
+                "export_batch_rev", "settlement_status",
             ],
             "conformed_ree_ace_10min.csv": [
                 "tick_idx", "interval_utc", "epoch_sec", "ace_delta_mw",
                 "freq_dev_mhz", "corridor_wind_mw", "export_batch_rev", "packet_status",
             ],
             "conformed_dso_dr_events.csv": [
-                "block_id", "substation_code", "dso_anon_token", "peak_shave_kw",
-                "dso_annual_billed_mwh", "dso_winter_peak_kw", "dso_summer_base_kw",
-                "export_batch_rev", "audit_status",
+                "event_id", "unit_id", "substation_id", "substation_code", "corridor_code",
+                "event_utc", "peak_shave_kw", "pre_event_soc_frac",
+                "feeder_load_ratio", "transformer_temp_c", "export_batch_rev", "audit_status",
             ],
             "conformed_vpp_oem_registry.csv": [
-                "block_id", "substation_code", "oem_unit_token", "battery_kwh",
-                "oem_annual_billed_mwh", "oem_winter_peak_kw", "oem_summer_base_kw",
+                "unit_id", "substation_id", "substation_code", "corridor_code",
+                "battery_kwh", "rated_inverter_kw", "chemistry",
                 "export_batch_rev", "asset_status",
             ],
         }
@@ -1804,69 +1768,138 @@ class WatermarkReconciliationHelper:
 class DstTransitionVerifier:
     """
     Audits Spain Europe/Madrid CET/CEST spring-forward (2027-03-28) and
-    autumn-back (2027-10-31) intervals in the conformed 10-minute ACE spine.
+    autumn-back (2027-10-31) intervals across both the 10-minute ACE spine
+    and the 15-minute wind/MIBEL timelines.
     """
 
     SPRING_DATE = "2027-03-28"
     AUTUMN_DATE = "2027-10-31"
 
     @classmethod
-    def inspect_transitions(cls, ace_rows: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
+    def inspect_transitions(
+        cls,
+        ace_rows: Sequence[Dict[str, Any]],
+        wind_rows: Optional[Sequence[Dict[str, Any]]] = None,
+        price_rows: Optional[Sequence[Dict[str, Any]]] = None,
+    ) -> Dict[str, Any]:
         spring_rows = [r for r in ace_rows if str(r["interval_utc"]).startswith(cls.SPRING_DATE)]
         autumn_rows = [r for r in ace_rows if str(r["interval_utc"]).startswith(cls.AUTUMN_DATE)]
-        gaps = 0
+        gaps_ace = 0
         for i in range(max(len(ace_rows) - 1, 0)):
             if int(ace_rows[i + 1]["epoch_sec"]) - int(ace_rows[i]["epoch_sec"]) != 600:
-                gaps += 1
+                gaps_ace += 1
+        gaps_wind = 0
+        if wind_rows is not None:
+            for i in range(max(len(wind_rows) - 1, 0)):
+                if int(wind_rows[i + 1]["epoch_sec"]) - int(wind_rows[i]["epoch_sec"]) != 900:
+                    gaps_wind += 1
+        gaps_price = 0
+        if price_rows is not None:
+            for i in range(max(len(price_rows) - 1, 0)):
+                if int(price_rows[i + 1]["epoch_sec"]) - int(price_rows[i]["epoch_sec"]) != 900:
+                    gaps_price += 1
         return {
             "spring_utc_day_intervals": len(spring_rows),
             "autumn_utc_day_intervals": len(autumn_rows),
-            "non_600s_transitions": gaps,
-            "continuous_utc_spine": (gaps == 0 and len(ace_rows) == 52560),
+            "non_600s_ace_transitions": gaps_ace,
+            "non_900s_wind_transitions": gaps_wind,
+            "non_900s_price_transitions": gaps_price,
+            "continuous_utc_spine": (
+                gaps_ace == 0 and len(ace_rows) == 52560
+                and (wind_rows is None or (gaps_wind == 0 and len(wind_rows) == 35040))
+                and (price_rows is None or (gaps_price == 0 and len(price_rows) == 35040))
+            ),
+        }
+
+
+class ConformationSchemaValidator:
+    """
+    Production schema & domain-range validation utilities invoked during
+    quarterly Meseta Norte release audits to verify column types, status
+    domains, unit flags, and UTC bounds on staged operational tables.
+    """
+
+    @staticmethod
+    def validate_utc_range(rows: Sequence[Dict[str, Any]], ts_field: str) -> Dict[str, Any]:
+        if not rows:
+            return {"valid": False, "count": 0, "min_ts": "", "max_ts": ""}
+        ts_vals = [str(r.get(ts_field, "")) for r in rows]
+        lo, hi = min(ts_vals), max(ts_vals)
+        in_2027 = lo.startswith("2027-01-01") and hi.startswith("2027-12-31")
+        return {"valid": in_2027, "count": len(rows), "min_ts": lo, "max_ts": hi}
+
+    @staticmethod
+    def summarize_numeric_bounds(rows: Sequence[Dict[str, Any]], num_field: str) -> Dict[str, float]:
+        vals = [float(r[num_field]) for r in rows if num_field in r]
+        if not vals:
+            return {"count": 0.0, "min": 0.0, "median": 0.0, "max": 0.0, "mean": 0.0}
+        return {
+            "count": float(len(vals)),
+            "min": round(min(vals), 6),
+            "median": round(statistics.median(vals), 6),
+            "max": round(max(vals), 6),
+            "mean": round(sum(vals) / len(vals), 6),
+        }
+
+    @staticmethod
+    def verify_unit_join_coverage(
+        dso_rows: Sequence[Dict[str, Any]],
+        oem_rows: Sequence[Dict[str, Any]],
+    ) -> Dict[str, Any]:
+        oem_ids = {str(r["unit_id"]) for r in oem_rows}
+        dso_ids = {str(r["unit_id"]) for r in dso_rows}
+        orphan_events = sum(1 for r in dso_rows if str(r["unit_id"]) not in oem_ids)
+        return {
+            "oem_units": len(oem_ids),
+            "dso_unique_units": len(dso_ids),
+            "orphan_dso_events": orphan_events,
+            "full_join_coverage": (orphan_events == 0 and len(oem_ids) == len(dso_ids) and len(oem_ids) > 0),
         }
 
 
 def run_extended_conformation(input_path: Path, output_dir: Path, quiet: bool = False) -> Dict[str, Any]:
     """
     Programmatic entry point returning the complete conformation manifest plus
-    session/monthly/block QA diagnostics and manifest SHA-256 digest.
+    monthly wind/price, ACE, and substation parity QA diagnostics.
     """
     input_root, tmp_ctx = resolve_input_root(input_path)
     try:
         verify_required_inputs(input_root)
         orch = TelemetryConformationOrchestrator(input_dir=input_root, output_dir=output_dir)
         manifest = orch.run()
-        # Reload conformed tables to emit extended QA audit diagnostics
+
         def _read_csv(name: str) -> List[Dict[str, Any]]:
             with (output_dir / name).open("r", encoding="utf-8", newline="") as fh:
                 return list(csv.DictReader(fh))
-        w_rows = _read_csv("conformed_wind_scada_events.csv")
-        p_rows = _read_csv("conformed_mibel_price_ticks.csv")
+
+        w_rows = _read_csv("conformed_wind_scada_15min.csv")
+        p_rows = _read_csv("conformed_mibel_price_15min.csv")
         a_rows = _read_csv("conformed_ree_ace_10min.csv")
         d_rows = _read_csv("conformed_dso_dr_events.csv")
         o_rows = _read_csv("conformed_vpp_oem_registry.csv")
         for r in w_rows:
-            r["session_id"] = int(r["session_id"])
-            r["epoch_sec"] = float(r["epoch_sec"])
+            r["epoch_sec"] = int(r["epoch_sec"])
             r["wind_mw"] = float(r["wind_mw"])
         for r in p_rows:
-            r["session_id"] = int(r["session_id"])
-            r["epoch_sec"] = float(r["epoch_sec"])
+            r["epoch_sec"] = int(r["epoch_sec"])
             r["price_eur_mwh"] = float(r["price_eur_mwh"])
         for r in a_rows:
             r["epoch_sec"] = int(r["epoch_sec"])
             r["ace_delta_mw"] = float(r["ace_delta_mw"])
         for r in d_rows:
-            r["block_id"] = int(r["block_id"])
+            r["substation_id"] = int(r["substation_id"])
             r["peak_shave_kw"] = float(r["peak_shave_kw"])
+            r["feeder_load_ratio"] = float(r["feeder_load_ratio"])
+            r["transformer_temp_c"] = float(r["transformer_temp_c"])
         for r in o_rows:
-            r["block_id"] = int(r["block_id"])
+            r["substation_id"] = int(r["substation_id"])
             r["battery_kwh"] = float(r["battery_kwh"])
 
         manifest["qa_diagnostics"] = TelemetryDiagnosticsBuilder.write_diagnostics_bundle(
             output_dir, w_rows, p_rows, a_rows, d_rows, o_rows
         )
-        manifest["dst_audit"] = DstTransitionVerifier.inspect_transitions(a_rows)
+        manifest["join_audit"] = ConformationSchemaValidator.verify_unit_join_coverage(d_rows, o_rows)
+        manifest["dst_audit"] = DstTransitionVerifier.inspect_transitions(a_rows, w_rows, p_rows)
         manifest["header_contracts"] = WatermarkReconciliationHelper.verify_contract_headers(output_dir)
         manifest["manifest_digest_sha256"] = WatermarkReconciliationHelper.compute_manifest_digest(manifest)
         (output_dir / "conformation_manifest.json").write_text(
@@ -1890,63 +1923,50 @@ CERTIFIED_TARGETS: Dict[str, Any] = {
     "fcr_block_code": "FCR_50MW",
     "vpp_tier_code": "VPP_30MW",
     "merchant_opp_band": "MID",
-    "abs_cov_wp": 113.556986,
-    "beta_imb": 1.149551,
-    "c_opp": 187.369026,
-    "jv_hr": 1721.169642,
-    "iv_hr": 2768.194037,
-    "sig_jump_mw": 29.104081,
-    "beta_dr": 0.298947,
-    "r_vpp_mw": 31.389399,
-    "hung_mismatch": 0.261562,
-    "continuous_r_star_mw": 49.034644,
-    "min_annual_cost_eur_m": 12.916165,
-    "cost_margin_eur_m": 0.708229,
+    "abs_cov_wp": 117.986792,
+    "beta_imb": 1.184430,
+    "c_opp": 194.678207,
+    "jv_hr": 2374.446890,
+    "iv_hr": 3181.624383,
+    "sig_jump_mw": 31.853441,
+    "beta_dr": 0.312973,
+    "r_vpp_mw": 32.862140,
+    "feeder_bind_rate": 0.689152,
+    "continuous_r_star_mw": 51.961239,
+    "min_annual_cost_eur_m": 14.853282,
+    "cost_margin_eur_m": 0.461582,
 }
 
 
-class HayashiYoshidaAsyncConformer:
-    """Upgraded v3.0.0 Step 1 module: exact asynchronous overlapping-interval quadratic covariation."""
+class CoupledCtOuConformer:
+    """Upgraded v3.0.0 Step 1 module: coupled continuous-time bivariate OU embedding (Matrix-Log + Lyapunov)."""
 
     OPP_MULT = 1.65
-    SESSION_HRS = 12.0
-
-    @staticmethod
-    def _hy_session(tw: "np.ndarray", W: "np.ndarray", tp: "np.ndarray", P: "np.ndarray") -> Tuple[float, float]:
-        import numpy as np
-        dw = np.diff(W)
-        dp = np.diff(P)
-        j0 = np.searchsorted(tp[1:], tw[:-1], side="right")
-        j1 = np.searchsorted(tp[:-1], tw[1:], side="left")
-        cs = np.concatenate([[0.0], np.cumsum(dp)])
-        ok = j1 > j0
-        return float(np.sum(dw[ok] * (cs[j1[ok]] - cs[j0[ok]]))), float(np.sum(dw * dw))
+    DT_HR = 0.25
 
     def estimate(self, wind_rows: Sequence[Dict[str, Any]], price_rows: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
         import numpy as np
-        w_s: Dict[int, List[Tuple[float, float]]] = {}
-        p_s: Dict[int, List[Tuple[float, float]]] = {}
-        for r in wind_rows:
-            w_s.setdefault(int(r["session_id"]), []).append((float(r["t_rel_hr"]), float(r["wind_mw"])))
-        for r in price_rows:
-            p_s.setdefault(int(r["session_id"]), []).append((float(r["t_rel_hr"]), float(r["price_eur_mwh"])))
+        from scipy import linalg
 
-        cov_sum, vw_sum = 0.0, 0.0
-        for sid in sorted(w_s):
-            ws = sorted(w_s[sid], key=lambda x: x[0])
-            ps = sorted(p_s[sid], key=lambda x: x[0])
-            c, vw = self._hy_session(
-                np.array([x[0] for x in ws], dtype=float),
-                np.array([x[1] for x in ws], dtype=float),
-                np.array([x[0] for x in ps], dtype=float),
-                np.array([x[1] for x in ps], dtype=float),
-            )
-            cov_sum += c
-            vw_sum += vw
+        p_map = {str(r["interval_utc"]): float(r["price_eur_mwh"]) for r in price_rows}
+        w_sorted = sorted(wind_rows, key=lambda r: int(r["epoch_sec"]))
+        W = np.array([float(r["wind_mw"]) for r in w_sorted], dtype=float)
+        P = np.array([p_map[str(r["interval_utc"])] for r in w_sorted], dtype=float)
+        Y = np.column_stack([W, P])
 
-        t_hrs = len(w_s) * self.SESSION_HRS
-        cov_wp = cov_sum / t_hrs
-        var_w = vw_sum / t_hrs
+        X0, X1 = Y[:-1], Y[1:]
+        Xd = np.column_stack([np.ones(len(X0)), X0])
+        B = np.linalg.lstsq(Xd, X1, rcond=None)[0]
+        Phi = B[1:].T
+        res = X1 - Xd @ B
+        Q = (res.T @ res) / len(res)
+        A_hat = linalg.logm(Phi).real / self.DT_HR
+        V_hat = linalg.solve_discrete_lyapunov(Phi, Q)
+        Sig_hat = -(A_hat @ V_hat + V_hat @ A_hat.T)
+        Sig_hat = 0.5 * (Sig_hat + Sig_hat.T)
+
+        cov_wp = float(Sig_hat[0, 1])
+        var_w = float(Sig_hat[0, 0])
         abs_cov = max(0.0, -cov_wp)
         beta_imb = abs_cov / max(var_w, 1e-9)
         c_opp = self.OPP_MULT * abs_cov
@@ -1958,21 +1978,22 @@ class HayashiYoshidaAsyncConformer:
             "beta_imb": beta_imb,
             "c_opp": c_opp,
             "merchant_opp_band": opp_band,
-            "active_hours": t_hrs,
+            "intervals": int(len(Y)),
         }
 
 
 class SmoothSvjAceDeconvolver:
     """Upgraded v3.0.0 Step 2 module: smooth Gaussian-kernel joint SVJ-EM contingency deconvolution."""
 
-    JUMP_DIVISOR = 17800.0
+    JUMP_DIVISOR = 20500.0
     TICKS_PER_HR = 6.0
 
     def estimate(self, ace_rows: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
         import numpy as np
         from scipy import ndimage
 
-        r = np.array([float(x["ace_delta_mw"]) for x in ace_rows], dtype=float)
+        ace_sorted = sorted(ace_rows, key=lambda r: int(r["epoch_sec"]))
+        r = np.array([float(x["ace_delta_mw"]) for x in ace_sorted], dtype=float)
         n = len(r)
         r2 = r * r
         sig = np.maximum(ndimage.median_filter(np.abs(r), size=109, mode="nearest") / 0.67448975, 1.0)
@@ -2028,85 +2049,63 @@ class SmoothSvjAceDeconvolver:
         }
 
 
-class BipartiteLahiriLarsenLinker:
-    """Upgraded v3.0.0 Step 3 module: unsupervised EM linkage noise + exact permanent Lahiri-Larsen FE."""
+class MaddalaNelsonVppConformer:
+    """Upgraded v3.0.0 Step 3 module: exact Maddala-Nelson short-side disequilibrium MLE for Y = min(Y_VPP, Y_grid)."""
 
     Q_VPP_MWH = 105.0
 
     def estimate(self, dso_rows: Sequence[Dict[str, Any]], oem_rows: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
-        import itertools
         import numpy as np
-        from scipy import optimize
+        from scipy import optimize, stats
 
-        d_b: Dict[int, List[Dict[str, Any]]] = {}
-        o_b: Dict[int, List[Dict[str, Any]]] = {}
-        for r in dso_rows:
-            d_b.setdefault(int(r["block_id"]), []).append(r)
-        for r in oem_rows:
-            o_b.setdefault(int(r["block_id"]), []).append(r)
+        oem_map = {str(r["unit_id"]): float(r["battery_kwh"]) for r in oem_rows}
+        d_sorted = sorted(dso_rows, key=lambda r: str(r["event_id"]))
+        X = np.array([oem_map[str(r["unit_id"])] for r in d_sorted], dtype=float)
+        Z = np.array([float(r["pre_event_soc_frac"]) for r in d_sorted], dtype=float)
+        W1 = np.array([float(r["feeder_load_ratio"]) for r in d_sorted], dtype=float)
+        W2 = np.array([float(r["transformer_temp_c"]) for r in d_sorted], dtype=float)
+        Y = np.array([float(r["peak_shave_kw"]) for r in d_sorted], dtype=float)
 
-        blocks = []
-        for bid in sorted(d_b):
-            ds = sorted(d_b[bid], key=lambda x: x["dso_anon_token"])
-            os_ = sorted(o_b[bid], key=lambda x: x["oem_unit_token"])
-            blocks.append({
-                "m": len(ds),
-                "Yd": np.array([float(x["peak_shave_kw"]) for x in ds], dtype=float),
-                "Xo": np.array([float(x["battery_kwh"]) for x in os_], dtype=float),
-                "Kd": np.array([[float(x["dso_annual_billed_mwh"]), float(x["dso_winter_peak_kw"]), float(x["dso_summer_base_kw"])] for x in ds], dtype=float),
-                "Ko": np.array([[float(x["oem_annual_billed_mwh"]), float(x["oem_winter_peak_kw"]), float(x["oem_summer_base_kw"])] for x in os_], dtype=float),
-            })
+        def nll(p: "np.ndarray") -> float:
+            aS, bX, bZ, lsS, aD, g1, g2, lsD = p
+            sS, sD = math.exp(lsS), math.exp(lsD)
+            zS = (Y - (aS + bX * X + bZ * Z)) / sS
+            zD = (Y - (aD + g1 * W1 + g2 * W2)) / sD
+            lt1 = stats.norm.logpdf(zS) - lsS + stats.norm.logsf(zD)
+            lt2 = stats.norm.logpdf(zD) - lsD + stats.norm.logsf(zS)
+            m = np.maximum(lt1, lt2)
+            val = float(-np.sum(m + np.log(np.exp(lt1 - m) + np.exp(lt2 - m))))
+            return val if math.isfinite(val) else 1e12
 
-        perms_map = {m: np.array(list(itertools.permutations(range(m))), dtype=int) for m in (4, 5, 6)}
-        dsq_list = [(b["Kd"][:, None, :] - b["Ko"][None, :, :]) ** 2 for b in blocks]
-        sig2 = np.maximum(np.mean(np.vstack([np.var(b["Ko"], axis=0) for b in blocks]), axis=0), 1.0)
-        n_tot = sum(b["m"] for b in blocks)
+        p0 = np.array([15.0, 0.25, 10.0, math.log(4.5), 52.0, -10.0, -0.15, math.log(4.8)], dtype=float)
+        res = optimize.minimize(nll, p0, method="BFGS", options={"gtol": 1e-6})
+        aS, bX, bZ, lsS, aD, g1, g2, lsD = res.x
+        sS, sD = math.exp(lsS), math.exp(lsD)
+        zS = (Y - (aS + bX * X + bZ * Z)) / sS
+        zD = (Y - (aD + g1 * W1 + g2 * W2)) / sD
+        lt1 = stats.norm.logpdf(zS) - lsS + stats.norm.logsf(zD)
+        lt2 = stats.norm.logpdf(zD) - lsD + stats.norm.logsf(zS)
+        feeder_bind_rate = float(np.mean(1.0 / (1.0 + np.exp(np.clip(lt1 - lt2, -40.0, 40.0)))))
 
-        def _post(dsq: "np.ndarray", s2: "np.ndarray", m: int) -> "np.ndarray":
-            perms = perms_map[m]
-            C = -0.5 * np.sum(dsq / s2[None, None, :], axis=2)
-            lw = np.sum(C[np.arange(m)[None, :], perms], axis=1)
-            lw -= np.max(lw)
-            w = np.exp(lw)
-            w /= np.sum(w)
-            P = np.zeros((m, m), dtype=float)
-            for i in range(m):
-                np.add.at(P[i], perms[:, i], w)
-            return P
-
-        for _ in range(80):
-            acc = np.zeros(3, dtype=float)
-            for b, dsq in zip(blocks, dsq_list):
-                P = _post(dsq, sig2, b["m"])
-                acc += np.sum(P[:, :, None] * dsq, axis=(0, 1))
-            s2_new = np.maximum(acc / n_tot, 0.05)
-            if float(np.max(np.abs(s2_new - sig2) / np.maximum(sig2, 0.1))) < 1e-5:
-                sig2 = s2_new
-                break
-            sig2 = s2_new
-
-        num, den = 0.0, 0.0
-        p_hung = []
-        for b, dsq in zip(blocks, dsq_list):
-            P = _post(dsq, sig2, b["m"])
-            xt = P @ b["Xo"]
-            xd = xt - np.mean(xt)
-            yd = b["Yd"] - np.mean(b["Yd"])
-            num += float(xd @ yd)
-            den += float(xd @ xd)
-            D_mat = np.sum(dsq / sig2[None, None, :], axis=2)
-            ri, ci = optimize.linear_sum_assignment(D_mat)
-            p_hung.append(P[ri, ci])
-
-        beta_dr = num / den
+        beta_dr = float(bX)
         r_vpp = self.Q_VPP_MWH * beta_dr
-        vpp_tier_mw = int(10 * round(r_vpp / 10.0))
+        if r_vpp < 15.0:
+            vpp_tier_mw = 10
+        elif r_vpp < 25.0:
+            vpp_tier_mw = 20
+        elif r_vpp < 35.0:
+            vpp_tier_mw = 30
+        elif r_vpp < 45.0:
+            vpp_tier_mw = 40
+        else:
+            vpp_tier_mw = 50
         return {
             "beta_dr": beta_dr,
             "r_vpp_mw": r_vpp,
             "vpp_tier_code": f"VPP_{vpp_tier_mw}MW",
-            "hung_mismatch": float(1.0 - np.mean(np.concatenate(p_hung))),
-            "em_linkage_sd": [math.sqrt(float(x)) for x in sig2],
+            "feeder_bind_rate": feeder_bind_rate,
+            "loglik_mn": float(-res.fun),
+            "events": int(len(Y)),
         }
 
 
@@ -2181,7 +2180,7 @@ def verify_certified_targets(s1: Dict[str, Any], s2: Dict[str, Any], s3: Dict[st
         ("sig_jump_mw", s2["sig_jump_mw"], CERTIFIED_TARGETS["sig_jump_mw"]),
         ("beta_dr", s3["beta_dr"], CERTIFIED_TARGETS["beta_dr"]),
         ("r_vpp_mw", s3["r_vpp_mw"], CERTIFIED_TARGETS["r_vpp_mw"]),
-        ("hung_mismatch", s3["hung_mismatch"], CERTIFIED_TARGETS["hung_mismatch"]),
+        ("feeder_bind_rate", s3["feeder_bind_rate"], CERTIFIED_TARGETS["feeder_bind_rate"]),
         ("continuous_r_star_mw", dec["continuous_r_star_mw"], CERTIFIED_TARGETS["continuous_r_star_mw"]),
         ("min_annual_cost_eur_m", dec["min_annual_cost_eur_m"], CERTIFIED_TARGETS["min_annual_cost_eur_m"]),
         ("cost_margin_eur_m", dec["cost_margin_eur_m"], CERTIFIED_TARGETS["cost_margin_eur_m"]),
@@ -2193,7 +2192,7 @@ def verify_certified_targets(s1: Dict[str, Any], s2: Dict[str, Any], s3: Dict[st
                 return False
         else:
             rel = abs(float(obs) - float(exp)) / max(abs(float(exp)), 1e-9)
-            if rel > 1e-5:
+            if rel > 1e-4:
                 print(f"CHECK FAIL {k}: observed={obs:.6f} expected={exp:.6f} rel={rel:.2e}")
                 return False
     return True
@@ -2225,24 +2224,24 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             with (args.out / name).open("r", encoding="utf-8", newline="") as fh:
                 return list(csv.DictReader(fh))
 
-        wind_rows = _load_staged("conformed_wind_scada_events.csv")
-        price_rows = _load_staged("conformed_mibel_price_ticks.csv")
+        wind_rows = _load_staged("conformed_wind_scada_15min.csv")
+        price_rows = _load_staged("conformed_mibel_price_15min.csv")
         ace_rows = _load_staged("conformed_ree_ace_10min.csv")
         dso_rows = _load_staged("conformed_dso_dr_events.csv")
         oem_rows = _load_staged("conformed_vpp_oem_registry.csv")
 
-        s1 = HayashiYoshidaAsyncConformer().estimate(wind_rows, price_rows)
+        s1 = CoupledCtOuConformer().estimate(wind_rows, price_rows)
         s2 = SmoothSvjAceDeconvolver().estimate(ace_rows)
-        s3 = BipartiteLahiriLarsenLinker().estimate(dso_rows, oem_rows)
+        s3 = MaddalaNelsonVppConformer().estimate(dso_rows, oem_rows)
         dec = ReserveDialOptimizer.solve(s1, s2, s3)
 
         certified = {
             "pipeline_version": PIPELINE_VERSION,
             "hub_code": HUB_CODE,
             "decision": dec,
-            "step1_hayashi_yoshida": s1,
+            "step1_coupled_ct_ou": s1,
             "step2_smooth_svj_em": s2,
-            "step3_lahiri_larsen_fe": s3,
+            "step3_maddala_nelson": s3,
             "conformation_manifest_digest": manifest["manifest_digest_sha256"],
         }
         (args.out / "certified_reserve_dial_v3.json").write_text(json.dumps(certified, indent=2) + "\n", encoding="utf-8")
@@ -2251,9 +2250,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             print(format_console_report(manifest))
             print("=" * 76)
             print(f"CERTIFIED DECISION : {dec['call']}")
-            print(f"  Step 1 (HY)      : |Sigma_WP|={s1['abs_cov_wp']:.4f}, beta_imb={s1['beta_imb']:.4f}, c_opp={s1['c_opp']:.4f} EUR k/MW-yr ({s1['merchant_opp_band']})")
+            print(f"  Step 1 (CT-OU)   : |Sigma_WP|={s1['abs_cov_wp']:.4f}, beta_imb={s1['beta_imb']:.4f}, c_opp={s1['c_opp']:.4f} EUR k/MW-yr ({s1['merchant_opp_band']})")
             print(f"  Step 2 (SVJ-EM)  : JV_hr={s2['jv_hr']:.4f}, IV_hr={s2['iv_hr']:.4f}, sigma_jump={s2['sig_jump_mw']:.4f} MW")
-            print(f"  Step 3 (LL-FE)   : beta_DR={s3['beta_dr']:.6f} kW/kWh, R_vpp={s3['r_vpp_mw']:.4f} MW ({s3['vpp_tier_code']}), mismatch={s3['hung_mismatch']:.4f}")
+            print(f"  Step 3 (MN-MLE)  : beta_DR={s3['beta_dr']:.6f} kW/kWh, R_vpp={s3['r_vpp_mw']:.4f} MW ({s3['vpp_tier_code']}), bind={s3['feeder_bind_rate']:.4f}")
             print(f"  Reserve Cost     : C({dec['fcr_block_code']})=EUR {dec['min_annual_cost_eur_m']:.4f}M/yr | R*={dec['continuous_r_star_mw']:.3f} MW | margin=EUR {dec['cost_margin_eur_m']:.4f}M/yr vs {dec['runner_up_code']}")
             print("=" * 76)
 

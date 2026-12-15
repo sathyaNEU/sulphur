@@ -1,13 +1,13 @@
 {
   "task_id": "ag_task14",
-  "version": "v7",
+  "version": "v8",
   "entity": "IberRed Grid Storage and Balancing S.A.",
   "hub_code": "ES_MESETA_NORTE",
   "bidding_zone": "ES_MIBEL",
   "currency": "EUR",
   "timezone": "Europe/Madrid",
   "as_of": "2028-03-15",
-  "seed": 147028,
+  "seed": 148028,
   "source": "synthetic",
   "pull_date": "2028-03-15",
   "license": "CC0-1.0",
@@ -19,22 +19,21 @@
   ],
   "stated_inputs": [
     "1.65",
-    "36",
-    "12",
-    "12.0",
-    "432",
-    "432.0",
+    "0.25",
+    "35040",
+    "35,040",
     "52560",
     "52,560",
     "8760",
     "8,760",
-    "17800",
-    "17,800",
+    "20500",
+    "20,500",
     "105",
     "105.0",
+    "48",
     "480",
-    "2400",
-    "2,400",
+    "4800",
+    "4,800",
     "6.20",
     "6.2",
     "4.00",
@@ -94,7 +93,7 @@
       "source": "IberRed Grid Storage and Balancing S.A. Commercial Risk Desk",
       "pull_date": "2028-03-11",
       "license": "Internal Commercial Record",
-      "bytes": 60248
+      "bytes": 60220
     },
     {
       "name": "iberred_reserve_schedule_2028.xlsx",
@@ -102,7 +101,7 @@
       "source": "IberRed Grid Storage and Balancing S.A. Commercial Structuring",
       "pull_date": "2028-03-11",
       "license": "Internal Commercial Record",
-      "bytes": 11092
+      "bytes": 11107
     },
     {
       "name": "iberred_telemetry_conformation_etl.py",
@@ -110,23 +109,23 @@
       "source": "IberRed Grid Storage and Balancing S.A. Telemetry Architecture",
       "pull_date": "2028-03-10",
       "license": "Internal Engineering Script",
-      "bytes": 79438
+      "bytes": 80281
     },
     {
-      "name": "wind_scada_async_events_2027.jsonl",
+      "name": "wind_scada_15min_telemetry_2027.jsonl",
       "category": "telemetry_archive",
       "source": "Meseta Norte Wind SCADA Gateway (ES_MESETA_NORTE)",
       "pull_date": "2028-02-14",
       "license": "Internal Operational Archive",
-      "bytes": 15950906
+      "bytes": 11918178
     },
     {
-      "name": "mibel_imbalance_price_ticks_2027.csv",
+      "name": "mibel_imbalance_15min_settlement_2027.csv",
       "category": "market_settlement",
-      "source": "MIBEL / REE ES_MIBEL Imbalance Settlement Feed",
+      "source": "MIBEL / REE ES_MIBEL 15-Min Imbalance Settlement Feed",
       "pull_date": "2028-02-15",
       "license": "Market Participant Licensed Data",
-      "bytes": 4865116
+      "bytes": 3489876
     },
     {
       "name": "ree_ace_10min_telemetry_2027.csv",
@@ -134,15 +133,15 @@
       "source": "REE Spain Peninsular Area Control Error Archive",
       "pull_date": "2028-02-16",
       "license": "Open Grid Data (CC0-1.0)",
-      "bytes": 5402626
+      "bytes": 5431447
     },
     {
       "name": "dso_substation_dr_events_2027.csv",
       "category": "telemetry_archive",
-      "source": "Meseta Norte DSO Anonymized Peak-Shaving Ledger",
+      "source": "Meseta Norte DSO Substation Peak-Shaving Activation Ledger",
       "pull_date": "2028-02-17",
-      "license": "GDPR-Anonymized Operational Archive",
-      "bytes": 259432
+      "license": "Internal Operational Archive",
+      "bytes": 667149
     },
     {
       "name": "vpp_oem_battery_registry_2027.json",
@@ -150,15 +149,15 @@
       "source": "IberRed OEM VPP Battery Fleet Registry Export",
       "pull_date": "2028-02-18",
       "license": "Internal Operational Archive",
-      "bytes": 1800196
+      "bytes": 313370
     },
     {
       "name": "substation_asset_historian_2027.sqlite",
       "category": "asset_historian",
-      "source": "IberRed Grid Storage and Balancing S.A. Asset & Session Historian",
+      "source": "IberRed Grid Storage and Balancing S.A. Asset & Corridor Historian",
       "pull_date": "2028-03-10",
       "license": "Internal Operational Archive",
-      "bytes": 98304
+      "bytes": 49152
     },
     {
       "name": "iberia_fx_settlement_calendar_2027.csv",
@@ -174,7 +173,7 @@
       "source": "REN Portugal PT_MIBEL Imbalance Extract",
       "pull_date": "2028-01-24",
       "license": "Market Participant Licensed Data",
-      "bytes": 109000
+      "bytes": 109007
     },
     {
       "name": "ebro_sister_bess_benchmark_2027.csv",
@@ -182,7 +181,7 @@
       "source": "Ebro Sur Sister Grid-Storage Daily Benchmark",
       "pull_date": "2028-01-27",
       "license": "Internal Operational Benchmark",
-      "bytes": 22769
+      "bytes": 22759
     },
     {
       "name": "pyrenees_hydro_snowpack_2027.csv",
@@ -190,7 +189,7 @@
       "source": "Pyrenees Basin Seasonal Snowpack & Inflow Bulletin",
       "pull_date": "2028-01-30",
       "license": "Public Survey Data (CC0-1.0)",
-      "bytes": 9178
+      "bytes": 9177
     },
     {
       "name": "madrid_municipal_grid_tariff_2028.xlsx",

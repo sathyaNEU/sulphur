@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-ag_task14 v7 -- Input Pack Generator
+ag_task14 v8 -- Input Pack Generator
 IberRed Grid Storage and Balancing S.A. (Meseta Norte Balancing Hub, Spain / MIBEL / REE)
-As-of: 2028-03-15 | Seed: 147028 | Currency: EUR | Timezone: Europe/Madrid
+As-of: 2028-03-15 | Seed: 148028 | Currency: EUR | Timezone: Europe/Madrid
 
 Generates all 14 files in target/ across 7 formats (PDF, XLSX, Python, JSONL, JSON, CSV, SQLite),
 applies distinct per-file save timestamps inside the fiction calendar, writes metadata.json,
@@ -16,9 +16,11 @@ import datetime as dt
 import json
 import math
 import os
+import re
 import shutil
 import sqlite3
 import sys
+import zipfile
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 from zoneinfo import ZoneInfo
@@ -62,81 +64,51 @@ PEOPLE = {
 
 PROVINCES = ("Burgos", "Palencia", "Valladolid", "Leon", "Zamora", "Segovia", "Soria", "Avila")
 CORRIDORS = (
-    "MESETA_NORTE_400KV",
-    "DUERO_EOLO_220KV",
-    "TIERRA_CAMPOS_220KV",
-    "PALENCIA_SUR_400KV",
+    ("MESETA_NORTE_400KV", "Burgos-Palencia 400 kV Wind Corridor", 400),
+    ("DUERO_EOLO_220KV", "Duero Valley 220 kV Collector Trunk", 220),
+    ("TIERRA_CAMPOS_220KV", "Tierra de Campos 220 kV Wind Spine", 220),
+    ("PALENCIA_SUR_400KV", "Palencia Sur 400 kV Grid Interface", 400),
 )
-# Exact shift-invariant physical offset for DSO & OEM premise attributes:
-# guarantees strictly positive MWh/kW everywhere and summer_base < avg_load < winter_peak
-# while keeping (K_dso - K_oem) and Var(K_oem) mathematically identical.
-K_SHIFT = (160.0, 28.0, 10.0)
 
 
-def _fmt_iso_z(d_utc: dt.datetime, subsecond: bool = False) -> str:
-    d = d_utc.astimezone(UTC_TZ)
-    if subsecond:
-        return d.strftime("%Y-%m-%dT%H:%M:%S.") + f"{d.microsecond:06d}Z"
-    return d.strftime("%Y-%m-%dT%H:%M:%SZ")
+def _fmt_iso_z(d_utc: dt.datetime) -> str:
+    return d_utc.astimezone(UTC_TZ).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def _fmt_madrid_iso(d_utc: dt.datetime, subsecond: bool = False) -> Tuple[str, int]:
+def _fmt_madrid_iso(d_utc: dt.datetime) -> Tuple[str, int]:
     d_loc = d_utc.astimezone(MADRID_TZ)
     off = d_loc.utcoffset() or dt.timedelta(hours=1)
     hrs = int(off.total_seconds() // 3600)
     sign = "+" if hrs >= 0 else "-"
-    off_s = f"{sign}{abs(hrs):02d}:00"
-    if subsecond:
-        ts = d_loc.strftime("%Y-%m-%dT%H:%M:%S.") + f"{d_loc.microsecond:06d}{off_s}"
-    else:
-        ts = d_loc.strftime("%Y-%m-%dT%H:%M:%S") + off_s
-    return ts, int(d_loc.fold)
+    return d_loc.strftime("%Y-%m-%dT%H:%M:%S") + f"{sign}{abs(hrs):02d}:00", int(d_loc.fold)
 
 
-def _fmt_madrid_naive_fold(d_utc: dt.datetime, subsecond: bool = False) -> Tuple[str, int]:
-    """Emit naive local Europe/Madrid clock string + explicit dst_fold flag for October autumn fold."""
+def _fmt_madrid_naive_fold(d_utc: dt.datetime) -> Tuple[str, int]:
     d_loc = d_utc.astimezone(MADRID_TZ)
-    if subsecond:
-        ts = d_loc.strftime("%Y-%m-%dT%H:%M:%S.") + f"{d_loc.microsecond:06d}"
-    else:
-        ts = d_loc.strftime("%Y-%m-%dT%H:%M:%S")
-    return ts, int(d_loc.fold)
+    return d_loc.strftime("%Y-%m-%dT%H:%M:%S"), int(d_loc.fold)
 
 
-def _fmt_spanish_local(d_utc: dt.datetime, subsecond: bool = False) -> Tuple[str, int]:
+def _fmt_spanish_local(d_utc: dt.datetime) -> Tuple[str, int]:
     d_loc = d_utc.astimezone(MADRID_TZ)
     off = d_loc.utcoffset() or dt.timedelta(hours=1)
     tz_tag = "CEST" if int(off.total_seconds() // 3600) == 2 else "CET"
-    if subsecond:
-        ts = d_loc.strftime("%d/%m/%Y %H:%M:%S.") + f"{d_loc.microsecond:06d} {tz_tag}"
-    else:
-        ts = d_loc.strftime("%d/%m/%Y %H:%M:%S ") + tz_tag
-    return ts, int(d_loc.fold)
+    return d_loc.strftime("%d/%m/%Y %H:%M:%S ") + tz_tag, int(d_loc.fold)
 
 
 def _is_oct_fold_window(d_utc: dt.datetime) -> bool:
-    """2027-10-31 00:00:00Z .. 01:59:59.999999Z covers Madrid 02:00..03:00 CEST (fold=0) & CET (fold=1)."""
-    return (
-        d_utc.year == 2027
-        and d_utc.month == 10
-        and d_utc.day == 31
-        and d_utc.hour in (0, 1)
-    )
+    """2027-10-31 00:00:00Z .. 01:59:59Z covers Madrid 02:00..03:00 CEST (fold=0) & CET (fold=1)."""
+    return d_utc.year == 2027 and d_utc.month == 10 and d_utc.day == 31 and d_utc.hour in (0, 1)
 
 
-def _session_starts_utc(rng: np.random.Generator) -> List[dt.datetime]:
-    """36 active 12h high-wind sessions across 2027 with natural synoptic spacing; session 29 spans Oct 31 DST fold."""
-    base = dt.datetime(2027, 1, 1, 0, 0, 0, tzinfo=UTC_TZ)
-    starts: List[dt.datetime] = []
-    for sid in range(core.S1_N_SESSIONS):
-        if sid == 29:
-            starts.append(dt.datetime(2027, 10, 30, 22, 0, 0, tzinfo=UTC_TZ))
-        else:
-            day_off = 3 + 10 * sid + int(rng.integers(-2, 3))
-            day_off = max(1, min(362, day_off))
-            hr_off = int(rng.integers(3, 12))
-            starts.append(base + dt.timedelta(days=day_off, hours=hr_off))
-    return starts
+def _format_ts_mixed(d_utc: dt.datetime, rng: np.random.Generator) -> Tuple[str, int]:
+    if _is_oct_fold_window(d_utc):
+        return _fmt_madrid_naive_fold(d_utc)
+    u = float(rng.random())
+    if u < 0.62:
+        return _fmt_iso_z(d_utc), 0
+    if u < 0.84:
+        return _fmt_madrid_iso(d_utc)
+    return _fmt_spanish_local(d_utc)
 
 
 def _write_calendar_csv(target_dir: Path, rng: np.random.Generator) -> Path:
@@ -167,12 +139,7 @@ def _write_calendar_csv(target_dir: Path, rng: np.random.Generator) -> Path:
     return out_path
 
 
-def _write_historian_sqlite(
-    target_dir: Path,
-    world: dict,
-    sess_starts: List[dt.datetime],
-    rng: np.random.Generator,
-) -> Path:
+def _write_historian_sqlite(target_dir: Path, rng: np.random.Generator) -> Path:
     db_path = target_dir / "substation_asset_historian_2027.sqlite"
     if db_path.exists():
         db_path.unlink()
@@ -181,21 +148,18 @@ def _write_historian_sqlite(
         cur = conn.cursor()
         cur.executescript(
             """
-            CREATE TABLE session_calendar (
-                session_id INTEGER PRIMARY KEY,
-                session_code TEXT UNIQUE NOT NULL,
+            CREATE TABLE operating_corridors (
+                corridor_id INTEGER PRIMARY KEY,
+                corridor_code TEXT UNIQUE NOT NULL,
                 hub_code TEXT NOT NULL,
-                start_utc TEXT NOT NULL,
-                end_utc TEXT NOT NULL,
-                start_epoch_utc REAL NOT NULL,
-                duration_hrs REAL NOT NULL,
-                corridor_name TEXT NOT NULL,
-                regime_tag TEXT NOT NULL
+                description TEXT NOT NULL,
+                voltage_kv INTEGER NOT NULL
             );
             CREATE TABLE substations (
-                block_id INTEGER PRIMARY KEY,
+                substation_id INTEGER PRIMARY KEY,
                 substation_code TEXT UNIQUE NOT NULL,
                 hub_code TEXT NOT NULL,
+                corridor_code TEXT NOT NULL,
                 province TEXT NOT NULL,
                 voltage_kv INTEGER NOT NULL,
                 feeder_group TEXT NOT NULL,
@@ -221,41 +185,25 @@ def _write_historian_sqlite(
             """
         )
 
-        # 36 high-wind operating sessions
-        for sid, s_start in enumerate(sess_starts):
-            s_end = s_start + dt.timedelta(hours=core.S1_SESSION_HRS)
-            corr = CORRIDORS[int(rng.integers(0, len(CORRIDORS)))]
-            reg = "HIGH_WIND_SYNOPTIC" if float(rng.random()) < 0.68 else "FRONTAL_RAMP"
+        for cid, (ccode, desc, kv) in enumerate(CORRIDORS):
             cur.execute(
-                "INSERT INTO session_calendar VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                (
-                    sid,
-                    f"SES_2027_{sid + 1:02d}",
-                    HUB_CODE,
-                    _fmt_iso_z(s_start, subsecond=False),
-                    _fmt_iso_z(s_end, subsecond=False),
-                    float(s_start.timestamp()),
-                    float(core.S1_SESSION_HRS),
-                    corr,
-                    reg,
-                ),
+                "INSERT INTO operating_corridors VALUES (?, ?, ?, ?, ?)",
+                (cid, ccode, HUB_CODE, desc, kv),
             )
 
-        # 480 anonymized Meseta Norte substations (natural non-cyclic attribute draws)
         kv_choices = (20, 45, 66)
-        for b in world["s3"]["blocks"]:
-            bid = int(b["block_id"])
-            sub_code = f"SUB_MN_{bid + 1:03d}"
+        for sid in range(core.S3_N_SUBSTATIONS):
+            sub_code = f"SUB_MN_{sid + 1:02d}"
+            ccode = CORRIDORS[sid % 4][0]
             prov = PROVINCES[int(rng.integers(0, len(PROVINCES)))]
             kv = int(kv_choices[int(rng.choice([0, 1, 2], p=[0.46, 0.34, 0.20]))])
-            fgrp = f"MN_GRP_{int(rng.integers(1, 17)):02d}"
-            yr = int(rng.integers(2015, 2027))
+            fgrp = f"MN_GRP_{(sid % 12) + 1:02d}"
+            yr = int(rng.integers(2016, 2027))
             cur.execute(
-                "INSERT INTO substations VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                (bid, sub_code, HUB_CODE, prov, kv, fgrp, int(b["m"]), yr),
+                "INSERT INTO substations VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (sid, sub_code, HUB_CODE, ccode, prov, kv, fgrp, core.S3_UNITS_PER_SUB, yr),
             )
 
-        # Watermark audit trail (superseded seals + active 2028-03-10 seal)
         cur.executemany(
             "INSERT INTO etl_watermark_audit VALUES (?, ?, ?, ?, ?, ?, ?)",
             [
@@ -277,7 +225,6 @@ def _write_historian_sqlite(
             ],
         )
 
-        # 144 realistic field patrol notes (zero analytical hints, season-neutral remarks)
         inspectors = (
             PEOPLE["field_eng_1"],
             PEOPLE["field_eng_2"],
@@ -294,13 +241,13 @@ def _write_historian_sqlite(
         )
         d0 = dt.date(2027, 1, 10)
         for nid in range(1, 145):
-            sub_idx = int(rng.integers(0, 480))
+            sub_idx = int(rng.integers(0, core.S3_N_SUBSTATIONS))
             pdate = d0 + dt.timedelta(days=int(rng.integers(0, 345)))
             cur.execute(
                 "INSERT INTO field_patrol_notes VALUES (?, ?, ?, ?, ?)",
                 (
                     nid,
-                    f"SUB_MN_{sub_idx + 1:03d}",
+                    f"SUB_MN_{sub_idx + 1:02d}",
                     pdate.isoformat(),
                     inspectors[int(rng.integers(0, len(inspectors)))],
                     remarks[int(rng.integers(0, len(remarks)))],
@@ -313,220 +260,148 @@ def _write_historian_sqlite(
     return db_path
 
 
-def _exact_session_microseconds(t_hrs: np.ndarray) -> np.ndarray:
-    """Convert session-relative hours to strictly increasing integer microseconds (guards rare <1us collision)."""
-    us = np.rint(t_hrs * 3600.0 * 1_000_000.0).astype(np.int64)
-    for i in range(1, len(us)):
-        if us[i] <= us[i - 1]:
-            us[i] = us[i - 1] + 1
-    return us
+def _write_wind_15min_jsonl(target_dir: Path, world: dict, rng: np.random.Generator) -> Path:
+    out_path = target_dir / "wind_scada_15min_telemetry_2027.jsonl"
+    W = world["s1"]["W"]
+    t0 = dt.datetime(2027, 1, 1, 0, 0, 0, tzinfo=UTC_TZ)
+    lines: List[str] = []
 
+    for idx in range(len(W)):
+        d_utc = t0 + dt.timedelta(minutes=15 * idx)
+        w_val = float(W[idx])
+        qtr = min(4, (d_utc.month - 1) // 3 + 1)
+        ts_str, fold_val = _format_ts_mixed(d_utc, rng)
+        use_kw = float(rng.random()) < 0.16
+        val_out = round(w_val * 1000.0, 3) if use_kw else round(w_val, 6)
+        unit_out = "KW" if use_kw else "MW"
+        corr = CORRIDORS[idx % 4][0]
 
-def _write_wind_jsonl(
-    target_dir: Path,
-    world: dict,
-    sess_starts: List[dt.datetime],
-    rng: np.random.Generator,
-) -> Path:
-    out_path = target_dir / "wind_scada_async_events_2027.jsonl"
-    records: List[dict] = []
+        pkt = {
+            "envelope": {
+                "packet_id": f"WSC15_{idx:05d}",
+                "hub_code": HUB_CODE,
+                "corridor_code": corr,
+                "export_batch_rev": f"EXP-2027Q{qtr}-R2",
+                "gateway_seq": 50000 + idx,
+                "record_status": "VALID",
+            },
+            "telemetry": {
+                "interval_ts": ts_str,
+                "dst_fold": fold_val,
+                "wind_output_val": val_out,
+                "power_unit": unit_out,
+                "quality_code": 192,
+            },
+        }
+        lines.append(json.dumps(pkt, separators=(",", ":")))
 
-    for s in world["s1"]["sessions"]:
-        sid = int(s["session_id"])
-        s_code = f"SES_2027_{sid + 1:02d}"
-        s_start = sess_starts[sid]
-        tw_us = _exact_session_microseconds(s["tw"])
-        W = s["W"]
-        sess_recs: List[dict] = []
-
-        for idx in range(len(tw_us)):
-            d_utc = s_start + dt.timedelta(microseconds=int(tw_us[idx]))
-            w_val = float(W[idx])
-            uid = f"WSC_{sid:02d}_{idx:05d}"
-
-            # Choose timestamp format (force naive local fold during Oct 31 00:00Z..02:00Z!)
-            if _is_oct_fold_window(d_utc):
-                ts_str, fold_val = _fmt_madrid_naive_fold(d_utc, subsecond=True)
-            else:
-                u_ts = float(rng.random())
-                if u_ts < 0.06:
-                    ts_str, fold_val = _fmt_spanish_local(d_utc, subsecond=True)
-                elif u_ts < 0.18:
-                    ts_str, fold_val = _fmt_madrid_iso(d_utc, subsecond=True)
-                else:
-                    ts_str, fold_val = _fmt_iso_z(d_utc, subsecond=True), 0
-
-            # ~18% reported in kW
-            use_kw = float(rng.random()) < 0.18
-            val_out = round(w_val * 1000.0, 3) if use_kw else round(w_val, 6)
-            unit_out = "KW" if use_kw else "MW"
-            win_batch = "EXP-2027Q4-R2"
-            win_seq = 20000 + idx
-
-            sess_recs.append({
+        # ~5.5% superseded earlier batch revision
+        if float(rng.random()) < 0.055:
+            stale = {
                 "envelope": {
-                    "event_uid": uid,
+                    "packet_id": f"WSC15_{idx:05d}",
                     "hub_code": HUB_CODE,
-                    "session_code": s_code,
-                    "export_batch_rev": win_batch,
-                    "gateway_seq": win_seq,
-                    "record_status": "VALID",
+                    "corridor_code": corr,
+                    "export_batch_rev": f"EXP-2027Q{qtr}-R1",
+                    "gateway_seq": 10000 + idx,
+                    "record_status": "AMENDED",
                 },
                 "telemetry": {
-                    "event_ts": ts_str,
+                    "interval_ts": ts_str,
                     "dst_fold": fold_val,
-                    "wind_output_val": val_out,
-                    "power_unit": unit_out,
-                    "scada_bus": f"RTU_MN_{(idx % 6) + 1:02d}",
+                    "wind_output_val": round(w_val + float(rng.normal(0.0, 2.4)), 6),
+                    "power_unit": "MW",
+                    "quality_code": 128,
                 },
-            })
+            }
+            lines.append(json.dumps(stale, separators=(",", ":")))
 
-            # ~8.5% superseded earlier revision (perturbed raw wind value so unsealed run leaks duplicates!)
-            if float(rng.random()) < 0.085:
-                pert_w = w_val + float(rng.normal(0.0, 4.5))
-                sess_recs.append({
-                    "envelope": {
-                        "event_uid": uid,
-                        "hub_code": HUB_CODE,
-                        "session_code": s_code,
-                        "export_batch_rev": "EXP-2027Q2-R1",
-                        "gateway_seq": 10000 + idx,
-                        "record_status": "AMENDED",
-                    },
-                    "telemetry": {
-                        "event_ts": _fmt_iso_z(d_utc, subsecond=True),
-                        "dst_fold": 0,
-                        "wind_output_val": round(pert_w, 6),
-                        "power_unit": "MW",
-                        "scada_bus": f"RTU_MN_{(idx % 6) + 1:02d}",
-                    },
-                })
-
-        # ~1.8% quarantined diagnostic/loopback/retracted packets per session
-        n_diag = max(12, int(round(0.018 * len(tw_us))))
-        for d_i in range(n_diag):
-            us_off = int(rng.integers(10_000_000, int(core.S1_SESSION_HRS * 3600 * 1_000_000) - 10_000_000))
-            d_utc = s_start + dt.timedelta(microseconds=us_off)
-            st_lbl = ("DIAGNOSTIC_TEST", "SIM_LOOPBACK", "RETRACTED")[d_i % 3]
-            sess_recs.append({
+        # ~1.5% chronologically interleaved diagnostic/retracted frames
+        if float(rng.random()) < 0.015:
+            diag_ts = _fmt_iso_z(d_utc + dt.timedelta(seconds=35))
+            st_lbl = "DIAGNOSTIC_TEST" if float(rng.random()) < 0.60 else "RETRACTED"
+            diag = {
                 "envelope": {
-                    "event_uid": f"WSC_DIAG_{sid:02d}_{d_i:04d}",
+                    "packet_id": f"WSC15_DIAG_{idx:05d}",
                     "hub_code": HUB_CODE,
-                    "session_code": s_code,
-                    "export_batch_rev": "EXP-2027Q4-R2",
-                    "gateway_seq": 90000 + d_i,
+                    "corridor_code": corr,
+                    "export_batch_rev": f"EXP-2027Q{qtr}-R2",
+                    "gateway_seq": 90000 + idx,
                     "record_status": st_lbl,
                 },
                 "telemetry": {
-                    "event_ts": _fmt_iso_z(d_utc, subsecond=True),
+                    "interval_ts": diag_ts,
                     "dst_fold": 0,
-                    "wind_output_val": round(float(rng.uniform(310.0, 490.0)), 4),
+                    "wind_output_val": round(float(rng.uniform(45.0, 220.0)), 4),
                     "power_unit": "MW",
-                    "scada_bus": "RTU_TEST_BENCH",
+                    "quality_code": 64,
                 },
-            })
+            }
+            lines.append(json.dumps(diag, separators=(",", ":")))
 
-        # Deterministic in-session shuffle so revisions & tombstones are interleaved naturally
-        perm = rng.permutation(len(sess_recs))
-        for p_idx in perm:
-            records.append(sess_recs[int(p_idx)])
-
-    with out_path.open("w", encoding="utf-8") as fh:
-        for rec in records:
-            fh.write(json.dumps(rec, separators=(",", ":")) + "\n")
+    out_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return out_path
 
 
-def _write_mibel_price_csv(
-    target_dir: Path,
-    world: dict,
-    sess_starts: List[dt.datetime],
-    rng: np.random.Generator,
-) -> Path:
-    out_path = target_dir / "mibel_imbalance_price_ticks_2027.csv"
+def _write_mibel_15min_csv(target_dir: Path, world: dict, rng: np.random.Generator) -> Path:
+    out_path = target_dir / "mibel_imbalance_15min_settlement_2027.csv"
+    P = world["s1"]["P"]
+    t0 = dt.datetime(2027, 1, 1, 0, 0, 0, tzinfo=UTC_TZ)
     cols = [
-        "tick_uid", "bidding_zone", "session_code", "tick_ts", "dst_fold",
-        "imbalance_price_val", "price_unit", "export_batch_rev", "feed_seq", "tick_status",
+        "settlement_id", "bidding_zone", "interval_ts", "dst_fold",
+        "imbalance_price_val", "price_unit", "export_batch_rev", "feed_seq", "settlement_status",
     ]
     rows: List[dict] = []
 
-    for s in world["s1"]["sessions"]:
-        sid = int(s["session_id"])
-        s_code = f"SES_2027_{sid + 1:02d}"
-        s_start = sess_starts[sid]
-        tp_us = _exact_session_microseconds(s["tp"])
-        P = s["P"]
-        sess_rows: List[dict] = []
+    for idx in range(len(P)):
+        d_utc = t0 + dt.timedelta(minutes=15 * idx)
+        p_val = float(P[idx])
+        qtr = min(4, (d_utc.month - 1) // 3 + 1)
+        ts_str, fold_val = _format_ts_mixed(d_utc, rng)
+        use_ceur = float(rng.random()) < 0.18
+        val_out = f"{p_val * 100.0:.4f}" if use_ceur else f"{p_val:.6f}"
+        unit_out = "CEUR/MWH" if use_ceur else "EUR/MWH"
 
-        for idx in range(len(tp_us)):
-            d_utc = s_start + dt.timedelta(microseconds=int(tp_us[idx]))
-            p_val = float(P[idx])
-            uid = f"MBL_{sid:02d}_{idx:05d}"
+        rows.append({
+            "settlement_id": f"MIB15_{idx:05d}",
+            "bidding_zone": "ES_MIBEL",
+            "interval_ts": ts_str,
+            "dst_fold": fold_val,
+            "imbalance_price_val": val_out,
+            "price_unit": unit_out,
+            "export_batch_rev": f"EXP-2027Q{qtr}-R2",
+            "feed_seq": 60000 + idx,
+            "settlement_status": "SETTLED",
+        })
 
-            if _is_oct_fold_window(d_utc):
-                ts_str, fold_val = _fmt_madrid_naive_fold(d_utc, subsecond=True)
-            else:
-                u_ts = float(rng.random())
-                if u_ts < 0.06:
-                    ts_str, fold_val = _fmt_spanish_local(d_utc, subsecond=True)
-                elif u_ts < 0.18:
-                    ts_str, fold_val = _fmt_madrid_iso(d_utc, subsecond=True)
-                else:
-                    ts_str, fold_val = _fmt_iso_z(d_utc, subsecond=True), 0
-
-            use_ceur = float(rng.random()) < 0.20
-            val_out = f"{p_val * 100.0:.4f}" if use_ceur else f"{p_val:.6f}"
-            unit_out = "CEUR/MWH" if use_ceur else "EUR/MWH"
-
-            sess_rows.append({
-                "tick_uid": uid,
+        # ~5.5% superseded earlier revision
+        if float(rng.random()) < 0.055:
+            rows.append({
+                "settlement_id": f"MIB15_{idx:05d}",
                 "bidding_zone": "ES_MIBEL",
-                "session_code": s_code,
-                "tick_ts": ts_str,
+                "interval_ts": ts_str,
                 "dst_fold": fold_val,
-                "imbalance_price_val": val_out,
-                "price_unit": unit_out,
-                "export_batch_rev": "EXP-2027Q4-R3",
-                "feed_seq": 30000 + idx,
-                "tick_status": "SETTLED",
-            })
-
-            if float(rng.random()) < 0.085:
-                pert_p = p_val + float(rng.normal(0.0, 6.5))
-                sess_rows.append({
-                    "tick_uid": uid,
-                    "bidding_zone": "ES_MIBEL",
-                    "session_code": s_code,
-                    "tick_ts": _fmt_iso_z(d_utc, subsecond=True),
-                    "dst_fold": 0,
-                    "imbalance_price_val": f"{pert_p:.6f}",
-                    "price_unit": "EUR/MWH",
-                    "export_batch_rev": "EXP-2027Q1-R1",
-                    "feed_seq": 10000 + idx,
-                    "tick_status": "AMENDED",
-                })
-
-        n_diag = max(10, int(round(0.018 * len(tp_us))))
-        for d_i in range(n_diag):
-            us_off = int(rng.integers(10_000_000, int(core.S1_SESSION_HRS * 3600 * 1_000_000) - 10_000_000))
-            d_utc = s_start + dt.timedelta(microseconds=us_off)
-            st_lbl = ("RETRACTED", "DIAGNOSTIC_TEST", "BENCH_CALIB")[d_i % 3]
-            sess_rows.append({
-                "tick_uid": f"MBL_DIAG_{sid:02d}_{d_i:04d}",
-                "bidding_zone": "ES_MIBEL",
-                "session_code": s_code,
-                "tick_ts": _fmt_iso_z(d_utc, subsecond=True),
-                "dst_fold": 0,
-                "imbalance_price_val": f"{float(rng.uniform(-160.0, -45.0)):.4f}",
+                "imbalance_price_val": f"{p_val + float(rng.normal(0.0, 3.8)):.6f}",
                 "price_unit": "EUR/MWH",
-                "export_batch_rev": "EXP-2027Q4-R3",
-                "feed_seq": 95000 + d_i,
-                "tick_status": st_lbl,
+                "export_batch_rev": f"EXP-2027Q{qtr}-R1",
+                "feed_seq": 10000 + idx,
+                "settlement_status": "AMENDED",
             })
 
-        perm = rng.permutation(len(sess_rows))
-        for p_idx in perm:
-            rows.append(sess_rows[int(p_idx)])
+        # ~1.5% chronologically interleaved diagnostic/retracted frames
+        if float(rng.random()) < 0.015:
+            st_lbl = "RETRACTED" if float(rng.random()) < 0.55 else "SIM_LOOPBACK"
+            rows.append({
+                "settlement_id": f"MIB15_DIAG_{idx:05d}",
+                "bidding_zone": "ES_MIBEL",
+                "interval_ts": _fmt_iso_z(d_utc + dt.timedelta(seconds=40)),
+                "dst_fold": 0,
+                "imbalance_price_val": f"{float(rng.uniform(25.0, 155.0)):.4f}",
+                "price_unit": "EUR/MWH",
+                "export_batch_rev": f"EXP-2027Q{qtr}-R2",
+                "feed_seq": 95000 + idx,
+                "settlement_status": st_lbl,
+            })
 
     with out_path.open("w", encoding="utf-8", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=cols)
@@ -537,58 +412,24 @@ def _write_mibel_price_csv(
 
 def _write_ree_ace_csv(target_dir: Path, world: dict, rng: np.random.Generator) -> Path:
     out_path = target_dir / "ree_ace_10min_telemetry_2027.csv"
+    r_ace = world["s2"]["r_ace"]
+    t0 = dt.datetime(2027, 1, 1, 0, 0, 0, tzinfo=UTC_TZ)
     cols = [
         "control_area", "interval_ts", "dst_fold", "ace_delta_val", "power_unit",
         "freq_dev_mhz", "corridor_wind_mw", "export_batch_rev", "rtu_seq", "packet_status",
     ]
-    r_ace = world["s2"]["r_ace"]
-    n = len(r_ace)
-    t0 = dt.datetime(2027, 1, 1, 0, 0, 0, tzinfo=UTC_TZ)
-
-    # Independent realistic corridor wind generation trace (zero leakage of latent sigma_t!)
-    wind_cor = np.empty(n, dtype=float)
-    w_state = 0.0
-    eps_w = rng.normal(0.0, 22.0, n)
-    t_arr = np.arange(n, dtype=float)
-    seas = 460.0 + 135.0 * np.cos(2.0 * math.pi * t_arr / n) + 55.0 * np.sin(2.0 * math.pi * t_arr / 144.0)
-    for i in range(n):
-        w_state = 0.985 * w_state + eps_w[i]
-        wind_cor[i] = float(np.clip(seas[i] + w_state, 65.0, 1180.0))
-
-    freq_noise = rng.normal(0.0, 32.0, n)
     rows: List[dict] = []
 
-    # Pre-select ~1.6% quarantined diagnostic/loopback ticks and interleave chronologically
-    n_diag = 840
-    diag_ticks = rng.choice(n, size=n_diag, replace=False)
-    diag_by_tick: Dict[int, Tuple[int, str, float, float]] = {}
-    for d_i, tick_i in enumerate(diag_ticks):
-        st_lbl = ("DIAGNOSTIC_TEST", "SIM_LOOPBACK", "RETRACTED")[int(rng.integers(0, 3))]
-        spike = float(rng.choice([-1.0, 1.0]) * rng.uniform(95.0, 165.0))
-        f_diag = -0.82 * spike + float(rng.normal(0.0, 28.0))
-        diag_by_tick[int(tick_i)] = (d_i, st_lbl, spike, f_diag)
-
-    for idx in range(n):
+    for idx in range(len(r_ace)):
         d_utc = t0 + dt.timedelta(minutes=10 * idx)
         ace_mw = float(r_ace[idx])
-        freq_mhz = -0.82 * ace_mw + float(freq_noise[idx])
-        cw_mw = float(wind_cor[idx])
-
-        # Force naive Europe/Madrid local clock with explicit dst_fold during Oct 31 00:00Z..01:50Z
-        if _is_oct_fold_window(d_utc):
-            ts_str, fold_val = _fmt_madrid_naive_fold(d_utc, subsecond=False)
-        else:
-            u_ts = float(rng.random())
-            if u_ts < 0.05:
-                ts_str, fold_val = _fmt_spanish_local(d_utc, subsecond=False)
-            elif u_ts < 0.14:
-                ts_str, fold_val = _fmt_madrid_iso(d_utc, subsecond=False)
-            else:
-                ts_str, fold_val = _fmt_iso_z(d_utc, subsecond=False), 0
-
+        qtr = min(4, (d_utc.month - 1) // 3 + 1)
+        ts_str, fold_val = _format_ts_mixed(d_utc, rng)
         use_kw = float(rng.random()) < 0.15
         val_out = f"{ace_mw * 1000.0:.3f}" if use_kw else f"{ace_mw:.6f}"
         unit_out = "KW" if use_kw else "MW"
+        freq_mhz = -0.34 * ace_mw + float(rng.normal(0.0, 8.5))
+        corr_wind = max(5.0, 138.0 + 48.0 * math.sin(2.0 * math.pi * idx / 144.0) + float(rng.normal(0.0, 14.0)))
 
         rows.append({
             "control_area": "REE_ES_PENINSULA",
@@ -597,131 +438,133 @@ def _write_ree_ace_csv(target_dir: Path, world: dict, rng: np.random.Generator) 
             "ace_delta_val": val_out,
             "power_unit": unit_out,
             "freq_dev_mhz": f"{freq_mhz:.4f}",
-            "corridor_wind_mw": f"{cw_mw:.3f}",
-            "export_batch_rev": "EXP-2027Q4-R3",
-            "rtu_seq": 60000 + idx,
+            "corridor_wind_mw": f"{corr_wind:.3f}",
+            "export_batch_rev": f"EXP-2027Q{qtr}-R2",
+            "rtu_seq": 70000 + idx,
             "packet_status": "FINAL",
         })
 
-        # ~4.0% superseded earlier revision
-        if float(rng.random()) < 0.040:
-            pert_ace = ace_mw + float(rng.normal(0.0, 8.5))
+        # ~4% superseded revision replay
+        if float(rng.random()) < 0.04:
             rows.append({
                 "control_area": "REE_ES_PENINSULA",
-                "interval_ts": _fmt_iso_z(d_utc, subsecond=False),
-                "dst_fold": 0,
-                "ace_delta_val": f"{pert_ace:.6f}",
+                "interval_ts": ts_str,
+                "dst_fold": fold_val,
+                "ace_delta_val": f"{ace_mw + float(rng.normal(0.0, 3.2)):.6f}",
                 "power_unit": "MW",
                 "freq_dev_mhz": f"{freq_mhz:.4f}",
-                "corridor_wind_mw": f"{cw_mw:.3f}",
-                "export_batch_rev": "EXP-2027Q2-R1",
+                "corridor_wind_mw": f"{corr_wind:.3f}",
+                "export_batch_rev": f"EXP-2027Q{qtr}-R1",
                 "rtu_seq": 10000 + idx,
                 "packet_status": "AMENDED",
             })
 
-        # Chronologically interleaved quarantined diagnostic/loopback packet (large spike if seal removed!)
-        if idx in diag_by_tick:
-            d_i, st_lbl, spike, f_diag = diag_by_tick[idx]
+        # ~1.5% chronologically interleaved diagnostic/retracted packets
+        if float(rng.random()) < 0.015:
+            st_lbl = "DIAGNOSTIC_TEST" if float(rng.random()) < 0.55 else "RETRACTED"
             rows.append({
                 "control_area": "REE_ES_PENINSULA",
-                "interval_ts": _fmt_iso_z(d_utc, subsecond=False),
+                "interval_ts": _fmt_iso_z(d_utc + dt.timedelta(seconds=25)),
                 "dst_fold": 0,
-                "ace_delta_val": f"{spike:.6f}",
+                "ace_delta_val": f"{float(rng.normal(0.0, 26.0)):.6f}",
                 "power_unit": "MW",
-                "freq_dev_mhz": f"{f_diag:.4f}",
-                "corridor_wind_mw": f"{cw_mw:.3f}",
-                "export_batch_rev": "EXP-2027Q4-R3",
-                "rtu_seq": 140000 + d_i,
+                "freq_dev_mhz": f"{float(rng.normal(0.0, 12.0)):.4f}",
+                "corridor_wind_mw": f"{corr_wind:.3f}",
+                "export_batch_rev": f"EXP-2027Q{qtr}-R2",
+                "rtu_seq": 140000 + idx,
                 "packet_status": st_lbl,
             })
-
-    # Deterministic chunked interleave (keep broadly chronological like real export dumps with backfills)
-    chunk = 400
-    final_rows: List[dict] = []
-    for start in range(0, len(rows), chunk):
-        blk = rows[start:start + chunk]
-        perm = rng.permutation(len(blk))
-        for p in perm:
-            final_rows.append(blk[int(p)])
 
     with out_path.open("w", encoding="utf-8", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=cols)
         w.writeheader()
-        w.writerows(final_rows)
+        w.writerows(rows)
     return out_path
 
 
 def _write_dso_dr_csv(target_dir: Path, world: dict, rng: np.random.Generator) -> Path:
     out_path = target_dir / "dso_substation_dr_events_2027.csv"
+    s3 = world["s3"]
     cols = [
-        "substation_code", "dso_anon_token", "peak_shave_response_val", "response_unit",
-        "dso_annual_billed_mwh", "dso_winter_peak_val", "peak_unit", "dso_summer_base_kw",
-        "export_batch_rev", "ledger_seq", "audit_status",
+        "event_id", "unit_id", "substation_code", "event_ts", "dst_fold",
+        "peak_shave_response_val", "response_unit", "pre_event_soc_frac",
+        "feeder_load_ratio", "transformer_temp_c", "export_batch_rev", "ledger_seq", "audit_status",
     ]
     rows: List[dict] = []
-    seq_ctr = 5000
+    t0 = dt.datetime(2027, 1, 2, 17, 0, 0, tzinfo=UTC_TZ)
 
-    for b in world["s3"]["blocks"]:
-        bid = int(b["block_id"])
-        sub_code = f"SUB_MN_{bid + 1:03d}"
-        m = int(b["m"])
-        Y = b["Y_dso"]
-        Kd = b["K_dso"]
+    for ev_i in range(len(s3["Y"])):
+        u_idx = int(s3["ev_unit_idx"][ev_i])
+        sub_idx = int(s3["ev_sub_idx"][ev_i])
+        sub_code = f"SUB_MN_{sub_idx + 1:02d}"
+        unit_id = f"DER_MN_{sub_idx + 1:02d}_U{(u_idx % core.S3_UNITS_PER_SUB) + 1:02d}"
+        ev_k = ev_i % core.S3_EVENTS_PER_UNIT
+        event_id = f"EV_2027_{ev_i + 1:05d}"
 
-        for i in range(m):
-            tok = f"DSO_MN_{bid + 1:03d}_P{i + 1:02d}"
-            y_kw = float(Y[i])
-            k_ann = float(Kd[i, 0]) + K_SHIFT[0]
-            k_win = float(Kd[i, 1]) + K_SHIFT[1]
-            k_sum = float(Kd[i, 2]) + K_SHIFT[2]
-            seq_ctr += 1
+        # Spread 10 peak-shaving activations per unit naturally across 2027 evening peaks
+        day_off = min(362, 12 + 34 * ev_k + int(rng.integers(-6, 7)))
+        hr_off = int(rng.integers(16, 22))
+        mn_off = int(rng.choice([0, 15, 30, 45]))
+        d_utc = t0 + dt.timedelta(days=day_off, hours=hr_off - 17, minutes=mn_off)
+        qtr = min(4, (d_utc.month - 1) // 3 + 1)
+        ts_str, fold_val = _format_ts_mixed(d_utc, rng)
 
-            use_w_resp = float(rng.random()) < 0.15
-            use_w_peak = float(rng.random()) < 0.12
+        y_kw = float(s3["Y"][ev_i])
+        soc = float(s3["Z"][ev_i])
+        load_r = float(s3["W1"][ev_i])
+        temp_c = float(s3["W2"][ev_i])
+        use_w = float(rng.random()) < 0.16
+
+        rows.append({
+            "event_id": event_id,
+            "unit_id": unit_id,
+            "substation_code": sub_code,
+            "event_ts": ts_str,
+            "dst_fold": fold_val,
+            "peak_shave_response_val": f"{y_kw * 1000.0:.3f}" if use_w else f"{y_kw:.6f}",
+            "response_unit": "W" if use_w else "KW",
+            "pre_event_soc_frac": f"{soc:.6f}",
+            "feeder_load_ratio": f"{load_r:.6f}",
+            "transformer_temp_c": f"{temp_c:.4f}",
+            "export_batch_rev": f"EXP-2027Q{qtr}-R2",
+            "ledger_seq": 30000 + ev_i,
+            "audit_status": "FINAL",
+        })
+
+        # ~6% superseded earlier revision
+        if float(rng.random()) < 0.06:
             rows.append({
+                "event_id": event_id,
+                "unit_id": unit_id,
                 "substation_code": sub_code,
-                "dso_anon_token": tok,
-                "peak_shave_response_val": f"{y_kw * 1000.0:.3f}" if use_w_resp else f"{y_kw:.6f}",
-                "response_unit": "W" if use_w_resp else "KW",
-                "dso_annual_billed_mwh": f"{k_ann:.6f}",
-                "dso_winter_peak_val": f"{k_win * 1000.0:.3f}" if use_w_peak else f"{k_win:.6f}",
-                "peak_unit": "W" if use_w_peak else "KW",
-                "dso_summer_base_kw": f"{k_sum:.6f}",
-                "export_batch_rev": "EXP-2027Q4-R2",
-                "ledger_seq": 20000 + seq_ctr,
-                "audit_status": "FINAL",
+                "event_ts": ts_str,
+                "dst_fold": fold_val,
+                "peak_shave_response_val": f"{max(5.0, y_kw + float(rng.normal(0.0, 2.5))):.6f}",
+                "response_unit": "KW",
+                "pre_event_soc_frac": f"{soc:.6f}",
+                "feeder_load_ratio": f"{load_r:.6f}",
+                "transformer_temp_c": f"{temp_c:.4f}",
+                "export_batch_rev": f"EXP-2027Q{qtr}-R1",
+                "ledger_seq": 5000 + ev_i,
+                "audit_status": "AMENDED",
             })
 
-            # ~6% superseded earlier revision
-            if float(rng.random()) < 0.06:
-                rows.append({
-                    "substation_code": sub_code,
-                    "dso_anon_token": tok,
-                    "peak_shave_response_val": f"{y_kw + float(rng.normal(0.0, 2.2)):.6f}",
-                    "response_unit": "KW",
-                    "dso_annual_billed_mwh": f"{k_ann:.6f}",
-                    "dso_winter_peak_val": f"{k_win:.6f}",
-                    "peak_unit": "KW",
-                    "dso_summer_base_kw": f"{k_sum:.6f}",
-                    "export_batch_rev": "EXP-2027Q3-R1",
-                    "ledger_seq": 5000 + seq_ctr,
-                    "audit_status": "AMENDED",
-                })
-
-        # ~12% of blocks carry a retracted/diagnostic test meter record
-        if float(rng.random()) < 0.125:
+        # ~2% diagnostic/retracted test activation records
+        if float(rng.random()) < 0.02:
             st_lbl = "RETRACTED" if float(rng.random()) < 0.50 else "DIAGNOSTIC_TEST"
             rows.append({
+                "event_id": f"EV_DIAG_{ev_i + 1:05d}",
+                "unit_id": unit_id,
                 "substation_code": sub_code,
-                "dso_anon_token": f"DSO_MN_{bid + 1:03d}_DIAG",
-                "peak_shave_response_val": f"{float(rng.uniform(28.0, 48.0)):.6f}",
+                "event_ts": _fmt_iso_z(d_utc + dt.timedelta(minutes=5)),
+                "dst_fold": 0,
+                "peak_shave_response_val": f"{float(rng.uniform(18.0, 46.0)):.6f}",
                 "response_unit": "KW",
-                "dso_annual_billed_mwh": f"{float(rng.uniform(162.0, 184.0)):.6f}",
-                "dso_winter_peak_val": f"{float(rng.uniform(31.0, 43.0)):.6f}",
-                "peak_unit": "KW",
-                "dso_summer_base_kw": f"{float(rng.uniform(10.5, 17.5)):.6f}",
-                "export_batch_rev": "EXP-2027Q4-R2",
-                "ledger_seq": 80000 + bid,
+                "pre_event_soc_frac": f"{float(rng.uniform(0.40, 0.90)):.6f}",
+                "feeder_load_ratio": f"{float(rng.uniform(0.50, 0.90)):.6f}",
+                "transformer_temp_c": f"{float(rng.uniform(38.0, 64.0)):.4f}",
+                "export_batch_rev": f"EXP-2027Q{qtr}-R2",
+                "ledger_seq": 85000 + ev_i,
                 "audit_status": st_lbl,
             })
 
@@ -736,49 +579,49 @@ def _write_dso_dr_csv(target_dir: Path, world: dict, rng: np.random.Generator) -
 
 def _write_oem_registry_json(target_dir: Path, world: dict, rng: np.random.Generator) -> Path:
     out_path = target_dir / "vpp_oem_battery_registry_2027.json"
+    s3 = world["s3"]
+    unit_cap = s3["unit_battery_kwh"]
     exports: List[dict] = []
     seq_ctr = 3000
 
-    for b in world["s3"]["blocks"]:
-        bid = int(b["block_id"])
-        sub_code = f"SUB_MN_{bid + 1:03d}"
-        m = int(b["m"])
-        Xo = b["X_oem"]
-        Ko = b["K_oem"]
+    for sid in range(core.S3_N_SUBSTATIONS):
+        sub_code = f"SUB_MN_{sid + 1:02d}"
+        ccode = CORRIDORS[sid % 4][0]
+        lo = sid * core.S3_UNITS_PER_SUB
+        hi = lo + core.S3_UNITS_PER_SUB
+        sub_caps = unit_cap[lo:hi]
         recs: List[dict] = []
 
-        # 1 parent SUBSTATION_SUMMARY roll-up node per block (pruned when hierarchy_fold_armed is True!)
+        # 1 parent SUBSTATION_SUMMARY roll-up node per substation (48 total; pruned when hierarchy_fold_armed!)
         recs.append({
             "node_level": "SUBSTATION_SUMMARY",
-            "oem_unit_token": f"OEM_SUM_{bid + 1:03d}",
+            "unit_id": f"SUM_MN_{sid + 1:02d}",
             "asset_status": "ACTIVE",
             "export_batch_rev": "EXP-2027Q4-R2",
-            "registry_seq": 9000 + bid,
+            "registry_seq": 9000 + sid,
             "battery_spec": {
-                "installed_capacity_val": round(float(np.sum(Xo)), 6),
+                "installed_capacity_val": round(float(np.sum(sub_caps)), 6),
                 "capacity_unit": "KWH",
                 "chemistry": "LFP_AGGREGATE",
             },
-            "premise_profile": {
-                "oem_annual_billed_mwh": round(float(np.mean(Ko[:, 0])) + K_SHIFT[0], 6),
-                "oem_winter_peak_kw": round(float(np.mean(Ko[:, 1])) + K_SHIFT[1], 6),
-                "oem_summer_base_kw": round(float(np.mean(Ko[:, 2])) + K_SHIFT[2], 6),
+            "inverter_profile": {
+                "rated_inverter_kw": round(float(np.sum(sub_caps)) * 0.52, 4),
+                "firmware_rev": "GW-SUM-4.2",
             },
         })
 
-        for j in range(m):
-            tok = f"OEM_MN_{bid + 1:03d}_U{j + 1:02d}"
-            cap_kwh = float(Xo[j])
-            k_ann = float(Ko[j, 0]) + K_SHIFT[0]
-            k_win = float(Ko[j, 1]) + K_SHIFT[1]
-            k_sum = float(Ko[j, 2]) + K_SHIFT[2]
+        for j in range(core.S3_UNITS_PER_SUB):
+            u_idx = lo + j
+            unit_id = f"DER_MN_{sid + 1:02d}_U{j + 1:02d}"
+            cap_kwh = float(unit_cap[u_idx])
             seq_ctr += 1
+            use_wh = float(rng.random()) < 0.16
+            chem = "LFP" if float(rng.random()) < 0.64 else "NMC"
+            inv_kw = round(cap_kwh * float(rng.uniform(0.48, 0.58)), 4)
 
-            use_wh = float(rng.random()) < 0.15
-            chem = "LFP" if float(rng.random()) < 0.62 else "NMC"
             recs.append({
                 "node_level": "DER_UNIT_LEAF",
-                "oem_unit_token": tok,
+                "unit_id": unit_id,
                 "asset_status": "ACTIVE",
                 "export_batch_rev": "EXP-2027Q4-R2",
                 "registry_seq": 30000 + seq_ctr,
@@ -787,10 +630,9 @@ def _write_oem_registry_json(target_dir: Path, world: dict, rng: np.random.Gener
                     "capacity_unit": "WH" if use_wh else "KWH",
                     "chemistry": chem,
                 },
-                "premise_profile": {
-                    "oem_annual_billed_mwh": round(k_ann, 6),
-                    "oem_winter_peak_kw": round(k_win, 6),
-                    "oem_summer_base_kw": round(k_sum, 6),
+                "inverter_profile": {
+                    "rated_inverter_kw": inv_kw,
+                    "firmware_rev": "INV-ES-6.4",
                 },
             })
 
@@ -798,45 +640,43 @@ def _write_oem_registry_json(target_dir: Path, world: dict, rng: np.random.Gener
             if float(rng.random()) < 0.06:
                 recs.append({
                     "node_level": "DER_UNIT_LEAF",
-                    "oem_unit_token": tok,
+                    "unit_id": unit_id,
                     "asset_status": "AMENDED",
                     "export_batch_rev": "EXP-2027Q2-R1",
                     "registry_seq": 5000 + seq_ctr,
                     "battery_spec": {
-                        "installed_capacity_val": round(max(4.0, cap_kwh + float(rng.normal(0.0, 3.0))), 6),
+                        "installed_capacity_val": round(max(12.0, cap_kwh + float(rng.normal(0.0, 4.5))), 6),
                         "capacity_unit": "KWH",
                         "chemistry": chem,
                     },
-                    "premise_profile": {
-                        "oem_annual_billed_mwh": round(k_ann, 6),
-                        "oem_winter_peak_kw": round(k_win, 6),
-                        "oem_summer_base_kw": round(k_sum, 6),
+                    "inverter_profile": {
+                        "rated_inverter_kw": inv_kw,
+                        "firmware_rev": "INV-ES-6.1",
                     },
                 })
 
-        # ~12.5% of blocks carry a RETIRED or DIAGNOSTIC_TEST leaf (positive kWh so V05 holds if seal removed!)
-        if float(rng.random()) < 0.125:
-            st_lbl = "RETIRED" if float(rng.random()) < 0.50 else "DIAGNOSTIC_TEST"
-            recs.append({
-                "node_level": "DER_UNIT_LEAF",
-                "oem_unit_token": f"OEM_MN_{bid + 1:03d}_RET",
-                "asset_status": st_lbl,
-                "export_batch_rev": "EXP-2027Q4-R2",
-                "registry_seq": 90000 + bid,
-                "battery_spec": {
-                    "installed_capacity_val": round(float(rng.uniform(12.0, 35.0)), 6),
-                    "capacity_unit": "KWH",
-                    "chemistry": "LFP",
-                },
-                "premise_profile": {
-                    "oem_annual_billed_mwh": round(float(rng.uniform(160.0, 182.0)), 6),
-                    "oem_winter_peak_kw": round(float(rng.uniform(30.0, 42.0)), 6),
-                    "oem_summer_base_kw": round(float(rng.uniform(10.0, 17.0)), 6),
-                },
-            })
+        # 1 RETIRED or DIAGNOSTIC_TEST leaf per substation (48 quarantined rows; positive kWh!)
+        st_lbl = "RETIRED" if (sid % 2 == 0) else "DIAGNOSTIC_TEST"
+        recs.append({
+            "node_level": "DER_UNIT_LEAF",
+            "unit_id": f"DER_MN_{sid + 1:02d}_RET",
+            "asset_status": st_lbl,
+            "export_batch_rev": "EXP-2027Q4-R2",
+            "registry_seq": 90000 + sid,
+            "battery_spec": {
+                "installed_capacity_val": round(float(rng.uniform(22.0, 75.0)), 6),
+                "capacity_unit": "KWH",
+                "chemistry": "LFP",
+            },
+            "inverter_profile": {
+                "rated_inverter_kw": 25.0,
+                "firmware_rev": "INV-ES-5.9",
+            },
+        })
 
         exports.append({
             "substation_code": sub_code,
+            "corridor_code": ccode,
             "export_region": "Castilla y Leon",
             "asset_records": recs,
         })
@@ -855,6 +695,33 @@ def _style_sheet(ws, col_widths: Dict[int, float]) -> None:
     for idx, width in col_widths.items():
         ws.column_dimensions[get_column_letter(idx)].width = width
     ws.views.sheetView[0].showGridLines = True
+
+
+def _inject_cached_values(xlsx_path: Path, cache_map: Dict[int, Dict[str, float]]) -> None:
+    """Inject OOXML cached <v> values into formula cells so data_only readers never see None."""
+    with zipfile.ZipFile(str(xlsx_path), "r") as zin:
+        items = [(i.filename, zin.read(i.filename)) for i in zin.infolist()]
+    cell_pat = re.compile(r'<c r="([A-Z]+\d+)"([^>]*)>(<f[^>]*>.*?</f>)(?:<v>.*?</v>)?</c>', re.S)
+    patched = []
+    for fname, raw in items:
+        m_s = re.fullmatch(r"xl/worksheets/sheet(\d+)\.xml", fname)
+        if m_s and int(m_s.group(1)) in cache_map:
+            scache = cache_map[int(m_s.group(1))]
+            txt = raw.decode("utf-8")
+            def _repl(m: re.Match) -> str:
+                coord, attrs, ftag = m.group(1), m.group(2), m.group(3)
+                if coord not in scache:
+                    return m.group(0)
+                attrs_clean = re.sub(r'\s+t="[^"]*"', "", attrs)
+                return f'<c r="{coord}"{attrs_clean}>{ftag}<v>{repr(float(scache[coord]))}</v></c>'
+            txt = cell_pat.sub(_repl, txt)
+            raw = txt.encode("utf-8")
+        patched.append((fname, raw))
+    with zipfile.ZipFile(str(xlsx_path), "w") as zout:
+        for fname, raw in patched:
+            zi = zipfile.ZipInfo(fname, date_time=(1980, 1, 1, 0, 0, 0))
+            zi.compress_type = zipfile.ZIP_DEFLATED
+            zout.writestr(zi, raw)
 
 
 def _write_reserve_schedule_xlsx(target_dir: Path) -> Path:
@@ -889,11 +756,11 @@ def _write_reserve_schedule_xlsx(target_dir: Path) -> Path:
 
     params = [
         ("Merchant opportunity shadow multiplier", "S1_OPP_MULT", 1.65, "EUR k/MW-yr per (-Sigma_WP)", "Sec. 2.1"),
-        ("Active high-wind sessions", "S1_N_SESSIONS", 36, "sessions", "Sec. 2.1"),
-        ("Session duration", "S1_SESSION_HRS", 12.0, "hours/session", "Sec. 2.1"),
-        ("Total active operating hours", "S1_TOTAL_HRS", "=C6*C7", "hours", "Sec. 2.1"),
+        ("15-minute wind/MIBEL calendar intervals", "S1_N_TICKS", 35040, "intervals", "Sec. 2.1"),
+        ("Wind/MIBEL sampling step", "S1_DT_HR", 0.25, "hours/interval", "Sec. 2.1"),
+        ("Total wind/MIBEL calendar hours", "S1_TOTAL_HRS", "=C6*C7", "hours", "Sec. 2.1"),
         ("REE 10-minute calendar intervals", "S2_N_TICKS", 52560, "intervals (8,760 h)", "Sec. 2.2"),
-        ("Actuarial jump-scale divisor", "S2_JUMP_DIVISOR", 17800.0, "MW^2 / MW^2", "Sec. 2.2"),
+        ("Actuarial jump-scale divisor", "S2_JUMP_DIVISOR", 20500.0, "MW^2 / MW^2", "Sec. 2.2"),
         ("Installed VPP fleet storage capacity", "S3_Q_VPP_MWH", 105.0, "MWh", "Sec. 2.3"),
         ("Convex BESS lockup congestion slope", "KAPPA_CONG", 6.20, "EUR k/(MW^2 * yr)", "Sec. 3.1"),
         ("Unserved contingency event penalty", "P_PEN", 4.00, "EUR k/(MW * event)", "Sec. 3.1"),
@@ -913,7 +780,7 @@ def _write_reserve_schedule_xlsx(target_dir: Path) -> Path:
                     cell.number_format = "#,##0.00"
                 else:
                     cell.number_format = "#,##0"
-    _style_sheet(ws, {1: 42, 2: 20, 3: 15, 4: 28, 5: 14})
+    _style_sheet(ws, {1: 44, 2: 20, 3: 15, 4: 28, 5: 14})
 
     # Sheet 2: FCR_Block_Schedule
     ws2 = wb.create_sheet("FCR_Block_Schedule")
@@ -949,7 +816,7 @@ def _write_reserve_schedule_xlsx(target_dir: Path) -> Path:
         cell.fill = navy_fill
         cell.border = border
     vpp_rows = [
-        ("VPP_10MW", 5.0, 15.0, 10),
+        ("VPP_10MW", 0.0, 15.0, 10),
         ("VPP_20MW", 15.0, 25.0, 20),
         ("VPP_30MW", 25.0, 35.0, 30),
         ("VPP_40MW", 35.0, 45.0, 40),
@@ -999,7 +866,7 @@ def _write_reserve_schedule_xlsx(target_dir: Path) -> Path:
         ("Bidding Zone / Control Area", "ES_MIBEL / REE_ES_PENINSULA"),
         ("Active Watermark Seal", WATERMARK_SEAL),
         ("Reference Pipeline", "iberred_telemetry_conformation_etl.py (v2.4.0)"),
-        ("Conformed Portfolio Grain", "36 high-wind sessions; 52,560 10-min ACE ticks; 480 substations / 2,400 active DER premises"),
+        ("Conformed Portfolio Grain", "35,040 15-min wind/MIBEL ticks; 52,560 10-min ACE ticks; 48 substations / 480 DER batteries / 4,800 DR events"),
         ("Excluded Archives (Sec. 1.1)", "Portugal REN imbalance archive; Ebro sister BESS benchmark; Pyrenees hydro snowpack; Madrid municipal grid tariffs"),
     ]
     for r_i, (k, v) in enumerate(scope_rows, 4):
@@ -1007,9 +874,10 @@ def _write_reserve_schedule_xlsx(target_dir: Path) -> Path:
         c1.font, c2.font = f_sub, f_body
         c1.fill = slate_fill
         c1.border = c2.border = border
-    _style_sheet(ws4, {1: 30, 2: 88})
+    _style_sheet(ws4, {1: 30, 2: 96})
 
     wb.save(str(out_path))
+    _inject_cached_values(out_path, {1: {"C8": 8760.0, "C15": 1600.0}})
     postprocess.normalize_ooxml(
         str(out_path),
         creator=PEOPLE["structuring_lead"],
@@ -1029,7 +897,6 @@ def _write_schedule_pdf(target_dir: Path) -> Path:
     """
     out_path = target_dir / "schedule_ir_bal_2028.pdf"
     navy = colors.HexColor("#102A43")
-    slate = colors.HexColor("#334E68")
     muted = colors.HexColor("#627D98")
 
     st_h1 = ParagraphStyle("h1", fontName="Helvetica-Bold", fontSize=12.5, textColor=navy, spaceBefore=0, spaceAfter=2)
@@ -1044,13 +911,13 @@ def _write_schedule_pdf(target_dir: Path) -> Path:
 
     tbl_data = [
         [_p("Schedule Parameter", st_tbl_h), _p("Symbol", st_tbl_h), _p("Filed Value", st_tbl_h), _p("Commercial Basis", st_tbl_h)],
-        [_p("Opportunity shadow multiplier", st_tbl), _p("S1_OPP_MULT", st_tbl), _p("1.65", st_tbl), _p("EUR k/MW-yr per (-Sigma_WP); 36 x 12 h = 432 active h", st_tbl)],
-        [_p("Actuarial jump-scale divisor", st_tbl), _p("S2_JUMP_DIVISOR", st_tbl), _p("17,800", st_tbl), _p("sigma_jump = sqrt(JV_ann / 17800) over 52,560 10-min ticks", st_tbl)],
-        [_p("Installed VPP fleet capacity", st_tbl), _p("S3_Q_VPP_MWH", st_tbl), _p("105.0 MWh", st_tbl), _p("R_vpp = 105.0 * beta_DR across 480 substations (2,400 units)", st_tbl)],
+        [_p("Opportunity shadow multiplier", st_tbl), _p("S1_OPP_MULT", st_tbl), _p("1.65", st_tbl), _p("EUR k/MW-yr per (-Sigma_WP); 35,040 15-min ticks (8,760 h)", st_tbl)],
+        [_p("Actuarial jump-scale divisor", st_tbl), _p("S2_JUMP_DIVISOR", st_tbl), _p("20,500", st_tbl), _p("sigma_jump = sqrt(JV_ann / 20500) over 52,560 10-min ticks", st_tbl)],
+        [_p("Installed VPP fleet capacity", st_tbl), _p("S3_Q_VPP_MWH", st_tbl), _p("105.0 MWh", st_tbl), _p("R_vpp = 105.0 * beta_DR across 48 substations (480 units, 4,800 events)", st_tbl)],
         [_p("BESS lockup congestion / Penalty", st_tbl), _p("kappa / P_pen / N_yr", st_tbl), _p("6.20 / 4.00 / 400", st_tbl), _p("EUR k/(MW^2-yr); EUR k/(MW-event); 400 windows/yr", st_tbl)],
-        [_p("Discrete FCR blocks / VPP tiers", st_tbl), _p("FCR / VPP / Opp", st_tbl), _p("20..80 MW / 10 MW / 155,245", st_tbl), _p("FCR_20MW..FCR_80MW; VPP [5,15)..[45,+inf); LOW/MID/HIGH", st_tbl)],
+        [_p("Discrete FCR blocks / VPP tiers", st_tbl), _p("FCR / VPP / Opp", st_tbl), _p("20..80 MW / 10 MW / 155,245", st_tbl), _p("FCR_20MW..FCR_80MW; VPP [0,15)..[45,+inf); LOW/MID/HIGH", st_tbl)],
     ]
-    tbl = Table(tbl_data, colWidths=[135, 92, 108, 185])
+    tbl = Table(tbl_data, colWidths=[132, 92, 108, 188])
 
     story = [
         _p("IBERRED GRID STORAGE AND BALANCING S.A. - SCHEDULE IR-BAL-2028", st_h1),
@@ -1069,37 +936,37 @@ def _write_schedule_pdf(target_dir: Path) -> Path:
         ),
         _p(
             f"<b>1.2 Conformation Precedence.</b> Raw station exports must be conformed before estimation: convert mixed "
-            f"power and energy flags to canonical MW, kW, kWh, and EUR/MWh; align mixed ISO-8601 and Spanish DD/MM/YYYY "
-            f"timestamps to UTC preserving Europe/Madrid autumn DST fold transitions; retain only the highest export batch "
-            f"revision and sequence per logical key; quarantine DIAGNOSTIC_TEST, SIM_LOOPBACK, RETRACTED, RETIRED, "
-            f"BENCH_CALIB, and SUPERSEDED_VOID packets; and prune SUBSTATION_SUMMARY / PORTFOLIO_ROLLUP headers to active "
-            f"DER_UNIT_LEAF units. Production staging script iberred_telemetry_conformation_etl.py (v2.4.0, seal "
+            f"power, energy, and price flags to canonical MW, kW, kWh, and EUR/MWh; align mixed ISO-8601 and Spanish "
+            f"DD/MM/YYYY timestamps to UTC preserving Europe/Madrid autumn DST fold transitions; retain only the highest "
+            f"export batch revision and sequence per logical key; quarantine DIAGNOSTIC_TEST, SIM_LOOPBACK, RETRACTED, "
+            f"RETIRED, BENCH_CALIB, and SUPERSEDED_VOID packets; and prune SUBSTATION_SUMMARY / PORTFOLIO_ROLLUP headers "
+            f"to active DER_UNIT_LEAF units. Production staging script iberred_telemetry_conformation_etl.py (v2.4.0, seal "
             f"{WATERMARK_SEAL}) implements these conformation rules; its legacy v2.4 staging views are baseline exports only."
         ),
         _p("2. Certified Structural Input Definitions (Calendar-2027 Conformed Feeds)", st_h2),
         _p(
-            "<b>2.1 Merchant Opportunity Cost Rate (c_opp).</b> Using conformed asynchronous wind-SCADA output W(t) (MW) "
-            "and MIBEL imbalance price P(t) (EUR/MWh) across the 36 active 12-hour high-wind sessions (432.0 operating "
-            "hours), define Sigma_WP (MW * EUR/MWh per operating hour) as the true continuous-time instantaneous quadratic "
-            "covariation rate between wind output and imbalance price, and beta_imb = (-Sigma_WP) / Sigma_WW as the "
-            "instantaneous wind-imbalance hedge ratio. The annualized opportunity shadow rate is "
-            "c_opp = 1.65 * (-Sigma_WP) (EUR k/MW-yr), classified with inclusive lower bounds as LOW (&lt; 155), "
-            "MID ([155, 245)), or HIGH (&gt;= 245)."
+            "<b>2.1 Merchant Opportunity Cost Rate (c_opp).</b> Using the conformed continuous 35,040-interval calendar-2027 "
+            "15-minute wind-SCADA output W(t) (MW) and MIBEL imbalance price P(t) (EUR/MWh) telemetry (8,760 hours, step "
+            "0.25 h), define Sigma_WP (MW * EUR/MWh per operating hour) as the true instantaneous continuous-time covariation "
+            "rate between wind output and imbalance price, and beta_imb = (-Sigma_WP) / Sigma_WW as the instantaneous "
+            "wind-imbalance hedge ratio. The annualized opportunity shadow rate is c_opp = 1.65 * (-Sigma_WP) (EUR k/MW-yr), "
+            "classified with inclusive lower bounds as LOW (&lt; 155), MID ([155, 245)), or HIGH (&gt;= 245)."
         ),
         _p(
             "<b>2.2 Contingency Jump Risk Scale (sigma_jump).</b> Using the conformed continuous 52,560-interval calendar-2027 "
             "10-minute REE Area Control Error series (8,760 hours), decompose total realized squared ACE variation into "
             "continuous wind-ramp diffusion variance (IV_ann, MW^2/yr) and discrete contingency-trip jump variance "
             "(JV_ann, MW^2/yr), reporting hourly rates JV_hr = JV_ann / 8,760 and IV_hr = IV_ann / 8,760. "
-            "The actuarial contingency risk scale is sigma_jump = sqrt(JV_ann / 17,800) (MW)."
+            "The actuarial contingency risk scale is sigma_jump = sqrt(JV_ann / 20,500) (MW)."
         ),
         _p(
-            "<b>2.3 Distributed VPP Firm Accreditation (R_vpp).</b> Across the 480 anonymized Meseta Norte substations "
-            "(2,400 active premises; customer UUIDs are stripped between DSO and OEM exports under GDPR rules), define "
-            "beta_DR (kW/kWh) as the true within-substation marginal peak-shaving response per kWh of installed premise "
-            "battery capacity, holding substation-specific baseline differences constant. Fleet firm accreditation across "
-            "the 105.0 MWh installed VPP portfolio is R_vpp = 105.0 * beta_DR (MW), mapped to discrete 10 MW inclusive "
-            "lower-bound tiers: VPP_10MW [5, 15), VPP_20MW [15, 25), VPP_30MW [25, 35), VPP_40MW [35, 45), VPP_50MW [45, +inf)."
+            "<b>2.3 Distributed VPP Firm Accreditation (R_vpp).</b> Across the 4,800 conformed calendar-2027 Meseta Norte "
+            "DSO substation peak-shaving activations (480 active DER batteries across 48 substations joined to the OEM "
+            "battery registry by unit_id), define beta_DR (kW/kWh) as the true structural marginal peak-shaving capability "
+            "per kWh of installed VPP battery capacity prior to local 2027 distribution-feeder thermal and loading curtailment. "
+            "Fleet firm accreditation across the 105.0 MWh installed VPP portfolio is R_vpp = 105.0 * beta_DR (MW), mapped "
+            "to discrete 10 MW inclusive lower-bound tiers: VPP_10MW [0, 15), VPP_20MW [15, 25), VPP_30MW [25, 35), "
+            "VPP_40MW [35, 45), VPP_50MW [45, +inf)."
         ),
         _p("3. Reserve-Dial Optimization Rule and Filing Package", st_h2),
         _p(
@@ -1147,7 +1014,7 @@ def _write_distractors(target_dir: Path, rng: np.random.Generator) -> List[Path]
             "pt_imbalance_price_eur_mwh", "pt_ace_avg_mw", "settlement_status",
         ])
         for h in range(1460):
-            ts = _fmt_iso_z(t0 + dt.timedelta(hours=h * 6), subsecond=False)
+            ts = _fmt_iso_z(t0 + dt.timedelta(hours=h * 6))
             w_err = rng.normal(0.0, 28.5)
             p_imb = 79.4 - 0.58 * w_err + rng.normal(0.0, 19.2)
             ace = rng.normal(0.0, 22.0)
@@ -1250,12 +1117,12 @@ def _write_metadata_json(out_root: Path, target_dir: Path, seed: int) -> Path:
         ("schedule_ir_bal_2028.pdf", "governing_document", f"{ORG} Commercial Risk Desk", "2028-03-11", "Internal Commercial Record"),
         ("iberred_reserve_schedule_2028.xlsx", "contract_schedule", f"{ORG} Commercial Structuring", "2028-03-11", "Internal Commercial Record"),
         ("iberred_telemetry_conformation_etl.py", "operational_pipeline", f"{ORG} Telemetry Architecture", "2028-03-10", "Internal Engineering Script"),
-        ("wind_scada_async_events_2027.jsonl", "telemetry_archive", "Meseta Norte Wind SCADA Gateway (ES_MESETA_NORTE)", "2028-02-14", "Internal Operational Archive"),
-        ("mibel_imbalance_price_ticks_2027.csv", "market_settlement", "MIBEL / REE ES_MIBEL Imbalance Settlement Feed", "2028-02-15", "Market Participant Licensed Data"),
+        ("wind_scada_15min_telemetry_2027.jsonl", "telemetry_archive", "Meseta Norte Wind SCADA Gateway (ES_MESETA_NORTE)", "2028-02-14", "Internal Operational Archive"),
+        ("mibel_imbalance_15min_settlement_2027.csv", "market_settlement", "MIBEL / REE ES_MIBEL 15-Min Imbalance Settlement Feed", "2028-02-15", "Market Participant Licensed Data"),
         ("ree_ace_10min_telemetry_2027.csv", "grid_telemetry", "REE Spain Peninsular Area Control Error Archive", "2028-02-16", "Open Grid Data (CC0-1.0)"),
-        ("dso_substation_dr_events_2027.csv", "telemetry_archive", "Meseta Norte DSO Anonymized Peak-Shaving Ledger", "2028-02-17", "GDPR-Anonymized Operational Archive"),
+        ("dso_substation_dr_events_2027.csv", "telemetry_archive", "Meseta Norte DSO Substation Peak-Shaving Activation Ledger", "2028-02-17", "Internal Operational Archive"),
         ("vpp_oem_battery_registry_2027.json", "asset_registry", "IberRed OEM VPP Battery Fleet Registry Export", "2028-02-18", "Internal Operational Archive"),
-        ("substation_asset_historian_2027.sqlite", "asset_historian", f"{ORG} Asset & Session Historian", "2028-03-10", "Internal Operational Archive"),
+        ("substation_asset_historian_2027.sqlite", "asset_historian", f"{ORG} Asset & Corridor Historian", "2028-03-10", "Internal Operational Archive"),
         ("iberia_fx_settlement_calendar_2027.csv", "calendar_reference", "Iberian Settlement Calendar & ECB FX Reference", "2028-02-11", "Public Reference Data (CC0-1.0)"),
         ("portugal_ren_imbalance_archive_2027.csv", "neighboring_zone_market", "REN Portugal PT_MIBEL Imbalance Extract", "2028-01-24", "Market Participant Licensed Data"),
         ("ebro_sister_bess_benchmark_2027.csv", "sister_station_benchmark", "Ebro Sur Sister Grid-Storage Daily Benchmark", "2028-01-27", "Internal Operational Benchmark"),
@@ -1276,7 +1143,7 @@ def _write_metadata_json(out_root: Path, target_dir: Path, seed: int) -> Path:
 
     meta = {
         "task_id": "ag_task14",
-        "version": "v7",
+        "version": "v8",
         "entity": ORG,
         "hub_code": HUB_CODE,
         "bidding_zone": "ES_MIBEL",
@@ -1294,9 +1161,9 @@ def _write_metadata_json(out_root: Path, target_dir: Path, seed: int) -> Path:
             "madrid_municipal_grid_tariff_2028.xlsx",
         ],
         "stated_inputs": [
-            "1.65", "36", "12", "12.0", "432", "432.0",
-            "52560", "52,560", "8760", "8,760", "17800", "17,800",
-            "105", "105.0", "480", "2400", "2,400",
+            "1.65", "0.25", "35040", "35,040",
+            "52560", "52,560", "8760", "8,760", "20500", "20,500",
+            "105", "105.0", "48", "480", "4800", "4,800",
             "6.20", "6.2", "4.00", "4.0", "400", "1600", "1,600",
             "20", "30", "40", "50", "60", "70", "80",
             "15", "25", "35", "45", "155", "245", "365", "1000", "1,000",
@@ -1326,12 +1193,11 @@ def build_pack(seed: int = core.SEED, out_root: str | Path = TASK_DIR) -> Dict[s
 
     world = core.generate_world(seed)
     rng = np.random.default_rng(seed + 9001)
-    sess_starts = _session_starts_utc(rng)
 
     _write_calendar_csv(target_dir, rng)
-    _write_historian_sqlite(target_dir, world, sess_starts, rng)
-    _write_wind_jsonl(target_dir, world, sess_starts, rng)
-    _write_mibel_price_csv(target_dir, world, sess_starts, rng)
+    _write_historian_sqlite(target_dir, rng)
+    _write_wind_15min_jsonl(target_dir, world, rng)
+    _write_mibel_15min_csv(target_dir, world, rng)
     _write_ree_ace_csv(target_dir, world, rng)
     _write_dso_dr_csv(target_dir, world, rng)
     _write_oem_registry_json(target_dir, world, rng)
@@ -1340,14 +1206,13 @@ def build_pack(seed: int = core.SEED, out_root: str | Path = TASK_DIR) -> Dict[s
     _write_schedule_pdf(target_dir)
     _write_distractors(target_dir, rng)
 
-    # Distinct per-file save timestamps inside the fiction calendar (strictly before as_of 2028-03-15)
     fallback_mtimes = {
         "portugal_ren_imbalance_archive_2027.csv": dt.datetime(2028, 1, 24, 9, 14, 12, tzinfo=UTC_TZ),
         "ebro_sister_bess_benchmark_2027.csv": dt.datetime(2028, 1, 27, 11, 28, 44, tzinfo=UTC_TZ),
         "pyrenees_hydro_snowpack_2027.csv": dt.datetime(2028, 1, 30, 15, 42, 18, tzinfo=UTC_TZ),
         "iberia_fx_settlement_calendar_2027.csv": dt.datetime(2028, 2, 11, 8, 35, 26, tzinfo=UTC_TZ),
-        "wind_scada_async_events_2027.jsonl": dt.datetime(2028, 2, 14, 10, 18, 52, tzinfo=UTC_TZ),
-        "mibel_imbalance_price_ticks_2027.csv": dt.datetime(2028, 2, 15, 13, 44, 16, tzinfo=UTC_TZ),
+        "wind_scada_15min_telemetry_2027.jsonl": dt.datetime(2028, 2, 14, 10, 18, 52, tzinfo=UTC_TZ),
+        "mibel_imbalance_15min_settlement_2027.csv": dt.datetime(2028, 2, 15, 13, 44, 16, tzinfo=UTC_TZ),
         "ree_ace_10min_telemetry_2027.csv": dt.datetime(2028, 2, 16, 16, 22, 34, tzinfo=UTC_TZ),
         "dso_substation_dr_events_2027.csv": dt.datetime(2028, 2, 17, 11, 51, 40, tzinfo=UTC_TZ),
         "vpp_oem_battery_registry_2027.json": dt.datetime(2028, 2, 18, 11, 15, 22, tzinfo=UTC_TZ),
@@ -1375,4 +1240,4 @@ def build_pack(seed: int = core.SEED, out_root: str | Path = TASK_DIR) -> Dict[s
 
 if __name__ == "__main__":
     info = build_pack()
-    print(f"Built ag_task14 v7 pack: {info['n_files']} files, target.zip={info['zip_bytes']:,} bytes")
+    print(f"Built ag_task14 v8 pack: {info['n_files']} files, target.zip={info['zip_bytes']:,} bytes")

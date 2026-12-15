@@ -2,7 +2,7 @@
   "rubric": "v6",
   "steps": {
     "1": {
-      "title": "Asynchronous telemetry covariation and merchant opportunity rate",
+      "title": "Continuous-time coupled wind-price diffusion and opportunity rate",
       "hard": true,
       "share": 25.0
     },
@@ -12,7 +12,7 @@
       "share": 25.0
     },
     "3": {
-      "title": "GDPR-anonymized DSO-to-VPP bipartite record-linkage yield",
+      "title": "Stochastic feeder-curtailed short-side VPP firm yield",
       "hard": true,
       "share": 25.0
     }
@@ -25,39 +25,39 @@
       "figure": "R1_conformed_totals",
       "depends": [],
       "golden": {
-        "wind_conformed": 45417,
-        "price_conformed": 39133,
+        "wind_conformed": 35040,
+        "price_conformed": 35040,
         "ace_conformed": 52560,
-        "dso_conformed": 2400,
-        "oem_conformed": 2400
+        "dso_conformed": 4800,
+        "oem_conformed": 480
       },
       "passes": {
         "quick": {
-          "wind_conformed": 50002,
-          "price_conformed": 43300,
-          "ace_conformed": 55457,
-          "dso_conformed": 2599,
-          "oem_conformed": 3089
+          "wind_conformed": 37532,
+          "price_conformed": 37556,
+          "ace_conformed": 55386,
+          "dso_conformed": 5185,
+          "oem_conformed": 609
         },
         "careful": {
-          "wind_conformed": 45417,
-          "price_conformed": 39133,
+          "wind_conformed": 35040,
+          "price_conformed": 35040,
           "ace_conformed": 52560,
-          "dso_conformed": 2400,
-          "oem_conformed": 2400
+          "dso_conformed": 4800,
+          "oem_conformed": 480
         },
         "thorough": {
-          "wind_conformed": 45417,
-          "price_conformed": 39133,
+          "wind_conformed": 35040,
+          "price_conformed": 35040,
           "ace_conformed": 52560,
-          "dso_conformed": 2400,
-          "oem_conformed": 2400
+          "dso_conformed": 4800,
+          "oem_conformed": 480
         }
       }
     },
     {
       "id": "R2",
-      "name": "Asynchronous covariation and c_opp",
+      "name": "Instantaneous coupled wind-price diffusion and c_opp",
       "graded_as": "Step 1",
       "step": "1",
       "figure": "R2_step1_bundle",
@@ -65,42 +65,42 @@
         "R1"
       ],
       "precedent": [
-        "L155"
+        "L161"
       ],
       "golden": {
-        "S1_Realized_Cov_WP": 113.556986,
-        "S1_Imbalance_Hedge_Ratio": 1.149551,
-        "S1_Opp_Cost_Rate": 187.369026
+        "S1_Inst_Cov_WP": 117.986792,
+        "S1_Imbalance_Hedge_Ratio": 1.18443,
+        "S1_Opp_Cost_Rate": 194.678207
       },
       "bands": {
-        "S1_Realized_Cov_WP": [
-          101.532811,
-          125.58116
+        "S1_Inst_Cov_WP": [
+          113.857254,
+          122.11633
         ],
         "S1_Imbalance_Hedge_Ratio": [
-          1.02836,
-          1.270743
+          1.142975,
+          1.225885
         ],
         "S1_Opp_Cost_Rate": [
-          167.529138,
-          207.208915
+          187.864469,
+          201.491944
         ]
       },
       "passes": {
         "quick": {
-          "S1_Realized_Cov_WP": 36.86526,
-          "S1_Imbalance_Hedge_Ratio": 0.37462,
-          "S1_Opp_Cost_Rate": 60.827679
+          "S1_Inst_Cov_WP": 81.947253,
+          "S1_Imbalance_Hedge_Ratio": 0.966764,
+          "S1_Opp_Cost_Rate": 135.212967
         },
         "careful": {
-          "S1_Realized_Cov_WP": 34.405303,
-          "S1_Imbalance_Hedge_Ratio": 0.74085,
-          "S1_Opp_Cost_Rate": 56.768751
+          "S1_Inst_Cov_WP": 53.804605,
+          "S1_Imbalance_Hedge_Ratio": 0.780479,
+          "S1_Opp_Cost_Rate": 88.777599
         },
         "thorough": {
-          "S1_Realized_Cov_WP": 113.556986,
-          "S1_Imbalance_Hedge_Ratio": 1.149551,
-          "S1_Opp_Cost_Rate": 187.369026
+          "S1_Inst_Cov_WP": 117.986792,
+          "S1_Imbalance_Hedge_Ratio": 1.18443,
+          "S1_Opp_Cost_Rate": 194.678207
         }
       }
     },
@@ -114,49 +114,48 @@
         "R1"
       ],
       "precedent": [
-        "L151",
-        "L157"
+        "L161"
       ],
       "golden": {
-        "S2_Jump_Var_Hr": 1721.169642,
-        "S2_Diff_Var_Hr": 2768.194037,
-        "S2_Jump_Risk_Scale_MW": 29.104081
+        "S2_Jump_Var_Hr": 2374.44689,
+        "S2_Diff_Var_Hr": 3181.624383,
+        "S2_Jump_Risk_Scale_MW": 31.853441
       },
       "bands": {
         "S2_Jump_Var_Hr": [
-          1527.187719,
-          1915.151564
+          2168.270304,
+          2580.623476
         ],
         "S2_Diff_Var_Hr": [
-          2555.658154,
-          2980.729919
+          2931.71584,
+          3431.532925
         ],
         "S2_Jump_Risk_Scale_MW": [
-          27.499404,
-          30.708758
+          30.493718,
+          33.213164
         ]
       },
       "passes": {
         "quick": {
-          "S2_Jump_Var_Hr": 2911.057326,
-          "S2_Diff_Var_Hr": 1563.463184,
-          "S2_Jump_Risk_Scale_MW": 37.850135
+          "S2_Jump_Var_Hr": 1930.778717,
+          "S2_Diff_Var_Hr": 3590.30699,
+          "S2_Jump_Risk_Scale_MW": 28.723766
         },
         "careful": {
-          "S2_Jump_Var_Hr": 518.774976,
-          "S2_Diff_Var_Hr": 3955.745534,
-          "S2_Jump_Risk_Scale_MW": 15.978336
+          "S2_Jump_Var_Hr": 310.994943,
+          "S2_Diff_Var_Hr": 5210.090764,
+          "S2_Jump_Risk_Scale_MW": 11.527942
         },
         "thorough": {
-          "S2_Jump_Var_Hr": 1721.169642,
-          "S2_Diff_Var_Hr": 2768.194037,
-          "S2_Jump_Risk_Scale_MW": 29.104081
+          "S2_Jump_Var_Hr": 2374.44689,
+          "S2_Diff_Var_Hr": 3181.624383,
+          "S2_Jump_Risk_Scale_MW": 31.853441
         }
       }
     },
     {
       "id": "R4",
-      "name": "Bipartite VPP yield and firm accreditation",
+      "name": "Short-side feeder-curtailed VPP yield and firm accreditation",
       "graded_as": "Step 3",
       "step": "3",
       "figure": "R4_step3_bundle",
@@ -164,42 +163,42 @@
         "R1"
       ],
       "precedent": [
-        "L155"
+        "L161"
       ],
       "golden": {
-        "S3_Beta_DR_kW_kWh": 0.298947,
-        "S3_Firm_VPP_MW": 31.389399,
-        "S3_Hungarian_Mismatch_Rate": 0.261562
+        "S3_Beta_DR_kW_kWh": 0.312973,
+        "S3_Firm_VPP_MW": 32.86214,
+        "S3_Feeder_Bind_Rate": 0.689152
       },
       "bands": {
         "S3_Beta_DR_kW_kWh": [
-          0.288484,
-          0.30941
+          0.302019,
+          0.323927
         ],
         "S3_Firm_VPP_MW": [
-          30.29077,
-          32.488028
+          31.711965,
+          34.012315
         ],
-        "S3_Hungarian_Mismatch_Rate": [
-          0.252407,
-          0.270717
+        "S3_Feeder_Bind_Rate": [
+          0.665032,
+          0.713273
         ]
       },
       "passes": {
         "quick": {
-          "S3_Beta_DR_kW_kWh": 0.157998,
-          "S3_Firm_VPP_MW": 16.58979,
-          "S3_Hungarian_Mismatch_Rate": 0.0
+          "S3_Beta_DR_kW_kWh": 0.087898,
+          "S3_Firm_VPP_MW": 9.229316,
+          "S3_Feeder_Bind_Rate": 0.0
         },
         "careful": {
-          "S3_Beta_DR_kW_kWh": 0.197807,
-          "S3_Firm_VPP_MW": 20.769743,
-          "S3_Hungarian_Mismatch_Rate": 0.0
+          "S3_Beta_DR_kW_kWh": 0.140637,
+          "S3_Firm_VPP_MW": 14.766851,
+          "S3_Feeder_Bind_Rate": 0.0
         },
         "thorough": {
-          "S3_Beta_DR_kW_kWh": 0.298947,
-          "S3_Firm_VPP_MW": 31.389399,
-          "S3_Hungarian_Mismatch_Rate": 0.261562
+          "S3_Beta_DR_kW_kWh": 0.312973,
+          "S3_Firm_VPP_MW": 32.86214,
+          "S3_Feeder_Bind_Rate": 0.689152
         }
       }
     },
@@ -214,20 +213,19 @@
         "R4"
       ],
       "precedent": [
-        "L155",
-        "L157"
+        "L161"
       ],
       "golden": "FCR_50MW|VPP_30MW|MID",
       "passes": {
-        "quick": "FCR_60MW|VPP_20MW|LOW",
-        "careful": "FCR_40MW|VPP_20MW|LOW",
+        "quick": "FCR_40MW|VPP_10MW|LOW",
+        "careful": "FCR_30MW|VPP_10MW|LOW",
         "thorough": "FCR_50MW|VPP_30MW|MID"
       }
     }
   ],
   "hints": [
     {
-      "sentence": "Conformed wind-deviation and imbalance-price streams arrive on independent asynchronous timestamps subject to Epps attenuation.",
+      "sentence": "Fifteen-minute wind-deviation and imbalance-price series are point-sampled from a coupled continuous-time diffusion with fast intraday reversion and price-responsive curtailment.",
       "rescues": []
     },
     {
@@ -235,77 +233,77 @@
       "rescues": []
     },
     {
-      "sentence": "Anonymized DSO meters and OEM batteries carry irreducible within-block permutation uncertainty alongside substation fixed effects.",
+      "sentence": "Metered substation peak shaving reflects the unobserved minimum of true VPP battery capability and stochastic local feeder thermal headroom.",
       "rescues": []
     }
   ],
   "routes": [
     {
-      "name": "Golden (HY + Smooth-SVJ EM + Exact Lahiri-Larsen FE)",
+      "name": "Golden (Coupled CT-OU Lyapunov + Smooth-SVJ EM + Maddala-Nelson MLE)",
       "answer": "FCR_50MW|VPP_30MW|MID",
       "golden": true
     },
     {
-      "name": "Legacy ETL v2.4 (30s ffill + static MAD + greedy 1-to-1)",
-      "answer": "FCR_60MW|VPP_20MW|LOW"
+      "name": "Legacy ETL v2.4 (15m diff + static 3*SD + pooled univariate OLS)",
+      "answer": "FCR_40MW|VPP_10MW|LOW"
     },
     {
-      "name": "Rigorous standard DE (30s linear + rolling 3-sigma Z + Hungarian 1-to-1)",
-      "answer": "FCR_40MW|VPP_20MW|LOW"
+      "name": "Rigorous standard DE (VAR(1) + 24-tick MAD 4-sigma + Poly2 p05)",
+      "answer": "FCR_30MW|VPP_10MW|LOW"
     },
     {
-      "name": "One-fact shortcut (15m bars + rolling MAD 3-sigma + confidence WLS)",
-      "answer": "FCR_50MW|VPP_20MW|LOW"
+      "name": "One-fact shortcut (Diagonal OU + Bipower Variation + Poly2 min)",
+      "answer": "FCR_30MW|VPP_20MW|LOW"
     }
   ],
   "forcing": {
     "kind": "set",
     "golden_family": [
       {
-        "name": "HY + Smooth-SVJ EM Posterior + Exact LL FE",
+        "name": "CT-OU Discrete Lyap + Smooth-SVJ Posterior + MN Normal MLE",
         "answer": "FCR_50MW|VPP_30MW|MID"
       },
       {
-        "name": "High-Pass MM75 + Smooth-SVJ RV-IV + Joint EM",
+        "name": "CT-OU Empirical-V Lyap + Smooth-SVJ RV-IV + MN Exact EM",
         "answer": "FCR_50MW|VPP_30MW|MID"
       },
       {
-        "name": "Refresh-Time RK + EWMA SVJ-EM + Stratified LL",
+        "name": "CT-OU Kronecker Inv + EWMA SVJ-EM + MN Student-t15",
         "answer": "FCR_50MW|VPP_30MW|MID"
       },
       {
-        "name": "Detrended 10s Multi-Lag + Stratified ECF + Chambers BC",
+        "name": "Direct CT-SDE MLE + Stratified ECF + MN Logistic",
         "answer": "FCR_50MW|VPP_30MW|MID"
       },
       {
-        "name": "75%-Subsampled HY + Stratified MAD SVJ + Feasible-GLS LL",
+        "name": "30-Min Subsampled CT-OU + Stratified MAD SVJ + MN BVN",
         "answer": "FCR_50MW|VPP_30MW|MID"
       },
       {
-        "name": "High-Pass MM60 + Stratified RMS SVJ + Seeded Gibbs LL",
+        "name": "Split-Half CT-OU + Stratified RMS SVJ + 4-Corridor Strat MN",
         "answer": "FCR_50MW|VPP_30MW|MID"
       }
     ],
     "shortcuts": [
       {
         "name": "Legacy ETL v2.4",
-        "answer": "FCR_60MW|VPP_20MW|LOW"
+        "answer": "FCR_40MW|VPP_10MW|LOW"
       },
       {
         "name": "Rigorous standard DE",
-        "answer": "FCR_40MW|VPP_20MW|LOW"
+        "answer": "FCR_30MW|VPP_10MW|LOW"
       },
       {
-        "name": "Step 1 dropped alone (30s linear)",
+        "name": "Step 1 dropped alone (VAR(1) Q15/dt)",
         "answer": "FCR_60MW|VPP_30MW|LOW"
       },
       {
-        "name": "Step 2 dropped alone (rolling 3-sigma Z)",
+        "name": "Step 2 dropped alone (24-tick MAD 4-sigma)",
         "answer": "FCR_30MW|VPP_30MW|MID"
       },
       {
-        "name": "Step 3 dropped alone (Hungarian 1-to-1)",
-        "answer": "FCR_50MW|VPP_20MW|MID"
+        "name": "Step 3 dropped alone (Poly2 p05)",
+        "answer": "FCR_50MW|VPP_10MW|MID"
       }
     ],
     "perturbations": [
@@ -318,19 +316,19 @@
         "answer": "FCR_50MW|VPP_30MW|MID"
       },
       {
-        "input": "sig_jump +5% (within valid family envelope)",
+        "input": "sig_jump +4% (within valid family envelope)",
         "answer": "FCR_50MW|VPP_30MW|MID"
       },
       {
-        "input": "sig_jump -5% (within valid family envelope)",
+        "input": "sig_jump -4% (within valid family envelope)",
         "answer": "FCR_50MW|VPP_30MW|MID"
       },
       {
-        "input": "R_vpp +5% (within valid family envelope)",
+        "input": "R_vpp +4% (within valid family envelope)",
         "answer": "FCR_50MW|VPP_30MW|MID"
       },
       {
-        "input": "R_vpp -5% (within valid family envelope)",
+        "input": "R_vpp -4% (within valid family envelope)",
         "answer": "FCR_50MW|VPP_30MW|MID"
       }
     ]
@@ -339,7 +337,7 @@
     "profile": "each",
     "golden_answer": "FCR_50MW|VPP_30MW|MID",
     "reflex_route": {
-      "answer": "FCR_40MW|VPP_20MW|LOW"
+      "answer": "FCR_30MW|VPP_10MW|LOW"
     },
     "pairs": [
       {
@@ -354,24 +352,24 @@
           "1",
           "3"
         ],
-        "answer": "FCR_50MW|VPP_20MW|LOW"
+        "answer": "FCR_50MW|VPP_10MW|LOW"
       },
       {
         "steps": [
           "2",
           "3"
         ],
-        "answer": "FCR_30MW|VPP_20MW|MID"
+        "answer": "FCR_20MW|VPP_10MW|MID"
       }
     ],
     "judgments": [
       {
         "id": "J1",
-        "name": "Asynchronous continuous-time covariation (Hayashi-Yoshida / Malliavin-Mancino)",
+        "name": "Coupled continuous-time bivariate OU embedding (Matrix-Log + Lyapunov / Kronecker / CT-SDE MLE)",
         "kind": "stump",
         "step": "1",
         "precedent": [
-          "L155"
+          "L161"
         ],
         "dropped": {
           "answer": "FCR_60MW|VPP_30MW|LOW",
@@ -381,7 +379,7 @@
           ]
         },
         "alone": {
-          "answer": "FCR_30MW|VPP_20MW|MID",
+          "answer": "FCR_20MW|VPP_10MW|MID",
           "results_rescued": [
             "R2"
           ]
@@ -393,8 +391,7 @@
         "kind": "stump",
         "step": "2",
         "precedent": [
-          "L151",
-          "L157"
+          "L161"
         ],
         "dropped": {
           "answer": "FCR_30MW|VPP_30MW|MID",
@@ -404,7 +401,7 @@
           ]
         },
         "alone": {
-          "answer": "FCR_50MW|VPP_20MW|LOW",
+          "answer": "FCR_50MW|VPP_10MW|LOW",
           "results_rescued": [
             "R3"
           ]
@@ -412,14 +409,14 @@
       },
       {
         "id": "J3",
-        "name": "GDPR bipartite-permutation Lahiri-Larsen / Joint EM within-FE",
+        "name": "Maddala-Nelson two-sided stochastic short-side disequilibrium MLE",
         "kind": "stump",
         "step": "3",
         "precedent": [
-          "L155"
+          "L161"
         ],
         "dropped": {
-          "answer": "FCR_50MW|VPP_20MW|MID",
+          "answer": "FCR_50MW|VPP_10MW|MID",
           "results_moved": [
             "R4",
             "R5"
@@ -434,11 +431,11 @@
       },
       {
         "id": "J4",
-        "name": "Multi-format Layer-1 watermark conformation and distractor exclusion",
+        "name": "Multi-format telemetry watermark conformation and distractor exclusion",
         "kind": "reflex",
         "precedent": [
-          "R209",
-          "R211"
+          "R233",
+          "R234"
         ]
       }
     ]

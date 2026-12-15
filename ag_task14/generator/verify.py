@@ -1,44 +1,46 @@
 #!/usr/bin/env python3
 """
-ag_task14 v7 -- Zero-Shared-Import Independent Bundle Verifier
+ag_task14 v8 -- Zero-Shared-Import Independent Bundle Verifier
 Opens ag_task14/target.zip from scratch, executes the archive's own ETL into a temporary
-staging directory, independently recomputes Step 1 (Hayashi-Yoshida), Step 2 (Smooth Gaussian-Kernel
-Joint SVJ-EM Posterior), Step 3 (Exact Bipartite-Permutation Lahiri-Larsen Within-FE with
-unsupervised EM linkage noise), and Schedule Sec. 3.1 reserve-dial C(R) without importing any
-generator module, and asserts exact parity with generator/figures.json and golden deliverables.
+staging directory, independently recomputes Step 1 (Coupled Continuous-Time Bivariate OU
+Matrix-Log + Discrete Lyapunov), Step 2 (Smooth Gaussian-Kernel Joint SVJ-EM Posterior with
+divisor 20,500), Step 3 (Exact Maddala-Nelson Normal Short-Side MLE), and Schedule Sec. 3.1
+reserve-dial C(R) without importing any generator module, and asserts exact parity with
+generator/figures.json and golden deliverables.
 """
 
 from __future__ import annotations
 
 import csv
-import itertools
 import json
 import math
-import os
 import subprocess
 import sys
 import tempfile
 import zipfile
 from pathlib import Path
-from typing import Dict, List, Tuple
+from typing import Dict, Tuple
 
 import numpy as np
-from scipy import ndimage, optimize
+from scipy import linalg, ndimage, optimize, stats
 
 GEN_DIR = Path(__file__).resolve().parent
 TASK_DIR = GEN_DIR.parent
 
 
-def _indep_hy_cov(tw: np.ndarray, W: np.ndarray, tp: np.ndarray, P: np.ndarray) -> Tuple[float, float]:
-    dw = np.diff(W)
-    dp = np.diff(P)
-    j0 = np.searchsorted(tp[1:], tw[:-1], side="right")
-    j1 = np.searchsorted(tp[:-1], tw[1:], side="left")
-    cs = np.concatenate([[0.0], np.cumsum(dp)])
-    ok = j1 > j0
-    cov = float(np.sum(dw[ok] * (cs[j1[ok]] - cs[j0[ok]])))
-    vw = float(np.sum(dw * dw))
-    return cov, vw
+def _indep_ct_ou_lyap(W: np.ndarray, P: np.ndarray, dt_hr: float = 0.25) -> Tuple[float, float]:
+    Y = np.column_stack([W, P])
+    X0, X1 = Y[:-1], Y[1:]
+    Xd = np.column_stack([np.ones(len(X0)), X0])
+    B = np.linalg.lstsq(Xd, X1, rcond=None)[0]
+    Phi = B[1:].T
+    res = X1 - Xd @ B
+    Q = (res.T @ res) / len(res)
+    A_hat = linalg.logm(Phi).real / dt_hr
+    V_hat = linalg.solve_discrete_lyapunov(Phi, Q)
+    Sig_hat = -(A_hat @ V_hat + V_hat @ A_hat.T)
+    Sig_hat = 0.5 * (Sig_hat + Sig_hat.T)
+    return float(Sig_hat[0, 1]), float(Sig_hat[0, 0])
 
 
 def _indep_svj_em(r: np.ndarray) -> Tuple[float, float]:
@@ -88,51 +90,28 @@ def _indep_svj_em(r: np.ndarray) -> Tuple[float, float]:
     return jv_post, iv_smooth
 
 
-def _indep_bipartite_ll(blocks: List[dict]) -> Tuple[float, float]:
-    perms_map = {m: np.array(list(itertools.permutations(range(m))), dtype=int) for m in (4, 5, 6)}
-    dsq_list = [(b["Kd"][:, None, :] - b["Ko"][None, :, :]) ** 2 for b in blocks]
-    sig2 = np.maximum(np.mean(np.vstack([np.var(b["Ko"], axis=0) for b in blocks]), axis=0), 1.0)
-    n_tot = sum(b["m"] for b in blocks)
+def _indep_mn_mle(Y: np.ndarray, X: np.ndarray, Z: np.ndarray, W1: np.ndarray, W2: np.ndarray) -> Tuple[float, float]:
+    def nll(p: np.ndarray) -> float:
+        aS, bX, bZ, lsS, aD, g1, g2, lsD = p
+        sS, sD = math.exp(lsS), math.exp(lsD)
+        zS = (Y - (aS + bX * X + bZ * Z)) / sS
+        zD = (Y - (aD + g1 * W1 + g2 * W2)) / sD
+        lt1 = stats.norm.logpdf(zS) - lsS + stats.norm.logsf(zD)
+        lt2 = stats.norm.logpdf(zD) - lsD + stats.norm.logsf(zS)
+        m = np.maximum(lt1, lt2)
+        val = float(-np.sum(m + np.log(np.exp(lt1 - m) + np.exp(lt2 - m))))
+        return val if math.isfinite(val) else 1e12
 
-    def _post(dsq: np.ndarray, s2: np.ndarray, m: int) -> np.ndarray:
-        perms = perms_map[m]
-        C = -0.5 * np.sum(dsq / s2[None, None, :], axis=2)
-        lw = np.sum(C[np.arange(m)[None, :], perms], axis=1)
-        lw -= np.max(lw)
-        w = np.exp(lw)
-        w /= np.sum(w)
-        P = np.zeros((m, m), dtype=float)
-        for i in range(m):
-            np.add.at(P[i], perms[:, i], w)
-        return P
-
-    for _ in range(80):
-        acc = np.zeros(3, dtype=float)
-        for b, dsq in zip(blocks, dsq_list):
-            P = _post(dsq, sig2, b["m"])
-            acc += np.sum(P[:, :, None] * dsq, axis=(0, 1))
-        s2_new = np.maximum(acc / n_tot, 0.05)
-        if float(np.max(np.abs(s2_new - sig2) / np.maximum(sig2, 0.1))) < 1e-5:
-            sig2 = s2_new
-            break
-        sig2 = s2_new
-
-    num, den = 0.0, 0.0
-    p_max_all = []
-    for b, dsq in zip(blocks, dsq_list):
-        m = b["m"]
-        P = _post(dsq, sig2, m)
-        xt = P @ b["Xo"]
-        xd = xt - np.mean(xt)
-        yd = b["Yd"] - np.mean(b["Yd"])
-        num += float(xd @ yd)
-        den += float(xd @ xd)
-        D_mat = np.sum(dsq / sig2[None, None, :], axis=2)
-        ri, ci = optimize.linear_sum_assignment(D_mat)
-        p_max_all.append(P[ri, ci])
-    beta_dr = num / den
-    hung_mm = float(1.0 - np.mean(np.concatenate(p_max_all)))
-    return beta_dr, hung_mm
+    p0 = np.array([15.0, 0.25, 10.0, math.log(4.5), 52.0, -10.0, -0.15, math.log(4.8)], dtype=float)
+    res = optimize.minimize(nll, p0, method="BFGS", options={"gtol": 1e-6})
+    aS, bX, bZ, lsS, aD, g1, g2, lsD = res.x
+    sS, sD = math.exp(lsS), math.exp(lsD)
+    zS = (Y - (aS + bX * X + bZ * Z)) / sS
+    zD = (Y - (aD + g1 * W1 + g2 * W2)) / sD
+    lt1 = stats.norm.logpdf(zS) - lsS + stats.norm.logsf(zD)
+    lt2 = stats.norm.logpdf(zD) - lsD + stats.norm.logsf(zS)
+    p_bind = float(np.mean(1.0 / (1.0 + np.exp(np.clip(lt1 - lt2, -40.0, 40.0)))))
+    return float(bX), p_bind
 
 
 def verify_bundle(task_dir: str | Path = TASK_DIR) -> int:
@@ -155,59 +134,44 @@ def verify_bundle(task_dir: str | Path = TASK_DIR) -> int:
         )
 
         # Step 1 independent recomputation
-        w_s: Dict[int, List[Tuple[float, float]]] = {}
-        p_s: Dict[int, List[Tuple[float, float]]] = {}
-        with (stg_dir / "conformed_wind_scada_events.csv").open("r", encoding="utf-8", newline="") as fh:
+        with (stg_dir / "conformed_wind_scada_15min.csv").open("r", encoding="utf-8", newline="") as fh:
+            w_rows = sorted(csv.DictReader(fh), key=lambda r: int(r["epoch_sec"]))
+        p_map: Dict[str, float] = {}
+        with (stg_dir / "conformed_mibel_price_15min.csv").open("r", encoding="utf-8", newline="") as fh:
             for r in csv.DictReader(fh):
-                w_s.setdefault(int(r["session_id"]), []).append((float(r["t_rel_hr"]), float(r["wind_mw"])))
-        with (stg_dir / "conformed_mibel_price_ticks.csv").open("r", encoding="utf-8", newline="") as fh:
-            for r in csv.DictReader(fh):
-                p_s.setdefault(int(r["session_id"]), []).append((float(r["t_rel_hr"]), float(r["price_eur_mwh"])))
-        hy_c, hy_vw = 0.0, 0.0
-        for sid in sorted(w_s):
-            ws = sorted(w_s[sid], key=lambda x: x[0])
-            ps = sorted(p_s[sid], key=lambda x: x[0])
-            c, vw = _indep_hy_cov(
-                np.array([x[0] for x in ws]), np.array([x[1] for x in ws]),
-                np.array([x[0] for x in ps]), np.array([x[1] for x in ps]),
-            )
-            hy_c += c
-            hy_vw += vw
-        cov_wp = hy_c / 432.0
-        var_w = hy_vw / 432.0
+                p_map[r["interval_utc"]] = float(r["price_eur_mwh"])
+        assert len(w_rows) == 35040 and len(p_map) == 35040
+        W_15m = np.array([float(r["wind_mw"]) for r in w_rows], dtype=float)
+        P_15m = np.array([p_map[r["interval_utc"]] for r in w_rows], dtype=float)
+        cov_wp, var_w = _indep_ct_ou_lyap(W_15m, P_15m, dt_hr=0.25)
         c_opp = 1.65 * (-cov_wp)
         beta_imb = (-cov_wp) / var_w
 
         # Step 2 independent recomputation
         with (stg_dir / "conformed_ree_ace_10min.csv").open("r", encoding="utf-8", newline="") as fh:
-            r_ace = np.array([float(r["ace_delta_mw"]) for r in csv.DictReader(fh)], dtype=float)
+            ace_rows = sorted(csv.DictReader(fh), key=lambda r: int(r["epoch_sec"]))
+        r_ace = np.array([float(r["ace_delta_mw"]) for r in ace_rows], dtype=float)
         assert len(r_ace) == 52560
         jv_ann, iv_ann = _indep_svj_em(r_ace)
         jv_hr = jv_ann / 8760.0
         iv_hr = iv_ann / 8760.0
-        sig_jump = math.sqrt(jv_ann / 17800.0)
+        sig_jump = math.sqrt(jv_ann / 20500.0)
 
         # Step 3 independent recomputation
-        d_b: Dict[int, List[dict]] = {}
-        o_b: Dict[int, List[dict]] = {}
-        with (stg_dir / "conformed_dso_dr_events.csv").open("r", encoding="utf-8", newline="") as fh:
-            for r in csv.DictReader(fh):
-                d_b.setdefault(int(r["block_id"]), []).append(r)
+        oem_map: Dict[str, float] = {}
         with (stg_dir / "conformed_vpp_oem_registry.csv").open("r", encoding="utf-8", newline="") as fh:
             for r in csv.DictReader(fh):
-                o_b.setdefault(int(r["block_id"]), []).append(r)
-        blocks = []
-        for bid in sorted(d_b):
-            ds = sorted(d_b[bid], key=lambda x: x["dso_anon_token"])
-            os_ = sorted(o_b[bid], key=lambda x: x["oem_unit_token"])
-            blocks.append({
-                "m": len(ds),
-                "Yd": np.array([float(x["peak_shave_kw"]) for x in ds]),
-                "Xo": np.array([float(x["battery_kwh"]) for x in os_]),
-                "Kd": np.array([[float(x["dso_annual_billed_mwh"]), float(x["dso_winter_peak_kw"]), float(x["dso_summer_base_kw"])] for x in ds]),
-                "Ko": np.array([[float(x["oem_annual_billed_mwh"]), float(x["oem_winter_peak_kw"]), float(x["oem_summer_base_kw"])] for x in os_]),
-            })
-        beta_dr, hung_mm = _indep_bipartite_ll(blocks)
+                oem_map[r["unit_id"]] = float(r["battery_kwh"])
+        assert len(oem_map) == 480
+        with (stg_dir / "conformed_dso_dr_events.csv").open("r", encoding="utf-8", newline="") as fh:
+            d_rows = sorted(csv.DictReader(fh), key=lambda r: r["event_id"])
+        assert len(d_rows) == 4800
+        X = np.array([oem_map[r["unit_id"]] for r in d_rows], dtype=float)
+        Z = np.array([float(r["pre_event_soc_frac"]) for r in d_rows], dtype=float)
+        W1 = np.array([float(r["feeder_load_ratio"]) for r in d_rows], dtype=float)
+        W2 = np.array([float(r["transformer_temp_c"]) for r in d_rows], dtype=float)
+        Y = np.array([float(r["peak_shave_kw"]) for r in d_rows], dtype=float)
+        beta_dr, bind_rate = _indep_mn_mle(Y, X, Z, W1, W2)
         r_vpp = 105.0 * beta_dr
 
         # Sec. 3.1 reserve cost curve
@@ -217,25 +181,26 @@ def verify_bundle(task_dir: str | Path = TASK_DIR) -> int:
 
         costs = {r_mw: cost(float(r_mw)) for r_mw in (20, 30, 40, 50, 60, 70, 80)}
         best_r = min(costs, key=lambda r_mw: (costs[r_mw], r_mw))
-        vpp_tier = f"VPP_{int(10 * round(r_vpp / 10.0))}MW"
+        vpp_tier_mw = 10 if r_vpp < 15.0 else (20 if r_vpp < 25.0 else (30 if r_vpp < 35.0 else (40 if r_vpp < 45.0 else 50)))
+        vpp_tier = f"VPP_{vpp_tier_mw}MW"
         opp_band = "LOW" if c_opp < 155.0 else ("HIGH" if c_opp >= 245.0 else "MID")
         call = f"FCR_{best_r}MW|{vpp_tier}|{opp_band}"
 
         # Assert exact parity with generator/figures.json
-        assert abs(abs(cov_wp) - figs["step1"]["abs_cov_wp"]) < 1e-5
-        assert abs(beta_imb - figs["step1"]["beta_imb"]) < 1e-5
-        assert abs(c_opp - figs["step1"]["c_opp_eur_k_mw_yr"]) < 1e-4
+        assert abs(abs(cov_wp) - figs["step1"]["abs_cov_wp"]) < 1e-4
+        assert abs(beta_imb - figs["step1"]["beta_imb"]) < 1e-4
+        assert abs(c_opp - figs["step1"]["c_opp_eur_k_mw_yr"]) < 1e-3
         assert abs(jv_hr - figs["step2"]["jv_hr"]) < 1e-4
         assert abs(iv_hr - figs["step2"]["iv_hr"]) < 1e-4
         assert abs(sig_jump - figs["step2"]["sig_jump_mw"]) < 1e-5
-        assert abs(beta_dr - figs["step3"]["beta_dr_kw_per_kwh"]) < 1e-6
-        assert abs(r_vpp - figs["step3"]["r_vpp_mw"]) < 1e-5
-        assert abs(hung_mm - figs["step3"]["hung_mismatch_rate"]) < 1e-6
+        assert abs(beta_dr - figs["step3"]["beta_dr_kw_per_kwh"]) < 1e-5
+        assert abs(r_vpp - figs["step3"]["r_vpp_mw"]) < 1e-4
+        assert abs(bind_rate - figs["step3"]["feeder_bind_rate"]) < 1e-4
         assert abs(costs[best_r] - figs["decision"]["min_annual_cost_eur_m"]) < 1e-5
         assert call == figs["decision"]["call"] == "FCR_50MW|VPP_30MW|MID"
 
     print(
-        f"PASS  ag_task14 v7 independent verify: {call} | c_opp={c_opp:.4f} | "
+        f"PASS  ag_task14 v8 independent verify: {call} | c_opp={c_opp:.4f} | "
         f"sig_jump={sig_jump:.4f} MW | R_vpp={r_vpp:.4f} MW | C(50)={costs[best_r]:.6f} EUR M/yr"
     )
     return 0

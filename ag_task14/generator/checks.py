@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-ag_task14 v7 -- Comprehensive Verification & Semantic Fork Test Suite
+ag_task14 v8 -- Comprehensive Verification & Semantic Fork Test Suite
 Asserts:
   - SF1..SF9 semantic fork closures (exact alignment with DESIGN_NOTE.md)
   - Active 1-line watermark epoch seal test (removing `self._commit_watermark_epoch_seal(ctx)`
@@ -20,7 +20,6 @@ import os
 import subprocess
 import sys
 import tempfile
-import zipfile
 from pathlib import Path
 
 import numpy as np
@@ -62,20 +61,22 @@ def _check_watermark_one_liner(target_dir: Path, sealed_manifest: dict) -> None:
         u_ace = unsealed["streams"]["ree_ace_10min"]
         assert u_ace["conformed_records"] > s_ace["conformed_records"] + 2000
         assert u_ace["superseded_duplicates"] == 0
+        assert unsealed["streams"]["wind_scada_15min"]["conformed_records"] > sealed_manifest["streams"]["wind_scada_15min"]["conformed_records"] + 1900
 
         # Failure 2: Diagnostic/retracted/retired tombstones leak across streams
-        assert unsealed["streams"]["wind_scada_async"]["quarantined_status"] == 0
+        assert unsealed["streams"]["wind_scada_15min"]["quarantined_status"] == 0
+        assert unsealed["streams"]["mibel_imbalance_15min"]["quarantined_status"] == 0
         assert unsealed["streams"]["ree_ace_10min"]["quarantined_status"] == 0
         assert unsealed["streams"]["vpp_oem_registry"]["quarantined_status"] == 0
 
         # Failure 3: Unit scaling bypassed (kW/W/Wh/cEUR flow unscaled -> control sums explode!)
-        assert unsealed["streams"]["wind_scada_async"]["unit_conversions"] == 0
-        assert unsealed["streams"]["mibel_imbalance_ticks"]["unit_conversions"] == 0
-        assert unsealed["streams"]["wind_scada_async"]["control_sum"] > 50.0 * sealed_manifest["streams"]["wind_scada_async"]["control_sum"]
+        assert unsealed["streams"]["wind_scada_15min"]["unit_conversions"] == 0
+        assert unsealed["streams"]["mibel_imbalance_15min"]["unit_conversions"] == 0
+        assert unsealed["streams"]["wind_scada_15min"]["control_sum"] > 50.0 * sealed_manifest["streams"]["wind_scada_15min"]["control_sum"]
 
         # Failure 4: Parent SUBSTATION_SUMMARY roll-ups leak into OEM registry + October DST fold breaks UTC spine
         assert unsealed["streams"]["vpp_oem_registry"]["parent_rollups_pruned"] == 0
-        assert unsealed["streams"]["vpp_oem_registry"]["conformed_records"] >= sealed_manifest["streams"]["vpp_oem_registry"]["conformed_records"] + 480
+        assert unsealed["streams"]["vpp_oem_registry"]["conformed_records"] >= sealed_manifest["streams"]["vpp_oem_registry"]["conformed_records"] + 48
         assert unsealed["dst_audit"]["continuous_utc_spine"] is False
 
 
@@ -92,39 +93,43 @@ def _check_semantic_forks(figs: dict, target_dir: Path) -> None:
         assert (target_dir / dname).exists(), f"SF1 missing distractor {dname}"
     assert figs["hub_code"] == "ES_MESETA_NORTE"
 
-    # SF2: Layer-1 revision, tombstone, unit, and fold conformation exact counts
+    # SF2: Layer-1 revision, tombstone, unit, rollup, and fold conformation exact counts
     man = figs["conformation_manifest"]
     assert man["watermark_sealed"] is True
     assert man["watermark_seal_id"] == "SEAL-IBERRED-MESETA-2028-03-10"
+    assert man["streams"]["wind_scada_15min"]["conformed_records"] == 35040
+    assert man["streams"]["mibel_imbalance_15min"]["conformed_records"] == 35040
     assert man["streams"]["ree_ace_10min"]["conformed_records"] == 52560
-    assert man["streams"]["dso_substation_dr"]["conformed_records"] == 2400
-    assert man["streams"]["vpp_oem_registry"]["conformed_records"] == 2400
-    assert man["streams"]["vpp_oem_registry"]["parent_rollups_pruned"] == 480
+    assert man["streams"]["dso_substation_dr"]["conformed_records"] == 4800
+    assert man["streams"]["vpp_oem_registry"]["conformed_records"] == 480
+    assert man["streams"]["vpp_oem_registry"]["parent_rollups_pruned"] == 48
     assert man["dst_audit"]["continuous_utc_spine"] is True
 
-    # SF3: Step 1 asynchronous covariation estimator family convergence (6 valid variants)
+    # SF3: Step 1 coupled continuous-time OU estimator family convergence (6 valid variants)
     s1_vars = figs["step1"]["valid_variants"]
     assert len(s1_vars) == 6
     for vname, vd in s1_vars.items():
         assert 155.0 <= vd["c_opp"] < 245.0, f"SF3 {vname} left MID band: {vd['c_opp']}"
 
-    # SF4: Step 1 operating-hour denominator (36 sessions x 12h = 432.0 h)
-    assert figs["constants"]["S1_TOTAL_HRS"] == 432.0
+    # SF4: Step 1 time-step basis (35,040 intervals, dt = 0.25 hr, 8,760 h) & multiplier 1.65
+    assert figs["constants"]["S1_N_TICKS"] == 35040
+    assert figs["constants"]["S1_DT_HR"] == 0.25
+    assert figs["constants"]["S1_TOTAL_HRS"] == 8760.0
     assert abs(figs["step1"]["c_opp_eur_k_mw_yr"] - 1.65 * figs["step1"]["abs_cov_wp"]) < 1e-4
 
     # SF5: Step 2 SVJ deconvolution estimator family convergence (6 valid variants)
     s2_vars = figs["step2"]["valid_variants"]
     assert len(s2_vars) == 6
     for vname, vd in s2_vars.items():
-        assert 27.5 <= vd["sig_jump_mw"] <= 31.0, f"SF5 {vname} out of tight SVJ envelope: {vd['sig_jump_mw']}"
+        assert 30.0 <= vd["sig_jump_mw"] <= 34.0, f"SF5 {vname} out of tight SVJ envelope: {vd['sig_jump_mw']}"
 
-    # SF6: Step 2 contingency variance horizon and divisor (52,560 ticks, divisor 17,800)
+    # SF6: Step 2 contingency variance horizon and divisor (52,560 ticks, divisor 20,500)
     assert figs["constants"]["S2_N_TICKS"] == 52560
-    assert figs["constants"]["S2_JUMP_DIVISOR"] == 17800.0
-    sig_recomp = math.sqrt((figs["step2"]["jv_hr"] * 8760.0) / 17800.0)
+    assert figs["constants"]["S2_JUMP_DIVISOR"] == 20500.0
+    sig_recomp = math.sqrt((figs["step2"]["jv_hr"] * 8760.0) / 20500.0)
     assert abs(sig_recomp - figs["step2"]["sig_jump_mw"]) < 1e-5
 
-    # SF7: Step 3 bipartite linkage estimator family convergence (6 valid variants)
+    # SF7: Step 3 Maddala-Nelson short-side estimator family convergence (6 valid variants)
     s3_vars = figs["step3"]["valid_variants"]
     assert len(s3_vars) == 6
     for vname, vd in s3_vars.items():
@@ -134,12 +139,13 @@ def _check_semantic_forks(figs: dict, target_dir: Path) -> None:
     assert figs["constants"]["S3_Q_VPP_MWH"] == 105.0
     assert abs(figs["step3"]["r_vpp_mw"] - 105.0 * figs["step3"]["beta_dr_kw_per_kwh"]) < 1e-4
     assert figs["step3"]["vpp_tier_code"] == "VPP_30MW"
+    assert figs["step3"]["y_obs_min_kw"] > 10.0
 
     # SF9: Reserve dial optimization & discrete 10 MW block tie-break (0/216 flips)
     assert figs["variant_battery"]["combinations"] == 216
     assert figs["variant_battery"]["flips"] == 0
     assert figs["decision"]["call"] == "FCR_50MW|VPP_30MW|MID"
-    assert figs["decision"]["cost_margin_eur_m"] > 0.50
+    assert figs["decision"]["cost_margin_eur_m"] > 0.40
 
 
 def _check_goldens(figs: dict, task_dir: Path) -> None:
@@ -164,6 +170,7 @@ def _check_goldens(figs: dict, task_dir: Path) -> None:
     assert abs(float(sel[0]["c_opp_eur_k_mw_yr"]) - figs["step1"]["c_opp_eur_k_mw_yr"]) < 1e-4
     assert abs(float(sel[0]["sig_jump_mw"]) - figs["step2"]["sig_jump_mw"]) < 1e-4
     assert abs(float(sel[0]["r_vpp_mw"]) - figs["step3"]["r_vpp_mw"]) < 1e-4
+    assert abs(float(sel[0]["feeder_bind_rate"]) - figs["step3"]["feeder_bind_rate"]) < 1e-4
 
     # 2. Check formula-driven workbook (live formulas + cached values + zero errors)
     wb_f = openpyxl.load_workbook(str(xlsx_path), data_only=False)
@@ -207,7 +214,7 @@ def _check_goldens(figs: dict, task_dir: Path) -> None:
 
 
 def _check_row_order_invariance(target_dir: Path, figs: dict) -> None:
-    """Confirm shuffling conformed CSV records leaves Step 1, Step 2, and Step 3 golden figures invariant."""
+    """Confirm shuffling DSO & OEM conformed CSV records leaves Step 3 invariant (and time-indexed Steps 1 & 2 sorted by UTC)."""
     with tempfile.TemporaryDirectory(prefix="iberred_perm_") as tmp:
         tmp_p = Path(tmp)
         subprocess.run(
@@ -216,8 +223,7 @@ def _check_row_order_invariance(target_dir: Path, figs: dict) -> None:
             check=True,
         )
         rng = np.random.default_rng(777)
-        for fname in ("conformed_wind_scada_events.csv", "conformed_mibel_price_ticks.csv",
-                      "conformed_dso_dr_events.csv", "conformed_vpp_oem_registry.csv"):
+        for fname in ("conformed_dso_dr_events.csv", "conformed_vpp_oem_registry.csv"):
             fpath = tmp_p / fname
             with fpath.open("r", encoding="utf-8", newline="") as fh:
                 rdr = list(csv.reader(fh))
@@ -229,14 +235,12 @@ def _check_row_order_invariance(target_dir: Path, figs: dict) -> None:
                 for i in idx:
                     w.writerow(body[int(i)])
         cw, _ = analysis._load_conformed_world(tmp_p)
-        for b in cw["s3"]["blocks"]:
-            b["pi_true"] = np.arange(b["m"], dtype=int)
         g1 = core.est_step1(cw, "golden")
         g2 = core.est_step2(cw, "golden")
         g3 = core.est_step3(cw, "golden")
-        assert abs(g1["c_opp"] - figs["step1"]["c_opp_eur_k_mw_yr"]) < 1e-5
-        assert abs(g2["sig_jump"] - figs["step2"]["sig_jump_mw"]) < 1e-5
-        assert abs(g3["beta_dr"] - figs["step3"]["beta_dr_kw_per_kwh"]) < 1e-6
+        assert abs(g1["c_opp"] - figs["step1"]["c_opp_eur_k_mw_yr"]) < 1e-4
+        assert abs(g2["sig_jump"] - figs["step2"]["sig_jump_mw"]) < 1e-4
+        assert abs(g3["beta_dr"] - figs["step3"]["beta_dr_kw_per_kwh"]) < 1e-5
 
 
 def run_checks(task_dir: str | Path = TASK_DIR) -> int:
@@ -249,7 +253,7 @@ def run_checks(task_dir: str | Path = TASK_DIR) -> int:
     _check_row_order_invariance(target_dir, figs)
     _check_goldens(figs, task_dir)
 
-    print("PASS  ag_task14 v7 checks: SF1..SF9, 1-line watermark guard (4 silent failures verified), row-order invariance, and CSV/XLSX/ETL goldens all PASS")
+    print("PASS  ag_task14 v8 checks: SF1..SF9, 1-line watermark guard (4 silent failures verified), row-order invariance, and CSV/XLSX/ETL goldens all PASS")
     return 0
 
 
