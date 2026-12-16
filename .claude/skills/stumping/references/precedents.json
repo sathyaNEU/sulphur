@@ -3557,6 +3557,30 @@
       "move": "first platform victory for virgin two-sided stochastic short-side disequilibrium (maddala_nelson_short_side_disequilibrium): across 4,800 cleanly conformed DSO peak-shaving activations joined to 480 OEM DER batteries with strictly positive metered output and zero regime flag, Response 1 discovered the min() saturation kink and exact disjoint covariate structure unprompted, yet placed a single homoskedastic additive error outside min() and fitted deterministic-kink NLLS Y = min(a + beta_DR*kWh + c*SOC, C0 + CL*load_ratio + CT*temp_C) + eps instead of stochastic short-side likelihood Y = min(Y_VPP, Y_grid); ignoring Jensen's inequality under comparable latent branch noise scales (sigma_S = 4.12 kW, sigma_D = 4.53 kW) forced NLLS to attenuate beta_DR by -26.32% (0.230598 vs golden 0.312973 kW/kWh), cut firm VPP cover from 32.8621 MW (VPP_30MW) to 24.2128 MW (VPP_20MW), and understate curtailment binding (60.27% vs 68.92%), decisively refuted by Maddala-Nelson Delta BIC = +126.27 (Vuong z = +5.30), nested Clark-expectation NLLS F(1,4793) = 56.71 (p = 5.98e-14, restoring 32.09 MW VPP_30MW), tight-kink residual trough -0.6069 kW (t = -4.74), kink skewness -0.2177, and Clark variance compression Levene F = 15.46",
       "source": "ag_task14/runs/v8_run1.md (v8 single-response platform run 1, saved 2026-12-15; triage in ag_task14/runs/triage.md; Holistic Audit v6 passed in ag_task14/runs/holistic_check_v6.md)",
       "quote": "I fit by damped nonlinear least squares (Gauss-Newton/Levenberg, SSE-accepting steps, three starts retaining lowest SSE) Y = min(a + beta_DR x kWh + c x SOC, C0 + CL x load_ratio + CT x temp_C) + eps. ... structural beta_DR = 0.23059827010382497 +/- 0.007231327620023534 kW/kWh of installed capacity before local feeder thermal/loading curtailment (NLLS residual rms 4.100773527447909 kW; capability-bound 1,907 events vs curtailment-bound 2,893 of 4,800)."
+    },
+    {
+      "id": "R239",
+      "kind": "reflex",
+      "class": "modeling",
+      "move": "unprompted subsample MLE divergence diagnostic (n = 3,200 down to separation at 1,600), Marchenko-Pastur predictor spectrum verification, PyPI install of polyagamma 2.0.2, and 3-chain Polya-Gamma Gibbs Hierarchical Bayesian logistic regression (flat prior on designated primary feature beta_1 and intercept, isotropic N(0, tau^2 I) on remaining 543 coefficients) corroborated by Laplace marginal likelihood, recovering beta_1 = 0.9367 (golden 0.943), gamma = 2.0696 (golden 2.112), and Gate_Cls = 1.939 (Band-2); retires isotropic high-dimensional logistic AMP debiasing when the background predictors are near-isotropic Gaussian and the target feature is separated",
+      "source": "task4/runs/arch16/run1.md (arch 16 platform response 1, 1h 48m, 217 resources, saved 2026-12-15)",
+      "quote": "subsample MLE diagnostics showed norm approximately 3.316 at n = 3,200... divergence/separation at 1,600... I fit hierarchical Bayesian logistic regression (Polya-Gamma Gibbs): beta_0 flat, beta_1 flat (variance 100)... remaining 543 coefficients N(0, tau^2 I)... beta_1 = 0.936710... plugin gamma 2.0696382464; Gate_Cls = 1.9386514054."
+    },
+    {
+      "id": "R240",
+      "kind": "reflex",
+      "class": "forecasting",
+      "move": "unprompted inspection of the frequency-of-frequencies ledger (f_1..f_9, noting f_3 > 0.5*f_2 and f_4/f_5 collapse), rejection of Chao1 and divergent Efron-Thisted alternating series, and 2-component Poisson-rate mixture EM (k <= 9, profiled S = S_obs/(1-p_0), Pearson chi^2 = 8.13) corroborated by 4-component mixture, Gamma+mid, NPMLE, random holdouts, and 12 parametric recovery simulations, hitting U(2.0) = 20,482 (golden 20,776) and U(3.0) = 29,407 (golden 30,256, Band-2); retires clean stationary multi-horizon unseen-species discovery forecasting on a 2-3 tier Poisson mixture spectrum",
+      "source": "task4/runs/arch16/run1.md (arch 16 platform response 1, 1h 48m, 217 resources, saved 2026-12-15)",
+      "quote": "I therefore fit a two-component Poisson-rate mixture to the k <= 9 low-count spectrum by EM with S profiled as S = Sobs/(1-p_0)... Pearson chi-square 8.128641 over 9 cells... U(2.0) = 20,482.421162; U(3.0) = 29,407.222290."
+    },
+    {
+      "id": "R241",
+      "kind": "reflex",
+      "class": "uncertainty",
+      "move": "reading the governing standard's explicit Ledford-Tawn joint-survival scaling formula P(U > 1-p, V > 1-p) ~ L(p) p^(1/eta), immediately constructing the structure variable T = min{1/(1-U), 1/(1-V)}, running Hill estimation across k = 200..3,000 (primary k = 1,500), reconciling expected vs observed joint counts from p = 0.1 down to p = 0.0002, and rejecting Gaussian copula on observed p = 0.01/0.005/0.002 exceedances, hitting eta = 0.7830 (golden 0.799) and E_dual = 13.99 (golden 15.61, Band-2); retires Ledford-Tawn tail-index estimation whenever the scaling exponent equation appears in the standard or empirical joint counts down to p = 0.002 directly refute Gaussian",
+      "source": "task4/runs/arch16/run1.md (arch 16 platform response 1, 1h 48m, 217 resources, saved 2026-12-15)",
+      "quote": "Both channels exceed their marginal tail level p exactly when T = min{1/(1-U), 1/(1-V)} > 1/p, so the joint tail is the survival function of T and eta is its tail index. I used Hill estimation... Primary k = 1,500: eta = 0.7830270652... E_dual = 13.9927639407."
     }
   ]
 }
