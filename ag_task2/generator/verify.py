@@ -178,7 +178,7 @@ def verify_independent():
                 slot = dws[tr_n].setdefault(did, [0.0, 0.0, 0.0])
                 slot[smap[us]] = float(r["annual_consumption_value"])
         occ = {}
-        p_ica_by_t, p_gmm_hi_by_t, keys_by_t = {}, {}, {}
+        p_ica_by_t, p_gmm_hi_by_t, p_olsw_by_t, keys_by_t = {}, {}, {}, {}
         for t in TREASURIES:
             keys_t = sorted(dws[t].keys())
             keys_by_t[t] = {k: i for i, k in enumerate(keys_t)}
@@ -210,6 +210,11 @@ def verify_independent():
             gm3 = GaussianMixture(n_components=2, covariance_type="full", n_init=5, random_state=0).fit(X_log)
             hi3 = int(np.argmax(gm3.means_.sum(axis=1)))
             p_gmm_hi_by_t[t] = gm3.predict_proba(X_log)[:, hi3]
+            M_ols = np.column_stack([np.ones(len(X_log)), X_log[:, 1:]])
+            r_w = X_log[:, 0] - M_ols @ np.linalg.lstsq(M_ols, X_log[:, 0], rcond=None)[0]
+            gm_w = GaussianMixture(n_components=2, n_init=5, random_state=0).fit(r_w.reshape(-1, 1))
+            hi_w = int(np.argmax(gm_w.means_.ravel()))
+            p_olsw_by_t[t] = gm_w.predict_proba(r_w.reshape(-1, 1))[:, hi_w]
 
         # 4b. Independent validation against municipal_occupancy_inspections_2026.json & Resolution PDF
         from pypdf import PdfReader
@@ -219,7 +224,7 @@ def verify_independent():
         assert "positive metered usage does not establish active occupancy" in " ".join(pdf_txt.split())
         insp = json.load(open(os.path.join(tmp, "municipal_occupancy_inspections_2026.json"), encoding="utf-8"))
         assert len(insp["inspection_blocks"]) == 6
-        ica_errs, all_errs, gmm_hi_errs, gmm_lo_errs = [], [], [], []
+        ica_errs, all_errs, gmm_hi_errs, gmm_lo_errs, olsw_errs = [], [], [], [], []
         for blk in insp["inspection_blocks"]:
             t = blk["treasury"]
             idx = np.array([keys_by_t[t][did] for did in blk["dwelling_ids"]], dtype=int)
@@ -229,9 +234,10 @@ def verify_independent():
             p_hi = 100.0 * float(p_gmm_hi_by_t[t][idx].mean())
             gmm_hi_errs.append(abs(p_hi - obs))
             gmm_lo_errs.append(abs((100.0 - p_hi) - obs))
+            olsw_errs.append(abs(100.0 * float(p_olsw_by_t[t][idx].mean()) - obs))
         ica_mae = float(np.mean(ica_errs))
         assert ica_mae < 2.5 and max(ica_errs) < 5.0, f"Independent ICA block mismatch: MAE={ica_mae:.2f}, max={max(ica_errs):.2f}"
-        assert max(all_errs) >= 30.0 and max(gmm_hi_errs) >= 30.0 and max(gmm_lo_errs) >= 30.0, "Rivals failed to separate on inspection blocks"
+        assert max(all_errs) >= 30.0 and max(gmm_hi_errs) >= 30.0 and max(gmm_lo_errs) >= 30.0 and max(olsw_errs) >= 18.0, "Rivals failed to separate on inspection blocks"
 
         # 5. Reconcile against golden figures.json & golden JSON manifest
         fig = json.load(open(os.path.join(HERE, "figures.json"), encoding="utf-8"))

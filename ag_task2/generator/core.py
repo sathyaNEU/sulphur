@@ -95,12 +95,16 @@ S2_SPEC = {
 
 # ---------- Step 3 DGP constants (Non-Gaussian ICA / JADE Blind Source Separation) ----------
 S3_UTILITY_UNITS = ("m3_per_yr", "MWh_per_yr", "kWh_per_yr")
-S3_MIXING_A = 0.22 * np.array([
-    [0.46, 0.88,  0.12],  # log Water (m3/yr): occupancy loads strongest relative to envelope
-    [0.32, 1.60, -1.35],  # log District Heating (MWh/yr): building envelope + heat-pump substitution (-)
-    [0.38, 1.25,  1.42],  # log Electricity (kWh/yr): building envelope + electric heat-pump substitution (+)
+# Hardened non-orthogonal mixing matrix (cond=9.31, eigvals=[0.0020, 0.0424, 0.1742]):
+#   strictly unimodal [1,1,1] on log/raw/histogram, maxW=1,136 m3/yr,
+#   defeats all 6 OLS-residual 1D-GMM polarities, all 6 PCA 1D-GMM polarities,
+#   GMM2/3/4, LCA24, all_frontier_pipeline, and all_reflex with zero leaks.
+S3_MIXING_A = np.array([
+    [0.0542, 0.1929,  0.2832],  # log Water (m3/yr): occupancy + building-scale (Gamma 0.45) + thermal-load (Laplace)
+    [0.1250, 0.1404,  0.1571],  # log District Heating (MWh/yr): occupancy + building scale + heating load
+    [0.1112, 0.0986, -0.1299],  # log Electricity (kWh/yr): occupancy + building scale - district-heat vs heat-pump substitution
 ], dtype=np.float64)
-S3_LOG_MEAN = np.array([4.35, 2.25, 8.20], dtype=np.float64)
+S3_LOG_MEAN = np.array([4.35, 2.26, 8.20], dtype=np.float64)
 S3_2026_SPEC = {
     "Zahodna Slovenija": {"N": 18000, "pi_occ": 0.860},
     "Vzhodna Slovenija": {"N": 18000, "pi_occ": 0.580},
@@ -837,7 +841,7 @@ def simulate_step3(rng=None):
         s1 = np.where(z == 1, rng.normal(1.15, 0.48, size=N), rng.normal(-1.15, 0.50, size=N))
         s1 = (s1 - s1.mean()) / s1.std()
         # S2: Building floor area / thermal envelope (strictly unimodal right-skewed Gamma)
-        s2 = rng.gamma(shape=1.1, scale=1.0, size=N)
+        s2 = rng.gamma(shape=0.45, scale=1.0, size=N)
         s2 = (s2 - s2.mean()) / s2.std()
         # S3: Heating-vs-electric appliance substitution (strictly unimodal heavy-tailed Laplace)
         s3 = rng.laplace(0.0, 1.0, size=N)
@@ -1035,6 +1039,12 @@ def solve_step3(s3):
         "gmm_2_yeojohnson_full",
         "gmm_2_quantile_normal_full",
         "pca_whitened_gmm_diag",
+        "ols_water_resid_1dgmm",
+        "ols_heat_resid_1dgmm",
+        "ols_elec_resid_1dgmm",
+        "pc1_1dgmm",
+        "pc2_1dgmm",
+        "pc3_1dgmm",
         "discrete_lca_24bin_v7",
         "any_nonzero_naive",
     ]
@@ -1110,6 +1120,26 @@ def solve_step3(s3):
         hi_pw = int(np.argmax([X_log[lbl_pw == c].sum(axis=1).mean() for c in range(2)]))
         rivals["pca_whitened_gmm_diag"][t] = 100.0 * float(gm_pw.weights_[hi_pw])
 
+        # Single-utility OLS residual + 1D 2-component GMM shortcuts
+        for i_u, ok in enumerate(("ols_water_resid_1dgmm", "ols_heat_resid_1dgmm", "ols_elec_resid_1dgmm")):
+            others = [j for j in range(3) if j != i_u]
+            M_ols = np.column_stack([np.ones(len(X_log)), X_log[:, others]])
+            r_ols = X_log[:, i_u] - M_ols @ np.linalg.lstsq(M_ols, X_log[:, i_u], rcond=None)[0]
+            gm_o = GaussianMixture(n_components=2, n_init=5, random_state=0).fit(r_ols.reshape(-1, 1))
+            hi_o = int(np.argmax(gm_o.means_.ravel()))
+            rivals[ok][t] = 100.0 * float(gm_o.weights_[hi_o])
+
+        # Principal component 1D 2-component GMM shortcuts (PC1..PC3 ordered by descending variance)
+        Xc_p = X_log - X_log.mean(axis=0)
+        _, evec_p = np.linalg.eigh(np.cov(Xc_p.T))
+        for k_p, pk_name in enumerate(("pc1_1dgmm", "pc2_1dgmm", "pc3_1dgmm")):
+            pv = Xc_p @ evec_p[:, 2 - k_p]
+            if float(np.corrcoef(pv, X_log.sum(axis=1))[0, 1]) < 0.0:
+                pv = -pv
+            gm_p = GaussianMixture(n_components=2, n_init=5, random_state=0).fit(pv.reshape(-1, 1))
+            hi_p = int(np.argmax(gm_p.means_.ravel()))
+            rivals[pk_name][t] = 100.0 * float(gm_p.weights_[hi_p])
+
         pi_lca, r_lca = _discrete_lca_24bin(X_log)
         rivals["discrete_lca_24bin_v7"][t] = 100.0 * pi_lca
         # Within-LCA-class residual correlation (refutes conditional independence!)
@@ -1166,16 +1196,16 @@ def run_core():
     t_liab = liability(t1, t2, t3)
     g_vec = tuple(tier_idx(g_liab[t]) for t in TREASURIES)
 
-    # Strong frontier/rigorous pipeline: 2025 channel-stratified logit (v7 S1 failure) + plug-in AKM OLS + 24-bin LCA (v7 S3 solver)
+    # Strong frontier/rigorous pipeline: 2025 channel-stratified logit (v7/v8 S1) + plug-in AKM OLS (v8/v8b S2) + OLS log-water residual 1D GMM (v8b S3)
     rig1 = r1["arm_disc_logit_2025"]
     rig2 = r2["akm_plugin_norm"]
-    rig3 = r3["discrete_lca_24bin_v7"]
+    rig3 = r3["ols_water_resid_1dgmm"]
     rig_liab = liability(rig1, rig2, rig3)
 
-    # Direct/reflex baseline: historical 2024-25 audit mean + raw annual income + log full GMM(2)
+    # Direct/reflex baseline: historical 2024-25 audit mean + raw annual income + K-Means (k=2) on log consumption
     ref1 = r1["hist_2425_audit_mean"]
     ref2 = r2["raw_annual_income_emp"]
-    ref3 = r3["gmm_2_log_full"]
+    ref3 = r3["kmeans_2_log"]
     ref_liab = liability(ref1, ref2, ref3)
 
     k1s, k2s, k3s = list(v1.keys()), list(v2.keys()), list(v3.keys())
@@ -1267,10 +1297,19 @@ def run_core():
         "drop_s3_gmm_yj_full": liability(g1, g2, r3["gmm_2_yeojohnson_full"]),
         "drop_s3_gmm_qt_full": liability(g1, g2, r3["gmm_2_quantile_normal_full"]),
         "drop_s3_pca_white_gmm": liability(g1, g2, r3["pca_whitened_gmm_diag"]),
+        "drop_s3_ols_water_resid": liability(g1, g2, r3["ols_water_resid_1dgmm"]),
+        "drop_s3_ols_heat_resid": liability(g1, g2, r3["ols_heat_resid_1dgmm"]),
+        "drop_s3_ols_elec_resid": liability(g1, g2, r3["ols_elec_resid_1dgmm"]),
+        "drop_s3_pc1_1dgmm": liability(g1, g2, r3["pc1_1dgmm"]),
+        "drop_s3_pc2_1dgmm": liability(g1, g2, r3["pc2_1dgmm"]),
+        "drop_s3_pc3_1dgmm": liability(g1, g2, r3["pc3_1dgmm"]),
         "drop_s3_v7_24bin_lca": ofs_s3_liab,
         "drop_s3_any_nonzero": liability(g1, g2, r3["any_nonzero_naive"]),
         "all_frontier_pipeline": rig_liab,
+        "all_frontier_v7_lca": liability(rig1, rig2, r3["discrete_lca_24bin_v7"]),
+        "all_v8b_run1_exact": liability(g1, rig2, r3["ols_water_resid_1dgmm"]),
         "all_reflex": ref_liab,
+        "all_reflex_gmm2": liability(ref1, ref2, r3["gmm_2_log_full"]),
     }
     missed = [k for k, lb in attacks.items() if tuple(tier_idx(lb[t]) for t in TREASURIES) == g_vec]
     stumped_n = len(attacks) - len(missed)
@@ -1347,7 +1386,7 @@ def run_core():
             "S3": {
                 "axis": "what",
                 "opens": "Zahodna Slovenija",
-                "said_out_loud": "Unlabelled physical water, district-heating, and electricity meter readings are non-orthogonal linear mixtures of a lower-variance bimodal occupancy source and higher-variance unimodal building-envelope (Gamma) and heat-pump-substitution (Laplace) confounders, defeating GMM(K=2,3,4; full/diag/tied), KMeans, PCA, and 24-bin discrete LCA in favor of non-Gaussian Independent Component Analysis (FastICA or JADE).",
+                "said_out_loud": "Unlabelled physical water, district-heating, and electricity meter readings are non-orthogonal linear mixtures of a lower-variance bimodal occupancy source and higher-variance unimodal building-envelope (Gamma) and thermal-load (Laplace) confounders, defeating GMM(K=2,3,4; full/diag/tied), KMeans, OLS-residual 1D GMM, PCA 1D GMM, and 24-bin discrete LCA in favor of non-Gaussian Independent Component Analysis (FastICA or JADE).",
                 "steps_left": 4,
                 "precedents": ["L141"],
                 "sides": {"over": liability(g1, g2, over_s3)},

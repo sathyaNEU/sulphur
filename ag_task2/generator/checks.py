@@ -113,10 +113,10 @@ def _check_with_dir(tdir):
         for t in analysis.TREASURIES:
             assert abs(res_nodist["treasuries"][t]["liability_eur_m"] - fig["treasuries"][t]["liability_eur_m"]) < 1e-6, "SF8 distractor leakage"
 
-    # SF9: Full 1,728-combination stability & all 33 shortcut scenarios miss golden tiers
+    # SF9: Full 1,728-combination stability & all 40 shortcut scenarios miss golden tiers
     assert fig["stability"]["total_combinations"] == 1728, "SF9 combo count"
     assert fig["stability"]["tier_flips"] == 0, f"SF9 flips={fig['stability']['tier_flips']}"
-    assert len(fig["scenarios"]) == 33, f"SF9 expected 33 scenarios, got {len(fig['scenarios'])}"
+    assert len(fig["scenarios"]) == 43, f"SF9 expected 43 scenarios, got {len(fig['scenarios'])}"
     for sname, sc in fig["scenarios"].items():
         assert sc["matches_golden_tiers"] is False, f"SF9 unstumped scenario: {sname}"
 
@@ -168,8 +168,13 @@ def _check_with_dir(tdir):
         "all_active", "gmm_2_log_full_upper", "gmm_2_log_full_lower", "gmm_2_log_diag_upper",
         "gmm_2_log_tied_upper", "kmeans_2_log", "discrete_lca_24bin_v7", "pca_whitened_gmm_diag",
         "gmm_2_yeojohnson_full", "gmm_2_quantile_normal_full", "water_1d_4gmm_run1",
+        "ols_water_resid_1dgmm_lower", "ols_heat_resid_1dgmm", "ols_elec_resid_1dgmm",
+        "pc1_1dgmm", "pc2_1dgmm", "pc3_1dgmm",
     ):
         assert ms[riv_k]["max_err_pp"] >= 20.0, f"SF10 rival {riv_k} not decisively refuted on inspection blocks: {ms[riv_k]}"
+    assert ms["ols_water_resid_1dgmm"]["max_err_pp"] >= 18.0 and ms["ols_water_resid_1dgmm"]["mae_pp"] >= 14.0, (
+        f"SF10 OLS water residual rival not decisively refuted: {ms['ols_water_resid_1dgmm']}"
+    )
 
     # Unimodality audit on continuous shipped columns
     x1, x2, x3 = [], [], []
@@ -254,7 +259,7 @@ def _check_with_dir(tdir):
     assert man["occupancy_field_verification"]["total_inspected_dwellings"] == iv["total_inspected_dwellings"]
 
     print(
-        f"CHECKS PASS: SF1-SF10 verified (33/33 scenarios stumped, 6-block ICA MAE {ms['ica_fastica_logcosh']['mae_pp']:.2f} pp), "
+        f"CHECKS PASS: SF1-SF10 verified ({len(fig['scenarios'])}/{len(fig['scenarios'])} scenarios stumped, 6-block ICA MAE {ms['ica_fastica_logcosh']['mae_pp']:.2f} pp), "
         f"continuous archives strictly unimodal, {n_formulas} Calc-cached formulas with 0 errors, JSON+XLSX reconciled, 0 em/en dashes."
     )
 

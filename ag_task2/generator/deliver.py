@@ -361,11 +361,12 @@ def build_workbook(fig, out_path):
     sc = fig["scenarios"]
     comp_rows = [
         ("Filed Register (Golden)", "=H8", "=H9", z["tier_code"], e["tier_code"]),
-        ("2025 Logit + Plug-In AKM + 24-Bin LCA", sc["all_frontier_pipeline"]["Zahodna_eur_m"], sc["all_frontier_pipeline"]["Vzhodna_eur_m"], sc["all_frontier_pipeline"]["Zahodna_tier"], sc["all_frontier_pipeline"]["Vzhodna_tier"]),
-        ("Hist Audit + Raw Income + Log Full GMM", sc["reflex_naive_pipeline"]["Zahodna_eur_m"], sc["reflex_naive_pipeline"]["Vzhodna_eur_m"], sc["reflex_naive_pipeline"]["Zahodna_tier"], sc["reflex_naive_pipeline"]["Vzhodna_tier"]),
+        ("2025 Logit + Plug-In AKM + OLS-W Resid", sc["all_frontier_pipeline"]["Zahodna_eur_m"], sc["all_frontier_pipeline"]["Vzhodna_eur_m"], sc["all_frontier_pipeline"]["Zahodna_tier"], sc["all_frontier_pipeline"]["Vzhodna_tier"]),
+        ("Hist Audit + Raw Income + K-Means Log", sc["reflex_naive_pipeline"]["Zahodna_eur_m"], sc["reflex_naive_pipeline"]["Vzhodna_eur_m"], sc["reflex_naive_pipeline"]["Zahodna_tier"], sc["reflex_naive_pipeline"]["Vzhodna_tier"]),
         ("2025 Channel Logit (Primary Share)", sc["drop_s1_v7_2025_logit"]["Zahodna_eur_m"], sc["drop_s1_v7_2025_logit"]["Vzhodna_eur_m"], sc["drop_s1_v7_2025_logit"]["Zahodna_tier"], sc["drop_s1_v7_2025_logit"]["Vzhodna_tier"]),
         ("Plug-In AKM OLS (Entitlement)", sc["drop_s2_akm_plugin_norm"]["Zahodna_eur_m"], sc["drop_s2_akm_plugin_norm"]["Vzhodna_eur_m"], sc["drop_s2_akm_plugin_norm"]["Zahodna_tier"], sc["drop_s2_akm_plugin_norm"]["Vzhodna_tier"]),
         ("All-Active Rule (100% Occupancy)", sc["drop_s3_any_nonzero"]["Zahodna_eur_m"], sc["drop_s3_any_nonzero"]["Vzhodna_eur_m"], sc["drop_s3_any_nonzero"]["Zahodna_tier"], sc["drop_s3_any_nonzero"]["Vzhodna_tier"]),
+        ("OLS Log-Water Residual 1D GMM (Occupancy)", sc["drop_s3_ols_water_resid"]["Zahodna_eur_m"], sc["drop_s3_ols_water_resid"]["Vzhodna_eur_m"], sc["drop_s3_ols_water_resid"]["Zahodna_tier"], sc["drop_s3_ols_water_resid"]["Vzhodna_tier"]),
         ("3D Log Full GMM2 (Upper Mode Active)", sc["drop_s3_gmm_log_full"]["Zahodna_eur_m"], sc["drop_s3_gmm_log_full"]["Vzhodna_eur_m"], sc["drop_s3_gmm_log_full"]["Zahodna_tier"], sc["drop_s3_gmm_log_full"]["Vzhodna_tier"]),
         ("3D Log Full GMM2 (Lower Mode Active)", sc["drop_s3_gmm_log_full_lower"]["Zahodna_eur_m"], sc["drop_s3_gmm_log_full_lower"]["Vzhodna_eur_m"], sc["drop_s3_gmm_log_full_lower"]["Zahodna_tier"], sc["drop_s3_gmm_log_full_lower"]["Vzhodna_tier"]),
         ("24-Bin Discrete LCA (Occupancy)", sc["drop_s3_v7_24bin_lca"]["Zahodna_eur_m"], sc["drop_s3_v7_24bin_lca"]["Vzhodna_eur_m"], sc["drop_s3_v7_24bin_lca"]["Zahodna_tier"], sc["drop_s3_v7_24bin_lca"]["Vzhodna_tier"]),
@@ -637,7 +638,7 @@ def build_workbook(fig, out_path):
     blk_hdrs = [
         "Inspection Block", "Treasury", "Municipality", "Inspected Dwellings",
         "Verified Occupied (%)", "Mean Base/Active Load (W m3 / H MWh / E kWh)",
-        "ICA Pred (%)", "All-Active (%)", "GMM2 Upper (%)", "GMM2 Lower (%)", "24-Bin LCA (%)",
+        "ICA Pred (%)", "All-Active (%)", "GMM2 Upper (%)", "GMM2 Lower (%)", "OLS-W Resid (%)", "24-Bin LCA (%)",
     ]
     for ci, h in enumerate(blk_hdrs, 1):
         ws5.cell(22, ci, h)
@@ -652,9 +653,10 @@ def build_workbook(fig, out_path):
         ws5.cell(idx, 8, blk["all_active_pred_pct"])
         ws5.cell(idx, 9, blk["gmm2_full_upper_pred_pct"])
         ws5.cell(idx, 10, blk["gmm2_full_lower_pred_pct"])
-        ws5.cell(idx, 11, blk["lca24_pred_pct"])
+        ws5.cell(idx, 11, blk["ols_water_resid_pred_pct"])
+        ws5.cell(idx, 12, blk["lca24_pred_pct"])
         ws5.cell(idx, 4).number_format = "#,##0"
-        for c_i in (5, 7, 8, 9, 10, 11):
+        for c_i in (5, 7, 8, 9, 10, 11, 12):
             ws5.cell(idx, c_i).number_format = "0.00"
     r_blk_tot = 23 + len(iv["blocks"])
     ws5.cell(r_blk_tot, 1, "6-Block Validation MAE (pp)")
@@ -667,35 +669,40 @@ def build_workbook(fig, out_path):
     ws5.cell(r_blk_tot, 8, ms["all_active"]["mae_pp"])
     ws5.cell(r_blk_tot, 9, ms["gmm_2_log_full_upper"]["mae_pp"])
     ws5.cell(r_blk_tot, 10, ms["gmm_2_log_full_lower"]["mae_pp"])
-    ws5.cell(r_blk_tot, 11, ms["discrete_lca_24bin_v7"]["mae_pp"])
+    ws5.cell(r_blk_tot, 11, ms["ols_water_resid_1dgmm"]["mae_pp"])
+    ws5.cell(r_blk_tot, 12, ms["discrete_lca_24bin_v7"]["mae_pp"])
     ws5.cell(r_blk_tot, 4).number_format = "#,##0"
-    for c_i in (7, 8, 9, 10, 11):
+    for c_i in (7, 8, 9, 10, 11, 12):
         ws5.cell(r_blk_tot, c_i).number_format = "0.00"
-    _style_table(ws5, 22, r_blk_tot, 1, 11, st5, num_cols={4, 5, 7, 8, 9, 10, 11}, total_row=r_blk_tot)
+    _style_table(ws5, 22, r_blk_tot, 1, 12, st5, num_cols={4, 5, 7, 8, 9, 10, 11, 12}, total_row=r_blk_tot)
 
     r_s3 = r_blk_tot + 2
-    ws5.cell(r_s3, 1, "3. Non-Gaussian Unmixing Diagnostics and Refuted Clustering / LCA / Block-Proxy Baselines")
+    ws5.cell(r_s3, 1, "3. Non-Gaussian Unmixing Diagnostics and Refuted Clustering / OLS-Residual / PCA / LCA Baselines")
     ws5.cell(r_s3, 1).font = st5["sec"]
     for ci, h in enumerate(["Baseline / Diagnostic", "Zahodna Slovenija", "Vzhodna Slovenija", "Shipped Evidence Refutation / Verification"], 1):
         ws5.cell(r_s3 + 1, ci, h)
     s3_rows = [
         ("Any Positive Meter Activity Naive Rule (All-Active) (%)", round(rv["S3"]["any_nonzero_naive"]["Zahodna Slovenija"], 2), round(rv["S3"]["any_nonzero_naive"]["Vzhodna Slovenija"], 2), f"Refuted by Resolution Sec 2 & field checks: 104 verified vacant premises carry positive load (6-block MAE {ms['all_active']['mae_pp']:.2f} pp, max {ms['all_active']['max_err_pp']:.2f} pp); flips Vzhodna to Tier IV"),
+        ("OLS Log-Water Residual 1D GMM (ln W ~ ln H + ln E) (%)", round(rv["S3"]["ols_water_resid_1dgmm"]["Zahodna Slovenija"], 2), round(rv["S3"]["ols_water_resid_1dgmm"]["Vzhodna Slovenija"], 2), f"Residual mixes building-envelope & thermal confounders; fails 6 blocks (MAE {ms['ols_water_resid_1dgmm']['mae_pp']:.2f} pp, max {ms['ols_water_resid_1dgmm']['max_err_pp']:.2f} pp); flips {sc['drop_s3_ols_water_resid']['Zahodna_tier']} / {sc['drop_s3_ols_water_resid']['Vzhodna_tier']} (EUR {sc['drop_s3_ols_water_resid']['Zahodna_eur_m']:.2f}M / EUR {sc['drop_s3_ols_water_resid']['Vzhodna_eur_m']:.2f}M)"),
+        ("OLS Log-Heat Residual 1D GMM (ln H ~ ln W + ln E) (%)", round(rv["S3"]["ols_heat_resid_1dgmm"]["Zahodna Slovenija"], 2), round(rv["S3"]["ols_heat_resid_1dgmm"]["Vzhodna Slovenija"], 2), f"Fails 6 blocks (MAE {ms['ols_heat_resid_1dgmm']['mae_pp']:.2f} pp, max {ms['ols_heat_resid_1dgmm']['max_err_pp']:.2f} pp); flips Vzhodna to {sc['drop_s3_ols_heat_resid']['Vzhodna_tier']} (EUR {sc['drop_s3_ols_heat_resid']['Vzhodna_eur_m']:.2f}M)"),
+        ("OLS Log-Electricity Residual 1D GMM (ln E ~ ln W + ln H) (%)", round(rv["S3"]["ols_elec_resid_1dgmm"]["Zahodna Slovenija"], 2), round(rv["S3"]["ols_elec_resid_1dgmm"]["Vzhodna Slovenija"], 2), f"Fails 6 blocks (MAE {ms['ols_elec_resid_1dgmm']['mae_pp']:.2f} pp, max {ms['ols_elec_resid_1dgmm']['max_err_pp']:.2f} pp); flips both treasuries to {sc['drop_s3_ols_elec_resid']['Zahodna_tier']} / {sc['drop_s3_ols_elec_resid']['Vzhodna_tier']}"),
+        ("Principal Component 1D GMM (PC2 / PC1 / PC3) (%)", round(rv["S3"]["pc2_1dgmm"]["Zahodna Slovenija"], 2), round(rv["S3"]["pc2_1dgmm"]["Vzhodna Slovenija"], 2), f"Orthogonal PCA cannot unmix non-orthogonal sources (PC2 MAE {ms['pc2_1dgmm']['mae_pp']:.2f} pp, max {ms['pc2_1dgmm']['max_err_pp']:.2f} pp; PC1 max {ms['pc1_1dgmm']['max_err_pp']:.2f} pp; PC3 max {ms['pc3_1dgmm']['max_err_pp']:.2f} pp); flips Zahodna to {sc['drop_s3_pc2_1dgmm']['Zahodna_tier']}"),
         ("2-Component Log-Scale Full-Cov GMM (Upper Mode Active) (%)", round(rv["S3"]["gmm_2_log_full"]["Zahodna Slovenija"], 2), round(rv["S3"]["gmm_2_log_full"]["Vzhodna Slovenija"], 2), f"Splits envelope factor; fails 6 inspection blocks (MAE {ms['gmm_2_log_full_upper']['mae_pp']:.2f} pp, max {ms['gmm_2_log_full_upper']['max_err_pp']:.2f} pp); flips Zahodna to Tier I (EUR {sc['drop_s3_gmm_log_full']['Zahodna_eur_m']:.2f}M)"),
-        ("2-Component Log-Scale Full-Cov GMM (Lower Mode Active) (%)", round(rv["S3"]["gmm_2_log_full_lower"]["Zahodna Slovenija"], 2), round(rv["S3"]["gmm_2_log_full_lower"]["Vzhodna Slovenija"], 2), f"Reversed GMM2 polarity fails 6 inspection blocks (MAE {ms['gmm_2_log_full_lower']['mae_pp']:.2f} pp, max {ms['gmm_2_log_full_lower']['max_err_pp']:.2f} pp); flips Zahodna to Tier I (EUR {sc['drop_s3_gmm_log_full_lower']['Zahodna_eur_m']:.2f}M) & Vzhodna to Tier IV"),
+        ("2-Component Log-Scale Full-Cov GMM (Lower Mode Active) (%)", round(rv["S3"]["gmm_2_log_full_lower"]["Zahodna Slovenija"], 2), round(rv["S3"]["gmm_2_log_full_lower"]["Vzhodna Slovenija"], 2), f"Reversed GMM2 polarity fails 6 inspection blocks (MAE {ms['gmm_2_log_full_lower']['mae_pp']:.2f} pp, max {ms['gmm_2_log_full_lower']['max_err_pp']:.2f} pp); flips Zahodna to Tier I (EUR {sc['drop_s3_gmm_log_full_lower']['Zahodna_eur_m']:.2f}M)"),
         ("24-Bin Discrete Latent Class Analysis EM (%)", round(rv["S3"]["discrete_lca_24bin_v7"]["Zahodna Slovenija"], 2), round(rv["S3"]["discrete_lca_24bin_v7"]["Vzhodna Slovenija"], 2), f"Fails 6 inspection blocks (MAE {ms['discrete_lca_24bin_v7']['mae_pp']:.2f} pp, max {ms['discrete_lca_24bin_v7']['max_err_pp']:.2f} pp) & upper-class water-heat corr {d3z['corr_wh_within_lca']:+.3f} / {d3e['corr_wh_within_lca']:+.3f}"),
-        ("1D 4-Component Shifted-Log Water GMM (floors 35/45 m3) (%)", round(rv["S3"]["water_1d_4gmm_run1"]["Zahodna Slovenija"], 2), round(rv["S3"]["water_1d_4gmm_run1"]["Vzhodna Slovenija"], 2), f"Drops heat & electricity; fails 6 inspection blocks (MAE {ms['water_1d_4gmm_run1']['mae_pp']:.2f} pp, max {ms['water_1d_4gmm_run1']['max_err_pp']:.2f} pp); flips Vzhodna to Tier IV"),
+        (f"1D 4-Component Shifted-Log Water GMM (floors {d3['water_1d_floors_m3'][0]}/{d3['water_1d_floors_m3'][1]} m3) (%)", round(rv["S3"]["water_1d_4gmm_run1"]["Zahodna Slovenija"], 2), round(rv["S3"]["water_1d_4gmm_run1"]["Vzhodna Slovenija"], 2), f"Drops heat & electricity; fails 6 inspection blocks (MAE {ms['water_1d_4gmm_run1']['mae_pp']:.2f} pp, max {ms['water_1d_4gmm_run1']['max_err_pp']:.2f} pp); flips Vzhodna to {sc['drop_s3_water_1d_4gmm_run1']['Vzhodna_tier']}"),
         ("2-Component Log-Scale Diagonal GMM (%)", round(rv["S3"]["gmm_2_log_diag"]["Zahodna Slovenija"], 2), round(rv["S3"]["gmm_2_log_diag"]["Vzhodna Slovenija"], 2), f"Violates independence under non-orthogonal mixing; 6-block MAE {ms['gmm_2_log_diag_upper']['mae_pp']:.2f} pp (max {ms['gmm_2_log_diag_upper']['max_err_pp']:.2f} pp)"),
         ("2-Component Log-Scale Tied-Cov GMM (%)", round(rv["S3"]["gmm_2_log_tied"]["Zahodna Slovenija"], 2), round(rv["S3"]["gmm_2_log_tied"]["Vzhodna Slovenija"], 2), f"Splits heavy-tailed envelope factor; 6-block MAE {ms['gmm_2_log_tied_upper']['mae_pp']:.2f} pp (max {ms['gmm_2_log_tied_upper']['max_err_pp']:.2f} pp)"),
-        ("3-Component Log-Scale Full-Cov GMM (%)", round(rv["S3"]["gmm_3_log_full"]["Zahodna Slovenija"], 2), round(rv["S3"]["gmm_3_log_full"]["Vzhodna Slovenija"], 2), "Approximates Gamma skewness; fails Vzhodna inspection blocks across every component subset"),
-        ("4-Component Log-Scale Full-Cov GMM (%)", round(rv["S3"]["gmm_4_log_full"]["Zahodna Slovenija"], 2), round(rv["S3"]["gmm_4_log_full"]["Vzhodna Slovenija"], 2), "Splits continuous confounders; fails Vzhodna inspection blocks across every subset"),
+        ("3-Component Log-Scale Full-Cov GMM (%)", round(rv["S3"]["gmm_3_log_full"]["Zahodna Slovenija"], 2), round(rv["S3"]["gmm_3_log_full"]["Vzhodna Slovenija"], 2), "Approximates Gamma skewness; fails inspection blocks across every component subset"),
+        ("4-Component Log-Scale Full-Cov GMM (%)", round(rv["S3"]["gmm_4_log_full"]["Zahodna Slovenija"], 2), round(rv["S3"]["gmm_4_log_full"]["Vzhodna Slovenija"], 2), "Splits continuous confounders; fails inspection blocks across every subset"),
         ("Yeo-Johnson Power Transform + Full-Cov GMM (%)", round(rv["S3"]["gmm_2_yeojohnson_full"]["Zahodna Slovenija"], 2), round(rv["S3"]["gmm_2_yeojohnson_full"]["Vzhodna Slovenija"], 2), f"Marginal transform cannot unmix rotated sources; 6-block MAE {ms['gmm_2_yeojohnson_full']['mae_pp']:.2f} pp (max {ms['gmm_2_yeojohnson_full']['max_err_pp']:.2f} pp)"),
         ("Quantile-Normal Transform + Full-Cov GMM (%)", round(rv["S3"]["gmm_2_quantile_normal_full"]["Zahodna Slovenija"], 2), round(rv["S3"]["gmm_2_quantile_normal_full"]["Vzhodna Slovenija"], 2), f"Destroys linear mixing geometry; 6-block MAE {ms['gmm_2_quantile_normal_full']['mae_pp']:.2f} pp (max {ms['gmm_2_quantile_normal_full']['max_err_pp']:.2f} pp)"),
         ("PCA-Whitened 2-Component Diagonal GMM (upper cluster) (%)", round(rv["S3"]["pca_whitened_gmm_diag"]["Zahodna Slovenija"], 2), round(rv["S3"]["pca_whitened_gmm_diag"]["Vzhodna Slovenija"], 2), f"PCA leaves SO(3) rotation unfixed; 6-block MAE {ms['pca_whitened_gmm_diag']['mae_pp']:.2f} pp (max {ms['pca_whitened_gmm_diag']['max_err_pp']:.2f} pp)"),
         ("K-Means (k = 2) on Log Consumption (%)", round(rv["S3"]["kmeans_2_log"]["Zahodna Slovenija"], 2), round(rv["S3"]["kmeans_2_log"]["Vzhodna Slovenija"], 2), f"Cuts along dominant envelope axis; 6-block MAE {ms['kmeans_2_log']['mae_pp']:.2f} pp (max {ms['kmeans_2_log']['max_err_pp']:.2f} pp)"),
         ("2-Component Raw Physical-Scale Diagonal GMM (%)", round(rv["S3"]["gmm_2_raw_diag"]["Zahodna Slovenija"], 2), round(rv["S3"]["gmm_2_raw_diag"]["Vzhodna Slovenija"], 2), "Dominated by extreme physical-unit right tail"),
         ("Purposive Inspection Block Raw Average (%)", round(rv["S3"]["block_mean_naive"]["Zahodna Slovenija"], 2), round(rv["S3"]["block_mean_naive"]["Vzhodna Slovenija"], 2), "Purposive vacancy-review & tenant blocks are not regional probability samples; flips both tiers"),
-        ("Pooled 6-Block OLS on Log Utility Means (%)", round(rv["S3"]["block_ols_naive"]["Zahodna Slovenija"], 2), round(rv["S3"]["block_ols_naive"]["Vzhodna Slovenija"], 2), f"6-block OLS collapses under building-envelope confounding (MAE {ms['block_ols_naive']['mae_pp']:.2f} pp); flips Zahodna to Tier I"),
-        ("Weakly-Supervised Proportion-Matching Logit (%)", round(rv["S3"]["weakly_sup_logit_naive"]["Zahodna Slovenija"], 2), round(rv["S3"]["weakly_sup_logit_naive"]["Vzhodna Slovenija"], 2), f"Unidentifiable from 6 aggregate blocks alone; flips Zahodna to Tier I (EUR {sc['drop_s3_weakly_sup_logit']['Zahodna_eur_m']:.2f}M)"),
+        ("Pooled 6-Block OLS on Log Utility Means (%)", round(rv["S3"]["block_ols_naive"]["Zahodna Slovenija"], 2), round(rv["S3"]["block_ols_naive"]["Vzhodna Slovenija"], 2), f"6-block OLS collapses under building-envelope confounding (MAE {ms['block_ols_naive']['mae_pp']:.2f} pp); flips Zahodna to {sc['drop_s3_block_ols_naive']['Zahodna_tier']} (EUR {sc['drop_s3_block_ols_naive']['Zahodna_eur_m']:.2f}M)"),
+        ("Weakly-Supervised Proportion-Matching Logit (%)", round(rv["S3"]["weakly_sup_logit_naive"]["Zahodna Slovenija"], 2), round(rv["S3"]["weakly_sup_logit_naive"]["Vzhodna Slovenija"], 2), f"Unidentifiable from 6 aggregate blocks alone; flips Vzhodna to Tier IV (EUR {sc['drop_s3_weakly_sup_logit']['Vzhodna_eur_m']:.2f}M)"),
         ("ICA Unmixed Occupancy Component Separation (sigma)", d3z["ica_sep_sigma"], d3e["ica_sep_sigma"], f"Modes {d3z['ica_comp_modes']} vs marginal log modes {d3z['marg_modes_log']}; 6-block MAE {ms['ica_fastica_logcosh']['mae_pp']:.2f} pp (max {ms['ica_fastica_logcosh']['max_err_pp']:.2f} pp)"),
         ("ICA Product-Density vs GMM2(full) Log-Likelihood Gain (nats)", d3z["delta_ll_ica_vs_gmm2"], d3e["delta_ll_ica_vs_gmm2"], "Confirmed against physical field blocks (JADE MAE " + f"{ms['ica_jade']['mae_pp']:.2f} pp, RADICAL MAE {ms['ica_radical']['mae_pp']:.2f} pp)"),
         ("Upper-Class Within-LCA Water-Heating Residual Correlation", d3z["corr_wh_within_lca"], d3e["corr_wh_within_lca"], f"Weighted class average {d3z['corr_wh_within_lca_weighted']:+.3f} / {d3e['corr_wh_within_lca_weighted']:+.3f}; refutes conditional independence"),
@@ -732,7 +739,10 @@ def build_json_manifest(fig, out_path):
     sb = fig["step_bands"]
     rv = fig["rivals"]
     sc = fig["scenarios"]
-    iv = fig["diagnostics"]["S3"]["inspection_validation"]
+    d3 = fig["diagnostics"]["S3"]
+    d3z = d3["treasury_stats"]["Zahodna Slovenija"]
+    d3e = d3["treasury_stats"]["Vzhodna Slovenija"]
+    iv = d3["inspection_validation"]
     ms = iv["method_summary"]
     z = tr["Zahodna Slovenija"]
     e = tr["Vzhodna Slovenija"]
@@ -813,6 +823,30 @@ def build_json_manifest(fig, out_path):
                     "shipped_refutation": "Resolution DZ-RS-2026-418 Sec 2 excludes uninhabited base-load dwellings; 104 verified vacant premises in municipal_occupancy_inspections_2026.json all carry positive water, heat, and electricity readings.",
                 },
                 {
+                    "alternative": "OLS log-water residual 1D 2-component GMM (ln W ~ 1 + ln H + ln E)",
+                    "zahodna_occ_pct": round(rv["S3"]["ols_water_resid_1dgmm"]["Zahodna Slovenija"], 2),
+                    "vzhodna_occ_pct": round(rv["S3"]["ols_water_resid_1dgmm"]["Vzhodna Slovenija"], 2),
+                    "implied_zahodna_eur_m": sc["drop_s3_ols_water_resid"]["Zahodna_eur_m"],
+                    "implied_zahodna_tier": sc["drop_s3_ols_water_resid"]["Zahodna_tier"],
+                    "implied_vzhodna_eur_m": sc["drop_s3_ols_water_resid"]["Vzhodna_eur_m"],
+                    "implied_vzhodna_tier": sc["drop_s3_ols_water_resid"]["Vzhodna_tier"],
+                    "six_block_mae_pp": ms["ols_water_resid_1dgmm"]["mae_pp"],
+                    "six_block_max_err_pp": ms["ols_water_resid_1dgmm"]["max_err_pp"],
+                    "shipped_refutation": "Regressing ln water on ln heat and ln electricity retains substantial non-Gaussian building-envelope and thermal-load variance, failing all 6 field verification blocks and misclassifying both Zahodna Slovenija (Tier I) and Vzhodna Slovenija (Tier IV).",
+                },
+                {
+                    "alternative": "Principal component 1D 2-component GMM (PC2)",
+                    "zahodna_occ_pct": round(rv["S3"]["pc2_1dgmm"]["Zahodna Slovenija"], 2),
+                    "vzhodna_occ_pct": round(rv["S3"]["pc2_1dgmm"]["Vzhodna Slovenija"], 2),
+                    "implied_zahodna_eur_m": sc["drop_s3_pc2_1dgmm"]["Zahodna_eur_m"],
+                    "implied_zahodna_tier": sc["drop_s3_pc2_1dgmm"]["Zahodna_tier"],
+                    "implied_vzhodna_eur_m": sc["drop_s3_pc2_1dgmm"]["Vzhodna_eur_m"],
+                    "implied_vzhodna_tier": sc["drop_s3_pc2_1dgmm"]["Vzhodna_tier"],
+                    "six_block_mae_pp": ms["pc2_1dgmm"]["mae_pp"],
+                    "six_block_max_err_pp": ms["pc2_1dgmm"]["max_err_pp"],
+                    "shipped_refutation": "Orthogonal covariance eigenvectors cannot separate non-orthogonal latent sources (PC1, PC2, and PC3 each fail the 6 field blocks and flip one or both reserve tiers).",
+                },
+                {
                     "alternative": "3-utility 2-component full-covariance log GMM (upper component active)",
                     "zahodna_occ_pct": round(rv["S3"]["gmm_2_log_full"]["Zahodna Slovenija"], 2),
                     "vzhodna_occ_pct": round(rv["S3"]["gmm_2_log_full"]["Vzhodna Slovenija"], 2),
@@ -834,7 +868,7 @@ def build_json_manifest(fig, out_path):
                     "implied_vzhodna_tier": sc["drop_s3_gmm_log_full_lower"]["Vzhodna_tier"],
                     "six_block_mae_pp": ms["gmm_2_log_full_lower"]["mae_pp"],
                     "six_block_max_err_pp": ms["gmm_2_log_full_lower"]["max_err_pp"],
-                    "shipped_refutation": "Reversed GMM2 polarity calls >80% of vacant Ljubljana/Maribor blocks occupied and <8% of 91-92% verified occupied Kranj/Celje blocks occupied.",
+                    "shipped_refutation": f"Reversed GMM2 polarity calls {iv['blocks'][0]['gmm2_full_lower_pred_pct']:.1f}% / {iv['blocks'][3]['gmm2_full_lower_pred_pct']:.1f}% of vacant Ljubljana/Maribor blocks occupied and {iv['blocks'][1]['gmm2_full_lower_pred_pct']:.1f}% / {iv['blocks'][4]['gmm2_full_lower_pred_pct']:.1f}% of 91-92% verified occupied Kranj/Celje blocks occupied.",
                 },
                 {
                     "alternative": "24-bin discrete conditional-independence LCA",
@@ -846,10 +880,10 @@ def build_json_manifest(fig, out_path):
                     "implied_vzhodna_tier": sc["drop_s3_v7_24bin_lca"]["Vzhodna_tier"],
                     "six_block_mae_pp": ms["discrete_lca_24bin_v7"]["mae_pp"],
                     "six_block_max_err_pp": ms["discrete_lca_24bin_v7"]["max_err_pp"],
-                    "shipped_refutation": "Fails conditional independence (+0.69 within-class water-heat correlation) and misclassifies verified occupied compact blocks near 0-2%.",
+                    "shipped_refutation": f"Fails conditional independence ({d3z['corr_wh_within_lca']:+.3f} / {d3e['corr_wh_within_lca']:+.3f} upper-class water-heat correlation) and misclassifies verified occupied compact blocks near 0-2%.",
                 },
                 {
-                    "alternative": "1D 4-component shifted-log water GMM (floors 35/45 m3/yr)",
+                    "alternative": f"1D 4-component shifted-log water GMM (floors {d3['water_1d_floors_m3'][0]}/{d3['water_1d_floors_m3'][1]} m3/yr)",
                     "zahodna_occ_pct": round(rv["S3"]["water_1d_4gmm_run1"]["Zahodna Slovenija"], 2),
                     "vzhodna_occ_pct": round(rv["S3"]["water_1d_4gmm_run1"]["Vzhodna Slovenija"], 2),
                     "implied_zahodna_eur_m": sc["drop_s3_water_1d_4gmm_run1"]["Zahodna_eur_m"],
@@ -858,7 +892,7 @@ def build_json_manifest(fig, out_path):
                     "implied_vzhodna_tier": sc["drop_s3_water_1d_4gmm_run1"]["Vzhodna_tier"],
                     "six_block_mae_pp": ms["water_1d_4gmm_run1"]["mae_pp"],
                     "six_block_max_err_pp": ms["water_1d_4gmm_run1"]["max_err_pp"],
-                    "shipped_refutation": "Omits heating and electricity; predicts 65-80% active on 17-19% verified occupied Ljubljana and Maribor vacancy blocks.",
+                    "shipped_refutation": "Omits heating and electricity; predicts >55% active on 17-19% verified occupied Ljubljana and Maribor vacancy blocks and flips Vzhodna to Tier IV.",
                 },
                 {
                     "alternative": "Naive raw average of purposive inspection blocks",

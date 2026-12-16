@@ -775,6 +775,9 @@ def analyze_step2(target_dir, grant_rule):
 
         elig_kss_pct = 100.0 * variants["S2_v01_kss_leaveout_akm"][t] / grant
         diag["split_sample_seeds"] = [101, 102]
+        diag["hutchinson_probes"] = 120
+        diag["jlt_projections"] = 160
+        diag["hutchinson_jlt_seeds"] = [9727, 9728]
         diag["treasury_stats"][t] = {
             "n_workers": n_w,
             "n_firms": n_f,
@@ -1021,6 +1024,13 @@ def analyze_step3(target_dir):
         "pca_whitened_gmm_diag",
         "pca_whitened_gmm_diag_n10",
         "water_1d_4gmm_run1",
+        "ols_water_resid_1dgmm",
+        "ols_water_resid_1dgmm_lower",
+        "ols_heat_resid_1dgmm",
+        "ols_elec_resid_1dgmm",
+        "pc1_1dgmm",
+        "pc2_1dgmm",
+        "pc3_1dgmm",
         "discrete_lca_24bin_v7",
         "any_nonzero_naive",
         "block_mean_naive",
@@ -1034,7 +1044,7 @@ def analyze_step3(target_dir):
         "meters_dedup_rows": len(seen_r),
         "dwellings_db": n_dwellings_db,
         "operators_db": n_operators_db,
-        "water_1d_floors_m3": [35, 45],
+        "water_1d_floors_m3": [7, 7],
         "treasury_stats": {},
     }
 
@@ -1042,7 +1052,7 @@ def analyze_step3(target_dir):
     insp_raw = json.load(open(insp_path, encoding="utf-8"))
     insp_blocks = insp_raw["inspection_blocks"]
 
-    water_floors = {"Zahodna Slovenija": 35.0, "Vzhodna Slovenija": 45.0}
+    water_floors = {"Zahodna Slovenija": 7.0, "Vzhodna Slovenija": 7.0}
     keys_by_t = {}
     X_phys_by_t = {}
     X_log_by_t = {}
@@ -1125,12 +1135,40 @@ def analyze_step3(target_dir):
         hi_pw10 = int(np.argmax([X_log[lbl_pw10 == c].sum(axis=1).mean() for c in range(2)]))
         rivals["pca_whitened_gmm_diag_n10"][t] = 100.0 * float(gm_pw10.weights_[hi_pw10])
 
-        # Univariate 4-component shifted-log water GMM (Response 1 route: floors 35 / 45 m3/yr)
+        # Univariate 4-component shifted-log water GMM (floors 7 / 7 m3/yr)
         w_shift = np.log10(np.maximum(X_phys[:, 0] - water_floors[t], 1e-6)).reshape(-1, 1)
         gm_w4 = GaussianMixture(n_components=4, n_init=10, random_state=0, tol=1e-6, max_iter=500).fit(w_shift)
         lo_w4 = int(np.argmin(gm_w4.means_.ravel()))
         rivals["water_1d_4gmm_run1"][t] = 100.0 * (1.0 - float(gm_w4.weights_[lo_w4]))
         p_w4 = 1.0 - gm_w4.predict_proba(w_shift)[:, lo_w4]
+
+        # Single-utility OLS residual + 1D 2-component GMM shortcuts (ln U_i ~ 1 + ln U_j + ln U_k)
+        ols_keys = ("ols_water_resid_1dgmm", "ols_heat_resid_1dgmm", "ols_elec_resid_1dgmm")
+        for i_u, ok in enumerate(ols_keys):
+            others = [j for j in range(3) if j != i_u]
+            M_ols = np.column_stack([np.ones(len(X_log)), X_log[:, others]])
+            r_ols = X_log[:, i_u] - M_ols @ np.linalg.lstsq(M_ols, X_log[:, i_u], rcond=None)[0]
+            gm_o = GaussianMixture(n_components=2, n_init=5, random_state=0).fit(r_ols.reshape(-1, 1))
+            hi_o = int(np.argmax(gm_o.means_.ravel()))
+            p_o = gm_o.predict_proba(r_ols.reshape(-1, 1))[:, hi_o]
+            rivals[ok][t] = 100.0 * float(gm_o.weights_[hi_o])
+            prob_maps[t][ok] = p_o
+            if i_u == 0:
+                rivals["ols_water_resid_1dgmm_lower"][t] = 100.0 - rivals[ok][t]
+                prob_maps[t]["ols_water_resid_1dgmm_lower"] = 1.0 - p_o
+
+        # Principal component 1D 2-component GMM shortcuts (PC1, PC2, PC3 ordered by descending variance)
+        Xc_p = X_log - X_log.mean(axis=0)
+        _, evec_p = np.linalg.eigh(np.cov(Xc_p.T))
+        for k_p, pk_name in enumerate(("pc1_1dgmm", "pc2_1dgmm", "pc3_1dgmm")):
+            pv = Xc_p @ evec_p[:, 2 - k_p]
+            if float(np.corrcoef(pv, X_log.sum(axis=1))[0, 1]) < 0.0:
+                pv = -pv
+            gm_p = GaussianMixture(n_components=2, n_init=5, random_state=0).fit(pv.reshape(-1, 1))
+            hi_p = int(np.argmax(gm_p.means_.ravel()))
+            p_pc = gm_p.predict_proba(pv.reshape(-1, 1))[:, hi_p]
+            rivals[pk_name][t] = 100.0 * float(gm_p.weights_[hi_p])
+            prob_maps[t][pk_name] = p_pc
 
         pi_lca, r_lca = _discrete_lca_24bin(X_log)
         rivals["discrete_lca_24bin_v7"][t] = 100.0 * pi_lca
@@ -1201,6 +1239,7 @@ def analyze_step3(target_dir):
             "all_active_pred_pct": round(100.0 * float(prob_maps[t]["all_active"][idx].mean()), 2),
             "gmm2_full_upper_pred_pct": round(100.0 * float(prob_maps[t]["gmm_2_log_full_upper"][idx].mean()), 2),
             "gmm2_full_lower_pred_pct": round(100.0 * float(prob_maps[t]["gmm_2_log_full_lower"][idx].mean()), 2),
+            "ols_water_resid_pred_pct": round(100.0 * float(prob_maps[t]["ols_water_resid_1dgmm"][idx].mean()), 2),
             "lca24_pred_pct": round(100.0 * float(prob_maps[t]["discrete_lca_24bin_v7"][idx].mean()), 2),
             "water_1d_4gmm_pred_pct": round(100.0 * float(prob_maps[t]["water_1d_4gmm_run1"][idx].mean()), 2),
         })
@@ -1336,8 +1375,11 @@ def run_full_analysis(target_dir):
         golden[t]["variant_eligible_max_k"] = round(elig_max[t], 2)
 
     scenario_defs = {
-        "all_frontier_pipeline": (r1["arm_disc_logit_2025"], r2["akm_plugin_norm"], r3["discrete_lca_24bin_v7"]),
-        "reflex_naive_pipeline": (r1["hist_2425_audit_mean"], r2["raw_annual_income_emp"], r3["gmm_2_log_full"]),
+        "all_frontier_pipeline": (r1["arm_disc_logit_2025"], r2["akm_plugin_norm"], r3["ols_water_resid_1dgmm"]),
+        "v7_frontier_lca_pipeline": (r1["arm_disc_logit_2025"], r2["akm_plugin_norm"], r3["discrete_lca_24bin_v7"]),
+        "v8b_run1_exact_pipeline": (g1, r2["akm_plugin_norm"], r3["ols_water_resid_1dgmm"]),
+        "reflex_naive_pipeline": (r1["hist_2425_audit_mean"], r2["raw_annual_income_emp"], r3["kmeans_2_log"]),
+        "reflex_gmm2_pipeline": (r1["hist_2425_audit_mean"], r2["raw_annual_income_emp"], r3["gmm_2_log_full"]),
         "drop_s1_pooled_logit": (r1["pooled_logit_raw"], g2, g3),
         "drop_s1_v7_2025_logit": (r1["arm_disc_logit_2025"], g2, g3),
         "drop_s1_arm_disc_pooled": (r1["arm_disc_logit_pooled"], g2, g3),
@@ -1364,6 +1406,13 @@ def run_full_analysis(target_dir):
         "drop_s3_pca_white_gmm": (g1, g2, r3["pca_whitened_gmm_diag"]),
         "drop_s3_pca_white_gmm_n10": (g1, g2, r3["pca_whitened_gmm_diag_n10"]),
         "drop_s3_water_1d_4gmm_run1": (g1, g2, r3["water_1d_4gmm_run1"]),
+        "drop_s3_ols_water_resid": (g1, g2, r3["ols_water_resid_1dgmm"]),
+        "drop_s3_ols_water_resid_lower": (g1, g2, r3["ols_water_resid_1dgmm_lower"]),
+        "drop_s3_ols_heat_resid": (g1, g2, r3["ols_heat_resid_1dgmm"]),
+        "drop_s3_ols_elec_resid": (g1, g2, r3["ols_elec_resid_1dgmm"]),
+        "drop_s3_pc1_1dgmm": (g1, g2, r3["pc1_1dgmm"]),
+        "drop_s3_pc2_1dgmm": (g1, g2, r3["pc2_1dgmm"]),
+        "drop_s3_pc3_1dgmm": (g1, g2, r3["pc3_1dgmm"]),
         "drop_s3_v7_24bin_lca": (g1, g2, r3["discrete_lca_24bin_v7"]),
         "drop_s3_any_nonzero": (g1, g2, r3["any_nonzero_naive"]),
         "drop_s3_block_mean_naive": (g1, g2, r3["block_mean_naive"]),

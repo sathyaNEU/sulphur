@@ -59,10 +59,10 @@ def compute_all():
     # Frontier rigorous pipeline vs direct reflex baseline
     rig1 = rv["S1"]["arm_disc_logit_2025"]
     rig2 = rv["S2"]["akm_plugin_norm"]
-    rig3 = rv["S3"]["discrete_lca_24bin_v7"]
+    rig3 = rv["S3"]["ols_water_resid_1dgmm"]
     ref1 = rv["S1"]["hist_2425_audit_mean"]
     ref2 = rv["S2"]["raw_annual_income_emp"]
-    ref3 = rv["S3"]["gmm_2_log_full"]
+    ref3 = rv["S3"]["kmeans_2_log"]
 
     gold_liab = _liab(g1, g2, g3)
     gold_ans = _call_str(gold_liab, bands)
@@ -261,8 +261,8 @@ def compute_all():
                     "s1_bt25_mae_gap_pp": [1.5, 10.0],
                     "s2_var_inflation_ratio_min": [3.0, 8.0],
                     "s2_corr_ap_kss_min": [0.55, 0.99],
-                    "s3_delta_ll_ica_vs_gmm2_min": [5000.0, 12000.0],
-                    "s3_corr_wh_within_lca_min": [0.50, 0.90],
+                    "s3_delta_ll_ica_vs_gmm2_min": [5000.0, 14000.0],
+                    "s3_corr_wh_within_lca_min": [0.50, 0.96],
                 },
                 "passes": {
                     "quick": {
@@ -296,15 +296,15 @@ def compute_all():
         "hints": [
             {"sentence": "Administrative signs-of-life proxies rotate across filing channels (eUprava digital vs municipal desk) under label shift and require channel-stratified generative prior-shift deconvolution rather than 2025 channel logistic regression or audit-year trend extrapolation.", "rescues": ["R2"]},
             {"sentence": "In the sparse 2-year bipartite household-employer panel with strong positive assortative matching, plug-in two-way fixed effects suffer massive limited-mobility variance inflation from bipartite graph leverage and crossed random effects imposing zero covariance absorb assortative matching into household variance; exact leave-out (Kline-Saggio-Solvsten) or trace (Andrews) AKM bias correction is required.", "rescues": ["R3"]},
-            {"sentence": "Unlabelled physical water, district-heating, and electricity meter readings are non-orthogonal linear mixtures of a lower-variance bimodal occupancy source and higher-variance unimodal building-envelope (Gamma) and heat-pump-substitution (Laplace) confounders, defeating GMM(K=2,3,4), KMeans, PCA, and 24-bin discrete LCA in favor of non-Gaussian Independent Component Analysis (FastICA or JADE).", "rescues": ["R4"]},
+            {"sentence": "Unlabelled physical water, district-heating, and electricity meter readings are non-orthogonal linear mixtures of a lower-variance bimodal occupancy source and higher-variance unimodal building-envelope (Gamma) and thermal-load (Laplace) confounders, defeating GMM(K=2,3,4), KMeans, OLS-residual 1D GMM, PCA 1D GMM, and 24-bin discrete LCA in favor of non-Gaussian Independent Component Analysis (FastICA or JADE).", "rescues": ["R4"]},
         ],
         "routes": [
             {"name": "golden (Arm EM + KSS Leave-Out AKM + FastICA Unmixing)", "answer": gold_ans, "golden": True},
-            {"name": "reflex (Historical Audit + Raw Annual Income + Log Full GMM)", "answer": ref_ans},
-            {"name": "rigorous ML (2025 Channel Logit + Plug-In AKM OLS + 24-Bin Discrete LCA)", "answer": rig_ans},
+            {"name": "reflex (Historical Audit + Raw Annual Income + K-Means Log)", "answer": ref_ans},
+            {"name": "rigorous ML (2025 Channel Logit + Plug-In AKM OLS + OLS Log-Water Residual 1D GMM)", "answer": rig_ans},
             {"name": "Step 1 lost alone (2025 Channel Logit)", "answer": d1_ans},
             {"name": "Step 2 lost alone (Plug-In AKM OLS)", "answer": d2_ans},
-            {"name": "Step 3 lost alone (24-Bin Discrete LCA)", "answer": d3_ans},
+            {"name": "Step 3 lost alone (OLS Log-Water Residual 1D GMM)", "answer": d3_ans},
         ],
         "forcing": {
             "kind": "set",
@@ -312,7 +312,7 @@ def compute_all():
             "shortcuts": [
                 {"name": "Step 1 2025 channel discriminative logit dropped", "answer": d1_ans},
                 {"name": "Step 2 plug-in AKM OLS dropped", "answer": d2_ans},
-                {"name": "Step 3 24-bin discrete LCA dropped", "answer": d3_ans},
+                {"name": "Step 3 OLS log-water residual 1D GMM dropped", "answer": d3_ans},
             ],
             "perturbations": perturbs,
         },

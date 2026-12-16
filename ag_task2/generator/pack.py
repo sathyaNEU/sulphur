@@ -678,39 +678,39 @@ def _write_occupancy_inspections_json(out_dir, s3_data, dw_rows):
     block_specs = [
         (
             "BLK-SI04-01", "Zahodna Slovenija", "Ljubljana", "SI041",
-            "2026-11-12", "Rok Vidmar", "Vacancy and probate estate verification",
+            "2026-11-10", "Rok Vidmar", "Vacancy and probate estate verification",
             54, 10, 44,
-            lambda s2, s3: (s2 > -0.35) & (s2 < 0.20) & (s3 > -0.45) & (s3 < 0.25),
+            lambda s2, s3: (s2 > -0.45) & (s2 < 0.25) & (s3 > -0.50) & (s3 < 0.30),
         ),
         (
             "BLK-SI04-02", "Zahodna Slovenija", "Kranj", "SI042",
-            "2026-11-19", "Tjasa Hribar", "Active residential occupancy verification",
+            "2026-11-18", "Tjasa Hribar", "Active residential occupancy verification",
             49, 45, 4,
-            lambda s2, s3: (s2 > 0.65) & (s3 > 0.35),
+            lambda s2, s3: (s2 > 0.50) & (s3 > 0.25),
         ),
         (
             "BLK-SI04-03", "Zahodna Slovenija", "Koper", "SI044",
-            "2026-11-26", "Matej Kovacic", "Municipal multi-family tenant verification",
+            "2026-11-27", "Matej Kovacic", "Municipal multi-family tenant verification",
             57, 53, 4,
-            lambda s2, s3: (s2 < -0.40) & (s3 < -0.30),
+            lambda s2, s3: (s2 < -0.45) & (s3 < -0.35),
         ),
         (
             "BLK-SI03-01", "Vzhodna Slovenija", "Maribor", "SI032",
-            "2026-12-03", "Branka Mlakar", "Vacancy and probate estate verification",
+            "2026-12-02", "Branka Mlakar", "Vacancy and probate estate verification",
             52, 9, 43,
-            lambda s2, s3: (s2 > -0.35) & (s2 < 0.20) & (s3 > -0.45) & (s3 < 0.25),
+            lambda s2, s3: (s2 > -0.45) & (s2 < 0.25) & (s3 > -0.50) & (s3 < 0.30),
         ),
         (
             "BLK-SI03-02", "Vzhodna Slovenija", "Celje", "SI034",
-            "2026-12-10", "Damjan Kosir", "Active residential occupancy verification",
+            "2026-12-11", "Damjan Kosir", "Active residential occupancy verification",
             47, 43, 4,
-            lambda s2, s3: (s2 > 0.65) & (s3 > 0.35),
+            lambda s2, s3: (s2 > 0.50) & (s3 > 0.25),
         ),
         (
             "BLK-SI03-03", "Vzhodna Slovenija", "Novo mesto", "SI037",
-            "2026-12-17", "Alenka Rozman", "Municipal multi-family tenant verification",
+            "2026-12-16", "Alenka Rozman", "Municipal multi-family tenant verification",
             58, 53, 5,
-            lambda s2, s3: (s2 < -0.40) & (s3 < -0.30),
+            lambda s2, s3: (s2 < -0.45) & (s3 < -0.35),
         ),
     ]
 

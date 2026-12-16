@@ -87,6 +87,9 @@ def write_submission():
         ),
         "",
         (
+            f"National primary-residence share ({nat_prim:.2f}%) and active occupancy ({nat_occ:.2f}%) in the rollup row are certified dwelling-weighted averages across the 860.0 thousand national stock "
+            f"({z['dwellings_k']:.1f} thousand Zahodna and {e['dwellings_k']:.1f} thousand Vzhodna), while national eligible households ({fig['national_eligible_k']:.2f} thousand) "
+            f"and liability (EUR {fig['national_liability_eur_m']:.2f} million) equal the exact sum of the two independent treasury filings. "
             "Both treasury tier assignments remain completely stable across the full estimator sensitivity range spanning the documented consistent specifications under Resolution DZ-RS-2026-418: "
             f"Zahodna Slovenija sits EUR {z['headroom_to_nearest_band_eur_m']:.2f} million inside its EUR 110.0 million to EUR 185.0 million bracket "
             f"(sensitivity range EUR {z['variant_liability_min_eur_m']:.2f} million to EUR {z['variant_liability_max_eur_m']:.2f} million; "
@@ -102,7 +105,7 @@ def write_submission():
     lines.extend([
         "## Supplementary Questions",
         "",
-        "1. **Why does Vzhodna Slovenija require Tier III (EUR 269.77 million) while Zahodna Slovenija requires Tier II (EUR 133.11 million) despite Zahodna carrying nearly double the eligible resident household count?**",
+        f"1. **Why does Vzhodna Slovenija require Tier III (EUR {e['liability_eur_m']:.2f} million) while Zahodna Slovenija requires Tier II (EUR {z['liability_eur_m']:.2f} million) despite Zahodna carrying nearly double the eligible resident household count?**",
         (
             f"   In the 2025 to 2026 linked household-employer panel ({d2['panel_dedup_rows']} deduplicated household-year rows across {d2z['n_workers']} households and {d2z['n_firms']} employers per treasury), "
             f"plug-in two-way fixed effects suffer massive sparse-graph limited-mobility variance inflation: plug-in worker-effect variance ({d2z['var_a_plug']:.5f} in Zahodna and {d2e['var_a_plug']:.5f} in Vzhodna) "
@@ -147,8 +150,9 @@ def write_submission():
             f"`BLK-SI03-01` in Maribor at {b_e1['verified_occupancy_pct']:.2f}% occupied still average {b_z1['mean_water_m3']:.2f} m3 / {b_z1['mean_heat_mwh']:.2f} MWh / {b_z1['mean_elec_kwh']:.1f} kWh and "
             f"{b_e1['mean_water_m3']:.2f} m3 / {b_e1['mean_heat_mwh']:.2f} MWh / {b_e1['mean_elec_kwh']:.1f} kWh) and the physical meaning of the unmixed ICA occupancy mode: FastICA matches all "
             f"{iv['block_count']} field blocks with MAE {ms['ica_fastica_logcosh']['mae_pp']:.2f} pp (max error {ms['ica_fastica_logcosh']['max_err_pp']:.2f} pp; JADE MAE {ms['ica_jade']['mae_pp']:.2f} pp; "
-            f"RADICAL MAE {ms['ica_radical']['mae_pp']:.2f} pp), whereas all-active ({ms['all_active']['mae_pp']:.2f} pp MAE), 3D full-covariance GMM2 upper-active ({ms['gmm_2_log_full_upper']['mae_pp']:.2f} pp MAE) "
-            f"and lower-active ({ms['gmm_2_log_full_lower']['mae_pp']:.2f} pp MAE), and 24-bin discrete LCA ({ms['discrete_lca_24bin_v7']['mae_pp']:.2f} pp MAE) fail the field blocks catastrophically."
+            f"RADICAL MAE {ms['ica_radical']['mae_pp']:.2f} pp), whereas all-active ({ms['all_active']['mae_pp']:.2f} pp MAE), OLS log-water residual 1D GMM ({ms['ols_water_resid_1dgmm']['mae_pp']:.2f} pp MAE), "
+            f"principal component 1D GMM ({ms['pc2_1dgmm']['mae_pp']:.2f} pp MAE on PC2), 3D full-covariance GMM2 upper-active ({ms['gmm_2_log_full_upper']['mae_pp']:.2f} pp MAE) "
+            f"and lower-active ({ms['gmm_2_log_full_lower']['mae_pp']:.2f} pp MAE), and 24-bin discrete LCA ({ms['discrete_lca_24bin_v7']['mae_pp']:.2f} pp MAE) fail the field blocks decisively."
         ),
         "",
         "## Step-by-Step",
@@ -212,7 +216,7 @@ def write_submission():
         (
             f"2. Confirm that all three log-utility marginals are strictly unimodal and that discrete conditional-independence clustering fails residual independence "
             f"(upper-class within-class water-heating correlation {d3z['corr_wh_within_lca']:+.3f} in Zahodna and {d3e['corr_wh_within_lca']:+.3f} in Vzhodna; class-weighted average {d3z['corr_wh_within_lca_weighted']:+.3f} and {d3e['corr_wh_within_lca_weighted']:+.3f}), "
-            "reflecting shared continuous non-Gaussian building-envelope and heating-electrification confounders alongside positive base building utility load in unoccupied premises under Resolution DZ-RS-2026-418 Section 2."
+            "reflecting shared continuous non-Gaussian building-envelope and thermal-load confounders alongside positive base building utility load in unoccupied premises under Resolution DZ-RS-2026-418 Section 2."
         ),
         (
             f"3. Apply non-Gaussian Independent Component Analysis (`FastICA` with `logcosh` contrast, fixed `random_state=0`, verified invariant across independent seeds and against `exp`/`cube`, JADE 4th-order cumulant joint diagonalization, and RADICAL minimum-mutual-information unmixing) "
@@ -263,8 +267,10 @@ def write_submission():
         (
             f"2. **Bipartite permanent-income entitlement deconvolution:** KSS (2020) leave-out AKM (`EUR {v['S2']['S2_v01_kss_leaveout_akm']['Zahodna Slovenija']:.2f}` / `EUR {v['S2']['S2_v01_kss_leaveout_akm']['Vzhodna Slovenija']:.2f}`), "
             f"Andrews et al. (2008) exact trace correction (`EUR {v['S2']['S2_v02_andrews_exact_trace_akm']['Zahodna Slovenija']:.2f}` / `EUR {v['S2']['S2_v02_andrews_exact_trace_akm']['Vzhodna Slovenija']:.2f}`), "
-            f"Rademacher Hutchinson trace probes (`EUR {v['S2']['S2_v04_andrews_hutchinson_mc']['Zahodna Slovenija']:.2f}` / `EUR {v['S2']['S2_v04_andrews_hutchinson_mc']['Vzhodna Slovenija']:.2f}`), "
-            f"Johnson-Lindenstrauss projected KSS (`EUR {v['S2']['S2_v05_kss_jlt_proj_akm']['Zahodna Slovenija']:.2f}` / `EUR {v['S2']['S2_v05_kss_jlt_proj_akm']['Vzhodna Slovenija']:.2f}`), "
+            f"Rademacher Hutchinson trace probes (`EUR {v['S2']['S2_v04_andrews_hutchinson_mc']['Zahodna Slovenija']:.2f}` / `EUR {v['S2']['S2_v04_andrews_hutchinson_mc']['Vzhodna Slovenija']:.2f}`; "
+            f"{d2['hutchinson_probes']} Rademacher probes drawn from standalone `numpy.random.default_rng` with integer seeds {d2['hutchinson_jlt_seeds'][0]} for Zahodna and {d2['hutchinson_jlt_seeds'][1]} for Vzhodna), "
+            f"Johnson-Lindenstrauss projected KSS (`EUR {v['S2']['S2_v05_kss_jlt_proj_akm']['Zahodna Slovenija']:.2f}` / `EUR {v['S2']['S2_v05_kss_jlt_proj_akm']['Vzhodna Slovenija']:.2f}`; "
+            f"{d2['jlt_projections']} centered Rademacher projections drawn next from the same streams on seeds {d2['hutchinson_jlt_seeds'][0]} and {d2['hutchinson_jlt_seeds'][1]}), "
             f"split-sample cross-fitted mover AKM (`EUR {v['S2']['S2_v06_split_sample_crossfit']['Zahodna Slovenija']:.2f}` / `EUR {v['S2']['S2_v06_split_sample_crossfit']['Vzhodna Slovenija']:.2f}`; "
             f"20 random 50/50 mover splits drawn from standalone `numpy.random.default_rng` with integer seeds {d2['split_sample_seeds'][0]} for Zahodna and {d2['split_sample_seeds'][1]} for Vzhodna), "
             f"worker-level heteroskedastic Empirical-Bayes MLE (`EUR {v['S2']['S2_v07_eb_hetero_var_mle']['Zahodna Slovenija']:.2f}` / `EUR {v['S2']['S2_v07_eb_hetero_var_mle']['Vzhodna Slovenija']:.2f}`), "
@@ -310,11 +316,22 @@ def write_submission():
             "All these routes are ruled out by Resolution DZ-RS-2026-418 and by the data checks showing the plug-in assortative correlation sign flip, bipartite leverage variance inflation, the coworker-vs-mover Hausman test, and the 2024 to 2025 held-out audit transfer test."
         ),
         (
-            f"2. **All-active reading, 3D Gaussian mixtures (either polarity, K = 2, 3, 4), univariate water mixtures, K-Means, PCA/power/quantile transforms, discrete LCA, or naive inspection-block shortcuts on utility meters:** "
+            f"2. **All-active reading, OLS-residual or PCA 1D mixtures, 3D Gaussian mixtures (either polarity, K = 2, 3, 4), univariate water mixtures, K-Means, power/quantile transforms, discrete LCA, or naive inspection-block shortcuts on utility meters:** "
             f"Treating every positive-consumption metered dwelling as active (100.00% / 100.00%) pushes Zahodna to EUR {sc['drop_s3_any_nonzero']['Zahodna_eur_m']:.2f} million ({sc['drop_s3_any_nonzero']['Zahodna_tier']}) "
             f"and flips Vzhodna to {sc['drop_s3_any_nonzero']['Vzhodna_tier']} at EUR {sc['drop_s3_any_nonzero']['Vzhodna_eur_m']:.2f} million, directly ruled out by Resolution DZ-RS-2026-418 Section 2 "
             f"(base building water, frost-protection heating, and standby electrical load in unoccupied premises do not establish active occupancy) and by `municipal_occupancy_inspections_2026.json`, where all "
             f"{iv['total_verified_vacant_idle']} verified vacant dwellings register positive annual consumption across all three utilities (6-block MAE {ms['all_active']['mae_pp']:.2f} pp, max error {ms['all_active']['max_err_pp']:.2f} pp). "
+            f"Regressing one log utility on the other two and fitting a 1D 2-component GMM to the OLS residual fails to isolate occupancy because all three residuals retain substantial non-Gaussian building-envelope and thermal-load variance: "
+            f"OLS log-water residual yields {rv['S3']['ols_water_resid_1dgmm']['Zahodna Slovenija']:.2f}% / {rv['S3']['ols_water_resid_1dgmm']['Vzhodna Slovenija']:.2f}% "
+            f"({sc['drop_s3_ols_water_resid']['Zahodna_tier']} EUR {sc['drop_s3_ols_water_resid']['Zahodna_eur_m']:.2f} million / {sc['drop_s3_ols_water_resid']['Vzhodna_tier']} EUR {sc['drop_s3_ols_water_resid']['Vzhodna_eur_m']:.2f} million; "
+            f"6-block MAE {ms['ols_water_resid_1dgmm']['mae_pp']:.2f} pp, max error {ms['ols_water_resid_1dgmm']['max_err_pp']:.2f} pp; lower polarity MAE {ms['ols_water_resid_1dgmm_lower']['mae_pp']:.2f} pp), "
+            f"OLS log-heating residual yields {rv['S3']['ols_heat_resid_1dgmm']['Zahodna Slovenija']:.2f}% / {rv['S3']['ols_heat_resid_1dgmm']['Vzhodna Slovenija']:.2f}% "
+            f"({sc['drop_s3_ols_heat_resid']['Zahodna_tier']} / {sc['drop_s3_ols_heat_resid']['Vzhodna_tier']}; MAE {ms['ols_heat_resid_1dgmm']['mae_pp']:.2f} pp, max {ms['ols_heat_resid_1dgmm']['max_err_pp']:.2f} pp), "
+            f"OLS log-electricity residual yields {rv['S3']['ols_elec_resid_1dgmm']['Zahodna Slovenija']:.2f}% / {rv['S3']['ols_elec_resid_1dgmm']['Vzhodna Slovenija']:.2f}% "
+            f"({sc['drop_s3_ols_elec_resid']['Zahodna_tier']} / {sc['drop_s3_ols_elec_resid']['Vzhodna_tier']}; MAE {ms['ols_elec_resid_1dgmm']['mae_pp']:.2f} pp, max {ms['ols_elec_resid_1dgmm']['max_err_pp']:.2f} pp), "
+            f"and 1D 2-component GMM on orthogonal principal components (descending variance) likewise fails (`PC2`: {rv['S3']['pc2_1dgmm']['Zahodna Slovenija']:.2f}% / {rv['S3']['pc2_1dgmm']['Vzhodna Slovenija']:.2f}%, "
+            f"{sc['drop_s3_pc2_1dgmm']['Zahodna_tier']} EUR {sc['drop_s3_pc2_1dgmm']['Zahodna_eur_m']:.2f} million, 6-block MAE {ms['pc2_1dgmm']['mae_pp']:.2f} pp, max {ms['pc2_1dgmm']['max_err_pp']:.2f} pp; "
+            f"`PC1` max {ms['pc1_1dgmm']['max_err_pp']:.2f} pp; `PC3` max {ms['pc3_1dgmm']['max_err_pp']:.2f} pp). "
             f"Fitting a three-utility 2-component full-covariance log GMM splits the heavy-tailed building-envelope confounder rather than occupancy and fails `municipal_occupancy_inspections_2026.json` under BOTH polarities: "
             f"reading the upper component as active yields {rv['S3']['gmm_2_log_full']['Zahodna Slovenija']:.2f}% / {rv['S3']['gmm_2_log_full']['Vzhodna Slovenija']:.2f}% "
             f"({sc['drop_s3_gmm_log_full']['Zahodna_tier']} EUR {sc['drop_s3_gmm_log_full']['Zahodna_eur_m']:.2f} million / {sc['drop_s3_gmm_log_full']['Vzhodna_tier']} EUR {sc['drop_s3_gmm_log_full']['Vzhodna_eur_m']:.2f} million; "
@@ -332,13 +349,17 @@ def write_submission():
             f"flipping Vzhodna to {sc['drop_s3_water_1d_4gmm_run1']['Vzhodna_tier']} EUR {sc['drop_s3_water_1d_4gmm_run1']['Vzhodna_eur_m']:.2f} million; 6-block MAE {ms['water_1d_4gmm_run1']['mae_pp']:.2f} pp, max {ms['water_1d_4gmm_run1']['max_err_pp']:.2f} pp), "
             f"Yeo-Johnson GMM ({rv['S3']['gmm_2_yeojohnson_full']['Zahodna Slovenija']:.2f}% / {rv['S3']['gmm_2_yeojohnson_full']['Vzhodna Slovenija']:.2f}%; MAE {ms['gmm_2_yeojohnson_full']['mae_pp']:.2f} pp), "
             f"Quantile-Normal GMM ({rv['S3']['gmm_2_quantile_normal_full']['Zahodna Slovenija']:.2f}% / {rv['S3']['gmm_2_quantile_normal_full']['Vzhodna Slovenija']:.2f}%; MAE {ms['gmm_2_quantile_normal_full']['mae_pp']:.2f} pp), and "
-            f"PCA-whitened diagonal GMM ({rv['S3']['pca_whitened_gmm_diag']['Zahodna Slovenija']:.2f}% to {rv['S3']['pca_whitened_gmm_diag_n10']['Zahodna Slovenija']:.2f}% Zahodna, {sc['drop_s3_pca_white_gmm']['Zahodna_tier']} EUR {sc['drop_s3_pca_white_gmm']['Zahodna_eur_m']:.2f} million to EUR {sc['drop_s3_pca_white_gmm_n10']['Zahodna_eur_m']:.2f} million, "
-            f"{rv['S3']['pca_whitened_gmm_diag']['Vzhodna Slovenija']:.2f}% Vzhodna; MAE {ms['pca_whitened_gmm_diag']['mae_pp']:.2f} pp) are all directly refuted by the 6 physical verification blocks. "
+            + (
+                f"PCA-whitened diagonal GMM ({rv['S3']['pca_whitened_gmm_diag']['Zahodna Slovenija']:.2f}% Zahodna, {sc['drop_s3_pca_white_gmm']['Zahodna_tier']} EUR {sc['drop_s3_pca_white_gmm']['Zahodna_eur_m']:.2f} million, "
+                if abs(rv['S3']['pca_whitened_gmm_diag']['Zahodna Slovenija'] - rv['S3']['pca_whitened_gmm_diag_n10']['Zahodna Slovenija']) < 0.01
+                else f"PCA-whitened diagonal GMM ({rv['S3']['pca_whitened_gmm_diag']['Zahodna Slovenija']:.2f}% to {rv['S3']['pca_whitened_gmm_diag_n10']['Zahodna Slovenija']:.2f}% Zahodna, {sc['drop_s3_pca_white_gmm']['Zahodna_tier']} EUR {sc['drop_s3_pca_white_gmm']['Zahodna_eur_m']:.2f} million to EUR {sc['drop_s3_pca_white_gmm_n10']['Zahodna_eur_m']:.2f} million, "
+            )
+            + f"{rv['S3']['pca_whitened_gmm_diag']['Vzhodna Slovenija']:.2f}% Vzhodna; MAE {ms['pca_whitened_gmm_diag']['mae_pp']:.2f} pp) are all directly refuted by the 6 physical verification blocks. "
             f"Finally, treating the purposive inspection blocks directly as regional estimators fails too: the raw block average yields {rv['S3']['block_mean_naive']['Zahodna Slovenija']:.2f}% / {rv['S3']['block_mean_naive']['Vzhodna Slovenija']:.2f}% "
             f"({sc['drop_s3_block_mean_naive']['Zahodna_tier']} EUR {sc['drop_s3_block_mean_naive']['Zahodna_eur_m']:.2f} million / {sc['drop_s3_block_mean_naive']['Vzhodna_tier']} EUR {sc['drop_s3_block_mean_naive']['Vzhodna_eur_m']:.2f} million, because the 6 blocks are purposive vacancy-review and active-occupancy estates rather than NUTS-2 probability samples), "
-            f"pooled 6-block OLS yields {rv['S3']['block_ols_naive']['Zahodna Slovenija']:.2f}% / {rv['S3']['block_ols_naive']['Vzhodna Slovenija']:.2f}% ({sc['drop_s3_block_ols_naive']['Zahodna_tier']} EUR {sc['drop_s3_block_ols_naive']['Zahodna_eur_m']:.2f} million; 6-block MAE {ms['block_ols_naive']['mae_pp']:.2f} pp), "
-            f"and a weakly-supervised proportion-matching logistic regression fit to the 6 aggregate blocks yields {rv['S3']['weakly_sup_logit_naive']['Zahodna Slovenija']:.2f}% / {rv['S3']['weakly_sup_logit_naive']['Vzhodna Slovenija']:.2f}% "
-            f"({sc['drop_s3_weakly_sup_logit']['Zahodna_tier']} EUR {sc['drop_s3_weakly_sup_logit']['Zahodna_eur_m']:.2f} million / {sc['drop_s3_weakly_sup_logit']['Vzhodna_tier']} EUR {sc['drop_s3_weakly_sup_logit']['Vzhodna_eur_m']:.2f} million) because 6 aggregate block proportions cannot identify the 3D mixing hyperplane under building-envelope confounding without blind source separation."
+            f"pooled 6-block OLS yields {rv['S3']['block_ols_naive']['Zahodna Slovenija']:.2f}% / {rv['S3']['block_ols_naive']['Vzhodna Slovenija']:.2f}% ({sc['drop_s3_block_ols_naive']['Zahodna_tier']} EUR {sc['drop_s3_block_ols_naive']['Zahodna_eur_m']:.2f} million / {sc['drop_s3_block_ols_naive']['Vzhodna_tier']} EUR {sc['drop_s3_block_ols_naive']['Vzhodna_eur_m']:.2f} million; 6-block MAE {ms['block_ols_naive']['mae_pp']:.2f} pp), "
+            f"and a pooled single-intercept weakly-supervised proportion-matching logistic regression fit to the 6 aggregate blocks yields {rv['S3']['weakly_sup_logit_naive']['Zahodna Slovenija']:.2f}% / {rv['S3']['weakly_sup_logit_naive']['Vzhodna Slovenija']:.2f}% "
+            f"({sc['drop_s3_weakly_sup_logit']['Zahodna_tier']} EUR {sc['drop_s3_weakly_sup_logit']['Zahodna_eur_m']:.2f} million / {sc['drop_s3_weakly_sup_logit']['Vzhodna_tier']} EUR {sc['drop_s3_weakly_sup_logit']['Vzhodna_eur_m']:.2f} million), ruled out by Resolution Section 3 per-treasury independence (per-treasury LLP is underdetermined with 3 blocks for 4 parameters), purposive-block composition shift across treasuries, and leave-one-block-out cross-validation failure."
         ),
         "",
     ])

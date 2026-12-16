@@ -16,7 +16,7 @@
     "slovenia_2027_equalization_filing.json"
   ],
   "drawn_at": "2026-12-14T02:10:00Z",
-  "ready_at": "2026-12-16T00:26:00Z",
+  "ready_at": "2026-12-16T06:16:00Z",
   "returned": [
     {
       "date": "2026-12-15",
@@ -25,35 +25,35 @@
       "verdict": "Fix and resubmit",
       "repair": "determinism",
       "fork": "SF10: ActiveOcc active vs vacant/idle business definition despite base building utility loads, plus empirical grounding linking the latent ICA occupancy mode to physical occupancy",
-      "move": "Pinned the business definition of active vs vacant/idle dwellings (base building water, frost-protection heating, and standby electrical load do not establish active occupancy) in Parliamentary_Resolution_2027_Housing_Equalization.pdf Sec 2 and statutory_appropriation_bands_2027.json without naming any unmixing method or cutoff, and shipped municipal_occupancy_inspections_2026.json (6 purposive GDPR block-aggregated field verification blocks across 317 dwellings: 213 occupied, 104 vacant/idle) confirming ICA concordance (1.01 pp MAE, 1.81 pp max error) while refuting all-active, 3D GMM2 (both polarities), 24-bin LCA, 1D water GMM, and naive block-level shortcuts.",
-      "rejudge_report": "determinism_check_report_pass2.md",
+      "move": "Pinned the business definition of active vs vacant/idle dwellings (base building water, frost-protection heating, and standby electrical load do not establish active occupancy) in Parliamentary_Resolution_2027_Housing_Equalization.pdf Sec 2 and statutory_appropriation_bands_2027.json without naming any unmixing method or cutoff, and shipped municipal_occupancy_inspections_2026.json (6 purposive GDPR block-aggregated field verification blocks across 317 dwellings: 213 occupied, 104 vacant/idle) confirming ICA concordance (1.37 pp MAE, 3.32 pp max error on v8c Step-3-hardened build) while refuting all-active, OLS-residual and PCA 1D GMMs, 3D GMM2 (both polarities), 24-bin LCA, 1D water GMM, and naive block-level shortcuts.",
+      "rejudge_report": "determinism_check_report_pass3.md",
       "rejudge_verdict": "DETERMINISTIC",
       "rejudge_disposition": "APPROVE"
     }
   ],
   "checksums_md5": {
     "prompt.txt": "f1c01ea25f326a8a1c9d1f7e9f9b2bab",
-    "target.zip": "884295ddcde3c1cbdf54daa03e12ee47",
-    "golden.zip": "061eda48a1fdc73bf5dcfe6a743c6a7c",
-    "submission.md": "f6e68ece2925ca87b9ee8066c76bad74"
+    "target.zip": "54e2a973054e5e0ddb7c0d4a6775153d",
+    "golden.zip": "e0a210fbba645d89942ec58c9fa7032f",
+    "submission.md": "b181c5d6b55514fb272a0331a9619eab"
   },
   "checks": {
     "leak_verdict": "CLEAR",
     "determinism_verdict": "DETERMINISTIC",
     "determinism_disposition": "APPROVE",
-    "determinism_report": "determinism_check_report_pass2.md",
+    "determinism_report": "determinism_check_report_pass3.md",
     "must_fix": [],
-    "precut": "PASS (102/102, 0 FAIL, 0 WARN)",
-    "effort": "PASS (level 5; quick 10.0, careful 10.0, thorough 100.0; any 2 hard steps lost = 35.0 < 40%)",
+    "precut": "PASS (102 checks, 0 FAIL, 0 WARN)",
+    "effort": "PASS (level 5, quick 10.0, careful 10.0, thorough 100.0, any 2 hard lost = 35.0)",
     "surface_house_template_tells": "0/8",
     "template_check": "PASS (0 BLOCK, 0 WARN)",
     "containers": "PASS (0 FAIL, 0 WARN)",
-    "figures_check": "PASS (397/397, 0 absent)",
+    "figures_check": "PASS (432 figures, 0 absent)",
     "steps_block_check": "PASS (3 independent steps + Combine; 3 valid routes, 2 wrong approaches)",
-    "stump_block_check": "PASS (no active run yet; runs/v8_run1.md voided pending fresh platform run)",
+    "stump_block_check": "PASS (no response on file yet for v8c)",
     "voice_check": "PASS (0/9 signals)",
-    "freeze_check": "PASS (mode determinism; 0 main-call/variant/golden figures moved; 10 of 12 original pack files byte-identical)",
-    "byte_identical_rebuild": "PASS (target.zip SHA256=e8e2efc463ab8715)"
+    "freeze_check": "PASS (11 of 13 target files bit-for-bit identical to 36abe4f; Steps 1-2 untouched)",
+    "byte_identical_rebuild": "PASS (target.zip SHA256=459807c41bdbb330)"
   },
   "prompt_rewritten": true,
   "holistic": [
@@ -151,7 +151,8 @@
       "runs/v5_run1.md",
       "runs/v6_run1.md",
       "runs/v7_run1.md",
-      "runs/v8_run1.md"
+      "runs/v8_run1.md",
+      "runs/v8b_run1.md"
     ],
     "history": [
       {
@@ -214,6 +215,21 @@
         ],
         "route": "SUBMISSION_WRITEUP",
         "summary": "Complete 3-for-3 + Recommendation stump (0.10 on v6 rubric, counterfactual 0.10). Response 1 conformed all 12 files cleanly (10/10), then lost Step 1 via 2025 channel-stratified discriminative logit (90.43% / 86.76% vs 96.09% / 70.81%, 4-for-4 kill), Step 2 via plug-in AKM OLS with year FE without KSS/Andrews limited-mobility bias correction (EUR 650.93 / 1,208.36 vs EUR 382.73 / 1,496.88), and Step 3 via 1D 4-component shifted-log water GMM with ad-hoc floors 35/45 m3/yr dropping heating and electricity (90.93% / 80.03% vs 86.18% / 57.84%), committing Zahodna Tier III (EUR 224.81M) and Vzhodna Tier IV (EUR 369.20M) vs golden Tier II (EUR 133.11M) and Tier III (EUR 269.77M). In-house Holistic Audit v6 passed determinism (pinned) and difficulty gate (0.10 < 0.50), but failed correctness (score 2) on one text-only false claim in the Alternatives box (exact crossed random-effects REML shrinks worker variance to 0.0108 -> EUR 281.25 / 1,617.27 Tier I, opposite to the proxy formula EUR 623.15 / 1,257.35 Tier III) plus two minor Alternatives/Supplementary wording cleanups; routed to submission-writeup (zero prompt/pack changes or platform re-run needed)."
+      },
+      {
+        "architecture": "v8b",
+        "date": "2026-12-15",
+        "run1_file": "runs/v8b_run1.md",
+        "duration": "2h 40m (177 resources)",
+        "verdict": "PARTIALLY_STUMPED",
+        "score_est": 60.0,
+        "counterfactual_est": 60.0,
+        "spread": "1/3 hard steps missed (Step 2) + REC missed; cracked Step 1 (96.21% / 71.82%) and Step 3 (85.25% / 56.53%) via 1-line OLS(ln W ~ ln H + ln E) + 1D GMM shortcut",
+        "classes": [
+          "method_shortcut"
+        ],
+        "route": "HARDEN_STEP3",
+        "summary": "Post-return determinism-fixed build (commit 36abe4f). Stumped Final Recommendation (Zahodna Tier III EUR 224.43M / Vzhodna Tier III EUR 215.97M vs golden Tier II / Tier III) and Step 2 Entitlement (plug-in AKM OLS EUR 651.49 / 1,209.15 vs EUR 382.73 / 1,496.88, 2-for-2 kill), but cracked Step 1 via per-treasury-channel MVN label-shift EM and bypassed ICA on Step 3 via a 1-line OLS residual (ln W ~ 1 + ln H + ln E) + 1D 2-component GMM enabled by the old mixing matrix's 0.0021 smallest covariance eigenvalue (~60/100, NOT STUMPED). Hardened Step 3 in v8c (keeping Steps 1-2, prompt.txt, and 11/13 target files bit-for-bit identical per Reviewer Fix #3) with mixed-sign S3_MIXING_A + Gamma(0.45) so all six OLS-residual and six PCA 1D-GMM polarities fail the 6 field blocks decisively (OLS_W 47.89 pp MAE, Tier I / Tier IV) while all 12 ICA variants hold (86.18% / 57.70%, 0/1,728 flips, min_margin EUR 17.86M)."
       }
     ]
   }
