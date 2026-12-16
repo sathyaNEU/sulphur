@@ -1,12 +1,12 @@
 {
  "task": "task4",
- "status": "READY",
+ "status": "DESIGN",
  "domain": "general-statistics-data-science",
  "subdomain": "bayesian-modeling-posterior-inference",
  "client_domain": "general-statistics-data-science",
  "objective": "forecasting",
- "stage": 5,
- "stage_name": "ready",
+ "stage": 6,
+ "stage_name": "runs",
  "updated": "2026-12-16",
  "doctrine": "throughout",
  "architecture": 18,
@@ -50,6 +50,27 @@
   "unpinned_forks": 0,
   "giveaways": 0,
   "note": "Pass 2 determinism-judge DETERMINISTIC APPROVE (52/52 figures exact, 24 forks and strongest rivals tested, 0 crossings, Gates A-E PASS); Pass 3 calendar/timezone/PDF realism polish preserved all forecasts bit-for-bit (verify.py max_diff 5.48e-07, figures_check 194/194 PASS)"
+ },
+ "holistic": {
+  "date": "2026-12-16",
+  "mode": "holistic",
+  "report": "runs/arch18/holistic_check_v6.md",
+  "correctness": "passed",
+  "determinism": "pinned",
+  "run1": 0.66,
+  "run2": null,
+  "mean": 0.66,
+  "gate": "failed (0.50 or above; single-response mode)",
+  "steps": "3 independent steps (3 hard), labels present, heaviest step share 27%, largest item 19%",
+  "verdict": "failed",
+  "score": 2,
+  "disposition": "SEND_BACK",
+  "must_fix": [
+   "(blocking) Redesign Step 2 and/or Step 3 analytically (or add a fourth independent hard step) while keeping Step 1 intact, so strong runs fail at least two hard steps and average strictly below 0.50.",
+   "(required, not blocking) Widen written Step 1 bands to 201.0 to 224.0 CU (2.48 to 2.79) to cover all valid two-stage variants (NPMLE free prior, centered D2 RBF, non-power logit warp).",
+   "(required, not blocking) Add Run 1 valid routes (K2 class-conditional Gaussian factor MLE; exact Poisson-Binomial hierarchical probit) and wrong Step 1 route (local Gaussian peak-offset alignment) to the alternatives box.",
+   "(required, not blocking) Archive solver deliverable files alongside run1.md and collect two independent platform responses before final audit."
+  ]
  },
  "paper_pair": 10.0,
  "effort": {
@@ -130,9 +151,9 @@
  "approved": "2026-12-16",
  "delivered": "",
  "portal": {
-  "status": "READY",
+  "status": "RUNS",
   "date": "2026-12-16",
-  "note": "Architecture 18 READY for upload (target.zip fb1a7eeea299d8ad, golden.zip 4058b9301545a7a3)"
+  "note": "Arch 18 Response 1 (1h 37m, 282 resources) triaged at 60.0/100 / holistic v6 0.66 (REDESIGN): Step 1 STUMPED COLD (L166: 308.91 CU / 3.830 CP-2 vs golden 213.5 CU / 2.647 CP-1, OFF_CALL); Step 2 cracked (R246) and Step 3 cracked (R247)"
  },
  "portal_id": "",
  "portal_status": "",
@@ -293,21 +314,27 @@
   {
    "date": "2026-12-16",
    "event": "Stage 3 BUILD, Stage 4 CHECK (Passes 1-3), and Stage 5 READY completed for Architecture 18 (Yarra Predictive Systems Pty Ltd, Melbourne, AUD - MERIDIAN-9 / SAP-2027): built 14-file target pack across 7 formats (including 3 large messy CSVs and 3 unlabelled distractors), JSON + 6-tab live-formula Excel golden deliverables (yarra_2027_meridian9_mandate.json, yarra_2027_meridian9_forecast.xlsx), submission.md, metadata.json, checks.py (53/53 PASS), and independent verify.py (PASS max_diff 5.48e-07). Pass 1 audits fixed PDF table header text contrast, extract seconds, public holidays, changelog chronology, distractor over-labelling, model-family signposts, helpdesk persona reuse, and 3 determinism wording cleanups (true-Y linear/log-odds labels, score winsorizing + 0.0001 PSD floor, Binomial-mean + Exact PB historical batch likelihood). Pass 2 determinism-judge returned DETERMINISTIC APPROVE (52/52 figures exact, 0 mismatches, 0 unpinned forks across 24 tested specifications, 0 giveaways, Gates A-E PASS). Pass 3 polish fixed Dec 28 Boxing Day substitute holiday + Dec 29-31 business days, Australian daytime UTC extract hours, PageBreak before Section 4 of SAP-2027, light Section 1.2/2.2/3.1 de-signposting, non-monotonic model recalibration dates, hub-aligned helpdesk routing, and fuller postmortem layout while preserving every forecast figure bit-for-bit; Pass 3 isolated leak-reader returned CLEAN. Approved and set READY on target.zip fb1a7eeea299d8ad and golden.zip 4058b9301545a7a3 (figures_check 194/194 PASS, audit_containers 0 FAIL 0 WARN, byte-identical rebuild PASS, heart PASS max sim 0.05, surface 0 promoted pairs)."
+  },
+  {
+   "date": "2026-12-16",
+   "event": "Architecture 18 platform Run 1 (1h 37m, 282 resources, saved runs/arch18/run1.md) triaged at 60.0/100 (counterfactual 60.0) and Holistic Audit v6 0.66 (verdict failed, score 2, SEND_BACK; correctness passed, determinism pinned -> REDESIGN): Step 1 STUMPED COLD (L166: local Gaussian peak centering stacked 761 Stage-1 runs onto 814 Stage-2 runs to 308.91 CU / 3.830 Dedicated-Peak CP-2 vs golden 213.5 CU / 2.647 Burst-Elastic CP-1, OFF_CALL, -23,873 nats vs golden, residual SD 42.30 CU vs 27.12 CU floor), while Step 2 cracked via K=2 class-conditional Gaussian factor probit MLE with rotating-triple GH quadrature (R246: C_9 0.5780, BSS_9 0.3711) and Step 3 cracked via exact transaction-level Poisson-Binomial Probit GLMM with GH quadrature (R247: E[N_breach] 61.62, E[Excess] 272.34). Logged R246, R247, L166; stump block emitted and verified; status set to DESIGN for Architecture 19."
   }
  ],
  "runs": {
   "single_response": true,
-  "files": [],
-  "run1": null,
+  "files": [
+   "runs/arch18/run1.md"
+  ],
+  "run1": 60.0,
   "run2": null,
-  "average": null,
-  "counterfactual_average": null,
+  "average": 60.0,
+  "counterfactual_average": 60.0,
   "first_wrong_step": {
-   "run1": "",
+   "run1": "Independent step 1 (R2): method_shortcut",
    "run2": ""
   },
-  "triage": "",
-  "recorded": "",
+  "triage": "runs/arch18/triage.md",
+  "recorded": "2026-12-16",
   "history": [
    {
     "architecture": 3,
@@ -399,6 +426,20 @@
     "verdict": "not stumped (REDESIGN): Response 1 (57m, 217 resources) landed exact BP-1 (Atlas-Spine, CHF 8.4M) call, cracking Step 1 via Dicker Eq. 3 quadratic moment (0.7481 / 6.468, R242), Step 2 via 27-moment Wooldridge quasi-difference GMM (0.6008 / 41.30, R243), and Step 3 core via Non-Backtracking + K=3 greedy DC-SBM + pooled linear inversion (83.62 / 235.19 / ratio 2.8125 >= 2.50, R244; lost R4a and part of R4b to pooled-inversion attenuation). Re-rooting to Architecture 18.",
     "texts": "runs/arch17/run1.md",
     "triage": "runs/arch17/triage.md"
+   },
+   {
+    "architecture": 18,
+    "date": "2026-12-16",
+    "graded": true,
+    "run1_score": 60.0,
+    "holistic_run1": 0.66,
+    "counterfactual": 60.0,
+    "spread": "1 of 3 hard steps missed (Step 1 method_shortcut + self_confirming_check -> L166, OFF_CALL); Step 2 cracked (R246) and Step 3 cracked (R247)",
+    "route": "REDESIGN",
+    "verdict": "not stumped (REDESIGN): Response 1 (1h 37m, 282 resources) missed Step 1 and flipped compute posture OFF_CALL to Dedicated-Peak CP-2 (308.91 CU / 3.830 via single-peak local Gaussian centering vs golden 213.5 CU / 2.647 Burst-Elastic CP-1, -23,873 nats, residual SD 42.30 vs 27.12 CU floor -> L166), but cracked Step 2 via K=2 class-conditional Gaussian factor probit MLE (0.5780 / 0.3711 -> R246) and Step 3 via exact transaction-level Poisson-Binomial Probit GLMM + GH quadrature (61.62 / 272.34 -> R247), scoring 60.0 (triage) / 0.66 (holistic v6, failed >= 0.50).",
+    "texts": "runs/arch18/run1.md",
+    "triage": "runs/arch18/triage.md",
+    "holistic": "runs/arch18/holistic_check_v6.md"
    }
   ]
  },

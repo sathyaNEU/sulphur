@@ -24,6 +24,35 @@ def write_submission(task_dir, figs):
     br_lo, br_hi = s3["expected_breaches_band"]
     ex_lo, ex_hi = s3["expected_excess_band"]
 
+    run1_path = task_dir / "runs" / "arch18" / "run1.md"
+    stump_block = ""
+    if run1_path.exists():
+        run1_txt = run1_path.read_text(encoding="utf-8")
+        quotes = [
+            "AUTHORIZE the January 2027 MERIDIAN-9 settlement-screening rollout with Dedicated-Peak Compute (CP-2) and Tier-2 Elevated SLA Reserve (RT-2, AUD 7.5M funded).",
+            "The grand mean across the 96,000 filtered active values is 80.66052300000001 CU.",
+            "The raw fleet-average profile spans 48.463485625000004 CU at step 0 to a maximum of 94.6794768125 CU at step 42; its naive peak factor is 1.1738019205813974, which would select Standard Compute.",
+            "For each run I fitted a local nonlinear Gaussian peak model on a window around its largest active value (peak center, amplitude, width, baseline-capable fit; width bounds 0.15-10 in the final registration), then linearly interpolated each eligible profile onto a common peak-centered clock over offsets -12 to 12 at 0.25-step spacing. Peaks with fitted primary amplitude at most 100 CU were excluded (24 runs), leaving 1,576 registered runs. The population-mean aligned profile peaked at offset 0.0000; P_sync is its value, 308.9110539058505 CU.",
+            "Standard or Burst-Elastic Compute. Rejected because 3.8297675543939933 is at least 2.95.",
+            "Split-half registered means were 309.10257846402686 CU (H1, 851 runs) and 308.6862437003222 CU (H2, 725 runs).",
+            "Fixed-base / center-window peak estimates were in the same low-hundreds range (workbook Peak Registration cites 308.7-312.3 CU), far above the 237.9485 CU needed for kappa 2.95.",
+        ]
+        for q in quotes:
+            assert q in run1_txt, f"Missing quote in run1.md: {q}"
+        stump_block = f"""
+## How is each model stumped?
+
+### Independent step 1: Synchronized 2027 peak compute profile and Compute Peak Factor
+
+**Where it fails.** Response 1 missed Independent step 1 and flipped the overall rollout mandate off-call, recommending Dedicated-Peak Compute (CP-2) instead of Burst-Elastic Compute (CP-1): "{quotes[0]}" Response 1 conformed the {c1['completed_runs']:,} completed runs and grand mean active load exactly ("{quotes[1]}") and rightly rejected the naive unregistered cross-sectional mean ("{quotes[2]}"). However, instead of registering profiles on the boundary-preserving normalized cycle clock [0, 1] while separating phase warping from stage-level amplitude variation, Response 1 aligned every run onto its single largest local burst: "{quotes[3]}" That inflated P_sync over the golden {s1['sync_peak_cu']:.1f} CU (band {p_lo:.1f} to {p_hi:.1f} CU) and inflated kappa_sync above the golden {s1['kappa_sync']:.3f} (band {k_lo:.3f} to {k_hi:.3f}), pushing the posture above the {tr['compute_lines'][1]:.2f} Dedicated-Peak cutoff so Response 1 rejected Burst-Elastic Compute: "{quotes[4]}" Response 2 was not produced by the platform (single-response mode).
+
+**Why it's fair.** The two-stage antithetic structure and non-rigid cycle timing warps are not planted anomalies in a few rows; they govern all {c1['completed_runs']:,} completed runs across `pipeline_cycle_profiles_2026.csv` and `pipeline_registry_2026.tsv`. SAP-2027 Section 3.1 explicitly defines P_sync over the normalized cycle clock as the maximum of the population-mean underlying active profile under synchronized scheduling, and Section 3.4 explicitly requires checking every adopted specification for empirical consistency against the settled 2026 archives. Direct model-free diagnostics on `pipeline_cycle_profiles_2026.csv` expose the single-peak failure immediately against the second-difference measurement noise floor of {s1['sigma_diff_floor_cu']:.2f} CU: single-template registration leaves large unmodeled residuals and loses over {s1['ll_gain_vs_1tpl']:,.0f} nats of Gaussian log-likelihood against joint amplitude-phase registration ({s1['ll_golden']:.1f} vs {s1['ll_1tpl']:.1f} for single-template elastic warping EM, residual SD {s1['sigma_golden_cu']:.2f} CU vs {s1['sigma_1tpl_cu']:.2f} CU). Rather than testing full-profile residual SD, log-likelihood, or secondary peaks across the normalized cycle clock, Response 1 validated only with self-confirming split-half, hub, and local-window checks ("{quotes[5]}" and "{quotes[6]}") that repeat the same peak-stacking error across every slice.
+
+**Why it takes reasoning.** Recognizing that raw cross-sectional averaging smears peaks ({s1['rivals']['agg_mean']['kappa']:.3f}) is not enough, and even obvious curve-alignment repairs fail on the opposite side. By centering each curve on its single largest peak, Response 1 stacked early-stage-dominant runs directly on top of late-stage-dominant runs at offset 0, estimating the average per-run maximum rather than the synchronized population-mean maximum over the normalized cycle clock. Per-curve GCV smoothing-spline maxima yield {s1['rivals']['spline_max']['peak_cu']:.1f} CU ({s1['rivals']['spline_max']['kappa']:.3f}), rigid cross-correlation shift alignment yields {s1['rivals']['rigid_cc']['peak_cu']:.1f} CU ({s1['rivals']['rigid_cc']['kappa']:.3f}), and even boundary-preserving single-template elastic warping EM still stacks both stages together at {s1['rivals']['one_tpl_em']['peak_cu']:.1f} CU ({s1['rivals']['one_tpl_em']['kappa']:.3f}, residual SD {s1['sigma_1tpl_cu']:.2f} CU, losing {s1['ll_gain_vs_1tpl']:,.0f} nats). Only a joint amplitude-phase registration model (such as warped-FPCA EM with a leading antithetic amplitude eigenfunction over [0, 1]) separates monotone cycle-timing warps from stage specialization, bringing residual SD to {s1['sigma_golden_cu']:.2f} CU near the {s1['sigma_diff_floor_cu']:.2f} CU floor and recovering P_sync = {s1['sync_peak_cu']:.1f} CU and kappa_sync = {s1['kappa_sync']:.3f} (Burst-Elastic Compute).
+
+Response 1 made Independent step 2 (C_9 = 0.578000, BSS_9 = 0.371061) and Independent step 3 (E[N_breach] = 61.619947, E[Excess] = 272.336911).
+"""
+
     text = f"""## Tags
 Domain: General Statistics & Data Science
 Subdomain: Bayesian Modeling & Posterior Inference
@@ -31,7 +60,7 @@ Analysis type: Forecasting & Predictive Modeling
 
 ## Final Recommendation
 Authorize the January 2027 MERIDIAN-9 settlement screening rollout on the Burst-Elastic Compute posture with the Tier-2 Elevated SLA Reserve, rejecting Standard Compute, Dedicated-Peak Compute, Tier-1 Standard Reserve, and Tier-3 Containment or Hold. Under unified 2027 scheduling, synchronized active compute demand peaks at {s1['sync_peak_cu']:.1f} CU for a Compute Peak Factor of {s1['kappa_sync']:.3f} against the ratified {tr['compute_lines'][0]:.2f} to {tr['compute_lines'][1]:.2f} Burst-Elastic interval. Concurrent 9-model screening achieves a top-decile anomaly capture rate of {s2['c9_capture']:.4f} and Brier skill score of {s2['bss9_skill']:.4f}, while the 200 scheduled 2027 stress batches are forecast to incur {s3['expected_breaches']:.2f} SLA breaches and {s3['expected_excess']:.1f} excess exceptions, placing the rollout squarely in the Tier-2 Elevated SLA Reserve tier (AUD {tr['tier2_fund_m']:.1f}M funded).
-
+{stump_block}
 ## Supplementary Questions
 
 ### yarra_2027_meridian9_mandate.json
