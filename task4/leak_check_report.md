@@ -4,7 +4,7 @@
 
 LEAK stops the ship. REVIEW is a reader's call and the /leak-check command's solver's-eye pass reads every REVIEW line. INFO is a sweep that ran and found nothing or was skipped.
 
-Stump terms swept: missed, whitened, laplacian, sparse, poisson, standard, linear, labeled, feature, unregularized, dynamic, partner, multiplicative, account, onboarding, louvain, bethe-hessian, dc-sbm, result, statistical, stream, cv-ridge, pooled, both-ends, spectral
+Stump terms swept: missed, whitened, laplacian, sparse, poisson, standard, linear, labeled, feature, activity, unregularized, dynamic, partner, multiplicative, account, interaction, onboarding, louvain, bethe-hessian, dc-sbm, result, statistical, stream, cv-ridge, pooled
 
 ## 1 file names (REVIEW 2)
 - **REVIEW** `allocation_correspondence_dec2026.txt`: a text file in the pack: confirm it is the organisation's own record (a thread, a log, a letter) and does not describe the data
@@ -14,8 +14,8 @@ Stump terms swept: missed, whitened, laplacian, sparse, poisson, standard, linea
 - **REVIEW** `PEP-2027_platform_expansion_policy.pdf`: golden figure 8.4 appears: ...Gate_Scale Gate_Load Gate_Fabric BP-1 Atlas-Spine 8.4 AUTHORIZED Elastic-Cluster Cross-Tranche Spine BP...
 
 ## 4 design-note vocabulary (REVIEW 2)
-- **REVIEW** `PEP-2027_platform_expansion_policy.pdf`: 10 of 25 stump-paragraph terms appear (standard, linear, labeled, feature, dynamic, partner); read whether the document names the move
-- **REVIEW** `kronos7_changelog_2026.txt`: 4 of 25 stump-paragraph terms appear (standard, partner, account, onboarding); read whether the document names the move
+- **REVIEW** `PEP-2027_platform_expansion_policy.pdf`: 12 of 25 stump-paragraph terms appear (standard, linear, labeled, feature, activity, dynamic); read whether the document names the move
+- **REVIEW** `kronos7_changelog_2026.txt`: 6 of 25 stump-paragraph terms appear (standard, activity, partner, account, interaction, onboarding); read whether the document names the move
 
 ## 9 dates after the setting (REVIEW 2)
 - **REVIEW** `deployment_blueprints_2027.xlsx`: 8 ISO dates after 2026-12-31, e.g. 2027-01-01

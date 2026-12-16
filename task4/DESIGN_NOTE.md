@@ -215,7 +215,7 @@ Breadth: 400 verified labeled records and 12,000 unlabeled feature rows across 4
 ## Template check
 
 Chain signature: assembly-reconciliation -> modeling -> validation -> forecasting -> uncertainty -> synthesis
-Question form: what (opening_move: question-first, second-sentence opener: present, deliverables: pptx+xlsx)
+Question form: other (opening_move: question-first, second-sentence opener: put, deliverables: pptx+xlsx)
 Nearest build: `template_check.py` PASS (0 BLOCK, 0 WARN); `guard.py` PASS (0 BLOCK, nearest driver 0.06); `skeleton.py` PASS (severity none, 0 overlapping lessons/mechanisms/moves).
 
 ## Closure table
@@ -251,7 +251,7 @@ Executing `prompt.txt` alongside `PEP-2027_platform_expansion_policy.pdf`, `depl
 
 ## Prompt contract
 
-Keep in any voice rewrite: the decision question (2027 KRONOS-7 deployment blueprint authorization for Rheinbogen Analytics AG under Platform Expansion Policy PEP-2027), the three quantitative estimate families (population explainable variance share and irreducible error floor, quarterly activity feedback elasticity and five-quarter cumulative activity trajectory, expected internal versus cross-tranche interaction load for incoming partners), and both deliverable types (slide deck and Excel workbook). Never add: any method or estimator name, any hint or warning, any rounding instruction, any attached file name, any persona/role/meeting, any data count, or any ampersand/non-ASCII symbol.
+Keep in any voice rewrite: the decision question (2027 KRONOS-7 deployment blueprint authorization for Rheinbogen Analytics AG under Platform Expansion Policy PEP-2027), the high-level requirement for the PEP-2027 technical gate forecasts and supporting estimates from the 2026 operating records (letting PEP-2027 Section 3 pin the six specific population estimands rather than enumerating analytical outputs in the prompt), and both deliverable types (slide deck and Excel workbook). Never add: any prescribed analytical sub-metric list, any method or estimator name, any hint or warning, any rounding instruction, any attached file name, any persona/role/meeting, any data count, or any ampersand/non-ASCII symbol.
 
 ## Frontier check
 

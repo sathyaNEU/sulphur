@@ -21,7 +21,7 @@
  "precut": {
   "exit": 0,
   "date": "2026-12-16",
-  "checks": "precut.py PASS (0 FAIL, 0 WARN); gates.py task4 --full: 16/16 PASS (0 FAIL); checks.py 59/59 PASS; verify.py PASS (zero drift, max diff 0.000033); figures_check.py 229/229 PASS (0 absent); audit_containers.py 0 FAIL 0 WARN; byte-identical rebuild PASS; core.py CORE PASS level 5 (37/37 PASS); template_check.py PASS; voice-check.py 30/30 PASS (0 WARN)"
+  "checks": "precut.py PASS (0 FAIL, 0 WARN); gates.py task4 --full: 16/16 PASS (0 FAIL); checks.py 59/59 PASS; verify.py PASS (zero drift, max diff 0.000033); figures_check.py 229/229 PASS (0 absent); audit_containers.py 0 FAIL 0 WARN; byte-identical rebuild PASS; core.py CORE PASS level 5 (37/37 PASS); template_check.py PASS; voice-check.py 31/31 PASS (0 FAIL, 0 WARN)"
  },
  "leak": {
   "date": "2026-12-16",
@@ -32,7 +32,7 @@
  "duplicate_check": {
   "skeleton": "PASS (0 BLOCK, 0 WARN, severity none)",
   "guard": "PASS (0 BLOCK, 0 WARN, max driver sim 0.06)",
-  "heart": "PASS (0 BLOCK, 1 non-blocking question_form WARN)",
+  "heart": "PASS (0 BLOCK, 0 WARN)",
   "surface": "PASS (0 BLOCK, 0/8 house-template tells)",
   "template_check": "PASS (0 BLOCK, 0 WARN, combo=constrained_allocation_or_schedule, form=pick_one_of_few_options, nearest 2/6)"
  },
@@ -280,6 +280,10 @@
   {
    "date": "2026-12-16",
    "event": "Stage 3 BUILD, Stage 4 CHECK (Pass 1 + Pass 2), and Stage 5 READY completed for Architecture 17 (Rheinbogen Analytics AG, Basel, CHF - KRONOS-7 / PEP-2027): built 12-file target pack across 6 formats, 8-slide 16:9 golden deck (rheinbogen_2027_blueprint_decision.pptx), 6-tab live-formula golden workbook (rheinbogen_2027_statistical_audit.xlsx), submission.md, metadata.json, checks.py (59/59 PASS), and independent verify.py (PASS zero drift). Pass 1 audits returned leak-reader CLEAN (0 leaks, 3 chronology/realism polish items) and determinism-judge DETERMINISTIC FIX_NOW (0 call-flipping forks; relabel LOOCV/GCV Ridge, state exact 11-moment GMM instrument vector, widen Step 1-3 bands to include Dicker Eq. 3, Haseman-Elston, Wishart QP EigenPrism, raw-lag Wooldridge, 9m BGW, 2027 volume-scaled DC-SBM, and Karrer-Newman greedy, clarify unnormalized Adjacency and 60-iter EM). All repaired cleanly in one generator pass. Pass 2 isolated leak-reader returned CLEAN (0 answer/method leaks, all 7 mechanical REVIEW items harmless); Pass 2 determinism-judge returned DETERMINISTIC APPROVE (42/42 figures checked, 0 mismatches, 0 unpinned forks, 0 giveaways, Gates A-E all PASS). Final gates.py task4 --full 16/16 PASS (0 FAIL), figures_check 229/229 PASS, audit_containers 0 FAIL 0 WARN, byte-identical rebuild PASS; status READY on target.zip d9bc2d5b77c3aefa and golden.zip 8b388029032749ad."
+  },
+  {
+   "date": "2026-12-16",
+   "event": "Prompt tightening after platform automated prompt check flagged Signal 1 (prescribed analytical outputs) and Signal 4 (five back-to-back sub-items): shortened prompt.txt to 361 chars (3 sentences, md5 ad3cc915854a34e66584e9782c0fab07) letting PEP-2027 Section 3 pin the six population estimands while keeping both deliverables and 100% literal determinism; zero changes to target.zip, golden.zip, or submission.md; voice-check 31/31 PASS (0 FAIL, 0 WARN), heart PASS (0 WARN), gates.py task4 0 FAIL."
   }
  ],
  "runs": {
@@ -385,7 +389,7 @@
   "date": "2026-11-08",
   "note": "moved from Project Mark unstumped on the Mark portal; carried on here for the Sulfur bar"
  },
- "prompt_rewritten": false,
+ "prompt_rewritten": true,
  "draw": {
   "answer_shape": "scenarios-flip",
   "weight": "allocation",
