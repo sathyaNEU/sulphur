@@ -4,12 +4,12 @@
   "domain": "energy-systems-utilities",
   "subdomain": "distribution-losses-energy-balance",
   "objective": "etl",
-  "status": "READY",
-  "stage": 5,
-  "stage_name": "READY",
+  "status": "RUNS",
+  "stage": 6,
+  "stage_name": "RUNS",
   "updated": "2026-12-16",
   "approved": "2026-12-16",
-  "resume": "READY for platform upload (ag_task14 v9): upload target.zip, golden.zip, and submission.md (prompt.txt is 100% byte-identical, md5 3efa0de43182645c269f94cae14b6ce3); then run /triage-runs once platform Response 1 arrives.",
+  "resume": "SUBMIT route confirmed for ag_task14 v9 (triage 35.0/100, Holistic Audit v6 PASS 5/5 pinned run1=0.35 < 0.50, 2/3 hard steps stumped, must_fix none); paste refreshed submission.md (including ## How is each model stumped?) on the platform and confirm SUBMITTED.",
   "card_registered": true,
   "core_pass_level": 5,
   "prompt_rewritten": false,
@@ -17,7 +17,7 @@
     "prompt_txt_md5": "3efa0de43182645c269f94cae14b6ce3",
     "target_zip_md5": "f12e6a67f30d29a099ef3bc240207095",
     "golden_zip_md5": "ad7034075bf5dd8de35a6b1256d923f6",
-    "submission_md_md5": "b176c48194e62b1599600bb199c340c4",
+    "submission_md_md5": "b122cc091f7556cd932cf54ec4be4150",
     "target_files": 14,
     "golden_files": 3
   },
@@ -102,12 +102,51 @@
       }
     ]
   },
-  "holistic": {},
+  "holistic": {
+    "date": "2026-12-16",
+    "mode": "holistic",
+    "single_response": true,
+    "verdict": "passed",
+    "score": 5,
+    "correctness": "passed",
+    "determinism": "pinned",
+    "run1_score": 0.35,
+    "run2_score": null,
+    "mean_score": 0.35,
+    "gate": "passed (below 0.50; single-response thin evidence)",
+    "steps": "3 independent steps (3 hard), heaviest 25%, largest item 15%",
+    "must_fix": [],
+    "route": "submit",
+    "report": "ag_task14/runs/holistic_check_v6.md",
+    "manifest_md5": {
+      "prompt.txt": "3efa0de43182645c269f94cae14b6ce3",
+      "target.zip": "f12e6a67f30d29a099ef3bc240207095",
+      "submission.md": "b176c48194e62b1599600bb199c340c4",
+      "run1": "fa2b4172671fc00a8ea1094b8a4b8016"
+    }
+  },
   "runs": {
     "single_response": true,
-    "files": [],
-    "triage": {},
-    "scores": {},
+    "files": [
+      "runs/v9_run1.md"
+    ],
+    "triage": {
+      "date": "2026-12-16",
+      "verdict": "SUBMIT",
+      "report": "ag_task14/runs/triage.md",
+      "run1_call": "Lock FCR_50MW / VPP_20MW (FCR_50MW|VPP_20MW|LOW, OFF_CALL vs golden FCR_50MW|VPP_30MW|MID; FCR_50MW matched solely by double-error cancellation)",
+      "hard_steps_missed": "2 of 3 (Independent step 1 ARDL(1,2) LOW & Independent step 3 IRW-NLLS VPP_20MW; Independent step 2 sticky-regime HMM 28.32 MW made as reflex R245)",
+      "first_wrong_step": "Independent step 1 (R2): BIC-selected ARDL(1,2) c_opp = 124.95 LOW (class: method_shortcut, self_confirming_check; v6 label: method_shortcut)",
+      "second_wrong_step": "Independent step 3 (R4): 25-bin heteroscedastic IRW-NLLS R_vpp = 24.71 MW VPP_20MW (class: method_shortcut, self_confirming_check, dismissed_own_evidence; v6 label: method_shortcut / unfinished_or_dismissed)",
+      "catches": 0,
+      "stump_block_check": "PASS (1,052 words, 3 hard steps named with all 3 parts, every quote verified, 0 absent figures, 0 ampersands)"
+    },
+    "scores": {
+      "platform_rubric": "owed",
+      "run1_projected": 35.0,
+      "run1_counterfactual": 35.0,
+      "run1_holistic_v6": 35.0
+    },
     "void": [
       {
         "architecture": "v2",
@@ -295,9 +334,33 @@
         ],
         "route": "REDESIGN",
         "lesson": "Real platform Holistic Audit v6 scored Response 1 at 0.38 (< 0.50 PASS on difficulty: Step 2 0/25, Step 3 0/22 & certified pinned, Recommendation 0/15; Step 1 R238 CT-OU cracked 25/25), but failed on Step 2 Part B determinism (no held-out business acceptance test in Schedule Sec. 2.2; uniform-p SVJ landed 23.45 < 25.1 MW). Upgraded to v9 with constant-rate smooth 30h synoptic fronts + Kitagawa HMM-SVJ + Q4 Gaussian diffusion calibration gate, plus virgin rational-expectations storage Euler Step 1 replacing cracked R238."
+      },
+      {
+        "date": "2026-12-16",
+        "architecture": "v9",
+        "single_response": true,
+        "run1_call": "Lock FCR_50MW / VPP_20MW (FCR_50MW|VPP_20MW|LOW, OFF_CALL vs golden FCR_50MW|VPP_30MW|MID; FCR_50MW matched purely by double-error cancellation)",
+        "run1_score_projected": 35.0,
+        "run1_holistic_v6": 35.0,
+        "counterfactual": 35.0,
+        "hard_steps_missed": "2 of 3",
+        "loss_classes": [
+          "method_shortcut",
+          "self_confirming_check",
+          "dismissed_own_evidence"
+        ],
+        "stump_wins_logged": [
+          "L164",
+          "L165"
+        ],
+        "reflexes_logged": [
+          "R245"
+        ],
+        "route": "SUBMIT",
+        "lesson": "3h 3m / 297-resource frontier run missed 2 of 3 independent hard steps (Step 1 virgin rational-expectations storage Euler L164 0/25 via ARDL(1,2) 124.95 LOW; Step 3 Maddala-Nelson short-side disequilibrium L165 2-for-2 0/25 via 25-bin IRW-NLLS 24.71 MW VPP_20MW) and missed the paired recommendation (0/15); Step 2 sticky-regime 200-state HMM jump diffusion passed all 6 Q4 gates cleanly (28.32 MW, logged as reflex R245), confirming Step 2 is 100% deterministic & solvable while Steps 1 and 3 remain 2 necessary, independent, pinned hard stumps. Holistic Audit v6 passed 5/5 (correctness passed, determinism pinned, run1=0.35 < 0.50, must_fix none)."
       }
     ]
   },
-  "notes": "ag_task14 v9 READY: Pass 5 isolated leak-reader CLEAN, Pass 5 isolated determinism-judge DETERMINISTIC / APPROVE (64 figures checked, 0 mismatches, 28-row fork list + 2,520 cross-stage valid combos 100% unanimous FCR_50MW|VPP_30MW|MID), all mechanical gates & byte-identical rebuild PASS; prompt.txt unchanged (md5 3efa0de43182645c269f94cae14b6ce3).",
+  "notes": "ag_task14 v9 RUNS -> route SUBMIT: triage 35.0/100 (counterfactual 35.0), Holistic Audit v6 PASS 5/5 (pinned, run1=0.35 < 0.50, must_fix none), ## How is each model stumped? wired into submission.md (stump_block_check PASS 1,052 words, figures_check 557/557, 0 ampersands); target.zip, golden.zip, and prompt.txt unchanged.",
   "v4_hardened": true
 }

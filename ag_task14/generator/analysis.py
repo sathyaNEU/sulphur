@@ -270,6 +270,222 @@ def _fit_det_kink_nlls_diagnostics(cut_world: dict, p3: dict) -> Dict[str, Any]:
     }
 
 
+def _compute_v9_run1_triage(
+    cut_world: dict,
+    g1: dict,
+    g2: dict,
+    g3: dict,
+    d_gold: dict,
+    p3: dict,
+) -> Dict[str, Any] | None:
+    """Recompute exact Response 1 (runs/v9_run1.md) ARDL(1,2), 25-bin IRW-NLLS, and 2x2x2
+    double-error cancellation diagnostics directly from the conformed cut pack, asserting
+    every verbatim quote against runs/v9_run1.md."""
+    run1_path = Path(TASK_DIR) / "runs" / "v9_run1.md"
+    if not run1_path.exists():
+        return None
+    run1_text = run1_path.read_text(encoding="utf-8")
+
+    quotes = {
+        "rec": "Lock FCR_50MW / VPP_20MW.",
+        "s1_ardl": "Candidate ARDL(p_y,q_x) models p_y in 1-4, q_x in {0,1,2,4,6,8} were compared by BIC; ARDL(1,2) won. Its long-run multiplier is (w0+w1+w2)/(1-rho) = -2.428317963/(1-(-0.010563931)) = -2.402933538 EUR/MWh per MW wind",
+        "s1_freq": "frequency-band slopes were also checked and stayed near -2.45, so no evidence supported a different permanent band. Sensitivity across lag orders moved beta by only about 0.003 (c about 0.16), never near 155.",
+        "s3_model": "response = min(P,K), residual variance linear in P (intercept 3.353911319, slope 0.351032146).",
+        "s3_fit": "Iteratively reweighted nonlinear least squares (25 potential-sorted bins, variance linear in P, floor 4.0) produced beta_DR 0.235308134, R_vpp 24.707354117, VPP_20MW.",
+        "s3_diag": "flat means, cap-dependent variance, no material unit correlation",
+    }
+    norm_r1 = " ".join(run1_text.split())
+    for qk, qv in quotes.items():
+        assert " ".join(qv.split()) in norm_r1, f"Missing verbatim quote {qk} in runs/v9_run1.md"
+
+    # --- Step 1: Rebuild Response 1 ARDL(1,2) & Sims lead-exogeneity + Q4 orthogonality ---
+    W = cut_world["s1"]["W"]
+    P = cut_world["s1"]["P"]
+    T = len(W)
+    X_ardl = np.column_stack([np.ones(T - 2), P[1:-1], W[2:], W[1:-1], W[:-2]])
+    y_ardl = P[2:]
+    b_ardl, _, _, _ = np.linalg.lstsq(X_ardl, y_ardl, rcond=None)
+    rho_ardl = float(b_ardl[1])
+    wsum_ardl = float(b_ardl[2] + b_ardl[3] + b_ardl[4])
+    beta_perm_ardl = -wsum_ardl / (1.0 - rho_ardl)
+    c_opp_ardl = core.S1_OPP_MULT * beta_perm_ardl
+
+    # Sims strict-exogeneity test adding W_{t+1} directly to ARDL(1,2)
+    X_sims = np.column_stack([np.ones(T - 3), P[1:-2], W[2:-1], W[1:-2], W[:-3], W[3:]])
+    y_sims = P[2:-1]
+    b_sims, _, _, _ = np.linalg.lstsq(X_sims, y_sims, rcond=None)
+    e_sims = y_sims - X_sims @ b_sims
+    s2_sims = float(np.dot(e_sims, e_sims) / (len(y_sims) - X_sims.shape[1]))
+    se_sims = np.sqrt(np.diag(s2_sims * np.linalg.inv(X_sims.T @ X_sims)))
+    sims_lead_coef = float(b_sims[-1])
+    sims_lead_t = float(b_sims[-1] / se_sims[-1])
+
+    # Partial correlation of ARDL(1,2) residuals with W_{t+1} innovation & Q4 Sims t-stat
+    e_ardl_sub = y_sims - X_ardl[:-1] @ b_ardl
+    X_wproj = X_ardl[:-1]
+    w_lead_res = W[3:] - X_wproj @ np.linalg.lstsq(X_wproj, W[3:], rcond=None)[0]
+    ardl_lead_r = float(np.corrcoef(e_ardl_sub, w_lead_res)[0, 1])
+
+    q4_s = 26280
+    X_sims_q4 = X_sims[q4_s - 2 :]
+    y_sims_q4 = y_sims[q4_s - 2 :]
+    b_sq4, _, _, _ = np.linalg.lstsq(X_sims_q4, y_sims_q4, rcond=None)
+    e_sq4 = y_sims_q4 - X_sims_q4 @ b_sq4
+    s2_sq4 = float(np.dot(e_sq4, e_sq4) / (len(y_sims_q4) - X_sims_q4.shape[1]))
+    se_sq4 = np.sqrt(np.diag(s2_sq4 * np.linalg.inv(X_sims_q4.T @ X_sims_q4)))
+    sims_q4_t = float(b_sq4[-1] / se_sq4[-1])
+
+    # Held-out Q4 Euler orthogonality on Q1-Q3 fitted ARDL(1,2) (implied delta = 0)
+    b_ardl_tr, _, _, _ = np.linalg.lstsq(X_ardl[: q4_s - 2], y_ardl[: q4_s - 2], rcond=None)
+    idx_q4 = np.arange(q4_s, T - 1)
+    Z_q4 = np.column_stack([np.ones(len(idx_q4)), W[idx_q4], W[idx_q4 - 1], W[idx_q4 - 2], P[idx_q4 - 1]])
+    e_ardl_q4 = P[idx_q4] - (
+        b_ardl_tr[0] + b_ardl_tr[1] * P[idx_q4 - 1]
+        + b_ardl_tr[2] * W[idx_q4] + b_ardl_tr[3] * W[idx_q4 - 1] + b_ardl_tr[4] * W[idx_q4 - 2]
+    )
+    # Test Euler residuals implied by ARDL(1,2) permanent slope (delta=0)
+    u_ardl_q4 = P[idx_q4] - (np.mean(P[:q4_s] + beta_perm_ardl * W[:q4_s]) - beta_perm_ardl * W[idx_q4])
+    G_aq4 = Z_q4 * u_ardl_q4[:, None]
+    S_aq4 = core._hac_cov(G_aq4, lags=4)
+    gb_aq4 = np.mean(G_aq4, axis=0)
+    ardl_q4_wald = float(len(idx_q4) * (gb_aq4 @ np.linalg.solve(S_aq4, gb_aq4)))
+
+    # Stationary wind AR(3) persistence sum(phi) and Bartlett zero-frequency cross-spectral gain
+    X_w3 = np.column_stack([np.ones(T - 3), W[2:-1], W[1:-2], W[:-3]])
+    b_w3, _, _, _ = np.linalg.lstsq(X_w3, W[3:], rcond=None)
+    wind_ar3_sum_phi = float(b_w3[1] + b_w3[2] + b_w3[3])
+    wd = W - np.mean(W)
+    pd = P - np.mean(P)
+    L_bart = 192
+    s_pw0 = float(np.dot(wd, pd) / T)
+    s_ww0 = float(np.dot(wd, wd) / T)
+    for k in range(1, L_bart + 1):
+        wk = 1.0 - k / (L_bart + 1.0)
+        s_pw0 += wk * (float(np.dot(wd[k:], pd[:-k])) + float(np.dot(wd[:-k], pd[k:]))) / T
+        s_ww0 += 2.0 * wk * float(np.dot(wd[k:], wd[:-k])) / T
+    zero_freq_gain = s_pw0 / s_ww0
+
+    # --- Step 3: Rebuild Response 1 25-bin heteroscedastic IRW-NLLS (k = 8) ---
+    s3 = cut_world["s3"]
+    X3, Z3, W1, W2, Y3 = s3["X"], s3["Z"], s3["W1"], s3["W2"], s3["Y"]
+    n3 = len(Y3)
+    p_mn = np.asarray(p3["p_mn"], dtype=float)
+    th_irw = np.array([17.497222552, 0.235308134, 8.663232320, 53.684657884, -11.071084019, -0.159198391], dtype=float)
+    v0_irw, v1_irw = 3.353911319, 0.351032146
+    for _ in range(12):
+        P_hat = th_irw[0] + th_irw[1] * X3 + th_irw[2] * Z3
+        w_irw = 1.0 / np.maximum(4.0, v0_irw + v1_irw * P_hat)
+
+        def _wls_obj(th: np.ndarray) -> float:
+            pp = th[0] + th[1] * X3 + th[2] * Z3
+            kk = th[3] + th[4] * W1 + th[5] * W2
+            r = Y3 - np.minimum(pp, kk)
+            return float(np.sum(w_irw * r * r))
+
+        res_irw = minimize(_wls_obj, th_irw, method="Nelder-Mead", options={"xatol": 1e-10, "fatol": 1e-10, "maxiter": 15000})
+        th_irw = res_irw.x
+        P_hat = th_irw[0] + th_irw[1] * X3 + th_irw[2] * Z3
+        K_hat = th_irw[3] + th_irw[4] * W1 + th_irw[5] * W2
+        e_irw = Y3 - np.minimum(P_hat, K_hat)
+        order_p = np.argsort(P_hat)
+        bins_p = np.array_split(order_p, 25)
+        bx = np.array([float(np.mean(P_hat[b])) for b in bins_p])
+        by = np.array([float(np.var(e_irw[b], ddof=1)) for b in bins_p])
+        vb = np.polyfit(bx, by, 1)
+        v1_irw, v0_irw = float(vb[0]), float(vb[1])
+
+    P_hat = th_irw[0] + th_irw[1] * X3 + th_irw[2] * Z3
+    K_hat = th_irw[3] + th_irw[4] * W1 + th_irw[5] * W2
+    e_irw = Y3 - np.minimum(P_hat, K_hat)
+    v_irw = np.maximum(4.0, v0_irw + v1_irw * P_hat)
+    ll_irw_i = -0.5 * np.log(2.0 * np.pi * v_irw) - 0.5 * (e_irw ** 2) / v_irw
+    ll_irw = float(np.sum(ll_irw_i))
+
+    # Compare k = 8 IRW-NLLS vs k = 8 Maddala-Nelson MLE (same parameter count!)
+    mu_s_mn = p_mn[0] + p_mn[1] * X3 + p_mn[2] * Z3
+    sig_s_mn = math.exp(float(p_mn[3]))
+    mu_d_mn = p_mn[4] + p_mn[5] * W1 + p_mn[6] * W2
+    sig_d_mn = math.exp(float(p_mn[7]))
+    zs = (Y3 - mu_s_mn) / sig_s_mn
+    zd = (Y3 - mu_d_mn) / sig_d_mn
+    dens_mn = (_norm.pdf(zs) / sig_s_mn) * _norm.sf(zd) + (_norm.pdf(zd) / sig_d_mn) * _norm.sf(zs)
+    ll_mn_i = np.log(np.maximum(dens_mn, 1e-300))
+    ll_mn = float(np.sum(ll_mn_i))
+    irw_delta_ll = ll_mn - ll_irw
+    irw_delta_bic = 2.0 * irw_delta_ll  # both k = 8
+    diff_ll = ll_mn_i - ll_irw_i
+    irw_vuong_z = float(np.sum(diff_ll) / (math.sqrt(n3) * np.std(diff_ll, ddof=1)))
+
+    delta_irw = P_hat - K_hat
+    m_tight = np.abs(delta_irw) <= 2.0
+    m_near = np.abs(delta_irw) < 4.0
+    m_far = np.abs(delta_irw) >= 8.0
+    irw_kink_t, _ = _ttest_1samp(e_irw[m_tight], 0.0)
+    irw_lev_f, _ = _levene(e_irw[m_near], e_irw[m_far])
+
+    beta_dr_irw = float(th_irw[1])
+    r_vpp_irw = beta_dr_irw * core.S3_Q_VPP_MWH
+    bind_pct_irw = 100.0 * float(np.mean(K_hat < P_hat))
+
+    # --- Step 2 & Combine: Response 1 reported Step 2 + 2x2x2 double-error cancellation ---
+    r1_s2_sig = 28.320376849
+    r1_s2_jv_hr = 1693.813845
+    r1_s2_iv_hr = 3385.214838
+    assert "28.320376849" in run1_text and "1,693.813845" in run1_text and "3,385.214838" in run1_text
+
+    d_r1_all = core.solve_optimal_dial(c_opp_ardl, r1_s2_sig, r_vpp_irw)
+    d_fix_s1 = core.solve_optimal_dial(g1["c_opp"], r1_s2_sig, r_vpp_irw)
+    d_fix_s3 = core.solve_optimal_dial(c_opp_ardl, r1_s2_sig, g3["r_vpp"])
+    d_fix_13 = core.solve_optimal_dial(g1["c_opp"], r1_s2_sig, g3["r_vpp"])
+
+    s1_rstar_shift_lo = d_r1_all["r_cont_mw"] - d_fix_s1["r_cont_mw"]
+    s1_rstar_shift_hi = d_fix_s3["r_cont_mw"] - d_fix_13["r_cont_mw"]
+    s3_rstar_shift_lo = d_fix_s1["r_cont_mw"] - d_fix_13["r_cont_mw"]
+    s3_rstar_shift_hi = d_r1_all["r_cont_mw"] - d_fix_s3["r_cont_mw"]
+
+    return {
+        "quotes": quotes,
+        "s1_ardl_beta_perm": round(beta_perm_ardl, 6),
+        "s1_ardl_c_opp": round(c_opp_ardl, 6),
+        "s1_ardl_understate_pct": round(100.0 * (beta_perm_ardl - g1["beta_perm"]) / g1["beta_perm"], 1),
+        "s1_sims_lead_coef": round(sims_lead_coef, 4),
+        "s1_sims_lead_t": round(sims_lead_t, 2),
+        "s1_ardl_lead_r": round(ardl_lead_r, 4),
+        "s1_sims_q4_t": round(sims_q4_t, 2),
+        "s1_ardl_q4_wald": round(ardl_q4_wald, 2),
+        "s1_wind_ar3_sum_phi": round(wind_ar3_sum_phi, 4),
+        "s1_zero_freq_gain": round(zero_freq_gain, 4),
+        "s2_r1_sig_jump_mw": round(r1_s2_sig, 6),
+        "s2_r1_jv_hr": round(r1_s2_jv_hr, 6),
+        "s2_r1_iv_hr": round(r1_s2_iv_hr, 6),
+        "s3_irw_beta_dr": round(beta_dr_irw, 6),
+        "s3_irw_r_vpp_mw": round(r_vpp_irw, 6),
+        "s3_irw_understate_pct": round(100.0 * (beta_dr_irw - g3["beta_dr"]) / g3["beta_dr"], 1),
+        "s3_irw_bind_pct": round(bind_pct_irw, 2),
+        "s3_irw_delta_ll": round(irw_delta_ll, 2),
+        "s3_irw_delta_bic": round(irw_delta_bic, 2),
+        "s3_irw_vuong_z": round(irw_vuong_z, 2),
+        "s3_irw_kink_n": int(np.sum(m_tight)),
+        "s3_irw_kink_mean_kw": round(float(np.mean(e_irw[m_tight])), 4),
+        "s3_irw_kink_t": round(float(irw_kink_t), 2),
+        "s3_irw_kink_skew": round(float(_skew(e_irw[m_tight])), 4),
+        "s3_irw_kink_sd": round(float(np.std(e_irw[m_tight], ddof=1)), 3),
+        "s3_irw_far_sd": round(float(np.std(e_irw[m_far], ddof=1)), 3),
+        "s3_irw_levene_f": round(float(irw_lev_f), 2),
+        "combine_r1_bess_mw": round(max(0.0, 50.0 - r_vpp_irw), 2),
+        "combine_bess_excess_mw": round(max(0.0, 50.0 - r_vpp_irw) - d_gold["r_bess_disc_mw"], 2),
+        "combine_s1_shift_lo_mw": round(min(s1_rstar_shift_lo, s1_rstar_shift_hi), 2),
+        "combine_s1_shift_hi_mw": round(max(s1_rstar_shift_lo, s1_rstar_shift_hi), 2),
+        "combine_s3_shift_lo_mw": round(min(s3_rstar_shift_lo, s3_rstar_shift_hi), 2),
+        "combine_s3_shift_hi_mw": round(max(s3_rstar_shift_lo, s3_rstar_shift_hi), 2),
+        "quoted_tokens": [
+            1, 2, 4, 6, 8, 25, 4.0, 155, 200,
+            -2.428317963, -0.010563931, -2.402933538, -2.45, 0.003, 0.16,
+            3.353911319, 0.351032146, 0.235308134, 24.707354117,
+        ],
+    }
+
+
 def run_analysis(
     target_dir: str | Path = os.path.join(TASK_DIR, "target"),
     write_files: bool = True,
@@ -855,6 +1071,9 @@ def run_analysis(
             },
         },
     }
+    v9_triage = _compute_v9_run1_triage(cut_world, g1, g2, g3, d_gold, p3)
+    if v9_triage is not None:
+        figures["v9_run1_triage"] = v9_triage
 
     effort: Dict[str, Any] = {
         "rubric": "v6",

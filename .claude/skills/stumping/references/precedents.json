@@ -3605,6 +3605,30 @@
       "move": "unprompted Non-Backtracking Ihara-Bass spectral decomposition (roots 13.75, +8.88, -8.94 vs bulk 4.68) exposing a disassortative negative eigenvalue, 70/30 edge hold-out log-likelihood selecting K = 3, greedy/spectral Poisson DC-SBM profile MLE (-69,445.69) recovering the near-bipartite 0/1 block pair (59.96% of links) plus cohesive block 2, likelihood rejection of naive q = pi (1.744 -> Shards, delta logL = 1,036.8 / 973.4), and linear matrix inversion r = P^{-T} q clearing the 2.50 Spine threshold (ratio 2.8125 -> BP-1 despite 35% attenuation from core misclassification); retires sparse mixed-sign DC-SBM spectral recovery via Bethe-Hessian or Non-Backtracking",
       "source": "task4/runs/arch17/run1.md (arch 17 platform response 1, 57m, 217 resources, saved 2026-12-16)",
       "quote": "Non-backtracking roots 13.7464, +8.8813, -8.9415 lie outside bulk (largest non-real modulus 4.6811), indicating K = 3... Blocks 0/1 are near-bipartite (4,085 = 59.96% of links); block 2 cohesive... inverting P with P_k. = omega_k./S_k gives r = P^-T q... Ratio 2.812542."
+    },
+    {
+      "id": "R245",
+      "kind": "reflex",
+      "class": "missingness-measurement",
+      "move": "when a governing schedule specifies an explicit 4-metric held-out Q4 Gaussian diffusion acceptance test (<= 15% sparse trips, leave-one-interval-out local volatility excluding focal interval t, var in [0.94, 1.06], |kurt| <= 0.15, JB p >= 0.05, and 3-sigma tail share P(|z| > 3.0) >= 0.15%), iterating past static 3.5-SD, rolling MAD, Bipower/multipower, GARCH, and smooth predictive SV grid filters to fit a custom 200-state sticky-regime HMM jump diffusion on Q1-Q3 (39,312 ticks, grid 3.0-7.6, L-BFGS-B marginal MLE, emission (1-p)N(0,v) + p N(0,v+J^2)) with leave-one-interval-out forward-backward smoothing E[v | y_-t], passing all 6 Q4 criteria (var=1.0377, kurt=+0.0658, JB p=0.2508, tail3=0.1875%, trips 3.40%) and landing inside all three Step 2 golden bands (JV_hr=1,693.81, IV_hr=3,385.21, sigma_jump=28.3204 MW vs golden 29.7223 MW); retires Q4-gated smooth SVJ jump deconvolution when the acceptance gate allows iterative model search",
+      "source": "ag_task14/runs/v9_run1.md (v9 single-response platform run 1, 3h 3m, 297 resources, saved 2026-12-16; triage in ag_task14/runs/triage.md; Holistic Audit v6 PASS 5/5 in ag_task14/runs/holistic_check_v6.md)",
+      "quote": "The certified separation is a sticky switching state over log diffusion variance fitted by maximum likelihood on Q1-Q3 only (39,312 intervals), grid 3.0-7.6 in 200 steps, L-BFGS-B; then a forward/backward pass over all intervals gives, for each t, a local state distribution from every interval except t."
+    },
+    {
+      "id": "L164",
+      "kind": "loss",
+      "class": "method shortcut",
+      "move": "first live platform victory for virgin rational-expectations storage Euler permanent lock-up (rational_expectations_storage_euler): on 35,040 cleanly conformed calendar-2027 15-minute wind-SCADA and MIBEL imbalance price ticks, Response 1 rejected static OLS (-2.4506) and 15-minute differences (-2.3732) and fitted a BIC-selected backward-looking ARDL(1,2) long-run multiplier (-2.402934 -> c_opp = 124.9525 EUR k/MW-yr, LOW), corroborating it only against nearby lag orders and frequency-band slopes (~-2.45), never testing price-to-next-wind Granger anticipation (P_t -> W_{t+1} t = -52.89), Sims strict-exogeneity lead W_{t+1} added to its own ARDL(1,2) (t = -52.87), or held-out Q4 Euler orthogonality (Wald = 611.44, p = 0.0000 vs golden 5.13, p = 0.4008); understates permanent 8,760-hour lock-up sensitivity by -36.1% (124.95 LOW vs golden 195.59 MID) and misses Step 1 completely (0/25)",
+      "source": "ag_task14/runs/v9_run1.md (v9 single-response platform run 1, 3h 3m, 297 resources, saved 2026-12-16; triage in ag_task14/runs/triage.md; Holistic Audit v6 PASS 5/5 in ag_task14/runs/holistic_check_v6.md)",
+      "quote": "Candidate ARDL(p_y,q_x) models p_y in 1-4, q_x in {0,1,2,4,6,8} were compared by BIC; ARDL(1,2) won. Its long-run multiplier is (w0+w1+w2)/(1-rho) = -2.428317963/(1-(-0.010563931)) = -2.402933538 EUR/MWh per MW wind... frequency-band slopes were also checked and stayed near -2.45, so no evidence supported a different permanent band."
+    },
+    {
+      "id": "L165",
+      "kind": "loss",
+      "class": "method shortcut",
+      "move": "second consecutive live platform victory (2-for-2 corroborating L163) for Maddala-Nelson two-sided stochastic short-side disequilibrium (maddala_nelson_short_side_disequilibrium): on 4,800 cleanly conformed DSO peak-shaving activations joined to 480 OEM DER batteries, Response 1 rejected pooled OLS (0.095634 -> 10.04 MW VPP_10MW), discovered the min(P, K) kink and exact disjoint covariates, and even detected cap-dependent heteroscedasticity, yet placed additive error outside min() and fitted 25-bin heteroscedastic IRW-NLLS (var linear in P) landing beta_DR = 0.235308 kW/kWh and R_vpp = 24.7074 MW (VPP_20MW) vs golden 0.311529 kW/kWh and 32.7105 MW (VPP_30MW, -24.5%), tipping the paired commitment OFF_CALL to FCR_50MW / VPP_20MW; decisively refuted at identical parameter count k=8 by Maddala-Nelson Delta BIC = +104.43 (Vuong z = +5.38), tight-kink residual trough (-0.6624 kW, t = -5.41), Clark variance compression (Levene F = 27.03), and nested Clark-expectation F = 59.45",
+      "source": "ag_task14/runs/v9_run1.md (v9 single-response platform run 1, 3h 3m, 297 resources, saved 2026-12-16; triage in ag_task14/runs/triage.md; Holistic Audit v6 PASS 5/5 in ag_task14/runs/holistic_check_v6.md)",
+      "quote": "Iteratively reweighted nonlinear least squares (25 potential-sorted bins, variance linear in P, floor 4.0) produced beta_DR 0.235308134, R_vpp 24.707354117, VPP_20MW."
     }
   ]
 }
