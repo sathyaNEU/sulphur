@@ -1,11 +1,11 @@
 {
  "task": "task6",
- "status": "RUNS",
+ "status": "APPROVED",
  "domain": "general-statistics-data-science",
  "objective": "descriptive-distribution",
- "stage": 6,
- "stage_name": "runs",
- "updated": "2026-12-14",
+ "stage": 8,
+ "stage_name": "approved",
+ "updated": "2026-12-16",
  "architecture": 22,
  "loops": 0,
  "returned": [
@@ -162,21 +162,21 @@
    "commit": "3052d36"
   }
  ],
- "resume": "RUNS (Arch 22 Waalkade, platform Holistic Audit v6 PASSED at 0.35; non-blocking Step 2 bimodality wording fixed in submission.md without touching target.zip/golden.zip): Paste updated Step 2 wording from submission.md and submit on portal, then confirm SUBMITTED.",
- "approved": null,
- "approval_source": "the author's report of 2026-11-11 (approved on review; architecture 7 levelled up, the cut on file; the run scores are not in the repo), already filed in corpus/approved.json and the run record; confirmed by the author on 2026-11-13",
+ "resume": "APPROVED (v22 Waalkade, 2026-12-16): logged in corpus/approved.json, shipped-ledger.md, and sulfur-record.md.",
+ "approved": "2026-12-16",
+ "approval_source": "the author's report of 2026-12-16 (Waalkade Datatechniek B.V. architecture v22 passed client review; logged in corpus/approved.json, shipped-ledger.md, and sulfur-record.md)",
  "delivered": null,
  "portal": {
-  "status": "Sent back for fixes (review 1, review sheet of November 22)",
-  "date": "2026-11-22",
-  "version": 17,
+  "status": "APPROVED (architecture 22, Waalkade Datatechniek B.V.)",
+  "date": "2026-12-16",
+  "version": 22,
   "reward": 45.0,
-  "checks": "stumped, determinism (supp), solution main and supp, duplicate, task type match and stumped type match passed; determinism (main) failed",
-  "note": "accepted in review, then held back before delivery: journey-search's over or within status turns on how the 274 untraced hours are filled"
+  "checks": "passed client review (author report 2026-12-16)",
+  "note": "architecture 22 Waalkade Datatechniek B.V. approved after earlier November 22 return on legacy architecture"
  },
  "portal_id": "4b456953-2f2b-421b-96c8-ea3ec25c3a32",
- "portal_status": "RETURNED",
- "portal_status_date": "2026-11-22",
+ "portal_status": "APPROVED",
+ "portal_status_date": "2026-12-16",
  "seed": 62201,
  "shipped": "2026-12-07",
  "gates_at_ship": "checks 0 failures; verify PASS; rebuild byte-identical; figures_check 117 of 117; precut 61 checks 0 FAIL; voice-check exit 0; leak.py REVIEW (ruled harmless); leak reader clean on the shipped cut; determinism judge DETERMINISTIC, APPROVE; heart exit 0 (WARN gate_g repeat and overuse); surface exit 0, no promoted pair",

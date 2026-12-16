@@ -73,6 +73,12 @@
       "architecture": "3",
       "date": "2026-12-14",
       "source": "the author's report of 2026-12-14 (Bow Valley Hydrogen and Storage Corp. 2028 AESO Firm Fast Frequency Response 100 MW bid tier T100, architecture v3 on file; passed review)"
+    },
+    {
+      "task": "task6",
+      "architecture": "22",
+      "date": "2026-12-16",
+      "source": "the author's report of 2026-12-16 (Waalkade Datatechniek B.V. 2027 Vortex-ML v4.0 Hub-Maasvlakte production release certification deploying Cold-Chain and holding Core-Sorting and Peak-Automated, architecture v22 on file; passed review)"
     }
   ]
 }
