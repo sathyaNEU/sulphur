@@ -528,7 +528,15 @@
       },
       "bt25_mae_arm_em_pp": 0.123,
       "bt25_mae_arm_disc_pp": 4.483,
-      "bt25_mae_pooled_em_pp": 2.532
+      "bt25_mae_pooled_em_pp": 2.532,
+      "per_treasury_arm_gauss_em": {
+        "Zahodna Slovenija": 96.21,
+        "Vzhodna Slovenija": 71.82
+      },
+      "per_treasury_arm_gauss_em_liab_eur_m": {
+        "Zahodna Slovenija": 133.29,
+        "Vzhodna Slovenija": 272.92
+      }
     },
     "S2": {
       "panel_raw_rows": 64120,
@@ -1029,6 +1037,24 @@
             "vzhodna_max_err_pp": 5.77
           }
         }
+      },
+      "k4_muni_gmm_run1": {
+        "zahodna_pct": 88.84,
+        "vzhodna_pct": 72.5,
+        "vzhodna_seed_min_pct": 72.37,
+        "vzhodna_seed_max_pct": 73.11,
+        "celje_pred_pct": 99.8,
+        "celje_verified_occ": 43,
+        "celje_verified_vac": 4,
+        "celje_inspected": 47,
+        "celje_verified_pct": 91.49,
+        "celje_binom_p": 2.8638596955040865e-06,
+        "vzhodna_mae_pp": 5.12,
+        "zahodna_liab_eur_m": 137.22,
+        "zahodna_tier": "Tier II",
+        "vzhodna_liab_eur_m": 338.13,
+        "vzhodna_liab_max_eur_m": 340.97,
+        "vzhodna_tier": "Tier IV"
       }
     }
   },

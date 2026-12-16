@@ -388,6 +388,23 @@ def analyze_step1(target_dir):
         ll_p_em = np.log(np.clip(pr_pool, 1e-6, 1.0 - 1e-6) / np.clip(1.0 - pr_pool, 1e-6, 1.0 - 1e-6)) - math.log(pi_aud_all / (1.0 - pi_aud_all))
         rivals["pooled_saerens_em"][t] = 100.0 * (1.0 - _em_prior_from_loglr(ll_p_em))
 
+    per_treas_em = {}
+    for t in TREASURIES:
+        Xt_pt = np.vstack([aud[2024][t]["X"], aud[2025][t]["X"]])
+        yt_pt = np.concatenate([aud[2024][t]["y"], aud[2025][t]["y"]])
+        cht_pt = np.concatenate([aud[2024][t]["ch"], aud[2025][t]["ch"]])
+        X26_pt, ch26_pt = reg26[t]["X"], reg26[t]["ch"]
+        ll_pt = np.empty(len(X26_pt))
+        for c in (0, 1):
+            mc = cht_pt == c
+            X0_pt, X1_pt = Xt_pt[mc & (yt_pt == 0)], Xt_pt[mc & (yt_pt == 1)]
+            mt = ch26_pt == c
+            ll_pt[mt] = (
+                _mvnorm_logpdf(X26_pt[mt], X1_pt.mean(axis=0), np.cov(X1_pt.T) + 1e-6 * np.eye(3))
+                - _mvnorm_logpdf(X26_pt[mt], X0_pt.mean(axis=0), np.cov(X0_pt.T) + 1e-6 * np.eye(3))
+            )
+        per_treas_em[t] = round(100.0 * (1.0 - _em_prior_from_loglr(ll_pt)), 2)
+
     diag = {
         "aud_raw_rows": aud_raw,
         "aud_dedup_rows": len(seen_a),
@@ -398,6 +415,7 @@ def analyze_step1(target_dir):
         "bt25_mae_arm_em_pp": round(float(np.mean(err_arm_em)), 3),
         "bt25_mae_arm_disc_pp": round(float(np.mean(err_arm_disc)), 3),
         "bt25_mae_pooled_em_pp": round(float(np.mean(err_pool_em)), 3),
+        "per_treasury_arm_gauss_em": per_treas_em,
     }
     return variants, rivals, diag
 
@@ -965,7 +983,7 @@ def _discrete_lca_24bin(X_log):
     return pi, r
 
 
-def analyze_step3(target_dir):
+def analyze_step3(target_dir, munis=None):
     conn = sqlite3.connect(os.path.join(target_dir, "municipal_meter_registry_2026.sqlite"))
     meter_map = {}
     for mid, did, tr_name, usys in conn.execute(
@@ -1309,6 +1327,71 @@ def analyze_step3(target_dir):
         "method_summary": method_summary,
     }
 
+    # Per-municipality K=4 full-covariance PCA-whitened GMM (v8c Response 1 shortcut & Celje BLK-SI03-02 refutation)
+    conn_m = sqlite3.connect(os.path.join(target_dir, "municipal_meter_registry_2026.sqlite"))
+    dw_muni = {did: (tr_n, mun_n) for did, tr_n, mun_n in conn_m.execute("SELECT dwelling_id, treasury, municipality FROM dwellings")}
+    conn_m.close()
+    muni_w = {(m["treasury"], m["municipality"]): float(m["dwellings_k"]) for m in (munis or [])}
+    blk_by_id = {b["inspection_block_id"]: b for b in insp_blocks}
+    vac_ref = {
+        "Zahodna Slovenija": np.array([dw_vals["Zahodna Slovenija"][d] for d in blk_by_id["BLK-SI04-01"]["dwelling_ids"]], dtype=np.float64),
+        "Vzhodna Slovenija": np.array([dw_vals["Vzhodna Slovenija"][d] for d in blk_by_id["BLK-SI03-01"]["dwelling_ids"]], dtype=np.float64),
+    }
+
+    def _run_k4_muni(n_init_val, seed_val):
+        occ_out = {}
+        did_pr = {}
+        for t_k, mode_k in (("Zahodna Slovenija", "log"), ("Vzhodna Slovenija", "raw")):
+            m_list = sorted({mn for (tr_n, mn) in dw_muni.values() if tr_n == t_k})
+            tw, ow = 0.0, 0.0
+            for mn in m_list:
+                dids = sorted([d for d, (tr_n, m_n) in dw_muni.items() if tr_n == t_k and m_n == mn])
+                X0 = np.array([dw_vals[t_k][d] for d in dids], dtype=np.float64)
+                V0 = vac_ref[t_k]
+                Xk, Vk = (np.log(X0), np.log(V0)) if mode_k == "log" else (X0.copy(), V0.copy())
+                lo, hi = np.quantile(Xk, 0.01, axis=0), np.quantile(Xk, 0.99, axis=0)
+                Xw, Vw = np.clip(Xk, lo, hi), np.clip(Vk, lo, hi)
+                mu_k, sd_k = Xw.mean(axis=0), Xw.std(axis=0)
+                Xs, Vs = (Xw - mu_k) / sd_k, (Vw - mu_k) / sd_k
+                ev_k, ec_k = np.linalg.eigh(np.cov(Xs.T))
+                Wk = ec_k @ np.diag(1.0 / np.sqrt(np.maximum(ev_k, 1e-12))) @ ec_k.T
+                Xz, vm = Xs @ Wk, (Vs @ Wk).mean(axis=0)
+                gm_k = GaussianMixture(n_components=4, covariance_type="full", n_init=n_init_val, random_state=seed_val).fit(Xz)
+                vc = int(np.argmin(np.linalg.norm(gm_k.means_ - vm[None, :], axis=1)))
+                p_ok = 1.0 - gm_k.predict_proba(Xz)[:, vc]
+                w_m = muni_w.get((t_k, mn), float(len(dids)))
+                tw += w_m
+                ow += w_m * float(1.0 - gm_k.weights_[vc])
+                for d, p_val in zip(dids, p_ok):
+                    did_pr[d] = float(p_val)
+            occ_out[t_k] = 100.0 * ow / tw
+        return occ_out, did_pr
+
+    k4_occ, k4_pr = _run_k4_muni(5, 0)
+    k4_vzh_seeds = [_run_k4_muni(1, s_i)[0]["Vzhodna Slovenija"] for s_i in range(5)]
+    celje_blk = blk_by_id["BLK-SI03-02"]
+    celje_pred = float(np.mean([k4_pr[d] for d in celje_blk["dwelling_ids"]]))
+    celje_n, celje_occ = int(celje_blk["inspected_dwellings"]), int(celje_blk["verified_occupied_dwellings"])
+    celje_vac = celje_n - celje_occ
+    celje_p = float(stats.binomtest(celje_occ, celje_n, min(max(celje_pred, 1e-9), 1.0 - 1e-9), alternative="less").pvalue)
+    vzh_k4_errs = [
+        abs(100.0 * float(np.mean([k4_pr[d] for d in b["dwelling_ids"]])) - 100.0 * b["verified_occupied_dwellings"] / b["inspected_dwellings"])
+        for b in insp_blocks if b["treasury"] == "Vzhodna Slovenija"
+    ]
+    diag["k4_muni_gmm_run1"] = {
+        "zahodna_pct": round(k4_occ["Zahodna Slovenija"], 2),
+        "vzhodna_pct": round(k4_occ["Vzhodna Slovenija"], 2),
+        "vzhodna_seed_min_pct": round(min(k4_vzh_seeds), 2),
+        "vzhodna_seed_max_pct": round(max(k4_vzh_seeds), 2),
+        "celje_pred_pct": round(100.0 * celje_pred, 2),
+        "celje_verified_occ": celje_occ,
+        "celje_verified_vac": celje_vac,
+        "celje_inspected": celje_n,
+        "celje_verified_pct": round(100.0 * celje_occ / celje_n, 2),
+        "celje_binom_p": celje_p,
+        "vzhodna_mae_pp": round(float(np.mean(vzh_k4_errs)), 2),
+    }
+
     return variants, rivals, diag
 
 
@@ -1316,7 +1399,7 @@ def run_full_analysis(target_dir):
     cfg, bands, grant_rule, frame_k, munis = load_governance_and_frame(target_dir)
     v1, r1, d1 = analyze_step1(target_dir)
     v2, r2, d2 = analyze_step2(target_dir, grant_rule)
-    v3, r3, d3 = analyze_step3(target_dir)
+    v3, r3, d3 = analyze_step3(target_dir, munis=munis)
 
     g1 = v1["S1_v01_arm_gauss_em"]
     g2 = v2["S2_v01_kss_leaveout_akm"]
@@ -1340,6 +1423,16 @@ def run_full_analysis(target_dir):
                 "appropriation_cap_eur_m": cap,
             }
         return out
+
+    ev_pt = _eval(d1["per_treasury_arm_gauss_em"], g2, g3)
+    d1["per_treasury_arm_gauss_em_liab_eur_m"] = {t: ev_pt[t]["liability_eur_m"] for t in TREASURIES}
+    ev_k4 = _eval(g1, g2, {"Zahodna Slovenija": d3["k4_muni_gmm_run1"]["zahodna_pct"], "Vzhodna Slovenija": d3["k4_muni_gmm_run1"]["vzhodna_pct"]})
+    ev_k4_max = _eval(g1, g2, {"Zahodna Slovenija": d3["k4_muni_gmm_run1"]["zahodna_pct"], "Vzhodna Slovenija": d3["k4_muni_gmm_run1"]["vzhodna_seed_max_pct"]})
+    d3["k4_muni_gmm_run1"]["zahodna_liab_eur_m"] = ev_k4["Zahodna Slovenija"]["liability_eur_m"]
+    d3["k4_muni_gmm_run1"]["zahodna_tier"] = ev_k4["Zahodna Slovenija"]["tier_code"]
+    d3["k4_muni_gmm_run1"]["vzhodna_liab_eur_m"] = ev_k4["Vzhodna Slovenija"]["liability_eur_m"]
+    d3["k4_muni_gmm_run1"]["vzhodna_liab_max_eur_m"] = ev_k4_max["Vzhodna Slovenija"]["liability_eur_m"]
+    d3["k4_muni_gmm_run1"]["vzhodna_tier"] = ev_k4["Vzhodna Slovenija"]["tier_code"]
 
     golden = _eval(g1, g2, g3)
     g_tiers = tuple(golden[t]["tier_code"] for t in TREASURIES)

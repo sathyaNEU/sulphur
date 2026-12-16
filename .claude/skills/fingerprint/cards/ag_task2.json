@@ -11,7 +11,7 @@
   "shape": "04",
   "decision_type": "pick_one_of_n",
   "answer_unit": "currency",
-  "answer": "Zahodna Slovenija (SI04) requires Tier II (Enhanced Reserve, EUR 110.0M to < EUR 185.0M) at EUR 133.11M projected CY 2027 liability (347.80k eligible households x EUR 382.73/hh), and Vzhodna Slovenija (SI03) requires Tier III (Expanded Reserve, EUR 185.0M to < EUR 295.0M) at EUR 269.77M projected CY 2027 liability (180.22k eligible households x EUR 1,496.88/hh); combined national statutory equalization liability is EUR 402.88M.",
+  "answer": "Zahodna Slovenija (SI04) requires Tier II (Enhanced Reserve, EUR 110.0M to < EUR 185.0M) at EUR 133.12M projected CY 2027 liability (347.81k eligible households x EUR 382.73/hh), and Vzhodna Slovenija (SI03) requires Tier III (Expanded Reserve, EUR 185.0M to < EUR 295.0M) at EUR 269.08M projected CY 2027 liability (179.76k eligible households x EUR 1,496.88/hh); combined national statutory equalization liability is EUR 402.20M.",
   "answer_source": "ag_task2/generator/figures.json",
   "gap": [
     "population"

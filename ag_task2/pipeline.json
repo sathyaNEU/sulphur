@@ -35,7 +35,7 @@
     "prompt.txt": "f1c01ea25f326a8a1c9d1f7e9f9b2bab",
     "target.zip": "54e2a973054e5e0ddb7c0d4a6775153d",
     "golden.zip": "e0a210fbba645d89942ec58c9fa7032f",
-    "submission.md": "b34eb546d1170d6eb600b2e39b6abd37"
+    "submission.md": "92bdbd6968e08f5fa3a3ca3f8b8b7bc6"
   },
   "checks": {
     "leak_verdict": "CLEAR",
@@ -48,7 +48,7 @@
     "surface_house_template_tells": "0/8",
     "template_check": "PASS (0 BLOCK, 0 WARN)",
     "containers": "PASS (0 FAIL, 0 WARN)",
-    "figures_check": "PASS (432 figures, 0 absent)",
+    "figures_check": "PASS (449 figures, 0 absent)",
     "steps_block_check": "PASS (3 independent steps + Combine; 3 valid routes, 2 wrong approaches)",
     "stump_block_check": "PASS (1852 words, Response 1 single-response mode, 3 hard steps with 3 parts, every quote found)",
     "voice_check": "PASS (0/9 signals)",
@@ -178,13 +178,32 @@
     "files": [
       "runs/v8c_run1.md"
     ],
+    "rubric_file": "runs/rubric.md",
     "scores": {
-      "run1": null,
+      "run1": 17.0,
+      "run1_with_files_est": 22.0,
       "run2": null,
       "estimated_v6_run1": 22.0,
       "estimated_v6_mean": 22.0,
       "counterfactual_run1": 22.5,
-      "platform_rubric_owed": true
+      "platform_rubric_owed": false
+    },
+    "platform_holistic_v6": {
+      "date": "2026-12-16",
+      "verdict": "passed",
+      "correctness": "passed",
+      "determinism": "pinned",
+      "score_run1": 0.17,
+      "score_run1_with_files": 0.22,
+      "steps": {
+        "independent": 3,
+        "hard": 3,
+        "labels": "present",
+        "heaviest_share": 25,
+        "largest_item": 13
+      },
+      "non_blocking_item1_applied": true,
+      "note": "Platform Holistic Audit v6 passed ('Your task passes and can be submitted as it is'). Added required non-blocking item 1 (per-municipality K=4 full-covariance GMM wrong approach with Celje BLK-SI03-02 99.80% vs 4/47 vacant binomial refutation) and Step 1 per-treasury audit-calibrated EM valid route directly to Alternative Answers / Paths in submission.md (92bdbd6968e08f5fa3a3ca3f8b8b7bc6); prompt.txt, target.zip, and golden.zip remain 100% bit-for-bit identical."
     },
     "void": [
       "runs/v3_run1.md",

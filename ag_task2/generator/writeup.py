@@ -428,6 +428,8 @@ def write_submission():
         "### Valid routes that reach the same answer",
         (
             f"1. **Primary-residence deconvolution:** Channel-stratified Gaussian EM (`{v['S1']['S1_v01_arm_gauss_em']['Zahodna Slovenija']:.2f}%` / `{v['S1']['S1_v01_arm_gauss_em']['Vzhodna Slovenija']:.2f}%`), "
+            f"per-treasury audit-calibrated channel-stratified EM (`{d1['per_treasury_arm_gauss_em']['Zahodna Slovenija']:.2f}%` / `{d1['per_treasury_arm_gauss_em']['Vzhodna Slovenija']:.2f}%`, "
+            f"EUR {d1['per_treasury_arm_gauss_em_liab_eur_m']['Zahodna Slovenija']:.2f} million Tier II / EUR {d1['per_treasury_arm_gauss_em_liab_eur_m']['Vzhodna Slovenija']:.2f} million Tier III under strict per-treasury audit calibration), "
             f"shared-covariance LDA EM (`{v['S1']['S1_v02_arm_lda_em']['Zahodna Slovenija']:.2f}%` / `{v['S1']['S1_v02_arm_lda_em']['Vzhodna Slovenija']:.2f}%`), "
             f"Saerens logistic EM (`{v['S1']['S1_v03_arm_saerens_logit_em']['Zahodna Slovenija']:.2f}%` / `{v['S1']['S1_v03_arm_saerens_logit_em']['Vzhodna Slovenija']:.2f}%`), "
             f"soft BBSE (`{v['S1']['S1_v04_arm_bbse_soft']['Zahodna Slovenija']:.2f}%` / `{v['S1']['S1_v04_arm_bbse_soft']['Vzhodna Slovenija']:.2f}%`), "
@@ -489,7 +491,7 @@ def write_submission():
             "All these routes are ruled out by Resolution DZ-RS-2026-418 and by the data checks showing the plug-in assortative correlation sign flip, bipartite leverage variance inflation, the coworker-vs-mover Hausman test, and the 2024 to 2025 held-out audit transfer test."
         ),
         (
-            f"2. **All-active reading, OLS-residual or PCA 1D mixtures, 3D Gaussian mixtures (either polarity, K = 2, 3, 4), univariate water mixtures, K-Means, power/quantile transforms, discrete LCA, or naive inspection-block shortcuts on utility meters:** "
+            f"2. **All-active reading, OLS-residual or PCA 1D mixtures, 3D Gaussian mixtures (either polarity, K = 2, 3, 4), per-municipality K = 4 GMM, univariate water mixtures, K-Means, power/quantile transforms, discrete LCA, or naive inspection-block shortcuts on utility meters:** "
             f"Treating every positive-consumption metered dwelling as active (100.00% / 100.00%) pushes Zahodna to EUR {sc['drop_s3_any_nonzero']['Zahodna_eur_m']:.2f} million ({sc['drop_s3_any_nonzero']['Zahodna_tier']}) "
             f"and flips Vzhodna to {sc['drop_s3_any_nonzero']['Vzhodna_tier']} at EUR {sc['drop_s3_any_nonzero']['Vzhodna_eur_m']:.2f} million, directly ruled out by Resolution DZ-RS-2026-418 Section 2 "
             f"(base building water, frost-protection heating, and standby electrical load in unoccupied premises do not establish active occupancy) and by `municipal_occupancy_inspections_2026.json`, where all "
@@ -514,6 +516,13 @@ def write_submission():
             f"({sc['drop_s3_gmm_log_full_lower']['Zahodna_tier']} EUR {sc['drop_s3_gmm_log_full_lower']['Zahodna_eur_m']:.2f} million / {sc['drop_s3_gmm_log_full_lower']['Vzhodna_tier']} EUR {sc['drop_s3_gmm_log_full_lower']['Vzhodna_eur_m']:.2f} million; "
             f"6-block MAE {ms['gmm_2_log_full_lower']['mae_pp']:.2f} pp, max error {ms['gmm_2_log_full_lower']['max_err_pp']:.2f} pp, predicting {b_z1['gmm2_full_lower_pred_pct']:.2f}% on vacant-majority Ljubljana `BLK-SI04-01` vs {b_z1['verified_occupancy_pct']:.2f}% verified and "
             f"{b_z2['gmm2_full_lower_pred_pct']:.2f}% on active Kranj `BLK-SI04-02` vs {b_z2['verified_occupancy_pct']:.2f}% verified). "
+            f"Fitting a per-municipality 4-component full-covariance PCA-whitened GMM selecting log or raw scaling by block fit and treating the component closest to the vacant blocks as vacant yields "
+            f"{d3['k4_muni_gmm_run1']['zahodna_pct']:.2f}% Zahodna ({d3['k4_muni_gmm_run1']['zahodna_tier']} EUR {d3['k4_muni_gmm_run1']['zahodna_liab_eur_m']:.2f} million) and "
+            f"{d3['k4_muni_gmm_run1']['vzhodna_pct']:.2f}% Vzhodna ({d3['k4_muni_gmm_run1']['vzhodna_seed_min_pct']:.2f}% to {d3['k4_muni_gmm_run1']['vzhodna_seed_max_pct']:.2f}% across random starts, "
+            f"flipping Vzhodna to {d3['k4_muni_gmm_run1']['vzhodna_tier']} at EUR {d3['k4_muni_gmm_run1']['vzhodna_liab_eur_m']:.2f} million to EUR {d3['k4_muni_gmm_run1']['vzhodna_liab_max_eur_m']:.2f} million), "
+            f"directly ruled out under Resolution Section 2 because it splits Vzhodna's vacant stock across heavy-tailed clusters and predicts {d3['k4_muni_gmm_run1']['celje_pred_pct']:.2f}% occupancy in Celje `BLK-SI03-02` "
+            f"where inspectors verified {d3['k4_muni_gmm_run1']['celje_verified_vac']} of {d3['k4_muni_gmm_run1']['celje_inspected']} dwellings vacant ({d3['k4_muni_gmm_run1']['celje_verified_pct']:.2f}% occupied; "
+            f"exact binomial p = {d3['k4_muni_gmm_run1']['celje_binom_p']:.6f}; Vzhodna 3-block MAE {d3['k4_muni_gmm_run1']['vzhodna_mae_pp']:.2f} pp vs FastICA {ms['ica_fastica_logcosh']['mae_pp']:.2f} pp across all 6 blocks). "
             f"Diagonal log GMM2 (6-block MAE {ms['gmm_2_log_diag_upper']['mae_pp']:.2f} pp, max error {ms['gmm_2_log_diag_upper']['max_err_pp']:.2f} pp), tied log GMM2 (MAE {ms['gmm_2_log_tied_upper']['mae_pp']:.2f} pp, max {ms['gmm_2_log_tied_upper']['max_err_pp']:.2f} pp), "
             f"K-Means (MAE {ms['kmeans_2_log']['mae_pp']:.2f} pp, max {ms['kmeans_2_log']['max_err_pp']:.2f} pp), "
             f"24-bin discrete LCA ({rv['S3']['discrete_lca_24bin_v7']['Zahodna Slovenija']:.2f}% / {rv['S3']['discrete_lca_24bin_v7']['Vzhodna Slovenija']:.2f}%, {sc['drop_s3_v7_24bin_lca']['Zahodna_tier']} EUR {sc['drop_s3_v7_24bin_lca']['Zahodna_eur_m']:.2f} million / {sc['drop_s3_v7_24bin_lca']['Vzhodna_tier']} EUR {sc['drop_s3_v7_24bin_lca']['Vzhodna_eur_m']:.2f} million; "
