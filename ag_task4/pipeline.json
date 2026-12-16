@@ -1,18 +1,40 @@
 {
   "task": "ag_task4",
-  "domain": "urban-regional-science (Urban & Regional Science — accessibility-agglomeration-location-analysis)",
-  "analysis_type": "opportunity-sizing-decision (Opportunity Sizing & Decision Support)",
-  "architecture": 3,
-  "status": "DESIGN",
-  "stage": 2,
-  "updated": "2026-12-16",
-  "gates": {
-    "core": "CORE PASS level 5 (ag_task4, 2026-12-16)",
-    "card": "PASS (guard.py + skeleton.py, 0 BLOCK 0 WARN, 2026-12-16)",
-    "voice": "PASS (31/31 PASS, 0 WARN, 2026-12-16)",
-    "precut": "PASS ag_task4: 118 checks, 0 FAIL, 2 WARN (exit 0, 2026-12-16)",
-    "template_check": "PASS template_check (ag_task4 v3, 0 BLOCK 0 WARN, max 2/6 structural match, exit 0, 2026-12-16)"
+  "architecture": "v3",
+  "doctrine": "throughout",
+  "status": "READY",
+  "stage": 5,
+  "domain": "urban-regional-science",
+  "subdomain": "accessibility-agglomeration-location-analysis",
+  "objective": "opportunity-sizing-decision",
+  "world": "Rijn-Schie Metropolitan Spatial Planning Authority (Zuid-Holland / Randstad South, Netherlands, EUR)",
+  "core_level": 5,
+  "recommendation": "Plan P2-Standard",
+  "deliverables": [
+    "deltalijn_phasing_forecast.csv",
+    "deltalijn_spatial_appraisal.xlsx",
+    "deltalijn_board_briefing.pptx"
+  ],
+  "drawn_at": "2026-12-16",
+  "ready_at": "2026-12-16",
+  "md5": {
+    "prompt.txt": "a089b3dd52e4ed359b2ad97544730df0",
+    "target.zip": "2f07891022f2ee9f8b9108ff19029388",
+    "golden.zip": "b2a0d68ef4a665473b99ca3d5233d3bf",
+    "submission.md": "556876707ed05fa14004b065a1adb132"
   },
-  "resume": "/build ag_task4 from 3",
-  "notes": "Architecture v3 fresh Urban & Regional Science redesign (Rijn-Schie Metropolitan Spatial Planning Authority, Netherlands, EUR) on three newly registered open spatial-equilibrium lessons: non_iia_random_coefficient_commuting_sorting, alonso_bid_rent_upper_envelope_selection, leontief_covariance_cross_hauling_inversion."
+  "gates": {
+    "corelib": "CORE PASS level 5",
+    "template_check": "PASS (0 BLOCK, 0 WARN)",
+    "precut": "PASS (0 FAIL, 0 WARN)",
+    "containers": "PASS (0 FAIL, 0 WARN)",
+    "figures": "PASS (189/189)",
+    "effort": "PASS (pair estimate 10/100; largest single hint 1 of 6)",
+    "checks": "PASS (91/91 assertions)",
+    "verify": "PASS (independent zero-shared-code)",
+    "rebuild": "PASS (byte-identical)",
+    "determinism_judge": "DETERMINISTIC / APPROVE (pass 2: 58 figures, 0 mismatches, 34 forks pinned)",
+    "leak_reader": "CLEAR (pass 2: 0 LEAK, 3 mechanical REVIEW lines ruled harmless)"
+  },
+  "resume": "Author human voice rewrite (voice-check.py ag_task4 --rewrite), upload target.zip + prompt.txt, run Response 1, then /triage-runs ag_task4"
 }

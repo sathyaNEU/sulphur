@@ -1,0 +1,766 @@
+{
+  "task": "ag_task4",
+  "architecture": "v3",
+  "as_of": "2025-12-31",
+  "recommendation": "Plan P2-Standard",
+  "recommendation_profile": [
+    1,
+    1,
+    1
+  ],
+  "recommendation_components": {
+    "mode_phasing": "Core Rail + Outer Express BRT Feeder",
+    "tod_zoning_lvc": "Standard Commercial-Anchor TOD Land-Value Capture",
+    "national_cofinancing": "6-Year Standard National Co-Financing (2027-2032)"
+  },
+  "F1a_outer_gain_k": 46.58,
+  "F1a_band": [
+    39.24,
+    50.8
+  ],
+  "F1b_commute_hrs_saved_k": 9.559,
+  "F1b_band": [
+    9.239,
+    10.113
+  ],
+  "F2a_office_uplift_pct": 222.7,
+  "F2a_band": [
+    215.8,
+    231.6
+  ],
+  "F2b_res_tod_hub_eur": 1036.0,
+  "F2b_res_tod_hub_eur_1d": 1035.5,
+  "F2b_band": [
+    998.0,
+    1098.0
+  ],
+  "F3a_regional_gva_mult": 1.488,
+  "F3a_band": [
+    1.443,
+    1.533
+  ],
+  "F3b_prog_retention_pct": 28.78,
+  "F3b_band": [
+    22.51,
+    35.14
+  ],
+  "R1_panel_definitive_rows": 19200,
+  "R5_composite_invariant": 0.0335,
+  "assembly_counts": {
+    "od_pairs": 1440,
+    "hubs": 48,
+    "core_hubs": 22,
+    "wards": 30,
+    "outer_wards": 6,
+    "total_daily_commuters_2025": 461443,
+    "parcel_sales": 20000,
+    "legacy_are_rows": 642,
+    "panel_raw_rows": 23043,
+    "panel_provisional_rows": 3843,
+    "panel_definitive_rows": 19200
+  },
+  "step1": {
+    "golden_gain_k": 46.58311394973273,
+    "golden_hrs_k": 9.559287432804695,
+    "band_gain_k": [
+      39.239774237885506,
+      50.79745659575186
+    ],
+    "band_hrs_k": [
+      9.238646990547617,
+      10.113101068576176
+    ],
+    "spread_gain_k": 6.934609414719816,
+    "spread_hrs_k": 0.5246724468171351,
+    "variants": {
+      "LogNormal_GH20": {
+        "gain_k": 46.58311394973273,
+        "hrs_k": 9.559287432804695
+      },
+      "LogNormal_GH12": {
+        "gain_k": 46.36595988906282,
+        "hrs_k": 9.580533026281927
+      },
+      "LogNormal_GH32": {
+        "gain_k": 46.572791658953356,
+        "hrs_k": 9.56183865460585
+      },
+      "LogNormal_GH48": {
+        "gain_k": 46.58022228955332,
+        "hrs_k": 9.56083603844985
+      },
+      "LogNormal_QMC30": {
+        "gain_k": 46.44844634089635,
+        "hrs_k": 9.57135439506925
+      },
+      "LogNormal_QMC60": {
+        "gain_k": 46.53664075083911,
+        "hrs_k": 9.564763286694017
+      },
+      "Gamma_ML": {
+        "gain_k": 41.551310709458775,
+        "hrs_k": 9.938210252970464
+      },
+      "Weibull_ML": {
+        "gain_k": 42.32463076711533,
+        "hrs_k": 9.911389581890262
+      },
+      "Invgauss_ML": {
+        "gain_k": 48.48592012417859,
+        "hrs_k": 9.413537806153329
+      },
+      "LatentClass_K3": {
+        "gain_k": 47.02139972444868,
+        "hrs_k": 9.559243523469206
+      },
+      "LatentClass_K4": {
+        "gain_k": 46.73496418715832,
+        "hrs_k": 9.579670742202978
+      },
+      "LatentClass_K5": {
+        "gain_k": 46.92041825661541,
+        "hrs_k": 9.526980081799366
+      },
+      "LogNormal_Drop5SmallHubs": {
+        "gain_k": 46.710552538020146,
+        "hrs_k": 9.565897983800568
+      },
+      "LogNormal_Drop5LargeHubs": {
+        "gain_k": 46.59120445407833,
+        "hrs_k": 9.561795249677033
+      }
+    },
+    "routes": {
+      "direct": {
+        "gain_k": 78.18291526822844,
+        "hrs_k": 5.803642050403425
+      },
+      "hurried": {
+        "gain_k": 66.00394746993905,
+        "hrs_k": 8.173862022890177
+      },
+      "rigorous": {
+        "gain_k": 65.73746334683585,
+        "hrs_k": 8.076239248049745
+      },
+      "ofs": {
+        "gain_k": 96.23233801249795,
+        "hrs_k": 6.415836465942959
+      },
+      "over": {
+        "gain_k": 10.027521448606366,
+        "hrs_k": 3.2119753974228047
+      },
+      "generous": {
+        "gain_k": 10.960393097434325,
+        "hrs_k": 3.3639443884707987
+      },
+      "hedge": {
+        "gain_k": 62.11978076589779,
+        "hrs_k": 8.45094710487308
+      },
+      "cutoff": {
+        "gain_k": 51.587720264448556,
+        "hrs_k": 1.494221147840051
+      },
+      "cutoff_tau35": {
+        "gain_k": 53.755188686390575,
+        "hrs_k": 0.6056464581084526
+      }
+    },
+    "diagnostics": {
+      "nll_gold": 1381810.2555682652,
+      "nll_spline": 1389215.4957462624,
+      "nll_gain_over_spline": 7405.240177997155,
+      "spline_r2": 0.941245563608066,
+      "base_outer_k": 12.382,
+      "mu_b": -2.593998615511909,
+      "sig_b": 1.4642934790106796,
+      "cong_slope_gold": 0.007835026190702919,
+      "cong_slope_gold_signed": 0.007835026190702919,
+      "cong_t_gold": 0.7928811308657487,
+      "cong_slope_direct": 0.28250313647156594,
+      "cong_slope_direct_signed": -0.28250313647156594,
+      "cong_t_direct": -5.83406349571564,
+      "cong_slope_hurried": 0.1481463133509074,
+      "cong_slope_hurried_signed": -0.1481463133509074,
+      "cong_t_hurried": -6.025562337538314,
+      "cong_slope_rigorous": 0.13376925629767267,
+      "cong_slope_rigorous_signed": -0.13376925629767267,
+      "cong_t_rigorous": -5.526817427443341
+    },
+    "ward_breakdown": [
+      {
+        "ward_id": "RW-659",
+        "ward_name": "Pijnacker-Ackerswoude",
+        "base_core_2025": 1627.0,
+        "proj_core_2030_mixed_logit": 6964.3,
+        "gain_2030_mixed_logit": 5337.3,
+        "proj_core_2030_spline_iia": 8878.6,
+        "gain_2030_spline_iia": 7251.6
+      },
+      {
+        "ward_id": "RW-672",
+        "ward_name": "Berkel-Meerzicht",
+        "base_core_2025": 2633.0,
+        "proj_core_2030_mixed_logit": 14524.1,
+        "gain_2030_mixed_logit": 11891.1,
+        "proj_core_2030_spline_iia": 19607.0,
+        "gain_2030_spline_iia": 16974.0
+      },
+      {
+        "ward_id": "RW-687",
+        "ward_name": "Bleiswijk-Overbuurtse Polder",
+        "base_core_2025": 3387.0,
+        "proj_core_2030_mixed_logit": 14855.2,
+        "gain_2030_mixed_logit": 11468.2,
+        "proj_core_2030_spline_iia": 18602.3,
+        "gain_2030_spline_iia": 15215.3
+      },
+      {
+        "ward_id": "RW-698",
+        "ward_name": "Bergschenhoek-Boterdorp",
+        "base_core_2025": 2271.0,
+        "proj_core_2030_mixed_logit": 11068.8,
+        "gain_2030_mixed_logit": 8797.8,
+        "proj_core_2030_spline_iia": 16101.5,
+        "gain_2030_spline_iia": 13830.5
+      },
+      {
+        "ward_id": "RW-714",
+        "ward_name": "Zevenhuizen-Zuidplas",
+        "base_core_2025": 1184.0,
+        "proj_core_2030_mixed_logit": 5967.2,
+        "gain_2030_mixed_logit": 4783.2,
+        "proj_core_2030_spline_iia": 7789.6,
+        "gain_2030_spline_iia": 6605.6
+      },
+      {
+        "ward_id": "RW-722",
+        "ward_name": "Moerkapelle-Bentinckpolder",
+        "base_core_2025": 1280.0,
+        "proj_core_2030_mixed_logit": 5585.6,
+        "gain_2030_mixed_logit": 4305.6,
+        "proj_core_2030_spline_iia": 7140.5,
+        "gain_2030_spline_iia": 5860.5
+      }
+    ]
+  },
+  "step2": {
+    "golden_up_pct": 222.65845338120903,
+    "golden_res_eur": 1035.5293535801861,
+    "band_up_pct": [
+      215.76454962386367,
+      231.64689925063462
+    ],
+    "band_res_eur": [
+      998.3463158511327,
+      1097.7358484320316
+    ],
+    "spread_up_pct": 9.529409776062579,
+    "spread_res_eur": 59.633719548539375,
+    "variants": {
+      "Alonso_Normal_MLE": {
+        "up_pct": 222.65845338120903,
+        "res_eur": 1035.5293535801861
+      },
+      "Alonso_Correlated_MLE": {
+        "up_pct": 225.70560690388498,
+        "res_eur": 1025.0505703523208
+      },
+      "Alonso_StudentT15_MLE": {
+        "up_pct": 222.1537890384595,
+        "res_eur": 1040.4432774183229
+      },
+      "Alonso_StudentT25_MLE": {
+        "up_pct": 222.32272740154295,
+        "res_eur": 1037.953357841303
+      },
+      "Alonso_StudentT40_MLE": {
+        "up_pct": 222.43503827766293,
+        "res_eur": 1036.8549853357106
+      },
+      "Alonso_Logistic_MLE": {
+        "up_pct": 221.8190195201175,
+        "res_eur": 1048.1938621208305
+      },
+      "Alonso_QuadGuard_MLE": {
+        "up_pct": 220.36612268038903,
+        "res_eur": 1030.648022110513
+      },
+      "Alonso_TrimX_1_99": {
+        "up_pct": 222.40158474319483,
+        "res_eur": 1035.628062776644
+      },
+      "Alonso_EarlyHalf": {
+        "up_pct": 218.94101954921786,
+        "res_eur": 1032.1306079828723
+      },
+      "Alonso_LateHalf": {
+        "up_pct": 226.5432919240214,
+        "res_eur": 1038.9485553548293
+      },
+      "Alonso_CoreSupport": {
+        "up_pct": 222.16326628497492,
+        "res_eur": 1032.9571131176306
+      },
+      "Dahl_Poly2_CF": {
+        "up_pct": 219.02774854292363,
+        "res_eur": 1077.8579419158518
+      },
+      "Dahl_Poly3_CF": {
+        "up_pct": 227.99816692881666,
+        "res_eur": 1018.2242223673124
+      },
+      "Lee1983_MNL_IMR": {
+        "up_pct": 228.47042932528043,
+        "res_eur": 1052.3400162503658
+      }
+    },
+    "routes": {
+      "direct": {
+        "up_pct": 154.9474463608323,
+        "res_eur": 1433.711852418908
+      },
+      "hurried": {
+        "up_pct": 154.9474463608323,
+        "res_eur": 1433.711852418908
+      },
+      "rigorous": {
+        "up_pct": 136.26537913483614,
+        "res_eur": 1531.1919105908105
+      },
+      "ofs": {
+        "up_pct": 135.55242191493156,
+        "res_eur": 1580.7414637532602
+      },
+      "over": {
+        "up_pct": 310.1792847048806,
+        "res_eur": 794.46428144137
+      },
+      "generous": {
+        "up_pct": 298.05665479597326,
+        "res_eur": 837.7066903402277
+      },
+      "hedge": {
+        "up_pct": 168.48964776490766,
+        "res_eur": 1354.0753526511637
+      },
+      "cutoff": {
+        "up_pct": 183.4926498852599,
+        "res_eur": 1321.6780556970855
+      },
+      "cutoff_p50": {
+        "up_pct": 193.26470444403884,
+        "res_eur": 1269.3072983100067
+      }
+    },
+    "params": {
+      "office": {
+        "a": 6.243307942452485,
+        "b": 0.7809494385995519,
+        "g": 0.15203627561044497,
+        "z": 0.4220811478304873,
+        "sig": 0.4178334185861906
+      },
+      "logistics": {
+        "a": 6.451196453409351,
+        "b": 0.24878654689164542,
+        "g": 0.14479854462890612,
+        "z": 0.39628538127317475,
+        "sig": 0.26226055246091695
+      },
+      "residential": {
+        "a": 6.60452905434232,
+        "b": 0.1451669685920562,
+        "g": 0.1610712542395186,
+        "z": 0.396386839293521,
+        "sig": 0.43733695966705644
+      }
+    },
+    "diagnostics": {
+      "n_total": 20000,
+      "n_are_rows": 642,
+      "n_office": 5258,
+      "n_logistics": 5744,
+      "n_residential": 8998,
+      "falsif_gold": 0.00601809367474343,
+      "falsif_naive": 0.0683567189959397,
+      "falsif_rig": 0.06840048234739968,
+      "t_z1_office_ols": 13.406675375708982,
+      "t_z2_office_ols": 12.956144982048617
+    }
+  },
+  "step3": {
+    "golden_gva_mult": 1.488052174243367,
+    "golden_ret_pct": 28.782467643543796,
+    "band_gva_mult": [
+      1.4434106090160659,
+      1.5326937394706681
+    ],
+    "band_ret_pct": [
+      22.51388133837201,
+      35.14215758888227
+    ],
+    "spread_gva_mult": 0.04564097339741191,
+    "spread_ret_pct": 7.5769657503061545,
+    "r_gold": [
+      0.18352449208728433,
+      0.25966550320226056,
+      0.3857737580952624,
+      0.20569023256502664,
+      0.7934210614453867,
+      0.8816566313257788,
+      0.7912843841036559,
+      0.9405055579129471
+    ],
+    "r_slq": [
+      1.0,
+      0.96,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "r_flq25": [
+      0.9221382728782194,
+      0.7025815412405481,
+      1.0,
+      0.834315580223151,
+      0.7904042338956166,
+      1.0,
+      0.8635898111081739,
+      0.8196784647806394
+    ],
+    "r_ols_off": [
+      0.47521394631671615,
+      0.592757111105987,
+      0.6465128403092972,
+      0.4406887421497719,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "r_unif_scalar": 0.5432909174509963,
+    "direct_gva_eur_m": 439.3499999999999,
+    "total_gva_eur_m": 653.7757227538232,
+    "variants": {
+      "Leontief_MLE_2Way": {
+        "gva_mult": 1.488052174243367,
+        "retention_pct": 28.782467643543796
+      },
+      "Decorr_GMM_Corr": {
+        "gva_mult": 1.4874891576581901,
+        "retention_pct": 28.82522576186282
+      },
+      "MinDist_Frobenius": {
+        "gva_mult": 1.4905573293400116,
+        "retention_pct": 28.99066371765384
+      },
+      "Leontief_QML_t15": {
+        "gva_mult": 1.486261223658806,
+        "retention_pct": 28.705914349125933
+      },
+      "Leontief_QML_t30": {
+        "gva_mult": 1.4868944153642827,
+        "retention_pct": 28.740267344280703
+      },
+      "Leontief_MLE_MacroReg": {
+        "gva_mult": 1.4812746582093705,
+        "retention_pct": 28.535207416205676
+      },
+      "Leontief_MLE_FirstDiff": {
+        "gva_mult": 1.4696217761587156,
+        "retention_pct": 28.21472696415063
+      },
+      "Decorr_GMM_FirstDiff": {
+        "gva_mult": 1.4684472539336044,
+        "retention_pct": 28.339605966885443
+      },
+      "Leontief_MLE_Early": {
+        "gva_mult": 1.5115937712061964,
+        "retention_pct": 32.616502338780215
+      },
+      "Leontief_MLE_Late": {
+        "gva_mult": 1.4659527978087845,
+        "retention_pct": 25.03953658847406
+      },
+      "Leontief_MLE_EvenZones": {
+        "gva_mult": 1.4944672366547023,
+        "retention_pct": 28.17158647945882
+      },
+      "Leontief_MLE_OddZones": {
+        "gva_mult": 1.4830323595252641,
+        "retention_pct": 29.311101046314477
+      },
+      "Leontief_MLE_Wins1": {
+        "gva_mult": 1.4837472612395854,
+        "retention_pct": 28.337227493077194
+      },
+      "Leontief_MLE_Shrink02": {
+        "gva_mult": 1.4771658750144923,
+        "retention_pct": 28.362691876163936
+      }
+    },
+    "routes": {
+      "direct": {
+        "gva_mult": 3.2390488696659445,
+        "retention_pct": 98.88000000000001
+      },
+      "hurried": {
+        "gva_mult": 2.5452988445328573,
+        "retention_pct": 85.57020969825679
+      },
+      "rigorous": {
+        "gva_mult": 1.9867053736811944,
+        "retention_pct": 56.99477374113028
+      },
+      "ofs": {
+        "gva_mult": 1.6376984795087521,
+        "retention_pct": 54.32909174509963
+      },
+      "over": {
+        "gva_mult": 1.1211363265115524,
+        "retention_pct": 10.073863675240329
+      },
+      "generous": {
+        "gva_mult": 1.1414922071828464,
+        "retention_pct": 11.51298705741752
+      },
+      "hedge": {
+        "gva_mult": 2.333849510474959,
+        "retention_pct": 74.21266128731419
+      },
+      "cutoff": {
+        "gva_mult": 2.2173845772082674,
+        "retention_pct": 76.57034895824562
+      },
+      "cutoff_flq15": {
+        "gva_mult": 2.8886090707510554,
+        "retention_pct": 93.12129640285232
+      }
+    },
+    "diagnostics": {
+      "n_raw_panel": 23043,
+      "n_prov": 3843,
+      "n_def": 19200,
+      "rms_gold": 0.019675231324998124,
+      "rms_direct": 0.11764069322421378,
+      "rms_hurried": 0.0972927737032587,
+      "rms_rigorous": 0.061291309689273626
+    }
+  },
+  "structural_invariants": {
+    "composite_golden": 0.0335,
+    "composite_direct": 0.4685,
+    "composite_hurried": 0.3138,
+    "composite_rigorous": 0.2635,
+    "ratio_rigorous_vs_golden": 7.9,
+    "ratio_hurried_vs_golden": 9.4,
+    "ratio_direct_vs_golden": 14.0
+  },
+  "rival_calls": {
+    "direct": {
+      "plan": "Plan P3-0-2",
+      "profile": [
+        2,
+        0,
+        2
+      ]
+    },
+    "hurried": {
+      "plan": "Plan P3-0-2",
+      "profile": [
+        2,
+        0,
+        2
+      ]
+    },
+    "rigorous": {
+      "plan": "Plan P3-0-2",
+      "profile": [
+        2,
+        0,
+        2
+      ]
+    },
+    "generous": {
+      "plan": "Plan P1-2-0",
+      "profile": [
+        0,
+        2,
+        0
+      ]
+    },
+    "hedge": {
+      "plan": "Plan P3-0-2",
+      "profile": [
+        2,
+        0,
+        2
+      ]
+    },
+    "cutoff": {
+      "plan": "Plan P2-0-2",
+      "profile": [
+        1,
+        0,
+        2
+      ]
+    }
+  },
+  "single_drops": {
+    "S1": {
+      "plan": "Plan P3-1-1",
+      "profile": [
+        2,
+        1,
+        1
+      ]
+    },
+    "S2": {
+      "plan": "Plan P2-0-1",
+      "profile": [
+        1,
+        0,
+        1
+      ]
+    },
+    "S3": {
+      "plan": "Plan P2-1-2",
+      "profile": [
+        1,
+        1,
+        2
+      ]
+    }
+  },
+  "single_fixes": {
+    "S1": "Plan P2-0-2",
+    "S2": "Plan P3-1-2",
+    "S3": "Plan P3-0-1"
+  },
+  "phasing_trajectory_2027_2032": [
+    {
+      "year": 2027,
+      "plan_code": "Plan P2-Standard",
+      "direct_capex_eur_m": 130.5,
+      "national_cofinancing_eur_m": 71.78,
+      "regional_municipal_share_eur_m": 58.72,
+      "direct_gva_eur_m": 39.54,
+      "total_type1_regional_gva_eur_m": 58.84,
+      "indicative_office_lvc_eur_m": 4.17,
+      "projected_outer_branch_gain_k_day": 0.0,
+      "projected_metro_hrs_saved_k_day": 0.0
+    },
+    {
+      "year": 2028,
+      "plan_code": "Plan P2-Standard",
+      "direct_capex_eur_m": 232.0,
+      "national_cofinancing_eur_m": 127.6,
+      "regional_municipal_share_eur_m": 104.4,
+      "direct_gva_eur_m": 70.3,
+      "total_type1_regional_gva_eur_m": 104.6,
+      "indicative_office_lvc_eur_m": 10.02,
+      "projected_outer_branch_gain_k_day": 0.0,
+      "projected_metro_hrs_saved_k_day": 0.0
+    },
+    {
+      "year": 2029,
+      "plan_code": "Plan P2-Standard",
+      "direct_capex_eur_m": 333.5,
+      "national_cofinancing_eur_m": 183.43,
+      "regional_municipal_share_eur_m": 150.07,
+      "direct_gva_eur_m": 101.05,
+      "total_type1_regional_gva_eur_m": 150.37,
+      "indicative_office_lvc_eur_m": 16.7,
+      "projected_outer_branch_gain_k_day": 20.96,
+      "projected_metro_hrs_saved_k_day": 4.302
+    },
+    {
+      "year": 2030,
+      "plan_code": "Plan P2-Standard",
+      "direct_capex_eur_m": 348.0,
+      "national_cofinancing_eur_m": 191.4,
+      "regional_municipal_share_eur_m": 156.6,
+      "direct_gva_eur_m": 105.44,
+      "total_type1_regional_gva_eur_m": 156.91,
+      "indicative_office_lvc_eur_m": 20.87,
+      "projected_outer_branch_gain_k_day": 46.58,
+      "projected_metro_hrs_saved_k_day": 9.559
+    },
+    {
+      "year": 2031,
+      "plan_code": "Plan P2-Standard",
+      "direct_capex_eur_m": 261.0,
+      "national_cofinancing_eur_m": 143.55,
+      "regional_municipal_share_eur_m": 117.45,
+      "direct_gva_eur_m": 79.08,
+      "total_type1_regional_gva_eur_m": 117.68,
+      "indicative_office_lvc_eur_m": 18.37,
+      "projected_outer_branch_gain_k_day": 46.58,
+      "projected_metro_hrs_saved_k_day": 9.559
+    },
+    {
+      "year": 2032,
+      "plan_code": "Plan P2-Standard",
+      "direct_capex_eur_m": 145.0,
+      "national_cofinancing_eur_m": 79.75,
+      "regional_municipal_share_eur_m": 65.25,
+      "direct_gva_eur_m": 43.93,
+      "total_type1_regional_gva_eur_m": 65.38,
+      "indicative_office_lvc_eur_m": 13.36,
+      "projected_outer_branch_gain_k_day": 46.58,
+      "projected_metro_hrs_saved_k_day": 9.559
+    }
+  ],
+  "combine_totals": {
+    "total_capex_eur_m": 1450.0,
+    "total_national_cofinancing_eur_m": 797.51,
+    "total_regional_share_eur_m": 652.49,
+    "total_direct_gva_eur_m": 439.35,
+    "total_type1_regional_gva_eur_m": 653.78,
+    "indicative_office_lvc_eur_m": 83.49,
+    "pre_rail_office_eur_sqm": 351.44
+  },
+  "thresholds": {
+    "M1_lo": 35.0,
+    "M1_hi": 58.0,
+    "M2_lo": 190.0,
+    "M2_hi": 260.0,
+    "M3_lo": 1.26,
+    "M3_hi": 1.59
+  },
+  "evaluation_constants": {
+    "A_pre": -0.6,
+    "A_post": 0.9,
+    "A_hub": 1.15,
+    "X_ref": 0.1,
+    "Z2_ref": 0.15,
+    "are_to_sqm": 100,
+    "national_grant_pct": 55,
+    "n_quarters": 50
+  },
+  "rpc_bounds_pct": {
+    "tradable_min_pct": 18.4,
+    "tradable_max_pct": 38.6,
+    "local_min_pct": 79.1,
+    "local_max_pct": 94.1
+  },
+  "threshold_margins": {
+    "M1_below_upper": 11.42,
+    "M1_above_lower": 11.58,
+    "M2_above_lower": 32.7,
+    "M2_below_upper": 37.3,
+    "M3_below_upper": 0.102,
+    "M3_above_lower": 0.228
+  },
+  "seeds": {
+    "S1": 4041,
+    "S2": 4042,
+    "S3": 4043
+  }
+}

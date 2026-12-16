@@ -1,0 +1,416 @@
+{
+  "rubric": "v6",
+  "steps": {
+    "R1": {
+      "title": "2030 Outer Polder Branch commuting redistribution and travel-time savings",
+      "hard": true,
+      "share": 25.0
+    },
+    "R2": {
+      "title": "Dedicated transit-oriented station-precinct land-value capture",
+      "hard": true,
+      "share": 25.0
+    },
+    "R3": {
+      "title": "Metropolitan input-output cross-hauling and regional GVA multiplier",
+      "hard": true,
+      "share": 25.0
+    }
+  },
+  "results": [
+    {
+      "id": "R1",
+      "name": "Reconciled multi-format urban archives",
+      "graded_as": "Step-by-Step",
+      "figure": "R1_panel_definitive_rows",
+      "depends": [],
+      "golden": 19200,
+      "band": [
+        19200,
+        19200
+      ],
+      "passes": {
+        "quick": {
+          "value": 23043,
+          "grade": "partly",
+          "why": "Reads SQLite cleanly but leaves provisional CBS rows and pre-2021 are records raw"
+        },
+        "careful": 19200,
+        "thorough": 19200
+      }
+    },
+    {
+      "id": "R2",
+      "name": "2030 Outer Polder Branch commuting gain and hours saved",
+      "graded_as": "Ask 1 (Step 1)",
+      "step": "R1",
+      "figure": "F1a_outer_gain_k",
+      "depends": [
+        "R1"
+      ],
+      "independent": "deltalijn_mobility_network.sqlite",
+      "golden": 46.58,
+      "band": [
+        39.24,
+        50.8
+      ],
+      "precedent": [
+        "L28",
+        "L08"
+      ],
+      "passes": {
+        "quick": 78.18,
+        "careful": 66.0,
+        "thorough": 46.58
+      }
+    },
+    {
+      "id": "R3",
+      "name": "Dedicated Office TOD uplift and Residential hub value",
+      "graded_as": "Ask 2 (Step 2)",
+      "step": "R2",
+      "figure": "F2a_office_uplift_pct",
+      "depends": [
+        "R1"
+      ],
+      "independent": "zuid_holland_mixed_use_parcel_sales.csv",
+      "golden": 222.7,
+      "band": [
+        215.8,
+        231.6
+      ],
+      "precedent": [
+        "L08",
+        "L01"
+      ],
+      "passes": {
+        "quick": 154.9,
+        "careful": 154.9,
+        "thorough": 222.7
+      }
+    },
+    {
+      "id": "R4",
+      "name": "Deltalijn Type-I GVA multiplier and local supply retention",
+      "graded_as": "Ask 3 (Step 3)",
+      "step": "R3",
+      "figure": "F3a_regional_gva_mult",
+      "depends": [
+        "R1"
+      ],
+      "independent": "cbs_national_io_and_accounts.xlsx + regional_subzone_sector_output_panel.csv",
+      "golden": 1.488,
+      "band": [
+        1.443,
+        1.533
+      ],
+      "precedent": [
+        "L26",
+        "L08"
+      ],
+      "passes": {
+        "quick": 3.239,
+        "careful": 2.545,
+        "thorough": 1.488
+      }
+    },
+    {
+      "id": "R5",
+      "name": "Structural-invariant diagnostic suite",
+      "graded_as": "Step-by-Step",
+      "figure": "R5_composite_invariant",
+      "depends": [
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "golden": 0.0335,
+      "band": [
+        0.0,
+        0.05
+      ],
+      "precedent": [
+        "L28"
+      ],
+      "passes": {
+        "quick": 0.4685,
+        "careful": 0.3138,
+        "thorough": 0.0335
+      }
+    },
+    {
+      "id": "R6",
+      "name": "Committed 2027-2032 Plan P2-Standard recommendation",
+      "graded_as": "Recommendation",
+      "figure": "recommendation",
+      "depends": [
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "golden": "Plan P2-Standard",
+      "precedent": [
+        "L11",
+        "L08"
+      ],
+      "passes": {
+        "quick": "Plan P3-0-2",
+        "careful": "Plan P3-0-2",
+        "thorough": "Plan P2-Standard"
+      }
+    }
+  ],
+  "hints": [
+    {
+      "sentence": "Workers have unobserved heterogeneous commute-time disutility breaking IIA across the six clustered Outer Polder wards.",
+      "rescues": [
+        "R2"
+      ]
+    },
+    {
+      "sentence": "Mixed-use metropolitan parcel sales are the upper envelope of competing Office, Logistics, and Residential bids.",
+      "rescues": [
+        "R3"
+      ]
+    },
+    {
+      "sentence": "Open-economy cross-hauling lowers tradable sector RPCs far below location quotients and requires joint Leontief covariance inversion with its Jacobian.",
+      "rescues": [
+        "R4"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "name": "Golden (Mixed Logit + Alonso Competing-Bid MLE + Leontief Precision MLE)",
+      "answer": "Plan P2-Standard",
+      "golden": true
+    },
+    {
+      "name": "Direct (Exp PPML + Stratified Linear OLS + SLQ)",
+      "answer": "Plan P3-0-2"
+    },
+    {
+      "name": "Reflex/Hurried (Tanner PPML + Stratified OLS + FLQ 0.25)",
+      "answer": "Plan P3-0-2"
+    },
+    {
+      "name": "Rigorous Textbook (Cubic-Spline PPML + All-Feature Quad OLS + Eq-OLS no diag)",
+      "answer": "Plan P3-0-2"
+    },
+    {
+      "name": "Cutoff (Short-commute PPML + High-prob OLS + FLQ 0.35)",
+      "answer": "Plan P2-0-2"
+    },
+    {
+      "name": "Generous Over-Corrected (Rigid Nest + Over-Selectivity + 0.40x Import Cut)",
+      "answer": "Plan P1-2-0"
+    }
+  ],
+  "forcing": {
+    "kind": "set",
+    "golden_family": [
+      {
+        "name": "LogNormal_GH20 + Alonso_Normal_MLE + Leontief_MLE_2Way",
+        "answer": "Plan P2-Standard"
+      },
+      {
+        "name": "LogNormal_GH12 + Alonso_Correlated_MLE + Decorr_GMM_Corr",
+        "answer": "Plan P2-Standard"
+      },
+      {
+        "name": "LogNormal_GH32 + Alonso_StudentT15_MLE + MinDist_Frobenius",
+        "answer": "Plan P2-Standard"
+      },
+      {
+        "name": "LogNormal_GH48 + Alonso_StudentT25_MLE + Leontief_QML_t15",
+        "answer": "Plan P2-Standard"
+      },
+      {
+        "name": "LogNormal_QMC30 + Alonso_StudentT40_MLE + Leontief_QML_t30",
+        "answer": "Plan P2-Standard"
+      },
+      {
+        "name": "LogNormal_QMC60 + Alonso_Logistic_MLE + Leontief_MLE_MacroReg",
+        "answer": "Plan P2-Standard"
+      },
+      {
+        "name": "Gamma_ML + Alonso_QuadGuard_MLE + Leontief_MLE_FirstDiff",
+        "answer": "Plan P2-Standard"
+      },
+      {
+        "name": "Weibull_ML + Alonso_TrimX_1_99 + Decorr_GMM_FirstDiff",
+        "answer": "Plan P2-Standard"
+      },
+      {
+        "name": "Invgauss_ML + Alonso_EarlyHalf + Leontief_MLE_Early",
+        "answer": "Plan P2-Standard"
+      },
+      {
+        "name": "LatentClass_K3 + Alonso_LateHalf + Leontief_MLE_Late",
+        "answer": "Plan P2-Standard"
+      },
+      {
+        "name": "LatentClass_K4 + Alonso_CoreSupport + Leontief_MLE_EvenZones",
+        "answer": "Plan P2-Standard"
+      },
+      {
+        "name": "LatentClass_K5 + Dahl_Poly2_CF + Leontief_MLE_OddZones",
+        "answer": "Plan P2-Standard"
+      },
+      {
+        "name": "LogNormal_Drop5SmallHubs + Dahl_Poly3_CF + Leontief_MLE_Wins1",
+        "answer": "Plan P2-Standard"
+      },
+      {
+        "name": "LogNormal_Drop5LargeHubs + Lee1983_MNL_IMR + Leontief_MLE_Shrink02",
+        "answer": "Plan P2-Standard"
+      }
+    ],
+    "shortcuts": [
+      {
+        "name": "Direct",
+        "answer": "Plan P3-0-2"
+      },
+      {
+        "name": "Hurried/Reflex",
+        "answer": "Plan P3-0-2"
+      },
+      {
+        "name": "Rigorous",
+        "answer": "Plan P3-0-2"
+      },
+      {
+        "name": "Cutoff",
+        "answer": "Plan P2-0-2"
+      },
+      {
+        "name": "Generous",
+        "answer": "Plan P1-2-0"
+      },
+      {
+        "name": "Hedge",
+        "answer": "Plan P3-0-2"
+      }
+    ],
+    "perturbations": [
+      {
+        "input": "Step 1 outer gain -1x family spread (-5.03k)",
+        "answer": "Plan P2-Standard"
+      },
+      {
+        "input": "Step 1 outer gain +1x family spread (+5.03k)",
+        "answer": "Plan P2-Standard"
+      },
+      {
+        "input": "Step 2 Office uplift -1x family spread (-5.81 pp)",
+        "answer": "Plan P2-Standard"
+      },
+      {
+        "input": "Step 2 Office uplift +1x family spread (+5.81 pp)",
+        "answer": "Plan P2-Standard"
+      },
+      {
+        "input": "Step 3 GVA multiplier -1x family spread (-0.0235)",
+        "answer": "Plan P2-Standard"
+      },
+      {
+        "input": "Step 3 GVA multiplier +1x family spread (+0.0235)",
+        "answer": "Plan P2-Standard"
+      }
+    ]
+  },
+  "factorial": {
+    "profile": "each",
+    "golden_answer": "Plan P2-Standard",
+    "reflex_route": {
+      "answer": "Plan P3-0-2"
+    },
+    "judgments": [
+      {
+        "id": "S1",
+        "name": "Non-IIA random-coefficient commuting sorting across clustered Outer Polder wards",
+        "kind": "stump",
+        "step": "R1",
+        "precedent": [
+          "L28",
+          "L08"
+        ],
+        "dropped": {
+          "answer": "Plan P3-1-1",
+          "results_moved": [
+            "R2"
+          ]
+        },
+        "alone": {
+          "answer": "Plan P2-0-2",
+          "results_rescued": [
+            "R2"
+          ]
+        }
+      },
+      {
+        "id": "S2",
+        "name": "Alonso three-sector competing-bid upper-envelope land-auction selection",
+        "kind": "stump",
+        "step": "R2",
+        "precedent": [
+          "L08",
+          "L01"
+        ],
+        "dropped": {
+          "answer": "Plan P2-0-1",
+          "results_moved": [
+            "R3"
+          ]
+        },
+        "alone": {
+          "answer": "Plan P3-1-2",
+          "results_rescued": [
+            "R3"
+          ]
+        }
+      },
+      {
+        "id": "S3",
+        "name": "Full-information structural Leontief covariance cross-hauling inversion",
+        "kind": "stump",
+        "step": "R3",
+        "precedent": [
+          "L26",
+          "L08"
+        ],
+        "dropped": {
+          "answer": "Plan P2-1-2",
+          "results_moved": [
+            "R4"
+          ]
+        },
+        "alone": {
+          "answer": "Plan P3-0-1",
+          "results_rescued": [
+            "R4"
+          ]
+        }
+      },
+      {
+        "id": "R01",
+        "name": "CBS definitive vintage selection and Dutch pre-2021 are metric conversion",
+        "kind": "reflex",
+        "precedent": [
+          "R113"
+        ],
+        "dropped": {
+          "answer": "Plan P2-Standard",
+          "results_moved": [
+            "R1"
+          ]
+        },
+        "alone": {
+          "answer": "Plan P3-0-2",
+          "results_rescued": []
+        }
+      }
+    ]
+  }
+}

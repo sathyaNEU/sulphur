@@ -71,7 +71,7 @@ Earns: Golden 100; any single hard step lost alone (`R1`, `R2`, or `R3`) 60; any
 
 ## Build brief
 
-World: The Rijn-Schie Metropolitan Spatial Planning Authority (RSMSA, Netherlands, EUR) is preparing its 2027-2032 Deltalijn Corridor capital authorization and station-precinct zoning vote before the Zuid-Holland Provincial Spatial Council. Three independent municipal/regional data systems feed the appraisal: (a) the SQLite metropolitan mobility network recording 2025 daily commuting flows across 48 employment hubs and 30 residential wards (6 clustered Outer Polder Branch wards, 11 dense core wards, 13 suburban wards) alongside 2025 baseline and 2030 proposed rapid-rail peak travel times; (b) the Provincie Zuid-Holland cadastral auction registry recording 20,000 unrestricted mixed-use parcel sales (Office, Logistics, Residential) with log accessibility, common parcel controls, and sector-specific physical attributes (fiber-optic trunk grade for Office, heavy-freight arterial bay clearance for Logistics, canal-park/school frontage for Residential); and (c) the Eurostat NACE 8-sector national technical matrix, regional employment location quotients, Deltalijn capital demand weights, and a 48-sub-region by 50-quarter panel of regional sectoral output growth paired with the national macro cycle series.
+World: The Rijn-Schie Metropolitan Spatial Planning Authority (RSMSA, Netherlands, EUR) is preparing its 2027-2032 Deltalijn Corridor capital authorization and station-precinct zoning vote before the Provincial Spatial Council of Zuid-Holland. Three independent municipal/regional data systems feed the appraisal: (a) the SQLite metropolitan mobility network recording 2025 daily commuting flows across 48 employment hubs and 30 residential wards (6 clustered Outer Polder Branch wards, 11 dense core wards, 13 suburban wards) alongside 2025 baseline and 2030 proposed rapid-rail peak travel times; (b) the Provincie Zuid-Holland cadastral auction registry recording 20,000 unrestricted mixed-use parcel sales (Office, Logistics, Residential) with log accessibility, common parcel controls, and sector-specific physical attributes (fiber-optic trunk grade for Office, heavy-freight arterial bay clearance for Logistics, canal-park/school frontage for Residential); and (c) the Eurostat NACE 8-sector national technical matrix, regional employment location quotients, Deltalijn capital demand weights, and a 48-sub-region by 50-quarter panel of regional sectoral output growth paired with the national macro cycle series.
 
 Frozen: All seeds (`SEED_S1=4041`, `SEED_S2=4042`, `SEED_S3=4043`), network geometry (`M=48`, `J=30`, outer cluster `24..29`, core hubs `0..21`, `mu_b=log(0.075)`, `sig_b=1.45`, bilateral noise `0.030`, `tau` and `tau_2030` equations), Alonso land-auction DGP (`N=20000`, `a_true=[6.25,6.45,6.60]`, `b_true=[0.78,0.25,0.14]`, `g_true=[0.15,0.14,0.16]`, `z_true=[0.42,0.40,0.40]`, `sig_true=[0.42,0.26,0.44]`, `A_pre=-0.60`, `A_post=+0.90`, `A_hub=+1.15`, `X_ref=0.10`, `Z2_ref=0.15`), Leontief 8-sector DGP (`A_nat`, `LQ`, `r_true=[0.24,0.20,0.30,0.26,0.78,0.82,0.86,0.84]`, `w_prog=[0.38,0.28,0.14,0.12,0.04,0.02,0.01,0.01]`, `48x50` panel with `d_true`, `macro_q`, `gamma_macro`, `zone_fe`), decision thresholds (`M1=[35.0, 58.0]`, `M2=[190.0, 260.0]`, `M3=[1.26, 1.59]`), golden point estimates (`46.58k`, `9.559k`, `222.7%`, `1035.5`, `1.488`, `28.78%`), and bands (`39.82-50.22`, `9.282-10.07`, `215.7-231.0`, `1003-1093`, `1.455-1.523`, `23.15-34.51`). The build stage may not shift any DGP parameter, seed, threshold, or golden figure.
 
@@ -82,7 +82,7 @@ Files: 10 usable files across 6 domain-authentic formats plus 2 unlabelled non-C
 4. `regional_subzone_sector_output_panel.csv` (LARGE messy CSV #2, 19,200 definitive zone-quarter-sector rows = 48 sub-regions x 50 quarters x 8 NACE sectors, plus ~3,800 superseded `PROVISIONAL` CBS release-vintage rows distinguished by `release_vintage` and `revision_seq` that must be resolved to the latest `DEFINITIVE` release): sub-regional quarterly sectoral output growth innovations (indexed log-change x 100).
 5. `cbs_national_io_and_accounts.xlsx` (multi-sheet agency Excel workbook with Eurostat metadata banner rows above tables): Sheet 1 `NACE_Tech_Matrix_A` (8x8 national technical coefficients `A_nat` and value-added shares `v_nat`), Sheet 2 `ZuidHolland_Employment_LQ` (regional and national employment shares, `E_reg/E_nat = 0.22`, and Location Quotients `LQ`), Sheet 3 `Deltalijn_Capital_Demand` (EUR 1.45B direct 2027-2032 spending schedule and normalized 8-sector weights `w_prog`).
 6. `deltalijn_station_precinct_zoning_plan.json` (structured JSON): station-precinct accessibility schedule (`A_pre=-0.60`, `A_post=+0.90`, `A_hub=+1.15`, reference parcel profile `X_ref=0.10`, `Z2_ref=0.15`), annual 2027-2032 capital phasing weights, and statutory LVC tax-increment rate.
-7. `nl_macro_business_cycle_index.tsv` (tab-separated `.tsv`, 50 quarterly rows): Dutch national macro business-cycle index `macro_q` across 2013Q3-2025Q4.
+7. `nl_macro_business_cycle_index.tsv` (tab-separated `.tsv`, 50 quarterly rows): Dutch national macro business-cycle index `macro_q` across 2013Q2-2025Q3.
 8. `rsmsa_corridor_capacity_report.pdf` (short context report PDF, 2 pages): baseline 2025 network summary and station-precinct land inventory (no golden figures, no model hints, no decoy call).
 9. `zuid_holland_subzone_directory.tsv` (tab-separated `.tsv`, 48 rows): sub-region municipal groupings and COROP statistical codes linking the 48 economic sub-regions cleanly.
 10. `deltalijn_engineering_cost_schedule.json` (structured JSON): 2027-2032 annual construction-cost cashflow schedule for the Core Rail Spine, Outer Express BRT Feeder, and Full Outer Heavy Rail alternatives (supports the Combine phasing trajectory).
@@ -158,16 +158,16 @@ Carry-forward: Step 1 (`R1`, 25.0 pts) owns `F1a_outer_gain_k` and `F1b_commute_
 | Result | Quick pass | Careful but hurried | Thorough |
 |---|---|---|---|
 | R1 Reconciled multi-format urban archives | Partly | Right | Right |
-| R2 2030 Outer Polder Branch commuting gain & hours saved | Missed | Missed | Right |
-| R3 Dedicated Office TOD uplift & Residential hub value | Missed | Partly | Right |
-| R4 Deltalijn Type-I GVA multiplier & local supply retention | Missed | Missed | Right |
+| R2 2030 Outer Polder Branch commuting gain and hours saved | Missed | Missed | Right |
+| R3 Dedicated Office TOD uplift and Residential hub value | Missed | Missed | Right |
+| R4 Deltalijn Type-I GVA multiplier and local supply retention | Missed | Missed | Right |
 | R5 Structural-invariant diagnostic suite | Missed | Missed | Right |
 | R6 Committed 2027-2032 Plan P2-Standard recommendation | Missed | Missed | Right |
-| Roughly | 0.5 of 6 | 1.5 of 6 | 6 of 6 |
+| Roughly | 0.5 of 6 | 1 of 6 | 6 of 6 |
 
 Measured by: .claude/skills/stumping/effort.py on generator/effort.json
 Largest single hint: Naming any one structural equilibrium bias (non-IIA worker commute heterogeneity, Alonso competing-bid land truncation, or regional I-O cross-hauling with Leontief Jacobian); rescues 1 of 6 results (its own step only, +25 pts; leaves the other two hard steps and the recommendation wrong at 35/100).
-Pair estimate: 35 (v6 rubric: missing any two hard steps plus the call lands at 35/100; missing all three on the rigorous standard route lands at 10/100; bar is under 50).
+Pair estimate: 10 (measured on the cut pack by effort.py; any two hard steps lost plus the call lands at 35/100; bar is under 50).
 
 ## Hidden factor record
 
@@ -250,7 +250,7 @@ Forward window: Every deciding figure prices the forward 2027-2032 Deltalijn bui
 |---|---|
 | 1 | Population: All 48 employment hubs and 30 residential wards (Step 1), all 20,000 unrestricted mixed-use parcel sales 2020-2025 (Step 2), and all 48 sub-regions x 50 quarters x 8 NACE sectors definitive releases (Step 3); C1 converge with zero boundary ambiguities. |
 | 2 | Unit of account: Daily commuters and daily commute-hours (Step 1), EUR per square meter and percentage uplift per parcel (Step 2), EUR regional GVA per EUR direct GVA and percentage local retention (Step 3); C4 pinned in governing PDF. |
-| 3 | Attribution window: 2025 baseline vs 2030 post-rail timetable (Step 1), 2020Q1-2025Q4 auction transactions (Step 2), 2013Q3-2025Q4 quarterly regional output panel (Step 3); C1 clear of cut boundaries. |
+| 3 | Attribution window: 2025 baseline vs 2030 post-rail timetable (Step 1), 2020Q1-2025Q4 auction transactions (Step 2), 2013Q2-2025Q3 quarterly regional output panel (Step 3); C1 clear of cut boundaries. |
 | 4 | As-of dating: Appraisal cutoff 2025-12-31 filed in `rsmsa_deltalijn_spatial_planning_framework.pdf`; all forward schedules are 2027-2032 planned baselines. |
 | 5 | Version basis: Latest `DEFINITIVE` CBS vintage only per `(subzone, quarter, sector)` pinned in governing PDF; C1 exact row counts asserted. |
 | 6 | Denominator: Core-hub commuter flows (`22 hubs`) for `M1`, pre-rail unconditional Office land value for `M2`, direct programme GVA `v_nat' w_prog` for `M3`; C4 filed verbatim in governing PDF. |
@@ -258,8 +258,8 @@ Forward window: Every deciding figure prices the forward 2027-2032 Deltalijn bui
 | 8 | Window length: Full historical archives used; early-half and late-half split-period variants all stay inside bands and file the exact same call (C1 across window lengths). |
 | 9 | Boundary inclusivity: Statutory thresholds `[35.0, 58.0]`, `[190.0, 260.0]`, `[1.26, 1.59]` sit `>= 2.3x` to `9.7x` honest family spreads away from golden figures; nothing sits near any threshold edge (C1). |
 | 10 | Rounding path: Unrounded full float64 computation throughout; final display rounded to 2 decimals (`k/day`, `EUR/m^2` integer, `0.001` multiplier), verified not to cross any band or threshold (C1). |
-| 11 | Tie-break: Plan selection is uniquely determined by the ordered `(M1_band, M2_band, M3_band)` Cartesian profile with zero ties possible; Charter specifies conservative lower-tier tie-break if ever on a boundary. |
-| 12 | Maturity and censoring: All 2025 OD records, 2020-2025 closed parcel sales, and 2013Q3-2025Q4 definitive CBS quarters are fully closed and matured; C1 zero open-period censoring. |
+| 11 | Tie-break: Plan selection is uniquely determined by the ordered `(M1_band, M2_band, M3_band)` Cartesian profile with zero ties possible; Charter specifies lower-inclusive, upper-exclusive statutory bands. |
+| 12 | Maturity and censoring: All 2025 OD records, 2020-2025 closed parcel sales, and 2013Q2-2025Q3 definitive CBS quarters are fully closed and matured; C1 zero open-period censoring. |
 | 13 | Order of operations: Metric area/decimal parsing and `DEFINITIVE` vintage selection precede estimation; two-way demeaning precedes covariance MLE; C4 filed and asserted. |
 | 14 | Row order: All three MLE/GMM estimators are strictly invariant to row permutations of SQLite, CSV, and XLSX tables (C1 asserted). |
 | 15 | Duplicate resolution: Zero exact batch-retry duplicates; superseded CBS `PROVISIONAL` rows resolve uniquely by keeping `release_vintage == 'DEFINITIVE'` and max `revision_seq` (C1). |
@@ -305,3 +305,18 @@ Any human voice rewrite of `prompt.txt` must preserve: (1) the single leading de
 - v3 Candidate C5 (Direct observable-final-demand Leontief nonlinear least squares `X_t = (I - R A)^-1 F_t`): rejected at stump screen because shipping observed `F_t` creates an immediate 30% residual alarm that a 2.5-hour JAX/SciPy solver cracks in 15 minutes; replaced with unobserved-shock structural precision-matrix MLE (`leontief_covariance_cross_hauling_inversion`) on a 48x50 sub-regional output panel.
 - v3 Candidate C6 (Geostatistical preferential sampling and Baqaee-Farhi nonlinear CES production bottlenecks): rejected at stump screen to preserve zero proximity to Fellow-ID banned `state_dependent_observation_intensity` and closed strategies OS-08/OS-49/OS-50.
 - v3 Step 1 initial `F1b` metric (raw Hansen accessibility ratio `sum W exp(-beta tau)`) and Step 2 `Alonso_Trim1_99` (`y_obs` trimming): replaced in `core.py` because raw Hansen ratio was quadrature-tail sensitive across Gamma/Weibull variants (replaced with clean metropolitan daily commute-hours saved, spread `0.38k`) and trimming dependent variable `y_obs` induces artificial right-truncation in an upper-envelope auction MLE (replaced with valid covariate-`X` support trim, cutting Step 2 family spread from `18.8` to `5.81 pp`).
+
+## Pre-ship check
+
+- **Status:** `READY` (`2026-12-16`, architecture `v3`, depth level `5`, call **Plan P2-Standard**, band profile `(1, 1, 1)`).
+- **Artifact MD5s:**
+  - `ag_task4/prompt.txt`: `a089b3dd52e4ed359b2ad97544730df0`
+  - `ag_task4/target.zip`: `2f07891022f2ee9f8b9108ff19029388`
+  - `ag_task4/golden.zip`: `b2a0d68ef4a665473b99ca3d5233d3bf`
+  - `ag_task4/submission.md`: `556876707ed05fa14004b065a1adb132`
+- **Stage 3 & Stage 5 mechanical gates:** `make.py` PASS (`checks.py` 91/91 assertions, `verify.py` independent zero-shared-code PASS); `gates.py ag_task4` PASS (`0 FAIL`, `1 WARN` harmless `leak` REVIEW only); `audit_containers.py ag_task4` PASS (`0 FAIL`, `0 WARN`); `figures_check.py` PASS (`189/189`); `effort.py` PASS (pair estimate `10/100`, largest single hint rescues 1 of 6); `voice-check.py` PASS (`31/31`, `0 WARN`, 597 chars); `template_check.py` PASS (`0 BLOCK`, `0 WARN`); `guard.py check/heart/surface` PASS (`0 BLOCK`, `0 WARN`, frame `0/6`); byte-identical double rebuild PASS.
+- **Stage 4 isolated audits:**
+  - `determinism-judge` Pass 1 (`ag_task4/determinism_check_report.md`): flagged post-outcome `parcel_area_reported` collider in `sim.py` plus two minor wording cleanups; repaired cleanly in one generator pass with zero golden-figure drift.
+  - `determinism-judge` Pass 2 (`ag_task4/determinism_check_report_pass2.md`): **`DETERMINISTIC` / `APPROVE`** (`58` figures checked, `0` mismatches, `34` forks all pinned, `unpinned_forks: none`, `giveaways: none`, Gates A-E PASS, Rule 8 PASS, `Fix: none`).
+  - `leak-reader` Pass 2 (`ag_task4/leak_check_report.md` under `## Solver's-eye read`): **`CLEAR`** (`0 LEAK`, all 3 mechanical REVIEW lines ruled `harmless`, all mtime/date/epoch/cleaning items verified clean).
+

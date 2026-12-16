@@ -16,7 +16,7 @@
   "decision_type": "pick_one_of_n",
   "answer_unit": "named_option",
   "scoring_unit": "other",
-  "answer": "Adopt Plan P2-Standard (Phased 2027-2032 Core Rail Spine + Outer Express BRT Feeder, Standard Commercial-Anchor TOD Land-Value Capture, and 6-Year Standard National Co-Financing): 46.58k/day Outer Polder Branch commuter gain (9.56k daily commuter-hours saved), 222.7% dedicated Commercial-Office TOD land-value uplift (EUR 1,036/m^2 dedicated Residential station-hub value), and 1.488 Type-I regional GVA multiplier (28.78% programme-weighted local supply retention).",
+  "answer": "Authorize Plan P2-Standard (Core Rail + Outer Express BRT Feeder, Standard Commercial-Anchor TOD Land-Value Capture, and 6-Year Standard National Co-Financing over 2027-2032): 46.58k/day Outer Polder Branch commuting gain (9.559k daily metropolitan commute-hours saved), 222.7% dedicated Commercial-Office TOD land-value uplift (EUR 1,036/m^2 dedicated Residential station-hub value), and 1.488 Type-I regional GVA multiplier (28.78% programme-weighted local supply retention).",
   "answer_source": "ag_task4/generator/figures.json",
   "gap": [
     "time",
@@ -96,7 +96,7 @@
     "validation",
     "synthesis"
   ],
-  "results": "R1 conformed metropolitan mobility SQLite database, mixed-use cadastral parcel sales CSV, and Eurostat NACE regional output panels; R2 2030 Outer Polder Branch daily commuter gain (46.58k/day) and metropolitan daily commute-hours saved (9.56k hrs/day); R3 dedicated Commercial-Office TOD station-precinct land-value uplift (222.7%) and dedicated Residential hub equilibrium land value (EUR 1,036/m^2); R4 Deltalijn Type-I regional GVA multiplier (1.488) and programme-weighted local supply retention (28.78%); R5 three independent non-target structural-invariant diagnostics (choice-set congestion orthogonality, cross-sector exclusion-shifter irrelevance, and Leontief off-diagonal shock decorrelation); R6 committed 2027-2032 Deltalijn phasing and zoning plan (Plan P2-Standard).",
+  "results": "R1 conformed metropolitan mobility SQLite database, mixed-use cadastral parcel sales CSV, and Eurostat NACE regional output panels; R2 2030 Outer Polder Branch daily commuter gain (46.58k/day) and metropolitan daily commute-hours saved (9.559k hrs/day); R3 dedicated Commercial-Office TOD station-precinct land-value uplift (222.7%) and dedicated Residential hub equilibrium land value (EUR 1,036/m^2); R4 Deltalijn Type-I regional GVA multiplier (1.488) and programme-weighted local supply retention (28.78%); R5 three independent non-target structural-invariant diagnostics (choice-set congestion orthogonality, cross-sector exclusion-shifter irrelevance, and Leontief off-diagonal shock decorrelation); R6 committed 2027-2032 Deltalijn phasing and zoning plan (Plan P2-Standard).",
   "one_fact_test": "Naming non-IIA commuting heterogeneity, Alonso competing-bid land selection, or regional I-O cross-hauling alone rescues only its own single step (+25 pts); coded one-fact shortcuts (origin-specific slope PPML on Step 1, inverse-probability-weighted hedonic OLS on Step 2, and uniform-scalar cross-hauling MLE on Step 3) each miss the call and earn 0% of their step.",
   "strategy_label": "UNTESTED",
   "mechanism_source": "design_note",
@@ -237,6 +237,6 @@
       "deliverable set": "pptx+xlsx"
     }
   ],
-  "notes": "Architecture v3 (drawn 2026-12-16): full ground-up Urban & Regional Science redesign (Rijn-Schie Metropolitan Spatial Planning Authority, Netherlands, EUR) on three brand-new zero-collision open lessons (non_iia_random_coefficient_commuting_sorting, alonso_bid_rent_upper_envelope_selection, leontief_covariance_cross_hauling_inversion), multi_period_trajectory_or_timing combination structure, pick_one_of_few_options decision form, 6-format diverse pack (SQLite, XLSX, JSON, TSV, 2 messy CSVs, PDF), zero additive-channel template.",
+  "notes": "Architecture v3 (drawn & READY 2026-12-16): full ground-up Urban & Regional Science redesign (Rijn-Schie Metropolitan Spatial Planning Authority, Netherlands, EUR) on three brand-new zero-collision open lessons (non_iia_random_coefficient_commuting_sorting, alonso_bid_rent_upper_envelope_selection, leontief_covariance_cross_hauling_inversion), multi_period_trajectory_or_timing combination structure, pick_one_of_few_options decision form, 6-format diverse pack (SQLite, XLSX, JSON, TSV, 2 messy CSVs, PDF), zero additive-channel template. Stage 4 pass 2: determinism-judge DETERMINISTIC/APPROVE (58 figures checked, 0 mismatches, 34 forks pinned), leak-reader CLEAR (all 3 REVIEW lines harmless), containers PASS (0 FAIL, 0 WARN), template_check PASS (0 BLOCK, 0 WARN).",
   "registered": "2026-12-16T17:16:50Z"
 }
