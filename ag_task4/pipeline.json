@@ -2,8 +2,11 @@
   "task": "ag_task4",
   "architecture": "v3",
   "doctrine": "throughout",
-  "status": "READY",
-  "stage": 5,
+  "status": "RUNS",
+  "stage": 6,
+  "stage_name": "runs",
+  "updated": "2026-12-16",
+  "prompt_rewritten": true,
   "domain": "urban-regional-science",
   "subdomain": "accessibility-agglomeration-location-analysis",
   "objective": "opportunity-sizing-decision",
@@ -21,7 +24,7 @@
     "prompt.txt": "aeb0b9b6ed632103c212ddfa9f961856",
     "target.zip": "2f07891022f2ee9f8b9108ff19029388",
     "golden.zip": "b2a0d68ef4a665473b99ca3d5233d3bf",
-    "submission.md": "556876707ed05fa14004b065a1adb132"
+    "submission.md": "0b1f843b23c44a6f619717014d83c1c4"
   },
   "gates": {
     "corelib": "CORE PASS level 5",
@@ -34,7 +37,83 @@
     "verify": "PASS (independent zero-shared-code)",
     "rebuild": "PASS (byte-identical)",
     "determinism_judge": "DETERMINISTIC / APPROVE (pass 2: 58 figures, 0 mismatches, 34 forks pinned)",
-    "leak_reader": "CLEAR (pass 2: 0 LEAK, 3 mechanical REVIEW lines ruled harmless)"
+    "leak_reader": "CLEAR (pass 2: 0 LEAK, 3 mechanical REVIEW lines ruled harmless)",
+    "stump_block": "PASS (1544 words, 3 hard steps, all quotes verbatim)",
+    "holistic_v6": "passed score 5 (Run 1 0.10 strict / 0.18 substantive, 0 must_fix)"
   },
-  "resume": "Author human voice rewrite (voice-check.py ag_task4 --rewrite), upload target.zip + prompt.txt, run Response 1, then /triage-runs ag_task4"
+  "runs": {
+    "single_response": true,
+    "files": [
+      "runs/run1.md"
+    ],
+    "run1": 22.5,
+    "run2": null,
+    "average": 22.5,
+    "counterfactual_average": 22.5,
+    "first_wrong_step": {
+      "run1": "Independent step 1 (R2 Ask 1a): method_shortcut (unconstrained log-log FE OLS 109.397k/day Band 2 vs 46.58k Band 1), followed independently by Independent step 2 (R3): unfinished_or_dismissed / dismissed_own_evidence (conditional heteroscedastic quadratic hedonic MLE 111.76% / EUR 1,524.82 vs 222.7% / EUR 1,036) and Independent step 3 (R4): method_shortcut (FLQ delta=0.30 2.382 / 81.26% vs 1.488 / 28.78%, discarding 19,200-row CBS output panel)",
+      "run2": ""
+    },
+    "triage": "runs/triage.md",
+    "recorded": "2026-12-16",
+    "history": [
+      {
+        "architecture": "v3",
+        "date": "2026-12-16",
+        "graded": false,
+        "run1_score_estimated": 22.5,
+        "run1_score_estimand_strict": 10.0,
+        "holistic_run1": 0.1,
+        "holistic_run1_substantive": 0.18,
+        "holistic_verdict": "passed",
+        "holistic_score": 5,
+        "counterfactual": 22.5,
+        "spread": "3 of 3 hard steps missed (Step 1 method_shortcut -> L169 Band 2; Step 2 unfinished_or_dismissed / dismissed_own_evidence -> L170 Band 0; Step 3 method_shortcut -> L171 Band 2; OFF_CALL Plan P3-0-2 vs Plan P2-Standard on all three bands); 0 catches, 0 construction tells",
+        "route": "SUBMIT",
+        "verdict": "STUMPED 3/3 (SUBMIT, official platform score owed): Response 1 (1h 49m, 238 resources) missed all 3 independent hard steps and filed wrong hybrid Plan P3-0-2 (2,0,2) vs golden Plan P2-Standard (1,1,1): Step 1 109.397k/day (+111,850 phantom commuters, -19.3k net hrs, fallback fixed-cohort 9.368k -> L169), Step 2 111.76% / EUR 1,524.82 ignoring t=+17.70 freight & t=+9.96 park leakage (-> L170), Step 3 2.382 / 81.26% via FLQ delta=0.30 discarding 19,200-row CBS panel (chi2(28)=812.8 -> L171); triage 22.5/100 band-literal (10.0 estimand-strict), Holistic Audit v6 passed score 5/5 (0.10 strict / 0.18 substantive, 0 must_fix).",
+        "texts": "runs/run1.md",
+        "triage": "runs/triage.md",
+        "holistic": "runs/holistic_check_v6.md"
+      }
+    ],
+    "run1_estimand_strict": 10.0,
+    "score_basis": "estimated against v6 rubric (official platform score owed; 22.5 band-literal / 10.0 estimand-strict); Holistic Audit v6 internal rubric scored Run 1 0.10 strict file-located / 0.18 substantive-from-response"
+  },
+  "holistic": [
+    {
+      "date": "2026-12-16",
+      "mode": "holistic",
+      "report": "runs/holistic_check_v6.md",
+      "verdict": "passed",
+      "score": 5,
+      "failed_checks": [],
+      "rubric": {
+        "run1": 0.1,
+        "run1_substantive": 0.18,
+        "run2": null,
+        "mean": 0.1,
+        "stumped": true
+      },
+      "correctness": "passed",
+      "determinism": "pinned",
+      "steps": {
+        "independent": 3,
+        "hard": 3,
+        "labels": "present",
+        "heaviest_share": 25,
+        "largest_item": 17
+      },
+      "first_break": {
+        "run1": "method_shortcut",
+        "run2": null
+      },
+      "must_fix": [],
+      "md5s": {
+        "prompt.txt": "aeb0b9b6ed632103c212ddfa9f961856",
+        "target.zip": "2f07891022f2ee9f8b9108ff19029388",
+        "submission.md": "556876707ed05fa14004b065a1adb132"
+      }
+    }
+  ],
+  "resume": "SUBMIT (3/3 hard steps missed, Holistic Audit v6 passed score 5/5 with 0 must_fix, template/skeleton/duplicate PASS vs all approved & submitted builds); paste official platform score and confirm submission to set SUBMITTED"
 }
