@@ -101,8 +101,11 @@ def build_parliamentary_resolution_pdf(out_dir):
         ),
         _p(
             "- ActiveOcc_r (%): CY 2026 active residential occupancy share among registered dwellings in treasury r, representing the proportion of "
-            "registered dwellings actively occupied during CY 2026 rather than vacant or standing idle, evaluated from the CY 2026 municipal "
-            "water, district heating, and electricity metering archives.",
+            "registered dwellings physically lived in during CY 2026 rather than standing vacant or idle. Because municipal water risers, "
+            "frost-protection district-heating circulation, and building standby electrical loads continue to register positive annual consumption "
+            "in unoccupied premises, positive metered usage does not establish active occupancy; active occupancy is evaluated across the full "
+            "CY 2026 municipal water, district heating, and electricity metering archives consistent with the CY 2026 municipal housing-inspectorate "
+            "field occupancy verification records.",
             st["bullet"],
         ),
         _p("3. Appropriation Ceiling Tiers and Reporting Cutoff", st["h2"]),

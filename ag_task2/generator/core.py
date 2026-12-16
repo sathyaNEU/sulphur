@@ -588,7 +588,7 @@ def solve_step2(s2):
     true_vals = {}
     diag = {}
 
-    for t in TREASURIES:
+    for t_idx, t in enumerate(TREASURIES):
         d = s2[t]
         j1, j2, y1, y2, n_f = d["j1"], d["j2"], d["y1"], d["y2"], d["n_firms"]
         n_w = d["n_workers"]
@@ -1102,7 +1102,7 @@ def solve_step3(s3):
         rivals["gmm_4_log_full"][t], _ = _gmm_hi(X_log, 4, "full")
         X_yj = PowerTransformer(method="yeo-johnson").fit_transform(X_phys)
         rivals["gmm_2_yeojohnson_full"][t], _ = _gmm_hi(X_yj, 2, "full")
-        X_qt = QuantileTransformer(output_distribution="normal", random_state=0).fit_transform(X_phys)
+        X_qt = QuantileTransformer(output_distribution="normal", subsample=100000, random_state=0).fit_transform(X_phys)
         rivals["gmm_2_quantile_normal_full"][t], _ = _gmm_hi(X_qt, 2, "full")
         X_pw = PCA(n_components=3, whiten=True).fit_transform(X_log)
         gm_pw = GaussianMixture(n_components=2, covariance_type="diag", n_init=8, random_state=0).fit(X_pw)

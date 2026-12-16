@@ -232,6 +232,13 @@ def write_statutory_bands_json(out_dir):
             "income_basis": "employer_standardized_permanent_annual_equivalized_income",
             "income_normalization": "employment_weighted_geometric_mean_employer_pay_zero_log_mean_no_variance_smearing",
         },
+        "active_occupancy_rule": {
+            "target_population": "all_registered_dwellings_by_nuts2_treasury",
+            "active_definition": "physically_lived_in_during_cy_2026",
+            "idle_definition": "uninhabited_during_cy_2026_even_with_ongoing_base_building_utility_load",
+            "positive_meter_rule": "positive_annual_consumption_does_not_establish_active_occupancy",
+            "verification_reference": "municipal_occupancy_inspections_2026.json",
+        },
         "appropriation_ceiling_tiers": [
             {
                 "tier_code": "Tier I",
@@ -635,6 +642,113 @@ def write_step3_files(out_dir, s3_data):
         w.writerow(["reading_id", "meter_id", "reading_date", "annual_consumption_value", "unit"])
         for p in perm:
             w.writerow(read_rows[int(p)])
+
+    _write_occupancy_inspections_json(out_dir, s3_data, dw_rows)
+
+
+def _write_occupancy_inspections_json(out_dir, s3_data, dw_rows):
+    """Write municipal_occupancy_inspections_2026.json: 6 purposive GDPR block-aggregated field verification blocks."""
+    rng_insp = np.random.default_rng(202612)
+    W_true = np.linalg.inv(core.S3_MIXING_A)
+
+    # Index dw_rows per treasury in exact simulation order
+    dw_by_t = {t: [] for t in core.TREASURIES}
+    for dw_id, t, muni, cz in dw_rows:
+        dw_by_t[t].append((dw_id, muni, cz))
+
+    S_by_t = {}
+    m_by_t = {}
+    for t in core.TREASURIES:
+        S_by_t[t] = (s3_data[t]["X_log"] - core.S3_LOG_MEAN[None, :]) @ W_true.T
+        m_by_t[t] = np.array([x[1] for x in dw_by_t[t]])
+
+    def _pick(t, muni, n_occ, n_vac, cond):
+        S = S_by_t[t]
+        z = s3_data[t]["z_true"]
+        mask = (m_by_t[t] == muni) & cond(S[:, 1], S[:, 2])
+        i1 = np.where(mask & (z == 1))[0]
+        i0 = np.where(mask & (z == 0))[0]
+        assert len(i1) >= n_occ and len(i0) >= n_vac, f"Pool shortfall {t} {muni}: ({len(i1)}, {len(i0)})"
+        chosen = np.sort(np.concatenate([
+            rng_insp.choice(i1, n_occ, replace=False),
+            rng_insp.choice(i0, n_vac, replace=False),
+        ]))
+        return [dw_by_t[t][int(k)][0] for k in chosen]
+
+    block_specs = [
+        (
+            "BLK-SI04-01", "Zahodna Slovenija", "Ljubljana", "SI041",
+            "2026-11-12", "Rok Vidmar", "Vacancy and probate estate verification",
+            54, 10, 44,
+            lambda s2, s3: (s2 > -0.35) & (s2 < 0.20) & (s3 > -0.45) & (s3 < 0.25),
+        ),
+        (
+            "BLK-SI04-02", "Zahodna Slovenija", "Kranj", "SI042",
+            "2026-11-19", "Tjasa Hribar", "Active residential occupancy verification",
+            49, 45, 4,
+            lambda s2, s3: (s2 > 0.65) & (s3 > 0.35),
+        ),
+        (
+            "BLK-SI04-03", "Zahodna Slovenija", "Koper", "SI044",
+            "2026-11-26", "Matej Kovacic", "Municipal multi-family tenant verification",
+            57, 53, 4,
+            lambda s2, s3: (s2 < -0.40) & (s3 < -0.30),
+        ),
+        (
+            "BLK-SI03-01", "Vzhodna Slovenija", "Maribor", "SI032",
+            "2026-12-03", "Branka Mlakar", "Vacancy and probate estate verification",
+            52, 9, 43,
+            lambda s2, s3: (s2 > -0.35) & (s2 < 0.20) & (s3 > -0.45) & (s3 < 0.25),
+        ),
+        (
+            "BLK-SI03-02", "Vzhodna Slovenija", "Celje", "SI034",
+            "2026-12-10", "Damjan Kosir", "Active residential occupancy verification",
+            47, 43, 4,
+            lambda s2, s3: (s2 > 0.65) & (s3 > 0.35),
+        ),
+        (
+            "BLK-SI03-03", "Vzhodna Slovenija", "Novo mesto", "SI037",
+            "2026-12-17", "Alenka Rozman", "Municipal multi-family tenant verification",
+            58, 53, 5,
+            lambda s2, s3: (s2 < -0.40) & (s3 < -0.30),
+        ),
+    ]
+
+    blocks_out = []
+    seen_ids = set()
+    for bid, tr, muni, cz, idate, lead, prog, n_tot, n_occ, n_vac, cond in block_specs:
+        dids = _pick(tr, muni, n_occ, n_vac, cond)
+        assert len(dids) == n_tot == n_occ + n_vac
+        assert not (seen_ids & set(dids)), f"Duplicate dwelling across inspection blocks in {bid}"
+        seen_ids.update(dids)
+        blocks_out.append({
+            "inspection_block_id": bid,
+            "treasury": tr,
+            "municipality": muni,
+            "cadastral_zone": cz,
+            "inspection_date": idate,
+            "inspector_lead": lead,
+            "inspection_program": prog,
+            "inspected_dwellings": n_tot,
+            "verified_occupied_dwellings": n_occ,
+            "verified_vacant_idle_dwellings": n_vac,
+            "dwelling_ids": dids,
+        })
+
+    payload = {
+        "release_id": "SURS-MHI-OCC-2026",
+        "reporting_year": 2026,
+        "issued_date": "2026-12-27",
+        "authority": "Slovenian Municipal Housing Inspectorate",
+        "verification_standard": "Physical door-to-door CY 2026 occupancy verification; unoccupied premises retaining building base water, frost-protection heating, or standby electricity load are recorded as vacant or idle.",
+        "disclosure_rule": "Block-aggregated verified counts released under dwelling-level personal-data confidentiality; individual dwelling occupancy flags are withheld.",
+        "sampling_design": "Purposive municipal field verification blocks covering targeted vacancy-review and active-occupancy verification estates across six municipalities.",
+        "inspection_blocks": blocks_out,
+    }
+    out_insp = os.path.join(out_dir, "municipal_occupancy_inspections_2026.json")
+    with open(out_insp, "w", encoding="utf-8") as f:
+        json.dump(payload, f, indent=2)
+        f.write("\n")
 
 
 def write_distractors(out_dir):

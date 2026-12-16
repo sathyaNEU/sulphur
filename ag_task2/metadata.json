@@ -22,7 +22,7 @@
     "1,800",
     "418"
   ],
-  "file_count": 12,
+  "file_count": 13,
   "categories": [
     "database",
     "document",
@@ -39,8 +39,8 @@
       "filename": "Parliamentary_Resolution_2027_Housing_Equalization.pdf",
       "category": "document",
       "role": "governing_standard",
-      "bytes": 47617,
-      "sha256": "8fadc823f77c271a121397f228fc7a6f917f1fb25ce5d3ac620ff1ec03d6dd6b",
+      "bytes": 48048,
+      "sha256": "eba535d86115d366494ca84d24c5b1942ffe05e32ec6005f23f62d0bad892555",
       "source": "Synthetic deterministic simulation (ag_task2/generator/core.py SEED=9427 + pack.py)",
       "pull_date": "2026-12-31",
       "license": "CC0-1.0 (synthetic benchmark data)",
@@ -124,6 +124,17 @@
       "description": "Relational database mapping meter identifiers to residential premises, NUTS-2 regions, and local network operators"
     },
     {
+      "filename": "municipal_occupancy_inspections_2026.json",
+      "category": "structured",
+      "role": "panel_or_survey_sample",
+      "bytes": 12076,
+      "sha256": "3f1d696a24ff3e8f0e598f550b34723bffe466ce0be69bf4e6173bdf468166b0",
+      "source": "Synthetic deterministic simulation (ag_task2/generator/core.py SEED=9427 + pack.py)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic benchmark data)",
+      "description": "CY 2026 housing-inspectorate block-aggregated field verification records linked to cadastral meter premises"
+    },
+    {
       "filename": "municipal_utility_meters_2026.csv",
       "category": "spreadsheet",
       "role": "primary_record",
@@ -160,8 +171,8 @@
       "filename": "statutory_appropriation_bands_2027.json",
       "category": "structured",
       "role": "governing_standard",
-      "bytes": 1973,
-      "sha256": "46af182a0f2987044029b5fbccfecf5ead75b099f5a34c43073695590a1ac922",
+      "bytes": 2407,
+      "sha256": "f3be84ab065197c27087ad25cdbd31bfe9c723eff3d4c055a9364f0c25a4ee0f",
       "source": "Synthetic deterministic simulation (ag_task2/generator/core.py SEED=9427 + pack.py)",
       "pull_date": "2026-12-31",
       "license": "CC0-1.0 (synthetic benchmark data)",

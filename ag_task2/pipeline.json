@@ -2,9 +2,9 @@
   "task": "ag_task2",
   "architecture": "v8",
   "doctrine": "independent-steps-2026-12-07",
-  "status": "RUNS",
-  "stage": "RUNS",
-  "route": "SUBMIT",
+  "status": "READY",
+  "stage": "READY",
+  "route": null,
   "domain": "survey-research-official-statistics",
   "subdomain": "census-register-administrative-data-quality",
   "objective": "etl",
@@ -16,28 +16,44 @@
     "slovenia_2027_equalization_filing.json"
   ],
   "drawn_at": "2026-12-14T02:10:00Z",
-  "ready_at": "2026-12-14T03:45:00Z",
+  "ready_at": "2026-12-16T00:26:00Z",
+  "returned": [
+    {
+      "date": "2026-12-15",
+      "task_id": "fac646a6-d610-4695-9aa5-4263a35acb5f",
+      "version": 45,
+      "verdict": "Fix and resubmit",
+      "repair": "determinism",
+      "fork": "SF10: ActiveOcc active vs vacant/idle business definition despite base building utility loads, plus empirical grounding linking the latent ICA occupancy mode to physical occupancy",
+      "move": "Pinned the business definition of active vs vacant/idle dwellings (base building water, frost-protection heating, and standby electrical load do not establish active occupancy) in Parliamentary_Resolution_2027_Housing_Equalization.pdf Sec 2 and statutory_appropriation_bands_2027.json without naming any unmixing method or cutoff, and shipped municipal_occupancy_inspections_2026.json (6 purposive GDPR block-aggregated field verification blocks across 317 dwellings: 213 occupied, 104 vacant/idle) confirming ICA concordance (1.01 pp MAE, 1.81 pp max error) while refuting all-active, 3D GMM2 (both polarities), 24-bin LCA, 1D water GMM, and naive block-level shortcuts.",
+      "rejudge_report": "determinism_check_report_pass2.md",
+      "rejudge_verdict": "DETERMINISTIC",
+      "rejudge_disposition": "APPROVE"
+    }
+  ],
   "checksums_md5": {
     "prompt.txt": "f1c01ea25f326a8a1c9d1f7e9f9b2bab",
-    "target.zip": "fd6272f88e1a9f5a6ef5228a7f6fcacd",
-    "golden.zip": "a7b8ec4777a6be79085c3d1f9489f0e1",
-    "submission.md": "ab57f396d4e356b42e4765e5b73b6ad3"
+    "target.zip": "884295ddcde3c1cbdf54daa03e12ee47",
+    "golden.zip": "061eda48a1fdc73bf5dcfe6a743c6a7c",
+    "submission.md": "f6e68ece2925ca87b9ee8066c76bad74"
   },
   "checks": {
     "leak_verdict": "CLEAR",
     "determinism_verdict": "DETERMINISTIC",
     "determinism_disposition": "APPROVE",
+    "determinism_report": "determinism_check_report_pass2.md",
     "must_fix": [],
     "precut": "PASS (102/102, 0 FAIL, 0 WARN)",
     "effort": "PASS (level 5; quick 10.0, careful 10.0, thorough 100.0; any 2 hard steps lost = 35.0 < 40%)",
     "surface_house_template_tells": "0/8",
     "template_check": "PASS (0 BLOCK, 0 WARN)",
     "containers": "PASS (0 FAIL, 0 WARN)",
-    "figures_check": "PASS (304/304, 0 absent)",
+    "figures_check": "PASS (397/397, 0 absent)",
     "steps_block_check": "PASS (3 independent steps + Combine; 3 valid routes, 2 wrong approaches)",
-    "stump_block_check": "PASS (1656 words, Response 1 single-response mode, 3 hard steps, all quotes verified)",
+    "stump_block_check": "PASS (no active run yet; runs/v8_run1.md voided pending fresh platform run)",
     "voice_check": "PASS (0/9 signals)",
-    "byte_identical_rebuild": "PASS (target.zip SHA256=87e9b3fe76df6c0d)"
+    "freeze_check": "PASS (mode determinism; 0 main-call/variant/golden figures moved; 10 of 12 original pack files byte-identical)",
+    "byte_identical_rebuild": "PASS (target.zip SHA256=e8e2efc463ab8715)"
   },
   "prompt_rewritten": true,
   "holistic": [
@@ -120,15 +136,13 @@
   ],
   "runs": {
     "single_response": true,
-    "files": [
-      "runs/v8_run1.md"
-    ],
+    "files": [],
     "scores": {
       "run1": null,
       "run2": null,
-      "estimated_v6_run1": 10.0,
-      "estimated_v6_mean": 10.0,
-      "counterfactual_run1": 10.0,
+      "estimated_v6_run1": null,
+      "estimated_v6_mean": null,
+      "counterfactual_run1": null,
       "platform_rubric_owed": true
     },
     "void": [
@@ -136,7 +150,8 @@
       "runs/v4_run1.md",
       "runs/v5_run1.md",
       "runs/v6_run1.md",
-      "runs/v7_run1.md"
+      "runs/v7_run1.md",
+      "runs/v8_run1.md"
     ],
     "history": [
       {

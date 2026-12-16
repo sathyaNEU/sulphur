@@ -28,6 +28,7 @@ FILE_STAMPS = {
     "industrial_producer_price_index_2024_2026.xlsx": dt.datetime(2026, 12, 22, 14, 15, 0, tzinfo=LJU),
     "field_residency_audits_2024.csv": dt.datetime(2026, 12, 23, 11, 40, 0, tzinfo=LJU),
     "field_residency_audits_2025.csv": dt.datetime(2026, 12, 24, 13, 18, 0, tzinfo=LJU),
+    "municipal_occupancy_inspections_2026.json": dt.datetime(2026, 12, 27, 14, 22, 0, tzinfo=LJU),
     "cadastral_dwelling_frame_2027.xlsx": dt.datetime(2026, 12, 28, 11, 20, 0, tzinfo=LJU),
     "linked_household_employer_panel_2025_2026.tsv": dt.datetime(2026, 12, 29, 9, 52, 0, tzinfo=LJU),
     "municipal_meter_registry_2026.sqlite": dt.datetime(2026, 12, 29, 15, 44, 0, tzinfo=LJU),
@@ -56,4 +57,8 @@ def build_pack(target_dir, zip_path=None):
 
 
 if __name__ == "__main__":
-    build_pack(os.path.join(TASK_DIR, "target"), os.path.join(TASK_DIR, "target.zip"))
+    if "--out" in sys.argv:
+        out_dir = sys.argv[sys.argv.index("--out") + 1]
+        build_pack(out_dir, zip_path=None)
+    else:
+        build_pack(os.path.join(TASK_DIR, "target"), os.path.join(TASK_DIR, "target.zip"))

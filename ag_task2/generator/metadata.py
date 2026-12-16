@@ -17,6 +17,7 @@ FILE_INFO = {
     "linked_household_employer_panel_2025_2026.tsv": ("spreadsheet", "panel_or_survey_sample", "CY 2025-2026 longitudinal linked household-employer annual equivalized income panel extract across Slovenian regions"),
     "municipal_utility_meters_2026.csv": ("spreadsheet", "primary_record", "CY 2026 annual residential water, district heating, and electricity metering extract"),
     "municipal_meter_registry_2026.sqlite": ("database", "second_grain_source", "Relational database mapping meter identifiers to residential premises, NUTS-2 regions, and local network operators"),
+    "municipal_occupancy_inspections_2026.json": ("structured", "panel_or_survey_sample", "CY 2026 housing-inspectorate block-aggregated field verification records linked to cadastral meter premises"),
     "slovenia_vineyard_census_2025.csv": ("spreadsheet", "unused_distractor", "2025 national viticulture and vineyard parcel census across Slovenian wine regions"),
     "industrial_producer_price_index_2024_2026.xlsx": ("spreadsheet", "unused_distractor", "2024-2026 monthly Slovenian industrial producer price indices across NACE Rev. 2 manufacturing divisions"),
     "public_library_circulation_2025.json": ("structured", "unused_distractor", "2025 annual Slovenian public library registered borrowers, holdings, and loan statistics"),

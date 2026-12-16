@@ -80,5 +80,174 @@
       "statutory_appropriation_cap_eur_m": 295.0,
       "headroom_to_nearest_boundary_eur_m": 25.23
     }
-  ]
+  ],
+  "occupancy_field_verification": {
+    "source_file": "municipal_occupancy_inspections_2026.json",
+    "statutory_idle_definition": "Uninhabited during CY 2026 even when base building water, frost-protection heating, and standby electrical loads register positive annual consumption (Resolution DZ-RS-2026-418 Sec 2).",
+    "total_inspected_dwellings": 317,
+    "total_verified_occupied": 213,
+    "total_verified_vacant_idle": 104,
+    "filed_ica_block_concordance": {
+      "mae_pp": 1.01,
+      "max_err_pp": 1.81,
+      "zahodna_mae_pp": 0.85,
+      "zahodna_max_err_pp": 1.19,
+      "vzhodna_mae_pp": 1.17,
+      "vzhodna_max_err_pp": 1.81
+    },
+    "verified_blocks": [
+      {
+        "inspection_block_id": "BLK-SI04-01",
+        "treasury": "Zahodna Slovenija",
+        "municipality": "Ljubljana",
+        "inspected_dwellings": 54,
+        "verified_occupied_dwellings": 10,
+        "verified_vacant_idle_dwellings": 44,
+        "verified_occupancy_pct": 18.52,
+        "mean_water_m3": 64.7,
+        "mean_heat_mwh": 8.39,
+        "mean_elec_kwh": 3050.0,
+        "filed_ica_pred_pct": 18.86
+      },
+      {
+        "inspection_block_id": "BLK-SI04-02",
+        "treasury": "Zahodna Slovenija",
+        "municipality": "Kranj",
+        "inspected_dwellings": 49,
+        "verified_occupied_dwellings": 45,
+        "verified_vacant_idle_dwellings": 4,
+        "verified_occupancy_pct": 91.84,
+        "mean_water_m3": 118.22,
+        "mean_heat_mwh": 15.09,
+        "mean_elec_kwh": 9302.6,
+        "filed_ica_pred_pct": 90.82
+      },
+      {
+        "inspection_block_id": "BLK-SI04-03",
+        "treasury": "Zahodna Slovenija",
+        "municipality": "Koper",
+        "inspected_dwellings": 57,
+        "verified_occupied_dwellings": 53,
+        "verified_vacant_idle_dwellings": 4,
+        "verified_occupancy_pct": 92.98,
+        "mean_water_m3": 67.37,
+        "mean_heat_mwh": 10.04,
+        "mean_elec_kwh": 2289.6,
+        "filed_ica_pred_pct": 91.79
+      },
+      {
+        "inspection_block_id": "BLK-SI03-01",
+        "treasury": "Vzhodna Slovenija",
+        "municipality": "Maribor",
+        "inspected_dwellings": 52,
+        "verified_occupied_dwellings": 9,
+        "verified_vacant_idle_dwellings": 43,
+        "verified_occupancy_pct": 17.31,
+        "mean_water_m3": 70.51,
+        "mean_heat_mwh": 8.94,
+        "mean_elec_kwh": 3248.1,
+        "filed_ica_pred_pct": 18.87
+      },
+      {
+        "inspection_block_id": "BLK-SI03-02",
+        "treasury": "Vzhodna Slovenija",
+        "municipality": "Celje",
+        "inspected_dwellings": 47,
+        "verified_occupied_dwellings": 43,
+        "verified_vacant_idle_dwellings": 4,
+        "verified_occupancy_pct": 91.49,
+        "mean_water_m3": 120.36,
+        "mean_heat_mwh": 14.86,
+        "mean_elec_kwh": 8997.2,
+        "filed_ica_pred_pct": 91.35
+      },
+      {
+        "inspection_block_id": "BLK-SI03-03",
+        "treasury": "Vzhodna Slovenija",
+        "municipality": "Novo mesto",
+        "inspected_dwellings": 58,
+        "verified_occupied_dwellings": 53,
+        "verified_vacant_idle_dwellings": 5,
+        "verified_occupancy_pct": 91.38,
+        "mean_water_m3": 68.88,
+        "mean_heat_mwh": 11.49,
+        "mean_elec_kwh": 2149.6,
+        "filed_ica_pred_pct": 89.56
+      }
+    ],
+    "refuted_occupancy_alternatives": [
+      {
+        "alternative": "All metered dwellings treated as active (100%)",
+        "zahodna_occ_pct": 100.0,
+        "vzhodna_occ_pct": 100.0,
+        "implied_zahodna_eur_m": 154.46,
+        "implied_zahodna_tier": "Tier II",
+        "implied_vzhodna_eur_m": 466.38,
+        "implied_vzhodna_tier": "Tier IV",
+        "six_block_mae_pp": 32.75,
+        "six_block_max_err_pp": 82.69,
+        "shipped_refutation": "Resolution DZ-RS-2026-418 Sec 2 excludes uninhabited base-load dwellings; 104 verified vacant premises in municipal_occupancy_inspections_2026.json all carry positive water, heat, and electricity readings."
+      },
+      {
+        "alternative": "3-utility 2-component full-covariance log GMM (upper component active)",
+        "zahodna_occ_pct": 31.49,
+        "vzhodna_occ_pct": 31.09,
+        "implied_zahodna_eur_m": 48.63,
+        "implied_zahodna_tier": "Tier I",
+        "implied_vzhodna_eur_m": 145.01,
+        "implied_vzhodna_tier": "Tier II",
+        "six_block_mae_pp": 32.47,
+        "six_block_max_err_pp": 84.82,
+        "shipped_refutation": "Splits building-envelope size rather than occupancy; predicts <10% active on 91-93% verified occupied compact-apartment blocks (BLK-SI04-03 Koper, BLK-SI03-03 Novo mesto)."
+      },
+      {
+        "alternative": "3-utility 2-component full-covariance log GMM (lower component active)",
+        "zahodna_occ_pct": 68.51,
+        "vzhodna_occ_pct": 68.91,
+        "implied_zahodna_eur_m": 105.82,
+        "implied_zahodna_tier": "Tier I",
+        "implied_vzhodna_eur_m": 321.37,
+        "implied_vzhodna_tier": "Tier IV",
+        "six_block_mae_pp": 54.49,
+        "six_block_max_err_pp": 88.76,
+        "shipped_refutation": "Reversed GMM2 polarity calls >80% of vacant Ljubljana/Maribor blocks occupied and <8% of 91-92% verified occupied Kranj/Celje blocks occupied."
+      },
+      {
+        "alternative": "24-bin discrete conditional-independence LCA",
+        "zahodna_occ_pct": 33.71,
+        "vzhodna_occ_pct": 31.86,
+        "implied_zahodna_eur_m": 52.07,
+        "implied_zahodna_tier": "Tier I",
+        "implied_vzhodna_eur_m": 148.58,
+        "implied_vzhodna_tier": "Tier II",
+        "six_block_mae_pp": 36.26,
+        "six_block_max_err_pp": 92.97,
+        "shipped_refutation": "Fails conditional independence (+0.69 within-class water-heat correlation) and misclassifies verified occupied compact blocks near 0-2%."
+      },
+      {
+        "alternative": "1D 4-component shifted-log water GMM (floors 35/45 m3/yr)",
+        "zahodna_occ_pct": 90.93,
+        "vzhodna_occ_pct": 80.03,
+        "implied_zahodna_eur_m": 140.44,
+        "implied_zahodna_tier": "Tier II",
+        "implied_vzhodna_eur_m": 373.25,
+        "implied_vzhodna_tier": "Tier IV",
+        "six_block_mae_pp": 24.8,
+        "six_block_max_err_pp": 58.63,
+        "shipped_refutation": "Omits heating and electricity; predicts 65-80% active on 17-19% verified occupied Ljubljana and Maribor vacancy blocks."
+      },
+      {
+        "alternative": "Naive raw average of purposive inspection blocks",
+        "zahodna_occ_pct": 67.5,
+        "vzhodna_occ_pct": 66.88,
+        "implied_zahodna_eur_m": 104.26,
+        "implied_zahodna_tier": "Tier I",
+        "implied_vzhodna_eur_m": 311.91,
+        "implied_vzhodna_tier": "Tier IV",
+        "six_block_mae_pp": null,
+        "six_block_max_err_pp": null,
+        "shipped_refutation": "Inspection blocks are purposive vacancy-review and active-occupancy estates, not probability samples of NUTS-2 stock."
+      }
+    ]
+  }
 }

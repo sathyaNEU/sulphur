@@ -365,6 +365,9 @@ def build_workbook(fig, out_path):
         ("Hist Audit + Raw Income + Log Full GMM", sc["reflex_naive_pipeline"]["Zahodna_eur_m"], sc["reflex_naive_pipeline"]["Vzhodna_eur_m"], sc["reflex_naive_pipeline"]["Zahodna_tier"], sc["reflex_naive_pipeline"]["Vzhodna_tier"]),
         ("2025 Channel Logit (Primary Share)", sc["drop_s1_v7_2025_logit"]["Zahodna_eur_m"], sc["drop_s1_v7_2025_logit"]["Vzhodna_eur_m"], sc["drop_s1_v7_2025_logit"]["Zahodna_tier"], sc["drop_s1_v7_2025_logit"]["Vzhodna_tier"]),
         ("Plug-In AKM OLS (Entitlement)", sc["drop_s2_akm_plugin_norm"]["Zahodna_eur_m"], sc["drop_s2_akm_plugin_norm"]["Vzhodna_eur_m"], sc["drop_s2_akm_plugin_norm"]["Zahodna_tier"], sc["drop_s2_akm_plugin_norm"]["Vzhodna_tier"]),
+        ("All-Active Rule (100% Occupancy)", sc["drop_s3_any_nonzero"]["Zahodna_eur_m"], sc["drop_s3_any_nonzero"]["Vzhodna_eur_m"], sc["drop_s3_any_nonzero"]["Zahodna_tier"], sc["drop_s3_any_nonzero"]["Vzhodna_tier"]),
+        ("3D Log Full GMM2 (Upper Mode Active)", sc["drop_s3_gmm_log_full"]["Zahodna_eur_m"], sc["drop_s3_gmm_log_full"]["Vzhodna_eur_m"], sc["drop_s3_gmm_log_full"]["Zahodna_tier"], sc["drop_s3_gmm_log_full"]["Vzhodna_tier"]),
+        ("3D Log Full GMM2 (Lower Mode Active)", sc["drop_s3_gmm_log_full_lower"]["Zahodna_eur_m"], sc["drop_s3_gmm_log_full_lower"]["Vzhodna_eur_m"], sc["drop_s3_gmm_log_full_lower"]["Zahodna_tier"], sc["drop_s3_gmm_log_full_lower"]["Vzhodna_tier"]),
         ("24-Bin Discrete LCA (Occupancy)", sc["drop_s3_v7_24bin_lca"]["Zahodna_eur_m"], sc["drop_s3_v7_24bin_lca"]["Vzhodna_eur_m"], sc["drop_s3_v7_24bin_lca"]["Zahodna_tier"], sc["drop_s3_v7_24bin_lca"]["Vzhodna_tier"]),
     ]
     for idx, (lbl, zv, ev, zt, et) in enumerate(comp_rows, start=20):
@@ -375,7 +378,8 @@ def build_workbook(fig, out_path):
         ws1.cell(idx, 5, et)
         ws1.cell(idx, 2).number_format = "#,##0.00"
         ws1.cell(idx, 3).number_format = "#,##0.00"
-    _style_table(ws1, 19, 25, 1, 5, st, num_cols={2, 3})
+    r_comp_end = 19 + len(comp_rows)
+    _style_table(ws1, 19, r_comp_end, 1, 5, st, num_cols={2, 3})
 
     chart = BarChart()
     chart.type = "col"
@@ -383,13 +387,13 @@ def build_workbook(fig, out_path):
     chart.title = "CY 2027 Projected Liability by Specification (EUR Millions)"
     chart.y_axis.title = "EUR Millions"
     chart.y_axis.scaling.min = 0
-    chart.y_axis.scaling.max = 380
-    data_ref = Reference(ws1, min_col=2, max_col=3, min_row=19, max_row=25)
-    cats_ref = Reference(ws1, min_col=1, min_row=20, max_row=25)
+    chart.y_axis.scaling.max = 500
+    data_ref = Reference(ws1, min_col=2, max_col=3, min_row=19, max_row=r_comp_end)
+    cats_ref = Reference(ws1, min_col=1, min_row=20, max_row=r_comp_end)
     chart.add_data(data_ref, titles_from_data=True)
     chart.set_categories(cats_ref)
     chart.width = 21.5
-    chart.height = 11.5
+    chart.height = 12.0
     chart.legend.position = "t"
     ws1.add_chart(chart, "G18")
     _fit_cols(ws1, min_w=13, max_w=42, col_a_max=54)
@@ -458,12 +462,13 @@ def build_workbook(fig, out_path):
         ("linked_household_employer_panel_2025_2026.tsv", d2["panel_raw_rows"], d2["panel_dedup_rows"], "2-year linked household-employer panel"),
         ("municipal_utility_meters_2026.csv", d3["meters_raw_rows"], d3["meters_dedup_rows"], "2026 three-utility meter readings"),
         ("municipal_meter_registry_2026.sqlite", d3["dwellings_db"], d3["dwellings_db"], "Dwelling-to-meter registry join"),
+        ("municipal_occupancy_inspections_2026.json", d3["inspection_validation"]["total_inspected_dwellings"], d3["inspection_validation"]["total_inspected_dwellings"], "6 purposive field occupancy verification blocks"),
         ("Vineyard Census / IPPI / Public Libraries", 0, 0, "Excluded (outside housing scope)"),
     ]
     for idx, (src, rw, dd, rl) in enumerate(conf_rows, start=13):
         ws2.cell(idx, 7, src); ws2.cell(idx, 8, rw); ws2.cell(idx, 9, dd); ws2.cell(idx, 10, rl)
         ws2.cell(idx, 8).number_format = "#,##0"; ws2.cell(idx, 9).number_format = "#,##0"
-    _style_table(ws2, 12, 18, 7, 10, st2, num_cols={8, 9})
+    _style_table(ws2, 12, 19, 7, 10, st2, num_cols={8, 9})
     _fit_cols(ws2, min_w=13, max_w=42, col_a_max=42)
 
     # ------------------------------------------------------------------
@@ -624,30 +629,78 @@ def build_workbook(fig, out_path):
 
     d3z = d3["treasury_stats"]["Zahodna Slovenija"]
     d3e = d3["treasury_stats"]["Vzhodna Slovenija"]
+    iv = d3["inspection_validation"]
+    ms = iv["method_summary"]
 
-    ws5["A21"] = "2. Non-Gaussian Unmixing Diagnostics and Refuted Clustering / LCA Baselines"
+    ws5["A21"] = "2. Municipal Field Occupancy Verification Blocks (municipal_occupancy_inspections_2026.json)"
     ws5["A21"].font = st5["sec"]
-    for ci, h in enumerate(["Baseline / Diagnostic", "Zahodna Slovenija", "Vzhodna Slovenija", "Empirical Refutation / Verification"], 1):
+    blk_hdrs = [
+        "Inspection Block", "Treasury", "Municipality", "Inspected Dwellings",
+        "Verified Occupied (%)", "Mean Base/Active Load (W m3 / H MWh / E kWh)",
+        "ICA Pred (%)", "All-Active (%)", "GMM2 Upper (%)", "GMM2 Lower (%)", "24-Bin LCA (%)",
+    ]
+    for ci, h in enumerate(blk_hdrs, 1):
         ws5.cell(22, ci, h)
+    for idx, blk in enumerate(iv["blocks"], start=23):
+        ws5.cell(idx, 1, blk["inspection_block_id"])
+        ws5.cell(idx, 2, blk["treasury"])
+        ws5.cell(idx, 3, blk["municipality"])
+        ws5.cell(idx, 4, blk["inspected_dwellings"])
+        ws5.cell(idx, 5, blk["verified_occupancy_pct"])
+        ws5.cell(idx, 6, f"{blk['mean_water_m3']:.1f} m3 / {blk['mean_heat_mwh']:.2f} MWh / {blk['mean_elec_kwh']:.0f} kWh")
+        ws5.cell(idx, 7, blk["ica_pred_pct"])
+        ws5.cell(idx, 8, blk["all_active_pred_pct"])
+        ws5.cell(idx, 9, blk["gmm2_full_upper_pred_pct"])
+        ws5.cell(idx, 10, blk["gmm2_full_lower_pred_pct"])
+        ws5.cell(idx, 11, blk["lca24_pred_pct"])
+        ws5.cell(idx, 4).number_format = "#,##0"
+        for c_i in (5, 7, 8, 9, 10, 11):
+            ws5.cell(idx, c_i).number_format = "0.00"
+    r_blk_tot = 23 + len(iv["blocks"])
+    ws5.cell(r_blk_tot, 1, "6-Block Validation MAE (pp)")
+    ws5.cell(r_blk_tot, 2, "All 6 Purposive Blocks")
+    ws5.cell(r_blk_tot, 3, f"{iv['total_verified_occupied']} occ / {iv['total_verified_vacant_idle']} vac")
+    ws5.cell(r_blk_tot, 4, f"=SUM(D23:D{r_blk_tot-1})")
+    ws5.cell(r_blk_tot, 5, "-")
+    ws5.cell(r_blk_tot, 6, "All 104 verified vacant premises show positive base load")
+    ws5.cell(r_blk_tot, 7, ms["ica_fastica_logcosh"]["mae_pp"])
+    ws5.cell(r_blk_tot, 8, ms["all_active"]["mae_pp"])
+    ws5.cell(r_blk_tot, 9, ms["gmm_2_log_full_upper"]["mae_pp"])
+    ws5.cell(r_blk_tot, 10, ms["gmm_2_log_full_lower"]["mae_pp"])
+    ws5.cell(r_blk_tot, 11, ms["discrete_lca_24bin_v7"]["mae_pp"])
+    ws5.cell(r_blk_tot, 4).number_format = "#,##0"
+    for c_i in (7, 8, 9, 10, 11):
+        ws5.cell(r_blk_tot, c_i).number_format = "0.00"
+    _style_table(ws5, 22, r_blk_tot, 1, 11, st5, num_cols={4, 5, 7, 8, 9, 10, 11}, total_row=r_blk_tot)
+
+    r_s3 = r_blk_tot + 2
+    ws5.cell(r_s3, 1, "3. Non-Gaussian Unmixing Diagnostics and Refuted Clustering / LCA / Block-Proxy Baselines")
+    ws5.cell(r_s3, 1).font = st5["sec"]
+    for ci, h in enumerate(["Baseline / Diagnostic", "Zahodna Slovenija", "Vzhodna Slovenija", "Shipped Evidence Refutation / Verification"], 1):
+        ws5.cell(r_s3 + 1, ci, h)
     s3_rows = [
-        ("24-Bin Discrete Latent Class Analysis EM (%)", round(rv["S3"]["discrete_lca_24bin_v7"]["Zahodna Slovenija"], 2), round(rv["S3"]["discrete_lca_24bin_v7"]["Vzhodna Slovenija"], 2), f"Refuted: upper-class water-heat corr = {d3z['corr_wh_within_lca']:+.3f} / {d3e['corr_wh_within_lca']:+.3f} (weighted {d3z['corr_wh_within_lca_weighted']:+.3f} / {d3e['corr_wh_within_lca_weighted']:+.3f})"),
-        ("1D 4-Component Shifted-Log Water GMM (floors 35/45 m3) (%)", round(rv["S3"]["water_1d_4gmm_run1"]["Zahodna Slovenija"], 2), round(rv["S3"]["water_1d_4gmm_run1"]["Vzhodna Slovenija"], 2), "Drops heating & electricity; unidentifiable on unimodal water; flips Vzhodna to Tier IV"),
-        ("2-Component Log-Scale Full-Cov GMM (%)", round(rv["S3"]["gmm_2_log_full"]["Zahodna Slovenija"], 2), round(rv["S3"]["gmm_2_log_full"]["Vzhodna Slovenija"], 2), "Splits right-skewed Gamma building-size confounder"),
-        ("2-Component Log-Scale Diagonal GMM (%)", round(rv["S3"]["gmm_2_log_diag"]["Zahodna Slovenija"], 2), round(rv["S3"]["gmm_2_log_diag"]["Vzhodna Slovenija"], 2), "Violates diagonal independence under non-orthogonal mixing"),
-        ("2-Component Log-Scale Tied-Cov GMM (%)", round(rv["S3"]["gmm_2_log_tied"]["Zahodna Slovenija"], 2), round(rv["S3"]["gmm_2_log_tied"]["Vzhodna Slovenija"], 2), "Splits heavy-tailed envelope factor instead of occupancy"),
-        ("3-Component Log-Scale Full-Cov GMM (%)", round(rv["S3"]["gmm_3_log_full"]["Zahodna Slovenija"], 2), round(rv["S3"]["gmm_3_log_full"]["Vzhodna Slovenija"], 2), "Approximates Gamma skewness with extra Gaussian components"),
-        ("4-Component Log-Scale Full-Cov GMM (%)", round(rv["S3"]["gmm_4_log_full"]["Zahodna Slovenija"], 2), round(rv["S3"]["gmm_4_log_full"]["Vzhodna Slovenija"], 2), "Splits continuous non-Gaussian confounders"),
-        ("Yeo-Johnson Power Transform + Full-Cov GMM (%)", round(rv["S3"]["gmm_2_yeojohnson_full"]["Zahodna Slovenija"], 2), round(rv["S3"]["gmm_2_yeojohnson_full"]["Vzhodna Slovenija"], 2), "Marginal transform cannot unmix rotated linear sources"),
-        ("Quantile-Normal Transform + Full-Cov GMM (%)", round(rv["S3"]["gmm_2_quantile_normal_full"]["Zahodna Slovenija"], 2), round(rv["S3"]["gmm_2_quantile_normal_full"]["Vzhodna Slovenija"], 2), "Destroys linear mixing geometry without unmixing"),
-        ("PCA-Whitened 2-Component Diagonal GMM (upper cluster) (%)", round(rv["S3"]["pca_whitened_gmm_diag"]["Zahodna Slovenija"], 2), round(rv["S3"]["pca_whitened_gmm_diag"]["Vzhodna Slovenija"], 2), "Second-order PCA whitening leaves SO(3) rotation unfixed (33.56%-36.02% SI04)"),
-        ("K-Means (k = 2) on Log Consumption (%)", round(rv["S3"]["kmeans_2_log"]["Zahodna Slovenija"], 2), round(rv["S3"]["kmeans_2_log"]["Vzhodna Slovenija"], 2), "Cuts along dominant building-envelope variance axis"),
-        ("2-Component Raw Physical-Scale Diagonal GMM (%)", round(rv["S3"]["gmm_2_raw_diag"]["Zahodna Slovenija"], 2), round(rv["S3"]["gmm_2_raw_diag"]["Vzhodna Slovenija"], 2), "Dominated by extreme raw physical-unit right tail"),
-        ("Any Positive Meter Activity Naive Rule (%)", round(rv["S3"]["any_nonzero_naive"]["Zahodna Slovenija"], 2), round(rv["S3"]["any_nonzero_naive"]["Vzhodna Slovenija"], 2), "Counts standby/frost-protection meters as occupied"),
-        ("ICA Unmixed Occupancy Component Separation (sigma)", d3z["ica_sep_sigma"], d3e["ica_sep_sigma"], f"Unmixed component modes {d3z['ica_comp_modes']} vs marginal log modes {d3z['marg_modes_log']}"),
-        ("ICA Product-Density vs GMM2(full) Log-Likelihood Gain (nats)", d3z["delta_ll_ica_vs_gmm2"], d3e["delta_ll_ica_vs_gmm2"], "Decisive statistical confirmation of non-Gaussian linear mixing"),
+        ("Any Positive Meter Activity Naive Rule (All-Active) (%)", round(rv["S3"]["any_nonzero_naive"]["Zahodna Slovenija"], 2), round(rv["S3"]["any_nonzero_naive"]["Vzhodna Slovenija"], 2), f"Refuted by Resolution Sec 2 & field checks: 104 verified vacant premises carry positive load (6-block MAE {ms['all_active']['mae_pp']:.2f} pp, max {ms['all_active']['max_err_pp']:.2f} pp); flips Vzhodna to Tier IV"),
+        ("2-Component Log-Scale Full-Cov GMM (Upper Mode Active) (%)", round(rv["S3"]["gmm_2_log_full"]["Zahodna Slovenija"], 2), round(rv["S3"]["gmm_2_log_full"]["Vzhodna Slovenija"], 2), f"Splits envelope factor; fails 6 inspection blocks (MAE {ms['gmm_2_log_full_upper']['mae_pp']:.2f} pp, max {ms['gmm_2_log_full_upper']['max_err_pp']:.2f} pp); flips Zahodna to Tier I (EUR {sc['drop_s3_gmm_log_full']['Zahodna_eur_m']:.2f}M)"),
+        ("2-Component Log-Scale Full-Cov GMM (Lower Mode Active) (%)", round(rv["S3"]["gmm_2_log_full_lower"]["Zahodna Slovenija"], 2), round(rv["S3"]["gmm_2_log_full_lower"]["Vzhodna Slovenija"], 2), f"Reversed GMM2 polarity fails 6 inspection blocks (MAE {ms['gmm_2_log_full_lower']['mae_pp']:.2f} pp, max {ms['gmm_2_log_full_lower']['max_err_pp']:.2f} pp); flips Zahodna to Tier I (EUR {sc['drop_s3_gmm_log_full_lower']['Zahodna_eur_m']:.2f}M) & Vzhodna to Tier IV"),
+        ("24-Bin Discrete Latent Class Analysis EM (%)", round(rv["S3"]["discrete_lca_24bin_v7"]["Zahodna Slovenija"], 2), round(rv["S3"]["discrete_lca_24bin_v7"]["Vzhodna Slovenija"], 2), f"Fails 6 inspection blocks (MAE {ms['discrete_lca_24bin_v7']['mae_pp']:.2f} pp, max {ms['discrete_lca_24bin_v7']['max_err_pp']:.2f} pp) & upper-class water-heat corr {d3z['corr_wh_within_lca']:+.3f} / {d3e['corr_wh_within_lca']:+.3f}"),
+        ("1D 4-Component Shifted-Log Water GMM (floors 35/45 m3) (%)", round(rv["S3"]["water_1d_4gmm_run1"]["Zahodna Slovenija"], 2), round(rv["S3"]["water_1d_4gmm_run1"]["Vzhodna Slovenija"], 2), f"Drops heat & electricity; fails 6 inspection blocks (MAE {ms['water_1d_4gmm_run1']['mae_pp']:.2f} pp, max {ms['water_1d_4gmm_run1']['max_err_pp']:.2f} pp); flips Vzhodna to Tier IV"),
+        ("2-Component Log-Scale Diagonal GMM (%)", round(rv["S3"]["gmm_2_log_diag"]["Zahodna Slovenija"], 2), round(rv["S3"]["gmm_2_log_diag"]["Vzhodna Slovenija"], 2), f"Violates independence under non-orthogonal mixing; 6-block MAE {ms['gmm_2_log_diag_upper']['mae_pp']:.2f} pp (max {ms['gmm_2_log_diag_upper']['max_err_pp']:.2f} pp)"),
+        ("2-Component Log-Scale Tied-Cov GMM (%)", round(rv["S3"]["gmm_2_log_tied"]["Zahodna Slovenija"], 2), round(rv["S3"]["gmm_2_log_tied"]["Vzhodna Slovenija"], 2), f"Splits heavy-tailed envelope factor; 6-block MAE {ms['gmm_2_log_tied_upper']['mae_pp']:.2f} pp (max {ms['gmm_2_log_tied_upper']['max_err_pp']:.2f} pp)"),
+        ("3-Component Log-Scale Full-Cov GMM (%)", round(rv["S3"]["gmm_3_log_full"]["Zahodna Slovenija"], 2), round(rv["S3"]["gmm_3_log_full"]["Vzhodna Slovenija"], 2), "Approximates Gamma skewness; fails Vzhodna inspection blocks across every component subset"),
+        ("4-Component Log-Scale Full-Cov GMM (%)", round(rv["S3"]["gmm_4_log_full"]["Zahodna Slovenija"], 2), round(rv["S3"]["gmm_4_log_full"]["Vzhodna Slovenija"], 2), "Splits continuous confounders; fails Vzhodna inspection blocks across every subset"),
+        ("Yeo-Johnson Power Transform + Full-Cov GMM (%)", round(rv["S3"]["gmm_2_yeojohnson_full"]["Zahodna Slovenija"], 2), round(rv["S3"]["gmm_2_yeojohnson_full"]["Vzhodna Slovenija"], 2), f"Marginal transform cannot unmix rotated sources; 6-block MAE {ms['gmm_2_yeojohnson_full']['mae_pp']:.2f} pp (max {ms['gmm_2_yeojohnson_full']['max_err_pp']:.2f} pp)"),
+        ("Quantile-Normal Transform + Full-Cov GMM (%)", round(rv["S3"]["gmm_2_quantile_normal_full"]["Zahodna Slovenija"], 2), round(rv["S3"]["gmm_2_quantile_normal_full"]["Vzhodna Slovenija"], 2), f"Destroys linear mixing geometry; 6-block MAE {ms['gmm_2_quantile_normal_full']['mae_pp']:.2f} pp (max {ms['gmm_2_quantile_normal_full']['max_err_pp']:.2f} pp)"),
+        ("PCA-Whitened 2-Component Diagonal GMM (upper cluster) (%)", round(rv["S3"]["pca_whitened_gmm_diag"]["Zahodna Slovenija"], 2), round(rv["S3"]["pca_whitened_gmm_diag"]["Vzhodna Slovenija"], 2), f"PCA leaves SO(3) rotation unfixed; 6-block MAE {ms['pca_whitened_gmm_diag']['mae_pp']:.2f} pp (max {ms['pca_whitened_gmm_diag']['max_err_pp']:.2f} pp)"),
+        ("K-Means (k = 2) on Log Consumption (%)", round(rv["S3"]["kmeans_2_log"]["Zahodna Slovenija"], 2), round(rv["S3"]["kmeans_2_log"]["Vzhodna Slovenija"], 2), f"Cuts along dominant envelope axis; 6-block MAE {ms['kmeans_2_log']['mae_pp']:.2f} pp (max {ms['kmeans_2_log']['max_err_pp']:.2f} pp)"),
+        ("2-Component Raw Physical-Scale Diagonal GMM (%)", round(rv["S3"]["gmm_2_raw_diag"]["Zahodna Slovenija"], 2), round(rv["S3"]["gmm_2_raw_diag"]["Vzhodna Slovenija"], 2), "Dominated by extreme physical-unit right tail"),
+        ("Purposive Inspection Block Raw Average (%)", round(rv["S3"]["block_mean_naive"]["Zahodna Slovenija"], 2), round(rv["S3"]["block_mean_naive"]["Vzhodna Slovenija"], 2), "Purposive vacancy-review & tenant blocks are not regional probability samples; flips both tiers"),
+        ("Pooled 6-Block OLS on Log Utility Means (%)", round(rv["S3"]["block_ols_naive"]["Zahodna Slovenija"], 2), round(rv["S3"]["block_ols_naive"]["Vzhodna Slovenija"], 2), f"6-block OLS collapses under building-envelope confounding (MAE {ms['block_ols_naive']['mae_pp']:.2f} pp); flips Zahodna to Tier I"),
+        ("Weakly-Supervised Proportion-Matching Logit (%)", round(rv["S3"]["weakly_sup_logit_naive"]["Zahodna Slovenija"], 2), round(rv["S3"]["weakly_sup_logit_naive"]["Vzhodna Slovenija"], 2), f"Unidentifiable from 6 aggregate blocks alone; flips Zahodna to Tier I (EUR {sc['drop_s3_weakly_sup_logit']['Zahodna_eur_m']:.2f}M)"),
+        ("ICA Unmixed Occupancy Component Separation (sigma)", d3z["ica_sep_sigma"], d3e["ica_sep_sigma"], f"Modes {d3z['ica_comp_modes']} vs marginal log modes {d3z['marg_modes_log']}; 6-block MAE {ms['ica_fastica_logcosh']['mae_pp']:.2f} pp (max {ms['ica_fastica_logcosh']['max_err_pp']:.2f} pp)"),
+        ("ICA Product-Density vs GMM2(full) Log-Likelihood Gain (nats)", d3z["delta_ll_ica_vs_gmm2"], d3e["delta_ll_ica_vs_gmm2"], "Confirmed against physical field blocks (JADE MAE " + f"{ms['ica_jade']['mae_pp']:.2f} pp, RADICAL MAE {ms['ica_radical']['mae_pp']:.2f} pp)"),
         ("Upper-Class Within-LCA Water-Heating Residual Correlation", d3z["corr_wh_within_lca"], d3e["corr_wh_within_lca"], f"Weighted class average {d3z['corr_wh_within_lca_weighted']:+.3f} / {d3e['corr_wh_within_lca_weighted']:+.3f}; refutes conditional independence"),
     ]
-    for idx, (lbl, zv, ev, nt) in enumerate(s3_rows, start=23):
+    for idx, (lbl, zv, ev, nt) in enumerate(s3_rows, start=r_s3 + 2):
         ws5.cell(idx, 1, lbl); ws5.cell(idx, 2, zv); ws5.cell(idx, 3, ev); ws5.cell(idx, 4, nt)
         if abs(zv) > 1000.0:
             ws5.cell(idx, 2).number_format = "#,##0.0"; ws5.cell(idx, 3).number_format = "#,##0.0"
@@ -655,8 +708,8 @@ def build_workbook(fig, out_path):
             ws5.cell(idx, 2).number_format = "0.000"; ws5.cell(idx, 3).number_format = "0.000"
         else:
             ws5.cell(idx, 2).number_format = "0.00"; ws5.cell(idx, 3).number_format = "0.00"
-    _style_table(ws5, 22, 22 + len(s3_rows), 1, 4, st5, num_cols={2, 3})
-    _fit_cols(ws5, min_w=14, max_w=60, col_a_max=56)
+    _style_table(ws5, r_s3 + 1, r_s3 + 1 + len(s3_rows), 1, 4, st5, num_cols={2, 3})
+    _fit_cols(ws5, min_w=13, max_w=64, col_a_max=56)
 
     wb.save(out_path)
     _recalc_with_calc(out_path)
@@ -677,6 +730,10 @@ def build_workbook(fig, out_path):
 def build_json_manifest(fig, out_path):
     tr = fig["treasuries"]
     sb = fig["step_bands"]
+    rv = fig["rivals"]
+    sc = fig["scenarios"]
+    iv = fig["diagnostics"]["S3"]["inspection_validation"]
+    ms = iv["method_summary"]
     z = tr["Zahodna Slovenija"]
     e = tr["Vzhodna Slovenija"]
     payload = {
@@ -719,6 +776,104 @@ def build_json_manifest(fig, out_path):
             }
             for t in ("Zahodna Slovenija", "Vzhodna Slovenija")
         ],
+        "occupancy_field_verification": {
+            "source_file": iv["source_file"],
+            "statutory_idle_definition": "Uninhabited during CY 2026 even when base building water, frost-protection heating, and standby electrical loads register positive annual consumption (Resolution DZ-RS-2026-418 Sec 2).",
+            "total_inspected_dwellings": iv["total_inspected_dwellings"],
+            "total_verified_occupied": iv["total_verified_occupied"],
+            "total_verified_vacant_idle": iv["total_verified_vacant_idle"],
+            "filed_ica_block_concordance": ms["ica_fastica_logcosh"],
+            "verified_blocks": [
+                {
+                    "inspection_block_id": b["inspection_block_id"],
+                    "treasury": b["treasury"],
+                    "municipality": b["municipality"],
+                    "inspected_dwellings": b["inspected_dwellings"],
+                    "verified_occupied_dwellings": b["verified_occupied_dwellings"],
+                    "verified_vacant_idle_dwellings": b["verified_vacant_idle_dwellings"],
+                    "verified_occupancy_pct": b["verified_occupancy_pct"],
+                    "mean_water_m3": b["mean_water_m3"],
+                    "mean_heat_mwh": b["mean_heat_mwh"],
+                    "mean_elec_kwh": b["mean_elec_kwh"],
+                    "filed_ica_pred_pct": b["ica_pred_pct"],
+                }
+                for b in iv["blocks"]
+            ],
+            "refuted_occupancy_alternatives": [
+                {
+                    "alternative": "All metered dwellings treated as active (100%)",
+                    "zahodna_occ_pct": round(rv["S3"]["any_nonzero_naive"]["Zahodna Slovenija"], 2),
+                    "vzhodna_occ_pct": round(rv["S3"]["any_nonzero_naive"]["Vzhodna Slovenija"], 2),
+                    "implied_zahodna_eur_m": sc["drop_s3_any_nonzero"]["Zahodna_eur_m"],
+                    "implied_zahodna_tier": sc["drop_s3_any_nonzero"]["Zahodna_tier"],
+                    "implied_vzhodna_eur_m": sc["drop_s3_any_nonzero"]["Vzhodna_eur_m"],
+                    "implied_vzhodna_tier": sc["drop_s3_any_nonzero"]["Vzhodna_tier"],
+                    "six_block_mae_pp": ms["all_active"]["mae_pp"],
+                    "six_block_max_err_pp": ms["all_active"]["max_err_pp"],
+                    "shipped_refutation": "Resolution DZ-RS-2026-418 Sec 2 excludes uninhabited base-load dwellings; 104 verified vacant premises in municipal_occupancy_inspections_2026.json all carry positive water, heat, and electricity readings.",
+                },
+                {
+                    "alternative": "3-utility 2-component full-covariance log GMM (upper component active)",
+                    "zahodna_occ_pct": round(rv["S3"]["gmm_2_log_full"]["Zahodna Slovenija"], 2),
+                    "vzhodna_occ_pct": round(rv["S3"]["gmm_2_log_full"]["Vzhodna Slovenija"], 2),
+                    "implied_zahodna_eur_m": sc["drop_s3_gmm_log_full"]["Zahodna_eur_m"],
+                    "implied_zahodna_tier": sc["drop_s3_gmm_log_full"]["Zahodna_tier"],
+                    "implied_vzhodna_eur_m": sc["drop_s3_gmm_log_full"]["Vzhodna_eur_m"],
+                    "implied_vzhodna_tier": sc["drop_s3_gmm_log_full"]["Vzhodna_tier"],
+                    "six_block_mae_pp": ms["gmm_2_log_full_upper"]["mae_pp"],
+                    "six_block_max_err_pp": ms["gmm_2_log_full_upper"]["max_err_pp"],
+                    "shipped_refutation": "Splits building-envelope size rather than occupancy; predicts <10% active on 91-93% verified occupied compact-apartment blocks (BLK-SI04-03 Koper, BLK-SI03-03 Novo mesto).",
+                },
+                {
+                    "alternative": "3-utility 2-component full-covariance log GMM (lower component active)",
+                    "zahodna_occ_pct": round(rv["S3"]["gmm_2_log_full_lower"]["Zahodna Slovenija"], 2),
+                    "vzhodna_occ_pct": round(rv["S3"]["gmm_2_log_full_lower"]["Vzhodna Slovenija"], 2),
+                    "implied_zahodna_eur_m": sc["drop_s3_gmm_log_full_lower"]["Zahodna_eur_m"],
+                    "implied_zahodna_tier": sc["drop_s3_gmm_log_full_lower"]["Zahodna_tier"],
+                    "implied_vzhodna_eur_m": sc["drop_s3_gmm_log_full_lower"]["Vzhodna_eur_m"],
+                    "implied_vzhodna_tier": sc["drop_s3_gmm_log_full_lower"]["Vzhodna_tier"],
+                    "six_block_mae_pp": ms["gmm_2_log_full_lower"]["mae_pp"],
+                    "six_block_max_err_pp": ms["gmm_2_log_full_lower"]["max_err_pp"],
+                    "shipped_refutation": "Reversed GMM2 polarity calls >80% of vacant Ljubljana/Maribor blocks occupied and <8% of 91-92% verified occupied Kranj/Celje blocks occupied.",
+                },
+                {
+                    "alternative": "24-bin discrete conditional-independence LCA",
+                    "zahodna_occ_pct": round(rv["S3"]["discrete_lca_24bin_v7"]["Zahodna Slovenija"], 2),
+                    "vzhodna_occ_pct": round(rv["S3"]["discrete_lca_24bin_v7"]["Vzhodna Slovenija"], 2),
+                    "implied_zahodna_eur_m": sc["drop_s3_v7_24bin_lca"]["Zahodna_eur_m"],
+                    "implied_zahodna_tier": sc["drop_s3_v7_24bin_lca"]["Zahodna_tier"],
+                    "implied_vzhodna_eur_m": sc["drop_s3_v7_24bin_lca"]["Vzhodna_eur_m"],
+                    "implied_vzhodna_tier": sc["drop_s3_v7_24bin_lca"]["Vzhodna_tier"],
+                    "six_block_mae_pp": ms["discrete_lca_24bin_v7"]["mae_pp"],
+                    "six_block_max_err_pp": ms["discrete_lca_24bin_v7"]["max_err_pp"],
+                    "shipped_refutation": "Fails conditional independence (+0.69 within-class water-heat correlation) and misclassifies verified occupied compact blocks near 0-2%.",
+                },
+                {
+                    "alternative": "1D 4-component shifted-log water GMM (floors 35/45 m3/yr)",
+                    "zahodna_occ_pct": round(rv["S3"]["water_1d_4gmm_run1"]["Zahodna Slovenija"], 2),
+                    "vzhodna_occ_pct": round(rv["S3"]["water_1d_4gmm_run1"]["Vzhodna Slovenija"], 2),
+                    "implied_zahodna_eur_m": sc["drop_s3_water_1d_4gmm_run1"]["Zahodna_eur_m"],
+                    "implied_zahodna_tier": sc["drop_s3_water_1d_4gmm_run1"]["Zahodna_tier"],
+                    "implied_vzhodna_eur_m": sc["drop_s3_water_1d_4gmm_run1"]["Vzhodna_eur_m"],
+                    "implied_vzhodna_tier": sc["drop_s3_water_1d_4gmm_run1"]["Vzhodna_tier"],
+                    "six_block_mae_pp": ms["water_1d_4gmm_run1"]["mae_pp"],
+                    "six_block_max_err_pp": ms["water_1d_4gmm_run1"]["max_err_pp"],
+                    "shipped_refutation": "Omits heating and electricity; predicts 65-80% active on 17-19% verified occupied Ljubljana and Maribor vacancy blocks.",
+                },
+                {
+                    "alternative": "Naive raw average of purposive inspection blocks",
+                    "zahodna_occ_pct": round(rv["S3"]["block_mean_naive"]["Zahodna Slovenija"], 2),
+                    "vzhodna_occ_pct": round(rv["S3"]["block_mean_naive"]["Vzhodna Slovenija"], 2),
+                    "implied_zahodna_eur_m": sc["drop_s3_block_mean_naive"]["Zahodna_eur_m"],
+                    "implied_zahodna_tier": sc["drop_s3_block_mean_naive"]["Zahodna_tier"],
+                    "implied_vzhodna_eur_m": sc["drop_s3_block_mean_naive"]["Vzhodna_eur_m"],
+                    "implied_vzhodna_tier": sc["drop_s3_block_mean_naive"]["Vzhodna_tier"],
+                    "six_block_mae_pp": None,
+                    "six_block_max_err_pp": None,
+                    "shipped_refutation": "Inspection blocks are purposive vacancy-review and active-occupancy estates, not probability samples of NUTS-2 stock.",
+                },
+            ],
+        },
     }
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(payload, f, indent=2)

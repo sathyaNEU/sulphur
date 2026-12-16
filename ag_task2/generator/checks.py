@@ -113,12 +113,63 @@ def _check_with_dir(tdir):
         for t in analysis.TREASURIES:
             assert abs(res_nodist["treasuries"][t]["liability_eur_m"] - fig["treasuries"][t]["liability_eur_m"]) < 1e-6, "SF8 distractor leakage"
 
-    # SF9: Full 1,728-combination stability & all 29 shortcut scenarios miss golden tiers
+    # SF9: Full 1,728-combination stability & all 33 shortcut scenarios miss golden tiers
     assert fig["stability"]["total_combinations"] == 1728, "SF9 combo count"
     assert fig["stability"]["tier_flips"] == 0, f"SF9 flips={fig['stability']['tier_flips']}"
-    assert len(fig["scenarios"]) == 29, f"SF9 expected 29 scenarios, got {len(fig['scenarios'])}"
+    assert len(fig["scenarios"]) == 33, f"SF9 expected 33 scenarios, got {len(fig['scenarios'])}"
     for sname, sc in fig["scenarios"].items():
         assert sc["matches_golden_tiers"] is False, f"SF9 unstumped scenario: {sname}"
+
+    # SF10: Active vs idle business definition & 6-block municipal field occupancy verification
+    pdf_txt = "\n".join(p.extract_text() or "" for p in PdfReader(os.path.join(tdir, "Parliamentary_Resolution_2027_Housing_Equalization.pdf")).pages)
+    pdf_norm = " ".join(pdf_txt.lower().split())
+    assert "physically lived in during cy 2026" in pdf_norm, "SF10 PDF missing physically lived in clause"
+    assert "positive metered usage does not establish active occupancy" in pdf_norm, "SF10 PDF missing base-load idle clause"
+    assert "field occupancy verification" in pdf_norm, "SF10 PDF missing field verification reference"
+    for leak_term in ("fastica", "jade", "unmixing", "bimodal", "consumption cutoff", "consumption floor", "consumption threshold", "occupancy cutoff", "occupancy threshold", "latent", "independent component", "gaussian mixture", "prior-shift", "blind source"):
+        assert leak_term not in pdf_norm, f"SF10 method/cutoff leak term in PDF: {leak_term}"
+
+    bands_cfg = json.load(open(os.path.join(tdir, "statutory_appropriation_bands_2027.json"), encoding="utf-8"))
+    assert "active_occupancy_rule" in bands_cfg, "SF10 missing active_occupancy_rule in bands JSON"
+    assert bands_cfg["active_occupancy_rule"].get("positive_meter_rule") == "positive_annual_consumption_does_not_establish_active_occupancy", "SF10 positive_meter_rule mismatch"
+    assert bands_cfg["active_occupancy_rule"].get("verification_reference") == "municipal_occupancy_inspections_2026.json"
+
+    insp_path = os.path.join(tdir, "municipal_occupancy_inspections_2026.json")
+    insp = json.load(open(insp_path, encoding="utf-8"))
+    insp_txt = open(insp_path, encoding="utf-8").read().lower()
+    for leak_term in ("fastica", "jade", "unmixing", "bimodal", "cutoff", "threshold", "latent", "independent component"):
+        assert leak_term not in insp_txt, f"SF10 method/cutoff leak term in inspections JSON: {leak_term}"
+    assert len(insp["inspection_blocks"]) == 6, f"SF10 expected 6 inspection blocks, got {len(insp['inspection_blocks'])}"
+
+    conn_chk = sqlite3.connect(os.path.join(tdir, "municipal_meter_registry_2026.sqlite"))
+    dw_meta = {d: (tr_n, mu, cz) for d, tr_n, mu, cz in conn_chk.execute("SELECT dwelling_id, treasury, municipality, cadastral_zone FROM dwellings")}
+    conn_chk.close()
+    seen_insp_dw = set()
+    for blk in insp["inspection_blocks"]:
+        dids = blk["dwelling_ids"]
+        assert len(dids) == blk["inspected_dwellings"] == blk["verified_occupied_dwellings"] + blk["verified_vacant_idle_dwellings"]
+        for did in dids:
+            assert did in dw_meta, f"SF10 unknown dwelling_id in inspection block: {did}"
+            assert did not in seen_insp_dw, f"SF10 duplicate dwelling across inspection blocks: {did}"
+            seen_insp_dw.add(did)
+            tr_n, mu, cz = dw_meta[did]
+            assert tr_n == blk["treasury"] and mu == blk["municipality"] and cz == blk["cadastral_zone"], (
+                f"SF10 block metadata mismatch for {did}: expected {(blk['treasury'], blk['municipality'], blk['cadastral_zone'])}, got {(tr_n, mu, cz)}"
+            )
+
+    iv = d3["inspection_validation"]
+    ms = iv["method_summary"]
+    assert iv["block_count"] == 6 and iv["total_inspected_dwellings"] == len(seen_insp_dw)
+    for blk in iv["blocks"]:
+        assert blk["min_water_m3"] > 0.0 and blk["min_heat_mwh"] > 0.0 and blk["min_elec_kwh"] > 0.0, f"SF10 non-positive load in {blk['inspection_block_id']}"
+    for ica_k in ("ica_fastica_logcosh", "ica_jade", "ica_radical"):
+        assert ms[ica_k]["mae_pp"] < 2.5 and ms[ica_k]["max_err_pp"] < 5.0, f"SF10 ICA mismatch on blocks: {ica_k}={ms[ica_k]}"
+    for riv_k in (
+        "all_active", "gmm_2_log_full_upper", "gmm_2_log_full_lower", "gmm_2_log_diag_upper",
+        "gmm_2_log_tied_upper", "kmeans_2_log", "discrete_lca_24bin_v7", "pca_whitened_gmm_diag",
+        "gmm_2_yeojohnson_full", "gmm_2_quantile_normal_full", "water_1d_4gmm_run1",
+    ):
+        assert ms[riv_k]["max_err_pp"] >= 20.0, f"SF10 rival {riv_k} not decisively refuted on inspection blocks: {ms[riv_k]}"
 
     # Unimodality audit on continuous shipped columns
     x1, x2, x3 = [], [], []
@@ -157,12 +208,12 @@ def _check_with_dir(tdir):
         os.path.join(TASK_DIR, "prompt.txt"),
         os.path.join(TASK_DIR, "submission.md"),
         os.path.join(tdir, "statutory_appropriation_bands_2027.json"),
+        os.path.join(tdir, "municipal_occupancy_inspections_2026.json"),
         os.path.join(gdir, "slovenia_2027_equalization_filing.json"),
     ]:
         txt = open(fp, encoding="utf-8").read()
         for ch in bad_dash:
             assert ch not in txt, f"Em/en dash found in {fp}"
-    pdf_txt = "\n".join(p.extract_text() or "" for p in PdfReader(os.path.join(tdir, "Parliamentary_Resolution_2027_Housing_Equalization.pdf")).pages)
     for ch in bad_dash:
         assert ch not in pdf_txt, "Em/en dash found in resolution PDF"
 
@@ -200,10 +251,11 @@ def _check_with_dir(tdir):
     assert man["cohesion_treasuries"][0]["assigned_tier_code"] == "Tier II"
     assert man["cohesion_treasuries"][1]["assigned_tier_code"] == "Tier III"
     assert abs(man["national_summary"]["projected_liability_eur_m"] - round(fig["national_liability_eur_m"], 2)) < 1e-6
+    assert man["occupancy_field_verification"]["total_inspected_dwellings"] == iv["total_inspected_dwellings"]
 
     print(
-        f"CHECKS PASS: SF1-SF9 verified (27/27 scenarios stumped), continuous archives strictly unimodal, "
-        f"{n_formulas} Calc-cached formulas with 0 errors, JSON+XLSX reconciled, 0 em/en dashes."
+        f"CHECKS PASS: SF1-SF10 verified (33/33 scenarios stumped, 6-block ICA MAE {ms['ica_fastica_logcosh']['mae_pp']:.2f} pp), "
+        f"continuous archives strictly unimodal, {n_formulas} Calc-cached formulas with 0 errors, JSON+XLSX reconciled, 0 em/en dashes."
     )
 
 

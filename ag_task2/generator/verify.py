@@ -178,12 +178,15 @@ def verify_independent():
                 slot = dws[tr_n].setdefault(did, [0.0, 0.0, 0.0])
                 slot[smap[us]] = float(r["annual_consumption_value"])
         occ = {}
+        p_ica_by_t, p_gmm_hi_by_t, keys_by_t = {}, {}, {}
         for t in TREASURIES:
-            X_log = np.log(np.array([dws[t][k] for k in sorted(dws[t].keys())], dtype=float))
+            keys_t = sorted(dws[t].keys())
+            keys_by_t[t] = {k: i for i, k in enumerate(keys_t)}
+            X_log = np.log(np.array([dws[t][k] for k in keys_t], dtype=float))
             ica = FastICA(n_components=3, fun="logcosh", random_state=0, max_iter=1500)
             S_hat = ica.fit_transform(X_log)
             A_hat = ica.mixing_
-            best_score, best_pi = -1.0, 0.5
+            best_score, best_pi, best_p = -1.0, 0.5, None
             for j in range(3):
                 col = A_hat[:, j]
                 sgn = 1.0 if float(col.sum()) >= 0 else -1.0
@@ -201,7 +204,34 @@ def verify_independent():
                 if sc > best_score:
                     best_score = sc
                     best_pi = float(gm.weights_[hi])
+                    best_p = gm.predict_proba(c_std.reshape(-1, 1))[:, hi]
             occ[t] = 100.0 * best_pi
+            p_ica_by_t[t] = best_p
+            gm3 = GaussianMixture(n_components=2, covariance_type="full", n_init=5, random_state=0).fit(X_log)
+            hi3 = int(np.argmax(gm3.means_.sum(axis=1)))
+            p_gmm_hi_by_t[t] = gm3.predict_proba(X_log)[:, hi3]
+
+        # 4b. Independent validation against municipal_occupancy_inspections_2026.json & Resolution PDF
+        from pypdf import PdfReader
+        pdf_txt = " ".join(
+            (p.extract_text() or "") for p in PdfReader(os.path.join(tmp, "Parliamentary_Resolution_2027_Housing_Equalization.pdf")).pages
+        ).lower()
+        assert "positive metered usage does not establish active occupancy" in " ".join(pdf_txt.split())
+        insp = json.load(open(os.path.join(tmp, "municipal_occupancy_inspections_2026.json"), encoding="utf-8"))
+        assert len(insp["inspection_blocks"]) == 6
+        ica_errs, all_errs, gmm_hi_errs, gmm_lo_errs = [], [], [], []
+        for blk in insp["inspection_blocks"]:
+            t = blk["treasury"]
+            idx = np.array([keys_by_t[t][did] for did in blk["dwelling_ids"]], dtype=int)
+            obs = 100.0 * blk["verified_occupied_dwellings"] / blk["inspected_dwellings"]
+            ica_errs.append(abs(100.0 * float(p_ica_by_t[t][idx].mean()) - obs))
+            all_errs.append(abs(100.0 - obs))
+            p_hi = 100.0 * float(p_gmm_hi_by_t[t][idx].mean())
+            gmm_hi_errs.append(abs(p_hi - obs))
+            gmm_lo_errs.append(abs((100.0 - p_hi) - obs))
+        ica_mae = float(np.mean(ica_errs))
+        assert ica_mae < 2.5 and max(ica_errs) < 5.0, f"Independent ICA block mismatch: MAE={ica_mae:.2f}, max={max(ica_errs):.2f}"
+        assert max(all_errs) >= 30.0 and max(gmm_hi_errs) >= 30.0 and max(gmm_lo_errs) >= 30.0, "Rivals failed to separate on inspection blocks"
 
         # 5. Reconcile against golden figures.json & golden JSON manifest
         fig = json.load(open(os.path.join(HERE, "figures.json"), encoding="utf-8"))
@@ -219,7 +249,7 @@ def verify_independent():
             assert tc == ft["tier_code"] == mt["assigned_tier_code"], f"Tier mismatch {t}: {tc}"
 
         print(
-            f"VERIFY PASS (independent zero-shared-code recomputation from target.zip): "
+            f"VERIFY PASS (independent zero-shared-code recomputation from target.zip, 6-block ICA MAE {ica_mae:.2f} pp): "
             f"Zahodna EUR {D_k['Zahodna Slovenija']*(prim['Zahodna Slovenija']/100)*(occ['Zahodna Slovenija']/100)*ent['Zahodna Slovenija']/1000:.2f}M (Tier II), "
             f"Vzhodna EUR {D_k['Vzhodna Slovenija']*(prim['Vzhodna Slovenija']/100)*(occ['Vzhodna Slovenija']/100)*ent['Vzhodna Slovenija']/1000:.2f}M (Tier III)."
         )

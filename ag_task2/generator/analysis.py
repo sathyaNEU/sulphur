@@ -931,6 +931,7 @@ def _extract_occupancy_from_ica(S_hat, A_hat):
                 "score": score, "sep": sep, "peaks": n_pks,
                 "pi_gmm": float(gm1.weights_[hi]), "pi_valley": pi_valley, "pi_otsu": pi_otsu,
                 "dir": (col_o / np.linalg.norm(col_o)).tolist(), "all_pos": all_pos,
+                "p_occ": gm1.predict_proba(c_std.reshape(-1, 1))[:, hi],
             }
     best["ll_ica"] = ll_ica
     best["comp_modes"] = sorted(comp_modes)
@@ -1011,6 +1012,7 @@ def analyze_step3(target_dir):
         "gmm_2_raw_diag",
         "gmm_2_log_diag",
         "gmm_2_log_full",
+        "gmm_2_log_full_lower",
         "gmm_2_log_tied",
         "gmm_3_log_full",
         "gmm_4_log_full",
@@ -1021,6 +1023,9 @@ def analyze_step3(target_dir):
         "water_1d_4gmm_run1",
         "discrete_lca_24bin_v7",
         "any_nonzero_naive",
+        "block_mean_naive",
+        "block_ols_naive",
+        "weakly_sup_logit_naive",
     ]
     variants = {k: {} for k in vnames}
     rivals = {k: {} for k in rnames}
@@ -1033,11 +1038,23 @@ def analyze_step3(target_dir):
         "treasury_stats": {},
     }
 
+    insp_path = os.path.join(target_dir, "municipal_occupancy_inspections_2026.json")
+    insp_raw = json.load(open(insp_path, encoding="utf-8"))
+    insp_blocks = insp_raw["inspection_blocks"]
+
     water_floors = {"Zahodna Slovenija": 35.0, "Vzhodna Slovenija": 45.0}
+    keys_by_t = {}
+    X_phys_by_t = {}
+    X_log_by_t = {}
+    prob_maps = {t: {} for t in TREASURIES}
+
     for t in TREASURIES:
         keys = sorted(dw_vals[t].keys())
+        keys_by_t[t] = keys
         X_phys = np.array([dw_vals[t][k] for k in keys], dtype=float)
         X_log = np.log(X_phys)
+        X_phys_by_t[t] = X_phys
+        X_log_by_t[t] = X_log
 
         marg_modes_log = [_count_kde_modes(X_log[:, j])[0] for j in range(3)]
         marg_modes_raw = [_count_kde_modes(X_phys[:, j])[0] for j in range(3)]
@@ -1071,31 +1088,38 @@ def analyze_step3(target_dir):
         variants["S3_v11_fastica_exp_kde_valley"][t] = 100.0 * res_ex["pi_valley"]
         variants["S3_v12_fastica_cube_otsu"][t] = 100.0 * res_cu["pi_otsu"]
 
+        prob_maps[t]["ica_fastica_logcosh"] = res_lc["p_occ"]
+        prob_maps[t]["ica_jade"] = res_jd["p_occ"]
+        prob_maps[t]["ica_radical"] = res_mi["p_occ"]
+
         # ---------- Wrong Rivals ----------
         km = KMeans(n_clusters=2, n_init=8, random_state=0).fit(X_log)
         hi_km = int(np.argmax(km.cluster_centers_.sum(axis=1)))
         rivals["kmeans_2_log"][t] = 100.0 * float(np.mean(km.labels_ == hi_km))
+        prob_maps[t]["kmeans_2_log"] = (km.labels_ == hi_km).astype(float)
 
         def _gmm_hi(Xd, k=2, cov="full"):
             gm = GaussianMixture(n_components=k, covariance_type=cov, n_init=5, random_state=0).fit(Xd)
             hi = int(np.argmax(gm.means_.sum(axis=1)))
-            return 100.0 * float(gm.weights_[hi]), float(gm.score(Xd) * len(Xd))
+            return 100.0 * float(gm.weights_[hi]), float(gm.score(Xd) * len(Xd)), gm.predict_proba(Xd)[:, hi]
 
-        rivals["gmm_2_raw_diag"][t], _ = _gmm_hi(X_phys, 2, "diag")
-        rivals["gmm_2_log_diag"][t], _ = _gmm_hi(X_log, 2, "diag")
-        rivals["gmm_2_log_full"][t], ll_gmm_full = _gmm_hi(X_log, 2, "full")
-        rivals["gmm_2_log_tied"][t], _ = _gmm_hi(X_log, 2, "tied")
-        rivals["gmm_3_log_full"][t], ll_gmm3_full = _gmm_hi(X_log, 3, "full")
-        rivals["gmm_4_log_full"][t], _ = _gmm_hi(X_log, 4, "full")
+        rivals["gmm_2_raw_diag"][t], _, p_raw_d = _gmm_hi(X_phys, 2, "diag")
+        rivals["gmm_2_log_diag"][t], _, p_log_d = _gmm_hi(X_log, 2, "diag")
+        rivals["gmm_2_log_full"][t], ll_gmm_full, p_log_f = _gmm_hi(X_log, 2, "full")
+        rivals["gmm_2_log_full_lower"][t] = 100.0 - rivals["gmm_2_log_full"][t]
+        rivals["gmm_2_log_tied"][t], _, p_log_t = _gmm_hi(X_log, 2, "tied")
+        rivals["gmm_3_log_full"][t], ll_gmm3_full, _ = _gmm_hi(X_log, 3, "full")
+        rivals["gmm_4_log_full"][t], _, _ = _gmm_hi(X_log, 4, "full")
         X_yj = PowerTransformer(method="yeo-johnson").fit_transform(X_phys)
-        rivals["gmm_2_yeojohnson_full"][t], _ = _gmm_hi(X_yj, 2, "full")
-        X_qt = QuantileTransformer(output_distribution="normal", random_state=0).fit_transform(X_phys)
-        rivals["gmm_2_quantile_normal_full"][t], _ = _gmm_hi(X_qt, 2, "full")
+        rivals["gmm_2_yeojohnson_full"][t], _, p_yj = _gmm_hi(X_yj, 2, "full")
+        X_qt = QuantileTransformer(output_distribution="normal", subsample=100000, random_state=0).fit_transform(X_phys)
+        rivals["gmm_2_quantile_normal_full"][t], _, p_qt = _gmm_hi(X_qt, 2, "full")
         X_pw = PCA(n_components=3, whiten=True).fit_transform(X_log)
         gm_pw = GaussianMixture(n_components=2, covariance_type="diag", n_init=5, random_state=0).fit(X_pw)
         lbl_pw = gm_pw.predict(X_pw)
         hi_pw = int(np.argmax([X_log[lbl_pw == c].sum(axis=1).mean() for c in range(2)]))
         rivals["pca_whitened_gmm_diag"][t] = 100.0 * float(gm_pw.weights_[hi_pw])
+        p_pca = gm_pw.predict_proba(X_pw)[:, hi_pw]
         gm_pw10 = GaussianMixture(n_components=2, covariance_type="diag", n_init=10, random_state=0).fit(X_pw)
         lbl_pw10 = gm_pw10.predict(X_pw)
         hi_pw10 = int(np.argmax([X_log[lbl_pw10 == c].sum(axis=1).mean() for c in range(2)]))
@@ -1106,6 +1130,7 @@ def analyze_step3(target_dir):
         gm_w4 = GaussianMixture(n_components=4, n_init=10, random_state=0, tol=1e-6, max_iter=500).fit(w_shift)
         lo_w4 = int(np.argmin(gm_w4.means_.ravel()))
         rivals["water_1d_4gmm_run1"][t] = 100.0 * (1.0 - float(gm_w4.weights_[lo_w4]))
+        p_w4 = 1.0 - gm_w4.predict_proba(w_shift)[:, lo_w4]
 
         pi_lca, r_lca = _discrete_lca_24bin(X_log)
         rivals["discrete_lca_24bin_v7"][t] = 100.0 * pi_lca
@@ -1114,6 +1139,17 @@ def analyze_step3(target_dir):
         corr_wh_lo_lca = float(np.corrcoef(X_log[~z_lca, 0], X_log[~z_lca, 1])[0, 1])
         corr_wh_weighted = float(z_lca.mean() * corr_wh_in_lca + (~z_lca).mean() * corr_wh_lo_lca)
         rivals["any_nonzero_naive"][t] = 100.0 * float(np.mean(np.all(X_phys > 0.0, axis=1)))
+
+        prob_maps[t]["all_active"] = np.ones(len(X_log), dtype=float)
+        prob_maps[t]["gmm_2_log_full_upper"] = p_log_f
+        prob_maps[t]["gmm_2_log_full_lower"] = 1.0 - p_log_f
+        prob_maps[t]["gmm_2_log_diag_upper"] = p_log_d
+        prob_maps[t]["gmm_2_log_tied_upper"] = p_log_t
+        prob_maps[t]["discrete_lca_24bin_v7"] = r_lca
+        prob_maps[t]["pca_whitened_gmm_diag"] = p_pca
+        prob_maps[t]["gmm_2_yeojohnson_full"] = p_yj
+        prob_maps[t]["gmm_2_quantile_normal_full"] = p_qt
+        prob_maps[t]["water_1d_4gmm_run1"] = p_w4
 
         diag["treasury_stats"][t] = {
             "marg_modes_log": marg_modes_log,
@@ -1129,6 +1165,110 @@ def analyze_step3(target_dir):
             "corr_wh_within_lca_weighted": round(corr_wh_weighted, 3),
             "marginal_means": [round(float(X_phys[:, j].mean()), 2) for j in range(3)],
         }
+
+    # ---------- Municipal Field Inspection Block Verification & Weakly-Supervised Shortcuts ----------
+    key_idx_by_t = {t: {k: i for i, k in enumerate(keys_by_t[t])} for t in TREASURIES}
+    block_rows = []
+    block_indices = []
+    for blk in insp_blocks:
+        t = blk["treasury"]
+        idx = np.array([key_idx_by_t[t][did] for did in blk["dwelling_ids"]], dtype=int)
+        block_indices.append((blk, t, idx))
+        n_tot = int(blk["inspected_dwellings"])
+        n_occ = int(blk["verified_occupied_dwellings"])
+        n_vac = int(blk["verified_vacant_idle_dwellings"])
+        obs_pct = 100.0 * n_occ / n_tot
+        mp = X_phys_by_t[t][idx].mean(axis=0)
+        mn = X_phys_by_t[t][idx].min(axis=0)
+        block_rows.append({
+            "inspection_block_id": blk["inspection_block_id"],
+            "treasury": t,
+            "municipality": blk["municipality"],
+            "inspection_date": blk["inspection_date"],
+            "inspector_lead": blk["inspector_lead"],
+            "inspection_program": blk["inspection_program"],
+            "inspected_dwellings": n_tot,
+            "verified_occupied_dwellings": n_occ,
+            "verified_vacant_idle_dwellings": n_vac,
+            "verified_occupancy_pct": round(obs_pct, 2),
+            "mean_water_m3": round(float(mp[0]), 2),
+            "mean_heat_mwh": round(float(mp[1]), 2),
+            "mean_elec_kwh": round(float(mp[2]), 1),
+            "min_water_m3": round(float(mn[0]), 2),
+            "min_heat_mwh": round(float(mn[1]), 2),
+            "min_elec_kwh": round(float(mn[2]), 1),
+            "ica_pred_pct": round(100.0 * float(prob_maps[t]["ica_fastica_logcosh"][idx].mean()), 2),
+            "all_active_pred_pct": round(100.0 * float(prob_maps[t]["all_active"][idx].mean()), 2),
+            "gmm2_full_upper_pred_pct": round(100.0 * float(prob_maps[t]["gmm_2_log_full_upper"][idx].mean()), 2),
+            "gmm2_full_lower_pred_pct": round(100.0 * float(prob_maps[t]["gmm_2_log_full_lower"][idx].mean()), 2),
+            "lca24_pred_pct": round(100.0 * float(prob_maps[t]["discrete_lca_24bin_v7"][idx].mean()), 2),
+            "water_1d_4gmm_pred_pct": round(100.0 * float(prob_maps[t]["water_1d_4gmm_run1"][idx].mean()), 2),
+        })
+
+    # Compute naive block-based shortcut rivals (proving Step 3 still requires real blind-source modelling!)
+    for t in TREASURIES:
+        tb = [b for b in block_rows if b["treasury"] == t]
+        rivals["block_mean_naive"][t] = 100.0 * sum(b["verified_occupied_dwellings"] for b in tb) / sum(b["inspected_dwellings"] for b in tb)
+
+    Xb = np.array([X_log_by_t[t][idx].mean(axis=0) for _, t, idx in block_indices], dtype=float)
+    yb = np.array([blk["verified_occupied_dwellings"] / blk["inspected_dwellings"] for blk, _, _ in block_indices], dtype=float)
+    beta_blk = np.linalg.lstsq(np.column_stack([np.ones(len(yb)), Xb]), yb, rcond=None)[0]
+    for t in TREASURIES:
+        p_ols = np.clip(beta_blk[0] + X_log_by_t[t] @ beta_blk[1:], 0.0, 1.0)
+        rivals["block_ols_naive"][t] = 100.0 * float(p_ols.mean())
+        prob_maps[t]["block_ols_naive"] = p_ols
+
+    X_pool = np.vstack([X_log_by_t[t] for t in TREASURIES])
+    mu_p, sd_p = X_pool.mean(axis=0), X_pool.std(axis=0)
+    Xs_by_t = {t: (X_log_by_t[t] - mu_p) / sd_p for t in TREASURIES}
+
+    def _ws_loss(params):
+        b0, w = params[0], params[1:]
+        tot = 0.0
+        for blk, t, idx in block_indices:
+            pr = 1.0 / (1.0 + np.exp(-np.clip(b0 + Xs_by_t[t][idx] @ w, -30.0, 30.0)))
+            tot += (float(pr.mean()) - blk["verified_occupied_dwellings"] / blk["inspected_dwellings"]) ** 2
+        return tot
+
+    best_ws = None
+    for k_seed in range(20):
+        x0 = np.zeros(4) if k_seed == 0 else np.random.default_rng(k_seed).normal(0.0, 3.0, 4)
+        res_ws = optimize.minimize(_ws_loss, x0, method="BFGS")
+        if best_ws is None or res_ws.fun < best_ws.fun:
+            best_ws = res_ws
+    b0_ws, w_ws = best_ws.x[0], best_ws.x[1:]
+    for t in TREASURIES:
+        p_ws = 1.0 / (1.0 + np.exp(-np.clip(b0_ws + Xs_by_t[t] @ w_ws, -30.0, 30.0)))
+        rivals["weakly_sup_logit_naive"][t] = 100.0 * float(p_ws.mean())
+        prob_maps[t]["weakly_sup_logit_naive"] = p_ws
+
+    method_summary = {}
+    for mkey in prob_maps["Zahodna Slovenija"].keys():
+        errs_all, errs_z, errs_v = [], [], []
+        for blk, t, idx in block_indices:
+            obs_pct = 100.0 * blk["verified_occupied_dwellings"] / blk["inspected_dwellings"]
+            prd_pct = 100.0 * float(prob_maps[t][mkey][idx].mean())
+            err = abs(prd_pct - obs_pct)
+            errs_all.append(err)
+            (errs_z if t == "Zahodna Slovenija" else errs_v).append(err)
+        method_summary[mkey] = {
+            "mae_pp": round(float(np.mean(errs_all)), 2),
+            "max_err_pp": round(float(max(errs_all)), 2),
+            "zahodna_mae_pp": round(float(np.mean(errs_z)), 2),
+            "zahodna_max_err_pp": round(float(max(errs_z)), 2),
+            "vzhodna_mae_pp": round(float(np.mean(errs_v)), 2),
+            "vzhodna_max_err_pp": round(float(max(errs_v)), 2),
+        }
+
+    diag["inspection_validation"] = {
+        "source_file": "municipal_occupancy_inspections_2026.json",
+        "block_count": len(block_rows),
+        "total_inspected_dwellings": sum(b["inspected_dwellings"] for b in block_rows),
+        "total_verified_occupied": sum(b["verified_occupied_dwellings"] for b in block_rows),
+        "total_verified_vacant_idle": sum(b["verified_vacant_idle_dwellings"] for b in block_rows),
+        "blocks": block_rows,
+        "method_summary": method_summary,
+    }
 
     return variants, rivals, diag
 
@@ -1215,6 +1355,7 @@ def run_full_analysis(target_dir):
         "drop_s3_gmm_raw_diag": (g1, g2, r3["gmm_2_raw_diag"]),
         "drop_s3_gmm_log_diag": (g1, g2, r3["gmm_2_log_diag"]),
         "drop_s3_gmm_log_full": (g1, g2, r3["gmm_2_log_full"]),
+        "drop_s3_gmm_log_full_lower": (g1, g2, r3["gmm_2_log_full_lower"]),
         "drop_s3_gmm_log_tied": (g1, g2, r3["gmm_2_log_tied"]),
         "drop_s3_gmm3_log_full": (g1, g2, r3["gmm_3_log_full"]),
         "drop_s3_gmm4_log_full": (g1, g2, r3["gmm_4_log_full"]),
@@ -1225,6 +1366,9 @@ def run_full_analysis(target_dir):
         "drop_s3_water_1d_4gmm_run1": (g1, g2, r3["water_1d_4gmm_run1"]),
         "drop_s3_v7_24bin_lca": (g1, g2, r3["discrete_lca_24bin_v7"]),
         "drop_s3_any_nonzero": (g1, g2, r3["any_nonzero_naive"]),
+        "drop_s3_block_mean_naive": (g1, g2, r3["block_mean_naive"]),
+        "drop_s3_block_ols_naive": (g1, g2, r3["block_ols_naive"]),
+        "drop_s3_weakly_sup_logit": (g1, g2, r3["weakly_sup_logit_naive"]),
     }
     scenarios = {}
     for sn, (p1, e2, o3) in scenario_defs.items():

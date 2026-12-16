@@ -1,20 +1,20 @@
 # leak check, ag_task2
 
-**Verdict: REVIEW.** 12 files read, 89 golden figures and 21 candidate names taken from submission.md, 25 stump terms taken from the design note.
+**Verdict: REVIEW.** 13 files read, 110 golden figures and 21 candidate names taken from submission.md, 25 stump terms taken from the design note.
 
 LEAK stops the ship. REVIEW is a reader's call and the /leak-check command's solver's-eye pass reads every REVIEW line. INFO is a sweep that ran and found nothing or was skipped.
 
 Stump terms swept: missed, municipal, entitlement, audits, plug-in, sqlite, occupancy, bipartite, variance, leverage, liability, primaryshare, activeocc, physical, assortative, discrete, correlation, leave-out, spread, treasuries, dwelling, utility, signs-of-life, digital, discriminative
 
 ## 3 answer figures in the pack (REVIEW 5)
-- **REVIEW** `linked_household_employer_panel_2025_2026.tsv`: golden figure 16000 appears: ...aribor HH-SI03-002508 EMP-SI03-0061 HOSPITALITY_I 16000.20 PNL-2025-0008605 2025 2025-11-21 Zahodna Slove...
 - **REVIEW** `linked_household_employer_panel_2025_2026.tsv`: golden figure 64000 appears: ...e HH-SI04-015238 EMP-SI04-1308 WHOLESALE_RETAIL_G 64000.04 PNL-2026-0001928 2026 2026-12-28 Zahodna Slove...
-- **REVIEW** `linked_household_employer_panel_2025_2026.tsv`: golden figure 36000 appears: ...HH-SI04-003844 EMP-SI04-1202 TRANSPORT_STORAGE_H 36000.02 PNL-2025-0019229 2025 2025-12-03 Zahodna Slove...
+- **REVIEW** `linked_household_employer_panel_2025_2026.tsv`: golden figure 16000 appears: ...aribor HH-SI03-002508 EMP-SI03-0061 HOSPITALITY_I 16000.20 PNL-2025-0008605 2025 2025-11-21 Zahodna Slove...
 - **REVIEW** `linked_household_employer_panel_2025_2026.tsv`: golden figure 48140 appears: ...sto HH-SI03-011910 EMP-SI03-0349 PUBLIC_HEALTH_OQ 48140.95 PNL-2026-0048048 2026 21.12.2026 Vzhodna Slove...
 - **REVIEW** `linked_household_employer_panel_2025_2026.tsv`: golden figure 64120 appears: ...e HH-SI04-008830 EMP-SI04-0197 WHOLESALE_RETAIL_G 64120.33 PNL-2025-0057825 2025 2025-12-08 Vzhodna Slove...
+- **REVIEW** `linked_household_employer_panel_2025_2026.tsv`: golden figure 36000 appears: ...HH-SI04-003844 EMP-SI04-1202 TRANSPORT_STORAGE_H 36000.02 PNL-2025-0019229 2025 2025-12-03 Zahodna Slove...
 
 ## 4 design-note vocabulary (REVIEW 1)
-- **REVIEW** `Parliamentary_Resolution_2027_Housing_Equalization.pdf`: 10 of 25 stump-paragraph terms appear (municipal, entitlement, occupancy, variance, liability, primaryshare); read whether the document names the move
+- **REVIEW** `Parliamentary_Resolution_2027_Housing_Equalization.pdf`: 11 of 25 stump-paragraph terms appear (municipal, entitlement, occupancy, variance, liability, primaryshare); read whether the document names the move
 
 ## 6 ranking artifacts (REVIEW 2, INFO 1)
 - **REVIEW** `Parliamentary_Resolution_2027_Housing_Equalization.pdf`: names 7 of 21 answer-set candidates beside numbers; confirm it does not rank them on the decision question
@@ -25,7 +25,7 @@ Stump terms swept: missed, municipal, entitlement, audits, plug-in, sqlite, occu
 - **INFO** `-`: container gate PASS (PASS: 0 FAIL, 0 WARN)
 
 ## 12 client quality check (INFO 2)
-- **INFO** `-`: 12 usable files (10 or more required)
+- **INFO** `-`: 13 usable files (10 or more required)
 - **INFO** `-`: 4 file categories: database, document, spreadsheet, structured (2 or more required)
 
 ## 1 file names (clean)
@@ -98,3 +98,31 @@ Isolated Stage 4 Pass 2 `leak-reader` (`9df1de30929a8500cf054c3f13a65710`, read 
 - **8. `cadastral_dwelling_frame_2027.xlsx` (3 of 21 answer-set candidates beside numbers):** `harmless` - unchanged from Pass 1; certified CY 2027 cadastral dwelling stock rollup only, with no decision-question ranking or score.
 
 Verdict: CLEAR
+
+---
+
+### Pass 3 Re-check (Post-SF10 Determinism Repair, 2026-12-16)
+
+Isolated Pass 3 `leak-reader` (`6c90eb40ef69bdc737485064b83c32ee`, read ONLY isolated scratch copy `prompt.txt` md5 `f1c01ea25f326a8a1c9d1f7e9f9b2bab` and all 13 shipped files in `target.zip` SHA256 `e8e2efc463ab8715`; never solved the task):
+
+#### Questions 1 to 6
+
+1. **A method or step announced.** No file announces a statistical estimator, model, or analytical procedure (no mention of covariate/label shift, channel stratification, two-way fixed effects/AKM, limited-mobility/KSS bias correction, variance-components deconvolution, shrinkage, mixture/latent-class/ICA modeling, or numeric consumption cutoffs). `Parliamentary_Resolution_2027_Housing_Equalization.pdf` (Sections 1-3) and `statutory_appropriation_bands_2027.json` state only statutory scope, window (`CY 2027` evaluated from archives closed `2026-12-31`), binding multiplicative identity, geometric-mean employer-standardized permanent income scale/anchor, and the business meaning of active vs vacant/idle occupancy (*"Because municipal water risers, frost-protection district-heating circulation, and building standby electrical loads continue to register positive annual consumption in unoccupied premises, positive metered usage does not establish active occupancy; active occupancy is evaluated across the full CY 2026 municipal water, district heating, and electricity metering archives consistent with the CY 2026 municipal housing-inspectorate field occupancy verification records."*). `municipal_occupancy_inspections_2026.json` records release metadata describing its purposive 6-block verification design with no estimator hints.
+2. **Candidates already ranked.** none. `Parliamentary_Resolution_2027_Housing_Equalization.pdf`, `statutory_appropriation_bands_2027.json`, and `cadastral_dwelling_frame_2027.xlsx` list `Zahodna Slovenija` and `Vzhodna Slovenija` only beside certified cadastral dwelling denominators (`420.0k` and `440.0k`).
+3. **A helper-only artifact.** none as a standalone file. All 13 files serve legitimate organizational purposes (parliamentary resolution PDF, statutory schedule JSON, cadastral frame XLSX, 2026 signs-of-life CSV, 2024-2025 residency audit CSVs, 2025-2026 linked household-employer TSV, 2026 utility meters CSV + SQLite registry, 2026 municipal housing-inspectorate block-aggregated verification JSON, and three unlabelled SURS statistical distractors).
+4. **An answer leak.** none.
+5. **A filed sentence read literally.** All five governing statutory sentences in `Parliamentary_Resolution_2027_Housing_Equalization.pdf` Sections 2-3 (mirrored in `statutory_appropriation_bands_2027.json`) literally fix the multiplicative identity, `PrimaryShare_r` 2026 signs-of-life target population, `Entitlement_r` geometric-mean employer-standardized permanent-income scale/anchor (`< EUR 35,000`, EUR 1,800 grant, no arithmetic variance smearing), `ActiveOcc_r` business meaning across the full CY 2026 three-utility metering archive (positive base load does not imply active occupancy, reconciled with municipal field verification blocks), and left-inclusive reserve ceiling brackets.
+6. **One thing.** none. Every substantive part of the ask turns on genuine statistical analysis across disjoint multi-format archives rather than reading a single field, code, or stated cutoff (`PrimaryShare_r`: channel/label-shift inference; `Entitlement_r`: 2-year linked household-employer panel permanent-income distribution inference; `ActiveOcc_r`: 3-utility unlabeled metering inference reconciled with 6 purposive block-aggregated field counts without individual dwelling labels or cutoffs).
+
+#### Realism and dates
+
+- **Cutoff compliance (`<= 2026-12-31`):** Pass across all 13 shipped files (no post-cutoff dates; `municipal_occupancy_inspections_2026.json` issued `2026-12-27`, inspection dates `2026-11-12` to `2026-12-17`; Resolution PDF adopted `2026-12-14`, compilation notice `2026-12-31`).
+
+#### REVIEW verdicts (all 8 mechanical REVIEW lines ruled harmless)
+
+- **Sweep 3 (5 rows in `linked_household_employer_panel_2025_2026.tsv`: `PNL-2026-0001928`, `PNL-2025-0008605`, `PNL-2026-0048048`, `PNL-2025-0057825`, `PNL-2025-0019229`):** `harmless` - ordinary shuffled individual household income micro-records with coincidental numeric overlap.
+- **Sweep 4 (`Parliamentary_Resolution_2027_Housing_Equalization.pdf`, 11 domain/statutory terms):** `harmless` - main-thread + isolated read confirms all matched terms (`municipal`, `entitlement`, `occupancy`, `variance`, `liability`, `primaryshare`, `physical`, etc.) are ordinary statutory estimand and scope vocabulary; zero statistical methods, bias corrections, or numeric consumption cutoffs are named.
+- **Sweep 6 (`Parliamentary_Resolution_2027_Housing_Equalization.pdf` & `cadastral_dwelling_frame_2027.xlsx`):** `harmless` - state only certified dwelling denominators (`420.0k` / `440.0k` / `860.0k`) and general euro brackets without scoring or ranking either cohesion treasury.
+
+Verdict: CLEAR
+

@@ -429,9 +429,13 @@
         "Zahodna Slovenija": 31.48601494554818,
         "Vzhodna Slovenija": 31.0933336338381
       },
+      "gmm_2_log_full_lower": {
+        "Zahodna Slovenija": 68.51398505445182,
+        "Vzhodna Slovenija": 68.9066663661619
+      },
       "gmm_2_log_tied": {
-        "Zahodna Slovenija": 9.41084269563748,
-        "Vzhodna Slovenija": 9.620886825659698
+        "Zahodna Slovenija": 9.41084269563798,
+        "Vzhodna Slovenija": 9.62088682566032
       },
       "gmm_3_log_full": {
         "Zahodna Slovenija": 32.42058931745129,
@@ -446,16 +450,16 @@
         "Vzhodna Slovenija": 39.73092402331414
       },
       "gmm_2_quantile_normal_full": {
-        "Zahodna Slovenija": 39.27857548741749,
-        "Vzhodna Slovenija": 40.39886626028352
+        "Zahodna Slovenija": 39.00827802059174,
+        "Vzhodna Slovenija": 40.322239046497025
       },
       "pca_whitened_gmm_diag": {
-        "Zahodna Slovenija": 33.55538943129988,
-        "Vzhodna Slovenija": 50.71768274558062
+        "Zahodna Slovenija": 33.55538943129969,
+        "Vzhodna Slovenija": 50.71768274558367
       },
       "pca_whitened_gmm_diag_n10": {
-        "Zahodna Slovenija": 36.01948786727128,
-        "Vzhodna Slovenija": 50.71768274558062
+        "Zahodna Slovenija": 36.019487867271266,
+        "Vzhodna Slovenija": 50.71768274558367
       },
       "water_1d_4gmm_run1": {
         "Zahodna Slovenija": 90.92909306761013,
@@ -468,6 +472,18 @@
       "any_nonzero_naive": {
         "Zahodna Slovenija": 100.0,
         "Vzhodna Slovenija": 100.0
+      },
+      "block_mean_naive": {
+        "Zahodna Slovenija": 67.5,
+        "Vzhodna Slovenija": 66.87898089171975
+      },
+      "block_ols_naive": {
+        "Zahodna Slovenija": 43.994028097582756,
+        "Vzhodna Slovenija": 44.3364537664705
+      },
+      "weakly_sup_logit_naive": {
+        "Zahodna Slovenija": 64.40955452638093,
+        "Vzhodna Slovenija": 61.1132638234961
       }
     }
   },
@@ -634,6 +650,289 @@
             4023.46
           ]
         }
+      },
+      "inspection_validation": {
+        "source_file": "municipal_occupancy_inspections_2026.json",
+        "block_count": 6,
+        "total_inspected_dwellings": 317,
+        "total_verified_occupied": 213,
+        "total_verified_vacant_idle": 104,
+        "blocks": [
+          {
+            "inspection_block_id": "BLK-SI04-01",
+            "treasury": "Zahodna Slovenija",
+            "municipality": "Ljubljana",
+            "inspection_date": "2026-11-12",
+            "inspector_lead": "Rok Vidmar",
+            "inspection_program": "Vacancy and probate estate verification",
+            "inspected_dwellings": 54,
+            "verified_occupied_dwellings": 10,
+            "verified_vacant_idle_dwellings": 44,
+            "verified_occupancy_pct": 18.52,
+            "mean_water_m3": 64.7,
+            "mean_heat_mwh": 8.39,
+            "mean_elec_kwh": 3050.0,
+            "min_water_m3": 56.71,
+            "min_heat_mwh": 6.83,
+            "min_elec_kwh": 2488.1,
+            "ica_pred_pct": 18.86,
+            "all_active_pred_pct": 100.0,
+            "gmm2_full_upper_pred_pct": 4.4,
+            "gmm2_full_lower_pred_pct": 95.6,
+            "lca24_pred_pct": 3.8,
+            "water_1d_4gmm_pred_pct": 70.65
+          },
+          {
+            "inspection_block_id": "BLK-SI04-02",
+            "treasury": "Zahodna Slovenija",
+            "municipality": "Kranj",
+            "inspection_date": "2026-11-19",
+            "inspector_lead": "Tjasa Hribar",
+            "inspection_program": "Active residential occupancy verification",
+            "inspected_dwellings": 49,
+            "verified_occupied_dwellings": 45,
+            "verified_vacant_idle_dwellings": 4,
+            "verified_occupancy_pct": 91.84,
+            "mean_water_m3": 118.22,
+            "mean_heat_mwh": 15.09,
+            "mean_elec_kwh": 9302.6,
+            "min_water_m3": 73.0,
+            "min_heat_mwh": 4.8,
+            "min_elec_kwh": 4987.2,
+            "ica_pred_pct": 90.82,
+            "all_active_pred_pct": 100.0,
+            "gmm2_full_upper_pred_pct": 96.16,
+            "gmm2_full_lower_pred_pct": 3.84,
+            "lca24_pred_pct": 97.96,
+            "water_1d_4gmm_pred_pct": 99.98
+          },
+          {
+            "inspection_block_id": "BLK-SI04-03",
+            "treasury": "Zahodna Slovenija",
+            "municipality": "Koper",
+            "inspection_date": "2026-11-26",
+            "inspector_lead": "Matej Kovacic",
+            "inspection_program": "Municipal multi-family tenant verification",
+            "inspected_dwellings": 57,
+            "verified_occupied_dwellings": 53,
+            "verified_vacant_idle_dwellings": 4,
+            "verified_occupancy_pct": 92.98,
+            "mean_water_m3": 67.37,
+            "mean_heat_mwh": 10.04,
+            "mean_elec_kwh": 2289.6,
+            "min_water_m3": 52.73,
+            "min_heat_mwh": 7.39,
+            "min_elec_kwh": 1406.3,
+            "ica_pred_pct": 91.79,
+            "all_active_pred_pct": 100.0,
+            "gmm2_full_upper_pred_pct": 9.94,
+            "gmm2_full_lower_pred_pct": 90.06,
+            "lca24_pred_pct": 0.01,
+            "water_1d_4gmm_pred_pct": 87.45
+          },
+          {
+            "inspection_block_id": "BLK-SI03-01",
+            "treasury": "Vzhodna Slovenija",
+            "municipality": "Maribor",
+            "inspection_date": "2026-12-03",
+            "inspector_lead": "Branka Mlakar",
+            "inspection_program": "Vacancy and probate estate verification",
+            "inspected_dwellings": 52,
+            "verified_occupied_dwellings": 9,
+            "verified_vacant_idle_dwellings": 43,
+            "verified_occupancy_pct": 17.31,
+            "mean_water_m3": 70.51,
+            "mean_heat_mwh": 8.94,
+            "mean_elec_kwh": 3248.1,
+            "min_water_m3": 60.56,
+            "min_heat_mwh": 7.3,
+            "min_elec_kwh": 2657.9,
+            "ica_pred_pct": 18.87,
+            "all_active_pred_pct": 100.0,
+            "gmm2_full_upper_pred_pct": 14.6,
+            "gmm2_full_lower_pred_pct": 85.4,
+            "lca24_pred_pct": 11.62,
+            "water_1d_4gmm_pred_pct": 75.93
+          },
+          {
+            "inspection_block_id": "BLK-SI03-02",
+            "treasury": "Vzhodna Slovenija",
+            "municipality": "Celje",
+            "inspection_date": "2026-12-10",
+            "inspector_lead": "Damjan Kosir",
+            "inspection_program": "Active residential occupancy verification",
+            "inspected_dwellings": 47,
+            "verified_occupied_dwellings": 43,
+            "verified_vacant_idle_dwellings": 4,
+            "verified_occupancy_pct": 91.49,
+            "mean_water_m3": 120.36,
+            "mean_heat_mwh": 14.86,
+            "mean_elec_kwh": 8997.2,
+            "min_water_m3": 91.21,
+            "min_heat_mwh": 5.5,
+            "min_elec_kwh": 5369.6,
+            "ica_pred_pct": 91.35,
+            "all_active_pred_pct": 100.0,
+            "gmm2_full_upper_pred_pct": 97.27,
+            "gmm2_full_lower_pred_pct": 2.73,
+            "lca24_pred_pct": 100.0,
+            "water_1d_4gmm_pred_pct": 99.99
+          },
+          {
+            "inspection_block_id": "BLK-SI03-03",
+            "treasury": "Vzhodna Slovenija",
+            "municipality": "Novo mesto",
+            "inspection_date": "2026-12-17",
+            "inspector_lead": "Alenka Rozman",
+            "inspection_program": "Municipal multi-family tenant verification",
+            "inspected_dwellings": 58,
+            "verified_occupied_dwellings": 53,
+            "verified_vacant_idle_dwellings": 5,
+            "verified_occupancy_pct": 91.38,
+            "mean_water_m3": 68.88,
+            "mean_heat_mwh": 11.49,
+            "mean_elec_kwh": 2149.6,
+            "min_water_m3": 52.11,
+            "min_heat_mwh": 6.99,
+            "min_elec_kwh": 934.1,
+            "ica_pred_pct": 89.56,
+            "all_active_pred_pct": 100.0,
+            "gmm2_full_upper_pred_pct": 6.56,
+            "gmm2_full_lower_pred_pct": 93.44,
+            "lca24_pred_pct": 1.86,
+            "water_1d_4gmm_pred_pct": 75.5
+          }
+        ],
+        "method_summary": {
+          "ica_fastica_logcosh": {
+            "mae_pp": 1.01,
+            "max_err_pp": 1.81,
+            "zahodna_mae_pp": 0.85,
+            "zahodna_max_err_pp": 1.19,
+            "vzhodna_mae_pp": 1.17,
+            "vzhodna_max_err_pp": 1.81
+          },
+          "ica_jade": {
+            "mae_pp": 1.02,
+            "max_err_pp": 2.03,
+            "zahodna_mae_pp": 0.81,
+            "zahodna_max_err_pp": 1.21,
+            "vzhodna_mae_pp": 1.23,
+            "vzhodna_max_err_pp": 2.03
+          },
+          "ica_radical": {
+            "mae_pp": 0.98,
+            "max_err_pp": 1.85,
+            "zahodna_mae_pp": 0.78,
+            "zahodna_max_err_pp": 1.22,
+            "vzhodna_mae_pp": 1.18,
+            "vzhodna_max_err_pp": 1.85
+          },
+          "kmeans_2_log": {
+            "mae_pp": 38.8,
+            "max_err_pp": 92.98,
+            "zahodna_mae_pp": 38.53,
+            "zahodna_max_err_pp": 92.98,
+            "vzhodna_mae_pp": 39.07,
+            "vzhodna_max_err_pp": 91.38
+          },
+          "all_active": {
+            "mae_pp": 32.75,
+            "max_err_pp": 82.69,
+            "zahodna_mae_pp": 32.22,
+            "zahodna_max_err_pp": 81.48,
+            "vzhodna_mae_pp": 33.27,
+            "vzhodna_max_err_pp": 82.69
+          },
+          "gmm_2_log_full_upper": {
+            "mae_pp": 32.47,
+            "max_err_pp": 84.82,
+            "zahodna_mae_pp": 33.83,
+            "zahodna_max_err_pp": 83.05,
+            "vzhodna_mae_pp": 31.1,
+            "vzhodna_max_err_pp": 84.82
+          },
+          "gmm_2_log_full_lower": {
+            "mae_pp": 54.49,
+            "max_err_pp": 88.76,
+            "zahodna_mae_pp": 56.0,
+            "zahodna_max_err_pp": 87.99,
+            "vzhodna_mae_pp": 52.97,
+            "vzhodna_max_err_pp": 88.76
+          },
+          "gmm_2_log_diag_upper": {
+            "mae_pp": 35.63,
+            "max_err_pp": 92.01,
+            "zahodna_mae_pp": 36.48,
+            "zahodna_max_err_pp": 92.01,
+            "vzhodna_mae_pp": 34.77,
+            "vzhodna_max_err_pp": 82.55
+          },
+          "gmm_2_log_tied_upper": {
+            "mae_pp": 50.91,
+            "max_err_pp": 92.98,
+            "zahodna_mae_pp": 49.79,
+            "zahodna_max_err_pp": 92.98,
+            "vzhodna_mae_pp": 52.03,
+            "vzhodna_max_err_pp": 91.38
+          },
+          "discrete_lca_24bin_v7": {
+            "mae_pp": 36.26,
+            "max_err_pp": 92.97,
+            "zahodna_mae_pp": 37.94,
+            "zahodna_max_err_pp": 92.97,
+            "vzhodna_mae_pp": 34.57,
+            "vzhodna_max_err_pp": 89.52
+          },
+          "pca_whitened_gmm_diag": {
+            "mae_pp": 33.06,
+            "max_err_pp": 78.46,
+            "zahodna_mae_pp": 52.4,
+            "zahodna_max_err_pp": 78.46,
+            "vzhodna_mae_pp": 13.73,
+            "vzhodna_max_err_pp": 38.5
+          },
+          "gmm_2_yeojohnson_full": {
+            "mae_pp": 25.29,
+            "max_err_pp": 75.53,
+            "zahodna_mae_pp": 22.4,
+            "zahodna_max_err_pp": 59.68,
+            "vzhodna_mae_pp": 28.19,
+            "vzhodna_max_err_pp": 75.53
+          },
+          "gmm_2_quantile_normal_full": {
+            "mae_pp": 30.19,
+            "max_err_pp": 83.52,
+            "zahodna_mae_pp": 31.69,
+            "zahodna_max_err_pp": 83.52,
+            "vzhodna_mae_pp": 28.68,
+            "vzhodna_max_err_pp": 79.32
+          },
+          "water_1d_4gmm_run1": {
+            "mae_pp": 24.8,
+            "max_err_pp": 58.63,
+            "zahodna_mae_pp": 21.94,
+            "zahodna_max_err_pp": 52.13,
+            "vzhodna_mae_pp": 27.67,
+            "vzhodna_max_err_pp": 58.63
+          },
+          "block_ols_naive": {
+            "mae_pp": 18.82,
+            "max_err_pp": 29.18,
+            "zahodna_mae_pp": 19.43,
+            "zahodna_max_err_pp": 29.18,
+            "vzhodna_mae_pp": 18.2,
+            "vzhodna_max_err_pp": 24.37
+          },
+          "weakly_sup_logit_naive": {
+            "mae_pp": 3.21,
+            "max_err_pp": 7.02,
+            "zahodna_mae_pp": 3.01,
+            "zahodna_max_err_pp": 7.02,
+            "vzhodna_mae_pp": 3.41,
+            "vzhodna_max_err_pp": 6.38
+          }
+        }
       }
     }
   },
@@ -771,6 +1070,13 @@
       "Vzhodna_tier": "Tier II",
       "matches_golden_tiers": false
     },
+    "drop_s3_gmm_log_full_lower": {
+      "Zahodna_eur_m": 105.82,
+      "Zahodna_tier": "Tier I",
+      "Vzhodna_eur_m": 321.37,
+      "Vzhodna_tier": "Tier IV",
+      "matches_golden_tiers": false
+    },
     "drop_s3_gmm_log_tied": {
       "Zahodna_eur_m": 14.54,
       "Zahodna_tier": "Tier I",
@@ -800,9 +1106,9 @@
       "matches_golden_tiers": false
     },
     "drop_s3_gmm_qt_full": {
-      "Zahodna_eur_m": 60.67,
+      "Zahodna_eur_m": 60.25,
       "Zahodna_tier": "Tier I",
-      "Vzhodna_eur_m": 188.41,
+      "Vzhodna_eur_m": 188.06,
       "Vzhodna_tier": "Tier III",
       "matches_golden_tiers": false
     },
@@ -839,6 +1145,27 @@
       "Zahodna_tier": "Tier II",
       "Vzhodna_eur_m": 466.38,
       "Vzhodna_tier": "Tier IV",
+      "matches_golden_tiers": false
+    },
+    "drop_s3_block_mean_naive": {
+      "Zahodna_eur_m": 104.26,
+      "Zahodna_tier": "Tier I",
+      "Vzhodna_eur_m": 311.91,
+      "Vzhodna_tier": "Tier IV",
+      "matches_golden_tiers": false
+    },
+    "drop_s3_block_ols_naive": {
+      "Zahodna_eur_m": 67.95,
+      "Zahodna_tier": "Tier I",
+      "Vzhodna_eur_m": 206.78,
+      "Vzhodna_tier": "Tier III",
+      "matches_golden_tiers": false
+    },
+    "drop_s3_weakly_sup_logit": {
+      "Zahodna_eur_m": 99.48,
+      "Zahodna_tier": "Tier I",
+      "Vzhodna_eur_m": 285.02,
+      "Vzhodna_tier": "Tier III",
       "matches_golden_tiers": false
     }
   },
