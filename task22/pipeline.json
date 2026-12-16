@@ -1,12 +1,12 @@
 {
   "task": "task22",
-  "status": "RUNS",
+  "status": "APPROVED",
   "domain": "energy-systems-utilities",
   "subdomain": "grid-reliability-outage-analysis",
   "objective": "etl",
   "stage": 6,
   "stage_name": "runs",
-  "updated": "2026-12-15",
+  "updated": "2026-12-16",
   "prompt_rewritten": false,
   "doctrine": "throughout",
   "call": "Commit NZD 24.0M across three NZD 8.0M Base Tranches (W1_Feeder NZD 8.0M at BCR 1.818, W2_Substation NZD 8.0M at BCR 1.627, W3_Automation NZD 8.0M at BCR 1.757) and retain NZD 8.0M in Contingency Reserve under Waitaki-Canterbury Grid Lines Ltd's binding FY2028/29 NZD 32.0M reliability capital budget cap (zero Full Expansions, zero Deferrals).",
@@ -1056,11 +1056,11 @@
     }
   ],
   "resume": null,
-  "approved": null,
+  "approved": "2026-12-16",
   "submitted": null,
   "portal": {
-    "status": "sent back for fixes",
-    "date": "2026-11-13",
+    "status": "APPROVED",
+    "date": "2026-12-16",
     "note": "version 13, reward 71.0, stumped failed, stumped type match failed, determinism and solution passed (runs/arch2_review_2026-11-13.md)"
   },
   "redraw": {
@@ -1263,6 +1263,10 @@
       "architecture": 19,
       "repair": "POST_SF11_TRIAGE_SUBMIT",
       "note": "Stage 6 /triage-runs completed on Architecture 19 post-SF11 13-file build single-response platform Run 1 (runs/arch19_sf11_run1.md, 22m): UNANIMOUS SUBMIT with 3 of 3 independent hard steps stumped (10.0/100 strict and counterfactual, 0.10 < 0.50). Holistic Audit v6 PASSED 5/5 (run1_score 0.10, correctness passed, determinism pinned across all 13 files with zero backdoors and zero giveaways, 3 independent hard steps, must_fix none, 0 disagreements with triage). Response 1 conformed all 13 files cleanly (IF 10/10) then missed Step 1 (0/25: dismissed operational feeder_control_switching_log_2021_2026.csv [11,765 rows] and fitted TWFE OLS 11.77/9.68 MWh/yr, BCR 0.429 DEFER vs 49.37/41.52 BCR 1.818 BASE -> L158 3-for-3 live win), missed Step 2 (0/25: Pooled Dynamic Logit 162.09/153.34 MWh/yr, BCR 6.309 FULL vs 41.71/39.65 BCR 1.627 BASE -> virgin live win L160), missed Step 3 (0/25: mislabeled L2 purely a mediator and fitted L2-omitting OLS 50.11/47.82 min, BCR 2.376 FULL vs 36.72/35.70 BCR 1.757 BASE -> L159 2-for-2 live win), and missed Recommendation across all 4 budget lines (0/15: 0/16/16/0M vs 8/8/8/8M Reserve). Corroborated L158 and L159 and added L160 in precedents.json; emitted asserted 3-step How is each model stumped? block into submission.md (4d4e125d) without modifying prompt.txt (70a22241), target.zip (279ad77d), or golden.zip (8ab2e205). All gates PASS (stump_block_check, figures_check 402/402, steps_block_check, checks 83,290/83,290, verify 124 formulas 0 errors, audit_containers 0 FAIL/0 WARN). Ready to paste submission.md and submit."
+    },
+    {
+      "date": "2026-12-16",
+      "event": "Author reported client approval of task22 architecture 19 on 2026-12-16; added to corpus/approved.json and shipped-ledger.md."
     }
   ],
   "template_check": {

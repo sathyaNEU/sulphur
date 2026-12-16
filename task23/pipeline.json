@@ -1,6 +1,6 @@
 {
  "task": "task23",
- "status": "RUNS",
+ "status": "SUBMITTED",
  "domain": "physical-environmental-sciences",
  "subdomain": "pollution-source-attribution",
  "objective": "comparative-explanation",
@@ -149,8 +149,8 @@
  "portal": {
   "task_id": "2b769a92-a02b-4eb0-aa4a-34423553d9e7",
   "fellow_id": "d1b48eec-a3bc-463b-8b68-12075d238b7f",
-  "status": "READY",
-  "date": "2026-12-15",
+  "status": "SUBMITTED",
+  "date": "2026-12-16",
   "note": "v2 re-root built, verified, leak-cleared, and pass-2 determinism APPROVE; ready for own-voice prompt rewrite and /approve"
  },
  "prompt_rewritten": false,

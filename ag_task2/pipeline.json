@@ -2,7 +2,7 @@
   "task": "ag_task2",
   "architecture": "v8",
   "doctrine": "independent-steps-2026-12-07",
-  "status": "RUNS",
+  "status": "SUBMITTED",
   "stage": "RUNS",
   "route": "SUBMIT",
   "domain": "survey-research-official-statistics",
@@ -310,5 +310,6 @@
         "summary": "Complete 3-for-3 + Recommendation stump on the Step-3-hardened post-return build (0.22 substantive on Holistic Audit v6 score 5/5 passed, 22.5/100 on triage, counterfactual 22.5/100, strictly < 50). Response 1 (3h 45m, 269 resources) conformed all 13 files cleanly, then lost Step 1 via 2025 channel-stratified discriminative logit (90.43% / 86.76% vs 96.09% / 70.81%, flipping Vzhodna to Tier IV EUR 329.71M alone), Step 2 via plug-in AKM OLS with year FE (EUR 655.76 / 1,205.89 vs EUR 382.73 / 1,496.88, flipping Zahodna to Tier III EUR 228.08M alone), and Step 3 via within-municipality PCA-whitened K=4 full-covariance GMM (1 - w_vacant, switching log Zahodna 87.68% to raw Vzhodna 73.17% on 3 blocks, leaking >50% of large-envelope vacant units into active clusters, failing Celje BLK-SI03-02 at 99.80% vs 91.49% binomial p = 2.86e-6, and flipping Vzhodna to Tier IV EUR 341.24M alone), committing Zahodna Tier III (EUR 218.39M) and Vzhodna Tier IV (EUR 336.84M) vs golden Tier II (EUR 133.12M) and Tier III (EUR 269.08M). Both run-triage and Holistic Audit v6 Pass 3 passed (score 5/5, correctness passed, determinism pinned, failed_checks none) and routed SUBMIT."
       }
     ]
-  }
+  },
+  "updated": "2026-12-16"
 }
