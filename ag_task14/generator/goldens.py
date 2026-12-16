@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-ag_task14 v9 -- Golden Deliverables, golden.zip, and submission.md Generator
+ag_task14 v10 -- Golden Deliverables, golden.zip, and submission.md Generator
 Produces the three golden deliverables for IberRed Grid Storage and Balancing S.A.:
   1. golden/iberred_2028_reserve_dial.csv          (Dispatch operations commitment schedule)
   2. golden/iberred_2028_reserve_model.xlsx        (8-sheet formula-driven risk workbook opening on 00_Reserve_Dial)
@@ -57,7 +57,7 @@ def _write_reserve_dial_csv(golden_dir: Path, figs: Dict[str, Any]) -> Path:
         "r_vpp_mw", "r_bess_mw", "c_opp_eur_k_mw_yr", "sig_jump_mw",
         "opp_cost_eur_m", "cong_cost_eur_m", "shortfall_pen_eur_m",
         "total_annual_cost_eur_m", "delta_vs_selected_eur_m", "continuous_r_star_mw",
-        "delta_forward_weight", "beta_perm_eur_mwh_per_mw", "jv_hr_mw2", "iv_hr_mw2",
+        "trend_cycle_corr_rho", "pop_cycle_sd_eur_mwh", "jv_hr_mw2", "iv_hr_mw2",
         "beta_dr_kw_per_kwh", "feeder_bind_rate",
     ]
     rows = []
@@ -80,8 +80,8 @@ def _write_reserve_dial_csv(golden_dir: Path, figs: Dict[str, Any]) -> Path:
             "total_annual_cost_eur_m": f"{row['total_cost_eur_m']:.6f}",
             "delta_vs_selected_eur_m": f"{row['total_cost_eur_m'] - min_c:.6f}",
             "continuous_r_star_mw": f"{d['continuous_r_star_mw']:.6f}",
-            "delta_forward_weight": f"{s1['delta_forward']:.6f}",
-            "beta_perm_eur_mwh_per_mw": f"{s1['beta_perm']:.6f}",
+            "trend_cycle_corr_rho": f"{s1['rho']:.6f}",
+            "pop_cycle_sd_eur_mwh": f"{s1['sig_c']:.6f}",
             "jv_hr_mw2": f"{s2['jv_hr']:.6f}",
             "iv_hr_mw2": f"{s2['iv_hr']:.6f}",
             "beta_dr_kw_per_kwh": f"{s3['beta_dr_kw_per_kwh']:.6f}",
@@ -162,7 +162,6 @@ def _write_reserve_model_xlsx(golden_dir: Path, figs: Dict[str, Any]) -> Path:
     out_path = golden_dir / "iberred_2028_reserve_model.xlsx"
     wb = openpyxl.Workbook()
 
-    # Palette & Styles (clean institutional risk-control design)
     navy_fill = PatternFill("solid", fgColor="102A43")
     sub_fill = PatternFill("solid", fgColor="D9E2EC")
     input_fill = PatternFill("solid", fgColor="FFFBEB")
@@ -205,9 +204,8 @@ def _write_reserve_model_xlsx(golden_dir: Path, figs: Dict[str, Any]) -> Path:
     s3 = figs["step3"]
     man = figs["conformation_manifest"]
     c = figs["constants"]
-    vb = figs["variant_battery"]
     q4a = s2["q4_acceptance_audit"]
-    q4_s1 = s1["q4_euler_checks"]
+    ba1 = s1["bic_audit"]
 
     # =========================================================================
     # Sheet 0: 00_Reserve_Dial (Active opening sheet)
@@ -230,17 +228,17 @@ def _write_reserve_model_xlsx(golden_dir: Path, figs: Dict[str, Any]) -> Path:
     kpi_rows = [
         ("Selected 2028/29 FCR Reserve Block", "Discrete argmin C(R)", "=INDEX('05_Cost_Curve'!A6:A12,MATCH(MIN('05_Cost_Curve'!G6:G12),'05_Cost_Curve'!G6:G12,0))", "10 MW REE FCR block", "05_Cost_Curve", "@"),
         ("Accredited VPP Firm Capacity Tier", "10 MW inclusive lower", "='04_VPP_Short_Side'!C9", "10 MW VPP tranche", "04_VPP_Short_Side", "@"),
-        ("Merchant Opportunity Shadow Band", "LOW / MID / HIGH", "='02_RE_Euler_OppCost'!C9", "Schedule Sec. 2.1", "02_RE_Euler_OppCost", "@"),
+        ("Merchant Opportunity Shadow Band", "LOW / MID / HIGH", "='02_UC_UR_OppCost'!C11", "Schedule Sec. 2.1", "02_UC_UR_OppCost", "@"),
         ("Minimum Annual Net Reserve Cost", "C(FCR_50MW)", "=MIN('05_Cost_Curve'!G6:G12)", "EUR M/yr", "05_Cost_Curve", "#,##0.0000"),
         ("Runner-Up Reserve Block", "2nd lowest C(R)", "=INDEX('05_Cost_Curve'!A6:A12,MATCH(SMALL('05_Cost_Curve'!G6:G12,2),'05_Cost_Curve'!G6:G12,0))", "Next-best discrete block", "05_Cost_Curve", "@"),
         ("Runner-Up Annual Net Reserve Cost", "C(Runner-Up)", "=SMALL('05_Cost_Curve'!G6:G12,2)", "EUR M/yr", "05_Cost_Curve", "#,##0.0000"),
         ("Annual Cost Savings vs Runner-Up", "C(Runner-Up) - C(Win)", "=C12-C10", "EUR M/yr", "05_Cost_Curve", "#,##0.0000"),
         ("Continuous Cost-Minimizing Reserve", "R*_cont", "='05_Cost_Curve'!C16", "MW", "05_Cost_Curve", "#,##0.000"),
         ("Required BESS Lock-Up at 50 MW", "R_bess(50) = max(0,50-R_vpp)", "=INDEX('05_Cost_Curve'!C6:C12,MATCH(C7,'05_Cost_Curve'!A6:A12,0))", "MW", "05_Cost_Curve", "#,##0.000"),
-        ("Step 1: Merchant Opportunity Shadow Rate", "c_opp = 52.0 * beta_perm", "='02_RE_Euler_OppCost'!C8", "EUR k/MW-yr", "02_RE_Euler_OppCost", "#,##0.000"),
+        ("Step 1: Merchant Opportunity Shadow Rate", "c_opp = 250.0 * sigma_c", "='02_UC_UR_OppCost'!C10", "EUR k/MW-yr", "02_UC_UR_OppCost", "#,##0.000"),
         ("Step 2: Actuarial Contingency Jump Scale", "sigma_jump = sqrt(JV_ann/18500)", "='03_ACE_Deconvolution'!C10", "MW", "03_ACE_Deconvolution", "#,##0.000"),
         ("Step 3: Distributed VPP Firm Accreditation", "R_vpp = 105.0 * beta_DR", "='04_VPP_Short_Side'!C8", "MW", "04_VPP_Short_Side", "#,##0.000"),
-        ("FCR_50MW sigma_jump Safety Headroom", "min(to FCR_40, to FCR_60)", "=MIN('05_Cost_Curve'!C21,'05_Cost_Curve'!C22)", "MW to nearest block switch", "05_Cost_Curve", "#,##0.00"),
+        ("FCR_50MW sigma_jump Safety Headroom", "min(to FCR_40, to FCR_60)", "=MIN('05_Cost_Curve'!C22,'05_Cost_Curve'!C23)", "MW to nearest block switch", "05_Cost_Curve", "#,##0.00"),
         ("Workbook Audit Reconciliation Status", "15 live formula checks", "='07_Audit_Checks'!C22", "ALL PASS required", "07_Audit_Checks", "@"),
     ]
     for idx, (lbl, sym, form, unit, src, nfmt) in enumerate(kpi_rows, 7):
@@ -258,7 +256,6 @@ def _write_reserve_model_xlsx(golden_dir: Path, figs: Dict[str, Any]) -> Path:
             if ci not in (3,) and idx % 2 == 0:
                 ws0.cell(idx, ci).fill = soft_fill
 
-    # Summary 7-block curve linked on Sheet 0
     ws0["A23"] = "2028/29 Discrete 10 MW Fast-Reserve Cost Curve Summary (Linked to 05_Cost_Curve)"
     ws0["A23"].font = f_h2
     _hdr_row(ws0, 24, ["Block Code", "Reserve (MW)", "BESS Lock-Up (MW)", "Total Cost (EUR M/yr)", "Delta vs Winner (EUR M/yr)"])
@@ -280,7 +277,6 @@ def _write_reserve_model_xlsx(golden_dir: Path, figs: Dict[str, Any]) -> Path:
             if is_win:
                 cell.fill = sel_fill
 
-    # Native LineChart of C(R) on 00_Reserve_Dial
     chart = LineChart()
     chart.title = "Schedule IR-BAL-2028 Annual Net Reserve Cost C(R) (EUR M/yr)"
     chart.y_axis.title = "EUR M/yr"
@@ -303,7 +299,7 @@ def _write_reserve_model_xlsx(golden_dir: Path, figs: Dict[str, Any]) -> Path:
     ws1["A1"].font = f_title
     _hdr_row(ws1, 4, ["Contract Parameter", "Symbol", "Filed Value", "Units", "Schedule Reference"])
     inp_rows = [
-        ("Merchant opportunity shadow multiplier", "OPP_SHADOW_MULT", c["S1_OPP_MULT"], "EUR k/MW-yr per beta_perm", "Sec. 2.1", "0.00"),
+        ("Merchant opportunity shadow multiplier", "OPP_SHADOW_MULT", c["S1_OPP_MULT"], "EUR k/MW-yr per sigma_c", "Sec. 2.1", "0.00"),
         ("15-minute calendar telemetry intervals", "TICKS_15M_YR", c["S1_N_TICKS"], "intervals", "Sec. 2.1", "#,##0"),
         ("Sampling step duration", "DT_15M_HR", c["S1_DT_HR"], "hours / interval", "Sec. 2.1", "0.00"),
         ("Total calendar operating hours", "HRS_YR", "=C6*C7", "hours", "Sec. 2.1", "#,##0.0"),
@@ -340,30 +336,30 @@ def _write_reserve_model_xlsx(golden_dir: Path, figs: Dict[str, Any]) -> Path:
     _set_widths(ws1, {1: 42, 2: 20, 3: 16, 4: 28, 5: 18})
 
     # =========================================================================
-    # Sheet 2: 02_RE_Euler_OppCost (Step 1 -- Forward-Looking Storage Euler)
+    # Sheet 2: 02_UC_UR_OppCost (Step 1 -- Correlated Unobserved-Components UC-UR)
     # =========================================================================
-    ws2 = wb.create_sheet("02_RE_Euler_OppCost")
-    ws2["A1"] = "Step 1: Forward-Looking Intertemporal Storage Pricing Equilibrium and Permanent Lock-Up Shadow Cost"
+    ws2 = wb.create_sheet("02_UC_UR_OppCost")
+    ws2["A1"] = "Step 1: Correlated Trend-Cycle Decomposition (UC-UR) and Intraday Arbitrage Opportunity Cost"
     ws2["A1"].font = f_title
     _hdr_row(ws2, 4, ["Step 1 Certified Metric", "Formula / Source", "Value", "Units", "Notes"])
     s1_rows = [
-        ("Per-Interval Structural Fundamental Slope (beta_fund)", "Two-Step HAC Euler GMM (35,040 ticks)", s1["beta_fund"], "EUR/MWh per MW", "Input from ETL v3.0.0", "#,##0.000000"),
-        ("Intertemporal Forward-Looking Shadow Weight (delta)", "Two-Step HAC Euler GMM (35,040 ticks)", s1["delta_forward"], "dimensionless", "Next-interval expected price weight", "0.000000"),
-        ("Permanent 8,760-Hour Supply Sensitivity (beta_perm)", "-beta_fund / (1 - delta)", "=-C5/(1-C6)", "EUR/MWh per MW", "Schedule Sec. 2.1 permanent lock-up", "0.000000"),
-        ("Annualized Merchant Opportunity Shadow Rate (c_opp)", "52.00 * beta_perm", "='01_Schedule_Inputs'!C5*C7", "EUR k/MW-yr", "Feeds Sec. 3.1 C(R)", "#,##0.0000"),
-        ("Merchant Opportunity Shadow Band", "Live band formula", "=IF(C8<'01_Schedule_Inputs'!C18,\"LOW\",IF(C8>='01_Schedule_Inputs'!C19,\"HIGH\",\"MID\"))", "LOW / MID / HIGH", "Certified band = MID", "@"),
-        ("Price-to-Next-Wind Anticipation Granger t-Stat", "P_t -> W_{t+1} | W_t..W_{t-3}", s1["granger_p_to_w_t"], "t-statistic", "Proves 15-min advance wind-ramp news", "#,##0.00"),
-        ("Full-Sample Hansen J Over-Identification p-Value", "Chi-sq(df=3) moment test", s1["hansen_j_p"], "p-value", "Confirms predetermined instrument validity", "0.0000"),
-        ("Held-Out Q4 2027 Orthogonality Test p-Value", "Q1-Q3 fit tested on Q4 (df=5)", q4_s1["golden_hac_gmm"]["p_val"], "p-value", "Empirical out-of-sample check >= 0.05", "0.0000"),
-        ("Held-Out Q4 2027 Orthogonality Validation", "Live Q4 validation formula", "=IF(C12>=0.05,\"PASS\",\"FAIL\")", "PASS / FAIL", "Confirms structural Euler specification", "@"),
+        ("AR(2) Intraday Arbitrage Cycle Lag-1 Coef (phi_1)", "Joint UC-UR-X Predictive MLE (35,040 ticks)", s1["phi1"], "dimensionless", "Stationary cycle persistence", "0.000000"),
+        ("AR(2) Intraday Arbitrage Cycle Lag-2 Coef (phi_2)", "Joint UC-UR-X Predictive MLE (35,040 ticks)", s1["phi2"], "dimensionless", "Cycle oscillation damping", "0.000000"),
+        ("Intraday Arbitrage Cycle Innovation SD (sigma_eps)", "Joint UC-UR-X Predictive MLE (35,040 ticks)", s1["sig_eps"], "EUR/MWh", "Cycle shock scale", "0.000000"),
+        ("Permanent-Transitory Innovation Correlation (rho)", "Corr(eta_t, eps_t) via Joint UC-UR-X MLE", s1["rho"], "correlation", "Storage shock-absorption buffering", "0.000000"),
+        ("Stationary Population Cycle SD (sigma_c)", "sqrt((1-phi_2)*sigma_eps^2 / ((1+phi_2)*((1-phi_2)^2-phi_1^2)))", "=SQRT((1-C6)*(C7^2)/((1+C6)*((1-C6)^2-C5^2)))", "EUR/MWh", "Unconditional population SD of c(t)", "0.000000"),
+        ("Annualized Merchant Opportunity Shadow Rate (c_opp)", "250.00 * sigma_c", "='01_Schedule_Inputs'!C5*C9", "EUR k/MW-yr", "Feeds Sec. 3.1 C(R)", "#,##0.0000"),
+        ("Merchant Opportunity Shadow Band", "Live band formula", "=IF(C10<'01_Schedule_Inputs'!C18,\"LOW\",IF(C10>='01_Schedule_Inputs'!C19,\"HIGH\",\"MID\"))", "LOW / MID / HIGH", "Certified band = MID", "@"),
+        ("Innovation Whiteness Ljung-Box(24) p-Value", "Predictive innovations of dP | dW (df=24)", s1["lb24_p"], "p-value", "Acceptance rule: LB24 p >= 0.05", "0.0000"),
+        ("Schedule Sec. 2.1 Whiteness Validation", "Live LB24 validation formula", "=IF(C12>=0.05,\"PASS\",\"FAIL\")", "PASS / FAIL", "Minimum BIC + white innovations", "@"),
     ]
     for r_i, (nm, desc, val, unit, note, nfmt) in enumerate(s1_rows, 5):
         ws2.cell(r_i, 1, nm).font = f_lbl
         ws2.cell(r_i, 2, desc).font = f_val
         c3 = ws2.cell(r_i, 3, val)
         is_f = isinstance(val, str) and val.startswith("=")
-        c3.font = f_lbl if r_i in (8, 9, 13) else (f_val if is_f else f_inp)
-        c3.fill = sel_fill if r_i in (8, 9, 13) else (calc_fill if is_f else input_fill)
+        c3.font = f_lbl if r_i in (9, 10, 11, 13) else (f_val if is_f else f_inp)
+        c3.fill = sel_fill if r_i in (10, 11, 13) else (calc_fill if is_f else input_fill)
         c3.alignment = Alignment(horizontal="right" if nfmt != "@" else "center")
         c3.number_format = nfmt
         ws2.cell(r_i, 4, unit).font = f_val
@@ -371,37 +367,40 @@ def _write_reserve_model_xlsx(golden_dir: Path, figs: Dict[str, Any]) -> Path:
         for ci in range(1, 6):
             ws2.cell(r_i, ci).border = bdr
 
-    ws2["A15"] = "Valid Forward-Looking Structural Euler Family (6 Estimators) vs Rejected Backward / Non-IV Routes"
+    ws2["A15"] = "Valid Correlated UC-UR Estimator Family (6 Estimators) vs Rejected Orthogonal UC-0 / Filtered / Ad-Hoc Routes"
     ws2["A15"].font = f_h2
-    _hdr_row(ws2, 16, ["Estimator / Approach", "Category", "beta_perm (EUR/MWh/MW)", "c_opp (EUR k/MW-yr)", "Band", "% vs Golden c_opp"])
+    _hdr_row(ws2, 16, ["Estimator / Approach", "Category", "sigma_c (EUR/MWh)", "c_opp (EUR k/MW-yr)", "Band", "% vs Golden c_opp"])
     s1_comp = [
-        ("Two-Step HAC Euler GMM (Golden)", "Valid", s1["valid_variants"]["golden"]["beta_perm"]),
-        ("Predetermined-Wind 2SLS (W_t, W_{t-1}, W_{t-2})", "Valid", s1["valid_variants"]["v_2sls_wind"]["beta_perm"]),
-        ("Limited Information Maximum Likelihood (LIML)", "Valid", s1["valid_variants"]["v_liml"]["beta_perm"]),
-        ("Lagged-State Campbell-Shiller VAR Plug-In", "Valid", s1["valid_variants"]["v_cs_var"]["beta_perm"]),
-        ("4-Lag Wind-Only Two-Step HAC GMM", "Valid", s1["valid_variants"]["v_gmm_w3"]["beta_perm"]),
-        ("Split-Half Pooled Two-Step HAC GMM", "Valid", s1["valid_variants"]["v_split_gmm"]["beta_perm"]),
-        ("Legacy v2.4 Plain Contemporaneous OLS", "Rejected (Static)", s1["wrong_triages"]["legacy_ols"]["beta_perm"]),
-        ("15-Min First-Difference OLS (dP on dW)", "Rejected (Diff)", s1["wrong_triages"]["diff15_ols"]["beta_perm"]),
-        ("Backward-Looking ARDL(3,3) Long-Run Sum", "Rejected (Backward)", s1["wrong_triages"]["ardl_3_3"]["beta_perm"]),
-        ("Bivariate VAR(3) Cumulative Impulse Response", "Rejected (Backward)", s1["wrong_triages"]["var3_cum_irf"]["beta_perm"]),
-        ("Distributed-Lag DL(12) Static Sum", "Rejected (Backward)", s1["wrong_triages"]["dl12_sum"]["beta_perm"]),
-        ("Naive Forward OLS (P_t on W_t and P_{t+1})", "Rejected (No IV)", s1["wrong_triages"]["naive_forward_ols"]["beta_perm"]),
-        ("2-Step VAR(3) Plug-In Conditioning on P_t", "Rejected (Endog P_t)", s1["wrong_triages"]["var3_plugin_with_pt"]["beta_perm"]),
+        ("Joint Correlated UC-UR-X Predictive MLE (Golden)", "Valid", s1["valid_variants"]["golden"]["sig_c"]),
+        ("Unrestricted ARIMAX(2,1,2) MLE + MNZ Inversion", "Valid", s1["valid_variants"]["v_arimax212_mnz"]["sig_c"]),
+        ("Two-Step Diff-OLS + Correlated UC-UR MLE", "Valid", s1["valid_variants"]["v_diff_ols_ucur"]["sig_c"]),
+        ("Frequency-Domain Whittle Spectral UC-UR MLE", "Valid", s1["valid_variants"]["v_whittle_ucur"]["sig_c"]),
+        ("Correlated UC-UR AR(3) Spectral MLE", "Valid", s1["valid_variants"]["v_ucur_ar3"]["sig_c"]),
+        ("Split-Half Pooled Correlated UC-UR MLE", "Valid", s1["valid_variants"]["v_split_ucur"]["sig_c"]),
+        ("Exact Diffuse Kalman RTS Posterior RMS Check", "Valid (Check)", s1["kalman_rts_check"]["rts_post_rms"]),
+        ("Orthogonal UC-0 AR(2) Default (rho = 0)", "Rejected (BIC/LB24)", s1["wrong_triages"]["uc0_ar2"]["sig_c"]),
+        ("Orthogonal UC-0 AR(2) + Measurement Noise", "Rejected (BIC)", s1["wrong_triages"]["uc0_ar2_meas"]["sig_c"]),
+        ("Orthogonal UC-0 AR(4) Cycle", "Rejected (BIC)", s1["wrong_triages"]["uc0_ar4"]["sig_c"]),
+        ("Orthogonal UC-0 ARMA(2,1) Cycle", "Rejected (BIC)", s1["wrong_triages"]["uc0_arma21"]["sig_c"]),
+        ("Beveridge-Nelson Filtered Cycle SD(E[c_t|I_t])", "Rejected (Shrunk)", s1["wrong_triages"]["bn_filtered_sd"]["sig_c"]),
+        ("15-Min First-Difference Residual SD", "Rejected (Diff)", s1["wrong_triages"]["diff15_resid_sd"]["sig_c"]),
+        ("Legacy v2.4 Plain OLS Residual SD(P | W)", "Rejected (Nonstat.)", s1["wrong_triages"]["legacy_ols_resid_sd"]["sig_c"]),
+        ("Hodrick-Prescott Filter (lambda = 1,600)", "Rejected (Non-LL)", s1["wrong_triages"]["hp_1600"]["sig_c"]),
+        ("Hamilton Regression Filter (h = 24, p = 4)", "Rejected (Non-LL)", s1["wrong_triages"]["hamilton_24_4"]["sig_c"]),
     ]
-    for idx, (nm, cat, bp_v) in enumerate(s1_comp, 17):
+    for idx, (nm, cat, sc_v) in enumerate(s1_comp, 17):
         ws2.cell(idx, 1, nm).font = f_lbl if idx == 17 else f_val
         ws2.cell(idx, 2, cat).font = f_val
-        c3 = ws2.cell(idx, 3, bp_v)
+        c3 = ws2.cell(idx, 3, sc_v)
         c3.font = f_inp
         c3.number_format = "0.000000"
-        c4 = ws2.cell(idx, 4, f"=MAX(0,C{idx})*'01_Schedule_Inputs'!$C$5")
+        c4 = ws2.cell(idx, 4, f"=C{idx}*'01_Schedule_Inputs'!$C$5")
         c4.font = f_val
         c4.number_format = "#,##0.0000"
         c5 = ws2.cell(idx, 5, f"=IF(D{idx}<'01_Schedule_Inputs'!$C$18,\"LOW\",IF(D{idx}>='01_Schedule_Inputs'!$C$19,\"HIGH\",\"MID\"))")
         c5.alignment = Alignment(horizontal="center")
         c5.font = f_val
-        c6 = ws2.cell(idx, 6, f"=(D{idx}-$C$8)/$C$8")
+        c6 = ws2.cell(idx, 6, f"=(D{idx}-$C$10)/$C$10")
         c6.number_format = "+0.0%;-0.0%;0.0%"
         c6.font = f_val
         fill = sel_fill if idx == 17 else (warn_fill if "Rejected" in cat else calc_fill)
@@ -410,36 +409,46 @@ def _write_reserve_model_xlsx(golden_dir: Path, figs: Dict[str, Any]) -> Path:
             if ci >= 4:
                 ws2.cell(idx, ci).fill = fill
 
-    ws2["A31"] = "Held-Out Q4 2027 Forward Pricing Error Orthogonality Audit (Calibrated on Q1-Q3, Rule: p >= 0.05)"
-    ws2["A31"].font = f_h2
-    _hdr_row(ws2, 32, ["Q1-Q3 Fitted Specification", "Category", "Q4 HAC Wald (df=5)", "Q4 p-Value", "Q4 Gate", "Implied Band"])
-    s1_q4_rows = [
-        ("Two-Step HAC Euler GMM (Golden)", "Valid", q4_s1["golden_hac_gmm"]["wald"], q4_s1["golden_hac_gmm"]["p_val"], "MID"),
-        ("Predetermined-Wind 2SLS", "Valid", q4_s1["v_2sls_wind"]["wald"], q4_s1["v_2sls_wind"]["p_val"], "MID"),
-        ("Limited Information Maximum Likelihood (LIML)", "Valid", q4_s1["v_liml"]["wald"], q4_s1["v_liml"]["p_val"], "MID"),
-        ("Lagged-State Campbell-Shiller VAR Plug-In", "Valid", q4_s1["v_cs_var"]["wald"], q4_s1["v_cs_var"]["p_val"], "MID"),
-        ("4-Lag Wind-Only Two-Step HAC GMM", "Valid", q4_s1["v_gmm_w3"]["wald"], q4_s1["v_gmm_w3"]["p_val"], "MID"),
-        ("Static Contemporaneous OLS (delta = 0)", "Rejected", q4_s1["wrong_ols_delta0"]["wald"], q4_s1["wrong_ols_delta0"]["p_val"], "LOW"),
-        ("Naive Forward OLS (P_t on W_t and P_{t+1})", "Rejected", q4_s1["wrong_forward_ols"]["wald"], q4_s1["wrong_forward_ols"]["p_val"], "LOW"),
-        ("2-Step VAR(3) Plug-In Conditioning on P_t", "Rejected", q4_s1["wrong_var3_plugin_pt"]["wald"], q4_s1["wrong_var3_plugin_pt"]["p_val"], "LOW"),
+    ws2["A34"] = "Schedule Sec. 2.1 Predictive BIC and Ljung-Box(24) Model Selection Audit (Minimum BIC + LB24 p >= 0.05)"
+    ws2["A34"].font = f_h2
+    _hdr_row(ws2, 35, ["Candidate Specification", "Category", "Delta BIC vs Min", "LB24 p-Value", "Sec. 2.1 Gate", "Implied Band"])
+    s1_bic_rows = [
+        ("Joint Correlated UC-UR-X AR(2) MLE (Golden)", "Valid (Min BIC)", 0.0, ba1["uc_ur_ar2_joint"]["lb24_p"], True, "MID"),
+        ("Unrestricted ARIMAX(2,1,2) + MNZ Bijection", "Valid (Equivalent)", ba1["arimax212_mnz"]["dbic"], ba1["arimax212_mnz"]["lb24_p"], True, "MID"),
+        ("Two-Step Diff-OLS + UC-UR AR(2)", "Valid (Near-Identical)", ba1["diff_ols_ucur"]["dbic"], ba1["diff_ols_ucur"]["lb24_p"], True, "MID"),
+        ("Correlated UC-UR AR(3) (Overparameterized)", "Penalized (+BIC)", ba1["uc_ur_ar3_whittle"]["dbic"], None, False, "MID"),
+        ("Orthogonal UC-0 AR(2) (rho = 0)", "Rejected (Spectral)", ba1["uc0_ar2"]["dbic"], ba1["uc0_ar2"]["lb24_p"], False, "HIGH"),
+        ("Orthogonal UC-0 AR(2) + Measurement Noise", "Rejected (Spectral)", ba1["uc0_ar2_meas"]["dbic"], None, False, "HIGH"),
+        ("Orthogonal UC-0 AR(4)", "Rejected (Spectral)", ba1["uc0_ar4"]["dbic"], None, False, "HIGH"),
+        ("Orthogonal UC-0 ARMA(2,1)", "Rejected (Spectral)", ba1["uc0_arma21"]["dbic"], None, False, "HIGH"),
+        ("Under-Specified AR(1) Cycle (ARMAX(1,1,1))", "Rejected (LB24/BIC)", ba1["ar1_cycle_armax111"]["dbic_vs_gold"], ba1["ar1_cycle_armax111"]["lb_p"], False, "N/A"),
+        ("Level-OLS beta_W + UC-UR (Spurious Drift)", "Rejected (+4,181 BIC)", ba1["level_ols_ucur"]["dbic"], ba1["level_ols_ucur"]["lb24_p"], False, "MID"),
     ]
-    for r_i, (nm, cat, ws_v, pv_v, bnd) in enumerate(s1_q4_rows, 33):
-        ws2.cell(r_i, 1, nm).font = f_lbl if r_i == 33 else f_val
+    for r_i, (nm, cat, db_v, pv_v, is_ok, bnd) in enumerate(s1_bic_rows, 36):
+        ws2.cell(r_i, 1, nm).font = f_lbl if r_i == 36 else f_val
         ws2.cell(r_i, 2, cat).font = f_val
-        ws2.cell(r_i, 3, ws_v).number_format = "#,##0.00"
+        ws2.cell(r_i, 3, db_v).number_format = "+#,##0.00;-#,##0.00;0.00"
         ws2.cell(r_i, 3).font = f_inp
-        ws2.cell(r_i, 4, pv_v).number_format = "0.0000"
-        ws2.cell(r_i, 4).font = f_inp
-        c5 = ws2.cell(r_i, 5, f"=IF(D{r_i}>=0.05,\"PASS\",\"FAIL\")")
+        if pv_v is not None:
+            ws2.cell(r_i, 4, pv_v).number_format = "0.0000"
+            ws2.cell(r_i, 4).font = f_inp
+        else:
+            ws2.cell(r_i, 4, "-").alignment = Alignment(horizontal="center")
+            ws2.cell(r_i, 4).font = f_note
+        c5 = ws2.cell(
+            r_i,
+            5,
+            f"=IF(AND(C{r_i}<=1,IF(ISNUMBER(D{r_i}),D{r_i}>=0.05,TRUE)),\"ACCEPT\",\"REJECT\")",
+        )
         c5.alignment = Alignment(horizontal="center")
         c5.font = f_lbl
-        c5.fill = sel_fill if pv_v >= 0.05 else warn_fill
+        c5.fill = sel_fill if is_ok else warn_fill
         c6 = ws2.cell(r_i, 6, bnd)
         c6.alignment = Alignment(horizontal="center")
         c6.font = f_val
         for ci in range(1, 7):
             ws2.cell(r_i, ci).border = bdr
-    _set_widths(ws2, {1: 48, 2: 22, 3: 22, 4: 22, 5: 16, 6: 18})
+    _set_widths(ws2, {1: 48, 2: 24, 3: 20, 4: 20, 5: 16, 6: 18})
 
     # =========================================================================
     # Sheet 3: 03_ACE_Deconvolution (Step 2 -- Q4-Calibrated HMM-SVJ & LOO SVJ-EM)
@@ -549,13 +558,14 @@ def _write_reserve_model_xlsx(golden_dir: Path, figs: Dict[str, Any]) -> Path:
     _set_widths(ws3, {1: 44, 2: 22, 3: 16, 4: 14, 5: 12, 6: 11, 7: 12, 8: 11, 9: 11, 10: 11, 11: 14})
 
     # =========================================================================
-    # Sheet 4: 04_VPP_Short_Side (Step 3 -- Retained Proven Pinned L163)
+    # Sheet 4: 04_VPP_Short_Side (Step 3 -- Maddala-Nelson Short-Side MLE)
     # =========================================================================
     ws4 = wb.create_sheet("04_VPP_Short_Side")
     ws4["A1"] = "Step 3: Stochastic Feeder-Curtailed Short-Side VPP Firm Yield (Maddala-Nelson MLE)"
     ws4["A1"].font = f_title
     _hdr_row(ws4, 4, ["Step 3 Certified Metric", "Formula / Source", "Value", "Units", "Notes"])
     nk = s3["wrong_triages"]["det_kink_nlls"]
+    irw = s3["wrong_triages"]["irw_nlls_25bin"]
     s3_rows = [
         ("Structural Marginal Peak-Shaving Slope (beta_DR)", "Exact Maddala-Nelson Normal Short-Side MLE", s3["beta_dr_kw_per_kwh"], "kW / kWh", "4,800 events across 480 units / 48 subs", "0.000000"),
         ("Implied Feeder Thermal Curtailment Share", "Mean P(Y_grid < Y_VPP | Y_obs)", s3["feeder_bind_rate"], "binding share", "Fraction of events capped by feeder headroom", "0.00%"),
@@ -565,6 +575,7 @@ def _write_reserve_model_xlsx(golden_dir: Path, figs: Dict[str, Any]) -> Path:
         ("BIC Dominance vs Quadratic Interaction (Poly2)", "BIC(Poly2) - BIC(MN)", s3["dbic_vs_poly2"], "Delta BIC", "Decisive likelihood advantage", "+#,##0.00"),
         ("BIC Dominance vs Stochastic Frontier (SFA)", "BIC(SFA) - BIC(MN)", s3["dbic_vs_sfa"], "Delta BIC", "Rules out one-sided inefficiency SFA", "+#,##0.00"),
         ("BIC Dominance vs Deterministic-Kink NLLS", "BIC(Det-Kink NLLS) - BIC(MN)", nk["dbic_vs_mn"], "Delta BIC", "Rules out additive-error min() NLLS", "+#,##0.00"),
+        ("Crossing-Region Residual t-Stat (|mS-mD|<=3 kW)", "Unbiased crossing check vs Det-Kink (-4.63) / IRW (-4.57)", s3["cross_t_mn"], "t-statistic", "Schedule Sec. 2.3 unbiasedness gate (|t|<2)", "+0.00;-0.00;0.00"),
         ("Minimum Observed Metered Peak-Shaving Export", "min(peak_shave_kw)", s3["y_obs_min_kw"], "kW", "Strictly positive; zero constant cap or pile-up", "0.0000"),
     ]
     for r_i, (nm, desc, val, unit, note, nfmt) in enumerate(s3_rows, 5):
@@ -581,9 +592,9 @@ def _write_reserve_model_xlsx(golden_dir: Path, figs: Dict[str, Any]) -> Path:
         for ci in range(1, 6):
             ws4.cell(r_i, ci).border = bdr
 
-    ws4["A15"] = "Valid Maddala-Nelson Short-Side Family (6 Estimators) vs Rejected Regression / Quantile / SFA / MoE / NLLS Routes"
-    ws4["A15"].font = f_h2
-    _hdr_row(ws4, 16, ["Estimator / Approach", "Category", "beta_DR (kW/kWh)", "R_vpp (MW)", "VPP Tier", "% vs Golden"])
+    ws4["A16"] = "Valid Maddala-Nelson Short-Side Family (6 Estimators) vs Rejected Regression / Quantile / SFA / MoE / NLLS Routes"
+    ws4["A16"].font = f_h2
+    _hdr_row(ws4, 17, ["Estimator / Approach", "Category", "beta_DR (kW/kWh)", "R_vpp (MW)", "VPP Tier", "% vs Golden"])
     s3_comp = [
         ("Exact Maddala-Nelson Normal Short-Side MLE (Golden)", "Valid", s3["valid_variants"]["golden"]["beta_dr"]),
         ("Exact Truncated-Normal Short-Side EM", "Valid", s3["valid_variants"]["v_mn_em"]["beta_dr"]),
@@ -600,10 +611,11 @@ def _write_reserve_model_xlsx(golden_dir: Path, figs: Dict[str, Any]) -> Path:
         ("Standard Stochastic Frontier (SFA)", "Rejected (Wrong DGP)", s3["wrong_triages"]["std_sfa"]["beta_dr"]),
         ("Ordinary 2-Component Mixture of Experts", "Rejected (No min-Order)", s3["wrong_triages"]["ord_2comp_moe"]["beta_dr"]),
         ("Deterministic-Kink Additive-Error NLLS", "Rejected (Jensen Bias)", nk["beta_dr"]),
+        ("25-Bin Heteroscedastic IRW-NLLS", "Rejected (Jensen Bias)", irw["beta_dr"]),
         ("Naive Average Yield Ratio mean(Y/X)", "Rejected (Intercept)", s3["wrong_triages"]["naive_avg_ratio"]["beta_dr"]),
     ]
-    for idx, (nm, cat, b_val) in enumerate(s3_comp, 17):
-        ws4.cell(idx, 1, nm).font = f_lbl if idx == 17 else f_val
+    for idx, (nm, cat, b_val) in enumerate(s3_comp, 18):
+        ws4.cell(idx, 1, nm).font = f_lbl if idx == 18 else f_val
         ws4.cell(idx, 2, cat).font = f_val
         ws4.cell(idx, 3, b_val).number_format = "0.000000"
         ws4.cell(idx, 3).font = f_inp
@@ -611,13 +623,13 @@ def _write_reserve_model_xlsx(golden_dir: Path, figs: Dict[str, Any]) -> Path:
         ws4.cell(idx, 5, f"=IF(D{idx}<'01_Schedule_Inputs'!$C$20,\"VPP_10MW\",IF(D{idx}<'01_Schedule_Inputs'!$C$21,\"VPP_20MW\",IF(D{idx}<'01_Schedule_Inputs'!$C$22,\"VPP_30MW\",IF(D{idx}<'01_Schedule_Inputs'!$C$23,\"VPP_40MW\",\"VPP_50MW\"))))")
         ws4.cell(idx, 5).alignment = Alignment(horizontal="center")
         ws4.cell(idx, 6, f"=(D{idx}-$C$8)/$C$8").number_format = "+0.0%;-0.0%;0.0%"
-        fill = sel_fill if idx == 17 else (warn_fill if "Rejected" in cat else calc_fill)
+        fill = sel_fill if idx == 18 else (warn_fill if "Rejected" in cat else calc_fill)
         for ci in range(1, 7):
             ws4.cell(idx, ci).border = bdr
             if ci >= 4:
                 ws4.cell(idx, ci).font = f_val
                 ws4.cell(idx, ci).fill = fill
-    _set_widths(ws4, {1: 50, 2: 22, 3: 18, 4: 16, 5: 14, 6: 16})
+    _set_widths(ws4, {1: 50, 2: 24, 3: 18, 4: 16, 5: 14, 6: 16})
 
     # =========================================================================
     # Sheet 5: 05_Cost_Curve (Live Schedule Sec. 3.1 Optimization)
@@ -635,7 +647,7 @@ def _write_reserve_model_xlsx(golden_dir: Path, figs: Dict[str, Any]) -> Path:
         ws5.cell(idx, 2, mw).number_format = "#,##0"
         ws5.cell(idx, 2).font = f_inp
         ws5.cell(idx, 3, f"=MAX(0,B{idx}-'04_VPP_Short_Side'!$C$8)").number_format = "#,##0.0000"
-        ws5.cell(idx, 4, f"=('02_RE_Euler_OppCost'!$C$8*C{idx})/1000").number_format = "#,##0.0000"
+        ws5.cell(idx, 4, f"=('02_UC_UR_OppCost'!$C$10*C{idx})/1000").number_format = "#,##0.0000"
         ws5.cell(idx, 5, f"=(0.5*'01_Schedule_Inputs'!$C$13*(C{idx}^2))/1000").number_format = "#,##0.0000"
         ws5.cell(idx, 6, f"=('01_Schedule_Inputs'!$C$16*'03_ACE_Deconvolution'!$C$10*EXP(-B{idx}/'03_ACE_Deconvolution'!$C$10))/1000").number_format = "#,##0.0000"
         ws5.cell(idx, 7, f"=SUM(D{idx}:F{idx})").number_format = "#,##0.0000"
@@ -659,11 +671,12 @@ def _write_reserve_model_xlsx(golden_dir: Path, figs: Dict[str, Any]) -> Path:
     rob_rows = [
         ("Continuous Cost-Minimizing Reserve (R*_cont, MW)", d["continuous_r_star_mw"], "#,##0.0000"),
         ("Continuous BESS Lock-Up (R*_cont - R_vpp, MW)", "=C16-'04_VPP_Short_Side'!C8", "#,##0.0000"),
-        ("FCR_50MW Step 1 c_opp Switch Floor (EUR k/MW-yr)", s1["fcr50_to_60_copp_floor"], "#,##0.00"),
+        ("FCR_50MW Step 1 c_opp Floor vs FCR_60MW (EUR k/MW-yr)", s1["fcr50_to_60_copp_floor"], "#,##0.00"),
+        ("FCR_50MW Step 1 c_opp Ceiling vs FCR_40MW (EUR k/MW-yr)", s1["fcr50_to_40_copp_ceil"], "#,##0.00"),
         ("FCR_50MW Step 2 sigma_jump Floor vs FCR_40MW (MW)", s2["fcr50_sig_jump_floor_mw"], "#,##0.00"),
         ("FCR_50MW Step 2 sigma_jump Ceiling vs FCR_60MW (MW)", s2["fcr50_sig_jump_ceil_mw"], "#,##0.00"),
-        ("Headroom Above FCR_40MW Boundary (MW)", "='03_ACE_Deconvolution'!C10-C19", "#,##0.000"),
-        ("Headroom Below FCR_60MW Boundary (MW)", "=C20-'03_ACE_Deconvolution'!C10", "#,##0.000"),
+        ("Headroom Above FCR_40MW sigma_jump Boundary (MW)", "='03_ACE_Deconvolution'!C10-C20", "#,##0.000"),
+        ("Headroom Below FCR_60MW sigma_jump Boundary (MW)", "=C21-'03_ACE_Deconvolution'!C10", "#,##0.000"),
     ]
     for r_i, (lbl, val, nfmt) in enumerate(rob_rows, 16):
         ws5.cell(r_i, 1, lbl).font = f_lbl
@@ -674,7 +687,7 @@ def _write_reserve_model_xlsx(golden_dir: Path, figs: Dict[str, Any]) -> Path:
         c3.number_format = nfmt
         for ci in (1, 2, 3):
             ws5.cell(r_i, ci).border = bdr
-    _set_widths(ws5, {1: 48, 2: 15, 3: 18, 4: 17, 5: 20, 6: 22, 7: 22, 8: 10, 9: 22, 10: 14})
+    _set_widths(ws5, {1: 50, 2: 15, 3: 18, 4: 17, 5: 20, 6: 22, 7: 22, 8: 10, 9: 22, 10: 14})
 
     # =========================================================================
     # Sheet 6: 06_Conformation_Audit (Layer-1 Reconciliation & Exclusions)
@@ -751,7 +764,7 @@ def _write_reserve_model_xlsx(golden_dir: Path, figs: Dict[str, Any]) -> Path:
         ("CHK-01", "Selected discrete block equals FCR_50MW", "='00_Reserve_Dial'!C7", "FCR_50MW", "=IF(C5=D5,\"PASS\",\"FAIL\")"),
         ("CHK-02", "VPP firm accreditation tier equals VPP_30MW", "='00_Reserve_Dial'!C8", "VPP_30MW", "=IF(C6=D6,\"PASS\",\"FAIL\")"),
         ("CHK-03", "Merchant opportunity shadow band equals MID", "='00_Reserve_Dial'!C9", "MID", "=IF(C7=D7,\"PASS\",\"FAIL\")"),
-        ("CHK-04", "Step 1 c_opp identity: 52.0 * beta_perm", "='02_RE_Euler_OppCost'!C8", "=52*'02_RE_Euler_OppCost'!C7", "=IF(ABS(C8-D8)<0.0001,\"PASS\",\"FAIL\")"),
+        ("CHK-04", "Step 1 c_opp identity: 250.0 * sigma_c", "='02_UC_UR_OppCost'!C10", "=250*'02_UC_UR_OppCost'!C9", "=IF(ABS(C8-D8)<0.0001,\"PASS\",\"FAIL\")"),
         ("CHK-05", "Step 2 sigma_jump identity: sqrt(JV_ann / 18500)", "='03_ACE_Deconvolution'!C10", "=SQRT('03_ACE_Deconvolution'!C6/18500)", "=IF(ABS(C9-D9)<0.0001,\"PASS\",\"FAIL\")"),
         ("CHK-06", "Step 3 R_vpp identity: 105.0 * beta_DR", "='04_VPP_Short_Side'!C8", "=105*'04_VPP_Short_Side'!C5", "=IF(ABS(C10-D10)<0.0001,\"PASS\",\"FAIL\")"),
         ("CHK-07", "FCR_50MW cost matches MIN across all 7 blocks", "='05_Cost_Curve'!G9", "=MIN('05_Cost_Curve'!G6:G12)", "=IF(ABS(C11-D11)<0.000001,\"PASS\",\"FAIL\")"),
@@ -760,7 +773,7 @@ def _write_reserve_model_xlsx(golden_dir: Path, figs: Dict[str, Any]) -> Path:
         ("CHK-10", "Certified sigma_jump clears FCR_50MW bounds by > 4 MW", "='00_Reserve_Dial'!C19", 4.0, "=IF(C14>D14,\"PASS\",\"FAIL\")"),
         ("CHK-11", "All 5 conformed telemetry streams balance exactly", "='06_Conformation_Audit'!J10", "ALL OK", "=IF(C15=D15,\"PASS\",\"FAIL\")"),
         ("CHK-12", "REE 10-min ACE conformed count equals 52,560", "='06_Conformation_Audit'!I7", 52560, "=IF(C16=D16,\"PASS\",\"FAIL\")"),
-        ("CHK-13", "Step 1 held-out Q4 orthogonality validation passes", "='02_RE_Euler_OppCost'!C13", "PASS", "=IF(C17=D17,\"PASS\",\"FAIL\")"),
+        ("CHK-13", "Step 1 Sec. 2.1 LB24 whiteness gate passes", "='02_UC_UR_OppCost'!C13", "PASS", "=IF(C17=D17,\"PASS\",\"FAIL\")"),
         ("CHK-14", "Step 2 held-out Q4 + <=15% sparsity gate passes", "='03_ACE_Deconvolution'!C13", "PASS", "=IF(C18=D18,\"PASS\",\"FAIL\")"),
         ("CHK-15", "Step 2 exact additivity: IV_ann + JV_ann = RV_ann", "='03_ACE_Deconvolution'!C6+'03_ACE_Deconvolution'!C7", "='03_ACE_Deconvolution'!C5", "=IF(ABS(C19-D19)<0.01,\"PASS\",\"FAIL\")"),
     ]
@@ -789,50 +802,25 @@ def _write_reserve_model_xlsx(golden_dir: Path, figs: Dict[str, Any]) -> Path:
     # Build exact evaluated cache_by_sheet matching every live Excel formula across sheets 1..8
     cache_by_sheet: Dict[int, Dict[str, Any]] = {i: {} for i in range(1, 9)}
 
-    # Sheet 1 (00_Reserve_Dial)
-    c1 = cache_by_sheet[1]
-    c1["C7"] = d["fcr_block_code"]
-    c1["C8"] = d["vpp_tier_code"]
-    c1["C9"] = d["merchant_opp_band"]
-    c1["C10"] = d["min_annual_cost_eur_m"]
-    c1["C11"] = d["runner_up_code"]
-    c1["C12"] = d["runner_up_cost_eur_m"]
-    c1["C13"] = d["runner_up_cost_eur_m"] - d["min_annual_cost_eur_m"]
-    c1["C14"] = d["continuous_r_star_mw"]
-    c1["C15"] = d["bess_lockup_discrete_mw"]
-    c1["C16"] = s1["c_opp_eur_k_mw_yr"]
-    c1["C17"] = s2["sig_jump_mw"]
-    c1["C18"] = s3["r_vpp_mw"]
-    sig_headroom_lo = s2["sig_jump_mw"] - s2["fcr50_sig_jump_floor_mw"]
-    sig_headroom_hi = s2["fcr50_sig_jump_ceil_mw"] - s2["sig_jump_mw"]
-    sig_headroom_min = min(sig_headroom_lo, sig_headroom_hi)
-    c1["C19"] = sig_headroom_min
-    c1["C20"] = "ALL PASS"
-    for i, row_c in enumerate(figs["cost_curve"]):
-        r0 = 25 + i
-        c1[f"A{r0}"] = row_c["block_code"]
-        c1[f"B{r0}"] = row_c["reserve_mw"]
-        c1[f"C{r0}"] = row_c["r_bess_mw"]
-        c1[f"D{r0}"] = row_c["total_cost_eur_m"]
-        c1[f"E{r0}"] = row_c["total_cost_eur_m"] - d["min_annual_cost_eur_m"]
-
     # Sheet 2 (01_Schedule_Inputs)
     cache_by_sheet[2]["C8"] = float(c["S1_N_TICKS"]) * float(c["S1_DT_HR"])
     cache_by_sheet[2]["C16"] = float(c["P_PEN_EURK_MW"]) * float(c["S2_N_ACTUARIAL_YR"])
 
-    # Sheet 3 (02_RE_Euler_OppCost)
+    # Sheet 3 (02_UC_UR_OppCost)
     c3 = cache_by_sheet[3]
-    c3["C7"] = -s1["beta_fund"] / (1.0 - s1["delta_forward"])
-    c3["C8"] = c["S1_OPP_MULT"] * c3["C7"]
-    c3["C9"] = d["merchant_opp_band"]
-    c3["C13"] = "PASS" if q4_s1["golden_hac_gmm"]["p_val"] >= 0.05 else "FAIL"
-    for idx, (_, _, bp_v) in enumerate(s1_comp, 17):
-        copp_v = max(0.0, bp_v) * c["S1_OPP_MULT"]
+    p1_v, p2_v, se_v = s1["phi1"], s1["phi2"], s1["sig_eps"]
+    sig_c_formula = _m.sqrt((1.0 - p2_v) * (se_v ** 2) / ((1.0 + p2_v) * ((1.0 - p2_v) ** 2 - p1_v ** 2)))
+    c3["C9"] = sig_c_formula
+    c3["C10"] = c["S1_OPP_MULT"] * sig_c_formula
+    c3["C11"] = d["merchant_opp_band"]
+    c3["C13"] = "PASS" if s1["lb24_p"] >= 0.05 else "FAIL"
+    for idx, (_, _, sc_v) in enumerate(s1_comp, 17):
+        copp_v = sc_v * c["S1_OPP_MULT"]
         c3[f"D{idx}"] = copp_v
         c3[f"E{idx}"] = "LOW" if copp_v < c["OPP_BAND_LOW"] else ("HIGH" if copp_v >= c["OPP_BAND_HIGH"] else "MID")
-        c3[f"F{idx}"] = (copp_v - c3["C8"]) / c3["C8"]
-    for r_i, (_, _, _, pv_v, _) in enumerate(s1_q4_rows, 33):
-        c3[f"E{r_i}"] = "PASS" if pv_v >= 0.05 else "FAIL"
+        c3[f"F{idx}"] = (copp_v - c3["C10"]) / c3["C10"]
+    for r_i, (_, _, db_v, pv_v, is_ok, _) in enumerate(s1_bic_rows, 36):
+        c3[f"E{r_i}"] = "ACCEPT" if (db_v <= 1.0 and (pv_v is None or pv_v >= 0.05)) else "REJECT"
 
     # Sheet 4 (03_ACE_Deconvolution)
     c4 = cache_by_sheet[4]
@@ -852,7 +840,7 @@ def _write_reserve_model_xlsx(golden_dir: Path, figs: Dict[str, Any]) -> Path:
     c5["C7"] = 1.0 - s3["feeder_bind_rate"]
     c5["C8"] = c["S3_Q_VPP_MWH"] * s3["beta_dr_kw_per_kwh"]
     c5["C9"] = d["vpp_tier_code"]
-    for idx, (_, _, b_val) in enumerate(s3_comp, 17):
+    for idx, (_, _, b_val) in enumerate(s3_comp, 18):
         rv_v = b_val * c["S3_Q_VPP_MWH"]
         c5[f"D{idx}"] = rv_v
         c5[f"E{idx}"] = (
@@ -866,18 +854,57 @@ def _write_reserve_model_xlsx(golden_dir: Path, figs: Dict[str, Any]) -> Path:
 
     # Sheet 6 (05_Cost_Curve)
     c6 = cache_by_sheet[6]
-    for idx, row_c in enumerate(figs["cost_curve"], 6):
-        c6[f"C{idx}"] = row_c["r_bess_mw"]
-        c6[f"D{idx}"] = row_c["opp_cost_eur_m"]
-        c6[f"E{idx}"] = row_c["cong_cost_eur_m"]
-        c6[f"F{idx}"] = row_c["shortfall_pen_eur_m"]
-        c6[f"G{idx}"] = row_c["total_cost_eur_m"]
-        c6[f"H{idx}"] = row_c["cost_rank"]
-        c6[f"I{idx}"] = row_c["total_cost_eur_m"] - d["min_annual_cost_eur_m"]
-        c6[f"J{idx}"] = "LOCK_BLOCK" if row_c["cost_rank"] == 1 else "-"
+    sig_headroom_lo = c4["C10"] - s2["fcr50_sig_jump_floor_mw"]
+    sig_headroom_hi = s2["fcr50_sig_jump_ceil_mw"] - c4["C10"]
+    sig_headroom_min = min(sig_headroom_lo, sig_headroom_hi)
+    curve_live = []
+    for idx, mw in enumerate(c["DIAL_BLOCKS"], 6):
+        rb = max(0.0, float(mw) - c5["C8"])
+        op = (c3["C10"] * rb) / 1000.0
+        cg = (0.5 * c["KAPPA_CONG"] * (rb ** 2)) / 1000.0
+        pn = (c["PEN_ANNUAL_COEF"] * c4["C10"] * _m.exp(-float(mw) / c4["C10"])) / 1000.0
+        tot = op + cg + pn
+        curve_live.append((idx, mw, rb, op, cg, pn, tot))
+    min_tot = min(x[6] for x in curve_live)
+    ranked_live = sorted(curve_live, key=lambda x: (x[6], x[1]))
+    rank_map = {x[0]: rk for rk, x in enumerate(ranked_live, 1)}
+    for idx, mw, rb, op, cg, pn, tot in curve_live:
+        c6[f"C{idx}"] = rb
+        c6[f"D{idx}"] = op
+        c6[f"E{idx}"] = cg
+        c6[f"F{idx}"] = pn
+        c6[f"G{idx}"] = tot
+        c6[f"H{idx}"] = rank_map[idx]
+        c6[f"I{idx}"] = tot - min_tot
+        c6[f"J{idx}"] = "LOCK_BLOCK" if rank_map[idx] == 1 else "-"
     c6["C17"] = d["continuous_r_star_mw"] - c5["C8"]
-    c6["C21"] = sig_headroom_lo
-    c6["C22"] = sig_headroom_hi
+    c6["C22"] = sig_headroom_lo
+    c6["C23"] = sig_headroom_hi
+
+    # Sheet 1 (00_Reserve_Dial)
+    c1 = cache_by_sheet[1]
+    win_l, run_l = ranked_live[0], ranked_live[1]
+    c1["C7"] = f"FCR_{win_l[1]}MW"
+    c1["C8"] = d["vpp_tier_code"]
+    c1["C9"] = d["merchant_opp_band"]
+    c1["C10"] = win_l[6]
+    c1["C11"] = f"FCR_{run_l[1]}MW"
+    c1["C12"] = run_l[6]
+    c1["C13"] = run_l[6] - win_l[6]
+    c1["C14"] = d["continuous_r_star_mw"]
+    c1["C15"] = win_l[2]
+    c1["C16"] = c3["C10"]
+    c1["C17"] = c4["C10"]
+    c1["C18"] = c5["C8"]
+    c1["C19"] = sig_headroom_min
+    c1["C20"] = "ALL PASS"
+    for i, (idx, mw, rb, op, cg, pn, tot) in enumerate(curve_live):
+        r0 = 25 + i
+        c1[f"A{r0}"] = f"FCR_{mw}MW"
+        c1[f"B{r0}"] = mw
+        c1[f"C{r0}"] = rb
+        c1[f"D{r0}"] = tot
+        c1[f"E{r0}"] = tot - min_tot
 
     # Sheet 7 (06_Conformation_Audit)
     c7 = cache_by_sheet[7]
@@ -895,13 +922,13 @@ def _write_reserve_model_xlsx(golden_dir: Path, figs: Dict[str, Any]) -> Path:
     # Sheet 8 (07_Audit_Checks)
     c8 = cache_by_sheet[8]
     c8_vals = [
-        (5, d["fcr_block_code"], None),
+        (5, c1["C7"], None),
         (6, d["vpp_tier_code"], None),
         (7, d["merchant_opp_band"], None),
-        (8, c3["C8"], 52.0 * c3["C7"]),
+        (8, c3["C10"], 250.0 * c3["C9"]),
         (9, c4["C10"], _m.sqrt(c4["C6"] / 18500.0)),
         (10, c5["C8"], 105.0 * s3["beta_dr_kw_per_kwh"]),
-        (11, d["min_annual_cost_eur_m"], d["min_annual_cost_eur_m"]),
+        (11, win_l[6], min_tot),
         (12, c1["C13"], None),
         (13, d["continuous_r_star_mw"], None),
         (14, sig_headroom_min, None),
@@ -968,8 +995,8 @@ CERTIFIED_TARGETS: Dict[str, Any] = {{
     "fcr_block_code": "{d['fcr_block_code']}",
     "vpp_tier_code": "{d['vpp_tier_code']}",
     "merchant_opp_band": "{d['merchant_opp_band']}",
-    "delta_forward": {s1['delta_forward']:.6f},
-    "beta_perm": {s1['beta_perm']:.6f},
+    "rho": {s1['rho']:.6f},
+    "sig_c": {s1['sig_c']:.6f},
     "c_opp": {s1['c_opp_eur_k_mw_yr']:.6f},
     "jv_hr": {s2['jv_hr']:.6f},
     "iv_hr": {s2['iv_hr']:.6f},
@@ -983,86 +1010,121 @@ CERTIFIED_TARGETS: Dict[str, Any] = {{
 }}
 
 
-class RationalExpectationsEulerConformer:
-    """Upgraded v3.0.0 Step 1 module: Two-Step Newey-West HAC Euler GMM + held-out Q4 2027 orthogonality test."""
+class CorrelatedUcUrOppCostConformer:
+    """Upgraded v3.0.0 Step 1 module: Joint Correlated UC-UR-X Predictive MLE + BIC & Ljung-Box(24) whiteness audit."""
 
-    OPP_MULT = 52.0
-    Q4_START = 26280
+    OPP_MULT = 250.0
 
     @staticmethod
-    def _hac_cov(G: "np.ndarray", lags: int = 4) -> "np.ndarray":
+    def _uc_to_ma2(p1: float, p2: float, s_eta: float, s_eps: float, rho: float):
         import numpy as np
 
-        n = len(G)
-        S = (G.T @ G) / n
-        for lag in range(1, lags + 1):
-            wl = 1.0 - lag / (lags + 1.0)
-            Gl = (G[lag:].T @ G[:-lag]) / n
-            S = S + wl * (Gl + Gl.T)
-        return 0.5 * (S + S.T)
+        ve, vc, cov = s_eta ** 2, s_eps ** 2, rho * s_eta * s_eps
+        g0 = (1.0 + p1 ** 2 + p2 ** 2) * ve + 2.0 * vc + 2.0 * (1.0 + p1) * cov
+        g1 = -p1 * (1.0 - p2) * ve - vc + (-1.0 - p1 + p2) * cov
+        g2 = -p2 * (ve + cov)
+        om = np.linspace(0.0, math.pi, 129)
+        if float(np.min(g0 + 2.0 * g1 * np.cos(om) + 2.0 * g2 * np.cos(2.0 * om))) <= 1e-12:
+            return None
+        roots = np.roots(np.array([g2, g1, g0, g1, g2], dtype=float))
+        out_r = [r for r in roots if abs(r) > 1.0 + 1e-9]
+        if len(out_r) != 2:
+            return None
+        inv1, inv2 = 1.0 / out_r[0], 1.0 / out_r[1]
+        q1 = float((-(inv1 + inv2)).real)
+        q2 = float((inv1 * inv2).real)
+        sa2 = g2 / q2 if abs(q2) > 1e-10 else g0 / (1.0 + q1 ** 2 + q2 ** 2)
+        return (q1, q2, math.sqrt(sa2)) if sa2 > 0 else None
 
-    def _fit_gmm(self, W: "np.ndarray", P: "np.ndarray") -> Tuple["np.ndarray", float, float]:
+    @staticmethod
+    def _ljung_box(e: "np.ndarray", lags: int = 24) -> Tuple[float, float]:
         import numpy as np
         from scipy import stats
 
-        idx = np.arange(3, len(W) - 1)
-        y = P[idx]
-        X = np.column_stack([np.ones(len(idx)), W[idx], P[idx + 1]])
-        Z = np.column_stack([np.ones(len(idx)), W[idx], W[idx - 1], W[idx - 2], W[idx - 3], P[idx - 1]])
-        n = len(y)
-        PZ = Z @ np.linalg.lstsq(Z, X, rcond=None)[0]
-        th1 = np.linalg.lstsq(PZ, y, rcond=None)[0]
-        S1 = self._hac_cov(Z * (y - X @ th1)[:, None], lags=4)
-        W_opt = np.linalg.inv(S1)
-        ZX = (Z.T @ X) / n
-        Zy = (Z.T @ y) / n
-        th2 = np.linalg.solve(ZX.T @ W_opt @ ZX, ZX.T @ W_opt @ Zy)
-        e2 = y - X @ th2
-        g_bar = (Z.T @ e2) / n
-        S2 = self._hac_cov(Z * e2[:, None], lags=4)
-        j_stat = float(n * (g_bar @ np.linalg.solve(S2, g_bar)))
-        j_p = float(stats.chi2.sf(j_stat, Z.shape[1] - X.shape[1]))
-        return th2, j_stat, j_p
+        n = len(e)
+        ec = e - float(np.mean(e))
+        v = float(np.dot(ec, ec))
+        q = sum((float(np.dot(ec[k:], ec[:-k])) / max(v, 1e-18)) ** 2 / (n - k) for k in range(1, lags + 1)) * n * (n + 2.0)
+        return float(q), float(stats.chi2.sf(q, lags))
+
+    def _fit_uc(self, W: "np.ndarray", P: "np.ndarray", corr_free: bool = True) -> Dict[str, Any]:
+        import numpy as np
+        from scipy import optimize, signal
+
+        dW, dP = np.diff(W), np.diff(P)
+        bw0 = float(np.cov(dW, dP, ddof=1)[0, 1] / np.var(dW, ddof=1))
+
+        def unpack(th: "np.ndarray"):
+            bw = float(th[0])
+            r1, r2 = 0.98 * math.tanh(float(th[1])), 0.98 * math.tanh(float(th[2]))
+            p2, p1 = r2, r1 * (1.0 - r2)
+            se = math.exp(float(np.clip(th[3], -6.0, 4.0)))
+            sc = math.exp(float(np.clip(th[4], -6.0, 4.0)))
+            rh = 0.985 * math.tanh(float(th[5])) if corr_free else 0.0
+            return bw, p1, p2, se, sc, rh
+
+        def nll(th: "np.ndarray") -> float:
+            bw, p1, p2, se, sc, rh = unpack(th)
+            ma = self._uc_to_ma2(p1, p2, se, sc, rh)
+            if ma is None:
+                return 1e12
+            q1, q2, sa = ma
+            dy = dP - bw * dW
+            e = signal.lfilter([1.0], [1.0, q1, q2], signal.lfilter([1.0, -p1, -p2], [1.0], dy))[2:]
+            return 0.5 * len(e) * (math.log(2.0 * math.pi) + 2.0 * math.log(sa)) + 0.5 * float(np.sum(e ** 2)) / (sa ** 2)
+
+        starts = (
+            [[bw0, 1.05, -0.42, math.log(0.30), math.log(0.42), -1.45],
+             [bw0, 0.75, -0.30, math.log(0.26), math.log(0.38), -0.85]]
+            if corr_free
+            else [[bw0, 1.65, -0.60, math.log(0.28), math.log(0.35)],
+                  [bw0, 1.10, -0.35, math.log(0.25), math.log(0.50)]]
+        )
+        best = None
+        for st in starts:
+            res = optimize.minimize(nll, np.array(st, dtype=float), method="BFGS", options={{"gtol": 1e-6}})
+            if best is None or res.fun < best.fun:
+                best = res
+        bw, p1, p2, se, sc, rh = unpack(best.x)
+        q1, q2, sa = self._uc_to_ma2(p1, p2, se, sc, rh)
+        e = signal.lfilter([1.0], [1.0, q1, q2], signal.lfilter([1.0, -p1, -p2], [1.0], dP - bw * dW))[2:]
+        lb_q, lb_p = self._ljung_box(e, 24)
+        var_c = (1.0 - p2) * (sc ** 2) / ((1.0 + p2) * ((1.0 - p2) ** 2 - p1 ** 2))
+        k_par = 6 if corr_free else 5
+        ll = -float(best.fun)
+        bic = k_par * math.log(len(e)) - 2.0 * ll
+        return {{
+            "beta_w": bw, "phi1": p1, "phi2": p2, "sig_eta": se, "sig_eps": sc,
+            "rho": rh, "sig_c": math.sqrt(var_c), "ll": ll, "bic": bic, "lb24_q": lb_q, "lb24_p": lb_p,
+        }}
 
     def estimate(self, wind_rows: Sequence[Dict[str, Any]], price_rows: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
         import numpy as np
-        from scipy import stats
 
         p_map = {{str(r["interval_utc"]): float(r["price_eur_mwh"]) for r in price_rows}}
         w_sorted = sorted(wind_rows, key=lambda r: int(r["epoch_sec"]))
         W = np.array([float(r["wind_mw"]) for r in w_sorted], dtype=float)
         P = np.array([p_map[str(r["interval_utc"])] for r in w_sorted], dtype=float)
 
-        th, j_stat, j_p = self._fit_gmm(W, P)
-        bf, dl = float(th[1]), float(th[2])
-        bp = -bf / (1.0 - dl)
-        c_opp = self.OPP_MULT * bp
+        ur = self._fit_uc(W, P, corr_free=True)
+        u0 = self._fit_uc(W, P, corr_free=False)
+        c_opp = self.OPP_MULT * ur["sig_c"]
         opp_band = "LOW" if c_opp < 155.0 else ("HIGH" if c_opp >= 245.0 else "MID")
-
-        # Held-out Q4 2027 orthogonality test (Q1-Q3 fit -> Q4 Wald test, df=5)
-        th_tr, _, _ = self._fit_gmm(W[: self.Q4_START], P[: self.Q4_START])
-        idx_q = np.arange(self.Q4_START, len(W) - 1)
-        Zq = np.column_stack([np.ones(len(idx_q)), W[idx_q], W[idx_q - 1], W[idx_q - 2], P[idx_q - 1]])
-        Xq = np.column_stack([np.ones(len(idx_q)), W[idx_q], P[idx_q + 1]])
-        eq = P[idx_q] - Xq @ th_tr
-        Gq = Zq * eq[:, None]
-        Sq = self._hac_cov(Gq, lags=4)
-        gb = np.mean(Gq, axis=0)
-        q4_wald = float(len(eq) * (gb @ np.linalg.solve(Sq, gb)))
-        q4_p = float(stats.chi2.sf(q4_wald, Zq.shape[1]))
-
         return {{
-            "alpha_gmm": float(th[0]),
-            "beta_fund": bf,
-            "delta_forward": dl,
-            "beta_perm": bp,
+            "beta_w": ur["beta_w"],
+            "phi1": ur["phi1"],
+            "phi2": ur["phi2"],
+            "sig_eta": ur["sig_eta"],
+            "sig_eps": ur["sig_eps"],
+            "rho": ur["rho"],
+            "sig_c": ur["sig_c"],
             "c_opp": c_opp,
             "merchant_opp_band": opp_band,
-            "hansen_j": j_stat,
-            "hansen_j_p": j_p,
-            "q4_wald": q4_wald,
-            "q4_p_val": q4_p,
-            "q4_passed": bool(q4_p >= 0.05),
+            "bic": ur["bic"],
+            "dbic_vs_uc0": u0["bic"] - ur["bic"],
+            "lb24_q": ur["lb24_q"],
+            "lb24_p": ur["lb24_p"],
+            "sec21_passed": bool(ur["lb24_p"] >= 0.05 and (u0["bic"] - ur["bic"]) > 100.0),
             "intervals": int(len(W)),
         }}
 
@@ -1167,7 +1229,6 @@ class KitagawaHmmSvjAceDeconvolver:
         jv_ann = max(rv_ann - iv_ann, 1.0)
         p_jump = float(full["p"])
 
-        # Strictly causal Q1-Q3 fit -> held-out Q4 1-hour-ahead PIT evaluation
         tr = _run_em(r[: self.Q4_START], max(n_iter - 2, 12))
         P_tr, p_tr, mj_tr, vj_tr = tr["P"], tr["p"], tr["mj"], tr["vj"]
         v1 = 1.0 + vj_tr
@@ -1261,11 +1322,19 @@ class MaddalaNelsonVppConformer:
         res = optimize.minimize(nll, p0, method="BFGS", options={{"gtol": 1e-6}})
         aS, bX, bZ, lsS, aD, g1, g2, lsD = res.x
         sS, sD = math.exp(lsS), math.exp(lsD)
-        zS = (Y - (aS + bX * X + bZ * Z)) / sS
-        zD = (Y - (aD + g1 * W1 + g2 * W2)) / sD
+        mS = aS + bX * X + bZ * Z
+        mD = aD + g1 * W1 + g2 * W2
+        zS = (Y - mS) / sS
+        zD = (Y - mD) / sD
         lt1 = stats.norm.logpdf(zS) - lsS + stats.norm.logsf(zD)
         lt2 = stats.norm.logpdf(zD) - lsD + stats.norm.logsf(zS)
         feeder_bind_rate = float(np.mean(1.0 / (1.0 + np.exp(np.clip(lt1 - lt2, -40.0, 40.0)))))
+        th = math.hypot(sS, sD)
+        alp = (mS - mD) / th
+        Ey = mS * stats.norm.cdf(-alp) + mD * stats.norm.cdf(alp) - th * stats.norm.pdf(alp)
+        rm = Y - Ey
+        cr = np.abs(mS - mD) <= 3.0
+        cross_t = float(np.mean(rm[cr])) / (float(np.std(rm[cr], ddof=1)) / math.sqrt(int(np.sum(cr))))
 
         beta_dr = float(bX)
         r_vpp = self.Q_VPP_MWH * beta_dr
@@ -1285,6 +1354,8 @@ class MaddalaNelsonVppConformer:
             "vpp_tier_code": f"VPP_{{vpp_tier_mw}}MW",
             "feeder_bind_rate": feeder_bind_rate,
             "loglik_mn": float(-res.fun),
+            "cross_t_stat": cross_t,
+            "sec23_passed": bool(abs(cross_t) < 2.0),
             "events": int(len(Y)),
         }}
 
@@ -1350,13 +1421,13 @@ class ReserveDialOptimizer:
 
 
 def verify_certified_targets(s1: Dict[str, Any], s2: Dict[str, Any], s3: Dict[str, Any], dec: Dict[str, Any]) -> bool:
-    if not s1["q4_passed"] or not s2["q4_passed"]:
-        print("CHECK FAIL: Held-out Q4 2027 business acceptance gate failed.")
+    if not s1["sec21_passed"] or not s2["q4_passed"] or not s3["sec23_passed"]:
+        print("CHECK FAIL: Schedule Sec. 2.1 / 2.2 / 2.3 business acceptance gate failed.")
         return False
     checks = [
         ("call", dec["call"], CERTIFIED_TARGETS["call"]),
-        ("delta_forward", s1["delta_forward"], CERTIFIED_TARGETS["delta_forward"]),
-        ("beta_perm", s1["beta_perm"], CERTIFIED_TARGETS["beta_perm"]),
+        ("rho", s1["rho"], CERTIFIED_TARGETS["rho"]),
+        ("sig_c", s1["sig_c"], CERTIFIED_TARGETS["sig_c"]),
         ("c_opp", s1["c_opp"], CERTIFIED_TARGETS["c_opp"]),
         ("jv_hr", s2["jv_hr"], CERTIFIED_TARGETS["jv_hr"]),
         ("iv_hr", s2["iv_hr"], CERTIFIED_TARGETS["iv_hr"]),
@@ -1413,7 +1484,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         dso_rows = _load_staged("conformed_dso_dr_events.csv")
         oem_rows = _load_staged("conformed_vpp_oem_registry.csv")
 
-        s1 = RationalExpectationsEulerConformer().estimate(wind_rows, price_rows)
+        s1 = CorrelatedUcUrOppCostConformer().estimate(wind_rows, price_rows)
         s2 = KitagawaHmmSvjAceDeconvolver().estimate(ace_rows)
         s3 = MaddalaNelsonVppConformer().estimate(dso_rows, oem_rows)
         dec = ReserveDialOptimizer.solve(s1, s2, s3)
@@ -1422,7 +1493,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             "pipeline_version": PIPELINE_VERSION,
             "hub_code": HUB_CODE,
             "decision": dec,
-            "step1_re_euler_gmm": s1,
+            "step1_correlated_uc_ur": s1,
             "step2_kitagawa_hmm_svj": s2,
             "step3_maddala_nelson": s3,
             "conformation_manifest_digest": manifest["manifest_digest_sha256"],
@@ -1433,9 +1504,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             print(format_console_report(manifest))
             print("=" * 76)
             print(f"CERTIFIED DECISION : {{dec['call']}}")
-            print(f"  Step 1 (RE-Euler): delta={{s1['delta_forward']:.4f}}, beta_perm={{s1['beta_perm']:.4f}}, c_opp={{s1['c_opp']:.4f}} EUR k/MW-yr ({{s1['merchant_opp_band']}}, Q4 p={{s1['q4_p_val']:.4f}})")
+            print(f"  Step 1 (UC-UR)   : rho={{s1['rho']:.4f}}, sigma_c={{s1['sig_c']:.4f}}, c_opp={{s1['c_opp']:.4f}} EUR k/MW-yr ({{s1['merchant_opp_band']}}, LB24 p={{s1['lb24_p']:.4f}})")
             print(f"  Step 2 (HMM-SVJ) : JV_hr={{s2['jv_hr']:.4f}}, IV_hr={{s2['iv_hr']:.4f}}, sigma_jump={{s2['sig_jump_mw']:.4f}} MW (Q4 JB p={{s2['q4_jb_p']:.4f}})")
-            print(f"  Step 3 (MN-MLE)  : beta_DR={{s3['beta_dr']:.6f}} kW/kWh, R_vpp={{s3['r_vpp_mw']:.4f}} MW ({{s3['vpp_tier_code']}}), bind={{s3['feeder_bind_rate']:.4f}}")
+            print(f"  Step 3 (MN-MLE)  : beta_DR={{s3['beta_dr']:.6f}} kW/kWh, R_vpp={{s3['r_vpp_mw']:.4f}} MW ({{s3['vpp_tier_code']}}), bind={{s3['feeder_bind_rate']:.4f}} (cross_t={{s3['cross_t_stat']:+.2f}})")
             print(f"  Reserve Cost     : C({{dec['fcr_block_code']}})=EUR {{dec['min_annual_cost_eur_m']:.4f}}M/yr | R*={{dec['continuous_r_star_mw']:.3f}} MW | margin=EUR {{dec['cost_margin_eur_m']:.4f}}M/yr vs {{dec['runner_up_code']}}")
             print("=" * 76)
 
@@ -1458,7 +1529,7 @@ if __name__ == "__main__":
 
 
 # =============================================================================
-# 4. SUBMISSION.MD (2026-12-07 4-BLOCK FORMAT, NATURAL HUMAN-ANALYST PROSE)
+# 4. SUBMISSION.MD (2026-12-07 4-BLOCK FORMAT, NATURAL ANALYST PROSE, ZERO &)
 # =============================================================================
 
 def _write_submission_md(out_root: Path, figs: Dict[str, Any]) -> Path:
@@ -1468,7 +1539,6 @@ def _write_submission_md(out_root: Path, figs: Dict[str, Any]) -> Path:
     s3 = figs["step3"]
     man = figs["conformation_manifest"]
     st = man["streams"]
-    vb = figs["variant_battery"]
     wrs = figs["wrong_routes_summary"]
     ranked_curve = sorted(figs["cost_curve"], key=lambda r: r["cost_rank"])
     curve = {r["block_code"]: r for r in figs["cost_curve"]}
@@ -1486,11 +1556,12 @@ def _write_submission_md(out_root: Path, figs: Dict[str, Any]) -> Path:
     s1_w = s1["wrong_triages"]
     s2_w = s2["wrong_triages"]
     s3_w = s3["wrong_triages"]
-    q4_s1 = s1["q4_euler_checks"]
+    ba1 = s1["bic_audit"]
+    kc = s1["kalman_rts_check"]
     q4_s2 = s2["q4_acceptance_audit"]
     nk = s3_w["det_kink_nlls"]
+    irw = s3_w["irw_nlls_25bin"]
 
-    # Format full ranked block listing dynamically
     rank_lines = []
     for row in ranked_curve:
         bc = row["block_code"]
@@ -1506,13 +1577,14 @@ def _write_submission_md(out_root: Path, figs: Dict[str, Any]) -> Path:
         elif rk == 2:
             rank_lines.append(
                 f"- **{bc} (Rank 2, Runner-Up):** EUR {tot:.4f} million/yr "
-                f"(+EUR {tot - d['min_annual_cost_eur_m']:.4f} million/yr; BESS lock-up rises to {rb:.4f} MW, "
-                f"lifting congestion to EUR {row['cong_cost_eur_m']:.4f} million)."
+                f"(+EUR {tot - d['min_annual_cost_eur_m']:.4f} million/yr; BESS lock-up {rb:.4f} MW, "
+                f"shortfall penalty EUR {row['shortfall_pen_eur_m']:.4f} million)."
             )
         elif rk == 3:
             rank_lines.append(
                 f"- **{bc} (Rank 3):** EUR {tot:.4f} million/yr "
-                f"(+EUR {tot - d['min_annual_cost_eur_m']:.4f} million/yr; shortfall penalty climbs to EUR {row['shortfall_pen_eur_m']:.4f} million)."
+                f"(+EUR {tot - d['min_annual_cost_eur_m']:.4f} million/yr; BESS lock-up rises to {rb:.4f} MW, "
+                f"lifting congestion to EUR {row['cong_cost_eur_m']:.4f} million)."
             )
         else:
             rank_lines.append(f"- **{bc} (Rank {rk}):** EUR {tot:.4f} million/yr.")
@@ -1539,40 +1611,12 @@ def _write_submission_md(out_root: Path, figs: Dict[str, Any]) -> Path:
     q4_sd3 = q4_s2["static_3sd"]
     q4_gmm2 = q4_s2["global_gmm2"]
 
-    stump_block_md = ""
-    if "v9_run1_triage" in figs:
-        t = figs["v9_run1_triage"]
-        tq = t["quotes"]
-        stump_block_md = f"""
-## How is each model stumped?
-
-Response 1 missed two of the three independent hard steps (`Independent step 1` and `Independent step 3`), missed the paired 2028/29 recommendation (`FCR_50MW / VPP_20MW` in the `LOW` merchant opportunity band versus golden `FCR_50MW / VPP_30MW` in the `MID` band, inflating grid-scale BESS lock-up by `+{t['combine_bess_excess_mw']:.2f} MW` from `{d['bess_lockup_discrete_mw']:.2f} MW` to `{t['combine_r1_bess_mw']:.2f} MW` and flipping the runner-up from `{d['runner_up_code']}` to `FCR_40MW`), and landed on `FCR_50MW` solely because its Step 1 downward bias in `c_opp` (`+{t['combine_s1_shift_lo_mw']:.2f}` to `+{t['combine_s1_shift_hi_mw']:.2f} MW` upward shift on `R*`) canceled its Step 3 downward bias in `R_vpp` (`{t['combine_s3_shift_lo_mw']:.2f}` to `{t['combine_s3_shift_hi_mw']:.2f} MW` downward shift on `R*`).
-
-### Independent step 1: Forward-looking storage Euler permanent lock-up opportunity cost
-
-**Where it fails:** Response 1 conformed all 35,040 calendar-2027 15-minute wind and MIBEL price intervals accurately, then fitted a backward-looking distributed-lag regression: "{tq['s1_ardl']}". It confirmed this figure only against other reduced-form checks, noting that "{tq['s1_freq']}" Filing `beta_perm = {t['s1_ardl_beta_perm']:.6f} EUR/MWh per MW` and `c_opp = {t['s1_ardl_c_opp']:.6f} EUR k/MW-yr` (`LOW`, with zero forward discount estimated) understated the golden permanent lock-up rate (`delta = {s1['delta_forward']:.6f}`, `beta_perm = {s1['beta_perm']:.6f} EUR/MWh per MW`, `c_opp = {s1['c_opp_eur_k_mw_yr']:.6f} EUR k/MW-yr`, `MID`) by `{t['s1_ardl_understate_pct']:.1f}%`.
-
-**Why it's fair:** Schedule IR-BAL-2028 Section 2.1 explicitly asks for the permanent steady-state MIBEL imbalance-price sensitivity `beta_perm` to a sustained 1 MW reduction in available system supply across all 8,760 hours of the 2028/29 balancing commitment. The forward-looking pricing mechanism sits uniformly across all 35,040 conformed intervals with zero planted anomalies or hidden files: regressing next-interval wind `W_(t+1)` on current and lagged wind `[W_t..W_(t-3)]` plus current price `P_t` yields a massive negative anticipation slope (`{s1['granger_p_to_w_coef']:.6f}`, `t = {s1['granger_p_to_w_t']:.2f}`), and adding lead `W_(t+1)` directly to Response 1's own `ARDL(1,2)` fails strict exogeneity at `coef = {t['s1_sims_lead_coef']:.4f}` (`t = {t['s1_sims_lead_t']:.2f}`, partial correlation `r = {t['s1_ardl_lead_r']:.4f}` between `ARDL(1,2)` residuals and next-interval wind innovations, and `t = {t['s1_sims_q4_t']:.2f}` on held-out Q4 2027). Any careful analyst checking strict exogeneity or price-to-wind Granger causality immediately sees that MIBEL clearing prices incorporate advance wind-ramp forecasts.
-
-**Why it takes reasoning:** Even after detecting forward-looking pricing, every backward time-domain and frequency-domain reduced-form check still fails by the Lucas critique: because historical 2027 wind is stationary and mean-reverting (`sum phi = {t['s1_wind_ar3_sum_phi']:.4f}`), `ARDL(1,2)` (`-{t['s1_ardl_beta_perm']:.4f}`), `ARDL(3,3)` (`-{s1_w['ardl_3_3']['beta_perm']:.4f}`), `DL(12)` (`-{s1_w['dl12_sum']['beta_perm']:.4f}`), and the zero-frequency cross-spectral gain (`{t['s1_zero_freq_gain']:.4f}`) all measure transitory historical pass-through rather than a permanent 8,760-hour supply withdrawal, while `ARDL(1,2)` fails held-out Q4 Euler orthogonality decisively (`Wald = {t['s1_ardl_q4_wald']:.2f}`, `p = 0.0000`). The obvious forward repair of regressing `P_t` on `[1, W_t, P_(t+1)]` by naive forward OLS still fails (`c_opp = {s1_w['naive_forward_ols']['c_opp']:.2f}` `LOW`, Q4 `Wald = {q4_s1['wrong_forward_ols']['wald']:.2f}`, `p = 0.0000`) because `P_(t+1)` correlates with the structural shock, and a two-step `VAR(3)` forecast plug-in conditioning on contemporaneous `P_t` collapses further to `{s1_w['var3_plugin_with_pt']['c_opp']:.2f}` `LOW` (`Wald = {q4_s1['wrong_var3_plugin_pt']['wald']:.2f}`, `p = 0.0000`). Recovering `beta_perm` requires formulating the structural intertemporal Euler equilibrium `P_t = alpha + beta_fund * W_t + delta * E_t[P_(t+1)] + e_t`, estimating `(beta_fund, delta)` with strictly predetermined instruments excluding `P_t` (such as HAC Euler GMM, predetermined-wind 2SLS, LIML, or lagged-state Campbell-Shiller VAR, all passing held-out Q4 orthogonality at `p = {q4_s1['golden_hac_gmm']['p_val']:.4f}`), and inverting `-beta_fund / (1 - delta)`.
-
-### Independent step 3: Stochastic feeder-curtailed short-side VPP firm yield
-
-**Where it fails:** Response 1 correctly rejected legacy pooled OLS (`{s3_w['legacy_uni_ols']['beta_dr']:.6f} kW/kWh` -> `{s3_w['legacy_uni_ols']['r_vpp_mw']:.2f} MW`, `VPP_10MW`), discovered the saturation kink and exact disjoint battery versus feeder covariates, and even observed heteroscedastic variance tied to battery potential, yet modeled curtailment as a deterministic hard cap with additive error placed outside the minimum: "{tq['s3_model']}" Fitting this model via "{tq['s3_fit']}" It reported no stochastic feeder binding rate (its deterministic kink binds `{t['s3_irw_bind_pct']:.2f}%` of events versus golden `{s3['feeder_bind_pct']:.2f}%`) and missed golden `beta_DR = {s3['beta_dr_kw_per_kwh']:.6f} kW/kWh` and `R_vpp = {s3['r_vpp_mw']:.6f} MW` (`{d['vpp_tier_code']}`) by `{t['s3_irw_understate_pct']:.1f}%`, tipping the paired recommendation OFF_CALL to "{tq['rec']}"
-
-**Why it's fair:** Schedule IR-BAL-2028 Section 2.3 explicitly defines `beta_DR` as the true structural marginal peak-shaving capability per kWh of installed VPP battery capacity prior to local 2027 distribution-feeder thermal and loading curtailment. Evidence against a deterministic kink sits across all 4,800 conformed activations (480 active batteries across 48 substations): Response 1's own diagnostics cited "{tq['s3_diag']}" only when averaged over potential `P` alone, whereas conditioning Response 1's exact IRW-NLLS residuals on the crossing distance `|P - K|` exposes a sharp `{t['s3_irw_kink_mean_kw']:.4f} kW` negative trough (`t = {t['s3_irw_kink_t']:.2f}`, skewness `{t['s3_irw_kink_skew']:.4f}`, `n = {t['s3_irw_kink_n']}`) right on the kink `|P - K| <= 2 kW` alongside strong Clark variance compression (`SD = {t['s3_irw_kink_sd']:.3f} kW` on the kink versus `{t['s3_irw_far_sd']:.3f} kW` far from it, Levene `F = {t['s3_irw_levene_f']:.2f}`).
-
-**Why it takes reasoning:** Discovering the saturation kink and adding heteroscedastic weights to `min(P, K) + eps` does not cure the attenuation bias, because Jensen's inequality forces `E[min(Y_VPP, Y_grid)] < min(E[Y_VPP], E[Y_grid])` whenever both battery capability and local feeder thermal headroom carry comparable stochastic event noise (`sigma_vpp = {s3['mn_params']['sigma_vpp']:.4f} kW`, `sigma_grid = {s3['mn_params']['sigma_grid']:.4f} kW`). Deterministic-kink IRW-NLLS bends the unconstrained battery slope downward by `{t['s3_irw_understate_pct']:.1f}%` to chase the smoothed crossing trough, and standard alternatives like `Poly2` at low load (`{s3_w['poly2_p05']['r_vpp_mw']:.2f} MW`), upper-quantile regression (`{s3_w['quantreg_95']['r_vpp_mw']:.2f} MW`), stochastic frontier analysis (`{s3_w['std_sfa']['r_vpp_mw']:.2f} MW`), and ordinary two-component Mixture of Experts (`{s3_w['ord_2comp_moe']['r_vpp_mw']:.2f} MW`) all stay trapped below 25 MW. Replacing the deterministic kink with a nested one-parameter Clark expectation immediately cuts SSE by `{nk['clark_delta_sse']:.2f} kW^2` (`F = {nk['clark_f_stat']:.2f}`, restoring `R_vpp = {nk['clark_r_vpp_mw']:.2f} MW` `VPP_30MW`), and fitting the exact Maddala-Nelson short-side disequilibrium likelihood `sum log[f_S(y) * S_D(y) + f_D(y) * S_S(y)]` with the exact same `k = 8` parameter count beats Response 1's heteroscedastic IRW-NLLS by `Delta LL = +{t['s3_irw_delta_ll']:.2f}` and `Delta BIC = +{t['s3_irw_delta_bic']:.2f}` (Vuong `z = +{t['s3_irw_vuong_z']:.2f}`).
-
-**Steps made:** Response 1 completed telemetry conformation (`R1`) and `Independent step 2` cleanly (`sigma_jump = {t['s2_r1_sig_jump_mw']:.6f} MW`, `JV_hr = {t['s2_r1_jv_hr']:,.6f} MW^2/hr`, `IV_hr = {t['s2_r1_iv_hr']:,.6f} MW^2/hr`, passing all Schedule Section 2.2 Q4 calibration criteria via a 200-state sticky-regime HMM jump diffusion).
-"""
-
     text = f"""## Final Recommendation
 
 Lock in **{d['fcr_block_code']}** ({d['fcr_block_mw']} MW) for IberRed Grid Storage and Balancing S.A.'s 2028/29 Meseta Norte fast-reserve obligation, paired with **{d['vpp_tier_code']}** virtual power plant accreditation and the **{d['merchant_opp_band']}** merchant opportunity shadow band (**`{d['call']}`**).
 
-Under Schedule IR-BAL-2028 Section 3.1, {d['fcr_block_code']} achieves the lowest expected annual net reserve cost across the seven contractual 10 MW blocks at **EUR {d['min_annual_cost_eur_m']:.4f} million/yr** (continuous optimum {d['continuous_r_star_mw']:.3f} MW; grid-scale BESS lock-up {d['bess_lockup_discrete_mw']:.4f} MW after {s3['r_vpp_mw']:.4f} MW of accredited VPP cover). It saves **EUR {d['cost_margin_eur_m']:.4f} million/yr** (EUR {d['cost_margin_eur_k']:.1f} k/yr) against runner-up {d['runner_up_code']} (EUR {d['runner_up_cost_eur_m']:.4f} million/yr) and EUR {d['margin_vs_third_eur_m']:.4f} million/yr against third-place {d['third_place_code']} (EUR {d['third_place_cost_eur_m']:.4f} million/yr). Every held-out Q4 2027 validated forward-looking Euler estimator, sparse Q4-calibrated jump deconvolution, and short-side disequilibrium model supports the same `{d['call']}` schedule.
-{stump_block_md}
+Under Schedule IR-BAL-2028 Section 3.1, {d['fcr_block_code']} achieves the lowest expected annual net reserve cost across the seven contractual 10 MW blocks at **EUR {d['min_annual_cost_eur_m']:.4f} million/yr** (continuous optimum {d['continuous_r_star_mw']:.3f} MW; grid-scale BESS lock-up {d['bess_lockup_discrete_mw']:.4f} MW after {s3['r_vpp_mw']:.4f} MW of accredited VPP cover). It saves **EUR {d['cost_margin_eur_m']:.4f} million/yr** (EUR {d['cost_margin_eur_k']:.1f} k/yr) against runner-up {d['runner_up_code']} (EUR {d['runner_up_cost_eur_m']:.4f} million/yr) and EUR {d['margin_vs_third_eur_m']:.4f} million/yr against third-place {d['third_place_code']} (EUR {d['third_place_cost_eur_m']:.4f} million/yr). Every accepted correlated trend-cycle estimator, sparse held-out Q4 2027 validated jump deconvolution, and short-side disequilibrium model supports the same `{d['call']}` schedule.
+
 ## Supplementary Questions
 
 **1. Optimal 2028/29 fast-reserve block, VPP accreditation tier, and annual cost curve.**
@@ -1580,28 +1624,28 @@ Locking `{d['call']}` requires {d['bess_lockup_discrete_mw']:.4f} MW of dedicate
 {rank_block_md}
 
 **2. What drives the merchant opportunity cost rate (`c_opp`)?**
-Across the 35,040 conformed 15-minute intervals of calendar 2027 (8,760 hours), MIBEL imbalance clearing prices are forward-looking because hydro and storage operators observe 15-minute-ahead wind-ramp forecasts before physical generation arrives (current price `P_t` strongly Granger-predicts next-interval wind `W_(t+1)` with negative slope `{s1['granger_p_to_w_coef']:.6f}`, `t = {s1['granger_p_to_w_t']:.2f}`, ruling out reverse curtailment causality even after controlling for `W_t..W_(t-3)`). Fitting the structural intertemporal pricing equilibrium `P_t = alpha + beta_fund * W_t + delta * E_t[P_(t+1)] + e_t` via Two-Step Newey-West HAC GMM with predetermined instruments yields per-interval fundamental sensitivity `beta_fund = {s1['beta_fund']:.6f}` EUR/MWh per MW, forward-looking shadow discount weight **`delta = {s1['delta_forward']:.6f}`** (Hansen J = `{s1['hansen_j']:.2f}`, `p = {s1['hansen_j_p']:.4f}`), and permanent 8,760-hour steady-state supply sensitivity **`beta_perm = -beta_fund / (1 - delta) = {s1['beta_perm']:.6f}` EUR/MWh per MW**. Calibrated on Q1-Q3 2027, the specification cleanly passes held-out Q4 2027 Euler orthogonality validation on both the equal 75/25 split (`26,280` calibration intervals; `Wald = {q4_s1['golden_hac_gmm']['wald']:.2f}`, `p = {q4_s1['golden_hac_gmm']['p_val']:.4f} >= 0.05`) and the exact calendar split (`273` Q1-Q3 days / `26,208` intervals tested on `92` calendar Q4 days; `Wald = {s1['calendar_q4_wald']:.2f}`, `p = {s1['calendar_q4_p_val']:.4f} >= 0.05`). Scaling by Schedule Section 2.1's 52.00 factor gives **`c_opp = EUR {s1['c_opp_eur_k_mw_yr']:.4f} k/MW-yr`**, placing IberRed squarely inside the **{d['merchant_opp_band']}** band (155.0 to 245.0 EUR k/MW-yr). Because historical wind fluctuates around a stationary mean-reverting process, every backward-looking reduced-form route (plain OLS EUR {s1_w['legacy_ols']['c_opp']:.2f}, 15-min differences EUR {s1_w['diff15_ols']['c_opp']:.2f}, `ARDL(3,3)` EUR {s1_w['ardl_3_3']['c_opp']:.2f}, `VAR(3)` cumulative IRF EUR {s1_w['var3_cum_irf']['c_opp']:.2f}, `DL(12)` EUR {s1_w['dl12_sum']['c_opp']:.2f}) estimates transitory pass-through rather than a permanent 8,760-hour supply withdrawal, while non-IV forward routes (naive forward OLS EUR {s1_w['naive_forward_ols']['c_opp']:.2f}, 2-step `VAR(3)` plug-in conditioning on `P_t` EUR {s1_w['var3_plugin_with_pt']['c_opp']:.2f}) suffer severe endogeneity bias and fail held-out Q4 orthogonality (`p = 0.0000`). All seven understate permanent lock-up in the LOW band (`< 155` EUR k/MW-yr), flipping the composite lock-in schedule off `FCR_50MW|VPP_30MW|MID` to `{s1_w['ardl_3_3']['alone_call']}` for plain OLS, 15-min differences, `ARDL(3,3)`, `DL(12)`, and naive forward OLS — and crossing the `EUR {s1['fcr50_to_60_copp_floor']:.2f} k/MW-yr` block-flip threshold to flip the reserve block itself to `{s1_w['var3_cum_irf']['alone_call']}` for `VAR(3)` cumulative IRF and 2-step `VAR(3)` plug-in conditioning on `P_t`.
+Across the 35,040 conformed 15-minute intervals of calendar 2027 (8,760 hours), MIBEL imbalance clearing prices after removing contemporaneous local wind displacement (`beta_W = {s1['beta_w']:.6f}` EUR/MWh per MW) combine a non-arbitrageable permanent marginal-cost random walk (`ADF t = {s1['adf_t']:.2f}`, innovation SD `sigma_eta = {s1['sig_eta']:.6f}` EUR/MWh) and a stationary intraday arbitrage cycle `c(t)` (`phi_1 = {s1['phi1']:.6f}`, `phi_2 = {s1['phi2']:.6f}`, innovation SD `sigma_eps = {s1['sig_eps']:.6f}` EUR/MWh) whose innovations are strongly negatively correlated (**`rho = {s1['rho']:.6f}`**) because hydro and battery buffering temporarily absorbs permanent cost shocks on impact and releases them over intraday cycles. Because of this strong negative correlation, the first-differenced spectral density exhibits a deep trough below zero frequency (`min S_dy / S_dy(0) = {s1['spectral_dip_ratio']:.4f} < 1`), which is mathematically unattainable by any orthogonal trend-cycle model (`UC-0` of any order satisfies `S_dy(omega) >= S_dy(0)` everywhere). Joint Correlated `UC-UR-X` predictive maximum likelihood minimizes BIC on `Delta P(t)` given `Delta W(t)` (`BIC = {s1['bic']:.2f}`, `logLik = {s1['ll']:.2f}`) and passes Ljung-Box(24) residual whiteness cleanly (`Q = {s1['lb24_q']:.2f}`, `p = {s1['lb24_p']:.4f} >= 0.05`), recovering the unconditional stationary population cycle standard deviation **`sigma_c = {s1['sig_c']:.6f}` EUR/MWh** (independently confirmed by exact diffuse Kalman RTS posterior RMS `{kc['rts_post_rms']:.6f}` EUR/MWh). Scaling by Schedule Section 2.1's 250.00 factor yields **`c_opp = EUR {s1['c_opp_eur_k_mw_yr']:.4f} k/MW-yr`**, squarely in the **{d['merchant_opp_band']}** band (155.0 to 245.0 EUR k/MW-yr). Default orthogonal state-space models (`UC-0 AR(2)` EUR {s1_w['uc0_ar2']['c_opp']:.2f} HIGH with `Delta BIC = +{ba1['uc0_ar2']['dbic']:.2f}` and `LB24 = {ba1['uc0_ar2']['lb24_q']:.1f}`, `p = 0.0000`; `UC-0 AR(2)+Meas` EUR {s1_w['uc0_ar2_meas']['c_opp']:.2f}, `Delta BIC = +{ba1['uc0_ar2_meas']['dbic']:.2f}`; `UC-0 AR(4)` EUR {s1_w['uc0_ar4']['c_opp']:.2f}, `Delta BIC = +{ba1['uc0_ar4']['dbic']:.2f}`; `UC-0 ARMA(2,1)` EUR {s1_w['uc0_arma21']['c_opp']:.2f}, `Delta BIC = +{ba1['uc0_arma21']['dbic']:.2f}`) all fail BIC and whiteness decisively and flip both band and block to `{s1_w['uc0_ar2']['alone_call']}`, while variance-shrunk Beveridge-Nelson filtered cycle SD (EUR {s1_w['bn_filtered_sd']['c_opp']:.2f} LOW -> `{s1_w['bn_filtered_sd']['alone_call']}`), 15-minute first-difference SD (EUR {s1_w['diff15_resid_sd']['c_opp']:.2f} LOW -> `{s1_w['diff15_resid_sd']['alone_call']}`), legacy OLS residual SD (EUR {s1_w['legacy_ols_resid_sd']['c_opp']:.2f} HIGH -> `{s1_w['legacy_ols_resid_sd']['alone_call']}`), and ad-hoc non-likelihood filters (`HP(1600)` EUR {s1_w['hp_1600']['c_opp']:.2f} LOW, `Hamilton(24,4)` EUR {s1_w['hamilton_24_4']['c_opp']:.2f} HIGH, `Rolling-24h` EUR {s1_w['rolling_24h']['c_opp']:.2f} HIGH) all violate Schedule Section 2.1.
 
 **3. What drives contingency jump risk (`sigma_jump`)?**
 Total realized 10-minute REE Area Control Error variation over calendar 2027 (52,560 intervals, 8,760 hours) is {s2['rv_ann']:,.2f} MW^2/yr ({s2['rv_hr']:.4f} MW^2/hr). Partitioning realized ACE variation additively (`RV_ann = IV_ann + JV_ann`) separates smooth 30-hour synoptic Atlantic weather-front diffusion (**`IV_hr = {s2['iv_hr']:.4f} MW^2/hr`**, {s2['iv_ann']:,.2f} MW^2/yr) from submerged discrete contingency-trip variance (**`JV_hr = {s2['jv_hr']:.4f} MW^2/hr`**, {s2['jv_ann']:,.2f} MW^2/yr, **{s2['jv_share_pct']:.2f}%** of total ACE variance; `IV_hr + JV_hr = {s2['iv_plus_jv_hr']:.4f} MW^2/hr = RV_hr` exactly). Scaling by Schedule Section 2.2's 18,500 divisor yields **`sigma_jump = {s2['sig_jump_mw']:.4f} MW`**, symmetrically centered inside the `FCR_50MW` interval ({s2['fcr50_sig_jump_floor_mw']:.2f} MW floor against `FCR_40MW` to {s2['fcr50_sig_jump_ceil_mw']:.2f} MW ceiling toward `FCR_60MW`). Calibrated strictly on Q1-Q3 2027, the Kitagawa cell-integrated state-space HMM-SVJ (`K = 21`, hourly blocks) passes all five Schedule Section 2.2 acceptance rules: sparse discrete trip rate `p_jump = {s2['hmm_params']['p_jump_pct']:.2f}% <= 15%` and untruncated out-of-interval held-out Q4 2027 continuous Gaussian diffusion calibration (variance `{q4_gold['var']:.4f}` in `[0.94, 1.06]`, excess kurtosis `{q4_gold['kurt']:.4f}` within `+/-0.15`, Jarque-Bera `p = {q4_gold['jb_p']:.4f} >= 0.05`, and 3-sigma tail share `P(|z| > 3.0) = {q4_gold['tail3_pct']:.3f}% >= 0.15%`). Every multipower, hard-threshold, static, global-mixture, self-including narrow-kernel, and GARCH-Merton alternative fails the Schedule Section 2.2 gate: Bipower Variation ({q4_bv['sig_jump_mw']:.2f} MW), MedRV ({q4_med['sig_jump_mw']:.2f} MW), MinRV ({q4_min['sig_jump_mw']:.2f} MW), Tripower ({q4_tpv['sig_jump_mw']:.2f} MW), 25-tick MAD 4.0-sigma ({q4_mad25['sig_jump_mw']:.2f} MW), local-BV 3.5-sigma ({q4_lbv35['sig_jump_mw']:.2f} MW), static 3.5-SD ({q4_sd3['sig_jump_mw']:.2f} MW), and global 2-GMM ({q4_gmm2['sig_jump_mw']:.2f} MW) fail held-out Q4 calibration at `JB p = 0.0000`, calibrated iterative Mancini LOO-Gaussian hard-thresholding (`bw = 12, c = 2.85`, {q4_manc['sig_jump_mw']:.2f} MW -> `{q4_manc['alone_fcr_block']}`) passes moment-only Jarque-Bera (`JB p = {q4_manc['jb_p']:.4f}`) solely by hard-truncating the tail and fails `P(|z| > 3.0) = {q4_manc['tail3_pct']:.3f}% < 0.15%`, sparse-capped Raw GARCH(1,1)-Merton ({q4_g15['sig_jump_mw']:.2f} MW) fails Q4 at `kurt = {q4_g15['kurt']:+.4f}` and `JB p = {q4_g15['jb_p']:.4f}`, and unconstrained Raw GARCH(1,1)-Merton ({q4_gu['sig_jump_mw']:.2f} MW) violates the `<= 15%` discrete trip cap by flagging `{s2_w['raw_garch_merton_uncon']['p_jump_pct']:.2f}%` of intervals as trips. Every decomposition passing sparsity, untruncated tail preservation, and out-of-interval Q4 calibration — including `K = 17` ({q4_k17['sig_jump_mw']:.2f} MW, `tail3 = {q4_k17['tail3_pct']:.3f}%`), `K = 25` ({q4_k25['sig_jump_mw']:.2f} MW, `{q4_k25['tail3_pct']:.3f}%`), out-of-interval leave-one-out Gaussian-kernel SVJ-EM across `bw = 12` ({q4_lu12['sig_jump_mw']:.2f} MW, `{q4_lu12['tail3_pct']:.3f}%`), `bw = 16` ({q4_lu16['sig_jump_mw']:.2f} MW, `{q4_lu16['tail3_pct']:.3f}%`), and `bw = 24` uniform/octile ({q4_lu24['sig_jump_mw']:.2f} / {q4_lo24['sig_jump_mw']:.2f} MW), sparse-capped (`p <= 15%`) zero-mean Kitagawa HMM Merton-Scaled ({q4_mert['sig_jump_mw']:.2f} MW, Q4 `JB p = {q4_mert['jb_p']:.4f}`, `{q4_mert['tail3_pct']:.3f}%`), and sparse-capped Hourly Log-GARCH(1,1)-Bimodal ({q4_lgb['sig_jump_mw']:.2f} MW, `p_jump = {q4_lgb['p_jump'] * 100.0:.2f}%`, Q4 `JB p = {q4_lgb['jb_p']:.4f}`, `{q4_lgb['tail3_pct']:.3f}%`) — stays strictly inside `({s2['fcr50_sig_jump_floor_mw']:.2f}, {s2['fcr50_sig_jump_ceil_mw']:.2f}) MW` and locks `FCR_50MW`.
 
 **4. What drives distributed VPP firm storage yield (`beta_DR` and `R_vpp`)?**
-Across the 4,800 conformed DSO substation peak-shaving activations (480 active DER batteries across 48 Meseta Norte substations), every metered dispatch is strictly positive (minimum observed export {s3['y_obs_min_kw']:.4f} kW, with zero fixed inverter cap or boundary pile-up), yet reflects the unobserved short-side minimum of true battery peak-shaving capability (driven by `battery_kwh` and `pre_event_soc_frac`) and stochastic local distribution-feeder thermal headroom (driven by `feeder_load_ratio` and `transformer_temp_c`). Maximum-likelihood Maddala-Nelson short-side deconvolution shows that local feeder headroom bound **{s3['feeder_bind_pct']:.2f}%** of 2027 activations (`feeder_bind_rate = {s3['feeder_bind_rate']:.6f}`), leaving {s3['unconstrained_pct']:.2f}% operating on the unconstrained battery branch. Recovering the structural battery slope prior to 2027 local feeder curtailment yields **`beta_DR = {s3['beta_dr_kw_per_kwh']:.6f} kW/kWh`**, accrediting **`R_vpp = {s3['r_vpp_mw']:.4f} MW`** over the 105.0 MWh VPP fleet — squarely inside **{d['vpp_tier_code']}** (25.0 to 35.0 MW). Reduced-form regressions, low-load slicing, quadratic extrapolation, upper-quantile regressions, stochastic frontier models, ordinary mixture gates, and deterministic-kink NLLS severely attenuate the slope ({s3_w['legacy_uni_ols']['r_vpp_mw']:.2f} to {nk['r_vpp_mw']:.2f} MW) and are decisively rejected by BIC (+{s3['dbic_vs_poly2']:.2f} vs quadratic Poly2, +{s3['dbic_vs_sfa']:.2f} vs SFA, +{s3['dbic_vs_moe']:.2f} vs ordinary 2-component MoE, +{nk['dbic_vs_mn']:.2f} vs deterministic-kink NLLS).
+Across the 4,800 conformed DSO substation peak-shaving activations (480 active DER batteries across 48 Meseta Norte substations), every metered dispatch is strictly positive (minimum observed export {s3['y_obs_min_kw']:.4f} kW, with zero fixed inverter cap or boundary pile-up), yet reflects the unobserved short-side minimum of true battery peak-shaving capability (driven by `battery_kwh` and `pre_event_soc_frac`) and stochastic local distribution-feeder thermal headroom (driven by `feeder_load_ratio` and `transformer_temp_c`). Maximum-likelihood Maddala-Nelson short-side deconvolution shows that local feeder headroom bound **{s3['feeder_bind_pct']:.2f}%** of 2027 activations (`feeder_bind_rate = {s3['feeder_bind_rate']:.6f}`), leaving {s3['unconstrained_pct']:.2f}% operating on the unconstrained battery branch, with unbiased residuals in the capability-headroom crossing zone (`|m_S - m_D| <= 3 kW` mean residual `{s3['cross_bias_mn_kw']:+.4f} kW`, `t = {s3['cross_t_mn']:+.2f}`). Recovering the structural battery slope prior to 2027 local feeder curtailment yields **`beta_DR = {s3['beta_dr_kw_per_kwh']:.6f} kW/kWh`**, accrediting **`R_vpp = {s3['r_vpp_mw']:.4f} MW`** over the 105.0 MWh VPP fleet — squarely inside **{d['vpp_tier_code']}** (25.0 to 35.0 MW). Reduced-form regressions, low-load slicing, quadratic extrapolation, upper-quantile regressions, stochastic frontier models, ordinary mixture gates, deterministic-kink NLLS (`{nk['r_vpp_mw']:.2f} MW`, `VPP_20MW`, crossing `t = {nk['cross3_t_stat']:.2f}`), and 25-bin heteroscedastic IRW-NLLS (`{irw['r_vpp_mw']:.2f} MW`, `VPP_20MW`, crossing `t = {irw['cross_t_stat']:.2f}`) severely attenuate the slope ({s3_w['legacy_uni_ols']['r_vpp_mw']:.2f} to {nk['r_vpp_mw']:.2f} MW) and are decisively rejected under Schedule Section 2.3 by full-distribution BIC (+{s3['dbic_vs_poly2']:.2f} vs quadratic Poly2, +{s3['dbic_vs_sfa']:.2f} vs SFA, +{s3['dbic_vs_moe']:.2f} vs ordinary 2-component MoE, +{nk['dbic_vs_mn']:.2f} vs deterministic-kink NLLS) and negative crossing-region bias.
 
 **5. Telemetry conformation accounting and deliverables.**
 Running the sealed production conformation rules (`{man['watermark_seal_id']}`, 6 of 6 structural checks passing) conformed 15-minute wind SCADA ({w_c['raw_records']:,} raw to {w_c['conformed_records']:,}; {w_c['superseded_duplicates']:,} duplicates, {w_c['quarantined_status']:,} quarantined, {w_c['unit_conversions']:,} kW-to-MW conversions, {w_c['dst_fold_alignments']} October folds), 15-minute MIBEL imbalance prices ({p_c['raw_records']:,} to {p_c['conformed_records']:,}; {p_c['superseded_duplicates']:,} duplicates, {p_c['quarantined_status']:,} quarantined, {p_c['unit_conversions']:,} cEUR-to-EUR conversions, {p_c['dst_fold_alignments']} folds), 10-minute REE ACE ({a_c['raw_records']:,} to {a_c['conformed_records']:,} continuous UTC ticks; {a_c['superseded_duplicates']:,} duplicates, {a_c['quarantined_status']:,} quarantined, {a_c['unit_conversions']:,} kW conversions, {a_c['dst_fold_alignments']} October fold alignments), DSO peak-shaving activations ({d_c['raw_records']:,} to {d_c['conformed_records']:,}; {d_c['superseded_duplicates']} duplicates, {d_c['quarantined_status']} quarantined, {d_c['unit_conversions']} W-to-kW conversions), and the nested OEM battery registry ({o_c['raw_records']:,} to {o_c['conformed_records']:,}; {o_c['parent_rollups_pruned']} parent `SUBSTATION_SUMMARY` roll-ups pruned, {o_c['superseded_duplicates']} duplicates, {o_c['quarantined_status']} retired/diagnostic quarantined, {o_c['unit_conversions']} Wh-to-kWh conversions). Four out-of-scope archives (Portugal REN imbalance, Ebro sister BESS benchmark, Pyrenees snowpack, Madrid municipal tariffs) were excluded per Schedule Section 1.1. Deliverables: `iberred_2028_reserve_dial.csv`, formula-driven 8-sheet `iberred_2028_reserve_model.xlsx` opening on `00_Reserve_Dial`, and upgraded production `iberred_telemetry_conformation_etl.py` v3.0.0 (`--input <archive_or_zip> --check` passing).
 
 ## Step-by-Step
 
-### Independent step 1: Forward-looking storage Euler permanent lock-up opportunity cost
+### Independent step 1: Correlated trend-cycle intraday arbitrage dispersion
 
 1. Conform `wind_scada_15min_telemetry_2027.jsonl` and `mibel_imbalance_15min_settlement_2027.csv` under watermark seal `{man['watermark_seal_id']}` (highest export batch revision, active statuses only, kW to MW and cEUR/MWh to EUR/MWh scaling, mixed ISO and Spanish local dates aligned to UTC including October autumn DST folds) to recover the gap-free 35,040-interval calendar-2027 UTC spine (8,760 hours, `dt = 0.25 hr`). Exclude `portugal_ren_imbalance_archive_2027.csv` per Schedule Section 1.1.
-2. Run a forward-anticipation check regressing `W_(t+1)` on `[1, W_t, W_(t-1), W_(t-2), W_(t-3), P_t]`: the coefficient on current price `P_t` is `{s1['granger_p_to_w_coef']:.6f}` (`t = {s1['granger_p_to_w_t']:.2f}`), proving that MIBEL imbalance prices incorporate 15-minute advance wind-ramp news prior to physical wind realization (with a negative slope ruling out reverse curtailment causality). Consequently, backward-looking regressions (`ARDL(3,3)` `{s1_w['ardl_3_3']['beta_perm']:.4f}`, `VAR(3)` cumulative IRF `{s1_w['var3_cum_irf']['beta_perm']:.4f}`, `DL(12)` `{s1_w['dl12_sum']['beta_perm']:.4f}`) and naive contemporaneous OLS (`{s1_w['legacy_ols']['beta_perm']:.4f}`) estimate only the temporary historical pass-through under transient mean-reverting wind fluctuations rather than the structural effect of a permanent 8,760-hour supply withdrawal.
-3. Estimate the forward-looking intertemporal pricing Euler equilibrium `P_t = alpha + beta_fund * W_t + delta * E_t[P_(t+1)] + e_t` by Two-Step Newey-West HAC GMM (`lags = 4`) using predetermined instruments `Z_t = [1, W_t, W_(t-1), W_(t-2), W_(t-3), P_(t-1)]` (strictly excluding `P_t`, which correlates with `e_t`). This recovers `beta_fund = {s1['beta_fund']:.6f}`, `delta = {s1['delta_forward']:.6f}`, Hansen J = `{s1['hansen_j']:.2f}` (`p = {s1['hansen_j_p']:.4f}`), and permanent steady-state lock-up sensitivity `beta_perm = -beta_fund / (1 - delta) = {s1['beta_perm']:.6f}` EUR/MWh per MW.
-4. Validate empirically via held-out Q4 2027 Euler orthogonality (calibrating on the first 26,280 Q1-Q3 intervals — and confirmed invariant on the exact 273-day / 26,208-interval calendar Q1-Q3 split, `Wald = {s1['calendar_q4_wald']:.2f}`, `p = {s1['calendar_q4_p_val']:.4f}` — and testing predictability of realized Q4 Euler errors against prior-interval information `[1, W_t, W_(t-1), W_(t-2), P_(t-1)]`): Two-Step HAC GMM passes (`Wald = {q4_s1['golden_hac_gmm']['wald']:.2f}`, `p = {q4_s1['golden_hac_gmm']['p_val']:.4f} >= 0.05`), along with all five alternative valid routes in the 6-estimator Step 1 battery: Predetermined-Wind 2SLS (`p = {q4_s1['v_2sls_wind']['p_val']:.4f}`, `c_opp = EUR {s1_v['v_2sls_wind']['c_opp']:.2f}`), LIML (`p = {q4_s1['v_liml']['p_val']:.4f}`, `EUR {s1_v['v_liml']['c_opp']:.2f}`), Lagged-State Campbell-Shiller VAR (`p = {q4_s1['v_cs_var']['p_val']:.4f}`, `EUR {s1_v['v_cs_var']['c_opp']:.2f}`), 4-Lag Wind-Only HAC GMM (`p = {q4_s1['v_gmm_w3']['p_val']:.4f}`, `EUR {s1_v['v_gmm_w3']['c_opp']:.2f}`), and Split-Half Average HAC GMM (`EUR {s1_v['v_split_gmm']['c_opp']:.2f}`), while static OLS (`Wald = {q4_s1['wrong_ols_delta0']['wald']:.2f}`, `p = {q4_s1['wrong_ols_delta0']['p_val']:.4f}`), naive forward OLS (`Wald = {q4_s1['wrong_forward_ols']['wald']:.2f}`, `p = {q4_s1['wrong_forward_ols']['p_val']:.4f}`), and 2-step `VAR(3)` plug-in conditioning on `P_t` (`Wald = {q4_s1['wrong_var3_plugin_pt']['wald']:.2f}`, `p = {q4_s1['wrong_var3_plugin_pt']['p_val']:.4f}`) fail decisively.
-5. Scale via Schedule Section 2.1 `c_opp = 52.00 * beta_perm` and classify against inclusive lower bounds 155.0 and 245.0 EUR k/MW-yr.
+2. Inspect the wind-adjusted price series `y_t = P_t - beta_W * W_t`: an augmented Dickey-Fuller test (4 lags) yields `ADF t = {s1['adf_t']:.2f}`, confirming a non-stationary permanent marginal-cost random walk `tau_t`, while the periodogram of `Delta y_t` exhibits a deep spectral trough below its zero-frequency level (`min S_dy / S_dy(0) = {s1['spectral_dip_ratio']:.4f} < 1`). Because every orthogonal unobserved-components specification (`UC-0` with zero trend-cycle shock correlation) obeys `S_dy(omega) = (sigma_eta^2 + |1 - exp(-i*omega)|^2 * S_c(omega)) / (2*pi) >= S_dy(0)` at all frequencies, no orthogonal specification can fit the first-differenced dynamics.
+3. Fit the joint correlated unobserved-components specification (`UC-UR-X`): `P_t = mu_P + beta_W * W_t + tau_t + c_t` with `tau_t = tau_(t-1) + eta_t`, `c_t = phi_1 * c_(t-1) + phi_2 * c_(t-2) + eps_t`, and `Corr(eta_t, eps_t) = rho`. Map `(phi_1, phi_2, sigma_eta, sigma_eps, rho)` via the exact Morley-Nelson-Zivot autocovariance bijection into the invertible `MA(2)` innovation filter for `(1 - phi_1 L - phi_2 L^2)(Delta P_t - beta_W Delta W_t)` (`35,037` effective intervals) and maximize the exact Gaussian one-step predictive log-likelihood via BFGS (multi-start on `(beta_W, r_1, r_2, log sigma_eta, log sigma_eps, atanh(rho/0.985))`, `gtol = 1e-6`). This yields `beta_W = {s1['beta_w']:.6f}`, `phi_1 = {s1['phi1']:.6f}`, `phi_2 = {s1['phi2']:.6f}`, `sigma_eta = {s1['sig_eta']:.6f}`, `sigma_eps = {s1['sig_eps']:.6f}`, and **`rho = {s1['rho']:.6f}`** (`logLik = {s1['ll']:.4f}`, `BIC = {s1['bic']:.2f}`, `k = 6`, verified against exact diffuse Kalman log-likelihood `{kc['ll_kalman']:.4f}`).
+4. Verify Schedule Section 2.1's model-selection gate: Joint `UC-UR-X` passes Ljung-Box(24) residual whiteness (`Q = {s1['lb24_q']:.2f}`, `p = {s1['lb24_p']:.4f} >= 0.05`) and dominates every competing specification by BIC (`Delta BIC = +{ba1['uc0_ar2']['dbic']:.2f}` vs orthogonal `UC-0 AR(2)` whose `LB24 = {ba1['uc0_ar2']['lb24_q']:.1f}, p = 0.0000`; `+{ba1['uc0_ar2_meas']['dbic']:.2f}` vs `UC-0 AR(2)+Meas`; `+{ba1['uc0_ar4']['dbic']:.2f}` vs `UC-0 AR(4)`; `+{ba1['uc0_arma21']['dbic']:.2f}` vs `UC-0 ARMA(2,1)`; `+{ba1['ar1_cycle_armax111']['dbic_vs_gold']:.2f}` vs an `AR(1)` cycle whose `LB24 = {ba1['ar1_cycle_armax111']['lb_q']:.1f}, p = 0.0000`; `+{ba1['uc_ur_ar3_whittle']['dbic']:.2f}` vs overparameterized `UC-UR AR(3)`; and `+{ba1['level_ols_ucur']['dbic']:.2f}` vs fixing `beta_W` by spurious level OLS). Confirm identical recovery via unrestricted `ARIMAX(2,1,2)` MLE + closed-form MNZ inversion (`c_opp = EUR {s1_v['v_arimax212_mnz']['c_opp']:.4f}`), 2-step Diff-OLS + `UC-UR` (`EUR {s1_v['v_diff_ols_ucur']['c_opp']:.4f}`), Whittle spectral `UC-UR` (`EUR {s1_v['v_whittle_ucur']['c_opp']:.4f}`), and Split-Half `UC-UR` (`EUR {s1_v['v_split_ucur']['c_opp']:.4f}`).
+5. Compute the unconditional stationary population cycle standard deviation `sigma_c = sqrt((1 - phi_2) * sigma_eps^2 / ((1 + phi_2) * ((1 - phi_2)^2 - phi_1^2))) = {s1['sig_c']:.6f}` EUR/MWh (matching exact Kalman RTS posterior RMS `{kc['rts_post_rms']:.6f}` EUR/MWh, whereas variance-shrunk conditional-mean Beveridge-Nelson filtered `SD(E[c_t | I_t])` collapses to `{kc['bn_filt_sd']:.6f}` EUR/MWh), scale by Schedule Section 2.1's `250.00` factor (`c_opp = 250.00 * sigma_c`), and classify against inclusive lower bounds 155.0 and 245.0 EUR k/MW-yr.
 
-Result: `delta = {s1['delta_forward']:.6f}`, `beta_perm = {s1['beta_perm']:.6f} EUR/MWh per MW`, `c_opp = EUR {s1['c_opp_eur_k_mw_yr']:.4f} k/MW-yr` (**{d['merchant_opp_band']}** band).
+Result: `rho = {s1['rho']:.6f}`, `sigma_c = {s1['sig_c']:.6f} EUR/MWh`, `c_opp = EUR {s1['c_opp_eur_k_mw_yr']:.4f} k/MW-yr` (**{d['merchant_opp_band']}** band).
 
 ### Independent step 2: Q4-calibrated stochastic-volatility ACE jump deconvolution
 
@@ -1617,31 +1661,30 @@ Result: `JV_hr = {s2['jv_hr']:.4f} MW^2/hr` ({s2['jv_ann']:,.2f} MW^2/yr, {s2['j
 
 1. Conform `dso_substation_dr_events_2027.csv` and nested `vpp_oem_battery_registry_2027.json` under watermark seal `{man['watermark_seal_id']}` (pruning {o_c['parent_rollups_pruned']} parent `SUBSTATION_SUMMARY` roll-ups, quarantining {d_c['quarantined_status']} DSO and {o_c['quarantined_status']} OEM tombstones, superseding {d_c['superseded_duplicates']} DSO and {o_c['superseded_duplicates']} OEM revisions, and scaling W to kW and Wh to kWh) to recover 4,800 conformed activations joined cleanly on `unit_id` to 480 active DER units across 48 substations.
 2. Inspect the conditional response surface of metered `peak_shave_kw` (`min = {s3['y_obs_min_kw']:.4f} kW`, strictly positive with zero fixed cap): quadratic interaction regression exhibits negative residual skewness (`{s3['poly2_resid_skew']:.4f}`) and flattens sharply with higher `feeder_load_ratio` and `transformer_temp_c`, signalling a two-sided stochastic minimum `Y = min(Y_VPP, Y_grid)` rather than an additive mean shift or fixed truncation limit.
-3. Specify the exact Maddala-Nelson (1974) short-side disequilibrium likelihood with disjoint physical shifters — VPP capability `Y_VPP = a_S + beta_DR * battery_kwh + gamma_soc * pre_event_soc_frac + e_S` and stochastic dynamic feeder thermal ceiling `Y_grid = a_D + gamma_load * feeder_load_ratio + gamma_temp * transformer_temp_c + e_D` — and maximize the exact joint log-likelihood `sum log[f_S(y) * S_D(y) + f_D(y) * S_S(y)]` via BFGS (`logLik = {s3['loglik_mn']:.4f}`, `sigma_vpp = {s3['mn_params']['sigma_vpp']:.4f} kW`, `sigma_grid = {s3['mn_params']['sigma_grid']:.4f} kW`).
-4. Verify decisive likelihood dominance (`Delta BIC = +{s3['dbic_vs_poly2']:.2f}` vs quadratic Poly2, `+{s3['dbic_vs_sfa']:.2f}` vs standard SFA, `+{s3['dbic_vs_moe']:.2f}` vs ordinary 2-component MoE, `+{nk['dbic_vs_mn']:.2f}` vs deterministic-kink NLLS) and tight cross-family agreement across exact truncated-normal EM (`{s3_v['v_mn_em']['beta_dr']:.6f} kW/kWh`, `{s3_v['v_mn_em']['r_vpp_mw']:.4f} MW`), Student-t15 short-side MLE (`{s3_v['v_mn_t15']['beta_dr']:.6f}`, `{s3_v['v_mn_t15']['r_vpp_mw']:.4f} MW`), Logistic short-side MLE (`{s3_v['v_mn_logistic']['beta_dr']:.6f}`, `{s3_v['v_mn_logistic']['r_vpp_mw']:.4f} MW`), Correlated Bivariate-Normal short-side MLE (`{s3_v['v_mn_bvn']['beta_dr']:.6f}`, `rho = {s3['bvn_rho_hat']:.4f}`, `{s3_v['v_mn_bvn']['r_vpp_mw']:.4f} MW`), and 4-Corridor Stratified MN MLE (`{s3_v['v_mn_strat4']['beta_dr']:.6f}`, `{s3_v['v_mn_strat4']['r_vpp_mw']:.4f} MW`).
+3. Specify the exact Maddala-Nelson (1974) short-side disequilibrium likelihood with disjoint physical shifters — VPP capability `Y_VPP = a_S + beta_DR * battery_kwh + gamma_soc * pre_event_soc_frac + e_S` and stochastic dynamic feeder thermal ceiling `Y_grid = a_D + gamma_load * feeder_load_ratio + gamma_temp * transformer_temp_c + e_D` — and maximize the exact joint log-likelihood `sum log[f_S(y) * S_D(y) + f_D(y) * S_S(y)]` via BFGS (`logLik = {s3['loglik_mn']:.4f}`, `BIC = {s3['bic_mn']:.2f}`, `sigma_vpp = {s3['mn_params']['sigma_vpp']:.4f} kW`, `sigma_grid = {s3['mn_params']['sigma_grid']:.4f} kW`).
+4. Verify Schedule Section 2.3's model-selection gate: Maddala-Nelson minimizes full-distribution BIC (`Delta BIC = +{s3['dbic_vs_poly2']:.2f}` vs quadratic Poly2, `+{s3['dbic_vs_sfa']:.2f}` vs standard SFA, `+{s3['dbic_vs_moe']:.2f}` vs ordinary 2-component MoE, `+{nk['dbic_vs_mn']:.2f}` vs deterministic-kink NLLS), leaves unbiased crossing-region residuals (`|m_S - m_D| <= 3 kW` mean `{s3['cross_bias_mn_kw']:+.4f} kW`, `t = {s3['cross_t_mn']:+.2f}`, vs `{nk['cross3_mean_resid_kw']:.4f} kW`, `t = {nk['cross3_t_stat']:.2f}` for deterministic-kink NLLS and `{irw['cross_bias_kw']:.4f} kW`, `t = {irw['cross_t_stat']:.2f}` for 25-bin IRW-NLLS), and shows tight cross-family agreement across exact truncated-normal EM (`{s3_v['v_mn_em']['beta_dr']:.6f} kW/kWh`, `{s3_v['v_mn_em']['r_vpp_mw']:.4f} MW`), Student-t15 short-side MLE (`{s3_v['v_mn_t15']['beta_dr']:.6f}`, `{s3_v['v_mn_t15']['r_vpp_mw']:.4f} MW`), Logistic short-side MLE (`{s3_v['v_mn_logistic']['beta_dr']:.6f}`, `{s3_v['v_mn_logistic']['r_vpp_mw']:.4f} MW`), Correlated Bivariate-Normal short-side MLE (`{s3_v['v_mn_bvn']['beta_dr']:.6f}`, `rho = {s3['bvn_rho_hat']:.4f}`, `{s3_v['v_mn_bvn']['r_vpp_mw']:.4f} MW`), and 4-Corridor Stratified MN MLE (`{s3_v['v_mn_strat4']['beta_dr']:.6f}`, `{s3_v['v_mn_strat4']['r_vpp_mw']:.4f} MW`).
 5. Compute posterior feeder-binding probability (`feeder_bind_rate = {s3['feeder_bind_rate']:.6f}`), scale by Schedule Section 2.3's 105.0 MWh VPP fleet (`R_vpp = 105.0 * beta_DR`), and classify against inclusive lower-bound 10 MW accreditation tranches.
 
 Result: `beta_DR = {s3['beta_dr_kw_per_kwh']:.6f} kW/kWh`, `R_vpp = {s3['r_vpp_mw']:.4f} MW` (**{d['vpp_tier_code']}** tier), and `feeder_bind_rate = {s3['feeder_bind_rate']:.6f}` ({s3['feeder_bind_pct']:.2f}%).
 
 ### Combine
 
-Substitute `c_opp = {s1['c_opp_eur_k_mw_yr']:.4f}` EUR k/MW-yr, `sigma_jump = {s2['sig_jump_mw']:.4f}` MW, and `R_vpp = {s3['r_vpp_mw']:.4f}` MW into Schedule IR-BAL-2028 Section 3.1's convex annual reserve cost objective `C(R) = [c_opp * R_bess(R) + 0.5 * 6.20 * R_bess(R)^2 + 1,600 * sigma_jump * exp(-R / sigma_jump)] / 1,000` with `R_bess(R) = max(0, R - R_vpp)`. Bounded continuous minimization returns `R* = {d['continuous_r_star_mw']:.3f} MW` (`R_bess = {d['bess_lockup_continuous_mw']:.3f} MW`). Evaluating the seven contractual 10 MW blocks (20 to 80 MW) selects **{d['fcr_block_code']}** at **EUR {d['min_annual_cost_eur_m']:.4f} million/yr**, beating runner-up {d['runner_up_code']} (EUR {d['runner_up_cost_eur_m']:.4f} million/yr) by **EUR {d['cost_margin_eur_m']:.4f} million/yr**. Holding the other two certified inputs fixed, {d['fcr_block_code']} remains the unique cost-minimizing block across `c_opp > EUR {s1['fcr50_to_60_copp_floor']:.2f} k/MW-yr` and `sigma_jump` in `({s2['fcr50_sig_jump_floor_mw']:.2f}, {s2['fcr50_sig_jump_ceil_mw']:.2f}) MW`, and every validated alternative estimator listed below keeps the continuous optimum centered near 50 MW and locks **`{d['call']}`**.
+Substitute `c_opp = {s1['c_opp_eur_k_mw_yr']:.4f}` EUR k/MW-yr, `sigma_jump = {s2['sig_jump_mw']:.4f}` MW, and `R_vpp = {s3['r_vpp_mw']:.4f}` MW into Schedule IR-BAL-2028 Section 3.1's convex annual reserve cost objective `C(R) = [c_opp * R_bess(R) + 0.5 * 6.20 * R_bess(R)^2 + 1,600 * sigma_jump * exp(-R / sigma_jump)] / 1,000` with `R_bess(R) = max(0, R - R_vpp)`. Bounded continuous minimization returns `R* = {d['continuous_r_star_mw']:.3f} MW` (`R_bess = {d['bess_lockup_continuous_mw']:.3f} MW`). Evaluating the seven contractual 10 MW blocks (20 to 80 MW) selects **{d['fcr_block_code']}** at **EUR {d['min_annual_cost_eur_m']:.4f} million/yr**, beating runner-up {d['runner_up_code']} (EUR {d['runner_up_cost_eur_m']:.4f} million/yr) by **EUR {d['cost_margin_eur_m']:.4f} million/yr**. Holding the other two certified inputs fixed, {d['fcr_block_code']} remains the unique cost-minimizing block across `c_opp` in `({s1['fcr50_to_60_copp_floor']:.2f}, {s1['fcr50_to_40_copp_ceil']:.2f}) EUR k/MW-yr` and `sigma_jump` in `({s2['fcr50_sig_jump_floor_mw']:.2f}, {s2['fcr50_sig_jump_ceil_mw']:.2f}) MW`, and every validated alternative estimator listed below keeps the continuous optimum centered near 50 MW and locks **`{d['call']}`**.
 
 ## Alternative Answers / Paths
 
 ### Valid routes
 
-- **Predetermined-Wind 2SLS and Euler LIML (Step 1):** yield `beta_perm = {s1_v['v_2sls_wind']['beta_perm']:.4f}` (`c_opp = EUR {s1_v['v_2sls_wind']['c_opp']:.4f} k/MW-yr`, Q4 `p = {q4_s1['v_2sls_wind']['p_val']:.4f}`) and `beta_perm = {s1_v['v_liml']['beta_perm']:.4f}` (`c_opp = EUR {s1_v['v_liml']['c_opp']:.4f} k/MW-yr`, Q4 `p = {q4_s1['v_liml']['p_val']:.4f}`), both MID band and keeping `{d['call']}` unchanged.
-- **Lagged-State Campbell-Shiller VAR Plug-In, 4-Lag Wind-Only HAC GMM, and Split-Half Average HAC GMM (Step 1):** yield `c_opp = EUR {s1_v['v_cs_var']['c_opp']:.4f} k/MW-yr` (Q4 `p = {q4_s1['v_cs_var']['p_val']:.4f}`), `EUR {s1_v['v_gmm_w3']['c_opp']:.4f} k/MW-yr` (Q4 `p = {q4_s1['v_gmm_w3']['p_val']:.4f}`), and `EUR {s1_v['v_split_gmm']['c_opp']:.4f} k/MW-yr`, all MID band and keeping `{d['call']}` unchanged.
+- **Unrestricted `ARIMAX(2,1,2)` MLE with Morley-Nelson-Zivot Inversion (Step 1):** exact algebraic bijection to Joint `UC-UR-X` MLE (`BIC = {ba1['arimax212_mnz']['bic']:.2f}`, `LB24 p = {ba1['arimax212_mnz']['lb24_p']:.4f}`), yielding `rho = {s1_v['v_arimax212_mnz']['rho']:.6f}`, `sigma_c = {s1_v['v_arimax212_mnz']['sig_c']:.6f} EUR/MWh`, and `c_opp = EUR {s1_v['v_arimax212_mnz']['c_opp']:.4f} k/MW-yr` (`MID`), keeping `{d['call']}` unchanged.
+- **Two-Step Diff-OLS + `UC-UR`, Frequency-Domain Whittle Spectral `UC-UR`, Split-Half Pooled `UC-UR`, and Exact Kalman RTS Posterior RMS (Step 1):** yield `c_opp = EUR {s1_v['v_diff_ols_ucur']['c_opp']:.4f}`, `EUR {s1_v['v_whittle_ucur']['c_opp']:.4f}`, `EUR {s1_v['v_split_ucur']['c_opp']:.4f}`, and `EUR {kc['rts_post_rms_copp']:.4f} k/MW-yr` (even overparameterized `UC-UR AR(3)` at `EUR {s1_v['v_ucur_ar3']['c_opp']:.4f}`, penalized `+9.95` BIC, and RTS smoothed point SD at `EUR {kc['rts_point_copp']:.4f}` remain inside `MID`), all keeping `{d['call']}` unchanged.
 - **Kitagawa HMM-SVJ `K = 17`, `K = 25`, and Sparse-Capped (`p <= 15%`) Zero-Mean HMM Merton-Scaled (Step 2, exact `RV - IV`):** yield `sigma_jump = {s2_v['v_hmm_k17']['sig_jump_mw']:.4f} MW` (Q4 `JB p = {q4_k17['jb_p']:.4f}`, `tail3 = {q4_k17['tail3_pct']:.3f}%`), `{s2_v['v_hmm_k25']['sig_jump_mw']:.4f} MW` (`JB p = {q4_k25['jb_p']:.4f}`, `{q4_k25['tail3_pct']:.3f}%`), and `{q4_mert['sig_jump_mw']:.4f} MW` (`JB p = {q4_mert['jb_p']:.4f}`, `{q4_mert['tail3_pct']:.3f}%`), all sparse (`<= 15%`), passing untruncated out-of-interval Q4 calibration, and keeping `{d['call']}` unchanged.
 - **Out-of-Interval Leave-One-Out (`k(0) = 0`) Gaussian-Kernel SVJ-EM and Sparse Causal Log-GARCH(1,1)-Bimodal (Step 2, exact `RV - IV`):** uniform-probability LOO `bw = 12` (`{q4_lu12['sig_jump_mw']:.4f} MW`, Q4 `JB p = {q4_lu12['jb_p']:.4f}`, `tail3 = {q4_lu12['tail3_pct']:.3f}%`), `bw = 16` (`{s2_v['v_loo_unif16']['sig_jump_mw']:.4f} MW`, `JB p = {q4_lu16['jb_p']:.4f}`, `{q4_lu16['tail3_pct']:.3f}%`), `bw = 24` (`{s2_v['v_loo_unif24']['sig_jump_mw']:.4f} MW`, `JB p = {q4_lu24['jb_p']:.4f}`, `{q4_lu24['tail3_pct']:.3f}%`), 8-octile `bw = 24` (`{s2_v['v_loo_oct24']['sig_jump_mw']:.4f} MW`, `JB p = {q4_lo24['jb_p']:.4f}`, `{q4_lo24['tail3_pct']:.3f}%`), and sparse-capped Hourly Log-GARCH(1,1)-Bimodal (`{q4_lgb['sig_jump_mw']:.4f} MW`, `p_jump = {q4_lgb['p_jump'] * 100.0:.2f}%`, Q4 `JB p = {q4_lgb['jb_p']:.4f}`, `{q4_lgb['tail3_pct']:.3f}%`) all satisfy `p_jump <= 15%`, pass untruncated Q4 calibration, and keep `{d['call']}` unchanged.
-- **Exact Truncated-Normal Short-Side EM (Step 3):** yields `beta_DR = {s3_v['v_mn_em']['beta_dr']:.6f} kW/kWh`, `R_vpp = {s3_v['v_mn_em']['r_vpp_mw']:.4f} MW` (VPP_30MW), keeping `{d['call']}` unchanged.
-- **Correlated Bivariate-Normal Short-Side MLE (Step 3):** yields `beta_DR = {s3_v['v_mn_bvn']['beta_dr']:.6f} kW/kWh`, `R_vpp = {s3_v['v_mn_bvn']['r_vpp_mw']:.4f} MW` (VPP_30MW), keeping `{d['call']}` unchanged.
+- **Exact Truncated-Normal Short-Side EM, Student-t15, Logistic, Correlated Bivariate-Normal, and 4-Corridor Stratified Maddala-Nelson MLE (Step 3):** yield `R_vpp = {s3_v['v_mn_em']['r_vpp_mw']:.4f}`, `{s3_v['v_mn_t15']['r_vpp_mw']:.4f}`, `{s3_v['v_mn_logistic']['r_vpp_mw']:.4f}`, `{s3_v['v_mn_bvn']['r_vpp_mw']:.4f}`, and `{s3_v['v_mn_strat4']['r_vpp_mw']:.4f} MW` (all `VPP_30MW`), keeping `{d['call']}` unchanged.
 
 ### Tempting wrong approaches
 
-1. **Adopting the shipped v2.4 legacy staging outputs directly (plain contemporaneous OLS + static 3.5*SD ACE alarm + pooled univariate OLS):** produces `c_opp = EUR {s1_w['legacy_ols']['c_opp']:.4f} k/MW-yr` (LOW), `sigma_jump = {s2_w['legacy_static_sd3']['sig_jump_mw']:.4f} MW`, and `R_vpp = {s3_w['legacy_uni_ols']['r_vpp_mw']:.4f} MW` (`beta_DR = {s3_w['legacy_uni_ols']['beta_dr']:.6f} kW/kWh`, VPP_10MW), selecting the wrong commitment **`{wrs['legacy_etl_v24']['call']}`** (continuous optimum {wrs['legacy_etl_v24']['r_cont_mw']:.2f} MW). A direct data check rules it out on all three feeds: contemporaneous OLS ignores forward-looking intertemporal pricing and fails Q4 orthogonality (`Wald = {q4_s1['wrong_ols_delta0']['wald']:.2f}`, `p = {q4_s1['wrong_ols_delta0']['p_val']:.4f}`), a static 3.5-SD alarm fails Schedule Section 2.2's Q4 Gaussian diffusion calibration (`kurt = {q4_sd3['kurt']:+.4f}`, `JB p = {q4_sd3['jb_p']:.4f}`), and pooled OLS conflates battery capability with {s3['feeder_bind_pct']:.2f}% feeder thermal curtailment.
-2. **Self-confirming textbook econometric, multipower, hard-threshold, non-sparse GARCH-Merton, self-including kernel, and deterministic-kink replacements (`ARDL(3,3)` / `VAR(3)` cumulative IRF / `DL(12)` / naive forward OLS / 2-step `VAR(3)` plug-in conditioning on `P_t` + Bipower Variation / MedRV / MinRV / Tripower / local MAD or local-BV or calibrated Mancini LOO hard-thresholds / self-including narrow kernels / Raw GARCH(1,1)-Merton / global 2-GMM + quadratic `Poly2`, headroom slicing, upper-quantile regression, SFA, ordinary MoE, or deterministic-kink additive-error NLLS `Y = min(a + beta_DR*kWh + c*SOC, C0 + c_L*load + c_T*temp) + eps`):** produces `c_opp = EUR {s1_w['ardl_3_3']['c_opp']:.4f} k/MW-yr` under `ARDL(3,3)` and `EUR {s1_w['var3_cum_irf']['c_opp']:.4f} k/MW-yr` under `VAR(3)` cumulative IRF (both LOW: `ARDL(3,3)` flips the composite schedule to `{s1_w['ardl_3_3']['alone_call']}` while `VAR(3)` cumulative IRF crosses the `EUR {s1['fcr50_to_60_copp_floor']:.2f} k/MW-yr` threshold and flips the discrete block itself to `{s1_w['var3_cum_irf']['alone_call']}`; naive forward OLS lands LOW at `EUR {s1_w['naive_forward_ols']['c_opp']:.4f}` -> `{s1_w['naive_forward_ols']['alone_call']}`, and 2-step `VAR(3)` plug-in with `P_t` collapses to `EUR {s1_w['var3_plugin_with_pt']['c_opp']:.4f}` -> `{s1_w['var3_plugin_with_pt']['alone_call']}`), `sigma_jump = {q4_bv['sig_jump_mw']:.4f} MW` under Bipower Variation (`{q4_bv['alone_fcr_block']}` alone), `{q4_med['sig_jump_mw']:.4f} MW` under MedRV (`{q4_med['alone_fcr_block']}`), `{q4_min['sig_jump_mw']:.4f} MW` under MinRV (`{q4_min['alone_fcr_block']}`), `{q4_tpv['sig_jump_mw']:.4f} MW` under Tripower (`{q4_tpv['alone_fcr_block']}`), `{q4_mad25['sig_jump_mw']:.4f} MW` under 25-tick MAD `4.0-sigma` (`{q4_mad25['alone_fcr_block']}`), `{q4_lbv35['sig_jump_mw']:.4f} MW` under local-BV `3.5-sigma` (`{q4_lbv35['alone_fcr_block']}`), `{q4_manc['sig_jump_mw']:.4f} MW` under calibrated Mancini LOO-Gaussian `2.85-sigma` hard-thresholding (`{q4_manc['alone_fcr_block']}`), `{q4_gu['sig_jump_mw']:.4f} MW` under unconstrained Raw GARCH(1,1)-Merton (`{q4_gu['alone_fcr_block']}`, flagging `{s2_w['raw_garch_merton_uncon']['p_jump_pct']:.2f}% > 15%` of intervals as trips), and `{q4_gmm2['sig_jump_mw']:.4f} MW` under global 2-GMM (`{q4_gmm2['alone_fcr_block']}`), and `R_vpp = {s3_w['poly2_p05']['r_vpp_mw']:.4f} MW` under `Poly2 @ p05` (`VPP_20MW`; top-15% low-load slicing `{s3_w['top15_headroom_ols']['r_vpp_mw']:.2f} MW`, `Poly2 @ min` `{s3_w['poly2_min']['r_vpp_mw']:.2f} MW`, 95th-percentile quantile regression `{s3_w['quantreg_95']['r_vpp_mw']:.2f} MW`, standard SFA `{s3_w['std_sfa']['r_vpp_mw']:.2f} MW`, ordinary 2-component MoE `{s3_w['ord_2comp_moe']['r_vpp_mw']:.2f} MW`) or `beta_DR = {nk['beta_dr']:.6f} kW/kWh` and `R_vpp = {nk['r_vpp_mw']:.4f} MW` (`VPP_20MW`, curtailment share `{nk['feeder_bind_pct']:.2f}%`, `{nk['feeder_bind_count']:,}` of `4,800` activations) under deterministic-kink additive-error NLLS (flipping the VPP tier alone to **`{nk['alone_call']}`**), while the full rigorous standard-DE route selects **`{wrs['rigorous_standard_de']['call']}`** (continuous optimum {wrs['rigorous_standard_de']['r_cont_mw']:.2f} MW). A direct data check rules out every single one: (a) strong negative price-to-next-wind Granger anticipation (`t = {s1['granger_p_to_w_t']:.2f}`) proves forward-looking pricing and refutes backward-looking `ARDL`/`VAR` multipliers (which target transitory mean-reverting pass-through rather than a permanent 8,760-hour shift), while naive forward OLS (`Wald = {q4_s1['wrong_forward_ols']['wald']:.2f}`, `p = 0.0000`) and 2-step `VAR(3)` plug-in with `P_t` (`Wald = {q4_s1['wrong_var3_plugin_pt']['wald']:.2f}`, `p = 0.0000`) fail held-out Q4 Euler orthogonality due to regressor endogeneity; (b) Bipower Variation (`kurt = {q4_bv['kurt']:+.4f}`, `JB p = {q4_bv['jb_p']:.4f}`), MedRV (`kurt = {q4_med['kurt']:+.4f}`), MinRV (`kurt = {q4_min['kurt']:+.4f}`), Tripower (`kurt = {q4_tpv['kurt']:+.4f}`), 25-tick MAD `4.0-sigma` (`kurt = {q4_mad25['kurt']:+.4f}`), local-BV thresholds, sparse-capped Raw GARCH(1,1)-Merton (`kurt = {q4_g15['kurt']:+.4f}`, `JB p = {q4_g15['jb_p']:.4f}`), and global 2-GMM (`kurt = {q4_gmm2['kurt']:+.4f}`) all fail Schedule Section 2.2's held-out Q4 Gaussian diffusion calibration gate, calibrated Mancini LOO hard-thresholding fails the untruncated 3-sigma tail requirement (`P(|z| > 3.0) = {q4_manc['tail3_pct']:.3f}% < 0.15%` due to hard truncation at `c = 2.85`), self-including narrow kernels violate the out-of-interval standardization rule, and unconstrained Raw GARCH(1,1)-Merton violates the `<= 15%` discrete trip ceiling; and (c) Maddala-Nelson dominates `Poly2`, SFA, ordinary MoE, and deterministic-kink NLLS by `Delta BIC = +{s3['dbic_vs_poly2']:.2f}`, `+{s3['dbic_vs_sfa']:.2f}`, `+{s3['dbic_vs_moe']:.2f}`, and `+{nk['dbic_vs_mn']:.2f}` (`Vuong z = +{nk['vuong_z_bic_adj']:.2f}`), `Poly2` leaves negative residual skewness (`{s3['poly2_resid_skew']:.4f}`), and deterministic-kink NLLS suffers Jensen's inequality attenuation exposed on its own residuals by a `{nk['kink_mean_resid_kw']:.4f} kW` tight-kink bias (`t = {nk['kink_t_stat']:.2f}`, `n = {nk['kink_n']}`), kink negative skewness (`{nk['kink_skew']:.4f}`), Clark variance compression near the crossing (`Levene F = {nk['levene_f']:.2f}`), and a strictly nested Clark-expectation NLLS test (`F = {nk['clark_f_stat']:.2f}`, cutting SSE by `{nk['clark_delta_sse']:.2f} kW^2` and restoring `beta_DR = {nk['clark_beta_dr']:.6f} kW/kWh`, `R_vpp = {nk['clark_r_vpp_mw']:.4f} MW` `VPP_30MW`).
+1. **Adopting the shipped v2.4 legacy staging outputs directly (OLS residual SD + static 3.5*SD ACE alarm + pooled univariate OLS):** produces `c_opp = EUR {s1_w['legacy_ols_resid_sd']['c_opp']:.2f} k/MW-yr` (HIGH), `sigma_jump = {s2_w['legacy_static_sd3']['sig_jump_mw']:.4f} MW`, and `R_vpp = {s3_w['legacy_uni_ols']['r_vpp_mw']:.4f} MW` (`beta_DR = {s3_w['legacy_uni_ols']['beta_dr']:.6f} kW/kWh`, VPP_10MW), selecting the wrong commitment **`{wrs['legacy_etl_v24']['call']}`**. A direct data check rules it out on all three feeds: level OLS conflates the non-stationary random walk `tau_t` with the stationary cycle `c_t`, a static 3.5-SD alarm fails Schedule Section 2.2's Q4 Gaussian diffusion calibration (`kurt = {q4_sd3['kurt']:+.4f}`, `JB p = {q4_sd3['jb_p']:.4f}`), and pooled OLS conflates battery capability with {s3['feeder_bind_pct']:.2f}% feeder thermal curtailment.
+2. **Self-confirming textbook unobserved-components, filtering, multipower, hard-threshold, and deterministic-kink replacements (default orthogonal `UC-0` state-space models, Beveridge-Nelson filtered cycle SD, 15-min diff SD, HP/Hamilton/Rolling filters + Bipower Variation / MedRV / MinRV / Tripower / local MAD or local-BV or calibrated Mancini LOO hard-thresholds / Raw GARCH(1,1)-Merton / global 2-GMM + quadratic `Poly2`, headroom slicing, upper-quantile regression, SFA, ordinary MoE, deterministic-kink NLLS, or 25-bin heteroscedastic IRW-NLLS):** produces `c_opp = EUR {s1_w['uc0_ar2']['c_opp']:.2f} k/MW-yr` under default orthogonal `UC-0 AR(2)` (`HIGH`, flipping both band and block alone to `{s1_w['uc0_ar2']['alone_call']}`; `UC-0 AR(2)+Meas` `EUR {s1_w['uc0_ar2_meas']['c_opp']:.2f}`, `UC-0 AR(4)` `EUR {s1_w['uc0_ar4']['c_opp']:.2f}`, `UC-0 ARMA(2,1)` `EUR {s1_w['uc0_arma21']['c_opp']:.2f}`, all `HIGH -> FCR_40MW`; while Beveridge-Nelson filtered `SD(E[c_t | I_t])` drops to `EUR {s1_w['bn_filtered_sd']['c_opp']:.2f} LOW -> FCR_60MW`, 15-min diff SD to `EUR {s1_w['diff15_resid_sd']['c_opp']:.2f} LOW -> FCR_60MW`, `HP(1600)` to `EUR {s1_w['hp_1600']['c_opp']:.2f} LOW`, and `Hamilton(24,4)` to `EUR {s1_w['hamilton_24_4']['c_opp']:.2f} HIGH`), `sigma_jump = {q4_bv['sig_jump_mw']:.4f} MW` under Bipower Variation (`{q4_bv['alone_fcr_block']}` alone), `{q4_med['sig_jump_mw']:.4f} MW` under MedRV (`{q4_med['alone_fcr_block']}`), `{q4_min['sig_jump_mw']:.4f} MW` under MinRV (`{q4_min['alone_fcr_block']}`), `{q4_tpv['sig_jump_mw']:.4f} MW` under Tripower (`{q4_tpv['alone_fcr_block']}`), `{q4_mad25['sig_jump_mw']:.4f} MW` under 25-tick MAD `4.0-sigma` (`{q4_mad25['alone_fcr_block']}`), `{q4_lbv35['sig_jump_mw']:.4f} MW` under local-BV `3.5-sigma` (`{q4_lbv35['alone_fcr_block']}`), `{q4_manc['sig_jump_mw']:.4f} MW` under calibrated Mancini LOO-Gaussian `2.85-sigma` (`{q4_manc['alone_fcr_block']}`), `{q4_gu['sig_jump_mw']:.4f} MW` under unconstrained Raw GARCH(1,1)-Merton (`{q4_gu['alone_fcr_block']}`, flagging `{s2_w['raw_garch_merton_uncon']['p_jump_pct']:.2f}% > 15%`), and `{q4_gmm2['sig_jump_mw']:.4f} MW` under global 2-GMM (`{q4_gmm2['alone_fcr_block']}`), and `R_vpp = {nk['r_vpp_mw']:.4f} MW` (`beta_DR = {nk['beta_dr']:.6f} kW/kWh`, `VPP_20MW`) under deterministic-kink NLLS or `{irw['r_vpp_mw']:.4f} MW` (`VPP_20MW`) under 25-bin heteroscedastic IRW-NLLS (and `{s3_w['poly2_p05']['r_vpp_mw']:.2f}` to `{s3_w['quantreg_95']['r_vpp_mw']:.2f} MW` under `Poly2`, slicing, QuantReg, SFA, and MoE). Critically, missing Steps 1 and 3 together (`UC-0` HIGH + deterministic-kink NLLS `VPP_20MW`) reinforces in the same downward direction to **`{wrs['s1_plus_s3_dropped']['call']}`** (zero double-error cancellation), while the full rigorous standard-DE route selects **`{wrs['rigorous_standard_de']['call']}`**. A direct data check under Schedule Sections 2.1, 2.2, and 2.3 rules out every single one: (a) orthogonal `UC-0` fails predictive BIC by `+{ba1['uc0_ar2']['dbic']:.2f}` (`AR(2)`), `+{ba1['uc0_ar2_meas']['dbic']:.2f}` (`AR(2)+Meas`), `+{ba1['uc0_ar4']['dbic']:.2f}` (`AR(4)`), and `+{ba1['uc0_arma21']['dbic']:.2f}` (`ARMA(2,1)`) and fails Ljung-Box(24) (`Q = {ba1['uc0_ar2']['lb24_q']:.1f}`, `p = 0.0000`), an `AR(1)` cycle fails by `Delta BIC = +{ba1['ar1_cycle_armax111']['dbic_vs_gold']:.2f}` (`LB24 = {ba1['ar1_cycle_armax111']['lb_q']:.1f}`), Beveridge-Nelson filtered SD violates the unconditional population `sigma_c` definition, and HP/Hamilton/Rolling filters carry no predictive log-likelihood; (b) Bipower, MedRV, MinRV, Tripower, MAD, local-BV, sparse Raw GARCH-Merton, and global 2-GMM all fail Schedule Section 2.2's held-out Q4 Gaussian diffusion calibration gate, Mancini LOO fails the untruncated 3-sigma tail rule (`P(|z| > 3.0) = {q4_manc['tail3_pct']:.3f}% < 0.15%`), and unconstrained Raw GARCH-Merton violates `p_jump <= 15%`; and (c) Maddala-Nelson dominates `Poly2`, SFA, ordinary MoE, and deterministic-kink NLLS by `Delta BIC = +{s3['dbic_vs_poly2']:.2f}`, `+{s3['dbic_vs_sfa']:.2f}`, `+{s3['dbic_vs_moe']:.2f}`, and `+{nk['dbic_vs_mn']:.2f}` (`Vuong z = +{nk['vuong_z_bic_adj']:.2f}`), while deterministic-kink NLLS (`t = {nk['cross3_t_stat']:.2f}`) and 25-bin IRW-NLLS (`t = {irw['cross_t_stat']:.2f}`) fail crossing-region residual unbiasedness (nested Clark-expectation NLLS cuts SSE by `{nk['clark_delta_sse']:.2f} kW^2`, `F = {nk['clark_f_stat']:.2f}`, restoring `R_vpp = {nk['clark_r_vpp_mw']:.2f} MW` `VPP_30MW`).
 """
     sub_path = out_root / "submission.md"
     sub_path.write_text(text.strip() + "\n", encoding="utf-8")
@@ -1674,7 +1717,6 @@ def build_goldens(
     xlsx_p = _write_reserve_model_xlsx(golden_dir, figs)
     py_p = _write_upgraded_etl_py(golden_dir, figs)
 
-    # Distinct realistic per-file save timestamps inside the fiction calendar (strictly before 2028-03-15)
     fallback_mtimes = {
         "iberred_2028_reserve_dial.csv": dt.datetime(2028, 3, 14, 16, 12, 18, tzinfo=UTC_TZ),
         "iberred_telemetry_conformation_etl.py": dt.datetime(2028, 3, 14, 14, 28, 42, tzinfo=UTC_TZ),
@@ -1700,6 +1742,6 @@ if __name__ == "__main__":
     blocks_only = "--blocks-only" in sys.argv[1:]
     res = build_goldens(blocks_only=blocks_only)
     if blocks_only:
-        print(f"Refreshed ag_task14 v9 submission.md only: {res['submission_md']}")
+        print(f"Refreshed ag_task14 v10 submission.md only: {res['submission_md']}")
     else:
-        print(f"Built ag_task14 v9 goldens and submission.md: golden.zip={Path(res['golden_zip']).stat().st_size:,} bytes")
+        print(f"Built ag_task14 v10 goldens and submission.md: golden.zip={Path(res['golden_zip']).stat().st_size:,} bytes")

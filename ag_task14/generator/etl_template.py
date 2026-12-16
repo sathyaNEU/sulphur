@@ -1068,8 +1068,12 @@ class LegacyWindPriceOlsStager:
             cov_lvl = sum((a - mw_l) * (b - mp_l) for a, b in zip(ws, ps))
             var_lvl = sum((a - mw_l) ** 2 for a in ws)
             ols_slope = cov_lvl / max(var_lvl, 1e-9)
+            ols_int = mp_l - ols_slope * mw_l
+            ols_res = [b - (ols_int + ols_slope * a) for a, b in zip(ws, ps)]
+            ols_resid_sd = math.sqrt(sum(e * e for e in ols_res) / max(n_lvl - 1, 1))
         else:
             ols_slope = 0.0
+            ols_resid_sd = 0.0
 
         n_d = len(dws)
         if n_d > 1:
@@ -1078,8 +1082,11 @@ class LegacyWindPriceOlsStager:
             cov_d = sum((a - mw_d) * (b - mp_d) for a, b in zip(dws, dps))
             var_d = sum((a - mw_d) ** 2 for a in dws)
             diff15_slope = cov_d / max(var_d, 1e-9)
+            diff15_res = [(b - mp_d) - diff15_slope * (a - mw_d) for a, b in zip(dws, dps)]
+            diff15_resid_sd = math.sqrt(sum(e * e for e in diff15_res) / max(n_d - 1, 1))
         else:
             diff15_slope = 0.0
+            diff15_resid_sd = 0.0
 
         out_path = ctx.output_dir / "legacy_15min_aligned_wind_price.csv"
         cols = ["interval_utc", "wind_mw", "price_eur_mwh", "d_wind_mw", "d_price_eur_mwh"]
@@ -1093,7 +1100,9 @@ class LegacyWindPriceOlsStager:
             "method": "contemporaneous_ols_and_15min_diff",
             "aligned_intervals": len(aligned),
             "ols_price_slope_eur_per_mw": round(ols_slope, 6),
+            "ols_resid_sd_eur_mwh": round(ols_resid_sd, 6),
             "diff15_slope_eur_per_mw": round(diff15_slope, 6),
+            "diff15_resid_sd_eur_mwh": round(diff15_resid_sd, 6),
             "preview_file": out_path.name,
         }
         ctx.legacy_summaries["wind_price_ols_v24"] = summary

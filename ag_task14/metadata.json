@@ -1,6 +1,6 @@
 {
   "task_id": "ag_task14",
-  "version": "v9",
+  "version": "v10",
   "entity": "IberRed Grid Storage and Balancing S.A.",
   "hub_code": "ES_MESETA_NORTE",
   "bidding_zone": "ES_MIBEL",
@@ -18,9 +18,10 @@
     "madrid_municipal_grid_tariff_2028.xlsx"
   ],
   "stated_inputs": [
-    "52.0",
-    "52.00",
-    "52",
+    "250.0",
+    "250.00",
+    "250",
+    "24",
     "0.25",
     "35040",
     "35,040",
@@ -103,7 +104,7 @@
       "source": "IberRed Grid Storage and Balancing S.A. Commercial Risk Desk",
       "pull_date": "2028-03-11",
       "license": "Internal Commercial Record",
-      "bytes": 60858
+      "bytes": 61879
     },
     {
       "name": "iberred_reserve_schedule_2028.xlsx",
@@ -119,7 +120,7 @@
       "source": "IberRed Grid Storage and Balancing S.A. Telemetry Architecture",
       "pull_date": "2028-03-10",
       "license": "Internal Engineering Script",
-      "bytes": 80798
+      "bytes": 81381
     },
     {
       "name": "wind_scada_15min_telemetry_2027.jsonl",
@@ -127,7 +128,7 @@
       "source": "Meseta Norte Wind SCADA Gateway (ES_MESETA_NORTE)",
       "pull_date": "2028-02-14",
       "license": "Internal Operational Archive",
-      "bytes": 11894509
+      "bytes": 11894424
     },
     {
       "name": "mibel_imbalance_15min_settlement_2027.csv",
@@ -135,7 +136,7 @@
       "source": "MIBEL / REE ES_MIBEL 15-Min Imbalance Settlement Feed",
       "pull_date": "2028-02-15",
       "license": "Market Participant Licensed Data",
-      "bytes": 3500408
+      "bytes": 3492547
     },
     {
       "name": "ree_ace_10min_telemetry_2027.csv",

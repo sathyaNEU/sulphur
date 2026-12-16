@@ -1,6 +1,6 @@
 {
   "task_id": "ag_task14",
-  "version": "v9",
+  "version": "v10",
   "seed": 149028,
   "entity": "IberRed Grid Storage and Balancing S.A.",
   "hub_code": "ES_MESETA_NORTE",
@@ -13,9 +13,9 @@
     "oem_conformed": 480
   },
   "R2_step1_bundle": {
-    "S1_Forward_Discount": 0.79832,
-    "S1_Permanent_Slope": 3.761281,
-    "S1_Opp_Cost_Rate": 195.586604
+    "S1_Trend_Cycle_Corr": -0.91734,
+    "S1_Pop_Cycle_SD": 0.776607,
+    "S1_Opp_Cost_Rate": 194.15182
   },
   "R3_step2_bundle": {
     "S2_Jump_Var_Hr": 1865.664142,
@@ -23,9 +23,9 @@
     "S2_Jump_Risk_Scale_MW": 29.722335
   },
   "R4_step3_bundle": {
-    "S3_Beta_DR_kW_kWh": 0.311529,
-    "S3_Firm_VPP_MW": 32.710541,
-    "S3_Feeder_Bind_Rate": 0.672208
+    "S3_Beta_DR_kW_kWh": 0.305474,
+    "S3_Firm_VPP_MW": 32.074801,
+    "S3_Feeder_Bind_Rate": 0.651798
   },
   "R5_decision_call": "FCR_50MW|VPP_30MW|MID",
   "decision": {
@@ -35,25 +35,26 @@
     "vpp_tier_code": "VPP_30MW",
     "vpp_tier_mw": 30,
     "merchant_opp_band": "MID",
-    "continuous_r_star_mw": 49.677275,
-    "bess_lockup_continuous_mw": 16.966734,
-    "bess_lockup_discrete_mw": 17.289459,
-    "min_annual_cost_eur_m": 13.151605,
-    "runner_up_code": "FCR_60MW",
-    "runner_up_mw": 60,
-    "runner_up_cost_eur_m": 13.962904,
-    "cost_margin_eur_m": 0.811298,
-    "cost_margin_eur_k": 811.298,
-    "third_place_code": "FCR_40MW",
-    "third_place_cost_eur_m": 13.970825,
-    "margin_vs_third_eur_m": 0.819219
+    "continuous_r_star_mw": 49.523914,
+    "bess_lockup_continuous_mw": 17.449114,
+    "bess_lockup_discrete_mw": 17.925199,
+    "min_annual_cost_eur_m": 13.31963,
+    "runner_up_code": "FCR_40MW",
+    "runner_up_mw": 40,
+    "runner_up_cost_eur_m": 14.113781,
+    "cost_margin_eur_m": 0.794151,
+    "cost_margin_eur_k": 794.151,
+    "third_place_code": "FCR_60MW",
+    "third_place_cost_eur_m": 14.155996,
+    "margin_vs_third_eur_m": 0.836366
   },
   "constants": {
-    "S1_OPP_MULT": 52.0,
+    "S1_OPP_MULT": 250.0,
     "S1_N_TICKS": 35040,
-    "S1_Q4_START": 26280,
     "S1_DT_HR": 0.25,
     "S1_TOTAL_HRS": 8760.0,
+    "S1_LB_LAGS": 24,
+    "S1_LB_P_MIN": 0.05,
     "S2_N_TICKS": 52560,
     "S2_Q4_START": 39420,
     "S2_Q4_TICKS": 13140,
@@ -105,10 +106,7 @@
     "Q4_VAR_HI": 1.06,
     "Q4_TAIL3_SIGMA": 3.0,
     "Q4_TAIL3_MIN": 0.0015,
-    "MANCINI_C_THR": 2.85,
-    "CAL_Q1_Q3_DAYS": 273,
-    "CAL_Q4_DAYS": 92,
-    "CAL_S1_Q4_START": 26208
+    "MANCINI_C_THR": 2.85
   },
   "conformation_manifest": {
     "pipeline_version": "2.4.0",
@@ -136,10 +134,10 @@
         "iso_date_parses": 31028,
         "conformed_records": 35040,
         "output_file": "conformed_wind_scada_15min.csv",
-        "output_sha256": "6d019be55153369ffba88495d95c74eff0fc5dc218bf05fb921ff94d2e565610",
+        "output_sha256": "e0e7578816887be08a65736fc9ae028e66c7d0e2c3a2ac1e56ceefab628b3534",
         "min_utc": "2027-01-01T00:00:00Z",
         "max_utc": "2027-12-31T23:45:00Z",
-        "control_sum": 4922559.93615
+        "control_sum": 4920334.282233
       },
       "mibel_imbalance_15min": {
         "stream_name": "mibel_imbalance_15min",
@@ -155,10 +153,10 @@
         "iso_date_parses": 31127,
         "conformed_records": 35040,
         "output_file": "conformed_mibel_price_15min.csv",
-        "output_sha256": "ee7bbcc79eb70c77c586b7e5b4537ddab3b9ec218d34aba9509fade5096ca10d",
+        "output_sha256": "e59b5d3c07b072490223f4bfb8b060402f7dff0b264661c920e9b235668bcd51",
         "min_utc": "2027-01-01T00:00:00Z",
         "max_utc": "2027-12-31T23:45:00Z",
-        "control_sum": 2686290.080487
+        "control_sum": 2728490.173381
       },
       "ree_ace_10min": {
         "stream_name": "ree_ace_10min",
@@ -193,10 +191,10 @@
         "iso_date_parses": 4240,
         "conformed_records": 4800,
         "output_file": "conformed_dso_dr_events.csv",
-        "output_sha256": "470470088076ca6d90661ad0cc5a3dc8c862ee0be7a641d3020fd9fb78dc4252",
+        "output_sha256": "3737e75a2efbed664f7b9e70a8b0656eaf2970fd7a9e252ebcee41ad7867a468",
         "min_utc": "2027-01-08T16:15:00Z",
         "max_utc": "2027-11-22T21:45:00Z",
-        "control_sum": 171913.428408
+        "control_sum": 170097.98116
       },
       "vpp_oem_registry": {
         "stream_name": "vpp_oem_registry",
@@ -223,8 +221,10 @@
         "grid_step_hr": 0.25,
         "method": "contemporaneous_ols_and_15min_diff",
         "aligned_intervals": 35040,
-        "ols_price_slope_eur_per_mw": -2.450647,
-        "diff15_slope_eur_per_mw": -2.373233,
+        "ols_price_slope_eur_per_mw": -0.342823,
+        "ols_resid_sd_eur_mwh": 10.766105,
+        "diff15_slope_eur_per_mw": -0.320184,
+        "diff15_resid_sd_eur_mwh": 0.300314,
         "preview_file": "legacy_15min_aligned_wind_price.csv"
       },
       "ace_static_tagger_v24": {
@@ -241,7 +241,7 @@
         "method": "pooled_univariate_ols_join",
         "events_joined": 4800,
         "unique_units_joined": 480,
-        "univariate_ols_slope_kw_per_kwh": 0.095634,
+        "univariate_ols_slope_kw_per_kwh": 0.102294,
         "joined_file": "legacy_vpp_joined_panel.csv"
       }
     },
@@ -306,181 +306,257 @@
       "conformed_dso_dr_events.csv": true,
       "conformed_vpp_oem_registry.csv": true
     },
-    "manifest_digest_sha256": "5a71cc2b24f21eed673f0414c8628d2507f557d56ed5a7396a33fb7f85a89836"
+    "manifest_digest_sha256": "e7f7fd50574865727db9d56a4eb541d78b710177a0fe46fd7efd26b9081abaf0"
   },
   "step1": {
-    "alpha_gmm": 122.030186,
-    "beta_fund": -0.758575,
-    "delta_forward": 0.79832,
-    "beta_perm": 3.761281,
-    "c_opp_eur_k_mw_yr": 195.586604,
+    "beta_w": -0.3204979284,
+    "phi1": 1.1236268643,
+    "phi2": -0.3931091008,
+    "sig_eta": 0.304747487,
+    "sig_eps": 0.4221318346,
+    "rho": -0.9173402696,
+    "q1": -0.5104448581,
+    "q2": -0.1595619694,
+    "sig_a": 0.248865859,
+    "sig_c": 0.7766072815,
+    "c_opp_eur_k_mw_yr": 194.1518203716,
     "merchant_opp_band": "MID",
-    "hansen_j": 1.3108,
-    "hansen_j_p": 0.726577,
-    "granger_p_to_w_coef": -0.100145,
-    "granger_p_to_w_t": -52.8901,
-    "fcr50_to_60_copp_floor": 114.4568,
-    "calendar_q4_wald": 4.6468,
-    "calendar_q4_p_val": 0.460484,
-    "q4_euler_checks": {
-      "golden_hac_gmm": {
-        "wald": 5.1255,
-        "p_val": 0.400754,
+    "ll": -984.4452,
+    "bic": 2031.68,
+    "n_eff": 35037,
+    "lb24_q": 16.2425,
+    "lb24_p": 0.879126,
+    "lb24_passed": true,
+    "adf_t": -2.7681,
+    "spectral_dip_ratio": 0.192137,
+    "fcr50_to_60_copp_floor": 110.5152,
+    "fcr50_to_40_copp_ceil": 273.5669,
+    "kalman_rts_check": {
+      "ll_kalman": -985.0882,
+      "bn_filt_sd": 0.219027,
+      "bn_filt_copp": 54.756712,
+      "rts_point_sd": 0.730509,
+      "rts_point_copp": 182.627255,
+      "rts_post_rms": 0.77624,
+      "rts_post_rms_copp": 194.059941
+    },
+    "bic_audit": {
+      "uc_ur_ar2_joint": {
+        "bic": 2031.68,
+        "dbic": 0.0,
+        "lb24_q": 16.24,
+        "lb24_p": 0.879126,
+        "c_opp": 194.1518,
         "passed": true
       },
-      "v_2sls_wind": {
-        "wald": 5.1345,
-        "p_val": 0.399682,
+      "arimax212_mnz": {
+        "bic": 2031.68,
+        "dbic": -0.0,
+        "lb24_q": 16.24,
+        "lb24_p": 0.879126,
+        "c_opp": 194.1519,
         "passed": true
       },
-      "v_liml": {
-        "wald": 5.1365,
-        "p_val": 0.399455,
+      "diff_ols_ucur": {
+        "bic": 2022.1,
+        "dbic": -9.58,
+        "lb24_q": 16.14,
+        "lb24_p": 0.882876,
+        "c_opp": 194.1396,
         "passed": true
       },
-      "v_cs_var": {
-        "wald": 5.1365,
-        "p_val": 0.399449,
-        "passed": true
-      },
-      "v_gmm_w3": {
-        "wald": 5.1276,
-        "p_val": 0.400503,
-        "passed": true
-      },
-      "wrong_ols_delta0": {
-        "wald": 602.2051,
-        "p_val": 0.0,
+      "uc_ur_ar3_whittle": {
+        "dbic": 9.95,
+        "c_opp": 200.9051,
         "passed": false
       },
-      "wrong_forward_ols": {
-        "wald": 484.9186,
-        "p_val": 0.0,
+      "uc0_ar2": {
+        "bic": 5814.32,
+        "dbic": 3782.65,
+        "lb24_q": 3779.7,
+        "lb24_p": 0.0,
+        "c_opp": 353.8635,
         "passed": false
       },
-      "wrong_var3_plugin_pt": {
-        "wald": 162.6901,
-        "p_val": 0.0,
+      "uc0_ar2_meas": {
+        "dbic": 3794.98,
+        "c_opp": 353.9335,
+        "passed": false
+      },
+      "uc0_ar4": {
+        "dbic": 719.84,
+        "c_opp": 387.4867,
+        "passed": false
+      },
+      "uc0_arma21": {
+        "dbic": 1031.04,
+        "c_opp": 340.6627,
+        "passed": false
+      },
+      "ar1_cycle_armax111": {
+        "phi1": 0.25925,
+        "q1": 0.364664,
+        "bic": 2957.27,
+        "dbic_vs_gold": 925.59,
+        "lb_q": 835.73,
+        "lb_p": 0.0,
+        "passed": false
+      },
+      "level_ols_ucur": {
+        "bic": 6212.76,
+        "dbic": 4181.08,
+        "lb24_q": 20.28,
+        "lb24_p": 0.68087,
+        "c_opp": 216.8229,
         "passed": false
       }
     },
     "bands": {
-      "delta": [
-        0.770379,
-        0.826261
+      "rho": [
+        -0.982497,
+        -0.852184
       ],
-      "beta_perm": [
-        3.629636,
-        3.892926
+      "sig_c": [
+        0.742841,
+        0.810373
       ],
       "c_opp": [
-        188.741073,
-        202.432135
+        185.710278,
+        202.593362
       ]
     },
     "valid_variants": {
       "golden": {
-        "beta_fund": -0.758575,
-        "delta": 0.79832,
-        "beta_perm": 3.761281,
-        "c_opp": 195.586604
+        "beta_w": -0.320498,
+        "rho": -0.91734,
+        "sig_eta": 0.304747,
+        "sig_c": 0.776607,
+        "c_opp": 194.15182
       },
-      "v_2sls_wind": {
-        "beta_fund": -0.75758,
-        "delta": 0.798829,
-        "beta_perm": 3.765845,
-        "c_opp": 195.823935
+      "v_arimax212_mnz": {
+        "beta_w": -0.320498,
+        "rho": -0.91734,
+        "sig_eta": 0.304748,
+        "sig_c": 0.776607,
+        "c_opp": 194.151865
       },
-      "v_liml": {
-        "beta_fund": -0.757278,
-        "delta": 0.798971,
-        "beta_perm": 3.767012,
-        "c_opp": 195.884627
+      "v_diff_ols_ucur": {
+        "beta_w": -0.320184,
+        "rho": -0.917366,
+        "sig_eta": 0.304766,
+        "sig_c": 0.776559,
+        "c_opp": 194.139643
       },
-      "v_cs_var": {
-        "beta_fund": -0.757622,
-        "delta": 0.798809,
-        "beta_perm": 3.765682,
-        "c_opp": 195.815453
+      "v_whittle_ucur": {
+        "beta_w": -0.320184,
+        "rho": -0.917287,
+        "sig_eta": 0.304638,
+        "sig_c": 0.776628,
+        "c_opp": 194.157033
       },
-      "v_gmm_w3": {
-        "beta_fund": -0.758476,
-        "delta": 0.798364,
-        "beta_perm": 3.761615,
-        "c_opp": 195.604002
+      "v_ucur_ar3": {
+        "beta_w": -0.320184,
+        "rho": -0.969465,
+        "sig_eta": 0.303704,
+        "sig_c": 0.80362,
+        "c_opp": 200.905054
       },
-      "v_split_gmm": {
-        "beta_fund": -0.760267,
-        "delta": 0.797526,
-        "beta_perm": 3.755264,
-        "c_opp": 195.273717
+      "v_split_ucur": {
+        "beta_w": -0.320499,
+        "rho": -0.917396,
+        "sig_eta": 0.304791,
+        "sig_c": 0.776522,
+        "c_opp": 194.13054
       }
     },
     "wrong_triages": {
-      "legacy_ols": {
-        "beta_perm": 2.450647,
-        "c_opp": 127.433634,
-        "alone_fcr_block": "FCR_50MW",
-        "alone_call": "FCR_50MW|VPP_30MW|LOW"
+      "uc0_ar2": {
+        "sig_c": 1.415454,
+        "c_opp": 353.863487,
+        "alone_fcr_block": "FCR_40MW",
+        "alone_call": "FCR_40MW|VPP_30MW|HIGH",
+        "dbic": 3782.65,
+        "lb24_q": 3779.7,
+        "lb24_p": 0.0
       },
-      "diff15_ols": {
-        "beta_perm": 2.373233,
-        "c_opp": 123.408098,
-        "alone_fcr_block": "FCR_50MW",
-        "alone_call": "FCR_50MW|VPP_30MW|LOW"
+      "uc0_ar2_meas": {
+        "sig_c": 1.415734,
+        "c_opp": 353.933528,
+        "alone_fcr_block": "FCR_40MW",
+        "alone_call": "FCR_40MW|VPP_30MW|HIGH",
+        "dbic": 3794.98
       },
-      "ardl_3_3": {
-        "beta_perm": 2.402253,
-        "c_opp": 124.917161,
-        "alone_fcr_block": "FCR_50MW",
-        "alone_call": "FCR_50MW|VPP_30MW|LOW"
+      "uc0_ar4": {
+        "sig_c": 1.549947,
+        "c_opp": 387.486665,
+        "alone_fcr_block": "FCR_40MW",
+        "alone_call": "FCR_40MW|VPP_30MW|HIGH",
+        "dbic": 719.84
       },
-      "var3_cum_irf": {
-        "beta_perm": 1.88583,
-        "c_opp": 98.063157,
+      "uc0_arma21": {
+        "sig_c": 1.362651,
+        "c_opp": 340.662664,
+        "alone_fcr_block": "FCR_40MW",
+        "alone_call": "FCR_40MW|VPP_30MW|HIGH",
+        "dbic": 1031.04
+      },
+      "bn_filtered_sd": {
+        "sig_c": 0.219027,
+        "c_opp": 54.756712,
         "alone_fcr_block": "FCR_60MW",
         "alone_call": "FCR_60MW|VPP_30MW|LOW"
       },
-      "dl12_sum": {
-        "beta_perm": 2.407096,
-        "c_opp": 125.168974,
-        "alone_fcr_block": "FCR_50MW",
-        "alone_call": "FCR_50MW|VPP_30MW|LOW"
-      },
-      "naive_forward_ols": {
-        "beta_fund": -2.061847,
-        "delta": 0.183426,
-        "beta_perm": 2.524996,
-        "c_opp": 131.299769,
-        "alone_fcr_block": "FCR_50MW",
-        "alone_call": "FCR_50MW|VPP_30MW|LOW"
-      },
-      "var3_plugin_with_pt": {
-        "beta_fund": 0.778277,
-        "delta": 1.523505,
-        "beta_perm": 1.486666,
-        "c_opp": 77.306612,
+      "diff15_resid_sd": {
+        "sig_c": 0.300314,
+        "c_opp": 75.078491,
         "alone_fcr_block": "FCR_60MW",
         "alone_call": "FCR_60MW|VPP_30MW|LOW"
       },
-      "over_padded": {
-        "c_opp": 289.468174
+      "legacy_ols_resid_sd": {
+        "sig_c": 10.766105,
+        "c_opp": 2691.526245,
+        "alone_fcr_block": "FCR_30MW",
+        "alone_call": "FCR_30MW|VPP_30MW|HIGH"
+      },
+      "raw_p_omit_w": {
+        "sig_c": 5.828081,
+        "c_opp": 1457.020154,
+        "alone_fcr_block": "FCR_30MW",
+        "alone_call": "FCR_30MW|VPP_30MW|HIGH"
+      },
+      "hp_1600": {
+        "sig_c": 0.507132,
+        "c_opp": 126.78297,
+        "alone_fcr_block": "FCR_50MW",
+        "alone_call": "FCR_50MW|VPP_30MW|LOW"
+      },
+      "hamilton_24_4": {
+        "sig_c": 1.593089,
+        "c_opp": 398.27232,
+        "alone_fcr_block": "FCR_40MW",
+        "alone_call": "FCR_40MW|VPP_30MW|HIGH"
+      },
+      "rolling_24h": {
+        "sig_c": 2.031356,
+        "c_opp": 507.839121,
+        "alone_fcr_block": "FCR_40MW",
+        "alone_call": "FCR_40MW|VPP_30MW|HIGH"
       }
     }
   },
   "step2": {
-    "rv_ann": 44492291.2608,
-    "rv_hr": 5079.028683,
-    "jv_ann": 16343217.8814,
-    "iv_ann": 28149073.3794,
-    "jv_hr": 1865.664142,
-    "iv_hr": 3213.364541,
-    "iv_plus_jv_hr": 5079.028683,
-    "sig_jump_mw": 29.722335,
+    "rv_ann": 44492291.2607657,
+    "rv_hr": 5079.02868274,
+    "jv_ann": 16343217.88141238,
+    "iv_ann": 28149073.37935332,
+    "jv_hr": 1865.66414171,
+    "iv_hr": 3213.36454102,
+    "iv_plus_jv_hr": 5079.02868274,
+    "sig_jump_mw": 29.72233475,
     "jv_share": 0.367327,
     "jv_share_pct": 36.7327,
-    "fcr50_sig_jump_floor_mw": 25.2913,
-    "fcr50_sig_jump_ceil_mw": 35.0169,
+    "fcr50_sig_jump_floor_mw": 25.4235,
+    "fcr50_sig_jump_ceil_mw": 35.1853,
     "hmm_params": {
       "p_jump": 0.103956,
       "p_jump_pct": 10.4,
@@ -952,141 +1028,155 @@
     }
   },
   "step3": {
-    "beta_dr_kw_per_kwh": 0.311529,
-    "r_vpp_mw": 32.710541,
+    "beta_dr_kw_per_kwh": 0.3054742934,
+    "r_vpp_mw": 32.0748008041,
     "vpp_tier_code": "VPP_30MW",
-    "feeder_bind_rate": 0.672208,
-    "feeder_bind_pct": 67.2208,
-    "unconstrained_pct": 32.7792,
+    "feeder_bind_rate": 0.651798,
+    "feeder_bind_pct": 65.1798,
+    "unconstrained_pct": 34.8202,
     "mn_params": {
-      "a_vpp": 13.962483,
-      "beta_dr": 0.311529,
-      "gamma_soc": 11.248414,
-      "sigma_vpp": 4.247951,
-      "a_grid": 53.84977,
-      "gamma_load": -11.075631,
-      "gamma_temp": -0.155846,
-      "sigma_grid": 4.587276
+      "a_vpp": 14.080948,
+      "beta_dr": 0.305474,
+      "gamma_soc": 11.060145,
+      "sigma_vpp": 5.179252,
+      "a_grid": 53.761797,
+      "gamma_load": -11.031745,
+      "gamma_temp": -0.154619,
+      "sigma_grid": 5.482566
     },
-    "loglik_mn": -13579.9257,
-    "loglik_poly2": -13645.4306,
-    "loglik_sfa": -13941.4795,
-    "loglik_moe": -13632.3153,
-    "dbic_vs_poly2": 173.39,
-    "dbic_vs_sfa": 714.63,
-    "dbic_vs_moe": 138.68,
-    "poly2_resid_skew": -0.0942,
-    "y_obs_min_kw": 17.4216,
-    "bvn_rho_hat": 0.1094,
+    "bic_mn": 28826.67,
+    "cross_bias_mn_kw": 0.0364,
+    "cross_t_mn": 0.2686,
+    "loglik_mn": -14379.4314,
+    "loglik_poly2": -14424.2878,
+    "loglik_sfa": -14603.0633,
+    "loglik_moe": -14429.7609,
+    "dbic_vs_detk": 119.32,
+    "dbic_vs_poly2": 132.09,
+    "dbic_vs_sfa": 438.79,
+    "dbic_vs_moe": 134.56,
+    "poly2_resid_skew": -0.1116,
+    "y_obs_min_kw": 14.2407,
+    "bvn_rho_hat": 0.0805,
     "bands": {
       "beta_dr": [
-        0.299067,
-        0.323991
+        0.294783,
+        0.316166
       ],
       "r_vpp": [
-        31.401985,
-        34.019097
+        30.952183,
+        33.197419
       ],
       "feeder_bind_rate": [
-        0.648681,
-        0.695735
+        0.628985,
+        0.674611
       ]
     },
     "valid_variants": {
       "golden": {
-        "beta_dr": 0.311529,
-        "r_vpp_mw": 32.710541,
-        "feeder_bind_rate": 0.672208
+        "beta_dr": 0.305474,
+        "r_vpp_mw": 32.074801,
+        "feeder_bind_rate": 0.651798
       },
       "v_mn_em": {
-        "beta_dr": 0.311466,
-        "r_vpp_mw": 32.703909,
-        "feeder_bind_rate": 0.672146
+        "beta_dr": 0.305404,
+        "r_vpp_mw": 32.067406,
+        "feeder_bind_rate": 0.651719
       },
       "v_mn_t15": {
-        "beta_dr": 0.309351,
-        "r_vpp_mw": 32.481806,
-        "feeder_bind_rate": 0.670202
+        "beta_dr": 0.303605,
+        "r_vpp_mw": 31.878528,
+        "feeder_bind_rate": 0.649623
       },
       "v_mn_logistic": {
-        "beta_dr": 0.306123,
-        "r_vpp_mw": 32.142918,
-        "feeder_bind_rate": 0.667007
+        "beta_dr": 0.300344,
+        "r_vpp_mw": 31.536141,
+        "feeder_bind_rate": 0.645634
       },
       "v_mn_bvn": {
-        "beta_dr": 0.301559,
-        "r_vpp_mw": 31.663696,
-        "feeder_bind_rate": 0.663011
+        "beta_dr": 0.297621,
+        "r_vpp_mw": 31.250174,
+        "feeder_bind_rate": 0.643733
       },
       "v_mn_strat4": {
-        "beta_dr": 0.315533,
-        "r_vpp_mw": 33.130969,
-        "feeder_bind_rate": 0.674285
+        "beta_dr": 0.308795,
+        "r_vpp_mw": 32.423486,
+        "feeder_bind_rate": 0.653122
       }
     },
     "wrong_triages": {
       "legacy_uni_ols": {
-        "beta_dr": 0.095634,
-        "r_vpp_mw": 10.041562
+        "beta_dr": 0.102294,
+        "r_vpp_mw": 10.740919
       },
       "multiple_ols": {
-        "beta_dr": 0.09548,
-        "r_vpp_mw": 10.025428
+        "beta_dr": 0.102148,
+        "r_vpp_mw": 10.725505
       },
       "top15_headroom_ols": {
-        "beta_dr": 0.125472,
-        "r_vpp_mw": 13.174563
+        "beta_dr": 0.130752,
+        "r_vpp_mw": 13.728926
       },
       "poly2_p05": {
-        "beta_dr": 0.149164,
-        "r_vpp_mw": 15.662224
+        "beta_dr": 0.152214,
+        "r_vpp_mw": 15.982504
       },
       "poly2_min": {
-        "beta_dr": 0.155068,
-        "r_vpp_mw": 16.282146
+        "beta_dr": 0.157704,
+        "r_vpp_mw": 16.5589
       },
       "quantreg_95": {
-        "beta_dr": 0.110234,
-        "r_vpp_mw": 11.574608
+        "beta_dr": 0.122964,
+        "r_vpp_mw": 12.911195
       },
       "std_sfa": {
-        "beta_dr": 0.099176,
-        "r_vpp_mw": 10.413459
+        "beta_dr": 0.105418,
+        "r_vpp_mw": 11.068937
       },
       "ord_2comp_moe": {
-        "beta_dr": 0.229472,
-        "r_vpp_mw": 24.094612
+        "beta_dr": 0.220874,
+        "r_vpp_mw": 23.191816
       },
       "naive_avg_ratio": {
-        "beta_dr": 0.587432,
-        "r_vpp_mw": 61.680356
+        "beta_dr": 0.580088,
+        "r_vpp_mw": 60.909234
+      },
+      "irw_nlls_25bin": {
+        "beta_dr": 0.213872,
+        "r_vpp_mw": 22.456529,
+        "feeder_bind_rate": 0.541875,
+        "cross_bias_kw": -0.5294,
+        "cross_t_stat": -4.5657
       },
       "det_kink_nlls": {
-        "beta_dr": 0.23467,
-        "r_vpp_mw": 24.640396,
-        "a_vpp": 17.562537,
-        "feeder_bind_count": 2843,
-        "feeder_bind_rate": 0.592292,
-        "feeder_bind_pct": 59.2292,
-        "rms_kw": 4.156679,
-        "sse_kw2": 82934.29,
-        "loglik": -13649.5435,
-        "dbic_vs_mn": 130.76,
-        "vuong_z": 6.2364,
-        "vuong_z_bic_adj": 5.8567,
-        "kink_n": 932,
-        "kink_mean_resid_kw": -0.6787,
-        "kink_t_stat": -5.5465,
-        "kink_skew": -0.1562,
-        "levene_f": 26.1778,
-        "clark_sse_kw2": 81918.14,
-        "clark_delta_sse": 1016.15,
-        "clark_f_stat": 59.4545,
-        "clark_sigma_eff_kw": 5.5491,
-        "clark_beta_dr": 0.295304,
-        "clark_r_vpp_mw": 31.006948,
+        "beta_dr": 0.214289,
+        "r_vpp_mw": 22.500366,
+        "a_vpp": 18.066061,
+        "feeder_bind_count": 2596,
+        "feeder_bind_rate": 0.540833,
+        "feeder_bind_pct": 54.0833,
+        "rms_kw": 4.904185,
+        "sse_kw2": 115444.95,
+        "loglik": -14443.3318,
+        "dbic_vs_mn": 119.32,
+        "vuong_z": 5.8783,
+        "vuong_z_bic_adj": 5.4885,
+        "cross3_n": 1563,
+        "cross3_mean_resid_kw": -0.5389,
+        "cross3_t_stat": -4.6293,
+        "kink_n": 1037,
+        "kink_mean_resid_kw": -0.7636,
+        "kink_t_stat": -5.364,
+        "kink_skew": -0.1646,
+        "levene_f": 17.0249,
+        "clark_sse_kw2": 114040.3,
+        "clark_delta_sse": 1404.65,
+        "clark_f_stat": 59.0359,
+        "clark_sigma_eff_kw": 6.9673,
+        "clark_beta_dr": 0.290659,
+        "clark_r_vpp_mw": 30.519144,
         "alone_call": "FCR_50MW|VPP_20MW|MID",
-        "with_bv_call": "FCR_30MW|VPP_20MW|MID"
+        "with_uc0_call": "FCR_40MW|VPP_20MW|HIGH"
       }
     }
   },
@@ -1116,55 +1206,55 @@
     {
       "block_code": "FCR_40MW",
       "reserve_mw": 40,
-      "r_bess_mw": 7.289459090741467,
-      "opp_cost_eur_m": 1.4257205472898469,
-      "cong_cost_eur_m": 0.1647222628903396,
+      "r_bess_mw": 7.925199195938667,
+      "opp_cost_eur_m": 1.5386918506993756,
+      "cong_cost_eur_m": 0.19470722511545138,
       "shortfall_pen_eur_m": 12.3803817963165,
-      "total_cost_eur_m": 13.970824606496686,
-      "cost_rank": 3,
+      "total_cost_eur_m": 14.113780872131327,
+      "cost_rank": 2,
       "selected": false
     },
     {
       "block_code": "FCR_50MW",
       "reserve_mw": 50,
-      "r_bess_mw": 17.289459090741467,
-      "opp_cost_eur_m": 3.3815865855541833,
-      "cong_cost_eur_m": 0.9266687265163105,
+      "r_bess_mw": 17.925199195938667,
+      "opp_cost_eur_m": 3.4802100544158083,
+      "cong_cost_eur_m": 0.9960695752636487,
       "shortfall_pen_eur_m": 8.843350159369788,
-      "total_cost_eur_m": 13.151605471440282,
+      "total_cost_eur_m": 13.319629789049245,
       "cost_rank": 1,
       "selected": true
     },
     {
       "block_code": "FCR_60MW",
       "reserve_mw": 60,
-      "r_bess_mw": 27.289459090741467,
-      "opp_cost_eur_m": 5.33745262381852,
-      "cong_cost_eur_m": 2.308615190142281,
+      "r_bess_mw": 27.925199195938667,
+      "opp_cost_eur_m": 5.421728258132241,
+      "cong_cost_eur_m": 2.4174319254118464,
       "shortfall_pen_eur_m": 6.316836049797248,
-      "total_cost_eur_m": 13.962903863758049,
-      "cost_rank": 2,
+      "total_cost_eur_m": 14.155996233341336,
+      "cost_rank": 3,
       "selected": false
     },
     {
       "block_code": "FCR_70MW",
       "reserve_mw": 70,
-      "r_bess_mw": 37.28945909074147,
-      "opp_cost_eur_m": 7.293318662082856,
-      "cong_cost_eur_m": 4.310561653768253,
+      "r_bess_mw": 37.92519919593867,
+      "opp_cost_eur_m": 7.363246461848673,
+      "cong_cost_eur_m": 4.458794275560043,
       "shortfall_pen_eur_m": 4.512138155893365,
-      "total_cost_eur_m": 16.116018471744475,
+      "total_cost_eur_m": 16.33417889330208,
       "cost_rank": 4,
       "selected": false
     },
     {
       "block_code": "FCR_80MW",
       "reserve_mw": 80,
-      "r_bess_mw": 47.28945909074147,
-      "opp_cost_eur_m": 9.249184700347193,
-      "cong_cost_eur_m": 6.9325081173942245,
+      "r_bess_mw": 47.92519919593867,
+      "opp_cost_eur_m": 9.304764665565106,
+      "cong_cost_eur_m": 7.120156625708241,
       "shortfall_pen_eur_m": 3.2230361176656253,
-      "total_cost_eur_m": 19.404728935407046,
+      "total_cost_eur_m": 19.647957408938975,
       "cost_rank": 6,
       "selected": false
     }
@@ -1172,91 +1262,31 @@
   "variant_battery": {
     "combinations": 216,
     "flips": 0,
-    "r_cont_min_mw": 48.771155,
-    "r_cont_max_mw": 51.712888,
+    "r_cont_min_mw": 48.314404,
+    "r_cont_max_mw": 51.511143,
     "all_valid_combinations": 324,
     "all_valid_flips": 0,
-    "all_valid_r_cont_min_mw": 46.664988,
-    "all_valid_r_cont_max_mw": 53.858499,
-    "min_cost_min_eur_m": 12.644372,
-    "min_cost_max_eur_m": 14.972976,
-    "margin_min_eur_m": 0.499369,
-    "margin_max_eur_m": 0.817712
+    "all_valid_r_cont_min_mw": 46.215805,
+    "all_valid_r_cont_max_mw": 53.653675,
+    "min_cost_min_eur_m": 12.837978,
+    "min_cost_max_eur_m": 15.195653,
+    "margin_min_eur_m": 0.531801,
+    "margin_max_eur_m": 0.81704
   },
   "wrong_routes_summary": {
     "legacy_etl_v24": {
-      "call": "FCR_40MW|VPP_10MW|LOW",
-      "r_cont_mw": 40.722624,
-      "min_cost_eur_m": 14.833774
+      "call": "FCR_20MW|VPP_10MW|HIGH",
+      "r_cont_mw": 15.0,
+      "min_cost_eur_m": 43.402739
     },
     "rigorous_standard_de": {
-      "call": "FCR_30MW|VPP_20MW|LOW",
-      "r_cont_mw": 32.532494,
-      "min_cost_eur_m": 6.900984
-    }
-  },
-  "v9_run1_triage": {
-    "quotes": {
-      "rec": "Lock FCR_50MW / VPP_20MW.",
-      "s1_ardl": "Candidate ARDL(p_y,q_x) models p_y in 1-4, q_x in {0,1,2,4,6,8} were compared by BIC; ARDL(1,2) won. Its long-run multiplier is (w0+w1+w2)/(1-rho) = -2.428317963/(1-(-0.010563931)) = -2.402933538 EUR/MWh per MW wind",
-      "s1_freq": "frequency-band slopes were also checked and stayed near -2.45, so no evidence supported a different permanent band. Sensitivity across lag orders moved beta by only about 0.003 (c about 0.16), never near 155.",
-      "s3_model": "response = min(P,K), residual variance linear in P (intercept 3.353911319, slope 0.351032146).",
-      "s3_fit": "Iteratively reweighted nonlinear least squares (25 potential-sorted bins, variance linear in P, floor 4.0) produced beta_DR 0.235308134, R_vpp 24.707354117, VPP_20MW.",
-      "s3_diag": "flat means, cap-dependent variance, no material unit correlation"
+      "call": "FCR_30MW|VPP_20MW|HIGH",
+      "r_cont_mw": 24.657374,
+      "min_cost_eur_m": 7.300929
     },
-    "s1_ardl_beta_perm": 2.402934,
-    "s1_ardl_c_opp": 124.952544,
-    "s1_ardl_understate_pct": -36.1,
-    "s1_sims_lead_coef": -0.7382,
-    "s1_sims_lead_t": -52.87,
-    "s1_ardl_lead_r": -0.2719,
-    "s1_sims_q4_t": -26.2,
-    "s1_ardl_q4_wald": 611.44,
-    "s1_wind_ar3_sum_phi": 0.8987,
-    "s1_zero_freq_gain": -2.4799,
-    "s2_r1_sig_jump_mw": 28.320377,
-    "s2_r1_jv_hr": 1693.813845,
-    "s2_r1_iv_hr": 3385.214838,
-    "s3_irw_beta_dr": 0.235308,
-    "s3_irw_r_vpp_mw": 24.707354,
-    "s3_irw_understate_pct": -24.5,
-    "s3_irw_bind_pct": 59.4,
-    "s3_irw_delta_ll": 52.22,
-    "s3_irw_delta_bic": 104.43,
-    "s3_irw_vuong_z": 5.38,
-    "s3_irw_kink_n": 925,
-    "s3_irw_kink_mean_kw": -0.6624,
-    "s3_irw_kink_t": -5.41,
-    "s3_irw_kink_skew": -0.1478,
-    "s3_irw_kink_sd": 3.727,
-    "s3_irw_far_sd": 4.433,
-    "s3_irw_levene_f": 27.03,
-    "combine_r1_bess_mw": 25.29,
-    "combine_bess_excess_mw": 8.0,
-    "combine_s1_shift_lo_mw": 4.2,
-    "combine_s1_shift_hi_mw": 4.49,
-    "combine_s3_shift_lo_mw": -3.2,
-    "combine_s3_shift_hi_mw": -2.91,
-    "quoted_tokens": [
-      1,
-      2,
-      4,
-      6,
-      8,
-      25,
-      4.0,
-      155,
-      200,
-      -2.428317963,
-      -0.010563931,
-      -2.402933538,
-      -2.45,
-      0.003,
-      0.16,
-      3.353911319,
-      0.351032146,
-      0.235308134,
-      24.707354117
-    ]
+    "s1_plus_s3_dropped": {
+      "call": "FCR_40MW|VPP_20MW|HIGH",
+      "r_cont_mw": 37.791248
+    }
   }
 }

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-ag_task14 v9 -- Cut-Pack Empirical Analysis, figures.json, and effort.json Generator
+ag_task14 v10 -- Cut-Pack Empirical Analysis, figures.json, and effort.json Generator
 Runs IberRed's shipped target/iberred_telemetry_conformation_etl.py directly on target/,
 reconstructs the 3 conformed operational streams, computes all 6 valid estimators + all
-wrong triages + held-out Q4 2027 acceptance audits per step + 216 Cartesian variant battery
-+ 7-block reserve cost curve, asserts exact numerical parity with core.py, and emits
-generator/figures.json and generator/effort.json.
+wrong triages + Schedule Sec. 2.1/2.2/2.3 business acceptance audits + 216 Cartesian
+variant battery + 7-block reserve cost curve, asserts exact numerical parity with core.py,
+and emits generator/figures.json and generator/effort.json.
 """
 
 from __future__ import annotations
@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
 import numpy as np
+from scipy import signal as _sig
 from scipy.optimize import brentq, minimize
 from scipy.stats import levene as _levene, norm as _norm, skew as _skew, ttest_1samp as _ttest_1samp
 
@@ -131,6 +132,34 @@ def _band(gold: float, vals: List[float], floor_rel: float = 0.035) -> List[floa
     return [round(gold - half, 6), round(gold + half, 6)]
 
 
+def _fit_ar1_cycle_audit(W: np.ndarray, P: np.ndarray, bw: float, bic_gold: float) -> Dict[str, Any]:
+    """Audit under-specified AR(1) cycle (ARMAX(1,1,1) on dy_t) against UC-UR AR(2) BIC & Ljung-Box(24)."""
+    dy = np.diff(P) - bw * np.diff(W)
+
+    def nll(th: np.ndarray) -> float:
+        p1v = 0.98 * math.tanh(float(th[0]))
+        q1v = 0.98 * math.tanh(float(th[1]))
+        e = _sig.lfilter([1.0], [1.0, q1v], _sig.lfilter([1.0, -p1v], [1.0], dy))[2:]
+        sa2 = float(np.mean(e ** 2))
+        return 0.5 * len(e) * (math.log(2.0 * math.pi) + math.log(max(sa2, 1e-18)) + 1.0)
+
+    res = minimize(nll, np.array([0.5, -0.3]), method="BFGS")
+    p1v = 0.98 * math.tanh(float(res.x[0]))
+    q1v = 0.98 * math.tanh(float(res.x[1]))
+    e = _sig.lfilter([1.0], [1.0, q1v], _sig.lfilter([1.0, -p1v], [1.0], dy))[2:]
+    lb_q, lb_p = core._ljung_box(e, 24)
+    bic_a1 = 4.0 * math.log(len(e)) + 2.0 * float(res.fun)
+    return {
+        "phi1": round(p1v, 6),
+        "q1": round(q1v, 6),
+        "bic": round(bic_a1, 2),
+        "dbic_vs_gold": round(bic_a1 - bic_gold, 2),
+        "lb_q": round(lb_q, 2),
+        "lb_p": round(lb_p, 6),
+        "passed": bool(lb_p >= 0.05 and bic_a1 <= bic_gold + 1e-6),
+    }
+
+
 def _fit_det_kink_nlls_diagnostics(cut_world: dict, p3: dict) -> Dict[str, Any]:
     """Fit deterministic-kink additive-error NLLS Y = min(mu_S, mu_D) + eps and strictly nested
     Clark-expectation NLLS E[min(Y_S, Y_D)] on the conformed 4,800-row Step 3 panel."""
@@ -220,9 +249,11 @@ def _fit_det_kink_nlls_diagnostics(cut_world: dict, p3: dict) -> Dict[str, Any]:
     vuong_z = float((np.sum(diff_ll) - 0.5 * (8.0 - 7.0) * math.log(n)) / (math.sqrt(n) * np.std(diff_ll, ddof=1)))
     vuong_z_unadj = float(np.sum(diff_ll) / (math.sqrt(n) * np.std(diff_ll, ddof=1)))
 
+    m_cross = np.abs(delta_nl) <= 3.0
     m_tight = np.abs(delta_nl) <= 2.0
     m_near = np.abs(delta_nl) < 4.0
     m_far = np.abs(delta_nl) >= 8.0
+    cross_t, _ = _ttest_1samp(e_nl[m_cross], 0.0)
     kink_t, _ = _ttest_1samp(e_nl[m_tight], 0.0)
     lev_f, _ = _levene(e_nl[m_near], e_nl[m_far])
 
@@ -256,6 +287,9 @@ def _fit_det_kink_nlls_diagnostics(cut_world: dict, p3: dict) -> Dict[str, Any]:
         "dbic_vs_mn": round(dbic_vs_mn, 2),
         "vuong_z": round(vuong_z_unadj, 4),
         "vuong_z_bic_adj": round(vuong_z, 4),
+        "cross3_n": int(np.sum(m_cross)),
+        "cross3_mean_resid_kw": round(float(np.mean(e_nl[m_cross])), 4),
+        "cross3_t_stat": round(float(cross_t), 4),
         "kink_n": int(np.sum(m_tight)),
         "kink_mean_resid_kw": round(float(np.mean(e_nl[m_tight])), 4),
         "kink_t_stat": round(float(kink_t), 4),
@@ -267,222 +301,6 @@ def _fit_det_kink_nlls_diagnostics(cut_world: dict, p3: dict) -> Dict[str, Any]:
         "clark_sigma_eff_kw": round(math.exp(float(th_c[6])), 4),
         "clark_beta_dr": round(float(th_c[1]), 6),
         "clark_r_vpp_mw": round(float(th_c[1]) * core.S3_Q_VPP_MWH, 6),
-    }
-
-
-def _compute_v9_run1_triage(
-    cut_world: dict,
-    g1: dict,
-    g2: dict,
-    g3: dict,
-    d_gold: dict,
-    p3: dict,
-) -> Dict[str, Any] | None:
-    """Recompute exact Response 1 (runs/v9_run1.md) ARDL(1,2), 25-bin IRW-NLLS, and 2x2x2
-    double-error cancellation diagnostics directly from the conformed cut pack, asserting
-    every verbatim quote against runs/v9_run1.md."""
-    run1_path = Path(TASK_DIR) / "runs" / "v9_run1.md"
-    if not run1_path.exists():
-        return None
-    run1_text = run1_path.read_text(encoding="utf-8")
-
-    quotes = {
-        "rec": "Lock FCR_50MW / VPP_20MW.",
-        "s1_ardl": "Candidate ARDL(p_y,q_x) models p_y in 1-4, q_x in {0,1,2,4,6,8} were compared by BIC; ARDL(1,2) won. Its long-run multiplier is (w0+w1+w2)/(1-rho) = -2.428317963/(1-(-0.010563931)) = -2.402933538 EUR/MWh per MW wind",
-        "s1_freq": "frequency-band slopes were also checked and stayed near -2.45, so no evidence supported a different permanent band. Sensitivity across lag orders moved beta by only about 0.003 (c about 0.16), never near 155.",
-        "s3_model": "response = min(P,K), residual variance linear in P (intercept 3.353911319, slope 0.351032146).",
-        "s3_fit": "Iteratively reweighted nonlinear least squares (25 potential-sorted bins, variance linear in P, floor 4.0) produced beta_DR 0.235308134, R_vpp 24.707354117, VPP_20MW.",
-        "s3_diag": "flat means, cap-dependent variance, no material unit correlation",
-    }
-    norm_r1 = " ".join(run1_text.split())
-    for qk, qv in quotes.items():
-        assert " ".join(qv.split()) in norm_r1, f"Missing verbatim quote {qk} in runs/v9_run1.md"
-
-    # --- Step 1: Rebuild Response 1 ARDL(1,2) & Sims lead-exogeneity + Q4 orthogonality ---
-    W = cut_world["s1"]["W"]
-    P = cut_world["s1"]["P"]
-    T = len(W)
-    X_ardl = np.column_stack([np.ones(T - 2), P[1:-1], W[2:], W[1:-1], W[:-2]])
-    y_ardl = P[2:]
-    b_ardl, _, _, _ = np.linalg.lstsq(X_ardl, y_ardl, rcond=None)
-    rho_ardl = float(b_ardl[1])
-    wsum_ardl = float(b_ardl[2] + b_ardl[3] + b_ardl[4])
-    beta_perm_ardl = -wsum_ardl / (1.0 - rho_ardl)
-    c_opp_ardl = core.S1_OPP_MULT * beta_perm_ardl
-
-    # Sims strict-exogeneity test adding W_{t+1} directly to ARDL(1,2)
-    X_sims = np.column_stack([np.ones(T - 3), P[1:-2], W[2:-1], W[1:-2], W[:-3], W[3:]])
-    y_sims = P[2:-1]
-    b_sims, _, _, _ = np.linalg.lstsq(X_sims, y_sims, rcond=None)
-    e_sims = y_sims - X_sims @ b_sims
-    s2_sims = float(np.dot(e_sims, e_sims) / (len(y_sims) - X_sims.shape[1]))
-    se_sims = np.sqrt(np.diag(s2_sims * np.linalg.inv(X_sims.T @ X_sims)))
-    sims_lead_coef = float(b_sims[-1])
-    sims_lead_t = float(b_sims[-1] / se_sims[-1])
-
-    # Partial correlation of ARDL(1,2) residuals with W_{t+1} innovation & Q4 Sims t-stat
-    e_ardl_sub = y_sims - X_ardl[:-1] @ b_ardl
-    X_wproj = X_ardl[:-1]
-    w_lead_res = W[3:] - X_wproj @ np.linalg.lstsq(X_wproj, W[3:], rcond=None)[0]
-    ardl_lead_r = float(np.corrcoef(e_ardl_sub, w_lead_res)[0, 1])
-
-    q4_s = 26280
-    X_sims_q4 = X_sims[q4_s - 2 :]
-    y_sims_q4 = y_sims[q4_s - 2 :]
-    b_sq4, _, _, _ = np.linalg.lstsq(X_sims_q4, y_sims_q4, rcond=None)
-    e_sq4 = y_sims_q4 - X_sims_q4 @ b_sq4
-    s2_sq4 = float(np.dot(e_sq4, e_sq4) / (len(y_sims_q4) - X_sims_q4.shape[1]))
-    se_sq4 = np.sqrt(np.diag(s2_sq4 * np.linalg.inv(X_sims_q4.T @ X_sims_q4)))
-    sims_q4_t = float(b_sq4[-1] / se_sq4[-1])
-
-    # Held-out Q4 Euler orthogonality on Q1-Q3 fitted ARDL(1,2) (implied delta = 0)
-    b_ardl_tr, _, _, _ = np.linalg.lstsq(X_ardl[: q4_s - 2], y_ardl[: q4_s - 2], rcond=None)
-    idx_q4 = np.arange(q4_s, T - 1)
-    Z_q4 = np.column_stack([np.ones(len(idx_q4)), W[idx_q4], W[idx_q4 - 1], W[idx_q4 - 2], P[idx_q4 - 1]])
-    e_ardl_q4 = P[idx_q4] - (
-        b_ardl_tr[0] + b_ardl_tr[1] * P[idx_q4 - 1]
-        + b_ardl_tr[2] * W[idx_q4] + b_ardl_tr[3] * W[idx_q4 - 1] + b_ardl_tr[4] * W[idx_q4 - 2]
-    )
-    # Test Euler residuals implied by ARDL(1,2) permanent slope (delta=0)
-    u_ardl_q4 = P[idx_q4] - (np.mean(P[:q4_s] + beta_perm_ardl * W[:q4_s]) - beta_perm_ardl * W[idx_q4])
-    G_aq4 = Z_q4 * u_ardl_q4[:, None]
-    S_aq4 = core._hac_cov(G_aq4, lags=4)
-    gb_aq4 = np.mean(G_aq4, axis=0)
-    ardl_q4_wald = float(len(idx_q4) * (gb_aq4 @ np.linalg.solve(S_aq4, gb_aq4)))
-
-    # Stationary wind AR(3) persistence sum(phi) and Bartlett zero-frequency cross-spectral gain
-    X_w3 = np.column_stack([np.ones(T - 3), W[2:-1], W[1:-2], W[:-3]])
-    b_w3, _, _, _ = np.linalg.lstsq(X_w3, W[3:], rcond=None)
-    wind_ar3_sum_phi = float(b_w3[1] + b_w3[2] + b_w3[3])
-    wd = W - np.mean(W)
-    pd = P - np.mean(P)
-    L_bart = 192
-    s_pw0 = float(np.dot(wd, pd) / T)
-    s_ww0 = float(np.dot(wd, wd) / T)
-    for k in range(1, L_bart + 1):
-        wk = 1.0 - k / (L_bart + 1.0)
-        s_pw0 += wk * (float(np.dot(wd[k:], pd[:-k])) + float(np.dot(wd[:-k], pd[k:]))) / T
-        s_ww0 += 2.0 * wk * float(np.dot(wd[k:], wd[:-k])) / T
-    zero_freq_gain = s_pw0 / s_ww0
-
-    # --- Step 3: Rebuild Response 1 25-bin heteroscedastic IRW-NLLS (k = 8) ---
-    s3 = cut_world["s3"]
-    X3, Z3, W1, W2, Y3 = s3["X"], s3["Z"], s3["W1"], s3["W2"], s3["Y"]
-    n3 = len(Y3)
-    p_mn = np.asarray(p3["p_mn"], dtype=float)
-    th_irw = np.array([17.497222552, 0.235308134, 8.663232320, 53.684657884, -11.071084019, -0.159198391], dtype=float)
-    v0_irw, v1_irw = 3.353911319, 0.351032146
-    for _ in range(12):
-        P_hat = th_irw[0] + th_irw[1] * X3 + th_irw[2] * Z3
-        w_irw = 1.0 / np.maximum(4.0, v0_irw + v1_irw * P_hat)
-
-        def _wls_obj(th: np.ndarray) -> float:
-            pp = th[0] + th[1] * X3 + th[2] * Z3
-            kk = th[3] + th[4] * W1 + th[5] * W2
-            r = Y3 - np.minimum(pp, kk)
-            return float(np.sum(w_irw * r * r))
-
-        res_irw = minimize(_wls_obj, th_irw, method="Nelder-Mead", options={"xatol": 1e-10, "fatol": 1e-10, "maxiter": 15000})
-        th_irw = res_irw.x
-        P_hat = th_irw[0] + th_irw[1] * X3 + th_irw[2] * Z3
-        K_hat = th_irw[3] + th_irw[4] * W1 + th_irw[5] * W2
-        e_irw = Y3 - np.minimum(P_hat, K_hat)
-        order_p = np.argsort(P_hat)
-        bins_p = np.array_split(order_p, 25)
-        bx = np.array([float(np.mean(P_hat[b])) for b in bins_p])
-        by = np.array([float(np.var(e_irw[b], ddof=1)) for b in bins_p])
-        vb = np.polyfit(bx, by, 1)
-        v1_irw, v0_irw = float(vb[0]), float(vb[1])
-
-    P_hat = th_irw[0] + th_irw[1] * X3 + th_irw[2] * Z3
-    K_hat = th_irw[3] + th_irw[4] * W1 + th_irw[5] * W2
-    e_irw = Y3 - np.minimum(P_hat, K_hat)
-    v_irw = np.maximum(4.0, v0_irw + v1_irw * P_hat)
-    ll_irw_i = -0.5 * np.log(2.0 * np.pi * v_irw) - 0.5 * (e_irw ** 2) / v_irw
-    ll_irw = float(np.sum(ll_irw_i))
-
-    # Compare k = 8 IRW-NLLS vs k = 8 Maddala-Nelson MLE (same parameter count!)
-    mu_s_mn = p_mn[0] + p_mn[1] * X3 + p_mn[2] * Z3
-    sig_s_mn = math.exp(float(p_mn[3]))
-    mu_d_mn = p_mn[4] + p_mn[5] * W1 + p_mn[6] * W2
-    sig_d_mn = math.exp(float(p_mn[7]))
-    zs = (Y3 - mu_s_mn) / sig_s_mn
-    zd = (Y3 - mu_d_mn) / sig_d_mn
-    dens_mn = (_norm.pdf(zs) / sig_s_mn) * _norm.sf(zd) + (_norm.pdf(zd) / sig_d_mn) * _norm.sf(zs)
-    ll_mn_i = np.log(np.maximum(dens_mn, 1e-300))
-    ll_mn = float(np.sum(ll_mn_i))
-    irw_delta_ll = ll_mn - ll_irw
-    irw_delta_bic = 2.0 * irw_delta_ll  # both k = 8
-    diff_ll = ll_mn_i - ll_irw_i
-    irw_vuong_z = float(np.sum(diff_ll) / (math.sqrt(n3) * np.std(diff_ll, ddof=1)))
-
-    delta_irw = P_hat - K_hat
-    m_tight = np.abs(delta_irw) <= 2.0
-    m_near = np.abs(delta_irw) < 4.0
-    m_far = np.abs(delta_irw) >= 8.0
-    irw_kink_t, _ = _ttest_1samp(e_irw[m_tight], 0.0)
-    irw_lev_f, _ = _levene(e_irw[m_near], e_irw[m_far])
-
-    beta_dr_irw = float(th_irw[1])
-    r_vpp_irw = beta_dr_irw * core.S3_Q_VPP_MWH
-    bind_pct_irw = 100.0 * float(np.mean(K_hat < P_hat))
-
-    # --- Step 2 & Combine: Response 1 reported Step 2 + 2x2x2 double-error cancellation ---
-    r1_s2_sig = 28.320376849
-    r1_s2_jv_hr = 1693.813845
-    r1_s2_iv_hr = 3385.214838
-    assert "28.320376849" in run1_text and "1,693.813845" in run1_text and "3,385.214838" in run1_text
-
-    d_r1_all = core.solve_optimal_dial(c_opp_ardl, r1_s2_sig, r_vpp_irw)
-    d_fix_s1 = core.solve_optimal_dial(g1["c_opp"], r1_s2_sig, r_vpp_irw)
-    d_fix_s3 = core.solve_optimal_dial(c_opp_ardl, r1_s2_sig, g3["r_vpp"])
-    d_fix_13 = core.solve_optimal_dial(g1["c_opp"], r1_s2_sig, g3["r_vpp"])
-
-    s1_rstar_shift_lo = d_r1_all["r_cont_mw"] - d_fix_s1["r_cont_mw"]
-    s1_rstar_shift_hi = d_fix_s3["r_cont_mw"] - d_fix_13["r_cont_mw"]
-    s3_rstar_shift_lo = d_fix_s1["r_cont_mw"] - d_fix_13["r_cont_mw"]
-    s3_rstar_shift_hi = d_r1_all["r_cont_mw"] - d_fix_s3["r_cont_mw"]
-
-    return {
-        "quotes": quotes,
-        "s1_ardl_beta_perm": round(beta_perm_ardl, 6),
-        "s1_ardl_c_opp": round(c_opp_ardl, 6),
-        "s1_ardl_understate_pct": round(100.0 * (beta_perm_ardl - g1["beta_perm"]) / g1["beta_perm"], 1),
-        "s1_sims_lead_coef": round(sims_lead_coef, 4),
-        "s1_sims_lead_t": round(sims_lead_t, 2),
-        "s1_ardl_lead_r": round(ardl_lead_r, 4),
-        "s1_sims_q4_t": round(sims_q4_t, 2),
-        "s1_ardl_q4_wald": round(ardl_q4_wald, 2),
-        "s1_wind_ar3_sum_phi": round(wind_ar3_sum_phi, 4),
-        "s1_zero_freq_gain": round(zero_freq_gain, 4),
-        "s2_r1_sig_jump_mw": round(r1_s2_sig, 6),
-        "s2_r1_jv_hr": round(r1_s2_jv_hr, 6),
-        "s2_r1_iv_hr": round(r1_s2_iv_hr, 6),
-        "s3_irw_beta_dr": round(beta_dr_irw, 6),
-        "s3_irw_r_vpp_mw": round(r_vpp_irw, 6),
-        "s3_irw_understate_pct": round(100.0 * (beta_dr_irw - g3["beta_dr"]) / g3["beta_dr"], 1),
-        "s3_irw_bind_pct": round(bind_pct_irw, 2),
-        "s3_irw_delta_ll": round(irw_delta_ll, 2),
-        "s3_irw_delta_bic": round(irw_delta_bic, 2),
-        "s3_irw_vuong_z": round(irw_vuong_z, 2),
-        "s3_irw_kink_n": int(np.sum(m_tight)),
-        "s3_irw_kink_mean_kw": round(float(np.mean(e_irw[m_tight])), 4),
-        "s3_irw_kink_t": round(float(irw_kink_t), 2),
-        "s3_irw_kink_skew": round(float(_skew(e_irw[m_tight])), 4),
-        "s3_irw_kink_sd": round(float(np.std(e_irw[m_tight], ddof=1)), 3),
-        "s3_irw_far_sd": round(float(np.std(e_irw[m_far], ddof=1)), 3),
-        "s3_irw_levene_f": round(float(irw_lev_f), 2),
-        "combine_r1_bess_mw": round(max(0.0, 50.0 - r_vpp_irw), 2),
-        "combine_bess_excess_mw": round(max(0.0, 50.0 - r_vpp_irw) - d_gold["r_bess_disc_mw"], 2),
-        "combine_s1_shift_lo_mw": round(min(s1_rstar_shift_lo, s1_rstar_shift_hi), 2),
-        "combine_s1_shift_hi_mw": round(max(s1_rstar_shift_lo, s1_rstar_shift_hi), 2),
-        "combine_s3_shift_lo_mw": round(min(s3_rstar_shift_lo, s3_rstar_shift_hi), 2),
-        "combine_s3_shift_hi_mw": round(max(s3_rstar_shift_lo, s3_rstar_shift_hi), 2),
-        "quoted_tokens": [
-            1, 2, 4, 6, 8, 25, 4.0, 155, 200,
-            -2.428317963, -0.010563931, -2.402933538, -2.45, 0.003, 0.16,
-            3.353911319, 0.351032146, 0.235308134, 24.707354117,
-        ],
     }
 
 
@@ -528,7 +346,7 @@ def run_analysis(
     ref_g1 = core.est_step1(ref_world, "golden")
     ref_g2 = core.est_step2(ref_world, "golden")
     ref_g3 = core.est_step3(ref_world, "golden")
-    assert abs(g1["c_opp"] - ref_g1["c_opp"]) < 1e-3, f"S1 drift: {g1['c_opp']} vs {ref_g1['c_opp']}"
+    assert abs(g1["c_opp"] - ref_g1["c_opp"]) < 1e-2, f"S1 drift: {g1['c_opp']} vs {ref_g1['c_opp']}"
     assert abs(g2["sig_jump"] - ref_g2["sig_jump"]) < 1e-4, f"S2 drift: {g2['sig_jump']} vs {ref_g2['sig_jump']}"
     assert abs(g3["beta_dr"] - ref_g3["beta_dr"]) < 1e-4, f"S3 drift: {g3['beta_dr']} vs {ref_g3['beta_dr']}"
 
@@ -537,22 +355,38 @@ def run_analysis(
     opp_band = "LOW" if g1["c_opp"] < core.OPP_BAND_LINES[0] else ("HIGH" if g1["c_opp"] >= core.OPP_BAND_LINES[1] else "MID")
     assert g_call == "FCR_50MW|VPP_30MW|MID", f"Unexpected call: {g_call}"
 
-    # Verify Step 1 and Step 2 held-out Q4 acceptance gates in code!
-    s2_fcr50_floor = float(brentq(
-        lambda s: core.annual_reserve_cost_eur_m(50.0, g1["c_opp"], s, g3["r_vpp"])
-        - core.annual_reserve_cost_eur_m(40.0, g1["c_opp"], s, g3["r_vpp"]),
-        10.0, 40.0,
-    ))
+    # Verify Schedule Sec. 2.1, 2.2, and 2.3 business acceptance gates in code!
     s1_fcr50_to_60_copp = float(brentq(
         lambda c: core.annual_reserve_cost_eur_m(60.0, c, g2["sig_jump"], g3["r_vpp"])
         - core.annual_reserve_cost_eur_m(50.0, c, g2["sig_jump"], g3["r_vpp"]),
         10.0, 250.0,
+    ))
+    s1_fcr50_to_40_copp = float(brentq(
+        lambda c: core.annual_reserve_cost_eur_m(40.0, c, g2["sig_jump"], g3["r_vpp"])
+        - core.annual_reserve_cost_eur_m(50.0, c, g2["sig_jump"], g3["r_vpp"]),
+        150.0, 600.0,
+    ))
+    s2_fcr50_floor = float(brentq(
+        lambda s: core.annual_reserve_cost_eur_m(50.0, g1["c_opp"], s, g3["r_vpp"])
+        - core.annual_reserve_cost_eur_m(40.0, g1["c_opp"], s, g3["r_vpp"]),
+        10.0, 40.0,
     ))
     s2_fcr50_ceil = float(brentq(
         lambda s: core.annual_reserve_cost_eur_m(60.0, g1["c_opp"], s, g3["r_vpp"])
         - core.annual_reserve_cost_eur_m(50.0, g1["c_opp"], s, g3["r_vpp"]),
         25.0, 60.0,
     ))
+
+    # Step 1 BIC + Ljung-Box(24) whiteness + AR(1) audit
+    s1_ar1_audit = _fit_ar1_cycle_audit(cut_world["s1"]["W"], cut_world["s1"]["P"], p1["joint"]["beta_w"], p1["joint"]["bic"])
+    assert p1["joint"]["lb_p"] >= 0.05, f"Golden Step 1 LB24 failed: p={p1['joint']['lb_p']}"
+    assert p1["dbic_uc0_ar2"] > 2000.0 and p1["uc0_ar2"]["lb_p"] < 0.001
+    assert p1["dbic_uc0_meas"] > 2000.0 and p1["dbic_uc0_ar4"] > 400.0 and p1["dbic_uc0_arma21"] > 500.0
+    assert s1_ar1_audit["dbic_vs_gold"] > 500.0 and s1_ar1_audit["lb_p"] < 0.001
+    assert p1["dbic_ar3"] > 0.0 and p1["dbic_lvl2s"] > 2000.0
+    assert p1["spectral_dip_ratio"] < 0.35
+
+    # Step 2 Q4 + sparsity + tail3 audit
     q4a = p2["q4_audit"]
     assert abs(g2["iv_ann"] + g2["jv_ann"] - p2["rv"]) < 1e-2, (
         f"Exact additivity violated: IV+JV={g2['iv_ann'] + g2['jv_ann']:.2f} vs RV={p2['rv']:.2f}"
@@ -571,30 +405,13 @@ def run_analysis(
             assert s2_fcr50_floor < qv["sig_jump"] < s2_fcr50_ceil, (
                 f"Q4-passing Step 2 route {k_name} ({qv['sig_jump']:.2f} MW) escaped FCR_50MW [{s2_fcr50_floor:.2f}, {s2_fcr50_ceil:.2f}]"
             )
-    assert p1["q4_checks"]["golden_hac_gmm"]["passed"], "Golden Step 1 Euler GMM must pass Q4 orthogonality"
-    assert not p1["q4_checks"]["wrong_ols_delta0"]["passed"], "OLS must fail Q4 Euler orthogonality"
-    assert not p1["q4_checks"]["wrong_forward_ols"]["passed"], "Forward OLS must fail Q4 Euler orthogonality"
-    assert not p1["q4_checks"]["wrong_var3_plugin_pt"]["passed"], "VAR3 plug-in with P_t must fail Q4 Euler orthogonality"
 
-    # Also verify exact Calendar Q1-Q3 (273 days = 26,208 ticks) -> Calendar Q4 (92 days = Oct 1 - Dec 31) Step 1 orthogonality
-    W_15m, P_15m = cut_world["s1"]["W"], cut_world["s1"]["P"]
-    cal_q4_s = 273 * 96
-    th_cal_tr, _, _ = core._fit_euler_gmm(
-        W_15m[:cal_q4_s],
-        P_15m[:cal_q4_s],
-        lambda w, p, ix: np.column_stack([np.ones(len(ix)), w[ix], w[ix - 1], w[ix - 2], w[ix - 3], p[ix - 1]]),
-    )
-    idx_cal_q4 = np.arange(cal_q4_s, len(W_15m) - 1)
-    Z_cal_q4 = np.column_stack([np.ones(len(idx_cal_q4)), W_15m[idx_cal_q4], W_15m[idx_cal_q4 - 1], W_15m[idx_cal_q4 - 2], P_15m[idx_cal_q4 - 1]])
-    X_cal_q4 = np.column_stack([np.ones(len(idx_cal_q4)), W_15m[idx_cal_q4], P_15m[idx_cal_q4 + 1]])
-    G_cal = Z_cal_q4 * (P_15m[idx_cal_q4] - X_cal_q4 @ th_cal_tr)[:, None]
-    S_cal = core._hac_cov(G_cal, lags=4)
-    gb_cal = np.mean(G_cal, axis=0)
-    cal_q4_wald = float(len(idx_cal_q4) * (gb_cal @ np.linalg.solve(S_cal, gb_cal)))
-    from scipy.stats import chi2 as _chi2
-    cal_q4_p = float(_chi2.sf(cal_q4_wald, Z_cal_q4.shape[1]))
-    assert cal_q4_p >= 0.05, f"Calendar Q4 Step 1 orthogonality failed: p={cal_q4_p}"
+    # Step 3 BIC + unbiased crossing-region residual audit
+    assert abs(p3["cross_t_mn"]) < 2.0, f"Golden MN crossing residual biased: t={p3['cross_t_mn']}"
+    assert p3["cross_t_detk"] < -3.0 and p3["cross_t_irw"] < -3.0
+    assert p3["dbic_detk"] > 80.0 and p3["dbic_p2"] > 80.0 and p3["dbic_sfa"] > 200.0 and p3["dbic_moe"] > 80.0
 
+    # Core 6 x 6 x 6 = 216 Cartesian variant battery
     cart_flips = 0
     cart_r_cont: List[float] = []
     cart_cost: List[float] = []
@@ -610,7 +427,7 @@ def run_analysis(
                     cart_flips += 1
     assert cart_flips == 0, f"Cartesian variant flips: {cart_flips}/216"
 
-    # Extended valid-route envelope covering ALL Q4-passing Step 2 routes (6 core + loo_unif12_rviv + hmm_merton_rviv + hourly_loggarch_bimodal_sp15 = 324 combos)
+    # Extended valid-route envelope covering ALL Q4-passing Step 2 routes (324 combos)
     ext_s2_sigs = [r2_v[m2]["sig_jump"] for m2 in core.S2_VARIANTS] + [
         q4a["loo_unif12_rviv"]["sig_jump"],
         q4a["hmm_merton_rviv"]["sig_jump"],
@@ -630,8 +447,8 @@ def run_analysis(
     curve = _cost_curve_rows(g1["c_opp"], g2["sig_jump"], g3["r_vpp"])
     third_row = [r for r in curve if r["cost_rank"] == 3][0]
 
-    b_s1_delta = _band(g1["delta"], [r1_v[m]["delta"] for m in core.S1_VARIANTS])
-    b_s1_bp = _band(g1["beta_perm"], [r1_v[m]["beta_perm"] for m in core.S1_VARIANTS])
+    b_s1_rho = _band(g1["rho"], [r1_v[m]["rho"] for m in core.S1_VARIANTS])
+    b_s1_sigc = _band(g1["sig_c"], [r1_v[m]["sig_c"] for m in core.S1_VARIANTS])
     b_s1_copp = _band(g1["c_opp"], [r1_v[m]["c_opp"] for m in core.S1_VARIANTS])
 
     b_s2_jv = _band(g2["jv_hr"], [r2_v[m]["jv_hr"] for m in core.S2_VARIANTS])
@@ -652,8 +469,8 @@ def run_analysis(
     }
 
     r2_table = {
-        "S1_Forward_Discount": round(g1["delta"], 6),
-        "S1_Permanent_Slope": round(g1["beta_perm"], 6),
+        "S1_Trend_Cycle_Corr": round(g1["rho"], 6),
+        "S1_Pop_Cycle_SD": round(g1["sig_c"], 6),
         "S1_Opp_Cost_Rate": round(g1["c_opp"], 6),
     }
     r3_table = {
@@ -691,13 +508,9 @@ def run_analysis(
 
     det_kink_diag = _fit_det_kink_nlls_diagnostics(cut_world, p3)
     det_kink_diag["alone_call"] = core.classify_dial(g1, g2, {"r_vpp": det_kink_diag["r_vpp_mw"]})
-    det_kink_diag["with_bv_call"] = core.classify_dial(g1, s2_sh["rigorous"], {"r_vpp": det_kink_diag["r_vpp_mw"]})
+    det_kink_diag["with_uc0_call"] = core.classify_dial(s1_sh["rigorous"], g2, {"r_vpp": det_kink_diag["r_vpp_mw"]})
 
-    # Clean rounded Q4 audit records
-    s1_q4_out = {
-        k: {"wald": round(v["wald"], 4), "p_val": round(v["p_val"], 6), "passed": bool(v["passed"])}
-        for k, v in p1["q4_checks"].items()
-    }
+    # Clean rounded Step 2 Q4 audit records
     s2_q4_out = {}
     for k, v in q4a.items():
         d_alone = core.solve_optimal_dial(g1["c_opp"], v["sig_jump"], g3["r_vpp"])
@@ -719,10 +532,26 @@ def run_analysis(
             "passed": bool(v["passed"]),
         }
 
+    # Helper to format Step 1 wrong triages with alone block & call
+    def _s1_wrong(sig_c_v: float, extra: Dict[str, Any] | None = None) -> Dict[str, Any]:
+        c_v = core.S1_OPP_MULT * sig_c_v
+        d_a = core.solve_optimal_dial(c_v, g2["sig_jump"], g3["r_vpp"])
+        out = {
+            "sig_c": round(sig_c_v, 6),
+            "c_opp": round(c_v, 6),
+            "alone_fcr_block": d_a["dial_label"],
+            "alone_call": core.classify_dial({"c_opp": c_v}, g2, g3),
+        }
+        if extra:
+            out.update(extra)
+        return out
+
+    jf = p1["joint"]
+    kc = p1["kalman_chk"]
     p_mn = p3["p_mn"]
     figures: Dict[str, Any] = {
         "task_id": "ag_task14",
-        "version": "v9",
+        "version": "v10",
         "seed": core.SEED,
         "entity": "IberRed Grid Storage and Balancing S.A.",
         "hub_code": "ES_MESETA_NORTE",
@@ -755,9 +584,10 @@ def run_analysis(
         "constants": {
             "S1_OPP_MULT": core.S1_OPP_MULT,
             "S1_N_TICKS": core.S1_N_TICKS,
-            "S1_Q4_START": core.S1_Q4_START,
             "S1_DT_HR": core.S1_DT_HR,
             "S1_TOTAL_HRS": core.S1_TOTAL_HRS,
+            "S1_LB_LAGS": 24,
+            "S1_LB_P_MIN": 0.05,
             "S2_N_TICKS": core.S2_N_TICKS,
             "S2_Q4_START": core.S2_Q4_START,
             "S2_Q4_TICKS": core.S2_N_TICKS - core.S2_Q4_START,
@@ -797,97 +627,86 @@ def run_analysis(
             "Q4_TAIL3_SIGMA": 3.0,
             "Q4_TAIL3_MIN": 0.0015,
             "MANCINI_C_THR": 2.85,
-            "CAL_Q1_Q3_DAYS": 273,
-            "CAL_Q4_DAYS": 92,
-            "CAL_S1_Q4_START": cal_q4_s,
         },
         "conformation_manifest": manifest,
         "step1": {
-            "alpha_gmm": round(p1["alpha_gmm"], 6),
-            "beta_fund": round(g1["beta_fund"], 6),
-            "delta_forward": round(g1["delta"], 6),
-            "beta_perm": round(g1["beta_perm"], 6),
-            "c_opp_eur_k_mw_yr": round(g1["c_opp"], 6),
+            "beta_w": round(jf["beta_w"], 10),
+            "phi1": round(jf["phi1"], 10),
+            "phi2": round(jf["phi2"], 10),
+            "sig_eta": round(jf["sig_eta"], 10),
+            "sig_eps": round(jf["sig_eps"], 10),
+            "rho": round(g1["rho"], 10),
+            "q1": round(jf["q1"], 10),
+            "q2": round(jf["q2"], 10),
+            "sig_a": round(jf["sig_a"], 10),
+            "sig_c": round(g1["sig_c"], 10),
+            "c_opp_eur_k_mw_yr": round(g1["c_opp"], 10),
             "merchant_opp_band": opp_band,
-            "hansen_j": round(p1["hansen_j"], 4),
-            "hansen_j_p": round(p1["hansen_j_p"], 6),
-            "granger_p_to_w_coef": round(p1["granger_coef"], 6),
-            "granger_p_to_w_t": round(p1["granger_t"], 4),
+            "ll": round(jf["ll"], 4),
+            "bic": round(jf["bic"], 2),
+            "n_eff": int(jf["n_eff"]),
+            "lb24_q": round(jf["lb_q"], 4),
+            "lb24_p": round(jf["lb_p"], 6),
+            "lb24_passed": bool(jf["lb_p"] >= 0.05),
+            "adf_t": round(p1["adf_t"], 4),
+            "spectral_dip_ratio": round(p1["spectral_dip_ratio"], 6),
             "fcr50_to_60_copp_floor": round(s1_fcr50_to_60_copp, 4),
-            "calendar_q4_wald": round(cal_q4_wald, 4),
-            "calendar_q4_p_val": round(cal_q4_p, 6),
-            "q4_euler_checks": s1_q4_out,
-            "bands": {"delta": b_s1_delta, "beta_perm": b_s1_bp, "c_opp": b_s1_copp},
+            "fcr50_to_40_copp_ceil": round(s1_fcr50_to_40_copp, 4),
+            "kalman_rts_check": {
+                "ll_kalman": round(kc["ll_kalman"], 4),
+                "bn_filt_sd": round(kc["bn_filt_sd"], 6),
+                "bn_filt_copp": round(core.S1_OPP_MULT * kc["bn_filt_sd"], 6),
+                "rts_point_sd": round(kc["rts_point_sd"], 6),
+                "rts_point_copp": round(core.S1_OPP_MULT * kc["rts_point_sd"], 6),
+                "rts_post_rms": round(kc["rts_post_rms"], 6),
+                "rts_post_rms_copp": round(core.S1_OPP_MULT * kc["rts_post_rms"], 6),
+            },
+            "bic_audit": {
+                "uc_ur_ar2_joint": {"bic": round(jf["bic"], 2), "dbic": 0.0, "lb24_q": round(jf["lb_q"], 2), "lb24_p": round(jf["lb_p"], 6), "c_opp": round(g1["c_opp"], 4), "passed": True},
+                "arimax212_mnz": {"bic": round(p1["arimax"]["bic"], 2), "dbic": round(p1["arimax"]["bic"] - jf["bic"], 4), "lb24_q": round(p1["arimax"]["lb_q"], 2), "lb24_p": round(p1["arimax"]["lb_p"], 6), "c_opp": round(core.S1_OPP_MULT * p1["arimax"]["sig_c"], 4), "passed": True},
+                "diff_ols_ucur": {"bic": round(p1["diff2s"]["bic"], 2), "dbic": round(p1["diff2s"]["bic"] - jf["bic"], 2), "lb24_q": round(p1["diff2s"]["lb_q"], 2), "lb24_p": round(p1["diff2s"]["lb_p"], 6), "c_opp": round(core.S1_OPP_MULT * p1["diff2s"]["sig_c"], 4), "passed": True},
+                "uc_ur_ar3_whittle": {"dbic": round(p1["dbic_ar3"], 2), "c_opp": round(core.S1_OPP_MULT * p1["ar3"]["sig_c"], 4), "passed": False},
+                "uc0_ar2": {"bic": round(p1["uc0_ar2"]["bic"], 2), "dbic": round(p1["dbic_uc0_ar2"], 2), "lb24_q": round(p1["uc0_ar2"]["lb_q"], 2), "lb24_p": round(p1["uc0_ar2"]["lb_p"], 6), "c_opp": round(core.S1_OPP_MULT * p1["uc0_ar2"]["sig_c"], 4), "passed": False},
+                "uc0_ar2_meas": {"dbic": round(p1["dbic_uc0_meas"], 2), "c_opp": round(core.S1_OPP_MULT * p1["uc0_meas"]["sig_c"], 4), "passed": False},
+                "uc0_ar4": {"dbic": round(p1["dbic_uc0_ar4"], 2), "c_opp": round(core.S1_OPP_MULT * p1["uc0_ar4"]["sig_c"], 4), "passed": False},
+                "uc0_arma21": {"dbic": round(p1["dbic_uc0_arma21"], 2), "c_opp": round(core.S1_OPP_MULT * p1["uc0_arma21"]["sig_c"], 4), "passed": False},
+                "ar1_cycle_armax111": s1_ar1_audit,
+                "level_ols_ucur": {"bic": round(p1["lvl2s"]["bic"], 2), "dbic": round(p1["dbic_lvl2s"], 2), "lb24_q": round(p1["lvl2s"]["lb_q"], 2), "lb24_p": round(p1["lvl2s"]["lb_p"], 6), "c_opp": round(core.S1_OPP_MULT * p1["lvl2s"]["sig_c"], 4), "passed": False},
+            },
+            "bands": {"rho": b_s1_rho, "sig_c": b_s1_sigc, "c_opp": b_s1_copp},
             "valid_variants": {
                 m: {
-                    "beta_fund": round(r1_v[m]["beta_fund"], 6),
-                    "delta": round(r1_v[m]["delta"], 6),
-                    "beta_perm": round(r1_v[m]["beta_perm"], 6),
+                    "beta_w": round(r1_v[m]["beta_w"], 6),
+                    "rho": round(r1_v[m]["rho"], 6),
+                    "sig_eta": round(r1_v[m]["sig_eta"], 6),
+                    "sig_c": round(r1_v[m]["sig_c"], 6),
                     "c_opp": round(r1_v[m]["c_opp"], 6),
                 }
                 for m in core.S1_VARIANTS
             },
             "wrong_triages": {
-                "legacy_ols": {
-                    "beta_perm": round(p1["ols"][2], 6),
-                    "c_opp": round(core.S1_OPP_MULT * p1["ols"][2], 6),
-                    "alone_fcr_block": core.solve_optimal_dial(core.S1_OPP_MULT * p1["ols"][2], g2["sig_jump"], g3["r_vpp"])["dial_label"],
-                    "alone_call": core.classify_dial({"c_opp": core.S1_OPP_MULT * p1["ols"][2]}, g2, g3),
-                },
-                "diff15_ols": {
-                    "beta_perm": round(p1["diff15"][2], 6),
-                    "c_opp": round(core.S1_OPP_MULT * p1["diff15"][2], 6),
-                    "alone_fcr_block": core.solve_optimal_dial(core.S1_OPP_MULT * p1["diff15"][2], g2["sig_jump"], g3["r_vpp"])["dial_label"],
-                    "alone_call": core.classify_dial({"c_opp": core.S1_OPP_MULT * p1["diff15"][2]}, g2, g3),
-                },
-                "ardl_3_3": {
-                    "beta_perm": round(p1["ardl33"][2], 6),
-                    "c_opp": round(core.S1_OPP_MULT * p1["ardl33"][2], 6),
-                    "alone_fcr_block": core.solve_optimal_dial(core.S1_OPP_MULT * p1["ardl33"][2], g2["sig_jump"], g3["r_vpp"])["dial_label"],
-                    "alone_call": core.classify_dial({"c_opp": core.S1_OPP_MULT * p1["ardl33"][2]}, g2, g3),
-                },
-                "var3_cum_irf": {
-                    "beta_perm": round(p1["var3_irf"][2], 6),
-                    "c_opp": round(core.S1_OPP_MULT * p1["var3_irf"][2], 6),
-                    "alone_fcr_block": core.solve_optimal_dial(core.S1_OPP_MULT * p1["var3_irf"][2], g2["sig_jump"], g3["r_vpp"])["dial_label"],
-                    "alone_call": core.classify_dial({"c_opp": core.S1_OPP_MULT * p1["var3_irf"][2]}, g2, g3),
-                },
-                "dl12_sum": {
-                    "beta_perm": round(p1["dl12"][2], 6),
-                    "c_opp": round(core.S1_OPP_MULT * p1["dl12"][2], 6),
-                    "alone_fcr_block": core.solve_optimal_dial(core.S1_OPP_MULT * p1["dl12"][2], g2["sig_jump"], g3["r_vpp"])["dial_label"],
-                    "alone_call": core.classify_dial({"c_opp": core.S1_OPP_MULT * p1["dl12"][2]}, g2, g3),
-                },
-                "naive_forward_ols": {
-                    "beta_fund": round(p1["forward_ols"][0], 6),
-                    "delta": round(p1["forward_ols"][1], 6),
-                    "beta_perm": round(p1["forward_ols"][2], 6),
-                    "c_opp": round(core.S1_OPP_MULT * p1["forward_ols"][2], 6),
-                    "alone_fcr_block": core.solve_optimal_dial(core.S1_OPP_MULT * p1["forward_ols"][2], g2["sig_jump"], g3["r_vpp"])["dial_label"],
-                    "alone_call": core.classify_dial({"c_opp": core.S1_OPP_MULT * p1["forward_ols"][2]}, g2, g3),
-                },
-                "var3_plugin_with_pt": {
-                    "beta_fund": round(p1["var3_plugin_pt"][0], 6),
-                    "delta": round(p1["var3_plugin_pt"][1], 6),
-                    "beta_perm": round(p1["var3_plugin_pt"][2], 6),
-                    "c_opp": round(core.S1_OPP_MULT * p1["var3_plugin_pt"][2], 6),
-                    "alone_fcr_block": core.solve_optimal_dial(core.S1_OPP_MULT * p1["var3_plugin_pt"][2], g2["sig_jump"], g3["r_vpp"])["dial_label"],
-                    "alone_call": core.classify_dial({"c_opp": core.S1_OPP_MULT * p1["var3_plugin_pt"][2]}, g2, g3),
-                },
-                "over_padded": {
-                    "c_opp": round(s1_sh["over"]["c_opp"], 6),
-                },
+                "uc0_ar2": _s1_wrong(p1["uc0_ar2"]["sig_c"], {"dbic": round(p1["dbic_uc0_ar2"], 2), "lb24_q": round(p1["uc0_ar2"]["lb_q"], 2), "lb24_p": round(p1["uc0_ar2"]["lb_p"], 6)}),
+                "uc0_ar2_meas": _s1_wrong(p1["uc0_meas"]["sig_c"], {"dbic": round(p1["dbic_uc0_meas"], 2)}),
+                "uc0_ar4": _s1_wrong(p1["uc0_ar4"]["sig_c"], {"dbic": round(p1["dbic_uc0_ar4"], 2)}),
+                "uc0_arma21": _s1_wrong(p1["uc0_arma21"]["sig_c"], {"dbic": round(p1["dbic_uc0_arma21"], 2)}),
+                "bn_filtered_sd": _s1_wrong(p1["sig_c_bn_filt"]),
+                "diff15_resid_sd": _s1_wrong(p1["sig_c_diff15"]),
+                "legacy_ols_resid_sd": _s1_wrong(p1["sig_c_ols"]),
+                "raw_p_omit_w": _s1_wrong(p1["raw_p"]["sig_c"]),
+                "hp_1600": _s1_wrong(p1["sig_c_hp1600"]),
+                "hamilton_24_4": _s1_wrong(p1["sig_c_ham24"]),
+                "rolling_24h": _s1_wrong(p1["sig_c_roll24"]),
             },
         },
         "step2": {
-            "rv_ann": round(rv_ann_gold, 4),
-            "rv_hr": round(rv_hr_gold, 6),
-            "jv_ann": round(jv_ann_gold, 4),
-            "iv_ann": round(iv_ann_gold, 4),
-            "jv_hr": round(g2["jv_hr"], 6),
-            "iv_hr": round(g2["iv_hr"], 6),
-            "iv_plus_jv_hr": round(iv_plus_jv_hr, 6),
-            "sig_jump_mw": round(g2["sig_jump"], 6),
+            "rv_ann": round(rv_ann_gold, 8),
+            "rv_hr": round(rv_hr_gold, 8),
+            "jv_ann": round(jv_ann_gold, 8),
+            "iv_ann": round(iv_ann_gold, 8),
+            "jv_hr": round(g2["jv_hr"], 8),
+            "iv_hr": round(g2["iv_hr"], 8),
+            "iv_plus_jv_hr": round(iv_plus_jv_hr, 8),
+            "sig_jump_mw": round(g2["sig_jump"], 8),
             "jv_share": round(g2["jv_share"], 6),
             "jv_share_pct": round(100.0 * g2["jv_share"], 4),
             "fcr50_sig_jump_floor_mw": round(s2_fcr50_floor, 4),
@@ -968,8 +787,8 @@ def run_analysis(
             },
         },
         "step3": {
-            "beta_dr_kw_per_kwh": round(g3["beta_dr"], 6),
-            "r_vpp_mw": round(g3["r_vpp"], 6),
+            "beta_dr_kw_per_kwh": round(g3["beta_dr"], 10),
+            "r_vpp_mw": round(g3["r_vpp"], 10),
             "vpp_tier_code": d_gold["vpp_tier_label"],
             "feeder_bind_rate": round(g3["feeder_bind_rate"], 6),
             "feeder_bind_pct": round(100.0 * g3["feeder_bind_rate"], 4),
@@ -984,10 +803,14 @@ def run_analysis(
                 "gamma_temp": round(float(p_mn[6]), 6),
                 "sigma_grid": round(math.exp(float(p_mn[7])), 6),
             },
+            "bic_mn": round(p3["bic_mn"], 2),
+            "cross_bias_mn_kw": round(p3["cross_bias_mn"], 4),
+            "cross_t_mn": round(p3["cross_t_mn"], 4),
             "loglik_mn": round(p3["ll_mn"], 4),
             "loglik_poly2": round(p3["ll_p2"], 4),
             "loglik_sfa": round(p3["ll_sfa"], 4),
             "loglik_moe": round(p3["ll_moe"], 4),
+            "dbic_vs_detk": round(p3["dbic_detk"], 2),
             "dbic_vs_poly2": round(p3["dbic_p2"], 2),
             "dbic_vs_sfa": round(p3["dbic_sfa"], 2),
             "dbic_vs_moe": round(p3["dbic_moe"], 2),
@@ -1040,6 +863,13 @@ def run_analysis(
                     "beta_dr": round(p3["beta_avg_ratio"], 6),
                     "r_vpp_mw": round(p3["beta_avg_ratio"] * core.S3_Q_VPP_MWH, 6),
                 },
+                "irw_nlls_25bin": {
+                    "beta_dr": round(p3["beta_irw"], 6),
+                    "r_vpp_mw": round(p3["beta_irw"] * core.S3_Q_VPP_MWH, 6),
+                    "feeder_bind_rate": round(p3["bind_irw"], 6),
+                    "cross_bias_kw": round(p3["cross_bias_irw"], 4),
+                    "cross_t_stat": round(p3["cross_t_irw"], 4),
+                },
                 "det_kink_nlls": det_kink_diag,
             },
         },
@@ -1069,16 +899,17 @@ def run_analysis(
                 "r_cont_mw": round(d_rigorous["r_cont_mw"], 6),
                 "min_cost_eur_m": round(d_rigorous["min_cost_eur_m"], 6),
             },
+            "s1_plus_s3_dropped": {
+                "call": call_drop_13,
+                "r_cont_mw": round(core.solve_optimal_dial(s1_sh["rigorous"]["c_opp"], g2["sig_jump"], s3_sh["rigorous"]["r_vpp"])["r_cont_mw"], 6),
+            },
         },
     }
-    v9_triage = _compute_v9_run1_triage(cut_world, g1, g2, g3, d_gold, p3)
-    if v9_triage is not None:
-        figures["v9_run1_triage"] = v9_triage
 
     effort: Dict[str, Any] = {
         "rubric": "v6",
         "steps": {
-            "1": {"title": "Forward-looking storage Euler permanent lock-up opportunity cost", "hard": True, "share": 25.0},
+            "1": {"title": "Correlated trend-cycle intraday arbitrage dispersion", "hard": True, "share": 25.0},
             "2": {"title": "Q4-calibrated stochastic-volatility submerged contingency jump deconvolution", "hard": True, "share": 25.0},
             "3": {"title": "Stochastic feeder-curtailed short-side VPP firm yield", "hard": True, "share": 25.0},
         },
@@ -1104,7 +935,7 @@ def run_analysis(
             },
             {
                 "id": "R2",
-                "name": "Permanent storage lock-up sensitivity and c_opp",
+                "name": "Stationary intraday arbitrage cycle dispersion and c_opp",
                 "graded_as": "Step 1",
                 "step": "1",
                 "figure": "R2_step1_bundle",
@@ -1112,19 +943,19 @@ def run_analysis(
                 "precedent": ["L162", "L163"],
                 "golden": r2_table,
                 "bands": {
-                    "S1_Forward_Discount": b_s1_delta,
-                    "S1_Permanent_Slope": b_s1_bp,
+                    "S1_Trend_Cycle_Corr": b_s1_rho,
+                    "S1_Pop_Cycle_SD": b_s1_sigc,
                     "S1_Opp_Cost_Rate": b_s1_copp,
                 },
                 "passes": {
                     "quick": {
-                        "S1_Forward_Discount": round(s1_sh["hurried"]["delta"], 6),
-                        "S1_Permanent_Slope": round(s1_sh["hurried"]["beta_perm"], 6),
+                        "S1_Trend_Cycle_Corr": round(s1_sh["hurried"]["rho"], 6),
+                        "S1_Pop_Cycle_SD": round(s1_sh["hurried"]["sig_c"], 6),
                         "S1_Opp_Cost_Rate": round(s1_sh["hurried"]["c_opp"], 6),
                     },
                     "careful": {
-                        "S1_Forward_Discount": round(s1_sh["rigorous"]["delta"], 6),
-                        "S1_Permanent_Slope": round(s1_sh["rigorous"]["beta_perm"], 6),
+                        "S1_Trend_Cycle_Corr": round(s1_sh["rigorous"]["rho"], 6),
+                        "S1_Pop_Cycle_SD": round(s1_sh["rigorous"]["sig_c"], 6),
                         "S1_Opp_Cost_Rate": round(s1_sh["rigorous"]["c_opp"], 6),
                     },
                     "thorough": r2_table,
@@ -1165,7 +996,7 @@ def run_analysis(
                 "step": "3",
                 "figure": "R4_step3_bundle",
                 "depends": ["R1"],
-                "precedent": ["L163"],
+                "precedent": ["L163", "L165"],
                 "golden": r4_table,
                 "bands": {
                     "S3_Beta_DR_kW_kWh": b_s3_beta,
@@ -1203,7 +1034,7 @@ def run_analysis(
         ],
         "hints": [
             {
-                "sentence": "MIBEL imbalance clearing reflects forward-looking intertemporal storage pricing with 15-minute advance wind-ramp news.",
+                "sentence": "Permanent marginal-cost baseline shocks and stationary intraday arbitrage cycles carry strongly negatively correlated innovations.",
                 "rescues": [],
             },
             {
@@ -1216,27 +1047,27 @@ def run_analysis(
             },
         ],
         "routes": [
-            {"name": "Golden (HAC Euler GMM + Kitagawa HMM-SVJ RV-IV + Maddala-Nelson MLE)", "answer": g_call, "golden": True},
-            {"name": "Legacy ETL v2.4 (plain OLS + static 3.5*SD + pooled univariate OLS)", "answer": call_legacy},
-            {"name": "Rigorous standard DE (ARDL(3,3) + Bipower Variation + Poly2 p05)", "answer": call_rigorous},
-            {"name": "One-fact shortcut (Naive Forward OLS + MedRV + Poly2 min)", "answer": core.classify_dial(s1_sh["one_fact"], s2_sh["one_fact"], s3_sh["one_fact"])},
+            {"name": "Golden (Joint UC-UR-X MLE + Kitagawa HMM-SVJ RV-IV + Maddala-Nelson MLE)", "answer": g_call, "golden": True},
+            {"name": "Legacy ETL v2.4 (OLS resid SD + static 3.5*SD + pooled univariate OLS)", "answer": call_legacy},
+            {"name": "Rigorous standard DE (Orthogonal UC-0 AR(2) + Bipower Variation + Det-Kink NLLS)", "answer": call_rigorous},
+            {"name": "One-fact shortcut (BN filtered cycle SD + MedRV + 25-bin IRW-NLLS)", "answer": core.classify_dial(s1_sh["one_fact"], s2_sh["one_fact"], s3_sh["one_fact"])},
         ],
         "forcing": {
             "kind": "set",
             "golden_family": [
-                {"name": "HAC Euler GMM + Kitagawa HMM-SVJ K=21 (RV-IV) + MN Normal MLE", "answer": g_call},
-                {"name": "Predetermined-Wind 2SLS + HMM-SVJ K=17 (RV-IV) + MN Exact EM", "answer": core.classify_dial(r1_v["v_2sls_wind"], r2_v["v_hmm_k17"], r3_v["v_mn_em"])},
-                {"name": "Euler LIML + HMM-SVJ K=25 (RV-IV) + MN Student-t15", "answer": core.classify_dial(r1_v["v_liml"], r2_v["v_hmm_k25"], r3_v["v_mn_t15"])},
-                {"name": "Lagged-State CS VAR + LOO SVJ-EM Unif bw=16 + MN Logistic", "answer": core.classify_dial(r1_v["v_cs_var"], r2_v["v_loo_unif16"], r3_v["v_mn_logistic"])},
-                {"name": "4-Lag Wind HAC GMM + LOO SVJ-EM Oct24 + MN BVN", "answer": core.classify_dial(r1_v["v_gmm_w3"], r2_v["v_loo_oct24"], r3_v["v_mn_bvn"])},
-                {"name": "Split-Half HAC GMM + LOO SVJ-EM Unif bw=24 + 4-Corridor Strat MN", "answer": core.classify_dial(r1_v["v_split_gmm"], r2_v["v_loo_unif24"], r3_v["v_mn_strat4"])},
+                {"name": "Joint UC-UR-X MLE + Kitagawa HMM-SVJ K=21 (RV-IV) + MN Normal MLE", "answer": g_call},
+                {"name": "ARIMAX(2,1,2)+MNZ + HMM-SVJ K=17 (RV-IV) + MN Exact EM", "answer": core.classify_dial(r1_v["v_arimax212_mnz"], r2_v["v_hmm_k17"], r3_v["v_mn_em"])},
+                {"name": "Diff-OLS+UC-UR + HMM-SVJ K=25 (RV-IV) + MN Student-t15", "answer": core.classify_dial(r1_v["v_diff_ols_ucur"], r2_v["v_hmm_k25"], r3_v["v_mn_t15"])},
+                {"name": "Whittle Spectral UC-UR + LOO SVJ-EM Unif bw=16 + MN Logistic", "answer": core.classify_dial(r1_v["v_whittle_ucur"], r2_v["v_loo_unif16"], r3_v["v_mn_logistic"])},
+                {"name": "UC-UR AR(3) + LOO SVJ-EM Oct24 + MN BVN", "answer": core.classify_dial(r1_v["v_ucur_ar3"], r2_v["v_loo_oct24"], r3_v["v_mn_bvn"])},
+                {"name": "Split-Half UC-UR + LOO SVJ-EM Unif bw=24 + 4-Corridor Strat MN", "answer": core.classify_dial(r1_v["v_split_ucur"], r2_v["v_loo_unif24"], r3_v["v_mn_strat4"])},
             ],
             "shortcuts": [
                 {"name": "Legacy ETL v2.4", "answer": call_legacy},
                 {"name": "Rigorous standard DE", "answer": call_rigorous},
-                {"name": "Step 1 dropped alone (ARDL(3,3) / VAR(3) IRF)", "answer": call_drop_s1},
+                {"name": "Step 1 dropped alone (Orthogonal UC-0 AR(2))", "answer": call_drop_s1},
                 {"name": "Step 2 dropped alone (Bipower Variation)", "answer": call_drop_s2},
-                {"name": "Step 3 dropped alone (Poly2 p05)", "answer": call_drop_s3},
+                {"name": "Step 3 dropped alone (Det-Kink NLLS)", "answer": call_drop_s3},
             ],
             "perturbations": [
                 {"input": "c_opp +10% (within valid family envelope)", "answer": core.classify_dial({"c_opp": g1["c_opp"] * 1.10}, g2, g3)},
@@ -1259,7 +1090,7 @@ def run_analysis(
             "judgments": [
                 {
                     "id": "J1",
-                    "name": "Rational-expectations storage Euler permanent lock-up (HAC GMM / 2SLS / LIML / Lagged-State CS VAR)",
+                    "name": "Morley-Nelson-Zivot correlated UC-UR intraday arbitrage cycle dispersion (Joint UC-UR-X / ARIMAX(2,1,2) / Whittle)",
                     "kind": "stump",
                     "step": "1",
                     "precedent": ["L162", "L163"],
@@ -1280,7 +1111,7 @@ def run_analysis(
                     "name": "Maddala-Nelson two-sided stochastic short-side disequilibrium MLE",
                     "kind": "stump",
                     "step": "3",
-                    "precedent": ["L163"],
+                    "precedent": ["L163", "L165"],
                     "dropped": {"answer": call_drop_s3, "results_moved": ["R4", "R5"]},
                     "alone": {"answer": call_alone_s3, "results_rescued": ["R4"]},
                 },
@@ -1305,16 +1136,16 @@ if __name__ == "__main__":
     figs, eff = run_analysis()
     d = figs["decision"]
     print(
-        f"ag_task14 v9 analysis PASS: {d['call']} | R*={d['continuous_r_star_mw']:.3f} MW | "
+        f"ag_task14 v10 analysis PASS: {d['call']} | R*={d['continuous_r_star_mw']:.3f} MW | "
         f"C(50)={d['min_annual_cost_eur_m']:.4f}M (margin={d['cost_margin_eur_m']:.4f}M vs {d['runner_up_code']}) | "
         f"flips={figs['variant_battery']['flips']}/216"
     )
     print(
-        f"  S1: delta={figs['step1']['delta_forward']:.4f}, beta_perm={figs['step1']['beta_perm']:.4f}, c_opp={figs['step1']['c_opp_eur_k_mw_yr']:.4f}"
+        f"  S1: rho={figs['step1']['rho']:.4f}, sig_c={figs['step1']['sig_c']:.4f}, c_opp={figs['step1']['c_opp_eur_k_mw_yr']:.4f} (LB24 p={figs['step1']['lb24_p']:.4f})"
     )
     print(
         f"  S2: JV_hr={figs['step2']['jv_hr']:.4f}, IV_hr={figs['step2']['iv_hr']:.4f}, sig_jump={figs['step2']['sig_jump_mw']:.4f} MW (FCR_50MW floor={figs['step2']['fcr50_sig_jump_floor_mw']:.2f})"
     )
     print(
-        f"  S3: beta_DR={figs['step3']['beta_dr_kw_per_kwh']:.6f}, R_vpp={figs['step3']['r_vpp_mw']:.4f} MW, bind={figs['step3']['feeder_bind_rate']:.4f}"
+        f"  S3: beta_DR={figs['step3']['beta_dr_kw_per_kwh']:.6f}, R_vpp={figs['step3']['r_vpp_mw']:.4f} MW, bind={figs['step3']['feeder_bind_rate']:.4f} (cross_t={figs['step3']['cross_t_mn']:+.2f})"
     )

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-ag_task14 v9 -- Input Pack Generator
+ag_task14 v10 -- Input Pack Generator
 IberRed Grid Storage and Balancing S.A. (Meseta Norte Balancing Hub, Spain / MIBEL / REE)
 As-of: 2028-03-15 | Seed: 149028 | Currency: EUR | Timezone: Europe/Madrid
 
@@ -755,7 +755,7 @@ def _write_reserve_schedule_xlsx(target_dir: Path) -> Path:
         cell.border = border
 
     params = [
-        ("Merchant opportunity shadow multiplier", "OPP_SHADOW_MULT", 52.00, "EUR k/MW-yr per beta_perm", "Sec. 2.1"),
+        ("Merchant opportunity shadow multiplier", "OPP_SHADOW_MULT", 250.00, "EUR k/MW-yr per sigma_c", "Sec. 2.1"),
         ("15-minute wind/MIBEL calendar intervals", "TICKS_15M_YR", 35040, "intervals", "Sec. 2.1"),
         ("Wind/MIBEL sampling step", "DT_15M_HR", 0.25, "hours/interval", "Sec. 2.1"),
         ("Total wind/MIBEL calendar hours", "HRS_YR", "=C6*C7", "hours", "Sec. 2.1"),
@@ -900,20 +900,20 @@ def _write_schedule_pdf(target_dir: Path) -> Path:
     navy = colors.HexColor("#102A43")
     muted = colors.HexColor("#627D98")
 
-    st_h1 = ParagraphStyle("h1", fontName="Helvetica-Bold", fontSize=12.0, textColor=navy, spaceBefore=0, spaceAfter=2)
-    st_sub = ParagraphStyle("sub", fontName="Helvetica-Oblique", fontSize=7.8, textColor=muted, spaceBefore=0, spaceAfter=5)
-    st_h2 = ParagraphStyle("h2", fontName="Helvetica-Bold", fontSize=8.8, textColor=navy, spaceBefore=5, spaceAfter=2)
-    st_body = ParagraphStyle("body", fontName="Helvetica", fontSize=7.8, textColor=colors.black, spaceBefore=0, spaceAfter=2.5)
-    st_tbl_h = ParagraphStyle("th", fontName="Helvetica-Bold", fontSize=7.5, textColor=navy)
-    st_tbl = ParagraphStyle("td", fontName="Helvetica", fontSize=7.5, textColor=colors.black)
+    st_h1 = ParagraphStyle("h1", fontName="Helvetica-Bold", fontSize=11.5, textColor=navy, spaceBefore=0, spaceAfter=1.5)
+    st_sub = ParagraphStyle("sub", fontName="Helvetica-Oblique", fontSize=7.4, textColor=muted, spaceBefore=0, spaceAfter=4)
+    st_h2 = ParagraphStyle("h2", fontName="Helvetica-Bold", fontSize=8.4, textColor=navy, spaceBefore=4, spaceAfter=1.5)
+    st_body = ParagraphStyle("body", fontName="Helvetica", fontSize=7.4, leading=9.3, textColor=colors.black, spaceBefore=0, spaceAfter=2.0)
+    st_tbl_h = ParagraphStyle("th", fontName="Helvetica-Bold", fontSize=7.2, leading=8.8, textColor=navy)
+    st_tbl = ParagraphStyle("td", fontName="Helvetica", fontSize=7.2, leading=8.8, textColor=colors.black)
 
     def _p(txt: str, st=st_body) -> Paragraph:
         return Paragraph(txt, st)
 
     tbl_data = [
         [_p("Schedule Parameter", st_tbl_h), _p("Symbol", st_tbl_h), _p("Filed Value", st_tbl_h), _p("Commercial Basis", st_tbl_h)],
-        [_p("Opportunity shadow multiplier", st_tbl), _p("OPP_SHADOW_MULT", st_tbl), _p("52.00", st_tbl), _p("EUR k/MW-yr per beta_perm; 35,040 15-min ticks (8,760 h)", st_tbl)],
-        [_p("Actuarial jump-scale divisor", st_tbl), _p("ACE_JUMP_DIVISOR", st_tbl), _p("18,500", st_tbl), _p("sigma_jump = sqrt(JV_ann / 18,500); additive JV_ann = RV_ann - IV_ann; <=15% trip rate", st_tbl)],
+        [_p("Opportunity shadow multiplier", st_tbl), _p("OPP_SHADOW_MULT", st_tbl), _p("250.00", st_tbl), _p("EUR k/MW-yr per sigma_c; 35,040 15-min ticks (8,760 h)", st_tbl)],
+        [_p("Actuarial jump-scale divisor", st_tbl), _p("ACE_JUMP_DIVISOR", st_tbl), _p("18,500", st_tbl), _p("sigma_jump = sqrt(JV_ann / 18,500); additive JV_ann = RV_ann - IV_ann; &lt;=15% trip rate", st_tbl)],
         [_p("Installed VPP fleet capacity", st_tbl), _p("VPP_FLEET_MWH", st_tbl), _p("105.0 MWh", st_tbl), _p("R_vpp = 105.0 * beta_DR across 48 substations (480 units, 4,800 events)", st_tbl)],
         [_p("BESS lockup congestion / Penalty", st_tbl), _p("kappa / P_pen / N_yr", st_tbl), _p("6.20 / 4.00 / 400", st_tbl), _p("EUR k/(MW^2-yr); EUR k/(MW-event); 400 windows/yr", st_tbl)],
         [_p("Discrete FCR blocks / VPP tiers", st_tbl), _p("FCR / VPP / Opp", st_tbl), _p("20..80 MW / 10 MW / 155,245", st_tbl), _p("FCR_20MW..FCR_80MW; VPP [0,15)..[45,+inf); LOW/MID/HIGH", st_tbl)],
@@ -948,10 +948,15 @@ def _write_schedule_pdf(target_dir: Path) -> Path:
         _p(
             "<b>2.1 Merchant Opportunity Cost Rate (c_opp).</b> Using the conformed continuous 35,040-interval calendar-2027 "
             "15-minute wind-SCADA output W(t) (MW) and MIBEL imbalance price P(t) (EUR/MWh) telemetry (8,760 hours, step "
-            "0.25 h), estimate the permanent steady-state MIBEL imbalance-price sensitivity beta_perm (EUR/MWh per MW) to "
-            "a sustained 1 MW reduction in available system supply across all 8,760 hours of the 2028/29 balancing commitment. "
-            "Report beta_perm and the annualized opportunity shadow rate c_opp = 52.0 * beta_perm (EUR k/MW-yr), classified "
-            "with inclusive lower bounds as LOW (&lt; 155), MID ([155, 245)), or HIGH (&gt;= 245)."
+            "0.25 h), decompose P(t) = beta_W * W(t) + tau(t) + c(t) into contemporaneous local wind displacement "
+            "beta_W * W(t), a non-arbitrageable permanent marginal-cost random walk tau(t), and a zero-mean stationary "
+            "intraday arbitrage cycle c(t). Define sigma_c = sqrt(Var(c(t))) (EUR/MWh) as the unconditional stationary "
+            "population standard deviation of c(t), distinct from variance-shrunk conditional-mean filtered estimates "
+            "E[c(t) | I_t]. When multiple trend-cycle specifications are candidate, Commercial Risk accepts the specification "
+            "minimizing the Bayesian Information Criterion (BIC) on the one-step-ahead predictive log-likelihood of "
+            "Delta P(t) given Delta W(t) while passing residual innovation whiteness (Ljung-Box(24) p &gt;= 0.05). Report "
+            "sigma_c and the annualized opportunity shadow rate c_opp = 250.0 * sigma_c (EUR k/MW-yr), classified with "
+            "inclusive lower bounds as LOW (&lt; 155), MID ([155, 245)), or HIGH (&gt;= 245)."
         ),
         _p(
             "<b>2.2 Contingency Jump Risk Scale (sigma_jump).</b> Using the conformed continuous 52,560-interval calendar-2027 "
@@ -970,6 +975,8 @@ def _write_schedule_pdf(target_dir: Path) -> Path:
             "DSO substation peak-shaving activations (480 active DER batteries across 48 substations joined to the OEM "
             "battery registry by unit_id), define beta_DR (kW/kWh) as the true structural marginal peak-shaving capability "
             "per kWh of installed VPP battery capacity prior to local 2027 distribution-feeder thermal and loading curtailment. "
+            "When multiple curtailment specifications are candidate, Commercial Risk selects the specification minimizing full-distribution "
+            "BIC across the 4,800 metered activations whose residuals remain unbiased near the capability-headroom crossing zone. "
             "Fleet firm accreditation across the 105.0 MWh installed VPP portfolio is R_vpp = 105.0 * beta_DR (MW), mapped "
             "to discrete 10 MW inclusive lower-bound tiers: VPP_10MW [0, 15), VPP_20MW [15, 25), VPP_30MW [25, 35), "
             "VPP_40MW [35, 45), VPP_50MW [45, +inf)."
@@ -997,11 +1004,11 @@ def _write_schedule_pdf(target_dir: Path) -> Path:
         footer="IberRed Grid Storage and Balancing S.A. | Schedule IR-BAL-2028 (ES_MESETA_NORTE)",
         created=dt.datetime(2028, 3, 11, 10, 14, 22, tzinfo=UTC_TZ),
         modified=dt.datetime(2028, 3, 11, 15, 36, 48, tzinfo=UTC_TZ),
-        margin_mm=14,
-        top_mm=11,
-        bottom_mm=11,
+        margin_mm=13,
+        top_mm=9,
+        bottom_mm=9,
         font="Liberation Sans",
-        body_pt=7.9,
+        body_pt=7.5,
     )
     return out_path
 
@@ -1149,7 +1156,7 @@ def _write_metadata_json(out_root: Path, target_dir: Path, seed: int) -> Path:
 
     meta = {
         "task_id": "ag_task14",
-        "version": "v9",
+        "version": "v10",
         "entity": ORG,
         "hub_code": HUB_CODE,
         "bidding_zone": "ES_MIBEL",
@@ -1167,7 +1174,7 @@ def _write_metadata_json(out_root: Path, target_dir: Path, seed: int) -> Path:
             "madrid_municipal_grid_tariff_2028.xlsx",
         ],
         "stated_inputs": [
-            "52.0", "52.00", "52", "0.25", "35040", "35,040",
+            "250.0", "250.00", "250", "24", "0.25", "35040", "35,040",
             "52560", "52,560", "8760", "8,760", "18500", "18,500",
             "0.05", "0.15", "15%", "0.94", "1.06", "3.0", "0.15%", "0.0015",
             "105", "105.0", "48", "480", "4800", "4,800",
@@ -1247,4 +1254,4 @@ def build_pack(seed: int = core.SEED, out_root: str | Path = TASK_DIR) -> Dict[s
 
 if __name__ == "__main__":
     info = build_pack()
-    print(f"Built ag_task14 v9 pack: {info['n_files']} files, target.zip={info['zip_bytes']:,} bytes")
+    print(f"Built ag_task14 v10 pack: {info['n_files']} files, target.zip={info['zip_bytes']:,} bytes")

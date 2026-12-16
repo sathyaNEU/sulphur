@@ -1038,8 +1038,12 @@ class LegacyWindPriceOlsStager:
             cov_lvl = sum((a - mw_l) * (b - mp_l) for a, b in zip(ws, ps))
             var_lvl = sum((a - mw_l) ** 2 for a in ws)
             ols_slope = cov_lvl / max(var_lvl, 1e-9)
+            ols_int = mp_l - ols_slope * mw_l
+            ols_res = [b - (ols_int + ols_slope * a) for a, b in zip(ws, ps)]
+            ols_resid_sd = math.sqrt(sum(e * e for e in ols_res) / max(n_lvl - 1, 1))
         else:
             ols_slope = 0.0
+            ols_resid_sd = 0.0
 
         n_d = len(dws)
         if n_d > 1:
@@ -1048,8 +1052,11 @@ class LegacyWindPriceOlsStager:
             cov_d = sum((a - mw_d) * (b - mp_d) for a, b in zip(dws, dps))
             var_d = sum((a - mw_d) ** 2 for a in dws)
             diff15_slope = cov_d / max(var_d, 1e-9)
+            diff15_res = [(b - mp_d) - diff15_slope * (a - mw_d) for a, b in zip(dws, dps)]
+            diff15_resid_sd = math.sqrt(sum(e * e for e in diff15_res) / max(n_d - 1, 1))
         else:
             diff15_slope = 0.0
+            diff15_resid_sd = 0.0
 
         out_path = ctx.output_dir / "legacy_15min_aligned_wind_price.csv"
         cols = ["interval_utc", "wind_mw", "price_eur_mwh", "d_wind_mw", "d_price_eur_mwh"]
@@ -1063,7 +1070,9 @@ class LegacyWindPriceOlsStager:
             "method": "contemporaneous_ols_and_15min_diff",
             "aligned_intervals": len(aligned),
             "ols_price_slope_eur_per_mw": round(ols_slope, 6),
+            "ols_resid_sd_eur_mwh": round(ols_resid_sd, 6),
             "diff15_slope_eur_per_mw": round(diff15_slope, 6),
+            "diff15_resid_sd_eur_mwh": round(diff15_resid_sd, 6),
             "preview_file": out_path.name,
         }
         ctx.legacy_summaries["wind_price_ols_v24"] = summary
@@ -1936,101 +1945,136 @@ CERTIFIED_TARGETS: Dict[str, Any] = {
     "fcr_block_code": "FCR_50MW",
     "vpp_tier_code": "VPP_30MW",
     "merchant_opp_band": "MID",
-    "delta_forward": 0.798320,
-    "beta_perm": 3.761281,
-    "c_opp": 195.586604,
+    "rho": -0.917340,
+    "sig_c": 0.776607,
+    "c_opp": 194.151820,
     "jv_hr": 1865.664142,
     "iv_hr": 3213.364541,
     "sig_jump_mw": 29.722335,
-    "beta_dr": 0.311529,
-    "r_vpp_mw": 32.710541,
-    "feeder_bind_rate": 0.672208,
-    "continuous_r_star_mw": 49.677275,
-    "min_annual_cost_eur_m": 13.151605,
-    "cost_margin_eur_m": 0.811298,
+    "beta_dr": 0.305474,
+    "r_vpp_mw": 32.074801,
+    "feeder_bind_rate": 0.651798,
+    "continuous_r_star_mw": 49.523914,
+    "min_annual_cost_eur_m": 13.319630,
+    "cost_margin_eur_m": 0.794151,
 }
 
 
-class RationalExpectationsEulerConformer:
-    """Upgraded v3.0.0 Step 1 module: Two-Step Newey-West HAC Euler GMM + held-out Q4 2027 orthogonality test."""
+class CorrelatedUcUrOppCostConformer:
+    """Upgraded v3.0.0 Step 1 module: Joint Correlated UC-UR-X Predictive MLE + BIC & Ljung-Box(24) whiteness audit."""
 
-    OPP_MULT = 52.0
-    Q4_START = 26280
+    OPP_MULT = 250.0
 
     @staticmethod
-    def _hac_cov(G: "np.ndarray", lags: int = 4) -> "np.ndarray":
+    def _uc_to_ma2(p1: float, p2: float, s_eta: float, s_eps: float, rho: float):
         import numpy as np
 
-        n = len(G)
-        S = (G.T @ G) / n
-        for lag in range(1, lags + 1):
-            wl = 1.0 - lag / (lags + 1.0)
-            Gl = (G[lag:].T @ G[:-lag]) / n
-            S = S + wl * (Gl + Gl.T)
-        return 0.5 * (S + S.T)
+        ve, vc, cov = s_eta ** 2, s_eps ** 2, rho * s_eta * s_eps
+        g0 = (1.0 + p1 ** 2 + p2 ** 2) * ve + 2.0 * vc + 2.0 * (1.0 + p1) * cov
+        g1 = -p1 * (1.0 - p2) * ve - vc + (-1.0 - p1 + p2) * cov
+        g2 = -p2 * (ve + cov)
+        om = np.linspace(0.0, math.pi, 129)
+        if float(np.min(g0 + 2.0 * g1 * np.cos(om) + 2.0 * g2 * np.cos(2.0 * om))) <= 1e-12:
+            return None
+        roots = np.roots(np.array([g2, g1, g0, g1, g2], dtype=float))
+        out_r = [r for r in roots if abs(r) > 1.0 + 1e-9]
+        if len(out_r) != 2:
+            return None
+        inv1, inv2 = 1.0 / out_r[0], 1.0 / out_r[1]
+        q1 = float((-(inv1 + inv2)).real)
+        q2 = float((inv1 * inv2).real)
+        sa2 = g2 / q2 if abs(q2) > 1e-10 else g0 / (1.0 + q1 ** 2 + q2 ** 2)
+        return (q1, q2, math.sqrt(sa2)) if sa2 > 0 else None
 
-    def _fit_gmm(self, W: "np.ndarray", P: "np.ndarray") -> Tuple["np.ndarray", float, float]:
+    @staticmethod
+    def _ljung_box(e: "np.ndarray", lags: int = 24) -> Tuple[float, float]:
         import numpy as np
         from scipy import stats
 
-        idx = np.arange(3, len(W) - 1)
-        y = P[idx]
-        X = np.column_stack([np.ones(len(idx)), W[idx], P[idx + 1]])
-        Z = np.column_stack([np.ones(len(idx)), W[idx], W[idx - 1], W[idx - 2], W[idx - 3], P[idx - 1]])
-        n = len(y)
-        PZ = Z @ np.linalg.lstsq(Z, X, rcond=None)[0]
-        th1 = np.linalg.lstsq(PZ, y, rcond=None)[0]
-        S1 = self._hac_cov(Z * (y - X @ th1)[:, None], lags=4)
-        W_opt = np.linalg.inv(S1)
-        ZX = (Z.T @ X) / n
-        Zy = (Z.T @ y) / n
-        th2 = np.linalg.solve(ZX.T @ W_opt @ ZX, ZX.T @ W_opt @ Zy)
-        e2 = y - X @ th2
-        g_bar = (Z.T @ e2) / n
-        S2 = self._hac_cov(Z * e2[:, None], lags=4)
-        j_stat = float(n * (g_bar @ np.linalg.solve(S2, g_bar)))
-        j_p = float(stats.chi2.sf(j_stat, Z.shape[1] - X.shape[1]))
-        return th2, j_stat, j_p
+        n = len(e)
+        ec = e - float(np.mean(e))
+        v = float(np.dot(ec, ec))
+        q = sum((float(np.dot(ec[k:], ec[:-k])) / max(v, 1e-18)) ** 2 / (n - k) for k in range(1, lags + 1)) * n * (n + 2.0)
+        return float(q), float(stats.chi2.sf(q, lags))
+
+    def _fit_uc(self, W: "np.ndarray", P: "np.ndarray", corr_free: bool = True) -> Dict[str, Any]:
+        import numpy as np
+        from scipy import optimize, signal
+
+        dW, dP = np.diff(W), np.diff(P)
+        bw0 = float(np.cov(dW, dP, ddof=1)[0, 1] / np.var(dW, ddof=1))
+
+        def unpack(th: "np.ndarray"):
+            bw = float(th[0])
+            r1, r2 = 0.98 * math.tanh(float(th[1])), 0.98 * math.tanh(float(th[2]))
+            p2, p1 = r2, r1 * (1.0 - r2)
+            se = math.exp(float(np.clip(th[3], -6.0, 4.0)))
+            sc = math.exp(float(np.clip(th[4], -6.0, 4.0)))
+            rh = 0.985 * math.tanh(float(th[5])) if corr_free else 0.0
+            return bw, p1, p2, se, sc, rh
+
+        def nll(th: "np.ndarray") -> float:
+            bw, p1, p2, se, sc, rh = unpack(th)
+            ma = self._uc_to_ma2(p1, p2, se, sc, rh)
+            if ma is None:
+                return 1e12
+            q1, q2, sa = ma
+            dy = dP - bw * dW
+            e = signal.lfilter([1.0], [1.0, q1, q2], signal.lfilter([1.0, -p1, -p2], [1.0], dy))[2:]
+            return 0.5 * len(e) * (math.log(2.0 * math.pi) + 2.0 * math.log(sa)) + 0.5 * float(np.sum(e ** 2)) / (sa ** 2)
+
+        starts = (
+            [[bw0, 1.05, -0.42, math.log(0.30), math.log(0.42), -1.45],
+             [bw0, 0.75, -0.30, math.log(0.26), math.log(0.38), -0.85]]
+            if corr_free
+            else [[bw0, 1.65, -0.60, math.log(0.28), math.log(0.35)],
+                  [bw0, 1.10, -0.35, math.log(0.25), math.log(0.50)]]
+        )
+        best = None
+        for st in starts:
+            res = optimize.minimize(nll, np.array(st, dtype=float), method="BFGS", options={"gtol": 1e-6})
+            if best is None or res.fun < best.fun:
+                best = res
+        bw, p1, p2, se, sc, rh = unpack(best.x)
+        q1, q2, sa = self._uc_to_ma2(p1, p2, se, sc, rh)
+        e = signal.lfilter([1.0], [1.0, q1, q2], signal.lfilter([1.0, -p1, -p2], [1.0], dP - bw * dW))[2:]
+        lb_q, lb_p = self._ljung_box(e, 24)
+        var_c = (1.0 - p2) * (sc ** 2) / ((1.0 + p2) * ((1.0 - p2) ** 2 - p1 ** 2))
+        k_par = 6 if corr_free else 5
+        ll = -float(best.fun)
+        bic = k_par * math.log(len(e)) - 2.0 * ll
+        return {
+            "beta_w": bw, "phi1": p1, "phi2": p2, "sig_eta": se, "sig_eps": sc,
+            "rho": rh, "sig_c": math.sqrt(var_c), "ll": ll, "bic": bic, "lb24_q": lb_q, "lb24_p": lb_p,
+        }
 
     def estimate(self, wind_rows: Sequence[Dict[str, Any]], price_rows: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
         import numpy as np
-        from scipy import stats
 
         p_map = {str(r["interval_utc"]): float(r["price_eur_mwh"]) for r in price_rows}
         w_sorted = sorted(wind_rows, key=lambda r: int(r["epoch_sec"]))
         W = np.array([float(r["wind_mw"]) for r in w_sorted], dtype=float)
         P = np.array([p_map[str(r["interval_utc"])] for r in w_sorted], dtype=float)
 
-        th, j_stat, j_p = self._fit_gmm(W, P)
-        bf, dl = float(th[1]), float(th[2])
-        bp = -bf / (1.0 - dl)
-        c_opp = self.OPP_MULT * bp
+        ur = self._fit_uc(W, P, corr_free=True)
+        u0 = self._fit_uc(W, P, corr_free=False)
+        c_opp = self.OPP_MULT * ur["sig_c"]
         opp_band = "LOW" if c_opp < 155.0 else ("HIGH" if c_opp >= 245.0 else "MID")
-
-        # Held-out Q4 2027 orthogonality test (Q1-Q3 fit -> Q4 Wald test, df=5)
-        th_tr, _, _ = self._fit_gmm(W[: self.Q4_START], P[: self.Q4_START])
-        idx_q = np.arange(self.Q4_START, len(W) - 1)
-        Zq = np.column_stack([np.ones(len(idx_q)), W[idx_q], W[idx_q - 1], W[idx_q - 2], P[idx_q - 1]])
-        Xq = np.column_stack([np.ones(len(idx_q)), W[idx_q], P[idx_q + 1]])
-        eq = P[idx_q] - Xq @ th_tr
-        Gq = Zq * eq[:, None]
-        Sq = self._hac_cov(Gq, lags=4)
-        gb = np.mean(Gq, axis=0)
-        q4_wald = float(len(eq) * (gb @ np.linalg.solve(Sq, gb)))
-        q4_p = float(stats.chi2.sf(q4_wald, Zq.shape[1]))
-
         return {
-            "alpha_gmm": float(th[0]),
-            "beta_fund": bf,
-            "delta_forward": dl,
-            "beta_perm": bp,
+            "beta_w": ur["beta_w"],
+            "phi1": ur["phi1"],
+            "phi2": ur["phi2"],
+            "sig_eta": ur["sig_eta"],
+            "sig_eps": ur["sig_eps"],
+            "rho": ur["rho"],
+            "sig_c": ur["sig_c"],
             "c_opp": c_opp,
             "merchant_opp_band": opp_band,
-            "hansen_j": j_stat,
-            "hansen_j_p": j_p,
-            "q4_wald": q4_wald,
-            "q4_p_val": q4_p,
-            "q4_passed": bool(q4_p >= 0.05),
+            "bic": ur["bic"],
+            "dbic_vs_uc0": u0["bic"] - ur["bic"],
+            "lb24_q": ur["lb24_q"],
+            "lb24_p": ur["lb24_p"],
+            "sec21_passed": bool(ur["lb24_p"] >= 0.05 and (u0["bic"] - ur["bic"]) > 100.0),
             "intervals": int(len(W)),
         }
 
@@ -2135,7 +2179,6 @@ class KitagawaHmmSvjAceDeconvolver:
         jv_ann = max(rv_ann - iv_ann, 1.0)
         p_jump = float(full["p"])
 
-        # Strictly causal Q1-Q3 fit -> held-out Q4 1-hour-ahead PIT evaluation
         tr = _run_em(r[: self.Q4_START], max(n_iter - 2, 12))
         P_tr, p_tr, mj_tr, vj_tr = tr["P"], tr["p"], tr["mj"], tr["vj"]
         v1 = 1.0 + vj_tr
@@ -2229,11 +2272,19 @@ class MaddalaNelsonVppConformer:
         res = optimize.minimize(nll, p0, method="BFGS", options={"gtol": 1e-6})
         aS, bX, bZ, lsS, aD, g1, g2, lsD = res.x
         sS, sD = math.exp(lsS), math.exp(lsD)
-        zS = (Y - (aS + bX * X + bZ * Z)) / sS
-        zD = (Y - (aD + g1 * W1 + g2 * W2)) / sD
+        mS = aS + bX * X + bZ * Z
+        mD = aD + g1 * W1 + g2 * W2
+        zS = (Y - mS) / sS
+        zD = (Y - mD) / sD
         lt1 = stats.norm.logpdf(zS) - lsS + stats.norm.logsf(zD)
         lt2 = stats.norm.logpdf(zD) - lsD + stats.norm.logsf(zS)
         feeder_bind_rate = float(np.mean(1.0 / (1.0 + np.exp(np.clip(lt1 - lt2, -40.0, 40.0)))))
+        th = math.hypot(sS, sD)
+        alp = (mS - mD) / th
+        Ey = mS * stats.norm.cdf(-alp) + mD * stats.norm.cdf(alp) - th * stats.norm.pdf(alp)
+        rm = Y - Ey
+        cr = np.abs(mS - mD) <= 3.0
+        cross_t = float(np.mean(rm[cr])) / (float(np.std(rm[cr], ddof=1)) / math.sqrt(int(np.sum(cr))))
 
         beta_dr = float(bX)
         r_vpp = self.Q_VPP_MWH * beta_dr
@@ -2253,6 +2304,8 @@ class MaddalaNelsonVppConformer:
             "vpp_tier_code": f"VPP_{vpp_tier_mw}MW",
             "feeder_bind_rate": feeder_bind_rate,
             "loglik_mn": float(-res.fun),
+            "cross_t_stat": cross_t,
+            "sec23_passed": bool(abs(cross_t) < 2.0),
             "events": int(len(Y)),
         }
 
@@ -2318,13 +2371,13 @@ class ReserveDialOptimizer:
 
 
 def verify_certified_targets(s1: Dict[str, Any], s2: Dict[str, Any], s3: Dict[str, Any], dec: Dict[str, Any]) -> bool:
-    if not s1["q4_passed"] or not s2["q4_passed"]:
-        print("CHECK FAIL: Held-out Q4 2027 business acceptance gate failed.")
+    if not s1["sec21_passed"] or not s2["q4_passed"] or not s3["sec23_passed"]:
+        print("CHECK FAIL: Schedule Sec. 2.1 / 2.2 / 2.3 business acceptance gate failed.")
         return False
     checks = [
         ("call", dec["call"], CERTIFIED_TARGETS["call"]),
-        ("delta_forward", s1["delta_forward"], CERTIFIED_TARGETS["delta_forward"]),
-        ("beta_perm", s1["beta_perm"], CERTIFIED_TARGETS["beta_perm"]),
+        ("rho", s1["rho"], CERTIFIED_TARGETS["rho"]),
+        ("sig_c", s1["sig_c"], CERTIFIED_TARGETS["sig_c"]),
         ("c_opp", s1["c_opp"], CERTIFIED_TARGETS["c_opp"]),
         ("jv_hr", s2["jv_hr"], CERTIFIED_TARGETS["jv_hr"]),
         ("iv_hr", s2["iv_hr"], CERTIFIED_TARGETS["iv_hr"]),
@@ -2381,7 +2434,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         dso_rows = _load_staged("conformed_dso_dr_events.csv")
         oem_rows = _load_staged("conformed_vpp_oem_registry.csv")
 
-        s1 = RationalExpectationsEulerConformer().estimate(wind_rows, price_rows)
+        s1 = CorrelatedUcUrOppCostConformer().estimate(wind_rows, price_rows)
         s2 = KitagawaHmmSvjAceDeconvolver().estimate(ace_rows)
         s3 = MaddalaNelsonVppConformer().estimate(dso_rows, oem_rows)
         dec = ReserveDialOptimizer.solve(s1, s2, s3)
@@ -2390,7 +2443,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             "pipeline_version": PIPELINE_VERSION,
             "hub_code": HUB_CODE,
             "decision": dec,
-            "step1_re_euler_gmm": s1,
+            "step1_correlated_uc_ur": s1,
             "step2_kitagawa_hmm_svj": s2,
             "step3_maddala_nelson": s3,
             "conformation_manifest_digest": manifest["manifest_digest_sha256"],
@@ -2401,9 +2454,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             print(format_console_report(manifest))
             print("=" * 76)
             print(f"CERTIFIED DECISION : {dec['call']}")
-            print(f"  Step 1 (RE-Euler): delta={s1['delta_forward']:.4f}, beta_perm={s1['beta_perm']:.4f}, c_opp={s1['c_opp']:.4f} EUR k/MW-yr ({s1['merchant_opp_band']}, Q4 p={s1['q4_p_val']:.4f})")
+            print(f"  Step 1 (UC-UR)   : rho={s1['rho']:.4f}, sigma_c={s1['sig_c']:.4f}, c_opp={s1['c_opp']:.4f} EUR k/MW-yr ({s1['merchant_opp_band']}, LB24 p={s1['lb24_p']:.4f})")
             print(f"  Step 2 (HMM-SVJ) : JV_hr={s2['jv_hr']:.4f}, IV_hr={s2['iv_hr']:.4f}, sigma_jump={s2['sig_jump_mw']:.4f} MW (Q4 JB p={s2['q4_jb_p']:.4f})")
-            print(f"  Step 3 (MN-MLE)  : beta_DR={s3['beta_dr']:.6f} kW/kWh, R_vpp={s3['r_vpp_mw']:.4f} MW ({s3['vpp_tier_code']}), bind={s3['feeder_bind_rate']:.4f}")
+            print(f"  Step 3 (MN-MLE)  : beta_DR={s3['beta_dr']:.6f} kW/kWh, R_vpp={s3['r_vpp_mw']:.4f} MW ({s3['vpp_tier_code']}), bind={s3['feeder_bind_rate']:.4f} (cross_t={s3['cross_t_stat']:+.2f})")
             print(f"  Reserve Cost     : C({dec['fcr_block_code']})=EUR {dec['min_annual_cost_eur_m']:.4f}M/yr | R*={dec['continuous_r_star_mw']:.3f} MW | margin=EUR {dec['cost_margin_eur_m']:.4f}M/yr vs {dec['runner_up_code']}")
             print("=" * 76)
 

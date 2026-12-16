@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """
-ag_task14 v9 -- Comprehensive Verification & Semantic Fork Test Suite
+ag_task14 v10 -- Comprehensive Verification & Semantic Fork Test Suite
 Asserts:
   - SF1..SF9 semantic fork closures (exact alignment with DESIGN_NOTE.md)
-  - Held-out Q4 2027 business acceptance gates on both Step 1 and Step 2
-    (confirming every bad shortcut FAILS and every Q4-passing Step 2 route stays inside FCR_50MW)
+  - Business acceptance gates on Step 1 (predictive BIC + Ljung-Box(24) whiteness),
+    Step 2 (<=15% sparsity + untruncated out-of-observation Q4 Gaussian diffusion),
+    and Step 3 (full-distribution BIC + unbiased crossing-region residuals)
   - Active 1-line watermark epoch seal test (removing `self._commit_watermark_epoch_seal(ctx)`
     exits 0 while silently inducing 4 multi-stream corruptions)
   - Row-order permutation invariance across Steps 1, 2, and 3
-  - Full 216-variant Cartesian stability (0/216 flips)
+  - Full 216-variant core & 324-variant extended stability (0 flips)
   - Golden deliverable sync across CSV, formula-driven XLSX (live formulas + cached values),
     and upgraded production ETL (`--input target.zip --check`)
 """
@@ -107,23 +108,27 @@ def _check_semantic_forks(figs: dict, target_dir: Path) -> None:
     assert man["streams"]["vpp_oem_registry"]["parent_rollups_pruned"] == 48
     assert man["dst_audit"]["continuous_utc_spine"] is True
 
-    # SF3: Step 1 forward-looking Euler estimator family convergence (6 valid variants)
+    # SF3: Step 1 correlated trend-cycle UC-UR estimator family convergence (6 valid variants)
     s1_vars = figs["step1"]["valid_variants"]
     assert len(s1_vars) == 6
     for vname, vd in s1_vars.items():
         assert 155.0 <= vd["c_opp"] < 245.0, f"SF3 {vname} left MID band: {vd['c_opp']}"
 
-    # SF4: Step 1 Q4 orthogonality acceptance test, time-step basis, & multiplier 52.0
+    # SF4: Step 1 predictive BIC + Ljung-Box(24) whiteness + stationary population SD & multiplier 250.0
     assert figs["constants"]["S1_N_TICKS"] == 35040
     assert figs["constants"]["S1_DT_HR"] == 0.25
     assert figs["constants"]["S1_TOTAL_HRS"] == 8760.0
-    assert figs["constants"]["S1_OPP_MULT"] == 52.0
-    assert abs(figs["step1"]["c_opp_eur_k_mw_yr"] - 52.0 * figs["step1"]["beta_perm"]) < 1e-4
-    q4_s1 = figs["step1"]["q4_euler_checks"]
-    for good_k in ("golden_hac_gmm", "v_2sls_wind", "v_liml", "v_cs_var", "v_gmm_w3"):
-        assert q4_s1[good_k]["passed"], f"SF4 valid Euler route {good_k} failed Q4 check"
-    for bad_k in ("wrong_ols_delta0", "wrong_forward_ols", "wrong_var3_plugin_pt"):
-        assert not q4_s1[bad_k]["passed"], f"SF4 wrong Step 1 route {bad_k} unexpectedly passed Q4 check"
+    assert figs["constants"]["S1_OPP_MULT"] == 250.0
+    assert abs(figs["step1"]["c_opp_eur_k_mw_yr"] - 250.0 * figs["step1"]["sig_c"]) < 1e-3
+    ba1 = figs["step1"]["bic_audit"]
+    assert ba1["uc_ur_ar2_joint"]["passed"] is True
+    assert ba1["uc_ur_ar2_joint"]["lb24_p"] >= 0.05
+    assert ba1["uc0_ar2"]["dbic"] > 2000.0 and ba1["uc0_ar2"]["lb24_p"] < 0.001
+    assert ba1["uc0_ar2_meas"]["dbic"] > 2000.0
+    assert ba1["uc0_ar4"]["dbic"] > 400.0
+    assert ba1["uc0_arma21"]["dbic"] > 500.0
+    assert ba1["ar1_cycle_armax111"]["dbic_vs_gold"] > 500.0
+    assert figs["step1"]["spectral_dip_ratio"] < 0.35
 
     # SF5: Step 2 Q4-calibrated jump deconvolution estimator family convergence (6 valid variants)
     s2_vars = figs["step2"]["valid_variants"]
@@ -165,11 +170,15 @@ def _check_semantic_forks(figs: dict, target_dir: Path) -> None:
     for vname, vd in s3_vars.items():
         assert 25.0 <= vd["r_vpp_mw"] < 35.0, f"SF7 {vname} left VPP_30MW tier: {vd['r_vpp_mw']}"
 
-    # SF8: Step 3 VPP capacity scaling & 10 MW inclusive lower-bound accreditation
+    # SF8: Step 3 VPP capacity scaling, BIC + crossing-region unbiasedness rule, & 10 MW accreditation
     assert figs["constants"]["S3_Q_VPP_MWH"] == 105.0
     assert abs(figs["step3"]["r_vpp_mw"] - 105.0 * figs["step3"]["beta_dr_kw_per_kwh"]) < 1e-4
     assert figs["step3"]["vpp_tier_code"] == "VPP_30MW"
     assert figs["step3"]["y_obs_min_kw"] > 10.0
+    assert abs(figs["step3"]["cross_t_mn"]) < 2.0
+    assert figs["step3"]["wrong_triages"]["det_kink_nlls"]["cross3_t_stat"] < -3.0
+    assert figs["step3"]["wrong_triages"]["irw_nlls_25bin"]["cross_t_stat"] < -3.0
+    assert figs["step3"]["dbic_vs_detk"] > 80.0
 
     # SF9: Reserve dial optimization & discrete 10 MW block tie-break (0/216 core and 0/324 extended flips)
     assert figs["variant_battery"]["combinations"] == 216
@@ -199,9 +208,9 @@ def _check_goldens(figs: dict, task_dir: Path) -> None:
     assert sel[0]["vpp_accreditation_tier"] == "VPP_30MW"
     assert sel[0]["merchant_opp_band"] == "MID"
     assert abs(float(sel[0]["total_annual_cost_eur_m"]) - figs["decision"]["min_annual_cost_eur_m"]) < 1e-5
-    assert abs(float(sel[0]["delta_forward_weight"]) - figs["step1"]["delta_forward"]) < 1e-4
-    assert abs(float(sel[0]["beta_perm_eur_mwh_per_mw"]) - figs["step1"]["beta_perm"]) < 1e-4
-    assert abs(float(sel[0]["c_opp_eur_k_mw_yr"]) - figs["step1"]["c_opp_eur_k_mw_yr"]) < 1e-4
+    assert abs(float(sel[0]["trend_cycle_corr_rho"]) - figs["step1"]["rho"]) < 1e-4
+    assert abs(float(sel[0]["pop_cycle_sd_eur_mwh"]) - figs["step1"]["sig_c"]) < 1e-4
+    assert abs(float(sel[0]["c_opp_eur_k_mw_yr"]) - figs["step1"]["c_opp_eur_k_mw_yr"]) < 1e-3
     assert abs(float(sel[0]["sig_jump_mw"]) - figs["step2"]["sig_jump_mw"]) < 1e-4
     assert abs(float(sel[0]["r_vpp_mw"]) - figs["step3"]["r_vpp_mw"]) < 1e-4
     assert abs(float(sel[0]["feeder_bind_rate"]) - figs["step3"]["feeder_bind_rate"]) < 1e-4
@@ -210,6 +219,7 @@ def _check_goldens(figs: dict, task_dir: Path) -> None:
     wb_f = openpyxl.load_workbook(str(xlsx_path), data_only=False)
     wb_v = openpyxl.load_workbook(str(xlsx_path), data_only=True)
     assert wb_f.sheetnames[0] == "00_Reserve_Dial", f"Workbook must open on 00_Reserve_Dial, got {wb_f.sheetnames[0]}"
+    assert "02_UC_UR_OppCost" in wb_f.sheetnames
     assert len(wb_f.sheetnames) == 8
 
     formula_count = 0
@@ -273,7 +283,7 @@ def _check_row_order_invariance(target_dir: Path, figs: dict) -> None:
         g1 = core.est_step1(cw, "golden")
         g2 = core.est_step2(cw, "golden")
         g3 = core.est_step3(cw, "golden")
-        assert abs(g1["c_opp"] - figs["step1"]["c_opp_eur_k_mw_yr"]) < 1e-4
+        assert abs(g1["c_opp"] - figs["step1"]["c_opp_eur_k_mw_yr"]) < 1e-2
         assert abs(g2["sig_jump"] - figs["step2"]["sig_jump_mw"]) < 1e-4
         assert abs(g3["beta_dr"] - figs["step3"]["beta_dr_kw_per_kwh"]) < 1e-5
 
@@ -288,7 +298,7 @@ def run_checks(task_dir: str | Path = TASK_DIR) -> int:
     _check_row_order_invariance(target_dir, figs)
     _check_goldens(figs, task_dir)
 
-    print("PASS  ag_task14 v9 checks: SF1..SF9, Q4 Step 1 & Step 2 gates, 1-line watermark guard (4 silent failures verified), row-order invariance, and CSV/XLSX/ETL goldens all PASS")
+    print("PASS  ag_task14 v10 checks: SF1..SF9, Step 1 BIC+LB24 / Step 2 Q4+sparsity / Step 3 BIC+crossing-bias gates, 1-line watermark guard (4 silent failures verified), row-order invariance, and CSV/XLSX/ETL goldens all PASS")
     return 0
 
 

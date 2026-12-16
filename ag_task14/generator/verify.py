@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """
-ag_task14 v9 -- Zero-Shared-Import Independent Bundle Verifier
+ag_task14 v10 -- Zero-Shared-Import Independent Bundle Verifier
 Opens ag_task14/target.zip from scratch, executes the archive's own ETL into a temporary
 staging directory, independently recomputes:
-  - Step 1: Two-Step Newey-West HAC Euler GMM + held-out Q4 orthogonality test
+  - Step 1: Joint Correlated Unobserved-Components (UC-UR-X) Predictive MLE + Ljung-Box(24)
+            whiteness + orthogonal UC-0 BIC dominance check
   - Step 2: Kitagawa (1987) cell-integrated AR(1) HMM-SVJ (K=21, hourly blocks, exact RV-IV, divisor 18,500)
             + <=15% sparsity + causal Q1-Q3 -> Q4 1-hour-ahead PIT Gaussian diffusion calibration test
-  - Step 3: Exact Maddala-Nelson Normal Short-Side MLE
+  - Step 3: Exact Maddala-Nelson Normal Short-Side MLE + crossing-region unbiasedness check
   - Schedule Sec. 3.1 reserve-dial C(R)
 without importing any generator module, and asserts exact parity with generator/figures.json.
 """
@@ -24,51 +25,89 @@ from pathlib import Path
 from typing import Dict, Tuple
 
 import numpy as np
-from scipy import ndimage, optimize, stats
+from scipy import ndimage, optimize, signal, stats
 
 GEN_DIR = Path(__file__).resolve().parent
 TASK_DIR = GEN_DIR.parent
 
 
-def _hac_cov(G: np.ndarray, lags: int = 4) -> np.ndarray:
-    n = len(G)
-    S = (G.T @ G) / n
-    for lag in range(1, lags + 1):
-        wl = 1.0 - lag / (lags + 1.0)
-        Gl = (G[lag:].T @ G[:-lag]) / n
-        S = S + wl * (Gl + Gl.T)
-    return 0.5 * (S + S.T)
+def _indep_uc_to_ma2(p1: float, p2: float, s_eta: float, s_eps: float, rho: float):
+    ve, vc, cov = s_eta ** 2, s_eps ** 2, rho * s_eta * s_eps
+    g0 = (1.0 + p1 ** 2 + p2 ** 2) * ve + 2.0 * vc + 2.0 * (1.0 + p1) * cov
+    g1 = -p1 * (1.0 - p2) * ve - vc + (-1.0 - p1 + p2) * cov
+    g2 = -p2 * (ve + cov)
+    om = np.linspace(0.0, math.pi, 129)
+    if float(np.min(g0 + 2.0 * g1 * np.cos(om) + 2.0 * g2 * np.cos(2.0 * om))) <= 1e-12:
+        return None
+    roots = np.roots(np.array([g2, g1, g0, g1, g2], dtype=float))
+    out_r = [r for r in roots if abs(r) > 1.0 + 1e-9]
+    if len(out_r) != 2:
+        return None
+    inv1, inv2 = 1.0 / out_r[0], 1.0 / out_r[1]
+    q1 = float((-(inv1 + inv2)).real)
+    q2 = float((inv1 * inv2).real)
+    sa2 = g2 / q2 if abs(q2) > 1e-10 else g0 / (1.0 + q1 ** 2 + q2 ** 2)
+    return (q1, q2, math.sqrt(sa2)) if sa2 > 0 else None
 
 
-def _indep_euler_gmm(W: np.ndarray, P: np.ndarray) -> Tuple[float, float, float, float]:
-    def _fit(w_s: np.ndarray, p_s: np.ndarray) -> np.ndarray:
-        idx = np.arange(3, len(w_s) - 1)
-        y = p_s[idx]
-        X = np.column_stack([np.ones(len(idx)), w_s[idx], p_s[idx + 1]])
-        Z = np.column_stack([np.ones(len(idx)), w_s[idx], w_s[idx - 1], w_s[idx - 2], w_s[idx - 3], p_s[idx - 1]])
-        n = len(y)
-        PZ = Z @ np.linalg.lstsq(Z, X, rcond=None)[0]
-        th1 = np.linalg.lstsq(PZ, y, rcond=None)[0]
-        S1 = _hac_cov(Z * (y - X @ th1)[:, None], lags=4)
-        W_opt = np.linalg.inv(S1)
-        ZX = (Z.T @ X) / n
-        Zy = (Z.T @ y) / n
-        return np.linalg.solve(ZX.T @ W_opt @ ZX, ZX.T @ W_opt @ Zy)
+def _indep_lb(e: np.ndarray, lags: int = 24) -> Tuple[float, float]:
+    n = len(e)
+    ec = e - float(np.mean(e))
+    v = float(np.dot(ec, ec))
+    q = sum((float(np.dot(ec[k:], ec[:-k])) / max(v, 1e-18)) ** 2 / (n - k) for k in range(1, lags + 1)) * n * (n + 2.0)
+    return float(q), float(stats.chi2.sf(q, lags))
 
-    th = _fit(W, P)
-    bf, dl = float(th[1]), float(th[2])
-    bp = -bf / (1.0 - dl)
 
-    # Held-out Q4 check
-    th_tr = _fit(W[:26280], P[:26280])
-    idx_q = np.arange(26280, len(W) - 1)
-    Zq = np.column_stack([np.ones(len(idx_q)), W[idx_q], W[idx_q - 1], W[idx_q - 2], P[idx_q - 1]])
-    Xq = np.column_stack([np.ones(len(idx_q)), W[idx_q], P[idx_q + 1]])
-    Gq = Zq * (P[idx_q] - Xq @ th_tr)[:, None]
-    Sq = _hac_cov(Gq, lags=4)
-    gb = np.mean(Gq, axis=0)
-    q4_p = float(stats.chi2.sf(float(len(idx_q) * (gb @ np.linalg.solve(Sq, gb))), Zq.shape[1]))
-    return bf, dl, bp, q4_p
+def _indep_uc_ur_mle(W: np.ndarray, P: np.ndarray) -> Tuple[float, float, float, float, float]:
+    dW, dP = np.diff(W), np.diff(P)
+    bw0 = float(np.cov(dW, dP, ddof=1)[0, 1] / np.var(dW, ddof=1))
+
+    def _fit(corr_free: bool) -> dict:
+        def unpack(th: np.ndarray):
+            bw = float(th[0])
+            r1, r2 = 0.98 * math.tanh(float(th[1])), 0.98 * math.tanh(float(th[2]))
+            p2, p1 = r2, r1 * (1.0 - r2)
+            se = math.exp(float(np.clip(th[3], -6.0, 4.0)))
+            sc = math.exp(float(np.clip(th[4], -6.0, 4.0)))
+            rh = 0.985 * math.tanh(float(th[5])) if corr_free else 0.0
+            return bw, p1, p2, se, sc, rh
+
+        def nll(th: np.ndarray) -> float:
+            bw, p1, p2, se, sc, rh = unpack(th)
+            ma = _indep_uc_to_ma2(p1, p2, se, sc, rh)
+            if ma is None:
+                return 1e12
+            q1, q2, sa = ma
+            dy = dP - bw * dW
+            e = signal.lfilter([1.0], [1.0, q1, q2], signal.lfilter([1.0, -p1, -p2], [1.0], dy))[2:]
+            return 0.5 * len(e) * (math.log(2.0 * math.pi) + 2.0 * math.log(sa)) + 0.5 * float(np.sum(e ** 2)) / (sa ** 2)
+
+        starts = (
+            [[bw0, 1.05, -0.42, math.log(0.30), math.log(0.42), -1.45],
+             [bw0, 0.75, -0.30, math.log(0.26), math.log(0.38), -0.85]]
+            if corr_free
+            else [[bw0, 1.65, -0.60, math.log(0.28), math.log(0.35)],
+                  [bw0, 1.10, -0.35, math.log(0.25), math.log(0.50)]]
+        )
+        best = None
+        for st in starts:
+            res = optimize.minimize(nll, np.array(st, dtype=float), method="BFGS", options={"gtol": 1e-6})
+            if best is None or res.fun < best.fun:
+                best = res
+        bw, p1, p2, se, sc, rh = unpack(best.x)
+        q1, q2, _ = _indep_uc_to_ma2(p1, p2, se, sc, rh)
+        e = signal.lfilter([1.0], [1.0, q1, q2], signal.lfilter([1.0, -p1, -p2], [1.0], dP - bw * dW))[2:]
+        _, lb_p = _indep_lb(e, 24)
+        var_c = (1.0 - p2) * (sc ** 2) / ((1.0 + p2) * ((1.0 - p2) ** 2 - p1 ** 2))
+        k_par = 6 if corr_free else 5
+        bic = k_par * math.log(len(e)) + 2.0 * float(best.fun)
+        return dict(rho=rh, sig_c=math.sqrt(var_c), bic=bic, lb_p=lb_p)
+
+    f_ur = _fit(True)
+    f_0 = _fit(False)
+    assert f_ur["lb_p"] >= 0.05, f"Independent Step 1 UC-UR LB24 failed: p={f_ur['lb_p']}"
+    assert f_0["bic"] - f_ur["bic"] > 2000.0 and f_0["lb_p"] < 0.001, "UC-0 did not fail BIC/LB24"
+    return f_ur["rho"], f_ur["sig_c"], 250.0 * f_ur["sig_c"], f_ur["lb_p"], f_0["bic"] - f_ur["bic"]
 
 
 def _indep_kitagawa_hmm_svj(r: np.ndarray) -> Tuple[float, float, bool]:
@@ -196,13 +235,12 @@ def _indep_kitagawa_hmm_svj(r: np.ndarray) -> Tuple[float, float, bool]:
     skew = float(np.sum(wn * (((z_pit - mu) / sd) ** 3)))
     kurt = float(np.sum(wn * (((z_pit - mu) / sd) ** 4)) - 3.0)
     jb_p = float(stats.chi2.sf((n_eff / 6.0) * (skew ** 2 + 0.25 * (kurt ** 2)), 2))
-    zdr = float(np.sum(wn * (np.abs(z_pit) < 0.25)) / 0.25)
     tail3 = float(np.sum(wn * (np.abs(z_pit) > 3.0)))
     q4_pass = bool((full["p"] <= 0.15 + 1e-9) and (jb_p >= 0.05) and (abs(kurt) <= 0.15) and (0.94 <= var <= 1.06) and (tail3 >= 0.0015))
     return jv_ann, iv_ann, q4_pass
 
 
-def _indep_mn_mle(Y: np.ndarray, X: np.ndarray, Z: np.ndarray, W1: np.ndarray, W2: np.ndarray) -> Tuple[float, float]:
+def _indep_mn_mle(Y: np.ndarray, X: np.ndarray, Z: np.ndarray, W1: np.ndarray, W2: np.ndarray) -> Tuple[float, float, float]:
     def nll(p: np.ndarray) -> float:
         aS, bX, bZ, lsS, aD, g1, g2, lsD = p
         sS, sD = math.exp(lsS), math.exp(lsD)
@@ -218,12 +256,20 @@ def _indep_mn_mle(Y: np.ndarray, X: np.ndarray, Z: np.ndarray, W1: np.ndarray, W
     res = optimize.minimize(nll, p0, method="BFGS", options={"gtol": 1e-6})
     aS, bX, bZ, lsS, aD, g1, g2, lsD = res.x
     sS, sD = math.exp(lsS), math.exp(lsD)
-    zS = (Y - (aS + bX * X + bZ * Z)) / sS
-    zD = (Y - (aD + g1 * W1 + g2 * W2)) / sD
+    mS = aS + bX * X + bZ * Z
+    mD = aD + g1 * W1 + g2 * W2
+    zS = (Y - mS) / sS
+    zD = (Y - mD) / sD
     lt1 = stats.norm.logpdf(zS) - lsS + stats.norm.logsf(zD)
     lt2 = stats.norm.logpdf(zD) - lsD + stats.norm.logsf(zS)
     p_bind = float(np.mean(1.0 / (1.0 + np.exp(np.clip(lt1 - lt2, -40.0, 40.0)))))
-    return float(bX), p_bind
+    th = math.hypot(sS, sD)
+    alp = (mS - mD) / th
+    Ey = mS * stats.norm.cdf(-alp) + mD * stats.norm.cdf(alp) - th * stats.norm.pdf(alp)
+    rm = Y - Ey
+    cr = np.abs(mS - mD) <= 3.0
+    cross_t = float(np.mean(rm[cr])) / (float(np.std(rm[cr], ddof=1)) / math.sqrt(int(np.sum(cr))))
+    return float(bX), p_bind, cross_t
 
 
 def verify_bundle(task_dir: str | Path = TASK_DIR) -> int:
@@ -255,9 +301,7 @@ def verify_bundle(task_dir: str | Path = TASK_DIR) -> int:
         assert len(w_rows) == 35040 and len(p_map) == 35040
         W_15m = np.array([float(r["wind_mw"]) for r in w_rows], dtype=float)
         P_15m = np.array([p_map[r["interval_utc"]] for r in w_rows], dtype=float)
-        bf, dl, bp, q4_p1 = _indep_euler_gmm(W_15m, P_15m)
-        assert q4_p1 >= 0.05, f"Independent Step 1 Q4 failed: p={q4_p1}"
-        c_opp = 52.0 * bp
+        rho, sig_c, c_opp, lb_p, dbic_uc0 = _indep_uc_ur_mle(W_15m, P_15m)
 
         # Step 2 independent recomputation
         with (stg_dir / "conformed_ree_ace_10min.csv").open("r", encoding="utf-8", newline="") as fh:
@@ -285,7 +329,8 @@ def verify_bundle(task_dir: str | Path = TASK_DIR) -> int:
         W1 = np.array([float(r["feeder_load_ratio"]) for r in d_rows], dtype=float)
         W2 = np.array([float(r["transformer_temp_c"]) for r in d_rows], dtype=float)
         Y = np.array([float(r["peak_shave_kw"]) for r in d_rows], dtype=float)
-        beta_dr, bind_rate = _indep_mn_mle(Y, X, Z, W1, W2)
+        beta_dr, bind_rate, cross_t = _indep_mn_mle(Y, X, Z, W1, W2)
+        assert abs(cross_t) < 2.0, f"Independent Step 3 crossing residual biased: t={cross_t}"
         r_vpp = 105.0 * beta_dr
 
         # Sec. 3.1 reserve cost curve
@@ -301,9 +346,9 @@ def verify_bundle(task_dir: str | Path = TASK_DIR) -> int:
         call = f"FCR_{best_r}MW|{vpp_tier}|{opp_band}"
 
         # Assert exact parity with generator/figures.json
-        assert abs(dl - figs["step1"]["delta_forward"]) < 1e-4
-        assert abs(bp - figs["step1"]["beta_perm"]) < 1e-4
-        assert abs(c_opp - figs["step1"]["c_opp_eur_k_mw_yr"]) < 1e-3
+        assert abs(rho - figs["step1"]["rho"]) < 1e-4
+        assert abs(sig_c - figs["step1"]["sig_c"]) < 1e-4
+        assert abs(c_opp - figs["step1"]["c_opp_eur_k_mw_yr"]) < 1e-2
         assert abs(jv_hr - figs["step2"]["jv_hr"]) < 1e-4
         assert abs(iv_hr - figs["step2"]["iv_hr"]) < 1e-4
         assert abs(sig_jump - figs["step2"]["sig_jump_mw"]) < 1e-5
@@ -314,8 +359,8 @@ def verify_bundle(task_dir: str | Path = TASK_DIR) -> int:
         assert call == figs["decision"]["call"] == "FCR_50MW|VPP_30MW|MID"
 
     print(
-        f"PASS  ag_task14 v9 independent verify: {call} | delta={dl:.4f}, c_opp={c_opp:.4f} (Q4 p={q4_p1:.4f}) | "
-        f"sig_jump={sig_jump:.4f} MW (Q4 PASS) | R_vpp={r_vpp:.4f} MW | C(50)={costs[best_r]:.6f} EUR M/yr"
+        f"PASS  ag_task14 v10 independent verify: {call} | rho={rho:.4f}, sig_c={sig_c:.4f}, c_opp={c_opp:.4f} (LB24 p={lb_p:.4f}, dBIC_UC0={dbic_uc0:+.1f}) | "
+        f"sig_jump={sig_jump:.4f} MW (Q4 PASS) | R_vpp={r_vpp:.4f} MW (cross_t={cross_t:+.2f}) | C(50)={costs[best_r]:.6f} EUR M/yr"
     )
     return 0
 

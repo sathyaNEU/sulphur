@@ -1,23 +1,23 @@
 {
   "task": "ag_task14",
-  "architecture": "v9",
+  "architecture": "v10",
   "domain": "energy-systems-utilities",
   "subdomain": "distribution-losses-energy-balance",
   "objective": "etl",
-  "status": "RUNS",
-  "stage": 6,
-  "stage_name": "RUNS",
+  "status": "READY",
+  "stage": 5,
+  "stage_name": "READY",
   "updated": "2026-12-16",
-  "approved": "2026-12-16",
-  "resume": "SUBMIT route confirmed for ag_task14 v9 (triage 35.0/100, Holistic Audit v6 PASS 5/5 pinned run1=0.35 < 0.50, 2/3 hard steps stumped, must_fix none); paste refreshed submission.md (including ## How is each model stumped?) on the platform and confirm SUBMITTED.",
+  "approved": null,
+  "resume": "ag_task14 v10 is READY for platform upload: prompt.txt byte-identical (md5 3efa0de43182645c269f94cae14b6ce3), all mechanical gates & byte-identical rebuild PASS, isolated leak-reader CLEAN, and Holistic Audit v6 determinism-judge PASS (DETERMINISTIC / APPROVE, 64/64 figures reproduced, 80+ adversarial rivals tested, 0 unpinned forks, 0 giveaways, 0 must_fix). Upload target.zip, golden.zip, and submission.md to run on platform.",
   "card_registered": true,
   "core_pass_level": 5,
   "prompt_rewritten": false,
   "artifacts": {
     "prompt_txt_md5": "3efa0de43182645c269f94cae14b6ce3",
-    "target_zip_md5": "f12e6a67f30d29a099ef3bc240207095",
-    "golden_zip_md5": "29482712202805f881a0bd926c4c8050",
-    "submission_md_md5": "ef5f7b8776073337597a4e0907f32528",
+    "target_zip_md5": "38830a9c5e976d362d14721e68051cb6",
+    "golden_zip_md5": "08785bdad39f0ef009b67176c59f3203",
+    "submission_md_md5": "066047aee90497cd346a65d0fce3546a",
     "target_files": 14,
     "golden_files": 3
   },
@@ -26,31 +26,34 @@
     "effort": "PASS (quick 10.0, careful 10.0, thorough 100.0; 1+2/1+3/2+3 = 35.0 each; level 5)",
     "tells": "PASS (exit 0)",
     "voice": "PASS (exit 0)",
-    "figures": "PASS (557 figures in graded blocks, 0 absent)",
-    "steps": "PASS (exit 0)",
+    "figures": "PASS (563 figures in graded blocks, 0 absent)",
+    "steps": "PASS (3 independent steps + Combine; 5 valid routes, 2 wrong approaches)",
     "containers": "PASS (0 FAIL, 0 WARN)",
     "template": "PASS (0 BLOCK, 0 WARN; nearest ag_task13 2/6)",
+    "skeleton": "PASS (0 WARN; 0 shared lessons/moves/mechanisms)",
     "surface": "PASS (surface <= 0.085; back-to-back energy-systems-utilities/etl explicitly assigned)",
-    "heart": "BLOCK ban.pairing only (energy-systems-utilities/etl explicitly assigned vs task22 v19, driver sim 0.03; nearest cross-task sim 0.05)",
-    "checks": "PASS (exit 0)",
-    "verify": "PASS (exit 0)",
+    "heart": "BLOCK ban.pairing only (energy-systems-utilities/etl explicitly assigned vs parallel task22 v19 on main, driver sim 0.04; 0 shared lessons/moves/mechanisms)",
+    "checks": "PASS (SF1..SF9, Step 1/2/3 gates, 1-line watermark guard 4 silent failures, row-order invariance, CSV/XLSX/ETL goldens)",
+    "verify": "PASS (independent zero-shared-import recomputation matches figures.json)",
     "rebuild": "PASS (byte-identical target.zip and golden.zip)",
-    "leak_mechanical": "REVIEW (0 LEAK, dates clean, prompt gate clean, 14 usable files in 5 categories)",
+    "leak_mechanical": "REVIEW (0 LEAK, 0 author-vocabulary hits, dates clean, prompt gate clean, 14 usable files in 5 categories)",
     "leak_reader": {
       "date": "2026-12-16",
-      "pass": 5,
+      "pass": 1,
+      "architecture": "v10",
       "verdict": "CLEAN",
       "report": "ag_task14/leak_check_report.md",
-      "notes": "Isolated Pass 5 leak-reader cleared all 14 files (including both .xlsx via xlsx_text_dump.txt and updated Schedule Sec. 2.2 P(|z| > 3.0) >= 0.15% gate) with zero method hints, zero giveaways, and all dates <= 2028-03-15."
+      "notes": "Isolated v10 Pass 1 leak-reader cleared all 14 files (including both .xlsx via xlsx_text_dump.txt, Schedule Sec. 2.1 BIC+LB24 gate, Sec. 2.2 held-out Q4 gate, and Sec. 2.3 full-distribution BIC+crossing-zone gate) with zero method hints, zero giveaways, all REVIEW items harmless, and all dates <= 2028-03-15."
     }
   },
   "judge": {
     "mode": "determinism",
-    "pass": 5,
+    "pass": 1,
+    "architecture": "v10",
     "date": "2026-12-16",
     "verdict": "DETERMINISTIC",
     "disposition": "APPROVE",
-    "correctness": "pass",
+    "correctness": "correct",
     "figures_checked": 64,
     "mismatches": 0,
     "decision_reproduces": true,
@@ -60,12 +63,13 @@
     "must_fix": [],
     "manifest_md5": {
       "prompt.txt": "3efa0de43182645c269f94cae14b6ce3",
-      "target.zip": "f12e6a67f30d29a099ef3bc240207095",
-      "submission.md": "b176c48194e62b1599600bb199c340c4"
+      "target.zip": "38830a9c5e976d362d14721e68051cb6",
+      "submission.md": "066047aee90497cd346a65d0fce3546a"
     },
-    "report": "ag_task14/determinism_check_report_v9_pass5.md",
+    "report": "ag_task14/determinism_check_report_v10_pass1.md",
     "history": [
       {
+        "architecture": "v9",
         "pass": 1,
         "report": "ag_task14/determinism_check_report_v9_pass1.md",
         "verdict": "NOT_DETERMINISTIC",
@@ -73,6 +77,7 @@
         "notes": "Flagged non-sparse GARCH-Merton (p=29.9%), self-including narrow kernels, and Step 2 B=1 midpoint-EM divergence."
       },
       {
+        "architecture": "v9",
         "pass": 2,
         "report": "ag_task14/determinism_check_report_v9_pass2.md",
         "verdict": "NOT_DETERMINISTIC",
@@ -80,6 +85,7 @@
         "notes": "Fixed sparse cap <=15% & LOO Q4 volatility; caught calibrated Mancini hard-thresholding & refined Sec. 2.1/2.2 wording."
       },
       {
+        "architecture": "v9",
         "pass": 3,
         "report": "ag_task14/determinism_check_report_v9_pass3.md",
         "verdict": "DETERMINISTIC",
@@ -87,6 +93,7 @@
         "notes": "Determinism pinned; Pass 3 leak-reader flagged Sec. 2.1/2.2 giveaways and S1_/S2_/S3_ symbols -> tightened cleanly in Pass 4."
       },
       {
+        "architecture": "v9",
         "pass": 4,
         "report": "ag_task14/determinism_check_report_v9_pass4.md",
         "verdict": "NOT_DETERMINISTIC",
@@ -94,58 +101,33 @@
         "notes": "Pass 4 leak-reader CLEAN, Step 1 & Step 3 PINNED, 0 mismatches; removing ZDR exposed Mancini/LOO-MAD tail-chopping fork (P(|z|>3.0)=0.000%). Closed in Pass 5 with untruncated 3-sigma tail share P(|z| > 3.0) >= 0.15%."
       },
       {
+        "architecture": "v9",
         "pass": 5,
         "report": "ag_task14/determinism_check_report_v9_pass5.md",
         "verdict": "DETERMINISTIC",
         "disposition": "APPROVE",
-        "notes": "All 64 figures reproduced (0 mismatches), 28-row fork list + 50 Mancini/24 LOO-MAD cells + direct marginal MLE B=1/B=6 + 2,520 cross-stage valid combinations 100% unanimous on FCR_50MW|VPP_30MW|MID, zero giveaways."
+        "notes": "All 64 figures reproduced (0 mismatches); v9 subsequently passed real platform Holistic Audit v6 Part A + Step 2 + Step 3, failing only Step 1 determinism -> upgraded to v10."
+      },
+      {
+        "architecture": "v10",
+        "pass": 1,
+        "report": "ag_task14/determinism_check_report_v10_pass1.md",
+        "verdict": "DETERMINISTIC",
+        "disposition": "APPROVE",
+        "notes": "Holistic Audit v6 determinism mode on v10: 64/64 figures reproduced (0 mismatches), 22 Step 1 specs (UC-UR-X unique BIC winner at 2031.68, LB24 p=0.8791; all UC-0 fail BIC by +658..+10,480 & LB24 p=0; all correlated passing rivals lock MID & FCR_50MW), 36+ Step 2 specs, 25 Step 3 specs (Maddala-Nelson unique BIC winner 28826.67, crossing t=+0.27; all short-side rivals lock VPP_30MW), all 3-way valid corners unanimous on FCR_50MW|VPP_30MW|MID, zero giveaways, zero overused-strategy/rule-application issues."
       }
     ]
   },
-  "holistic": {
-    "date": "2026-12-16",
-    "mode": "holistic",
-    "single_response": true,
-    "verdict": "passed",
-    "score": 5,
-    "correctness": "passed",
-    "determinism": "pinned",
-    "run1_score": 0.35,
-    "run2_score": null,
-    "mean_score": 0.35,
-    "gate": "passed (below 0.50; single-response thin evidence)",
-    "steps": "3 independent steps (3 hard), heaviest 25%, largest item 15%",
-    "must_fix": [],
-    "route": "submit",
-    "report": "ag_task14/runs/holistic_check_v6.md",
-    "manifest_md5": {
-      "prompt.txt": "3efa0de43182645c269f94cae14b6ce3",
-      "target.zip": "f12e6a67f30d29a099ef3bc240207095",
-      "submission.md": "b176c48194e62b1599600bb199c340c4",
-      "run1": "fa2b4172671fc00a8ea1094b8a4b8016"
-    }
-  },
+  "holistic": null,
   "runs": {
     "single_response": true,
-    "files": [
-      "runs/v9_run1.md"
-    ],
-    "triage": {
-      "date": "2026-12-16",
-      "verdict": "SUBMIT",
-      "report": "ag_task14/runs/triage.md",
-      "run1_call": "Lock FCR_50MW / VPP_20MW (FCR_50MW|VPP_20MW|LOW, OFF_CALL vs golden FCR_50MW|VPP_30MW|MID; FCR_50MW matched solely by double-error cancellation)",
-      "hard_steps_missed": "2 of 3 (Independent step 1 ARDL(1,2) LOW & Independent step 3 IRW-NLLS VPP_20MW; Independent step 2 sticky-regime HMM 28.32 MW made as reflex R245)",
-      "first_wrong_step": "Independent step 1 (R2): BIC-selected ARDL(1,2) c_opp = 124.95 LOW (class: method_shortcut, self_confirming_check; v6 label: method_shortcut)",
-      "second_wrong_step": "Independent step 3 (R4): 25-bin heteroscedastic IRW-NLLS R_vpp = 24.71 MW VPP_20MW (class: method_shortcut, self_confirming_check, dismissed_own_evidence; v6 label: method_shortcut / unfinished_or_dismissed)",
-      "catches": 0,
-      "stump_block_check": "PASS (1,052 words, 3 hard steps named with all 3 parts, every quote verified, 0 absent figures, 0 ampersands)"
-    },
+    "files": [],
+    "triage": null,
     "scores": {
       "platform_rubric": "owed",
-      "run1_projected": 35.0,
-      "run1_counterfactual": 35.0,
-      "run1_holistic_v6": 35.0
+      "run1_projected": null,
+      "run1_counterfactual": null,
+      "run1_holistic_v6": null
     },
     "void": [
       {
@@ -201,6 +183,14 @@
         ],
         "date": "2026-12-16",
         "reason": "Real platform Holistic Audit v6 (One Model) on v8 Response 1 scored 0.38 (< 0.50 PASS on difficulty: Step 2 L162 0/25, Step 3 L163 0/22 & certified pinned, Recommendation 0/15; Step 1 R238 CT-OU cracked 25/25), but failed solely on Step 2 Part B determinism (not_pinned because Schedule Sec. 2.2 lacked a held-out business acceptance test and uniform-p SVJ landed at 23.45 < 25.1 MW); upgraded to v9 fixing Step 2 determinism per platform prescription and replacing cracked Step 1 (R238) with virgin rational-expectations storage Euler equilibrium."
+      },
+      {
+        "architecture": "v9",
+        "files": [
+          "runs/v9_run1.md"
+        ],
+        "date": "2026-12-16",
+        "reason": "Real platform Holistic Audit v6 (One Model) on v9 Response 1 (3h 3m, 297 resources) passed Part A correctness, Step 2 determinism (pinned, R245 solved 28.32 MW), and Step 3 determinism + stumping (2-for-2 stump 4/26 via IRW-NLLS 24.71 MW VPP_20MW + Rec 0/15, minor non-blocking note to state Sec. 2.3 selection rule), but FAILED on Step 1 Part B determinism (not_pinned: ARDL 124.95 LOW and expected-wind 136.7 LOW passing Q4 p=0.77 vs Euler 195.6 MID; Strategy #49 proximity note) yielding provisional 0.63 (0.49 if Step 1 pinned). Upgraded to v10 retaining platform-pinned Step 2 & Step 3 (with Sec. 2.3 BIC + crossing-residual rule and wider NLLS margin ~22.5 MW < 25 MW) and replacing Step 1 with virgin Morley-Nelson-Zivot correlated UC-UR trend-cycle decomposition pinned by joint BIC + Ljung-Box(24) whiteness."
       }
     ],
     "history": [
@@ -341,9 +331,9 @@
         "single_response": true,
         "run1_call": "Lock FCR_50MW / VPP_20MW (FCR_50MW|VPP_20MW|LOW, OFF_CALL vs golden FCR_50MW|VPP_30MW|MID; FCR_50MW matched purely by double-error cancellation)",
         "run1_score_projected": 35.0,
-        "run1_holistic_v6": 35.0,
-        "counterfactual": 35.0,
-        "hard_steps_missed": "2 of 3",
+        "run1_holistic_v6": 63.0,
+        "counterfactual": 49.0,
+        "hard_steps_missed": "2 of 3 (Step 3 + Step 1 if pinned)",
         "loss_classes": [
           "method_shortcut",
           "self_confirming_check",
@@ -356,11 +346,11 @@
         "reflexes_logged": [
           "R245"
         ],
-        "route": "SUBMIT",
-        "lesson": "3h 3m / 297-resource frontier run missed 2 of 3 independent hard steps (Step 1 virgin rational-expectations storage Euler L164 0/25 via ARDL(1,2) 124.95 LOW; Step 3 Maddala-Nelson short-side disequilibrium L165 2-for-2 0/25 via 25-bin IRW-NLLS 24.71 MW VPP_20MW) and missed the paired recommendation (0/15); Step 2 sticky-regime 200-state HMM jump diffusion passed all 6 Q4 gates cleanly (28.32 MW, logged as reflex R245), confirming Step 2 is 100% deterministic & solvable while Steps 1 and 3 remain 2 necessary, independent, pinned hard stumps. Holistic Audit v6 passed 5/5 (correctness passed, determinism pinned, run1=0.35 < 0.50, must_fix none)."
+        "route": "REDESIGN",
+        "lesson": "Real platform Holistic Audit v6 passed Part A correctness, Step 2 determinism (pinned, R245 solved 28.32 MW), and Step 3 determinism + stumping (2-for-2 stump 4/26 via IRW-NLLS 24.71 MW VPP_20MW + Rec 0/15), but failed on Step 1 Part B determinism (not_pinned: ARDL 124.95 LOW & expected-wind 136.7 LOW passing Q4 p=0.77 vs Euler 195.6 MID; Strategy #49 proximity note) yielding provisional 0.63 (0.49 if Step 1 pinned). Upgraded to v10 replacing Step 1 with virgin Morley-Nelson-Zivot correlated UC-UR trend-cycle decomposition pinned by joint BIC + Ljung-Box(24) whiteness and adding Sec. 2.3 BIC + crossing-residual rule with wider NLLS margin."
       }
     ]
   },
-  "notes": "ag_task14 v9 RUNS -> route SUBMIT: triage 35.0/100 (counterfactual 35.0), Holistic Audit v6 PASS 5/5 (pinned, run1=0.35 < 0.50, must_fix none), ## How is each model stumped? wired into submission.md (stump_block_check PASS 1,052 words, figures_check 557/557, 0 ampersands); target.zip, golden.zip, and prompt.txt unchanged.",
+  "notes": "ag_task14 v10 READY: retains platform-certified PINNED Step 2 (Q4-calibrated HMM-SVJ, exact v9 seed 149028) and platform-certified PINNED 2-for-2 stump Step 3 (Maddala-Nelson short-side disequilibrium with explicit Sec. 2.3 BIC + crossing-residual rule and 22.50 / 22.46 MW DetK/IRW-NLLS margin below 25 MW), while replacing Step 1 with virgin Morley-Nelson-Zivot correlated UC-UR trend-cycle decomposition (zero observational equivalence, dBIC=+3,782.65 over UC-0, flips BOTH band AND FCR block with zero double-error cancellation). Passed all mechanical gates, byte-identical rebuild, isolated leak-reader CLEAN, and Holistic Audit v6 determinism-judge PASS (DETERMINISTIC / APPROVE).",
   "v4_hardened": true
 }
