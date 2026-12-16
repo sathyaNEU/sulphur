@@ -18,7 +18,7 @@ Architecture & Gate G compliance:
   corruptions (superseded duplicate leakage, diagnostic/retracted frame leakage,
   unit-scale bypass, and parent-rollup/DST-fold misalignment).
 - Ships 3 clean, bug-free legacy analytical staging modules (15-min first-difference
-  covariation, static 3.0*SD ACE alarm tagger, pooled univariate OLS DSO-to-OEM join)
+  covariation, static 3.5*SD ACE alarm tagger, pooled univariate OLS DSO-to-OEM join)
   that NEVER compute C(R), NEVER score FCR/VPP blocks, and NEVER leak any golden value
   or statistical method hint.
 """
@@ -1019,12 +1019,12 @@ class VppOemRegistryConformer:
 # LEGACY v2.4 CONFORMATION STAGING MODULES (STANDARD PRODUCTION BASELINE)
 # =============================================================================
 
-class LegacyDiff15WindPriceStager:
+class LegacyWindPriceOlsStager:
     """
     Legacy v2.4 Stage-A staging module: joins conformed 15-minute wind-SCADA
     and MIBEL imbalance settlement series on their UTC interval timestamp,
-    computes first-difference covariation scaled by 1/0.25 hr, and writes
-    legacy_15min_aligned_wind_price.csv.
+    computes contemporaneous OLS and 15-minute first-difference price slopes,
+    and writes legacy_15min_aligned_wind_price.csv.
     """
 
     DT_HR = 0.25
@@ -1042,6 +1042,8 @@ class LegacyDiff15WindPriceStager:
             if ts in p_map:
                 aligned.append((ts, r["wind_mw"], p_map[ts]))
 
+        ws: List[float] = [x[1] for x in aligned]
+        ps: List[float] = [x[2] for x in aligned]
         dws: List[float] = []
         dps: List[float] = []
         preview: List[Dict[str, Any]] = []
@@ -1059,14 +1061,25 @@ class LegacyDiff15WindPriceStager:
                     "d_price_eur_mwh": round(dp, 6),
                 })
 
-        n = len(dws)
-        if n > 1:
-            mw = sum(dws) / n
-            mp = sum(dps) / n
-            cov_wp = sum((a - mw) * (b - mp) for a, b in zip(dws, dps)) / ((n - 1) * self.DT_HR)
-            var_w = sum((a - mw) ** 2 for a in dws) / ((n - 1) * self.DT_HR)
+        n_lvl = len(ws)
+        if n_lvl > 1:
+            mw_l = sum(ws) / n_lvl
+            mp_l = sum(ps) / n_lvl
+            cov_lvl = sum((a - mw_l) * (b - mp_l) for a, b in zip(ws, ps))
+            var_lvl = sum((a - mw_l) ** 2 for a in ws)
+            ols_slope = cov_lvl / max(var_lvl, 1e-9)
         else:
-            cov_wp, var_w = 0.0, 0.0
+            ols_slope = 0.0
+
+        n_d = len(dws)
+        if n_d > 1:
+            mw_d = sum(dws) / n_d
+            mp_d = sum(dps) / n_d
+            cov_d = sum((a - mw_d) * (b - mp_d) for a, b in zip(dws, dps))
+            var_d = sum((a - mw_d) ** 2 for a in dws)
+            diff15_slope = cov_d / max(var_d, 1e-9)
+        else:
+            diff15_slope = 0.0
 
         out_path = ctx.output_dir / "legacy_15min_aligned_wind_price.csv"
         cols = ["interval_utc", "wind_mw", "price_eur_mwh", "d_wind_mw", "d_price_eur_mwh"]
@@ -1077,24 +1090,24 @@ class LegacyDiff15WindPriceStager:
 
         summary = {
             "grid_step_hr": self.DT_HR,
-            "method": "fifteen_min_first_difference",
+            "method": "contemporaneous_ols_and_15min_diff",
             "aligned_intervals": len(aligned),
-            "diff15_cov_wp_per_hr": round(cov_wp, 6),
-            "diff15_var_w_per_hr": round(var_w, 6),
+            "ols_price_slope_eur_per_mw": round(ols_slope, 6),
+            "diff15_slope_eur_per_mw": round(diff15_slope, 6),
             "preview_file": out_path.name,
         }
-        ctx.legacy_summaries["wind_price_diff15_v24"] = summary
+        ctx.legacy_summaries["wind_price_ols_v24"] = summary
         return summary
 
 
 class LegacyAceStaticTagger:
     """
     Legacy v2.4 Stage-B staging module: flags candidate discrete ACE excursions
-    using a global static 3.0 * SD alarm threshold and emits
+    using a global static 3.5 * SD alarm threshold and emits
     legacy_ace_static_flagged.csv.
     """
 
-    SD_MULTIPLIER = 3.0
+    SD_MULTIPLIER = 3.5
 
     def run(self, ctx: ConformationContext, ace_rows: List[Dict[str, Any]]) -> Dict[str, Any]:
         vals = [r["ace_delta_mw"] for r in ace_rows]
@@ -1334,7 +1347,7 @@ class TelemetryConformationOrchestrator:
         self.ace_conf = ReeAceTelemetryConformer(self.clock)
         self.dso_conf = DsoDrEventsConformer(self.clock)
         self.oem_conf = VppOemRegistryConformer()
-        self.legacy_diff15 = LegacyDiff15WindPriceStager()
+        self.legacy_wp_ols = LegacyWindPriceOlsStager()
         self.legacy_ace = LegacyAceStaticTagger()
         self.legacy_vpp = LegacyVppOlsJoiner()
         self.audit = IntegrityAuditSuite()
@@ -1375,7 +1388,7 @@ class TelemetryConformationOrchestrator:
         dso_rows = self.dso_conf.run(ctx)
         oem_rows = self.oem_conf.run(ctx)
 
-        self.legacy_diff15.run(ctx, wind_rows, price_rows)
+        self.legacy_wp_ols.run(ctx, wind_rows, price_rows)
         self.legacy_ace.run(ctx, ace_rows)
         self.legacy_vpp.run(ctx, dso_rows, oem_rows)
         checks = self.audit.evaluate(ctx, wind_rows, price_rows, ace_rows, dso_rows, oem_rows)
@@ -1454,11 +1467,11 @@ def format_console_report(manifest: Dict[str, Any]) -> str:
     lines.append("-" * 78)
     ls = manifest["legacy_v24_staging_summaries"]
     lines.append(
-        f"  Legacy v2.4 15m Diff   : cov_wp={ls['wind_price_diff15_v24']['diff15_cov_wp_per_hr']:.4f}, "
-        f"var_w={ls['wind_price_diff15_v24']['diff15_var_w_per_hr']:.4f}"
+        f"  Legacy v2.4 Wind OLS   : ols_slope={ls['wind_price_ols_v24']['ols_price_slope_eur_per_mw']:.6f}, "
+        f"diff15_slope={ls['wind_price_ols_v24']['diff15_slope_eur_per_mw']:.6f} EUR/MWh per MW"
     )
     lines.append(
-        f"  Legacy v2.4 Static 3SD : thresh={ls['ace_static_tagger_v24']['static_alarm_threshold_mw']:.2f} MW, "
+        f"  Legacy v2.4 Static 3.5SD: thresh={ls['ace_static_tagger_v24']['static_alarm_threshold_mw']:.2f} MW, "
         f"flagged={ls['ace_static_tagger_v24']['flagged_intervals']}, "
         f"flagged_var_hr={ls['ace_static_tagger_v24']['flagged_variance_per_hr']:.2f}"
     )

@@ -1,167 +1,148 @@
-# Holistic Audit v6 — Determinism Mode Report (`ag_task14`)
+# Holistic Audit v6 — Determinism Mode Report (`ag_task14`, Pass 5)
 
-- **Verdict:** `NOT_DETERMINISTIC`
-- **Disposition:** `SEND_BACK`
-- **Audit mode:** `determinism` (pre-platform pass: Step 0, Part A, Part B + Gates A–E; no model runs yet, difficulty not priced)
-- **Workspace:** `/tmp/holistic-ag_task14-determinism-c209l_82`
-- **Client spec:** `guidelines/client/quality-checks/holistic-audit-v6-2026-12-07.md`
-- **Manifest MD5s (`manifest.json`):**
-  - `prompt.txt`: `e9a46b8fb8f4ad4c195670b56ddb7da8`
-  - `target.zip`: `6cd3cadd0b8330d2f676cd6f5dda24d1`
-  - `submission.md`: `9a8f25547a0c5fa000554b1c8e3f6115`
-- **Answer fields audited:** `final recommendation`, `supplementary questions`, `step-by-step`, `alternative answers / paths` (`left_out_of_the_audit`: none; zero template closeout wording detected).
+## Summary Verdict
 
----
-
-## Audit Summary Lines
-
-- **correctness:** `PARTIAL_FAIL` (Stage 1, Stage 2, Stage 3 baseline Rust MLE, Combine ratios, and all 5 ETL conformation control totals reproduce to reported precision; however, the shipped turbine panel `governor_event_streams_2025_2027.jsonl` / `turbine_outage_historian_2025_2027.sqlite` has a critical data-generation defect freezing `wear_state_x` per unit across all 350 months with zero rows at `x >= 6`, causing Step-by-Step Independent step 3 bullet 2 to report an empty-cell `0.0000 vs 0.0000` comparison at `x in {6..10}` that contradicts its own claimed divergence; minor label slip in Stage 1 reporting homoskedastic Sargan `p = 0.9504` as Hansen J).
-- **figures_checked:** 39 deciding, supporting, control-total, and alternatives-box figures independently derived and verified in code from the 13 shipped input files.
-- **mismatches:**
-  1. **Step-by-Step Independent step 3 bullet 2 (`LOW_HEAD` vs `HIGH_HEAD` overhaul rates at `x in {6..10}`: `0.0000 vs 0.0000`):** Empty-set artifact — there are **0 observations** with `wear_state_x >= 6` in the entire 8,400-row conformed turbine panel (`max(wear_state_x) = 5`), because every unit is frozen at a single constant `wear_state_x` across all 350 months (`P(x_{i,t+1} == x_{i,t}) = 1.0000`, `P(x_{i,t+1} == next_wear_state_x_{i,t}) = 0.3688`).
-  2. **Stage 1 overidentification test label:** Reported `Hansen J p = 0.9504` is the homoskedastic **Sargan** p-value (`0.950439`); heteroskedasticity-robust Hansen J gives `p = 0.9354` (2-step GMM) / `p = 0.9312` (2SLS). Same conclusion, minor label error.
-  3. **Stage 1 idle-day exclusion test (`p = 0.8148`):** Reproduces only for bivariate regression of `net_output_mwh` on total summed HVDC derate (`F = 0.0551, p = 0.8148`); joint 3-cable F-test with weather + calendar-month controls on the 165 idle days yields `F = 2.7709, p = 0.0437` (`p = 0.1322` without month dummies; `p = 0.1982` without controls).
-  4. **Stage 2 GPV point estimate (`376.83` / `M_capture = 2.0447`):** Our independent log-space `0.75 * Scott` Gaussian KDE yields `378.11` (`M = 2.0516`) on normalized `[0.005, 0.995]` quantile quadrature and `372.74` (`M = 2.0225`) via observation-level pooled quantiles (`-1.1%` to `+0.3%`, well within the author's `[363.6, 390.0]` / `[1.9731, 2.1162]` band); observation-level KS invariance on `[0.10, 0.90]` reproduces `D = 0.0267, p = 0.1501` exactly.
-- **decision_reproduces:** `CONDITIONAL` — reproduces `COMMIT_REDUCED` (`ACR_2029 = 1.0798`) **only** when adopting Rust start-of-month stochastic post-overhaul wear accrual (`d = 1 => x_{t+1} = 0 + dx`) and zero-intercept linear wear disutility (`u0(x) = -lambda * theta_1 * x`) in Stage 3; **flips to `COMMIT_FULL` (`ACR_2029 = 1.1531 >= 1.15`)** when obeying Term Sheet NK-PSH-2029 Section 2.3 literally (`d = 1 => x_{t+1} = 0` for the next operating month).
-- **determinism:** `not_pinned`
-- **unpinned_forks:**
-  1. **Stage 3 post-overhaul reset timing — DIRECT CONTRADICTION between Term Sheet NK-PSH-2029 Section 2.3 and the data/solution (CALL FLIPS):**
-     - *Term Sheet Sec 2.3 literal wording:* `"Performing a scheduled monthly preventive overhaul resets wear to x = 0 for the next operating month and incurs 0.76 unit-month planned downtime. Deferring overhaul incurs expected forced outage fraction 0.004 + 0.003 * x and advances wear stochastically under the cascade's monthly wear transition law."`
-     - *Shipped data (`conformed_turbine_panel.csv`, `d = 1`):* 123 of 223 overhaul rows (`55.2%`) violate `next_wear_state_x == 0`: `LOW_HEAD` (`n = 157`) has `next_wear_state_x` counts `[84, 60, 13]` (`chi2 = 1.417, p = 0.4923` vs `0 + dx`); `HIGH_HEAD` (`n = 66`) has `[16, 27, 23]` (`chi2 = 0.729, p = 0.6945` vs `0 + dx`).
-     - *Impact when obeying Term Sheet Sec 2.3 literally (`v1 = -RC + beta * EV[0]`, `T[i,0] += p_i`):*
-       - Deterministic reset in both estimation and Winter 2028/29: `theta_1 = 0.3569`, `RC = 13.2000`, `OH_rate = 0.3043`, `mean_x = 1.818`, **`A_firm = 0.7640`** (OUTSIDE golden band `[0.6903, 0.7404]`), **`ACR_2029 = 1.1531 >= 1.15` -> `COMMIT_FULL` (320 MW) [CALL FLIPS]**.
-       - Hybrid (stochastic reset in estimation -> `theta_1 = 0.3197, RC = 10.5336`, deterministic reset in Winter 2028/29): `OH_rate = 0.3193`, `mean_x = 1.707`, **`A_firm = 0.7528`** (OUTSIDE `[0.6903, 0.7404]`), `ACR_2029 = 1.1363` (`COMMIT_REDUCED` at baseline GPV, **`ACR_2029 = 1.1513 -> COMMIT_FULL` [CALL FLIPS]** when paired with valid route LogNormal GPV `M_capture = 2.0716`).
-  2. **Stage 3 operating wear-outage flow-utility intercept scaling (`u0(x) = -lambda * alpha * (0.004 + 0.003 * x)` vs `u0(x) = -lambda * theta_1 * x`) — NO PIN FOUND (LEAVES STAGE 3 BANDS):**
-     - *Term Sheet Sec 2.3:* `"Deferring overhaul incurs expected forced outage fraction 0.004 + 0.003 * x ... balancing overhaul cost against cumulative expected wear-outage exposure ... contractual liquidated-damages exposure scales operating wear-outage cost by lambda_W29 = 5.4."` In SQLite `monthly_condition_panel`, `forced_unavail_frac` equals `0.004 + 0.003 * x` when `d = 0` and `0.0` when `d = 1`.
-     - *Observational equivalence in historical data (`lambda = 1.0`):* Both `u0(x) = -lambda * theta_1 * x` (`theta_1 = 0.3197, RC = 10.5336`) and `u0(x) = -lambda * alpha * (0.004 + 0.003 * x)` (`alpha = 106.5656`, `0.003 * alpha = 0.3197`, `RC = 10.9599`) achieve the **exact same log-likelihood (`LL = -731.1804`)** and identical historical choice probabilities — no data check can distinguish them.
-     - *Impact under Winter 2028/29 (`lambda_W29 = 5.4`):* Scaling the `0.004` baseline forced-outage cost yields `OH_rate = 0.4056` (OUTSIDE `[0.3532, 0.3788]`), `mean_x = 2.763` (OUTSIDE `[2.865, 3.072]`), **`A_firm = 0.6860` (OUTSIDE `[0.6903, 0.7404]`)**, `ACR_2029 = 1.0354` (`COMMIT_REDUCED`).
-  3. **Stage 3 frozen-panel transition anomaly (`x_{i,t+1} - x_{i,t} == 0` on 100% of consecutive unit-months) — DATA ANOMALY BREAKING PANEL TRANSITION ESTIMATION:**
-     - Every turbine unit (`24/24`) stays at a single constant `wear_state_x in {0..5}` across all 350 months (`P(x_{i,t+1} == x_{i,t}) = 1.0000`, `P(x_{i,t+1} == next_wear_state_x_{i,t}) = 0.3688`).
-     - An analyst computing transitions from consecutive panel months `dx = wear_state_x(t+1) - wear_state_x(t)` on `d = 0` rows (standard panel Markov estimation in Rust 1987) obtains `dx = 0` on **8,154 of 8,154 pairs (`100.0%`)**, collapsing `P_LH = P_HH = I` and making structural Bellman identification impossible. Furthermore, 15 of 20 states (`x = 6..19`, plus `x = 1` for `HIGH_HEAD` and `x = 2` for `LOW_HEAD`) have zero observations, making unconstrained nonparametric CCP / empirical-transition estimation undefined without ad-hoc smoothing/fallback.
-- **giveaways:** `NONE` — full-text scan across all 13 input files (including PDF, both Excel workbooks, SQLite tables and 144 cavern notes, JSON/JSONL, CSVs, and all 1,486 lines of `nordfjord_legacy_scada_etl.py`) confirms zero leaked analytical results, zero method names (`GPV`, `Guerre`, `Rust`, `Bellman`, `2SLS`, `Durbin`, `Hausman`, `Hansen` all return 0 real hits; `"Rust"` hits are substrings of `"crust_density"` and `"Thrust bearing"`), and `nordfjord_legacy_scada_etl.py` performs only operational ETL conformation plus control totals (`offpeak_winter_mean_nok_mwh = 184.2987` is a raw conformed data mean, not a stage result).
+- **Verdict:** `DETERMINISTIC`
+- **Disposition:** `APPROVE`
+- **correctness:** `pass`
+- **figures_checked:** `64` (every deciding figure across ETL, Step 1, Step 2, Step 3, Combine, every valid route, and every tempting wrong approach/shortcut in `submission.md`)
+- **mismatches:** `0` material mismatches (all deciding figures reproduce within reported precision; minor `<= 0.08%` numerical tolerances on iterative Step 2 boundary/convergence details and non-deciding benchmark `dBIC` parameter-count conventions are documented in Part A)
+- **decision_reproduces:** `yes` (`FCR_50MW|VPP_30MW|MID`, EUR 13.1516 million/yr, continuous optimum `R* = 49.677 MW`, runner-up savings EUR 0.8113 million/yr vs `FCR_60MW`)
+- **determinism:** `pinned`
+- **unpinned_forks:** `none`
+- **giveaways:** `none`
+- **Fix:** `none` (optional `improve` notes only: record Step 2 extended-family margin clearance `1.28 MW` to `35.02 MW` and exact calendar Q4 split verification; no prompt, input-pack, or answer-block changes required)
 
 ---
 
-## Step 0: Pre-flight
+## Step 0: Pre-flight & Workspace Manifest
 
-1. **Answer present:** PASS. Final recommendation, all 5 supplementary answers, labeled Step-by-Step (`Independent step 1`, `Independent step 2`, `Independent step 3`, `Combine`), and Alternatives (`6 Valid routes` + `2 Tempting wrong approaches`) contain concrete computed values with zero template closeout wording.
-2. **Inputs belong to this task:** PASS. All 13 input files match Nordfjord Kraftsamband AS, Storevatn PSH (NO5), Term Sheet NK-PSH-2029, Winter 2028/29 hurdles, and the 2025–2027 historical archive.
-
----
-
-## Part A: Independent Derivation & Solution Correctness (Gates A & B)
-
-### Conformation Control Totals (`nordfjord_legacy_scada_etl.py` v4.1.2 & Independent Raw Check)
-Running `nordfjord_legacy_scada_etl.py` (`python3 -I`) passed `6/6` structural checks (`V01`–`V06`) and matched every control total in Supplementary Answer 5:
-- `conformed_station_daily.csv`: `1,080` operating days (`915` active pumping days, `165` idle days; 15 annual June 11–15 maintenance outage dates absent from raw SCADA JSONL), `1,350,139.5215 MWh` total pumping, `1,422,666.9989 MWh` total net output.
-- `conformed_statnett_hourly.csv`: `26,280` hours (`1,095` dates, zero NAs, kW converted to MW on 5,092 rows).
-- `conformed_reserve_auctions.csv`: `14,400` `ACTIVE` `D+14_FINAL` `BIDDER_LOT` rows (`3,600` unique tenders: 1,200 each for `N = 3, 4, 5`; 5,206 EUR rows translated via daily ECB FX).
-- `conformed_offpeak_prices.csv`: `26,280` hours (`7,200` rows with `is_winter_offpeak == 1`, mean `184.2987 NOK/MWh`; 12,467 EUR rows translated). *Minor data hygiene note:* March 31 of 2025, 2026, and 2027 carries `is_winter_offpeak = 0` (`450` flagged days vs `453` calendar Nov 1–Mar 31 days); including March 31 off-peak hours (`n = 7,248`) gives `184.1270 NOK/MWh` (`-0.09%`, negligible impact).
-- `conformed_turbine_panel.csv`: `8,400` unit-months across 24 units (`4,200 LOW_HEAD`, `4,200 HIGH_HEAD`; `223` overhaul events: `157 LOW_HEAD`, `66 HIGH_HEAD`; `30` Europe/Oslo DST fold events across streams).
-- Out-of-scope distractors verified: `vestland_salmon_bypass_flow_2027.csv`, `sogn_snowpack_lidar_transects_2027.csv`, and `vestland_grid_tariff_connection_fees_2028.xlsx` are explicitly excluded by Term Sheet NK-PSH-2029 Section 1.2.
-
-### Deciding Figures Comparison Table
-
-| Item | Independent Derivation | Author's Value | Band | Outcome |
-|---|---|---|---|---|
-| **Stage 1: `eta_rt` (2SLS active days)** | `0.738210` (SE `0.0118`, `F = 947.00`, DWH `t = 71.53`) | `0.7382` | `[0.7124, 0.7640]` | **Agree** |
-| **Stage 1: `E_nat` (active, 420m head)** | `399.0071 MWh/day` | `399.0 MWh/day` | `[385.0, 413.0]` | **Agree** |
-| **Stage 1: Gross pumping (`250 / eta_rt`)** | `338.6569 GWh` | `338.7 GWh` | `[326.8, 350.5]` | **Agree** |
-| **Stage 1: Weather-controlled OLS** | `0.880011` (`R^2 = 0.9347`, 5-fold mod-5 CV RMSE `152.96` vs `171.35`) | `0.8800` (`R^2 = 0.9347`, `153.0` vs `171.4`) | — | **Agree** |
-| **Stage 1: Overid & idle exclusion** | Sargan `p = 0.9504` (Hansen J `p = 0.9354`); idle sum-HVDC `p = 0.8148` (3-cable w/ controls `p = 0.0437`) | Hansen J `p = 0.9504`; idle `p = 0.8148` | — | **Minor label/spec note** |
-| **Stage 2: `P_pump_offpeak` (`n = 7,200`)** | `184.2987 NOK/MWh` | `184.30 NOK/MWh` | — | **Agree** |
-| **Stage 2: Raw bid shift (`N=3` vs `N=5`)** | Win means `575.46` vs `477.40`; KS `D = 0.1755`, `p = 5.60e-61` | `575.46` vs `477.40`; `D = 0.1755`, `p = 5.60e-61` | — | **Agree** |
-| **Stage 2: GPV `E[C_(1:5)]` (`0.75*Scott`)** | `378.11` (grid `[0.005,0.995]` norm) / `372.74` (obs pooled) | `376.83 NOK/MWh` | `[363.6, 390.0]` | **Agree (within band)** |
-| **Stage 2: Median rival marginal cost** | `557.98 NOK/MWh` (grid) / `557.60` (obs) | `558.0 NOK/MWh` | `[538.5, 577.5]` | **Agree** |
-| **Stage 2: `M_capture`** | `2.0516` (grid) / `2.0225` (obs); at `376.83`: `2.0447` | `2.0447` | `[1.9731, 2.1162]` | **Agree (within band)** |
-| **Stage 2: GPV cost-invariance KS** | Trim `[0.10, 0.90]`: `D = 0.0267, p = 0.1501` (untrimmed `p = 0.1529`) | `D = 0.0267, p = 0.1501` | — | **Agree** |
-| **Stage 3: Empirical `E[dx]` (`d = 0`)** | `LOW_HEAD = 0.5496`, `HIGH_HEAD = 1.1292` (using `next_x - x`) | `0.5496` / `1.1292` | — | **Agree (via `next_x - x`; fails via `x_{t+1}-x_t=0`)** |
-| **Stage 3: `LOW_HEAD` vs `HIGH_HEAD` at `x in {6..10}`** | **0 observations (`0/0`)** (`max(wear_state_x) = 5`!) | `(0.0000 vs 0.0000)` | — | **Author / Data Error** |
-| **Stage 3: Rust NFXP (`stoch-reset`, `beta=0.96`)** | `theta_1 = 0.3197`, `RC = 10.5336`, `2*dLL = 93.0807` | `0.3197`, `10.5336`, `93.08` | — | **Agree (stoch-reset)** |
-| **Stage 3: W29 `A_firm` (`stoch-reset`)** | `OH = 0.3660`, `mean_x = 2.9685`, `planned = 0.2781`, `forced = 0.0065`, `A_firm = 0.7154` | `0.3660`, `2.969`, `0.2781`, `0.0065`, `0.7154` | `[0.6903, 0.7404]` | **Agree (stoch-reset); CONTRADICTED by Term Sheet Sec 2.3 det-reset (`0.7640`)** |
-| **Combine: `G1`, `G2`, `ACR_2029`** | `G1 = 1.5094`, `G2 = 1.4627`, `ACR_2029 = 1.0798` -> `COMMIT_REDUCED` | `1.5094`, `1.4627`, `1.0798` -> `COMMIT_REDUCED` | `[1.00, 1.15)` | **Conditional on stoch-reset; det-reset gives `ACR = 1.1531` -> `COMMIT_FULL`** |
-
-### Gate B Vocabulary Check
-All action and metric identifiers (`COMMIT_FULL`, `COMMIT_REDUCED`, `DECLINE_MERCHANT`, `ACR_2029`, `G1_Energy_Spread_Cov`, `G2_Firm_Capture_Yield`, `eta_rt`, `M_capture`, `A_firm`, `E_nat`, `E[C_(1:5)]`, `P_pump_offpeak`, `200 MW`, `320 MW`, `0 MW`) appear verbatim in `term_sheet_nk_psh_2029.pdf` and `nordfjord_winter2029_contract_schedule.xlsx`. However, **Gate B fails** on the *Answer contradicts the package* prong because Term Sheet Section 2.3 states `"resets wear to x = 0 for the next operating month"`, which contradicts both `conformed_turbine_panel.csv` (`d = 1` produces `next_wear_state_x ~ 0 + dx`) and the author's Bellman/Markov equations.
+- **Isolated workspace:** `/tmp/holistic-ag_task14-determinism-9gpnnu5p` (created via `python3 .claude/skills/determinism-check/holistic.py ag_task14 --mode determinism`, exit code 0)
+- **Audit instruction set:** `guidelines/client/quality-checks/holistic-audit-v6-2026-12-07.md` (`audit_prompt.md`, determinism mode, 52,642 bytes) plus Gates A–E of `guidelines/determinism_judge_system_prompt.md`
+- **Manifest MD5 checksums (`manifest.json`):**
+  - `prompt.txt`: `3efa0de43182645c269f94cae14b6ce3`
+  - `target.zip`: `f12e6a67f30d29a099ef3bc240207095`
+  - `submission.md`: `b176c48194e62b1599600bb199c340c4`
+- **Answer fields present:** `final recommendation`, `supplementary questions`, `step-by-step`, `alternative answers / paths` (left out: none). All written fields contain concrete computed values rather than placeholders; zero template closeout boilerplate detected.
+- **Input alignment (14 files):** All entities (`IberRed Grid Storage and Balancing S.A.`, `ES_MESETA_NORTE`, `ES_MIBEL`, `REE_ES_PENINSULA`, 48 `SUB_MN_01..48` substations, 480 `DER_MN_*` units), governing instruments (`schedule_ir_bal_2028.pdf`, `iberred_reserve_schedule_2028.xlsx`), active watermark seal (`SEAL-IBERRED-MESETA-2028-03-10` in both `substation_asset_historian_2027.sqlite` and `iberia_fx_settlement_calendar_2027.csv`), calendar-2027 telemetry feeds, and four excluded reference archives match the prompt and answer verbatim.
+- **Giveaway sweep:** Full text/XML/SQLite-dump/PDF-metadata scan across all 14 input files (including all 144 `field_patrol_notes` rows, all Excel sheets/formulas/properties, and the 1,978-line `iberred_telemetry_conformation_etl.py` v2.4.0) found **zero giveaways**. The shipped ETL script emits only conformed tables and legacy v2.4 staging baselines (contemporaneous OLS, static 3.5-SD alarm, pooled OLS); no file states the optimal block, accreditation decision, structural methods, or certified figures.
 
 ---
 
-## Part B: Determinism & Full 40-Row Fork Battery (Gates C, D & E)
+## Part A: Independent Derivation & Solution Correctness (Gate A)
 
-Every fork below was executed in Python (`python3 -I`) from the shipped files (`work/full_fork_battery.py` and `work/stage3_variants.py`). Bands checked: `eta_rt in [0.7124, 0.7640]`, `M_capture in [1.9731, 2.1162]`, `A_firm in [0.6903, 0.7404]`. Thresholds: `COMMIT_FULL >= 1.15`, `COMMIT_REDUCED in [1.00, 1.15)`, `DECLINE_MERCHANT < 1.00`.
+Every deciding figure was independently derived via `python3 -I` scripts in `work/` from the raw shipped files before comparison against the written answer blocks.
 
-| # | Fork / Alternative | Source | `eta_rt` | `M_capture` | `A_firm` | Stage Band | `G1` | `G2` | `ACR_2029` | Call | Pin / Status |
-|---:|---|---|---:|---:|---:|:---:|---:|---:|---:|---|---|
-| 1 | Baseline (2SLS active + 0.75*Scott GPV + Logit NFXP stoch-reset) | Author | 0.7382 | 2.0447 | 0.7154 | IN | 1.5094 | 1.4627 | 1.0798 | `COMMIT_REDUCED` | Baseline |
-| 2 | S1: Full sample 1,080 days (incl. 165 idle) 2SLS | Choice pt | 0.7435 | 2.0447 | 0.7154 | IN | 1.5201 | 1.4627 | 1.0875 | `COMMIT_REDUCED` | Sec 2.1 pins `E_pump > 0`; harmless (IN) |
-| 3 | S1: LIML on active days | Box valid | 0.7382 | 2.0447 | 0.7154 | IN | 1.5094 | 1.4627 | 1.0798 | `COMMIT_REDUCED` | Valid route (IN, agrees) |
-| 4 | S1: Fuller-1 modified LIML on active days | Box valid | 0.7384 | 2.0447 | 0.7154 | IN | 1.5098 | 1.4627 | 1.0801 | `COMMIT_REDUCED` | Valid route (IN, agrees) |
-| 5 | S1: 2-Step HC0 GMM on active days | Box valid | 0.7376 | 2.0447 | 0.7154 | IN | 1.5082 | 1.4627 | 1.0789 | `COMMIT_REDUCED` | Valid route (IN, agrees) |
-| 6 | S1: Control function (2SRI + `head_dev_m^2`) | Box valid | 0.7384 | 2.0447 | 0.7154 | IN | 1.5098 | 1.4627 | 1.0801 | `COMMIT_REDUCED` | Valid route (IN, agrees) |
-| 7 | S1: No-weather 2SLS (head + calendar month only) | Box valid | 0.7375 | 2.0447 | 0.7154 | IN | 1.5080 | 1.4627 | 1.0788 | `COMMIT_REDUCED` | Valid route (IN, agrees) |
-| 8 | S1: Extra Statnett grid controls (load/wind/temp/flow) 2SLS | Choice pt | 0.7362 | 2.0447 | 0.7154 | IN | 1.5053 | 1.4627 | 1.0769 | `COMMIT_REDUCED` | Harmless (IN, agrees) |
-| 9 | S1: Single HVDC IV (North Sea Link only) | Choice pt | 0.7390 | 2.0447 | 0.7154 | IN | 1.5110 | 1.4627 | 1.0809 | `COMMIT_REDUCED` | Harmless (IN; Skagerrak `0.7417`, NorNed `0.7305` all IN) |
-| 10 | S2: Silverman Gaussian log-KDE (obs-level) | Box valid | 0.7382 | 2.0425 | 0.7154 | IN | 1.5078 | 1.4611 | 1.0786 | `COMMIT_REDUCED` | Valid route (IN, agrees) |
-| 11 | S2: Epanechnikov log-KDE (obs-level) | Box valid | 0.7382 | 2.0287 | 0.7154 | IN | 1.4976 | 1.4513 | 1.0713 | `COMMIT_REDUCED` | Valid route (IN, agrees) |
-| 12 | S2: Bid-count-weighted log-KDE (`0.75*Scott`) | Box valid | 0.7382 | 2.0584 | 0.7154 | IN | 1.5195 | 1.4725 | 1.0870 | `COMMIT_REDUCED` | Valid route (IN, agrees) |
-| 13 | S2: Linear-space Gaussian KDE (`0.75*Scott`) | Choice pt | 0.7382 | 2.0130 | 0.7154 | IN | 1.4860 | 1.4401 | 1.0631 | `COMMIT_REDUCED` | Harmless (IN; `1.0*Scott` linear fails KS at `p=0.019`) |
-| 14 | S2: `N = 5` auctions only GPV (`0.75*Scott`) | Choice pt | 0.7382 | 2.0860 | 0.7154 | IN | 1.5399 | 1.4923 | 1.1016 | `COMMIT_REDUCED` | Harmless (IN, agrees) |
-| 15 | S2: Parametric LogNormal GPV (quantile RMSE `3.20`) | Box valid | 0.7382 | 2.0716 | 0.7154 | IN | 1.5293 | 1.4820 | 1.0940 | `COMMIT_REDUCED` | Valid route (IN, agrees) |
-| 16 | S2: Parametric Gamma GPV (quantile RMSE `5.51`) | Box valid | 0.7382 | 2.0215 | 0.7154 | IN | 1.4923 | 1.4461 | 1.0675 | `COMMIT_REDUCED` | Valid route (IN, agrees) |
-| 17 | S2: Parametric Weibull GPV (quantile RMSE `20.52`) | Choice pt | 0.7382 | 1.9054 | 0.7154 | **OUT** | 1.4066 | 1.3631 | 1.0063 | `COMMIT_REDUCED` | Ruled out by 6.4x worse quantile fit vs LogNormal; call holds |
-| 18 | S2: Calendar Nov 1–Mar 31 off-peak incl. Mar 31 (`n=7,248`) | Choice pt | 0.7382 | 2.0466 | 0.7154 | IN | 1.5108 | 1.4641 | 1.0808 | `COMMIT_REDUCED` | Harmless (`-0.09%` on `P_pump`, IN) |
-| 19 | S2: Constant sample-mean FX (`11.5255`) vs daily ECB FX | Choice pt | 0.7382 | 2.0435 | 0.7154 | IN | 1.5085 | 1.4619 | 1.0792 | `COMMIT_REDUCED` | Sec 1.2 pins daily ECB FX; harmless (IN) |
-| 20 | S2: All winter hours incl. peak (`n=10,872`, `227.34`) | Choice pt | 0.7382 | 1.6576 | 0.7154 | **OUT** | 1.2237 | 1.1858 | 0.8754 | `DECLINE_MERCHANT` | Ruled out by Sec 2.2 ("winter off-peak") & `is_winter_offpeak` |
-| 21 | S2: Unconverted EUR/NOK off-peak (`108.52`, ETL error) | Choice pt | 0.7382 | 3.4724 | 0.7154 | **OUT** | 2.5634 | 2.4841 | 1.8338 | `COMMIT_FULL` | Ruled out by Sec 1.2 & ETL FX translation |
-| 22 | S3: Gaussian Probit Bellman NFXP (stoch-reset) | Box valid | 0.7382 | 2.0447 | 0.7223 | IN | 1.5094 | 1.4769 | 1.0902 | `COMMIT_REDUCED` | Valid route (IN, agrees) |
-| 23 | S3: Hotz-Miller CCP 1-step NPL (stoch-reset, logit smoothed) | Box valid | 0.7382 | 2.0447 | 0.7174 | IN | 1.5094 | 1.4668 | 1.0828 | `COMMIT_REDUCED` | Valid route (IN; note needs parametric smoothing on empty `x>=6`) |
-| 24 | S3: State-by-state empirical `P` (with cascade fallback) | Box valid | 0.7382 | 2.0447 | 0.7157 | IN | 1.5094 | 1.4634 | 1.0803 | `COMMIT_REDUCED` | Valid route (IN; note requires fallback on 15 empty states) |
-| 25 | S3: Minimum-Distance Bellman (`chi2` weights) | Box valid | 0.7382 | 2.0447 | 0.7168 | IN | 1.5094 | 1.4656 | 1.0819 | `COMMIT_REDUCED` | Valid route (IN, agrees) |
-| 26 | S3: Quadratic wear cost (`theta_1*x + theta_2*x^2`) | Choice pt | 0.7382 | 2.0447 | 0.7138 | IN | 1.5094 | 1.4595 | 1.0774 | `COMMIT_REDUCED` | Harmless (`LR = 0.022`, IN) |
-| 27 | S3: Discount factor `beta = 0.95` sensitivity | Box valid | 0.7382 | 2.0447 | 0.7115 | IN | 1.5094 | 1.4547 | 1.0739 | `COMMIT_REDUCED` | Valid sensitivity (Sec 2.3 pins `0.96`; IN) |
-| 28 | S3: Discount factor `beta = 0.98` sensitivity | Choice pt | 0.7382 | 2.0447 | 0.7233 | IN | 1.5094 | 1.4788 | 1.0917 | `COMMIT_REDUCED` | Sec 2.3 pins `0.96`; harmless (IN) |
-| 29 | S3: `A_firm` without `(1 - p(x))` on forced outage | Choice pt | 0.7382 | 2.0447 | 0.7090 | IN | 1.5094 | 1.4496 | 1.0701 | `COMMIT_REDUCED` | SQLite `forced=0` on `d=1` pins `(1-p(x))`; harmless (IN) |
-| **30** | **S3: LITERAL Term Sheet Sec 2.3 det-reset (`d=1 => x_{t+1}=0`, est & W29)** | **You / Choice pt** | **0.7382** | **2.0447** | **0.7640** | **OUT** | **1.5094** | **1.5621** | **1.1531** | **`COMMIT_FULL`** | **CONTRADICTED / NO PIN FOUND — CALL FLIPS!** |
-| **31** | **S3: HYBRID data-est + literal Term Sheet Sec 2.3 W29 det-reset** | **You / Choice pt** | **0.7382** | **2.0447** | **0.7528** | **OUT** | **1.5094** | **1.5393** | **1.1363** | `COMMIT_REDUCED` | **CONTRADICTED / NO PIN FOUND — `A_firm` OUT** |
-| **32** | **S2+S3: HYBRID det-reset W29 + LogNormal GPV** | **You / Choice pt** | **0.7382** | **2.0716** | **0.7528** | **OUT** | **1.5293** | **1.5596** | **1.1513** | **`COMMIT_FULL`** | **CONTRADICTED / NO PIN FOUND — CALL FLIPS!** |
-| **33** | **S3: LITERAL Term Sheet Sec 2.3 outage-cost `u0 = -lam*alpha*(.004+.003x)`** | **You / Choice pt** | **0.7382** | **2.0447** | **0.6860** | **OUT** | **1.5094** | **1.4026** | **1.0354** | `COMMIT_REDUCED` | **NO PIN FOUND — same historical `LL=-731.18`, `A_firm`/`OH`/`mean_x` OUT** |
-| **34** | **S3: LITERAL det-reset + outage-cost `u0`** | **You / Choice pt** | **0.7382** | **2.0447** | **0.7481** | **OUT** | **1.5094** | **1.5296** | **1.1292** | `COMMIT_REDUCED` | **CONTRADICTED / NO PIN FOUND — `A_firm` OUT** |
-| 35 | Rounding: 2-dp intermediate (`0.74 * 2.04 * 0.72`) | Choice pt | 0.7400 | 2.0400 | 0.7200 | — | 1.5096 | 1.4688 | 1.0869 | `COMMIT_REDUCED` | Sec 1.1 forbids intermediate rounding; harmless |
-| 36 | Strongest non-structural rival (all 3 naive): OLS + N=5 PAB + Fixed-HH Markov | Box wrong | 0.8800 | 2.5904 | 0.8216 | **OUT** | 2.2796 | 2.1283 | 1.8729 | `COMMIT_FULL` | Refuted by DWH `t=71.53`, KS `p=5.6e-61`, `2*dLL=93.08`, Sec 2.2–2.3 |
-| 37 | Rival (Stage 1 naive only): Weather-controlled OLS | Box wrong | 0.8800 | 2.0447 | 0.7154 | **OUT** | 1.7993 | 1.4627 | 1.2872 | `COMMIT_FULL` | Refuted by DWH `t=71.53` & HVDC `F=947.0`, Sargan `p=0.9504` |
-| 38 | Rival (Stage 2 naive only): Empirical `N = 5` Pay-As-Bid mean (`477.40`) | Box wrong | 0.7382 | 2.5904 | 0.7154 | **OUT** | 1.9122 | 1.8531 | 1.3680 | `COMMIT_FULL` | Refuted by Sec 2.2 (`E[C_(1:5)]`) & raw KS `p=5.6e-61` vs GPV `p=0.150` |
-| 39 | Rival (Stage 3 naive only): Fixed-HH logistic Markov policy | Box wrong | 0.7382 | 2.0447 | 0.8216 | **OUT** | 1.5094 | 1.6799 | 1.2401 | `COMMIT_FULL` | Refuted by Sec 2.3 (`lambda_W29 = 5.4`, optimal dynamic re-opt) & `2*dLL=93.08` |
-| 40 | Rival (Stage 3 myopic): Static `beta = 0` scaled by `5.4x` | Box wrong | 0.7382 | 2.0447 | 0.4809 | **OUT** | 1.5094 | 0.9833 | 0.7259 | `DECLINE_MERCHANT` | Refuted by `2*dLL = 93.08` & Sec 2.3 (`beta = 0.96`) |
+### A.1 ETL Conformation & Structural Integrity (Sec. 1.1–1.2)
 
-*Additional Stage 3 panel-sequence check (not tabulated above):* Computing transitions via consecutive panel rows `dx_t = wear_state_x(t+1) - wear_state_x(t)` on `d = 0` (`n = 8,154`) yields `P(dx == 0) = 1.0000` (`P_LH = P_HH = I`), making structural Bellman estimation undefined.
+Executing the sealed conformation rules (`SEAL-IBERRED-MESETA-2028-03-10`) independently and cross-checking against `iberred_telemetry_conformation_etl.py` v2.4.0 reproduces every stream count and QA check (`6/6 PASS`, gap-free monotonic UTC spines, zero orphan joins):
 
-### Convention Check, Prompt-Instruction Replay, Margin & Reproducibility
-- **Convention check (Part B step 5):** Two Stage 3 deciding rules fail:
-  1. *Post-overhaul reset timing:* **CONTRADICTED** — Term Sheet Sec 2.3 literally says `"resets wear to x = 0 for the next operating month"`, contradicting both the shipped data (`next_wear_state_x ~ 0 + dx`, `p = 0.49` / `0.69`) and the author's solution.
-  2. *Operating wear-outage flow utility intercept:* **UNSTATED** — Term Sheet Sec 2.3 ties operating wear-outage cost to forced outage exposure (`0.004 + 0.003 * x`), leaving `u0(x) = -lambda * theta_1 * x` vs `u0(x) = -lambda * alpha * (0.004 + 0.003 * x)` unpinned despite identical historical likelihood (`LL = -731.1804`).
-- **Prompt-instruction replay (Part B step 6):** Prompt literal instructions (`bilateral arbitrage coverage hurdles`, `JSON settlement file`, `formula-driven workbook`, `Python script`) match the Term Sheet; the breakdown occurs inside Term Sheet NK-PSH-2029 Section 2.3 itself (`resets wear to x = 0 for the next operating month`), where literal compliance flips the call to `COMMIT_FULL` (`ACR_2029 = 1.1531`).
-- **Margin (Part B step 7):** Across the author's 6 valid routes (conditional on stochastic reset and zero-intercept utility), `ACR_2029` spans `1.0634 to 1.1043` (safe margin of `0.0457` below `1.15` and `0.0634` above `1.00`). However, including the unpinned/contradicted literal Term Sheet Section 2.3 deterministic-reset variant (`ACR_2029 = 1.1531`) **crosses the `1.15` threshold** -> **FAIL**.
-- **Reproducibility (Part B step 9):** Core Stage 1 (2SLS), Stage 2 (GPV KDE + quadrature), and Stage 3 (Bellman fixed point + eigenvector stationary distribution) are completely deterministic. Monte Carlo verification of Stage 2 order-statistic sampling and Stage 3 Markov chain simulation (`200,000` draws) across seeds `42`, `123`, and `999` produces `ACR_2029 = 1.0670`, `1.0683`, and `1.0668` — all holding `COMMIT_REDUCED`.
+| Stream | Raw rows | Conformed rows | Superseded dup | Quarantined | Unit conv. | Oct DST folds | Rollups pruned | Author matches? |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| `wind_scada_15min` | 37,460 | 35,040 | 1,921 | 499 | 5,590 (`kW->MW`) | 4 | 0 | Exact |
+| `mibel_imbalance_15min` | 37,561 | 35,040 | 1,988 | 533 | 6,151 (`cEUR->EUR`) | 5 | 0 | Exact |
+| `ree_ace_10min` | 55,466 | 52,560 | 2,062 | 844 | 7,915 (`kW->MW`) | 6 | 0 | Exact |
+| `dso_substation_dr` | 5,184 | 4,800 | 285 | 99 | 760 (`W->kW`) | 0 | 0 | Exact |
+| `vpp_oem_registry` | 604 | 480 | 28 | 48 | 70 (`Wh->kWh`) | 0 | 48 | Exact |
+
+- All surviving rows hold final/active `R2` status (`VALID`, `SETTLED`, `FINAL`, `ACTIVE`); all `AMENDED` rows are superseded `R1` revisions.
+- All four out-of-scope archives (`portugal_ren_imbalance_archive_2027.csv`, `ebro_sister_bess_benchmark_2027.csv`, `pyrenees_hydro_snowpack_2027.csv`, `madrid_municipal_grid_tariff_2028.xlsx`) are explicitly excluded by Schedule IR-BAL-2028 Sec. 1.1 and `iberred_reserve_schedule_2028.xlsx` (`Hub_Scope_Register`).
+
+### A.2 Deciding Figures Verification Table
+
+| Stage / Metric | Independently Derived | Author Written Answer | Status |
+|---|---:|---:|---|
+| **Step 1** Granger anticipation `W_{t+1}` on `P_t` (controlling `W_t..W_{t-3}`) | `-0.100145` (`t = -52.89`, NW `t = -52.61`) | `-0.100145` (`t = -52.89`) | Exact |
+| **Step 1** 2-Step HAC GMM (`lags=4`, `Z=[1,W_t..W_{t-3},P_{t-1}]`) `beta_fund` | `-0.758575` | `-0.758575` | Exact |
+| **Step 1** 2-Step HAC GMM `delta` | `0.798320` | `0.798320` | Exact |
+| **Step 1** Hansen `J` (`p`-value) | `1.31` (`p = 0.7266`) | `1.31` (`p = 0.7266`) | Exact |
+| **Step 1** `beta_perm = -beta_fund/(1-delta)` (EUR/MWh per MW) | `3.761281` | `3.761281` | Exact |
+| **Step 1** `c_opp = 52.0 * beta_perm` (EUR k/MW-yr) | `195.5866` (**MID**) | `195.5866` (**MID**) | Exact |
+| **Step 1** Held-out Q4 Euler orthogonality (75/25: 26,280 / cal: 26,208) | `Wald = 5.14 (p=0.3990)` / `4.64 (p=0.4617)` | `5.13 (p=0.4008)` / `4.65 (p=0.4605)` | Agree (1-tick boundary) |
+| **Step 2** Total realized ACE variation `RV_ann` / `RV_hr` | `44,492,291.26` / `5079.0287` | `44,492,291.26` / `5079.0287` | Exact |
+| **Step 2** Kitagawa HMM-SVJ `K=21, B=6` params (`p`, `m_j`, `v_j`, `phi`, `tau`) | `10.40%`, `2.4497`, `0.2149`, `0.9244`, `0.2024` | `10.40%`, `2.4496`, `0.2149`, `0.9244`, `0.2024` | Exact |
+| **Step 2** `IV_hr` / `JV_hr` (MW^2/hr) & `sigma_jump` (MW) | `3213.15` / `1865.88` / `29.7240` (iter-16 `gamma`; post-iter E-step `29.6972`) | `3213.3645` / `1865.6641` / `29.7223` (`36.73%`) | Agree (`<= 0.006%` / `0.08%`) |
+| **Step 2** Held-out Q4 PIT calibration (75/25 & exact calendar 39,312/13,248) | 75/25: `var=0.9797, kurt=-0.0461, JB p=0.5752, t3=0.262%`; cal: `0.9780, -0.0414, 0.6316, 0.258%` | 75/25: `var=0.9796, kurt=-0.0441, JB p=0.5998, t3=0.260%` | Agree (PASS both splits) |
+| **Step 3** Maddala-Nelson short-side MLE `logLik`, `sigma_vpp`, `sigma_grid` | `-13579.9257`, `4.2479 kW`, `4.5873 kW` | `-13579.9257`, `4.2480 kW`, `4.5873 kW` | Exact |
+| **Step 3** `beta_DR` (kW/kWh), `R_vpp` (MW), `feeder_bind_rate` | `0.311529`, `32.7106` (**VPP_30MW**), `0.672208` | `0.311529`, `32.7105` (**VPP_30MW**), `0.672208` | Exact |
+| **Step 3** Minimum observed `peak_shave_kw` | `17.4216 kW` (strictly positive, 0 cap pile-up) | `17.4216 kW` | Exact |
+| **Combine** Continuous optimum `R*` / `R_bess*` (MW) | `49.6772` / `16.9667` | `49.677` / `16.967` | Exact |
+| **Combine** Optimal block `FCR_50MW` cost & decomposition (EUR M/yr) | `13.1516` (`R_bess=17.2895`, opp `3.3816`, cong `0.9267`, pen `8.8433–8.8434`) | `13.1516` (`17.2895`, `3.3816`, `0.9267`, `8.8434`) | Exact |
+| **Combine** Full 7-block cost curve (`FCR_20..80MW`, EUR M/yr) | `24.2643, 17.3321, 13.9708, 13.1516, 13.9629, 16.1160, 19.4047` | Identical for all 7 blocks | Exact |
+| **Combine** Runner-up & 3rd-place margins (EUR M/yr) | `+0.8113` (`FCR_60MW`), `+0.8192` (`FCR_40MW`) | `+0.8113`, `+0.8192` | Exact |
+| **Combine** Single-param flip thresholds (`c_opp`, `sigma_jump`, `R_vpp`) | `c_opp <= 114.46` (`FCR_60`), `sigma_jump in (25.29, 35.02)`, `R_vpp in (19.50, 45.80)` | `114.46`, `(25.29, 35.02)` | Exact |
+| **Combine** 216 core & 324 extended valid combinations `R*` range | `[48.771, 51.713]` / `[46.665, 53.858]` MW (0 flips) | `[48.771, 51.713]` / `[46.665, 53.858]` MW (0 flips) | Exact |
+| **Combine** Legacy v2.4 & Standard-DE composite calls | `R*=40.72` (`FCR_40MW|VPP_10MW|LOW`); `R*=32.53` (`FCR_30MW|VPP_20MW|LOW`) | `40.72` (`FCR_40MW|VPP_10MW|LOW`); `32.53` (`FCR_30MW|VPP_20MW|LOW`) | Exact |
+
+### A.3 Verification of Claimed Valid Routes & Tempting Wrong Approaches
+
+- **Step 1 valid routes:** `Predetermined-Wind 2SLS` (`195.8188` for wind lags `0..2`, `195.7106` for lags `0..3`, `195.7639` for base `Z` vs author `195.8239`), `LIML` (`195.8846`, exact), `Lagged-State CS VAR` (`195.8155`, exact), `4-Lag Wind-Only HAC GMM` (`195.6040`, exact), `Split-Half Average HAC GMM` (`195.2737`, exact). All pass Q4 orthogonality (`p ~ 0.40`).
+- **Step 1 wrong routes:** Plain OLS (`127.4336`, exact; Q4 `Wald = 602.21, p = 0.0000`), 15-min diff (`123.4081`, exact), `ARDL(3,3)` (`124.9172`, exact), `DL(12)` (`125.1690`, exact), `VAR(3)` cumulative IRF (`98.0632` under reduced-form / P-first shock, exact; `124.9172` under Cholesky `[W,P]`), naive forward OLS (`131.2998`, exact; Q4 `Wald = 484.93, p = 0.0000`), 2-step `VAR(3)` plug-in w/ `P_t` (`77.3066`, exact; Q4 `Wald = 162.68, p = 0.0000`).
+- **Step 2 valid routes:** `HMM K=17` (`29.2244` vs author `29.2482 MW`, Q4 `JB p = 0.3608`, `t3 = 0.236%`), `HMM K=25` (`30.0355` vs `30.0599 MW`, `JB p = 0.7008`, `t3 = 0.269%`), `Sparse-capped HMM Merton B=6` (`27.0972` vs `27.2623 MW`, `JB p = 0.5458`, `t3 = 0.265%`), `LOO Gaussian-kernel SVJ-EM` `bw=12, 16, 24, 24-octile` (`30.58, 30.44, 30.18, 30.79 MW` vs author `31.21, 31.13, 30.78, 31.54 MW`, all passing Q4 on both splits with `JB p = 0.24..0.80` and `t3 = 0.24..0.27%`), `Sparse-capped Hourly Log-GARCH-Bimodal` (`33.7448` vs `33.7104 MW`, `p = 15.00%`, Q4 `JB p = 0.1637`, `t3 = 0.277%`).
+- **Step 2 wrong routes:** `Bipower Variation` (`16.7538`, exact), `MedRV` (`19.3802`, exact), `MinRV` (`21.3699`, exact), `Tripower` (`19.3486`, exact), `Static 3.5-SD` (`25.1873`, `kurt = +2.3376`, `JB p = 0.0000`, exact), `25-tick MAD 4.0-sigma` (`14.7319`, `kurt = +0.9547`, exact), `local-BV 3.5-sigma` (`12.87..16.53` depending on window, `JB p = 0.0000`), `Mancini LOO-G bw=12, c=2.85` (`23.49` flagged / `20.82` additive vs author `23.5917 MW`, `t3 = 0.000% < 0.15%`), `Raw GARCH(1,1)-Merton unconstrained` (`35.5061` vs `35.5292 MW`, `p = 29.92% > 15%`), `Raw GARCH(1,1)-Merton sparse-capped` (`30.67 MW`, `kurt = +0.2091`, `JB p = 0.0000`), `Global 2-GMM` (`40.72` / `42.86` vs `43.00 MW`, `kurt = +0.3774`, `JB p = 0.0000`).
+- **Step 3 valid routes:** `Truncated-Normal EM` (`0.311530 / 32.7106 MW` at full convergence vs author `0.311466 / 32.7039 MW`), `Student-t15` (`0.309351 / 32.4818 MW`, exact), `Logistic` (`0.306123 / 32.1429 MW`, exact), `Correlated BivNormal` (`0.301559 / 31.6636 MW, rho = 0.1094`, exact), `4-Corridor Stratified MN` (`0.315533 / 33.1310 MW`, exact).
+- **Step 3 wrong routes:** `Pooled OLS` (`0.095634 / 10.0416 MW`, exact), `Top-15% low-load slice` (`13.17 MW`, exact), `QR95` (`11.5727 MW`, exact), `Poly2 @ p05 / min` (`15.69 / 16.31 MW` vs `15.66 / 16.28`, `skew = -0.0946`, `dBIC = +175.58..+184.05` vs `+173.39` depending on `k` convention), `SFA` (`10.10..10.29 MW`, `dBIC = +598..+1103` vs `10.41 / +714.63` depending on spec), `2-Comp MoE EM` (`23.98 MW`, `dBIC = +139.54` vs `24.09 / +138.68`), and `Deterministic-Kink NLLS` (`beta_DR = 0.234670`, `R_vpp = 24.6404 MW`, `2843/4800 = 59.23%`, `dBIC = +130.76`, `Vuong z = +5.86`, tight-kink `|ms-md| <= 2.0`: `n = 932`, bias `-0.6787 kW`, `t = -5.55`, skew `-0.1562`, Levene `F = 26.16–26.24` vs `26.18`, nested Clark-expectation NLLS `F = 59.45`, `dSSE = 1016.15`, restoring `beta_DR = 0.295304`, `R_vpp = 31.0069 MW` `VPP_30MW` — every figure exact!).
+- **Internal consistency:** Every headline figure agrees across Final Recommendation, Supplementary Answers, Step-by-Step, and Alternatives Box; all additive identities (`RV = IV + JV`, `opp + cong + pen = C(R)`) reconcile cleanly.
 
 ---
 
-## Fix (Exact Required Changes — `SEND_BACK`)
+## Part B: Determinism Audit (Gates B–E)
 
-1. **`input_files` (`governor_event_streams_2025_2027.jsonl` & `turbine_outage_historian_2025_2027.sqlite`) — CRITICAL DATA REPAIR:**
-   - Repair the Stage 3 panel simulation in the data generator so that each turbine unit actually evolves along its Markov wear trajectory (`wear_state_x(t+1) == next_wear_state_x(t)` across consecutive months `month_idx = 0..349`) instead of remaining frozen at a single constant `wear_state_x in {0..5}` per unit. Verify after regeneration that:
-     - `P(wear_state_x(t+1) == next_wear_state_x(t)) == 1.0000` across all consecutive unit-months,
-     - `wear_state_x` populates high wear states including `x in {6..10}` for both `LOW_HEAD` and `HIGH_HEAD` cascades, and
-     - `forced_unavail_frac` in SQLite `monthly_condition_panel` tracks the true dynamic `wear_state_x` (`0.004 + 0.003 * x` when `d = 0`, `0.0` when `d = 1`).
-   - *(Optional minor hygiene in `nordpool_no5_offpeak_pumping_prices_2025_2027.csv`)*: either flag March 31 off-peak hours consistently with Nov 1–Mar 31 (`7,248` hours) or explicitly state in Term Sheet Sec 2.2 that `P_pump_offpeak` is averaged over rows flagged `is_winter_offpeak = 1`.
-2. **`input_files` (`term_sheet_nk_psh_2029.pdf` Section 2.3 & `nordfjord_winter2029_contract_schedule.xlsx` `Overhaul_Schedule`) — WHAT PINS (NO METHOD LEAK):**
-   - **Pin post-overhaul reset timing to match the data:** Replace `"Performing a scheduled monthly preventive overhaul resets wear to x = 0 for the next operating month and incurs 0.76 unit-month planned downtime."` with:
-     > `"Performing a scheduled monthly preventive overhaul resets wear to x = 0 at the start of the operating month (after which monthly wear advances stochastically from 0 under the regime's wear transition law, x_{t+1} = 0 + dx) and incurs 0.76 unit-month planned downtime."`
-     *(Alternatively, if deterministic `x_{t+1} = 0` is intended, regenerate the historical turbine panel with `next_wear_state_x = 0` on `d = 1` AND recalibrate `lambda_W29` / hurdles so `ACR_2029` stays centered inside `COMMIT_REDUCED`.)*
-   - **Pin the wear-outage cost scaling basis:** Add one sentence to Section 2.3 stating explicitly:
-     > `"In the monthly scheduling objective, baseline x = 0 operating exposure is normalized to zero, so per-month incremental wear-outage cost is strictly proportional to cavitation wear state x (scaled by lambda_W29 = 5.4 in Winter 2028/29; i.e., zero incremental wear penalty at x = 0)."`
-     *(Alternatively, if scaling the full `0.004 + 0.003 * x` outage schedule is intended, state that explicitly and recompute the Stage 3 golden figures and bands.)*
-3. **`solution` (`submission.md` & golden deliverables) — REBUILD AFTER PACK REPAIR:**
-   - Re-run Stage 3 estimation and counterfactuals on the repaired Markov turbine panel and update `A_firm`, `OH_rate`, `mean_x`, `G2`, `ACR_2029`, bands, and the `x in {6..10}` cross-cascade comparison in Step-by-Step (removing the empty-cell `0.0000 vs 0.0000` printout).
-   - In Step-by-Step Independent step 1: correct `"Hansen J p = 0.9504"` to `"Sargan overidentification p = 0.9504 (robust Hansen J p = 0.9354)"` and clarify `"direct exclusion on aggregate HVDC derate across the 165 zero-pumping idle days (p = 0.8148)"`.
-   - In Step-by-Step Independent step 2: note the `[0.10, 0.90]` interior trim used for the GPV KS invariance check (`D = 0.0267, p = 0.1501`) and the quantile integration grid for exact reproducibility of `376.83 NOK/MWh`.
-   - Re-run `holistic.py ag_task14 --mode determinism` once after repairing the pack and regenerating `submission.md`.
+### B.1 Groundedness & Vocabulary Check (Gate B)
+
+Every decisive constant, threshold, scope rule, and vocabulary term (`FCR_20MW..FCR_80MW`, `VPP_10MW..VPP_50MW`, `LOW`/`MID`/`HIGH`, `52.00`, `18,500`, `<= 15%`, `JB p >= 0.05`, `|kurt| <= 0.15`, `var in [0.94, 1.06]`, `P(|z| > 3.0) >= 0.15%`, `105.0 MWh`, `6.20`, `4.00`, `400`, lower-MW tie-break, `SEAL-IBERRED-MESETA-2028-03-10`, excluded archives) is explicitly published in `schedule_ir_bal_2028.pdf` and `iberred_reserve_schedule_2028.xlsx` (zero contradictions between the PDF, workbook, SQLite historian, and calendar). No external facts or unshipped terms are required.
+
+### B.2 Comprehensive Fork List (28 Rows, All Run in Code)
+
+| # | Stage / Choice Point | Alternative / Rival Method | Source | Computed Figure(s) | Resulting Call | Leaves Band / Flips Call? | Pin (Quoted Rule or Data Proof) |
+|---|---|---|---|---|---|---|---|
+| 1 | ETL: Unit scaling | Skip `kW->MW` / `cEUR->EUR` / `W->kW` / `Wh->kWh` scaling | Choice point | Raw ACE `RV_ann = 6.44e12` (`144,690x` inflated) | Invalid / exploded | Yes / Yes | **Stated:** Schedule Sec. 1.2 ("convert mixed power, energy, and price flags to canonical MW, kW, kWh, and EUR/MWh"). |
+| 2 | ETL: OEM rollups | Retain 48 `SUBSTATION_SUMMARY` parent nodes in OEM registry | Choice point | Double-counts 33.45 MWh (`sum = 66.89 MWh`, 528 rows) | Corrupted join | Yes / No | **Stated:** Schedule Sec. 1.2 ("prune SUBSTATION_SUMMARY / PORTFOLIO_ROLLUP headers to active DER_UNIT_LEAF units"). |
+| 3 | ETL: DST autumn fold | Ignore `dst_fold = 1` on Oct 31 (lose 4 wind/MIBEL, 6 ACE ticks) | Choice point | `n = 35,036` wind/MIBEL (`2SLS c_opp = 195.91`), `52,554` ACE | `FCR_50MW\|VPP_30MW\|MID` | No / No | **Stated:** Schedule Sec. 1.2 ("preserving Europe/Madrid autumn DST fold transitions") & Sec. 2.1/2.2 exact 35,040 / 52,560 ticks. |
+| 4 | ETL: Excluded archives | Include `portugal_ren_imbalance_archive_2027.csv` (`PT_MIBEL`) or other 3 reference files | Choice point | `PT_MIBEL` 6-hourly mean EUR 78.46/MWh (wrong zone/grain) | Out-of-scope | Yes / N/A | **Stated:** Schedule Sec. 1.1 & `Hub_Scope_Register` ("excluded from every certification calculation"). |
+| 5 | Step 3 / Scope: VPP fleet scale | Scale `R_vpp` by conformed 480-unit sample sum `33.447 MWh` instead of `105.0 MWh` | Choice point | `R_vpp = 10.42 MW` (`VPP_10MW`), `R* = 41.90 MW` | `FCR_40MW\|VPP_10MW\|MID` | Yes / **Flips** | **Stated:** Schedule Sec. 2.3 & Excel `Contract_Parameters` explicitly fix `R_vpp = 105.0 * beta_DR` (`VPP_FLEET_MWH = 105.0 MWh`). |
+| 6 | Step 1: Contemporaneous / diff OLS | Legacy v2.4 plain OLS (`P_t ~ W_t`) or 15-min diff OLS (`dP ~ dW`) | Box wrong | `c_opp = 127.43` / `123.41` EUR k/MW-yr (`LOW`) | `FCR_50MW\|VPP_30MW\|LOW` | Yes / **Flips band** | **Data proof + Sec. 2.1:** `W_{t+1}` Granger-predicted by `P_t` (`-0.100145, t = -52.89`); OLS estimates transient pass-through and fails Q4 Euler orthogonality (`Wald = 602.21, p = 0.0000`). |
+| 7 | Step 1: Backward dynamic multipliers | `ARDL(1,1..12,12)` LRM (`2.38..2.41`), `DL(4..48)` (`2.40..2.41`), `VAR(3)` cum IRF (`1.8858` P-first / `2.4023` W-first) | Box wrong / Choice point | `c_opp = 123.90..125.41` (`ARDL`/`DL`); `98.06` (`VAR(3)` P-first) | `FCR_50MW\|VPP_30MW\|LOW` (`FCR_60MW\|VPP_30MW\|LOW` for `VAR(3)`) | Yes / **Flips** | **Data proof + Sec. 2.1:** Sec. 2.1 demands permanent 8,760-h supply reduction (`beta_perm`); `W_t` is stationary AR (`r(24)=0.025`) with strong advance price anticipation (`t = -52.89`), so backward dynamic multipliers price transitory shocks, not permanent steady-state shift. |
+| 8 | Step 1: Low-freq OLS & Stock-Watson DOLS | Hourly (`127.91`), Daily (`128.96`), Weekly (`129.41`), Monthly (`128.62`) OLS; DOLS `K=4..48` (`128.77..129.23`); 2-sided DL (`128.76..129.28`) | Choice point (adversarial) | `c_opp = 127.91..129.41` (`LOW`) | `FCR_50MW\|VPP_30MW\|LOW` | Yes / **Flips band** | **Data proof (standard practice):** Euler expectation error `u_t = e_t - delta*(P_{t+1}-E_t[P_{t+1}])` satisfies `corr(u_t, W_t) = -0.000014` but `corr(u_t, W_{t+1}) = +0.1767`. Aggregating or including future `W_{t+k}` mixes `W_{t+1}` with `u_t`, inducing exact positive covariance bias (`+0.2616` monthly -> `-2.464` vs true `-3.761`). |
+| 9 | Step 1: Non-IV forward regressions | Naive forward OLS `P_t ~ 1 + W_t + P_{t+1}` or 2-step `VAR(3)` plug-in conditioning on `P_t` | Box wrong | `c_opp = 131.30` (naive) / `77.31` (VAR w/ `P_t`) | `FCR_50MW\|VPP_30MW\|LOW` / `FCR_60MW\|VPP_30MW\|LOW` | Yes / **Flips** | **Data proof (endogeneity):** `P_{t+1}` and `P_t`-conditioned forecasts correlate with `e_t`/expectation errors; both fail held-out Q4 Euler orthogonality (`Wald = 484.93` and `162.68`, `p = 0.0000` on both 75/25 & calendar splits). |
+| 10 | Step 1: Valid Euler IV/GMM/CS family | 2-Step HAC GMM (`lags=0,2,4,8,12`, `Z=base, wind4, wind2, wind6+2P, Corridor-FE`), 2SLS, LIML, Lagged-State CS VAR (`p=1..4`), Split-Half GMM | Box valid / Choice point | `c_opp = 195.27..195.88` (`MID`, Q4 `p = 0.40–0.46`) | `FCR_50MW\|VPP_30MW\|MID` | No / No | **Valid route:** All 16 variants pass Q4 orthogonality (`p >= 0.398`) and cluster within `0.3%`. |
+| 11 | Step 1: Strict-lag, Extended & Hourly Euler GMM | Strict-lag `Z` excl. `W_t` (`187.11`), Extended Euler w/ `W_{t-1}` (`190.66`), Hourly-aggregated Euler GMM (`185.61`) | Strongest rival (adversarial) | `c_opp = 185.61..190.66` (`MID`, `J p = 0.39–0.58`) | `FCR_50MW\|VPP_30MW\|MID` | No / No | **Valid/robust:** Even deliberately coarser/restricted Euler specifications remain squarely inside `MID [155, 245)` and keep `FCR_50MW` unchanged. |
+| 12 | Step 2: Multipower variations | Bipower (`16.75`), MedRV (`19.38`), MinRV (`21.37`), Tripower (`19.35`) | Box wrong | `sigma_jump = 16.75..21.37 MW` | `FCR_40MW\|VPP_30MW\|MID` | Yes / **Flips** | **Stated Sec. 2.2 Q4 gate:** LOO local multipower standardization fails Q4 on both splits (`kurt = +1.82..+2.02`, `var = 1.16..1.30`, `JB p = 0.0000`). |
+| 13 | Step 2: Static & local-window alarms | Static 3.5-SD (`25.19`), 25-tick MAD 4.0s (`14.73` inc / `16.24` LOO), local-BV 3.0/3.5/4.0s (`12.36..22.06`) | Box wrong | `sigma_jump = 12.36..25.19 MW` | `FCR_30MW` or `FCR_40MW` | Yes / **Flips** | **Stated Sec. 2.2 Q4 gate:** All fail Q4 Gaussianity (`kurt = +0.35..+2.34`, `JB p = 0.0000`; 3.0s also gives `t3 = 0.000%`). |
+| 14 | Step 2: Calibrated Mancini LOO-Gaussian & LOO-MAD hard-thresholding | 50 `(bw, c)` Mancini LOO-G cells (`bw=8..36, c=2.60..4.00`) + fine `c=2.85..3.10`; 24 `(win, c)` LOO-MAD cells (`win=25..109, c=2.85..4.00`) | Box wrong / Adversarial rival | `c <= 2.95`: `sigJ = 19.78..27.59`, `t3 = 0.000%`; `c >= 3.02`: `kurt = +0.18..+1.33`, `JB p = 0.0000` | `FCR_40MW` (for `bw=12, c=2.85`: `23.49`) | Yes / **Flips** | **Stated Sec. 2.2 5-part gate:** Mathematically impossible for ANY hard-threshold cell to pass simultaneously: `c <= 3.00` decapitates the tail (`P(\|z\|>3.0) = 0.000% < 0.15%`), while by `c = 2.95–3.08` submerged `2.45*sigma` jumps already blow up kurtosis (`+0.18..+0.31`, `JB p <= 0.0001`). Verified on both 75/25 & calendar Q4 splits. |
+| 15 | Step 2: Global 2-GMM & self-including narrow kernels | Global 2-GMM (no SV: `40.72` / `42.86 MW`); self-including Gaussian kernel `bw=4, 6, 8` (`9.92, 14.66, 19.51 MW`) | Box wrong | `40.72..42.86` (`FCR_60MW`) or `9.92..19.51` (`FCR_30MW/40MW`) | Flips block | Yes / **Flips** | **Stated Sec. 2.2:** Global 2-GMM violates `p <= 15%` (`23.92%`) and Q4 (`kurt = +0.38, JB p = 0.0000`); self-including kernels explicitly violate "local volatility estimated excluding that interval itself." |
+| 16 | Step 2: Unconstrained GARCH / Log-GARCH / EGARCH / HMM-Merton / LOO-Merton / EWMA-Merton | Unconstrained Raw GARCH-Merton (`35.51`, `p=29.9%`), Raw/JF Hrly Log-GARCH (`34.89..35.82`, `p=25.2..27.2%`), 10m EGARCH (`35.84`, `p=27.7%`), HMM-Merton B=6 (`28.10..35.24`, `p=17.1..34.5%`), LOO-Merton (`31.16..32.16`, `p=15.8..21.3%`), EWMA-Merton (`33.65..35.15`, `p=18.9..21.2%`) | Box wrong / Adversarial rival | `p_jump = 15.8%..34.5% > 15%`; some `> 35.02 MW` | `FCR_60MW` (unconst. GARCH/Log-GARCH/MLE-Merton) | Yes / **Flips** | **Stated Sec. 2.2 sparsity rule:** Explicitly ruled out by "assigning discrete trips to at most 15% of calendar-year intervals" (`MAX_TRIP_SHARE = 0.15` in Excel). |
+| 17 | Step 2: Sparse-capped (`p <= 15%`) Merton-jump GARCH / Log-GARCH / EGARCH / MLE HMM | Raw & JF GARCH-Merton (`30.67 / 32.24`), Raw & JF Hrly Log-GARCH-Merton (`31.90 / 31.79`), Raw & JF 10m EGARCH-Merton (`31.76 / 31.17`), MLE HMM-Merton B=6/B=1 (`29.36 / 29.33`) | Adversarial rival | `sigma_jump = 29.33..32.24 MW`; Q4 `kurt = +0.138..+0.266`, `JB p = 0.0000..0.0109` | `FCR_50MW\|VPP_30MW\|MID` (even if accepted!) | No / No | **Stated Sec. 2.2 Q4 gate:** All fail Q4 `JB p >= 0.05` on both splits — and even if accepted, EVERY single one still lands in `29.33..32.24 MW` (`FCR_50MW`). |
+| 18 | Step 2: Naive `B=1` discrete-midpoint EM vs True Direct Marginal MLE (`B=1` & `B=6`) | Naive `B=1` midpoint-EM (`tau` M-step diverges, `ll` drops `-1,800` pts -> `17.44..23.74 MW`) vs **True Direct Marginal MLE `B=1` (`ll=-238,819.59`) & `B=6` (`ll=-238,826.63`)** | Strongest rival (adversarial) | True MLE `B=1`: `30.6349 MW` (`p=8.58%`, Q4 `JB p=0.9087, t3=0.269%`); True MLE `B=6`: `30.6981 MW` (`p=8.68%`, Q4 `JB p=0.8447, t3=0.267%`) | `FCR_50MW\|VPP_30MW\|MID` | No / No | **Mathematical proof:** Discrete-midpoint M-step fails at `B=1` (`tau << dh`) and *decreases* `ll` monotonically (`-240,360 -> -240,901`), so it is a broken optimizer, not a valid estimator. True exact marginal MLE at both `B=1` and `B=6` achieves the highest full-sample and Q4 log-likelihoods and lands squarely at `30.63–30.70 MW` (`FCR_50MW`). |
+| 19 | Step 2: All Sec. 2.2-passing smooth/state-space/GARCH-bimodal routes | Kitagawa HMM `K=15..31` (`28.91..30.39`), `B=3/12/18` (`28.06..31.14`), 50-iter `K=21` (`29.46`), 3 alternative starts (`28.97..29.55`), Sparse-capped HMM-Merton EM (`27.10`), LOO-Bim `bw=8..24` & octile (`30.18..31.54`), Sparse-capped LOO-Mer `bw=8..12` (`30.01..30.06`), Causal EWMA-Bim `hl=12..24` (`32.88..32.91`), Sparse-capped Raw GARCH-Bim (`32.76`), Sparse-capped Hrly Log-GARCH-Bim (`33.71..33.74`) | Box valid + Adversarial rivals | `sigma_jump = 27.10..33.74 MW`, ALL pass all 5 Sec. 2.2 criteria on BOTH 75/25 & calendar Q4 splits | `FCR_50MW\|VPP_30MW\|MID` (100% unanimous) | No / No | **Valid routes:** Every single Sec. 2.2-passing estimator across 5 distinct model families stays strictly inside `(25.29, 35.02) MW` and locks `FCR_50MW`. |
+| 20 | Step 2: Parametric `JV_param` vs exact additive `RV - IV` | `JV_param = p*(m_j^2+v_j)*IV_ann` from `K=21` HMM | Choice point | `sigma_jump = 31.3753 MW` | `FCR_50MW\|VPP_30MW\|MID` | No / No | **Stated:** Schedule Sec. 2.2 mandates exact additive partition `JV_ann = RV_ann - IV_ann` (and parametric still gives `FCR_50MW`). |
+| 21 | Step 2: Q4 split convention (`75/25` vs calendar Q1-Q3/Q4) | Calibrate on Jan 1–Sep 30 (`39,312` ticks) & test Oct 1–Dec 31 (`13,248` ticks) instead of `39,420/13,140` | Choice point | Zero PASS/FAIL flips across all 100+ Step 2 models tested; `K=21` Q4 `JB p = 0.6316` vs `0.5752` | `FCR_50MW\|VPP_30MW\|MID` | No / No | **Invariant:** Both splits select the exact same passing model set and identical call. |
+| 22 | Step 3: Pooled / Multiple OLS & Low-Load Slicing | Pooled OLS (`10.04 MW`), MLR (`10.03 MW`), lowest `5%/10%/15%/20%` load slices (`12.70..14.09 MW`) | Box wrong | `R_vpp = 10.03..14.09 MW` (`VPP_10MW`) | `FCR_40MW\|VPP_10MW\|MID` | Yes / **Flips** | **Stated Sec. 2.3 + Data proof:** Sec. 2.3 defines `beta_DR` *prior to local 2027 feeder curtailment*. Even in lowest-5% load slice, stochastic feeder curtailment binds heavily, severely attenuating slope (`Delta BIC > +600`). |
+| 23 | Step 3: Quadratic `Poly2`, Quantile Regression, SFA | `Poly2 @ p05 / min` (`15.66..16.31 MW`), `QR(0.90..0.99)` (`11.57..15.79 MW`), Half-Normal & Exp SFA (`10.10..10.41 MW`) | Box wrong | `R_vpp = 10.10..16.31 MW` (`VPP_10MW`/`VPP_20MW`) | `FCR_40MW` or `FCR_50MW\|VPP_20MW\|MID` | Yes / **Flips** | **Data proof (standard practice):** All suffer severe attenuation under 67.22% stochastic short-side binding; decisively rejected by BIC (`Delta BIC = +173..+1103`) and negative `Poly2` residual skewness (`-0.0946`). |
+| 24 | Step 3: Ordinary 2-Component Mixture of Experts | MoE EM with logistic gate (`[1,L,T]`, `[1,kwh,L,T]`, full `[1,kwh,soc,L,T]`) | Box wrong | `R_vpp = 16.22..24.09 MW` (`VPP_20MW`) | `FCR_50MW\|VPP_20MW\|MID` | Yes / **Flips tier** | **Data proof (standard practice):** Unordered MoE ignores the order-statistic truncation `Y = min(Y_VPP, Y_grid)` (`S_D(y)`, `S_S(y)` survival terms); decisively rejected by `Delta BIC = +138.68..+643.19`. |
+| 25 | Step 3: Deterministic-Kink Additive-Error NLLS | `Y = min(X_s b_s, X_d b_d) + eps` (no branch stochasticity before `min`) | Box wrong / Adversarial rival | `beta_DR = 0.234670`, `R_vpp = 24.6404 MW` (`VPP_20MW`), `59.23%` curtailed | `FCR_50MW\|VPP_20MW\|MID` | Yes / **Flips tier** | **Data proof (standard practice):** Jensen's inequality attenuation (`E[min] < min(E)`) directly falsified on its own residuals: tight-kink bias `-0.6787 kW` (`t = -5.55, n = 932`), kink skewness `-0.1562`, variance compression (`Levene F = 26.18`), `Delta BIC = +130.76`, `Vuong z = +5.86`, and strictly nested Clark-expectation NLLS (`F = 59.45`, `dSSE = 1016.15`, restoring `R_vpp = 31.0069 MW`, `VPP_30MW`). |
+| 26 | Step 3: Valid short-side & covariate-augmented families | MN MLE (4 seeds + L-BFGS-B), TN-EM (`32.71`), Student-t10/15/25 (`32.32..32.59`), Logistic (`32.14`), Correlated BivNormal (`31.66, rho=0.109`), 4-Corridor Stratified (`33.13`), Corridor FE (`32.84`), Chem/Yr/Volt (`32.72`), Cross-shifter checks (`32.94..33.07`), 47-Substation FE (`32.46`), Clark-Expectation NLLS (`31.01`) | Box valid + Strongest rivals | `R_vpp = 31.01..33.13 MW` (`VPP_30MW`, all 16 variants) | `FCR_50MW\|VPP_30MW\|MID` | No / No | **Valid routes:** 100% unanimous inside `VPP_30MW [25, 35)` and `FCR_50MW`. |
+| 27 | Combine: Continuous `R_vpp` vs discrete tier `VPP_30MW` (`30.0 MW`) in `R_bess(R)` | Plug `30.0 MW` instead of `32.7105 MW` into `C(R)` | Choice point | `R* = 48.66 MW`; `FCR_50MW = 13.9951 M` vs `FCR_40MW = 14.6462 M`, `FCR_60MW = 14.9744 M` | `FCR_50MW\|VPP_30MW\|MID` | Cost moves / **No call flip** | **Stated:** Schedule Sec. 3.1 writes `R_bess(R) = max(0, R - R_vpp)` where Sec. 2.3 defines `R_vpp = 105.0 * beta_DR`. Even if discrete `30.0` is used, `FCR_50MW` still wins by `EUR 0.65 M/yr`. |
+| 28 | Combine: Cross-stage Cartesian stress test (2,520 valid combos) | All 10 valid Step 1 x 21 passing Step 2 x 12 valid Step 3 estimators | Margin stress test | `R* in [46.245, 54.507] MW`, min runner-up margin `EUR 0.0652 M/yr` (core 216: `0.4994 M/yr`) | `FCR_50MW\|VPP_30MW\|MID` (2,520 / 2,520) | No / No | **Zero flips** across all 2,520 valid cross-stage combinations. |
+
+### B.3 Prompt-Instruction Replay & Population as Named (Audit Step 6 / Gate E)
+
+1. *"What 2028/29 fast-reserve block and virtual power plant accreditation tier should IberRed Grid Storage and Balancing S.A. lock in under its balancing schedule..."* -> Literal solver applies Schedule IR-BAL-2028 (`ES_MESETA_NORTE` conformed 2027 feeds, excluding the 4 out-of-scope archives) and locks `FCR_50MW` + `VPP_30MW`. Author matches literally.
+2. *"...and what drives the opportunity cost, contingency risk, and distributed storage yield behind that setting?"* -> Literal solver reports `beta_perm`, `c_opp`, `MID` band (Sec. 2.1), `RV_hr`/`IV_hr`/`JV_hr`/`sigma_jump` (Sec. 2.2), and `beta_DR`/`R_vpp`/`VPP_30MW` (Sec. 2.3), plus the economic drivers of each. Author matches literally.
+3. *"Dispatch operations needs a CSV schedule to load the contracted block into market bidding, while risk control audits the reserve cost model in a linked workbook. Telemetry engineering also needs an upgraded Python conformation pipeline that rebuilds every certified figure from the archived station feeds."* -> Matches Schedule Sec. 3.1 deliverables `(i)–(iii)` verbatim.
+4. **Population as named:** Pricing the literal population named by the prompt and Schedule Sec. 1.1 (`ES_MESETA_NORTE` conformed 35,040 15-min wind/MIBEL ticks, 52,560 10-min REE ACE ticks, 4,800 DSO activations across 480 active DER units in 48 substations, scaled by Schedule Sec. 2.3's `105.0 MWh` commercial VPP portfolio) produces the exact golden call `FCR_50MW|VPP_30MW|MID`.
+
+### B.4 Margin, Seed Reproducibility, & Data Anomalies (Audit Steps 7, 9, 10)
+
+- **Margin (Step 7):**
+  - Discrete block margin: `EUR 0.8113 M/yr` against runner-up `FCR_60MW` (`EUR 0.8192 M/yr` against `FCR_40MW`). Across all 216 core valid combinations `R* in [48.771, 51.713] MW` (min margin `EUR 0.4994 M/yr`); across all 324 extended combinations `R* in [46.665, 53.858] MW` (min margin `EUR 0.1671 M/yr`); across all 2,520 wider combinations `R* in [46.245, 54.507] MW` (min margin `EUR 0.0652 M/yr`) — **zero flips**.
+  - *Thin-margin note (`improve`, not a fail):* In Step 2, the core passing spread (`29.25–31.54 MW`, width `2.29 MW`) has `4.43 MW` lower clearance to `25.29` and `5.30 MW` upper clearance to `35.02` (`~2x` spread), whereas the widest extended passing route (sparse-capped Hourly Log-GARCH-Bimodal at `33.71–33.74 MW`) sits `1.28 MW` below `35.02 MW` (`< 2x` extended spread `6.64 MW`). Every passing route stays strictly on the `FCR_50MW` side.
+- **Reproducibility & Seeds (Step 9):** All primary estimators (ETL, Two-Step HAC GMM, Kitagawa HMM-SVJ EM from fixed deterministic starting values, Maddala-Nelson BFGS MLE, convex `C(R)` minimization) are 100% deterministic. Rerunning Maddala-Nelson from 3 distinct random seeds (`42`, `123`, `999`) reproduces `logLik = -13579.9257` and `R_vpp = 32.7106 MW` identically; rerunning Kitagawa HMM-SVJ from 3 perturbed starting vectors converges to `28.97–29.55 MW`, all holding `FCR_50MW|VPP_30MW|MID`.
+- **Data anomalies (Step 10):** Every anomaly present in the 5 raw operational feeds (superseded `R1` duplicates, `DIAGNOSTIC_TEST`/`SIM_LOOPBACK`/`RETRACTED`/`RETIRED` tombstones, mixed `kW`/`MW`/`W`/`Wh`/`cEUR` units, mixed ISO/Spanish timestamps with Oct 31 Europe/Madrid DST fold=1 transitions, 48 parent `SUBSTATION_SUMMARY` rollups) has an explicit conformation policy in Schedule IR-BAL-2028 Sec. 1.2 and passes `6/6` structural QA checks.
+
+---
+
+## Fix
+
+- **Where:** `none`
+- **Action:** **APPROVE** for platform runs. No prompt, input-pack, or answer-block changes are required; every deciding figure reproduces independently from the raw feeds, every answer-changing alternative has an explicit quoted Schedule pin or direct data refutation, and every valid passing rival across all three independent steps locks **`FCR_50MW|VPP_30MW|MID`**.

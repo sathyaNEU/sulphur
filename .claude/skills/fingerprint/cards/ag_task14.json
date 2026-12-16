@@ -1,16 +1,16 @@
 {
   "task": "ag_task14",
   "project": "sulfur",
-  "architecture": "v8",
+  "architecture": "v9",
   "doctrine": "v6-2026-12-07",
   "depth_level": 5,
-  "drawn": "2026-12-15",
-  "registered": "2026-12-15T14:15:00Z",
+  "drawn": "2026-12-16",
+  "registered": "2026-12-16T01:05:00Z",
   "domain": "energy-systems-utilities",
   "subdomain": "distribution-losses-energy-balance",
   "client_domain": "energy-systems-utilities",
   "client_subdomain": "distribution-losses-energy-balance",
-  "niche": "IberRed Grid Storage and Balancing S.A. Spain MIBEL 2028/29 Fast-Reserve Allocation Dial (10 MW FCR blocks) and VPP Firm Accreditation Tier set by upgrading a 1,900-line pure-stdlib telemetry conformation ETL across three independent data-engineering conformation problems: coupled continuous-time bivariate OU embedding on 15-minute wind-SCADA and MIBEL imbalance settlement series (matrix-log + continuous Lyapunov / Kronecker / CT-SDE MLE), retained L161 submerged storm-coupled contingency jump deconvolution inside smooth synoptic log-OU ACE volatility (Smooth-SVJ EM / ECF), and Maddala-Nelson two-sided stochastic short-side disequilibrium on feeder-curtailed DSO peak-shaving activations joined to OEM VPP battery capacities",
+  "niche": "IberRed Grid Storage and Balancing S.A. Spain MIBEL 2028/29 Fast-Reserve Allocation Dial (10 MW FCR blocks) and VPP Firm Accreditation Tier set by upgrading a ~1,960-line pure-stdlib telemetry conformation ETL across three independent data-engineering conformation problems: forward-looking rational-expectations storage Euler pricing and Lucas-critique permanent lock-up inversion on 15-minute wind-SCADA and MIBEL imbalance settlement series (two-step HAC Euler GMM / predetermined-supply 2SLS / LIML / lagged-state Campbell-Shiller VAR), retained proven L161/L162 submerged contingency jump deconvolution inside smooth 30-hour synoptic log-OU ACE volatility pinned by held-out Q4 2027 Gaussian diffusion calibration (Exact State-Space HMM-SVJ / converged smooth-kernel SVJ-EM), and retained proven L163 Maddala-Nelson two-sided stochastic short-side disequilibrium on feeder-curtailed DSO peak-shaving activations joined to OEM VPP battery capacities",
   "objective": "etl",
   "shape": "06",
   "answer_shape": "reconciled-table",
@@ -24,16 +24,16 @@
   ],
   "results": [
     "R1: Conformed multi-format 15-minute JSONL wind-SCADA telemetry (35,040 rows), 15-minute MIBEL imbalance settlement CSV (35,040 rows), 10-minute REE ACE CSV (52,560 rows), DSO substation DR activations CSV (4,800 rows), and nested OEM VPP battery registry JSON (480 active leaf batteries after pruning 48 substation rollups) via upgraded pure-stdlib ETL resolving watermark epoch seal SEAL-IBERRED-MESETA-2028-03-10, batch revision precedence, diagnostic tombstones, Europe/Madrid CET/CEST clock folds, and physical unit scaling (10 pts IF)",
-    "R2: Instantaneous continuous-time wind-deviation versus MIBEL imbalance-price diffusion covariance Sigma_WP and merchant reserve opportunity rate c_opp = 1.65*(-Sigma_WP) recovered from 35,040 point-sampled 15-minute intervals via matrix-logarithm continuous-time coupled OU embedding (Discrete/Empirical Lyapunov, Kronecker integral inversion, CT-SDE MLE, 30-min subsampled embedding), defeating 15-min first differences, VAR(1)/VAR(4) innovation covariance, and diagonal-only univariate OU (Step 1 hard, 25 pts)",
-    "R3: Annualized discrete contingency jump variance JV_hr and risk scale sigma_jump separated from smooth synoptic log-OU wind-ramp volatility across 52,560 10-minute REE ACE intervals via Smooth-SVJ EM / volatility-stratified ECF deconvolution, defeating static 3-sigma SD alarms, 25-tick (+/-12) MAD 4.0-sigma truncation, Bipower Variation, rolling std/MAD 3.0-sigma Z-scores, and global 2-component GMM (Step 2 hard, retained L161, 25 pts)",
-    "R4: Unbiased structural marginal VPP peak-shaving capability beta_DR and certified firm VPP capacity R_vpp = 105.0 * beta_DR across 4,800 feeder-curtailed DSO substation activations via Maddala-Nelson two-sided stochastic short-side disequilibrium MLE / exact truncated-normal EM (Y = min(Y_VPP, Y_grid) with strictly positive observations and no censoring limit or regime flag), defeating pooled/multiple OLS, low-load headroom slicing, polynomial interactions at minimum load, quantile regression (0.90/0.95), standard SFA, ordinary 2-component MoE, and naive average yield ratios (Step 3 hard, 25 pts)",
+    "R2: Permanent 8,760-hour storage lock-up price impact beta_perm = -beta_fund / (1 - delta) and merchant reserve opportunity rate c_opp = 52.0 * beta_perm recovered from 35,040 conformed 15-minute wind-SCADA and MIBEL imbalance settlement intervals via forward-looking rational-expectations storage Euler estimation (two-step HAC Newey-West Euler GMM, predetermined-wind 2SLS, LIML, lagged-state Campbell-Shiller VAR), defeating plain OLS, 15-min diff OLS, ARDL(3,3) long-run multiplier, bivariate VAR(3) cumulative IRF, DL(12) sum, naive forward OLS on P_{t+1}, and 2-step VAR plug-in conditioning on P_t, verified by price-to-next-wind Granger anticipation and held-out Q4 2027 Euler orthogonality (Step 1 hard, 25 pts)",
+    "R3: Annualized discrete contingency jump variance JV_hr and risk scale sigma_jump separated additively (JV_ann = RV_ann - IV_ann) from smooth 30-hour synoptic log-OU wind-ramp volatility across 52,560 10-minute REE ACE intervals via Exact State-Space HMM-SVJ / out-of-observation leave-one-out Gaussian-kernel SVJ-EM deconvolution, defeating Bipower Variation, MedRV, MinRV, Tripower Variation, 25-tick MAD 4.0-sigma truncation, Local-BV thresholds, static 3.5-SD alarms, non-sparse/uncalibrated Raw GARCH(1,1)-Merton, self-including narrow kernels, and global 2-component GMM, pinned by Schedule Sec. 2.2's <=15% sparse trip cap and out-of-observation held-out Q4 2027 Gaussian diffusion calibration acceptance test (Step 2 hard, retained L161/L162, 25 pts)",
+    "R4: Unbiased structural marginal VPP peak-shaving capability beta_DR and certified firm VPP capacity R_vpp = 105.0 * beta_DR across 4,800 feeder-curtailed DSO substation activations via Maddala-Nelson two-sided stochastic short-side disequilibrium MLE / exact truncated-normal EM (Y = min(Y_VPP, Y_grid) with strictly positive observations and no censoring limit or regime flag), defeating pooled/multiple OLS, low-load headroom slicing, polynomial interactions, quantile regression (0.90/0.95), deterministic-kink NLLS, standard SFA, ordinary 2-component MoE, and naive average yield ratios (Step 3 hard, retained L163, 25 pts)",
     "R5: Authoritative conformed 2028/29 balancing reserve schedule locking FCR_50MW (optimal 10 MW block minimizing Schedule Sec. 3.1 C(R)), VPP_30MW accreditation tier, and MID merchant opportunity band into dispatch CSV, 8-sheet formula workbook, and upgraded production ETL (REC, 15 pts)"
   ],
   "decision_type": "conformed_dataset",
   "answer_unit": "named_option",
   "scoring_unit": "per certified output",
-  "answer": "FCR_50MW | VPP_30MW | MID (Optimal 2028/29 Fast-Reserve Allocation Dial FCR_50MW, continuous minimizer 51.961 MW, minimum annual net reserve cost EUR 14.8533M/yr, runner-up FCR_60MW at EUR 15.3149M/yr, margin EUR 0.4616M/yr, BESS lockup 17.1379 MW discrete / 19.0991 MW continuous; certified VPP firm capacity R_vpp = 32.8621 MW in VPP_30MW tier, beta_DR = 0.312973 kW/kWh, feeder_bind_rate = 0.689152; c_opp = 194.6782 EUR k/MW-yr in MID band, |Sigma_WP| = 117.9868, beta_imb = 1.1844; sigma_jump = 31.8534 MW, JV_hr = 2374.4469, IV_hr = 3181.6244).",
-  "answer_source": "ag_task14/generator/figures.json v8 (seed 148028, 0/216 Cartesian flips, Pass 8 Holistic Audit v6 DETERMINISTIC / APPROVE, isolated leak-reader CLEAN)",
+  "answer": "FCR_50MW | VPP_30MW | MID (continuous minimizer R*=49.677 MW, optimal discrete block FCR_50MW at C(50)=EUR 13.1516M/yr saving EUR 0.8113M/yr vs runner-up FCR_60MW and EUR 0.8192M/yr vs FCR_40MW; Step 1 delta=0.7983, beta_perm=3.7613, c_opp=195.5866 EUR k/MW-yr MID; Step 2 exact additive JV_hr=1,865.66, IV_hr=3,213.36, sigma_jump=29.7223 MW with p_jump=10.40%<=15% passing out-of-observation held-out Q4 2027 Gaussian diffusion calibration; Step 3 beta_DR=0.311529 kW/kWh, R_vpp=32.7105 MW VPP_30MW, feeder_bind_rate=67.22%).",
+  "answer_source": "ag_task14/generator/figures.json (v9 seed 149028)",
   "gap": [
     "time",
     "population"
@@ -54,10 +54,10 @@
   "official_decoy": false,
   "validated_decoy": false,
   "stump_class": "analytical",
-  "analyst_test": "Careful analysts upgrade the shipped ~1,960-line legacy ETL using self-confirming textbook fixes: fitting exact VAR(1) and VAR(4) on 15-minute wind-price telemetry (passing AIC/BIC, Ljung-Box whiteness, and Jarque-Bera normality while VAR(1)/VAR(4) Q/dt = 88.8 LOW, raw 15-min diff = 135.2 LOW, and diagonal scalar OU = 136.1 LOW all agree on LOW against true continuous-time Sigma_WP -> 194.7 MID), applying 25-tick (+/-12) MAD 4.0-sigma truncation (11.53 MW -> FCR_30MW) corroborated by Bipower Variation (12.98 MW -> FCR_30MW) on 10-minute REE ACE instead of smooth SVJ deconvolution (31.85 MW -> FCR_50MW), and running OLS, low-load slicing, polynomial interactions at 5th-percentile/min load, QuantReg 0.90/0.95, standard SFA, or ordinary 2-component MoE on smooth positive DSO peak-shaving activations (9.0 to 22.5 MW -> VPP_10MW/VPP_20MW vs Maddala-Nelson short-side 32.86 MW -> VPP_30MW), missing 2 to 3 hard steps and locking the wrong FCR block and VPP tier.",
-  "domain_test": "Every pipeline stage is native Spanish/Iberian balancing operations for IberRed Grid Storage and Balancing S.A. on MIBEL/REE: 15-minute point-sampled wind SCADA and MIBEL imbalance settlement prices coupled by instantaneous wind shocks and price-responsive curtailment/aFRR reversion, 10-minute REE ACE telemetry separating synoptic Atlantic wind fronts from submerged wind-loading-coupled contingency trips, and 4,800 DSO substation peak-shaving activations joined to OEM battery capacities where local feeder thermal headroom stochastically curtails metered export.",
+  "analyst_test": "Careful analysts upgrade the shipped ~1,960-line legacy ETL using self-confirming textbook fixes: fitting OLS, 15-min differences, ARDL(3,3) long-run multipliers, bivariate VAR(3) cumulative impulse responses, DL(12) sums, naive forward OLS on P_{t+1}, or 2-step VAR plug-ins with P_t (all landing in LOW 79-132 EUR k/MW-yr and flipping the FCR block to FCR_60MW while ignoring t=-55 price-to-next-wind Granger anticipation and failing Q4 Euler orthogonality), applying Bipower Variation, MedRV, MinRV, Tripower, 25-tick MAD 4.0-sigma, or Local-BV thresholds on 10-minute REE ACE (all landing 6-19 MW -> FCR_30MW/FCR_40MW while failing held-out Q4 2027 Gaussian diffusion calibration with JB p=0.000 and kurtosis +0.35 to +0.99), and running OLS, Poly2, QuantReg 0.95, deterministic-kink NLLS, SFA, or ordinary MoE on smooth positive DSO peak-shaving activations (9-24 MW -> VPP_10MW/VPP_20MW vs Maddala-Nelson short-side ~31.5 MW -> VPP_30MW), missing all 3 hard steps and locking the wrong FCR block, VPP tier, and opportunity band.",
+  "domain_test": "Every pipeline stage is native Spanish/Iberian balancing operations for IberRed Grid Storage and Balancing S.A. on MIBEL/REE: 15-minute wind SCADA and MIBEL imbalance settlement prices reflecting forward-looking intertemporal hydro/BESS arbitrage with 15-minute advance wind-ramp news, 10-minute REE ACE telemetry separating smooth 30-hour synoptic Atlantic wind fronts from submerged discrete contingency trips calibrated on held-out Q4 2027, and 4,800 DSO substation peak-shaving activations joined to OEM battery capacities where local feeder thermal headroom stochastically curtails metered export.",
   "layer2_family": "field_method",
-  "layer2_pattern": "own:iberred_coupled_ou_svj_maddala_nelson_reserve_dial",
+  "layer2_pattern": "own:iberred_re_euler_hmm_svj_maddala_nelson_reserve_dial",
   "layer1": [
     "Multi-format operational archive spanning 15-minute nested JSONL wind-SCADA telemetry (35,040 conformed), 15-minute MIBEL imbalance settlement CSV (35,040 conformed), 10-minute REE ACE CSV archive (52,560 conformed), SQLite substation asset historian, DSO peak-shaving activations CSV (4,800 conformed), and nested OEM VPP battery JSON registry (480 active leaf units after pruning 48 substation roll-ups)",
     "Shipped ~1,960-line pure-stdlib production legacy ETL (iberred_telemetry_conformation_etl.py v2.4.0) with active 1-line watermark epoch seal whose removal silently induces four multi-stream corruptions (duplicate revision double-counting, diagnostic bench leakage, unit-scale mixup, and parent-rollup/CET-CEST fold collisions)",
@@ -105,14 +105,14 @@
   },
   "spine": {
     "file": "ree_ace_10min_telemetry_2027.csv",
-    "rows": 55386,
+    "rows": 55466,
     "entity": "one raw 10-minute REE Area Control Error telemetry packet before watermark conformation and deduplication to 52,560 calendar-year intervals",
     "grain": "ten_minute_telemetry_packet",
     "source": "synthetic"
   },
-  "driver": "Setting an Iberian grid-storage operator's 2028/29 Fast-Reserve Allocation Dial and VPP Firm Accreditation Tier turns on upgrading three independent conformation modules of a ~1,960-line legacy telemetry ETL: recovering instantaneous continuous-time wind-to-imbalance-price diffusion covariance from 15-minute point-sampled telemetry via coupled bivariate OU matrix-logarithm and Lyapunov embedding instead of discrete VAR(1)/VAR(4) or diagonal OU, separating smooth synoptic log-OU wind-ramp volatility from submerged storm-coupled contingency trips via Smooth-SVJ EM / ECF deconvolution instead of local MAD truncation or Bipower Variation, and estimating structural VPP peak-shaving capability prior to stochastic local feeder thermal curtailment via Maddala-Nelson two-sided short-side disequilibrium MLE / exact truncated-normal EM instead of OLS, low-load slicing, polynomial interactions, quantile regression, SFA, or ordinary mixtures of experts.",
+  "driver": "Setting an Iberian grid-storage operator's 2028/29 Fast-Reserve Allocation Dial and VPP Firm Accreditation Tier turns on upgrading three independent conformation modules of a ~1,960-line legacy telemetry ETL: recovering the Lucas-critique permanent storage lock-up price impact from 15-minute wind-SCADA and MIBEL imbalance prices via forward-looking rational-expectations storage Euler GMM / predetermined-supply 2SLS / LIML / lagged-state Campbell-Shiller projection instead of backward-looking OLS, ARDL, VAR(3) IRF, naive forward OLS, or 2-step VAR plug-in; separating smooth 30-hour synoptic log-OU wind-ramp volatility from submerged discrete contingency trips via Exact State-Space HMM-SVJ / converged smooth-kernel SVJ-EM pinned by held-out Q4 2027 Gaussian diffusion calibration instead of Bipower, MedRV, MinRV, Tripower, or local truncation; and estimating structural VPP peak-shaving capability prior to stochastic local feeder thermal curtailment via Maddala-Nelson two-sided short-side disequilibrium MLE / exact truncated-normal EM instead of OLS, deterministic-kink NLLS, polynomial interactions, quantile regression, SFA, or ordinary mixtures of experts.",
   "driver_concrete": "IberRed Grid Storage and Balancing S.A. locks the 2028/29 Fast-Reserve Allocation Dial at FCR_50MW (50 MW contractual block) alongside VPP Firm Accreditation Tier VPP_30MW and MID merchant opportunity regime.",
-  "stump": "Self-confirming textbook ETL upgrades fail across all three independent conformation streams: VAR(1) and VAR(4) pass whiteness/normality while understating instantaneous wind-price diffusion by -54% (alongside -30% on 15-min diffs and diagonal scalar OU), 25-tick (+/-12) MAD 4.0-sigma truncation (-64%) and Bipower Variation (-59%) agree on FCR_30MW despite massive unflagged kurtosis and zero-density violations, and OLS/low-load slicing/Poly2/QuantReg 0.95/SFA/ordinary MoE all understate feeder-curtailed VPP yield by -32% to -72% (while naive mean(Y/X) overstates by +84%), leaving careful runs on the wrong FCR block and VPP tier.",
+  "stump": "Self-confirming textbook ETL upgrades fail across all three independent conformation streams: backward-looking OLS/Diff/ARDL(3,3)/VAR(3) IRF/DL(12) plus naive forward OLS and 2-step VAR plug-ins all land in LOW (79-132 EUR k/MW-yr) and flip FCR_50MW to FCR_60MW while ignoring t=-55 price-to-next-wind Granger anticipation and failing Q4 Euler orthogonality; Bipower, MedRV, MinRV, Tripower, 25-tick MAD 4-sigma, and Local-BV thresholds all land 6-19 MW (FCR_30MW/FCR_40MW) while failing the held-out Q4 2027 Gaussian diffusion calibration test (JB p=0.000, kurtosis +0.35 to +0.99); and OLS/Poly2/QuantReg/deterministic-kink NLLS/SFA/MoE all understate feeder-curtailed VPP yield (9-24 MW -> VPP_10MW/VPP_20MW vs Maddala-Nelson ~31.5 MW -> VPP_30MW).",
   "lineage": [
     {
       "architecture": "v2",
@@ -377,6 +377,50 @@
         "deliverable set": "csv+py+xlsx"
       },
       "fate": "tested 2026-12-15 on platform Response 1 (ag_task14/runs/v7_run1.md): OFF_CALL FCR_30MW|VPP_30MW|MID vs golden FCR_50MW|VPP_30MW|MID; Step 2 (L161 smooth log-OU SVJ submerged contingency jump deconvolution) defeated Response 1 completely (0/25; 24-tick MAD 4.0-sigma 11.99 MW + Bipower 13.26 MW vs golden 29.10 MW; Holistic Audit v6 correctness=passed & determinism=pinned), while Step 1 (R233 plain Hayashi-Yoshida) and Step 3 (R234 small-block m<=6 all-permutation bipartite EM) were cracked unprompted for 60.0/100 triage / 0.61 holistic v6 (>= 0.50 bar); upgraded to v8 retaining L161, IberRed world, sealed ETL, and convex dial spine while replacing Steps 1 & 3 with coupled continuous-time bivariate OU embedding and Maddala-Nelson two-sided stochastic short-side disequilibrium."
+    },
+    {
+      "architecture": "v8",
+      "drawn": "2026-12-15",
+      "driver": "Setting an Iberian grid-storage operator's 2028/29 Fast-Reserve Allocation Dial and VPP Firm Accreditation Tier turns on upgrading three independent conformation modules of a ~1,960-line legacy telemetry ETL: recovering instantaneous continuous-time wind-to-imbalance-price diffusion covariance from 15-minute point-sampled telemetry via coupled bivariate OU matrix-logarithm and Lyapunov embedding instead of discrete VAR(1)/VAR(4) or diagonal OU, separating smooth synoptic log-OU wind-ramp volatility from submerged storm-coupled contingency trips via Smooth-SVJ EM / ECF deconvolution instead of local MAD truncation or Bipower Variation, and estimating structural VPP peak-shaving capability prior to stochastic local feeder thermal curtailment via Maddala-Nelson two-sided short-side disequilibrium MLE / exact truncated-normal EM instead of OLS, low-load slicing, polynomial interactions, quantile regression, SFA, or ordinary mixtures of experts.",
+      "skeleton": {
+        "combination_structure": "policy_dial_or_rule_optimization",
+        "decision_form": "reconciled_record_or_table",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "continuous_time_coupled_ou_embedding",
+          "stochastic_vol_submerged_jump_deconvolution",
+          "maddala_nelson_short_side_disequilibrium"
+        ],
+        "mechanisms": [
+          "iberred_15min_coupled_bivariate_ou_matrix_log_lyapunov_diffusion",
+          "ree_10min_ace_log_ou_svj_submerged_contingency_deconvolution",
+          "dso_vpp_maddala_nelson_two_sided_stochastic_short_side_disequilibrium"
+        ],
+        "detection": [
+          "naive_depends_on_what_it_should_not",
+          "residual_by_subgroup",
+          "layout_or_physics"
+        ],
+        "moves": [
+          "coupled_ou_matrix_log_lyapunov_embedding",
+          "svj_kernel_ecf_deconvolution",
+          "maddala_nelson_short_side_mle"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "event_timeline",
+          "reference_register",
+          "schedule_or_plan",
+          "unused_distractor"
+        ]
+      },
+      "shell": {
+        "question form": "what",
+        "second-sentence opener": "dispatch",
+        "deliverable set": "csv+py+xlsx"
+      },
+      "fate": "tested 2026-12-15 on platform Response 1 (ag_task14/runs/v8_run1.md) and real platform Holistic Audit v6: OFF_CALL FCR_30MW|VPP_20MW|MID vs golden FCR_50MW|VPP_30MW|MID, scored 0.38 (< 0.50 PASS on difficulty: Step 2 L162 0/25, Step 3 L163 0/22 & platform-certified pinned, Recommendation 0/15; Step 1 R238 CT-OU cracked 25/25); platform Holistic Audit v6 returned failed solely on Part B determinism at Step 2 (not_pinned because Schedule Sec. 2.2 lacked a held-out business acceptance test and uniform-p SVJ landed at 23.45 MW < 25.1 MW); upgraded to v9 fixing Step 2 determinism per platform prescription (constant-rate smooth 30h synoptic fronts + Exact State-Space HMM-SVJ + held-out Q4 2027 Gaussian diffusion acceptance test in Schedule Sec. 2.2) and replacing cracked Step 1 (R238) with rational-expectations storage Euler equilibrium and Lucas-critique permanent lock-up."
     }
   ],
   "lineage_shells": [
@@ -401,22 +445,22 @@
     "decision_form": "reconciled_record_or_table",
     "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
     "lessons": [
-      "continuous_time_coupled_ou_embedding",
+      "rational_expectations_storage_euler",
       "stochastic_vol_submerged_jump_deconvolution",
       "maddala_nelson_short_side_disequilibrium"
     ],
     "mechanisms": [
-      "iberred_15min_coupled_bivariate_ou_matrix_log_lyapunov_diffusion",
-      "ree_10min_ace_log_ou_svj_submerged_contingency_deconvolution",
+      "iberred_15min_rational_expectations_storage_euler_permanent_lockup",
+      "ree_10min_ace_hmm_svj_q4_calibrated_submerged_contingency_deconvolution",
       "dso_vpp_maddala_nelson_two_sided_stochastic_short_side_disequilibrium"
     ],
     "detection": [
-      "naive_depends_on_what_it_should_not",
+      "back_test_on_held_out_period",
       "residual_by_subgroup",
       "layout_or_physics"
     ],
     "moves": [
-      "coupled_ou_matrix_log_lyapunov_embedding",
+      "rational_expectations_euler_gmm_inversion",
       "svj_kernel_ecf_deconvolution",
       "maddala_nelson_short_side_mle"
     ],
@@ -429,10 +473,10 @@
       "unused_distractor"
     ]
   },
-  "notes": "v8 stump hardening after v7 Response 1 scored 60.0/100 triage / 0.61 holistic v6 (OFF_CALL FCR_30MW vs golden FCR_50MW because Step 2 L161 won 0/25 with correctness=passed & determinism=pinned, while Step 1 R233 HY and Step 3 R234 small-block all-perm EM cracked unprompted). Retains L161, IberRed Spain/MIBEL world, ~1,900-line sealed ETL, convex reserve-dial spine, and natural ASCII prompt, and replaces Steps 1 & 3 with two 100%-virgin self-confirming-trap stumps (coupled continuous-time bivariate OU embedding and Maddala-Nelson two-sided stochastic short-side disequilibrium), proved 5/5 CORE PASS level 5 with 0/1,080 Cartesian flips.",
+  "notes": "v9 upgrades ag_task14 after real platform Holistic Audit v6 on v8 scored 0.38 (< 0.50 PASS on difficulty: L162 Step 2 0/25, L163 Step 3 0/22 & pinned, Recommendation 0/15; R238 Step 1 cracked 25/25) but failed solely on Step 2 Part B determinism (no business acceptance test in Schedule Sec. 2.2 and uniform-p SVJ 23.45 < 25.1 MW). v9 fixes Step 2 determinism cleanly per platform prescription (smooth 30h synoptic log-OU fronts + constant jump rate p=0.115 + Exact State-Space HMM-SVJ golden + held-out Q4 2027 Gaussian diffusion calibration acceptance test where EVERY passing route stays > 26 MW FCR_50MW and EVERY multipower/threshold/static route fails with JB p=0.000), keeps proven pinned Step 3 L163 intact, and replaces cracked Step 1 R238 with virgin rational-expectations storage Euler equilibrium and Lucas-critique permanent lock-up (all 7 backward/naive/VAR routes land in LOW and flip FCR_50MW -> FCR_60MW).",
   "differentiation": {
-    "ag_task14": "v8 retains proven L161 (smooth log-OU SVJ submerged contingency jump deconvolution) and IberRed's Spain/MIBEL convex reserve-dial world while retiring cracked v7 Steps 1 (R233 HY) and 3 (R234 bipartite EM) in favor of two virgin self-confirming-trap mechanisms: coupled continuous-time bivariate OU matrix-log Lyapunov embedding and Maddala-Nelson two-sided stochastic short-side disequilibrium.",
-    "ag_task13": "IberRed v8 optimizes a convex fast-reserve allocation dial (10 MW FCR block + VPP accreditation tier) by upgrading three telemetry conformation modules in a ~1,900-line legacy ETL (coupled CT-OU embedding, smooth-SVJ submerged contingency deconvolution, and Maddala-Nelson short-side disequilibrium), sharing zero lessons, moves, decision forms, or data structures with Bow Valley.",
-    "ag_task9": "IberRed v8 is an Iberian grid-balancing ETL conformation and convex fast-reserve dial optimization built on coupled CT-OU embedding, smooth log-OU SVJ submerged-jump deconvolution, and Maddala-Nelson short-side disequilibrium, completely disjoint in domain, mathematical structure, and decision mechanics from ag_task9."
+    "ag_task14": "v9 retains proven L161/L162 (fixed for strict Q4 held-out determinism with zero uniform-p/bandwidth sensitivity) and proven pinned L163 (Maddala-Nelson short-side disequilibrium) inside IberRed's Spain/MIBEL convex reserve-dial world while retiring cracked v8 Step 1 (R238 CT-OU) for virgin rational-expectations storage Euler equilibrium and Lucas-critique permanent lock-up.",
+    "ag_task13": "IberRed v9 optimizes a convex fast-reserve allocation dial (10 MW FCR block + VPP accreditation tier) by upgrading three telemetry conformation modules in a ~1,960-line legacy ETL (rational-expectations storage Euler permanent lock-up, Q4-calibrated HMM-SVJ submerged contingency deconvolution, and Maddala-Nelson short-side disequilibrium), sharing zero lessons, moves, decision forms, or data structures with Bow Valley.",
+    "ag_task9": "IberRed v9 is an Iberian grid-balancing ETL conformation and convex fast-reserve dial optimization built on rational-expectations storage Euler equilibrium, Q4-calibrated HMM-SVJ submerged-jump deconvolution, and Maddala-Nelson short-side disequilibrium, completely disjoint in domain, mathematical structure, and decision mechanics from ag_task9."
   }
 }

@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """
-ag_task14 v8 -- Comprehensive Verification & Semantic Fork Test Suite
+ag_task14 v9 -- Comprehensive Verification & Semantic Fork Test Suite
 Asserts:
   - SF1..SF9 semantic fork closures (exact alignment with DESIGN_NOTE.md)
+  - Held-out Q4 2027 business acceptance gates on both Step 1 and Step 2
+    (confirming every bad shortcut FAILS and every Q4-passing Step 2 route stays inside FCR_50MW)
   - Active 1-line watermark epoch seal test (removing `self._commit_watermark_epoch_seal(ctx)`
     exits 0 while silently inducing 4 multi-stream corruptions)
   - Row-order permutation invariance across Steps 1, 2, and 3
@@ -105,29 +107,57 @@ def _check_semantic_forks(figs: dict, target_dir: Path) -> None:
     assert man["streams"]["vpp_oem_registry"]["parent_rollups_pruned"] == 48
     assert man["dst_audit"]["continuous_utc_spine"] is True
 
-    # SF3: Step 1 coupled continuous-time OU estimator family convergence (6 valid variants)
+    # SF3: Step 1 forward-looking Euler estimator family convergence (6 valid variants)
     s1_vars = figs["step1"]["valid_variants"]
     assert len(s1_vars) == 6
     for vname, vd in s1_vars.items():
         assert 155.0 <= vd["c_opp"] < 245.0, f"SF3 {vname} left MID band: {vd['c_opp']}"
 
-    # SF4: Step 1 time-step basis (35,040 intervals, dt = 0.25 hr, 8,760 h) & multiplier 1.65
+    # SF4: Step 1 Q4 orthogonality acceptance test, time-step basis, & multiplier 52.0
     assert figs["constants"]["S1_N_TICKS"] == 35040
     assert figs["constants"]["S1_DT_HR"] == 0.25
     assert figs["constants"]["S1_TOTAL_HRS"] == 8760.0
-    assert abs(figs["step1"]["c_opp_eur_k_mw_yr"] - 1.65 * figs["step1"]["abs_cov_wp"]) < 1e-4
+    assert figs["constants"]["S1_OPP_MULT"] == 52.0
+    assert abs(figs["step1"]["c_opp_eur_k_mw_yr"] - 52.0 * figs["step1"]["beta_perm"]) < 1e-4
+    q4_s1 = figs["step1"]["q4_euler_checks"]
+    for good_k in ("golden_hac_gmm", "v_2sls_wind", "v_liml", "v_cs_var", "v_gmm_w3"):
+        assert q4_s1[good_k]["passed"], f"SF4 valid Euler route {good_k} failed Q4 check"
+    for bad_k in ("wrong_ols_delta0", "wrong_forward_ols", "wrong_var3_plugin_pt"):
+        assert not q4_s1[bad_k]["passed"], f"SF4 wrong Step 1 route {bad_k} unexpectedly passed Q4 check"
 
-    # SF5: Step 2 SVJ deconvolution estimator family convergence (6 valid variants)
+    # SF5: Step 2 Q4-calibrated jump deconvolution estimator family convergence (6 valid variants)
     s2_vars = figs["step2"]["valid_variants"]
     assert len(s2_vars) == 6
+    floor_s2 = figs["step2"]["fcr50_sig_jump_floor_mw"]
+    ceil_s2 = figs["step2"]["fcr50_sig_jump_ceil_mw"]
     for vname, vd in s2_vars.items():
-        assert 30.0 <= vd["sig_jump_mw"] <= 34.0, f"SF5 {vname} out of tight SVJ envelope: {vd['sig_jump_mw']}"
+        assert floor_s2 < vd["sig_jump_mw"] < ceil_s2, f"SF5 {vname} left FCR_50MW envelope: {vd['sig_jump_mw']}"
 
-    # SF6: Step 2 contingency variance horizon and divisor (52,560 ticks, divisor 20,500)
+    # SF6: Step 2 Q4 Gaussian diffusion + <=15% sparsity gate, exact RV=IV+JV additivity, and divisor 18,500
     assert figs["constants"]["S2_N_TICKS"] == 52560
-    assert figs["constants"]["S2_JUMP_DIVISOR"] == 20500.0
-    sig_recomp = math.sqrt((figs["step2"]["jv_hr"] * 8760.0) / 20500.0)
+    assert figs["constants"]["S2_JUMP_DIVISOR"] == 18500.0
+    assert figs["constants"]["S2_MAX_JUMP_RATE"] == 0.15
+    assert abs(figs["step2"]["iv_ann"] + figs["step2"]["jv_ann"] - figs["step2"]["rv_ann"]) < 1e-2
+    sig_recomp = math.sqrt((figs["step2"]["jv_hr"] * 8760.0) / 18500.0)
     assert abs(sig_recomp - figs["step2"]["sig_jump_mw"]) < 1e-5
+    q4_s2 = figs["step2"]["q4_acceptance_audit"]
+    assert q4_s2["hmm_k21_rviv"]["passed"] is True
+    assert q4_s2["hmm_k21_rviv"]["p_jump"] <= 0.15
+    assert q4_s2["hmm_k21_rviv"]["tail3"] >= 0.0015
+    assert q4_s2["hourly_loggarch_bimodal_sp15"]["passed"] is True
+    assert q4_s2["hourly_loggarch_bimodal_sp15"]["alone_fcr_block"] == "FCR_50MW"
+    assert q4_s2["mancini_loo12_c285"]["tail3"] < 0.0015
+    for bad_k in (
+        "raw_garch_merton_uncon", "raw_garch_merton_sp15",
+        "bipower_variation", "medrv", "minrv", "tripower", "mad25_4sigma",
+        "local_bv_4.0s", "local_bv_3.5s", "local_bv_3.0s", "mancini_loo12_c285",
+        "static_3sd", "global_gmm2",
+    ):
+        assert q4_s2[bad_k]["passed"] is False, f"SF6 wrong Step 2 shortcut {bad_k} must FAIL Q4 + sparsity + tail3"
+    for k_name, qv in q4_s2.items():
+        if qv["passed"]:
+            assert qv["alone_fcr_block"] == "FCR_50MW", f"SF6 Q4-passing route {k_name} did not select FCR_50MW"
+            assert floor_s2 < qv["sig_jump_mw"] < ceil_s2
 
     # SF7: Step 3 Maddala-Nelson short-side estimator family convergence (6 valid variants)
     s3_vars = figs["step3"]["valid_variants"]
@@ -141,9 +171,11 @@ def _check_semantic_forks(figs: dict, target_dir: Path) -> None:
     assert figs["step3"]["vpp_tier_code"] == "VPP_30MW"
     assert figs["step3"]["y_obs_min_kw"] > 10.0
 
-    # SF9: Reserve dial optimization & discrete 10 MW block tie-break (0/216 flips)
+    # SF9: Reserve dial optimization & discrete 10 MW block tie-break (0/216 core and 0/324 extended flips)
     assert figs["variant_battery"]["combinations"] == 216
     assert figs["variant_battery"]["flips"] == 0
+    assert figs["variant_battery"]["all_valid_combinations"] == 324
+    assert figs["variant_battery"]["all_valid_flips"] == 0
     assert figs["decision"]["call"] == "FCR_50MW|VPP_30MW|MID"
     assert figs["decision"]["cost_margin_eur_m"] > 0.40
 
@@ -167,6 +199,8 @@ def _check_goldens(figs: dict, task_dir: Path) -> None:
     assert sel[0]["vpp_accreditation_tier"] == "VPP_30MW"
     assert sel[0]["merchant_opp_band"] == "MID"
     assert abs(float(sel[0]["total_annual_cost_eur_m"]) - figs["decision"]["min_annual_cost_eur_m"]) < 1e-5
+    assert abs(float(sel[0]["delta_forward_weight"]) - figs["step1"]["delta_forward"]) < 1e-4
+    assert abs(float(sel[0]["beta_perm_eur_mwh_per_mw"]) - figs["step1"]["beta_perm"]) < 1e-4
     assert abs(float(sel[0]["c_opp_eur_k_mw_yr"]) - figs["step1"]["c_opp_eur_k_mw_yr"]) < 1e-4
     assert abs(float(sel[0]["sig_jump_mw"]) - figs["step2"]["sig_jump_mw"]) < 1e-4
     assert abs(float(sel[0]["r_vpp_mw"]) - figs["step3"]["r_vpp_mw"]) < 1e-4
@@ -193,13 +227,14 @@ def _check_goldens(figs: dict, task_dir: Path) -> None:
                 if isinstance(v_c, str):
                     for tok in bad_tokens:
                         assert tok not in v_c, f"Excel error {tok} at {sname}!{cell.coordinate}"
-    assert formula_count >= 120, f"Expected >= 120 live Excel formulas, found {formula_count}"
+    assert formula_count >= 150, f"Expected >= 150 live Excel formulas, found {formula_count}"
 
     ws0_v = wb_v["00_Reserve_Dial"]
     assert ws0_v["C7"].value == "FCR_50MW"
     assert ws0_v["C8"].value == "VPP_30MW"
     assert ws0_v["C9"].value == "MID"
     assert abs(float(ws0_v["C10"].value) - figs["decision"]["min_annual_cost_eur_m"]) < 1e-5
+    assert ws0_v["C20"].value == "ALL PASS"
 
     # 3. Execute upgraded golden ETL directly on target.zip with --check
     with tempfile.TemporaryDirectory(prefix="iberred_gold_etl_") as tmp:
@@ -253,7 +288,7 @@ def run_checks(task_dir: str | Path = TASK_DIR) -> int:
     _check_row_order_invariance(target_dir, figs)
     _check_goldens(figs, task_dir)
 
-    print("PASS  ag_task14 v8 checks: SF1..SF9, 1-line watermark guard (4 silent failures verified), row-order invariance, and CSV/XLSX/ETL goldens all PASS")
+    print("PASS  ag_task14 v9 checks: SF1..SF9, Q4 Step 1 & Step 2 gates, 1-line watermark guard (4 silent failures verified), row-order invariance, and CSV/XLSX/ETL goldens all PASS")
     return 0
 
 

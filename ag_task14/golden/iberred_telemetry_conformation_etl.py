@@ -989,12 +989,12 @@ class VppOemRegistryConformer:
 # LEGACY v2.4 CONFORMATION STAGING MODULES (STANDARD PRODUCTION BASELINE)
 # =============================================================================
 
-class LegacyDiff15WindPriceStager:
+class LegacyWindPriceOlsStager:
     """
     Legacy v2.4 Stage-A staging module: joins conformed 15-minute wind-SCADA
     and MIBEL imbalance settlement series on their UTC interval timestamp,
-    computes first-difference covariation scaled by 1/0.25 hr, and writes
-    legacy_15min_aligned_wind_price.csv.
+    computes contemporaneous OLS and 15-minute first-difference price slopes,
+    and writes legacy_15min_aligned_wind_price.csv.
     """
 
     DT_HR = 0.25
@@ -1012,6 +1012,8 @@ class LegacyDiff15WindPriceStager:
             if ts in p_map:
                 aligned.append((ts, r["wind_mw"], p_map[ts]))
 
+        ws: List[float] = [x[1] for x in aligned]
+        ps: List[float] = [x[2] for x in aligned]
         dws: List[float] = []
         dps: List[float] = []
         preview: List[Dict[str, Any]] = []
@@ -1029,14 +1031,25 @@ class LegacyDiff15WindPriceStager:
                     "d_price_eur_mwh": round(dp, 6),
                 })
 
-        n = len(dws)
-        if n > 1:
-            mw = sum(dws) / n
-            mp = sum(dps) / n
-            cov_wp = sum((a - mw) * (b - mp) for a, b in zip(dws, dps)) / ((n - 1) * self.DT_HR)
-            var_w = sum((a - mw) ** 2 for a in dws) / ((n - 1) * self.DT_HR)
+        n_lvl = len(ws)
+        if n_lvl > 1:
+            mw_l = sum(ws) / n_lvl
+            mp_l = sum(ps) / n_lvl
+            cov_lvl = sum((a - mw_l) * (b - mp_l) for a, b in zip(ws, ps))
+            var_lvl = sum((a - mw_l) ** 2 for a in ws)
+            ols_slope = cov_lvl / max(var_lvl, 1e-9)
         else:
-            cov_wp, var_w = 0.0, 0.0
+            ols_slope = 0.0
+
+        n_d = len(dws)
+        if n_d > 1:
+            mw_d = sum(dws) / n_d
+            mp_d = sum(dps) / n_d
+            cov_d = sum((a - mw_d) * (b - mp_d) for a, b in zip(dws, dps))
+            var_d = sum((a - mw_d) ** 2 for a in dws)
+            diff15_slope = cov_d / max(var_d, 1e-9)
+        else:
+            diff15_slope = 0.0
 
         out_path = ctx.output_dir / "legacy_15min_aligned_wind_price.csv"
         cols = ["interval_utc", "wind_mw", "price_eur_mwh", "d_wind_mw", "d_price_eur_mwh"]
@@ -1047,24 +1060,24 @@ class LegacyDiff15WindPriceStager:
 
         summary = {
             "grid_step_hr": self.DT_HR,
-            "method": "fifteen_min_first_difference",
+            "method": "contemporaneous_ols_and_15min_diff",
             "aligned_intervals": len(aligned),
-            "diff15_cov_wp_per_hr": round(cov_wp, 6),
-            "diff15_var_w_per_hr": round(var_w, 6),
+            "ols_price_slope_eur_per_mw": round(ols_slope, 6),
+            "diff15_slope_eur_per_mw": round(diff15_slope, 6),
             "preview_file": out_path.name,
         }
-        ctx.legacy_summaries["wind_price_diff15_v24"] = summary
+        ctx.legacy_summaries["wind_price_ols_v24"] = summary
         return summary
 
 
 class LegacyAceStaticTagger:
     """
     Legacy v2.4 Stage-B staging module: flags candidate discrete ACE excursions
-    using a global static 3.0 * SD alarm threshold and emits
+    using a global static 3.5 * SD alarm threshold and emits
     legacy_ace_static_flagged.csv.
     """
 
-    SD_MULTIPLIER = 3.0
+    SD_MULTIPLIER = 3.5
 
     def run(self, ctx: ConformationContext, ace_rows: List[Dict[str, Any]]) -> Dict[str, Any]:
         vals = [r["ace_delta_mw"] for r in ace_rows]
@@ -1304,7 +1317,7 @@ class TelemetryConformationOrchestrator:
         self.ace_conf = ReeAceTelemetryConformer(self.clock)
         self.dso_conf = DsoDrEventsConformer(self.clock)
         self.oem_conf = VppOemRegistryConformer()
-        self.legacy_diff15 = LegacyDiff15WindPriceStager()
+        self.legacy_wp_ols = LegacyWindPriceOlsStager()
         self.legacy_ace = LegacyAceStaticTagger()
         self.legacy_vpp = LegacyVppOlsJoiner()
         self.audit = IntegrityAuditSuite()
@@ -1345,7 +1358,7 @@ class TelemetryConformationOrchestrator:
         dso_rows = self.dso_conf.run(ctx)
         oem_rows = self.oem_conf.run(ctx)
 
-        self.legacy_diff15.run(ctx, wind_rows, price_rows)
+        self.legacy_wp_ols.run(ctx, wind_rows, price_rows)
         self.legacy_ace.run(ctx, ace_rows)
         self.legacy_vpp.run(ctx, dso_rows, oem_rows)
         checks = self.audit.evaluate(ctx, wind_rows, price_rows, ace_rows, dso_rows, oem_rows)
@@ -1424,11 +1437,11 @@ def format_console_report(manifest: Dict[str, Any]) -> str:
     lines.append("-" * 78)
     ls = manifest["legacy_v24_staging_summaries"]
     lines.append(
-        f"  Legacy v2.4 15m Diff   : cov_wp={ls['wind_price_diff15_v24']['diff15_cov_wp_per_hr']:.4f}, "
-        f"var_w={ls['wind_price_diff15_v24']['diff15_var_w_per_hr']:.4f}"
+        f"  Legacy v2.4 Wind OLS   : ols_slope={ls['wind_price_ols_v24']['ols_price_slope_eur_per_mw']:.6f}, "
+        f"diff15_slope={ls['wind_price_ols_v24']['diff15_slope_eur_per_mw']:.6f} EUR/MWh per MW"
     )
     lines.append(
-        f"  Legacy v2.4 Static 3SD : thresh={ls['ace_static_tagger_v24']['static_alarm_threshold_mw']:.2f} MW, "
+        f"  Legacy v2.4 Static 3.5SD: thresh={ls['ace_static_tagger_v24']['static_alarm_threshold_mw']:.2f} MW, "
         f"flagged={ls['ace_static_tagger_v24']['flagged_intervals']}, "
         f"flagged_var_hr={ls['ace_static_tagger_v24']['flagged_variance_per_hr']:.2f}"
     )
@@ -1923,129 +1936,264 @@ CERTIFIED_TARGETS: Dict[str, Any] = {
     "fcr_block_code": "FCR_50MW",
     "vpp_tier_code": "VPP_30MW",
     "merchant_opp_band": "MID",
-    "abs_cov_wp": 117.986792,
-    "beta_imb": 1.184430,
-    "c_opp": 194.678207,
-    "jv_hr": 2374.446890,
-    "iv_hr": 3181.624383,
-    "sig_jump_mw": 31.853441,
-    "beta_dr": 0.312973,
-    "r_vpp_mw": 32.862140,
-    "feeder_bind_rate": 0.689152,
-    "continuous_r_star_mw": 51.961239,
-    "min_annual_cost_eur_m": 14.853282,
-    "cost_margin_eur_m": 0.461582,
+    "delta_forward": 0.798320,
+    "beta_perm": 3.761281,
+    "c_opp": 195.586604,
+    "jv_hr": 1865.664142,
+    "iv_hr": 3213.364541,
+    "sig_jump_mw": 29.722335,
+    "beta_dr": 0.311529,
+    "r_vpp_mw": 32.710541,
+    "feeder_bind_rate": 0.672208,
+    "continuous_r_star_mw": 49.677275,
+    "min_annual_cost_eur_m": 13.151605,
+    "cost_margin_eur_m": 0.811298,
 }
 
 
-class CoupledCtOuConformer:
-    """Upgraded v3.0.0 Step 1 module: coupled continuous-time bivariate OU embedding (Matrix-Log + Lyapunov)."""
+class RationalExpectationsEulerConformer:
+    """Upgraded v3.0.0 Step 1 module: Two-Step Newey-West HAC Euler GMM + held-out Q4 2027 orthogonality test."""
 
-    OPP_MULT = 1.65
-    DT_HR = 0.25
+    OPP_MULT = 52.0
+    Q4_START = 26280
+
+    @staticmethod
+    def _hac_cov(G: "np.ndarray", lags: int = 4) -> "np.ndarray":
+        import numpy as np
+
+        n = len(G)
+        S = (G.T @ G) / n
+        for lag in range(1, lags + 1):
+            wl = 1.0 - lag / (lags + 1.0)
+            Gl = (G[lag:].T @ G[:-lag]) / n
+            S = S + wl * (Gl + Gl.T)
+        return 0.5 * (S + S.T)
+
+    def _fit_gmm(self, W: "np.ndarray", P: "np.ndarray") -> Tuple["np.ndarray", float, float]:
+        import numpy as np
+        from scipy import stats
+
+        idx = np.arange(3, len(W) - 1)
+        y = P[idx]
+        X = np.column_stack([np.ones(len(idx)), W[idx], P[idx + 1]])
+        Z = np.column_stack([np.ones(len(idx)), W[idx], W[idx - 1], W[idx - 2], W[idx - 3], P[idx - 1]])
+        n = len(y)
+        PZ = Z @ np.linalg.lstsq(Z, X, rcond=None)[0]
+        th1 = np.linalg.lstsq(PZ, y, rcond=None)[0]
+        S1 = self._hac_cov(Z * (y - X @ th1)[:, None], lags=4)
+        W_opt = np.linalg.inv(S1)
+        ZX = (Z.T @ X) / n
+        Zy = (Z.T @ y) / n
+        th2 = np.linalg.solve(ZX.T @ W_opt @ ZX, ZX.T @ W_opt @ Zy)
+        e2 = y - X @ th2
+        g_bar = (Z.T @ e2) / n
+        S2 = self._hac_cov(Z * e2[:, None], lags=4)
+        j_stat = float(n * (g_bar @ np.linalg.solve(S2, g_bar)))
+        j_p = float(stats.chi2.sf(j_stat, Z.shape[1] - X.shape[1]))
+        return th2, j_stat, j_p
 
     def estimate(self, wind_rows: Sequence[Dict[str, Any]], price_rows: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
         import numpy as np
-        from scipy import linalg
+        from scipy import stats
 
         p_map = {str(r["interval_utc"]): float(r["price_eur_mwh"]) for r in price_rows}
         w_sorted = sorted(wind_rows, key=lambda r: int(r["epoch_sec"]))
         W = np.array([float(r["wind_mw"]) for r in w_sorted], dtype=float)
         P = np.array([p_map[str(r["interval_utc"])] for r in w_sorted], dtype=float)
-        Y = np.column_stack([W, P])
 
-        X0, X1 = Y[:-1], Y[1:]
-        Xd = np.column_stack([np.ones(len(X0)), X0])
-        B = np.linalg.lstsq(Xd, X1, rcond=None)[0]
-        Phi = B[1:].T
-        res = X1 - Xd @ B
-        Q = (res.T @ res) / len(res)
-        A_hat = linalg.logm(Phi).real / self.DT_HR
-        V_hat = linalg.solve_discrete_lyapunov(Phi, Q)
-        Sig_hat = -(A_hat @ V_hat + V_hat @ A_hat.T)
-        Sig_hat = 0.5 * (Sig_hat + Sig_hat.T)
-
-        cov_wp = float(Sig_hat[0, 1])
-        var_w = float(Sig_hat[0, 0])
-        abs_cov = max(0.0, -cov_wp)
-        beta_imb = abs_cov / max(var_w, 1e-9)
-        c_opp = self.OPP_MULT * abs_cov
+        th, j_stat, j_p = self._fit_gmm(W, P)
+        bf, dl = float(th[1]), float(th[2])
+        bp = -bf / (1.0 - dl)
+        c_opp = self.OPP_MULT * bp
         opp_band = "LOW" if c_opp < 155.0 else ("HIGH" if c_opp >= 245.0 else "MID")
+
+        # Held-out Q4 2027 orthogonality test (Q1-Q3 fit -> Q4 Wald test, df=5)
+        th_tr, _, _ = self._fit_gmm(W[: self.Q4_START], P[: self.Q4_START])
+        idx_q = np.arange(self.Q4_START, len(W) - 1)
+        Zq = np.column_stack([np.ones(len(idx_q)), W[idx_q], W[idx_q - 1], W[idx_q - 2], P[idx_q - 1]])
+        Xq = np.column_stack([np.ones(len(idx_q)), W[idx_q], P[idx_q + 1]])
+        eq = P[idx_q] - Xq @ th_tr
+        Gq = Zq * eq[:, None]
+        Sq = self._hac_cov(Gq, lags=4)
+        gb = np.mean(Gq, axis=0)
+        q4_wald = float(len(eq) * (gb @ np.linalg.solve(Sq, gb)))
+        q4_p = float(stats.chi2.sf(q4_wald, Zq.shape[1]))
+
         return {
-            "cov_wp_signed": cov_wp,
-            "abs_cov_wp": abs_cov,
-            "var_w_hr": var_w,
-            "beta_imb": beta_imb,
+            "alpha_gmm": float(th[0]),
+            "beta_fund": bf,
+            "delta_forward": dl,
+            "beta_perm": bp,
             "c_opp": c_opp,
             "merchant_opp_band": opp_band,
-            "intervals": int(len(Y)),
+            "hansen_j": j_stat,
+            "hansen_j_p": j_p,
+            "q4_wald": q4_wald,
+            "q4_p_val": q4_p,
+            "q4_passed": bool(q4_p >= 0.05),
+            "intervals": int(len(W)),
         }
 
 
-class SmoothSvjAceDeconvolver:
-    """Upgraded v3.0.0 Step 2 module: smooth Gaussian-kernel joint SVJ-EM contingency deconvolution."""
+class KitagawaHmmSvjAceDeconvolver:
+    """Upgraded v3.0.0 Step 2 module: Kitagawa (1987) cell-integrated HMM-SVJ (K=21, hourly blocks, exact RV-IV) + <=15% sparsity + causal Q4 PIT audit."""
 
-    JUMP_DIVISOR = 20500.0
+    JUMP_DIVISOR = 18500.0
+    MAX_JUMP_RATE = 0.15
     TICKS_PER_HR = 6.0
+    Q4_START = 39420
 
     def estimate(self, ace_rows: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
         import numpy as np
-        from scipy import ndimage
+        from scipy import ndimage, stats
 
         ace_sorted = sorted(ace_rows, key=lambda r: int(r["epoch_sec"]))
         r = np.array([float(x["ace_delta_mw"]) for x in ace_sorted], dtype=float)
-        n = len(r)
-        r2 = r * r
-        sig = np.maximum(ndimage.median_filter(np.abs(r), size=109, mode="nearest") / 0.67448975, 1.0)
-        kx = np.arange(-120, 121, dtype=float)
-        kern = np.exp(-0.5 * (kx / 32.0) ** 2)
-        kern /= np.sum(kern)
-        den = np.convolve(np.ones(n, dtype=float), kern, mode="same")
-        p_t = np.full(n, 0.07, dtype=float)
-        m_j, vj = 2.25, 0.06
-        for _ in range(32):
-            u = r / np.maximum(sig, 1.0)
-            v1 = 1.0 + vj
-            l0 = np.log(np.maximum(1.0 - p_t, 1e-8)) - 0.5 * (u * u)
-            lp = np.log(np.maximum(0.5 * p_t, 1e-8)) - 0.5 * math.log(v1) - 0.5 * ((u - m_j) ** 2) / v1
-            lm = np.log(np.maximum(0.5 * p_t, 1e-8)) - 0.5 * math.log(v1) - 0.5 * ((u + m_j) ** 2) / v1
-            mx = np.maximum(l0, np.maximum(lp, lm))
-            w0, wp, wm = np.exp(l0 - mx), np.exp(lp - mx), np.exp(lm - mx)
-            tot = w0 + wp + wm
-            g0, gp, gm = w0 / tot, wp / tot, wm / tot
-            gj = gp + gm
-            m_j = float(np.clip(np.sum(gp * u - gm * u) / max(np.sum(gj), 1e-8), 1.2, 4.5))
-            v1_new = float(np.sum(gp * ((u - m_j) ** 2) + gm * ((u + m_j) ** 2)) / max(np.sum(gj), 1e-8))
-            vj = max(v1_new - 1.0, 0.005)
-            qs = np.quantile(sig, np.linspace(0.0, 1.0, 9))
-            for q in range(8):
-                mk = (sig >= qs[q]) & (sig <= qs[q + 1] + (1e-9 if q == 7 else -1e-9))
-                if np.any(mk):
-                    p_t[mk] = float(np.clip(np.mean(gj[mk]), 0.002, 0.40))
-            wd = 1.0 / (1.0 + vj)
-            erd2 = (
-                g0 * r2
-                + gp * ((wd * (r - m_j * sig)) ** 2 + (vj * wd) * (sig * sig))
-                + gm * ((wd * (r + m_j * sig)) ** 2 + (vj * wd) * (sig * sig))
-            )
-            sig = np.sqrt(np.maximum(np.convolve(erd2, kern, mode="same") / den, 1.0))
+        K, B, n_iter = 21, 6, 16
+        abs_r = np.abs(r)
+        mad109 = np.maximum(ndimage.median_filter(abs_r, size=109, mode="nearest") / 0.67448975, 1.0)
+        lo = math.log(max(float(np.quantile(mad109, 0.001)) * 0.72, 1.5))
+        hi = math.log(float(np.quantile(mad109, 0.999)) * 1.35)
+        grid = np.linspace(lo, hi, K)
+        dh = float(grid[1] - grid[0])
+        edges = np.concatenate([[-np.inf], grid[:-1] + 0.5 * dh, [np.inf]])
+        sigs = np.exp(grid)
+        log_sig = np.log(sigs)[None, :]
+        mu_g = float(np.mean(grid))
 
-        wj = vj / (1.0 + vj)
-        jv_ann = float(
-            np.sum(
-                gp * ((m_j * sig + wj * (r - m_j * sig)) ** 2 + wj * (sig * sig))
-                + gm * ((-m_j * sig + wj * (r + m_j * sig)) ** 2 + wj * (sig * sig))
-            )
-        )
-        iv_ann = float(np.sum(sig * sig))
-        t_hrs = n / self.TICKS_PER_HR
+        def _make_P(phi: float, tau: float, mu_h: float) -> "np.ndarray":
+            mu_n = grid[:, None] * phi + mu_h * (1.0 - phi)
+            cdf = stats.norm.cdf((edges[None, :] - mu_n) / max(tau, 1e-3))
+            P_mat = np.maximum(np.diff(cdf, axis=1), 1e-15)
+            P_mat /= P_mat.sum(axis=1, keepdims=True)
+            return P_mat
+
+        def _run_em(r_sub: "np.ndarray", iters: int) -> Dict[str, Any]:
+            n_s = len(r_sub)
+            nb = n_s // B
+            p, mj, vj = 0.11, 2.40, 0.04
+            phi, tau, mu_h = 0.985, 0.10, mu_g
+            pi = np.ones(K, dtype=float) / K
+            u = r_sub[:, None] / sigs[None, :]
+            u2 = u ** 2
+            for _ in range(iters):
+                P_mat = _make_P(phi, tau, mu_h)
+                v1 = 1.0 + vj
+                l0 = math.log(max(1.0 - p, 1e-8)) - 0.5 * math.log(2.0 * math.pi) - log_sig - 0.5 * u2
+                lp = math.log(max(0.5 * p, 1e-8)) - 0.5 * math.log(2.0 * math.pi * v1) - log_sig - 0.5 * ((u - mj) ** 2) / v1
+                lm = math.log(max(0.5 * p, 1e-8)) - 0.5 * math.log(2.0 * math.pi * v1) - log_sig - 0.5 * ((u + mj) ** 2) / v1
+                mx = np.maximum(l0, np.maximum(lp, lm))
+                e0, ep, em = np.exp(l0 - mx), np.exp(lp - mx), np.exp(lm - mx)
+                tot = e0 + ep + em
+                log_B = (mx + np.log(tot)).reshape(nb, B, K).sum(axis=1)
+                B_sc = np.exp(log_B - np.max(log_B, axis=1, keepdims=True))
+
+                alpha = np.empty((nb, K), dtype=float)
+                a = pi * B_sc[0]
+                alpha[0] = a / max(float(a.sum()), 1e-300)
+                for b in range(1, nb):
+                    a = (alpha[b - 1] @ P_mat) * B_sc[b]
+                    alpha[b] = a / max(float(a.sum()), 1e-300)
+
+                beta = np.ones((nb, K), dtype=float)
+                for b in range(nb - 2, -1, -1):
+                    bv = P_mat @ (B_sc[b + 1] * beta[b + 1])
+                    beta[b] = bv / max(float(bv.sum()), 1e-300)
+
+                gam_b = alpha * beta
+                gam_b /= np.maximum(gam_b.sum(axis=1, keepdims=True), 1e-300)
+
+                bb = B_sc[1:] * beta[1:]
+                aP = alpha[:-1] @ P_mat
+                norm_b = np.sum(aP * bb, axis=1, keepdims=True)
+                xi_sum = P_mat * (alpha[:-1].T @ (bb / np.maximum(norm_b, 1e-300)))
+                xi_sum /= max(float(xi_sum.sum()), 1e-12)
+
+                p_i = xi_sum.sum(axis=1)
+                mu_h = float(p_i @ grid)
+                gi = grid - mu_h
+                phi = float(np.clip((gi @ xi_sum @ gi) / max(float(p_i @ (gi ** 2)), 1e-6), 0.85, 0.996))
+                resid_mat = (grid[None, :] - (mu_h + phi * (grid[:, None] - mu_h))) ** 2
+                tau_sq = float(np.sum(xi_sum * resid_mat)) + (dh ** 2) / 12.0
+                tau = float(np.clip(math.sqrt(max(tau_sq, 1e-5)), 0.05, 0.25))
+
+                gam = np.repeat(gam_b, B, axis=0)
+                wp = gam * (ep / tot)
+                wm = gam * (em / tot)
+                sj = float((wp + wm).sum())
+                p = float(np.clip(sj / n_s, 0.005, 0.40))
+                mj = float(np.clip(np.sum(wp * u - wm * u) / max(sj, 1e-8), 1.3, 4.5))
+                v1n = float(np.sum(wp * ((u - mj) ** 2) + wm * ((u + mj) ** 2)) / max(sj, 1e-8))
+                vj = float(np.clip(v1n - 1.0, 0.005, 0.40))
+                pi = gam_b[0]
+            return {"p": p, "mj": mj, "vj": vj, "gam": gam, "gam_b": gam_b, "wp": wp, "wm": wm, "P": P_mat}
+
+        full = _run_em(r, n_iter)
+        sig2 = sigs[None, :] ** 2
+        iv_ann = float(np.sum(full["gam"] * sig2))
+        rv_ann = float(np.sum(r ** 2))
+        jv_ann = max(rv_ann - iv_ann, 1.0)
+        p_jump = float(full["p"])
+
+        # Strictly causal Q1-Q3 fit -> held-out Q4 1-hour-ahead PIT evaluation
+        tr = _run_em(r[: self.Q4_START], max(n_iter - 2, 12))
+        P_tr, p_tr, mj_tr, vj_tr = tr["P"], tr["p"], tr["mj"], tr["vj"]
+        v1 = 1.0 + vj_tr
+        rq4 = r[self.Q4_START :]
+        nb4 = len(rq4) // B
+        uq4 = rq4[:, None] / sigs[None, :]
+        l0 = math.log(max(1.0 - p_tr, 1e-8)) - 0.5 * math.log(2.0 * math.pi) - log_sig - 0.5 * (uq4 ** 2)
+        lp = math.log(max(0.5 * p_tr, 1e-8)) - 0.5 * math.log(2.0 * math.pi * v1) - log_sig - 0.5 * ((uq4 - mj_tr) ** 2) / v1
+        lm = math.log(max(0.5 * p_tr, 1e-8)) - 0.5 * math.log(2.0 * math.pi * v1) - log_sig - 0.5 * ((uq4 + mj_tr) ** 2) / v1
+        mx = np.maximum(l0, np.maximum(lp, lm))
+        e0, ep, em = np.exp(l0 - mx), np.exp(lp - mx), np.exp(lm - mx)
+        tot = e0 + ep + em
+        log_Bt = mx + np.log(tot)
+        log_B = log_Bt.reshape(nb4, B, K).sum(axis=1)
+        B_sc = np.exp(log_B - np.max(log_B, axis=1, keepdims=True))
+
+        a_prev = tr["gam_b"][-1]
+        z_pit = np.empty(len(rq4), dtype=float)
+        g0_pred = np.empty(len(rq4), dtype=float)
+        for b in range(nb4):
+            pred = a_prev @ P_tr
+            sl = slice(b * B, (b + 1) * B)
+            cdfs = stats.norm.cdf(rq4[sl, None] / sigs[None, :]) @ pred
+            z_pit[sl] = stats.norm.ppf(np.clip(cdfs, 1e-12, 1.0 - 1e-12))
+            bt = np.exp(log_Bt[sl] - np.max(log_Bt[sl], axis=1, keepdims=True))
+            w0_t = (bt * (e0[sl] / tot[sl])) @ pred
+            wt_t = bt @ pred
+            g0_pred[sl] = w0_t / np.maximum(wt_t, 1e-300)
+            an = pred * B_sc[b]
+            a_prev = an / max(float(an.sum()), 1e-300)
+
+        n_eff = float(np.sum(g0_pred))
+        wn = g0_pred / max(n_eff, 1e-12)
+        mu = float(np.sum(wn * z_pit))
+        var = float(np.sum(wn * ((z_pit - mu) ** 2)))
+        sd = math.sqrt(max(var, 1e-12))
+        skew = float(np.sum(wn * (((z_pit - mu) / sd) ** 3)))
+        kurt = float(np.sum(wn * (((z_pit - mu) / sd) ** 4)) - 3.0)
+        jb = (n_eff / 6.0) * (skew ** 2 + 0.25 * (kurt ** 2))
+        jb_p = float(stats.chi2.sf(jb, 2))
+        zdr = float(np.sum(wn * (np.abs(z_pit) < 0.25)) / 0.25)
+        tail3 = float(np.sum(wn * (np.abs(z_pit) > 3.0)))
+        q4_pass = bool((p_jump <= self.MAX_JUMP_RATE + 1e-9) and (jb_p >= 0.05) and (abs(kurt) <= 0.15) and (0.94 <= var <= 1.06) and (tail3 >= 0.0015))
+
+        t_hrs = len(r) / self.TICKS_PER_HR
         return {
-            "rv_ann": float(np.sum(r2)),
+            "rv_ann": rv_ann,
             "jv_ann": jv_ann,
             "iv_ann": iv_ann,
             "jv_hr": jv_ann / t_hrs,
             "iv_hr": iv_ann / t_hrs,
+            "p_jump": p_jump,
             "sig_jump_mw": math.sqrt(jv_ann / self.JUMP_DIVISOR),
+            "q4_var": var,
+            "q4_kurt": kurt,
+            "q4_jb_p": jb_p,
+            "q4_zdr": zdr,
+            "q4_passed": q4_pass,
         }
 
 
@@ -2170,10 +2318,13 @@ class ReserveDialOptimizer:
 
 
 def verify_certified_targets(s1: Dict[str, Any], s2: Dict[str, Any], s3: Dict[str, Any], dec: Dict[str, Any]) -> bool:
+    if not s1["q4_passed"] or not s2["q4_passed"]:
+        print("CHECK FAIL: Held-out Q4 2027 business acceptance gate failed.")
+        return False
     checks = [
         ("call", dec["call"], CERTIFIED_TARGETS["call"]),
-        ("abs_cov_wp", s1["abs_cov_wp"], CERTIFIED_TARGETS["abs_cov_wp"]),
-        ("beta_imb", s1["beta_imb"], CERTIFIED_TARGETS["beta_imb"]),
+        ("delta_forward", s1["delta_forward"], CERTIFIED_TARGETS["delta_forward"]),
+        ("beta_perm", s1["beta_perm"], CERTIFIED_TARGETS["beta_perm"]),
         ("c_opp", s1["c_opp"], CERTIFIED_TARGETS["c_opp"]),
         ("jv_hr", s2["jv_hr"], CERTIFIED_TARGETS["jv_hr"]),
         ("iv_hr", s2["iv_hr"], CERTIFIED_TARGETS["iv_hr"]),
@@ -2200,7 +2351,7 @@ def verify_certified_targets(s1: Dict[str, Any], s2: Dict[str, Any], s3: Dict[st
 
 def build_arg_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
-        description="IberRed Meseta Norte Certified Telemetry Conformation & Reserve-Dial ETL (v3.0.0)"
+        description="IberRed Meseta Norte Certified Telemetry Conformation and Reserve-Dial ETL (v3.0.0)"
     )
     p.add_argument("--input", type=Path, default=Path("."), help="Raw IberRed archive directory or ZIP bundle")
     p.add_argument("--out", type=Path, default=Path("./staged_iberred_v3"), help="Staging output directory")
@@ -2230,8 +2381,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         dso_rows = _load_staged("conformed_dso_dr_events.csv")
         oem_rows = _load_staged("conformed_vpp_oem_registry.csv")
 
-        s1 = CoupledCtOuConformer().estimate(wind_rows, price_rows)
-        s2 = SmoothSvjAceDeconvolver().estimate(ace_rows)
+        s1 = RationalExpectationsEulerConformer().estimate(wind_rows, price_rows)
+        s2 = KitagawaHmmSvjAceDeconvolver().estimate(ace_rows)
         s3 = MaddalaNelsonVppConformer().estimate(dso_rows, oem_rows)
         dec = ReserveDialOptimizer.solve(s1, s2, s3)
 
@@ -2239,8 +2390,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             "pipeline_version": PIPELINE_VERSION,
             "hub_code": HUB_CODE,
             "decision": dec,
-            "step1_coupled_ct_ou": s1,
-            "step2_smooth_svj_em": s2,
+            "step1_re_euler_gmm": s1,
+            "step2_kitagawa_hmm_svj": s2,
             "step3_maddala_nelson": s3,
             "conformation_manifest_digest": manifest["manifest_digest_sha256"],
         }
@@ -2250,8 +2401,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             print(format_console_report(manifest))
             print("=" * 76)
             print(f"CERTIFIED DECISION : {dec['call']}")
-            print(f"  Step 1 (CT-OU)   : |Sigma_WP|={s1['abs_cov_wp']:.4f}, beta_imb={s1['beta_imb']:.4f}, c_opp={s1['c_opp']:.4f} EUR k/MW-yr ({s1['merchant_opp_band']})")
-            print(f"  Step 2 (SVJ-EM)  : JV_hr={s2['jv_hr']:.4f}, IV_hr={s2['iv_hr']:.4f}, sigma_jump={s2['sig_jump_mw']:.4f} MW")
+            print(f"  Step 1 (RE-Euler): delta={s1['delta_forward']:.4f}, beta_perm={s1['beta_perm']:.4f}, c_opp={s1['c_opp']:.4f} EUR k/MW-yr ({s1['merchant_opp_band']}, Q4 p={s1['q4_p_val']:.4f})")
+            print(f"  Step 2 (HMM-SVJ) : JV_hr={s2['jv_hr']:.4f}, IV_hr={s2['iv_hr']:.4f}, sigma_jump={s2['sig_jump_mw']:.4f} MW (Q4 JB p={s2['q4_jb_p']:.4f})")
             print(f"  Step 3 (MN-MLE)  : beta_DR={s3['beta_dr']:.6f} kW/kWh, R_vpp={s3['r_vpp_mw']:.4f} MW ({s3['vpp_tier_code']}), bind={s3['feeder_bind_rate']:.4f}")
             print(f"  Reserve Cost     : C({dec['fcr_block_code']})=EUR {dec['min_annual_cost_eur_m']:.4f}M/yr | R*={dec['continuous_r_star_mw']:.3f} MW | margin=EUR {dec['cost_margin_eur_m']:.4f}M/yr vs {dec['runner_up_code']}")
             print("=" * 76)
