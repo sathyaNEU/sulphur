@@ -1,12 +1,12 @@
 {
  "task": "task4",
- "status": "DRAWN",
+ "status": "READY",
  "domain": "general-statistics-data-science",
  "subdomain": "scaling-laws",
  "client_domain": "general-statistics-data-science",
  "objective": "forecasting",
- "stage": 2,
- "stage_name": "design",
+ "stage": 5,
+ "stage_name": "ready",
  "updated": "2026-12-16",
  "doctrine": "throughout",
  "architecture": 17,
@@ -14,29 +14,46 @@
  "call": "Authorize Deployment Blueprint BP-1 (Atlas-Spine, CHF 8.4M) for the January 2027 KRONOS-7 rollout (Gate_Scale AUTHORIZED at R^2_pop=0.786; Gate_Load Elastic-Cluster at M_5q=41.05; Gate_Fabric Cross-Tranche Spine at ratio 4.34)",
  "chain": "R1 conformed 400x460 labeled + 12,000x460 unlabeled feature CSVs, 9,000-account 5-quarter count panel CSV, and 3,200-node core TSV + 300-node onboarding SQLite; R2 unlabeled-whitened R^2_pop (0.786) and sigma_irred (6.05); R3 Chamberlain/Wooldridge multiplicative GMM gamma (0.599) and M_5q (41.05); R4 Bethe-Hessian DC-SBM E_within (63.0) and E_between (273.1, ratio 4.34); R5 internal structural verification; R6 Blueprint BP-1 (Atlas-Spine, CHF 8.4M)",
  "stump": "Level 5 (three all-hard 25/25/25 steps): rigorous standard route (raw-X GCTA/REML + Conditional FE Poisson + Louvain modularity) authorizes BP-6 (CHF 4.6M) and earns 10/100; all 6 rival routes earn 10/100; any two hard steps lost earn 35/100; every coded one-fact shortcut earns 0% of its step",
- "zip_md5": "",
- "zip_sha256_16": "",
- "golden_zip_md5": "",
- "golden_zip_sha256_16": "",
+ "zip_md5": "a652416782238840a4409746d6d25b22",
+ "zip_sha256_16": "d9bc2d5b77c3aefa",
+ "golden_zip_md5": "79db5d2513743070ae3e154e235167c3",
+ "golden_zip_sha256_16": "8b388029032749ad",
  "precut": {
   "exit": 0,
-  "date": "2026-12-15",
-  "checks": "precut.py 118/118 PASS (0 FAIL, 0 WARN); gates.py task4: 13/13 PASS (0 FAIL, 1 routine leak REVIEW); checks.py 57/57 PASS; verify.py PASS (zero drift); audit_containers.py 0 FAIL 0 WARN; byte-identical rebuild PASS; core.py CORE PASS level 5 (37/37 PASS); template_check.py PASS; voice-check.py 28/28 PASS (0 WARN)"
+  "date": "2026-12-16",
+  "checks": "precut.py PASS (0 FAIL, 0 WARN); gates.py task4 --full: 16/16 PASS (0 FAIL); checks.py 59/59 PASS; verify.py PASS (zero drift, max diff 0.000033); figures_check.py 229/229 PASS (0 absent); audit_containers.py 0 FAIL 0 WARN; byte-identical rebuild PASS; core.py CORE PASS level 5 (37/37 PASS); template_check.py PASS; voice-check.py 30/30 PASS (0 WARN)"
  },
  "leak": {
-  "date": "",
-  "mechanical": "",
-  "reader": "",
-  "report": ""
+  "date": "2026-12-16",
+  "mechanical": "REVIEW (0 LEAK, 7 routine REVIEW items all answered in DESIGN_NOTE.md)",
+  "reader": "CLEAN (Pass 2 isolated leak-reader: zero answer leaks, zero method leaks, all REVIEW items harmless)",
+  "report": "task4/leak_check_report.md"
  },
  "duplicate_check": {
   "skeleton": "PASS (0 BLOCK, 0 WARN, severity none)",
-  "guard": "PASS (0 BLOCK, 0 WARN)",
-  "heart": "PASS (0 BLOCK, 0 WARN)",
-  "surface": "PASS (0 BLOCK, 0 WARN)",
-  "template_check": "PASS (0 BLOCK, 0 WARN, combo=multigate_banded_rule_profile, form=monitoring_rule_with_alerts)"
+  "guard": "PASS (0 BLOCK, 0 WARN, max driver sim 0.06)",
+  "heart": "PASS (0 BLOCK, 1 non-blocking question_form WARN)",
+  "surface": "PASS (0 BLOCK, 0/8 house-template tells)",
+  "template_check": "PASS (0 BLOCK, 0 WARN, combo=constrained_allocation_or_schedule, form=pick_one_of_few_options, nearest 2/6)"
  },
- "judge": {},
+ "judge": {
+  "date": "2026-12-16",
+  "mode": "determinism",
+  "pass": 2,
+  "verdict": "DETERMINISTIC",
+  "disposition": "APPROVE",
+  "correctness": "pass",
+  "figures_checked": 42,
+  "mismatches": 0,
+  "unpinned_forks": 0,
+  "giveaways": "none",
+  "report": "task4/determinism_check_report_pass2.md",
+  "manifest_md5": {
+   "prompt.txt": "6b99c4eb565809a17967188c1b309d94",
+   "target.zip": "a652416782238840a4409746d6d25b22",
+   "submission.md": "a48fbf8e6c0a07927d0e735a1fb092fc"
+  }
+ },
  "paper_pair": 10.0,
  "effort": {
   "quick": 10.0,
@@ -113,12 +130,12 @@
   }
  ],
  "resume": "",
- "approved": "",
+ "approved": "2026-12-16",
  "delivered": "",
  "portal": {
-  "status": "DRAWN",
+  "status": "READY",
   "date": "2026-12-16",
-  "note": "Architecture 17 drawn and proved at CORE PASS level 5 (37/37 PASS); Stage 3 build next"
+  "note": "Architecture 17 READY for upload: BP-1 (Atlas-Spine, CHF 8.4M); Pass 2 leak-reader CLEAN, Pass 2 determinism-judge DETERMINISTIC APPROVE (42/42 figures, 0 mismatches, 0 unpinned forks); all 16 mechanical gates 0 FAIL"
  },
  "portal_id": "",
  "portal_status": "",
@@ -259,6 +276,10 @@
   {
    "date": "2026-12-16",
    "event": "Architecture 16 platform Run 1 (1h 48m, 217 resources) triaged at 100/100 (REDESIGN): cracked Step 1 via polyagamma Hierarchical Bayes Gibbs + Laplace (R239), Step 2 via 2-component Poisson-rate mixture EM (R240), and Step 3 via Ledford-Tawn Hill after MRS-2027 \u00a73.3 telegraphed the power-law formula (R241). Archived to runs/arch16/ and re-rooted task4 to Architecture 17 (Rheinbogen Analytics AG, Basel, CHF - KRONOS-7 / PEP-2027): unlabeled-whitened p>n EigenPrism/REML + T=4 multiplicative dynamic count panel Wooldridge GMM + sparse heavy-tailed mixed-sign Bethe-Hessian DC-SBM EM -> CORE PASS level 5 (37/37 PASS)."
+  },
+  {
+   "date": "2026-12-16",
+   "event": "Stage 3 BUILD, Stage 4 CHECK (Pass 1 + Pass 2), and Stage 5 READY completed for Architecture 17 (Rheinbogen Analytics AG, Basel, CHF - KRONOS-7 / PEP-2027): built 12-file target pack across 6 formats, 8-slide 16:9 golden deck (rheinbogen_2027_blueprint_decision.pptx), 6-tab live-formula golden workbook (rheinbogen_2027_statistical_audit.xlsx), submission.md, metadata.json, checks.py (59/59 PASS), and independent verify.py (PASS zero drift). Pass 1 audits returned leak-reader CLEAN (0 leaks, 3 chronology/realism polish items) and determinism-judge DETERMINISTIC FIX_NOW (0 call-flipping forks; relabel LOOCV/GCV Ridge, state exact 11-moment GMM instrument vector, widen Step 1-3 bands to include Dicker Eq. 3, Haseman-Elston, Wishart QP EigenPrism, raw-lag Wooldridge, 9m BGW, 2027 volume-scaled DC-SBM, and Karrer-Newman greedy, clarify unnormalized Adjacency and 60-iter EM). All repaired cleanly in one generator pass. Pass 2 isolated leak-reader returned CLEAN (0 answer/method leaks, all 7 mechanical REVIEW items harmless); Pass 2 determinism-judge returned DETERMINISTIC APPROVE (42/42 figures checked, 0 mismatches, 0 unpinned forks, 0 giveaways, Gates A-E all PASS). Final gates.py task4 --full 16/16 PASS (0 FAIL), figures_check 229/229 PASS, audit_containers 0 FAIL 0 WARN, byte-identical rebuild PASS; status READY on target.zip d9bc2d5b77c3aefa and golden.zip 8b388029032749ad."
   }
  ],
  "runs": {
