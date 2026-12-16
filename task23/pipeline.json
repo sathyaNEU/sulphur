@@ -1,12 +1,12 @@
 {
  "task": "task23",
- "status": "READY",
+ "status": "RUNS",
  "domain": "physical-environmental-sciences",
  "subdomain": "pollution-source-attribution",
  "objective": "comparative-explanation",
- "stage": 5,
- "stage_name": "ready",
- "updated": "2026-12-15",
+ "stage": 6,
+ "stage_name": "runs",
+ "updated": "2026-12-16",
  "doctrine": "throughout",
  "v4_hardened": true,
  "call": "Gorse-South Bioreactor",
@@ -67,17 +67,61 @@
   "largest_hint_rescues": "1 of 4"
  },
  "runs": {
+  "single_response": true,
+  "files": [
+   "runs/run1.md"
+  ],
   "run1": null,
   "run2": null,
   "average": null,
-  "counterfactual_average": null,
+  "counterfactual_average": 18.3,
   "first_wrong_step": {
-   "run1": "",
+   "run1": "Independent step 1 (R1): dismissed_own_evidence / unfinished_or_dismissed (filed null-eigenvector diagonal scaling w_j = c_j x_j instead of MVES, dismissing its own Sheet 06 MVES sensitivity)",
    "run2": ""
   },
-  "triage": "",
-  "recorded": "",
-  "history": []
+  "triage": "SUBMIT",
+  "recorded": "2026-12-16",
+  "history": [
+   {
+    "date": "2026-12-16",
+    "architecture": 2,
+    "single_response": true,
+    "files": [
+     "runs/run1.md"
+    ],
+    "portal_score": "owed",
+    "in_house_v6_score": 18.3,
+    "counterfactual": 18.3,
+    "committed_call": "Kestrel-North Interceptor (OFF_CALL; golden Gorse-South Bioreactor ranked #4)",
+    "hard_steps_missed": "3 of 3 (R1 dismissed_own_evidence, R2 method_shortcut/self_confirming_check, R3 first_story)",
+    "route": "SUBMIT",
+    "note": "Run 1 nailed all Layer-1 hygiene and missed all 3 independent hard steps for deep analytical reasons; holistic audit v6 passed 5/5 (Run 1 = 0.18, even counterfactual waiving rejected Sheet 06 MVES = 0.43 < 0.50)."
+   }
+  ]
+ },
+ "holistic": {
+  "date": "2026-12-16",
+  "mode": "holistic",
+  "single_response": true,
+  "verdict": "passed",
+  "score": 5,
+  "correctness": "passed",
+  "determinism": "pinned",
+  "run1_score": 0.18,
+  "mean_score": 0.18,
+  "steps": "3 independent steps (3 hard), labels present, heaviest step share 25%, largest item 15%",
+  "failed_checks": [],
+  "must_fix": [
+   "non-blocking: add Run 1's null-eigenvector diagonal scaling (w_j = c_j x_j) and zero-intercept OLS karst routing with refutations to Alternative Answers / Paths"
+  ],
+  "routes": "SUBMIT",
+  "report": "runs/holistic_check_v6.md",
+  "md5": {
+   "prompt.txt": "b5df61fbd3098bdac718e30cd60dbed6",
+   "target.zip": "e7df1037743bc2e3a73f2b9d210e5f80",
+   "submission.md": "564e9e21b1cbb883139ca651461cb4aa",
+   "runs/run1.md": "d67d8eff1201b59a77ce280f4cd60ca7"
+  }
  },
  "returned": [
   {
