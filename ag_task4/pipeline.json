@@ -1,31 +1,18 @@
 {
   "task": "ag_task4",
-  "architecture": "v2",
-  "status": "READY",
-  "stage": "READY",
-  "domain": "urban-regional-science",
-  "subdomain": "municipal-service-demand-resource-allocation",
-  "objective": "opportunity-sizing-decision",
-  "world": "Moreton Bay Metropolitan Transport and Infrastructure Commission (Brisbane / SEQ, Australia, AUD)",
-  "core_level": 5,
-  "deliverables": [
-    "mbmtic_2027_capital_slate_model.xlsx",
-    "mbmtic_2027_capital_slate_deck.pptx"
-  ],
-  "drawn_at": "2026-12-11T01:10:00Z",
-  "ready_at": "2026-12-11T02:01:00Z",
-  "md5": {
-    "prompt.txt": "29f2498bdc449a8f657963cedb5b289e",
-    "target.zip": "8dd044f59d7658f45830762557d3ee46",
-    "submission.md": "df1610d119c235042b9c51c06f7df0de"
-  },
+  "domain": "urban-regional-science (Urban & Regional Science — accessibility-agglomeration-location-analysis)",
+  "analysis_type": "opportunity-sizing-decision (Opportunity Sizing & Decision Support)",
+  "architecture": 3,
+  "status": "DESIGN",
+  "stage": 2,
+  "updated": "2026-12-16",
   "gates": {
-    "corelib": "CORE PASS level 5",
-    "audit_core": "AUDIT PASS (0/3136 flips, 12/12 ae23e84)",
-    "voice_check": "PASS (29/29, 0 FAIL, 0 WARN)",
-    "fingerprint": "PASS (0 BLOCK)",
-    "gates_full": "PASS (15 gates, 0 FAIL, audit_containers 0 FAIL 0 WARN, figures 307/307, byte-identical rebuild)",
-    "leak_reader": "CLEAR (7612850b0c209343dd2d69ced6ae4029; all 6 REVIEW items harmless)",
-    "determinism_judge": "DETERMINISTIC (557916ef1fd5ac5afd50d66565588151; 0/3072 simultaneous Cartesian flips; 5 answer-block FIX_NOW band/prose items closed with prompt.txt & target.zip unchanged)"
-  }
+    "core": "CORE PASS level 5 (ag_task4, 2026-12-16)",
+    "card": "PASS (guard.py + skeleton.py, 0 BLOCK 0 WARN, 2026-12-16)",
+    "voice": "PASS (31/31 PASS, 0 WARN, 2026-12-16)",
+    "precut": "PASS ag_task4: 118 checks, 0 FAIL, 2 WARN (exit 0, 2026-12-16)",
+    "template_check": "PASS template_check (ag_task4 v3, 0 BLOCK 0 WARN, max 2/6 structural match, exit 0, 2026-12-16)"
+  },
+  "resume": "/build ag_task4 from 3",
+  "notes": "Architecture v3 fresh Urban & Regional Science redesign (Rijn-Schie Metropolitan Spatial Planning Authority, Netherlands, EUR) on three newly registered open spatial-equilibrium lessons: non_iia_random_coefficient_commuting_sorting, alonso_bid_rent_upper_envelope_selection, leontief_covariance_cross_hauling_inversion."
 }
