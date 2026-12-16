@@ -138,7 +138,7 @@
   },
   "shell": {
     "question form": "which",
-    "second-sentence opener": "for",
+    "second-sentence opener": "capital",
     "deliverable set": "csv+pptx+xlsx"
   },
   "lineage": [

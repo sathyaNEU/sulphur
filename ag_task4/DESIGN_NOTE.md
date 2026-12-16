@@ -184,7 +184,7 @@ Breadth: 10 usable files across 6 distinct formats (`.pdf`, `.sqlite`, `.csv`, `
 ## Template check
 
 Chain signature: `assembly-reconciliation -> modeling -> missingness-measurement -> decomposition-attribution -> validation -> synthesis`
-Question form: `which` (with `second-sentence opener: for`, `deliverable set: csv+pptx+xlsx`, `answer_shape: timeline`, `combination_structure: multi_period_trajectory_or_timing`, `decision_form: pick_one_of_few_options`)
+Question form: `which` (with `second-sentence opener: capital`, `deliverable set: csv+pptx+xlsx`, `answer_shape: timeline`, `combination_structure: multi_period_trajectory_or_timing`, `decision_form: pick_one_of_few_options`)
 Nearest build: `ag_task4 v2` (retired prior architecture in this slot, driver similarity 0.03; zero shared lessons, zero shared combination structure, zero shared decision form, zero shared geography/currency) and `task13 arch 4` (spent, skeleton severity `none`, zero shared lessons or moves).
 
 ## Stump screen
@@ -310,11 +310,11 @@ Any human voice rewrite of `prompt.txt` must preserve: (1) the single leading de
 
 - **Status:** `READY` (`2026-12-16`, architecture `v3`, depth level `5`, call **Plan P2-Standard**, band profile `(1, 1, 1)`).
 - **Artifact MD5s:**
-  - `ag_task4/prompt.txt`: `a089b3dd52e4ed359b2ad97544730df0`
+  - `ag_task4/prompt.txt`: `aeb0b9b6ed632103c212ddfa9f961856`
   - `ag_task4/target.zip`: `2f07891022f2ee9f8b9108ff19029388`
   - `ag_task4/golden.zip`: `b2a0d68ef4a665473b99ca3d5233d3bf`
   - `ag_task4/submission.md`: `556876707ed05fa14004b065a1adb132`
-- **Stage 3 & Stage 5 mechanical gates:** `make.py` PASS (`checks.py` 91/91 assertions, `verify.py` independent zero-shared-code PASS); `gates.py ag_task4` PASS (`0 FAIL`, `1 WARN` harmless `leak` REVIEW only); `audit_containers.py ag_task4` PASS (`0 FAIL`, `0 WARN`); `figures_check.py` PASS (`189/189`); `effort.py` PASS (pair estimate `10/100`, largest single hint rescues 1 of 6); `voice-check.py` PASS (`31/31`, `0 WARN`, 597 chars); `template_check.py` PASS (`0 BLOCK`, `0 WARN`); `guard.py check/heart/surface` PASS (`0 BLOCK`, `0 WARN`, frame `0/6`); byte-identical double rebuild PASS.
+- **Stage 3 & Stage 5 mechanical gates:** `make.py` PASS (`checks.py` 91/91 assertions, `verify.py` independent zero-shared-code PASS); `gates.py ag_task4` PASS (`0 FAIL`, `1 WARN` harmless `leak` REVIEW only); `audit_containers.py ag_task4` PASS (`0 FAIL`, `0 WARN`); `figures_check.py` PASS (`189/189`); `effort.py` PASS (pair estimate `10/100`, largest single hint rescues 1 of 6); `voice-check.py` PASS (`31/31`, `0 WARN`, 473 chars, longest sentence 21 words); `template_check.py` PASS (`0 BLOCK`, `0 WARN`); `guard.py check/heart/surface` PASS (`0 BLOCK`, `0 WARN`, frame `0/6`); byte-identical double rebuild PASS.
 - **Stage 4 isolated audits:**
   - `determinism-judge` Pass 1 (`ag_task4/determinism_check_report.md`): flagged post-outcome `parcel_area_reported` collider in `sim.py` plus two minor wording cleanups; repaired cleanly in one generator pass with zero golden-figure drift.
   - `determinism-judge` Pass 2 (`ag_task4/determinism_check_report_pass2.md`): **`DETERMINISTIC` / `APPROVE`** (`58` figures checked, `0` mismatches, `34` forks all pinned, `unpinned_forks: none`, `giveaways: none`, Gates A-E PASS, Rule 8 PASS, `Fix: none`).
