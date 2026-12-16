@@ -41,7 +41,7 @@
   "layer2_pattern": "own:warped-fpca-em-plus-killed-ou-feynman-kac-plus-nmp-buffer-deconv",
   "layer1": [
     "99,754-row pipeline execution profile CSV containing aborted mid-cycle runs and superseded run revisions resolved by latest run_revision with status COMPLETED",
-    "15,000+ row adaptive event-driven risk telemetry CSV paired with a JSON stream registry containing retired/test streams (excluded per ACTIVE_PRODUCTION) and duplicate collector retransmissions resolved by latest ingest_utc",
+    "14,882-row adaptive event-driven risk telemetry CSV paired with a JSON stream registry containing retired/test streams (excluded per ACTIVE_PRODUCTION) and duplicate collector retransmissions resolved by latest ingest_utc",
     "20,280-row consecutive 15-minute buffered clearing load CSV undergoing an August v9.2.3 deci-CU to native-CU scale cutover, shadow replay exclusions, and 145 interval load restatements resolved by latest FINALIZED audit_version in SQLite",
     "multi-sheet Excel 2027 deployment track register holding an archived August 2026 provisional schedule beside the ratified November 2026 SAP-2027 track boundaries"
   ],

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 docs.py -- Generates all governing documents, track registers, operational notes,
-and unlabelled document/workbook distractors for task4 (Architecture 18:
+and unlabelled document/workbook distractors for task4 (Architecture 19:
 Yarra Predictive Systems Pty Ltd, MERIDIAN-9 / SAP-2027).
 
 CRITICAL DESIGN RULE:
@@ -13,7 +13,7 @@ import datetime as dt
 from pathlib import Path
 
 import openpyxl
-from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+from openpyxl.styles import Border, Font, PatternFill, Side
 from reportlab.lib import colors
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.platypus import KeepTogether, PageBreak, Paragraph, Spacer, Table, TableStyle
@@ -62,60 +62,67 @@ def write_sap2027_pdf(out_dir):
             st["body"],
         ),
         Paragraph(
-            "1.3 Track Schedule Authority. Rollout posture boundaries, SLA reserve funding tiers, and unit breach "
-            "penalties are governed exclusively by the Ratified_Nov2026 worksheet of deployment_tracks_2027.xlsx "
-            "(ratified 18 November 2026). The archived Provisional_Aug2026 worksheet is superseded and carries no authority.",
+            "1.3 Track Schedule Authority. Rollout posture boundaries, SLA reserve funding tiers, annual window counts, "
+            "and unit SLA penalty rates are governed exclusively by the Ratified_Nov2026 worksheet of "
+            "deployment_tracks_2027.xlsx (ratified 18 November 2026). The archived Provisional_Aug2026 worksheet is "
+            "superseded and carries no authority.",
             st["body"],
         ),
         Paragraph("<b>2. Eligible 2026 Archives and Conformation Rules</b>", st["h2"]),
         Paragraph(
             "2.1 Pipeline Execution Archive. Compute telemetry in pipeline_cycle_profiles_2026.csv is matched to "
-            "pipeline_registry_2026.tsv on (run_id, run_revision). Only runs with run_status = COMPLETED at their highest "
-            "recorded run_revision are eligible; ABORTED partial runs and SUPERSEDED revisions are excluded prior to estimation.",
+            "pipeline_registry_2026.tsv by run identifier and revision number. Only runs marked COMPLETED at their highest "
+            "recorded revision are eligible; ABORTED partial runs and SUPERSEDED earlier revisions are excluded prior to estimation.",
             st["body"],
         ),
         Paragraph(
-            "2.2 Shadow Screening Archive. All settled 2026 rotating 3-model shadow evaluations in "
-            "shadow_triple_scores_2026.csv covering the nine active models in model_calibration_registry_2026.json are "
-            "eligible once expressed on a uniform [0, 1] probability scale across 2026 scoring-service releases.",
+            "2.2 Adaptive Risk Telemetry Archive. Continuous-time risk readings in adaptive_risk_monitor_2026.csv are "
+            "matched to clearing_stream_registry_2026.json by clearing stream identifier. Only streams with status "
+            "ACTIVE_PRODUCTION across their full 160-hour monitoring windows are eligible; TEST_SHADOW and DECOMMISSIONED "
+            "streams are excluded. Duplicate retransmitted packets sharing the same stream and packet sequence number are "
+            "resolved by retaining strictly the latest ingestion timestamp.",
             st["body"],
         ),
         Paragraph(
-            "2.3 Batch Settlement Archive and 2027 Stress Roster. Historical transaction covariates in "
-            "batch_transaction_features_2026.csv are linked to batch_settlement_audits_2026.sqlite (table "
-            "batch_audit_totals) on batch_id, retaining strictly the latest audit_version (audit_status = FINALIZED) per "
-            "batch and excluding SUPERSEDED_PRELIM preliminary records. Forward 2027 breach forecasts are evaluated across "
-            "all scheduled stress batches in scheduled_2027_stress_batches.csv.",
+            "2.3 Buffered Clearing Load Archive. Consecutive 15-minute clearing-load observations in "
+            "buffered_settlement_load_2026.csv are filtered to PRODUCTION channel records (excluding SHADOW_REPLAY rows) "
+            "and converted to uniform native Compute Units (CU) across 2026 telemetry releases. For any interval restated "
+            "in clearing_buffer_audit_2026.sqlite (table interval_load_restatements), the latest FINALIZED revision "
+            "supersedes the raw CSV reading; SUPERSEDED_PRELIM records are excluded.",
             st["body"],
         ),
         Paragraph("<b>3. Operational 2027 Forecast Targets</b>", st["h2"]),
         Paragraph(
             "3.1 Synchronized Peak Compute Load (P_sync) and Compute Peak Factor (kappa_sync). Each cycle step's active "
-            "pipeline load is measured net of cluster standby daemon overhead (active_cu = total_cu minus the run's "
-            "standby_cu from pipeline_registry_2026.tsv, retained signed without zero-clipping). Under 2027 unified "
-            "production scheduling, pipeline executions run on a single synchronized cycle clock rather than experiencing "
-            "run-specific cycle-timing shifts. Forecast P_sync (in Compute Units, CU): the maximum over the normalized "
-            "cycle clock of the population-mean underlying active compute profile under synchronized scheduling, net of "
-            "transient step-level measurement noise. Report the Compute Peak Factor kappa_sync = P_sync / P_bar_hist, "
+            "pipeline load is measured net of cluster standby daemon overhead (recorded total compute draw minus the run's "
+            "cluster standby allocation from pipeline_registry_2026.tsv, retained signed without zero-clipping). Under 2027 "
+            "unified production scheduling, pipeline executions run on a single synchronized cycle clock rather than "
+            "experiencing run-specific cycle-timing shifts. Forecast P_sync (in Compute Units, CU): the maximum over the "
+            "normalized cycle clock of the population-mean underlying active compute profile under synchronized scheduling, "
+            "net of transient step-level measurement noise. Report the Compute Peak Factor kappa_sync = P_sync / P_bar_hist, "
             "where P_bar_hist is the grand mean active compute load across all completed 2026 observations.",
             st["body"],
         ),
         Paragraph(
-            "3.2 Unified 9-Model Anomaly Capture (C_9) and Brier Skill Score (BSS_9). Whereas 2026 shadow runs logged "
-            "only rotating 3-model subsets per transaction, 2027 production executes all nine calibrated MERIDIAN-9 "
-            "models (M01 through M09) concurrently on every transaction. Forecast the population out-of-sample Top-10% "
-            "Capture Rate C_9, the share of all true settlement anomalies captured within the highest-risk 10% of "
-            "transactions ranked by the optimal unified 9-model combined probability, and the corresponding Brier Skill "
-            "Score BSS_9 evaluated against the unconditional 10% target base rate (reference Brier score 0.09).",
+            "3.2 Stationary Fixed-Clock Risk Exceedance (P_stat) and Expected Excess Risk (E_stat_excess). During 2026 "
+            "shadow operations, adaptive_risk_monitor_2026.csv logged each clearing stream's continuous-time risk index "
+            "using an adaptive event-driven telemetry collector over its 160-hour monitoring window. Under 2027 continuous "
+            "production compliance monitoring, every active clearing stream is evaluated on a uniform fixed calendar clock "
+            "against the ratified risk exceedance threshold c_risk = 1.40. From the conformed 2026 adaptive risk telemetry "
+            "archive and active stream roster, forecast the stationary fixed-clock probability P_stat that an active "
+            "stream's risk index exceeds 1.40 at an arbitrary calendar instant, and the stationary expected excess risk "
+            "E_stat_excess = E[max(0, X - 1.40)] at an arbitrary calendar instant.",
             st["body"],
         ),
         Paragraph(
-            "3.3 Expected 2027 Stress-Batch SLA Breaches (E[N_breach]) and Expected Excess Exceptions (E[Excess]). Each "
-            "scheduled 2027 stress batch contains 60 settlement transactions. A stress batch breaches its clearing SLA if "
-            "45 or more transactions (at least 75%) incur a settlement exception; excess exceptions for batch b equal "
-            "max(0, K_b - 44). From the settled 2026 transaction covariates and finalized batch exception totals, forecast "
-            "the total expected number of breaching batches E[N_breach] across the 200 scheduled 2027 stress batches and "
-            "the total expected excess exceptions E[Excess] across those 200 batches.",
+            "3.3 Unbuffered Streaming Burst Breach Probability (P_burst) and Expected Excess Burst Load (E_burst_excess). "
+            "During 2026 operations, incoming 15-minute settlement clearing bursts passed through a legacy short-horizon "
+            "load-conserving release buffer before metering in buffered_settlement_load_2026.csv (preserving mean "
+            "throughput across consecutive 15-minute intervals without modifying total load). In January 2027, MERIDIAN-9 "
+            "switches to direct unbuffered 15-minute streaming settlement with an SLA burst ceiling of 405.0 CU. From the "
+            "conformed 20,000 consecutive 15-minute 2026 buffered load observations, forecast the per-interval probability "
+            "P_burst that unbuffered 15-minute clearing demand exceeds 405.0 CU, and the expected per-interval excess "
+            "unbuffered demand above the ceiling E_burst_excess = E[max(0, X - 405.0)] (in CU).",
             st["body"],
         ),
         Paragraph(
@@ -123,7 +130,6 @@ def write_sap2027_pdf(out_dir):
             "must be checked for empirical consistency against the settled 2026 archives.",
             st["body"],
         ),
-        PageBreak(),
         Paragraph("<b>4. Rollout Authorization, Operating Axes, and Deliverables</b>", st["h2"]),
         Paragraph(
             "4.1 Compute Posture Determination. Compute_Peak_Factor (= kappa_sync) is evaluated unrounded against the "
@@ -133,11 +139,13 @@ def write_sap2027_pdf(out_dir):
         ),
         Paragraph(
             "4.2 Annual SLA Loss Exposure and Reserve Tier. Unmitigated annual SLA loss exposure is computed from "
-            "unrounded Section 3.2 and Section 3.3 point estimates as Annual_SLA_Exposure_M = (1 - C_9) * E[N_breach] * "
-            "AUD 0.25M, where AUD 0.25M (AUD 250,000) is the ratified SLA penalty per unmitigated breaching stress batch. "
-            "Evaluated unrounded with inclusive lower bounds: strictly below AUD 5.40M selects Tier-1 Standard Reserve "
-            "(AUD 5.0M funded); at least AUD 5.40M and strictly below AUD 7.75M selects Tier-2 Elevated SLA Reserve "
-            "(AUD 7.5M funded); AUD 7.75M or above triggers Tier-3 Containment / Hold.",
+            "unrounded Section 3.2 and Section 3.3 point estimates as Annual_SLA_Exposure_M = 20,000 * P_stat * "
+            "E_burst_excess * AUD 0.0089M = 178.0 * P_stat * E_burst_excess, where 20,000 is the ratified annual count "
+            "of peak 15-minute clearing windows and AUD 0.0089M (AUD 8,900) is the ratified SLA penalty per excess "
+            "CU-window during coincident hub risk exceedance. Evaluated unrounded with inclusive lower bounds: strictly "
+            "below AUD 5.40M selects Tier-1 Standard Reserve (AUD 5.0M funded); at least AUD 5.40M and strictly below "
+            "AUD 7.75M selects Tier-2 Elevated SLA Reserve (AUD 7.5M funded); AUD 7.75M or above triggers Tier-3 "
+            "Containment / Hold.",
             st["body"],
         ),
     ]
@@ -265,11 +273,11 @@ def write_deployment_tracks_xlsx(out_dir):
         c.font = bold_font
         c.border = bdr
     p_rows = [
-        ("Unmitigated SLA breach unit penalty", 0.25, "AUD Millions per breaching stress batch", "SAP-2027 Section 4.2"),
-        ("Top-decile anomaly capture cutoff", 0.10, "Proportion of transactions", "SAP-2027 Section 3.2"),
-        ("Reference unconditional anomaly base rate", 0.10, "Proportion of transactions", "SAP-2027 Section 3.2"),
-        ("Scheduled 2027 stress batch size", 60, "Transactions per batch", "SAP-2027 Section 3.3"),
-        ("Stress batch SLA breach threshold", 45, "Exceptions per batch (75%)", "SAP-2027 Section 3.3"),
+        ("Annual peak 15-minute clearing windows", 20000, "Windows per year", "SAP-2027 Section 4.2"),
+        ("Unmitigated SLA excess unit penalty rate", 0.0089, "AUD Millions per excess CU-window (AUD 8,900)", "SAP-2027 Section 4.2"),
+        ("Combined annual exposure multiplier", 178.0, "AUD Millions per (P_stat * E_burst_excess)", "SAP-2027 Section 4.2"),
+        ("Stationary risk exceedance threshold c_risk", 1.40, "Risk index points", "SAP-2027 Section 3.2"),
+        ("Unbuffered streaming SLA burst ceiling c_burst", 405.0, "Compute Units (CU) per 15-min interval", "SAP-2027 Section 3.3"),
     ]
     for r_i, row in enumerate(p_rows, 20):
         for c_i, val in enumerate(row, 1):
@@ -277,13 +285,17 @@ def write_deployment_tracks_xlsx(out_dir):
             cell.font = reg_font
             cell.border = bdr
             if c_i == 2:
-                cell.number_format = "0.00" if isinstance(val, float) else "#,##0"
+                if val == 0.0089:
+                    cell.number_format = "0.0000"
+                elif isinstance(val, float):
+                    cell.number_format = "0.00"
+                else:
+                    cell.number_format = "#,##0"
 
-    for col, w in [("A", 36), ("B", 30), ("C", 22), ("D", 22), ("E", 48), ("F", 24)]:
+    for col, w in [("A", 42), ("B", 28), ("C", 24), ("D", 22), ("E", 48), ("F", 24)]:
         ws.column_dimensions[col].width = w
     ws.freeze_panes = "A6"
 
-    # Superseded Provisional_Aug2026 worksheet
     ws2 = wb.create_sheet("Provisional_Aug2026")
     ws2["A1"] = "ARCHIVED DRAFT: MERIDIAN-9 Provisional Tracks (14 August 2026 - Superseded by Ratified_Nov2026)"
     ws2["A1"].font = Font(name="Calibri", size=11, bold=True, color="991B1B")
@@ -296,16 +308,18 @@ def write_deployment_tracks_xlsx(out_dir):
         c.border = bdr
     d_rows = [
         ("Compute_Peak_Factor", 1.80, 2.50, None, "August working cutoffs"),
-        ("Annual_SLA_Exposure_M", 4.20, 6.10, 0.22, "August working reserve boundaries and AUD 220k penalty"),
+        ("Annual_SLA_Exposure_M", 4.20, 6.10, 0.0078, "August working reserve boundaries and AUD 7,800 excess CU-window rate"),
     ]
     for r_i, row in enumerate(d_rows, 6):
         for c_i, val in enumerate(row, 1):
             cell = ws2.cell(r_i, c_i, val)
             cell.font = reg_font
             cell.border = bdr
-            if c_i in (2, 3, 4) and val is not None:
+            if c_i in (2, 3) and val is not None:
                 cell.number_format = "0.00"
-    for col, w in [("A", 28), ("B", 16), ("C", 16), ("D", 24), ("E", 48)]:
+            elif c_i == 4 and val is not None:
+                cell.number_format = "0.0000"
+    for col, w in [("A", 28), ("B", 16), ("C", 16), ("D", 24), ("E", 54)]:
         ws2.column_dimensions[col].width = w
 
     out_path = Path(out_dir) / "deployment_tracks_2027.xlsx"
@@ -332,21 +346,21 @@ Last Updated: 2026-12-09
 v9.1.2 (2026-01-02)
 - Initial production shadow deployment across MEL-01, SYD-02, BNE-03, and PER-04.
 - Pipeline lifecycle tracking logs run_revision and run_status (COMPLETED, SUPERSEDED, ABORTED) for all collector runs.
-- Shadow scoring service emits model anomaly probabilities on the legacy 0 to 100 percentage scale.
-- Settlement audit store initializes append-only audit_version tracking (SUPERSEDED_PRELIM and FINALIZED) for post-close restatements.
+- Adaptive risk collector assigns monotonic event_seq per stream_id; network retries re-emit the same (stream_id, event_seq) with a newer ingest_utc superseding earlier packets.
+- Clearing buffer daemon emits buffered_load on the legacy deci-CU scale (10x native CU) matching legacy SCADA fixed-decimal telemetry bus scaling, and interval_load_restatements tracks append-only audit_version (SUPERSEDED_PRELIM and FINALIZED) in SQLite.
 
 v9.1.4 (2026-02-18)
 - Tuned collector retry backoff window for mid-cycle telemetry timeouts on regional clusters. No schema change.
 
 v9.2.0 (2026-04-01)
-- Standardized shadow scoring service output from percentage points (0 to 100) to native decimal probabilities [0, 1] effective 2026-04-01 00:00 UTC.
-- Historical pre-cutover shadow records remain stored in their original percentage units.
+- Added SHADOW_REPLAY channel tagging on buffered_settlement_load_2026.csv for isolated staging replay diagnostics alongside PRODUCTION rows.
 
-v9.2.3 (2026-07-15)
-- Improved telemetry heartbeat reliability across Brisbane and Perth clearing nodes. No schema change.
+v9.2.3 (2026-08-01)
+- Migrated buffered clearing load telemetry in buffered_settlement_load_2026.csv from legacy deci-CU (10x CU) to native Compute Units (CU) effective 2026-08-01 00:00 UTC.
+- Historical pre-cutover rows prior to 2026-08-01 00:00 UTC remain stored in deci-CU; SQLite restatements in clearing_buffer_audit_2026.sqlite are always stored in native CU.
 
 v9.3.1 (2026-10-12)
-- Reduced clearing-window audit finalization latency for late counterparty confirmations. No change to audit_version semantics.
+- Reduced clearing-window audit finalization latency for late counterparty meter reconciliations. No change to audit_version semantics.
 
 v9.3.4 (2026-12-09)
 - Froze 2026 production export schemas ahead of year-end close.
@@ -363,7 +377,7 @@ Teresa,
 
 Following yesterday's Risk Governance sign-off, the Ratified_Nov2026 schedule in deployment_tracks_2027.xlsx is now
 binding for the January 2027 MERIDIAN-9 rollout determination. Please keep Provisional_Aug2026 in the workbook only
-as an archived audit record of the August working draft; none of the August cutoffs or the draft AUD 220k penalty
+as an archived audit record of the August working draft; none of the August cutoffs or the draft AUD 7,800 unit rate
 apply.
 
 Policy SAP-2027-R1 will be published tomorrow to lock the review scope ahead of Patrick Tate's external assurance
@@ -442,7 +456,6 @@ def write_distractor_docs(out_dir):
         page_of=True,
     )
 
-    # Distractor #2: compute_vendor_tariffs_2026.xlsx
     wb = openpyxl.Workbook()
     ws = wb.active
     ws.title = "Cloud_Tariff_Quotes_2026"

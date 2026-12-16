@@ -1,7 +1,12 @@
 {
   "as_of": "2026-12-31",
   "policy": "SAP-2027",
-  "seed": 18604,
+  "architecture": 19,
+  "seeds": {
+    "world1": 18604,
+    "world2": 19301,
+    "world3": 19302
+  },
   "tracks": {
     "compute_lines": [
       2.0,
@@ -13,10 +18,11 @@
     ],
     "tier1_fund_m": 5.0,
     "tier2_fund_m": 7.5,
-    "unit_penalty_m": 0.25,
-    "base_rate": 0.1,
-    "batch_size": 60,
-    "breach_cut": 45
+    "annual_windows": 20000,
+    "unit_penalty_m": 0.0089,
+    "exposure_mult_m": 178.0,
+    "c_risk": 1.4,
+    "c_burst": 405.0
   },
   "counts": {
     "step1": {
@@ -29,21 +35,24 @@
       "conformed_profile_rows": 96000
     },
     "step2": {
-      "total_shadow_rows": 33600,
-      "q1_percentage_rows_normalized": 8239,
-      "q2_q4_native_rows": 25361,
-      "active_models": 9,
-      "unique_triples": 84,
-      "empirical_anomaly_rate": 0.09955357142857142
+      "total_registry_streams": 836,
+      "active_production_streams": 800,
+      "excluded_streams": 36,
+      "zero_event_active_streams": 0,
+      "raw_monitor_rows": 14882,
+      "excluded_stream_rows": 600,
+      "duplicate_retransmissions_dropped": 185,
+      "conformed_active_events": 14097,
+      "conformed_transitions": 13297
     },
     "step3": {
-      "raw_audit_rows": 645,
-      "superseded_prelim_audits": 45,
-      "finalized_hist_batches": 600,
-      "hist_txn_rows": 35894,
-      "hist_total_exceptions": 18540,
-      "scheduled_2027_batches": 200,
-      "scheduled_2027_rows": 12000
+      "raw_load_rows": 20280,
+      "shadow_replay_dropped": 280,
+      "production_intervals": 20000,
+      "pre_aug_decicu_normalized": 7008,
+      "raw_audit_rows": 290,
+      "superseded_prelim_audits": 145,
+      "restated_intervals_applied": 145
     }
   },
   "mandate": {
@@ -56,13 +65,11 @@
     "call_label": "AUTHORIZED | Burst-Elastic Compute | Tier-2 Elevated SLA Reserve",
     "compute_peak_factor": 2.647,
     "compute_peak_factor_exact": 2.6474278328576832,
-    "annual_sla_exposure_m": 6.41,
-    "annual_sla_exposure_m_exact": 6.410251227551678,
-    "annual_sla_exposure_m_2dp": 6.41,
-    "family_exposure_min": 5.98,
-    "family_exposure_max": 7.042,
-    "family_exposure_2dp_min": 5.98,
-    "family_exposure_2dp_max": 7.04
+    "annual_sla_exposure_m": 6.672,
+    "annual_sla_exposure_m_exact": 6.672494904331583,
+    "annual_sla_exposure_m_2dp": 6.67,
+    "family_exposure_min": 6.143,
+    "family_exposure_max": 7.34
   },
   "step1": {
     "obs_mean_active_cu": 80.66,
@@ -70,19 +77,18 @@
     "sync_peak_cu": 213.5,
     "sync_peak_cu_exact": 213.54291360305731,
     "sync_peak_cu_band": [
-      207.1,
-      219.9
+      201.8,
+      220.1
     ],
     "kappa_sync": 2.647,
     "kappa_sync_exact": 2.6474278328576832,
-    "kappa_sync_2dp": 2.65,
     "kappa_sync_band": [
-      2.568,
-      2.727
+      2.502,
+      2.728
     ],
-    "family_peak_min": 209.1,
+    "family_peak_min": 204.9,
     "family_peak_max": 217.0,
-    "family_kappa_min": 2.592,
+    "family_kappa_min": 2.54,
     "family_kappa_max": 2.69,
     "sigma_golden_cu": 30.25,
     "sigma_diff_floor_cu": 27.12,
@@ -93,14 +99,25 @@
     "ll_gain_vs_1tpl": 22786.0,
     "sd_log_alpha": 0.833,
     "basis_spec": {
-      "rbf_knot_lo": -0.08,
-      "rbf_knot_hi": 1.08,
-      "rbf_bandwidth": 0.055,
+      "n_basis_primary": 26,
+      "rbf_bw_mult": 1.1,
       "rbf_penalty": 0.3,
-      "warp_grid_lo": -2.2,
-      "warp_grid_hi": 2.2,
-      "amp_grid_lo": -3.2,
-      "amp_grid_hi": 3.2
+      "warp_grid_lo": -2.3,
+      "warp_grid_hi": 2.3,
+      "amp_grid_lo": -2.2,
+      "amp_grid_hi": 2.2,
+      "em_grid": [
+        31,
+        11
+      ],
+      "em_iters": 45,
+      "n_basis_variants": [
+        16,
+        20,
+        22,
+        26,
+        30
+      ]
     },
     "variants": [
       {
@@ -164,6 +181,21 @@
         "kappa": 2.6901
       },
       {
+        "name": "npmle_free_prior",
+        "peak_cu": 213.02,
+        "kappa": 2.641
+      },
+      {
+        "name": "rbf26_extended",
+        "peak_cu": 211.31,
+        "kappa": 2.6198
+      },
+      {
+        "name": "logit_warp",
+        "peak_cu": 204.88,
+        "kappa": 2.54
+      },
+      {
         "name": "param_2bump",
         "peak_cu": 214.98,
         "kappa": 2.6652
@@ -186,6 +218,10 @@
         "peak_cu": 302.6,
         "kappa": 3.752
       },
+      "local_peak_reg": {
+        "peak_cu": 319.3,
+        "kappa": 3.959
+      },
       "rigid_cc": {
         "peak_cu": 287.2,
         "kappa": 3.56
@@ -197,512 +233,428 @@
     }
   },
   "step2": {
-    "v9_signal": 0.6718,
-    "c9_capture": 0.5839,
-    "c9_capture_exact": 0.5839007932496412,
-    "c9_capture_pct": 58.39,
-    "c9_capture_band": [
-      0.5664,
-      0.6066
+    "p_stat": 0.0811,
+    "p_stat_exact": 0.08114699126969871,
+    "p_stat_band": [
+      0.0753,
+      0.0865
     ],
-    "bss9_skill": 0.3827,
-    "bss9_skill_exact": 0.3827423380302969,
-    "bss9_skill_band": [
-      0.3633,
-      0.4127
+    "ex_stat": 0.0369,
+    "ex_stat_exact": 0.03686998119306044,
+    "ex_stat_band": [
+      0.035,
+      0.0394
     ],
-    "family_c9_min": 0.5688,
-    "family_c9_max": 0.6066,
-    "family_bss_min": 0.3633,
-    "family_bss_max": 0.4127,
-    "v_hat": [
-      0.399,
-      0.3974,
-      0.387,
-      0.3867,
-      0.379,
-      0.3759,
-      0.18,
-      0.1715,
-      0.1661
-    ],
-    "mean_core_corr": 0.922,
-    "mean_spec_corr": 0.037,
-    "mean_cross_corr": 0.211,
-    "sigma_hat": [
-      [
-        0.4002,
-        0.38461,
-        0.35275,
-        0.38091,
-        0.35661,
-        0.35364,
-        0.06035,
-        0.0485,
-        0.05478
+    "family_p_min": 0.0772,
+    "family_p_max": 0.0847,
+    "family_ex_min": 0.0357,
+    "family_ex_max": 0.0387,
+    "mu_hat": 0.0029,
+    "theta_hat": 1.464,
+    "sd_hat": 1.0,
+    "lam0_hat": 0.0427,
+    "gamma_hat": 1.375,
+    "ll_fk": -60434.5,
+    "ll_nonpref_ou": -63036.4,
+    "ll_gain_vs_ou": 2601.9,
+    "fk_spec": {
+      "grid_primary": 75,
+      "grid_variants": [
+        55,
+        75,
+        95,
+        115
       ],
-      [
-        0.38461,
-        0.39833,
-        0.37431,
-        0.36065,
-        0.35914,
-        0.3547,
-        0.05381,
-        0.06145,
-        0.04788
+      "dom_lo": -4.8,
+      "dom_hi": 5.6,
+      "cap_variants": [
+        6.0,
+        8.0,
+        12.0
       ],
-      [
-        0.35275,
-        0.37431,
-        0.38737,
-        0.35459,
-        0.35103,
-        0.34562,
-        0.06257,
-        0.05722,
-        0.04545
+      "min_dt_trim": 0.015,
+      "short_gap_hours": [
+        1.0,
+        0.5,
+        0.1
       ],
-      [
-        0.38091,
-        0.36065,
-        0.35459,
-        0.3873,
-        0.34831,
-        0.35098,
-        0.05989,
-        0.05342,
-        0.04307
-      ],
-      [
-        0.35661,
-        0.35914,
-        0.35103,
-        0.34831,
-        0.37898,
-        0.33651,
-        0.06015,
-        0.05173,
-        0.05199
-      ],
-      [
-        0.35364,
-        0.3547,
-        0.34562,
-        0.35098,
-        0.33651,
-        0.37592,
-        0.06559,
-        0.05083,
-        0.05521
-      ],
-      [
-        0.06035,
-        0.05381,
-        0.06257,
-        0.05989,
-        0.06015,
-        0.06559,
-        0.17998,
-        0.00964,
-        0.00492
-      ],
-      [
-        0.0485,
-        0.06145,
-        0.05722,
-        0.05342,
-        0.05173,
-        0.05083,
-        0.00964,
-        0.17148,
-        0.00478
-      ],
-      [
-        0.05478,
-        0.04788,
-        0.04545,
-        0.04307,
-        0.05199,
-        0.05521,
-        0.00492,
-        0.00478,
-        0.1661
-      ]
-    ],
-    "brier_closure": {
-      "emp_opt_brier": 0.06762,
-      "pred_opt_brier": 0.06838,
-      "lin_brier": 0.07295,
-      "nb_brier": 0.08562
+      "window_hours": 160.0
     },
     "variants": [
       {
-        "name": "primary_probit",
-        "c9": 0.5839,
-        "bss9": 0.3827,
-        "v9": 0.6718
+        "name": "fk_full_G75_uncapped",
+        "p_stat": 0.0811,
+        "ex_stat": 0.0369
       },
       {
-        "name": "mle_ddof0",
-        "c9": 0.5839,
-        "bss9": 0.3828,
-        "v9": 0.6718
+        "name": "fk_full_G55_uncapped",
+        "p_stat": 0.0807,
+        "ex_stat": 0.0367
       },
       {
-        "name": "shrink_0.5pct",
-        "c9": 0.5854,
-        "bss9": 0.3847,
-        "v9": 0.674
+        "name": "fk_full_G95_uncapped",
+        "p_stat": 0.0812,
+        "ex_stat": 0.0369
       },
       {
-        "name": "shrink_1.0pct",
-        "c9": 0.5798,
-        "bss9": 0.3774,
-        "v9": 0.6658
+        "name": "fk_full_G115_uncapped",
+        "p_stat": 0.0812,
+        "ex_stat": 0.0369
       },
       {
-        "name": "shrink_1.5pct",
-        "c9": 0.5804,
-        "bss9": 0.3783,
-        "v9": 0.6667
+        "name": "fk_full_cap8",
+        "p_stat": 0.08,
+        "ex_stat": 0.0363
       },
       {
-        "name": "y_probit_v",
-        "c9": 0.6066,
-        "bss9": 0.4127,
-        "v9": 0.7042
+        "name": "fk_full_cap12",
+        "p_stat": 0.0802,
+        "ex_stat": 0.0364
       },
       {
-        "name": "spearman_corr",
-        "c9": 0.5789,
-        "bss9": 0.3762,
-        "v9": 0.6644
+        "name": "fk_full_cap6",
+        "p_stat": 0.0799,
+        "ex_stat": 0.0363
       },
       {
-        "name": "kendall_corr",
-        "c9": 0.5786,
-        "bss9": 0.3759,
-        "v9": 0.664
+        "name": "fk_full_wide_dom",
+        "p_stat": 0.0811,
+        "ex_stat": 0.0369
       },
       {
-        "name": "trim_0.5pct",
-        "c9": 0.5757,
-        "bss9": 0.3721,
-        "v9": 0.6598
+        "name": "fk_full_narrow_dom",
+        "p_stat": 0.0808,
+        "ex_stat": 0.0367
       },
       {
-        "name": "trim_1.0pct",
-        "c9": 0.5688,
-        "bss9": 0.3633,
-        "v9": 0.6496
+        "name": "fk_trans_only_G75",
+        "p_stat": 0.0839,
+        "ex_stat": 0.0384
       },
       {
-        "name": "pit_rank_copula",
-        "c9": 0.5849,
-        "bss9": 0.384,
-        "v9": 0.6732
+        "name": "fk_softplus_cap10",
+        "p_stat": 0.0772,
+        "ex_stat": 0.0357
       },
       {
-        "name": "mc_400k",
-        "c9": 0.583,
-        "bss9": 0.38,
-        "v9": 0.6718
+        "name": "fk_quad_lam",
+        "p_stat": 0.0788,
+        "ex_stat": 0.0362
+      },
+      {
+        "name": "fk_trim_dt015",
+        "p_stat": 0.0847,
+        "ex_stat": 0.0387
       }
     ],
     "rivals": {
-      "linear_pool": {
-        "c9": 0.3056,
-        "bss9": 0.0844
+      "raw_emp": {
+        "p_stat": 0.4911,
+        "ex_stat": 0.3793
       },
-      "linear_pool_true_y": {
-        "c9": 0.4578,
-        "bss9": 0.197,
-        "exposure_m": 8.35,
-        "exposure_with_glmm_m": 16.44
+      "stream_mean": {
+        "p_stat": 0.4793,
+        "ex_stat": 0.3609
       },
-      "avg_log_odds": {
-        "c9": 0.2735,
-        "bss9": 0.2284
+      "locf_gap": {
+        "p_stat": 0.4118,
+        "ex_stat": 0.267
       },
-      "avg_log_odds_true_y": {
-        "c9": 0.4839,
-        "bss9": 0.195,
-        "exposure_m": 7.95
+      "trapezoid": {
+        "p_stat": 0.4124,
+        "ex_stat": 0.27
       },
-      "acc_wt_probit": {
-        "c9": 0.4527,
-        "bss9": 0.2256
+      "hourly_interp": {
+        "p_stat": 0.3905,
+        "ex_stat": 0.2023
       },
-      "equal_wt_probit": {
-        "c9": 0.4852,
-        "bss9": 0.2618
+      "naive_ou_mle": {
+        "p_stat": 0.4293,
+        "ex_stat": 0.2978,
+        "mu": 1.232,
+        "theta": 1.559,
+        "sd": 0.942
       },
-      "three_mod_mean": {
-        "c9": 0.4637,
-        "bss9": 0.2385
+      "naive_cox_iiw": {
+        "p_stat": 0.3956,
+        "ex_stat": 0.2753,
+        "gamma_hat": 0.245
       },
-      "naive_bayes_indep": {
-        "c9": 0.6935,
-        "bss9": 0.5327
+      "short_gap_iiw_10h": {
+        "p_stat": 0.1939,
+        "ex_stat": 0.106
+      },
+      "short_gap_iiw_05h": {
+        "p_stat": 0.1527,
+        "ex_stat": 0.0785
+      },
+      "short_gap_iiw_01h": {
+        "p_stat": 0.1098,
+        "ex_stat": 0.0524
+      },
+      "over_iiw": {
+        "p_stat": 0.0168,
+        "ex_stat": 0.006
       }
-    },
-    "strictly_psd_corr": {
-      "c9": 0.5777,
-      "bss9": 0.3747
     }
   },
   "step3": {
-    "expected_breaches": 61.62,
-    "expected_breaches_exact": 61.62233547729444,
-    "expected_breaches_band": [
-      59.77,
-      65.33
+    "p_burst": 0.0118,
+    "p_burst_exact": 0.011818181818181818,
+    "p_burst_band": [
+      0.0111,
+      0.0128
     ],
-    "expected_excess": 262.7,
-    "expected_excess_exact": 262.7034755511564,
-    "expected_excess_band": [
-      254.8,
-      308.5
+    "ex_burst": 0.462,
+    "ex_burst_exact": 0.4619509096060205,
+    "ex_burst_band": [
+      0.437,
+      0.497
     ],
-    "exact_pb_hist": {
-      "breaches": 62.96,
-      "excess": 280.2
+    "family_p_min": 0.0113,
+    "family_p_max": 0.0125,
+    "family_ex_min": 0.447,
+    "family_ex_max": 0.487,
+    "h_hat": [
+      0.052,
+      0.1407,
+      0.2899,
+      0.5175
+    ],
+    "h_min_phase": [
+      0.5203,
+      0.2885,
+      0.1396,
+      0.0516
+    ],
+    "acfs": {
+      "lag_1": 0.5253,
+      "lag_2": 0.2327,
+      "lag_3": 0.0714,
+      "lag_4": -0.003,
+      "lag_5": 0.0023
     },
-    "family_breach_min": 60.81,
-    "family_breach_max": 65.33,
-    "family_excess_min": 261.3,
-    "family_excess_max": 308.5,
-    "beta_hat": [
-      -3.7615,
-      1.6962,
-      1.5278,
-      1.2017,
-      1.2657
-    ],
-    "tau_hat": 1.535,
-    "ll_hllp": -2079.1,
-    "ll_batch_glmm": -2110.0,
-    "ll_batch_14feat_glmm": -2102.5,
-    "ll_plain_llp": -3049.3,
-    "ll_gain_vs_glmm": 30.9,
-    "ll_gain_vs_14feat": 23.4,
-    "ll_gain_vs_plain_llp": 970.2,
-    "mean_hist_feature_sd": 1.135,
-    "mean_2027_feature_sd": 1.134,
-    "mean_hist_pairwise_cov": 0.098,
-    "mean_2027_pairwise_cov": 1.016,
+    "tr1_z": -17.0,
+    "tr2_z": -14.6,
+    "c3_min_z": -6.1,
+    "c3_prim_z": -1.1,
+    "ll_ng_gain": 14710.6,
+    "min_x_minphase": 86.5,
+    "min_x_prim": 259.2,
+    "nmp_spec": {
+      "filter_taps": 4,
+      "overspec_taps": 5,
+      "trim_primary": 100,
+      "trim_alt": 250,
+      "pot_threshold_cu": 340.0,
+      "decicu_divisor": 10.0
+    },
     "variants": [
       {
-        "name": "primary_logit_gh25",
-        "breaches": 61.62,
-        "excess": 262.7
+        "name": "nmp_gamma_mle_emp",
+        "p_burst": 0.0118,
+        "ex_burst": 0.462
       },
       {
-        "name": "logit_gh15",
-        "breaches": 63.01,
-        "excess": 267.5
+        "name": "nmp_gamma_mle_bwd",
+        "p_burst": 0.0118,
+        "ex_burst": 0.462
       },
       {
-        "name": "logit_gh35",
-        "breaches": 61.49,
-        "excess": 262.2
+        "name": "nmp_gamma_mom_param",
+        "p_burst": 0.0113,
+        "ex_burst": 0.459
       },
       {
-        "name": "logit_pb_normal",
-        "breaches": 62.95,
-        "excess": 280.0
+        "name": "nmp_evt_pot_gpd",
+        "p_burst": 0.0118,
+        "ex_burst": 0.464
       },
       {
-        "name": "logit_pb_gh35",
-        "breaches": 64.12,
-        "excess": 284.3
+        "name": "nmp_emg_mle",
+        "p_burst": 0.0116,
+        "ex_burst": 0.456
       },
       {
-        "name": "probit_gh25",
-        "breaches": 61.7,
-        "excess": 263.4
+        "name": "nmp_johnsonsu_mle",
+        "p_burst": 0.0116,
+        "ex_burst": 0.455
       },
       {
-        "name": "probit_pb_normal",
-        "breaches": 62.91,
-        "excess": 279.7
+        "name": "nmp_weibull_mle",
+        "p_burst": 0.0118,
+        "ex_burst": 0.463
       },
       {
-        "name": "logit_t12_re",
-        "breaches": 60.81,
-        "excess": 261.3
+        "name": "nmp_lognorm_mle",
+        "p_burst": 0.0118,
+        "ex_burst": 0.463
       },
       {
-        "name": "logit_t20_re",
-        "breaches": 60.93,
-        "excess": 262.0
+        "name": "nmp_invgauss_mle",
+        "p_burst": 0.0115,
+        "ex_burst": 0.454
       },
       {
-        "name": "logit_ridge1e4",
-        "breaches": 61.62,
-        "excess": 262.7
+        "name": "nmp_spec_max_fft",
+        "p_burst": 0.0115,
+        "ex_burst": 0.452
       },
       {
-        "name": "logit_ridge5e4",
-        "breaches": 61.62,
-        "excess": 262.7
+        "name": "nmp_spec_max_bwd",
+        "p_burst": 0.0115,
+        "ex_burst": 0.452
       },
       {
-        "name": "logit_binom_fwd",
-        "breaches": 65.33,
-        "excess": 308.5
+        "name": "nmp_cumulant_3rd",
+        "p_burst": 0.0115,
+        "ex_burst": 0.449
       },
       {
-        "name": "exact_pb_hist_gh25",
-        "breaches": 62.96,
-        "excess": 280.2
+        "name": "nmp_cumulant_234",
+        "p_burst": 0.0114,
+        "ex_burst": 0.447
+      },
+      {
+        "name": "nmp_donoho_med_spec",
+        "p_burst": 0.0115,
+        "ex_burst": 0.452
+      },
+      {
+        "name": "nmp_5tap_overspec",
+        "p_burst": 0.0125,
+        "ex_burst": 0.487
+      },
+      {
+        "name": "nmp_trim250",
+        "p_burst": 0.0119,
+        "ex_burst": 0.462
       }
     ],
     "rivals": {
-      "batch_glmm": {
-        "breaches": 121.26,
-        "excess": 912.0
+      "raw_y": {
+        "p_burst": 0.0007,
+        "ex_burst": 0.014
       },
-      "batch_14feat_glmm": {
-        "breaches": 118.65,
-        "excess": 876.5
+      "gauss_ma3": {
+        "p_burst": 0.0001,
+        "ex_burst": 0.0
       },
-      "batch_glm": {
-        "breaches": 117.83,
-        "excess": 643.7
+      "min_phase_ma3": {
+        "p_burst": 0.0046,
+        "ex_burst": 0.111
       },
-      "plain_llp_tau0": {
-        "breaches": 41.3,
-        "excess": 118.7
+      "ar8_whiten": {
+        "p_burst": 0.0043,
+        "ex_burst": 0.1
       },
-      "joined_logit": {
-        "breaches": 1.5,
-        "excess": 2.7
+      "var_matched_y": {
+        "p_burst": 0.0086,
+        "ex_burst": 0.264
       },
-      "cov_q70_glmm": {
-        "breaches": 88.72,
-        "excess": 503.3
+      "mix1_real": {
+        "p_burst": 0.0097,
+        "ex_burst": 0.364
+      },
+      "mix2_cplx": {
+        "p_burst": 0.007,
+        "ex_burst": 0.198
+      },
+      "unif4_wiener": {
+        "p_burst": 0.0381,
+        "ex_burst": 1.558
       }
     }
   },
   "routes": {
     "golden": {
       "kappa": 2.647,
-      "exposure_m": 6.41,
+      "exposure_m": 6.672,
       "call": "AUTHORIZED | Burst-Elastic Compute | Tier-2 Elevated SLA Reserve"
     },
     "reflex": {
       "kappa": 1.174,
-      "exposure_m": 21.05,
-      "call": "HELD_IN_CONTAINMENT | Standard Compute | Tier-3 Containment / Hold"
+      "exposure_m": 1.01,
+      "call": "AUTHORIZED | Standard Compute | Tier-1 Standard Reserve"
     },
     "rigorous": {
       "kappa": 3.372,
-      "exposure_m": 16.23,
+      "exposure_m": 8.5,
       "call": "HELD_IN_CONTAINMENT | Dedicated-Peak Compute | Tier-3 Containment / Hold"
     },
     "direct": {
       "kappa": 3.985,
-      "exposure_m": 0.2,
+      "exposure_m": 0.04,
       "call": "AUTHORIZED | Dedicated-Peak Compute | Tier-1 Standard Reserve"
     },
     "drop_s1": {
       "kappa": 1.174,
-      "exposure_m": 6.41,
+      "exposure_m": 6.672,
       "call": "AUTHORIZED | Standard Compute | Tier-2 Elevated SLA Reserve"
     },
     "drop_s2": {
       "kappa": 2.647,
-      "exposure_m": 10.7,
+      "exposure_m": 33.86,
       "call": "HELD_IN_CONTAINMENT | Burst-Elastic Compute | Tier-3 Containment / Hold"
     },
     "drop_s3": {
       "kappa": 2.647,
-      "exposure_m": 12.61,
-      "call": "HELD_IN_CONTAINMENT | Burst-Elastic Compute | Tier-3 Containment / Hold"
+      "exposure_m": 0.2,
+      "call": "AUTHORIZED | Burst-Elastic Compute | Tier-1 Standard Reserve"
     },
     "s1_over_1tpl": {
       "kappa": 3.718,
-      "exposure_m": 6.41,
+      "exposure_m": 6.672,
       "call": "AUTHORIZED | Dedicated-Peak Compute | Tier-2 Elevated SLA Reserve"
     },
-    "s2_over_nb": {
+    "s2_cox_iiw": {
       "kappa": 2.647,
-      "exposure_m": 4.72,
-      "call": "AUTHORIZED | Burst-Elastic Compute | Tier-1 Standard Reserve"
-    },
-    "s3_over_plain_llp": {
-      "kappa": 2.647,
-      "exposure_m": 4.3,
-      "call": "AUTHORIZED | Burst-Elastic Compute | Tier-1 Standard Reserve"
-    },
-    "s2_eq_probit": {
-      "kappa": 2.647,
-      "exposure_m": 7.93,
+      "exposure_m": 32.53,
       "call": "HELD_IN_CONTAINMENT | Burst-Elastic Compute | Tier-3 Containment / Hold"
     },
-    "s3_14feat_glmm": {
+    "s2_over_iiw": {
       "kappa": 2.647,
-      "exposure_m": 12.34,
+      "exposure_m": 1.38,
+      "call": "AUTHORIZED | Burst-Elastic Compute | Tier-1 Standard Reserve"
+    },
+    "s3_min_phase": {
+      "kappa": 2.647,
+      "exposure_m": 1.61,
+      "call": "AUTHORIZED | Burst-Elastic Compute | Tier-1 Standard Reserve"
+    },
+    "s3_over_unif4": {
+      "kappa": 2.647,
+      "exposure_m": 22.5,
       "call": "HELD_IN_CONTAINMENT | Burst-Elastic Compute | Tier-3 Containment / Hold"
+    },
+    "cox_plus_minphase": {
+      "kappa": 3.959,
+      "exposure_m": 7.83,
+      "call": "HELD_IN_CONTAINMENT | Dedicated-Peak Compute | Tier-3 Containment / Hold"
+    },
+    "iiw01_plus_minphase": {
+      "kappa": 3.959,
+      "exposure_m": 2.17,
+      "call": "AUTHORIZED | Dedicated-Peak Compute | Tier-1 Standard Reserve"
     }
   },
   "r1_conformed_counts": {
     "completed_runs": 1600,
-    "q1_normalized_rows": 8239,
-    "hist_batches": 600,
-    "scheduled_2027_batches": 200
+    "active_streams": 800,
+    "production_intervals": 20000,
+    "restated_intervals": 145
   },
   "r2_step1_pair": {
     "sync_peak_cu": 213.5,
     "kappa_sync": 2.647
   },
   "r3_step2_pair": {
-    "c9_capture": 0.5839,
-    "bss9_skill": 0.3827
+    "p_stat": 0.0811,
+    "ex_stat": 0.0369
   },
   "r4_step3_pair": {
-    "expected_breaches": 61.62,
-    "expected_excess": 262.7
+    "p_burst": 0.0118,
+    "ex_burst": 0.462
   },
-  "r5_mandate_call": "AUTHORIZED | Burst-Elastic Compute | Tier-2 Elevated SLA Reserve",
-  "spec_constants": {
-    "n_basis_variants": [
-      16,
-      20,
-      22,
-      26,
-      30
-    ],
-    "em_grid": [
-      31,
-      11
-    ],
-    "n_model_pairs": 36,
-    "mc_draws": 400000,
-    "mc_seed": 18806,
-    "trim_pcts": [
-      0.5,
-      1.0
-    ],
-    "shrink_pcts": [
-      0.5,
-      1.5
-    ],
-    "gh_nodes": [
-      15,
-      25,
-      35
-    ],
-    "t_dfs": [
-      12,
-      20
-    ],
-    "excess_base": 44,
-    "pct_divisor": 100.0,
-    "top_decile_pct": 10,
-    "ref_brier": 0.09,
-    "psd_floor": 0.0001
-  }
+  "r5_mandate_call": "AUTHORIZED | Burst-Elastic Compute | Tier-2 Elevated SLA Reserve"
 }

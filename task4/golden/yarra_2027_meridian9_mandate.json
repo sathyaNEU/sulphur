@@ -23,9 +23,11 @@
       "classification": "Burst-Elastic Compute"
     },
     "annual_sla_loss_exposure_aud_m": {
-      "value": 6.41,
-      "unrounded": 6.410251227551678,
-      "unit_penalty_aud_m": 0.25,
+      "value": 6.672,
+      "unrounded": 6.672494904331583,
+      "annual_windows": 20000,
+      "unit_penalty_aud_m": 0.0089,
+      "exposure_multiplier_aud_m": 178.0,
       "ratified_band": "[AUD 5.40M, AUD 7.75M)",
       "classification": "Tier-2 Elevated SLA Reserve"
     }
@@ -35,8 +37,8 @@
       "estimate": 213.5,
       "unrounded": 213.54291360305731,
       "band": [
-        207.1,
-        219.9
+        201.8,
+        220.1
       ],
       "historical_mean_active_cu": 80.66
     },
@@ -44,42 +46,42 @@
       "estimate": 2.647,
       "unrounded": 2.6474278328576832,
       "band": [
-        2.568,
-        2.727
+        2.502,
+        2.728
       ]
     },
-    "unified_9_model_top10_capture_c9": {
-      "estimate": 0.5839,
-      "unrounded": 0.5839007932496412,
+    "stationary_risk_exceedance_p_stat": {
+      "estimate": 0.0811,
+      "unrounded": 0.08114699126969871,
       "band": [
-        0.5664,
-        0.6066
-      ]
-    },
-    "unified_9_model_brier_skill_bss9": {
-      "estimate": 0.3827,
-      "unrounded": 0.3827423380302969,
-      "band": [
-        0.3633,
-        0.4127
-      ]
-    },
-    "expected_2027_sla_breach_batches": {
-      "estimate": 61.62,
-      "unrounded": 61.62233547729444,
-      "band": [
-        59.77,
-        65.33
+        0.0753,
+        0.0865
       ],
-      "scheduled_batches": 200,
-      "breach_cutoff_exceptions": 45
+      "risk_threshold": 1.4
     },
-    "expected_2027_excess_exceptions": {
-      "estimate": 262.7,
-      "unrounded": 262.7034755511564,
+    "stationary_expected_excess_risk_e_stat": {
+      "estimate": 0.0369,
+      "unrounded": 0.03686998119306044,
       "band": [
-        254.8,
-        308.5
+        0.035,
+        0.0394
+      ]
+    },
+    "unbuffered_burst_breach_prob_p_burst": {
+      "estimate": 0.0118,
+      "unrounded": 0.011818181818181818,
+      "band": [
+        0.0111,
+        0.0128
+      ],
+      "burst_ceiling_cu": 405.0
+    },
+    "unbuffered_expected_excess_load_cu": {
+      "estimate": 0.462,
+      "unrounded": 0.4619509096060205,
+      "band": [
+        0.437,
+        0.497
       ]
     }
   },
@@ -87,13 +89,14 @@
     "step1_noise_floor_diff_cu": 27.12,
     "step1_warped_fpca_resid_sd_cu": 30.25,
     "step1_ll_gain_over_single_template_nats": 22786.0,
-    "step2_triple_emp_optimal_brier": 0.06762,
-    "step2_triple_pred_optimal_brier": 0.06838,
-    "step2_triple_linear_pool_brier": 0.07295,
-    "step2_triple_naive_bayes_brier": 0.08562,
-    "step3_hllp_ll_gain_vs_batch_glmm_nats": 30.9,
-    "step3_hllp_ll_gain_vs_14feat_glmm_nats": 23.4,
-    "step3_hllp_ll_gain_vs_plain_llp_nats": 970.2
+    "step2_fk_killed_ou_ll": -60434.5,
+    "step2_nonpref_ou_ll": -63036.4,
+    "step2_ll_gain_over_nonpref_ou_nats": 2601.9,
+    "step3_buffered_time_reversibility_lag1_z": -17.0,
+    "step3_buffered_time_reversibility_lag2_z": -14.6,
+    "step3_min_phase_resid_c3_z": -6.1,
+    "step3_nmp_resid_c3_z": -1.1,
+    "step3_johnson_su_ll_gain_over_min_phase_nats": 14710.6
   },
   "conformed_archive_counts": {
     "step1": {
@@ -106,41 +109,44 @@
       "conformed_profile_rows": 96000
     },
     "step2": {
-      "total_shadow_rows": 33600,
-      "q1_percentage_rows_normalized": 8239,
-      "q2_q4_native_rows": 25361,
-      "active_models": 9,
-      "unique_triples": 84,
-      "empirical_anomaly_rate": 0.09955357142857142
+      "total_registry_streams": 836,
+      "active_production_streams": 800,
+      "excluded_streams": 36,
+      "zero_event_active_streams": 0,
+      "raw_monitor_rows": 14882,
+      "excluded_stream_rows": 600,
+      "duplicate_retransmissions_dropped": 185,
+      "conformed_active_events": 14097,
+      "conformed_transitions": 13297
     },
     "step3": {
-      "raw_audit_rows": 645,
-      "superseded_prelim_audits": 45,
-      "finalized_hist_batches": 600,
-      "hist_txn_rows": 35894,
-      "hist_total_exceptions": 18540,
-      "scheduled_2027_batches": 200,
-      "scheduled_2027_rows": 12000
+      "raw_load_rows": 20280,
+      "shadow_replay_dropped": 280,
+      "production_intervals": 20000,
+      "pre_aug_decicu_normalized": 7008,
+      "raw_audit_rows": 290,
+      "superseded_prelim_audits": 145,
+      "restated_intervals_applied": 145
     }
   },
   "rejected_alternatives": [
     {
-      "posture": "Standard Compute + Tier-3 Containment / Hold",
-      "exposure_aud_m": 21.05,
+      "posture": "Standard Compute + Tier-1 Standard Reserve (AUD 5.0M)",
+      "exposure_aud_m": 1.01,
       "kappa_sync": 1.174,
-      "rejection_basis": "Cross-sectional averaging smears warped runs (resid SD 72.52 vs 27.12 CU floor); linear probability pooling under-extremizes 3-model Brier (0.07295 vs 0.06762); Batch-Mean GLMM loses 30.9 nats on historical batches."
+      "rejection_basis": "Cross-sectional averaging smears warped runs (resid SD 72.47 vs 27.12 CU floor); LOCF risk weighting ignores state-dependent polling (losing 2601.9 nats vs killed-OU); raw buffered Y collapses tail excess by 97%."
     },
     {
       "posture": "Dedicated-Peak Compute + Tier-3 Containment / Hold",
-      "exposure_aud_m": 16.23,
+      "exposure_aud_m": 8.5,
       "kappa_sync": 3.372,
-      "rejection_basis": "Per-curve GCV-spline / 1-template peak stacking loses 22,786 nats vs joint amplitude-phase registration; accuracy-weighted probit ignores 6+3 correlation redundancy; 14-feature GLMM loses 23.4 nats on historical batches."
+      "rejection_basis": "Per-curve GCV-spline / local peak-centering / 1-template stacking loses 22,786 nats vs joint amplitude-phase registration; non-preferential CT-OU MLE loses 2601.9 nats; invertible minimum-phase MA(3) violates time-reversibility (z = -17.0) and loses 14,710.6 nats."
     },
     {
-      "posture": "Tier-1 Standard Reserve (AUD 5.0M)",
-      "exposure_aud_m": 4.3,
+      "posture": "Burst-Elastic Compute + Tier-1 Standard Reserve (AUD 5.0M)",
+      "exposure_aud_m": 1.61,
       "kappa_sync": 2.647,
-      "rejection_basis": "Independent Naive Bayes degrades 3-model Brier to 0.08562; Plain LLP (tau = 0) omits batch dispersion and loses 970.2 nats on historical batches."
+      "rejection_basis": "Using invertible minimum-phase MA(3) deconvolution (0.111 CU) leaves 3rd-order residual dependence (c3z = -6.1) and forfeits 14,710.6 nats of non-Gaussian likelihood."
     }
   ]
 }

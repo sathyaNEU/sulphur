@@ -2,7 +2,7 @@
 """
 metadata.py -- Writes task4/metadata.json with complete provenance, licenses,
 as_of date, distractor list, stated_inputs, and field_terms (zero method or
-answer leaks).
+answer leaks) for Architecture 19.
 """
 import json
 from pathlib import Path
@@ -17,12 +17,11 @@ def write_metadata(task_dir):
         ("deployment_tracks_2027.xlsx", "Yarra Predictive Systems Pty Ltd (Risk Governance)", "Ratified November 2026 compute posture and SLA reserve track boundaries alongside archived August provisional draft"),
         ("pipeline_cycle_profiles_2026.csv", "MERIDIAN-9 Compute Telemetry Collector", "Per-step compute-load observations across 2026 pipeline executions"),
         ("pipeline_registry_2026.tsv", "MERIDIAN-9 Run Lifecycle Registry", "Run status, revision history, hub assignment, standby overhead, and engine build log"),
-        ("shadow_triple_scores_2026.csv", "MERIDIAN-9 Shadow Evaluation Harness", "Rotating 3-model shadow probability evaluations and settled anomaly indicators across 2026"),
-        ("model_calibration_registry_2026.json", "MERIDIAN-9 Model Governance Catalog", "Active calibrated anomaly model metadata across M01 through M09"),
-        ("batch_transaction_features_2026.csv", "MERIDIAN-9 Settlement Clearing Gateway", "Individual transaction covariates for 2026 settled settlement batches"),
-        ("batch_settlement_audits_2026.sqlite", "MERIDIAN-9 Settlement Audit Store", "Batch-level finalized and superseded preliminary settlement exception counts plus clearing hub reference table"),
-        ("scheduled_2027_stress_batches.csv", "MERIDIAN-9 2027 Stress Roster", "Transaction-level covariates for scheduled 2027 clearing stress batches"),
-        ("meridian9_changelog_2026.txt", "MERIDIAN-9 Platform Engineering", "2026 release changelog documenting run revision logging, April probability scale cutover, and audit versioning"),
+        ("adaptive_risk_monitor_2026.csv", "MERIDIAN-9 Adaptive Risk Telemetry Collector", "Event-driven continuous-time risk monitor readings across 2026 clearing streams"),
+        ("clearing_stream_registry_2026.json", "MERIDIAN-9 Clearing Stream Governance Catalog", "Active, test, and decommissioned clearing stream roster and 160-hour window metadata"),
+        ("buffered_settlement_load_2026.csv", "MERIDIAN-9 Clearing Buffer Gateway", "Consecutive 15-minute buffered clearing-load telemetry across 2026 production intervals"),
+        ("clearing_buffer_audit_2026.sqlite", "MERIDIAN-9 Buffer Settlement Audit Store", "Interval-level finalized and superseded preliminary clearing-load restatements plus clearing hub reference table"),
+        ("meridian9_changelog_2026.txt", "MERIDIAN-9 Platform Engineering", "2026 release changelog documenting run revision logging, duplicate packet semantics, August deci-CU scale cutover, and audit versioning"),
         ("governance_correspondence_nov2026.txt", "Yarra Predictive Systems Pty Ltd", "November 2026 governance sign-off correspondence confirming ratified schedule authority and review exclusions"),
         ("meridian8_2025_postmortem.pdf", "Yarra Predictive Systems Pty Ltd (Operations)", "Historical 2025 legacy MERIDIAN-8 capacity and incident retrospective"),
         ("compute_vendor_tariffs_2026.xlsx", "Yarra Predictive Systems Pty Ltd (Procurement)", "2026 Australian cloud compute vendor rate cards and reserved instance pricing"),
@@ -46,15 +45,15 @@ def write_metadata(task_dir):
             "support_ticket_queue_2026.csv",
         ],
         "stated_inputs": [
-            "2.00", "2.95", "5.40", "7.75", "5.0", "7.5", "0.25", "250000", "250,000",
-            "0.10", "10%", "0.09", "60", "45", "44", "75%", "84", "200", "128.0", "122.0", "116.0", "112.0",
-            "100.0", "100", "2026", "2027", "164", "22", "1.80", "2.50", "4.20", "6.10", "0.22",
+            "2.00", "2.95", "5.40", "7.75", "5.0", "7.5", "0.0089", "8900", "8,900", "178.0", "178",
+            "20000", "20,000", "160", "160.0", "1.40", "405.0", "405", "15", "10", "10.0", "60",
+            "128.0", "122.0", "116.0", "112.0", "2026", "2027", "164", "22", "1.80", "2.50", "4.20", "6.10", "0.0078", "7800", "7,800",
         ],
         "field_terms": [
             "meridian", "sap-2027", "yarra", "melbourne", "compute", "standby",
-            "shadow", "brier", "capture", "anomaly", "settlement", "stress", "batch",
-            "breach", "exception", "reserve", "containment", "posture", "clearing",
-            "telemetry", "provisional", "ratified", "calibration", "postmortem", "tariff",
+            "adaptive", "stream", "risk", "buffer", "buffered", "unbuffered", "burst", "settlement",
+            "breach", "excess", "reserve", "containment", "posture", "clearing",
+            "telemetry", "provisional", "ratified", "postmortem", "tariff", "restatement",
         ],
         "files": [
             {

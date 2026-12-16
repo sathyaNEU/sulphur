@@ -8,15 +8,15 @@ World: Yarra Predictive Systems Pty Ltd (Melbourne, Australia, AUD)
 under Statistical Assurance Policy SAP-2027.
 
 Three completely independent, operator-level statistical pillars:
-  S1 (Step 1, axis=when, 25 pts — live-proven L166 from Arch 18):
+  S1 (Step 1, axis=when, 25 pts -- live-proven L166 from Arch 18):
      Joint Amplitude-Phase Warped-FPCA EM Registration on 1,600 noisy
      non-rigidly warped two-stage pipeline compute profiles (T=60).
-  S2 (Step 2, axis=who, 25 pts — virgin):
+  S2 (Step 2, axis=who, 25 pts -- virgin):
      Preferential Continuous-Time Sampling Deconvolution via Exact
      Full-Path Killed-Generator Feynman-Kac OU MLE across 800 adaptive
      telemetry streams (160h window) whose Poisson reporting rate rises
      exponentially with the latent risk state.
-  S3 (Step 3, axis=what, 25 pts — virgin):
+  S3 (Step 3, axis=what, 25 pts -- virgin):
      Non-Minimum-Phase Causal Ramp-Up Buffer Blind Deconvolution on
      20,000 consecutive 15-minute buffered clearing intervals produced by
      a load-conserving 4-tap ramp-up release buffer with skewed Gamma
@@ -675,7 +675,7 @@ def _eval_nonpref_ou_joint_ll(w2, mf, thf, sdf):
 
 
 def fit_step2_all(w2):
-    # Primary: Uncapped full-path Feynman-Kac Killed-OU MLE (G=75) — zero polling-cap knowledge needed!
+    # Primary: Uncapped full-path Feynman-Kac Killed-OU MLE (G=75) -- zero polling-cap knowledge needed!
     prim = fit_fk_killed_ou(w2, G=75, include_boundaries=True, cap=None)
     x0 = prim["x_opt"]
     variants = [("fk_full_G75_uncapped", prim["p_stat"], prim["ex_stat"])]

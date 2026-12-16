@@ -76,7 +76,7 @@ def main():
         return 1
     if not args.skip_verify:
         verify.main()
-    print("BUILD COMPLETE: task4 Architecture 18")
+    print("BUILD COMPLETE: task4 Architecture 19")
     return 0
 
 

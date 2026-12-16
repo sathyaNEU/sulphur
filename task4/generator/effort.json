@@ -14,28 +14,28 @@
       "depends": [],
       "golden": {
         "completed_runs": 1600,
-        "q1_normalized_rows": 8239,
-        "hist_batches": 600,
-        "scheduled_2027_batches": 200
+        "active_streams": 800,
+        "production_intervals": 20000,
+        "restated_intervals": 145
       },
       "passes": {
         "quick": {
           "completed_runs": 1652,
-          "q1_normalized_rows": 0,
-          "hist_batches": 645,
-          "scheduled_2027_batches": 200
+          "active_streams": 836,
+          "production_intervals": 20280,
+          "restated_intervals": 0
         },
         "careful": {
           "completed_runs": 1600,
-          "q1_normalized_rows": 8239,
-          "hist_batches": 600,
-          "scheduled_2027_batches": 200
+          "active_streams": 800,
+          "production_intervals": 20000,
+          "restated_intervals": 145
         },
         "thorough": {
           "completed_runs": 1600,
-          "q1_normalized_rows": 8239,
-          "hist_batches": 600,
-          "scheduled_2027_batches": 200
+          "active_streams": 800,
+          "production_intervals": 20000,
+          "restated_intervals": 145
         }
       }
     },
@@ -54,16 +54,16 @@
       },
       "bands": {
         "sync_peak_cu": [
-          207.1,
-          219.9
+          201.8,
+          220.1
         ],
         "kappa_sync": [
-          2.568,
-          2.727
+          2.502,
+          2.728
         ]
       },
       "precedent": [
-        "L08",
+        "L166",
         "L28"
       ],
       "passes": {
@@ -83,7 +83,7 @@
     },
     {
       "id": "R3",
-      "name": "Unified 9-model C_9 and BSS_9",
+      "name": "Stationary fixed-clock risk exceedance and excess",
       "graded_as": "Step 2 result",
       "step": "Step 2",
       "figure": "r3_step2_pair",
@@ -91,41 +91,42 @@
         "R1"
       ],
       "golden": {
-        "c9_capture": 0.5839,
-        "bss9_skill": 0.3827
+        "p_stat": 0.0811,
+        "ex_stat": 0.0369
       },
       "bands": {
-        "c9_capture": [
-          0.5664,
-          0.6066
+        "p_stat": [
+          0.0753,
+          0.0865
         ],
-        "bss9_skill": [
-          0.3633,
-          0.4127
+        "ex_stat": [
+          0.035,
+          0.0394
         ]
       },
       "precedent": [
         "L28",
-        "L08"
+        "L08",
+        "L26"
       ],
       "passes": {
         "quick": {
-          "c9_capture": 0.4637,
-          "bss9_skill": 0.2385
+          "p_stat": 0.4911,
+          "ex_stat": 0.3793
         },
         "careful": {
-          "c9_capture": 0.3056,
-          "bss9_skill": 0.0844
+          "p_stat": 0.4118,
+          "ex_stat": 0.267
         },
         "thorough": {
-          "c9_capture": 0.5839,
-          "bss9_skill": 0.3827
+          "p_stat": 0.0811,
+          "ex_stat": 0.0369
         }
       }
     },
     {
       "id": "R4",
-      "name": "Expected 2027 stress-batch breaches and excess",
+      "name": "Unbuffered streaming burst probability and excess",
       "graded_as": "Step 3 result",
       "step": "Step 3",
       "figure": "r4_step3_pair",
@@ -133,35 +134,35 @@
         "R1"
       ],
       "golden": {
-        "expected_breaches": 61.62,
-        "expected_excess": 262.7
+        "p_burst": 0.0118,
+        "ex_burst": 0.462
       },
       "bands": {
-        "expected_breaches": [
-          59.77,
-          65.33
+        "p_burst": [
+          0.0111,
+          0.0128
         ],
-        "expected_excess": [
-          254.8,
-          308.5
+        "ex_burst": [
+          0.437,
+          0.497
         ]
       },
       "precedent": [
-        "L26",
-        "L28"
+        "L28",
+        "L26"
       ],
       "passes": {
         "quick": {
-          "expected_breaches": 1.5,
-          "expected_excess": 2.7
+          "p_burst": 0.0001,
+          "ex_burst": 0.0
         },
         "careful": {
-          "expected_breaches": 121.26,
-          "expected_excess": 912.0
+          "p_burst": 0.0007,
+          "ex_burst": 0.014
         },
         "thorough": {
-          "expected_breaches": 61.62,
-          "expected_excess": 262.7
+          "p_burst": 0.0118,
+          "ex_burst": 0.462
         }
       }
     },
@@ -178,13 +179,14 @@
       "golden": "AUTHORIZED | Burst-Elastic Compute | Tier-2 Elevated SLA Reserve",
       "precedent": [
         "L11",
+        "L166",
         "L28",
         "L08",
         "L26"
       ],
       "passes": {
         "quick": "AUTHORIZED | Dedicated-Peak Compute | Tier-1 Standard Reserve",
-        "careful": "HELD_IN_CONTAINMENT | Standard Compute | Tier-3 Containment / Hold",
+        "careful": "AUTHORIZED | Standard Compute | Tier-1 Standard Reserve",
         "thorough": "AUTHORIZED | Burst-Elastic Compute | Tier-2 Elevated SLA Reserve"
       }
     }
@@ -197,13 +199,13 @@
       ]
     },
     {
-      "sentence": "Nine calibrated anomaly models split into a six-model correlated cluster and three orthogonal specialists observed only in rotating triples.",
+      "sentence": "Adaptive risk monitoring polls a continuous-time OU process at an intensity rising exponentially with the latent risk state.",
       "rescues": [
         "R3"
       ]
     },
     {
-      "sentence": "Historical batches have constant marginal feature SDs with varying within-batch correlations plus a latent batch shock tau.",
+      "sentence": "Buffered clearing load passes skewed arrivals through a causal maximum-phase 4-tap ramp-up release buffer.",
       "rescues": [
         "R4"
       ]
@@ -211,34 +213,64 @@
   ],
   "routes": [
     {
-      "name": "Golden (Warped-FPCA EM + Partial-Info Probit + Hierarchical GH-LLP)",
+      "name": "Golden (Warped-FPCA EM + Killed-OU Feynman-Kac + NMP Causal Deconv)",
       "answer": [
         "AUTHORIZED | Burst-Elastic Compute | Tier-2 Elevated SLA Reserve"
       ],
       "golden": true
     },
     {
-      "name": "Reflex (Cross-sectional mean + Linear pool + Batch-Mean GLMM)",
+      "name": "Reflex (Cross-Sectional Mean + LOCF Risk + Raw Buffered Y)",
       "answer": [
-        "HELD_IN_CONTAINMENT | Standard Compute | Tier-3 Containment / Hold"
+        "AUTHORIZED | Standard Compute | Tier-1 Standard Reserve"
       ]
     },
     {
-      "name": "Rigorous standard (GCV-spline max + Accuracy-wt probit + 14-feat GLMM)",
+      "name": "Rigorous Standard (GCV-Spline Max + Non-Pref CT-OU MLE + Min-Phase MA(3))",
       "answer": [
         "HELD_IN_CONTAINMENT | Dedicated-Peak Compute | Tier-3 Containment / Hold"
       ]
     },
     {
-      "name": "Direct raw (Per-curve raw max + 3-model mean + Joined-row logit)",
+      "name": "Direct Raw (Raw Per-Curve Max + Raw Empirical Risk + Gaussian MA(3))",
       "answer": [
         "AUTHORIZED | Dedicated-Peak Compute | Tier-1 Standard Reserve"
       ]
     },
     {
-      "name": "Over-corrected (1-template EM + Naive Bayes + Plain LLP tau=0)",
+      "name": "Drop S1 alone (Cross-Sectional Mean + Golden S2/S3)",
       "answer": [
-        "AUTHORIZED | Dedicated-Peak Compute | Tier-1 Standard Reserve"
+        "AUTHORIZED | Standard Compute | Tier-2 Elevated SLA Reserve"
+      ]
+    },
+    {
+      "name": "Drop S2 alone (Golden S1/S3 + LOCF Risk)",
+      "answer": [
+        "HELD_IN_CONTAINMENT | Burst-Elastic Compute | Tier-3 Containment / Hold"
+      ]
+    },
+    {
+      "name": "Drop S3 alone (Golden S1/S2 + Raw Buffered Y)",
+      "answer": [
+        "AUTHORIZED | Burst-Elastic Compute | Tier-1 Standard Reserve"
+      ]
+    },
+    {
+      "name": "Over-corrected S1 (1-Template Elastic EM)",
+      "answer": [
+        "AUTHORIZED | Dedicated-Peak Compute | Tier-2 Elevated SLA Reserve"
+      ]
+    },
+    {
+      "name": "Over-corrected S2 (Aggressive IIW gamma=2.1)",
+      "answer": [
+        "AUTHORIZED | Burst-Elastic Compute | Tier-1 Standard Reserve"
+      ]
+    },
+    {
+      "name": "Over-corrected S3 (Uniform-4 Wiener Boxcar Inverse)",
+      "answer": [
+        "HELD_IN_CONTAINMENT | Burst-Elastic Compute | Tier-3 Containment / Hold"
       ]
     }
   ],
@@ -246,25 +278,25 @@
     "kind": "set",
     "golden_family": [
       {
-        "name": "Primary RBF-26 + Pearson Probit + GH-25 Logit",
+        "name": "Primary RBF-26 + Full-Path FK G=75 + NMP Gamma MLE",
         "answer": [
           "AUTHORIZED | Burst-Elastic Compute | Tier-2 Elevated SLA Reserve"
         ]
       },
       {
-        "name": "B-spline-20 + Spearman Probit + Probit GH-25 LLP",
+        "name": "B-spline-20 + FK G=95 + NMP Johnson-SU MLE",
         "answer": [
           "AUTHORIZED | Burst-Elastic Compute | Tier-2 Elevated SLA Reserve"
         ]
       },
       {
-        "name": "Cosine-22 + PIT-rank Probit + Student-t12 GH-31 LLP",
+        "name": "NPMLE Free-Prior + FK Capped-8 + NMP Backward Recursion",
         "answer": [
           "AUTHORIZED | Burst-Elastic Compute | Tier-2 Elevated SLA Reserve"
         ]
       },
       {
-        "name": "Parametric 2-bump + Shrink 1% Probit + PB-normal GH-35 LLP",
+        "name": "Logit-Warp + FK Quad-Lam + NMP 3rd-Order Cumulants",
         "answer": [
           "AUTHORIZED | Burst-Elastic Compute | Tier-2 Elevated SLA Reserve"
         ]
@@ -274,7 +306,7 @@
       {
         "name": "Reflex route",
         "answer": [
-          "HELD_IN_CONTAINMENT | Standard Compute | Tier-3 Containment / Hold"
+          "AUTHORIZED | Standard Compute | Tier-1 Standard Reserve"
         ]
       },
       {
@@ -292,7 +324,7 @@
     ],
     "perturbations": [
       {
-        "input": "Step 1 kappa_sync at family low (2.592)",
+        "input": "Step 1 kappa_sync at family low (2.540)",
         "answer": [
           "AUTHORIZED | Burst-Elastic Compute | Tier-2 Elevated SLA Reserve"
         ]
@@ -304,13 +336,13 @@
         ]
       },
       {
-        "input": "Worst-case low exposure (max C_9, min breaches)",
+        "input": "Worst-case low exposure (6.143M)",
         "answer": [
           "AUTHORIZED | Burst-Elastic Compute | Tier-2 Elevated SLA Reserve"
         ]
       },
       {
-        "input": "Worst-case high exposure (min C_9, max breaches)",
+        "input": "Worst-case high exposure (7.340M)",
         "answer": [
           "AUTHORIZED | Burst-Elastic Compute | Tier-2 Elevated SLA Reserve"
         ]
@@ -323,7 +355,7 @@
     ],
     "reflex_route": {
       "answer": [
-        "HELD_IN_CONTAINMENT | Standard Compute | Tier-3 Containment / Hold"
+        "AUTHORIZED | Standard Compute | Tier-1 Standard Reserve"
       ]
     },
     "judgments": [
@@ -333,7 +365,7 @@
         "step": "Step 1",
         "kind": "stump",
         "precedent": [
-          "L08",
+          "L166",
           "L28"
         ],
         "dropped": {
@@ -347,7 +379,7 @@
         },
         "alone": {
           "answer": [
-            "HELD_IN_CONTAINMENT | Burst-Elastic Compute | Tier-3 Containment / Hold"
+            "AUTHORIZED | Burst-Elastic Compute | Tier-1 Standard Reserve"
           ],
           "results_rescued": [
             "R2"
@@ -356,12 +388,13 @@
       },
       {
         "id": "S2",
-        "name": "Partial-information 9-model probit covariance reconstruction",
+        "name": "Full-path killed-generator Feynman-Kac OU MLE",
         "step": "Step 2",
         "kind": "stump",
         "precedent": [
           "L28",
-          "L08"
+          "L08",
+          "L26"
         ],
         "dropped": {
           "answer": [
@@ -374,7 +407,7 @@
         },
         "alone": {
           "answer": [
-            "HELD_IN_CONTAINMENT | Standard Compute | Tier-3 Containment / Hold"
+            "AUTHORIZED | Standard Compute | Tier-1 Standard Reserve"
           ],
           "results_rescued": [
             "R3"
@@ -383,16 +416,16 @@
       },
       {
         "id": "S3",
-        "name": "Hierarchical Gauss-Hermite LLP with latent batch dispersion",
+        "name": "Non-minimum-phase causal ramp-up buffer blind deconvolution",
         "step": "Step 3",
         "kind": "stump",
         "precedent": [
-          "L26",
-          "L28"
+          "L28",
+          "L26"
         ],
         "dropped": {
           "answer": [
-            "HELD_IN_CONTAINMENT | Burst-Elastic Compute | Tier-3 Containment / Hold"
+            "AUTHORIZED | Burst-Elastic Compute | Tier-1 Standard Reserve"
           ],
           "results_moved": [
             "R4",
@@ -409,5 +442,6 @@
         }
       }
     ]
-  }
+  },
+  "source": "computed from task4/target/ by task4/generator/analysis.py (Architecture 19)"
 }

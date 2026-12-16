@@ -1,12 +1,12 @@
 {
  "task": "task4",
- "status": "DRAWN",
+ "status": "READY",
  "domain": "general-statistics-data-science",
  "subdomain": "bayesian-modeling-posterior-inference",
  "client_domain": "general-statistics-data-science",
  "objective": "forecasting",
- "stage": 2,
- "stage_name": "design",
+ "stage": 5,
+ "stage_name": "ready",
  "updated": "2026-12-16",
  "doctrine": "throughout",
  "architecture": 19,
@@ -14,52 +14,42 @@
  "call": "Authorize January 2027 MERIDIAN-9 rollout on Burst-Elastic Compute (kappa_sync = 2.647 in [2.00, 2.95)) with Tier-2 Elevated SLA Reserve of AUD 7.5M (Annual_SLA_Exposure_M = AUD 6.673M in [5.40, 7.75))",
  "chain": "R1 conformed 1,600 pipeline runs, 800 active adaptive risk streams, and 20,000 consecutive 15-min buffered intervals; R2 joint warped-FPCA EM P_sync (213.5 CU) and kappa_sync (2.647); R3 killed-OU Feynman-Kac MLE P_stat (0.0811) and E_stat_excess (0.0369); R4 non-minimum-phase causal buffer deconvolution P_burst (0.0118) and E_burst_excess (0.462 CU); R5 Burst-Elastic Compute + Tier-2 Elevated SLA Reserve (AUD 7.5M)",
  "stump": "Level 5 (three all-hard 25/25/25 steps): reflex/rigorous/cutoff/generous/hedge routes all earn 10/100; any two hard steps lost earn 35/100; every coded one-fact shortcut earns 0% of its step; zero textbook equations or method caveats in SAP-2027",
- "zip_md5": "b0c36c401d7dff6131bbf409e922fe3f",
- "zip_sha256_16": "fb1a7eeea299d8ad",
- "golden_zip_md5": "1d09dd6bffda0452d6c2e58a93544d69",
- "golden_zip_sha256_16": "4058b9301545a7a3",
+ "zip_md5": "23ee75bcab481a10f9fac291a1b58547",
+ "zip_sha256_16": "cb294acc7ae1b0e0",
+ "golden_zip_md5": "af71f3cc40eb73f9b91acfc27a7bc3e0",
+ "golden_zip_sha256_16": "4c646cda89eb6b94",
  "prompt_md5": "3e880f0938bf9eb1cd00f2b99e48d84f",
- "submission_md5": "f95cce44065d355f91632beaa831876d",
+ "submission_md5": "725d48d4d52f10360e38284bb13a30a2",
  "precut": {
   "exit": 0,
   "date": "2026-12-16",
-  "checks": "DRAWN stage 2: core.py CORE PASS level 5 (37/37 PASS); precut.py 123/123 PASS (0 FAIL, 0 WARN); guard/skeleton/heart/validate/template_check/voice-check all PASS"
+  "checks": "READY stage 5: core.py CORE PASS level 5 (37/37 PASS); precut.py 123/123 PASS; effort.py 27/27 PASS (quick 10.0, careful 10.0, thorough 100.0); checks.py 54/54 PASS; verify.py PASS (max_diff 2.96e-12); figures_check.py 202/202 PASS; steps_block_check.py PASS; audit_containers.py 0 FAIL 0 WARN; byte-identical rebuild PASS"
  },
  "leak": {
-  "verdict": "pending",
-  "date": ""
+  "verdict": "CLEAN",
+  "mechanical": "REVIEW (0 LEAK; 9 mechanical REVIEW items ruled harmless in DESIGN_NOTE.md; dates sweep clean <= 2026-12-31)",
+  "reader": "CLEAN (14/14 files blindly audited incl. binary exports by isolated leak-reader 3cd6dd473d680abbf2eff1290cf5d100)",
+  "date": "2026-12-16"
  },
  "duplicate_check": {
   "skeleton": "PASS (0 BLOCK, 0 WARN, severity none)",
   "guard": "PASS (0 BLOCK, 0 WARN, max external driver sim 0.08)",
   "heart": "PASS (0 BLOCK, 0 WARN; nearest external card ag_task14 v4 at 0.06; house-template frame 1/8 PASS)",
-  "surface": "pending Stage 3 pack cut",
-  "template_check": "PASS (0 BLOCK, 0 WARN, combo=single_figure_and_uncertainty_bound, form=go_hold_stop_on_figure, nearest 2/6)"
+  "surface": "PASS (52 builds screened, 50 pairs in scope, 0 promoted pairs; nearest ag_task2 at 0.095)",
+  "template_check": "PASS (0 BLOCK, 0 WARN, combo=single_figure_and_uncertainty_bound, form=go_hold_stop_on_figure, nearest 2/6 task6 v22)"
  },
  "judge": {
-  "verdict": "pending",
-  "date": ""
- },
- "holistic": {
-  "date": "2026-12-16",
-  "mode": "holistic",
-  "report": "runs/arch18/holistic_check_v6.md",
-  "correctness": "passed",
-  "determinism": "pinned",
-  "run1": 0.66,
-  "run2": null,
-  "mean": 0.66,
-  "gate": "failed (0.50 or above; single-response mode)",
-  "steps": "3 independent steps (3 hard), labels present, heaviest step share 27%, largest item 19%",
-  "verdict": "failed",
-  "score": 2,
-  "disposition": "SEND_BACK",
-  "must_fix": [
-   "(blocking) Redesign Step 2 and/or Step 3 analytically (or add a fourth independent hard step) while keeping Step 1 intact, so strong runs fail at least two hard steps and average strictly below 0.50.",
-   "(required, not blocking) Widen written Step 1 bands to 201.0 to 224.0 CU (2.48 to 2.79) to cover all valid two-stage variants (NPMLE free prior, centered D2 RBF, non-power logit warp).",
-   "(required, not blocking) Add Run 1 valid routes (K2 class-conditional Gaussian factor MLE; exact Poisson-Binomial hierarchical probit) and wrong Step 1 route (local Gaussian peak-offset alignment) to the alternatives box.",
-   "(required, not blocking) Archive solver deliverable files alongside run1.md and collect two independent platform responses before final audit."
-  ]
+  "verdict": "DETERMINISTIC",
+  "disposition": "APPROVE",
+  "mode": "determinism",
+  "report": "task4/determinism_check_report.md",
+  "target_zip_md5": "23ee75bcab481a10f9fac291a1b58547",
+  "figures_checked": 39,
+  "mismatches": 0,
+  "unpinned_forks": 0,
+  "giveaways": 0,
+  "must_fix": [],
+  "date": "2026-12-16"
  },
  "paper_pair": 10.0,
  "effort": {
@@ -137,12 +127,12 @@
   }
  ],
  "resume": "",
- "approved": "",
+ "approved": "2026-12-16",
  "delivered": "",
  "portal": {
-  "status": "DRAWN",
+  "status": "READY",
   "date": "2026-12-16",
-  "note": "Architecture 19 DRAWN (CORE PASS level 5, precut 123/123 PASS)"
+  "note": "Architecture 19 READY for upload (target.zip cb294acc7ae1b0e0, golden.zip 4c646cda89eb6b94; leak CLEAN 14/14, determinism-judge DETERMINISTIC APPROVE, gates.py --full 0 FAIL)"
  },
  "portal_id": "",
  "portal_status": "",
@@ -311,6 +301,10 @@
   {
    "date": "2026-12-16",
    "event": "DRAWN Architecture 19 (Yarra Predictive Systems Pty Ltd, Melbourne, AUD - MERIDIAN-9 / SAP-2027): keeps live-proven Step 1 (L166 joint amplitude-phase warped-FPCA EM, widened 16-variant band [201.8, 220.1] CU / [2.502, 2.728] covering NPMLE free-prior, extended RBF, logit warp) and replaces Steps 2 & 3 with two virgin operator-level statistical pillars (Step 2: preferential continuous-time killed-generator Feynman-Kac OU MLE, +2,601.9 nats; Step 3: 4-tap causal maximum-phase ramp-up buffer blind deconvolution, Y time-rev z=-17.0, +14,710.6 nats Johnson-SU LL gain); core.py CORE PASS level 5 (37/37 PASS, 10/100 across all reflex/rigorous/run routes, 35/100 on every 2-step loss, 0% on every one-fact catch, zero Step 2 x Step 3 cancellation), precut 123/123 PASS (0 FAIL, 0 WARN), guard/skeleton/heart/template_check/voice-check all PASS."
+  },
+  {
+   "date": "2026-12-16",
+   "event": "Stage 3 BUILD, Stage 4 CHECK (Passes 1-2), and Stage 5 APPROVE/READY completed for Architecture 19 (Yarra Predictive Systems Pty Ltd, Melbourne, AUD - MERIDIAN-9 / SAP-2027): built 13-file target pack across 7 formats (pipeline_cycle_profiles_2026.csv 99,754 rows, adaptive_risk_monitor_2026.csv 14,882 rows, buffered_settlement_load_2026.csv 20,280 rows, 3 unlabelled distractors), JSON + 6-tab live-formula Excel golden deliverables (yarra_2027_meridian9_mandate.json, yarra_2027_meridian9_forecast.xlsx), submission.md, metadata.json, checks.py (54/54 PASS), and independent verify.py (PASS max_diff 2.96e-12). Pass 1 audits fixed 3 non-blocking realism details (changelog SCADA fixed-decimal wording, clearing_stream_registry_2026.json catalog_as_of 2026-12-29, uniform 0.01h collector clock + continuous stale retry jitter in adaptive_risk_monitor_2026.csv) while keeping all three conformed active datasets 100% bit-for-bit identical. Pass 2 isolated leak-reader returned CLEAN across all 14/14 files (including plain-text exports of all 3 binary files) and determinism-judge returned DETERMINISTIC APPROVE scoped to final target.zip md5 23ee75bcab481a10f9fac291a1b58547 (39/39 figures exact, 0 mismatches, 0 unpinned forks, 0 giveaways). Approved and set READY on target.zip cb294acc7ae1b0e0 and golden.zip 4c646cda89eb6b94 (gates.py --full 0 FAIL, effort 27/27 PASS, figures_check 202/202 PASS, audit_containers 0 FAIL 0 WARN, byte-identical rebuild PASS, heart PASS max external sim 0.06, surface 0 promoted pairs)."
   }
  ],
  "runs": {

@@ -337,4 +337,15 @@ Direct route: Raw per-curve max (`3.985x`) + Raw empirical risk (`0.4911`) + Gau
 
 ## Leak review rulings
 
-(Pending Stage 4 mechanical sweep and isolated `leak-reader` audit on the cut Architecture 19 pack.)
+Every mechanical `REVIEW` line in `task4/leak_check_report.md` (9 items across sweeps 1, 3, 4, 6, and 12; 0 `LEAK`, dates sweep clean) was audited blindly across all 14/14 files (`prompt.txt` + 13 pack files) by isolated `leak-reader` (`3cd6dd473d680abbf2eff1290cf5d100`, verdict `CLEAN`) and ruled `harmless`:
+
+1. **Sweep 1 (`governance_correspondence_nov2026.txt`):** Harmless. Authentic internal CRO / Risk Finance / External Assurance email chain (19-20 Nov 2026 AEDT) documenting that `Ratified_Nov2026` governs over the archived `Provisional_Aug2026` draft; contains no data descriptions, statistical methods, or answer hints.
+2. **Sweep 1 (`meridian9_changelog_2026.txt`):** Harmless. Authentic platform engineering release log (`v9.1.2` through `v9.3.4`, dates matching telemetry `engine_build` transitions) documenting the `2026-08-01 00:00 UTC` deci-CU to native-CU cutover and lifecycle semantics; not an analyst-facing note.
+3. **Sweep 3 (`SAP-2027_statistical_assurance_policy.pdf`, figure `3.1`):** Harmless false positive. Substring `3.1` is policy section number `3.1 Synchronized Peak Compute Load (P_sync)`, not a golden forecast value.
+4. **Sweep 3 (`SAP-2027_statistical_assurance_policy.pdf`, figure `3.2`):** Harmless false positive. Substring `3.2` is policy section number `3.2 Stationary Fixed-Clock Risk Exceedance (P_stat)`, not a golden forecast value.
+5. **Sweep 3 (`SAP-2027_statistical_assurance_policy.pdf`, figure `3.3`):** Harmless false positive. Substring `3.3` is policy section number `3.3 Unbuffered Streaming Burst Breach Probability (P_burst)`, not a golden forecast value.
+6. **Sweep 4 (`SAP-2027_statistical_assurance_policy.pdf`, 7 design-note terms: `standard`, `excess`, `factor`, `exposure`, `annual`, `burst-elastic`):** Harmless. Ordinary policy nouns and neutral track labels (`Standard Compute`, `Burst-Elastic Compute`, `Compute_Peak_Factor`, `Annual_SLA_Exposure_M`, expected excess); zero statistical methods, estimators, or analytical moves are named anywhere in the document.
+7. **Sweep 6 (`SAP-2027_statistical_assurance_policy.pdf`, 6 of 6 candidates beside numbers):** Harmless. Section 4 defines the neutral Band 0 / Band 1 / Band 2 threshold table (`< 2.00`, `2.00 to < 2.95`, `>= 2.95`; `< AUD 5.40M`, `AUD 5.40M to < AUD 7.75M`, `>= AUD 7.75M`) symmetrically without scoring, ranking, or pointing to any candidate.
+8. **Sweep 6 (`deployment_tracks_2027.xlsx`, 5 of 6 candidates beside numbers):** Harmless. Neutral parameter lookup register (`Ratified_Nov2026` and archived `Provisional_Aug2026`) verified blindly from full formula/value export; contains no candidate scores, pre-selected posture/tier, or decision formulas.
+9. **Sweep 12 (`meridian9_changelog_2026.txt`, 6 column names: `buffered_load`, `event_seq`, `ingest_utc`, `run_revision`, `run_status`, `stream_id`):** Harmless. Authentic engineering schema changelog explaining software release behavior (`v9.1.2` lifecycle statuses, packet retry sequence semantics, and `v9.2.3` deci-CU telemetry cutover); does not reveal any statistical estimator or analytical move.
+
