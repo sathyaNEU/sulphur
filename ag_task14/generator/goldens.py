@@ -240,7 +240,7 @@ def _write_reserve_model_xlsx(golden_dir: Path, figs: Dict[str, Any]) -> Path:
         ("Step 1: Merchant Opportunity Shadow Rate", "c_opp = 52.0 * beta_perm", "='02_RE_Euler_OppCost'!C8", "EUR k/MW-yr", "02_RE_Euler_OppCost", "#,##0.000"),
         ("Step 2: Actuarial Contingency Jump Scale", "sigma_jump = sqrt(JV_ann/18500)", "='03_ACE_Deconvolution'!C10", "MW", "03_ACE_Deconvolution", "#,##0.000"),
         ("Step 3: Distributed VPP Firm Accreditation", "R_vpp = 105.0 * beta_DR", "='04_VPP_Short_Side'!C8", "MW", "04_VPP_Short_Side", "#,##0.000"),
-        ("Valid-Estimator Battery Decision Flips", "216 core / 324 ext grid", "='05_Cost_Curve'!C20", "flips / 324", "05_Cost_Curve", "#,##0"),
+        ("FCR_50MW sigma_jump Safety Headroom", "min(to FCR_40, to FCR_60)", "=MIN('05_Cost_Curve'!C21,'05_Cost_Curve'!C22)", "MW to nearest block switch", "05_Cost_Curve", "#,##0.00"),
         ("Workbook Audit Reconciliation Status", "15 live formula checks", "='07_Audit_Checks'!C22", "ALL PASS required", "07_Audit_Checks", "@"),
     ]
     for idx, (lbl, sym, form, unit, src, nfmt) in enumerate(kpi_rows, 7):
@@ -654,16 +654,16 @@ def _write_reserve_model_xlsx(golden_dir: Path, figs: Dict[str, Any]) -> Path:
             elif ci >= 3:
                 cell.fill = calc_fill
 
-    ws5["A15"] = "Continuous Minimizer and Valid-Estimator Robustness Battery"
+    ws5["A15"] = "Continuous Minimizer and Underwriting Decision Boundaries"
     ws5["A15"].font = f_h2
     rob_rows = [
         ("Continuous Cost-Minimizing Reserve (R*_cont, MW)", d["continuous_r_star_mw"], "#,##0.0000"),
         ("Continuous BESS Lock-Up (R*_cont - R_vpp, MW)", "=C16-'04_VPP_Short_Side'!C8", "#,##0.0000"),
-        ("Valid-Estimator Battery Continuous R* Min (324 ext, MW)", vb["all_valid_r_cont_min_mw"], "#,##0.0000"),
-        ("Valid-Estimator Battery Continuous R* Max (324 ext, MW)", vb["all_valid_r_cont_max_mw"], "#,##0.0000"),
-        ("Decision Flips across 216 Core / 324 Extended Combos", vb["all_valid_flips"], "#,##0"),
-        ("Valid-Estimator Runner-Up Margin Min (EUR M/yr)", vb["margin_min_eur_m"], "#,##0.0000"),
-        ("Valid-Estimator Runner-Up Margin Max (EUR M/yr)", vb["margin_max_eur_m"], "#,##0.0000"),
+        ("FCR_50MW Step 1 c_opp Switch Floor (EUR k/MW-yr)", s1["fcr50_to_60_copp_floor"], "#,##0.00"),
+        ("FCR_50MW Step 2 sigma_jump Floor vs FCR_40MW (MW)", s2["fcr50_sig_jump_floor_mw"], "#,##0.00"),
+        ("FCR_50MW Step 2 sigma_jump Ceiling vs FCR_60MW (MW)", s2["fcr50_sig_jump_ceil_mw"], "#,##0.00"),
+        ("Headroom Above FCR_40MW Boundary (MW)", "='03_ACE_Deconvolution'!C10-C19", "#,##0.000"),
+        ("Headroom Below FCR_60MW Boundary (MW)", "=C20-'03_ACE_Deconvolution'!C10", "#,##0.000"),
     ]
     for r_i, (lbl, val, nfmt) in enumerate(rob_rows, 16):
         ws5.cell(r_i, 1, lbl).font = f_lbl
@@ -757,7 +757,7 @@ def _write_reserve_model_xlsx(golden_dir: Path, figs: Dict[str, Any]) -> Path:
         ("CHK-07", "FCR_50MW cost matches MIN across all 7 blocks", "='05_Cost_Curve'!G9", "=MIN('05_Cost_Curve'!G6:G12)", "=IF(ABS(C11-D11)<0.000001,\"PASS\",\"FAIL\")"),
         ("CHK-08", "Runner-up margin exceeds EUR 0.40M/yr", "='00_Reserve_Dial'!C13", 0.40, "=IF(C12>D12,\"PASS\",\"FAIL\")"),
         ("CHK-09", "Continuous R* inside FCR_50MW band [45, 55)", "='05_Cost_Curve'!C16", 50.0, "=IF(AND(C13>=45,C13<55),\"PASS\",\"FAIL\")"),
-        ("CHK-10", "Zero decision flips across 216 core / 324 ext combos", "='05_Cost_Curve'!C20", 0, "=IF(C14=D14,\"PASS\",\"FAIL\")"),
+        ("CHK-10", "Certified sigma_jump clears FCR_50MW bounds by > 4 MW", "='00_Reserve_Dial'!C19", 4.0, "=IF(C14>D14,\"PASS\",\"FAIL\")"),
         ("CHK-11", "All 5 conformed telemetry streams balance exactly", "='06_Conformation_Audit'!J10", "ALL OK", "=IF(C15=D15,\"PASS\",\"FAIL\")"),
         ("CHK-12", "REE 10-min ACE conformed count equals 52,560", "='06_Conformation_Audit'!I7", 52560, "=IF(C16=D16,\"PASS\",\"FAIL\")"),
         ("CHK-13", "Step 1 held-out Q4 orthogonality validation passes", "='02_RE_Euler_OppCost'!C13", "PASS", "=IF(C17=D17,\"PASS\",\"FAIL\")"),
@@ -803,7 +803,10 @@ def _write_reserve_model_xlsx(golden_dir: Path, figs: Dict[str, Any]) -> Path:
     c1["C16"] = s1["c_opp_eur_k_mw_yr"]
     c1["C17"] = s2["sig_jump_mw"]
     c1["C18"] = s3["r_vpp_mw"]
-    c1["C19"] = vb["all_valid_flips"]
+    sig_headroom_lo = s2["sig_jump_mw"] - s2["fcr50_sig_jump_floor_mw"]
+    sig_headroom_hi = s2["fcr50_sig_jump_ceil_mw"] - s2["sig_jump_mw"]
+    sig_headroom_min = min(sig_headroom_lo, sig_headroom_hi)
+    c1["C19"] = sig_headroom_min
     c1["C20"] = "ALL PASS"
     for i, row_c in enumerate(figs["cost_curve"]):
         r0 = 25 + i
@@ -873,6 +876,8 @@ def _write_reserve_model_xlsx(golden_dir: Path, figs: Dict[str, Any]) -> Path:
         c6[f"I{idx}"] = row_c["total_cost_eur_m"] - d["min_annual_cost_eur_m"]
         c6[f"J{idx}"] = "LOCK_BLOCK" if row_c["cost_rank"] == 1 else "-"
     c6["C17"] = d["continuous_r_star_mw"] - c5["C8"]
+    c6["C21"] = sig_headroom_lo
+    c6["C22"] = sig_headroom_hi
 
     # Sheet 7 (06_Conformation_Audit)
     c7 = cache_by_sheet[7]
@@ -899,7 +904,7 @@ def _write_reserve_model_xlsx(golden_dir: Path, figs: Dict[str, Any]) -> Path:
         (11, d["min_annual_cost_eur_m"], d["min_annual_cost_eur_m"]),
         (12, c1["C13"], None),
         (13, d["continuous_r_star_mw"], None),
-        (14, vb["all_valid_flips"], None),
+        (14, sig_headroom_min, None),
         (15, "ALL OK", None),
         (16, 52560, None),
         (17, "PASS", None),
@@ -1620,7 +1625,7 @@ Result: `beta_DR = {s3['beta_dr_kw_per_kwh']:.6f} kW/kWh`, `R_vpp = {s3['r_vpp_m
 
 ### Combine
 
-Substitute `c_opp = {s1['c_opp_eur_k_mw_yr']:.4f}` EUR k/MW-yr, `sigma_jump = {s2['sig_jump_mw']:.4f}` MW, and `R_vpp = {s3['r_vpp_mw']:.4f}` MW into Schedule IR-BAL-2028 Section 3.1's convex annual reserve cost objective `C(R) = [c_opp * R_bess(R) + 0.5 * 6.20 * R_bess(R)^2 + 1,600 * sigma_jump * exp(-R / sigma_jump)] / 1,000` with `R_bess(R) = max(0, R - R_vpp)`. Bounded continuous minimization returns `R* = {d['continuous_r_star_mw']:.3f} MW` (`R_bess = {d['bess_lockup_continuous_mw']:.3f} MW`). Evaluating the seven contractual 10 MW blocks (20 to 80 MW) selects **{d['fcr_block_code']}** at **EUR {d['min_annual_cost_eur_m']:.4f} million/yr**, beating runner-up {d['runner_up_code']} (EUR {d['runner_up_cost_eur_m']:.4f} million/yr) by **EUR {d['cost_margin_eur_m']:.4f} million/yr**. Substituting any valid alternative estimator across the three stages keeps `R*` within [{vb['r_cont_min_mw']:.3f}, {vb['r_cont_max_mw']:.3f}] MW across the 216 core valid combinations (6 Step 1 Euler routes including Split-Half Average HAC GMM x 6 core Step 2 routes x 6 Step 3 Maddala-Nelson routes) — and within [{vb['all_valid_r_cont_min_mw']:.3f}, {vb['all_valid_r_cont_max_mw']:.3f}] MW across all {vb['all_valid_combinations']} extended valid combinations including `LOO bw = 12`, sparse-capped (`p <= 15%`) `HMM Merton-Scaled`, and sparse-capped `Hourly Log-GARCH(1,1)-Bimodal` — with zero flips off **`{d['call']}`**.
+Substitute `c_opp = {s1['c_opp_eur_k_mw_yr']:.4f}` EUR k/MW-yr, `sigma_jump = {s2['sig_jump_mw']:.4f}` MW, and `R_vpp = {s3['r_vpp_mw']:.4f}` MW into Schedule IR-BAL-2028 Section 3.1's convex annual reserve cost objective `C(R) = [c_opp * R_bess(R) + 0.5 * 6.20 * R_bess(R)^2 + 1,600 * sigma_jump * exp(-R / sigma_jump)] / 1,000` with `R_bess(R) = max(0, R - R_vpp)`. Bounded continuous minimization returns `R* = {d['continuous_r_star_mw']:.3f} MW` (`R_bess = {d['bess_lockup_continuous_mw']:.3f} MW`). Evaluating the seven contractual 10 MW blocks (20 to 80 MW) selects **{d['fcr_block_code']}** at **EUR {d['min_annual_cost_eur_m']:.4f} million/yr**, beating runner-up {d['runner_up_code']} (EUR {d['runner_up_cost_eur_m']:.4f} million/yr) by **EUR {d['cost_margin_eur_m']:.4f} million/yr**. Holding the other two certified inputs fixed, {d['fcr_block_code']} remains the unique cost-minimizing block across `c_opp > EUR {s1['fcr50_to_60_copp_floor']:.2f} k/MW-yr` and `sigma_jump` in `({s2['fcr50_sig_jump_floor_mw']:.2f}, {s2['fcr50_sig_jump_ceil_mw']:.2f}) MW`, and every validated alternative estimator listed below keeps the continuous optimum centered near 50 MW and locks **`{d['call']}`**.
 
 ## Alternative Answers / Paths
 

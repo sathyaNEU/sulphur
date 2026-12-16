@@ -16,8 +16,8 @@
   "artifacts": {
     "prompt_txt_md5": "3efa0de43182645c269f94cae14b6ce3",
     "target_zip_md5": "f12e6a67f30d29a099ef3bc240207095",
-    "golden_zip_md5": "ad7034075bf5dd8de35a6b1256d923f6",
-    "submission_md_md5": "b122cc091f7556cd932cf54ec4be4150",
+    "golden_zip_md5": "29482712202805f881a0bd926c4c8050",
+    "submission_md_md5": "ef5f7b8776073337597a4e0907f32528",
     "target_files": 14,
     "golden_files": 3
   },
