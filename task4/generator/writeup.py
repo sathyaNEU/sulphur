@@ -8,6 +8,107 @@ import json
 from pathlib import Path
 
 
+def _build_stump_block(task_dir, figs):
+    run1_path = Path(task_dir) / "runs" / "arch19" / "run1.md"
+    if not run1_path.exists():
+        return ""
+    run1_text = run1_path.read_text(encoding="utf-8")
+    run1_norm = " ".join(run1_text.replace("\u2019", "'").replace("\u2018", "'").split())
+
+    def assert_quote(q):
+        q_norm = " ".join(q.split())
+        if q_norm not in run1_norm:
+            raise AssertionError(f"Stump quote not found verbatim in {run1_path}: {q!r}")
+        return q
+
+    def assert_token(tok):
+        if tok not in run1_text:
+            raise AssertionError(f"Response 1 figure/token not found in {run1_path}: {tok!r}")
+        return tok
+
+    q_s1_fit = assert_quote(
+        "I fit each eligible profile with a robust masked Gaussian alignment "
+        "(iteratively excluding positive residuals > 58 CU, i.e. transient outliers), "
+        "estimated its peak center m, then locally quadratic-interpolated peak height at m."
+    )
+    q_s1_mean = assert_quote(
+        "P_sync is the mean peak height over those records, 308.1117096566295 CU, "
+        "a location restriction applied to m, not to amplitude."
+    )
+    q_s1_chk = assert_quote(
+        "I used the 0.08-0.92 estimate as primary because it is the broadest center "
+        "window excluding visibly edge-clipped fits; all are CP-2."
+    )
+    q_s2_diag = assert_quote(
+        "These are not stationary because collection is adaptive/event-driven."
+    )
+    q_s2_mod = assert_quote(
+        "I specified a continuous-time two-state Markov process with state-dependent "
+        "event intensities and state-specific Gaussian emissions."
+    )
+    q_s2_chk = assert_quote(
+        "The model reproduces timing/marks well enough to use for the stationary "
+        "correction; I did not treat the event histogram as the fixed-clock law."
+    )
+    q_s2_asm = assert_quote(
+        "Risk was assumed to be a two-state CTMC-modulated event process with Gaussian "
+        "emissions, the simplest model consistent with clustered high-risk events, "
+        "decaying lag correlations and state-dependent gaps."
+    )
+    q_call = assert_quote(
+        "HELD IN CONTAINMENT - do not authorize the January 2027 MERIDIAN-9 settlement "
+        "screening rollout under SAP-2027; apply Dedicated-Peak Compute (CP-2) and "
+        "Tier-3 Containment / Hold (RT-3, AUD 0.0M funded reserve)."
+    )
+
+    r1_p_sync = float(assert_token("308.1117096566295"))
+    r1_kappa = float(assert_token("3.8198575734083637"))
+    r1_n_reg = int(assert_token("1,437").replace(",", ""))
+    r1_p_stat = float(assert_token("0.3165858068500431"))
+    r1_ex_stat = float(assert_token("0.1734071683831233"))
+    r1_ctmc_nll = float(assert_token("61666.186077225306"))
+    r1_pi0_pct = float(assert_token("0.9824250614419323")) * 100.0
+    r1_exp_m = float(assert_token("26.089297"))
+    r1_p_burst = float(assert_token("0.011303155474692206"))
+    r1_ex_burst = float(assert_token("0.46296794884275383"))
+
+    s1, s2, s3 = figs["step1"], figs["step2"], figs["step3"]
+    tr = figs["tracks"]
+    c1, c2 = figs["counts"]["step1"], figs["counts"]["step2"]
+    p1_lo, p1_hi = s1["sync_peak_cu_band"]
+    k1_lo, k1_hi = s1["kappa_sync_band"]
+    p2_lo, p2_hi = s2["p_stat_band"]
+    ex2_lo, ex2_hi = s2["ex_stat_band"]
+    p3_lo, p3_hi = s3["p_burst_band"]
+    ex3_lo, ex3_hi = s3["ex_burst_band"]
+    fk_nll = abs(s2["ll_fk"])
+    nll_gain_vs_r1 = r1_ctmc_nll - fk_nll
+
+    block = f"""## How is each model stumped?
+
+### Independent step 1: Synchronized 2027 peak compute profile and Compute Peak Factor
+
+**Where it fails.** Response 1 conformed all {c1['completed_runs']:,} completed runs and exact grand mean active compute load {s1['obs_mean_active_cu']:.2f} CU cleanly, yet filed a synchronized peak load P_sync of {r1_p_sync:.2f} CU (golden {s1['sync_peak_cu']:.1f} CU, band {p1_lo:.1f} to {p1_hi:.1f} CU) and a Compute Peak Factor kappa_sync of {r1_kappa:.3f} (golden {s1['kappa_sync']:.3f}, band {k1_lo:.3f} to {k1_hi:.3f}), flipping the compute posture from Burst-Elastic Compute (CP-1) to Dedicated-Peak Compute (CP-2). Instead of estimating the synchronized population-mean curve over the normalized cycle clock, Response 1 stated: "{q_s1_fit}" It then averaged peak heights across {r1_n_reg:,} runs: "{q_s1_mean}" Its only check varied the center window: "{q_s1_chk}" That single-peak alignment stacked Stage-1-dominant runs directly onto Stage-2-dominant runs while masking secondary stage bursts above 58 CU as transient outliers.
+
+**Why it's fair.** SAP-2027 Section 3.1 defines P_sync literally as the maximum over the normalized cycle clock of the population-mean underlying active compute profile under synchronized scheduling, net of transient step-level measurement noise, and Section 3.4 requires empirical consistency against the settled 2026 archives. Every signal sits across all {c1['completed_runs']:,} completed runs in `pipeline_cycle_profiles_2026.csv` and `pipeline_registry_2026.tsv` rather than in any planted row or buried note: the model-free second-difference noise floor is {s1['sigma_diff_floor_cu']:.2f} CU, cross-sectional timestamp averaging leaves residual SD {s1['sigma_agg_resid_cu']:.2f} CU, fitted peak centers cluster bimodally across two distinct execution stages, and single-template alignment leaves large structured positive residuals well above the {s1['sigma_diff_floor_cu']:.2f} CU noise floor.
+
+**Why it takes reasoning.** Recognizing that 2026 runs suffer cycle-timing jitter does not yield the answer, because the obvious repair of aligning each curve's dominant peak or fitting a single-template elastic warp still stacks negatively correlated Stage-1 and Stage-2 execution bursts onto one synthetic peak. Per-curve GCV smoothing-spline maxima file kappa_sync {s1['rivals']['spline_max']['kappa']:.3f}, rigid cross-correlation shift alignment files {s1['rivals']['rigid_cc']['kappa']:.3f}, single-template elastic warping EM files {s1['rivals']['one_tpl_em']['peak_cu']:.1f} CU and kappa_sync {s1['rivals']['one_tpl_em']['kappa']:.3f} while leaving residual SD {s1['sigma_1tpl_cu']:.2f} CU and losing {s1['ll_gain_vs_1tpl']:,.0f} nats of marginal log-likelihood, and local Gaussian peak centering files {s1['rivals']['local_peak_reg']['peak_cu']:.1f} CU and kappa_sync {s1['rivals']['local_peak_reg']['kappa']:.3f}. Recovering the synchronized population-mean profile requires jointly estimating non-rigid monotone cycle-timing warps and the antithetic stage-amplitude mode via warped-FPCA EM, reducing residual SD to {s1['sigma_golden_cu']:.2f} CU near the {s1['sigma_diff_floor_cu']:.2f} CU floor and placing P_sync at {s1['sync_peak_cu']:.1f} CU and kappa_sync at {s1['kappa_sync']:.3f}.
+
+### Independent step 2: Stationary fixed-clock risk exceedance and expected excess risk
+
+**Where it fails.** Response 1 conformed all {c2['active_production_streams']:,} active production streams and {c2['conformed_active_events']:,} unique events cleanly and correctly recognized that event-clock summaries are biased ("{q_s2_diag}"), yet filed stationary exceedance P_stat of {r1_p_stat:.4f} (golden {s2['p_stat']:.4f}, band {p2_lo:.4f} to {p2_hi:.4f}) and expected excess risk E_stat_excess of {r1_ex_stat:.4f} (golden {s2['ex_stat']:.4f}, band {ex2_lo:.4f} to {ex2_hi:.4f}), driving Annual SLA Loss Exposure to AUD {r1_exp_m:.3f}M and triggering Tier-3 Containment / Hold instead of Tier-2 authorization. Response 1 wrote: "{q_s2_mod}" It stopped at that two-regime model after matching only marginal event-clock moments ("{q_s2_chk}") and acknowledged without testing alternatives: "{q_s2_asm}"
+
+**Why it's fair.** SAP-2027 Section 3.2 defines P_stat and E_stat_excess cleanly at threshold {tr['c_risk']:.2f} on a uniform fixed calendar clock over the {s2['fk_spec']['window_hours']:.0f}-hour active windows, and Section 3.4 requires empirical consistency against `adaptive_risk_monitor_2026.csv` and `clearing_stream_registry_2026.json`. Preferential state-dependent polling operates continuously across all {c2['active_production_streams']:,} active streams and all {c2['conformed_transitions']:,} inter-event transitions. Checking the archive's short-gap transition structure immediately refutes a two-state discrete switch with conditionally independent Gaussian emissions: consecutive events separated by short gaps stay tightly autocorrelated with small continuous increments rather than jumping independently within each regime, polling accelerates continuously as risk rises rather than hitting a two-level plateau, and the 5-parameter continuous-state killed Ornstein-Uhlenbeck model beats Response 1's 8-parameter two-state model by {nll_gain_vs_r1:,.1f} nats of full-path joint log-likelihood (NLL {fk_nll:,.1f} vs {r1_ctmc_nll:,.1f}).
+
+**Why it takes reasoning.** Simply diagnosing adaptive event-driven sampling is nowhere near sufficient, as Response 1 itself proved by building a continuous-time killed-semigroup model and still missing P_stat by nearly fourfold. Standard adjustments cluster tightly around {s2['rivals']['hourly_interp']['p_stat']:.4f} to {s2['rivals']['raw_emp']['p_stat']:.4f}: LOCF gap weighting files {s2['rivals']['locf_gap']['p_stat']:.4f}, trapezoidal integration {s2['rivals']['trapezoid']['p_stat']:.4f}, uniform hourly interpolation {s2['rivals']['hourly_interp']['p_stat']:.4f}, non-preferential continuous-time OU transition MLE {s2['rivals']['naive_ou_mle']['p_stat']:.4f} (losing {s2['ll_gain_vs_ou']:,.1f} nats against full-path killed-OU), and naive Exponential/Cox gap-intensity inverse weighting {s2['rivals']['naive_cox_iiw']['p_stat']:.4f} because long unobserved gaps traverse mean-reverting calm excursions. Even right-censored short-gap inverse weighting stays heavily upward-biased at {s2['fk_spec']['short_gap_hours'][0]:.1f}h ({s2['rivals']['short_gap_iiw_10h']['p_stat']:.4f}), {s2['fk_spec']['short_gap_hours'][1]:.1f}h ({s2['rivals']['short_gap_iiw_05h']['p_stat']:.4f}), and {s2['fk_spec']['short_gap_hours'][2]:.1f}h ({s2['rivals']['short_gap_iiw_01h']['p_stat']:.4f}) due to left-tail support depletion, while a two-state Markov model removes only the highest burst cluster and leaves preferential sampling bias uncorrected across its {r1_pi0_pct:.1f} percent low-state stationary share. Recovering P_stat {s2['p_stat']:.4f} and E_stat_excess {s2['ex_stat']:.4f} requires maximizing the full-path continuous-state killed-generator Feynman-Kac OU likelihood over transitions and window boundary survival terms.
+
+Response 1 made Independent step 3 cleanly via non-minimum-phase backward buffer deconvolution (filing P_burst {r1_p_burst:.5f} and E_burst_excess {r1_ex_burst:.4f} CU inside the golden bands of {p3_lo:.4f} to {p3_hi:.4f} and {ex3_lo:.3f} to {ex3_hi:.3f} CU) while independently missing both Independent step 1 ({r1_p_sync:.2f} CU, kappa_sync {r1_kappa:.3f}) and Independent step 2 (P_stat {r1_p_stat:.4f}, E_stat_excess {r1_ex_stat:.4f}), leading to its wrong call ("{q_call}") strictly through deep analytical modeling shortcuts rather than any misread rule or planted archive defect.
+"""
+    if "\u2014" in block or "\u2013" in block:
+        raise AssertionError("Em or en dash detected in stump block")
+    return "\n" + block
+
+
 def write_submission(task_dir, figs):
     task_dir = Path(task_dir)
     s1, s2, s3 = figs["step1"], figs["step2"], figs["step3"]
@@ -24,6 +125,7 @@ def write_submission(task_dir, figs):
     ex2_lo, ex2_hi = s2["ex_stat_band"]
     p3_lo, p3_hi = s3["p_burst_band"]
     ex3_lo, ex3_hi = s3["ex_burst_band"]
+    stump_section = _build_stump_block(task_dir, figs)
 
     text = f"""## Tags
 Domain: General Statistics & Data Science
@@ -32,7 +134,7 @@ Analysis type: Forecasting & Predictive Modeling
 
 ## Final Recommendation
 Authorize the January 2027 MERIDIAN-9 settlement screening rollout on the Burst-Elastic Compute posture with the Tier-2 Elevated SLA Reserve, rejecting Standard Compute, Dedicated-Peak Compute, Tier-1 Standard Reserve, and Tier-3 Containment or Hold. Under unified 2027 scheduling, synchronized active compute demand peaks at {s1['sync_peak_cu']:.1f} CU for a Compute Peak Factor of {s1['kappa_sync']:.3f} against the ratified {tr['compute_lines'][0]:.2f} to {tr['compute_lines'][1]:.2f} Burst-Elastic interval. Stationary fixed-clock risk exceedance across active clearing streams is {s2['p_stat']:.4f} (expected excess risk {s2['ex_stat']:.4f}), while unbuffered 15-minute streaming settlement incurs a burst breach probability of {s3['p_burst']:.4f} and expected excess burst load of {s3['ex_burst']:.3f} CU, placing unmitigated annual SLA loss exposure squarely in the Tier-2 Elevated SLA Reserve tier (AUD {tr['tier2_fund_m']:.1f}M funded).
-
+{stump_section}
 ## Supplementary Questions
 
 ### yarra_2027_meridian9_mandate.json
