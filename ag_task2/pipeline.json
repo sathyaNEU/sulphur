@@ -2,9 +2,9 @@
   "task": "ag_task2",
   "architecture": "v8",
   "doctrine": "independent-steps-2026-12-07",
-  "status": "READY",
-  "stage": "READY",
-  "route": null,
+  "status": "RUNS",
+  "stage": "RUNS",
+  "route": "SUBMIT",
   "domain": "survey-research-official-statistics",
   "subdomain": "census-register-administrative-data-quality",
   "objective": "etl",
@@ -35,7 +35,7 @@
     "prompt.txt": "f1c01ea25f326a8a1c9d1f7e9f9b2bab",
     "target.zip": "54e2a973054e5e0ddb7c0d4a6775153d",
     "golden.zip": "e0a210fbba645d89942ec58c9fa7032f",
-    "submission.md": "b181c5d6b55514fb272a0331a9619eab"
+    "submission.md": "b34eb546d1170d6eb600b2e39b6abd37"
   },
   "checks": {
     "leak_verdict": "CLEAR",
@@ -50,7 +50,7 @@
     "containers": "PASS (0 FAIL, 0 WARN)",
     "figures_check": "PASS (432 figures, 0 absent)",
     "steps_block_check": "PASS (3 independent steps + Combine; 3 valid routes, 2 wrong approaches)",
-    "stump_block_check": "PASS (no response on file yet for v8c)",
+    "stump_block_check": "PASS (1852 words, Response 1 single-response mode, 3 hard steps with 3 parts, every quote found)",
     "voice_check": "PASS (0/9 signals)",
     "freeze_check": "PASS (11 of 13 target files bit-for-bit identical to 36abe4f; Steps 1-2 untouched)",
     "byte_identical_rebuild": "PASS (target.zip SHA256=459807c41bdbb330)"
@@ -132,17 +132,58 @@
         "submission.md": "ab57f396d4e356b42e4765e5b73b6ad3",
         "run1": "b91d43702eb345cc36f6d61e037655e7"
       }
+    },
+    {
+      "date": "2026-12-16",
+      "mode": "holistic",
+      "report": "runs/holistic_check_v6_pass3.md",
+      "verdict": "passed",
+      "score": 5,
+      "failed_checks": [],
+      "rubric": {
+        "run1": 0.22,
+        "run1_strict_missing_files": 0.06,
+        "run2": null,
+        "mean": 0.22,
+        "stumped": true
+      },
+      "correctness": "passed",
+      "determinism": "pinned",
+      "steps": {
+        "independent": 3,
+        "hard": 3,
+        "labels": "present",
+        "heaviest_share": 25,
+        "largest_item": 15
+      },
+      "first_break": {
+        "run1": "method_shortcut",
+        "run2": null
+      },
+      "must_fix": [
+        "(required, not blocking) Add Run 1's within-municipality K=4 full-covariance GMM (Zahodna 87.68% log-K4 / Vzhodna 73.17% raw-K4, flipping Vzhodna to Tier IV at EUR 341.25M) to Step 3 tempting wrong approaches in the alternatives box, with its refuting data check (exact binomial rejection on Celje BLK-SI03-02 at 99.80% vs 91.49%, p = 2.86e-6, and vacant-cluster splitting across heavy-tailed confounders).",
+        "(required, not blocking) Add per-treasury audit-calibrated channel-stratified prior-shift EM (Zahodna 96.21% / Vzhodna 71.82%, liabilities EUR 133.29M / EUR 272.90M, Tiers II and III) to Step 1 valid routes in the alternatives box to cover strict per-treasury audit calibration under Resolution Section 3."
+      ],
+      "routes": "SUBMIT (passed, score 5/5; two non-blocking alternatives-box additions noted; gate rests on 1 usable run at 0.22 substantive / 0.06 strict-missing-files)",
+      "md5s": {
+        "prompt.txt": "f1c01ea25f326a8a1c9d1f7e9f9b2bab",
+        "target.zip": "54e2a973054e5e0ddb7c0d4a6775153d",
+        "submission.md": "b181c5d6b55514fb272a0331a9619eab",
+        "run1": "bec53de4440d1cd8b171a8d5057f6b72"
+      }
     }
   ],
   "runs": {
     "single_response": true,
-    "files": [],
+    "files": [
+      "runs/v8c_run1.md"
+    ],
     "scores": {
       "run1": null,
       "run2": null,
-      "estimated_v6_run1": null,
-      "estimated_v6_mean": null,
-      "counterfactual_run1": null,
+      "estimated_v6_run1": 22.0,
+      "estimated_v6_mean": 22.0,
+      "counterfactual_run1": 22.5,
       "platform_rubric_owed": true
     },
     "void": [
@@ -230,6 +271,24 @@
         ],
         "route": "HARDEN_STEP3",
         "summary": "Post-return determinism-fixed build (commit 36abe4f). Stumped Final Recommendation (Zahodna Tier III EUR 224.43M / Vzhodna Tier III EUR 215.97M vs golden Tier II / Tier III) and Step 2 Entitlement (plug-in AKM OLS EUR 651.49 / 1,209.15 vs EUR 382.73 / 1,496.88, 2-for-2 kill), but cracked Step 1 via per-treasury-channel MVN label-shift EM and bypassed ICA on Step 3 via a 1-line OLS residual (ln W ~ 1 + ln H + ln E) + 1D 2-component GMM enabled by the old mixing matrix's 0.0021 smallest covariance eigenvalue (~60/100, NOT STUMPED). Hardened Step 3 in v8c (keeping Steps 1-2, prompt.txt, and 11/13 target files bit-for-bit identical per Reviewer Fix #3) with mixed-sign S3_MIXING_A + Gamma(0.45) so all six OLS-residual and six PCA 1D-GMM polarities fail the 6 field blocks decisively (OLS_W 47.89 pp MAE, Tier I / Tier IV) while all 12 ICA variants hold (86.18% / 57.70%, 0/1,728 flips, min_margin EUR 17.86M)."
+      },
+      {
+        "architecture": "v8c",
+        "date": "2026-12-16",
+        "run1_file": "runs/v8c_run1.md",
+        "triage_report": "runs/triage_pass2.md",
+        "holistic_report": "runs/holistic_check_v6_pass3.md",
+        "duration": "3h 45m (269 resources)",
+        "verdict": "STUMPED_3_OF_3",
+        "score_est": 22.0,
+        "counterfactual_est": 22.5,
+        "spread": "3/3 hard steps missed + REC missed (holistic v6 0.22 substantive / 0.06 strict-missing-files; triage 22.5/100; Zahodna Step 3 landed 1.09 pp inside band by low-vacancy compression while Vzhodna Step 3 missed by +15.47 pp); 0 catches; 0 construction tells; 0 determinism forks",
+        "classes": [
+          "method_shortcut",
+          "unfinished_or_dismissed"
+        ],
+        "route": "SUBMIT",
+        "summary": "Complete 3-for-3 + Recommendation stump on the Step-3-hardened post-return build (0.22 substantive on Holistic Audit v6 score 5/5 passed, 22.5/100 on triage, counterfactual 22.5/100, strictly < 50). Response 1 (3h 45m, 269 resources) conformed all 13 files cleanly, then lost Step 1 via 2025 channel-stratified discriminative logit (90.43% / 86.76% vs 96.09% / 70.81%, flipping Vzhodna to Tier IV EUR 329.71M alone), Step 2 via plug-in AKM OLS with year FE (EUR 655.76 / 1,205.89 vs EUR 382.73 / 1,496.88, flipping Zahodna to Tier III EUR 228.08M alone), and Step 3 via within-municipality PCA-whitened K=4 full-covariance GMM (1 - w_vacant, switching log Zahodna 87.68% to raw Vzhodna 73.17% on 3 blocks, leaking >50% of large-envelope vacant units into active clusters, failing Celje BLK-SI03-02 at 99.80% vs 91.49% binomial p = 2.86e-6, and flipping Vzhodna to Tier IV EUR 341.24M alone), committing Zahodna Tier III (EUR 218.39M) and Vzhodna Tier IV (EUR 336.84M) vs golden Tier II (EUR 133.12M) and Tier III (EUR 269.08M). Both run-triage and Holistic Audit v6 Pass 3 passed (score 5/5, correctness passed, determinism pinned, failed_checks none) and routed SUBMIT."
       }
     ]
   }
