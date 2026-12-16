@@ -1,0 +1,146 @@
+{
+  "organization": "Yarra Predictive Systems Pty Ltd",
+  "jurisdiction": "Melbourne, Victoria, Australia",
+  "currency": "AUD",
+  "platform": "MERIDIAN-9",
+  "policy_reference": "SAP-2027-R1",
+  "schedule_authority": "deployment_tracks_2027.xlsx (Ratified_Nov2026)",
+  "as_of_date": "2026-12-31",
+  "rollout_determination": {
+    "status": "AUTHORIZED",
+    "compute_posture_code": "CP-1",
+    "compute_posture": "Burst-Elastic Compute",
+    "reserve_tier_code": "RT-2",
+    "reserve_tier": "Tier-2 Elevated SLA Reserve",
+    "funded_reserve_aud_m": 7.5,
+    "summary_statement": "Authorize the January 2027 MERIDIAN-9 settlement screening rollout on the Burst-Elastic Compute posture with the Tier-2 Elevated SLA Reserve (AUD 7.5M), rejecting Standard Compute, Dedicated-Peak Compute, Tier-1 Standard Reserve (AUD 5.0M), and Tier-3 Containment / Hold."
+  },
+  "operating_axes": {
+    "compute_peak_factor": {
+      "value": 2.647,
+      "unrounded": 2.6474278328576832,
+      "ratified_band": "[2.00, 2.95)",
+      "classification": "Burst-Elastic Compute"
+    },
+    "annual_sla_loss_exposure_aud_m": {
+      "value": 6.41,
+      "unrounded": 6.410251227551678,
+      "unit_penalty_aud_m": 0.25,
+      "ratified_band": "[AUD 5.40M, AUD 7.75M)",
+      "classification": "Tier-2 Elevated SLA Reserve"
+    }
+  },
+  "primary_2027_forecasts": {
+    "synchronized_peak_compute_cu": {
+      "estimate": 213.5,
+      "unrounded": 213.54291360305731,
+      "band": [
+        207.1,
+        219.9
+      ],
+      "historical_mean_active_cu": 80.66
+    },
+    "compute_peak_factor_kappa_sync": {
+      "estimate": 2.647,
+      "unrounded": 2.6474278328576832,
+      "band": [
+        2.568,
+        2.727
+      ]
+    },
+    "unified_9_model_top10_capture_c9": {
+      "estimate": 0.5839,
+      "unrounded": 0.5839007932496412,
+      "band": [
+        0.5664,
+        0.6066
+      ]
+    },
+    "unified_9_model_brier_skill_bss9": {
+      "estimate": 0.3827,
+      "unrounded": 0.3827423380302969,
+      "band": [
+        0.3633,
+        0.4127
+      ]
+    },
+    "expected_2027_sla_breach_batches": {
+      "estimate": 61.62,
+      "unrounded": 61.62233547729444,
+      "band": [
+        59.77,
+        65.33
+      ],
+      "scheduled_batches": 200,
+      "breach_cutoff_exceptions": 45
+    },
+    "expected_2027_excess_exceptions": {
+      "estimate": 262.7,
+      "unrounded": 262.7034755511564,
+      "band": [
+        254.8,
+        308.5
+      ]
+    }
+  },
+  "empirical_diagnostics": {
+    "step1_noise_floor_diff_cu": 27.12,
+    "step1_warped_fpca_resid_sd_cu": 30.25,
+    "step1_ll_gain_over_single_template_nats": 22786.0,
+    "step2_triple_emp_optimal_brier": 0.06762,
+    "step2_triple_pred_optimal_brier": 0.06838,
+    "step2_triple_linear_pool_brier": 0.07295,
+    "step2_triple_naive_bayes_brier": 0.08562,
+    "step3_hllp_ll_gain_vs_batch_glmm_nats": 30.9,
+    "step3_hllp_ll_gain_vs_14feat_glmm_nats": 23.4,
+    "step3_hllp_ll_gain_vs_plain_llp_nats": 970.2
+  },
+  "conformed_archive_counts": {
+    "step1": {
+      "raw_registry_rows": 1690,
+      "unique_runs": 1652,
+      "completed_runs": 1600,
+      "aborted_runs": 52,
+      "superseded_revisions": 38,
+      "raw_profile_rows": 99754,
+      "conformed_profile_rows": 96000
+    },
+    "step2": {
+      "total_shadow_rows": 33600,
+      "q1_percentage_rows_normalized": 8239,
+      "q2_q4_native_rows": 25361,
+      "active_models": 9,
+      "unique_triples": 84,
+      "empirical_anomaly_rate": 0.09955357142857142
+    },
+    "step3": {
+      "raw_audit_rows": 645,
+      "superseded_prelim_audits": 45,
+      "finalized_hist_batches": 600,
+      "hist_txn_rows": 35894,
+      "hist_total_exceptions": 18540,
+      "scheduled_2027_batches": 200,
+      "scheduled_2027_rows": 12000
+    }
+  },
+  "rejected_alternatives": [
+    {
+      "posture": "Standard Compute + Tier-3 Containment / Hold",
+      "exposure_aud_m": 21.05,
+      "kappa_sync": 1.174,
+      "rejection_basis": "Cross-sectional averaging smears warped runs (resid SD 72.52 vs 27.12 CU floor); linear probability pooling under-extremizes 3-model Brier (0.07295 vs 0.06762); Batch-Mean GLMM loses 30.9 nats on historical batches."
+    },
+    {
+      "posture": "Dedicated-Peak Compute + Tier-3 Containment / Hold",
+      "exposure_aud_m": 16.23,
+      "kappa_sync": 3.372,
+      "rejection_basis": "Per-curve GCV-spline / 1-template peak stacking loses 22,786 nats vs joint amplitude-phase registration; accuracy-weighted probit ignores 6+3 correlation redundancy; 14-feature GLMM loses 23.4 nats on historical batches."
+    },
+    {
+      "posture": "Tier-1 Standard Reserve (AUD 5.0M)",
+      "exposure_aud_m": 4.3,
+      "kappa_sync": 2.647,
+      "rejection_basis": "Independent Naive Bayes degrades 3-model Brier to 0.08562; Plain LLP (tau = 0) omits batch dispersion and loses 970.2 nats on historical batches."
+    }
+  ]
+}

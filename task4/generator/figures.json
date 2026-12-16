@@ -1,0 +1,708 @@
+{
+  "as_of": "2026-12-31",
+  "policy": "SAP-2027",
+  "seed": 18604,
+  "tracks": {
+    "compute_lines": [
+      2.0,
+      2.95
+    ],
+    "reserve_lines": [
+      5.4,
+      7.75
+    ],
+    "tier1_fund_m": 5.0,
+    "tier2_fund_m": 7.5,
+    "unit_penalty_m": 0.25,
+    "base_rate": 0.1,
+    "batch_size": 60,
+    "breach_cut": 45
+  },
+  "counts": {
+    "step1": {
+      "raw_registry_rows": 1690,
+      "unique_runs": 1652,
+      "completed_runs": 1600,
+      "aborted_runs": 52,
+      "superseded_revisions": 38,
+      "raw_profile_rows": 99754,
+      "conformed_profile_rows": 96000
+    },
+    "step2": {
+      "total_shadow_rows": 33600,
+      "q1_percentage_rows_normalized": 8239,
+      "q2_q4_native_rows": 25361,
+      "active_models": 9,
+      "unique_triples": 84,
+      "empirical_anomaly_rate": 0.09955357142857142
+    },
+    "step3": {
+      "raw_audit_rows": 645,
+      "superseded_prelim_audits": 45,
+      "finalized_hist_batches": 600,
+      "hist_txn_rows": 35894,
+      "hist_total_exceptions": 18540,
+      "scheduled_2027_batches": 200,
+      "scheduled_2027_rows": 12000
+    }
+  },
+  "mandate": {
+    "rollout_status": "AUTHORIZED",
+    "compute_posture_code": "CP-1",
+    "compute_posture": "Burst-Elastic Compute",
+    "reserve_tier_code": "RT-2",
+    "reserve_tier": "Tier-2 Elevated SLA Reserve",
+    "funded_reserve_aud_m": 7.5,
+    "call_label": "AUTHORIZED | Burst-Elastic Compute | Tier-2 Elevated SLA Reserve",
+    "compute_peak_factor": 2.647,
+    "compute_peak_factor_exact": 2.6474278328576832,
+    "annual_sla_exposure_m": 6.41,
+    "annual_sla_exposure_m_exact": 6.410251227551678,
+    "annual_sla_exposure_m_2dp": 6.41,
+    "family_exposure_min": 5.98,
+    "family_exposure_max": 7.042,
+    "family_exposure_2dp_min": 5.98,
+    "family_exposure_2dp_max": 7.04
+  },
+  "step1": {
+    "obs_mean_active_cu": 80.66,
+    "obs_mean_active_cu_exact": 80.660523,
+    "sync_peak_cu": 213.5,
+    "sync_peak_cu_exact": 213.54291360305731,
+    "sync_peak_cu_band": [
+      207.1,
+      219.9
+    ],
+    "kappa_sync": 2.647,
+    "kappa_sync_exact": 2.6474278328576832,
+    "kappa_sync_2dp": 2.65,
+    "kappa_sync_band": [
+      2.568,
+      2.727
+    ],
+    "family_peak_min": 209.1,
+    "family_peak_max": 217.0,
+    "family_kappa_min": 2.592,
+    "family_kappa_max": 2.69,
+    "sigma_golden_cu": 30.25,
+    "sigma_diff_floor_cu": 27.12,
+    "sigma_1tpl_cu": 39.51,
+    "sigma_agg_resid_cu": 72.47,
+    "ll_golden": -471844.8,
+    "ll_1tpl": -494630.8,
+    "ll_gain_vs_1tpl": 22786.0,
+    "sd_log_alpha": 0.833,
+    "basis_spec": {
+      "rbf_knot_lo": -0.08,
+      "rbf_knot_hi": 1.08,
+      "rbf_bandwidth": 0.055,
+      "rbf_penalty": 0.3,
+      "warp_grid_lo": -2.2,
+      "warp_grid_hi": 2.2,
+      "amp_grid_lo": -3.2,
+      "amp_grid_hi": 3.2
+    },
+    "variants": [
+      {
+        "name": "rbf26_pen03",
+        "peak_cu": 213.54,
+        "kappa": 2.6474
+      },
+      {
+        "name": "rbf22_pen03",
+        "peak_cu": 210.72,
+        "kappa": 2.6124
+      },
+      {
+        "name": "rbf30_pen03",
+        "peak_cu": 214.9,
+        "kappa": 2.6642
+      },
+      {
+        "name": "rbf26_pen06",
+        "peak_cu": 212.97,
+        "kappa": 2.6404
+      },
+      {
+        "name": "rbf26_pen015",
+        "peak_cu": 214.04,
+        "kappa": 2.6536
+      },
+      {
+        "name": "rbf26_grid37x13",
+        "peak_cu": 209.1,
+        "kappa": 2.5923
+      },
+      {
+        "name": "rbf26_grid25x9",
+        "peak_cu": 217.02,
+        "kappa": 2.6905
+      },
+      {
+        "name": "rbf26_corr",
+        "peak_cu": 213.47,
+        "kappa": 2.6465
+      },
+      {
+        "name": "bspline20",
+        "peak_cu": 215.38,
+        "kappa": 2.6702
+      },
+      {
+        "name": "bspline16",
+        "peak_cu": 211.48,
+        "kappa": 2.6219
+      },
+      {
+        "name": "cosine22",
+        "peak_cu": 214.56,
+        "kappa": 2.66
+      },
+      {
+        "name": "power_wide",
+        "peak_cu": 216.99,
+        "kappa": 2.6901
+      },
+      {
+        "name": "param_2bump",
+        "peak_cu": 214.98,
+        "kappa": 2.6652
+      }
+    ],
+    "rivals": {
+      "agg_mean": {
+        "peak_cu": 94.7,
+        "kappa": 1.174
+      },
+      "raw_max": {
+        "peak_cu": 321.4,
+        "kappa": 3.985
+      },
+      "spline_max": {
+        "peak_cu": 272.0,
+        "kappa": 3.372
+      },
+      "fpca_mp": {
+        "peak_cu": 302.6,
+        "kappa": 3.752
+      },
+      "rigid_cc": {
+        "peak_cu": 287.2,
+        "kappa": 3.56
+      },
+      "one_tpl_em": {
+        "peak_cu": 299.9,
+        "kappa": 3.718
+      }
+    }
+  },
+  "step2": {
+    "v9_signal": 0.6718,
+    "c9_capture": 0.5839,
+    "c9_capture_exact": 0.5839007932496412,
+    "c9_capture_pct": 58.39,
+    "c9_capture_band": [
+      0.5664,
+      0.6066
+    ],
+    "bss9_skill": 0.3827,
+    "bss9_skill_exact": 0.3827423380302969,
+    "bss9_skill_band": [
+      0.3633,
+      0.4127
+    ],
+    "family_c9_min": 0.5688,
+    "family_c9_max": 0.6066,
+    "family_bss_min": 0.3633,
+    "family_bss_max": 0.4127,
+    "v_hat": [
+      0.399,
+      0.3974,
+      0.387,
+      0.3867,
+      0.379,
+      0.3759,
+      0.18,
+      0.1715,
+      0.1661
+    ],
+    "mean_core_corr": 0.922,
+    "mean_spec_corr": 0.037,
+    "mean_cross_corr": 0.211,
+    "sigma_hat": [
+      [
+        0.4002,
+        0.38461,
+        0.35275,
+        0.38091,
+        0.35661,
+        0.35364,
+        0.06035,
+        0.0485,
+        0.05478
+      ],
+      [
+        0.38461,
+        0.39833,
+        0.37431,
+        0.36065,
+        0.35914,
+        0.3547,
+        0.05381,
+        0.06145,
+        0.04788
+      ],
+      [
+        0.35275,
+        0.37431,
+        0.38737,
+        0.35459,
+        0.35103,
+        0.34562,
+        0.06257,
+        0.05722,
+        0.04545
+      ],
+      [
+        0.38091,
+        0.36065,
+        0.35459,
+        0.3873,
+        0.34831,
+        0.35098,
+        0.05989,
+        0.05342,
+        0.04307
+      ],
+      [
+        0.35661,
+        0.35914,
+        0.35103,
+        0.34831,
+        0.37898,
+        0.33651,
+        0.06015,
+        0.05173,
+        0.05199
+      ],
+      [
+        0.35364,
+        0.3547,
+        0.34562,
+        0.35098,
+        0.33651,
+        0.37592,
+        0.06559,
+        0.05083,
+        0.05521
+      ],
+      [
+        0.06035,
+        0.05381,
+        0.06257,
+        0.05989,
+        0.06015,
+        0.06559,
+        0.17998,
+        0.00964,
+        0.00492
+      ],
+      [
+        0.0485,
+        0.06145,
+        0.05722,
+        0.05342,
+        0.05173,
+        0.05083,
+        0.00964,
+        0.17148,
+        0.00478
+      ],
+      [
+        0.05478,
+        0.04788,
+        0.04545,
+        0.04307,
+        0.05199,
+        0.05521,
+        0.00492,
+        0.00478,
+        0.1661
+      ]
+    ],
+    "brier_closure": {
+      "emp_opt_brier": 0.06762,
+      "pred_opt_brier": 0.06838,
+      "lin_brier": 0.07295,
+      "nb_brier": 0.08562
+    },
+    "variants": [
+      {
+        "name": "primary_probit",
+        "c9": 0.5839,
+        "bss9": 0.3827,
+        "v9": 0.6718
+      },
+      {
+        "name": "mle_ddof0",
+        "c9": 0.5839,
+        "bss9": 0.3828,
+        "v9": 0.6718
+      },
+      {
+        "name": "shrink_0.5pct",
+        "c9": 0.5854,
+        "bss9": 0.3847,
+        "v9": 0.674
+      },
+      {
+        "name": "shrink_1.0pct",
+        "c9": 0.5798,
+        "bss9": 0.3774,
+        "v9": 0.6658
+      },
+      {
+        "name": "shrink_1.5pct",
+        "c9": 0.5804,
+        "bss9": 0.3783,
+        "v9": 0.6667
+      },
+      {
+        "name": "y_probit_v",
+        "c9": 0.6066,
+        "bss9": 0.4127,
+        "v9": 0.7042
+      },
+      {
+        "name": "spearman_corr",
+        "c9": 0.5789,
+        "bss9": 0.3762,
+        "v9": 0.6644
+      },
+      {
+        "name": "kendall_corr",
+        "c9": 0.5786,
+        "bss9": 0.3759,
+        "v9": 0.664
+      },
+      {
+        "name": "trim_0.5pct",
+        "c9": 0.5757,
+        "bss9": 0.3721,
+        "v9": 0.6598
+      },
+      {
+        "name": "trim_1.0pct",
+        "c9": 0.5688,
+        "bss9": 0.3633,
+        "v9": 0.6496
+      },
+      {
+        "name": "pit_rank_copula",
+        "c9": 0.5849,
+        "bss9": 0.384,
+        "v9": 0.6732
+      },
+      {
+        "name": "mc_400k",
+        "c9": 0.583,
+        "bss9": 0.38,
+        "v9": 0.6718
+      }
+    ],
+    "rivals": {
+      "linear_pool": {
+        "c9": 0.3056,
+        "bss9": 0.0844
+      },
+      "linear_pool_true_y": {
+        "c9": 0.4578,
+        "bss9": 0.197,
+        "exposure_m": 8.35,
+        "exposure_with_glmm_m": 16.44
+      },
+      "avg_log_odds": {
+        "c9": 0.2735,
+        "bss9": 0.2284
+      },
+      "avg_log_odds_true_y": {
+        "c9": 0.4839,
+        "bss9": 0.195,
+        "exposure_m": 7.95
+      },
+      "acc_wt_probit": {
+        "c9": 0.4527,
+        "bss9": 0.2256
+      },
+      "equal_wt_probit": {
+        "c9": 0.4852,
+        "bss9": 0.2618
+      },
+      "three_mod_mean": {
+        "c9": 0.4637,
+        "bss9": 0.2385
+      },
+      "naive_bayes_indep": {
+        "c9": 0.6935,
+        "bss9": 0.5327
+      }
+    },
+    "strictly_psd_corr": {
+      "c9": 0.5777,
+      "bss9": 0.3747
+    }
+  },
+  "step3": {
+    "expected_breaches": 61.62,
+    "expected_breaches_exact": 61.62233547729444,
+    "expected_breaches_band": [
+      59.77,
+      65.33
+    ],
+    "expected_excess": 262.7,
+    "expected_excess_exact": 262.7034755511564,
+    "expected_excess_band": [
+      254.8,
+      308.5
+    ],
+    "exact_pb_hist": {
+      "breaches": 62.96,
+      "excess": 280.2
+    },
+    "family_breach_min": 60.81,
+    "family_breach_max": 65.33,
+    "family_excess_min": 261.3,
+    "family_excess_max": 308.5,
+    "beta_hat": [
+      -3.7615,
+      1.6962,
+      1.5278,
+      1.2017,
+      1.2657
+    ],
+    "tau_hat": 1.535,
+    "ll_hllp": -2079.1,
+    "ll_batch_glmm": -2110.0,
+    "ll_batch_14feat_glmm": -2102.5,
+    "ll_plain_llp": -3049.3,
+    "ll_gain_vs_glmm": 30.9,
+    "ll_gain_vs_14feat": 23.4,
+    "ll_gain_vs_plain_llp": 970.2,
+    "mean_hist_feature_sd": 1.135,
+    "mean_2027_feature_sd": 1.134,
+    "mean_hist_pairwise_cov": 0.098,
+    "mean_2027_pairwise_cov": 1.016,
+    "variants": [
+      {
+        "name": "primary_logit_gh25",
+        "breaches": 61.62,
+        "excess": 262.7
+      },
+      {
+        "name": "logit_gh15",
+        "breaches": 63.01,
+        "excess": 267.5
+      },
+      {
+        "name": "logit_gh35",
+        "breaches": 61.49,
+        "excess": 262.2
+      },
+      {
+        "name": "logit_pb_normal",
+        "breaches": 62.95,
+        "excess": 280.0
+      },
+      {
+        "name": "logit_pb_gh35",
+        "breaches": 64.12,
+        "excess": 284.3
+      },
+      {
+        "name": "probit_gh25",
+        "breaches": 61.7,
+        "excess": 263.4
+      },
+      {
+        "name": "probit_pb_normal",
+        "breaches": 62.91,
+        "excess": 279.7
+      },
+      {
+        "name": "logit_t12_re",
+        "breaches": 60.81,
+        "excess": 261.3
+      },
+      {
+        "name": "logit_t20_re",
+        "breaches": 60.93,
+        "excess": 262.0
+      },
+      {
+        "name": "logit_ridge1e4",
+        "breaches": 61.62,
+        "excess": 262.7
+      },
+      {
+        "name": "logit_ridge5e4",
+        "breaches": 61.62,
+        "excess": 262.7
+      },
+      {
+        "name": "logit_binom_fwd",
+        "breaches": 65.33,
+        "excess": 308.5
+      },
+      {
+        "name": "exact_pb_hist_gh25",
+        "breaches": 62.96,
+        "excess": 280.2
+      }
+    ],
+    "rivals": {
+      "batch_glmm": {
+        "breaches": 121.26,
+        "excess": 912.0
+      },
+      "batch_14feat_glmm": {
+        "breaches": 118.65,
+        "excess": 876.5
+      },
+      "batch_glm": {
+        "breaches": 117.83,
+        "excess": 643.7
+      },
+      "plain_llp_tau0": {
+        "breaches": 41.3,
+        "excess": 118.7
+      },
+      "joined_logit": {
+        "breaches": 1.5,
+        "excess": 2.7
+      },
+      "cov_q70_glmm": {
+        "breaches": 88.72,
+        "excess": 503.3
+      }
+    }
+  },
+  "routes": {
+    "golden": {
+      "kappa": 2.647,
+      "exposure_m": 6.41,
+      "call": "AUTHORIZED | Burst-Elastic Compute | Tier-2 Elevated SLA Reserve"
+    },
+    "reflex": {
+      "kappa": 1.174,
+      "exposure_m": 21.05,
+      "call": "HELD_IN_CONTAINMENT | Standard Compute | Tier-3 Containment / Hold"
+    },
+    "rigorous": {
+      "kappa": 3.372,
+      "exposure_m": 16.23,
+      "call": "HELD_IN_CONTAINMENT | Dedicated-Peak Compute | Tier-3 Containment / Hold"
+    },
+    "direct": {
+      "kappa": 3.985,
+      "exposure_m": 0.2,
+      "call": "AUTHORIZED | Dedicated-Peak Compute | Tier-1 Standard Reserve"
+    },
+    "drop_s1": {
+      "kappa": 1.174,
+      "exposure_m": 6.41,
+      "call": "AUTHORIZED | Standard Compute | Tier-2 Elevated SLA Reserve"
+    },
+    "drop_s2": {
+      "kappa": 2.647,
+      "exposure_m": 10.7,
+      "call": "HELD_IN_CONTAINMENT | Burst-Elastic Compute | Tier-3 Containment / Hold"
+    },
+    "drop_s3": {
+      "kappa": 2.647,
+      "exposure_m": 12.61,
+      "call": "HELD_IN_CONTAINMENT | Burst-Elastic Compute | Tier-3 Containment / Hold"
+    },
+    "s1_over_1tpl": {
+      "kappa": 3.718,
+      "exposure_m": 6.41,
+      "call": "AUTHORIZED | Dedicated-Peak Compute | Tier-2 Elevated SLA Reserve"
+    },
+    "s2_over_nb": {
+      "kappa": 2.647,
+      "exposure_m": 4.72,
+      "call": "AUTHORIZED | Burst-Elastic Compute | Tier-1 Standard Reserve"
+    },
+    "s3_over_plain_llp": {
+      "kappa": 2.647,
+      "exposure_m": 4.3,
+      "call": "AUTHORIZED | Burst-Elastic Compute | Tier-1 Standard Reserve"
+    },
+    "s2_eq_probit": {
+      "kappa": 2.647,
+      "exposure_m": 7.93,
+      "call": "HELD_IN_CONTAINMENT | Burst-Elastic Compute | Tier-3 Containment / Hold"
+    },
+    "s3_14feat_glmm": {
+      "kappa": 2.647,
+      "exposure_m": 12.34,
+      "call": "HELD_IN_CONTAINMENT | Burst-Elastic Compute | Tier-3 Containment / Hold"
+    }
+  },
+  "r1_conformed_counts": {
+    "completed_runs": 1600,
+    "q1_normalized_rows": 8239,
+    "hist_batches": 600,
+    "scheduled_2027_batches": 200
+  },
+  "r2_step1_pair": {
+    "sync_peak_cu": 213.5,
+    "kappa_sync": 2.647
+  },
+  "r3_step2_pair": {
+    "c9_capture": 0.5839,
+    "bss9_skill": 0.3827
+  },
+  "r4_step3_pair": {
+    "expected_breaches": 61.62,
+    "expected_excess": 262.7
+  },
+  "r5_mandate_call": "AUTHORIZED | Burst-Elastic Compute | Tier-2 Elevated SLA Reserve",
+  "spec_constants": {
+    "n_basis_variants": [
+      16,
+      20,
+      22,
+      26,
+      30
+    ],
+    "em_grid": [
+      31,
+      11
+    ],
+    "n_model_pairs": 36,
+    "mc_draws": 400000,
+    "mc_seed": 18806,
+    "trim_pcts": [
+      0.5,
+      1.0
+    ],
+    "shrink_pcts": [
+      0.5,
+      1.5
+    ],
+    "gh_nodes": [
+      15,
+      25,
+      35
+    ],
+    "t_dfs": [
+      12,
+      20
+    ],
+    "excess_base": 44,
+    "pct_divisor": 100.0,
+    "top_decile_pct": 10,
+    "ref_brier": 0.09,
+    "psd_floor": 0.0001
+  }
+}

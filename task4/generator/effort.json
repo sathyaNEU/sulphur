@@ -1,0 +1,413 @@
+{
+  "weights": {
+    "recommendation": 15,
+    "components": 0,
+    "asks": 75,
+    "instruction": 10
+  },
+  "results": [
+    {
+      "id": "R1",
+      "name": "Conformed 2026 operating archives",
+      "graded_as": "Assembly basis (ungraded)",
+      "figure": "r1_conformed_counts",
+      "depends": [],
+      "golden": {
+        "completed_runs": 1600,
+        "q1_normalized_rows": 8239,
+        "hist_batches": 600,
+        "scheduled_2027_batches": 200
+      },
+      "passes": {
+        "quick": {
+          "completed_runs": 1652,
+          "q1_normalized_rows": 0,
+          "hist_batches": 645,
+          "scheduled_2027_batches": 200
+        },
+        "careful": {
+          "completed_runs": 1600,
+          "q1_normalized_rows": 8239,
+          "hist_batches": 600,
+          "scheduled_2027_batches": 200
+        },
+        "thorough": {
+          "completed_runs": 1600,
+          "q1_normalized_rows": 8239,
+          "hist_batches": 600,
+          "scheduled_2027_batches": 200
+        }
+      }
+    },
+    {
+      "id": "R2",
+      "name": "Synchronized peak P_sync and kappa_sync",
+      "graded_as": "Step 1 result",
+      "step": "Step 1",
+      "figure": "r2_step1_pair",
+      "depends": [
+        "R1"
+      ],
+      "golden": {
+        "sync_peak_cu": 213.5,
+        "kappa_sync": 2.647
+      },
+      "bands": {
+        "sync_peak_cu": [
+          207.1,
+          219.9
+        ],
+        "kappa_sync": [
+          2.568,
+          2.727
+        ]
+      },
+      "precedent": [
+        "L08",
+        "L28"
+      ],
+      "passes": {
+        "quick": {
+          "sync_peak_cu": 321.4,
+          "kappa_sync": 3.985
+        },
+        "careful": {
+          "sync_peak_cu": 94.7,
+          "kappa_sync": 1.174
+        },
+        "thorough": {
+          "sync_peak_cu": 213.5,
+          "kappa_sync": 2.647
+        }
+      }
+    },
+    {
+      "id": "R3",
+      "name": "Unified 9-model C_9 and BSS_9",
+      "graded_as": "Step 2 result",
+      "step": "Step 2",
+      "figure": "r3_step2_pair",
+      "depends": [
+        "R1"
+      ],
+      "golden": {
+        "c9_capture": 0.5839,
+        "bss9_skill": 0.3827
+      },
+      "bands": {
+        "c9_capture": [
+          0.5664,
+          0.6066
+        ],
+        "bss9_skill": [
+          0.3633,
+          0.4127
+        ]
+      },
+      "precedent": [
+        "L28",
+        "L08"
+      ],
+      "passes": {
+        "quick": {
+          "c9_capture": 0.4637,
+          "bss9_skill": 0.2385
+        },
+        "careful": {
+          "c9_capture": 0.3056,
+          "bss9_skill": 0.0844
+        },
+        "thorough": {
+          "c9_capture": 0.5839,
+          "bss9_skill": 0.3827
+        }
+      }
+    },
+    {
+      "id": "R4",
+      "name": "Expected 2027 stress-batch breaches and excess",
+      "graded_as": "Step 3 result",
+      "step": "Step 3",
+      "figure": "r4_step3_pair",
+      "depends": [
+        "R1"
+      ],
+      "golden": {
+        "expected_breaches": 61.62,
+        "expected_excess": 262.7
+      },
+      "bands": {
+        "expected_breaches": [
+          59.77,
+          65.33
+        ],
+        "expected_excess": [
+          254.8,
+          308.5
+        ]
+      },
+      "precedent": [
+        "L26",
+        "L28"
+      ],
+      "passes": {
+        "quick": {
+          "expected_breaches": 1.5,
+          "expected_excess": 2.7
+        },
+        "careful": {
+          "expected_breaches": 121.26,
+          "expected_excess": 912.0
+        },
+        "thorough": {
+          "expected_breaches": 61.62,
+          "expected_excess": 262.7
+        }
+      }
+    },
+    {
+      "id": "R5",
+      "name": "Rollout authorization, compute posture, and reserve tier",
+      "graded_as": "Final Recommendation",
+      "figure": "r5_mandate_call",
+      "depends": [
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "golden": "AUTHORIZED | Burst-Elastic Compute | Tier-2 Elevated SLA Reserve",
+      "precedent": [
+        "L11",
+        "L28",
+        "L08",
+        "L26"
+      ],
+      "passes": {
+        "quick": "AUTHORIZED | Dedicated-Peak Compute | Tier-1 Standard Reserve",
+        "careful": "HELD_IN_CONTAINMENT | Standard Compute | Tier-3 Containment / Hold",
+        "thorough": "AUTHORIZED | Burst-Elastic Compute | Tier-2 Elevated SLA Reserve"
+      }
+    }
+  ],
+  "hints": [
+    {
+      "sentence": "Pipeline compute traces undergo non-rigid time warping across two antithetically specialized execution stages.",
+      "rescues": [
+        "R2"
+      ]
+    },
+    {
+      "sentence": "Nine calibrated anomaly models split into a six-model correlated cluster and three orthogonal specialists observed only in rotating triples.",
+      "rescues": [
+        "R3"
+      ]
+    },
+    {
+      "sentence": "Historical batches have constant marginal feature SDs with varying within-batch correlations plus a latent batch shock tau.",
+      "rescues": [
+        "R4"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "name": "Golden (Warped-FPCA EM + Partial-Info Probit + Hierarchical GH-LLP)",
+      "answer": [
+        "AUTHORIZED | Burst-Elastic Compute | Tier-2 Elevated SLA Reserve"
+      ],
+      "golden": true
+    },
+    {
+      "name": "Reflex (Cross-sectional mean + Linear pool + Batch-Mean GLMM)",
+      "answer": [
+        "HELD_IN_CONTAINMENT | Standard Compute | Tier-3 Containment / Hold"
+      ]
+    },
+    {
+      "name": "Rigorous standard (GCV-spline max + Accuracy-wt probit + 14-feat GLMM)",
+      "answer": [
+        "HELD_IN_CONTAINMENT | Dedicated-Peak Compute | Tier-3 Containment / Hold"
+      ]
+    },
+    {
+      "name": "Direct raw (Per-curve raw max + 3-model mean + Joined-row logit)",
+      "answer": [
+        "AUTHORIZED | Dedicated-Peak Compute | Tier-1 Standard Reserve"
+      ]
+    },
+    {
+      "name": "Over-corrected (1-template EM + Naive Bayes + Plain LLP tau=0)",
+      "answer": [
+        "AUTHORIZED | Dedicated-Peak Compute | Tier-1 Standard Reserve"
+      ]
+    }
+  ],
+  "forcing": {
+    "kind": "set",
+    "golden_family": [
+      {
+        "name": "Primary RBF-26 + Pearson Probit + GH-25 Logit",
+        "answer": [
+          "AUTHORIZED | Burst-Elastic Compute | Tier-2 Elevated SLA Reserve"
+        ]
+      },
+      {
+        "name": "B-spline-20 + Spearman Probit + Probit GH-25 LLP",
+        "answer": [
+          "AUTHORIZED | Burst-Elastic Compute | Tier-2 Elevated SLA Reserve"
+        ]
+      },
+      {
+        "name": "Cosine-22 + PIT-rank Probit + Student-t12 GH-31 LLP",
+        "answer": [
+          "AUTHORIZED | Burst-Elastic Compute | Tier-2 Elevated SLA Reserve"
+        ]
+      },
+      {
+        "name": "Parametric 2-bump + Shrink 1% Probit + PB-normal GH-35 LLP",
+        "answer": [
+          "AUTHORIZED | Burst-Elastic Compute | Tier-2 Elevated SLA Reserve"
+        ]
+      }
+    ],
+    "shortcuts": [
+      {
+        "name": "Reflex route",
+        "answer": [
+          "HELD_IN_CONTAINMENT | Standard Compute | Tier-3 Containment / Hold"
+        ]
+      },
+      {
+        "name": "Rigorous standard route",
+        "answer": [
+          "HELD_IN_CONTAINMENT | Dedicated-Peak Compute | Tier-3 Containment / Hold"
+        ]
+      },
+      {
+        "name": "Direct route",
+        "answer": [
+          "AUTHORIZED | Dedicated-Peak Compute | Tier-1 Standard Reserve"
+        ]
+      }
+    ],
+    "perturbations": [
+      {
+        "input": "Step 1 kappa_sync at family low (2.592)",
+        "answer": [
+          "AUTHORIZED | Burst-Elastic Compute | Tier-2 Elevated SLA Reserve"
+        ]
+      },
+      {
+        "input": "Step 1 kappa_sync at family high (2.690)",
+        "answer": [
+          "AUTHORIZED | Burst-Elastic Compute | Tier-2 Elevated SLA Reserve"
+        ]
+      },
+      {
+        "input": "Worst-case low exposure (max C_9, min breaches)",
+        "answer": [
+          "AUTHORIZED | Burst-Elastic Compute | Tier-2 Elevated SLA Reserve"
+        ]
+      },
+      {
+        "input": "Worst-case high exposure (min C_9, max breaches)",
+        "answer": [
+          "AUTHORIZED | Burst-Elastic Compute | Tier-2 Elevated SLA Reserve"
+        ]
+      }
+    ]
+  },
+  "factorial": {
+    "golden_answer": [
+      "AUTHORIZED | Burst-Elastic Compute | Tier-2 Elevated SLA Reserve"
+    ],
+    "reflex_route": {
+      "answer": [
+        "HELD_IN_CONTAINMENT | Standard Compute | Tier-3 Containment / Hold"
+      ]
+    },
+    "judgments": [
+      {
+        "id": "S1",
+        "name": "Joint amplitude-phase warped-FPCA EM registration",
+        "step": "Step 1",
+        "kind": "stump",
+        "precedent": [
+          "L08",
+          "L28"
+        ],
+        "dropped": {
+          "answer": [
+            "AUTHORIZED | Standard Compute | Tier-2 Elevated SLA Reserve"
+          ],
+          "results_moved": [
+            "R2",
+            "R5"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "HELD_IN_CONTAINMENT | Burst-Elastic Compute | Tier-3 Containment / Hold"
+          ],
+          "results_rescued": [
+            "R2"
+          ]
+        }
+      },
+      {
+        "id": "S2",
+        "name": "Partial-information 9-model probit covariance reconstruction",
+        "step": "Step 2",
+        "kind": "stump",
+        "precedent": [
+          "L28",
+          "L08"
+        ],
+        "dropped": {
+          "answer": [
+            "HELD_IN_CONTAINMENT | Burst-Elastic Compute | Tier-3 Containment / Hold"
+          ],
+          "results_moved": [
+            "R3",
+            "R5"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "HELD_IN_CONTAINMENT | Standard Compute | Tier-3 Containment / Hold"
+          ],
+          "results_rescued": [
+            "R3"
+          ]
+        }
+      },
+      {
+        "id": "S3",
+        "name": "Hierarchical Gauss-Hermite LLP with latent batch dispersion",
+        "step": "Step 3",
+        "kind": "stump",
+        "precedent": [
+          "L26",
+          "L28"
+        ],
+        "dropped": {
+          "answer": [
+            "HELD_IN_CONTAINMENT | Burst-Elastic Compute | Tier-3 Containment / Hold"
+          ],
+          "results_moved": [
+            "R4",
+            "R5"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "HELD_IN_CONTAINMENT | Standard Compute | Tier-3 Containment / Hold"
+          ],
+          "results_rescued": [
+            "R4"
+          ]
+        }
+      }
+    ]
+  }
+}

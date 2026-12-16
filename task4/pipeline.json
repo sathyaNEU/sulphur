@@ -1,36 +1,56 @@
 {
  "task": "task4",
- "status": "DESIGN",
+ "status": "READY",
  "domain": "general-statistics-data-science",
  "subdomain": "bayesian-modeling-posterior-inference",
  "client_domain": "general-statistics-data-science",
  "objective": "forecasting",
- "stage": 2,
- "stage_name": "design",
+ "stage": 5,
+ "stage_name": "ready",
  "updated": "2026-12-16",
  "doctrine": "throughout",
  "architecture": 18,
  "loops": 0,
- "call": "Authorize 2027 MERIDIAN-9 rollout on Burst-Elastic Compute (kappa_sync = 2.647 in [2.00, 2.95)) with Tier-2 Elevated SLA Reserve of AUD 7.5M (Annual_SLA_Exposure_M = AUD 6.401M in [5.40, 7.75))",
- "chain": "R1 conformed 1,600 pipeline runs, 33,600 scale-normalized 3-model shadow evaluations, and 600 historical + 200 scheduled 2027 batches; R2 joint warped-FPCA EM P_sync (213.5 CU) and kappa_sync (2.647); R3 partial-info probit covariance C_9 (0.5845) and BSS_9 (0.3835); R4 hierarchical GH-LLP E[N_breach] (61.62) and E[Excess] (262.7); R5 Burst-Elastic Compute + Tier-2 Elevated SLA Reserve (AUD 7.5M)",
+ "call": "Authorize January 2027 MERIDIAN-9 rollout on Burst-Elastic Compute (kappa_sync = 2.647 in [2.00, 2.95)) with Tier-2 Elevated SLA Reserve of AUD 7.5M (Annual_SLA_Exposure_M = AUD 6.410M in [5.40, 7.75))",
+ "chain": "R1 conformed 1,600 pipeline runs, 33,600 scale-normalized 3-model shadow evaluations, and 600 historical + 200 scheduled 2027 batches; R2 joint warped-FPCA EM P_sync (213.5 CU) and kappa_sync (2.647); R3 partial-info probit covariance C_9 (0.5839) and BSS_9 (0.3827); R4 hierarchical GH-LLP E[N_breach] (61.62) and E[Excess] (262.7); R5 Burst-Elastic Compute + Tier-2 Elevated SLA Reserve (AUD 7.5M)",
  "stump": "Level 5 (three all-hard 25/25/25 steps): reflex/rigorous/cutoff/generous/hedge routes all earn 10/100; any two hard steps lost earn 35/100; every coded one-fact shortcut earns 0% of its step; zero textbook equations or method caveats in SAP-2027",
- "zip_md5": "",
- "zip_sha256_16": "",
- "golden_zip_md5": "",
- "golden_zip_sha256_16": "",
+ "zip_md5": "b0c36c401d7dff6131bbf409e922fe3f",
+ "zip_sha256_16": "fb1a7eeea299d8ad",
+ "golden_zip_md5": "1d09dd6bffda0452d6c2e58a93544d69",
+ "golden_zip_sha256_16": "4058b9301545a7a3",
+ "prompt_md5": "3e880f0938bf9eb1cd00f2b99e48d84f",
+ "submission_md5": "f95cce44065d355f91632beaa831876d",
  "precut": {
   "exit": 0,
   "date": "2026-12-16",
-  "checks": "DRAWN stage 2: core.py CORE PASS level 5 (37/37 PASS); template_check PASS (0 WARN); skeleton PASS (0 WARN); guard PASS (0 WARN); voice-check 31/31 PASS (0 WARN)"
+  "checks": "READY stage 5: core.py CORE PASS level 5 (37/37 PASS); checks.py 53/53 PASS; verify.py PASS (max_diff 5.48e-07); figures_check 194/194 PASS; effort --check-note 27/27 PASS; steps_block_check PASS; audit_containers 0 FAIL 0 WARN; byte-identical rebuild PASS"
  },
- "leak": {},
+ "leak": {
+  "verdict": "CLEAN",
+  "mechanical": "REVIEW (0 LEAK; all 15 benign REVIEW lines ruled harmless in DESIGN_NOTE.md)",
+  "reader_pass": 3,
+  "date": "2026-12-16",
+  "note": "Isolated Pass 3 leak-reader CLEAN across prompt.txt and all 11 readable files; binary sqlite/xlsx files verified leak-free by leak.py, audit_containers.py (0 FAIL 0 WARN), checks.py (53/53), and determinism-judge"
+ },
  "duplicate_check": {
   "skeleton": "PASS (0 BLOCK, 0 WARN, severity none)",
   "guard": "PASS (0 BLOCK, 0 WARN, max driver sim 0.05)",
-  "heart": "PASS (0 BLOCK, 0 WARN)",
+  "heart": "PASS (0 BLOCK, 0 WARN; nearest task6 v22 at 0.05; house-template frame 1/8 PASS)",
+  "surface": "PASS (0 promoted pairs across 52 builds; max surface sim 0.095 vs ag_task2)",
   "template_check": "PASS (0 BLOCK, 0 WARN, combo=single_figure_and_uncertainty_bound, form=go_hold_stop_on_figure, nearest 2/6)"
  },
- "judge": {},
+ "judge": {
+  "verdict": "DETERMINISTIC",
+  "disposition": "APPROVE",
+  "mode": "determinism",
+  "date": "2026-12-16",
+  "pass": 2,
+  "figures_checked": 52,
+  "mismatches": 0,
+  "unpinned_forks": 0,
+  "giveaways": 0,
+  "note": "Pass 2 determinism-judge DETERMINISTIC APPROVE (52/52 figures exact, 24 forks and strongest rivals tested, 0 crossings, Gates A-E PASS); Pass 3 calendar/timezone/PDF realism polish preserved all forecasts bit-for-bit (verify.py max_diff 5.48e-07, figures_check 194/194 PASS)"
+ },
  "paper_pair": 10.0,
  "effort": {
   "quick": 10.0,
@@ -107,12 +127,12 @@
   }
  ],
  "resume": "",
- "approved": "",
+ "approved": "2026-12-16",
  "delivered": "",
  "portal": {
-  "status": "RUNS",
+  "status": "READY",
   "date": "2026-12-16",
-  "note": "Arch 17 Response 1 (57m, 217 resources) triaged at 81.25/100 (REDESIGN): landed BP-1 via Dicker Eq. 3 (R242), 27m Wooldridge GMM (R243), and NB+Greedy DC-SBM + linear inversion (R244, 2.81 >= 2.50)"
+  "note": "Architecture 18 READY for upload (target.zip fb1a7eeea299d8ad, golden.zip 4058b9301545a7a3)"
  },
  "portal_id": "",
  "portal_status": "",
@@ -269,23 +289,25 @@
   {
    "date": "2026-12-16",
    "event": "DRAWN Architecture 18 (Yarra Predictive Systems Pty Ltd, Melbourne, AUD - MERIDIAN-9 / SAP-2027): three virgin mathematical-statistics pillars (joint amplitude-phase warped-FPCA EM registration + partial-information 9-model probit covariance reconstruction + hierarchical Gauss-Hermite LLP with latent batch shocks), zero textbook equations or method caveats in SAP-2027; core.py CORE PASS level 5 (37/37 PASS, 10/100 across all reflex/rigorous/run routes, 35/100 on every 2-step loss, 0% on every one-fact catch), guard/skeleton/template_check/voice-check all PASS (0 BLOCK, 0 WARN)."
+  },
+  {
+   "date": "2026-12-16",
+   "event": "Stage 3 BUILD, Stage 4 CHECK (Passes 1-3), and Stage 5 READY completed for Architecture 18 (Yarra Predictive Systems Pty Ltd, Melbourne, AUD - MERIDIAN-9 / SAP-2027): built 14-file target pack across 7 formats (including 3 large messy CSVs and 3 unlabelled distractors), JSON + 6-tab live-formula Excel golden deliverables (yarra_2027_meridian9_mandate.json, yarra_2027_meridian9_forecast.xlsx), submission.md, metadata.json, checks.py (53/53 PASS), and independent verify.py (PASS max_diff 5.48e-07). Pass 1 audits fixed PDF table header text contrast, extract seconds, public holidays, changelog chronology, distractor over-labelling, model-family signposts, helpdesk persona reuse, and 3 determinism wording cleanups (true-Y linear/log-odds labels, score winsorizing + 0.0001 PSD floor, Binomial-mean + Exact PB historical batch likelihood). Pass 2 determinism-judge returned DETERMINISTIC APPROVE (52/52 figures exact, 0 mismatches, 0 unpinned forks across 24 tested specifications, 0 giveaways, Gates A-E PASS). Pass 3 polish fixed Dec 28 Boxing Day substitute holiday + Dec 29-31 business days, Australian daytime UTC extract hours, PageBreak before Section 4 of SAP-2027, light Section 1.2/2.2/3.1 de-signposting, non-monotonic model recalibration dates, hub-aligned helpdesk routing, and fuller postmortem layout while preserving every forecast figure bit-for-bit; Pass 3 isolated leak-reader returned CLEAN. Approved and set READY on target.zip fb1a7eeea299d8ad and golden.zip 4058b9301545a7a3 (figures_check 194/194 PASS, audit_containers 0 FAIL 0 WARN, byte-identical rebuild PASS, heart PASS max sim 0.05, surface 0 promoted pairs)."
   }
  ],
  "runs": {
   "single_response": true,
-  "files": [
-   "runs/arch17/run1.md"
-  ],
-  "run1": 81.25,
+  "files": [],
+  "run1": null,
   "run2": null,
-  "average": 81.25,
-  "counterfactual_average": 81.25,
+  "average": null,
+  "counterfactual_average": null,
   "first_wrong_step": {
-   "run1": "Step 3 incoming-partner projection (R4a/R4b): method_shortcut (pooled linear inversion r = P^-T q on hard greedy core instead of per-partner Bayes posteriors)",
+   "run1": "",
    "run2": ""
   },
-  "triage": "runs/arch17/triage.md",
-  "recorded": "2026-12-16",
+  "triage": "",
+  "recorded": "",
   "history": [
    {
     "architecture": 3,
