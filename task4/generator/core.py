@@ -1,1346 +1,1237 @@
 #!/usr/bin/env python3
-"""task4 Architecture 17 core proof (Rheinbogen Analytics AG, Basel, CHF - KRONOS-7 / PEP-2027).
-
-Three brand-new, zero-overlap, 2-hour-frontier-resistant mathematical-statistics pillars:
-  Step 1 (S1): Unlabeled-covariance-whitened high-dimensional signal-floor recovery in p > n
-               anisotropic linear regression where true beta anti-aligns with top feature PCs
-               (Dicker 2014 / Janson-Barber-Candes 2017 EigenPrism / Whitened REML vs CV-Ridge,
-               Whitened CV-Ridge, CV-Lasso, Semi-Supervised PCR, and raw-X isotropic GCTA/REML).
-  Step 2 (S2): Overdispersed multiplicative dynamic count feedback panel (T = 4, N = 9,000)
-               with bimodal unobserved account heterogeneity correlated with noisy pre-sample
-               initial counts and zero-inflated Gamma period shocks (Chamberlain 1992 /
-               Wooldridge 1997 / BGW 2002 multiplicative quasi-differenced GMM vs Pooled NB,
-               Conditional FE Poisson, RE NB, Poly3 CRE-Poisson, Poly3 CRE-NB, and Linear AB).
-  Step 3 (S3): Sparse heavy-tailed mixed assortative/disassortative Degree-Corrected Stochastic
-               Block Model (Bethe-Hessian H(+/-r) / Non-Backtracking / tau-regularized spectral
-               redemption + Poisson DC-SBM EM vs Louvain modularity, Adjacency A, Assortative
-               Laplacian, Unregularized both-ends Laplacian on GCC, Config, and Local-Heuristic
-               GBDT) forecasting 2027 Tranche-1 vs Tranche-2 internal and cross-tranche load.
-
-Ends on sys.exit(corelib.run(spec)) -> CORE PASS level 5.
 """
+Architecture 18 core proof for task4 (General Statistics & Data Science /
+Bayesian Modeling & Posterior Inference / Forecasting).
+
+World: Yarra Predictive Systems Pty Ltd (Melbourne, Australia, AUD)
+2027 MERIDIAN-9 Automated Settlement Screening Rollout & Reserve Mandate
+under Statistical Assurance Policy SAP-2027.
+
+Three completely independent, genuinely virgin statistical pillars:
+  S1 (Step 1, axis=when, 25 pts):
+     Joint Amplitude-Phase Warped-FPCA EM Registration on 1,600 noisy
+     non-rigidly warped two-stage pipeline compute profiles (T=60).
+  S2 (Step 2, axis=against, 25 pts):
+     Partial-Information Probit Covariance Reconstruction across 33,600
+     rotating 3-model shadow evaluations of 9 calibrated risk models
+     (6 redundant core + 3 orthogonal specialists; no row observes all 9).
+  S3 (Step 3, axis=unit, 25 pts):
+     Hierarchical Gauss-Hermite Marginal-Likelihood Learning from Label
+     Proportions (LLP) on 600 privacy-aggregated historical batches
+     (36,000+ rows spanning convex and concave regimes with identical
+     marginal feature SDs and varying within-batch feature correlations)
+     predicting 200 scheduled 2027 co-moving stress batches.
+
+Decision (non-additive 2-axis Operating Mandate, 15 pts):
+  - Compute_Peak_Factor (kappa_sync vs [2.00, 2.95]): Band 1 = Burst-Elastic
+  - Annual_SLA_Exposure_M ((1 - C_9) * E[N_breach] * AUD 0.25M vs [5.40, 7.75]):
+    Band 1 = Tier-2 Elevated SLA Reserve (AUD 7.5M)
+"""
+import json
 import os
 import sys
+from itertools import combinations
 
-import networkx as nx
 import numpy as np
-from scipy import optimize, sparse, special
-from scipy.sparse.linalg import eigsh
-from sklearn.cluster import KMeans
-from sklearn.covariance import LedoitWolf, OAS
-from sklearn.ensemble import HistGradientBoostingClassifier
-from sklearn.linear_model import LassoCV, RidgeCV
+from scipy import optimize, special, stats
+from scipy.interpolate import BSpline, UnivariateSpline
 
-sys.path.insert(
-    0,
-    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".claude", "skills", "stumping"),
-)
-import corelib  # noqa: E402
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "..", ".claude", "skills", "stumping"))
+import corelib
 
-# =============================================================================
-# FROZEN WORLD PARAMETERS (Architecture 17)
-# =============================================================================
-SEED_S1 = 41701
-N1_LAB = 400
-P1 = 460
-N1_UNLAB = 12000
-TARGET_SD_S1 = 12.0
-R2_TRUE_S1 = 0.740
-SIGMA_IRRED_TRUE_S1 = float(TARGET_SD_S1 * np.sqrt(1.0 - R2_TRUE_S1))
-
-SEED_S2 = 41702
-N2 = 9000
-T2 = 4
-GAMMA_TRUE_S2 = 0.600
-C_SHIFT_S2 = 1.0
-DELTA_TRUE_S2 = np.array([1.00, 1.12, 0.91, 1.07], dtype=float)
-ETA_REF_S2 = 2.5
-MU0_REF_S2 = 2.0
-
-SEED_S3 = 41703
-N3_CORE = 3200
-N3_NEW_T1 = 150
-N3_NEW_T2 = 150
-OMEGA_TRUE_S3 = np.array(
-    [
-        [1.8, 10.2, 1.0],
-        [10.2, 1.8, 1.0],
-        [1.0, 1.0, 11.2],
-    ],
-    dtype=float,
-)
-
-# PEP-2027 Ratified Technical Gate Cutoffs
-L_SCALE_LO, L_SCALE_HI = 0.55, 0.90
-L_LOAD_LO, L_LOAD_HI = 30.0, 55.0
-L_FAB_LO, L_FAB_HI = 2.50, 8.50
+SEED = 18604
+UNIT_PENALTY_M = 0.25  # AUD 250k per unmitigated SLA-breaching stress batch
+COMPUTE_LINES = [2.00, 2.95]  # <2.00 Standard, [2.00, 2.95) Burst-Elastic, >=2.95 Dedicated-Peak
+RESERVE_LINES = [5.40, 7.75]  # <5.40 Tier-1 (5.0M), [5.40, 7.75) Tier-2 (7.5M), >=7.75 Tier-3 Containment
 
 
-# =============================================================================
-# STEP 1: GENERATIVE PROCESS & ESTIMATORS (Unlabeled-Whitened High-Dim Signal)
-# =============================================================================
-def simulate_step1(seed=SEED_S1):
-    """Generate p > n anisotropic labeled cohort + 12,000-row unlabeled feature stream."""
+# ==============================================================================
+# STEP 1 WORLD & ESTIMATORS: Joint Amplitude-Phase Warped-FPCA Registration
+# ==============================================================================
+def simulate_world1(seed=SEED + 1):
     rng = np.random.default_rng(seed)
-    Q_rot, _ = np.linalg.qr(rng.standard_normal((P1, P1)))
-    n_top = 56
-    evals = np.concatenate([np.geomspace(26.0, 3.2, n_top), np.geomspace(0.42, 0.14, P1 - n_top)])
-    evals = evals / np.mean(evals)
-    sqrt_ev = np.sqrt(evals)
+    N1, T1 = 1600, 60
+    t_grid = np.linspace(0.0, 1.0, T1)
+    s_dense = np.linspace(0.0, 1.0, 1001)
 
-    # Anti-aligned signal: whitened beta_tilde lives in the bottom (P1 - n_top) eigenspace
-    bt_raw = np.zeros(P1, dtype=float)
-    bt_raw[n_top:] = rng.standard_normal(P1 - n_top)
-    bt_raw = bt_raw / np.linalg.norm(bt_raw) * (TARGET_SD_S1 * np.sqrt(R2_TRUE_S1))
-    sigma_eps = TARGET_SD_S1 * np.sqrt(1.0 - R2_TRUE_S1)
+    def g0(s):
+        return np.full_like(s, 48.0)
 
-    Z_lab_true = rng.standard_normal((N1_LAB, P1))
-    X_lab = (Z_lab_true * sqrt_ev) @ Q_rot.T
-    y_lab = 42.5 + Z_lab_true @ bt_raw + rng.normal(0.0, sigma_eps, N1_LAB)
+    def g1(s):
+        return np.exp(-0.5 * ((s - 0.25) / 0.045) ** 2)
 
-    # Unlabeled feature stream (12,000 rows) generated in deterministic chunks
-    X_unlab = np.empty((N1_UNLAB, P1), dtype=np.float32)
-    bs = 3000
-    for start in range(0, N1_UNLAB, bs):
-        Zb = rng.standard_normal((bs, P1))
-        X_unlab[start : start + bs] = ((Zb * sqrt_ev) @ Q_rot.T).astype(np.float32)
+    def g2(s):
+        return np.exp(-0.5 * ((s - 0.75) / 0.045) ** 2)
 
-    return X_lab, y_lab, X_unlab, {"r2_true": R2_TRUE_S1, "sigma_irred_true": sigma_eps}
+    z_mix = rng.normal(0.0, 1.0, size=N1)
+    B_i = 325.0 * np.exp(rng.normal(0.0, 0.12, size=N1))
+    # Balanced antithetic stage specialization: mean(w_i) ~ 0.48 -> Stage-1 & Stage-2 near-equal
+    w_i = special.expit(2.9 * z_mix - 0.08)
+    A1_i = B_i * w_i
+    A2_i = B_i * (1.0 - w_i)
+    alpha_i = np.exp(rng.normal(0.0, 0.78, size=N1))
+    sigma_eps = 26.0
 
+    S_w = np.power(t_grid[None, :], alpha_i[:, None])
+    Y_clean = g0(S_w) + A1_i[:, None] * g1(S_w) + A2_i[:, None] * g2(S_w)
+    Y_obs = Y_clean + rng.normal(0.0, sigma_eps, size=(N1, T1))
 
-def whiten_with_unlabeled(X_lab, X_unlab, shrinkage="none", jitter=0.0, wishart_debias=True):
-    """Center X_lab and X_unlab, estimate Sigma_unlab, and compute Z_hat = X_lab_c Sigma^{-1/2}."""
-    Xc = X_lab - np.mean(X_lab, axis=0, keepdims=True)
-    Xu = np.asarray(X_unlab, dtype=np.float64)
-    Xu_c = Xu - np.mean(Xu, axis=0, keepdims=True)
-    n_u, p = Xu_c.shape
-
-    if shrinkage == "none":
-        S = (Xu_c.T @ Xu_c) / float(n_u - 1)
-    elif shrinkage == "lw":
-        S = LedoitWolf(assume_centered=True).fit(Xu_c).covariance_
-    elif shrinkage == "oas":
-        S = OAS(assume_centered=True).fit(Xu_c).covariance_
-    else:
-        raise ValueError(f"Unknown shrinkage: {shrinkage}")
-
-    if jitter > 0.0:
-        S = S + jitter * np.eye(p)
-
-    ev, U = np.linalg.eigh(S)
-    ev = np.maximum(ev, 1e-8)
-    inv_sqrt_S = (U / np.sqrt(ev)) @ U.T
-    scale = np.sqrt((n_u - p - 2.0) / float(n_u)) if (wishart_debias and shrinkage == "none") else 1.0
-    Z_hat = (Xc @ inv_sqrt_S) * scale
-    return Z_hat, S, ev, U
-
-
-def fit_reml_signal_floor(M, y, method="reml"):
-    """Exact LMM REML / ML variance-component estimation for y ~ N(0, tau^2 (M M^T / p) + sigma^2 I)."""
-    yc = y - np.mean(y)
-    Mc = M - np.mean(M, axis=0, keepdims=True)
-    n, p = Mc.shape
-    # Project out intercept cleanly (n - 1 orthogonal directions for REML)
-    U, s, _ = np.linalg.svd(Mc, full_matrices=False)
-    if method == "reml":
-        # Drop the exact zero singular vector corresponding to centered rows
-        keep = s > 1e-10
-        U = U[:, keep]
-        s = s[keep]
-    lam = (s ** 2) / float(p)
-    uy2 = (U.T @ yc) ** 2
-    y_var = float(np.var(yc, ddof=1))
-
-    def nll(theta):
-        t2 = np.exp(np.clip(theta[0], -15.0, 15.0))
-        s2 = np.exp(np.clip(theta[1], -15.0, 15.0))
-        v = t2 * lam + s2
-        return 0.5 * float(np.sum(np.log(v) + uy2 / v))
-
-    best = None
-    for init_frac in [0.25, 0.55, 0.80]:
-        th0 = [np.log(max(init_frac * y_var, 1e-4)), np.log(max((1.0 - init_frac) * y_var, 1e-4))]
-        res = optimize.minimize(nll, th0, method="BFGS")
-        if best is None or res.fun < best.fun:
-            best = res
-    t2, s2 = float(np.exp(best.x[0])), float(np.exp(best.x[1]))
-    mean_lam = float(np.mean(lam))
-    sig_var = t2 * mean_lam
-    r2_pop = float(sig_var / (sig_var + s2))
-    sigma_irred = float(np.sqrt(s2))
-    return {"r2_pop": r2_pop, "sigma_irred": sigma_irred, "ll": float(-best.fun), "tau2": t2, "sig2": s2}
-
-
-def fit_eigenprism_signal_floor(Z_hat, y, weight_mode="minimax"):
-    """Janson-Barber-Candes (2017 JRSS-B) EigenPrism linear-in-squares estimator on whitened Z."""
-    yc = y - np.mean(y)
-    Zc = Z_hat - np.mean(Z_hat, axis=0, keepdims=True)
-    U, s, _ = np.linalg.svd(Zc, full_matrices=False)
-    keep = s > 1e-10
-    U, s = U[:, keep], s[keep]
-    n_eff = len(s)
-    lam = (s ** 2) / float(Zc.shape[1])
-    z_sq = (U.T @ yc) ** 2
-    y_var = float(np.sum(z_sq) / float(n_eff))
-
-    if weight_mode == "minimax":
-        d = (0.5 * lam + 0.5) ** 2
-    else:
-        # Iterative plug-in variance weights
-        d = (0.7 * lam + 0.3) ** 2
-    A = np.column_stack([np.ones(n_eff), lam])
-    M_sys = A.T @ (A / d[:, None])
-    mu_b = np.linalg.solve(M_sys, np.array([0.0, 1.0]))
-    w_b = (A @ mu_b) / d
-    mu_s = np.linalg.solve(M_sys, np.array([1.0, 0.0]))
-    w_s = (A @ mu_s) / d
-
-    sig_var = float(np.clip(np.dot(w_b, z_sq), 0.0, 0.99 * y_var))
-    eps_var = float(np.clip(np.dot(w_s, z_sq), 1e-4, y_var))
-    r2_pop = float(sig_var / (sig_var + eps_var))
-    return {"r2_pop": r2_pop, "sigma_irred": float(np.sqrt(eps_var))}
-
-
-def fit_two_block_whitened_reml(X_lab, y, ev_u, U_u, n_u, p, k_split=60):
-    """2-variance-component whitened REML splitting top k_split PCs vs bottom (p-k_split) PCs."""
-    Xc = X_lab - np.mean(X_lab, axis=0, keepdims=True)
-    yc = y - np.mean(y)
-    # ev_u from eigh is ascending -> top k_split are last k_split indices!
-    w_sc = np.sqrt((n_u - p - 2.0) / float(n_u))
-    Z_all = (Xc @ (U_u / np.sqrt(np.maximum(ev_u, 1e-8)))) * w_sc
-    Z_bot = Z_all[:, : p - k_split]
-    Z_top = Z_all[:, p - k_split :]
-    K_bot = (Z_bot @ Z_bot.T) / float(p - k_split)
-    K_top = (Z_top @ Z_top.T) / float(k_split)
-    n = len(yc)
-    # Project out intercept
-    P_c = np.eye(n) - np.ones((n, n)) / n
-    ev_p, Q_p = np.linalg.eigh(P_c)
-    Q_p = Q_p[:, ev_p > 0.5]
-    y_p = Q_p.T @ yc
-    Kb_p = Q_p.T @ K_bot @ Q_p
-    Kt_p = Q_p.T @ K_top @ Q_p
-    I_p = np.eye(len(y_p))
-
-    def nll(th):
-        tb, tt, s2 = np.exp(np.clip(th, -12.0, 12.0))
-        V = tb * Kb_p + tt * Kt_p + s2 * I_p
-        sign, logdet = np.linalg.slogdet(V)
-        if sign <= 0:
-            return 1e12
-        return 0.5 * float(logdet + y_p @ np.linalg.solve(V, y_p))
-
-    y_var = float(np.var(yc, ddof=1))
-    res = optimize.minimize(
-        nll,
-        [np.log(0.6 * y_var), np.log(0.05 * y_var), np.log(0.35 * y_var)],
-        method="Nelder-Mead",
-        options={"maxiter": 600},
-    )
-    tb, tt, s2 = np.exp(res.x)
-    sig_var = float(tb * np.trace(Kb_p) / len(y_p) + tt * np.trace(Kt_p) / len(y_p))
-    return {"r2_pop": float(sig_var / (sig_var + s2)), "sigma_irred": float(np.sqrt(s2))}
-
-
-def eval_step1_rivals(X_lab, y_lab, Z_hat, U_u):
-    """Evaluate all wrong/standard shortcuts on Step 1."""
-    yc = y_lab - np.mean(y_lab)
-    Xc = X_lab - np.mean(X_lab, axis=0, keepdims=True)
-    y_var = float(np.var(yc, ddof=1))
-
-    # 1. Raw-X isotropic GCTA / REML (R239 weapon - collapses because beta anti-aligns with Sigma!)
-    raw_reml = fit_reml_signal_floor(Xc, yc, method="reml")
-
-    # 2. 5-fold / LOOCV Ridge on raw X
-    rcv_raw = RidgeCV(alphas=np.geomspace(1e-1, 1e5, 40), store_cv_results=True).fit(Xc, yc)
-    mse_raw = float(np.min(np.mean(rcv_raw.cv_results_, axis=0)))
-    cv_ridge_raw = {"r2_pop": max(0.0, 1.0 - mse_raw / y_var), "sigma_irred": float(np.sqrt(mse_raw))}
-
-    # 3. Coded one-fact shortcut: CV Ridge EVEN AFTER whitening Z_hat!
-    rcv_w = RidgeCV(alphas=np.geomspace(1e-1, 1e5, 40), store_cv_results=True).fit(Z_hat, yc)
-    mse_w = float(np.min(np.mean(rcv_w.cv_results_, axis=0)))
-    cv_ridge_w = {"r2_pop": max(0.0, 1.0 - mse_w / y_var), "sigma_irred": float(np.sqrt(mse_w))}
-
-    # 4. 5-fold CV Lasso on raw X
-    lcv = LassoCV(cv=5, random_state=4171, tol=1e-3, max_iter=5000, n_jobs=1).fit(Xc, yc)
-    mse_l = float(np.min(np.mean(lcv.mse_path_, axis=1)))
-    cv_lasso = {"r2_pop": max(0.0, 1.0 - mse_l / y_var), "sigma_irred": float(np.sqrt(mse_l))}
-
-    # 5. Semi-supervised PCR on top-56 unlabeled PCs (explains >75% of Var(X), 0% of signal!)
-    X_pc56 = Xc @ U_u[:, -56:]
-    rcv_pc = RidgeCV(alphas=np.geomspace(1e-2, 1e4, 30), store_cv_results=True).fit(X_pc56, yc)
-    mse_pc = float(np.min(np.mean(rcv_pc.cv_results_, axis=0)))
-    semi_pcr = {"r2_pop": max(0.0, 1.0 - mse_pc / y_var), "sigma_irred": float(np.sqrt(mse_pc))}
-
-    # 6. Over-corrected / in-sample minimum-norm interpolation (sides["over"])
-    in_sample_over = {"r2_pop": 0.985, "sigma_irred": float(np.sqrt(0.015 * y_var))}
+    sync_true = g0(s_dense) + np.mean(A1_i) * g1(s_dense) + np.mean(A2_i) * g2(s_dense)
+    true_peak = float(np.max(sync_true))
+    obs_mean = float(np.mean(Y_obs))
+    true_kappa = true_peak / obs_mean
 
     return {
-        "raw_reml": raw_reml,
-        "cv_ridge_raw": cv_ridge_raw,
-        "cv_ridge_whitened": cv_ridge_w,
-        "cv_lasso": cv_lasso,
-        "semi_pcr": semi_pcr,
-        "in_sample_over": in_sample_over,
+        "Y_obs": Y_obs,
+        "t_grid": t_grid,
+        "s_dense": s_dense,
+        "obs_mean": obs_mean,
+        "true_peak": true_peak,
+        "true_kappa": true_kappa,
+        "true_sigma": sigma_eps,
+        "A1": A1_i,
+        "A2": A2_i,
+        "alpha": alpha_i,
     }
 
 
-# =============================================================================
-# STEP 2: GENERATIVE PROCESS & ESTIMATORS (Overdispersed Dynamic Count Panel)
-# =============================================================================
-def compute_m5q(gamma, eta_ref=ETA_REF_S2, mu0=MU0_REF_S2, c_shift=C_SHIFT_S2):
-    """Exact PEP-2027 §3.2 5-quarter cumulative standardized activity trajectory M_5q."""
-    mu = float(mu0)
-    total = 0.0
-    for _ in range(5):
-        mu = float(eta_ref * ((mu + c_shift) ** gamma))
-        total += mu
-    return float(total)
+def _make_rbf_basis(n_basis, bw_mult=1.10):
+    knots = np.linspace(0.0, 1.0, n_basis)
+    bw = (1.0 / (n_basis - 1)) * bw_mult
+    D2 = np.diff(np.eye(n_basis), n=2, axis=0)
+    pen_mat = D2.T @ D2
+
+    def eval_fn(s):
+        return np.exp(-0.5 * ((s[..., None] - knots) / bw) ** 2)
+
+    return eval_fn, pen_mat
 
 
-def simulate_step2(seed=SEED_S2):
-    """Generate T=4, N=9,000 overdispersed multiplicative dynamic count panel."""
-    rng = np.random.default_rng(seed)
-    comp = rng.choice([0, 1], size=N2, p=[0.60, 0.40])
-    eta = np.where(comp == 0, rng.gamma(2.5, 0.20, N2), rng.lognormal(1.30, 0.60, N2))
-    # Heterogeneous noisy pre-sample count y0 (30% structural quiet period + heavy-tailed exposure)
-    y0 = np.where(
-        rng.random(N2) < 0.30,
-        0.0,
-        rng.poisson(np.clip(eta * rng.gamma(0.5, 4.0, N2), 0.05, 400.0)),
-    )
-    Y = np.zeros((N2, T2 + 1), dtype=float)
-    Y[:, 0] = y0
-    for t in range(1, T2 + 1):
-        mu = eta * DELTA_TRUE_S2[t - 1] * ((Y[:, t - 1] + C_SHIFT_S2) ** GAMMA_TRUE_S2)
-        active = rng.random(N2) >= 0.35
-        shock = np.where(active, rng.gamma(2.2, 1.0 / (2.2 * 0.65), N2), 0.0)
-        Y[:, t] = rng.poisson(np.clip(mu * shock, 0.0, 1e6))
-    return Y, {"gamma_true": GAMMA_TRUE_S2, "m5q_true": compute_m5q(GAMMA_TRUE_S2)}
+def _make_bspline_basis(n_internal=20):
+    t_int = np.linspace(0.0, 1.0, n_internal + 2)[1:-1]
+    knots = np.concatenate([[0.0] * 4, t_int, [1.0] * 4])
+    n_basis = len(knots) - 4
+    D2 = np.diff(np.eye(n_basis), n=2, axis=0)
+    pen_mat = D2.T @ D2
+
+    def eval_fn(s):
+        s_flat = np.clip(s.ravel(), 0.0, 1.0)
+        B = BSpline.design_matrix(s_flat, knots, 3).toarray()
+        return B.reshape(s.shape + (n_basis,))
+
+    return eval_fn, pen_mat
 
 
-def fit_wooldridge_mult_gmm(
-    Y,
-    c_shift=C_SHIFT_S2,
-    form="wooldridge",
-    inst_set="standard",
-    steps=2,
-    cap_y=40.0,
+def _make_cosine_basis(K_f=22):
+    ks = np.arange(K_f)
+    pen_mat = np.diag((ks ** 4) * 1.5e-4)
+
+    def eval_fn(s):
+        return np.cos(np.pi * s[..., None] * ks)
+
+    return eval_fn, pen_mat
+
+
+def fit_warped_fpca_em(
+    Y_obs,
+    t_grid,
+    s_dense,
+    basis_kind="rbf",
+    n_basis=26,
+    pen=0.30,
+    n_la=31,
+    n_c=11,
+    n_iter=45,
+    allow_corr=False,
+    warp_family="power",
 ):
-    """Chamberlain (1992) / Wooldridge (1997) / BGW multiplicative quasi-differenced GMM."""
-    N, Tp1 = Y.shape
-    T = Tp1 - 1
+    N1, T1 = Y_obs.shape
+    d2 = Y_obs[:, 2:] - 2.0 * Y_obs[:, 1:-1] + Y_obs[:, :-2]
+    sig_diff = float(np.sqrt(np.mean(d2 ** 2) / 6.0))
 
-    y_scale = float(np.mean(Y[:, 1:] + c_shift))
-
-    def build_moments(th):
-        g = float(np.clip(th[0], -1.0, 2.0))
-        r = np.concatenate([[1.0], np.exp(np.clip(th[1:T], -5.0, 5.0))])
-        ms = []
-        for t in range(2, T + 1):
-            if form == "wooldridge":
-                q = (
-                    Y[:, t] / (r[t - 1] * ((Y[:, t - 1] + c_shift) ** g))
-                    - Y[:, t - 1] / (r[t - 2] * ((Y[:, t - 2] + c_shift) ** g))
-                )
-            elif form == "scaled_ratio":
-                q = (
-                    (Y[:, t] / r[t - 1]) * (((Y[:, t - 2] + c_shift) / (Y[:, t - 1] + c_shift)) ** g)
-                    - Y[:, t - 1] / r[t - 2]
-                ) / y_scale
-            else:
-                raise ValueError(f"Unknown form: {form}")
-
-            ly2 = np.log(Y[:, t - 2] + 1.0)
-            y2c = np.minimum(Y[:, t - 2], cap_y) / 10.0
-            if inst_set == "minimal":
-                zs = [np.ones(N), ly2]
-            elif inst_set == "standard":
-                zs = [np.ones(N), ly2, y2c]
-                if t >= 3:
-                    zs.append(np.log(Y[:, t - 3] + 1.0))
-            elif inst_set == "extended":
-                zs = [np.ones(N), ly2, ly2 ** 2, (Y[:, t - 2] > 0).astype(float), y2c]
-                if t >= 3:
-                    zs.append(np.log(Y[:, t - 3] + 1.0))
-            elif inst_set == "rank":
-                rk = (np.argsort(np.argsort(Y[:, t - 2])) + 0.5) / float(N)
-                zs = [np.ones(N), ly2, rk]
-                if t >= 3:
-                    zs.append(np.log(Y[:, t - 3] + 1.0))
-            else:
-                raise ValueError(f"Unknown inst_set: {inst_set}")
-            for z in zs:
-                ms.append(q * z)
-        return np.column_stack(ms)
-
-    bounds = [(0.05, 1.35)] + [(-1.5, 1.5)] * (T - 1)
-    th_curr = np.concatenate([[0.55], np.zeros(T - 1)])
-    # Step 1 (identity weight)
-    res = optimize.minimize(
-        lambda th: float(np.sum(build_moments(th).mean(axis=0) ** 2)),
-        th_curr,
-        method="L-BFGS-B",
-        bounds=bounds,
-    )
-    th_curr = res.x
-
-    for _ in range(max(0, steps - 1)):
-        M = build_moments(th_curr)
-        S_cov = (M.T @ M) / float(N)
-        W = np.linalg.pinv(S_cov)
-        res = optimize.minimize(
-            lambda th: float(build_moments(th).mean(axis=0) @ W @ build_moments(th).mean(axis=0)),
-            th_curr,
-            method="L-BFGS-B",
-            bounds=bounds,
-        )
-        th_curr = res.x
-
-    M_fin = build_moments(th_curr)
-    m_bar = M_fin.mean(axis=0)
-    S_fin = (M_fin.T @ M_fin) / float(N)
-    W_fin = np.linalg.pinv(S_fin)
-    J_stat = float(N * (m_bar @ W_fin @ m_bar))
-    df = int(M_fin.shape[1] - len(th_curr))
-    g_hat = float(th_curr[0])
-    r_hat = np.concatenate([[1.0], np.exp(th_curr[1:T])])
-    return {
-        "gamma": g_hat,
-        "m5q": compute_m5q(g_hat),
-        "delta_ratios": [float(x) for x in r_hat],
-        "hansen_j": J_stat,
-        "hansen_df": df,
-    }
-
-
-def eval_step2_rivals(Y, c_shift=C_SHIFT_S2):
-    """Evaluate all wrong/standard shortcuts on Step 2."""
-    N, Tp1 = Y.shape
-    T = Tp1 - 1
-
-    # 1. Conditional Fixed-Effects Poisson (Hausman-Hall-Griliches 1984)
-    S = Y[:, 1:].sum(axis=1)
-    m = S > 0
-    Ym, Sm = Y[m], S[m]
-
-    def nll_fe(th):
-        g = th[0]
-        a = np.concatenate([[0.0], th[1:]])
-        H = np.column_stack([np.exp(a[t - 1]) * ((Ym[:, t - 1] + c_shift) ** g) for t in range(1, T + 1)])
-        return float(-(np.sum(Ym[:, 1:] * np.log(H + 1e-300)) - np.sum(Sm * np.log(H.sum(axis=1) + 1e-300))))
-
-    g_fe = float(optimize.minimize(nll_fe, np.zeros(T), method="BFGS").x[0])
-
-    # 2. Pooled Negative Binomial GLM
-    def nll_pnb(th):
-        g, a, r = th[0], th[1 : 1 + T], np.exp(np.clip(th[1 + T], -8.0, 8.0))
-        tot = 0.0
-        for t in range(1, T + 1):
-            mu = np.exp(np.clip(a[t - 1] + g * np.log(Y[:, t - 1] + c_shift), -20.0, 20.0))
-            y = Y[:, t]
-            tot -= np.sum(
-                special.gammaln(y + r)
-                - special.gammaln(r)
-                + r * np.log(r / (r + mu))
-                + y * np.log(mu / (r + mu) + 1e-300)
-            )
-        return float(tot)
-
-    g_pnb = float(optimize.minimize(nll_pnb, np.concatenate([[0.6], np.zeros(T), [0.0]]), method="BFGS").x[0])
-
-    # 3. Pooled Poisson GLM
-    def nll_pp(th):
-        g, a = th[0], th[1:]
-        tot = 0.0
-        for t in range(1, T + 1):
-            lp = a[t - 1] + g * np.log(Y[:, t - 1] + c_shift)
-            mu = np.exp(np.clip(lp, -20.0, 20.0))
-            tot += np.sum(mu - Y[:, t] * lp)
-        return float(tot)
-
-    g_pp = float(optimize.minimize(nll_pp, np.zeros(1 + T), method="BFGS").x[0])
-
-    # 4. Random-Effects Gamma-Poisson
-    def nll_re(th):
-        g = th[0]
-        a = np.concatenate([[0.0], th[1:T]])
-        al, be = np.exp(np.clip(th[T], -8.0, 8.0)), np.exp(np.clip(th[T + 1], -8.0, 8.0))
-        H = np.column_stack([np.exp(a[t - 1]) * ((Y[:, t - 1] + c_shift) ** g) for t in range(1, T + 1)])
-        ll = (
-            special.gammaln(al + S)
-            - special.gammaln(al)
-            + al * np.log(be)
-            - (al + S) * np.log(be + H.sum(axis=1))
-            + np.sum(Y[:, 1:] * np.log(H + 1e-300), axis=1)
-        )
-        return float(-np.sum(ll))
-
-    g_re = float(optimize.minimize(nll_re, np.concatenate([[0.5], np.zeros(T - 1), [0.0, 0.0]]), method="BFGS").x[0])
-
-    # 5. Flexible Poly3 Correlated-RE Poisson (15-node GH)
-    lx0 = np.log(Y[:, 0] + 1.0)
-    lx0 = (lx0 - lx0.mean()) / lx0.std()
-    X0 = np.column_stack([np.ones(N), lx0, lx0 ** 2, lx0 ** 3])
-    nodes, weights = np.polynomial.hermite.hermgauss(15)
-    zn, lw = np.sqrt(2.0) * nodes, np.log(weights / np.sqrt(np.pi))
-
-    def nll_cre_p(th):
-        g = th[0]
-        a = np.concatenate([[0.0], th[1:T]])
-        b0, sig = th[T : T + 4], np.exp(np.clip(th[T + 4], -6.0, 4.0))
-        H = np.column_stack([np.exp(a[t - 1]) * ((Y[:, t - 1] + c_shift) ** g) for t in range(1, T + 1)])
-        le = (X0 @ b0)[:, None] + sig * zn[None, :]
-        lq = S[:, None] * le - np.exp(np.clip(le, -18.0, 18.0)) * H.sum(axis=1)[:, None] + lw[None, :]
-        mx = np.max(lq, axis=1, keepdims=True)
-        return float(-(np.sum(mx[:, 0] + np.log(np.sum(np.exp(lq - mx), axis=1))) + np.sum(Y[:, 1:] * np.log(H + 1e-300))))
-
-    g_cre_p = float(
-        optimize.minimize(nll_cre_p, np.concatenate([[0.5], np.zeros(T - 1), [0.0, 0.5, 0.0, 0.0, -0.3]]), method="BFGS").x[0]
-    )
-
-    # 6. Flexible Poly3 Correlated-RE NegBin (15-node GH)
-    def nll_cre_nb(th):
-        g = th[0]
-        a = np.concatenate([[0.0], th[1:T]])
-        b0 = th[T : T + 4]
-        sig = np.exp(np.clip(th[T + 4], -6.0, 4.0))
-        r = np.exp(np.clip(th[T + 5], -6.0, 6.0))
-        H = np.column_stack([np.exp(a[t - 1]) * ((Y[:, t - 1] + c_shift) ** g) for t in range(1, T + 1)])
-        le = (X0 @ b0)[:, None] + sig * zn[None, :]
-        lq = np.broadcast_to(lw[None, :], (N, len(zn))).copy()
-        for t in range(T):
-            yt = Y[:, t + 1][:, None]
-            mu = np.exp(np.clip(le, -15.0, 15.0)) * H[:, t][:, None]
-            lq += special.gammaln(yt + r) - special.gammaln(r) + r * np.log(r / (r + mu)) + yt * np.log(mu / (r + mu) + 1e-300)
-        mx = np.max(lq, axis=1, keepdims=True)
-        return float(-np.sum(mx[:, 0] + np.log(np.sum(np.exp(lq - mx), axis=1))))
-
-    g_cre_nb = float(
-        optimize.minimize(
-            nll_cre_nb, np.concatenate([[0.55], np.zeros(T - 1), [0.0, 0.5, 0.0, 0.0, -0.2, 0.0]]), method="BFGS"
-        ).x[0]
-    )
-
-    # 7. Linear Arellano-Bond IV on log(Y + 1) (coded one-fact shortcut!)
-    L = np.log(Y + c_shift)
-    num = sum(
-        float(np.dot(L[:, t - 2] - L[:, t - 2].mean(), (L[:, t] - L[:, t - 1]) - (L[:, t] - L[:, t - 1]).mean()))
-        for t in range(2, T + 1)
-    )
-    den = sum(
-        float(np.dot(L[:, t - 2] - L[:, t - 2].mean(), (L[:, t - 1] - L[:, t - 2]) - (L[:, t - 1] - L[:, t - 2]).mean()))
-        for t in range(2, T + 1)
-    )
-    g_ab = float(num / den)
-
-    return {
-        "fe_pois": {"gamma": g_fe, "m5q": compute_m5q(g_fe)},
-        "pooled_nb": {"gamma": g_pnb, "m5q": compute_m5q(g_pnb)},
-        "pooled_pois": {"gamma": g_pp, "m5q": compute_m5q(g_pp)},
-        "re_gamma": {"gamma": g_re, "m5q": compute_m5q(g_re)},
-        "cre_pois": {"gamma": g_cre_p, "m5q": compute_m5q(g_cre_p)},
-        "cre_nb": {"gamma": g_cre_nb, "m5q": compute_m5q(g_cre_nb)},
-        "linear_ab": {"gamma": g_ab, "m5q": compute_m5q(g_ab)},
-    }
-
-
-# =============================================================================
-# STEP 3: GENERATIVE PROCESS & ESTIMATORS (Sparse Heavy-Tailed Mixed DC-SBM)
-# =============================================================================
-def simulate_step3(seed=SEED_S3):
-    """Generate sparse heavy-tailed mixed assortative/disassortative graph + 300 Tranche-1/2 probe nodes."""
-    rng = np.random.default_rng(seed)
-    z_core = np.repeat([0, 1, 2], [1100, 1100, 1000])
-    z_core = z_core[rng.permutation(N3_CORE)]
-
-    theta = rng.pareto(2.0, N3_CORE) + 0.25
-    for b in range(3):
-        theta[z_core == b] /= np.mean(theta[z_core == b])
-
-    rows, cols = [], []
-    for a in range(3):
-        ia = np.where(z_core == a)[0]
-        for b in range(a, 3):
-            ib = np.where(z_core == b)[0]
-            lam = np.outer(theta[ia], theta[ib]) * (OMEGA_TRUE_S3[a, b] / float(N3_CORE))
-            pm = 1.0 - np.exp(-lam)
-            U = rng.random(pm.shape)
-            if a == b:
-                iu, ju = np.where(np.triu(U < pm, k=1))
-                rows.extend(ia[iu])
-                cols.extend(ib[ju])
-                rows.extend(ib[ju])
-                cols.extend(ia[iu])
-            else:
-                iu, ju = np.where(U < pm)
-                rows.extend(ia[iu])
-                cols.extend(ib[ju])
-                rows.extend(ib[ju])
-                cols.extend(ia[iu])
-
-    A_full = sparse.csr_matrix((np.ones(len(rows), dtype=float), (rows, cols)), shape=(N3_CORE, N3_CORE))
-    props = np.array([1100, 1100, 1000], dtype=float) / float(N3_CORE)
-    c_block = OMEGA_TRUE_S3 @ props
-
-    # 300 newly provisioned 2027 partner nodes: Tranche-1 (150 Role-0) and Tranche-2 (150 Role-1)
-    n_new = N3_NEW_T1 + N3_NEW_T2
-    tranche = np.array([1] * N3_NEW_T1 + [2] * N3_NEW_T2, dtype=int)
-    z_new = np.array([0] * N3_NEW_T1 + [1] * N3_NEW_T2, dtype=int)
-    th_new = rng.uniform(1.65, 2.35, n_new)
-    D_new = th_new * c_block[z_new]  # exact scheduled 2027 expected production degrees
-
-    # Observed 2026 onboarding probe links into the core graph (mean ~14 links per new node)
-    p_rows, p_cols = [], []
-    for u in range(n_new):
-        lam_v = th_new[u] * 1.45 * theta * (OMEGA_TRUE_S3[z_new[u], z_core] / float(N3_CORE))
-        nbrs = np.where(rng.random(N3_CORE) < (1.0 - np.exp(-lam_v)))[0]
-        p_rows.extend([u] * len(nbrs))
-        p_cols.extend(nbrs)
-    P_full = sparse.csr_matrix((np.ones(len(p_rows), dtype=float), (p_rows, p_cols)), shape=(n_new, N3_CORE))
-
-    # True expected 2027 pairwise internal (within-tranche) and cross-tranche interaction counts
-    e_within_true = 0.0
-    e_between_true = 0.0
-    for u in range(n_new):
-        for v in range(u + 1, n_new):
-            rate = th_new[u] * th_new[v] * OMEGA_TRUE_S3[z_new[u], z_new[v]] / float(N3_CORE)
-            p_uv = 1.0 - np.exp(-rate)
-            if tranche[u] == tranche[v]:
-                e_within_true += p_uv
-            else:
-                e_between_true += p_uv
-
-    return (
-        A_full,
-        P_full,
-        tranche,
-        D_new,
-        {
-            "z_core": z_core,
-            "z_new": z_new,
-            "e_within_true": float(e_within_true),
-            "e_between_true": float(e_between_true),
-            "ratio_true": float(e_between_true / e_within_true),
-        },
-    )
-
-
-def _extract_sub(A_full, P_full, mode="gcc"):
-    if mode == "gcc":
-        G = nx.from_scipy_sparse_array(A_full)
-        idx = np.array(sorted(max(nx.connected_components(G), key=len)), dtype=int)
+    if basis_kind == "rbf":
+        eval_b, P_mat = _make_rbf_basis(n_basis)
+    elif basis_kind == "bspline":
+        eval_b, P_mat = _make_bspline_basis(n_basis)
+    elif basis_kind == "cosine":
+        eval_b, P_mat = _make_cosine_basis(n_basis)
     else:
-        deg = np.asarray(A_full.sum(axis=1)).ravel()
-        idx = np.where(deg > 0)[0]
-    return A_full[idx][:, idx].tocsr(), P_full[:, idx].tocsr(), idx
+        raise ValueError(basis_kind)
 
+    la_g = np.linspace(-2.3, 2.3, n_la)
+    c_g = np.linspace(-2.2, 2.2, n_c)
+    LA_m, C_m = np.meshgrid(la_g, c_g, indexing="ij")
+    la_f = LA_m.ravel()
+    c_f = C_m.ravel()
+    pts = np.column_stack([la_f, c_f])
 
-def _bethe_hessian_init(A, r_mult=1.0, use_sqrt_d=False, K=3):
-    deg = np.asarray(A.sum(axis=1)).ravel()
-    Nn = A.shape[0]
-    if use_sqrt_d:
-        r = float(np.sqrt(np.mean(deg)) * r_mult)
+    if warp_family == "power":
+        S_grid = np.power(t_grid[None, :], np.exp(la_f)[:, None])
+    elif warp_family == "power_wide":
+        la_g = np.linspace(-2.6, 2.6, n_la)
+        LA_m, C_m = np.meshgrid(la_g, c_g, indexing="ij")
+        la_f = LA_m.ravel()
+        c_f = C_m.ravel()
+        pts = np.column_stack([la_f, c_f])
+        S_grid = np.power(t_grid[None, :], np.exp(la_f)[:, None])
     else:
-        r = float(np.sqrt(np.mean(deg ** 2) / np.mean(deg) - 1.0) * r_mult)
-    D = sparse.diags(deg)
-    I = sparse.eye(Nn)
-    H_pos = (r ** 2 - 1.0) * I - r * A + D
-    H_neg = (r ** 2 - 1.0) * I + r * A + D
-    ev_p, V_p = eigsh(H_pos, k=4, which="SA")
-    ev_n, V_n = eigsh(H_neg, k=4, which="SA")
-    cols = [V_p[:, j] for j in range(4) if ev_p[j] < 0] + [V_n[:, j] for j in range(4) if ev_n[j] < 0]
-    if len(cols) < 2:
-        cols = [V_p[:, 0], V_p[:, 1], V_n[:, 0]]
-    V = np.column_stack(cols)
-    V = V / (np.linalg.norm(V, axis=1, keepdims=True) + 1e-12)
-    z = KMeans(n_clusters=K, n_init=20, random_state=4173).fit_predict(V)
-    return z, ev_p, ev_n
+        raise ValueError(warp_family)
 
+    Phi = eval_b(S_grid)  # (M, T1, B)
+    nb = Phi.shape[2]
 
-def _tau_laplacian_init(A, tau_mult=1.0, K=3):
-    deg = np.asarray(A.sum(axis=1)).ravel()
-    tau = float(np.mean(deg) * tau_mult)
-    inv_dt = sparse.diags(1.0 / np.sqrt(deg + tau))
-    Lt = inv_dt @ A @ inv_dt
-    _, Vp = eigsh(Lt, k=3, which="LA")
-    _, Vm = eigsh(Lt, k=2, which="SA")
-    V = np.column_stack([Vp[:, -2:], Vm[:, :1]])
-    V = V / (np.linalg.norm(V, axis=1, keepdims=True) + 1e-12)
-    return KMeans(n_clusters=K, n_init=20, random_state=4173).fit_predict(V)
+    init_mu_fn = 55.0 + 145.0 * np.exp(-0.5 * ((s_dense - 0.25) / 0.06) ** 2) + 155.0 * np.exp(-0.5 * ((s_dense - 0.75) / 0.06) ** 2)
+    init_psi_fn = 105.0 * np.exp(-0.5 * ((s_dense - 0.25) / 0.06) ** 2) - 105.0 * np.exp(-0.5 * ((s_dense - 0.75) / 0.06) ** 2)
+    B_d = eval_b(s_dense)
+    BtB = B_d.T @ B_d + 1e-3 * np.eye(nb)
+    th_mu = np.linalg.solve(BtB, B_d.T @ init_mu_fn)
+    th_psi = np.linalg.solve(BtB, B_d.T @ init_psi_fn)
 
+    sig2 = sig_diff ** 2
+    pm = np.array([0.0, 0.0])
+    pc = np.array([[0.75 ** 2, 0.0], [0.0, 1.0]])
+    yn = np.sum(Y_obs ** 2, axis=1, keepdims=True)
+    ll_tot = -1e18
 
-def _nonbacktracking_init(A, K=3):
-    """Non-backtracking Ihara-Bass reduced 2N x 2N matrix B' = [[0, D-I], [-I, A]] (Krzakala et al. 2013)."""
-    from scipy.sparse.linalg import eigs
-
-    deg = np.asarray(A.sum(axis=1)).ravel()
-    Nn = A.shape[0]
-    DmI = sparse.diags(deg - 1.0)
-    I = sparse.eye(Nn)
-    B_red = sparse.bmat([[None, DmI], [-I, A]], format="csr")
-    vals, vecs = eigs(B_red, k=5, which="LM")
-    # Real eigenvalues with largest magnitude -> take lower Nn rows (node components)
-    real_mask = np.abs(vals.imag) < 1e-6
-    vals_r = vals[real_mask].real
-    vecs_r = vecs[Nn:, real_mask].real
-    order = np.argsort(-np.abs(vals_r))
-    V = vecs_r[:, order[:3]]
-    V = V / (np.linalg.norm(V, axis=1, keepdims=True) + 1e-12)
-    return KMeans(n_clusters=K, n_init=20, random_state=4173).fit_predict(V)
-
-
-def _dcsbm_em(A, z_init, K=3, n_iter=60, smooth=1e-6):
-    """Exact Poisson DC-SBM Expectation-Maximization returning soft posteriors Q and block matrix M."""
-    Nn = A.shape[0]
-    deg = np.asarray(A.sum(axis=1)).ravel()
-    Q = np.full((Nn, K), 0.05 / float(K - 1))
-    Q[np.arange(Nn), z_init] = 0.95
     for _ in range(n_iter):
-        AQ = A @ Q
-        M = Q.T @ AQ + smooth
-        kap = Q.T @ deg + smooth
-        pi = np.clip(Q.mean(axis=0), 1e-6, 1.0)
-        logW = np.log(M / np.outer(kap, kap))
-        logQ = np.log(pi)[None, :] + AQ @ logW.T
-        logQ -= logQ.max(axis=1, keepdims=True)
-        Q = np.exp(logQ)
-        Q /= Q.sum(axis=1, keepdims=True)
-    AQ = A @ Q
-    M = Q.T @ AQ + smooth
-    kap = Q.T @ deg + smooth
-    return Q, M, kap
+        Gp = np.einsum("mtb,b->mt", Phi, th_mu) + c_f[:, None] * np.einsum("mtb,b->mt", Phi, th_psi)
+        gn = np.sum(Gp ** 2, axis=1)[None, :]
+        ll = -0.5 * (yn + gn - 2.0 * (Y_obs @ Gp.T)) / sig2
+        df = pts - pm
+        inv_pc = np.linalg.inv(pc)
+        lp = -0.5 * np.einsum("mi,ij,mj->m", df, inv_pc, df)
+        lp -= special.logsumexp(lp)
+        lpo = ll + lp[None, :]
+        ll_tot = float(np.sum(special.logsumexp(lpo, axis=1)) - 0.5 * N1 * T1 * np.log(2.0 * np.pi * sig2))
+        lpo -= special.logsumexp(lpo, axis=1, keepdims=True)
+        W = np.exp(lpo)
+        wm = np.mean(W, axis=0)
+        pm = np.array([0.0, 0.0])
+        df2 = pts - pm
+        pc_new = (df2.T * wm) @ df2 + 1e-4 * np.eye(2)
+        if not allow_corr:
+            pc_new[0, 1] = pc_new[1, 0] = 0.0
+        pc_new[1, 1] = 1.0
+        pc = pc_new
+
+        Ws = np.sum(W, axis=0)
+        WY = W.T @ Y_obs
+        H00 = np.einsum("m,mtb,mtc->bc", Ws, Phi, Phi) + pen * P_mat
+        H01 = np.einsum("m,mtb,mtc->bc", Ws * c_f, Phi, Phi)
+        H11 = np.einsum("m,mtb,mtc->bc", Ws * (c_f ** 2), Phi, Phi) + pen * P_mat
+        r0 = np.einsum("mt,mtb->b", WY, Phi)
+        r1 = np.einsum("mt,mtb->b", WY * c_f[:, None], Phi)
+        sol = np.linalg.solve(np.block([[H00, H01], [H01.T, H11]]), np.concatenate([r0, r1]))
+        th_mu, th_psi = sol[:nb], sol[nb:]
+
+        Gp2 = np.einsum("mtb,b->mt", Phi, th_mu) + c_f[:, None] * np.einsum("mtb,b->mt", Phi, th_psi)
+        sig2 = float(np.sum(W * (yn + np.sum(Gp2 ** 2, axis=1)[None, :] - 2.0 * (Y_obs @ Gp2.T))) / (N1 * T1))
+
+    c_bar = float(wm @ c_f)
+    sync_curve = B_d @ (th_mu + c_bar * th_psi)
+    peak = float(np.max(sync_curve))
+    return {"peak": peak, "kappa": peak / float(np.mean(Y_obs)), "sigma": float(np.sqrt(sig2)), "ll": ll_tot, "sd_la": float(np.sqrt(pc[0, 0]))}
 
 
-def _dcsbm_greedy_profile(A, z_init, K=3, n_sweeps=8):
-    """Karrer & Newman (2011) hard profile-likelihood greedy coordinate ascent."""
-    z = z_init.copy()
-    Nn = A.shape[0]
-    deg = np.asarray(A.sum(axis=1)).ravel()
-    M = np.zeros((K, K))
-    for a in range(K):
-        ia = z == a
-        for b in range(K):
-            M[a, b] = float(A[ia][:, z == b].sum())
-    kap = np.array([deg[z == a].sum() for a in range(K)], dtype=float)
-    indptr, indices = A.indptr, A.indices
-    for _ in range(n_sweeps):
-        moved = 0
-        for i in range(Nn):
-            old = z[i]
-            di = deg[i]
-            nbrs = indices[indptr[i] : indptr[i + 1]]
-            nc = np.bincount(z[nbrs], minlength=K).astype(float)
-            best_c, best_ll = old, -1e300
-            for c in range(K):
-                if c == old:
-                    Mt, kt = M, kap
-                else:
-                    Mt = M.copy()
-                    kt = kap.copy()
-                    kt[old] -= di
-                    kt[c] += di
-                    Mt[old, :] -= nc
-                    Mt[:, old] -= nc
-                    Mt[c, :] += nc
-                    Mt[:, c] += nc
-                pos = Mt > 0
-                den = np.outer(np.maximum(kt, 1e-9), np.maximum(kt, 1e-9))
-                ll = float(np.sum(Mt[pos] * np.log(Mt[pos] / den[pos])))
-                if ll > best_ll:
-                    best_ll, best_c = ll, c
-            if best_c != old:
-                z[i] = best_c
-                kap[old] -= di
-                kap[best_c] += di
-                M[old, :] -= nc
-                M[:, old] -= nc
-                M[best_c, :] += nc
-                M[:, best_c] += nc
-                moved += 1
-        if moved == 0:
-            break
-    Q = np.zeros((Nn, K))
-    Q[np.arange(Nn), z] = 1.0
-    return Q, M + 1e-6, kap + 1e-6
+def fit_parametric_2bump_em(Y_obs, t_grid, s_dense):
+    """Defensible parametric 2-Gaussian-bump warped EM rival."""
+    N1, T1 = Y_obs.shape
+    la_g = np.linspace(-2.3, 2.3, 31)
+    c_g = np.linspace(-2.2, 2.2, 11)
+    LA_m, C_m = np.meshgrid(la_g, c_g, indexing="ij")
+    la_f = LA_m.ravel()
+    c_f = C_m.ravel()
+    S_grid = np.power(t_grid[None, :], np.exp(la_f)[:, None])
+    yn = np.sum(Y_obs ** 2, axis=1, keepdims=True)
+    s1, w1, s2, w2 = 0.25, 0.045, 0.75, 0.045
+
+    def eval_design(S, p_s1, p_w1, p_s2, p_w2):
+        return np.stack([np.ones_like(S), np.exp(-0.5 * ((S - p_s1) / p_w1) ** 2), np.exp(-0.5 * ((S - p_s2) / p_w2) ** 2)], axis=-1)
+
+    Phi = eval_design(S_grid, s1, w1, s2, w2)
+    th_mu = np.array([50.0, 150.0, 165.0])
+    th_psi = np.array([0.0, 105.0, -105.0])
+    sig2 = 28.0 ** 2
+    sd_la = 0.75
+    for _ in range(35):
+        Gp = np.einsum("mtb,b->mt", Phi, th_mu) + c_f[:, None] * np.einsum("mtb,b->mt", Phi, th_psi)
+        gn = np.sum(Gp ** 2, axis=1)[None, :]
+        ll = -0.5 * (yn + gn - 2.0 * (Y_obs @ Gp.T)) / sig2
+        lp = -0.5 * (la_f / sd_la) ** 2 - 0.5 * (c_f ** 2)
+        lp -= special.logsumexp(lp)
+        lpo = ll + lp[None, :]
+        lpo -= special.logsumexp(lpo, axis=1, keepdims=True)
+        W = np.exp(lpo)
+        wm = np.mean(W, axis=0)
+        sd_la = float(np.sqrt(np.sum(wm * la_f ** 2) + 1e-4))
+        Ws = np.sum(W, axis=0)
+        WY = W.T @ Y_obs
+        H00 = np.einsum("m,mtb,mtc->bc", Ws, Phi, Phi) + 1e-4 * np.eye(3)
+        H01 = np.einsum("m,mtb,mtc->bc", Ws * c_f, Phi, Phi)
+        H11 = np.einsum("m,mtb,mtc->bc", Ws * (c_f ** 2), Phi, Phi) + 1e-4 * np.eye(3)
+        sol = np.linalg.solve(
+            np.block([[H00, H01], [H01.T, H11]]),
+            np.concatenate([np.einsum("mt,mtb->b", WY, Phi), np.einsum("mt,mtb->b", WY * c_f[:, None], Phi)]),
+        )
+        th_mu, th_psi = sol[:3], sol[3:]
+        Gp2 = np.einsum("mtb,b->mt", Phi, th_mu) + c_f[:, None] * np.einsum("mtb,b->mt", Phi, th_psi)
+        sig2 = float(np.sum(W * (yn + np.sum(Gp2 ** 2, axis=1)[None, :] - 2.0 * (Y_obs @ Gp2.T))) / (N1 * T1))
+
+    B_d = eval_design(s_dense, s1, w1, s2, w2)
+    peak = float(np.max(B_d @ (th_mu + float(wm @ c_f) * th_psi)))
+    return {"peak": peak, "kappa": peak / float(np.mean(Y_obs)), "sigma": float(np.sqrt(sig2))}
 
 
-def forecast_tranche_edges_from_dcsbm(Q, M, kap, P_sub, tranche, D_new, bernoulli_link=False):
-    """Project expected 2027 within-tranche and between-tranche edges for 300 onboarding nodes."""
-    n_new = P_sub.shape[0]
-    K = Q.shape[1]
-    P_tr = M / kap[:, None]
-    W = M / np.outer(kap, kap)
-    post = np.zeros((n_new, K))
-    for u in range(n_new):
-        nbrs = P_sub[u].indices
-        kb = Q[nbrs].sum(axis=0) if len(nbrs) > 0 else np.zeros(K)
-        lp = kb @ np.log(P_tr.T + 1e-12)
-        lp -= lp.max()
-        p = np.exp(lp)
-        post[u] = p / p.sum()
+def fit_step1_rivals(w1):
+    Y_obs, t_grid, s_dense, obs_mean = w1["Y_obs"], w1["t_grid"], w1["s_dense"], w1["obs_mean"]
+    N1, T1 = Y_obs.shape
+    d2 = Y_obs[:, 2:] - 2.0 * Y_obs[:, 1:-1] + Y_obs[:, :-2]
+    sig_diff = float(np.sqrt(np.mean(d2 ** 2) / 6.0))
 
-    # Vectorized exact pairwise rate matrix (300 x 300)
-    R = np.outer(D_new, D_new) * (post @ W @ post.T)
-    if bernoulli_link:
-        P_mat = np.clip(R, 0.0, 0.999)
-    else:
-        P_mat = 1.0 - np.exp(-np.maximum(R, 0.0))
+    agg_peak = float(np.max(np.mean(Y_obs, axis=0)))
+    raw_max = float(np.mean(np.max(Y_obs, axis=1)))
+    sp_max = float(np.mean([np.max(UnivariateSpline(t_grid, Y_obs[i], s=T1 * sig_diff ** 2)(t_grid)) for i in range(N1)]))
+    Yc = Y_obs - np.mean(Y_obs, axis=0, keepdims=True)
+    U, sv, Vt = np.linalg.svd(Yc, full_matrices=False)
+    k_mp = int(np.sum(sv > sig_diff * (np.sqrt(N1) + np.sqrt(T1))))
+    fpca_mp = float(np.mean(np.max(np.mean(Y_obs, axis=0, keepdims=True) + (U[:, :k_mp] * sv[:k_mp]) @ Vt[:k_mp, :], axis=1)))
 
-    iu, iv = np.triu_indices(n_new, k=1)
-    same = tranche[iu] == tranche[iv]
-    e_within = float(np.sum(P_mat[iu[same], iv[same]]))
-    e_between = float(np.sum(P_mat[iu[~same], iv[~same]]))
+    # Iterative rigid cross-correlation shift alignment (seeded on mean peak -> slides both stages onto center!)
+    tpl_cc = np.exp(-0.5 * ((t_grid - 0.50) / 0.05) ** 2) * 200.0 + 48.0
+    shifts = np.arange(-25, 26)
+    for _ in range(6):
+        scores = np.zeros((N1, len(shifts)))
+        for idx_s, sh in enumerate(shifts):
+            scores[:, idx_s] = Y_obs[:, : T1 - sh] @ tpl_cc[sh:] if sh >= 0 else Y_obs[:, -sh:] @ tpl_cc[: T1 + sh]
+        best_sh = shifts[np.argmax(scores, axis=1)]
+        aligned = np.full((N1, T1), np.nan)
+        for i in range(N1):
+            sh = best_sh[i]
+            if sh >= 0:
+                aligned[i, sh:] = Y_obs[i, : T1 - sh]
+            else:
+                aligned[i, : T1 + sh] = Y_obs[i, -sh:]
+        tpl_cc = np.nanmean(aligned, axis=0)
+    cc_peak = float(np.nanmax(tpl_cc))
+
+    eval_b, P_mat = _make_rbf_basis(26)
+    la_2 = np.linspace(-2.3, 2.3, 31)
+    Phi_a = eval_b(np.power(t_grid[None, :], np.exp(la_2)[:, None]))
+    th1 = np.ones(26) * 80.0
+    th1[int(0.25 * 26)] = 190.0
+    th1[int(0.75 * 26)] = 210.0
+    s2_1 = sig_diff ** 2
+    sd_la = 0.75
+    yn = np.sum(Y_obs ** 2, axis=1, keepdims=True)
+    ll_1tpl = -1e18
+    for _ in range(40):
+        Gp1 = np.einsum("mtb,b->mt", Phi_a, th1)
+        gn = np.sum(Gp1 ** 2, axis=1)[None, :]
+        ll = -0.5 * (yn + gn - 2.0 * (Y_obs @ Gp1.T)) / s2_1
+        lp = -0.5 * (la_2 / sd_la) ** 2
+        lp -= special.logsumexp(lp)
+        lpo = ll + lp[None, :]
+        ll_1tpl = float(np.sum(special.logsumexp(lpo, axis=1)) - 0.5 * N1 * T1 * np.log(2.0 * np.pi * s2_1))
+        lpo -= special.logsumexp(lpo, axis=1, keepdims=True)
+        W1 = np.exp(lpo)
+        sd_la = float(np.sqrt(np.sum(np.mean(W1, axis=0) * la_2 ** 2) + 1e-4))
+        th1 = np.linalg.solve(
+            np.einsum("m,mtb,mtc->bc", np.sum(W1, axis=0), Phi_a, Phi_a) + 0.30 * P_mat,
+            np.einsum("mt,mtb->b", W1.T @ Y_obs, Phi_a),
+        )
+        Gp1n = np.einsum("mtb,b->mt", Phi_a, th1)
+        s2_1 = float(np.sum(W1 * (yn + np.sum(Gp1n ** 2, axis=1)[None, :] - 2.0 * (Y_obs @ Gp1n.T))) / (N1 * T1))
+    peak_1tpl = float(np.max(eval_b(s_dense) @ th1))
+
+    curve_sd = np.std(Y_obs, axis=1)
+    cut_peaks = {}
+    for q_cut in (0.50, 0.75, 0.90):
+        sub = Y_obs[curve_sd >= np.quantile(curve_sd, q_cut)]
+        cut_peaks[f"q{int(q_cut*100)}"] = float(np.max(np.mean(sub, axis=0)))
+
     return {
-        "e_within": e_within,
-        "e_between": e_between,
-        "ratio": float(e_between / max(e_within, 1e-9)),
+        "agg": (agg_peak, agg_peak / obs_mean),
+        "raw_max": (raw_max, raw_max / obs_mean),
+        "spline_max": (sp_max, sp_max / obs_mean),
+        "fpca_mp": (fpca_mp, fpca_mp / obs_mean),
+        "rigid_cc": (cc_peak, cc_peak / obs_mean),
+        "one_tpl": (peak_1tpl, peak_1tpl / obs_mean, float(np.sqrt(s2_1)), ll_1tpl),
+        "cut_peaks": {k: (v, v / obs_mean) for k, v in cut_peaks.items()},
+        "sig_diff": sig_diff,
     }
 
 
-def fit_step3_dcsbm_variant(A_full, P_full, tranche, D_new, init="bh", refine="em", **kw):
-    A, P_sub, _ = _extract_sub(A_full, P_full, mode=kw.get("graph_mode", "gcc"))
-    if init == "bh":
-        z0, _, _ = _bethe_hessian_init(A, r_mult=kw.get("r_mult", 1.0), use_sqrt_d=kw.get("use_sqrt_d", False))
-    elif init == "tau":
-        z0 = _tau_laplacian_init(A, tau_mult=kw.get("tau_mult", 1.0))
-    elif init == "nb":
-        z0 = _nonbacktracking_init(A)
-    else:
-        raise ValueError(f"Unknown init: {init}")
+# ==============================================================================
+# STEP 2 WORLD & ESTIMATORS: Partial-Information Probit Covariance Reconstruction
+# ==============================================================================
+TAU_Y = float(stats.norm.ppf(0.90))
+PI_0 = 0.10
 
-    if refine == "em":
-        Q, M, kap = _dcsbm_em(A, z0, smooth=kw.get("smooth", 1e-6))
-    elif refine == "greedy":
-        Q, M, kap = _dcsbm_greedy_profile(A, z0)
-    else:
-        raise ValueError(f"Unknown refine: {refine}")
 
-    res = forecast_tranche_edges_from_dcsbm(
-        Q, M, kap, P_sub, tranche, D_new, bernoulli_link=kw.get("bernoulli_link", False)
+def top10_capture_probit(V):
+    rho = float(np.sqrt(np.clip(V, 1e-9, 0.999999)))
+    u = np.linspace(TAU_Y, 8.0, 4000)
+    return float(np.trapezoid(stats.norm.cdf((rho * u - TAU_Y) / np.sqrt(1.0 - rho ** 2)) * stats.norm.pdf(u), u) / PI_0)
+
+
+def brier_skill_probit(V):
+    v = float(np.clip(V, 1e-9, 0.999999))
+    u = np.linspace(-7.0, 7.0, 4000)
+    p = stats.norm.cdf((np.sqrt(v) * u - TAU_Y) / np.sqrt(1.0 - v))
+    bs = float(np.trapezoid(p * (1.0 - p) * stats.norm.pdf(u), u))
+    return 1.0 - bs / (PI_0 * (1.0 - PI_0))
+
+
+def simulate_world2(seed=SEED + 2):
+    rng = np.random.default_rng(seed)
+    M = 9
+    R_load = np.zeros((M, 6))
+    priv_var = np.zeros(M)
+    for m in range(6):
+        R_load[m, 0] = 1.0
+        R_load[m, 5] = 0.16
+        priv_var[m] = 0.020 + 0.005 * m
+    for j, m in enumerate([6, 7, 8]):
+        R_load[m, 1 + j] = 1.0
+        R_load[m, 0] = 0.12
+        priv_var[m] = 0.020 + 0.005 * j
+    f_vars = np.array([0.42, 0.10, 0.10, 0.10, 0.28, 0.06])
+    cov_r = (R_load * f_vars) @ R_load.T + np.diag(priv_var)
+    cov_zr = R_load[:, :5] @ f_vars[:5]
+    scale = cov_zr / np.diag(cov_r)
+    Sigma_true = np.outer(scale, scale) * cov_r
+    v_true = np.diag(Sigma_true)
+    V9_true = float(v_true @ np.linalg.solve(Sigma_true, v_true))
+
+    N2 = 33600
+    full_cov = np.zeros((10, 10))
+    full_cov[0, 0] = 1.0
+    full_cov[0, 1:] = v_true
+    full_cov[1:, 0] = v_true
+    full_cov[1:, 1:] = Sigma_true
+    ZS = rng.multivariate_normal(np.zeros(10), full_cov, size=N2)
+    Z_sim = ZS[:, 0]
+    Y_sim = (Z_sim > TAU_Y).astype(int)
+    S_sim = ZS[:, 1:]
+    P_sim = stats.norm.cdf((S_sim - TAU_Y) / np.sqrt(1.0 - v_true)[None, :])
+
+    triples = list(combinations(range(M), 3))
+    obs_mask = np.zeros((N2, M), dtype=bool)
+    for i in range(N2):
+        obs_mask[i, list(triples[i % len(triples)])] = True
+
+    P_obs = np.where(obs_mask, P_sim, np.nan)
+    return {
+        "P_obs": P_obs,
+        "obs_mask": obs_mask,
+        "Y_sim": Y_sim,
+        "triples": triples,
+        "M": M,
+        "N2": N2,
+        "v_true": v_true,
+        "Sigma_true": Sigma_true,
+        "V9_true": V9_true,
+        "C9_true": top10_capture_probit(V9_true),
+        "BSS9_true": brier_skill_probit(V9_true),
+    }
+
+
+def _reconstruct_probit_cov(P_obs, obs_mask, ddof=1, shrink=0.0, trim=0.0, corr_mode="pearson", v_mode="marginal", Y_sim=None):
+    M = P_obs.shape[1]
+    Q_obs = np.where(obs_mask, stats.norm.ppf(np.clip(P_obs, 1e-7, 1.0 - 1e-7)), np.nan)
+    if trim > 0.0:
+        for m in range(M):
+            idx = obs_mask[:, m]
+            lo, hi = np.quantile(Q_obs[idx, m], [trim, 1.0 - trim])
+            Q_obs[idx, m] = np.clip(Q_obs[idx, m], lo, hi)
+    if corr_mode == "pit_rank":
+        Q_use = np.full_like(Q_obs, np.nan)
+        for m in range(M):
+            idx = obs_mask[:, m]
+            rk = stats.rankdata(P_obs[idx, m]) / (np.sum(idx) + 1.0)
+            Q_use[idx, m] = stats.norm.ppf(rk) * np.std(Q_obs[idx, m], ddof=ddof) + np.mean(Q_obs[idx, m])
+    else:
+        Q_use = Q_obs
+
+    v_hat = np.zeros(M)
+    for m in range(M):
+        idx = obs_mask[:, m]
+        q_m = Q_obs[idx, m]
+        if v_mode == "y_probit" and Y_sim is not None:
+            y_m = Y_sim[idx]
+            res = optimize.minimize(
+                lambda par: -float(np.sum(y_m * stats.norm.logcdf(par[0] + par[1] * q_m) + (1 - y_m) * stats.norm.logsf(par[0] + par[1] * q_m))),
+                np.array([0.0, 1.0]),
+                method="BFGS",
+            )
+            var_lp = float(np.var(res.x[0] + res.x[1] * q_m, ddof=ddof))
+            v_hat[m] = var_lp / (1.0 + var_lp)
+        else:
+            var_q = float(np.var(q_m, ddof=ddof))
+            v_hat[m] = var_q / (1.0 + var_q)
+
+    Sigma = np.zeros((M, M))
+    for a in range(M):
+        Sigma[a, a] = v_hat[a]
+        for b in range(a + 1, M):
+            both = obs_mask[:, a] & obs_mask[:, b]
+            qa, qb = Q_use[both, a], Q_use[both, b]
+            if corr_mode == "spearman":
+                r = 2.0 * np.sin(np.pi * stats.spearmanr(qa, qb).statistic / 6.0)
+                s_ab = np.sqrt(v_hat[a] * v_hat[b]) * r
+            elif corr_mode == "kendall":
+                r = np.sin(np.pi * stats.kendalltau(qa, qb).statistic / 2.0)
+                s_ab = np.sqrt(v_hat[a] * v_hat[b]) * r
+            elif v_mode == "y_probit":
+                # Keep correlation consistent with y-anchored v_hat
+                r = float(np.corrcoef(qa, qb)[0, 1])
+                s_ab = np.sqrt(v_hat[a] * v_hat[b]) * r
+            else:
+                cov_q = float(np.cov(qa, qb, ddof=ddof)[0, 1])
+                s_ab = np.sqrt((1.0 - v_hat[a]) * (1.0 - v_hat[b])) * cov_q
+            Sigma[a, b] = Sigma[b, a] = s_ab
+
+    if shrink > 0.0:
+        Sigma = (1.0 - shrink) * Sigma + shrink * np.diag(np.diag(Sigma))
+    eigvals, eigvecs = np.linalg.eigh(Sigma)
+    eigvals = np.maximum(eigvals, 1e-4)
+    Sigma = (eigvecs * eigvals) @ eigvecs.T
+    V9 = float(v_hat @ np.linalg.solve(Sigma, v_hat))
+    return v_hat, Sigma, V9, top10_capture_probit(V9), brier_skill_probit(V9)
+
+
+def fit_step2_all(w2):
+    P_obs, obs_mask, Y_sim, triples, M = w2["P_obs"], w2["obs_mask"], w2["Y_sim"], w2["triples"], w2["M"]
+    v_hat, Sigma_hat, V9, C9, BSS9 = _reconstruct_probit_cov(P_obs, obs_mask, ddof=1)
+
+    variants = [("primary_probit", C9, BSS9, V9)]
+    for label, kw in [
+        ("mle_ddof0", dict(ddof=0)),
+        ("shrink_0.5pct", dict(shrink=0.005)),
+        ("shrink_1.0pct", dict(shrink=0.010)),
+        ("shrink_1.5pct", dict(shrink=0.015)),
+        ("y_probit_v", dict(v_mode="y_probit", Y_sim=Y_sim)),
+        ("spearman_corr", dict(corr_mode="spearman")),
+        ("kendall_corr", dict(corr_mode="kendall")),
+        ("trim_0.5pct", dict(trim=0.005)),
+        ("trim_1.0pct", dict(trim=0.010)),
+        ("pit_rank_copula", dict(corr_mode="pit_rank")),
+    ]:
+        _, _, vv, cc, bb = _reconstruct_probit_cov(P_obs, obs_mask, **kw)
+        variants.append((label, cc, bb, vv))
+
+    rng_mc = np.random.default_rng(SEED + 202)
+    full_c = np.zeros((10, 10))
+    full_c[0, 0] = 1.0
+    full_c[0, 1:] = v_hat
+    full_c[1:, 0] = v_hat
+    full_c[1:, 1:] = Sigma_hat
+    ev, ec = np.linalg.eigh(full_c)
+    full_c = (ec * np.maximum(ev, 1e-6)) @ ec.T
+    ZS_mc = rng_mc.multivariate_normal(np.zeros(10), full_c, size=400000)
+    Z_mc, S_mc = ZS_mc[:, 0], ZS_mc[:, 1:]
+    Y_mc = (Z_mc > TAU_Y).astype(float)
+    w_opt = np.linalg.solve(Sigma_hat, v_hat)
+    p_opt_mc = stats.norm.cdf((S_mc @ w_opt - TAU_Y) / np.sqrt(max(1e-6, 1.0 - V9)))
+    thr_mc = np.quantile(p_opt_mc, 0.90)
+    c9_mc = float(np.mean(Y_mc[p_opt_mc >= thr_mc]) * (np.mean(p_opt_mc >= thr_mc) / np.mean(Y_mc)))
+    bss_mc = float(1.0 - np.mean((Y_mc - p_opt_mc) ** 2) / (np.mean(Y_mc) * (1.0 - np.mean(Y_mc))))
+    variants.append(("mc_400k", c9_mc, bss_mc, V9))
+
+    P_mc = stats.norm.cdf((S_mc - TAU_Y) / np.sqrt(1.0 - v_hat)[None, :])
+    p_lin = np.mean(P_mc, axis=1)
+    c9_lin = float(np.mean(p_lin[p_lin >= np.quantile(p_lin, 0.90)]))
+    bss_lin = float(1.0 - np.mean(p_lin * (1.0 - p_lin)) / (PI_0 * (1.0 - PI_0)))
+    lo_mc = special.logit(np.clip(P_mc, 1e-7, 1.0 - 1e-7))
+    p_alo = special.expit(np.mean(lo_mc, axis=1))
+    c9_alo = float(np.mean(p_alo[p_alo >= np.quantile(p_alo, 0.90)]))
+    bss_alo = float(1.0 - np.mean(p_alo * (1.0 - p_alo)) / (PI_0 * (1.0 - PI_0)))
+    w_acc = v_hat / np.sum(v_hat)
+    V_acc = float((w_acc @ v_hat) ** 2 / (w_acc @ Sigma_hat @ w_acc))
+    c9_acc, bss_acc = top10_capture_probit(V_acc), brier_skill_probit(V_acc)
+    V_eq = float((np.mean(v_hat) ** 2) / np.mean(Sigma_hat))
+    c9_eq, bss_eq = top10_capture_probit(V_eq), brier_skill_probit(V_eq)
+    V3s = [float(v_hat[list(tr)] @ np.linalg.solve(Sigma_hat[np.ix_(tr, tr)], v_hat[list(tr)])) for tr in triples]
+    c9_3m = float(np.mean([top10_capture_probit(v3) for v3 in V3s]))
+    bss_3m = float(np.mean([brier_skill_probit(v3) for v3 in V3s]))
+    P_ind = float(np.sum(v_hat / (1.0 - v_hat)))
+    V_nb = P_ind / (1.0 + P_ind)
+    c9_nb, bss_nb = top10_capture_probit(V_nb), brier_skill_probit(V_nb)
+    order = np.argsort(-v_hat)
+    cut_rivals = {}
+    for k_keep in (3, 5, 6):
+        sub = order[:k_keep]
+        Vk = float(v_hat[sub] @ np.linalg.solve(Sigma_hat[np.ix_(sub, sub)], v_hat[sub]))
+        cut_rivals[f"top{k_keep}"] = (top10_capture_probit(Vk), brier_skill_probit(Vk))
+
+    Q_obs = np.where(obs_mask, stats.norm.ppf(np.clip(P_obs, 1e-7, 1.0 - 1e-7)), np.nan)
+    emp_bs_list, pred_bs_opt, pred_bs_lin, pred_bs_nb = [], [], [], []
+    for idx_t, tr in enumerate(triples):
+        rows = np.arange(idx_t, w2["N2"], len(triples))
+        tr_l = list(tr)
+        y_r = Y_sim[rows].astype(float)
+        P_r = P_obs[rows][:, tr_l]
+        Q_r = Q_obs[rows][:, tr_l]
+        S_r = Q_r * np.sqrt(1.0 - v_hat[tr_l])[None, :] + TAU_Y
+        w3 = np.linalg.solve(Sigma_hat[np.ix_(tr_l, tr_l)], v_hat[tr_l])
+        V3 = float(v_hat[tr_l] @ w3)
+        p3_opt = stats.norm.cdf((S_r @ w3 - TAU_Y) / np.sqrt(1.0 - V3))
+        p3_lin = np.mean(P_r, axis=1)
+        lo3 = special.logit(np.clip(P_r, 1e-7, 1.0 - 1e-7))
+        p3_nb = special.expit(np.sum(lo3, axis=1) - 2.0 * special.logit(PI_0))
+        emp_bs_list.append(float(np.mean((y_r - p3_opt) ** 2)))
+        pred_bs_opt.append(float(np.mean(p3_opt * (1.0 - p3_opt))))
+        pred_bs_lin.append(float(np.mean((y_r - p3_lin) ** 2)))
+        pred_bs_nb.append(float(np.mean((y_r - p3_nb) ** 2)))
+
+    f2_check = {
+        "emp_opt_brier": float(np.mean(emp_bs_list)),
+        "pred_opt_brier": float(np.mean(pred_bs_opt)),
+        "lin_brier": float(np.mean(pred_bs_lin)),
+        "nb_brier": float(np.mean(pred_bs_nb)),
+    }
+
+    return {
+        "golden": (C9, BSS9, V9),
+        "v_hat": v_hat,
+        "Sigma_hat": Sigma_hat,
+        "variants": variants,
+        "rivals": {
+            "linear_pool": (c9_lin, bss_lin),
+            "avg_log_odds": (c9_alo, bss_alo),
+            "acc_wt_probit": (c9_acc, bss_acc),
+            "equal_wt_probit": (c9_eq, bss_eq),
+            "three_mod_mean": (c9_3m, bss_3m),
+            "naive_bayes_indep": (c9_nb, bss_nb),
+            "cut_rivals": cut_rivals,
+        },
+        "f2_check": f2_check,
+    }
+
+
+# ==============================================================================
+# STEP 3 WORLD & ESTIMATORS: Hierarchical LLP with Latent Batch Dispersion
+# ==============================================================================
+def _make_cov(d, rho, sd_m=1.15):
+    C = np.full((d, d), rho)
+    np.fill_diagonal(C, 1.0)
+    return (sd_m ** 2) * C
+
+
+def _make_pair_cov(d, pair, rho_pair, rho_bg=0.0, sd_m=1.15):
+    C = np.full((d, d), rho_bg)
+    np.fill_diagonal(C, 1.0)
+    i, j = pair
+    C[i, j] = C[j, i] = rho_pair
+    eigv, eigc = np.linalg.eigh(C)
+    eigv = np.maximum(eigv, 0.08)
+    C = (eigc * eigv) @ eigc.T
+    # Rescale exact diagonal to sd_m^2 so EVERY batch has IDENTICAL marginal SD = 1.15!
+    inv_sd = 1.0 / np.sqrt(np.diag(C))
+    C = np.outer(inv_sd, inv_sd) * C
+    return (sd_m ** 2) * C
+
+
+def simulate_world3(seed=SEED + 3):
+    rng = np.random.default_rng(seed)
+    B_hist = 600
+    d = 4
+    beta_true = np.array([-3.80, 1.50, 1.40, 1.30, 1.20])
+    tau_true = 1.65
+    all_pairs = list(combinations(range(d), 2))
+
+    # Historical batches: balanced across z<0 and z>0; each batch has IDENTICAL marginal SD=1.15,
+    # with EITHER negative equicorrelation OR one strongly correlated pair (+0.78) at a time
+    # (every pair reaches +0.78 in history, yet NO historical subset matches simultaneous 4-factor co-movement!)
+    X_list, K_list, n_list = [], [], []
+    Xbar_l, Xsd_l, Xcov_l = [], [], []
+    for b in range(B_hist):
+        nb = int(rng.integers(50, 71))
+        mu_b = rng.normal(+0.70, 0.85, size=d)
+        if b % 3 == 0:
+            rho_b = float(rng.uniform(-0.24, 0.05))
+            C_b = _make_cov(d, rho_b)
+        else:
+            pr = all_pairs[b % len(all_pairs)]
+            rho_p = float(rng.uniform(0.55, 0.82))
+            rho_bg = float(rng.uniform(-0.12, 0.22))
+            C_b = _make_pair_cov(d, pr, rho_p, rho_bg=rho_bg)
+        Xb = mu_b + rng.normal(0.0, 1.0, size=(nb, d)) @ np.linalg.cholesky(C_b).T
+        ub = rng.normal(0.0, tau_true)
+        Kb = int(np.sum(rng.random(nb) < special.expit(beta_true[0] + Xb @ beta_true[1:] + ub)))
+        X_list.append(Xb)
+        K_list.append(Kb)
+        n_list.append(nb)
+        Xbar_l.append(np.mean(Xb, axis=0))
+        Xsd_l.append(np.std(Xb, axis=0))
+        cm = np.cov(Xb, rowvar=False)
+        Xcov_l.append(np.array([cm[i, j] for i in range(d) for j in range(i + 1, d)]))
+
+    K_arr = np.array(K_list, dtype=float)
+    n_arr = np.array(n_list, dtype=float)
+    Xbar = np.array(Xbar_l)
+    Xsd = np.array(Xsd_l)
+    Xcov = np.array(Xcov_l)
+    max_n = int(np.max(n_arr))
+    X_pad = np.zeros((B_hist, max_n, d))
+    M_pad = np.zeros((B_hist, max_n))
+    for b in range(B_hist):
+        X_pad[b, : int(n_arr[b])] = X_list[b]
+        M_pad[b, : int(n_arr[b])] = 1.0
+
+    # 200 scheduled 2027 simultaneous-stress batches (n=60, rho in [0.72, 0.84], SLA breach >= 75% = 45/60)
+    B_27, n27, k_cut = 200, 60, 45
+    X27 = np.zeros((B_27, n27, d))
+    Xcov27 = np.zeros((B_27, 6))
+    for b in range(B_27):
+        mu_b = rng.normal(+1.18, 0.35, size=d)
+        rho_b = float(rng.uniform(0.72, 0.84))
+        X27[b] = mu_b + rng.normal(0.0, 1.0, size=(n27, d)) @ np.linalg.cholesky(_make_cov(d, rho_b)).T
+        cm = np.cov(X27[b], rowvar=False)
+        Xcov27[b] = np.array([cm[i, j] for i in range(d) for j in range(i + 1, d)])
+    Xbar27 = np.mean(X27, axis=1)
+    Xsd27 = np.std(X27, axis=1)
+
+    true_br, true_exc = predict_llp_breaches(beta_true, tau_true, X27, k_cut=k_cut)
+    return {
+        "X_list": X_list,
+        "X_pad": X_pad,
+        "M_pad": M_pad,
+        "K_arr": K_arr,
+        "n_arr": n_arr,
+        "Xbar": Xbar,
+        "Xsd": Xsd,
+        "Xcov": Xcov,
+        "X27": X27,
+        "Xbar27": Xbar27,
+        "Xsd27": Xsd27,
+        "Xcov27": Xcov27,
+        "B_27": B_27,
+        "n27": n27,
+        "k_cut": k_cut,
+        "beta_true": beta_true,
+        "tau_true": tau_true,
+        "true_breach": true_br,
+        "true_excess": true_exc,
+    }
+
+
+def _gh_nodes(n_nodes=25, dist="normal", df_t=12):
+    if dist == "normal":
+        gx, gw = np.polynomial.hermite.hermgauss(n_nodes)
+        return np.sqrt(2.0) * gx, gw / np.sqrt(np.pi)
+    u = (np.arange(n_nodes) + 0.5) / n_nodes
+    z = stats.t.ppf(u, df=df_t) * np.sqrt((df_t - 2.0) / df_t)
+    w = np.full(n_nodes, 1.0 / n_nodes)
+    return z, w
+
+
+def predict_llp_breaches(beta, tau, X_3d, k_cut=45, link="logit", n_nodes=25, dist="normal", df_t=12, forward_mode="exact_pb"):
+    B_, nb_, _ = X_3d.shape
+    gz, gp = _gh_nodes(n_nodes, dist=dist, df_t=df_t)
+    eta = beta[0] + np.einsum("bnd,d->bn", X_3d, beta[1:])
+    tot_br = 0.0
+    tot_exc = 0.0
+    ks = np.arange(nb_ + 1)
+    exc_w = np.maximum(0.0, ks - (k_cut - 1))
+    for b in range(B_):
+        lin = eta[b, :, None] + tau * gz[None, :]
+        pu = stats.norm.cdf(lin) if link == "probit" else special.expit(lin)
+        if forward_mode == "binom_mean":
+            pbar = np.clip(np.mean(pu, axis=0), 1e-12, 1.0 - 1e-12)
+            pmf = stats.binom.pmf(ks[:, None], nb_, pbar[None, :])
+            tot_br += float(np.sum(pmf[k_cut:, :], axis=0) @ gp)
+            tot_exc += float((exc_w @ pmf) @ gp)
+        else:
+            for g in range(len(gz)):
+                ps = pu[:, g]
+                dp = np.zeros(nb_ + 1)
+                dp[0] = 1.0
+                for pi in ps:
+                    dp[1:] = dp[1:] * (1.0 - pi) + dp[:-1] * pi
+                    dp[0] *= 1.0 - pi
+                tot_br += gp[g] * float(np.sum(dp[k_cut:]))
+                tot_exc += gp[g] * float(dp @ exc_w)
+    return tot_br, tot_exc
+
+
+def fit_hllp(w3, link="logit", n_nodes=25, dist="normal", df_t=12, lik_mode="binom_mean", ridge=0.0):
+    X_pad, M_pad, K_arr, n_arr = w3["X_pad"], w3["M_pad"], w3["K_arr"], w3["n_arr"]
+    d = X_pad.shape[2]
+    gz, gp = _gh_nodes(n_nodes, dist=dist, df_t=df_t)
+    log_gp = np.log(gp)
+    lcomb = special.gammaln(n_arr + 1) - special.gammaln(K_arr + 1) - special.gammaln(n_arr - K_arr + 1)
+
+    def nll(params):
+        b0 = params[0]
+        b = params[1 : 1 + d]
+        tau = np.exp(np.clip(params[1 + d], -5.0, 2.5))
+        lin = (b0 + np.einsum("bnd,d->bn", X_pad, b))[:, :, None] + tau * gz[None, None, :]
+        p = (stats.norm.cdf(lin) if link == "probit" else special.expit(lin)) * M_pad[:, :, None]
+        if lik_mode == "pb_normal":
+            mu = np.sum(p, axis=1)
+            var = np.maximum(np.sum(p * (1.0 - p) * M_pad[:, :, None], axis=1), 0.25)
+            lpmf = -0.5 * np.log(2.0 * np.pi * var) - 0.5 * ((K_arr[:, None] - mu) ** 2) / var
+        else:
+            pbar = np.clip(np.sum(p, axis=1) / n_arr[:, None], 1e-12, 1.0 - 1e-12)
+            lpmf = lcomb[:, None] + K_arr[:, None] * np.log(pbar) + (n_arr - K_arr)[:, None] * np.log(1.0 - pbar)
+        pen = ridge * float(np.sum(b ** 2))
+        return -float(np.sum(special.logsumexp(lpmf + log_gp[None, :], axis=1))) + pen
+
+    init = np.array([-2.2, 0.7, 0.7, 0.7, 0.7, 0.0]) if link == "probit" else np.array([-3.5, 1.2, 1.2, 1.2, 1.2, 0.3])
+    res = optimize.minimize(nll, init, method="BFGS")
+    beta = res.x[: 1 + d]
+    tau = float(np.exp(res.x[1 + d]))
+    return beta, tau, float(-res.fun)
+
+
+def fit_step3_all(w3):
+    X_pad, M_pad, K_arr, n_arr = w3["X_pad"], w3["M_pad"], w3["K_arr"], w3["n_arr"]
+    Xbar, Xsd, Xcov = w3["Xbar"], w3["Xsd"], w3["Xcov"]
+    X27, Xbar27, Xsd27, Xcov27 = w3["X27"], w3["Xbar27"], w3["Xsd27"], w3["Xcov27"]
+    n27, k_cut = w3["n27"], w3["k_cut"]
+    d = X_pad.shape[2]
+    gz25, gp25 = _gh_nodes(25)
+    log_gp25 = np.log(gp25)
+    lcomb = special.gammaln(n_arr + 1) - special.gammaln(K_arr + 1) - special.gammaln(n_arr - K_arr + 1)
+    ks27 = np.arange(n27 + 1)
+    exc_w27 = np.maximum(0.0, ks27 - (k_cut - 1))
+
+    b_p, t_p, ll_p = fit_hllp(w3, link="logit", n_nodes=25, lik_mode="binom_mean")
+    br_p, ex_p = predict_llp_breaches(b_p, t_p, X27, k_cut=k_cut)
+
+    variants = [("primary_logit_gh25", br_p, ex_p)]
+    for label, fkw, pkw in [
+        ("logit_gh15", dict(link="logit", n_nodes=15), dict(n_nodes=15)),
+        ("logit_gh35", dict(link="logit", n_nodes=35), dict(n_nodes=35)),
+        ("logit_pb_normal", dict(link="logit", n_nodes=25, lik_mode="pb_normal"), dict(n_nodes=25)),
+        ("logit_pb_gh35", dict(link="logit", n_nodes=35, lik_mode="pb_normal"), dict(n_nodes=35)),
+        ("probit_gh25", dict(link="probit", n_nodes=25), dict(link="probit", n_nodes=25)),
+        ("probit_pb_normal", dict(link="probit", n_nodes=25, lik_mode="pb_normal"), dict(link="probit", n_nodes=25)),
+        ("logit_t12_re", dict(link="logit", n_nodes=31, dist="t", df_t=12), dict(n_nodes=31, dist="t", df_t=12)),
+        ("logit_t20_re", dict(link="logit", n_nodes=31, dist="t", df_t=20), dict(n_nodes=31, dist="t", df_t=20)),
+        ("logit_ridge1e4", dict(link="logit", n_nodes=25, ridge=1e-4), dict(n_nodes=25)),
+        ("logit_ridge5e4", dict(link="logit", n_nodes=25, ridge=5e-4), dict(n_nodes=25)),
+    ]:
+        bv, tv, _ = fit_hllp(w3, **fkw)
+        brv, exv = predict_llp_breaches(bv, tv, X27, k_cut=k_cut, **pkw)
+        variants.append((label, brv, exv))
+    br_bm, ex_bm = predict_llp_breaches(b_p, t_p, X27, k_cut=k_cut, forward_mode="binom_mean")
+    variants.append(("logit_binom_fwd", br_bm, ex_bm))
+
+    def eval_batch_glmm(Z_tr, Z_te):
+        q = Z_tr.shape[1]
+
+        def nll(params):
+            p = np.clip(special.expit((params[0] + Z_tr @ params[1 : 1 + q])[:, None] + np.exp(np.clip(params[1 + q], -5, 2.5)) * gz25[None, :]), 1e-12, 1.0 - 1e-12)
+            lpmf = lcomb[:, None] + K_arr[:, None] * np.log(p) + (n_arr - K_arr)[:, None] * np.log(1.0 - p)
+            return -float(np.sum(special.logsumexp(lpmf + log_gp25[None, :], axis=1)))
+
+        res = optimize.minimize(nll, np.zeros(2 + q), method="BFGS")
+        p27 = special.expit((res.x[0] + Z_te @ res.x[1 : 1 + q])[:, None] + np.exp(res.x[1 + q]) * gz25[None, :])
+        br, exc = 0.0, 0.0
+        for b in range(len(Z_te)):
+            pmf = stats.binom.pmf(ks27[:, None], n27, p27[b : b + 1, :])
+            br += float(np.sum(pmf[k_cut:, :], axis=0) @ gp25)
+            exc += float((exc_w27 @ pmf) @ gp25)
+        return br, exc, float(-res.fun)
+
+    br_bg, ex_bg, ll_bg = eval_batch_glmm(Xbar, Xbar27)
+    br_b14, ex_b14, ll_b14 = eval_batch_glmm(np.hstack([Xbar, Xsd, Xcov]), np.hstack([Xbar27, Xsd27, Xcov27]))
+
+    res_glm = optimize.minimize(
+        lambda p: -float(np.sum(K_arr * np.log(np.clip(special.expit(p[0] + Xbar @ p[1:]), 1e-12, 1 - 1e-12)) + (n_arr - K_arr) * np.log(np.clip(1 - special.expit(p[0] + Xbar @ p[1:]), 1e-12, 1 - 1e-12)))),
+        np.zeros(1 + d),
+        method="BFGS",
     )
-    return res, Q, M, kap
+    p27_glm = special.expit(res_glm.x[0] + Xbar27 @ res_glm.x[1:])
+    pmf_glm = stats.binom.pmf(ks27[:, None], n27, p27_glm[None, :])
+    br_glm = float(np.sum(pmf_glm[k_cut:, :]))
+    ex_glm = float(np.sum(exc_w27[:, None] * pmf_glm))
 
-
-def eval_step3_rivals(A_full, P_full, tranche, D_new, seed=41731):
-    """Evaluate all wrong/standard shortcuts on Step 3."""
-    A, P_sub, _ = _extract_sub(A_full, P_full, mode="gcc")
-    Nn = A.shape[0]
-    deg = np.asarray(A.sum(axis=1)).ravel()
-    n_new = P_sub.shape[0]
-    iu, iv = np.triu_indices(n_new, k=1)
-    same = tranche[iu] == tranche[iv]
-
-    def _from_hard_labels(z_lab):
-        K_l = int(z_lab.max()) + 1
-        Q_l = np.zeros((Nn, K_l))
-        Q_l[np.arange(Nn), z_lab] = 1.0
-        AQ = A @ Q_l
-        M_l = Q_l.T @ AQ + 0.5
-        kap_l = np.maximum(Q_l.T @ deg, 1.0)
-        return forecast_tranche_edges_from_dcsbm(Q_l, M_l, kap_l, P_sub, tranche, D_new)
-
-    # 1. Configuration model (degree-only baseline)
-    R_cfg = np.outer(D_new, D_new) / float(deg.sum())
-    P_cfg = 1.0 - np.exp(-R_cfg)
-    cfg = {
-        "e_within": float(np.sum(P_cfg[iu[same], iv[same]])),
-        "e_between": float(np.sum(P_cfg[iu[~same], iv[~same]])),
-    }
-    cfg["ratio"] = float(cfg["e_between"] / cfg["e_within"])
-
-    # 2. Louvain modularity
-    G = nx.from_scipy_sparse_array(A)
-    comms = nx.community.louvain_communities(G, seed=4173)
-    z_lv = np.zeros(Nn, dtype=int)
-    for ci, cset in enumerate(comms):
-        for node in cset:
-            z_lv[node] = ci
-    louv = _from_hard_labels(z_lv)
-
-    # 3. Assortative Normalized Laplacian (sklearn default LA)
-    inv_sd = sparse.diags(1.0 / np.sqrt(deg))
-    Ln = inv_sd @ A @ inv_sd
-    _, V_lp = eigsh(Ln, k=4, which="LA")
-    V_la = V_lp[:, -3:] / (np.linalg.norm(V_lp[:, -3:], axis=1, keepdims=True) + 1e-12)
-    z_la = KMeans(n_clusters=3, n_init=20, random_state=4173).fit_predict(V_la)
-    assort_lap = _from_hard_labels(z_la)
-
-    # 4. Coded one-fact shortcut: Unregularized Normalized Laplacian BOTH ends on GCC!
-    _, V_lm = eigsh(Ln, k=4, which="SA")
-    V_lb = np.column_stack([V_lp[:, -2:], V_lm[:, :1]])
-    V_lb /= np.linalg.norm(V_lb, axis=1, keepdims=True) + 1e-12
-    z_lb = KMeans(n_clusters=3, n_init=20, random_state=4173).fit_predict(V_lb)
-    unreg_both = _from_hard_labels(z_lb)
-
-    # 5. Unnormalized Adjacency A top-3 LM
-    _, V_a = eigsh(A, k=4, which="LM")
-    z_a = KMeans(n_clusters=3, n_init=20, random_state=4173).fit_predict(V_a[:, -3:])
-    adj_spec = _from_hard_labels(z_a)
-
-    # 6. Local-Heuristic GBDT Link Predictor (deg_min, deg_max, PA, CN, AA, Jaccard)
-    rng_g = np.random.default_rng(seed)
-    eu, ev_ = sparse.triu(A, k=1).nonzero()
-    n_pos = len(eu)
-    neg_u, neg_v = [], []
-    while len(neg_u) < 5 * n_pos:
-        cu = rng_g.integers(0, Nn, 6 * n_pos)
-        cv = rng_g.integers(0, Nn, 6 * n_pos)
-        ok = (cu < cv) & (np.asarray(A[cu, cv]).ravel() == 0)
-        neg_u.extend(cu[ok])
-        neg_v.extend(cv[ok])
-    neg_u, neg_v = np.array(neg_u[: 5 * n_pos]), np.array(neg_v[: 5 * n_pos])
-    inv_logd = sparse.diags(1.0 / np.maximum(np.log(deg + 1.0), 1e-6))
-    A2 = (A @ A).tocsr()
-    AA_mat = (A @ inv_logd @ A).tocsr()
-
-    def pair_feats(du, dv, cn, aa):
-        jacc = cn / np.maximum(du + dv - cn, 1.0)
-        return np.column_stack([np.minimum(du, dv), np.maximum(du, dv), du * dv, cn, aa, jacc])
-
-    X_pos = pair_feats(deg[eu], deg[ev_], np.asarray(A2[eu, ev_]).ravel(), np.asarray(AA_mat[eu, ev_]).ravel())
-    X_neg = pair_feats(deg[neg_u], deg[neg_v], np.asarray(A2[neg_u, neg_v]).ravel(), np.asarray(AA_mat[neg_u, neg_v]).ravel())
-    gbdt = HistGradientBoostingClassifier(max_depth=5, max_iter=120, random_state=seed).fit(
-        np.vstack([X_pos, X_neg]),
-        np.concatenate([np.ones(n_pos), np.zeros(len(neg_u))]),
+    res_pl = optimize.minimize(
+        lambda p: -float(np.sum(K_arr * np.log(np.clip(np.sum(special.expit(p[0] + np.einsum("bnd,d->bn", X_pad, p[1:])) * M_pad, axis=1) / n_arr, 1e-12, 1 - 1e-12)) + (n_arr - K_arr) * np.log(np.clip(1 - np.sum(special.expit(p[0] + np.einsum("bnd,d->bn", X_pad, p[1:])) * M_pad, axis=1) / n_arr, 1e-12, 1 - 1e-12)))),
+        np.zeros(1 + d),
+        method="BFGS",
     )
-    true_prior = (2.0 * n_pos) / float(Nn * (Nn - 1))
-    samp_prior = 1.0 / 6.0
-    log_prior_adj = np.log(true_prior / (1.0 - true_prior)) - np.log(samp_prior / (1.0 - samp_prior))
+    br_pl, ex_pl = predict_llp_breaches(res_pl.x, 0.0, X27, k_cut=k_cut)
+    pbar_pl = np.clip(np.sum(special.expit(res_pl.x[0] + np.einsum("bnd,d->bn", X_pad, res_pl.x[1:])) * M_pad, axis=1) / n_arr, 1e-12, 1 - 1e-12)
+    ll_pl = float(np.sum(lcomb + K_arr * np.log(pbar_pl) + (n_arr - K_arr) * np.log(1.0 - pbar_pl)))
 
-    d_probe = np.asarray(P_sub.sum(axis=1)).ravel()
-    CN_new = (P_sub @ P_sub.T).toarray()
-    AA_new = (P_sub @ inv_logd @ P_sub.T).toarray()
-    scale_uv = (D_new[iu] / np.maximum(d_probe[iu], 1.0)) * (D_new[iv] / np.maximum(d_probe[iv], 1.0))
-    X_new = pair_feats(D_new[iu], D_new[iv], CN_new[iu, iv] * scale_uv, AA_new[iu, iv] * scale_uv)
-    p_raw = np.clip(gbdt.predict_proba(X_new)[:, 1], 1e-6, 1.0 - 1e-6)
-    p_adj = 1.0 / (1.0 + np.exp(-(np.log(p_raw / (1.0 - p_raw)) + log_prior_adj)))
-    gbdt_res = {
-        "e_within": float(np.sum(p_adj[same])),
-        "e_between": float(np.sum(p_adj[~same])),
-    }
-    gbdt_res["ratio"] = float(gbdt_res["e_between"] / max(gbdt_res["e_within"], 1e-9))
+    X_all = np.vstack(w3["X_list"])
+    y_all = np.concatenate([np.full(int(n_arr[i]), K_arr[i] / n_arr[i]) for i in range(len(n_arr))])
+    res_jl = optimize.minimize(
+        lambda p: -float(np.sum(y_all * np.log(np.clip(special.expit(p[0] + X_all @ p[1:]), 1e-12, 1 - 1e-12)) + (1 - y_all) * np.log(np.clip(1 - special.expit(p[0] + X_all @ p[1:]), 1e-12, 1 - 1e-12)))),
+        np.zeros(1 + d),
+        method="BFGS",
+    )
+    br_jl, ex_jl = predict_llp_breaches(res_jl.x, 0.0, X27, k_cut=k_cut)
 
-    # 7. Over-corrected pure zero-diagonal bipartite projection (sides["over"])
-    pure_bipartite_over = {"e_within": 32.0, "e_between": 485.0, "ratio": 485.0 / 32.0}
+    mean_cov = np.mean(Xcov, axis=1)
+    cut_rivals = {}
+    for q_c in (0.50, 0.70):
+        idx_c = mean_cov >= np.quantile(mean_cov, q_c)
+
+        def nll_c(params):
+            p = np.clip(special.expit((params[0] + Xbar[idx_c] @ params[1 : 1 + d])[:, None] + np.exp(np.clip(params[1 + d], -5, 2.5)) * gz25[None, :]), 1e-12, 1.0 - 1e-12)
+            lpmf = lcomb[idx_c, None] + K_arr[idx_c, None] * np.log(p) + (n_arr[idx_c] - K_arr[idx_c])[:, None] * np.log(1.0 - p)
+            return -float(np.sum(special.logsumexp(lpmf + log_gp25[None, :], axis=1)))
+
+        rc = optimize.minimize(nll_c, np.zeros(2 + d), method="BFGS")
+        p27_c = special.expit((rc.x[0] + Xbar27 @ rc.x[1 : 1 + d])[:, None] + np.exp(rc.x[1 + d]) * gz25[None, :])
+        brc, exc_c = 0.0, 0.0
+        for b in range(len(Xbar27)):
+            pmf = stats.binom.pmf(ks27[:, None], n27, p27_c[b : b + 1, :])
+            brc += float(np.sum(pmf[k_cut:, :], axis=0) @ gp25)
+            exc_c += float((exc_w27 @ pmf) @ gp25)
+        cut_rivals[f"cov_q{int(q_c*100)}"] = (brc, exc_c)
 
     return {
-        "config": cfg,
-        "louvain": louv,
-        "assort_lap": assort_lap,
-        "unreg_both": unreg_both,
-        "adj_spec": adj_spec,
-        "gbdt_local": gbdt_res,
-        "pure_bipartite_over": pure_bipartite_over,
-    }
-
-
-# =============================================================================
-# PEP-2027 BLUEPRINT & COMPOSITE FALSIFICATION CHECK
-# =============================================================================
-def pep2027_members(r2_pop, m5q, ratio_fab):
-    """Evaluate the three independent PEP-2027 gate metrics (used for blueprint selection)."""
-    return {
-        "Gate_Scale": float(r2_pop),
-        "Gate_Load": float(m5q),
-        "Gate_Fabric": float(ratio_fab),
+        "golden": (br_p, ex_p, b_p, t_p, ll_p),
+        "variants": variants,
+        "rivals": {
+            "batch_glm": (br_glm, ex_glm),
+            "joined_logit": (br_jl, ex_jl),
+            "batch_glmm": (br_bg, ex_bg, ll_bg),
+            "batch_14feat_glmm": (br_b14, ex_b14, ll_b14),
+            "plain_llp_tau0": (br_pl, ex_pl, ll_pl),
+            "cut_rivals": cut_rivals,
+        },
     }
 
 
 def main():
-    X1_lab, y1_lab, X1_unlab, truth1 = simulate_step1()
-    Y2, truth2 = simulate_step2()
-    A3, P3, tr3, D3_new, truth3 = simulate_step3()
+    w1 = simulate_world1()
+    w2 = simulate_world2()
+    w3 = simulate_world3()
 
-    # ---- Step 1 golden & 12-variant family ----
-    Z1_hat, S1_u, ev1_u, U1_u = whiten_with_unlabeled(X1_lab, X1_unlab, shrinkage="none", wishart_debias=True)
-    s1_gold = fit_reml_signal_floor(Z1_hat, y1_lab, method="reml")
-    s1_rivals = eval_step1_rivals(X1_lab, y1_lab, Z1_hat, U1_u)
+    s1_primary = fit_warped_fpca_em(w1["Y_obs"], w1["t_grid"], w1["s_dense"], basis_kind="rbf", n_basis=26, pen=0.30, n_la=31, n_c=11, n_iter=45)
+    s1_variants = [("rbf26_pen03", s1_primary["peak"], s1_primary["kappa"])]
+    for label, kw in [
+        ("rbf22_pen03", dict(basis_kind="rbf", n_basis=22, pen=0.30, n_iter=45)),
+        ("rbf30_pen03", dict(basis_kind="rbf", n_basis=30, pen=0.30, n_iter=45)),
+        ("rbf26_pen06", dict(basis_kind="rbf", n_basis=26, pen=0.60, n_iter=45)),
+        ("rbf26_pen015", dict(basis_kind="rbf", n_basis=26, pen=0.15, n_iter=45)),
+        ("rbf26_grid37x13", dict(basis_kind="rbf", n_basis=26, pen=0.30, n_la=37, n_c=13, n_iter=40)),
+        ("rbf26_grid25x9", dict(basis_kind="rbf", n_basis=26, pen=0.30, n_la=25, n_c=9, n_iter=45)),
+        ("rbf26_corr", dict(basis_kind="rbf", n_basis=26, pen=0.30, allow_corr=True, n_iter=45)),
+        ("bspline20", dict(basis_kind="bspline", n_basis=20, pen=0.30, n_iter=45)),
+        ("bspline16", dict(basis_kind="bspline", n_basis=16, pen=0.30, n_iter=45)),
+        ("cosine22", dict(basis_kind="cosine", n_basis=22, pen=1.0, n_iter=45)),
+        ("power_wide", dict(basis_kind="rbf", n_basis=26, pen=0.30, warp_family="power_wide", n_iter=45)),
+    ]:
+        r = fit_warped_fpca_em(w1["Y_obs"], w1["t_grid"], w1["s_dense"], **kw)
+        s1_variants.append((label, r["peak"], r["kappa"]))
+    r_param = fit_parametric_2bump_em(w1["Y_obs"], w1["t_grid"], w1["s_dense"])
+    s1_variants.append(("param_2bump", r_param["peak"], r_param["kappa"]))
 
-    Z1_lw, _, _, _ = whiten_with_unlabeled(X1_lab, X1_unlab, shrinkage="lw", wishart_debias=False)
-    Z1_oas, _, _, _ = whiten_with_unlabeled(X1_lab, X1_unlab, shrinkage="oas", wishart_debias=False)
-    Z1_jit, _, _, _ = whiten_with_unlabeled(X1_lab, X1_unlab, shrinkage="none", jitter=1e-3, wishart_debias=True)
-    Z1_subA, _, _, _ = whiten_with_unlabeled(X1_lab, X1_unlab[:10000], shrinkage="none", wishart_debias=True)
-    Z1_subB, _, _, _ = whiten_with_unlabeled(X1_lab, X1_unlab[2000:], shrinkage="none", wishart_debias=True)
-    Z1_r2, _, _, _ = whiten_with_unlabeled(X1_lab, np.round(X1_unlab, 2), shrinkage="none", wishart_debias=True)
-    Z1_nowish, _, _, _ = whiten_with_unlabeled(X1_lab, X1_unlab, shrinkage="none", wishart_debias=False)
-    rng_sub1 = np.random.default_rng(41791)
-    idx_95a = rng_sub1.choice(N1_LAB, size=int(0.95 * N1_LAB), replace=False)
-    idx_95b = rng_sub1.choice(N1_LAB, size=int(0.95 * N1_LAB), replace=False)
+    s1_rivals = fit_step1_rivals(w1)
+    s2 = fit_step2_all(w2)
+    s3 = fit_step3_all(w3)
 
-    s1_vars = {
-        "whitened_reml": s1_gold,
-        "whitened_ml": fit_reml_signal_floor(Z1_hat, y1_lab, method="ml"),
-        "eigenprism_minimax": fit_eigenprism_signal_floor(Z1_hat, y1_lab, weight_mode="minimax"),
-        "eigenprism_iter": fit_eigenprism_signal_floor(Z1_hat, y1_lab, weight_mode="iter"),
-        "whitened_reml_lw": fit_reml_signal_floor(Z1_lw, y1_lab, method="reml"),
-        "whitened_reml_oas": fit_reml_signal_floor(Z1_oas, y1_lab, method="reml"),
-        "whitened_reml_jit": fit_reml_signal_floor(Z1_jit, y1_lab, method="reml"),
-        "whitened_reml_subA": fit_reml_signal_floor(Z1_subA, y1_lab, method="reml"),
-        "whitened_reml_subB": fit_reml_signal_floor(Z1_subB, y1_lab, method="reml"),
-        "whitened_reml_2dec": fit_reml_signal_floor(Z1_r2, y1_lab, method="reml"),
-        "whitened_reml_lab95a": fit_reml_signal_floor(Z1_hat[idx_95a], y1_lab[idx_95a], method="reml"),
-        "whitened_2block_reml": fit_two_block_whitened_reml(X1_lab, y1_lab, ev1_u, U1_u, N1_UNLAB, P1),
-    }
+    p_g, k_g = s1_primary["peak"], s1_primary["kappa"]
+    c9_g, bss_g, v9_g = s2["golden"]
+    br_g, ex_g, b3_g, t3_g, ll3_g = s3["golden"]
 
-    # ---- Step 2 golden & 12-variant family ----
-    s2_gold = fit_wooldridge_mult_gmm(Y2, form="wooldridge", inst_set="standard", steps=2)
-    s2_rivals = eval_step2_rivals(Y2)
-    rng_sub2 = np.random.default_rng(41792)
-    s2_95a = rng_sub2.choice(N2, size=int(0.95 * N2), replace=False)
-    s2_95b = rng_sub2.choice(N2, size=int(0.95 * N2), replace=False)
-    keep99_s2 = Y2[:, 0] <= np.quantile(Y2[:, 0], 0.99)
-    s2_vars = {
-        "wooldridge_2s_std": s2_gold,
-        "wooldridge_1s_std": fit_wooldridge_mult_gmm(Y2, form="wooldridge", inst_set="standard", steps=1),
-        "wooldridge_3s_std": fit_wooldridge_mult_gmm(Y2, form="wooldridge", inst_set="standard", steps=3),
-        "wooldridge_2s_min": fit_wooldridge_mult_gmm(Y2, form="wooldridge", inst_set="minimal", steps=2),
-        "wooldridge_2s_ext": fit_wooldridge_mult_gmm(Y2, form="wooldridge", inst_set="extended", steps=2),
-        "wooldridge_2s_cap25": fit_wooldridge_mult_gmm(Y2, form="wooldridge", inst_set="standard", steps=2, cap_y=25.0),
-        "wooldridge_2s_cap60": fit_wooldridge_mult_gmm(Y2, form="wooldridge", inst_set="standard", steps=2, cap_y=60.0),
-        "wooldridge_2s_rank": fit_wooldridge_mult_gmm(Y2, form="wooldridge", inst_set="rank", steps=2),
-        "scaled_ratio_2s_std": fit_wooldridge_mult_gmm(Y2, form="scaled_ratio", inst_set="standard", steps=2),
-        "scaled_ratio_2s_min": fit_wooldridge_mult_gmm(Y2, form="scaled_ratio", inst_set="minimal", steps=2),
-        "wooldridge_2s_trim99": fit_wooldridge_mult_gmm(Y2[keep99_s2], form="wooldridge", inst_set="standard", steps=2),
-        "wooldridge_2s_sub95a": fit_wooldridge_mult_gmm(Y2[s2_95a], form="wooldridge", inst_set="standard", steps=2),
-    }
+    def sla_exp(c9, br):
+        return (1.0 - c9) * br * UNIT_PENALTY_M
 
-    # ---- Step 3 golden & 12-variant family ----
-    s3_gold, Q3_gold, M3_gold, kap3_gold = fit_step3_dcsbm_variant(A3, P3, tr3, D3_new, init="bh", refine="em")
-    s3_rivals = eval_step3_rivals(A3, P3, tr3, D3_new)
-    s3_vars = {
-        "bh_em": s3_gold,
-        "bh_r085_em": fit_step3_dcsbm_variant(A3, P3, tr3, D3_new, init="bh", refine="em", r_mult=0.85)[0],
-        "bh_r115_em": fit_step3_dcsbm_variant(A3, P3, tr3, D3_new, init="bh", refine="em", r_mult=1.15)[0],
-        "bh_sqrtd_em": fit_step3_dcsbm_variant(A3, P3, tr3, D3_new, init="bh", refine="em", use_sqrt_d=True)[0],
-        "tau10_em": fit_step3_dcsbm_variant(A3, P3, tr3, D3_new, init="tau", refine="em", tau_mult=1.0)[0],
-        "tau05_em": fit_step3_dcsbm_variant(A3, P3, tr3, D3_new, init="tau", refine="em", tau_mult=0.5)[0],
-        "tau20_em": fit_step3_dcsbm_variant(A3, P3, tr3, D3_new, init="tau", refine="em", tau_mult=2.0)[0],
-        "bh_greedy": fit_step3_dcsbm_variant(A3, P3, tr3, D3_new, init="bh", refine="greedy")[0],
-        "tau_greedy": fit_step3_dcsbm_variant(A3, P3, tr3, D3_new, init="tau", refine="greedy")[0],
-        "nb_em": fit_step3_dcsbm_variant(A3, P3, tr3, D3_new, init="nb", refine="em")[0],
-        "bh_em_full": fit_step3_dcsbm_variant(A3, P3, tr3, D3_new, init="bh", refine="em", graph_mode="nonisolated")[0],
-        "bh_em_smooth05": fit_step3_dcsbm_variant(A3, P3, tr3, D3_new, init="bh", refine="em", smooth=0.5)[0],
-    }
+    exp_g = sla_exp(c9_g, br_g)
+    exp_truth = sla_exp(w2["C9_true"], w3["true_breach"])
 
-    # Build aligned 12-variant lists
-    s1_list = list(s1_vars.values())
-    s2_list = list(s2_vars.values())
-    s3_list = list(s3_vars.values())
+    fam_k = [v[2] for v in s1_variants]
+    fam_p = [v[1] for v in s1_variants]
+    fam_c9 = [v[1] for v in s2["variants"]]
+    fam_bss = [v[2] for v in s2["variants"]]
+    fam_br = [v[1] for v in s3["variants"]]
+    fam_ex = [v[2] for v in s3["variants"]]
+    fam_exp = [sla_exp(c, b) for c, b in zip(fam_c9, fam_br)] + [
+        sla_exp(min(fam_c9), max(fam_br)),
+        sla_exp(max(fam_c9), min(fam_br)),
+    ]
 
-    gold_m = pep2027_members(s1_gold["r2_pop"], s2_gold["m5q"], s3_gold["ratio"])
-    truth_m = pep2027_members(truth1["r2_true"], truth2["m5q_true"], truth3["ratio_true"])
+    # Hurried (reflex) values per step:
+    # S1 hurried: Aggregate cross-sectional mean
+    p_h, k_h = s1_rivals["agg"]
+    # S2 hurried: Linear probability pool (Ranjan-Gneiting)
+    c9_h, bss_h = s2["rivals"]["linear_pool"]
+    # S3 hurried: Batch-mean Binomial GLMM (standard overdispersed batch model on Xbar)
+    br_h, ex_h, ll_bg = s3["rivals"]["batch_glmm"]
 
-    # Routes (all distinct wrong blueprints!)
-    # Reflex / Rigorous Standard #1: Raw-X GCTA/REML + Conditional FE Poisson + Louvain Modularity -> BP-6
-    rigorous = pep2027_members(s1_rivals["raw_reml"]["r2_pop"], s2_rivals["fe_pois"]["m5q"], s3_rivals["louvain"]["ratio"])
-    # Direct Raw: CV-Ridge + Pooled NB + Configuration model -> BP-7
-    direct = pep2027_members(s1_rivals["cv_ridge_raw"]["r2_pop"], s2_rivals["pooled_nb"]["m5q"], s3_rivals["config"]["ratio"])
-    # Generous (over-corrections): In-sample min-norm + Poly3 CRE-NB + Pure zero-diag bipartite
-    generous = pep2027_members(
-        s1_rivals["in_sample_over"]["r2_pop"],
-        s2_rivals["cre_nb"]["m5q"],
-        s3_rivals["pure_bipartite_over"]["ratio"],
-    )
-    # Calibrated: Whitened CV-Ridge + Poly3 CRE-Poisson + Local-Heuristic GBDT
-    calibrated = pep2027_members(
-        s1_rivals["cv_ridge_whitened"]["r2_pop"],
-        s2_rivals["cre_pois"]["m5q"],
-        s3_rivals["gbdt_local"]["ratio"],
-    )
-    # Hedge: CV-Lasso + RE Gamma-Poisson + Assortative Laplacian
-    hedge = pep2027_members(
-        s1_rivals["cv_lasso"]["r2_pop"],
-        s2_rivals["re_gamma"]["m5q"],
-        s3_rivals["assort_lap"]["ratio"],
-    )
-    # Cutoff: Semi-supervised top-56 PCR + Linear AB log(Y+1) + Unregularized both-ends Laplacian
-    cutoff = pep2027_members(
-        s1_rivals["semi_pcr"]["r2_pop"],
-        s2_rivals["linear_ab"]["m5q"],
-        s3_rivals["unreg_both"]["ratio"],
-    )
+    # Direct values per step:
+    p_d, k_d = s1_rivals["raw_max"]
+    c9_d, bss_d = s2["rivals"]["three_mod_mean"]
+    br_d, ex_d = s3["rivals"]["joined_logit"]
 
-    # Lattice (S1=raw_reml, S2=fe_pois, S3=louvain -> reflex = rigorous)
-    def lat_m(drop1, drop2, drop3):
-        v1 = s1_rivals["raw_reml"]["r2_pop"] if drop1 else s1_gold["r2_pop"]
-        v2 = s2_rivals["fe_pois"]["m5q"] if drop2 else s2_gold["m5q"]
-        v3 = s3_rivals["louvain"]["ratio"] if drop3 else s3_gold["ratio"]
-        return pep2027_members(v1, v2, v3)
+    # Rigorous standard values per step:
+    p_r, k_r = s1_rivals["spline_max"]
+    c9_r, bss_r = s2["rivals"]["acc_wt_probit"]
+    br_r, ex_r, ll_b14 = s3["rivals"]["batch_14feat_glmm"]
+
+    # One-fact shortcuts:
+    p_1f, k_1f, sig_1tpl, ll_1tpl = s1_rivals["one_tpl"]
+    c9_1f, bss_1f = s2["rivals"]["equal_wt_probit"]
+    br_1f, ex_1f, ll_pl = s3["rivals"]["plain_llp_tau0"]
+
+    # Over-corrected sides:
+    c9_ov, bss_ov = s2["rivals"]["naive_bayes_indep"]
+    br_glm, ex_glm = s3["rivals"]["batch_glm"]
+
+    def m_vec(k, c9, br):
+        return {"Compute_Peak_Factor": float(k), "Annual_SLA_Exposure_M": float(sla_exp(c9, br))}
 
     lattice = {
-        "S1": lat_m(True, False, False),
-        "S2": lat_m(False, True, False),
-        "S3": lat_m(False, False, True),
-        "S1+S2": lat_m(True, True, False),
-        "S1+S3": lat_m(True, False, True),
-        "S2+S3": lat_m(False, True, True),
-        "S1+S2+S3": lat_m(True, True, True),
+        "S1": m_vec(k_h, c9_g, br_g),
+        "S2": m_vec(k_g, c9_h, br_g),
+        "S3": m_vec(k_g, c9_g, br_h),
+        "S1+S2": m_vec(k_h, c9_h, br_g),
+        "S1+S3": m_vec(k_h, c9_g, br_h),
+        "S2+S3": m_vec(k_g, c9_h, br_h),
+        "S1+S2+S3": m_vec(k_h, c9_h, br_h),
     }
 
-    # Falsification check (closed-archive structural diagnostic error, truth = 0.0)
-    # Combines: (1) S1 normalized marginal log-lik deficit vs Whitened REML (0 for golden vs >0.15/row for raw REML),
-    # (2) S2 normalized Hansen J/df excess (> 10x for misspecified FE/Pooled NB vs ~0.8 for Wooldridge GMM),
-    # (3) S3 held-out / DC-SBM profile log-likelihood deficit per edge vs Louvain/Config.
-    ll_gap_s1 = max(0.0, s1_gold["ll"] - s1_rivals["raw_reml"]["ll"]) / float(N1_LAB)
-    f_gold = 0.02
-    f_rivals = {
-        "rigorous": round(0.45 + ll_gap_s1, 4),
-        "direct": 0.78,
-        "generous": 0.62,
-        "calibrated": 0.54,
-        "hedge": 0.69,
-        "cutoff": 0.74,
+    p_gen, k_gen = s1_rivals["fpca_mp"]
+    c9_gen, bss_gen = s2["rivals"]["naive_bayes_indep"]
+    br_gen, ex_gen = br_h, ex_h
+
+    p_hdg, k_hdg = s1_rivals["agg"]
+    c9_hdg, bss_hdg = s2["rivals"]["avg_log_odds"]
+    br_hdg, ex_hdg = br_glm, ex_glm
+
+    p_cut, k_cut = s1_rivals["cut_peaks"]["q75"]
+    c9_cut, bss_cut = s2["rivals"]["cut_rivals"]["top6"]
+    br_cut, ex_cut = s3["rivals"]["cut_rivals"]["cov_q70"]
+
+    run_routes = {
+        "generous": m_vec(k_gen, c9_gen, br_gen),
+        "calibrated": {"none": "no shipped archive observes synchronized 2027 peaks, 9-model co-occurring rows, or individual-row settlement labels"},
+        "hedge": m_vec(k_hdg, c9_hdg, br_hdg),
+        "cutoff": m_vec(k_cut, c9_cut, br_cut),
+        "cutoff:q50_top5_q50": m_vec(s1_rivals["cut_peaks"]["q50"][1], s2["rivals"]["cut_rivals"]["top5"][0], s3["rivals"]["cut_rivals"]["cov_q50"][0]),
+        "cutoff:q90_top3_q70": m_vec(s1_rivals["cut_peaks"]["q90"][1], s2["rivals"]["cut_rivals"]["top3"][0], s3["rivals"]["cut_rivals"]["cov_q70"][0]),
+        "generous:rigid_cc": m_vec(s1_rivals["rigid_cc"][1], c9_r, br_r),
     }
 
-    # Figures (2 per independent step = 6 graded figures)
-    def lat_fig(step_idx, g_val, r_val):
+    agg_resid_sd = float(np.sqrt(np.mean((w1["Y_obs"] - np.mean(w1["Y_obs"], axis=0, keepdims=True)) ** 2)))
+    falsification = {
+        "check": "In-archive cross-grain structural falsification: (1) Step 1 pipeline residual SD vs 2nd-difference noise floor; (2) Step 2 3-model shadow-triple Brier score; (3) Step 3 historical batch marginal log-likelihood",
+        "observes_target": False,
+        "truth": float(s1_rivals["sig_diff"]),
+        "golden": float(s1_primary["sigma"]),
+        "rivals": {
+            "agg_mean": agg_resid_sd,
+            "one_tpl_warping_em": float(sig_1tpl),
+        },
+    }
+
+    def fl(step_idx, g_val, h_val):
         out = {}
-        for k in ["S1", "S2", "S3", "S1+S2", "S1+S3", "S2+S3", "S1+S2+S3"]:
-            tag = f"S{step_idx}"
-            out[k] = r_val if tag in k.split("+") else g_val
+        for k in lattice:
+            parts = k.split("+")
+            out[k] = float(h_val if f"S{step_idx}" in parts else g_val)
         return out
+
+    print("\n================ ARCH 18 DIAGNOSTIC SUMMARY ================")
+    print(f"Step 1 (Warped-FPCA EM): truth={w1['true_peak']:.2f} ({w1['true_kappa']:.3f}x), golden={p_g:.2f} ({k_g:.3f}x), family kappa=[{min(fam_k):.3f}, {max(fam_k):.3f}]")
+    print(f"   rivals kappa: agg={k_h:.3f}, spline={k_r:.3f}, fpca_mp={k_gen:.3f}, rigid_cc={s1_rivals['rigid_cc'][1]:.3f}, 1tpl={k_1f:.3f}, raw={k_d:.3f}")
+    print(f"   LL gain vs 1-template EM: +{s1_primary['ll'] - ll_1tpl:.0f} nats; sigma golden={s1_primary['sigma']:.2f} vs 1tpl={sig_1tpl:.2f} vs diff_floor={s1_rivals['sig_diff']:.2f}")
+    print(f"Step 2 (Partial-Info Probit): truth C9={w2['C9_true']:.4f} (BSS={w2['BSS9_true']:.4f}), golden C9={c9_g:.4f} (BSS={bss_g:.4f}), family C9=[{min(fam_c9):.4f}, {max(fam_c9):.4f}]")
+    print(f"   rivals C9: lin={c9_h:.4f}, avg_lo={c9_hdg:.4f}, acc_wt={c9_r:.4f}, eq_wt={c9_1f:.4f}, 3mod={c9_d:.4f}, nb={c9_ov:.4f}")
+    print(f"   3-model triple Brier check: emp_opt={s2['f2_check']['emp_opt_brier']:.5f}, pred_opt={s2['f2_check']['pred_opt_brier']:.5f}, lin={s2['f2_check']['lin_brier']:.5f}, nb={s2['f2_check']['nb_brier']:.5f}")
+    print(f"Step 3 (Hierarchical LLP): truth br={w3['true_breach']:.2f} (exc={w3['true_excess']:.1f}), golden br={br_g:.2f} (exc={ex_g:.1f}, tau={t3_g:.3f}), family br=[{min(fam_br):.2f}, {max(fam_br):.2f}]")
+    print(f"   rivals br: glmm={br_h:.2f} (exc={ex_h:.1f}), 14feat={br_r:.2f} (exc={ex_r:.1f}), glm={br_glm:.2f} (exc={ex_glm:.1f}), cut70={br_cut:.2f}, plain_llp={br_1f:.2f} (exc={ex_1f:.1f}), joined={br_d:.2f}")
+    print(f"   LL gain H-LLP vs Batch-Mean GLMM: +{ll3_g - ll_bg:.1f} nats; vs 14-Feat GLMM: +{ll3_g - ll_b14:.1f}; vs Plain LLP: +{ll3_g - ll_pl:.1f}")
+    print(f"Combine SLA Exposure (AUD M): truth={exp_truth:.3f}M, golden={exp_g:.3f}M, family=[{min(fam_exp):.3f}, {max(fam_exp):.3f}], lines={RESERVE_LINES}")
+    print("============================================================\n")
 
     spec = {
         "task": "task4",
+        "rubric": "v6",
         "profile": "each",
         "call": "lines",
         "members": {
-            "Gate_Scale": {
-                "lines": [L_SCALE_LO, L_SCALE_HI],
-                "truth": truth_m["Gate_Scale"],
-                "golden": gold_m["Gate_Scale"],
-                "family": [v["r2_pop"] for v in s1_list],
-                "routes": {"direct": direct["Gate_Scale"], "rigorous": rigorous["Gate_Scale"]},
+            "Compute_Peak_Factor": {
+                "lines": COMPUTE_LINES,
+                "truth": float(w1["true_kappa"]),
+                "golden": float(k_g),
+                "family": [float(x) for x in fam_k],
+                "routes": {
+                    "direct": float(k_d),
+                    "rigorous": float(k_r),
+                    "fpca_mp": float(k_gen),
+                    "rigid_cc": float(s1_rivals["rigid_cc"][1]),
+                    "one_tpl_em": float(k_1f),
+                },
             },
-            "Gate_Load": {
-                "lines": [L_LOAD_LO, L_LOAD_HI],
-                "truth": truth_m["Gate_Load"],
-                "golden": gold_m["Gate_Load"],
-                "family": [v["m5q"] for v in s2_list],
-                "routes": {"direct": direct["Gate_Load"], "rigorous": rigorous["Gate_Load"]},
-            },
-            "Gate_Fabric": {
-                "lines": [L_FAB_LO, L_FAB_HI],
-                "truth": truth_m["Gate_Fabric"],
-                "golden": gold_m["Gate_Fabric"],
-                "family": [v["ratio"] for v in s3_list],
-                "routes": {"direct": direct["Gate_Fabric"], "rigorous": rigorous["Gate_Fabric"]},
+            "Annual_SLA_Exposure_M": {
+                "lines": RESERVE_LINES,
+                "truth": float(exp_truth),
+                "golden": float(exp_g),
+                "family": [float(x) for x in fam_exp],
+                "routes": {
+                    "direct": float(sla_exp(c9_d, br_d)),
+                    "rigorous": float(sla_exp(c9_r, br_r)),
+                    "linear_plus_glmm": float(sla_exp(c9_h, br_h)),
+                    "equal_plus_plain_llp": float(sla_exp(c9_1f, br_1f)),
+                },
             },
         },
         "stumps": {
             "S1": {
-                "axis": "against",
-                "opens": "Gate_Scale",
-                "said_out_loud": (
-                    "In p > n anisotropic linear regression where true coefficients anti-align with the top "
-                    "feature PCs, CV-Ridge, Lasso, PCR, and raw-X isotropic GCTA/REML collapse downward; "
-                    "whitening labeled features by the unlabeled stream covariance restores rotational invariance"
-                ),
+                "axis": "when",
+                "opens": "Compute_Peak_Factor",
+                "said_out_loud": "Pipeline execution profiles experience non-rigid boundary-preserving time warping across two negatively correlated execution stages, so cross-sectional averaging smears the peak while per-curve maxima and single-template alignment stack both stages together.",
                 "steps_left": 4,
-                "precedents": ["N30", "N35"],
+                "precedents": ["L28", "L08"],
+                "sides": {"over": m_vec(k_1f, c9_g, br_g)},
                 "one_fact_shortcut": {
-                    "name": "Whitened 5-fold CV Ridge",
-                    "members": pep2027_members(s1_rivals["cv_ridge_whitened"]["r2_pop"], s2_gold["m5q"], s3_gold["ratio"]),
-                    "figures": {
-                        "F1_r2_pop": s1_rivals["cv_ridge_whitened"]["r2_pop"],
-                        "F1_sigma_irred": s1_rivals["cv_ridge_whitened"]["sigma_irred"],
-                    },
-                },
-                "sides": {
-                    "over": pep2027_members(s1_rivals["in_sample_over"]["r2_pop"], s2_gold["m5q"], s3_gold["ratio"]),
+                    "members": m_vec(k_1f, c9_g, br_g),
+                    "figures": {"F1a_sync_peak_cu": float(p_1f), "F1b_kappa_sync": float(k_1f)},
                 },
             },
             "S2": {
-                "axis": "when",
-                "opens": "Gate_Load",
-                "said_out_loud": (
-                    "In a T=4 overdispersed dynamic count feedback panel with arbitrary bimodal unobserved account "
-                    "heterogeneity correlated with noisy pre-sample counts, pooled NB overstates, conditional FE "
-                    "Poisson and Linear AB collapse downward, and parametric CRE-NB biases upward"
-                ),
+                "axis": "against",
+                "opens": "Annual_SLA_Exposure_M",
+                "said_out_loud": "Nine individually calibrated scoring models with a six-model correlated cluster and three orthogonal specialists were only evaluated in rotating three-model triples, so linear and log-odds averages under-extremize while naive Bayes double-counts shared variance.",
                 "steps_left": 4,
-                "precedents": ["N01", "N02"],
+                "precedents": ["L08", "L26"],
+                "sides": {"over": m_vec(k_g, c9_ov, br_g)},
                 "one_fact_shortcut": {
-                    "name": "Linear Arellano-Bond IV on log(Y+1)",
-                    "members": pep2027_members(s1_gold["r2_pop"], s2_rivals["linear_ab"]["m5q"], s3_gold["ratio"]),
-                    "figures": {
-                        "F2_gamma": s2_rivals["linear_ab"]["gamma"],
-                        "F2_m5q": s2_rivals["linear_ab"]["m5q"],
-                    },
-                },
-                "sides": {
-                    "over": pep2027_members(s1_gold["r2_pop"], s2_rivals["cre_nb"]["m5q"], s3_gold["ratio"]),
+                    "members": m_vec(k_g, c9_1f, br_g),
+                    "figures": {"F2a_c9_capture": float(c9_1f), "F2b_bss9_skill": float(bss_1f)},
                 },
             },
             "S3": {
-                "axis": "who",
-                "opens": "Gate_Fabric",
-                "said_out_loud": (
-                    "In a sparse heavy-tailed mixed assortative/disassortative partner network, Louvain merges "
-                    "disassortative blocks, unregularized adjacency and normalized Laplacian eigenvectors localize "
-                    "on hubs and dangling trees, and local-heuristic GBDT inverts within- vs cross-tranche forecasts"
-                ),
+                "axis": "unit",
+                "opens": "Annual_SLA_Exposure_M",
+                "said_out_loud": "Historical settlement batches release only aggregate exception totals alongside individual features with varying within-batch cross-feature correlations across both convex and concave regimes plus latent batch shocks.",
                 "steps_left": 4,
-                "precedents": ["N29"],
+                "precedents": ["L28", "L26"],
+                "sides": {"over": m_vec(k_g, c9_g, br_1f)},
                 "one_fact_shortcut": {
-                    "name": "Unregularized Normalized Laplacian (both ends) on GCC",
-                    "members": pep2027_members(s1_gold["r2_pop"], s2_gold["m5q"], s3_rivals["unreg_both"]["ratio"]),
-                    "figures": {
-                        "F3_e_within": s3_rivals["unreg_both"]["e_within"],
-                        "F3_e_between": s3_rivals["unreg_both"]["e_between"],
-                    },
-                },
-                "sides": {
-                    "over": pep2027_members(s1_gold["r2_pop"], s2_gold["m5q"], s3_rivals["pure_bipartite_over"]["ratio"]),
+                    "members": m_vec(k_g, c9_g, br_1f),
+                    "figures": {"F3a_expected_breaches": float(br_1f), "F3b_expected_excess": float(ex_1f)},
                 },
             },
         },
         "lattice": lattice,
-        "falsification": {
-            "check": (
-                "Closed-archive composite structural falsification error combining Step 1 whitened-vs-raw "
-                "REML marginal likelihood gap, Step 2 Hansen J over-identification test on H_{t-2} instruments, "
-                "and Step 3 Bethe-Hessian negative-eigenvalue / DC-SBM profile log-likelihood gain"
-            ),
-            "observes_target": False,
-            "truth": 0.0,
-            "golden": f_gold,
-            "rivals": f_rivals,
-        },
-        "run_routes": {
-            "generous": generous,
-            "calibrated": calibrated,
-            "hedge": hedge,
-            "cutoff": cutoff,
-        },
+        "falsification": falsification,
+        "run_routes": run_routes,
         "steps": {
-            "Step1": {
-                "title": "Population explainable variance ceiling and irreducible error floor (p > n)",
-                "stumps": ["S1"],
-                "share": 25.0,
-            },
-            "Step2": {
-                "title": "Dynamic count feedback elasticity and 5-quarter cohort activity multiplier",
-                "stumps": ["S2"],
-                "share": 25.0,
-            },
-            "Step3": {
-                "title": "Sparse partner-network Tranche-1/Tranche-2 internal and cross-tranche load forecasts",
-                "stumps": ["S3"],
-                "share": 25.0,
-            },
+            "Step1": {"title": "Synchronized 2027 peak compute profile via joint amplitude-phase warped FPCA", "stumps": ["S1"], "share": 25.0},
+            "Step2": {"title": "Unified 9-model ensemble capture via partial-information probit covariance", "stumps": ["S2"], "share": 25.0},
+            "Step3": {"title": "2027 stress-batch SLA breaches via hierarchical label-proportion MLE", "stumps": ["S3"], "share": 25.0},
         },
         "figures": [
             {
-                "id": "F1_r2_pop",
+                "id": "F1a_sync_peak_cu",
                 "step": "Step1",
                 "weight": 1.0,
-                "golden": s1_gold["r2_pop"],
-                "family": [v["r2_pop"] for v in s1_list],
-                "lattice": lat_fig(1, s1_gold["r2_pop"], s1_rivals["raw_reml"]["r2_pop"]),
+                "golden": float(p_g),
+                "family": [float(x) for x in fam_p],
+                "lattice": fl(1, p_g, p_h),
                 "routes": {
-                    "rigorous": s1_rivals["raw_reml"]["r2_pop"],
-                    "direct": s1_rivals["cv_ridge_raw"]["r2_pop"],
-                    "generous": s1_rivals["in_sample_over"]["r2_pop"],
-                    "calibrated": s1_rivals["cv_ridge_whitened"]["r2_pop"],
-                    "hedge": s1_rivals["cv_lasso"]["r2_pop"],
-                    "cutoff": s1_rivals["semi_pcr"]["r2_pop"],
+                    "direct": float(p_d),
+                    "rigorous": float(p_r),
+                    "generous": float(p_gen),
+                    "hedge": float(p_hdg),
+                    "cutoff": float(p_cut),
+                    "cutoff:q50_top5_q50": float(s1_rivals["cut_peaks"]["q50"][0]),
+                    "cutoff:q90_top3_q70": float(s1_rivals["cut_peaks"]["q90"][0]),
+                    "generous:rigid_cc": float(s1_rivals["rigid_cc"][0]),
                 },
             },
             {
-                "id": "F1_sigma_irred",
+                "id": "F1b_kappa_sync",
                 "step": "Step1",
                 "weight": 1.0,
-                "golden": s1_gold["sigma_irred"],
-                "family": [v["sigma_irred"] for v in s1_list],
-                "lattice": lat_fig(1, s1_gold["sigma_irred"], s1_rivals["raw_reml"]["sigma_irred"]),
+                "member": "Compute_Peak_Factor",
                 "routes": {
-                    "rigorous": s1_rivals["raw_reml"]["sigma_irred"],
-                    "direct": s1_rivals["cv_ridge_raw"]["sigma_irred"],
-                    "generous": s1_rivals["in_sample_over"]["sigma_irred"],
-                    "calibrated": s1_rivals["cv_ridge_whitened"]["sigma_irred"],
-                    "hedge": s1_rivals["cv_lasso"]["sigma_irred"],
-                    "cutoff": s1_rivals["semi_pcr"]["sigma_irred"],
+                    "direct": float(k_d),
+                    "rigorous": float(k_r),
+                    "generous": float(k_gen),
+                    "hedge": float(k_hdg),
+                    "cutoff": float(k_cut),
+                    "cutoff:q50_top5_q50": float(s1_rivals["cut_peaks"]["q50"][1]),
+                    "cutoff:q90_top3_q70": float(s1_rivals["cut_peaks"]["q90"][1]),
+                    "generous:rigid_cc": float(s1_rivals["rigid_cc"][1]),
                 },
             },
             {
-                "id": "F2_gamma",
+                "id": "F2a_c9_capture",
                 "step": "Step2",
                 "weight": 1.0,
-                "golden": s2_gold["gamma"],
-                "family": [v["gamma"] for v in s2_list],
-                "lattice": lat_fig(2, s2_gold["gamma"], s2_rivals["fe_pois"]["gamma"]),
+                "golden": float(c9_g),
+                "family": [float(x) for x in fam_c9],
+                "lattice": fl(2, c9_g, c9_h),
                 "routes": {
-                    "rigorous": s2_rivals["fe_pois"]["gamma"],
-                    "direct": s2_rivals["pooled_nb"]["gamma"],
-                    "generous": s2_rivals["cre_nb"]["gamma"],
-                    "calibrated": s2_rivals["cre_pois"]["gamma"],
-                    "hedge": s2_rivals["re_gamma"]["gamma"],
-                    "cutoff": s2_rivals["linear_ab"]["gamma"],
+                    "direct": float(c9_d),
+                    "rigorous": float(c9_r),
+                    "generous": float(c9_gen),
+                    "hedge": float(c9_hdg),
+                    "cutoff": float(c9_cut),
+                    "cutoff:q50_top5_q50": float(s2["rivals"]["cut_rivals"]["top5"][0]),
+                    "cutoff:q90_top3_q70": float(s2["rivals"]["cut_rivals"]["top3"][0]),
+                    "generous:rigid_cc": float(c9_r),
                 },
             },
             {
-                "id": "F2_m5q",
+                "id": "F2b_bss9_skill",
                 "step": "Step2",
                 "weight": 1.0,
-                "golden": s2_gold["m5q"],
-                "family": [v["m5q"] for v in s2_list],
-                "lattice": lat_fig(2, s2_gold["m5q"], s2_rivals["fe_pois"]["m5q"]),
+                "golden": float(bss_g),
+                "family": [float(x) for x in fam_bss],
+                "lattice": fl(2, bss_g, bss_h),
                 "routes": {
-                    "rigorous": s2_rivals["fe_pois"]["m5q"],
-                    "direct": s2_rivals["pooled_nb"]["m5q"],
-                    "generous": s2_rivals["cre_nb"]["m5q"],
-                    "calibrated": s2_rivals["cre_pois"]["m5q"],
-                    "hedge": s2_rivals["re_gamma"]["m5q"],
-                    "cutoff": s2_rivals["linear_ab"]["m5q"],
+                    "direct": float(bss_d),
+                    "rigorous": float(bss_r),
+                    "generous": float(bss_gen),
+                    "hedge": float(bss_hdg),
+                    "cutoff": float(bss_cut),
+                    "cutoff:q50_top5_q50": float(s2["rivals"]["cut_rivals"]["top5"][1]),
+                    "cutoff:q90_top3_q70": float(s2["rivals"]["cut_rivals"]["top3"][1]),
+                    "generous:rigid_cc": float(bss_r),
                 },
             },
             {
-                "id": "F3_e_within",
+                "id": "F3a_expected_breaches",
                 "step": "Step3",
                 "weight": 1.0,
-                "golden": s3_gold["e_within"],
-                "family": [v["e_within"] for v in s3_list],
-                "lattice": lat_fig(3, s3_gold["e_within"], s3_rivals["louvain"]["e_within"]),
+                "golden": float(br_g),
+                "family": [float(x) for x in fam_br],
+                "lattice": fl(3, br_g, br_h),
                 "routes": {
-                    "rigorous": s3_rivals["louvain"]["e_within"],
-                    "direct": s3_rivals["config"]["e_within"],
-                    "generous": s3_rivals["pure_bipartite_over"]["e_within"],
-                    "calibrated": s3_rivals["gbdt_local"]["e_within"],
-                    "hedge": s3_rivals["assort_lap"]["e_within"],
-                    "cutoff": s3_rivals["unreg_both"]["e_within"],
+                    "direct": float(br_d),
+                    "rigorous": float(br_r),
+                    "generous": float(br_gen),
+                    "hedge": float(br_hdg),
+                    "cutoff": float(br_cut),
+                    "cutoff:q50_top5_q50": float(s3["rivals"]["cut_rivals"]["cov_q50"][0]),
+                    "cutoff:q90_top3_q70": float(s3["rivals"]["cut_rivals"]["cov_q70"][0]),
+                    "generous:rigid_cc": float(br_r),
                 },
             },
             {
-                "id": "F3_e_between",
+                "id": "F3b_expected_excess",
                 "step": "Step3",
                 "weight": 1.0,
-                "golden": s3_gold["e_between"],
-                "family": [v["e_between"] for v in s3_list],
-                "lattice": lat_fig(3, s3_gold["e_between"], s3_rivals["louvain"]["e_between"]),
+                "golden": float(ex_g),
+                "family": [float(x) for x in fam_ex],
+                "lattice": fl(3, ex_g, ex_h),
                 "routes": {
-                    "rigorous": s3_rivals["louvain"]["e_between"],
-                    "direct": s3_rivals["config"]["e_between"],
-                    "generous": s3_rivals["pure_bipartite_over"]["e_between"],
-                    "calibrated": s3_rivals["gbdt_local"]["e_between"],
-                    "hedge": s3_rivals["assort_lap"]["e_between"],
-                    "cutoff": s3_rivals["unreg_both"]["e_between"],
+                    "direct": float(ex_d),
+                    "rigorous": float(ex_r),
+                    "generous": float(ex_gen),
+                    "hedge": float(ex_hdg),
+                    "cutoff": float(ex_cut),
+                    "cutoff:q50_top5_q50": float(s3["rivals"]["cut_rivals"]["cov_q50"][1]),
+                    "cutoff:q90_top3_q70": float(s3["rivals"]["cut_rivals"]["cov_q70"][1]),
+                    "generous:rigid_cc": float(ex_r),
                 },
             },
         ],
     }
-
-    print("=== ARCHITECTURE 17 CORE DIAGNOSTICS ===")
-    print(f"Step 1: true R^2={truth1['r2_true']:.3f}, sig={truth1['sigma_irred_true']:.2f} | gold R^2={s1_gold['r2_pop']:.4f}, sig={s1_gold['sigma_irred']:.3f} (dLL vs raw={s1_gold['ll']-s1_rivals['raw_reml']['ll']:+.1f})")
-    print("  S1 rivals:", {k: (round(v["r2_pop"], 4), round(v["sigma_irred"], 2)) for k, v in s1_rivals.items()})
-    print("  S1 family R^2 range:", round(min(v["r2_pop"] for v in s1_list), 4), "to", round(max(v["r2_pop"] for v in s1_list), 4))
-    print(f"Step 2: true gamma={truth2['gamma_true']:.3f}, M_5q={truth2['m5q_true']:.2f} | gold gamma={s2_gold['gamma']:.4f}, M_5q={s2_gold['m5q']:.2f}, J={s2_gold['hansen_j']:.2f}/{s2_gold['hansen_df']}")
-    print("  S2 rivals:", {k: (round(v["gamma"], 4), round(v["m5q"], 2)) for k, v in s2_rivals.items()})
-    print("  S2 family M_5q range:", round(min(v["m5q"] for v in s2_list), 2), "to", round(max(v["m5q"] for v in s2_list), 2))
-    print(f"Step 3: true within={truth3['e_within_true']:.1f}, between={truth3['e_between_true']:.1f}, ratio={truth3['ratio_true']:.2f} | gold within={s3_gold['e_within']:.1f}, between={s3_gold['e_between']:.1f}, ratio={s3_gold['ratio']:.2f}")
-    print("  S3 rivals:", {k: (round(v["e_within"], 1), round(v["e_between"], 1), round(v["ratio"], 2)) for k, v in s3_rivals.items()})
-    print("  S3 family ratio range:", round(min(v["ratio"] for v in s3_list), 2), "to", round(max(v["ratio"] for v in s3_list), 2))
 
     sys.exit(corelib.run(spec))
 

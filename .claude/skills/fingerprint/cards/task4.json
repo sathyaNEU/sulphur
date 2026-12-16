@@ -1,30 +1,31 @@
 {
   "task": "task4",
   "project": "sulfur",
-  "architecture": 17,
+  "architecture": 18,
   "drawn": "2026-12-16",
-  "slot_note": "Re-rooted on 2026-12-16 into General Statistics & Data Science (scaling-laws / forecasting) after Architecture 16 scored 100/100 on Response 1 (R239-R241). Three brand-new, zero-overlap, 2-hour-frontier-resistant mathematical-statistics pillars combined into a discrete 2027 platform deployment blueprint selection (constrained_allocation_or_schedule / pick_one_of_few_options): (1) unlabeled-covariance-whitened high-dimensional signal-floor recovery in p > n anisotropic linear regression (EigenPrism / Whitened REML vs CV-Ridge, Lasso, PCR, and raw-X GCTA/REML); (2) overdispersed multiplicative dynamic count feedback panel (T=4, Chamberlain/Wooldridge quasi-differenced GMM vs Pooled NB, Conditional FE Poisson, RE NB, Linear AB, and CRE-NB); (3) sparse heavy-tailed mixed assortative/disassortative DC-SBM (Bethe-Hessian H(+/-r) + DC-SBM EM vs Louvain, unregularized A/L_norm, Config, and local-heuristic GBDT).",
+  "slot_note": "Re-rooted on 2026-12-16 into General Statistics & Data Science (bayesian-modeling-posterior-inference / forecasting) after Architecture 17 scored 81.25/100 on Response 1 (R242-R244). Three brand-new, zero-overlap statistical pillars with zero textbook equations or method caveats in the governing policy: (1) joint amplitude-phase warped-FPCA EM registration on 1,600 noisy non-rigidly warped two-stage compute profiles (vs cross-sectional mean, GCV spline max, FPCA-MP max, rigid cross-correlation shift, and 1-template elastic warping EM); (2) partial-information probit covariance reconstruction across 33,600 rotating 3-model shadow evaluations of 9 calibrated anomaly models with 6 redundant core + 3 orthogonal specialists (vs linear probability pool, average log-odds, equal/accuracy-weighted probit, 3-model mean, and independent Naive Bayes); (3) hierarchical Gauss-Hermite marginal-likelihood Learning from Label Proportions (LLP) with latent batch shocks across 600 privacy-aggregated historical batches with identical marginal feature SDs and varying within-batch cross-feature correlations predicting 200 co-moving 2027 stress batches (vs Batch-Mean GLMM, 14-feature Mean+SD+Cov Batch GLMM, Batch-Mean GLM, Plain LLP tau=0, and Joined-Row Logit).",
   "domain": "general-statistics-data-science",
   "client_domain": "general-statistics-data-science",
-  "subdomain": "scaling-laws",
-  "niche": "statistical scaling-viability, dynamic workload feedback, and partner-network topology blueprint selection for Rheinbogen Analytics AG's KRONOS-7 telemetry platform (Basel, CHF): selecting one of eight ratified 2027 deployment blueprints from p > n unlabeled-whitened population R^2_pop, T=4 multiplicative count feedback compounding M_5q, and sparse disassortative-plus-assortative Tranche-1/Tranche-2 partner interaction forecasts",
+  "subdomain": "bayesian-modeling-posterior-inference",
+  "client_subdomain": "bayesian-modeling-posterior-inference",
+  "niche": "statistical compute-posture and SLA-reserve mandate forecasting for Yarra Predictive Systems Pty Ltd's 2027 MERIDIAN-9 automated settlement screening rollout (Melbourne, AUD) under SAP-2027: deciding the 2027 compute posture from synchronized pipeline peak factor kappa_sync and the annual SLA reserve tier from non-additive exposure (1 - C_9) * E[N_breach] * AUD 0.25M across joint amplitude-phase functional registration, partial-information 9-model probit ensemble covariance, and hierarchical label-proportion batch breach forecasting",
   "objective": "forecasting",
-  "shape": "13",
-  "decision_type": "pick_one_of_n",
-  "answer_unit": "named_option",
-  "answer": "Authorize Deployment Blueprint BP-1 (Atlas-Spine, CHF 8.4M) for the January 2027 KRONOS-7 rollout (DATA_SCALE AUTHORIZED via R^2_pop >= 0.55; Elastic-Cluster via M_5q in [30.0, 55.0); Cross-Tranche Spine via E_between / E_within >= 2.50)",
+  "shape": "14",
+  "decision_type": "go_hold_or_stop",
+  "answer_unit": "currency",
+  "answer": "Authorize the 2027 MERIDIAN-9 rollout on the Burst-Elastic compute posture with the Tier-2 Elevated SLA Reserve (AUD 7.5M), rejecting Standard and Dedicated-Peak compute as well as Tier-1 Reserve (AUD 5.0M) and Tier-3 Containment/Hold (kappa_sync = 2.65 in [2.00, 2.95); Annual SLA Exposure = AUD 6.40M in [5.40, 7.75))",
   "answer_source": "submission.md (Final Recommendation) and generator/figures.json",
   "gap": [
-    "time",
-    "objective"
+    "objective",
+    "population"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
+    "G2",
     "G17",
-    "G16",
-    "G13"
+    "G14"
   ],
   "gate_g": "forecasting",
   "calibration_form": "none",
@@ -32,61 +33,61 @@
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "capacity_report",
+  "context_artifact": "planning_thread",
   "stump_class": "analytical",
-  "analyst_test": "A rigorous 2-hour frontier statistician running CV-Ridge/Lasso, semi-supervised PCR, and raw-X GCTA/REML (getting R^2_pop < 0.35 -> defer data scale), Conditional FE Poisson or CRE-Poisson or Pooled NB on the T=4 overdispersed count panel (getting Base-Cluster or Surge-Cluster), and Louvain modularity, unregularized spectral clustering, Configuration model, or GBDT link prediction on the sparse core network (getting Intra-Tranche Local Shards) selects Blueprint BP-6 (CHF 4.6M) or BP-7 (CHF 7.8M) instead of BP-1 (CHF 8.4M) and scores 10/100.",
-  "domain_test": "Every deciding step turns on an exact mathematical-statistics estimation theorem: unlabeled-covariance-whitened EigenPrism/REML signal-floor recovery in p > n anisotropic regression, Chamberlain/Wooldridge multiplicative quasi-differenced sequential-moment GMM in a short T=4 overdispersed count feedback panel, and Bethe-Hessian H(+/-r) spectral redemption plus DC-SBM EM on a sparse heavy-tailed mixed assortative/disassortative graph; swapping statistical nouns breaks every estimator and blueprint decision.",
-  "layer2_family": "field_method",
-  "layer2_pattern": "own:whitened-eigenprism-plus-wooldridge-count-gmm-plus-bethe-hessian-dcsbm",
+  "analyst_test": "A rigorous frontier statistician averaging warped compute traces or taking GCV-spline / FPCA-MP / rigid-shift / 1-template warped maxima (getting Standard <2.00 or Dedicated-Peak >=2.95 instead of Burst-Elastic), pooling rotating 3-model shadow scores via linear probability pool, accuracy-weighted probit, or Naive Bayes (missing C_9 = 0.585), and fitting Batch-Mean GLMM, 14-feature Mean+SD+Cov Batch GLMM, or Plain LLP (tau=0) on the privacy-aggregated batches (getting 121, 119, or 41 breaches instead of 61.6) selects the wrong compute posture and triggers Tier-3 Containment/Hold or Tier-1 Reserve instead of Burst-Elastic + Tier-2 Elevated Reserve (AUD 7.5M), earning 10/100.",
+  "domain_test": "Every deciding step turns on a deep mathematical-statistics latent-variable theorem: joint amplitude-phase warped-FPCA EM registration separating non-rigid timing jitter from antithetic two-stage amplitude specialization; partial-information probit covariance reconstruction recovering the full 9x9 precision matrix from rotating 3-model shadow triples to quantify 9-model information gain V_9 = v^T Sigma^{-1} v; and hierarchical Gauss-Hermite marginal-likelihood LLP separating within-batch feature-correlation Jensen averaging from latent batch shocks. Swapping statistical nouns breaks every estimator and the mandate decision.",
+  "layer2_family": "estimation_fit",
+  "layer2_pattern": "own:warped-fpca-em-plus-partial-probit-cov-plus-hierarchical-llp",
   "layer1": [
-    "wide 460x440 labeled benchmark CSV with superseded revision stamps and unverified holdout rows paired with a 12,000-row unlabeled production feature stream CSV",
-    "45,000-row longitudinal account-quarter activity panel CSV with non-production sandbox-free staging accounts and duplicate late-posted quarterly extracts resolved by latest posting timestamp",
-    "sparse 3,200-node core interaction edge archive in TSV and 300-node 2027 Tranche-1/Tranche-2 onboarding probe log in SQLite requiring canonical node-ID normalization and active-link filtering",
-    "multi-tab Excel 2027 blueprint capital register holding an archived draft schedule beside the ratified November 2026 PEP-2027 blueprint eligibility table"
+    "98,000-row pipeline execution profile CSV containing aborted mid-cycle runs and superseded run revisions resolved by latest run_revision with status COMPLETED",
+    "35,000-row rotating 3-model shadow evaluation CSV undergoing a Q1-to-Q2 probability-scale cutover (percentage 0-100 in Q1 vs native 0-1 in Q2-Q4) documented in release notes",
+    "37,000-row individual transaction feature CSV paired with a SQLite batch settlement audit database holding superseded preliminary audit counts resolved by latest audit_version",
+    "multi-sheet Excel 2027 deployment track register holding an archived August 2026 provisional schedule beside the ratified November 2026 SAP-2027 track boundaries"
   ],
-  "stakeholder_role": "capacity allocation committee chair and director of quantitative infrastructure authorizing the 2027 KRONOS-7 deployment blueprint and capital budget",
-  "role_family": "capacity_planner",
+  "stakeholder_role": "chief risk and statistical assurance officer presenting the 2027 MERIDIAN-9 compute posture and SLA reserve authorization to the board of directors",
+  "role_family": "compliance_or_audit",
   "scoring_unit": "other",
   "spine": {
-    "file": "account_activity_panel_2026.csv",
-    "rows": 45000,
-    "entity": "one institutional partner account-quarter activity record",
+    "file": "pipeline_cycle_profiles_2026.csv",
+    "rows": 96000,
+    "entity": "one pipeline run timestamp compute-load measurement",
     "grain": "unit_period",
     "source": "synthetic"
   },
-  "forum": "executive_team",
-  "forcing_event": "budget_or_appropriation",
-  "org_family": "software_or_platform",
+  "forum": "auditor",
+  "forcing_event": "launch_or_rollout",
+  "org_family": "professional_services",
   "world": {
-    "geography": "Switzerland (Basel)",
-    "currency": "CHF",
-    "org_type": "an independent Swiss analytics platform operator running the KRONOS-7 institutional telemetry and inference engine",
+    "geography": "Australia (Melbourne, Victoria)",
+    "currency": "AUD",
+    "org_type": "an independent Melbourne quantitative assurance and settlement-analytics company operating the MERIDIAN-9 screening engine",
     "invented_names": [
-      "Rheinbogen Analytics AG",
-      "KRONOS-7 Telemetry Platform",
-      "Platform Expansion Policy PEP-2027"
+      "Yarra Predictive Systems Pty Ltd",
+      "MERIDIAN-9 Settlement Screening Platform",
+      "Statistical Assurance Policy SAP-2027"
     ],
     "people": [
-      "Priscilla Stadelmann",
-      "Silvia Ritter",
-      "Tessa Zollinger",
-      "Alexa Widmer",
-      "Harry Stauffer",
-      "Pius Bader"
+      "Cynthia Roth",
+      "Patrick Tate",
+      "Joshua Nguyen",
+      "Teresa Foster",
+      "Edgar Clark",
+      "Peggy Martin"
     ]
   },
   "deliverables": [
-    "rheinbogen_2027_blueprint_decision.pptx",
-    "rheinbogen_2027_statistical_audit.xlsx"
+    "yarra_2027_meridian9_forecast.xlsx",
+    "yarra_2027_meridian9_mandate.json"
   ],
   "opening_move": "question-first",
-  "question_form": "other",
-  "driver": "A 2027 infrastructure blueprint authorization combines three independent statistical feasibility and sizing gates into a discrete choice among eight mutually exclusive capital plans; each gate defeats rigorous standard workflows via a distinct non-reflexive mathematical-statistics theorem: in p > n anisotropic linear regression where true coefficients anti-align with top feature PCs, CV-Ridge/Lasso, semi-supervised PCR, and raw-X isotropic REML collapse downward while unlabeled-covariance whitening restores rotational invariance for EigenPrism and whitened REML; in a T=4 overdispersed multiplicative dynamic count panel with bimodal unobserved unit heterogeneity, pooled NB overstates while conditional FE Poisson, CRE-Poisson, and linear Arellano-Bond collapse downward and parametric CRE-NB biases upward, leaving only Chamberlain/Wooldridge multiplicative quasi-differenced GMM unbiased; and in a sparse heavy-tailed mixed assortative/disassortative partner network, Louvain merges disassortative roles, unregularized adjacency and Laplacian eigenvectors localize on hubs and dangling trees, and local-heuristic GBDT inverts the sign of within-tranche vs cross-tranche link forecasts, leaving Bethe-Hessian H(+/-r) and DC-SBM EM to recover the true cross-tranche dominance.",
-  "driver_concrete": "Rheinbogen Analytics AG selects one of eight CHF 4.6M-10.6M KRONOS-7 2027 deployment blueprints under PEP-2027: unlabeled-whitened REML/EigenPrism recovers R^2_pop = 0.786 and sigma_irred = 6.05 (>= 0.55 -> DATA_SCALE AUTHORIZED) where CV-Ridge (0.30), whitened CV-Ridge (0.42), Lasso (0.00), PCR (0.00), and raw-X REML (0.00) collapse below 0.55; Wooldridge 2-step multiplicative GMM on the T=4 count panel recovers gamma = 0.599 and M_5q = 41.05 (Elastic-Cluster in [30.0, 55.0)) where Conditional FE (17.68), RE Gamma (18.12), CRE-Pois (18.50), and Linear AB (20.15) drop below 30.0 (Base-Cluster) while CRE-NB (64.08) and Pooled NB (358.26) exceed 55.0 (Surge-Cluster); Bethe-Hessian H(+/-r) + DC-SBM EM on the 3,200-node graph forecasts E_within = 63.0, E_between = 273.1, ratio = 4.34 (Cross-Tranche Spine in [2.50, 8.50)) where Louvain (1.01), Config (1.01), Assortative/Both-Ends Laplacian (1.00/1.01), Adjacency (1.01), and GBDT (1.05) drop below 2.50 (Intra-Tranche Shards); together authorizing BP-1 (Atlas-Spine, CHF 8.4M).",
-  "stump": "Rigorous standard workflows (raw-X GCTA/REML or CV-Ridge + Conditional FE Poisson or Pooled NB / CRE-NB + Louvain modularity or GBDT local-heuristic link prediction) miss all three independent PEP-2027 technical gates and authorize Blueprint BP-6 (Lean-Base-Shard, CHF 4.6M) or BP-7 (Lean-Surge-Shard, CHF 7.8M) instead of BP-1 (Atlas-Spine, CHF 8.4M), earning 10/100.",
-  "deep_chain": "(1) conform the p > n labeled benchmark and 12,000-row unlabeled feature stream, estimate Wishart-adjusted Sigma_hat^{-1/2}, and recover R^2_pop and sigma_irred via whitened REML and EigenPrism; (2) conform the T=4 overdispersed dynamic count panel and estimate feedback elasticity gamma and 5-quarter multiplier M_5q via Chamberlain/Wooldridge 2-step multiplicative quasi-differenced GMM; (3) conform the sparse core interaction graph and 300-node Tranche-1/Tranche-2 probe archive, extract Bethe-Hessian H(+/-r) informative eigenvectors, and refine via Poisson DC-SBM EM to forecast E_within and E_between; (4) map the three independent technical gates to the ratified PEP-2027 deployment blueprint.",
-  "judgment": "unlabeled-covariance-whitened high-dimensional signal-floor recovery; Chamberlain/Wooldridge multiplicative quasi-differenced dynamic count panel GMM; Bethe-Hessian spectral redemption and DC-SBM EM on sparse mixed assortative/disassortative graphs",
-  "one_fact_test": "Naming any single statistical phenomenon leaves the other two hard steps and the blueprint authorization wrong; even on the named step, a one-step shortcut (whitened CV-Ridge on Step 1, Linear AB on log(Y+1) on Step 2, or unregularized both-ends Laplacian on Step 3) earns 0% of its step and flips its gate.",
+  "question_form": "whether",
+  "driver": "A 2027 platform rollout mandate evaluates two non-additive operating axes (synchronized compute peak ratio and unmitigated annual SLA loss exposure = miss rate times expected breach count times unit penalty) from three independent statistical latent-variable estimation problems; each pillar defeats standard diagnostics on both sides via a distinct theorem: non-rigid boundary-preserving time warping across two antithetically specialized execution stages makes cross-sectional averaging smear the peak downward while per-curve GCV-spline maxima, FPCA-MP maxima, rigid shift alignment, and single-template elastic warping EM stack both stages upward; rotating 3-model shadow evaluations of 9 individually calibrated anomaly scorers (a 6-model redundant core plus 3 orthogonal specialists) make linear pooling, log-odds averaging, and equal/accuracy-weighted probit under-extremize while independent Naive Bayes double-counts shared information; and privacy-aggregated historical settlement batches with identical marginal feature SDs, varying within-batch cross-feature correlations across convex and concave regimes, and latent batch shocks make batch-mean GLMM and even 14-feature mean+SD+covariance GLMM severely overstate while plain LLP without batch shocks and joined-row logit severely understate expected breaches under 2027 simultaneous-stress correlation.",
+  "driver_concrete": "Yarra Predictive Systems Pty Ltd evaluates the 2027 MERIDIAN-9 rollout mandate under SAP-2027: joint amplitude-phase warped-FPCA EM recovers synchronized peak P_sync = 213.5 CU and kappa_sync = 2.647 (Burst-Elastic in [2.00, 2.95)) where cross-sectional mean gives 1.174 (Standard) and GCV-spline max (3.372), rigid shift (3.560), 1-template elastic EM (3.718), and FPCA-MP max (3.752) exceed 2.95 (Dedicated-Peak); partial-information probit covariance reconstruction across rotating 3-model triples recovers 9-model top-decile capture C_9 = 0.5845 and BSS_9 = 0.3835 where linear pooling (0.3056), average log-odds (0.2735), accuracy-weighted probit (0.4527), and equal-weighted probit (0.4852) understate while independent Naive Bayes (0.6935) overstates; hierarchical Gauss-Hermite LLP on 600 privacy-aggregated historical batches forecasts E[N_breach] = 61.62 and expected excess = 262.7 on 200 scheduled 2027 stress batches where Batch-Mean GLMM (121.26), 14-feature GLMM (118.65), and Batch-Mean GLM (117.83) double-overstate while Plain LLP tau=0 (41.30) and Joined-Row Logit (1.50) collapse; together yielding Annual SLA Exposure = AUD 6.40M in [5.40, 7.75) and authorizing Burst-Elastic compute with Tier-2 Elevated SLA Reserve (AUD 7.5M).",
+  "stump": "Rigorous standard workflows (GCV-spline max or cross-sectional mean + linear probability pool or accuracy-weighted probit + Batch-Mean GLMM or 14-feature Mean+SD+Cov Batch GLMM) miss all three independent SAP-2027 estimates and authorize the wrong compute posture and Tier-3 Containment/Hold (AUD 16.2M-21.1M exposure) instead of Burst-Elastic + Tier-2 Elevated SLA Reserve (AUD 7.5M), earning 10/100.",
+  "deep_chain": "(1) conform the 1,600 completed 60-step pipeline compute profiles and recover the synchronized peak P_sync and kappa_sync via joint amplitude-phase warped-FPCA EM registration; (2) conform the 33,600 rotating 3-model shadow evaluations (normalizing Q1 percentage scores), reconstruct the 9x9 latent probit covariance Sigma and signal vector v, and compute 9-model capture C_9 and BSS_9; (3) conform the 600 privacy-aggregated historical batches and 200 scheduled 2027 stress batches, fit hierarchical Gauss-Hermite marginal-likelihood LLP with latent batch dispersion tau, and forecast expected SLA breaches and excess failures; (4) evaluate Compute_Peak_Factor and Annual_SLA_Exposure_M against ratified SAP-2027 boundaries to authorize the 2027 rollout posture and reserve tier.",
+  "judgment": "joint amplitude-phase warped-FPCA EM functional registration; partial-information 9-model probit covariance reconstruction from rotating 3-model triples; hierarchical Gauss-Hermite marginal-likelihood Learning from Label Proportions with latent batch dispersion",
+  "one_fact_test": "Naming any single statistical phenomenon leaves the other two hard steps and the rollout mandate wrong; even on the named step, a one-step shortcut (1-template elastic warping EM on Step 1, equal-weight probit pooling on Step 2, or plain tau=0 LLP on Step 3) earns 0% of its step and flips its operating axis.",
   "strategy_label": "own",
   "mechanism_source": "design_note",
   "lineage": [
@@ -261,9 +262,9 @@
     {
       "architecture": "v7",
       "driver": "A fitted physical model is carried to new units that sit outside its range on one covariate, whose value for the new units is itself an estimate: a planned figure corrected by a weather-dependent ratio the old units show; beside it, a slope under source-specific measurement error, a nonlinear response chosen out of sample and a degradation separated from a reversible seasonal effect.",
-      "driver_concrete": "Each Värnamo duty's battery energy on the January design day is forecast from the Jönköping pilot's telematics, whose payloads are the shippers' declared weights: the furniture and packaging shippers' clerks estimate them (scattered around the weighed load), the dairy declares a standard load the weighed one scatters around, and the timber merchant prints its own weighbridge figure, so the pilot's fitted payload slope is about 0.8 kWh per tonne per 100 km where the loads' true effect is about 2.1, and only each shipper's declarations calibrated on the Värnamo weighbridge's weighed loads give the slope that the heavy steel and aggregates duties and the light insulation duty turn on.",
+      "driver_concrete": "Each V\u00e4rnamo duty's battery energy on the January design day is forecast from the J\u00f6nk\u00f6ping pilot's telematics, whose payloads are the shippers' declared weights: the furniture and packaging shippers' clerks estimate them (scattered around the weighed load), the dairy declares a standard load the weighed one scatters around, and the timber merchant prints its own weighbridge figure, so the pilot's fitted payload slope is about 0.8 kWh per tonne per 100 km where the loads' true effect is about 2.1, and only each shipper's declarations calibrated on the V\u00e4rnamo weighbridge's weighed loads give the slope that the heavy steel and aggregates duties and the light insulation duty turn on.",
       "stump": "The careful pass that makes the platform run's three corrections (2.1 kWh per tonne per 100 km, a curved cold form, 3.8 per cent loss) forecasts in proportion to distance at the pilot's speeds and orders 9 (V03, V11, V30 in), every energy 9 to 21 kWh low; adding speed at the routing tool's figure orders 3 and at the year's actual-to-planned ratio 5; only the ratio read at -5 C (0.82) lands the six.",
-      "answer": "Order 6 battery-electric tractors for Värnamo duties V02, V05, V09, V14, V16 and V18; V03, V07, V11, V21, V24, V27, V30 and V33 stay on diesel",
+      "answer": "Order 6 battery-electric tractors for V\u00e4rnamo duties V02, V05, V09, V14, V16 and V18; V03, V07, V11, V21, V24, V27, V30 and V33 stay on diesel",
       "chain_signature": [
         "missingness-measurement",
         "modeling",
@@ -306,7 +307,7 @@
     {
       "architecture": "v8",
       "driver": "A fitted physical model is carried to new units through covariates the old units' own records reveal only by joins to other registers: each new unit's speed (a planned figure corrected by a weather-dependent ratio), its whole moving mass on every leg (an equipment register's tare, read by item), the share of its route the load actually rides (each consignment taken off at its stop), and a time-based auxiliary draw present only on items whose equipment code says they take power from the unit; beside them a slope under source-specific measurement error and a degradation separated from a reversible seasonal effect.",
-      "driver_concrete": "Each Värnamo duty's January design-day energy is forecast from the Jönköping pilot: the declared payloads calibrated on the weighbridge, the combination's tare carried on every leg from the trailer register (double decks 22.5 to 22.7 t with the 2027 tractor against the pilot's 20.3), each note taken off at its stop (V03 and V11's loads ride 0.60 and 0.57 of their loaded km), the SR-60e ePTO fridge units drawing 4.4 kW for the whole duty (V24, V30) while the diesel and axle-generator units draw nothing (V33), and each duty's speed at the pilot's -5 C actual-to-planned ratio (0.77, against 0.89 over the year).",
+      "driver_concrete": "Each V\u00e4rnamo duty's January design-day energy is forecast from the J\u00f6nk\u00f6ping pilot: the declared payloads calibrated on the weighbridge, the combination's tare carried on every leg from the trailer register (double decks 22.5 to 22.7 t with the 2027 tractor against the pilot's 20.3), each note taken off at its stop (V03 and V11's loads ride 0.60 and 0.57 of their loaded km), the SR-60e ePTO fridge units drawing 4.4 kW for the whole duty (V24, V30) while the diesel and axle-generator units draw nothing (V33), and each duty's speed at the pilot's -5 C actual-to-planned ratio (0.77, against 0.89 over the year).",
       "stump": "The careful pass the architecture 7 runs made (calibrated payloads, the curved cold form, the loss net of the cold, squared speed at the year's ratio, energy per km and per departing tonne) orders 5, pricing V03 and V11 near 500 kWh on a payload term of 2.9; with the trailer left out it orders 9 (V02, V14 in), with every load to the last drop 5 (V03, V11 out), without the fridge term 9 (V24, V30 in), with every reefer drawing 7 (V30 in, V33 out), at the routing tool's speed 0, at the year's ratio 4; only all of them lands the seven.",
       "answer": "Order 7 battery-electric tractors, for V03, V05, V09, V11, V16, V18 and V33; V02, V07, V14, V21, V24, V27 and V30 stay on diesel",
       "chain_signature": [
@@ -360,7 +361,7 @@
     {
       "architecture": "v9",
       "driver": "A fitted model is carried to new units through three estimates the old units' records support only after diagnostics: a slope on a covariate known through third-party reports whose error model transfers between two populations but whose calibration line does not, because the populations' true levels differ; a permanent decline whose early part a straight line misses and a checks-at-a-year-apart reading confirms wrongly; and a speed set by a planned figure corrected at the design condition rather than on average.",
-      "driver_concrete": "Each Värnamo duty's January design-day energy is forecast from the Jönköping pilot: the pilot's regional duties carry 75 to 89 per cent of the loads the same shippers declare at Värnamo, so each pilot duty's loads come from its own declarations with the shipper's declaration error read on the Värnamo weighbridge (payload term 1.9; the terminal's line gives 1.5, and Gränna Dryckes' scale days confirm the duties' own loads); the batteries lose 4.6 per cent in the first year, most of it in the first four months (a straight line gives 3.1, the same months a year apart 2.8); each duty runs at 0.76 of the routing tool's speed at -5 C (0.89 over the year).",
+      "driver_concrete": "Each V\u00e4rnamo duty's January design-day energy is forecast from the J\u00f6nk\u00f6ping pilot: the pilot's regional duties carry 75 to 89 per cent of the loads the same shippers declare at V\u00e4rnamo, so each pilot duty's loads come from its own declarations with the shipper's declaration error read on the V\u00e4rnamo weighbridge (payload term 1.9; the terminal's line gives 1.5, and Gr\u00e4nna Dryckes' scale days confirm the duties' own loads); the batteries lose 4.6 per cent in the first year, most of it in the first four months (a straight line gives 3.1, the same months a year apart 2.8); each duty runs at 0.76 of the routing tool's speed at -5 C (0.89 over the year).",
       "stump": "The careful pass (the union of the recorded runs) orders 5, pricing V02, V14 and V18 at 450 kWh against its own 445 kWh limit; at the design-day speed it orders 10 (V07, V21 in on a payload term of 1.5); each of the three estimates put right alone still orders wrongly (2, 3 or 10 duties); only all three land the eight.",
       "answer": "Order 8 battery-electric tractors, for V02, V03, V05, V09, V11, V14, V16 and V18; V07, V21, V24, V27, V30 and V33 stay on diesel",
       "chain_signature": [
@@ -543,11 +544,11 @@
         "currency": "EUR",
         "org_type": "a third-party logistics provider running an e-commerce fulfilment centre for one online retailer, which is moving the brand it acquired into the same centre",
         "invented_names": [
-          "Telkkä Logistics Oy",
+          "Telkk\u00e4 Logistics Oy",
           "Saarnela fulfilment centre",
           "Kotikaari Oy",
           "Huippu Sport",
-          "Työpiste Henkilöstö Oy"
+          "Ty\u00f6piste Henkil\u00f6st\u00f6 Oy"
         ],
         "people": [
           "Helena Korhonen",
@@ -1025,6 +1026,64 @@
         ]
       },
       "fate": "spent 2026-12-15 on platform Response 1 (100/100 REDESIGN, 1h 48m, 217 resources, task4/runs/arch16/run1.md): cracked Step 1 isotropic logistic AMP via Polya-Gamma Gibbs (R239), Step 2 stationary 2-comp Poisson mixture EM (R240), and Step 3 Ledford-Tawn Hill after reading scaling equation in MRS-2027 (R241). Re-rooted to Architecture 17."
+    },
+    {
+      "architecture": "v17",
+      "domain": "general-statistics-data-science",
+      "subdomain": "scaling-laws",
+      "objective": "forecasting",
+      "shape": "13",
+      "decision_type": "pick_one_of_n",
+      "gap": [
+        "time",
+        "objective"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "generators": [
+        "G17",
+        "G16",
+        "G13"
+      ],
+      "gate_g": "forecasting",
+      "driver": "A 2027 infrastructure blueprint authorization combines three independent statistical feasibility and sizing gates into a discrete choice among eight mutually exclusive capital plans; each gate defeats rigorous standard workflows via a distinct non-reflexive mathematical-statistics theorem: in p > n anisotropic linear regression where true coefficients anti-align with top feature PCs, CV-Ridge/Lasso, semi-supervised PCR, and raw-X isotropic REML collapse downward while unlabeled-covariance whitening restores rotational invariance for EigenPrism and whitened REML; in a T=4 overdispersed multiplicative dynamic count panel with bimodal unobserved unit heterogeneity, pooled NB overstates while conditional FE Poisson, CRE-Poisson, and linear Arellano-Bond collapse downward and parametric CRE-NB biases upward, leaving only Chamberlain/Wooldridge multiplicative quasi-differenced GMM unbiased; and in a sparse heavy-tailed mixed assortative/disassortative partner network, Louvain merges disassortative roles, unregularized adjacency and Laplacian eigenvectors localize on hubs and dangling trees, and local-heuristic GBDT inverts the sign of within-tranche vs cross-tranche link forecasts, leaving Bethe-Hessian H(+/-r) and DC-SBM EM to recover the true cross-tranche dominance.",
+      "skeleton": {
+        "combination_structure": "constrained_allocation_or_schedule",
+        "decision_form": "pick_one_of_few_options",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "unlabeled_whitened_highdim_signal_floor",
+          "multiplicative_dynamic_count_panel_gmm",
+          "sparse_disassortative_dcsbm_bethe_hessian"
+        ],
+        "mechanisms": [
+          "anisotropic_p_gt_n_anti_aligned_beta_unlabeled_whitening",
+          "overdispersed_t4_dynamic_count_predetermined_feedback_gmm",
+          "sparse_heavy_tailed_mixed_disassortative_dcsbm_bethe_hessian"
+        ],
+        "detection": [
+          "naive_depends_on_what_it_should_not",
+          "naive_ignores_what_it_should_depend_on",
+          "second_source_at_other_grain"
+        ],
+        "moves": [
+          "eigenprism_and_whitened_reml_signal_recovery",
+          "chamberlain_wooldridge_quasi_differenced_gmm",
+          "bethe_hessian_spectral_dcsbm_em",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "primary_record",
+          "second_grain_source",
+          "panel_or_survey_sample",
+          "schedule_or_plan",
+          "governing_standard",
+          "changeover_note",
+          "unused_distractor"
+        ]
+      },
+      "fate": "spent 2026-12-16 on platform Response 1 (81.25/100 REDESIGN, 57m, 217 resources, task4/runs/arch17/run1.md): landed exact BP-1 (Atlas-Spine, CHF 8.4M) call via Dicker Eq. 3 quadratic moment (R242), 27-moment Wooldridge quasi-difference GMM (R243), and Non-Backtracking + K=3 greedy DC-SBM + pooled linear inversion (R244, clearing 2.50 at 2.81). Re-rooted to Architecture 18."
     }
   ],
   "lineage_shells": [
@@ -1081,36 +1140,40 @@
       "question form": "what",
       "second-sentence opener": "estimate",
       "deliverable set": "json+xlsx"
+    },
+    {
+      "question form": "what",
+      "second-sentence opener": "present",
+      "deliverable set": "pptx+xlsx"
     }
   ],
-  "answer_shape": "scenarios-flip",
-  "weight": "allocation",
+  "answer_shape": "distribution-cut",
+  "weight": "measurement",
   "chain_signature": [
+    "data-discovery",
     "assembly-reconciliation",
+    "missingness-measurement",
     "modeling",
-    "validation",
     "forecasting",
-    "uncertainty",
     "synthesis"
   ],
   "depth_level": 5,
   "doctrine": "throughout",
-  "client_subdomain": "scaling-laws",
-  "results": "R1 conformed p>n feature archives, T=4 count panel, and core/probe graph; R2 whitened R^2_pop and sigma_irred; R3 Wooldridge GMM gamma and M_5q; R4 Bethe-Hessian DC-SBM E_within and E_between; R5 blueprint BP-1 (Atlas-Spine, CHF 8.4M).",
+  "results": "R1 conformed pipeline profiles, shadow triples, and aggregated batch records; R2 synchronized peak P_sync (213.5 CU) and kappa_sync (2.647); R3 unified 9-model capture C_9 (0.5845) and BSS_9 (0.3835); R4 2027 expected SLA breaches (61.62) and excess failures (262.7); R5 Burst-Elastic compute + Tier-2 Elevated SLA Reserve (AUD 7.5M).",
   "architecture_spent": false,
   "skeleton": {
-    "combination_structure": "constrained_allocation_or_schedule",
-    "decision_form": "pick_one_of_few_options",
+    "combination_structure": "single_figure_and_uncertainty_bound",
+    "decision_form": "go_hold_stop_on_figure",
     "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
     "lessons": [
-      "unlabeled_whitened_highdim_signal_floor",
-      "multiplicative_dynamic_count_panel_gmm",
-      "sparse_disassortative_dcsbm_bethe_hessian"
+      "joint_warped_fpca_amplitude_phase_registration",
+      "partial_information_probit_ensemble_scaling",
+      "hierarchical_llp_jensen_dispersion"
     ],
     "mechanisms": [
-      "anisotropic_p_gt_n_anti_aligned_beta_unlabeled_whitening",
-      "overdispersed_t4_dynamic_count_predetermined_feedback_gmm",
-      "sparse_heavy_tailed_mixed_disassortative_dcsbm_bethe_hessian"
+      "nonrigid_power_warp_antithetic_two_stage_compute_registration",
+      "rotating_triple_probit_covariance_redundant_core_orthogonal_specialists",
+      "privacy_aggregated_batch_llp_correlation_jensen_plus_latent_shock"
     ],
     "detection": [
       "naive_depends_on_what_it_should_not",
@@ -1118,9 +1181,9 @@
       "second_source_at_other_grain"
     ],
     "moves": [
-      "eigenprism_and_whitened_reml_signal_recovery",
-      "chamberlain_wooldridge_quasi_differenced_gmm",
-      "bethe_hessian_spectral_dcsbm_em",
+      "joint_warped_fpca_em_registration",
+      "partial_information_probit_covariance_inversion",
+      "hierarchical_gh_llp_mle",
       "variant_sweep_holds_call"
     ],
     "file_roles": [
@@ -1133,11 +1196,13 @@
       "unused_distractor"
     ]
   },
-  "differentiation": {},
+  "differentiation": {
+    "task9": "Completely distinct domain (General Statistics & Data Science vs credit direct lending) and three virgin latent-variable mathematical-statistics estimators (joint amplitude-phase warped-FPCA EM, partial-information 9-model probit covariance reconstruction, and hierarchical Gauss-Hermite LLP MLE) with zero shared mechanisms or structure."
+  },
   "shell": {
-    "question form": "what",
-    "second-sentence opener": "present",
+    "question form": "other",
+    "second-sentence opener": "base",
     "deliverable set": "pptx+xlsx"
   },
-  "registered": "2026-12-16T04:19:47Z"
+  "registered": "2026-12-16T11:08:14Z"
 }
