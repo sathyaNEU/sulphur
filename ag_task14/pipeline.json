@@ -4,12 +4,12 @@
   "domain": "energy-systems-utilities",
   "subdomain": "distribution-losses-energy-balance",
   "objective": "etl",
-  "status": "READY",
-  "stage": 5,
-  "stage_name": "READY",
+  "status": "RUNS",
+  "stage": 6,
+  "stage_name": "RUNS",
   "updated": "2026-12-16",
   "approved": null,
-  "resume": "ag_task14 v10 is READY for platform upload: prompt.txt byte-identical (md5 3efa0de43182645c269f94cae14b6ce3), all mechanical gates & byte-identical rebuild PASS, isolated leak-reader CLEAN, and Holistic Audit v6 determinism-judge PASS (DETERMINISTIC / APPROVE, 64/64 figures reproduced, 80+ adversarial rivals tested, 0 unpinned forks, 0 giveaways, 0 must_fix). Upload target.zip, golden.zip, and submission.md to run on platform.",
+  "resume": "ag_task14 v10 Response 1 saved verbatim to runs/v10_run1.md (OFF_CALL LOCK FCR_40MW vs golden FCR_50MW|VPP_30MW|MID). Running run-triage and Holistic Audit v6 in holistic mode to grade Response 1, audit Step 2 determinism against Response 1's rolling-window hard partition (20.32 MW), and route the build.",
   "card_registered": true,
   "core_pass_level": 5,
   "prompt_rewritten": false,
@@ -118,16 +118,62 @@
       }
     ]
   },
-  "holistic": null,
+  "holistic": {
+    "date": "2026-12-16",
+    "mode": "holistic",
+    "single_response": true,
+    "report": "ag_task14/runs/holistic_check_v6.md",
+    "verdict": "failed",
+    "score": 1,
+    "failed_checks": [
+      "decision not robust: ACE jump separation",
+      "too easy (provisional): mean score 0.64 >= 0.50"
+    ],
+    "rubric": {
+      "run1": 0.64,
+      "run2": null,
+      "mean": 0.64,
+      "run1_fixed_pin": 0.24,
+      "stumped": "provisional failed (0.64 >= 0.50 due solely to unpinned Step 2; 0.24 once Step 2 is pinned)"
+    },
+    "correctness": "passed",
+    "determinism": "not_pinned",
+    "steps": {
+      "independent": 3,
+      "hard": 3,
+      "labels": true,
+      "heaviest_share": 25,
+      "largest_item": 17
+    },
+    "first_break": {
+      "run1": "Step 1 (method_shortcut: orthogonal AR3c/AR1u violating random-walk tau(t), Delta BIC +16.75; also Step 3 method_shortcut: heteroskedastic soft-min Delta BIC +45.11; Step 2 defensible_alternative under literal pooled Q4 gate)",
+      "run2": null
+    },
+    "must_fix": [
+      "Tighten Schedule IR-BAL-2028 Section 2.2 (schedule_ir_bal_2028.pdf) with pure WHAT pins: held-out Q4 untruncated unit-variance Gaussian diffusion calibration both overall and separately in below-median (calm) and above-median (storm) local-volatility Q4 halves, incremental discrete-trip variance strictly above local continuous diffusion variance, and out-of-sample Q4 predictive log-likelihood (or minimum BIC) selection among qualifying decompositions; rebuild target.zip and re-run.",
+      "Expand submission.md Alternatives Box with Response 1's Step 1 AR3c/AR1u (159.21), Step 2 centered LOO W=30 separate-Gaussian hard-partition (20.32 MW -> FCR_40MW) plus additive constant-MW HMM (15.90-16.62 MW), and Step 3 heteroskedastic soft-min (27.91 MW).",
+      "Align calendar Q4 wording (39,312 / 13,248, 2027-10-01T00:00Z) in submission.md Step-by-Step with Schedule Sec. 2.2."
+    ],
+    "route": "FIX_DETERMINISM",
+    "manifest_md5": {
+      "prompt.txt": "3efa0de43182645c269f94cae14b6ce3",
+      "target.zip": "38830a9c5e976d362d14721e68051cb6",
+      "submission.md": "066047aee90497cd346a65d0fce3546a",
+      "run1": "e57f415d82c7f8b498ee2df147a7a177"
+    }
+  },
   "runs": {
     "single_response": true,
-    "files": [],
-    "triage": null,
+    "files": [
+      "runs/v10_run1.md"
+    ],
+    "triage": "runs/triage.md",
     "scores": {
       "platform_rubric": "owed",
-      "run1_projected": null,
-      "run1_counterfactual": null,
-      "run1_holistic_v6": null
+      "run1_projected": 10.0,
+      "run1_counterfactual": 24.0,
+      "run1_holistic_v6": 64.0,
+      "run1_holistic_v6_fixed_pin": 24.0
     },
     "void": [
       {
@@ -348,9 +394,29 @@
         ],
         "route": "REDESIGN",
         "lesson": "Real platform Holistic Audit v6 passed Part A correctness, Step 2 determinism (pinned, R245 solved 28.32 MW), and Step 3 determinism + stumping (2-for-2 stump 4/26 via IRW-NLLS 24.71 MW VPP_20MW + Rec 0/15), but failed on Step 1 Part B determinism (not_pinned: ARDL 124.95 LOW & expected-wind 136.7 LOW passing Q4 p=0.77 vs Euler 195.6 MID; Strategy #49 proximity note) yielding provisional 0.63 (0.49 if Step 1 pinned). Upgraded to v10 replacing Step 1 with virgin Morley-Nelson-Zivot correlated UC-UR trend-cycle decomposition pinned by joint BIC + Ljung-Box(24) whiteness and adding Sec. 2.3 BIC + crossing-residual rule with wider NLLS margin."
+      },
+      {
+        "date": "2026-12-16",
+        "architecture": "v10",
+        "single_response": true,
+        "run1_call": "LOCK FCR_40MW (FCR_40MW|VPP_30MW|MID, OFF_CALL vs golden FCR_50MW|VPP_30MW|MID; C(40)=6.9159M vs C(50)=13.3196M)",
+        "run1_score_projected": 10.0,
+        "run1_holistic_v6": 64.0,
+        "run1_holistic_v6_fixed_pin": 24.0,
+        "counterfactual": 24.0,
+        "hard_steps_missed": "3 of 3 (Steps 1 & 3 confirmed deterministic deep misses; Step 2 unpinned defensible_alternative)",
+        "loss_classes": [
+          "method_shortcut",
+          "self_confirming_check",
+          "defensible_alternative"
+        ],
+        "stump_wins_logged": [],
+        "reflexes_logged": [],
+        "route": "FIX_DETERMINISM",
+        "lesson": "All 3 hard steps stumped v10 Response 1 with 0 new reflexes (fixed-pin Holistic Audit v6 score 0.24; Step 1 UC-UR missed via orthogonal AR3c/AR1u -18% & Delta BIC +16.75; Step 3 Maddala-Nelson missed 3-for-3 via heteroskedastic soft-min -13% & Delta BIC +45.11; Step 2 missed at 20.32 MW -> FCR_40MW), BUT in-house Holistic Audit v6 & run-triage caught a blocking Step 2 determinism loophole before platform submission: Response 1's centered rolling LOO W=30 separate-Gaussian N(0,J^2) hard-partition (20.32 MW -> FCR_40MW) passes pooled Q4 via Simpson's paradox (calm half truncated 0/6,360 >3s, kurt -0.35, JB p=0 cancelling storm half leaked jumps kurt +0.55, JB p=0). Surgical /fix-determinism on Schedule Sec. 2.2 (calm/storm Q4 halves + incremental jump variance + Q4 predictive LL/BIC) closes it with zero data or golden figure changes."
       }
     ]
   },
-  "notes": "ag_task14 v10 READY: retains platform-certified PINNED Step 2 (Q4-calibrated HMM-SVJ, exact v9 seed 149028) and platform-certified PINNED 2-for-2 stump Step 3 (Maddala-Nelson short-side disequilibrium with explicit Sec. 2.3 BIC + crossing-residual rule and 22.50 / 22.46 MW DetK/IRW-NLLS margin below 25 MW), while replacing Step 1 with virgin Morley-Nelson-Zivot correlated UC-UR trend-cycle decomposition (zero observational equivalence, dBIC=+3,782.65 over UC-0, flips BOTH band AND FCR block with zero double-error cancellation). Passed all mechanical gates, byte-identical rebuild, isolated leak-reader CLEAN, and Holistic Audit v6 determinism-judge PASS (DETERMINISTIC / APPROVE).",
+  "notes": "ag_task14 v10 RUNS: Response 1 saved verbatim to runs/v10_run1.md. Triage and in-house Holistic Audit v6 both route FIX_DETERMINISM (verdict failed, score 1; provisional 0.64 -> fixed-pin 0.24 across 3/3 missed hard steps, 0 new reflexes). Awaiting author word to run /fix-determinism ag_task14 on Schedule Sec. 2.2 (zero data/golden figure changes, prompt unchanged).",
   "v4_hardened": true
 }
