@@ -640,6 +640,33 @@
       "naive_avg_ratio": {
         "beta_dr": 0.576539,
         "r_vpp_mw": 60.536612
+      },
+      "det_kink_nlls": {
+        "beta_dr": 0.230598,
+        "r_vpp_mw": 24.212818,
+        "a_vpp": 17.599425,
+        "feeder_bind_count": 2893,
+        "feeder_bind_rate": 0.602708,
+        "feeder_bind_pct": 60.2708,
+        "rms_kw": 4.100774,
+        "sse_kw2": 80718.45,
+        "loglik": -13584.5479,
+        "dbic_vs_mn": 126.27,
+        "vuong_z": 5.6515,
+        "vuong_z_bic_adj": 5.296,
+        "kink_n": 931,
+        "kink_mean_resid_kw": -0.6069,
+        "kink_t_stat": -4.7364,
+        "kink_skew": -0.2177,
+        "levene_f": 15.4596,
+        "clark_sse_kw2": 79774.49,
+        "clark_delta_sse": 943.95,
+        "clark_f_stat": 56.7146,
+        "clark_sigma_eff_kw": 5.7664,
+        "clark_beta_dr": 0.305587,
+        "clark_r_vpp_mw": 32.086583,
+        "alone_call": "FCR_50MW|VPP_20MW|MID",
+        "with_bv_call": "FCR_30MW|VPP_20MW|MID"
       }
     }
   },

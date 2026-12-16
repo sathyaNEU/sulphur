@@ -1,225 +1,268 @@
-# Holistic Audit v6 Report: `ag_task14` (v7 Response 1, Single-Response Mode)
+# Holistic Audit v6 Report: `ag_task14` (v8, Single-Response Mode)
 
-## Audit Metadata & Provenance
-- **Task:** `ag_task14` (v7, single-response mode on Response 1; Run 2 has no output)
-- **Workspace:** `/tmp/holistic-ag_task14-holistic-u_rv49l4/`
-- **Input bundle md5s (`manifest.json`):**
+- **Task:** `ag_task14` (IberRed Grid Storage and Balancing S.A. - Schedule IR-BAL-2028)
+- **Audit mode:** Holistic Audit v6 (`holistic` mode, single-response on Response 1 per v6 No-output rule)
+- **Workspace:** `/tmp/holistic-ag_task14-holistic-g5z8swgo/` (strict isolation; 14 input files verified)
+- **Manifest MD5s:**
   - `prompt.txt`: `3efa0de43182645c269f94cae14b6ce3`
-  - `target.zip`: `afd30dbc7b865ae2a6224ab83c0f691b`
-  - `submission.md`: `49a78bb05890ed215fc56af82abd5fc4`
-  - `runs/v7_run1.md`: `611d720cb60f1ca83513122d1d6a2641` (24,902 chars; 0 deliverable files saved, graded from final response alone)
-  - `run2`: `null` (no output; left out of gate average per single-response No-output rule)
+  - `target.zip`: `0a3ac24d517c8e22f0510e7580602531`
+  - `submission.md`: `74e4f82d9cd7065e3e8f49141059ac0f`
+  - `run1` (`runs/v8_run1.md`): `fdc5a7bd86baf91f038bff0441d8e7ba` (22,092 chars, 0 files provided)
+  - `run2`: `null` (single-response mode; omitted from gate average per No-output rule)
 
 ---
 
-## Output Fields
+## Executive Verdicts
 
-- **verdict:** `failed` (`FAIL`)
-- **score:** `2`
-- **failed_checks:** `too easy: Run 1 scored 0.61 on the rubric (above the below-0.50 bar; gate rests on one run, thin evidence)`
+- **Holistic Audit v6 Verdict:** `passed`
+- **Score:** `5` (Passed, with three independent steps, all three hard)
+- **Determinism-Judge Verdict:** `DETERMINISTIC`
+- **Disposition:** `FIX_NOW` (one required, non-blocking answer-block edit to add deterministic-kink additive-error NLLS to the Alternatives box; zero changes to prompt or input pack)
+- **Failed Checks:** `none`
+- **Routes:** `submit` (after adding the non-blocking Alternatives box entry for deterministic-kink NLLS)
 
-### summary
+## Summary
+
 - correctness: passed
 - determinism: pinned
-- gate: Run 1 0.61, Run 2 n/a (no output), mean 0.61, failed (0.50 or above; gate rests on one run, thin evidence)
-- steps: 3 independent steps (3 hard), labels present, heaviest step share 25%, largest item 16%
-- verdict: failed
-
-**Routes:** `HARDEN_STUMPS` (Part A correctness passed, Part B determinism pinned including empirical refutation of Run 1's Step 2 truncation and Bipower estimators, Part D independent-steps passed with 3/3 hard steps, but Part C difficulty gate FAILED at 0.61 >= 0.50 because Run 1 solved both Step 1 and Step 3 cleanly and missed only Step 2; harden Step 1 and/or Step 3 analytically so a second independent step stumps strong runs, add Bipower/local-MAD wrong approaches to the Alternatives Box, and run two full solver passes).
+- gate: Run 1 0.35, Run 2 n/a, mean 0.35, passed (below 0.50; rests on one run, thin evidence)
+- steps: 3 independent steps (3 hard), labels present, heaviest step share 25%, largest item 15%
+- verdict: passed
 
 ---
 
-## Step 0: Pre-flight
-- **Answer present:** Passed. Final recommendation, supplementary answers, step-by-step solution, and alternatives box are complete with explicit computed values.
-- **Inputs belong to this task:** Passed. All 14 input files match IberRed Grid Storage and Balancing S.A., Meseta Norte hub (`ES_MESETA_NORTE`), `Schedule IR-BAL-2028`, active seal `SEAL-IBERRED-MESETA-2028-03-10`, 36 high-wind sessions, 52,560 10-minute ACE intervals, and 480 substations / 2,400 active premises.
+## Step 0: Pre-Flight
+
+1. **Answer present:** PASS. Final recommendation (`FCR_50MW|VPP_30MW|MID`), five supplementary question answers, labelled step-by-step solution (`Independent step 1`, `Independent step 2`, `Independent step 3`, `Combine`), and alternatives box are all populated with concrete computed figures.
+2. **Inputs belong to this task:** PASS. All 14 input files match IberRed Grid Storage and Balancing S.A., Meseta Norte Balancing Hub (`ES_MESETA_NORTE`), Spain (`ES_MIBEL`, `REE_ES_PENINSULA`, `Europe/Madrid`), Schedule IR-BAL-2028 (`schedule_ir_bal_2028.pdf` and `iberred_reserve_schedule_2028.xlsx`), active seal `SEAL-IBERRED-MESETA-2028-03-10`, and the four excluded out-of-scope archives.
+3. **Giveaways:** NONE. Automated scan across all 14 input files, SQLite `field_patrol_notes` (6 distinct benign remarks across 144 rows), Excel workbooks, PDF schedule, and the shipped `iberred_telemetry_conformation_etl.py` v2.4.0 confirmed zero leaked recommendations, zero golden figures, and zero production estimation code (v2.4.0 emits only legacy 15-min diff, static 3-SD, and pooled OLS staging views).
 
 ---
 
 ## Part A: Solution Correctness (`figures_checked`)
 
-All five operational feeds were conformed independently via `iberred_telemetry_conformation_etl.py` v2.4.0 (6/6 structural checks PASS, continuous 52,560-tick UTC spine with 0 non-600s gaps, 480/480 substation block parity). Every deciding figure reproduces from the shipped inputs:
+Every deciding figure was independently derived in `python3 -I` under `/tmp/holistic-ag_task14-holistic-g5z8swgo/work/` from the shipped raw feeds and Schedule IR-BAL-2028 before comparing with the author's written answer.
 
-- **Conformation counts (5 feeds):** Our values: wind `50,002 -> 45,417` (`3,769` dup, `816` quar, `8,245` unit, `98` fold); MIBEL `43,300 -> 39,133` (`3,460` dup, `707` quar, `7,773` unit, `91` fold); REE ACE `55,457 -> 52,560` (`2,057` dup, `840` quar, `7,964` unit, `6` fold); DSO `2,599 -> 2,400` (`142` dup, `57` quar, `650` unit); OEM `3,089 -> 2,400` (`480` rollups pruned, `155` dup, `54` quar, `370` unit). Author's values: identical on every count. **Agree.**
-- **Step 1 `Sigma_WP` (asynchronous wind-price covariation rate):** Our value: `-113.556986` MW*EUR/MWh per hr (strict and non-strict HY identical; `Sigma_WW = 98.783732` MW^2/hr). Author's value: `-113.5570` (`98.7837`). **Agree.**
-- **Step 1 `beta_imb` (instantaneous wind-imbalance hedge ratio):** Our value: `1.149551` EUR/MWh per MW. Author's value: `1.1496`. **Agree.**
-- **Step 1 `c_opp` and opportunity shadow band:** Our value: `187.369026` EUR k/MW-yr (`MID`, `[155, 245)`). Author's value: `187.3690` (`MID`). **Agree.**
-- **Step 2 `RV_ann` / `RV_hr` (total realized 10-min ACE variation):** Our value: `39,196,799.662920` MW^2/yr (`4,474.520509` MW^2/hr). Author's value: `39,196,799.66` (`4,474.5205`). **Agree.**
-- **Step 2 `IV_hr`, `JV_hr`, and `sigma_jump` (smooth Gaussian-kernel SVJ-EM, bw=32, 8 vol-octiles):** Our value: `IV_hr = 2,783.35` MW^2/hr, `JV_hr = 1,710.86` MW^2/hr, `sigma_jump = 29.0168` MW (`RV-IV: 28.8494` MW) at `mode='nearest'` (and `29.7695` MW at `mode='reflect'`, 200 iters). Author's value: `IV_hr = 2,768.1940` MW^2/hr, `JV_hr = 1,721.1696` MW^2/hr (`38.47%` share), `sigma_jump = 29.1041` MW (`RV-IV: 28.9783` MW). **Agree** (0.30% EM-stopping/boundary tolerance; identical `FCR_50MW` decision).
-- **Step 3 linkage discrepancy SDs (unsupervised key-only bipartite-permutation EM):** Our value: `2.738058` MWh/yr, `2.363688` kW, `2.106950` kW (23 iterations). Author's value: `2.7381`, `2.3637`, `2.1069`. **Agree.**
-- **Step 3 `beta_DR`, `R_vpp`, VPP tier, and Hungarian mismatch rate:** Our value: Lahiri-Larsen FE `beta_DR = 0.298947` kW/kWh, `R_vpp = 31.3894` MW (`VPP_30MW`), optimal 1-to-1 Hungarian implied mismatch `0.2616` (`26.16%`), peer-leakage test `t = 14.8746`. Author's value: `0.298947`, `31.3894` MW (`VPP_30MW`), `0.2616` (`26.16%`), `t = 14.87`. **Agree.**
-- **Combine continuous optimum `R*`, discrete block ladder, and margin:** Our value: `R* = 49.0347` MW (`R_bess = 17.6452` MW), `FCR_50MW = EUR 12.9162 M/yr` (BESS lock-up `18.6106` MW; opp `3.487043`, cong `1.073681`, pen `8.355444`), runner-up `FCR_40MW = EUR 13.6244 M/yr` (margin `+0.7082` M/yr), `FCR_60MW = 13.8241`, `FCR_70MW = 16.0585`, `FCR_30MW = 16.6116`, `FCR_80MW = 19.4140`, `FCR_20MW = 23.4224`. Author's value: identical across all 7 blocks, `R* = 49.035` MW, margin `0.7082` M/yr (author displays FCR_50MW opp cost as `3.4871` vs unrounded `3.487043`, a 0.0001 intermediate-rounding difference that changes no total or call). **Agree.**
-- **Recommendation:** Our value: `FCR_50MW|VPP_30MW|MID`. Author's value: `FCR_50MW|VPP_30MW|MID`. **Agree.**
-- **Internal consistency & claims on alternatives:** All 6 valid routes and both wrong approaches in the Alternatives Box reproduce accurately (legacy wrong approach `FCR_60MW|VPP_20MW|LOW`, `R* = 59.86` MW; textbook wrong approach `FCR_40MW|VPP_20MW|LOW`, `R* = 37.03` MW). High-pass Malliavin-Mancino (midpoint `M=75, k>=14` gives `-117.3653`; `M=60` gives `-117.9795`), Refresh-time RK Lag 0+1 (`-110.7372`), Chambers bias-corrected Hungarian (`0.293333`), Joint EM MLE (`0.291762` with FE df `N-B` vs author `0.291746`), and between-block OLS (`0.441696`) all match cleanly.
-
----
-
-## Part B: Determinism
-
-**Committed answer:** `FCR_50MW|VPP_30MW|MID` (`c_opp = 187.3690` EUR k/MW-yr, `sigma_jump = 29.1041` MW, `R_vpp = 31.3894` MW, `C(50) = EUR 12.9162 M/yr`).
-**Deciding steps:** Step 1 (asynchronous covariation vs regular-grid resampling), Step 2 (non-threshold proportional SVJ deconvolution vs hard threshold truncation and infill-asymptotic Bipower/MedRV/MinRV), and Step 3 (probabilistic bipartite record-linkage FE vs hard 1-to-1 matching or between-block OLS).
-
-### Detailed Empirical Verification of Run 1's Step 2 Methods
-Run 1 selected `FCR_30MW` solely because its Step 2 estimator (24-tick centered rolling MAD `4.0 * sigma_i` truncation) yielded `sigma_jump = 11.9939 MW` (`JV_hr = 292.31` MW^2/hr, 296 flags = 0.563% of ticks, 6.53% of RV), corroborated in Run 1's sensitivity table by Bipower Variation (`13.2572 MW`, `JV_hr = 357.13` MW^2/hr, 7.98% of RV -> `FCR_30MW`). Direct empirical checks on `conformed_ree_ace_10min.csv` (`N = 52,560`) decisively refute both estimators as biased shortcuts, not defensible unpinned forks:
-
-1. **Unflagged residual excess kurtosis refutes Run 1's 24-tick `4.0 * sigma` MAD truncation (and 3.0- to 3.75-sigma local thresholds):**
-   - For continuous Gaussian diffusion truncated at `|z| <= 4.0`, theoretical excess kurtosis is `-0.011` (`std = 0.999`). Removing Run 1's 296 flagged ticks leaves `52,264` unflagged ticks with excess kurtosis **`+0.7945`** (`std = 1.0769`, **37.1 SE** above Gaussian) under Run 1's own 24-tick MAD scale, and **`+0.5455`** (**25.5 SE** above Gaussian) even when standardized by a smooth 16-tick bipower scale (compared to **`+0.0900`** on a matched Pure-SV AR(1) null simulation with identical `ac(log r^2)` decay).
-   - Looser local thresholds still fail: 24-tick `3.75 * sigma` (`13.60 MW`) leaves unflagged kurtosis `+0.6477`; 24-tick `3.50 * sigma` (`15.62 MW`) leaves `+0.4837`; rolling 16h `3.0 * sigma` RMS (`15.97 MW`) leaves `+0.3903` (18.2 SE above Gaussian).
-2. **Model-free zero-density ceiling & ECF bound + Monte Carlo proof refute Bipower Variation (and MedRV / TriPower / MinRV):**
-   - **Infill-asymptotic failure (standard practice):** Bipower Variation (`13.26 MW`), MedRV (`14.86 MW`), TriPower (`15.62 MW`), and MinRV (`16.63 MW`) assume `Delta t -> 0` so per-interval jump probability `p = lambda * Delta t -> 0`. On fixed 10-minute telemetry where storm-period jump probabilities reach `p = 0.10` to `0.20` per tick, `E[|r_t||r_{t-1}|]` absorbs most jump variance into `IV`. Simulating a proportional SVJ series with ground-truth `sigma_jump = 32.16 MW` (`JV/RV = 46.96%`) causes Bipower to collapse to `15.39 MW` (52% downward bias).
-   - **Zero-density ceiling violation:** For any additive jump-diffusion `r_t = D_t + J_t` with `D_t ~ N(0, sigma_t^2)` independent of `J_t`, convolution strictly lowers density at zero: `P(|r|/sigma_t < 0.25)/0.25 <= 0.78965`. Yet dividing `r_t` by bipower's own smoothed scale `sig_bp` yields `[0, 0.25)` density **`0.8933`** at `bw=32` (`+13.1%`, **18.3 SE** above ceiling) and **`0.8467`** at `bw=16` (`+7.2%`, **10.1 SE** above ceiling, vs `+3.3%` / `0.8154` on the matched Pure-SV null). This mathematically proves `sig_bp` systematically overestimates `sigma_t` and underestimates `JV`.
-   - **Empirical Characteristic Function (ECF) ceiling:** `-2 ln(E[cos(u * r/sig_bp)]) / u^2` falls from `1.004` at `u = 0.25` to **`0.6410`** at `u = 3.0` (`bw=32`) and **`0.7467`** (`bw=16`), versus `0.8871` on the Pure-SV null, independently bounding `IV/RV` near `60-65%` rather than Bipower's `92.0%`.
-3. **Likelihood dominance of proportional SVJ and full decision stability across deconvolution families:**
-   - Under strict leave-one-out (`w_0 = 0`) Gaussian smoothing at `bw=32`, proportional SVJ (`bimod_prop` LL `-234,679.9`, `sigma_jump = 29.82 MW`; `gmix_prop` LL `-234,659.6`, `33.86 MW`) dominates Pure Gaussian SV (`-235,966.2`, `Delta LL > +1,286`), additive fixed-MW bimodal SVJ (`-234,891.3`, `Delta LL = +211.4`, `p < 10^-90`), constant-`p` SVJ (`-234,781.1`, `Delta LL = +101.3`, `p < 10^-39`), and Student-t SV (`-234,695.9`).
-   - Under strictly causal 1-step-ahead filtering (zero leakage), parametric `GARCH(1,1)-SVJ MLE` (`LL = -235,146.0`) beats Causal Student-t (`-235,148.3`) and Pure-Gauss EWMA (`-236,861.1`), yielding **`sigma_jump = 30.84 MW`** (`RV-IV: 30.58 MW`) -> **`FCR_50MW`**.
-   - Every defensible SVJ/deconvolution estimator tested (`27.01` to `33.86` MW) stays strictly inside the `FCR_50MW` region `[25.29, 35.02] MW`.
-
-### `alternatives_table`
-| Alternative | Source | Figure & Call (from code) | Pin (quoted) or NO PIN FOUND | Convention Class |
+| Figure / Conclusion | Independent Audit Value | Author Value | Status | Notes / Cause of Any Difference |
 |---|---|---|---|---|
-| Step 1: High-Pass Malliavin-Mancino (`M=75, k>=14`, mid) | box valid route | `Sigma_WP = -117.3653`, `c_opp = 193.6527` (MID) -> `FCR_50MW|VPP_30MW|MID` | Reaches author's answer (sets R1 band) | valid route |
-| Step 1: Refresh-Time Realized Kernel (`Lag 0+1`, flat) | box valid route | `Sigma_WP = -110.7372`, `c_opp = 182.7164` (MID) -> `FCR_50MW|VPP_30MW|MID` | Reaches author's answer (sets R1 band) | valid route |
-| Step 1: Detrended 10s Multi-Lag (flat `H=12`) | notes | `Sigma_WP = -102.6897`, `c_opp = 169.4380` (MID) -> `FCR_50MW|VPP_30MW|MID` | Reaches author's answer (sets R1 band) | valid route |
-| Step 1: 30s ASOF forward-fill (legacy v2.4) / 30s linear interp / 15m & 60m bars | box wrong approach | 30s ffill `c_opp = 60.83` (LOW -> `FCR_60MW`); 30s lin `56.77` (`FCR_60MW`); 15m `108.62` (LOW); 60m `-71.12` | Pinned: Schedule Sec. 2.1 ("true continuous-time instantaneous quadratic covariation rate"); standard practice (Epps attenuation); 50% thinning collapses 30s ffill by 42-47% vs HY ~8%. | stated / forced |
-| Step 1: Length-weighted HY (`ov/sqrt(dt_w*dt_p)`) | run / choice point | `Sigma_WP = -63.3474`, `c_opp = 104.5232` (LOW) -> `FCR_50MW|VPP_30MW|LOW` | Pinned: standard practice (Hayashi-Yoshida 2005 requires unit indicator weight; length weighting is downward-biased; Run 1 itself rejects it). | forced |
-| Step 2: Bidirectional-EWMA SVJ-EM / Stratified 4Q MAD & RMS SVJ-EM / Quartile ECF | box valid route / notes | `sigma_jump = 28.50` to `32.91` MW -> `FCR_50MW|VPP_30MW|MID` | Reaches author's answer (sets R2 band) | valid route |
-| Step 2: Strict LOO Gaussian SVJ-EM (`bw=12..32`, bimodal & Gaussian jumps) & Causal GARCH(1,1)-SVJ MLE | you / choice point | `sigma_jump = 27.01` to `33.86` MW (GARCH-SVJ `30.84` MW) -> `FCR_50MW|VPP_30MW|MID` | Reaches author's answer (sets R2 band) | valid route |
-| Step 2: Legacy static `2.4 * MAD` global threshold (`42.94 MW`) | box wrong approach | `sigma_jump = 37.8501` MW -> `FCR_60MW|VPP_30MW|MID` (alone) / `FCR_60MW|VPP_20MW|LOW` (full legacy) | Pinned: strong synoptic volatility clustering (`ac(|r|)` 0.258 at lag 1; `sig_bp` spans 5.2 to 96.7 MW); static cutoff conflates storm wind ramps with trips (flags 8.74% of year). | forced |
-| Step 2: Rolling 24-tick centered MAD `4.0 * sigma` truncation (plus 3.5-3.75 sigma & rolling 16h 3-sigma Z-score) | run / box wrong approach | MAD `4.0*sig`: `11.9939` MW -> `FCR_30MW`; `3.5*sig`: `15.62` MW -> `FCR_30MW`; Roll 16h 3-sig: `15.97` MW -> `FCR_30MW` | Pinned by direct data check: unflagged residuals retain massive non-Gaussian excess kurtosis (`+0.7945` on MAD24, `+0.5455` on smooth 16-tick scale vs `+0.0900` Pure-SV null; `+0.3903` at 3-sig), proving submerged trips remain in `IV`. | forced |
-| Step 2: Bipower Variation (BNS 2004), MedRV, TriPower, MinRV | run / choice point | BV `13.2572` MW (`FCR_30MW`), MedRV `14.86` (`FCR_30MW`), TriPower `15.62` (`FCR_30MW`), MinRV `16.63` (`FCR_40MW`) | Pinned by standard practice (non-infill bias on fixed 10-min ticks at `p = 10-20%`, 52% MC bias) plus two model-free data checks: zero-density ceiling violation (`0.8933` vs `0.7897`, 18.3 SE) and ECF ceiling (`0.641` at `u=3.0`). | forced |
-| Step 2: Constant-`p` SVJ (`nb=1`) or Additive fixed-MW bimodal SVJ (`bw=32`) | choice point | Constant-`p`: `24.72` MW (`FCR_40MW`); Additive: `24.83` MW (`FCR_40MW`) | Pinned by data checks: likelihood ratio strongly rejects constant `p` (`Delta LL = +101.3`, `p < 10^-39`; storm `p` is 20x calm `p`) and additive fixed-MW jumps (`Delta LL = +211.4`, `p < 10^-90`; causal additive yields `27.19 MW` -> `FCR_50MW`). | forced |
-| Step 3: Joint Bipartite-Permutation EM MLE (FE-df `N-B` and `N`), Chambers bias-corrected Hungarian FE, Stratified/GLS/Gibbs LL | box valid route / run / notes | `beta_DR = 0.2917` to `0.3034` (`R_vpp = 30.63` to `31.86` MW, `VPP_30MW`) -> `FCR_50MW|VPP_30MW|MID` | Reaches author's answer (Run 1's `0.300436` / `31.5458` MW sits squarely inside this valid family) | valid route |
-| Step 3: Greedy row-order matching / Hard 1-to-1 Hungarian matching | box wrong approach / notes | Greedy `0.158039` (`16.59` MW, `VPP_20MW`, `FCR_40MW`); Hungarian `0.1973-0.1978` (`20.72-20.77` MW, `VPP_20MW`) | Pinned: Schedule Sec. 2.3 ("true within-substation marginal"); standard record-linkage econometrics (26.16% linkage mismatch causes attenuation); peer-leakage test rejects hard Hungarian at `t = 14.87` (`p < 10^-45`). | stated / forced |
-| Step 3: Between-block substation-mean OLS | notes / choice point | `beta_DR = 0.441696` (`46.38` MW, `VPP_50MW`) -> `FCR_60MW|VPP_50MW|MID` | Pinned: Schedule Sec. 2.3 explicitly specifies "within-substation marginal peak-shaving response... holding substation-specific baseline differences constant". | stated |
-
-**Alternatives box status:** Filled (`6` valid routes, `2` tempting wrong approaches), **missing an alternative that changes the call** (Run 1's Bipower Variation `13.26 MW -> FCR_30MW` and rolling 24-tick `4.0 * sigma` MAD truncation `11.99 MW -> FCR_30MW`; recorded as non-blocking must-fix).
-
-### `prompt_instructions`
-1. *"What 2028/29 fast-reserve block and virtual power plant accreditation tier should IberRed Grid Storage and Balancing S.A. lock in under its balancing schedule, and what drives the opportunity cost, contingency risk, and distributed storage yield behind that setting?"* -> Literal solver conforms the 5 Meseta Norte feeds, excludes the 4 out-of-scope archives, computes `c_opp`, `sigma_jump`, `R_vpp`, minimizes Schedule Sec. 3.1 `C(R)` over `FCR_20MW..FCR_80MW`, assigns the VPP tier, and explains the three drivers. Author's answer matches literally.
-2. *"Dispatch operations needs a CSV schedule to load the contracted block into market bidding, while risk control audits the reserve cost model in a linked workbook."* -> Literal solver delivers the dispatch CSV schedule and formula-linked workbook. Author's answer matches literally.
-3. *"Telemetry engineering also needs an upgraded Python conformation pipeline that rebuilds every certified figure from the archived station feeds."* -> Literal solver upgrades `iberred_telemetry_conformation_etl.py` to rebuild all certified figures from raw feeds. Author's answer matches literally.
-
-### `margin`
-- **Deciding figures and lines:**
-  - `c_opp = 187.37` EUR k/MW-yr vs `LOW/MID` line `155.0` and `MID/HIGH` line `245.0`; defensible range `[169.44, 194.67]` (spread `25.23`, nearest gap `14.44`).
-  - `R_vpp = 31.39` MW vs `VPP_20/30` line `25.0` and `VPP_30/40` line `35.0`; defensible range `[30.63, 31.86]` (spread `1.23`, nearest gap `3.14 > 2 * 1.23`).
-  - `sigma_jump = 29.10` MW vs `FCR_40/50` tie line `25.29` MW and `FCR_50/60` tie line `35.02` MW:
-    - Across the author's 6 valid routes: `sigma_jump` in `[28.97, 30.39]` MW (spread `1.42`, gap `3.68` below / `4.63` above -> `clear`), `R*` in `[48.23, 51.53]` MW, runner-up cost margin `EUR 0.52` to `0.71 M/yr`.
-    - Across the broader strict-LOO / causal GARCH-SVJ / Gaussian-jump SVJ battery: `sigma_jump` in `[27.01, 33.86]` MW (spread `6.85`, gap `1.72` to lower line and `1.16` to upper line; `R*` in `[46.80, 53.82]` MW; runner-up cost margin `EUR 0.17` to `0.71 M/yr`). Every defensible variant stays strictly on the `FCR_50MW` side of both lines; **thin (note)** across the broader cross-family SVJ spread (reported under `improve`).
-
-### `reproducibility`
-- **`seed stated`**: All primary estimators (Exact HY, Gaussian-kernel SVJ-EM, Unsupervised key-only EM + Exact permanent `P_b` + Lahiri-Larsen FE) are deterministic. Both randomized validation/cross-check steps (Step 1 50%/75% random tick thinning and Step 3 Seeded Gibbs LL) state `NumPy PCG64 seed 20280315`. Re-running both at seeds `42` and `99991` preserves every figure inside its band (75% HY `-110.14` and `-110.01`, 50% HY `-103.84` and `-103.69`, Gibbs LL `0.2973` and `0.2987`) and keeps `FCR_50MW|VPP_30MW|MID` unchanged.
-
-### Giveaways & Data Anomalies
-- **Data anomalies:** All duplicates, quarantined statuses, mixed units, Spanish dates, October DST folds, and parent roll-ups have explicit policies in Schedule Section 1.2 implemented in `iberred_telemetry_conformation_etl.py` v2.4.0.
-- **Giveaways:** None. No input file mentions the recommendation, certified values, or estimator names (`Hayashi`, `Malliavin`, `Lahiri`, `Larsen`, `SVJ`, `deconvolution`, `bipartite`).
+| Main recommendation | `FCR_50MW\|VPP_30MW\|MID` | `FCR_50MW\|VPP_30MW\|MID` | Agree | Exact match across all valid coupled CT-OU, SVJ deconvolution, and short-side stochastic-minimum estimators |
+| Conformation counts (5 streams, 6/6 QA) | Wind 37,532->35,040 (1,912 dup, 580 quar, 5,574 units, 4 folds); MIBEL 37,556->35,040 (1,968 dup, 548 quar, 6,281 units, 4 folds); ACE 55,386->52,560 (2,053 dup, 773 quar, 7,940 units, 6 folds); DSO 5,185->4,800 (300 dup, 85 quar, 758 units); OEM 609->480 (48 rollups pruned, 33 dup, 48 quar, 83 units) | Identical across every count | Agree | Exact match (6/6 QA PASS, continuous UTC spine verified) |
+| Step 1: `Sigma_WP` (MW*EUR/MWh per hr) | `-117.986792` (Discrete Lyapunov / Kronecker / exact Gaussian SDE MLE); `-118.008067` (Empirical-V Lyapunov) | `-117.9868` (`\|Sigma_WP\| = 117.9868`) | Agree | Exact to 6 decimals; `Phi` eigenvalues `0.849290`, `0.491715`; `A_WP = +1.051202` (`Phi_WP` t = 62.89), `A_PP = -2.855807` |
+| Step 1: `Sigma_WW` (MW^2/hr) and `beta_imb` (EUR/MWh per MW) | `99.614816` and `1.184430` | `99.6148` and `1.1844` | Agree | Exact to 6 decimals |
+| Step 1: `c_opp` (EUR k/MW-yr) and band | `194.678207` (`MID`, `[155, 245)`) | `194.6782` (`MID`) | Agree | Exact to 6 decimals |
+| Step 2: Total realized ACE variance `RV_ann` / `RV_hr` | `48,364,710.7952 MW^2/yr` (`5,521.0857 MW^2/hr`) | `48,364,710.80` (`5,521.0857`) | Agree | Exact |
+| Step 2: `IV_hr` (MW^2/hr) and `JV_hr` (MW^2/hr, share) | Exact State-Space HMM-SVJ (strongest independent rival): `IV_hr = 3,164.94`, `JV_hr = 2,368.22` (42.89%); Gaussian-kernel SVJ-EM replay: `IV_hr = 3,190.20`, `JV_hr = 2,376.49` (43.04%) | `IV_hr = 3,181.6244`, `JV_hr = 2,374.4469` (43.01%); RV-IV `JV_hr = 2,339.4613` | Agree | Independent HMM-SVJ agrees to 0.26% on `JV_hr` and 0.52% on `IV_hr`; direct SVJ-EM replay agrees to 0.09% (tiny `m_j`/`v_j` M-step update detail; zero effect on call) |
+| Step 2: `sigma_jump` (MW) | Exact State-Space HMM-SVJ: `31.8116 MW` (`RV-IV`: `31.7305 MW`); SVJ-EM replay: `31.8671 MW` (`RV-IV`: `31.5599 MW`) | `31.8534 MW` (`RV-IV`: `31.6179 MW`) | Agree | Independent exact state-space HMM-SVJ agrees to 0.13%; SVJ-EM replay agrees to 0.04% |
+| Step 3: `beta_DR` (kW/kWh) and `R_vpp` (MW, tier) | `0.312972 +/- 0.010350` (`R_vpp = 32.8621 MW`, `VPP_30MW`) | `0.312973` (`32.8621 MW`, `VPP_30MW`) | Agree | Exact match to 6 decimals; `logLik = -13517.1753`, `sigma_vpp = 4.1240`, `sigma_grid = 4.5347` exact |
+| Step 3: `feeder_bind_rate` | `0.689152` (posterior 68.92%; unconditional 68.98%) | `0.689152` (68.92%) | Agree | Exact match to 6 decimals |
+| Combine: Continuous optimum `R*` (MW) and BESS lock-up at `FCR_50MW` | `R* = 51.961 MW` (`R_bess* = 19.099 MW`); at 50 MW `R_bess = 17.1379 MW` | `R* = 51.961 MW`, `R_bess(50) = 17.1379 MW` | Agree | Exact |
+| Combine: Expected annual net cost `C(50)` and decomposition (EUR M/yr) | `14.853262` (`opp = 3.336378`, `cong = 0.910495`, `pen = 10.606390`, sum exact) | `14.8533` (`3.3364 + 0.9105 + 10.6064 = 14.8533`) | Agree | Exact |
+| Combine: Runner-up `FCR_60MW`, margin, and full 7-block ranking | `FCR_50MW` `14.8533` < `FCR_60MW` `15.3149` (margin `+0.4616`) < `FCR_40MW` `16.0656` (`+1.2124`) < `FCR_70MW` `17.1664` < `FCR_30MW` `19.8724` < `FCR_80MW` `20.2005` < `FCR_20MW` `27.2015` | `14.8533`, `15.3149` (`+0.4616`), `16.0657` (`+1.2124`), `17.1664`, `19.8725`, `20.2005`, `27.2015` | Agree | Matches to 4 decimals (0.0001 rounding from `sigma_jump = 31.8534` vs unrounded) |
+| Author's claimed valid routes & wrong shortcuts | All Step 1 shortcuts (15m diff `-81.9473 / 135.2130`, VAR(1) `-53.8046 / 88.7776`, VAR(4) `-53.8040`, 30m disc `-29.4704`, 60m disc `-13.6585`, diag OU `-82.4932 / 136.1137`); all Step 2 shortcuts (25-tick MAD 4-sig `11.5279`, 291 ticks, kurt `0.7900`; BV `12.9809`, ZDR `0.90685`; static 3-SD `28.7238`; global 2-GMM `42.55`); all Step 3 shortcuts (`Poly2` 12-term `14.7669`, Delta BIC `+131.37`, skew `-0.1260`; low-load 15% `11.82`; 95th QReg `11.35`; Het-SFA `9.50`, Delta BIC `+806.47`; MoE `24.10-24.38`, Delta BIC `+127 to +170`; pooled OLS `9.2293`; `mean(Y/X)` `60.54`) | All claimed values match | Agree | Internal consistency and shortcut claims fully verified |
 
 ---
 
-## Part C & Part D: Step Map, Rubric, Grading, and Independence
+## Part B: Determinism Audit
 
-### `result_map`
-- **R1:** Asynchronous wind-price covariation and merchant opportunity cost (`Independent step 1`) | hard: `yes` | depends_on: `none` | share of weight: `25%` | figures: `c_opp` (`187.3690` EUR k/MW-yr, `Sigma_WP = -113.5570`), `MID` band, `beta_imb` (`1.1496`).
-- **R2:** Smooth stochastic-volatility ACE jump deconvolution (`Independent step 2`) | hard: `yes` | depends_on: `none` | share of weight: `24%` | figures: `sigma_jump` (`29.1041` MW; `JV_hr = 1721.17` MW^2/hr, `IV_hr = 2768.19` MW^2/hr).
-- **R3:** GDPR-anonymized DSO-to-VPP bipartite record-linkage yield (`Independent step 3`) | hard: `yes` | depends_on: `none` | share of weight: `25%` | figures: `beta_DR` (`0.298947` kW/kWh, `R_vpp = 31.3894` MW), `VPP_30MW` tier, `26.16%` mismatch diagnosis.
-- **Combine / REC:** Schedule Section 3.1 reserve optimization combining R1, R2, R3 into `FCR_50MW|VPP_30MW|MID` (`Combine`) | share of weight: `15%` (counted on its own, no cross-step figures).
-- **Other + IF:** Conformation row counts & excluded reference archives (`4%`) + 7 instruction-following checks (`7%`) = `11%`.
+### 1. Committed Answer and Deciding Steps
+- **Committed answer:** `FCR_50MW|VPP_30MW|MID` (`c_opp = 194.68 EUR k/MW-yr`, `sigma_jump = 31.85 MW`, `R_vpp = 32.86 MW`, `C(50) = 14.8533 EUR M/yr`, runner-up `FCR_60MW` at `15.3149 EUR M/yr`).
+- **Deciding steps:** Three independent structural modeling choices: (1) continuous-time coupled bivariate diffusion recovery vs finite-step/decoupled covariance in Step 1; (2) joint stochastic-volatility jump deconvolution vs multipower/hard-truncation shortcuts in Step 2; and (3) two-sided stochastic-minimum short-side disequilibrium vs reduced-form or deterministic-kink NLLS models in Step 3.
 
-**Pair tests:**
-- **R1 vs R2:** A solver can compute exact Hayashi-Yoshida covariation on the wind/MIBEL files (`R1` right) while using 24-tick 4-sigma MAD truncation or Bipower on the separate REE ACE file (`R2` wrong) -- this is literally what Run 1 did.
-- **R1 vs R3:** A solver can use 30s forward-fill resampling on wind/MIBEL (`R1` wrong) while solving exact bipartite permutation EM on the separate DSO/OEM substation files (`R3` right).
-- **R2 vs R3:** A solver can solve bipartite permutation EM on the DSO/OEM files (`R3` right) while using rolling MAD truncation or Bipower on the REE ACE file (`R2` wrong) -- again literally demonstrated by Run 1.
+### 2. Deep Empirical Audit of Response 1's Two Deviating Methods
 
-- **Independent steps:** `3` independent steps pass all pair tests, and `3` of them are hard (one-at-a-time shortcut tests confirm each step's obvious shortcut misses its band and flips the decision on its own).
-- **One main recommendation:** Yes (`FCR_50MW|VPP_30MW|MID` under Schedule Section 3.1).
-- **One-insight sentence:** "Fit a smooth proportional stochastic-volatility jump-deconvolution model to the 10-minute REE ACE series rather than applying local threshold truncation or Bipower Variation" (carries `R2 + REC = 39%` of rubric weight; `R1` at `25%` and `R3` at `25%` remain completely independent hard analyses).
+#### (a) Step 2: Response 1's Unthresholded Bipower Variation (`BV = 44,909,533.29`, `JV = 3,455,177.50`, `sigma_jump = 12.9825 MW` -> `FCR_30MW`)
+**Empirical verdict: DECISIVELY FALSIFIED BY THE DATA (not a defensible alternative).**
 
-### `insight_type`
-- `none` (three genuinely independent methodological steps; no planted defect, rule application, shallow hidden factor, data semantics trick, or replay decides the call).
+1. **Direct model-free zero-density ceiling violation and MAD scale inflation:**
+   If a locally smoothed Bipower scale `sig_bp_t` consistently estimated the true continuous Gaussian diffusion scale `sigma_t`, then standardizing `z_t = r_t / sig_bp_t` MUST satisfy two mathematical inequalities regardless of jump structure: (i) zero-density ratio `ZDR = P(|z_t| < 0.25) / 0.25 <= 0.78965` (the pure Gaussian ceiling; adding discrete jumps strictly *lowers* density at zero to `(1 - p_t) * 0.78965`), and (ii) robust core scale `MAD(|z_t|) / 0.67449 >= 1.0` (adding jumps can only raise the median of `|z_t|`, never lower it). Directly on `ree_ace_10min_telemetry_2027.csv`:
+   - At `bw = 32` ticks (5.3 h): `ZDR = 0.90685` (**+14.84% above the Gaussian ceiling `0.78965`, `z = +16.9, p < 10^-63`**), `MAD(|z_bp|) / 0.67449 = 0.8813` (11.9% below 1.0), and excess kurtosis `= +1.2497` (`> 58 SE` above Gaussian).
+   - Even at tight `bw = 12` ticks (2.0 h), where a controlled Pure-SV AR(1) simulation matching the data's volatility autocorrelation (`tau = 130` ticks, zero jumps) shows negligible smoothing bias (`ZDR = 0.7995, z = +1.4, MAD = 0.9770, kurt = +0.086`), the real REE ACE series still violates the ceiling at `ZDR = 0.8409` (**`z = +7.4, p < 10^-13`**), `MAD = 0.9368`, and `kurt = +0.7866` (`+36.8 SE`).
+   - Within individual 25-to-66-hour storm episodes (`[3470:3868]`, len=398; `[27577:27866]`, len=289; `[51019:51173]`, len=154), `sqrt(BV)` (`72.7, 82.4, 68.8 MW`; `BV/RV = 0.90-0.92`) sits dramatically above `MAD_sig` (`53.9, 71.1, 57.6 MW`) with excess kurtosis `+1.68, +1.62, +1.33`, whereas calm episodes (`[44707:44918]`, len=211; `[14849:15017]`, len=168) show `RMS ~ sqrt(BV) ~ MAD_sig ~ 8.5-9.2 MW` and near-zero kurtosis (`-0.36, +0.07`).
+2. **Exact State-Space HMM-SVJ verification (zero kernel tuning, exact marginal likelihood over `N = 52,560`, `K = 15` log-volatility grid):**
+   - `HMM-SV Pure Gauss` (3 params): `LL = -239,862.77`, `BIC = 479,758.15`.
+   - `HMM-SV Student-t` (4 params, `nu = 9.05`): `LL = -239,567.50`, `BIC = 479,178.47` (`Delta BIC = +579.68` vs Gauss).
+   - `HMM-SVJ Zero-Mean Jumps` (6 params): `LL = -239,522.92`, `BIC = 479,111.06` (`Delta BIC = +647.09` vs Gauss, `+67.41` vs Student-t; `sigma_jump = 34.2883 MW` -> **`FCR_50MW`**).
+   - `HMM-SVJ Bimodal Jumps` (7 params, `m_j = 2.2252, v_j = 0.0793, a1 = +1.196` storm-coupled): **`LL = -239,503.49`, `BIC = 479,083.07`** (**`Delta BIC = +675.08` vs Gauss, `+95.40` vs Student-t, `+27.99` vs Zero-Mean**; `IV_hr = 3,164.94`, `JV_hr = 2,368.22`, **`sigma_jump = 31.8116 MW`** -> **`FCR_50MW`**, matching the author's `31.8534 MW` to **0.13%**!).
+3. **Theoretical failure mechanism (standard realized-variation theory):**
+   Barndorff-Nielsen & Shephard's (2004, 2006) consistency theorem for Bipower Variation requires rare finite-activity asymptotic jumps (`p_dt -> 0` as `dt -> 0`). At finite 10-minute spacing with storm-coupled jump probabilities reaching `15%-18%` per tick (`a1 = +1.196`) and submerged amplitudes `|J| ~ 2.23-2.50 * sigma_t`, `E[(pi/2)|r_t||r_{t-1}|] = sigma_t^2 * (pi/2) * (E[|Z + J/sigma|])^2` suffers a massive `O(1)` upward bias, absorbing ~83% of true jump variance into `IV`. A Monte Carlo simulation from the exact fitted SVJ process (`true sigma_jump = 31.24 MW`) reproduces BV's collapse (`BV -> 13.82 MW`, `BV/RV = 0.919`, `ZDR_bp32 = 0.909`, matching real data `12.98 MW`, `0.929`, `0.907`). The same high-frequency finite-sample bias falsifies MedRV (`15.07 MW`), Tripower (`15.15 MW`), MinRV (`16.76 MW`), and local 25-tick MAD truncation (`11.53 MW`, unflagged excess kurtosis `+0.790`, `+37 SE`).
 
-### `fairness_table`
+#### (b) Step 3: Response 1's Deterministic-Kink Additive-Error NLLS (`Y = min(mu_S, mu_D) + eps`, `beta_DR = 0.230598`, `R_vpp = 24.2128 MW` `VPP_20MW`)
+**Empirical verdict: DECISIVELY FALSIFIED BY THE DATA & ECONOMETRIC THEORY (not a defensible alternative).**
+
+1. **Standard econometric misspecification (Jensen's inequality attenuation in disequilibrium models):**
+   In short-side disequilibrium econometrics (Fair & Jaffee 1972; Maddala & Nelson 1974; Gourieroux 2000), when both the supply (battery capability) and demand/ceiling (feeder thermal headroom) branches contain substantial unobserved shocks (`sigma_S = 4.124 kW`, `sigma_D = 4.535 kW`), the true conditional mean is strictly smooth and strictly below the deterministic kink by Jensen's inequality:
+   `E[min(mu_S + e_S, mu_D + e_D)] = mu_S * Phi(-alpha) + mu_D * Phi(alpha) - sigma_eff * phi(alpha) < min(mu_S, mu_D)`,
+   with a maximum concave dip of `-sigma_eff / sqrt(2*pi) = -2.445 kW` at the crossing `mu_S = mu_D`. Placing the noise outside `min()` (`Y = min(mu_S, mu_D) + eps`) forces `sigma_eff = 0` and is provably inconsistent for `beta_DR`: to fit the smooth concave crossing dip with a sharp kink, NLLS tilts the battery slope downward by **-26.3%** (`0.2306` vs `0.3130 kW/kWh`), lifts the intercept (`17.60` vs `13.73 kW`), and understates feeder binding incidence (`60.27%` vs `68.92%`).
+2. **Five independent empirical falsification tests on `dso_substation_dr_events_2027.csv` + `vpp_oem_battery_registry_2027.json`:**
+   - **Test 1 - Strictly nested F-test inside NLLS itself (Clark-expectation NLLS vs deterministic-kink NLLS):** Replacing `min(mu_S, mu_D)` with the smooth Clark expectation `E[min(Y_S, Y_D)]` (1 single extra parameter `sigma_eff`, where `sigma_eff -> 0` IS Response 1's deterministic-kink model) drops SSE by **`943.95 kW^2`** (`80,718.43` -> `79,774.49`), yielding **`F(1, 4793) = 56.71`, `p = 5.98 x 10^-14`**, while immediately recovering `sigma_eff = 5.766 kW`, `beta_DR = 0.3056 kW/kWh`, `R_vpp = 32.09 MW` (**`VPP_30MW`**), and binding rate `68.29%`!
+   - **Test 2 - Kink-zone mean residual bias on NLLS's own residuals `e_nl = Y - min(mu_S_nl, mu_D_nl)`:** In the crossing bin `d_nl = mu_S_nl - mu_D_nl in [-2, +2)` (`N = 931`), NLLS over-predicts by **`-0.6069 kW` (`t = -4.74, p = 2.5 x 10^-6`)**, whereas outer bins are positive (`+0.3202` in `[-12,-6)`, `+0.1640` in `[-6,-2)`, `+0.1304` in `[2,6)`, `+0.2371` in `[12,100)`). Near-kink (`|d_nl| < 4`, mean `-0.2967`) vs far-kink (`|d_nl| >= 8`, mean `+0.1626`): Welch **`t = -3.057, p = 0.00226`**. By contrast, Maddala-Nelson `Y - E[Y]` has zero significant bias in every single bin (`|t| <= 1.43` everywhere).
+   - **Test 3 - Conditional negative skewness concentrated at the kink:** Overall NLLS residuals reject symmetry (`skew = -0.1110, z = -3.14, p = 0.00172`), driven by order-statistic skewness right at the crossing (`skew = -0.2177` in `[-2,+2)`, `-0.2087` for `|d_nl| < 4`, vs `-0.0208` for `|d_nl| >= 8`). Maddala-Nelson probit-PIT residuals are exact standard normal (`mean = -0.0001, std = 0.9997, skew = -0.0034, kurt = +0.0404`, KS `p = 0.9735`).
+   - **Test 4 - Clark (1961) variance compression near the kink and unequal branch scales:** NLLS residual SD drops from `4.550 kW` (`d_nl >= 12`) to `3.640 kW` (`d_nl in [-6,-2)`) and `3.920 kW` (`|d_nl| < 4`) vs `4.339 kW` (`|d_nl| >= 8`): Levene **`F = 15.460, p = 8.61 x 10^-5`**. Maddala-Nelson's exact Clark variance formula predicts every bin's SD within ~0.05 kW (`3.85, 3.60, 3.78, 4.25, 4.49, 4.53` vs observed `3.83, 3.61, 3.88, 4.21, 4.43, 4.55`).
+   - **Test 5 - Likelihood, BIC, Vuong non-nested test, and 5-fold out-of-sample CV:**
+     - Homoskedastic NLLS (`k = 7`): `LL = -13,584.55`, `BIC = 27,228.43` -> Maddala-Nelson (`k = 8`, `LL = -13,517.18`, `BIC = 27,102.16`) dominates by **`Delta LL = +67.37`, `Delta BIC = +126.27`, Vuong `z = +5.30` (`p = 1.18 x 10^-7`)**.
+     - Even Heteroskedastic NLLS (`k = 8`, same parameter count, separate branch SDs `3.77` and `4.31 kW`): `LL = -13,564.32`, `BIC = 27,196.44` -> Maddala-Nelson still dominates by **`Delta LL = +47.14`, `Delta BIC = +94.28`**.
+     - 5-fold out-of-sample CV: Maddala-Nelson beats NLLS by **`+63.73` OOS log-likelihood** (`-13,526.27` vs `-13,590.00`) and **`+874.93` OOS SSE** (`4.0828` vs `4.1051 kW` RMSE).
+     - Model-free unconstrained corner (`kWh <= q25, load <= q35, temp <= q35`, `N = 139`, MN binding prob `10.4%`): plain OLS yields `beta_DR = 0.3381 +/- 0.0527` (`35.50 MW`; at `q30/q40/q40`, `N = 225`: `0.2899 +/- 0.0323`, `30.44 MW`), directly corroborating MN's `0.3130` over NLLS's attenuated `0.2306`.
+
+### 3. Alternatives Table (`alternatives_table`, 18 Tested Forks)
+
+| # | Alternative / Fork | Source | Figure & Call (from code) | Pin (Quoted / Data Check / Standard Practice) | Convention Class |
+|---|---|---|---|---|---|
+| 1 | Step 1: Exact Kronecker integral inversion | Box valid route | `c_opp = 194.6782` (`\|Sigma_WP\| = 117.9868`), `FCR_50MW\|VPP_30MW\|MID` | Reaches author's answer identically (algebraically equivalent to discrete Lyapunov) | Valid route |
+| 2 | Step 1: Empirical-V Lyapunov (demeaned VAR(1)) | Run 1 / Notes | `c_opp = 194.7133` (`\|Sigma_WP\| = 118.0081`), `FCR_50MW\|VPP_30MW\|MID` | Reaches author's answer (+0.018% vs discrete Lyapunov); feeds Step 1 band | Valid route |
+| 3 | Step 1: 30-min / 60-min subsampled CT-OU embedding | Box valid route / Choice point | 30m even `198.18`, 30m odd `192.40`, 60m `196.05`, `FCR_50MW\|VPP_30MW\|MID` | Reaches author's answer; confirms time-step invariance; feeds Step 1 band | Valid route |
+| 4 | Step 1: 15-min first differences / VAR(1) / VAR(4) / diagonal scalar OU | Box wrong approach / Notes | 15m diff `135.21` (LOW), VAR(1) `88.78` (LOW), VAR(4) `88.78` (LOW), diag OU `136.11` (LOW); alone flips band to LOW (and with legacy S2/S3 flips block to `FCR_40MW`/`FCR_30MW`) | Pinned by Schedule Sec. 2.1 ("true instantaneous continuous-time covariation rate") + data check: `Phi_WP = 0.172 (t = 62.9, A_WP = +1.051)` and discrete `Q_WP(dt)/dt` collapses 45.2% from 15m (`-53.80`) to 30m (`-29.47`) to 60m (`-13.66`) | Forced (stated definition + identity) |
+| 5 | Step 1: Hourly-averaged wind/price aggregation | Choice point (aggregation) | `c_opp = 50.36` (LOW) | Pinned by Schedule Sec. 2.1 ("continuous 35,040-interval ... 15-minute ... step 0.25 h") | Stated |
+| 6 | Step 2: Exact State-Space HMM-SVJ (Bimodal, K=15) | Strongest rival (You) | `sigma_jump = 31.8116 MW` (`JV_hr = 2,368.22`, `IV_hr = 3,164.94`), `FCR_50MW\|VPP_30MW\|MID` | Reaches author's answer within 0.13%; dominates Pure-SV (`Delta BIC = +675.08`), Student-t SV (`+95.40`), and Zero-Mean SVJ (`+27.99`) | Valid route |
+| 7 | Step 2: Exact State-Space HMM-SVJ (Zero-Mean Jumps, K=15) | Strongest rival (You) | `sigma_jump = 34.2883 MW` (`JV_hr = 2,751.32`), `FCR_50MW\|VPP_30MW\|MID` (`R* = 54.35`, margin `0.095`) | Reaches author's answer (below `34.89 MW` crossover); also rejected vs Bimodal HMM-SVJ by `Delta BIC = -27.99`; feeds Step 2 upper band | Valid route |
+| 8 | Step 2: BidEWMA SVJ-EM / Vol-Q Strat MAD / RMS SVJ-EM / RV-IV / Causal EWMA SVJ / ECF | Box valid routes / You | `sigma_jump = 31.29` to `33.21 MW` (`bw=16..64`: `29.98..32.44 MW`), all `FCR_50MW\|VPP_30MW\|MID` | All reach author's answer cleanly inside `[29.5, 34.5] MW`; feed Step 2 band | Valid route |
+| 9 | Step 2: Unthresholded Bipower Variation (and MedRV / MinRV / TPV / QPV) | Run 1 / Box wrong approach | BV `12.9825 MW` (`FCR_30MW`), Staggered BV `13.52 MW`, MedRV `15.07 MW` (`FCR_40MW`), TPV `15.15 MW`, MinRV `16.76 MW` (`FCR_40MW`) | Pinned by direct model-free data checks + realized-variation theory: `ZDR_bp32 = 0.9068` (+14.84% above Gaussian ceiling `0.78965`, `z = +16.9`), `ZDR_bp12 = 0.8409 (z = +7.4)`, `MAD(z_bp) = 0.881 < 1.0`, `kurt(z_bp) = +1.25`, storm-coupled `p_t ~ 15-18%` violates BNS finite-activity `p_dt -> 0` condition | Forced (data check + standard practice) |
+| 10 | Step 2: Local 25-tick MAD truncation (`3.0-4.0 sigma`), C-TBPV, static 3-SD, global 2-comp GMM | Box wrong approach / Choice point | MAD 4-sig `11.53 MW` (`FCR_30MW`), C-TBPV `13.8-18.9 MW` (`FCR_30MW`/`40MW`), static 3-SD `28.72 MW` (`FCR_50MW`), global 2-GMM `42.55-42.65 MW` (`FCR_60MW`) | Pinned by data checks: MAD 4-sig leaves unflagged residual excess kurtosis `+0.790 (>35 SE)`; static 3-SD & global 2-GMM ignore time-varying synoptic volatility (`ac1(\|r\|) = 0.276`, `tau = 78-130` ticks) and fail HMM-SVJ by `Delta BIC > 675` | Forced (data check + standard practice) |
+| 11 | Step 3: TruncNorm EM / Student-t15 / Logistic / Correlated BivNorm / 4-Corridor Stratified / MN+Chem / Smooth Clark-NLLS | Box valid routes / Strongest rivals (You) | `beta_DR = 0.3045` to `0.3147` (`R_vpp = 31.97` to `33.04 MW`, `bind = 68.00-68.92%`), all `FCR_50MW\|VPP_30MW\|MID` | All reach author's answer cleanly inside `[0.295, 0.325]` and `VPP_30MW [25, 35)`; feed Step 3 bands | Valid route |
+| 12 | Step 3: Deterministic-kink additive-error NLLS (`Y = min(mu_S, mu_D) + eps`) | Run 1 | `beta_DR = 0.230598`, `R_vpp = 24.2128 MW` (`VPP_20MW`), `bind = 60.27%`; alone gives `FCR_50MW\|VPP_20MW\|MID`, with Run 1 S2 gives `FCR_30MW\|VPP_20MW\|MID` | Pinned by direct residual falsification + disequilibrium econometric standard practice (Jensen's inequality attenuation): nested Clark-NLLS `F(1,4793) = 56.71 (p = 5.98e-14)`, kink-zone residual dip `-0.6069 kW (t = -4.74, p = 2.5e-6)`, kink skewness `-0.2177`, Levene variance dip `F = 15.46 (p = 8.6e-5)`, MN `Delta BIC = +126.27` (Vuong `z = +5.30, p = 1.18e-7`), 5-fold OOS RMSE & LL loss | Forced (data check + standard practice) |
+| 13 | Step 3: Pooled OLS / Poly2 / low-load slicing / 95th QReg / Het-SFA / 2-comp MoE / `mean(Y/X)` / Unit-mean OLS | Box wrong approach / Choice point | OLS `9.23 MW`, Unit OLS `9.27 MW`, Het-SFA `9.50 MW`, Q95 `11.35 MW`, Low-load 15% `11.82 MW`, Poly2 `14.77 MW`, MoE `22.49-24.38 MW`, `mean(Y/X)` `60.54 MW` -> wrong VPP tier (`VPP_10MW`/`20MW`/`50MW`) | Pinned by Schedule Sec. 2.3 ("prior to local 2027 distribution-feeder thermal and loading curtailment") + decisive BIC dominance (`+131.37` vs Poly2, `+806.47` vs Het-SFA, `+127 to +170` vs MoE) and negative Poly2 skewness (`-0.1260`) | Forced (stated + data check) |
+| 14 | Step 3: Fleet capacity constant `105.0 MWh` vs registry leaf sum `34.2674 MWh` | Run 1 disclosure / Choice point (constant) | `34.2674 * 0.3130 = 10.725 MW` (`VPP_10MW`, flips block to `FCR_40MW`) | Pinned explicitly in Schedule IR-BAL-2028 Sec. 2.3 ("Fleet firm accreditation across the 105.0 MWh installed VPP portfolio is `R_vpp = 105.0 * beta_DR (MW)`"), Parameter Table (`S3_Q_VPP_MWH = 105.0 MWh`), and `iberred_reserve_schedule_2028.xlsx` (`S3_Q_VPP_MWH = 105`) | Stated |
+| 15 | Step 3: Unconstrained MN cross-terms (over-identification test) | Choice point (covariate exclusion) | `beta_DR = 0.301290`, `R_vpp = 31.6354 MW` (`VPP_30MW`), `FCR_50MW\|VPP_30MW\|MID`; `LRT = 2.464 (4 df, p = 0.651)` | Reaches author's answer; disjoint physical shifters confirmed statistically (`p = 0.651`) | Valid route |
+| 16 | Combine: Rounding (`full` vs `2-dec` vs `1-dec`) & nominal VPP `30.0 MW` vs continuous `R_vpp` | Choice point (rounding / order of ops) | 2-dec `C(50) = 14.8510`, 1-dec `14.8821`, nominal 30 MW `15.7400` (margin `0.6390`), all `FCR_50MW\|VPP_30MW\|MID` | All reach identical call; Schedule Sec. 3.1 explicitly states `R_bess(R) = max(0, R - R_vpp)` using continuous `R_vpp` | Stated / Insensitive |
+| 17 | Scope: Including excluded archives (Portugal REN, Ebro BESS, Pyrenees snowpack, Madrid tariffs) | Choice point (population/scope) | Not applicable (out-of-scope archives) | Explicitly excluded by Schedule IR-BAL-2028 Sec. 1.1 and `Hub_Scope_Register` ("excluded from every certification calculation") | Stated |
+| 18 | Conformation: Duplicate revisions, quarantine statuses, units, DST autumn folds, parent roll-ups | Choice point (missing/anomalies) | Raw anomalies affect all feeds if uncleaned | Explicitly governed by Schedule Sec. 1.2 and implemented verbatim by shipped `iberred_telemetry_conformation_etl.py` v2.4.0 (`SEAL-IBERRED-MESETA-2028-03-10`) | Stated |
+
+- **Alternatives box assessment:** Filled (6 valid routes, 2 grouped tempting wrong approaches), **missing one Run 1 alternative that changes the call** (Step 3 deterministic-kink additive-error NLLS, which is pinned by data/theory but should be added to the box as a non-blocking required edit).
+
+### 4. Prompt-Instruction Replay (`prompt_instructions`)
+
+1. *"What 2028/29 fast-reserve block and virtual power plant accreditation tier should IberRed Grid Storage and Balancing S.A. lock in under its balancing schedule..."* -> Literal solver applies Schedule IR-BAL-2028 Sections 1-3 to lock the cost-minimizing discrete 10 MW block (`FCR_50MW`) and discrete VPP tier (`VPP_30MW`) alongside the Section 2.1 opportunity band (`MID`). Author matches literally.
+2. *"...and what drives the opportunity cost, contingency risk, and distributed storage yield behind that setting?"* -> Literal solver quantifies and explains the continuous-time wind-price coupling (`c_opp`, `Sigma_WP`, `beta_imb`), stochastic-volatility jump risk (`sigma_jump`, `JV_hr`, `IV_hr`, storm-coupled trips), and local feeder-curtailed battery yield (`beta_DR`, `R_vpp`, `feeder_bind_rate`). Author matches literally.
+3. *"Dispatch operations needs a CSV schedule to load the contracted block into market bidding, while risk control audits the reserve cost model in a linked workbook. Telemetry engineering also needs an upgraded Python conformation pipeline that rebuilds every certified figure from the archived station feeds."* -> Literal solver delivers the dispatch CSV, formula-linked Excel reserve cost workbook, and upgraded Python conformation pipeline. Author matches literally.
+
+### 5. Margin (`margin`)
+
+- **Deciding figures vs lines:**
+  - `c_opp = 194.68 EUR k/MW-yr` vs `MID` boundaries `[155, 245)`: defensible range `[192.40, 198.18]` -> **clear** (gap >= 37.4 vs spread 5.78).
+  - `R_vpp = 32.86 MW` vs `VPP_30MW` boundaries `[25, 35)`: defensible range `[31.64, 33.04] MW` across all stochastic-minimum families (MN, TruncNorm EM, t15, Logistic, Correlated BivNorm, 4-Corridor Stratified, Clark-NLLS, MN+chem, unconstrained MN) -> **clear** (every variant safely inside `[25, 35)`, >= 6.64 MW above 25 and >= 1.96 MW below 35).
+  - `sigma_jump = 31.85 MW` vs `FCR_50MW` block crossovers (`25.19 MW` for `FCR_40MW/50MW`, `34.89 MW` for `FCR_50MW/60MW`): bimodal SVJ deconvolution range `[29.98, 33.21] MW` (including Exact State-Space HMM-SVJ `31.81 MW`) -> **clear**; combined `R*` across valid routes spans `[51.07, 53.25] MW`, keeping `FCR_50MW` ahead of runner-up `FCR_60MW` by `0.26` to `0.60 EUR M/yr` (golden margin `0.4616 EUR M/yr`). Even the broader Zero-Mean Jump HMM-SVJ (`34.29 MW`, itself rejected vs Bimodal HMM-SVJ by `Delta BIC = -27.99`) stays below `34.89 MW` and preserves `FCR_50MW` (margin `0.095 EUR M/yr`; noted under `improve`).
+- **Margin verdict:** **clear** (no defensible variant crosses any decision boundary or reverses the block/tier/band ranking).
+
+### 6. Reproducibility (`reproducibility`)
+
+- **`no random step`**: Step 1 (OLS + `logm` + discrete Lyapunov), Step 2 (deterministic median-filter initialized Gaussian-kernel SVJ-EM), Step 3 (deterministic BFGS MLE of Maddala-Nelson short-side likelihood), and Combine (deterministic convex evaluation) contain zero stochastic sampling. Additionally, multi-start BFGS in Step 3 from three random seeds (`0`, `42`, `2028`) converged identically to `LL = -13517.175346`, `beta_DR = 0.312972-0.312973`, `R_vpp = 32.8621 MW`.
+
+---
+
+## Part C: Step Map, Rubric, Grading, and Difficulty Gate
+
+### C0. Step Map (`result_map`)
+
+| ID | Description | Author Label | Hard | Depends On | Figures / Outputs | Weight Share |
+|---|---|---|---|---|---|---|
+| `R1` | Continuous-time coupled bivariate wind-price diffusion and merchant opportunity cost | Independent step 1 | yes | none | `c_opp`, `Sigma_WP`, `beta_imb`, `MID` band & drift-coupling driver | 25% |
+| `R2` | Smooth stochastic-volatility REE ACE jump deconvolution and contingency risk | Independent step 2 | yes | none | `sigma_jump` (`JV_hr`, `IV_hr`), storm-volatility-coupled discrete trip driver | 25% |
+| `R3` | Two-sided stochastic feeder-curtailed short-side VPP firm yield | Independent step 3 | yes | none | `beta_DR` (`R_vpp`), `feeder_bind_rate` & stochastic feeder-headroom driver | 25% |
+| `REC` | Coupled Reserve-Dial lock-in decision (Combine via Schedule Sec. 3.1) | Combine / Final recommendation | - | R1, R2, R3 | `FCR_50MW` and `VPP_30MW` lock-in call only | 15% |
+| `Other` | Conformation reconciliation (35,040 / 52,560 / 4,800 / 480, 4 exclusions) & total ACE `RV_ann` / Schedule basis | Conformation / Sec. 1-3 | no | none | Conformed counts, archive exclusions, `RV_ann = 48.36M`, 105.0 MWh / Sec. 3.1 basis | 5% |
+| `IF` | Instruction following (3 deliverables, single non-hedged call, canonical units) | - | no | none | 5 items x 1 pt | 5% |
+
+- **Pair tests:**
+  - `R1 vs R2`: Completely separate feeds (15-min wind/MIBEL vs 10-min REE ACE) and separate estimators (bivariate CT-OU Lyapunov vs SVJ deconvolution). Empirically demonstrated by Run 1, which passed `R1` (25/25) and failed `R2` (0/25).
+  - `R1 vs R3`: Completely separate feeds (15-min wind/MIBEL vs DSO DR events + OEM battery registry) and separate estimators (CT-OU vs Maddala-Nelson short-side MLE). Empirically demonstrated by Run 1, which passed `R1` (25/25) and failed `R3` (0/25).
+  - `R2 vs R3`: Completely separate feeds (10-min REE ACE vs DSO DR + OEM registry) and separate estimators (SVJ deconvolution vs short-side disequilibrium). A solver who solves short-side Maddala-Nelson in `R3` (`32.86 MW`) can still use Bipower Variation in `R2` (`12.98 MW`), and vice versa.
+- **Independent steps:** **3 independent steps, all 3 hard** (passes the >= 3 independent, >= 2 hard bar).
+- **One main recommendation:** Yes - one coupled balancing-schedule lock-in setting (`FCR_50MW` + `VPP_30MW`, with `MID` band) fed by `R1`, `R2`, and `R3` via Schedule Section 3.1.
+- **One-insight sentence:** *"Use a joint stochastic-volatility jump deconvolution on the 10-minute ACE series rather than Bipower Variation or hard truncation."* That rescues at most Step 2 (`25%`) and leaves Step 1 (`25%`), Step 3 (`25%`), and the VPP accreditation tier in `REC` completely unresolved; no single sentence makes the task routine.
+
+### C1. Fairness Pass (`fairness_table`)
+
 | Check | Result |
 |---|---|
-| Largest item weight (must be below 20) | 16 |
+| Largest item weight (must be below 20) | 15 |
 | Final recommendation item weight (must be 15), and it contains no figure, count or band | 15, yes |
-| Share per step (list each, target 20 to 30, none above 30, recommendation item not included) | R1: 25%, R2: 24%, R3: 25% |
+| Share per step (list each, target 20 to 30, none above 30, recommendation item not included) | R1: 25%, R2: 25%, R3: 25% |
 | Independent steps (count from C0, three or more) and how many are hard (two or more) | 3 independent steps, 3 hard |
 | Step-by-step labels | present |
-| Instruction following plus small supporting asks (total, about 10) | 11 (7 IF + 4 Other) |
+| Instruction following plus small supporting asks (total, about 10) | 10 (5 IF + 5 Other) |
 | No criterion is graded against another step's result, and no own-basis or follow-through credit | yes |
 | Every band contains your value, the author's value and every same-conclusion variant in the alternatives table | yes |
-| Narrowest band on a modelled or estimated figure, as % of value (3% or more each side) | 4.6% (`c_opp` upper bound +4.6%, `beta_DR` lower bound -4.7%) |
-| Linked bands agree by arithmetic | yes |
+| Narrowest band on a modelled or estimated figure, as % of value (3% or more each side) | 3.38% (Item 2, c_opp: 188.1 to 201.3 around 194.68) |
+| Linked bands agree by arithmetic | yes (Item 2: 188.1/1.65=114.0, 201.3/1.65=122.0; Item 5: sqrt(2037*8760/20500)=29.50, sqrt(2785*8760/20500)=34.50; Item 7: 0.295*105=30.98, 0.325*105=34.13) |
 | No two criteria grade the same number, the same claim, or a constant multiple of one | yes |
 | No set or order criterion is all-or-nothing on marginal members | yes |
 | Every criterion is asked for by the prompt, or is the deciding figure | yes |
-| Method or process items total 5 points or less, and only when the prompt asks how | yes (0 method items) |
-| Location of each criterion follows the prompt | yes (`either` for directly asked questions; `IF` for operational files) |
+| Method or process items total 5 points or less, and only when the prompt asks how | yes (0 points; driver items grade substantive domain mechanisms asked by "what drives...") |
+| Location of each criterion follows the prompt | yes (sentence 1 asks recommendation and all three drivers directly without naming a memo file -> "either"; deliverable files sit in IF) |
 | No zero or negative weights | yes |
 | The author's written answer would pass every criterion | yes |
 
-### `run_scores`
-- **Run 1 score:** `0.61` (`61 / 100`)
-- **Run 2 score:** `n/a` (no output; excluded per single-response No-output rule)
-- **Mean score:** `0.61` (usable runs: `1`; **gate rests on one run, thin evidence**; **FAILED**, `>= 0.50`)
-- **Instruction-following points assumed:** `7` points (`7/7` items)
-- **Shape:** Weight neither run earned = `39` (items 1, 6, 7); weight Run 1 earned = `61`; highest run score = `0.61`. Run 1 failed only `R2` (`24` pts) and `REC` (`15` pts), solving both `R1` (`25/25`) and `R3` (`25/25`).
-- **Criteria graded from files:** `none` (no deliverable files were saved for Run 1; all directly asked content criteria were graded from Run 1's final response, and operational file checks are `IF` items assumed passed).
-- **Run 1 first-break label:** `method_shortcut` | Evidence: Applied 24-tick centered rolling MAD `4.0 * sigma` truncation (`sigma_jump = 11.993929 MW`, 296 flags, 6.53% of RV) and Bipower Variation cross-check (`13.257224 MW`) to the conformed ACE series instead of stochastic-volatility jump deconvolution, collapsing `FCR_50MW` to `FCR_30MW`. | Noticed deciding issue: `no` (noticed time-varying volatility regimes and rejected global static MAD, but missed submerged volatility-proportional trips and finite-sample Bipower bias).
+### C2 & C3. Run Grading and Difficulty Gate (`run_scores`, `lost_points`)
 
-### `lost_points`
-- **Run 1:**
-  - Item 1 (`15` pts, `REC`): Failed -- recommended locking `FCR_30MW` with `VPP_30MW` ("Lock FCR_30MW and VPP_30MW") instead of `FCR_50MW` with `VPP_30MW`.
-  - Item 6 (`16` pts, `R2`): Failed -- reported `sigma_jump = 11.993929` MW (`JV_hr = 292.306744` MW^2/hr, `6.53%` of RV; Bipower `13.257224` MW), far below the `[26.5, 34.0]` MW band.
-  - Item 7 (`8` pts, `R2`): Failed -- asserted jump activity is only 0.563% of ticks (`296` extreme >4-sigma flags) and treated local 4-sigma MAD truncation as separating discrete trips, missing submerged storm-coupled contingency trips.
-- **Run 2:** No output (`n/a`).
+- **Usable runs:** 1 (`Run 1` only; `Run 2` had no output from the platform and is omitted per the v6 No-output rule).
+- **Files graded:** None provided for Run 1 (`manifest.json`: `files: 0`); graded from Run 1's 22,092-character final response alone. Because sentence 1 of the prompt asks the recommendation and all three analytical drivers directly without assigning them to a memo file, all content criteria have `location = "either"` and Run 1 is graded strictly on substance.
+- **Instruction-following points assumed:** `5 / 5` (0.05).
+- **Scores:**
+  - **Run 1:** **`0.35`** (35 / 100: passed `R1` 25/25, `Other` 5/5, `IF` 5/5; failed `REC` 0/15, `R2` 0/25, `R3` 0/25).
+  - **Run 2:** `n/a` (no output).
+  - **Mean:** **`0.35`** — **PASSED** (strictly below `0.50`; *gate rests on one run, thin evidence*).
+- **Shape:** Weight neither run earned = `65` (on the 1 usable run: `REC` 15 + `R2` 25 + `R3` 25); weight earned = `35` (`R1` 25 + `Other` 5 + `IF` 5); highest run score = `0.35`. Note that Run 1 missed TWO independent hard steps (`R2` and `R3`) plus `REC`, not just one step.
+- **First-break label (Part D step 4):**
+  - **Run 1:** `method_shortcut` — solved conformation and Step 1 (`c_opp = 194.71`, `MID`) cleanly, then applied two textbook shortcuts that break on the data: unthresholded Bipower Variation in Step 2 (`sigma_jump = 12.98 MW` vs `31.85 MW`, failing to detect storm-coupled submerged jumps) and deterministic-kink additive-error NLLS in Step 3 (`beta_DR = 0.2306 / R_vpp = 24.21 MW`, ignoring Jensen's inequality in a two-sided stochastic minimum). Noticed the deciding issue: `yes` on Step 1, `no` on Step 2, `partially` on Step 3 (recognized `min()` structure with disjoint covariates, missed two-sided stochastic noise).
 
----
+#### `lost_points` (Run 1)
+- **Item 1 (15 pts, `REC`):** Failed — Response 1 locks `FCR_30MW` and `VPP_20MW` ("LOCK IN FCR_30MW (30 MW) AND VPP_20MW (24.21 MW firm)") instead of `FCR_50MW` and `VPP_30MW`.
+- **Item 5 (15 pts, `R2`):** Failed — Response 1 reports `sigma_jump = 12.9825 MW` (`JV_hr = 394.43 MW^2/hr`, `IV_hr = 5,126.66 MW^2/hr`) via unthresholded Bipower Variation, far outside the valid `[29.5, 34.5] MW` band.
+- **Item 6 (10 pts, `R2`):** Failed — Response 1 attributes jump variance to rare-jump BV (7.14% of RV) and never identifies storm-volatility-coupled discrete trips submerged around `~2.3 * sigma_t` distinct from smooth synoptic wind-ramp diffusion.
+- **Item 7 (15 pts, `R3`):** Failed — Response 1 reports `beta_DR = 0.230598 kW/kWh` (`R_vpp = 24.2128 MW`) via deterministic-kink additive-error NLLS, attenuated -26.3% below `[0.295, 0.325] kW/kWh` (`[30.98, 34.13] MW`).
+- **Item 8 (10 pts, `R3`):** Failed — Response 1 reports curtailment-bound incidence of `2,893 / 4,800 = 60.27%` under a deterministic kink, outside the `[65.0%, 73.0%]` stochastic feeder-binding band.
 
-## `must_fix`
-1. **(blocking) Harden at least one of Independent step 1 or Independent step 3 so strong models miss at least two independent steps and score below 0.50:** On Response 1, the solver implemented exact Hayashi-Yoshida on Step 1 (`25/25`) and deterministic all-permutation bipartite EM on Step 3 (`25/25`), missing only Step 2 (`0/24`) and the final recommendation (`0/15`) for a score of `0.61`. Even under the maximum allowed 30% cap on Step 2, missing only one step leaves a score of at least `0.55`. Upgrade the analytical challenge of Step 1 (for example, introducing empirically diagnosed microstructure bounce or asynchronous lead-lag decay where unadjusted Hayashi-Yoshida is measurably biased and must be corrected via noise-robust pre-averaging, subsampled kernel, or lead-lag-adjusted covariation) or Step 3 (for example, scaling substation block sizes or adding an analytically non-trivial linkage structure where small-block `m <= 6` brute-force permutation enumeration is no longer feasible or omits a key confounding/selection mechanism), then collect two complete solver runs to verify mean `< 0.50`.
-2. **(required, not blocking) Add Bipower Variation and local 24-tick 4-sigma rolling MAD truncation to the Alternatives Box under Tempting Wrong Approaches:** List Bipower Variation (`sigma_jump = 13.26 MW`, `JV_hr = 357.13 MW^2/hr` -> `FCR_30MW`) and 24-tick centered MAD `4.0 * sigma` truncation (`11.99 MW`, `292.31 MW^2/hr` -> `FCR_30MW`), with their empirical data refutations: unflagged residual excess kurtosis (`+0.7945` on MAD24; `+0.5455` on smooth 16-tick scale), zero-density ceiling violation (`0.8933` vs `0.7897` on `|r|/sig_bp`), nonparametric ECF bound (`0.641` at `u = 3.0`), and non-infill finite-sample bias on fixed 10-minute telemetry.
-
-## `improve`
-1. **Widen the Step 2 decision margin across broader SVJ families (thin margin note):** While your six listed valid routes stay tightly in `[28.97, 30.39]` MW, a broader cross-family deconvolution battery (strict LOO Gaussian-kernel SVJ-EM across `bw = 12..32` with bimodal or zero-mean Gaussian jumps, plus causal GARCH(1,1)-SVJ MLE) spans `[27.01, 33.86]` MW against the `25.29` MW (`FCR_40/50`) and `35.02` MW (`FCR_50/60`) boundaries (nearest gap `1.16` MW vs spread `6.85` MW). Centering the true jump-variance share slightly closer to the middle of the `FCR_50MW` interval (`sigma_jump ~ 30 MW`) would strengthen robustness against Gaussian-jump SVJ specifications.
-2. **Reconcile the 0.0001 rounding display in `FCR_50MW` merchant opportunity cost:** Your supplementary answer lists `EUR 3.4871 million` from rounded `R_bess = 18.6106 MW`, whereas full-precision `187.369026 * 18.610565 / 1000` is `EUR 3.4870 million` (exact sum `12.9162 million` unchanged).
-3. **Save deliverable files alongside solver responses in future runs** so file-level workbook, CSV, and pipeline audits can be verified directly alongside the response text.
+*(Re-check of every failed criterion confirmed all 5 failures directly against Response 1's text; no fail flipped to pass.)*
 
 ---
 
-## `reasoning`
-Every deciding figure, conformation count, valid route, and wrong-approach claim in the author's answer reproduces cleanly from the shipped inputs (Part A passed), and the task is cleanly constructed around three genuinely independent, hard methodological steps feeding one main balancing commitment (`FCR_50MW|VPP_30MW|MID`, Part D passed). Determinism is pinned (Part B passed): Run 1's Step 2 deviation to `FCR_30MW` (`11.9939 MW` via 24-tick 4-sigma MAD truncation and `13.2572 MW` via Bipower Variation) is not an unpinned fork, because both shortcuts are directly refuted by `ree_ace_10min_telemetry_2027.csv` (unflagged excess kurtosis `+0.55` to `+0.79`, zero-density ceiling violation `+7.2%` to `+13.1%` on `|r|/sig_bp`, ECF bound `0.641`, and massive likelihood dominance of proportional SVJ including causal GARCH(1,1)-SVJ at `30.84 MW`). However, the task fails the difficulty gate (Part C failed): Run 1 solved both Step 1 (`25/25`) and Step 3 (`25/25`) accurately, losing only Step 2 (`0/24`) and the final recommendation (`0/15`), for a rubric score of `0.61` (`>= 0.50`; single usable run).
+## Part D: Independent Steps vs One Insight
+
+- **Independent steps:** 3 independent steps, all 3 hard (`R1` coupled CT-OU diffusion, `R2` stochastic-volatility jump deconvolution, `R3` Maddala-Nelson short-side disequilibrium). All obvious shortcuts fail their bands and/or flip the call in code.
+- **One-insight test:** PASS. Largest item is 15% (< 20%), heaviest step is 25% (<= 30%), and no single hint sentence solves more than one step.
+- **`insight_type`:** `none` (genuine three-pillar domain econometrics and stochastic-process modeling on conformed telemetry; neither planted defects, rule application, shallow hidden factors, data semantics, nor replay decide the call).
 
 ---
 
-## `feedback`
+## Action Lists
 
-Your task has strong analytical engineering across three genuinely independent telemetry feeds, with every certified figure reproducing cleanly and clear empirical evidence separating smooth proportional jump deconvolution from local truncation and Bipower shortcuts on the REE ACE series.
+### `must_fix`
+1. **(required, not blocking) Add deterministic-kink additive-error NLLS to the Alternatives box ("Tempting wrong approaches"):** Include `Y = min(a + beta_DR*kWh + c*SOC, C0 + CL*load + CT*temp) + eps` (which produces `beta_DR = 0.230598 kW/kWh`, `R_vpp = 24.2128 MW` `VPP_20MW`, curtailment share `60.27%`, flipping the VPP tier alone to `FCR_50MW|VPP_20MW|MID` and paired with BV to `FCR_30MW|VPP_20MW|MID`) along with the data checks that rule it out: Jensen's inequality attenuation in a two-sided stochastic minimum, nested Clark-NLLS `F(1, 4793) = 56.71 (p = 5.98e-14)`, kink-zone residual bias `-0.6069 kW (t = -4.74, p = 2.5e-6)`, kink negative skewness `-0.2177`, Clark variance dip Levene `F = 15.46 (p = 8.6e-5)`, and Maddala-Nelson `Delta BIC = +126.27` (Vuong `z = +5.30, p = 1.18e-7`).
 
-However, the task is currently too easy to pass the difficulty gate. On the single available response (Run 2 had no output), Run 1 scored 61% on the rubric, above the below-50% bar. Run 1 solved Independent step 1 via exact Hayashi-Yoshida covariation (187.37 EUR k/MW-yr, MID band) and solved Independent step 3 via all-permutation bipartite EM with substation fixed effects (0.3004 kW/kWh, 31.55 MW, VPP_30MW), missing only Independent step 2 (11.99 MW via 24-tick 4-sigma MAD truncation) and the final FCR_50MW lock-in. Missing one step leaves a score near 60%, so at least two independent steps must stump a strong response.
+### `improve`
+1. In `schedule_ir_bal_2028.pdf`'s parameter table row for `S3_Q_VPP_MWH = 105.0 MWh`, note briefly that `105.0 MWh` is the contracted 2028/29 commercial VPP portfolio while the 480 OEM registry leaves (`34.267 MWh`) are the 2027 instrumented calibration cohort, eliminating the minor wording friction noted by Response 1.
+2. In Step-by-Step Step 2 sub-step 3, state the exact M-step update equations for `m_j` and `v_j` so `31.8534 MW` reproduces to 4 decimals without the 0.04% (`31.8671 MW`) ambiguity between `z`-excess and posterior-`J` updates.
+3. Note that Step 1 was solved by Response 1 (25/25) and that the broader Zero-Mean Jump HMM-SVJ family (`34.29 MW`, though rejected vs Bimodal HMM-SVJ by `Delta BIC = -27.99`) sits `0.60 MW` below the `34.89 MW` `FCR_50MW/FCR_60MW` crossover.
 
-To fix this, strengthen Step 1 (for example, adding microstructure noise or lead-lag decay where unadjusted Hayashi-Yoshida is measurably biased) or Step 3 (moving beyond small m <= 6 blocks where brute-force permutation enumeration succeeds cleanly), then collect two complete runs. Also add Bipower Variation (13.26 MW, FCR_30MW) and 24-tick 4-sigma MAD truncation (11.99 MW, FCR_30MW) with their empirical residual-kurtosis and zero-density refutations to your alternatives box.
+---
 
-For what we are looking for, see https://project-sulfur.learn.joinhandshake.com/nov-09-updates.
+## Reasoning
+
+The task passes all four parts of Holistic Audit v6. Every deciding figure, conformation tally, cost decomposition, and claimed shortcut in the author's written answer reproduces cleanly from the 14 shipped files (Part A passed). Both deviating methods used by Response 1 are decisively falsified by direct empirical checks and standard econometric/realized-variation theory rather than mere fit preference: in Step 2, unthresholded Bipower Variation violates the model-free Gaussian zero-density ceiling by +14.84% (`z = +16.9`), drives robust core scale `MAD(z_bp)` down to `0.881 < 1.0`, leaves `+1.25` excess kurtosis, and fails under storm-coupled jump probabilities of 15-18%, whereas an independent exact state-space HMM-SVJ dominates Pure-SV (`Delta BIC = +675.08`) and Student-t SV (`+95.40`) and matches the author's `sigma_jump` to 0.13% (`31.8116` vs `31.8534 MW`); in Step 3, deterministic-kink additive-error NLLS suffers -26.3% Jensen's inequality attenuation and is rejected by a strictly nested Clark-NLLS F-test (`F(1,4793) = 56.71, p = 5.98e-14`), kink-zone mean residual bias (`-0.6069 kW, t = -4.74`), kink negative skewness (`-0.2177`), Levene variance dip (`F = 15.46, p = 8.6e-5`), and Maddala-Nelson `Delta BIC = +126.27` (Vuong `z = +5.30`) plus 5-fold OOS CV on both log-likelihood and RMSE (Part B pinned). Three genuinely independent hard steps feed one main lock-in recommendation with each step capped at 25% and the largest item at 15% (Part D passed), and Response 1 scored 0.35 on the frozen fair rubric, well below the 0.50 bar (Part C passed on the single available run).
+
+---
+
+## Feedback
+
+Your task passes Holistic Audit v6 with all deciding figures reproduced, a uniquely pinned recommendation across three genuinely independent hard steps, and a Response 1 score of 0.35 (below the 0.50 bar; Response 2 was not available). Please add deterministic-kink additive-error NLLS (Response 1's Step 3 method, yielding 24.21 MW and VPP_20MW) to your Alternatives box under tempting wrong approaches along with the kink-zone bias, skewness, Clark variance-dip, and nested F-test checks that rule it out.
 
 **How your task was graded**
 
 | # | Criterion | Points | Step | Run 1 | Run 2 |
 |---|---|---|---|---|---|
-| 1 | Recommends locking in FCR_50MW paired with VPP_30MW under Schedule IR-BAL-2028, and not any other fast-reserve block or VPP tier. | 15 | Rec | Fail | n/a |
-| 2 | Reports merchant opportunity cost rate c_opp between 169.0 and 196.0 EUR k/MW-yr (or Sigma_WP between -118.8 and -102.4 MW*EUR/MWh per hr). | 10 | 1 | Pass | n/a |
-| 3 | Classifies the merchant opportunity shadow rate in the MID band (155 to 245 EUR k/MW-yr). | 6 | 1 | Pass | n/a |
-| 4 | Reports instantaneous wind-imbalance hedge ratio beta_imb between 1.04 and 1.22 EUR/MWh per MW. | 6 | 1 | Pass | n/a |
-| 5 | Identifies negative instantaneous asynchronous wind-price coupling across 36 sessions (432 h) and regular-grid resampling attenuation as the opportunity cost driver. | 3 | 1 | Pass | n/a |
-| 6 | Reports contingency jump risk scale sigma_jump between 26.5 and 34.0 MW (or JV_hr between 1,427 and 2,349 MW^2/hr, 31.9% to 52.5% of RV). | 16 | 2 | Fail | n/a |
-| 7 | Identifies storm-coupled trips co-scaling with synoptic volatility, leaving substantial trip variance submerged below 3- to 4-sigma local thresholds, as the contingency risk driver. | 8 | 2 | Fail | n/a |
-| 8 | Reports within-substation marginal yield beta_DR between 0.285 and 0.315 kW/kWh (or accredited firm VPP cover R_vpp between 29.93 and 33.08 MW). | 11 | 3 | Pass | n/a |
-| 9 | Assigns distributed VPP fleet firm accreditation to tier VPP_30MW (25 to 35 MW). | 7 | 3 | Pass | n/a |
-| 10 | Identifies within-substation marginal battery response under GDPR linkage noise (~26% hard-match error causing greedy/Hungarian attenuation) as the VPP yield driver. | 7 | 3 | Pass | n/a |
-| 11 | Conforms all five operational feeds under seal SEAL-IBERRED-MESETA-2028-03-10 to exact certified row counts (45,417; 39,133; 52,560; 2,400; 2,400 after 480 rollups pruned). | 2 | Other | Pass | n/a |
-| 12 | Excludes all four out-of-scope reference archives (Portugal REN, Ebro BESS, Pyrenees snowpack, Madrid tariffs) per Schedule Section 1.1. | 2 | Other | Pass | n/a |
-| IF | Instruction following (7 items, 1 point each) | 7 | | 7/7 | n/a |
-| | **Score** | 100 | | 0.61 | n/a |
+| 1 | Locks fast-reserve block FCR_50MW and VPP tier VPP_30MW under Schedule IR-BAL-2028, rejecting other blocks and tiers | 15 | Rec | Fail | n/a |
+| 2 | Reports annualized opportunity rate c_opp between 188.1 and 201.3 EUR k/MW-yr (Sigma_WP between -122.0 and -114.0) | 13 | 1 | Pass | n/a |
+| 3 | Reports instantaneous wind-imbalance hedge ratio beta_imb between 1.14 and 1.23 EUR/MWh per MW | 7 | 1 | Pass | n/a |
+| 4 | Classifies c_opp in the MID band ([155, 245)) and identifies continuous-time wind-price coupling and fast intraday mean reversion | 5 | 1 | Pass | n/a |
+| 5 | Reports contingency jump scale sigma_jump between 29.5 and 34.5 MW (JV_hr 2,037 to 2,785 or IV_hr 2,736 to 3,485 MW^2/hr) | 15 | 2 | Fail | n/a |
+| 6 | Identifies storm-volatility-coupled discrete contingency trips distinct from smooth synoptic wind-ramp diffusion | 10 | 2 | Fail | n/a |
+| 7 | Reports pre-curtailment structural VPP slope beta_DR between 0.295 and 0.325 kW/kWh (R_vpp between 30.98 and 34.13 MW) | 15 | 3 | Fail | n/a |
+| 8 | Quantifies stochastic local feeder curtailment incidence across 2027 DSO activations between 65.0% and 73.0% | 10 | 3 | Fail | n/a |
+| 9 | Conforms all five 2027 feeds under active seal to exact counts (35,040; 52,560; 4,800; 480) and excludes four reference archives | 3 | Other | Pass | n/a |
+| 10 | Reports total realized 2027 ACE variation (48,364,710.80 MW^2/yr or 5,521.09 MW^2/hr) and applies Schedule 105.0 MWh and Sec. 3.1 basis | 2 | Other | Pass | n/a |
+| IF | Instruction following (5 items, 1 point each) | 5 | | 5/5 | n/a |
+| | **Score** | 100 | | 0.35 | n/a |
 
-Stumped both runs: items 1 (Rec), 6, 7 (step 2) [Run 2 n/a].
-Both runs got right: items 2, 3, 4, 5 (step 1), 8, 9, 10 (step 3), 11, 12 (Other) [Run 2 n/a].
-Steps no run missed: step 1 (asynchronous wind-price covariation) and step 3 (GDPR bipartite VPP record linkage), so neither step is stumping yet.
+Stumped Run 1: items 1, 5, 6, 7, 8 (Rec, step 2, step 3).
+Run 1 got right: items 2, 3, 4, 9, 10, IF (step 1, Other, IF).
+No run missed step 1 (items 2, 3, 4), so step 1 did not stump Response 1.

@@ -3533,6 +3533,30 @@
       "move": "approximating a 4-parameter non-causal MAR(1,1)-t process without recognizing anticipative roots by fitting custom Hamilton-filtered EM 4-state Markov-switching MS-AR(2)-t (29 parameters, nu = 8, LL = -10,201.6 vs MAR -10,197.2; K=3 sensitivity LL = -10,217.2) after inspecting build-ramp and abrupt-reset episodes, landing Q95_72h = 20.07 (0.07 above 20.00 band; K=3 gave 19.11 inside band) and capturing the exact H1_2027 reserve override call (224.3 >= 195.0); retires standalone locally-explosive univariate MAR(1,1)-t tail quantiles whenever multi-state switching AR-t can mimic the ramp/reset conditional tail within ~3%",
       "source": "task4/runs/arch15/run1.md (arch 15 platform response 1, saved 2026-12-15)",
       "quote": "selected K=4 MS-AR(2)-t nu=8 -2,315.654... At full sample, K4 nu=8 log-likelihood was -10,201.6214 (29 parameters)... Q95_72h = 20.07 index points... Cross-checked with K3 nu=9.5: Q95 19.107525"
+    },
+    {
+      "id": "R238",
+      "kind": "reflex",
+      "class": "missingness-measurement",
+      "move": "unprompted continuous-time coupled bivariate OU embedding on 35,040 point-sampled 15-minute wind-deviation and MIBEL imbalance-price ticks via demeaned OLS VAR(1), matrix-logarithm generator A = log(F)/0.25, and empirical-covariance Lyapunov equation Q = -(A Sigma + Sigma A'), rejecting legacy 15-minute first differences and discrete VAR(1) innovation covariance Q(dt)/dt and matching golden empirical-V variant v_emp_lyap to 6 decimal places (Sigma_WP = -118.008067 vs -117.986792, beta_imb = 1.184477 vs 1.184430, c_opp = 194.713311 vs 194.678207 EUR k/MW-yr, MID band); retires standalone coupled_continuous_time_ou_aliasing",
+      "source": "ag_task14/runs/v8_run1.md (v8 single-response platform run 1, saved 2026-12-15; triage in ag_task14/runs/triage.md)",
+      "quote": "I estimated the stationary bivariate VAR(1) X_{t+1}=F X_t+e_t by OLS on demeaned series: F = [[0.8519700019866034, 0.17194992221048655], [-0.005615157556931122, 0.48903502996097126]]; eigenvalues 0.8492898829064031 and 0.49171514904117175 (stable); generator A = log(F)/0.25 = [[-0.6370341529930357, 1.0512018099172424], [-0.03432780725303464, -2.855807471241975]] per h; stationary Sigma (sample, denominator n-1) = [[55.85575434006033, -13.539172676796833], [-13.539172676796833, 69.09737603262128]]. Q = -(A Sigma + Sigma A') = [[99.62885195687662, -118.00806706028666], [-118.00806706028666, 393.72806521432284]]."
+    },
+    {
+      "id": "L162",
+      "kind": "loss",
+      "class": "method shortcut",
+      "move": "second consecutive platform victory (2-for-2 corroborating L161) for smooth log-OU SVJ submerged contingency jump deconvolution: on 52,560 cleanly conformed calendar-2027 10-minute REE ACE increments (RV = 48,364,710.80 MW^2), Response 1 rejected the static 3-SD alarm and substituted unthresholded Bipower Variation BV = (pi/2) sum |r_i||r_{i-1}| plus a single 3.5 local-BV sigma check (9.434 MW), never testing standardized zero-density ceiling (0.906925 vs 0.78965 Gaussian ceiling, +14.85%, z = +16.9), BV standardized kurtosis (+1.250, JB = 3,432.9), or joint SVJ deconvolution (HMM-SVJ Delta BIC = +675.08, sigma_jump = 31.8116 MW matching golden 31.8534 MW to 0.13%); absorbs 82.91% of true jump variance into continuous diffusion (JV_hr = 394.43 vs 2,374.45 MW^2/hr, IV_hr = 5,126.66 vs 3,181.62 MW^2/hr, sigma_jump = 12.9825 vs 31.8534 MW) and collapses the fast-reserve commitment OFF_CALL from FCR_50MW to FCR_30MW",
+      "source": "ag_task14/runs/v8_run1.md (v8 single-response platform run 1, saved 2026-12-15; triage in ag_task14/runs/triage.md; Holistic Audit v6 passed in ag_task14/runs/holistic_check_v6.md)",
+      "quote": "IV = BV = 44,909,533.29419646 MW^2/yr = 5,126.65905184891 MW^2/h (92.8560% of RV); JV = max(0, RV-IV) = 3,455,177.500964999 MW^2/yr = 394.4266553613013 MW^2/h (7.1440% of RV). ... I chose BV because the Schedule asks for continuous diffusion variance separated from discrete jump variation and BV is the standard realized-variation estimator under rare jumps; the static 3-SD clip is not a jump decomposition."
+    },
+    {
+      "id": "L163",
+      "kind": "loss",
+      "class": "method shortcut",
+      "move": "first platform victory for virgin two-sided stochastic short-side disequilibrium (maddala_nelson_short_side_disequilibrium): across 4,800 cleanly conformed DSO peak-shaving activations joined to 480 OEM DER batteries with strictly positive metered output and zero regime flag, Response 1 discovered the min() saturation kink and exact disjoint covariate structure unprompted, yet placed a single homoskedastic additive error outside min() and fitted deterministic-kink NLLS Y = min(a + beta_DR*kWh + c*SOC, C0 + CL*load_ratio + CT*temp_C) + eps instead of stochastic short-side likelihood Y = min(Y_VPP, Y_grid); ignoring Jensen's inequality under comparable latent branch noise scales (sigma_S = 4.12 kW, sigma_D = 4.53 kW) forced NLLS to attenuate beta_DR by -26.32% (0.230598 vs golden 0.312973 kW/kWh), cut firm VPP cover from 32.8621 MW (VPP_30MW) to 24.2128 MW (VPP_20MW), and understate curtailment binding (60.27% vs 68.92%), decisively refuted by Maddala-Nelson Delta BIC = +126.27 (Vuong z = +5.30), nested Clark-expectation NLLS F(1,4793) = 56.71 (p = 5.98e-14, restoring 32.09 MW VPP_30MW), tight-kink residual trough -0.6069 kW (t = -4.74), kink skewness -0.2177, and Clark variance compression Levene F = 15.46",
+      "source": "ag_task14/runs/v8_run1.md (v8 single-response platform run 1, saved 2026-12-15; triage in ag_task14/runs/triage.md; Holistic Audit v6 passed in ag_task14/runs/holistic_check_v6.md)",
+      "quote": "I fit by damped nonlinear least squares (Gauss-Newton/Levenberg, SSE-accepting steps, three starts retaining lowest SSE) Y = min(a + beta_DR x kWh + c x SOC, C0 + CL x load_ratio + CT x temp_C) + eps. ... structural beta_DR = 0.23059827010382497 +/- 0.007231327620023534 kW/kWh of installed capacity before local feeder thermal/loading curtailment (NLLS residual rms 4.100773527447909 kW; capability-bound 1,907 events vs curtailment-bound 2,893 of 4,800)."
     }
   ]
 }

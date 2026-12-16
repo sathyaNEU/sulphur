@@ -20,6 +20,8 @@ from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
 import numpy as np
+from scipy.optimize import minimize
+from scipy.stats import levene as _levene, norm as _norm, skew as _skew, ttest_1samp as _ttest_1samp
 
 GEN_DIR = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.abspath(os.path.join(GEN_DIR, ".."))
@@ -129,6 +131,150 @@ def _cost_curve_rows(c_opp: float, sig_jump: float, r_vpp: float) -> List[Dict[s
 def _band(gold: float, vals: List[float], floor_rel: float = 0.035) -> List[float]:
     half = max(floor_rel * abs(gold), 1.25 * max(abs(v - gold) for v in vals))
     return [round(gold - half, 6), round(gold + half, 6)]
+
+
+def _fit_det_kink_nlls_diagnostics(cut_world: dict, p3: dict) -> Dict[str, Any]:
+    """Fit deterministic-kink additive-error NLLS Y = min(mu_S, mu_D) + eps and strictly nested
+    Clark-expectation NLLS E[min(Y_S, Y_D)] on the conformed 4,800-row Step 3 panel, returning
+    exact refutation diagnostics against Maddala-Nelson MLE."""
+    s3 = cut_world["s3"]
+    X, Z, W1, W2, Y = s3["X"], s3["Z"], s3["W1"], s3["W2"], s3["Y"]
+    n = len(Y)
+    p_mn = np.asarray(p3["p_mn"], dtype=float)
+
+    def _nlls_sse(th: np.ndarray) -> float:
+        mu_s = th[0] + th[1] * X + th[2] * Z
+        mu_d = th[3] + th[4] * W1 + th[5] * W2
+        r = Y - np.minimum(mu_s, mu_d)
+        return float(np.dot(r, r))
+
+    # Exact piecewise Gauss-Newton / alternating branch OLS + Nelder-Mead polish
+    A_s = np.column_stack([np.ones(n), X, Z])
+    A_d = np.column_stack([np.ones(n), W1, W2])
+
+    def _gn_polish(th_init: np.ndarray) -> np.ndarray:
+        th_cur = np.asarray(th_init, dtype=float).copy()
+        sse_cur = _nlls_sse(th_cur)
+        lam = 1e-4
+        for _ in range(250):
+            mu_s = A_s @ th_cur[:3]
+            mu_d = A_d @ th_cur[3:]
+            use_s = mu_s <= mu_d
+            r = Y - np.where(use_s, mu_s, mu_d)
+            J = np.zeros((n, 6), dtype=float)
+            J[use_s, :3] = A_s[use_s]
+            J[~use_s, 3:] = A_d[~use_s]
+            H = J.T @ J + lam * np.eye(6)
+            g = J.T @ r
+            try:
+                step = np.linalg.solve(H, g)
+            except np.linalg.LinAlgError:
+                break
+            accepted = False
+            for alpha in (1.0, 0.5, 0.25, 0.1, 0.02, 0.005):
+                cand = th_cur + alpha * step
+                sse_cand = _nlls_sse(cand)
+                if sse_cand < sse_cur - 1e-12:
+                    th_cur, sse_cur = cand, sse_cand
+                    lam = max(1e-8, lam * 0.5)
+                    accepted = True
+                    break
+            if not accepted:
+                lam *= 5.0
+                if lam > 1e6:
+                    break
+        return th_cur
+
+    starts = [
+        np.array([p_mn[0], p_mn[1], p_mn[2], p_mn[4], p_mn[5], p_mn[6]], dtype=float),
+        np.array([17.0, 0.23, 18.0, 65.0, -25.0, -0.2], dtype=float),
+        np.array([15.0, 0.28, 16.0, 68.0, -28.0, -0.25], dtype=float),
+    ]
+    best_th = starts[0]
+    best_sse = _nlls_sse(best_th)
+    for st0 in starts:
+        th_g = _gn_polish(st0)
+        res_nm = minimize(_nlls_sse, th_g, method="Nelder-Mead", options={"xatol": 1e-11, "fatol": 1e-11, "maxiter": 25000})
+        for cand in (th_g, res_nm.x, _gn_polish(res_nm.x)):
+            s_val = _nlls_sse(cand)
+            if s_val < best_sse:
+                best_sse, best_th = s_val, cand
+    th = best_th
+    mu_s_nl = th[0] + th[1] * X + th[2] * Z
+    mu_d_nl = th[3] + th[4] * W1 + th[5] * W2
+    y_hat_nl = np.minimum(mu_s_nl, mu_d_nl)
+    e_nl = Y - y_hat_nl
+    delta_nl = mu_s_nl - mu_d_nl
+    sse_nl = float(np.dot(e_nl, e_nl))
+    sig_nl = math.sqrt(sse_nl / n)
+    ll_nl_i = -0.5 * math.log(2.0 * math.pi * sig_nl * sig_nl) - 0.5 * (e_nl / sig_nl) ** 2
+    ll_nl = float(np.sum(ll_nl_i))
+
+    # Pointwise Maddala-Nelson log-likelihood for exact BIC and Vuong test
+    mu_s_mn = p_mn[0] + p_mn[1] * X + p_mn[2] * Z
+    sig_s_mn = math.exp(float(p_mn[3]))
+    mu_d_mn = p_mn[4] + p_mn[5] * W1 + p_mn[6] * W2
+    sig_d_mn = math.exp(float(p_mn[7]))
+    zs = (Y - mu_s_mn) / sig_s_mn
+    zd = (Y - mu_d_mn) / sig_d_mn
+    dens_mn = (_norm.pdf(zs) / sig_s_mn) * _norm.sf(zd) + (_norm.pdf(zd) / sig_d_mn) * _norm.sf(zs)
+    ll_mn_i = np.log(np.maximum(dens_mn, 1e-300))
+    ll_mn = float(np.sum(ll_mn_i))
+    dbic_vs_mn = (2.0 * ll_mn - 8.0 * math.log(n)) - (2.0 * ll_nl - 7.0 * math.log(n))
+    diff_ll = ll_mn_i - ll_nl_i
+    vuong_z = float((np.sum(diff_ll) - 0.5 * (8.0 - 7.0) * math.log(n)) / (math.sqrt(n) * np.std(diff_ll, ddof=1)))
+    vuong_z_unadj = float(np.sum(diff_ll) / (math.sqrt(n) * np.std(diff_ll, ddof=1)))
+
+    # Kink-zone residual bias, skewness, and Clark variance compression tests
+    m_tight = np.abs(delta_nl) <= 2.0
+    m_near = np.abs(delta_nl) < 4.0
+    m_far = np.abs(delta_nl) >= 8.0
+    kink_t, kink_p = _ttest_1samp(e_nl[m_tight], 0.0)
+    lev_f, lev_p = _levene(e_nl[m_near], e_nl[m_far])
+
+    # Strictly nested Clark-expectation NLLS (1 extra param sigma_eff > 0)
+    def _clark_sse(th_c: np.ndarray) -> float:
+        mu_s = th_c[0] + th_c[1] * X + th_c[2] * Z
+        mu_d = th_c[3] + th_c[4] * W1 + th_c[5] * W2
+        s_eff = math.exp(float(th_c[6]))
+        a = (mu_s - mu_d) / s_eff
+        ey = mu_s * _norm.cdf(-a) + mu_d * _norm.cdf(a) - s_eff * _norm.pdf(a)
+        r = Y - ey
+        return float(np.dot(r, r))
+
+    x0_c = np.append(starts[0], math.log(math.hypot(sig_s_mn, sig_d_mn)))
+    res_c = minimize(_clark_sse, x0_c, method="BFGS", options={"gtol": 1e-8})
+    th_c = res_c.x
+    sse_c = float(res_c.fun)
+    delta_sse = sse_nl - sse_c
+    f_stat = (delta_sse / 1.0) / (sse_c / (n - 7.0))
+
+    bind_cnt = int(np.sum(mu_d_nl < mu_s_nl))
+    return {
+        "beta_dr": round(float(th[1]), 6),
+        "r_vpp_mw": round(float(th[1]) * core.S3_Q_VPP_MWH, 6),
+        "a_vpp": round(float(th[0]), 6),
+        "feeder_bind_count": bind_cnt,
+        "feeder_bind_rate": round(bind_cnt / n, 6),
+        "feeder_bind_pct": round(100.0 * bind_cnt / n, 4),
+        "rms_kw": round(sig_nl, 6),
+        "sse_kw2": round(sse_nl, 2),
+        "loglik": round(ll_nl, 4),
+        "dbic_vs_mn": round(dbic_vs_mn, 2),
+        "vuong_z": round(vuong_z_unadj, 4),
+        "vuong_z_bic_adj": round(vuong_z, 4),
+        "kink_n": int(np.sum(m_tight)),
+        "kink_mean_resid_kw": round(float(np.mean(e_nl[m_tight])), 4),
+        "kink_t_stat": round(float(kink_t), 4),
+        "kink_skew": round(float(_skew(e_nl[m_tight])), 4),
+        "levene_f": round(float(lev_f), 4),
+        "clark_sse_kw2": round(sse_c, 2),
+        "clark_delta_sse": round(delta_sse, 2),
+        "clark_f_stat": round(float(f_stat), 4),
+        "clark_sigma_eff_kw": round(math.exp(float(th_c[6])), 4),
+        "clark_beta_dr": round(float(th_c[1]), 6),
+        "clark_r_vpp_mw": round(float(th_c[1]) * core.S3_Q_VPP_MWH, 6),
+    }
 
 
 def run_analysis(
@@ -264,6 +410,10 @@ def run_analysis(
     # Step 2 Bipower & MAD24 calls when only Step 2 takes that shortcut
     d_s2_mad24 = core.solve_optimal_dial(g1["c_opp"], s2_sh["rigorous"]["sig_jump"], g3["r_vpp"])
     d_s2_bv = core.solve_optimal_dial(g1["c_opp"], s2_sh["one_fact"]["sig_jump"], g3["r_vpp"])
+
+    det_kink_diag = _fit_det_kink_nlls_diagnostics(cut_world, p3)
+    det_kink_diag["alone_call"] = core.classify_dial(g1, g2, {"r_vpp": det_kink_diag["r_vpp_mw"]})
+    det_kink_diag["with_bv_call"] = core.classify_dial(g1, s2_sh["one_fact"], {"r_vpp": det_kink_diag["r_vpp_mw"]})
 
     p_mn = p3["p_mn"]
     figures: Dict[str, Any] = {
@@ -531,6 +681,7 @@ def run_analysis(
                     "beta_dr": round(p3["beta_avg_ratio"], 6),
                     "r_vpp_mw": round(p3["beta_avg_ratio"] * core.S3_Q_VPP_MWH, 6),
                 },
+                "det_kink_nlls": det_kink_diag,
             },
         },
         "cost_curve": curve,

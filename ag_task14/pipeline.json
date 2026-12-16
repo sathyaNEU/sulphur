@@ -4,12 +4,12 @@
   "domain": "energy-systems-utilities",
   "subdomain": "distribution-losses-energy-balance",
   "objective": "etl",
-  "status": "READY",
-  "stage": 5,
-  "stage_name": "READY",
+  "status": "RUNS",
+  "stage": 6,
+  "stage_name": "RUNS",
   "updated": "2026-12-15",
   "approved": "2026-12-15",
-  "resume": "ag_task14 v8 is READY for platform upload: upload ag_task14/target.zip (md5 0a3ac24d517c8e22f0510e7580602531), paste ag_task14/prompt.txt (unchanged, md5 3efa0de43182645c269f94cae14b6ce3), upload ag_task14/golden.zip (md5 317a2175bce9d47f441f1e1cac07be4b), and paste ag_task14/submission.md (md5 74e4f82d9cd7065e3e8f49141059ac0f); after platform Response 1 returns, save to ag_task14/runs/v8_run1.md and run triage.",
+  "resume": "ag_task14 v8 Response 1 triaged at 35.0/100 (Holistic Audit v6 PASS, score 5, 0.35, 0 blocking must_fix; non-blocking NLLS Alternatives Box addition and Valid Stump? block written into submission.md); route SUBMIT — awaiting user confirmation of platform submission to mark SUBMITTED.",
   "card_registered": true,
   "core_pass_level": 5,
   "prompt_rewritten": false,
@@ -17,7 +17,7 @@
     "prompt_txt_md5": "3efa0de43182645c269f94cae14b6ce3",
     "target_zip_md5": "0a3ac24d517c8e22f0510e7580602531",
     "golden_zip_md5": "317a2175bce9d47f441f1e1cac07be4b",
-    "submission_md_md5": "74e4f82d9cd7065e3e8f49141059ac0f",
+    "submission_md_md5": "d20e3cde4d413ed1bcb9d73e4e8656d3",
     "target_files": 14,
     "golden_files": 3
   },
@@ -25,8 +25,9 @@
     "precut": "PASS (122 checks, 0 FAIL, 0 WARN)",
     "effort": "PASS (reflex 10.0/100, any 2 hard steps lost 35/100)",
     "template_check": "PASS (0 BLOCK, 0 WARN, nearest approved 2/6)",
-    "figures_check": "PASS (318/318 matched, 0 absent)",
+    "figures_check": "PASS (336/336 matched, 0 absent)",
     "steps_block_check": "PASS (3 independent steps + Combine, 6 valid routes, 2 wrong approaches)",
+    "stump_block_check": "PASS (1342 words, Response 1 single-response mode, 3 hard steps named, every quote found)",
     "containers": "PASS (0 FAIL, 0 WARN)",
     "checks": "PASS (SF1..SF9, 1-line watermark guard 4 silent failures, row-order invariance, CSV/XLSX/ETL v3.0.0 --check)",
     "verify": "PASS (zero-shared-import independent recomputation from target.zip)",
@@ -49,12 +50,57 @@
     "giveaways": 0,
     "must_fix": []
   },
-  "holistic": null,
+  "holistic": {
+    "mode": "holistic",
+    "date": "2026-12-15",
+    "report": "ag_task14/runs/holistic_check_v6.md",
+    "single_response": true,
+    "verdict": "passed",
+    "score": 5,
+    "correctness": "passed",
+    "determinism": "pinned",
+    "gate_run1": 0.35,
+    "gate_run2": null,
+    "gate_mean": 0.35,
+    "gate_passed": true,
+    "steps": "3 independent steps (3 hard), labels present, heaviest step share 25%, largest item 15%",
+    "blocking_must_fix": [],
+    "non_blocking_notes": [
+      "Add deterministic-kink additive-error NLLS and its empirical data checks to Alternatives Box #2 (RESOLVED in submission.md md5 d20e3cde4d413ed1bcb9d73e4e8656d3)."
+    ],
+    "route": "submit"
+  },
   "runs": {
     "single_response": true,
-    "files": [],
-    "triage": null,
-    "scores": {},
+    "files": [
+      "runs/v8_run1.md"
+    ],
+    "triage": {
+      "date": "2026-12-15",
+      "report": "ag_task14/runs/triage.md",
+      "verdict": "SUBMIT",
+      "projected_score": 35.0,
+      "counterfactual": 35.0,
+      "hard_steps_missed": "2 of 3",
+      "steps_missed": [
+        "Step 2 (L161/L162)",
+        "Step 3 (L163)"
+      ],
+      "steps_made": [
+        "Step 1 (R238)"
+      ],
+      "catches": 0,
+      "construction_tells": "PASS",
+      "route": "SUBMIT"
+    },
+    "scores": {
+      "run1_projected": 35.0,
+      "run1_holistic_v6": 35.0,
+      "run2": null,
+      "mean_projected": 35.0,
+      "counterfactual": 35.0,
+      "platform_rubric_owed": true
+    },
     "void": [
       {
         "architecture": "v2",
@@ -210,9 +256,33 @@
         ],
         "route": "REDESIGN",
         "lesson": "Step 2 (L161 smooth log-OU SVJ submerged contingency jump deconvolution) defeated Response 1 completely (0/25; 24-tick MAD 4.0-sigma truncation 11.99 MW + self-confirming Bipower 13.26 MW vs golden 29.10 MW -> OFF_CALL FCR_30MW; correctness passed & determinism pinned on Holistic Audit v6), while Step 1 (R233 plain two-pointer Hayashi-Yoshida) and Step 3 (R234 small-block m<=6 all-permutation Joint Bipartite EM) were cracked unprompted, leaving score at 60/100 triage (0.61 holistic v6 >= 0.50 bar). Route REDESIGN to v8: KEEP L161 + IberRed world + sealed ETL + convex dial spine, and replace/harden Steps 1 & 3."
+      },
+      {
+        "date": "2026-12-15",
+        "architecture": "v8",
+        "single_response": true,
+        "run1_call": "FCR_30MW|VPP_20MW|MID (OFF_CALL on both block & tier vs golden FCR_50MW|VPP_30MW|MID; C(30)=3.2909M vs C(50)=14.8533M)",
+        "run1_score_projected": 35.0,
+        "run1_holistic_v6": 35.0,
+        "counterfactual": 35.0,
+        "hard_steps_missed": "2 of 3",
+        "loss_classes": [
+          "method_shortcut",
+          "self_confirming_check",
+          "narrow_look"
+        ],
+        "stump_wins_logged": [
+          "L162",
+          "L163"
+        ],
+        "reflexes_logged": [
+          "R238"
+        ],
+        "route": "SUBMIT",
+        "lesson": "BAR MET & ROUTE SUBMIT: Response 1 scored 35.0/100 (Holistic Audit v6 PASS, score 5, correctness=passed, determinism=pinned, gate=0.35, 0 blocking must_fix), missing BOTH contractual dimensions (FCR_30MW and VPP_20MW vs golden FCR_50MW and VPP_30MW). Step 2 (L161/L162 smooth log-OU SVJ submerged jump deconvolution) won 2-for-2 against unthresholded Bipower Variation (12.98 MW vs 31.85 MW; ZDR z=+16.9, HMM-SVJ Delta BIC=+675.08 matching 31.81 MW); Step 3 (L163 virgin Maddala-Nelson short-side disequilibrium MLE) won its first platform test against deterministic-kink NLLS (0.2306 / 24.21 MW VPP_20MW vs 0.3130 / 32.86 MW VPP_30MW; Delta BIC=+126.27, nested Clark-NLLS F=56.71, kink dip -0.6069 kW t=-4.74); Step 1 (R238 coupled CT-OU) cracked unprompted (25/25). Stump block and NLLS Alternatives Box entry written into submission.md with target.zip and golden.zip byte-identical."
       }
     ]
   },
-  "notes": "ag_task14 v8 APPROVED & READY (Stage 5): retains proven L161 (Step 2) + IberRed world + sealed ETL + convex dial spine; replaces cracked Steps 1 & 3 with Coupled CT-OU Embedding and Maddala-Nelson Short-Side Disequilibrium; isolated leak-reader CLEAN and Pass 8 Holistic Audit v6 DETERMINISTIC / APPROVE.",
+  "notes": "ag_task14 v8 RUNS -> ROUTE SUBMIT (Stage 6): Response 1 scored 35.0/100 projected & Holistic Audit v6 PASS (score 5, correctness=passed, determinism=pinned, gate=0.35, 0 blocking must_fix), stumped on 2 of 3 independent hard steps (Step 2 L161/L162 + Step 3 L163) and OFF_CALL on both FCR block and VPP tier; Valid Stump? block and NLLS Alternatives Box entry emitted into submission.md with zero archive mutation.",
   "v4_hardened": true
 }
