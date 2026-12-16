@@ -96,6 +96,10 @@ def load_pack(target_dir=TARGET_DIR):
         "SELECT hub_id, ward_id, tau_peak_min_2025, tau_peak_min_2030, tau_offpeak_road_min_2025 "
         "FROM peak_travel_times_2025_2030"
     ).fetchall()
+    hist_rows = cur.execute(
+        "SELECT hub_id, ward_id, daily_commuters_2022, tau_peak_min_2022, upgraded_2022_2025 "
+        "FROM historical_commuting_2022"
+    ).fetchall()
     conn.close()
 
     M, J = len(hubs), len(wards)
@@ -117,10 +121,19 @@ def load_pack(target_dir=TARGET_DIR):
         tau_2030[hub_idx[hid], ward_idx[wid]] = float(t30)
         tau_offpeak[hub_idx[hid], ward_idx[wid]] = float(toff)
 
+    T_obs_2022 = np.zeros((M, J), dtype=float)
+    tau_2022 = np.zeros((M, J), dtype=float)
+    upgraded_2022_2025 = np.zeros((M, J), dtype=int)
+    for hid, wid, cnt22, t22, upg in hist_rows:
+        T_obs_2022[hub_idx[hid], ward_idx[wid]] = float(cnt22)
+        tau_2022[hub_idx[hid], ward_idx[wid]] = float(t22)
+        upgraded_2022_2025[hub_idx[hid], ward_idx[wid]] = int(upg)
+
     s1_data = {
         "M": M, "J": J, "hubs": hubs, "wards": wards,
         "W_hub": W_hub, "is_core_hub": is_core_hub, "is_outer_ward": is_outer_ward,
         "T_obs": T_obs, "tau": tau, "tau_2030": tau_2030, "tau_offpeak": tau_offpeak,
+        "T_obs_2022": T_obs_2022, "tau_2022": tau_2022, "upgraded_2022_2025": upgraded_2022_2025,
     }
 
     # --- System 2: Semicolon-delimited cadastral CSV + zoning JSON ---
@@ -400,18 +413,27 @@ def run_step1(d):
     variants["LogNormal_Drop5LargeHubs"] = (g, a)
 
     # IIA Rivals (PPML)
-    def fit_ppml(basis_fn):
-        B0, B1 = basis_fn(tau), basis_fn(tau_2030)
-        K = B0.shape[-1]
+    tau_2022 = d["tau_2022"]
+    T_obs_2022 = d["T_obs_2022"]
+    upg_mask = d["upgraded_2022_2025"] == 1
+
+    def fit_ppml(basis_fn, T_fit=None, tau_fit=None):
+        if T_fit is None:
+            T_fit = T_obs
+        if tau_fit is None:
+            tau_fit = tau
+        B_fit = basis_fn(tau_fit)
+        B0, B1, B22 = basis_fn(tau), basis_fn(tau_2030), basis_fn(tau_2022)
+        K = B_fit.shape[-1]
         def nll_grad(theta):
             delta = np.concatenate([[0.0], theta[:J - 1]])
             coef = theta[J - 1:]
-            u = delta[None, :] + np.tensordot(B0, coef, axes=([-1], [0]))
+            u = delta[None, :] + np.tensordot(B_fit, coef, axes=([-1], [0]))
             lp = u - logsumexp(u, axis=1, keepdims=True)
             p = np.exp(lp)
-            nll = -np.sum(T_obs * lp)
-            diff = p * W_hub[:, None] - T_obs
-            return nll, np.concatenate([diff.sum(axis=0)[1:], np.tensordot(diff, B0, axes=([0, 1], [0, 1]))])
+            nll = -np.sum(T_fit * lp)
+            diff = p * W_hub[:, None] - T_fit
+            return nll, np.concatenate([diff.sum(axis=0)[1:], np.tensordot(diff, B_fit, axes=([0, 1], [0, 1]))])
         res = minimize(nll_grad, np.zeros(J - 1 + K), jac=True, method="BFGS")
         delta = np.concatenate([[0.0], res.x[:J - 1]])
         coef = res.x[J - 1:]
@@ -419,15 +441,17 @@ def run_step1(d):
         p0 = np.exp(u0 - logsumexp(u0, axis=1, keepdims=True))
         u1 = delta[None, :] + np.tensordot(B1, coef, axes=([-1], [0]))
         p1 = np.exp(u1 - logsumexp(u1, axis=1, keepdims=True))
-        return float(res.fun), p0, p1, outer_gain_k(p1), commute_hrs_saved_k(p0, p1)
+        u22 = delta[None, :] + np.tensordot(B22, coef, axes=([-1], [0]))
+        p22 = np.exp(u22 - logsumexp(u22, axis=1, keepdims=True))
+        return float(res.fun), p0, p1, p22, outer_gain_k(p1), commute_hrs_saved_k(p0, p1)
 
-    nll_exp, p0_exp, _, exp_gain, exp_acc = fit_ppml(lambda t: (-t)[..., None])
-    nll_tan, p0_tan, _, tan_gain, tan_acc = fit_ppml(lambda t: np.stack([-t, -np.log(t)], axis=-1))
+    nll_exp, p0_exp, _, p22_exp, exp_gain, exp_acc = fit_ppml(lambda t: (-t)[..., None])
+    nll_tan, p0_tan, _, p22_tan, tan_gain, tan_acc = fit_ppml(lambda t: np.stack([-t, -np.log(t)], axis=-1))
     knots = np.quantile(tau, [0.15, 0.30, 0.50, 0.70, 0.85])
     def spline_basis(t):
         cols = [-t, -t**2 / 100.0, -t**3 / 10000.0] + [-np.maximum(0.0, t - k)**3 / 10000.0 for k in knots]
         return np.stack(cols, axis=-1)
-    nll_spl, p0_spl, _, spl_gain, spl_acc = fit_ppml(spline_basis)
+    nll_spl, p0_spl, p1_spl_full, p22_spl, spl_gain, spl_acc = fit_ppml(spline_basis)
 
     # R^2 of spline PPML on 2025 OD counts
     pred_spl = W_hub[:, None] * p0_spl
@@ -499,6 +523,91 @@ def run_step1(d):
     over_gain, over_acc = outer_gain_k(p1_over), commute_hrs_saved_k(p0_over, p1_over)
     gen_gain, gen_acc = outer_gain_k(p1_gen), commute_hrs_saved_k(p0_gen, p1_gen)
 
+    # Historical 2022-2025 timetable acceleration validation (Charter Section 2.3)
+    dT_obs = T_obs - T_obs_2022
+    obs_upg_gain_k = float(dT_obs[upg_mask].sum() / 1000.0)
+
+    def _hist_metrics(dT_pred):
+        e_u = dT_pred[upg_mask] - dT_obs[upg_mask]
+        y_u = dT_obs[upg_mask]
+        rmse_u = float(np.sqrt(np.mean(e_u**2)))
+        r2_u = float(1.0 - np.sum(e_u**2) / np.sum((y_u - y_u.mean())**2))
+        rmse_all = float(np.sqrt(np.mean((dT_pred - dT_obs)**2)))
+        return {
+            "upg_rmse": round(rmse_u, 2),
+            "upg_r2": round(r2_u, 4),
+            "all1440_rmse": round(rmse_all, 2),
+            "pred_upg_gain_k": round(float(dT_pred[upg_mask].sum() / 1000.0), 2),
+        }
+
+    p22_gold = ml_probs_betas(d_gold, np.exp(mu_gold + sig_gold * gh20_z), gh20_p, tau_2022)
+    # Unconstrained 2-way FE log-log OLS benchmark (Run 1 style)
+    ly = np.log(np.maximum(T_obs, 1.0))
+    lt = np.log(tau)
+    ly_2w = ly - ly.mean(axis=0, keepdims=True) - ly.mean(axis=1, keepdims=True) + ly.mean()
+    lt_2w = lt - lt.mean(axis=0, keepdims=True) - lt.mean(axis=1, keepdims=True) + lt.mean()
+    beta_loglog = float(np.sum(lt_2w * ly_2w) / np.sum(lt_2w**2))
+    dT_loglog_back = T_obs - T_obs * (tau_2022 / tau) ** beta_loglog
+
+    # Pooled 2022+2025 20-node GH LogNormal Mixed Logit & strict 2022->2025 out-of-sample check
+    def _fit_ln_general(T_list, tau_list):
+        def nll_g(theta):
+            delta = np.concatenate([[0.0], theta[:J - 1]])
+            mu_b = theta[J - 1]
+            sig_b = np.exp(np.clip(theta[J], -4.0, 2.0))
+            betas = np.exp(mu_b + sig_b * gh20_z)
+            tot_nll = 0.0
+            g_d = np.zeros(J - 1)
+            g_mu, g_logs = 0.0, 0.0
+            for T_m, t_m in zip(T_list, tau_list):
+                u = delta[None, None, :] - betas[:, None, None] * t_m[None, :, :]
+                lp = u - logsumexp(u, axis=-1, keepdims=True)
+                pq = np.exp(lp)
+                P = np.clip(np.tensordot(gh20_p, pq, axes=([0], [0])), 1e-15, 1.0)
+                tot_nll += -float(np.sum(T_m * np.log(P)))
+                W_qmj = gh20_p[:, None, None] * pq * (T_m / P)[None, :, :]
+                grad_u = W_qmj - W_qmj.sum(axis=-1, keepdims=True) * pq
+                g_d += -grad_u.sum(axis=(0, 1))[1:]
+                g_beta = -np.sum(grad_u * (-t_m[None, :, :]), axis=(1, 2))
+                g_mu += float(np.sum(g_beta * betas))
+                g_logs += float(np.sum(g_beta * betas * (sig_b * gh20_z)))
+            return tot_nll, np.concatenate([g_d, [g_mu, g_logs]])
+        x0 = np.concatenate([d_gold[1:], [mu_gold, np.log(sig_gold)]])
+        res = minimize(nll_g, x0, jac=True, method="BFGS")
+        dh = np.concatenate([[0.0], res.x[:J - 1]])
+        bh = np.exp(res.x[J - 1] + np.exp(np.clip(res.x[J], -4.0, 2.0)) * gh20_z)
+        return (
+            ml_probs_betas(dh, bh, gh20_p, tau_2022),
+            ml_probs_betas(dh, bh, gh20_p, tau),
+            ml_probs_betas(dh, bh, gh20_p, tau_2030),
+        )
+
+    _, p25_pool, p30_pool = _fit_ln_general([T_obs_2022, T_obs], [tau_2022, tau])
+    p22_oos_ln, p25_oos_ln, p30_oos_ln = _fit_ln_general([T_obs_2022], [tau_2022])
+    _, p25_oos_spl, _, p22_oos_spl, _, _ = fit_ppml(spline_basis, T_fit=T_obs_2022, tau_fit=tau_2022)
+
+    historical_validation = {
+        "upgraded_pairs": int(upg_mask.sum()),
+        "obs_upg_gain_k": round(obs_upg_gain_k, 2),
+        "backcast_2025_fit": {
+            "lognormal_mxl": _hist_metrics(W_hub[:, None] * (p0_gold - p22_gold)),
+            "spline_ppml": _hist_metrics(W_hub[:, None] * (p0_spl - p22_spl)),
+            "tanner_ppml": _hist_metrics(W_hub[:, None] * (p0_tan - p22_tan)),
+            "exp_ppml": _hist_metrics(W_hub[:, None] * (p0_exp - p22_exp)),
+            "unconstrained_loglog_fe": _hist_metrics(dT_loglog_back),
+        },
+        "oos_2022_to_2025": {
+            "lognormal_mxl": _hist_metrics(W_hub[:, None] * (p25_oos_ln - p22_oos_ln)),
+            "spline_ppml": _hist_metrics(W_hub[:, None] * (p25_oos_spl - p22_oos_spl)),
+            "lognormal_mxl_2030_gain_k": round(outer_gain_k(p30_oos_ln), 2),
+            "lognormal_mxl_2030_hrs_k": round(commute_hrs_saved_k(p25_oos_ln, p30_oos_ln), 3),
+        },
+        "pooled_2022_2025_lognormal_mxl": {
+            "gain_k": round(outer_gain_k(p30_pool), 2),
+            "hrs_k": round(commute_hrs_saved_k(p25_pool, p30_pool), 3),
+        },
+    }
+
     # Structural-invariant diagnostic: Choice-set congestion orthogonality
     C_mj = np.sum(np.exp(-0.10 * tau)[:, None, :] * (1.0 - np.eye(J)[None, :, :]), axis=-1)
     cm = (tau < 18.0) & (T_obs > 5)
@@ -522,24 +631,16 @@ def run_step1(d):
         if outer_j[j]:
             b25 = float(T_obs[core_m, j].sum())
             f30 = float((W_hub[core_m] * p1_gold[core_m, j]).sum())
-            f30_spl = float((W_hub[core_m] * np.exp(
-                (lambda B1: np.zeros((M, J)))(0)
-            )[core_m, j]).sum())  # compute spline 2030 directly below
+            f30_s = float((W_hub[core_m] * p1_spl_full[core_m, j]).sum())
             ward_breakdown.append({
                 "ward_id": d["wards"][j][0],
                 "ward_name": d["wards"][j][1],
                 "base_core_2025": round(b25, 1),
                 "proj_core_2030_mixed_logit": round(f30, 1),
                 "gain_2030_mixed_logit": round(f30 - b25, 1),
+                "proj_core_2030_spline_iia": round(f30_s, 1),
+                "gain_2030_spline_iia": round(f30_s - b25, 1),
             })
-
-    # Recompute spline 2030 ward breakdown cleanly
-    _, _, p1_spl_full, _, _ = fit_ppml(spline_basis)
-    for wb_item in ward_breakdown:
-        j_idx = [w[0] for w in d["wards"]].index(wb_item["ward_id"])
-        f30_s = float((W_hub[core_m] * p1_spl_full[core_m, j_idx]).sum())
-        wb_item["proj_core_2030_spline_iia"] = round(f30_s, 1)
-        wb_item["gain_2030_spline_iia"] = round(f30_s - wb_item["base_core_2025"], 1)
 
     fam_g = [v[0] for v in variants.values()]
     fam_a = [v[1] for v in variants.values()]
@@ -579,6 +680,7 @@ def run_step1(d):
             "cong_slope_hurried": fh_s, "cong_slope_hurried_signed": fh_signed, "cong_t_hurried": fh_t,
             "cong_slope_rigorous": fr_s, "cong_slope_rigorous_signed": fr_signed, "cong_t_rigorous": fr_t,
         },
+        "historical_validation": historical_validation,
         "ward_breakdown": ward_breakdown,
     }
 

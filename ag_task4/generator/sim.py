@@ -15,6 +15,7 @@ SEED_S2 = 4042
 SEED_S3 = 4043
 
 SEED_S1_AUX = 14041
+SEED_S1_HIST = 24041
 SEED_S2_AUX = 14042
 SEED_S3_AUX = 14043
 SEED_DIST_AUX = 14049
@@ -286,6 +287,24 @@ def simulate_step1_world():
     hub_order = aux.permutation(M)
     ward_order = aux.permutation(J)
 
+    # Independent auxiliary RNG for observed 2022 pre-acceleration historical validation archive
+    # (11 inner-core wards +14 min and 5 outer-suburban wards +22 min prior to 2023-2024 acceleration)
+    hist_rng = np.random.default_rng(SEED_S1_HIST)
+    hist_inner = list(range(11))
+    hist_outer_sub = [12, 18, 20, 22, 23]
+    hist_core_hubs = list(range(22))
+    tau_2022 = tau.copy()
+    tau_2022[np.ix_(hist_core_hubs, hist_inner)] = np.clip(tau[np.ix_(hist_core_hubs, hist_inner)] + 14.0, 5.0, 88.0)
+    tau_2022[np.ix_(hist_core_hubs, hist_outer_sub)] = np.clip(tau[np.ix_(hist_core_hubs, hist_outer_sub)] + 22.0, 5.0, 88.0)
+    upgraded_2022_2025 = np.zeros((M, J), dtype=int)
+    upgraded_2022_2025[np.ix_(hist_core_hubs, hist_inner + hist_outer_sub)] = 1
+
+    P_2022_true = ml_probs_betas(delta_true, betas_true, gh40_p, tau_2022)
+    eps_hist = hist_rng.normal(0.0, 0.025, (M, J))
+    P_2022_mean = P_2022_true * np.exp(eps_hist)
+    P_2022_mean /= P_2022_mean.sum(axis=1, keepdims=True)
+    T_obs_2022 = np.array([hist_rng.multinomial(int(W_hub[m]), P_2022_mean[m]) for m in range(M)], dtype=float)
+
     return {
         "M": M, "J": J,
         "hub_ids": hub_ids, "hub_names": HUB_NAMES, "hub_clusters": hub_clusters,
@@ -294,6 +313,7 @@ def simulate_step1_world():
         "res_rd_x": res_rd_x, "res_rd_y": res_rd_y, "ward_order": ward_order,
         "W_hub": W_hub, "tau": tau, "tau_2030": tau_2030,
         "tau_offpeak_road": tau_offpeak_road, "T_obs": T_obs,
+        "tau_2022": tau_2022, "T_obs_2022": T_obs_2022, "upgraded_2022_2025": upgraded_2022_2025,
         "P_true": P_true, "P_2030_true": P_2030_true,
         "delta_true": delta_true,
     }

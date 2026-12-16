@@ -4,11 +4,11 @@
 
 LEAK stops the ship. REVIEW is a reader's call and the /leak-check command's solver's-eye pass reads every REVIEW line. INFO is a sweep that ran and found nothing or was skipped.
 
-Stump terms swept: regional, structural, missed, standard, leontief, rigorous, parcel, hedonic, sector, golden, hurried, office, alonso, disjoint, structural-invariant, direct, off-diagonal, independent, reflex, composite, choice-set, inside, competing-bid, matrix, shortcut
+Stump terms swept: structural, missed, standard, leontief, rigorous, parcel, hedonic, sector, spatial, golden, hurried, office, retention, alonso, disjoint, structural-invariant, direct, off-diagonal, uplift, dedicated, independent, reflex, composite, choice-set, inside
 
 ## 4 design-note vocabulary (REVIEW 2)
-- **REVIEW** `rsmsa_corridor_capacity_report.pdf`: 4 of 25 stump-paragraph terms appear (regional, parcel, sector, office); read whether the document names the move
-- **REVIEW** `rsmsa_deltalijn_spatial_planning_framework.pdf`: 9 of 25 stump-paragraph terms appear (regional, standard, parcel, sector, office, direct); read whether the document names the move
+- **REVIEW** `rsmsa_corridor_capacity_report.pdf`: 4 of 25 stump-paragraph terms appear (parcel, sector, spatial, office); read whether the document names the move
+- **REVIEW** `rsmsa_deltalijn_spatial_planning_framework.pdf`: 11 of 25 stump-paragraph terms appear (standard, parcel, sector, spatial, office, retention); read whether the document names the move
 
 ## 6 ranking artifacts (REVIEW 1)
 - **REVIEW** `rsmsa_deltalijn_spatial_planning_framework.pdf`: names 17 of 20 answer-set candidates beside numbers; confirm it does not rank them on the decision question
@@ -35,6 +35,7 @@ Stump terms swept: regional, structural, missed, standard, leontief, rigorous, p
 ## 9 dates after the setting (clean)
 
 ## 11 prompt gate (clean)
+
 
 ## Solver's-eye read
 
@@ -77,3 +78,19 @@ Stump terms swept: regional, structural, missed, standard, leontief, rigorous, p
 
 **Pass-2 isolated reader verdict:** `CLEAR` (0 `LEAK`, all 3 mechanical `REVIEW` lines ruled `harmless`).
 
+## Solver's-eye read (Pass 3, post `/fix-determinism`)
+
+Isolated Pass-3 `leak-reader` inspected a fresh scratch copy of the repaired `prompt.txt` and all 12 files in `target/` (including the new Charter §§2.1-2.3 & §4.2, Context Brief row 4, and `historical_commuting_2022`) without seeing `DESIGN_NOTE.md`, `submission.md`, `generator/`, or `runs/`:
+
+- **1. Method or step announced:** None names any statistical estimator or structural model family. `prompt.txt` sentence 4 and Charter §§2.1/2.3 pin the fixed-hub-employment / free-ward counterfactual and 2022-2025 pair-level shift validation without naming any commuting model class; Charter §4.2 pins empirical measurement from `regional_subzone_sector_output_panel.csv` over non-survey employment/LQ proxies without naming any I-O estimator or mentioning `nl_macro_business_cycle_index.tsv`.
+- **2. Candidates already ranked:** `none`.
+- **3. Helper-only artifact:** `none`.
+- **4. Answer leak:** `none` (all counts in `rsmsa_corridor_capacity_report.pdf`, including `352 upgraded OD pairs` and `+93,527 commuters/day`, are historical 2020-2025 baseline inventory statistics).
+- **5. Filed sentences read literally:** All operational charter clauses (§§1.2-1.4, 2.1-2.3, 3.1-3.3, 4.1-4.3) fix scope, counterfactual totals, units, vintage, and empirical sources cleanly with zero numerical answer disclosure.
+- **6. One thing:** `none` - all three analytical pillars remain independent and substantive across separate archives.
+- **REVIEW verdicts (all 3 mechanical REVIEW lines):**
+  1. `rsmsa_corridor_capacity_report.pdf` (Sweep 4: `parcel`, `sector`, `spatial`, `office`): **`harmless`**.
+  2. `rsmsa_deltalijn_spatial_planning_framework.pdf` (Sweep 4: `standard`, `parcel`, `sector`, `spatial`, `office`, `retention`): **`harmless`**.
+  3. `rsmsa_deltalijn_spatial_planning_framework.pdf` (Sweep 6: names 17 of 20 answer-set candidates beside tier cutoffs): **`harmless`**.
+
+**Pass-3 isolated reader verdict:** `CLEAR` (0 `LEAK`, all 3 mechanical `REVIEW` lines ruled `harmless`).

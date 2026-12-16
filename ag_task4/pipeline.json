@@ -2,9 +2,9 @@
   "task": "ag_task4",
   "architecture": "v3",
   "doctrine": "throughout",
-  "status": "RUNS",
-  "stage": 6,
-  "stage_name": "runs",
+  "status": "READY",
+  "stage": 5,
+  "stage_name": "ready",
   "updated": "2026-12-16",
   "prompt_rewritten": true,
   "domain": "urban-regional-science",
@@ -21,71 +21,72 @@
   "drawn_at": "2026-12-16",
   "ready_at": "2026-12-16",
   "md5": {
-    "prompt.txt": "aeb0b9b6ed632103c212ddfa9f961856",
-    "target.zip": "2f07891022f2ee9f8b9108ff19029388",
-    "golden.zip": "b2a0d68ef4a665473b99ca3d5233d3bf",
-    "submission.md": "0b1f843b23c44a6f619717014d83c1c4"
+    "prompt.txt": "73e533987e817573ddb68f2c560f20d5",
+    "target.zip": "e7a8a57353c6deba42ce3e42d2d222e5",
+    "golden.zip": "842b58628aab25681eec2a74cbfcc8f9",
+    "submission.md": "bd002cc6c9839a249e43eb784d47ce14"
   },
   "gates": {
     "corelib": "CORE PASS level 5",
     "template_check": "PASS (0 BLOCK, 0 WARN)",
     "precut": "PASS (0 FAIL, 0 WARN)",
     "containers": "PASS (0 FAIL, 0 WARN)",
-    "figures": "PASS (189/189)",
+    "figures": "PASS (all submission.md figures verified)",
     "effort": "PASS (pair estimate 10/100; largest single hint 1 of 6)",
-    "checks": "PASS (91/91 assertions)",
-    "verify": "PASS (independent zero-shared-code)",
+    "checks": "PASS (101/101 assertions including SF11, SF12, PDF_CLEAN_PAGES)",
+    "verify": "PASS (independent zero-shared-code including historical_commuting_2022)",
     "rebuild": "PASS (byte-identical)",
-    "determinism_judge": "DETERMINISTIC / APPROVE (pass 2: 58 figures, 0 mismatches, 34 forks pinned)",
-    "leak_reader": "CLEAR (pass 2: 0 LEAK, 3 mechanical REVIEW lines ruled harmless)",
-    "stump_block": "PASS (1544 words, 3 hard steps, all quotes verbatim)",
-    "holistic_v6": "passed score 5 (Run 1 0.10 strict / 0.18 substantive, 0 must_fix)"
+    "freeze": "PASS (determinism mode: 0 frozen figures or main-call items moved)",
+    "determinism_judge": "DETERMINISTIC / APPROVE (pass 3: 0 mismatches, 0 unpinned forks across SF11 & SF12, 0 giveaways, Fix: none)",
+    "leak_reader": "CLEAR (pass 3: 0 LEAK, 3 mechanical REVIEW lines ruled harmless)",
+    "holistic_v6": "pending fresh post-fix platform run (pre-fix run archived in runs/v3_pre_fix/)"
   },
+  "returned": [
+    {
+      "date": "2026-12-16",
+      "source": "platform Holistic Audit v6 One Model",
+      "verdict": "failed (score 0.60 provisional -> ~0.21 once pinned; correctness passed, Step 2 pinned, Steps 1 & 3 unpinned)",
+      "repair": "determinism",
+      "fork": "SF11 (commuting 2030 totals convention & model selection rule) and SF12 (empirical CBS output-panel definition of regional purchase coefficients)",
+      "move": "Pinned fixed 2025 hub employment + free ward adjustment and 2022-2025 timetable acceleration shift validation in prompt.txt, Charter §§2.1 & 2.3, Context Brief row 4, and historical_commuting_2022 (1,440 rows, 352 upgraded pairs, SEED_S1_HIST=24041); pinned Charter §4.2 RPCs to observed metropolitan supply retention measured empirically from the CBS sub-regional quarterly output panel rather than non-survey employment ratios or location quotients. Zero frozen figures moved (freeze.py --mode determinism PASS); Pass 3 determinism-judge DETERMINISTIC/APPROVE and leak-reader CLEAR."
+    }
+  ],
   "runs": {
     "single_response": true,
-    "files": [
-      "runs/run1.md"
-    ],
-    "run1": 22.5,
-    "run2": null,
-    "average": 22.5,
-    "counterfactual_average": 22.5,
-    "first_wrong_step": {
-      "run1": "Independent step 1 (R2 Ask 1a): method_shortcut (unconstrained log-log FE OLS 109.397k/day Band 2 vs 46.58k Band 1), followed independently by Independent step 2 (R3): unfinished_or_dismissed / dismissed_own_evidence (conditional heteroscedastic quadratic hedonic MLE 111.76% / EUR 1,524.82 vs 222.7% / EUR 1,036) and Independent step 3 (R4): method_shortcut (FLQ delta=0.30 2.382 / 81.26% vs 1.488 / 28.78%, discarding 19,200-row CBS output panel)",
-      "run2": ""
-    },
-    "triage": "runs/triage.md",
-    "recorded": "2026-12-16",
+    "files": [],
+    "void": true,
+    "void_reason": "Pre-fix v3 run archived to runs/v3_pre_fix/ after 2026-12-16 /fix-determinism closing SF11 & SF12; fresh post-fix platform run required",
     "history": [
       {
-        "architecture": "v3",
+        "architecture": "v3 (pre-fix)",
         "date": "2026-12-16",
-        "graded": false,
+        "graded": true,
+        "void": true,
+        "platform_audit_v6": "failed (0.60 provisional due to unpinned SF11 & SF12 -> ~0.21 once pinned)",
         "run1_score_estimated": 22.5,
         "run1_score_estimand_strict": 10.0,
         "holistic_run1": 0.1,
         "holistic_run1_substantive": 0.18,
-        "holistic_verdict": "passed",
+        "holistic_verdict": "passed (in-house)",
         "holistic_score": 5,
         "counterfactual": 22.5,
-        "spread": "3 of 3 hard steps missed (Step 1 method_shortcut -> L169 Band 2; Step 2 unfinished_or_dismissed / dismissed_own_evidence -> L170 Band 0; Step 3 method_shortcut -> L171 Band 2; OFF_CALL Plan P3-0-2 vs Plan P2-Standard on all three bands); 0 catches, 0 construction tells",
-        "route": "SUBMIT",
-        "verdict": "STUMPED 3/3 (SUBMIT, official platform score owed): Response 1 (1h 49m, 238 resources) missed all 3 independent hard steps and filed wrong hybrid Plan P3-0-2 (2,0,2) vs golden Plan P2-Standard (1,1,1): Step 1 109.397k/day (+111,850 phantom commuters, -19.3k net hrs, fallback fixed-cohort 9.368k -> L169), Step 2 111.76% / EUR 1,524.82 ignoring t=+17.70 freight & t=+9.96 park leakage (-> L170), Step 3 2.382 / 81.26% via FLQ delta=0.30 discarding 19,200-row CBS panel (chi2(28)=812.8 -> L171); triage 22.5/100 band-literal (10.0 estimand-strict), Holistic Audit v6 passed score 5/5 (0.10 strict / 0.18 substantive, 0 must_fix).",
-        "texts": "runs/run1.md",
-        "triage": "runs/triage.md",
-        "holistic": "runs/holistic_check_v6.md"
+        "spread": "3 of 3 hard steps missed (Step 1 method_shortcut -> L169 Band 2; Step 2 unfinished_or_dismissed / dismissed_own_evidence -> L170 Band 0; Step 3 method_shortcut -> L171 Band 2; OFF_CALL Plan P3-0-2 vs Plan P2-Standard on all three bands); platform audit flagged SF11 & SF12 unpinned",
+        "route": "FIX_DETERMINISM",
+        "verdict": "VOIDED AFTER /fix-determinism (archived in runs/v3_pre_fix/): Platform Holistic Audit v6 passed correctness and Step 2 (222.7% / EUR 1,036) but flagged Step 1 commuting model choice (SF11) and Step 3 empirical vs LQ RPCs (SF12) as unpinned.",
+        "texts": "runs/v3_pre_fix/run1.md",
+        "triage": "runs/v3_pre_fix/triage.md",
+        "holistic": "runs/v3_pre_fix/holistic_check_v6.md"
       }
-    ],
-    "run1_estimand_strict": 10.0,
-    "score_basis": "estimated against v6 rubric (official platform score owed; 22.5 band-literal / 10.0 estimand-strict); Holistic Audit v6 internal rubric scored Run 1 0.10 strict file-located / 0.18 substantive-from-response"
+    ]
   },
   "holistic": [
     {
       "date": "2026-12-16",
       "mode": "holistic",
-      "report": "runs/holistic_check_v6.md",
+      "report": "runs/v3_pre_fix/holistic_check_v6.md",
       "verdict": "passed",
       "score": 5,
+      "void": true,
       "failed_checks": [],
       "rubric": {
         "run1": 0.1,
@@ -113,7 +114,23 @@
         "target.zip": "2f07891022f2ee9f8b9108ff19029388",
         "submission.md": "556876707ed05fa14004b065a1adb132"
       }
+    },
+    {
+      "date": "2026-12-16",
+      "mode": "determinism",
+      "report": "determinism_check_report_pass3.md",
+      "verdict": "DETERMINISTIC",
+      "disposition": "APPROVE",
+      "failed_checks": [],
+      "correctness": "passed",
+      "determinism": "pinned",
+      "must_fix": [],
+      "md5s": {
+        "prompt.txt": "73e533987e817573ddb68f2c560f20d5",
+        "target.zip": "e7a8a57353c6deba42ce3e42d2d222e5",
+        "submission.md": "bd002cc6c9839a249e43eb784d47ce14"
+      }
     }
   ],
-  "resume": "SUBMIT (3/3 hard steps missed, Holistic Audit v6 passed score 5/5 with 0 must_fix, template/skeleton/duplicate PASS vs all approved & submitted builds); paste official platform score and confirm submission to set SUBMITTED"
+  "resume": "READY (reshipped after /fix-determinism closing SF11 & SF12; 0 frozen figures moved; upload target.zip, golden.zip, prompt.txt, and submission.md for fresh platform run)"
 }

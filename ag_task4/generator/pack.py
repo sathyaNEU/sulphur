@@ -74,6 +74,16 @@ def _write_mobility_sqlite(out_dir, s1):
             FOREIGN KEY (hub_id) REFERENCES employment_hubs(hub_id),
             FOREIGN KEY (ward_id) REFERENCES residential_wards(ward_id)
         );
+        CREATE TABLE historical_commuting_2022 (
+            hub_id TEXT NOT NULL,
+            ward_id TEXT NOT NULL,
+            daily_commuters_2022 INTEGER NOT NULL,
+            tau_peak_min_2022 REAL NOT NULL,
+            upgraded_2022_2025 INTEGER NOT NULL,
+            PRIMARY KEY (hub_id, ward_id),
+            FOREIGN KEY (hub_id) REFERENCES employment_hubs(hub_id),
+            FOREIGN KEY (ward_id) REFERENCES residential_wards(ward_id)
+        );
         """
     )
 
@@ -104,6 +114,7 @@ def _write_mobility_sqlite(out_dir, s1):
 
     od_rows = []
     tt_rows = []
+    hist_rows = []
     for m in s1["hub_order"]:
         hid = s1["hub_ids"][m]
         for j in s1["ward_order"]:
@@ -116,8 +127,16 @@ def _write_mobility_sqlite(out_dir, s1):
                 round(float(s1["tau_2030"][m, j]), 6),
                 round(float(s1["tau_offpeak_road"][m, j]), 4),
             ))
+            hist_rows.append((
+                hid,
+                wid,
+                int(s1["T_obs_2022"][m, j]),
+                round(float(s1["tau_2022"][m, j]), 6),
+                int(s1["upgraded_2022_2025"][m, j]),
+            ))
     cur.executemany("INSERT INTO commuting_od_flows_2025 VALUES (?, ?, ?)", od_rows)
     cur.executemany("INSERT INTO peak_travel_times_2025_2030 VALUES (?, ?, ?, ?, ?)", tt_rows)
+    cur.executemany("INSERT INTO historical_commuting_2022 VALUES (?, ?, ?, ?, ?)", hist_rows)
 
     conn.commit()
     cur.execute("VACUUM")

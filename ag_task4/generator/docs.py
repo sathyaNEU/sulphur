@@ -118,14 +118,23 @@ def build_framework_pdf(out_dir):
             "incremental change (2030 proposed rapid-rail timetable minus 2025 baseline) in daily weekday commuters travelling "
             "from the <b>22 Rotterdam-Delft-Haaglanden core employment hubs</b> to the <b>6 Outer Polder Branch residential "
             "wards</b>, evaluated using <b>peak door-to-door rail and transit-equivalent travel times</b> (excluding off-peak "
-            "highway road times).",
+            "highway road times). For 2030 corridor evaluation, total weekday employment at each of the 48 metropolitan "
+            "employment hubs is held fixed at its registered 2025 commuter count while residential ward totals respond freely "
+            "to the improved timetable (neither creating new metropolitan jobs nor freezing 2025 ward housing totals).",
             st["bul"],
         ),
         Paragraph(
             "<b>2.2 Metropolitan Daily Commute-Hours Saved (thousands of hours/day):</b> Defined as the net expected daily "
             "reduction in total weekday peak travel time summed across <b>all 48 metropolitan employment hubs and all 30 "
-            "residential wards</b> between the 2025 baseline network and the 2030 proposed Deltalijn rapid-rail timetable, "
-            "expressed in thousands of commuter-hours per weekday.",
+            "residential wards</b> between the 2025 baseline network and the projected 2030 commuting distribution under the "
+            "proposed Deltalijn rapid-rail timetable, expressed in thousands of commuter-hours per weekday.",
+            st["bul"],
+        ),
+        Paragraph(
+            "<b>2.3 Historical Timetable Acceleration Validation:</b> Where multiple origin-constrained commuting models fit "
+            "the 2025 commuting matrix, the RSMSA mobility team selects the forecast specification that most accurately "
+            "reproduces the observed pair-level commuting shifts recorded in the metropolitan mobility archive across the "
+            "completed 2022-2025 regional timetable acceleration.",
             st["bul"],
         ),
         Paragraph("3. Operational Definitions for Station-Precinct Land-Value Appraisal", st["h1"]),
@@ -165,7 +174,10 @@ def build_framework_pdf(out_dir):
         Paragraph(
             "<b>4.2 Programme-Weighted Local Supply Retention (%):</b> Defined as 100 times the direct-demand-weighted "
             "average of sector-specific metropolitan regional purchase coefficients across the eight NACE sectors, "
-            "weighted strictly by the Deltalijn direct capital demand shares.",
+            "weighted strictly by the Deltalijn direct capital demand shares. For RSMSA appraisal purposes, regional "
+            "purchase coefficients represent <b>observed metropolitan supply retention measured empirically from the CBS "
+            "Zuid-Holland sub-regional quarterly sectoral output panel</b>, rather than non-survey coefficients imputed "
+            "from regional employment shares or location quotients.",
             st["bul"],
         ),
         Paragraph(
@@ -219,6 +231,9 @@ def build_capacity_report_pdf(out_dir, world):
     core_share = 100.0 * core_comm / tot_comm
     avg_core_outer_2025 = float(s1["tau"][:22, 24:].mean())
     avg_core_outer_2030 = float(s1["tau_2030"][:22, 24:].mean())
+    upg_mask = s1["upgraded_2022_2025"] == 1
+    n_upg_pairs = int(upg_mask.sum())
+    hist_obs_gain = int((s1["T_obs"][upg_mask] - s1["T_obs_2022"][upg_mask]).sum())
 
     n_off = int((s2["win"] == 0).sum())
     n_log = int((s2["win"] == 1).sum())
@@ -231,6 +246,7 @@ def build_capacity_report_pdf(out_dir, world):
         ["Tracked Employment Hubs / Residential Wards", f"{s1['M']} hubs / {s1['J']} wards", "Rotterdam, Delft, Den Haag, Westland, Drechtsteden"],
         ["Weekday Peak Commuters in Network Registry", f"{tot_comm:,} commuters/day", f"Core RDH hubs represent {core_share:.1f}% ({core_comm:,}/day)"],
         ["Current Core-to-Outer Polder Daily Commuters", f"{base_outer:,} commuters/day", f"Mean peak travel time {avg_core_outer_2025:.1f} min -> {avg_core_outer_2030:.1f} min"],
+        ["Completed 2022-2025 Timetable Acceleration Archive", f"{n_upg_pairs} upgraded OD pairs", f"Observed net shift +{hist_obs_gain:,} commuters/day (inner + outer-suburban)"],
         ["Mixed-Use Parcel Sales across Zuid-Holland (2020-2025)", f"{tot_parcels:,} auctions", f"Total transacted land area {tot_ha:,.1f} hectares"],
         ["Observed Winning-Sector Mix (Office / Log / Res)", f"{n_off:,} / {n_log:,} / {n_res:,}", "Unrestricted mixed-use municipal auctions"],
         ["Regional Employment Scale in Zuid-Holland (2025)", f"{s3['total_zh_fte']:,.1f}k FTE", f"{100.0 * s3['e_share']:.1f}% of {s3['total_nl_fte']:,.1f}k national FTE"],

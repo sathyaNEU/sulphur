@@ -189,6 +189,62 @@
       "cong_slope_rigorous_signed": -0.13376925629767267,
       "cong_t_rigorous": -5.526817427443341
     },
+    "historical_validation": {
+      "upgraded_pairs": 352,
+      "obs_upg_gain_k": 93.53,
+      "backcast_2025_fit": {
+        "lognormal_mxl": {
+          "upg_rmse": 36.66,
+          "upg_r2": 0.9882,
+          "all1440_rmse": 31.98,
+          "pred_upg_gain_k": 93.67
+        },
+        "spline_ppml": {
+          "upg_rmse": 102.87,
+          "upg_r2": 0.9074,
+          "all1440_rmse": 114.29,
+          "pred_upg_gain_k": 93.0
+        },
+        "tanner_ppml": {
+          "upg_rmse": 98.31,
+          "upg_r2": 0.9154,
+          "all1440_rmse": 112.39,
+          "pred_upg_gain_k": 91.45
+        },
+        "exp_ppml": {
+          "upg_rmse": 260.28,
+          "upg_r2": 0.4073,
+          "all1440_rmse": 185.55,
+          "pred_upg_gain_k": 75.11
+        },
+        "unconstrained_loglog_fe": {
+          "upg_rmse": 127.99,
+          "upg_r2": 0.8567,
+          "all1440_rmse": 251.63,
+          "pred_upg_gain_k": 132.1
+        }
+      },
+      "oos_2022_to_2025": {
+        "lognormal_mxl": {
+          "upg_rmse": 38.34,
+          "upg_r2": 0.9871,
+          "all1440_rmse": 32.24,
+          "pred_upg_gain_k": 93.94
+        },
+        "spline_ppml": {
+          "upg_rmse": 127.56,
+          "upg_r2": 0.8577,
+          "all1440_rmse": 98.1,
+          "pred_upg_gain_k": 103.76
+        },
+        "lognormal_mxl_2030_gain_k": 46.84,
+        "lognormal_mxl_2030_hrs_k": 9.398
+      },
+      "pooled_2022_2025_lognormal_mxl": {
+        "gain_k": 46.68,
+        "hrs_k": 9.487
+      }
+    },
     "ward_breakdown": [
       {
         "ward_id": "RW-659",

@@ -19,7 +19,7 @@ FILE_ROLES = {
     ),
     "deltalijn_mobility_network.sqlite": (
         "primary_record",
-        "SQLite relational metropolitan mobility database holding 48 Zuid-Holland employment hubs, 30 residential wards, 2025 weekday origin-destination commuting counts, and 2025 baseline plus 2030 proposed rapid-rail peak travel times.",
+        "SQLite relational metropolitan mobility database holding 48 Zuid-Holland employment hubs, 30 residential wards, 2025 weekday origin-destination commuting counts, 2025 baseline plus 2030 proposed rapid-rail peak travel times, and the 2022-2025 historical timetable acceleration OD archive.",
     ),
     "zuid_holland_mixed_use_parcel_sales.csv": (
         "primary_record",
@@ -86,7 +86,7 @@ def write_metadata():
             "role": role,
             "size_bytes": os.path.getsize(p),
             "sha256": _sha256(p),
-            "source": "Deterministic spatial-economic operational simulation (RSMSA Deltalijn generator, seeds 4041-4043, no external downloads)",
+            "source": "Deterministic spatial-economic operational simulation (RSMSA Deltalijn generator, seeds 4041-4043 & 24041, no external downloads)",
             "pull_date": "2025-12-31",
             "license": "CC0-1.0 (in-house municipal spatial dataset)",
             "description": desc,
@@ -110,7 +110,7 @@ def write_metadata():
             "1,450.0", "1450.0", "1.45",
             "35.0", "58.0", "190.0", "260.0", "1.26", "1.59",
             "100", "22.0", "55", "8,998", "998", "5,258", "5,744",
-            "20,000", "19,200", "48", "30", "22", "6", "50",
+            "20,000", "19,200", "48", "30", "22", "6", "50", "352", "93,527",
         ],
         "field_terms": [
             "Deltalijn",

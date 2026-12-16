@@ -60,8 +60,8 @@ def run_checks():
 
     pack = analysis.load_pack(TARGET_DIR)
     world = sim.simulate_all()
-    fw_txt = re.sub(r"\s+", " ", _pdftotext(os.path.join(TARGET_DIR, "rsmsa_deltalijn_spatial_planning_framework.pdf")))
-    cap_txt = re.sub(r"\s+", " ", _pdftotext(os.path.join(TARGET_DIR, "rsmsa_corridor_capacity_report.pdf")))
+    fw_txt = re.sub(r"-\s+", "-", re.sub(r"\s+", " ", _pdftotext(os.path.join(TARGET_DIR, "rsmsa_deltalijn_spatial_planning_framework.pdf"))))
+    cap_txt = re.sub(r"-\s+", "-", re.sub(r"\s+", " ", _pdftotext(os.path.join(TARGET_DIR, "rsmsa_corridor_capacity_report.pdf"))))
 
     # --- Positive controls for PDF extraction (dataset-generation 11) ---
     check("PDF_POS_CTRL_1", "Plan P2-Standard" in fw_txt and "RSMSA-DL-2026-01" in fw_txt, "Charter text missing")
@@ -69,13 +69,23 @@ def run_checks():
 
     # --- Anti-leak absence checks in shipped PDFs (with positive controls above) ---
     banned_pdf = [
-        "Independence of Irrelevant Alternatives", "mixed logit", "mixed-logit", "Alonso",
-        "upper envelope", "cross-hauling", "Flegg", "Jacobian", "precision-matrix",
+        "Independence of Irrelevant Alternatives", "mixed logit", "mixed-logit", "random coefficient",
+        "random-coefficient", "latent class", "latent-class", "Alonso",
+        "upper envelope", "cross-hauling", "Flegg", "Jacobian", "precision-matrix", "FIML",
         "46.58", "222.7", "1.488", "28.78", "1,036",
     ]
     for tok in banned_pdf:
         check(f"NO_LEAK_PDF:{tok}", tok.lower() not in fw_txt.lower() and tok.lower() not in cap_txt.lower(),
               f"Leak token {tok!r} found in PDF")
+
+    # --- PDF page cleanliness (no ugly overflow to extra pages) ---
+    def _pdf_pages(p):
+        out = subprocess.run(["pdfinfo", p], capture_output=True, text=True, check=True).stdout
+        m = re.search(r"Pages:\s+(\d+)", out)
+        return int(m.group(1)) if m else -1
+    fw_pages = _pdf_pages(os.path.join(TARGET_DIR, "rsmsa_deltalijn_spatial_planning_framework.pdf"))
+    cap_pages = _pdf_pages(os.path.join(TARGET_DIR, "rsmsa_corridor_capacity_report.pdf"))
+    check("PDF_CLEAN_PAGES", fw_pages == 2 and cap_pages in (1, 2), f"fw_pages={fw_pages}, cap_pages={cap_pages}")
 
     # --- Input gates (client input-files-2026-12-07.md) ---
     files = sorted(f for f in os.listdir(TARGET_DIR) if os.path.isfile(os.path.join(TARGET_DIR, f)))
@@ -108,7 +118,7 @@ def run_checks():
     # R1 raw material: no shipped table holds a graded result column
     conn = sqlite3.connect(os.path.join(TARGET_DIR, "deltalijn_mobility_network.sqlite"))
     sql_cols = []
-    for tbl in ("employment_hubs", "residential_wards", "commuting_od_flows_2025", "peak_travel_times_2025_2030"):
+    for tbl in ("employment_hubs", "residential_wards", "commuting_od_flows_2025", "peak_travel_times_2025_2030", "historical_commuting_2022"):
         sql_cols.extend(r[1].lower() for r in conn.execute(f"PRAGMA table_info({tbl})"))
     conn.close()
     check("R1_RAW_MATERIAL", not any(k in c for c in sql_cols for k in ("gain", "uplift", "multiplier", "plan_code", "retention")),
@@ -165,7 +175,7 @@ def run_checks():
         for v in s3["variants"].values()
     ), "Step 3 variant outside band or threshold")
 
-    # --- Semantic Fork Table rows SF1 through SF10 ---
+    # --- Semantic Fork Table rows SF1 through SF12 ---
     check("SF1_CORE_TO_OUTER_PINNED", "22 Rotterdam" in fw_txt and "core employment hubs" in fw_txt and "6 Outer Polder Branch" in fw_txt,
           "SF1 missing from Charter PDF")
     check("SF2_METRO_HOURS_SCOPE_PINNED", "all 48 metropolitan employment hubs and all 30" in fw_txt,
@@ -187,6 +197,38 @@ def run_checks():
     check("SF10_MACRO_METHODS_CONVERGE",
           all(1.26 <= s3["variants"][k]["gva_mult"] < 1.59 for k in ("Leontief_MLE_2Way", "Leontief_MLE_MacroReg", "Leontief_MLE_FirstDiff")),
           "SF10 macro-removal methods must converge on Plan P2-Standard")
+
+    # SF11: Commuting 2030 totals (hub fixed, ward free) + 2022-2025 timetable acceleration validation
+    hv = s1["historical_validation"]
+    check("SF11_TOTALS_AND_VALIDATION_PINNED",
+          "hold 2025 hub employment fixed while residential ward totals respond" in prompt_txt.lower()
+          and "2022-2025 timetable acceleration shifts" in prompt_txt.lower()
+          and "held fixed at its registered 2025 commuter count while residential ward totals respond freely" in fw_txt
+          and "2022-2025 regional timetable acceleration" in fw_txt,
+          "SF11 commuting totals or historical validation pin missing from prompt or Charter")
+    check("SF11_HIST_TABLE_INTEGRITY",
+          hv["upgraded_pairs"] == 352
+          and np.allclose(pack["s1"]["T_obs_2022"].sum(axis=1), pack["s1"]["W_hub"])
+          and hv["obs_upg_gain_k"] > 85.0,
+          f"SF11 hist integrity failed: {hv}")
+    check("SF11_HIST_SEPARATION_AND_POOLED",
+          hv["backcast_2025_fit"]["lognormal_mxl"]["upg_rmse"] < 45.0
+          and hv["backcast_2025_fit"]["lognormal_mxl"]["upg_r2"] > 0.98
+          and hv["backcast_2025_fit"]["spline_ppml"]["upg_rmse"] > 90.0
+          and hv["backcast_2025_fit"]["tanner_ppml"]["upg_rmse"] > 90.0
+          and hv["backcast_2025_fit"]["exp_ppml"]["upg_rmse"] > 200.0
+          and hv["backcast_2025_fit"]["unconstrained_loglog_fe"]["upg_rmse"] > 110.0
+          and hv["oos_2022_to_2025"]["lognormal_mxl"]["upg_rmse"] < 45.0
+          and hv["oos_2022_to_2025"]["spline_ppml"]["upg_rmse"] > 90.0
+          and figs["F1a_band"][0] <= hv["pooled_2022_2025_lognormal_mxl"]["gain_k"] <= figs["F1a_band"][1]
+          and figs["F1b_band"][0] <= hv["pooled_2022_2025_lognormal_mxl"]["hrs_k"] <= figs["F1b_band"][1],
+          f"SF11 historical validation separation failed: {hv}")
+
+    # SF12: Regional purchase coefficients empirically measured from CBS output panel (not employment/LQ proxies)
+    check("SF12_EMPIRICAL_CBS_RPC_PINNED",
+          "observed metropolitan supply retention measured empirically from the CBS Zuid-Holland sub-regional quarterly sectoral output panel" in fw_txt
+          and "rather than non-survey coefficients imputed from regional employment shares or location quotients" in fw_txt,
+          "SF12 empirical CBS RPC definition missing from Charter PDF")
 
     # --- Pinning list verification ---
     check("PIN_THRESHOLDS_IN_PDF", all(tok in fw_txt for tok in ("35.0k", "58.0k", "190.0%", "260.0%", "1.26", "1.59")),

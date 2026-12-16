@@ -35,7 +35,9 @@
     "30",
     "22",
     "6",
-    "50"
+    "50",
+    "352",
+    "93,527"
   ],
   "field_terms": [
     "Deltalijn",
@@ -61,7 +63,7 @@
       "role": "reference_register",
       "size_bytes": 10777,
       "sha256": "c13beed33e7889fe6f1d5bb8d95f6094e93752cd10ea50782f9fb7d205efe704",
-      "source": "Deterministic spatial-economic operational simulation (RSMSA Deltalijn generator, seeds 4041-4043, no external downloads)",
+      "source": "Deterministic spatial-economic operational simulation (RSMSA Deltalijn generator, seeds 4041-4043 & 24041, no external downloads)",
       "pull_date": "2025-12-31",
       "license": "CC0-1.0 (in-house municipal spatial dataset)",
       "description": "Multi-sheet Eurostat NACE national supply-use technical table, Zuid-Holland versus Netherlands employment and Location Quotients, and the EUR 1,450M Deltalijn capital spending allocation."
@@ -71,7 +73,7 @@
       "role": "schedule_or_plan",
       "size_bytes": 1761,
       "sha256": "3debbfa5cb81f9d87a437b5e19005e54c018efcd66ab283eddd803e089b73572",
-      "source": "Deterministic spatial-economic operational simulation (RSMSA Deltalijn generator, seeds 4041-4043, no external downloads)",
+      "source": "Deterministic spatial-economic operational simulation (RSMSA Deltalijn generator, seeds 4041-4043 & 24041, no external downloads)",
       "pull_date": "2025-12-31",
       "license": "CC0-1.0 (in-house municipal spatial dataset)",
       "description": "Structured 2027-2032 engineering capital cost schedules for the three corridor mode options and national co-financing grant horizons in 2025 constant EUR millions."
@@ -79,19 +81,19 @@
     {
       "filename": "deltalijn_mobility_network.sqlite",
       "role": "primary_record",
-      "size_bytes": 208896,
-      "sha256": "3604a572d63f8fda27391b83340faeddd0d397586e99ea3d31af90b68ff4b3bb",
-      "source": "Deterministic spatial-economic operational simulation (RSMSA Deltalijn generator, seeds 4041-4043, no external downloads)",
+      "size_bytes": 299008,
+      "sha256": "8307a2600b6994deaef3f385c9f6aa3b26cd9fd4ce99d9b2ad5225bf37811843",
+      "source": "Deterministic spatial-economic operational simulation (RSMSA Deltalijn generator, seeds 4041-4043 & 24041, no external downloads)",
       "pull_date": "2025-12-31",
       "license": "CC0-1.0 (in-house municipal spatial dataset)",
-      "description": "SQLite relational metropolitan mobility database holding 48 Zuid-Holland employment hubs, 30 residential wards, 2025 weekday origin-destination commuting counts, and 2025 baseline plus 2030 proposed rapid-rail peak travel times."
+      "description": "SQLite relational metropolitan mobility database holding 48 Zuid-Holland employment hubs, 30 residential wards, 2025 weekday origin-destination commuting counts, 2025 baseline plus 2030 proposed rapid-rail peak travel times, and the 2022-2025 historical timetable acceleration OD archive."
     },
     {
       "filename": "deltalijn_station_precinct_zoning_plan.json",
       "role": "schedule_or_plan",
       "size_bytes": 850,
       "sha256": "baf8a59b66fec63948a894164dba08f23caf4332d96191353cdba4c6c2526295",
-      "source": "Deterministic spatial-economic operational simulation (RSMSA Deltalijn generator, seeds 4041-4043, no external downloads)",
+      "source": "Deterministic spatial-economic operational simulation (RSMSA Deltalijn generator, seeds 4041-4043 & 24041, no external downloads)",
       "pull_date": "2025-12-31",
       "license": "CC0-1.0 (in-house municipal spatial dataset)",
       "description": "Structured station-precinct zoning specification recording target pre-rail, post-rail, and station-hub accessibility coordinates, reference lot attributes, statutory LVC capture parameters, and annual capital phasing weights."
@@ -101,7 +103,7 @@
       "role": "exogenous_long_record",
       "size_bytes": 1419,
       "sha256": "b35000d19f1f2642005f2ca9b79fc4feec527a63d14ab72039b6c49c3e3bccc7",
-      "source": "Deterministic spatial-economic operational simulation (RSMSA Deltalijn generator, seeds 4041-4043, no external downloads)",
+      "source": "Deterministic spatial-economic operational simulation (RSMSA Deltalijn generator, seeds 4041-4043 & 24041, no external downloads)",
       "pull_date": "2025-12-31",
       "license": "CC0-1.0 (in-house municipal spatial dataset)",
       "description": "Tab-separated quarterly Dutch national macroeconomic business-cycle index spanning 2013Q2 through 2025Q3."
@@ -111,7 +113,7 @@
       "role": "unused_distractor",
       "size_bytes": 109730,
       "sha256": "60a094de0fe0c0661aead21f5e5461f9820f9e3361bb71835fe1b646b569b2db",
-      "source": "Deterministic spatial-economic operational simulation (RSMSA Deltalijn generator, seeds 4041-4043, no external downloads)",
+      "source": "Deterministic spatial-economic operational simulation (RSMSA Deltalijn generator, seeds 4041-4043 & 24041, no external downloads)",
       "pull_date": "2025-12-31",
       "license": "CC0-1.0 (in-house municipal spatial dataset)",
       "description": "Monthly 2023-01 through 2025-11 Zuid-Holland recreational bicycle path counter readings and e-bike share statistics across twelve provincial leisure routes."
@@ -121,7 +123,7 @@
       "role": "second_grain_source",
       "size_bytes": 1784817,
       "sha256": "d9256f943ca0645541b74d984b2c90959cbb46a942f4995157b2d66c3715c186",
-      "source": "Deterministic spatial-economic operational simulation (RSMSA Deltalijn generator, seeds 4041-4043, no external downloads)",
+      "source": "Deterministic spatial-economic operational simulation (RSMSA Deltalijn generator, seeds 4041-4043 & 24041, no external downloads)",
       "pull_date": "2025-12-31",
       "license": "CC0-1.0 (in-house municipal spatial dataset)",
       "description": "Quarterly Statistics Netherlands (CBS) output growth panel across 48 Zuid-Holland economic sub-regions, 50 closed quarters (2013Q2-2025Q3), and 8 Eurostat NACE industry groups with definitive and superseded provisional release vintages."
@@ -129,9 +131,9 @@
     {
       "filename": "rsmsa_corridor_capacity_report.pdf",
       "role": "context_report",
-      "size_bytes": 55000,
-      "sha256": "5aaf79aaf48580264735ef67149dd9c4398fb09afd4b7476bdfd099fa0c2d95e",
-      "source": "Deterministic spatial-economic operational simulation (RSMSA Deltalijn generator, seeds 4041-4043, no external downloads)",
+      "size_bytes": 56386,
+      "sha256": "f8f6130f264d0dc2fedcd8f43b6fe503380fa8c7e765823d0f0d6aeb6c198bf1",
+      "source": "Deterministic spatial-economic operational simulation (RSMSA Deltalijn generator, seeds 4041-4043 & 24041, no external downloads)",
       "pull_date": "2025-12-31",
       "license": "CC0-1.0 (in-house municipal spatial dataset)",
       "description": "Baseline 2025 metropolitan corridor capacity and station-precinct land inventory brief summarizing tracked hubs, wards, historical auction volume, and Zuid-Holland employment scale."
@@ -139,9 +141,9 @@
     {
       "filename": "rsmsa_deltalijn_spatial_planning_framework.pdf",
       "role": "governing_standard",
-      "size_bytes": 63526,
-      "sha256": "d44f64ab1497ab72f15d467b0232b7b99a32ac45f56f458b50f208473bf2f01b",
-      "source": "Deterministic spatial-economic operational simulation (RSMSA Deltalijn generator, seeds 4041-4043, no external downloads)",
+      "size_bytes": 64955,
+      "sha256": "440c0313435a64a1422335a5b5019e21e10c5e45655a37aab0b195f78a65eb0e",
+      "source": "Deterministic spatial-economic operational simulation (RSMSA Deltalijn generator, seeds 4041-4043 & 24041, no external downloads)",
       "pull_date": "2025-12-31",
       "license": "CC0-1.0 (in-house municipal spatial dataset)",
       "description": "RSMSA Deltalijn Corridor Spatial Planning and Capital Authorization Charter specifying the 2027-2032 plan options, statutory benchmark tiers, operational definitions, accounting conventions, and scope exclusions."
@@ -151,7 +153,7 @@
       "role": "unused_distractor",
       "size_bytes": 31701,
       "sha256": "c920b74b4e9dc45b2a0218c3eee84acbda4189672b6b447304b9d2e664ec49ca",
-      "source": "Deterministic spatial-economic operational simulation (RSMSA Deltalijn generator, seeds 4041-4043, no external downloads)",
+      "source": "Deterministic spatial-economic operational simulation (RSMSA Deltalijn generator, seeds 4041-4043 & 24041, no external downloads)",
       "pull_date": "2025-12-31",
       "license": "CC0-1.0 (in-house municipal spatial dataset)",
       "description": "Municipal listed-monument conservation register recording structure classes, protection grades, inspection dates, and annual heritage maintenance grants."
@@ -161,7 +163,7 @@
       "role": "primary_record",
       "size_bytes": 2900262,
       "sha256": "f866ccee1db13ba63be4f72c2a42556e5c4da02ec31a2155b9f5f664ccdfd026",
-      "source": "Deterministic spatial-economic operational simulation (RSMSA Deltalijn generator, seeds 4041-4043, no external downloads)",
+      "source": "Deterministic spatial-economic operational simulation (RSMSA Deltalijn generator, seeds 4041-4043 & 24041, no external downloads)",
       "pull_date": "2025-12-31",
       "license": "CC0-1.0 (in-house municipal spatial dataset)",
       "description": "Semicolon-delimited European comma-decimal municipal cadastral ledger of 20,000 unrestricted 2020-2025 mixed-use land auction transactions across Office, Logistics, and Residential uses, including pre-2021 Dutch are entries."
@@ -171,7 +173,7 @@
       "role": "reference_register",
       "size_bytes": 2315,
       "sha256": "1e86115305cf78f505e5932485e36594d71314e79c7ff094c8a512a07f8a8eaa",
-      "source": "Deterministic spatial-economic operational simulation (RSMSA Deltalijn generator, seeds 4041-4043, no external downloads)",
+      "source": "Deterministic spatial-economic operational simulation (RSMSA Deltalijn generator, seeds 4041-4043 & 24041, no external downloads)",
       "pull_date": "2025-12-31",
       "license": "CC0-1.0 (in-house municipal spatial dataset)",
       "description": "Tab-separated Zuid-Holland municipal sub-region directory linking the 48 economic sub-region codes to six Eurostat COROP statistical regions."

@@ -49,8 +49,18 @@ def _verify_step1_from_sqlite():
     for hid, wid, a, b in c.execute("SELECT hub_id, ward_id, tau_peak_min_2025, tau_peak_min_2030 FROM peak_travel_times_2025_2030"):
         t25[hmap[hid], wmap[wid]] = float(a)
         t30[hmap[hid], wmap[wid]] = float(b)
+    T22 = np.zeros((M, J))
+    t22 = np.zeros((M, J))
+    upg = np.zeros((M, J), dtype=bool)
+    for hid, wid, cnt22, tm22, uflag in c.execute(
+        "SELECT hub_id, ward_id, daily_commuters_2022, tau_peak_min_2022, upgraded_2022_2025 FROM historical_commuting_2022"
+    ):
+        T22[hmap[hid], wmap[wid]] = float(cnt22)
+        t22[hmap[hid], wmap[wid]] = float(tm22)
+        upg[hmap[hid], wmap[wid]] = bool(uflag)
     conn.close()
     assert np.allclose(T.sum(axis=1), W), "Hub totals mismatch"
+    assert np.allclose(T22.sum(axis=1), W) and int(upg.sum()) == 352, "Historical 2022 hub totals or upgraded count mismatch"
 
     # Independent Gauss-Hermite LogNormal Mixed Logit (20 nodes, matching submission.md specification)
     gx, gw = np.polynomial.hermite.hermgauss(20)
@@ -80,7 +90,11 @@ def _verify_step1_from_sqlite():
         u = d_h[None, None, :] - betas_h[:, None, None] * tmat[None, :, :]
         return np.tensordot(p_q, np.exp(u - logsumexp(u, axis=-1, keepdims=True)), axes=([0], [0]))
 
-    P0, P1 = probs(t25), probs(t30)
+    P22, P0, P1 = probs(t22), probs(t25), probs(t30)
+    dT_obs = T - T22
+    dT_hat = W[:, None] * (P0 - P22)
+    rmse_upg = float(np.sqrt(np.mean((dT_hat[upg] - dT_obs[upg])**2)))
+    assert rmse_upg < 45.0, f"Historical 2022-2025 upgraded-pair RMSE too high: {rmse_upg:.2f}"
     gain_k = float((W[core_mask, None] * P1[np.ix_(core_mask, outer_mask)]).sum() - T[np.ix_(core_mask, outer_mask)].sum()) / 1000.0
     hrs_k = float(np.sum((W[:, None] * P0) * t25) - np.sum((W[:, None] * P1) * t30)) / 60000.0
     return gain_k, hrs_k
