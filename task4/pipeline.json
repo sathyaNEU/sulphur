@@ -1,12 +1,12 @@
 {
  "task": "task4",
- "status": "READY",
+ "status": "RUNS",
  "domain": "general-statistics-data-science",
  "subdomain": "scaling-laws",
  "client_domain": "general-statistics-data-science",
  "objective": "forecasting",
- "stage": 5,
- "stage_name": "ready",
+ "stage": 6,
+ "stage_name": "runs",
  "updated": "2026-12-16",
  "doctrine": "throughout",
  "architecture": 17,
@@ -133,9 +133,9 @@
  "approved": "2026-12-16",
  "delivered": "",
  "portal": {
-  "status": "READY",
+  "status": "RUNS",
   "date": "2026-12-16",
-  "note": "Architecture 17 READY for upload: BP-1 (Atlas-Spine, CHF 8.4M); Pass 2 leak-reader CLEAN, Pass 2 determinism-judge DETERMINISTIC APPROVE (42/42 figures, 0 mismatches, 0 unpinned forks); all 16 mechanical gates 0 FAIL"
+  "note": "Arch 17 Response 1 (57m, 217 resources) triaged at 81.25/100 (REDESIGN): landed BP-1 via Dicker Eq. 3 (R242), 27m Wooldridge GMM (R243), and NB+Greedy DC-SBM + linear inversion (R244, 2.81 >= 2.50)"
  },
  "portal_id": "",
  "portal_status": "",
@@ -284,19 +284,27 @@
   {
    "date": "2026-12-16",
    "event": "Prompt tightening after platform automated prompt check flagged Signal 1 (prescribed analytical outputs) and Signal 4 (five back-to-back sub-items): shortened prompt.txt to 361 chars (3 sentences, md5 ad3cc915854a34e66584e9782c0fab07) letting PEP-2027 Section 3 pin the six population estimands while keeping both deliverables and 100% literal determinism; zero changes to target.zip, golden.zip, or submission.md; voice-check 31/31 PASS (0 FAIL, 0 WARN), heart PASS (0 WARN), gates.py task4 0 FAIL."
+  },
+  {
+   "date": "2026-12-16",
+   "event": "Architecture 17 platform Run 1 (57m, 217 resources) triaged at 81.25/100 (REDESIGN): landed BP-1 (Atlas-Spine, CHF 8.4M), cracking Step 1 via Dicker Eq. 3 quadratic moment (0.7481 / 6.468, R242), Step 2 via 27-moment Wooldridge quasi-difference GMM (0.6008 / 41.30, R243), and Step 3 core via Non-Backtracking Ihara-Bass + K=3 greedy DC-SBM + pooled linear inversion (83.62 / 235.19 / ratio 2.8125, losing R4a and part of R4b to pooled-inversion attenuation yet clearing 2.50, R244). Saved under runs/arch17/; ready to re-root to Architecture 18."
   }
  ],
  "runs": {
-  "run1": null,
+  "single_response": true,
+  "files": [
+   "runs/arch17/run1.md"
+  ],
+  "run1": 81.25,
   "run2": null,
-  "average": null,
-  "counterfactual_average": null,
+  "average": 81.25,
+  "counterfactual_average": 81.25,
   "first_wrong_step": {
-   "run1": "",
+   "run1": "Step 3 incoming-partner projection (R4a/R4b): method_shortcut (pooled linear inversion r = P^-T q on hard greedy core instead of per-partner Bayes posteriors)",
    "run2": ""
   },
-  "triage": "",
-  "recorded": "",
+  "triage": "runs/arch17/triage.md",
+  "recorded": "2026-12-16",
   "history": [
    {
     "architecture": 3,
@@ -379,6 +387,15 @@
     "verdict": "not stumped (REDESIGN): Response 1 (1h 48m, 217 resources) landed exact Band-2/Band-2/Band-2 + Dial-B call and cracked all 3 stumps cleanly via polyagamma Gibbs + Laplace (R239), 2-comp Poisson-rate EM (R240), and Ledford-Tawn Hill (R241). Re-rooting to Architecture 17.",
     "texts": "runs/arch16/run1.md",
     "triage": "runs/arch16/triage.md"
+   },
+   {
+    "architecture": 17,
+    "date": "2026-12-16",
+    "graded": true,
+    "run1_score": 81.25,
+    "verdict": "not stumped (REDESIGN): Response 1 (57m, 217 resources) landed exact BP-1 (Atlas-Spine, CHF 8.4M) call, cracking Step 1 via Dicker Eq. 3 quadratic moment (0.7481 / 6.468, R242), Step 2 via 27-moment Wooldridge quasi-difference GMM (0.6008 / 41.30, R243), and Step 3 core via Non-Backtracking + K=3 greedy DC-SBM + pooled linear inversion (83.62 / 235.19 / ratio 2.8125 >= 2.50, R244; lost R4a and part of R4b to pooled-inversion attenuation). Re-rooting to Architecture 18.",
+    "texts": "runs/arch17/run1.md",
+    "triage": "runs/arch17/triage.md"
    }
   ]
  },
