@@ -1,14 +1,21 @@
 {
   "task": "ag_task13",
-  "architecture": "v4",
+  "architecture": "v5",
   "domain": "energy-systems-utilities",
   "subdomain": "grid-reliability-outage-analysis",
   "objective": "etl",
-  "status": "RUNS",
-  "stage": 6,
+  "shape": "03",
+  "answer_shape": "schedule-capacity",
+  "depth_level": 5,
+  "status": "DESIGN",
+  "stage": 2,
+  "drawn": "2026-12-13",
   "updated": "2026-12-17",
-  "approved": "2026-12-17",
-  "resume": "APPROVED FOR SUBMIT (v4, 2026-12-17): band-only determinism pass applied (E_trip(T100) 51,469-59,109, E_trip(T075) 30,857-34,535, High_Wind 120.1-130.4, plus shared-bus Poisson, symmetric-only Poisson, and quadratic-supply 2SLS valid routes; 0/896 Cartesian flips; freeze.py PASS; 13/13 gates PASS; audit_containers 0 FAIL/0 WARN; target.zip and prompt.txt byte-identical to v4 Response 1 run). Ready to paste submission.md blocks in order and upload updated golden.zip.",
+  "approved": null,
+  "core_pass": "CORE PASS level 5 (seed 132028; 5/5 seeds 132028..132032 PASS, 0/1152 Cartesian flips)",
+  "precut_exit": 0,
+  "template_check_exit": 0,
+  "resume": "/build ag_task13 from 3",
   "returned": [
     {
       "date": "2026-12-16",
@@ -17,79 +24,22 @@
       "version": 43,
       "review_stage": "Review 2",
       "reward": 36,
-      "reason": "Two open estimator choices (row-level Bank C pilot calibration giving 122.20 MW vs module-mean 121.19 MW, and direct log-link MWh fit giving 57,895/78,360 MWh at T100/T120 with zero observed hours >= 33.3 MW per bank) combined to put T120 (CAD 81.17M) ahead of T100 (CAD 81.08M); C_flip was 122.16 MW (+0.97 MW above golden). Rebuilt to v4 keeping all three steps while fixing PMU precision (SIGMA_PMU_MW=0.025, row-vs-mod +0.10 MW), adding 10% high-load 3-bank operating support (1,905 hrs >= T100, 556 hrs >= T125), and moving to uniform 25 MW tiers (T025..T150, +CAD 16.05M golden lead, +CAD 15.32M on Review 2 combined attack, C_flip=128.88 MW +5.13 MW, 0/624 internal / 0/1,287 judge Cartesian flips)."
+      "reason": "Two open estimator choices (row-level Bank C pilot calibration giving 122.20 MW vs module-mean 121.19 MW, and direct log-link MWh fit giving 57,895/78,360 MWh at T100/T120 with zero observed hours >= 33.3 MW per bank) combined to put T120 (CAD 81.17M) ahead of T100 (CAD 81.08M); C_flip was 122.16 MW (+0.97 MW above golden). Resolved in v4 (0/896 flips, +CAD 15.32M on Review 2 combo), then superseded by v5 to eliminate v4 platform-flagged Strategy #36 (Step 1) and solved Step 3 (R257 / near Strategy #29)."
     }
   ],
   "audits": {
-    "corelib": "CORE PASS level 5 (0/896 Cartesian flips incl. row-level S1, quadratic-supply 2SLS, direct log-link MWh S3, shared-bus Poisson, and symmetric-only Poisson; min T100-T075 +CAD 9.47M, min T100-T125 +CAD 7.72M)",
-    "precut": "PASS (exit 0)",
-    "effort": "PASS (v6 rubric, quick 10.0, careful 10.0, thorough 100.0, 2-step-lost 35.0, level 5, --check-note PASS)",
-    "voice_check": "PASS (0 FAIL, 0 WARN)",
-    "template_check": "PASS (0 BLOCK, 0 WARN, nearest 2/6, 0/8 house tells)",
-    "heart": "WARN (exit 0, 0 BLOCK, nearest 0.05)",
-    "surface": "PASS (exit 0)",
-    "containers": "PASS (0 FAIL, 0 WARN)",
-    "steps_check": "PASS (6 valid routes, 2 tempting wrong approaches, independent-step headings verified)",
-    "stump_check": "PASS (954 words, Response 1 by name, 3 parts, every quote verified verbatim in runs/v4_run1.md)",
-    "figures_check": "PASS (0 absent from generator/figures.json)",
-    "checks": "PASS (2,034 assertions: SF1-SF10, R1-R7, 0/896 Cartesian flips, Review 2 killer combo +CAD 15.32M, 4/4 silent ETL guard failures)",
-    "verify": "PASS (independent bundle-only recomputation matches golden deliverables, submission.md, Review 2 row+PL_MWh=+CAD 15.32M, and SF7 shared-bus Poisson in bands -> T100)",
-    "rebuild": "PASS (byte-identical golden.zip sha256 e5d3d21760ee83f302d38d9455fd1886cd0565b45922303cd3e34ddbc1370111; target.zip and prompt.txt unchanged)",
-    "freeze_determinism": "PASS (--mode determinism --allow step2.bands.High_Wind_cad_mwh.1,step3.bands.E_trip_075_mwh_yr.1,step3.bands.E_trip_100_mwh_yr.0; main call, stump, and all frozen figures unchanged)",
-    "gates": "PASS (13/13 gates in gates.py, 0 FAIL, 2 WARN: leak REVIEW cleared by isolated leak-reader + heart WARN exit 0)",
-    "leak_check_mechanical": "REVIEW (0 LEAK; all 5 REVIEW groups cleared as harmless by isolated leak-reader)",
-    "leak_reader": "NO LEAK (isolated scratch copy, prompt.txt 3eefd8fe417e28cabc8697a436e5fcd2, target.zip d06ec673a6726c65eec1d8b6b36ae345)",
-    "determinism_judge": "DETERMINISTIC / APPROVE (Pass 4 Holistic Audit v6: correctness=PASS, 68 figures checked, 0 mismatches, determinism=pinned, unpinned_forks=none, 0/1,287 combined S1xS2xS3 flips, Review 2 row+PL_MWh=+CAD 15.32M, Gates A-E PASS, must_fix=none; report: ag_task13/determinism_check_report_pass4.md)"
+    "corelib": "CORE PASS level 5 (5/5 seeds 132028..132032, 0/1152 Cartesian flips, min T100-T075 +CAD 8.14M, min T100-T125 +CAD 3.34M)",
+    "precut": "PASS (exit 0, 118 checks, 0 FAIL, 1 expected pre-Stage-3 WARN on effort.json)",
+    "template_check": "PASS (0 BLOCK, 0 WARN, formats=csv+db+json+jsonl+pdf+xlsx, cleaning=custom_domain_hygiene)",
+    "skeleton": "WARN (exit 0, 0 BLOCK, severity none vs all builds on file, 0/55 closed strategies)",
+    "heart": "WARN (exit 0, 0 BLOCK, nearest 0.04)",
+    "voice_check": "PASS (0 FAIL, 0 WARN, 409 chars)"
   },
-  "md5": {
-    "prompt.txt": "3eefd8fe417e28cabc8697a436e5fcd2",
-    "target.zip": "d06ec673a6726c65eec1d8b6b36ae345",
-    "golden.zip": "d87efa8f523b3e93f005d3185a5905b7",
-    "submission.md": "2d4b7c534a472d9760359e2a6b115b15"
-  },
-  "holistic": [
-    {
-      "date": "2026-12-17",
-      "mode": "holistic",
-      "report": "runs/v4_holistic_check_v6.md",
-      "verdict": "passed",
-      "score": 4,
-      "failed_checks": [],
-      "rubric": {
-        "run1": 0.38,
-        "run2": null,
-        "mean": 0.38,
-        "stumped": true
-      },
-      "correctness": "passed",
-      "determinism": "pinned",
-      "steps": {
-        "independent": 3,
-        "hard": 2,
-        "labels": "present",
-        "heaviest_share": 28,
-        "largest_item": 19
-      },
-      "first_break": {
-        "run1": "method_shortcut",
-        "run2": null
-      },
-      "must_fix": [
-        "(required, not blocking; resolved 2026-12-17 via band-only submission.md/golden.zip update) Widen stated E_trip(T100) band in submission.md from 54,018 to 59,109 MWh/yr to 51,500 to 59,500 MWh/yr (and widen E_trip(T075) upper bound from 33,765 to 34,500 MWh/yr and High_Wind upper bound from 128.8 to 129.5 CAD/MWh), and add the shared-bus Poisson log-link model (31,623 / 52,488 / 87,121 MWh/yr -> T100) and symmetric-only Poisson models (log ~ K and log ~ log K -> T100) as valid same-conclusion routes in Alternative Answers / Paths."
-      ],
-      "md5": {
-        "prompt.txt": "3eefd8fe417e28cabc8697a436e5fcd2",
-        "target.zip": "d06ec673a6726c65eec1d8b6b36ae345",
-        "submission.md": "7fdfdefe0fc6106ee5c2201f6ab2618e",
-        "runs/v4_run1.md": "7185376a0fa622af2880f2fc66ddb153"
-      }
-    }
-  ],
+  "md5": {},
+  "holistic": [],
   "runs": {
     "single_response": true,
-    "files": [
-      "runs/v4_run1.md"
-    ],
+    "files": [],
     "scores": null,
     "void": [
       {
@@ -111,6 +61,16 @@
         ],
         "date": "2026-12-17",
         "reason": "v3 passed Review 1 (Reward 36) then failed Review 2 on T100 vs T120 determinism under row-level S1 + direct log-link MWh S3; superseded by v4 root-cause rebuild"
+      },
+      {
+        "architecture": "v4",
+        "files": [
+          "runs/v4_run1.md",
+          "runs/v4_triage.md",
+          "runs/v4_holistic_check_v6.md"
+        ],
+        "date": "2026-12-17",
+        "reason": "v4 passed platform automated gate (0.08 strict / 0.47 credited, OFF_CALL T075 vs T100, fixed Review 2 determinism with 0/896 flips), but platform audit disqualified Step 1 (Bank C PMU calibration) as hard-banned Strategy #36 and flagged Step 3 (shared-bus 3-bank curtailment) as solved by Response 1 (R257, 24/24 pts) and near Strategy #29; targeted rebuild to v5 keeping unbanned Step 2 (2SLS) + ETL and replacing Steps 1 and 3"
       }
     ],
     "history": [
@@ -156,18 +116,20 @@
         "run1_call": "T075 (OFF_CALL vs golden T100)",
         "run1_score_projected": 28.8,
         "run1_holistic_v6": 0.38,
+        "platform_audit_strict": 0.08,
+        "platform_audit_credited": 0.47,
         "counterfactual": 35.0,
-        "hard_steps_missed": "2 of 3 (Step 1 and Step 2; Step 3 made conceptually with E_trip(T100) band miss as defensible_alternative)",
-        "spread": "lost 3 results (R2, R3, R5) across 2 deep v6 classes (unfinished_or_dismissed, method_shortcut) plus R4 sub-item E_trip(T100) defensible_alternative; 0 catches",
-        "first_wrong_step": "R2 (Independent step 1): dismissed_own_evidence / unfinished_or_dismissed (holistic: method_shortcut)",
-        "second_wrong_step": "R3 (Independent step 2): method_shortcut / method_shortcut",
+        "hard_steps_missed": "2 of 3 (Step 1 and Step 2; Step 3 solved for 24/24 pts on platform rubric)",
+        "spread": "lost 3 results (R2, R3, R5) across 2 deep v6 classes; platform rubric credited 0.47 (7 free pts on standalone Bank C PMU ask 1c, 24 pts on solved Step 3, 8 pts Other, 8 pts IF)",
+        "first_wrong_step": "R2 (Independent step 1): dismissed_own_evidence / method_shortcut (disqualified by platform as hard-banned Strategy #36)",
+        "second_wrong_step": "R3 (Independent step 2): method_shortcut / method_shortcut (unbanned, 0/19 pts)",
         "reflexes_logged": [
           "R257"
         ],
-        "route": "SUBMIT (band-only submission.md + golden.zip update applied and approved; target.zip and prompt.txt byte-identical)",
-        "lesson": "v4 Response 1 cleanly stumped on Step 1 (L143, raw 90.04 MW vs 123.75 MW) and Step 2 (L147, per-tranche OLS 2,222.8 vs 1,381.7 CAD k/MW-yr), flipping call to T075 (OFF_CALL). Holistic Audit v6 PASSED (score 4, correctness=passed, determinism=pinned, 0/560 variant flips, Run 1 mean 0.38 < 0.50 even giving full credit to Bank C PMU and all of Step 3). Applied band-only determinism pass widening E_trip(T100) (51,469-59,109), E_trip(T075) (30,857-34,535), and High_Wind (120.1-130.4) and adding shared-bus Poisson, symmetric-only Poisson, and quadratic-supply 2SLS valid routes (0/896 flips, freeze.py PASS, 13/13 gates PASS, approved 2026-12-17)."
+        "route": "TARGETED_REBUILD_V5",
+        "lesson": "v4 fixed Review 2 determinism completely (0/896 flips, +CAD 15.32M on Review 2 combo) and passed the automated gate (0.08 strict / 0.47 credited), with Step 2 (HVDC intertie 2SLS) unbanned and stumping cleanly (0/19). However, platform audit disqualified Step 1 (Bank C PMU calibration) as hard-banned Strategy #36, noted Step 3 (shared-bus 3-bank curtailment) did not stump (24/24 credited, R257) and sat near Strategy #29, and awarded 7 free points to standalone Bank C ask 1c. Rebuilding to v5 keeping Step 2 + ETL + Bow Valley world + V(K) dial and replacing Steps 1 and 3 with brand-new open non-closed mechanisms and zero free standalone sub-asks."
       }
     ]
   },
-  "notes": "APPROVED FOR SUBMIT (v4, 2026-12-17): v4 Response 1 stumped cleanly on Steps 1 and 2 (OFF_CALL T075, Holistic v6 PASSED score 4 Run 1 0.38 < 0.50, triage counterfactual 35.0 < 50); band-only determinism pass applied and verified (0/896 flips, freeze.py PASS, 2,034 checks PASS, independent verify PASS, 13/13 gates PASS, audit_containers 0 FAIL/0 WARN, target.zip and prompt.txt byte-identical)."
+  "notes": "v5 Stage 2 DESIGN complete (2026-12-17): keeps Bow Valley world, 1,650-line SCADA ETL pipeline, T025..T150 Newsvendor dial V(K), and live-proven unbanned Step 2 (HVDC intertie maintenance 2SLS, endogenous_supply_instrument), while replacing Step 1 with brand-new open gaussian_temporal_sobi_unmixing (all 3 banks affected, 0 free-point sub-asks, 12 SOBI variants) and Step 3 with brand-new open closed_loop_controller_gain_switching (Ljung 1974 4-mode closed-loop Gaussian FIML, 12 variants, strictly positive curtailment >= 0.05 MWh, centered observed grid_thd_pct, rejecting Rigobon by 49.5 LRT and varying-slope dual model by 6,005 LRT). Ready for Stage 3."
 }
