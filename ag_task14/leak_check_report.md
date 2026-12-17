@@ -4,13 +4,13 @@
 
 LEAK stops the ship. REVIEW is a reader's call and the /leak-check command's solver's-eye pass reads every REVIEW line. INFO is a sweep that ran and found nothing or was skipped.
 
-Stump terms swept: missed, thermal, spread, physical, method, result, shortcut, strategic, rigorous, cutoff, multi-unit, statutory, linear, single-unit, uniform-price, reflex, checks, marginal, capacity, all-cycle, convex, inverse, offset, permutation, recentering
+Stump terms swept: missed, thermal, spread, physical, method, result, shortcut, strategic, rigorous, cutoff, multi-unit, statutory, linear, single-unit, uniform-price, reflex, checks, profile, marginal, capacity, all-cycle, convex, inverse, offset, permutation
 
 ## 1 file names (REVIEW 1)
 - **REVIEW** `warta_baltyk_capacity_conformation_etl.py`: code shipped in the input pack, confirm it is in-fiction and carries no construction of the answer
 
 ## 4 design-note vocabulary (REVIEW 1)
-- **REVIEW** `standard_wb_cap_2028.pdf`: 7 of 25 stump-paragraph terms appear (thermal, physical, strategic, statutory, marginal, capacity); read whether the document names the move
+- **REVIEW** `standard_wb_cap_2028.pdf`: 8 of 25 stump-paragraph terms appear (thermal, physical, strategic, statutory, profile, marginal); read whether the document names the move
 
 ## 6 ranking artifacts (REVIEW 2)
 - **REVIEW** `standard_wb_cap_2028.pdf`: names 6 of 9 answer-set candidates beside numbers; confirm it does not rank them on the decision question
