@@ -1,22 +1,22 @@
 {
   "task": "ag_task4",
   "project": "sulfur",
-  "architecture": "v4",
+  "architecture": "v5",
   "doctrine": "independent-steps-2026-12-07",
   "depth_level": 5,
   "drawn": "2026-12-17",
   "domain": "urban-regional-science",
-  "subdomain": "accessibility-agglomeration-location-analysis",
+  "subdomain": "municipal-service-demand-resource-allocation",
   "client_domain": "urban-regional-science",
-  "niche": "metropolitan rapid-rail corridor phasing and station-precinct transit-oriented zoning appraisal across commuting redistribution, open ascending land-auction bid recovery, and regional input-output cross-hauling",
+  "niche": "metropolitan municipal volumetric water-security surcharge optimization across short-panel predetermined tariff feedback, proximal negative-control stormwater retrofit valuation, and rational-expectations bulk-water scarcity pricing",
   "objective": "opportunity-sizing-decision",
-  "shape": "09",
-  "answer_shape": "timeline",
-  "weight": "modeling",
-  "decision_type": "pick_one_of_n",
-  "answer_unit": "named_option",
+  "shape": "04",
+  "answer_shape": "scenarios-flip",
+  "weight": "metric-or-rule-design",
+  "decision_type": "dial_setting",
+  "answer_unit": "rate_or_share",
   "scoring_unit": "other",
-  "answer": "Authorize Plan P2-Standard (Core Rail + Outer Express BRT Feeder, Standard Commercial-Anchor TOD Land-Value Capture, and 6-Year Standard National Co-Financing over 2027-2032): 46.58k/day Outer Polder Branch commuting gain (16.88k/day Core-to-Suburban Ring commuting relief), 225.5% dedicated Commercial-Office TOD land-value uplift (EUR 1,133/m^2 dedicated Residential station-hub value), and 1.419 Type-I regional GVA multiplier (32.75% programme-weighted local supply retention).",
+  "answer": "Set the 2027-2031 Vltava-Labe metropolitan water-security volumetric surcharge at CZK 30 per cubic meter (maximizing expected annual net metropolitan welfare at CZK 3,043.2M/yr across the eight statutory tiers CZK 5 to CZK 40/m^3), supported by 1.695 Mm^3/yr per CZK/m^3 metropolitan volumetric demand curtailment (2.349 m^3/connection/yr commercial), CZK 2.869 avoided urban storm-flood damage per CZK of green-infrastructure retrofit spend (CZK 3.459 historic core), and CZK 5.361/m^3 permanent bulk-supply equilibrium scarcity-price relief per Mm^3/mo (CZK 1.068/m^3 one-month emergency spot relief).",
   "answer_source": "ag_task4/generator/figures.json",
   "gap": [
     "time",
@@ -26,9 +26,9 @@
     "none"
   ],
   "generators": [
-    "G14",
-    "G16",
-    "G3"
+    "G15",
+    "G3",
+    "G13"
   ],
   "gate_g": "method_or_model_selection",
   "calibration_form": "none",
@@ -36,86 +36,85 @@
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "capacity_report",
+  "context_artifact": "operations_log",
   "stump_class": "analytical",
-  "analyst_test": "After reconciling the SQLite metropolitan commuting network, semicolon-delimited cadastral mixed-use ascending-auction exports, and vintage-revised regional sectoral output panels, a careful analyst in a hurry fits flexible cubic-spline, power-law, or Tanner-Gamma PPML gravity or observed-flow pivots on the OD table (obeying IIA and overpredicting 2030 Outer Polder Branch capture at 65.7k-90.5k/day and Suburban Ring relief at 27.0k-35.6k/day), runs stratified OLS, binary Heckman ML/two-step, or first-price upper-envelope MLE on open ascending municipal land-auction hammer prices (misreading runner-up clearing prices as winner valuations and crashing dedicated Office TOD uplift to 34.2%-177.0%), and applies leave-one-out mean OLS, row-normalized OLS, or Flegg Location Quotients to the national I-O matrix and CBS sub-regional panel (overstating the Type-I GVA multiplier at 1.628-2.499 and retention at 54.3%-81.3%), selecting the wrong corridor buildout, zoning financing tier, and capital phasing pace.",
-  "domain_test": "Every deciding figure is a foundational Urban and Regional Science spatial-equilibrium quantity: forecasting inter-municipal commuting redistribution and suburban radial-line relief under non-IIA random-coefficient discrete spatial sorting, deconvolving unconditional single-use commercial and residential bid-rent valuations from open ascending municipal land-auction clearing prices, and recovering asymmetric regional cross-hauling purchase coefficients inside a metropolitan Leontief input-output supply network; swapping Randstad municipalities, rapid-rail travel times, cadastral parcel auctions, and regional I-O sectors for securities or clinics breaks every spatial equation.",
+  "analyst_test": "After reconciling the five-year municipal service-block billing panel, multi-register urban stormwater parcel archives, and twenty-year regional bulk-water clearing ledger, a careful frontier analyst runs two-way fixed effects or first-differenced OLS on the short billing panel (passing Hausman and R^2 checks while overstating demand curtailment at 2.292-2.923 vs 1.695 Mm^3/yr per CZK/m^3 under sequential tariff feedback), runs kitchen-sink OLS, Ridge, or 5-fold cross-fit Orthogonal Double ML controlling for all observed parcel and utility proxies (winning 5-fold CV while understating avoided storm-flood loss at 1.736-1.820 vs 2.869 CZK/CZK) or classical 2SLS using legacy utility proxies on retrofit spend (flipping sign to -0.927), and fits total-supply OLS, ARDL long-run multipliers, or separate-component persistent-aquifer OLS on the bulk-water ledger (achieving R^2=0.973 while understating permanent scarcity-price relief at 2.108-3.284 vs 5.361 CZK/m^3 per Mm^3/mo under forward-looking rational expectations), landing on the wrong tariff dial (CZK 5 to CZK 25/m^3 instead of CZK 30/m^3).",
+  "domain_test": "Every deciding parameter is a canonical Urban and Regional Science municipal-resource equilibrium quantity: residential and commercial urban water-demand elasticity under adaptive municipal utility rate-setting feedback, causal avoided urban storm-flooding damage from permeable green-infrastructure retrofits amid unobserved subsurface karst/clay drainage fragility, and intertemporal metropolitan bulk-water reservoir scarcity pricing across surface runoff, inter-basin transfers, and aquifer base yields; swapping municipal water blocks, urban stormwater parcels, and regional reservoir hydrology for securities or clinical records destroys every equilibrium relationship.",
   "layer2_family": "estimation_fit",
-  "layer2_pattern": "own:mixed_logit_commuting_ascending_auction_land_leontief_covariance_io",
+  "layer2_pattern": "own:predetermined_feedback_fod_gmm_proximal_bridge_rational_expectations_euler",
   "layer1": [
-    "semicolon_comma_decimal_cadastral_export",
-    "cbs_provisional_vs_definitive_vintage_revisions",
-    "legacy_are_centiare_vs_sqm_parcel_area_cutover",
-    "multi_sheet_eurostat_nace_metadata_headers"
+    "czech_semicolon_comma_decimal_billing_panel",
+    "multi_register_cadastral_parcel_id_whitespace_prefix_alignment",
+    "czk_per_thousand_m3_vs_czk_per_m3_tariff_unit_harmonization",
+    "multi_sheet_hydrology_workbook_fiscal_metadata_headers"
   ],
-  "stakeholder_role": "Metropolitan Spatial Capacity Planner",
-  "role_family": "capacity_planner",
-  "forum": "council_or_assembly",
-  "forcing_event": "budget_or_appropriation",
-  "org_family": "local_government",
+  "stakeholder_role": "Metropolitan Water Programme Officer",
+  "role_family": "programme_officer",
+  "forum": "regulator_or_inspector",
+  "forcing_event": "statutory_or_regulatory_filing",
+  "org_family": "government_agency",
   "world": {
-    "geography": "Netherlands (Zuid-Holland / Rijn-Schie metropolitan corridor, fictional Rijn-Schie Metropolitan Spatial Planning Authority)",
-    "currency": "EUR",
-    "org_type": "metropolitan spatial planning and inter-municipal transit development authority",
+    "geography": "Czech Republic (Prague and Central Bohemia / Vltava-Labe river basin, fictional Vltava-Labe Metropolitan Water and Urban Resilience Authority)",
+    "currency": "CZK",
+    "org_type": "metropolitan municipal water-security and urban flood-resilience agency",
     "invented_names": [
-      "Rijn-Schie Metropolitan Spatial Planning Authority",
-      "Deltalijn Corridor Programme",
-      "Plan P2-Standard"
+      "Vltava-Labe Metropolitan Water and Urban Resilience Authority",
+      "VLMURA",
+      "Vltava-Labe Water-Security Surcharge Schedule"
     ],
     "people": [
-      "Renske Rutten",
-      "Helena Rijcken",
-      "Nynke Ketting",
-      "Senna Kallen",
-      "Ben Knuf",
-      "Lorenzo Waardeloo"
+      "Iveta Jandová",
+      "Blahoslav Novák",
+      "Jan Stejskal",
+      "Ladislava Kadlec",
+      "Miloslav Strnad",
+      "Karolína Jelínková"
     ]
   },
   "spine": {
-    "file": "zuid_holland_mixed_use_parcel_sales.csv",
-    "rows": 20000,
-    "entity": "one unrestricted mixed-use urban open ascending parcel auction closing",
-    "grain": "parcel auction transaction",
+    "file": "vltava_service_block_billing_panel.csv",
+    "rows": 24000,
+    "entity": "one municipal water service block fiscal year",
+    "grain": "service-block fiscal year",
     "source": "synthetic"
   },
   "deliverables": [
-    "deltalijn_phasing_forecast.csv",
-    "deltalijn_spatial_appraisal.xlsx",
-    "deltalijn_board_briefing.pptx"
+    "vltava_tariff_schedule.csv",
+    "vltava_resilience_appraisal.xlsx"
   ],
   "opening_move": "question-first",
-  "question_form": "which",
-  "driver": "Sizing a metropolitan rapid-rail and station-area zoning programme across three independent spatial archives requires resolving three structural equilibrium distortions: unobserved worker commute-aversion heterogeneity breaks IIA across clustered new outer stations in nonlinear PPML gravity and observed-flow pivots; unrestricted mixed-use open ascending municipal land auctions close at the final rival's withdrawal bid rather than the winner's private valuation so OLS, binary Heckman, and first-price selection models recover runner-up prices rather than unconditional single-use bid surfaces; and open-economy inter-regional cross-hauling combined with heterogeneous sectoral cyclicality biases both location quotients and leave-one-out or row-normalized panel OLS regressions upward.",
-  "driver_concrete": "Choosing the Rijn-Schie Metropolitan Spatial Planning Authority's 2027-2032 Deltalijn Corridor phasing and zoning plan turns on three disjoint spatial models: random-coefficient mixed-logit commuting gravity on the 48-hub by 30-ward SQLite mobility network validated on 2022-2025 timetable acceleration shifts (46.58k/day Outer Polder Branch gain and 16.88k/day Suburban Ring relief vs 35k/58k mode thresholds), three-sector ascending-auction second-order-statistic competing-risks MLE on 20,000 open ascending municipal parcel closings (225.5% dedicated Office TOD uplift and EUR 1,133/m^2 Residential hub value vs 190%/260% LVC tiers), and full-information structural Leontief precision-matrix MLE on 48 sub-regions by 50 quarters of CBS definitive sectoral output panels (1.419 Type-I regional GVA multiplier and 32.75% retention vs 1.26/1.59 co-financing tiers).",
-  "stump": "Careful solvers fit flexible spline, power-law, or Tanner-Gamma PPML gravity or observed-flow pivots (overstating Outer Branch commuter capture at 65.7k-90.5k/day and Suburban Ring relief at 27.0k-35.6k/day), run stratified OLS, binary Heckman ML/two-step, or first-price competing-bid MLE on open ascending municipal parcel closings (misreading runner-up withdrawal bids and collapsing dedicated Office TOD uplift to 34.2%-177.0% into Deficit-Grant TOD), and apply leave-one-out mean OLS, row-normalized OLS, or Flegg Location Quotients to the CBS panel and national I-O table (overstating the Type-I GVA multiplier at 1.628-2.499 and retention at 54.3%-81.3% into an Accelerated 4-Year Growth Bond).",
+  "question_form": "how-much",
+  "driver": "Setting an optimal municipal volumetric water-security surcharge across eight discrete statutory tariff tiers via a concave public-economics welfare formula turns on three independent asymptotic identification distortions across disjoint archives: adaptive year-ahead rate-setting feedback breaks strict exogeneity in a short linear panel so within-FE, first-differenced OLS, and random effects overstate demand curtailment while passing Hausman tests; unobserved subsurface vulnerability behind noisy pre-program exposure proxies and unaffected dry-weather outcome proxies biases kitchen-sink OLS, gradient-boosted Double ML, and classical 2SLS while winning 5-fold cross-validation; and forward-looking intertemporal scarcity pricing across three fungible supply sources with differing persistence causes total-supply OLS, ARDL long-run multipliers, and persistent-component OLS to severely understate the permanent-shift equilibrium shadow price.",
+  "driver_concrete": "Selecting the Vltava-Labe Metropolitan Water and Urban Resilience Authority 2027-2031 statutory volumetric surcharge (CZK 30/m^3 maximizing net metropolitan welfare at CZK 3,043.2M/yr across CZK 5 to CZK 40/m^3) requires sequential-exogeneity Arellano-Bover FOD-GMM on 4,800 municipal service blocks over 5 fiscal years (1.695 Mm^3/yr per CZK/m^3 aggregate, 2.349 commercial), proximal negative-control bridge GMM instrumenting dry-weather pavement subsidence and basement-dampness proxies with 1985-2010 legacy clay-pipe and excavation archives across 22,000 parcels (CZK 2.869 avoided flood loss per CZK retrofit, CZK 3.459 historic core), and Hansen-Singleton Newey-West HAC Euler GMM across 24 regional bulk-water nodes over 240 months (CZK 5.361/m^3 permanent supply-shift scarcity relief per Mm^3/mo, CZK 1.068/m^3 one-month emergency spot relief).",
+  "stump": "Careful frontier solvers run two-way fixed effects or first-differenced OLS on the 5-year service-block panel (overstating curtailment at 2.292-2.923 vs 1.695 Mm^3/yr per CZK/m^3), fit kitchen-sink OLS or 5-fold cross-fit gradient-boosted Double ML on all parcel and proxy fields (understating avoided flood damage at 1.736-1.820 vs 2.869 CZK/CZK) or classical 2SLS on legacy utility proxies (flipping sign to -0.927), and estimate total-supply OLS, ARDL, or persistent-aquifer OLS on the 20-year bulk-water ledger (understating permanent scarcity relief at 2.108-3.284 vs 5.361 CZK/m^3 per Mm^3/mo), selecting CZK 5 to CZK 25/m^3 instead of CZK 30/m^3.",
   "chain_signature": [
     "assembly-reconciliation",
     "modeling",
-    "missingness-measurement",
-    "decomposition-attribution",
+    "causal-reasoning",
+    "forecasting",
     "validation",
     "synthesis"
   ],
-  "results": "R1 conformed metropolitan mobility SQLite database, mixed-use ascending-auction cadastral parcel sales CSV, and Eurostat NACE regional output panels; R2 2030 Outer Polder Branch daily commuter gain (46.58k/day) and Core-to-Suburban Ring daily commuting relief (16.88k/day); R3 dedicated Commercial-Office TOD station-precinct land-value uplift (225.5%) and dedicated Residential hub equilibrium land value (EUR 1,133/m^2); R4 Deltalijn Type-I regional GVA multiplier (1.419) and programme-weighted local supply retention (32.75%); R5 three independent non-target structural-invariant diagnostics (choice-set congestion orthogonality, cross-sector exclusion-shifter irrelevance, and Leontief off-diagonal shock decorrelation); R6 committed 2027-2032 Deltalijn phasing and zoning plan (Plan P2-Standard).",
-  "one_fact_test": "Naming non-IIA commuting heterogeneity, open ascending-auction runner-up bid recovery, or regional I-O cross-hauling alone rescues only its own single step (+25 pts); coded one-fact shortcuts (origin-specific slope PPML on Step 1, naive binary survival probit treating hammer price as exogenous threshold on Step 2, and uniform-scalar cross-hauling MLE on Step 3) each miss the call and earn 0% of their step.",
+  "results": "R1 conformed 5-year municipal billing panel, 22,000-parcel stormwater and utility archives, and 24-node x 240-month regional bulk-water ledger; R2 metropolitan volumetric demand curtailment slope (1.695 Mm^3/yr per CZK/m^3) and commercial block curtailment (2.349 m^3/conn/yr); R3 metropolitan causal avoided storm-flood loss (CZK 2.869/CZK retrofit) and historic-core avoided flood loss (CZK 3.459/CZK); R4 permanent bulk-water supply-shift scarcity-price relief (CZK 5.361/m^3 per Mm^3/mo) and 1-month unannounced emergency spot-release relief (CZK 1.068/m^3 per Mm^3/mo); R5 non-target structural moment invariance checks across all three archives; R6 optimal 2027-2031 statutory volumetric surcharge dial (CZK 30/m^3).",
+  "one_fact_test": "Naming sequential operational feedback, proximal negative-control confounding, or rational-expectations Euler scarcity pricing alone rescues only its own step (+25 pts); coded one-fact shortcuts (TWFE controlling for lead X_{t+1} on S1, PC1(Z,W) OLS on S2, and uninstrumented forward Euler OLS on S3) each miss the dial and earn 0% of their step.",
   "strategy_label": "UNTESTED",
   "mechanism_source": "design_note",
   "differentiation": {
-    "ag_task4": "v4 surgical hardening of v3 after a 6h 1m platform run: replaces F1b commute-hours saved (leaked +11 pts to power-law pivot) with Core-to-Suburban Ring daily commuting relief (16.88k vs 27.0k-35.6k under all IIA models and pivots), replaces Step 2 first-price upper-envelope selection (bypassed by Binary Heckman ML R250) with open ascending municipal auction second-order-statistic valuation recovery (smashing OLS, all four Binary Heckman ML/two-step variants, and first-price B_(1) MLE cleanly below 190%), and hardens Step 3 national I-O linkages and sectoral shock variance so LOO-mean OLS (R251) and row-normalized OLS flip cleanly into Band 2 (>= 1.59)."
+    "ag_task4": "Complete v5 re-root after retiring Rijn-Schie Deltalijn v4 (where a 55m run landed Plan P2-Standard via R258 ascending-auction MLE and Band-1 proxies): fresh Czech Republic Vltava-Labe CZK world, fresh subdomain (municipal-service-demand-resource-allocation), fresh non-additive discrete policy-dial optimization (policy_dial_or_rule_optimization / dial_or_cap_setting), and three completely new asymptotic identification lessons (predetermined_regressor_feedback_strict_exogeneity_bias, proximal_negative_control_bridge_confounding, rational_expectations_storage_euler)."
   },
   "skeleton": {
-    "combination_structure": "multi_period_trajectory_or_timing",
-    "decision_form": "pick_one_of_few_options",
+    "combination_structure": "policy_dial_or_rule_optimization",
+    "decision_form": "dial_or_cap_setting",
     "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
     "lessons": [
-      "non_iia_random_coefficient_commuting_sorting",
-      "ascending_auction_second_order_bid_recovery",
-      "leontief_covariance_cross_hauling_inversion"
+      "predetermined_regressor_feedback_strict_exogeneity_bias",
+      "proximal_negative_control_bridge_confounding",
+      "rational_expectations_storage_euler"
     ],
     "mechanisms": [
-      "mixed_logit_non_iia_outer_polder_commuting_sorting",
-      "ascending_english_auction_second_order_statistic_land_valuation",
-      "structural_leontief_precision_matrix_cross_hauling_io"
+      "municipal_water_tariff_predetermined_feedback_fod_gmm",
+      "urban_stormwater_retrofit_proximal_negative_control_bridge_gmm",
+      "bulk_water_storage_rational_expectations_euler_hac_gmm"
     ],
     "detection": [
       "naive_depends_on_what_it_should_not",
@@ -123,9 +122,9 @@
       "layout_or_physics"
     ],
     "moves": [
-      "mixed_logit_random_coefficient_gravity",
-      "ascending_auction_competing_risks_order_stat_mle",
-      "structural_leontief_covariance_mle",
+      "sequential_exogeneity_fod_or_predet_gmm",
+      "proximal_negative_control_2sls_bridge",
+      "rational_expectations_euler_gmm_inversion",
       "variant_sweep_holds_call"
     ],
     "file_roles": [
@@ -139,9 +138,9 @@
     ]
   },
   "shell": {
-    "question form": "which",
-    "second-sentence opener": "capital",
-    "deliverable set": "csv+pptx+xlsx"
+    "question form": "how-much",
+    "second-sentence opener": "prepare",
+    "deliverable set": "csv+xlsx"
   },
   "lineage": [
     {
@@ -265,6 +264,47 @@
         ]
       },
       "shell": "which | capital | csv+pptx+xlsx"
+    },
+    {
+      "architecture": 4,
+      "fate": "rerooted_to_v5_after_55m_platform_run_2026-12-17 (runs/v4/run1.md: AG4 landed exact Plan P2-Standard (1,1,1) in 55 minutes, cracking Step 2 open ascending-auction B_(2) MLE to 4 decimals [R258], hitting Band 1 on Step 1 via destination-zone power gravity at 51.01k, and hitting Band 1 on Step 3 via accidental macro-correlation variance-ratio proxy at 1.508; world retired)",
+      "driver": "Sizing a metropolitan rapid-rail and station-area zoning programme across three independent spatial archives requires resolving three structural equilibrium distortions: unobserved worker commute-aversion heterogeneity breaks IIA across clustered new outer stations in nonlinear PPML gravity and observed-flow pivots; unrestricted mixed-use open ascending municipal land auctions close at the final rival's withdrawal bid rather than the winner's private valuation so OLS, binary Heckman, and first-price selection models recover runner-up prices rather than unconditional single-use bid surfaces; and open-economy inter-regional cross-hauling combined with heterogeneous sectoral cyclicality biases both location quotients and leave-one-out or row-normalized panel OLS regressions upward.",
+      "skeleton": {
+        "combination_structure": "multi_period_trajectory_or_timing",
+        "decision_form": "pick_one_of_few_options",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "non_iia_random_coefficient_commuting_sorting",
+          "ascending_auction_second_order_bid_recovery",
+          "leontief_covariance_cross_hauling_inversion"
+        ],
+        "mechanisms": [
+          "mixed_logit_non_iia_outer_polder_commuting_sorting",
+          "ascending_english_auction_second_order_statistic_land_valuation",
+          "structural_leontief_precision_matrix_cross_hauling_io"
+        ],
+        "detection": [
+          "naive_depends_on_what_it_should_not",
+          "second_source_at_other_grain",
+          "layout_or_physics"
+        ],
+        "moves": [
+          "mixed_logit_random_coefficient_gravity",
+          "ascending_auction_competing_risks_order_stat_mle",
+          "structural_leontief_covariance_mle",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "second_grain_source",
+          "reference_register",
+          "exogenous_long_record",
+          "schedule_or_plan",
+          "unused_distractor"
+        ]
+      },
+      "shell": "which | capital | csv+pptx+xlsx"
     }
   ],
   "lineage_shells": [
@@ -277,8 +317,13 @@
       "question form": "what",
       "second-sentence opener": "the",
       "deliverable set": "pptx+xlsx"
+    },
+    {
+      "question form": "which",
+      "second-sentence opener": "capital",
+      "deliverable set": "csv+pptx+xlsx"
     }
   ],
-  "notes": "Architecture v4 (surgical hardening 2026-12-17): retains proven S1 core (2-for-2 live wins L169 & L172), world, 12-file 6-format pack, and all v3 determinism pins (SF1-SF12), while closing all three v3 vulnerabilities: (1) replaces F1b commute-hours saved with F1b_suburban_relief_k (Core-to-Suburban Ring daily commuting relief, 16.88k vs 27.0k-35.6k under IIA models & pivots); (2) upgrades S2 to open ascending municipal land-auction second-order-statistic valuation recovery (ascending_auction_second_order_bid_recovery, B_(2) = runner-up withdrawal bid), smashing OLS (78.8%), Binary Heckman ML/2Step R250 (34.2%-177.0%), and First-Price B_(1) MLE (171.8%, Delta LL -3,988) cleanly into Band 0 while 14 ascending-auction variants sit tightly at 223.0%-228.0% / EUR 1,122-1,144; (3) hardens S3 A_nat and heterogeneous sectoral shock volatility so LOO-Mean OLS R251 (1.843/67.3%), RowNorm A_off OLS (1.628/54.3%), Eq-Aoff OLS (2.125/71.3%), QtrOnly FIML (1.669), Uniform FIML (1.622), FLQ (2.499), and SLQ (3.575) all flip cleanly into Band 2 (>= 1.59) while 14 structural Leontief variants cluster tightly at 1.398-1.441 / 29.2%-36.4%.",
-  "registered": "2026-12-17T16:53:00Z"
+  "notes": "Architecture v5 (full re-root 2026-12-17): Prague-Central Bohemia VLMURA (CZK) policy-dial optimization across three zero-prose-hint asymptotic econometric identification traps verified to 0/2,744 Cartesian flips and 10/100 across reflex, rigorous, cutoff, generous, hedge, and adversarial DML/TWFE/ARDL frontier combinations.",
+  "registered": "2026-12-17T19:46:09Z"
 }

@@ -1,69 +1,52 @@
 {
   "task": "ag_task4",
-  "architecture": "v4",
+  "architecture": "v5",
   "doctrine": "throughout",
-  "status": "READY",
-  "stage": 5,
-  "stage_name": "ready",
+  "status": "DESIGN",
+  "stage": 2,
+  "stage_name": "design",
   "updated": "2026-12-17",
-  "prompt_rewritten": true,
+  "prompt_rewritten": false,
   "domain": "urban-regional-science",
-  "subdomain": "accessibility-agglomeration-location-analysis",
+  "subdomain": "municipal-service-demand-resource-allocation",
   "objective": "opportunity-sizing-decision",
-  "world": "Rijn-Schie Metropolitan Spatial Planning Authority (Zuid-Holland / Randstad South, Netherlands, EUR)",
+  "world": "Vltava-Labe Metropolitan Water and Urban Resilience Authority (Prague and Central Bohemia, Czech Republic, CZK)",
   "core_level": 5,
-  "recommendation": "Plan P2-Standard",
+  "recommendation": "CZK 30 per cubic meter",
   "deliverables": [
-    "deltalijn_phasing_forecast.csv",
-    "deltalijn_spatial_appraisal.xlsx",
-    "deltalijn_board_briefing.pptx"
+    "vltava_tariff_schedule.csv",
+    "vltava_resilience_appraisal.xlsx"
   ],
   "drawn_at": "2026-12-17",
-  "ready_at": "2026-12-17",
-  "md5": {
-    "prompt.txt": "82206258b596e9a55e9a40d4746f64ee",
-    "target.zip": "b1e5b426ce25165c100b7016fd4a2592",
-    "golden.zip": "4ac81abecca23e5801f4820bcdfb682d",
-    "submission.md": "600a3b5e2780a3990bce6fb85d880758"
-  },
+  "v4_hardened": true,
   "gates": {
-    "corelib": "CORE PASS level 5 (v4: reflex=10, rigorous=10, cutoff=22 across 7 further settings, generous=10, hedge=10, every single-drop=60, every 2-drop=35, every single-fix=35, every OFS=0% of step)",
-    "template_check": "PASS (0 BLOCK, 0 WARN; nearest ag_task2 v8 matches 2/6)",
-    "precut": "PASS (0 FAIL, 0 WARN)",
-    "effort": "PASS (exit 0)",
-    "tells": "PASS (exit 0)",
-    "voice": "PASS (exit 0)",
-    "figures": "PASS (all submission.md figures verified against figures.json)",
-    "stump": "PASS (exit 0; runs/run1.md clean pre-platform)",
-    "steps": "PASS (exit 0)",
-    "containers": "PASS (0 FAIL, 0 WARN)",
-    "heart": "WARN (0 BLOCK; benign repeat.question_form against ag_task14)",
-    "surface": "PASS (exit 0)",
-    "checks": "PASS (110/110 assertions on v4, SF1-SF13)",
-    "verify": "PASS (independent zero-shared-code verifier: 46.58k / 16.88k sub relief | 225.5% / EUR 1,133 | 1.419 / 32.75%)",
-    "rebuild": "PASS (double build byte-identical MD5 on target.zip & golden.zip)",
-    "cut": "PASS (exit 0)",
-    "gates_full": "PASS (16 gates, 0 FAIL, 2 WARN: leak REVIEW adjudicated CLEAR + benign heart question_form)",
-    "holistic_determinism_check": "CHECK PASS (12 files in target.zip; 4 answer blocks)",
-    "determinism_judge": "DETERMINISTIC (v4 pass 4: correct, pinned, 0 unpinned forks, 0 giveaways, template_closeout PASS; 75 specs tested; 3 minor submission.md wording/convergence polish items applied & verified)",
-    "leak_reader": "CLEAR (v4 pass 4: 0 LEAK, all 3 mechanical REVIEW lines ruled harmless; openbare veiling bij opbod confirmed institutional pin, not method giveaway)"
+    "corelib": "CORE PASS level 5 (v5: reflex=10, rigorous=10, cutoff=10, generous=10, hedge=10, every single-drop=60, every 2-drop=35, every single-fix=35, every OFS=0% of step, 0/2744 Cartesian flips)",
+    "tells": "PASS (0 construction tells found)"
   },
   "returned": [
     {
       "date": "2026-12-16",
       "source": "platform Holistic Audit v6 One Model (v3 pre-fix)",
-      "verdict": "failed (score 0.60 provisional -> ~0.21 once pinned; correctness passed, Step 2 pinned, Steps 1 & 3 unpinned)",
+      "verdict": "failed (score 0.60 provisional -> ~0.21 once pinned; Steps 1 & 3 unpinned)",
       "repair": "determinism",
-      "fork": "SF11 (commuting 2030 totals convention & model selection rule) and SF12 (empirical CBS output-panel definition of regional purchase coefficients)",
-      "move": "Pinned fixed 2025 hub employment + free ward adjustment and 2022-2025 timetable acceleration shift validation in prompt.txt, Charter §§2.1 & 2.3, Context Brief row 4, and historical_commuting_2022 (1,440 rows, 352 upgraded pairs, SEED_S1_HIST=24041); pinned Charter §4.2 RPCs to observed metropolitan supply retention measured empirically from the CBS sub-regional quarterly output panel rather than non-survey employment ratios or location quotients. Zero frozen figures moved (freeze.py --mode determinism PASS); Pass 3 determinism-judge DETERMINISTIC/APPROVE and leak-reader CLEAR."
+      "fork": "SF11 and SF12",
+      "move": "Pinned SF11 and SF12 in v3."
     },
     {
       "date": "2026-12-17",
       "source": "platform Holistic Audit v6 One Model (v3 post-fix, 6h 1m run)",
-      "verdict": "failed (6h 1m run scored 46.0/100 band-literal [57-71/100 platform risk]: bypassed Step 3 25/25 via LOO-mean OLS [R251], leaked Step 1b +11 pts via 2025-flow pivot, and cracked Step 2 Band 1 via Binary Heckman ML [R250], leaving only Step 1a decisively call-flipping)",
+      "verdict": "failed (6h 1m run bypassed Step 3 via LOO-mean OLS R251, leaked Step 1b via pivot, cracked Step 2 Band 1 via Binary Heckman ML R250)",
       "repair": "redesign",
-      "fork": "Too easy / too few hard steps surviving 6h frontier run (Step 1b pivot leak, Step 2 Binary Heckman ML Band-1 crack, Step 3 LOO-mean OLS structural DGP cancellation)",
-      "move": "Executed full surgical Architecture v4 hardening keeping S1 core, RSMSA Zuid-Holland world, 12-file pack, prompt.txt, and SF1-SF12 intact while closing all three v3 vulnerabilities: (1) replaced F1b commute-hours saved with F1b_suburban_relief_k (16.88k/day vs 27.0k-35.6k under IIA models & observed-flow pivots); (2) upgraded Step 2 to open ascending municipal land auctions (openbare veiling bij opbod, B_(2) runner-up withdrawal bid, SF13), smashing OLS (78.8%), all four Binary Heckman ML/2Step variants (34.2%-177.0%), and First-Price B_(1) MLE (171.8%, Delta LL -3,987.6) cleanly below 190% while golden sits at 225.5% / EUR 1,133; (3) hardened Step 3 block-structured A_nat and heterogeneous sectoral shock SDs so LOO-Mean OLS (1.843), RowNorm A_off OLS (1.628), Eq-Aoff OLS (2.125), QtrOnly FIML (1.722), Uniform FIML (1.622), FLQ (2.499), and SLQ (3.575) all flip cleanly into Band 2 (>= 1.59) while golden sits at 1.419 / 32.75%. Passed CORE level 5, double byte-identical build, 16/16 gates (0 FAIL), isolated determinism-judge DETERMINISTIC, and isolated leak-reader CLEAR."
+      "fork": "Too easy / too few hard steps surviving 6h frontier run",
+      "move": "Hardened surgically to Architecture v4."
+    },
+    {
+      "date": "2026-12-17",
+      "source": "platform single-response run 1 (v4, 55m, 230 resources, runs/v4/run1.md)",
+      "verdict": "failed (not stumped: AG4 landed exact final recommendation Plan P2-Standard (1,1,1) in 55 minutes, cracking Step 2 ascending-auction B_(2) MLE to 4 decimals [R258], hitting Band 1 on Step 1 via 3-parameter destination-zone power gravity at 51.01k, and hitting Band 1 on Step 3 via accidental macro-correlation variance-ratio proxy at 1.508)",
+      "repair": "reroot",
+      "fork": "Wide middle-band (1,1,1) call tolerance + stated-institution textbook parametric MLE (R258) + accidental macro-correlation proxy on heterogeneous sectoral volatility",
+      "move": "Retired Rijn-Schie Deltalijn world and re-rooted ag_task4 cleanly to Architecture v5 in a fresh Urban & Regional Science world (Prague & Central Bohemia VLMURA, CZK), fresh subdomain (municipal-service-demand-resource-allocation), fresh non-additive discrete policy-dial optimization (policy_dial_or_rule_optimization / dial_or_cap_setting), and three genuinely open asymptotic econometric identification traps (predetermined_regressor_feedback_strict_exogeneity_bias, proximal_negative_control_bridge_confounding, rational_expectations_storage_euler) with zero prose hints and 0/2,744 Cartesian flips."
     }
   ],
   "runs": {
@@ -73,7 +56,8 @@
     "void_reason": null,
     "void_history": [
       "runs/v3_pre_fix/run1.md",
-      "runs/v3_post_fix/run1.md"
+      "runs/v3_post_fix/run1.md",
+      "runs/v4/run1.md"
     ],
     "history": [
       {
@@ -81,115 +65,28 @@
         "date": "2026-12-16",
         "graded": true,
         "void": true,
-        "platform_audit_v6": "failed (0.60 provisional due to unpinned SF11 & SF12 -> ~0.21 once pinned)",
-        "run1_score_estimated": 22.5,
-        "run1_score_estimand_strict": 10.0,
-        "holistic_run1": 0.1,
-        "holistic_run1_substantive": 0.18,
-        "holistic_verdict": "passed (in-house)",
-        "holistic_score": 5,
-        "counterfactual": 22.5,
-        "spread": "3 of 3 hard steps missed (Step 1 method_shortcut -> L169 Band 2; Step 2 unfinished_or_dismissed / dismissed_own_evidence -> L170 Band 0; Step 3 method_shortcut -> L171 Band 2; OFF_CALL Plan P3-0-2 vs Plan P2-Standard on all three bands); platform audit flagged SF11 & SF12 unpinned",
         "route": "FIX_DETERMINISM",
-        "verdict": "VOIDED AFTER /fix-determinism (archived in runs/v3_pre_fix/): Platform Holistic Audit v6 passed correctness and Step 2 (222.7% / EUR 1,036) but flagged Step 1 commuting model choice (SF11) and Step 3 empirical vs LQ RPCs (SF12) as unpinned.",
-        "texts": "runs/v3_pre_fix/run1.md",
-        "triage": "runs/v3_pre_fix/triage.md",
-        "holistic": "runs/v3_pre_fix/holistic_check_v6.md"
+        "verdict": "VOIDED AFTER /fix-determinism (runs/v3_pre_fix/)"
       },
       {
         "architecture": "v3 (post-fix)",
         "date": "2026-12-17",
         "graded": true,
         "void": true,
-        "platform_audit_v6": "failed (archived for v4 REDESIGN)",
-        "run1_score_estimated": 46.0,
-        "run1_score_125_split": 47.5,
-        "run1_score_prefix_split": 43.0,
-        "run1_score_estimand_strict": 35.0,
-        "run1_platform_risk_range": "57.0-71.0 (if Binary Heckman ML admitted on Step 2 or +/-5% band used on F2b)",
-        "counterfactual": 46.0,
-        "spread": "1 of 3 hard steps decisively stumped & call-flipping (Step 1a +90.513k Band 2 vs 46.58k Band 1 -> L172, OFF_CALL Plan P3-1-1 vs Plan P2-Standard; Step 1b 9.632k leaked +11 pts via 2025-flow pivoting); Step 2 narrowly missed by 1.1% (+234.11% vs 231.6% and EUR 986.94 vs EUR 998) via Binary Heckman ML while landing right Band 1 (R250); Step 3 bypassed 25/25 (1.50535 / 32.69%) via 1-line two-way FE LOO-mean OLS (R251); 0 catches, 0 construction tells",
         "route": "REDESIGN",
-        "verdict": "VOIDED FOR SURGICAL v4 REDESIGN (archived in runs/v3_post_fix/): 6h 1m post-fix Response 1 missed Step 1a (+90.513k Band 2, Plan P3-1-1 OFF_CALL), leaked Step 1b (9.632k via 2025 pivot), cracked Step 2 Band 1 via Binary Heckman ML (+234.11% / EUR 986.94), and bypassed Step 3 25/25 via 1-line LOO-mean OLS (1.50535 / 32.69%, DGP population limit 1.475 / 30.87%); platform Holistic Audit v6 failed. Hardened to Architecture v4.",
-        "texts": "runs/v3_post_fix/run1.md",
-        "triage": "runs/v3_post_fix/triage.md"
+        "verdict": "VOIDED FOR v4 HARDENING (runs/v3_post_fix/)"
+      },
+      {
+        "architecture": "v4",
+        "date": "2026-12-17",
+        "graded": false,
+        "void": true,
+        "route": "REROOT",
+        "verdict": "VOIDED FOR FULL v5 REROOT (runs/v4/run1.md): 55m AG4 run landed exact Plan P2-Standard (1,1,1), cracking Step 2 open ascending-auction B_(2) MLE exactly (R258) while zone-power gravity (51.01k) and macro correlation (1.508) landed in Band 1. World retired per re-root rules.",
+        "texts": "runs/v4/run1.md"
       }
     ]
   },
-  "holistic": [
-    {
-      "date": "2026-12-16",
-      "mode": "holistic",
-      "report": "runs/v3_pre_fix/holistic_check_v6.md",
-      "verdict": "passed",
-      "score": 5,
-      "void": true,
-      "failed_checks": [],
-      "rubric": {
-        "run1": 0.1,
-        "run1_substantive": 0.18,
-        "run2": null,
-        "mean": 0.1,
-        "stumped": true
-      },
-      "correctness": "passed",
-      "determinism": "pinned",
-      "steps": {
-        "independent": 3,
-        "hard": 3,
-        "labels": "present",
-        "heaviest_share": 25,
-        "largest_item": 17
-      },
-      "first_break": {
-        "run1": "method_shortcut",
-        "run2": null
-      },
-      "must_fix": [],
-      "md5s": {
-        "prompt.txt": "aeb0b9b6ed632103c212ddfa9f961856",
-        "target.zip": "2f07891022f2ee9f8b9108ff19029388",
-        "submission.md": "556876707ed05fa14004b065a1adb132"
-      }
-    },
-    {
-      "date": "2026-12-16",
-      "mode": "determinism",
-      "report": "determinism_check_report_pass3.md",
-      "verdict": "DETERMINISTIC",
-      "disposition": "APPROVE",
-      "void": true,
-      "failed_checks": [],
-      "correctness": "passed",
-      "determinism": "pinned",
-      "must_fix": [],
-      "md5s": {
-        "prompt.txt": "73e533987e817573ddb68f2c560f20d5",
-        "target.zip": "e7a8a57353c6deba42ce3e42d2d222e5",
-        "submission.md": "bd002cc6c9839a249e43eb784d47ce14"
-      }
-    },
-    {
-      "date": "2026-12-17",
-      "architecture": "v4",
-      "mode": "determinism",
-      "report": "determinism_check_report_v4.md",
-      "verdict": "DETERMINISTIC",
-      "disposition": "FIX_NOW_APPLIED -> READY",
-      "failed_checks": [],
-      "correctness": "correct",
-      "determinism": "pinned",
-      "unpinned_forks": [],
-      "giveaways": [],
-      "template_closeout": "PASS",
-      "must_fix": [],
-      "md5s": {
-        "prompt.txt": "73e533987e817573ddb68f2c560f20d5",
-        "target.zip": "b1e5b426ce25165c100b7016fd4a2592",
-        "golden.zip": "4ac81abecca23e5801f4820bcdfb682d",
-        "submission.md": "600a3b5e2780a3990bce6fb85d880758"
-      }
-    }
-  ],
-  "resume": "READY (Architecture v4): Upload ag_task4/prompt.txt, ag_task4/target.zip, ag_task4/golden.zip, and ag_task4/submission.md to platform for fresh v4 frontier run and Holistic Audit v6."
+  "holistic": [],
+  "resume": "DESIGN (Architecture v5): Finish Stage 2 card registration, DESIGN_NOTE.md, precut.py, template_check.py, then execute Stage 3-5 build to READY."
 }
