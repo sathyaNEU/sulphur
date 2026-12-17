@@ -2,16 +2,18 @@
   "task": "ag_task4",
   "architecture": "v5",
   "doctrine": "throughout",
-  "status": "DESIGN",
-  "stage": 2,
-  "stage_name": "design",
+  "status": "READY",
+  "stage": 5,
+  "stage_name": "ready",
   "updated": "2026-12-17",
+  "ready_at": "2026-12-17",
   "prompt_rewritten": false,
   "domain": "urban-regional-science",
   "subdomain": "municipal-service-demand-resource-allocation",
   "objective": "opportunity-sizing-decision",
   "world": "Vltava-Labe Metropolitan Water and Urban Resilience Authority (Prague and Central Bohemia, Czech Republic, CZK)",
   "core_level": 5,
+  "call": "CZK 30 per cubic meter",
   "recommendation": "CZK 30 per cubic meter",
   "deliverables": [
     "vltava_tariff_schedule.csv",
@@ -19,9 +21,64 @@
   ],
   "drawn_at": "2026-12-17",
   "v4_hardened": true,
+  "artifacts": {
+    "prompt_md5": "5c0511118a687b1bf0a8517c6cf28cf9",
+    "target_zip_md5": "9d7d0f93bbb29b708a6ae2e8b2549914",
+    "golden_zip_md5": "d1a99883ee81ff73115cdeab9397f539",
+    "submission_md5": "78cb39fc9e5d9caecaed6da5901d765c"
+  },
   "gates": {
     "corelib": "CORE PASS level 5 (v5: reflex=10, rigorous=10, cutoff=10, generous=10, hedge=10, every single-drop=60, every 2-drop=35, every single-fix=35, every OFS=0% of step, 0/2744 Cartesian flips)",
-    "tells": "PASS (0 construction tells found)"
+    "precut": "PASS",
+    "effort": "PASS",
+    "tells": "PASS (0 construction tells)",
+    "voice": "PASS",
+    "leak": "CLEAR (0 LEAK, 2 harmless Sweep-4 REVIEW items verified by cold leak-reader Pass 2, 4 non-numeric realism items closed)",
+    "figures": "PASS",
+    "stump": "PASS",
+    "steps": "PASS",
+    "containers": "PASS (0 FAIL, 0 WARN)",
+    "heart": "WARN (0 BLOCK; differentiated from task21 chain_near and ag_task15 deliverables)",
+    "surface": "PASS",
+    "template": "PASS (0 BLOCK)",
+    "checks": "PASS (70+ assertions)",
+    "verify": "PASS (zero-shared-code recompute)",
+    "rebuild": "PASS (byte-identical double rebuild)",
+    "cut": "PASS"
+  },
+  "duplicate_check": {
+    "heart": "WARN (0 BLOCK)",
+    "surface": "PASS (0 BLOCK)",
+    "template": "PASS (0 BLOCK)"
+  },
+  "leak": {
+    "mechanical": "REVIEW (0 LEAK, 2 benign domain-noun REVIEW items)",
+    "reader_pass1": "FINDINGS_FIXED (replaced operations bulletin, shifted to positive domains and post-cutoff timestamps, fixed leap year/interleaving/Charter wording)",
+    "reader_pass2": "CLEAR (0 leaks, both REVIEW items harmless; 4 non-numeric realism polish items fixed: JSON as_of=2025-12-31, weekday mtimes, Charter Table 1 unit & 1-page layout, realistic district elevations)",
+    "report": "ag_task4/leak_check_report.md"
+  },
+  "judge": {
+    "mode": "determinism",
+    "pass1": {
+      "date": "2026-12-17",
+      "verdict": "DETERMINISTIC",
+      "disposition": "FIX_NOW",
+      "report": "ag_task4/determinism_check_report.md"
+    },
+    "pass2": {
+      "date": "2026-12-17",
+      "verdict": "DETERMINISTIC",
+      "disposition": "APPROVE",
+      "correctness": "pass",
+      "figures_checked": 51,
+      "mismatches": 0,
+      "decision_reproduces": true,
+      "determinism": "pinned",
+      "unpinned_forks": 0,
+      "giveaways": "none",
+      "mc_win_rate": 0.9991,
+      "report": "ag_task4/determinism_check_report_pass2.md"
+    }
   },
   "returned": [
     {
@@ -46,7 +103,7 @@
       "verdict": "failed (not stumped: AG4 landed exact final recommendation Plan P2-Standard (1,1,1) in 55 minutes, cracking Step 2 ascending-auction B_(2) MLE to 4 decimals [R258], hitting Band 1 on Step 1 via 3-parameter destination-zone power gravity at 51.01k, and hitting Band 1 on Step 3 via accidental macro-correlation variance-ratio proxy at 1.508)",
       "repair": "reroot",
       "fork": "Wide middle-band (1,1,1) call tolerance + stated-institution textbook parametric MLE (R258) + accidental macro-correlation proxy on heterogeneous sectoral volatility",
-      "move": "Retired Rijn-Schie Deltalijn world and re-rooted ag_task4 cleanly to Architecture v5 in a fresh Urban & Regional Science world (Prague & Central Bohemia VLMURA, CZK), fresh subdomain (municipal-service-demand-resource-allocation), fresh non-additive discrete policy-dial optimization (policy_dial_or_rule_optimization / dial_or_cap_setting), and three genuinely open asymptotic econometric identification traps (predetermined_regressor_feedback_strict_exogeneity_bias, proximal_negative_control_bridge_confounding, rational_expectations_storage_euler) with zero prose hints and 0/2,744 Cartesian flips."
+      "move": "Retired Rijn-Schie Deltalijn world and re-rooted ag_task4 cleanly to Architecture v5 in a fresh Urban & Regional Science world (Prague & Central Bohemia VLMURA, CZK), fresh subdomain (municipal-service-demand-resource-allocation), fresh non-additive discrete policy-dial optimization (multiplicative_or_ratio_composition / pick_one_of_few_options), and three genuinely open asymptotic econometric identification traps (predetermined_regressor_feedback_strict_exogeneity_bias, proximal_negative_control_bridge_confounding, rational_expectations_storage_euler) with zero prose hints and 0/2,744 Cartesian flips."
     }
   ],
   "runs": {
@@ -88,5 +145,5 @@
     ]
   },
   "holistic": [],
-  "resume": "DESIGN (Architecture v5): Finish Stage 2 card registration, DESIGN_NOTE.md, precut.py, template_check.py, then execute Stage 3-5 build to READY."
+  "resume": "READY (Architecture v5): All 16 gates PASS (0 FAIL, 0 LEAK, 0 BLOCK), container audit PASS (0 FAIL, 0 WARN), cold leak-reader CLEAR, determinism-judge Pass 2 DETERMINISTIC / APPROVE. Ready for platform Run 1 upload."
 }

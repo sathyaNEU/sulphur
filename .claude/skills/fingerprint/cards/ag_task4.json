@@ -10,13 +10,13 @@
   "client_domain": "urban-regional-science",
   "niche": "metropolitan municipal volumetric water-security surcharge optimization across short-panel predetermined tariff feedback, proximal negative-control stormwater retrofit valuation, and rational-expectations bulk-water scarcity pricing",
   "objective": "opportunity-sizing-decision",
-  "shape": "04",
+  "shape": "13",
   "answer_shape": "scenarios-flip",
-  "weight": "metric-or-rule-design",
-  "decision_type": "dial_setting",
+  "weight": "modeling",
+  "decision_type": "pick_one_of_n",
   "answer_unit": "rate_or_share",
   "scoring_unit": "other",
-  "answer": "Set the 2027-2031 Vltava-Labe metropolitan water-security volumetric surcharge at CZK 30 per cubic meter (maximizing expected annual net metropolitan welfare at CZK 3,043.2M/yr across the eight statutory tiers CZK 5 to CZK 40/m^3), supported by 1.695 Mm^3/yr per CZK/m^3 metropolitan volumetric demand curtailment (2.349 m^3/connection/yr commercial), CZK 2.869 avoided urban storm-flood damage per CZK of green-infrastructure retrofit spend (CZK 3.459 historic core), and CZK 5.361/m^3 permanent bulk-supply equilibrium scarcity-price relief per Mm^3/mo (CZK 1.068/m^3 one-month emergency spot relief).",
+  "answer": "Set the 2027-2031 Vltava-Labe metropolitan water-security volumetric surcharge at CZK 30 per cubic meter (maximizing expected annual net metropolitan welfare at CZK 3,060.6M/yr across the eight statutory tiers CZK 5 to CZK 40/m^3), supported by 1.695 Mm^3/yr per CZK/m^3 metropolitan volumetric demand curtailment (2.349 m^3/connection/yr commercial), CZK 2.869 avoided urban storm-flood damage per CZK of green-infrastructure retrofit spend (CZK 3.459 historic core), and CZK 5.361/m^3 permanent bulk-supply equilibrium scarcity-price relief per Mm^3/mo (CZK 1.068/m^3 one-month emergency spot relief).",
   "answer_source": "ag_task4/generator/figures.json",
   "gap": [
     "time",
@@ -85,7 +85,7 @@
   "opening_move": "question-first",
   "question_form": "how-much",
   "driver": "Setting an optimal municipal volumetric water-security surcharge across eight discrete statutory tariff tiers via a concave public-economics welfare formula turns on three independent asymptotic identification distortions across disjoint archives: adaptive year-ahead rate-setting feedback breaks strict exogeneity in a short linear panel so within-FE, first-differenced OLS, and random effects overstate demand curtailment while passing Hausman tests; unobserved subsurface vulnerability behind noisy pre-program exposure proxies and unaffected dry-weather outcome proxies biases kitchen-sink OLS, gradient-boosted Double ML, and classical 2SLS while winning 5-fold cross-validation; and forward-looking intertemporal scarcity pricing across three fungible supply sources with differing persistence causes total-supply OLS, ARDL long-run multipliers, and persistent-component OLS to severely understate the permanent-shift equilibrium shadow price.",
-  "driver_concrete": "Selecting the Vltava-Labe Metropolitan Water and Urban Resilience Authority 2027-2031 statutory volumetric surcharge (CZK 30/m^3 maximizing net metropolitan welfare at CZK 3,043.2M/yr across CZK 5 to CZK 40/m^3) requires sequential-exogeneity Arellano-Bover FOD-GMM on 4,800 municipal service blocks over 5 fiscal years (1.695 Mm^3/yr per CZK/m^3 aggregate, 2.349 commercial), proximal negative-control bridge GMM instrumenting dry-weather pavement subsidence and basement-dampness proxies with 1985-2010 legacy clay-pipe and excavation archives across 22,000 parcels (CZK 2.869 avoided flood loss per CZK retrofit, CZK 3.459 historic core), and Hansen-Singleton Newey-West HAC Euler GMM across 24 regional bulk-water nodes over 240 months (CZK 5.361/m^3 permanent supply-shift scarcity relief per Mm^3/mo, CZK 1.068/m^3 one-month emergency spot relief).",
+  "driver_concrete": "Selecting the Vltava-Labe Metropolitan Water and Urban Resilience Authority 2027-2031 statutory volumetric surcharge (CZK 30/m^3 maximizing net metropolitan welfare at CZK 3,060.6M/yr across CZK 5 to CZK 40/m^3) requires sequential-exogeneity Arellano-Bover FOD-GMM on 4,800 municipal service blocks over 5 fiscal years (1.695 Mm^3/yr per CZK/m^3 aggregate, 2.349 commercial), proximal negative-control bridge GMM instrumenting dry-weather pavement subsidence and basement-dampness proxies with 1985-2010 legacy clay-pipe and excavation archives across 22,000 parcels (CZK 2.869 avoided flood loss per CZK retrofit, CZK 3.459 historic core), and Hansen-Singleton Newey-West HAC Euler GMM across 24 regional bulk-water nodes over 240 months (CZK 5.361/m^3 permanent supply-shift scarcity relief per Mm^3/mo, CZK 1.068/m^3 one-month emergency spot relief).",
   "stump": "Careful frontier solvers run two-way fixed effects or first-differenced OLS on the 5-year service-block panel (overstating curtailment at 2.292-2.923 vs 1.695 Mm^3/yr per CZK/m^3), fit kitchen-sink OLS or 5-fold cross-fit gradient-boosted Double ML on all parcel and proxy fields (understating avoided flood damage at 1.736-1.820 vs 2.869 CZK/CZK) or classical 2SLS on legacy utility proxies (flipping sign to -0.927), and estimate total-supply OLS, ARDL, or persistent-aquifer OLS on the 20-year bulk-water ledger (understating permanent scarcity relief at 2.108-3.284 vs 5.361 CZK/m^3 per Mm^3/mo), selecting CZK 5 to CZK 25/m^3 instead of CZK 30/m^3.",
   "chain_signature": [
     "assembly-reconciliation",
@@ -100,11 +100,11 @@
   "strategy_label": "UNTESTED",
   "mechanism_source": "design_note",
   "differentiation": {
-    "ag_task4": "Complete v5 re-root after retiring Rijn-Schie Deltalijn v4 (where a 55m run landed Plan P2-Standard via R258 ascending-auction MLE and Band-1 proxies): fresh Czech Republic Vltava-Labe CZK world, fresh subdomain (municipal-service-demand-resource-allocation), fresh non-additive discrete policy-dial optimization (policy_dial_or_rule_optimization / dial_or_cap_setting), and three completely new asymptotic identification lessons (predetermined_regressor_feedback_strict_exogeneity_bias, proximal_negative_control_bridge_confounding, rational_expectations_storage_euler)."
+    "ag_task4": "Complete v5 re-root after retiring Rijn-Schie Deltalijn v4 (where a 55m run landed Plan P2-Standard via R258 ascending-auction MLE and Band-1 proxies): fresh Czech Republic Vltava-Labe CZK world, fresh subdomain (municipal-service-demand-resource-allocation), fresh nonlinear product welfare composition across eight statutory tiers (multiplicative_or_ratio_composition / pick_one_of_few_options), and three completely new asymptotic identification lessons (predetermined_regressor_feedback_strict_exogeneity_bias, proximal_negative_control_bridge_confounding, rational_expectations_storage_euler)."
   },
   "skeleton": {
-    "combination_structure": "policy_dial_or_rule_optimization",
-    "decision_form": "dial_or_cap_setting",
+    "combination_structure": "multiplicative_or_ratio_composition",
+    "decision_form": "pick_one_of_few_options",
     "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
     "lessons": [
       "predetermined_regressor_feedback_strict_exogeneity_bias",

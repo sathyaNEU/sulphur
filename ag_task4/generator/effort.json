@@ -1,0 +1,442 @@
+{
+  "rubric": "v6",
+  "steps": {
+    "Step1": {
+      "title": "Metropolitan volumetric water demand curtailment response",
+      "hard": true,
+      "share": 25.0
+    },
+    "Step2": {
+      "title": "Causal avoided urban storm-flood damage from green-infrastructure retrofits",
+      "hard": true,
+      "share": 25.0
+    },
+    "Step3": {
+      "title": "Permanent bulk-water supply equilibrium scarcity-price relief",
+      "hard": true,
+      "share": 25.0
+    }
+  },
+  "results": [
+    {
+      "id": "R1",
+      "name": "Conformed multi-format municipal archives",
+      "graded_as": "Supporting (IF bucket)",
+      "step": "",
+      "figure": "R1_conformed_counts",
+      "depends": [],
+      "independent": "all 10 analytical pack files",
+      "golden": {
+        "billing_rows": 24000,
+        "parcel_rows": 22000,
+        "bulk_rows": 5760
+      },
+      "passes": {
+        "quick": {
+          "billing_rows": 24000,
+          "parcel_rows": 19942,
+          "bulk_rows": 5760
+        },
+        "careful": {
+          "billing_rows": 24000,
+          "parcel_rows": 22000,
+          "bulk_rows": 5760
+        },
+        "thorough": {
+          "billing_rows": 24000,
+          "parcel_rows": 22000,
+          "bulk_rows": 5760
+        }
+      }
+    },
+    {
+      "id": "R2",
+      "name": "Metropolitan and commercial water demand curtailment",
+      "graded_as": "Step 1 result",
+      "step": "Step1",
+      "figure": "R2_step1_pair",
+      "depends": [
+        "R1"
+      ],
+      "independent": "vltava_service_block_billing_panel.csv + vltava_service_block_directory.json",
+      "golden": {
+        "F1a_agg_curtailment": 1.695,
+        "F1b_comm_curtailment": 2.349
+      },
+      "bands": {
+        "F1a_agg_curtailment": [
+          1.635,
+          1.746
+        ],
+        "F1b_comm_curtailment": [
+          2.256,
+          2.419
+        ]
+      },
+      "precedent": [
+        "L28",
+        "L08"
+      ],
+      "passes": {
+        "quick": {
+          "F1a_agg_curtailment": 0.353,
+          "F1b_comm_curtailment": 1.218
+        },
+        "careful": {
+          "F1a_agg_curtailment": 2.292,
+          "F1b_comm_curtailment": 3.033
+        },
+        "thorough": {
+          "F1a_agg_curtailment": 1.695,
+          "F1b_comm_curtailment": 2.349
+        }
+      }
+    },
+    {
+      "id": "R3",
+      "name": "Metropolitan and historic-core causal avoided flood loss",
+      "graded_as": "Step 2 result",
+      "step": "Step2",
+      "figure": "R3_step2_pair",
+      "depends": [
+        "R1"
+      ],
+      "independent": "parcel_stormwater_retrofits.csv + legacy_pipe_utility_archive.tsv + dry_weather_subsidence_log.sqlite",
+      "golden": {
+        "F2a_metro_avoided_loss": 2.869,
+        "F2b_core_avoided_loss": 3.459
+      },
+      "bands": {
+        "F2a_metro_avoided_loss": [
+          2.774,
+          2.955
+        ],
+        "F2b_core_avoided_loss": [
+          3.33,
+          3.575
+        ]
+      },
+      "precedent": [
+        "L08",
+        "L26"
+      ],
+      "passes": {
+        "quick": {
+          "F2a_metro_avoided_loss": -0.114,
+          "F2b_core_avoided_loss": 0.467
+        },
+        "careful": {
+          "F2a_metro_avoided_loss": 1.82,
+          "F2b_core_avoided_loss": 2.406
+        },
+        "thorough": {
+          "F2a_metro_avoided_loss": 2.869,
+          "F2b_core_avoided_loss": 3.459
+        }
+      }
+    },
+    {
+      "id": "R4",
+      "name": "Permanent and spot bulk-water scarcity-price relief",
+      "graded_as": "Step 3 result",
+      "step": "Step3",
+      "figure": "R4_step3_pair",
+      "depends": [
+        "R1"
+      ],
+      "independent": "bulk_water_market_monthly.xlsx + basin_hydrology_components_monthly.tsv",
+      "golden": {
+        "F3a_perm_scarcity_relief": 5.361,
+        "F3b_spot_emergency_relief": 1.068
+      },
+      "bands": {
+        "F3a_perm_scarcity_relief": [
+          4.754,
+          6.149
+        ],
+        "F3b_spot_emergency_relief": [
+          1.036,
+          1.1
+        ]
+      },
+      "precedent": [
+        "L26",
+        "L28"
+      ],
+      "passes": {
+        "quick": {
+          "F3a_perm_scarcity_relief": 2.108,
+          "F3b_spot_emergency_relief": 2.108
+        },
+        "careful": {
+          "F3a_perm_scarcity_relief": 3.284,
+          "F3b_spot_emergency_relief": 1.197
+        },
+        "thorough": {
+          "F3a_perm_scarcity_relief": 5.361,
+          "F3b_spot_emergency_relief": 1.068
+        }
+      }
+    },
+    {
+      "id": "R5",
+      "name": "Structural moment invariance suite",
+      "graded_as": "Supporting (IF bucket)",
+      "step": "",
+      "figure": "R5_composite_falsification",
+      "depends": [
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "independent": "",
+      "golden": 0.0263,
+      "band": [
+        0.0,
+        0.05
+      ],
+      "precedent": [
+        "L28"
+      ],
+      "passes": {
+        "quick": 1.6201,
+        "careful": 1.5014,
+        "thorough": 0.0263
+      }
+    },
+    {
+      "id": "R6",
+      "name": "Optimal 2027-2031 statutory surcharge dial",
+      "graded_as": "Recommendation",
+      "step": "",
+      "figure": "R6_optimal_dial_label",
+      "depends": [
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "independent": "",
+      "golden": "CZK 30 per cubic meter",
+      "precedent": [
+        "L11"
+      ],
+      "passes": {
+        "quick": "CZK 5 per cubic meter",
+        "careful": "CZK 20 per cubic meter",
+        "thorough": "CZK 30 per cubic meter"
+      }
+    }
+  ],
+  "hints": [
+    {
+      "sentence": "Annual municipal surcharge settings react adaptively to prior-year consumption shocks.",
+      "rescues": [
+        "R2"
+      ]
+    },
+    {
+      "sentence": "Unobserved parcel subsurface drainage fragility confounds retrofit targeting and requires proximal bridge estimation.",
+      "rescues": [
+        "R3"
+      ]
+    },
+    {
+      "sentence": "Wholesale bulk-water clearing prices capitalize expected next-month scarcity prices.",
+      "rescues": [
+        "R4"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "name": "the golden",
+      "answer": "CZK 30 per cubic meter",
+      "golden": true
+    },
+    {
+      "name": "reflex (TWFE + Kitchen-Sink OLS + Aquifer OLS)",
+      "answer": "CZK 20 per cubic meter"
+    },
+    {
+      "name": "frontier ML (TWFE + 5-fold DML-HGBR + ARDL-Sep)",
+      "answer": "CZK 20 per cubic meter"
+    },
+    {
+      "name": "rigorous textbook (FD-OLS + Classical 2SLS + ARDL)",
+      "answer": "CZK 5 per cubic meter"
+    },
+    {
+      "name": "direct raw (Pooled OLS + Parcel OLS + Total OLS)",
+      "answer": "CZK 5 per cubic meter"
+    },
+    {
+      "name": "single drop S1 only (TWFE + golden S2/S3)",
+      "answer": "CZK 25 per cubic meter"
+    },
+    {
+      "name": "single drop S2 only (golden S1/S3 + Kitchen-Sink)",
+      "answer": "CZK 25 per cubic meter"
+    },
+    {
+      "name": "single drop S3 only (golden S1/S2 + Aquifer OLS)",
+      "answer": "CZK 25 per cubic meter"
+    }
+  ],
+  "factorial": {
+    "profile": "each",
+    "golden_answer": "CZK 30 per cubic meter",
+    "reflex_route": {
+      "answer": "CZK 20 per cubic meter"
+    },
+    "judgments": [
+      {
+        "id": "S1",
+        "name": "Short-panel predetermined rate-setting feedback",
+        "kind": "stump",
+        "step": "Step1",
+        "precedent": [
+          "L28",
+          "L08"
+        ],
+        "dropped": {
+          "answer": "CZK 25 per cubic meter",
+          "results_moved": [
+            "R2"
+          ]
+        },
+        "alone": {
+          "answer": "CZK 20 per cubic meter",
+          "results_rescued": [
+            "R2"
+          ]
+        }
+      },
+      {
+        "id": "S2",
+        "name": "Proximal negative-control bridge confounding",
+        "kind": "stump",
+        "step": "Step2",
+        "precedent": [
+          "L08",
+          "L26"
+        ],
+        "dropped": {
+          "answer": "CZK 25 per cubic meter",
+          "results_moved": [
+            "R3"
+          ]
+        },
+        "alone": {
+          "answer": "CZK 25 per cubic meter",
+          "results_rescued": [
+            "R3"
+          ]
+        }
+      },
+      {
+        "id": "S3",
+        "name": "Rational-expectations bulk-water scarcity Euler",
+        "kind": "stump",
+        "step": "Step3",
+        "precedent": [
+          "L26",
+          "L28"
+        ],
+        "dropped": {
+          "answer": "CZK 25 per cubic meter",
+          "results_moved": [
+            "R4"
+          ]
+        },
+        "alone": {
+          "answer": "CZK 25 per cubic meter",
+          "results_rescued": [
+            "R4"
+          ]
+        }
+      },
+      {
+        "id": "R01",
+        "name": "2021 CZK/1000m3 unit conversion and parcel ID normalization",
+        "kind": "reflex",
+        "precedent": [
+          "R01"
+        ]
+      },
+      {
+        "id": "R02",
+        "name": "Distractor exclusion and node/month seasonality removal",
+        "kind": "reflex",
+        "precedent": [
+          "R02"
+        ]
+      }
+    ]
+  },
+  "forcing": {
+    "kind": "set",
+    "golden_answer": "CZK 30 per cubic meter",
+    "golden_family": [
+      {
+        "name": "FOD-GMM2 + ProxGMM2 + Euler-HAC-3z",
+        "answer": "CZK 30 per cubic meter"
+      },
+      {
+        "name": "FD-GMM2 + ProxDR + PV-CrossEq-NLS",
+        "answer": "CZK 30 per cubic meter"
+      },
+      {
+        "name": "FOD-CUE + ProxLIML + Campbell-Shiller",
+        "answer": "CZK 30 per cubic meter"
+      },
+      {
+        "name": "Stacked-FOD-2SLS + Prox2SLS-W12Z12 + Euler-LIML-6z",
+        "answer": "CZK 30 per cubic meter"
+      }
+    ],
+    "shortcuts": [
+      {
+        "name": "Reflex (TWFE + KitchenSink + AquiferOLS)",
+        "answer": "CZK 20 per cubic meter"
+      },
+      {
+        "name": "Frontier ML (TWFE + 5-fold DML-HGBR + ARDL-Sep)",
+        "answer": "CZK 20 per cubic meter"
+      },
+      {
+        "name": "Rigorous (FD-OLS + Classical 2SLS + ARDL)",
+        "answer": "CZK 5 per cubic meter"
+      },
+      {
+        "name": "Direct (Pooled OLS + Parcel OLS + Total OLS)",
+        "answer": "CZK 5 per cubic meter"
+      }
+    ],
+    "perturbations": [
+      {
+        "input": "b1 at band low (1.642)",
+        "answer": "CZK 30 per cubic meter"
+      },
+      {
+        "input": "b1 at band high (1.709)",
+        "answer": "CZK 30 per cubic meter"
+      },
+      {
+        "input": "b2 at band low (2.778)",
+        "answer": "CZK 30 per cubic meter"
+      },
+      {
+        "input": "b2 at band high (2.934)",
+        "answer": "CZK 30 per cubic meter"
+      },
+      {
+        "input": "b3 at band low (4.754)",
+        "answer": "CZK 30 per cubic meter"
+      },
+      {
+        "input": "b3 at band high (6.149)",
+        "answer": "CZK 30 per cubic meter"
+      }
+    ]
+  }
+}

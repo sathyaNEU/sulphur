@@ -133,6 +133,9 @@ def build_step1():
 
     beta_vec = np.where(is_comm == 1, beta_comm_true, beta_res_true)
     Y = 152.0 + alpha_i[:, None] + gamma_t[None, :] + beta_vec[:, None] * X + theta_W * W + eps
+    # Constant positive baseline shift (+45 CZK/m^3) keeps all 24,000 surcharges strictly positive
+    # while leaving every demeaned, differenced, and FOD estimator bit-for-bit identical.
+    X = X + 45.0
 
     def fit_sub(mask):
         Yg, Xg, Wg = Y[mask], X[mask], W[mask]
@@ -376,6 +379,10 @@ def build_step2():
         + 112.0 * U + X @ np.array([35.0, -18.0, 22.0, 15.0, -12.0])
         + rng.normal(0.0, 28.0, N)
     )
+    # Constant positive baseline shifts keep all 22,000 spend and flood-loss records strictly positive
+    # while leaving every OLS, ML, 2SLS, and Proximal slope bit-for-bit invariant.
+    A = A + 40.0
+    Y = Y + 180.0
 
     ones = np.ones(N)
     AC = A * is_core
