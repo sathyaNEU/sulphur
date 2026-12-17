@@ -10,19 +10,20 @@ Plus golden.zip (America/Edmonton local mtimes) and submission.md strictly from 
 import datetime as dt
 import json
 import os
+import re
 import sys
-
-import openpyxl
-from openpyxl.chart import BarChart, Reference
-from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.dirname(HERE)
 GOLDEN_DIR = os.path.join(TASK_DIR, "golden")
 sys.path.insert(0, HERE)
 
-import core  # noqa: E402
-import postprocess  # noqa: E402
+if "--submission-only" not in sys.argv:
+    import openpyxl
+    from openpyxl.chart import BarChart, Reference
+    from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+    import core  # noqa: E402
+    import postprocess  # noqa: E402
 
 ORG = "Bow Valley Hydrogen and Storage Corp."
 UTC = dt.timezone.utc
@@ -859,6 +860,101 @@ def _write_golden_pipeline() -> str:
     return path
 
 
+def _norm_ws(text: str) -> str:
+    return re.sub(r"\s+", " ", text.replace("\u2019", "'").replace("\u2018", "'")).strip()
+
+
+def _build_stump_block(fig: dict) -> str:
+    """Emit the mandatory '## How is each model stumped?' block once Response 1 is saved."""
+    run1_path = os.path.join(TASK_DIR, "runs", "v4_run1.md")
+    if not os.path.isfile(run1_path):
+        return ""
+
+    run1_raw = open(run1_path, "r", encoding="utf-8").read()
+    run1_norm = _norm_ws(run1_raw)
+
+    s1 = fig["step1"]
+    s2 = fig["step2"]
+    s3 = fig["step3"]
+    cst = fig["constants"]
+
+    q_s1_avg = (
+        "For each of 24 modules I averaged valid staged tests, not the stale nameplate: "
+        "Banks A/B use verified_mw because they were repowered in late 2024 while the "
+        "workbench retained 3.15 MW templates; Bank C uses independent pmu_audit_mw."
+    )
+    q_s1_pmu = (
+        "Bank C PMU is treated as the independent meter even though its facility aggregate "
+        "is coincidentally near-identical to verified readings; per-module differences are "
+        "preserved in the workbook."
+    )
+    q_call = (
+        "Lock in T075 (75 MW) as the single 2028 AESO Firm FFR commitment tier for Bow Valley "
+        "Hydrogen and Storage. It has the highest expected net annual contract value, "
+        "V(75) = 135.523575 CAD M, versus the 100 MW runner-up T100 at 92.432679 CAD M "
+        "(43.090896 CAD M lower)"
+    )
+    q_s2_drop = (
+        "Intertie maintenance does not enter Schedule V(K) and the 2028 outlook already "
+        "carries projected supply"
+    )
+    q_s2_ols = (
+        "The outlook has no prices, so I fit separate OLS models per tranche on all "
+        "26,280 staged hours"
+    )
+    q_s2_coef = (
+        "Low: 312.380020 + 4.771396 z - 9.319863 per 100 MW; Moderate: 275.085051 + "
+        "3.181649 z - 9.576988; High: 245.995977 - 0.280829 z - 10.572994."
+    )
+    q_s2_hold = "2025-26 -> 2027 holdout RMSE 26.757434 / 26.426294 / 25.427875."
+
+    for q in (q_s1_avg, q_s1_pmu, q_call, q_s2_drop, q_s2_ols, q_s2_coef, q_s2_hold):
+        assert _norm_ws(q) in run1_norm, f"Quote not found verbatim in {run1_path}: {q!r}"
+
+    # Verify Run 1 reported numbers cited in prose against the saved response
+    for token in (
+        "32.311903",
+        "32.550553",
+        "90.038578929",
+        "78.092127",
+        "293.228895801",
+        "252.666758005",
+        "218.533652479",
+        "2,222.781146820",
+        "31,622.583786312",
+        "52,488.141971",
+        "87,121.440366",
+    ):
+        assert token in run1_raw, f"Run 1 figure token missing from {run1_path}: {token!r}"
+
+    r1_ceff = 90.04
+    r1_gap_mw = s1["C_eff_mw"] - r1_ceff
+    r1_rnet = 2222.8
+    r1_rnet_pct = 100.0 * (r1_rnet - s2["R_net_cad_k_mw_yr"]) / s2["R_net_cad_k_mw_yr"]
+
+    block = f"""## How is each model stumped?
+
+### Independent step 1: Effective continuous fast-ramp headroom (MW)
+**Where it fails:** Response 1 misses repowered headroom calibration entirely and understates facility continuous fast-ramp headroom by {r1_gap_mw:.2f} MW, filing Bank A at 32.31 MW (golden {s1['Bank_A_mw']:.2f} MW, band {s1['bands']['Bank_A_mw'][0]:.2f} to {s1['bands']['Bank_A_mw'][1]:.2f} MW), Bank B at 32.55 MW (golden {s1['Bank_B_mw']:.2f} MW, band {s1['bands']['Bank_B_mw'][0]:.2f} to {s1['bands']['Bank_B_mw'][1]:.2f} MW), and total `C_eff` at {r1_ceff:.2f} MW (golden {s1['C_eff_mw']:.2f} MW, band {s1['bands']['C_eff_mw'][0]:.2f} to {s1['bands']['C_eff_mw'][1]:.2f} MW). Rather than testing whether commissioning bench readings systematically compress toward the legacy {s1['nominal_per_module_mw']:.2f} MW template, Response 1 averages raw `verified_mw` on the repowered banks: "{q_s1_avg}" It even notes the Bank C comparison and sets it aside: "{q_s1_pmu}" That understated {r1_ceff:.2f} MW headroom creates a false CAD 78.09 million shortfall cliff at T100 and alone forces Response 1 onto T075 ("{q_call}").
+
+**Why it's fair:** Schedule BV-FFR-2028 Section 2.1 and `plant_dispatch_envelope_2028.xlsx` explicitly state that Banks A and B completed high-current stack repowering in late 2024 while SCADA commissioning workbenches retained the legacy {s1['nominal_per_module_mw']:.2f} MW per-module template, and that unmodified Bank C carries {s1['pilot_dual_rows']:,d} dual-measured pilot rows with independent `pmu_audit_mw` metering. Comparing per-module `verified_mw` against `pmu_audit_mw` across all {s1['modules_per_bank']} Bank C modules in `commissioning_ramp_tests_2025_2027.csv` immediately exposes systematic template compression (`verified - {s1['nominal_per_module_mw']:.2f} = {s1['k_hat']:.4f} * (pmu_audit - {s1['nominal_per_module_mw']:.2f})`, with module-level errors ranging from +0.60 MW on `C-M05` to -1.09 MW on `C-M08` that cancel only in the bank total because Bank C averages near {s1['nominal_per_module_mw']:.2f} MW).
+
+**Why it takes reasoning:** Once an analyst inspects the Bank C pilot discrepancies, the two standard statistical repairs both fail. Scaling Banks A and B by the Bank C aggregate PMU-to-verified ratio leaves `C_eff` at {s1['one_fact_C_eff_mw']:.2f} MW (still T075), and fitting pilot-trained inverse OLS (`pmu_audit ~ verified`) suffers severe errors-in-variables attenuation (pilot reliability {s1['pilot_reliability']:.3f}, reverse slope {s1['b_rev_slope']:.4f} vs structural inverse {s1['inv_k_hat']:.2f}) and shrinks repowered Bank A (+{s1['z_shift_a']:.1f} sigma above Bank C) and Bank B (+{s1['z_shift_b']:.1f} sigma above Bank C) down to {s1['rigorous_Bank_A_mw']:.2f} MW and {s1['rigorous_Bank_B_mw']:.2f} MW (`C_eff = {s1['rigorous_C_eff_mw']:.2f} MW`, still T075). Recovering the true {s1['C_eff_mw']:.2f} MW headroom requires modeling the forward anchoring measurement mechanism on Bank C (`k_hat = {s1['k_hat']:.4f}`) and structurally inverting repowered Bank A and B deviations from the {s1['nominal_per_module_mw']:.2f} MW template.
+
+### Independent step 2: Projected 2028 annual net AESO FFR clearing margin (CAD k/MW-yr)
+**Where it fails:** Response 1 overstates projected 2028 clearing prices and annual net margin by {r1_rnet_pct:.1f}%, filing Low-Wind at 293.2 CAD/MWh (golden {s2['Low_Wind_cad_mwh']:.1f}, band {s2['bands']['Low_Wind_cad_mwh'][0]:.1f} to {s2['bands']['Low_Wind_cad_mwh'][1]:.1f}), Moderate-Wind at 252.7 CAD/MWh (golden {s2['Moderate_Wind_cad_mwh']:.1f}, band {s2['bands']['Moderate_Wind_cad_mwh'][0]:.1f} to {s2['bands']['Moderate_Wind_cad_mwh'][1]:.1f}), High-Wind at 218.5 CAD/MWh (golden {s2['High_Wind_cad_mwh']:.1f}, band {s2['bands']['High_Wind_cad_mwh'][0]:.1f} to {s2['bands']['High_Wind_cad_mwh'][1]:.1f}), and `R_net` at {r1_rnet:,.1f} CAD k/MW-yr (golden {s2['R_net_cad_k_mw_yr']:,.1f}, band {s2['bands']['R_net_cad_k_mw_yr'][0]:,.1f} to {s2['bands']['R_net_cad_k_mw_yr'][1]:,.1f}). Response 1 explicitly discards the scheduled HVDC intertie maintenance archive ("{q_s2_drop}") and relies on standard per-tranche OLS ("{q_s2_ols}"), obtaining attenuated supply slopes of -0.0932 to -0.1057 CAD/MWh per MW ("{q_s2_coef}") validated only by in-regime holdout RMSE ("{q_s2_hold}"). Even with golden Step 1 headroom and Step 3 curtailment, Response 1's overstated `R_net` alone flips the optimal tier upward from T100 to T125 (CAD 171.48 million vs CAD 166.51 million).
+
+**Why it's fair:** The pack supplies `aeso_intertie_maintenance_2025_2027.csv` with {s2['outage_blocks']} pre-approved multi-day scheduled HVDC maintenance blocks across BC, MATL, and Saskatchewan corridors ({s2['outage_hours']:,d} active derate hours, approved 35 to 114 days ahead) joining cleanly on UTC `hour_index` to all {cst['archive_hours']:,d} staged hours of `aeso_ffr_clearing_hourly_2025_2027.csv`, while Schedule BV-FFR-2028 Section 2.2 requires pricing the scheduled 2028 Alberta merchant battery storage additions (shifting mean competing supply from {s2['mean_hist_supply_mw']:.1f} MW to {s2['mean_2028_supply_mw']:.1f} MW in `aeso_2028_wind_reserve_outlook.csv`).
+
+**Why it takes reasoning:** In-sample predictive validation passes standard OLS (`R^2 = {s2['r2_ols']:.3f}`, flat 2027 holdout RMSE) because unobserved real-time grid frequency stress simultaneously raises clearing prices and pulls extra merchant FFR supply online in both training and holdout years, masking a 4.5x slope attenuation. Even after naming `aeso_intertie_maintenance_2025_2027.csv`, the obvious repair of adding hourly planned intertie derates `Z_t` as an OLS control worsens attenuation (`R_net = {s2['one_fact_R_net_cad_k_mw_yr']:,.1f} CAD k/MW-yr`) by stripping away exogenous supply variation. Identifying the true merit-order price impact of +{cst['plan_bess_add_mw']:.0f} MW exogenous 2028 battery additions requires recognizing supply-price simultaneity, verifying first-stage relevance ({s2['fs_slope']:.4f} MW/MW, partial `F = {s2['fs_f']:,.1f}`) and reduced-form price lift (+{s2['rf_slope']:.4f} CAD/MWh per MW), rejecting OLS via Wu-Hausman (`t = {s2['wh_t']:.1f}`), and estimating the structural slope ({s2['beta_iv']:.4f} CAD/MWh per MW) via 2SLS.
+
+Response 1 completed raw ETL conformation cleanly and conceptually made Independent step 3 (rejecting own-load-only trip curves in favor of a shared-bus simultaneous-dispatch Poisson log-link model that hits `E_trip(T075)` at 31,623 MWh/yr and `E_trip(T125)` at 87,121 MWh/yr inside their golden bands while landing at 52,488 MWh/yr on `E_trip(T100)`, a functional-form variant that still selects T100 under golden Steps 1 and 2), while missing Independent step 1 and Independent step 2 on independent analytical grounds and filing T075 (`V(75) = CAD 135.52 million`) instead of golden T100.
+
+"""
+    assert "\u2014" not in block, "Em dash forbidden in stump block"
+    return block
+
+
 def _write_submission_md(fig: dict) -> str:
     s1 = fig["step1"]
     s2 = fig["step2"]
@@ -877,6 +973,7 @@ def _write_submission_md(fig: dict) -> str:
     r_d3_dir = val["routes_2dp"]["drop_s3_direct"]
     r_plm = val["routes_2dp"]["power_law_mwh"]
     r_comb = val["routes_2dp"]["row_s1_pl_mwh_s3"]
+    stump_block = _build_stump_block(fig)
 
     md = f"""## Tags
 
@@ -888,7 +985,7 @@ Analysis type: Data Extraction, Conformation, and ETL (Pipeline Build)
 
 Commit Bow Valley Hydrogen and Storage Corp. to the T100 annual AESO Firm Fast Frequency Response bid block (100 MW), rejecting tiers T025, T050, T075, T125, and T150. Repowered facility continuous fast-ramp headroom stands at {s1['C_eff_mw']:.2f} MW (Bank A {s1['Bank_A_mw']:.2f} MW, Bank B {s1['Bank_B_mw']:.2f} MW, Bank C {s1['Bank_C_mw']:.2f} MW), and projected 2028 annual net AESO clearing margin after scheduled Alberta battery additions reaches {s2['R_net_cad_k_mw_yr']:,.1f} CAD k/MW-yr (Low-Wind {s2['Low_Wind_cad_mwh']:.1f}, Moderate-Wind {s2['Moderate_Wind_cad_mwh']:.1f}, High-Wind {s2['High_Wind_cad_mwh']:.1f} CAD/MWh). Under simultaneous equal-bank Firm FFR dispatch across the shared Strathmore rectifier bus, expected annual forced curtailment reaches {s3['E_trip_075_mwh_yr']:,.0f} MWh/yr at T075, {s3['E_trip_100_mwh_yr']:,.0f} MWh/yr at T100, and {s3['E_trip_125_mwh_yr']:,.0f} MWh/yr at T125, giving T100 peak net annual contract value of CAD {t_net['T100']:.2f} million (CAD {val['margin_over_T075_cad_m']:.2f} million above runner-up T075 and CAD {val['margin_over_T125_cad_m']:.2f} million above T125).
 
-## Supplementary Questions
+{stump_block}## Supplementary Questions
 
 Deliverables are requested by file type (JSON bid summary, linked Excel workbook, and reproducible Python script); the filenames below are the illustrative golden deliverable filenames.
 
