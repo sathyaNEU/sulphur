@@ -3797,6 +3797,22 @@
       "move": "unprompted cross-equation present-value nonlinear least squares p_it = alpha_i + gamma_m - c * sum_j x_jit / (1 - delta*rho_j) exploiting physical fungibility and heterogeneous AR(1) component persistences (0.15/0.55/0.85) with overidentification F-test (F(1,5722)=1.39, p=0.239) to invert permanent supply-shift scarcity relief b3 = c/(1-delta) and 1-month emergency spot relief c; cracked ag_task4 v5 Step 3 cleanly (5.269391 vs 5.361 and 1.046961 vs 1.068) in 44 minutes while failing Step 1 (TWFE) and Step 2 (symmetric 1-factor SEM)",
       "source": "ag_task4/runs/run1.md (v5 single-response platform run 1, 44m, 164 resources, saved 2026-12-17)",
       "quote": "A single-response structural model gave price p_it = alpha_i + gamma_month(t) - c * sum_j x_jit / (1 - delta*rho_j) + epsilon_it... Here c is the immediate response to a one-month unannounced spot release (zero continuation) and b3 = c/(1 - delta) is the sustained permanent-expansion response... delta = 0.801313... c = 1.046961... b3 = 1.046961/(1 - 0.801313) = 5.269391"
+    },
+    {
+      "id": "R260",
+      "kind": "reflex",
+      "class": "modeling",
+      "move": "unprompted recovery of altitude-masked pyrheliometer enclosure gauge-pressure polarity (sgn(manifold - ambient) bimodal at +1.25/-1.25 kPa across 56,160 unified SQLite legacy+v2 barometry rows after hPa->kPa conversion) triggered by bimodal residual diagnostics (sigma 0.66 log-h dropping to 0.154, R^2 0.981263) in Log-OLS with normal smearing 1.01199; cracked task33 v8 Step 1 exactly (Elqui Ridge 536.45 vs 535.94 h, Copiapo Mesa 70.20 vs 70.15 h, network 2,126.76 vs 2,126.48 h) in 49 minutes",
+      "source": "task33/runs/arch8/run1.md (v8 single-response platform run 1, 49m, 199 resources, saved 2026-12-17)",
+      "quote": "a sign-free absolute-purge model left residual sigma about 0.66 log-hours with bimodal purge residuals; adding purge x pressure sign dropped sigma to about 0.215, and the magnitude term to 0.154."
+    },
+    {
+      "id": "R261",
+      "kind": "reflex",
+      "class": "uncertainty",
+      "move": "unprompted 7-parameter joint maximum-likelihood logistic-mixture fit on 39,600 broadband pyranometer checks using offset = bus_voltage - latest_effective_fan_hold_v (stalled mean 4.68078 + 0.00908377*GHI, stalled SD 3.09411, running variance 3.27683 + 0.00827299*GHI, logistic transition width w = 1/36.74708 = 0.02721 V, 6-fold unit-grouped CV Brier 0.1410 vs 0.2097) with check-level shifted voltage integration; cracked task33 v8 Step 3 (N_FA(8)=1,917.97, Huasco Bench 927.14 in band, full crossing behavior recovered) in 49 minutes",
+      "source": "task33/runs/arch8/run1.md (v8 single-response platform run 1, 49m, 199 resources, saved 2026-12-17)",
+      "quote": "Maximum-likelihood logistic-mixture fit on 39,600 checks: stalled mean = 4.68078 + 0.00908377 x GHI W/m^2, stalled SD 3.09411 W/m^2; running variance = 3.27683 + 0.00827299 x GHI (W/m^2)^2; stall probability = 1 / (1 + exp(36.74708 x (offset - 0.000302)))"
     }
   ]
 }

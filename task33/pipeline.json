@@ -9,7 +9,7 @@
   "updated": "2026-12-17",
   "doctrine": "independent-steps-2026-12-07",
   "architecture": 9,
-  "resume": "stump-architect designing Architecture 9 (keep proven Step 2 de-synopted spectral onset, replace cracked R259 & R260 with 2 frontier-hard stumps + fresh non-colliding combination_structure)",
+  "resume": "stump-architect designing Architecture 9 (keep proven Step 2 de-synopted spectral onset, replace cracked R260 & R261 with 2 frontier-hard stumps + fresh non-colliding combination_structure)",
   "history": [
     {
       "date": "2026-12-07",
@@ -245,7 +245,7 @@
     },
     {
       "date": "2026-12-17",
-      "event": "Stage 6 triage & Holistic Audit v6 (architecture 8, runs/arch8/run1.md, 49m, 199 resources): unanimous REDESIGN (run-triage 60.0/100 counterfactual / 47.5 raw; Holistic Audit v6 failed score 2/5, Run 1 0.60, too easy). Response 1 missed the call (11 W/m^2 vs 10 W/m^2) strictly by missing Step 2 (de-synopted own-norm spectral onset, H_up 283.62 vs 846.45, H_down 730.41 vs 189.40, unfinished_or_dismissed), while cracking Step 1 (enclosure gauge polarity -> logged R259) and Step 3 (fan_hold_v logistic-mixture MLE -> logged R260) unprompted. Archived arch8 runs to runs/arch8/, transitioning to Architecture 9 DESIGN to retain proven Step 2, replace R259 & R260 with two frontier-hard stumps, and switch to a fresh non-colliding combination_structure."
+      "event": "Stage 6 triage & Holistic Audit v6 (architecture 8, runs/arch8/run1.md, 49m, 199 resources): unanimous REDESIGN (run-triage 60.0/100 counterfactual / 47.5 raw; Holistic Audit v6 failed score 2/5, Run 1 0.60, too easy). Response 1 missed the call (11 W/m^2 vs 10 W/m^2) strictly by missing Step 2 (de-synopted own-norm spectral onset, H_up 283.62 vs 846.45, H_down 730.41 vs 189.40, unfinished_or_dismissed), while cracking Step 1 (enclosure gauge polarity -> logged R260) and Step 3 (fan_hold_v logistic-mixture MLE -> logged R261) unprompted. Archived arch8 runs to runs/arch8/, transitioning to Architecture 9 DESIGN to retain proven Step 2, replace R260 & R261 with two frontier-hard stumps, and switch to a fresh non-colliding combination_structure."
     }
   ],
   "analysis_type": "Data Quality, Monitoring & Alerting",
@@ -347,9 +347,9 @@
         "score_holistic_v6": 0.6,
         "call": "11 W/m^2 (CLP 1,834,816,122/yr; OFF_CALL vs golden 10 W/m^2 CLP 1,964.76 M/yr)",
         "steps": {
-          "1": "made (hard, 25/25, NEW REFLEX R259): Elqui Ridge 536.45, Copiapo Mesa 70.20, network 2,126.76 h/yr via bimodal-residual-triggered SQLite gauge-polarity Log-OLS (R^2=0.981263)",
+          "1": "made (hard, 25/25, NEW REFLEX R260): Elqui Ridge 536.45, Copiapo Mesa 70.20, network 2,126.76 h/yr via bimodal-residual-triggered SQLite gauge-polarity Log-OLS (R^2=0.981263)",
           "2": "missed (hard, 0/25, HELD AT FULL STRENGTH): H_up 283.62 vs 846.45, H_down 730.41 vs 189.40 (Huasco 69.51, Taltal 387.61); credited all 100 paired episodes downstream by 2.40x peak + earlier alert timestamp without de-synopting (unfinished_or_dismissed)",
-          "3": "made (hard, 12.5/25 raw / 25/25 counterfactual, NEW REFLEX R260): full 7-param joint logistic-mixture MLE on V_bus - fan_hold_v (w=0.02721 V, N_FA(8)=1,917.97, Huasco 927.14 in band; Atacama 82.04 missed 82.80 by 0.76 solely on unpinned one-sided r>=tau; two-sided gives 86.44)"
+          "3": "made (hard, 12.5/25 raw / 25/25 counterfactual, NEW REFLEX R261): full 7-param joint logistic-mixture MLE on V_bus - fan_hold_v (w=0.02721 V, N_FA(8)=1,917.97, Huasco 927.14 in band; Atacama 82.04 missed 82.80 by 0.76 solely on unpinned one-sided r>=tau; two-sided gives 86.44)"
         }
       },
       "single_response": true,
