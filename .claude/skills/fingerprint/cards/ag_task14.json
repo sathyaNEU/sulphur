@@ -11,9 +11,9 @@
   "client_subdomain": "distribution-losses-energy-balance",
   "niche": "Warta-Baltyk Sieci S.A. Poland FY2028/29 Generation Capacity Adequacy Multi-Gate Governance Profile and Firm Reserve Escalation Dial built by upgrading a ~1,650-line pure-stdlib conformation ETL across three virgin mathematically identified structural inference streams: exact Pontryagin KKT and Keshavarz-Wang-Boyd inverse convex QP BESS cycling degradation recovery, Borusyak-Hull recentered multi-hop 220 kV transmission-line lottery congestion relief identification, and Hortacsu-Puller multi-unit uniform-price wholesale auction residual-demand slope inversion",
   "objective": "etl",
-  "shape": "04",
-  "answer_shape": "monitoring-rule",
-  "weight": "metric-or-rule-design",
+  "shape": "15",
+  "answer_shape": "defined-metric",
+  "weight": "hard-to-measure",
   "chain_signature": [
     "assembly-reconciliation",
     "modeling",
@@ -28,7 +28,7 @@
     "R4: Designated strategic thermal reserve fleet FY2028/29 avoidable short-run marginal generation cost c_res = PLN 333.52/MWh (TIER_2_STANDARD_STRIKE [295, 375)) and physical heat rate HR_phys = 1.952 MWh_th/MWh_el recovered via Hortacsu-Puller (2008) multi-unit uniform-price residual-demand slope inversion across 60,000 active multi-firm bids (sister-outage/wind invariance gap 1.89 PLN/MWh vs 117.01 direct and 120.82 GPV), defeating fuel/CO2 offer-curve regression (484.88 PLN/MWh, HR=7.376), single-unit Pay-As-Bid GPV (461.88), sister-unit outage slicing (398.81), linear inframarginal-MW extrapolation (257.40), and fringe CHP benchmarking (271.40) (Step 3 hard, virgin multi_unit_uniform_auction_residual_demand_inversion, 25 pts)",
     "R5: Authoritative FY2028/29 Generation Capacity Adequacy Multi-Gate Profile (GATE_A=TIER_2_MODERATE_WEAR, GATE_B=TIER_2_MODERATE_CREDIT, GATE_C=TIER_2_STANDARD_STRIKE) and statutory Firm Reserve Escalation Dial = DIAL_220MW delivered in JSON regulatory filing, formula-linked Excel audit workbook, and upgraded production Python ETL (REC, 15 pts)"
   ],
-  "decision_type": "dial_setting",
+  "decision_type": "conformed_dataset",
   "answer_unit": "named_option",
   "scoring_unit": "per certified output",
   "answer": "File DIAL_220MW under three-gate profile (GATE_A_BESS_WEAR=TIER_2_MODERATE_WEAR at PLN 180.80/MWh and c2=110.33 PLN/MWh; GATE_B_GRID_CREDIT=TIER_2_MODERATE_CREDIT at 153.95 MW and |beta|=1.772 PLN/kW-yr; GATE_C_RESERVE_STRIKE=TIER_2_STANDARD_STRIKE at PLN 333.52/MWh and HR=1.952 MWh_th/MWh_el).",
@@ -47,7 +47,7 @@
   ],
   "gate_g": "etl_conformance",
   "calibration_form": "none",
-  "context_artifact": "operations_log",
+  "context_artifact": "capacity_report",
   "stump_strategy": "other",
   "decisive_rule_filed": false,
   "official_decoy": false,
@@ -64,19 +64,19 @@
     "Three unlabelled non-administrative Polish energy distractors (Silesia deep-mine methane CHP generation TSV, Carpathian pumped-hydro reservoir inflow XLSX, Gdansk LNG terminal regasification sendout CSV)"
   ],
   "stakeholder_role": "Head of System Adequacy and Reserve Planning",
-  "role_family": "field_unit_lead",
-  "forum": "regulator_or_inspector",
-  "forcing_event": "statutory_or_regulatory_filing",
+  "role_family": "capacity_planner",
+  "forum": "auditor",
+  "forcing_event": "cutover_or_migration",
   "org_family": "utility_or_infrastructure",
   "opening_move": "question-first",
-  "question_form": "how-much",
+  "question_form": "what",
   "deliverables": [
     "warta_baltyk_fy2028_adequacy_filing.json",
     "warta_baltyk_fy2028_adequacy_audit.xlsx",
     "warta_baltyk_capacity_conformation_etl.py"
   ],
   "shell": {
-    "question form": "how-much",
+    "question form": "what",
     "second-sentence opener": "planners",
     "deliverable set": "json+py+xlsx"
   },
@@ -583,7 +583,7 @@
   ],
   "skeleton": {
     "combination_structure": "multigate_banded_rule_profile",
-    "decision_form": "monitoring_rule_with_alerts",
+    "decision_form": "reconciled_record_or_table",
     "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
     "lessons": [
       "inverse_convex_qp_bess_kkt_degradation",

@@ -194,8 +194,8 @@ Variant battery: 39 variants across all three modelled transports (13 Step-1 KKT
 ## Draw
 
 Analysis type: etl
-Answer shape: monitoring-rule
-Weight: metric-or-rule-design
+Answer shape: defined metric
+Weight: hard-to-measure
 Data-native sentence: Setting Warta-Baltyk Sieci S.A.'s FY2028/29 firm reserve escalation dial and three-gate adequacy profile requires upgrading its legacy conformation pipeline across three mathematically identified structural inference streams (exact Pontryagin KKT and Keshavarz-Wang-Boyd inverse convex QP BESS cycling degradation, Borusyak-Hull counterfactual graph-lottery permutation recentering on multi-hop 220 kV corridor additions, and Hortacsu-Puller multi-unit uniform-price wholesale auction residual-demand slope inversion).
 People: Natasza Jop, Tobiasz Syroka, Nicole Wojtasiewicz, Fryderyk Aleksa, Marika Fiedoruk, Gaja Macek, Eryk Kaja, Albert Malon.
 
@@ -205,7 +205,7 @@ Task type: distribution-losses-energy-balance
 Depth level: 5 (three disjoint Level 5 virgin mathematical theorems across three independent hard steps, each silent on the outside with high-R^2 textbook shortcuts and 0% coded 1-fact catch retention)
 Domain test: Polish 50 Hz transmission and generation adequacy engineering for Warta-Baltyk Sieci S.A. (Pomerania and Wielkopolska, PLN): intertemporal lithium-ion BESS state-of-charge/C-rate optimal dispatch under day-ahead prices, meshed 110/220 kV Baltic offshore-wind shortest-reactance multi-hop expansion corridors, and multi-unit uniform-price thermal reserve wholesale bid-stack shading against rival gas/wind/CHP stacks.
 Swap: Replacing 50 Hz BESS energy conservation, electrical-reactance shortest-path transmission corridors, and uniform-price merit-order thermal bid stacks with retail or healthcare nouns destroys every physical optimization, Dijkstra reactance gravity, and residual-demand best-response equation.
-Where the weight sits: Metric or rule design across three independent adequacy gates feeding a non-additive statutory escalation dial (`DIAL_MW = 100 + 55*s_A + 45*(2 - s_B) + 20*s_C^2`), where each gate carries `25 pts` and two missed hard steps cap any run at `35/100`.
+Where the weight sits: Hard-to-measure structural estimation across three independent adequacy gates feeding a non-additive statutory escalation dial (`DIAL_MW = 100 + 55*s_A + 45*(2 - s_B) + 20*s_C^2`), where each gate carries `25 pts` and two missed hard steps cap any run at `35/100`.
 Layer 1: Multi-format Polish regional power archive (8 formats, 13 usable files, two large messy CSVs of 45,120 and 62,400 rows, SQLite grid topology, JSONL nodal congestion settlements, TSV market clearing, JSON gas/carbon indices, multi-sheet Excel plan, Word-exported PDF standard, 3 Polish energy distractors) plus a ~1,650-line pure-stdlib legacy Python ETL with an active 1-line revision/DST boundary latch.
 Not one thing: Three completely disjoint, non-additive analytical theorems on three separate asset archives; fixing any one stump alone leaves the other two gates wrong and caps v6 score at `35/100`.
 One-fact test: All three coded 1-fact catch checks in `core.py` (interior-power-only BESS slicing `283.69`, linear endpoint grid scaling `86.56`, sister-outage thermal slicing `398.81`) keep `0%` of their step's credit and still file wrong calls, leaving 4 dependent modeling steps per subsystem.
@@ -238,8 +238,8 @@ Breadth: 13 usable files across 8 formats (`csv`, `json`, `jsonl`, `pdf`, `py`, 
 ## Template check
 
 Chain signature: `assembly-reconciliation`, `modeling`, `causal-reasoning`, `decomposition-attribution`, `synthesis`.
-Question form: `how-much` (second-sentence opener: `planners`; deliverables: `json+py+xlsx`).
-Nearest build: `ag_task14` prior lineage (`0.07` driver similarity; `PASS` on both `skeleton.py check` and `guard.py check` with `0 BLOCK` and `0 WARN`). Uses virgin `multigate_banded_rule_profile` (`live = 0`) + `monitoring_rule_with_alerts`, three virgin mathematical theorems, custom domain-hygiene ETL texture (`0` boilerplate cleaning tells), and purely domain-native workbook tabs.
+Question form: `what` (second-sentence opener: `planners`; deliverables: `json+py+xlsx`).
+Nearest build: `ag_task14` prior lineage (`0.07` driver similarity; `PASS` on both `skeleton.py check` and `guard.py check` with `0 BLOCK` and `0 WARN`). Uses virgin `multigate_banded_rule_profile` (`0` other builds) + `reconciled_record_or_table`, three virgin mathematical theorems, custom domain-hygiene ETL texture (`0` boilerplate cleaning tells), and purely domain-native workbook tabs.
 
 ## Closure table
 
