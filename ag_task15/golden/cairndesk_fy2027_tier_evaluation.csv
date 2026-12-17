@@ -1,0 +1,6 @@
+tier_code,package_name,alert_dial_tau,contact_coverage_q,severe_churn_capture_pct,expected_gross_retained_arr_usd,annual_operating_cost_usd,expected_net_surplus_usd,expected_gross_retained_arr_usd_k,annual_operating_cost_usd_k,expected_net_surplus_usd_k,recommended_tier
+Tier_A,Baseline Guard,2.45,0.50,66.67,406426,155000,251426,406.4,155.0,251.4,No
+Tier_B,Selective Shield,2.25,0.64,73.33,572247,315000,257247,572.2,315.0,257.2,No
+Tier_C,Core Pulse,1.95,0.78,89.33,849592,455000,394592,849.6,455.0,394.6,Yes
+Tier_D,High-Coverage Lean Alert,2.75,0.94,56.00,641827,515000,126827,641.8,515.0,126.8,No
+Tier_E,Full-Spectrum Rescue,1.60,0.98,97.33,1163028,895000,268028,1163.0,895.0,268.0,No

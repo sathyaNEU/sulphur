@@ -1,0 +1,521 @@
+{
+  "rubric": "v6",
+  "steps": {
+    "Step1": {
+      "title": "Vulnerable FY2027 renewal book below 55% seat utilization",
+      "hard": true,
+      "share": 25.0
+    },
+    "Step2": {
+      "title": "Causal Save-Desk renewal lift per completed contact",
+      "hard": true,
+      "share": 25.0
+    },
+    "Step3": {
+      "title": "Counterfactual severe-churn-spiral alert capture rates",
+      "hard": true,
+      "share": 25.0
+    }
+  },
+  "results": [
+    {
+      "id": "R1",
+      "name": "Vulnerable FY2027 renewal book",
+      "step": "Step1",
+      "graded_as": "Ask 1 (Step 1)",
+      "figure": "R1_step1_summary",
+      "depends": [],
+      "golden": {
+        "n_breach": 139.8,
+        "arr_breach_k": 12933.5,
+        "n_breach_mm": 85.33
+      },
+      "bands": {
+        "n_breach": [
+          134.0,
+          141.8
+        ],
+        "arr_breach_k": [
+          12370.0,
+          13340.0
+        ],
+        "n_breach_mm": [
+          77.01,
+          87.12
+        ]
+      },
+      "precedent": [
+        "L28",
+        "L08"
+      ],
+      "passes": {
+        "quick": {
+          "n_breach": 211.0,
+          "arr_breach_k": 20009.5,
+          "n_breach_mm": 127.0
+        },
+        "careful": {
+          "n_breach": 77.0,
+          "arr_breach_k": 7921.1,
+          "n_breach_mm": 42.0
+        },
+        "thorough": {
+          "n_breach": 139.8,
+          "arr_breach_k": 12933.5,
+          "n_breach_mm": 85.33
+        }
+      }
+    },
+    {
+      "id": "R2",
+      "name": "Causal Save-Desk renewal lift",
+      "step": "Step2",
+      "graded_as": "Ask 2 (Step 2)",
+      "figure": "R2_step2_summary",
+      "depends": [],
+      "golden": {
+        "late_all_pp": 9.43,
+        "late_mm_pp": 9.23,
+        "late_ent_pp": 9.38
+      },
+      "bands": {
+        "late_all_pp": [
+          8.94,
+          10.52
+        ],
+        "late_mm_pp": [
+          8.12,
+          11.59
+        ],
+        "late_ent_pp": [
+          6.4,
+          13.0
+        ]
+      },
+      "precedent": [
+        "L09",
+        "L01"
+      ],
+      "passes": {
+        "quick": {
+          "late_all_pp": 11.29,
+          "late_mm_pp": 12.17,
+          "late_ent_pp": 9.97
+        },
+        "careful": {
+          "late_all_pp": 24.89,
+          "late_mm_pp": 26.47,
+          "late_ent_pp": 22.36
+        },
+        "thorough": {
+          "late_all_pp": 9.43,
+          "late_mm_pp": 9.23,
+          "late_ent_pp": 9.38
+        }
+      }
+    },
+    {
+      "id": "R3",
+      "name": "Counterfactual alert capture rates",
+      "step": "Step3",
+      "graded_as": "Ask 3 (Step 3)",
+      "figure": "R3_step3_summary",
+      "depends": [],
+      "golden": {
+        "Tier_D_pct": 56.0,
+        "Tier_A_pct": 66.67,
+        "Tier_B_pct": 73.33
+      },
+      "bands": {
+        "Tier_D_pct": [
+          54.3,
+          57.7
+        ],
+        "Tier_A_pct": [
+          64.7,
+          68.7
+        ],
+        "Tier_B_pct": [
+          71.1,
+          75.5
+        ]
+      },
+      "precedent": [
+        "L29",
+        "L11"
+      ],
+      "passes": {
+        "quick": {
+          "Tier_D_pct": 91.33,
+          "Tier_A_pct": 92.0,
+          "Tier_B_pct": 92.0
+        },
+        "careful": {
+          "Tier_D_pct": 91.33,
+          "Tier_A_pct": 92.0,
+          "Tier_B_pct": 92.0
+        },
+        "thorough": {
+          "Tier_D_pct": 56.0,
+          "Tier_A_pct": 66.67,
+          "Tier_B_pct": 73.33
+        }
+      }
+    },
+    {
+      "id": "R4",
+      "name": "Orthogonal specification diagnostics",
+      "graded_as": "Step-by-Step diagnostic (0 pt)",
+      "figure": "R4_diagnostics",
+      "depends": [],
+      "independent": "raw metering panel, CRM pre-cutoff snapshots, and NDJSON audit log",
+      "golden": {
+        "step1_var_ratio": 0.999,
+        "step2_smd": 0.006,
+        "step3_flagged_dm_rmse": 0.0
+      },
+      "bands": {
+        "step1_var_ratio": [
+          0.98,
+          1.02
+        ],
+        "step2_smd": [
+          0.0,
+          0.05
+        ],
+        "step3_flagged_dm_rmse": [
+          0.0,
+          0.05
+        ]
+      },
+      "precedent": [
+        "L28",
+        "L29"
+      ],
+      "passes": {
+        "quick": {
+          "step1_var_ratio": 2.033,
+          "step2_smd": 0.4509,
+          "step3_flagged_dm_rmse": 2.8433
+        },
+        "careful": {
+          "value": {
+            "step1_var_ratio": 0.527,
+            "step2_smd": 0.4428,
+            "step3_flagged_dm_rmse": 2.8433
+          },
+          "grade": "partly",
+          "why": "Careful pass runs in-sample REML ICC/residuals, overflow t-stats, and incumbent dial match (99.99%), omitting the three orthogonal refutation checks."
+        },
+        "thorough": {
+          "step1_var_ratio": 0.999,
+          "step2_smd": 0.006,
+          "step3_flagged_dm_rmse": 0.0
+        }
+      }
+    },
+    {
+      "id": "R5",
+      "name": "Tier_C recommendation and net value",
+      "graded_as": "Final Recommendation",
+      "figure": "R5_recommendation",
+      "depends": [
+        "R1",
+        "R2",
+        "R3"
+      ],
+      "golden": "Tier_C",
+      "precedent": [
+        "L28",
+        "L09"
+      ],
+      "passes": {
+        "quick": "Tier_D",
+        "careful": "Tier_D",
+        "thorough": "Tier_C"
+      }
+    }
+  ],
+  "hints": [
+    {
+      "sentence": "Thresholding REML BLUP point predictions undercounts vulnerable workspaces due to shrinkage under-dispersion.",
+      "rescues": [
+        "R1"
+      ]
+    },
+    {
+      "sentence": "Dropping UNREACHABLE_ADMIN tickets before overflow regression breaks pre-cutoff covariate balance.",
+      "rescues": [
+        "R2"
+      ]
+    },
+    {
+      "sentence": "PulseGuard freezes its rolling EWMA mean and variance on historically flagged days.",
+      "rescues": [
+        "R3"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "name": "Golden (REML posterior tail + full-queue overflow 2SLS + recursive EWMA replay)",
+      "answer": "Tier_C",
+      "golden": true
+    },
+    {
+      "name": "Rigorous standard shortcut (BLUP + cleaned overflow + static z-score)",
+      "answer": "Tier_D"
+    },
+    {
+      "name": "Step 1 BLUP shortcut alone",
+      "answer": "Tier_A"
+    },
+    {
+      "name": "Step 2 cleaned-overflow shortcut alone",
+      "answer": "Tier_E"
+    },
+    {
+      "name": "Step 3 static z-score shortcut alone",
+      "answer": "Tier_D"
+    },
+    {
+      "name": "Step 1 raw averages overshoot alone",
+      "answer": "Tier_E"
+    }
+  ],
+  "factorial": {
+    "profile": "each",
+    "golden_answer": "Tier_C",
+    "reflex_route": {
+      "answer": "Tier_D"
+    },
+    "pairs": [
+      {
+        "steps": [
+          "Step1",
+          "Step2"
+        ],
+        "answer": "Tier_E"
+      },
+      {
+        "steps": [
+          "Step1",
+          "Step3"
+        ],
+        "answer": "Tier_A"
+      },
+      {
+        "steps": [
+          "Step2",
+          "Step3"
+        ],
+        "answer": "Tier_D"
+      }
+    ],
+    "judgments": [
+      {
+        "id": "S1",
+        "name": "Posterior tail-probability integration vs REML BLUP point thresholding",
+        "kind": "stump",
+        "step": "Step1",
+        "precedent": [
+          "L28",
+          "L08"
+        ],
+        "dropped": {
+          "answer": "Tier_A",
+          "results_moved": [
+            "R1",
+            "R5"
+          ]
+        },
+        "alone": {
+          "answer": "Tier_D",
+          "results_rescued": [
+            "R1"
+          ]
+        }
+      },
+      {
+        "id": "S2",
+        "name": "Full-queue overflow ITT / Wald-Bloom IV keeping unreachable tickets",
+        "kind": "stump",
+        "step": "Step2",
+        "precedent": [
+          "L09",
+          "L01"
+        ],
+        "dropped": {
+          "answer": "Tier_E",
+          "results_moved": [
+            "R2",
+            "R5"
+          ]
+        },
+        "alone": {
+          "answer": "Tier_A",
+          "results_rescued": [
+            "R2"
+          ]
+        }
+      },
+      {
+        "id": "S3",
+        "name": "Recursive EWMA flagged-day baseline exclusion replay",
+        "kind": "stump",
+        "step": "Step3",
+        "precedent": [
+          "L29",
+          "L11"
+        ],
+        "dropped": {
+          "answer": "Tier_D",
+          "results_moved": [
+            "R3",
+            "R5"
+          ]
+        },
+        "alone": {
+          "answer": "Tier_E",
+          "results_rescued": [
+            "R3"
+          ]
+        }
+      },
+      {
+        "id": "M1",
+        "name": "Metering v2/v3 unit normalization, ID alignment, and epoch UTC parsing",
+        "kind": "reflex",
+        "precedent": [
+          "R14"
+        ]
+      }
+    ]
+  },
+  "forcing": {
+    "kind": "set",
+    "golden_answer": "Tier_C",
+    "golden_family": [
+      {
+        "name": "reml_seg+day_fe_cov_2sls+ols_ewma",
+        "answer": "Tier_C"
+      },
+      {
+        "name": "ml_seg+day_fe_cov_2sls+ols_ewma",
+        "answer": "Tier_C"
+      },
+      {
+        "name": "reml_pool+day_fe_cov_2sls+ols_ewma",
+        "answer": "Tier_C"
+      },
+      {
+        "name": "mom_dl+day_fe_cov_2sls+ols_ewma",
+        "answer": "Tier_C"
+      },
+      {
+        "name": "week_fe_reml+day_fe_cov_2sls+ols_ewma",
+        "answer": "Tier_C"
+      },
+      {
+        "name": "hb_grid+day_fe_cov_2sls+ols_ewma",
+        "answer": "Tier_C"
+      },
+      {
+        "name": "sep_tau_reml+day_fe_cov_2sls+ols_ewma",
+        "answer": "Tier_C"
+      },
+      {
+        "name": "reml_seg+day_fe_2sls+ols_ewma",
+        "answer": "Tier_C"
+      },
+      {
+        "name": "reml_seg+pooled_wald+ols_ewma",
+        "answer": "Tier_C"
+      },
+      {
+        "name": "reml_seg+pooled_x_2sls+ols_ewma",
+        "answer": "Tier_C"
+      },
+      {
+        "name": "reml_seg+arr_wt_2sls+ols_ewma",
+        "answer": "Tier_C"
+      },
+      {
+        "name": "reml_seg+mh_wald+ols_ewma",
+        "answer": "Tier_C"
+      },
+      {
+        "name": "reml_seg+heavy_ovf_2sls+ols_ewma",
+        "answer": "Tier_C"
+      },
+      {
+        "name": "reml_seg+bw20_2sls+ols_ewma",
+        "answer": "Tier_C"
+      },
+      {
+        "name": "reml_seg+bw16_2sls+ols_ewma",
+        "answer": "Tier_C"
+      },
+      {
+        "name": "reml_seg+bw12_2sls+ols_ewma",
+        "answer": "Tier_C"
+      },
+      {
+        "name": "reml_seg+bw8_2sls+ols_ewma",
+        "answer": "Tier_C"
+      },
+      {
+        "name": "reml_seg+sym12_2sls+ols_ewma",
+        "answer": "Tier_C"
+      }
+    ],
+    "shortcuts": [
+      {
+        "name": "Rigorous standard shortcut",
+        "answer": "Tier_D"
+      },
+      {
+        "name": "Direct naive route",
+        "answer": "Tier_D"
+      },
+      {
+        "name": "Step 1 BLUP alone",
+        "answer": "Tier_A"
+      },
+      {
+        "name": "Step 2 cleaned overflow alone",
+        "answer": "Tier_E"
+      },
+      {
+        "name": "Step 3 static replay alone",
+        "answer": "Tier_D"
+      }
+    ],
+    "perturbations": [
+      {
+        "input": "Step 1 vulnerable ARR -5%",
+        "answer": "Tier_C"
+      },
+      {
+        "input": "Step 1 vulnerable ARR +5%",
+        "answer": "Tier_C"
+      },
+      {
+        "input": "Step 2 causal lift -10%",
+        "answer": "Tier_C"
+      },
+      {
+        "input": "Step 2 causal lift +10%",
+        "answer": "Tier_C"
+      },
+      {
+        "input": "Step 3 Tier_C capture -1.5 pp",
+        "answer": "Tier_C"
+      },
+      {
+        "input": "Step 3 Tier_E capture +1.5 pp",
+        "answer": "Tier_C"
+      }
+    ]
+  }
+}

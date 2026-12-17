@@ -1,0 +1,149 @@
+{
+  "task_id": "ag_task15",
+  "domain": "Product Analytics",
+  "subdomain": "churn-propensity-uplift-modeling",
+  "analysis_type": "Opportunity Sizing & Decision Support",
+  "organisation": "CairnDesk Inc.",
+  "location": "Austin, Texas, USA",
+  "currency": "USD",
+  "as_of": "2026-12-31",
+  "decision_horizon": "FY2027 (1 January 2027 to 31 December 2027)",
+  "deliverables": [
+    "cairndesk_fy2027_retention_model.xlsx",
+    "cairndesk_fy2027_tier_evaluation.csv"
+  ],
+  "distractor_files": [
+    "marketing_web_funnel_2026.tsv",
+    "feature_flag_rollouts_2026.json",
+    "nps_quarterly_verbatims_2026.csv"
+  ],
+  "stated_inputs": [
+    "55.0",
+    "1.85",
+    "2.45",
+    "2.25",
+    "1.95",
+    "2.75",
+    "1.60",
+    "0.50",
+    "0.64",
+    "0.78",
+    "0.94",
+    "0.98",
+    "155000",
+    "315000",
+    "455000",
+    "515000",
+    "895000",
+    "155",
+    "315",
+    "455",
+    "515",
+    "895",
+    "20",
+    "11"
+  ],
+  "field_terms": [
+    "active-seat utilization",
+    "Save-Desk",
+    "PulseGuard",
+    "ARR",
+    "churn spiral",
+    "Mid-Market",
+    "Enterprise",
+    "workspace",
+    "disposition",
+    "telemetry"
+  ],
+  "provenance": {
+    "generation_mode": "operational_process_simulation",
+    "license": "CC-BY-4.0 (original operational extracts created for CairnDesk Inc. scenario)",
+    "pull_date": "2026-12-30",
+    "files": [
+      {
+        "file": "cairndesk_fy27_retention_operating_plan.pdf",
+        "source": "CairnDesk Product Operations",
+        "pull_date": "2026-12-29",
+        "license": "CC-BY-4.0"
+      },
+      {
+        "file": "fy2027_package_tiers_and_arr_book.xlsx",
+        "source": "CairnDesk Finance & RevOps",
+        "pull_date": "2026-12-30",
+        "license": "CC-BY-4.0"
+      },
+      {
+        "file": "seat_metering_weekly_2026.csv",
+        "source": "CairnDesk Seat Metering Service",
+        "pull_date": "2026-12-30",
+        "license": "CC-BY-4.0"
+      },
+      {
+        "file": "seat_agent_v3_rollout_dates.json",
+        "source": "CairnDesk Metering Ops",
+        "pull_date": "2026-12-29",
+        "license": "CC-BY-4.0"
+      },
+      {
+        "file": "savedesk_queue_attempts_2024_2026.csv",
+        "source": "CairnDesk Customer Success CRM",
+        "pull_date": "2026-12-28",
+        "license": "CC-BY-4.0"
+      },
+      {
+        "file": "billing_renewal_outcomes.db",
+        "source": "CairnDesk Corporate Billing Ledger",
+        "pull_date": "2026-12-30",
+        "license": "CC-BY-4.0"
+      },
+      {
+        "file": "cs_pod_shift_calendar_2024_2026.csv",
+        "source": "CairnDesk CS Workforce Operations",
+        "pull_date": "2026-12-28",
+        "license": "CC-BY-4.0"
+      },
+      {
+        "file": "workspace_telemetry_daily_2026.csv",
+        "source": "CairnDesk PulseGuard Ingestion",
+        "pull_date": "2026-12-26",
+        "license": "CC-BY-4.0"
+      },
+      {
+        "file": "alert_engine_audit_2026.ndjson",
+        "source": "CairnDesk PulseGuard Engine Audit",
+        "pull_date": "2026-12-27",
+        "license": "CC-BY-4.0"
+      },
+      {
+        "file": "severe_churn_incidents_2026.csv",
+        "source": "CairnDesk Retention Engineering Register",
+        "pull_date": "2026-12-28",
+        "license": "CC-BY-4.0"
+      },
+      {
+        "file": "telemetry_post_triage_cleaned.csv",
+        "source": "CairnDesk On-Call Triage Pipeline",
+        "pull_date": "2026-12-27",
+        "license": "CC-BY-4.0"
+      },
+      {
+        "file": "marketing_web_funnel_2026.tsv",
+        "source": "CairnDesk Web Analytics",
+        "pull_date": "2026-12-29",
+        "license": "CC-BY-4.0"
+      },
+      {
+        "file": "feature_flag_rollouts_2026.json",
+        "source": "CairnDesk Release Engineering",
+        "pull_date": "2026-12-23",
+        "license": "CC-BY-4.0"
+      },
+      {
+        "file": "nps_quarterly_verbatims_2026.csv",
+        "source": "CairnDesk Customer Insights",
+        "pull_date": "2026-12-30",
+        "license": "CC-BY-4.0"
+      }
+    ]
+  }
+}

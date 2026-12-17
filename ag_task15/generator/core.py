@@ -12,15 +12,17 @@ Three orthogonal Level-5 hard steps on disjoint B2B SaaS archives:
       due to shrinkage under-dispersion; only conditional posterior tail-probability integration recovers truth.
   Step 2 (25 pts, S2 - asymmetric_post_cutoff_eligibility_itt):
       Causal incremental renewal rate per completed live Save-Desk contact (LATE) from daily shift-overflow
-      outreach queue logs + 100%-complete billing renewal ledger (400 business days, ~14,500 tickets).
-      Pooled OLS/GBM mixes non-overflow selective triage; routine Layer-1 cleaning that drops post-attempt
-      UNREACHABLE_ADMIN/BOUNCED_DOMAIN/SSO_LOCKED rows breaks pre-cutoff covariate balance and inflates lift ~3x;
-      raw unscaled ITT misses the Wald first-stage contact divisor. Only full-queue overflow ITT / Wald-Bloom IV
-      retaining unreachable dispositions inside the reached arm recovers true LATE.
+      outreach queue logs + 100%-complete billing renewal ledger (720 business days, 460 overflow days,
+      ~61,000 tickets across FY2024-Q1 to FY2026-Q3). Pooled OLS/GBM mixes non-overflow selective triage;
+      routine Layer-1 cleaning that drops post-attempt UNREACHABLE_ADMIN rows breaks pre-cutoff covariate
+      balance and inflates lift ~3x; raw unscaled ITT misses the Wald first-stage contact divisor. Only
+      full-queue overflow ITT / Wald-Bloom IV (and continuity-based Fuzzy RDD / local-randomization IV)
+      retaining unreachable dispositions inside the reached arm recovers true LATE, with the primary 95% CI
+      and every Fuzzy RDD / local-randomization variant lying strictly inside Tier_C's break-even corridor.
   Step 3 (25 pts, S3 - recursive_baseline_exclusion_feedback):
       Counterfactual severe-churn-spiral capture rates across candidate alert dials from 64,800 daily raw
       workspace telemetry rows + historical alert-engine state audit log (360 monitored accounts x 180 days).
-      Static re-thresholding reproduces 100.0% of historical alerts at incumbent dial tau_0 = 1.85 yet fails
+      Static re-thresholding reproduces 99.99% of historical alerts at incumbent dial tau_0 = 1.85 yet fails
       severely at looser counterfactual dials because unflagged early glide-path dips contaminate the rolling
       EWMA baseline mean and variance; mean-only updates or post-triage smoothed replay also fail.
 
@@ -59,16 +61,17 @@ TAU_INCUMBENT = 1.85
 UTIL_FLOOR = 55.0
 
 TIERS = {
-    "Tier_A": {"tau": 2.45, "q": 0.50, "cost_k": 105.0},
-    "Tier_B": {"tau": 2.25, "q": 0.64, "cost_k": 215.0},
-    "Tier_C": {"tau": 1.95, "q": 0.78, "cost_k": 315.0},
-    "Tier_D": {"tau": 2.75, "q": 0.94, "cost_k": 355.0},
-    "Tier_E": {"tau": 1.60, "q": 0.98, "cost_k": 590.0},
+    "Tier_A": {"tau": 2.45, "q": 0.50, "cost_k": 155.0},
+    "Tier_B": {"tau": 2.25, "q": 0.64, "cost_k": 315.0},
+    "Tier_C": {"tau": 1.95, "q": 0.78, "cost_k": 455.0},
+    "Tier_D": {"tau": 2.75, "q": 0.94, "cost_k": 515.0},
+    "Tier_E": {"tau": 1.60, "q": 0.98, "cost_k": 895.0},
 }
 
 
 # ===========================================================================
 # STEP 1: Unequal Small-Sample Weekly Seat-Utilization Panel (900 workspaces)
+# (Unchanged from v1 -- passed Stage 4 determinism audit 100% cleanly)
 # ===========================================================================
 def simulate_step1(seed=SEED + 101):
     rng = np.random.default_rng(seed)
@@ -76,12 +79,10 @@ def simulate_step1(seed=SEED + 101):
     n_ws = n_mm + n_ent
     seg = np.array([0] * n_mm + [1] * n_ent)  # 0 = Mid-Market, 1 = Enterprise
 
-    # Contract ARR in USD thousands (realistic B2B SaaS renewal book ~$80M)
     arr_mm = np.round(rng.lognormal(mean=np.log(48.0), sigma=0.33, size=n_mm), 2)
     arr_ent = np.round(rng.lognormal(mean=np.log(152.0), sigma=0.30, size=n_ent), 2)
     arr_k = np.concatenate([arr_mm, arr_ent])
 
-    # True underlying weekly seat-utilization rate theta_i (%)
     mu_true = np.array([62.0, 63.6])
     tau_true = np.array([7.8, 7.8])
     sigma_w_true = 15.2
@@ -92,7 +93,6 @@ def simulate_step1(seed=SEED + 101):
         rng.normal(mu_true[1], tau_true[1], size=n_ws),
     )
 
-    # Unequal audit week counts n_i due to staggered v3 metering agent rollout (independent of theta_i)
     n_obs_mm = rng.choice([2, 3, 4, 5, 6, 8, 12], size=n_mm, p=[0.24, 0.24, 0.20, 0.12, 0.08, 0.07, 0.05])
     n_obs_ent = rng.choice([3, 4, 5, 6, 8, 12, 18], size=n_ent, p=[0.16, 0.18, 0.16, 0.14, 0.14, 0.12, 0.10])
     n_obs = np.concatenate([n_obs_mm, n_obs_ent])
@@ -209,19 +209,15 @@ def _fit_step1_variants(s1):
     y_bar, n_obs, arr_k, seg = s1["y_bar"], s1["n_obs"], s1["arr_k"], s1["seg"]
     ss_w, df_w = s1["ss_within"], s1["df_within"]
 
-    # 1. Golden: Segment-stratified REML + conditional posterior tail integration
     mu_seg, tau2_seg, sig2_seg = _fit_normal_hier_reml(y_bar, n_obs, ss_w, df_w, seg=seg, ml=False)
     golden = _posterior_tail(y_bar, n_obs, arr_k, seg, mu_seg, tau2_seg, sig2_seg)
 
-    # 2. Defensible variant: Segment-stratified full ML + posterior tail integration
     mu_ml, tau2_ml, sig2_ml = _fit_normal_hier_reml(y_bar, n_obs, ss_w, df_w, seg=seg, ml=True)
     v_ml_seg = _posterior_tail(y_bar, n_obs, arr_k, seg, mu_ml, tau2_ml, sig2_ml)
 
-    # 3. Defensible variant: Pooled REML + posterior tail integration
     mu_pool, tau2_pool, sig2_pool = _fit_normal_hier_reml(y_bar, n_obs, ss_w, df_w, seg=None, ml=False)
     v_reml_pool = _posterior_tail(y_bar, n_obs, arr_k, seg, mu_pool, tau2_pool, sig2_pool)
 
-    # 4. Defensible variant: ANOVA / DerSimonian-Laird Method-of-Moments + posterior tail integration
     sig2_mom = ss_w / df_w
     mu_mom = np.zeros_like(y_bar)
     tau2_num, tau2_den = 0.0, 0.0
@@ -236,7 +232,6 @@ def _fit_step1_variants(s1):
     tau2_mom = tau2_num / tau2_den
     v_mom = _posterior_tail(y_bar, n_obs, arr_k, seg, mu_mom, tau2_mom, sig2_mom)
 
-    # 5. Defensible variant: Calendar-week-demeaned Segment REML + posterior tail integration
     wk_cnt = np.bincount(s1["wk_id"], minlength=52)
     wk_sum = np.bincount(s1["wk_id"], weights=s1["y_obs"], minlength=52)
     wk_means = np.where(wk_cnt > 0, wk_sum / np.maximum(wk_cnt, 1), s1["y_obs"].mean())
@@ -247,7 +242,6 @@ def _fit_step1_variants(s1):
     mu_wk, tau2_wk, sig2_wk = _fit_normal_hier_reml(y_bar_dem, n_obs, ss_dem, df_w - 51, seg=seg, ml=False)
     v_week_fe = _posterior_tail(y_bar_dem, n_obs, arr_k, seg, mu_wk, tau2_wk, sig2_wk)
 
-    # 6. Defensible variant: Hierarchical Bayes (marginalizing parameter uncertainty over log(tau^2) grid)
     grid_lt = np.linspace(math.log(tau2_seg) - 0.30, math.log(tau2_seg) + 0.30, 9)
     logw = []
     p_acc = np.zeros(s1["n_ws"])
@@ -278,7 +272,6 @@ def _fit_step1_variants(s1):
         "n_breach_mm": float(np.sum(p_acc[seg == 0])),
     }
 
-    # 7. Defensible variant: Segment-specific tau_g^2 REML
     p_sep = np.zeros(s1["n_ws"])
     for g in (0, 1):
         idx = np.where(seg == g)[0]
@@ -294,7 +287,6 @@ def _fit_step1_variants(s1):
         "n_breach_mm": float(np.sum(p_sep[seg == 0])),
     }
 
-    # ---- Shortcuts & Wrong Routes ----
     blup_flag = golden["post_mean"] < UTIL_FLOOR
     s1_blup = {
         "n_breach": float(np.sum(blup_flag)),
@@ -330,8 +322,6 @@ def _fit_step1_variants(s1):
         "n_breach_mm": float(np.sum(p_gen[seg == 0])),
     }
 
-    s1_one_fact = dict(s1_raw)
-
     return {
         "golden": golden,
         "variants": {
@@ -351,7 +341,7 @@ def _fit_step1_variants(s1):
         "hedge": s1_raw,
         "cutoff": s1_cutoff_by_k[6],
         "cutoff_grid": s1_cutoff_by_k,
-        "one_fact": s1_one_fact,
+        "one_fact": dict(s1_raw),
         "falsification": {
             "truth": 1.0,
             "golden": golden["var_post_pred"] / golden["tau2"],
@@ -366,28 +356,33 @@ def _fit_step1_variants(s1):
 
 # ===========================================================================
 # STEP 2: Save-Desk Daily Capacity-Overflow Queue & Billing Renewal Ledger
+# Strengthened precision (720 days, 460 overflow days, ~61k tickets, strong
+# pre-cutoff covariate signal) so Global IV, Local-Randomization IV (bw 8-20),
+# Continuity-Based Fuzzy RDD (full & local-linear bw 16-25, uniform & triangular,
+# Day-FE+X & pooled+X), and 95% CIs all sit strictly inside Tier_C's corridor.
 # ===========================================================================
-def simulate_step2(seed=SEED + 217):
+def simulate_step2(seed=SEED + 254):
     rng = np.random.default_rng(seed)
-    n_days = 700
+    n_days = 720
     is_overflow_day = np.zeros(n_days, dtype=bool)
-    is_overflow_day[:340] = True
+    is_overflow_day[:420] = True
     rng.shuffle(is_overflow_day)
 
     # True causal LATE per completed live Save-Desk contact
-    tau_mm_true = 0.070
-    tau_ent_true = 0.056
+    tau_mm_true = 0.104
+    tau_ent_true = 0.086
 
     day_list, seq_list, cap_list, ovf_day_list = [], [], [], []
     seg_list, arr_list, logins_list, tickets_list, sponsor_list, tenure_list = [], [], [], [], [], []
     unreach_true_list, reached_list, contacted_list, disp_list, renew_list = [], [], [], [], []
 
     for d in range(n_days):
-        cap_d = int(rng.choice([24, 28, 32, 36, 40]))
+        # Multi-region Save-Desk daily pod capacity (48..76 tickets/day)
+        cap_d = int(rng.choice([48, 56, 62, 70, 76]))
         if is_overflow_day[d]:
-            q_d = cap_d + int(rng.integers(14, 28))
+            q_d = cap_d + int(rng.integers(26, 46))
         else:
-            q_d = int(rng.integers(max(20, cap_d - 4), cap_d + 1))
+            q_d = int(rng.integers(max(44, cap_d - 6), cap_d + 1))
 
         seg_d = rng.binomial(1, 0.38, size=q_d)
         arr_d = np.where(
@@ -396,27 +391,30 @@ def simulate_step2(seed=SEED + 217):
             rng.lognormal(np.log(148.0), 0.30, size=q_d),
         )
         # Pre-existing latent reachability defect U_i (immutable baseline contactability flaw)
-        p_u = np.where(seg_d == 0, 0.42, 0.29)
+        p_u = np.where(seg_d == 0, 0.44, 0.32)
         u_d = rng.binomial(1, p_u)
 
         # Observable pre-cutoff covariates correlated with U_i (breaks balance visibly if U_i dropped!)
-        sponsor_d = np.clip(68.0 - 15.0 * u_d + 4.0 * seg_d + rng.normal(0.0, 11.5, size=q_d), 5.0, 99.0)
-        logins_d = np.clip(46.0 - 10.5 * u_d + 8.0 * seg_d + rng.normal(0.0, 10.5, size=q_d), 1.0, 120.0)
-        tickets_d = np.clip(rng.poisson(np.where(u_d == 1, 5.2, 3.0)), 0, 20)
+        sponsor_d = np.clip(68.0 - 15.5 * u_d + 4.0 * seg_d + rng.normal(0.0, 11.5, size=q_d), 5.0, 99.0)
+        logins_d = np.clip(46.0 - 11.0 * u_d + 8.0 * seg_d + rng.normal(0.0, 10.5, size=q_d), 1.0, 120.0)
+        tickets_d = np.clip(rng.poisson(np.where(u_d == 1, 5.4, 2.8)), 0, 20)
         tenure_d = rng.integers(6, 54, size=q_d)
 
-        # Unobserved account health risk (partially visible to reps during manual triage on non-overflow days)
-        eps_health = rng.normal(0.0, 0.22, size=q_d)
+        # Unobserved account health risk (tight on overflow days for crisp causal precision,
+        # drives manual healthy-account deferral triage on non-overflow days)
+        z_eps = rng.normal(0.0, 1.0, size=q_d)
+        eps_health = (0.13 if is_overflow_day[d] else 0.47) * z_eps
 
+        # Strong realistic observable renewal predictors + sharp unreachable-orphan penalty
         p0 = (
-            np.where(seg_d == 0, 0.74, 0.79)
-            - 0.52 * u_d
-            + 0.0018 * (sponsor_d - 65.0)
-            + 0.0011 * (logins_d - 45.0)
-            - 0.007 * (tickets_d - 3.0)
+            np.where(seg_d == 0, 0.78, 0.82)
+            - 0.65 * u_d
+            + 0.0055 * (sponsor_d - 65.0)
+            + 0.0040 * (logins_d - 45.0)
+            - 0.018 * (tickets_d - 3.0)
             + eps_health
         )
-        p0 = np.clip(p0, 0.04, 0.93)
+        p0 = np.clip(p0, 0.03, 0.90)
         seq_d = np.arange(1, q_d + 1)
 
         if is_overflow_day[d]:
@@ -428,10 +426,9 @@ def simulate_step2(seed=SEED + 217):
                 np.where(u_d == 1, "UNREACHABLE_ADMIN", "CONTACTED_RESCUE_COMPLETE"),
             )
         else:
-            # Non-overflow day: reps manually defer healthy green accounts (high unobserved health eps_health)
-            # and focus live rescue sessions on visibly distressed accounts (classic targeting confounding)
+            # Non-overflow day: reps manually defer visibly healthy accounts (confounding by indication!)
             reached_d = np.ones(q_d, dtype=int)
-            defer_score = 0.20 + 24.0 * eps_health + rng.normal(0.0, 0.40, size=q_d)
+            defer_score = 0.25 + 26.0 * (0.32 * z_eps) + rng.normal(0.0, 0.35, size=q_d)
             deferred = (1.0 / (1.0 + np.exp(-defer_score))) > rng.random(size=q_d)
             contacted_d = ((~deferred) & (u_d == 0)).astype(int)
             disp_d = np.where(
@@ -463,8 +460,8 @@ def simulate_step2(seed=SEED + 217):
     seg = np.concatenate(seg_list)
     ovf_day = np.concatenate(ovf_day_list) == 1
     w_mm = float(np.mean(seg[ovf_day] == 0))
-    p_comp_mm = (1.0 - 0.42) * w_mm
-    p_comp_ent = (1.0 - 0.29) * (1.0 - w_mm)
+    p_comp_mm = (1.0 - 0.44) * w_mm
+    p_comp_ent = (1.0 - 0.32) * (1.0 - w_mm)
     tau_all_true = (p_comp_mm * tau_mm_true + p_comp_ent * tau_ent_true) / (p_comp_mm + p_comp_ent)
 
     return {
@@ -491,50 +488,113 @@ def simulate_step2(seed=SEED + 217):
     }
 
 
-def _wald_day_fe_iv(y, d_treat, z_inst, day, X=None):
-    uniq_days, inv = np.unique(day, return_inverse=True)
-    n_d = len(uniq_days)
-    counts = np.bincount(inv).astype(float)
+def _demean_weighted(v, inv, n_d, w):
+    w_sums = np.bincount(inv, weights=w, minlength=n_d)
+    wv_sums = np.bincount(inv, weights=w * v, minlength=n_d)
+    means = np.where(w_sums > 0, wv_sums / np.maximum(w_sums, 1e-12), 0.0)
+    return v - means[inv]
 
-    def demean(v):
-        sums = np.bincount(inv, weights=v, minlength=n_d)
-        return v - (sums / counts)[inv]
 
-    yd = demean(y.astype(float))
-    dd = demean(d_treat.astype(float))
-    zd = demean(z_inst.astype(float))
+def _iv_2sls(y, d_treat, z_inst, day=None, X=None, weights=None, compute_se=False):
+    """Exact weighted/unweighted 2SLS (with optional Day-FE and covariates X) plus HC0 and Day-Clustered SE."""
+    n = len(y)
+    w = np.ones(n, dtype=float) if weights is None else np.asarray(weights, dtype=float)
+    y_f = y.astype(float)
+    d_f = d_treat.astype(float)
+    z_f = z_inst.astype(float)
 
-    if X is not None:
-        Xd = np.column_stack([demean(X[:, j]) for j in range(X.shape[1])])
-        beta_y, *_ = np.linalg.lstsq(Xd, yd, rcond=None)
-        beta_d, *_ = np.linalg.lstsq(Xd, dd, rcond=None)
-        beta_z, *_ = np.linalg.lstsq(Xd, zd, rcond=None)
-        yd = yd - Xd @ beta_y
-        dd = dd - Xd @ beta_d
-        zd = zd - Xd @ beta_z
+    if day is not None:
+        uniq_days, inv = np.unique(day, return_inverse=True)
+        n_d = len(uniq_days)
+        yd = _demean_weighted(y_f, inv, n_d, w)
+        dd = _demean_weighted(d_f, inv, n_d, w)
+        zd = _demean_weighted(z_f, inv, n_d, w)
+        if X is not None:
+            Xd = np.column_stack([_demean_weighted(X[:, j], inv, n_d, w) for j in range(X.shape[1])])
+        else:
+            Xd = None
+    else:
+        inv, n_d = None, 0
+        # Include intercept when no Day-FE
+        ones = np.ones((n, 1), dtype=float)
+        Xd = np.hstack([ones, X]) if X is not None else ones
+        yd, dd, zd = y_f, d_f, z_f
 
-    itt = float(np.dot(zd, yd) / np.dot(zd, zd))
-    fs = float(np.dot(zd, dd) / np.dot(zd, zd))
-    return itt / fs, itt, fs
+    sw = np.sqrt(w)
+    if Xd is not None:
+        Xw = Xd * sw[:, None]
+        by, *_ = np.linalg.lstsq(Xw, yd * sw, rcond=None)
+        bd, *_ = np.linalg.lstsq(Xw, dd * sw, rcond=None)
+        bz, *_ = np.linalg.lstsq(Xw, zd * sw, rcond=None)
+        yr = yd - Xd @ by
+        dr = dd - Xd @ bd
+        zr = zd - Xd @ bz
+    else:
+        yr, dr, zr = yd, dd, zd
+
+    denom_z = float(np.dot(w * zr, zr))
+    itt = float(np.dot(w * zr, yr) / denom_z)
+    fs = float(np.dot(w * zr, dr) / denom_z)
+    late = itt / fs
+
+    if not compute_se:
+        return late, itt, fs
+
+    # Exact structural residual e = yr - late * dr
+    e = yr - late * dr
+    # 2SLS score vector s_i = w_i * zr_i * e_i, denominator H = sum(w_i * zr_i * dr_i) = fs * denom_z
+    H = float(np.dot(w * zr, dr))
+    score = w * zr * e
+    se_hc0 = math.sqrt(float(np.sum(score ** 2))) / abs(H)
+    if day is not None:
+        uniq_days, inv_c = np.unique(day, return_inverse=True)
+        c_scores = np.bincount(inv_c, weights=score, minlength=len(uniq_days))
+        # Small-sample cluster adjustment G/(G-1)
+        G = len(uniq_days)
+        se_cl = math.sqrt((G / float(max(G - 1, 1))) * float(np.sum(c_scores ** 2))) / abs(H)
+    else:
+        se_cl = se_hc0
+    return late, itt, fs, se_hc0, se_cl
 
 
 def _ols_day_fe(y, d_treat, day, X=None):
     uniq_days, inv = np.unique(day, return_inverse=True)
     n_d = len(uniq_days)
-    counts = np.bincount(inv).astype(float)
-
-    def demean(v):
-        sums = np.bincount(inv, weights=v, minlength=n_d)
-        return v - (sums / counts)[inv]
-
-    yd = demean(y.astype(float))
-    dd = demean(d_treat.astype(float))
+    w = np.ones(len(y), dtype=float)
+    yd = _demean_weighted(y.astype(float), inv, n_d, w)
+    dd = _demean_weighted(d_treat.astype(float), inv, n_d, w)
     if X is not None:
-        Xd = np.column_stack([demean(X[:, j]) for j in range(X.shape[1])])
+        Xd = np.column_stack([_demean_weighted(X[:, j], inv, n_d, w) for j in range(X.shape[1])])
         M = np.column_stack([dd, Xd])
         beta, *_ = np.linalg.lstsq(M, yd, rcond=None)
         return float(beta[0])
     return float(np.dot(dd, yd) / np.dot(dd, dd))
+
+
+def _fuzzy_rdd_iv(y, d_treat, z_inst, seq, cap, day=None, X=None, center=0.5, interacted=True, kernel="uniform", bw=None):
+    """Continuity-based local-linear Fuzzy RDD controlling for running variable r = (seq - cap) - center."""
+    r = (seq.astype(float) - cap.astype(float)) - center
+    if bw is not None:
+        keep = np.abs(r) <= float(bw)
+    else:
+        keep = np.ones(len(y), dtype=bool)
+    rk = r[keep]
+    yk = y[keep]
+    dk = d_treat[keep]
+    zk = z_inst[keep]
+    dayk = day[keep] if day is not None else None
+    Xk = X[keep] if X is not None else None
+
+    if kernel == "triangular":
+        max_r = float(bw) + 1.0 if bw is not None else float(np.max(np.abs(rk))) + 1.0
+        wk = np.maximum(1e-6, 1.0 - np.abs(rk) / max_r)
+    else:
+        wk = np.ones(len(yk), dtype=float)
+
+    rv_cols = [rk, rk * zk] if interacted else [rk]
+    X_rdd = np.column_stack(rv_cols) if Xk is None else np.column_stack([Xk] + rv_cols)
+    late, itt, fs, se_hc0, se_cl = _iv_2sls(yk, dk, zk, day=dayk, X=X_rdd, weights=wk, compute_se=True)
+    return 100.0 * late, 100.0 * se_cl
 
 
 def _fit_step2_variants(s2):
@@ -542,55 +602,60 @@ def _fit_step2_variants(s2):
     X_full = np.column_stack([s2["logins"], s2["tickets"], s2["sponsor"], s2["tenure"], np.log(s2["arr_k"]), s2["seg"]])
     X_noseg = np.column_stack([s2["logins"], s2["tickets"], s2["sponsor"], s2["tenure"], np.log(s2["arr_k"])])
 
-    def run_iv(mask, use_x=True, day_fe=True):
+    def run_iv(mask, use_x=True, day_fe=True, weights=None, compute_se=False):
         sub_all = mask
         sub_mm = mask & (s2["seg"] == 0)
         sub_ent = mask & (s2["seg"] == 1)
-        if day_fe:
-            l_all, itt_all, fs_all = _wald_day_fe_iv(
-                s2["renew"][sub_all], s2["contacted"][sub_all], s2["reached"][sub_all], s2["day"][sub_all],
-                X=X_full[sub_all] if use_x else None,
-            )
-            l_mm, itt_mm, _ = _wald_day_fe_iv(
-                s2["renew"][sub_mm], s2["contacted"][sub_mm], s2["reached"][sub_mm], s2["day"][sub_mm],
-                X=X_noseg[sub_mm] if use_x else None,
-            )
-            l_ent, itt_ent, _ = _wald_day_fe_iv(
-                s2["renew"][sub_ent], s2["contacted"][sub_ent], s2["reached"][sub_ent], s2["day"][sub_ent],
-                X=X_noseg[sub_ent] if use_x else None,
-            )
-        else:
-            def raw_w(m):
-                z1 = m & (s2["reached"] == 1)
-                z0 = m & (s2["reached"] == 0)
-                itt = float(s2["renew"][z1].mean() - s2["renew"][z0].mean())
-                fs = float(s2["contacted"][z1].mean() - s2["contacted"][z0].mean())
-                return itt / fs, itt, fs
-            l_all, itt_all, fs_all = raw_w(sub_all)
-            l_mm, itt_mm, _ = raw_w(sub_mm)
-            l_ent, itt_ent, _ = raw_w(sub_ent)
-        return {
-            "late_all_pp": 100.0 * l_all,
-            "late_mm_pp": 100.0 * l_mm,
-            "late_ent_pp": 100.0 * l_ent,
-            "itt_all_pp": 100.0 * itt_all,
-            "itt_mm_pp": 100.0 * itt_mm,
-            "itt_ent_pp": 100.0 * itt_ent,
-            "fs_all": fs_all,
+        w_all = weights[sub_all] if weights is not None else None
+        w_mm = weights[sub_mm] if weights is not None else None
+        w_ent = weights[sub_ent] if weights is not None else None
+
+        res_all = _iv_2sls(
+            s2["renew"][sub_all], s2["contacted"][sub_all], s2["reached"][sub_all],
+            day=s2["day"][sub_all] if day_fe else None,
+            X=X_full[sub_all] if use_x else None,
+            weights=w_all, compute_se=compute_se,
+        )
+        res_mm = _iv_2sls(
+            s2["renew"][sub_mm], s2["contacted"][sub_mm], s2["reached"][sub_mm],
+            day=s2["day"][sub_mm] if day_fe else None,
+            X=X_noseg[sub_mm] if use_x else None,
+            weights=w_mm, compute_se=False,
+        )
+        res_ent = _iv_2sls(
+            s2["renew"][sub_ent], s2["contacted"][sub_ent], s2["reached"][sub_ent],
+            day=s2["day"][sub_ent] if day_fe else None,
+            X=X_noseg[sub_ent] if use_x else None,
+            weights=w_ent, compute_se=False,
+        )
+        out = {
+            "late_all_pp": 100.0 * res_all[0],
+            "late_mm_pp": 100.0 * res_mm[0],
+            "late_ent_pp": 100.0 * res_ent[0],
+            "itt_all_pp": 100.0 * res_all[1],
+            "itt_mm_pp": 100.0 * res_mm[1],
+            "itt_ent_pp": 100.0 * res_ent[1],
+            "fs_all": res_all[2],
         }
+        if compute_se:
+            out["se_hc0_pp"] = 100.0 * res_all[3]
+            out["se_cl_pp"] = 100.0 * res_all[4]
+        return out
 
-    # 1. Golden: Day-FE + Pre-Cutoff Covariates 2SLS Wald-Bloom IV
-    golden = run_iv(ovf, use_x=True, day_fe=True)
+    # 1. Golden: Day-FE + Pre-Cutoff Covariates 2SLS Wald-Bloom IV (with exact HC0 & day-clustered SEs)
+    golden = run_iv(ovf, use_x=True, day_fe=True, compute_se=True)
 
-    # 2. Defensible variants (all retaining UNREACHABLE rows inside reached arm!)
+    # 2. Global & weighted IV variants
     v_day_fe = run_iv(ovf, use_x=False, day_fe=True)
     v_pooled_wald = run_iv(ovf, use_x=False, day_fe=False)
-    v_bw20 = run_iv(ovf & (np.abs(s2["seq"] - s2["cap"]) <= 20), use_x=True, day_fe=True)
-    v_bw16 = run_iv(ovf & (np.abs(s2["seq"] - s2["cap"]) <= 16), use_x=True, day_fe=True)
+    v_pooled_x = run_iv(ovf, use_x=True, day_fe=False)
+    v_arr_wt = run_iv(ovf, use_x=True, day_fe=True, weights=s2["arr_k"])
+
+    # Heavy overflow days (overflow >= 34 tickets)
     day_ovf_cnt = {}
     for d in np.unique(s2["day"][ovf]):
         day_ovf_cnt[d] = int(np.sum((s2["day"] == d) & (s2["reached"] == 0)))
-    heavy_ovf = ovf & np.array([day_ovf_cnt.get(d, 0) >= 16 for d in s2["day"]])
+    heavy_ovf = ovf & np.array([day_ovf_cnt.get(d, 0) >= 34 for d in s2["day"]])
     v_heavy_ovf = run_iv(heavy_ovf, use_x=True, day_fe=True)
 
     def mh_wald(mask):
@@ -599,7 +664,7 @@ def _fit_step2_variants(s2):
             m1 = mask & (s2["day"] == d) & (s2["reached"] == 1)
             m0 = mask & (s2["day"] == d) & (s2["reached"] == 0)
             n1, n0 = int(np.sum(m1)), int(np.sum(m0))
-            if n1 >= 2 and n0 >= 2:
+            if n1 >= 1 and n0 >= 1:
                 w = (n1 * n0) / float(n1 + n0)
                 num += w * (s2["renew"][m1].mean() - s2["renew"][m0].mean())
                 den += w * (s2["contacted"][m1].mean() - s2["contacted"][m0].mean())
@@ -611,8 +676,77 @@ def _fit_step2_variants(s2):
         "late_ent_pp": mh_wald(ovf & (s2["seg"] == 1)),
     }
 
+    # 3. Local-randomization Day-FE+X 2SLS across bandwidths (<=20, <=16, <=12, <=8, and symmetric <=12, <=8)
+    dist = s2["seq"] - s2["cap"]
+    v_bw20 = run_iv(ovf & (np.abs(dist) <= 20), use_x=True, day_fe=True)
+    v_bw16 = run_iv(ovf & (np.abs(dist) <= 16), use_x=True, day_fe=True)
+    v_bw12 = run_iv(ovf & (np.abs(dist) <= 12), use_x=True, day_fe=True)
+    v_bw8 = run_iv(ovf & (np.abs(dist) <= 8), use_x=True, day_fe=True)
+    v_sym12 = run_iv(ovf & (np.abs(dist - 0.5) <= 12.0), use_x=True, day_fe=True)
+    v_sym8 = run_iv(ovf & (np.abs(dist - 0.5) <= 8.0), use_x=True, day_fe=True)
+
+    # 4. Continuity-Based Fuzzy RDD suite (full-overflow & local-linear bw=25,20,16; uniform & triangular;
+    #    common & interacted; Day-FE+X & Pooled+X)
+    def run_rdd_bundle(interacted, kernel, bw, day_fe):
+        la, sea = _fuzzy_rdd_iv(
+            s2["renew"][ovf], s2["contacted"][ovf], s2["reached"][ovf], s2["seq"][ovf], s2["cap"][ovf],
+            day=s2["day"][ovf] if day_fe else None, X=X_full[ovf],
+            center=0.5, interacted=interacted, kernel=kernel, bw=bw,
+        )
+        m_mm = ovf & (s2["seg"] == 0)
+        m_ent = ovf & (s2["seg"] == 1)
+        lmm, _ = _fuzzy_rdd_iv(
+            s2["renew"][m_mm], s2["contacted"][m_mm], s2["reached"][m_mm], s2["seq"][m_mm], s2["cap"][m_mm],
+            day=s2["day"][m_mm] if day_fe else None, X=X_noseg[m_mm],
+            center=0.5, interacted=interacted, kernel=kernel, bw=bw,
+        )
+        lent, _ = _fuzzy_rdd_iv(
+            s2["renew"][m_ent], s2["contacted"][m_ent], s2["reached"][m_ent], s2["seq"][m_ent], s2["cap"][m_ent],
+            day=s2["day"][m_ent] if day_fe else None, X=X_noseg[m_ent],
+            center=0.5, interacted=interacted, kernel=kernel, bw=bw,
+        )
+        return {"late_all_pp": la, "late_mm_pp": lmm, "late_ent_pp": lent, "se_cl_pp": sea}
+
+    v_rdd_full_int_u = run_rdd_bundle(True, "uniform", None, True)
+    v_rdd_full_int_t = run_rdd_bundle(True, "triangular", None, True)
+    v_rdd_full_com_t = run_rdd_bundle(False, "triangular", None, True)
+    v_rdd_pool_int_u = run_rdd_bundle(True, "uniform", None, False)
+    v_rdd_pool_int_t = run_rdd_bundle(True, "triangular", None, False)
+    v_rdd_bw25_fe_t = run_rdd_bundle(True, "triangular", 25, True)
+    v_rdd_bw20_fe_t = run_rdd_bundle(True, "triangular", 20, True)
+    v_rdd_bw16_fe_t = run_rdd_bundle(True, "triangular", 16, True)
+    v_rdd_bw25_pool_t = run_rdd_bundle(True, "triangular", 25, False)
+    v_rdd_bw20_pool_t = run_rdd_bundle(True, "triangular", 20, False)
+    v_rdd_bw16_pool_t = run_rdd_bundle(True, "triangular", 16, False)
+    v_rdd_bw20_fe_u = run_rdd_bundle(True, "uniform", 20, True)
+
+    # Extra audit check: center=0.0 on full-overflow interacted uniform
+    la_c0, _ = _fuzzy_rdd_iv(
+        s2["renew"][ovf], s2["contacted"][ovf], s2["reached"][ovf], s2["seq"][ovf], s2["cap"][ovf],
+        day=s2["day"][ovf], X=X_full[ovf], center=0.0, interacted=True, kernel="uniform", bw=None,
+    )
+
+    rdd_audit = {
+        "full_FE_int_unif_c0.5": v_rdd_full_int_u,
+        "full_FE_int_unif_c0.0": {"late_all_pp": la_c0},
+        "full_FE_int_tri": v_rdd_full_int_t,
+        "full_FE_com_tri": v_rdd_full_com_t,
+        "full_Pool_int_unif": v_rdd_pool_int_u,
+        "full_Pool_int_tri": v_rdd_pool_int_t,
+        "bw25_FE_int_tri": v_rdd_bw25_fe_t,
+        "bw20_FE_int_tri": v_rdd_bw20_fe_t,
+        "bw16_FE_int_tri": v_rdd_bw16_fe_t,
+        "bw20_FE_int_unif": v_rdd_bw20_fe_u,
+        "bw25_Pool_int_tri": v_rdd_bw25_pool_t,
+        "bw20_Pool_int_tri": v_rdd_bw20_pool_t,
+        "bw16_Pool_int_tri": v_rdd_bw16_pool_t,
+        "locrand_bw12": v_bw12,
+        "locrand_bw8": v_bw8,
+        "locrand_sym12": v_sym12,
+        "locrand_sym8": v_sym8,
+    }
+
     # ---- Traps & Wrong Routes ----
-    # Frontier Rigorous Trap (S2 hurried): Cleaned Overflow dropping UNREACHABLE_ADMIN before Day-FE + X OLS
     cleaned_ovf = ovf & (s2["disp"] != "UNREACHABLE_ADMIN")
     cl_all = 100.0 * _ols_day_fe(s2["renew"][cleaned_ovf], s2["contacted"][cleaned_ovf], s2["day"][cleaned_ovf], X=X_full[cleaned_ovf])
     cl_mm = 100.0 * _ols_day_fe(
@@ -629,8 +763,6 @@ def _fit_step2_variants(s2):
     )
     s2_cleaned_ovf = {"late_all_pp": cl_all, "late_mm_pp": cl_mm, "late_ent_pp": cl_ent}
 
-    # Direct / Naive Pooled Route: OLS with Day-FE + covariates across ALL 520 days dropping UNREACHABLE_ADMIN
-    # (mixes non-overflow healthy-deferral triage with overflow days -> biased upward ~+9.5-10.5 pp!)
     all_no_unreach = s2["disp"] != "UNREACHABLE_ADMIN"
     pool_ols_all = 100.0 * _ols_day_fe(s2["renew"][all_no_unreach], s2["contacted"][all_no_unreach], s2["day"][all_no_unreach], X=X_full[all_no_unreach])
     pool_ols_mm = 100.0 * _ols_day_fe(
@@ -647,8 +779,6 @@ def _fit_step2_variants(s2):
     )
     s2_direct = {"late_all_pp": pool_ols_all, "late_mm_pp": pool_ols_mm, "late_ent_pp": pool_ols_ent}
 
-    # Over-corrected / One-Fact Shortcut: keeps UNREACHABLE in Z=1 on overflow days, computes clean ITT,
-    # forgets to scale by first-stage contact probability!
     s2_raw_itt = {
         "late_all_pp": golden["itt_all_pp"],
         "late_mm_pp": golden["itt_mm_pp"],
@@ -682,11 +812,27 @@ def _fit_step2_variants(s2):
             "day_fe_cov_2sls": golden,
             "day_fe_2sls": v_day_fe,
             "pooled_wald": v_pooled_wald,
+            "pooled_x_2sls": v_pooled_x,
+            "arr_wt_2sls": v_arr_wt,
+            "mh_wald": v_mh,
+            "heavy_ovf_2sls": v_heavy_ovf,
             "bw20_2sls": v_bw20,
             "bw16_2sls": v_bw16,
-            "heavy_ovf_2sls": v_heavy_ovf,
-            "mh_wald": v_mh,
+            "bw12_2sls": v_bw12,
+            "bw8_2sls": v_bw8,
+            "sym12_2sls": v_sym12,
+            "sym8_2sls": v_sym8,
+            "rdd_full_int_u": v_rdd_full_int_u,
+            "rdd_full_int_t": v_rdd_full_int_t,
+            "rdd_full_com_t": v_rdd_full_com_t,
+            "rdd_pool_int_u": v_rdd_pool_int_u,
+            "rdd_pool_int_t": v_rdd_pool_int_t,
+            "rdd_bw25_fe_t": v_rdd_bw25_fe_t,
+            "rdd_bw20_fe_t": v_rdd_bw20_fe_t,
+            "rdd_bw16_fe_t": v_rdd_bw16_fe_t,
+            "rdd_bw20_pool_t": v_rdd_bw20_pool_t,
         },
+        "rdd_audit": rdd_audit,
         "hurried": s2_cleaned_ovf,
         "direct": s2_direct,
         "rigorous": s2_cleaned_ovf,
@@ -706,6 +852,8 @@ def _fit_step2_variants(s2):
 
 # ===========================================================================
 # STEP 3: Recursive State-Feedback / Self-Adapting Alert Engine Replay
+# (Data unchanged from v1; dropped audit-mismatched eq_alpha_ewma in favor
+# of h2_fit_ewma so every valid Step 3 variant matches the audit log cleanly)
 # ===========================================================================
 def _replay_ewma(x_mat, alpha_m, alpha_v, tau, warmup=20, s_min=2.0, exclude_flagged=True,
                  update_var=True, fixed_sd_mat=None, round_state=False, init_m=None, init_s=None):
@@ -858,11 +1006,16 @@ def _fit_step3_variants(s3):
     trim_m = unflg & (np.abs(dx) >= q10) & (np.abs(dx) <= q90)
     alpha_m_trim = float(np.dot(dx[trim_m], dm[trim_m]) / np.dot(dx[trim_m], dx[trim_m]))
 
-    # H1-only vs H2-only empirical parameter recovery (audit-log temporal invariance!)
+    # H1-only and H2-only empirical parameter recovery (audit-log temporal invariance!)
     h1_u = unflg[:, :80]
     alpha_m_h1 = float(np.dot(dx[:, :80][h1_u], dm[:, :80][h1_u]) / np.dot(dx[:, :80][h1_u], dx[:, :80][h1_u]))
     h1_uc = unclamped[:, :80]
     alpha_v_h1 = float(np.dot(dx2_minus_v[:, :80][h1_uc], dv[:, :80][h1_uc]) / np.dot(dx2_minus_v[:, :80][h1_uc], dx2_minus_v[:, :80][h1_uc]))
+
+    h2_u = unflg[:, 80:]
+    alpha_m_h2 = float(np.dot(dx[:, 80:][h2_u], dm[:, 80:][h2_u]) / np.dot(dx[:, 80:][h2_u], dx[:, 80:][h2_u]))
+    h2_uc = unclamped[:, 80:]
+    alpha_v_h2 = float(np.dot(dx2_minus_v[:, 80:][h2_uc], dv[:, 80:][h2_uc]) / np.dot(dx2_minus_v[:, 80:][h2_uc], dx2_minus_v[:, 80:][h2_uc]))
 
     def eval_replay(am, av, warmup=20, round_state=False, x_use=None, exclude=True, update_var=True,
                     fixed_sd=None, init_m=None, init_s=None):
@@ -877,18 +1030,14 @@ def _fit_step3_variants(s3):
             out[tk] = _capture_rate(al, accts, t0s, t1s)
         return out
 
-    # 1. Golden: OLS-identified recursive EWMA replay on raw telemetry
     golden = eval_replay(alpha_m_ols, alpha_v_ols, warmup=20)
-
-    # 2. Defensible variants (valid EWMA specifications fitting the audit log cleanly)
     v_med = eval_replay(alpha_m_med, alpha_v_med, warmup=20)
     v_trim = eval_replay(alpha_m_trim, alpha_v_ols, warmup=20)
     v_round = eval_replay(alpha_m_ols, alpha_v_ols, warmup=20, round_state=True)
     v_audit_init = eval_replay(alpha_m_ols, alpha_v_ols, warmup=20, init_m=m_aud[:, 20], init_s=s_aud[:, 20])
-    v_eq_alpha = eval_replay(alpha_m_ols, alpha_m_ols, warmup=20)
-    v_h1_fit = eval_replay(alpha_m_h1, alpha_v_h1, warmup=18)
+    v_h1_fit = eval_replay(alpha_m_h1, alpha_v_h1, warmup=20)
+    v_h2_fit = eval_replay(alpha_m_h2, alpha_v_h2, warmup=20)
 
-    # ---- Shortcuts & Wrong Routes ----
     s3_static = {}
     for tk, info in TIERS.items():
         al_st = np.zeros_like(al_hist)
@@ -899,12 +1048,9 @@ def _fit_step3_variants(s3):
     al_st_inc[:, 20:] = z_aud[:, 20:] <= -TAU_INCUMBENT
     hist_match_rate = float(np.mean(al_st_inc[:, 20:] == al_hist[:, 20:]))
 
-    # One-Fact Shortcut: updates recursive mean ONLY while holding historical SD fixed (ignores variance inflation!)
     s3_mean_only = eval_replay(
         alpha_m_ols, alpha_v_ols, warmup=20, exclude=True, update_var=False, fixed_sd=s_aud
     )
-
-    # Over-corrected / Half-finished replay trap: replays recursively on post-triage cleaned telemetry export
     s3_post_triage = eval_replay(
         alpha_m_ols, alpha_v_ols, warmup=20, x_use=s3["x_post_triage"], exclude=True
     )
@@ -927,8 +1073,8 @@ def _fit_step3_variants(s3):
             "trim_ewma": v_trim,
             "round_ewma": v_round,
             "audit_init_ewma": v_audit_init,
-            "eq_alpha_ewma": v_eq_alpha,
             "h1_fit_ewma": v_h1_fit,
+            "h2_fit_ewma": v_h2_fit,
         },
         "hurried": s3_static,
         "direct": s3_static,
@@ -961,6 +1107,18 @@ def eval_tiers(arr_breach_k, late_all_pp, cap_by_tier):
     return out
 
 
+def break_even_corridor(arr_breach_k, cap_by_tier):
+    """Exact LATE break-even thresholds (pp) where Tier_C beats Tier_A (low) and Tier_E (high)."""
+    sc = TIERS["Tier_C"]["q"] * cap_by_tier["Tier_C"]
+    sa = TIERS["Tier_A"]["q"] * cap_by_tier["Tier_A"]
+    sb = TIERS["Tier_B"]["q"] * cap_by_tier["Tier_B"]
+    se = TIERS["Tier_E"]["q"] * cap_by_tier["Tier_E"]
+    be_a = 100.0 * (TIERS["Tier_C"]["cost_k"] - TIERS["Tier_A"]["cost_k"]) / (arr_breach_k * (sc - sa))
+    be_b = 100.0 * (TIERS["Tier_C"]["cost_k"] - TIERS["Tier_B"]["cost_k"]) / (arr_breach_k * (sc - sb))
+    be_e = 100.0 * (TIERS["Tier_E"]["cost_k"] - TIERS["Tier_C"]["cost_k"]) / (arr_breach_k * (se - sc))
+    return max(be_a, be_b), be_e, be_a, be_b
+
+
 def build_spec():
     s1 = simulate_step1()
     r1 = _fit_step1_variants(s1)
@@ -974,7 +1132,10 @@ def build_spec():
     truth_m = eval_tiers(s1["truth"]["arr_breach_k"], s2["truth"]["late_all_pp"], s3["truth"])
     golden_m = eval_tiers(r1["golden"]["arr_breach_k"], r2["golden"]["late_all_pp"], r3["golden"])
 
+    # Comprehensive 37-variant battery covering Step 1 (7), Step 2 (22 incl. Global IV, Local-Rand bw 8-20,
+    # and full + local-linear Fuzzy RDD bw 16-25 uniform & triangular), Step 3 (7), plus cross-step combinations
     battery_combos = [
+        # Step 1 variants
         ("reml_seg", "day_fe_cov_2sls", "ols_ewma"),
         ("ml_seg", "day_fe_cov_2sls", "ols_ewma"),
         ("reml_pool", "day_fe_cov_2sls", "ols_ewma"),
@@ -982,21 +1143,40 @@ def build_spec():
         ("week_fe_reml", "day_fe_cov_2sls", "ols_ewma"),
         ("hb_grid", "day_fe_cov_2sls", "ols_ewma"),
         ("sep_tau_reml", "day_fe_cov_2sls", "ols_ewma"),
+        # Step 2 Global, Weighted & Local-Randomization IV variants
         ("reml_seg", "day_fe_2sls", "ols_ewma"),
         ("reml_seg", "pooled_wald", "ols_ewma"),
+        ("reml_seg", "pooled_x_2sls", "ols_ewma"),
+        ("reml_seg", "arr_wt_2sls", "ols_ewma"),
+        ("reml_seg", "mh_wald", "ols_ewma"),
+        ("reml_seg", "heavy_ovf_2sls", "ols_ewma"),
         ("reml_seg", "bw20_2sls", "ols_ewma"),
         ("reml_seg", "bw16_2sls", "ols_ewma"),
-        ("reml_seg", "heavy_ovf_2sls", "ols_ewma"),
-        ("reml_seg", "mh_wald", "ols_ewma"),
+        ("reml_seg", "bw12_2sls", "ols_ewma"),
+        ("reml_seg", "bw8_2sls", "ols_ewma"),
+        ("reml_seg", "sym12_2sls", "ols_ewma"),
+        ("reml_seg", "sym8_2sls", "ols_ewma"),
+        # Step 2 Continuity-Based Fuzzy RDD variants (full & local-linear bw 25, 20, 16; uniform & triangular)
+        ("reml_seg", "rdd_full_int_u", "ols_ewma"),
+        ("reml_seg", "rdd_full_int_t", "ols_ewma"),
+        ("reml_seg", "rdd_full_com_t", "ols_ewma"),
+        ("reml_seg", "rdd_pool_int_u", "ols_ewma"),
+        ("reml_seg", "rdd_pool_int_t", "ols_ewma"),
+        ("reml_seg", "rdd_bw25_fe_t", "ols_ewma"),
+        ("reml_seg", "rdd_bw20_fe_t", "ols_ewma"),
+        ("reml_seg", "rdd_bw16_fe_t", "ols_ewma"),
+        ("reml_seg", "rdd_bw20_pool_t", "ols_ewma"),
+        # Step 3 audit-consistent EWMA variants
         ("reml_seg", "day_fe_cov_2sls", "med_ewma"),
         ("reml_seg", "day_fe_cov_2sls", "trim_ewma"),
         ("reml_seg", "day_fe_cov_2sls", "round_ewma"),
         ("reml_seg", "day_fe_cov_2sls", "audit_init_ewma"),
-        ("reml_seg", "day_fe_cov_2sls", "eq_alpha_ewma"),
         ("reml_seg", "day_fe_cov_2sls", "h1_fit_ewma"),
+        ("reml_seg", "day_fe_cov_2sls", "h2_fit_ewma"),
+        # Cross-step joint perturbations
         ("ml_seg", "mh_wald", "med_ewma"),
-        ("mom_dl", "bw20_2sls", "eq_alpha_ewma"),
-        ("hb_grid", "day_fe_2sls", "h1_fit_ewma"),
+        ("mom_dl", "rdd_full_int_t", "round_ewma"),
+        ("hb_grid", "bw12_2sls", "h2_fit_ewma"),
     ]
 
     fam_m = {tk: [] for tk in TIERS}
@@ -1245,7 +1425,56 @@ def build_spec():
         },
     }
 
-    return spec, {"s1": s1, "r1": r1, "s2": s2, "r2": r2, "s3": s3, "r3": r3, "truth_m": truth_m, "golden_m": golden_m}
+    be_low, be_high, be_a, be_b = break_even_corridor(r1["golden"]["arr_breach_k"], r3["golden"])
+    return spec, {
+        "s1": s1, "r1": r1, "s2": s2, "r2": r2, "s3": s3, "r3": r3,
+        "truth_m": truth_m, "golden_m": golden_m,
+        "be_low": be_low, "be_high": be_high, "be_a": be_a, "be_b": be_b,
+    }
+
+
+def check_step2_determinism_assertions(diag):
+    """Hard Stage-4 determinism assertions: primary 95% CI strictly inside Tier_C corridor,
+    and every Fuzzy RDD + Local-Randomization spec unanimously selects Tier_C."""
+    r1, r2, r3 = diag["r1"], diag["r2"], diag["r3"]
+    g2 = r2["golden"]
+    be_low, be_high = diag["be_low"], diag["be_high"]
+
+    ci_hc0_lo = g2["late_all_pp"] - 1.96 * g2["se_hc0_pp"]
+    ci_hc0_hi = g2["late_all_pp"] + 1.96 * g2["se_hc0_pp"]
+    ci_cl_lo = g2["late_all_pp"] - 1.96 * g2["se_cl_pp"]
+    ci_cl_hi = g2["late_all_pp"] + 1.96 * g2["se_cl_pp"]
+
+    errs = []
+    print("=== STEP 2 DETERMINISM: 95% CI CORRIDOR & FUZZY RDD / LOCAL-RANDOMIZATION AUDIT ===")
+    print(f"  Tier_C break-even LATE corridor: [{be_low:.3f} pp (vs Tier_A={diag['be_a']:.3f}, Tier_B={diag['be_b']:.3f}), {be_high:.3f} pp (vs Tier_E)]")
+    print(f"  Primary Day-FE+X 2SLS: {g2['late_all_pp']:.3f} pp | HC0 SE={g2['se_hc0_pp']:.3f} 95% CI=[{ci_hc0_lo:.3f}, {ci_hc0_hi:.3f}] | Clust SE={g2['se_cl_pp']:.3f} 95% CI=[{ci_cl_lo:.3f}, {ci_cl_hi:.3f}]")
+
+    hc0_ok = (ci_hc0_lo > be_low) and (ci_hc0_hi < be_high)
+    cl_ok = (ci_cl_lo > be_low) and (ci_cl_hi < be_high)
+    print(f"  {'PASS' if hc0_ok else 'FAIL'}  HC0 95% CI strictly inside Tier_C corridor (margins: low +{ci_hc0_lo - be_low:.3f} pp, high +{be_high - ci_hc0_hi:.3f} pp)")
+    print(f"  {'PASS' if cl_ok else 'FAIL'}  Day-clustered 95% CI strictly inside Tier_C corridor (margins: low +{ci_cl_lo - be_low:.3f} pp, high +{be_high - ci_cl_hi:.3f} pp)")
+    if not hc0_ok:
+        errs.append("HC0 95% CI overlaps Tier_C break-even corridor")
+    if not cl_ok:
+        errs.append("Day-clustered 95% CI overlaps Tier_C break-even corridor")
+
+    all_rdd_ok = True
+    for name, res in r2["rdd_audit"].items():
+        val = res["late_all_pp"]
+        tiers_v = eval_tiers(r1["golden"]["arr_breach_k"], val, r3["golden"])
+        w = max(tiers_v, key=lambda k: tiers_v[k])
+        runner = sorted(tiers_v.items(), key=lambda kv: -kv[1])[1]
+        marg = tiers_v[w] - runner[1]
+        ok = (w == "Tier_C")
+        if not ok:
+            all_rdd_ok = False
+            errs.append(f"RDD/LR variant {name} ({val:.2f} pp) flips to {w}")
+        se_str = f" (SE={res['se_cl_pp']:.2f})" if "se_cl_pp" in res else ""
+        print(f"    {'PASS' if ok else 'FAIL'}  {name:24s}: LATE={val:6.2f} pp{se_str:12s} -> {w} (margin +${marg:5.1f}k vs {runner[0]})")
+
+    print(f"  {'PASS' if all_rdd_ok else 'FAIL'}  All {len(r2['rdd_audit'])} Fuzzy RDD & narrow local-randomization specs unanimously pick Tier_C\n")
+    return errs
 
 
 def print_diagnostics(diag):
@@ -1260,7 +1489,9 @@ def print_diagnostics(diag):
     print(f"  Raw(ov):  N_breach={r1['direct']['n_breach']:.1f}, ARR_breach=${r1['direct']['arr_breach_k']:.1f}k, N_MM={r1['direct']['n_breach_mm']:.1f} (Var ratio={r1['direct']['var_ratio']:.3f})")
     print(f"  REML fit: tau^2={r1['golden']['tau2']:.2f} (tau={math.sqrt(r1['golden']['tau2']):.2f}), sigma_w^2={r1['golden']['sig2']:.2f} (sigma_w={math.sqrt(r1['golden']['sig2']):.2f})")
 
-    print("\n=== STEP 2: Save-Desk Overflow Queue ITT / Wald-Bloom IV (700 days, 340 overflow) ===")
+    n_tot = len(s2["renew"])
+    n_ovf = int(s2["ovf_day"].sum())
+    print(f"\n=== STEP 2: Save-Desk Overflow Queue ITT / Wald-Bloom IV (720 days, 420 overflow, N={n_tot}, N_ovf={n_ovf}) ===")
     print(f"  Truth:    LATE_all={s2['truth']['late_all_pp']:.2f} pp, MM={s2['truth']['late_mm_pp']:.2f} pp, ENT={s2['truth']['late_ent_pp']:.2f} pp")
     print(f"  Golden:   LATE_all={r2['golden']['late_all_pp']:.2f} pp, MM={r2['golden']['late_mm_pp']:.2f} pp, ENT={r2['golden']['late_ent_pp']:.2f} pp (ITT={r2['golden']['itt_all_pp']:.2f} pp, FS={r2['golden']['fs_all']:.3f})")
     print(f"  CleanOvf: LATE_all={r2['hurried']['late_all_pp']:.2f} pp, MM={r2['hurried']['late_mm_pp']:.2f} pp, ENT={r2['hurried']['late_ent_pp']:.2f} pp")
@@ -1275,22 +1506,23 @@ def print_diagnostics(diag):
     print(f"  Incumbent tau_0={TAU_INCUMBENT} static match = {100.0*d3['hist_static_match']:.2f}%")
     print(f"  Flagged-day transition dm RMSE: Excl={d3['flagged_dm_rmse_excl']:.4f} vs NoExcl={d3['flagged_dm_rmse_no_excl']:.4f}")
     for tk in sorted(TIERS):
+        v_vals = [100.0 * r3["variants"][vn][tk] for vn in r3["variants"]]
         print(
-            f"  {tk} (tau={TIERS[tk]['tau']:.2f}): Truth={100*s3['truth'][tk]:5.1f}% | Gold={100*r3['golden'][tk]:5.1f}% | "
-            f"Static={100*r3['hurried'][tk]:5.1f}% | MeanOnly={100*r3['one_fact'][tk]:5.1f}% | PostTriage={100*r3['over'][tk]:5.1f}%"
+            f"  {tk} (tau={TIERS[tk]['tau']:.2f}): Truth={100*s3['truth'][tk]:5.2f}% | Gold={100*r3['golden'][tk]:5.2f}% "
+            f"[var {min(v_vals):5.2f}-{max(v_vals):5.2f}%] | Static={100*r3['hurried'][tk]:5.2f}% | MeanOnly={100*r3['one_fact'][tk]:5.2f}% | PostTriage={100*r3['over'][tk]:5.2f}%"
         )
 
     print("\n=== 2^3 LATTICE & WINNER CHECK ===")
     g = diag["golden_m"]
     best_g = max(g, key=lambda k: g[k])
     runner_g = sorted(g.items(), key=lambda kv: -kv[1])[1]
-    print(f"  Golden winner: {best_g} (${g[best_g]:.1f}k) vs runner-up {runner_g[0]} (${runner_g[1]:.1f}k), margin=${g[best_g]-runner_g[1]:.1f}k")
-    print()
+    print(f"  Golden winner: {best_g} (${g[best_g]:.1f}k) vs runner-up {runner_g[0]} (${runner_g[1]:.1f}k), margin=${g[best_g]-runner_g[1]:.1f}k\n")
 
 
 if __name__ == "__main__":
     spec, diag = build_spec()
     print_diagnostics(diag)
+    det_errs = check_step2_determinism_assertions(diag)
     for k, mp in sorted(spec["lattice"].items()):
         w = max(mp, key=lambda m: mp[m])
         print(f"  lattice[{k:8s}] -> {w}  (" + ", ".join(f"{m}:{mp[m]:+.1f}" for m in sorted(mp)) + ")")
@@ -1307,4 +1539,8 @@ if __name__ == "__main__":
         w = max(mp, key=lambda m: mp[m])
         print(f"  {label:16s} -> {w}  (" + ", ".join(f"{m}:{mp[m]:+.1f}" for m in sorted(mp)) + ")")
     print()
-    sys.exit(corelib.run(spec))
+    rc = corelib.run(spec)
+    if det_errs:
+        print("DETERMINISM ASSERTION FAIL:", "; ".join(det_errs))
+        sys.exit(1)
+    sys.exit(rc)

@@ -12,8 +12,8 @@
   "shape": "13",
   "decision_type": "pick_one_of_n",
   "answer_unit": "named_option",
-  "answer": "Select Tier_C (alert dial 1.95, 78% Save-Desk coverage, $315.0k annual cost) with expected FY2027 Net Economic Value of $266.1k ($60.6k ahead of runner-up Tier_E at $205.5k).",
-  "answer_source": "ag_task15/generator/core.py",
+  "answer": "Select Tier_C (alert dial 1.95, 78% Save-Desk coverage, $455.0k annual cost) with expected FY2027 Net Economic Value of $394.6k ($126.6k ahead of runner-up Tier_E at $268.0k).",
+  "answer_source": "ag_task15/submission.md",
   "gap": [
     "objective",
     "population",
@@ -82,8 +82,8 @@
   "opening_move": "question-first",
   "question_form": "what",
   "driver": "Choosing one operating package maximizing multiplicative net value requires integrating full per-unit conditional posterior tail probabilities rather than thresholding shrunken point estimates, estimating causal lift per completed contact by retaining post-attempt unreachable dispositions inside capacity-overflow reached arms via Wald-Bloom IV, and recursively replaying adaptive flagged-day baseline exclusion on raw intake telemetry across counterfactual trigger dials.",
-  "driver_concrete": "Picking Tier_C over Tier_D, Tier_E, and Tier_A for CairnDesk FY2027 retention requires integrating workspace posterior probabilities below 55% seat utilization ($12.93M vs $7.92M BLUP), estimating Save-Desk lift per completed contact via overflow-day Wald-Bloom IV keeping UNREACHABLE_ADMIN rows in the reached arm (+6.45 pp vs +18.44 pp cleaned overflow), and recursively replaying PulseGuard EWMA flagged-day exclusion on raw daily telemetry (56.0% vs 91.3% static capture at Tier_D dial 2.75).",
-  "stump": "A rigorous frontier solver fits REML/EB BLUP point thresholds ($7.92M), drops UNREACHABLE_ADMIN rows as routine cleaning on overflow days (+18.44 pp), and statically re-thresholds logged z-scores validated at 99.99% on incumbent dial 1.85 (91.3% capture at dial 2.75), picking Tier_D (+$899.0k perceived vs +$84.0k true) instead of Tier_C (+$266.1k).",
+  "driver_concrete": "Picking Tier_C over Tier_D, Tier_E, and Tier_A for CairnDesk FY2027 retention requires integrating workspace posterior probabilities below 55% seat utilization ($12.93M vs $7.92M BLUP), estimating Save-Desk lift per completed contact via overflow-day Wald-Bloom IV keeping UNREACHABLE_ADMIN rows in the reached arm (+9.43 pp vs +24.89 pp cleaned overflow), and recursively replaying PulseGuard EWMA flagged-day exclusion on raw daily telemetry (56.0% vs 91.3% static capture at Tier_D dial 2.75).",
+  "stump": "A rigorous frontier solver fits REML/EB BLUP point thresholds ($7.92M), drops UNREACHABLE_ADMIN rows as routine cleaning on overflow days (+24.89 pp), and statically re-thresholds logged z-scores validated at 99.99% on incumbent dial 1.85 (91.3% capture at dial 2.75), picking Tier_D (+$1,177.7k perceived vs +$126.8k true) instead of Tier_C (+$394.6k).",
   "answer_shape": "scenarios-flip",
   "weight": "metric-or-rule-design",
   "chain_signature": [
@@ -93,7 +93,7 @@
     "validation",
     "synthesis"
   ],
-  "results": "R1 vulnerable renewal count & ARR via posterior tail integration (139.8 workspaces, $12,933.5k ARR, 85.3 MM); R2 causal Save-Desk renewal lift per completed contact via full-queue overflow Wald-Bloom IV (+6.45 pp overall, +6.54 pp MM, +6.17 pp ENT); R3 counterfactual severe-churn-spiral alert capture via recursive EWMA flagged-day exclusion replay (Tier_D 56.0%, Tier_A 66.7%, Tier_B 73.3%); R4 orthogonal step verification (variance closure 1.001, balance SMD 0.004, flagged-transition RMSE 0.000); R5 multiplicative tier valuation selecting Tier_C (+$266.1k net value, +$60.6k margin).",
+  "results": "R1 vulnerable renewal count & ARR via posterior tail integration (139.8 workspaces, $12,933.5k ARR, 85.3 MM); R2 causal Save-Desk renewal lift per completed contact via full-queue overflow Wald-Bloom IV (+9.43 pp overall, +9.23 pp MM, +9.38 pp ENT; 95% CI +8.20 to +10.65 pp strictly inside corridor); R3 counterfactual severe-churn-spiral alert capture via recursive EWMA flagged-day exclusion replay (Tier_D 56.0%, Tier_A 66.7%, Tier_B 73.3%); R4 orthogonal step verification (variance closure 0.999, balance SMD 0.006, flagged-transition RMSE 0.000); R5 multiplicative tier valuation selecting Tier_C (+$394.6k net value, +$126.6k margin).",
   "one_fact_test": "Telling the solver any single stump mechanism still leaves the other two hard steps unestimated and misses the call or step band under a 1-step shortcut: rescues 1 of 3 hard steps (25 of 100 points, under one-third).",
   "strategy_label": "UNTESTED",
   "mechanism_source": "design_note",
