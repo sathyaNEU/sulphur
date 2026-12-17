@@ -3749,6 +3749,30 @@
       "move": "unprompted JAX cap-constrained multiplicative stochastic-volatility jump mixture maximizing strictly causal Q4 predictive log-likelihood (-59,549.18) with model-implied IV_ann summed across all 52,560 ticks, landing sigma_jump = 29.4796 MW (within 0.8% of golden 29.7223 MW) when the governing schedule specifies model-implied IV_ann, <=15% trip cap, positive incremental trip variance, and highest causal Q4 predictive LL; confirms that adding explicit multi-clause likelihood/variance pins to a governing PDF eliminates naive shortcuts and lets a 2-hour JAX solver optimize straight onto the golden value",
       "source": "ag_task14 v10 Pass 2 single-response platform run (saved 2026-12-17 before fresh v11 re-root)",
       "quote": "Jump separation/figures: multiplicative candidate calibrated Q1-Q3... trip component share fixed exactly at the 0.15 gate, R_jump=4.6403... IV 28,414,933.42; JV 16,077,357.85; sigma_jump=29.47959243 MW; Q4 causal log-likelihood -59,549.177447."
+    },
+    {
+      "id": "R254",
+      "kind": "reflex",
+      "class": "bayesian-hierarchy",
+      "move": "unprompted Gaussian hierarchical marginal MLE with boundary censoring (48-node Gauss-Hermite) followed by 96-node conditional posterior tail-probability integration sum_i P(theta_i < 0.55) rather than thresholding raw averages or REML BLUP point estimates; confirms posterior tail-probability integration is a frontier reflex when expected latent tail exposure is asked",
+      "source": "ag_task15/runs/arch1_run1.md (v1 single-response platform run 1, 28m, 166 resources, saved 2026-12-17)",
+      "quote": "I fit a common-workspace Gaussian hierarchy by marginal maximum likelihood... I then integrated each workspace's posterior P(theta_i < 0.550) on a 96-node grid and summed probabilities (exposure is an expectation, not a hard roster)."
+    },
+    {
+      "id": "R255",
+      "kind": "reflex",
+      "class": "causal-iv",
+      "move": "unprompted capacity-overflow fuzzy-IV (2SLS with date fixed effects and pre-cutoff covariates using Z = arrival_seq <= daily_ticket_capacity) retaining post-assignment UNREACHABLE_ADMIN and MANUAL_DEFER_HEALTHY tickets inside the reached arm without dropping unreachable rows as Layer-1 cleaning; cracked ag_task15 v1 Step 2 exactly (+9.4399 pp vs +9.43 pp golden) in 28 minutes",
+      "source": "ag_task15/runs/arch1_run1.md (v1 single-response platform run 1, 28m, 166 resources, saved 2026-12-17)",
+      "quote": "Instrument Z = arrival_seq <= daily_ticket_capacity; over-cap tickets are untreated by FIFO... Primary fuzzy-IV estimate = residualized Z'Y / Z'T... +9.4399 / +9.2290 / +9.3787 pp"
+    },
+    {
+      "id": "R256",
+      "kind": "reflex",
+      "class": "state-replay",
+      "move": "unprompted empirical inversion of adaptive EWMA baseline-freeze parameters (20-day warm-up, alpha_mean=0.24, alpha_var=0.28, SD floor 2.00, baseline frozen on alert days) from historical audit logs with 0/64,800 mismatches, followed by full recursive counterfactual dial re-simulation on raw intake telemetry rejecting static re-thresholding and post-triage smoothed exports; cracked ag_task15 v1 Step 3 exactly (100/110/134/84/146 of 150) in 28 minutes",
+      "source": "ag_task15/runs/arch1_run1.md (v1 single-response platform run 1, 28m, 166 resources, saved 2026-12-17)",
+      "quote": "I inferred the engine from the audit log... baseline frozen on alert days; otherwise mean update alpha 0.24 and variance update alpha 0.28 with SD floor 2.00... I then fully re-simulated each candidate dial"
     }
   ]
 }

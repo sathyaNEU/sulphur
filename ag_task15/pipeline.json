@@ -1,95 +1,32 @@
 {
   "task": "ag_task15",
-  "status": "READY",
-  "stage": 5,
-  "architecture": "v1",
+  "status": "DESIGN",
+  "stage": 2,
+  "architecture": "v2",
   "doctrine": "throughout",
   "domain": "product-analytics",
   "subdomain": "churn-propensity-uplift-modeling",
   "objective": "opportunity-sizing-decision",
   "drawn": "2026-12-17",
-  "ready": "2026-12-17",
-  "call": "Commit to Tier_C (Core Pulse) for FY2027 (alert dial 1.95, 78% Save-Desk coverage, $455.0k annual cost) maximizing FY2027 Net Economic Value at +$394.6k (+$126.6k ahead of runner-up Tier_E at +$268.0k).",
+  "call": "HOLD (Staged 4-Metro Pilot) for the FY2027 Hearthline Plus relaunch: active-choice membership economics (CAD 4.92M vs CAD 2.80M floor) and member-discount basket offset (19.71% vs 14.0% floor) pass while integrated FY2027 net incremental contribution lands at CAD 6.40M inside the [CAD 4.50M, CAD 8.20M) pilot corridor.",
   "chain": [
-    "missingness-measurement",
     "causal-reasoning",
     "modeling",
+    "forecasting",
     "validation",
     "synthesis"
   ],
-  "digests": {
-    "prompt_md5": "9ad0d1e063c022578550d7015c5b842f",
-    "target_zip_md5": "081810718d11a0b45439c70604659ddd",
-    "target_zip_bytes": 6063052,
-    "target_zip_files": 14,
-    "submission_md5": "caee72049997b6f351f39c880f27171b",
-    "golden_zip_md5": "ad7ef60d9cbe6fcec159a3d2271c5dc4",
-    "golden_zip_bytes": 18917,
-    "golden_zip_files": 2
-  },
-  "precut": {
-    "date": "2026-12-17",
-    "verdict": "PASS",
-    "exit_code": 0
-  },
-  "effort": {
-    "date": "2026-12-17",
-    "verdict": "PASS",
-    "depth_level": 5,
-    "quick_score": 10.0,
-    "careful_score": 10.0,
-    "thorough_score": 100.0,
-    "pair_estimate": 10.0,
-    "largest_single_hint": "1 of 5 results (25/100 pts, still misses call)"
-  },
-  "leak": {
-    "date": "2026-12-17",
-    "mechanical_verdict": "REVIEW",
-    "leak_count": 0,
-    "review_count": 3,
-    "solver_eye_verdict": "CLEAN",
-    "review_rulings": {
-      "sweep4_pdf_vocab": "harmless (ordinary institutional nouns save-desk, baseline, single, standard, workspaces, telemetry; zero methods announced)",
-      "sweep6_pdf_catalog": "harmless (Section 5 lists contractual dial/coverage/cost/SLA inputs only; zero ranking or scoring)",
-      "sweep6_xlsx_catalog": "harmless (Package_Tiers sheet lists contractual inputs only; zero ranking, comments, or hidden sheets)"
-    },
-    "report": "ag_task15/leak_check_report.md"
-  },
-  "duplicate_check": {
-    "date": "2026-12-17",
-    "heart_verdict": "WARN",
-    "heart_note": "advisory skeleton.house_shell on pick_one_of_few_options; 0 BLOCK",
-    "nearest_driver_build": "task6/task10 (lineage)",
-    "nearest_driver_similarity": 0.04,
-    "surface_verdict": "PASS",
-    "surface_promoted_pairs": 0,
-    "nearest_surface_build": "ag_task2 / task23",
-    "nearest_surface_similarity": 0.085,
-    "template_verdict": "PASS"
-  },
-  "containers": {
-    "date": "2026-12-17",
-    "verdict": "PASS",
-    "fail": 0,
-    "warn": 0
-  },
-  "judge": {
-    "date": "2026-12-17",
-    "mode": "determinism",
-    "pass": 2,
-    "verdict": "DETERMINISTIC",
-    "disposition": "APPROVE",
-    "correctness": "correct",
-    "figures_checked": 94,
-    "mismatches": 0,
-    "decision_reproduces": true,
-    "determinism": "pinned",
-    "unpinned_forks": 0,
-    "giveaways": "none",
-    "report": "ag_task15/determinism_check_report_pass2.md",
-    "prior_report": "ag_task15/determinism_check_report.md"
+  "runs": {
+    "void": [
+      {
+        "architecture": "v1",
+        "date": "2026-12-17",
+        "file": "ag_task15/runs/arch1_run1.md",
+        "outcome": "REDESIGN (frontier solver cracked all 3 Blueprint-1 steps in 28m, logged as R252-R254; re-rooted to v2)"
+      }
+    ]
   },
   "prompt_rewritten": false,
   "loops": 1,
-  "resume": "author voice rewrite (python3 .claude/skills/guide-to-prompt/voice-check.py ag_task15 --rewrite), upload target.zip, generate Response 1, run /triage-runs ag_task15"
+  "resume": "/build ag_task15 from 3"
 }
