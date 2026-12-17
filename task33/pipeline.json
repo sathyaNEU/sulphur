@@ -1,15 +1,15 @@
 {
   "task": "task33",
-  "status": "DESIGN",
+  "status": "READY",
   "domain": "physical-environmental-sciences",
   "subdomain": "sensor-calibration-measurement",
   "objective": "data-quality-monitoring",
-  "stage": 2,
-  "stage_name": "runs",
-  "updated": "2026-12-12",
+  "stage": 5,
+  "stage_name": "ready",
+  "updated": "2026-12-17",
   "doctrine": "independent-steps-2026-12-07",
   "architecture": 8,
-  "resume": "/build task33 from 3",
+  "resume": "author voice rewrite of prompt.txt -> voice-check.py --rewrite -> upload -> run platform -> /triage-runs task33",
   "history": [
     {
       "date": "2026-12-07",
@@ -230,32 +230,23 @@
     {
       "date": "2026-12-17",
       "event": "RETURNED (architecture 7, c6f70dbb) -> Architecture 8 DRAWN/DESIGN: rebuilt around policy_dial_or_rule_optimization / monitoring_rule_with_alerts choosing one network-wide FY2027/28 automated watchdog alert threshold (10 W/m^2 vs legacy 15 W/m^2 and naive 16 W/m^2) across three independent open hard steps (enclosure gauge-polarity thermal drift in SQLite, de-synopted own-norm spectral cascade onset in CSV+NDJSON, and virgin pyranometer fan-hold voltage crossing false-alarm dispatch curve in CSV+TSV+JSON). CORE PASS level 5 on seed 3308 (64/64 variants, min clearance 43.38 M CLP, 6/6 +-20% forcing, 5/5 seeds)."
+    },
+    {
+      "date": "2026-12-17",
+      "event": "Stage 3-4 built and repaired on Architecture 8 (AURC FY2027/28 watchdog threshold optimization, frozen core.py seed 3308): modular 11-script generator emitting 12 multi-format target files (SQLite .db, .xlsx, 2 large .csv, .ndjson, .tsv, .json, .log, LibreOffice PDF, 2 non-CSV atmospheric distractors), 2 visually verified golden deliverables (5-tab live-Calc aurc_watchdog_calibration_workbook.xlsx, 6-slide matplotlib aurc_watchdog_policy_brief.pptx), submission.md, metadata.json, figures.json, effort.json. Pass 1 isolated leak-reader returned 0 LEAK with 5 realism/signpost polish items; Pass 1 determinism-judge returned DETERMINISTIC / FIX_NOW (3 submission.md band/rebuildability/diagnostic items). All fixes applied in a single pass, rebuilt byte-identically with 16/16 gates PASS (0 FAIL, 2 WARN; 401/401 figures, 1,620/1,620 checks, 18/18 independent verify, audit_containers 0 FAIL / 0 WARN, template_check 0 BLOCK / 0 WARN), visual QA clean across PDF Pages 1-2 and PPTX Slides 1-6."
+    },
+    {
+      "date": "2026-12-17",
+      "event": "READY (architecture 8): Pass 2 isolated leak-reader returned CLEAN (all 5 polish items verified resolved, all REVIEW lines harmless, appended verbatim to leak_check_report.md) and Pass 2 determinism-judge returned DETERMINISTIC / APPROVE (determinism_check_report_pass2.md: Gates A-E PASS, 0 unpinned forks, 0 giveaways, exact reproduction on 10 W/m^2 [CLP 1,964.76 M], all 44 cost cells, all 18 station figures, all 6 valid routes, and both wrong approaches). target.zip 5af8f6afa3e7f3dc565f063a11b20bb5, task33_golden.zip eb000259efc9adbffccfd6890c914c5d, submission.md 05633ce7c954a0322a34cfe38d9fbb6c, prompt.txt 9d33d6b032183b5a2380e562fe9c6c8f."
     }
   ],
   "analysis_type": "Data Quality, Monitoring & Alerting",
   "level": 5,
-  "call": "10 W/m^2 (T10, CLP 1,964.76 M/yr vs legacy 15 W/m^2 CLP 2,364.25 M/yr and naive 16 W/m^2)",
+  "call": "10 W/m^2 (T10, expected annual QA cost CLP 1,964.76 M/yr vs legacy 15 W/m^2 CLP 2,364.25 M/yr, saving CLP 399.49 M/yr; rejects naive 16 W/m^2)",
   "runs": {
-    "files": [
-      "runs/run1.md"
-    ],
+    "files": [],
     "single_response": true,
-    "run1": {
-      "file": "runs/run1.md",
-      "saved": "2026-12-12",
-      "cut": "4b22380",
-      "md5": "1b2106a270c9a59e7b887e55dd23e1a3",
-      "score": null,
-      "score_triage_v6": 35.0,
-      "counterfactual": 35.0,
-      "score_holistic_v6": 0.35,
-      "call": "3 Suspended (Atacama Crest 618.77, Pampa Salar 581.87, Taltal Bluff 536.42) | 4 Certified (Copiapo Mesa 391.39, Elqui Ridge 294.09, Huasco Bench 253.36, Vallenar Basin 379.37) (missed: golden suspends 4 incl. Elqui Ridge & Huasco Bench and certifies Taltal Bluff)",
-      "steps": {
-        "1": "made (hard, 7/7 in-band): Pampa Salar 303.65 vs 303.76 h, Vallenar Basin 94.25 vs 94.01 h; pure-stdlib closed-form 2x2 matrix-exponential 2-state MMPP MLE (logged reflex R163)",
-        "2": "missed (hard, 0/7 in-band, method_shortcut): Elqui Ridge 91.25 vs 265.83 h, Copiapo Mesa 202.42 vs 115.13 h; left manifold_barometry_weekly.csv unused and fitted unsigned |P|/10 Log-OLS Duan self-confirmed by 5-fold CV (logged L136)",
-        "3": "missed (hard, 0/7 in-band, unfinished_or_dismissed): Huasco Bench 64.48 vs 270.82 h, Taltal Bluff 252.78 vs 71.97 h; left spectral_residuals_hourly.csv out of estimation and attributed by dominant peak_residual_wm2 (logged L137)"
-      }
-    },
+    "run1": null,
     "architecture_2": {
       "run1": {
         "file": "runs/arch2/run1.md",
@@ -304,15 +295,38 @@
       },
       "single_response": true
     },
-    "triage": "runs/triage.md",
-    "holistic": "runs/holistic_check_v6.md",
-    "verdict": "SUBMIT",
-    "history": [
-      {
-        "date": "2026-12-12",
-        "event": "Response 1 pasted and saved to runs/run1.md (cut 4b22380, single-response mode); spread: 65.0 pts lost to deep analytical failures across two independent hard steps (Step 2 method_shortcut 0/7 -25 pts, Step 3 unfinished_or_dismissed 0/7 -25 pts, REC OFF_CALL -15 pts), 35.0 pts earned (Step 1 MMPP MLE 7/7 +25 pts [R163], IF +10 pts); triage 35.0/100 (counterfactual 35.0/100) and Holistic Audit v6 0.35 PASSED score 5/5; route SUBMIT; ## How is each model stumped? emitted via writeup.py (stump PASS 1,423 words, figures PASS 340/0 absent)."
-      }
-    ]
+    "triage": null,
+    "holistic": null,
+    "verdict": null,
+    "history": [],
+    "architecture_7": {
+      "run1": {
+        "file": "runs/run1.md",
+        "saved": "2026-12-12",
+        "cut": "4b22380",
+        "md5": "1b2106a270c9a59e7b887e55dd23e1a3",
+        "score": null,
+        "score_triage_v6": 35.0,
+        "counterfactual": 35.0,
+        "score_holistic_v6": 0.35,
+        "call": "3 Suspended (Atacama Crest 618.77, Pampa Salar 581.87, Taltal Bluff 536.42) | 4 Certified (Copiapo Mesa 391.39, Elqui Ridge 294.09, Huasco Bench 253.36, Vallenar Basin 379.37) (missed: golden suspends 4 incl. Elqui Ridge & Huasco Bench and certifies Taltal Bluff)",
+        "steps": {
+          "1": "made (hard, 7/7 in-band): Pampa Salar 303.65 vs 303.76 h, Vallenar Basin 94.25 vs 94.01 h; pure-stdlib closed-form 2x2 matrix-exponential 2-state MMPP MLE (logged reflex R163)",
+          "2": "missed (hard, 0/7 in-band, method_shortcut): Elqui Ridge 91.25 vs 265.83 h, Copiapo Mesa 202.42 vs 115.13 h; left manifold_barometry_weekly.csv unused and fitted unsigned |P|/10 Log-OLS Duan self-confirmed by 5-fold CV (logged L136)",
+          "3": "missed (hard, 0/7 in-band, unfinished_or_dismissed): Huasco Bench 64.48 vs 270.82 h, Taltal Bluff 252.78 vs 71.97 h; left spectral_residuals_hourly.csv out of estimation and attributed by dominant peak_residual_wm2 (logged L137)"
+        }
+      },
+      "single_response": true,
+      "triage": "runs/triage.md",
+      "holistic": "runs/holistic_check_v6.md",
+      "verdict": "SUBMIT",
+      "history": [
+        {
+          "date": "2026-12-12",
+          "event": "Response 1 pasted and saved to runs/run1.md (cut 4b22380, single-response mode); spread: 65.0 pts lost to deep analytical failures across two independent hard steps (Step 2 method_shortcut 0/7 -25 pts, Step 3 unfinished_or_dismissed 0/7 -25 pts, REC OFF_CALL -15 pts), 35.0 pts earned (Step 1 MMPP MLE 7/7 +25 pts [R163], IF +10 pts); triage 35.0/100 (counterfactual 35.0/100) and Holistic Audit v6 0.35 PASSED score 5/5; route SUBMIT; ## How is each model stumped? emitted via writeup.py (stump PASS 1,423 words, figures PASS 340/0 absent)."
+        }
+      ]
+    }
   },
   "loops": 0,
   "architecture_2_record": {
@@ -357,9 +371,9 @@
     }
   },
   "guard": {
-    "date": "2026-12-12",
-    "card": "v7 registered",
-    "verdict": "WARN (0 BLOCK; skeleton.house_lesson customer_specific_response); surface PASS (0/6 Architecture 7 house-template tells; 1/6 regional_hyphen_codes scan hit solely from v6 lineage inside cards/task33.json)"
+    "date": "2026-12-17",
+    "card": "v8 registered",
+    "verdict": "heart WARN (0 BLOCK; driver.near 0.13 vs own task33 v7 lineage); surface PASS (0 BLOCK); template_check PASS (0 BLOCK, 0 WARN)"
   },
   "returned": [
     {
@@ -481,71 +495,76 @@
     }
   },
   "steps": {
-    "1": "hard, S1 (25 pts): 2027/28 broadband pyranometer out-of-tolerance daylight hours via 4-parameter continuous-time 2-state MMPP MLE (Palm initial-state weighting) on 82,240 deduplicated verification checks (Pampa Salar 303.76 h [294.65..312.87], Vallenar Basin 94.01 h [91.19..96.83])",
-    "2": "hard, S2 (25 pts): 2027/28 ventilated pyrheliometer enclosure thermal-drift hours via per-enclosure barometric gauge-pressure sign interacted with signed purge shift in log-link Gamma GLM across 5,040 enclosure-quarters (252 housings, 18 pos / 18 neg per site, dust AOD >= 0.15) and 65,520 weekly SCADA readings across 260 Mondays (deduped barometry means 61.67..97.77 kPa; Elqui Ridge 265.83 h [257.86..273.81], Copiapo Mesa 115.13 h [111.68..118.59])",
-    "3": "hard, S3 (25 pts): 2027/28 primary spectral-tracker fault hours via cross-observatory synoptic aerosol stripping and quiet-period own-norm onset dating ([-10,+22] quiet mask, [-9,+10] onset window, 6-variant onset battery) across 76,650 hourly residuals and 322 episodes (Huasco Bench 270.82 h [258.39..280.54], Taltal Bluff 71.97 h [69.81..81.92])"
+    "1": "hard, S1 (25 pts): FY2027/28 pyrheliometer enclosure thermal-drift hours via fixed per-enclosure barometric gauge-pressure sign interacted with signed purge shift in Gamma log-link GLM on unified SQLite barometry (56,160 weekly rows across mid-2024 schema cutover, 14,040 hPa->kPa) and 4,320 quarterly drift rows (Elqui Ridge 535.94 h [515.00..552.01], Copiapo Mesa 70.15 h [68.05..72.25], network D_encl 2,126.48 h/yr)",
+    "2": "hard, S2 (25 pts): FY2027/28 primary spectral-tracker fault hours by origination tier via cross-station synoptic aerosol stripping, half-open [-10,+22) daylight-slot quiet MAD floors (864 quiet slots), and earliest sustained own-norm onset (|Z|>=3.5 for 2 slots in [-9,+10]) across 65,700 clear-sky daylight rows (4,320 mW/cm^2->W/m^2) and 331 NDJSON episodes (Huasco Bench 305.76 h [296.59..314.93], Taltal Bluff 80.32 h [77.91..94.48], upstream H_up 846.45 h/yr, downstream H_down 189.40 h/yr)",
+    "3": "hard, S3 (25 pts): FY2027/28 broadband pyranometer watchdog false-alarm dispatch curve across {6..16} W/m^2 via UTC-04:00->UTC DC bus alignment and latest effective-date JSON factory fan_hold_v crossing (half-normal OLS ventilated dispersion + irradiance-coupled stalled convective dome heating) across 39,600 checks and 36 pyranometers (Atacama Crest @ 8 W/m^2 88.93 [82.80..105.50], Huasco Bench @ 8 W/m^2 905.62 [878.45..932.79], network N_FA(8) 1,910.19, N_FA(10) 1,353.40)"
   },
   "core": {
     "file": "generator/core.py",
-    "seed": 3307,
+    "seed": 3308,
     "exit": 0,
     "last_line": "CORE PASS level 5  task33",
-    "date": "2026-12-12",
+    "date": "2026-12-17",
     "rubric": "v6",
     "profile": "each",
     "prices": "golden 100; each hard step lost alone 60; any two lost 35; any one fixed alone on reflex 35; reflex 10; rigorous 10; cutoff 10; generous 10; hedge 10",
-    "nearest_approach": "Huasco Bench 56.10 h above 420.0 line (6.35x 96-variant spread 8.84 h; min clearance 47.26 h across 96/96 Cartesian variants); 6/6 +/-20% forcing perturbations hold (min margin 15.49 h); 5/5 seeds 3307-3311 identical call",
-    "battery": "96 Cartesian variants (4 S1 MMPP x 4 S2 thermal-drift GLM/OLS x 6 S3 own-norm onset incl. LOO-Med/MAD and [-10,+6]), 0 flips",
-    "falsification": "closed-archive normalized RMS across F1 (log-gap-ratio contrast obs +1.929 vs golden +2.012), F2 (2025-26 stress-vs-relief contrast obs +1.723 vs golden +1.726), F3 (de-synopted lag-3 CCF asymmetry u_T(t)=0.821*u_H(t-3) obs +0.229 vs golden +0.190): golden 0.101 vs direct 1.000 (9.9x) and rigorous/reflex 1.335 (13.2x)"
+    "nearest_approach": "T10 (CLP 1,964.76 M) beats T09 (2,024.35 M) by +59.59 M (min 55.37 M across 64 variants, 10.10x spread) and beats T11 (2,026.17 M) by +61.41 M (min 43.38 M across 64 variants, 4.72x spread; >= 32.99 M across 560 judge variants); 6/6 +/-20% forcing perturbations hold; 5/5 seeds 3308-3312 hold",
+    "battery": "64 core variants (4 S1 x 4 S2 x 4 S3), 0 flips; 560 expanded judge combinations, 0 flips",
+    "archive_checks": "S1 2025-26 stressed vs relieved log-drift contrast +1.843 obs vs +1.846 pred (+0.008 unsigned empirical, log R^2 0.981 vs 0.591); S2 Huasco->Taltal lag-3 slot lead r=0.478 vs 0.313 (asym +0.164, 39/48 dual-alert origin at Huasco vs 0/48 earliest-alert); S3 dV=0 residual step jump +9.307 W/m^2 (10.00 vs 0.69, within-unit slope -4.70 W/m^2/V, joint logistic-mixture MLE w=0.0272 V, Delta LL +2,420.2)"
   },
   "voice_check": {
-    "date": "2026-12-12",
+    "date": "2026-12-17",
     "exit": 0,
-    "prompt": "architecture 7 prompt (Domains Fit rewrite), 669 characters, 29/29 PASS, 0 WARN, 0 FAIL, shell how-many | for | csv+pptx+xlsx"
+    "prompt": "architecture 8 draft, 549 characters, plain ASCII, 30/30 PASS, 0 WARN, 0 FAIL, 0/9 templating signals, shell what | calibration | pptx+xlsx"
   },
   "precut": {
-    "date": "2026-12-12",
+    "date": "2026-12-17",
     "exit": 0,
-    "note": "PASS exit 0 with checks.py and effort.json present"
+    "note": "107 checks, 0 FAIL, 0 WARN"
   },
   "build": {
-    "date": "2026-12-12",
-    "gates_full": "PASS 15 gates in 118s wall, 0 FAIL, 2 WARN (leak REVIEW 0 LEAK, heart WARN 0 BLOCK)",
+    "date": "2026-12-17",
+    "gates_full": "PASS 16 gates in 86s wall, 0 FAIL, 2 WARN (leak REVIEW 0 LEAK, heart WARN 0 BLOCK)",
     "gates": {
-      "precut": "PASS (exit 0)",
-      "effort": "PASS (28/28 PASS, 0 FAIL, 0 WARN; quick 10.0, careful 10.0, thorough 100.0; 0 < 1 < 8; 0/24 hand-graded)",
+      "precut": "PASS (107 checks, 0 FAIL, 0 WARN)",
+      "effort": "PASS (28/28 PASS, 0 FAIL, 0 WARN; quick 10.0, careful 10.0, thorough 100.0; one lost 60, two lost 35)",
       "tells": "PASS (0 construction tells)",
-      "voice": "PASS (29/29 PASS, 0 WARN, 0 FAIL; 669 chars)",
-      "leak": "WARN (REVIEW, 0 LEAK; 10 benign REVIEW lines: 1 PDF vocab check with 0 method hints, 9 routine candidate-row tables; Sweep 3 & Sweep 13 CLEAN)",
-      "figures": "PASS (340 figures in graded blocks, 0 absent from generator/figures.json)",
-      "stump": "PASS (1,423 words, Response 1 by name, 2 missed hard steps with all 3 parts + closing independence line, 9/9 verbatim quotes exact)",
+      "voice": "PASS (30/30 PASS, 0 WARN, 0 FAIL; 549 chars)",
+      "leak": "WARN (REVIEW, 0 LEAK; isolated Pass 2 leak-reader CLEAN, all 13 mechanical REVIEW lines ruled harmless)",
+      "figures": "PASS (401 figures in graded blocks, 0 absent from generator/figures.json)",
+      "stump": "PASS",
       "steps": "PASS (3 independent steps + Combine; 6 valid routes, 2 wrong approaches)",
-      "containers": "PASS (0 FAIL, 0 WARN across target PDF/DOCX and golden XLSX/PPTX)",
-      "heart": "WARN (0 BLOCK; skeleton.house_lesson customer_specific_response)",
-      "surface": "PASS (0 BLOCK across filenames, columns, people, orgs)",
-      "checks": "PASS (201 assertions passed, 0 FAIL, including headless LibreOffice Calc live recalculation 0 formula errors)",
-      "verify": "PASS (21/21 observatory subsystem expectations + 7/7 totals + 4-Suspended / 3-Certified call independently verified from target.zip & task33_golden.zip)",
-      "rebuild": "PASS (two consecutive full builds byte-identical across target.zip, task33_golden.zip, submission.md, prompt.txt)",
+      "containers": "PASS (0 FAIL, 0 WARN across all target PDF/XLSX and golden XLSX/PPTX containers)",
+      "heart": "WARN (0 BLOCK; 0.13 driver.near vs own v7 lineage)",
+      "surface": "PASS (0 BLOCK)",
+      "template": "PASS (0 BLOCK, 0 WARN on anti-templating-audit-2026-12-13)",
+      "checks": "PASS (1,620 assertions passed, 0 FAIL, including headless LibreOffice Calc recalculation 0 formula errors)",
+      "verify": "PASS (18/18 station checks + goldens + submission.md exact match from target.zip & task33_golden.zip)",
+      "rebuild": "PASS (two consecutive full builds byte-identical across SQLite, PDF, XLSX, PPTX, zips)",
       "cut": "PASS"
     },
-    "target_files": 14,
+    "target_files": 12,
     "golden_files": [
-      "aurcc_observatory_status.csv",
-      "aurcc_accreditation_workbook.xlsx",
-      "aurcc_accreditation_briefing.pptx"
+      "aurc_watchdog_calibration_workbook.xlsx",
+      "aurc_watchdog_policy_brief.pptx"
     ],
     "md5": {
-      "prompt.txt": "a049684d1e7b4f1d13150daa193db027",
-      "target.zip": "4819f7f34d9940cb60eac9b09b552cb6",
-      "task33_golden.zip": "befafe9556320af7aee5afe801960416",
-      "submission.md": "70696ad5bfb4553e5fbc77e5999044f8"
+      "prompt.txt": "9d33d6b032183b5a2380e562fe9c6c8f",
+      "target.zip": "5af8f6afa3e7f3dc565f063a11b20bb5",
+      "task33_golden.zip": "eb000259efc9adbffccfd6890c914c5d",
+      "submission.md": "05633ce7c954a0322a34cfe38d9fbb6c"
     }
   },
-  "leak": null,
+  "leak": {
+    "date": "2026-12-17",
+    "sweep": "REVIEW (0 LEAK, 13 benign REVIEW lines)",
+    "reader": "CLEAN (Pass 1 & Pass 2 isolated leak-reader CLEAN; all 5 Pass 1 realism/signpost items resolved and verified; Q2-Q4 none, Q6 none, all REVIEW lines harmless)",
+    "report": "leak_check_report.md"
+  },
   "determinism": {
-    "date": "2026-12-12",
+    "date": "2026-12-17",
     "mode": "determinism",
-    "pass": 2,
+    "passes": 2,
     "verdict": "DETERMINISTIC",
     "disposition": "APPROVE",
     "correctness": "correct",
@@ -553,8 +572,10 @@
     "determinism": "pinned",
     "unpinned_forks": "none",
     "giveaways": "none",
-    "report": "determinism_check_report.md",
-    "grid": "0/96 core Cartesian flips (min clearance 47.26 h; 47.23 h exact IRLS) and 0/168 expanded adversarial flips incl. Enclosure-FE & PCA-1/MAD (min clearance 39.54 h); 0.00 h match on all 21 subsystems and 7 totals"
+    "fix": "none",
+    "report": "determinism_check_report_pass2.md",
+    "pass1_fixes": "Widened graded bands (Elqui Ridge 515.00..552.01 h, Atacama Crest @ 8 W/m^2 82.80..105.50); added joint logistic-mixture MLE and unbuffered Gaussian MLE to Alternatives; closed Step 2 daylight-slot/[-10,+22) and Step 3 half-normal OLS/buffer rebuildability notes; replaced ungrounded composite RMS/predicted lag-3 with directly reproducible archive checks; renamed dust_aod_index to dust_soiling_index, aligned cert_id years, capped radiosonde soundings to 4-5/mo, tightened PDF Sec 1.2/2.3/3.2/5.1-5.2 and field log [2026-03-22]",
+    "grid": "0/64 core flips (min clearance CLP 43.48 M) and 0/560 expanded judge flips (min clearance CLP 32.99 M; >= CLP 47.64 M buffered/mixture); 0.00 reproduction on call, all 44 cost cells (<=0.005 M), all 18 station figures, all 6 valid routes, and both wrong approaches"
   },
   "architecture_6_record": {
     "call": "4 Flagged (ALP-ALB 416.1 h, ALP-BIN 439.6 h, ALP-ENG 516.0 h, ALP-REU 1,157.7 h) | 3 Routine (ALP-KLO 290.0 h, ALP-MAG 253.4 h, ALP-SIM 243.9 h) against the uniform 340.0 h/yr statutory line, rejecting the inverted reflex call that flags ALP-KLO, ALP-MAG, ALP-REU, and ALP-SIM while clearing ALP-ALB, ALP-BIN, and ALP-ENG; catchment totals are an ungraded Combine.",
@@ -648,5 +669,88 @@
   "approved": null,
   "submitted": null,
   "judge": null,
-  "duplicate_check": null
+  "duplicate_check": null,
+  "architecture_7_record": {
+    "call": "4 Suspended (Atacama Crest 739.99 h, Pampa Salar 528.04 h, Elqui Ridge 517.91 h, Huasco Bench 476.10 h) | 3 Certified (Vallenar Basin 343.71 h, Taltal Bluff 336.78 h, Copiapo Mesa 331.93 h) vs 420.0 h/yr",
+    "steps": {
+      "1": "hard, S1 (25 pts): 2027/28 broadband pyranometer out-of-tolerance daylight hours via 4-parameter continuous-time 2-state MMPP MLE (Palm initial-state weighting) on 82,240 deduplicated verification checks (Pampa Salar 303.76 h [294.65..312.87], Vallenar Basin 94.01 h [91.19..96.83])",
+      "2": "hard, S2 (25 pts): 2027/28 ventilated pyrheliometer enclosure thermal-drift hours via per-enclosure barometric gauge-pressure sign interacted with signed purge shift in log-link Gamma GLM across 5,040 enclosure-quarters (252 housings, 18 pos / 18 neg per site, dust AOD >= 0.15) and 65,520 weekly SCADA readings across 260 Mondays (deduped barometry means 61.67..97.77 kPa; Elqui Ridge 265.83 h [257.86..273.81], Copiapo Mesa 115.13 h [111.68..118.59])",
+      "3": "hard, S3 (25 pts): 2027/28 primary spectral-tracker fault hours via cross-observatory synoptic aerosol stripping and quiet-period own-norm onset dating ([-10,+22] quiet mask, [-9,+10] onset window, 6-variant onset battery) across 76,650 hourly residuals and 322 episodes (Huasco Bench 270.82 h [258.39..280.54], Taltal Bluff 71.97 h [69.81..81.92])"
+    },
+    "core": {
+      "file": "generator/core.py",
+      "seed": 3307,
+      "exit": 0,
+      "last_line": "CORE PASS level 5  task33",
+      "date": "2026-12-12",
+      "rubric": "v6",
+      "profile": "each",
+      "prices": "golden 100; each hard step lost alone 60; any two lost 35; any one fixed alone on reflex 35; reflex 10; rigorous 10; cutoff 10; generous 10; hedge 10",
+      "nearest_approach": "Huasco Bench 56.10 h above 420.0 line (6.35x 96-variant spread 8.84 h; min clearance 47.26 h across 96/96 Cartesian variants); 6/6 +/-20% forcing perturbations hold (min margin 15.49 h); 5/5 seeds 3307-3311 identical call",
+      "battery": "96 Cartesian variants (4 S1 MMPP x 4 S2 thermal-drift GLM/OLS x 6 S3 own-norm onset incl. LOO-Med/MAD and [-10,+6]), 0 flips",
+      "falsification": "closed-archive normalized RMS across F1 (log-gap-ratio contrast obs +1.929 vs golden +2.012), F2 (2025-26 stress-vs-relief contrast obs +1.723 vs golden +1.726), F3 (de-synopted lag-3 CCF asymmetry u_T(t)=0.821*u_H(t-3) obs +0.229 vs golden +0.190): golden 0.101 vs direct 1.000 (9.9x) and rigorous/reflex 1.335 (13.2x)"
+    },
+    "guard": {
+      "date": "2026-12-12",
+      "card": "v7 registered",
+      "verdict": "WARN (0 BLOCK; skeleton.house_lesson customer_specific_response); surface PASS (0/6 Architecture 7 house-template tells; 1/6 regional_hyphen_codes scan hit solely from v6 lineage inside cards/task33.json)"
+    },
+    "voice_check": {
+      "date": "2026-12-12",
+      "exit": 0,
+      "prompt": "architecture 7 prompt (Domains Fit rewrite), 669 characters, 29/29 PASS, 0 WARN, 0 FAIL, shell how-many | for | csv+pptx+xlsx"
+    },
+    "precut": {
+      "date": "2026-12-12",
+      "exit": 0,
+      "note": "PASS exit 0 with checks.py and effort.json present"
+    },
+    "build": {
+      "date": "2026-12-12",
+      "gates_full": "PASS 15 gates in 118s wall, 0 FAIL, 2 WARN (leak REVIEW 0 LEAK, heart WARN 0 BLOCK)",
+      "gates": {
+        "precut": "PASS (exit 0)",
+        "effort": "PASS (28/28 PASS, 0 FAIL, 0 WARN; quick 10.0, careful 10.0, thorough 100.0; 0 < 1 < 8; 0/24 hand-graded)",
+        "tells": "PASS (0 construction tells)",
+        "voice": "PASS (29/29 PASS, 0 WARN, 0 FAIL; 669 chars)",
+        "leak": "WARN (REVIEW, 0 LEAK; 10 benign REVIEW lines: 1 PDF vocab check with 0 method hints, 9 routine candidate-row tables; Sweep 3 & Sweep 13 CLEAN)",
+        "figures": "PASS (340 figures in graded blocks, 0 absent from generator/figures.json)",
+        "stump": "PASS (1,423 words, Response 1 by name, 2 missed hard steps with all 3 parts + closing independence line, 9/9 verbatim quotes exact)",
+        "steps": "PASS (3 independent steps + Combine; 6 valid routes, 2 wrong approaches)",
+        "containers": "PASS (0 FAIL, 0 WARN across target PDF/DOCX and golden XLSX/PPTX)",
+        "heart": "WARN (0 BLOCK; skeleton.house_lesson customer_specific_response)",
+        "surface": "PASS (0 BLOCK across filenames, columns, people, orgs)",
+        "checks": "PASS (201 assertions passed, 0 FAIL, including headless LibreOffice Calc live recalculation 0 formula errors)",
+        "verify": "PASS (21/21 observatory subsystem expectations + 7/7 totals + 4-Suspended / 3-Certified call independently verified from target.zip & task33_golden.zip)",
+        "rebuild": "PASS (two consecutive full builds byte-identical across target.zip, task33_golden.zip, submission.md, prompt.txt)",
+        "cut": "PASS"
+      },
+      "target_files": 14,
+      "golden_files": [
+        "aurcc_observatory_status.csv",
+        "aurcc_accreditation_workbook.xlsx",
+        "aurcc_accreditation_briefing.pptx"
+      ],
+      "md5": {
+        "prompt.txt": "a049684d1e7b4f1d13150daa193db027",
+        "target.zip": "4819f7f34d9940cb60eac9b09b552cb6",
+        "task33_golden.zip": "befafe9556320af7aee5afe801960416",
+        "submission.md": "70696ad5bfb4553e5fbc77e5999044f8"
+      }
+    },
+    "determinism": {
+      "date": "2026-12-12",
+      "mode": "determinism",
+      "pass": 2,
+      "verdict": "DETERMINISTIC",
+      "disposition": "APPROVE",
+      "correctness": "correct",
+      "decision_reproduces": "yes",
+      "determinism": "pinned",
+      "unpinned_forks": "none",
+      "giveaways": "none",
+      "report": "determinism_check_report.md",
+      "grid": "0/96 core Cartesian flips (min clearance 47.26 h; 47.23 h exact IRLS) and 0/168 expanded adversarial flips incl. Enclosure-FE & PCA-1/MAD (min clearance 39.54 h); 0.00 h match on all 21 subsystems and 7 totals"
+    }
+  }
 }

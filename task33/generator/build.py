@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""task33/generator/build.py: Deterministic end-to-end Stage 3 build orchestrator for task33 Architecture 7.
+"""task33/generator/build.py: Deterministic end-to-end Stage 3 build orchestrator for task33 Architecture 8.
 
 Usage:
-  python3 task33/generator/build.py --out <dir>   # Build input pack only (used by gates.py byte-identical rebuild check)
-  python3 task33/generator/build.py               # Full pipeline: target/ -> target.zip -> results.py -> metadata.py
-                                                  # -> deliver.py -> task33_golden.zip -> writeup.py -> checks.py -> verify.py
+  python3 task33/generator/build.py --out <dir>   # Pack-only build for gates.py byte-identical rebuild check
+  python3 task33/generator/build.py               # Full pipeline: target/ -> results -> metadata -> golden/ -> zips -> writeup -> checks -> verify
 """
 import argparse
 import os
@@ -35,7 +34,7 @@ def build_target_pack(out_dir=None):
     if os.path.isdir(out_dir):
         shutil.rmtree(out_dir)
     os.makedirs(out_dir, exist_ok=True)
-    meta, _ = pack.build_csv_pack(out_dir=out_dir)
+    meta, _ = pack.build_data_pack(out_dir=out_dir)
     docs.build_docs(out_dir=out_dir)
     postprocess.own_mtimes(out_dir, WD.TARGET_MTIMES)
     files = sorted(os.listdir(out_dir))
@@ -51,7 +50,6 @@ def build_full():
     deliver.main()
     writeup.main()
 
-    # Remove any legacy golden.zip from earlier architectures so only task33_golden.zip exists
     legacy_gzip = os.path.join(TASK_DIR, "golden.zip")
     if os.path.exists(legacy_gzip) and legacy_gzip != WD.GOLDEN_ZIP:
         os.remove(legacy_gzip)
@@ -61,9 +59,8 @@ def build_full():
     print(f"Cut {WD.TARGET_ZIP} ({os.path.getsize(WD.TARGET_ZIP):,} bytes)")
     print(f"Cut {WD.GOLDEN_ZIP} ({os.path.getsize(WD.GOLDEN_ZIP):,} bytes)")
     print(
-        f"Call: {figs['n_suspended']} Suspended ({figs['call_suspended']}), "
-        f"{figs['n_certified']} Certified ({figs['call_certified']}); "
-        f"0/{figs['cartesian_variant_count']} flips, min M/S {figs['min_margin_to_spread_ratio']}x"
+        f"Call: {figs['recommended_threshold_label']} (CLP {figs['cost_optimal_m']:,.2f} M vs legacy 15 W/m^2 "
+        f"CLP {figs['cost_legacy_15_m']:,.2f} M; saves CLP {figs['cost_saving_vs_legacy_m']:,.2f} M/yr)"
     )
     checks.main()
     verify.main()

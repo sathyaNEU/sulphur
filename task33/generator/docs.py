@@ -1,328 +1,240 @@
 #!/usr/bin/env python3
-"""task33/generator/docs.py: Generate the two governing Office/PDF documents under task33/target/:
-  1) AURCC_Accreditation_Terms_FY26_27.pdf   (LibreOffice Writer PDF via officepdf.build, 2-3 pages)
-  2) AURCC_Audit_Transmittal_Nov2026.docx    (operational transmittal memo via python-docx + postprocess)
+"""task33/generator/docs.py: Build AURC_Watchdog_Governance_FY26_27.pdf via LibreOffice Writer (officepdf.py).
 
-Strict WHAT-only pinning (R153/R154 guard): zero estimation formulas, zero MMPP/barometry/synoptic/onset
-hints, zero core.py vocabulary, zero 2027/28 figures, zero em/en dashes.
+Pins WHAT to estimate, the discrete threshold grid, cost objective, CLP rates, 5-year historical
+baseline conformance, active roster climatology, single-origin spectral attribution, latest
+effective-date certificate precedence, distractor scope, and archive consistency.
+Contains ZERO estimation formulas, ZERO column names verbatim, and ZERO method hints.
 """
 import os
 import sys
-from docx import Document
-from docx.shared import Inches, Pt, RGBColor
 from reportlab.lib import colors
 from reportlab.lib.styles import ParagraphStyle
-from reportlab.platypus import KeepTogether, Paragraph, Spacer, Table, TableStyle
+from reportlab.lib.units import mm
+from reportlab.platypus import KeepTogether, Paragraph, Spacer, Table
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
+import core  # noqa: E402
 import world as WD  # noqa: E402
 
 if WD.WRITERS_DIR not in sys.path:
     sys.path.insert(0, WD.WRITERS_DIR)
 import officepdf  # noqa: E402
-import postprocess  # noqa: E402
+
+
+NAVY = colors.HexColor("#1B365D")
+SLATE = colors.HexColor("#334155")
+MUTED = colors.HexColor("#475569")
+DARK = colors.HexColor("#0F172A")
 
 
 def _styles():
-    navy = colors.HexColor("#1B365D")
-    slate = colors.HexColor("#334155")
-    body_c = colors.HexColor("#1E293B")
     return {
-        "kicker": ParagraphStyle(
-            "Kicker", fontName="Helvetica", fontSize=8.5, leading=11,
-            textColor=slate, spaceAfter=2,
-        ),
-        "title": ParagraphStyle(
-            "Title", fontName="Helvetica", fontSize=15.5, leading=19,
-            textColor=navy, spaceAfter=4,
-        ),
-        "subtitle": ParagraphStyle(
-            "Sub", fontName="Helvetica", fontSize=9.5, leading=13,
-            textColor=slate, spaceAfter=10,
-        ),
-        "h1": ParagraphStyle(
-            "H1", fontName="Helvetica", fontSize=11.0, leading=14,
-            textColor=navy, spaceBefore=9, spaceAfter=4,
-        ),
-        "body": ParagraphStyle(
-            "Body", fontName="Helvetica", fontSize=9.4, leading=13.2,
-            textColor=body_c, spaceAfter=5,
-        ),
-        "cell": ParagraphStyle(
-            "Cell", fontName="Helvetica", fontSize=8.4, leading=10.8,
-            textColor=body_c,
-        ),
-        "cell_h": ParagraphStyle(
-            "CellH", fontName="Helvetica-Bold", fontSize=8.4, leading=10.8,
-            textColor=navy,
-        ),
+        "kicker": ParagraphStyle("kicker", fontName="Helvetica-Bold", fontSize=8.0, textColor=MUTED, spaceAfter=2),
+        "title": ParagraphStyle("title", fontName="Helvetica-Bold", fontSize=14.5, textColor=NAVY, spaceAfter=4),
+        "subtitle": ParagraphStyle("subtitle", fontName="Helvetica", fontSize=9.5, textColor=SLATE, spaceAfter=8),
+        "h1": ParagraphStyle("h1", fontName="Helvetica-Bold", fontSize=10.5, textColor=NAVY, spaceBefore=9, spaceAfter=3),
+        "body": ParagraphStyle("body", fontName="Helvetica", fontSize=9.0, leading=12.2, textColor=DARK, spaceAfter=4.5),
+        "th": ParagraphStyle("th", fontName="Helvetica-Bold", fontSize=8.0, textColor=NAVY),
+        "td": ParagraphStyle("td", fontName="Helvetica", fontSize=8.0, textColor=DARK),
     }
 
 
-def _build_terms_pdf(out_dir):
+def _p(text, style):
+    return Paragraph(text, style)
+
+
+def build_docs(out_dir=None):
+    out_dir = os.path.abspath(out_dir) if out_dir else WD.TARGET_DIR
+    os.makedirs(out_dir, exist_ok=True)
+    pdf_path = os.path.join(out_dir, WD.TARGET_FILES["governance_pdf"])
     st = _styles()
+
     story = [
-        Paragraph(
-            f"<b>{WD.ORG.upper()} ({WD.ORG_SHORT})</b>",
-            st["kicker"],
-        ),
-        Paragraph(
-            "<b>Biennial ISO/IEC 17025 Class-A Solar Radiometry Accreditation Terms (2027/28 Cycle)</b>",
-            st["title"],
-        ),
-        Paragraph(
-            f"Document Ref: AURCC-ACC-2627 | Issued: 16 October 2026 | Effective: 2027/28 Observing Season | "
-            f"Prepared by: {WD.PEOPLE['director']} and {WD.PEOPLE['physicist']}",
+        _p("ANDEAN UNIVERSITY RADIOMETRY CONSORTIUM (AURC) | CALIBRATION OPERATIONS DESK", st["kicker"]),
+        _p("FY2027/28 Automated Radiometry Watchdog Calibration Governance", st["title"]),
+        _p(
+            f"Document Ref: AURC-CAL-2027-04 | Issued: 2027-01-08 | Authors: {WD.PERSONAS['director']} "
+            f"(Calibration Operations Lead) and {WD.PERSONAS['ops_planner']} (Operations Planning)",
             st["subtitle"],
         ),
-        Paragraph("<b>Section 1. Network Perimeter and Scope</b>", st["h1"]),
-        Paragraph(
-            "1.1 This document governs the biennial ISO/IEC 17025 and ISO-9060 Class-A accreditation audit "
-            "for the seven high-altitude solar radiometry observatories operated by the Andean University "
-            "Radiometry &amp; Calibration Consortium across Antofagasta, Atacama, and Coquimbo in northern Chile: "
-            "Atacama Crest, Copiapo Mesa, Elqui Ridge, Huasco Bench, Pampa Salar, Taltal Bluff, and Vallenar Basin.",
+        Spacer(1, 2 * mm),
+        _p("1. Scope and Network Coverage", st["h1"]),
+        _p(
+            "<b>1.1 Operating Mandate.</b> The Andean University Radiometry Consortium operates six northern Chilean "
+            "high-altitude solar radiometry observatories: Atacama Crest, Copiapo Mesa, Elqui Ridge, Huasco Bench, "
+            "Pampa Salar, and Taltal Bluff. Ahead of the FY2027/28 observing season, Calibration Operations sets a "
+            "single network-wide automated quality-control watchdog residual alert threshold governing automated "
+            "field verification dispatches and unflagged sensor degradation screening across all six stations.",
             st["body"],
         ),
-        Paragraph(
-            "1.2 Accreditation scope covers solely the three optical solar radiometry measurement subsystems "
-            "defined in Sections 3 through 5: broadband pyranometers, ventilated pyrheliometer enclosures, "
-            "and primary spectral irradiance trackers. Co-located non-optical geophysical monitoring series "
-            "(geomagnetic fluxgate magnetometer logs and bedrock seismic microtremor surveys) fall outside "
-            "optical radiometry accreditation and do not enter any observatory measurement-hour total.",
+        _p(
+            "<b>1.2 In-Scope Radiometric Channels and Excluded Archives.</b> Annual watchdog cost accounting covers "
+            "three radiometric instrument channels: ventilated pyrheliometer enclosure thermal drift, primary "
+            "spectral-tracker fault exposure, and broadband pyranometer watchdog false-alarm dispatches. Routine "
+            "upper-air atmospheric sounding and hemispherical sky-camera climatology records are maintained separately "
+            "for regional atmospheric reporting and are outside automated watchdog cost accounting.",
             st["body"],
         ),
-        Paragraph("<b>Section 2. Certification Rule and Archive Conformance</b>", st["h1"]),
-        Paragraph(
-            "2.1 For every observatory, total expected 2027/28 annual out-of-tolerance measurement burden is "
-            "defined as the simple unweighted sum of the three disjoint subsystem expectations: "
-            "E_total = E_pyranometer + E_enclosure + E_spectral (measured in hours per year). "
-            "An observatory with E_total greater than or equal to 420.0 hours per year requires mandatory "
-            "Class-A certification suspension (status SUSPEND) for the 2027/28 observing season. "
-            "An observatory strictly below 420.0 hours per year retains active Class-A certification "
-            "(status CERTIFY). If every observatory sits below 420.0 hours per year, zero observatories are suspended.",
+        _p("2. Candidate Threshold Grid, Cost Objective, and Historical Basis", st["h1"]),
+        _p(
+            "<b>2.1 Discrete Threshold Grid and Tie-Breaking.</b> Automated watchdog firmware accepts eleven integer "
+            "residual threshold settings spanning 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, and 16 W/m^2. The legacy "
+            "operating threshold in service through 2026 is 15 W/m^2. The adopted FY2027/28 threshold is the single "
+            "integer setting in this eleven-point grid minimizing total expected annual quality-assurance cost; in "
+            "the event of an exact cost tie between adjacent integer thresholds, the tighter (lower) W/m^2 setting "
+            "governs.",
             st["body"],
         ),
-        Paragraph(
-            "2.2 The reference historical archive spans five complete standardized 365-day calendar years "
-            "from 1 January 2022 through 31 December 2026 (1,825 non-leap calendar days, excluding 29 February 2024). "
-            "Prior to estimation, all logger exports must be conformed by removing exact duplicate upload retry "
-            "batches on natural record identifiers, normalizing mixed ISO-8601 (YYYY-MM-DD) and Chilean "
-            "(DD-MM-YYYY) dates, standardizing mixed pressure units to kilopascals (1 kPa = 10 hPa), and "
-            "preserving enclosure-level continuity across optical mount replacements logged in "
-            "instrument_mount_history.csv.",
+        _p(
+            "<b>2.2 Annual Quality-Assurance Cost Objective.</b> For each candidate integer threshold tau in "
+            "{6, ..., 16} W/m^2, total expected FY2027/28 annual quality-assurance cost C(tau) combines expected "
+            "broadband pyranometer false-alarm field dispatches N_FA(tau), expected network pyrheliometer enclosure "
+            "thermal-drift hours D_encl, and expected primary spectral-tracker fault hours split into upstream "
+            "(H_up) and downstream (H_down) network tiers:",
             st["body"],
         ),
-        Paragraph("<b>Section 3. Broadband Pyranometer Availability (E_pyranometer)</b>", st["h1"]),
-        Paragraph(
-            "3.1 E_pyranometer is each observatory's expected 2027/28 annual daylight operating hours spent "
-            "outside ISO-9060 Class-A calibration tolerance. It is defined as the observatory's true long-run "
-            "fraction of daylight operating hours spent in OUT_OF_TOLERANCE status multiplied by "
-            "its scheduled 2027/28 annual daylight observing hours listed in solar_observing_calendar.csv.",
-            st["body"],
-        ),
-        Paragraph(
-            "3.2 Historical verification records in pyranometer_check_events.csv record inspection outcomes "
-            "(IN_TOLERANCE or OUT_OF_TOLERANCE) against each station's continuous cumulative daylight "
-            "operating-hour logger clock across the 2022 to 2026 historical window.",
-            st["body"],
-        ),
-        Paragraph("<b>Section 4. Ventilated Pyrheliometer Enclosure Thermal Drift (E_enclosure)</b>", st["h1"]),
-        Paragraph(
-            "4.1 E_enclosure is each observatory's expected 2027/28 annual thermal-drift out-of-tolerance "
-            "hours summed across all four calendar quarters (Q1 through Q4) and across the twenty active "
-            "pyrheliometer enclosures scheduled for that observatory in purge_operating_roster.csv.",
-            st["body"],
-        ),
-        Paragraph(
-            "4.2 Each active enclosure is evaluated under its scheduled 2027/28 purge-flow adjustment, "
-            "its scheduled 2027/28 housing age (starting at the scheduled Q1 age and advancing by 0.25 years "
-            "in each subsequent quarter Q2, Q3, and Q4), and the observatory's five-year (2022 to 2026) "
-            "quarterly mean ambient temperature and atmospheric dust climatology computed from "
-            "enclosure_drift_quarterly.csv.",
-            st["body"],
-        ),
-        Paragraph("<b>Section 5. Primary Spectral-Tracker Fault Hours (E_spectral)</b>", st["h1"]),
-        Paragraph(
-            "5.1 E_spectral is each observatory's expected 2027/28 annual primary spectral-tracker fault hours "
-            "originating at that observatory, equal to its annual average 2022 to 2026 originated fault hours "
-            "multiplied by its scheduled 2027/28 clear-sky spectral monitoring duty ratio in "
-            "spectral_duty_schedule.csv.",
-            st["body"],
-        ),
-        Paragraph(
-            "5.2 The consortium spectral alert system records uniform 15.0 W/m^2 threshold crossings in "
-            "spectral_alert_events.csv grouped under unique episode identifiers. Every logged episode in "
-            "spectral_alert_events.csv (whether recorded at one observatory or across multiple observatories) "
-            "carries one fixed episode duration in hours that must be attributed strictly once to the single "
-            "observatory where that fault episode physically originated; multi-observatory alert rows sharing "
-            "the same episode identifier are never double-counted across observatories.",
+        _p(
+            "<b>C(tau) = 985,000 * N_FA(tau) + 760,000 * D_encl * m_encl(tau) + "
+            "1,060,000 * [H_up * m_up(tau) + H_down * m_down(tau)]</b>  (expressed in Chilean Pesos, CLP).",
             st["body"],
         ),
         KeepTogether([
-            Paragraph("<b>Section 6. Empirical Consistency and Audit Deliverables</b>", st["h1"]),
-            Paragraph(
-                "6.1 Under ISO/IEC 17025 metrology review, estimation methods for all three subsystems are not "
-                "prescribed by these terms; any statistically sound estimator that remains empirically consistent "
-                "with the complete 2022 to 2026 observational archives satisfies accreditation review. Archival "
-                "logger totals published in observatory_network_bulletin.csv summarize raw historical exports "
-                "only and are not 2027/28 accreditation estimates.",
+            _p("Table 1. Approved FY2027/28 Unit Quality-Assurance Cost Schedule", st["h1"]),
+            Table(
+                [
+                    [_p("Cost Component", st["th"]), _p("Unit Rate (CLP)", st["th"]), _p("Exposure Basis", st["th"])],
+                    [
+                        _p("Watchdog false-alarm field dispatch", st["td"]),
+                        _p("CLP 985,000 / dispatch", st["td"]),
+                        _p("Expected annual broadband pyranometer exceedances across 36 units", st["td"]),
+                    ],
+                    [
+                        _p("Unflagged enclosure thermal drift", st["td"]),
+                        _p("CLP 760,000 / drift-hour", st["td"]),
+                        _p("Expected network enclosure drift-hours weighted by ISO-9060 miss rate", st["td"]),
+                    ],
+                    [
+                        _p("Unflagged primary spectral fault", st["td"]),
+                        _p("CLP 1,060,000 / fault-hour", st["td"]),
+                        _p("Expected upstream and downstream fault-hours weighted by tier miss rates", st["td"]),
+                    ],
+                ],
+                colWidths=[54 * mm, 42 * mm, 78 * mm],
+            ),
+        ]),
+        _p(
+            "ISO-9060 step-response bench acceptance miss probabilities m_encl(tau), m_up(tau), and m_down(tau) for "
+            "each integer setting 6 through 16 W/m^2 are published in the FY2027/28 radiometry operations schedule "
+            "workbook alongside station operating plans.",
+            st["body"],
+        ),
+        _p(
+            "<b>2.3 Five-Year Historical Reference Window and Archive Conformance.</b> All forward projections rest "
+            "on the complete five-year observational baseline spanning 2022-01-01 through 2026-12-31. Historical "
+            "facility and telemetry records are harmonized across the July 2024 SCADA pressure schema transition, "
+            "standardized to kilopascals (kPa) for pressure and watts per square metre (W/m^2) for irradiance "
+            "residuals (1 mW/cm^2 equals 10 W/m^2), and aligned on Coordinated Universal Time (UTC; station DC power "
+            "bus records are logged in Chilean Standard Time, UTC-04:00). Where an instrument's bench or calibration "
+            "record contains multiple historical revisions, the certification carrying the latest effective date "
+            "governs.",
+            st["body"],
+        ),
+        _p("3. Pyrheliometer Enclosure Thermal-Drift Forecast Basis", st["h1"]),
+        _p(
+            "<b>3.1 Active FY2027/28 Roster.</b> Forward thermal-drift exposure D_encl aggregates expected annual "
+            "out-of-tolerance thermal-drift hours over the 120 active ventilated pyrheliometer enclosures (20 active "
+            "enclosures per observatory) scheduled for FY2027/28 under their planned seasonal purge-flow adjustments.",
+            st["body"],
+        ),
+        _p(
+            "<b>3.2 Reference Climatology and Aging.</b> Forward quarterly thermal-drift projections evaluate each "
+            "active enclosure at its FY2027/28 operating age (advancing by 0.25 years per quarter across four "
+            "quarters) using each observatory's five-year (2022-2026) quarterly mean ambient temperature and positive "
+            "normalized dust-soiling index.",
+            st["body"],
+        ),
+        KeepTogether([
+            _p("4. Primary Spectral-Tracker Fault Exposure Basis", st["h1"]),
+            _p(
+                "<b>4.1 Network Tiers and Operating Duty.</b> The consortium partitions its six observatories into an "
+                "upstream reference tier (Atacama Crest, Copiapo Mesa, Elqui Ridge, Huasco Bench) and a downstream "
+                "receiver tier (Pampa Salar, Taltal Bluff). Automated spectral alerts in the 2022-2026 archive triggered "
+                "at the legacy 15.0 W/m^2 residual line; station FY2027/28 operating duty ratios are issued in the "
+                "operations schedule workbook.",
                 st["body"],
             ),
         ]),
-        Paragraph(
-            "6.2 The audit submission consists of three consistent work products carrying one reconciled set "
-            "of unrounded calculations: (a) a seven-row CSV registry table listing each observatory's expected "
-            "2027/28 subsystem hours, combined annual total, and Class-A status (SUSPEND or CERTIFY); (b) an "
-            "Excel metrology verification workbook opening on the certification summary with live formulas "
-            "linking to subsystem calculation tabs and archive diagnostics; and (c) a concise PowerPoint "
-            "briefing deck for the lead auditor stating the suspension count, named observatories, and "
-            "subsystem burden drivers.",
+        _p(
+            "<b>4.2 Single-Origin Episode Accounting.</b> Each logged spectral fault episode carries a single fixed "
+            "episode duration. That duration is credited once to the single physical originating observatory rather "
+            "than split or double-counted across multiple responding stations, annualized over the five-year "
+            "historical window, and scaled by the originating observatory's FY2027/28 duty ratio.",
             st["body"],
         ),
-        Spacer(1, 6),
+        _p("5. Broadband Pyranometer False-Alarm Load and Archive Verification", st["h1"]),
+        _p(
+            "<b>5.1 Empirical Consistency Across Complete Operational Archives.</b> Forward projections for every "
+            "radiometric channel are required to agree with the full set of 2022-2026 operational instrument, "
+            "facility, and station records maintained by the consortium.",
+            st["body"],
+        ),
+        _p(
+            "<b>5.2 Pyranometer Check Volume and Operating Schedule.</b> Expected annual broadband pyranometer "
+            "false-alarm dispatches N_FA(tau) are projected across all 36 deployed pyranometers (6 per observatory) "
+            "at 220 scheduled daylight watchdog checks per pyranometer per year under the FY2027/28 station DC power "
+            "bus float-voltage schedule.",
+            st["body"],
+        ),
+        KeepTogether([
+            _p("Table 2. Observatory Directory and FY2027/28 Operating Scope", st["h1"]),
+            Table(
+                [
+                    [
+                        _p("Observatory", st["th"]),
+                        _p("Region", st["th"]),
+                        _p("Elevation (m)", st["th"]),
+                        _p("Spectral Tier", st["th"]),
+                        _p("Active Encl. / Pyran.", st["th"]),
+                    ],
+                ] + [
+                    [
+                        _p(obs, st["td"]),
+                        _p(WD.STATION_META[obs]["region"], st["td"]),
+                        _p(f"{WD.STATION_META[obs]['elevation_m']:,}", st["td"]),
+                        _p(WD.STATION_META[obs]["tier"], st["td"]),
+                        _p(f"{core.N_ENC_ACTIVE} / {core.N_PYR_PER_OBS}", st["td"]),
+                    ]
+                    for obs in core.OBSERVATORIES
+                ],
+                colWidths=[36 * mm, 30 * mm, 28 * mm, 32 * mm, 48 * mm],
+            ),
+        ]),
+        _p(
+            "Approved for FY2027/28 technical calibration review: Calibration Operations Desk, Andean University "
+            "Radiometry Consortium, Antofagasta / Santiago, Chile.",
+            st["subtitle"],
+        ),
     ]
 
-    # Compact alphabetical observatory perimeter reference table (dark navy headers on white above officepdf rule)
-    tbl_data = [[
-        Paragraph("<b>Observatory</b>", st["cell_h"]),
-        Paragraph("<b>Region</b>", st["cell_h"]),
-        Paragraph("<b>Elevation (m)</b>", st["cell_h"]),
-        Paragraph("<b>Scheduled 2027/28 Daylight (h)</b>", st["cell_h"]),
-        Paragraph("<b>Active Enclosures</b>", st["cell_h"]),
-        Paragraph("<b>2027/28 Spectral Duty</b>", st["cell_h"]),
-    ]]
-    for i, obs in enumerate(WD.OBSERVATORIES):
-        m = WD.OBS_META[obs]
-        tbl_data.append([
-            Paragraph(obs, st["cell"]),
-            Paragraph(m["region"], st["cell"]),
-            Paragraph(f"{m['elevation_m']:,}", st["cell"]),
-            Paragraph(f"{WD.S1_H_2027[i]:,.1f}", st["cell"]),
-            Paragraph(str(WD.N_ENC_ACTIVE), st["cell"]),
-            Paragraph(f"{WD.S3_DUTY_2027[i]:.2f}", st["cell"]),
-        ])
-    t = Table(tbl_data, colWidths=[106, 72, 66, 100, 68, 76])
-    story.append(KeepTogether([
-        Paragraph("<b>Table 1. AURCC Network Observatory Perimeter and 2027/28 Operating Schedule</b>", st["body"]),
-        t,
-    ]))
-
-    pdf_path = os.path.join(out_dir, WD.TARGET_FILES["terms_pdf"])
-    dt_stamp = WD.TARGET_MTIMES[WD.TARGET_FILES["terms_pdf"]]
+    created, modified = WD.CONTAINER_STAMPS["governance_pdf"]
     officepdf.build(
-        path=pdf_path,
-        story=story,
-        title="AURCC Biennial ISO/IEC 17025 Class-A Solar Radiometry Accreditation Terms (2027/28 Cycle)",
-        author=WD.PEOPLE["director"],
-        subject="ISO/IEC 17025 and ISO-9060 Class-A Radiometry Accreditation Terms",
-        footer="Andean University Radiometry & Calibration Consortium (AURCC) | AURCC-ACC-2627",
-        created=dt_stamp,
-        modified=dt_stamp,
-        producer="LibreOffice 24.8",
+        pdf_path,
+        story,
+        title="FY2027/28 Automated Radiometry Watchdog Calibration Governance",
+        author=WD.PERSONAS["director"],
+        subject="FY2027/28 Automated Watchdog Threshold Calibration Governance",
+        footer="AURC-CAL-2027-04 | Andean University Radiometry Consortium",
+        created=created,
+        modified=modified,
+        header="Andean University Radiometry Consortium | Calibration Operations",
+        page_of=True,
     )
     return pdf_path
 
 
-def _build_transmittal_docx(out_dir):
-    doc = Document()
-    doc.styles["Normal"].font.name = "Times New Roman"
-    doc.styles["Normal"].font.size = Pt(10)
-    for sec in doc.sections:
-        sec.top_margin = Inches(0.85)
-        sec.bottom_margin = Inches(0.85)
-        sec.left_margin = Inches(0.95)
-        sec.right_margin = Inches(0.95)
-
-    h = doc.add_paragraph()
-    r = h.add_run(f"{WD.ORG} ({WD.ORG_SHORT})")
-    r.bold = True
-    r.font.name = "Times New Roman"
-    r.font.size = Pt(13)
-    r.font.color.rgb = RGBColor(0x1B, 0x36, 0x5D)
-
-    sub = doc.add_paragraph()
-    rs = sub.add_run("Audit Cycle Transmittal Note: 2027/28 Class-A Accreditation Review")
-    rs.bold = True
-    rs.font.name = "Times New Roman"
-    rs.font.size = Pt(11)
-    rs.font.color.rgb = RGBColor(0x33, 0x41, 0x55)
-
-    meta_lines = [
-        "Date: 18 November 2026",
-        f"From: {WD.PEOPLE['coordinator']}, Operations Coordination Office",
-        f"To: {WD.PEOPLE['auditor']} (Lead Accreditation Auditor) and {WD.PEOPLE['engineer']} (Network Metrology Engineering)",
-        f"Copy: {WD.PEOPLE['director']}, {WD.PEOPLE['physicist']}",
-        "Subject: Schedule for 2022 to 2026 Archive Freeze and 2027/28 Observatory Accreditation Submission",
-    ]
-    for line in meta_lines:
-        p = doc.add_paragraph()
-        p.paragraph_format.space_after = Pt(2)
-        rr = p.add_run(line)
-        rr.font.name = "Times New Roman"
-        rr.font.size = Pt(9.8)
-
-    body_paras = [
-        (
-            "Following publication of AURCC-ACC-2627 on 16 October 2026, all seven northern Chilean "
-            "observatory stations will freeze their five-year operational telemetry archives after the "
-            "31 December 2026 close. Final CSV exports from the station data loggers, building SCADA "
-            "monitoring system, and central spectral alert database will be posted to the audit staging "
-            "folder between 4 January and 12 January 2027, alongside the already-approved 2027/28 "
-            "observing calendars, active enclosure rosters, and clear-sky duty schedules."
-        ),
-        (
-            "Routine observatory server exports include all standard station telemetry tables collected "
-            "on our Antofagasta, Atacama, and Coquimbo pads during the 2022 to 2026 window, including "
-            "co-located geophysical station records archived on the shared university data bus. Station "
-            "telemetry loggers occasionally re-transmit quarterly or monthly upload batches following "
-            "satellite link interruptions, and older Chilean campus SCADA terminals export dates in "
-            "DD-MM-YYYY format and pressures in hectopascals; conform all raw exports in accordance "
-            "with Section 2.2 of AURCC-ACC-2627."
-        ),
-        (
-            "The consortium accreditation committee convenes on 21 January 2027 to ratify Class-A "
-            "certification status for the 2027/28 observing season. Please submit the registry CSV, "
-            "metrology verification workbook, and auditor briefing slides no later than 14 January 2027 "
-            "so that any required suspension notices can be issued to site directors prior to winter "
-            "maintenance scheduling."
-        ),
-    ]
-    for txt in body_paras:
-        p = doc.add_paragraph()
-        p.paragraph_format.space_before = Pt(6)
-        p.paragraph_format.space_after = Pt(4)
-        rr = p.add_run(txt)
-        rr.font.name = "Times New Roman"
-        rr.font.size = Pt(10.0)
-
-    docx_path = os.path.join(out_dir, WD.TARGET_FILES["transmittal_docx"])
-    doc.save(docx_path)
-    stamp = WD.TARGET_MTIMES[WD.TARGET_FILES["transmittal_docx"]].strftime("%Y-%m-%dT%H:%M:00Z")
-    postprocess.normalize_docx(
-        docx_path,
-        creator=WD.PEOPLE["coordinator"],
-        last_by=WD.PEOPLE["coordinator"],
-        created=stamp,
-        modified=stamp,
-        revision=3,
-        total_time=42,
-        seed=WD.SEED + 11,
-        title="AURCC 2027/28 Class-A Accreditation Audit Transmittal Note",
-        company=WD.ORG,
-    )
-    return docx_path
-
-
-def build_docs(out_dir=WD.TARGET_DIR):
-    os.makedirs(out_dir, exist_ok=True)
-    p1 = _build_terms_pdf(out_dir)
-    p2 = _build_transmittal_docx(out_dir)
-    return {"terms_pdf": p1, "transmittal_docx": p2}
-
-
 if __name__ == "__main__":
-    res = build_docs()
-    for k, v in res.items():
-        print(f"  {k}: {v} ({os.path.getsize(v):,} B)")
+    p = build_docs()
+    print("Built governance PDF:", p)

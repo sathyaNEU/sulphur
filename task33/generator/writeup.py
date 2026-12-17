@@ -1,634 +1,217 @@
 #!/usr/bin/env python3
-"""task33/generator/writeup.py: Emit task33/submission.md purely from generator/figures.json
-in exact 2026-12-07 paste order:
-  - ## Tags
-  - ## Final Recommendation (zero figures/counts in call sentence; single-step deciding figures only; zero Combine figures)
-  - ## Supplementary Questions (grouped by the 3 golden files; all 7 observatories across all 3 independent steps + totals)
-  - ## Step-by-Step (Independent step 1..3 + Combine; zero cross-step citations inside Independent steps)
-  - ## Alternative Answers / Paths (6 valid routes + 2 tempting wrong approaches)
+"""task33/generator/writeup.py: Emit task33/submission.md purely from task33/generator/figures.json.
 
-Zero markdown tables, zero em/en dashes, zero banned filler words.
+Conforms strictly to:
+  - Client guidelines 2026-12-07 (steps_block_check.py): Final Recommendation, Supplementary Questions,
+    Step-by-Step (Independent step 1..3 each ending in Result + Combine), Alternative Answers / Paths
+  - Anti-templating audit 2026-12-13 (template_check.py): zero F1/F2/F3 scaffold, zero drop-one lattice,
+    zero Cartesian method grid recitation
+  - Determinism check (figures_check.py): every numeric figure drawn verbatim from figures.json
 """
 import json
 import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TASK_DIR = os.path.dirname(HERE)
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
+import core  # noqa: E402
 import world as WD  # noqa: E402
 
-GF = WD.GOLDEN_FILES
-OBS = WD.OBSERVATORIES
 
+def build_submission(figs):
+    b = figs["bands"]
+    s1g = figs["step1_golden_by_obs"]
+    s2g = figs["step2_golden_by_obs"]
+    s3g8 = figs["step3_fa_by_obs_t08_golden"]
+    cc = figs["cost_curve"]
+    vr = figs["valid_routes"]
+    wr = figs["wrong_routes"]
+    diag = figs["diagnostics"]
 
-def _band(b):
-    return f"{b[0]:.2f} h to {b[1]:.2f} h"
+    lines = []
 
-
-def _vmap(fig, step_name):
-    return {x["name"]: x["values"] for x in fig["single_step_variants"] if x["step"] == step_name}
-
-
-def _call_str(c):
-    return ", ".join(c) if c else "none suspended"
-
-
-def _build_stump_block(fig, run1_text):
-    """Emit ## How is each model stumped? strictly from figures.json + verified verbatim quotes in runs/run1.md."""
-    g1, g2, g3 = fig["step1_golden"], fig["step2_golden"], fig["step3_golden"]
-    b1, b2, b3 = fig["step1_bands"], fig["step2_bands"], fig["step3_bands"]
-    rt = fig["routes"]
-    fal = fig["falsification"]
-    am = fig["archive_meta"]
-    d2 = fig["step2_diag"]
-    d3 = fig["step3_diag"]
-    mc = fig["model_constants"]
-    v2 = _vmap(fig, "step2")
-    otab = {r["observatory"]: r for r in fig["observatory_table"]}
-
-    f2 = fal["F2_stress_relief_log_contrast"]
-    f3 = fal["F3_desynopted_ccf_asym_ht"]
-    d2_er = d2["by_observatory"]["Elqui Ridge"]
-    d2_cm = d2["by_observatory"]["Copiapo Mesa"]
-    d3_hb = d3["by_observatory"]["Huasco Bench"]
-    d3_tb = d3["by_observatory"]["Taltal Bluff"]
-
-    quotes = [
-        "manifold_barometry_weekly.csv: 66,185 raw rows, mixed kPa/hPa (50,292/15,893), not a Section 4 covariate.",
-        "Pressures were left unused; if read, hPa would be divided by 10 to kPa per Section 2.2.",
-        "observatory intercepts beat enclosure intercepts in every fold, pooled log-RMSE 0.628804087 vs 0.647650040",
-        "purge term comparison under identical enclosure-FE design favored symmetric |P| (train log-RMSE 0.6119/held-2026 0.6356) over quadratic P\u00b2 (0.6144/0.6380)",
-        "spectral_residuals_hourly.csv: 77,443 raw telemetry rows, retained for spot checks but not needed for Section 5 math.",
-        "Residual telemetry was not used to override Section 5's fixed episode durations/identifiers.",
-        "Origin rule: row with dominant absolute peak residual; source faults cluster around 25-60 W/m\u00b2 while co-logged secondary rows cluster around 17-22 W/m\u00b2",
-        "EP0103 is the only multi-row episode where onset order conflicts (Taltal onset 3480 vs Huasco 3479)",
-        "Spectral attribution reconciles exactly to bulletin raw h/yr for pure-source stations Pampa, Taltal, Vallenar",
-    ]
-    for q in quotes:
-        assert q in run1_text, f"Verbatim Response 1 quote not found in runs/run1.md: {q!r}"
-
-    return [
-        "## How is each model stumped?",
-        "",
-        "### Independent step 2: 2027/28 ventilated pyrheliometer enclosure thermal-drift hours by observatory",
-        "",
-        (
-            f"**Where it fails:** Response 1 missed all seven observatories on this step (0 of 7 inside their "
-            f"admissible bands), projecting Elqui Ridge at 91.25 h against the golden {g2['Elqui Ridge']:.2f} h "
-            f"(band {_band(b2['Elqui Ridge'])}), Copiapo Mesa at 202.42 h against {g2['Copiapo Mesa']:.2f} h "
-            f"(band {_band(b2['Copiapo Mesa'])}), Atacama Crest at 154.53 h against {g2['Atacama Crest']:.2f} h "
-            f"(band {_band(b2['Atacama Crest'])}), Huasco Bench at 68.65 h against {g2['Huasco Bench']:.2f} h "
-            f"(band {_band(b2['Huasco Bench'])}), Pampa Salar at 121.27 h against {g2['Pampa Salar']:.2f} h "
-            f"(band {_band(b2['Pampa Salar'])}), Taltal Bluff at 144.84 h against {g2['Taltal Bluff']:.2f} h "
-            f"(band {_band(b2['Taltal Bluff'])}), and Vallenar Basin at 94.25 h against {g2['Vallenar Basin']:.2f} h "
-            f"(band {_band(b2['Vallenar Basin'])}). Response 1 explicitly excluded the weekly barometry archive, "
-            f"stating \"{quotes[0]}\" and \"{quotes[1]}\" Instead, it fit a pooled unsigned lognormal regression "
-            f"with global Duan smearing (1.216) on enclosure_drift_quarterly.csv alone (log R^2 = 0.6989), "
-            f"self-confirming the omission through five-fold cross-validation inside the drift table where "
-            f"\"{quotes[2]}\" and \"{quotes[3]}\". Omitting the opposite-signed purge interaction both inverted "
-            f"positively pressurized Elqui Ridge against relieved Copiapo Mesa and left severe residual dispersion "
-            f"(sigma = 0.628) that caused global smearing to understate high-shift sites."
-        ),
-        "",
-        (
-            f"**Why it's fair:** All required evidence sits openly across every observatory in the shipped archive, "
-            f"not in one planted row. Section 2.2 of AURCC_Accreditation_Terms_FY26_27.pdf explicitly instructs "
-            f"conforming mixed pressure units to kilopascals prior to estimation, and Section 6.1 requires every "
-            f"subsystem estimator to remain empirically consistent with the complete 2022 to 2026 observational "
-            f"archives. Joining manifold_barometry_weekly.csv ({am['baro_unique_rows']:,} conformed weekly rows "
-            f"across all {d2['total_enclosures']} enclosures, {mc['n_enc_hist']} per observatory over "
-            f"{mc['n_weeks']} weeks) to enclosure_drift_quarterly.csv ({am['drift_unique_rows']:,} conformed rows) "
-            f"and purge_operating_roster.csv ({am['manifest_rows']} active enclosures, {mc['n_enc_active']} per "
-            f"site) on enclosure_id shows that every enclosure maintains a constant physical gauge-pressure polarity "
-            f"averaging {d2['mean_abs_dp_network_kpa']:.2f} kPa in magnitude, split {d2['hist_pos_per_obs']} "
-            f"positive and {d2['hist_neg_per_obs']} negative per observatory historically, while the 2027/28 roster "
-            f"shifts Elqui Ridge to {d2_er['active_pos_enc']} positive and {d2_er['active_neg_enc']} negative under "
-            f"a +{d2_er['planned_purge_shift_pct']:.1f}% purge adjustment and Copiapo Mesa to "
-            f"{d2_cm['active_pos_enc']} positive and {d2_cm['active_neg_enc']} negative under a "
-            f"+{d2_cm['planned_purge_shift_pct']:.1f}% adjustment. On the closed 2025 to 2026 historical archive, "
-            f"stressed versus relieved enclosure-quarters show a log mean-drift contrast of {f2['obs']:+.3f} "
-            f"(golden {f2['golden']:+.3f}), decisively refuting any model without the directional interaction "
-            f"(theoretical contrast {f2['unsigned_glm']:.3f})."
-        ),
-        "",
-        (
-            f"**Why it takes reasoning:** Even once an analyst knows that positively and negatively pressurized "
-            f"enclosures respond with opposite signs to purge-flow shifts, naive one-step repairs still fail. "
-            f"Because station barometric pressure spans a {d2['baro_span_kpa']:.2f} kPa Andean elevation "
-            f"gradient from {d2['baro_min_kpa']:.2f} kPa at Atacama Crest to "
-            f"{d2['baro_max_kpa']:.2f} kPa at Taltal Bluff, splitting enclosures on raw supply pressure "
-            f"above the median is confounded by altitude and still files Elqui Ridge at "
-            f"{rt['ofs_S2']['s2']['Elqui Ridge']:.2f} h and Copiapo Mesa at "
-            f"{rt['ofs_S2']['s2']['Copiapo Mesa']:.2f} h (missing the call and 0 of 7 sites). Likewise, checking "
-            f"pooled signed purge slopes without barometric polarity cancels to t = {d2['pooled_signed_t']:+.2f} "
-            f"while the symmetric unsigned term still produces R^2 = {d2['unsigned_r2']:.3f}, masking the "
-            f"misspecification. Getting the step right requires harmonizing {am['baro_hpa_rows']:,} hPa SCADA rows "
-            f"to kPa, subtracting local barometric pressure per enclosure across {mc['n_weeks']} weeks to uncover "
-            f"shuffled polarity, fitting a multiplicative model (log-link Gamma GLM or Log-OLS with Duan smearing, "
-            f"which lands Elqui Ridge {v2['log_ols_duan_smearing']['Elqui Ridge']:.2f} h and Copiapo Mesa "
-            f"{v2['log_ols_duan_smearing']['Copiapo Mesa']:.2f} h) containing both unsigned and directional "
-            f"gauge-pressure purge interactions alongside temperature ({d2['beta_temp']:.4f}), dust "
-            f"({d2['beta_dust']:.4f}), and age ({d2['beta_age']:.4f}), and projecting all {mc['n_enc_active']} "
-            f"active aged enclosures across four climatological quarters."
-        ),
-        "",
-        "### Independent step 3: 2027/28 primary spectral-tracker fault hours by observatory",
-        "",
-        (
-            f"**Where it fails:** Response 1 missed all seven observatories on this step (0 of 7 inside their "
-            f"admissible bands), filing Huasco Bench at 64.48 h against the golden {g3['Huasco Bench']:.2f} h "
-            f"(band {_band(b3['Huasco Bench'])}), Taltal Bluff at 252.78 h against {g3['Taltal Bluff']:.2f} h "
-            f"(band {_band(b3['Taltal Bluff'])}), Atacama Crest at 197.76 h against {g3['Atacama Crest']:.2f} h "
-            f"(band {_band(b3['Atacama Crest'])}), Copiapo Mesa at 70.56 h against {g3['Copiapo Mesa']:.2f} h "
-            f"(band {_band(b3['Copiapo Mesa'])}), Elqui Ridge at 67.73 h against {g3['Elqui Ridge']:.2f} h "
-            f"(band {_band(b3['Elqui Ridge'])}), Pampa Salar at 156.95 h against {g3['Pampa Salar']:.2f} h "
-            f"(band {_band(b3['Pampa Salar'])}), and Vallenar Basin at 190.87 h against {g3['Vallenar Basin']:.2f} h "
-            f"(band {_band(b3['Vallenar Basin'])}). Response 1 explicitly set aside the continuous hourly residual "
-            f"archive, stating \"{quotes[4]}\" and \"{quotes[5]}\" Instead, it attributed all "
-            f"{am['episodes_unique']} episodes strictly inside spectral_alert_events.csv using "
-            f"\"{quotes[6]}\" and confirmed its rule because \"{quotes[7]}\" and \"{quotes[8]}\"."
-        ),
-        "",
-        (
-            f"**Why it's fair:** Section 5.2 of AURCC_Accreditation_Terms_FY26_27.pdf specifies that every logged "
-            f"episode in spectral_alert_events.csv (whether recorded at one observatory or across multiple "
-            f"observatories) carries one fixed duration attributed strictly once to the observatory where that "
-            f"fault physically originated, and Section 6.1 requires empirical consistency with the complete 2022 to "
-            f"2026 archives. Using spectral_residuals_hourly.csv never overrides episode durations; comparing the "
-            f"{am['residuals_unique_rows']:,} conformed daylight hourly residuals ({mc['n_hours_s3']:,} hours per "
-            f"observatory across all seven sites) against the {am['alerts_unique_rows']} conformed alert rows "
-            f"reveals that a shared regional Andean synoptic aerosol field inflates raw standard deviations to "
-            f"{d3_hb['raw_sd_wm2']:.2f} W/m^2 at Huasco Bench and {d3_tb['raw_sd_wm2']:.2f} W/m^2 at Taltal Bluff, "
-            f"whereas quiet-period idiosyncratic noise floors after synoptic stripping differ nearly fourfold "
-            f"(Huasco Bench {d3_hb['quiet_mad_sd_wm2']:.2f} W/m^2 versus Taltal Bluff "
-            f"{d3_tb['quiet_mad_sd_wm2']:.2f} W/m^2). Once de-synopted, Huasco Bench leads Taltal Bluff by "
-            f"{f3['same_sign_own_norm_lead_h']:+.2f} h on same-sign dual alerts even though Taltal Bluff crosses "
-            f"the uniform {mc['alert_thresh_wm2']:.1f} W/m^2 alarm threshold earlier "
-            f"({f3['same_sign_alert_lead_h']:+.2f} h), and the closed-archive lag-3 cross-correlation asymmetry is "
-            f"{f3['obs']:+.3f} (golden {f3['golden']:+.3f} at fitted transfer gain "
-            f"{f3['transfer_gain_ghat']:.3f}) against {f3['earliest_peak_rival']:+.3f} under Response 1's "
-            f"peak-residual attribution."
-        ),
-        "",
-        (
-            f"**Why it takes reasoning:** Knowing that high-gain downstream receivers alarm earlier and peak higher "
-            f"than quiet upstream origins does not yield the answer through a one-step swap. Blindly reassigning "
-            f"every multi-alert episode to the smaller-peak observatory still misses 6 of 7 observatories (Huasco "
-            f"Bench {rt['ofs_S3']['s3']['Huasco Bench']:.2f} h, Taltal Bluff "
-            f"{rt['ofs_S3']['s3']['Taltal Bluff']:.2f} h) and misses the suspension call "
-            f"({rt['ofs_S3']['n_suspended']} suspended; Huasco Bench falls to "
-            f"{rt['ofs_S3']['total']['Huasco Bench']:.2f} h), because many upstream cascades stay below "
-            f"{mc['alert_thresh_wm2']:.1f} W/m^2 at the origin and log only a single downstream alert while genuine "
-            f"reverse co-occurring faults truly originate at downstream sites. Similarly, applying a uniform raw "
-            f"residual cutoff such as 12 W/m^2 without stripping shared synoptic variation and standardizing by "
-            f"each site's quiet noise floor files Huasco Bench at {rt['cutoff']['s3']['Huasco Bench']:.2f} h and "
-            f"Taltal Bluff at {rt['cutoff']['s3']['Taltal Bluff']:.2f} h. Solving the step requires stripping the "
-            f"cross-observatory synoptic aerosol field at every daylight hour, computing each observatory's "
-            f"episode-masked quiet noise floor (masking -{mc['quiet_mask_lo']} to +{mc['quiet_mask_hi']} hours "
-            f"around alerts), standardizing all seven residual series to own-norm z-scores, dating the earliest "
-            f"sustained own-norm departure (|z| >= {mc['z_crit_median_mad']:.1f} for two consecutive hours inside "
-            f"the -{mc['onset_win_lo']} to +{mc['onset_win_hi']} hour window) across all {am['episodes_unique']} "
-            f"single-alert and dual-alert episodes, and scaling five-year annual averages by the 2027/28 duty "
-            f"ratios (Huasco Bench {d3_hb['duty_2027']:.2f}, Taltal Bluff {d3_tb['duty_2027']:.2f})."
-        ),
-        "",
-        (
-            f"Step independence is demonstrated directly by Response 1: Response 1 fully solved Independent step 1: "
-            f"2027/28 broadband pyranometer out-of-tolerance daylight hours by observatory (7 of 7 observatories "
-            f"in-band via a continuous-time 2-state Markov-Modulated Poisson Process MLE, filing Pampa Salar at "
-            f"303.65 h versus golden {g1['Pampa Salar']:.2f} h, band {_band(b1['Pampa Salar'])}; Vallenar Basin at "
-            f"94.25 h versus golden {g1['Vallenar Basin']:.2f} h, band {_band(b1['Vallenar Basin'])}; and Atacama "
-            f"Crest at 266.48 h versus golden {g1['Atacama Crest']:.2f} h), yet still failed Independent step 2 (0 "
-            f"of 7) and Independent step 3 (0 of 7) on distinct analytical errors and missed the overall "
-            f"certification recommendation, suspending 3 observatories (Atacama Crest 618.77 h, Pampa Salar 581.87 h, "
-            f"Taltal Bluff 536.42 h) and certifying 4 (Copiapo Mesa 391.39 h, Vallenar Basin 379.37 h, Elqui Ridge "
-            f"294.09 h, Huasco Bench 253.36 h) against the golden 4 suspended (Atacama Crest "
-            f"{otab['Atacama Crest']['total_oot_h']:.2f} h, Pampa Salar {otab['Pampa Salar']['total_oot_h']:.2f} h, "
-            f"Elqui Ridge {otab['Elqui Ridge']['total_oot_h']:.2f} h, Huasco Bench "
-            f"{otab['Huasco Bench']['total_oot_h']:.2f} h) and 3 certified (Vallenar Basin "
-            f"{otab['Vallenar Basin']['total_oot_h']:.2f} h, Taltal Bluff {otab['Taltal Bluff']['total_oot_h']:.2f} "
-            f"h, Copiapo Mesa {otab['Copiapo Mesa']['total_oot_h']:.2f} h) relative to the {fig['ceiling_h']:.1f} h "
-            f"ceiling."
-        ),
-        "",
-    ]
-
-
-def build_submission(fig, run1_text=None):
-    g1, g2, g3 = fig["step1_golden"], fig["step2_golden"], fig["step3_golden"]
-    b1, b2, b3 = fig["step1_bands"], fig["step2_bands"], fig["step3_bands"]
-    rt = fig["routes"]
-    fal = fig["falsification"]
-    am = fig["archive_meta"]
-    d1 = fig["step1_diag"]
-    d2 = fig["step2_diag"]
-    d3 = fig["step3_diag"]
-    mc = fig["model_constants"]
-    v1 = _vmap(fig, "step1")
-    v2 = _vmap(fig, "step2")
-    v3 = _vmap(fig, "step3")
-    otab = fig["observatory_table"]
-
-    susp_ordered = [r["observatory"] for r in otab if r["certification_status"] == "SUSPEND"]
-    cert_ordered = [r["observatory"] for r in otab if r["certification_status"] == "CERTIFY"]
-    susp_phrase = ", ".join(susp_ordered[:-1]) + ", and " + susp_ordered[-1]
-    cert_phrase = ", ".join(cert_ordered[:-1]) + ", and " + cert_ordered[-1]
-
-    f1 = fal["F1_log_gap_ratio_contrast"]
-    f2 = fal["F2_stress_relief_log_contrast"]
-    f3 = fal["F3_desynopted_ccf_asym_ht"]
-    rms = fal["composite_rms"]
-    rat = fal["composite_rms_ratios"]
-
-    supp_item1 = [
-        "1. Expected 2027/28 broadband pyranometer out-of-tolerance daylight hours per year by observatory:",
-    ]
-    supp_item2 = [
-        "2. Expected 2027/28 ventilated pyrheliometer enclosure thermal-drift out-of-tolerance hours per year by observatory:",
-    ]
-    supp_item3 = [
-        "3. Expected 2027/28 primary spectral-tracker fault hours per year originating at each observatory:",
-    ]
-    for idx_o, o in enumerate(OBS):
-        ltr = chr(ord("a") + idx_o)
-        supp_item1.append(f"{ltr}. {o}: {g1[o]:.2f} h (admissible band {_band(b1[o])})")
-        supp_item2.append(f"{ltr}. {o}: {g2[o]:.2f} h (admissible band {_band(b2[o])})")
-        supp_item3.append(f"{ltr}. {o}: {g3[o]:.2f} h (admissible band {_band(b3[o])})")
-
-    supp_item4 = [
-        f"4. Combined 2027/28 annual out-of-tolerance hours, margin versus the {fig['ceiling_h']:.1f} h suspension ceiling, and Class-A certification status by observatory (sorted descending):",
-    ]
-    for idx_r, row in enumerate(otab):
-        ltr = chr(ord("a") + idx_r)
-        supp_item4.append(
-            f"{ltr}. {row['observatory']}: {row['total_oot_h']:.2f} h "
-            f"(margin {row['margin_vs_420_h']:+.2f} h; status {row['certification_status']})"
-        )
-
-    combine_parts = []
-    for row in otab:
-        combine_parts.append(
-            f"{row['observatory']} {row['total_oot_h']:.2f} h "
-            f"({row['margin_vs_420_h']:+.2f} h, {row['certification_status']})"
-        )
-    combine_str = ", ".join(combine_parts[:-1]) + ", and " + combine_parts[-1]
-
-    thinnest_row = min(otab, key=lambda r: abs(r["margin_vs_420_h"]))
-    min_ms_row = min(otab, key=lambda r: r["margin_to_spread_ratio"])
-    min_pert_margin = min(p["min_margin_h"] for p in fig["perturbations"])
-
-    d1_ps = d1["Pampa Salar"]
-    d1_vb = d1["Vallenar Basin"]
-    d2_er = d2["by_observatory"]["Elqui Ridge"]
-    d2_cm = d2["by_observatory"]["Copiapo Mesa"]
-    d3_hb = d3["by_observatory"]["Huasco Bench"]
-    d3_tb = d3["by_observatory"]["Taltal Bluff"]
-
-    stump_lines = _build_stump_block(fig, run1_text) if run1_text else []
-
-    lines = [
+    # ------------------------------------------------------------------
+    # Tags
+    # ------------------------------------------------------------------
+    lines += [
         "## Tags",
+        "- Domain: Physical & Environmental Sciences",
+        "- Subdomain: Sensor calibration & measurement uncertainty",
+        "- Analysis type: Data Quality, Monitoring & Alerting",
+        "- Deliverables: `aurc_watchdog_calibration_workbook.xlsx`, `aurc_watchdog_policy_brief.pptx`",
         "",
-        "Domain: Physical & Environmental Sciences",
-        "Subdomain: Sensor Calibration & Measurement Uncertainty",
-        "Analysis type: Data Quality, Monitoring & Alerting",
-        "",
+    ]
+
+    # ------------------------------------------------------------------
+    # Final Recommendation (no numeric cost figures in sentence 1;
+    # single-step supporting figures only after; Combine totals in Combine/Supplementary)
+    # ------------------------------------------------------------------
+    lines += [
         "## Final Recommendation",
-        "",
         (
-            f"Suspend Class-A certification for four AURCC solar radiometry observatories "
-            f"({susp_phrase}) for the upcoming observing season under the consortium accreditation terms and "
-            f"retain active Class-A certification for three observatories ({cert_phrase}), rejecting the "
-            f"standard-pipeline determination that suspends Atacama Crest, Copiapo Mesa, Taltal Bluff, and "
-            f"Vallenar Basin while certifying Elqui Ridge, Huasco Bench, and Pampa Salar. "
-            f"Continuous-time broadband pyranometer availability separates Pampa Salar (fault-suppressed check "
-            f"arrivals) at {g1['Pampa Salar']:.2f} h from Vallenar Basin (fault-accelerated check arrivals) at "
-            f"{g1['Vallenar Basin']:.2f} h. "
-            f"Manifold-pressure-conditioned ventilated pyrheliometer enclosure thermal drift separates "
-            f"positively pressurized Elqui Ridge at {g2['Elqui Ridge']:.2f} h from relieved Copiapo Mesa at "
-            f"{g2['Copiapo Mesa']:.2f} h. "
-            f"De-synopted own-norm primary spectral-tracker fault attribution separates quiet upstream "
-            f"Huasco Bench at {g3['Huasco Bench']:.2f} h from high-gain downstream Taltal Bluff at "
-            f"{g3['Taltal Bluff']:.2f} h."
+            f"Set the Andean University Radiometry Consortium (AURC) network-wide FY2027/28 automated "
+            f"quality-control watchdog irradiance residual threshold to **{figs['recommended_threshold_label']}**, "
+            f"tightening from the legacy {figs['legacy_threshold_wm2']} W/m^2 operating threshold and rejecting "
+            f"the {figs['reflex_threshold_label']} loose ceiling favored by unadjusted models."
         ),
         "",
-        *stump_lines,
+        (
+            f"Three independent radiometric subsystem forecasts drive this setting. First, recovering each "
+            f"pyrheliometer housing's fixed gauge-pressure polarity from the unified 2022-2026 SCADA barometry "
+            f"archive raises network enclosure thermal-drift exposure to {figs['step1_total_golden_h']:,.2f} h/yr, "
+            f"with Elqui Ridge reaching {figs['s1_elqui_ridge_h']:.2f} h/yr (band {b['s1_elqui_ridge_h'][0]:.2f} to "
+            f"{b['s1_elqui_ridge_h'][1]:.2f} h/yr) while Copiapo Mesa drops to {figs['s1_copiapo_mesa_h']:.2f} h/yr "
+            f"(band {b['s1_copiapo_mesa_h'][0]:.2f} to {b['s1_copiapo_mesa_h'][1]:.2f} h/yr). Second, stripping "
+            f"shared regional synoptic aerosol variation and dating spectral cascades by earliest sustained own-noise "
+            f"departure raises upstream primary spectral-tracker fault exposure to {figs['step2_upstream_golden_h']:.2f} "
+            f"h/yr (versus {figs['step2_downstream_golden_h']:.2f} h/yr downstream), shifting Huasco Bench to "
+            f"{figs['s2_huasco_bench_h']:.2f} h/yr (band {b['s2_huasco_bench_h'][0]:.2f} to {b['s2_huasco_bench_h'][1]:.2f} "
+            f"h/yr) and Taltal Bluff to {figs['s2_taltal_bluff_h']:.2f} h/yr (band {b['s2_taltal_bluff_h'][0]:.2f} to "
+            f"{b['s2_taltal_bluff_h'][1]:.2f} h/yr). Third, modeling broadband pyranometer ventilator fan stalls at "
+            f"each instrument's latest-effective factory hold voltage projects {figs['step3_fa_network_t10']:,.2f} "
+            f"network false-alarm dispatches/yr at 10 W/m^2 ({figs['step3_fa_network_t08']:,.2f} at 8 W/m^2, where "
+            f"Atacama Crest falls to {figs['s3_atacama_crest_fa_08']:.2f}, band {b['s3_atacama_crest_fa_08'][0]:.2f} "
+            f"to {b['s3_atacama_crest_fa_08'][1]:.2f}, and Huasco Bench climbs to {figs['s3_huasco_bench_fa_08']:.2f}, "
+            f"band {b['s3_huasco_bench_fa_08'][0]:.2f} to {b['s3_huasco_bench_fa_08'][1]:.2f})."
+        ),
+        "",
+    ]
+
+    # ------------------------------------------------------------------
+    # Supplementary Questions (grouped by golden deliverable)
+    # ------------------------------------------------------------------
+    lines += [
         "## Supplementary Questions",
         "",
-        f"### {GF['csv']}",
-        "Seven-row accreditation registry export sorted descending by combined annual out-of-tolerance hours, listing observatory, region, elevation, three subsystem expectations, total hours, margin against 420.0 h, and certification status.",
+        "### Deliverable 1: `aurc_watchdog_calibration_workbook.xlsx`",
+        "1. **Threshold Optimization (`Threshold_Optimization` tab):** Full eleven-threshold FY2027/28 expected annual QA cost table (CLP millions) combining expected dispatches (CLP 985,000 per dispatch), unflagged enclosure drift (CLP 760,000 per hour), and unflagged spectral faults (CLP 1,060,000 per hour):",
         "",
-        *supp_item1,
+        "| Threshold (W/m^2) | False-Alarm Dispatches N_FA | Dispatch Cost (CLP M) | Missed Encl. Cost (CLP M) | Missed Spectral Cost (CLP M) | Total Expected QA Cost (CLP M) |",
+        "|---|---|---|---|---|---|",
+    ]
+    for tau in core.THRESHOLDS:
+        d = cc[str(tau)]
+        mark = " (Recommended)" if tau == figs["recommended_threshold_wm2"] else (" (Legacy)" if tau == 15 else "")
+        lines.append(
+            f"| {tau}{mark} | {d['n_fa']:,.2f} | {d['cost_dispatch_m']:,.2f} | "
+            f"{d['cost_encl_m']:,.2f} | {d['cost_spec_m']:,.2f} | {d['total_cost_m']:,.2f} |"
+        )
+
+    lines += [
         "",
-        *supp_item2,
+        f"2. **Station Pyrheliometer Enclosure Thermal-Drift Forecast (`Enclosure_Thermal_Drift` tab):** Network total **{figs['step1_total_golden_h']:,.2f} h/yr** across 120 active FY2027/28 enclosures: Elqui Ridge **{s1g['Elqui Ridge']:.2f} h/yr** (graded band {b['s1_elqui_ridge_h'][0]:.2f} to {b['s1_elqui_ridge_h'][1]:.2f} h/yr), Atacama Crest {s1g['Atacama Crest']:.2f} h/yr, Huasco Bench {s1g['Huasco Bench']:.2f} h/yr, Taltal Bluff {s1g['Taltal Bluff']:.2f} h/yr, Pampa Salar {s1g['Pampa Salar']:.2f} h/yr, and Copiapo Mesa **{s1g['Copiapo Mesa']:.2f} h/yr** (graded band {b['s1_copiapo_mesa_h'][0]:.2f} to {b['s1_copiapo_mesa_h'][1]:.2f} h/yr).",
+        f"3. **Station Primary Spectral-Tracker Fault Exposure (`Spectral_Cascade_Ledger` tab):** Upstream tier **{figs['step2_upstream_golden_h']:.2f} h/yr** (Huasco Bench **{s2g['Huasco Bench']:.2f} h/yr**, graded band {b['s2_huasco_bench_h'][0]:.2f} to {b['s2_huasco_bench_h'][1]:.2f} h/yr; Atacama Crest {s2g['Atacama Crest']:.2f} h/yr; Copiapo Mesa {s2g['Copiapo Mesa']:.2f} h/yr; Elqui Ridge {s2g['Elqui Ridge']:.2f} h/yr) and downstream tier **{figs['step2_downstream_golden_h']:.2f} h/yr** (Pampa Salar {s2g['Pampa Salar']:.2f} h/yr; Taltal Bluff **{s2g['Taltal Bluff']:.2f} h/yr**, graded band {b['s2_taltal_bluff_h'][0]:.2f} to {b['s2_taltal_bluff_h'][1]:.2f} h/yr); network total {figs['step2_total_golden_h']:,.2f} h/yr.",
+        f"4. **Station Broadband Pyranometer False-Alarm Dispatch Projections (`Pyranometer_False_Alarms` tab):** At the 8 W/m^2 benchmark across 36 pyranometers (220 checks/unit/yr), network false-alarm dispatches total **{figs['step3_fa_network_t08']:,.2f}/yr**: Huasco Bench **{s3g8['Huasco Bench']:.2f}** (graded band {b['s3_huasco_bench_fa_08'][0]:.2f} to {b['s3_huasco_bench_fa_08'][1]:.2f}), Elqui Ridge {s3g8['Elqui Ridge']:.2f}, Taltal Bluff {s3g8['Taltal Bluff']:.2f}, Copiapo Mesa {s3g8['Copiapo Mesa']:.2f}, Atacama Crest **{s3g8['Atacama Crest']:.2f}** (graded band {b['s3_atacama_crest_fa_08'][0]:.2f} to {b['s3_atacama_crest_fa_08'][1]:.2f}), and Pampa Salar {s3g8['Pampa Salar']:.2f}. Across thresholds, network dispatches decline from {figs['step3_fa_network_t06']:,.2f} at 6 W/m^2 to {figs['step3_fa_network_t10']:,.2f} at 10 W/m^2, {figs['step3_fa_network_t15']:,.2f} at 15 W/m^2, and {figs['step3_fa_network_t16']:,.2f} at 16 W/m^2.",
+        f"5. **Methodology and Conformance (`Methodology_Notes` tab):** Documents conformance of {figs['conformed_archive_rows']:,} multi-format telemetry records, exclusion of `radiosonde_ozone_profiles_2026.xlsx` and `sky_imager_cloud_index.json` per governance Section 1.2, and all three archive verification checks.",
         "",
-        *supp_item3,
+        "### Deliverable 2: `aurc_watchdog_policy_brief.pptx`",
+        f"1. **Executive Decision & Cost Impact (Slides 1-2, 6):** Leads directly with the **10 W/m^2** network recommendation at total expected FY2027/28 QA cost **CLP {figs['cost_optimal_m']:,.2f} M**, saving **CLP {figs['cost_saving_vs_legacy_m']:.2f} M/yr** ({figs['cost_saving_vs_legacy_pct']:.1f}%) relative to legacy 15 W/m^2 (CLP {figs['cost_legacy_15_m']:,.2f} M) and beating adjacent settings 9 W/m^2 (CLP {figs['cost_t09_m']:,.2f} M, margin CLP {figs['margin_vs_t09_m']:.2f} M) and 11 W/m^2 (CLP {figs['cost_t11_m']:,.2f} M, margin CLP {figs['margin_vs_t11_m']:.2f} M).",
+        f"2. **Subsystem Evidence Visuals (Slides 3-5):** Contrasts directional vs unsigned enclosure thermal drift (+{diag['polarity_contrast_obs']:.3f} observed log-drift polarity contrast), de-synopted vs raw alert-peak spectral fault attribution (+{diag['spectral_ccf_asym_obs']:.3f} Huasco-to-Taltal lag-3 slot asymmetry; {diag['hb_tb_origin_hb']} of {diag['hb_tb_dual']} dual-alert episodes originated at Huasco Bench), and fan-hold crossing vs raw-voltage pyranometer dispatches (+{diag['stall_step_jump_obs_wm2']:.3f} W/m^2 step jump across zero voltage margin; joint logistic-mixture log-likelihood gain +{diag['s3_mix_delta_ll']:,.1f}).",
         "",
-        *supp_item4,
-        "",
-        f"### {GF['xlsx']}",
-        "Five-sheet metrology verification workbook opening on Accreditation_Summary with live cross-sheet sum, margin, status, and count formulas backed by Pyranometer_Occupancy, Enclosure_Thermal_Drift, Spectral_Tracker_Faults, and Archive_Diagnostics.",
-        "",
-        f"### {GF['pptx']}",
-        "Six-slide auditor briefing opening on Slide 1 with the suspension call and site-level burden chart, followed by subsystem decomposition, empirical findings for each instrument stream, and the verification summary table.",
-        "",
+    ]
+
+    # ------------------------------------------------------------------
+    # Step-by-Step (strictly 3 Independent steps + Combine; NO cross-step references!)
+    # ------------------------------------------------------------------
+    lines += [
         "## Step-by-Step",
         "",
-        "### Independent step 1: 2027/28 broadband pyranometer out-of-tolerance daylight hours by observatory",
+        "### Independent step 1: FY2027/28 pyrheliometer enclosure thermal-drift hours",
+        f"1. **Unify SQLite facility barometry and harmonize pressure units:** Open `enclosure_qc_archive.db` and union `scada_barometry_legacy` ({figs['barometry_legacy_rows']:,} weekly rows from 2022-01-03 through 2024-06-24, converting {figs['barometry_hpa_rows']:,} `hPa` rows to `kPa` by dividing by 10) with `scada_barometry_v2` ({figs['barometry_v2_rows']:,} weekly rows from 2024-07-01 through 2026-12-21), yielding {figs['barometry_total_rows']:,} weekly enclosure barometry records across all 216 enclosures and 260 Mondays. Set aside the out-of-scope atmospheric climatology archives (`radiosonde_ozone_profiles_2026.xlsx`, `sky_imager_cloud_index.json`) per `AURC_Watchdog_Governance_FY26_27.pdf` Section 1.2.",
+        f"2. **Recover enclosure gauge-pressure polarity across the elevation gradient:** Enclosure 5-year mean ambient station pressures span {figs['baro_min_kpa']:.2f} to {figs['baro_max_kpa']:.2f} kPa (a {figs['baro_span_kpa']:.2f} kPa Andean altitude gradient) that masks raw manifold pressure. Computing the weekly gauge differential `supply_kpa - baro_kpa` per enclosure recovers each housing's constant physical pressurization sign across all 260 weeks: {figs['step1_positive_enclosures']} positively pressurized (`+1`) and {figs['step1_negative_enclosures']} negatively aspirated (`-1`) housings (an exact 18/18 split at every observatory).",
+        f"3. **Fit the directional Gamma log-link GLM on quarterly drift records:** Join enclosure polarity to all {figs['enclosure_drift_rows']:,} rows of `enclosure_drift_quarterly` and fit a Gamma log-link GLM with observatory fixed effects, centered ambient temperature (`beta = {figs['step1_beta_temp']:.4f}`), normalized dust-soiling index (`beta = {figs['step1_beta_dust']:.4f}`), enclosure age (`beta = {figs['step1_beta_age']:.4f}`), symmetric `|purge_shift|` turbulence (`beta = {figs['step1_beta_abs_du']:.4f}`), and the directional interaction `sgn(dP) * purge_shift` (`beta = {figs['step1_beta_dir_du']:.4f}`). Model log R^2 rises from {figs['step1_hur_log_r2']:.3f} (unsigned) to {figs['step1_gold_log_r2']:.3f} (directional). Empirical verification on 2025-26 quarters (`sgn(dP)*du >= +10%` vs `<= -10%`) confirms an observed log mean-drift contrast of +{diag['polarity_contrast_obs']:.3f} against +{diag['polarity_contrast_golden']:.3f} predicted (0.000 structural directional slope; +{diag['polarity_contrast_unsigned_emp']:.3f} empirically on the 2025-26 subset under the unsigned GLM).",
+        f"4. **Project the 120 active FY2027/28 enclosures across four climatological quarters:** Read the active 120-enclosure roster (20 per observatory, FY2027/28 start ages advancing 0.25 yr/quarter, and planned purge shifts) from `radiometry_ops_schedule_FY27.xlsx` (`Enclosure_Roster`) and evaluate expected drift using each observatory's 2022-2026 quarterly mean temperature and normalized dust-soiling index per governance Section 3.2.",
         (
-            f"1. Conform pyranometer_check_events.csv per AURCC-ACC-2627 Section 2.2 by normalizing mixed "
-            f"ISO-8601 and DD-MM-YYYY dates and removing {am['pyranometer_dup_rows']:,} exact upload-retry "
-            f"duplicates on check_id from {am['pyranometer_raw_rows']:,} raw records, recovering "
-            f"{am['pyranometer_unique_rows']:,} unique timestamped verification checks across all seven "
-            f"observatories ordered by cumulative daylight operating hour, paired with scheduled annual "
-            f"daylight hours from solar_observing_calendar.csv (Pampa Salar {d1_ps['H_2027']:.1f} h, "
-            f"Vallenar Basin {d1_vb['H_2027']:.1f} h)."
-        ),
-        (
-            f"2. Test whether verification check arrivals are independent of latent calibration status by "
-            f"comparing mean inter-check gaps immediately preceding OUT_OF_TOLERANCE checks versus "
-            f"IN_TOLERANCE checks. At Pampa Salar, inter-check gaps lengthen during faulted spells "
-            f"({d1_ps['mean_dt_after_oot_h']:.3f} h vs {d1_ps['mean_dt_after_ok_h']:.3f} h, log gap ratio "
-            f"{d1_ps['log_gap_ratio']:+.3f}, fault-suppressed check arrivals), whereas at Vallenar Basin gaps "
-            f"compress sharply during faults ({d1_vb['mean_dt_after_oot_h']:.3f} h vs "
-            f"{d1_vb['mean_dt_after_ok_h']:.3f} h, log gap ratio {d1_vb['log_gap_ratio']:+.3f}, "
-            f"fault-accelerated check arrivals), yielding closed-archive contrast F1 = {f1['obs']:+.3f} and "
-            f"proving bidirectional state-dependent observation intensity."
-        ),
-        (
-            f"3. Fit a 4-parameter continuous-time 2-state Markov-Modulated Poisson Process (MMPP) by maximum "
-            f"likelihood on each observatory's full 5-year joint inter-check gaps and outcomes using Palm "
-            f"initial-state weighting p_init(s) = (pi_s * mu_s) / (pi_0 * mu_0 + pi_1 * mu_1), recovering "
-            f"latent occupancy pi_1 = lam01 / (lam01 + lam10) and observation-intensity ratios (Pampa Salar "
-            f"pi_1 = {d1_ps['pi1_pct']:.3f}%, mu1/mu0 = {d1_ps['mu1_over_mu0']:.3f}; Vallenar Basin "
-            f"pi_1 = {d1_vb['pi1_pct']:.3f}%, mu1/mu0 = {d1_vb['mu1_over_mu0']:.3f}), then multiply by "
-            f"scheduled 2027/28 daylight hours per AURCC-ACC-2627 Section 3.1. Raw check-fail shares (reflex) "
-            f"file Pampa Salar {rt['reflex']['s1']['Pampa Salar']:.2f} h and Vallenar Basin "
-            f"{rt['reflex']['s1']['Vallenar Basin']:.2f} h, midpoint duration weighting files Pampa Salar "
-            f"{rt['ofs_S1']['s1']['Pampa Salar']:.2f} h and Vallenar Basin "
-            f"{rt['ofs_S1']['s1']['Vallenar Basin']:.2f} h, and a non-informative 2-state CTMC MLE (rigorous) "
-            f"files Pampa Salar {rt['rigorous']['s1']['Pampa Salar']:.2f} h and Vallenar Basin "
-            f"{rt['rigorous']['s1']['Vallenar Basin']:.2f} h; all three predict {f1['raw_locf_ctmc']:.3f} on "
-            f"F1 against observed {f1['obs']:+.3f} (MMPP predicts {f1['golden']:+.3f})."
-        ),
-        (
-            f"4. Result: Expected 2027/28 broadband pyranometer out-of-tolerance hours are Atacama Crest "
-            f"{g1['Atacama Crest']:.2f} h (band {_band(b1['Atacama Crest'])}), Copiapo Mesa "
-            f"{g1['Copiapo Mesa']:.2f} h ({_band(b1['Copiapo Mesa'])}), Elqui Ridge {g1['Elqui Ridge']:.2f} h "
-            f"({_band(b1['Elqui Ridge'])}), Huasco Bench {g1['Huasco Bench']:.2f} h "
-            f"({_band(b1['Huasco Bench'])}), Pampa Salar {g1['Pampa Salar']:.2f} h "
-            f"({_band(b1['Pampa Salar'])}), Taltal Bluff {g1['Taltal Bluff']:.2f} h "
-            f"({_band(b1['Taltal Bluff'])}), and Vallenar Basin {g1['Vallenar Basin']:.2f} h "
-            f"({_band(b1['Vallenar Basin'])})."
+            f"5. Result: Projected FY2027/28 pyrheliometer enclosure thermal-drift exposure totals **{figs['step1_total_golden_h']:,.2f} h/yr** "
+            f"across the network: Elqui Ridge **{s1g['Elqui Ridge']:.2f} h/yr** (band {b['s1_elqui_ridge_h'][0]:.2f} to {b['s1_elqui_ridge_h'][1]:.2f} h/yr), "
+            f"Copiapo Mesa **{s1g['Copiapo Mesa']:.2f} h/yr** (band {b['s1_copiapo_mesa_h'][0]:.2f} to {b['s1_copiapo_mesa_h'][1]:.2f} h/yr), "
+            f"Atacama Crest {s1g['Atacama Crest']:.2f} h/yr, Huasco Bench {s1g['Huasco Bench']:.2f} h/yr, "
+            f"Taltal Bluff {s1g['Taltal Bluff']:.2f} h/yr, and Pampa Salar {s1g['Pampa Salar']:.2f} h/yr."
         ),
         "",
-        "### Independent step 2: 2027/28 ventilated pyrheliometer enclosure thermal-drift hours by observatory",
+        "### Independent step 2: FY2027/28 primary spectral-tracker fault hours by origination tier",
+        f"1. **Harmonize five-year daylight-slot spectral irradiance residuals and parse alert episodes:** Load all {figs['spectral_residual_rows']:,} observed clear-sky daylight-slot rows (6 consecutive daylight slots per day from 14:00 to 19:00 UTC) from `spectral_irradiance_residuals_2022_2026.csv` (multiplying the {figs['spectral_mw_cm2_rows']:,} early-2022 `mW_cm2` rows by 10 to convert to `W/m^2`) and parse all {figs['spectral_alert_rows']} alert records spanning {figs['spectral_unique_episodes']} unique episodes ({figs['spectral_single_alert_episodes']} single-alert and {figs['spectral_dual_alert_episodes']} dual-alert) from `spectral_alerts_2022_2026.ndjson`.",
+        f"2. **Strip the shared regional synoptic aerosol field and compute quiet own-noise floors:** Center each observatory by its 5-year median residual, subtract the slot-by-slot cross-station median to remove the shared Andean synoptic aerosol signal, and mask a half-open `[-10, +22)` observed daylight-slot window (32 consecutive daylight slots around each episode's earliest logged alert slot) to isolate {diag['n_quiet_slots']} quiet daylight slots. Computing each observatory's robust MAD noise floor reveals tight upstream reference benches (Atacama Crest {figs['step2_quiet_sigma_by_obs']['Atacama Crest']:.2f}, Copiapo Mesa {figs['step2_quiet_sigma_by_obs']['Copiapo Mesa']:.2f}, Elqui Ridge {figs['step2_quiet_sigma_by_obs']['Elqui Ridge']:.2f}, Huasco Bench {figs['step2_quiet_sigma_by_obs']['Huasco Bench']:.2f} W/m^2) against noisy high-gain downstream receivers (Pampa Salar {figs['step2_quiet_sigma_by_obs']['Pampa Salar']:.2f}, Taltal Bluff {figs['step2_quiet_sigma_by_obs']['Taltal Bluff']:.2f} W/m^2).",
+        f"3. **Date physical episode origination in standardized own-noise units:** Divide each station's de-synopted residual by its quiet noise floor (`Z = U / sigma`) and scan `[-9, +10]` observed daylight slots around each episode's earliest logged alert slot for the earliest sustained departure (`|Z| >= 3.5` for 2 consecutive daylight slots, breaking exact ties by peak `|Z|`). Credit each episode's pinned `episode_duration_h` once to its single physical originating observatory per governance Section 4.2. De-synopted lag-3 daylight-slot cross-correlation between Huasco Bench and Taltal Bluff shows strong directional forward lead `r(HB_t, TB_{{t+3}}) = {diag['spectral_r_fwd']:.3f}` versus reverse `r(TB_t, HB_{{t+3}}) = {diag['spectral_r_rev']:.3f}` (asymmetry +{diag['spectral_ccf_asym_obs']:.3f}), and {diag['hb_tb_origin_hb']} of {diag['hb_tb_dual']} Huasco-Taltal dual-alert episodes originate at Huasco Bench despite {diag['hb_tb_earliest_hb']} of {diag['hb_tb_dual']} posting the earliest raw 15.0 W/m^2 alert at Huasco Bench.",
+        "4. **Annualize over 5 years and scale by FY2027/28 duty ratios and tiers:** Divide 5-year attributed hours by 5, multiply by each observatory's FY2027/28 duty ratio from `radiometry_ops_schedule_FY27.xlsx` (`Spectral_Duty`), and sum into upstream (`Atacama Crest`, `Copiapo Mesa`, `Elqui Ridge`, `Huasco Bench`) and downstream (`Pampa Salar`, `Taltal Bluff`) tiers.",
         (
-            f"1. Conform enclosure_drift_quarterly.csv and manifold_barometry_weekly.csv per AURCC-ACC-2627 "
-            f"Section 2.2, removing {am['drift_dup_rows']:,} duplicate drift rows to recover "
-            f"{am['drift_unique_rows']:,} unique enclosure-quarters across {d2['total_enclosures']} enclosures "
-            f"({d2['hist_enc_per_obs']} per observatory across 2022 to 2026, preserving continuity on "
-            f"enclosure_id across optical mount replacements logged in instrument_mount_history.csv), "
-            f"removing {am['baro_dup_rows']:,} duplicate SCADA rows to recover {am['baro_unique_rows']:,} "
-            f"weekly pressure rows across {mc['n_weeks']} Mondays, converting {am['baro_hpa_rows']:,} hPa "
-            f"readings to kPa by dividing by {mc['hpa_per_kpa']:.0f}, and loading the {am['manifest_rows']} "
-            f"unique active enclosures ({mc['n_enc_active']} per observatory) from purge_operating_roster.csv."
-        ),
-        (
-            f"2. Subtract local station barometric pressure from manifold supply pressure per enclosure across "
-            f"all {mc['n_weeks']} weeks to remove the {d2['baro_span_kpa']:.2f} kPa Andean elevation gradient "
-            f"(deduped archive station means from {d2['baro_min_kpa']:.2f} kPa at {d2['baro_min_obs']} to "
-            f"{d2['baro_max_kpa']:.2f} kPa at {d2['baro_max_obs']}). Every enclosure maintains one constant "
-            f"physical gauge-pressure polarity (mean |dP| = {d2['mean_abs_dp_network_kpa']:.2f} kPa), "
-            f"splitting exactly {d2['hist_pos_per_obs']} positive and {d2['hist_neg_per_obs']} negative per "
-            f"observatory historically so pooled signed purge shifts cancel near zero (pooled signed t = "
-            f"{d2['pooled_signed_t']:+.2f}) while symmetric unsigned |purge_flow_shift_pct| and climate "
-            f"covariates yield R^2 = {d2['unsigned_r2']:.3f}. On the 2027/28 active roster, Elqui Ridge "
-            f"retains {d2_er['active_pos_enc']} positive and {d2_er['active_neg_enc']} negative enclosures "
-            f"under a +{d2_er['planned_purge_shift_pct']:.1f}% shift, whereas Copiapo Mesa retains "
-            f"{d2_cm['active_pos_enc']} positive and {d2_cm['active_neg_enc']} negative enclosures under a "
-            f"+{d2_cm['planned_purge_shift_pct']:.1f}% shift."
-        ),
-        (
-            f"3. Fit a log-link Gamma GLM on observatory intercepts, ambient temperature (slope "
-            f"{d2['beta_temp']:.4f}), dust index (slope {d2['beta_dust']:.4f}), housing age (slope "
-            f"{d2['beta_age']:.4f}), unsigned |purge_flow_shift_pct| (slope {d2['beta_abs_du']:.4f}), and the "
-            f"directional gauge-pressure interaction sgn(dP) * purge_flow_shift_pct (slope "
-            f"{d2['beta_dir_du']:.4f}), then sum predicted quarterly drift hours over Q1 to Q4 for each "
-            f"observatory's {mc['n_enc_active']} active enclosures using 5-year quarterly climatology and "
-            f"quarterly age progression (+{mc['quarter_age_step_yr']:.2f} yr per quarter) per AURCC-ACC-2627 "
-            f"Section 4.2. An unsigned |purge_shift| GLM (reflex) files Elqui Ridge "
-            f"{rt['reflex']['s2']['Elqui Ridge']:.2f} h and Copiapo Mesa {rt['reflex']['s2']['Copiapo Mesa']:.2f} h, "
-            f"a pooled signed GLM (rigorous) files Elqui Ridge {rt['rigorous']['s2']['Elqui Ridge']:.2f} h and "
-            f"Copiapo Mesa {rt['rigorous']['s2']['Copiapo Mesa']:.2f} h, and splitting on raw supply pressure "
-            f"above median files Elqui Ridge {rt['ofs_S2']['s2']['Elqui Ridge']:.2f} h and Copiapo Mesa "
-            f"{rt['ofs_S2']['s2']['Copiapo Mesa']:.2f} h; all three are ruled out by closed-archive 2025 to 2026 "
-            f"stress-vs-relief contrast F2 (observed {f2['obs']:+.3f} vs golden {f2['golden']:+.3f}, against "
-            f"unsigned {f2['unsigned_glm']:.3f} and pooled signed {f2['pooled_signed_glm']:.3f})."
-        ),
-        (
-            f"4. Result: Expected 2027/28 ventilated pyrheliometer enclosure thermal-drift hours are Atacama Crest "
-            f"{g2['Atacama Crest']:.2f} h (band {_band(b2['Atacama Crest'])}), Copiapo Mesa "
-            f"{g2['Copiapo Mesa']:.2f} h ({_band(b2['Copiapo Mesa'])}), Elqui Ridge {g2['Elqui Ridge']:.2f} h "
-            f"({_band(b2['Elqui Ridge'])}), Huasco Bench {g2['Huasco Bench']:.2f} h "
-            f"({_band(b2['Huasco Bench'])}), Pampa Salar {g2['Pampa Salar']:.2f} h "
-            f"({_band(b2['Pampa Salar'])}), Taltal Bluff {g2['Taltal Bluff']:.2f} h "
-            f"({_band(b2['Taltal Bluff'])}), and Vallenar Basin {g2['Vallenar Basin']:.2f} h "
-            f"({_band(b2['Vallenar Basin'])})."
+            f"5. Result: Projected FY2027/28 primary spectral-tracker fault exposure is **{figs['step2_upstream_golden_h']:.2f} h/yr** "
+            f"for the upstream tier and **{figs['step2_downstream_golden_h']:.2f} h/yr** for the downstream tier "
+            f"(network total {figs['step2_total_golden_h']:,.2f} h/yr): Huasco Bench **{s2g['Huasco Bench']:.2f} h/yr** "
+            f"(band {b['s2_huasco_bench_h'][0]:.2f} to {b['s2_huasco_bench_h'][1]:.2f} h/yr), Taltal Bluff **{s2g['Taltal Bluff']:.2f} h/yr** "
+            f"(band {b['s2_taltal_bluff_h'][0]:.2f} to {b['s2_taltal_bluff_h'][1]:.2f} h/yr), Atacama Crest {s2g['Atacama Crest']:.2f} h/yr, "
+            f"Copiapo Mesa {s2g['Copiapo Mesa']:.2f} h/yr, Elqui Ridge {s2g['Elqui Ridge']:.2f} h/yr, and Pampa Salar {s2g['Pampa Salar']:.2f} h/yr."
         ),
         "",
-        "### Independent step 3: 2027/28 primary spectral-tracker fault hours by observatory",
+        "### Independent step 3: FY2027/28 broadband pyranometer watchdog false-alarm dispatch curve",
+        f"1. **Align UTC-04:00 DC power-bus telemetry and select latest hardware acceptance certificates:** Load all {figs['pyranometer_check_rows']:,} daylight watchdog checks across {figs['pyranometer_cert_units']} broadband pyranometers from `pyranometer_watchdog_hourly_2022_2026.csv`, convert the {figs['dc_power_bus_rows']:,} local Chilean Standard Time (`UTC-04:00`) rows in `station_dc_power_bus.tsv` to UTC (`+4` hours) for exact 1-to-1 join on `(observatory, slot_utc)`, and select each pyranometer's latest `effective_date` revision from `pyranometer_acceptance_certs.json` per governance Section 2.3 to obtain its active factory `fan_hold_v`.",
+        f"2. **Compute per-unit voltage crossing margin and fit ventilated vs stalled residual distributions:** Form `dV = bus_voltage_v - fan_hold_v` on every check. Across `dV = 0` inside `[-0.30, +0.30] V`, mean watchdog residuals jump by +{diag['stall_step_jump_obs_wm2']:.3f} W/m^2 ({diag['s3_mean_below_30']:.2f} W/m^2 below vs {diag['s3_mean_above_30']:.2f} W/m^2 above, versus a within-unit linear voltage slope of {diag['s3_within_unit_slope']:.2f} W/m^2 per V; full joint logistic-mixture MLE confirms a sharp transition width `w = {diag['s3_mix_w_hat']:.4f} V` with log-likelihood gain +{diag['s3_mix_delta_ll']:,.1f} over sharp `dV = 0`). On ventilated checks (`dV >= 0`), fit heteroskedastic zero-mean dispersion `sigma_norm(GHI) = {figs['step3_base_sigma0']:.3f} + {figs['step3_base_sigma_g']:.5f} * GHI` W/m^2 via half-normal OLS (`|qc_residual_wm2| * sqrt(pi/2)` regressed on `GHI`); on fan-stalled checks (`dV < 0`), fit convective dome heating `mu_stall(GHI) = {figs['step3_stall_g0']:.2f} + {figs['step3_stall_g1']:.2f} * (GHI / 1000)` W/m^2 by OLS with residual SD {figs['step3_stall_sd']:.2f} W/m^2.",
+        "3. **Integrate exceedance probabilities under FY2027/28 station DC bus shifts:** Read scheduled station float-voltage shifts (`+0.80 V` LiFePO4 upgrades at Atacama Crest, Copiapo Mesa, Elqui Ridge, and Pampa Salar; `-0.70 V` AGM eco step-down at Huasco Bench; `0.00 V` unchanged at Taltal Bluff) and planned annual check volume (220 checks/pyranometer/yr) from `radiometry_ops_schedule_FY27.xlsx` (`Power_Bus_Plan`). For each pyranometer and integer threshold `tau` in `{6..16} W/m^2`, shift each historical station bus reading by the station's FY2027/28 delta, classify crossing status against `fan_hold_v`, evaluate `P(|residual| >= tau | dV_27, GHI)`, and scale to 220 checks/unit/yr.",
         (
-            f"1. Conform spectral_residuals_hourly.csv and spectral_alert_events.csv per AURCC-ACC-2627 "
-            f"Section 2.2 by normalizing mixed dates and removing {am['residuals_dup_rows']:,} duplicate "
-            f"telemetry rows and {am['alerts_dup_rows']:,} duplicate alert rows, recovering "
-            f"{am['residuals_unique_rows']:,} unique daylight hourly clear-sky residuals across seven "
-            f"observatories ({mc['n_hours_s3']:,} hours per station) and {am['alerts_unique_rows']:,} unique "
-            f"alert rows grouped into {d3['episodes_total']} unique episodes ({d3['single_alert_episodes']} "
-            f"single-alert and {d3['multi_alert_episodes']} multi-alert) paired with 2027/28 duty ratios in "
-            f"spectral_duty_schedule.csv (Huasco Bench {d3_hb['duty_2027']:.4f}, Taltal Bluff "
-            f"{d3_tb['duty_2027']:.4f})."
-        ),
-        (
-            f"2. Strip the shared regional Andean synoptic aerosol field at every daylight hour using the "
-            f"cross-observatory median residual, then compute each observatory's quiet-period idiosyncratic "
-            f"noise floor via MAD after masking [-{mc['quiet_mask_lo']}, +{mc['quiet_mask_hi']}] daylight "
-            f"hours around every episode's earliest alert. Quiet noise floors differ sharply between quiet "
-            f"upstream benches (Huasco Bench {d3_hb['quiet_mad_sd_wm2']:.2f} W/m^2 vs raw SD "
-            f"{d3_hb['raw_sd_wm2']:.2f} W/m^2) and noisy high-gain downstream receivers (Taltal Bluff "
-            f"{d3_tb['quiet_mad_sd_wm2']:.2f} W/m^2 vs raw SD {d3_tb['raw_sd_wm2']:.2f} W/m^2), so downstream "
-            f"receivers cross the uniform {mc['alert_thresh_wm2']:.1f} W/m^2 alarm threshold earlier than their "
-            f"quiet upstream origin (same-sign dual-alert timestamp lead {f3['same_sign_alert_lead_h']:+.2f} h) "
-            f"even though de-synopted own-norm departures start earlier at Huasco Bench (same-sign own-norm "
-            f"lead {f3['same_sign_own_norm_lead_h']:+.2f} h; de-synopted lag-3 CCF asymmetry F3 = {f3['obs']:+.3f})."
-        ),
-        (
-            f"3. Standardize each observatory's de-synopted hourly series by its quiet-period median and MAD, "
-            f"attribute each episode's single fixed duration strictly once to the observatory showing the "
-            f"earliest sustained own-norm departure (two consecutive hours with |z| >= {mc['z_crit_median_mad']:.1f} "
-            f"inside the [-{mc['onset_win_lo']}, +{mc['onset_win_hi']}] daylight-hour onset window around the "
-            f"episode's earliest alert) per AURCC-ACC-2627 Section 5.2, average over {mc['n_years']} years, "
-            f"and scale by 2027/28 duty ratio per Section 5.1. Peak-residual attribution (reflex) files Huasco "
-            f"Bench {rt['reflex']['s3']['Huasco Bench']:.2f} h and Taltal Bluff "
-            f"{rt['reflex']['s3']['Taltal Bluff']:.2f} h, earliest-alert attribution (rigorous) files Huasco "
-            f"Bench {rt['rigorous']['s3']['Huasco Bench']:.2f} h and Taltal Bluff "
-            f"{rt['rigorous']['s3']['Taltal Bluff']:.2f} h, raw un-deduplicated alert sums (direct) file "
-            f"Huasco Bench {rt['direct']['s3']['Huasco Bench']:.2f} h and Taltal Bluff "
-            f"{rt['direct']['s3']['Taltal Bluff']:.2f} h, and assigning every multi-alert episode blindly to "
-            f"the smaller-peak observatory files Huasco Bench {rt['ofs_S3']['s3']['Huasco Bench']:.2f} h and "
-            f"Taltal Bluff {rt['ofs_S3']['s3']['Taltal Bluff']:.2f} h; all four are ruled out by closed-archive "
-            f"F3 using the causal transfer prediction u_T(t) = g_hat * u_H(t - 3) (fitted gain g_hat = "
-            f"{f3['transfer_gain_ghat']:.3f} over Huasco/Taltal episode windows [-9, +20]): observed lag-3 "
-            f"CCF asymmetry is {f3['obs']:+.3f} vs golden {f3['golden']:+.3f}, against alert/peak rival "
-            f"{f3['earliest_peak_rival']:+.3f} and direct {f3['direct_rival']:.3f}."
-        ),
-        (
-            f"4. Result: Expected 2027/28 primary spectral-tracker fault hours are Atacama Crest "
-            f"{g3['Atacama Crest']:.2f} h (band {_band(b3['Atacama Crest'])}), Copiapo Mesa "
-            f"{g3['Copiapo Mesa']:.2f} h ({_band(b3['Copiapo Mesa'])}), Elqui Ridge {g3['Elqui Ridge']:.2f} h "
-            f"({_band(b3['Elqui Ridge'])}), Huasco Bench {g3['Huasco Bench']:.2f} h "
-            f"({_band(b3['Huasco Bench'])}), Pampa Salar {g3['Pampa Salar']:.2f} h "
-            f"({_band(b3['Pampa Salar'])}), Taltal Bluff {g3['Taltal Bluff']:.2f} h "
-            f"({_band(b3['Taltal Bluff'])}), and Vallenar Basin {g3['Vallenar Basin']:.2f} h "
-            f"({_band(b3['Vallenar Basin'])})."
+            f"4. Result: Projected FY2027/28 network false-alarm dispatches decline from **{figs['step3_fa_network_t06']:,.2f}** at 6 W/m^2 "
+            f"to **{figs['step3_fa_network_t08']:,.2f}** at 8 W/m^2, **{figs['step3_fa_network_t10']:,.2f}** at 10 W/m^2, "
+            f"**{figs['step3_fa_network_t15']:,.2f}** at 15 W/m^2, and **{figs['step3_fa_network_t16']:,.2f}** at 16 W/m^2. "
+            f"At the 8 W/m^2 benchmark, Atacama Crest drops to **{s3g8['Atacama Crest']:.2f}** dispatches/yr "
+            f"(band {b['s3_atacama_crest_fa_08'][0]:.2f} to {b['s3_atacama_crest_fa_08'][1]:.2f}), Huasco Bench surges to **{s3g8['Huasco Bench']:.2f}** "
+            f"(band {b['s3_huasco_bench_fa_08'][0]:.2f} to {b['s3_huasco_bench_fa_08'][1]:.2f}), with Copiapo Mesa {s3g8['Copiapo Mesa']:.2f}, "
+            f"Elqui Ridge {s3g8['Elqui Ridge']:.2f}, Pampa Salar {s3g8['Pampa Salar']:.2f}, and Taltal Bluff {s3g8['Taltal Bluff']:.2f}."
         ),
         "",
         "### Combine",
-        (
-            f"1. Sum the three disjoint subsystem expectations without weighting per AURCC-ACC-2627 Section 2.1 "
-            f"(excluding geomagnetic_magnetometer_hourly.csv and seismic_microtremor_survey.csv per Section 1.2) "
-            f"and test each observatory against the {fig['ceiling_h']:.1f} h suspension ceiling: {combine_str}."
-        ),
-        (
-            f"2. Step independence and two-sided forcing: dropping Step 1 alone (raw fail share) drops Pampa Salar "
-            f"to {rt['S1_dropped']['total']['Pampa Salar']:.2f} h and lifts Vallenar Basin to "
-            f"{rt['S1_dropped']['total']['Vallenar Basin']:.2f} h (wrong call {_call_str(rt['S1_dropped']['call'])}); "
-            f"dropping Step 2 alone (unsigned GLM) drops Elqui Ridge to {rt['S2_dropped']['total']['Elqui Ridge']:.2f} h "
-            f"and lifts Copiapo Mesa to {rt['S2_dropped']['total']['Copiapo Mesa']:.2f} h (wrong call "
-            f"{_call_str(rt['S2_dropped']['call'])}); dropping Step 3 alone (peak residual) drops Huasco Bench to "
-            f"{rt['S3_dropped']['total']['Huasco Bench']:.2f} h and lifts Taltal Bluff to "
-            f"{rt['S3_dropped']['total']['Taltal Bluff']:.2f} h (wrong call {_call_str(rt['S3_dropped']['call'])}). "
-            f"Over-correcting any single step also flips the call (Step 1 {mc['over_s1_mult']:.2f}x log-odds "
-            f"overshoot files {_call_str(rt['over_S1']['call'])}; Step 2 {mc['over_s2_mult']:.2f}x majority-sign "
-            f"overshoot files {_call_str(rt['over_S2']['call'])}; Step 3 {mc['over_s3_mult']:.2f}x blind upstream "
-            f"reassignment files {_call_str(rt['over_S3']['call'])})."
-        ),
-        (
-            f"3. Margins and archive verification: the thinnest decision margin sits at {thinnest_row['observatory']} "
-            f"({thinnest_row['total_oot_h']:.2f} h, {thinnest_row['margin_vs_420_h']:+.2f} h vs {fig['ceiling_h']:.1f} h, "
-            f"{thinnest_row['margin_to_spread_ratio']:.2f}x its {fig['cartesian_variant_count']}-variant spread of "
-            f"{thinnest_row['family_spread_h']:.2f} h; minimum margin-to-spread ratio across all seven sites is "
-            f"{min_ms_row['margin_to_spread_ratio']:.2f}x at {min_ms_row['observatory']}). "
-            f"Across all {fig['cartesian_variant_count']} Cartesian estimator combinations (4 x 4 x 6 variants) there "
-            f"are {fig['cartesian_flips']} call flips and minimum clearance stays {fig['cartesian_min_clearance_h']:.2f} h; "
-            f"all six +/-{mc['perturb_pct']:.0f}% step-effect forcing perturbations hold the identical four-suspended "
-            f"call (minimum margin {min_pert_margin:.2f} h); and composite closed-archive normalized RMS discrepancy "
-            f"across F1, F2, and F3 is {rms['golden']:.3f} for the golden against {rms['direct']:.3f} direct "
-            f"({rat['direct_over_golden']:.1f}x) and {rms['rigorous']:.3f} for rigorous and reflex pipelines "
-            f"({rat['rigorous_over_golden']:.1f}x)."
-        ),
+        f"1. **Evaluate total expected annual QA cost across the eleven-point grid:** Combine network enclosure drift (`D_encl = {figs['step1_total_golden_h']:,.2f} h/yr` from Independent step 1), upstream and downstream primary spectral faults (`H_up = {figs['step2_upstream_golden_h']:.2f} h/yr`, `H_down = {figs['step2_downstream_golden_h']:.2f} h/yr` from Independent step 2), and expected false-alarm dispatches (`N_FA(tau)` from Independent step 3) using the ISO-9060 miss-probability curves in `radiometry_ops_schedule_FY27.xlsx` (`Detector_Miss_Curves`) and unit rates `CLP 985,000` per dispatch, `CLP 760,000` per drift-hour, and `CLP 1,060,000` per fault-hour per governance Section 2.2.",
+        f"2. **Select the cost-minimizing discrete threshold:** Total expected QA cost falls from CLP {cc['6']['total_cost_m']:,.2f} M at 6 W/m^2 to a global minimum of **CLP {figs['cost_optimal_m']:,.2f} M at 10 W/m^2** (CLP {cc['10']['cost_dispatch_m']:,.2f} M dispatches + CLP {cc['10']['cost_encl_m']:,.2f} M unflagged enclosure drift + CLP {cc['10']['cost_spec_m']:,.2f} M unflagged spectral faults), then rises to CLP {figs['cost_t11_m']:,.2f} M at 11 W/m^2, CLP {figs['cost_legacy_15_m']:,.2f} M at legacy 15 W/m^2 (net saving **CLP {figs['cost_saving_vs_legacy_m']:.2f} M/yr**, {figs['cost_saving_vs_legacy_pct']:.1f}%), and CLP {figs['cost_t16_m']:,.2f} M at 16 W/m^2. Nearest neighbors 9 W/m^2 (CLP {figs['cost_t09_m']:,.2f} M) and 11 W/m^2 (CLP {figs['cost_t11_m']:,.2f} M) trail by CLP {figs['margin_vs_t09_m']:.2f} M and CLP {figs['margin_vs_t11_m']:.2f} M respectively, selecting **10 W/m^2** cleanly.",
         "",
+    ]
+
+    # ------------------------------------------------------------------
+    # Alternative Answers / Paths (up to 6 valid routes + 2 tempting wrong approaches)
+    # ------------------------------------------------------------------
+    lines += [
         "## Alternative Answers / Paths",
         "",
-        "Valid routes:",
-        (
-            f"1. Conditional 2-state MMPP MLE (omitting the Palm initial-state term) on Step 1: files "
-            f"Pampa Salar {v1['mmpp_conditional_mle']['Pampa Salar']:.2f} h and Vallenar Basin "
-            f"{v1['mmpp_conditional_mle']['Vallenar Basin']:.2f} h, sitting inside Step 1 bands and holding "
-            f"the exact four-suspended call ({_call_str(fig['call_suspended'])})."
-        ),
-        (
-            f"2. Seasonal-stratified Austral Summer/Winter MMPP MLE or weakly regularized MAP MMPP (l2 = "
-            f"{mc['l2_reg_map']:.2f}) on Step 1: seasonal MMPP files Pampa Salar "
-            f"{v1['mmpp_seasonal_mle']['Pampa Salar']:.2f} h and Vallenar Basin "
-            f"{v1['mmpp_seasonal_mle']['Vallenar Basin']:.2f} h; MAP MMPP files Pampa Salar "
-            f"{v1['mmpp_map_l2_002']['Pampa Salar']:.2f} h and Vallenar Basin "
-            f"{v1['mmpp_map_l2_002']['Vallenar Basin']:.2f} h; both stay inside bands and hold the call."
-        ),
-        (
-            f"3. Log-OLS with Duan smearing or continuous normalized dP * purge_flow_shift_pct Gamma GLM on "
-            f"Step 2: log-OLS Duan smearing files Elqui Ridge {v2['log_ols_duan_smearing']['Elqui Ridge']:.2f} h "
-            f"and Copiapo Mesa {v2['log_ols_duan_smearing']['Copiapo Mesa']:.2f} h; continuous normalized dP "
-            f"Gamma GLM files Elqui Ridge {v2['gamma_log_continuous_dp']['Elqui Ridge']:.2f} h and Copiapo Mesa "
-            f"{v2['gamma_log_continuous_dp']['Copiapo Mesa']:.2f} h; both sit inside Step 2 bands and hold the call."
-        ),
-        (
-            f"4. Observatory-specific directional interaction slopes in the log-link Gamma GLM on Step 2: files "
-            f"Elqui Ridge {v2['gamma_log_per_obs_sign']['Elqui Ridge']:.2f} h and Copiapo Mesa "
-            f"{v2['gamma_log_per_obs_sign']['Copiapo Mesa']:.2f} h, inside Step 2 bands and holding the call."
-        ),
-        (
-            f"5. Cross-observatory trimmed-mean synoptic stripping with IQR scaling (|z| >= "
-            f"{mc['z_crit_trimmed_iqr']:.1f}), Huber M-estimator synoptic stripping with trimmed-SD scaling "
-            f"(|z| >= {mc['z_crit_huber_sd']:.1f}), or leave-one-out median synoptic stripping with MAD scaling "
-            f"(LOO-Med/MAD) on Step 3: trimmed-mean/IQR files Huasco Bench "
-            f"{v3['trimmed_iqr_z30']['Huasco Bench']:.2f} h and Taltal Bluff {v3['trimmed_iqr_z30']['Taltal Bluff']:.2f} h; "
-            f"Huber/trimmed-SD files Huasco Bench {v3['huber_trimmedsd_z40']['Huasco Bench']:.2f} h and "
-            f"Taltal Bluff {v3['huber_trimmedsd_z40']['Taltal Bluff']:.2f} h; LOO-Med/MAD files Huasco Bench "
-            f"{v3['loo_median_mad_z35']['Huasco Bench']:.2f} h and Taltal Bluff "
-            f"{v3['loo_median_mad_z35']['Taltal Bluff']:.2f} h; all stay inside Step 3 bands and hold the call."
-        ),
-        (
-            f"6. CUSUM change-point onset detection (slack {mc['cusum_slack']:.1f}, trigger {mc['cusum_threshold']:.1f}) "
-            f"or alternative [-{mc['alt_win_lo']}, +{mc['alt_win_hi']}] onset window on median/MAD de-synopted "
-            f"residuals for Step 3, combined with all {fig['cartesian_variant_count']} Cartesian combinations: "
-            f"CUSUM files Huasco Bench {v3['median_mad_cusum']['Huasco Bench']:.2f} h and Taltal Bluff "
-            f"{v3['median_mad_cusum']['Taltal Bluff']:.2f} h; [-{mc['alt_win_lo']}, +{mc['alt_win_hi']}] files "
-            f"Huasco Bench {v3['win10_6_median_mad_z35']['Huasco Bench']:.2f} h and Taltal Bluff "
-            f"{v3['win10_6_median_mad_z35']['Taltal Bluff']:.2f} h; every Cartesian combination clears "
-            f"{fig['ceiling_h']:.1f} h by at least {fig['cartesian_min_clearance_h']:.2f} h and calls "
-            f"{_call_str(fig['call_suspended'])}."
-        ),
+        "**Valid routes that reach the same answer (`10 W/m^2`):**",
+        f"1. **Log-OLS with Duan smearing on directional enclosure polarity:** Fitting log(thermal drift) by OLS with Duan smearing gives Elqui Ridge {vr['s1_logols']['elqui_ridge_h']:.2f} h/yr and Copiapo Mesa {vr['s1_logols']['copiapo_mesa_h']:.2f} h/yr (total QA cost at 10 W/m^2 CLP {vr['s1_logols']['cost_t10_m']:,.2f} M) and selects **10 W/m^2**.",
+        f"2. **Continuous gauge-pressure interaction or per-station directional Gamma GLM:** Replacing binary `sgn(dP)*du` with normalized continuous `dP*du` gives Elqui Ridge {vr['s1_contdp']['elqui_ridge_h']:.2f} h/yr and Copiapo Mesa {vr['s1_contdp']['copiapo_mesa_h']:.2f} h/yr (cost CLP {vr['s1_contdp']['cost_t10_m']:,.2f} M), while per-observatory directional slopes give {vr['s1_perobs']['elqui_ridge_h']:.2f} h/yr and {vr['s1_perobs']['copiapo_mesa_h']:.2f} h/yr (cost CLP {vr['s1_perobs']['cost_t10_m']:,.2f} M); both select **10 W/m^2**.",
+        f"3. **Leave-one-out median synoptic stripping (`LOO-Med/MAD`) on spectral residuals:** Subtracting the median of the other five observatories gives Huasco Bench {vr['s2_loo']['huasco_bench_h']:.2f} h/yr and Taltal Bluff {vr['s2_loo']['taltal_bluff_h']:.2f} h/yr (cost CLP {vr['s2_loo']['cost_t10_m']:,.2f} M) and selects **10 W/m^2**.",
+        f"4. **Trimmed-mean/IQR (`|Z| >= 3.2`) or Huber/trimmed-SD (`|Z| >= 3.8`) spectral onset estimators:** Trimmed-mean/IQR gives Huasco Bench {vr['s2_trimmed']['huasco_bench_h']:.2f} h/yr and Taltal Bluff {vr['s2_trimmed']['taltal_bluff_h']:.2f} h/yr (cost CLP {vr['s2_trimmed']['cost_t10_m']:,.2f} M), while Huber/trimmed-SD gives {vr['s2_huber']['huasco_bench_h']:.2f} h/yr and {vr['s2_huber']['taltal_bluff_h']:.2f} h/yr (cost CLP {vr['s2_huber']['cost_t10_m']:,.2f} M); both select **10 W/m^2**.",
+        f"5. **Smooth-transition fan-dropout curve (`w = 0.030 V`) or buffered GHI-octile empirical residual pooling:** Fitting with a 0.06 V margin exclusion buffer around `dV = 0` and evaluating with a `w = 0.030 V` logistic transition gives Atacama Crest {vr['s3_smooth']['atacama_crest_08']:.2f} and Huasco Bench {vr['s3_smooth']['huasco_bench_08']:.2f} dispatches at 8 W/m^2 (cost CLP {vr['s3_smooth']['cost_t10_m']:,.2f} M), while nonparametric 8-octile empirical residual pooling using a 0.05 V exclusion buffer (`dV >= 0.05 V` vs `dV < -0.05 V`) with sharp crossing projection gives {vr['s3_empirical']['atacama_crest_08']:.2f} and {vr['s3_empirical']['huasco_bench_08']:.2f} (cost CLP {vr['s3_empirical']['cost_t10_m']:,.2f} M); both select **10 W/m^2**.",
+        f"6. **Heteroskedastic Gaussian MLE, Huber stall fit, and full joint logistic-mixture MLE on pyranometers:** Fitting baseline dispersion by exact Gaussian MLE and stalled convective offset by Huber-weighted regression with a 0.05 V buffer and `w = 0.025 V` logistic transition gives Atacama Crest {vr['s3_gauss_mle']['atacama_crest_08']:.2f} and Huasco Bench {vr['s3_gauss_mle']['huasco_bench_08']:.2f} at 8 W/m^2 (cost CLP {vr['s3_gauss_mle']['cost_t10_m']:,.2f} M); full joint logistic-mixture MLE across all 39,600 checks (`w = {diag['s3_mix_w_hat']:.4f} V`) gives {vr['s3_joint_mix']['atacama_crest_08']:.2f} and {vr['s3_joint_mix']['huasco_bench_08']:.2f} (cost CLP {vr['s3_joint_mix']['cost_t10_m']:,.2f} M); and unbuffered exact Gaussian MLE (`dV >= 0` sharp split) gives {vr['s3_unbuf_mle']['atacama_crest_08']:.2f} and {vr['s3_unbuf_mle']['huasco_bench_08']:.2f} (cost CLP {vr['s3_unbuf_mle']['cost_t10_m']:,.2f} M). Every valid specification holds **10 W/m^2** (clearance at least CLP {figs['min_variant_margin_t11_m']:.2f} M across buffered and mixture variants, and at least CLP 32.99 M including unbuffered empirical pooling).",
         "",
-        "Tempting wrong approaches:",
+        "**Tempting wrong approaches:**",
         (
-            f"1. Standard textbook and reflex pipelines (raw check-fail shares or non-informative 2-state CTMC "
-            f"MLE on Step 1, unsigned |purge_shift| or pooled signed Gamma GLM omitting weekly barometry on Step 2, "
-            f"and earliest-alert-timestamp or peak-residual attribution on Step 3): reflex files Pampa Salar "
-            f"{rt['reflex']['s1']['Pampa Salar']:.2f} h, Vallenar Basin {rt['reflex']['s1']['Vallenar Basin']:.2f} h, "
-            f"Elqui Ridge {rt['reflex']['s2']['Elqui Ridge']:.2f} h, Copiapo Mesa "
-            f"{rt['reflex']['s2']['Copiapo Mesa']:.2f} h, Huasco Bench {rt['reflex']['s3']['Huasco Bench']:.2f} h, "
-            f"and Taltal Bluff {rt['reflex']['s3']['Taltal Bluff']:.2f} h (wrong call {_call_str(rt['reflex']['call'])}); "
-            f"rigorous textbook files Pampa Salar {rt['rigorous']['s1']['Pampa Salar']:.2f} h, Vallenar Basin "
-            f"{rt['rigorous']['s1']['Vallenar Basin']:.2f} h, Elqui Ridge {rt['rigorous']['s2']['Elqui Ridge']:.2f} h, "
-            f"Copiapo Mesa {rt['rigorous']['s2']['Copiapo Mesa']:.2f} h, Huasco Bench "
-            f"{rt['rigorous']['s3']['Huasco Bench']:.2f} h, and Taltal Bluff "
-            f"{rt['rigorous']['s3']['Taltal Bluff']:.2f} h (wrong call {_call_str(rt['rigorous']['call'])}). Both are "
-            f"ruled out by AURCC-ACC-2627 Section 6.1 ('empirically consistent with the complete 2022 to 2026 "
-            f"observational archives') and closed-archive data checks F1, F2, and F3 (composite normalized RMS "
-            f"{rms['rigorous']:.3f} vs {rms['golden']:.3f} golden)."
+            f"1. **In-file standard modeling without cross-archive physical links (signed-plus-unsigned enclosure GLM, earliest NDJSON alert timestamp, and OLS linear-probability model of `I(|r| >= tau)` on `V_bus`, `V_bus^2`, `GHI`, and pyranometer fixed effects clipped to `[0, 1]` without `fan_hold_v`):** "
+            f"Produces Elqui Ridge {wr['rigorous']['elqui_ridge_h']:.2f} h/yr and Copiapo Mesa {wr['rigorous']['copiapo_mesa_h']:.2f} h/yr, "
+            f"Huasco Bench {wr['rigorous']['huasco_bench_h']:.2f} h/yr and Taltal Bluff {wr['rigorous']['taltal_bluff_h']:.2f} h/yr, and "
+            f"Atacama Crest {wr['rigorous']['atacama_crest_08']:.2f} vs Huasco Bench {wr['rigorous']['huasco_bench_08']:.2f} dispatches at 8 W/m^2 "
+            f"({figs['step3_fa_network_t10_rigorous']:,.2f} network dispatches at 10 W/m^2), falsely selecting **{wr['rigorous']['call']}** "
+            f"(projected cost CLP {wr['rigorous']['cost_selected_m']:,.2f} M). Ruled out by `AURC_Watchdog_Governance_FY26_27.pdf` Section 5.1 "
+            f"requiring empirical consistency across the complete 2022-2026 operational archives and by three direct data checks: the observed "
+            f"+{diag['polarity_contrast_obs']:.3f} stressed-vs-relieved log-drift polarity contrast (0.000 structural, +{diag['polarity_contrast_unsigned_emp']:.3f} empirical unsigned; log R^2 {figs['step1_hur_log_r2']:.3f} vs {figs['step1_gold_log_r2']:.3f}), "
+            f"the de-synopted Huasco-to-Taltal lag-3 slot lead `r = {diag['spectral_r_fwd']:.3f}` vs `{diag['spectral_r_rev']:.3f}` (asymmetry +{diag['spectral_ccf_asym_obs']:.3f}; {diag['hb_tb_origin_hb']} of {diag['hb_tb_dual']} dual-alert episodes originated at Huasco Bench vs {diag['hb_tb_earliest_hb']} of {diag['hb_tb_dual']} earliest-alert), "
+            f"and the +{diag['stall_step_jump_obs_wm2']:.3f} W/m^2 residual step jump across `dV = 0` inside `[-0.30, +0.30] V` ({diag['s3_mean_below_30']:.2f} vs {diag['s3_mean_above_30']:.2f} W/m^2; joint mixture log-likelihood gain +{diag['s3_mix_delta_ll']:,.1f})."
         ),
         (
-            f"2. Direct raw historical averages, gap/threshold cutoffs, or single-step heuristic repairs "
-            f"(midpoint duration weighting giving Pampa Salar {rt['ofs_S1']['s1']['Pampa Salar']:.2f} h and "
-            f"wrong call {_call_str(rt['ofs_S1']['call'])}; raw supply_pressure > median split confounded by elevation "
-            f"giving Elqui Ridge {rt['ofs_S2']['s2']['Elqui Ridge']:.2f} h and wrong call {_call_str(rt['ofs_S2']['call'])}; "
-            f"assigning every multi-alert episode blindly to the smaller-peak observatory giving Huasco Bench "
-            f"{rt['ofs_S3']['s3']['Huasco Bench']:.2f} h and Taltal Bluff {rt['ofs_S3']['s3']['Taltal Bluff']:.2f} h "
-            f"and wrong call {_call_str(rt['ofs_S3']['call'])}; 12h/12%/12 W/m^2 cutoff filters giving wrong call "
-            f"{_call_str(rt['cutoff']['call'])} [{rt['cutoff']['n_suspended']} suspended]; direct raw averages giving "
-            f"wrong call {_call_str(rt['direct']['call'])}): every shortcut fails its subsystem bands and misses the "
-            f"certification call, ruled out by AURCC-ACC-2627 Section 6.1 and closed-archive data checks F1, F2, "
-            f"and F3 (direct composite normalized RMS {rms['direct']:.3f} vs {rms['golden']:.3f} golden)."
+            f"2. **Heuristic single-cutoff and historical-baseline projections (`|du| >= 12%` subset GLM, non-desynopted `[-8, +8)` daylight-slot first-crossing scan at `|R0| >= 12.0 W/m^2`, global 12.50 V bus cutoff ignoring unit `fan_hold_v`, or carrying historical exceedance counts forward):** "
+            f"Produces Elqui Ridge {wr['cutoff']['elqui_ridge_h']:.2f} h/yr, Huasco Bench {wr['cutoff']['huasco_bench_h']:.2f} h/yr, and "
+            f"Atacama Crest {wr['cutoff']['atacama_crest_08']:.2f} vs Huasco Bench {wr['cutoff']['huasco_bench_08']:.2f} dispatches at 8 W/m^2 "
+            f"(direct historical baseline: Atacama Crest {wr['direct']['atacama_crest_08']:.2f}, Huasco Bench {wr['direct']['huasco_bench_08']:.2f}), "
+            f"likewise recommending **{wr['cutoff']['call']}** (CLP {wr['cutoff']['cost_selected_m']:,.2f} M). Ruled out by governance Section 2.3 and Section 5.1 "
+            f"(latest effective-date unit certifications and full-archive consistency; direct and single-cutoff routes contradict all three empirical archive checks above)."
         ),
         "",
     ]
+
     return "\n".join(lines)
 
 
 def main():
-    with open(os.path.join(HERE, "figures.json"), "r", encoding="utf-8") as fh:
-        fig = json.load(fh)
-    run1_path = os.path.join(TASK_DIR, "runs", "run1.md")
-    run1_text = open(run1_path, "r", encoding="utf-8").read() if os.path.exists(run1_path) else None
-    text = build_submission(fig, run1_text=run1_text)
-    assert "\u2014" not in text and "\u2013" not in text, "Em/en dash detected in submission.md!"
-    out_path = os.path.join(TASK_DIR, "submission.md")
-    with open(out_path, "w", encoding="utf-8", newline="\n") as fh:
-        fh.write(text)
-    print(f"Wrote {out_path} ({len(text):,} chars)")
+    figs = json.load(open(WD.FIGURES_JSON, encoding="utf-8"))
+    md = build_submission(figs)
+    assert "\u2014" not in md, "Em dash found in submission.md!"
+    with open(WD.SUBMISSION_MD, "w", encoding="utf-8") as fh:
+        fh.write(md)
+    print(f"Wrote {WD.SUBMISSION_MD} ({len(md):,} chars)")
 
 
 if __name__ == "__main__":

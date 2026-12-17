@@ -1,685 +1,670 @@
 #!/usr/bin/env python3
-"""task33/generator/pack.py: Cut the 12 CSV archives under task33/target/ directly from
-core.world(SEED) with natural Layer 1 metrology texture (mixed ISO/Chilean DD-MM-YYYY dates,
-exact duplicate upload batches, mixed kPa/hPa barometry units, optical mount swaps, and two
-unlabelled geophysical distractors).
+"""task33/generator/pack.py: Build the 11 non-PDF input files in task33/target/ for Architecture 8.
 
-Zero leakage: never emits trigger_type, delta_p, pressurization_sign, true_origin, cascade_flag,
-crosswalk tables, DRAFT_2026 rows, or 2027/28 forecasts.
+Multi-format domain-native input pack (SQLite .db, Excel .xlsx, CSV, NDJSON, TSV, JSON, LOG)
+with zero boilerplate opening tells (no mixed ISO/DMY dates, no exact batch-retry duplicates,
+no TEST/CANCELLED/SANDBOX rows, no administrative CSV distractors).
 """
 import csv
 import datetime as dt
+import json
 import os
+import sqlite3
 import sys
 import numpy as np
+import openpyxl
+from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
-import core as CORE  # noqa: E402
+import core  # noqa: E402
 import world as WD  # noqa: E402
 
-
-def _write_csv(path, header, rows):
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w", encoding="utf-8", newline="") as fh:
-        w = csv.writer(fh, lineterminator="\n")
-        w.writerow(header)
-        w.writerows(rows)
+if WD.WRITERS_DIR not in sys.path:
+    sys.path.insert(0, WD.WRITERS_DIR)
+import postprocess  # noqa: E402
 
 
-def build_csv_pack(W=None, out_dir=WD.TARGET_DIR):
-    if W is None:
-        W = CORE.world(WD.SEED)
-    os.makedirs(out_dir, exist_ok=True)
+# Styling helpers for input Excel workbooks (clean domain-native institutional tables)
+HEADER_FILL = PatternFill("solid", fgColor="1E3A5F")
+ALT_FILL = PatternFill("solid", fgColor="F2F5F9")
+HEADER_FONT = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
+BODY_FONT = Font(name="Calibri", size=10, color="111827")
+THIN_SIDE = Side(style="thin", color="CBD5E1")
+GRID_BORDER = Border(left=THIN_SIDE, right=THIN_SIDE, top=THIN_SIDE, bottom=THIN_SIDE)
 
-    # Dedicated texture RNG so core.world(SEED) streams are untouched
-    trng = np.random.default_rng(WD.SEED + 9901)
-    dates_1825 = WD.std_365_dates()
+
+def _style_sheet(ws, col_widths, num_fmts=None):
+    num_fmts = num_fmts or {}
+    ws.freeze_panes = "A2"
+    ws.views.sheetView[0].showGridLines = True
+    for col_idx, width in enumerate(col_widths, 1):
+        col_letter = openpyxl.utils.get_column_letter(col_idx)
+        ws.column_dimensions[col_letter].width = width
+    for r_idx, row in enumerate(ws.iter_rows(), 1):
+        ws.row_dimensions[r_idx].height = 22 if r_idx == 1 else 19
+        for c_idx, cell in enumerate(row, 1):
+            cell.border = GRID_BORDER
+            if r_idx == 1:
+                cell.fill = HEADER_FILL
+                cell.font = HEADER_FONT
+                cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+            else:
+                if r_idx % 2 == 1:
+                    cell.fill = ALT_FILL
+                cell.font = BODY_FONT
+                if c_idx in num_fmts:
+                    cell.number_format = num_fmts[c_idx]
+                    cell.alignment = Alignment(horizontal="right", vertical="center")
+                else:
+                    cell.alignment = Alignment(horizontal="left", vertical="center")
+
+
+def _write_enclosure_sqlite(out_dir, bundle):
+    """Build deterministic SQLite database enclosure_qc_archive.db with mid-2024 SCADA schema cutover."""
+    db_path = os.path.join(out_dir, WD.TARGET_FILES["enclosure_db"])
+    if os.path.exists(db_path):
+        os.remove(db_path)
+
+    W = bundle["core"]
+    s1 = W["s1"]
+    enc_ids = bundle["enc_ids"]
+    mondays = bundle["mondays"]
+    quarters = bundle["quarters"]
+    n_enc = len(enc_ids)
+
+    conn = sqlite3.connect(db_path)
+    cur = conn.cursor()
+    cur.execute("PRAGMA journal_mode=DELETE;")
+    cur.execute("PRAGMA page_size=4096;")
+    cur.execute("PRAGMA synchronous=OFF;")
+
+    cur.execute("""
+        CREATE TABLE enclosure_registry (
+            enclosure_id TEXT PRIMARY KEY,
+            observatory TEXT NOT NULL,
+            installed_date TEXT NOT NULL,
+            mount_assembly TEXT NOT NULL,
+            last_serviced_by TEXT NOT NULL
+        );
+    """)
+    cur.execute("""
+        CREATE TABLE enclosure_drift_quarterly (
+            record_id INTEGER PRIMARY KEY,
+            quarter_label TEXT NOT NULL,
+            enclosure_id TEXT NOT NULL,
+            observatory TEXT NOT NULL,
+            ambient_temp_c REAL NOT NULL,
+            dust_soiling_index REAL NOT NULL,
+            enclosure_age_yr REAL NOT NULL,
+            purge_shift_pct REAL NOT NULL,
+            thermal_drift_h REAL NOT NULL
+        );
+    """)
+    cur.execute("""
+        CREATE TABLE scada_barometry_legacy (
+            sample_id INTEGER PRIMARY KEY,
+            sample_week TEXT NOT NULL,
+            enclosure_id TEXT NOT NULL,
+            observatory TEXT NOT NULL,
+            manifold_abs_p REAL NOT NULL,
+            ambient_p REAL NOT NULL,
+            p_unit TEXT NOT NULL
+        );
+    """)
+    cur.execute("""
+        CREATE TABLE scada_barometry_v2 (
+            reading_id INTEGER PRIMARY KEY,
+            week_commencing TEXT NOT NULL,
+            enclosure_id TEXT NOT NULL,
+            observatory TEXT NOT NULL,
+            supply_pressure_val REAL NOT NULL,
+            station_baro_val REAL NOT NULL,
+            unit_code TEXT NOT NULL
+        );
+    """)
+
+    # 1. enclosure_registry (216 rows)
+    reg_rows = []
+    for e_i in range(n_enc):
+        oi = int(s1["enc_obs"][e_i])
+        reg_rows.append((
+            enc_ids[e_i],
+            core.OBSERVATORIES[oi],
+            bundle["enc_installed"][e_i],
+            bundle["enc_mounts"][e_i],
+            bundle["enc_techs"][e_i],
+        ))
+    cur.executemany("INSERT INTO enclosure_registry VALUES (?, ?, ?, ?, ?);", reg_rows)
+
+    # 2. enclosure_drift_quarterly (4,320 rows)
+    drift_rows = []
+    for r_i in range(len(s1["drift_h"])):
+        e_i = int(s1["rows_enc"][r_i])
+        oi = int(s1["rows_obs"][r_i])
+        qi = int(s1["rows_q"][r_i])
+        drift_rows.append((
+            r_i + 1,
+            quarters[qi],
+            enc_ids[e_i],
+            core.OBSERVATORIES[oi],
+            round(float(s1["rows_T"][r_i]), 4),
+            round(float(s1["rows_D"][r_i]), 4),
+            round(float(s1["rows_age"][r_i]), 4),
+            round(float(s1["rows_du"][r_i]), 4),
+            round(float(s1["drift_h"][r_i]), 5),
+        ))
+    cur.executemany("INSERT INTO enclosure_drift_quarterly VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);", drift_rows)
+
+    # 3. scada_barometry_legacy (weeks 0..129, 2022-01-03..2024-06-24; weeks 0..64 in hPa, 65..129 in kPa)
+    # 4. scada_barometry_v2 (weeks 130..259, 2024-07-01..2026-12-21; all kPa)
+    legacy_rows = []
+    v2_rows = []
+    leg_id = 0
+    v2_id = 0
+    for w_i, w_date in enumerate(mondays):
+        w_str = w_date.isoformat()
+        if w_i < 130:
+            use_hpa = w_i < 65  # 2022-01-03 through 2023-03-27 exported in hPa before firmware 2.4 patch
+            scale = 10.0 if use_hpa else 1.0
+            unit = "hPa" if use_hpa else "kPa"
+            dp = 3 if use_hpa else 4
+            for e_i in range(n_enc):
+                leg_id += 1
+                oi = int(s1["enc_obs"][e_i])
+                legacy_rows.append((
+                    leg_id,
+                    w_str,
+                    enc_ids[e_i],
+                    core.OBSERVATORIES[oi],
+                    round(float(s1["supply_wk"][e_i, w_i]) * scale, dp),
+                    round(float(s1["baro_wk"][e_i, w_i]) * scale, dp),
+                    unit,
+                ))
+        else:
+            for e_i in range(n_enc):
+                v2_id += 1
+                oi = int(s1["enc_obs"][e_i])
+                v2_rows.append((
+                    v2_id,
+                    w_str,
+                    enc_ids[e_i],
+                    core.OBSERVATORIES[oi],
+                    round(float(s1["supply_wk"][e_i, w_i]), 4),
+                    round(float(s1["baro_wk"][e_i, w_i]), 4),
+                    "kPa",
+                ))
+    cur.executemany("INSERT INTO scada_barometry_legacy VALUES (?, ?, ?, ?, ?, ?, ?);", legacy_rows)
+    cur.executemany("INSERT INTO scada_barometry_v2 VALUES (?, ?, ?, ?, ?, ?, ?);", v2_rows)
+
+    cur.execute("CREATE INDEX idx_drift_enc_q ON enclosure_drift_quarterly(enclosure_id, quarter_label);")
+    cur.execute("CREATE INDEX idx_leg_enc ON scada_barometry_legacy(enclosure_id, sample_week);")
+    cur.execute("CREATE INDEX idx_v2_enc ON scada_barometry_v2(enclosure_id, week_commencing);")
+    conn.commit()
+    cur.execute("VACUUM;")
+    conn.close()
+    return {
+        "enclosure_registry_rows": len(reg_rows),
+        "enclosure_drift_quarterly_rows": len(drift_rows),
+        "scada_barometry_legacy_rows": len(legacy_rows),
+        "scada_barometry_v2_rows": len(v2_rows),
+        "scada_barometry_hpa_rows": 65 * n_enc,
+    }
+
+
+def _write_ops_schedule_xlsx(out_dir, bundle):
+    """Build radiometry_ops_schedule_FY27.xlsx (4 operational planning tabs, postprocessed)."""
+    path = os.path.join(out_dir, WD.TARGET_FILES["ops_schedule"])
+    W = bundle["core"]
+    s1 = W["s1"]
+    s2 = W["s2"]
+    s3 = W["s3"]
+    enc_ids = bundle["enc_ids"]
+
+    wb = openpyxl.Workbook()
+
+    # Tab 1: Detector_Miss_Curves
+    ws1 = wb.active
+    ws1.title = "Detector_Miss_Curves"
+    ws1.append([
+        "threshold_wm2",
+        "miss_prob_enclosure",
+        "miss_prob_spectral_upstream",
+        "miss_prob_spectral_downstream",
+    ])
+    for tau in core.THRESHOLDS:
+        ws1.append([
+            int(tau),
+            round(float(core.MISS_ENCL[tau]), 4),
+            round(float(core.MISS_UP[tau]), 4),
+            round(float(core.MISS_DOWN[tau]), 4),
+        ])
+    _style_sheet(ws1, [16, 22, 28, 30], {1: "0", 2: "0.0000", 3: "0.0000", 4: "0.0000"})
+
+    # Tab 2: Enclosure_Roster (120 active FY2027/28 enclosures; zero polarity or delta_p column!)
+    ws2 = wb.create_sheet("Enclosure_Roster")
+    ws2.append([
+        "enclosure_id",
+        "observatory",
+        "fy27_start_age_yr",
+        "planned_purge_shift_pct",
+        "maintenance_window",
+    ])
+    for k in range(len(s1["manifest_enc"])):
+        e_i = int(s1["manifest_enc"][k])
+        oi = int(s1["manifest_obs"][k])
+        obs_name = core.OBSERVATORIES[oi]
+        ws2.append([
+            enc_ids[e_i],
+            obs_name,
+            round(float(s1["manifest_age27"][k]), 4),
+            round(float(s1["manifest_du"][k]), 2),
+            WD.STATION_META[obs_name]["maint_window"],
+        ])
+    _style_sheet(ws2, [15, 18, 18, 24, 20], {3: "0.0000", 4: "0.00"})
+
+    # Tab 3: Spectral_Duty
+    ws3 = wb.create_sheet("Spectral_Duty")
+    ws3.append([
+        "observatory",
+        "network_tier",
+        "fy27_duty_ratio",
+        "reference_band_nm",
+    ])
+    for i, obs_name in enumerate(core.OBSERVATORIES):
+        ws3.append([
+            obs_name,
+            WD.STATION_META[obs_name]["tier"],
+            round(float(s2["duty_2027"][i]), 4),
+            WD.STATION_META[obs_name]["ref_band_nm"],
+        ])
+    _style_sheet(ws3, [18, 16, 18, 18], {3: "0.0000"})
+
+    # Tab 4: Power_Bus_Plan
+    ws4 = wb.create_sheet("Power_Bus_Plan")
+    ws4.append([
+        "observatory",
+        "hist_float_v_nominal",
+        "fy27_float_v_target",
+        "planned_v_shift_v",
+        "fy27_planned_checks_per_unit",
+        "bus_upgrade_program",
+    ])
+    for i, obs_name in enumerate(core.OBSERVATORIES):
+        ws4.append([
+            obs_name,
+            round(float(core.S3_VBUS_HIST_MEAN[i]), 2),
+            round(float(core.S3_VBUS_2027_MEAN[i]), 2),
+            round(float(s3["vbus_shift_by_obs"][i]), 2),
+            int(core.CHECKS_FY27),
+            WD.STATION_META[obs_name]["bus_program"],
+        ])
+    _style_sheet(ws4, [18, 20, 20, 18, 28, 38], {2: "0.00", 3: "0.00", 4: "+0.00;-0.00;0.00", 5: "#,##0"})
+
+    wb.save(path)
+    created, modified = WD.CONTAINER_STAMPS["ops_schedule"]
+    postprocess.normalize_ooxml(
+        path,
+        creator=WD.PERSONAS["ops_planner"],
+        last_by=WD.PERSONAS["ops_planner"],
+        created=created,
+        modified=modified,
+        title="AURC FY2027/28 Radiometry Operations Schedule",
+        excel=True,
+        company=WD.ORG_NAME,
+    )
+    return {"ops_roster_rows": len(s1["manifest_enc"])}
+
+
+def _write_spectral_files(out_dir, bundle):
+    """Write spectral_irradiance_residuals_2022_2026.csv (65,700 rows) and spectral_alerts_2022_2026.ndjson."""
+    W = bundle["core"]
+    s2 = W["s2"]
+    R_obs = s2["R_obs"]
+    stamps = bundle["s2_timestamps"]
+
+    csv_path = os.path.join(out_dir, WD.TARGET_FILES["spectral_resid"])
+    mw_rows = 0
+    with open(csv_path, "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(["timestamp_utc", "observatory", "residual_val", "unit", "tracker_fw"])
+        # Early 2022 block (first 120 days = 720 hours, Jan-Apr 2022) exported in mW/cm^2 (1 mW/cm^2 = 10 W/m^2)
+        for t in range(core.N_HOURS_S2):
+            ts_str = stamps[t].strftime("%Y-%m-%dT%H:%M:%SZ")
+            is_mw = t < (120 * core.HOURS_PER_DAY_S2)
+            unit = "mW_cm2" if is_mw else "W_m2"
+            fw = "FW-3.2" if is_mw else ("FW-4.1" if t < (1095 * core.HOURS_PER_DAY_S2) else "FW-4.3")
+            for i, obs_name in enumerate(core.OBSERVATORIES):
+                val = float(R_obs[i, t])
+                if is_mw:
+                    mw_rows += 1
+                    w.writerow([ts_str, obs_name, f"{val / 10.0:.5f}", unit, fw])
+                else:
+                    w.writerow([ts_str, obs_name, f"{val:.4f}", unit, fw])
+
+    # NDJSON alert stream sorted strictly chronologically by (alert_onset_hour_idx, observatory)
+    ndjson_path = os.path.join(out_dir, WD.TARGET_FILES["spectral_alerts"])
+    alert_records = []
+    for ep in s2["episodes"]:
+        ep_id = ep["ep_id"]
+        dur_h = int(ep["dur_h"])
+        for row in ep["alert_rows"]:
+            oi = int(row["obs"])
+            onset_h = int(row["alert_onset_h"])
+            onset_dt = stamps[onset_h]
+            # Map alert clear timestamp onto the real non-leap calendar cleanly (<= 2026-12-31)
+            clear_idx = min(core.N_HOURS_S2 - 1, onset_h + dur_h)
+            clear_dt = stamps[clear_idx]
+            if clear_dt <= onset_dt:
+                clear_dt = onset_dt + dt.timedelta(hours=dur_h)
+            alert_records.append((
+                onset_h,
+                core.OBSERVATORIES[oi],
+                ep_id,
+                {
+                    "episode_id": ep_id,
+                    "observatory": core.OBSERVATORIES[oi],
+                    "alert_onset_utc": onset_dt.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                    "alert_clear_utc": clear_dt.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                    "episode_duration_h": dur_h,
+                    "peak_residual_wm2": round(float(row["peak_wm2"]), 3),
+                    "peak_sign": "positive" if int(row["peak_sign"]) > 0 else "negative",
+                },
+            ))
+
+    alert_records.sort(key=lambda x: (x[0], x[1], x[2]))
+    with open(ndjson_path, "w", encoding="utf-8") as fh:
+        for _, _, _, rec in alert_records:
+            fh.write(json.dumps(rec, separators=(",", ":")) + "\n")
+
+    return {
+        "spectral_residual_rows": core.N_HOURS_S2 * core.N_OBS,
+        "spectral_mw_cm2_rows": mw_rows,
+        "spectral_alert_rows": len(alert_records),
+        "spectral_unique_episodes": len(s2["episodes"]),
+    }
+
+
+def _write_pyranometer_files(out_dir, bundle):
+    """Write pyranometer_watchdog_hourly_2022_2026.csv, station_dc_power_bus.tsv, and pyranometer_acceptance_certs.json."""
+    W = bundle["core"]
+    s3 = W["s3"]
+    stamps = bundle["s3_timestamps"]
+    pyr_serials = bundle["pyr_serials"]
+    aux_rng = bundle["aux_rng"]
+
+    # 1. pyranometer_watchdog_hourly_2022_2026.csv (39,600 rows, sorted chronologically by slot then serial)
+    csv_path = os.path.join(out_dir, WD.TARGET_FILES["pyr_watchdog"])
+    fw_by_year = {2022: "PYR-2.1", 2023: "PYR-2.1", 2024: "PYR-2.4", 2025: "PYR-2.6", 2026: "PYR-2.6"}
+    # Build lookup index from (pyr, slot) -> row index in s3 arrays
+    # In core.py: rows_pyr = repeat(0..35, 1100), rows_slot = tile(0..1099, 36) -> idx = u * N_CHECKS_HIST + k
+    n_chk = core.N_CHECKS_HIST
+    with open(csv_path, "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow([
+            "check_id",
+            "observatory",
+            "pyranometer_serial",
+            "slot_utc",
+            "ghi_wm2",
+            "ambient_deg_c",
+            "qc_residual_wm2",
+            "sensor_fw",
+        ])
+        chk_num = 0
+        for k in range(n_chk):
+            ts_dt = stamps[k]
+            ts_str = ts_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+            fw = fw_by_year[ts_dt.year]
+            for u in range(core.N_PYR_TOT):
+                idx = u * n_chk + k
+                oi = int(s3["rows_obs"][idx])
+                chk_num += 1
+                w.writerow([
+                    f"WCHK{chk_num:06d}",
+                    core.OBSERVATORIES[oi],
+                    pyr_serials[u],
+                    ts_str,
+                    f"{float(s3['rows_ghi'][idx]):.3f}",
+                    f"{float(s3['rows_temp'][idx]):.2f}",
+                    f"{float(s3['resid'][idx]):.4f}",
+                    fw,
+                ])
+
+    # 2. station_dc_power_bus.tsv (6,600 station-slot rows in Chilean Standard Time UTC-04:00)
+    tsv_path = os.path.join(out_dir, WD.TARGET_FILES["dc_bus_tsv"])
+    clt_tz = dt.timezone(dt.timedelta(hours=-4))
+    with open(tsv_path, "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh, delimiter="\t")
+        w.writerow([
+            "local_clt_time",
+            "observatory",
+            "bus_voltage_v",
+            "solar_charge_a",
+            "load_draw_a",
+            "battery_deg_c",
+        ])
+        for k in range(n_chk):
+            loc_str = stamps[k].astimezone(clt_tz).strftime("%Y-%m-%d %H:%M:%S-04:00")
+            for oi, obs_name in enumerate(core.OBSERVATORIES):
+                vb = float(s3["vbus_station_logged"][oi, k])
+                ghi = float(s3["ghi_station"][oi, k])
+                amb = float(s3["temp_station"][oi, k])
+                # Realistic auxiliary DC bus telemetry with moderate independent noise (|r| << 0.95)
+                solar_a = max(0.8, 3.2 + 0.011 * ghi + float(aux_rng.normal(0.0, 1.45)))
+                load_a = max(1.5, 4.8 + float(aux_rng.normal(0.0, 0.72)))
+                batt_c = amb + 5.8 + float(aux_rng.normal(0.0, 2.35))
+                w.writerow([
+                    loc_str,
+                    obs_name,
+                    f"{vb:.5f}",
+                    f"{solar_a:.2f}",
+                    f"{load_a:.2f}",
+                    f"{batt_c:.2f}",
+                ])
+
+    # 3. pyranometer_acceptance_certs.json (nested multi-revision hardware acceptance certificates)
+    cert_path = os.path.join(out_dir, WD.TARGET_FILES["pyr_certs"])
+    cert_doc = {
+        "consortium": WD.ORG_NAME,
+        "archive_scope": "Broadband pyranometer ISO-9060 factory acceptance and bench re-certification catalog",
+        "catalog_as_of": "2026-12-31",
+        "instrument_count": len(bundle["pyr_meta"]),
+        "instruments": bundle["pyr_meta"],
+    }
+    with open(cert_path, "w", encoding="utf-8") as fh:
+        json.dump(cert_doc, fh, indent=2)
+        fh.write("\n")
+
+    return {
+        "pyranometer_check_rows": core.N_PYR_TOT * n_chk,
+        "dc_power_bus_rows": core.N_OBS * n_chk,
+        "pyranometer_cert_units": len(bundle["pyr_meta"]),
+        "pyranometer_cert_revisions": sum(len(u["cert_revisions"]) for u in bundle["pyr_meta"]),
+    }
+
+
+def _write_network_summary_and_log(out_dir, bundle):
+    """Write observatory_network_summary.csv and field_calibration_bulletins.log (zero method hints or column listings)."""
+    W = bundle["core"]
     s1, s2, s3 = W["s1"], W["s2"], W["s3"]
 
-    meta = {}
-
-    # ------------------------------------------------------------------
-    # 1. solar_observing_calendar.csv (7 rows)
-    # ------------------------------------------------------------------
-    cal_rows = []
-    for i, obs in enumerate(WD.OBSERVATORIES):
-        cal_rows.append([
-            obs,
-            WD.OBS_META[obs]["region"],
-            f"{WD.OBS_META[obs]['lat']:.3f}",
-            f"{WD.S1_H_HIST[i]:.1f}",
-            WD.N_YEARS,
-            f"{WD.N_YEARS * WD.S1_H_HIST[i]:.1f}",
-            f"{WD.S1_H_2027[i]:.1f}",
+    # 1. observatory_network_summary.csv (historical 2022-2026 headline directory; never ranks thresholds)
+    sum_path = os.path.join(out_dir, WD.TARGET_FILES["network_summary"])
+    with open(sum_path, "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow([
+            "observatory",
+            "region_chile",
+            "latitude_deg",
+            "longitude_deg",
+            "elevation_m",
+            "mean_baro_kpa_5yr",
+            "active_enclosures_fy27",
+            "pyranometers_deployed",
+            "hist_encl_drift_h_per_yr",
+            "hist_logged_alert_h_per_yr",
+            "hist_watchdog_exceed_15wm2_yr",
         ])
-    _write_csv(
-        os.path.join(out_dir, WD.TARGET_FILES["calendar_csv"]),
-        [
-            "observatory", "region", "latitude_deg",
-            "hist_annual_daylight_h", "hist_years", "hist_total_daylight_h",
-            "scheduled_2027_28_daylight_h",
-        ],
-        cal_rows,
-    )
-    meta["calendar_rows"] = len(cal_rows)
+        for i, obs_name in enumerate(core.OBSERVATORIES):
+            meta = WD.STATION_META[obs_name]
+            baro_m = float(np.mean(s1["baro_wk"][s1["enc_obs"] == i]))
+            encl_h_yr = float(np.sum(s1["drift_h"][s1["rows_obs"] == i]) / core.N_YEARS)
+            # Logged raw alert-stream hours per year (for operational reporting context only)
+            logged_h = 0.0
+            for ep in s2["episodes"]:
+                for r in ep["alert_rows"]:
+                    if int(r["obs"]) == i:
+                        logged_h += float(ep["dur_h"])
+            logged_h_yr = logged_h / core.N_YEARS
+            # Historical legacy 15 W/m^2 exceedance count per year
+            m_obs = s3["rows_obs"] == i
+            exc15_yr = float(np.sum(np.abs(s3["resid"][m_obs]) >= 15.0) / core.N_YEARS)
+            w.writerow([
+                obs_name,
+                meta["region"],
+                f"{meta['lat']:.3f}",
+                f"{meta['lon']:.3f}",
+                meta["elevation_m"],
+                f"{baro_m:.2f}",
+                core.N_ENC_ACTIVE,
+                core.N_PYR_PER_OBS,
+                f"{encl_h_yr:.2f}",
+                f"{logged_h_yr:.2f}",
+                f"{exc15_yr:.1f}",
+            ])
 
-    # ------------------------------------------------------------------
-    # 2. pyranometer_check_events.csv (~55k+ rows + ~1.2% exact duplicates)
-    # ------------------------------------------------------------------
-    pyr_rows = []
-    pyr_unique = 0
-    pyr_dups = 0
-    chk_seq = 0
-    s1_raw_counts = {}
-    s1_raw_fail_pct = {}
-
-    for i, obs in enumerate(WD.OBSERVATORIES):
-        ot, os_ = s1["checks"][obs]
-        h_yr = float(WD.S1_H_HIST[i])
-        serial = WD.OBS_META[obs]["pyranometer_serial"]
-        n_obs_chk = len(ot)
-        s1_raw_counts[obs] = n_obs_chk
-        s1_raw_fail_pct[obs] = float(np.mean(os_)) * 100.0
-
-        # Realistic clear-sky global horizontal irradiance (W/m^2) orthogonal to fault status
-        irr = np.clip(trng.normal(640.0 + 0.04 * WD.ALTITUDE_M[i], 185.0, size=n_obs_chk), 140.0, 1180.0)
-        dup_flags = trng.random(n_obs_chk) < 0.012
-        cl_flags = trng.random(n_obs_chk) < 0.16
-
-        for k in range(n_obs_chk):
-            chk_seq += 1
-            t_val = float(ot[k])
-            yr_off = min(WD.N_YEARS - 1, int(t_val // h_yr))
-            doy = min(WD.DAYS_PER_YEAR - 1, int(((t_val - yr_off * h_yr) / h_yr) * WD.DAYS_PER_YEAR))
-            d_obj = dates_1825[yr_off * WD.DAYS_PER_YEAR + doy]
-            q_num = (d_obj.month - 1) // 3 + 1
-            cid = f"CHK{chk_seq:06d}"
-            status = "OUT_OF_TOLERANCE" if int(os_[k]) == 1 else "IN_TOLERANCE"
-            batch = f"UPL{d_obj.year}Q{q_num}"
-            row = [
-                cid,
-                obs,
-                serial,
-                WD.fmt_date(d_obj, chilean=bool(cl_flags[k])),
-                f"{t_val:.8f}",
-                status,
-                f"{irr[k]:.1f}",
-                batch,
-            ]
-            pyr_rows.append(row)
-            pyr_unique += 1
-            if dup_flags[k]:
-                dup_row = list(row)
-                dup_row[7] = f"{batch}R2"
-                pyr_rows.append(dup_row)
-                pyr_dups += 1
-
-    _write_csv(
-        os.path.join(out_dir, WD.TARGET_FILES["pyranometer_csv"]),
-        [
-            "check_id", "observatory", "pyranometer_serial", "check_date",
-            "daylight_hour_cum", "calibration_status", "irradiance_wm2", "upload_batch_id",
-        ],
-        pyr_rows,
-    )
-    meta["pyranometer_raw_rows"] = len(pyr_rows)
-    meta["pyranometer_unique_rows"] = pyr_unique
-    meta["pyranometer_dup_rows"] = pyr_dups
-
-    # ------------------------------------------------------------------
-    # 3. instrument_mount_history.csv (~330 rows) & mount serial timeline
-    #    Reconciles installed_date with 2022 Q1 housing_age_yr per enclosure
-    # ------------------------------------------------------------------
-    n_tot_enc = WD.N_OBS * WD.N_ENC_HIST
-    q1_2022_age = {}
-    for k in range(len(s2["rows_enc"])):
-        if int(s2["rows_q"][k]) == 0:
-            q1_2022_age[int(s2["rows_enc"][k])] = float(s2["rows_age"][k])
-    assert len(q1_2022_age) == n_tot_enc, f"Expected {n_tot_enc} Q1-2022 ages, got {len(q1_2022_age)}"
-
-    mount_rows = []
-    enc_mount_by_q = {}
-    enc_active_mount = {}
-    mnt_seq = 1000
-    mev_seq = 0
-    reasons = [
-        "Scheduled biennial gimbal bearing service",
-        "Desiccant cartridge housing reseal",
-        "Quartz window anti-reflective replacement",
-        "Azimuth stepper encoder refurbishment",
+    # 2. field_calibration_bulletins.log (authentic field ops log; zero column names, zero method hints)
+    log_path = os.path.join(out_dir, WD.TARGET_FILES["field_log"])
+    entries = [
+        ("2022-04-28", "Vicente Vidal", "Atacama Crest / Network",
+         "Completed spring tracker firmware rollout across all six observatories. Spectral data loggers switched from milliwatt-per-square-centimetre export scaling to standard watt-per-square-metre output starting 2022-05-01."),
+        ("2022-09-14", "Jorge Poblete", "Copiapo Mesa",
+         "Replaced desiccant cartridges on pyrheliometer pedestals and verified optical alignment after winter dust storm passage. No mount reseating required."),
+        ("2023-03-29", "Vicente Vidal", "Elqui Ridge / Network",
+         "Applied SCADA pressure logger patch across northern stations. Weekly barometric pressure extracts transitioned from hectopascals to kilopascals beginning April 2023."),
+        ("2023-08-19", "Jorge Poblete", "Pampa Salar",
+         "Cleaned broadband pyranometer quartz domes and inspected 12V battery enclosure heaters after nocturnal frost spell at 3,840 m."),
+        ("2024-02-11", "Jorge Poblete", "Huasco Bench",
+         "Completed annual sun-tracker encoder backlash check and replaced worn azimuth belt on pedestal bay 3."),
+        ("2024-06-28", "Vicente Vidal", "Network Operations",
+         "Cut over weekly facility barometry ingestion to the second-generation SCADA telemetry store effective Monday 2024-07-01. Historical records through late June 2024 remain archived in the legacy table."),
+        ("2024-11-06", "Jorge Poblete", "Taltal Bluff",
+         "Salt-spray rinse on coastal radiometer housings and visual check of ventilator air-intake screens. DC regulator held nominal float output throughout inspection."),
+        ("2025-04-17", "Vicente Vidal", "Atacama Crest",
+         "Reviewed multi-station dust-plume clearance intervals with university consortium partners. Spectral residual baselines returned to normal seasonal bands within 48 hours of front passage."),
+        ("2025-10-09", "Jorge Poblete", "Copiapo Mesa / Huasco Bench",
+         "Performed routine pyrheliometer purge-manifold flow calibration and logged scheduled FY2027/28 purge operating shifts with operations planning."),
+        ("2026-03-22", "Vicente Vidal", "Elqui Ridge",
+         "Cleaned sun-tracker collimator mirrors, inspected pyrheliometer quartz window desiccant seals, and logged routine spring optical alignment verification across station bays."),
+        ("2026-07-30", "Jorge Poblete", "Pampa Salar / Atacama Crest",
+         "Civil works completed for FY2027/28 LiFePO4 battery bank and DC converter upgrades at Atacama Crest, Copiapo Mesa, Elqui Ridge, and Pampa Salar."),
+        ("2026-11-18", "Vicente Vidal", "Huasco Bench",
+         "Finalized AGM battery life-extension schedule lowering nominal float output by 0.70 V for FY2027/28 while Taltal Bluff retains its existing regulated 12.85 V supply."),
+        ("2026-12-29", "Vicente Vidal", "Network Operations",
+         "Closed five-year 2022-2026 radiometric telemetry archive in UTC (station DC power logs archived in Chilean Standard Time UTC-04:00) ahead of the FY2027/28 watchdog calibration review."),
     ]
-    techs = [
-        WD.PEOPLE["engineer"],
-        WD.PEOPLE["coordinator"],
-        WD.PEOPLE["physicist"],
-        "station maintenance crew",
-    ]
-    q1_end = dt.date(2022, 3, 31)
+    with open(log_path, "w", encoding="utf-8") as fh:
+        fh.write("AURC NORTHERN CHILE SOLAR RADIOMETRY NETWORK - FIELD CALIBRATION BULLETINS (2022-2026)\n")
+        fh.write("=====================================================================================\n\n")
+        for d_str, author, site, body in entries:
+            fh.write(f"[{d_str}] {author} | {site}\n{body}\n\n")
 
-    for eidx in range(n_tot_enc):
-        obs = WD.OBSERVATORIES[eidx // WD.N_ENC_HIST]
-        eid = WD.enc_id(eidx)
-        mnt_seq += 1
-        m1 = f"MNT{mnt_seq}"
-        mev_seq += 1
-        install_d = q1_end - dt.timedelta(days=int(round(q1_2022_age[eidx] * 365.25)))
-        has_swap = bool(trng.random() < 0.30)
-        if has_swap:
-            swap_q = int(trng.integers(4, 17))
-            swap_d = WD.quarter_end_date(swap_q - 1) + dt.timedelta(days=int(trng.integers(3, 18)))
-            mnt_seq += 1
-            m2 = f"MNT{mnt_seq}"
-            mount_rows.append([
-                f"MEV{mev_seq:04d}", obs, eid, m1,
-                WD.fmt_date(install_d), WD.fmt_date(swap_d),
-                reasons[int(trng.integers(0, len(reasons)))],
-                techs[(eidx * 3) % len(techs)],
-            ])
-            mev_seq += 1
-            mount_rows.append([
-                f"MEV{mev_seq:04d}", obs, eid, m2,
-                WD.fmt_date(swap_d), "",
-                "Replacement mount commissioned",
-                techs[(eidx * 3 + 1) % len(techs)],
-            ])
-            for q in range(WD.N_QUARTERS):
-                enc_mount_by_q[(eidx, q)] = m1 if q < swap_q else m2
-            enc_active_mount[eidx] = m2
-        else:
-            mount_rows.append([
-                f"MEV{mev_seq:04d}", obs, eid, m1,
-                WD.fmt_date(install_d), "",
-                "Initial observatory commissioning",
-                techs[(eidx * 3 + 2) % len(techs)],
-            ])
-            for q in range(WD.N_QUARTERS):
-                enc_mount_by_q[(eidx, q)] = m1
-            enc_active_mount[eidx] = m1
 
-    _write_csv(
-        os.path.join(out_dir, WD.TARGET_FILES["mounts_csv"]),
-        [
-            "mount_event_id", "observatory", "enclosure_id", "mount_serial",
-            "installed_date", "removed_date", "maintenance_reason", "technician",
-        ],
-        mount_rows,
+def _write_distractors(out_dir, bundle):
+    """Write 2 unlabelled non-CSV atmospheric distractors (.xlsx and .json) unrelated to watchdog QA equations."""
+    aux_rng = bundle["aux_rng"]
+
+    # Distractor 1: radiosonde_ozone_profiles_2026.xlsx (Excel format)
+    oz_path = os.path.join(out_dir, WD.TARGET_FILES["dist_ozone"])
+    wb = openpyxl.Workbook()
+    ws1 = wb.active
+    ws1.title = "Monthly_Ozone_Dobson"
+    ws1.append([
+        "month_2026",
+        "observatory",
+        "total_ozone_du",
+        "tropopause_height_km",
+        "t50hpa_deg_c",
+        "soundings_launched",
+    ])
+    for m_idx in range(1, 13):
+        m_str = f"2026-{m_idx:02d}"
+        cyc = np.sin(2.0 * np.pi * (m_idx - 1) / 12.0)
+        for oi, obs_name in enumerate(core.OBSERVATORIES):
+            du = round(258.0 + 16.5 * cyc + 2.4 * oi + float(aux_rng.normal(0.0, 5.2)), 1)
+            trop = round(16.2 - 0.8 * cyc - 0.12 * oi + float(aux_rng.normal(0.0, 0.35)), 2)
+            t50 = round(-62.5 + 3.4 * cyc + float(aux_rng.normal(0.0, 1.8)), 1)
+            n_l = int(aux_rng.integers(4, 6))
+            ws1.append([m_str, obs_name, du, trop, t50, n_l])
+    _style_sheet(ws1, [14, 18, 16, 22, 15, 20], {3: "0.0", 4: "0.00", 5: "0.0", 6: "0"})
+
+    ws2 = wb.create_sheet("Sounding_Metadata")
+    ws2.append(["observatory", "balloon_sonde_type", "launch_cadence", "receiving_station"])
+    sondes = ["ECC-6A", "ECC-6A", "RS41-SG", "RS41-SG", "ECC-6A", "RS41-SG"]
+    for oi, obs_name in enumerate(core.OBSERVATORIES):
+        ws2.append([obs_name, sondes[oi], "Weekly synoptic launch", f"{WD.STATION_META[obs_name]['region']} Upper-Air Desk"])
+    _style_sheet(ws2, [18, 20, 24, 28])
+
+    wb.save(oz_path)
+    created, modified = WD.CONTAINER_STAMPS["dist_ozone"]
+    postprocess.normalize_ooxml(
+        oz_path,
+        creator=WD.PERSONAS["atmos_scientist"],
+        last_by=WD.PERSONAS["atmos_scientist"],
+        created=created,
+        modified=modified,
+        title="Northern Chile Radiosonde Ozone Profiles 2026",
+        excel=True,
+        company=WD.ORG_NAME,
     )
-    meta["mount_rows"] = len(mount_rows)
 
-    # ------------------------------------------------------------------
-    # 4. enclosure_drift_quarterly.csv (5,040 unique + ~1.5% exact duplicates)
-    # ------------------------------------------------------------------
-    assert float(np.min(s2["rows_D"])) >= 0.15, f"dust_aod_index below 0.15: {np.min(s2['rows_D'])}"
-    drift_rows = []
-    drift_unique = 0
-    drift_dups = 0
-    n_dr = len(s2["rows_obs"])
-    assert n_dr == n_tot_enc * WD.N_QUARTERS, f"Expected {n_tot_enc * WD.N_QUARTERS} drift rows, got {n_dr}"
-    dr_dup_flags = trng.random(n_dr) < 0.015
-    dr_cl_flags = trng.random(n_dr) < 0.18
-    s2_obs_q_means = {obs: [] for obs in WD.OBSERVATORIES}
-
-    for k in range(n_dr):
-        oi = int(s2["rows_obs"][k])
-        obs = WD.OBSERVATORIES[oi]
-        eidx = int(s2["rows_enc"][k])
-        eid = WD.enc_id(eidx)
-        qi = int(s2["rows_q"][k])
-        yr = 2022 + qi // 4
-        q_lbl = f"Q{(qi % 4) + 1}"
-        q_end = WD.quarter_end_date(qi)
-        rid = f"DRF{k + 1:05d}"
-        batch = f"QTR{yr}{q_lbl}"
-        val_h = float(s2["drift_h"][k])
-        d_val = float(s2["rows_D"][k])
-        assert d_val >= 0.15, f"dust_aod_index < 0.15 at row {k}: {d_val}"
-        s2_obs_q_means[obs].append(val_h)
-        row = [
-            rid,
-            obs,
-            eid,
-            enc_mount_by_q[(eidx, qi)],
-            WD.fmt_date(q_end, chilean=bool(dr_cl_flags[k])),
-            yr,
-            q_lbl,
-            f"{float(s2['rows_T'][k]):.6f}",
-            f"{d_val:.6f}",
-            f"{float(s2['rows_age'][k]):.6f}",
-            f"{float(s2['rows_du'][k]):.6f}",
-            f"{val_h:.6f}",
-            batch,
-        ]
-        drift_rows.append(row)
-        drift_unique += 1
-        if dr_dup_flags[k]:
-            drow = list(row)
-            drow[12] = f"{batch}R2"
-            drift_rows.append(drow)
-            drift_dups += 1
-
-    assert drift_unique == 5040, f"Expected 5040 unique drift rows, got {drift_unique}"
-    _write_csv(
-        os.path.join(out_dir, WD.TARGET_FILES["drift_csv"]),
-        [
-            "record_id", "observatory", "enclosure_id", "mount_serial",
-            "quarter_end_date", "year", "quarter",
-            "ambient_temperature_c", "dust_aod_index", "housing_age_yr",
-            "purge_flow_shift_pct", "thermal_drift_oot_h", "upload_batch_id",
-        ],
-        drift_rows,
-    )
-    meta["drift_raw_rows"] = len(drift_rows)
-    meta["drift_unique_rows"] = drift_unique
-    meta["drift_dup_rows"] = drift_dups
-
-    # ------------------------------------------------------------------
-    # 5. manifold_barometry_weekly.csv (65,520 unique + ~1.0% duplicates; Large Messy CSV #1)
-    # ------------------------------------------------------------------
-    baro_rows = []
-    baro_unique = 0
-    baro_dups = 0
-    hpa_count = 0
-    b_seq = 0
-    baro_wk = s2["baro_wk"]
-    supply_wk = s2["supply_wk"]
-
-    for eidx in range(n_tot_enc):
-        obs = WD.OBSERVATORIES[eidx // WD.N_ENC_HIST]
-        eid = WD.enc_id(eidx)
-        use_hpa = trng.random(WD.N_WEEKS) < 0.24
-        use_cl = trng.random(WD.N_WEEKS) < 0.14
-        use_dup = trng.random(WD.N_WEEKS) < 0.010
-
-        for w in range(WD.N_WEEKS):
-            b_seq += 1
-            ws = WD.week_start_date(w)
-            sp_kpa = float(supply_wk[eidx, w])
-            bp_kpa = float(baro_wk[eidx, w])
-            if use_hpa[w]:
-                unit = "hPa"
-                sp_s = f"{sp_kpa * 10.0:.5f}"
-                bp_s = f"{bp_kpa * 10.0:.5f}"
-                hpa_count += 1
-            else:
-                unit = "kPa"
-                sp_s = f"{sp_kpa:.6f}"
-                bp_s = f"{bp_kpa:.6f}"
-            iso_yr, iso_wk, _ = ws.isocalendar()
-            batch = f"SCADA{iso_yr}W{iso_wk:02d}"
-            row = [
-                f"BAR{b_seq:06d}",
-                obs,
-                eid,
-                WD.fmt_date(ws, chilean=bool(use_cl[w])),
-                w + 1,
-                unit,
-                sp_s,
-                bp_s,
-                batch,
-            ]
-            baro_rows.append(row)
-            baro_unique += 1
-            if use_dup[w]:
-                drow = list(row)
-                drow[8] = f"{batch}R2"
-                baro_rows.append(drow)
-                baro_dups += 1
-
-    assert baro_unique == 65520, f"Expected 65520 unique barometry rows, got {baro_unique}"
-    _write_csv(
-        os.path.join(out_dir, WD.TARGET_FILES["barometry_csv"]),
-        [
-            "reading_id", "observatory", "enclosure_id", "week_start_date",
-            "week_index", "pressure_unit", "supply_pressure", "barometric_pressure",
-            "upload_batch_id",
-        ],
-        baro_rows,
-    )
-    meta["baro_raw_rows"] = len(baro_rows)
-    meta["baro_unique_rows"] = baro_unique
-    meta["baro_dup_rows"] = baro_dups
-    meta["baro_hpa_rows"] = hpa_count
-
-    # ------------------------------------------------------------------
-    # 6. purge_operating_roster.csv (140 unique active enclosures = 7 x 20)
-    # ------------------------------------------------------------------
-    man_rows = []
-    seen_eids = set()
-    obs_roster_counts = {o: 0 for o in WD.OBSERVATORIES}
-    for k in range(len(s2["manifest_enc"])):
-        eidx = int(s2["manifest_enc"][k])
-        oi = int(s2["manifest_obs"][k])
-        obs = WD.OBSERVATORIES[oi]
-        eid = WD.enc_id(eidx)
-        assert eidx // WD.N_ENC_HIST == oi, f"Roster overflow: {eid} assigned to {obs}"
-        assert eid.startswith(f"ENC{oi + 1}"), f"Prefix mismatch: {eid} for {obs}"
-        assert eid not in seen_eids, f"Duplicate enclosure_id in roster: {eid}"
-        seen_eids.add(eid)
-        obs_roster_counts[obs] += 1
-        man_rows.append([
-            obs,
-            eid,
-            enc_active_mount[eidx],
-            f"{float(s2['manifest_age27'][k]):.3f}",
-            f"{float(s2['manifest_du'][k]):.1f}",
-            "ACTIVE_2027_28",
-        ])
-    assert len(man_rows) == 140 and len(seen_eids) == 140
-    assert all(c == WD.N_ENC_ACTIVE for c in obs_roster_counts.values()), str(obs_roster_counts)
-    _write_csv(
-        os.path.join(out_dir, WD.TARGET_FILES["manifest_csv"]),
-        [
-            "observatory", "enclosure_id", "active_mount_serial",
-            "housing_age_2027_yr", "planned_purge_shift_pct", "operating_status",
-        ],
-        man_rows,
-    )
-    meta["manifest_rows"] = len(man_rows)
-
-    # ------------------------------------------------------------------
-    # 7. spectral_alert_events.csv (logged alert rows + ~1.5% duplicates)
-    # ------------------------------------------------------------------
-    alert_rows = []
-    alert_unique = 0
-    alert_dups = 0
-    a_seq = 0
-    s3_alert_row_counts = {obs: 0 for obs in WD.OBSERVATORIES}
-    s3_alert_sum_hours = {obs: 0.0 for obs in WD.OBSERVATORIES}
-
-    for ep in s3["episodes"]:
-        ep_id_str = f"EP{int(ep['ep_id']):04d}"
-        dur_h = float(ep["duration_h"])
-        ordered_alerts = sorted(
-            ep["alerts"],
-            key=lambda x: (int(x["alert_onset_h"]), WD.OBSERVATORIES[int(x["obs"])]),
-        )
-        for a in ordered_alerts:
-            a_seq += 1
-            oi = int(a["obs"])
-            obs = WD.OBSERVATORIES[oi]
-            h_idx = int(a["alert_onset_h"])
-            day_i = min(WD.N_DAYS - 1, h_idx // WD.HOURS_PER_DAY_S3)
-            slot_i = h_idx % WD.HOURS_PER_DAY_S3
-            d_obj = dates_1825[day_i]
-            utc_hr = 13 + slot_i
-            onset_utc = f"{d_obj.isoformat()}T{utc_hr:02d}:00:00Z"
-            clear_dt = dt.datetime(d_obj.year, d_obj.month, d_obj.day, utc_hr, 0, tzinfo=WD.UTC) + dt.timedelta(hours=dur_h)
-            if clear_dt.month == 2 and clear_dt.day == 29:
-                clear_dt += dt.timedelta(days=1)
-            clear_utc = clear_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
-            use_cl = bool(trng.random() < 0.17)
-            batch = f"ALR{d_obj.year}Q{(d_obj.month - 1) // 3 + 1}"
-
-            s3_alert_row_counts[obs] += 1
-            s3_alert_sum_hours[obs] += dur_h
-
-            row = [
-                f"ALR{a_seq:05d}",
-                ep_id_str,
-                obs,
-                WD.fmt_date(d_obj, chilean=use_cl),
-                h_idx,
-                onset_utc,
-                clear_utc,
-                f"{dur_h:.2f}",
-                f"{float(a['peak_wm2']):.4f}",
-                int(a["peak_sign"]),
-                batch,
-            ]
-            alert_rows.append(row)
-            alert_unique += 1
-            if trng.random() < 0.015:
-                drow = list(row)
-                drow[10] = f"{batch}R2"
-                alert_rows.append(drow)
-                alert_dups += 1
-
-    _write_csv(
-        os.path.join(out_dir, WD.TARGET_FILES["alerts_csv"]),
-        [
-            "alert_row_id", "episode_id", "observatory", "alert_onset_date",
-            "alert_onset_hour_idx", "alert_onset_utc", "alert_clear_utc",
-            "episode_duration_h", "peak_residual_wm2", "peak_sign", "upload_batch_id",
-        ],
-        alert_rows,
-    )
-    meta["alerts_raw_rows"] = len(alert_rows)
-    meta["alerts_unique_rows"] = alert_unique
-    meta["alerts_dup_rows"] = alert_dups
-    meta["episodes_unique"] = len(s3["episodes"])
-
-    # ------------------------------------------------------------------
-    # 8. spectral_residuals_hourly.csv (76,650 unique + ~1.0% duplicates; Large Messy CSV #2)
-    # ------------------------------------------------------------------
-    res_rows = []
-    res_unique = 0
-    res_dups = 0
-    t_seq = 0
-    R = s3["residuals_hourly"]
-
-    for oi, obs in enumerate(WD.OBSERVATORIES):
-        use_cl = trng.random(WD.N_HOURS_S3) < 0.15
-        use_dup = trng.random(WD.N_HOURS_S3) < 0.010
-        for h_idx in range(WD.N_HOURS_S3):
-            t_seq += 1
-            day_i = h_idx // WD.HOURS_PER_DAY_S3
-            slot_i = h_idx % WD.HOURS_PER_DAY_S3
-            d_obj = dates_1825[day_i]
-            batch = f"SPC{d_obj.year}M{d_obj.month:02d}"
-            row = [
-                f"TEL{t_seq:06d}",
-                obs,
-                WD.fmt_date(d_obj, chilean=bool(use_cl[h_idx])),
-                slot_i + 1,
-                h_idx,
-                f"{float(R[oi, h_idx]):.6f}",
-                batch,
-            ]
-            res_rows.append(row)
-            res_unique += 1
-            if use_dup[h_idx]:
-                drow = list(row)
-                drow[6] = f"{batch}R2"
-                res_rows.append(drow)
-                res_dups += 1
-
-    _write_csv(
-        os.path.join(out_dir, WD.TARGET_FILES["residuals_csv"]),
-        [
-            "telemetry_id", "observatory", "obs_date", "daylight_hour_slot",
-            "hour_idx", "spectral_residual_wm2", "upload_batch_id",
-        ],
-        res_rows,
-    )
-    meta["residuals_raw_rows"] = len(res_rows)
-    meta["residuals_unique_rows"] = res_unique
-    meta["residuals_dup_rows"] = res_dups
-
-    # ------------------------------------------------------------------
-    # 9. spectral_duty_schedule.csv (7 rows)
-    # ------------------------------------------------------------------
-    duty_rows = []
-    for i, obs in enumerate(WD.OBSERVATORIES):
-        duty_rows.append([
-            obs,
-            WD.N_YEARS,
-            f"{float(WD.S3_DUTY_2027[i]):.4f}",
-            f"{WD.ALERT_THRESH_WM2:.1f}",
-        ])
-    _write_csv(
-        os.path.join(out_dir, WD.TARGET_FILES["duty_csv"]),
-        ["observatory", "hist_years", "scheduled_2027_28_duty_ratio", "alarm_threshold_wm2"],
-        duty_rows,
-    )
-    meta["duty_rows"] = len(duty_rows)
-
-    # ------------------------------------------------------------------
-    # 10. observatory_network_bulletin.csv (7 rows, alphabetical, Gate G safe)
-    # ------------------------------------------------------------------
-    obs_notes = {
-        "Atacama Crest": "2022 to 2026 high-plateau pad logger export; unadjusted historical counts only",
-        "Copiapo Mesa": "2022 to 2026 Copiapo campus telemetry archive; raw five-year logger totals",
-        "Elqui Ridge": "2022 to 2026 Coquimbo ridge station archive; raw historical logger counts",
-        "Huasco Bench": "2022 to 2026 Huasco valley bench export; unadjusted five-year logger counts",
-        "Pampa Salar": "2022 to 2026 remote salar pad telemetry log; raw historical counts only",
-        "Taltal Bluff": "2022 to 2026 coastal bluff logger export; raw five-year archive totals",
-        "Vallenar Basin": "2022 to 2026 Vallenar basin station archive; unadjusted logger totals",
+    # Distractor 2: sky_imager_cloud_index.json (JSON format)
+    sky_path = os.path.join(out_dir, WD.TARGET_FILES["dist_sky"])
+    monthly_records = []
+    for m_idx in range(1, 13):
+        m_str = f"2026-{m_idx:02d}"
+        cyc = np.cos(2.0 * np.pi * (m_idx - 1) / 12.0)
+        for oi, obs_name in enumerate(core.OBSERVATORIES):
+            base_cf = 0.08 if WD.STATION_META[obs_name]["elevation_m"] > 2000 else 0.24
+            cf = round(float(np.clip(base_cf + 0.05 * cyc + aux_rng.normal(0.0, 0.025), 0.01, 0.65)), 3)
+            csi = round(float(np.clip(1.0 - 0.85 * cf + aux_rng.normal(0.0, 0.015), 0.30, 0.99)), 3)
+            monthly_records.append({
+                "month": m_str,
+                "observatory": obs_name,
+                "camera_id": f"ASI{301 + oi}",
+                "mean_cloud_fraction": cf,
+                "clear_sky_index": csi,
+                "usable_daylight_frames": int(aux_rng.integers(4100, 4850)),
+            })
+    sky_doc = {
+        "program": "AURC Atmospheric Climatology All-Sky Imager Archive",
+        "reporting_year": 2026,
+        "compiled_by": WD.PERSONAS["atmos_scientist"],
+        "records": monthly_records,
     }
-    bul_rows = []
-    bulletin_stats = {}
-    for obs in WD.OBSERVATORIES:
-        m = WD.OBS_META[obs]
-        mean_q_drift = float(np.mean(s2_obs_q_means[obs]))
-        ann_alert_h = s3_alert_sum_hours[obs] / WD.N_YEARS
-        bulletin_stats[obs] = {
-            "checks": s1_raw_counts[obs],
-            "raw_fail_pct": s1_raw_fail_pct[obs],
-            "mean_q_drift_h": mean_q_drift,
-            "alert_rows": s3_alert_row_counts[obs],
-            "alert_h_yr": ann_alert_h,
-        }
-        bul_rows.append([
-            obs,
-            m["region"],
-            f"{m['lat']:.3f}",
-            f"{m['lon']:.3f}",
-            m["elevation_m"],
-            s1_raw_counts[obs],
-            f"{s1_raw_fail_pct[obs]:.2f}",
-            WD.N_ENC_HIST * WD.N_QUARTERS,
-            f"{mean_q_drift:.3f}",
-            s3_alert_row_counts[obs],
-            f"{ann_alert_h:.2f}",
-            obs_notes[obs],
-        ])
-    _write_csv(
-        os.path.join(out_dir, WD.TARGET_FILES["bulletin_csv"]),
-        [
-            "observatory", "region", "latitude_deg", "longitude_deg", "elevation_m",
-            "hist_pyranometer_checks", "hist_raw_fail_pct",
-            "hist_enclosure_quarters", "hist_mean_quarterly_drift_h",
-            "hist_logged_alert_rows", "hist_logged_alert_h_per_yr", "archive_note",
-        ],
-        bul_rows,
-    )
-    meta["bulletin_rows"] = len(bul_rows)
+    with open(sky_path, "w", encoding="utf-8") as fh:
+        json.dump(sky_doc, fh, indent=2)
+        fh.write("\n")
 
-    # ------------------------------------------------------------------
-    # 11. geomagnetic_magnetometer_hourly.csv (Unlabelled Distractor #1)
-    #     True 1-hour contiguous Dec 2026 campaign: 744 h x 7 sites = 5,208 unique + ~1% retries
-    # ------------------------------------------------------------------
-    geo_rows = []
-    geo_unique = 0
-    geo_dups = 0
-    g_seq = 0
-    t_dec0 = dt.datetime(2026, 12, 1, 0, 0, tzinfo=WD.UTC)
-    n_dec_hours = 31 * 24  # 744 contiguous hours
 
-    for obs in WD.OBSERVATORIES:
-        bx0 = trng.uniform(21800.0, 23400.0)
-        by0 = trng.uniform(-1600.0, -450.0)
-        bz0 = trng.uniform(-14200.0, -9800.0)
-        bx_drift = 0.0
-        by_drift = 0.0
-        bz_drift = 0.0
-        use_cl = trng.random(n_dec_hours) < 0.14
-        use_dup = trng.random(n_dec_hours) < 0.010
-        for h in range(n_dec_hours):
-            g_seq += 1
-            cur_dt = t_dec0 + dt.timedelta(hours=h)
-            bx_drift = 0.92 * bx_drift + trng.normal(0.0, 4.8)
-            by_drift = 0.92 * by_drift + trng.normal(0.0, 3.6)
-            bz_drift = 0.92 * bz_drift + trng.normal(0.0, 3.1)
-            batch = "MAG2026M12"
-            row = [
-                f"MAG{g_seq:05d}",
-                obs,
-                WD.fmt_date(cur_dt.date(), chilean=bool(use_cl[h])),
-                cur_dt.strftime("%Y-%m-%dT%H:%M:%SZ"),
-                f"{bx0 + bx_drift:.2f}",
-                f"{by0 + by_drift:.2f}",
-                f"{bz0 + bz_drift:.2f}",
-                f"{float(np.clip(trng.gamma(2.2, 0.85), 0.3, 6.7)):.2f}",
-                "FLUXGATE_3AXIS",
-                batch,
-            ]
-            geo_rows.append(row)
-            geo_unique += 1
-            if use_dup[h]:
-                drow = list(row)
-                drow[9] = f"{batch}R2"
-                geo_rows.append(drow)
-                geo_dups += 1
+def build_data_pack(out_dir=None):
+    """Build all 11 non-PDF files into out_dir and return (archive_meta, bundle)."""
+    out_dir = os.path.abspath(out_dir) if out_dir else WD.TARGET_DIR
+    os.makedirs(out_dir, exist_ok=True)
+    bundle = WD.build_world()
 
-    assert geo_unique == 5208, f"Expected 5208 unique geomagnetic rows, got {geo_unique}"
-    _write_csv(
-        os.path.join(out_dir, WD.TARGET_FILES["geomag_csv"]),
-        [
-            "mag_reading_id", "observatory", "reading_date", "timestamp_utc",
-            "bx_nt", "by_nt", "bz_nt", "kp_local_index", "sensor_class", "upload_batch_id",
-        ],
-        geo_rows,
-    )
-    meta["geomag_rows"] = len(geo_rows)
-    meta["geomag_unique_rows"] = geo_unique
-    meta["geomag_dup_rows"] = geo_dups
-
-    # ------------------------------------------------------------------
-    # 12. seismic_microtremor_survey.csv (Unlabelled Distractor #2: 420 unique + ~1% retries)
-    #     Jittered monthly campaign dates (days 8..23) + mixed dates + upload_batch_id
-    # ------------------------------------------------------------------
-    seis_rows = []
-    seis_unique = 0
-    seis_dups = 0
-    s_seq = 0
-    for obs in WD.OBSERVATORIES:
-        base_vel = trng.uniform(0.35, 1.45)
-        for m_idx in range(60):
-            s_seq += 1
-            yr = 2022 + m_idx // 12
-            mo = (m_idx % 12) + 1
-            day = int(trng.integers(8, 24))
-            d_obj = dt.date(yr, mo, day)
-            q_num = (mo - 1) // 3 + 1
-            batch = f"SEI{yr}Q{q_num}"
-            row = [
-                f"SEI{s_seq:04d}",
-                obs,
-                WD.fmt_date(d_obj, chilean=bool(trng.random() < 0.15)),
-                f"{max(0.08, base_vel + trng.normal(0.0, 0.14)):.3f}",
-                f"{trng.uniform(1.8, 6.4):.2f}",
-                f"{trng.uniform(1.1, 3.2):.2f}",
-                "BEDROCK_PAD_SURVEY",
-                batch,
-            ]
-            seis_rows.append(row)
-            seis_unique += 1
-            if trng.random() < 0.012:
-                drow = list(row)
-                drow[7] = f"{batch}R2"
-                seis_rows.append(drow)
-                seis_dups += 1
-
-    assert seis_unique == 420, f"Expected 420 unique seismic rows, got {seis_unique}"
-    _write_csv(
-        os.path.join(out_dir, WD.TARGET_FILES["seismic_csv"]),
-        [
-            "survey_id", "observatory", "survey_date",
-            "rms_velocity_um_s", "dominant_freq_hz", "hv_spectral_ratio",
-            "survey_type", "upload_batch_id",
-        ],
-        seis_rows,
-    )
-    meta["seismic_rows"] = len(seis_rows)
-    meta["seismic_unique_rows"] = seis_unique
-    meta["seismic_dup_rows"] = seis_dups
-
-    return meta, bulletin_stats
+    meta = {}
+    meta.update(_write_enclosure_sqlite(out_dir, bundle))
+    meta.update(_write_ops_schedule_xlsx(out_dir, bundle))
+    meta.update(_write_spectral_files(out_dir, bundle))
+    meta.update(_write_pyranometer_files(out_dir, bundle))
+    _write_network_summary_and_log(out_dir, bundle)
+    _write_distractors(out_dir, bundle)
+    return meta, bundle
 
 
 if __name__ == "__main__":
-    m, _ = build_csv_pack()
-    for k, v in sorted(m.items()):
-        print(f"  {k}: {v}")
+    m, _ = build_data_pack()
+    print("Built non-PDF pack files:", json.dumps(m, indent=2))

@@ -1,1056 +1,1252 @@
 #!/usr/bin/env python3
-"""task33/generator/deliver.py: Build all three requested golden deliverables under task33/golden/
-strictly from generator/figures.json, polished per golden-realism and normalized via postprocess.py
-(normalize_ooxml, normalize_pptx, own_mtimes; PNG charts with Software=None):
-  1. aurcc_observatory_status.csv
-  2. aurcc_accreditation_workbook.xlsx  (5 domain-native metrology tabs ONLY -> 0/6 house-template tells)
-  3. aurcc_accreditation_briefing.pptx  (6-slide executive briefing for Lead Auditor Paola Caceres)
+"""task33/generator/deliver.py: Build polished golden deliverables in task33/golden/ from figures.json.
+
+Deliverables:
+  1. aurc_watchdog_calibration_workbook.xlsx (5 domain-native metrology tabs, live formulas, native chart)
+  2. aurc_watchdog_policy_brief.pptx (6-slide widescreen 16:9 technical review deck with matplotlib visuals)
+
+Both files pass through postprocess.py with distinct post-as_of stamps (audit_containers.py 0 FAIL).
 """
-import csv
 import io
 import json
 import os
-import re
-import shutil
 import sys
-import zipfile
-
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import openpyxl
+from openpyxl.chart import LineChart, Reference
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
-from openpyxl.utils import get_column_letter
 from pptx import Presentation
 from pptx.dml.color import RGBColor
-from pptx.enum.text import PP_ALIGN
+from pptx.enum.shapes import MSO_SHAPE
+from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
 from pptx.util import Inches, Pt
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
+import core  # noqa: E402
+import reader  # noqa: E402
 import world as WD  # noqa: E402
 
 if WD.WRITERS_DIR not in sys.path:
     sys.path.insert(0, WD.WRITERS_DIR)
 import postprocess  # noqa: E402
 
-GF = WD.GOLDEN_FILES
+# Cohesive Andean Radiometry palette (deep slate navy, terracotta copper, alpine teal, warm sand)
+NAVY_HEX = "1B365D"
+TEAL_HEX = "0F766E"
+COPPER_HEX = "B45309"
+SLATE_HEX = "334155"
+MUTED_HEX = "64748B"
+ICE_HEX = "EFF6FF"
+ALT_HEX = "F8FAFC"
+OPT_HEX = "FEF3C7"
+SUBTOTAL_HEX = "E2E8F0"
+BORDER_HEX = "CBD5E1"
+WHITE_HEX = "FFFFFF"
+
+RGB_NAVY = RGBColor(0x1B, 0x36, 0x5D)
+RGB_TEAL = RGBColor(0x0F, 0x76, 0x6E)
+RGB_COPPER = RGBColor(0xB4, 0x53, 0x09)
+RGB_SLATE = RGBColor(0x33, 0x41, 0x55)
+RGB_MUTED = RGBColor(0x64, 0x74, 0x8B)
+RGB_DARK = RGBColor(0x0F, 0x17, 0x2A)
+RGB_WHITE = RGBColor(0xFF, 0xFF, 0xFF)
+RGB_ICE = RGBColor(0xEF, 0xF6, 0xFF)
+RGB_SAND = RGBColor(0xFE, 0xF3, 0xC7)
+RGB_BG = RGBColor(0xF8, 0xFA, 0xFC)
+RGB_LINE = RGBColor(0xCB, 0xD5, 0xE1)
+
+THIN = Side(style="thin", color=BORDER_HEX)
+MED_NAVY = Side(style="medium", color=NAVY_HEX)
+GRID_B = Border(left=THIN, right=THIN, top=THIN, bottom=THIN)
+TOTAL_B = Border(left=THIN, right=THIN, top=MED_NAVY, bottom=MED_NAVY)
 
 
-def _load_figures():
-    with open(os.path.join(HERE, "figures.json"), "r", encoding="utf-8") as fh:
-        return json.load(fh)
+def _fill(hex_c):
+    return PatternFill("solid", fgColor=hex_c)
 
 
-def _write_csv(golden_dir, fig):
-    out_path = os.path.join(golden_dir, GF["csv"])
-    fields = [
-        "observatory",
-        "region",
-        "elevation_m",
-        "pyranometer_oot_h",
-        "enclosure_drift_oot_h",
-        "spectral_fault_oot_h",
-        "total_oot_h",
-        "margin_vs_420_h",
-        "certification_status",
-    ]
-    with open(out_path, "w", encoding="utf-8", newline="") as fh:
-        w = csv.writer(fh, lineterminator="\n")
-        w.writerow(fields)
-        for rec in fig["observatory_table"]:
-            w.writerow([
-                rec["observatory"],
-                rec["region"],
-                rec["elevation_m"],
-                f"{rec['pyranometer_oot_h']:.2f}",
-                f"{rec['enclosure_drift_oot_h']:.2f}",
-                f"{rec['spectral_fault_oot_h']:.2f}",
-                f"{rec['total_oot_h']:.2f}",
-                f"{rec['margin_vs_420_h']:.2f}",
-                rec["certification_status"],
-            ])
-    return out_path
+def _font(size=10, bold=False, color="0F172A", italic=False):
+    return Font(name="Calibri", size=size, bold=bold, italic=italic, color=color)
 
 
-def _write_xlsx(golden_dir, fig):
+def _apply_header_row(ws, row_idx, n_cols):
+    ws.row_dimensions[row_idx].height = 26
+    for c in range(1, n_cols + 1):
+        cell = ws.cell(row=row_idx, column=c)
+        cell.fill = _fill(NAVY_HEX)
+        cell.font = _font(10, True, WHITE_HEX)
+        cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+        cell.border = GRID_B
+
+
+def _banner(ws, title, subtitle, max_col):
+    ws.merge_cells(start_row=1, start_column=1, end_row=1, end_column=max_col)
+    ws.merge_cells(start_row=2, start_column=1, end_row=2, end_column=max_col)
+    c1 = ws.cell(row=1, column=1, value=title)
+    c1.fill = _fill(NAVY_HEX)
+    c1.font = _font(13, True, WHITE_HEX)
+    c1.alignment = Alignment(horizontal="left", vertical="center", indent=1)
+    ws.row_dimensions[1].height = 28
+    c2 = ws.cell(row=2, column=1, value=subtitle)
+    c2.fill = _fill(ICE_HEX)
+    c2.font = _font(9.5, False, SLATE_HEX, italic=True)
+    c2.alignment = Alignment(horizontal="left", vertical="center", indent=1)
+    ws.row_dimensions[2].height = 20
+    ws.views.sheetView[0].showGridLines = True
+
+
+def _set_widths(ws, widths):
+    for i, w in enumerate(widths, 1):
+        ws.column_dimensions[openpyxl.utils.get_column_letter(i)].width = w
+
+
+def build_workbook(figs, P, out_path):
     wb = openpyxl.Workbook()
 
-    navy = PatternFill("solid", fgColor="1B365D")
-    sub_hdr = PatternFill("solid", fgColor="2B4C7E")
-    tint_susp = PatternFill("solid", fgColor="FDECEC")
-    tint_cert = PatternFill("solid", fgColor="E6F4EA")
-    tint_call = PatternFill("solid", fgColor="EBF3FA")
-    zebra = PatternFill("solid", fgColor="F8FAFC")
-    tot_fill = PatternFill("solid", fgColor="DCE6F1")
+    # =====================================================================
+    # TAB 1: Threshold_Optimization (created first, linked via live formulas)
+    # =====================================================================
+    ws1 = wb.active
+    ws1.title = "Threshold_Optimization"
+    _banner(
+        ws1,
+        "AURC FY2027/28 Automated Radiometry Watchdog Threshold Optimization",
+        "Network-wide expected annual QA cost C(tau) across candidate integer thresholds 6 to 16 W/m^2 (CLP millions)",
+        11,
+    )
 
-    f_title = Font(name="Calibri", size=13, bold=True, color="1B365D")
-    f_sub = Font(name="Calibri", size=11, bold=True, color="1B365D")
-    f_call = Font(name="Calibri", size=10.5, bold=True, color="1B365D")
-    f_hdr = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
-    f_body = Font(name="Calibri", size=10, color="111827")
-    f_bold = Font(name="Calibri", size=10, bold=True, color="111827")
-    f_susp = Font(name="Calibri", size=10, bold=True, color="991B1B")
-    f_cert = Font(name="Calibri", size=10, bold=True, color="166534")
-    f_note = Font(name="Calibri", size=9, italic=True, color="475569")
+    # Executive Summary & Linked Model Inputs (Rows 4-9)
+    ws1.cell(row=4, column=1, value="Recommended Threshold").font = _font(10, True, NAVY_HEX)
+    ws1.cell(row=4, column=2, value='=INDEX(A13:A23,MATCH(MIN(J13:J23),J13:J23,0))').number_format = '0" W/m^2"'
+    ws1.cell(row=4, column=2).font = _font(12, True, COPPER_HEX)
+    ws1.cell(row=4, column=2).fill = _fill(OPT_HEX)
+    ws1.cell(row=4, column=2).alignment = Alignment(horizontal="center", vertical="center")
 
-    thin = Side(style="thin", color="CBD5E1")
-    med_top = Side(style="medium", color="1B365D")
-    bdr = Border(left=thin, right=thin, top=thin, bottom=thin)
-    bdr_tot = Border(left=thin, right=thin, top=med_top, bottom=med_top)
+    ws1.cell(row=5, column=1, value="Optimal Expected QA Cost").font = _font(10, True, NAVY_HEX)
+    ws1.cell(row=5, column=2, value="=MIN(J13:J23)").number_format = '"CLP "#,##0.00" M"'
+    ws1.cell(row=5, column=2).font = _font(11, True, TEAL_HEX)
+    ws1.cell(row=5, column=2).alignment = Alignment(horizontal="right", vertical="center")
 
-    def _page_setup(ws):
-        ws.views.sheetView[0].showGridLines = True
-        ws.sheet_properties.pageSetUpPr.fitToPage = True
-        ws.page_setup.orientation = ws.ORIENTATION_LANDSCAPE
-        ws.page_setup.paperSize = ws.PAPERSIZE_LETTER
-        ws.page_setup.fitToWidth = 1
-        ws.page_setup.fitToHeight = 0
+    ws1.cell(row=6, column=1, value="Legacy 15 W/m^2 Cost").font = _font(10, True, SLATE_HEX)
+    ws1.cell(row=6, column=2, value="=J22").number_format = '"CLP "#,##0.00" M"'
+    ws1.cell(row=6, column=2).alignment = Alignment(horizontal="right", vertical="center")
 
-    def _style_table(
-        ws, start_row, headers, rows, widths=None, num_fmts=None,
-        susp_rows=None, cert_rows=None, hi_rows=None, total_last=False,
-        hdr_fill=None, status_col=None, freeze=True,
-    ):
-        num_fmts = num_fmts or {}
-        susp_rows = susp_rows or set()
-        cert_rows = cert_rows or set()
-        hi_rows = hi_rows or set()
-        h_fill = hdr_fill or navy
-        for ci, h in enumerate(headers, start=1):
-            c = ws.cell(start_row, ci, h)
-            c.font = f_hdr
-            c.fill = h_fill
-            c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
-            c.border = bdr
-        ws.row_dimensions[start_row].height = 28
-        for idx, row in enumerate(rows):
-            ri = start_row + 1 + idx
-            is_tot = total_last and (idx == len(rows) - 1)
-            fill = (
-                tot_fill if is_tot
-                else (tint_susp if idx in susp_rows
-                      else (tint_cert if idx in cert_rows
-                            else (tint_call if idx in hi_rows
-                                  else (zebra if idx % 2 == 1 else None))))
+    ws1.cell(row=7, column=1, value="Annual Cost Saving vs 15 W/m^2").font = _font(10, True, NAVY_HEX)
+    ws1.cell(row=7, column=2, value="=B6-B5").number_format = '"CLP "#,##0.00" M"'
+    ws1.cell(row=7, column=2).font = _font(11, True, TEAL_HEX)
+    ws1.cell(row=7, column=2).fill = _fill(ICE_HEX)
+    ws1.cell(row=7, column=2).alignment = Alignment(horizontal="right", vertical="center")
+
+    ws1.cell(row=8, column=1, value="Percentage Cost Reduction").font = _font(10, True, SLATE_HEX)
+    ws1.cell(row=8, column=2, value="=B7/B6").number_format = "0.0%"
+    ws1.cell(row=8, column=2).alignment = Alignment(horizontal="right", vertical="center")
+
+    # Pinned Cost Rates (Cols D-E)
+    ws1.cell(row=4, column=4, value="Pinned Cost Rates (CLP M)").font = _font(10, True, NAVY_HEX)
+    ws1.cell(row=5, column=4, value="False-Alarm Dispatch (c_disp)").font = _font(9.5, False, SLATE_HEX)
+    ws1.cell(row=5, column=5, value=core.C_DISP_M).number_format = "0.000"
+    ws1.cell(row=6, column=4, value="Missed Encl. Drift-Hr (c_encl)").font = _font(9.5, False, SLATE_HEX)
+    ws1.cell(row=6, column=5, value=core.C_ENCL_M).number_format = "0.000"
+    ws1.cell(row=7, column=4, value="Missed Spectral Fault-Hr (c_spec)").font = _font(9.5, False, SLATE_HEX)
+    ws1.cell(row=7, column=5, value=core.C_SPEC_M).number_format = "0.000"
+
+    # Linked Subsystem Exposures (Cols G-H)
+    ws1.cell(row=4, column=7, value="Linked FY2027/28 Exposures").font = _font(10, True, NAVY_HEX)
+    ws1.cell(row=5, column=7, value="Network Enclosure Drift D_encl (h/yr)").font = _font(9.5, False, SLATE_HEX)
+    ws1.cell(row=5, column=8, value="=Enclosure_Thermal_Drift!E11").number_format = "#,##0.00"
+    ws1.cell(row=6, column=7, value="Upstream Spectral Faults H_up (h/yr)").font = _font(9.5, False, SLATE_HEX)
+    ws1.cell(row=6, column=8, value="=Spectral_Cascade_Ledger!E11").number_format = "#,##0.00"
+    ws1.cell(row=7, column=7, value="Downstream Spectral Faults H_down (h/yr)").font = _font(9.5, False, SLATE_HEX)
+    ws1.cell(row=7, column=8, value="=Spectral_Cascade_Ledger!E12").number_format = "#,##0.00"
+    ws1.cell(row=8, column=7, value="Dispatches at 10 W/m^2 (per yr)").font = _font(9.5, False, SLATE_HEX)
+    ws1.cell(row=8, column=8, value="=B17").number_format = "#,##0.00"
+
+    for r in range(4, 9):
+        ws1.row_dimensions[r].height = 20
+        for c in (1, 2, 4, 5, 7, 8):
+            if ws1.cell(row=r, column=c).value is not None:
+                ws1.cell(row=r, column=c).border = GRID_B
+
+    # Main 11-row Threshold Cost Optimization Table (Row 12 header, Rows 13..23 data)
+    ws1.cell(row=11, column=1, value="Candidate Threshold Cost Curve (FY2027/28 Expected Annual QA Cost, CLP Millions)").font = _font(11, True, NAVY_HEX)
+    ws1.row_dimensions[11].height = 22
+    headers1 = [
+        "Threshold (W/m^2)",
+        "False-Alarm Dispatches N_FA",
+        "m_encl(tau)",
+        "m_up(tau)",
+        "m_down(tau)",
+        "Dispatch Cost (CLP M)",
+        "Missed Encl. Cost (CLP M)",
+        "Missed Spectral Cost (CLP M)",
+        "Unflagged Total (CLP M)",
+        "Total QA Cost C(tau) (CLP M)",
+        "Delta vs Optimal / Decision",
+    ]
+    for c, h in enumerate(headers1, 1):
+        ws1.cell(row=12, column=c, value=h)
+    _apply_header_row(ws1, 12, len(headers1))
+
+    for idx, tau in enumerate(core.THRESHOLDS):
+        r = 13 + idx
+        fa_row_tab4 = 16 + idx  # matches Pyranometer_False_Alarms Table B rows 16..26
+        ws1.row_dimensions[r].height = 20
+        ws1.cell(row=r, column=1, value=int(tau)).number_format = "0"
+        ws1.cell(row=r, column=2, value=f"=Pyranometer_False_Alarms!H{fa_row_tab4}").number_format = "#,##0.00"
+        ws1.cell(row=r, column=3, value=round(float(P["miss_encl"][tau]), 4)).number_format = "0.0000"
+        ws1.cell(row=r, column=4, value=round(float(P["miss_up"][tau]), 4)).number_format = "0.0000"
+        ws1.cell(row=r, column=5, value=round(float(P["miss_down"][tau]), 4)).number_format = "0.0000"
+        ws1.cell(row=r, column=6, value=f"=$E$5*B{r}").number_format = "#,##0.00"
+        ws1.cell(row=r, column=7, value=f"=$E$6*$H$5*C{r}").number_format = "#,##0.00"
+        ws1.cell(row=r, column=8, value=f"=$E$7*($H$6*D{r}+$H$7*E{r})").number_format = "#,##0.00"
+        ws1.cell(row=r, column=9, value=f"=G{r}+H{r}").number_format = "#,##0.00"
+        ws1.cell(row=r, column=10, value=f"=F{r}+I{r}").number_format = "#,##0.00"
+        ws1.cell(
+            row=r,
+            column=11,
+            value=f'=IF(J{r}=MIN($J$13:$J$23),"RECOMMENDED (+0.00 M)",IF(A{r}=15,"LEGACY (+"&TEXT(J{r}-MIN($J$13:$J$23),"0.00")&" M)","+"&TEXT(J{r}-MIN($J$13:$J$23),"0.00")&" M"))',
+        )
+
+        is_opt = tau == figs["recommended_threshold_wm2"]
+        is_leg = tau == 15
+        for c in range(1, 12):
+            cell = ws1.cell(row=r, column=c)
+            cell.border = GRID_B
+            if is_opt:
+                cell.fill = _fill(OPT_HEX)
+                cell.font = _font(10, True, NAVY_HEX)
+            elif is_leg:
+                cell.fill = _fill(ICE_HEX)
+                cell.font = _font(10, True, SLATE_HEX)
+            else:
+                if idx % 2 == 1:
+                    cell.fill = _fill(ALT_HEX)
+                cell.font = _font(10, False, "0F172A")
+            cell.alignment = Alignment(
+                horizontal="center" if c in (1, 11) else "right",
+                vertical="center",
             )
-            for ci, val in enumerate(row, start=1):
-                c = ws.cell(ri, ci, val)
-                if is_tot:
-                    c.font = f_bold
-                elif status_col and ci == status_col:
-                    c.font = f_susp if idx in susp_rows else (f_cert if idx in cert_rows else f_bold)
-                elif (idx in susp_rows or idx in cert_rows or idx in hi_rows) and ci == 1:
-                    c.font = f_bold
-                else:
-                    c.font = f_body
-                if fill:
-                    c.fill = fill
-                c.border = bdr_tot if is_tot else bdr
-                if ci in num_fmts:
-                    c.number_format = num_fmts[ci]
-                    c.alignment = Alignment(horizontal="right", vertical="center")
-                else:
-                    c.alignment = Alignment(horizontal="left", vertical="center", wrap_text=True)
-            ws.row_dimensions[ri].height = 21
-        if widths:
-            for ci, w in enumerate(widths, start=1):
-                ws.column_dimensions[get_column_letter(ci)].width = w
-        if freeze:
-            ws.freeze_panes = f"A{start_row + 1}"
 
-    otab = fig["observatory_table"]
-    ord_obs = [r["observatory"] for r in otab]
-    rt = fig["routes"]
-    fal = fig["falsification"]
-    am = fig["archive_meta"]
-    n_var = int(fig["cartesian_variant_count"])
-    susp_list = [r["observatory"] for r in otab if r["certification_status"] == "SUSPEND"]
-    cert_list = [r["observatory"] for r in otab if r["certification_status"] == "CERTIFY"]
-    susp_phrase = ", ".join(susp_list[:-1]) + ", and " + susp_list[-1]
-    cert_phrase = ", ".join(cert_list[:-1]) + ", and " + cert_list[-1]
-    thinnest_row = min(otab, key=lambda r: abs(r["margin_vs_420_h"]))
-    min_ms_row = min(otab, key=lambda r: r["margin_to_spread_ratio"])
+    # Native Excel Line Chart of Total QA Cost and Components across 6..16 W/m^2
+    chart = LineChart()
+    chart.title = "FY2027/28 Expected Annual QA Cost vs Watchdog Threshold"
+    chart.style = 10
+    chart.y_axis.title = "Expected Annual Cost (CLP Millions)"
+    chart.x_axis.title = "Watchdog Threshold (W/m^2)"
+    chart.height = 10.5
+    chart.width = 21.0
+    cats = Reference(ws1, min_col=1, min_row=13, max_row=23)
+    for col_i, hex_col in [(10, NAVY_HEX), (6, COPPER_HEX), (9, TEAL_HEX)]:
+        data_ref = Reference(ws1, min_col=col_i, min_row=12, max_row=23)
+        chart.add_data(data_ref, titles_from_data=True)
+        chart.series[-1].graphicalProperties.line.solidFill = hex_col
+        chart.series[-1].graphicalProperties.line.width = 28000 if col_i == 10 else 20000
+    chart.set_categories(cats)
+    ws1.add_chart(chart, "A25")
 
-    # ------------------------------------------------------------------
-    # Tab 1: Accreditation_Summary (live formulas linked to Tabs 2-4)
-    # ------------------------------------------------------------------
-    ws0 = wb.active
-    ws0.title = "Accreditation_Summary"
-    _page_setup(ws0)
-    ws0["A1"] = (
-        f"{WD.ORG} ({WD.ORG_SHORT}) | 2027/28 ISO/IEC 17025 Class-A Accreditation Determination"
-    )
-    ws0["A1"].font = f_title
-    ws0["A2"] = (
-        f"Accreditation Determination: Suspend Class-A certification for four observatories ({susp_phrase}) "
-        f"reaching or exceeding the 420.0 h/yr ceiling under AURCC-ACC-2627 and certify three observatories "
-        f"({cert_phrase}), rejecting standard-method pipelines that suspend Copiapo Mesa, Taltal Bluff, "
-        f"and Vallenar Basin."
-    )
-    ws0["A2"].font = f_call
-    ws0["A2"].fill = tint_call
-    ws0.merge_cells("A2:J2")
-    ws0.row_dimensions[2].height = 34
-    ws0["A2"].alignment = Alignment(horizontal="left", vertical="center", wrap_text=True)
+    _set_widths(ws1, [16, 17, 13, 13, 13, 16, 17, 18, 16, 18, 24])
+    ws1.freeze_panes = "A13"
 
-    sum_headers = [
-        "Observatory",
-        "Region",
-        "Elevation (m)",
-        "Pyranometer OOT (h/yr)",
-        "Enclosure Drift OOT (h/yr)",
-        "Spectral Fault OOT (h/yr)",
-        "Total 2027/28 OOT (h/yr)",
-        "Margin vs 420.0 h",
-        "2027/28 Status",
-        f"{n_var}-Variant Max Spread (h)",
-    ]
-    sum_rows = []
-    cached = {}
-    susp_idx = set()
-    cert_idx = set()
-
-    g1_ex = fig.get("step1_golden_exact", fig["step1_golden"])
-    g2_ex = fig.get("step2_golden_exact", fig["step2_golden"])
-    g3_ex = fig.get("step3_golden_exact", fig["step3_golden"])
-
-    for idx, rec in enumerate(otab):
-        ri = 5 + idx
-        obs_nm = rec["observatory"]
-        if rec["certification_status"] == "SUSPEND":
-            susp_idx.add(idx)
-        else:
-            cert_idx.add(idx)
-        sum_rows.append([
-            obs_nm,
-            rec["region"],
-            rec["elevation_m"],
-            f"=Pyranometer_Occupancy!C{ri}",
-            f"=Enclosure_Thermal_Drift!C{ri}",
-            f"=Spectral_Tracker_Faults!C{ri}",
-            f"=SUM(D{ri}:F{ri})",
-            f"=G{ri}-420",
-            f'=IF(G{ri}>=420,"SUSPEND","CERTIFY")',
-            rec["family_spread_h"],
-        ])
-        s1v, s2v, s3v = float(g1_ex[obs_nm]), float(g2_ex[obs_nm]), float(g3_ex[obs_nm])
-        tot_exact = s1v + s2v + s3v
-        cached[f"D{ri}"] = (f"{s1v:.6f}", False)
-        cached[f"E{ri}"] = (f"{s2v:.6f}", False)
-        cached[f"F{ri}"] = (f"{s3v:.6f}", False)
-        cached[f"G{ri}"] = (f"{tot_exact:.6f}", False)
-        cached[f"H{ri}"] = (f"{tot_exact - 420.0:.6f}", False)
-        cached[f"I{ri}"] = (rec["certification_status"], True)
-
-    sum_rows.append([
-        "NETWORK TOTAL / MEAN",
-        "7 Observatories",
-        "=AVERAGE(C5:C11)",
-        "=SUM(D5:D11)",
-        "=SUM(E5:E11)",
-        "=SUM(F5:F11)",
-        "=SUM(G5:G11)",
-        "=AVERAGE(H5:H11)",
-        "4 SUSPEND / 3 CERTIFY",
-        "=MAX(J5:J11)",
-    ])
-    cached["C12"] = (f"{sum(r['elevation_m'] for r in otab) / 7.0:.6f}", False)
-    s1_all = sum(float(g1_ex[r["observatory"]]) for r in otab)
-    s2_all = sum(float(g2_ex[r["observatory"]]) for r in otab)
-    s3_all = sum(float(g3_ex[r["observatory"]]) for r in otab)
-    tot_all = s1_all + s2_all + s3_all
-    cached["D12"] = (f"{s1_all:.6f}", False)
-    cached["E12"] = (f"{s2_all:.6f}", False)
-    cached["F12"] = (f"{s3_all:.6f}", False)
-    cached["G12"] = (f"{tot_all:.6f}", False)
-    cached["H12"] = (f"{(tot_all - 7.0 * 420.0) / 7.0:.6f}", False)
-    cached["J12"] = (f"{max(r['family_spread_h'] for r in otab):.2f}", False)
-
-    _style_table(
-        ws0, 4, sum_headers, sum_rows,
-        widths=[23, 16, 14, 20, 21, 20, 21, 17, 23, 21],
-        num_fmts={3: "#,##0", 4: "0.00", 5: "0.00", 6: "0.00", 7: "0.00", 8: "+0.00;-0.00;0.00", 10: "0.00"},
-        susp_rows=susp_idx, cert_rows=cert_idx, total_last=True, status_col=9,
-    )
-    ws0.row_dimensions[12].height = 24
-
-    # Compact live COUNTIF certification tally below summary table (merged C:G for zero clipping)
-    ws0["A14"] = "Accreditation Decision Tally"
-    ws0["A14"].font = f_sub
-    tally_rows = [
-        ["Observatories Suspended (Total >= 420.0 h/yr)", '=COUNTIF(I5:I11,"SUSPEND")', ", ".join(susp_list)],
-        ["Observatories Certified (Total < 420.0 h/yr)", '=COUNTIF(I5:I11,"CERTIFY")', ", ".join(cert_list)],
-        [
-            "Minimum Margin Above/Below 420.0 h Ceiling (h)",
-            "=MIN(H5,H6,H7,H8,-H9,-H10,-H11)",
-            f"{thinnest_row['observatory']} ({thinnest_row['margin_vs_420_h']:+.2f} h; {thinnest_row['margin_to_spread_ratio']:.2f}x max {n_var}-variant spread)",
-        ],
-    ]
-    cached["B16"] = (str(fig["n_suspended"]), False)
-    cached["B17"] = (str(fig["n_certified"]), False)
-    cached["B18"] = (f"{min(abs(float(g1_ex[r['observatory']]) + float(g2_ex[r['observatory']]) + float(g3_ex[r['observatory']]) - 420.0) for r in otab):.6f}", False)
-    _style_table(
-        ws0, 15,
-        ["Decision Metric", "Value", "Observatories / Basis"],
-        tally_rows,
-        num_fmts={2: "0.00"},
-        hdr_fill=sub_hdr,
-        freeze=False,
-    )
-    ws0["B16"].number_format = "0"
-    ws0["B17"].number_format = "0"
-    for r_m in range(15, 19):
-        ws0.merge_cells(start_row=r_m, start_column=3, end_row=r_m, end_column=7)
-        ws0.row_dimensions[r_m].height = 28 if r_m > 15 else 22
-        for c_m in range(3, 8):
-            ws0.cell(row=r_m, column=c_m).border = bdr
-
-    ws0["A20"] = (
-        f"Audit Basis: Compiled {WD.AS_OF} from frozen 2022 to 2026 archives (close {WD.ARCHIVE_CLOSE}) "
-        f"under AURCC-ACC-2627. Unweighted sum E_total = E_pyranometer + E_enclosure + E_spectral evaluated "
-        f"unrounded; geomagnetic_magnetometer_hourly.csv and seismic_microtremor_survey.csv excluded per "
-        f"Section 1.2. All {n_var} Cartesian estimator variants hold the identical call "
-        f"({fig['cartesian_flips']} flips; minimum clearance {fig['cartesian_min_clearance_h']:.2f} h)."
-    )
-    ws0["A20"].font = f_note
-
-    # ------------------------------------------------------------------
-    # Tab 2: Pyranometer_Occupancy (Step 1 MMPP MLE + 4-variant table)
-    # ------------------------------------------------------------------
-    ws1 = wb.create_sheet("Pyranometer_Occupancy")
-    _page_setup(ws1)
-    ws1["A1"] = "Broadband Pyranometer Availability: 2027/28 Expected Out-of-Tolerance Daylight Hours (2-State MMPP MLE)"
-    ws1["A1"].font = f_title
-    f1 = fal["F1_log_gap_ratio_contrast"]
-    ws1["A2"] = (
-        f"Exact 4-parameter continuous-time 2-state MMPP MLE (Palm initial-state weighting) on "
-        f"{am['pyranometer_unique_rows']:,} deduplicated verification checks projected onto scheduled 2027/28 "
-        f"daylight hours (solar_observing_calendar.csv). Closed-archive F1 log-gap-ratio contrast (Pampa Salar vs "
-        f"Vallenar Basin): observed {f1['obs']:+.3f} vs MMPP {f1['golden']:+.3f} (raw, LOCF, midpoint, and "
-        f"non-informative CTMC predict {f1['raw_locf_ctmc']:.3f})."
-    )
-    ws1["A2"].font = f_note
-
-    s1_rows = []
-    d1 = fig["step1_diag"]
-    b1 = fig["step1_bands"]
-    for o in ord_obs:
-        s = d1[o]
-        s1_rows.append([
-            o,
-            WD.OBS_META[o]["region"],
-            float(g1_ex[o]),
-            b1[o][0],
-            b1[o][1],
-            s["H_2027"],
-            s["pi1_pct"],
-            s["mu1_over_mu0"],
-            s["log_gap_ratio"],
-            s["raw_hours"],
-            s["midpoint_hours"],
-            s["ctmc_hours"],
-        ])
-    _style_table(
-        ws1, 4,
-        [
-            "Observatory", "Region", "Golden 2027/28 OOT (h)", "Band Low (h)", "Band High (h)",
-            "2027/28 Daylight (h)", "MMPP Occupancy pi_1 (%)", "Check Rate Ratio mu1/mu0",
-            "Obs Log Gap Ratio", "Raw Fail Share (h)", "Midpoint Weighted (h)", "Non-Info CTMC (h)",
-        ],
-        s1_rows,
-        widths=[20, 14, 19, 13, 13, 18, 19, 19, 16, 16, 18, 17],
-        num_fmts={
-            3: "0.00", 4: "0.00", 5: "0.00", 6: "#,##0.0",
-            7: "0.000", 8: "0.000", 9: "+0.000;-0.000;0.000",
-            10: "0.00", 11: "0.00", 12: "0.00",
-        },
-        hi_rows={ord_obs.index("Pampa Salar"), ord_obs.index("Vallenar Basin")},
-    )
-
-    ws1["A14"] = "Admitted Full-5-Year MMPP Estimator Specifications (All 4 Hold Call and Bands)"
-    ws1["A14"].font = f_sub
-    v1_rows = [
-        [v["name"]] + [v["values"][o] for o in ord_obs]
-        for v in fig["single_step_variants"] if v["step"] == "step1"
-    ]
-    _style_table(
-        ws1, 15, ["MMPP Specification"] + ord_obs, v1_rows,
-        num_fmts={ci: "0.00" for ci in range(2, 2 + len(ord_obs))},
-        hdr_fill=sub_hdr, freeze=False,
-    )
-
-    # ------------------------------------------------------------------
-    # Tab 3: Enclosure_Thermal_Drift (Step 2 Gamma GLM + 4-variant table)
-    # ------------------------------------------------------------------
+    # =====================================================================
+    # TAB 2: Enclosure_Thermal_Drift (Step 1)
+    # =====================================================================
     ws2 = wb.create_sheet("Enclosure_Thermal_Drift")
-    _page_setup(ws2)
-    ws2["A1"] = "Ventilated Pyrheliometer Enclosures: 2027/28 Thermal-Drift Hours (Gauge-Pressure Sign x Purge Shift GLM)"
-    ws2["A1"].font = f_title
-    d2 = fig["step2_diag"]
-    f2 = fal["F2_stress_relief_log_contrast"]
-    ws2["A2"] = (
-        f"Log-link Gamma GLM on {am['drift_unique_rows']:,} deduplicated enclosure-quarters ({d2['total_enclosures']} "
-        f"enclosures, {d2['hist_pos_per_obs']} pos / {d2['hist_neg_per_obs']} neg per site) interacting per-enclosure "
-        f"gauge-pressure sign sgn(supply_kpa - barometric_kpa) from {am['baro_unique_rows']:,} weekly SCADA readings "
-        f"({am['baro_hpa_rows']:,} hPa rows converted to kPa) with signed purge shift, scored on 20 active roster enclosures "
-        f"over Q1 to Q4. Unsigned |du| R^2 = {d2['unsigned_r2']:.3f}, pooled signed t = {d2['pooled_signed_t']:+.2f}; "
-        f"F2 2025-26 stress-vs-relief contrast: obs {f2['obs']:+.3f} vs golden {f2['golden']:+.3f} (unsigned 0.000, pooled {f2['pooled_signed_glm']:.3f})."
-    )
-    ws2["A2"].font = f_note
-
-    s2_rows = []
-    b2 = fig["step2_bands"]
-    for o in ord_obs:
-        s = d2["by_observatory"][o]
-        s2_rows.append([
-            o,
-            s["elevation_m"],
-            float(g2_ex[o]),
-            b2[o][0],
-            b2[o][1],
-            s["mean_baro_kpa"],
-            f"{s['active_pos_enc']} Pos / {s['active_neg_enc']} Neg",
-            s["planned_purge_shift_pct"],
-            s["direct_hours"],
-            s["unsigned_glm_hours"],
-            s["pooled_signed_hours"],
-            s["raw_supply_split_hours"],
-        ])
-    _style_table(
-        ws2, 4,
-        [
-            "Observatory", "Elevation (m)", "Golden 2027/28 Drift (h)", "Band Low (h)", "Band High (h)",
-            "Mean Barometry (kPa)", "2027 Active Polarity", "2027 Purge Shift (%)",
-            "Direct Hist Mean (h)", "Unsigned |du| GLM (h)", "Pooled Signed GLM (h)", "Raw Supply Split (h)",
-        ],
-        s2_rows,
-        widths=[20, 13, 20, 13, 13, 18, 18, 17, 17, 18, 18, 17],
-        num_fmts={
-            2: "#,##0", 3: "0.00", 4: "0.00", 5: "0.00", 6: "0.00",
-            8: "+0.0;-0.0;0.0", 9: "0.00", 10: "0.00", 11: "0.00", 12: "0.00",
-        },
-        hi_rows={ord_obs.index("Elqui Ridge"), ord_obs.index("Copiapo Mesa")},
+    _banner(
+        ws2,
+        "Independent Step 1: FY2027/28 Pyrheliometer Enclosure Thermal-Drift Forecast",
+        "Directional manifold gauge-pressure interaction Gamma log-link GLM on 120 active enclosures (2022-2026 SQLite archive)",
+        9,
     )
 
-    ws2["A14"] = "Admitted Directional-Interaction Specifications (All 4 Hold Call and Bands)"
-    ws2["A14"].font = f_sub
-    v2_rows = [
-        [v["name"]] + [v["values"][o] for o in ord_obs]
-        for v in fig["single_step_variants"] if v["step"] == "step2"
+    headers2 = [
+        "Observatory",
+        "Active Enclosures",
+        "Positive / Negative Polarity Split",
+        "FY27 Purge Shift (%)",
+        "Golden Drift Forecast (h/yr)",
+        "Accepted Band Low (h/yr)",
+        "Accepted Band High (h/yr)",
+        "Unadjusted Unsigned GLM (h/yr)",
+        "Polarity Correction Delta (h/yr)",
     ]
-    _style_table(
-        ws2, 15, ["Thermal-Drift Model Specification"] + ord_obs, v2_rows,
-        num_fmts={ci: "0.00" for ci in range(2, 2 + len(ord_obs))},
-        hdr_fill=sub_hdr, freeze=False,
-    )
-    ws2["A21"] = (
-        f"Fitted Gamma GLM Slopes: beta_temp = {d2['beta_temp']:.4f}/C, beta_dust = {d2['beta_dust']:.4f}, "
-        f"beta_age = {d2['beta_age']:.4f}/yr, beta_|du| = {d2['beta_abs_du']:.4f}/%, "
-        f"beta_sgn(dP)*du = {d2['beta_dir_du']:.4f}/% (mean |dP| = {d2['mean_abs_dp_network_kpa']:.2f} kPa across "
-        f"{d2['baro_span_kpa']:.2f} kPa deduped archive barometry span from {d2['baro_min_kpa']:.2f} to {d2['baro_max_kpa']:.2f} kPa)."
-    )
-    ws2["A21"].font = f_note
+    for c, h in enumerate(headers2, 1):
+        ws2.cell(row=4, column=c, value=h)
+    _apply_header_row(ws2, 4, len(headers2))
 
-    # ------------------------------------------------------------------
-    # Tab 4: Spectral_Tracker_Faults (Step 3 De-Synopted Own-Norm Onset)
-    # ------------------------------------------------------------------
-    ws3 = wb.create_sheet("Spectral_Tracker_Faults")
-    _page_setup(ws3)
-    ws3["A1"] = "Primary Spectral-Tracker Fault Hours: 2027/28 Originated Hours (De-Synopted Own-Norm Onset Attribution)"
-    ws3["A1"].font = f_title
-    d3 = fig["step3_diag"]
-    f3 = fal["F3_desynopted_ccf_asym_ht"]
-    ws3["A2"] = (
-        f"Cross-observatory median synoptic aerosol stripping across {am['residuals_unique_rows']:,} deduplicated "
-        f"daylight residual hours + quiet-period MAD normalization ([-10, +22] mask) + earliest sustained |z| >= 3.5 "
-        f"onset ([-9, +10] window) across {d3['episodes_total']} episodes ({d3['single_alert_episodes']} single-alert, "
-        f"{d3['multi_alert_episodes']} multi-alert) scaled by 2027/28 duty ratio. F3 lag-3 CCF asymmetry "
-        f"(Huasco->Taltal, causal transfer g_hat = {f3['transfer_gain_ghat']:.3f}): obs {f3['obs']:+.3f} vs golden "
-        f"{f3['golden']:+.3f} (earliest/peak rival {f3['earliest_peak_rival']:+.3f}); same-sign own-norm lead "
-        f"{f3['same_sign_own_norm_lead_h']:+.2f} h vs alert lead {f3['same_sign_alert_lead_h']:+.2f} h."
-    )
-    ws3["A2"].font = f_note
+    for i, obs in enumerate(core.OBSERVATORIES):
+        r = 5 + i
+        n_pos, n_neg, du27 = core.S1_MANIFEST_2027[obs]
+        lo, hi = figs["step1_bands_all"][obs]
+        ws2.row_dimensions[r].height = 20
+        ws2.cell(row=r, column=1, value=obs)
+        ws2.cell(row=r, column=2, value=core.N_ENC_ACTIVE).number_format = "0"
+        ws2.cell(row=r, column=3, value=f"{n_pos} pos / {n_neg} neg")
+        ws2.cell(row=r, column=4, value=float(du27)).number_format = "+0.0;-0.0;0.0"
+        ws2.cell(row=r, column=5, value=figs["step1_golden_by_obs"][obs]).number_format = "#,##0.00"
+        ws2.cell(row=r, column=6, value=lo).number_format = "#,##0.00"
+        ws2.cell(row=r, column=7, value=hi).number_format = "#,##0.00"
+        ws2.cell(row=r, column=8, value=figs["step1_hurried_by_obs"][obs]).number_format = "#,##0.00"
+        ws2.cell(row=r, column=9, value=f"=E{r}-H{r}").number_format = "+#,##0.00;-#,##0.00;0.00"
+        is_graded = obs in ("Elqui Ridge", "Copiapo Mesa")
+        for c in range(1, 10):
+            cell = ws2.cell(row=r, column=c)
+            cell.border = GRID_B
+            cell.fill = _fill(OPT_HEX if is_graded else (ALT_HEX if i % 2 == 1 else WHITE_HEX))
+            cell.font = _font(10, is_graded, NAVY_HEX if is_graded else "0F172A")
+            cell.alignment = Alignment(horizontal="left" if c in (1, 3) else "right", vertical="center")
 
-    s3_rows = []
-    b3 = fig["step3_bands"]
-    for o in ord_obs:
-        s = d3["by_observatory"][o]
-        s3_rows.append([
-            o,
-            WD.OBS_META[o]["region"],
-            float(g3_ex[o]),
-            b3[o][0],
-            b3[o][1],
-            s["raw_sd_wm2"],
-            s["quiet_mad_sd_wm2"],
-            s["duty_2027"],
-            s["direct_raw_alert_hours"],
-            s["earliest_alert_hours"],
-            s["peak_residual_hours"],
-            s["smaller_peak_ofs_hours"],
-        ])
-    _style_table(
-        ws3, 4,
-        [
-            "Observatory", "Region", "Golden 2027/28 Faults (h)", "Band Low (h)", "Band High (h)",
-            "Raw Residual SD (W/m^2)", "Quiet MAD SD (W/m^2)", "2027/28 Duty Ratio",
-            "Direct Raw Alerts (h)", "Earliest Alert (h)", "Peak Residual (h)", "Smaller-Peak Rule (h)",
-        ],
-        s3_rows,
-        widths=[20, 14, 21, 13, 13, 19, 18, 16, 17, 16, 16, 18],
-        num_fmts={
-            3: "0.00", 4: "0.00", 5: "0.00", 6: "0.00", 7: "0.00",
-            8: "0.000", 9: "0.00", 10: "0.00", 11: "0.00", 12: "0.00",
-        },
-        hi_rows={ord_obs.index("Huasco Bench"), ord_obs.index("Taltal Bluff")},
-    )
+    # Total row (Row 11)
+    ws2.row_dimensions[11].height = 22
+    ws2.cell(row=11, column=1, value="Network Total (D_encl)")
+    ws2.cell(row=11, column=2, value="=SUM(B5:B10)").number_format = "0"
+    ws2.cell(row=11, column=3, value="85 pos / 35 neg")
+    ws2.cell(row=11, column=4, value="")
+    ws2.cell(row=11, column=5, value="=SUM(E5:E10)").number_format = "#,##0.00"
+    ws2.cell(row=11, column=6, value="=SUM(F5:F10)").number_format = "#,##0.00"
+    ws2.cell(row=11, column=7, value="=SUM(G5:G10)").number_format = "#,##0.00"
+    ws2.cell(row=11, column=8, value="=SUM(H5:H10)").number_format = "#,##0.00"
+    ws2.cell(row=11, column=9, value="=E11-H11").number_format = "+#,##0.00;-#,##0.00;0.00"
+    for c in range(1, 10):
+        cell = ws2.cell(row=11, column=c)
+        cell.border = TOTAL_B
+        cell.fill = _fill(SUBTOTAL_HEX)
+        cell.font = _font(10, True, NAVY_HEX)
+        cell.alignment = Alignment(horizontal="left" if c in (1, 3) else "right", vertical="center")
 
-    v3_rows = [
-        [v["name"]] + [v["values"][o] for o in ord_obs]
-        for v in fig["single_step_variants"] if v["step"] == "step3"
+    # Fitted GLM parameter block (Rows 13-22)
+    ws2.cell(row=13, column=1, value="Fitted Directional Gamma Log-Link GLM Parameters and Archive Check").font = _font(11, True, NAVY_HEX)
+    params2 = [
+        ("Unified Weekly Barometry Rows (SQLite legacy + v2)", figs["barometry_total_rows"], "#,##0"),
+        ("Ambient Pressure Elevation Span (kPa)", figs["baro_span_kpa"], "0.00"),
+        ("Temperature Slope (beta_temp per deg C)", figs["step1_beta_temp"], "0.0000"),
+        ("Normalized Dust-Soiling Index Slope (beta_dust)", figs["step1_beta_dust"], "0.0000"),
+        ("Enclosure Age Slope (beta_age per yr)", figs["step1_beta_age"], "0.0000"),
+        ("Symmetric |Purge Shift| Slope (beta_abs_du)", figs["step1_beta_abs_du"], "0.0000"),
+        ("Directional sgn(dP) * Purge Shift Slope (beta_dir_du)", figs["step1_beta_dir_du"], "0.0000"),
+        ("In-Sample Log R^2 (Unsigned vs Directional)", f"{figs['step1_hur_log_r2']:.3f} vs {figs['step1_gold_log_r2']:.3f}", "@"),
+        ("2025-26 Stressed vs Relieved Log-Mean Contrast (Obs vs Pred)", f"+{figs['diagnostics']['polarity_contrast_obs']:.3f} vs +{figs['diagnostics']['polarity_contrast_golden']:.3f}", "@"),
     ]
-    ws3["A14"] = f"Admitted De-Synopted Own-Norm Onset Specifications (All {len(v3_rows)} Hold Call and Bands)"
-    ws3["A14"].font = f_sub
-    _style_table(
-        ws3, 15, ["Onset Attribution Specification"] + ord_obs, v3_rows,
-        num_fmts={ci: "0.00" for ci in range(2, 2 + len(ord_obs))},
-        hdr_fill=sub_hdr, freeze=False,
+    for k, (lbl, val, fmt) in enumerate(params2):
+        rr = 14 + k
+        ws2.row_dimensions[rr].height = 19
+        ws2.cell(row=rr, column=1, value=lbl).font = _font(9.5, False, SLATE_HEX)
+        ws2.merge_cells(start_row=rr, start_column=1, end_row=rr, end_column=4)
+        c_val = ws2.cell(row=rr, column=5, value=val)
+        if fmt != "@":
+            c_val.number_format = fmt
+        c_val.font = _font(9.5, True, NAVY_HEX)
+        c_val.alignment = Alignment(horizontal="right", vertical="center")
+        for c in range(1, 6):
+            ws2.cell(row=rr, column=c).border = GRID_B
+
+    _set_widths(ws2, [18, 16, 22, 16, 19, 17, 17, 20, 20])
+    ws2.freeze_panes = "A5"
+
+    # =====================================================================
+    # TAB 3: Spectral_Cascade_Ledger (Step 2)
+    # =====================================================================
+    ws3 = wb.create_sheet("Spectral_Cascade_Ledger")
+    _banner(
+        ws3,
+        "Independent Step 2: FY2027/28 Primary Spectral-Tracker Fault Exposure by Tier",
+        "Cross-station synoptic aerosol stripping + quiet own-noise-floor onset dating across 65,700 hourly residuals",
+        9,
     )
 
-    # ------------------------------------------------------------------
-    # Tab 5: Archive_Diagnostics (Conformance, F1-F3 Checks, Method Audit)
-    # ------------------------------------------------------------------
-    ws4 = wb.create_sheet("Archive_Diagnostics")
-    _page_setup(ws4)
-    ws4["A1"] = "Archive Conformance Controls, Empirical Consistency Diagnostics (F1-F3), and Methodology Comparison"
-    ws4["A1"].font = f_title
-
-    # Block A: Archive conformance (merge E:I for Applied Rule column)
-    ws4["A3"] = "1. Historical 2022 to 2026 Archive Conformance Controls (AURCC-ACC-2627 Sections 1.2 and 2.2)"
-    ws4["A3"].font = f_sub
-    geo_raw = am["geomag_rows"] + am["seismic_rows"]
-    geo_dup = am.get("geomag_dup_rows", 0) + am.get("seismic_dup_rows", 0)
-    geo_uniq = am.get("geomag_unique_rows", am["geomag_rows"]) + am.get("seismic_unique_rows", am["seismic_rows"])
-    conf_rows = [
-        ["pyranometer_check_events.csv", am["pyranometer_raw_rows"], am["pyranometer_dup_rows"], am["pyranometer_unique_rows"], "Mixed ISO/DD-MM-YYYY normalized; exact upload retries removed on check_id"],
-        ["enclosure_drift_quarterly.csv", am["drift_raw_rows"], am["drift_dup_rows"], am["drift_unique_rows"], "252 enclosures x 20 quarters; dust AOD >= 0.15; mount continuity via enclosure_id"],
-        ["manifold_barometry_weekly.csv", am["baro_raw_rows"], am["baro_dup_rows"], am["baro_unique_rows"], f"252 enclosures x 260 Mondays; {am['baro_hpa_rows']:,} hPa rows converted to kPa"],
-        ["spectral_alert_events.csv", am["alerts_raw_rows"], am["alerts_dup_rows"], am["alerts_unique_rows"], f"{am['episodes_unique']} unique episode_ids; episode_duration_h credited once to origin"],
-        ["spectral_residuals_hourly.csv", am["residuals_raw_rows"], am["residuals_dup_rows"], am["residuals_unique_rows"], "7 observatories x 10,950 clear-sky daylight hours complete"],
-        ["Geophysical pad logs (2 files)", geo_raw, geo_dup, geo_uniq, "Excluded from optical accreditation scope per AURCC-ACC-2627 Section 1.2"],
+    headers3 = [
+        "Observatory",
+        "Network Tier",
+        "Quiet Own-Noise Floor (W/m^2)",
+        "FY27 Duty Ratio",
+        "Golden Primary Faults (h/yr)",
+        "Accepted Band Low (h/yr)",
+        "Accepted Band High (h/yr)",
+        "Raw Alert-Peak Attribution (h/yr)",
+        "Reclassification Delta (h/yr)",
     ]
-    _style_table(
-        ws4, 4,
-        ["Archive File", "Raw Rows", "Duplicate Rows Removed", "Conformed Unique Rows", "Applied AURCC-ACC-2627 Rule"],
-        conf_rows,
-        num_fmts={2: "#,##0", 3: "#,##0", 4: "#,##0"},
-        hdr_fill=navy, freeze=True,
-    )
-    for r_m in range(4, 11):
-        ws4.merge_cells(start_row=r_m, start_column=5, end_row=r_m, end_column=9)
-        ws4.row_dimensions[r_m].height = 24 if r_m > 4 else 26
-        for c_m in range(5, 10):
-            ws4.cell(row=r_m, column=c_m).border = bdr
+    for c, h in enumerate(headers3, 1):
+        ws3.cell(row=4, column=c, value=h)
+    _apply_header_row(ws3, 4, len(headers3))
 
-    # Block B: Closed-archive F1-F3 consistency checks (merge F:I for Assessment)
-    ws4["A12"] = "2. Closed-Archive Structural Consistency Checks (AURCC-ACC-2627 Section 6.1)"
-    ws4["A12"].font = f_sub
-    rms = fal["composite_rms"]
-    rat = fal["composite_rms_ratios"]
-    fal_rows = [
-        ["Observed 2022-2026 Archive", f1["obs"], f2["obs"], f3["obs"], 0.000, "Historical archive benchmark"],
-        ["Golden Metrology Pipeline", f1["golden"], f2["golden"], f3["golden"], rms["golden"], "CONSISTENT (lowest normalized RMS across F1, F2, F3)"],
-        ["Rigorous Textbook Pipeline", f1["raw_locf_ctmc"], f2["pooled_signed_glm"], f3["earliest_peak_rival"], rms["rigorous"], f"REFUTED ({rat['rigorous_over_golden']:.1f}x higher normalized RMS)"],
-        ["Reflex Standard Pipeline", f1["raw_locf_ctmc"], f2["unsigned_glm"], f3["earliest_peak_rival"], rms["reflex"], f"REFUTED ({rat['reflex_over_golden']:.1f}x higher normalized RMS)"],
-        ["Direct Raw Archive Averages", f1["raw_locf_ctmc"], f2["unsigned_glm"], f3["direct_rival"], rms["direct"], f"REFUTED ({rat['direct_over_golden']:.1f}x higher normalized RMS)"],
+    for i, obs in enumerate(core.OBSERVATORIES):
+        r = 5 + i
+        lo, hi = figs["step2_bands_all"][obs]
+        ws3.row_dimensions[r].height = 20
+        ws3.cell(row=r, column=1, value=obs)
+        ws3.cell(row=r, column=2, value=WD.STATION_META[obs]["tier"])
+        ws3.cell(row=r, column=3, value=figs["step2_quiet_sigma_by_obs"][obs]).number_format = "0.00"
+        ws3.cell(row=r, column=4, value=round(float(P["s2"]["duty_2027"][i]), 4)).number_format = "0.0000"
+        ws3.cell(row=r, column=5, value=figs["step2_golden_by_obs"][obs]).number_format = "#,##0.00"
+        ws3.cell(row=r, column=6, value=lo).number_format = "#,##0.00"
+        ws3.cell(row=r, column=7, value=hi).number_format = "#,##0.00"
+        ws3.cell(row=r, column=8, value=figs["step2_hurried_by_obs"][obs]).number_format = "#,##0.00"
+        ws3.cell(row=r, column=9, value=f"=E{r}-H{r}").number_format = "+#,##0.00;-#,##0.00;0.00"
+        is_graded = obs in ("Huasco Bench", "Taltal Bluff")
+        for c in range(1, 10):
+            cell = ws3.cell(row=r, column=c)
+            cell.border = GRID_B
+            cell.fill = _fill(OPT_HEX if is_graded else (ALT_HEX if i % 2 == 1 else WHITE_HEX))
+            cell.font = _font(10, is_graded, NAVY_HEX if is_graded else "0F172A")
+            cell.alignment = Alignment(horizontal="left" if c in (1, 2) else "right", vertical="center")
+
+    # Upstream Subtotal (Row 11: rows 5..8), Downstream Subtotal (Row 12: rows 9..10), Total (Row 13)
+    for rr, lbl, rng_str in [
+        (11, "Upstream Reference Tier (H_up)", "5:8"),
+        (12, "Downstream Receiver Tier (H_down)", "9:10"),
+        (13, "Network Total Primary Spectral Faults", "11:12"),
+    ]:
+        ws3.row_dimensions[rr].height = 21
+        ws3.cell(row=rr, column=1, value=lbl)
+        ws3.cell(row=rr, column=2, value="Subtotal" if rr < 13 else "Total")
+        ws3.cell(row=rr, column=3, value="")
+        ws3.cell(row=rr, column=4, value="")
+        ws3.cell(row=rr, column=5, value=f"=SUM(E{rng_str.split(':')[0]}:E{rng_str.split(':')[1]})").number_format = "#,##0.00"
+        ws3.cell(row=rr, column=6, value=f"=SUM(F{rng_str.split(':')[0]}:F{rng_str.split(':')[1]})").number_format = "#,##0.00"
+        ws3.cell(row=rr, column=7, value=f"=SUM(G{rng_str.split(':')[0]}:G{rng_str.split(':')[1]})").number_format = "#,##0.00"
+        ws3.cell(row=rr, column=8, value=f"=SUM(H{rng_str.split(':')[0]}:H{rng_str.split(':')[1]})").number_format = "#,##0.00"
+        ws3.cell(row=rr, column=9, value=f"=E{rr}-H{rr}").number_format = "+#,##0.00;-#,##0.00;0.00"
+        for c in range(1, 10):
+            cell = ws3.cell(row=rr, column=c)
+            cell.border = TOTAL_B if rr == 13 else GRID_B
+            cell.fill = _fill(SUBTOTAL_HEX if rr == 13 else ICE_HEX)
+            cell.font = _font(10, True, NAVY_HEX)
+            cell.alignment = Alignment(horizontal="left" if c in (1, 2) else "right", vertical="center")
+
+    # Summary Diagnostics (Rows 15-21)
+    ws3.cell(row=15, column=1, value="Spectral Telemetry Conformance and Directed Propagation Diagnostics").font = _font(11, True, NAVY_HEX)
+    params3 = [
+        ("Hourly Clear-Sky Spectral Residual Rows (2022-2026)", figs["spectral_residual_rows"], "#,##0"),
+        ("Early-2022 mW/cm^2 Rows Harmonized to W/m^2 (x10)", figs["spectral_mw_cm2_rows"], "#,##0"),
+        ("Unique Logged Spectral Fault Episodes (Single / Dual Alert)", f"{figs['spectral_unique_episodes']} ({figs['spectral_single_alert_episodes']} single / {figs['spectral_dual_alert_episodes']} dual)", "@"),
+        ("Sustained Own-Norm Onset Rule", "|Z| >= 3.5 for 2 consecutive daylight slots in [-9, +10] slot window", "@"),
+        ("De-Synopted Huasco -> Taltal Lag-3 Slot Correlation (Fwd vs Rev)", f"r = {figs['diagnostics']['spectral_r_fwd']:.3f} vs {figs['diagnostics']['spectral_r_rev']:.3f} (asym +{figs['diagnostics']['spectral_ccf_asym_obs']:.3f}; {figs['diagnostics']['hb_tb_origin_hb']}/{figs['diagnostics']['hb_tb_dual']} dual eps)", "@"),
     ]
-    _style_table(
-        ws4, 13,
-        ["Estimation Route", "F1 Log-Gap Contrast", "F2 Stress-Relief Contrast", "F3 Lag-3 CCF Asymmetry", "Composite Norm RMS", "Section 6.1 Assessment"],
-        fal_rows,
-        num_fmts={2: "+0.000;-0.000;0.000", 3: "+0.000;-0.000;0.000", 4: "+0.000;-0.000;0.000", 5: "0.000"},
-        hi_rows={1}, hdr_fill=sub_hdr, freeze=False,
-    )
-    for r_m in range(13, 19):
-        ws4.merge_cells(start_row=r_m, start_column=6, end_row=r_m, end_column=9)
-        ws4.row_dimensions[r_m].height = 24 if r_m > 13 else 26
-        for c_m in range(6, 10):
-            ws4.cell(row=r_m, column=c_m).border = bdr
+    for k, (lbl, val, fmt) in enumerate(params3):
+        rr = 16 + k
+        ws3.row_dimensions[rr].height = 19
+        ws3.cell(row=rr, column=1, value=lbl).font = _font(9.5, False, SLATE_HEX)
+        ws3.merge_cells(start_row=rr, start_column=1, end_row=rr, end_column=4)
+        c_val = ws3.cell(row=rr, column=5, value=val)
+        if fmt != "@":
+            c_val.number_format = fmt
+        c_val.font = _font(9.5, True, NAVY_HEX)
+        c_val.alignment = Alignment(horizontal="right", vertical="center")
+        for c in range(1, 6):
+            ws3.cell(row=rr, column=c).border = GRID_B
 
-    # Block C: Alternative methodology totals and call audit
-    ws4["A20"] = "3. Alternative Route Audit and Perturbation Stability (2027/28 Combined Total OOT Hours vs 420.0 h Ceiling)"
-    ws4["A20"].font = f_sub
-    audit_routes = [
-        ("golden", "Golden (MMPP + Gauge-Sign GLM + Own-Norm Onset)"),
-        ("S1_dropped", "Drop Pyranometer MMPP alone (raw fail share)"),
-        ("S2_dropped", "Drop Gauge-Sign interaction alone (unsigned |du| GLM)"),
-        ("S3_dropped", "Drop Own-Norm Onset alone (peak residual attribution)"),
-        ("rigorous", "Rigorous textbook (CTMC + pooled signed GLM + earliest alert)"),
-        ("reflex", "Reflex pipeline (raw fail + unsigned GLM + peak residual)"),
-        ("direct", "Direct raw archive means and raw alert sums"),
-        ("cutoff", "Threshold cutoffs (12h gap + |du|>=12% + raw 12 W/m^2)"),
-        ("generous", "Over-corrected pipeline (3.45x S1 + 2.10x S2 + 1.45x S3)"),
-        ("ofs_S1", "Partial S1 fix (midpoint duration weighting)"),
-        ("ofs_S2", "Partial S2 fix (raw supply_kpa > median split)"),
-        ("ofs_S3", "Partial S3 fix (smaller-peak multi-alert rule)"),
+    _set_widths(ws3, [26, 14, 18, 14, 19, 17, 17, 21, 20])
+    ws3.freeze_panes = "A5"
+
+    # =====================================================================
+    # TAB 4: Pyranometer_False_Alarms (Step 3)
+    # =====================================================================
+    ws4 = wb.create_sheet("Pyranometer_False_Alarms")
+    _banner(
+        ws4,
+        "Independent Step 3: FY2027/28 Broadband Pyranometer Watchdog False-Alarm Dispatches",
+        "Per-unit DC-bus fan-hold crossing model integrated across 36 pyranometers (220 checks/unit/yr) and thresholds 6 to 16 W/m^2",
+        11,
+    )
+
+    headers4a = [
+        "Observatory",
+        "Pyranometers",
+        "Hist Mean Float (V)",
+        "FY27 Shift (V)",
+        "Hist Stall Rate (%)",
+        "FY27 Stall Rate (%)",
+        "Golden Dispatches @ 8 W/m^2",
+        "Band Low @ 8 W/m^2",
+        "Band High @ 8 W/m^2",
+        "Smooth Raw-V Spline @ 8 W/m^2",
+        "Crossing Correction Delta",
     ]
-    ar_rows = []
-    for rk, rlbl in audit_routes:
-        rd = rt[rk]
-        ar_rows.append([rlbl, f"{rd['n_suspended']} Suspended: " + ", ".join(rd["call"])] + [rd["total"][o] for o in ord_obs])
-    _style_table(
-        ws4, 21,
-        ["Methodology Route", "Resulting Suspension Call"] + ord_obs,
-        ar_rows,
-        num_fmts={ci: "0.00" for ci in range(3, 3 + len(ord_obs))},
-        hi_rows={0}, hdr_fill=sub_hdr, freeze=False,
-    )
-    for r_m in range(22, 22 + len(ar_rows)):
-        ws4.row_dimensions[r_m].height = 29
-    ws4.column_dimensions["A"].width = 44
-    ws4.column_dimensions["B"].width = 48
-    for ci in range(3, 3 + len(ord_obs)):
-        ws4.column_dimensions[get_column_letter(ci)].width = 16
+    for c, h in enumerate(headers4a, 1):
+        ws4.cell(row=4, column=c, value=h)
+    _apply_header_row(ws4, 4, len(headers4a))
 
-    ws4["A35"] = (
-        f"Sensitivity and Perturbation Summary: {n_var}/{n_var} Cartesian estimator combinations (4 MMPP x 4 Thermal-Drift x "
-        f"6 Onset) file the identical 4-Suspended / 3-Certified call (0 flips; min clearance {fig['cartesian_min_clearance_h']:.2f} h; "
-        f"min margin/spread {fig['min_margin_to_spread_ratio']:.2f}x at {min_ms_row['observatory']}), and all 6 +/-20% single-step "
-        f"forcing perturbations preserve the exact call (min margin {min(p['min_margin_h'] for p in fig['perturbations']):.2f} h)."
-    )
-    ws4["A35"].font = f_note
+    for i, obs in enumerate(core.OBSERVATORIES):
+        r = 5 + i
+        lo, hi = figs["step3_bands_all_t08"][obs]
+        ws4.row_dimensions[r].height = 20
+        ws4.cell(row=r, column=1, value=obs)
+        ws4.cell(row=r, column=2, value=core.N_PYR_PER_OBS).number_format = "0"
+        ws4.cell(row=r, column=3, value=round(float(core.S3_VBUS_HIST_MEAN[i]), 2)).number_format = "0.00"
+        ws4.cell(row=r, column=4, value=round(float(P["s3"]["vbus_shift_by_obs"][i]), 2)).number_format = "+0.00;-0.00;0.00"
+        ws4.cell(row=r, column=5, value=figs["step3_hist_stall_pct"][obs] / 100.0).number_format = "0.0%"
+        ws4.cell(row=r, column=6, value=figs["step3_fy27_stall_pct"][obs] / 100.0).number_format = "0.0%"
+        ws4.cell(row=r, column=7, value=figs["step3_fa_by_obs_t08_golden"][obs]).number_format = "#,##0.00"
+        ws4.cell(row=r, column=8, value=lo).number_format = "#,##0.00"
+        ws4.cell(row=r, column=9, value=hi).number_format = "#,##0.00"
+        ws4.cell(row=r, column=10, value=figs["step3_fa_by_obs_t08_hurried"][obs]).number_format = "#,##0.00"
+        ws4.cell(row=r, column=11, value=f"=G{r}-J{r}").number_format = "+#,##0.00;-#,##0.00;0.00"
+        is_graded = obs in ("Atacama Crest", "Huasco Bench")
+        for c in range(1, 12):
+            cell = ws4.cell(row=r, column=c)
+            cell.border = GRID_B
+            cell.fill = _fill(OPT_HEX if is_graded else (ALT_HEX if i % 2 == 1 else WHITE_HEX))
+            cell.font = _font(10, is_graded, NAVY_HEX if is_graded else "0F172A")
+            cell.alignment = Alignment(horizontal="left" if c == 1 else "right", vertical="center")
 
-    out_path = os.path.join(golden_dir, GF["xlsx"])
+    # Total row for Table A (Row 11)
+    ws4.row_dimensions[11].height = 22
+    ws4.cell(row=11, column=1, value="Network Total @ 8 W/m^2")
+    ws4.cell(row=11, column=2, value="=SUM(B5:B10)").number_format = "0"
+    ws4.cell(row=11, column=3, value="=AVERAGE(C5:C10)").number_format = "0.00"
+    ws4.cell(row=11, column=4, value="")
+    ws4.cell(row=11, column=5, value="=AVERAGE(E5:E10)").number_format = "0.0%"
+    ws4.cell(row=11, column=6, value="=AVERAGE(F5:F10)").number_format = "0.0%"
+    ws4.cell(row=11, column=7, value="=SUM(G5:G10)").number_format = "#,##0.00"
+    ws4.cell(row=11, column=8, value="=SUM(H5:H10)").number_format = "#,##0.00"
+    ws4.cell(row=11, column=9, value="=SUM(I5:I10)").number_format = "#,##0.00"
+    ws4.cell(row=11, column=10, value="=SUM(J5:J10)").number_format = "#,##0.00"
+    ws4.cell(row=11, column=11, value="=G11-J11").number_format = "+#,##0.00;-#,##0.00;0.00"
+    for c in range(1, 12):
+        cell = ws4.cell(row=11, column=c)
+        cell.border = TOTAL_B
+        cell.fill = _fill(SUBTOTAL_HEX)
+        cell.font = _font(10, True, NAVY_HEX)
+        cell.alignment = Alignment(horizontal="left" if c == 1 else "right", vertical="center")
+
+    # Table B: Complete 11-threshold x 6-station dispatch matrix (Row 15 header, Rows 16..26 data)
+    ws4.cell(row=14, column=1, value="Full FY2027/28 Expected False-Alarm Dispatch Curve by Station and Threshold (6 to 16 W/m^2)").font = _font(11, True, NAVY_HEX)
+    ws4.row_dimensions[14].height = 22
+    headers4b = ["Threshold (W/m^2)"] + list(core.OBSERVATORIES) + ["Network N_FA(tau)", "Unadjusted Spline N_FA", "Overstatement Delta"]
+    for c, h in enumerate(headers4b, 1):
+        ws4.cell(row=15, column=c, value=h)
+    _apply_header_row(ws4, 15, len(headers4b))
+
+    for idx, tau in enumerate(core.THRESHOLDS):
+        r = 16 + idx
+        ws4.row_dimensions[r].height = 19
+        ws4.cell(row=r, column=1, value=int(tau)).number_format = "0"
+        st_map = figs["step3_station_fa_by_tau"][str(tau)]
+        for oi, obs in enumerate(core.OBSERVATORIES):
+            ws4.cell(row=r, column=2 + oi, value=st_map[obs]).number_format = "#,##0.00"
+        ws4.cell(row=r, column=8, value=f"=SUM(B{r}:G{r})").number_format = "#,##0.00"
+        ws4.cell(row=r, column=9, value=figs["step3_fa_by_tau_hurried"][str(tau)]).number_format = "#,##0.00"
+        ws4.cell(row=r, column=10, value=f"=I{r}-H{r}").number_format = "+#,##0.00;-#,##0.00;0.00"
+        is_opt = tau == figs["recommended_threshold_wm2"]
+        for c in range(1, 11):
+            cell = ws4.cell(row=r, column=c)
+            cell.border = GRID_B
+            cell.fill = _fill(OPT_HEX if is_opt else (ALT_HEX if idx % 2 == 1 else WHITE_HEX))
+            cell.font = _font(9.5, is_opt or c == 8, NAVY_HEX if (is_opt or c == 8) else "0F172A")
+            cell.alignment = Alignment(horizontal="center" if c == 1 else "right", vertical="center")
+
+    # Fitted physical parameters note (Rows 28-32)
+    ws4.cell(row=28, column=1, value="Fitted Convective Dome Heating & Baseline Dispersion Parameters").font = _font(10.5, True, NAVY_HEX)
+    p4_rows = [
+        ("Ventilated Baseline SD (Half-Normal OLS): sigma_0 + sigma_G * GHI", f"{figs['step3_base_sigma0']:.3f} + {figs['step3_base_sigma_g']:.5f} * GHI W/m^2"),
+        ("Stalled Convective Heating Mean: gamma_0 + gamma_1 * (GHI/1000)", f"{figs['step3_stall_g0']:.2f} + {figs['step3_stall_g1']:.2f} * (GHI/1000) W/m^2 (SD {figs['step3_stall_sd']:.2f} W/m^2)"),
+        ("Observed Step Jump across dV = 0 in [-0.30, +0.30] V & Mixture Log-Lik Gain", f"+{figs['diagnostics']['stall_step_jump_obs_wm2']:.3f} W/m^2 ({figs['diagnostics']['s3_mean_below_30']:.2f} vs {figs['diagnostics']['s3_mean_above_30']:.2f}); Delta LL = +{figs['diagnostics']['s3_mix_delta_ll']:,.1f} (w = {figs['diagnostics']['s3_mix_w_hat']:.4f} V)"),
+    ]
+    for k, (lbl, val) in enumerate(p4_rows):
+        rr = 29 + k
+        ws4.row_dimensions[rr].height = 19
+        ws4.cell(row=rr, column=1, value=lbl).font = _font(9.5, False, SLATE_HEX)
+        ws4.merge_cells(start_row=rr, start_column=1, end_row=rr, end_column=5)
+        ws4.cell(row=rr, column=6, value=val).font = _font(9.5, True, NAVY_HEX)
+        ws4.merge_cells(start_row=rr, start_column=6, end_row=rr, end_column=10)
+        for c in range(1, 11):
+            ws4.cell(row=rr, column=c).border = GRID_B
+
+    _set_widths(ws4, [18, 14, 15, 14, 15, 15, 18, 16, 16, 18, 18])
+    ws4.freeze_panes = "A5"
+
+    # =====================================================================
+    # TAB 5: Methodology_Notes
+    # =====================================================================
+    ws5 = wb.create_sheet("Methodology_Notes")
+    _banner(
+        ws5,
+        "Calibration Methodology, Archive Conformance, and Empirical Verification Notes",
+        "Prepared by Calibration Operations Desk, Andean University Radiometry Consortium (January 2027)",
+        4,
+    )
+
+    notes_rows = [
+        ("Topic", "Archive Scope & Specification", "Key Finding / Quantitative Evidence", "Governance Reference"),
+        (
+            "Archive Conformance",
+            "Unified 2022-2026 SQLite barometry (scada_barometry_legacy + v2, 14,040 hPa rows -> kPa), spectral residuals (4,320 mW/cm^2 rows -> W/m^2), UTC-04:00 DC power bus -> UTC, and latest effective-date JSON certificates.",
+            f"{figs['conformed_archive_rows']:,} conformed telemetry records across six observatories; upper-air radiosonde and sky-imager archives excluded as atmospheric climatology records.",
+            "AURC-CAL-2027-04 Sec 1.2 & 2.3",
+        ),
+        (
+            "Enclosure Polarity",
+            "Recovered each enclosure's fixed manifold gauge-pressure sign sgn(supply - baro) after removing the 36.2 kPa enclosure-mean elevation gradient across 260 Mondays; interacted with signed purge shift in Gamma log-link GLM.",
+            f"Within-enclosure 2025-26 stressed vs relieved log mean-drift contrast is +{figs['diagnostics']['polarity_contrast_obs']:.3f} observed vs +{figs['diagnostics']['polarity_contrast_golden']:.3f} predicted (+{figs['diagnostics']['polarity_contrast_unsigned_emp']:.3f} unsigned empirical; log R^2 {figs['step1_gold_log_r2']:.3f} vs {figs['step1_hur_log_r2']:.3f}). Elqui Ridge rises to {figs['s1_elqui_ridge_h']:.2f} h while Copiapo Mesa drops to {figs['s1_copiapo_mesa_h']:.2f} h.",
+            "AURC-CAL-2027-04 Sec 3.1-3.2 & 5.1",
+        ),
+        (
+            "Spectral Cascade Onset",
+            "Removed shared regional synoptic aerosol variation across 65,700 daylight clear-sky slots (6 slots/day), standardized by episode-masked [-10, +22) quiet MAD floors (864 quiet slots), and dated earliest sustained departures (|Z| >= 3.5 for 2 slots in [-9, +10]).",
+            f"De-synopted lag-3 slot correlation Huasco -> Taltal is r = {figs['diagnostics']['spectral_r_fwd']:.3f} vs reverse {figs['diagnostics']['spectral_r_rev']:.3f} (asymmetry +{figs['diagnostics']['spectral_ccf_asym_obs']:.3f}; {figs['diagnostics']['hb_tb_origin_hb']}/{figs['diagnostics']['hb_tb_dual']} dual-alert episodes originate at Huasco vs 0/{figs['diagnostics']['hb_tb_dual']} earliest-alert). Upstream tier rises to {figs['step2_upstream_golden_h']:.2f} h/yr.",
+            "AURC-CAL-2027-04 Sec 4.1-4.2 & 5.1",
+        ),
+        (
+            "Pyranometer Fan Crossing",
+            "Joined UTC-aligned station DC bus voltages to each pyranometer's latest-effective factory fan-hold voltage (V_hold_u) to form dV = V_bus - V_hold_u, separating half-normal OLS ventilated dispersion from stalled convective dome heating.",
+            f"Sharp convective heating step across dV = 0 inside [-0.30, +0.30] V is +{figs['diagnostics']['stall_step_jump_obs_wm2']:.3f} W/m^2 ({figs['diagnostics']['s3_mean_below_30']:.2f} vs {figs['diagnostics']['s3_mean_above_30']:.2f} W/m^2); joint logistic-mixture MLE confirms w = {figs['diagnostics']['s3_mix_w_hat']:.4f} V (Delta LL = +{figs['diagnostics']['s3_mix_delta_ll']:,.1f}). At 8 W/m^2, Atacama Crest falls to {figs['s3_atacama_crest_fa_08']:.2f} while Huasco Bench rises to {figs['s3_huasco_bench_fa_08']:.2f}.",
+            "AURC-CAL-2027-04 Sec 2.3 & 5.1-5.2",
+        ),
+        (
+            "Estimator Sensitivity",
+            "Cross-checked Log-OLS Duan, continuous dP*du and per-station Gamma GLMs, LOO-median/trimmed-IQR/Huber onset variants, and smooth-transition, buffered/unbuffered octile-empirical, joint logistic-mixture MLE, and unbuffered Gaussian MLE crossing models.",
+            f"All alternative physical specifications select 10 W/m^2 (minimum clearance >= CLP {figs['min_variant_margin_t11_m']:.2f} M across buffered/mixture variants; >= CLP 32.99 M including unbuffered empirical pooling). Unadjusted pipelines pick 16 W/m^2 and fail all three archive checks.",
+            "AURC-CAL-2027-04 Sec 2.1-2.2",
+        ),
+    ]
+
+    for r_offset, row_vals in enumerate(notes_rows):
+        rr = 4 + r_offset
+        for c, val in enumerate(row_vals, 1):
+            ws5.cell(row=rr, column=c, value=val)
+        if r_offset == 0:
+            _apply_header_row(ws5, rr, 4)
+        else:
+            ws5.row_dimensions[rr].height = 68
+            for c in range(1, 5):
+                cell = ws5.cell(row=rr, column=c)
+                cell.border = GRID_B
+                cell.fill = _fill(ALT_HEX if r_offset % 2 == 0 else WHITE_HEX)
+                cell.font = _font(9.5, c == 1, NAVY_HEX if c == 1 else "0F172A")
+                cell.alignment = Alignment(horizontal="left", vertical="top", wrap_text=True)
+
+    _set_widths(ws5, [22, 46, 48, 26])
+    ws5.freeze_panes = "A5"
+
     wb.save(out_path)
-
-    # Inject exact cached values into Accreditation_Summary formula cells before postprocess normalization
-    with zipfile.ZipFile(out_path, "r") as zin:
-        items = [(i.filename, zin.read(i.filename)) for i in zin.infolist()]
-    new_items = []
-    for nm, data in items:
-        if nm == "xl/worksheets/sheet1.xml":
-            s = data.decode("utf-8")
-            for cref, (val, is_str) in cached.items():
-                if is_str:
-                    s = re.sub(
-                        rf'(<c r="{cref}"[^>]*)><f>([^<]*)</f>(?:<v>[^<]*</v>)?</c>',
-                        rf'\g<1> t="str"><f>\g<2></f><v>{val}</v></c>',
-                        s,
-                    )
-                else:
-                    s = re.sub(
-                        rf'(<c r="{cref}"[^>]*><f>[^<]*</f>)(?:<v>[^<]*</v>)?(</c>)',
-                        rf'\g<1><v>{val}</v>\g<2>',
-                        s,
-                    )
-            data = s.encode("utf-8")
-        new_items.append((nm, data))
-    with zipfile.ZipFile(out_path, "w") as zout:
-        for nm, data in new_items:
-            zout.writestr(nm, data)
-
-    c_dt, m_dt = WD.GOLDEN_STAMPS[GF["xlsx"]]
+    created, modified = WD.CONTAINER_STAMPS["golden_xlsx"]
     postprocess.normalize_ooxml(
         out_path,
-        creator=WD.PEOPLE["physicist"],
-        last_by=WD.PEOPLE["director"],
-        created=WD.iso_z(c_dt),
-        modified=WD.iso_z(m_dt),
-        title="AURCC 2027/28 Class-A Solar Radiometry Accreditation Verification Workbook",
+        creator=WD.PERSONAS["lead_metrologist"],
+        last_by=WD.PERSONAS["lead_metrologist"],
+        created=created,
+        modified=modified,
+        title="AURC FY2027/28 Watchdog Calibration Workbook",
         excel=True,
-        company=WD.ORG,
+        company=WD.ORG_NAME,
     )
-    return out_path
 
 
-# ----------------------------------------------------------------------
-# Matplotlib Executive Charts (Software=None for audit_containers PASS)
-# ----------------------------------------------------------------------
+# =========================================================================
+# MATPLOTLIB CHARTS FOR PPTX (clean PNGs with Software metadata stripped)
+# =========================================================================
 
-def _chart_total_call(fig):
-    rows = list(reversed(fig["observatory_table"]))
-    labels = [f"{r['observatory']}\n({r['region']}, {r['elevation_m']:,} m)" for r in rows]
-    tot = np.array([r["total_oot_h"] for r in rows])
-    sp = np.array([r["family_spread_h"] for r in rows])
-    cols = ["#B91C1C" if r["certification_status"] == "SUSPEND" else "#1D6F5A" for r in rows]
-    n_var = int(fig["cartesian_variant_count"])
+def _fig_to_png_bytes(fig):
+    buf = io.BytesIO()
+    fig.savefig(buf, format="png", dpi=220, bbox_inches="tight", facecolor="white", metadata={"Software": None})
+    plt.close(fig)
+    buf.seek(0)
+    return buf
 
-    plt.rcParams.update({"font.family": "DejaVu Sans", "axes.edgecolor": "#CBD5E1"})
-    f, ax = plt.subplots(figsize=(11.4, 4.50), dpi=180)
-    y = np.arange(len(rows))
-    ax.barh(y, tot, height=0.58, color=cols, xerr=sp, error_kw={"ecolor": "#1E293B", "capsize": 3, "lw": 1.1}, zorder=2)
-    ax.axvline(420.0, color="#1B365D", linestyle="--", linewidth=1.8, label="AURCC-ACC-2627 Suspension Ceiling (420.0 h/yr)", zorder=3)
 
-    for yi, r in enumerate(rows):
-        tag = f"  [{r['certification_status']}  {r['margin_vs_420_h']:+.2f} h]"
-        is_susp = r["certification_status"] == "SUSPEND"
-        ax.text(
-            r["total_oot_h"] + r["family_spread_h"] + 10.0, yi,
-            f"{r['total_oot_h']:.2f} h{tag}",
-            va="center", fontsize=8.4,
-            fontweight="bold" if is_susp else "normal",
-            color="#991B1B" if is_susp else "#166534",
-            bbox=None if is_susp else dict(boxstyle="round,pad=0.16", facecolor="white", edgecolor="none", alpha=0.88),
-            zorder=4,
-        )
+def _chart_cost_curve(figs):
+    taus = core.THRESHOLDS
+    tot = [figs["cost_curve"][str(t)]["total_cost_m"] for t in taus]
+    disp = [figs["cost_curve"][str(t)]["cost_dispatch_m"] for t in taus]
+    encl = [figs["cost_curve"][str(t)]["cost_encl_m"] for t in taus]
+    spec = [figs["cost_curve"][str(t)]["cost_spec_m"] for t in taus]
+    unfl = [e + s for e, s in zip(encl, spec)]
+
+    fig, ax = plt.subplots(figsize=(7.6, 4.45))
+    ax.plot(taus, tot, marker="o", linewidth=2.8, markersize=7, color="#1B365D", label="Total Expected QA Cost C(tau)")
+    ax.plot(taus, disp, marker="s", linewidth=2.0, linestyle="--", markersize=5, color="#B45309", label="False-Alarm Dispatch Cost")
+    ax.plot(taus, unfl, marker="^", linewidth=2.0, linestyle="-.", markersize=5, color="#0F766E", label="Unflagged Degradation Cost")
+
+    c10 = figs["cost_optimal_m"]
+    c15 = figs["cost_legacy_15_m"]
+    ax.scatter([10], [c10], s=140, color="#B45309", zorder=6, edgecolor="#1B365D", linewidth=1.8)
+    ax.annotate(
+        f"Optimal: 10 W/m^2\nCLP {c10:,.1f} M",
+        xy=(10, c10),
+        xytext=(9.4, c10 - 520),
+        fontsize=9.2,
+        fontweight="bold",
+        color="#1B365D",
+        ha="center",
+        bbox=dict(boxstyle="round,pad=0.35", facecolor="#FEF3C7", edgecolor="#B45309", lw=1.2),
+        arrowprops=dict(arrowstyle="->", color="#B45309", lw=1.4),
+    )
+    ax.annotate(
+        f"Legacy 15 W/m^2\nCLP {c15:,.1f} M",
+        xy=(15, c15),
+        xytext=(13.6, c15 + 310),
+        fontsize=8.6,
+        color="#334155",
+        ha="center",
+        bbox=dict(boxstyle="round,pad=0.3", facecolor="#EFF6FF", edgecolor="#64748B", lw=0.9),
+        arrowprops=dict(arrowstyle="->", color="#64748B", lw=1.2),
+    )
+
+    ax.set_xticks(taus)
+    ax.set_xlabel("Automated Watchdog Residual Threshold (W/m^2)", fontsize=10, fontweight="bold", color="#1E293B")
+    ax.set_ylabel("Expected FY2027/28 Annual Cost (CLP Millions)", fontsize=10, fontweight="bold", color="#1E293B")
+    ax.set_ylim(0, max(tot) * 1.18)
+    ax.grid(True, linestyle=":", alpha=0.55, color="#CBD5E1")
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.legend(
+        loc="upper center", bbox_to_anchor=(0.48, 1.13), ncol=3,
+        frameon=True, facecolor="white", edgecolor="#CBD5E1", fontsize=8.0,
+    )
+    fig.tight_layout()
+    return _fig_to_png_bytes(fig)
+
+
+def _chart_step1(figs):
+    obs = list(core.OBSERVATORIES)
+    g = [figs["step1_golden_by_obs"][o] for o in obs]
+    h = [figs["step1_hurried_by_obs"][o] for o in obs]
+    y = np.arange(len(obs))
+    bar_h = 0.36
+
+    fig, ax = plt.subplots(figsize=(6.8, 4.45))
+    ax.barh(y + bar_h / 2, g, height=bar_h, color="#1B365D", label="Directional Gauge-Polarity GLM (Golden)")
+    ax.barh(y - bar_h / 2, h, height=bar_h, color="#94A3B8", label="Unsigned |Purge| GLM (Unadjusted)")
+
+    for i, (gv, hv) in enumerate(zip(g, h)):
+        ax.text(gv + 8, i + bar_h / 2, f"{gv:.1f} h", va="center", fontsize=8.5, fontweight="bold", color="#1B365D")
+        ax.text(hv + 8, i - bar_h / 2, f"{hv:.1f} h", va="center", fontsize=8.0, color="#475569")
 
     ax.set_yticks(y)
-    ax.set_yticklabels(labels, fontsize=8.6, fontweight="bold")
-    ax.set_xlim(0, 1020)
-    ax.set_xlabel(f"Expected 2027/28 Annual Out-of-Tolerance Measurement Hours (error bars: {n_var}-variant max spread)", fontsize=8.8)
-    ax.set_title(
-        "Four Observatories Exceed 420.0 h/yr and Require Suspension; Three Retain Active Class-A Status",
-        fontsize=10.4, fontweight="bold", color="#1B365D", pad=10,
-    )
+    ax.set_yticklabels(obs, fontsize=9.5, fontweight="bold", color="#1E293B")
+    ax.invert_yaxis()
+    ax.set_xlabel("FY2027/28 Expected Thermal-Drift Exposure (hours/year)", fontsize=9.5, fontweight="bold", color="#1E293B")
+    ax.set_xlim(0, max(g) * 1.24)
+    ax.grid(axis="x", linestyle=":", alpha=0.55, color="#CBD5E1")
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    ax.grid(axis="x", linestyle=":", alpha=0.5, zorder=1)
-    ax.legend(loc="lower right", frameon=True, facecolor="white", edgecolor="#CBD5E1", fontsize=8.2)
-    plt.tight_layout()
-    buf = io.BytesIO()
-    f.savefig(buf, format="png", dpi=180, metadata={"Software": None})
-    plt.close(f)
-    buf.seek(0)
-    return buf
+    ax.legend(
+        loc="upper center", bbox_to_anchor=(0.48, 1.12), ncol=2,
+        frameon=True, facecolor="white", edgecolor="#CBD5E1", fontsize=8.1,
+    )
+    fig.tight_layout()
+    return _fig_to_png_bytes(fig)
 
 
-def _chart_stacked_subsystems(fig):
-    rows = list(reversed(fig["observatory_table"]))
-    labels = [r["observatory"] for r in rows]
-    s1 = np.array([r["pyranometer_oot_h"] for r in rows])
-    s2 = np.array([r["enclosure_drift_oot_h"] for r in rows])
-    s3 = np.array([r["spectral_fault_oot_h"] for r in rows])
+def _chart_step2(figs):
+    obs = list(core.OBSERVATORIES)
+    g = [figs["step2_golden_by_obs"][o] for o in obs]
+    h = [figs["step2_hurried_by_obs"][o] for o in obs]
+    y = np.arange(len(obs))
+    bar_h = 0.36
 
-    plt.rcParams.update({"font.family": "DejaVu Sans", "axes.edgecolor": "#CBD5E1"})
-    f, ax = plt.subplots(figsize=(11.8, 3.85), dpi=180)
-    y = np.arange(len(rows))
-    ax.barh(y, s1, height=0.56, color="#1B365D", label="Broadband Pyranometer (MMPP Occupancy)", zorder=2)
-    ax.barh(y, s2, left=s1, height=0.56, color="#2A7B88", label="Pyrheliometer Enclosure Thermal Drift (Gauge-Sign GLM)", zorder=2)
-    ax.barh(y, s3, left=s1 + s2, height=0.56, color="#D97706", label="Primary Spectral Tracker Faults (De-Synopted Onset)", zorder=2)
-    ax.axvline(420.0, color="#B91C1C", linestyle="--", linewidth=1.7, label="420.0 h/yr Suspension Line", zorder=3)
+    fig, ax = plt.subplots(figsize=(6.8, 4.45))
+    colors_g = ["#0F766E" if o in core.UPSTREAM_TIER else "#B45309" for o in obs]
+    ax.barh(y + bar_h / 2, g, height=bar_h, color=colors_g, label="De-Synopted Own-Norm Onset (Golden)")
+    ax.barh(y - bar_h / 2, h, height=bar_h, color="#CBD5E1", edgecolor="#64748B", linewidth=0.6, label="Raw Alert-Peak Attribution (Unadjusted)")
+    ax.axhline(3.5, color="#475569", linestyle="--", linewidth=1.0, alpha=0.7)
+    ax.text(468, 0.05, "Upstream Reference Tier", fontsize=8.3, fontweight="bold", color="#0F766E", ha="right",
+            bbox=dict(boxstyle="round,pad=0.2", facecolor="#F0FDFA", edgecolor="#0F766E", lw=0.7))
+    ax.text(468, 4.35, "Downstream Receiver Tier", fontsize=8.3, fontweight="bold", color="#B45309", ha="right",
+            bbox=dict(boxstyle="round,pad=0.2", facecolor="#FFFBEB", edgecolor="#B45309", lw=0.7))
 
-    for yi, r in enumerate(rows):
-        tot = r["total_oot_h"]
-        ax.text(
-            tot + 10.0, yi, f"{tot:.2f} h ({r['certification_status']})",
-            va="center", fontsize=8.4, fontweight="bold", color="#1E293B",
-            bbox=dict(boxstyle="round,pad=0.14", facecolor="white", edgecolor="none", alpha=0.85),
-            zorder=4,
-        )
+    for i, (gv, hv) in enumerate(zip(g, h)):
+        ax.text(gv + 6, i + bar_h / 2, f"{gv:.1f} h", va="center", fontsize=8.5, fontweight="bold", color="#0F172A")
+        ax.text(hv + 6, i - bar_h / 2, f"{hv:.1f} h", va="center", fontsize=8.0, color="#475569")
 
     ax.set_yticks(y)
-    ax.set_yticklabels(labels, fontsize=9.2, fontweight="bold")
-    ax.set_xlim(0, 960)
-    ax.set_xlabel("Expected 2027/28 Annual Out-of-Tolerance Hours by Subsystem (h/yr)", fontsize=8.8)
-    ax.set_title("Disjoint Subsystem Drivers Across the Seven AURCC Solar Radiometry Observatories", fontsize=10.4, fontweight="bold", color="#1B365D", pad=10)
+    ax.set_yticklabels(obs, fontsize=9.5, fontweight="bold", color="#1E293B")
+    ax.invert_yaxis()
+    ax.set_xlabel("FY2027/28 Primary Spectral-Tracker Fault Hours (hours/year)", fontsize=9.5, fontweight="bold", color="#1E293B")
+    ax.set_xlim(0, 480)
+    ax.grid(axis="x", linestyle=":", alpha=0.55, color="#CBD5E1")
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    ax.grid(axis="x", linestyle=":", alpha=0.5, zorder=1)
-    ax.legend(loc="lower right", frameon=True, facecolor="white", edgecolor="#CBD5E1", fontsize=8.0)
-    plt.tight_layout()
-    buf = io.BytesIO()
-    f.savefig(buf, format="png", dpi=180, metadata={"Software": None})
-    plt.close(f)
-    buf.seek(0)
-    return buf
+    ax.legend(
+        loc="upper center", bbox_to_anchor=(0.48, 1.12), ncol=2,
+        frameon=True, facecolor="white", edgecolor="#CBD5E1", fontsize=8.0,
+    )
+    fig.tight_layout()
+    return _fig_to_png_bytes(fig)
 
 
-def _chart_subsystem_compare(fig, step_idx):
-    obs = [r["observatory"] for r in fig["observatory_table"]]
-    short = [o.replace(" ", "\n") for o in obs]
-    rt = fig["routes"]
-    x = np.arange(len(obs))
-    w = 0.25
+def _chart_step3(figs, P):
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.7, 4.4), gridspec_kw={"width_ratios": [1.15, 1.0]})
 
-    if step_idx == 1:
-        g = [fig["step1_golden"][o] for o in obs]
-        rg = [rt["rigorous"]["s1"][o] for o in obs]
-        rf = [rt["reflex"]["s1"][o] for o in obs]
-        title = "Broadband Pyranometer 2027/28 OOT Hours: Exact 2-State MMPP vs Non-Informative CTMC and Raw Share"
-        lbls = ("Golden (2-State MMPP MLE)", "Rigorous (Non-Informative CTMC)", "Reflex (Raw Check-Fail Share)")
-    elif step_idx == 2:
-        g = [fig["step2_golden"][o] for o in obs]
-        rg = [rt["rigorous"]["s2"][o] for o in obs]
-        rf = [rt["reflex"]["s2"][o] for o in obs]
-        title = "Pyrheliometer Enclosure Thermal Drift 2027/28 Hours: Gauge-Sign GLM vs Pooled and Unsigned GLMs"
-        lbls = ("Golden (Gauge-Sign x Purge GLM)", "Rigorous (Pooled Signed GLM)", "Reflex (Unsigned |Purge| GLM)")
-    else:
-        g = [fig["step3_golden"][o] for o in obs]
-        rg = [rt["rigorous"]["s3"][o] for o in obs]
-        rf = [rt["reflex"]["s3"][o] for o in obs]
-        title = "Primary Spectral-Tracker Fault 2027/28 Hours: De-Synopted Own-Norm Onset vs Alert and Peak Rules"
-        lbls = ("Golden (De-Synopted Own-Norm Onset)", "Rigorous (Earliest Alert Timestamp)", "Reflex (Peak Residual Attribution)")
+    obs = list(core.OBSERVATORIES)
+    short_names = ["Atacama", "Copiapo", "Elqui", "Huasco", "Pampa", "Taltal"]
+    g = [figs["step3_fa_by_obs_t08_golden"][o] for o in obs]
+    h = [figs["step3_fa_by_obs_t08_hurried"][o] for o in obs]
+    y = np.arange(len(obs))
+    bh = 0.36
+    ax1.barh(y + bh / 2, g, height=bh, color="#1B365D", label="Fan-Hold Crossing (Golden)")
+    ax1.barh(y - bh / 2, h, height=bh, color="#94A3B8", label="Raw-V Spline (Unadjusted)")
+    for i, (gv, hv) in enumerate(zip(g, h)):
+        ax1.text(gv + 14, i + bh / 2, f"{gv:.0f}", va="center", fontsize=8.0, fontweight="bold", color="#1B365D")
+        ax1.text(hv + 14, i - bh / 2, f"{hv:.0f}", va="center", fontsize=7.6, color="#475569")
+    ax1.set_yticks(y)
+    ax1.set_yticklabels(short_names, fontsize=8.8, fontweight="bold", color="#1E293B")
+    ax1.invert_yaxis()
+    ax1.set_xlabel("Dispatches/yr @ 8 W/m^2", fontsize=8.8, fontweight="bold", color="#1E293B")
+    ax1.set_title("Station Dispatches @ 8 W/m^2", fontsize=9.8, fontweight="bold", color="#1B365D", pad=36)
+    ax1.set_xlim(0, max(g) * 1.24)
+    ax1.grid(axis="x", linestyle=":", alpha=0.5, color="#CBD5E1")
+    ax1.spines["top"].set_visible(False)
+    ax1.spines["right"].set_visible(False)
+    ax1.legend(loc="upper center", bbox_to_anchor=(0.48, 1.10), ncol=2, fontsize=6.9, frameon=True, facecolor="white")
 
-    plt.rcParams.update({"font.family": "DejaVu Sans", "axes.edgecolor": "#CBD5E1"})
-    f, ax = plt.subplots(figsize=(11.8, 3.65), dpi=180)
-    ax.bar(x - w, g, width=w, color="#1B365D", label=lbls[0], zorder=2)
-    ax.bar(x, rg, width=w, color="#2A7B88", label=lbls[1], zorder=2)
-    ax.bar(x + w, rf, width=w, color="#C85A32", label=lbls[2], zorder=2)
-    ymax = max(max(g), max(rg), max(rf))
-    for xi, gv in zip(x, g):
-        ax.text(xi - w, gv + ymax * 0.018, f"{gv:.1f}", ha="center", va="bottom", fontsize=7.8, fontweight="bold", color="#1B365D")
-    ax.set_xticks(x)
-    ax.set_xticklabels(short, fontsize=8.6, fontweight="bold")
-    ax.set_ylabel("Expected 2027/28 OOT Hours (h/yr)", fontsize=8.8)
-    ax.set_ylim(0, ymax * 1.28)
-    ax.set_title(title, fontsize=10.0, fontweight="bold", color="#1B365D", pad=10)
-    ax.spines["top"].set_visible(False)
-    ax.spines["right"].set_visible(False)
-    ax.grid(axis="y", linestyle=":", alpha=0.5, zorder=1)
-    ax.legend(loc="upper center", ncol=3, frameon=True, facecolor="white", edgecolor="#CBD5E1", fontsize=8.0)
-    plt.tight_layout()
-    buf = io.BytesIO()
-    f.savefig(buf, format="png", dpi=180, metadata={"Software": None})
-    plt.close(f)
-    buf.seek(0)
-    return buf
+    s3 = P["s3"]
+    dv = s3["rows_vbus_log"] - s3["pyr_vhold"][s3["rows_pyr"]]
+    res = s3["resid"]
+    edges = np.linspace(-0.80, 0.80, 17)
+    mids, means = [], []
+    for k in range(len(edges) - 1):
+        m = (dv >= edges[k]) & (dv < edges[k + 1])
+        if np.sum(m) >= 20:
+            mids.append(0.5 * (edges[k] + edges[k + 1]))
+            means.append(float(np.mean(res[m])))
+    ax2.axvline(0.0, color="#B45309", linestyle="--", linewidth=1.5, label="Fan-Hold Crossing (dV = 0)")
+    ax2.plot(mids, means, marker="o", linewidth=2.2, markersize=5, color="#0F766E")
+    ax2.annotate(
+        f"+{figs['diagnostics']['stall_step_jump_obs_wm2']:.1f} W/m^2\nstep jump",
+        xy=(-0.05, 9.8),
+        xytext=(0.14, 7.2),
+        fontsize=8.2,
+        fontweight="bold",
+        color="#B45309",
+        bbox=dict(boxstyle="round,pad=0.25", facecolor="#FEF3C7", edgecolor="#B45309"),
+        arrowprops=dict(arrowstyle="->", color="#B45309", lw=1.2),
+    )
+    ax2.set_xlabel("Voltage Margin dV = V_bus - V_hold (V)", fontsize=8.8, fontweight="bold", color="#1E293B")
+    ax2.set_ylabel("Mean Watchdog Residual (W/m^2)", fontsize=8.8, fontweight="bold", color="#1E293B")
+    ax2.set_title("Convective Heating Step at dV = 0", fontsize=9.8, fontweight="bold", color="#1B365D", pad=36)
+    ax2.grid(True, linestyle=":", alpha=0.5, color="#CBD5E1")
+    ax2.spines["top"].set_visible(False)
+    ax2.spines["right"].set_visible(False)
+    ax2.legend(loc="upper center", bbox_to_anchor=(0.50, 1.10), fontsize=7.3, frameon=True, facecolor="white")
+
+    fig.tight_layout()
+    return _fig_to_png_bytes(fig)
 
 
-def _write_pptx(golden_dir, fig):
+# =========================================================================
+# PPTX HELPER PRIMITIVES
+# =========================================================================
+
+def _add_slide_chrome(slide, title_text, subtitle_text, page_no):
+    # Subtle off-white background
+    bg = slide.background
+    fill = bg.fill
+    fill.solid()
+    fill.fore_color.rgb = RGB_WHITE
+
+    # Top navy header bar
+    bar = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), Inches(13.333), Inches(0.95))
+    bar.fill.solid()
+    bar.fill.fore_color.rgb = RGB_NAVY
+    bar.line.fill.background()
+
+    # Accent strip under header
+    acc = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0.95), Inches(13.333), Inches(0.06))
+    acc.fill.solid()
+    acc.fill.fore_color.rgb = RGB_COPPER
+    acc.line.fill.background()
+
+    tb = slide.shapes.add_textbox(Inches(0.55), Inches(0.10), Inches(12.2), Inches(0.46))
+    tf = tb.text_frame
+    tf.word_wrap = True
+    tf.margin_left = tf.margin_top = tf.margin_right = tf.margin_bottom = 0
+    p = tf.paragraphs[0]
+    p.text = title_text
+    p.font.name = "Calibri"
+    p.font.size = Pt(21)
+    p.font.bold = True
+    p.font.color.rgb = RGB_WHITE
+
+    tb2 = slide.shapes.add_textbox(Inches(0.55), Inches(0.56), Inches(12.2), Inches(0.30))
+    tf2 = tb2.text_frame
+    tf2.word_wrap = True
+    tf2.margin_left = tf2.margin_top = tf2.margin_right = tf2.margin_bottom = 0
+    p2 = tf2.paragraphs[0]
+    p2.text = subtitle_text
+    p2.font.name = "Calibri"
+    p2.font.size = Pt(11.5)
+    p2.font.color.rgb = RGB_ICE
+
+    # Footer
+    ft = slide.shapes.add_textbox(Inches(0.55), Inches(7.10), Inches(10.5), Inches(0.28))
+    p_ft = ft.text_frame.paragraphs[0]
+    p_ft.text = f"Andean University Radiometry Consortium (AURC)  |  FY2027/28 Watchdog Calibration Review  |  {WD.PERSONAS['lead_metrologist']}"
+    p_ft.font.name = "Calibri"
+    p_ft.font.size = Pt(9)
+    p_ft.font.color.rgb = RGB_MUTED
+
+    pg = slide.shapes.add_textbox(Inches(12.1), Inches(7.10), Inches(0.75), Inches(0.28))
+    p_pg = pg.text_frame.paragraphs[0]
+    p_pg.alignment = PP_ALIGN.RIGHT
+    p_pg.text = f"{page_no} / 6"
+    p_pg.font.name = "Calibri"
+    p_pg.font.size = Pt(9.5)
+    p_pg.font.bold = True
+    p_pg.font.color.rgb = RGB_NAVY
+
+
+def _add_card(slide, left, top, width, height, heading, big_val, subtext, bg_rgb=RGB_ICE, accent_rgb=RGB_NAVY):
+    box = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(left), Inches(top), Inches(width), Inches(height))
+    box.adjustments[0] = 0.04
+    box.fill.solid()
+    box.fill.fore_color.rgb = bg_rgb
+    box.line.color.rgb = RGB_LINE
+    box.line.width = Pt(1.0)
+
+    tb = slide.shapes.add_textbox(Inches(left + 0.18), Inches(top + 0.14), Inches(width - 0.36), Inches(height - 0.24))
+    tf = tb.text_frame
+    tf.word_wrap = True
+    tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
+
+    p1 = tf.paragraphs[0]
+    p1.text = heading
+    p1.font.name = "Calibri"
+    p1.font.size = Pt(10.5)
+    p1.font.bold = True
+    p1.font.color.rgb = RGB_SLATE
+
+    p2 = tf.add_paragraph()
+    p2.text = big_val
+    p2.font.name = "Calibri"
+    p2.font.size = Pt(22)
+    p2.font.bold = True
+    p2.font.color.rgb = accent_rgb
+    p2.space_before = Pt(4)
+    p2.space_after = Pt(4)
+
+    p3 = tf.add_paragraph()
+    p3.text = subtext
+    p3.font.name = "Calibri"
+    p3.font.size = Pt(10)
+    p3.font.color.rgb = RGB_DARK
+
+
+def _add_bullets_panel(slide, left, top, width, height, heading, items):
+    box = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(left), Inches(top), Inches(width), Inches(height))
+    box.adjustments[0] = 0.03
+    box.fill.solid()
+    box.fill.fore_color.rgb = RGB_BG
+    box.line.color.rgb = RGB_LINE
+    box.line.width = Pt(1.0)
+
+    tb = slide.shapes.add_textbox(Inches(left + 0.22), Inches(top + 0.18), Inches(width - 0.44), Inches(height - 0.32))
+    tf = tb.text_frame
+    tf.word_wrap = True
+    tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
+
+    p0 = tf.paragraphs[0]
+    p0.text = heading
+    p0.font.name = "Calibri"
+    p0.font.size = Pt(13)
+    p0.font.bold = True
+    p0.font.color.rgb = RGB_NAVY
+    p0.space_after = Pt(8)
+
+    for lead, body in items:
+        p = tf.add_paragraph()
+        p.space_after = Pt(9)
+        r1 = p.add_run()
+        r1.text = f"- {lead}: "
+        r1.font.name = "Calibri"
+        r1.font.size = Pt(11)
+        r1.font.bold = True
+        r1.font.color.rgb = RGB_NAVY
+        r2 = p.add_run()
+        r2.text = body
+        r2.font.name = "Calibri"
+        r2.font.size = Pt(11)
+        r2.font.color.rgb = RGB_DARK
+
+
+def build_deck(figs, P, out_path):
     prs = Presentation()
     prs.slide_width = Inches(13.333)
     prs.slide_height = Inches(7.5)
     blank = prs.slide_layouts[6]
 
-    NAVY = RGBColor(0x1B, 0x36, 0x5D)
-    SLATE = RGBColor(0x47, 0x55, 0x69)
-    TEXT = RGBColor(0x11, 0x18, 0x27)
-    RED_TXT = RGBColor(0x99, 0x1B, 0x1B)
-    GRN_TXT = RGBColor(0x16, 0x65, 0x34)
-    SUSP_BG = RGBColor(0xFD, 0xEC, 0xEC)
-    CERT_BG = RGBColor(0xE6, 0xF4, 0xEA)
-
-    def _header(slide, title, snum):
-        bar = slide.shapes.add_shape(1, Inches(0), Inches(0), Inches(13.333), Inches(0.14))
-        bar.fill.solid()
-        bar.fill.fore_color.rgb = NAVY
-        bar.line.fill.background()
-        tb = slide.shapes.add_textbox(Inches(0.55), Inches(0.22), Inches(12.2), Inches(0.70))
-        tf = tb.text_frame
-        tf.word_wrap = True
-        p = tf.paragraphs[0]
-        p.text = title
-        p.font.name = "Calibri"
-        p.font.size = Pt(19.5)
-        p.font.bold = True
-        p.font.color.rgb = NAVY
-        ft = slide.shapes.add_textbox(Inches(0.55), Inches(7.08), Inches(12.2), Inches(0.28))
-        fp = ft.text_frame.paragraphs[0]
-        fp.text = (
-            f"Andean University Radiometry & Calibration Consortium (AURCC)  |  AURCC-ACC-2627  |  "
-            f"Prepared for {WD.PEOPLE['auditor']}  |  Slide {snum} of 6"
-        )
-        fp.font.name = "Calibri"
-        fp.font.size = Pt(9)
-        fp.font.color.rgb = SLATE
-
-    def _prose(slide, left, top, width, height, items, pt=11.4):
-        tb = slide.shapes.add_textbox(Inches(left), Inches(top), Inches(width), Inches(height))
-        tf = tb.text_frame
-        tf.word_wrap = True
-        for i, txt in enumerate(items):
-            p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
-            p.text = txt
-            p.font.name = "Calibri"
-            p.font.size = Pt(pt)
-            p.font.color.rgb = TEXT
-            p.space_after = Pt(5)
-
-    g1, g2, g3 = fig["step1_golden"], fig["step2_golden"], fig["step3_golden"]
-    b1, b2, b3 = fig["step1_bands"], fig["step2_bands"], fig["step3_bands"]
-    tot = fig["total_golden"]
-    fal = fig["falsification"]
-    am = fig["archive_meta"]
-    otab = fig["observatory_table"]
-    n_var = int(fig["cartesian_variant_count"])
-    min_ms_row = min(otab, key=lambda r: r["margin_to_spread_ratio"])
-    susp_items = [f"{r['observatory']} {r['total_oot_h']:.2f} h" for r in otab if r["certification_status"] == "SUSPEND"]
-    cert_items = [f"{r['observatory']} {r['total_oot_h']:.2f} h" for r in otab if r["certification_status"] == "CERTIFY"]
-    susp_txt = ", ".join(susp_items[:-1]) + ", and " + susp_items[-1]
-    cert_txt = ", ".join(cert_items[:-1]) + ", and " + cert_items[-1]
-
-    # Slide 1: Suspension Call + Total OOT Bar Chart (footer cleanly visible at y=7.08)
+    # ------------------------------------------------------------------
+    # SLIDE 1: Decision Up Front (Executive Recommendation)
+    # ------------------------------------------------------------------
     s1 = prs.slides.add_slide(blank)
-    _header(s1, "Suspend Four AURCC Observatories and Certify Three for 2027/28 Under AURCC-ACC-2627", 1)
-    _prose(s1, 0.55, 0.98, 12.2, 0.84, [
-        f"Accreditation Call: Suspend Class-A certification for four observatories ({susp_txt}) "
-        f"reaching or exceeding 420.0 h/yr and certify three observatories ({cert_txt}), "
-        f"rejecting standard-pipeline estimates that invert all six open observatories.",
-    ], pt=11.8)
-    s1.shapes.add_picture(_chart_total_call(fig), Inches(0.60), Inches(1.90), height=Inches(4.92))
+    _add_slide_chrome(
+        s1,
+        "Recommendation: Set FY2027/28 Watchdog Alert Threshold to 10 W/m^2",
+        "Tightening from the legacy 15 W/m^2 line cuts expected annual quality-assurance cost by CLP 399.49 M (-16.9%)",
+        1,
+    )
 
-    # Slide 2: Stacked Subsystem Burden (chart bottom 4.92, prose top 5.10)
-    s2 = prs.slides.add_slide(blank)
-    _header(s2, "Three Independent Measurement Subsystems Separate Six Open Observatories Around 420.0 h/yr", 2)
-    s2.shapes.add_picture(_chart_stacked_subsystems(fig), Inches(0.66), Inches(1.00), height=Inches(3.92))
-    _prose(s2, 0.55, 5.10, 12.2, 1.80, [
-        f"Subsystem Deciding Pairs: Broadband pyranometer availability drives Pampa Salar ({g1['Pampa Salar']:.2f} h) above "
-        f"the 420.0 h ceiling while keeping Vallenar Basin ({g1['Vallenar Basin']:.2f} h) certified. Pyrheliometer enclosure "
-        f"thermal drift pushes Elqui Ridge ({g2['Elqui Ridge']:.2f} h) over the line while relieving Copiapo Mesa "
-        f"({g2['Copiapo Mesa']:.2f} h). Primary spectral-tracker fault attribution pushes Huasco Bench ({g3['Huasco Bench']:.2f} h) "
-        f"into suspension while clearing Taltal Bluff ({g3['Taltal Bluff']:.2f} h). Atacama Crest ({tot['Atacama Crest']:.2f} h) "
-        f"exceeds 420.0 h across every methodology.",
-    ], pt=11.5)
+    # Hero Recommendation Callout Banner
+    hero = s1.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.55), Inches(1.25), Inches(12.23), Inches(1.52))
+    hero.adjustments[0] = 0.04
+    hero.fill.solid()
+    hero.fill.fore_color.rgb = RGB_SAND
+    hero.line.color.rgb = RGB_COPPER
+    hero.line.width = Pt(1.8)
 
-    # Slide 3: Step 1 Pyranometer MMPP (chart bottom 4.70, prose top 4.86)
-    s3 = prs.slides.add_slide(blank)
-    d1_ps = fig["step1_diag"]["Pampa Salar"]
-    d1_vb = fig["step1_diag"]["Vallenar Basin"]
-    f1 = fal["F1_log_gap_ratio_contrast"]
-    _header(s3, f"Pyranometers: State-Dependent Check Intensity Lifts Pampa Salar ({g1['Pampa Salar']:.2f} h) and Clears Vallenar Basin ({g1['Vallenar Basin']:.2f} h)", 3)
-    s3.shapes.add_picture(_chart_subsystem_compare(fig, 1), Inches(0.68), Inches(1.00), height=Inches(3.70))
-    _prose(s3, 0.55, 4.86, 12.2, 2.08, [
-        f"Finding: Verification check arrivals depend strongly on the latent calibration state: Pampa Salar shows "
-        f"fault-suppressed check arrivals (mu1/mu0 = {d1_ps['mu1_over_mu0']:.3f}, log gap ratio {d1_ps['log_gap_ratio']:+.3f}), "
-        f"raising true 2027/28 occupancy to {g1['Pampa Salar']:.2f} h (band {b1['Pampa Salar'][0]:.2f} to {b1['Pampa Salar'][1]:.2f} h) "
-        f"vs raw {d1_ps['raw_hours']:.2f} h and non-informative CTMC {d1_ps['ctmc_hours']:.2f} h. Vallenar Basin shows "
-        f"fault-accelerated check arrivals (mu1/mu0 = {d1_vb['mu1_over_mu0']:.3f}, log gap ratio {d1_vb['log_gap_ratio']:+.3f}), "
-        f"reducing true occupancy to {g1['Vallenar Basin']:.2f} h (band {b1['Vallenar Basin'][0]:.2f} to {b1['Vallenar Basin'][1]:.2f} h) "
-        f"vs raw {d1_vb['raw_hours']:.2f} h and CTMC {d1_vb['ctmc_hours']:.2f} h.",
-        f"Empirical Verification (F1): Closed-archive log-gap-ratio contrast is {f1['obs']:+.3f}; 2-state MMPP MLE (Palm "
-        f"initial-state weighting) matches at {f1['golden']:+.3f} vs raw, LOCF, midpoint, and CTMC predicting {f1['raw_locf_ctmc']:.3f}.",
-    ], pt=10.8)
+    htb = s1.shapes.add_textbox(Inches(0.82), Inches(1.38), Inches(11.7), Inches(1.28))
+    htf = htb.text_frame
+    htf.word_wrap = True
+    hp1 = htf.paragraphs[0]
+    hp1.text = f"ADOPTED FY2027/28 WATCHDOG THRESHOLD: 10 W/m^2   |   EXPECTED ANNUAL QA COST: CLP {figs['cost_optimal_m']:,.2f} M"
+    hp1.font.name = "Calibri"
+    hp1.font.size = Pt(16.5)
+    hp1.font.bold = True
+    hp1.font.color.rgb = RGB_NAVY
+    hp1.space_after = Pt(6)
 
-    # Slide 4: Step 2 Enclosure Thermal Drift (chart bottom 4.70, prose top 4.86)
-    s4 = prs.slides.add_slide(blank)
-    d2 = fig["step2_diag"]
-    d2_er = d2["by_observatory"]["Elqui Ridge"]
-    d2_cm = d2["by_observatory"]["Copiapo Mesa"]
-    f2 = fal["F2_stress_relief_log_contrast"]
-    _header(s4, f"Pyrheliometer Enclosures: Gauge-Pressure Sign Separates Elqui Ridge ({g2['Elqui Ridge']:.2f} h) from Copiapo Mesa ({g2['Copiapo Mesa']:.2f} h)", 4)
-    s4.shapes.add_picture(_chart_subsystem_compare(fig, 2), Inches(0.68), Inches(1.00), height=Inches(3.70))
-    _prose(s4, 0.55, 4.86, 12.2, 2.08, [
-        f"Finding: Historical 2022 to 2026 enclosures split {d2['hist_pos_per_obs']} positive / {d2['hist_neg_per_obs']} "
-        f"negative per site ({d2['total_enclosures']} housings total), cancelling pooled signed purge slopes (pooled t = "
-        f"{d2['pooled_signed_t']:+.2f}) while unsigned |purge_shift| achieves R^2 = {d2['unsigned_r2']:.3f}. Subtracting "
-        f"station barometric pressure (deduped means {d2['baro_min_kpa']:.2f} to {d2['baro_max_kpa']:.2f} kPa) exposes the "
-        f"+-1.25 kPa differential sign (beta_dir = {d2['beta_dir_du']:.4f}/%). On the 2027/28 roster, Elqui Ridge "
-        f"({d2_er['active_pos_enc']} pos / {d2_er['active_neg_enc']} neg at +{d2_er['planned_purge_shift_pct']:.0f}%) reaches "
-        f"{g2['Elqui Ridge']:.2f} h (band {b2['Elqui Ridge'][0]:.2f} to {b2['Elqui Ridge'][1]:.2f} h) while Copiapo Mesa "
-        f"({d2_cm['active_pos_enc']} pos / {d2_cm['active_neg_enc']} neg at +{d2_cm['planned_purge_shift_pct']:.0f}%) drops "
-        f"to {g2['Copiapo Mesa']:.2f} h (band {b2['Copiapo Mesa'][0]:.2f} to {b2['Copiapo Mesa'][1]:.2f} h).",
-        f"Empirical Verification (F2): 2025 to 2026 stress-vs-relief log residual contrast is {f2['obs']:+.3f}; gauge-sign GLM "
-        f"matches at {f2['golden']:+.3f} vs {f2['unsigned_glm']:.3f} (unsigned) and {f2['pooled_signed_glm']:.3f} (pooled signed).",
-    ], pt=10.6)
+    hp2 = htf.add_paragraph()
+    hp2.text = (
+        f"Tightening from the legacy 15 W/m^2 threshold (CLP {figs['cost_legacy_15_m']:,.2f} M/yr) delivers "
+        f"CLP {figs['cost_saving_vs_legacy_m']:,.2f} M/yr in net expected QA savings ({figs['cost_saving_vs_legacy_pct']:.1f}%) "
+        f"across all six northern Chilean observatories. Setting 10 W/m^2 clears adjacent thresholds 9 W/m^2 "
+        f"(CLP {figs['cost_t09_m']:,.2f} M) by CLP {figs['margin_vs_t09_m']:.2f} M and 11 W/m^2 "
+        f"(CLP {figs['cost_t11_m']:,.2f} M) by CLP {figs['margin_vs_t11_m']:.2f} M, while rejecting unadjusted models that pick 16 W/m^2."
+    )
+    hp2.font.name = "Calibri"
+    hp2.font.size = Pt(11.5)
+    hp2.font.color.rgb = RGB_DARK
 
-    # Slide 5: Step 3 Spectral Tracker Faults (chart bottom 4.70, prose top 4.86)
-    s5 = prs.slides.add_slide(blank)
-    d3 = fig["step3_diag"]
-    d3_hb = d3["by_observatory"]["Huasco Bench"]
-    d3_tb = d3["by_observatory"]["Taltal Bluff"]
-    f3 = fal["F3_desynopted_ccf_asym_ht"]
-    _header(s5, f"Spectral Trackers: De-Synopted Onsets Attribute {g3['Huasco Bench']:.2f} h to Huasco Bench and {g3['Taltal Bluff']:.2f} h to Taltal Bluff", 5)
-    s5.shapes.add_picture(_chart_subsystem_compare(fig, 3), Inches(0.68), Inches(1.00), height=Inches(3.70))
-    _prose(s5, 0.55, 4.86, 12.2, 2.08, [
-        f"Finding: Shared Andean clear-sky aerosol variability masks raw hourly correlations across the {am['residuals_unique_rows']:,} "
-        f"daylight records, while uniform 15.0 W/m^2 alarms trip earlier and peak higher at noisy high-gain downstream trackers "
-        f"(Taltal Bluff quiet MAD SD {d3_tb['quiet_mad_sd_wm2']:.2f} W/m^2) than at quiet slow-ramping upstream benches "
-        f"(Huasco Bench quiet MAD SD {d3_hb['quiet_mad_sd_wm2']:.2f} W/m^2). Stripping the cross-station median synoptic field "
-        f"and dating each of the {d3['episodes_total']} episodes by earliest sustained |z| >= 3.5 departure ([-9, +10] window) assigns "
-        f"{g3['Huasco Bench']:.2f} h to Huasco Bench (band {b3['Huasco Bench'][0]:.2f} to {b3['Huasco Bench'][1]:.2f} h vs earliest "
-        f"alert {d3_hb['earliest_alert_hours']:.2f} h) and {g3['Taltal Bluff']:.2f} h to Taltal Bluff (band {b3['Taltal Bluff'][0]:.2f} "
-        f"to {b3['Taltal Bluff'][1]:.2f} h vs earliest alert {d3_tb['earliest_alert_hours']:.2f} h).",
-        f"Empirical Verification (F3): De-synopted lag-3 CCF asymmetry (u_T(t) = {f3['transfer_gain_ghat']:.3f} * u_H(t - 3)) is "
-        f"{f3['obs']:+.3f} vs golden {f3['golden']:+.3f} (alert/peak rivals {f3['earliest_peak_rival']:+.3f}); same-sign own-norm lead "
-        f"is {f3['same_sign_own_norm_lead_h']:+.2f} h vs alert timestamp lead {f3['same_sign_alert_lead_h']:+.2f} h.",
-    ], pt=10.6)
+    # 3 KPI Cards (one per independent radiometric subsystem)
+    _add_card(
+        s1, 0.55, 3.05, 3.88, 1.85,
+        "ENCLOSURE THERMAL DRIFT (D_encl)",
+        f"{figs['step1_total_golden_h']:,.1f} h/yr",
+        f"Elqui Ridge {figs['s1_elqui_ridge_h']:.1f} h vs Copiapo Mesa {figs['s1_copiapo_mesa_h']:.1f} h under gauge-polarity shifts (+50% over unsigned GLM).",
+        RGB_ICE, RGB_NAVY,
+    )
+    _add_card(
+        s1, 4.72, 3.05, 3.88, 1.85,
+        "UPSTREAM SPECTRAL FAULTS (H_up)",
+        f"{figs['step2_upstream_golden_h']:,.1f} h/yr",
+        f"Huasco Bench {figs['s2_huasco_bench_h']:.1f} h vs Taltal Bluff {figs['s2_taltal_bluff_h']:.1f} h after de-synopted onset dating (3.0x raw alert share).",
+        RGB_ICE, RGB_TEAL,
+    )
+    _add_card(
+        s1, 8.90, 3.05, 3.88, 1.85,
+        "FALSE-ALARM DISPATCHES @ 10 W/m^2",
+        f"{figs['step3_fa_network_t10']:,.1f} /yr",
+        f"Down from {figs['step3_fa_network_t10_hurried']:,.1f}/yr spline estimate as LiFePO4 DC upgrades lift four stations above unit fan-hold thresholds.",
+        RGB_ICE, RGB_COPPER,
+    )
 
-    # Slide 6: Final Accreditation Registry Table & Sensitivity Verification
-    s6 = prs.slides.add_slide(blank)
-    _header(s6, "2027/28 Class-A Accreditation Registry, Archive Conformance, and Sensitivity Verification", 6)
-
-    rows_t = [[
-        "Observatory", "Region", "Elev (m)", "Pyranometer", "Enclosure", "Spectral",
-        "Total OOT", "vs 420.0 h", "Status", "M/S Ratio",
-    ]] + [
+    # Bottom governance note strip
+    _add_bullets_panel(
+        s1, 0.55, 5.15, 12.23, 1.72,
+        "Why Unadjusted Calibration Pipelines Err Toward 16 W/m^2",
         [
-            r["observatory"],
-            r["region"],
-            f"{r['elevation_m']:,}",
-            f"{r['pyranometer_oot_h']:.2f}",
-            f"{r['enclosure_drift_oot_h']:.2f}",
-            f"{r['spectral_fault_oot_h']:.2f}",
-            f"{r['total_oot_h']:.2f}",
-            f"{r['margin_vs_420_h']:+.2f}",
-            r["certification_status"],
-            f"{r['margin_to_spread_ratio']:.2f}x",
-        ]
-        for r in fig["observatory_table"]
+            ("Three compounding biases", "Ignoring enclosure gauge-pressure polarity understates network thermal drift by 712 h/yr; raw NDJSON peak attribution misassigns 563 h/yr from upstream to downstream; and raw-voltage models overstate dispatches at 10 W/m^2 by 733/yr."),
+            ("Physical archive confirmation", f"All three subsystem models pass independent 2022-2026 archive checks (enclosure log R^2 {figs['step1_gold_log_r2']:.3f} vs {figs['step1_hur_log_r2']:.3f}; {figs['diagnostics']['hb_tb_origin_hb']}/{figs['diagnostics']['hb_tb_dual']} dual-alert spectral origin reversals; fan-hold mixture Delta LL +{figs['diagnostics']['s3_mix_delta_ll']:,.1f}) and hold 10 W/m^2 across alternative estimators."),
+        ],
+    )
+
+    # ------------------------------------------------------------------
+    # SLIDE 2: Convex QA Cost Curve Across 6..16 W/m^2
+    # ------------------------------------------------------------------
+    s2 = prs.slides.add_slide(blank)
+    _add_slide_chrome(
+        s2,
+        "Total Expected QA Cost Reaches a Clean Minimum at 10 W/m^2",
+        "Balancing remote field-dispatch expense (CLP 985k/dispatch) against unflagged enclosure drift and upstream spectral faults",
+        2,
+    )
+    s2.shapes.add_picture(_chart_cost_curve(figs), Inches(0.48), Inches(1.22), width=Inches(7.95))
+
+    _add_bullets_panel(
+        s2, 8.62, 1.25, 4.18, 5.55,
+        "Cost Structure at 10 W/m^2",
+        [
+            ("Dispatch expense", f"CLP {figs['cost_curve']['10']['cost_dispatch_m']:,.2f} M ({figs['step3_fa_network_t10']:,.1f} dispatches/yr at CLP 0.985 M each; 67.8% of total QA cost)."),
+            ("Unflagged enclosure drift", f"CLP {figs['cost_curve']['10']['cost_encl_m']:,.2f} M (24.0% miss rate on {figs['step1_total_golden_h']:,.1f} h/yr at CLP 0.760 M/h)."),
+            ("Unflagged spectral faults", f"CLP {figs['cost_curve']['10']['cost_spec_m']:,.2f} M (26.5% upstream miss on {figs['step2_upstream_golden_h']:,.1f} h plus 3.0% downstream on {figs['step2_downstream_golden_h']:,.1f} h)."),
+            ("Clearance over neighbors", f"Beats 9 W/m^2 by CLP {figs['margin_vs_t09_m']:.2f} M/yr and 11 W/m^2 by CLP {figs['margin_vs_t11_m']:.2f} M/yr; holds 10 W/m^2 under +/-20% single-channel stress tests."),
+        ],
+    )
+
+    # ------------------------------------------------------------------
+    # SLIDE 3: Independent Step 1 (Enclosure Thermal Drift)
+    # ------------------------------------------------------------------
+    s3 = prs.slides.add_slide(blank)
+    _add_slide_chrome(
+        s3,
+        "Enclosure Drift Rises to 2,126.5 h/yr Once Gauge-Pressure Polarity Is Recovered",
+        "Subtracting altitude-varying ambient barometry across the 36.2 kPa Andean gradient resolves opposite purge responses",
+        3,
+    )
+    s3.shapes.add_picture(_chart_step1(figs), Inches(0.48), Inches(1.22), width=Inches(7.35))
+
+    _add_bullets_panel(
+        s3, 8.05, 1.25, 4.75, 5.55,
+        "Physical Mechanism & Empirical Check",
+        [
+            ("Why unsigned GLM fails", f"Across 216 historical enclosures (exact 108 positive / 108 negative), pooled signed purge slopes cancel to zero while symmetric |purge| turbulence yields log R^2 = {figs['step1_hur_log_r2']:.3f}, hiding the directional effect."),
+            ("Unified SQLite barometry", f"Merging legacy and post-July 2024 SCADA tables (56,160 weekly rows, harmonizing 14,040 hPa rows to kPa) and computing supply minus ambient removes the {figs['baro_span_kpa']:.2f} kPa elevation gradient, recovering fixed polarity per housing."),
+            ("Bidirectional FY27 reversal", f"Elqui Ridge (18 positive / 2 negative active at +25% purge) climbs to {figs['s1_elqui_ridge_h']:.2f} h/yr (band {figs['bands']['s1_elqui_ridge_h'][0]:.1f}-{figs['bands']['s1_elqui_ridge_h'][1]:.1f}), while Copiapo Mesa (2 positive / 18 negative) drops to {figs['s1_copiapo_mesa_h']:.2f} h/yr."),
+            ("Archive check", f"2025-26 stressed vs relieved log mean-drift contrast is +{figs['diagnostics']['polarity_contrast_obs']:.3f} observed vs +{figs['diagnostics']['polarity_contrast_golden']:.3f} predicted (+{figs['diagnostics']['polarity_contrast_unsigned_emp']:.3f} unsigned empirical; log R^2 {figs['step1_gold_log_r2']:.3f})."),
+        ],
+    )
+
+    # ------------------------------------------------------------------
+    # SLIDE 4: Independent Step 2 (Spectral Tracker Cascades)
+    # ------------------------------------------------------------------
+    s4 = prs.slides.add_slide(blank)
+    _add_slide_chrome(
+        s4,
+        "De-Synopted Onset Dating Triples Upstream Spectral Exposure to 846.5 h/yr",
+        "Quiet upstream reference benches initiate 3-slot lagged cascades amplified 2.4x into noisy downstream receivers",
+        4,
+    )
+    s4.shapes.add_picture(_chart_step2(figs), Inches(0.48), Inches(1.22), width=Inches(7.35))
+
+    _add_bullets_panel(
+        s4, 8.05, 1.25, 4.75, 5.55,
+        "Why Raw Alert Streams Misattribute Cascades",
+        [
+            ("Shared synoptic aerosol veil", f"Stripping the network-wide synoptic field across 65,700 clear-sky daylight slots (4,320 early-2022 mW/cm^2 rows harmonized x10) uncovers tight upstream quiet MAD floors (0.86-0.96 W/m^2) vs noisy downstream receivers (3.48-3.65 W/m^2)."),
+            ("Sub-15 W/m^2 silent precursors", f"In over half of directed cascades, upstream ramps remain below the 15.0 W/m^2 alert line while 2.4x amplified downstream stations breach first, causing raw alert peaks to credit Taltal Bluff with {figs['step2_hurried_by_obs']['Taltal Bluff']:.1f} h."),
+            ("Single-origin onset reversal", f"Sustained own-norm onset (|Z| >= 3.5 for 2 daylight slots) moves Huasco Bench from {figs['step2_hurried_by_obs']['Huasco Bench']:.1f} to {figs['s2_huasco_bench_h']:.2f} h/yr (band {figs['bands']['s2_huasco_bench_h'][0]:.1f}-{figs['bands']['s2_huasco_bench_h'][1]:.1f}) and Taltal Bluff down to {figs['s2_taltal_bluff_h']:.2f} h/yr."),
+            ("Directed lag-3 confirmation", f"Huasco -> Taltal lag-3 slot correlation is r = {figs['diagnostics']['spectral_r_fwd']:.3f} vs {figs['diagnostics']['spectral_r_rev']:.3f} reverse (asymmetry +{figs['diagnostics']['spectral_ccf_asym_obs']:.3f}; {figs['diagnostics']['hb_tb_origin_hb']}/{figs['diagnostics']['hb_tb_dual']} dual-alert episodes originate at Huasco vs 0/{figs['diagnostics']['hb_tb_dual']} earliest-alert)."),
+        ],
+    )
+
+    # ------------------------------------------------------------------
+    # SLIDE 5: Independent Step 3 (Broadband Pyranometer Crossing)
+    # ------------------------------------------------------------------
+    s5 = prs.slides.add_slide(blank)
+    _add_slide_chrome(
+        s5,
+        "Fan-Hold Voltage Crossing Reverses Atacama Crest and Huasco Bench Dispatches",
+        "Aligning UTC-04:00 DC bus telemetry with latest-effective acceptance certificates captures the +9.3 W/m^2 stall step",
+        5,
+    )
+    s5.shapes.add_picture(_chart_step3(figs, P), Inches(0.45), Inches(1.24), width=Inches(8.15))
+
+    _add_bullets_panel(
+        s5, 8.78, 1.25, 4.02, 5.55,
+        "Crossing-Point Physics",
+        [
+            ("Hardware acceptance link", "Each of 36 pyranometers carries its own factory fan-hold voltage (11.65-13.28 V) in the latest effective-date JSON revision; fans stall when V_bus < V_hold_u."),
+            ("GHI-coupled convective heating", f"Stalled domes add {figs['step3_stall_g0']:.2f} + {figs['step3_stall_g1']:.2f}*(GHI/1000) W/m^2 offset (observed jump +{figs['diagnostics']['stall_step_jump_obs_wm2']:.2f} W/m^2 at dV = 0; joint mixture Delta LL = +{figs['diagnostics']['s3_mix_delta_ll']:,.1f}, w = {figs['diagnostics']['s3_mix_w_hat']:.4f} V)."),
+            ("Opposite station swings", f"At 8 W/m^2, Atacama Crest (+0.80 V upgrade) plunges from {figs['step3_fa_by_obs_t08_direct']['Atacama Crest']:.0f} historical to {figs['s3_atacama_crest_fa_08']:.2f} dispatches/yr (band {figs['bands']['s3_atacama_crest_fa_08'][0]:.1f}-{figs['bands']['s3_atacama_crest_fa_08'][1]:.1f}), while Huasco Bench (-0.70 V eco cut) surges to {figs['s3_huasco_bench_fa_08']:.2f}."),
+            ("Non-crossing units retained", f"Elqui Ridge keeps two 13.2 V high-hold units stalled even post-upgrade ({figs['step3_fa_by_obs_t08_golden']['Elqui Ridge']:.1f} dispatches @ 8 W/m^2)."),
+        ],
+    )
+
+    # ------------------------------------------------------------------
+    # SLIDE 6: Decision Matrix & FY2027/28 Operational Rollout
+    # ------------------------------------------------------------------
+    s6 = prs.slides.add_slide(blank)
+    _add_slide_chrome(
+        s6,
+        "Threshold Decision Matrix and FY2027/28 Implementation Plan",
+        "10 W/m^2 remains optimal across all alternative directional, de-synopting, and fan-crossing estimation specifications",
+        6,
+    )
+
+    # Styled native PowerPoint table comparing key thresholds (8, 9, 10, 11, 15, 16 W/m^2)
+    t_rows = [8, 9, 10, 11, 15, 16]
+    tbl_shape = s6.shapes.add_table(len(t_rows) + 1, 7, Inches(0.55), Inches(1.25), Inches(12.23), Inches(3.20))
+    tbl = tbl_shape.table
+    col_w = [1.45, 1.65, 1.75, 1.85, 1.85, 1.85, 1.83]
+    for ci, w in enumerate(col_w):
+        tbl.columns[ci].width = Inches(w)
+
+    hdrs = [
+        "Threshold",
+        "Expected Dispatches",
+        "Dispatch Cost (CLP M)",
+        "Missed Encl. (CLP M)",
+        "Missed Spectral (CLP M)",
+        "Total QA Cost (CLP M)",
+        "Vs Optimal (CLP M)",
     ]
-    tbl_s = s6.shapes.add_table(len(rows_t), 10, Inches(0.55), Inches(1.10), Inches(12.2), Inches(3.85))
-    tbl = tbl_s.table
-    col_w = [1.80, 1.18, 0.88, 1.32, 1.10, 1.02, 1.12, 1.12, 1.18, 1.48]
-    for ci, cw in enumerate(col_w):
-        tbl.columns[ci].width = Inches(cw)
+    for ci, h in enumerate(hdrs):
+        cell = tbl.cell(0, ci)
+        cell.fill.solid()
+        cell.fill.fore_color.rgb = RGB_NAVY
+        cell.vertical_anchor = MSO_ANCHOR.MIDDLE
+        p = cell.text_frame.paragraphs[0]
+        p.text = h
+        p.alignment = PP_ALIGN.CENTER
+        p.font.name = "Calibri"
+        p.font.size = Pt(10)
+        p.font.bold = True
+        p.font.color.rgb = RGB_WHITE
 
-    for ri, rdata in enumerate(rows_t):
-        for ci, val in enumerate(rdata):
-            cell = tbl.cell(ri, ci)
-            cell.text = val
+    for r_i, tau in enumerate(t_rows, 1):
+        row_d = figs["cost_curve"][str(tau)]
+        delta = row_d["total_cost_m"] - figs["cost_optimal_m"]
+        is_opt = tau == 10
+        is_leg = tau == 15
+        vals = [
+            f"{tau} W/m^2" + (" *" if is_opt else (" (Legacy)" if is_leg else "")),
+            f"{row_d['n_fa']:,.1f}",
+            f"{row_d['cost_dispatch_m']:,.2f}",
+            f"{row_d['cost_encl_m']:,.2f}",
+            f"{row_d['cost_spec_m']:,.2f}",
+            f"{row_d['total_cost_m']:,.2f}",
+            "RECOMMENDED" if is_opt else f"+{delta:,.2f}",
+        ]
+        for ci, v in enumerate(vals):
+            cell = tbl.cell(r_i, ci)
+            cell.fill.solid()
+            cell.fill.fore_color.rgb = RGB_SAND if is_opt else (RGB_ICE if is_leg else (RGB_BG if r_i % 2 == 0 else RGB_WHITE))
+            cell.vertical_anchor = MSO_ANCHOR.MIDDLE
             p = cell.text_frame.paragraphs[0]
+            p.text = v
+            p.alignment = PP_ALIGN.CENTER if ci in (0, 6) else PP_ALIGN.RIGHT
             p.font.name = "Calibri"
-            p.font.size = Pt(10.5 if ri > 0 else 10.4)
-            p.alignment = PP_ALIGN.LEFT if ci in (0, 1, 8) else PP_ALIGN.RIGHT
-            if ri == 0:
-                cell.fill.solid()
-                cell.fill.fore_color.rgb = NAVY
-                p.font.bold = True
-                p.font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
-            elif rdata[8] == "SUSPEND":
-                cell.fill.solid()
-                cell.fill.fore_color.rgb = SUSP_BG
-                p.font.bold = ci in (0, 6, 8)
-                p.font.color.rgb = RED_TXT if ci == 8 else TEXT
-            else:
-                cell.fill.solid()
-                cell.fill.fore_color.rgb = CERT_BG
-                p.font.bold = ci in (0, 6, 8)
-                p.font.color.rgb = GRN_TXT if ci == 8 else TEXT
+            p.font.size = Pt(10.5)
+            p.font.bold = is_opt or ci == 5
+            p.font.color.rgb = RGB_NAVY if is_opt else RGB_DARK
 
-    rms = fal["composite_rms"]
-    rat = fal["composite_rms_ratios"]
-    _prose(s6, 0.55, 5.15, 12.2, 1.75, [
-        f"Sensitivity and Perturbation Verification: All {n_var} Cartesian estimator combinations "
-        f"(4 MMPP x 4 Thermal-Drift x 6 Onset) hold the identical 4-Suspended / 3-Certified call with {fig['cartesian_flips']} "
-        f"flips, minimum clearance {fig['cartesian_min_clearance_h']:.2f} h, and minimum margin-to-spread ratio "
-        f"{fig['min_margin_to_spread_ratio']:.2f}x ({min_ms_row['observatory']}). All six +/-20% forcing perturbations preserve "
-        f"the call. Composite closed-archive F1-F3 normalized RMS is {rms['golden']:.3f} vs {rms['direct']:.3f} direct "
-        f"({rat['direct_over_golden']:.1f}x) and {rms['rigorous']:.3f} rigorous/reflex ({rat['rigorous_over_golden']:.1f}x).",
-        f"Archive Controls (AURCC-ACC-2627 Sections 1.2 and 2.2): Deduplicated {am['pyranometer_unique_rows']:,} pyranometer "
-        f"checks, {am['drift_unique_rows']:,} enclosure-quarters (252 housings), {am['baro_unique_rows']:,} weekly SCADA rows "
-        f"({am['baro_hpa_rows']:,} hPa converted to kPa), {am['alerts_unique_rows']:,} spectral alert rows ({am['episodes_unique']} "
-        f"episodes), and {am['residuals_unique_rows']:,} hourly clear-sky residuals; geomagnetic and seismic logs excluded.",
-    ], pt=10.9)
+    # Bottom 2 side-by-side rollout & sensitivity boxes
+    _add_bullets_panel(
+        s6, 0.55, 4.70, 5.95, 2.15,
+        "FY2027/28 Firmware & Field Rollout Actions",
+        [
+            ("Watchdog firmware", "Deploy uniform 10 W/m^2 threshold across all six stations ahead of FY2027/28 season opening (budgeting ~1,353 annual verification dispatches)."),
+            ("Targeted station watch", "Pre-stage Huasco Bench dispatch capacity for the -0.70 V eco-float window and schedule thermal inspections on positive-pressure enclosures at Elqui Ridge and Atacama Crest."),
+        ],
+    )
+    _add_bullets_panel(
+        s6, 6.83, 4.70, 5.95, 2.15,
+        "Estimation Robustness Across Specifications",
+        [
+            ("Alternative estimators", f"Log-OLS Duan, continuous dP*du and per-site GLMs, LOO-median/trimmed-IQR/Huber onset estimators, and smooth/octile/Gaussian-MLE/joint-mixture crossing curves all confirm 10 W/m^2 (clearance >= CLP {figs['min_variant_margin_t11_m']:.2f} M buffered/mixture; >= CLP 32.99 M incl. unbuffered empirical)."),
+            ("Stress testing", "10 W/m^2 remains optimal under +/-20% perturbation of any single subsystem exposure (enclosure drift, spectral faults, or false-alarm dispatches)."),
+        ],
+    )
 
-    out_path = os.path.join(golden_dir, GF["pptx"])
     prs.save(out_path)
-    c_dt, m_dt = WD.GOLDEN_STAMPS[GF["pptx"]]
+    created, modified = WD.CONTAINER_STAMPS["golden_pptx"]
     postprocess.normalize_pptx(
         out_path,
-        creator=WD.PEOPLE["physicist"],
-        last_by=WD.PEOPLE["auditor"],
-        created=WD.iso_z(c_dt),
-        modified=WD.iso_z(m_dt),
-        title="AURCC 2027/28 Class-A Solar Radiometry Accreditation Briefing",
-        company=WD.ORG,
+        creator=WD.PERSONAS["lead_metrologist"],
+        last_by=WD.PERSONAS["director"],
+        created=created,
+        modified=modified,
+        title="AURC FY2027/28 Automated Watchdog Policy Brief",
+        company=WD.ORG_NAME,
     )
-    return out_path
 
 
 def main():
-    if os.path.isdir(WD.GOLDEN_DIR):
-        shutil.rmtree(WD.GOLDEN_DIR)
     os.makedirs(WD.GOLDEN_DIR, exist_ok=True)
-    fig = _load_figures()
-    pc = _write_csv(WD.GOLDEN_DIR, fig)
-    px = _write_xlsx(WD.GOLDEN_DIR, fig)
-    pp = _write_pptx(WD.GOLDEN_DIR, fig)
-    postprocess.own_mtimes(WD.GOLDEN_DIR, WD.GOLDEN_MTIMES)
-    for p in (pc, px, pp):
-        print(f"Wrote {os.path.basename(p)} ({os.path.getsize(p):,} bytes)")
+    figs = json.load(open(WD.FIGURES_JSON, encoding="utf-8"))
+    P = reader.read_pack(WD.TARGET_DIR)
+
+    xlsx_path = os.path.join(WD.GOLDEN_DIR, WD.GOLDEN_FILES["workbook"])
+    pptx_path = os.path.join(WD.GOLDEN_DIR, WD.GOLDEN_FILES["briefing"])
+
+    build_workbook(figs, P, xlsx_path)
+    build_deck(figs, P, pptx_path)
+    postprocess.own_mtimes(WD.GOLDEN_DIR, {})
+    print("Built golden deliverables:", xlsx_path, pptx_path)
 
 
 if __name__ == "__main__":
