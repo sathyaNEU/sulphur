@@ -1,81 +1,61 @@
 {
   "task": "ag_task1",
-  "status": "RUNS",
-  "stage": 6,
-  "architecture": "v5",
+  "status": "DESIGN",
+  "stage": 2,
+  "architecture": "v6",
   "doctrine": "independent-steps-2026-12-07",
   "domain": "quantitative-finance",
   "subdomain": "strategy-backtesting-evaluation",
   "objective": "forecasting",
-  "drawn": "2026-12-12",
-  "design_passed_at": "2026-12-12T04:55:00Z",
-  "ready_at": "2026-12-12T06:16:00Z",
+  "drawn": "2026-12-17",
+  "design_passed_at": "2026-12-17T19:50:00Z",
   "as_of": "2026-12-31",
   "deliverables": [
-    "pinheiros_2027_strategy_allocation_model.xlsx",
-    "pinheiros_2027_strategy_funding_schedule.csv"
+    "pinheiros_2027_capacity_model.xlsx",
+    "pinheiros_2027_capacity_committee_deck.pptx"
   ],
-  "checksums_md5": {
-    "prompt.txt": "caddf2264f483e1481bb9a2dc3512d36",
-    "target.zip": "8d070c175612b35f70f1e8cf4aebc517",
-    "golden.zip": "3d5489e7ca99c40fea522b9e215ccc8a",
-    "submission.md": "a362dd94de237be5765a4fb664537216"
-  },
+  "returned": [
+    {
+      "at": "2026-12-13",
+      "architecture": "v5",
+      "platform_task_id": "eb2d6d23-ba4a-4f03-ba7c-353377266a08",
+      "verdict": "Rebuild",
+      "failed_gate": "Duplicate",
+      "passed_gates": [
+        "Stumped",
+        "Determinism (main)",
+        "Determinism (supp)",
+        "Solution (main)",
+        "Solution (supp)",
+        "Task type match",
+        "Stumped type match"
+      ],
+      "reason": "Template repeat across 9 Fellow-ID submissions (6 coded units x 3 additive channels vs threshold/equal sleeves, boilerplate cleaning quartet, F1/F2/F3 drop-one/Cartesian closeout) and repeated Step 1 lesson state_dependent_observation_intensity (already taught in 305bc17c). Rebuilt in v6 as single-mandate non-additive Net Information Ratio capacity ceiling dial (multiplicative_or_ratio_composition + dial_or_cap_setting) with brand-new Step 1 cvm_coownership_flow_fragility_variance, 6-format process-native hygiene, and zero closeout scaffold."
+    }
+  ],
   "gates_stage2": {
-    "corelib": "CORE PASS level 5 (35/35); AUDIT PASS (0/1,728 Cartesian flips, min #2-#3 clearance +3.92 BRL M, min #3-#4 clearance +4.40 BRL M, 24/24 frontier ML/CTMC attacks stumped, F1=+683.8 LL, F2=45.68x, F3=27.74x vs 1-lag GBDT)",
-    "precut": "PASS (0 FAIL, 0 WARN)",
-    "voice_check": "PASS (29/29, 0 FAIL, 0 WARN, 437 chars, 3 sentences, question_form=whether)",
-    "guard_check": "PASS (0 BLOCK, 0 WARN, max driver similarity 0.08)",
-    "skeleton_check": "PASS (0 BLOCK, 0 WARN, severity none)"
-  },
-  "gates_stage3_4": {
-    "gates_full": "PASS (15/15 gates, 0 FAIL)",
-    "guard_surface": "PASS (0 BLOCK, 0/6 house-template tells)",
-    "guard_heart": "PASS (0 BLOCK)",
-    "audit_containers": "PASS (0 FAIL, 0 WARN)",
-    "effort_check": "PASS (27/27, level 5, quick 10.0, careful 10.0, thorough 100.0, 2-step-lost 35/35/35)",
-    "figures_check": "PASS (334/334 figures, 0 absent)",
-    "steps_check": "PASS (3 independent steps + Combine; 3 valid routes, 2 wrong approaches)",
-    "stump_check": "PASS (1491 words, Response 1 single-response mode, 3 hard steps with all 3 parts, 12/12 quotes verbatim)",
-    "byte_identical_rebuild": "PASS (15/15 pack files + target.zip SHA256=937e404797d86fb2)",
-    "independent_verify": "PASS (zero-shared-code match across all 24 strategy figures, max diff 0.00071 BRL M)",
-    "leak_reader": "Verdict: CLEAR (isolated read of prompt.txt + all 15 pack files)",
-    "determinism_judge_pre": "Verdict: DETERMINISTIC; Disposition: APPROVE; Must-fix list: None (isolated Holistic Audit v6 determinism mode; 64/64 figures reproduced to penny; 0 unpinned forks across 22 adversarial forks and 1,728 Cartesian combinations)"
-  },
-  "holistic": {
-    "at": "2026-12-12T08:06:00Z",
-    "mode": "holistic",
-    "single_response": true,
-    "correctness": "passed",
-    "determinism": "pinned",
-    "verdict": "passed",
-    "score": 5,
-    "disposition": "APPROVE",
-    "run1_substantive": 0.16,
-    "run1_strict": 0.06,
-    "run1_credit_rejected_diag": 0.30,
-    "steps": "3 independent steps (3 hard), labels present, heaviest step share 25%, largest item 15%",
-    "failed_checks": "none",
-    "must_fix_blocking": "none",
-    "must_fix_nonblocking": "Added Response 1 scheduled-bar marginal product average to Alternatives Box Step 3 wrong approaches and verified 334/334 figures",
-    "report": "runs/holistic_check_v6.md"
+    "corelib": "CORE PASS level 5 (35/35) on SEED=6109; 0/1,728 variant flips (min BRL_250M - 1.00 = +0.1674, max BRL_300M - 1.00 = -0.1198; Step 1 placebo R^2=0.953 vs <=0.103; Step 2 directional RMSE 119.2x; Step 3 4-bar burst RMSE 22.0x; reflex/rigorous/cutoff/generous/hedge all 10/100)",
+    "template_check": "PASS (0 BLOCK, 0 WARN; combo=multiplicative_or_ratio_composition, form=dial_or_cap_setting, grain=policy_dial_or_rule, deliv=pptx+xlsx, cleaning=custom_domain_hygiene)",
+    "precut": "PASS (122 checks, 0 FAIL, 1 WARN pre-stage-3 effort.json)",
+    "voice_check": "PASS (29/29, 0 FAIL, 0 WARN, 439 chars, 3 sentences, question_form=how-much, 0/9 templating signals)",
+    "guard_check": "PASS (0 BLOCK, max driver similarity 0.04 vs other builds)",
+    "skeleton_check": "PASS (0 BLOCK, severity none across corpus)"
   },
   "runs": {
     "single_response": true,
-    "files": [
-      "runs/run1.md"
-    ],
+    "files": [],
     "scores": [],
     "void": [
       "runs/v2_response1.txt",
-      "runs/v4_response1.txt"
+      "runs/v4_response1.txt",
+      "runs/v5_response1.md"
     ],
     "history": [
       {
         "at": "2026-12-12T08:10:00Z",
         "architecture": "v5",
         "single_response": true,
-        "platform_score": "owed",
+        "platform_score": "returned_duplicate_2026_12_13",
         "triage_score_substance": 10.0,
         "triage_score_band_upper": 22.5,
         "holistic_score_substantive": 16.0,
@@ -88,9 +68,7 @@
         ],
         "catches": 0,
         "determinism_forks": 0,
-        "route": "SUBMIT",
-        "triage_report": "runs/triage.md",
-        "holistic_report": "runs/holistic_check_v6.md"
+        "route": "REDESIGN_V6"
       }
     ]
   },
@@ -128,17 +106,27 @@
     {
       "stage": "DESIGN",
       "at": "2026-12-12T04:55:00Z",
-      "note": "v5 drawn & designed: Pinheiros Electronic Trading S.A. (Sao Paulo, Brazil, BRL, SEED=5107), quantitative-finance / strategy-backtesting-evaluation / forecasting, top_k_with_screen_runner_up across 6 active proposals on 3 open independent all-hard steps (state_dependent_observation_intensity Killed-Generator CTMC, exposure_seen_only_in_linked_record zero-marginal 3-way B3 BTC lending parity, device_setting_replay daily-reset 8-bar resting-book reservoir), CORE PASS level 5, guard/skeleton severity none, voice-check 29/29 PASS."
+      "note": "v5 drawn & designed: Pinheiros Electronic Trading S.A. (Sao Paulo, Brazil, BRL, SEED=5107)."
     },
     {
       "stage": "READY",
       "at": "2026-12-12T06:16:00Z",
-      "note": "v5 built, visually inspected, and cleared Stage 4: 15/15 gates PASS (0 FAIL, 0/6 template tells, 0 BLOCK heart/surface/skeleton), byte-identical rebuild, zero-shared-code verify PASS, isolated leak-reader Verdict: CLEAR, isolated determinism-judge-pre Holistic Audit v6 Verdict: DETERMINISTIC / Disposition: APPROVE / Must-fix list: None (all 5 initial answer-block polish items resolved and re-verified on unchanged prompt.txt and target.zip)."
+      "note": "v5 built and cleared Stage 4."
     },
     {
       "stage": "RUNS",
       "at": "2026-12-12T08:10:00Z",
-      "note": "v5 platform Response 1 (48m, 166 resources, runs/run1.md) triaged and audited in parallel: missed call and 3/3 independent hard steps (run-triage 10.0/100 substance, Verdict SUBMIT; Holistic Audit v6 passed, score 5, Disposition APPROVE, correctness passed, determinism pinned, Run 1 0.16 substantive / 0.06 strict). Wrote verified How is each model stumped? block (1491 words, 12/12 verbatim quotes) and Alternatives Box Step 3 marginal-bar entry into submission.md; stump/figures/steps/checks/leak all PASS."
+      "note": "v5 platform Response 1 (runs/v5_response1.md) missed call and 3/3 hard steps; submitted."
+    },
+    {
+      "stage": "RETURNED",
+      "at": "2026-12-13T12:00:00Z",
+      "note": "v5 Task eb2d6d23-ba4a-4f03-ba7c-353377266a08 returned on Duplicate (9-submission house template repeat + Step 1 state_dependent_observation_intensity already taught in 305bc17c); Stumped, Determinism, Solution, and Task/Stumped Type all passed."
+    },
+    {
+      "stage": "DESIGN",
+      "at": "2026-12-17T19:50:00Z",
+      "note": "v6 non-templated rebuild drawn & designed: Pinheiros Asset Management S.A. / Pinheiros IBrX-Alpha Master FIM (Sao Paulo, Brazil, BRL, SEED=6109), multiplicative_or_ratio_composition + dial_or_cap_setting single-mandate CY 2027 AUM ceiling dial (BRL 250M vs 1.00 Net IR floor) on brand-new Step 1 cvm_coownership_flow_fragility_variance + empirically undefeated unique Steps 2 & 3 (exposure_seen_only_in_linked_record, device_setting_replay); pptx+xlsx deliverables, 6-format process-native pack, 0/4 boilerplate tells, 0 closeout scaffold tells."
     }
   ]
 }

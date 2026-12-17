@@ -1,31 +1,38 @@
 #!/usr/bin/env python3
-"""ag_task1 v5 core proof: Pinheiros Electronic Trading S.A. (Sao Paulo, Brazil, BRL)
-2027 Systematic Equity Strategy Capital Allocation & Renewal Review.
+"""ag_task1 v6 core proof: Pinheiros Electronic Trading S.A. (Sao Paulo, Brazil, BRL)
+2027 B3 Systematic Equity Mandate Capacity Ceiling Dial (Pinheiros IBrX-Alpha Master FIM).
 
 Domain: quantitative-finance / strategy-backtesting-evaluation / forecasting
-Decision: top_k_with_screen_runner_up (Top 2 eligible strategies funded at BRL 150M each
-          under the BRL 300M 2027 budget, subject to the inclusive BRL 12.00M net-return
-          hurdle, plus #3 Reserve runner-up; passed to corelib as call="top_k", k=2).
+Combination structure: multiplicative_or_ratio_composition (non-additive Net Information Ratio)
+Decision form: dial_or_cap_setting (commit to the highest authorized 2027 AUM deployment
+               ceiling K* in {100, 150, 200, 250, 300, 350, 400} BRL M whose projected CY 2027
+               Net Information Ratio clears the inclusive 1.00 mandate floor at K* and every
+               lower authorized tier; passed to corelib as call="lines", lines=[1.00]).
 
 Three strictly independent ALL-HARD open lessons (0 closed strategies, 0 approved reuse,
-0 RUNS collisions, 0/6 house-template tells):
-  Step 1 (state_dependent_observation_intensity): Projected 2027 Gross Alpha (BRL M) from
-         irregular event-triggered signal-audit logs where latent BENIGN/CROWDED regimes
-         evolve in continuous trading time while audit arrival intensity differs 9x-11x
-         across states. Defeats row mean, LOCF, right-endpoint, trapezoidal time-weighting,
-         discrete 1-step Markov, and standard non-informative CTMC MLE; recovered identically
-         by Killed-Generator CTMC MLE, fine-grid missing-data HMM, and local-intensity IIW.
-  Step 2 (exposure_seen_only_in_linked_record): Projected 2027 Adverse-Selection Drag (BRL M)
-         from institutional equity fills across 500 B3 tickers where post-fill markout obeys
-         a pure zero-marginal three-way parity interaction (m_{k,t} * side * di_curve_slope)
-         with B3 BTC securities-lending margin balances recorded only in an unmentioned
-         exchange archive across a 300x stock-size spread. Every 1-way and 2-way correlation
-         is ~0; defeats OLS, Ridge, 4-yr & 2-yr Stock-FE, and even raw-feature GBDT.
-  Step 3 (device_setting_replay): Projected 2027 Unfilled-Order Opportunity Drag (BRL M) from
-         8-bar intraday order-book execution records where consecutive multi-bar parent waves
-         drain a venue resting-book replenishment reservoir R_{s,d,t} (R_max > 2 bars) and
-         amplify observable excess-demand drift. Defeats static rate * mean drift, single-bar
-         Tobit/OLS, single-bar GBDT, and 1-lag GBDT; recovered by bar-by-bar reservoir replay.
+0 RUNS collisions, 0/4 boilerplate cleaning tells, 0 closeout scaffold tells):
+  Step 1 (cvm_coownership_flow_fragility_variance, BRAND NEW): Projected 2027 Annualized Active
+         Return Volatility sigma_active_2027(K) (the denominator of Net IR, in bps/yr) from
+         1,250-day mandate backtest returns + 80-fund CVM institutional holdings and monthly
+         redemption-flow disclosures. Active return variance obeys Greenwood-Thesmar / Cont-Wagalath
+         flow-weighted signed co-ownership fragility Phi_m = sum_f Omega_f (w_m' theta_{f,m})^2.
+         Aggregate CVM ownership cancels by dollar-neutrality, gross SMLL sleeve share is
+         orthogonal to historical fragility, and unweighted peer overlap is dominated by
+         orthogonal low-flow-volatility pension funds. Defeats sample vol, GARCH(1,1), EWMA,
+         macro-vol regression, aggregate CVM ownership, unweighted overlap, and GBDT.
+  Step 2 (exposure_seen_only_in_linked_record, empirically undefeated in v5, 0 other-task overlap):
+         Projected 2027 Post-Fill Adverse-Selection Markout Drag c_adv(K) (bps/yr of AUM at 6.0x
+         annual turnover) from 32,000 institutional equity fills across 500 B3 tickers paired with
+         an unmentioned B3 BTC securities-lending TSV archive across a 300x stock-size spread and
+         mid-sample positioning sign reversal. Every 1-way and 2-way correlation vanishes by parity;
+         defeats OLS, WLS, all-2-way OLS, 2026 Stock-FE, and 300-tree depth-6 raw-BTC GBDT.
+  Step 3 (device_setting_replay, empirically undefeated in v5, 0 other-task overlap):
+         Projected 2027 Intraday Unfilled-Order Opportunity Drag c_unfill(K) (bps/yr of AUM) from
+         20,000 BUY/SELL directional 8-bar intraday resting-book execution records (1,250 sessions)
+         paired with tier-specific 2027 8-bar wave schedules. Consecutive multi-bar child waves
+         drain a daily-reset resting-book liquidity reservoir (R_max, kappa, rho) and amplify
+         convex excess-demand post-bar drift. Defeats static rate * mean drift, marginal per-bar
+         averaging, single-bar GBDT, 1-lag GBDT, and run-position hacks.
 """
 import itertools
 import json
@@ -40,90 +47,96 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.join(ROOT, ".claude", "skills", "stumping"))
 import corelib  # noqa: E402
 
-SEED = 5107
+SEED = 6109
 
-STRATEGIES = [
-    "Itaim Mean-Reversion",
-    "Brooklin Pair-Arb",
-    "Faria Lima Dispersion",
-    "Vila Olimpia Carry",
-    "Moema Earnings Drift",
-    "Bela Vista Momentum",
-]
-STRAT_IDX = {s: i for i, s in enumerate(STRATEGIES)}
+TIERS_M = [100, 150, 200, 250, 300, 350, 400]
+MEMBERS = [f"BRL_{k}M" for k in TIERS_M]
+TIER_OF = {f"BRL_{k}M": float(k) for k in TIERS_M}
+MEM_IDX = {m: i for i, m in enumerate(MEMBERS)}
 
-SLEEVE_CAPITAL_BRL_M = 150.0
-BUDGET_BRL_M = 300.0
-HURDLE_NET_BRL_M = 13.50  # 9.00% annual net return on BRL 150M sleeve capital
-TRADING_DAYS_2027 = 250
+# Mandate policy constants (filed in Mandate_Capacity_Policy_2027.pdf & capacity schedule XLSX)
+GROSS_ALPHA_CHARTER_BPS = 1600.0   # 16.00%/yr validated pre-cost signal research alpha target
+FIXED_PLATFORM_FEE_BRL_M = 2.00    # BRL 2.00M/yr fixed B3 DMA, colocation & clearing fee
+TURNOVER_MULT = 6.0                # 6.0x planned annual gross two-way equity turnover per BRL AUM
+TRADING_DAYS_2027 = 250            # Official 2027 B3 trading sessions
+IR_FLOOR = 1.00                    # Inclusive minimum projected 2027 Net Information Ratio (1.00)
 
-# Annual platform & colocation connectivity fee (BRL M, fixed contractual 2027 terms)
-PLATFORM_FEE = {
-    "Itaim Mean-Reversion": 3.20,
-    "Brooklin Pair-Arb": 3.40,
-    "Faria Lima Dispersion": 4.90,
-    "Vila Olimpia Carry": 3.10,
-    "Moema Earnings Drift": 3.50,
-    "Bela Vista Momentum": 3.30,
+# Fixed platform fee in bps/yr of AUM: 10,000 * 2.00 / K
+FIXED_FEE_BPS = {m: 10000.0 * FIXED_PLATFORM_FEE_BRL_M / TIER_OF[m] for m in MEMBERS}
+
+# ---------------- Step 1 True Structural Parameters (CVM Flow-Fragility Variance) ----------------
+N_STOCKS_S1 = 200          # EQ001..EQ200 (0..99 Core IBrX-100, 100..199 SMLL Extension)
+N_MONTHS_S1 = 60           # 2022-01 .. 2026-12 (5 years)
+N_DAYS_S1 = 1250           # 5 years x 250 B3 trading sessions
+N_FUNDS_PENSION = 45       # Low flow-vol EFPC pension/endowment funds (dominate unweighted Core overlap)
+N_FUNDS_FIA = 15           # Medium flow-vol institutional FIA equity funds
+N_FUNDS_FIM = 20           # High flow-vol daily-liquidity multi-strategy FIMs (dominate flow-weighted fragility)
+N_FUNDS_TOTAL = N_FUNDS_PENSION + N_FUNDS_FIA + N_FUNDS_FIM  # 80 funds
+
+# Conditional annualized active variance (in pct^2/yr, vol in bps = 100 * sqrt(var_pct2)):
+# Var_ann_pct2(m) = S1_SIG0_SQ + S1_GAMMA_MKT * RV_IBOV_m^2 + S1_GAMMA_FRAG * Phi_m
+S1_SIG0_SQ = 34.0          # Base idiosyncratic annualized variance (pct^2/yr)
+S1_GAMMA_MKT = 0.032       # Coefficient on RV_IBOV_pct^2 (at RV=22%, 0.032*484 = 15.49 pct^2)
+S1_GAMMA_FRAG = 104.0      # Coefficient on Greenwood-Thesmar flow-fragility Phi_m (pct^2 per unit Phi)
+S1_RV_IBOV_2027 = 22.0     # 31 Dec 2026 forward implied B3 Ibovespa volatility (%)
+
+# ---------------- Step 2 True Structural Parameters (B3 BTC 3-Way Parity) ----------------
+S2_N_STOCKS = 500          # EQ001..EQ500
+S2_N_MONTHS = 48           # 2023-01 .. 2026-12
+S2_ALPHA0 = 4.50           # Intercept (bps per fill)
+S2_GAMMA_RV = 2.65         # Slope on 20d realized volatility (%)
+S2_GAMMA_ABSSLP = 0.140    # Slope on |DI1_2Y - SELIC| curve slope (bps)
+S2_BETA_3WAY = 1.65        # Zero-marginal three-way parity slope on m * side * slope
+S2_SIGMA = 14.5            # Fill-level idiosyncratic markout noise (bps)
+SLOPE_2027_FWD = -110.0    # 31 Dec 2026 forward DI1_2Y - SELIC curve slope (bps)
+RV_2027_PLAN = 22.0        # 31 Dec 2026 forward implied 20d realized volatility (%)
+
+# ---------------- Step 3 True Structural Parameters (BUY/SELL Resting-Book Reservoir) ----------------
+S3_N_DAYS = 1250           # 2022-2026 (5 years x 250 B3 sessions)
+S3_N_BARS = 8              # 8 intraday 30-min bars (10:00..17:00 BRT)
+S3_SIDES = ("BUY", "SELL")
+S3_RES_TRUE = {
+    "BUY":  (6.25, 0.45, 0.054),   # (R_max BRL M, kappa opening factor, rho refill factor)
+    "SELL": (6.15, 0.44, 0.053),
 }
+S3_DRIFT_TRUE = (1.60, 0.060, 560.0)  # d0 + d1*vol + d2*(U/V)
+S3_DRIFT_NOISE = 2.2
+S3_CAP_NOISE = 0.015
 
-# 2027 planned annual gross equity turnover per strategy (BRL M, ~22x on BRL 150M capital)
-ANNUAL_TURNOVER_2027 = {
-    "Itaim Mean-Reversion": 3300.0,
-    "Brooklin Pair-Arb": 3300.0,
-    "Faria Lima Dispersion": 3300.0,
-    "Vila Olimpia Carry": 3300.0,
-    "Moema Earnings Drift": 3300.0,
-    "Bela Vista Momentum": 3300.0,
-}
-
-# Step 1 true CTMC parameters per strategy:
-# (lam B->C, nu C->B, gB obs/day, gC obs/day, muB bps/day, muC bps/day)
-# Annual Gross Alpha = 250 * E[alpha_bps] / 10000 * 150 = 3.75 * (pi_B * muB + (1-pi_B) * muC)
-CTMC_TRUE = {
-    "Itaim Mean-Reversion":  (0.14, 0.42, 0.095, 1.050, 24.4, -10.8),  # piB=0.750 -> ~59.1M -> Net ~30.5M (#1)
-    "Brooklin Pair-Arb":     (0.16, 0.34, 0.190, 0.410, 25.2,  -6.5),  # piB=0.680 -> ~54.3M -> Net ~23.3M (#2)
-    "Faria Lima Dispersion": (0.22, 0.28, 0.100, 1.050, 25.4,  -6.8),  # piB=0.560 -> ~40.1M -> Net ~17.7M (#3 Reserve)
-    "Vila Olimpia Carry":    (0.32, 0.18, 1.050, 0.100, 31.8,  -2.4),  # piB=0.360 -> ~35.4M -> Net  ~6.8M (#6)
-    "Moema Earnings Drift":  (0.14, 0.36, 0.310, 0.350, 23.6,  -6.6),  # piB=0.720 -> ~54.5M -> Net  ~9.8M (#4)
-    "Bela Vista Momentum":   (0.13, 0.37, 0.330, 0.310, 23.6,  -6.8),  # piB=0.740 -> ~59.6M -> Net  ~9.7M (#5)
-}
-ALPHA_NOISE_SIG = 4.5
-N_PODS = 10
-T_HIST_DAYS = 1000.0  # 4 years x 250 trading days (2023-2026)
-
-# Step 2 true adverse-selection parameters (bps of filled notional)
-S2_ALPHA = np.array([4.4, 4.6, 4.5, 4.2, 4.5, 4.4])
-S2_GAMMA_RV = 2.65
-S2_GAMMA_ABSSLP = 0.140
-S2_BETA_3WAY = 1.65
-S2_SIGMA = 14.5
-SLOPE_2027_FWD = -110.0  # 31 Dec 2026 forward DI1_2Y - SELIC curve slope (bps)
-RV_2027_PLAN = 22.0      # 2027 forward implied 20d realized volatility (%)
-
-# Step 3 true intraday resting-book reservoir parameters per strategy
-# (R_max BRL M, kappa opening factor, rho refill factor)
-RES_TRUE = {
-    "Itaim Mean-Reversion":  (6.2, 0.44, 0.055),
-    "Brooklin Pair-Arb":     (6.3, 0.45, 0.058),
-    "Faria Lima Dispersion": (6.1, 0.44, 0.054),
-    "Vila Olimpia Carry":    (6.2, 0.45, 0.056),
-    "Moema Earnings Drift":  (6.1, 0.44, 0.055),
-    "Bela Vista Momentum":   (6.3, 0.45, 0.052),
-}
-DRIFT_TRUE = (1.60, 0.060, 560.0)  # d0 + d1*vol + d2*(U/V)
-DRIFT_NOISE_SIG = 2.2
-CAP_NOISE_SIG = 0.014
-
-# 2027 planned intraday bar-by-bar child-order wave slices (BRL M per bar, 8 bars/day)
+# Planned 2027 per-side daily 8-bar child-order wave schedules (BRL M per bar per side)
 WAVES_2027 = {
-    "Itaim Mean-Reversion":  np.array([3.6, 0.0, 0.0, 3.6, 0.0, 0.0, 3.6, 0.0]),
-    "Brooklin Pair-Arb":     np.array([2.80, 2.80, 0.0, 0.0, 2.80, 2.80, 0.0, 0.0]),
-    "Faria Lima Dispersion": np.array([3.3, 0.0, 0.0, 0.0, 3.3, 0.0, 0.0, 0.0]),
-    "Vila Olimpia Carry":    np.array([3.6, 0.0, 0.0, 3.6, 0.0, 0.0, 3.6, 0.0]),
-    "Moema Earnings Drift":  np.array([3.6, 0.0, 0.0, 3.6, 0.0, 0.0, 3.6, 0.0]),
-    "Bela Vista Momentum":   np.array([0.0, 0.0, 0.0, 3.45, 3.45, 3.45, 3.45, 3.45]),
+    "BRL_100M": np.array([1.20, 0.0, 0.0, 1.20, 0.0, 0.0, 1.20, 0.0]),
+    "BRL_150M": np.array([1.80, 0.0, 0.0, 1.80, 0.0, 0.0, 1.80, 0.0]),
+    "BRL_200M": np.array([2.35, 0.0, 0.0, 2.35, 0.0, 0.0, 2.35, 0.0]),
+    "BRL_250M": np.array([2.50, 2.50, 0.0, 0.0, 2.50, 2.50, 0.0, 0.0]),
+    "BRL_300M": np.array([0.0, 0.0, 0.0, 2.46, 2.46, 2.46, 2.46, 2.46]),
+    "BRL_350M": np.array([0.0, 0.0, 0.0, 2.48, 2.48, 2.48, 2.48, 2.48]),
+    "BRL_400M": np.array([0.0, 0.0, 2.46, 2.46, 2.46, 2.46, 2.46, 2.46]),
 }
+
+
+def net_ir_formula(sig_bps, c_adv_bps, c_unfill_bps, member):
+    net_alpha = GROSS_ALPHA_CHARTER_BPS - c_adv_bps - c_unfill_bps - FIXED_FEE_BPS[member]
+    return net_alpha / sig_bps
+
+
+def dial_from_irs(ir_dict):
+    """Highest authorized tier K where Net_IR(k) >= IR_FLOOR holds for K and all k <= K."""
+    best = "BRL_0M"
+    for m in MEMBERS:
+        if ir_dict[m] >= IR_FLOOR:
+            best = m
+        else:
+            break
+    return best
+
+
+def _compute_phi_est(W_mat, Theta_arr, omega_vec):
+    if Theta_arr.ndim == 3:
+        ov = np.einsum("ms,fms->fm", W_mat, Theta_arr)
+    else:
+        ov = np.einsum("ms,fs->fm", W_mat, Theta_arr)
+    return np.sum(omega_vec[:, None] * ((100.0 * ov) ** 2), axis=0) / 10.0
 
 
 # =====================================================================
@@ -132,37 +145,176 @@ WAVES_2027 = {
 def simulate_world(seed=SEED):
     rng = np.random.default_rng(seed)
 
-    # ---------- Process 1: Event-triggered continuous-time signal audits (2023-2026) ----------
-    s1_data = {}
+    # ---------- Process 1: CVM Peer-Fund Flow-Fragility & Mandate Daily Active Returns (2022-2026) ----------
+    fund_classes = (
+        ["PENSION_EFPC"] * N_FUNDS_PENSION
+        + ["FIA_INST"] * N_FUNDS_FIA
+        + ["MULTIMERCADO_D1"] * N_FUNDS_FIM
+    )
+    true_flow_sd_pct = np.concatenate([
+        rng.uniform(0.28, 0.48, N_FUNDS_PENSION),   # Omega ~ 0.15 pct^2
+        rng.uniform(1.00, 1.50, N_FUNDS_FIA),       # Omega ~ 1.60 pct^2
+        rng.uniform(6.20, 8.20, N_FUNDS_FIM),       # Omega ~ 52.0 pct^2 (~350x pension variance!)
+    ])
+    true_omega = true_flow_sd_pct ** 2
+    fund_base_aum = rng.uniform(470.0, 530.0, N_FUNDS_TOTAL)
+
+    flow_pct = rng.normal(0.0, true_flow_sd_pct[:, None], (N_FUNDS_TOTAL, N_MONTHS_S1))
+    fund_aum = np.zeros((N_FUNDS_TOTAL, N_MONTHS_S1))
+    fund_aum[:, 0] = fund_base_aum
+    for mo in range(1, N_MONTHS_S1):
+        ret_mo = rng.normal(0.006, 0.022, N_FUNDS_TOTAL)
+        fund_aum[:, mo] = np.clip(
+            fund_aum[:, mo - 1] * (1.0 + ret_mo + flow_pct[:, mo] / 100.0),
+            0.75 * fund_base_aum, 1.30 * fund_base_aum,
+        )
+    fund_flow_brl = fund_aum * (flow_pct / 100.0)
+
+    # Orthogonal unit-norm factor templates on 200 B3 equities (0..99 Core, 100..199 SMLL)
+    v_p = rng.choice([-1.0, 1.0], 100)
+    v_p -= v_p.mean()
+    u_pension = np.zeros(N_STOCKS_S1)
+    u_pension[:100] = v_p / np.linalg.norm(v_p)
+
+    v_cc = rng.normal(0.0, 1.0, 100)
+    v_cc -= v_cc.mean()
+    v_cc -= np.dot(v_cc, u_pension[:100]) * u_pension[:100]
+    u_core_clean = np.zeros(N_STOCKS_S1)
+    u_core_clean[:100] = v_cc / np.linalg.norm(v_cc)
+
+    v_f = rng.choice([-1.0, 1.0], 100)
+    v_f -= v_f.mean()
+    u_fim = np.zeros(N_STOCKS_S1)
+    u_fim[100:] = v_f / np.linalg.norm(v_f)
+
+    v_sc = rng.normal(0.0, 1.0, 100)
+    v_sc -= v_sc.mean()
+    v_sc -= np.dot(v_sc, u_fim[100:]) * u_fim[100:]
+    u_smll_clean = np.zeros(N_STOCKS_S1)
+    u_smll_clean[100:] = v_sc / np.linalg.norm(v_sc)
+
+    # All 80 CVM peer funds are long-only equity-book portfolios (sum_i theta_{f,i} = 1.0, theta > 0)
+    # with balanced +/- signs across funds so aggregate peer ownership cancels identically!
+    # Pensions (45 funds, 0.0044 tilt) dominate unweighted overlap U_m by ~12:1 over FIMs (20 funds, 0.0024 tilt),
+    # while FIMs (~350x higher flow variance Omega_f) dominate flow-weighted fragility Phi_m by ~28:1!
+    theta_base = np.zeros((N_FUNDS_TOTAL, N_STOCKS_S1))
+    for f in range(N_FUNDS_TOTAL):
+        sgn = 1.0 if (f % 2 == 0) else -1.0
+        if f < N_FUNDS_PENSION:
+            raw = sgn * 0.96 * u_pension + 0.08 * rng.normal(0.0, 1.0 / math.sqrt(100), N_STOCKS_S1)
+            raw[100:] *= 0.06
+            amp = 0.0044
+        elif f < N_FUNDS_PENSION + N_FUNDS_FIA:
+            raw = sgn * 0.20 * u_pension + sgn * 0.16 * u_fim + 0.45 * rng.normal(0.0, 1.0 / math.sqrt(200), N_STOCKS_S1)
+            amp = 0.0030
+        else:
+            raw = sgn * 0.85 * u_fim + 0.15 * rng.normal(0.0, 1.0 / math.sqrt(100), N_STOCKS_S1)
+            raw[:100] *= 0.06
+            amp = 0.0024
+        raw = raw - raw.mean()
+        raw = raw * (amp / max(abs(raw.min()), abs(raw.max())))
+        pos = (1.0 / N_STOCKS_S1) + raw
+        pos = pos / pos.sum()
+        theta_base[f] = pos
+
+    theta_panel = np.zeros((N_FUNDS_TOTAL, N_MONTHS_S1, N_STOCKS_S1))
+    for mo in range(N_MONTHS_S1):
+        noise_scale = 0.00012 if mo < 48 else 0.00003
+        pert = rng.normal(0.0, noise_scale, (N_FUNDS_TOTAL, N_STOCKS_S1))
+        th = np.clip(theta_base + pert, 0.0001, None)
+        th /= th.sum(axis=1, keepdims=True)
+        theta_panel[:, mo, :] = th
+
+    def _make_portfolio_w(c_pen, c_cc, c_fim, c_sc, smll_target=0.50):
+        w_core = c_pen * u_pension[:100] + c_cc * u_core_clean[:100]
+        w_core -= w_core.mean()
+        w_core = w_core / np.sum(np.abs(w_core)) * (1.0 - smll_target)
+        w_smll = c_fim * u_fim[100:] + c_sc * u_smll_clean[100:]
+        w_smll -= w_smll.mean()
+        w_smll = w_smll / np.sum(np.abs(w_smll)) * smll_target
+        return np.concatenate([w_core, w_smll])
+
+    fim_wave = np.zeros(N_MONTHS_S1)
+    for mo in range(48):
+        w1 = 1.50 * math.exp(-0.5 * ((mo - 14.0) / 2.6) ** 2)
+        w2 = 1.70 * math.exp(-0.5 * ((mo - 35.0) / 2.6) ** 2)
+        fim_wave[mo] = np.clip(0.10 + w1 + w2 + rng.normal(0.0, 0.03), 0.06, 1.85)
+    for mo in range(48, 60):
+        fim_wave[mo] = np.clip(0.12 + 0.03 * math.sin(mo * 0.6) + rng.normal(0.0, 0.02), 0.06, 0.20)
+
+    # Randomize historical sign of c_fim across months: leaves quadratic Phi_m invariant while
+    # guaranteeing exact zero correlation between Phi_m and any linear portfolio/ownership projection!
+    fim_sign_hist = rng.choice([-1.0, 1.0], N_MONTHS_S1)
+    pen_wave = np.clip(0.95 + 0.62 * np.sin(np.arange(N_MONTHS_S1) * 0.82 + 0.7) + rng.normal(0.0, 0.14, N_MONTHS_S1), 0.15, 1.65)
+    smll_wave = np.clip(0.50 + 0.05 * np.cos(np.arange(N_MONTHS_S1) * 0.91 + 0.4) + rng.normal(0.0, 0.015, N_MONTHS_S1), 0.40, 0.60)
+
+    w_hist = np.zeros((N_MONTHS_S1, N_STOCKS_S1))
+    smll_share_hist = np.zeros(N_MONTHS_S1)
+    for mo in range(N_MONTHS_S1):
+        c_fim_mag = fim_wave[mo]
+        c_fim = fim_sign_hist[mo] * c_fim_mag
+        c_sc = max(0.12, 1.55 - 0.78 * c_fim_mag)
+        c_pen = pen_wave[mo]
+        c_cc = max(0.12, math.sqrt(max(2.90 - c_pen * c_pen, 0.04)))
+        w = _make_portfolio_w(c_pen, c_cc, c_fim, c_sc, smll_target=smll_wave[mo])
+        w_hist[mo] = w
+        smll_share_hist[mo] = float(np.sum(np.abs(w[100:])))
+
+    rv_ibov_mo = np.clip(21.5 + 5.0 * np.sin(np.arange(N_MONTHS_S1) * 0.47 + 2.3) + rng.normal(0.0, 3.0, N_MONTHS_S1), 12.0, 38.0)
+
+    phi_hist_true = _compute_phi_est(w_hist, theta_panel, true_omega)
+
+    days_per_mo = np.full(N_MONTHS_S1, 20, dtype=int)
+    days_per_mo[:50] = 21
+    day_mo = np.repeat(np.arange(N_MONTHS_S1), days_per_mo)
+
+    var_ann_mo_true = S1_SIG0_SQ + S1_GAMMA_MKT * (rv_ibov_mo ** 2) + S1_GAMMA_FRAG * phi_hist_true
+    daily_sd_bps_true = 100.0 * np.sqrt(var_ann_mo_true[day_mo] / 250.0)
+    r_active_daily_bps = 6.0 + rng.normal(0.0, daily_sd_bps_true)
+
+    # 2027 Target Portfolio Weights per AUM capacity tier (7 x 200):
+    # (c_pen, c_cc, c_fim, c_sc, smll_target)
+    tier_loadings_s1 = {
+        "BRL_100M": (1.02, 0.72, 0.14, 1.40, 0.45),
+        "BRL_150M": (1.02, 0.72, 0.24, 1.32, 0.46),
+        "BRL_200M": (1.02, 0.72, 0.38, 1.20, 0.47),
+        "BRL_250M": (1.02, 0.72, 0.88, 0.55, 0.48),
+        "BRL_300M": (1.04, 0.70, 0.90, 0.54, 0.49),
+        "BRL_350M": (1.06, 0.68, 1.25, 0.30, 0.50),
+        "BRL_400M": (1.08, 0.66, 1.75, 0.08, 0.51),
+    }
+    w_2027_s1 = np.zeros((len(MEMBERS), N_STOCKS_S1))
+    for i, m in enumerate(MEMBERS):
+        w_2027_s1[i] = _make_portfolio_w(*tier_loadings_s1[m])
+
+    phi_2027_true = _compute_phi_est(w_2027_s1, theta_base, true_omega)
     s1_truth = {}
-    for s in STRATEGIES:
-        lam, nu, gB, gC, muB, muC = CTMC_TRUE[s]
-        piB = nu / (lam + nu)
-        s1_truth[s] = 3.75 * (piB * muB + (1.0 - piB) * muC)
-        pods = []
-        for p in range(N_PODS):
-            st = 0 if rng.random() < piB else 1
-            t = 0.0
-            ts, sts, als = [], [], []
-            while t < T_HIST_DAYS:
-                q_out = lam if st == 0 else nu
-                g_cur = gB if st == 0 else gC
-                dt_step = rng.exponential(1.0 / (q_out + g_cur))
-                t += dt_step
-                if t >= T_HIST_DAYS:
-                    break
-                if rng.random() < q_out / (q_out + g_cur):
-                    st = 1 - st
-                else:
-                    ts.append(t)
-                    sts.append(st)
-                    als.append((muB if st == 0 else muC) + rng.normal(0.0, ALPHA_NOISE_SIG))
-            pods.append((np.array(ts), np.array(sts, dtype=int), np.array(als)))
-        s1_data[s] = pods
+    for i, m in enumerate(MEMBERS):
+        var_ann = S1_SIG0_SQ + S1_GAMMA_MKT * (S1_RV_IBOV_2027 ** 2) + S1_GAMMA_FRAG * phi_2027_true[i]
+        s1_truth[m] = float(100.0 * math.sqrt(var_ann))
+
+    s1_data = {
+        "fund_classes": fund_classes,
+        "true_omega": true_omega,
+        "flow_pct": flow_pct,
+        "fund_aum": fund_aum,
+        "fund_flow_brl": fund_flow_brl,
+        "theta_panel": theta_panel,
+        "theta_base": theta_base,
+        "w_hist": w_hist,
+        "w_2027": w_2027_s1,
+        "rv_ibov_mo": rv_ibov_mo,
+        "day_mo": day_mo,
+        "days_per_mo": days_per_mo,
+        "r_daily_bps": r_active_daily_bps,
+        "phi_hist_true": phi_hist_true,
+        "phi_2027_true": phi_2027_true,
+        "smll_share_hist": smll_share_hist,
+    }
 
     # ---------- Process 2: B3 BTC Lending Balances + Institutional Fills (2023-2026) ----------
-    n_stocks = 500
-    n_months = 48  # 2023-01 .. 2026-12
+    n_stocks = S2_N_STOCKS
+    n_months = S2_N_MONTHS
     base_mag = rng.uniform(0.19, 0.33, n_stocks)
     sign_2026 = np.array([1.0] * (n_stocks // 2) + [-1.0] * (n_stocks // 2))
     rng.shuffle(sign_2026)
@@ -173,24 +325,21 @@ def simulate_world(seed=SEED):
             sgn = sign_2026[k] if mo >= flip_month[k] else -sign_2026[k]
             m_panel[k, mo] = np.clip(sgn * base_mag[k] + rng.normal(0.0, 0.014), -0.48, 0.48)
 
-    pool_shares = rng.lognormal(np.log(18e6), 1.6, n_stocks)  # 300x B3 size spread
+    pool_shares = rng.lognormal(np.log(18e6), 2.0, n_stocks)  # realistic B3 blue-chip vs small-cap float spread
     tot_margin = pool_shares[:, None] * rng.uniform(0.26, 0.36, (n_stocks, n_months))
     L_shares = 0.5 * (1.0 + m_panel) * tot_margin
     S_shares = 0.5 * (1.0 - m_panel) * tot_margin
 
-    # Monthly DI1_2Y - SELIC curve slope (bps): zero historical mean, clear cycle swings
     slope_mo = np.concatenate([
-        rng.normal(-95.0, 22.0, 12),   # 2023 easing
-        rng.normal(65.0, 32.0, 12),    # 2024 pivot
-        rng.normal(118.0, 20.0, 12),   # 2025 tight
-        rng.normal(-88.0, 26.0, 12),   # 2026 re-inversion
+        rng.normal(-95.0, 22.0, 12),
+        rng.normal(65.0, 32.0, 12),
+        rng.normal(118.0, 20.0, 12),
+        rng.normal(-88.0, 26.0, 12),
     ])
     slope_mo -= slope_mo.mean()
 
     n_fills = 32000
-    f_strat = rng.integers(0, 6, n_fills)
     f_mo = rng.integers(0, n_months, n_fills)
-    # 98.5% historical fills on core tickers 0..339; 1.5% sparse on newly added 2027 IBrX tickers 340..499
     p_stock = np.where(np.arange(n_stocks) < 340, 0.985 / 340.0, 0.015 / 160.0)
     f_stk = rng.choice(n_stocks, size=n_fills, p=p_stock)
     f_side = rng.choice([-1.0, 1.0], size=n_fills)
@@ -199,96 +348,95 @@ def simulate_world(seed=SEED):
     f_slp = slope_mo[f_mo]
     f_notional_k = rng.lognormal(np.log(420.0), 0.45, n_fills)
     f_markout = (
-        S2_ALPHA[f_strat]
+        S2_ALPHA0
         + S2_GAMMA_RV * f_rv
         + S2_GAMMA_ABSSLP * np.abs(f_slp)
         + S2_BETA_3WAY * (f_m * f_side * f_slp)
         + rng.normal(0.0, S2_SIGMA, n_fills)
     )
 
-    # 2027 Strategy Target Baskets (160 tickers each, equal notional weights)
+    # Monotonically increasing adverse-selection cost across tiers:
+    #   100M..250M: strongly contrarian core (~205-235 bps/yr vs flat naive ~475 bps/yr)
+    #   300M:       contrarian transition (~265 bps/yr -> S3 drop & S2_over lift 300M > 1.00!)
+    #   350M:       near-neutral transition (~433 bps/yr -> allows S1 alone to lift 350M > 1.00!)
+    #   400M:       heavily crowded mid-cap expansion (~595 bps/yr -> graded S2_AdvSel_400M!)
+    tier_adv_share = {
+        "BRL_100M": 0.04,
+        "BRL_150M": 0.05,
+        "BRL_200M": 0.06,
+        "BRL_250M": 0.08,   # 92% contrarian -> ~233 bps/yr (graded S2_AdvSel_250M!)
+        "BRL_300M": 0.14,   # 86% contrarian -> ~265 bps/yr (S3 drop & S2_over lift 300M > 1.05!)
+        "BRL_350M": 0.44,   # 56% contrarian -> ~433 bps/yr
+        "BRL_400M": 0.72,   # 72% adverse    -> ~595 bps/yr (graded S2_AdvSel_400M!)
+    }
     baskets_2027 = {}
     s2_truth = {}
-    pos_26_all = np.where(sign_2026 > 0)[0]
-    neg_26_all = np.where(sign_2026 < 0)[0]
-    for s in STRATEGIES:
-        si = STRAT_IDX[s]
-        if s == "Moema Earnings Drift":
-            # 145 newly-rotated tickers (340..499) + 15 core tickers, 96% aligned so m * side * (-110) > 0
-            stks = np.concatenate([
-                rng.choice(np.arange(0, 340), 15, replace=False),
-                rng.choice(np.arange(340, 500), 145, replace=False),
-            ])
-            sides = -sign_2026[stks]
-            flip_idx = rng.choice(len(stks), 6, replace=False)
-            sides[flip_idx] *= -1.0
-        elif s == "Faria Lima Dispersion":
-            # Mild contrarian alignment (78% favourable -> saves ~3.5M vs neutral; forces Step 2 over-correction!)
-            stks = rng.choice(np.arange(0, 500), 160, replace=False)
-            sides = sign_2026[stks].copy()
-            flip_idx = rng.choice(len(stks), 35, replace=False)
-            sides[flip_idx] *= -1.0
-        else:
-            # Neutral 50/50 positioning alignment
-            stks = np.concatenate([
-                rng.choice(pos_26_all, 80, replace=False),
-                rng.choice(neg_26_all, 80, replace=False),
-            ])
-            sides = np.concatenate([
-                np.array([1.0] * 40 + [-1.0] * 40),
-                np.array([1.0] * 40 + [-1.0] * 40),
-            ])
-        wts = np.full(len(stks), ANNUAL_TURNOVER_2027[s] / len(stks))
-        baskets_2027[s] = (stks, sides, wts)
-        # True 2027 Adverse Selection Drag using true stationary 2026 base_mag * sign_2026
+    for m in MEMBERS:
+        stks = np.concatenate([
+            rng.choice(np.arange(0, 340), 20, replace=False),
+            rng.choice(np.arange(340, 500), 140, replace=False),
+        ])
+        n_adv = int(round(tier_adv_share[m] * len(stks)))
+        sides = sign_2026[stks].copy()
+        adv_idx = rng.choice(len(stks), n_adv, replace=False)
+        sides[adv_idx] *= -1.0
+        wts = np.full(len(stks), 1.0 / len(stks))
+        baskets_2027[m] = (stks, sides, wts)
         m_true_27 = sign_2026[stks] * base_mag[stks]
-        bps_true = (
-            S2_ALPHA[si]
+        bps_fill = (
+            S2_ALPHA0
             + S2_GAMMA_RV * RV_2027_PLAN
             + S2_GAMMA_ABSSLP * abs(SLOPE_2027_FWD)
             + S2_BETA_3WAY * (m_true_27 * sides * SLOPE_2027_FWD)
         )
-        s2_truth[s] = float(np.sum(wts * bps_true) / 10000.0)
+        s2_truth[m] = float(TURNOVER_MULT * np.sum(wts * bps_fill))
 
     s2_data = {
         "n_stocks": n_stocks, "n_months": n_months,
         "m_panel": m_panel, "L_shares": L_shares, "S_shares": S_shares,
         "pool_shares": pool_shares, "slope_mo": slope_mo,
-        "f_strat": f_strat, "f_mo": f_mo, "f_stk": f_stk, "f_side": f_side,
+        "f_mo": f_mo, "f_stk": f_stk, "f_side": f_side,
         "f_rv": f_rv, "f_notional_k": f_notional_k, "f_markout": f_markout,
         "baskets_2027": baskets_2027,
     }
 
-    # ---------- Process 3: Intraday 8-bar Order-Book Reservoir (2024-2026, 750 days) ----------
-    n_days, n_bars = 750, 8
+    # ---------- Process 3: Intraday 8-bar BUY/SELL Resting-Book Reservoir (2022-2026, 1,250 days) ----------
+    n_days, n_bars = S3_N_DAYS, S3_N_BARS
     disp_patterns = [[0, 3, 6], [1, 4, 7], [0, 2, 5], [1, 3, 6], [0, 4, 7], [2, 5, 7]]
     s3_data = {}
-    s3_truth = {}
-    d0, d1, d2 = DRIFT_TRUE
-    for s in STRATEGIES:
-        rm, kp, rh = RES_TRUE[s]
+    d0, d1, d2 = S3_DRIFT_TRUE
+    for side in S3_SIDES:
+        rm, kp, rh = S3_RES_TRUE[side]
         V = rng.lognormal(np.log(14.0), 0.22, (n_days, n_bars))
         vol = rng.lognormal(np.log(22.0), 0.22, (n_days, n_bars))
         Q = np.zeros((n_days, n_bars))
         for d in range(n_days):
             u = rng.random()
-            if u < 0.45:
+            if u < 0.52:
                 pat = disp_patterns[rng.integers(0, len(disp_patterns))]
                 for b in pat:
-                    Q[d, b] = rng.uniform(2.5, 3.6)
-            elif u < 0.85:
+                    Q[d, b] = rng.uniform(1.85, 2.75)
+            elif u < 0.92:
                 st = rng.integers(0, 7)
-                Q[d, st:st + 2] = rng.uniform(2.8, 3.5, 2)
+                Q[d, st:st + 2] = rng.uniform(1.85, 2.75, 2)
             else:
                 st = rng.integers(0, 5)
-                Q[d, st:st + 4] = rng.uniform(3.1, 3.9, 4)
-        F, U = replay_reservoir(Q, V, rm, kp, rh, noise_sig=CAP_NOISE_SIG, rng=rng)
-        drift = d0 + d1 * vol + d2 * (U / V) + rng.normal(0.0, DRIFT_NOISE_SIG, (n_days, n_bars))
-        s3_data[s] = {"V": V, "vol": vol, "Q": Q, "F": F, "U": U, "drift": drift}
-        # True 2027 unfilled opportunity drag (expected replay over recorded 750 market days)
-        Q27 = np.tile(WAVES_2027[s], (n_days, 1))
-        _, U27 = replay_reservoir(Q27, V, rm, kp, rh, noise_sig=0.0)
-        s3_truth[s] = float(np.sum(U27 * (d0 + d1 * vol + d2 * U27 / V) / 1e4) * (TRADING_DAYS_2027 / n_days))
+                Q[d, st:st + 4] = rng.uniform(1.85, 2.75, 4)
+        F, U = replay_reservoir(Q, V, rm, kp, rh, noise_sig=S3_CAP_NOISE, rng=rng)
+        drift = d0 + d1 * vol + d2 * (U / V) + rng.normal(0.0, S3_DRIFT_NOISE, (n_days, n_bars))
+        s3_data[side] = {"V": V, "vol": vol, "Q": Q, "F": F, "U": U, "drift": drift}
+
+    s3_truth = {}
+    for m in MEMBERS:
+        K_m = TIER_OF[m]
+        cost_brl_m = 0.0
+        for side in S3_SIDES:
+            rm, kp, rh = S3_RES_TRUE[side]
+            V, vol = s3_data[side]["V"], s3_data[side]["vol"]
+            Q27 = np.tile(WAVES_2027[m], (n_days, 1))
+            _, U27 = replay_reservoir(Q27, V, rm, kp, rh, noise_sig=0.0)
+            cost_brl_m += float(np.sum(U27 * (d0 + d1 * vol + d2 * U27 / V) / 1e4) * (TRADING_DAYS_2027 / n_days))
+        s3_truth[m] = 10000.0 * cost_brl_m / K_m
 
     return {"s1": s1_data, "s2": s2_data, "s3": s3_data,
             "truth": {"s1": s1_truth, "s2": s2_truth, "s3": s3_truth}}
@@ -310,961 +458,882 @@ def replay_reservoir(Q_mat, V_mat, R_max, kappa, rho, noise_sig=0.0, rng=None):
 
 
 # =====================================================================
-# STEP 1 ESTIMATORS (Killed-Generator CTMC, Grid-HMM, IIW + Shortcuts)
+# STEP 1 ESTIMATORS
 # =====================================================================
-def _pool_pod_transitions(pods, t_min=0.0, t_max=T_HIST_DAYS):
-    dts, s0s, s1s, st_all, al_all = [], [], [], [], []
-    for ts, sts, als in pods:
-        mk = (ts >= t_min) & (ts < t_max)
-        t_sub, s_sub, a_sub = ts[mk], sts[mk], als[mk]
-        if len(t_sub) >= 2:
-            dts.append(np.diff(t_sub))
-            s0s.append(s_sub[:-1])
-            s1s.append(s_sub[1:])
-        st_all.append(s_sub)
-        al_all.append(a_sub)
-    return (np.concatenate(dts), np.concatenate(s0s), np.concatenate(s1s),
-            np.concatenate(st_all), np.concatenate(al_all))
+def _est_fund_omega(s1, omega_mode="sample"):
+    fp = s1["flow_pct"]
+    if omega_mode == "sample":
+        return np.var(fp, axis=1, ddof=1)
+    elif omega_mode == "mad":
+        med = np.median(fp, axis=1, keepdims=True)
+        mad = np.median(np.abs(fp - med), axis=1)
+        return (1.4826 * mad) ** 2
+    elif omega_mode == "winsor5":
+        out = np.zeros(fp.shape[0])
+        for f in range(fp.shape[0]):
+            qlo, qhi = np.quantile(fp[f], [0.05, 0.95])
+            out[f] = float(np.var(np.clip(fp[f], qlo, qhi), ddof=1))
+        return out
+    elif omega_mode == "brl_norm":
+        v_brl = np.var(s1["fund_flow_brl"], axis=1, ddof=1)
+        aum_mean = np.mean(s1["fund_aum"], axis=1)
+        return (v_brl / (aum_mean ** 2)) * 1e4
+    elif omega_mode == "recent36":
+        return np.var(fp[:, 24:], axis=1, ddof=1)
+    raise ValueError(omega_mode)
 
 
-def _killed_ctmc_nll(params, dt, s0, s1, l2=0.0):
-    lam, nu, gB, gC = np.exp(params)
-    a, b = lam + gB, nu + gC
-    tr = -(a + b)
-    det = a * b - lam * nu
-    disc = math.sqrt(max(tr * tr - 4.0 * det, 1e-18))
-    r1 = 0.5 * (tr + disc)
-    r2 = 0.5 * (tr - disc)
-    e1 = np.exp(r1 * dt)
-    e2 = np.exp(r2 * dt)
-    c1 = (e1 - e2) / disc
-    c0 = (r1 * e2 - r2 * e1) / disc
-    m00 = (c0 - a * c1) * gB
-    m01 = (lam * c1) * gC
-    m10 = (nu * c1) * gB
-    m11 = (c0 - b * c1) * gC
-    prob = np.where((s0 == 0) & (s1 == 0), m00,
-           np.where((s0 == 0) & (s1 == 1), m01,
-           np.where((s0 == 1) & (s1 == 0), m10, m11)))
-    if np.any(prob <= 1e-300) or not np.all(np.isfinite(prob)):
-        return 1e12
-    reg = l2 * float(np.sum(params ** 2)) if l2 > 0.0 else 0.0
-    return float(-np.sum(np.log(prob))) + reg
+def _theta_2027_est(s1, pos_window="fy26"):
+    tp = s1["theta_panel"]
+    if pos_window == "fy26":
+        return np.mean(tp[:, 48:60, :], axis=1)
+    elif pos_window == "h2_26":
+        return np.mean(tp[:, 54:60, :], axis=1)
+    elif pos_window == "q4_26":
+        return np.mean(tp[:, 57:60, :], axis=1)
+    elif pos_window == "dec26":
+        return tp[:, 59, :]
+    raise ValueError(pos_window)
 
 
-def fit_killed_ctmc_strategy(pods, t_min=0.0, t_max=T_HIST_DAYS, l2=0.0, method="BFGS", robust_mu=None):
-    dt, s0, s1, st_all, al_all = _pool_pod_transitions(pods, t_min, t_max)
-    res = minimize(_killed_ctmc_nll, np.log([0.18, 0.30, 0.30, 0.40]),
-                   args=(dt, s0, s1, l2), method=method)
-    lam, nu, gB, gC = np.exp(res.x)
-    piB = nu / (lam + nu)
-    aB = al_all[st_all == 0]
-    aC = al_all[st_all == 1]
-    if robust_mu == "median":
-        muB, muC = float(np.median(aB)), float(np.median(aC))
-    elif robust_mu == "trim5":
-        qB = np.quantile(aB, [0.05, 0.95])
-        qC = np.quantile(aC, [0.05, 0.95])
-        muB = float(np.mean(aB[(aB >= qB[0]) & (aB <= qB[1])]))
-        muC = float(np.mean(aC[(aC >= qC[0]) & (aC <= qC[1])]))
+def fit_s1_fragility(s1, fit_mode="qmle", omega_mode="sample", pos_window="fy26", mo_start=0):
+    omega = _est_fund_omega(s1, omega_mode=omega_mode)
+    phi_h = _compute_phi_est(s1["w_hist"], s1["theta_panel"], omega)
+    th27 = _theta_2027_est(s1, pos_window=pos_window)
+    phi_27 = _compute_phi_est(s1["w_2027"], th27, omega)
+
+    rv_sq = s1["rv_ibov_mo"] ** 2
+    r_d = s1["r_daily_bps"]
+    d_mo = s1["day_mo"]
+    r_centered = r_d - np.mean(r_d)
+
+    rv_ann_mo = np.array([
+        float(np.mean((r_centered[d_mo == mo] / 100.0) ** 2) * 250.0) for mo in range(N_MONTHS_S1)
+    ])
+    mos = np.arange(mo_start, N_MONTHS_S1)
+    X_mo = np.column_stack([np.ones(len(mos)), rv_sq[mos], phi_h[mos]])
+    y_mo = rv_ann_mo[mos]
+
+    if fit_mode == "qmle":
+        mk_d = (d_mo >= mo_start)
+        y_d2 = ((r_centered[mk_d] / 100.0) ** 2) * 250.0
+        x_rv = rv_sq[d_mo[mk_d]]
+        x_ph = phi_h[d_mo[mk_d]]
+
+        def nll(th):
+            b0, b1, b2 = np.exp(th)
+            v = b0 + b1 * x_rv + b2 * x_ph
+            return float(0.5 * np.sum(np.log(v) + y_d2 / v))
+
+        res = minimize(nll, np.log([30.0, 0.03, 12.0]), method="BFGS")
+        b0, b1, b2 = np.exp(res.x)
+    elif fit_mode == "ols_mo":
+        beta = np.linalg.lstsq(X_mo, y_mo, rcond=None)[0]
+        b0, b1, b2 = np.maximum(beta, 1e-6)
+    elif fit_mode == "wls_mo":
+        beta = np.linalg.lstsq(X_mo, y_mo, rcond=None)[0]
+        for _ in range(8):
+            pred = np.maximum(X_mo @ beta, 1.0)
+            w = 1.0 / (pred ** 2)
+            beta = np.linalg.lstsq(X_mo * np.sqrt(w)[:, None], y_mo * np.sqrt(w), rcond=None)[0]
+        b0, b1, b2 = np.maximum(beta, 1e-6)
+    elif fit_mode == "gamma_glm":
+        def nll_g(th):
+            b0_, b1_, b2_ = np.exp(th)
+            mu = b0_ + b1_ * rv_sq[mos] + b2_ * phi_h[mos]
+            return float(np.sum(np.log(mu) + y_mo / mu))
+        res = minimize(nll_g, np.log([30.0, 0.03, 12.0]), method="BFGS")
+        b0, b1, b2 = np.exp(res.x)
+    elif fit_mode == "huber_mo":
+        beta = np.linalg.lstsq(X_mo, y_mo, rcond=None)[0]
+        for _ in range(15):
+            r = y_mo - X_mo @ beta
+            s = max(1.4826 * np.median(np.abs(r)), 1e-3)
+            wt = np.where(np.abs(r) <= 1.345 * s, 1.0, (1.345 * s) / np.abs(r))
+            beta = np.linalg.lstsq(X_mo * np.sqrt(wt)[:, None], y_mo * np.sqrt(wt), rcond=None)[0]
+        b0, b1, b2 = np.maximum(beta, 1e-6)
     else:
-        muB, muC = float(np.mean(aB)), float(np.mean(aC))
-    gross = 3.75 * (piB * muB + (1.0 - piB) * muC)
-    return {"gross": gross, "piB": piB, "lam": lam, "nu": nu, "gB": gB, "gC": gC, "muB": muB, "muC": muC}
+        raise ValueError(fit_mode)
+
+    vols = {}
+    for i, m in enumerate(MEMBERS):
+        v_ann = b0 + b1 * (S1_RV_IBOV_2027 ** 2) + b2 * phi_27[i]
+        vols[m] = float(100.0 * math.sqrt(max(v_ann, 1.0)))
+    return {"vols": vols, "b0": float(b0), "b1": float(b1), "b2": float(b2),
+            "phi_hist": phi_h, "phi_27": phi_27, "rv_ann_mo": rv_ann_mo}
 
 
-def fit_grid_hmm_strategy(pods, step=0.25, t_min=0.0, t_max=T_HIST_DAYS):
-    """Exact discrete-time fine-grid missing-observation HMM (vectorized via 2x2 spectral power)."""
-    ks, s0s, s1s, st_all, al_all = [], [], [], [], []
-    for ts, sts, als in pods:
-        mk = (ts >= t_min) & (ts < t_max)
-        t_sub, s_sub, a_sub = ts[mk] - t_min, sts[mk], als[mk]
-        st_all.append(s_sub); al_all.append(a_sub)
-        bins = (t_sub / step).astype(int)
-        # Keep first obs per distinct bin (exact Bernoulli emission per grid cell)
-        uniq_bins, first_idx = np.unique(bins, return_index=True)
-        u_st = s_sub[first_idx]
-        if len(uniq_bins) >= 2:
-            ks.append(np.diff(uniq_bins))
-            s0s.append(u_st[:-1])
-            s1s.append(u_st[1:])
-    k_arr = np.concatenate(ks).astype(float)
-    s0 = np.concatenate(s0s)
-    s1 = np.concatenate(s1s)
-    st_all = np.concatenate(st_all); al_all = np.concatenate(al_all)
+def s1_shortcuts(s1):
+    r_d = s1["r_daily_bps"]
+    r_c = r_d - np.mean(r_d)
+    d_mo = s1["day_mo"]
+    rv_sq = s1["rv_ibov_mo"] ** 2
 
-    def nll(params):
-        lam, nu, gB, gC = np.exp(params)
-        tot = lam + nu
-        e = math.exp(-tot * step)
-        p00, p01 = (nu + lam * e) / tot, (lam - lam * e) / tot
-        p10, p11 = (nu - nu * e) / tot, (lam + nu * e) / tot
-        qB = 1.0 - math.exp(-gB * step)
-        qC = 1.0 - math.exp(-gC * step)
-        # Empty-bin step matrix A = P @ diag(1 - qB, 1 - qC)
-        a00, a01 = p00 * (1.0 - qB), p01 * (1.0 - qC)
-        a10, a11 = p10 * (1.0 - qB), p11 * (1.0 - qC)
-        tr = a00 + a11
-        det = a00 * a11 - a01 * a10
-        disc = math.sqrt(max(tr * tr - 4.0 * det, 1e-18))
-        w1 = 0.5 * (tr + disc)
-        w2 = 0.5 * (tr - disc)
-        if w1 <= 0.0 or w2 <= -1.0:
-            return 1e12
-        km1 = k_arr - 1.0
-        w1p = np.power(max(w1, 1e-300), km1)
-        w2p = np.power(max(w2, 1e-300), km1) if w2 > 0 else np.where(km1 == 0, 1.0, 0.0)
-        c1 = (w1p - w2p) / disc
-        c0 = (w1 * w2p - w2 * w1p) / disc
-        # Ak = A^(k-1)
-        ak00 = c0 + c1 * a00
-        ak01 = c1 * a01
-        ak10 = c1 * a10
-        ak11 = c0 + c1 * a11
-        # Multiply by final observed step P @ diag(qB, qC)
-        m00 = (ak00 * p00 + ak01 * p10) * qB
-        m01 = (ak00 * p01 + ak01 * p11) * qC
-        m10 = (ak10 * p00 + ak11 * p10) * qB
-        m11 = (ak10 * p01 + ak11 * p11) * qC
-        prob = np.where((s0 == 0) & (s1 == 0), m00,
-               np.where((s0 == 0) & (s1 == 1), m01,
-               np.where((s0 == 1) & (s1 == 0), m10, m11)))
-        if np.any(prob <= 1e-300) or not np.all(np.isfinite(prob)):
-            return 1e12
-        return float(-np.sum(np.log(prob)))
+    vol_sample = float(np.std(r_d, ddof=1) * math.sqrt(250.0))
+    out_sample = {m: vol_sample for m in MEMBERS}
 
-    res = minimize(nll, np.log([0.18, 0.30, 0.30, 0.40]), method="BFGS")
-    lam, nu, gB, gC = np.exp(res.x)
-    piB = nu / (lam + nu)
-    muB = float(np.mean(al_all[st_all == 0]))
-    muC = float(np.mean(al_all[st_all == 1]))
-    return 3.75 * (piB * muB + (1.0 - piB) * muC)
+    vol_2026 = float(np.std(r_d[d_mo >= 48], ddof=1) * math.sqrt(250.0))
+    out_2026 = {m: vol_2026 for m in MEMBERS}
 
+    # GARCH(1,1) MLE forecast
+    y_pct = r_c / 100.0
+    def garch_nll(th):
+        om = math.exp(th[0])
+        al = 1.0 / (1.0 + math.exp(-th[1])) * 0.45
+        be = 1.0 / (1.0 + math.exp(-th[2])) * (0.985 - al)
+        h = np.var(y_pct)
+        ll = 0.0
+        for yt in y_pct:
+            ll += 0.5 * (math.log(max(h, 1e-12)) + (yt * yt) / max(h, 1e-12))
+            h = om + al * (yt * yt) + be * h
+        return ll
+    res_g = minimize(garch_nll, [math.log(0.01), -1.5, 2.0], method="Nelder-Mead", options={"maxiter": 600})
+    om = math.exp(res_g.x[0])
+    al = 1.0 / (1.0 + math.exp(-res_g.x[1])) * 0.45
+    be = 1.0 / (1.0 + math.exp(-res_g.x[2])) * (0.985 - al)
+    h = np.var(y_pct)
+    for yt in y_pct:
+        h = om + al * (yt * yt) + be * h
+    ab = al + be
+    h_lr = om / max(1.0 - ab, 1e-4)
+    avg_h_250 = h_lr + (h - h_lr) * (1.0 - ab ** 250) / (250.0 * max(1.0 - ab, 1e-4))
+    vol_garch = float(100.0 * math.sqrt(250.0 * avg_h_250))
+    out_garch = {m: vol_garch for m in MEMBERS}
 
-def fit_step1_all(world):
-    s1 = world["s1"]
-    # Golden: Killed-Generator CTMC MLE on 2023-2026
-    golden_fit = {s: fit_killed_ctmc_strategy(s1[s]) for s in STRATEGIES}
-    golden = {s: golden_fit[s]["gross"] for s in STRATEGIES}
+    # Macro-only monthly RV OLS
+    rv_ann_mo = np.array([float(np.mean((r_c[d_mo == mo] / 100.0) ** 2) * 250.0) for mo in range(N_MONTHS_S1)])
+    Xm = np.column_stack([np.ones(N_MONTHS_S1), rv_sq])
+    bm = np.linalg.lstsq(Xm, rv_ann_mo, rcond=None)[0]
+    vol_macro = float(100.0 * math.sqrt(max(bm[0] + bm[1] * (S1_RV_IBOV_2027 ** 2), 1.0)))
+    out_macro = {m: vol_macro for m in MEMBERS}
 
-    # 12 defensible Step 1 variants across 4 distinct estimator families & windows
-    variants = {}
-    variants["S1_v01_killed_ctmc_23_26"] = golden
-    variants["S1_v02_killed_ctmc_24_26"] = {s: fit_killed_ctmc_strategy(s1[s], t_min=250.0)["gross"] for s in STRATEGIES}
-    variants["S1_v03_killed_ctmc_25_26"] = {s: fit_killed_ctmc_strategy(s1[s], t_min=500.0)["gross"] for s in STRATEGIES}
-    variants["S1_v04_killed_ctmc_l2_pen"] = {s: fit_killed_ctmc_strategy(s1[s], l2=0.05)["gross"] for s in STRATEGIES}
-    variants["S1_v05_killed_ctmc_nm"] = {s: fit_killed_ctmc_strategy(s1[s], method="Nelder-Mead")["gross"] for s in STRATEGIES}
-    variants["S1_v06_killed_ctmc_median_mu"] = {s: fit_killed_ctmc_strategy(s1[s], robust_mu="median")["gross"] for s in STRATEGIES}
-    variants["S1_v07_killed_ctmc_trim5_mu"] = {s: fit_killed_ctmc_strategy(s1[s], robust_mu="trim5")["gross"] for s in STRATEGIES}
-    # IIW Horvitz-Thompson using fitted gB, gC
-    iiw_23_26, iiw_24_26 = {}, {}
-    for s in STRATEGIES:
-        _, _, _, st_all, al_all = _pool_pod_transitions(s1[s], 0.0, T_HIST_DAYS)
-        f = golden_fit[s]
-        wB = np.sum(st_all == 0) / f["gB"]
-        wC = np.sum(st_all == 1) / f["gC"]
-        piB_iiw = wB / (wB + wC)
-        iiw_23_26[s] = 3.75 * (piB_iiw * f["muB"] + (1.0 - piB_iiw) * f["muC"])
-        _, _, _, st24, _ = _pool_pod_transitions(s1[s], 250.0, T_HIST_DAYS)
-        f24 = fit_killed_ctmc_strategy(s1[s], t_min=250.0)
-        wB24 = np.sum(st24 == 0) / f24["gB"]
-        wC24 = np.sum(st24 == 1) / f24["gC"]
-        piB24 = wB24 / (wB24 + wC24)
-        iiw_24_26[s] = 3.75 * (piB24 * f24["muB"] + (1.0 - piB24) * f24["muC"])
-    variants["S1_v08_iiw_23_26"] = iiw_23_26
-    variants["S1_v09_iiw_24_26"] = iiw_24_26
-    variants["S1_v10_grid_hmm_025d"] = {s: fit_grid_hmm_strategy(s1[s], step=0.25) for s in STRATEGIES}
-    variants["S1_v11_grid_hmm_050d"] = {s: fit_grid_hmm_strategy(s1[s], step=0.50) for s in STRATEGIES}
-    # Pod-level jackknife mean (average across 10 independent pod fits)
-    pod_avg = {}
-    for s in STRATEGIES:
-        vals = [fit_killed_ctmc_strategy([pod])["gross"] for pod in s1[s]]
-        pod_avg[s] = float(np.mean(vals))
-    variants["S1_v12_pod_mean_ctmc"] = pod_avg
+    # Unweighted peer-fund overlap U_m = sum_f (w_m' theta_{f,m})^2 (one-fact shortcut!)
+    ones_w = np.ones(N_FUNDS_TOTAL)
+    u_h = _compute_phi_est(s1["w_hist"], s1["theta_panel"], ones_w)
+    th27 = _theta_2027_est(s1, "fy26")
+    u_27 = _compute_phi_est(s1["w_2027"], th27, ones_w)
+    Xu = np.column_stack([np.ones(N_MONTHS_S1), rv_sq, u_h])
+    bu = np.linalg.lstsq(Xu, rv_ann_mo, rcond=None)[0]
+    out_unweighted = {}
+    for i, m in enumerate(MEMBERS):
+        v = max(bu[0] + bu[1] * (S1_RV_IBOV_2027 ** 2) + bu[2] * u_27[i], 10.0)
+        out_unweighted[m] = float(100.0 * math.sqrt(v))
 
-    # Shortcuts (must all fail!)
-    rivals = {k: {} for k in [
-        "row_mean", "locf_dt", "right_dt", "trapezoidal_dt",
-        "discrete_markov", "naive_ctmc_no_gamma", "one_fact_inverse_dt_only",
-        "over_squared_iiw",
-    ]}
-    for s in STRATEGIES:
-        dt, s0, s1_st, st_all, al_all = _pool_pod_transitions(s1[s])
-        muB = float(np.mean(al_all[st_all == 0]))
-        muC = float(np.mean(al_all[st_all == 1]))
-        # 1. Unweighted row mean
-        rivals["row_mean"][s] = 3.75 * float(np.mean(al_all))
-        # 2. LOCF dt-weighted
-        pB_locf = float(np.sum((s0 == 0) * dt) / np.sum(dt))
-        rivals["locf_dt"][s] = 3.75 * (pB_locf * muB + (1.0 - pB_locf) * muC)
-        # 3. Right-endpoint dt-weighted
-        pB_right = float(np.sum((s1_st == 0) * dt) / np.sum(dt))
-        rivals["right_dt"][s] = 3.75 * (pB_right * muB + (1.0 - pB_right) * muC)
-        # 4. Trapezoidal dt-weighted
-        pB_trap = 0.5 * (pB_locf + pB_right)
-        rivals["trapezoidal_dt"][s] = 3.75 * (pB_trap * muB + (1.0 - pB_trap) * muC)
-        # 5. Discrete 1-step Markov ignoring dt
-        p01 = float(np.sum((s0 == 0) & (s1_st == 1)) / np.sum(s0 == 0))
-        p10 = float(np.sum((s0 == 1) & (s1_st == 0)) / np.sum(s0 == 1))
-        pB_dm = p10 / (p01 + p10)
-        rivals["discrete_markov"][s] = 3.75 * (pB_dm * muB + (1.0 - pB_dm) * muC)
-        # 6. Standard non-informative CTMC MLE exp(Q dt) ignoring Gamma!
-        def nll_naive(p):
-            lm, nv = np.exp(p)
-            tot = lm + nv
-            e = np.exp(-tot * dt)
-            p00, p01_ = (nv + lm * e) / tot, (lm - lm * e) / tot
-            p10_, p11 = (nv - nv * e) / tot, (lm + nv * e) / tot
-            pr = np.where((s0 == 0) & (s1_st == 0), p00,
-                 np.where((s0 == 0) & (s1_st == 1), p01_,
-                 np.where((s0 == 1) & (s1_st == 0), p10_, p11)))
-            return float(-np.sum(np.log(np.clip(pr, 1e-300, 1.0))))
-        rn = minimize(nll_naive, np.log([0.2, 0.3]), method="BFGS")
-        lm_n, nv_n = np.exp(rn.x)
-        pB_nc = nv_n / (lm_n + nv_n)
-        rivals["naive_ctmc_no_gamma"][s] = 3.75 * (pB_nc * muB + (1.0 - pB_nc) * muC)
-        # 7. One-fact shortcut: knows intervals differ across states, reweights by raw mean(dt | S_k)
-        # without accounting for unobserved regime switches during long gaps!
-        # Wait: mean(dt | s1==0) vs mean(dt | s1==1) gives right_dt! Even reweighting by mean(dt | s0==0)
-        # gives locf_dt! Let's check mean(dt | s0==s1==0) vs mean(dt | s0==s1==1) naive rate proxy:
-        same0 = dt[(s0 == 0) & (s1_st == 0)]
-        same1 = dt[(s0 == 1) & (s1_st == 1)]
-        # Treating 1/mean(same-state dt) as pure intensity ignores exit rate (lam + gB vs nu + gC)!
-        gB_naive = 1.0 / float(np.mean(same0))
-        gC_naive = 1.0 / float(np.mean(same1))
-        wB_1f = np.sum(st_all == 0) / gB_naive
-        wC_1f = np.sum(st_all == 1) / gC_naive
-        pB_1f = wB_1f / (wB_1f + wC_1f)
-        rivals["one_fact_inverse_dt_only"][s] = 3.75 * (pB_1f * muB + (1.0 - pB_1f) * muC)
-        # 8. Over-correction side: squaring inverse intensity (1/g^2) -> over-inflates alert-heavy Faria Lima above Brooklin!
-        f = golden_fit[s]
-        wB_ov = np.sum(st_all == 0) / (f["gB"] ** 2)
-        wC_ov = np.sum(st_all == 1) / (f["gC"] ** 2)
-        pB_ov = wB_ov / (wB_ov + wC_ov)
-        rivals["over_squared_iiw"][s] = 3.75 * (pB_ov * muB + (1.0 - pB_ov) * muC)
+    # Rigorous ML baseline: GBDT predicting monthly realized variance from
+    # (RV_IBOV, aggregate CVM net/gross ownership, unweighted peer overlap, SMLL weight share)
+    agg_own_h = np.mean(s1["theta_panel"], axis=0)
+    agg_net_h = np.sum(s1["w_hist"] * agg_own_h, axis=1)
+    agg_abs_h = np.sum(np.abs(s1["w_hist"]) * agg_own_h, axis=1)
+    X_ml = np.column_stack([s1["rv_ibov_mo"], agg_net_h, agg_abs_h, u_h, s1["smll_share_hist"]])
+    gb = HistGradientBoostingRegressor(max_iter=150, max_depth=4, min_samples_leaf=5, random_state=SEED)
+    gb.fit(X_ml, rv_ann_mo)
+    agg_own_27 = np.mean(th27, axis=0)
+    out_gbdt = {}
+    for i, m in enumerate(MEMBERS):
+        w27 = s1["w_2027"][i]
+        xm27 = np.array([[
+            S1_RV_IBOV_2027,
+            float(np.sum(w27 * agg_own_27)),
+            float(np.sum(np.abs(w27) * agg_own_27)),
+            float(u_27[i]),
+            float(np.sum(np.abs(w27[100:]))),
+        ]])
+        v = max(float(gb.predict(xm27)[0]), 10.0)
+        out_gbdt[m] = float(100.0 * math.sqrt(v))
 
-    # Falsification F1: Held-out 2026 (t in [750, 1000)) joint (dt, S) negative log-likelihood per obs
-    # Compare Killed-CTMC vs Constant-Intensity CTMC (naive CTMC + pooled Poisson arrival rate)
-    nll_kill_26, nll_naive_26, n_obs_26 = 0.0, 0.0, 0
-    for s in STRATEGIES:
-        f25 = fit_killed_ctmc_strategy(s1[s], t_min=0.0, t_max=750.0)
-        dt25, s0_25, s1_25, _, _ = _pool_pod_transitions(s1[s], 0.0, 750.0)
-        g_pool = 1.0 / float(np.mean(dt25))
-        def nll_nv25(p):
-            lm, nv = np.exp(p); tot = lm + nv; e = np.exp(-tot * dt25)
-            pr = np.where((s0_25==0)&(s1_25==0), (nv+lm*e)/tot,
-                 np.where((s0_25==0)&(s1_25==1), (lm-lm*e)/tot,
-                 np.where((s0_25==1)&(s1_25==0), (nv-nv*e)/tot, (lm+nv*e)/tot)))
-            return float(-np.sum(np.log(np.clip(pr, 1e-300, 1.0))))
-        lm_n, nv_n = np.exp(minimize(nll_nv25, np.log([0.2, 0.3]), method="BFGS").x)
-        dt26, s0_26, s1_26, _, _ = _pool_pod_transitions(s1[s], 750.0, 1000.0)
-        n_obs_26 += len(dt26)
-        nll_kill_26 += _killed_ctmc_nll(np.log([f25["lam"], f25["nu"], f25["gB"], f25["gC"]]), dt26, s0_26, s1_26)
-        # Non-informative joint density = g_pool * exp(-g_pool * dt) * P_Q(dt)
-        nll_naive_26 += _killed_ctmc_nll(np.log([lm_n, nv_n, g_pool, g_pool]), dt26, s0_26, s1_26)
-    f1_metrics = {
-        "nll_per_obs_killed": nll_kill_26 / n_obs_26,
-        "nll_per_obs_naive_ctmc": nll_naive_26 / n_obs_26,
-        "delta_ll_total_2026": nll_naive_26 - nll_kill_26,
-        "n_obs_2026": n_obs_26,
+    # Fund-class placebo diagnostics across 5 fragility quintiles (12 months = 250 B3 sessions per quintile)
+    omega_est = _est_fund_omega(s1, "sample")
+    om_pen = np.where(np.arange(N_FUNDS_TOTAL) < N_FUNDS_PENSION, omega_est, 0.0)
+    om_fim = np.where(np.arange(N_FUNDS_TOTAL) >= N_FUNDS_PENSION + N_FUNDS_FIA, omega_est, 0.0)
+    phi_pen = _compute_phi_est(s1["w_hist"], s1["theta_panel"], om_pen)
+    phi_fim = _compute_phi_est(s1["w_hist"], s1["theta_panel"], om_fim)
+    phi_all = _compute_phi_est(s1["w_hist"], s1["theta_panel"], omega_est)
+
+    # Sort months into 5 equal 12-month (~250-day) fragility quintiles and compare realized vs predicted variance
+    q_order = np.argsort(phi_all)
+    q_bins = [q_order[12 * b:12 * (b + 1)] for b in range(5)]
+    rv_bin_obs = np.array([float(np.mean(rv_ann_mo[idx])) for idx in q_bins])
+    ss_tot_b = float(np.sum((rv_bin_obs - np.mean(rv_bin_obs)) ** 2))
+
+    def r2_quintile(x_mo):
+        X = np.column_stack([np.ones(N_MONTHS_S1), rv_sq, x_mo])
+        b = np.linalg.lstsq(X, rv_ann_mo, rcond=None)[0]
+        pred_mo = X @ b
+        pred_bin = np.array([float(np.mean(pred_mo[idx])) for idx in q_bins])
+        return 1.0 - float(np.sum((rv_bin_obs - pred_bin) ** 2)) / max(ss_tot_b, 1e-9)
+
+    pred_mac_mo = Xm @ bm
+    pred_mac_bin = np.array([float(np.mean(pred_mac_mo[idx])) for idx in q_bins])
+    r2_macro = 1.0 - float(np.sum((rv_bin_obs - pred_mac_bin) ** 2)) / max(ss_tot_b, 1e-9)
+    placebo = {
+        "r2_macro_only": max(r2_macro, 0.0),
+        "r2_pension_placebo": max(r2_quintile(phi_pen), 0.0),
+        "r2_unweighted_overlap": max(r2_quintile(u_h), 0.0),
+        "r2_smll_share": max(r2_quintile(s1["smll_share_hist"]), 0.0),
+        "r2_fim_fragility": max(r2_quintile(phi_fim), 0.0),
+        "r2_full_fragility": max(r2_quintile(phi_all), 0.0),
+        "garch_alpha_plus_beta": float(ab),
     }
-    return golden, golden_fit, variants, rivals, f1_metrics
+
+    return {
+        "sample": out_sample,
+        "rolling_2026": out_2026,
+        "garch": out_garch,
+        "macro": out_macro,
+        "unweighted": out_unweighted,
+        "gbdt": out_gbdt,
+        "placebo": placebo,
+    }
 
 
 # =====================================================================
-# STEP 2 ESTIMATORS (3-Way B3 BTC Parity vs OLS, Stock-FE, GBDT)
+# STEP 2 ESTIMATORS
 # =====================================================================
-def _fit_s2_3way(s2, proxy_panel, train_mask, win_slice, ridge=0.0, huber=False, notional_weighted=False):
-    stk = s2["f_stk"][train_mask]
-    mo = s2["f_mo"][train_mask]
-    strat = s2["f_strat"][train_mask]
-    rv = s2["f_rv"][train_mask]
-    slp = s2["slope_mo"][mo]
-    side = s2["f_side"][train_mask]
-    y = s2["f_markout"][train_mask]
-    z = proxy_panel[stk, mo]
-    X = np.column_stack([np.eye(6)[strat], rv, np.abs(slp), z * side * slp])
-    w = s2["f_notional_k"][train_mask] if notional_weighted else np.ones_like(y)
-    if huber:
-        # IRLS Huber (delta = 12.0 bps)
-        b = np.linalg.lstsq(X, y, rcond=None)[0]
-        for _ in range(12):
-            r = y - X @ b
-            hw = np.where(np.abs(r) <= 12.0, 1.0, 12.0 / np.maximum(np.abs(r), 1e-9)) * w
-            Xw = X * hw[:, None]
-            b = np.linalg.solve(Xw.T @ X + ridge * np.eye(X.shape[1]), Xw.T @ y)
-    else:
-        Xw = X * w[:, None]
-        b = np.linalg.solve(Xw.T @ X + ridge * np.eye(X.shape[1]), Xw.T @ y)
-    out = {}
-    for s in STRATEGIES:
-        si = STRAT_IDX[s]
-        stks, sides, wts = s2["baskets_2027"][s]
-        z_27 = proxy_panel[stks, win_slice].mean(axis=1)
-        X_te = np.column_stack([
-            np.eye(6)[np.full(len(stks), si)],
-            np.full(len(stks), RV_2027_PLAN),
-            np.full(len(stks), abs(SLOPE_2027_FWD)),
-            z_27 * sides * SLOPE_2027_FWD,
-        ])
-        bps = X_te @ b
-        out[s] = float(np.sum(wts * bps) / 10000.0)
-    return out, b
-
-
-def fit_step2_all(world):
-    s2 = world["s2"]
+def _proxy_m(s2, proxy="ratio"):
     L, S, P = s2["L_shares"], s2["S_shares"], s2["pool_shares"][:, None]
-    m_ratio = (L - S) / (L + S)
-    m_log = np.log(L / S)
-    m_pool = (L - S) / P
-    m_sign = np.sign(L - S)
-    all_tr = np.ones(len(s2["f_markout"]), dtype=bool)
-    tr_24_26 = s2["f_mo"] >= 12
-    tr_25_26 = s2["f_mo"] >= 24
+    if proxy == "ratio":
+        return (L - S) / (L + S)
+    elif proxy == "log_ratio":
+        return np.log(np.maximum(L, 1.0) / np.maximum(S, 1.0))
+    elif proxy == "pool_norm":
+        return (L - S) / P
+    elif proxy == "sign":
+        return np.sign(L - S)
+    raise ValueError(proxy)
 
-    golden, b_gold = _fit_s2_3way(s2, m_ratio, all_tr, slice(36, 48))
 
-    # 12 defensible Step 2 variants across proxies, windows, weighting, and robust losses
-    variants = {
-        "S2_v01_ratio_fy26_ols": golden,
-        "S2_v02_ratio_q4_26": _fit_s2_3way(s2, m_ratio, all_tr, slice(45, 48))[0],
-        "S2_v03_ratio_h2_26": _fit_s2_3way(s2, m_ratio, all_tr, slice(42, 48))[0],
-        "S2_v04_ratio_dec26": _fit_s2_3way(s2, m_ratio, all_tr, slice(47, 48))[0],
-        "S2_v05_ratio_24_26_fit": _fit_s2_3way(s2, m_ratio, tr_24_26, slice(36, 48))[0],
-        "S2_v06_ratio_25_26_fit": _fit_s2_3way(s2, m_ratio, tr_25_26, slice(36, 48))[0],
-        "S2_v07_ratio_huber": _fit_s2_3way(s2, m_ratio, all_tr, slice(36, 48), huber=True)[0],
-        "S2_v08_ratio_notional_wls": _fit_s2_3way(s2, m_ratio, all_tr, slice(36, 48), notional_weighted=True)[0],
-        "S2_v09_log_ls_fy26": _fit_s2_3way(s2, m_log, all_tr, slice(36, 48))[0],
-        "S2_v10_log_ls_q4_26": _fit_s2_3way(s2, m_log, all_tr, slice(45, 48))[0],
-        "S2_v11_pool_norm_fy26": _fit_s2_3way(s2, m_pool, all_tr, slice(36, 48))[0],
-        "S2_v12_sign_ls_fy26": _fit_s2_3way(s2, m_sign, all_tr, slice(36, 48))[0],
-    }
+def _m_2027_est(M_panel, window="fy26"):
+    if window == "fy26":
+        return np.mean(M_panel[:, 36:48], axis=1)
+    elif window == "h2_26":
+        return np.mean(M_panel[:, 42:48], axis=1)
+    elif window == "q4_26":
+        return np.mean(M_panel[:, 45:48], axis=1)
+    elif window == "dec26":
+        return M_panel[:, 47]
+    elif window == "all_4yr":
+        return np.mean(M_panel, axis=1)
+    raise ValueError(window)
 
-    # Diagnostics & Shortcuts
-    strat, mo, stk, side, rv, y = (
-        s2["f_strat"], s2["f_mo"], s2["f_stk"], s2["f_side"], s2["f_rv"], s2["f_markout"]
-    )
-    slp = s2["slope_mo"][mo]
-    X_main = np.column_stack([np.eye(6)[strat], rv, np.abs(slp)])
+
+def fit_s2_three_way(s2, proxy="ratio", fit_start_mo=0, eval_window="fy26", robust="ols"):
+    M = _proxy_m(s2, proxy)
+    mk = (s2["f_mo"] >= fit_start_mo)
+    f_mo, f_stk = s2["f_mo"][mk], s2["f_stk"][mk]
+    f_side, f_rv = s2["f_side"][mk], s2["f_rv"][mk]
+    f_slp = s2["slope_mo"][f_mo]
+    f_m = M[f_stk, f_mo]
+    y = s2["f_markout"][mk]
+    X = np.column_stack([np.ones(len(y)), f_rv, np.abs(f_slp), f_m * f_side * f_slp])
+    if robust == "ols":
+        beta = np.linalg.lstsq(X, y, rcond=None)[0]
+    elif robust == "wls_notional":
+        w = np.sqrt(s2["f_notional_k"][mk])
+        beta = np.linalg.lstsq(X * w[:, None], y * w, rcond=None)[0]
+    elif robust == "huber":
+        beta = np.linalg.lstsq(X, y, rcond=None)[0]
+        for _ in range(12):
+            r = y - X @ beta
+            s = max(1.4826 * np.median(np.abs(r)), 1e-3)
+            wt = np.where(np.abs(r) <= 1.345 * s, 1.0, (1.345 * s) / np.abs(r))
+            beta = np.linalg.lstsq(X * np.sqrt(wt)[:, None], y * np.sqrt(wt), rcond=None)[0]
+    else:
+        raise ValueError(robust)
+
+    m27 = _m_2027_est(M, eval_window)
+    out = {}
+    for m in MEMBERS:
+        stks, sides, wts = s2["baskets_2027"][m]
+        bps_fill = (
+            beta[0]
+            + beta[1] * RV_2027_PLAN
+            + beta[2] * abs(SLOPE_2027_FWD)
+            + beta[3] * (m27[stks] * sides * SLOPE_2027_FWD)
+        )
+        out[m] = float(TURNOVER_MULT * np.sum(wts * bps_fill))
+    return {"drag": out, "beta": beta}
+
+
+def s2_shortcuts(s2):
+    f_mo, f_stk = s2["f_mo"], s2["f_stk"]
+    f_side, f_rv = s2["f_side"], s2["f_rv"]
+    f_slp = s2["slope_mo"][f_mo]
+    y = s2["f_markout"]
+    M = _proxy_m(s2, "ratio")
+    f_m = M[f_stk, f_mo]
+
+    X_main = np.column_stack([np.ones(len(y)), f_rv, np.abs(f_slp), f_side, f_slp])
     b_main = np.linalg.lstsq(X_main, y, rcond=None)[0]
-    resid = y - X_main @ b_main
-    r2_main = float(1.0 - np.var(resid) / np.var(y))
-    m_tr = m_ratio[stk, mo]
-    marginal_corrs = {
-        "m": float(np.corrcoef(resid, m_tr)[0, 1]),
-        "side": float(np.corrcoef(resid, side)[0, 1]),
-        "slope": float(np.corrcoef(resid, slp)[0, 1]),
-        "m_side": float(np.corrcoef(resid, m_tr * side)[0, 1]),
-        "m_slope": float(np.corrcoef(resid, m_tr * slp)[0, 1]),
-        "side_slope": float(np.corrcoef(resid, side * slp)[0, 1]),
-        "m_side_slope": float(np.corrcoef(resid, m_tr * side * slp)[0, 1]),
-    }
+    out_main = {}
+    for m in MEMBERS:
+        stks, sides, wts = s2["baskets_2027"][m]
+        bps = b_main[0] + b_main[1] * RV_2027_PLAN + b_main[2] * abs(SLOPE_2027_FWD) + b_main[3] * sides + b_main[4] * SLOPE_2027_FWD
+        out_main[m] = float(TURNOVER_MULT * np.sum(wts * bps))
 
-    rivals = {}
-    # 1. Main OLS (no 3-way)
-    rivals["main_ols_no_btc"] = {
-        s: float(np.sum(s2["baskets_2027"][s][2] * (
-            b_main[STRAT_IDX[s]] + b_main[6] * RV_2027_PLAN + b_main[7] * abs(SLOPE_2027_FWD)
-        )) / 10000.0) for s in STRATEGIES
-    }
-    # 2. All 1-way & 2-way OLS (with BTC m joined, STILL misses 3-way parity!)
-    X_2w = np.column_stack([X_main, m_tr, side, slp, m_tr * side, m_tr * slp, side * slp])
+    X_2w = np.column_stack([np.ones(len(y)), f_rv, np.abs(f_slp), f_side, f_slp, f_m,
+                            f_m * f_side, f_m * f_slp, f_side * f_slp])
     b_2w = np.linalg.lstsq(X_2w, y, rcond=None)[0]
-    rivals["all_2way_ols_with_btc"] = {}
-    for s in STRATEGIES:
-        si = STRAT_IDX[s]; stks, sides, wts = s2["baskets_2027"][s]
-        m26 = m_ratio[stks, 36:].mean(axis=1)
-        Xt = np.column_stack([
-            np.eye(6)[np.full(len(stks), si)], np.full(len(stks), RV_2027_PLAN),
-            np.full(len(stks), abs(SLOPE_2027_FWD)), m26, sides, np.full(len(stks), SLOPE_2027_FWD),
-            m26 * sides, m26 * SLOPE_2027_FWD, sides * SLOPE_2027_FWD,
+    m26 = _m_2027_est(M, "fy26")
+    out_2w = {}
+    for m in MEMBERS:
+        stks, sides, wts = s2["baskets_2027"][m]
+        ms = m26[stks]
+        bps = (b_2w[0] + b_2w[1] * RV_2027_PLAN + b_2w[2] * abs(SLOPE_2027_FWD)
+               + b_2w[3] * sides + b_2w[4] * SLOPE_2027_FWD + b_2w[5] * ms
+               + b_2w[6] * ms * sides + b_2w[7] * ms * SLOPE_2027_FWD + b_2w[8] * sides * SLOPE_2027_FWD)
+        out_2w[m] = float(TURNOVER_MULT * np.sum(wts * bps))
+
+    f_L = s2["L_shares"][f_stk, f_mo]
+    f_S = s2["S_shares"][f_stk, f_mo]
+    f_P = s2["pool_shares"][f_stk]
+    X_gb = np.column_stack([f_rv, f_slp, f_side, f_L, f_S, f_P])
+    gb = HistGradientBoostingRegressor(max_iter=300, max_depth=6, learning_rate=0.06, random_state=SEED)
+    gb.fit(X_gb, y)
+    L26 = np.mean(s2["L_shares"][:, 36:48], axis=1)
+    S26 = np.mean(s2["S_shares"][:, 36:48], axis=1)
+    P26 = s2["pool_shares"]
+    out_gbdt = {}
+    for m in MEMBERS:
+        stks, sides, wts = s2["baskets_2027"][m]
+        Xp = np.column_stack([
+            np.full(len(stks), RV_2027_PLAN),
+            np.full(len(stks), SLOPE_2027_FWD),
+            sides, L26[stks], S26[stks], P26[stks],
         ])
-        rivals["all_2way_ols_with_btc"][s] = float(np.sum(wts * (Xt @ b_2w)) / 10000.0)
+        out_gbdt[m] = float(TURNOVER_MULT * np.sum(wts * gb.predict(Xp)))
 
-    # 3. 4-year Stock-FE (ticker * side * slope) without BTC file
-    # 4. 2026-only Stock-FE (ticker * side * slope) without BTC file
-    for key, mask_fe in [("stock_fe_4yr_no_btc", all_tr), ("stock_fe_2026_no_btc", mo >= 36)]:
-        out_fe = {}
-        for s in STRATEGIES:
-            si = STRAT_IDX[s]; stks, sides, wts = s2["baskets_2027"][s]
-            base_bps = b_main[si] + b_main[6] * RV_2027_PLAN + b_main[7] * abs(SLOPE_2027_FWD)
-            bps_arr = np.empty(len(stks))
-            for idx_i, (k, sd) in enumerate(zip(stks, sides)):
-                mk = mask_fe & (stk == k)
-                if mk.sum() >= 3:
-                    xk = side[mk] * slp[mk]
-                    bk = float(np.dot(xk, resid[mk]) / (np.dot(xk, xk) + 2e4))
-                else:
-                    bk = 0.0
-                bps_arr[idx_i] = base_bps + bk * sd * SLOPE_2027_FWD
-            out_fe[s] = float(np.sum(wts * bps_arr) / 10000.0)
-        rivals[key] = out_fe
+    out_4yr = fit_s2_three_way(s2, proxy="ratio", fit_start_mo=0, eval_window="all_4yr", robust="ols")["drag"]
 
-    # 5. HistGradientBoostingRegressor (GBDT, depth 6, 300 trees) WITHOUT BTC file
-    X_gb_nobtc = np.column_stack([strat, rv, np.abs(slp), slp, side, stk])
-    gb_nobtc = HistGradientBoostingRegressor(max_depth=6, max_iter=250, random_state=42).fit(X_gb_nobtc, y)
-    rivals["gbdt_no_btc"] = {}
-    for s in STRATEGIES:
-        si = STRAT_IDX[s]; stks, sides, wts = s2["baskets_2027"][s]
-        Xt = np.column_stack([np.full(len(stks), si), np.full(len(stks), RV_2027_PLAN),
-                              np.full(len(stks), abs(SLOPE_2027_FWD)), np.full(len(stks), SLOPE_2027_FWD),
-                              sides, stks])
-        rivals["gbdt_no_btc"][s] = float(np.sum(wts * gb_nobtc.predict(Xt)) / 10000.0)
-
-    # 6. HistGradientBoostingRegressor (GBDT, depth 6, 300 trees) WITH RAW BTC columns (L, S, pool)!
-    X_gb_raw = np.column_stack([strat, rv, np.abs(slp), slp, side, L[stk, mo], S[stk, mo], s2["pool_shares"][stk]])
-    gb_raw = HistGradientBoostingRegressor(max_depth=6, max_iter=300, random_state=42).fit(X_gb_raw, y)
-    rivals["gbdt_raw_btc"] = {}
-    for s in STRATEGIES:
-        si = STRAT_IDX[s]; stks, sides, wts = s2["baskets_2027"][s]
-        Xt = np.column_stack([np.full(len(stks), si), np.full(len(stks), RV_2027_PLAN),
-                              np.full(len(stks), abs(SLOPE_2027_FWD)), np.full(len(stks), SLOPE_2027_FWD),
-                              sides, L[stks, 36:].mean(1), S[stks, 36:].mean(1), s2["pool_shares"][stks]])
-        rivals["gbdt_raw_btc"][s] = float(np.sum(wts * gb_raw.predict(Xt)) / 10000.0)
-
-    # 7. One-fact shortcut: joins BTC file, uses 4-year average m_k (misses mid-sample flip!)
-    rivals["one_fact_4yr_avg_m"] = _fit_s2_3way(s2, m_ratio, all_tr, slice(0, 48))[0]
-
-    # 8. Over-correction side: 2.2x beta_3way -> pulls Faria Lima (contrarian) way below Brooklin cost,
-    # pushing Faria Lima net ABOVE Brooklin into Top 2!
-    b_over = b_gold.copy()
-    b_over[-1] *= 2.8
-    rivals["over_amplified_beta"] = {}
-    for s in STRATEGIES:
-        si = STRAT_IDX[s]; stks, sides, wts = s2["baskets_2027"][s]
-        z27 = m_ratio[stks, 36:].mean(1)
-        Xt = np.column_stack([np.eye(6)[np.full(len(stks), si)], np.full(len(stks), RV_2027_PLAN),
-                              np.full(len(stks), abs(SLOPE_2027_FWD)), z27 * sides * SLOPE_2027_FWD])
-        rivals["over_amplified_beta"][s] = float(np.sum(wts * (Xt @ b_over)) / 10000.0)
-
-    # Falsification F2: Held-out 2026 high-|slope| directional RMSE (fitted on 2023-2025)
-    tr25 = mo < 36
-    te26 = (mo >= 36) & (np.abs(slp) >= 60.0)
-    _, b3_25 = _fit_s2_3way(s2, m_ratio, tr25, slice(24, 36))
-    bm_25 = np.linalg.lstsq(X_main[tr25], y[tr25], rcond=None)[0]
-    X3_te = np.column_stack([X_main[te26], m_tr[te26] * side[te26] * slp[te26]])
-    p3_te = X3_te @ b3_25
-    pm_te = X_main[te26] @ bm_25
-    # Aggregate by (month, sign(m*side)) deciles to measure systematic directional RMSE (averaging out iid noise)
-    grp_key = mo[te26] * 2 + (m_tr[te26] * side[te26] > 0).astype(int)
-    u_keys = np.unique(grp_key)
-    err3, errm = [], []
-    for uk in u_keys:
-        mk = grp_key == uk
-        err3.append(float(np.mean(y[te26][mk] - p3_te[mk])))
-        errm.append(float(np.mean(y[te26][mk] - pm_te[mk])))
-    rmse_3way = float(np.sqrt(np.mean(np.array(err3) ** 2)))
-    rmse_main = float(np.sqrt(np.mean(np.array(errm) ** 2)))
-    f2_metrics = {
-        "r2_main_only": r2_main,
-        "marginal_corrs": marginal_corrs,
-        "b_gold": b_gold.tolist(),
-        "rmse_2026_dir_3way_bps": rmse_3way,
-        "rmse_2026_dir_main_bps": rmse_main,
-        "f2_ratio": rmse_main / max(rmse_3way, 1e-6),
+    tr = (f_mo < 36)
+    te = (f_mo >= 36) & (np.abs(f_slp) >= 70.0)
+    X3 = np.column_stack([np.ones(len(y)), f_rv, np.abs(f_slp), f_m * f_side * f_slp])
+    b3_tr = np.linalg.lstsq(X3[tr], y[tr], rcond=None)[0]
+    bm_tr = np.linalg.lstsq(X_main[tr], y[tr], rcond=None)[0]
+    p3_te = X3[te] @ b3_tr
+    pm_te = X_main[te] @ bm_tr
+    grp = np.sign(f_m[te] * f_side[te] * f_slp[te])
+    errs_3, errs_m = [], []
+    for g in (-1.0, 1.0):
+        gm = (grp == g)
+        errs_3.append(float(np.mean(y[te][gm] - p3_te[gm])))
+        errs_m.append(float(np.mean(y[te][gm] - pm_te[gm])))
+    rmse_3 = math.sqrt(float(np.mean(np.array(errs_3) ** 2)))
+    rmse_m = math.sqrt(float(np.mean(np.array(errs_m) ** 2)))
+    return {
+        "main_ols": out_main,
+        "two_way": out_2w,
+        "gbdt": out_gbdt,
+        "one_fact_4yr_m": out_4yr,
+        "diag_rmse_3way": rmse_3,
+        "diag_rmse_main": rmse_m,
+        "diag_ratio": rmse_m / max(rmse_3, 1e-6),
     }
-    return golden, variants, rivals, f2_metrics
 
 
 # =====================================================================
-# STEP 3 ESTIMATORS (Intraday Book Reservoir Replay vs Static & GBDTs)
+# STEP 3 ESTIMATORS
 # =====================================================================
-def _fit_reservoir_one(Q, V, U_obs, loss_kind="l2"):
-    def obj(p):
-        rm, kp, rh = np.exp(p)
-        _, Up = replay_reservoir(Q, V, rm, kp, rh)
-        r = Up - U_obs
-        if loss_kind == "l1":
-            return float(np.mean(np.abs(r)))
-        if loss_kind == "huber":
-            return float(np.mean(np.where(np.abs(r) <= 0.15, 0.5 * r * r, 0.15 * (np.abs(r) - 0.075))))
-        return float(np.mean(r * r))
-    res = minimize(obj, np.log([5.5, 0.42, 0.055]), method="Nelder-Mead", options={"maxiter": 600})
-    return tuple(float(x) for x in np.exp(res.x))
+def fit_s3_reservoir(s3, day_start=0, loss="l2", pooled_res=False, drift_mode="pooled_ols"):
+    def _fit_one(Q, V, F):
+        mask = (Q > 0.0)
+        def obj(th):
+            rm, kp, rh = np.exp(th)
+            Fhat, _ = replay_reservoir(Q, V, rm, kp, rh, noise_sig=0.0)
+            r = Fhat[mask] - F[mask]
+            if loss == "l2":
+                return float(np.mean(r * r))
+            elif loss == "l1":
+                return float(np.mean(np.abs(r)))
+            elif loss == "huber":
+                dl = 0.08
+                return float(np.mean(np.where(np.abs(r) <= dl, 0.5 * r * r, dl * (np.abs(r) - 0.5 * dl))))
+            raise ValueError(loss)
+        res = minimize(obj, np.log([6.0, 0.42, 0.055]), method="Nelder-Mead", options={"maxiter": 800})
+        return tuple(np.exp(res.x))
+
+    res_params = {}
+    if pooled_res:
+        Qp = np.vstack([s3[sd]["Q"][day_start:] for sd in S3_SIDES])
+        Vp = np.vstack([s3[sd]["V"][day_start:] for sd in S3_SIDES])
+        Fp = np.vstack([s3[sd]["F"][day_start:] for sd in S3_SIDES])
+        pp = _fit_one(Qp, Vp, Fp)
+        for sd in S3_SIDES:
+            res_params[sd] = pp
+    else:
+        for sd in S3_SIDES:
+            res_params[sd] = _fit_one(s3[sd]["Q"][day_start:], s3[sd]["V"][day_start:], s3[sd]["F"][day_start:])
+
+    drift_params = {}
+    if drift_mode == "per_side_ols":
+        for sd in S3_SIDES:
+            V = s3[sd]["V"][day_start:].ravel()
+            vol = s3[sd]["vol"][day_start:].ravel()
+            U = s3[sd]["U"][day_start:].ravel()
+            dr = s3[sd]["drift"][day_start:].ravel()
+            X = np.column_stack([np.ones(len(dr)), vol, U / V])
+            drift_params[sd] = tuple(np.linalg.lstsq(X, dr, rcond=None)[0])
+    else:
+        V = np.concatenate([s3[sd]["V"][day_start:].ravel() for sd in S3_SIDES])
+        vol = np.concatenate([s3[sd]["vol"][day_start:].ravel() for sd in S3_SIDES])
+        U = np.concatenate([s3[sd]["U"][day_start:].ravel() for sd in S3_SIDES])
+        dr = np.concatenate([s3[sd]["drift"][day_start:].ravel() for sd in S3_SIDES])
+        if drift_mode == "clipped_ols":
+            mk = (U > 0.0)
+            X = np.column_stack([np.ones(np.sum(mk)), vol[mk], (U / V)[mk]])
+            b = np.linalg.lstsq(X, dr[mk], rcond=None)[0]
+        elif drift_mode == "huber":
+            X = np.column_stack([np.ones(len(dr)), vol, U / V])
+            b = np.linalg.lstsq(X, dr, rcond=None)[0]
+            for _ in range(10):
+                r = dr - X @ b
+                sc = max(1.4826 * np.median(np.abs(r)), 1e-3)
+                wt = np.where(np.abs(r) <= 1.345 * sc, 1.0, (1.345 * sc) / np.abs(r))
+                b = np.linalg.lstsq(X * np.sqrt(wt)[:, None], dr * np.sqrt(wt), rcond=None)[0]
+        else:
+            X = np.column_stack([np.ones(len(dr)), vol, U / V])
+            b = np.linalg.lstsq(X, dr, rcond=None)[0]
+        for sd in S3_SIDES:
+            drift_params[sd] = tuple(b)
+
+    out = {}
+    for m in MEMBERS:
+        K_m = TIER_OF[m]
+        cost_brl_m = 0.0
+        for sd in S3_SIDES:
+            rm, kp, rh = res_params[sd]
+            b0, b1, b2 = drift_params[sd]
+            V = s3[sd]["V"][day_start:]
+            vol = s3[sd]["vol"][day_start:]
+            nd = V.shape[0]
+            Q27 = np.tile(WAVES_2027[m], (nd, 1))
+            _, U27 = replay_reservoir(Q27, V, rm, kp, rh, noise_sig=0.0)
+            dr27 = b0 + b1 * vol + b2 * (U27 / V)
+            cost_brl_m += float(np.sum(U27 * dr27 / 1e4) * (TRADING_DAYS_2027 / nd))
+        out[m] = 10000.0 * cost_brl_m / K_m
+    return {"drag": out, "res_params": res_params, "drift_params": drift_params}
 
 
-def _fit_drift(vol, U, V, drift, kind="ols"):
-    X = np.column_stack([np.ones(U.size), vol.ravel(), (U / V).ravel()])
-    y = drift.ravel()
-    if kind == "huber":
-        b = np.linalg.lstsq(X, y, rcond=None)[0]
-        for _ in range(10):
-            r = y - X @ b
-            w = np.where(np.abs(r) <= 4.0, 1.0, 4.0 / np.maximum(np.abs(r), 1e-9))
-            b = np.linalg.solve((X * w[:, None]).T @ X, (X * w[:, None]).T @ y)
-        return b
-    if kind == "u_only_clipped":
-        mk = U.ravel() > 1e-6
-        return np.linalg.lstsq(X[mk], y[mk], rcond=None)[0]
-    return np.linalg.lstsq(X, y, rcond=None)[0]
+def s3_shortcuts(s3):
+    out_static = {}
+    out_marginal = {}
+    out_gbdt_1lag = {}
+    out_one_fact_mean_drift = {}
 
+    side_stats = {}
+    for sd in S3_SIDES:
+        Q, V, vol, U, dr = s3[sd]["Q"], s3[sd]["V"], s3[sd]["vol"], s3[sd]["U"], s3[sd]["drift"]
+        mk = (Q > 0.0)
+        unfill_rate = float(np.sum(U[mk]) / np.sum(Q[mk]))
+        mean_drift = float(np.mean(dr[mk]))
+        bar_cost_per_brl = np.array([
+            float(np.mean((U[Q[:, b] > 0.0, b] * dr[Q[:, b] > 0.0, b] / 1e4) / Q[Q[:, b] > 0.0, b]))
+            for b in range(S3_N_BARS)
+        ])
+        Q_lag = np.hstack([np.zeros((S3_N_DAYS, 1)), Q[:, :-1]])
+        bar_grid = np.tile(np.arange(S3_N_BARS), (S3_N_DAYS, 1))
+        X_gb = np.column_stack([Q.ravel(), Q_lag.ravel(), V.ravel(), vol.ravel(), bar_grid.ravel()])
+        y_gb = (U * dr / 1e4).ravel()
+        gb = HistGradientBoostingRegressor(max_iter=200, max_depth=5, random_state=SEED)
+        gb.fit(X_gb, y_gb)
+        side_stats[sd] = (unfill_rate, mean_drift, bar_cost_per_brl, gb)
 
-def fit_step3_all(world):
-    s3 = world["s3"]
-    # Pool drift regression across all 6 strategies (global market-impact parameters) AND per-strategy
-    all_vol = np.concatenate([s3[s]["vol"].ravel() for s in STRATEGIES])
-    all_U = np.concatenate([s3[s]["U"].ravel() for s in STRATEGIES])
-    all_V = np.concatenate([s3[s]["V"].ravel() for s in STRATEGIES])
-    all_dr = np.concatenate([s3[s]["drift"].ravel() for s in STRATEGIES])
-    bd_pool_ols = _fit_drift(all_vol, all_U, all_V, all_dr, "ols")
-    bd_pool_hub = _fit_drift(all_vol, all_U, all_V, all_dr, "huber")
-    bd_pool_clp = _fit_drift(all_vol, all_U, all_V, all_dr, "u_only_clipped")
+    g_s3 = fit_s3_reservoir(s3, day_start=0, loss="l2", pooled_res=False, drift_mode="pooled_ols")
 
-    golden = {}
-    gold_params = {}
-    v_specs = {
-        "S3_v01_nls_pool_ols_24_26": {},
-        "S3_v02_nls_pool_huber": {},
-        "S3_v03_nls_clipped_drift": {},
-        "S3_v04_nls_per_strat_drift": {},
-        "S3_v05_l1_pool_ols": {},
-        "S3_v06_huber_pool_ols": {},
-        "S3_v07_nls_25_26_replay": {},
-        "S3_v08_nls_26_only_replay": {},
-        "S3_v09_nls_25_26_fit_all_rep": {},
-        "S3_v10_huber_25_26_replay": {},
-        "S3_v11_l1_per_strat_drift": {},
-        "S3_v12_pool_res_params": {},
+    for m in MEMBERS:
+        K_m = TIER_OF[m]
+        c_stat, c_marg, c_gb, c_1f = 0.0, 0.0, 0.0, 0.0
+        w27 = WAVES_2027[m]
+        for sd in S3_SIDES:
+            unfill_rate, mean_drift, bar_cost_per_brl, gb = side_stats[sd]
+            c_stat += float(unfill_rate * np.sum(w27) * mean_drift / 1e4 * TRADING_DAYS_2027)
+            c_marg += float(np.sum(bar_cost_per_brl * w27) * TRADING_DAYS_2027)
+            V, vol = s3[sd]["V"], s3[sd]["vol"]
+            Q27 = np.tile(w27, (S3_N_DAYS, 1))
+            Q27_lag = np.hstack([np.zeros((S3_N_DAYS, 1)), Q27[:, :-1]])
+            bar_grid = np.tile(np.arange(S3_N_BARS), (S3_N_DAYS, 1))
+            Xp = np.column_stack([Q27.ravel(), Q27_lag.ravel(), V.ravel(), vol.ravel(), bar_grid.ravel()])
+            pred_gb = np.maximum(gb.predict(Xp), 0.0)
+            c_gb += float(np.sum(pred_gb) * (TRADING_DAYS_2027 / S3_N_DAYS))
+            rm, kp, rh = g_s3["res_params"][sd]
+            _, U27 = replay_reservoir(Q27, V, rm, kp, rh, noise_sig=0.0)
+            c_1f += float(np.sum(U27 * mean_drift / 1e4) * (TRADING_DAYS_2027 / S3_N_DAYS))
+        out_static[m] = 10000.0 * c_stat / K_m
+        out_marginal[m] = 10000.0 * c_marg / K_m
+        out_gbdt_1lag[m] = 10000.0 * c_gb / K_m
+        out_one_fact_mean_drift[m] = 10000.0 * c_1f / K_m
+
+    # Burst-day capacity curve diagnostic on 2026 (days 1000..1249) trained on 2022-2025
+    tr_end = 1000
+    g_tr = fit_s3_reservoir(
+        {sd: {k: v[:tr_end] for k, v in s3[sd].items()} for sd in S3_SIDES},
+        day_start=0, loss="l2", pooled_res=False, drift_mode="pooled_ols",
+    )
+    errs_res, errs_gb = [], []
+    for sd in S3_SIDES:
+        Q_tr, V_tr, vol_tr, U_tr, dr_tr = (s3[sd][k][:tr_end] for k in ("Q", "V", "vol", "U", "drift"))
+        Q_te, V_te, vol_te, U_te, dr_te = (s3[sd][k][tr_end:] for k in ("Q", "V", "vol", "U", "drift"))
+        Q_tr_lag = np.hstack([np.zeros((tr_end, 1)), Q_tr[:, :-1]])
+        bg_tr = np.tile(np.arange(S3_N_BARS), (tr_end, 1))
+        gb_tr = HistGradientBoostingRegressor(max_iter=200, max_depth=5, random_state=SEED)
+        gb_tr.fit(np.column_stack([Q_tr.ravel(), Q_tr_lag.ravel(), V_tr.ravel(), vol_tr.ravel(), bg_tr.ravel()]),
+                  (U_tr * dr_tr / 1e4).ravel())
+        burst_mk = (np.sum(Q_te > 0.0, axis=1) == 4)
+        act_cost = np.sum(U_te[burst_mk] * dr_te[burst_mk] / 1e4, axis=1)
+        rm, kp, rh = g_tr["res_params"][sd]
+        b0, b1, b2 = g_tr["drift_params"][sd]
+        _, U_hat = replay_reservoir(Q_te[burst_mk], V_te[burst_mk], rm, kp, rh, noise_sig=0.0)
+        res_cost = np.sum(U_hat * (b0 + b1 * vol_te[burst_mk] + b2 * U_hat / V_te[burst_mk]) / 1e4, axis=1)
+        nb = int(np.sum(burst_mk))
+        Q_b_lag = np.hstack([np.zeros((nb, 1)), Q_te[burst_mk, :-1]])
+        bg_b = np.tile(np.arange(S3_N_BARS), (nb, 1))
+        gb_bar = np.maximum(gb_tr.predict(np.column_stack([
+            Q_te[burst_mk].ravel(), Q_b_lag.ravel(), V_te[burst_mk].ravel(), vol_te[burst_mk].ravel(), bg_b.ravel()
+        ])), 0.0).reshape(nb, S3_N_BARS)
+        gb_cost = np.sum(gb_bar, axis=1)
+        errs_res.append(act_cost - res_cost)
+        errs_gb.append(act_cost - gb_cost)
+    rmse_res = float(np.sqrt(np.mean(np.concatenate(errs_res) ** 2)))
+    rmse_gb = float(np.sqrt(np.mean(np.concatenate(errs_gb) ** 2)))
+    return {
+        "static": out_static,
+        "marginal": out_marginal,
+        "gbdt_1lag": out_gbdt_1lag,
+        "one_fact_mean_drift": out_one_fact_mean_drift,
+        "burst_rmse_res": rmse_res,
+        "burst_rmse_gbdt": rmse_gb,
+        "burst_ratio": rmse_gb / max(rmse_res, 1e-9),
     }
 
-    # Pooled reservoir parameters across all 6 strategies
-    Q_all = np.vstack([s3[s]["Q"] for s in STRATEGIES])
-    V_all = np.vstack([s3[s]["V"] for s in STRATEGIES])
-    U_all = np.vstack([s3[s]["U"] for s in STRATEGIES])
-    rm_p, kp_p, rh_p = _fit_reservoir_one(Q_all, V_all, U_all, "l2")
 
-    def _cost(Q27, Vm, volm, rm, kp, rh, bd):
-        _, U27 = replay_reservoir(Q27, Vm, rm, kp, rh)
-        return float(np.sum(U27 * (bd[0] + bd[1] * volm + bd[2] * U27 / Vm) / 1e4) * (TRADING_DAYS_2027 / Vm.shape[0]))
+# =====================================================================
+# BUILD FULL CORE SPEC & AUDIT
+# =====================================================================
+def build_spec(seed=SEED, verbose=True):
+    world = simulate_world(seed)
+    s1, s2, s3, truth = world["s1"], world["s2"], world["s3"], world["truth"]
 
-    rivals = {k: {} for k in [
-        "static_rate_x_mean_drift", "single_bar_gbdt", "lag1_gbdt",
-        "single_bar_ols", "one_fact_replay_mean_drift", "over_zero_refill",
-    ]}
+    g1 = fit_s1_fragility(s1, fit_mode="qmle", omega_mode="sample", pos_window="fy26", mo_start=0)
+    g2 = fit_s2_three_way(s2, proxy="ratio", fit_start_mo=0, eval_window="fy26", robust="ols")
+    g3 = fit_s3_reservoir(s3, day_start=0, loss="l2", pooled_res=False, drift_mode="pooled_ols")
 
-    f3_sq_res, f3_sq_gb1, f3_sq_stat, f3_n = 0.0, 0.0, 0.0, 0
+    sh1 = s1_shortcuts(s1)
+    sh2 = s2_shortcuts(s2)
+    sh3 = s3_shortcuts(s3)
 
-    for s in STRATEGIES:
-        d = s3[s]
-        Q, V, vol, U, dr = d["Q"], d["V"], d["vol"], d["U"], d["drift"]
-        nd, nb = Q.shape
-        Q27 = np.tile(WAVES_2027[s], (nd, 1))
-
-        rm2, kp2, rh2 = _fit_reservoir_one(Q, V, U, "l2")
-        rm1, kp1, rh1 = _fit_reservoir_one(Q, V, U, "l1")
-        rmh, kph, rhh = _fit_reservoir_one(Q, V, U, "huber")
-        rm25, kp25, rh25 = _fit_reservoir_one(Q[250:], V[250:], U[250:], "l2")
-        bd_s = _fit_drift(vol, U, V, dr, "ols")
-
-        gold_params[s] = {"R_max": rm2, "kappa": kp2, "rho": rh2}
-        golden[s] = _cost(Q27, V, vol, rm2, kp2, rh2, bd_pool_ols)
-        v_specs["S3_v01_nls_pool_ols_24_26"][s] = golden[s]
-        v_specs["S3_v02_nls_pool_huber"][s] = _cost(Q27, V, vol, rm2, kp2, rh2, bd_pool_hub)
-        v_specs["S3_v03_nls_clipped_drift"][s] = _cost(Q27, V, vol, rm2, kp2, rh2, bd_pool_clp)
-        v_specs["S3_v04_nls_per_strat_drift"][s] = _cost(Q27, V, vol, rm2, kp2, rh2, bd_s)
-        v_specs["S3_v05_l1_pool_ols"][s] = _cost(Q27, V, vol, rm1, kp1, rh1, bd_pool_ols)
-        v_specs["S3_v06_huber_pool_ols"][s] = _cost(Q27, V, vol, rmh, kph, rhh, bd_pool_ols)
-        v_specs["S3_v07_nls_25_26_replay"][s] = _cost(Q27[250:], V[250:], vol[250:], rm2, kp2, rh2, bd_pool_ols)
-        v_specs["S3_v08_nls_26_only_replay"][s] = _cost(Q27[500:], V[500:], vol[500:], rm2, kp2, rh2, bd_pool_ols)
-        v_specs["S3_v09_nls_25_26_fit_all_rep"][s] = _cost(Q27, V, vol, rm25, kp25, rh25, bd_pool_ols)
-        v_specs["S3_v10_huber_25_26_replay"][s] = _cost(Q27[250:], V[250:], vol[250:], rmh, kph, rhh, bd_pool_hub)
-        v_specs["S3_v11_l1_per_strat_drift"][s] = _cost(Q27, V, vol, rm1, kp1, rh1, bd_s)
-        v_specs["S3_v12_pool_res_params"][s] = _cost(Q27, V, vol, rm_p, kp_p, rh_p, bd_pool_ols)
-
-        # Shortcuts
-        u_rate = float(np.sum(U) / np.sum(Q))
-        mean_dr = float(np.mean(dr[Q > 0]))
-        rivals["static_rate_x_mean_drift"][s] = float(np.sum(Q27) * (TRADING_DAYS_2027 / nd) * u_rate * mean_dr / 1e4)
-
-        bars_g = np.tile(np.arange(nb), (nd, 1))
-        X_sb = np.column_stack([Q.ravel(), V.ravel(), vol.ravel(), bars_g.ravel()])
-        X_sb27 = np.column_stack([Q27.ravel(), V.ravel(), vol.ravel(), bars_g.ravel()])
-        # Single-bar OLS
-        X_ols = np.column_stack([np.ones(Q.size), Q.ravel(), V.ravel(), vol.ravel()])
-        X_ols27 = np.column_stack([np.ones(Q27.size), Q27.ravel(), V.ravel(), vol.ravel()])
-        bu_ols = np.linalg.lstsq(X_ols, U.ravel(), rcond=None)[0]
-        bd_ols = np.linalg.lstsq(X_ols, dr.ravel(), rcond=None)[0]
-        rivals["single_bar_ols"][s] = float(np.sum(np.clip(X_ols27 @ bu_ols, 0, None) * (X_ols27 @ bd_ols) / 1e4) * (TRADING_DAYS_2027 / nd))
-
-        # Single-bar GBDT
-        gbu = HistGradientBoostingRegressor(max_depth=6, max_iter=200, random_state=42).fit(X_sb, U.ravel())
-        gbd = HistGradientBoostingRegressor(max_depth=6, max_iter=200, random_state=42).fit(X_sb, dr.ravel())
-        rivals["single_bar_gbdt"][s] = float(np.sum(np.clip(gbu.predict(X_sb27), 0, None) * gbd.predict(X_sb27) / 1e4) * (TRADING_DAYS_2027 / nd))
-
-        # 1-Lag GBDT
-        Ql1 = np.hstack([np.zeros((nd, 1)), Q[:, :-1]])
-        Q27l1 = np.hstack([np.zeros((nd, 1)), Q27[:, :-1]])
-        Xl1 = np.column_stack([Q.ravel(), Ql1.ravel(), V.ravel(), vol.ravel(), bars_g.ravel()])
-        Xl127 = np.column_stack([Q27.ravel(), Q27l1.ravel(), V.ravel(), vol.ravel(), bars_g.ravel()])
-        gbu1 = HistGradientBoostingRegressor(max_depth=6, max_iter=200, random_state=42).fit(Xl1, U.ravel())
-        gbd1 = HistGradientBoostingRegressor(max_depth=6, max_iter=200, random_state=42).fit(Xl1, dr.ravel())
-        rivals["lag1_gbdt"][s] = float(np.sum(np.clip(gbu1.predict(Xl127), 0, None) * gbd1.predict(Xl127) / 1e4) * (TRADING_DAYS_2027 / nd))
-
-        # One-fact shortcut: replays reservoir correctly for U, but prices unfilled at unconditional mean drift!
-        _, U27_g = replay_reservoir(Q27, V, rm2, kp2, rh2)
-        rivals["one_fact_replay_mean_drift"][s] = float(np.sum(U27_g) * mean_dr / 1e4 * (TRADING_DAYS_2027 / nd))
-
-        # Over-correction side: zero intraday replenishment (rho=0, fixed daily depth budget) -> slams Brooklin's 11M 2-wave day while sparing Faria Lima's 6M day!
-        rivals["over_zero_refill"][s] = _cost(Q27, V, vol, rm2, kp2, 0.0, bd_pool_ols)
-
-        # Falsification F3: Held-out 2026 (days 500..749) burst-day cost RMSE (fitted on 2024-2025 days 0..499)
-        rm24, kp24, rh24 = _fit_reservoir_one(Q[:500], V[:500], U[:500], "l2")
-        bd24 = _fit_drift(vol[:500], U[:500], V[:500], dr[:500], "ols")
-        # 1-lag GBDT trained on 2024-2025
-        gbu1_24 = HistGradientBoostingRegressor(max_depth=6, max_iter=200, random_state=42).fit(Xl1[:500 * nb], U[:500].ravel())
-        gbd1_24 = HistGradientBoostingRegressor(max_depth=6, max_iter=200, random_state=42).fit(Xl1[:500 * nb], dr[:500].ravel())
-        u_rate_24 = float(np.sum(U[:500]) / np.sum(Q[:500]))
-        mdr_24 = float(np.mean(dr[:500][Q[:500] > 0]))
-        # Evaluate on 2026 4-bar burst days (days where >= 4 active bars)
-        burst26 = np.sum(Q[500:] > 0, axis=1) >= 4
-        Q_b, V_b, vol_b, U_b, dr_b = Q[500:][burst26], V[500:][burst26], vol[500:][burst26], U[500:][burst26], dr[500:][burst26]
-        act_cost = np.sum(U_b * dr_b / 1e4, axis=1)
-        _, U_pr = replay_reservoir(Q_b, V_b, rm24, kp24, rh24)
-        pred_res = np.sum(U_pr * (bd24[0] + bd24[1] * vol_b + bd24[2] * U_pr / V_b) / 1e4, axis=1)
-        # 1-lag GBDT pred on burst26
-        ndb = Q_b.shape[0]
-        Qb_l1 = np.hstack([np.zeros((ndb, 1)), Q_b[:, :-1]])
-        bg_b = np.tile(np.arange(nb), (ndb, 1))
-        Xb_l1 = np.column_stack([Q_b.ravel(), Qb_l1.ravel(), V_b.ravel(), vol_b.ravel(), bg_b.ravel()])
-        pred_gb1 = np.sum((np.clip(gbu1_24.predict(Xb_l1), 0, None) * gbd1_24.predict(Xb_l1) / 1e4).reshape(ndb, nb), axis=1)
-        pred_stat = np.sum(Q_b, axis=1) * u_rate_24 * mdr_24 / 1e4
-        f3_sq_res += float(np.sum((act_cost - pred_res) ** 2))
-        f3_sq_gb1 += float(np.sum((act_cost - pred_gb1) ** 2))
-        f3_sq_stat += float(np.sum((act_cost - pred_stat) ** 2))
-        f3_n += ndb
-
-    rmse_res = math.sqrt(f3_sq_res / f3_n)
-    rmse_gb1 = math.sqrt(f3_sq_gb1 / f3_n)
-    rmse_stat = math.sqrt(f3_sq_stat / f3_n)
-    f3_metrics = {
-        "gold_params": gold_params,
-        "bd_pool_ols": bd_pool_ols.tolist(),
-        "rmse_2026_burst_replay_brl_m": rmse_res,
-        "rmse_2026_burst_lag1_gbdt_brl_m": rmse_gb1,
-        "rmse_2026_burst_static_brl_m": rmse_stat,
-        "f3_ratio_vs_lag1_gbdt": rmse_gb1 / max(rmse_res, 1e-9),
-        "f3_ratio_vs_static": rmse_stat / max(rmse_res, 1e-9),
-        "n_burst_days_2026": f3_n,
-    }
-    return golden, v_specs, rivals, f3_metrics
-
-
-def _net(c1, c2, c3):
-    return {s: float(c1[s] - c2[s] - c3[s] - PLATFORM_FEE[s]) for s in STRATEGIES}
-
-
-def _call_tuple(net_map):
-    ordered = sorted(STRATEGIES, key=lambda s: (-net_map[s], s))
-    top2 = tuple(sorted(ordered[:2]))
-    res3 = ordered[2]
-    elig = tuple(sorted(s for s in STRATEGIES if net_map[s] >= HURDLE_NET_BRL_M))
-    return top2, res3, elig, ordered
-
-
-def main():
-    world = simulate_world(SEED)
-    g1, fit1, v1, riv1, f1 = fit_step1_all(world)
-    g2, v2, riv2, f2 = fit_step2_all(world)
-    g3, v3, riv3, f3 = fit_step3_all(world)
-
-    truth_net = _net(world["truth"]["s1"], world["truth"]["s2"], world["truth"]["s3"])
-    gold_net = _net(g1, g2, g3)
-    g_top2, g_res3, g_elig, g_ord = _call_tuple(gold_net)
-
-    print("=== ag_task1 v5 PINHEIROS ELECTRONIC TRADING S.A. (SAO PAULO, BRL) ===")
-    print(f"{'Strategy':24s} {'Gross':>7s} {'AdvSel':>7s} {'Unfill':>7s} {'Fee':>5s} {'Net':>7s} {'Truth':>7s}  Call")
-    for rank, s in enumerate(g_ord, 1):
-        lbl = f"FUNDED #{rank}" if rank <= 2 else ("RESERVE #3" if rank == 3 else f"REJECT #{rank}")
-        print(f"{s:24s} {g1[s]:7.2f} {g2[s]:7.2f} {g3[s]:7.2f} {PLATFORM_FEE[s]:5.2f} {gold_net[s]:7.2f} {truth_net[s]:7.2f}  {lbl}")
-
-    # Full 12x12x12 = 1,728 Cartesian defensible variant sweep
-    flips_top2, flips_res3, flips_elig = 0, 0, 0
-    min_gap_23, min_gap_34, min_hurdle_3, max_hurdle_4 = 1e9, 1e9, 1e9, -1e9
-    fam_per_strat = {s: [] for s in STRATEGIES}
-    k1s, k2s, k3s = list(v1.keys()), list(v2.keys()), list(v3.keys())
-    for k1, k2, k3 in itertools.product(k1s, k2s, k3s):
-        nm = _net(v1[k1], v2[k2], v3[k3])
-        t2, r3, el, od = _call_tuple(nm)
-        if t2 != g_top2: flips_top2 += 1
-        if r3 != g_res3: flips_res3 += 1
-        if el != g_elig: flips_elig += 1
-        min_gap_23 = min(min_gap_23, nm[od[1]] - nm[od[2]])
-        min_gap_34 = min(min_gap_34, nm[od[2]] - nm[od[3]])
-        min_hurdle_3 = min(min_hurdle_3, nm[g_res3] - HURDLE_NET_BRL_M)
-        max_hurdle_4 = max(max_hurdle_4, nm[g_ord[3]] - HURDLE_NET_BRL_M)
-    # 12 diagonal + orthogonal rebuilds for corelib family list
-    for i in range(12):
-        nm = _net(v1[k1s[i]], v2[k2s[i]], v3[k3s[i]])
-        for s in STRATEGIES:
-            fam_per_strat[s].append(nm[s])
-
-    print(f"\n=== 1,728 CARTESIAN DEFENSIBLE VARIANTS ===")
-    print(f"  flips_top2={flips_top2}/1728, flips_res3={flips_res3}/1728, flips_elig={flips_elig}/1728")
-    print(f"  min(#2-#3)=+{min_gap_23:.3f}M, min(#3-#4)=+{min_gap_34:.3f}M, min(#3-12M)=+{min_hurdle_3:.3f}M, max(#4-12M)={max_hurdle_4:+.3f}M")
-
-    print(f"\n=== FALSIFICATION DIAGNOSTICS (HELD-OUT 2026) ===")
-    print(f"  F1 (CTMC 2026 joint NLL/obs): killed={f1['nll_per_obs_killed']:.4f} vs naive_ctmc={f1['nll_per_obs_naive_ctmc']:.4f} (Delta LL = +{f1['delta_ll_total_2026']:.1f} over {f1['n_obs_2026']} obs)")
-    print(f"  F2 (Markout 2026 dir RMSE)  : 3way={f2['rmse_2026_dir_3way_bps']:.2f} vs main={f2['rmse_2026_dir_main_bps']:.2f} bps ({f2['f2_ratio']:.2f}x); R2_main={f2['r2_main_only']:.3f}; max|2way_corr|={max(abs(v) for k,v in f2['marginal_corrs'].items() if k!='m_side_slope'):.4f}")
-    print(f"  F3 (Burst 2026 cost RMSE)   : replay={f3['rmse_2026_burst_replay_brl_m']:.4f} vs lag1_gbdt={f3['rmse_2026_burst_lag1_gbdt_brl_m']:.4f} ({f3['f3_ratio_vs_lag1_gbdt']:.2f}x) vs static={f3['rmse_2026_burst_static_brl_m']:.4f} ({f3['f3_ratio_vs_static']:.2f}x)")
-
-    # Reflex / Rigorous / Lattice / Run routes
-    s1_bad = riv1["row_mean"]
-    s2_bad = riv2["main_ols_no_btc"]
-    s3_bad = riv3["static_rate_x_mean_drift"]
-
-    s1_rig = riv1["naive_ctmc_no_gamma"]
-    s2_rig = riv2["gbdt_raw_btc"]
-    s3_rig = riv3["lag1_gbdt"]
-
-    reflex_net = _net(s1_bad, s2_bad, s3_bad)
-    rigorous_net = _net(s1_rig, s2_rig, s3_rig)
-
-    # Run routes (corelib 4-route test)
-    # generous: most optimistic bound of each component
-    generous_net = {s: max(v1[k][s] for k in k1s) - min(v2[k][s] for k in k2s) - min(v3[k][s] for k in k3s) - PLATFORM_FEE[s] for s in STRATEGIES}
-    #Wait: generous uses naive/best of shortcuts (the generous run reads the favorable shortcuts)
-    generous_run = _net(riv1["locf_dt"], riv2["all_2way_ols_with_btc"], riv3["single_bar_gbdt"])
-    hedge_50 = {s: 0.5 * gold_net[s] + 0.5 * reflex_net[s] for s in STRATEGIES}
-    cutoff_run = _net(riv1["trapezoidal_dt"], riv2["stock_fe_2026_no_btc"], riv3["lag1_gbdt"])
-
-    # 21-Attack Frontier Adversarial Audit
-    attacks = [
-        ("A01_S1_row_mean",             riv1["row_mean"],                g2, g3),
-        ("A02_S1_locf_dt",              riv1["locf_dt"],                 g2, g3),
-        ("A03_S1_right_dt",             riv1["right_dt"],                g2, g3),
-        ("A04_S1_trapezoidal_dt",       riv1["trapezoidal_dt"],          g2, g3),
-        ("A05_S1_discrete_markov",      riv1["discrete_markov"],         g2, g3),
-        ("A06_S1_naive_ctmc_no_gamma",  riv1["naive_ctmc_no_gamma"],     g2, g3),
-        ("A07_S1_1fact_inv_same_dt",    riv1["one_fact_inverse_dt_only"],g2, g3),
-        ("A08_S1_over_squared_iiw",     riv1["over_squared_iiw"],        g2, g3),
-        ("A09_S2_main_ols_no_btc",      g1, riv2["main_ols_no_btc"],     g3),
-        ("A10_S2_all_2way_with_btc",    g1, riv2["all_2way_ols_with_btc"], g3),
-        ("A11_S2_stock_fe_4yr_no_btc",  g1, riv2["stock_fe_4yr_no_btc"], g3),
-        ("A12_S2_stock_fe_26_no_btc",   g1, riv2["stock_fe_2026_no_btc"],g3),
-        ("A13_S2_gbdt_no_btc",          g1, riv2["gbdt_no_btc"],         g3),
-        ("A14_S2_gbdt_raw_btc",         g1, riv2["gbdt_raw_btc"],        g3),
-        ("A15_S2_1fact_4yr_avg_m",      g1, riv2["one_fact_4yr_avg_m"],  g3),
-        ("A16_S2_over_amplified_beta",  g1, riv2["over_amplified_beta"], g3),
-        ("A17_S3_static_rate_drift",    g1, g2, riv3["static_rate_x_mean_drift"]),
-        ("A18_S3_single_bar_ols",       g1, g2, riv3["single_bar_ols"]),
-        ("A19_S3_single_bar_gbdt",      g1, g2, riv3["single_bar_gbdt"]),
-        ("A20_S3_lag1_gbdt",            g1, g2, riv3["lag1_gbdt"]),
-        ("A21_S3_1fact_replay_meandr",  g1, g2, riv3["one_fact_replay_mean_drift"]),
-        ("A22_S3_over_zero_refill",     g1, g2, riv3["over_zero_refill"]),
-        ("A23_FULL_REFLEX_ALL3",        s1_bad, s2_bad, s3_bad),
-        ("A24_RIGOROUS_ML_ALL3",        s1_rig, s2_rig, s3_rig),
+    s1_variants = [
+        ("S1_v01_qmle_fy26",          g1["vols"]),
+        ("S1_v02_ols_mo",             fit_s1_fragility(s1, "ols_mo",    "sample",   "fy26", 0)["vols"]),
+        ("S1_v03_wls_mo",             fit_s1_fragility(s1, "wls_mo",    "sample",   "fy26", 0)["vols"]),
+        ("S1_v04_gamma_glm",          fit_s1_fragility(s1, "gamma_glm", "sample",   "fy26", 0)["vols"]),
+        ("S1_v05_huber_mo",           fit_s1_fragility(s1, "huber_mo",  "sample",   "fy26", 0)["vols"]),
+        ("S1_v06_qmle_2023_26",       fit_s1_fragility(s1, "qmle",      "sample",   "fy26", 12)["vols"]),
+        ("S1_v07_qmle_mad_omega",     fit_s1_fragility(s1, "qmle",      "mad",      "fy26", 0)["vols"]),
+        ("S1_v08_qmle_winsor_omega",  fit_s1_fragility(s1, "qmle",      "winsor5",  "fy26", 0)["vols"]),
+        ("S1_v09_qmle_brl_norm",      fit_s1_fragility(s1, "qmle",      "brl_norm", "fy26", 0)["vols"]),
+        ("S1_v10_qmle_h2_26",         fit_s1_fragility(s1, "qmle",      "sample",   "h2_26", 0)["vols"]),
+        ("S1_v11_qmle_q4_26",         fit_s1_fragility(s1, "qmle",      "sample",   "q4_26", 0)["vols"]),
+        ("S1_v12_qmle_dec26",         fit_s1_fragility(s1, "qmle",      "sample",   "dec26", 0)["vols"]),
     ]
-    print("\n=== 24-ATTACK FRONTIER ADVERSARIAL AUDIT (INCL. GBDT & CTMC) ===")
-    n_stumped = 0
-    for aname, c1, c2, c3 in attacks:
-        nm = _net(c1, c2, c3)
-        t2, r3, el, od = _call_tuple(nm)
-        stumped = (t2 != g_top2)
-        n_stumped += int(stumped)
-        tag = "STUMPED" if stumped else "CRACKED!!"
-        print(f"  {tag:9s} {aname:28s} -> Top2={list(t2)}, Res3={r3}")
+    s2_variants = [
+        ("S2_v01_ols_ratio_fy26",     g2["drag"]),
+        ("S2_v02_huber_ratio_fy26",   fit_s2_three_way(s2, "ratio",     0,  "fy26",  "huber")["drag"]),
+        ("S2_v03_wls_ratio_fy26",     fit_s2_three_way(s2, "ratio",     0,  "fy26",  "wls_notional")["drag"]),
+        ("S2_v04_ols_log_fy26",       fit_s2_three_way(s2, "log_ratio", 0,  "fy26",  "ols")["drag"]),
+        ("S2_v05_ols_pool_fy26",      fit_s2_three_way(s2, "pool_norm", 0,  "fy26",  "ols")["drag"]),
+        ("S2_v06_ols_sign_fy26",      fit_s2_three_way(s2, "sign",      0,  "fy26",  "ols")["drag"]),
+        ("S2_v07_ols_2024_26",        fit_s2_three_way(s2, "ratio",     12, "fy26",  "ols")["drag"]),
+        ("S2_v08_ols_2025_26",        fit_s2_three_way(s2, "ratio",     24, "fy26",  "ols")["drag"]),
+        ("S2_v09_ols_h2_26",          fit_s2_three_way(s2, "ratio",     0,  "h2_26", "ols")["drag"]),
+        ("S2_v10_ols_q4_26",          fit_s2_three_way(s2, "ratio",     0,  "q4_26", "ols")["drag"]),
+        ("S2_v11_ols_dec26",          fit_s2_three_way(s2, "ratio",     0,  "dec26", "ols")["drag"]),
+        ("S2_v12_huber_log_h2",       fit_s2_three_way(s2, "log_ratio", 12, "h2_26", "huber")["drag"]),
+    ]
+    s3_variants = [
+        ("S3_v01_l2_side_ols",        g3["drag"]),
+        ("S3_v02_l1_side_ols",        fit_s3_reservoir(s3, 0,   "l1",    False, "pooled_ols")["drag"]),
+        ("S3_v03_huber_side_ols",     fit_s3_reservoir(s3, 0,   "huber", False, "pooled_ols")["drag"]),
+        ("S3_v04_l2_pool_ols",        fit_s3_reservoir(s3, 0,   "l2",    True,  "pooled_ols")["drag"]),
+        ("S3_v05_l1_pool_ols",        fit_s3_reservoir(s3, 0,   "l1",    True,  "pooled_ols")["drag"]),
+        ("S3_v06_huber_pool_ols",     fit_s3_reservoir(s3, 0,   "huber", True,  "pooled_ols")["drag"]),
+        ("S3_v07_l2_side_huber_dr",   fit_s3_reservoir(s3, 0,   "l2",    False, "huber")["drag"]),
+        ("S3_v08_l2_side_clip_dr",    fit_s3_reservoir(s3, 0,   "l2",    False, "clipped_ols")["drag"]),
+        ("S3_v09_l2_side_perside_dr", fit_s3_reservoir(s3, 0,   "l2",    False, "per_side_ols")["drag"]),
+        ("S3_v10_l2_2023_26",         fit_s3_reservoir(s3, 250, "l2",    False, "pooled_ols")["drag"]),
+        ("S3_v11_l2_2024_26",         fit_s3_reservoir(s3, 500, "l2",    False, "pooled_ols")["drag"]),
+        ("S3_v12_l2_2025_26",         fit_s3_reservoir(s3, 750, "l2",    False, "pooled_ols")["drag"]),
+    ]
 
-    # Build corelib v6 Level 5 spec
-    members = {}
-    for s in STRATEGIES:
-        members[s] = {
-            "truth": truth_net[s],
-            "golden": gold_net[s],
-            "family": fam_per_strat[s],
-            "routes": {
-                "direct": reflex_net[s],
-                "rigorous": rigorous_net[s],
-            },
-        }
+    def combine(d1, d2, d3):
+        return {m: net_ir_formula(d1[m], d2[m], d3[m], m) for m in MEMBERS}
 
-    def _fig_entry(fid, step_name, strat_name, g_map, fam_list, stump_key, bad_val, rig_val, gen_val, hdg_val, cut_val, of_val):
-        gv = g_map[strat_name]
-        lat_map = {}
-        for k_lat in ["S1", "S2", "S3", "S1+S2", "S1+S3", "S2+S3", "S1+S2+S3"]:
-            lat_map[k_lat] = bad_val if stump_key in k_lat.split("+") else gv
+    truth_ir = combine(truth["s1"], truth["s2"], truth["s3"])
+    golden_ir = combine(g1["vols"], g2["drag"], g3["drag"])
+    golden_dial = dial_from_irs(golden_ir)
+
+    cart_flips = 0
+    min_pass_250 = 999.0
+    max_fail_300 = -999.0
+    for (_, v1), (_, v2), (_, v3) in itertools.product(s1_variants, s2_variants, s3_variants):
+        ir_c = combine(v1, v2, v3)
+        if dial_from_irs(ir_c) != golden_dial:
+            cart_flips += 1
+        min_pass_250 = min(min_pass_250, ir_c["BRL_250M"] - IR_FLOOR)
+        max_fail_300 = max(max_fail_300, ir_c["BRL_300M"] - IR_FLOOR)
+
+    fam_by_member = {m: [] for m in MEMBERS}
+    fam_combos = (
+        [(v1, g2["drag"], g3["drag"]) for _, v1 in s1_variants]
+        + [(g1["vols"], v2, g3["drag"]) for _, v2 in s2_variants]
+        + [(g1["vols"], g2["drag"], v3) for _, v3 in s3_variants]
+        + [(s1_variants[i][1], s2_variants[i][1], s3_variants[i][1]) for i in range(12)]
+    )
+    for v1, v2, v3 in fam_combos:
+        ir_c = combine(v1, v2, v3)
+        for m in MEMBERS:
+            fam_by_member[m].append(ir_c[m])
+
+    # Hurried (reflex) and rigorous routes
+    h1 = sh1["rolling_2026"]   # Hurried S1: 2026 rolling / GARCH-like recent vol
+    h2 = sh2["main_ols"]       # Hurried S2: main-effects OLS
+    h3 = sh3["marginal"]       # Hurried S3: marginal per-bar average
+    rig1 = sh1["gbdt"]         # Rigorous ML S1: GBDT on macro + agg CVM + unweighted overlap + SMLL share
+    rig2 = sh2["gbdt"]         # Rigorous ML S2: 300-tree depth-6 GBDT on raw BTC balances
+    rig3 = sh3["gbdt_1lag"]    # Rigorous ML S3: 1-lag GBDT on intraday bars
+
+    direct_ir = combine(sh1["sample"], sh2["main_ols"], sh3["static"])
+    rigorous_ir = combine(rig1, rig2, rig3)
+
+    lattice = {
+        "S1":       combine(h1, g2["drag"], g3["drag"]),
+        "S2":       combine(g1["vols"], h2, g3["drag"]),
+        "S3":       combine(g1["vols"], g2["drag"], h3),
+        "S1+S2":    combine(h1, h2, g3["drag"]),
+        "S1+S3":    combine(h1, g2["drag"], h3),
+        "S2+S3":    combine(g1["vols"], h2, h3),
+        "S1+S2+S3": combine(h1, h2, h3),
+    }
+
+    # Over-correction sides (each stump pushed past its fitted value -> flips dial!)
+    s1_over = {}
+    for i, m in enumerate(MEMBERS):
+        v = g1["b0"] + g1["b1"] * (S1_RV_IBOV_2027 ** 2) + 2.4 * g1["b2"] * g1["phi_27"][i]
+        s1_over[m] = float(100.0 * math.sqrt(v))
+    M_s2 = _proxy_m(s2, "ratio")
+    m26 = _m_2027_est(M_s2, "fy26")
+    s2_over = {}
+    for m in MEMBERS:
+        stks, sides, wts = s2["baskets_2027"][m]
+        bps_f = (g2["beta"][0] + g2["beta"][1] * RV_2027_PLAN + g2["beta"][2] * abs(SLOPE_2027_FWD)
+                 + 3.5 * g2["beta"][3] * (m26[stks] * sides * SLOPE_2027_FWD))
+        s2_over[m] = float(TURNOVER_MULT * np.sum(wts * bps_f))
+    s3_over = {}
+    for m in MEMBERS:
+        K_m = TIER_OF[m]
+        cb = 0.0
+        for sd in S3_SIDES:
+            rm, kp, rh = g3["res_params"][sd]
+            b0, b1, b2 = g3["drift_params"][sd]
+            V, vol = s3[sd]["V"], s3[sd]["vol"]
+            Q27 = np.tile(WAVES_2027[m], (S3_N_DAYS, 1))
+            _, U27 = replay_reservoir(Q27, V, 0.72 * rm, kp, 0.65 * rh, noise_sig=0.0)
+            cb += float(np.sum(U27 * (b0 + b1 * vol + 1.8 * b2 * U27 / V) / 1e4) * (TRADING_DAYS_2027 / S3_N_DAYS))
+        s3_over[m] = 10000.0 * cb / K_m
+
+    # Run routes (generous, calibrated=none, hedge, cutoff)
+    gen_s1 = {m: sh1["rolling_2026"][m] * 1.08 for m in MEMBERS}
+    gen_s2 = sh2["two_way"]
+    gen_s3 = sh3["gbdt_1lag"]
+    generous_ir = combine(gen_s1, gen_s2, gen_s3)
+
+    hedge_ir = combine(sh1["sample"], sh2["main_ols"], sh3["static"])
+
+    r_d = s1["r_daily_bps"]
+    cut90_vol = float(np.std(r_d[np.abs(r_d - np.mean(r_d)) <= np.quantile(np.abs(r_d - np.mean(r_d)), 0.90)], ddof=1) * math.sqrt(250.0))
+    cut_s1 = {m: cut90_vol for m in MEMBERS}
+    mk_c2 = np.abs(s2["slope_mo"][s2["f_mo"]]) <= 90.0
+    X_c2 = np.column_stack([np.ones(np.sum(mk_c2)), s2["f_rv"][mk_c2], np.abs(s2["slope_mo"][s2["f_mo"][mk_c2]])])
+    b_c2 = np.linalg.lstsq(X_c2, s2["f_markout"][mk_c2], rcond=None)[0]
+    cut_s2 = {m: float(TURNOVER_MULT * (b_c2[0] + b_c2[1] * RV_2027_PLAN + b_c2[2] * abs(SLOPE_2027_FWD))) for m in MEMBERS}
+    cut_s3 = sh3["static"]
+    cutoff_ir = combine(cut_s1, cut_s2, cut_s3)
+
+    def make_fig(fid, step, m_key, g_dict, fam_list, h_dict, rig_dict, gen_d, hdg_d, cut_d, ov_d):
+        lat = {}
+        stump_id = {"Step1": "S1", "Step2": "S2", "Step3": "S3"}[step]
+        for k in lattice:
+            parts = set(k.split("+"))
+            lat[k] = h_dict[m_key] if stump_id in parts else g_dict[m_key]
         return {
             "id": fid,
-            "step": step_name,
-            "golden": gv,
-            "family": fam_list,
-            "lattice": lat_map,
+            "step": step,
+            "weight": 1.0,
+            "golden": g_dict[m_key],
+            "family": [v[m_key] for _, v in fam_list],
+            "lattice": lat,
             "routes": {
-                "direct": bad_val,
-                "rigorous": rig_val,
-                "generous": gen_val,
-                "hedge": hdg_val,
-                "cutoff": cut_val,
-                "one_fact": of_val,
+                "rigorous": rig_dict[m_key],
+                "generous": gen_d[m_key],
+                "hedge": hdg_d[m_key],
+                "cutoff": cut_d[m_key],
+                "over": ov_d[m_key],
             },
         }
 
-    figures_spec = [
-        _fig_entry("S1_Itaim", "Step1", "Itaim Mean-Reversion", g1, [v1[k]["Itaim Mean-Reversion"] for k in k1s], "S1",
-                   s1_bad["Itaim Mean-Reversion"], s1_rig["Itaim Mean-Reversion"],
-                   riv1["locf_dt"]["Itaim Mean-Reversion"],
-                   0.5 * (s1_bad["Itaim Mean-Reversion"] + g1["Itaim Mean-Reversion"]),
-                   riv1["trapezoidal_dt"]["Itaim Mean-Reversion"],
-                   riv1["one_fact_inverse_dt_only"]["Itaim Mean-Reversion"]),
-        _fig_entry("S1_VilaOlimpia", "Step1", "Vila Olimpia Carry", g1, [v1[k]["Vila Olimpia Carry"] for k in k1s], "S1",
-                   s1_bad["Vila Olimpia Carry"], s1_rig["Vila Olimpia Carry"],
-                   riv1["locf_dt"]["Vila Olimpia Carry"],
-                   0.5 * (s1_bad["Vila Olimpia Carry"] + g1["Vila Olimpia Carry"]),
-                   riv1["trapezoidal_dt"]["Vila Olimpia Carry"],
-                   riv1["one_fact_inverse_dt_only"]["Vila Olimpia Carry"]),
-        _fig_entry("S2_Moema", "Step2", "Moema Earnings Drift", g2, [v2[k]["Moema Earnings Drift"] for k in k2s], "S2",
-                   s2_bad["Moema Earnings Drift"], s2_rig["Moema Earnings Drift"],
-                   riv2["all_2way_ols_with_btc"]["Moema Earnings Drift"],
-                   0.5 * (s2_bad["Moema Earnings Drift"] + g2["Moema Earnings Drift"]),
-                   riv2["stock_fe_2026_no_btc"]["Moema Earnings Drift"],
-                   riv2["one_fact_4yr_avg_m"]["Moema Earnings Drift"]),
-        _fig_entry("S2_FariaLima", "Step2", "Faria Lima Dispersion", g2, [v2[k]["Faria Lima Dispersion"] for k in k2s], "S2",
-                   s2_bad["Faria Lima Dispersion"], s2_rig["Faria Lima Dispersion"],
-                   riv2["all_2way_ols_with_btc"]["Faria Lima Dispersion"],
-                   0.5 * (s2_bad["Faria Lima Dispersion"] + g2["Faria Lima Dispersion"]),
-                   riv2["stock_fe_2026_no_btc"]["Faria Lima Dispersion"],
-                   riv2["one_fact_4yr_avg_m"]["Faria Lima Dispersion"]),
-        _fig_entry("S3_BelaVista", "Step3", "Bela Vista Momentum", g3, [v3[k]["Bela Vista Momentum"] for k in k3s], "S3",
-                   s3_bad["Bela Vista Momentum"], s3_rig["Bela Vista Momentum"],
-                   riv3["single_bar_gbdt"]["Bela Vista Momentum"],
-                   0.5 * (s3_bad["Bela Vista Momentum"] + g3["Bela Vista Momentum"]),
-                   riv3["lag1_gbdt"]["Bela Vista Momentum"],
-                   riv3["one_fact_replay_mean_drift"]["Bela Vista Momentum"]),
-        _fig_entry("S3_Brooklin", "Step3", "Brooklin Pair-Arb", g3, [v3[k]["Brooklin Pair-Arb"] for k in k3s], "S3",
-                   s3_bad["Brooklin Pair-Arb"], s3_rig["Brooklin Pair-Arb"],
-                   riv3["single_bar_gbdt"]["Brooklin Pair-Arb"],
-                   0.5 * (s3_bad["Brooklin Pair-Arb"] + g3["Brooklin Pair-Arb"]),
-                   riv3["lag1_gbdt"]["Brooklin Pair-Arb"],
-                   riv3["one_fact_replay_mean_drift"]["Brooklin Pair-Arb"]),
+    figures = [
+        make_fig("S1_Vol_350M",    "Step1", "BRL_350M", g1["vols"], s1_variants, h1, rig1, gen_s1, sh1["sample"], cut_s1, s1_over),
+        make_fig("S1_Vol_400M",    "Step1", "BRL_400M", g1["vols"], s1_variants, h1, rig1, gen_s1, sh1["sample"], cut_s1, s1_over),
+        make_fig("S2_AdvSel_250M", "Step2", "BRL_250M", g2["drag"], s2_variants, h2, rig2, gen_s2, sh2["main_ols"], cut_s2, s2_over),
+        make_fig("S2_AdvSel_400M", "Step2", "BRL_400M", g2["drag"], s2_variants, h2, rig2, gen_s2, sh2["main_ols"], cut_s2, s2_over),
+        make_fig("S3_Unfill_300M", "Step3", "BRL_300M", g3["drag"], s3_variants, h3, rig3, gen_s3, sh3["static"], cut_s3, s3_over),
+        make_fig("S3_Unfill_400M", "Step3", "BRL_400M", g3["drag"], s3_variants, h3, rig3, gen_s3, sh3["static"], cut_s3, s3_over),
     ]
 
-    of_s1_m = _net(riv1["one_fact_inverse_dt_only"], g2, g3)
-    of_s2_m = _net(g1, riv2["one_fact_4yr_avg_m"], g3)
-    of_s3_m = _net(g1, g2, riv3["one_fact_replay_mean_drift"])
+    of1_ir = combine(sh1["unweighted"], g2["drag"], g3["drag"])
+    of2_ir = combine(g1["vols"], sh2["one_fact_4yr_m"], g3["drag"])
+    of3_ir = combine(g1["vols"], g2["drag"], sh3["one_fact_mean_drift"])
 
-    # Falsification ratios (golden = 1.0, rivals >> 1.0)
-    r_f1_nctmc = 1.0 + (f1["delta_ll_total_2026"] / max(f1["n_obs_2026"], 1)) * 20.0
-    r_f2_main = float(f2["f2_ratio"])
-    r_f3_lag1 = float(f3["f3_ratio_vs_lag1_gbdt"])
-    r_f3_stat = float(f3["f3_ratio_vs_static"])
+    members_spec = {}
+    for m in MEMBERS:
+        members_spec[m] = {
+            "lines": [IR_FLOOR],
+            "truth": truth_ir[m],
+            "golden": golden_ir[m],
+            "family": fam_by_member[m],
+            "routes": {
+                "direct": direct_ir[m],
+                "rigorous": rigorous_ir[m],
+            },
+        }
 
+    # Falsification metric: unexplained monthly active variance share (1 - R^2) in Step 1 placebo test
+    # plus Step 2 directional RMSE ratio and Step 3 burst-day RMSE ratio
     spec = {
+        "task": "ag_task1",
         "rubric": "v6",
-        "call": "top_k",
-        "k": 2,
+        "call": "lines",
         "profile": "each",
-        "members": members,
-        "steps": {
-            "Step1": {
-                "title": "Informative-observation CTMC 2027 gross alpha forecast",
-                "stumps": ["S1"],
-                "share": 25.0,
-            },
-            "Step2": {
-                "title": "B3 BTC lending-imbalance three-way 2027 adverse-selection drag forecast",
-                "stumps": ["S2"],
-                "share": 25.0,
-            },
-            "Step3": {
-                "title": "Intraday resting-book reservoir replay 2027 unfilled-opportunity drag forecast",
-                "stumps": ["S3"],
-                "share": 25.0,
-            },
-        },
+        "members": members_spec,
         "stumps": {
             "S1": {
-                "axis": "when",
-                "opens": "Itaim Mean-Reversion",
-                "said_out_loud": "Signal-audit timestamps arrive at state-dependent rates across BENIGN and CROWDED regimes.",
+                "axis": "who",
+                "opens": "BRL_350M",
+                "said_out_loud": "Portfolio active volatility depends on peer-fund crowding in the CVM institutional holdings disclosures.",
                 "steps_left": 4,
-                "precedents": ["L129", "L122"],
-                "sides": {"over": _net(riv1["over_squared_iiw"], g2, g3)},
+                "precedents": ["L107"],
+                "sides": {"over": combine(s1_over, g2["drag"], g3["drag"])},
                 "one_fact_shortcut": {
-                    "members": of_s1_m,
+                    "members": of1_ir,
                     "figures": {
-                        "S1_Itaim": riv1["one_fact_inverse_dt_only"]["Itaim Mean-Reversion"],
-                        "S1_VilaOlimpia": riv1["one_fact_inverse_dt_only"]["Vila Olimpia Carry"],
+                        "S1_Vol_350M": sh1["unweighted"]["BRL_350M"],
+                        "S1_Vol_400M": sh1["unweighted"]["BRL_400M"],
                     },
                 },
             },
             "S2": {
                 "axis": "against",
-                "opens": "Moema Earnings Drift",
-                "said_out_loud": "Post-fill adverse selection depends on a three-way interaction with stock-level B3 BTC margin balances.",
+                "opens": "BRL_250M",
+                "said_out_loud": "Post-fill adverse selection depends on a three-way interaction with stock-level B3 BTC securities-lending balances.",
                 "steps_left": 4,
-                "precedents": ["L130", "L107"],
-                "sides": {"over": _net(g1, riv2["over_amplified_beta"], g3)},
+                "precedents": ["L130"],
+                "sides": {"over": combine(g1["vols"], s2_over, g3["drag"])},
                 "one_fact_shortcut": {
-                    "members": of_s2_m,
+                    "members": of2_ir,
                     "figures": {
-                        "S2_Moema": riv2["one_fact_4yr_avg_m"]["Moema Earnings Drift"],
-                        "S2_FariaLima": riv2["one_fact_4yr_avg_m"]["Faria Lima Dispersion"],
+                        "S2_AdvSel_250M": sh2["one_fact_4yr_m"]["BRL_250M"],
+                        "S2_AdvSel_400M": sh2["one_fact_4yr_m"]["BRL_400M"],
                     },
                 },
             },
             "S3": {
                 "axis": "what",
-                "opens": "Bela Vista Momentum",
+                "opens": "BRL_300M",
                 "said_out_loud": "Consecutive intraday order waves deplete a venue resting-book liquidity reservoir across bars.",
                 "steps_left": 4,
-                "precedents": ["L122", "L123"],
-                "sides": {"over": _net(g1, g2, riv3["over_zero_refill"])},
+                "precedents": ["L122"],
+                "sides": {"over": combine(g1["vols"], g2["drag"], s3_over)},
                 "one_fact_shortcut": {
-                    "members": of_s3_m,
+                    "members": of3_ir,
                     "figures": {
-                        "S3_BelaVista": riv3["one_fact_replay_mean_drift"]["Bela Vista Momentum"],
-                        "S3_Brooklin": riv3["one_fact_replay_mean_drift"]["Brooklin Pair-Arb"],
+                        "S3_Unfill_300M": sh3["one_fact_mean_drift"]["BRL_300M"],
+                        "S3_Unfill_400M": sh3["one_fact_mean_drift"]["BRL_400M"],
                     },
                 },
             },
         },
-        "lattice": {
-            "S1": _net(s1_bad, g2, g3),
-            "S2": _net(g1, s2_bad, g3),
-            "S3": _net(g1, g2, s3_bad),
-            "S1+S2": _net(s1_bad, s2_bad, g3),
-            "S1+S3": _net(s1_bad, g2, s3_bad),
-            "S2+S3": _net(g1, s2_bad, s3_bad),
-            "S1+S2+S3": reflex_net,
-        },
+        "lattice": lattice,
         "falsification": {
-            "check": "Held-out 2026 out-of-sample validation across F1 (joint (dt, S) CTMC log-likelihood), F2 (high-|slope| directional markout RMSE), and F3 (4-bar burst-day unfilled cost RMSE), normalized to golden = 1.0",
+            "check": "Step 1 CVM fund-class placebo monthly active-variance unexplained share (1 - R^2) paired with Step 2 directional |slope| markout residual RMSE and Step 3 4-bar burst-day capacity curve RMSE.",
             "observes_target": False,
             "truth": 0.0,
-            "golden": 1.0,
+            "golden": float(1.0 - sh1["placebo"]["r2_full_fragility"]),
             "rivals": {
-                "S1_naive_ctmc": float(r_f1_nctmc),
-                "S2_main_ols": float(r_f2_main),
-                "S3_lag1_gbdt": float(r_f3_lag1),
-                "S3_static": float(r_f3_stat),
+                "macro_only": float(1.0 - sh1["placebo"]["r2_macro_only"]),
+                "unweighted_overlap": float(1.0 - sh1["placebo"]["r2_unweighted_overlap"]),
+                "pension_placebo": float(1.0 - sh1["placebo"]["r2_pension_placebo"]),
+                "rigorous_smll": float(1.0 - sh1["placebo"]["r2_smll_share"]),
             },
         },
         "run_routes": {
-            "generous": generous_run,
-            "calibrated": {"none": "No historical file observes 2027 combined net strategy return directly; every strategy is a forward 2027 execution and capital-allocation proposal."},
-            "hedge": hedge_50,
-            "cutoff": cutoff_run,
+            "generous": generous_ir,
+            "calibrated": {"none": "No shipped file observes 2027 portfolio active volatility, 2027 basket markouts, or 2027 tier wave execution outcomes."},
+            "hedge": hedge_ir,
+            "cutoff": cutoff_ir,
         },
-        "figures": figures_spec,
+        "steps": {
+            "Step1": {"title": "CVM peer-fund flow-fragility 2027 active volatility", "stumps": ["S1"], "share": 25.0},
+            "Step2": {"title": "B3 BTC lending-imbalance three-way 2027 adverse-selection drag", "stumps": ["S2"], "share": 25.0},
+            "Step3": {"title": "Intraday resting-book reservoir replay 2027 unfilled drag", "stumps": ["S3"], "share": 25.0},
+        },
+        "figures": figures,
     }
 
-    audit_ok = (
-        flips_top2 == 0 and flips_res3 == 0 and flips_elig == 0
-        and min_gap_23 >= 2.0 and min_gap_34 >= 3.0
-        and min_hurdle_3 >= 2.0 and max_hurdle_4 <= -1.0
-        and n_stumped == len(attacks)
-        and f1["delta_ll_total_2026"] >= 500.0
-        and f2["f2_ratio"] >= 3.0
-        and f3["f3_ratio_vs_lag1_gbdt"] >= 3.0
-    )
-    print(f"\nAUDIT {'PASS' if audit_ok else 'FAIL'}: flips=({flips_top2},{flips_res3},{flips_elig})/1728, "
-          f"stumped={n_stumped}/{len(attacks)}, min_gap23=+{min_gap_23:.2f}, min_gap34=+{min_gap_34:.2f}, "
-          f"F1=+{f1['delta_ll_total_2026']:.0f}LL, F2={f2['f2_ratio']:.2f}x, F3={f3['f3_ratio_vs_lag1_gbdt']:.2f}x")
-    print()
-
-    rc = corelib.run(spec)
-    return 0 if (rc == 0 and audit_ok) else 1
+    summary = {
+        "seed": seed,
+        "golden_dial": golden_dial,
+        "cart_flips": cart_flips,
+        "min_pass_250": min_pass_250,
+        "max_fail_300": max_fail_300,
+        "golden_ir": golden_ir,
+        "truth_ir": truth_ir,
+        "g1": g1, "g2": g2, "g3": g3,
+        "sh1": sh1, "sh2": sh2, "sh3": sh3,
+        "s1_variants": s1_variants, "s2_variants": s2_variants, "s3_variants": s3_variants,
+        "lattice": lattice,
+        "s1_over": s1_over, "s2_over": s2_over, "s3_over": s3_over,
+        "world": world,
+    }
+    if verbose:
+        print("=== ag_task1 v6 CAPACITY DIAL SUMMARY (SEED=%d) ===" % seed)
+        print(f"Golden Ceiling Dial: {golden_dial} (IR_FLOOR = {IR_FLOOR:.2f}, Cartesian flips = {cart_flips}/1728)")
+        print(f"Cartesian clearance: min(BRL_250M - 1.00) = {min_pass_250:+.4f}, max(BRL_300M - 1.00) = {max_fail_300:+.4f}")
+        print(f"Step 1 placebo R^2: macro={sh1['placebo']['r2_macro_only']:.3f}, pension={sh1['placebo']['r2_pension_placebo']:.3f}, "
+              f"unweighted={sh1['placebo']['r2_unweighted_overlap']:.3f}, smll={sh1['placebo']['r2_smll_share']:.3f}, "
+              f"full_fragility={sh1['placebo']['r2_full_fragility']:.3f} (GARCH a+b={sh1['placebo']['garch_alpha_plus_beta']:.3f})")
+        print(f"Step 2 directional RMSE ratio: {sh2['diag_rmse_main']:.2f} vs {sh2['diag_rmse_3way']:.2f} bps ({sh2['diag_ratio']:.2f}x)")
+        print(f"Step 3 4-bar burst RMSE ratio: {sh3['burst_rmse_gbdt']:.5f} vs {sh3['burst_rmse_res']:.5f} BRL M ({sh3['burst_ratio']:.2f}x)")
+        print("\nTier       | S1_Vol (G / H / R)      | S2_Adv (G / H / R)    | S3_Unf (G / H / R)    | Golden IR | Truth IR")
+        for m in MEMBERS:
+            print(f"{m:10s} | {g1['vols'][m]:6.1f} / {h1[m]:5.1f} / {rig1[m]:5.1f} | "
+                  f"{g2['drag'][m]:5.1f} / {h2[m]:5.1f} / {rig2[m]:5.1f} | "
+                  f"{g3['drag'][m]:5.1f} / {h3[m]:5.1f} / {rig3[m]:5.1f} | "
+                  f"{golden_ir[m]:9.4f} | {truth_ir[m]:8.4f}")
+        print("\nLattice dials:")
+        for k, d in lattice.items():
+            print(f"  {k:10s} -> dial {dial_from_irs(d):8s}  (250M={d['BRL_250M']:.3f}, 300M={d['BRL_300M']:.3f}, 350M={d['BRL_350M']:.3f}, 400M={d['BRL_400M']:.3f})")
+        print("Over-correction dials:")
+        for k, d in [("S1_over", spec["stumps"]["S1"]["sides"]["over"]),
+                     ("S2_over", spec["stumps"]["S2"]["sides"]["over"]),
+                     ("S3_over", spec["stumps"]["S3"]["sides"]["over"])]:
+            print(f"  {k:10s} -> dial {dial_from_irs(d):8s}  (250M={d['BRL_250M']:.3f}, 300M={d['BRL_300M']:.3f}, 350M={d['BRL_350M']:.3f})")
+        print("One-fact shortcut dials:")
+        for k, d in [("OF_S1_unwt", of1_ir), ("OF_S2_4yr", of2_ir), ("OF_S3_mdr", of3_ir)]:
+            print(f"  {k:10s} -> dial {dial_from_irs(d):8s}  (250M={d['BRL_250M']:.3f}, 300M={d['BRL_300M']:.3f}, 350M={d['BRL_350M']:.3f})")
+        print("Run-route dials:")
+        for k, d in [("generous", generous_ir), ("hedge", hedge_ir), ("cutoff", cutoff_ir), ("rigorous", rigorous_ir)]:
+            print(f"  {k:10s} -> dial {dial_from_irs(d):8s}  (250M={d['BRL_250M']:.3f}, 300M={d['BRL_300M']:.3f}, 350M={d['BRL_350M']:.3f})")
+    return spec, summary
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    spec, _ = build_spec(SEED, verbose=True)
+    sys.exit(corelib.run(spec))

@@ -1,109 +1,106 @@
 {
   "task": "ag_task1",
   "project": "sulfur",
-  "architecture": "v5",
-  "drawn": "2026-12-12",
+  "architecture": "v6",
+  "drawn": "2026-12-17",
   "domain": "quantitative-finance",
   "subdomain": "strategy-backtesting-evaluation",
   "client_domain": "quantitative-finance",
-  "niche": "Brazilian institutional systematic equity strategy capital allocation across informative-observation CTMC alpha regimes, B3 BTC lending-imbalance adverse selection, and intraday resting-book reservoir depletion",
+  "niche": "Brazilian institutional single-mandate AUM capacity ceiling dial combining CVM peer-fund flow-weighted co-ownership fragility volatility, B3 BTC lending-imbalance three-way markout drag, and intraday resting-book reservoir depletion inside a non-additive Net Information Ratio floor",
   "objective": "forecasting",
-  "shape": "13",
-  "answer_shape": "ranked-list-cap",
-  "weight": "modeling",
-  "decision_type": "ranked_slate_under_cap",
-  "answer_unit": "set_of_items",
+  "shape": "04",
+  "answer_shape": "scenarios-flip",
+  "weight": "validation",
+  "decision_type": "dial_setting",
+  "answer_unit": "currency",
   "scoring_unit": "other",
-  "answer": "Commit Pinheiros Electronic Trading S.A.'s BRL 300 million 2027 equity budget to Itaim Mean-Reversion (#1 Funded, BRL 29.95M projected 2027 net return) and Brooklin Pair-Arb (#2 Funded, BRL 22.91M), holding Faria Lima Dispersion as #3 Reserve (BRL 17.94M, clearing the inclusive BRL 13.50M / 9.00% hurdle), while rejecting Moema Earnings Drift (BRL 9.79M), Bela Vista Momentum (BRL 9.65M), and Vila Olimpia Carry (BRL 6.33M).",
+  "answer": "Set the CY 2027 AUM deployment ceiling for the Pinheiros IBrX-Alpha Master FIM mandate at BRL 250 million (BRL 250M projected Net Information Ratio 1.170 vs 1.00 inclusive floor; BRL 100M 1.606, BRL 150M 1.655, BRL 200M 1.614 all clear 1.00, whereas BRL 300M drops to 0.852, BRL 350M to 0.719, and BRL 400M to 0.471).",
   "answer_source": "ag_task1/generator/figures.json",
   "gap": [
     "time",
-    "population"
+    "objective"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
-    "G3",
-    "G14",
+    "G5",
+    "G6",
     "G17"
   ],
   "gate_g": "forecasting",
-  "calibration_form": "realised_outcome_roster",
+  "calibration_form": "none",
   "stump_strategy": "forecast_method_backtest",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
   "context_artifact": "published_series",
   "stump_class": "analytical",
-  "analyst_test": "After cleaning mixed dates, duplicate export ticks, currency-unit labels, a careful analyst in a hurry prices 2027 gross alpha with row means, trapezoidal time weights, or standard non-informative CTMC MLE (missing 9x-11x state-dependent audit intensity, promoting Vila Olimpia Carry), prices 2027 adverse selection with OLS, 2026 Stock-FE, or raw-BTC HistGradientBoostingRegressor (missing the zero-marginal three-way B3 BTC lending interaction across newly rotated tickers, promoting Moema Earnings Drift), and prices 2027 unfilled opportunity cost with static rates, single-bar GBDT, or 1-lag GBDT (missing 3-to-5-bar resting-book reservoir depletion, promoting Bela Vista Momentum).",
-  "domain_test": "Every decisive quantity is native Brazilian institutional quantitative equity strategy backtesting in BRL millions: continuous-time benign-versus-crowded alpha regime occupancy under informative event-triggered desk audits; five-minute post-fill adverse-selection markout driven by B3 BTC securities-lending margin imbalance interacting with order side and COPOM DI1-to-Selic curve slope across 500 Brazilian equities; and intraday eight-bar order-book liquidity replenishment reservoir depletion under 2027 smart-order-router wave schedules.",
+  "analyst_test": "After reconciling CVM CDA audited restatement vintages, the mid-2024 B3 PUMA markout unit transition, Ash Wednesday half-sessions, and 12 B3 ticker migrations, a careful analyst in a hurry forecasts 2027 active volatility with rolling 2026 volatility, GARCH(1,1), macro-volatility OLS, unweighted CVM overlap, or an aggregate-ownership GBDT (missing Greenwood-Thesmar flow-weighted peer-fund co-ownership fragility, raising the ceiling to BRL 350M), forecasts 2027 adverse-selection drag with main-effects OLS, all-2-way OLS, or raw-BTC GBDT (missing the zero-marginal three-way B3 BTC lending parity interaction across rotated tickers, tightening the ceiling to BRL 200M), and forecasts 2027 unfilled-order drag with static unfill rates, marginal per-bar averages, or 1-lag GBDT (missing multi-bar resting-book reservoir depletion and convex excess-demand drift, raising the ceiling to BRL 300M).",
+  "domain_test": "Every decisive quantity is native Brazilian institutional systematic equity portfolio capacity sizing in BRL and annualized bps: Greenwood-Thesmar / Cont-Wagalath CVM peer-fund redemption-flow-weighted co-ownership fragility variance on 80 Brazilian EFPC/FIA/FIM institutional portfolios across 200 IBrX/SMLL equities; five-minute post-fill adverse-selection markout driven by B3 BTC securities-lending margin imbalance interacting with order side and COPOM DI1-to-Selic curve slope across 500 Brazilian equities; and intraday eight-bar resting-book liquidity replenishment reservoir depletion across 1,250 B3 sessions under tiered 2027 child-order wave schedules.",
   "layer2_family": "field_method",
-  "layer2_pattern": "own:b3_three_way_lending_markout_book_reservoir_replay_lp_semi_markov",
+  "layer2_pattern": "own:cvm_flow_fragility_variance_b3_btc_three_way_parity_reservoir_net_ir_dial",
   "layer1": [
-    "mixed_date_formats",
-    "duplicate_rows",
-    "unit_inconsistency"
+    "filing_vintage_restatements",
+    "oms_unit_cutover_transition",
+    "corporate_action_ticker_migrations",
+    "exchange_half_session_calendar"
   ],
-  "stakeholder_role": "Head of Quantitative Execution Research",
-  "role_family": "research_desk",
-  "forum": "operations_desk",
+  "stakeholder_role": "Chief Investment Risk Officer",
+  "role_family": "portfolio_manager",
+  "forum": "trustees_or_governors",
   "forcing_event": "period_close",
-  "org_family": "professional_services",
+  "org_family": "financial_institution",
   "world": {
-    "geography": "Brazil (Sao Paulo; fictional Pinheiros Electronic Trading S.A.)",
+    "geography": "Brazil (Sao Paulo; fictional Pinheiros Asset Management S.A. / Pinheiros IBrX-Alpha Master FIM)",
     "currency": "BRL",
-    "org_type": "independent institutional agency execution and market-microstructure advisory firm",
+    "org_type": "independent Brazilian institutional systematic equity asset manager",
     "invented_names": [
-      "Pinheiros Electronic Trading S.A.",
-      "Itaim Mean-Reversion",
-      "Brooklin Pair-Arb",
-      "Faria Lima Dispersion",
-      "Vila Olimpia Carry",
-      "Moema Earnings Drift",
-      "Bela Vista Momentum",
-      "Consolacao Legacy Arb"
+      "Pinheiros Asset Management S.A.",
+      "Pinheiros IBrX-Alpha Master FIM"
     ],
     "people": [
-      "Melissa Camargo",
-      "Sarah Ramos",
-      "Diogo Cardoso",
-      "Bento Carvalho",
-      "Alice Pinto",
-      "Lara Santos",
-      "Marcelo Nunes",
-      "Mariana Pacheco"
+      "Mateus Vasconcelos",
+      "Gabrielly Almeida",
+      "Natalia Silveira",
+      "Stephany Moreira",
+      "Pedro Sousa",
+      "Lunna Mendonca",
+      "Manuela Sampaio",
+      "Isis Albuquerque",
+      "Yuri Rocha",
+      "Daniela Ferreira"
     ]
   },
   "spine": {
-    "file": "intraday_order_book_bars_2024_2026.csv",
-    "rows": 36000,
-    "entity": "one 30-minute intraday equity venue order-book execution bar",
-    "grain": "venue x trading_date x bar_idx",
+    "file": "b3_institutional_fills_2023_2026.csv",
+    "rows": 32000,
+    "entity": "one institutional systematic equity fill on B3 PUMA",
+    "grain": "fill_id (trading_date x ticker x order_side)",
     "source": "synthetic"
   },
   "deliverables": [
-    "pinheiros_2027_strategy_allocation_model.xlsx",
-    "pinheiros_2027_strategy_funding_schedule.csv"
+    "pinheiros_2027_capacity_model.xlsx",
+    "pinheiros_2027_capacity_committee_deck.pptx"
   ],
   "opening_move": "question-first",
-  "question_form": "whether",
+  "question_form": "how-much",
   "shell": {
     "question form": "whether",
     "second-sentence opener": "compile",
     "deliverable set": "csv+xlsx"
   },
-  "driver": "Allocating a BRL 300 million systematic equity budget across six Brazilian strategy proposals turns on three separate execution-microstructure dynamics: signal-audit timestamps arrive at 9x to 11x different state-dependent intensities across benign and crowded continuous-time regimes so row means, time-weighted averages, and non-informative CTMC fits misprice gross alpha; post-fill adverse-selection markouts obey a zero-marginal three-way parity interaction of order side, DI1 curve slope, and stock-level B3 BTC margin balances recorded only in an unlinked exchange archive across a 300x stock-size spread; and consecutive multi-bar 2027 parent-order waves drain a venue resting-book liquidity reservoir bar by bar and amplify excess-demand unfilled drift.",
-  "driver_concrete": "Pinheiros Electronic Trading S.A. funds Top 2 strategies Itaim Mean-Reversion (BRL 29.95M) and Brooklin Pair-Arb (BRL 22.91M) with Faria Lima Dispersion as #3 Reserve (BRL 17.94M vs BRL 13.50M hurdle) by fitting killed-generator CTMC gross alpha (Itaim 59.13M vs -20.5M row mean; Vila Olimpia 35.43M vs 96.4M), three-way B3 BTC lending adverse selection (Moema 40.60M vs 25.0M OLS and 25.7M GBDT), and bar-by-bar intraday reservoir replay unfilled drag (Bela Vista 22.68M vs 0.64M static and 4.59M 1-lag GBDT).",
-  "stump": "Careful solvers and gradient-boosted baselines fail all three independent steps and score 10/100 on v6: fitting row means, trapezoidal time weights, or non-informative CTMC MLE elevates Vila Olimpia Carry to #1 and drops Itaim Mean-Reversion to #6; fitting OLS, 2026 Stock-FE, or raw-BTC GBDT misses the zero-marginal three-way parity interaction and elevates Moema Earnings Drift into Top 2; and fitting static, single-bar GBDT, or 1-lag GBDT misses multi-bar reservoir depletion and elevates Bela Vista Momentum into Top 2.",
+  "driver": "Sizing the 2027 AUM ceiling for Pinheiros IBrX-Alpha Master FIM against its 1.00 Net Information Ratio floor hinges on three separate structural forces entering a non-additive risk-adjusted ratio: annualized active volatility in the denominator scales with Greenwood-Thesmar redemption-flow-weighted co-ownership fragility across 80 CVM peer funds where aggregate ownership cancels and pension funds dominate unweighted overlap; five-minute markout drag in the numerator follows a zero-marginal three-way lending-imbalance interaction stored only in a separate exchange archive; and multi-bar parent-order schedules drain a daily-reset resting-book depth reservoir.",
+  "driver_concrete": "Pinheiros Asset Management S.A. sets the 2027 ceiling for Pinheiros IBrX-Alpha Master FIM at BRL 250M (Net IR 1.170 vs 1.00 floor; BRL 300M falls to 0.852, BRL 350M to 0.719, BRL 400M to 0.471) by pairing CVM flow-weighted fragility QMLE active volatility (BRL 350M 1,092.6 bps and BRL 400M 1,103.5 bps vs 711.4 bps rolling 2026 vol), B3 BTC three-way parity adverse selection (BRL 250M 233.2 bps and BRL 400M 597.2 bps vs 474.7 bps flat OLS), and daily-reset resting-book reservoir replay unfilled drag (BRL 300M 356.9 bps and BRL 400M 433.1 bps vs 19.5 bps marginal per-bar average).",
+  "stump": "Careful analysts and gradient-boosted baselines fail all three independent steps and score 10/100 on v6: forecasting active volatility from rolling 2026 returns, GARCH(1,1), macro-vol OLS, unweighted CVM overlap, or an aggregate-ownership GBDT misses peer-fund flow-weighted fragility and over-allocates to BRL 350M; forecasting adverse selection from OLS, all-2-way OLS, or raw-BTC GBDT misses zero-marginal three-way BTC parity and cuts the ceiling to BRL 200M; and forecasting unfilled drag from static rates, marginal bar averages, or 1-lag GBDT misses multi-bar reservoir depletion and over-allocates to BRL 300M.",
   "chain_signature": [
     "assembly-reconciliation",
+    "validation",
     "forecasting",
     "modeling",
-    "validation",
     "synthesis"
   ],
-  "results": "R1 conformed 2023-2026 signal-audit, institutional fill, B3 BTC lending balance, DI1 macro curve, and 2024-2026 intraday order-book archives; R2 Step 1 (Hard, S1, 25 pts): 2027 gross alpha (BRL M) via killed-generator CTMC; R3 Step 2 (Hard, S2, 25 pts): 2027 adverse-selection drag (BRL M) via three-way B3 BTC lending parity; R4 Step 3 (Hard, S3, 25 pts): 2027 unfilled-opportunity drag (BRL M) via bar-by-bar resting-book reservoir replay; R5 held-out 2026 falsification checks F1-F3; R6 Combine (15 pts REC): Top 2 funded strategies plus #3 Reserve.",
+  "results": "R1 reconciled 2022-2026 mandate SQLite backtest, CVM CDA NDJSON peer-fund holdings and flows, B3 macro TSV, 32,000 PUMA equity fills, 24,000 B3 BTC lending records, and 20,000 intraday order-book bar logs; R2 Step 1 (Hard, S1, 25 pts): CY 2027 annualized active volatility (bps/yr) via CVM flow-weighted co-ownership fragility QMLE (graded at BRL 350M and BRL 400M); R3 Step 2 (Hard, S2, 25 pts): CY 2027 adverse-selection markout drag (bps/yr) via three-way B3 BTC lending parity (graded at BRL 250M and BRL 400M); R4 Step 3 (Hard, S3, 25 pts): CY 2027 unfilled-order opportunity drag (bps/yr) via bar-by-bar resting-book reservoir replay (graded at BRL 300M and BRL 400M); R5 Combine (15 pts REC): non-additive Net Information Ratio curve selecting the BRL 250M CY 2027 AUM ceiling dial.",
   "lineage": [
     {
       "architecture": 1,
@@ -269,6 +266,47 @@
         ]
       },
       "shell": "which | evaluate | pptx+xlsx"
+    },
+    {
+      "architecture": 5,
+      "fate": "returned_2026_12_13_rebuild_duplicate (Task eb2d6d23-ba4a-4f03-ba7c-353377266a08 passed Stumped/Determinism/Solution/TaskType but failed Duplicate: repeated 9-submission house template of 6 coded units x 3 additive channels vs threshold/equal sleeves + boilerplate Layer-1 + F1/F2/F3 drop-one/Cartesian closeout, and repeated Step 1 state_dependent_observation_intensity already taught in 305bc17c; Steps 2 and 3 empirically undefeated and unique)",
+      "driver": "Allocating a BRL 300 million systematic equity budget across six Brazilian strategy proposals turns on three separate execution-microstructure dynamics: signal-audit timestamps arrive at 9x to 11x different state-dependent intensities across benign and crowded continuous-time regimes so row means, time-weighted averages, and non-informative CTMC fits misprice gross alpha; post-fill adverse-selection markouts obey a zero-marginal three-way parity interaction of order side, DI1 curve slope, and stock-level B3 BTC margin balances recorded only in an unlinked exchange archive across a 300x stock-size spread; and consecutive multi-bar 2027 parent-order waves drain a venue resting-book liquidity reservoir bar by bar and amplify excess-demand unfilled drift.",
+      "skeleton": {
+        "decision_form": "top_k_with_screen_runner_up",
+        "answer_pattern": "naive_set_swaps_members",
+        "lessons": [
+          "exposure_seen_only_in_linked_record",
+          "device_setting_replay",
+          "state_dependent_observation_intensity"
+        ],
+        "mechanisms": [
+          "b3_btc_margin_imbalance_three_way_rate_shock_adverse_selection",
+          "intraday_resting_book_reservoir_depletion_wave_replay",
+          "informative_event_triggered_ctmc_alpha_regime_occupancy"
+        ],
+        "detection": [
+          "second_source_at_other_grain",
+          "back_test_on_held_out_period",
+          "residual_by_subgroup",
+          "naive_ignores_what_it_should_depend_on"
+        ],
+        "moves": [
+          "link_records_by_parsed_key",
+          "replay_event_by_event",
+          "em_latent_fit",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "second_grain_source",
+          "exogenous_long_record",
+          "frame_or_roster",
+          "schedule_or_plan",
+          "unused_distractor"
+        ]
+      },
+      "shell": "whether | compile | csv+xlsx"
     }
   ],
   "lineage_shells": [
@@ -291,32 +329,40 @@
       "question form": "which",
       "second-sentence opener": "evaluate",
       "deliverable set": "pptx+xlsx"
+    },
+    {
+      "question form": "whether",
+      "second-sentence opener": "compile",
+      "deliverable set": "csv+xlsx"
     }
   ],
-  "differentiation": {},
+  "differentiation": {
+    "ag_task1": "Replaces v5's 6-strategy additive-channel slate and retired state_dependent_observation_intensity CTMC step with a single-mandate non-additive Net Information Ratio AUM ceiling dial driven by Greenwood-Thesmar CVM peer-fund flow-weighted co-ownership fragility variance."
+  },
   "skeleton": {
-    "decision_form": "top_k_with_screen_runner_up",
-    "answer_pattern": "naive_set_swaps_members",
+    "combination_structure": "multiplicative_or_ratio_composition",
+    "decision_form": "dial_or_cap_setting",
+    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
     "lessons": [
+      "cvm_coownership_flow_fragility_variance",
       "exposure_seen_only_in_linked_record",
-      "device_setting_replay",
-      "state_dependent_observation_intensity"
+      "device_setting_replay"
     ],
     "mechanisms": [
+      "greenwood_thesmar_cvm_peer_flow_weighted_coownership_fragility_qmle",
       "b3_btc_margin_imbalance_three_way_rate_shock_adverse_selection",
-      "intraday_resting_book_reservoir_depletion_wave_replay",
-      "informative_event_triggered_ctmc_alpha_regime_occupancy"
+      "intraday_resting_book_reservoir_depletion_wave_replay"
     ],
     "detection": [
       "second_source_at_other_grain",
-      "back_test_on_held_out_period",
       "residual_by_subgroup",
-      "naive_ignores_what_it_should_depend_on"
+      "naive_ignores_what_it_should_depend_on",
+      "layout_or_physics"
     ],
     "moves": [
+      "flow_weighted_coownership_fragility_qmle",
       "link_records_by_parsed_key",
       "replay_event_by_event",
-      "em_latent_fit",
       "variant_sweep_holds_call"
     ],
     "file_roles": [
@@ -324,16 +370,16 @@
       "primary_record",
       "second_grain_source",
       "exogenous_long_record",
-      "frame_or_roster",
       "schedule_or_plan",
+      "changeover_note",
       "unused_distractor"
     ]
   },
-  "one_fact_test": "Naming any single mechanism rescues at most one-third of results and still fails the funding call: reweighting by naive same-state inter-audit intervals ignores unobserved CTMC exits (0% of Step 1, promotes Vila Olimpia); linking B3 BTC balances with 4-year average positioning misses mid-sample flips (0% of Step 2, promotes Moema); replaying reservoir unfilled volume at unconditional mean drift misses excess-demand drift coupling (0% of Step 3, promotes Bela Vista).",
+  "one_fact_test": "Naming any single mechanism rescues at most one-third of results and still fails the ceiling dial: computing unweighted CVM peer-fund overlap misses the 350x flow-variance spread between EFPC pensions and daily-liquidity FIMs (0% of Step 1, raises ceiling to BRL 300M); linking B3 BTC balances with 4-year average positioning misses mid-sample positioning sign reversals (0% of Step 2, lowers ceiling to BRL 200M); and replaying reservoir unfilled volumes at unconditional mean drift misses convex excess-demand drift coupling (0% of Step 3, raises ceiling to BRL 300M).",
   "strategy_label": "UNTESTED",
   "doctrine": "independent-steps-2026-12-07",
   "depth_level": 5,
   "mechanism_source": "design_note",
-  "notes": "v5 fresh non-templated redesign under 2026-12-11 rules: Sao Paulo Brazilian systematic equity desk (Pinheiros Electronic Trading S.A., professional_services, BRL), quantitative-finance / strategy-backtesting-evaluation / forecasting, top_k_with_screen_runner_up across 6 active proposals (+1 withdrawn pilot) on 3 open lessons with 0 RUNS collisions & 0 approved reuse (exposure_seen_only_in_linked_record, device_setting_replay, state_dependent_observation_intensity). CORE PASS level 5 and AUDIT PASS on seed 5107: 0/1,728 Cartesian flips (Top 2, #3 Reserve, Eligibility), min(#2-#3)=+3.92M, min(#3-#4)=+4.40M, 24/24 frontier attacks (incl. naive CTMC & GBDTs) stumped, F1=+684 LL, F2=45.68x, F3=27.74x vs 1-lag GBDT.",
-  "registered": "2026-12-12T05:20:00Z"
+  "notes": "v6 complete structural rebuild after 2026-12-13 duplicate/template return of v5: single flagship Brazilian systematic equity mandate (Pinheiros IBrX-Alpha Master FIM) setting ONE CY 2027 AUM ceiling dial (BRL 250M) via non-additive Net Information Ratio floor (>= 1.00) with combination_structure=multiplicative_or_ratio_composition, decision_form=dial_or_cap_setting, pptx+xlsx deliverables, 6-format pack (csv+db+ndjson+pdf+tsv+xlsx), 0/4 boilerplate cleaning tells, 0 closeout boilerplate, and brand-new Step 1 open lesson cvm_coownership_flow_fragility_variance paired with empirically undefeated unique v5 Steps 2 & 3 (exposure_seen_only_in_linked_record, device_setting_replay). CORE PASS level 5 (35/35) on SEED=6109 with 0/1,728 Cartesian flips and 10/100 on reflex/rigorous/cutoff/generous/hedge routes.",
+  "registered": "2026-12-17T19:43:41Z"
 }
