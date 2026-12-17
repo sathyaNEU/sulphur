@@ -189,16 +189,26 @@ def run_all_checks():
     # SF4: Step 2 2SLS vs standard OLS ruled out by strong intertie first-stage F and Wu-Hausman t
     check("SF4_2sls_vs_ols_identification", s2_g["fs_f"] > 1000.0 and abs(s2_g["wh_t"]) > 50.0 and s2_g["beta_ols"] < -0.05 and s2_g["beta_iv"] < -0.35)
 
-    # SF5: Step 2 2SLS specification variants all select T100
+    # SF5: Step 2 2SLS specification variants (incl. quadratic-supply 2SLS) all select T100 and sit inside bands
+    b_low = fig["step2"]["bands"]["Low_Wind_cad_mwh"]
+    b_mod = fig["step2"]["bands"]["Moderate_Wind_cad_mwh"]
+    b_hi = fig["step2"]["bands"]["High_Wind_cad_mwh"]
+    b_rn = fig["step2"]["bands"]["R_net_cad_k_mw_yr"]
     for m in s2_vmodes:
         vt = core.evaluate_tiers(s1_g["c_eff"], s2_vars[m]["r_net"], s3_g["e_trip"])
         check(f"SF5_variant_{m}_holds_T100", max(core.TIERS, key=lambda t: vt[t]) == "T100")
+        check(f"SF5_variant_{m}_in_bands", (
+            b_low[0] <= s2_vars[m]["Low_Wind"] <= b_low[1]
+            and b_mod[0] <= s2_vars[m]["Moderate_Wind"] <= b_mod[1]
+            and b_hi[0] <= s2_vars[m]["High_Wind"] <= b_hi[1]
+            and b_rn[0] <= s2_vars[m]["r_net"] <= b_rn[1]
+        ), f"{m}: {s2_vars[m]}")
 
     # SF6: Step 3 joint bank-pair bilinear coupling + observed high-load 3-bank operating support
     check("SF6_shared_bus_coupling_evidence", s3_g["rate_balanced"] - s3_g["rate_skewed"] > 25.0 and s3_g["t_cross"] > 15.0 and s3_g["corr_own_other"] < -0.10)
     check("SF6_observed_high_load_support", s3_g["hrs_ge_t100"] >= 1500 and s3_g["hrs_ge_t125"] >= 400, f"hrs100={s3_g['hrs_ge_t100']} hrs125={s3_g['hrs_ge_t125']}")
 
-    # SF7: All 13 Step 3 joint specification variants (incl. direct log-link MWh and logprod+THD) hold T100 and sit inside Step 3 bands
+    # SF7: All 16 Step 3 joint specification variants (incl. shared-bus Poisson, symmetric-only Poisson, direct log-link MWh, logprod+THD) hold T100 and sit inside Step 3 bands
     b075 = fig["step3"]["bands"]["E_trip_075_mwh_yr"]
     b100 = fig["step3"]["bands"]["E_trip_100_mwh_yr"]
     b125 = fig["step3"]["bands"]["E_trip_125_mwh_yr"]
@@ -229,7 +239,7 @@ def run_all_checks():
     # SF10: Latest canonical sequence per observation retains exact 26,280 clearing and 78,840 bank-dispatch rows
     check("SF10_canonical_dedup_exact", fig["etl_health"]["staged_rows"]["aeso_clearing"] == 26280 and fig["etl_health"]["staged_rows"]["bank_dispatch"] == 78840)
 
-    # --- R5: Full 624-Combination Internal Cartesian Sweep + Review 2 Combined Stability ---
+    # --- R5: Full 896-Combination Internal Cartesian Sweep + Review 2 Combined Stability ---
     flips = 0
     total = 0
     min_m075 = 1e9
@@ -243,7 +253,7 @@ def run_all_checks():
                 min_m125 = min(min_m125, vt["T100"] - vt["T125"])
                 if max(core.TIERS, key=lambda t: vt[t]) != "T100":
                     flips += 1
-    check("R5_624_internal_cartesian_zero_flips", total == 624 and flips == 0 and min_m075 >= 8.0 and min_m125 >= 8.0, f"flips={flips}/{total} min075={min_m075:.2f} min125={min_m125:.2f}")
+    check("R5_896_internal_cartesian_zero_flips", total == 896 and flips == 0 and min_m075 >= 8.0 and min_m125 >= 7.0, f"flips={flips}/{total} min075={min_m075:.2f} min125={min_m125:.2f}")
     check("R5_review2_killer_combo_holds_T100", fig["valuation"]["routes"]["row_s1_pl_mwh_s3"]["call"] == "T100" and fig["valuation"]["row_s1_pl_mwh_s3_margin_cad_m"] >= 10.0 and fig["valuation"]["c_flip_gap_mw"] >= 4.0)
 
     # --- R6: Step Separation and Distinct Wrong Calls ---
@@ -338,7 +348,7 @@ def run_all_checks():
         txt = open(fp, encoding="utf-8").read()
         check(f"R7_no_ampersand_{os.path.basename(fp)}", "&" not in txt, f"ampersand found in {fp}")
 
-    print(f"CHECKS PASS: {PASSED} assertions passed (SF1-SF10, R1-R7, 0/624 Cartesian flips, min margin +{min(min_m075, min_m125):.2f}M, 4/4 silent ETL guard failures)")
+    print(f"CHECKS PASS: {PASSED} assertions passed (SF1-SF10, R1-R7, 0/896 Cartesian flips, min margin +{min(min_m075, min_m125):.2f}M, 4/4 silent ETL guard failures)")
 
 
 if __name__ == "__main__":

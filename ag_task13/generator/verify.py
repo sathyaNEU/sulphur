@@ -195,6 +195,36 @@ def verify():
         assert best == "T100", f"Independent verify expected T100, got {best}"
         assert best_r2 == "T100" and (vals_r2["T100"] - vals_r2["T125"]) >= 10.0, f"Review 2 combined route failed: {best_r2} ({vals_r2['T100']-vals_r2['T125']:.2f}M)"
 
+        # Independent SF7 shared-bus Poisson log-link check (active + T/100 + other_active indicators)
+        act_m = (loads > 10.0).astype(int)
+        oa_m = np.sum(act_m, axis=1, keepdims=True) - act_m
+        act_f = act_m.reshape(-1).astype(float)
+        oa_f = oa_m.reshape(-1)
+        lt_f = np.repeat(np.sum(loads, axis=1), 3)
+        y_cnt = trips_mat.reshape(-1).astype(float)
+        sev_act = float(np.sum(y_mwh[act_f == 1.0]) / np.sum(y_cnt[act_f == 1.0]))
+        sev_stb = float(np.sum(y_mwh[act_f == 0.0]) / np.sum(y_cnt[act_f == 0.0]))
+        X_sb = np.column_stack([np.ones_like(li_flat), act_f, lt_f / 100.0, (oa_f == 1).astype(float), (oa_f == 2).astype(float)])
+        b_sb0 = np.array([math.log(max(float(np.mean(y_cnt)), 1e-6)), 0.0, 0.0, 0.0, 0.0])
+
+        def _sb_obj(b):
+            eta = np.clip(X_sb @ b, -20.0, 12.0)
+            mu = np.exp(eta)
+            return float(np.sum(mu - y_cnt * eta)), X_sb.T @ (mu - y_cnt)
+
+        b_sb = minimize(_sb_obj, b_sb0, jac=True, method="BFGS").x
+        etrip_sb = {}
+        vals_sb = {}
+        for t, k in tiers_mw.items():
+            a_t = 1.0 if (k / 3.0) > 10.0 else 0.0
+            o2 = 1.0 if a_t == 1.0 else 0.0
+            sev = sev_act if a_t == 1.0 else sev_stb
+            etrip_sb[t] = 3.0 * 8760.0 * float(np.exp(b_sb[0] + b_sb[1] * a_t + b_sb[2] * (k / 100.0) + b_sb[4] * o2)) * sev
+            z = (k - ceff) / 4.6
+            short_mw = 4.6 * (math.exp(-0.5 * z * z) / math.sqrt(2 * math.pi) + z * 0.5 * (1 + math.erf(z / math.sqrt(2))))
+            vals_sb[t] = k * r_net / 1000.0 - (6800.0 / 1e6) * (1150.0 * short_mw + 0.145 * etrip_sb[t])
+        assert max(vals_sb, key=lambda t: vals_sb[t]) == "T100", f"SF7 shared-bus Poisson flipped: {vals_sb}"
+
         # 4) Cross-check golden JSON and golden pipeline output
         g_bid = json.load(open(os.path.join(g_dir, "bow_valley_2028_ffr_bid.json"), encoding="utf-8"))
         assert g_bid["recommended_tier"] == best
@@ -202,6 +232,12 @@ def verify():
         assert abs(g_bid["clearing_margin_2028"]["R_net_cad_k_mw_yr"] - r_net) < 0.15
         assert abs(g_bid["curtailment_risk_envelope"]["simultaneous_exposure_125mw_mwh_yr"] - etrip["T125"]) < 5.0
         assert abs(g_bid["expected_net_annual_value_cad_m"] - vals["T100"]) < 0.02
+        b_e075 = g_bid["curtailment_risk_envelope"]["bands"]["E_trip_075_mwh_yr"]
+        b_e100 = g_bid["curtailment_risk_envelope"]["bands"]["E_trip_100_mwh_yr"]
+        b_e125 = g_bid["curtailment_risk_envelope"]["bands"]["E_trip_125_mwh_yr"]
+        assert b_e075[0] <= etrip_sb["T075"] <= b_e075[1], f"SF7 shared-bus T075 {etrip_sb['T075']} outside {b_e075}"
+        assert b_e100[0] <= etrip_sb["T100"] <= b_e100[1], f"SF7 shared-bus T100 {etrip_sb['T100']} outside {b_e100}"
+        assert b_e125[0] <= etrip_sb["T125"] <= b_e125[1], f"SF7 shared-bus T125 {etrip_sb['T125']} outside {b_e125}"
 
         out_gp = os.path.join(td, "gp_out.json")
         r_gp = subprocess.run(

@@ -188,10 +188,10 @@
       "bands": {
         "E_trip_075_MWh_yr": [
           30857.0,
-          33765.0
+          34535.0
         ],
         "E_trip_100_MWh_yr": [
-          54018.0,
+          51469.0,
           59109.0
         ],
         "E_trip_125_MWh_yr": [
@@ -351,6 +351,24 @@
       },
       {
         "name": "Log-product plus THD Poisson GLM (S3)",
+        "answer": [
+          "T100"
+        ]
+      },
+      {
+        "name": "Shared-bus regime+total-load Poisson log-link GLM (S3)",
+        "answer": [
+          "T100"
+        ]
+      },
+      {
+        "name": "Symmetric-only 3-bank Poisson log-link GLMs (log~K and log~logK, S3)",
+        "answer": [
+          "T100"
+        ]
+      },
+      {
+        "name": "Quadratic-supply 2SLS (S2)",
         "answer": [
           "T100"
         ]

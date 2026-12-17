@@ -7,8 +7,8 @@
   "status": "RUNS",
   "stage": 6,
   "updated": "2026-12-17",
-  "approved": null,
-  "resume": "RUNS (v4, 2026-12-17): Holistic Audit v6 PASSED (score 4, correctness=passed, determinism=pinned, 0/560 flips, Run 1 mean 0.38 < 0.50); triage counterfactual 35.0 (< 50, 2 of 3 hard steps missed, OFF_CALL T075). Non-blocking must_fix / band-only finding on E_trip(T100) (plus E_trip(T075)/High_Wind upper bounds and Poisson valid routes in submission.md) awaits author decision before SUBMIT.",
+  "approved": "2026-12-17",
+  "resume": "APPROVED FOR SUBMIT (v4, 2026-12-17): band-only determinism pass applied (E_trip(T100) 51,469-59,109, E_trip(T075) 30,857-34,535, High_Wind 120.1-130.4, plus shared-bus Poisson, symmetric-only Poisson, and quadratic-supply 2SLS valid routes; 0/896 Cartesian flips; freeze.py PASS; 13/13 gates PASS; audit_containers 0 FAIL/0 WARN; target.zip and prompt.txt byte-identical to v4 Response 1 run). Ready to paste submission.md blocks in order and upload updated golden.zip.",
   "returned": [
     {
       "date": "2026-12-16",
@@ -21,19 +21,22 @@
     }
   ],
   "audits": {
-    "corelib": "CORE PASS level 5 (0/624 Cartesian flips incl. row-level S1 + direct log-link MWh S3; min margin +CAD 9.47M; 4/5 consecutive seeds PASS with 0/624 flips on all 5)",
+    "corelib": "CORE PASS level 5 (0/896 Cartesian flips incl. row-level S1, quadratic-supply 2SLS, direct log-link MWh S3, shared-bus Poisson, and symmetric-only Poisson; min T100-T075 +CAD 9.47M, min T100-T125 +CAD 7.72M)",
     "precut": "PASS (exit 0)",
-    "effort": "PASS (v6 rubric, quick 10.0, careful 10.0, thorough 100.0, 2-step-lost 35.0, level 5)",
+    "effort": "PASS (v6 rubric, quick 10.0, careful 10.0, thorough 100.0, 2-step-lost 35.0, level 5, --check-note PASS)",
     "voice_check": "PASS (0 FAIL, 0 WARN)",
     "template_check": "PASS (0 BLOCK, 0 WARN, nearest 2/6, 0/8 house tells)",
     "heart": "WARN (exit 0, 0 BLOCK, nearest 0.05)",
     "surface": "PASS (exit 0)",
     "containers": "PASS (0 FAIL, 0 WARN)",
     "steps_check": "PASS (6 valid routes, 2 tempting wrong approaches, independent-step headings verified)",
+    "stump_check": "PASS (954 words, Response 1 by name, 3 parts, every quote verified verbatim in runs/v4_run1.md)",
     "figures_check": "PASS (0 absent from generator/figures.json)",
-    "checks": "PASS (2,014 assertions: SF1-SF10, R1-R7, 0/624 Cartesian flips, Review 2 killer combo +CAD 15.32M, 4/4 silent ETL guard failures)",
-    "verify": "PASS (independent bundle-only recomputation matches golden deliverables, submission.md, and Review 2 row+PL_MWh=+CAD 15.32M)",
-    "rebuild": "PASS (byte-identical target.zip and golden.zip)",
+    "checks": "PASS (2,034 assertions: SF1-SF10, R1-R7, 0/896 Cartesian flips, Review 2 killer combo +CAD 15.32M, 4/4 silent ETL guard failures)",
+    "verify": "PASS (independent bundle-only recomputation matches golden deliverables, submission.md, Review 2 row+PL_MWh=+CAD 15.32M, and SF7 shared-bus Poisson in bands -> T100)",
+    "rebuild": "PASS (byte-identical golden.zip sha256 e5d3d21760ee83f302d38d9455fd1886cd0565b45922303cd3e34ddbc1370111; target.zip and prompt.txt unchanged)",
+    "freeze_determinism": "PASS (--mode determinism --allow step2.bands.High_Wind_cad_mwh.1,step3.bands.E_trip_075_mwh_yr.1,step3.bands.E_trip_100_mwh_yr.0; main call, stump, and all frozen figures unchanged)",
+    "gates": "PASS (13/13 gates in gates.py, 0 FAIL, 2 WARN: leak REVIEW cleared by isolated leak-reader + heart WARN exit 0)",
     "leak_check_mechanical": "REVIEW (0 LEAK; all 5 REVIEW groups cleared as harmless by isolated leak-reader)",
     "leak_reader": "NO LEAK (isolated scratch copy, prompt.txt 3eefd8fe417e28cabc8697a436e5fcd2, target.zip d06ec673a6726c65eec1d8b6b36ae345)",
     "determinism_judge": "DETERMINISTIC / APPROVE (Pass 4 Holistic Audit v6: correctness=PASS, 68 figures checked, 0 mismatches, determinism=pinned, unpinned_forks=none, 0/1,287 combined S1xS2xS3 flips, Review 2 row+PL_MWh=+CAD 15.32M, Gates A-E PASS, must_fix=none; report: ag_task13/determinism_check_report_pass4.md)"
@@ -41,8 +44,8 @@
   "md5": {
     "prompt.txt": "3eefd8fe417e28cabc8697a436e5fcd2",
     "target.zip": "d06ec673a6726c65eec1d8b6b36ae345",
-    "golden.zip": "53b620ae523af3e4ee3be53a9915e5b9",
-    "submission.md": "b77ffb52de213da206e75ef2341ac8f3"
+    "golden.zip": "d87efa8f523b3e93f005d3185a5905b7",
+    "submission.md": "2d4b7c534a472d9760359e2a6b115b15"
   },
   "holistic": [
     {
@@ -72,7 +75,7 @@
         "run2": null
       },
       "must_fix": [
-        "(required, not blocking) Widen stated E_trip(T100) band in submission.md from 54,018 to 59,109 MWh/yr to 51,500 to 59,500 MWh/yr (and widen E_trip(T075) upper bound from 33,765 to 34,500 MWh/yr and High_Wind upper bound from 128.8 to 129.5 CAD/MWh), and add the shared-bus Poisson log-link model (31,623 / 52,488 / 87,121 MWh/yr -> T100) and symmetric-only Poisson models (log ~ K and log ~ log K -> T100) as valid same-conclusion routes in Alternative Answers / Paths."
+        "(required, not blocking; resolved 2026-12-17 via band-only submission.md/golden.zip update) Widen stated E_trip(T100) band in submission.md from 54,018 to 59,109 MWh/yr to 51,500 to 59,500 MWh/yr (and widen E_trip(T075) upper bound from 33,765 to 34,500 MWh/yr and High_Wind upper bound from 128.8 to 129.5 CAD/MWh), and add the shared-bus Poisson log-link model (31,623 / 52,488 / 87,121 MWh/yr -> T100) and symmetric-only Poisson models (log ~ K and log ~ log K -> T100) as valid same-conclusion routes in Alternative Answers / Paths."
       ],
       "md5": {
         "prompt.txt": "3eefd8fe417e28cabc8697a436e5fcd2",
@@ -161,10 +164,10 @@
         "reflexes_logged": [
           "R257"
         ],
-        "route": "FIX_DETERMINISM (band-only submission.md edit) -> SUBMIT",
-        "lesson": "v4 Response 1 cleanly stumped on Step 1 (L143, raw 90.04 MW vs 123.75 MW) and Step 2 (L147, per-tranche OLS 2,222.8 vs 1,381.7 CAD k/MW-yr), flipping call to T075 (OFF_CALL). Holistic Audit v6 PASSED (score 4, correctness=passed, determinism=pinned, 0/560 variant flips, Run 1 mean 0.38 < 0.50 even giving full credit to Bank C PMU and all of Step 3). Triage counterfactual 35.0 < 50. Non-blocking must_fix / band-only triage finding: widen E_trip(T100) band (and optional E_trip(T075)/High_Wind upper bounds) and add shared-bus and symmetric-only Poisson valid routes in submission.md (zero prompt/pack/golden/call changes) before SUBMIT."
+        "route": "SUBMIT (band-only submission.md + golden.zip update applied and approved; target.zip and prompt.txt byte-identical)",
+        "lesson": "v4 Response 1 cleanly stumped on Step 1 (L143, raw 90.04 MW vs 123.75 MW) and Step 2 (L147, per-tranche OLS 2,222.8 vs 1,381.7 CAD k/MW-yr), flipping call to T075 (OFF_CALL). Holistic Audit v6 PASSED (score 4, correctness=passed, determinism=pinned, 0/560 variant flips, Run 1 mean 0.38 < 0.50 even giving full credit to Bank C PMU and all of Step 3). Applied band-only determinism pass widening E_trip(T100) (51,469-59,109), E_trip(T075) (30,857-34,535), and High_Wind (120.1-130.4) and adding shared-bus Poisson, symmetric-only Poisson, and quadratic-supply 2SLS valid routes (0/896 flips, freeze.py PASS, 13/13 gates PASS, approved 2026-12-17)."
       }
     ]
   },
-  "notes": "RUNS (v4, 2026-12-17): Platform Response 1 (runs/v4_run1.md) triaged and replayed through Holistic Audit v6. PASSED (score 4, Run 1 0.38 < 0.50 holistic, 35.0 counterfactual triage, 0/560 variant flips, 2 of 3 hard steps missed across 2 deep v6 classes, OFF_CALL T075). How is each model stumped? block emitted into submission.md; non-blocking band-only submission.md update awaits author confirmation before SUBMIT."
+  "notes": "APPROVED FOR SUBMIT (v4, 2026-12-17): v4 Response 1 stumped cleanly on Steps 1 and 2 (OFF_CALL T075, Holistic v6 PASSED score 4 Run 1 0.38 < 0.50, triage counterfactual 35.0 < 50); band-only determinism pass applied and verified (0/896 flips, freeze.py PASS, 2,034 checks PASS, independent verify PASS, 13/13 gates PASS, audit_containers 0 FAIL/0 WARN, target.zip and prompt.txt byte-identical)."
 }

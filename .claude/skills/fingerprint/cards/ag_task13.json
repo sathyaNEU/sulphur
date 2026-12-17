@@ -34,7 +34,7 @@
   "answer_unit": "named_option",
   "scoring_unit": "other",
   "answer": "Commit Bow Valley Hydrogen and Storage Corp. to the 100 MW 2028 Firm Fast Frequency Response bid tier (T100) with AESO, rejecting the 25, 50, 75, 125, and 150 MW bid blocks.",
-  "answer_source": "ag_task13/generator/core.py seed 132028 (confirmed Level 5 PASS, 0/624 internal Cartesian flips incl. row-level S1 + direct log-link MWh S3 at +CAD 15.32M)",
+  "answer_source": "ag_task13/generator/core.py seed 132028 (confirmed Level 5 PASS, 0/896 internal Cartesian flips incl. row-level S1 + direct log-link MWh S3 at +CAD 15.32M, shared-bus Poisson, symmetric-only Poisson, and quadratic-supply 2SLS)",
   "gap": [
     "population",
     "time"

@@ -163,7 +163,7 @@
     "bands": {
       "High_Wind_cad_mwh": [
         120.1,
-        128.8
+        130.4
       ],
       "Low_Wind_cad_mwh": [
         188.3,
@@ -203,6 +203,7 @@
       "Low_Wind": 2628,
       "Moderate_Wind": 3285
     },
+    "quad_2sls_High_Wind_cad_mwh": 129.2,
     "r2_ols": 0.575,
     "rf_slope": 0.3504,
     "rigorous_High_Wind_cad_mwh": 220.6,
@@ -220,6 +221,7 @@
       "v_binary_wald": 1382.6,
       "v_huber_2sls": 1383.3,
       "v_per_tranche_2sls": 1382.2,
+      "v_quad_2sls": 1416.5,
       "v_year_fe_2sls": 1381.1
     },
     "variants_R_net_2dp": {
@@ -228,6 +230,7 @@
       "v_binary_wald": 1382.56,
       "v_huber_2sls": 1383.26,
       "v_per_tranche_2sls": 1382.18,
+      "v_quad_2sls": 1416.53,
       "v_year_fe_2sls": 1381.12
     },
     "wh_t": 146.0
@@ -243,10 +246,10 @@
     "bands": {
       "E_trip_075_mwh_yr": [
         30857.0,
-        33765.0
+        34535.0
       ],
       "E_trip_100_mwh_yr": [
-        54018.0,
+        51469.0,
         59109.0
       ],
       "E_trip_125_mwh_yr": [
@@ -296,7 +299,16 @@
     "rigorous_E_trip_075_mwh_yr": 28257.0,
     "rigorous_E_trip_100_mwh_yr": 43034.0,
     "rigorous_E_trip_125_mwh_yr": 53320.0,
+    "shared_bus_poisson_E_trip_075_mwh_yr": 31623.0,
+    "shared_bus_poisson_E_trip_100_mwh_yr": 52488.0,
+    "shared_bus_poisson_E_trip_125_mwh_yr": 87121.0,
     "spline_knot_mw": 30,
+    "sym_poisson_k_E_trip_075_mwh_yr": 31932.0,
+    "sym_poisson_k_E_trip_100_mwh_yr": 52743.0,
+    "sym_poisson_k_E_trip_125_mwh_yr": 87117.0,
+    "sym_poisson_logk_E_trip_075_mwh_yr": 34090.0,
+    "sym_poisson_logk_E_trip_100_mwh_yr": 57243.0,
+    "sym_poisson_logk_E_trip_125_mwh_yr": 85571.0,
     "t_cross": 24.8,
     "v5_range_125": [
       87736.0,
@@ -323,6 +335,9 @@
       "v_power_law_mwh": 88674.0,
       "v_power_law_poisson": 88492.0,
       "v_quad2d_mwh": 87736.0,
+      "v_shared_bus_poisson": 87121.0,
+      "v_sym_poisson_k": 87117.0,
+      "v_sym_poisson_logk": 85571.0,
       "v_weather_ctrl_joint": 87840.0
     }
   },
@@ -510,6 +525,17 @@
           "T150": -121.6778
         }
       },
+      "quad_2sls": {
+        "call": "T100",
+        "tiers": {
+          "T025": 30.7006,
+          "T050": 55.9879,
+          "T075": 74.3813,
+          "T100": 85.8809,
+          "T125": 70.7017,
+          "T150": -117.1097
+        }
+      },
       "rigorous": {
         "call": "T075",
         "tiers": {
@@ -530,6 +556,39 @@
           "T100": 81.273,
           "T125": 65.9542,
           "T150": -121.4947
+        }
+      },
+      "shared_bus_poisson": {
+        "call": "T100",
+        "tiers": {
+          "T025": 34.2174,
+          "T050": 50.2993,
+          "T075": 72.4465,
+          "T100": 86.4151,
+          "T125": 67.024,
+          "T150": -140.6376
+        }
+      },
+      "sym_poisson_k": {
+        "call": "T100",
+        "tiers": {
+          "T025": 23.0019,
+          "T050": 50.0228,
+          "T075": 72.1418,
+          "T100": 86.1642,
+          "T125": 67.0281,
+          "T150": -139.9359
+        }
+      },
+      "sym_poisson_logk": {
+        "call": "T100",
+        "tiers": {
+          "T025": 29.8982,
+          "T050": 52.8944,
+          "T075": 70.0137,
+          "T100": 81.7264,
+          "T125": 68.5526,
+          "T150": -115.238
         }
       }
     },
@@ -710,6 +769,17 @@
           "T150": -121.68
         }
       },
+      "quad_2sls": {
+        "call": "T100",
+        "tiers": {
+          "T025": 30.7,
+          "T050": 55.99,
+          "T075": 74.38,
+          "T100": 85.88,
+          "T125": 70.7,
+          "T150": -117.11
+        }
+      },
       "rigorous": {
         "call": "T075",
         "tiers": {
@@ -730,6 +800,39 @@
           "T100": 81.27,
           "T125": 65.95,
           "T150": -121.49
+        }
+      },
+      "shared_bus_poisson": {
+        "call": "T100",
+        "tiers": {
+          "T025": 34.22,
+          "T050": 50.3,
+          "T075": 72.45,
+          "T100": 86.42,
+          "T125": 67.02,
+          "T150": -140.64
+        }
+      },
+      "sym_poisson_k": {
+        "call": "T100",
+        "tiers": {
+          "T025": 23.0,
+          "T050": 50.02,
+          "T075": 72.14,
+          "T100": 86.16,
+          "T125": 67.03,
+          "T150": -139.94
+        }
+      },
+      "sym_poisson_logk": {
+        "call": "T100",
+        "tiers": {
+          "T025": 29.9,
+          "T050": 52.89,
+          "T075": 70.01,
+          "T100": 81.73,
+          "T125": 68.55,
+          "T150": -115.24
         }
       }
     },

@@ -582,6 +582,16 @@ def fit_step2(world: dict, mode: str = "golden") -> dict:
         tr_m = {TRANCHES[ti]: float(np.mean(pred_28[tr_28 == ti])) for ti in range(3)}
         r_net = float(np.mean(pred_28) * 8.760 * SETTLE_SHARE)
         beta_used = by
+    elif mode == "v_quad_2sls":
+        X1_q = np.column_stack([W_h, z_tot, z_tot ** 2])
+        sh1 = X1_q @ np.linalg.lstsq(X1_q, sc_h, rcond=None)[0]
+        sh2 = X1_q @ np.linalg.lstsq(X1_q, sc_h ** 2, rcond=None)[0]
+        X2_q = np.column_stack([sh1, sh2, W_h])
+        bq = np.linalg.lstsq(X2_q, pf_h, rcond=None)[0]
+        pred_28 = np.clip(bq[0] * sc_28 + bq[1] * (sc_28 ** 2) + W_28 @ bq[2:], 4.0, 520.0)
+        tr_m = {TRANCHES[ti]: float(np.mean(pred_28[tr_28 == ti])) for ti in range(3)}
+        r_net = float(np.mean(pred_28) * 8.760 * SETTLE_SHARE)
+        beta_used = float(bq[0] + 2.0 * bq[1] * float(np.mean(sc_h)))
     elif mode == "hurried":
         tr_m = {TRANCHES[ti]: float(np.mean(pf_h[tr_h == ti])) for ti in range(3)}
         r_net = float(sum(PLAN_2028_H[tr] * tr_m[tr] for tr in TRANCHES) * SETTLE_SHARE / 1000.0)
@@ -782,6 +792,49 @@ def fit_step3(world: dict, mode: str = "golden") -> dict:
             for t in TIERS
         }
         lam0, b_own, b_cross = float(b_j[0]), float(b_j[1]), float(b_j[2])
+    elif mode == "v_shared_bus_poisson":
+        act = (loads > 10.0).astype(int)
+        other_act = np.sum(act, axis=1, keepdims=True) - act
+        act_f = act.reshape(-1).astype(float)
+        oa_f = other_act.reshape(-1)
+        lt_f = np.repeat(lt_1d, 3)
+        sev_act = float(np.sum(y_mwh[act_f == 1.0]) / np.sum(y_cnt[act_f == 1.0]))
+        sev_stb = float(np.sum(y_mwh[act_f == 0.0]) / np.sum(y_cnt[act_f == 0.0]))
+        X_sb = np.column_stack([
+            np.ones_like(li_flat), act_f, lt_f / 100.0,
+            (oa_f == 1).astype(float), (oa_f == 2).astype(float),
+        ])
+        b_sb = _fit_poisson_loglink(X_sb, y_cnt)
+        et = {}
+        for t in TIERS:
+            k = TIER_MW[t]
+            a_t = 1.0 if (k / 3.0) > 10.0 else 0.0
+            o2 = 1.0 if a_t == 1.0 else 0.0
+            sev = sev_act if a_t == 1.0 else sev_stb
+            et[t] = 3.0 * 8760.0 * float(np.exp(b_sb[0] + b_sb[1] * a_t + b_sb[2] * (k / 100.0) + b_sb[4] * o2)) * sev
+        lam0, b_own, b_cross = float(b_j[0]), float(b_j[1]), float(b_j[2])
+    elif mode == "v_sym_poisson_k":
+        mean_l = np.mean(loads, axis=1)
+        max_dev = np.max(np.abs(loads - mean_l[:, None]), axis=1)
+        sym_f = np.repeat((max_dev < 3.0) & (mean_l > 10.0), 3)
+        K_sym = np.repeat(lt_1d, 3)[sym_f]
+        b_sk = _fit_poisson_loglink(np.column_stack([np.ones_like(K_sym), K_sym / 100.0]), y_cnt[sym_f])
+        et = {
+            t: 3.0 * 8760.0 * float(np.exp(b_sk[0] + b_sk[1] * (TIER_MW[t] / 100.0))) * d_mwh
+            for t in TIERS
+        }
+        lam0, b_own, b_cross = float(b_j[0]), float(b_j[1]), float(b_j[2])
+    elif mode == "v_sym_poisson_logk":
+        mean_l = np.mean(loads, axis=1)
+        max_dev = np.max(np.abs(loads - mean_l[:, None]), axis=1)
+        sym_f = np.repeat((max_dev < 3.0) & (mean_l > 10.0), 3)
+        K_sym = np.repeat(lt_1d, 3)[sym_f]
+        b_slk = _fit_poisson_loglink(np.column_stack([np.ones_like(K_sym), np.log(K_sym)]), y_cnt[sym_f])
+        et = {
+            t: 3.0 * 8760.0 * float(np.exp(b_slk[0] + b_slk[1] * math.log(TIER_MW[t]))) * d_mwh
+            for t in TIERS
+        }
+        lam0, b_own, b_cross = float(b_j[0]), float(b_j[1]), float(b_j[2])
     elif mode == "hurried":
         mean_p_1k = float(np.mean(plant_rate_1k))
         et = {t: 8.760 * mean_p_1k * d_mwh for t in TIERS}
@@ -839,11 +892,12 @@ def fit_step3(world: dict, mode: str = "golden") -> dict:
 
 
 S1_VMODES = ("golden", "v_fwd_row", "v_fwd_int", "v_eiv_deming", "v_eiv_row", "v_all_inv", "v_med_mod", "v_inv_mod")
-S2_VMODES = ("golden", "v_3corr_2sls", "v_per_tranche_2sls", "v_huber_2sls", "v_binary_wald", "v_year_fe_2sls")
+S2_VMODES = ("golden", "v_3corr_2sls", "v_per_tranche_2sls", "v_huber_2sls", "v_binary_wald", "v_year_fe_2sls", "v_quad_2sls")
 S3_VMODES = (
     "golden", "v_bi_mwh", "v_joint_quad", "v_joint_main_lo", "v_bank_fe_joint",
     "v_poisson_irls", "v_plant_pair_ols", "v_weather_ctrl_joint",
     "v_power_law_poisson", "v_power_law_mwh", "v_logprod_thd_cnt", "v_logprod_thd_mwh", "v_quad2d_mwh",
+    "v_shared_bus_poisson", "v_sym_poisson_k", "v_sym_poisson_logk",
 )
 
 
@@ -880,7 +934,7 @@ def build_spec(seed: int = SEED):
 
     g_tiers = val_from(s1_g, s2_g, s3_g)
 
-    # Full 8 x 6 x 13 = 624 Cartesian honest variant sweep (internal only!)
+    # Full 8 x 7 x 16 = 896 Cartesian honest variant sweep (internal only!)
     all_combos = [val_from(x1, x2, x3) for x1 in s1_vars for x2 in s2_vars for x3 in s3_vars]
     fam_tiers = {t: [vt[t] for vt in all_combos] for t in TIERS}
 
@@ -930,11 +984,16 @@ def build_spec(seed: int = SEED):
             out.append(vals[len(out) % len(vals)])
         return out
 
-    def fig_entry(fid, step, val_g, fam_vals, val_h, val_r, val_1, val_gen, val_cal, val_hdg, val_cut, own_stump, sentence, min_pct=0.035):
+    def fig_entry(fid, step, val_g, fam_vals, val_h, val_r, val_1, val_gen, val_cal, val_hdg, val_cut, own_stump, sentence, min_pct=0.035, side_aware=False):
         lat_map = {k: (val_r if own_stump in k.split("+") else val_g) for k in ("S1", "S2", "S3", "S1+S2", "S1+S3", "S2+S3", "S1+S2+S3")}
         lo, hi = min(fam_vals + [val_g]), max(fam_vals + [val_g])
-        hw = max(min_pct * abs(val_g), 1.25 * max(val_g - lo, hi - val_g))
-        band = [val_g - hw, val_g + hw]
+        if side_aware:
+            lhw = max(min_pct * abs(val_g), 1.25 * (val_g - lo))
+            hhw = max(min_pct * abs(val_g), 1.25 * (hi - val_g))
+            band = [val_g - lhw, val_g + hhw]
+        else:
+            hw = max(min_pct * abs(val_g), 1.25 * max(val_g - lo, hi - val_g))
+            band = [val_g - hw, val_g + hw]
         return {
             "id": fid,
             "step": step,
@@ -968,11 +1027,11 @@ def build_spec(seed: int = SEED):
                   s2_h["r_net"], s2_r["r_net"], s2_1["r_net"], s2_r["r_net"], s2_r["r_net"], s2_h["r_net"], s2_1["r_net"], "S2", "s2_total"),
 
         fig_entry("S3_Etrip075_MWh", "3", s3_g["e_trip_075"], pad12([v["e_trip_075"] for v in s3_vars]),
-                  s3_h["e_trip_075"], s3_r["e_trip_075"], s3_1["e_trip_075"], s3_r["e_trip_075"], s3_r["e_trip_075"], s3_h["e_trip_075"], s3_1["e_trip_075"], "S3", "s3_mid_tiers", min_pct=0.045),
+                  s3_h["e_trip_075"], s3_r["e_trip_075"], s3_1["e_trip_075"], s3_r["e_trip_075"], s3_r["e_trip_075"], s3_h["e_trip_075"], s3_1["e_trip_075"], "S3", "s3_mid_tiers", min_pct=0.045, side_aware=True),
         fig_entry("S3_Etrip100_MWh", "3", s3_g["e_trip_100"], pad12([v["e_trip_100"] for v in s3_vars]),
-                  s3_h["e_trip_100"], s3_r["e_trip_100"], s3_1["e_trip_100"], s3_r["e_trip_100"], s3_r["e_trip_100"], s3_h["e_trip_100"], s3_1["e_trip_100"], "S3", "s3_mid_tiers", min_pct=0.045),
+                  s3_h["e_trip_100"], s3_r["e_trip_100"], s3_1["e_trip_100"], s3_r["e_trip_100"], s3_r["e_trip_100"], s3_h["e_trip_100"], s3_1["e_trip_100"], "S3", "s3_mid_tiers", min_pct=0.045, side_aware=True),
         fig_entry("S3_Etrip125_MWh", "3", s3_g["e_trip_125"], pad12([v["e_trip_125"] for v in s3_vars]),
-                  s3_h["e_trip_125"], s3_r["e_trip_125"], s3_1["e_trip_125"], s3_r["e_trip_125"], s3_r["e_trip_125"], s3_h["e_trip_125"], s3_1["e_trip_125"], "S3", "s3_high_tier", min_pct=0.045),
+                  s3_h["e_trip_125"], s3_r["e_trip_125"], s3_1["e_trip_125"], s3_r["e_trip_125"], s3_r["e_trip_125"], s3_h["e_trip_125"], s3_1["e_trip_125"], "S3", "s3_high_tier", min_pct=0.045, side_aware=True),
     ]
 
     s1_one_figs = {f["id"]: (s1_1["Bank_A"] if "BankA" in f["id"] else s1_1["Bank_B"] if "BankB" in f["id"] else s1_1["c_eff"]) if f["step"] == "1" else f["golden"] for f in figures}

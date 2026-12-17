@@ -228,8 +228,12 @@ def analyze_bundle(target_dir: str = TARGET_DIR) -> dict:
     s2_vars = {m: core.fit_step2(world, m) for m in s2_vmodes}
     s3_vars = {m: core.fit_step3(world, m) for m in s3_vmodes}
 
-    def make_band(val_g, fam_vals, min_pct=0.035):
+    def make_band(val_g, fam_vals, min_pct=0.035, side_aware=False):
         lo, hi = min(fam_vals + [val_g]), max(fam_vals + [val_g])
+        if side_aware:
+            lhw = max(min_pct * abs(val_g), 1.25 * (val_g - lo))
+            hhw = max(min_pct * abs(val_g), 1.25 * (hi - val_g))
+            return [round(val_g - lhw, 4), round(val_g + hhw, 4)]
         hw = max(min_pct * abs(val_g), 1.25 * max(val_g - lo, hi - val_g))
         return [round(val_g - hw, 4), round(val_g + hw, 4)]
 
@@ -240,11 +244,11 @@ def analyze_bundle(target_dir: str = TARGET_DIR) -> dict:
         "S1_Ceff_MW": make_band(s1_g["c_eff"], [v["c_eff"] for v in s1_vars.values()], min_pct=0.035),
         "S2_LowWind_CAD": make_band(s2_g["Low_Wind"], [v["Low_Wind"] for v in s2_vars.values()], min_pct=0.035),
         "S2_ModWind_CAD": make_band(s2_g["Moderate_Wind"], [v["Moderate_Wind"] for v in s2_vars.values()], min_pct=0.035),
-        "S2_HighWind_CAD": make_band(s2_g["High_Wind"], [v["High_Wind"] for v in s2_vars.values()], min_pct=0.035),
+        "S2_HighWind_CAD": make_band(s2_g["High_Wind"], [v["High_Wind"] for v in s2_vars.values()], min_pct=0.035, side_aware=True),
         "S2_Rnet_kMWyr": make_band(s2_g["r_net"], [v["r_net"] for v in s2_vars.values()], min_pct=0.035),
-        "S3_Etrip075_MWh": make_band(s3_g["e_trip_075"], [v["e_trip_075"] for v in s3_vars.values()], min_pct=0.045),
-        "S3_Etrip100_MWh": make_band(s3_g["e_trip_100"], [v["e_trip_100"] for v in s3_vars.values()], min_pct=0.045),
-        "S3_Etrip125_MWh": make_band(s3_g["e_trip_125"], [v["e_trip_125"] for v in s3_vars.values()], min_pct=0.045),
+        "S3_Etrip075_MWh": make_band(s3_g["e_trip_075"], [v["e_trip_075"] for v in s3_vars.values()], min_pct=0.045, side_aware=True),
+        "S3_Etrip100_MWh": make_band(s3_g["e_trip_100"], [v["e_trip_100"] for v in s3_vars.values()], min_pct=0.045, side_aware=True),
+        "S3_Etrip125_MWh": make_band(s3_g["e_trip_125"], [v["e_trip_125"] for v in s3_vars.values()], min_pct=0.045, side_aware=True),
     }
 
     def val_from(a, b, c):
@@ -305,6 +309,10 @@ def analyze_bundle(target_dir: str = TARGET_DIR) -> dict:
         "power_law_mwh": _route(s1_g, s2_g, s3_vars["v_power_law_mwh"]),
         "row_s1_pl_mwh_s3": _route(s1_vars["v_fwd_row"], s2_g, s3_vars["v_power_law_mwh"]),
         "logprod_thd_cnt": _route(s1_g, s2_g, s3_vars["v_logprod_thd_cnt"]),
+        "shared_bus_poisson": _route(s1_g, s2_g, s3_vars["v_shared_bus_poisson"]),
+        "sym_poisson_k": _route(s1_g, s2_g, s3_vars["v_sym_poisson_k"]),
+        "sym_poisson_logk": _route(s1_g, s2_g, s3_vars["v_sym_poisson_logk"]),
+        "quad_2sls": _route(s1_g, s2_vars["v_quad_2sls"], s3_g),
         "fix_s1_only": _route(s1_g, s2_r, s3_r),
         "fix_s2_only": _route(s1_r, s2_g, s3_r),
         "fix_s3_only": _route(s1_r, s2_r, s3_g),
@@ -472,6 +480,7 @@ def analyze_bundle(target_dir: str = TARGET_DIR) -> dict:
             "one_fact_R_net_cad_k_mw_yr": round(s2_1["r_net"], 1),
             "variants_R_net": {k: round(v["r_net"], 1) for k, v in s2_vars.items()},
             "variants_R_net_2dp": {k: round(v["r_net"], 2) for k, v in s2_vars.items()},
+            "quad_2sls_High_Wind_cad_mwh": round(s2_vars["v_quad_2sls"]["High_Wind"], 1),
             "v4_range_2dp": [min(s2_v4_vals), max(s2_v4_vals)],
             "plan_2028_hours": core.PLAN_2028_H,
             "hist_hours": core.HIST_TRANCHE_H,
@@ -524,6 +533,15 @@ def analyze_bundle(target_dir: str = TARGET_DIR) -> dict:
             "power_law_mwh_E_trip_075_mwh_yr": round(s3_vars["v_power_law_mwh"]["e_trip_075"], 0),
             "power_law_mwh_E_trip_100_mwh_yr": round(s3_vars["v_power_law_mwh"]["e_trip_100"], 0),
             "power_law_mwh_E_trip_125_mwh_yr": round(s3_vars["v_power_law_mwh"]["e_trip_125"], 0),
+            "shared_bus_poisson_E_trip_075_mwh_yr": round(s3_vars["v_shared_bus_poisson"]["e_trip_075"], 0),
+            "shared_bus_poisson_E_trip_100_mwh_yr": round(s3_vars["v_shared_bus_poisson"]["e_trip_100"], 0),
+            "shared_bus_poisson_E_trip_125_mwh_yr": round(s3_vars["v_shared_bus_poisson"]["e_trip_125"], 0),
+            "sym_poisson_k_E_trip_075_mwh_yr": round(s3_vars["v_sym_poisson_k"]["e_trip_075"], 0),
+            "sym_poisson_k_E_trip_100_mwh_yr": round(s3_vars["v_sym_poisson_k"]["e_trip_100"], 0),
+            "sym_poisson_k_E_trip_125_mwh_yr": round(s3_vars["v_sym_poisson_k"]["e_trip_125"], 0),
+            "sym_poisson_logk_E_trip_075_mwh_yr": round(s3_vars["v_sym_poisson_logk"]["e_trip_075"], 0),
+            "sym_poisson_logk_E_trip_100_mwh_yr": round(s3_vars["v_sym_poisson_logk"]["e_trip_100"], 0),
+            "sym_poisson_logk_E_trip_125_mwh_yr": round(s3_vars["v_sym_poisson_logk"]["e_trip_125"], 0),
             "bi_mwh_E_trip_125_mwh_yr": round(s3_vars["v_bi_mwh"]["e_trip_125"], 0),
             "logprod_thd_cnt_E_trip_125_mwh_yr": round(s3_vars["v_logprod_thd_cnt"]["e_trip_125"], 0),
             "quad2d_mwh_E_trip_125_mwh_yr": round(s3_vars["v_quad2d_mwh"]["e_trip_125"], 0),
@@ -741,6 +759,9 @@ def analyze_bundle(target_dir: str = TARGET_DIR) -> dict:
                 {"name": "Direct log-link MWh power-law GLM (S3)", "answer": [routes["power_law_mwh"]["call"]]},
                 {"name": "Combined row-level S1 + direct log-link MWh S3", "answer": [routes["row_s1_pl_mwh_s3"]["call"]]},
                 {"name": "Log-product plus THD Poisson GLM (S3)", "answer": [routes["logprod_thd_cnt"]["call"]]},
+                {"name": "Shared-bus regime+total-load Poisson log-link GLM (S3)", "answer": [routes["shared_bus_poisson"]["call"]]},
+                {"name": "Symmetric-only 3-bank Poisson log-link GLMs (log~K and log~logK, S3)", "answer": [routes["sym_poisson_k"]["call"]]},
+                {"name": "Quadratic-supply 2SLS (S2)", "answer": [routes["quad_2sls"]["call"]]},
             ],
             "shortcuts": [
                 {"name": "Face-value + pooled historical + pooled DCS", "answer": [routes["hurried"]["call"]]},
