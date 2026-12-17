@@ -4,11 +4,11 @@
 
 LEAK stops the ship. REVIEW is a reader's call and the /leak-check command's solver's-eye pass reads every REVIEW line. INFO is a sweep that ran and found nothing or was skipped.
 
-Stump terms swept: ascending, structural, missed, standard, leontief, rigorous, parcel, spatial, relief, golden, hurried, sector, disjoint, structural-invariant, direct, office, off-diagonal, uplift, retention, dedicated, independent, reflex, composite, choice-set, inside
+Stump terms swept: ascending, structural, missed, standard, leontief, rigorous, parcel, spatial, relief, golden, hurried, sector, disjoint, structural-invariant, direct, office, off-diagonal, uplift, retention, dedicated, residential, independent, reflex, composite, choice-set
 
 ## 4 design-note vocabulary (REVIEW 2)
-- **REVIEW** `rsmsa_corridor_capacity_report.pdf`: 5 of 25 stump-paragraph terms appear (ascending, parcel, spatial, sector, office); read whether the document names the move
-- **REVIEW** `rsmsa_deltalijn_spatial_planning_framework.pdf`: 13 of 25 stump-paragraph terms appear (ascending, standard, parcel, spatial, relief, sector); read whether the document names the move
+- **REVIEW** `rsmsa_corridor_capacity_report.pdf`: 6 of 25 stump-paragraph terms appear (ascending, parcel, spatial, sector, office, residential); read whether the document names the move
+- **REVIEW** `rsmsa_deltalijn_spatial_planning_framework.pdf`: 14 of 25 stump-paragraph terms appear (ascending, standard, parcel, spatial, relief, sector); read whether the document names the move
 
 ## 6 ranking artifacts (REVIEW 1)
 - **REVIEW** `rsmsa_deltalijn_spatial_planning_framework.pdf`: names 18 of 21 answer-set candidates beside numbers; confirm it does not rank them on the decision question

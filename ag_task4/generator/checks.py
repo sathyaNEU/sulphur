@@ -214,11 +214,10 @@ def run_checks():
     # SF11: Commuting 2030 totals (hub fixed, ward free) + 2022-2025 timetable acceleration validation
     hv = s1["historical_validation"]
     check("SF11_TOTALS_AND_VALIDATION_PINNED",
-          "hold 2025 hub employment fixed while residential ward totals respond" in prompt_txt.lower()
-          and "2022-2025 timetable acceleration shifts" in prompt_txt.lower()
-          and "held fixed at its registered 2025 commuter count while residential ward totals respond freely" in fw_txt
-          and "2022-2025 regional timetable acceleration" in fw_txt,
-          "SF11 commuting totals or historical validation pin missing from prompt or Charter")
+          "held fixed at its registered 2025 commuter count while residential ward totals respond freely" in fw_txt
+          and "2022-2025 regional timetable acceleration" in fw_txt
+          and "most accurately reproduces the observed pair-level commuting shifts" in fw_txt,
+          "SF11 commuting totals or historical validation pin missing from Charter PDF")
     check("SF11_HIST_TABLE_INTEGRITY",
           hv["upgraded_pairs"] == 352
           and np.allclose(pack["s1"]["T_obs_2022"].sum(axis=1), pack["s1"]["W_hub"])
