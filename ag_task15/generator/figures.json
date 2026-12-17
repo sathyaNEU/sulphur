@@ -525,5 +525,38 @@
       "Discount_Offset_Ratio_Pct": 19.71,
       "Program_Total_Net_Contribution_M": 16.28
     }
+  },
+  "run1_alternatives": {
+    "mxl_plan_slopes": {
+      "s_paid_pct": 31.85,
+      "r_sub_cad": 55.63,
+      "p_ann_pct": 13.94,
+      "basic_slope": -0.9819,
+      "paid_slope_min": -0.2387,
+      "paid_slope_max": -0.2298,
+      "slope_ratio": 4.19,
+      "q_const": 0.9091,
+      "sigma_basic": 4.74,
+      "nll_mxl": 59129.65,
+      "nll_dsc": 59125.13,
+      "dbic_vs_dsc": 42.2,
+      "gate1_alone_m": 0.94,
+      "gate3_alone_m": 2.42
+    },
+    "taylor_notch": {
+      "zL_gold_cad": 67.29,
+      "eps_taylor_gold": 0.6625,
+      "offset_taylor_gold_pct": 31.07,
+      "exact_loss_gold_cad": 8.57,
+      "zL_cliff_cad": 66.7,
+      "eps_taylor_cliff": 0.6927,
+      "offset_taylor_cliff_pct": 32.57,
+      "exact_loss_cliff_cad": 8.58,
+      "eps_exact_cliff": 0.4497,
+      "offset_exact_cliff_pct": 20.73
+    },
+    "choo_siow_fit": {
+      "annual_cell_rms_pct": 0.65
+    }
   }
 }
