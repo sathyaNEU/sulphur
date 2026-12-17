@@ -1,257 +1,169 @@
-# Holistic Audit v6 — Determinism Mode Report (`ag_task14` v10)
+# Holistic Audit v6 — Determinism Mode Report (`ag_task14` v10, Pass 2)
 
-- **Task:** `ag_task14` v10 — IberRed Grid Storage and Balancing S.A. (`ES_MESETA_NORTE`, Schedule `IR-BAL-2028`)
-- **Workspace Audited:** `/tmp/holistic-ag_task14-determinism-20c4z54n/` (isolated; 14 shipped inputs + `audit_prompt.md` + `manifest.json`)
-- **Manifest MD5s:**
+## Executive Verdict
+
+- **Verdict:** `DETERMINISTIC`
+- **Disposition:** `APPROVE`
+- **Workspace Manifest MD5s** (`/tmp/holistic-ag_task14-determinism-9jk60__v/manifest.json`):
   - `prompt.txt`: `3efa0de43182645c269f94cae14b6ce3`
-  - `target.zip`: `38830a9c5e976d362d14721e68051cb6`
-  - `submission.md`: `066047aee90497cd346a65d0fce3546a`
-- **Verdict:** **DETERMINISTIC** — **`VERDICT: PASS (DETERMINISTIC / APPROVE)`**
-- **Disposition:** **APPROVE**
-
-## Holistic Audit v6 Summary Lines
-- `correctness`: **correct** (all deciding figures, intermediate diagnostics, valid routes, and wrong-approach calls independently reproduced from raw feeds via `python3 -I` in `work/`)
-- `figures_checked`: **64** deciding, intermediate, conformation, valid-route, and combine figures across ETL + Steps 1, 2, 3 + Combine
-- `mismatches`: **none** on deciding figures (all match to reported precision; 1e-4 rounding differences on combine totals and 0.015%–0.075% EM-step convention deltas on Step 2 `IV_hr`/`sigma_jump` are documented under Part A; two non-deciding wrong-approach reference figures—Step 1 `Rolling-24h` and Step 2 `Global 2-GMM`—vary slightly by variant definition without affecting any pin or call)
-- `decision_reproduces`: **yes** (`FCR_50MW|VPP_30MW|MID`, EUR 13.3196 million/yr, continuous `R* = 49.524 MW`, runner-up `FCR_40MW` at +EUR 0.7942 million/yr)
-- `determinism`: **pinned**
-- `unpinned_forks`: **none** (every answer-changing rival across Steps 1, 2, 3, and Combine is ruled out by a verbatim Schedule `IR-BAL-2028` clause or data check; thin upper margin on Step 2 under lagged causal `p <= 15%` filters is flagged under **Improve / Margin Note**)
-- `giveaways`: **none** (full-corpus scan across PDF, XLSX XML, SQLite, JSON, JSONL, CSV, and Python confirms zero occurrences of method names or decisive answer figures in any governing document or code)
-- `must_fix`: **none**
+  - `target.zip`: `628a86ac2d9055ba14145e65a7b8075b`
+  - `submission.md`: `3387131c2be9be94430e0abe758d4568`
+- **Audit Summary Lines:**
+  - `correctness`: `correct`
+  - `figures_checked`: `64` (all headline, intermediate, ETL conformation, cost-curve, valid-route, and wrong-approach figures independently derived from raw feeds in Python)
+  - `mismatches`: `0` material mismatches (all decisive figures match within rounding/numerical tolerance; one minor wording precision note in Supplementary Q3 regarding `K = 21` vs `K = 25` / `Hourly Log-GARCH` causal Q4 LL, which does not change any figure or call)
+  - `decision_reproduces`: `true` (`FCR_50MW|VPP_30MW|MID`, EUR 13.3196 M/yr, runner-up margin EUR +0.7942 M/yr over `FCR_40MW`)
+  - `determinism`: `pinned`
+  - `unpinned_forks`: `none` (0 answer-changing unpinned forks across 25+ code-tested forks across all three independent steps and Combine)
+  - `giveaways`: `none` (0 method-name leaks, 0 golden-figure leaks, 0 rule-application risk in updated Schedule IR-BAL-2028 Section 2.2 or any other shipped file)
 
 ---
 
-## Step 0: Pre-Flight & Bundle Integrity — PASS
+## Step 0: Pre-Flight & Isolation Verification
 
-1. **Answer completeness:** All four written answer fields (`Final Recommendation`, `Supplementary Questions`, `Step-by-Step`, `Alternative Answers / Paths`) are complete with concrete computed figures and explicit `Independent step 1/2/3` + `Combine` labels.
-2. **Entity/file alignment:** All 14 input files align with IberRed Grid Storage and Balancing S.A., `ES_MESETA_NORTE`, `ES_MIBEL`, `REE_ES_PENINSULA`, Calendar 2027, and Schedule `IR-BAL-2028` (effective 2028-03-15, watermark seal `SEAL-IBERRED-MESETA-2028-03-10`). Four out-of-scope archives (`portugal_ren_imbalance_archive_2027.csv`, `ebro_sister_bess_benchmark_2027.csv`, `pyrenees_hydro_snowpack_2027.csv`, `madrid_municipal_grid_tariff_2028.xlsx`) are explicitly excluded in both `schedule_ir_bal_2028.pdf` Sec. 1.1 and `iberred_reserve_schedule_2028.xlsx` (`Hub_Scope_Register`).
-3. **Vocabulary & Giveaway Sweep (Gate B / Part B.11):** Scanning all 14 files (including unzipped `.xlsx` XML, SQLite tables including all 144 `field_patrol_notes`, PDF text, and `iberred_telemetry_conformation_etl.py`) yields **zero** hits for `morley`, `zivot`, `uc-ur`, `kitagawa`, `hmm`, `svj`, `maddala`, `short-side`, `disequilibrium`, `correlated`, `orthogonal`, `kalman`, `beveridge`, `mancini`, or `bipower`. Every action token in `Final Recommendation` (`FCR_50MW`, `VPP_30MW`, `MID`, `IberRed`, `Meseta Norte`, `IR-BAL-2028`, `BESS`) appears verbatim in `schedule_ir_bal_2028.pdf` and `iberred_reserve_schedule_2028.xlsx`.
-4. **Conformation ETL Verification (`inputs/iberred_telemetry_conformation_etl.py` v2.4.0):** Executed into `/tmp/holistic-ag_task14-determinism-20c4z54n/work/staged/` (`--diagnostics`), passing **6/6** structural QA checks (`V01`–`V06`), `continuous_utc_spine = true`, `full_join_coverage = true`, exact match on every integer count:
-
-| Stream | Raw | Conformed | Superseded Dup | Quarantined | Unit Conv. | DST Folds | Pruned | Statuses Retained | Match |
-|---|---:|---:|---:|---:|---:|---:|---:|---|---|
-| `wind_scada_15min` | 37,460 | 35,040 | 1,921 | 499 | 5,590 | 4 | 0 | `VALID` (900s spine) | Exact |
-| `mibel_imbalance_15min` | 37,561 | 35,040 | 1,988 | 533 | 6,151 | 5 | 0 | `SETTLED` (900s spine) | Exact |
-| `ree_ace_10min` | 55,466 | 52,560 | 2,062 | 844 | 7,915 | 6 | 0 | `FINAL` (600s spine) | Exact |
-| `dso_substation_dr` | 5,184 | 4,800 | 285 | 99 | 760 | 0 | 0 | `FINAL` (48 subs) | Exact |
-| `vpp_oem_registry` | 604 | 480 | 28 | 48 | 70 | 0 | 48 | `ACTIVE` (480 units) | Exact |
+1. **Answer present:** **PASS.** All four author answer blocks (`Final recommendation`, `Answers to the supplementary questions`, `Step-by-step solution`, `Alternative answers / paths`) are complete with concrete computed figures and proper structural labels (`Independent step 1`, `Independent step 2`, `Independent step 3`, `Combine`).
+2. **Inputs belong to task:** **PASS.** All 14 input files under `/tmp/holistic-ag_task14-determinism-9jk60__v/inputs/` belong to IberRed Grid Storage and Balancing S.A., Meseta Norte Balancing Hub (`ES_MESETA_NORTE`), Spanish MIBEL / REE (`ES_MIBEL`, `REE_ES_PENINSULA`), calendar-2027 conformed telemetry, and Schedule `IR-BAL-2028` (effective `2028-03-15`, watermark seal `SEAL-IBERRED-MESETA-2028-03-10`).
+3. **Vocabulary & Gate B grounding:** **PASS.** Every distinctive term in the Final Recommendation (`FCR_50MW`, `VPP_30MW`, `MID`, `IberRed Grid Storage and Balancing S.A.`, `Meseta Norte`, `IR-BAL-2028`, `BESS`, `VPP`) and every contractual constant (`250.00`, `18,500`, `0.15`, `105.0 MWh`, `6.20`, `4.00`, `400`, block grid `20..80 MW`, inclusive lower-bound tiers `[0,15)..[45,+inf)` and bands `LOW < 155 / MID [155,245) / HIGH >= 245`, lower-MW exact tie-break) is explicitly filed in both `schedule_ir_bal_2028.pdf` and `iberred_reserve_schedule_2028.xlsx`.
+4. **ETL Conformation & Anomaly Audit:** Running `iberred_telemetry_conformation_etl.py` v2.4.0 and independently auditing raw status x revision tables confirms `6/6` integrity checks PASS and zero conformation ambiguity (`AMENDED` rows are strictly `R1` superseded by `R2` `VALID`/`SETTLED`/`FINAL`/`ACTIVE` rows across every stream):
+   - `wind_scada_15min`: `37,460 -> 35,040` (`dup=1,921`, `quar=499`, `unit=5,590`, `fold=4`) — exact match.
+   - `mibel_imbalance_15min`: `37,561 -> 35,040` (`dup=1,988`, `quar=533`, `unit=6,151`, `fold=5`) — exact match.
+   - `ree_ace_10min`: `55,466 -> 52,560` (`dup=2,062`, `quar=844`, `unit=7,915`, `fold=6`) — exact match.
+   - `dso_substation_dr`: `5,184 -> 4,800` (`dup=285`, `quar=99`, `unit=760`) — exact match.
+   - `vpp_oem_registry`: `604 -> 480` (`pruned=48`, `dup=28`, `quar=48`, `unit=70`) — exact match.
+   - Legacy v2.4 staging baselines: `c_opp = 2691.53 EUR k/MW-yr` (`HIGH`), `sigma_jump = 25.1873 MW` (`587` flagged), `R_vpp = 10.7409 MW` (`beta_DR = 0.102294`, `VPP_10MW`), selecting `FCR_20MW|VPP_10MW|HIGH` — exact match.
 
 ---
 
-## Part A: Independent Correctness Audit — PASS
+## Part A: Independent Numerical Reproduction & Internal Consistency
 
-All figures were independently derived in `python3 -I` from the conformed CSVs before comparison.
+### 1. Deciding Figures Comparison Table
 
-### A.1 Independent Step 1 (`c_opp`, `sigma_c`, `rho`, `MID`)
+| Step | Figure / Conclusion | Independent Audit Value | Author Value | Status |
+|---|---|---:|---:|---|
+| **Main** | Recommendation | `FCR_50MW\|VPP_30MW\|MID` | `FCR_50MW\|VPP_30MW\|MID` | **AGREE** |
+| **Combine** | `C(FCR_50MW)` (EUR M/yr) | `13.3196` | `13.3196` | **AGREE** |
+| **Combine** | `R_bess(50)` (MW) | `17.9252` | `17.9252` | **AGREE** |
+| **Combine** | Cost breakdown: opp / cong / pen (EUR M/yr) | `3.4802 / 0.9961 / 8.8433` | `3.4802 / 0.9961 / 8.8434` | **AGREE** (0.0001 rounding) |
+| **Combine** | Continuous minimizer `R*` (`R_bess*`) (MW) | `49.5239` (`17.4491`) | `49.524` (`17.449`) | **AGREE** |
+| **Combine** | Runner-up `FCR_40MW` & margin (EUR M/yr) | `14.1137` (`+0.7941`) | `14.1138` (`+0.7942`) | **AGREE** |
+| **Combine** | Rank 3–7 (`60/70/30/80/20 MW`, EUR M/yr) | `14.1560 / 16.3342 / 17.3321 / 19.6479 / 24.2643` | `14.1560 / 16.3342 / 17.3321 / 19.6480 / 24.2643` | **AGREE** |
+| **Combine** | `FCR_50MW` thresholds (`c_opp`; `sigma_jump`) | `(110.51, 273.57)`; `(25.42, 35.19)` | `(110.52, 273.57)`; `(25.42, 35.19)` | **AGREE** |
+| **Step 1** | `beta_W` (EUR/MWh per MW) | `-0.320499` (KF & MA2) | `-0.320498` | **AGREE** |
+| **Step 1** | `phi_1`, `phi_2`, `sigma_eta`, `sigma_eps` | `1.123697`, `-0.393141`, `0.304700`, `0.422115` (KF MLE) | `1.123627`, `-0.393109`, `0.304747`, `0.422132` | **AGREE** |
+| **Step 1** | `rho = Corr(eta_t, eps_t)` | `-0.917328` (KF) / `-0.917350` (MA2) | `-0.917340` | **AGREE** |
+| **Step 1** | `sigma_c` (EUR/MWh) & `c_opp` (EUR k/MW-yr) | `0.776645` (`194.1613`, KF) / `0.776355` (`194.0887`, MA2) | `0.776607` (`194.1518`) | **AGREE** (`<=0.03%`) |
+| **Step 1** | `ADF(4) t`, `min S_dy/S_dy(0)`, `LB(24)`, `KF LL` | `-2.7681`, `0.1922`, `Q=16.24 (p=0.8792)`, `-985.0882` | `-2.77`, `0.1921`, `Q=16.24 (p=0.8791)`, `-985.0882` | **AGREE** |
+| **Step 1** | RTS posterior RMS & BN filtered SD (`c_opp`) | `0.776465` (`194.12`) & `0.219120` (`54.78`) | `0.776240` (`194.06`) & `0.219027` (`54.76`) | **AGREE** |
+| **Step 2** | `RV_ann` / `RV_hr` (MW^2) | `44,492,291.26` / `5079.0287` | `44,492,291.26` / `5079.0287` | **AGREE** |
+| **Step 2** | `IV_ann` / `IV_hr` (`K=21`, finite-edge / inf-edge) | `28,150,317` / `3213.51` (`28,173,887` inf) | `28,149,073.38` / `3213.3645` | **AGREE** (`0.004%`) |
+| **Step 2** | `JV_ann` / `JV_hr` (`JV%`) | `16,341,974` / `1865.52` (`36.73%`) | `16,343,217.88` / `1865.6641` (`36.73%`) | **AGREE** (`0.008%`) |
+| **Step 2** | `sigma_jump` (MW, `K=21` finite-edge) | `29.7212` (`29.6998` inf-edge) | `29.7223` | **AGREE** (`0.004%`) |
+| **Step 2** | `HMM K=21` params (`p, m_j, v_j, phi, tau`) | `10.40%, 2.4498, 0.2150, 0.9245, 0.2023` | `10.40%, 2.4496, 0.2149, 0.9244, 0.2024` | **AGREE** |
+| **Step 2** | `K=21` Cal-Q4 PIT (Ov / Calm / Storm `JB p`; `LL`) | `0.6440 / 0.8192 / 0.6861`; `-59,587.3` | `0.6542 / 0.8273 / 0.6856`; `-59,585.8` | **AGREE** |
+| **Step 2** | `K=21` Eq-Q4 PIT (`var, kurt, JB p, tail3`) | `0.9799, -0.0457, 0.5796, 0.262%` | `0.9796, -0.0441, 0.5998, 0.260%` | **AGREE** |
+| **Step 3** | `beta_DR` (kW/kWh) & `R_vpp` (MW) | `0.305474` & `32.0748` (`VPP_30MW`) | `0.305474` & `32.0748` (`VPP_30MW`) | **AGREE** |
+| **Step 3** | `feeder_bind_rate`, `logLik`, `BIC` | `0.651798`, `-14379.4314`, `28826.67` | `0.651798`, `-14379.4314`, `28826.67` | **AGREE** |
+| **Step 3** | `sigma_vpp`, `sigma_grid`, min `peak_shave_kw` | `5.1793`, `5.4826`, `14.2407` | `5.1793`, `5.4826`, `14.2407` | **AGREE** |
+| **Step 3** | Crossing zone (`\|mS-mD\|<=3` mean, `t`) | `+0.0364 kW`, `t = +0.2686` | `+0.0364 kW`, `t = +0.27` | **AGREE** |
 
-| Metric | Independently Derived | Author Value | Status |
-|---|---:|---:|---|
-| `beta_W` (EUR/MWh per MW) | `-0.320498` | `-0.320498` | Exact |
-| `phi_1`, `phi_2` | `1.123627`, `-0.393109` | `1.123627`, `-0.393109` | Exact |
-| `sigma_eta`, `sigma_eps` (EUR/MWh) | `0.304748`, `0.422132` | `0.304747`, `0.422132` | Exact (1e-6) |
-| `rho = Corr(eta_t, eps_t)` | `-0.917340` | `-0.917340` | Exact |
-| `sigma_c` (unconditional population, EUR/MWh) | `0.776607` (`0.776355` alt. MA init) | `0.776607` | Exact |
-| `c_opp = 250 * sigma_c` (EUR k/MW-yr) | `194.1519` (`194.0886` alt. MA init) | `194.1518` | Exact |
-| Opportunity Band | `MID` (`[155, 245)`) | `MID` | Exact |
-| `logLik` / `BIC` (`k = 6`, `n = 35,037`) | `-984.4452` / `2031.68` | `-984.4452` / `2031.68` | Exact |
-| `LB24 Q` / `p` | `16.24` / `0.8791` | `16.24` / `0.8791` | Exact |
-| Diffuse Kalman `ll_kalman` | `-985.0886` | `-985.0882` | Exact (4e-4) |
-| `bn_filt_sd` (`c_opp`) | `0.219117` (`54.78`) | `0.219027` (`54.76`) | Agree (0.04%) |
-| `rts_point_sd` (`c_opp`) | `0.730789` (`182.70`) | `182.63` | Agree (0.04%) |
-| `rts_post_rms` (`c_opp`) | `0.776465` (`194.12`) | `0.776240` (`194.06`) | Agree (0.03%) |
-| `ADF(4)` `t`-stat on `y_t = P - beta_W * W` | `-2.7681` | `-2.77` | Exact |
-| Spectral dip `min S_dy / S_dy(0)` | `0.1922` (model); `0.1825` (Bartlett) | `0.1921` | Exact |
-| `ARIMAX(2,1,2) + MNZ` `c_opp` | `194.1519` (`194.0887` alt. MA init) | `194.1519` | Exact |
+### 2. Internal Consistency & Alternatives Box Verification
 
-*Seed check:* Multi-start BFGS across 3 independent random seeds (`7, 99, 2027`) converges identically to 6 decimal places (`rho = -0.917350`, `c_opp = 194.088633` / `194.151850`).
-
-### A.2 Independent Step 2 (`RV`, `IV`, `JV`, `sigma_jump`, Q4 PIT Calibration)
-
-| Metric | Independently Derived | Author Value | Status |
-|---|---:|---:|---|
-| `RV_ann` (MW^2/yr) / `RV_hr` (MW^2/hr) | `44,492,291.26` / `5079.0287` | `44,492,291.26` / `5079.0287` | Exact |
-| Kitagawa `K = 21` `p_jump` | `10.40%` | `10.40%` | Exact |
-| `m_j`, `v_j`, `phi`, `tau` | `2.4498`, `0.2150`, `0.9245`, `0.2023` | `2.4496`, `0.2149`, `0.9244`, `0.2024` | Agree (<=1e-4) |
-| `IV_ann` (MW^2/yr) / `IV_hr` (MW^2/hr) | `28,144,401` / `3212.83` (pre-E); `28,173,887` / `3216.20` (post-E) | `28,149,073.38` / `3213.3645` | Agree (0.017%) |
-| `JV_ann` (MW^2/yr) / `JV_hr` (MW^2/hr) | `16,347,890` / `1866.20` (pre-E); `16,318,405` / `1862.83` (post-E) | `16,343,217.88` / `1865.6641` | Agree (0.029%) |
-| `sigma_jump = sqrt(JV_ann / 18,500)` (MW) | `29.7266` (pre-E) / `29.6998` (post-E) | `29.7223` | Agree (0.015%) |
-| Q4 PIT `var` / `kurt` / `JB p` / `P(|z|>3)` | `0.9799` / `-0.0448` / `0.5913` / `0.264%` | `0.9796` / `-0.0441` / `0.5998` / `0.260%` | Agree (PASS) |
-| Converged `K = 21` (80 EM iters) | `p = 9.82%`, `sigma_jump = 29.3575 MW`, Q4 `JB p = 0.5862` | — | Stable PASS |
-
-### A.3 Independent Step 3 (`beta_DR`, `R_vpp`, `feeder_bind_rate`, `VPP_30MW`)
-
-| Metric | Independently Derived | Author Value | Status |
-|---|---:|---:|---|
-| Conformed events / active DERs / min `peak_shave_kw` | `4,800` / `480` / `14.2407 kW` | `4,800` / `480` / `14.2407 kW` | Exact |
-| `beta_DR` (kW/kWh) | `0.305474` | `0.305474` | Exact |
-| `R_vpp = 105.0 * beta_DR` (MW) | `32.0748` (`VPP_30MW`) | `32.0748` (`VPP_30MW`) | Exact |
-| `feeder_bind_rate` | `0.651798` (65.18%) | `0.651798` (65.18%) | Exact |
-| `sigma_vpp`, `sigma_grid` (kW) | `5.1793`, `5.4826` | `5.1793`, `5.4826` | Exact |
-| `logLik` / `BIC` (`k = 8`, `n = 4,800`) | `-14379.4314` / `28826.67` | `-14379.4314` / `28826.67` | Exact |
-| Crossing zone `|m_S - m_D| <= 3 kW` (`n = 1,055`) | mean `+0.0364 kW`, `t = +0.27` | `+0.0364 kW`, `t = +0.27` | Exact |
-
-*Seed check:* Three randomized starting vectors (`Seed 1, 2, 3`) converge identically to `beta_DR = 0.305474`, `R_vpp = 32.0748 MW`, `ll = -14379.4314`.
-
-### A.4 Combine Step (`C(R)` across `FCR_20MW..FCR_80MW`)
-
-| Rank | Block | `R_bess` (MW) | Opp (M) | Cong (M) | Penalty (M) | Derived Total (M/yr) | Author Total (M/yr) | Diff vs #1 |
-|---:|---|---:|---:|---:|---:|---:|---:|---:|
-| 1 | **`FCR_50MW`** | `17.9252` | `3.4802` | `0.9961` | `8.8434` | **`13.3196`** | **`13.3196`** | `+0.0000` |
-| 2 | `FCR_40MW` | `7.9252` | `1.5387` | `0.1947` | `12.3804` | `14.1138` | `14.1138` | `+0.7942` |
-| 3 | `FCR_60MW` | `27.9252` | `5.4217` | `2.4174` | `6.3168` | `14.1560` | `14.1560` | `+0.8364` |
-| 4 | `FCR_70MW` | `37.9252` | `7.3632` | `4.4588` | `4.5121` | `16.3342` | `16.3342` | `+3.0146` |
-| 5 | `FCR_30MW` | `0.0000` | `0.0000` | `0.0000` | `17.3321` | `17.3321` | `17.3321` | `+4.0125` |
-| 6 | `FCR_80MW` | `47.9252` | `9.3048` | `7.1202` | `3.2230` | `19.6480` | `19.6480` | `+6.3284` |
-| 7 | `FCR_20MW` | `0.0000` | `0.0000` | `0.0000` | `24.2643` | `24.2643` | `24.2643` | `+10.9447` |
-
-- Continuous optimum: `R* = 49.5239 MW` (`R_bess = 17.4491 MW`), matching author's `49.524 MW` / `17.449 MW`.
-- 1D `FCR_50MW` stability bounds: `c_opp in (110.51, 273.57) EUR k/MW-yr` (author: `110.52` to `273.57`), `sigma_jump in (25.42, 35.19) MW` (author: `25.42` to `35.19`), `R_vpp in (19.27, 45.56) MW`.
+- **All totals, identities, and cost equations check out identically:** `IV_hr + JV_hr = 5079.0287 = RV_hr`; `C(50) = 3.4802 + 0.9961 + 8.8433 = 13.3196 EUR M/yr`; all 7 discrete blocks and exact sensitivity thresholds reproduce.
+- **Every valid route and wrong approach in the Alternatives Box was independently coded and confirmed:**
+  - **Step 1 Valid Routes:** `ARIMAX(2,1,2)+MNZ` (`194.09`), `2-step Diff-OLS + UC-UR` (`194.07`), `Whittle Spectral` (`194.17`), `Split-Half UC-UR` (`194.16` avg / `194.23` RMS), `RTS Posterior RMS` (`194.12`), `UC-UR AR(3)` (`203.68`, `+8.46` BIC), `RTS smoothed point SD` (`182.70`) — all in `MID`, all lock `FCR_50MW|VPP_30MW|MID`.
+  - **Step 2 Valid Routes & Scale-Proportional LOO Clarification:**
+    - `Kitagawa HMM-SVJ K=17` (`29.23 MW`, causal Q4 `LL = -59,619.5`, Calm/Storm `JB p = 0.6105 / 0.6343`, PASS),
+    - `K=21` (`29.72 MW`, `LL = -59,587.3`, `0.8192 / 0.6861`, PASS),
+    - `K=25` (`30.04 MW`, `LL = -59,567.0`, `0.8757 / 0.7503`, PASS),
+    - `HMM Merton-Scaled (p<=15%)` (`27.19 MW`, `LL = -59,607.8`, `0.7195 / 0.6044`, PASS),
+    - `Hourly Log-GARCH(1,1)-Bimodal (raw, p<=15%)` (`33.99 MW`, `p=14.76%`, `LL = -59,580.4`, `0.6725 / 0.5342`, PASS — author `33.7104 MW`, `LL = -59,581.0`),
+    - `Scale-Proportional Bimodal (+/- m_j * sigma_t) LOO Gaussian-Kernel SVJ-EM` (`bw=12`: `30.78 MW`, `bw=16`: `30.72 MW`, `bw=24`: `30.56 MW`, `bw=24 octile`: `31.18 MW` — author `31.21 / 31.13 / 30.78 / 31.54 MW`; all PASS Calm/Storm Q4 with zero scale inversion, clearly distinct from fixed-`J` separate-Gaussian LOO `Unif hw=12` hard `20.03`/`20.46 MW`, model-IV `17.08 MW`).
+  - **Step 3 Valid Routes:** `Truncated-Normal EM` (converges toward `32.07 MW`), `Student-t15` (`31.8785 MW`), `Logistic` (`31.5362 MW`), `Correlated BVN` (`31.2502 MW`, `rho=0.0805`), `4-Corridor Stratified MN` (`32.4235 MW`), `Clark-expectation NLLS` (`30.5191 MW`, SSE cut `1404.65`, `F=59.04`) — all `VPP_30MW`, all lock `FCR_50MW|VPP_30MW|MID`.
+- **Minor wording precision observation (non-blocking):** In Supplementary Q3, the author describes `HMM-SVJ K=21` (`Q4 LL = -59,585.8`) as having *"leading held-out Q4 strictly causal predictive log-likelihood"*, whereas in Step-by-Step and the Alternatives Box the author reports `K=25` (`-59,565.5`) and `Hourly Log-GARCH(1,1)-Bimodal` (`-59,581.0`) above `-59,585.8`. Our continuum check confirms that the Kitagawa HMM-SVJ family **is** indeed the uncontested highest causal Q4 LL family (`K=31: -59,548.6`, `K=41: -59,533.1`, `K=61: -59,524.6` at `sigma_jump = 31.16 MW`), beating every non-HMM model (`Hourly Log-GARCH` by `+56` LL points and all rejected models by `+124` to `+581` LL points), and all `K=17..61` plus `Hourly Log-GARCH` unanimously lock `FCR_50MW|VPP_30MW|MID`. An optional 1-clause wording refinement in Supplementary Q3 (*"leading state-space family on held-out Q4 strictly causal predictive log-likelihood (`-59,585.8` at `K=21`, `-59,565.5` at `K=25`)"*) would make that phrasing airtight without altering any figure or deliverable.
 
 ---
 
-## Part B: Adversarial Determinism, Rivals & Non-Giveaway Audit — PASS (PINNED)
+## Part B: Adversarial Determinism Stress Test & Fork List
 
-### B.1 Step 1 Adversarial Rival Battery (22 Specifications Run in Code)
+### 1. Deciding Steps & Margin Analysis
 
-| Specification | `k` | `BIC` (`Delta BIC`) | `LB24 Q` (`p`) | `c_opp` (EUR k/MW-yr) | Band / Call | Sec. 2.1 Gate |
-|---|---:|---:|---:|---:|---|---|
-| **Joint `UC-UR-X AR(2)` [Baseline]** | **6** | **2031.68 (`0.00`)** | **16.2 (`0.8791`)** | **194.15** | **`MID` / `FCR_50MW`** | **WINNER (Min BIC + White)** |
-| `ARIMAX(2,1,2) + MNZ` | 6 | 2031.68 (`0.00`) | 16.2 (`0.8791`) | 194.15 | `MID` / `FCR_50MW` | Valid (exact bijection) |
-| `2-step Diff-OLS + UC-UR` | 5 | — (fixed `beta_W`) | 16.0 (`0.8830`) | 194.07 | `MID` / `FCR_50MW` | Valid (holds call) |
-| `Whittle Spectral UC-UR` | 6 | — (freq domain) | — | 194.17 | `MID` / `FCR_50MW` | Valid (holds call) |
-| `Split-Half Pooled UC-UR` | 6 | — | — | 194.16 | `MID` / `FCR_50MW` | Valid (holds call) |
-| `Diffuse Kalman RTS Post. RMS` | 6 | — | — | 194.12 | `MID` / `FCR_50MW` | Valid (holds call) |
-| `RTS Smoothed Point SD` | 6 | — | — | 182.70 | `MID` / `FCR_50MW` | Shrunk mean, still `MID`/`FCR_50MW` |
-| `UC-UR AR(2) + drift` | 7 | 2039.09 (`+10.07`) | 16.2 (`0.8792`) | 194.10 | `MID` / `FCR_50MW` | Worse BIC, holds call |
-| `UC-UR AR(2) + Meas` | 7 | 2041.64 (`+9.96`) | 15.7 (`0.8972`) | 200.72 | `MID` / `FCR_50MW` | Worse BIC, holds call |
-| `UC-UR AR(3)` | 7 | 2041.93 (`+10.25`) | 15.8 (`0.8947`) | 196.70 | `MID` / `FCR_50MW` | Worse BIC, holds call |
-| `UC-UR ARMA(2,1)` | 7 | 2042.14 (`+10.46`) | 16.2 (`0.8791`) | 193.90 | `MID` / `FCR_50MW` | Worse BIC, holds call |
-| `UC-UR AR(4)` | 8 | 2042.35 (`+10.67`) | 15.5 (`0.9059`) | 199.32 | `MID` / `FCR_50MW` | Worse BIC, holds call |
-| `UC-UR + 1/2/3 Diurnal Harmonics` | 8–12 | 2041.8–2077.4 (`+10.2..+45.7`) | pass | 194.20–195.50 | `MID` / `FCR_50MW` | Worse BIC, holds call |
-| `LLT + AR(2) UC-UR` | 7 | 2108.49 (`+76.82`) | 15.9 (`0.8904`) | 194.39 | `MID` / `FCR_50MW` | Worse BIC, holds call |
-| `Harvey Trig UC-UR` | 7 | 2090.00 (`+58.32`) | 64.7 (`0.0000`) | 109.76 | `LOW` / `FCR_60MW` | **REJECTED** (BIC `+58.3` & LB24 fail) |
-| `UC-0 AR(4)` | 7 | 2689.32 (`+657.6`) | 514.0 (`0.0000`) | 397.36 | `HIGH` / `FCR_40MW` | **REJECTED** (BIC & LB24 fail) |
-| `ARMAX(1,1,1)` (`AR(1)` cycle) | 4 | 2957.24 (`+925.6`) | 835.7 (`0.0000`) | — | — | **REJECTED** (BIC & LB24 fail) |
-| `UC-0 ARMA(2,1)` | 6 | 3010.45 (`+978.8`) | 668.7 (`0.0000`) | 488.12 | `HIGH` / `FCR_40MW` | **REJECTED** (BIC & LB24 fail) |
-| `LLT + AR(2) UC-0` | 6 | 4533.82 (`+2502`) | 2159 (`0.0000`) | 431.98 | `HIGH` / `FCR_40MW` | **REJECTED** (BIC & LB24 fail) |
-| `UC-0 AR(2)` (`cap=0.980` / `0.985` / `0.995`) | 5 | 5814 / 5721 / 5396 (`+3364..+3783`) | 3780 / 3357 (`0.0000`) | 353.85 / 412.47 / 730.92 | `HIGH` / `FCR_40MW` | **REJECTED** (BIC & LB24 fail) |
-| `UC-0 AR(2)+Meas` | 6 | 5731.67 (`+3700`) | 3357 (`0.0000`) | 412.47 | `HIGH` / `FCR_40MW` | **REJECTED** (BIC & LB24 fail) |
-| `Level-OLS + UC-UR` | 5 | 6210.05 (`+4181`) | 20.3 (`0.6807`) | 216.78 | `MID` / `FCR_50MW` | **REJECTED** (BIC `+4181`) |
-| `Harvey Trig UC-0` | 5 | 12511.5 (`+10480`) | 8828 (`0.0000`) | 159.79 | `MID` / `FCR_50MW` | **REJECTED** (BIC & LB24 fail) |
-| `BN filt SD` / `Diff15` / `HP(1600)` / `Hamilton` / `Roll24h` | — | non-likelihood / shrunk | — | 54.78 / 75.08 / 126.79 / 398.28 / 448.40 | Flips band/block | **REJECTED** (Sec. 2.1 population `sigma_c` & BIC rules) |
+- **Committed Answer:** `FCR_50MW|VPP_30MW|MID` (`c_opp = 194.1518`, `sigma_jump = 29.7223`, `R_vpp = 32.0748`, `C(50) = 13.3196 EUR M/yr`, runner-up `FCR_40MW = 14.1138 EUR M/yr`, margin `+0.7942 EUR M/yr`).
+- **Worst-Corner Joint Valid-Route Stress Test:** Evaluating the Cartesian extremes across all qualifying routes of all three steps simultaneously (`c_opp in [194.06, 200.91]`, `sigma_jump in [27.26, 33.71]`, `R_vpp in [31.25, 32.42]`) yields `FCR_50MW|VPP_30MW|MID` at **every corner** with minimum runner-up margin `EUR +0.1991 M/yr` (`R* in [46.21, 53.66] MW`).
+- **Step 2 Margin Note (Thin-but-Clean vs Contested):** Across the qualifying causal Step 2 family (`HMM-SVJ K=17..61` `29.23–31.16 MW`, `B=1/3` `26.54–28.39 MW`, `HMM Merton-Scaled` `27.19 MW`, `Hourly Log-GARCH-Bimodal` `33.99 MW`), every single qualifying model stays strictly inside the `FCR_50MW` decision corridor `(25.42, 35.19) MW` (minimum clearance `1.12 MW` at `B=1` / `1.20 MW` at `Log-GARCH` and `>= 4.0 MW` across the leading `K=17..61` HMM-SVJ continuum `[29.23, 31.16] MW`). No qualifying variant crosses either boundary.
 
-**Step 1 Finding:** **100% PINNED.** Joint `UC-UR-X AR(2)` is the unique global BIC minimizer passing `LB24 p >= 0.05`. Notably, `Harvey Trig UC-UR` (the only correlated competitor that would have left `MID` at `109.76`) fails *both* BIC (`+58.32`) and `LB24` (`Q = 64.7, p = 0.0000`). Sec. 2.1 contains zero method giveaways—default `statsmodels.UnobservedComponents` (`UC-0`) fails dramatically until the analyst discovers the spectral trough (`0.1921 < 1`) and allows `rho != 0`.
+### 2. Step 2 Loophole Closure Audit (Schedule Section 2.2)
 
----
+Updated Schedule Section 2.2 enforces five joint `WHAT` requirements: (i) additive partition using **model-implied `IV_ann`** summed across all 52,560 intervals (not realized squared ACE on hard non-trip intervals), (ii) discrete trip share `<= 15%`, (iii) strictly positive incremental trip variance above local continuous diffusion, (iv) untruncated unit-variance Gaussian diffusion on held-out Q4 2027 **overall AND separately in calm (below-median local vol) and stormy (above-median local vol) regimes** (`JB p >= 0.05`, `|kurt| <= 0.15`, `var in [0.94, 1.06]`, `P(|z|>3.0) >= 0.15%`, local vol excluding interval `t`), and (v) selecting the **highest held-out Q4 strictly causal predictive log-likelihood** among qualifying decompositions.
 
-### B.2 Step 2 Adversarial Rival Battery (36+ Specifications Run in Code)
+Every prior loophole AND every newly constructed adversarial rival was tested in code:
+1. **Fixed-`J` Separate-Gaussian LOO Mixtures (`Unif hw=12`, `Unif hw=16`, `Tri hw=22`, `Unif W=30`) — COMPLETELY CLOSED ON FOUR INDEPENDENT GROUNDS:**
+   - **Scale inversion (violates positive incremental variance):** `J = 39.00–39.73 MW <= sigma_local` on **11.67%–12.38%** of intervals!
+   - **Hard vs Model-implied `IV_ann`:** Hard-partition `sigma_jump = 17.43–20.03 MW` (`FCR_40MW`) relies on non-trip squared ACE; model-implied `IV_ann` gives `16.54–17.68 MW` (`FCR_40MW`).
+   - **Held-out Calendar-Q4 Calm & Storm Halves:** Under hard partition, ALL FOUR fail **Overall** (`JB p = 0.0000–0.0001`), **Calm Q4** (`JB p = 0.0000–0.0001`, `kurt = -0.344 to -0.257`, `tail3 = 0.000% < 0.15%`), AND **Storm Q4** (`JB p = 0.0000`, `kurt = +0.733 to +0.799`). Even under soft posterior weights, ALL FOUR still fail **Overall** (`JB p = 0.0000`, `kurt = +0.387 to +0.421`) and **Storm Q4** (`JB p = 0.0000`, `kurt = +0.827 to +0.873`)!
+   - **Strictly Causal Q4 Predictive LL:** `-60,105.3` to `-59,935.7`, trailing `HMM-SVJ K=21` (`-59,587.3`) by **348 to 518 LL points** (and `K=61` by **411 to 581 points**).
+2. **LOO Additive Constant-MW Mixtures (`LOO AddGaus Unif hw=12`, `Gauss bw=12`) — CLOSED:**
+   - Give `24.54 / 23.83 MW` (`FCR_40MW`), but FAIL **Overall Q4** (`JB p = 0.0008 / 0.0000`, `kurt = +0.174 / +0.249`) AND **Storm Q4** (`JB p = 0.0000`, `kurt = +0.450 / +0.492`), and trail on causal Q4 LL (`-60,032.5 / -59,872.4` vs `-59,587.3`).
+3. **Constant-MW HMMs (`HMM AddGaus`, `HMM SepGaus`) — CLOSED:**
+   - `HMM AddGaus` (`16.57 MW`, `FCR_40MW`) FAILS Overall (`kurt=+0.209, JB p=0.0000`) and Storm Q4 (`kurt=+0.422, JB p=0.0000`) and trails causal Q4 LL (`-59,682.0`).
+   - `HMM SepGaus` (`8.28 MW`, `FCR_30MW`) suffers **16.48% scale inversion**, FAILS Overall (`kurt=+0.249, JB p=0.0000`) and Storm Q4 (`kurt=+0.473, JB p=0.0000`), and trails causal Q4 LL (`-59,696.5`).
+4. **Multipower, Threshold, Global 2-GMM, Mancini LOO, and Raw GARCH-Merton — CLOSED:**
+   - `Bipower` (`16.75 MW`), `MedRV` (`19.38 MW`), `MinRV` (`21.37 MW`), `Tripower` (`19.35 MW`), `Static 3.5-SD` (`25.19 MW`), `MAD25 4.0s` (`14.73 MW`), `Local-BV 3.0/3.5/4.0s` (`18.76/13.03/8.74 MW`, LOO `15.18 MW`), and `Global 2-GMM` (`40.72/42.86 MW`, `p=23.92%`) all FAIL Q4 at `JB p = 0.0000`.
+   - `Mancini LOO (bw=12, c=2.85)` (`23.59 MW`) fails `P(|z|>3.0) = 0.000% < 0.15%` across Overall, Calm, and Storm.
+   - `Raw GARCH(1,1)-Merton` unconstrained (`35.52 MW`, `FCR_60MW`) violates `p <= 15%` (`p = 30.35%`); sparse-capped (`p = 15.00%`, `30.61 MW`) FAILS Q4 across Overall (`kurt=+0.211, p=0.0000`), Calm (`p=0.0435`), and Storm (`p=0.0003`); additive-jump `Raw GARCH-Merton` (`26.11 MW`) FAILS Q4 (`p=0.0000`, `LL=-59,756.8`).
+5. **Adversarial Hunt for Any New Loophole Under Literal Section 2.2 — ALL CLOSED OR LOCK `FCR_50MW`:**
+   - **Strongest Adversarial Rival Found (`HMM K=21 Student-t5 Jump, p<=15%`):** Gives `sigma_jump = 24.84 MW` (`FCR_40MW`, below `25.42 MW`) and barely scrapes past Q4 Gaussian calibration (`Overall JB p = 0.0522 >= 0.05`, Calm `p = 0.2537`, Storm `p = 0.2113`). **HOWEVER, Schedule Section 2.2's strictly causal held-out Q4 predictive log-likelihood rule decisively eliminates it**: `LL = -59,648.5` loses by **-61.2 points** to `HMM-SVJ K=21` (`-59,587.3`), **-68.1 points** to `Hourly Log-GARCH-Bimodal` (`-59,580.4`), **-81.5 points** to `HMM-SVJ K=25` (`-59,567.0`), and **-123.9 points** to `HMM-SVJ K=61` (`-59,524.6`)!
+   - `HMM K=21 Laplace Jump (p<=15%)`: `21.01 MW`, FAILS Q4 (`kurt=+0.1553, JB p=0.0034`, Storm `p=0.0493`) and loses causal Q4 LL (`-59,650.3`).
+   - `Hourly LogGARCH-MertonScaled`, `Hourly LogGARCH-Bimodal (jump-filt)`, `Hourly GARCH-Bimodal`, `Hourly EGARCH-Bimodal`, `Hourly EGARCH-MertonScaled`: all FAIL Q4 (`JB p = 0.0000` to `0.0349`), trail causal Q4 LL (`-59,681.9` to `-59,710.8`), and even their point estimates (`31.48–33.00 MW`) all still lock `FCR_50MW`.
+   - `HMM K=31/41/61`, `HMM no-Sheppard`, `HMM pdf-norm`, `HMM n_iter=35`, `HMM Asym-Bimodal`, `HMM B=3 (30-min)`, `HMM B=1 (10-min)`, and perturbed `HMM alt-init-A/B`: **EVERY SINGLE ONE** passes Overall, Calm, and Storm Q4 regimes (`PASS = True`) and lands in `26.54–31.16 MW`, unanimously locking **`FCR_50MW`**!
+   - Exogenous columns in `ree_ace_10min_telemetry_2027.csv`: `corr(ace^2, corridor_wind_mw) = -0.00085` and `corr(|ace|, |diff(corridor_wind_mw)|) = -0.00010` (pure noise); `freq_dev_mhz` is contemporaneous grid droop (`corr = -0.7589`), unusable for strictly causal forecasting.
 
-| Specification | `p_jump` | `sigma_jump` (MW) | Q4 `var` | Q4 `kurt` | Q4 `JB p` | Q4 `t3` | Sec. 2.2 Gate | Call |
-|---|---:|---:|---:|---:|---:|---:|---|---|
-| **Kitagawa HMM-SVJ `K=21` (16/14 it)** | **10.40%** | **29.72** | **0.980** | **-0.045** | **0.591** | **0.264%** | **PASS** | **`FCR_50MW`** |
-| Kitagawa HMM-SVJ `K=21` (80 it conv.) | 9.82% | 29.36 | 0.978 | -0.045 | 0.586 | 0.258% | **PASS** | `FCR_50MW` |
-| Kitagawa HMM-SVJ `K=17` / `K=25` / `K=31` | 10.2–10.4% | 29.23 / 30.04 / 30.19 | 0.976–0.983 | -0.063..-0.026 | 0.366–0.794 | 0.235–0.271% | **PASS** | `FCR_50MW` |
-| Kitagawa HMM-SVJ `B=3` (30m) / `B=12` (2h) | 10.2–10.6% | 28.26 / 30.75 | 0.974–0.984 | -0.055..-0.033 | 0.464–0.726 | 0.251–0.259% | **PASS** | `FCR_50MW` |
-| Kitagawa HMM-SVJ Calendar Q4 (`>= Oct 1`) | 10.40% | 29.72 | 0.978 | -0.041 | 0.636 | 0.261% | **PASS** | `FCR_50MW` |
-| Kitagawa HMM Merton-Scaled (`p <= 15%`) | 15.00% | 27.15 | 0.980 | +0.052 | 0.523 | 0.273% | **PASS** | `FCR_50MW` |
-| Kitagawa HMM Merton-Scaled (uncapped) | 16.29% | 27.69 | 0.980 | +0.041 | 0.675 | 0.263% | FAIL (`p > 15%`) | `FCR_50MW` |
-| LOO-Gauss SVJ-EM `bw=6, 12, 16, 24, 36` | 9.0–13.1% | 30.90–31.18 | 0.974–1.034 | -0.069..+0.096 | 0.074–0.787 | 0.236–0.269% | **PASS** | `FCR_50MW` |
-| LOO-Gauss SVJ-EM `bw=24` octile | 9.93% | 31.75 | 0.988 | +0.045 | 0.425 | 0.270% | **PASS** | `FCR_50MW` |
-| LOO-Gauss SVJ-EM `bw=48, 60, 72` | 7.7–8.0% | 30.95–31.39 | 0.950–0.964 | +0.140..+0.206 | 0.000–0.006 | 0.264–0.283% | FAIL (`JB`) | `FCR_50MW` |
-| LOO-Boxcar SVJ-EM `hW=12..54` (`+/-2h..9h`) | 9.1–14.1% | 31.09–31.44 | 0.980–1.025 | -0.058..+0.076 | 0.163–0.815 | 0.246–0.266% | **PASS** | `FCR_50MW` |
-| LOO-Boxcar SVJ-EM `hW=72, 90` (`+/-12h..15h`) | 8.4–8.6% | 31.19–31.38 | 0.964–0.971 | +0.118..+0.148 | 0.004–0.023 | 0.251–0.278% | FAIL (`JB`) | `FCR_50MW` |
-| Hourly JF-GARCH(1,1)-Bimodal (MLE, uncap!) | 10.36% | 32.07 | 0.993 | +0.098 | 0.068 | 0.295% | **PASS** | `FCR_50MW` |
-| Hourly JF-LogGARCH(1,1)-Bimodal (MLE, uncap!) | 10.31% | 32.85 | 0.991 | +0.101 | 0.058 | 0.278% | **PASS** | `FCR_50MW` |
-| Hourly Raw GARCH(1,1)-Bimodal (`p <= 15%`) | 15.00% | 32.87 | 0.988 | +0.063 | 0.361 | 0.272% | **PASS** | `FCR_50MW` |
-| Hourly Raw Log-GARCH(1,1)-Bimodal (`p <= 15%`) | 15.00% | 33.77 | 0.992 | +0.053 | 0.451 | 0.271% | **PASS** | `FCR_50MW` |
-| Hourly Raw Log-GARCH(1,1)-Bimodal (uncap) | 30.57% | 36.44 | 0.995 | -0.005 | 0.933 | 0.249% | FAIL (`p > 15%`) | `FCR_60MW` |
-| Causal 1-sided Box `3h..18h` (`p <= 15%`) | 15.00% | 33.78–35.17 | 1.027–1.058 | -0.028..+0.096 | 0.111–0.894 | 0.263–0.305% | **PASS** | `FCR_50MW` |
-| Causal 1-sided Box `20h, 24h, 30h` (`p <= 15%`) | 15.00% | 35.38–36.13 | 1.028–1.029 | +0.112..+0.180 | 0.001–0.0496 | 0.308–0.316% | FAIL (`JB`) | `FCR_60MW` |
-| JumpFilt LinEWMA (MLE `0.93`, RM `0.94, 0.97`, `p<=15%`) | 15.00% | 34.45–34.89 | 1.020–1.042 | -0.036..+0.055 | 0.459–0.815 | 0.259–0.272% | **PASS** | `FCR_50MW` |
-| JumpFilt LogEWMA (MLE `0.96`, RM `0.94, 0.97`, `p<=15%`) | 15.00% | 33.08–34.99 | 1.026–1.029 | +0.032..+0.047 | 0.499–0.682 | 0.256–0.279% | **PASS** | `FCR_50MW` |
-| *Adversarial stress:* Lin/LogEWMA uncalibrated `lam=0.978–0.980` + forced `p<=15%` | 15.00% (uncap 16.3–21.2%) | 35.30–36.15 | 1.015–1.039 | +0.040..+0.111 | 0.053–0.614 | 0.264–0.297% | *See note below* | `FCR_60MW` |
-| Bipower / MedRV / MinRV / Tripower | 0% | 16.75 / 19.38 / 21.37 / 19.35 | 1.14–1.29 | +1.57..+1.93 | 0.0000 | 1.66–2.27% | **FAIL** (`var, kurt, JB`) | `FCR_40MW` |
-| 25-tick MAD `4.0s` / Local-BV `3.0–4.0s` | 0.2–1.7% | 9.80–20.71 | 0.94–1.31 | +0.35..+1.12 | 0.0000 | 0.00–2.22% | **FAIL** (`kurt, JB`) | `FCR_30/40MW` |
-| Static 3.5-SD (legacy v2.4) | 1.12% | 25.19 | 0.706 | +2.338 | 0.0000 | 0.686% | **FAIL** (`var, kurt, JB`) | `FCR_40MW` |
-| Global 2-GMM (zero-mean) | 23.91% | 40.72 | 0.926 | +0.378 | 0.0000 | 0.280% | **FAIL** (`p, var, kurt, JB`) | `FCR_60MW` |
-| Mancini LOO `bw=12 c=2.85` (`3.0–3.5`) | 0.9–2.9% | 23.59 (14.9–21.2) | 1.026 | +0.017 | 0.5320 | **0.000%** | **FAIL** (`t3 < 0.15%`) | `FCR_40MW` |
-| Raw GARCH(1,1)-Merton (uncap / `p<=15%`) | 30.38% / 15.0% | 35.53 / 29.42 | 0.991 / 0.984 | -0.006 / +0.206 | 0.987 / 0.0001 | 0.251 / 0.366% | **FAIL** (`p>15%` / `kurt, JB`) | `FCR_60/50MW` |
-| LOO-Gauss Merton `bw=16` (uncap / `p<=15%`) | 19.16% / 15.0% | 31.45 / 30.04 | 1.001 / 1.002 | +0.072 / +0.131 | 0.254 / 0.0145 | 0.292 / 0.312% | **FAIL** (`p>15%` / `JB`) | `FCR_50MW` |
-| 10m GARCH(1,1)-Bimodal (`p<=15%`) / Hr GARCH FixedMW | 7.5% / 13.2% | 29.90 / 26.78 | 0.984 / 0.982 | +0.129 / +0.398 | 0.013 / 0.0000 | 0.299 / 0.471% | **FAIL** (`JB`) | `FCR_50MW` |
+### 3. Comprehensive Fork List (26 Forks, All Run in Code)
 
-**Step 2 Finding (Critical Adversarial Assessment):** **PINNED (with Thin-Margin Improve Note).**
-Every principled, Q1–Q3-calibrated model passing Schedule Sec. 2.2—all Kitagawa HMM-SVJ grids/blocks/converged runs (`28.26–30.75 MW`), HMM Merton-Scaled (`27.15 MW`), LOO Gaussian-kernel SVJ-EM (`30.90–31.75 MW`), LOO Boxcar SVJ-EM (`31.09–31.44 MW`), MLE Hourly Jump-Filtered GARCH & Log-GARCH (`32.07–32.85 MW`, naturally sparse at `p = 10.3%`), Hourly Raw GARCH/Log-GARCH-Bimodal (`32.87–33.77 MW`), Causal 1-sided Box `3h–18h` (`33.78–35.17 MW`), and Q1–Q3 MLE or textbook RiskMetrics (`0.94`, `0.97`) JumpFilt Lin/LogEWMA (`33.08–34.99 MW`)—stays inside `(25.42, 35.19) MW` and locks **`FCR_50MW`**.
-- *Why the lone adversarial stress escape (`LinEWMA/LogEWMA` at `lam = 0.978–0.980` + forced `p <= 15%`) is NOT counted as an unpinned defensible rival:* Unconstrained, it fails `p <= 15%` (`16.3%–21.2%`); when calibrated on Q1–Q3 per Schedule Sec. 2.2 ("calibrated on Q1-Q3 2027"), MLE selects `lam = 0.93` (`LinEWMA`, `34.56 MW`) and `lam = 0.96` (`LogEWMA`, `34.22 MW`), both firmly `FCR_50MW`. Hard-coding `lam = 0.980` forfeits `452–1,147` log-likelihood points on Q1–Q3 (`544–674` on Q4 vs Kitagawa HMM-SVJ `-59,123.4`) and leaves `5`-sigma residual volatility clustering (`ac1(z^2) = +0.044 to +0.050` vs `-0.013` for LOO-Gauss), confirming it is a phase-lagged, misspecified smoothing choice rather than a defensible calibrated estimator.
-- *Thin-Margin Note (Part B.7):* Because the passing family spread (`27.15–34.99 MW`, or `27.26–33.71 MW` for author-listed routes) is `6.45–7.84 MW` against the `9.77 MW` `FCR_50MW` window `(25.42, 35.19) MW`, the gap to the upper boundary is less than twice the inter-family spread. Flagged transparently under **Improve**.
+| # | Fork / Choice Point | Step / Category | Computed Figure | Call | Leaves Band? | Flips Call? | Pin / Status |
+|---:|---|---|---:|---|---|---|---|
+| 1 | Out-of-scope archives (PT REN, Ebro, Pyrenees, Madrid) | Scope / Who counts | Excluded | `FCR_50MW\|VPP_30MW\|MID` | No | No | **PINNED** (Schedule Sec. 1.1 & XLSX `Hub_Scope_Register`) |
+| 2 | `AMENDED` vs `FINAL`/`VALID`/`SETTLED` dedup policy | Anomalies / Grain | Identical conformed panel | `FCR_50MW\|VPP_30MW\|MID` | No | No | **FORCED** (all `AMENDED` rows are `R1` superseded by `R2`) |
+| 3 | OEM `SUBSTATION_SUMMARY` rollups + `RETIRED`/`DIAGNOSTIC` | Who counts / Units | 480 active leaf DER units | `FCR_50MW\|VPP_30MW\|MID` | No | No | **PINNED** (Schedule Sec. 1.2 & ETL seal) |
+| 4 | Step 1: Exact Diffuse Kalman vs MNZ MA(2) vs `ARIMAX(2,1,2)` vs Whittle vs Split-Half vs 2-step Diff-OLS | Step 1 Valid Neighbours | `c_opp = 194.07–194.23` | `FCR_50MW\|VPP_30MW\|MID` | No | No | **VALID ROUTES** (all within `0.1%`, inside `MID`) |
+| 5 | Step 1: `UC-UR AR(3)` / `UC-UR + Drift` (fitted form ceiling) | Step 1 Ceiling | `203.68` (`+8.46` BIC) / `194.00` (`+10.07` BIC) | `FCR_50MW\|VPP_30MW\|MID` | No | No | **PINNED** (BIC penalty; both still `MID` & `FCR_50MW`) |
+| 6 | Step 1: Orthogonal `UC-0 AR(2)` / `+Meas` / `AR(4)` / `ARMA(2,1)` | Step 1 Wrong Family | `283.89–557.28` (`HIGH`) | `FCR_40MW\|VPP_30MW\|HIGH` | Yes | **Yes** | **PINNED** (Sec. 2.1 BIC `+1075` to `+3783`, `LB24 p=0.0000`, spectral trough `0.192 < 1`) |
+| 7 | Step 1: Orthogonal `AR3c/AR1u` (strongest Step 1 rival) | Step 1 Rival | `152.43` (`LOW`) / author `159.22` (`MID`) | `FCR_50MW\|VPP_30MW\|LOW/MID` | Yes | Yes (`LOW`) | **PINNED** (Sec. 2.1 random-walk `tau(t)` + BIC loses by `+16.75` to `+20.94`) |
+| 8 | Step 1: Beveridge-Nelson filtered `SD(E[c_t\|I_t])` vs population `sigma_c` | Step 1 Estimand | `54.78` (`LOW`) | `FCR_60MW\|VPP_30MW\|LOW` | Yes | **Yes** | **PINNED** (Sec. 2.1 explicit unconditional `sqrt(Var(c(t)))`, excludes `E[c(t)\|I_t]`) |
+| 9 | Step 1: Non-likelihood filters (`Diff15`, `Legacy OLS`, `HP(1600)`, `Hamilton(24,4)`, `Rolling-24h`) | Step 1 Non-MLE | `75.08 / 2691.53 / 126.79 / 398.28 / 448.40` | Flips to `LOW`/`HIGH` & `FCR_60/30/40` | Yes | **Yes** | **PINNED** (Sec. 2.1 requires predictive log-likelihood BIC + `LB(24)`) |
+| 10 | Step 2: Calendar Q4 (`39,312/13,248`) vs Equal-Quarter (`39,420/13,140`) | Step 2 Window | Both PASS (`JB p=0.644 / 0.580`) | `FCR_50MW\|VPP_30MW\|MID` | No | No | **INVARIANT** (no split sensitivity) |
+| 11 | Step 2: `Kitagawa HMM-SVJ` grid & frequency (`K=17..61`, `B=1/3/6`, finite/inf/pdf, Sheppard on/off, Asym-Bimodal) | Step 2 Neighbours & Ceiling | `sigma_jump = 26.54–31.16 MW` | `FCR_50MW\|VPP_30MW\|MID` | No | No | **VALID ROUTES** (all PASS Overall/Calm/Storm Q4; `K=61` tops causal LL `-59,524.6`) |
+| 12 | Step 2: `HMM Merton-Scaled (p<=15%)` & `Hourly Log-GARCH(1,1)-Bimodal (raw)` | Step 2 Qualifying Causal Families | `27.19 MW` (`-59,607.8`) & `33.99 MW` (`-59,580.4`) | `FCR_50MW\|VPP_30MW\|MID` | No | No | **VALID ROUTES** (both PASS all Q4 regimes & lock `FCR_50MW`) |
+| 13 | Step 2: Scale-Proportional Bimodal LOO Gaussian-Kernel SVJ-EM (`bw=12/16/24/octile`) | Step 2 Non-Causal Check | `30.56–31.18 MW` (author `30.78–31.54`) | `FCR_50MW\|VPP_30MW\|MID` | No | No | **VALID BENCHMARK** (zero inversion, PASS Calm/Storm Q4, locks `FCR_50MW`) |
+| 14 | Step 2: Fixed-`J` Separate-Gaussian LOO (`Unif hw=12/16`, `Tri hw=22`, `Unif W=30`) — hard & model-IV | Step 2 Prior Loophole | Hard `17.43–20.03 MW`; Model-IV `16.54–17.68 MW` | `FCR_40MW\|VPP_30MW\|MID` | Yes | **Yes** | **PINNED** (Sec. 2.2: `11.7–12.4%` scale inversion; FAILS Calm & Storm Q4 `p=0.0000`; causal LL `-348` to `-518` worse) |
+| 15 | Step 2: Constant-MW `HMM AddGaus` / `HMM SepGaus` & `LOO AddGaus` | Step 2 Constant-MW Rivals | `16.57 / 8.28 / 23.83–24.54 MW` | `FCR_40MW` / `FCR_30MW` | Yes | **Yes** | **PINNED** (Sec. 2.2: FAILS Overall & Storm Q4 `p<=0.0008`; `SepGaus` 16.5% inversion; causal LL `-95` to `-445` worse) |
+| 16 | Step 2: `HMM K=21 Student-t5 Jump (p<=15%)` (strongest new Step 2 rival) & `Laplace Jump` | Step 2 Heavy-Tail Rival | `24.84 MW` (`t5`) / `21.01 MW` (`Laplace`) | `FCR_40MW\|VPP_30MW\|MID` | Yes | **Yes** | **PINNED** (Sec. 2.2: `Laplace` fails Q4 `p=0.0034`; `t5` loses causal Q4 LL `-59,648.5` by `-61` to `-124` pts vs bimodal HMM & Log-GARCH) |
+| 17 | Step 2: Multipower (`Bipower/MedRV/MinRV/Tripower`), `MAD25`, `LocBV`, `Static 3.5-SD`, `Global 2-GMM` | Step 2 Standard Non-Parametric | `8.74–25.19 MW` & `40.72/42.86 MW` | `FCR_30/40/60MW` | Yes | **Yes** | **PINNED** (Sec. 2.2: ALL fail Q4 `JB p=0.0000`; `2-GMM` also violates `p<=15%`) |
+| 18 | Step 2: Calibrated `Mancini LOO (bw=12, c=2.85)` | Step 2 Hard-Threshold Rival | `23.59 MW` (mod-IV) / `24.54 MW` (hard) | `FCR_40MW\|VPP_30MW\|MID` | Yes | **Yes** | **PINNED** (Sec. 2.2: tail decapitation `P(\|z\|>3.0) = 0.000% < 0.15%`) |
+| 19 | Step 2: `Raw GARCH(1,1)-Merton` (uncap & `p<=15%` & AddJ) | Step 2 Parametric GARCH | `35.52` (uncap) / `30.61` (cap) / `26.11` (AddJ) | `FCR_60MW` (uncap) / `FCR_50MW` | Yes (uncap) | **Yes** (uncap) | **PINNED** (Sec. 2.2: uncap `p=30.35% > 15%`; capped & AddJ fail Q4 `JB p=0.0000`) |
+| 20 | Step 2: `Hourly GARCH/EGARCH-Bimodal`, `EGARCH-Merton`, `LogGARCH-Merton`, `jump-filt LogGARCH` | Step 2 Adversarial Causal | `31.48–33.00 MW` | `FCR_50MW\|VPP_30MW\|MID` | No | No | **PINNED** (all fail Q4 `p<=0.0349` & trail LL `-59,682` to `-59,711`; still `FCR_50MW`) |
+| 21 | Step 3: Fleet scaling `105.0 MWh` (Schedule) vs `33.447 MWh` (sum of 480 OEM units) | Step 3 Comparison Unit | `32.07 MW` (`VPP_30MW`) vs `10.22 MW` (`VPP_10MW`) | Flips to `VPP_10MW` | Yes | **Yes** | **PINNED** (Schedule Sec. 2.3 literal formula `R_vpp = 105.0 * beta_DR` & XLSX `VPP_FLEET_MWH = 105`) |
+| 22 | Step 3: `TruncNorm EM`, `Student-t15`, `Logistic`, `BVN`, `4-Corridor MN`, `Substation-FE MN`, `Clark NLLS` | Step 3 Valid Neighbours & Ceiling | `30.52–32.44 MW` (`VPP_30MW`) | `FCR_50MW\|VPP_30MW\|MID` | No | No | **VALID ROUTES** (all `VPP_30MW`, all lock `FCR_50MW`; `BVN`/`Sub-FE` lose BIC `+7.9/+323.7`) |
+| 23 | Step 3: `Det-Kink NLLS` & `25-bin IRW-NLLS` | Step 3 Kink Rival | `22.50 / 22.46 MW` (`VPP_20MW`) | `FCR_50MW\|VPP_20MW\|MID` | Yes | **Yes** | **PINNED** (Sec. 2.3: BIC `+119.32`, `Vuong +5.49`, crossing bias `t=-4.63 / -4.61`) |
+| 24 | Step 3: `9-param Heteroskedastic Soft-Min MLE` (strongest Step 3 rival) | Step 3 Smooth-Kink Rival | `27.90 MW` (`VPP_30MW`, `-13.0%`) | `FCR_50MW\|VPP_30MW\|MID` | Yes (`beta_DR`) | No | **PINNED** (Sec. 2.3: BIC `+45.1` to `+46.3` worse; crossing `\|mS-mD\|<=0.5` bias `t=-2.22 to -2.44`) |
+| 25 | Step 3: `Pooled OLS`, `Linear OLS`, `Poly2`, `Low-Load 20%`, `QuantReg q=0.90`, `SFA`, `2-Comp MoE` | Step 3 Reduced-Form Rivals | `10.65–22.88 MW` (`VPP_10/20MW`) | Flips VPP tier | Yes | **Yes** | **PINNED** (Sec. 2.3: BIC `+127` to `+712` worse; structural feeder attenuation) |
+| 26 | Constants, units, rounding, & seeds (`42, 1337, 2028`; HMM `alt-init-A/B`) | Reproducibility & Constants | Identical calls (`194.09`, `27.30–30.34`, `32.0748`) | `FCR_50MW\|VPP_30MW\|MID` | No | No | **PINNED & REPRODUCIBLE** (all constants filed in PDF + XLSX; deterministic optimizers invariant across seeds/inits) |
+
+### 4. Prompt-Instruction Replay & Convention Check
+
+- Every sentence of `prompt.txt` and every operative clause of `schedule_ir_bal_2028.pdf` Sections 1.1–3.1 is obeyed literally by the author's solution.
+- Every deciding rule is **stated** in `schedule_ir_bal_2028.pdf` and `iberred_reserve_schedule_2028.xlsx` or **forced** by data identities (`AMENDED` = `R1` < `R2`, `IV_ann + JV_ann = RV_ann`, spectral trough `0.192 < 1`). Zero unstated, contradicted, or unsourced rules exist.
 
 ---
 
-### B.3 Step 3 Adversarial Rival Battery (25 Specifications Run in Code)
+## Part C: Giveaway & Rule-Application Audit (`schedule_ir_bal_2028.pdf` Sec. 2.2)
 
-| Specification | `k` | `BIC` (`Delta BIC`) | `beta_DR` | `R_vpp` (MW) | Tier / Call | CZ `t`-stat | Sec. 2.3 Gate |
-|---|---:|---:|---:|---:|---|---:|---|
-| **Maddala-Nelson Indep. Normal [Baseline]** | **8** | **28826.67 (`0.00`)** | **0.305474** | **32.07** | **`VPP_30MW` / `FCR_50MW`** | **`+0.27`** | **WINNER (Min BIC + Unbiased)** |
-| MN + `(B * SOC)` in `S` | 9 | 28833.57 (`+6.90`) | 0.310989 | 32.65 | `VPP_30MW` / `FCR_50MW` | `+0.15` | Worse BIC, holds call |
-| MN Correlated BVN (`rho = +0.0805`) | 9 | 28834.57 (`+7.90`) | 0.297621 | 31.25 | `VPP_30MW` / `FCR_50MW` | `+0.03` | Valid (worse BIC, holds call) |
-| MN + `chemistry` / `rated_inverter_kw` / `B^2` in `S` | 9 | 28834.8–28834.9 (`+8.1..+8.3`) | 0.2767–0.3049 | 29.05–32.01 | `VPP_30MW` / `FCR_50MW` | `+0.22` | Worse BIC, holds call |
-| MN + `(LOAD * TEMP)` / `(volt, year)` in `D` | 9–10 | 28835.2–28841.5 (`+8.5..+14.8`) | 0.3053–0.3055 | 32.06–32.08 | `VPP_30MW` / `FCR_50MW` | `+0.10..+0.25` | Worse BIC, holds call |
-| MN Heteroscedastic (`sS(B), sD(L)`) | 10 | 28842.10 (`+15.43`) | 0.306715 | 32.21 | `VPP_30MW` / `FCR_50MW` | — | Worse BIC, holds call |
-| MN + Corridor / Feeder-Grp / 48 Substation FE | 11–55 | 28845.8–29150.4 (`+19.1..+323.7`) | 0.3046–0.3089 | 31.98–32.44 | `VPP_30MW` / `FCR_50MW` | `-0.22..+0.81` | Worse BIC, holds call |
-| MN Truncated-Normal EM | 8 | 28826.7 | 0.305404* | 32.07 | `VPP_30MW` / `FCR_50MW` | `+0.27` | Valid (same MLE; `31.73` at 150 it) |
-| MN Student-`t(15)` / Logistic | 8 | 28860.5 / 28923.3 (`+33.8 / +96.6`) | 0.3036 / 0.3003 | 31.88 / 31.54 | `VPP_30MW` / `FCR_50MW` | — | Valid (holds call) |
-| 4-Corridor Stratified MN | 32 | 29014.47 (`+187.8`) | 0.308795 | 32.42 | `VPP_30MW` / `FCR_50MW` | — | Valid (holds call) |
-| MN drop `SOC` / Energy-only `(B * SOC)` | 7 | 28992.4 / 29039.6 (`+165.7 / +212.9`) | 0.3168 / 0.3224 | 33.27 / 33.85 | `VPP_30MW` / `FCR_50MW` | `+0.80 / +2.29` | Worse BIC, holds call |
-| Log-Normal Short-Side MN | 8 | 29006.50 (`+179.8`) | 0.4418 (AME) | 46.39 | `VPP_50MW` | — | **REJECTED** (BIC `+179.8`) |
-| Clark-Expectation NLLS (`dSSE=1404.7, F=59.04`) | 8 | — | 0.290658 | 30.52 | `VPP_30MW` / `FCR_50MW` | `+0.29` | Valid NLLS (holds call) |
-| Deterministic-Kink NLLS (`Vuong z = +5.49` BIC-adj) | 7 | 28946.00 (`+119.32`) | 0.214289 | 22.50 | `VPP_20MW` / `FCR_50MW` | **`-4.63`** | **REJECTED** (BIC & CZ bias) |
-| 25-bin Heteroscedastic IRW-NLLS | — | — | 0.213870 | 22.46 | `VPP_20MW` / `FCR_50MW` | **`-4.58`** | **REJECTED** (CZ bias) |
-| 2-Component MoE (logit gate) | 13 | 28949.98 (`+123.31`) | 0.208812 | 21.93 | `VPP_20MW` / `FCR_50MW` | — | **REJECTED** (BIC `+123.3`) |
-| `Poly2` full pairwise interactions | 16 | 28972.87 (`+146.19`) | 0.1015–0.1579 | 10.65–16.58 | `VPP_10/20MW` | — | **REJECTED** (BIC `+146.2`) |
-| SFA Normal-HalfNormal / Battese-Coelli | 5 / 8 | 29538.4 / 29205.7 (`+711.7 / +379.0`) | 0.1049 / 0.1045 | 11.02 / 10.98 | `VPP_10MW` | — | **REJECTED** (BIC) |
-| Multiple OLS / Pooled OLS / QuantReg `0.75..0.95` / Low-Load `5–15%` slices | 3–6 | 29209–29653 (`+383..+826`) | 0.102–0.141 | 10.73–14.79 | `VPP_10MW` | — | **REJECTED** (BIC & attenuation) |
-
-**Step 3 Finding:** **100% PINNED.** Maddala-Nelson Independent Normal is the unique global BIC minimizer across all 25 specifications (`BIC = 28826.67`, crossing-zone `t = +0.27`), and every valid short-side variant lands tightly in `VPP_30MW` (`29.05–33.85 MW`).
+- **Zero method names leaked:** Full programmatic scan of `schedule_ir_bal_2028.pdf`, `iberred_reserve_schedule_2028.xlsx`, `iberred_telemetry_conformation_etl.py`, and SQLite `field_patrol_notes` returned **0 hits** for any statistical/econometric method name (`HMM`, `Kitagawa`, `GARCH`, `SVJ`, `kernel`, `bandwidth`, `Merton`, `bimodal`, `Rosenblatt`, `PIT`, `Bipower`, `Mancini`, `UC-UR`, `Morley-Nelson-Zivot`, `ARIMAX`, `Kalman`, `Beveridge-Nelson`, `Whittle`, `Maddala-Nelson`, `short-side`, `disequilibrium`, `Clark`, `SFA`, `Tobit`).
+- **Zero golden figures or recommendation leaks:** **0 hits** across all 14 input files.
+- **Strictly `WHAT` business acceptance criteria (zero rule-application risk):** Updated Schedule Section 2.2 specifies the accounting definition of continuous vs jump variance (`model-implied IV_ann` summed over all 52,560 intervals, `JV_ann = RV_ann - IV_ann`) and the Commercial Risk model-validation bar (sparsity `<= 15%`, positive incremental trip variance, held-out Q4 overall + calm + stormy untruncated Gaussian calibration, and highest strictly causal Q4 predictive log-likelihood). It leaves the modeling methodology completely open; three distinct model families (`Kitagawa HMM-SVJ`, `HMM Merton-Scaled`, `Hourly Log-GARCH(1,1)-Bimodal`) plus non-causal `Bimodal LOO SVJ-EM` cross-checks independently satisfy the business criteria and lock `FCR_50MW|VPP_30MW|MID`.
 
 ---
 
-### B.4 Comprehensive 16-Row Semantic & Operational Fork Table (Run in Code)
+## Fix / Improve
 
-| # | Fork Category | Alternative Operationalization | Computed Figure(s) | Call | Leaves Band / Flips? | Pin (Quoted / Data Proof) |
-|---:|---|---|---|---|---|---|
-| 1 | Who counts (scope) | Include 4 excluded archives (Portugal REN, Ebro, Pyrenees, Madrid) | Different hub/tariffs | Would corrupt | Flips if mixed | **PINNED:** Schedule Sec. 1.1 & `Hub_Scope_Register` R10 explicitly exclude all 4 archives. |
-| 2 | Population & window (Q4 split) | Calendar Q4 (`>= 2027-10-01T00:00:00Z`, `n = 13,248`) vs exact 3/4 (`n = 13,140`) | `sigma_jump = 29.72 MW`, Q4 `JB p = 0.636`, `t3 = 0.261%` | `FCR_50MW|VPP_30MW|MID` | No / No | Identical full-year figure and PASS verdict. |
-| 3 | Population & grain (Step 3 fleet) | Scale `beta_DR` by 2027 OEM sample sum (`33.447 MWh`) vs filed `105.0 MWh` | `R_vpp = 10.22 MW` (`VPP_10MW`) | `FCR_40MW|VPP_10MW|MID` | Yes / **Flips** | **PINNED:** Schedule Sec. 2.3 & `iberred_reserve_schedule_2028.xlsx` (`Contract_Parameters` R12) state `VPP_FLEET_MWH = 105.0 MWh` and `R_vpp = 105.0 * beta_DR`. |
-| 4 | Comparison units (Step 1 `sigma_c`) | Conditional-mean BN filtered SD (`54.78`) or RTS point SD (`182.70`) vs unconditional `sqrt(Var(c(t)))` (`194.15`) | BN `54.78` (`LOW`); RTS pt `182.70` (`MID`) | BN -> `FCR_60MW`; RTS pt -> `FCR_50MW` | BN flips; RTS pt holds | **PINNED:** Schedule Sec. 2.1 defines `sigma_c = sqrt(Var(c(t)))` as "unconditional stationary population standard deviation of `c(t)`, distinct from variance-shrunk conditional-mean filtered estimates `E[c(t) | I_t]`." |
-| 5 | Estimator family (Step 1) | Orthogonal `UC-0 AR(2)` / `AR(4)` / `ARMA(2,1)` / `LLT` / `Harvey Trig` | `c_opp = 353.85–730.92` (`HIGH`) | `FCR_40MW|VPP_30MW|HIGH` | Yes / **Flips** | **PINNED:** Schedule Sec. 2.1 requires min BIC + `LB24 p >= 0.05`. All `UC-0` models lose BIC by `+658..+10,480` and fail `LB24 (p = 0.0000)`. |
-| 6 | Estimator neighbor (Step 1) | `UC-UR AR(3/4)` / `ARMA(2,1)` / `+Meas` / `+drift` / `+diurnal` / `LLT UC-UR` | `c_opp = 193.90–200.72` (`MID`) | `FCR_50MW|VPP_30MW|MID` | No / No | Worse BIC (`+9.96..+76.82`) and all stay in `MID` & `FCR_50MW`. |
-| 7 | Fitted form & ceiling (Step 1) | Correlated `Harvey Trig UC-UR` (damped trigonometric cycle) | `c_opp = 109.76` (`LOW`) | `FCR_60MW|VPP_30MW|LOW` | Yes / **Flips** | **PINNED:** Loses BIC by `+58.32` (`2090.00` vs `2031.68`) AND fails `LB24 (Q = 64.7, p = 0.0000)`. |
-| 8 | Estimator family (Step 2) | Multipower (`Bipower`, `MedRV`, `MinRV`, `Tripower`) or Hard-threshold (`MAD25`, `Local-BV`, `Mancini LOO 2.85`, `Static 3.5-SD`) | `sigma_jump = 9.80–25.19 MW` | `FCR_30MW` or `FCR_40MW` | Yes / **Flips** | **PINNED:** Schedule Sec. 2.2 Q4 calibration gate: multipower/MAD/BV/static fail `JB p = 0.0000`; Mancini LOO `2.85` fails `P(|z|>3) = 0.000% < 0.15%`. |
-| 9 | Estimator neighbor (Step 2) | `HMM K=17/25/31`, `B=3/12`, `80 it`, `HMM Merton p<=15%`, `LOO-Gauss/Boxcar SVJ-EM`, `Hourly JF-GARCH/Log-GARCH`, `Hourly Raw GARCH/Log-GARCH p<=15%`, `CausalBox 3h–18h`, `MLE/RM EWMA p<=15%` | `sigma_jump = 27.15–35.17 MW` | `FCR_50MW|VPP_30MW|MID` | No / No | All pass Sec. 2.2 and lock `FCR_50MW` (see thin-margin note for lagged causal `p<=15%` models). |
-| 10 | Weights / `IV_ann` definition (Step 2) | `sum(E[sigma_t^2 | Y])` (`29.72 MW`) vs `sum(exp(2 E[h|Y]))` (`31.41 MW`) vs `sum(wc * r^2)` (`32.72 MW`) on HMM-SVJ | `29.72` / `31.41` / `32.72 MW` | `FCR_50MW|VPP_30MW|MID` | No / No | Standard jump-diffusion `IV = sum E[sigma_t^2]`; all 3 stay strictly in `FCR_50MW`. |
-| 11 | Demeaning & boundary (Step 2) | Demeaned `RV_ann = sum((r - rbar)^2)` (`44,491,503.70`) vs raw `sum(r^2)` (`44,492,291.26`) | `sigma_jump = 29.7216` vs `29.7223 MW` | `FCR_50MW|VPP_30MW|MID` | No / No | `-0.0007 MW` delta; Schedule Sec. 2.2 states "realized squared ACE variation". |
-| 12 | Estimator family (Step 3) | `OLS`, `Poly2`, `QuantReg`, `SFA`, `2-MoE`, `Kink-NLLS`, `IRW-NLLS` | `R_vpp = 10.65–22.50 MW` (`VPP_10/20MW`) | Flips VPP tier (and block w/ S1) | Yes / **Flips** | **PINNED:** Schedule Sec. 2.3 min full-dist BIC (`+119..+826` worse) + crossing-zone unbiasedness (`Kink t = -4.63`, `IRW t = -4.58`). |
-| 13 | Covariates & functional form (Step 3) | Add `B*SOC`, `rated_inverter_kw`, `chemistry`, `B^2`, `Corridor/Substation FE`, `Heteroscedastic`, or `Log-Normal MN` | Linear MN variants `29.05–33.85 MW` (`VPP_30MW`); Log-Normal `46.39 MW` | Linear holds; Log-Normal flips | Log-Normal flips | **PINNED:** All linear variants lose BIC (`+6.9..+323.7`) & stay `VPP_30MW`; Log-Normal loses BIC by `+179.83`. |
-| 14 | Missing / censored / DST / anomalies | Drop vs quarantine tombstones, `AMENDED` dupes, mixed units, Oct 31 Madrid DST folds, `SUBSTATION_SUMMARY` roll-ups | Exact 35,040 / 52,560 / 4,800 / 480 spines | `FCR_50MW|VPP_30MW|MID` | No / No | **PINNED:** Schedule Sec. 1.2 + shipped `iberred_telemetry_conformation_etl.py` (`SEAL-IBERRED-MESETA-2028-03-10`). |
-| 15 | Constants, units, rounding & order | Every constant (`250.0`, `18,500`, `105.0`, `6.20`, `4.00`, `400`, `8,760`, `155/245`, `[0,15)..`, tie-break) + 4-dec vs float64 rounding | Max `C(R)` delta `0.0001 M/yr` | `FCR_50MW|VPP_30MW|MID` | No / No | **PINNED:** Identical in `schedule_ir_bal_2028.pdf` table & `iberred_reserve_schedule_2028.xlsx` (`Contract_Parameters`). Zero external constants. |
-| 16 | Joint valid-route corners | Worst-case 3-way corners across valid Step 1 (`194.06–200.91`), Step 2 (`27.26–34.99`), Step 3 (`31.25–32.42`) | `FCR_50MW` wins every corner (min margin `+0.0067 M` at `194.06 x 34.99 x 32.42`; `+0.199 M` across author's valid routes) | `FCR_50MW|VPP_30MW|MID` | No / No | Every valid combination locks `FCR_50MW|VPP_30MW|MID`. |
-
----
-
-### B.5 Prompt-Instruction Replay, Overused-Strategy & Rule-Application Check
-
-1. **Prompt-Instruction Replay (Part B.6):** Every sentence in `prompt.txt` ("lock in under its balancing schedule", "what drives the opportunity cost, contingency risk, and distributed storage yield", CSV schedule, linked workbook, upgraded Python pipeline) is obeyed literally by the author's solution. Zero divergence between literal reading and golden answer.
-2. **Overused-Strategy Check (45 Closed Lessons):**
-   - **Step 1 (`UC-UR-X` correlated trend-cycle):** Clean — NOT on the closed-lesson list. Genuine econometric state-space identification relaxing the default `rho = 0` orthogonality assumption when first-differenced spectra drop below `S_dy(0)`.
-   - **Step 2 (Q4-calibrated stochastic-volatility ACE jump deconvolution):** Clean — NOT on the closed-lesson list. Genuine nonparametric-bias vs parametric-SVJ jump deconvolution under submerged `2.45*sigma_t` discrete trips; strictly out-of-sample Q4 evaluation prevents any in-sample overfitting trap.
-   - **Step 3 (Maddala-Nelson short-side disequilibrium):** Clean — NOT the closed "values at a limit" (fixed-cap Tobit) lesson because `peak_shave_kw` is strictly positive (`min = 14.24 kW`), exhibits zero pile-up at any fixed cap (exceeding `rated_inverter_kw` in 2,316 rows), and arises from an unobserved stochastic minimum of two covariate-driven latent processes where even deterministic-kink NLLS fails crossing-zone unbiasedness (`t = -4.63`).
-3. **Rule-Application & Surface-Read Check:** Clean. None of the three steps is a rule-application lookup—Schedule `IR-BAL-2028` pins business estimands and standard statistical acceptance gates (`BIC + LB24`, `Q4 Gaussian PIT + sparsity`, `full-distribution BIC + crossing-zone unbiasedness`) without naming or hinting at any estimation method. Legacy v2.4 staging views are transparently labeled "baseline exports only" (Sec. 1.2), and every step independently stumps strong textbook statistical replacements (`UC-0`, `Bipower`/`Mancini LOO`, `Poly2`/`SFA`/`Kink-NLLS`).
-
----
-
-## Improve Notes (Non-Blocking) & Fix
-
-- **Fix:** **none** (Verdict: **DETERMINISTIC**, Disposition: **APPROVE**).
-- **Non-blocking `improve` notes (for author awareness):**
-  1. *Step 2 upper margin note (Part B.7):* Passing Step 2 models span `27.15–33.77 MW` (up to `34.99 MW` for Q1–Q3-calibrated/RiskMetrics `p <= 15%` causal EWMA) inside the `(25.42, 35.19) MW` `FCR_50MW` window, making the upper margin thin (`1.48 MW` for `Hourly Log-GARCH`, `0.20–0.62 MW` for causal EWMA) relative to the inter-family spread, and an uncalibrated over-smoothed causal `Lin/LogEWMA` (`lam >= 0.978`) forced against the `p = 15%` cap can cross `35.19 MW` while passing the 5 Q4 moment/tail thresholds despite losing 500+ Q4 log-likelihood points and leaving 5-sigma `z^2` autocorrelation. No fix is required because uncalibrated over-smoothed `lam` violates Q1–Q3 calibration, but this is worth noting if any future revision tightens Sec. 2.2 with a Q4 predictive likelihood tie-break or `z^2` whiteness check.
-  2. *Step 2 Q4 standardization note:* For Kitagawa HMM-SVJ, held-out Q4 standardization passes under exact 1-step Rosenblatt PIT (`JB p = 0.5913`) as stated in the Step-by-Step, whereas naive division `r_t / sqrt(E[sigma_t^2 | I_{t-1}])` fails JB (`kurt = +1.17`) due to state-mixture uncertainty. Point-estimate out-of-interval models (`LOO-Gauss SVJ-EM`, `Hourly Log-GARCH`, `Hourly JF-GARCH`) pass direct division cleanly and lock the same `FCR_50MW` call.
-  3. *Minor non-deciding reference deltas in prose:* `UC-0 AR(2)` quotes `353.86` (matching AR root cap `0.980`; unconstrained `cap=0.995` gives `556.26–730.92`, same `HIGH -> FCR_40MW` rejection); `Global 2-GMM` zero-mean gives `40.72 MW` vs quoted `43.00 MW` (same `FCR_60MW` + `JB p = 0.0000` rejection); `Rolling-24h` trailing on `y_t` gives `448.40` vs quoted `507.84` (same `HIGH` + non-likelihood rejection). None affects any deciding figure, valid route, or pin.
+- **Fix:** `none` (prompt, input files, and solution blocks require no mandatory changes; all prior Step 2 loopholes are cleanly closed and all three steps are rock-solid).
+- **Optional Polish (`solution` only, non-blocking):** In Supplementary Q3 of `submission.md`, consider softening *"and leading held-out Q4 strictly causal predictive log-likelihood"* to *"and leading state-space family on held-out Q4 strictly causal predictive log-likelihood (`-59,585.8` at `K = 21`, climbing to `-59,565.5` at `K = 25`)"* so that it aligns seamlessly with the Alternatives Box showing `K = 25` (`-59,565.5`) and `Hourly Log-GARCH(1,1)-Bimodal` (`-59,581.0`) slightly above the `K = 21` quadrature baseline.

@@ -237,7 +237,63 @@ def _indep_kitagawa_hmm_svj(r: np.ndarray) -> Tuple[float, float, bool]:
     jb_p = float(stats.chi2.sf((n_eff / 6.0) * (skew ** 2 + 0.25 * (kurt ** 2)), 2))
     tail3 = float(np.sum(wn * (np.abs(z_pit) > 3.0)))
     q4_pass = bool((full["p"] <= 0.15 + 1e-9) and (jb_p >= 0.05) and (abs(kurt) <= 0.15) and (0.94 <= var <= 1.06) and (tail3 >= 0.0015))
-    return jv_ann, iv_ann, q4_pass
+
+    # SF10 independent Calendar-Q4 (39,312 / 13,248; 2027-10-01T00:00Z) calm/storm halves & strictly causal predictive LL
+    cal_q4_start = 39312
+    tr_c = _run(r[:cal_q4_start], max(n_iter - 2, 12))
+    Pc, pc, mjc, vjc = tr_c["P"], tr_c["p"], tr_c["mj"], tr_c["vj"]
+    v1c = 1.0 + vjc
+    rq4c = r[cal_q4_start:]
+    nb4c = len(rq4c) // B
+    uq4c = rq4c[:, None] / sigs[None, :]
+    l0c = math.log(max(1.0 - pc, 1e-8)) - 0.5 * math.log(2.0 * math.pi) - log_sig - 0.5 * (uq4c ** 2)
+    lpc = math.log(max(0.5 * pc, 1e-8)) - 0.5 * math.log(2.0 * math.pi * v1c) - log_sig - 0.5 * ((uq4c - mjc) ** 2) / v1c
+    lmc = math.log(max(0.5 * pc, 1e-8)) - 0.5 * math.log(2.0 * math.pi * v1c) - log_sig - 0.5 * ((uq4c + mjc) ** 2) / v1c
+    mxc = np.maximum(l0c, np.maximum(lpc, lmc))
+    e0c, epc, emc = np.exp(l0c - mxc), np.exp(lpc - mxc), np.exp(lmc - mxc)
+    totc = e0c + epc + emc
+    log_Btc = mxc + np.log(totc)
+    log_Bc = log_Btc.reshape(nb4c, B, K).sum(axis=1)
+    a_prev_c = tr_c["gam_b"][-1]
+    z_c = np.empty(len(rq4c), dtype=float)
+    g0_c = np.empty(len(rq4c), dtype=float)
+    loc_sig_c = np.empty(len(rq4c), dtype=float)
+    q4_causal_ll = 0.0
+    for b in range(nb4c):
+        pred_c = a_prev_c @ Pc
+        sl = slice(b * B, (b + 1) * B)
+        lp_k = np.log(np.maximum(pred_c, 1e-300)) + log_Bc[b]
+        m_lp = float(np.max(lp_k))
+        q4_causal_ll += m_lp + math.log(float(np.sum(np.exp(lp_k - m_lp))))
+        cdfs_c = stats.norm.cdf(rq4c[sl, None] / sigs[None, :]) @ pred_c
+        z_c[sl] = stats.norm.ppf(np.clip(cdfs_c, 1e-12, 1.0 - 1e-12))
+        bt_c = np.exp(log_Btc[sl] - np.max(log_Btc[sl], axis=1, keepdims=True))
+        g0_c[sl] = ((bt_c * (e0c[sl] / totc[sl])) @ pred_c) / np.maximum(bt_c @ pred_c, 1e-300)
+        loc_sig_c[sl] = float(pred_c @ sigs)
+        B_sc_bc = np.exp(log_Bc[b] - float(np.max(log_Bc[b])))
+        anc = pred_c * B_sc_bc
+        a_prev_c = anc / max(float(anc.sum()), 1e-300)
+
+    def _pass_subset(zv: np.ndarray, wv: np.ndarray) -> bool:
+        ne = float(np.sum(wv))
+        w_n = wv / max(ne, 1e-12)
+        m_v = float(np.sum(w_n * zv))
+        v_v = float(np.sum(w_n * ((zv - m_v) ** 2)))
+        s_v = math.sqrt(max(v_v, 1e-12))
+        sk_v = float(np.sum(w_n * (((zv - m_v) / s_v) ** 3)))
+        ku_v = float(np.sum(w_n * (((zv - m_v) / s_v) ** 4)) - 3.0)
+        jbp_v = float(stats.chi2.sf((ne / 6.0) * (sk_v ** 2 + 0.25 * (ku_v ** 2)), 2))
+        t3_v = float(np.sum(w_n * (np.abs(zv) > 3.0)))
+        return bool((jbp_v >= 0.05) and (abs(ku_v) <= 0.15) and (0.94 <= v_v <= 1.06) and (t3_v >= 0.0015))
+
+    med_sig = float(np.median(loc_sig_c))
+    sf10_halves_pass = bool(
+        (full["p"] <= 0.15 + 1e-9)
+        and _pass_subset(z_c, g0_c)
+        and _pass_subset(z_c[loc_sig_c <= med_sig], g0_c[loc_sig_c <= med_sig])
+        and _pass_subset(z_c[loc_sig_c > med_sig], g0_c[loc_sig_c > med_sig])
+    )
+    return jv_ann, iv_ann, q4_pass, sf10_halves_pass, q4_causal_ll
 
 
 def _indep_mn_mle(Y: np.ndarray, X: np.ndarray, Z: np.ndarray, W1: np.ndarray, W2: np.ndarray) -> Tuple[float, float, float]:
@@ -308,8 +364,9 @@ def verify_bundle(task_dir: str | Path = TASK_DIR) -> int:
             ace_rows = sorted(csv.DictReader(fh), key=lambda r: int(r["epoch_sec"]))
         r_ace = np.array([float(r["ace_delta_mw"]) for r in ace_rows], dtype=float)
         assert len(r_ace) == 52560
-        jv_ann, iv_ann, q4_pass2 = _indep_kitagawa_hmm_svj(r_ace)
+        jv_ann, iv_ann, q4_pass2, sf10_halves_pass, q4_causal_ll = _indep_kitagawa_hmm_svj(r_ace)
         assert q4_pass2, "Independent Step 2 Q4 + sparsity failed"
+        assert sf10_halves_pass, "Independent Step 2 SF10 Calendar-Q4 calm/storm halves failed"
         assert abs(iv_ann + jv_ann - float(np.sum(r_ace ** 2))) < 1e-2, "Exact RV = IV + JV violated"
         jv_hr = jv_ann / 8760.0
         iv_hr = iv_ann / 8760.0
@@ -352,6 +409,7 @@ def verify_bundle(task_dir: str | Path = TASK_DIR) -> int:
         assert abs(jv_hr - figs["step2"]["jv_hr"]) < 1e-4
         assert abs(iv_hr - figs["step2"]["iv_hr"]) < 1e-4
         assert abs(sig_jump - figs["step2"]["sig_jump_mw"]) < 1e-5
+        assert abs(q4_causal_ll - figs["step2"]["sf10_regime_causal_audit"]["qualifying_causal"]["hmm_k21_b6"]["q4_causal_ll"]) < 0.2
         assert abs(beta_dr - figs["step3"]["beta_dr_kw_per_kwh"]) < 1e-5
         assert abs(r_vpp - figs["step3"]["r_vpp_mw"]) < 1e-4
         assert abs(bind_rate - figs["step3"]["feeder_bind_rate"]) < 1e-4
@@ -360,7 +418,7 @@ def verify_bundle(task_dir: str | Path = TASK_DIR) -> int:
 
     print(
         f"PASS  ag_task14 v10 independent verify: {call} | rho={rho:.4f}, sig_c={sig_c:.4f}, c_opp={c_opp:.4f} (LB24 p={lb_p:.4f}, dBIC_UC0={dbic_uc0:+.1f}) | "
-        f"sig_jump={sig_jump:.4f} MW (Q4 PASS) | R_vpp={r_vpp:.4f} MW (cross_t={cross_t:+.2f}) | C(50)={costs[best_r]:.6f} EUR M/yr"
+        f"sig_jump={sig_jump:.4f} MW (Q4+SF10 halves PASS, causal LL={q4_causal_ll:.1f}) | R_vpp={r_vpp:.4f} MW (cross_t={cross_t:+.2f}) | C(50)={costs[best_r]:.6f} EUR M/yr"
     )
     return 0
 

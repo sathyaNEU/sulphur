@@ -913,7 +913,7 @@ def _write_schedule_pdf(target_dir: Path) -> Path:
     tbl_data = [
         [_p("Schedule Parameter", st_tbl_h), _p("Symbol", st_tbl_h), _p("Filed Value", st_tbl_h), _p("Commercial Basis", st_tbl_h)],
         [_p("Opportunity shadow multiplier", st_tbl), _p("OPP_SHADOW_MULT", st_tbl), _p("250.00", st_tbl), _p("EUR k/MW-yr per sigma_c; 35,040 15-min ticks (8,760 h)", st_tbl)],
-        [_p("Actuarial jump-scale divisor", st_tbl), _p("ACE_JUMP_DIVISOR", st_tbl), _p("18,500", st_tbl), _p("sigma_jump = sqrt(JV_ann / 18,500); additive JV_ann = RV_ann - IV_ann; &lt;=15% trip rate", st_tbl)],
+        [_p("Actuarial jump-scale divisor", st_tbl), _p("ACE_JUMP_DIVISOR", st_tbl), _p("18,500", st_tbl), _p("sigma_jump = sqrt(JV_ann / 18,500); model-implied IV_ann; &lt;=15% trips; calm/storm Q4 + causal LL", st_tbl)],
         [_p("Installed VPP fleet capacity", st_tbl), _p("VPP_FLEET_MWH", st_tbl), _p("105.0 MWh", st_tbl), _p("R_vpp = 105.0 * beta_DR across 48 substations (480 units, 4,800 events)", st_tbl)],
         [_p("BESS lockup congestion / Penalty", st_tbl), _p("kappa / P_pen / N_yr", st_tbl), _p("6.20 / 4.00 / 400", st_tbl), _p("EUR k/(MW^2-yr); EUR k/(MW-event); 400 windows/yr", st_tbl)],
         [_p("Discrete FCR blocks / VPP tiers", st_tbl), _p("FCR / VPP / Opp", st_tbl), _p("20..80 MW / 10 MW / 155,245", st_tbl), _p("FCR_20MW..FCR_80MW; VPP [0,15)..[45,+inf); LOW/MID/HIGH", st_tbl)],
@@ -961,13 +961,18 @@ def _write_schedule_pdf(target_dir: Path) -> Path:
         _p(
             "<b>2.2 Contingency Jump Risk Scale (sigma_jump).</b> Using the conformed continuous 52,560-interval calendar-2027 "
             "10-minute REE Area Control Error series (8,760 hours), partition total realized squared ACE variation (RV_ann) "
-            "additively into continuous wind-ramp diffusion variance (IV_ann, MW^2/yr) and discrete contingency-trip jump "
-            "variance (JV_ann = RV_ann - IV_ann, MW^2/yr), reporting hourly rates JV_hr = JV_ann / 8,760 and IV_hr = IV_ann / 8,760. "
-            "When multiple decompositions are candidate, Commercial Risk accepts only a separation assigning discrete trips "
-            "to at most 15% of calendar-year intervals whose continuous component left after removing discrete trips behaves "
-            "like an untruncated unit-variance Gaussian diffusion on held-out Q4 2027 (calibrated on Q1-Q3 2027, standardizing "
-            "each Q4 interval by local volatility estimated excluding that interval itself: Jarque-Bera p &gt;= 0.05, absolute "
-            "excess kurtosis &lt;= 0.15, standardized variance within 0.94 to 1.06, and 3-sigma tail share P(|z| &gt; 3.0) &gt;= 0.15%). "
+            "additively into model-implied continuous wind-ramp diffusion variance (IV_ann, MW^2/yr, summed across all "
+            "52,560 intervals rather than realized squared ACE on hard-classified non-trip intervals) and discrete "
+            "contingency-trip jump variance (JV_ann = RV_ann - IV_ann, MW^2/yr), reporting hourly rates JV_hr = JV_ann / 8,760 "
+            "and IV_hr = IV_ann / 8,760. When multiple decompositions are candidate, Commercial Risk accepts only a separation "
+            "assigning discrete trips to at most 15% of calendar-year intervals, where discrete trips add strictly positive "
+            "variance above local continuous diffusion, whose continuous component left after removing discrete trips behaves "
+            "like an untruncated unit-variance Gaussian diffusion on held-out Q4 2027 both overall and separately in calm "
+            "(below-median local volatility) and stormy (above-median local volatility) Q4 regimes (calibrated on Q1-Q3 2027, "
+            "standardizing each Q4 interval by local volatility estimated excluding that interval itself: Jarque-Bera "
+            "p &gt;= 0.05, absolute excess kurtosis &lt;= 0.15, standardized variance within 0.94 to 1.06, and 3-sigma tail "
+            "share P(|z| &gt; 3.0) &gt;= 0.15%). Among qualifying decompositions, Commercial Risk selects the highest held-out "
+            "Q4 strictly causal predictive log-likelihood (conditioning each Q4 interval strictly on prior intervals). "
             "The actuarial contingency risk scale is sigma_jump = sqrt(JV_ann / 18,500) (MW)."
         ),
         _p(

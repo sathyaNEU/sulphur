@@ -188,6 +188,30 @@ def _check_semantic_forks(figs: dict, target_dir: Path) -> None:
     assert figs["decision"]["call"] == "FCR_50MW|VPP_30MW|MID"
     assert figs["decision"]["cost_margin_eur_m"] > 0.40
 
+    # SF10: Step 2 model-implied IV_ann basis, calm/storm Q4 halves, zero scale inversion, and strictly causal Q4 predictive LL
+    sf10 = figs["step2"]["sf10_regime_causal_audit"]
+    assert sf10["cal_q4_start"] == 39312 and sf10["cal_q4_ticks"] == 13248
+    q_causal = sf10["qualifying_causal"]
+    for qk in ("hmm_k21_b6", "hmm_k17_b6", "hmm_k25_b6", "hmm_merton_k21_b6", "hourly_loggarch_bimodal_sp15"):
+        qv = q_causal[qk]
+        assert qv["all_three_pass"] is True, f"SF10 qualifying causal route {qk} failed overall/calm/storm Q4 halves: {qv}"
+        assert qv["alone_fcr_block"] == "FCR_50MW", f"SF10 qualifying causal route {qk} left FCR_50MW: {qv}"
+        assert qv["scale_inv_pct"] == 0.0
+    gold_ll = q_causal["hmm_k21_b6"]["q4_causal_ll"]
+    r_bad = sf10["rejected_sf10_rivals"]
+    for bk in ("sep_gauss_unif_hw12", "sep_gauss_unif_hw16", "sep_gauss_tri_hw22", "sep_gauss_unif_w30"):
+        bv = r_bad[bk]
+        assert bv["all_three_pass"] is False, f"SF10 fixed-J LOO mixture {bk} must fail calm/storm Q4 halves"
+        assert bv["calm"]["passed"] is False and bv["storm"]["passed"] is False
+        assert bv["scale_inv_pct"] > 5.0
+        assert bv["q4_causal_ll"] < gold_ll - 300.0, f"SF10 rival {bk} causal Q4 LL not crushed: {bv['q4_causal_ll']} vs {gold_ll}"
+    for hk in ("hmm_add_gauss_k21", "hmm_sep_gauss_k21"):
+        hv = r_bad[hk]
+        assert hv["all_three_pass"] is False and hv["storm"]["passed"] is False
+        assert hv["q4_causal_ll"] < gold_ll - 90.0
+    assert figs["step1"]["r1_ar3c_ar1u_audit"]["dbic_vs_gold"] > 10.0
+    assert figs["step3"]["r1_hetero_softmin_audit"]["dbic_vs_mn"] > 30.0
+
 
 def _check_goldens(figs: dict, task_dir: Path) -> None:
     golden_dir = task_dir / "golden"
@@ -298,7 +322,7 @@ def run_checks(task_dir: str | Path = TASK_DIR) -> int:
     _check_row_order_invariance(target_dir, figs)
     _check_goldens(figs, task_dir)
 
-    print("PASS  ag_task14 v10 checks: SF1..SF9, Step 1 BIC+LB24 / Step 2 Q4+sparsity / Step 3 BIC+crossing-bias gates, 1-line watermark guard (4 silent failures verified), row-order invariance, and CSV/XLSX/ETL goldens all PASS")
+    print("PASS  ag_task14 v10 checks: SF1..SF10, Step 1 BIC+LB24 / Step 2 Q4+calm-storm+causal-LL / Step 3 BIC+crossing-bias gates, 1-line watermark guard (4 silent failures verified), row-order invariance, and CSV/XLSX/ETL goldens all PASS")
     return 0
 
 

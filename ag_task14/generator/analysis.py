@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
 import numpy as np
-from scipy import signal as _sig
+from scipy import ndimage as _ndimage, signal as _sig
 from scipy.optimize import brentq, minimize
 from scipy.stats import levene as _levene, norm as _norm, skew as _skew, ttest_1samp as _ttest_1samp
 
@@ -304,6 +304,572 @@ def _fit_det_kink_nlls_diagnostics(cut_world: dict, p3: dict) -> Dict[str, Any]:
     }
 
 
+def _run_sf10_and_r1_audits(
+    cut_world: dict,
+    p1: dict,
+    p2: dict,
+    p3: dict,
+    g1: dict,
+    g3: dict,
+) -> Tuple[Dict[str, Any], Dict[str, Any], Dict[str, Any]]:
+    """
+    Compute SF10 Step 2 Calendar-Q4 (39,312 / 13,248; 2027-10-01T00:00Z) regime-uniformity
+    (calm/storm local-volatility halves), scale-inversion, and strictly causal held-out Q4
+    predictive log-likelihood audits, plus Step 1 AR3c/AR1u and Step 3 heteroskedastic
+    soft-min Response 1 rival audits. Added exclusively under new figures.json keys so all
+    existing graded figures remain frozen.
+    """
+    # -------------------------------------------------------------------------
+    # 1. Step 1 Response 1 rival: orthogonal AR(3) cycle + AR(1) permanent u_t
+    # -------------------------------------------------------------------------
+    W = cut_world["s1"]["W"]
+    P = cut_world["s1"]["P"]
+    dW, dP = np.diff(W), np.diff(P)
+    bw0 = float(np.cov(dW, dP, ddof=1)[0, 1] / np.var(dW, ddof=1))
+
+    def _ar3c_ar1u_ma3(a1: float, a2: float, a3: float, phi_u: float, su: float, se: float):
+        p_ar = np.array([1.0, -a1, -a2, -a3], dtype=float)
+        p_du = np.array([1.0, -(1.0 + phi_u), phi_u, 0.0], dtype=float)
+        g = np.zeros(4, dtype=float)
+        for k in range(4):
+            g[k] = (su ** 2) * float(np.dot(p_ar[: 4 - k], p_ar[k:])) + (se ** 2) * float(np.dot(p_du[: 4 - k], p_du[k:]))
+        om = np.linspace(0.0, math.pi, 129)
+        if float(np.min(g[0] + 2.0 * (g[1] * np.cos(om) + g[2] * np.cos(2.0 * om) + g[3] * np.cos(3.0 * om)))) <= 1e-12:
+            return None
+        roots = np.roots(np.array([g[3], g[2], g[1], g[0], g[1], g[2], g[3]], dtype=float))
+        out_r = [rt for rt in roots if abs(rt) > 1.0 + 1e-9]
+        if len(out_r) != 3:
+            return None
+        q_poly = np.array([1.0], dtype=complex)
+        for rt in out_r:
+            q_poly = np.convolve(q_poly, np.array([1.0, -1.0 / rt]))
+        q = np.real(q_poly)
+        sa2 = g[0] / float(np.dot(q, q))
+        return q, math.sqrt(max(sa2, 1e-18))
+
+    def _unpack_ar3c(th: np.ndarray):
+        bw = float(th[0])
+        r1, r2, r3 = 0.97 * math.tanh(float(th[1])), 0.97 * math.tanh(float(th[2])), 0.97 * math.tanh(float(th[3]))
+        b2, b1 = r2, r1 * (1.0 - r2)
+        a1, a2, a3 = b1 + r3, b2 - b1 * r3, -b2 * r3
+        phi_u = 0.985 * math.tanh(float(th[4]))
+        su = math.exp(float(np.clip(th[5], -6.0, 4.0)))
+        se = math.exp(float(np.clip(th[6], -6.0, 4.0)))
+        return bw, a1, a2, a3, phi_u, su, se
+
+    def _nll_ar3c(th: np.ndarray) -> float:
+        bw, a1, a2, a3, phi_u, su, se = _unpack_ar3c(th)
+        ma = _ar3c_ar1u_ma3(a1, a2, a3, phi_u, su, se)
+        if ma is None:
+            return 1e12
+        q, sa = ma
+        ar_full = np.convolve([1.0, -phi_u], [1.0, -a1, -a2, -a3])
+        e = _sig.lfilter([1.0], q, _sig.lfilter(ar_full, [1.0], dP - bw * dW))[5:]
+        return 0.5 * len(e) * (math.log(2.0 * math.pi) + 2.0 * math.log(sa)) + 0.5 * float(np.sum(e ** 2)) / (sa ** 2)
+
+    res_a3 = minimize(
+        _nll_ar3c,
+        np.array([bw0, 0.85, -0.50, 0.45, 1.30, math.log(0.09), math.log(0.35)], dtype=float),
+        method="BFGS",
+        options={"gtol": 1e-6},
+    )
+    bw_a, a1, a2, a3, phi_u, su, se = _unpack_ar3c(res_a3.x)
+    q_a, sa_a = _ar3c_ar1u_ma3(a1, a2, a3, phi_u, su, se)
+    ar_full = np.convolve([1.0, -phi_u], [1.0, -a1, -a2, -a3])
+    e_a3 = _sig.lfilter([1.0], q_a, _sig.lfilter(ar_full, [1.0], dP - bw_a * dW))[5:]
+    F_ar3 = np.array([[a1, a2, a3], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0]], dtype=float)
+    Q_ar3 = np.zeros((3, 3), dtype=float)
+    Q_ar3[0, 0] = se ** 2
+    P_ly = np.linalg.solve(np.eye(9) - np.kron(F_ar3, F_ar3), Q_ar3.ravel()).reshape(3, 3)
+    sig_c_a3 = math.sqrt(float(P_ly[0, 0]))
+    c_opp_a3 = core.S1_OPP_MULT * sig_c_a3
+    _, lb_p_a3 = core._ljung_box(e_a3, 24)
+    ll_a3 = -float(res_a3.fun)
+    bic_a3 = 7.0 * math.log(len(e_a3)) - 2.0 * ll_a3
+    jf = p1["joint"]
+    eg_34 = _sig.lfilter([1.0], [1.0, jf["q1"], jf["q2"]], _sig.lfilter([1.0, -jf["phi1"], -jf["phi2"]], [1.0], dP - jf["beta_w"] * dW))[5:]
+    ll_g34 = -(0.5 * len(eg_34) * (math.log(2.0 * math.pi) + 2.0 * math.log(jf["sig_a"])) + 0.5 * float(np.sum(eg_34 ** 2)) / (jf["sig_a"] ** 2))
+    bic_g34 = 6.0 * math.log(len(eg_34)) - 2.0 * ll_g34
+    s1_r1_audit = {
+        "beta_w": round(bw_a, 6),
+        "phi_u": round(phi_u, 6),
+        "a1": round(a1, 6),
+        "a2": round(a2, 6),
+        "a3": round(a3, 6),
+        "sig_c": round(sig_c_a3, 6),
+        "c_opp": round(c_opp_a3, 4),
+        "n_eff": int(len(e_a3)),
+        "ll": round(ll_a3, 4),
+        "bic": round(bic_a3, 2),
+        "lb24_p": round(lb_p_a3, 4),
+        "gold_ll_n35034": round(ll_g34, 4),
+        "gold_bic_n35034": round(bic_g34, 2),
+        "dbic_vs_gold": round(bic_a3 - bic_g34, 2),
+        "pct_vs_gold_sig_c": round(100.0 * (sig_c_a3 - g1["sig_c"]) / g1["sig_c"], 2),
+    }
+
+    # -------------------------------------------------------------------------
+    # 2. Step 2 SF10 Calendar-Q4 (39,312 / 13,248) Calm/Storm + Causal Q4 LL
+    # -------------------------------------------------------------------------
+    r = cut_world["s2"]["r_ace"]
+    r2 = r ** 2
+    n_ace = len(r)
+    rv_ann = float(np.sum(r2))
+    cal_q4_start = 39312  # 2027-10-01T00:00Z (273 days * 144 ticks; Q4 = 92 days = 13,248 ticks)
+    r_tr = r[:cal_q4_start]
+    r_q4 = r[cal_q4_start:]
+
+    def _compact_q4(d_q4: Dict[str, Any]) -> Dict[str, Any]:
+        return {
+            "var": round(float(d_q4["var"]), 4),
+            "kurt": round(float(d_q4["kurt"]), 4),
+            "jb_p": round(float(d_q4["jb_p"]), 4),
+            "tail3_pct": round(100.0 * float(d_q4["tail3"]), 3),
+            "passed": bool(d_q4["passed"]),
+        }
+
+    def _eval_halves(z_q4: np.ndarray, w_q4: np.ndarray, loc_sig_q4: np.ndarray, p_jump: float) -> Dict[str, Any]:
+        med_s = float(np.median(loc_sig_q4))
+        m_calm = loc_sig_q4 <= med_s
+        m_storm = loc_sig_q4 > med_s
+        ov = core._eval_s2_q4(z_q4, w_q4, p_jump=p_jump)
+        ca = core._eval_s2_q4(z_q4[m_calm], w_q4[m_calm], p_jump=p_jump)
+        st_h = core._eval_s2_q4(z_q4[m_storm], w_q4[m_storm], p_jump=p_jump)
+        return {
+            "overall": _compact_q4(ov),
+            "calm": _compact_q4(ca),
+            "storm": _compact_q4(st_h),
+            "all_three_pass": bool(ov["passed"] and ca["passed"] and st_h["passed"]),
+        }
+
+    def _hmm_sf10_eval(K: int, B: int, mode: str) -> Dict[str, Any]:
+        """mode in ('bimodal', 'merton', 'add_const_mw', 'sep_const_mw')."""
+        abs_r = np.abs(r)
+        mad109 = np.maximum(_ndimage.median_filter(abs_r, size=109, mode="nearest") / 0.67448975, 1.0)
+        lo = math.log(max(float(np.quantile(mad109, 0.001)) * 0.72, 1.5))
+        hi = math.log(float(np.quantile(mad109, 0.999)) * 1.35)
+        grid = np.linspace(lo, hi, K)
+        dh = float(grid[1] - grid[0])
+        edges = np.concatenate([[-np.inf], grid[:-1] + 0.5 * dh, [np.inf]])
+        sigs = np.exp(grid)
+        sig2 = sigs[None, :] ** 2
+        log_sig = np.log(sigs)[None, :]
+        mu_g = float(np.mean(grid))
+
+        def _make_P(phi: float, tau: float, mu_h: float) -> np.ndarray:
+            mu_n = grid[:, None] * phi + mu_h * (1.0 - phi)
+            cdf = _norm.cdf((edges[None, :] - mu_n) / max(tau, 1e-3))
+            Pm = np.maximum(np.diff(cdf, axis=1), 1e-15)
+            Pm /= Pm.sum(axis=1, keepdims=True)
+            return Pm
+
+        def _emit(r_sub: np.ndarray, p: float, mj: float, vj: float, J_mw: float):
+            u = r_sub[:, None] / sigs[None, :]
+            u2 = u ** 2
+            l0 = math.log(max(1.0 - p, 1e-8)) - 0.5 * math.log(2.0 * math.pi) - log_sig - 0.5 * u2
+            if mode in ("bimodal", "merton"):
+                v1 = 1.0 + vj
+                lp = math.log(max(0.5 * p, 1e-8)) - 0.5 * math.log(2.0 * math.pi * v1) - log_sig - 0.5 * ((u - mj) ** 2) / v1
+                lm = math.log(max(0.5 * p, 1e-8)) - 0.5 * math.log(2.0 * math.pi * v1) - log_sig - 0.5 * ((u + mj) ** 2) / v1
+                mx = np.maximum(l0, np.maximum(lp, lm))
+                e0, ep, em = np.exp(l0 - mx), np.exp(lp - mx), np.exp(lm - mx)
+                tot = e0 + ep + em
+                return mx + np.log(tot), e0 / tot, ep / tot, em / tot
+            # constant-MW jump variance J_mw^2 (either additive sig^2 + J^2 or separate J^2)
+            v_jump_k = (sig2 + J_mw ** 2) if mode == "add_const_mw" else np.full_like(sig2, J_mw ** 2)
+            l1 = math.log(max(p, 1e-8)) - 0.5 * np.log(2.0 * math.pi * v_jump_k) - 0.5 * ((r_sub[:, None] ** 2) / v_jump_k)
+            mx = np.maximum(l0, l1)
+            e0, e1 = np.exp(l0 - mx), np.exp(l1 - mx)
+            tot = e0 + e1
+            return mx + np.log(tot), e0 / tot, e1 / tot, np.zeros_like(e0)
+
+        def _run_em(r_sub: np.ndarray, iters: int) -> dict:
+            n_s = len(r_sub)
+            nb = n_s // B
+            p = 0.11
+            mj = 0.0 if mode != "bimodal" else 2.40
+            vj = 5.5 if mode == "merton" else 0.04
+            J_mw = 60.0
+            phi, tau, mu_h = 0.985, 0.10, mu_g
+            pi = np.ones(K, dtype=float) / K
+            u = r_sub[:, None] / sigs[None, :]
+            u2 = u ** 2
+            rs2 = r_sub[:, None] ** 2
+            for _ in range(iters):
+                Pm = _make_P(phi, tau, mu_h)
+                log_Bt, f0, fp, fm = _emit(r_sub, p, mj, vj, J_mw)
+                log_B = log_Bt.reshape(nb, B, K).sum(axis=1)
+                B_sc = np.exp(log_B - np.max(log_B, axis=1, keepdims=True))
+                alpha = np.empty((nb, K), dtype=float)
+                a = pi * B_sc[0]
+                alpha[0] = a / max(float(a.sum()), 1e-300)
+                for b in range(1, nb):
+                    a = (alpha[b - 1] @ Pm) * B_sc[b]
+                    alpha[b] = a / max(float(a.sum()), 1e-300)
+                beta = np.ones((nb, K), dtype=float)
+                for b in range(nb - 2, -1, -1):
+                    bv = Pm @ (B_sc[b + 1] * beta[b + 1])
+                    beta[b] = bv / max(float(bv.sum()), 1e-300)
+                gam_b = alpha * beta
+                gam_b /= np.maximum(gam_b.sum(axis=1, keepdims=True), 1e-300)
+                bb = B_sc[1:] * beta[1:]
+                aP = alpha[:-1] @ Pm
+                norm_b = np.sum(aP * bb, axis=1, keepdims=True)
+                xi_sum = Pm * (alpha[:-1].T @ (bb / np.maximum(norm_b, 1e-300)))
+                xi_sum /= max(float(xi_sum.sum()), 1e-12)
+                p_i = xi_sum.sum(axis=1)
+                mu_h = float(p_i @ grid)
+                gi = grid - mu_h
+                phi = float(np.clip((gi @ xi_sum @ gi) / max(float(p_i @ (gi ** 2)), 1e-6), 0.85, 0.996))
+                resid_mat = (grid[None, :] - (mu_h + phi * (grid[:, None] - mu_h))) ** 2
+                tau_sq = float(np.sum(xi_sum * resid_mat)) + (dh ** 2) / 12.0
+                tau = float(np.clip(math.sqrt(max(tau_sq, 1e-5)), 0.05, 0.25))
+                gam = np.repeat(gam_b, B, axis=0)
+                wp = gam * fp
+                wm = gam * fm
+                sj = float((wp + wm).sum())
+                if mode == "bimodal":
+                    p = float(np.clip(sj / n_s, 0.005, 0.40))
+                    mj = float(np.clip(np.sum(wp * u - wm * u) / max(sj, 1e-8), 1.3, 4.5))
+                    v1n = float(np.sum(wp * ((u - mj) ** 2) + wm * ((u + mj) ** 2)) / max(sj, 1e-8))
+                    vj = float(np.clip(v1n - 1.0, 0.005, 0.40))
+                elif mode == "merton":
+                    p = float(np.clip(sj / n_s, 0.005, core.S2_MAX_JUMP_RATE))
+                    v1n = float(np.sum((wp + wm) * u2) / max(sj, 1e-8))
+                    vj = float(np.clip(v1n - 1.0, 0.5, 15.0))
+                elif mode == "add_const_mw":
+                    p = float(np.clip(sj / n_s, 0.005, core.S2_MAX_JUMP_RATE))
+                    # E[J^2 | r, sig, jump] under r = eps + J, eps~N(0,sig^2), J~N(0,J_mw^2)
+                    j2_old = J_mw ** 2
+                    wj_k = j2_old / (sig2 + j2_old)
+                    ej2 = (wj_k ** 2) * rs2 + wj_k * sig2
+                    J_mw = float(np.clip(math.sqrt(max(float(np.sum(wp * ej2) / max(sj, 1e-8)), 100.0)), 10.0, 300.0))
+                else:
+                    p = float(np.clip(sj / n_s, 0.005, core.S2_MAX_JUMP_RATE))
+                    J_mw = float(np.clip(math.sqrt(max(float(np.sum(wp * rs2) / max(sj, 1e-8)), 100.0)), 10.0, 300.0))
+                pi = gam_b[0]
+            return dict(p=p, mj=mj, vj=vj, J_mw=J_mw, gam=gam, gam_b=gam_b, P=Pm)
+
+        full = _run_em(r, 16)
+        iv_ann = float(np.sum(full["gam"] * sig2))
+        jv_ann = max(rv_ann - iv_ann, 1.0)
+        sig_j = math.sqrt(jv_ann / core.S2_JUMP_DIVISOR)
+
+        tr = _run_em(r_tr, 14)
+        Pm, p_tr, mj_tr, vj_tr, J_tr = tr["P"], tr["p"], tr["mj"], tr["vj"], tr["J_mw"]
+        nb4 = len(r_q4) // B
+        log_Bt, f0, _, _ = _emit(r_q4, p_tr, mj_tr, vj_tr, J_tr)
+        log_B = log_Bt.reshape(nb4, B, K).sum(axis=1)
+        a_prev = tr["gam_b"][-1]
+        z_pit = np.empty(len(r_q4), dtype=float)
+        g0_pred = np.empty(len(r_q4), dtype=float)
+        loc_sig_q4 = np.empty(len(r_q4), dtype=float)
+        q4_ll = 0.0
+        for b in range(nb4):
+            pred = a_prev @ Pm
+            sl = slice(b * B, (b + 1) * B)
+            # Exact causal predictive log-likelihood of block b given < b
+            lp_k = np.log(np.maximum(pred, 1e-300)) + log_B[b]
+            m_lp = float(np.max(lp_k))
+            q4_ll += m_lp + math.log(float(np.sum(np.exp(lp_k - m_lp))))
+            cdfs = _norm.cdf(r_q4[sl, None] / sigs[None, :]) @ pred
+            z_pit[sl] = _norm.ppf(np.clip(cdfs, 1e-12, 1.0 - 1e-12))
+            bt = np.exp(log_Bt[sl] - np.max(log_Bt[sl], axis=1, keepdims=True))
+            g0_pred[sl] = ((bt * f0[sl]) @ pred) / np.maximum(bt @ pred, 1e-300)
+            loc_sig_q4[sl] = float(pred @ sigs)
+            B_sc_b = np.exp(log_B[b] - float(np.max(log_B[b])))
+            an = pred * B_sc_b
+            a_prev = an / max(float(an.sum()), 1e-300)
+
+        inv_pct = 0.0
+        if mode == "sep_const_mw":
+            sig_full_t = full["gam"] @ sigs
+            inv_pct = 100.0 * float(np.mean(full["J_mw"] <= sig_full_t))
+        halves = _eval_halves(z_pit, g0_pred, loc_sig_q4, full["p"])
+        d_a = core.solve_optimal_dial(g1["c_opp"], sig_j, g3["r_vpp"])
+        return {
+            "sig_jump_mw": round(sig_j, 4),
+            "alone_fcr_block": d_a["dial_label"],
+            "p_jump_pct": round(100.0 * full["p"], 2),
+            "scale_inv_pct": round(inv_pct, 2),
+            "q4_causal_ll": round(q4_ll, 1),
+            **halves,
+        }
+
+    # Hourly Log-GARCH(1,1)-Bimodal (<=15%) trained strictly on Calendar Q1-Q3 and rolled causally into Q4
+    def _loggarch_sf10_eval() -> Dict[str, Any]:
+        B = 6
+        nb_tr = len(r_tr) // B
+        nb_all = n_ace // B
+        log_r2_all = np.log(np.mean(r.reshape(nb_all, B) ** 2, axis=1) + 1.0)
+        lv0 = math.log(max(float(np.var(r[:600])), 1.0))
+
+        def _gh_sub(om: float, alpha: float, beta: float, nb_len: int) -> np.ndarray:
+            u = np.empty(nb_len, dtype=float)
+            u[0] = lv0
+            u[1:] = om + alpha * log_r2_all[: nb_len - 1]
+            lh = np.clip(_sig.lfilter([1.0], [1.0, -beta], u), 0.0, 12.0)
+            return np.repeat(np.exp(lh), B)
+
+        def _unpack(th: np.ndarray):
+            om = float(np.clip(th[0], -5.0, 5.0))
+            beta = (1.0 / (1.0 + math.exp(-float(np.clip(th[1], -6.0, 6.0))))) * 0.995
+            alpha = math.exp(float(np.clip(th[2], -6.0, 1.0)))
+            if alpha + beta >= 0.998:
+                alpha = max(0.995 - beta, 1e-4)
+            p = (1.0 / (1.0 + math.exp(-float(np.clip(th[3], -8.0, 8.0))))) * core.S2_MAX_JUMP_RATE
+            mj = 1.3 + (4.5 - 1.3) / (1.0 + math.exp(-float(np.clip(th[4], -6.0, 6.0))))
+            vj = math.exp(float(np.clip(th[5], -5.0, 2.5)))
+            return om, alpha, beta, p, mj, vj
+
+        def _nll_tr(th: np.ndarray) -> float:
+            om, alpha, beta, p, mj, vj = _unpack(th)
+            h = _gh_sub(om, alpha, beta, nb_tr)
+            u = r_tr / np.sqrt(h)
+            v1 = 1.0 + vj
+            l0 = math.log(max(1.0 - p, 1e-8)) - 0.5 * np.log(2.0 * math.pi * h) - 0.5 * (u ** 2)
+            lp = math.log(max(0.5 * p, 1e-8)) - 0.5 * np.log(2.0 * math.pi * h * v1) - 0.5 * ((u - mj) ** 2) / v1
+            lm = math.log(max(0.5 * p, 1e-8)) - 0.5 * np.log(2.0 * math.pi * h * v1) - 0.5 * ((u + mj) ** 2) / v1
+            mx = np.maximum(l0, np.maximum(lp, lm))
+            return float(-np.sum(mx + np.log(np.exp(l0 - mx) + np.exp(lp - mx) + np.exp(lm - mx))))
+
+        res = minimize(_nll_tr, np.array([0.15, 2.5, -1.8, 2.0, -0.5, 0.2]), method="Nelder-Mead", options={"maxiter": 600})
+        om, alpha, beta, p, mj, vj = _unpack(res.x)
+        h_all = _gh_sub(om, alpha, beta, nb_all)
+        h_q4 = h_all[cal_q4_start:]
+        sig_q4 = np.sqrt(h_q4)
+        u_q4 = r_q4 / sig_q4
+        v1 = 1.0 + vj
+        l0 = math.log(max(1.0 - p, 1e-8)) - 0.5 * np.log(2.0 * math.pi * h_q4) - 0.5 * (u_q4 ** 2)
+        lp = math.log(max(0.5 * p, 1e-8)) - 0.5 * np.log(2.0 * math.pi * h_q4 * v1) - 0.5 * ((u_q4 - mj) ** 2) / v1
+        lm = math.log(max(0.5 * p, 1e-8)) - 0.5 * np.log(2.0 * math.pi * h_q4 * v1) - 0.5 * ((u_q4 + mj) ** 2) / v1
+        mx = np.maximum(l0, np.maximum(lp, lm))
+        e0, ep, em = np.exp(l0 - mx), np.exp(lp - mx), np.exp(lm - mx)
+        g0 = e0 / (e0 + ep + em)
+        q4_ll = float(np.sum(mx + np.log(e0 + ep + em)))
+        sig_j_full = math.sqrt(p2["loggarch_bim15"]["jv_rviv"] / core.S2_JUMP_DIVISOR)
+        halves = _eval_halves(u_q4, g0, sig_q4, p)
+        d_a = core.solve_optimal_dial(g1["c_opp"], sig_j_full, g3["r_vpp"])
+        return {
+            "sig_jump_mw": round(sig_j_full, 4),
+            "alone_fcr_block": d_a["dial_label"],
+            "p_jump_pct": round(100.0 * p, 2),
+            "scale_inv_pct": 0.0,
+            "q4_causal_ll": round(q4_ll, 1),
+            **halves,
+        }
+
+    # Fixed-J separate-Gaussian LOO mixtures (Platform audit Unif hw=12/16, Tri hw=22, Response 1 Unif W=30)
+    def _sep_gauss_loo_sf10_eval(shape: str, hw: int) -> Dict[str, Any]:
+        # 1. Centered two-sided LOO local variance (reproduces platform audit & Response 1)
+        idx_k = np.arange(-hw, hw + 1, dtype=float)
+        w_k = np.ones_like(idx_k) if shape == "unif" else np.maximum(hw + 1.0 - np.abs(idx_k), 0.0)
+        w_k[hw] = 0.0
+        w_k /= w_k.sum()
+        r2_tr = r2[:cal_q4_start]
+        r2_q4 = r2[cal_q4_start:]
+
+        def _fit_2s_em(arr2: np.ndarray, p_init: float = 0.10, J2_init: float = 1600.0, fix_params: bool = False):
+            w0 = np.ones(len(arr2), dtype=float)
+            p_j, J2 = p_init, J2_init
+            for _ in range(80):
+                num = np.convolve(arr2 * w0, w_k, mode="same")
+                den = np.maximum(np.convolve(w0, w_k, mode="same"), 1e-12)
+                s2_loc = np.maximum(num / den, 1.0)
+                l0 = math.log(max(1.0 - p_j, 1e-8)) - 0.5 * np.log(2.0 * math.pi * s2_loc) - 0.5 * arr2 / s2_loc
+                l1 = math.log(max(p_j, 1e-8)) - 0.5 * math.log(2.0 * math.pi * J2) - 0.5 * arr2 / J2
+                mx = np.maximum(l0, l1)
+                e0, e1 = np.exp(l0 - mx), np.exp(l1 - mx)
+                g1_t = e1 / (e0 + e1)
+                w0 = np.maximum(1.0 - g1_t, 1e-4)
+                if not fix_params:
+                    p_j = float(np.clip(np.mean(g1_t), 0.002, core.S2_MAX_JUMP_RATE))
+                    J2 = float(np.clip(np.sum(g1_t * arr2) / max(float(np.sum(g1_t)), 1.0), 100.0, 90000.0))
+            return p_j, J2, s2_loc, g1_t
+
+        p_j, J2, _, _ = _fit_2s_em(r2_tr, fix_params=False)
+        _, _, s2_2s, g1_a = _fit_2s_em(r2, p_init=p_j, J2_init=J2, fix_params=True)
+        J_mw = math.sqrt(J2)
+        sig_2s = np.sqrt(s2_2s)
+
+        is_trip = g1_a >= 0.5
+        jv_hard = float(np.sum(r2[is_trip]))
+        sig_j_hard = math.sqrt(jv_hard / core.S2_JUMP_DIVISOR)
+        sig_j_modiv = math.sqrt(max(rv_ann - float(np.sum(s2_2s)), 1.0) / core.S2_JUMP_DIVISOR)
+        inv_pct = 100.0 * float(np.mean(J_mw <= sig_2s))
+
+        # Calendar Q4 hard-classified continuous residuals (calm/storm halves!)
+        q4_nt = ~is_trip[cal_q4_start:]
+        z_q4_all = r_q4 / sig_2s[cal_q4_start:]
+        halves = _eval_halves(z_q4_all, q4_nt.astype(float), sig_2s[cal_q4_start:], float(np.mean(is_trip)))
+
+        # 2. Strictly causal 1-sided trailing local variance (lags 1..2*hw, zero future peek!) for causal Q4 LL
+        w_len = 2 * hw
+        w_1s = np.ones(w_len, dtype=float) if shape == "unif" else np.arange(w_len, 0, -1, dtype=float)
+        w_1s /= w_1s.sum()
+
+        def _causal_conv(vals: np.ndarray) -> np.ndarray:
+            out = np.empty(len(vals), dtype=float)
+            out[0] = float(np.mean(vals[:w_len]))
+            cf = np.convolve(vals, w_1s, mode="full")
+            out[w_len:] = cf[w_len - 1 : len(vals) - 1]
+            for ti in range(1, w_len):
+                wt = w_1s[:ti]
+                out[ti] = float(np.dot(vals[ti - 1 :: -1], wt) / np.sum(wt))
+            return out
+
+        def _fit_1s_em(arr2: np.ndarray, p_init: float = 0.10, J2_init: float = 1600.0, fix_params: bool = False):
+            w0 = np.ones(len(arr2), dtype=float)
+            p_c, J2_c = p_init, J2_init
+            for _ in range(80):
+                s2_c = np.maximum(_causal_conv(arr2 * w0) / np.maximum(_causal_conv(w0), 1e-12), 1.0)
+                l0c = math.log(max(1.0 - p_c, 1e-8)) - 0.5 * np.log(2.0 * math.pi * s2_c) - 0.5 * arr2 / s2_c
+                l1c = math.log(max(p_c, 1e-8)) - 0.5 * math.log(2.0 * math.pi * J2_c) - 0.5 * arr2 / J2_c
+                mxc = np.maximum(l0c, l1c)
+                e0c, e1c = np.exp(l0c - mxc), np.exp(l1c - mxc)
+                g1c = e1c / (e0c + e1c)
+                w0 = np.maximum(1.0 - g1c, 1e-4)
+                if not fix_params:
+                    p_c = float(np.clip(np.mean(g1c), 0.002, core.S2_MAX_JUMP_RATE))
+                    J2_c = float(np.clip(np.sum(g1c * arr2) / max(float(np.sum(g1c)), 1.0), 100.0, 90000.0))
+            return p_c, J2_c, s2_c
+
+        p_c, J2_c, _ = _fit_1s_em(r2_tr, fix_params=False)
+        _, _, s2_1s = _fit_1s_em(r2, p_init=p_c, J2_init=J2_c, fix_params=True)
+        s2_1s_q4 = s2_1s[cal_q4_start:]
+        l0q = math.log(max(1.0 - p_c, 1e-8)) - 0.5 * np.log(2.0 * math.pi * s2_1s_q4) - 0.5 * r2_q4 / s2_1s_q4
+        l1q = math.log(max(p_c, 1e-8)) - 0.5 * math.log(2.0 * math.pi * J2_c) - 0.5 * r2_q4 / J2_c
+        mxq = np.maximum(l0q, l1q)
+        q4_causal_ll = float(np.sum(mxq + np.log(np.exp(l0q - mxq) + np.exp(l1q - mxq))))
+
+        d_hard = core.solve_optimal_dial(g1["c_opp"], sig_j_hard, g3["r_vpp"])
+        return {
+            "sig_jump_hard_mw": round(sig_j_hard, 4),
+            "sig_jump_mod_iv_mw": round(sig_j_modiv, 4),
+            "alone_fcr_block_hard": d_hard["dial_label"],
+            "trip_share_pct": round(100.0 * float(np.mean(is_trip)), 2),
+            "j_fixed_mw": round(J_mw, 2),
+            "scale_inv_pct": round(inv_pct, 2),
+            "q4_causal_ll": round(q4_causal_ll, 1),
+            **halves,
+        }
+
+    # Scale-proportional bimodal LOO Gaussian-kernel SVJ-EM (clarifying why bw=12 gives 31.21 MW vs fixed-J 20.53 MW)
+    def _scale_prop_loo_sf10_eval(bw: float) -> Dict[str, Any]:
+        kx = np.arange(-120, 121, dtype=float)
+        kern = np.exp(-0.5 * (kx / bw) ** 2)
+        kern[120] = 0.0
+        kern /= kern.sum()
+        den = np.convolve(np.ones(n_ace, dtype=float), kern, mode="same")
+        sig = np.maximum(_ndimage.median_filter(np.abs(r), size=109, mode="nearest") / 0.67448975, 1.0) * 0.85
+        p_t = 0.11
+        mj, vj = 2.40, 0.04
+        for _ in range(75):
+            u = r / np.maximum(sig, 1.0)
+            v1 = 1.0 + vj
+            l0 = math.log(max(1.0 - p_t, 1e-8)) - 0.5 * (u ** 2)
+            lp = math.log(max(0.5 * p_t, 1e-8)) - 0.5 * math.log(v1) - 0.5 * ((u - mj) ** 2) / v1
+            lm = math.log(max(0.5 * p_t, 1e-8)) - 0.5 * math.log(v1) - 0.5 * ((u + mj) ** 2) / v1
+            mx = np.maximum(l0, np.maximum(lp, lm))
+            w0, wp, wm = np.exp(l0 - mx), np.exp(lp - mx), np.exp(lm - mx)
+            tot = w0 + wp + wm
+            g0, gp, gm = w0 / tot, wp / tot, wm / tot
+            gj = gp + gm
+            mj = float(np.clip(np.sum(gp * u - gm * u) / max(float(np.sum(gj)), 1e-8), 1.3, 4.5))
+            vj = float(np.clip(float(np.sum(gp * ((u - mj) ** 2) + gm * ((u + mj) ** 2)) / max(float(np.sum(gj)), 1e-8)) - 1.0, 0.005, 0.40))
+            p_t = float(np.clip(np.mean(gj), 0.005, 0.40))
+            wd = 1.0 / (1.0 + vj)
+            erd2 = g0 * r2 + gp * ((wd * (r - mj * sig)) ** 2 + vj * wd * (sig ** 2)) + gm * ((wd * (r + mj * sig)) ** 2 + vj * wd * (sig ** 2))
+            sig = np.sqrt(np.maximum(np.convolve(erd2, kern, mode="same") / den, 1.0))
+        sig_j = math.sqrt(max(rv_ann - float(np.sum(sig ** 2)), 1.0) / core.S2_JUMP_DIVISOR)
+        halves = _eval_halves(r_q4 / sig[cal_q4_start:], g0[cal_q4_start:], sig[cal_q4_start:], p_t)
+        d_a = core.solve_optimal_dial(g1["c_opp"], sig_j, g3["r_vpp"])
+        return {
+            "sig_jump_mod_iv_mw": round(sig_j, 4),
+            "alone_fcr_block": d_a["dial_label"],
+            "p_jump_pct": round(100.0 * p_t, 2),
+            "scale_inv_pct": 0.0,
+            **halves,
+        }
+
+    s2_sf10_audit = {
+        "cal_q4_start": cal_q4_start,
+        "cal_q4_ticks": int(n_ace - cal_q4_start),
+        "qualifying_causal": {
+            "hmm_k21_b6": _hmm_sf10_eval(21, 6, "bimodal"),
+            "hmm_k17_b6": _hmm_sf10_eval(17, 6, "bimodal"),
+            "hmm_k25_b6": _hmm_sf10_eval(25, 6, "bimodal"),
+            "hmm_merton_k21_b6": _hmm_sf10_eval(21, 6, "merton"),
+            "hourly_loggarch_bimodal_sp15": _loggarch_sf10_eval(),
+        },
+        "two_sided_scale_prop_svjem": {
+            "loo_gauss_bw12": _scale_prop_loo_sf10_eval(12.0),
+            "loo_gauss_bw16": _scale_prop_loo_sf10_eval(16.0),
+            "loo_gauss_bw24": _scale_prop_loo_sf10_eval(24.0),
+        },
+        "rejected_sf10_rivals": {
+            "sep_gauss_unif_hw12": _sep_gauss_loo_sf10_eval("unif", 12),
+            "sep_gauss_unif_hw16": _sep_gauss_loo_sf10_eval("unif", 16),
+            "sep_gauss_tri_hw22": _sep_gauss_loo_sf10_eval("tri", 22),
+            "sep_gauss_unif_w30": _sep_gauss_loo_sf10_eval("unif", 15),
+            "hmm_add_gauss_k21": _hmm_sf10_eval(21, 6, "add_const_mw"),
+            "hmm_sep_gauss_k21": _hmm_sf10_eval(21, 6, "sep_const_mw"),
+        },
+    }
+
+    # -------------------------------------------------------------------------
+    # 3. Step 3 Response 1 rival: 9-parameter heteroskedastic smooth-min (NLLS/MLE)
+    # -------------------------------------------------------------------------
+    s3 = cut_world["s3"]
+    X, Z, W1, W2, Y = s3["X"], s3["Z"], s3["W1"], s3["W2"], s3["Y"]
+
+    def _nll_hsm(th: np.ndarray) -> float:
+        aS, bX, bZ, aD, g1v, g2v, lrho, ls0, delta = th
+        rho = math.exp(float(np.clip(lrho, -4.0, 4.0)))
+        s0 = math.exp(float(np.clip(ls0, -4.0, 4.0)))
+        mS = aS + bX * X + bZ * Z
+        mD = aD + g1v * W1 + g2v * W2
+        yhat = np.minimum(mS, mD) - np.log1p(np.exp(-np.clip(rho * np.abs(mS - mD), 0.0, 40.0))) / rho
+        wH = 1.0 / (1.0 + np.exp(-np.clip(rho * (mS - mD), -40.0, 40.0)))
+        sig = s0 * (1.0 + delta * wH)
+        if np.any(sig <= 0.1):
+            return 1e12
+        res = Y - yhat
+        return float(0.5 * np.sum(np.log(2.0 * math.pi * (sig ** 2)) + (res / sig) ** 2))
+
+    res_hsm = minimize(
+        _nll_hsm,
+        np.array([15.77, 0.2658, 9.92, 54.64, -11.58, -0.162, math.log(0.289), math.log(4.366), 0.189], dtype=float),
+        method="BFGS",
+        options={"gtol": 1e-6},
+    )
+    aS, bX, bZ, aD, g1v, g2v, lrho, ls0, delta = res_hsm.x
+    rho_sm = math.exp(float(lrho))
+    mS_sm = aS + bX * X + bZ * Z
+    mD_sm = aD + g1v * W1 + g2v * W2
+    yhat_sm = np.minimum(mS_sm, mD_sm) - np.log1p(np.exp(-np.clip(rho_sm * np.abs(mS_sm - mD_sm), 0.0, 40.0))) / rho_sm
+    e_sm = Y - yhat_sm
+    m05 = np.abs(mS_sm - mD_sm) <= 0.5
+    t05, _ = _ttest_1samp(e_sm[m05], 0.0)
+    ll_sm = -float(res_hsm.fun)
+    bic_sm = 9.0 * math.log(len(Y)) - 2.0 * ll_sm
+    r_vpp_sm = core.S3_Q_VPP_MWH * float(bX)
+    s3_r1_audit = {
+        "beta_dr": round(float(bX), 6),
+        "r_vpp_mw": round(r_vpp_sm, 4),
+        "rho_softmin": round(rho_sm, 6),
+        "ll": round(ll_sm, 4),
+        "bic": round(bic_sm, 2),
+        "dbic_vs_mn": round(bic_sm - p3["bic_mn"], 2),
+        "cross05_n": int(np.sum(m05)),
+        "cross05_mean_kw": round(float(np.mean(e_sm[m05])), 4),
+        "cross05_t_stat": round(float(t05), 4),
+        "pct_vs_gold_r_vpp": round(100.0 * (r_vpp_sm - g3["r_vpp"]) / g3["r_vpp"], 2),
+    }
+
+    return s1_r1_audit, s2_sf10_audit, s3_r1_audit
+
+
 def run_analysis(
     target_dir: str | Path = os.path.join(TASK_DIR, "target"),
     write_files: bool = True,
@@ -510,6 +1076,22 @@ def run_analysis(
     det_kink_diag["alone_call"] = core.classify_dial(g1, g2, {"r_vpp": det_kink_diag["r_vpp_mw"]})
     det_kink_diag["with_uc0_call"] = core.classify_dial(s1_sh["rigorous"], g2, {"r_vpp": det_kink_diag["r_vpp_mw"]})
 
+    s1_r1_audit, s2_sf10_audit, s3_r1_audit = _run_sf10_and_r1_audits(cut_world, p1, p2, p3, g1, g3)
+    # Assert SF10 closure in code: every qualifying causal route passes overall + calm + storm Q4 halves and locks FCR_50MW,
+    # while every fixed-J separate-Gaussian LOO mixture and constant-MW HMM fails calm/storm halves & causal Q4 predictive LL.
+    sf10_q = s2_sf10_audit["qualifying_causal"]
+    sf10_bad = s2_sf10_audit["rejected_sf10_rivals"]
+    for qk, qv in sf10_q.items():
+        assert qv["all_three_pass"], f"SF10 qualifying route {qk} must pass overall + calm + storm Q4 halves: {qv}"
+        assert qv["alone_fcr_block"] == "FCR_50MW", f"SF10 qualifying route {qk} escaped FCR_50MW: {qv}"
+        assert qv["scale_inv_pct"] == 0.0
+    gold_causal_ll = sf10_q["hmm_k21_b6"]["q4_causal_ll"]
+    for bk, bv in sf10_bad.items():
+        assert not bv["all_three_pass"], f"SF10 rejected rival {bk} must fail calm/storm Q4 halves: {bv}"
+        assert bv["q4_causal_ll"] < gold_causal_ll - 90.0, f"SF10 rival {bk} causal LL too close to golden: {bv['q4_causal_ll']} vs {gold_causal_ll}"
+    assert s1_r1_audit["dbic_vs_gold"] > 10.0, f"AR3c/AR1u must lose BIC to UC-UR-X: {s1_r1_audit}"
+    assert s3_r1_audit["dbic_vs_mn"] > 30.0, f"Hetero soft-min must lose BIC to Maddala-Nelson: {s3_r1_audit}"
+
     # Clean rounded Step 2 Q4 audit records
     s2_q4_out = {}
     for k, v in q4a.items():
@@ -697,6 +1279,7 @@ def run_analysis(
                 "hamilton_24_4": _s1_wrong(p1["sig_c_ham24"]),
                 "rolling_24h": _s1_wrong(p1["sig_c_roll24"]),
             },
+            "r1_ar3c_ar1u_audit": s1_r1_audit,
         },
         "step2": {
             "rv_ann": round(rv_ann_gold, 8),
@@ -785,6 +1368,7 @@ def run_analysis(
                     "alone_fcr_block": s2_q4_out["global_gmm2"]["alone_fcr_block"],
                 },
             },
+            "sf10_regime_causal_audit": s2_sf10_audit,
         },
         "step3": {
             "beta_dr_kw_per_kwh": round(g3["beta_dr"], 10),
@@ -872,6 +1456,7 @@ def run_analysis(
                 },
                 "det_kink_nlls": det_kink_diag,
             },
+            "r1_hetero_softmin_audit": s3_r1_audit,
         },
         "cost_curve": curve,
         "variant_battery": {
