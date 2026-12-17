@@ -1,0 +1,549 @@
+{
+  "rubric": "v6",
+  "steps": {
+    "STEP1": {
+      "title": "BESS inverse convex dispatch degradation cost recovery",
+      "hard": true,
+      "share": 25.0
+    },
+    "STEP2": {
+      "title": "Recentered multi-hop 220 kV transmission lottery credit",
+      "hard": true,
+      "share": 25.0
+    },
+    "STEP3": {
+      "title": "Multi-unit uniform-price thermal reserve cost inversion",
+      "hard": true,
+      "share": 25.0
+    }
+  },
+  "results": [
+    {
+      "id": "R1",
+      "name": "Conformed Calendar-2027 operational counts",
+      "graded_as": "Instruction following",
+      "step": "",
+      "figure": "conformed_counts",
+      "depends": [],
+      "golden": {
+        "bess_hourly": 43800,
+        "substations": 360,
+        "active_bids": 60000
+      },
+      "passes": {
+        "quick": {
+          "bess_hourly": 45120,
+          "substations": 360,
+          "active_bids": 62400
+        },
+        "careful": {
+          "bess_hourly": 43800,
+          "substations": 360,
+          "active_bids": 60000
+        },
+        "thorough": {
+          "bess_hourly": 43800,
+          "substations": 360,
+          "active_bids": 60000
+        }
+      }
+    },
+    {
+      "id": "R2",
+      "name": "BESS marginal cycling-degradation cost MC80",
+      "graded_as": "Step 1 result, Ask 1",
+      "step": "STEP1",
+      "figure": "bess_mc80_pln_mwh",
+      "depends": [
+        "R1"
+      ],
+      "golden": 180.8,
+      "band": [
+        175.3,
+        186.3
+      ],
+      "precedent": [
+        "L28",
+        "L08"
+      ],
+      "passes": {
+        "quick": 303.21,
+        "careful": 366.42,
+        "thorough": 180.8
+      }
+    },
+    {
+      "id": "R3",
+      "name": "BESS quadratic C-rate stress slope c2",
+      "graded_as": "Step 1 result, Ask 1",
+      "step": "STEP1",
+      "figure": "bess_crate_slope_c2",
+      "depends": [
+        "R1"
+      ],
+      "golden": 110.33,
+      "band": [
+        104.5,
+        114.5
+      ],
+      "precedent": [
+        "L08"
+      ],
+      "passes": {
+        "quick": 0.0,
+        "careful": 418.37,
+        "thorough": 110.33
+      }
+    },
+    {
+      "id": "R4",
+      "name": "FY2028/29 Grid-Access Peaking-Capacity Offset",
+      "graded_as": "Step 2 result, Ask 2",
+      "step": "STEP2",
+      "figure": "grid_offset_mw",
+      "depends": [
+        "R1"
+      ],
+      "golden": 153.95,
+      "band": [
+        115.0,
+        164.5
+      ],
+      "precedent": [
+        "L01",
+        "L08"
+      ],
+      "passes": {
+        "quick": 8.85,
+        "careful": 8.85,
+        "thorough": 153.95
+      }
+    },
+    {
+      "id": "R5",
+      "name": "Causal nodal congestion relief abs(beta_grid)",
+      "graded_as": "Step 2 result, Ask 2",
+      "step": "STEP2",
+      "figure": "grid_abs_beta",
+      "depends": [
+        "R1"
+      ],
+      "golden": 1.772,
+      "band": [
+        1.324,
+        1.894
+      ],
+      "precedent": [
+        "L08"
+      ],
+      "passes": {
+        "quick": 0.102,
+        "careful": 0.102,
+        "thorough": 1.772
+      }
+    },
+    {
+      "id": "R6",
+      "name": "Strategic thermal reserve avoidable cost c_res",
+      "graded_as": "Step 3 result, Ask 3",
+      "step": "STEP3",
+      "figure": "reserve_cost_pln_mwh",
+      "depends": [
+        "R1"
+      ],
+      "golden": 333.52,
+      "band": [
+        318.9,
+        343.5
+      ],
+      "precedent": [
+        "L26",
+        "L08"
+      ],
+      "passes": {
+        "quick": 484.88,
+        "careful": 484.88,
+        "thorough": 333.52
+      }
+    },
+    {
+      "id": "R7",
+      "name": "Strategic thermal reserve physical heat rate HR_phys",
+      "graded_as": "Step 3 result, Ask 3",
+      "step": "STEP3",
+      "figure": "reserve_phys_hr",
+      "depends": [
+        "R1"
+      ],
+      "golden": 1.952,
+      "band": [
+        1.41,
+        2.33
+      ],
+      "precedent": [
+        "L08"
+      ],
+      "passes": {
+        "quick": 7.376,
+        "careful": 7.376,
+        "thorough": 1.952
+      }
+    },
+    {
+      "id": "R8",
+      "name": "FY2028/29 Multi-Gate Profile and DIAL_220MW",
+      "graded_as": "Recommendation",
+      "step": "",
+      "figure": "statutory_call",
+      "depends": [
+        "R2",
+        "R4",
+        "R6"
+      ],
+      "golden": "DIAL_220MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE",
+      "precedent": [
+        "L11"
+      ],
+      "passes": {
+        "quick": "DIAL_380MW|TIER_3_HIGH_WEAR|TIER_1_LOW_CREDIT|TIER_3_HIGH_STRIKE",
+        "careful": "DIAL_380MW|TIER_3_HIGH_WEAR|TIER_1_LOW_CREDIT|TIER_3_HIGH_STRIKE",
+        "thorough": "DIAL_220MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE"
+      }
+    }
+  ],
+  "hints": [
+    {
+      "sentence": "Removing binding SoC boundary dual rents and cumulative SoC-deviation co-state drift from BESS dispatch trajectories recovers the true cycling wear",
+      "rescues": [
+        "R2",
+        "R3"
+      ]
+    },
+    {
+      "sentence": "Recentering realized multi-hop 220 kV access gains against counterfactual 18-of-72 graph-lottery expected exposure isolates causal congestion relief",
+      "rescues": [
+        "R4",
+        "R5"
+      ]
+    },
+    {
+      "sentence": "Inverting multi-unit uniform-price wholesale markups using each strategic portfolio's inframarginal supply over rivals' residual-demand slope recovers physical generation cost",
+      "rescues": [
+        "R6",
+        "R7"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "name": "golden (KKT/KWB + Borusyak-Hull + Hortacsu-Puller)",
+      "answer": "DIAL_220MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE",
+      "golden": true
+    },
+    {
+      "name": "reflex (all-cycle BESS + lottery OLS + offer OLS)",
+      "answer": "DIAL_380MW|TIER_3_HIGH_WEAR|TIER_1_LOW_CREDIT|TIER_3_HIGH_STRIKE"
+    },
+    {
+      "name": "rigorous standard (all-cycle BESS + all-graph OLS + single-unit GPV)",
+      "answer": "DIAL_380MW|TIER_3_HIGH_WEAR|TIER_1_LOW_CREDIT|TIER_3_HIGH_STRIKE"
+    },
+    {
+      "name": "cutoff (p05 BESS + non-incident grid + linear-S thermal)",
+      "answer": "DIAL_190MW|TIER_1_LOW_WEAR|TIER_1_LOW_CREDIT|TIER_1_LOW_STRIKE"
+    },
+    {
+      "name": "generous (p03 BESS + inverse-odds grid + fringe CHP)",
+      "answer": "DIAL_100MW|TIER_1_LOW_WEAR|TIER_3_HIGH_CREDIT|TIER_1_LOW_STRIKE"
+    },
+    {
+      "name": "drop S1 alone",
+      "answer": "DIAL_275MW|TIER_3_HIGH_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE"
+    },
+    {
+      "name": "drop S2 alone",
+      "answer": "DIAL_265MW|TIER_2_MODERATE_WEAR|TIER_1_LOW_CREDIT|TIER_2_STANDARD_STRIKE"
+    },
+    {
+      "name": "drop S3 alone",
+      "answer": "DIAL_280MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_3_HIGH_STRIKE"
+    }
+  ],
+  "forcing": {
+    "kind": "set",
+    "golden_answer": "DIAL_220MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE",
+    "golden_family": [
+      {
+        "name": "step1:kkt_ols_h24",
+        "answer": "DIAL_220MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE"
+      },
+      {
+        "name": "step1:kkt_ols_h8",
+        "answer": "DIAL_220MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE"
+      },
+      {
+        "name": "step1:kkt_ols_h12",
+        "answer": "DIAL_220MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE"
+      },
+      {
+        "name": "step1:kkt_ols_h18",
+        "answer": "DIAL_220MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE"
+      },
+      {
+        "name": "step1:kkt_ols_h36",
+        "answer": "DIAL_220MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE"
+      },
+      {
+        "name": "step1:kkt_wls_cap",
+        "answer": "DIAL_220MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE"
+      },
+      {
+        "name": "step1:kkt_huber",
+        "answer": "DIAL_220MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE"
+      },
+      {
+        "name": "step1:kkt_lad",
+        "answer": "DIAL_220MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE"
+      },
+      {
+        "name": "step1:kkt_tight03",
+        "answer": "DIAL_220MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE"
+      },
+      {
+        "name": "step1:kkt_loose005",
+        "answer": "DIAL_220MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE"
+      },
+      {
+        "name": "step1:kkt_cd_plus_dd",
+        "answer": "DIAL_220MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE"
+      },
+      {
+        "name": "step1:kkt_quad_crate",
+        "answer": "DIAL_220MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE"
+      },
+      {
+        "name": "step1:kwb_convex_kkt_s1",
+        "answer": "DIAL_220MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE"
+      },
+      {
+        "name": "step1:kwb_convex_kkt_s2",
+        "answer": "DIAL_220MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE"
+      },
+      {
+        "name": "step2:bh_ctrl_B1500_s0",
+        "answer": "DIAL_220MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE"
+      },
+      {
+        "name": "step2:bh_2sls_cov",
+        "answer": "DIAL_220MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE"
+      },
+      {
+        "name": "step2:bh_2sls_base_cov",
+        "answer": "DIAL_220MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE"
+      },
+      {
+        "name": "step2:bh_wls_load",
+        "answer": "DIAL_220MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE"
+      },
+      {
+        "name": "step2:bh_ctrl_with_base",
+        "answer": "DIAL_220MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE"
+      },
+      {
+        "name": "step2:bh_quad_mu",
+        "answer": "DIAL_220MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE"
+      },
+      {
+        "name": "step2:bh_cubic_mu",
+        "answer": "DIAL_220MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE"
+      },
+      {
+        "name": "step2:bh_huber",
+        "answer": "DIAL_220MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE"
+      },
+      {
+        "name": "step2:bh_lad",
+        "answer": "DIAL_220MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE"
+      },
+      {
+        "name": "step2:bh_plus_all_graph",
+        "answer": "DIAL_220MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE"
+      },
+      {
+        "name": "step2:bh_mc_B600_s1",
+        "answer": "DIAL_220MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE"
+      },
+      {
+        "name": "step2:bh_mc_B900_s2",
+        "answer": "DIAL_220MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE"
+      },
+      {
+        "name": "step2:bh_mc_B1200_s3",
+        "answer": "DIAL_220MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE"
+      },
+      {
+        "name": "step2:bh_mc_B1500_s4",
+        "answer": "DIAL_220MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE"
+      },
+      {
+        "name": "step3:hp_gauss_h18",
+        "answer": "DIAL_220MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE"
+      },
+      {
+        "name": "step3:hp_gauss_h12",
+        "answer": "DIAL_220MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE"
+      },
+      {
+        "name": "step3:hp_gauss_h15",
+        "answer": "DIAL_220MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE"
+      },
+      {
+        "name": "step3:hp_gauss_h22",
+        "answer": "DIAL_220MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE"
+      },
+      {
+        "name": "step3:hp_gauss_h26",
+        "answer": "DIAL_220MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE"
+      },
+      {
+        "name": "step3:hp_gauss_h30",
+        "answer": "DIAL_220MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE"
+      },
+      {
+        "name": "step3:hp_epan_h32",
+        "answer": "DIAL_220MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE"
+      },
+      {
+        "name": "step3:hp_epan_h42",
+        "answer": "DIAL_220MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE"
+      },
+      {
+        "name": "step3:hp_tria_h38",
+        "answer": "DIAL_220MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE"
+      },
+      {
+        "name": "step3:hp_gauss_h18_huber",
+        "answer": "DIAL_220MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE"
+      },
+      {
+        "name": "step3:hp_gauss_h18_nearclr",
+        "answer": "DIAL_220MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE"
+      },
+      {
+        "name": "step3:hp_resample_s1",
+        "answer": "DIAL_220MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE"
+      },
+      {
+        "name": "step3:hp_resample_s2",
+        "answer": "DIAL_220MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE"
+      }
+    ],
+    "perturbations": [
+      {
+        "input": "MC80 +2x family spread (+2.1 PLN/MWh)",
+        "answer": "DIAL_220MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE"
+      },
+      {
+        "input": "MC80 -2x family spread (-2.1 PLN/MWh)",
+        "answer": "DIAL_220MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE"
+      },
+      {
+        "input": "G_offset +1.5x family spread (+12 MW)",
+        "answer": "DIAL_220MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE"
+      },
+      {
+        "input": "G_offset -1.5x family spread (-12 MW)",
+        "answer": "DIAL_220MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE"
+      },
+      {
+        "input": "c_res +2x family spread (+11.4 PLN/MWh)",
+        "answer": "DIAL_220MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE"
+      },
+      {
+        "input": "c_res -2x family spread (-11.4 PLN/MWh)",
+        "answer": "DIAL_220MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE"
+      }
+    ]
+  },
+  "factorial": {
+    "profile": "each",
+    "golden_answer": "DIAL_220MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE",
+    "reflex_route": {
+      "answer": "DIAL_380MW|TIER_3_HIGH_WEAR|TIER_1_LOW_CREDIT|TIER_3_HIGH_STRIKE"
+    },
+    "judgments": [
+      {
+        "id": "S1",
+        "name": "Pontryagin KKT / KWB inverse convex QP BESS cycling degradation",
+        "kind": "stump",
+        "step": "STEP1",
+        "precedent": [
+          "L28",
+          "L08"
+        ],
+        "dropped": {
+          "answer": "DIAL_275MW|TIER_3_HIGH_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE",
+          "results_moved": [
+            "R2",
+            "R3"
+          ]
+        },
+        "alone": {
+          "answer": "DIAL_325MW|TIER_2_MODERATE_WEAR|TIER_1_LOW_CREDIT|TIER_3_HIGH_STRIKE",
+          "results_rescued": [
+            "R2",
+            "R3"
+          ]
+        }
+      },
+      {
+        "id": "S2",
+        "name": "Borusyak-Hull multi-hop 220 kV transmission lottery permutation recentering",
+        "kind": "stump",
+        "step": "STEP2",
+        "precedent": [
+          "L01",
+          "L08"
+        ],
+        "dropped": {
+          "answer": "DIAL_265MW|TIER_2_MODERATE_WEAR|TIER_1_LOW_CREDIT|TIER_2_STANDARD_STRIKE",
+          "results_moved": [
+            "R4",
+            "R5"
+          ]
+        },
+        "alone": {
+          "answer": "DIAL_335MW|TIER_3_HIGH_WEAR|TIER_2_MODERATE_CREDIT|TIER_3_HIGH_STRIKE",
+          "results_rescued": [
+            "R4",
+            "R5"
+          ]
+        }
+      },
+      {
+        "id": "S3",
+        "name": "Hortacsu-Puller multi-unit uniform-price residual-demand slope inversion",
+        "kind": "stump",
+        "step": "STEP3",
+        "precedent": [
+          "L26",
+          "L08"
+        ],
+        "dropped": {
+          "answer": "DIAL_280MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_3_HIGH_STRIKE",
+          "results_moved": [
+            "R6",
+            "R7"
+          ]
+        },
+        "alone": {
+          "answer": "DIAL_320MW|TIER_3_HIGH_WEAR|TIER_1_LOW_CREDIT|TIER_2_STANDARD_STRIKE",
+          "results_rescued": [
+            "R6",
+            "R7"
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "schema_version": "WB-CAP-2028-FILING-1.0",
+  "organization": "Warta-Baltyk Sieci S.A.",
+  "adequacy_zone": "Pomerania-Wielkopolska",
+  "standard_reference": "Standard WB-CAP-2028",
+  "delivery_year": "FY2028/29 (2028-07-01 to 2029-06-30)",
+  "as_of_date": "2028-04-12",
+  "filing_date": "2028-04-14",
+  "prepared_by": "Nicole Wojtasiewicz",
+  "authorized_by": "Natasza Jop",
+  "conformation_seal": "SEAL-WARTABALTYK-2027-075ECEA3E77C",
+  "statutory_escalation_dial": {
+    "dial_code": "DIAL_220MW",
+    "dial_mw": 220,
+    "tier_vector": {
+      "s_A": 1,
+      "s_B": 1,
+      "s_C": 1
+    },
+    "formula": "DIAL_MW = 100 + 55 * s_A + 45 * (2 - s_B) + 20 * (s_C ^ 2)",
+    "components_mw": {
+      "base_floor_mw": 100,
+      "gate_a_wear_term_mw": 55,
+      "gate_b_credit_term_mw": 45,
+      "gate_c_strike_term_mw": 20
+    }
+  },
+  "adequacy_gates": {
+    "GATE_A_BESS_WEAR": {
+      "certified_tier_label": "TIER_2_MODERATE_WEAR",
+      "certified_tier_index": 1,
+      "mc80_pln_mwh": 180.8,
+      "c1_baseline_pln_mwh": 92.54,
+      "c2_crate_slope_pln_mwh": 110.33,
+      "c3_soc_holding_pln_mwh_hr": 21.91,
+      "evaluated_at": {
+        "discharge_c_rate": 0.8,
+        "soc_fraction": 0.5
+      },
+      "estimator_summary": "Pontryagin interior-arc KKT complementary slackness and Keshavarz-Wang-Boyd convex KKT inverse QP",
+      "specification_range_mc80_pln_mwh": [
+        179.75,
+        181.55
+      ],
+      "forward_dispatch_replay_r2": 0.9836,
+      "interior_arcs_count": 5648
+    },
+    "GATE_B_GRID_CREDIT": {
+      "certified_tier_label": "TIER_2_MODERATE_CREDIT",
+      "certified_tier_index": 1,
+      "g_offset_mw": 153.95,
+      "abs_beta_grid_pln_kw_yr": 1.772,
+      "signed_beta_grid_pln_kw_yr": -1.772,
+      "fy2028_planned_access_sum": 15634.0,
+      "peaker_avoided_pln_kw_yr": 180.0,
+      "estimator_summary": "Borusyak-Hull counterfactual 18-of-72 multi-hop 220 kV graph-lottery permutation recentering (B=1,500, seed=141248)",
+      "specification_range_mw": [
+        151.93,
+        162.0
+      ],
+      "expected_exposure_balance_t": 0.0
+    },
+    "GATE_C_RESERVE_STRIKE": {
+      "certified_tier_label": "TIER_2_STANDARD_STRIKE",
+      "certified_tier_index": 1,
+      "c_res_pln_mwh": 333.52,
+      "hr_phys_mwh_th_per_mwh_el": 1.952,
+      "ef_tco2_per_mwh_el": 0.46,
+      "vom_at_qref_pln_mwh": 12.19,
+      "evaluated_at": {
+        "ttf_gas_pln_mwh_th": 108.0,
+        "eu_ets_co2_pln_t": 240.0,
+        "q_ref": 0.75
+      },
+      "estimator_summary": "Hortacsu-Puller multi-unit uniform-price wholesale residual-demand kernel slope inversion",
+      "specification_range_c_res_pln_mwh": [
+        327.83,
+        337.2
+      ],
+      "regime_cost_invariance_gap_pln_mwh": 1.89
+    }
+  },
+  "feed_conformation_control_totals": {
+    "bess_raw_rows": 45120,
+    "bess_conformed_hourly_rows": 43800,
+    "bess_heartbeats_filtered": 1320,
+    "bess_kw_rows_scaled_to_mw": 11000,
+    "substations_hv": 360,
+    "base_lines_110kv": 875,
+    "coastal_landing_hubs": 6,
+    "candidate_corridors_220kv": 72,
+    "approved_corridors_220kv": 18,
+    "deferred_corridors_220kv": 54,
+    "nodal_jsonl_final_legs": 4320,
+    "nodal_jsonl_provisional_reversed_filtered": 360,
+    "wholesale_bids_raw_rows": 62400,
+    "wholesale_bids_active_steps": 60000,
+    "wholesale_bids_superseded_filtered": 2400,
+    "market_clearing_hours": 1200
+  }
+}

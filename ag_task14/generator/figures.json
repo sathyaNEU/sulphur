@@ -1,0 +1,719 @@
+{
+  "conformed_counts": {
+    "bess_hourly": 43800,
+    "substations": 360,
+    "active_bids": 60000
+  },
+  "bess_mc80_pln_mwh": 180.8,
+  "bess_crate_slope_c2": 110.33,
+  "grid_offset_mw": 153.95,
+  "grid_abs_beta": 1.772,
+  "reserve_cost_pln_mwh": 333.52,
+  "reserve_phys_hr": 1.952,
+  "statutory_call": "DIAL_220MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE",
+  "organization": "Warta-Baltyk Sieci S.A.",
+  "adequacy_zone": "Pomerania-Wielkopolska",
+  "standard_reference": "Standard WB-CAP-2028",
+  "as_of_date": "2028-04-12",
+  "conformation_seal": "SEAL-WARTABALTYK-2027-075ECEA3E77C",
+  "call": {
+    "dial_mw": 220,
+    "dial_code": "DIAL_220MW",
+    "gate_a_tier_idx": 1,
+    "gate_a_tier_label": "TIER_2_MODERATE_WEAR",
+    "gate_b_tier_idx": 1,
+    "gate_b_tier_label": "TIER_2_MODERATE_CREDIT",
+    "gate_c_tier_idx": 1,
+    "gate_c_tier_label": "TIER_2_STANDARD_STRIKE"
+  },
+  "conformation": {
+    "bess_raw_rows": 45120,
+    "bess_conformed_rows": 43800,
+    "bess_heartbeats_dropped": 1320,
+    "bess_kw_rows_converted": 11000,
+    "substations_hv": 360,
+    "base_lines_110kv": 875,
+    "coastal_landing_hubs": 6,
+    "candidate_corridors_220kv": 72,
+    "approved_corridors_220kv": 18,
+    "deferred_corridors_220kv": 54,
+    "nodal_jsonl_raw_lines": 4680,
+    "nodal_jsonl_final_legs": 4320,
+    "nodal_jsonl_reversed_dropped": 360,
+    "bids_raw_rows": 62400,
+    "bids_active_rows": 60000,
+    "bids_superseded_dropped": 2400,
+    "market_clearing_hours": 1200,
+    "commodity_index_days": 150,
+    "calendar_days": 365
+  },
+  "statutory_constants": {
+    "bess_emax_mwh": [
+      40.0,
+      50.0,
+      60.0,
+      48.0,
+      56.0
+    ],
+    "bess_pmax_mw": [
+      10.0,
+      12.5,
+      15.0,
+      12.0,
+      14.0
+    ],
+    "bess_eta_c": 0.94,
+    "bess_eta_d": 0.94,
+    "bess_soc_mid_frac": 0.5,
+    "bess_block_hours": 72,
+    "bess_rated_crate": 0.8,
+    "gate_a_lines": [
+      145.0,
+      215.0
+    ],
+    "d0_ohm": 40.0,
+    "peaker_avoided_pln_kw_yr": 180.0,
+    "dz_2028_sum": 15634.0,
+    "gate_b_lines": [
+      110.0,
+      190.0
+    ],
+    "gas_fwd_2028": 108.0,
+    "co2_fwd_2028": 240.0,
+    "q_ref_reserve": 0.75,
+    "gate_c_lines": [
+      295.0,
+      375.0
+    ],
+    "dial_base_mw": 100,
+    "dial_coef_a": 55,
+    "dial_coef_b": 45,
+    "dial_coef_c": 20,
+    "dial_min_mw": 100,
+    "dial_max_mw": 380,
+    "kw_to_mw_divisor": 1000.0,
+    "q_rel_grid": [
+      0.35,
+      0.5,
+      0.65,
+      0.75,
+      0.9
+    ]
+  },
+  "band_margins": {
+    "gate_a_above_lower": 35.8,
+    "gate_a_below_upper": 34.2,
+    "gate_b_above_lower": 43.95,
+    "gate_b_below_upper": 36.05,
+    "gate_c_above_lower": 38.52,
+    "gate_c_below_upper": 41.48
+  },
+  "estimation_params": {
+    "bess_interior_tol_low": 0.015,
+    "bess_interior_tol_high": 0.985,
+    "perm_draws_primary": 1500,
+    "perm_seed_primary": 141248,
+    "perm_draws_grid": [
+      600,
+      900,
+      1200,
+      1500
+    ],
+    "strategic_block_obs": 12000,
+    "hp_bw_primary": 18.0,
+    "hp_bw_grid": [
+      12,
+      15,
+      18,
+      22,
+      26,
+      30,
+      32,
+      38,
+      42
+    ],
+    "hp_slope_floor": 0.5
+  },
+  "step1_bess": {
+    "mc80_pln_mwh": 180.8,
+    "c1_pln_mwh": 92.54,
+    "c2_pln_mwh": 110.33,
+    "c3_pln_mwh_hr": 21.91,
+    "tier_idx": 1,
+    "tier_label": "TIER_2_MODERATE_WEAR",
+    "n_interior_arcs": 5648,
+    "n_boundary_arcs": 5608,
+    "band_mc80": [
+      175.3,
+      186.3
+    ],
+    "band_mc80_3pct": [
+      175.38,
+      186.22
+    ],
+    "band_c2": [
+      104.5,
+      114.5
+    ],
+    "family_mc80_min": 179.75,
+    "family_mc80_max": 181.55,
+    "family_mc80_range": 1.8,
+    "family_mc80_spread": 1.05,
+    "kkt_non_kwb_min": 179.75,
+    "kkt_non_kwb_max": 181.07,
+    "kkt_non_kwb_range": 1.32,
+    "family_c2_min": 106.64,
+    "family_c2_max": 112.92,
+    "variants": {
+      "kkt_ols_h24": {
+        "mc80": 180.8,
+        "c2": 110.33
+      },
+      "kkt_ols_h8": {
+        "mc80": 180.04,
+        "c2": 109.71
+      },
+      "kkt_ols_h12": {
+        "mc80": 180.2,
+        "c2": 110.0
+      },
+      "kkt_ols_h18": {
+        "mc80": 180.65,
+        "c2": 110.23
+      },
+      "kkt_ols_h36": {
+        "mc80": 180.95,
+        "c2": 110.42
+      },
+      "kkt_wls_cap": {
+        "mc80": 180.75,
+        "c2": 110.31
+      },
+      "kkt_huber": {
+        "mc80": 181.07,
+        "c2": 110.45
+      },
+      "kkt_lad": {
+        "mc80": 179.75,
+        "c2": 108.44
+      },
+      "kkt_tight03": {
+        "mc80": 180.9,
+        "c2": 110.51
+      },
+      "kkt_loose005": {
+        "mc80": 180.96,
+        "c2": 110.71
+      },
+      "kkt_cd_plus_dd": {
+        "mc80": 180.62,
+        "c2": 110.14
+      },
+      "kkt_quad_crate": {
+        "mc80": 180.93,
+        "c2": 111.87
+      },
+      "kwb_convex_kkt_s1": {
+        "mc80": 180.28,
+        "c2": 106.64
+      },
+      "kwb_convex_kkt_s2": {
+        "mc80": 181.55,
+        "c2": 112.92
+      }
+    },
+    "rivals": {
+      "direct_daily_spread_mc80": 303.21,
+      "direct_daily_spread_c2": 0.0,
+      "all_cycle_ols_mc80": 366.42,
+      "all_cycle_ols_c2": 418.37,
+      "interior_power_only_mc80": 283.69,
+      "interior_power_only_c2": 189.95,
+      "p05_cutoff_mc80": 140.87,
+      "p05_cutoff_c2": 49.62,
+      "p03_over_mc80": 125.39
+    },
+    "referee": {
+      "golden_r2": 0.9836,
+      "golden_rmse": 0.0354,
+      "direct_r2": 0.4383,
+      "direct_rmse": 0.2075,
+      "rigorous_r2": 0.773,
+      "rigorous_rmse": 0.1319,
+      "one_fact_r2": 0.8572,
+      "one_fact_rmse": 0.1046,
+      "cutoff_r2": 0.739,
+      "cutoff_rmse": 0.1414
+    }
+  },
+  "step2_grid": {
+    "g_offset_mw": 153.95,
+    "abs_beta_grid": 1.772,
+    "signed_beta_grid": -1.772,
+    "tier_idx": 1,
+    "tier_label": "TIER_2_MODERATE_CREDIT",
+    "band_mw": [
+      115.0,
+      164.5
+    ],
+    "band_beta": [
+      1.324,
+      1.894
+    ],
+    "family_mw_min": 151.93,
+    "family_mw_max": 162.0,
+    "family_mw_spread": 8.05,
+    "family_beta_min": 1.749,
+    "family_beta_max": 1.865,
+    "r2_gold": 0.9697,
+    "r2_direct": 0.509,
+    "r2_rigorous": 0.845,
+    "additional_checks": {
+      "bh_2sls_unadj_mw": 120.93,
+      "bh_2sls_unadj_beta": 1.392,
+      "bh_2sls_unadj_se": 0.141,
+      "bh_2sls_unadj_bal_t": 27.42,
+      "bh_b600_s0_mw": 149.2,
+      "bh_b600_s0_beta": 1.718
+    },
+    "variants": {
+      "bh_ctrl_B1500_s0": {
+        "g_offset_mw": 153.95,
+        "abs_beta": 1.772
+      },
+      "bh_2sls_cov": {
+        "g_offset_mw": 153.95,
+        "abs_beta": 1.772
+      },
+      "bh_2sls_base_cov": {
+        "g_offset_mw": 153.78,
+        "abs_beta": 1.771
+      },
+      "bh_wls_load": {
+        "g_offset_mw": 151.93,
+        "abs_beta": 1.749
+      },
+      "bh_ctrl_with_base": {
+        "g_offset_mw": 153.78,
+        "abs_beta": 1.771
+      },
+      "bh_quad_mu": {
+        "g_offset_mw": 153.94,
+        "abs_beta": 1.772
+      },
+      "bh_cubic_mu": {
+        "g_offset_mw": 153.67,
+        "abs_beta": 1.769
+      },
+      "bh_huber": {
+        "g_offset_mw": 154.51,
+        "abs_beta": 1.779
+      },
+      "bh_lad": {
+        "g_offset_mw": 162.0,
+        "abs_beta": 1.865
+      },
+      "bh_plus_all_graph": {
+        "g_offset_mw": 153.93,
+        "abs_beta": 1.772
+      },
+      "bh_mc_B600_s1": {
+        "g_offset_mw": 156.38,
+        "abs_beta": 1.801
+      },
+      "bh_mc_B900_s2": {
+        "g_offset_mw": 153.97,
+        "abs_beta": 1.773
+      },
+      "bh_mc_B1200_s3": {
+        "g_offset_mw": 154.29,
+        "abs_beta": 1.776
+      },
+      "bh_mc_B1500_s4": {
+        "g_offset_mw": 155.47,
+        "abs_beta": 1.79
+      }
+    },
+    "rivals": {
+      "direct_lottery_ols_mw": 8.85,
+      "direct_lottery_ols_beta": 0.102,
+      "rigorous_all_graph_ols_mw": 85.61,
+      "rigorous_all_graph_ols_beta": 0.986,
+      "linear_endpoint_1f_mw": 86.56,
+      "linear_endpoint_1f_beta": 0.997,
+      "non_incident_cutoff_mw": 6.85,
+      "non_incident_cutoff_beta": 0.079,
+      "inverse_odds_over_mw": 256.84,
+      "inverse_odds_over_beta": 2.957
+    },
+    "referee": {
+      "golden_balance_t": 0.0,
+      "direct_balance_t": 12.12,
+      "rigorous_balance_t": 4.86,
+      "one_fact_balance_t": 7.19,
+      "gamma_hub_t": 73.04
+    }
+  },
+  "step3_thermal": {
+    "c_res_pln_mwh": 333.52,
+    "hr_phys": 1.952,
+    "ef_tco2_mwh": 0.46,
+    "vom_at_qref_pln_mwh": 12.19,
+    "tier_idx": 1,
+    "tier_label": "TIER_2_STANDARD_STRIKE",
+    "band_c_res": [
+      318.9,
+      343.5
+    ],
+    "band_c_res_3pct": [
+      323.51,
+      343.52
+    ],
+    "band_hr": [
+      1.41,
+      2.33
+    ],
+    "family_c_min": 327.83,
+    "family_c_max": 337.2,
+    "family_c_spread": 5.69,
+    "family_hr_min": 1.647,
+    "family_hr_max": 2.123,
+    "r2_direct_offer_ols": 0.414,
+    "support_checks": {
+      "n_below_floor_05": 380,
+      "n_below_floor_uncleared": 380,
+      "median_below_floor_excess_pln": 736,
+      "cleared_no_floor_c": 333.98,
+      "cleared_no_floor_hr": 1.94,
+      "drop_below_05_c": 337.34,
+      "drop_below_05_hr": 2.156,
+      "regime_hi_base_mw": 200.0,
+      "regime_hi_wind_max": 0.35,
+      "regime_lo_base_mw": 120.0,
+      "regime_lo_wind_min": 0.55
+    },
+    "variants": {
+      "hp_gauss_h18": {
+        "c_res": 333.52,
+        "hr_phys": 1.952
+      },
+      "hp_gauss_h12": {
+        "c_res": 327.83,
+        "hr_phys": 1.647
+      },
+      "hp_gauss_h15": {
+        "c_res": 331.93,
+        "hr_phys": 1.858
+      },
+      "hp_gauss_h22": {
+        "c_res": 334.14,
+        "hr_phys": 2.002
+      },
+      "hp_gauss_h26": {
+        "c_res": 334.05,
+        "hr_phys": 2.008
+      },
+      "hp_gauss_h30": {
+        "c_res": 333.7,
+        "hr_phys": 1.994
+      },
+      "hp_epan_h32": {
+        "c_res": 332.19,
+        "hr_phys": 1.884
+      },
+      "hp_epan_h42": {
+        "c_res": 334.1,
+        "hr_phys": 1.996
+      },
+      "hp_tria_h38": {
+        "c_res": 332.86,
+        "hr_phys": 1.915
+      },
+      "hp_gauss_h18_huber": {
+        "c_res": 335.09,
+        "hr_phys": 2.006
+      },
+      "hp_gauss_h18_nearclr": {
+        "c_res": 337.2,
+        "hr_phys": 2.123
+      },
+      "hp_resample_s1": {
+        "c_res": 335.29,
+        "hr_phys": 1.975
+      },
+      "hp_resample_s2": {
+        "c_res": 335.18,
+        "hr_phys": 1.986
+      }
+    },
+    "rivals": {
+      "direct_offer_ols_c": 484.88,
+      "direct_offer_ols_hr": 7.376,
+      "rigorous_gpv_c": 461.88,
+      "rigorous_gpv_hr": 7.633,
+      "sister_outage_1f_c": 398.81,
+      "sister_outage_1f_hr": 3.509,
+      "linear_s_cutoff_c": 257.4,
+      "linear_s_cutoff_hr": 6.948,
+      "fringe_chp_over_c": 271.4,
+      "fringe_chp_over_hr": 1.554
+    },
+    "referee": {
+      "golden_gap_pln": 1.89,
+      "direct_gap_pln": 117.01,
+      "rigorous_gpv_gap_pln": 120.82
+    }
+  },
+  "alternative_calls": {
+    "reflex_call": {
+      "dial_mw": 380,
+      "dial_code": "DIAL_380MW",
+      "gate_a_tier_idx": 2,
+      "gate_a_tier_label": "TIER_3_HIGH_WEAR",
+      "gate_b_tier_idx": 0,
+      "gate_b_tier_label": "TIER_1_LOW_CREDIT",
+      "gate_c_tier_idx": 2,
+      "gate_c_tier_label": "TIER_3_HIGH_STRIKE"
+    },
+    "direct_call": {
+      "dial_mw": 380,
+      "dial_code": "DIAL_380MW",
+      "gate_a_tier_idx": 2,
+      "gate_a_tier_label": "TIER_3_HIGH_WEAR",
+      "gate_b_tier_idx": 0,
+      "gate_b_tier_label": "TIER_1_LOW_CREDIT",
+      "gate_c_tier_idx": 2,
+      "gate_c_tier_label": "TIER_3_HIGH_STRIKE"
+    },
+    "rigorous_call": {
+      "dial_mw": 380,
+      "dial_code": "DIAL_380MW",
+      "gate_a_tier_idx": 2,
+      "gate_a_tier_label": "TIER_3_HIGH_WEAR",
+      "gate_b_tier_idx": 0,
+      "gate_b_tier_label": "TIER_1_LOW_CREDIT",
+      "gate_c_tier_idx": 2,
+      "gate_c_tier_label": "TIER_3_HIGH_STRIKE"
+    },
+    "cutoff_call": {
+      "dial_mw": 190,
+      "dial_code": "DIAL_190MW",
+      "gate_a_tier_idx": 0,
+      "gate_a_tier_label": "TIER_1_LOW_WEAR",
+      "gate_b_tier_idx": 0,
+      "gate_b_tier_label": "TIER_1_LOW_CREDIT",
+      "gate_c_tier_idx": 0,
+      "gate_c_tier_label": "TIER_1_LOW_STRIKE"
+    },
+    "generous_call": {
+      "dial_mw": 100,
+      "dial_code": "DIAL_100MW",
+      "gate_a_tier_idx": 0,
+      "gate_a_tier_label": "TIER_1_LOW_WEAR",
+      "gate_b_tier_idx": 2,
+      "gate_b_tier_label": "TIER_3_HIGH_CREDIT",
+      "gate_c_tier_idx": 0,
+      "gate_c_tier_label": "TIER_1_LOW_STRIKE"
+    },
+    "drop_s1": "DIAL_275MW|TIER_3_HIGH_WEAR|TIER_2_MODERATE_CREDIT|TIER_2_STANDARD_STRIKE",
+    "drop_s2": "DIAL_265MW|TIER_2_MODERATE_WEAR|TIER_1_LOW_CREDIT|TIER_2_STANDARD_STRIKE",
+    "drop_s3": "DIAL_280MW|TIER_2_MODERATE_WEAR|TIER_2_MODERATE_CREDIT|TIER_3_HIGH_STRIKE",
+    "drop_s12": "DIAL_320MW|TIER_3_HIGH_WEAR|TIER_1_LOW_CREDIT|TIER_2_STANDARD_STRIKE",
+    "drop_s13": "DIAL_335MW|TIER_3_HIGH_WEAR|TIER_2_MODERATE_CREDIT|TIER_3_HIGH_STRIKE",
+    "drop_s23": "DIAL_325MW|TIER_2_MODERATE_WEAR|TIER_1_LOW_CREDIT|TIER_3_HIGH_STRIKE"
+  },
+  "descriptive_summaries": {
+    "bess_operations": {
+      "BESS-01": {
+        "site_name": "Pomerania-Slupsk-BESS-1",
+        "voivodeship": "Pomerania",
+        "emax_mwh": 40.0,
+        "pmax_mw": 10.0,
+        "conformed_hours": 8760,
+        "kw_source_rows_converted": 0,
+        "total_charge_mwh": 12457.937,
+        "total_discharge_mwh": 11007.833,
+        "equivalent_full_cycles": 275.196,
+        "active_charge_hours": 1538,
+        "active_discharge_hours": 2282,
+        "mean_price_pln_mwh": 433.513,
+        "mean_soc_mwh": 22.284,
+        "max_energy_balance_residual_mwh": 0.0
+      },
+      "BESS-02": {
+        "site_name": "Pomerania-Tczew-BESS-2",
+        "voivodeship": "Pomerania",
+        "emax_mwh": 50.0,
+        "pmax_mw": 12.5,
+        "conformed_hours": 8760,
+        "kw_source_rows_converted": 5500,
+        "total_charge_mwh": 15397.447,
+        "total_discharge_mwh": 13605.184,
+        "equivalent_full_cycles": 272.104,
+        "active_charge_hours": 1524,
+        "active_discharge_hours": 2253,
+        "mean_price_pln_mwh": 433.689,
+        "mean_soc_mwh": 27.88,
+        "max_energy_balance_residual_mwh": 0.0
+      },
+      "BESS-03": {
+        "site_name": "Wielkopolska-Poznan-BESS-3",
+        "voivodeship": "Wielkopolska",
+        "emax_mwh": 60.0,
+        "pmax_mw": 15.0,
+        "conformed_hours": 8760,
+        "kw_source_rows_converted": 0,
+        "total_charge_mwh": 18685.775,
+        "total_discharge_mwh": 16510.751,
+        "equivalent_full_cycles": 275.179,
+        "active_charge_hours": 1533,
+        "active_discharge_hours": 2274,
+        "mean_price_pln_mwh": 433.592,
+        "mean_soc_mwh": 33.421,
+        "max_energy_balance_residual_mwh": 0.0
+      },
+      "BESS-04": {
+        "site_name": "Wielkopolska-Konin-BESS-4",
+        "voivodeship": "Wielkopolska",
+        "emax_mwh": 48.0,
+        "pmax_mw": 12.0,
+        "conformed_hours": 8760,
+        "kw_source_rows_converted": 5500,
+        "total_charge_mwh": 14887.207,
+        "total_discharge_mwh": 13154.336,
+        "equivalent_full_cycles": 274.049,
+        "active_charge_hours": 1532,
+        "active_discharge_hours": 2269,
+        "mean_price_pln_mwh": 433.851,
+        "mean_soc_mwh": 26.762,
+        "max_energy_balance_residual_mwh": 1e-05
+      },
+      "BESS-05": {
+        "site_name": "Pomerania-Koszalin-BESS-5",
+        "voivodeship": "Pomerania",
+        "emax_mwh": 56.0,
+        "pmax_mw": 14.0,
+        "conformed_hours": 8760,
+        "kw_source_rows_converted": 0,
+        "total_charge_mwh": 17362.336,
+        "total_discharge_mwh": 15341.36,
+        "equivalent_full_cycles": 273.953,
+        "active_charge_hours": 1550,
+        "active_discharge_hours": 2273,
+        "mean_price_pln_mwh": 433.574,
+        "mean_soc_mwh": 31.194,
+        "max_energy_balance_residual_mwh": 0.0
+      }
+    },
+    "nodal_congestion": {
+      "substation_count": 360,
+      "mean_delta_c_pln_kw_yr": 274.28,
+      "median_delta_c_pln_kw_yr": 271.39,
+      "p10_delta_c_pln_kw_yr": 189.677,
+      "p90_delta_c_pln_kw_yr": 353.464,
+      "candidate_corridors_total": 72,
+      "corridors_approved": 18,
+      "corridors_deferred": 54,
+      "mean_approved_reactance_ohm": 6.2832,
+      "mean_deferred_reactance_ohm": 6.4541,
+      "fy2028_planned_access_sum": 15634.0,
+      "by_region": {
+        "region_0": {
+          "substation_count": 82,
+          "mean_delta_c_pln_kw_yr": 309.643,
+          "stdev_delta_c_pln_kw_yr": 45.527
+        },
+        "region_1": {
+          "substation_count": 89,
+          "mean_delta_c_pln_kw_yr": 266.906,
+          "stdev_delta_c_pln_kw_yr": 68.951
+        },
+        "region_2": {
+          "substation_count": 90,
+          "mean_delta_c_pln_kw_yr": 259.795,
+          "stdev_delta_c_pln_kw_yr": 58.956
+        },
+        "region_3": {
+          "substation_count": 99,
+          "mean_delta_c_pln_kw_yr": 264.787,
+          "stdev_delta_c_pln_kw_yr": 69.699
+        }
+      }
+    },
+    "wholesale_market": {
+      "market_hours": 1200,
+      "active_bid_steps": 60000,
+      "strategic_monotonicity_violations": 0,
+      "mean_clearing_price_pln_mwh": 524.518,
+      "median_clearing_price_pln_mwh": 504.051,
+      "mean_ttf_gas_pln_mwh_th": 107.933,
+      "mean_eu_ets_co2_pln_t": 257.015,
+      "mean_baltic_wind_index": 0.5241,
+      "operators": {
+        "GEN-NORTH": {
+          "operator_name": "Baltyk-Thermal-Reserve-SA",
+          "portfolio_class": "STRATEGIC_RESERVE",
+          "active_bid_steps": 6000,
+          "revised_steps_rev2_plus": 252,
+          "mean_offer_pln_mwh": 440.626,
+          "mean_step_mw": 55.0,
+          "total_offered_mwh": 330000.0
+        },
+        "GEN-RIV1": {
+          "operator_name": "Pomerania-Wind-Portfolio-Sp",
+          "portfolio_class": "MARKET_PARTICIPANT",
+          "active_bid_steps": 9600,
+          "revised_steps_rev2_plus": 393,
+          "mean_offer_pln_mwh": 142.431,
+          "mean_step_mw": 76.791,
+          "total_offered_mwh": 737196.0
+        },
+        "GEN-RIV2": {
+          "operator_name": "Wielkopolska-MidMerit-Gas-SA",
+          "portfolio_class": "MARKET_PARTICIPANT",
+          "active_bid_steps": 9600,
+          "revised_steps_rev2_plus": 375,
+          "mean_offer_pln_mwh": 427.575,
+          "mean_step_mw": 78.629,
+          "total_offered_mwh": 754841.4
+        },
+        "GEN-RIV3": {
+          "operator_name": "Notec-Industrial-CHP-Sp",
+          "portfolio_class": "MARKET_PARTICIPANT",
+          "active_bid_steps": 9600,
+          "revised_steps_rev2_plus": 367,
+          "mean_offer_pln_mwh": 276.36,
+          "mean_step_mw": 50.557,
+          "total_offered_mwh": 485342.7
+        },
+        "GEN-RIV4": {
+          "operator_name": "Vistula-Flexible-Thermal-SA",
+          "portfolio_class": "MARKET_PARTICIPANT",
+          "active_bid_steps": 9600,
+          "revised_steps_rev2_plus": 355,
+          "mean_offer_pln_mwh": 505.767,
+          "mean_step_mw": 74.226,
+          "total_offered_mwh": 712573.0
+        },
+        "GEN-RIV5": {
+          "operator_name": "Oder-Peaking-OCGT-SA",
+          "portfolio_class": "MARKET_PARTICIPANT",
+          "active_bid_steps": 9600,
+          "revised_steps_rev2_plus": 406,
+          "mean_offer_pln_mwh": 632.786,
+          "mean_step_mw": 70.412,
+          "total_offered_mwh": 675952.4
+        },
+        "GEN-WEST": {
+          "operator_name": "Warta-Thermal-Reserve-SA",
+          "portfolio_class": "STRATEGIC_RESERVE",
+          "active_bid_steps": 6000,
+          "revised_steps_rev2_plus": 252,
+          "mean_offer_pln_mwh": 454.305,
+          "mean_step_mw": 55.0,
+          "total_offered_mwh": 330000.0
+        }
+      }
+    }
+  }
+}

@@ -684,7 +684,7 @@ def _generate_step2(seed=SEED):
                                     np.ones(N_CAND_LINES, dtype=int), coastal_nodes, coastal_mw)
     dZ_all72 = Z_all72 - Z_base
 
-    # High-precision Monte Carlo expected access GAIN mu_dZ = E[Z(g) - Z_base] over 18-of-72 lotteries
+    # High-precision random-permutation expected access GAIN mu_dZ = E[Z(g) - Z_base] over 18-of-72 lotteries
     mu_true_tot = _mc_graph_expected_access(base_rows, base_cols, base_vals, cand_u, cand_v, cand_x,
                                             coastal_nodes, coastal_mw, N_SEL_LINES, B=2400, seed=seed + 777)
     mu_true_dZ = mu_true_tot - Z_base
