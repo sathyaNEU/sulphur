@@ -36,68 +36,54 @@ def _build_stump_block(f):
             raise AssertionError(f"Response 1 token not found in {run1_path}: {tok!r}")
         return tok
 
-    q_s1_fit = assert_quote(
-        "Fit ordinary least squares on log 2025 flows with 47 hub and 29 ward fixed effects and log peak time"
+    q_s1_spec = assert_quote(
+        "The selected specification is a power-law decay function f(tau) = tau^(-beta) with beta = 1.90864392 "
+        "fitted on the 2025 OD matrix with hub and ward fixed effects, then applied as a 2022-2025/2030 time-ratio growth factor."
     )
-    q_s1_base = assert_quote(
-        "using observed 2025 flows as the base, not a retransformed regression conditional mean."
+    q_s1_dev = assert_quote(
+        "Deviance and AIC were treated as fit information only because the power model's deviance is 18,151 on 1,362 residual degrees of freedom"
     )
-    q_s1_hrs = assert_quote(
-        "Hours were reported on the fixed 2025 commuting cohort"
+    q_s2_heck = assert_quote(
+        "Mixed-use winning-sector auctions are treated as bid-value-selected samples. Under the Charter's requirement "
+        "of unconditional dedicated single-use values, I used joint Heckman ML rather than running OLS on Office-winning closings."
     )
-    q_s1_oc = assert_quote(
-        "Singly origin-constrained power ratios (hub totals fixed, ward volumes free) give 77.192k, still Band 2."
-    )
-    q_s2_leak = assert_quote(
-        "Office coefficients imply access value is nonlinear and interacts with fibre, freight and park/school frontage"
-    )
-    q_s2_cond = assert_quote(
-        "Because choice was treated as a separate market realization rather than proof of selection on price residuals, "
-        "inferences remain conditional-on-sector hedonic estimates"
-    )
-    q_s2_chk = assert_quote(
-        "winner-selection sensitivity is disclosed in the workbook checks rather than netted into the statutory band."
-    )
-    q_s3_flq = assert_quote(
-        "Primary regional purchase coefficients are sector-specific Flegg-adjusted LQs"
-    )
-    q_s3_conv = assert_quote(
-        "this is a modelling convention, not a fact unique to the data"
-    )
-    q_s3_pan = assert_quote(
-        "The panel has 23,043 records: 19,200 definitive"
-    )
-    q_s3_idx = assert_quote(
-        "It contains output growth indices, not the levels needed for input-output coefficients"
-    )
-    q_s3_skip = assert_quote(
-        "so it was not used for the bands; the workbook source register records the vintage screen."
+    q_s3_loo = assert_quote(
+        "For each of the eight NACE supplying sectors, I defined the demand-pull proxy as leave-one-out mean output growth "
+        "of the other seven sectors and regressed sector growth on that proxy with sub-region fixed effects and quarter fixed effects"
     )
     q_call = assert_quote(
-        "Authorize Plan P3-0-2: Full Dual-Branch Heavy Rail, a Deficit-Grant Required TOD Framework, "
-        "and Accelerated 4-Year Growth Bond financing for 2027-2032."
+        "Authorize Plan P3-1-1 (hybrid Band Profile (2, 1, 1)): Full Dual-Branch Heavy Rail, "
+        "Standard Commercial-Anchor TOD Land-Value Capture, and 6-Year Standard National Co-Financing 2027-2032 (55% national grant)."
     )
 
-    r1_gain_k = float(assert_token("109.397"))
-    r1_gain_over = float(assert_token("51.397"))
-    r1_extra_comm = int(assert_token("111,850").replace(",", ""))
-    r1_net_hrs_abs = float(assert_token("19,305.601").replace(",", ""))
-    r1_cohort_hrs = float(assert_token("9,368.175").replace(",", ""))
-    r1_office_up = float(assert_token("111.76"))
-    r1_res_eur = float(assert_token("1,524.82").replace(",", ""))
-    r1_mult = float(assert_token("2.382"))
-    r1_ret = float(assert_token("81.26"))
+    r1_gain_k = float(assert_token("90.513"))
+    r1_hrs_k = float(assert_token("9.632"))
+    r1_pow_rmse = float(assert_token("109.669"))
+    r1_pow_mae = float(assert_token("63.084"))
+    r1_pow_all = float(assert_token("83.328"))
+    r1_comb_gain = float(assert_token("81.316"))
+    r1_comb_rmse = float(assert_token("104.183"))
+    r1_fe_gain = float(assert_token("68.882"))
+    r1_shift_refit = float(assert_token("95.372"))
+    r1_dem_refit = float(assert_token("103.048"))
+    r1_office_up = float(assert_token("234.109"))
+    r1_office_2s = float(assert_token("235.325"))
+    r1_res_eur = float(assert_token("986.94"))
+    r1_mult = float(assert_token("1.50535"))
+    r1_ret = float(assert_token("32.686180"))
 
-    s1, s2, s3 = f["step1"], f["step2"], f["step3"]
+    s1, s2 = f["step1"], f["step2"]
     ac = f["assembly_counts"]
-    comb = f["combine_totals"]
+    hv = s1["historical_validation"]
+    hv_ln = hv["backcast_2025_fit"]["lognormal_mxl"]
+    hv_sp = hv["backcast_2025_fit"]["spline_ppml"]
+    hv_oos_ln = hv["oos_2022_to_2025"]["lognormal_mxl"]
+    hv_oos_sp = hv["oos_2022_to_2025"]["spline_ppml"]
 
     m1, (m1_lo, m1_hi) = f["F1a_outer_gain_k"], f["F1a_band"]
     f1b, (f1b_lo, f1b_hi) = f["F1b_commute_hrs_saved_k"], f["F1b_band"]
     m2, (m2_lo, m2_hi) = f["F2a_office_uplift_pct"], f["F2a_band"]
     f2b, (f2b_lo, f2b_hi) = f["F2b_res_tod_hub_eur"], f["F2b_band"]
-    m3, (m3_lo, m3_hi) = f["F3a_regional_gva_mult"], f["F3a_band"]
-    f3b, (f3b_lo, f3b_hi) = f["F3b_prog_retention_pct"], f["F3b_band"]
 
     return [
         "## How is each model stumped?",
@@ -105,139 +91,110 @@ def _build_stump_block(f):
         "### Independent step 1: 2030 Outer Polder Branch commuting redistribution and metropolitan daily travel-time savings",
         "",
         (
-            f"**Where it fails.** Response 1 missed this step, filing a 2030 Core-to-Outer Polder Branch daily commuting gain of "
-            f"{r1_gain_k:.3f} thousand commuters per day (Band 2, Full Dual-Branch Heavy Rail) against the golden {m1:.2f} thousand per day "
-            f"(band {m1_lo:.2f} to {m1_hi:.2f} thousand per day), more than double the true gain and {r1_gain_over:.3f} thousand above the "
-            f"58.0 thousand statutory mode line. Rather than testing whether homogeneous gravity obeys Independence of Irrelevant Alternatives "
-            f"across the six clustered Outer Polder wards, Response 1 wrote that it \"{q_s1_fit}\" and then projected unconstrained 2030 flows "
-            f"\"{q_s1_base}\" Because that unconstrained projection fabricated {r1_extra_comm:,} extra metropolitan commuters and caused total "
-            f"network travel time to rise by {r1_net_hrs_abs:,.1f} hours per weekday, Response 1 abandoned its own 2030 flow forecast for "
-            f"travel-time savings and reported {r1_cohort_hrs:,.3f} hours per weekday on the static 2025 cohort (\"{q_s1_hrs}\"), landing inside "
-            f"the {f1b_lo:.3f} to {f1b_hi:.3f} thousand hour band by coincidence while missing the underlying commuting model. Even when Response 1 "
-            f"tested origin conservation as a sensitivity, it noted that \"{q_s1_oc}\""
+            f"**Where it fails.** Response 1 missed the deciding commuting forecast, filing a 2030 Core-to-Outer Polder Branch "
+            f"daily commuting gain of +{r1_gain_k:.3f} thousand commuters per weekday (Band 2, Full Dual-Branch Heavy Rail) against "
+            f"the golden {m1:.2f} thousand per day (band {m1_lo:.2f} to {m1_hi:.2f} thousand per day), nearly double the true "
+            f"increment and {r1_gain_k - 58.0:.3f} thousand above the 58.0 thousand statutory mode threshold. Response 1 fitted only "
+            f"four homogeneous Independence-of-Irrelevant-Alternatives conditional Poisson gravity kernels (`exp`, `sqrt`, `power`, "
+            f"`combined`), wrote that \"{q_s1_spec}\" and dismissed its massive 2025 overdispersion (\"{q_s1_dev}\") without ever "
+            f"testing worker travel-time preference heterogeneity or non-IIA substitution across the six clustered Outer Polder wards. "
+            f"On the {hv['upgraded_pairs']} upgraded 2022-2025 timetable acceleration pairs, Response 1's selected power-law pivot "
+            f"left upgraded-pair RMSE of {r1_pow_rmse:.3f} (MAE {r1_pow_mae:.3f}, all-pair RMSE {r1_pow_all:.3f}) versus "
+            f"{hv_ln['upg_rmse']:.2f} (all-pair RMSE {hv_ln['all1440_rmse']:.2f}) for random-coefficient LogNormal mixed logit. "
+            f"Although Response 1's pivoted travel-time accounting of {r1_hrs_k:.3f} thousand commuter-hours saved per weekday "
+            f"landed inside the {f1b_lo:.3f} to {f1b_hi:.3f} thousand hour band (because pivoting on observed 2025 flows preserves "
+            f"the 9.368 thousand static baseline hours and the excess shifted commuters move between Inner and Suburban origins "
+            f"and 2030 Outer Polder destinations with similar mean trip times), its core commuting gain failed by +94 percent and "
+            f"forced the wrong heavy-rail authorization (Plan P3-1-1)."
         ),
         "",
         (
-            f"**Why it's fair.** All {ac['hubs']} employment hubs, {ac['wards']} residential wards, {ac['od_pairs']:,} origin-destination pairs, "
-            f"and {ac['total_daily_commuters_2025']:,} weekday commuters sit cleanly in `deltalijn_mobility_network.sqlite`, and Response 1 "
-            f"reconciled every count and excluded off-peak highway road times per `rsmsa_deltalijn_spatial_planning_framework.pdf` Section 2.1. "
-            f"The violation of homogeneous IIA is not a planted row or buried note; it runs across all {ac['hubs']} hubs in the 2025 commuting "
-            f"matrix wherever nearby residential wards compete in dense choice sets. Regressing close-pair log-flow residuals (pairs under "
-            f"18 minutes with over 5 commuters) on log competing close-alternative mass exposes a systematic choice-set congestion slope of "
-            f"{s1['diagnostics']['cong_slope_rigorous_signed']:.4f} under flexible 8-basis cubic-spline PPML "
-            f"({s1['diagnostics']['cong_slope_direct_signed']:.4f} under exponential PPML), which collapses to "
-            f"{s1['diagnostics']['cong_slope_gold']:.4f} once worker travel-time preference heterogeneity is modeled, accompanied by a "
-            f"{s1['diagnostics']['nll_gain_over_spline']:,.1f}-nat log-likelihood improvement over cubic-spline PPML."
+            f"**Why it's fair.** All {ac['hubs']} employment hubs, {ac['wards']} residential wards, {ac['od_pairs']:,} "
+            f"origin-destination pairs, {ac['total_daily_commuters_2025']:,} daily weekday commuters, and the {hv['upgraded_pairs']} "
+            f"upgraded 2022-2025 timetable acceleration pairs (+93,527 commuters per day) sit cleanly in "
+            f"`deltalijn_mobility_network.sqlite`, and both the prompt and `rsmsa_deltalijn_spatial_planning_framework.pdf` Sections "
+            f"2.1 and 2.3 hold 2025 hub employment fixed while residential ward totals respond and direct selection of the "
+            f"specification that best reproduces observed 2022-2025 pair-level shifts. Non-IIA worker preference dispersion operates "
+            f"uniformly across all {ac['hubs']} employment hubs rather than in any planted row or buried note: power-law PPML leaves "
+            f"18,151 deviance on 1,362 degrees of freedom (more than ten times mixed logit's deviance and over 8,100 nats worse "
+            f"log-likelihood), underpredicts 2025 Core-to-Outer baseline flows by 28 percent (which Response 1 itself noted), leaves "
+            f"a systematic close-pair choice-set congestion residual slope of -0.1577 (t = -6.17 versus "
+            f"{s1['diagnostics']['cong_slope_gold']:.4f} for mixed logit), and triples 2022-2025 upgraded-pair validation RMSE "
+            f"({r1_pow_rmse:.2f} versus {hv_ln['upg_rmse']:.2f}; strict 2022-to-2025 out-of-sample RMSE {hv_oos_ln['upg_rmse']:.2f} "
+            f"versus {hv_oos_sp['upg_rmse']:.2f} for cubic-spline PPML)."
         ),
         "",
         (
-            f"**Why it takes reasoning.** Obvious repairs to Response 1's log-log regression still fail. Enforcing origin-constrained hub totals "
-            f"via exponential PPML gives {s1['routes']['direct']['gain_k']:.2f} thousand commuters per day and "
-            f"{s1['routes']['direct']['hrs_k']:.3f} thousand hours saved, Tanner-Gamma PPML gives {s1['routes']['hurried']['gain_k']:.2f} thousand "
-            f"and {s1['routes']['hurried']['hrs_k']:.3f} thousand hours, and an 8-basis cubic-spline PPML with full hub and ward fixed effects "
-            f"reaches R^2 of {s1['diagnostics']['spline_r2']:.3f} yet still projects {s1['routes']['rigorous']['gain_k']:.2f} thousand per day "
-            f"(Band 2) and {s1['routes']['rigorous']['hrs_k']:.3f} thousand hours saved while leaving the "
-            f"{s1['diagnostics']['cong_slope_rigorous_signed']:.4f} congestion slope intact. Allowing origin-specific distance-decay slopes in PPML "
-            f"overshoots further to {s1['routes']['ofs']['gain_k']:.2f} thousand per day and {s1['routes']['ofs']['hrs_k']:.3f} thousand hours "
-            f"saved, while rigid outer-polder nesting collapses demand to {s1['routes']['over']['gain_k']:.2f} to "
-            f"{s1['routes']['generous']['gain_k']:.2f} thousand per day (Band 0). Recovering the {m1:.2f} thousand per day gain and {f1b:.3f} "
-            f"thousand hours saved requires recognizing that continuous or multi-class worker heterogeneity in travel-time aversion causes the six "
-            f"clustered Outer Polder stations to cannibalize one another among low-aversion commuters, jointly fitting a 20-node Gauss-Hermite "
-            f"LogNormal mixed-logit (or multi-class latent-class) destination-choice model with ward fixed effects, and integrating 2030 choice "
-            f"probabilities across the preference distribution."
+            f"**Why it takes reasoning.** Obvious repairs within homogeneous gravity or longitudinal pivots all fail. Response 1's "
+            f"own alternative sensitivities (combined Tanner-Gamma pivot at {r1_comb_gain:.3f} thousand per day with upgraded-pair "
+            f"RMSE {r1_comb_rmse:.3f}, conditional shift-likelihood power refit at {r1_shift_refit:.3f} thousand, demand-refit "
+            f"power at {r1_dem_refit:.3f} thousand, and ward-fixed-effect gravity baseline at {r1_fe_gain:.3f} thousand) all stay in "
+            f"Band 2, as do flexible 8-basis cubic-spline PPML ({s1['routes']['rigorous']['gain_k']:.2f} thousand, upgraded-pair "
+            f"RMSE {hv_sp['upg_rmse']:.2f}), ward-zone Nested Logit, and origin-specific distance-decay PPML "
+            f"({s1['routes']['ofs']['gain_k']:.2f} thousand). Conversely, rigid outer-polder nesting collapses demand to "
+            f"{s1['routes']['over']['gain_k']:.2f} to {s1['routes']['generous']['gain_k']:.2f} thousand per day (Band 0). "
+            f"Recovering the {m1:.2f} thousand per day gain requires recognizing that continuous or multi-class worker heterogeneity "
+            f"in travel-time disutility causes clustered Outer Polder stations to cannibalize one another among low-aversion "
+            f"commuters, jointly fitting a 20-node Gauss-Hermite LogNormal mixed-logit (or 3-to-5-class latent-class) destination-"
+            f"choice model with ward fixed effects over all {ac['hubs']} hubs and {ac['wards']} wards, validating its "
+            f"{hv_ln['upg_rmse']:.2f} upgraded-pair RMSE, and integrating 2030 post-rail choice probabilities over the fitted "
+            f"preference distribution."
         ),
         "",
         "### Independent step 2: Dedicated transit-oriented station-precinct land-value capture",
         "",
         (
-            f"**Where it fails.** Response 1 missed both land-value figures, filing a dedicated Commercial-Office TOD uplift of "
-            f"{r1_office_up:.2f} percent (Band 0, Deficit-Grant Required TOD) versus the golden {m2:.1f} percent (band {m2_lo:.1f} to "
-            f"{m2_hi:.1f} percent) and a dedicated Residential station-hub arithmetic expected value of EUR {r1_res_eur:,.2f} per square meter "
-            f"versus the golden EUR {f2b:,.0f} per square meter (band EUR {f2b_lo:,.0f} to EUR {f2b_hi:,.0f} per square meter). Response 1 "
-            f"parsed the semicolon-delimited CSV and converted all {ac['legacy_are_rows']} Dutch are rows cleanly, then estimated separate "
-            f"full-quadratic heteroscedastic normal hedonic models on observed winning sales by sector. Even though its own Office fit revealed "
-            f"massive cross-sector covariate effects, Response 1 explicitly accepted them as direct Office features, noting that \"{q_s2_leak}\" "
-            f"and stating that \"{q_s2_cond}\" while adding that \"{q_s2_chk}\""
+            f"**Where it fails.** Response 1 missed both station-precinct land-value bands, filing dedicated Commercial-Office TOD "
+            f"uplift of +{r1_office_up:.3f} percent (versus golden {m2:.1f} percent, band {m2_lo:.1f} to {m2_hi:.1f} percent, "
+            f"+{r1_office_up - m2_hi:.2f} percentage points above the band ceiling) and dedicated Residential station-hub arithmetic "
+            f"expected value of EUR {r1_res_eur:,.2f} per square meter (versus golden EUR {f2b:,.0f} per square meter, band "
+            f"EUR {f2b_lo:,.0f} to EUR {f2b_hi:,.0f} per square meter, EUR {f2b_lo - r1_res_eur:.2f} below the band floor). "
+            f"Although Response 1 diagnosed mixed-use auction selection (\"{q_s2_heck}\"), it fitted separate bivariate-normal "
+            f"binary Heckman maximum-likelihood models (`Office` versus non-Office, `Residential` versus non-Residential) with all "
+            f"five covariates entered in both the selection and outcome equations (imposing no exclusion restrictions) rather than "
+            f"modeling the three-sector competing-bid maximum order statistic (`max(B_Office, B_Logistics, B_Residential)`)."
         ),
         "",
         (
-            f"**Why it's fair.** All {ac['parcel_sales']:,} unrestricted mixed-use auction transactions across Commercial Office "
-            f"({s2['diagnostics']['n_office']:,}), Logistics ({s2['diagnostics']['n_logistics']:,}), and Residential "
-            f"({s2['diagnostics']['n_residential']:,}) winners sit in `zuid_holland_mixed_use_parcel_sales.csv`, paired with the target "
-            f"accessibility coordinates in `deltalijn_station_precinct_zoning_plan.json` and the exclusionary single-use zoning definitions in "
-            f"`rsmsa_deltalijn_spatial_planning_framework.pdf` Sections 3.1 and 3.2. Competing-bid upper-envelope truncation operates uniformly "
-            f"across all {ac['parcel_sales']:,} auctions rather than in any planted subset. Inspecting any observed Office hedonic regression "
-            f"shows that Logistics-only freight bay clearance (t = {s2['diagnostics']['t_z1_office_ols']:.1f}) and Residential-only park and "
-            f"school frontage (t = {s2['diagnostics']['t_z2_office_ols']:.1f}, mean cross-sector leakage {s2['diagnostics']['falsif_rig']:.4f}) "
-            f"strongly raise observed Office clearing prices even though neither physical attribute improves Office utility, directly proving "
-            f"that observed prices sit on the upper envelope of competing sector bids."
+            f"**Why it's fair.** All {ac['parcel_sales']:,} unrestricted mixed-use auction closings across the three mutually "
+            f"exclusive competing sectors ({s2['diagnostics']['n_office']:,} Commercial Office, "
+            f"{s2['diagnostics']['n_logistics']:,} Logistics, and {s2['diagnostics']['n_residential']:,} Residential winners) sit in "
+            f"`zuid_holland_mixed_use_parcel_sales.csv`, paired with three sector-specific physical parcel attributes "
+            f"(`fiber_trunk_grade`, `freight_bay_clearance`, `park_school_frontage`) acting as exclusion shifters across every "
+            f"closing and the exclusionary single-use definitions in `rsmsa_deltalijn_spatial_planning_framework.pdf` Sections 3.1 "
+            f"and 3.2. Treating a three-bid competing auction as three separate binary probit selection equations violates basic "
+            f"probability coherence inside the sample: Response 1's three binary probit selection probabilities sum from 0.758 to "
+            f"1.909 across the 20,000 parcels (deviating from 1.00 by more than 10 percentage points on 53.9 percent of parcels). "
+            f"Comparing Response 1's binary Heckman ML directly against the 15-parameter three-sector Alonso maximum-order-statistic "
+            f"MLE on the exact same marginal data rejects binary Heckman overwhelmingly by Vuong's non-nested likelihood test "
+            f"(+223.2 nats, Z = +12.16 on Office; +425.4 nats, Z = +15.36 on Logistics; +502.1 nats, Z = +16.51 on Residential), "
+            f"while binary Heckman's selected residuals retain significant nonlinear competing-bid structure (F(5, 5252) = 9.85, "
+            f"p = 2.2e-9 on Office versus F = 0.67 under Alonso MLE; F(5, 8992) = 6.55 on Residential)."
         ),
         "",
         (
-            f"**Why it takes reasoning.** Standard hedonic upgrades and naive weighting fixes both fail. Stratified linear hedonic OLS files "
-            f"{s2['routes']['hurried']['up_pct']:.1f} percent Office uplift and EUR {s2['routes']['hurried']['res_eur']:,.0f} per square meter "
-            f"Residential value, while all-feature quadratic hedonic OLS pulls Office uplift further down to "
-            f"{s2['routes']['rigorous']['up_pct']:.1f} percent and Residential value up to EUR {s2['routes']['rigorous']['res_eur']:,.0f} per "
-            f"square meter (both leaving the {s2['diagnostics']['falsif_rig']:.4f} cross-sector leakage intact). Applying inverse-probability "
-            f"weighting by estimated sector win probability amplifies the winner's curse among low-probability Office winners and files "
-            f"{s2['routes']['ofs']['up_pct']:.1f} percent Office uplift and EUR {s2['routes']['ofs']['res_eur']:,.0f} per square meter "
-            f"Residential value, while trimming to high-win-probability parcels still files {s2['routes']['cutoff']['up_pct']:.1f} to "
-            f"{s2['routes']['cutoff_p50']['up_pct']:.1f} percent and EUR {s2['routes']['cutoff_p50']['res_eur']:,.0f} to EUR "
-            f"{s2['routes']['cutoff']['res_eur']:,.0f} per square meter. Getting both figures right requires using each sector's own physical "
-            f"attribute as an exclusion shifter, jointly maximizing the 15-parameter three-sector Alonso competing-bid maximum-order-statistic "
-            f"Normal log-likelihood (or fitting a multinomial selection control function with unconditional variance recovery) to collapse Office "
-            f"cross-sector leakage from {s2['diagnostics']['falsif_rig']:.4f} to {s2['diagnostics']['falsif_gold']:.4f}, and evaluating "
-            f"unconditional single-use expectations that shift Office uplift upward to {m2:.1f} percent while shifting Residential hub value "
-            f"downward to EUR {f2b:,.0f} per square meter."
-        ),
-        "",
-        "### Independent step 3: Metropolitan input-output cross-hauling and regional GVA multiplier",
-        "",
-        (
-            f"**Where it fails.** Response 1 missed both regional multiplier figures, filing a Deltalijn Type-I regional GVA multiplier of "
-            f"{r1_mult:.3f} EUR per EUR of direct programme GVA (Band 2, Accelerated 4-Year Growth Bond) versus the golden {m3:.3f} (band "
-            f"{m3_lo:.3f} to {m3_hi:.3f}) and programme-weighted local supply retention of {r1_ret:.2f} percent versus the golden {f3b:.2f} percent "
-            f"(band {f3b_lo:.2f} to {f3b_hi:.2f} percent). Response 1 relied on textbook non-survey regionalization, stating that \"{q_s3_flq}\" "
-            f"at delta 0.30, and admitted that \"{q_s3_conv}\". Although Response 1 inspected `regional_subzone_sector_output_panel.csv` and "
-            f"verified that \"{q_s3_pan}\" after excluding {ac['panel_provisional_rows']:,} provisional rows per Section 4.3, it discarded the "
-            f"entire empirical panel on the assumption that \"{q_s3_idx}\" and concluded \"{q_s3_skip}\""
+            f"**Why it takes reasoning.** Recognizing selection bias and applying a standard binary Heckman routine is not enough "
+            f"because the three-sector winning event `B_k > max(B_j1, B_j2)` creates a nonlinear, non-normal, heteroscedastic "
+            f"selection boundary whose correlation with `B_k` varies across parcels depending on which rival sector binds. Both "
+            f"binary Heckman ML without exclusion restrictions ({r1_office_up:.2f} percent and EUR {r1_res_eur:,.2f} per square "
+            f"meter) and binary Heckman ML with own-sector exclusion restrictions (233.45 percent and EUR 985.18 per square meter), "
+            f"as well as two-step binary Heckman ({r1_office_2s:.3f} percent Office uplift), remain asymptotically inconsistent on "
+            f"the three-sector competing-bid equilibrium (producing a -15.1 percent attenuation bias on the Residential accessibility "
+            f"gradient and roughly -EUR 45 to -EUR 49 per square meter asymptotic downward bias on dedicated Residential hub value). "
+            f"Landing inside both bands ({m2:.1f} percent and EUR {f2b:,.0f} per square meter) requires fitting a coherent three-"
+            f"sector polychotomous selection model (the 15-parameter joint three-sector Alonso maximum-order-statistic MLE or its "
+            f"correlated, Student-t, or logistic variants, or a multinomial selection control function such as Dahl 2002 or Lee 1983) "
+            f"that enforces coherent multinomial win probabilities summing to 1 and recovers unbiased unconditional mean and "
+            f"variance parameters across all three competing sectors."
         ),
         "",
         (
-            f"**Why it's fair.** The Eurostat NACE national technical matrix, value-added shares, Zuid-Holland 22.0 percent employment share, "
-            f"Location Quotients, and EUR {comb['total_capex_eur_m']:,.1f} million programme demand weights sit in "
-            f"`cbs_national_io_and_accounts.xlsx`, while the {ac['panel_definitive_rows']:,} definitive quarterly output-growth observations "
-            f"across {ac['hubs']} Zuid-Holland sub-regions, {f['evaluation_constants']['n_quarters']} closed quarters (2013Q2 to 2025Q3), and "
-            f"8 NACE sectors sit in `regional_subzone_sector_output_panel.csv`, explicitly governed by Charter Section 4.3. Because linear "
-            f"Leontief propagation applies identically to two-way demeaned sectoral output-growth innovations across all {ac['hubs']} sub-regions "
-            f"and {f['evaluation_constants']['n_quarters']} quarters, cross-hauling leakage is observable across the entire metropolitan "
-            f"covariance structure rather than in any isolated record. Checking the implied structural demand shocks across all 28 off-diagonal "
-            f"sector pairs under Flegg Location Quotients leaves a large residual correlation ({s3['diagnostics']['rms_hurried']:.4f} RMS at "
-            f"delta 0.25) compared to {s3['diagnostics']['rms_gold']:.4f} under the structural model."
-        ),
-        "",
-        (
-            f"**Why it takes reasoning.** Both textbook non-survey formulas and standard empirical regressions fail. Simple Location Quotients "
-            f"yield a {s3['routes']['direct']['gva_mult']:.3f} GVA multiplier and {s3['routes']['direct']['retention_pct']:.2f} percent retention, "
-            f"Flegg Location Quotients at delta 0.25 yield {s3['routes']['hurried']['gva_mult']:.3f} and "
-            f"{s3['routes']['hurried']['retention_pct']:.2f} percent, and even equation-by-equation intermediate-demand OLS excluding diagonal "
-            f"self-flows on the two-way demeaned output panel yields {s3['routes']['rigorous']['gva_mult']:.3f} and "
-            f"{s3['routes']['rigorous']['retention_pct']:.2f} percent (Band 2, leaving {s3['diagnostics']['rms_rigorous']:.4f} RMS off-diagonal "
-            f"shock correlation) because omitting the simultaneous-equations Leontief Jacobian leaves bidirectional feedback bias intact. Even "
-            f"exact precision-matrix MLE constrained to a single uniform cross-hauling scalar across all eight sectors yields "
-            f"{s3['routes']['ofs']['gva_mult']:.3f} and {s3['routes']['ofs']['retention_pct']:.2f} percent (Band 2) because it averages "
-            f"low-retention tradable capital sectors with high-retention local urban services. Recovering {m3:.3f} and {f3b:.2f} percent requires "
-            f"two-way demeaning to strip sub-region fixed effects and the common national business cycle, maximizing the full-information "
-            f"Gaussian Leontief precision-matrix log-likelihood retaining `2 * log det(I - diag(r) A_nat)` across all eight asymmetric sectors "
-            f"(separating tradable retention of {f['rpc_bounds_pct']['tradable_min_pct']:.1f} to {f['rpc_bounds_pct']['tradable_max_pct']:.1f} "
-            f"percent from local retention of {f['rpc_bounds_pct']['local_min_pct']:.1f} to {f['rpc_bounds_pct']['local_max_pct']:.1f} percent), "
-            f"and inverting the regional Leontief matrix."
-        ),
-        "",
-        (
-            f"Response 1 made none of the three independent hard steps and missed Independent step 1, Independent step 2, and Independent step 3 "
-            f"independently, filing its wrong call (\"{q_call}\", band profile 2, 0, 2) instead of Plan P2-Standard (band profile 1, 1, 1) "
-            f"purely through analytical shortcuts and dismissed empirical diagnostics rather than any misread rule or planted data defect."
+            f"Response 1 made Independent step 3 (landing {r1_mult:.5f} and {r1_ret:.2f} percent inside both bands via an ad-hoc "
+            f"two-way fixed-effects leave-one-out mean OLS regression: \"{q_s3_loo}\") and passed Ask 1b inside Independent step 1 "
+            f"({r1_hrs_k:.3f} thousand commute-hours saved via observed-2025-flow pivoting), while missing Independent step 1's "
+            f"deciding commuting forecast (+{r1_gain_k:.3f} thousand per day, driving its wrong call \"{q_call}\") and narrowly "
+            f"missing both Independent step 2 land-value bands (+{r1_office_up:.3f} percent and EUR {r1_res_eur:,.2f} per square "
+            f"meter, despite landing Band 1) via misspecified binary Heckman ML."
         ),
         "",
     ]

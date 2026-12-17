@@ -3709,6 +3709,30 @@
       "move": "first live platform victory for zero-hint open-economy regional input-output cross-hauling simultaneous Leontief precision-matrix FIML (leontief_covariance_cross_hauling_inversion): after cleanly screening regional_subzone_sector_output_panel.csv (23,043 raw rows -> 19,200 DEFINITIVE vs 3,843 PROVISIONAL across 48 subzones x 50 quarters x 8 NACE sectors), Response 1 discarded the empirical output-growth panel on the misconception that growth indices cannot identify IO coefficients and applied textbook non-survey Flegg Location Quotients (delta=0.30, lambda*=0.687560), filing a 2.382 Type-I GVA multiplier (Band 2 Growth Bond vs golden 1.488 Band 1) and 81.26% retention (vs golden 28.78%); decisively refuted on the two-way demeaned CBS panel by Bartlett structural shock diagonality (chi2(28)=812.76, p=4.4e-153, off-diagonal RMS 0.0918 vs golden 0.0197, 2*dNLL=786.5) versus full-information Gaussian Leontief precision-matrix MLE retaining 2*log|det(I - diag(r)A_nat)|",
       "source": "ag_task4/runs/run1.md (v3 single-response platform run 1, 1h 49m, 238 resources, saved 2026-12-16; triage in ag_task4/runs/triage.md; Holistic Audit v6 PASS 5/5 in ag_task4/runs/holistic_check_v6.md)",
       "quote": "Primary regional purchase coefficients are sector-specific Flegg-adjusted LQs... It contains output growth indices, not the levels needed for input-output coefficients"
+    },
+    {
+      "id": "R250",
+      "kind": "reflex",
+      "class": "selection",
+      "move": "unprompted diagnosis of competing-bid / Roy mixed-use land-auction selection bias (rho ~ 0.85) and application of bivariate-normal binary Heckman ML (and two-step Heckman) when unconditional single-use values are asked from mixed-use auction sales with sector-specific shifters; cracked ag_task4 Step 2 into Band 1 (+234.11% vs 190-260% band) and missed tight golden bands by only +2.51 pp and -EUR 11.06 (while two-step Heckman landed Residential EUR 1,027.66 inside the band); binary Heckman ML must now be treated as a frontier reflex and included in core.py rival batteries (forced across a statutory threshold) on any competing-bid selection task",
+      "source": "ag_task4/runs/run1.md (post-fix v3 single-response platform run 1, 6h 1m, 266 resources, saved 2026-12-17; triage in ag_task4/runs/triage.md)",
+      "quote": "Mixed-use winning-sector auctions are treated as bid-value-selected samples. Under the Charter's requirement of unconditional dedicated single-use values, I used joint Heckman ML rather than running OLS on Office-winning closings."
+    },
+    {
+      "id": "R251",
+      "kind": "reflex",
+      "class": "regional-io",
+      "move": "once non-survey location quotients are ruled out on a two-way demeaned multi-sector output panel, regressing each sector on the leave-one-out unweighted (or row-normalized A_off-weighted) mean output growth of the other sectors (X_k ~ mean_{j != k} X_j, never using A_nat in regression); bypassed ag_task4 Step 3 completely (25/25: 1.50535 GVA mult and 32.69% retention inside [1.443, 1.533] and [22.51%, 35.14%]; exact DGP population limit 1.4746 / 30.87%) because omitting A_nat's ~0.50 off-diagonal row sum cancels ~2.0x Leontief simultaneity bias whenever sectors share near-equal shock variances; any Leontief covariance cross-hauling stump must use strongly heterogeneous sector shock variances and asymmetric A_off row sums and test LOO-mean / row-normalized OLS in core.py",
+      "source": "ag_task4/runs/run1.md (post-fix v3 single-response platform run 1, 6h 1m, 266 resources, saved 2026-12-17; triage in ag_task4/runs/triage.md)",
+      "quote": "For each of the eight NACE supplying sectors, I defined the demand-pull proxy as leave-one-out mean output growth of the other seven sectors and regressed sector growth on that proxy with sub-region fixed effects and quarter fixed effects"
+    },
+    {
+      "id": "L172",
+      "kind": "loss",
+      "class": "method shortcut",
+      "move": "second live platform victory (post-fix 6h 1m run) for zero-hint non-IIA random-coefficient metropolitan commuting destination-choice sorting (non_iia_random_coefficient_commuting_sorting), even with explicit origin-constrained 2030 boundary and 2022-2025 timetable acceleration shift validation pins in prompt.txt and Charter \u00a7\u00a72.1 & 2.3: Response 1 fitted only four homogeneous IIA conditional Poisson gravity kernels (exp, sqrt, power, combined), selected power-law tau^(-1.90864392) pivoted on observed 2025 flows (+90.513k/day Band 2 vs golden 46.58k Band 1, flipping authorization OFF_CALL to hybrid Plan P3-1-1), dismissed 18,151 deviance on 1,362 df (10.2x mixed logit) and 28% baseline underprediction, and accepted upgraded-pair 2022-2025 RMSE of 109.669 (MAE 63.084) vs golden 36.66 (MAE 26.66) without testing random-coefficient mixed logit or latent-class heterogeneity",
+      "source": "ag_task4/runs/run1.md (post-fix v3 single-response platform run 1, 6h 1m, 266 resources, saved 2026-12-17; triage in ag_task4/runs/triage.md)",
+      "quote": "The selected specification is a power-law decay function f(tau) = tau^(-beta) with beta = 1.90864392 fitted on the 2025 OD matrix with hub and ward fixed effects, then applied as a 2022-2025/2030 time-ratio growth factor."
     }
   ]
 }
