@@ -3813,6 +3813,14 @@
       "move": "unprompted 7-parameter joint maximum-likelihood logistic-mixture fit on 39,600 broadband pyranometer checks using offset = bus_voltage - latest_effective_fan_hold_v (stalled mean 4.68078 + 0.00908377*GHI, stalled SD 3.09411, running variance 3.27683 + 0.00827299*GHI, logistic transition width w = 1/36.74708 = 0.02721 V, 6-fold unit-grouped CV Brier 0.1410 vs 0.2097) with check-level shifted voltage integration; cracked task33 v8 Step 3 (N_FA(8)=1,917.97, Huasco Bench 927.14 in band, full crossing behavior recovered) in 49 minutes",
       "source": "task33/runs/arch8/run1.md (v8 single-response platform run 1, 49m, 199 resources, saved 2026-12-17)",
       "quote": "Maximum-likelihood logistic-mixture fit on 39,600 checks: stalled mean = 4.68078 + 0.00908377 x GHI W/m^2, stalled SD 3.09411 W/m^2; running variance = 3.27683 + 0.00827299 x GHI (W/m^2)^2; stall probability = 1 / (1 + exp(36.74708 x (offset - 0.000302)))"
+    },
+    {
+      "id": "R262",
+      "kind": "reflex",
+      "class": "unmixing",
+      "move": "unprompted two-source Gaussian AR(1) timescale blind source separation via bank-specific 0-96-hour auto/cross-covariance nonlinear least squares (Cov(N_t, H_{t+k}) = a*Var(G)*phi_G^k - b*Var(A)*phi_A^k) separating net electrical export N_t = G_t - A_t and combined cooling heat rejection H_t = a*G_t + b*A_t, followed by exact algebraic mean recovery G_bar = (H_bar + b*N_bar)/(a + b) after verifying zero cold-standby baseline; cracked ag_task13 v5 Step 1 cleanly (Bank_A 40.65, Bank_B 42.99, Bank_C 40.25, C_eff 123.89 vs 124.07 MW golden) in 112 minutes",
+      "source": "ag_task13/runs/v5_run1.md (v5 single-response platform run 1, 1h 52m, 204 resources, saved 2026-12-17)",
+      "quote": "I modeled G (fast AR(1)) and A (slow AR(1)) independently per bank and fit the 0-96-hour auto/cross-covariance sequence by nonlinear least squares, using Cov(N_t, H_{t+k}) = aVar(G)phi_G^k - bVar(A)phi_A^k. This uses timescale separation rather than treating the meter as gross."
     }
   ]
 }

@@ -7,15 +7,15 @@
   "shape": "03",
   "answer_shape": "schedule-capacity",
   "depth_level": 5,
-  "status": "READY",
-  "stage": 5,
+  "status": "RUNS",
+  "stage": 6,
   "drawn": "2026-12-13",
   "updated": "2026-12-17",
   "approved": "2026-12-17",
   "core_pass": "CORE PASS level 5 (seed 132028; 5/5 seeds 132028..132032 PASS, 0/1152 Cartesian flips)",
   "precut_exit": 0,
   "template_check_exit": 0,
-  "resume": "Upload v5 prompt.txt, target.zip, golden.zip, and submission.md to platform; after Response 1 arrives, run /triage-runs ag_task13",
+  "resume": "/triage-runs ag_task13",
   "returned": [
     {
       "date": "2026-12-16",
@@ -57,18 +57,40 @@
     "verify": "PASS (bundle-only independent SOBI + 2SLS + Ljung 4-mode FIML + Newsvendor recomputation)",
     "rebuild": "PASS (byte-for-byte identical target.zip and golden.zip rebuild)",
     "leak_check": "NO LEAK (isolated v5 leak-reader ruled all 10 REVIEW items harmless in leak_check_report.md)",
-    "determinism_judge": "DETERMINISTIC (determinism_check_report_pass5.md, Gates A-E PASS, 0/22 unpinned forks, both FIX_NOW wording cleanups applied to submission.md)"
+    "determinism_judge": "DETERMINISTIC (determinism_check_report_pass5.md, Gates A-E PASS, 0/22 unpinned forks, both FIX_NOW wording cleanups applied to submission.md)",
+    "stump_block_check": "PASS (1,294 words, Response 1 by name, 3 hard steps named, 10/10 verbatim quotes verified)",
+    "triage": "SUBMIT (runs/v5_triage.md; run 1 projected 35.0, counterfactual 35.0, OFF_CALL T125 vs T100, 2 of 3 unbanned hard steps missed, R262 logged for Step 1)"
   },
   "md5": {
     "prompt.txt": "3eefd8fe417e28cabc8697a436e5fcd2",
     "target.zip": "5e357e2bbd9d8ca754ef8a5d3b6d25bb",
     "golden.zip": "9104e7d95bc06613d0169dc865ecaf65",
-    "submission.md": "9b13f2807e8731d40a11cc8114b0b447"
+    "submission.md": "0628a228946843ccc10a7f3c75928183"
   },
-  "holistic": [],
+  "holistic": [
+    {
+      "date": "2026-12-17",
+      "architecture": "v5",
+      "report": "runs/v5_holistic_check_v6.md",
+      "verdict": "passed",
+      "score": 5,
+      "run1": 0.35,
+      "run1_strict_missing_files": 0.10,
+      "run2": null,
+      "mean": 0.35,
+      "failed_checks": [],
+      "must_fix": [
+        "(non-blocking) Add Run 1's two call-changing wrong approaches (OLS with intertie derate as control; unconstrained delta_G2=1 factor model) plus its valid 0-96h AR(1) covariance NLS route to Alternative Answers / Paths",
+        "(non-blocking) Widen written Supplementary Questions High_Wind band to 111.4-120.5 CAD/MWh and Bank_C band to 38.48-41.45 MW to cover listed Quadratic 2SLS and unweighted 0-96h NLS"
+      ],
+      "routes": "submission-writeup (non-blocking); no prompt, pack, ask, or core redesign needed"
+    }
+  ],
   "runs": {
     "single_response": true,
-    "files": [],
+    "files": [
+      "runs/v5_run1.md"
+    ],
     "scores": null,
     "void": [
       {
@@ -157,8 +179,29 @@
         ],
         "route": "TARGETED_REBUILD_V5",
         "lesson": "v4 fixed Review 2 determinism completely (0/896 flips, +CAD 15.32M on Review 2 combo) and passed the automated gate (0.08 strict / 0.47 credited), with Step 2 (HVDC intertie 2SLS) unbanned and stumping cleanly (0/19). However, platform audit disqualified Step 1 (Bank C PMU calibration) as hard-banned Strategy #36, noted Step 3 (shared-bus 3-bank curtailment) did not stump (24/24 credited, R257) and sat near Strategy #29, and awarded 7 free points to standalone Bank C ask 1c. Rebuilding to v5 keeping Step 2 + ETL + Bow Valley world + V(K) dial and replacing Steps 1 and 3 with brand-new open non-closed mechanisms and zero free standalone sub-asks."
+      },
+      {
+        "date": "2026-12-17",
+        "architecture": "v5",
+        "single_response": true,
+        "run1_call": "T125 (OFF_CALL vs golden T100)",
+        "run1_score_projected": 35.0,
+        "run1_holistic_v6": 0.35,
+        "run1_holistic_v6_strict": 0.10,
+        "holistic_v6_verdict": "passed",
+        "holistic_v6_score": 5,
+        "counterfactual": 35.0,
+        "hard_steps_missed": "2 of 3 (Step 2 and Step 3, both 0/55 unbanned; Step 1 solved cleanly via 0-96h AR(1) covariance NLS -> R262)",
+        "spread": "lost 3 results (R3, R4, R5) across 2 deep v6 classes (method_shortcut, unfinished_or_dismissed); 0 catches; 0 free-point sub-asks",
+        "first_wrong_step": "R3 (Independent step 2): method_shortcut (OLS with planned HVDC derate as a control instead of 2SLS instrument -> R_net 2,235.9 vs 1,307.1) / method_shortcut",
+        "second_wrong_step": "R4 (Independent step 3): dismissed_own_evidence (misspecified non-feedback factor equation C = C0 + delta*Y, D = D0 - gamma*Y with delta_G2=1 and unphysical negative back-off gamma_G1=-6.04, gamma_G2=-1.87 -> a=0.003581, E_trip(T125)=82,868 vs 124,040; enforcing gamma>=0 blows LRT to 2,031.5 and Ljung profile LRT is 6,990.3 vs 2.32) / unfinished_or_dismissed",
+        "reflexes_logged": [
+          "R262"
+        ],
+        "route": "SUBMIT",
+        "lesson": "Targeted v5 rebuild hit SUBMIT cleanly (Holistic Audit v6 passed score 5, 0.35 substantive / 0.10 strict missing-files, counterfactual 35.0, OFF_CALL T125 vs T100, 0/55 closed strategies, 0 construction tells, 0 free points). Response 1 cracked Step 1 via unprompted 0-96h AR(1) auto/cross-covariance NLS (logged as R262), proving Step 1 uniquely identified, while both unbanned hard Steps 2 (HVDC 2SLS) and 3 (Ljung 1974 4-mode closed-loop FIML) stumped cleanly and remain necessary and insufficient."
       }
     ]
   },
-  "notes": "v5 READY and approved (2026-12-17): keeps Bow Valley world, 1,650-line SCADA ETL pipeline, T025..T150 Newsvendor dial V(K), and live-proven unbanned Step 2 (HVDC intertie maintenance 2SLS), while replacing v4 Step 1 (banned Strategy #36) with gaussian_temporal_sobi_unmixing (all 3 banks affected, 0 free-point sub-asks, 12 SOBI variants) and v4 Step 3 (solved R257 / near Strategy #29) with closed_loop_controller_gain_switching (Ljung 1974 4-mode closed-loop Gaussian FIML, 12 variants). All 16 gates PASS (0 FAIL), containers 0 FAIL / 0 WARN, byte-identical rebuild PASS, isolated leak-reader NO LEAK, Holistic Audit v6 determinism-judge DETERMINISTIC (0/22 unpinned forks, both minor submission.md FIX_NOW wording edits applied and verified). Ready for platform upload and fresh Response 1 run."
+  "notes": "v5 RUNS triaged -> SUBMIT (2026-12-17): Holistic Audit v6 passed (score 5, Run 1 0.35 substantive / 0.10 strict, 0 failed checks, 0/55 closed strategies); run-triage SUBMIT (35.0 projected / 35.0 counterfactual, OFF_CALL T125 vs T100, 2 of 3 unbanned hard steps missed). Logged R262 reflex for Step 1, emitted quote-asserted '## How is each model stumped?' block in submission.md (stump_block_check PASS 1,294 words, figures_check PASS 228/228). Ready for platform submission confirmation."
 }
