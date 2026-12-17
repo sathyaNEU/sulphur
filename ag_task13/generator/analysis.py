@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Run the shipped staging ETL on target/, recompute all Step 1-3 and tier figures,
-and emit generator/figures.json and generator/effort.json for ag_task13 v3.
+and emit generator/figures.json and generator/effort.json for ag_task13 v4.
 """
 import csv
 import json
@@ -132,17 +132,20 @@ def load_world_from_bundle(target_dir: str, staged_dir: str) -> dict:
 
     # 6) Staged bank-tagged DCS curtailment trips
     trips_mat = np.zeros((n_hrs, 3), dtype=int)
+    trips_mwh = np.zeros((n_hrs, 3), dtype=float)
     trip_events = []
     with open(os.path.join(staged_dir, "staged_dcs_trips.csv"), "r", encoding="utf-8", newline="") as fh:
         for r in csv.DictReader(fh):
             hi = int(r["hour_index"])
             b_id = r["bank_id"]
             bi = bank_map[b_id]
+            cmwh = float(r["curtailment_mwh"])
             trips_mat[hi, bi] += 1
+            trips_mwh[hi, bi] += cmwh
             trip_events.append((
                 hi,
                 b_id,
-                float(r["curtailment_mwh"]),
+                cmwh,
                 float(r["duration_min"]),
                 float(r["grid_thd_pct"]),
                 float(r["ambient_temp_c"]),
@@ -183,6 +186,7 @@ def load_world_from_bundle(target_dir: str, staged_dir: str) -> dict:
             "grid_thd": grid_thd,
             "amb_temp": amb_temp,
             "trips_mat": trips_mat,
+            "trips_mwh": trips_mwh,
         },
         "s3_events": trip_events,
     }
@@ -216,34 +220,31 @@ def analyze_bundle(target_dir: str = TARGET_DIR) -> dict:
     s3_pq = core.fit_step3(world, "plant_quad_rival")
     s3_o = core.fit_step3(world, "over")
 
-    s1_vmodes = ["golden", "v_fwd_row", "v_fwd_int", "v_eiv_deming", "v_eiv_row", "v_all_inv", "v_med_mod"]
-    s2_vmodes = ["golden", "v_3corr_2sls", "v_per_tranche_2sls", "v_huber_2sls", "v_binary_wald", "v_year_fe_2sls"]
-    s3_vmodes = [
-        "golden", "v_joint_quad", "v_joint_main_lo", "v_bank_fe_joint",
-        "v_poisson_irls", "v_plant_pair_ols", "v_weather_ctrl_joint", "v_power_law_poisson",
-    ]
+    s1_vmodes = list(core.S1_VMODES)
+    s2_vmodes = list(core.S2_VMODES)
+    s3_vmodes = list(core.S3_VMODES)
 
     s1_vars = {m: core.fit_step1(world, m) for m in s1_vmodes}
     s2_vars = {m: core.fit_step2(world, m) for m in s2_vmodes}
     s3_vars = {m: core.fit_step3(world, m) for m in s3_vmodes}
 
-    def make_band(val_g, fam_vals):
+    def make_band(val_g, fam_vals, min_pct=0.035):
         lo, hi = min(fam_vals + [val_g]), max(fam_vals + [val_g])
-        hw = max(0.035 * abs(val_g), 1.25 * max(val_g - lo, hi - val_g))
+        hw = max(min_pct * abs(val_g), 1.25 * max(val_g - lo, hi - val_g))
         return [round(val_g - hw, 4), round(val_g + hw, 4)]
 
     bands = {
-        "S1_BankA_MW": make_band(s1_g["Bank_A"], [v["Bank_A"] for v in s1_vars.values()]),
-        "S1_BankB_MW": make_band(s1_g["Bank_B"], [v["Bank_B"] for v in s1_vars.values()]),
-        "S1_BankC_MW": make_band(s1_g["Bank_C"], [v["Bank_C"] for v in s1_vars.values()]),
-        "S1_Ceff_MW": make_band(s1_g["c_eff"], [v["c_eff"] for v in s1_vars.values()]),
-        "S2_LowWind_CAD": make_band(s2_g["Low_Wind"], [v["Low_Wind"] for v in s2_vars.values()]),
-        "S2_ModWind_CAD": make_band(s2_g["Moderate_Wind"], [v["Moderate_Wind"] for v in s2_vars.values()]),
-        "S2_HighWind_CAD": make_band(s2_g["High_Wind"], [v["High_Wind"] for v in s2_vars.values()]),
-        "S2_Rnet_kMWyr": make_band(s2_g["r_net"], [v["r_net"] for v in s2_vars.values()]),
-        "S3_Etrip080_MWh": [39400.0, 42400.0],
-        "S3_Etrip100_MWh": [58500.0, 65500.0],
-        "S3_Etrip120_MWh": [79500.0, 93500.0],
+        "S1_BankA_MW": make_band(s1_g["Bank_A"], [v["Bank_A"] for v in s1_vars.values()], min_pct=0.035),
+        "S1_BankB_MW": make_band(s1_g["Bank_B"], [v["Bank_B"] for v in s1_vars.values()], min_pct=0.035),
+        "S1_BankC_MW": make_band(s1_g["Bank_C"], [v["Bank_C"] for v in s1_vars.values()], min_pct=0.035),
+        "S1_Ceff_MW": make_band(s1_g["c_eff"], [v["c_eff"] for v in s1_vars.values()], min_pct=0.035),
+        "S2_LowWind_CAD": make_band(s2_g["Low_Wind"], [v["Low_Wind"] for v in s2_vars.values()], min_pct=0.035),
+        "S2_ModWind_CAD": make_band(s2_g["Moderate_Wind"], [v["Moderate_Wind"] for v in s2_vars.values()], min_pct=0.035),
+        "S2_HighWind_CAD": make_band(s2_g["High_Wind"], [v["High_Wind"] for v in s2_vars.values()], min_pct=0.035),
+        "S2_Rnet_kMWyr": make_band(s2_g["r_net"], [v["r_net"] for v in s2_vars.values()], min_pct=0.035),
+        "S3_Etrip075_MWh": make_band(s3_g["e_trip_075"], [v["e_trip_075"] for v in s3_vars.values()], min_pct=0.045),
+        "S3_Etrip100_MWh": make_band(s3_g["e_trip_100"], [v["e_trip_100"] for v in s3_vars.values()], min_pct=0.045),
+        "S3_Etrip125_MWh": make_band(s3_g["e_trip_125"], [v["e_trip_125"] for v in s3_vars.values()], min_pct=0.045),
     }
 
     def val_from(a, b, c):
@@ -281,7 +282,7 @@ def analyze_bundle(target_dir: str = TARGET_DIR) -> dict:
     _, _, core_info = core.build_spec(core.SEED)
     assert abs(s1_g["c_eff"] - core_info["s1"][0]["c_eff"]) < 1e-2, f"S1 mismatch: {s1_g['c_eff']} vs {core_info['s1'][0]['c_eff']}"
     assert abs(s2_g["r_net"] - core_info["s2"][0]["r_net"]) < 5e-2, f"S2 mismatch: {s2_g['r_net']} vs {core_info['s2'][0]['r_net']}"
-    assert abs(s3_g["e_trip_120"] - core_info["s3"][0]["e_trip_120"]) < 5.0, f"S3 mismatch: {s3_g['e_trip_120']} vs {core_info['s3'][0]['e_trip_120']}"
+    assert abs(s3_g["e_trip_125"] - core_info["s3"][0]["e_trip_125"]) < 5.0, f"S3 mismatch: {s3_g['e_trip_125']} vs {core_info['s3'][0]['e_trip_125']}"
     assert best_tier == core_info["g_best"] == "T100", f"Optimal tier mismatch: {best_tier}"
 
     def _route(x1, x2, x3):
@@ -297,12 +298,28 @@ def analyze_bundle(target_dir: str = TARGET_DIR) -> dict:
         "drop_s1_raw": _route(s1_h, s2_g, s3_g),
         "drop_s2": _route(s1_g, s2_r, s3_g),
         "drop_s3": _route(s1_g, s2_g, s3_r),
+        "drop_s3_hurried": _route(s1_g, s2_g, s3_h),
+        "drop_s3_direct": _route(s1_g, s2_g, s3_d),
         "plant_quad_rival": _route(s1_g, s2_g, s3_pq),
         "power_law_poisson": _route(s1_g, s2_g, s3_vars["v_power_law_poisson"]),
+        "power_law_mwh": _route(s1_g, s2_g, s3_vars["v_power_law_mwh"]),
+        "row_s1_pl_mwh_s3": _route(s1_vars["v_fwd_row"], s2_g, s3_vars["v_power_law_mwh"]),
+        "logprod_thd_cnt": _route(s1_g, s2_g, s3_vars["v_logprod_thd_cnt"]),
         "fix_s1_only": _route(s1_g, s2_r, s3_r),
         "fix_s2_only": _route(s1_r, s2_g, s3_r),
         "fix_s3_only": _route(s1_r, s2_r, s3_g),
     }
+
+    # Flip headroom where V(T125) == V(T100) under golden S2 + direct log-link MWh S3
+    lo_f, hi_f = 110.0, 155.0
+    for _ in range(60):
+        mid_f = 0.5 * (lo_f + hi_f)
+        vm_f = core.evaluate_tiers(mid_f, s2_g["r_net"], s3_vars["v_power_law_mwh"]["e_trip"])
+        if vm_f["T125"] > vm_f["T100"]:
+            hi_f = mid_f
+        else:
+            lo_f = mid_f
+    c_flip_pl_mwh = 0.5 * (lo_f + hi_f)
 
     # Exact staged / raw ETL counters
     n_comm_staged = health["stage_metrics"]["commissioning"]["staged_rows_written"]
@@ -336,17 +353,19 @@ def analyze_bundle(target_dir: str = TARGET_DIR) -> dict:
     n_12bank_matched = int(np.sum(in_b & (~is_3b)))
 
     # Ascending variant ranges for Alternatives Box
-    s3_v5_vals = [round(s3_vars[m]["e_trip_120"], 0) for m in ("v_joint_quad", "v_joint_main_lo", "v_bank_fe_joint", "v_weather_ctrl_joint")]
-    s3_v6_vals = [round(s3_vars[m]["e_trip_120"], 0) for m in ("v_plant_pair_ols", "v_poisson_irls")]
+    s1_alt_vals = [round(s1_vars[m]["c_eff"], 2) for m in ("v_inv_mod", "v_all_inv", "v_eiv_deming", "v_eiv_row", "v_fwd_row", "v_fwd_int", "v_med_mod")]
     s2_v4_vals = [round(s2_vars[m]["r_net"], 2) for m in ("v_year_fe_2sls", "v_per_tranche_2sls", "v_binary_wald", "v_huber_2sls")]
+    s3_v5_vals = [round(s3_vars[m]["e_trip_125"], 0) for m in ("v_bi_mwh", "v_joint_quad", "v_joint_main_lo", "v_bank_fe_joint", "v_weather_ctrl_joint", "v_quad2d_mwh")]
+    s3_v6_vals = [round(s3_vars[m]["e_trip_125"], 0) for m in ("v_plant_pair_ols", "v_poisson_irls")]
+    s3_log_vals = [round(s3_vars[m]["e_trip_125"], 0) for m in ("v_logprod_thd_cnt", "v_logprod_thd_mwh", "v_power_law_poisson", "v_power_law_mwh")]
 
     figures = {
         "task": "ag_task13",
-        "version": "v3",
+        "version": "v4",
         "seed": core.SEED,
         "recommended_tier": best_tier,
         "recommended_mw": int(core.TIER_MW[best_tier]),
-        "rejected_tiers_mw": [40, 60, 80, 120, 140],
+        "rejected_tiers_mw": [25, 50, 75, 125, 150],
         # Exact graded keys referenced by effort.json (Schedule BV-FFR-2028 Section 2 requested estimands)
         "R1_staged_rows": {
             "commissioning": n_comm_staged,
@@ -365,9 +384,9 @@ def analyze_bundle(target_dir: str = TARGET_DIR) -> dict:
             "R_net_CAD_k_MWyr": round(s2_g["r_net"], 1),
         },
         "R4_curtailment_risk": {
-            "E_trip_080_MWh_yr": round(s3_g["e_trip_080"], 0),
+            "E_trip_075_MWh_yr": round(s3_g["e_trip_075"], 0),
             "E_trip_100_MWh_yr": round(s3_g["e_trip_100"], 0),
-            "E_trip_120_MWh_yr": round(s3_g["e_trip_120"], 0),
+            "E_trip_125_MWh_yr": round(s3_g["e_trip_125"], 0),
         },
         "R5_recommended_tier": [best_tier],
         "step1": {
@@ -392,6 +411,9 @@ def analyze_bundle(target_dir: str = TARGET_DIR) -> dict:
             "k_hat_exact": s1_g["k_hat"],
             "k_hat": round(s1_g["k_hat"], 4),
             "k_hat_3dp": round(s1_g["k_hat"], 3),
+            "k_hat_row": round(s1_vars["v_fwd_row"]["k_hat"], 4),
+            "c_eff_row_mw": round(s1_vars["v_fwd_row"]["c_eff"], 2),
+            "c_eff_row_minus_mod_mw": round(s1_vars["v_fwd_row"]["c_eff"] - s1_g["c_eff"], 2),
             "b_rev_slope": round(s1_g["b_rev_slope"], 4),
             "b_rev_slope_3dp": round(s1_g["b_rev_slope"], 3),
             "inv_k_hat": round(1.0 / s1_g["k_hat"], 2),
@@ -406,6 +428,7 @@ def analyze_bundle(target_dir: str = TARGET_DIR) -> dict:
             "rigorous_C_eff_mw": round(s1_r["c_eff"], 2),
             "one_fact_C_eff_mw": round(s1_1["c_eff"], 2),
             "variants_C_eff_mw": {k: round(v["c_eff"], 2) for k, v in s1_vars.items()},
+            "v1_range_mw": [min(s1_alt_vals), max(s1_alt_vals)],
             "bands": {
                 "Bank_A_mw": [round(bands["S1_BankA_MW"][0], 2), round(bands["S1_BankA_MW"][1], 2)],
                 "Bank_B_mw": [round(bands["S1_BankB_MW"][0], 2), round(bands["S1_BankB_MW"][1], 2)],
@@ -468,15 +491,17 @@ def analyze_bundle(target_dir: str = TARGET_DIR) -> dict:
             "lam0_exact": s3_g["lam0"],
             "b_own_exact": s3_g["b_own"],
             "d_mwh_exact": s3_g["d_mwh"],
-            "E_trip_080_mwh_yr": round(s3_g["e_trip_080"], 0),
+            "E_trip_075_mwh_yr": round(s3_g["e_trip_075"], 0),
             "E_trip_100_mwh_yr": round(s3_g["e_trip_100"], 0),
-            "E_trip_120_mwh_yr": round(s3_g["e_trip_120"], 0),
+            "E_trip_125_mwh_yr": round(s3_g["e_trip_125"], 0),
             "e_trip_by_tier": {t: round(s3_g["e_trip"][t], 0) for t in core.TIERS},
             "t_cross": round(s3_g["t_cross"], 1),
             "rate_balanced": round(s3_g["rate_balanced"], 1),
             "rate_skewed": round(s3_g["rate_skewed"], 1),
             "n_3bank_matched": n_3bank_matched,
             "n_12bank_matched": n_12bank_matched,
+            "hrs_ge_t100": s3_g["hrs_ge_t100"],
+            "hrs_ge_t125": s3_g["hrs_ge_t125"],
             "min_bank_3bank_mw": 10,
             "spline_knot_mw": 30,
             "corr_own_other": round(s3_g["corr_own_other"], 3),
@@ -484,32 +509,43 @@ def analyze_bundle(target_dir: str = TARGET_DIR) -> dict:
             "matched_band_hi_mw": 66,
             "n_bank_hours": 78840,
             "n_events_total": len(world["s3_events"]),
-            "hurried_E_trip_080_mwh_yr": round(s3_h["e_trip_080"], 0),
+            "hurried_E_trip_075_mwh_yr": round(s3_h["e_trip_075"], 0),
             "hurried_E_trip_100_mwh_yr": round(s3_h["e_trip_100"], 0),
-            "hurried_E_trip_120_mwh_yr": round(s3_h["e_trip_120"], 0),
-            "rigorous_E_trip_080_mwh_yr": round(s3_r["e_trip_080"], 0),
+            "hurried_E_trip_125_mwh_yr": round(s3_h["e_trip_125"], 0),
+            "direct_E_trip_125_mwh_yr": round(s3_d["e_trip_125"], 0),
+            "rigorous_E_trip_075_mwh_yr": round(s3_r["e_trip_075"], 0),
             "rigorous_E_trip_100_mwh_yr": round(s3_r["e_trip_100"], 0),
-            "rigorous_E_trip_120_mwh_yr": round(s3_r["e_trip_120"], 0),
-            "one_fact_E_trip_120_mwh_yr": round(s3_1["e_trip_120"], 0),
-            "plant_quad_E_trip_120_mwh_yr": round(s3_pq["e_trip_120"], 0),
-            "power_law_E_trip_080_mwh_yr": round(s3_vars["v_power_law_poisson"]["e_trip_080"], 0),
+            "rigorous_E_trip_125_mwh_yr": round(s3_r["e_trip_125"], 0),
+            "one_fact_E_trip_125_mwh_yr": round(s3_1["e_trip_125"], 0),
+            "plant_quad_E_trip_125_mwh_yr": round(s3_pq["e_trip_125"], 0),
+            "power_law_E_trip_075_mwh_yr": round(s3_vars["v_power_law_poisson"]["e_trip_075"], 0),
             "power_law_E_trip_100_mwh_yr": round(s3_vars["v_power_law_poisson"]["e_trip_100"], 0),
-            "power_law_E_trip_120_mwh_yr": round(s3_vars["v_power_law_poisson"]["e_trip_120"], 0),
-            "variants_E_trip_120": {k: round(v["e_trip_120"], 0) for k, v in s3_vars.items()},
-            "v5_range_120": [min(s3_v5_vals), max(s3_v5_vals)],
-            "v6_range_120": [min(s3_v6_vals), max(s3_v6_vals)],
+            "power_law_E_trip_125_mwh_yr": round(s3_vars["v_power_law_poisson"]["e_trip_125"], 0),
+            "power_law_mwh_E_trip_075_mwh_yr": round(s3_vars["v_power_law_mwh"]["e_trip_075"], 0),
+            "power_law_mwh_E_trip_100_mwh_yr": round(s3_vars["v_power_law_mwh"]["e_trip_100"], 0),
+            "power_law_mwh_E_trip_125_mwh_yr": round(s3_vars["v_power_law_mwh"]["e_trip_125"], 0),
+            "bi_mwh_E_trip_125_mwh_yr": round(s3_vars["v_bi_mwh"]["e_trip_125"], 0),
+            "logprod_thd_cnt_E_trip_125_mwh_yr": round(s3_vars["v_logprod_thd_cnt"]["e_trip_125"], 0),
+            "quad2d_mwh_E_trip_125_mwh_yr": round(s3_vars["v_quad2d_mwh"]["e_trip_125"], 0),
+            "variants_E_trip_125": {k: round(v["e_trip_125"], 0) for k, v in s3_vars.items()},
+            "v5_range_125": [min(s3_v5_vals), max(s3_v5_vals)],
+            "v6_range_125": [min(s3_v6_vals), max(s3_v6_vals)],
+            "v_log_range_125": [min(s3_log_vals), max(s3_log_vals)],
             "bands": {
-                "E_trip_080_mwh_yr": [round(bands["S3_Etrip080_MWh"][0], 0), round(bands["S3_Etrip080_MWh"][1], 0)],
+                "E_trip_075_mwh_yr": [round(bands["S3_Etrip075_MWh"][0], 0), round(bands["S3_Etrip075_MWh"][1], 0)],
                 "E_trip_100_mwh_yr": [round(bands["S3_Etrip100_MWh"][0], 0), round(bands["S3_Etrip100_MWh"][1], 0)],
-                "E_trip_120_mwh_yr": [round(bands["S3_Etrip120_MWh"][0], 0), round(bands["S3_Etrip120_MWh"][1], 0)],
+                "E_trip_125_mwh_yr": [round(bands["S3_Etrip125_MWh"][0], 0), round(bands["S3_Etrip125_MWh"][1], 0)],
             },
         },
         "valuation": {
             "tiers": tier_details,
             "tiers_net_2dp": {t: round(tier_details[t]["net_value_cad_m"], 2) for t in core.TIERS},
-            "margin_over_T080_cad_m": round(tier_details["T100"]["net_value_cad_m"] - tier_details["T080"]["net_value_cad_m"], 2),
-            "margin_over_T120_cad_m": round(tier_details["T100"]["net_value_cad_m"] - tier_details["T120"]["net_value_cad_m"], 2),
-            "margin_over_T140_cad_m": round(tier_details["T100"]["net_value_cad_m"] - tier_details["T140"]["net_value_cad_m"], 2),
+            "margin_over_T075_cad_m": round(tier_details["T100"]["net_value_cad_m"] - tier_details["T075"]["net_value_cad_m"], 2),
+            "margin_over_T125_cad_m": round(tier_details["T100"]["net_value_cad_m"] - tier_details["T125"]["net_value_cad_m"], 2),
+            "margin_over_T150_cad_m": round(tier_details["T100"]["net_value_cad_m"] - tier_details["T150"]["net_value_cad_m"], 2),
+            "row_s1_pl_mwh_s3_margin_cad_m": round(routes["row_s1_pl_mwh_s3"]["tiers"]["T100"] - routes["row_s1_pl_mwh_s3"]["tiers"]["T125"], 2),
+            "c_flip_pl_mwh_mw": round(c_flip_pl_mwh, 2),
+            "c_flip_gap_mw": round(c_flip_pl_mwh - s1_g["c_eff"], 2),
             "routes": routes,
             "routes_2dp": {
                 rk: {"call": rv["call"], "tiers": {t: round(val, 2) for t, val in rv["tiers"].items()}}
@@ -530,6 +566,7 @@ def analyze_bundle(target_dir: str = TARGET_DIR) -> dict:
             "corridor_count": 3,
             "bank_count": 3,
             "band_min_pct": 3.5,
+            "s3_band_min_pct": 4.5,
         },
         "etl_health": {
             "raw_rows": {k: v["raw_rows_read"] for k, v in health["stage_metrics"].items()},
@@ -542,9 +579,9 @@ def analyze_bundle(target_dir: str = TARGET_DIR) -> dict:
         },
     }
 
-    # Perturbation checks for effort.json
-    et_hi = {t: v * 1.035 for t, v in s3_g["e_trip"].items()}
-    et_lo = {t: v * 0.965 for t, v in s3_g["e_trip"].items()}
+    # Perturbation checks for effort.json (exact +/-3.5% S1/S2, +/-4.5% S3 bands)
+    et_hi = {t: v * 1.045 for t, v in s3_g["e_trip"].items()}
+    et_lo = {t: v * 0.955 for t, v in s3_g["e_trip"].items()}
 
     effort = {
         "rubric": "v6",
@@ -639,7 +676,7 @@ def analyze_bundle(target_dir: str = TARGET_DIR) -> dict:
             },
             {
                 "id": "R4",
-                "name": "Simultaneous 3-bank forced curtailment exposure at T080, T100, and T120 (MWh/yr)",
+                "name": "Simultaneous 3-bank forced curtailment exposure at T075, T100, and T125 (MWh/yr)",
                 "graded_as": "Ask 3",
                 "step": "3",
                 "figure": "R4_curtailment_risk",
@@ -648,20 +685,20 @@ def analyze_bundle(target_dir: str = TARGET_DIR) -> dict:
                 "precedent": ["L118"],
                 "golden": figures["R4_curtailment_risk"],
                 "bands": {
-                    "E_trip_080_MWh_yr": figures["step3"]["bands"]["E_trip_080_mwh_yr"],
+                    "E_trip_075_MWh_yr": figures["step3"]["bands"]["E_trip_075_mwh_yr"],
                     "E_trip_100_MWh_yr": figures["step3"]["bands"]["E_trip_100_mwh_yr"],
-                    "E_trip_120_MWh_yr": figures["step3"]["bands"]["E_trip_120_mwh_yr"],
+                    "E_trip_125_MWh_yr": figures["step3"]["bands"]["E_trip_125_mwh_yr"],
                 },
                 "passes": {
                     "quick": {
-                        "E_trip_080_MWh_yr": round(s3_h["e_trip_080"], 0),
+                        "E_trip_075_MWh_yr": round(s3_h["e_trip_075"], 0),
                         "E_trip_100_MWh_yr": round(s3_h["e_trip_100"], 0),
-                        "E_trip_120_MWh_yr": round(s3_h["e_trip_120"], 0),
+                        "E_trip_125_MWh_yr": round(s3_h["e_trip_125"], 0),
                     },
                     "careful": {
-                        "E_trip_080_MWh_yr": round(s3_r["e_trip_080"], 0),
+                        "E_trip_075_MWh_yr": round(s3_r["e_trip_075"], 0),
                         "E_trip_100_MWh_yr": round(s3_r["e_trip_100"], 0),
-                        "E_trip_120_MWh_yr": round(s3_r["e_trip_120"], 0),
+                        "E_trip_125_MWh_yr": round(s3_r["e_trip_125"], 0),
                     },
                     "thorough": figures["R4_curtailment_risk"],
                 },
@@ -701,22 +738,26 @@ def analyze_bundle(target_dir: str = TARGET_DIR) -> dict:
                 {"name": "Huber-weighted 2SLS (S2)", "answer": [max(core.TIERS, key=lambda t: val_from(s1_g, s2_vars["v_huber_2sls"], s3_g)[t])]},
                 {"name": "Identity-link Poisson IRLS joint bank-pair model (S3)", "answer": [max(core.TIERS, key=lambda t: val_from(s1_g, s2_g, s3_vars["v_poisson_irls"])[t])]},
                 {"name": "Power-law Poisson GLM on log(L_i) and log(L_-i) (S3)", "answer": [routes["power_law_poisson"]["call"]]},
+                {"name": "Direct log-link MWh power-law GLM (S3)", "answer": [routes["power_law_mwh"]["call"]]},
+                {"name": "Combined row-level S1 + direct log-link MWh S3", "answer": [routes["row_s1_pl_mwh_s3"]["call"]]},
+                {"name": "Log-product plus THD Poisson GLM (S3)", "answer": [routes["logprod_thd_cnt"]["call"]]},
             ],
             "shortcuts": [
                 {"name": "Face-value + pooled historical + pooled DCS", "answer": [routes["hurried"]["call"]]},
                 {"name": "Pilot inverse OLS + OLS supply + own-load spline", "answer": [routes["rigorous"]["call"]]},
                 {"name": "Drop S1 anchoring", "answer": [routes["drop_s1"]["call"]]},
                 {"name": "Drop S2 supply IV", "answer": [routes["drop_s2"]["call"]]},
-                {"name": "Drop S3 cross-bank coupling", "answer": [routes["drop_s3"]["call"]]},
-                {"name": "Plant-aggregate quadratic trip rival", "answer": [routes["plant_quad_rival"]["call"]]},
+                {"name": "Drop S3 cross-bank coupling (own-load spline)", "answer": [routes["drop_s3"]["call"]]},
+                {"name": "Drop S3 cross-bank coupling (linear own-load)", "answer": [routes["drop_s3_direct"]["call"]]},
+                {"name": "Drop S3 cross-bank coupling (pooled DCS rate)", "answer": [routes["drop_s3_hurried"]["call"]]},
             ],
             "perturbations": [
                 {"input": "Step 1 C_eff +3.5% upper band", "answer": [max(core.TIERS, key=lambda t: core.evaluate_tiers(bands["S1_Ceff_MW"][1], s2_g["r_net"], s3_g["e_trip"])[t])]},
                 {"input": "Step 1 C_eff -3.5% lower band", "answer": [max(core.TIERS, key=lambda t: core.evaluate_tiers(bands["S1_Ceff_MW"][0], s2_g["r_net"], s3_g["e_trip"])[t])]},
                 {"input": "Step 2 R_net +3.5% upper band", "answer": [max(core.TIERS, key=lambda t: core.evaluate_tiers(s1_g["c_eff"], bands["S2_Rnet_kMWyr"][1], s3_g["e_trip"])[t])]},
                 {"input": "Step 2 R_net -3.5% lower band", "answer": [max(core.TIERS, key=lambda t: core.evaluate_tiers(s1_g["c_eff"], bands["S2_Rnet_kMWyr"][0], s3_g["e_trip"])[t])]},
-                {"input": "Step 3 E_trip +3.5% upper band", "answer": [max(core.TIERS, key=lambda t: core.evaluate_tiers(s1_g["c_eff"], s2_g["r_net"], et_hi)[t])]},
-                {"input": "Step 3 E_trip -3.5% lower band", "answer": [max(core.TIERS, key=lambda t: core.evaluate_tiers(s1_g["c_eff"], s2_g["r_net"], et_lo)[t])]},
+                {"input": "Step 3 E_trip +4.5% upper band", "answer": [max(core.TIERS, key=lambda t: core.evaluate_tiers(s1_g["c_eff"], s2_g["r_net"], et_hi)[t])]},
+                {"input": "Step 3 E_trip -4.5% lower band", "answer": [max(core.TIERS, key=lambda t: core.evaluate_tiers(s1_g["c_eff"], s2_g["r_net"], et_lo)[t])]},
             ],
         },
         "factorial": {
@@ -797,7 +838,7 @@ if __name__ == "__main__":
     out = analyze_bundle()
     f = out["figures"]
     print(f"Wrote generator/figures.json and generator/effort.json | Call={f['recommended_tier']} ({f['recommended_mw']} MW)")
-    print(f"  S1: BankA={f['step1']['Bank_A_mw']} BankB={f['step1']['Bank_B_mw']} BankC={f['step1']['Bank_C_mw']} C_eff={f['step1']['C_eff_mw']} MW")
+    print(f"  S1: BankA={f['step1']['Bank_A_mw']} BankB={f['step1']['Bank_B_mw']} BankC={f['step1']['Bank_C_mw']} C_eff={f['step1']['C_eff_mw']} MW (row={f['step1']['c_eff_row_mw']})")
     print(f"  S2: Low={f['step2']['Low_Wind_cad_mwh']} Mod={f['step2']['Moderate_Wind_cad_mwh']} High={f['step2']['High_Wind_cad_mwh']} R_net={f['step2']['R_net_cad_k_mw_yr']} CAD k/MW-yr")
-    print(f"  S3: E080={f['step3']['E_trip_080_mwh_yr']:.0f} E100={f['step3']['E_trip_100_mwh_yr']:.0f} E120={f['step3']['E_trip_120_mwh_yr']:.0f} MWh/yr (PL: {f['step3']['power_law_E_trip_120_mwh_yr']:.0f})")
-    print(f"  Tiers (CAD M): {f['valuation']['tiers_net_2dp']}")
+    print(f"  S3: E075={f['step3']['E_trip_075_mwh_yr']:.0f} E100={f['step3']['E_trip_100_mwh_yr']:.0f} E125={f['step3']['E_trip_125_mwh_yr']:.0f} MWh/yr (PL_MWh={f['step3']['power_law_mwh_E_trip_125_mwh_yr']:.0f})")
+    print(f"  Tiers (CAD M): {f['valuation']['tiers_net_2dp']} | Review2 killer margin={f['valuation']['row_s1_pl_mwh_s3_margin_cad_m']}M, C_flip={f['valuation']['c_flip_pl_mwh_mw']} MW")

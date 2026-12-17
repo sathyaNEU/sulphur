@@ -1,81 +1,53 @@
 {
   "task": "ag_task13",
-  "architecture": "v3",
+  "architecture": "v4",
   "domain": "energy-systems-utilities",
   "subdomain": "grid-reliability-outage-analysis",
   "objective": "etl",
-  "status": "APPROVED",
-  "stage": 8,
-  "updated": "2026-12-14",
-  "approved": "2026-12-14",
-  "resume": "APPROVED (v3, 2026-12-14): logged in corpus/approved.json and shipped-ledger.md.",
+  "status": "READY",
+  "stage": 5,
+  "updated": "2026-12-17",
+  "approved": null,
+  "resume": "READY (v4, 2026-12-17): root-cause rebuild after Review 2 on v3; NO LEAK + DETERMINISTIC / APPROVE (Pass 4, 68 figures checked, 0 mismatches, 0/1,287 combined route flips, +CAD 15.32M on Review 2 combined attack); upload v4 bundle (target.zip, prompt.txt, golden.zip, submission.md) for fresh platform Response 1 run and triage.",
+  "returned": [
+    {
+      "date": "2026-12-16",
+      "architecture": "v3",
+      "portal_task_id": "2d026b3c-65e4-403c-9a40-4bccaac5c1f0",
+      "version": 43,
+      "review_stage": "Review 2",
+      "reward": 36,
+      "reason": "Two open estimator choices (row-level Bank C pilot calibration giving 122.20 MW vs module-mean 121.19 MW, and direct log-link MWh fit giving 57,895/78,360 MWh at T100/T120 with zero observed hours >= 33.3 MW per bank) combined to put T120 (CAD 81.17M) ahead of T100 (CAD 81.08M); C_flip was 122.16 MW (+0.97 MW above golden). Rebuilt to v4 keeping all three steps while fixing PMU precision (SIGMA_PMU_MW=0.025, row-vs-mod +0.10 MW), adding 10% high-load 3-bank operating support (1,905 hrs >= T100, 556 hrs >= T125), and moving to uniform 25 MW tiers (T025..T150, +CAD 16.05M golden lead, +CAD 15.32M on Review 2 combined attack, C_flip=128.88 MW +5.13 MW, 0/624 internal / 0/1,287 judge Cartesian flips)."
+    }
+  ],
   "audits": {
-    "corelib": "CORE PASS level 5 (0/336 Cartesian flips incl. Power-law Poisson)",
-    "precut": "PASS (103/103 checks, 0 FAIL, 0 WARN)",
+    "corelib": "CORE PASS level 5 (0/624 Cartesian flips incl. row-level S1 + direct log-link MWh S3; min margin +CAD 9.47M; 4/5 consecutive seeds PASS with 0/624 flips on all 5)",
+    "precut": "PASS (exit 0)",
     "effort": "PASS (v6 rubric, quick 10.0, careful 10.0, thorough 100.0, 2-step-lost 35.0, level 5)",
     "voice_check": "PASS (0 FAIL, 0 WARN)",
     "template_check": "PASS (0 BLOCK, 0 WARN, nearest 2/6, 0/8 house tells)",
+    "heart": "WARN (exit 0, 0 BLOCK, nearest 0.05)",
+    "surface": "PASS (exit 0)",
     "containers": "PASS (0 FAIL, 0 WARN)",
-    "stump_block_check": "PASS (1,256 words, Response 1 by name, single-response mode, 3 hard steps named, every quote found)",
     "steps_check": "PASS (6 valid routes, 2 tempting wrong approaches, independent-step headings verified)",
-    "figures_check": "PASS (216 figures in graded blocks, 0 absent from generator/figures.json)",
-    "checks": "PASS (SF1-SF10, R1-R7, 0/336 Cartesian flips, 4/4 silent ETL guard failures)",
-    "verify": "PASS (independent bundle-only recomputation matches golden deliverables and submission.md)",
+    "figures_check": "PASS (0 absent from generator/figures.json)",
+    "checks": "PASS (2,014 assertions: SF1-SF10, R1-R7, 0/624 Cartesian flips, Review 2 killer combo +CAD 15.32M, 4/4 silent ETL guard failures)",
+    "verify": "PASS (independent bundle-only recomputation matches golden deliverables, submission.md, and Review 2 row+PL_MWh=+CAD 15.32M)",
     "rebuild": "PASS (byte-identical target.zip and golden.zip)",
-    "leak_check_mechanical": "REVIEW (0 LEAK; all 9 REVIEW items cleared by isolated leak-reader)",
-    "leak_reader": "NO LEAK (isolated scratch copy, prompt.txt 3eefd8fe417e28cabc8697a436e5fcd2, target.zip e8950f4f896a5a9c3f62cd5088fbf425)",
-    "determinism_judge": "DETERMINISTIC / APPROVE (Pass 3 Holistic Audit v6: correctness=correct, 56 figures checked, 0 mismatches, determinism=pinned, unpinned_forks=none, must_fix=[], Gates A-E PASS; report: ag_task13/determinism_check_report_pass3.md)"
+    "leak_check_mechanical": "REVIEW (0 LEAK; all 5 REVIEW groups cleared as harmless by isolated leak-reader)",
+    "leak_reader": "NO LEAK (isolated scratch copy, prompt.txt 3eefd8fe417e28cabc8697a436e5fcd2, target.zip d06ec673a6726c65eec1d8b6b36ae345)",
+    "determinism_judge": "DETERMINISTIC / APPROVE (Pass 4 Holistic Audit v6: correctness=PASS, 68 figures checked, 0 mismatches, determinism=pinned, unpinned_forks=none, 0/1,287 combined S1xS2xS3 flips, Review 2 row+PL_MWh=+CAD 15.32M, Gates A-E PASS, must_fix=none; report: ag_task13/determinism_check_report_pass4.md)"
   },
   "md5": {
     "prompt.txt": "3eefd8fe417e28cabc8697a436e5fcd2",
-    "target.zip": "e8950f4f896a5a9c3f62cd5088fbf425",
-    "golden.zip": "3e1fc718ffcc2fc1e2d42a8b53caa89d",
-    "submission.md": "bbeaf8c6ce7cc30369aedf270efce20c"
+    "target.zip": "d06ec673a6726c65eec1d8b6b36ae345",
+    "golden.zip": "53b620ae523af3e4ee3be53a9915e5b9",
+    "submission.md": "7fdfdefe0fc6106ee5c2201f6ab2618e"
   },
-  "holistic": [
-    {
-      "date": "2026-12-13",
-      "architecture": "v3",
-      "mode": "holistic",
-      "single_response": true,
-      "report": "runs/v3_holistic_check_v6.md",
-      "verdict": "passed",
-      "disposition": "APPROVE",
-      "score": 5,
-      "failed_checks": [],
-      "rubric": {
-        "run1": 0.40,
-        "run2": null,
-        "mean": 0.40,
-        "stumped": true
-      },
-      "correctness": "passed",
-      "determinism": "pinned",
-      "steps": {
-        "independent": 3,
-        "hard": 3,
-        "labels": true,
-        "heaviest_share": 26,
-        "largest_item": 19
-      },
-      "first_break": {
-        "run1": "method_shortcut",
-        "run2": null
-      },
-      "must_fix": [],
-      "routes": "SUBMIT",
-      "md5": {
-        "prompt.txt": "3eefd8fe417e28cabc8697a436e5fcd2",
-        "target.zip": "e8950f4f896a5a9c3f62cd5088fbf425",
-        "submission.md": "bd67f744e6d797dcac4bd92fa43d3790"
-      }
-    }
-  ],
+  "holistic": [],
   "runs": {
     "single_response": true,
-    "files": [
-      "runs/v3_run1.md"
-    ],
+    "files": [],
     "scores": null,
     "void": [
       {
@@ -87,6 +59,16 @@
         ],
         "date": "2026-12-13",
         "reason": "v2 Response 1 scored 0.57 holistic / 60.0 triage (REDESIGN): Step 1 (L143) held cleanly while Steps 2-3 (R194/R195) collapsed; superseded by v3 redesign"
+      },
+      {
+        "architecture": "v3",
+        "files": [
+          "runs/v3_run1.md",
+          "runs/v3_triage.md",
+          "runs/v3_holistic_check_v6.md"
+        ],
+        "date": "2026-12-17",
+        "reason": "v3 passed Review 1 (Reward 36) then failed Review 2 on T100 vs T120 determinism under row-level S1 + direct log-link MWh S3; superseded by v4 root-cause rebuild"
       }
     ],
     "history": [
@@ -122,10 +104,10 @@
         "reflexes_logged": [
           "R196"
         ],
-        "route": "SUBMIT",
-        "lesson": "Both Step 1 (L143 repowered HMI anchoring: checked only cancelling Bank C sum 25.18 vs 25.17 MW, giving 91.55 MW) and Step 2 (L147 endogenous competing supply: joined all 205 intertie maintenance blocks and put the exogenous instrument directly into OLS as a control, worsening supply attenuation to -0.0487 and giving R_net 2,354.8) held cleanly and flipped the call off T100 to T080 (fixing Step 1 alone flips to T120; fixing Step 2 alone stays at T080). Step 3 (L118 shared-bus 3-bank coupling) collapsed unprompted via log(own*other)+THD Poisson GLM (logged as R196), leaving Response 1 at 35.0 triage / 0.40 Holistic Audit v6 (APPROVE, 5/5, must_fix none)."
+        "route": "RETURNED_REVIEW2",
+        "lesson": "Passed Review 1 (Reward 36) with Steps 1 (L143) and 2 (L147) both stumping Response 1 cleanly, then returned at Review 2 because noisy Bank C PMU (0.12 MW) plus zero high-load 3-bank support plus narrow T100-T120 spacing allowed row-level S1 + direct log-link MWh S3 to flip T100 to T120 by CAD 0.09M. Rebuilt to v4."
       }
     ]
   },
-  "notes": "v3 Response 1 triaged (2026-12-13): SUBMIT route confirmed by both run-triage (35.0/100 projected v6, counterfactual 35.0) and Holistic Audit v6 (APPROVE, 5/5, Response 1 0.40 < 0.50, must_fix none). Steps 1 (L143) and 2 (L147) both stumped Response 1 independently for deep analytical reasons while Step 3 (L118) was retired to reflex R196. submission.md rebuilt with verified How is each model stumped? block (stump_block_check PASS, steps_check PASS, figures_check PASS 216/216); target.zip and golden.zip unchanged."
+  "notes": "READY (v4, 2026-12-17): root-cause rebuild addressing Review 2 on v3 while preserving verified Steps 1-3 (simulated Response 1 route still lands on T075 at ~35-36% projected score): Class 0.2 PMU precision (row-vs-mod +0.10 MW), 1,905/556 observed high-load 3-bank hours at T100/T125, uniform 25 MW tiers T025..T150, 0/624 internal / 0/1,287 judge Cartesian flips, +CAD 15.32M margin on Review 2 combined attack, NO LEAK, DETERMINISTIC / APPROVE."
 }

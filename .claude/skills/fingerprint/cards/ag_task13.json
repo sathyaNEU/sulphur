@@ -1,10 +1,11 @@
 {
   "task": "ag_task13",
   "project": "sulfur",
-  "architecture": "v3",
+  "architecture": "v4",
   "doctrine": "v6-2026-12-07",
   "depth_level": 5,
   "drawn": "2026-12-13",
+  "updated": "2026-12-17",
   "domain": "energy-systems-utilities",
   "subdomain": "grid-reliability-outage-analysis",
   "client_domain": "energy-systems-utilities",
@@ -12,7 +13,7 @@
   "niche": "Bow Valley Hydrogen and Storage Corp. single-facility 2028 AESO Firm Fast Frequency Response discrete MW contract dial sizing from HMI-anchored repowered ramp commissioning logs, 2025-2027 AESO clearing feeds with scheduled HVDC intertie maintenance outages, and 3-bank shared-bus dispatch and DCS trip logs conformed through a 1,650-line production ETL pipeline",
   "objective": "etl",
   "shape": "03",
-  "answer_shape": "scenarios-flip",
+  "answer_shape": "schedule-capacity",
   "weight": "measurement",
   "chain_signature": [
     "assembly-reconciliation",
@@ -23,17 +24,17 @@
   ],
   "results": [
     "R1: Conformed 2025-2027 Bow Valley commissioning tests, AESO hourly clearing exports, DCS bank-tagged trip logs, and 3-bank dispatch telemetry via the 1,650-line staging ETL pipeline (10 pts IF)",
-    "R2: Effective continuous fast-ramp headroom via structural forward anchoring inversion on repowered Banks A and B against unmodified pilot Bank C: Bank A 47.58 MW, Bank B 48.42 MW, Bank C 25.18 MW, Facility C_eff 121.19 MW (Step 1 hard, S1, 25 pts)",
+    "R2: Effective continuous fast-ramp headroom via structural forward anchoring inversion on repowered Banks A and B against unmodified Class 0.2 PMU pilot Bank C: Bank A 48.89 MW, Bank B 49.68 MW, Bank C 25.18 MW, Facility C_eff 123.75 MW (Step 1 hard, S1, 25 pts)",
     "R3: Projected 2028 annual net AESO FFR clearing margin under +240 MW merchant BESS additions via 2SLS instrumented by scheduled HVDC intertie maintenance derates: Low-Wind 195.4 CAD/MWh, Moderate-Wind 156.4 CAD/MWh, High-Wind 124.5 CAD/MWh, R_net 1,381.7 CAD k/MW-yr (Step 2 hard, S2, 25 pts)",
-    "R4: Simultaneous 3-bank forced curtailment exposure under shared 240 kV rectifier bus and cooling-manifold thermal coupling: E_trip(T080) 40,893 MWh/yr, E_trip(T100) 62,955 MWh/yr, E_trip(T120) 89,880 MWh/yr (Step 3 hard, S3, 25 pts)",
+    "R4: Simultaneous 3-bank forced curtailment exposure under shared 240 kV rectifier bus and cooling-manifold thermal coupling (with 1,905 observed hours >= T100 and 556 >= T125 balanced load): E_trip(T075) 32,311 MWh/yr, E_trip(T100) 56,564 MWh/yr, E_trip(T125) 87,809 MWh/yr (Step 3 hard, S3, 25 pts)",
     "R5: Three distinct non-backtest structural diagnostics: Bank C forward EIV reliability under repowered prior shift, first-stage/reduced-form intertie derate IV vs Wu-Hausman endogeneity test, and matched-total-load 3-bank vs 1/2-bank dispatch trip contrast (support)",
-    "R6: Commit to the 100 MW 2028 Firm FFR bid tier (T100, CAD 76.10M expected net annual value), rejecting 40, 60, 80, 120, and 140 MW (REC, 15 pts)"
+    "R6: Commit to the 100 MW 2028 Firm FFR bid tier (T100, CAD 82.40M expected net annual value), rejecting 25, 50, 75, 125, and 150 MW (REC, 15 pts)"
   ],
   "decision_type": "dial_setting",
   "answer_unit": "named_option",
   "scoring_unit": "other",
-  "answer": "Commit Bow Valley Hydrogen and Storage Corp. to the 100 MW 2028 Firm Fast Frequency Response bid tier (T100) with AESO, rejecting the 40, 60, 80, 120, and 140 MW bid blocks.",
-  "answer_source": "ag_task13/generator/core.py seed 132028 (confirmed Level 5 PASS, 0/336 internal Cartesian flips including Power-law Poisson)",
+  "answer": "Commit Bow Valley Hydrogen and Storage Corp. to the 100 MW 2028 Firm Fast Frequency Response bid tier (T100) with AESO, rejecting the 25, 50, 75, 125, and 150 MW bid blocks.",
+  "answer_source": "ag_task13/generator/core.py seed 132028 (confirmed Level 5 PASS, 0/624 internal Cartesian flips incl. row-level S1 + direct log-link MWh S3 at +CAD 15.32M)",
   "gap": [
     "population",
     "time"
@@ -54,8 +55,8 @@
   "official_decoy": false,
   "validated_decoy": false,
   "stump_class": "analytical",
-  "analyst_test": "After conforming all Bow Valley SCADA, PMU, AESO clearing, and bank-dispatch telemetry cleanly through the staging ETL, a careful analyst takes HMI commissioning readings at face value or fits pilot-trained inverse OLS on unmodified Bank C (attenuating repowered Bank A/B uprating under prior shift, flipping T100 down to T080), fits OLS/GAM on competing FFR supply without instrumenting supply endogeneity via scheduled HVDC intertie maintenance derates (attenuating the merit-order slope 4.5x while retaining a plausible negative sign and R^2=0.57, overstating 2028 R_net and flipping T100 up to T120), and models DCS bank trips via per-bank own-load curves or plant-aggregate linear/quadratic regressions without capturing bilinear cross-bank thermal coupling under simultaneous 3-bank dispatch (understating E_trip(T120) and flipping T100 up to T120), scoring 10/100.",
-  "domain_test": "Every step is native Alberta green-hydrogen and grid-forming BESS Fast Frequency Response engineering: HMI-anchored commissioning checks against blind PMU load-bank audits after partial-fleet stack repowering, 2SLS merit-order estimation of AESO FFR clearing prices using scheduled multi-day BC/MATL/Sask HVDC intertie maintenance derates ahead of +240 MW of 2028 merchant BESS entry, and bilinear shared-bus rectifier and cooling-manifold trip coupling when switching from rotated historical partial-plant operation to simultaneous 3-bank Firm FFR commitment.",
+  "analyst_test": "After conforming all Bow Valley SCADA, PMU, AESO clearing, and bank-dispatch telemetry cleanly through the staging ETL, a careful analyst takes HMI commissioning readings at face value or fits pilot-trained inverse OLS on unmodified Bank C (attenuating repowered Bank A/B uprating under prior shift, flipping T100 down to T075), fits OLS/GAM on competing FFR supply without instrumenting supply endogeneity via scheduled HVDC intertie maintenance derates (attenuating the merit-order slope 4.5x while retaining a plausible negative sign and R^2=0.575, overstating 2028 R_net and flipping T100 up to T125), and models DCS bank trips via per-bank own-load curves or pooled rates without capturing bilinear cross-bank thermal coupling under simultaneous 3-bank dispatch (understating E_trip(T125) and flipping T100 up to T125), scoring 10/100.",
+  "domain_test": "Every step is native Alberta green-hydrogen and grid-forming BESS Fast Frequency Response engineering: HMI-anchored commissioning checks against blind Class 0.2 PMU load-bank audits after partial-fleet stack repowering, 2SLS merit-order estimation of AESO FFR clearing prices using scheduled multi-day BC/MATL/Sask HVDC intertie maintenance derates ahead of +240 MW of 2028 merchant BESS entry, and bilinear shared-bus rectifier and cooling-manifold trip coupling when switching from rotated historical partial-plant operation to simultaneous 3-bank Firm FFR commitment.",
   "layer2_family": "allocation_constraints",
   "layer2_pattern": "own:alberta_hydrogen_ffr_dial_iv_supply_cross_bank_anchoring",
   "layer1": [
@@ -109,8 +110,8 @@
     "source": "synthetic"
   },
   "driver": "Selecting one optimal discrete capacity-commitment dial for a single industrial flexibility plant under a nonlinear shortfall-penalty Newsvendor objective turns on three heterogeneous estimation steps in distinct units: inverting anchored commissioning checks on repowered banks against an unmodified blind-instrument pilot (MW), instrumenting endogenous merchant power-market supply with scheduled HVDC intertie maintenance derates via 2SLS before pricing 2028 battery additions (CAD per MW-year), and estimating bilinear cross-bank thermal trip coupling across shared electrical/cooling infrastructure from rotated historical bank dispatch to simultaneous three-bank operation (MWh per year).",
-  "driver_concrete": "Bow Valley Hydrogen and Storage commits to the 100 MW 2028 AESO Firm FFR bid tier (CAD 76.10M net annual value) rather than 40, 60, 80, 120, or 140 MW.",
-  "stump": "Careful solvers understate repowered ramp headroom via face-value HMI logs or pilot-trained inverse OLS (S1, flipping to T080), overstate 2028 clearing margin via endogenous OLS on competing FFR supply ignoring scheduled HVDC intertie maintenance instruments (S2, flipping to T120), and understate simultaneous 3-bank curtailment via per-bank own-load or plant-aggregate linear/quadratic curves ignoring cross-bank shared-bus coupling (S3, flipping to T120), landing on T080 and scoring 10/100.",
+  "driver_concrete": "Bow Valley Hydrogen and Storage commits to the 100 MW 2028 AESO Firm FFR bid tier (CAD 82.40M net annual value) rather than 25, 50, 75, 125, or 150 MW.",
+  "stump": "Careful solvers understate repowered ramp headroom via face-value HMI logs or pilot-trained inverse OLS (S1, flipping to T075), overstate 2028 clearing margin via endogenous OLS on competing FFR supply ignoring scheduled HVDC intertie maintenance instruments (S2, flipping to T125), and understate simultaneous 3-bank curtailment via per-bank own-load or pooled curves ignoring cross-bank shared-bus coupling (S3, flipping to T125), landing on T075 and scoring 10/100.",
   "lineage": [
     {
       "architecture": "v1",
@@ -197,12 +198,12 @@
     }
   ],
   "differentiation": {
-    "task10": "Task 10 projects a nine-site paid moderation pool from volunteer community survival by tenure; ag_task13 v3 sets a single-plant discrete 2028 AESO FFR commitment dial combining HMI-anchored repowering capacity, 2SLS HVDC-intertie-instrumented market supply elasticity, and bilinear cross-bank thermal trip coupling.",
-    "task29": "Task 29 sizes multi-region service allocations under additive volume channels; ag_task13 v3 optimizes one industrial green-hydrogen/BESS plant's discrete 2028 power-market FFR bid tier using heterogeneous MW, CAD k/MW-yr, and MWh/yr steps.",
-    "task13": "Task 13 diagnoses regional 69 kV overhead feeder faults across geographic sections; ag_task13 v3 sizes one industrial hydrogen-and-BESS facility's discrete AESO FFR contract dial via a nonlinear Newsvendor objective combining repowered HMI-anchoring inversion, 2SLS intertie-derate supply instrumentation, and simultaneous 3-bank thermal coupling.",
-    "task28": "Task 28 schedules multiple desalination trains for membrane overhaul; ag_task13 v3 optimizes a single facility's discrete power-market reserve bid tier under heterogeneous MW, CAD/MW-yr, and simultaneous-dispatch curtailment steps.",
-    "ag_task12": "ag_task12 v9 bids on six regional SME credit lots by summing credit losses against lot hurdles; ag_task13 v3 sets a single-plant 2028 AESO FFR commitment dial using non-additive Newsvendor shortfall valuation, 2SLS merchant-supply instrumentation, and cross-bank rectifier/cooling coupling.",
-    "ag_task14": "ag_task14 v2 selects two of five FY2028 DER remediation programs in New Zealand under a NZD 1.40M cap using support-effect settlement recovery, base-rate classifier calibration, and queueing-lockout occupancy; ag_task13 v3 sets a single-facility Alberta 2028 AESO FFR capacity dial via HMI-anchoring inversion, 2SLS intertie-derate supply IV, and bilinear 3-bank simultaneous curtailment coupling."
+    "task10": "Task 10 projects a nine-site paid moderation pool from volunteer community survival by tenure; ag_task13 v4 sets a single-plant discrete 2028 AESO FFR commitment dial combining HMI-anchored repowering capacity, 2SLS HVDC-intertie-instrumented market supply elasticity, and bilinear cross-bank thermal trip coupling.",
+    "task29": "Task 29 sizes multi-region service allocations under additive volume channels; ag_task13 v4 optimizes one industrial green-hydrogen/BESS plant's discrete 2028 power-market FFR bid tier using heterogeneous MW, CAD k/MW-yr, and MWh/yr steps.",
+    "task13": "Task 13 diagnoses regional 69 kV overhead feeder faults across geographic sections; ag_task13 v4 sizes one industrial hydrogen-and-BESS facility's discrete AESO FFR contract dial via a nonlinear Newsvendor objective combining repowered HMI-anchoring inversion, 2SLS intertie-derate supply instrumentation, and simultaneous 3-bank thermal coupling.",
+    "task28": "Task 28 schedules multiple desalination trains for membrane overhaul; ag_task13 v4 optimizes a single facility's discrete power-market reserve bid tier under heterogeneous MW, CAD/MW-yr, and simultaneous-dispatch curtailment steps.",
+    "ag_task12": "ag_task12 v9 bids on six regional SME credit lots by summing credit losses against lot hurdles; ag_task13 v4 sets a single-plant 2028 AESO FFR commitment dial using non-additive Newsvendor shortfall valuation, 2SLS merchant-supply instrumentation, and cross-bank rectifier/cooling coupling.",
+    "ag_task14": "ag_task14 v2 selects two of five FY2028 DER remediation programs in New Zealand under a NZD 1.40M cap using support-effect settlement recovery, base-rate classifier calibration, and queueing-lockout occupancy; ag_task13 v4 sets a single-facility Alberta 2028 AESO FFR capacity dial via HMI-anchoring inversion, 2SLS intertie-derate supply IV, and bilinear 3-bank simultaneous curtailment coupling."
   },
   "skeleton": {
     "decision_form": "dial_or_cap_setting",
@@ -237,7 +238,7 @@
       "unused_distractor"
     ]
   },
-  "notes": "v3 redesign after v2 Response 1 triage (2026-12-13): preserves live-proven Step 1 (anchored_second_reading L143, flipped to repowered Banks A/B uprating) and replaces reflex Steps 2-3 (R194/R195) with endogenous_supply_instrument (L147, 2SLS via scheduled multi-day HVDC intertie maintenance derates, R^2=0.57, zero threshold gap) and joint_change_across_substitutes (L116, bilinear 3-bank thermal coupling with zero lookup table or PDF cueing). Confirmed 5/5 consecutive seeds 35/35 CORE PASS level 5, 0/294 internal Cartesian flips.",
+  "notes": "v4 root-cause rebuild after Review 2 feedback on v3 (2026-12-17): keeps all three verified steps (L143 repowered HMI anchoring, L147 2SLS HVDC intertie maintenance IV, L118 shared-bus 3-bank thermal coupling) while fixing all three Review 2 root causes: Class 0.2 synchrophasor PMU precision (SIGMA_PMU_MW=0.025 MW, row-vs-mod gap +0.10 MW), 10% high-load balanced 3-bank operating hours (1,905 hrs >= T100 and 556 hrs >= T125 balanced load, bilinear vs direct log-link MWh within 1%), and uniform 25 MW bid tiers (T025..T150, +CAD 16.05M golden lead over T125, +CAD 15.32M under Review 2 row-S1 + direct log-link MWh S3, C_flip=128.88 MW +5.13 MW above golden, 0/624 Cartesian flips, min margin +CAD 9.47M).",
   "registered": "2026-12-13T15:36:00Z",
   "shell": {
     "question form": "which",

@@ -7,37 +7,37 @@
   "recommended_tier": "T100",
   "recommended_commitment_mw": 100,
   "rejected_tiers": [
-    "T040",
-    "T060",
-    "T080",
-    "T120",
-    "T140"
+    "T025",
+    "T050",
+    "T075",
+    "T125",
+    "T150"
   ],
-  "expected_net_annual_value_cad_m": 76.1,
-  "margin_over_runner_up_t080_cad_m": 5.88,
-  "margin_over_t120_cad_m": 9.09,
+  "expected_net_annual_value_cad_m": 82.4,
+  "margin_over_runner_up_t075_cad_m": 10.63,
+  "margin_over_t125_cad_m": 16.05,
   "fast_ramp_headroom_mw": {
-    "Bank_A_mw": 47.58,
-    "Bank_B_mw": 48.42,
+    "Bank_A_mw": 48.89,
+    "Bank_B_mw": 49.68,
     "Bank_C_mw": 25.18,
-    "Facility_Ceff_mw": 121.19,
-    "structural_forward_slope_k": 0.3502,
+    "Facility_Ceff_mw": 123.75,
+    "structural_forward_slope_k": 0.3002,
     "bands_mw": {
       "Bank_A": [
-        45.92,
-        49.25
+        47.18,
+        50.6
       ],
       "Bank_B": [
-        46.73,
-        50.12
+        47.94,
+        51.42
       ],
       "Bank_C": [
         24.3,
         26.06
       ],
       "Facility_Ceff": [
-        116.95,
-        125.43
+        119.41,
+        128.08
       ]
     }
   },
@@ -70,100 +70,100 @@
     }
   },
   "curtailment_risk_envelope": {
-    "baseline_rate_per_1000_bank_hr": 1.0691,
-    "own_load_slope_per_1000_bank_hr_mw": 0.0217,
-    "cross_bank_coupling_per_1e6_mw2_bank_hr": 22.74,
-    "mean_severity_mwh_per_trip": 45.79,
-    "simultaneous_exposure_080mw_mwh_yr": 40893,
-    "simultaneous_exposure_100mw_mwh_yr": 62955,
-    "simultaneous_exposure_120mw_mwh_yr": 89880,
+    "baseline_rate_per_1000_bank_hr": 1.2415,
+    "own_load_slope_per_1000_bank_hr_mw": -0.0216,
+    "cross_bank_coupling_per_1e6_mw2_bank_hr": 20.81,
+    "mean_severity_mwh_per_trip": 46.03,
+    "simultaneous_exposure_075mw_mwh_yr": 32311,
+    "simultaneous_exposure_100mw_mwh_yr": 56564,
+    "simultaneous_exposure_125mw_mwh_yr": 87809,
     "bands": {
-      "E_trip_080_mwh_yr": [
-        39400,
-        42400
+      "E_trip_075_mwh_yr": [
+        30857,
+        33765
       ],
       "E_trip_100_mwh_yr": [
-        58500,
-        65500
+        54018,
+        59109
       ],
-      "E_trip_120_mwh_yr": [
-        79500,
-        93500
+      "E_trip_125_mwh_yr": [
+        83857,
+        91760
       ]
     }
   },
   "tier_valuation_curve": {
-    "T040": {
-      "commitment_mw": 40.0,
+    "T025": {
+      "commitment_mw": 25.0,
       "expected_shortfall_mw": 0.0,
       "expected_shortfall_mwh": 0.0,
-      "expected_trip_curtailment_mwh": 11361.98,
-      "gross_revenue_cad_m": 55.2674,
-      "net_value_cad_m": 44.0645,
-      "per_bank_dispatch_mw": 13.3333,
+      "expected_trip_curtailment_mwh": 4779.56,
+      "gross_revenue_cad_m": 34.5421,
+      "net_value_cad_m": 29.8295,
+      "per_bank_dispatch_mw": 8.3333,
       "shortfall_penalty_cad_m": 0.0,
-      "total_penalty_cad_m": 11.2029,
-      "trip_penalty_cad_m": 11.2029
+      "total_penalty_cad_m": 4.7126,
+      "trip_penalty_cad_m": 4.7126
     },
-    "T060": {
-      "commitment_mw": 60.0,
+    "T050": {
+      "commitment_mw": 50.0,
       "expected_shortfall_mw": 0.0,
       "expected_shortfall_mwh": 0.0,
-      "expected_trip_curtailment_mwh": 23695.59,
-      "gross_revenue_cad_m": 82.9011,
-      "net_value_cad_m": 59.5372,
-      "per_bank_dispatch_mw": 20.0,
+      "expected_trip_curtailment_mwh": 15049.21,
+      "gross_revenue_cad_m": 69.0842,
+      "net_value_cad_m": 54.2457,
+      "per_bank_dispatch_mw": 16.6667,
       "shortfall_penalty_cad_m": 0.0,
-      "total_penalty_cad_m": 23.3638,
-      "trip_penalty_cad_m": 23.3638
+      "total_penalty_cad_m": 14.8385,
+      "trip_penalty_cad_m": 14.8385
     },
-    "T080": {
-      "commitment_mw": 80.0,
+    "T075": {
+      "commitment_mw": 75.0,
       "expected_shortfall_mw": 0.0,
       "expected_shortfall_mwh": 0.0,
-      "expected_trip_curtailment_mwh": 40893.1,
-      "gross_revenue_cad_m": 110.5347,
-      "net_value_cad_m": 70.2141,
-      "per_bank_dispatch_mw": 26.6667,
+      "expected_trip_curtailment_mwh": 32310.65,
+      "gross_revenue_cad_m": 103.6263,
+      "net_value_cad_m": 71.768,
+      "per_bank_dispatch_mw": 25.0,
       "shortfall_penalty_cad_m": 0.0,
-      "total_penalty_cad_m": 40.3206,
-      "trip_penalty_cad_m": 40.3206
+      "total_penalty_cad_m": 31.8583,
+      "trip_penalty_cad_m": 31.8583
     },
     "T100": {
       "commitment_mw": 100.0,
       "expected_shortfall_mw": 0.0,
       "expected_shortfall_mwh": 0.0,
-      "expected_trip_curtailment_mwh": 62954.53,
+      "expected_trip_curtailment_mwh": 56563.87,
       "gross_revenue_cad_m": 138.1684,
-      "net_value_cad_m": 76.0953,
+      "net_value_cad_m": 82.3965,
       "per_bank_dispatch_mw": 33.3333,
       "shortfall_penalty_cad_m": 0.0,
-      "total_penalty_cad_m": 62.0732,
-      "trip_penalty_cad_m": 62.0732
+      "total_penalty_cad_m": 55.772,
+      "trip_penalty_cad_m": 55.772
     },
-    "T120": {
-      "commitment_mw": 120.0,
-      "expected_shortfall_mw": 1.3016,
-      "expected_shortfall_mwh": 1496.87,
-      "expected_trip_curtailment_mwh": 89879.86,
-      "gross_revenue_cad_m": 165.8021,
-      "net_value_cad_m": 67.0019,
-      "per_bank_dispatch_mw": 40.0,
-      "shortfall_penalty_cad_m": 10.1787,
-      "total_penalty_cad_m": 98.8002,
-      "trip_penalty_cad_m": 88.6215
+    "T125": {
+      "commitment_mw": 125.0,
+      "expected_shortfall_mw": 2.53,
+      "expected_shortfall_mwh": 2909.53,
+      "expected_trip_curtailment_mwh": 87808.88,
+      "gross_revenue_cad_m": 172.7105,
+      "net_value_cad_m": 66.3462,
+      "per_bank_dispatch_mw": 41.6667,
+      "shortfall_penalty_cad_m": 19.7848,
+      "total_penalty_cad_m": 106.3644,
+      "trip_penalty_cad_m": 86.5796
     },
-    "T140": {
-      "commitment_mw": 140.0,
-      "expected_shortfall_mw": 18.8111,
-      "expected_shortfall_mwh": 21632.75,
-      "expected_trip_curtailment_mwh": 121669.1,
-      "gross_revenue_cad_m": 193.4358,
-      "net_value_cad_m": -73.6326,
-      "per_bank_dispatch_mw": 46.6667,
-      "shortfall_penalty_cad_m": 147.1027,
-      "total_penalty_cad_m": 267.0684,
-      "trip_penalty_cad_m": 119.9657
+    "T150": {
+      "commitment_mw": 150.0,
+      "expected_shortfall_mw": 26.2542,
+      "expected_shortfall_mwh": 30192.34,
+      "expected_trip_curtailment_mwh": 126045.67,
+      "gross_revenue_cad_m": 207.2527,
+      "net_value_cad_m": -122.3363,
+      "per_bank_dispatch_mw": 50.0,
+      "shortfall_penalty_cad_m": 205.3079,
+      "total_penalty_cad_m": 329.5889,
+      "trip_penalty_cad_m": 124.281
     }
   }
 }

@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Independent bundle-only verifier for ag_task13 v3.
+"""Independent bundle-only verifier for ag_task13 v4.
 
 Reads ONLY target.zip, golden.zip, and submission.md (no core.py imports!),
 runs the shipped staging ETL from target.zip, independently recomputes all
-graded Step 1-3 figures and six-tier Newsvendor valuations, and cross-checks
-every deliverable in golden.zip and submission.md.
+graded Step 1-3 figures, six-tier Newsvendor valuations, and Review 2's
+combined row-level S1 + direct log-link MWh S3 robustness check, and
+cross-checks every deliverable in golden.zip and submission.md.
 """
 import csv
 import json
@@ -18,6 +19,7 @@ import zipfile
 import numpy as np
 import openpyxl
 from pypdf import PdfReader
+from scipy.optimize import minimize
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.dirname(HERE)
@@ -40,7 +42,7 @@ def verify():
 
         # 1) Verify PDF readable, clean of ampersands, and states commercial parameters without leaks
         pdf_text = "\n".join(p.extract_text() or "" for p in PdfReader(os.path.join(t_dir, "schedule_bv_ffr_2028.pdf")).pages)
-        for must_have in ("6,800", "1,150", "4.6", "0.145", "8,760", "DRY_RUN_ABORT"):
+        for must_have in ("6,800", "1,150", "4.6", "0.145", "8,760", "DRY_RUN_ABORT", "T025", "T125", "T150"):
             assert must_have in pdf_text, f"Missing {must_have} in schedule PDF"
         for must_not in (
             "anchoring", "prior shift", "errors-in-variables", "endogeneity", "instrumental",
@@ -60,6 +62,7 @@ def verify():
         comm = list(csv.DictReader(open(os.path.join(s_dir, "staged_commissioning_tests.csv"), encoding="utf-8")))
         assert len(comm) == 6720
         mod_p = {}
+        row_dv_c, row_db_c = [], []
         bank_dv = {"Bank_A": {}, "Bank_B": {}}
         bank_c_pmu = {}
         for r in comm:
@@ -68,17 +71,26 @@ def verify():
             if r["bank_id"] == "Bank_C":
                 pmu = float(r["pmu_audit_mw"])
                 mod_p.setdefault(r["module_id"], []).append((ver - nom, pmu - nom))
+                row_dv_c.append(ver - nom)
+                row_db_c.append(pmu - nom)
                 bank_c_pmu.setdefault(r["module_id"], []).append(pmu)
             else:
                 bank_dv[r["bank_id"]].setdefault(r["module_id"], []).append(ver - nom)
         mdv = np.array([np.mean([x[0] for x in v]) for v in mod_p.values()])
         mdb = np.array([np.mean([x[1] for x in v]) for v in mod_p.values()])
         k_hat = float(np.dot(mdb, mdv) / np.dot(mdb, mdb))
+        rdv, rdb = np.array(row_dv_c), np.array(row_db_c)
+        k_row = float(np.dot(rdb, rdv) / np.dot(rdb, rdb))
         nom_mod = float(comm[0]["nominal_mw"])
         ba = float(sum(nom_mod + float(np.mean(v)) / k_hat for v in bank_dv["Bank_A"].values()))
         bb = float(sum(nom_mod + float(np.mean(v)) / k_hat for v in bank_dv["Bank_B"].values()))
         bc = float(sum(float(np.mean(v)) for v in bank_c_pmu.values()))
         ceff = ba + bb + bc
+        ceff_row = (
+            float(sum(nom_mod + float(np.mean(v)) / k_row for v in bank_dv["Bank_A"].values()))
+            + float(sum(nom_mod + float(np.mean(v)) / k_row for v in bank_dv["Bank_B"].values()))
+            + bc
+        )
 
         tranches = ("Low_Wind", "Moderate_Wind", "High_Wind")
         tr_map = {t: i for i, t in enumerate(tranches)}
@@ -133,10 +145,14 @@ def verify():
             loads[int(r["hour_index"]), bank_map[r["bank_id"]]] = float(r["bank_load_mw"])
 
         trips_mat = np.zeros((26280, 3), dtype=int)
+        trips_mwh = np.zeros((26280, 3), dtype=float)
         sevs = []
         for r in csv.DictReader(open(os.path.join(s_dir, "staged_dcs_trips.csv"), encoding="utf-8")):
-            trips_mat[int(r["hour_index"]), bank_map[r["bank_id"]]] += 1
-            sevs.append(float(r["curtailment_mwh"]))
+            hi, bi = int(r["hour_index"]), bank_map[r["bank_id"]]
+            cmwh = float(r["curtailment_mwh"])
+            trips_mat[hi, bi] += 1
+            trips_mwh[hi, bi] += cmwh
+            sevs.append(cmwh)
         d_mwh = float(np.mean(sevs))
         l_other = np.sum(loads, axis=1, keepdims=True) - loads
         li_flat, lo_flat = loads.reshape(-1), l_other.reshape(-1)
@@ -144,29 +160,47 @@ def verify():
         bj = np.linalg.lstsq(np.column_stack([np.ones_like(li_flat), li_flat, li_flat * lo_flat]), y_rate_1k, rcond=None)[0]
         lam0, b_own, b_cross = float(bj[0]), float(bj[1]), float(bj[2])
 
+        # Independent Review 2 direct log-link MWh fit on (log L_i, log L_-i)
+        X_pl = np.column_stack([np.ones_like(li_flat), np.log(li_flat), np.log(lo_flat)])
+        y_mwh = trips_mwh.reshape(-1)
+        b0 = np.array([math.log(max(float(np.mean(y_mwh)), 1e-6)), 0.0, 0.0])
+
+        def _pl_obj(b):
+            eta = np.clip(X_pl @ b, -20.0, 12.0)
+            mu = np.exp(eta)
+            return float(np.sum(mu - y_mwh * eta)), X_pl.T @ (mu - y_mwh)
+
+        b_plm = minimize(_pl_obj, b0, jac=True, method="BFGS").x
+
         wb_env = openpyxl.load_workbook(os.path.join(t_dir, "plant_dispatch_envelope_2028.xlsx"), data_only=False)
         tiers_mw = {}
         for row in wb_env["Bid_Tier_Schedule_2028"].iter_rows(min_row=2, values_only=True):
             if row[0]:
                 tiers_mw[row[0]] = float(row[1])
+        assert set(tiers_mw.keys()) == {"T025", "T050", "T075", "T100", "T125", "T150"}
 
-        vals = {}
-        etrip = {}
+        vals, vals_r2 = {}, {}
+        etrip, etrip_plm = {}, {}
         for t, k in tiers_mw.items():
-            z = (k - ceff) / 4.6
-            short_mw = 4.6 * (math.exp(-0.5 * z * z) / math.sqrt(2 * math.pi) + z * 0.5 * (1 + math.erf(z / math.sqrt(2))))
             li, lo = k / 3.0, 2.0 * k / 3.0
             etrip[t] = 3.0 * 8.760 * max(0.0, lam0 + b_own * li + b_cross * li * lo) * d_mwh
-            vals[t] = k * r_net / 1000.0 - (6800.0 / 1e6) * (1150.0 * short_mw + 0.145 * etrip[t])
+            etrip_plm[t] = 3.0 * 8760.0 * float(np.exp(b_plm[0] + b_plm[1] * math.log(li) + b_plm[2] * math.log(lo)))
+            for c_use, e_use, dst in ((ceff, etrip[t], vals), (ceff_row, etrip_plm[t], vals_r2)):
+                z = (k - c_use) / 4.6
+                short_mw = 4.6 * (math.exp(-0.5 * z * z) / math.sqrt(2 * math.pi) + z * 0.5 * (1 + math.erf(z / math.sqrt(2))))
+                dst[t] = k * r_net / 1000.0 - (6800.0 / 1e6) * (1150.0 * short_mw + 0.145 * e_use)
+
         best = max(vals, key=lambda t: vals[t])
+        best_r2 = max(vals_r2, key=lambda t: vals_r2[t])
         assert best == "T100", f"Independent verify expected T100, got {best}"
+        assert best_r2 == "T100" and (vals_r2["T100"] - vals_r2["T125"]) >= 10.0, f"Review 2 combined route failed: {best_r2} ({vals_r2['T100']-vals_r2['T125']:.2f}M)"
 
         # 4) Cross-check golden JSON and golden pipeline output
         g_bid = json.load(open(os.path.join(g_dir, "bow_valley_2028_ffr_bid.json"), encoding="utf-8"))
         assert g_bid["recommended_tier"] == best
         assert abs(g_bid["fast_ramp_headroom_mw"]["Facility_Ceff_mw"] - ceff) < 0.02
         assert abs(g_bid["clearing_margin_2028"]["R_net_cad_k_mw_yr"] - r_net) < 0.15
-        assert abs(g_bid["curtailment_risk_envelope"]["simultaneous_exposure_120mw_mwh_yr"] - etrip["T120"]) < 5.0
+        assert abs(g_bid["curtailment_risk_envelope"]["simultaneous_exposure_125mw_mwh_yr"] - etrip["T125"]) < 5.0
         assert abs(g_bid["expected_net_annual_value_cad_m"] - vals["T100"]) < 0.02
 
         out_gp = os.path.join(td, "gp_out.json")
@@ -181,13 +215,14 @@ def verify():
 
         # 5) Cross-check submission.md contains exact recomputed headline numbers
         sub_txt = open(sub_md, encoding="utf-8").read()
-        for tok in ("T100", f"{ceff:.2f}", f"{abs(beta_iv):.4f}", f"{r_net:,.1f}", f"{etrip['T080']:,.0f}", f"{etrip['T100']:,.0f}", f"{etrip['T120']:,.0f}", f"{vals['T100']:.2f}"):
+        for tok in ("T100", f"{ceff:.2f}", f"{abs(beta_iv):.4f}", f"{r_net:,.1f}", f"{etrip['T075']:,.0f}", f"{etrip['T100']:,.0f}", f"{etrip['T125']:,.0f}", f"{vals['T100']:.2f}"):
             assert tok in sub_txt, f"Expected {tok} in submission.md"
 
     print(
         f"INDEPENDENT VERIFY PASS: T100 (CAD {vals['T100']:.2f}M), "
-        f"C_eff={ceff:.2f} MW, R_net={r_net:,.1f} CAD k/MW-yr, "
-        f"E080={etrip['T080']:,.0f}, E100={etrip['T100']:,.0f}, E120={etrip['T120']:,.0f} MWh/yr"
+        f"C_eff={ceff:.2f} MW (row={ceff_row:.2f}), R_net={r_net:,.1f} CAD k/MW-yr, "
+        f"E075={etrip['T075']:,.0f}, E100={etrip['T100']:,.0f}, E125={etrip['T125']:,.0f} MWh/yr | "
+        f"Review2 row+PL_MWh={best_r2} (+CAD {vals_r2['T100']-vals_r2['T125']:.2f}M)"
     )
 
 

@@ -25,7 +25,7 @@
       "golden": {
         "commissioning": 6720,
         "aeso_clearing": 26280,
-        "dcs_trips": 1329,
+        "dcs_trips": 1857,
         "bank_dispatch": 78840
       },
       "bands": {
@@ -38,8 +38,8 @@
           26280
         ],
         "dcs_trips": [
-          1329,
-          1329
+          1857,
+          1857
         ],
         "bank_dispatch": [
           78840,
@@ -50,19 +50,19 @@
         "quick": {
           "commissioning": 7859,
           "aeso_clearing": 28597,
-          "dcs_trips": 1602,
-          "bank_dispatch": 82649
+          "dcs_trips": 2246,
+          "bank_dispatch": 82647
         },
         "careful": {
           "commissioning": 6720,
           "aeso_clearing": 26280,
-          "dcs_trips": 1329,
+          "dcs_trips": 1857,
           "bank_dispatch": 78840
         },
         "thorough": {
           "commissioning": 6720,
           "aeso_clearing": 26280,
-          "dcs_trips": 1329,
+          "dcs_trips": 1857,
           "bank_dispatch": 78840
         }
       }
@@ -81,39 +81,39 @@
         "L143"
       ],
       "golden": {
-        "Bank_A": 47.58,
-        "Bank_B": 48.42,
-        "Facility_Ceff": 121.19
+        "Bank_A": 48.89,
+        "Bank_B": 49.68,
+        "Facility_Ceff": 123.75
       },
       "bands": {
         "Bank_A": [
-          45.92,
-          49.25
+          47.18,
+          50.6
         ],
         "Bank_B": [
-          46.73,
-          50.12
+          47.94,
+          51.42
         ],
         "Facility_Ceff": [
-          116.95,
-          125.43
+          119.41,
+          128.08
         ]
       },
       "passes": {
         "quick": {
-          "Bank_A": 33.04,
-          "Bank_B": 33.33,
-          "Facility_Ceff": 91.54
+          "Bank_A": 32.31,
+          "Bank_B": 32.55,
+          "Facility_Ceff": 90.03
         },
         "careful": {
-          "Bank_A": 33.36,
-          "Bank_B": 33.66,
-          "Facility_Ceff": 92.2
+          "Bank_A": 32.19,
+          "Bank_B": 32.42,
+          "Facility_Ceff": 89.79
         },
         "thorough": {
-          "Bank_A": 47.58,
-          "Bank_B": 48.42,
-          "Facility_Ceff": 121.19
+          "Bank_A": 48.89,
+          "Bank_B": 49.68,
+          "Facility_Ceff": 123.75
         }
       }
     },
@@ -169,7 +169,7 @@
     },
     {
       "id": "R4",
-      "name": "Simultaneous 3-bank forced curtailment exposure at T080, T100, and T120 (MWh/yr)",
+      "name": "Simultaneous 3-bank forced curtailment exposure at T075, T100, and T125 (MWh/yr)",
       "graded_as": "Ask 3",
       "step": "3",
       "figure": "R4_curtailment_risk",
@@ -181,39 +181,39 @@
         "L118"
       ],
       "golden": {
-        "E_trip_080_MWh_yr": 40893.0,
-        "E_trip_100_MWh_yr": 62955.0,
-        "E_trip_120_MWh_yr": 89880.0
+        "E_trip_075_MWh_yr": 32311.0,
+        "E_trip_100_MWh_yr": 56564.0,
+        "E_trip_125_MWh_yr": 87809.0
       },
       "bands": {
-        "E_trip_080_MWh_yr": [
-          39400.0,
-          42400.0
+        "E_trip_075_MWh_yr": [
+          30857.0,
+          33765.0
         ],
         "E_trip_100_MWh_yr": [
-          58500.0,
-          65500.0
+          54018.0,
+          59109.0
         ],
-        "E_trip_120_MWh_yr": [
-          79500.0,
-          93500.0
+        "E_trip_125_MWh_yr": [
+          83857.0,
+          91760.0
         ]
       },
       "passes": {
         "quick": {
-          "E_trip_080_MWh_yr": 20284.0,
-          "E_trip_100_MWh_yr": 20284.0,
-          "E_trip_120_MWh_yr": 20284.0
+          "E_trip_075_MWh_yr": 28490.0,
+          "E_trip_100_MWh_yr": 28490.0,
+          "E_trip_125_MWh_yr": 28490.0
         },
         "careful": {
-          "E_trip_080_MWh_yr": 27650.0,
-          "E_trip_100_MWh_yr": 30621.0,
-          "E_trip_120_MWh_yr": 34636.0
+          "E_trip_075_MWh_yr": 28257.0,
+          "E_trip_100_MWh_yr": 43034.0,
+          "E_trip_125_MWh_yr": 53320.0
         },
         "thorough": {
-          "E_trip_080_MWh_yr": 40893.0,
-          "E_trip_100_MWh_yr": 62955.0,
-          "E_trip_120_MWh_yr": 89880.0
+          "E_trip_075_MWh_yr": 32311.0,
+          "E_trip_100_MWh_yr": 56564.0,
+          "E_trip_125_MWh_yr": 87809.0
         }
       }
     },
@@ -236,10 +236,10 @@
       ],
       "passes": {
         "quick": [
-          "T080"
+          "T075"
         ],
         "careful": [
-          "T080"
+          "T075"
         ],
         "thorough": [
           "T100"
@@ -264,31 +264,31 @@
     {
       "name": "Hurried face-value / pooled historical",
       "answer": [
-        "T080"
+        "T075"
       ]
     },
     {
       "name": "Rigorous pilot inverse OLS + standard OLS supply + per-bank own-load spline",
       "answer": [
-        "T080"
+        "T075"
       ]
     },
     {
       "name": "Drop Step 1 anchoring only",
       "answer": [
-        "T080"
+        "T075"
       ]
     },
     {
       "name": "Drop Step 2 supply IV only",
       "answer": [
-        "T120"
+        "T125"
       ]
     },
     {
       "name": "Drop Step 3 cross-bank coupling only",
       "answer": [
-        "T120"
+        "T125"
       ]
     }
   ],
@@ -336,43 +336,67 @@
         "answer": [
           "T100"
         ]
+      },
+      {
+        "name": "Direct log-link MWh power-law GLM (S3)",
+        "answer": [
+          "T100"
+        ]
+      },
+      {
+        "name": "Combined row-level S1 + direct log-link MWh S3",
+        "answer": [
+          "T100"
+        ]
+      },
+      {
+        "name": "Log-product plus THD Poisson GLM (S3)",
+        "answer": [
+          "T100"
+        ]
       }
     ],
     "shortcuts": [
       {
         "name": "Face-value + pooled historical + pooled DCS",
         "answer": [
-          "T080"
+          "T075"
         ]
       },
       {
         "name": "Pilot inverse OLS + OLS supply + own-load spline",
         "answer": [
-          "T080"
+          "T075"
         ]
       },
       {
         "name": "Drop S1 anchoring",
         "answer": [
-          "T080"
+          "T075"
         ]
       },
       {
         "name": "Drop S2 supply IV",
         "answer": [
-          "T120"
+          "T125"
         ]
       },
       {
-        "name": "Drop S3 cross-bank coupling",
+        "name": "Drop S3 cross-bank coupling (own-load spline)",
         "answer": [
-          "T120"
+          "T125"
         ]
       },
       {
-        "name": "Plant-aggregate quadratic trip rival",
+        "name": "Drop S3 cross-bank coupling (linear own-load)",
         "answer": [
-          "T120"
+          "T125"
+        ]
+      },
+      {
+        "name": "Drop S3 cross-bank coupling (pooled DCS rate)",
+        "answer": [
+          "T125"
         ]
       }
     ],
@@ -402,13 +426,13 @@
         ]
       },
       {
-        "input": "Step 3 E_trip +3.5% upper band",
+        "input": "Step 3 E_trip +4.5% upper band",
         "answer": [
           "T100"
         ]
       },
       {
-        "input": "Step 3 E_trip -3.5% lower band",
+        "input": "Step 3 E_trip -4.5% lower band",
         "answer": [
           "T100"
         ]
@@ -421,7 +445,7 @@
     ],
     "reflex_route": {
       "answer": [
-        "T080"
+        "T075"
       ]
     },
     "judgments": [
@@ -435,7 +459,7 @@
         ],
         "dropped": {
           "answer": [
-            "T080"
+            "T075"
           ],
           "results_moved": [
             "R2",
@@ -444,7 +468,7 @@
         },
         "alone": {
           "answer": [
-            "T120"
+            "T125"
           ],
           "results_rescued": [
             "R2"
@@ -461,7 +485,7 @@
         ],
         "dropped": {
           "answer": [
-            "T120"
+            "T125"
           ],
           "results_moved": [
             "R3",
@@ -470,7 +494,7 @@
         },
         "alone": {
           "answer": [
-            "T080"
+            "T075"
           ],
           "results_rescued": [
             "R3"
@@ -487,7 +511,7 @@
         ],
         "dropped": {
           "answer": [
-            "T120"
+            "T125"
           ],
           "results_moved": [
             "R4",
@@ -496,7 +520,7 @@
         },
         "alone": {
           "answer": [
-            "T080"
+            "T075"
           ],
           "results_rescued": [
             "R4"

@@ -27,7 +27,7 @@ import numpy as np
 import openpyxl
 
 
-TIERS = ("T040", "T060", "T080", "T100", "T120", "T140")
+TIERS = ("T025", "T050", "T075", "T100", "T125", "T150")
 TRANCHES = ("Low_Wind", "Moderate_Wind", "High_Wind")
 BANKS = ("Bank_A", "Bank_B", "Bank_C")
 
@@ -311,9 +311,9 @@ def run_pipeline(target_dir: str, output_json: str | None = None) -> Dict:
             "own_load_slope_per_1000_bank_hr_mw": round(s3["b_own"], 4),
             "cross_bank_coupling_per_1e6_mw2_bank_hr": round(s3["b_cross_1e6"], 2),
             "mean_severity_mwh_per_trip": round(s3["d_mwh"], 2),
-            "simultaneous_exposure_080mw_mwh_yr": int(round(s3["e_trip"]["T080"])),
+            "simultaneous_exposure_075mw_mwh_yr": int(round(s3["e_trip"]["T075"])),
             "simultaneous_exposure_100mw_mwh_yr": int(round(s3["e_trip"]["T100"])),
-            "simultaneous_exposure_120mw_mwh_yr": int(round(s3["e_trip"]["T120"])),
+            "simultaneous_exposure_125mw_mwh_yr": int(round(s3["e_trip"]["T125"])),
         },
         "tier_valuation_curve": tier_curve,
     }
@@ -336,7 +336,7 @@ def main() -> int:
     print(f"Expected Net Annual Contract Value: CAD {out['expected_net_annual_value_cad_m']:.2f}M")
     print(f"Facility Effective Ramp Headroom:   {out['fast_ramp_headroom_mw']['Facility_Ceff_mw']:.2f} MW")
     print(f"Projected 2028 Annual Net Margin:   {out['clearing_margin_2028']['R_net_cad_k_mw_yr']:.1f} CAD k/MW-yr")
-    print(f"T120 Simultaneous Curtailment Risk: {out['curtailment_risk_envelope']['simultaneous_exposure_120mw_mwh_yr']:,d} MWh/yr")
+    print(f"T125 Simultaneous Curtailment Risk: {out['curtailment_risk_envelope']['simultaneous_exposure_125mw_mwh_yr']:,d} MWh/yr")
     return 0
 
 

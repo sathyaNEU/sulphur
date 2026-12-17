@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate ag_task13 v3 input pack under target/, target.zip, and metadata.json.
+"""Generate ag_task13 v4 input pack under target/, target.zip, and metadata.json.
 
 Produces all 12 files in target/ strictly from core.simulate_world(SEED):
   - Clean commercial Schedule BV-FFR-2028 PDF (no ampersands, no cueing, no w_highP lookup)
@@ -483,7 +483,7 @@ def _write_schedule_pdf():
 
     param_rows = [
         [Paragraph("<b>Parameter</b>", s_th), Paragraph("<b>Symbol</b>", s_th), Paragraph("<b>Filed Value</b>", s_th), Paragraph("<b>Contractual Basis</b>", s_th)],
-        [Paragraph("Discrete Annual Bid Tiers", s_td), Paragraph("K", s_td), Paragraph("40, 60, 80, 100, 120, 140 MW", s_td), Paragraph("T040 through T140; single binding election for 2028", s_td)],
+        [Paragraph("Discrete Annual Bid Tiers", s_td), Paragraph("K", s_td), Paragraph("25, 50, 75, 100, 125, 150 MW", s_td), Paragraph("T025 through T150; single binding election for 2028", s_td)],
         [Paragraph("Annual Settlement Basis", s_td), Paragraph("H_yr", s_td), Paragraph("8,760 hr/yr (1.00 share)", s_td), Paragraph("Full-year firm availability margin per committed MW", s_td)],
         [Paragraph("Shortfall and Trip Penalty Rate", s_td), Paragraph("P_pen", s_td), Paragraph("CAD 6,800 / MWh", s_td), Paragraph("AESO Firm FFR non-delivery and trip curtailment charge", s_td)],
         [Paragraph("Annual Frequency-Arrest Calls", s_td), Paragraph("N_calls", s_td), Paragraph("1,150 hr/yr", s_td), Paragraph("Filed 2028 expected aggregate FFR dispatch call duration", s_td)],
@@ -509,7 +509,7 @@ def _write_schedule_pdf():
         Paragraph(
             "<b>1.1 Annual Election.</b> Bow Valley Hydrogen and Storage Corp. must lock in exactly one binding "
             "2028 AESO Firm Fast Frequency Response (FFR) commitment block from the six discrete contract tiers "
-            "(T040: 40 MW, T060: 60 MW, T080: 80 MW, T100: 100 MW, T120: 120 MW, T140: 140 MW) prior to the "
+            "(T025: 25 MW, T050: 50 MW, T075: 75 MW, T100: 100 MW, T125: 125 MW, T150: 150 MW) prior to the "
             "annual bilateral tender deadline. Split-tier or mid-year step-down elections are not permitted. "
             "Per AESO annual bilateral block convention, contract valuation is standardized on 8,760 hours "
             "(excluding leap day February 29).",
@@ -555,7 +555,7 @@ def _write_schedule_pdf():
         Paragraph("<b>3. Net Annual Contract Valuation and Selection Rule</b>", s_h2),
         Paragraph(
             "<b>3.1 Expected Net Annual Contract Value V(K).</b> For each candidate commitment tier K in "
-            "{40, 60, 80, 100, 120, 140} MW, expected net annual contract value in CAD millions equals gross "
+            "{25, 50, 75, 100, 125, 150} MW, expected net annual contract value in CAD millions equals gross "
             "annual bilateral availability revenue minus expected shortfall and coincident forced-curtailment penalties:",
             s_body,
         ),
@@ -577,7 +577,7 @@ def _write_schedule_pdf():
         Spacer(1, 8),
         Paragraph("<b>3.2 Commercial Decision Rule.</b>", s_h2),
         Paragraph(
-            "Bow Valley Commercial Dispatch shall elect the single discrete bid tier K* from T040 through T140 "
+            "Bow Valley Commercial Dispatch shall elect the single discrete bid tier K* from T025 through T150 "
             "that maximizes expected net annual contract value V(K) in CAD millions.",
             s_body,
         ),
@@ -684,7 +684,7 @@ def _write_distractors(world, rng):
 def _write_metadata_json():
     meta = {
         "task": "ag_task13",
-        "version": "v3",
+        "version": "v4",
         "organisation": ORG,
         "geography": "Alberta, Canada (Strathmore corridor, AESO market)",
         "currency": "CAD",

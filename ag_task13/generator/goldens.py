@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate ag_task13 v3 golden deliverables under golden/, golden.zip, and submission.md.
+"""Generate ag_task13 v4 golden deliverables under golden/, golden.zip, and submission.md.
 
 Golden deliverables (matching prompt.txt deliverables json+py+xlsx):
   1. golden/bow_valley_2028_ffr_bid.json      (commercial bid specification JSON)
@@ -46,10 +46,10 @@ def _write_bid_json(fig: dict) -> str:
         "currency": "CAD",
         "recommended_tier": fig["recommended_tier"],
         "recommended_commitment_mw": fig["recommended_mw"],
-        "rejected_tiers": ["T040", "T060", "T080", "T120", "T140"],
+        "rejected_tiers": ["T025", "T050", "T075", "T125", "T150"],
         "expected_net_annual_value_cad_m": val["tiers_net_2dp"]["T100"],
-        "margin_over_runner_up_t080_cad_m": val["margin_over_T080_cad_m"],
-        "margin_over_t120_cad_m": val["margin_over_T120_cad_m"],
+        "margin_over_runner_up_t075_cad_m": val["margin_over_T075_cad_m"],
+        "margin_over_t125_cad_m": val["margin_over_T125_cad_m"],
         "fast_ramp_headroom_mw": {
             "Bank_A_mw": s1["Bank_A_mw"],
             "Bank_B_mw": s1["Bank_B_mw"],
@@ -84,13 +84,13 @@ def _write_bid_json(fig: dict) -> str:
             "own_load_slope_per_1000_bank_hr_mw": s3["b_own_per_1k"],
             "cross_bank_coupling_per_1e6_mw2_bank_hr": s3["b_cross_per_1e6"],
             "mean_severity_mwh_per_trip": s3["d_mwh"],
-            "simultaneous_exposure_080mw_mwh_yr": int(round(s3["E_trip_080_mwh_yr"])),
+            "simultaneous_exposure_075mw_mwh_yr": int(round(s3["E_trip_075_mwh_yr"])),
             "simultaneous_exposure_100mw_mwh_yr": int(round(s3["E_trip_100_mwh_yr"])),
-            "simultaneous_exposure_120mw_mwh_yr": int(round(s3["E_trip_120_mwh_yr"])),
+            "simultaneous_exposure_125mw_mwh_yr": int(round(s3["E_trip_125_mwh_yr"])),
             "bands": {
-                "E_trip_080_mwh_yr": [int(round(x)) for x in s3["bands"]["E_trip_080_mwh_yr"]],
+                "E_trip_075_mwh_yr": [int(round(x)) for x in s3["bands"]["E_trip_075_mwh_yr"]],
                 "E_trip_100_mwh_yr": [int(round(x)) for x in s3["bands"]["E_trip_100_mwh_yr"]],
-                "E_trip_120_mwh_yr": [int(round(x)) for x in s3["bands"]["E_trip_120_mwh_yr"]],
+                "E_trip_125_mwh_yr": [int(round(x)) for x in s3["bands"]["E_trip_125_mwh_yr"]],
             },
         },
         "tier_valuation_curve": val["tiers"],
@@ -141,7 +141,7 @@ def _write_sizing_xlsx(fig: dict) -> str:
     ws1["A1"].font = Font(name="Calibri", size=13, bold=True, color="143642")
     ws1["A2"] = (
         "Recommendation: Commit Bow Valley Hydrogen and Storage Corp. to the T100 annual AESO Firm Fast Frequency "
-        "Response bid block (100 MW), rejecting tiers T040, T060, T080, T120, and T140."
+        "Response bid block (100 MW), rejecting tiers T025, T050, T075, T125, and T150."
     )
     ws1["A2"].font = Font(name="Calibri", size=10.5, bold=True, color="0F5132")
     ws1["A2"].fill = PatternFill("solid", fgColor="E6F4EA")
@@ -165,9 +165,9 @@ def _write_sizing_xlsx(fig: dict) -> str:
         ("2028 Clearing Margin", "Moderate-Wind 2028 Clearing Price", "=Market_Clearing_Model!D6", "CAD/MWh", f"{s2['bands']['Moderate_Wind_cad_mwh'][0]:.1f} to {s2['bands']['Moderate_Wind_cad_mwh'][1]:.1f}", "Market_Clearing_Model"),
         ("2028 Clearing Margin", "High-Wind 2028 Clearing Price", "=Market_Clearing_Model!D7", "CAD/MWh", f"{s2['bands']['High_Wind_cad_mwh'][0]:.1f} to {s2['bands']['High_Wind_cad_mwh'][1]:.1f}", "Market_Clearing_Model"),
         ("2028 Clearing Margin", "Annual Net Margin (R_net)", "=Market_Clearing_Model!D9", "CAD k/MW-yr", f"{s2['bands']['R_net_cad_k_mw_yr'][0]:,.1f} to {s2['bands']['R_net_cad_k_mw_yr'][1]:,.1f}", "Market_Clearing_Model"),
-        ("Curtailment Risk", "T080 Simultaneous Curtailment Exposure", "=Bank_Curtailment_Model!F14", "MWh/yr", f"{s3['bands']['E_trip_080_mwh_yr'][0]:,.0f} to {s3['bands']['E_trip_080_mwh_yr'][1]:,.0f}", "Bank_Curtailment_Model"),
+        ("Curtailment Risk", "T075 Simultaneous Curtailment Exposure", "=Bank_Curtailment_Model!F14", "MWh/yr", f"{s3['bands']['E_trip_075_mwh_yr'][0]:,.0f} to {s3['bands']['E_trip_075_mwh_yr'][1]:,.0f}", "Bank_Curtailment_Model"),
         ("Curtailment Risk", "T100 Simultaneous Curtailment Exposure", "=Bank_Curtailment_Model!F15", "MWh/yr", f"{s3['bands']['E_trip_100_mwh_yr'][0]:,.0f} to {s3['bands']['E_trip_100_mwh_yr'][1]:,.0f}", "Bank_Curtailment_Model"),
-        ("Curtailment Risk", "T120 Simultaneous Curtailment Exposure", "=Bank_Curtailment_Model!F16", "MWh/yr", f"{s3['bands']['E_trip_120_mwh_yr'][0]:,.0f} to {s3['bands']['E_trip_120_mwh_yr'][1]:,.0f}", "Bank_Curtailment_Model"),
+        ("Curtailment Risk", "T125 Simultaneous Curtailment Exposure", "=Bank_Curtailment_Model!F16", "MWh/yr", f"{s3['bands']['E_trip_125_mwh_yr'][0]:,.0f} to {s3['bands']['E_trip_125_mwh_yr'][1]:,.0f}", "Bank_Curtailment_Model"),
     ]
     fmt_map = {
         6: "#,##0.00", 7: "#,##0.00", 8: "#,##0.00", 9: "#,##0.00",
@@ -208,14 +208,14 @@ def _write_sizing_xlsx(fig: dict) -> str:
 
     ws1["A27"] = "Comparison Against Standard Analytical Approaches"
     ws1["A27"].font = Font(name="Calibri", size=11, bold=True, color="143642")
-    c_hdrs = ["Analytical Basis", "C_eff (MW)", "R_net (CAD k/MW-yr)", "T120 Curtailment (MWh/yr)", "Selected Tier", "Selected Tier Net Value (CAD M)"]
+    c_hdrs = ["Analytical Basis", "C_eff (MW)", "R_net (CAD k/MW-yr)", "T125 Curtailment (MWh/yr)", "Selected Tier", "Selected Tier Net Value (CAD M)"]
     for c_i, h in enumerate(c_hdrs, start=1):
         ws1.cell(row=28, column=c_i, value=h)
     _hdr_style(ws1, 28, 6)
     comp_rows = [
         ("Recommended Structural Conformation", "=Ramp_Commissioning!E7", "=Market_Clearing_Model!D9", "=Bank_Curtailment_Model!F16", "T100", "=Contract_Valuation_Curve!L12"),
-        ("Face-Value HMI + Historical Tranche Means + Pooled DCS", s1["hurried_C_eff_mw"], s2["hurried_R_net_cad_k_mw_yr"], s3["hurried_E_trip_120_mwh_yr"], val["routes"]["hurried"]["call"], val["routes_2dp"]["hurried"]["tiers"][val["routes"]["hurried"]["call"]]),
-        ("Pilot Inverse OLS + Standard Market OLS + Own-Load Spline", s1["rigorous_C_eff_mw"], s2["rigorous_R_net_cad_k_mw_yr"], s3["rigorous_E_trip_120_mwh_yr"], val["routes"]["rigorous"]["call"], val["routes_2dp"]["rigorous"]["tiers"][val["routes"]["rigorous"]["call"]]),
+        ("Face-Value HMI + Historical Tranche Means + Pooled DCS", s1["hurried_C_eff_mw"], s2["hurried_R_net_cad_k_mw_yr"], s3["hurried_E_trip_125_mwh_yr"], val["routes"]["hurried"]["call"], val["routes_2dp"]["hurried"]["tiers"][val["routes"]["hurried"]["call"]]),
+        ("Pilot Inverse OLS + Standard Market OLS + Own-Load Spline", s1["rigorous_C_eff_mw"], s2["rigorous_R_net_cad_k_mw_yr"], s3["rigorous_E_trip_125_mwh_yr"], val["routes"]["rigorous"]["call"], val["routes_2dp"]["rigorous"]["tiers"][val["routes"]["rigorous"]["call"]]),
     ]
     for off, rdata in enumerate(comp_rows, start=29):
         for c_i, v in enumerate(rdata, start=1):
@@ -397,14 +397,16 @@ def _write_sizing_xlsx(fig: dict) -> str:
     s3_diag = [
         ("Matched 45-66 MW 3-bank active (min >= 10 MW) plant trip rate (trips/1,000 hr)", s3["rate_balanced"], "0.0"),
         ("Matched 45-66 MW 1- or 2-bank active (min < 10 MW) plant trip rate (trips/1,000 hr)", s3["rate_skewed"], "0.0"),
+        ("Observed simultaneous 3-bank hours at or above T100 load (every bank >= 33.33 MW)", s3["hrs_ge_t100"], "#,##0"),
+        ("Observed simultaneous 3-bank hours at or above T125 load (every bank >= 41.67 MW)", s3["hrs_ge_t125"], "#,##0"),
         ("Cross-bank bilinear coupling t-statistic", s3["t_cross"], "0.0"),
         ("Historical own-bank vs sibling-bank load correlation", s3["corr_own_other"], "0.000"),
     ]
     for off, (lbl, dv, fmt) in enumerate(s3_diag, start=20):
         ws4.cell(row=off, column=1, value=lbl)
         ws4.cell(row=off, column=2, value=dv).number_format = fmt
-    _box_border(ws4, 20, 23, 1, 2)
-    for col_l, w in (("A", 56), ("B", 22), ("C", 26), ("D", 56), ("E", 32), ("F", 34)):
+    _box_border(ws4, 20, 25, 1, 2)
+    for col_l, w in (("A", 66), ("B", 22), ("C", 26), ("D", 56), ("E", 32), ("F", 34)):
         ws4.column_dimensions[col_l].width = w
 
     # --- TAB 5: Contract_Valuation_Curve ---
@@ -532,7 +534,7 @@ import numpy as np
 import openpyxl
 
 
-TIERS = ("T040", "T060", "T080", "T100", "T120", "T140")
+TIERS = ("T025", "T050", "T075", "T100", "T125", "T150")
 TRANCHES = ("Low_Wind", "Moderate_Wind", "High_Wind")
 BANKS = ("Bank_A", "Bank_B", "Bank_C")
 
@@ -816,9 +818,9 @@ def run_pipeline(target_dir: str, output_json: str | None = None) -> Dict:
             "own_load_slope_per_1000_bank_hr_mw": round(s3["b_own"], 4),
             "cross_bank_coupling_per_1e6_mw2_bank_hr": round(s3["b_cross_1e6"], 2),
             "mean_severity_mwh_per_trip": round(s3["d_mwh"], 2),
-            "simultaneous_exposure_080mw_mwh_yr": int(round(s3["e_trip"]["T080"])),
+            "simultaneous_exposure_075mw_mwh_yr": int(round(s3["e_trip"]["T075"])),
             "simultaneous_exposure_100mw_mwh_yr": int(round(s3["e_trip"]["T100"])),
-            "simultaneous_exposure_120mw_mwh_yr": int(round(s3["e_trip"]["T120"])),
+            "simultaneous_exposure_125mw_mwh_yr": int(round(s3["e_trip"]["T125"])),
         },
         "tier_valuation_curve": tier_curve,
     }
@@ -841,7 +843,7 @@ def main() -> int:
     print(f"Expected Net Annual Contract Value: CAD {out['expected_net_annual_value_cad_m']:.2f}M")
     print(f"Facility Effective Ramp Headroom:   {out['fast_ramp_headroom_mw']['Facility_Ceff_mw']:.2f} MW")
     print(f"Projected 2028 Annual Net Margin:   {out['clearing_margin_2028']['R_net_cad_k_mw_yr']:.1f} CAD k/MW-yr")
-    print(f"T120 Simultaneous Curtailment Risk: {out['curtailment_risk_envelope']['simultaneous_exposure_120mw_mwh_yr']:,d} MWh/yr")
+    print(f"T125 Simultaneous Curtailment Risk: {out['curtailment_risk_envelope']['simultaneous_exposure_125mw_mwh_yr']:,d} MWh/yr")
     return 0
 
 
@@ -872,29 +874,9 @@ def _write_submission_md(fig: dict) -> str:
     r_d1_raw = val["routes_2dp"]["drop_s1_raw"]
     r_d2 = val["routes_2dp"]["drop_s2"]
     r_d3 = val["routes_2dp"]["drop_s3"]
-    r_pq = val["routes_2dp"]["plant_quad_rival"]
-    r_pl = val["routes_2dp"]["power_law_poisson"]
-
-    # Verified verbatim Response 1 quotes (asserted against runs/v3_run1.md when present)
-    r1_quotes = [
-        "per-module mean of verified_mw for A/B (280 tests each), summed per bank; PMU audit mean for C",
-        "effective continuous fast-ramp headroom C_eff = 91.554255 MW across 24 modules: Bank_A 33.038631 MW (post-repower verified SCADA), Bank_B 33.333740 MW (same), Bank_C 25.181883 MW (PMU audit, overriding SCADA verified)",
-        "Capability source split (A/B verified, C PMU) follows Schedule §2.1's wording; module-level PMU vs verified differences for C are small at bank level (25.181883 vs 25.166370 MW) and immaterial to K*",
-        "with 59.229789 M trip penalty its 125.744273 M total erases the 47.095 M marginal revenue over T080",
-        "Lock in T080 (80 MW) as the single binding 2028 AESO Firm FFR commitment tier for Bow Valley Hydrogen and Storage Corp.",
-        "OLS on 24,893 floor-filtered staged hours (1,387 exact 40 MW floor rows excluded, 5.28%), R² 0.785353, residual SD 18.764035 CAD/MWh",
-        "load slopes High -2.299229, Low 3.128978, Moderate 1.400564; supply -0.048679 CAD/MWh per MW; intertie outage +0.330602 CAD/MWh per MW",
-        "raw price ~ supply alone confounds outage scarcity with competition (supply-only coefficient ≈ -0.098 CAD/MWh; outage-adjusted −0.0487), so the model separates them",
-        "R_net = 2,354.763220 CAD k/MW-yr, equal to 8.76 × 268.808587 CAD/MWh over 8,760 hours",
-        "If Schedule intended zero outage, R_net is 2,202.747375",
-        "keeping them gives R_net 2,222.861300 when outage is also omitted",
-        "Poisson event counts per bank-hour, log link, features log(own load × coincident other-bank load) and grid THD",
-    ]
-    run1_path = os.path.join(os.path.dirname(HERE), "runs", "v3_run1.md")
-    if os.path.isfile(run1_path):
-        run1_txt = open(run1_path, encoding="utf-8").read()
-        for q in r1_quotes:
-            assert q in run1_txt, f"Response 1 quote missing from {run1_path}: {q!r}"
+    r_d3_dir = val["routes_2dp"]["drop_s3_direct"]
+    r_plm = val["routes_2dp"]["power_law_mwh"]
+    r_comb = val["routes_2dp"]["row_s1_pl_mwh_s3"]
 
     md = f"""## Tags
 
@@ -904,27 +886,7 @@ Analysis type: Data Extraction, Conformation, and ETL (Pipeline Build)
 
 ## Final Recommendation
 
-Commit Bow Valley Hydrogen and Storage Corp. to the T100 annual AESO Firm Fast Frequency Response bid block (100 MW), rejecting tiers T040, T060, T080, T120, and T140. Repowered facility continuous fast-ramp headroom stands at {s1['C_eff_mw']:.2f} MW (Bank A {s1['Bank_A_mw']:.2f} MW, Bank B {s1['Bank_B_mw']:.2f} MW, Bank C {s1['Bank_C_mw']:.2f} MW), and projected 2028 annual net AESO clearing margin after scheduled Alberta battery additions reaches {s2['R_net_cad_k_mw_yr']:,.1f} CAD k/MW-yr (Low-Wind {s2['Low_Wind_cad_mwh']:.1f}, Moderate-Wind {s2['Moderate_Wind_cad_mwh']:.1f}, High-Wind {s2['High_Wind_cad_mwh']:.1f} CAD/MWh). Under simultaneous equal-bank Firm FFR dispatch across the shared Strathmore rectifier bus, expected annual forced curtailment reaches {s3['E_trip_080_mwh_yr']:,.0f} MWh/yr at T080, {s3['E_trip_100_mwh_yr']:,.0f} MWh/yr at T100, and {s3['E_trip_120_mwh_yr']:,.0f} MWh/yr at T120, giving T100 peak net annual contract value of CAD {t_net['T100']:.2f} million (CAD {val['margin_over_T080_cad_m']:.2f} million above T080 and CAD {val['margin_over_T120_cad_m']:.2f} million above T120).
-
-## How is each model stumped?
-
-**Independent step 1: Effective continuous fast-ramp headroom (MW)**
-
-**Where it fails:** Response 1 fails to correct repowered Bank A and Bank B SCADA commissioning readings for workbench anchoring toward the legacy {s1['nominal_per_module_mw']:.2f} MW per module template, severely understating facility continuous fast-ramp headroom. After conforming all {etl['staged_rows']['commissioning']:,d} commissioning tests, Response 1 computes "{r1_quotes[0]}" and reports "{r1_quotes[1]}", missing all three graded Step 1 figures against golden Bank A {s1['Bank_A_mw']:.2f} MW (band {s1['bands']['Bank_A_mw'][0]:.2f} to {s1['bands']['Bank_A_mw'][1]:.2f} MW), Bank B {s1['Bank_B_mw']:.2f} MW (band {s1['bands']['Bank_B_mw'][0]:.2f} to {s1['bands']['Bank_B_mw'][1]:.2f} MW), and facility C_eff {s1['C_eff_mw']:.2f} MW (band {s1['bands']['C_eff_mw'][0]:.2f} to {s1['bands']['C_eff_mw'][1]:.2f} MW). Notably, Response 1 inspects the Bank C dual-measured comparison yet stops at the cancelling bank-level sum, writing that "{r1_quotes[2]}". Understating C_eff at 91.554255 MW instead of {s1['C_eff_mw']:.2f} MW triggers a phantom 66.514484 M CAD delivery shortfall penalty at T100 ("{r1_quotes[3]}"), driving Response 1 off the golden T100 tier (CAD {t_net['T100']:.2f} million) to "{r1_quotes[4]}" (reported CAD 148.095680 million vs true T080 CAD {t_net['T080']:.2f} million).
-
-**Why it's fair:** All evidence needed to detect and quantify workbench anchoring sits openly across the {etl['staged_rows']['commissioning']:,d} conformed tests in `commissioning_ramp_tests_2025_2027.csv` and the {s1['nominal_per_module_mw']:.2f} MW legacy nameplate inventory ({s1['nominal_facility_mw']:.1f} MW total across {s1['total_modules']} modules) in `plant_dispatch_envelope_2028.xlsx`. Rather than a planted outlier or defective row, compression toward {s1['nominal_per_module_mw']:.2f} MW operates consistently across all {s1['pilot_dual_rows']:,d} dual-measured pilot tests on the {s1['modules_per_bank']} unmodified Bank C modules: module-level forward regression of `(verified - {s1['nominal_per_module_mw']:.2f})` on `(pmu_audit - {s1['nominal_per_module_mw']:.2f})` recovers structural anchoring slope {s1['k_hat']:.4f}, proving that workbench readings capture only about one third of each module's true deviation from {s1['nominal_per_module_mw']:.2f} MW. Because unmodified Bank C sits centered around {s1['nominal_per_module_mw']:.2f} MW, positive and negative module compressions cancel in the bank sum (25.181883 MW PMU vs 25.166370 MW verified), whereas repowered Banks A and B sit {s1['z_shift_a']:.1f} and {s1['z_shift_b']:.1f} sigma above Bank C so every repowered module is compressed downward toward {s1['nominal_per_module_mw']:.2f} MW.
-
-**Why it takes reasoning:** Simply noticing that Bank C's PMU and verified readings disagree does not recover the answer, because two obvious standard repairs still fail completely. Scaling repowered banks by the Bank C ratio of PMU to verified means yields {s1['one_fact_C_eff_mw']:.1f} MW and still selects T080 because Bank C's bank-level means nearly cancel; fitting standard supervised inverse OLS (`pmu_audit ~ verified`) on Bank C yields {s1['rigorous_C_eff_mw']:.2f} MW (Bank A {s1['rigorous_Bank_A_mw']:.2f} MW, Bank B {s1['rigorous_Bank_B_mw']:.2f} MW) and still flips the recommendation down to {r_d1['call']} (CAD {r_d1['tiers'][r_d1['call']]:.2f} million vs T100 CAD {r_d1['tiers']['T100']:.2f} million) because workbench measurement noise (reliability ratio {s1['pilot_reliability']:.3f}) attenuates the reverse slope to {s1['b_rev_slope']:.4f} against the true structural inverse {s1['inv_k_hat']:.2f} under repowered prior shift. Recovering true headroom requires formulating the forward physical reporting model `(verified - {s1['nominal_per_module_mw']:.2f}) = k * (true - {s1['nominal_per_module_mw']:.2f}) + noise` on Bank C and structurally inverting repowered Bank A and Bank B deviations through slope {s1['k_hat']:.4f}.
-
-**Independent step 2: Projected 2028 annual net AESO FFR clearing margin (CAD k/MW-yr)**
-
-**Where it fails:** Response 1 fails to address simultaneous supply endogeneity in the AESO Firm FFR clearing archive and instead enters the exogenous scheduled intertie maintenance derate directly as an OLS control covariate, grossly underpricing the 2028 merchant battery entry and overstating projected 2028 clearing revenue. After staging all {etl['staged_rows']['aeso_clearing']:,d} clearing hours and joining all {s2['outage_blocks']} maintenance blocks in `aeso_intertie_maintenance_2025_2027.csv`, Response 1 fits "{r1_quotes[5]}" with "{r1_quotes[6]}", arguing that "{r1_quotes[7]}". Projecting over the {cst['hours_per_year']:,d}-hour 2028 outlook yields "{r1_quotes[8]}" (Low-Wind 306.928335, Moderate-Wind 267.344887, High-Wind 235.310012 CAD/MWh), missing every graded Step 2 figure far above golden Low-Wind {s2['Low_Wind_cad_mwh']:.1f} CAD/MWh (band {s2['bands']['Low_Wind_cad_mwh'][0]:.1f} to {s2['bands']['Low_Wind_cad_mwh'][1]:.1f}), Moderate-Wind {s2['Moderate_Wind_cad_mwh']:.1f} CAD/MWh (band {s2['bands']['Moderate_Wind_cad_mwh'][0]:.1f} to {s2['bands']['Moderate_Wind_cad_mwh'][1]:.1f}), High-Wind {s2['High_Wind_cad_mwh']:.1f} CAD/MWh (band {s2['bands']['High_Wind_cad_mwh'][0]:.1f} to {s2['bands']['High_Wind_cad_mwh'][1]:.1f}), and R_net {s2['R_net_cad_k_mw_yr']:,.1f} CAD k/MW-yr (band {s2['bands']['R_net_cad_k_mw_yr'][0]:,.1f} to {s2['bands']['R_net_cad_k_mw_yr'][1]:,.1f}). Even Response 1's own zero-outage counterfactual ("{r1_quotes[9]}") and floor-retained OLS sensitivity ("{r1_quotes[10]}") still sit far above the golden R_net band of {s2['bands']['R_net_cad_k_mw_yr'][0]:,.1f} to {s2['bands']['R_net_cad_k_mw_yr'][1]:,.1f} CAD k/MW-yr. On its own, overstating R_net pushes optimal tier selection upward from T100 (CAD {r_d2['tiers']['T100']:.2f} million) to {r_d2['call']} (CAD {r_d2['tiers'][r_d2['call']]:.2f} million).
-
-**Why it's fair:** Both files required for causal identification sit openly in the pack: `aeso_ffr_clearing_hourly_2025_2027.csv` ({etl['staged_rows']['aeso_clearing']:,d} hourly clearing and competing supply rows, mean historical supply {s2['mean_hist_supply_mw']:.1f} MW) and `aeso_intertie_maintenance_2025_2027.csv` ({s2['outage_blocks']} multi-day scheduled HVDC maintenance blocks spanning {s2['outage_hours']:,d} active derate hours across {cst['corridor_count']} corridors approved months ahead), alongside `aeso_2028_wind_reserve_outlook.csv` showing mean competing FFR supply jumping by {s2['supply_addition_mw']:.1f} MW to {s2['mean_2028_supply_mw']:.1f} MW after {cst['plan_bess_add_mw']:.0f} MW of scheduled 2028 Alberta merchant battery additions. In historical settlement hours, unobserved real-time frequency stress pushes both clearing prices and merchant competing supply upward simultaneously, masking the merit-order slope in OLS (`{s2['beta_ols']:.4f} CAD/MWh per MW`, R-squared {s2['r2_ols']:.3f}). Scheduled intertie maintenance shifts competing supply strongly in the first stage (`{s2['fs_slope']:.4f} MW per MW derate`, partial F = {s2['fs_f']:,.1f}) and lifts clearing prices in the reduced form (`+{s2['rf_slope']:.4f} CAD/MWh per MW`), yielding a structural supply slope of `{s2['beta_iv']:.4f} CAD/MWh per MW` and a Wu-Hausman endogeneity statistic of t = {s2['wh_t']:.1f} that decisively rejects OLS exogeneity; moreover, Response 1's own OLS-with-outage regression exhibits an unphysical negative High-Wind load slope (`-2.299229`).
-
-**Why it takes reasoning:** Locating and joining the scheduled intertie maintenance file does not solve the step. Both obvious regressions fail badly: standard tranche-and-load OLS on competing supply alone gives R_net {s2['rigorous_R_net_cad_k_mw_yr']:,.1f} CAD k/MW-yr (Low-Wind {s2['rigorous_Low_Wind_cad_mwh']:.1f}, Moderate-Wind {s2['rigorous_Mod_Wind_cad_mwh']:.1f}, High-Wind {s2['rigorous_High_Wind_cad_mwh']:.1f} CAD/MWh) with a plausible negative slope (`{s2['beta_ols']:.4f}`) and clean out-of-time fit, while inserting scheduled intertie maintenance as a direct OLS control variable (as Response 1 did) actually strips exogenous supply variation out of competing supply, worsening attenuation from `{s2['beta_ols']:.4f}` down to `-0.048679` (core one-fact R_net {s2['one_fact_R_net_cad_k_mw_yr']:,.1f} CAD k/MW-yr). Recovering the true 2028 clearing margin requires recognizing simultaneous supply-stress endogeneity, excluding scheduled multi-day HVDC maintenance derates from the structural price equation so they serve as instrumental variables in 2SLS (consistent across all three corridors at R_net {s2['v4_range_2dp'][0]:,.2f} to {s2['v4_range_2dp'][1]:,.2f} CAD k/MW-yr), and integrating the structural merit-order curve across the {cst['hours_per_year']:,d}-hour 2028 supply outlook.
-
-Steps made by Response 1 (single-response mode; no Response 2 on file): Response 1 made R1 ETL staging conformance ({etl['staged_rows']['commissioning']:,d} commissioning, {etl['staged_rows']['aeso_clearing']:,d} clearing, {etl['staged_rows']['dcs_trips']:,d} DCS trip, and {etl['staged_rows']['bank_dispatch']:,d} bank-dispatch rows, excluding all three distractors) and Independent step 3 unprompted, fitting "{r1_quotes[11]}" to land simultaneous forced curtailment exposure at 40,786.892 MWh/yr at T080 (band {s3['bands']['E_trip_080_mwh_yr'][0]:,.0f} to {s3['bands']['E_trip_080_mwh_yr'][1]:,.0f}), 60,070.780 MWh/yr at T100 (band {s3['bands']['E_trip_100_mwh_yr'][0]:,.0f} to {s3['bands']['E_trip_100_mwh_yr'][1]:,.0f}), and 82,422.508 MWh/yr at T120 (band {s3['bands']['E_trip_120_mwh_yr'][0]:,.0f} to {s3['bands']['E_trip_120_mwh_yr'][1]:,.0f}). Independent steps 1 and 2 both stumped Response 1 independently for deep analytical reasons and drove its recommendation off T100 to T080.
+Commit Bow Valley Hydrogen and Storage Corp. to the T100 annual AESO Firm Fast Frequency Response bid block (100 MW), rejecting tiers T025, T050, T075, T125, and T150. Repowered facility continuous fast-ramp headroom stands at {s1['C_eff_mw']:.2f} MW (Bank A {s1['Bank_A_mw']:.2f} MW, Bank B {s1['Bank_B_mw']:.2f} MW, Bank C {s1['Bank_C_mw']:.2f} MW), and projected 2028 annual net AESO clearing margin after scheduled Alberta battery additions reaches {s2['R_net_cad_k_mw_yr']:,.1f} CAD k/MW-yr (Low-Wind {s2['Low_Wind_cad_mwh']:.1f}, Moderate-Wind {s2['Moderate_Wind_cad_mwh']:.1f}, High-Wind {s2['High_Wind_cad_mwh']:.1f} CAD/MWh). Under simultaneous equal-bank Firm FFR dispatch across the shared Strathmore rectifier bus, expected annual forced curtailment reaches {s3['E_trip_075_mwh_yr']:,.0f} MWh/yr at T075, {s3['E_trip_100_mwh_yr']:,.0f} MWh/yr at T100, and {s3['E_trip_125_mwh_yr']:,.0f} MWh/yr at T125, giving T100 peak net annual contract value of CAD {t_net['T100']:.2f} million (CAD {val['margin_over_T075_cad_m']:.2f} million above runner-up T075 and CAD {val['margin_over_T125_cad_m']:.2f} million above T125).
 
 ## Supplementary Questions
 
@@ -945,9 +907,9 @@ b. Projected 2028 Moderate-Wind clearing price: {s2['Moderate_Wind_cad_mwh']:.1f
 c. Projected 2028 annual net bilateral margin R_net: {s2['R_net_cad_k_mw_yr']:,.1f} CAD k/MW-yr (band {s2['bands']['R_net_cad_k_mw_yr'][0]:,.1f} to {s2['bands']['R_net_cad_k_mw_yr'][1]:,.1f} CAD k/MW-yr).
 
 3. Expected annual forced curtailment exposure under simultaneous symmetric three-bank dispatch (Schedule BV-FFR-2028 Section 2.3, MWh/yr):
-a. Expected annual forced curtailment at T080 simultaneous dispatch E_trip(T080): {s3['E_trip_080_mwh_yr']:,.0f} MWh/yr (band {s3['bands']['E_trip_080_mwh_yr'][0]:,.0f} to {s3['bands']['E_trip_080_mwh_yr'][1]:,.0f} MWh/yr).
+a. Expected annual forced curtailment at T075 simultaneous dispatch E_trip(T075): {s3['E_trip_075_mwh_yr']:,.0f} MWh/yr (band {s3['bands']['E_trip_075_mwh_yr'][0]:,.0f} to {s3['bands']['E_trip_075_mwh_yr'][1]:,.0f} MWh/yr).
 b. Expected annual forced curtailment at T100 simultaneous dispatch E_trip(T100): {s3['E_trip_100_mwh_yr']:,.0f} MWh/yr (band {s3['bands']['E_trip_100_mwh_yr'][0]:,.0f} to {s3['bands']['E_trip_100_mwh_yr'][1]:,.0f} MWh/yr).
-c. Expected annual forced curtailment at T120 simultaneous dispatch E_trip(T120): {s3['E_trip_120_mwh_yr']:,.0f} MWh/yr (band {s3['bands']['E_trip_120_mwh_yr'][0]:,.0f} to {s3['bands']['E_trip_120_mwh_yr'][1]:,.0f} MWh/yr).
+c. Expected annual forced curtailment at T125 simultaneous dispatch E_trip(T125): {s3['E_trip_125_mwh_yr']:,.0f} MWh/yr (band {s3['bands']['E_trip_125_mwh_yr'][0]:,.0f} to {s3['bands']['E_trip_125_mwh_yr'][1]:,.0f} MWh/yr).
 
 ### bow_valley_2028_ffr_sizing.xlsx
 Linked six-tab sizing workbook opening on Bid_Recommendation with live Excel valuation formulas across Ramp_Commissioning, Market_Clearing_Model, Bank_Curtailment_Model, Contract_Valuation_Curve, and Basis_Notes.
@@ -959,7 +921,7 @@ Standalone Python script invoking bow_valley_scada_historian_etl.py on the raw e
 
 ### Independent step 1: Effective continuous fast-ramp headroom (MW)
 1. Conformed `commissioning_ramp_tests_2025_2027.csv` through `bow_valley_scada_historian_etl.py` per Schedule BV-FFR-2028 Section 1.2, yielding {etl['staged_rows']['commissioning']:,d} valid tests across {s1['total_modules']} modules ({s1['modules_per_bank']} per bank against the legacy {s1['nominal_per_module_mw']:.2f} MW per module template, {s1['nominal_facility_mw']:.1f} MW legacy total in `plant_dispatch_envelope_2028.xlsx`) after quarantining {etl['aborts_quarantined']['commissioning']} excluded non-acceptance rows, deduplicating {etl['duplicates_superseded']['commissioning']} replays, and converting {etl['raw_kw_packets']} raw kW packets ({etl['retained_kw_packets']} retained after replay deduplication) to MW.
-2. Compared the {s1['pilot_dual_rows']:,d} dual-measured Bank C pilot tests (`verified_mw` vs `pmu_audit_mw`) around the legacy {s1['nominal_per_module_mw']:.2f} MW workbench pre-fill: module-level forward regression of `(verified - legacy_nominal)` on `(pmu_audit - legacy_nominal)` yields structural anchoring slope {s1['k_hat']:.4f}, confirming that operator workbench readings compress strongly toward the legacy template while carrying a {s1['pilot_reliability']:.3f} reliability ratio.
+2. Compared the {s1['pilot_dual_rows']:,d} dual-measured Bank C pilot tests (`verified_mw` vs `pmu_audit_mw`) around the legacy {s1['nominal_per_module_mw']:.2f} MW workbench pre-fill: module-level forward regression of `(verified - legacy_nominal)` on `(pmu_audit - legacy_nominal)` yields structural anchoring slope {s1['k_hat']:.4f} (closely matched by row-level forward slope {s1['k_hat_row']:.4f}), confirming that operator workbench readings compress strongly toward the legacy template while carrying a {s1['pilot_reliability']:.3f} reliability ratio.
 3. Evaluated raw face-value workbench sums ({s1['hurried_C_eff_mw']:.2f} MW, with Bank A {s1['hurried_Bank_A_mw']:.2f} MW and Bank B {s1['hurried_Bank_B_mw']:.2f} MW) and pilot-trained inverse OLS `pmu_audit ~ verified` ({s1['rigorous_C_eff_mw']:.2f} MW, with Bank A {s1['rigorous_Bank_A_mw']:.2f} MW and Bank B {s1['rigorous_Bank_B_mw']:.2f} MW); the data rule out inverse OLS because reverse slope {s1['b_rev_slope']:.4f} suffers severe errors-in-variables attenuation relative to `1 / k_hat = {s1['inv_k_hat']:.2f}` and shrinks repowered Bank A ({s1['z_shift_a']:.1f} sigma above Bank C) and Bank B ({s1['z_shift_b']:.1f} sigma above Bank C) uprating back toward the legacy setpoint under prior shift.
 4. Inverted repowered Bank A and Bank B mean workbench deviations through structural forward slope {s1['k_hat']:.4f} and retained direct Bank C PMU audit verification ({s1['Bank_C_mw']:.2f} MW).
 5. Result: Effective continuous fast-ramp headroom is Bank A {s1['Bank_A_mw']:.2f} MW (band {s1['bands']['Bank_A_mw'][0]:.2f} to {s1['bands']['Bank_A_mw'][1]:.2f} MW), Bank B {s1['Bank_B_mw']:.2f} MW (band {s1['bands']['Bank_B_mw'][0]:.2f} to {s1['bands']['Bank_B_mw'][1]:.2f} MW), Bank C {s1['Bank_C_mw']:.2f} MW (band {s1['bands']['Bank_C_mw'][0]:.2f} to {s1['bands']['Bank_C_mw'][1]:.2f} MW), and facility total C_eff {s1['C_eff_mw']:.2f} MW (band {s1['bands']['C_eff_mw'][0]:.2f} to {s1['bands']['C_eff_mw'][1]:.2f} MW).
@@ -973,27 +935,27 @@ Standalone Python script invoking bow_valley_scada_historian_etl.py on the raw e
 
 ### Independent step 3: Simultaneous 3-bank forced curtailment exposure (MWh/yr)
 1. Conformed `dcs_curtailment_trips_2025_2027.csv` ({etl['staged_rows']['dcs_trips']:,d} valid bank-tagged `FAST_TRIP_CURTAIL` events, mean severity {s3['d_mwh']:.2f} MWh/trip) and `bank_dispatch_telemetry_2025_2027.csv` ({etl['staged_rows']['bank_dispatch']:,d} continuous bank-hours across {cst['bank_count']} banks and {cst['archive_hours']:,d} UTC hours) through `bow_valley_scada_historian_etl.py`, joining every bank trip on `(hour_index, bank_id)` and computing concurrent sibling-bank load `L_-i = L_tot - L_i`.
-2. Verified the historical dispatch pattern and shared-bus interaction: historically banks rotated across single-train and dual-train operating profiles (`Corr(L_i, L_-i) = {s3['corr_own_other']:.3f}`), and within the matched {s3['matched_band_lo_mw']} to {s3['matched_band_hi_mw']} MW plant-total load band, three-bank active hours (every bank at least {s3['min_bank_3bank_mw']} MW, {s3['n_3bank_matched']:,d} hours) trip at {s3['rate_balanced']:.1f} plant trips per thousand hours versus {s3['rate_skewed']:.1f} plant trips per thousand hours in one- or two-bank hours (minimum bank below {s3['min_bank_3bank_mw']} MW, {s3['n_12bank_matched']:,d} hours).
-3. Evaluated pooled DCS trip rates ({s3['hurried_E_trip_120_mwh_yr']:,.0f} MWh/yr at T120), a per-bank own-load spline (`bank intercepts, linear and quadratic own-bank load L_i and L_i^2, truncated quadratic knot max(0, L_i - {s3['spline_knot_mw']})^2, plus grid THD and ambient temperature controls`, yielding {s3['rigorous_E_trip_120_mwh_yr']:,.0f} MWh/yr at T120), a plant-aggregate linear model ({s3['one_fact_E_trip_120_mwh_yr']:,.0f} MWh/yr at T120), and a plant-aggregate quadratic model ({s3['plant_quad_E_trip_120_mwh_yr']:,.0f} MWh/yr at T120); all four are ruled out by the three-bank vs one/two-bank contrast at matched total load and the bilinear cross-bank coupling statistic (`t = {s3['t_cross']:.1f}`).
+2. Verified the historical dispatch pattern, high-load operating support, and shared-bus interaction: historically banks rotated predominantly across single-train and dual-train profiles (`Corr(L_i, L_-i) = {s3['corr_own_other']:.3f}`), while still logging {s3['hrs_ge_t100']:,d} simultaneous three-bank hours at or above T100 balanced loading and {s3['hrs_ge_t125']:,d} hours at or above T125 balanced loading; within the matched {s3['matched_band_lo_mw']} to {s3['matched_band_hi_mw']} MW plant-total load band, three-bank active hours (every bank at least {s3['min_bank_3bank_mw']} MW, {s3['n_3bank_matched']:,d} hours) trip at {s3['rate_balanced']:.1f} plant trips per thousand hours versus {s3['rate_skewed']:.1f} plant trips per thousand hours in one- or two-bank hours (minimum bank below {s3['min_bank_3bank_mw']} MW, {s3['n_12bank_matched']:,d} hours).
+3. Evaluated pooled DCS trip rates ({s3['hurried_E_trip_125_mwh_yr']:,.0f} MWh/yr at T125), a per-bank linear own-load model ({s3['direct_E_trip_125_mwh_yr']:,.0f} MWh/yr at T125), a per-bank own-load spline (`bank intercepts, linear and quadratic own-bank load L_i and L_i^2, truncated quadratic knot max(0, L_i - {s3['spline_knot_mw']})^2, plus grid THD and ambient temperature controls`, yielding {s3['rigorous_E_trip_125_mwh_yr']:,.0f} MWh/yr at T125), and plant-aggregate total-load regressions ({s3['one_fact_E_trip_125_mwh_yr']:,.0f} MWh/yr linear and {s3['plant_quad_E_trip_125_mwh_yr']:,.0f} MWh/yr quadratic at T125); all are ruled out by the three-bank vs one/two-bank contrast at matched total load and the bilinear cross-bank coupling statistic (`t = {s3['t_cross']:.1f}`).
 4. Fitted the joint bank-hour bilinear rate equation (`lam_0 = {s3['lam0_per_1k']:.4f}` per 10^3 bank-hr, `b_own = {s3['b_own_per_1k']:.4f}` per 10^3 MW-bank-hr, and cross-bank coupling `{s3['b_cross_per_1e6']:.2f}` per 10^6 MW^2-bank-hr) and evaluated simultaneous symmetric three-bank dispatch (`L_A = L_B = L_C = K / 3 MW` over {cst['hours_per_year']:,d} hours per Schedule BV-FFR-2028 Section 2.3 and `plant_dispatch_envelope_2028.xlsx`) across all candidate tiers.
-5. Result: Expected simultaneous forced curtailment exposure is {s3['E_trip_080_mwh_yr']:,.0f} MWh/yr at T080 (band {s3['bands']['E_trip_080_mwh_yr'][0]:,.0f} to {s3['bands']['E_trip_080_mwh_yr'][1]:,.0f} MWh/yr), {s3['E_trip_100_mwh_yr']:,.0f} MWh/yr at T100 (band {s3['bands']['E_trip_100_mwh_yr'][0]:,.0f} to {s3['bands']['E_trip_100_mwh_yr'][1]:,.0f} MWh/yr), and {s3['E_trip_120_mwh_yr']:,.0f} MWh/yr at T120 (band {s3['bands']['E_trip_120_mwh_yr'][0]:,.0f} to {s3['bands']['E_trip_120_mwh_yr'][1]:,.0f} MWh/yr).
+5. Result: Expected simultaneous forced curtailment exposure is {s3['E_trip_075_mwh_yr']:,.0f} MWh/yr at T075 (band {s3['bands']['E_trip_075_mwh_yr'][0]:,.0f} to {s3['bands']['E_trip_075_mwh_yr'][1]:,.0f} MWh/yr), {s3['E_trip_100_mwh_yr']:,.0f} MWh/yr at T100 (band {s3['bands']['E_trip_100_mwh_yr'][0]:,.0f} to {s3['bands']['E_trip_100_mwh_yr'][1]:,.0f} MWh/yr), and {s3['E_trip_125_mwh_yr']:,.0f} MWh/yr at T125 (band {s3['bands']['E_trip_125_mwh_yr'][0]:,.0f} to {s3['bands']['E_trip_125_mwh_yr'][1]:,.0f} MWh/yr).
 
 ### Combine
-Substituting the three conformed component inputs into the Schedule BV-FFR-2028 Section 3.1 contract valuation equation (`P_pen = CAD {cst['P_pen_cad_per_mwh']:,.0f}/MWh`, `N_calls = {cst['N_calls_hr']:,.0f} hr/yr`, `sigma_op = {cst['sigma_op_mw']:.1f} MW`, `f_coinc = {cst['f_coinc']:.3f}`) yields expected 2028 net annual contract values of CAD {t_net['T040']:.2f} million at T040, CAD {t_net['T060']:.2f} million at T060, CAD {t_net['T080']:.2f} million at T080, CAD {t_net['T100']:.2f} million at T100, CAD {t_net['T120']:.2f} million at T120, and CAD {t_net['T140']:.2f} million at T140. Tier T100 maximizes expected net annual contract value by CAD {val['margin_over_T080_cad_m']:.2f} million over runner-up T080 and CAD {val['margin_over_T120_cad_m']:.2f} million over T120. Replacing structural Step 1 headroom with pilot-trained inverse OLS ({s1['rigorous_C_eff_mw']:.2f} MW) flips the selection down to {r_d1['call']} (CAD {r_d1['tiers'][r_d1['call']]:.2f} million vs T100 CAD {r_d1['tiers']['T100']:.2f} million), and raw face-value workbench sums ({s1['hurried_C_eff_mw']:.2f} MW) similarly flip to {r_d1_raw['call']} (CAD {r_d1_raw['tiers'][r_d1_raw['call']]:.2f} million vs T100 CAD {r_d1_raw['tiers']['T100']:.2f} million); using standard OLS on competing supply overstates projected 2028 clearing margin and pushes the selection up to {r_d2['call']} (CAD {r_d2['tiers'][r_d2['call']]:.2f} million vs T100 CAD {r_d2['tiers']['T100']:.2f} million); and omitting cross-bank thermal coupling understates simultaneous curtailment penalties and pushes the selection up to {r_d3['call']} (CAD {r_d3['tiers'][r_d3['call']]:.2f} million vs T100 CAD {r_d3['tiers']['T100']:.2f} million).
+Substituting the three conformed component inputs into the Schedule BV-FFR-2028 Section 3.1 contract valuation equation (`P_pen = CAD {cst['P_pen_cad_per_mwh']:,.0f}/MWh`, `N_calls = {cst['N_calls_hr']:,.0f} hr/yr`, `sigma_op = {cst['sigma_op_mw']:.1f} MW`, `f_coinc = {cst['f_coinc']:.3f}`) yields expected 2028 net annual contract values of CAD {t_net['T025']:.2f} million at T025, CAD {t_net['T050']:.2f} million at T050, CAD {t_net['T075']:.2f} million at T075, CAD {t_net['T100']:.2f} million at T100, CAD {t_net['T125']:.2f} million at T125, and CAD {t_net['T150']:.2f} million at T150. Tier T100 maximizes expected net annual contract value by CAD {val['margin_over_T075_cad_m']:.2f} million over runner-up T075 and CAD {val['margin_over_T125_cad_m']:.2f} million over T125. Replacing structural Step 1 headroom with pilot-trained inverse OLS ({s1['rigorous_C_eff_mw']:.2f} MW) flips the selection down to {r_d1['call']} (CAD {r_d1['tiers'][r_d1['call']]:.2f} million vs T100 CAD {r_d1['tiers']['T100']:.2f} million), and raw face-value workbench sums ({s1['hurried_C_eff_mw']:.2f} MW) similarly flip to {r_d1_raw['call']} (CAD {r_d1_raw['tiers'][r_d1_raw['call']]:.2f} million vs T100 CAD {r_d1_raw['tiers']['T100']:.2f} million); using standard OLS on competing supply overstates projected 2028 clearing margin and pushes the selection up to {r_d2['call']} (CAD {r_d2['tiers'][r_d2['call']]:.2f} million vs T100 CAD {r_d2['tiers']['T100']:.2f} million); and omitting cross-bank thermal coupling via a per-bank own-load spline understates simultaneous curtailment penalties and pushes the selection up to {r_d3['call']} (CAD {r_d3['tiers'][r_d3['call']]:.2f} million vs T100 CAD {r_d3['tiers']['T100']:.2f} million; linear own-load similarly flips to {r_d3_dir['call']} at CAD {r_d3_dir['tiers'][r_d3_dir['call']]:.2f} million vs T100 CAD {r_d3_dir['tiers']['T100']:.2f} million).
 
 ## Alternative Answers / Paths
 
 Valid routes:
-1. Alternative Bank C forward-anchoring estimators give facility C_eff = {s1['variants_C_eff_mw']['v_eiv_deming']:.2f} to {s1['variants_C_eff_mw']['v_fwd_row']:.2f} MW (Deming EIV forward slope, row-level EIV, or free-intercept forward OLS {s1['variants_C_eff_mw']['v_eiv_deming']:.2f} to {s1['variants_C_eff_mw']['v_fwd_int']:.2f} MW; row-level forward OLS {s1['variants_C_eff_mw']['v_fwd_row']:.2f} MW) and select T100.
+1. Alternative Bank C forward-anchoring estimators give facility C_eff = {s1['v1_range_mw'][0]:.2f} to {s1['v1_range_mw'][1]:.2f} MW (including row-level forward OLS {s1['c_eff_row_mw']:.2f} MW, differing by {s1['c_eff_row_minus_mod_mw']:.2f} MW from module-mean {s1['C_eff_mw']:.2f} MW, Deming EIV {s1['variants_C_eff_mw']['v_eiv_deming']:.2f} MW, row-level EIV {s1['variants_C_eff_mw']['v_eiv_row']:.2f} MW, free-intercept forward OLS {s1['variants_C_eff_mw']['v_fwd_int']:.2f} MW, and module-mean inverse slope {s1['variants_C_eff_mw']['v_inv_mod']:.2f} MW) and all select T100.
 2. Overidentified three-corridor 2SLS using BC, MATL, and Saskatchewan maintenance derates separately gives R_net = {s2['variants_R_net_2dp']['v_3corr_2sls']:,.2f} CAD k/MW-yr and selects T100.
 3. Alternative 2SLS specifications give R_net = {s2['v4_range_2dp'][0]:,.2f} to {s2['v4_range_2dp'][1]:,.2f} CAD k/MW-yr (demeaned year-FE 2SLS {s2['variants_R_net_2dp']['v_year_fe_2sls']:,.2f}, per-tranche 2SLS {s2['variants_R_net_2dp']['v_per_tranche_2sls']:,.2f}, binary outage Wald IV {s2['variants_R_net_2dp']['v_binary_wald']:,.2f}, 1-step Huber 2SLS {s2['variants_R_net_2dp']['v_huber_2sls']:,.2f}) and all select T100.
-4. Joint bank-pair OLS adding quadratic own-load, free sibling-load main effect, bank fixed effects, or weather controls gives T120 curtailment exposure = {s3['v5_range_120'][0]:,.0f} to {s3['v5_range_120'][1]:,.0f} MWh/yr and selects T100.
-5. Plant-level pairwise load-product OLS ({s3['variants_E_trip_120']['v_plant_pair_ols']:,.0f} MWh/yr) and identity-link Poisson IRLS on bank-hour trip counts ({s3['variants_E_trip_120']['v_poisson_irls']:,.0f} MWh/yr) give T120 curtailment exposure = {s3['v6_range_120'][0]:,.0f} to {s3['v6_range_120'][1]:,.0f} MWh/yr and select T100.
-6. Power-law Poisson GLM (`log(rate) = b_0 + b_1 * log(L_i) + b_2 * log(L_-i)`) gives simultaneous curtailment exposure = {s3['power_law_E_trip_080_mwh_yr']:,.0f} MWh/yr at T080, {s3['power_law_E_trip_100_mwh_yr']:,.0f} MWh/yr at T100, and {s3['power_law_E_trip_120_mwh_yr']:,.0f} MWh/yr at T120, and still selects T100 (CAD {r_pl['tiers']['T100']:.2f} million vs T120 CAD {r_pl['tiers']['T120']:.2f} million).
+4. Joint bank-pair OLS and direct-MWh linear/quadratic specifications (direct bilinear MWh {s3['bi_mwh_E_trip_125_mwh_yr']:,.0f}, quadratic own-load, free sibling-load main effect, bank fixed effects, weather controls, or full 2D quadratic direct MWh {s3['quad2d_mwh_E_trip_125_mwh_yr']:,.0f}) give T125 curtailment exposure = {s3['v5_range_125'][0]:,.0f} to {s3['v5_range_125'][1]:,.0f} MWh/yr and all select T100.
+5. Plant-level pairwise load-product OLS ({s3['variants_E_trip_125']['v_plant_pair_ols']:,.0f} MWh/yr) and identity-link Poisson IRLS on bank-hour trip counts ({s3['variants_E_trip_125']['v_poisson_irls']:,.0f} MWh/yr) give T125 curtailment exposure = {s3['v6_range_125'][0]:,.0f} to {s3['v6_range_125'][1]:,.0f} MWh/yr and select T100.
+6. Log-link count and direct-MWh power-law GLMs (supported by {s3['hrs_ge_t100']:,d} hours at or above T100 balanced loading and {s3['hrs_ge_t125']:,d} hours at or above T125 balanced loading) give T125 curtailment exposure = {s3['v_log_range_125'][0]:,.0f} to {s3['v_log_range_125'][1]:,.0f} MWh/yr (direct log-link MWh power-law GLM: {s3['power_law_mwh_E_trip_075_mwh_yr']:,.0f} MWh/yr at T075, {s3['power_law_mwh_E_trip_100_mwh_yr']:,.0f} MWh/yr at T100, and {s3['power_law_mwh_E_trip_125_mwh_yr']:,.0f} MWh/yr at T125, selecting T100 at CAD {r_plm['tiers']['T100']:.2f} million vs T125 CAD {r_plm['tiers']['T125']:.2f} million; log-product plus THD Poisson GLM {s3['logprod_thd_cnt_E_trip_125_mwh_yr']:,.0f} MWh/yr at T125); even combining row-level Bank C calibration ({s1['c_eff_row_mw']:.2f} MW) with direct log-link MWh curtailment keeps T100 ahead by CAD {val['row_s1_pl_mwh_s3_margin_cad_m']:.2f} million (CAD {r_comb['tiers']['T100']:.2f} million vs T125 CAD {r_comb['tiers']['T125']:.2f} million, with headroom flip threshold at {val['c_flip_pl_mwh_mw']:.2f} MW, {val['c_flip_gap_mw']:.2f} MW above facility C_eff).
 
 Tempting wrong approaches:
-1. Taking HMI commissioning readings at face value ({s1['hurried_C_eff_mw']:.2f} MW), applying historical tranche-mean AESO clearing prices ({s2['hurried_R_net_cad_k_mw_yr']:,.1f} CAD k/MW-yr), and using pooled DCS trip rates ({s3['hurried_E_trip_120_mwh_yr']:,.0f} MWh/yr at T120) selects {r_hur['call']} (CAD {r_hur['tiers'][r_hur['call']]:.2f} million vs T100 CAD {r_hur['tiers']['T100']:.2f} million); ruled out by the {s1['k_hat']:.4f} Bank C anchoring slope and {s1['z_shift_a']:.1f}/{s1['z_shift_b']:.1f} sigma repowering shift, the {s2['wh_t']:.1f} Wu-Hausman endogeneity statistic, and the {s3['rate_balanced']:.1f} vs {s3['rate_skewed']:.1f} three-bank vs one/two-bank matched-load trip contrast.
-2. Fitting pilot-trained inverse OLS for commissioning ({s1['rigorous_C_eff_mw']:.2f} MW), standard tranche-and-load OLS on competing supply ({s2['rigorous_R_net_cad_k_mw_yr']:,.1f} CAD k/MW-yr), and a per-bank own-load spline ({s3['rigorous_E_trip_120_mwh_yr']:,.0f} MWh/yr) or plant-aggregate quadratic trip curve ({s3['plant_quad_E_trip_120_mwh_yr']:,.0f} MWh/yr, which alone flips to {r_pq['call']} at CAD {r_pq['tiers'][r_pq['call']]:.2f} million vs T100 CAD {r_pq['tiers']['T100']:.2f} million) selects {r_rig['call']} (CAD {r_rig['tiers'][r_rig['call']]:.2f} million vs T100 CAD {r_rig['tiers']['T100']:.2f} million); ruled out by pilot EIV reliability ({s1['pilot_reliability']:.3f}) under repowered prior shift, scheduled intertie first-stage F = {s2['fs_f']:,.1f} and Wu-Hausman t = {s2['wh_t']:.1f}, and cross-bank thermal coupling t = {s3['t_cross']:.1f}.
+1. Taking HMI commissioning readings at face value ({s1['hurried_C_eff_mw']:.2f} MW), applying historical tranche-mean AESO clearing prices ({s2['hurried_R_net_cad_k_mw_yr']:,.1f} CAD k/MW-yr), and using pooled DCS trip rates ({s3['hurried_E_trip_125_mwh_yr']:,.0f} MWh/yr at T125) selects {r_hur['call']} (CAD {r_hur['tiers'][r_hur['call']]:.2f} million vs T100 CAD {r_hur['tiers']['T100']:.2f} million); ruled out by the {s1['k_hat']:.4f} Bank C anchoring slope and {s1['z_shift_a']:.1f}/{s1['z_shift_b']:.1f} sigma repowering shift, the {s2['wh_t']:.1f} Wu-Hausman endogeneity statistic, and the {s3['rate_balanced']:.1f} vs {s3['rate_skewed']:.1f} three-bank vs one/two-bank matched-load trip contrast.
+2. Fitting pilot-trained inverse OLS for commissioning ({s1['rigorous_C_eff_mw']:.2f} MW), standard tranche-and-load OLS on competing supply ({s2['rigorous_R_net_cad_k_mw_yr']:,.1f} CAD k/MW-yr), and a per-bank own-load spline ({s3['rigorous_E_trip_125_mwh_yr']:,.0f} MWh/yr at T125) selects {r_rig['call']} (CAD {r_rig['tiers'][r_rig['call']]:.2f} million vs T100 CAD {r_rig['tiers']['T100']:.2f} million; dropping Step 2 or Step 3 alone flips to {r_d2['call']}); ruled out by pilot EIV reliability ({s1['pilot_reliability']:.3f}) under repowered prior shift, scheduled intertie first-stage F = {s2['fs_f']:,.1f} and Wu-Hausman t = {s2['wh_t']:.1f}, and cross-bank thermal coupling t = {s3['t_cross']:.1f}.
 """
     path = os.path.join(TASK_DIR, "submission.md")
     with open(path, "w", encoding="utf-8", newline="\n") as fh:

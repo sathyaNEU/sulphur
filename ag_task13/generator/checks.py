@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""Comprehensive Stage 3 verification suite for ag_task13 v3.
+"""Comprehensive Stage 3 verification suite for ag_task13 v4.
 
 Asserts:
   - Semantic forks SF1 through SF10 (every alternative ruled out or convergent on T100)
+  - Review 2 stability invariants (row vs module-mean S1 gap < 0.25 MW, observed high-load
+    3-bank hours >= 1,500 at T100 and >= 400 at T125, row-S1 + direct log-link MWh S3 holds
+    T100 by >= CAD 10M with C_flip gap >= 4.0 MW)
   - Bar block R1 through R7 (pack structure, ETL neutrality and CLI flags, 1-line guard
-    4 silent failures, distractor deletion invariance, 294-combo internal Cartesian sweep,
+    4 silent failures, distractor deletion invariance, 624-combo internal Cartesian sweep,
     step independence and lattice separation, golden pipeline and XML/formula integrity)
 """
 import csv
@@ -152,15 +155,12 @@ def run_all_checks():
         check("R4_bid_json_net_val_match", j1["expected_net_annual_value_cad_m"] == g_bid["expected_net_annual_value_cad_m"])
         check("R4_bid_json_ceff_match", j1["fast_ramp_headroom_mw"]["Facility_Ceff_mw"] == g_bid["fast_ramp_headroom_mw"]["Facility_Ceff_mw"])
         check("R4_bid_json_rnet_match", j1["clearing_margin_2028"]["R_net_cad_k_mw_yr"] == g_bid["clearing_margin_2028"]["R_net_cad_k_mw_yr"])
-        check("R4_bid_json_e120_match", j1["curtailment_risk_envelope"]["simultaneous_exposure_120mw_mwh_yr"] == g_bid["curtailment_risk_envelope"]["simultaneous_exposure_120mw_mwh_yr"])
+        check("R4_bid_json_e125_match", j1["curtailment_risk_envelope"]["simultaneous_exposure_125mw_mwh_yr"] == g_bid["curtailment_risk_envelope"]["simultaneous_exposure_125mw_mwh_yr"])
 
-    # --- SF1 to SF10 Semantic Fork Assertions and Full 336-Combination Internal Sweep ---
-    s1_vmodes = ["golden", "v_fwd_row", "v_fwd_int", "v_eiv_deming", "v_eiv_row", "v_all_inv", "v_med_mod"]
-    s2_vmodes = ["golden", "v_3corr_2sls", "v_per_tranche_2sls", "v_huber_2sls", "v_binary_wald", "v_year_fe_2sls"]
-    s3_vmodes = [
-        "golden", "v_joint_quad", "v_joint_main_lo", "v_bank_fe_joint",
-        "v_poisson_irls", "v_plant_pair_ols", "v_weather_ctrl_joint", "v_power_law_poisson",
-    ]
+    # --- SF1 to SF10 Semantic Fork Assertions and Full 624-Combination Internal Sweep ---
+    s1_vmodes = list(core.S1_VMODES)
+    s2_vmodes = list(core.S2_VMODES)
+    s3_vmodes = list(core.S3_VMODES)
 
     s1_vars = {m: core.fit_step1(world, m) for m in s1_vmodes}
     s2_vars = {m: core.fit_step2(world, m) for m in s2_vmodes}
@@ -168,17 +168,18 @@ def run_all_checks():
     s1_g, s2_g, s3_g = s1_vars["golden"], s2_vars["golden"], s3_vars["golden"]
     s1_h, s2_h, s3_h = core.fit_step1(world, "hurried"), core.fit_step2(world, "hurried"), core.fit_step3(world, "hurried")
     s1_r, s2_r, s3_r = core.fit_step1(world, "rigorous"), core.fit_step2(world, "rigorous"), core.fit_step3(world, "rigorous")
-    s3_pq = core.fit_step3(world, "plant_quad_rival")
+    s3_d = core.fit_step3(world, "direct")
 
     # SF1: Non-acceptance abort rows excluded per Schedule BV-FFR-2028 Section 1.2
     raw_comm = list(csv.DictReader(open(os.path.join(TARGET_DIR, "commissioning_ramp_tests_2025_2027.csv"), encoding="utf-8")))
     n_dry = sum(1 for r in raw_comm if r["test_status"] in ("DRY_RUN_ABORT", "BENCH_DIAG"))
     check("SF1_non_acceptance_excluded", n_dry > 100 and len(world["s1_rows"]) == 6720, f"n_dry={n_dry} len={len(world['s1_rows'])}")
 
-    # SF2: Step 1 forward EIV variants hold T100; pilot inverse OLS ruled out by EIV reliability and repowered shift
+    # SF2: Step 1 forward EIV variants hold T100; row vs module-mean tightly convergent; inverse OLS ruled out
     for m in s1_vmodes:
         vt = core.evaluate_tiers(s1_vars[m]["c_eff"], s2_g["r_net"], s3_g["e_trip"])
         check(f"SF2_variant_{m}_holds_T100", max(core.TIERS, key=lambda t: vt[t]) == "T100")
+    check("SF2_row_vs_mod_tight", abs(s1_vars["v_fwd_row"]["c_eff"] - s1_g["c_eff"]) < 0.25, f"diff={abs(s1_vars['v_fwd_row']['c_eff'] - s1_g['c_eff']):.4f}")
     check("SF2_inverse_ols_ruled_out", s1_g["reliability"] < 0.45 and s1_g["z_shift_a"] > 50.0 and s1_g["z_shift_b"] > 50.0)
 
     # SF3: Bank C direct PMU audit vs inverted Bank C workbench agree closely and hold T100
@@ -193,15 +194,20 @@ def run_all_checks():
         vt = core.evaluate_tiers(s1_g["c_eff"], s2_vars[m]["r_net"], s3_g["e_trip"])
         check(f"SF5_variant_{m}_holds_T100", max(core.TIERS, key=lambda t: vt[t]) == "T100")
 
-    # SF6: Step 3 joint bank-pair bilinear coupling vs own-load / plant-aggregate ruled out by matched-load contrast and t_cross
-    check("SF6_shared_bus_coupling_evidence", s3_g["rate_balanced"] - s3_g["rate_skewed"] > 20.0 and s3_g["t_cross"] > 12.0 and s3_g["corr_own_other"] < -0.2)
+    # SF6: Step 3 joint bank-pair bilinear coupling + observed high-load 3-bank operating support
+    check("SF6_shared_bus_coupling_evidence", s3_g["rate_balanced"] - s3_g["rate_skewed"] > 25.0 and s3_g["t_cross"] > 15.0 and s3_g["corr_own_other"] < -0.10)
+    check("SF6_observed_high_load_support", s3_g["hrs_ge_t100"] >= 1500 and s3_g["hrs_ge_t125"] >= 400, f"hrs100={s3_g['hrs_ge_t100']} hrs125={s3_g['hrs_ge_t125']}")
 
-    # SF7: All 8 Step 3 joint specification variants (including Power-law Poisson) hold T100 and sit inside Step 3 bands
+    # SF7: All 13 Step 3 joint specification variants (incl. direct log-link MWh and logprod+THD) hold T100 and sit inside Step 3 bands
+    b075 = fig["step3"]["bands"]["E_trip_075_mwh_yr"]
+    b100 = fig["step3"]["bands"]["E_trip_100_mwh_yr"]
+    b125 = fig["step3"]["bands"]["E_trip_125_mwh_yr"]
     for m in s3_vmodes:
         vt = core.evaluate_tiers(s1_g["c_eff"], s2_g["r_net"], s3_vars[m]["e_trip"])
         check(f"SF7_variant_{m}_holds_T100", max(core.TIERS, key=lambda t: vt[t]) == "T100")
-        check(f"SF7_variant_{m}_in_e100_band", 58500.0 <= s3_vars[m]["e_trip_100"] <= 65500.0, f"{m}: {s3_vars[m]['e_trip_100']}")
-        check(f"SF7_variant_{m}_in_e120_band", 79500.0 <= s3_vars[m]["e_trip_120"] <= 93500.0, f"{m}: {s3_vars[m]['e_trip_120']}")
+        check(f"SF7_variant_{m}_in_e075_band", b075[0] <= s3_vars[m]["e_trip_075"] <= b075[1], f"{m}: {s3_vars[m]['e_trip_075']} vs {b075}")
+        check(f"SF7_variant_{m}_in_e100_band", b100[0] <= s3_vars[m]["e_trip_100"] <= b100[1], f"{m}: {s3_vars[m]['e_trip_100']} vs {b100}")
+        check(f"SF7_variant_{m}_in_e125_band", b125[0] <= s3_vars[m]["e_trip_125"] <= b125[1], f"{m}: {s3_vars[m]['e_trip_125']} vs {b125}")
 
     # Realism sanity: Alberta seasonal weather (winter cold, summer warm)
     amb_arr = world["s3_dispatch"]["amb_temp"]
@@ -218,34 +224,41 @@ def run_all_checks():
     check("SF8_mc_matches_closed_form", max(core.TIERS, key=lambda t: mc_tiers[t]) == "T100" and abs(mc_tiers["T100"] - fig["valuation"]["tiers"]["T100"]["net_value_cad_m"]) < 0.15)
 
     # SF9: Maximize expected net annual value V(K) pinned in Schedule BV-FFR-2028 Section 3.2
-    check("SF9_unique_peak_T100", fig["valuation"]["margin_over_T080_cad_m"] > 4.0 and fig["valuation"]["margin_over_T120_cad_m"] > 6.0)
+    check("SF9_unique_peak_T100", fig["valuation"]["margin_over_T075_cad_m"] > 8.0 and fig["valuation"]["margin_over_T125_cad_m"] > 12.0)
 
     # SF10: Latest canonical sequence per observation retains exact 26,280 clearing and 78,840 bank-dispatch rows
     check("SF10_canonical_dedup_exact", fig["etl_health"]["staged_rows"]["aeso_clearing"] == 26280 and fig["etl_health"]["staged_rows"]["bank_dispatch"] == 78840)
 
-    # --- R5: Full 336-Combination Internal Cartesian Sweep ---
+    # --- R5: Full 624-Combination Internal Cartesian Sweep + Review 2 Combined Stability ---
     flips = 0
     total = 0
+    min_m075 = 1e9
+    min_m125 = 1e9
     for m1 in s1_vmodes:
         for m2 in s2_vmodes:
             for m3 in s3_vmodes:
                 total += 1
                 vt = core.evaluate_tiers(s1_vars[m1]["c_eff"], s2_vars[m2]["r_net"], s3_vars[m3]["e_trip"])
+                min_m075 = min(min_m075, vt["T100"] - vt["T075"])
+                min_m125 = min(min_m125, vt["T100"] - vt["T125"])
                 if max(core.TIERS, key=lambda t: vt[t]) != "T100":
                     flips += 1
-    check("R5_336_internal_cartesian_zero_flips", total == 336 and flips == 0, f"flips={flips}/{total}")
+    check("R5_624_internal_cartesian_zero_flips", total == 624 and flips == 0 and min_m075 >= 8.0 and min_m125 >= 8.0, f"flips={flips}/{total} min075={min_m075:.2f} min125={min_m125:.2f}")
+    check("R5_review2_killer_combo_holds_T100", fig["valuation"]["routes"]["row_s1_pl_mwh_s3"]["call"] == "T100" and fig["valuation"]["row_s1_pl_mwh_s3_margin_cad_m"] >= 10.0 and fig["valuation"]["c_flip_gap_mw"] >= 4.0)
 
     # --- R6: Step Separation and Distinct Wrong Calls ---
     def best_of(a, b, c):
         vt = core.evaluate_tiers(a["c_eff"], b["r_net"], c["e_trip"])
         return max(core.TIERS, key=lambda t: vt[t])
 
-    check("R6_drop_s1_flips_T080", best_of(s1_r, s2_g, s3_g) == "T080")
-    check("R6_drop_s2_flips_T120", best_of(s1_g, s2_r, s3_g) == "T120")
-    check("R6_drop_s3_flips_T120", best_of(s1_g, s2_g, s3_r) == "T120")
-    check("R6_plant_quad_flips_T120", best_of(s1_g, s2_g, s3_pq) == "T120")
-    check("R6_hurried_flips_T080", best_of(s1_h, s2_h, s3_h) == "T080")
-    check("R6_rigorous_flips_T080", best_of(s1_r, s2_r, s3_r) == "T080")
+    check("R6_drop_s1_flips_T075", best_of(s1_r, s2_g, s3_g) == "T075")
+    check("R6_drop_s1_raw_flips_T075", best_of(s1_h, s2_g, s3_g) == "T075")
+    check("R6_drop_s2_flips_T125", best_of(s1_g, s2_r, s3_g) == "T125")
+    check("R6_drop_s3_flips_T125", best_of(s1_g, s2_g, s3_r) == "T125")
+    check("R6_drop_s3_direct_flips_T125", best_of(s1_g, s2_g, s3_d) == "T125")
+    check("R6_drop_s3_hurried_flips_T125", best_of(s1_g, s2_g, s3_h) == "T125")
+    check("R6_hurried_flips_T075", best_of(s1_h, s2_h, s3_h) == "T075")
+    check("R6_rigorous_flips_T075", best_of(s1_r, s2_r, s3_r) == "T075")
     check("R6_fix_s1_only_not_T100", best_of(s1_g, s2_r, s3_r) != "T100")
     check("R6_fix_s2_only_not_T100", best_of(s1_r, s2_g, s3_r) != "T100")
     check("R6_fix_s3_only_not_T100", best_of(s1_r, s2_r, s3_g) != "T100")
@@ -298,10 +311,11 @@ def run_all_checks():
     check("R7_wb_rnet_formula_eval", abs(rnet_wb - fig["step2"]["R_net_cad_k_mw_yr"]) < 0.2, f"{rnet_wb} vs {fig['step2']['R_net_cad_k_mw_yr']}")
 
     ws_bm = wb["Bank_Curtailment_Model"]
-    check("R7_bm_e120_formula", str(ws_bm["F16"].value) == "=3*8.76*E16*$B$8")
-    rate_120_wb = float(ws_bm["B4"].value) + float(ws_bm["B5"].value) * 40.0 + float(ws_bm["B6"].value) * 40.0 * 80.0
-    e120_wb = 3.0 * 8.76 * rate_120_wb * float(ws_bm["B8"].value)
-    check("R7_wb_e120_formula_eval", abs(e120_wb - fig["step3"]["E_trip_120_mwh_yr"]) < 5.0, f"{e120_wb} vs {fig['step3']['E_trip_120_mwh_yr']}")
+    check("R7_bm_e125_formula", str(ws_bm["F16"].value) == "=3*8.76*E16*$B$8")
+    li_125, lo_125 = 125.0 / 3.0, 250.0 / 3.0
+    rate_125_wb = float(ws_bm["B4"].value) + float(ws_bm["B5"].value) * li_125 + float(ws_bm["B6"].value) * li_125 * lo_125
+    e125_wb = 3.0 * 8.76 * rate_125_wb * float(ws_bm["B8"].value)
+    check("R7_wb_e125_formula_eval", abs(e125_wb - fig["step3"]["E_trip_125_mwh_yr"]) < 5.0, f"{e125_wb} vs {fig['step3']['E_trip_125_mwh_yr']}")
 
     ws_cv = wb["Contract_Valuation_Curve"]
     check("R7_cv_net_formula_T100", str(ws_cv["L12"].value) == "=D12-K12")
@@ -324,7 +338,7 @@ def run_all_checks():
         txt = open(fp, encoding="utf-8").read()
         check(f"R7_no_ampersand_{os.path.basename(fp)}", "&" not in txt, f"ampersand found in {fp}")
 
-    print(f"CHECKS PASS: {PASSED} assertions passed (SF1-SF10, R1-R7, 0/336 Cartesian flips, 4/4 silent ETL guard failures)")
+    print(f"CHECKS PASS: {PASSED} assertions passed (SF1-SF10, R1-R7, 0/624 Cartesian flips, min margin +{min(min_m075, min_m125):.2f}M, 4/4 silent ETL guard failures)")
 
 
 if __name__ == "__main__":
