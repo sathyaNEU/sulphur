@@ -1,118 +1,150 @@
 {
   "task": "task33",
   "project": "sulfur",
-  "architecture": "v7",
-  "drawn": "2026-12-12",
-  "slot_note": "Full Architecture 7 refresh into Chilean solar radiometry accreditation metrology (AURCC) on three genuinely open lessons (0 closed strategies, 0 approved-method reuse, 0/6 house-template tells).",
+  "architecture": "v8",
+  "drawn": "2026-12-17",
+  "slot_note": "Architecture 8 full non-templated rebuild into AURC FY2027/28 automated radiometry watchdog threshold optimization (policy_dial_or_rule_optimization / monitoring_rule_with_alerts) carrying forward reviewer-praised enclosure polarity and de-synopted spectral onset plus virgin fan-hold voltage crossing (response_at_crossing_point).",
   "domain": "physical-environmental-sciences",
   "client_domain": "physical-environmental-sciences",
   "subdomain": "sensor-calibration-measurement",
-  "niche": "Andean University Radiometry & Calibration Consortium (AURCC) biennial ISO/IEC 17025 accreditation audit certifying seven northern Chilean high-altitude solar radiometry observatories against a 420.0 annual out-of-tolerance measurement-hour ceiling across continuous-time state-dependent pyranometer check occupancy, opposite-signed ventilated pyrheliometer manifold pressure-balance thermal drift, and de-synopted own-norm onset dating of cross-network spectral tracker fault cascades.",
   "objective": "data-quality-monitoring",
-  "shape": "10",
-  "decision_type": "designation_set",
-  "answer_unit": "set_of_items",
-  "answer": "4 Suspended (Atacama Crest 740.0 h, Pampa Salar 528.0 h, Elqui Ridge 517.9 h, Huasco Bench 476.1 h) | 3 Certified (Vallenar Basin 343.7 h, Taltal Bluff 336.8 h, Copiapo Mesa 331.9 h) against 420.0 h/yr.",
-  "answer_source": "task33/generator/core.py, seed 3307",
+  "niche": "Andean University Radiometry Consortium (AURC) FY2027/28 automated irradiance-watchdog alert threshold optimization across six northern Chilean observatories minimizing expected annual QA cost across barometry-signed enclosure thermal drift, de-synopted own-norm spectral cascade origination, and per-pyranometer DC-bus fan-hold voltage crossing false-alarm dispatches.",
+  "shape": "04",
+  "answer_shape": "monitoring-rule",
+  "weight": "metric-or-rule-design",
+  "decision_type": "dial_setting",
+  "answer_unit": "named_option",
+  "scoring_unit": "other",
+  "answer": "Set the FY2027/28 automated watchdog alert threshold to 10 W/m^2 (T10, expected annual QA cost CLP 1,964.76 M, saving CLP 399.49 M/yr against legacy 15 W/m^2 and rejecting the 16 W/m^2 shortcut choice).",
+  "answer_source": "task33/generator/core.py, seed 3308",
   "gap": [
     "objective",
-    "population"
+    "rule"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
-    "G12",
+    "G3",
     "G16",
-    "G3"
+    "G12"
   ],
-  "gate_g": "method_or_model_selection",
+  "gate_g": "decomposition_attribution",
   "calibration_form": "none",
-  "stump_strategy": "informative_censoring",
+  "stump_strategy": "decomposition_attribution",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "published_series",
+  "context_artifact": "monitoring_export",
   "stump_class": "analytical",
-  "analyst_test": "After cleaning all logs and following every audit term literally, a careful analyst computes raw, LOCF, or non-informative CTMC pyranometer failure shares, fits an unsigned purge-magnitude thermal-drift GLM with high in-file CV R^2, and attributes spectral cascades by earliest alert timestamp or peak residual, inverting all six open observatories (10/100 on the v6 rubric).",
-  "domain_test": "Every decisive estimate is native solar-radiometry metrology: bidirectional state-dependent verification polling vs uplink suppression modeled by continuous-time 2-state MMPP MLE, aspirated pyrheliometer housing gauge-pressure sign masked by a 36 kPa Andean altitude gradient, and regional Andean clear-sky aerosol stripping with own-noise-floor onset dating of spectral tracker cascades; swapping nouns to another domain breaks the barometric altitude masking and radiative-gain threshold physics.",
+  "analyst_test": "After unifying the mid-2024 SQLite SCADA schema cutover, unit tags, UTC-04:00 bus timestamps, and latest JSON acceptance certificates, a careful analyst fits an unsigned purge-magnitude thermal-drift GLM with high CV R^2, attributes NDJSON spectral episodes by peak alert residual, and fits a smooth quadratic DC-bus voltage spline with unit FE on pyranometer false alarms without fan-hold crossing voltages, picking the loose 16 W/m^2 ceiling instead of 10 W/m^2 (10/100 on v6 rubric).",
+  "domain_test": "Every estimate rests on ISO-9060 solar radiometry instrumentation physics: aspirated pyrheliometer housing gauge-pressure polarity masked by a 36.1 kPa Andean elevation gradient, regional clear-sky synoptic aerosol stripping with quiet own-noise onset dating of spectral tracker cascades, and brushless pyranometer dome-fan stall crossings across individual factory hold voltages coupled to clear-sky GHI convective heating; swapping nouns to another field breaks the barometric altitude masking, radiative-gain cascade physics, and solar-irradiance dome heating law.",
   "layer2_family": "estimation_fit",
-  "layer2_pattern": "own:bidirectional_mmpp_check_occupancy_altitude_masked_manifold_sign_drift_and_desynopted_own_norm_cascade_onset",
+  "layer2_pattern": "own:enclosure_barometric_polarity_desynopted_spectral_onset_and_pyranometer_fan_hold_crossing_policy_dial",
   "layer1": [
-    "mixed ISO-8601 and Chilean DD-MM-YYYY timestamps across check logs and hourly telemetry",
-    "exact duplicate telemetry upload batches requiring key-level deduplication",
-    "mixed kPa and hPa pressure unit columns in weekly facility barometry logs",
-    "sensor mount serial re-assignments across maintenance cycles",
-    "two unlabelled geophysical distractor archives (geomagnetic magnetometer hourly log and seismic microtremor survey)"
+    "mid-2024 SQLite SCADA firmware schema cutover splitting weekly barometry across legacy and v2 tables",
+    "superseded hardware acceptance-certificate revisions inside nested JSON requiring latest-effective selection",
+    "mixed kPa and hPa pressure tags in SQLite barometry plus early-2022 mW/cm^2 spectral block and UTC-04:00 power-bus TSV timestamps",
+    "two unlabelled atmospheric distractors in Excel and JSON formats (radiosonde ozone profiles and sky-imager cloud index)"
   ],
   "stakeholder_role": "not stated in the prompt",
-  "role_family": "research_desk",
-  "scoring_unit": "other",
+  "role_family": "field_unit_lead",
+  "forum": "operations_desk",
+  "forcing_event": "season_or_peak",
+  "org_family": "university_or_school",
   "spine": {
-    "file": "spectral_residuals_hourly.csv",
-    "rows": 76650,
-    "entity": "one row is one daylight hour of clear-sky spectral irradiance residual telemetry for one Chilean solar radiometry observatory",
+    "file": "spectral_irradiance_residuals_2022_2026.csv",
+    "rows": 65700,
+    "entity": "one row is one daylight hour of clear-sky spectral irradiance residual telemetry for one Chilean observatory",
     "grain": "observatory x daylight_hour",
     "source": "synthetic"
   },
-  "forum": "auditor",
-  "forcing_event": "audit_or_inspection",
-  "org_family": "university_or_school",
   "world": {
-    "geography": "Chile (seven invented high-altitude solar radiometry observatories across Antofagasta, Atacama, and Coquimbo regions)",
+    "geography": "Chile (six northern Andean solar radiometry observatories across Antofagasta, Atacama, and Coquimbo)",
     "currency": "CLP",
-    "org_type": "Andean University Radiometry & Calibration Consortium (AURCC), an inter-university atmospheric and solar radiometry metrology consortium operating seven northern Chilean observatories",
+    "org_type": "Andean University Radiometry Consortium (AURC), operating six northern Chilean high-altitude solar radiometry observatories",
     "invented_names": [
-      "Andean University Radiometry & Calibration Consortium",
+      "Andean University Radiometry Consortium",
       "Atacama Crest",
       "Copiapo Mesa",
       "Elqui Ridge",
       "Huasco Bench",
       "Pampa Salar",
-      "Taltal Bluff",
-      "Vallenar Basin"
+      "Taltal Bluff"
     ],
     "people": [
-      "David Jaramillo",
-      "Francisco Almonacid",
-      "Viviana Montecinos",
-      "Paola Cáceres",
-      "Rubén Vega"
+      "Lucas Soto",
+      "Vicente Vidal",
+      "María Bustamante",
+      "Jorge Poblete",
+      "Tatiana López"
     ]
   },
   "deliverables": [
-    "aurcc_observatory_status.csv",
-    "aurcc_accreditation_workbook.xlsx",
-    "aurcc_accreditation_briefing.pptx"
+    "aurc_watchdog_calibration_workbook.xlsx",
+    "aurc_watchdog_policy_brief.pptx"
   ],
   "opening_move": "question-first",
-  "question_form": "how-many",
+  "question_form": "other",
   "shell": {
-    "question form": "how-many",
-    "second-sentence opener": "for",
-    "deliverable set": "csv+pptx+xlsx"
+    "question form": "what",
+    "second-sentence opener": "calibration",
+    "deliverable set": "pptx+xlsx"
   },
-  "driver": "Certifying monitoring sites against a uniform annual quality-defect tolerance depends on combining three physically disjoint instrument evaluations whose standard in-file models pass diagnostic checks while inverting opposite sites on separate axes: irregular diagnostic checks arrive at continuous-time latent-state-dependent intensities that accelerate on faulted sites and drop on throttled sites so raw shares, duration interpolation, and non-informative Markov chains all misstate true occupancy; a balanced split of oppositely pressurized instrument housings cancels signed adjustment slopes to zero while a large elevation pressure gradient hides the small gauge-pressure sign interaction behind a high-fit unsigned stress curve; and high-gain downstream receivers cross uniform alarm thresholds earlier and peak higher than quiet slow-ramping fault origins so alert-time and severity attribution reverse causality unless shared atmospheric variance is stripped and departures are timed against each site own quiet noise floor.",
-  "driver_concrete": "AURCC suspends Atacama Crest (740.0 h), Pampa Salar (528.0 h), Elqui Ridge (517.9 h), and Huasco Bench (476.1 h) while certifying Vallenar Basin (343.7 h), Taltal Bluff (336.8 h), and Copiapo Mesa (331.9 h) against 420.0 out-of-tolerance hours/year by fitting bidirectional 2-state MMPP occupancy MLE on pyranometer verification checks, reconstructing gauge-pressure signs from weekly barometry across 252 enclosures spanning a 36 kPa Andean elevation gradient to model opposite-signed purge-flow thermal drift, and stripping shared synoptic aerosol variation to date multi-site spectral tracker cascades by earliest own-norm departure.",
-  "stump": "A careful solver computing non-informative CTMC or LOCF pyranometer occupancy, fitting an unsigned purge-magnitude drift GLM on quarterly enclosure records, and assigning spectral cascades by earliest alert timestamp or peak deviation suspends Atacama Crest, Copiapo Mesa, Taltal Bluff, and Vallenar Basin while certifying Elqui Ridge, Huasco Bench, and Pampa Salar, earning 10/100 on the v6 rubric.",
-  "answer_shape": "defined-metric",
-  "weight": "measurement",
+  "lineage_shells": [
+    {
+      "question form": "what",
+      "second-sentence opener": "the",
+      "deliverable set": "csv+pptx+xlsx"
+    },
+    {
+      "question form": "where",
+      "second-sentence opener": "it",
+      "deliverable set": "pptx+xlsx"
+    },
+    {
+      "question form": "which",
+      "second-sentence opener": "a",
+      "deliverable set": "csv+xlsx"
+    },
+    {
+      "question form": "whether",
+      "second-sentence opener": "the",
+      "deliverable set": "csv+xlsx"
+    },
+    {
+      "question form": "other",
+      "second-sentence opener": "the",
+      "deliverable set": "csv+xlsx"
+    },
+    {
+      "question form": "how-many",
+      "second-sentence opener": "under",
+      "deliverable set": "pptx+xlsx"
+    },
+    {
+      "question form": "how-many",
+      "second-sentence opener": "for",
+      "deliverable set": "csv+pptx+xlsx"
+    }
+  ],
+  "driver": "Selecting one optimal network-wide automated quality-control alert threshold by minimizing expected annual field-verification dispatch cost plus unflagged radiometric degradation loss across three disjoint physical estimations: opposite-signed housing pressurization drift responses concealed behind a large elevation pressure gradient, quiet slow-ramping upstream cascade origins concealed behind a shared synoptic field and noisy high-gain downstream alarms, and per-instrument fan-stall false-alarm surges triggering strictly where a regulated power-bus shift crosses each unit own factory hold voltage rather than smoothly along raw bus voltage.",
+  "driver_concrete": "AURC sets its FY2027/28 automated watchdog alert threshold to 10 W/m^2 (CLP 1,964.76 M/yr) rather than keeping legacy 15 W/m^2 (CLP 2,364.25 M/yr) or loosening to 16 W/m^2 by combining barometry-signed pyrheliometer enclosure thermal drift (Elqui Ridge 535.94 h, Copiapo Mesa 70.15 h, network 2,126.48 h), de-synopted own-norm upstream spectral-tracker cascade onset hours (Huasco Bench 305.76 h, Taltal Bluff 80.32 h, upstream 846.45 h), and irradiance-coupled broadband pyranometer false-alarm dispatches projected across individual unit fan-hold voltage crossings (Atacama Crest 88.93, Huasco Bench 905.62 at 8 W/m^2).",
+  "stump": "A careful solver fitting a signed-plus-unsigned thermal-drift GLM on enclosure records alone, attributing NDJSON spectral alerts by peak residual or alert timestamp, and fitting a smooth quadratic DC-bus voltage + pyranometer-FE probability curve without hardware acceptance fan-hold voltages misses all six graded figures and selects the loose 16 W/m^2 ceiling, earning 10/100 on the v6 rubric.",
   "chain_signature": [
     "framing",
     "assembly-reconciliation",
-    "missingness-measurement",
     "modeling",
     "investigation-loops",
-    "validation",
+    "uncertainty",
     "synthesis"
   ],
-  "results": "R0 conformed radiometry archives; R1a/R1b Step 1 pyranometer MMPP occupancy (Pampa Salar 303.76 h, Vallenar Basin 94.01 h); R2a/R2b Step 2 enclosure manifold-sign thermal drift (Elqui Ridge 265.83 h, Copiapo Mesa 115.13 h); R3a/R3b Step 3 de-synopted own-norm spectral tracker faults (Huasco Bench 270.82 h, Taltal Bluff 71.97 h); R7 ungraded Combine certification call verified by archive falsification checks F1-F3.",
-  "one_fact_test": "No single sentence rescues more than one-third of results (every stump fixed alone adds 25/100 and leaves the call missed at 35/100; every coded one-fact shortcut keeps 0% of its step).",
+  "results": "R0 conformed SQLite/CSV/NDJSON/TSV/JSON archives; R1a/R1b Step 1 enclosure thermal drift (Elqui Ridge 535.94 h, Copiapo Mesa 70.15 h); R2a/R2b Step 2 spectral primary faults (Huasco Bench 305.76 h, Taltal Bluff 80.32 h); R3a/R3b Step 3 pyranometer fan-hold crossing false alarms at 8 W/m^2 (Atacama Crest 88.93, Huasco Bench 905.62); R4 optimal watchdog alert threshold 10 W/m^2 (T10).",
+  "one_fact_test": "No single sentence rescues more than one third of results (fixing any single stump alone raises reflex score from 10 to 35 while leaving the threshold call missed; every coded one-fact shortcut keeps 0% of its step).",
   "strategy_label": "UNTESTED",
   "doctrine": "independent-steps-2026-12-07",
   "depth_level": 5,
   "mechanism_source": "design_note",
-  "differentiation": {},
   "lineage": [
     {
       "architecture": "v1",
@@ -422,61 +454,76 @@
         "second-sentence opener": "under",
         "deliverable set": "pptx+xlsx"
       }
+    },
+    {
+      "architecture": "v7",
+      "fate": "returned 2026-12-13 (Rebuild, c6f70dbb): reused additive 3-channel per-site threshold template, boilerplate cleaning opening, F1-F3/drop-one/method-grid closeout, and retired MMPP lesson; Response 1 scored 35.0/100 (solved Step 1 MMPP R163, missed enclosure polarity Step 2 L136 0/7 and spectral onset Step 3 L137 0/7). Reviewer praised enclosure polarity and de-synopted spectral onset as worth carrying into a differently shaped task; rebuilt as v8 monitoring-rule policy-dial optimization.",
+      "driver": "Certifying monitoring sites against a uniform annual quality-defect tolerance depends on combining three physically disjoint instrument evaluations whose standard in-file models pass diagnostic checks while inverting opposite sites on separate axes: irregular diagnostic checks arrive at continuous-time latent-state-dependent intensities that accelerate on faulted sites and drop on throttled sites so raw shares, duration interpolation, and non-informative Markov chains all misstate true occupancy; a balanced split of oppositely pressurized instrument housings cancels signed adjustment slopes to zero while a large elevation pressure gradient hides the small gauge-pressure sign interaction behind a high-fit unsigned stress curve; and high-gain downstream receivers cross uniform alarm thresholds earlier and peak higher than quiet slow-ramping fault origins so alert-time and severity attribution reverse causality unless shared atmospheric variance is stripped and departures are timed against each site own quiet noise floor.",
+      "driver_concrete": "AURCC suspends Atacama Crest (740.0 h), Pampa Salar (528.0 h), Elqui Ridge (517.9 h), and Huasco Bench (476.1 h) while certifying Vallenar Basin (343.7 h), Taltal Bluff (336.8 h), and Copiapo Mesa (331.9 h) against 420.0 out-of-tolerance hours/year by fitting bidirectional 2-state MMPP occupancy MLE on pyranometer verification checks, reconstructing gauge-pressure signs from weekly barometry across 252 enclosures spanning a 36 kPa Andean elevation gradient to model opposite-signed purge-flow thermal drift, and stripping shared synoptic aerosol variation to date multi-site spectral tracker cascades by earliest own-norm departure.",
+      "stump": "A careful solver computing non-informative CTMC or LOCF pyranometer occupancy, fitting an unsigned purge-magnitude drift GLM on quarterly enclosure records, and assigning spectral cascades by earliest alert timestamp or peak deviation suspends Atacama Crest, Copiapo Mesa, Taltal Bluff, and Vallenar Basin while certifying Elqui Ridge, Huasco Bench, and Pampa Salar, earning 10/100 on the v6 rubric.",
+      "skeleton": {
+        "decision_form": "certify_figure_against_line",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "state_dependent_observation_intensity",
+          "customer_specific_response",
+          "dated_cause_by_own_metric"
+        ],
+        "mechanisms": [
+          "bidirectional_alarm_polling_vs_uplink_suppression_mmpp_pyranometer_occupancy",
+          "altitude_masked_aspirated_manifold_gauge_pressure_sign_purge_thermal_drift",
+          "desynopted_own_noise_floor_onset_dating_of_high_gain_spectral_tracker_cascades"
+        ],
+        "detection": [
+          "record_time_against_event_time",
+          "second_source_at_other_grain",
+          "onset_order_against_own_norm"
+        ],
+        "moves": [
+          "em_latent_fit",
+          "per_unit_model_then_rank",
+          "changepoint_on_own_metric",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "second_grain_source",
+          "event_timeline",
+          "reference_register",
+          "unused_distractor"
+        ]
+      },
+      "shell": {
+        "question form": "how-many",
+        "second-sentence opener": "for",
+        "deliverable set": "csv+pptx+xlsx"
+      }
     }
   ],
-  "lineage_shells": [
-    {
-      "question form": "what",
-      "second-sentence opener": "the",
-      "deliverable set": "csv+pptx+xlsx"
-    },
-    {
-      "question form": "where",
-      "second-sentence opener": "it",
-      "deliverable set": "pptx+xlsx"
-    },
-    {
-      "question form": "which",
-      "second-sentence opener": "a",
-      "deliverable set": "csv+xlsx"
-    },
-    {
-      "question form": "whether",
-      "second-sentence opener": "the",
-      "deliverable set": "csv+xlsx"
-    },
-    {
-      "question form": "other",
-      "second-sentence opener": "the",
-      "deliverable set": "csv+xlsx"
-    },
-    {
-      "question form": "how-many",
-      "second-sentence opener": "under",
-      "deliverable set": "pptx+xlsx"
-    }
-  ],
-  "notes": "Architecture 7 full refresh after arch 6 Response 1 (60.0/100) and 2026-12-11 open-lesson / house-template audit, with Stage 4 Pass 1 core repair (N_ENC_HIST=36 shuffled polarity across 252 enclosures, positive dust AOD >= 0.15, float-stride Step 3 episodes through late Dec 2026, 96-variant battery including LOO-Med/MAD and [-10,+6] window). Uses three genuinely open lessons (state_dependent_observation_intensity, customer_specific_response, dated_cause_by_own_metric), 0 closed strategies, 0/6 house-template tells, CORE PASS level 5 on seed 3307 with min margin/spread 6.35x.",
+  "differentiation": {},
+  "notes": "Architecture 8 full non-templated rebuild after 2026-12-13 Rebuild audit of v7 (c6f70dbb). Replaces additive per-site threshold template and retired MMPP lesson with single-dial monitoring-rule cost optimization (policy_dial_or_rule_optimization / monitoring_rule_with_alerts) across 6+ domain-native file formats, zero boilerplate cleaning, zero F1-F3/drop-one/method-grid closeout, and three open zero-collision lessons (response_at_crossing_point, customer_specific_response, dated_cause_by_own_metric). CORE PASS level 5 on seed 3308 across 64/64 variants, 6/6 +-20% forcing perturbations, and 5/5 seeds.",
   "skeleton": {
-    "decision_form": "certify_figure_against_line",
-    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+    "combination_structure": "policy_dial_or_rule_optimization",
+    "decision_form": "monitoring_rule_with_alerts",
+    "answer_pattern": "figure_crosses_bar",
     "lessons": [
-      "state_dependent_observation_intensity",
+      "response_at_crossing_point",
       "customer_specific_response",
       "dated_cause_by_own_metric"
     ],
     "mechanisms": [
-      "bidirectional_alarm_polling_vs_uplink_suppression_mmpp_pyranometer_occupancy",
-      "altitude_masked_aspirated_manifold_gauge_pressure_sign_purge_thermal_drift",
-      "desynopted_own_noise_floor_onset_dating_of_high_gain_spectral_tracker_cascades"
+      "pyranometer_ventilator_fan_stall_at_unit_hold_voltage_crossing",
+      "altitude_masked_manifold_gauge_sign_purge_thermal_drift",
+      "desynopted_own_noise_floor_onset_spectral_tracker_cascades"
     ],
     "detection": [
-      "record_time_against_event_time",
+      "naive_depends_on_what_it_should_not",
       "second_source_at_other_grain",
       "onset_order_against_own_norm"
     ],
     "moves": [
-      "em_latent_fit",
+      "fit_on_producing_state_read_at_target",
       "per_unit_model_then_rank",
       "changepoint_on_own_metric",
       "variant_sweep_holds_call"
@@ -486,9 +533,9 @@
       "primary_record",
       "second_grain_source",
       "event_timeline",
-      "reference_register",
+      "schedule_or_plan",
       "unused_distractor"
     ]
   },
-  "registered": "2026-12-12T03:56:54Z"
+  "registered": "2026-12-17T19:39:20Z"
 }

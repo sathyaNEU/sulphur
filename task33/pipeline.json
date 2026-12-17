@@ -1,684 +1,652 @@
 {
- "task": "task33",
- "status": "RUNS",
- "domain": "physical-environmental-sciences",
- "subdomain": "sensor-calibration-measurement",
- "objective": "data-quality-monitoring",
- "stage": 6,
- "stage_name": "runs",
- "updated": "2026-12-12",
- "doctrine": "independent-steps-2026-12-07",
- "architecture": 7,
- "resume": "RUNS (architecture 7, SUBMIT): Response 1 triaged SUBMIT at 35.0/100 (counterfactual 35.0/100, call missed: 3 Suspended vs golden 4 Suspended; Step 1 made 7/7 [R163], Step 2 stumped 0/7 [L136, method_shortcut], Step 3 stumped 0/7 [L137, unfinished_or_dismissed]); in-house Holistic Audit v6 PASSED score 5/5 (Run 1 0.35, 0 failed checks, 0 blocking must_fix); mandatory ## How is each model stumped? emitted via generator/writeup.py (stump_block_check PASS 1,423 words, figures_check PASS 340/0 absent, steps_block_check PASS). Awaiting author confirmation to mark SUBMITTED.",
- "history": [
-  {
-   "date": "2026-12-07",
-   "event": "slot taken (status.py new); Root-Cause Analysis in physical-environmental-sciences / reliability-life-data; the core is being drawn"
-  },
-  {
-   "date": "2026-12-07",
-   "event": "core proved (generator/core.py, seed 14, CORE PASS level 4), card registered (WARN, no BLOCK), design note to precut exit 0, prompt drafted to voice-check PASS; handed to /build from stage 3"
-  },
-  {
-   "date": "2026-12-07",
-   "event": "hardening round on the core: lines moved to 11 and 32 with A, B and D in the middle band (a line each side of both components), the truck-side defect made fast, the rebuild interval 9,000 from 2024, a second-order repeat check, the cut-off family priced setting by setting with two lagged fits and the comparison with new struts added; seed 14 CORE PASS level 4, precut exit 0, card re-registered (WARN, no BLOCK), prompt unchanged; the seed sweep stands at 5 of 8 on every row and 8 of 8 on the battery row"
-  },
-  {
-   "date": "2026-12-08",
-   "event": "architecture 2: re-rooted to the Corran Harbour Authority's lantern retrofit (Data Quality, Monitoring & Alerting in reliability-life-data); architecture 1 (strut workshops) spent at design; core proved (generator/core.py, seed 12, CORE PASS level 4, every K row), card re-registered (WARN, no BLOCK), design note rewritten to precut exit 0, prompt to voice-check PASS; handed to /build from stage 3"
-  },
-  {
-   "date": "2026-12-08",
-   "event": "architecture 2 brought to the client's spec of 2026-12-07 on the same world: one recommendation fed by three independent steps (step 1 hard, the hours an unmonitored outage leaves its light dark and the year just ended's dark hours; step 2 hard, the monitored lanterns' unavailable hours in 2027-28 and the year just ended; step 3 demanding, the expected outages with the works programme and the outage rates per lit year), every graded figure in one step, the district Combine ungraded, the prompt asking per district; core proved under corelib v6 (seed 12, CORE PASS level 4, every K row), card re-registered (WARN, no BLOCK), design note rewritten to precut exit 0, prompt to voice-check PASS; handed to /build from stage 3"
-  },
-  {
-   "date": "2026-12-08",
-   "event": "stage 3 built from the Build brief: generator around core.py (world, pack, docs, build, reader, results, deliver, writeup, metadata, checks with SF1 to SF19, verify), 15 pack files, the workbook and the deck, submission.md, metadata.json; the pack's figures equal core.py's on the world; effort.py exit 0 (one hard step lost 58, both 30, reflex 30, rigorous and the run routes 30, K5 44, 1541 variants, nearest approach 0.218); gates.py --full 1 FAIL (heart: ban.strategy informative_censoring against ag_task12 v3, a card-level BLOCK the build cannot clear), 3 WARN (precut nearest chains, leak REVIEW, checks Z5 solar tails from the frozen insolation); audit_containers PASS; two byte-identical builds"
-  },
-  {
-   "date": "2026-12-08",
-   "event": "second design pass opened: guard.py heart BLOCK (ban.strategy informative_censoring against ag_task12 v3) and a solar record above the top-of-atmosphere irradiation sent the core back from stage 3; the solar record re-modelled as the top-of-atmosphere irradiation times a clearness index bounded at 0.77 with day-to-day persistence (seasonal means kept) and proved in the architect's scratch on the current core (seed 12, CORE PASS level 4, every K row, nearest approach 0.239); no replacement for step 1 passed within the budget (lens fouling prototyped and earned by a per-district path fit; five others killed on paper); core.py, the card and the prompt unchanged; awaiting the coordinator's ruling"
-  },
-  {
-   "date": "2026-12-08",
-   "event": "solar record bounded and re-proved: the daily exposure is now the top-of-atmosphere irradiation at 42.1 S times a clearness index bounded at 0.77 with day-to-day persistence (seasonal means kept); S1, S2 and step 3 otherwise unchanged; core.py seed 12 CORE PASS level 4 with every K row, nearest approach 0.239; step 2's figures and bands refreshed in the note (East Passage 3,081 hours in 2027-28, band 2,842 to 3,389; 2,324 in the year just ended, band 2,110 to 2,493), steps 1 and 3 unmoved; the Build brief carries the solar model and the depot ruling (no depot column in the telemetry database; crew names may reveal a depot); precut exit 0, voice-check PASS, prompt and card unchanged; the S1 strategy ban (guard.py heart BLOCK, ban.strategy informative_censoring against ag_task12 v3) awaits the author's ruling; handed to /build from stage 3"
-  },
-  {
-   "date": "2026-12-08",
-   "event": "paused for the author's ruling on the S1 strategy ban; the design agent found no replacement for step 1 inside Corran (every step on the unmonitored lights' dark spells dates from the report or the find); the bounded solar record is in the core (CORE PASS level 4, precut exit 0); the build thread's stage 3 files (875fb4f) stand on the earlier solar record and are rebuilt on resume"
-  },
-  {
-   "date": "2026-12-08",
-   "event": "unblocked: the author's ruling of 2026-12-08 makes the client's closed page reference only and ban.strategy a WARN, so S1 stays as designed; the card's differentiation line against task34 written (heart WARN, no BLOCK); core, note, prompt and card skeleton unchanged; queued for /build from stage 3 after task3"
-  },
-  {
-   "date": "2026-12-08",
-   "event": "stage 3 opened (/build task33 from 3): core.py seed 12 CORE PASS level 4 re-checked; the generator, pack, goldens and blocks of 875fb4f rebuilt on the bounded solar record"
-  },
-  {
-   "date": "2026-12-08",
-   "event": "stage 3 built on the bounded solar record: the generator of 875fb4f re-run on the current core.py (seed 12), the telemetry database's depot column removed (the reader takes each lantern's depot from its district's round crews; checks N7), Z5 asserts the solar record under 0.77 of the top of the atmosphere, golden mtimes at their own saves; the pack's figures equal core.py's on the world; gates.py --full PASS 14 gates, 0 FAIL, 2 WARN (leak REVIEW ruled in the note; heart WARN ban.strategy per the author's ruling); audit_containers PASS; target.zip adc3073b, task33_golden.zip 5240232b; flagged for stage 4: the report chance per passage estimated within districts (likelihood ratio 3.54 on 8 df, not refused by the battery's rule) lands step 1 on 6 of 9 districts in both sets (Inner Basin, East Passage, Kelp Bay out) with the call held at a margin of 0.180"
-  },
-  {
-   "date": "2026-12-08",
-   "event": "send-back repair of the core after the determinism judge's pass 1 (DETERMINISTIC, SOLUTION_WRONG, FIX_NOW): the general-traffic report chance fitted within each district admitted to the S1 battery (likelihood ratio 3.54 on 8 df) and step 1's bands; step 2 counts an hour of darkness once (no battery-save hours on FAULT nights, the save hours before a disconnect kept on LVD nights; in 2027-28 the save hours scaled by one less the expected fault share; the truth night by night); the LIT-only pair (12.75 and 12.70 V) and the median-ratio yield admitted, one yield per watt, the outcome-selected yield and the log-drop capacity refused by printed tests; goldens moved: the year just ended Inner Basin 3,355.6 to 3,312.3 and Marina Approach 4,220.1 to 4,191.4, 2027-28 by under 1 per cent in every district (East Passage 3,081.4 to 3,073.3); seed 12 CORE PASS level 4 with every K row, prices unchanged, nearest approach 0.140; persistence lands 6 of 9; precut exit 0; pack, prompt, card and call unchanged"
-  },
-  {
-   "date": "2026-12-08",
-   "event": "stage 3 rebuilt on the core repaired after the judge's pass 1, the pack unchanged (target.zip adc3073b): results.py re-derives every figure and band from core.py (no battery-save hours on FAULT nights, the save hours before a disconnect kept, the 2027-28 save and disconnect hours counted once; step 1's bands widened for the district factor); Step-by-step 2 restates the capacity, yield, crossing, LVD and FAULT, charge-cap, climate and count-once conventions and the slice rule (0.3636 observed, 0.3335 fitted, 0 maker's, 3,036 nights); the box carries six valid routes (the district factor, the LIT-only pair and the median-ratio yield among them) and two wrong approaches (the pooled report chance, the maker's pair), the outcome-selected yield and the log-drop capacity in step 2's sub-steps; fork rows SF20 to SF26 split out of SF1, SF10, SF12, SF13 and SF15 and asserted in checks.py and verify.py; metadata.json's organisation line drops the fleet count (836 collided with a band edge, leak.py LEAK); gates.py --full 0 FAIL, 2 WARN (leak REVIEW and heart, as before), precut exit 0, two byte-identical builds, audit_containers PASS; freeze.py determinism FAIL on the moved ask block and 19 valid-route keys --allow cannot name (commas in the key), every move the repair's"
-  },
-  {
-   "date": "2026-12-08",
-   "event": "judge pass 2 (DETERMINISTIC, FIX_NOW) applied in one generator pass on the core with the depot-median rival, the pack unchanged (target.zip adc3073b): results.py re-derived figures.json and effort.json (2027-28 bands widened: East Passage 2,741 to 3,743, Main Channel 1,200 to 1,897, Outer Banks 5,453 to 6,421, Southern Reach 5,045 to 6,083, Kelp Bay 3,995 to 4,552; no golden moved) and adds the unseen lanterns (183 at the maker's pair; depot median East Passage 3,384, Main Channel 1,633, all nine inside, margin 0.363), the LIT-only lantern (aid 2442, East Passage 2,324 against 2,243) and the stacked case (within-district chances with one yield per watt: East Passage 1.209, Main Channel 1.179, margin 0.029 in the generator, the judge's tie not reproduced; the fleet yield refused, F 3.55 on 218 and 54,849 df); submission.md: step 1 names the window, wait and spot-share tests, step 2 states the maker's pair for the unseen lanterns and the aid 2442 sentence, step 3 says which lit nights the rates use and that the plain count lands inside, the Combine states the battery (132 by 24 plus 5) and discloses the stack; valid route 6 is now the depot median (the median-ratio yield's figure moved into step 2's sub-step 3); the workbook's note and two rebuild rows follow; SF27 in the note, checks.py and verify.py (V24); the Stump core printout refreshed; gates.py --full 0 FAIL, 2 WARN (leak REVIEW and heart, as before), precut exit 0, two byte-identical builds, audit_containers PASS, figures_check 0 absent; freeze.py determinism with the passes' keys allowed lists only the results chain hash (R5's band text, moved by both repairs); task33_golden.zip eca77060"
-  },
-  {
-   "date": "2026-12-08",
-   "event": "READY: the leak reader clean (no LEAK); the determinism judge pass 1 DETERMINISTIC with SOLUTION_WRONG (FIX_NOW), repaired in the core (within-district report chance banded, an hour counted once, the LIT-only pair and median-ratio yield banded, per-watt and outcome-selected yields refused) and the blocks; pass 2 DETERMINISTIC, FIX_NOW (the depot-median pair for the 183 unseen lanterns banded, four wordings), applied with no golden moved. gates.py --full 14 gates 0 FAIL 2 WARN (leak REVIEW, heart), audit_containers PASS, two builds byte-identical; freeze.py lists only the results chain's R5 row (its refreshed figures and band). target.zip adc3073beedd2d115589c1a31670e553, task33_golden.zip eca7706076cb49726abad0702ec9740b. Known thin margin: nearest approach 0.140 over 3,173 rebuilds; refused readings stacked come closer (district chances with one yield per watt, 0.029; the pooled report chance ties)"
-  },
-  {
-   "date": "2026-12-10",
-   "event": "run 1 saved (runs/run1.md): files North Arm and Harbour Entrance, missing the call; step 1 made, step 2 missed on the maker's pair (East Passage 964.7 against 3,073), step 3 rates in band but 5 of 9 district outages out (a band issue on the ~5 per cent rate level); one hard step lost, not two; run 2, the rubric and the scores owed; status stays READY until both runs are saved"
-  },
-  {
-   "date": "2026-12-10",
-   "event": "REDESIGN on run 1 at the author's request: step 1's joint report-race fit was made at full strength (R124 reflex), so the call fell on step 2 alone; step 3's district bands narrower than the rate bands (run 1's rates in band, 4 of 9 district counts out); status DESIGN, the stump-architect spawned on the core"
-  },
-  {
-   "date": "2026-12-10",
-   "event": "PAUSED: the architect hit the Fable usage limit before any edit; core, note, card and prompt unchanged"
-  },
-  {
-   "date": "2026-12-10",
-   "event": "resumed DESIGN: the author chose to run the architect on Opus 5.5 rather than wait for the Fable reset"
-  },
-  {
-   "date": "2026-12-10",
-   "event": "redesign pass (architect on Opus 5.5, two-hour box): no replacement or deepening of step 1 clears; three candidates screened and two prototyped on seed 12 (each light's own sighting share as a per-light frailty on the report chance: two-sided errors under R124, Kelp Bay +1.07 and North Arm -0.98 points, but the truth's and R124's top two agree, and with the share set by district one report chance per district, LR 52.9 on 8 df, files the truth's call; the ferry as a regular reporter: one-directional, opens the slot S2 already opens, and its remedy is a fit-window filter; step 3 made hard: age hazards are reflexes R116, R118, R121, R123 and the works plan's selection moves Outer Banks alone); the structural reason: under the top-two call North Arm's +3.71 rests on unmonitored hours R124 lands, so only the second slot is contested and any stump whose shortcut lowers its holder opens East Passage again; step 3's count bands now hold the counts at the corners of the rates' bands and are graded on eight of nine (run 1's counts land 9 of 9, the fault log's yearly count 7 of 9 misses); the prompt's long ask sentence split for the tightened voice check (asks and contract phrases unchanged); core.py seed 12 CORE PASS level 4 (105 s), precut exit 0, voice-check PASS; card unchanged (no new draw registered); recommendation: architecture 2 spent, re-root"
-  },
-  {
-   "date": "2026-12-10",
-   "event": "architecture 2 declared spent at the author's word after the redesign pass (no second hard step under the top-two call; run 1 made S1, R124); re-rooted to architecture 3, status DRAWING"
-  },
-  {
-   "date": "2026-12-10",
-   "event": "architecture 3 drawn and designed (stump-architect on Opus 5.5): card v3 registered with v1 and v2 in lineage (guard WARN, skeleton WARN); core.py CORE PASS level 5, profile pairs, seed 33; DESIGN_NOTE.md rewritten (Tried and rejected kept and extended); prompt.txt drafted, voice-check PASS; precut exit 1 in place on two rows reading architecture 2's checks.py and effort.json (0 FAIL without them); status DESIGN, resume /build task33 from 3"
-  },
-  {
-   "date": "2026-12-10",
-   "event": "stage 3 opened (build thread, Opus 5.5): architecture 2's target/, golden/, target.zip and task33_golden.zip removed; world.py, pack.py, docs.py, build.py, reader.py and results.py rewritten; the pack built (17 files, tides 41,865 rows, rain tips 194,954 rows); core.main() run on the pack through reader.py: the call, the lattice and every price hold (F1 5.21, F2 5.51, F3 4.50, F4 6.27, F5 5.85, F6 4.91, each inside core's band), but corelib's referee row FAILS on the pack (golden off 12.2 against the mean loss on the hour off 10.7) and F6's battery member V3[11] lands 5.267 over core's band top 5.088, both from the minute-binned 0.2 mm tips; stopped and reported to the coordinator per the brief, nothing adjusted"
-  },
-  {
-   "date": "2026-12-10",
-   "event": "stage 3 built on the tip-time ruling (7acb46e): pack.py ships one row per tip, reader.py rebuilds minutes with minutes_from_tips, results.py carries rec_bin; core.py on the pack CORE PASS level 5, referee golden off 0.52 mm (rivals 9.69 to 109.95), the checks' average loss on the hour outside F5 and F6 (Carran 6.08, Elmsford 5.23); F1 5.21, F2 5.51, F3 4.50, F4 6.27, F5 5.73, F6 4.80, list Arnmouth, Brackley Quay, Carran, Elmsford and Hallowmoss; checks.py 80 assertions (1 WARN S5 worn-bucket scale), verify.py independent (F3 to F6 exact, F1 5.159 and F2 5.167 on the tables route; WARN on the own-fit route), deliver.py, writeup.py, metadata.py written; effort.py --check-note exit 0 (reflex 10, two steps lost 35); gates.py --full 0 FAIL, 5 WARN (leak REVIEW, stump run1.md of architecture 2 on file, heart card WARNs, checks S5, verify coastal own-fit); audit_containers PASS; zips not cut"
-  },
-  {
-   "date": "2026-12-11",
-   "event": "architecture 3 declared spent at the author's word: no realistic third hard step with S1 and S2 frozen, level 4 failed corelib (S2 two-sided, generous 58); re-rooted to architecture 4, status DRAWING"
-  },
-  {
-   "date": "2026-12-11",
-   "event": "architecture 4 drawn and designed (stump-architect on Opus 5.5 at the author's word): the Calder Approaches marine pollution unit's 2027 patrol tier per sector (geophysical-retrieval-remote-sensing, Data Quality, Monitoring & Alerting); two hard steps (S1 the residual life of slicks a patrol found alive, inverted to the radar's catch; S2 the genuine share of alerts netted for chance ship matches and scaled by the matched share of confirmed oil) and a demanding step (2027 transits after the July 2025 scheme), profile each; core.py seed 37 CORE PASS level 4; card v4 registered with v1 to v3 in lineage (0 BLOCK, 6 WARN answered); design note rewritten (precut in place exit 1 on architecture 3's stale effort.json only, exit 0 on a copy without the stale files); prompt to voice-check PASS; not committed; handed to /build task33 from 3"
-  },
-  {
-   "date": "2026-12-11",
-   "event": "stage 3 built on architecture 4 (build thread, Opus 5.5): architecture 3's target/ and golden/ removed; world.py (core.world() run once with a recording generator to recover each patrol's time), pack.py, docs.py, build.py, reader.py, results.py, deliver.py, writeup.py, metadata.py, checks.py (89 assertions) and verify.py (independent: own residual-life likelihood, Nelder-Mead, quadrature catch, log-linear and Poisson transits) rewritten; 15 files (ais_matching_runs 39,312 rows, wave_buoy_hourly 26,304, radar_scenes 16,518); core.main() on the pack CORE PASS level 4: F1 0.265 (0.248 to 0.273), F2 0.212 (0.203 to 0.218), F3 0.429 (0.416 to 0.442), F4 0.638 (0.619 to 0.658), F5 14,190, F6 18,030, call unchanged, prices 58/58/30, reflex 30, generous 44, Glasson Outer 11.3 over 75 (3.2 spreads), Avon Lane's flag 0.391 0.025 under its band; gates.py --full 15 gates, 3 FAIL (precut and effort: the note's Pair estimate line parses as 1.0 from 'steps 1 and 2', a one-line note fix for the architect, confirmed on a copy; heart BLOCK ban.org_family government_agency against ag_task4 v2, a card-level finding), 1 WARN (leak REVIEW, four lines), checks, verify, rebuild, containers, figures, steps, surface PASS; zips not cut; not committed"
-  },
-  {
-   "date": "2026-12-11",
-   "event": "send-back repair of gates.py --full on ba40500 (stump-architect, nothing committed): F1 and F2 by exact integration in place of 3,000 draws (F1 0.2654 to 0.2512, band 0.2331 to 0.2677; F2 0.2094 to 0.2054, band 0.1911 to 0.2198 with room for a solver's quadrature), births weighted by recorded monthly transits (filed), the 12-hour matching pin dropped for the back-track with no limit and the chance ships' offsets measured from the shifted-date runs (core's plac_off), a discharge-hours sentence for the manual (SF14), the quadrature fork SF15; card redrawn to the surveillance contractor (professional_services) and hard-to-measure weight, heart WARN 0 BLOCK; core.py CORE PASS level 4 (Glasson Outer 13.9 over 75, 3.9 spreads; prices unchanged, generous 44); note's Pair estimate line leads with 30, Leak review written; precut 1 FAIL owed by the build's checks.py (SF13 to SF15)"
-  },
-  {
-   "date": "2026-12-11",
-   "event": "send-back repair items 1 to 7 applied by the build thread (Opus 5.5): pack.py's shifted-date passages from core's plac_off, reader.py's plac_off (n by 20, NaN where no ship), the contractor Calder Aerial Surveillance Ltd through world.py, docs.py, deliver.py, metadata.py and writeup.py (two patrol aircraft, overflow on chartered aircraft), patrol_policy_2027.docx as contract CCA/AS/2020/04 Schedule 4 tasking rules, the manual's back-track to the first ship track with no time limit and the discharge-hours sentence, no 12-hour window in any document, the four documents at 2 to 3 pages (revision tables, scope, contacts, safety, reporting lines), checks.py 93 assertions with SF13 to SF15; core.main() on the pack CORE PASS level 4: F1 0.2512 (0.2331 to 0.2677), F2 0.2055 (0.1911 to 0.2198), F3 0.4291, F4 0.6384, F5 14,190, F6 18,030, call unchanged, Glasson Outer 88.9 (13.9 over 75, 3.8 spreads), Brannock Deep 98.0, prices 58/58/30, reflex 30, generous 44; verify.py 17 checks 0 FAIL (F2 0.2053 on its 44-minute grid); gates.py --full 15 gates 0 FAIL, 2 WARN (leak REVIEW 6 lines, no LEAK; heart WARN); audit_containers 0 FAIL; zips not cut; not committed"
-  },
-  {
-   "date": "2026-12-11",
-   "event": "determinism repair of the core (stump-architect, nothing committed; judge NOT_DETERMINISTIC on 6a4c0b4): the battery widened to six residual-life forms on three windows (33 variants, one call; F1 band 0.2039 to 0.2942, F2 0.178 to 0.2269), the mixture's unbounded slow tail at 24 h held at 1,000 h, route 6 on the fitted growth; the falsification method stated (survival to the flight weighted; observed 9.80, golden 9.95); tasking rules 3.5 (one rate per transit for 2021 to 2026) and 3.6 (the tightest estimate the whole record supports) filed as SF16 to SF18; F3 stays Avon Lane by number; CORE PASS level 4, prices unchanged (generous 44); Glasson Outer 1.5 spreads from 75 on the far-side spread, 2.6 on the near side"
-  },
-  {
-   "date": "2026-12-11",
-   "event": "Send-back repair 2 applied by the build thread (Opus 5.5, /fix-determinism): patrol_policy_2027.docx 3.5 and 3.6 verbatim; results.py on the pack, CORE PASS level 4, 33 rebuilds all on the golden call, F1 0.2512 (0.2039 to 0.2942), F2 0.2055 (0.178 to 0.2269), F3 0.4291 (0.4162 to 0.442), F4 0.6384 (0.6193 to 0.6576), F5 14,191 (13,765 to 14,617), F6 18,030 (17,459 to 18,571), call unchanged; blocks restated (falsification method, observed 9.80, golden 9.95, honest forms 8.86 to 10.91; average transits file Dunmore Lane weekly 130.0; Glasson Outer's largest rebuild moves 83.6 log-logistic and 98.2 mixture at 24 h; route 6 14,251 and 17,949 at the fitted growth 1.028 and 1.021; every sector's share reported, genuine share and 2027 transits listed ungraded; the flight route Avon Lane 0.363, Brannock Deep 0.843, Glasson Outer 0.878 with why it carries no band; the per-sector naming rate ruled out, Fenwick Shoal 1.26, chi-square 8.76, p 0.19); workbook to the same numbers; checks.py 95 PASS with SF16 to SF18 (P4 now reads the near-side margin, 2.6 times); verify.py 20 checks 0 FAIL; two rebuilds byte-identical; gates.py --full 15 gates 0 FAIL, 2 WARN (leak REVIEW, heart WARN); target.zip re-cut, audit_containers 0 FAIL; freeze.py check --mode determinism exit 1: with figures.F1.* and figures.F2.* allowed, 41 items still move (battery size and spreads, nearest spreads, the hedge run routes and step3.last12 from route 6's fitted growth, F5's band edge 0.4 transits, a Weibull 36 h median 2.03 to 2.04, the CSV block's new ungraded table, the note's results-chain record); stopped for the coordinator's ruling; golden zip not cut; not committed"
-  },
-  {
-   "date": "2026-12-11",
-   "event": "freeze check (determinism) ruled: 41 moved items accepted with --allow figures.F1.*,figures.F2.*,battery.*,nearest.*,run routes.*,figures.F5.*,figures.F6.*,step1.laws.*,step3.last12.*; the two left (the results-chain R2 band, the Supplementary block) are the F1/F2 bands widened to the honest residual-life family (judge FIX_NOW 4) and the ungraded per-sector table the judge asked for. No graded golden, no tier and no Result-line golden moved; the battery, spreads and hedge route moved with the 33-rebuild battery and the fitted growth in route 6 (a generator-only constant removed). P4 margin rule accepted: Glasson Outer measured against its largest move toward the line (5.3; 13.9 over is 2.6 times)."
-  },
-  {
-   "date": "2026-12-11",
-   "event": "determinism re-judge (pass 2): DETERMINISTIC, FIX_NOW (report determinism_check_report_pass2.md). New fork from clause 3.6: the matching runs and flights fitted together (Brannock Deep 0.677 to 0.680, same tiers). Applied in the generator: the joint fit and a seeded bootstrap (seed 1, 200 draws) in results.py; F4 band 0.619 to 0.701, F3 band 0.413 to 0.442 (joint range with the 3% floor); route 5 reworded on spread (0.191 against 0.094); route 6 the joint fit; SF19 asserted. No golden, tier or shortcut moved; no re-judge (no prompt or pack change)."
-  },
-  {
-   "date": "2026-12-11",
-   "event": "READY: gates.py --full 0 FAIL 2 WARN (leak REVIEW ruled harmless, heart WARN), audit_containers PASS, target.zip and task33_golden.zip cut from the final build. Call: daily Dunmore Lane and Ellery Bank; weekly Avon Lane, Brannock Deep, Glasson Outer; radar only Carrick Inshore and Fenwick Shoal."
-  },
-  {
-   "date": "2026-12-11",
-   "event": "prompt reworded on the author's voice-scan feedback (NATURAL, 2 of 9 signals): tier lines folded into a plain consequence sentence after the question, the one-hour counting rule kept as its own short sentence (a pin the tier count needs, also filed in policy 3.x), the asks split one per sentence, 'genuine' said once; 860 to 777 characters; voice-check --rewrite PASS with no WARN, leak.py REVIEW unchanged (no LEAK). Same population, window, units and golden; no figure moved."
-  },
-  {
-   "date": "2026-12-11",
-   "event": "RUNS: architecture 4 Response 1 saved to runs/run1.md (single-response); call missed on four sectors"
-  },
-  {
-   "date": "2026-12-11",
-   "event": "Response 1 read (triage and holistic agents stopped at the author's word): steps 1 and 3 made, step 2 missed, call missed on Avon Lane, Brannock Deep, Glasson Outer and Dunmore Lane; one hard step only, so not a valid stump (about 57.5). Route REDESIGN at the author's word: a level 5 core with three hard steps, harder mathematics, no leaks, pins in business words only. R140 and L128 filed in precedents.json. Status DESIGN."
-  },
-  {
-   "date": "2026-12-11",
-   "event": "DRAWN architecture 5 by the stump-architect: three hard steps (inverse-catch discharge clock, tasking-weighted naming rate, the lane split still moving), CORE PASS level 5, card v5 registered (v4 to lineage), precut exit 0, prompt drafted (voice-check exit 0); the fishing register decoy and the manual's discharge-hours sentence leave the pack; stale effort.json removed. Resume /build task33 from 3."
-  },
-  {
-   "date": "2026-12-11",
-   "event": "step 2 re-identified by the architect: the golden is one likelihood over the names, the shifted-date runs and the flights (each flown slick's survival over its delay from its age at the report, the find chance fitted): Avon Lane 0.5051, Dunmore Lane 0.4106 (bands 0.4899 to 0.5202, 0.3804 to 0.4402 from nine rebuilds); the tasking-weighted naming rate and the stratified flights refused by the reworded pin (the record's every part that bears on the figure); world and pack unchanged, steps 1 and 3 unmoved; core.py CORE PASS level 5, voice-check PASS; precut's one FAIL is the build's effort.json sub-step weights (Build brief delta)"
-  },
-  {
-   "date": "2026-12-11",
-   "event": "stage 3 built on architecture 5 (step 2 the one-likelihood golden of f083925): generator rebuilt around core.py (world, pack, docs, reader, results, deliver, writeup, checks with SF1 to SF22, verify, metadata), 15 pack files, the CSV and the workbook, submission.md without the stump block, metadata.json; core on the pack CORE PASS level 5, the call unchanged, Dunmore Lane's margin 11.4 against twice its largest step spread 8.5; the judge's forks measured (step 1 clocks, step 2 routes with core's bootstrap, step 3 today's-level routes), none inside its step's bands but the admitted equilibrium-life likelihood; effort.py exit 0 (one step lost 60, any two 35, reflex 10); gates.py --full 0 FAIL, 2 WARN (leak REVIEW, heart WARN); two byte-identical rebuilds; architecture 4's reports removed"
-  },
-  {
-   "date": "2026-12-11",
-   "event": "stage 4 fixes in one generator pass (judge DETERMINISTIC, FIX_NOW 1 to 7; leak REVIEW, the reader found no leak): policy 3.7 now states the prompt's selection rule and 'most tightly' is in no shipped file, golden or block; F1 and F2 bands widened to 0.1214 to 0.1345 and 0.1258 to 0.1390 to admit the Weibull, gamma and exponential laws; the box carries the per-sector clock, the per-sector naming rate, 4 h and 6 h bins and the share held at December 2026; the netting rule, step 3's fits and the survival wording stated exactly; the bootstrap sds out of the blocks; every sector under each ask; Dunmore Lane 75.3 to 92.5 over 792 admitted combinations, weekly throughout, thin; the call and every graded golden figure unchanged; gates.py --full 0 FAIL, 2 WARN"
-  },
-  {
-   "date": "2026-12-11",
-   "event": "architecture 6 (full refresh by stump-architect): replaced UK oil-surveillance v5 with Swiss Alpine Hydro-Chemical Monitoring Institute (AHMI-WQM-2027, Switzerland, CHF, environmental-monitoring-exceedance / data-quality-monitoring, shape 07 grid-of-cells, answer_shape flagged-set, weight validation); three strictly independent all-hard steps (25/25/25 + 15 REC + 10 IF) across three zero-accepted-task open lessons (rebound_after_window, served_state_outlives_source_failure, exposure_basis_decoupled) on axes when, what, unit; generator/core.py seed 3306 CORE PASS level 5 (32/32 PASS, 64/64 variants 0 flips, min margin/spread 4.01x, 5/5 seeds 3306-3310 Level 5, 6/6 +/-20% forcing perturbations hold, falsification 57x-66x separation, all 6 reflex/rigorous/calibrated/cutoff/generous/hedge routes earn 10/100); card v6 registered (skeleton PASS severity none, guard 0 BLOCK); prompt.txt voice-check 29/29 PASS; DESIGN_NOTE.md written; handed to /build task33 from 3"
-  },
-  {
-   "date": "2026-12-11",
-   "event": "stage 3 built on architecture 6 (AHMI-WQM-2027, core.py seed 3306 untouched): modular generator suite (world, pack, docs, reader, results, deliver, writeup, metadata, checks, verify, build), 19 target files (including 2 unlabelled distractors, AHMI-WQM-2027_Statutory_Compliance_Standard.pdf via officepdf.py, AHMI_Cantonal_Filing_Notice_2026Q4.docx via python-docx + postprocess, 3 APPROVED_2027/DRAFT_2026 permit workbooks, 14 CSVs with Layer 1 mess), 2 golden deliverables (ahmi_compliance_grid_2027.xlsx verified via LibreOffice Calc 0 formula errors, ahmi_inspectorate_briefing_2027.pptx), submission.md, metadata.json, figures.json, effort.json, target.zip (383cc495981f51a44725e489cd301343) and task33_golden.zip (a9f34561113927d8046b29df5adaa869). gates.py --full PASS 15 gates, 0 FAIL, 2 WARN (leak REVIEW 0 LEAK ruled in DESIGN_NOTE.md; heart WARN 0 BLOCK); checks.py 177 assertions PASS; verify.py 21/21 channel figures + 4-station call PASS; effort.py 28/28 PASS (10/10/100); figures_check.py 295 figures 0 absent; construction_tells.py 0 tells; audit_containers.py PASS 0 FAIL 0 WARN; two byte-identical rebuilds PASS. Ready for stage 4 (leak-reader + determinism-judge)."
-  },
-  {
-   "date": "2026-12-11",
-   "event": "READY (architecture 6): Pass 1 leak-reader CLEAN and Pass 1 determinism-judge DETERMINISTIC (FIX_NOW) resolved in one generator pass (exact unbiased normalized Ch2 deconvolution ALP-BIN 279.60 / ALP-KLO 98.40, widened Ch3 bands covering joint_w2/joint_free/pb_only/5-7 across 7/7 stations, Rule 6 equations, Cover_Notice turbine ratio unit definition, PDF Sec 4.1/5.2 wording); rebuilt with 15/15 gates 0 FAIL (audit_containers PASS 0 FAIL 0 WARN, checks 177/177 PASS, verify 21/21 PASS, two byte-identical builds); Pass 2 leak-reader CLEAN and Pass 2 determinism-judge DETERMINISTIC / APPROVE (correctness: correct, Fix: none, 160/160 extended Sec 5.2 combinations holding 4-station FLAGGED call). target.zip 1dac562664583cac8be5b320f17b886c, task33_golden.zip c3eb1db968abc466637410a4530d2348."
-  },
-  {
-   "date": "2026-12-12",
-   "event": "prompt.txt rewritten on platform prompt-checker feedback (cut 3-threshold enumeration, ticker code, restatements, closing checklist, and AI-pattern phrases; 433 chars, voice-check 29/29 PASS draft & rewrite); all thresholds, 5-yr basis, APPROVED_2027, 48h TTL, SI hydraulics, and Sec 6.2 deliverables remain pinned in AHMI-WQM-2027_Statutory_Compliance_Standard.pdf; target.zip, golden ZIP, and submission.md unchanged; metadata.json descriptions cleaned of 340.0/650 literals so leak.py Sweep 13 stays CLEAN (0 LEAK)."
-  },
-  {
-   "date": "2026-12-12",
-   "event": "RUNS (architecture 6 Response 1 saved verbatim to runs/arch6/run1.md): call missed (flagged Klontal 419.18 h and cleared Albula 295.15 h vs golden Albula 416.1 h flagged and Klontal 290.0 h routine), Step 1 Turbidity completely stumped (0/7 in-band: ALP-ALB 83.09 vs 206.89, ALP-KLO 215.48 vs 85.80, ALP-REU 114.08 vs 202.26; logged L132), but Step 2 Nitrate MADE 7/7 (ALP-BIN 277.20, ALP-MAG 84.00 exact; logged R153 because PDF Sec 4.1 stated the 48h cache-TTL mechanism) and Step 3 Conductance MADE 7/7 (ALP-ENG 314.40, ALP-SIM 34.37; logged R154 because PDF Sec 5.1 printed the SI hydraulic formula). Exact v6 counterfactual score 60.0/100 (0 REC + 0 S1 + 25 S2 + 25 S3 + 10 IF): fails the <50 bar (1 of 3 hard steps missed); route REDESIGN (keep S1 bed-silt freshet rebound, replace S2 & S3 with unhinted latent stumps)."
-  },
-  {
-   "date": "2026-12-12",
-   "event": "architecture 7 designed (stump-architect, full refresh into Chilean solar radiometry accreditation metrology AURCC after arch 6 Response 1 at 60.0/100 and 2026-12-11 open-lesson/house-template audit): three genuinely open all-hard steps (state_dependent_observation_intensity bidirectional 2-state MMPP MLE, customer_specific_response altitude-masked manifold gauge-pressure interaction, dated_cause_by_own_metric de-synopted own-norm cascade onset), 0 closed strategies, 0/6 house-template tells, zero mechanism specs in PDF; core.py seed 3307 CORE PASS level 5 (min margin/spread 5.15x, 64/64 variants, 6/6 +-20% forcing perturbations, 5/5 seeds call match, 0/7 in-band on all 3 steps under rigorous route, 10/100 reflex/rigorous/cutoff/generous/hedge, 35/100 two-lost); card v7 registered (0 BLOCK, 1 WARN skeleton.house_lesson); prompt.txt voice-check 29/29 PASS; ready for /build from stage 3"
-  },
-  {
-   "date": "2026-12-12",
-   "event": "stage 3 built on architecture 7 (AURCC Chilean solar radiometry accreditation metrology, core.py seed 3307 untouched): complete modular generator suite (world, pack, docs, reader, results, metadata, deliver, writeup, checks, verify, build), 14 target files (AURCC_Accreditation_Terms_FY26_27.pdf via officepdf.py, AURCC_Audit_Transmittal_Nov2026.docx via postprocess, 12 CSVs including manifold_barometry_weekly.csv 58,871 rows, spectral_residuals_hourly.csv 77,426 rows, pyranometer_check_events.csv 83,207 rows, purge_operating_roster.csv 140 rows, and 2 unlabelled geophysical distractors), 3 golden deliverables (aurcc_observatory_status.csv, 5-tab domain-native aurcc_accreditation_workbook.xlsx with live Calc-verified formulas 0 errors, 6-slide visually verified aurcc_accreditation_briefing.pptx), submission.md, metadata.json, figures.json, effort.json, target.zip (9a967129df6584ed0f6c77a9f3805f63) and task33_golden.zip (cdb120353adf24b28c41d260c62374a1). gates.py --full PASS 15 gates, 0 FAIL, 2 WARN (leak REVIEW 0 LEAK, heart WARN 0 BLOCK); audit_containers.py PASS 0 FAIL 0 WARN; checks.py 194/194 PASS; verify.py 21/21 PASS; two consecutive full rebuilds byte-identical. Ready for Stage 4 (leak-reader + determinism-judge)."
-  },
-  {
-   "date": "2026-12-12",
-   "event": "Stage 4 Pass 1 repair rebuild on architecture 7 (repaired core.py seed 3307 untouched, prompt.txt untouched): reconciled world/pack/reader/results/metadata/docs/deliver/writeup/checks/verify for N_ENC_HIST=36 (252 enclosures, 18 pos / 18 neg per observatory, 5,040 drift rows with dust_aod_index >= 0.15, 65,520 weekly SCADA rows on 260 exact Mondays 2022-01-03..2026-12-21, 140 unique own-prefix roster enclosures with clean formatting, mount installed_date reconciled against 2022 Q1 age across rotated technicians + 'station maintenance crew', 1-hour contiguous Dec 2026 magnetometer campaign + jittered monthly seismic survey with batch IDs/retry duplicates, varied bulletin archive notes); fixed PDF Page 2 dark-navy bold table headers and KeepTogether Section 6 pagination, tightened Sec 5.2 single-attribution and natural ISO/IEC 17025 Sec 6.1 wording (zero soft hyphens or 'surface summary'); upgraded Step 3 battery to 6 variants (96 Cartesian variants 0 flips, min clearance 47.26 h, min M/S 6.35x at Huasco Bench, 6/6 +/-20% forcing perturbations min margin 15.49 h, composite F1-F3 RMS 0.101 vs 1.000/1.335); tightened submission.md (exact deduped barometry 61.67..97.77 kPa, MMPP Palm initial-state weighting, Step 3 [-10,+22] quiet mask / [-9,+10] onset window / F3 causal transfer g_hat=0.821, accurate smaller-peak shortcut & dynamic cutoff call, zero seed/hardware jargon). gates.py --full PASS 15 gates 0 FAIL 2 WARN (leak REVIEW 0 LEAK 10 benign lines with Sweep 3 CLEAN, heart WARN 0 BLOCK); audit_containers PASS 0 FAIL 0 WARN; checks.py 201/201 PASS; verify.py 21/21 PASS; two byte-identical rebuilds (target.zip 9602ad45778711a849ad5c3ee089bfe3, task33_golden.zip befafe9556320af7aee5afe801960416, submission.md 5b5ac7c81760012818837d8196449707, prompt.txt c6cfa559640695d5bf3723639d60ad85); visual QA clean across PDF Pages 1-2, 6 PPTX slides, and 5 XLSX sheets. Ready for Stage 4 Pass 2 (leak-reader + determinism-judge)."
-  },
-  {
-   "date": "2026-12-12",
-   "event": "READY (architecture 7): Pass 2 determinism-judge returned DETERMINISTIC / APPROVE (determinism_check_report.md: correctness correct, 0.00 h reproduction on all 21 subsystems and 7 totals, 0/96 core Cartesian flips min clearance 47.26 h, 0/168 expanded adversarial flips min clearance 39.54 h, 0 blocking findings); Pass 2 leak-reader flagged one row-ordering artifact in spectral_alert_events.csv (origin/victim emission order on EP0103 and 9 simultaneous ties plus one 2024-02-29 alert_clear_utc on EP0140), resolved in 3 lines in pack.py (chronological (alert_onset_hour_idx, observatory) sort + leap-day skip), rebuilt byte-identically (target.zip 4819f7f34d9940cb60eac9b09b552cb6; task33_golden.zip befafe9556320af7aee5afe801960416, submission.md 5b5ac7c81760012818837d8196449707, and prompt.txt c6cfa559640695d5bf3723639d60ad85 all 100% byte-identical to Pass 2 judged build); Pass 3 isolated leak-reader verified CLEAN across all 393 lines; gates.py --full PASS 15 gates 0 FAIL 2 WARN, audit_containers PASS 0 FAIL 0 WARN, guard audit-queue CLEAR. Call: 4 Suspended (Atacama Crest 739.99 h, Pampa Salar 528.04 h, Elqui Ridge 517.91 h, Huasco Bench 476.10 h) | 3 Certified (Vallenar Basin 343.71 h, Taltal Bluff 336.78 h, Copiapo Mesa 331.93 h) vs 420.0 h/yr."
-  },
-  {
-   "date": "2026-12-12",
-   "event": "prompt.txt rewritten on platform Domains Fit feedback (removed compliance/registry/lead-auditor framing and anchored directly in Physical & Environmental Sciences radiometer calibration drift and fault forecasting under next season's planned operating schedules; 669 chars, voice-check 29/29 PASS draft & rewrite with 0 WARN, leak.py REVIEW 0 LEAK Sweep 11 clean, precut 117/0/0, checks 201/201, guard audit-queue CLEAR; prompt.txt md5 a049684d1e7b4f1d13150daa193db027; target.zip, task33_golden.zip, and submission.md 100% byte-identical and all estimands/rules unchanged)."
-  },
-  {
-   "date": "2026-12-12",
-   "event": "RUNS (architecture 7 Response 1 saved verbatim to runs/run1.md, cut 4b22380, single-response mode): call missed (3 Suspended: Atacama Crest 618.77, Pampa Salar 581.87, Taltal Bluff 536.42 | 4 Certified: Copiapo Mesa 391.39, Elqui Ridge 294.09, Huasco Bench 253.36, Vallenar Basin 379.37 vs golden 4 Suspended: Atacama Crest, Pampa Salar, Elqui Ridge, Huasco Bench); Step 1 made (7/7 MMPP MLE), Steps 2 and 3 both completely stumped (0/7 each); launching Stage 6 run-triage and Holistic Audit v6."
-  },
-  {
-   "date": "2026-12-12",
-   "event": "Stage 6 triage & Holistic Audit v6 (architecture 7, single-response mode, runs/run1.md): run-triage VERDICT SUBMIT (exact v6 score 35.0/100, counterfactual 35.0/100, call missed 3 vs 4 Suspended; Step 1 made 7/7 in-band pure-stdlib MMPP MLE [logged R163]; Step 2 missed 0/7 Elqui Ridge 91.25 vs 265.83 h / Copiapo Mesa 202.42 vs 115.13 h method_shortcut [logged L136]; Step 3 missed 0/7 Huasco Bench 64.48 vs 270.82 h / Taltal Bluff 252.78 vs 71.97 h unfinished_or_dismissed [logged L137]); Holistic Audit v6 PASSED score 5/5 (Run 1 0.35, 0 failed checks, correctness passed, determinism pinned, 3 independent hard steps, heaviest 25%, largest item 15%, 0 blocking must_fix, 3 non-blocking writeup notes; 100% score/verdict agreement with triage). Emitted mandatory ## How is each model stumped? into submission.md directly after ## Final Recommendation via generator/writeup.py (md5 70696ad5bfb4553e5fbc77e5999044f8; stump_block_check PASS 1,423 words, figures_check PASS 340/0 absent, steps_block_check PASS; target.zip, task33_golden.zip, and prompt.txt untouched)."
-  }
- ],
- "analysis_type": "Data Quality, Monitoring & Alerting",
- "level": 5,
- "call": "4 Suspended (Atacama Crest 739.99 h, Pampa Salar 528.04 h, Elqui Ridge 517.91 h, Huasco Bench 476.10 h) | 3 Certified (Vallenar Basin 343.71 h, Taltal Bluff 336.78 h, Copiapo Mesa 331.93 h) against the uniform 420.0 h/yr AURCC-ACC-2627 ceiling, rejecting standard-pipeline estimates that invert all six open observatories; observatory totals are an ungraded Combine.",
- "runs": {
-  "files": [
-   "runs/run1.md"
-  ],
-  "single_response": true,
-  "run1": {
-   "file": "runs/run1.md",
-   "saved": "2026-12-12",
-   "cut": "4b22380",
-   "md5": "1b2106a270c9a59e7b887e55dd23e1a3",
-   "score": null,
-   "score_triage_v6": 35.0,
-   "counterfactual": 35.0,
-   "score_holistic_v6": 0.35,
-   "call": "3 Suspended (Atacama Crest 618.77, Pampa Salar 581.87, Taltal Bluff 536.42) | 4 Certified (Copiapo Mesa 391.39, Elqui Ridge 294.09, Huasco Bench 253.36, Vallenar Basin 379.37) (missed: golden suspends 4 incl. Elqui Ridge & Huasco Bench and certifies Taltal Bluff)",
-   "steps": {
-    "1": "made (hard, 7/7 in-band): Pampa Salar 303.65 vs 303.76 h, Vallenar Basin 94.25 vs 94.01 h; pure-stdlib closed-form 2x2 matrix-exponential 2-state MMPP MLE (logged reflex R163)",
-    "2": "missed (hard, 0/7 in-band, method_shortcut): Elqui Ridge 91.25 vs 265.83 h, Copiapo Mesa 202.42 vs 115.13 h; left manifold_barometry_weekly.csv unused and fitted unsigned |P|/10 Log-OLS Duan self-confirmed by 5-fold CV (logged L136)",
-    "3": "missed (hard, 0/7 in-band, unfinished_or_dismissed): Huasco Bench 64.48 vs 270.82 h, Taltal Bluff 252.78 vs 71.97 h; left spectral_residuals_hourly.csv out of estimation and attributed by dominant peak_residual_wm2 (logged L137)"
-   }
-  },
-  "architecture_2": {
-   "run1": {
-    "file": "runs/arch2/run1.md",
-    "saved": "2026-12-10",
-    "score": null,
-    "call": "North Arm and Harbour Entrance (missed: golden East Passage and North Arm)",
-    "steps": {
-     "1": "made (hard): avg dark hours 9/9 in band on full spell (8/9 on in-year share, North Arm 518.5 under 541.0); year just ended 9/9",
-     "2": "missed (hard): maker's pair 11.85/12.15 V on every lantern and the year just ended's logged union hours; 2027-28 2/9 in band (East Passage 964.7 against 2,741 to 3,743), year just ended 2/9 (East Passage 587.2, the hurried read's 587)",
-     "3": "rates in band (beacon 0.482, buoy 0.678) but district outages 5/9 (Marina 87.2, North Arm 94.0, Kelp 70.3, Outer Banks 21.3 above band): a band inconsistency, not an analytical miss"
-    },
-    "verdict": "stumped on the call by one hard step (step 2) alone; does not show two hard steps lost"
-   },
-   "run2": null,
-   "rubric": null
-  },
-  "architecture_4": {
-   "run1": {
-    "file": "runs/arch4/run1.md",
-    "saved": "2026-12-11",
-    "score": null,
-    "call": "Ellery Bank daily; Dunmore Lane weekly (125.5); Avon Lane 66.5, Brannock Deep 66.9, Carrick Inshore 41.7, Fenwick Shoal 18.1, Glasson Outer 60.7 radar only (missed: golden Dunmore daily, Avon/Brannock/Glasson weekly)",
-    "steps": {
-     "1": "made (hard): 12-hour share 0.2513 against 0.2512 (band 0.203 to 0.295), Glasson Outer catch 0.2074 against 0.2055 (band 0.178 to 0.227); length-biased residual life fitted and inverted, scene schedule replayed (reflex R140)",
-     "2": "missed (hard): genuine share with the naming rate taken from the fishing licence register (0.813) instead of the confirmed slicks (0.566): Avon Lane 0.299 against 0.429, Brannock Deep 0.445 against 0.638; reported 'really oil' as the flights' raw share 0.253 / 0.571 (L128)",
-     "3": "made: Carrick Inshore 14,259 (band 13,760 to 14,620), Dunmore Lane 17,905 (band 17,450 to 18,580)"
-    },
-    "counterfactual": 57.5,
-    "verdict": "not a valid stump: the call is missed through one hard step only (step 2); steps 1 and 3 made, so about 57.5 on the v6 rubric"
-   },
-   "single_response": true
-  },
-  "architecture_6": {
-   "run1": {
-    "file": "runs/arch6/run1.md",
-    "saved": "2026-12-12",
-    "score": null,
-    "call": "4 Flagged (ALP-REU 1,074.53, ALP-ENG 548.83, ALP-BIN 468.98, ALP-KLO 419.18) | 3 Routine (ALP-ALB 295.15, ALP-MAG 286.32, ALP-SIM 272.85) (missed: golden flags ALP-ALB and clears ALP-KLO)",
-    "steps": {
-     "1": "missed (hard, 0/7 in-band): ALP-ALB 83.09 vs 206.89 (band 197.48-217.90), ALP-KLO 215.48 vs 85.80 (band 75.30-94.77), ALP-REU 114.08 vs 202.26 (band 195.52-210.26); fitted in-window outflow-mass ramp (CV RMSE 0.3797) + static non-flush discharge bins, completely missing post-window bed-silt freshet rebound (L132)",
-     "2": "made (hard, 7/7 in-band): ALP-BIN 277.20 vs 279.60 (band 254.09-287.99), ALP-MAG 84.00 exact (band 81.48-86.52); solved 48h TTL cache replay & algebraic deconvolution unprompted because PDF Sec 4.1 printed the cache-TTL spec (R153)",
-     "3": "made (hard, 7/7 in-band): ALP-ENG 314.40 vs 316.01 (band 306.52-325.49), ALP-SIM 34.37 vs 30.52 (band 26.05-35.59); solved SI hydraulic discharge Q=P/(eta*rho*g*H) + Poisson-binomial MLE unprompted because PDF Sec 5.1 printed the exact formula (R154)"
-    },
-    "counterfactual": 60.0,
-    "verdict": "NOT a valid stump (60.0/100 >= 50 bar): call and Step 1 completely missed (0/7), but Step 2 (7/7) and Step 3 (7/7) were both made; route REDESIGN"
-   },
-   "single_response": true
-  },
-  "triage": "runs/triage.md",
-  "holistic": "runs/holistic_check_v6.md",
-  "verdict": "SUBMIT",
+  "task": "task33",
+  "status": "DESIGN",
+  "domain": "physical-environmental-sciences",
+  "subdomain": "sensor-calibration-measurement",
+  "objective": "data-quality-monitoring",
+  "stage": 2,
+  "stage_name": "runs",
+  "updated": "2026-12-12",
+  "doctrine": "independent-steps-2026-12-07",
+  "architecture": 8,
+  "resume": "/build task33 from 3",
   "history": [
-   {
+    {
+      "date": "2026-12-07",
+      "event": "slot taken (status.py new); Root-Cause Analysis in physical-environmental-sciences / reliability-life-data; the core is being drawn"
+    },
+    {
+      "date": "2026-12-07",
+      "event": "core proved (generator/core.py, seed 14, CORE PASS level 4), card registered (WARN, no BLOCK), design note to precut exit 0, prompt drafted to voice-check PASS; handed to /build from stage 3"
+    },
+    {
+      "date": "2026-12-07",
+      "event": "hardening round on the core: lines moved to 11 and 32 with A, B and D in the middle band (a line each side of both components), the truck-side defect made fast, the rebuild interval 9,000 from 2024, a second-order repeat check, the cut-off family priced setting by setting with two lagged fits and the comparison with new struts added; seed 14 CORE PASS level 4, precut exit 0, card re-registered (WARN, no BLOCK), prompt unchanged; the seed sweep stands at 5 of 8 on every row and 8 of 8 on the battery row"
+    },
+    {
+      "date": "2026-12-08",
+      "event": "architecture 2: re-rooted to the Corran Harbour Authority's lantern retrofit (Data Quality, Monitoring & Alerting in reliability-life-data); architecture 1 (strut workshops) spent at design; core proved (generator/core.py, seed 12, CORE PASS level 4, every K row), card re-registered (WARN, no BLOCK), design note rewritten to precut exit 0, prompt to voice-check PASS; handed to /build from stage 3"
+    },
+    {
+      "date": "2026-12-08",
+      "event": "architecture 2 brought to the client's spec of 2026-12-07 on the same world: one recommendation fed by three independent steps (step 1 hard, the hours an unmonitored outage leaves its light dark and the year just ended's dark hours; step 2 hard, the monitored lanterns' unavailable hours in 2027-28 and the year just ended; step 3 demanding, the expected outages with the works programme and the outage rates per lit year), every graded figure in one step, the district Combine ungraded, the prompt asking per district; core proved under corelib v6 (seed 12, CORE PASS level 4, every K row), card re-registered (WARN, no BLOCK), design note rewritten to precut exit 0, prompt to voice-check PASS; handed to /build from stage 3"
+    },
+    {
+      "date": "2026-12-08",
+      "event": "stage 3 built from the Build brief: generator around core.py (world, pack, docs, build, reader, results, deliver, writeup, metadata, checks with SF1 to SF19, verify), 15 pack files, the workbook and the deck, submission.md, metadata.json; the pack's figures equal core.py's on the world; effort.py exit 0 (one hard step lost 58, both 30, reflex 30, rigorous and the run routes 30, K5 44, 1541 variants, nearest approach 0.218); gates.py --full 1 FAIL (heart: ban.strategy informative_censoring against ag_task12 v3, a card-level BLOCK the build cannot clear), 3 WARN (precut nearest chains, leak REVIEW, checks Z5 solar tails from the frozen insolation); audit_containers PASS; two byte-identical builds"
+    },
+    {
+      "date": "2026-12-08",
+      "event": "second design pass opened: guard.py heart BLOCK (ban.strategy informative_censoring against ag_task12 v3) and a solar record above the top-of-atmosphere irradiation sent the core back from stage 3; the solar record re-modelled as the top-of-atmosphere irradiation times a clearness index bounded at 0.77 with day-to-day persistence (seasonal means kept) and proved in the architect's scratch on the current core (seed 12, CORE PASS level 4, every K row, nearest approach 0.239); no replacement for step 1 passed within the budget (lens fouling prototyped and earned by a per-district path fit; five others killed on paper); core.py, the card and the prompt unchanged; awaiting the coordinator's ruling"
+    },
+    {
+      "date": "2026-12-08",
+      "event": "solar record bounded and re-proved: the daily exposure is now the top-of-atmosphere irradiation at 42.1 S times a clearness index bounded at 0.77 with day-to-day persistence (seasonal means kept); S1, S2 and step 3 otherwise unchanged; core.py seed 12 CORE PASS level 4 with every K row, nearest approach 0.239; step 2's figures and bands refreshed in the note (East Passage 3,081 hours in 2027-28, band 2,842 to 3,389; 2,324 in the year just ended, band 2,110 to 2,493), steps 1 and 3 unmoved; the Build brief carries the solar model and the depot ruling (no depot column in the telemetry database; crew names may reveal a depot); precut exit 0, voice-check PASS, prompt and card unchanged; the S1 strategy ban (guard.py heart BLOCK, ban.strategy informative_censoring against ag_task12 v3) awaits the author's ruling; handed to /build from stage 3"
+    },
+    {
+      "date": "2026-12-08",
+      "event": "paused for the author's ruling on the S1 strategy ban; the design agent found no replacement for step 1 inside Corran (every step on the unmonitored lights' dark spells dates from the report or the find); the bounded solar record is in the core (CORE PASS level 4, precut exit 0); the build thread's stage 3 files (875fb4f) stand on the earlier solar record and are rebuilt on resume"
+    },
+    {
+      "date": "2026-12-08",
+      "event": "unblocked: the author's ruling of 2026-12-08 makes the client's closed page reference only and ban.strategy a WARN, so S1 stays as designed; the card's differentiation line against task34 written (heart WARN, no BLOCK); core, note, prompt and card skeleton unchanged; queued for /build from stage 3 after task3"
+    },
+    {
+      "date": "2026-12-08",
+      "event": "stage 3 opened (/build task33 from 3): core.py seed 12 CORE PASS level 4 re-checked; the generator, pack, goldens and blocks of 875fb4f rebuilt on the bounded solar record"
+    },
+    {
+      "date": "2026-12-08",
+      "event": "stage 3 built on the bounded solar record: the generator of 875fb4f re-run on the current core.py (seed 12), the telemetry database's depot column removed (the reader takes each lantern's depot from its district's round crews; checks N7), Z5 asserts the solar record under 0.77 of the top of the atmosphere, golden mtimes at their own saves; the pack's figures equal core.py's on the world; gates.py --full PASS 14 gates, 0 FAIL, 2 WARN (leak REVIEW ruled in the note; heart WARN ban.strategy per the author's ruling); audit_containers PASS; target.zip adc3073b, task33_golden.zip 5240232b; flagged for stage 4: the report chance per passage estimated within districts (likelihood ratio 3.54 on 8 df, not refused by the battery's rule) lands step 1 on 6 of 9 districts in both sets (Inner Basin, East Passage, Kelp Bay out) with the call held at a margin of 0.180"
+    },
+    {
+      "date": "2026-12-08",
+      "event": "send-back repair of the core after the determinism judge's pass 1 (DETERMINISTIC, SOLUTION_WRONG, FIX_NOW): the general-traffic report chance fitted within each district admitted to the S1 battery (likelihood ratio 3.54 on 8 df) and step 1's bands; step 2 counts an hour of darkness once (no battery-save hours on FAULT nights, the save hours before a disconnect kept on LVD nights; in 2027-28 the save hours scaled by one less the expected fault share; the truth night by night); the LIT-only pair (12.75 and 12.70 V) and the median-ratio yield admitted, one yield per watt, the outcome-selected yield and the log-drop capacity refused by printed tests; goldens moved: the year just ended Inner Basin 3,355.6 to 3,312.3 and Marina Approach 4,220.1 to 4,191.4, 2027-28 by under 1 per cent in every district (East Passage 3,081.4 to 3,073.3); seed 12 CORE PASS level 4 with every K row, prices unchanged, nearest approach 0.140; persistence lands 6 of 9; precut exit 0; pack, prompt, card and call unchanged"
+    },
+    {
+      "date": "2026-12-08",
+      "event": "stage 3 rebuilt on the core repaired after the judge's pass 1, the pack unchanged (target.zip adc3073b): results.py re-derives every figure and band from core.py (no battery-save hours on FAULT nights, the save hours before a disconnect kept, the 2027-28 save and disconnect hours counted once; step 1's bands widened for the district factor); Step-by-step 2 restates the capacity, yield, crossing, LVD and FAULT, charge-cap, climate and count-once conventions and the slice rule (0.3636 observed, 0.3335 fitted, 0 maker's, 3,036 nights); the box carries six valid routes (the district factor, the LIT-only pair and the median-ratio yield among them) and two wrong approaches (the pooled report chance, the maker's pair), the outcome-selected yield and the log-drop capacity in step 2's sub-steps; fork rows SF20 to SF26 split out of SF1, SF10, SF12, SF13 and SF15 and asserted in checks.py and verify.py; metadata.json's organisation line drops the fleet count (836 collided with a band edge, leak.py LEAK); gates.py --full 0 FAIL, 2 WARN (leak REVIEW and heart, as before), precut exit 0, two byte-identical builds, audit_containers PASS; freeze.py determinism FAIL on the moved ask block and 19 valid-route keys --allow cannot name (commas in the key), every move the repair's"
+    },
+    {
+      "date": "2026-12-08",
+      "event": "judge pass 2 (DETERMINISTIC, FIX_NOW) applied in one generator pass on the core with the depot-median rival, the pack unchanged (target.zip adc3073b): results.py re-derived figures.json and effort.json (2027-28 bands widened: East Passage 2,741 to 3,743, Main Channel 1,200 to 1,897, Outer Banks 5,453 to 6,421, Southern Reach 5,045 to 6,083, Kelp Bay 3,995 to 4,552; no golden moved) and adds the unseen lanterns (183 at the maker's pair; depot median East Passage 3,384, Main Channel 1,633, all nine inside, margin 0.363), the LIT-only lantern (aid 2442, East Passage 2,324 against 2,243) and the stacked case (within-district chances with one yield per watt: East Passage 1.209, Main Channel 1.179, margin 0.029 in the generator, the judge's tie not reproduced; the fleet yield refused, F 3.55 on 218 and 54,849 df); submission.md: step 1 names the window, wait and spot-share tests, step 2 states the maker's pair for the unseen lanterns and the aid 2442 sentence, step 3 says which lit nights the rates use and that the plain count lands inside, the Combine states the battery (132 by 24 plus 5) and discloses the stack; valid route 6 is now the depot median (the median-ratio yield's figure moved into step 2's sub-step 3); the workbook's note and two rebuild rows follow; SF27 in the note, checks.py and verify.py (V24); the Stump core printout refreshed; gates.py --full 0 FAIL, 2 WARN (leak REVIEW and heart, as before), precut exit 0, two byte-identical builds, audit_containers PASS, figures_check 0 absent; freeze.py determinism with the passes' keys allowed lists only the results chain hash (R5's band text, moved by both repairs); task33_golden.zip eca77060"
+    },
+    {
+      "date": "2026-12-08",
+      "event": "READY: the leak reader clean (no LEAK); the determinism judge pass 1 DETERMINISTIC with SOLUTION_WRONG (FIX_NOW), repaired in the core (within-district report chance banded, an hour counted once, the LIT-only pair and median-ratio yield banded, per-watt and outcome-selected yields refused) and the blocks; pass 2 DETERMINISTIC, FIX_NOW (the depot-median pair for the 183 unseen lanterns banded, four wordings), applied with no golden moved. gates.py --full 14 gates 0 FAIL 2 WARN (leak REVIEW, heart), audit_containers PASS, two builds byte-identical; freeze.py lists only the results chain's R5 row (its refreshed figures and band). target.zip adc3073beedd2d115589c1a31670e553, task33_golden.zip eca7706076cb49726abad0702ec9740b. Known thin margin: nearest approach 0.140 over 3,173 rebuilds; refused readings stacked come closer (district chances with one yield per watt, 0.029; the pooled report chance ties)"
+    },
+    {
+      "date": "2026-12-10",
+      "event": "run 1 saved (runs/run1.md): files North Arm and Harbour Entrance, missing the call; step 1 made, step 2 missed on the maker's pair (East Passage 964.7 against 3,073), step 3 rates in band but 5 of 9 district outages out (a band issue on the ~5 per cent rate level); one hard step lost, not two; run 2, the rubric and the scores owed; status stays READY until both runs are saved"
+    },
+    {
+      "date": "2026-12-10",
+      "event": "REDESIGN on run 1 at the author's request: step 1's joint report-race fit was made at full strength (R124 reflex), so the call fell on step 2 alone; step 3's district bands narrower than the rate bands (run 1's rates in band, 4 of 9 district counts out); status DESIGN, the stump-architect spawned on the core"
+    },
+    {
+      "date": "2026-12-10",
+      "event": "PAUSED: the architect hit the Fable usage limit before any edit; core, note, card and prompt unchanged"
+    },
+    {
+      "date": "2026-12-10",
+      "event": "resumed DESIGN: the author chose to run the architect on Opus 5.5 rather than wait for the Fable reset"
+    },
+    {
+      "date": "2026-12-10",
+      "event": "redesign pass (architect on Opus 5.5, two-hour box): no replacement or deepening of step 1 clears; three candidates screened and two prototyped on seed 12 (each light's own sighting share as a per-light frailty on the report chance: two-sided errors under R124, Kelp Bay +1.07 and North Arm -0.98 points, but the truth's and R124's top two agree, and with the share set by district one report chance per district, LR 52.9 on 8 df, files the truth's call; the ferry as a regular reporter: one-directional, opens the slot S2 already opens, and its remedy is a fit-window filter; step 3 made hard: age hazards are reflexes R116, R118, R121, R123 and the works plan's selection moves Outer Banks alone); the structural reason: under the top-two call North Arm's +3.71 rests on unmonitored hours R124 lands, so only the second slot is contested and any stump whose shortcut lowers its holder opens East Passage again; step 3's count bands now hold the counts at the corners of the rates' bands and are graded on eight of nine (run 1's counts land 9 of 9, the fault log's yearly count 7 of 9 misses); the prompt's long ask sentence split for the tightened voice check (asks and contract phrases unchanged); core.py seed 12 CORE PASS level 4 (105 s), precut exit 0, voice-check PASS; card unchanged (no new draw registered); recommendation: architecture 2 spent, re-root"
+    },
+    {
+      "date": "2026-12-10",
+      "event": "architecture 2 declared spent at the author's word after the redesign pass (no second hard step under the top-two call; run 1 made S1, R124); re-rooted to architecture 3, status DRAWING"
+    },
+    {
+      "date": "2026-12-10",
+      "event": "architecture 3 drawn and designed (stump-architect on Opus 5.5): card v3 registered with v1 and v2 in lineage (guard WARN, skeleton WARN); core.py CORE PASS level 5, profile pairs, seed 33; DESIGN_NOTE.md rewritten (Tried and rejected kept and extended); prompt.txt drafted, voice-check PASS; precut exit 1 in place on two rows reading architecture 2's checks.py and effort.json (0 FAIL without them); status DESIGN, resume /build task33 from 3"
+    },
+    {
+      "date": "2026-12-10",
+      "event": "stage 3 opened (build thread, Opus 5.5): architecture 2's target/, golden/, target.zip and task33_golden.zip removed; world.py, pack.py, docs.py, build.py, reader.py and results.py rewritten; the pack built (17 files, tides 41,865 rows, rain tips 194,954 rows); core.main() run on the pack through reader.py: the call, the lattice and every price hold (F1 5.21, F2 5.51, F3 4.50, F4 6.27, F5 5.85, F6 4.91, each inside core's band), but corelib's referee row FAILS on the pack (golden off 12.2 against the mean loss on the hour off 10.7) and F6's battery member V3[11] lands 5.267 over core's band top 5.088, both from the minute-binned 0.2 mm tips; stopped and reported to the coordinator per the brief, nothing adjusted"
+    },
+    {
+      "date": "2026-12-10",
+      "event": "stage 3 built on the tip-time ruling (7acb46e): pack.py ships one row per tip, reader.py rebuilds minutes with minutes_from_tips, results.py carries rec_bin; core.py on the pack CORE PASS level 5, referee golden off 0.52 mm (rivals 9.69 to 109.95), the checks' average loss on the hour outside F5 and F6 (Carran 6.08, Elmsford 5.23); F1 5.21, F2 5.51, F3 4.50, F4 6.27, F5 5.73, F6 4.80, list Arnmouth, Brackley Quay, Carran, Elmsford and Hallowmoss; checks.py 80 assertions (1 WARN S5 worn-bucket scale), verify.py independent (F3 to F6 exact, F1 5.159 and F2 5.167 on the tables route; WARN on the own-fit route), deliver.py, writeup.py, metadata.py written; effort.py --check-note exit 0 (reflex 10, two steps lost 35); gates.py --full 0 FAIL, 5 WARN (leak REVIEW, stump run1.md of architecture 2 on file, heart card WARNs, checks S5, verify coastal own-fit); audit_containers PASS; zips not cut"
+    },
+    {
+      "date": "2026-12-11",
+      "event": "architecture 3 declared spent at the author's word: no realistic third hard step with S1 and S2 frozen, level 4 failed corelib (S2 two-sided, generous 58); re-rooted to architecture 4, status DRAWING"
+    },
+    {
+      "date": "2026-12-11",
+      "event": "architecture 4 drawn and designed (stump-architect on Opus 5.5 at the author's word): the Calder Approaches marine pollution unit's 2027 patrol tier per sector (geophysical-retrieval-remote-sensing, Data Quality, Monitoring & Alerting); two hard steps (S1 the residual life of slicks a patrol found alive, inverted to the radar's catch; S2 the genuine share of alerts netted for chance ship matches and scaled by the matched share of confirmed oil) and a demanding step (2027 transits after the July 2025 scheme), profile each; core.py seed 37 CORE PASS level 4; card v4 registered with v1 to v3 in lineage (0 BLOCK, 6 WARN answered); design note rewritten (precut in place exit 1 on architecture 3's stale effort.json only, exit 0 on a copy without the stale files); prompt to voice-check PASS; not committed; handed to /build task33 from 3"
+    },
+    {
+      "date": "2026-12-11",
+      "event": "stage 3 built on architecture 4 (build thread, Opus 5.5): architecture 3's target/ and golden/ removed; world.py (core.world() run once with a recording generator to recover each patrol's time), pack.py, docs.py, build.py, reader.py, results.py, deliver.py, writeup.py, metadata.py, checks.py (89 assertions) and verify.py (independent: own residual-life likelihood, Nelder-Mead, quadrature catch, log-linear and Poisson transits) rewritten; 15 files (ais_matching_runs 39,312 rows, wave_buoy_hourly 26,304, radar_scenes 16,518); core.main() on the pack CORE PASS level 4: F1 0.265 (0.248 to 0.273), F2 0.212 (0.203 to 0.218), F3 0.429 (0.416 to 0.442), F4 0.638 (0.619 to 0.658), F5 14,190, F6 18,030, call unchanged, prices 58/58/30, reflex 30, generous 44, Glasson Outer 11.3 over 75 (3.2 spreads), Avon Lane's flag 0.391 0.025 under its band; gates.py --full 15 gates, 3 FAIL (precut and effort: the note's Pair estimate line parses as 1.0 from 'steps 1 and 2', a one-line note fix for the architect, confirmed on a copy; heart BLOCK ban.org_family government_agency against ag_task4 v2, a card-level finding), 1 WARN (leak REVIEW, four lines), checks, verify, rebuild, containers, figures, steps, surface PASS; zips not cut; not committed"
+    },
+    {
+      "date": "2026-12-11",
+      "event": "send-back repair of gates.py --full on ba40500 (stump-architect, nothing committed): F1 and F2 by exact integration in place of 3,000 draws (F1 0.2654 to 0.2512, band 0.2331 to 0.2677; F2 0.2094 to 0.2054, band 0.1911 to 0.2198 with room for a solver's quadrature), births weighted by recorded monthly transits (filed), the 12-hour matching pin dropped for the back-track with no limit and the chance ships' offsets measured from the shifted-date runs (core's plac_off), a discharge-hours sentence for the manual (SF14), the quadrature fork SF15; card redrawn to the surveillance contractor (professional_services) and hard-to-measure weight, heart WARN 0 BLOCK; core.py CORE PASS level 4 (Glasson Outer 13.9 over 75, 3.9 spreads; prices unchanged, generous 44); note's Pair estimate line leads with 30, Leak review written; precut 1 FAIL owed by the build's checks.py (SF13 to SF15)"
+    },
+    {
+      "date": "2026-12-11",
+      "event": "send-back repair items 1 to 7 applied by the build thread (Opus 5.5): pack.py's shifted-date passages from core's plac_off, reader.py's plac_off (n by 20, NaN where no ship), the contractor Calder Aerial Surveillance Ltd through world.py, docs.py, deliver.py, metadata.py and writeup.py (two patrol aircraft, overflow on chartered aircraft), patrol_policy_2027.docx as contract CCA/AS/2020/04 Schedule 4 tasking rules, the manual's back-track to the first ship track with no time limit and the discharge-hours sentence, no 12-hour window in any document, the four documents at 2 to 3 pages (revision tables, scope, contacts, safety, reporting lines), checks.py 93 assertions with SF13 to SF15; core.main() on the pack CORE PASS level 4: F1 0.2512 (0.2331 to 0.2677), F2 0.2055 (0.1911 to 0.2198), F3 0.4291, F4 0.6384, F5 14,190, F6 18,030, call unchanged, Glasson Outer 88.9 (13.9 over 75, 3.8 spreads), Brannock Deep 98.0, prices 58/58/30, reflex 30, generous 44; verify.py 17 checks 0 FAIL (F2 0.2053 on its 44-minute grid); gates.py --full 15 gates 0 FAIL, 2 WARN (leak REVIEW 6 lines, no LEAK; heart WARN); audit_containers 0 FAIL; zips not cut; not committed"
+    },
+    {
+      "date": "2026-12-11",
+      "event": "determinism repair of the core (stump-architect, nothing committed; judge NOT_DETERMINISTIC on 6a4c0b4): the battery widened to six residual-life forms on three windows (33 variants, one call; F1 band 0.2039 to 0.2942, F2 0.178 to 0.2269), the mixture's unbounded slow tail at 24 h held at 1,000 h, route 6 on the fitted growth; the falsification method stated (survival to the flight weighted; observed 9.80, golden 9.95); tasking rules 3.5 (one rate per transit for 2021 to 2026) and 3.6 (the tightest estimate the whole record supports) filed as SF16 to SF18; F3 stays Avon Lane by number; CORE PASS level 4, prices unchanged (generous 44); Glasson Outer 1.5 spreads from 75 on the far-side spread, 2.6 on the near side"
+    },
+    {
+      "date": "2026-12-11",
+      "event": "Send-back repair 2 applied by the build thread (Opus 5.5, /fix-determinism): patrol_policy_2027.docx 3.5 and 3.6 verbatim; results.py on the pack, CORE PASS level 4, 33 rebuilds all on the golden call, F1 0.2512 (0.2039 to 0.2942), F2 0.2055 (0.178 to 0.2269), F3 0.4291 (0.4162 to 0.442), F4 0.6384 (0.6193 to 0.6576), F5 14,191 (13,765 to 14,617), F6 18,030 (17,459 to 18,571), call unchanged; blocks restated (falsification method, observed 9.80, golden 9.95, honest forms 8.86 to 10.91; average transits file Dunmore Lane weekly 130.0; Glasson Outer's largest rebuild moves 83.6 log-logistic and 98.2 mixture at 24 h; route 6 14,251 and 17,949 at the fitted growth 1.028 and 1.021; every sector's share reported, genuine share and 2027 transits listed ungraded; the flight route Avon Lane 0.363, Brannock Deep 0.843, Glasson Outer 0.878 with why it carries no band; the per-sector naming rate ruled out, Fenwick Shoal 1.26, chi-square 8.76, p 0.19); workbook to the same numbers; checks.py 95 PASS with SF16 to SF18 (P4 now reads the near-side margin, 2.6 times); verify.py 20 checks 0 FAIL; two rebuilds byte-identical; gates.py --full 15 gates 0 FAIL, 2 WARN (leak REVIEW, heart WARN); target.zip re-cut, audit_containers 0 FAIL; freeze.py check --mode determinism exit 1: with figures.F1.* and figures.F2.* allowed, 41 items still move (battery size and spreads, nearest spreads, the hedge run routes and step3.last12 from route 6's fitted growth, F5's band edge 0.4 transits, a Weibull 36 h median 2.03 to 2.04, the CSV block's new ungraded table, the note's results-chain record); stopped for the coordinator's ruling; golden zip not cut; not committed"
+    },
+    {
+      "date": "2026-12-11",
+      "event": "freeze check (determinism) ruled: 41 moved items accepted with --allow figures.F1.*,figures.F2.*,battery.*,nearest.*,run routes.*,figures.F5.*,figures.F6.*,step1.laws.*,step3.last12.*; the two left (the results-chain R2 band, the Supplementary block) are the F1/F2 bands widened to the honest residual-life family (judge FIX_NOW 4) and the ungraded per-sector table the judge asked for. No graded golden, no tier and no Result-line golden moved; the battery, spreads and hedge route moved with the 33-rebuild battery and the fitted growth in route 6 (a generator-only constant removed). P4 margin rule accepted: Glasson Outer measured against its largest move toward the line (5.3; 13.9 over is 2.6 times)."
+    },
+    {
+      "date": "2026-12-11",
+      "event": "determinism re-judge (pass 2): DETERMINISTIC, FIX_NOW (report determinism_check_report_pass2.md). New fork from clause 3.6: the matching runs and flights fitted together (Brannock Deep 0.677 to 0.680, same tiers). Applied in the generator: the joint fit and a seeded bootstrap (seed 1, 200 draws) in results.py; F4 band 0.619 to 0.701, F3 band 0.413 to 0.442 (joint range with the 3% floor); route 5 reworded on spread (0.191 against 0.094); route 6 the joint fit; SF19 asserted. No golden, tier or shortcut moved; no re-judge (no prompt or pack change)."
+    },
+    {
+      "date": "2026-12-11",
+      "event": "READY: gates.py --full 0 FAIL 2 WARN (leak REVIEW ruled harmless, heart WARN), audit_containers PASS, target.zip and task33_golden.zip cut from the final build. Call: daily Dunmore Lane and Ellery Bank; weekly Avon Lane, Brannock Deep, Glasson Outer; radar only Carrick Inshore and Fenwick Shoal."
+    },
+    {
+      "date": "2026-12-11",
+      "event": "prompt reworded on the author's voice-scan feedback (NATURAL, 2 of 9 signals): tier lines folded into a plain consequence sentence after the question, the one-hour counting rule kept as its own short sentence (a pin the tier count needs, also filed in policy 3.x), the asks split one per sentence, 'genuine' said once; 860 to 777 characters; voice-check --rewrite PASS with no WARN, leak.py REVIEW unchanged (no LEAK). Same population, window, units and golden; no figure moved."
+    },
+    {
+      "date": "2026-12-11",
+      "event": "RUNS: architecture 4 Response 1 saved to runs/run1.md (single-response); call missed on four sectors"
+    },
+    {
+      "date": "2026-12-11",
+      "event": "Response 1 read (triage and holistic agents stopped at the author's word): steps 1 and 3 made, step 2 missed, call missed on Avon Lane, Brannock Deep, Glasson Outer and Dunmore Lane; one hard step only, so not a valid stump (about 57.5). Route REDESIGN at the author's word: a level 5 core with three hard steps, harder mathematics, no leaks, pins in business words only. R140 and L128 filed in precedents.json. Status DESIGN."
+    },
+    {
+      "date": "2026-12-11",
+      "event": "DRAWN architecture 5 by the stump-architect: three hard steps (inverse-catch discharge clock, tasking-weighted naming rate, the lane split still moving), CORE PASS level 5, card v5 registered (v4 to lineage), precut exit 0, prompt drafted (voice-check exit 0); the fishing register decoy and the manual's discharge-hours sentence leave the pack; stale effort.json removed. Resume /build task33 from 3."
+    },
+    {
+      "date": "2026-12-11",
+      "event": "step 2 re-identified by the architect: the golden is one likelihood over the names, the shifted-date runs and the flights (each flown slick's survival over its delay from its age at the report, the find chance fitted): Avon Lane 0.5051, Dunmore Lane 0.4106 (bands 0.4899 to 0.5202, 0.3804 to 0.4402 from nine rebuilds); the tasking-weighted naming rate and the stratified flights refused by the reworded pin (the record's every part that bears on the figure); world and pack unchanged, steps 1 and 3 unmoved; core.py CORE PASS level 5, voice-check PASS; precut's one FAIL is the build's effort.json sub-step weights (Build brief delta)"
+    },
+    {
+      "date": "2026-12-11",
+      "event": "stage 3 built on architecture 5 (step 2 the one-likelihood golden of f083925): generator rebuilt around core.py (world, pack, docs, reader, results, deliver, writeup, checks with SF1 to SF22, verify, metadata), 15 pack files, the CSV and the workbook, submission.md without the stump block, metadata.json; core on the pack CORE PASS level 5, the call unchanged, Dunmore Lane's margin 11.4 against twice its largest step spread 8.5; the judge's forks measured (step 1 clocks, step 2 routes with core's bootstrap, step 3 today's-level routes), none inside its step's bands but the admitted equilibrium-life likelihood; effort.py exit 0 (one step lost 60, any two 35, reflex 10); gates.py --full 0 FAIL, 2 WARN (leak REVIEW, heart WARN); two byte-identical rebuilds; architecture 4's reports removed"
+    },
+    {
+      "date": "2026-12-11",
+      "event": "stage 4 fixes in one generator pass (judge DETERMINISTIC, FIX_NOW 1 to 7; leak REVIEW, the reader found no leak): policy 3.7 now states the prompt's selection rule and 'most tightly' is in no shipped file, golden or block; F1 and F2 bands widened to 0.1214 to 0.1345 and 0.1258 to 0.1390 to admit the Weibull, gamma and exponential laws; the box carries the per-sector clock, the per-sector naming rate, 4 h and 6 h bins and the share held at December 2026; the netting rule, step 3's fits and the survival wording stated exactly; the bootstrap sds out of the blocks; every sector under each ask; Dunmore Lane 75.3 to 92.5 over 792 admitted combinations, weekly throughout, thin; the call and every graded golden figure unchanged; gates.py --full 0 FAIL, 2 WARN"
+    },
+    {
+      "date": "2026-12-11",
+      "event": "architecture 6 (full refresh by stump-architect): replaced UK oil-surveillance v5 with Swiss Alpine Hydro-Chemical Monitoring Institute (AHMI-WQM-2027, Switzerland, CHF, environmental-monitoring-exceedance / data-quality-monitoring, shape 07 grid-of-cells, answer_shape flagged-set, weight validation); three strictly independent all-hard steps (25/25/25 + 15 REC + 10 IF) across three zero-accepted-task open lessons (rebound_after_window, served_state_outlives_source_failure, exposure_basis_decoupled) on axes when, what, unit; generator/core.py seed 3306 CORE PASS level 5 (32/32 PASS, 64/64 variants 0 flips, min margin/spread 4.01x, 5/5 seeds 3306-3310 Level 5, 6/6 +/-20% forcing perturbations hold, falsification 57x-66x separation, all 6 reflex/rigorous/calibrated/cutoff/generous/hedge routes earn 10/100); card v6 registered (skeleton PASS severity none, guard 0 BLOCK); prompt.txt voice-check 29/29 PASS; DESIGN_NOTE.md written; handed to /build task33 from 3"
+    },
+    {
+      "date": "2026-12-11",
+      "event": "stage 3 built on architecture 6 (AHMI-WQM-2027, core.py seed 3306 untouched): modular generator suite (world, pack, docs, reader, results, deliver, writeup, metadata, checks, verify, build), 19 target files (including 2 unlabelled distractors, AHMI-WQM-2027_Statutory_Compliance_Standard.pdf via officepdf.py, AHMI_Cantonal_Filing_Notice_2026Q4.docx via python-docx + postprocess, 3 APPROVED_2027/DRAFT_2026 permit workbooks, 14 CSVs with Layer 1 mess), 2 golden deliverables (ahmi_compliance_grid_2027.xlsx verified via LibreOffice Calc 0 formula errors, ahmi_inspectorate_briefing_2027.pptx), submission.md, metadata.json, figures.json, effort.json, target.zip (383cc495981f51a44725e489cd301343) and task33_golden.zip (a9f34561113927d8046b29df5adaa869). gates.py --full PASS 15 gates, 0 FAIL, 2 WARN (leak REVIEW 0 LEAK ruled in DESIGN_NOTE.md; heart WARN 0 BLOCK); checks.py 177 assertions PASS; verify.py 21/21 channel figures + 4-station call PASS; effort.py 28/28 PASS (10/10/100); figures_check.py 295 figures 0 absent; construction_tells.py 0 tells; audit_containers.py PASS 0 FAIL 0 WARN; two byte-identical rebuilds PASS. Ready for stage 4 (leak-reader + determinism-judge)."
+    },
+    {
+      "date": "2026-12-11",
+      "event": "READY (architecture 6): Pass 1 leak-reader CLEAN and Pass 1 determinism-judge DETERMINISTIC (FIX_NOW) resolved in one generator pass (exact unbiased normalized Ch2 deconvolution ALP-BIN 279.60 / ALP-KLO 98.40, widened Ch3 bands covering joint_w2/joint_free/pb_only/5-7 across 7/7 stations, Rule 6 equations, Cover_Notice turbine ratio unit definition, PDF Sec 4.1/5.2 wording); rebuilt with 15/15 gates 0 FAIL (audit_containers PASS 0 FAIL 0 WARN, checks 177/177 PASS, verify 21/21 PASS, two byte-identical builds); Pass 2 leak-reader CLEAN and Pass 2 determinism-judge DETERMINISTIC / APPROVE (correctness: correct, Fix: none, 160/160 extended Sec 5.2 combinations holding 4-station FLAGGED call). target.zip 1dac562664583cac8be5b320f17b886c, task33_golden.zip c3eb1db968abc466637410a4530d2348."
+    },
+    {
+      "date": "2026-12-12",
+      "event": "prompt.txt rewritten on platform prompt-checker feedback (cut 3-threshold enumeration, ticker code, restatements, closing checklist, and AI-pattern phrases; 433 chars, voice-check 29/29 PASS draft & rewrite); all thresholds, 5-yr basis, APPROVED_2027, 48h TTL, SI hydraulics, and Sec 6.2 deliverables remain pinned in AHMI-WQM-2027_Statutory_Compliance_Standard.pdf; target.zip, golden ZIP, and submission.md unchanged; metadata.json descriptions cleaned of 340.0/650 literals so leak.py Sweep 13 stays CLEAN (0 LEAK)."
+    },
+    {
+      "date": "2026-12-12",
+      "event": "RUNS (architecture 6 Response 1 saved verbatim to runs/arch6/run1.md): call missed (flagged Klontal 419.18 h and cleared Albula 295.15 h vs golden Albula 416.1 h flagged and Klontal 290.0 h routine), Step 1 Turbidity completely stumped (0/7 in-band: ALP-ALB 83.09 vs 206.89, ALP-KLO 215.48 vs 85.80, ALP-REU 114.08 vs 202.26; logged L132), but Step 2 Nitrate MADE 7/7 (ALP-BIN 277.20, ALP-MAG 84.00 exact; logged R153 because PDF Sec 4.1 stated the 48h cache-TTL mechanism) and Step 3 Conductance MADE 7/7 (ALP-ENG 314.40, ALP-SIM 34.37; logged R154 because PDF Sec 5.1 printed the SI hydraulic formula). Exact v6 counterfactual score 60.0/100 (0 REC + 0 S1 + 25 S2 + 25 S3 + 10 IF): fails the <50 bar (1 of 3 hard steps missed); route REDESIGN (keep S1 bed-silt freshet rebound, replace S2 & S3 with unhinted latent stumps)."
+    },
+    {
+      "date": "2026-12-12",
+      "event": "architecture 7 designed (stump-architect, full refresh into Chilean solar radiometry accreditation metrology AURCC after arch 6 Response 1 at 60.0/100 and 2026-12-11 open-lesson/house-template audit): three genuinely open all-hard steps (state_dependent_observation_intensity bidirectional 2-state MMPP MLE, customer_specific_response altitude-masked manifold gauge-pressure interaction, dated_cause_by_own_metric de-synopted own-norm cascade onset), 0 closed strategies, 0/6 house-template tells, zero mechanism specs in PDF; core.py seed 3307 CORE PASS level 5 (min margin/spread 5.15x, 64/64 variants, 6/6 +-20% forcing perturbations, 5/5 seeds call match, 0/7 in-band on all 3 steps under rigorous route, 10/100 reflex/rigorous/cutoff/generous/hedge, 35/100 two-lost); card v7 registered (0 BLOCK, 1 WARN skeleton.house_lesson); prompt.txt voice-check 29/29 PASS; ready for /build from stage 3"
+    },
+    {
+      "date": "2026-12-12",
+      "event": "stage 3 built on architecture 7 (AURCC Chilean solar radiometry accreditation metrology, core.py seed 3307 untouched): complete modular generator suite (world, pack, docs, reader, results, metadata, deliver, writeup, checks, verify, build), 14 target files (AURCC_Accreditation_Terms_FY26_27.pdf via officepdf.py, AURCC_Audit_Transmittal_Nov2026.docx via postprocess, 12 CSVs including manifold_barometry_weekly.csv 58,871 rows, spectral_residuals_hourly.csv 77,426 rows, pyranometer_check_events.csv 83,207 rows, purge_operating_roster.csv 140 rows, and 2 unlabelled geophysical distractors), 3 golden deliverables (aurcc_observatory_status.csv, 5-tab domain-native aurcc_accreditation_workbook.xlsx with live Calc-verified formulas 0 errors, 6-slide visually verified aurcc_accreditation_briefing.pptx), submission.md, metadata.json, figures.json, effort.json, target.zip (9a967129df6584ed0f6c77a9f3805f63) and task33_golden.zip (cdb120353adf24b28c41d260c62374a1). gates.py --full PASS 15 gates, 0 FAIL, 2 WARN (leak REVIEW 0 LEAK, heart WARN 0 BLOCK); audit_containers.py PASS 0 FAIL 0 WARN; checks.py 194/194 PASS; verify.py 21/21 PASS; two consecutive full rebuilds byte-identical. Ready for Stage 4 (leak-reader + determinism-judge)."
+    },
+    {
+      "date": "2026-12-12",
+      "event": "Stage 4 Pass 1 repair rebuild on architecture 7 (repaired core.py seed 3307 untouched, prompt.txt untouched): reconciled world/pack/reader/results/metadata/docs/deliver/writeup/checks/verify for N_ENC_HIST=36 (252 enclosures, 18 pos / 18 neg per observatory, 5,040 drift rows with dust_aod_index >= 0.15, 65,520 weekly SCADA rows on 260 exact Mondays 2022-01-03..2026-12-21, 140 unique own-prefix roster enclosures with clean formatting, mount installed_date reconciled against 2022 Q1 age across rotated technicians + 'station maintenance crew', 1-hour contiguous Dec 2026 magnetometer campaign + jittered monthly seismic survey with batch IDs/retry duplicates, varied bulletin archive notes); fixed PDF Page 2 dark-navy bold table headers and KeepTogether Section 6 pagination, tightened Sec 5.2 single-attribution and natural ISO/IEC 17025 Sec 6.1 wording (zero soft hyphens or 'surface summary'); upgraded Step 3 battery to 6 variants (96 Cartesian variants 0 flips, min clearance 47.26 h, min M/S 6.35x at Huasco Bench, 6/6 +/-20% forcing perturbations min margin 15.49 h, composite F1-F3 RMS 0.101 vs 1.000/1.335); tightened submission.md (exact deduped barometry 61.67..97.77 kPa, MMPP Palm initial-state weighting, Step 3 [-10,+22] quiet mask / [-9,+10] onset window / F3 causal transfer g_hat=0.821, accurate smaller-peak shortcut & dynamic cutoff call, zero seed/hardware jargon). gates.py --full PASS 15 gates 0 FAIL 2 WARN (leak REVIEW 0 LEAK 10 benign lines with Sweep 3 CLEAN, heart WARN 0 BLOCK); audit_containers PASS 0 FAIL 0 WARN; checks.py 201/201 PASS; verify.py 21/21 PASS; two byte-identical rebuilds (target.zip 9602ad45778711a849ad5c3ee089bfe3, task33_golden.zip befafe9556320af7aee5afe801960416, submission.md 5b5ac7c81760012818837d8196449707, prompt.txt c6cfa559640695d5bf3723639d60ad85); visual QA clean across PDF Pages 1-2, 6 PPTX slides, and 5 XLSX sheets. Ready for Stage 4 Pass 2 (leak-reader + determinism-judge)."
+    },
+    {
+      "date": "2026-12-12",
+      "event": "READY (architecture 7): Pass 2 determinism-judge returned DETERMINISTIC / APPROVE (determinism_check_report.md: correctness correct, 0.00 h reproduction on all 21 subsystems and 7 totals, 0/96 core Cartesian flips min clearance 47.26 h, 0/168 expanded adversarial flips min clearance 39.54 h, 0 blocking findings); Pass 2 leak-reader flagged one row-ordering artifact in spectral_alert_events.csv (origin/victim emission order on EP0103 and 9 simultaneous ties plus one 2024-02-29 alert_clear_utc on EP0140), resolved in 3 lines in pack.py (chronological (alert_onset_hour_idx, observatory) sort + leap-day skip), rebuilt byte-identically (target.zip 4819f7f34d9940cb60eac9b09b552cb6; task33_golden.zip befafe9556320af7aee5afe801960416, submission.md 5b5ac7c81760012818837d8196449707, and prompt.txt c6cfa559640695d5bf3723639d60ad85 all 100% byte-identical to Pass 2 judged build); Pass 3 isolated leak-reader verified CLEAN across all 393 lines; gates.py --full PASS 15 gates 0 FAIL 2 WARN, audit_containers PASS 0 FAIL 0 WARN, guard audit-queue CLEAR. Call: 4 Suspended (Atacama Crest 739.99 h, Pampa Salar 528.04 h, Elqui Ridge 517.91 h, Huasco Bench 476.10 h) | 3 Certified (Vallenar Basin 343.71 h, Taltal Bluff 336.78 h, Copiapo Mesa 331.93 h) vs 420.0 h/yr."
+    },
+    {
+      "date": "2026-12-12",
+      "event": "prompt.txt rewritten on platform Domains Fit feedback (removed compliance/registry/lead-auditor framing and anchored directly in Physical & Environmental Sciences radiometer calibration drift and fault forecasting under next season's planned operating schedules; 669 chars, voice-check 29/29 PASS draft & rewrite with 0 WARN, leak.py REVIEW 0 LEAK Sweep 11 clean, precut 117/0/0, checks 201/201, guard audit-queue CLEAR; prompt.txt md5 a049684d1e7b4f1d13150daa193db027; target.zip, task33_golden.zip, and submission.md 100% byte-identical and all estimands/rules unchanged)."
+    },
+    {
+      "date": "2026-12-12",
+      "event": "RUNS (architecture 7 Response 1 saved verbatim to runs/run1.md, cut 4b22380, single-response mode): call missed (3 Suspended: Atacama Crest 618.77, Pampa Salar 581.87, Taltal Bluff 536.42 | 4 Certified: Copiapo Mesa 391.39, Elqui Ridge 294.09, Huasco Bench 253.36, Vallenar Basin 379.37 vs golden 4 Suspended: Atacama Crest, Pampa Salar, Elqui Ridge, Huasco Bench); Step 1 made (7/7 MMPP MLE), Steps 2 and 3 both completely stumped (0/7 each); launching Stage 6 run-triage and Holistic Audit v6."
+    },
+    {
+      "date": "2026-12-12",
+      "event": "Stage 6 triage & Holistic Audit v6 (architecture 7, single-response mode, runs/run1.md): run-triage VERDICT SUBMIT (exact v6 score 35.0/100, counterfactual 35.0/100, call missed 3 vs 4 Suspended; Step 1 made 7/7 in-band pure-stdlib MMPP MLE [logged R163]; Step 2 missed 0/7 Elqui Ridge 91.25 vs 265.83 h / Copiapo Mesa 202.42 vs 115.13 h method_shortcut [logged L136]; Step 3 missed 0/7 Huasco Bench 64.48 vs 270.82 h / Taltal Bluff 252.78 vs 71.97 h unfinished_or_dismissed [logged L137]); Holistic Audit v6 PASSED score 5/5 (Run 1 0.35, 0 failed checks, correctness passed, determinism pinned, 3 independent hard steps, heaviest 25%, largest item 15%, 0 blocking must_fix, 3 non-blocking writeup notes; 100% score/verdict agreement with triage). Emitted mandatory ## How is each model stumped? into submission.md directly after ## Final Recommendation via generator/writeup.py (md5 70696ad5bfb4553e5fbc77e5999044f8; stump_block_check PASS 1,423 words, figures_check PASS 340/0 absent, steps_block_check PASS; target.zip, task33_golden.zip, and prompt.txt untouched)."
+    },
+    {
+      "date": "2026-12-17",
+      "event": "RETURNED (architecture 7, c6f70dbb) -> Architecture 8 DRAWN/DESIGN: rebuilt around policy_dial_or_rule_optimization / monitoring_rule_with_alerts choosing one network-wide FY2027/28 automated watchdog alert threshold (10 W/m^2 vs legacy 15 W/m^2 and naive 16 W/m^2) across three independent open hard steps (enclosure gauge-polarity thermal drift in SQLite, de-synopted own-norm spectral cascade onset in CSV+NDJSON, and virgin pyranometer fan-hold voltage crossing false-alarm dispatch curve in CSV+TSV+JSON). CORE PASS level 5 on seed 3308 (64/64 variants, min clearance 43.38 M CLP, 6/6 +-20% forcing, 5/5 seeds)."
+    }
+  ],
+  "analysis_type": "Data Quality, Monitoring & Alerting",
+  "level": 5,
+  "call": "10 W/m^2 (T10, CLP 1,964.76 M/yr vs legacy 15 W/m^2 CLP 2,364.25 M/yr and naive 16 W/m^2)",
+  "runs": {
+    "files": [
+      "runs/run1.md"
+    ],
+    "single_response": true,
+    "run1": {
+      "file": "runs/run1.md",
+      "saved": "2026-12-12",
+      "cut": "4b22380",
+      "md5": "1b2106a270c9a59e7b887e55dd23e1a3",
+      "score": null,
+      "score_triage_v6": 35.0,
+      "counterfactual": 35.0,
+      "score_holistic_v6": 0.35,
+      "call": "3 Suspended (Atacama Crest 618.77, Pampa Salar 581.87, Taltal Bluff 536.42) | 4 Certified (Copiapo Mesa 391.39, Elqui Ridge 294.09, Huasco Bench 253.36, Vallenar Basin 379.37) (missed: golden suspends 4 incl. Elqui Ridge & Huasco Bench and certifies Taltal Bluff)",
+      "steps": {
+        "1": "made (hard, 7/7 in-band): Pampa Salar 303.65 vs 303.76 h, Vallenar Basin 94.25 vs 94.01 h; pure-stdlib closed-form 2x2 matrix-exponential 2-state MMPP MLE (logged reflex R163)",
+        "2": "missed (hard, 0/7 in-band, method_shortcut): Elqui Ridge 91.25 vs 265.83 h, Copiapo Mesa 202.42 vs 115.13 h; left manifold_barometry_weekly.csv unused and fitted unsigned |P|/10 Log-OLS Duan self-confirmed by 5-fold CV (logged L136)",
+        "3": "missed (hard, 0/7 in-band, unfinished_or_dismissed): Huasco Bench 64.48 vs 270.82 h, Taltal Bluff 252.78 vs 71.97 h; left spectral_residuals_hourly.csv out of estimation and attributed by dominant peak_residual_wm2 (logged L137)"
+      }
+    },
+    "architecture_2": {
+      "run1": {
+        "file": "runs/arch2/run1.md",
+        "saved": "2026-12-10",
+        "score": null,
+        "call": "North Arm and Harbour Entrance (missed: golden East Passage and North Arm)",
+        "steps": {
+          "1": "made (hard): avg dark hours 9/9 in band on full spell (8/9 on in-year share, North Arm 518.5 under 541.0); year just ended 9/9",
+          "2": "missed (hard): maker's pair 11.85/12.15 V on every lantern and the year just ended's logged union hours; 2027-28 2/9 in band (East Passage 964.7 against 2,741 to 3,743), year just ended 2/9 (East Passage 587.2, the hurried read's 587)",
+          "3": "rates in band (beacon 0.482, buoy 0.678) but district outages 5/9 (Marina 87.2, North Arm 94.0, Kelp 70.3, Outer Banks 21.3 above band): a band inconsistency, not an analytical miss"
+        },
+        "verdict": "stumped on the call by one hard step (step 2) alone; does not show two hard steps lost"
+      },
+      "run2": null,
+      "rubric": null
+    },
+    "architecture_4": {
+      "run1": {
+        "file": "runs/arch4/run1.md",
+        "saved": "2026-12-11",
+        "score": null,
+        "call": "Ellery Bank daily; Dunmore Lane weekly (125.5); Avon Lane 66.5, Brannock Deep 66.9, Carrick Inshore 41.7, Fenwick Shoal 18.1, Glasson Outer 60.7 radar only (missed: golden Dunmore daily, Avon/Brannock/Glasson weekly)",
+        "steps": {
+          "1": "made (hard): 12-hour share 0.2513 against 0.2512 (band 0.203 to 0.295), Glasson Outer catch 0.2074 against 0.2055 (band 0.178 to 0.227); length-biased residual life fitted and inverted, scene schedule replayed (reflex R140)",
+          "2": "missed (hard): genuine share with the naming rate taken from the fishing licence register (0.813) instead of the confirmed slicks (0.566): Avon Lane 0.299 against 0.429, Brannock Deep 0.445 against 0.638; reported 'really oil' as the flights' raw share 0.253 / 0.571 (L128)",
+          "3": "made: Carrick Inshore 14,259 (band 13,760 to 14,620), Dunmore Lane 17,905 (band 17,450 to 18,580)"
+        },
+        "counterfactual": 57.5,
+        "verdict": "not a valid stump: the call is missed through one hard step only (step 2); steps 1 and 3 made, so about 57.5 on the v6 rubric"
+      },
+      "single_response": true
+    },
+    "architecture_6": {
+      "run1": {
+        "file": "runs/arch6/run1.md",
+        "saved": "2026-12-12",
+        "score": null,
+        "call": "4 Flagged (ALP-REU 1,074.53, ALP-ENG 548.83, ALP-BIN 468.98, ALP-KLO 419.18) | 3 Routine (ALP-ALB 295.15, ALP-MAG 286.32, ALP-SIM 272.85) (missed: golden flags ALP-ALB and clears ALP-KLO)",
+        "steps": {
+          "1": "missed (hard, 0/7 in-band): ALP-ALB 83.09 vs 206.89 (band 197.48-217.90), ALP-KLO 215.48 vs 85.80 (band 75.30-94.77), ALP-REU 114.08 vs 202.26 (band 195.52-210.26); fitted in-window outflow-mass ramp (CV RMSE 0.3797) + static non-flush discharge bins, completely missing post-window bed-silt freshet rebound (L132)",
+          "2": "made (hard, 7/7 in-band): ALP-BIN 277.20 vs 279.60 (band 254.09-287.99), ALP-MAG 84.00 exact (band 81.48-86.52); solved 48h TTL cache replay & algebraic deconvolution unprompted because PDF Sec 4.1 printed the cache-TTL spec (R153)",
+          "3": "made (hard, 7/7 in-band): ALP-ENG 314.40 vs 316.01 (band 306.52-325.49), ALP-SIM 34.37 vs 30.52 (band 26.05-35.59); solved SI hydraulic discharge Q=P/(eta*rho*g*H) + Poisson-binomial MLE unprompted because PDF Sec 5.1 printed the exact formula (R154)"
+        },
+        "counterfactual": 60.0,
+        "verdict": "NOT a valid stump (60.0/100 >= 50 bar): call and Step 1 completely missed (0/7), but Step 2 (7/7) and Step 3 (7/7) were both made; route REDESIGN"
+      },
+      "single_response": true
+    },
+    "triage": "runs/triage.md",
+    "holistic": "runs/holistic_check_v6.md",
+    "verdict": "SUBMIT",
+    "history": [
+      {
+        "date": "2026-12-12",
+        "event": "Response 1 pasted and saved to runs/run1.md (cut 4b22380, single-response mode); spread: 65.0 pts lost to deep analytical failures across two independent hard steps (Step 2 method_shortcut 0/7 -25 pts, Step 3 unfinished_or_dismissed 0/7 -25 pts, REC OFF_CALL -15 pts), 35.0 pts earned (Step 1 MMPP MLE 7/7 +25 pts [R163], IF +10 pts); triage 35.0/100 (counterfactual 35.0/100) and Holistic Audit v6 0.35 PASSED score 5/5; route SUBMIT; ## How is each model stumped? emitted via writeup.py (stump PASS 1,423 words, figures PASS 340/0 absent)."
+      }
+    ]
+  },
+  "loops": 0,
+  "architecture_2_record": {
+    "guard": {
+      "check": "card unchanged but for its differentiation line against task34, not re-registered",
+      "heart": "WARN: test.same_driver_older cleared by the card's differentiation line against task34; ban.strategy (informative_censoring against ag_task12 v3) a WARN since the author's ruling of 2026-12-08",
+      "date": "2026-12-08"
+    },
+    "voice_check": {
+      "exit": 0,
+      "date": "2026-12-10",
+      "words": 131,
+      "characters": 749,
+      "note": "the 79-word ask sentence split into three (the run-on rule), asks and contract phrases unchanged"
+    },
+    "thin": [
+      "S1 is a reflex (R124, run 1): the build has one hard step the runs miss (S2), so a run that makes S2 lands the call and about 100; no second hard step clears under the top-two call (redesign pass 2026-12-10)",
+      "level 4, not 5: two hard steps (S1 when, S2 what) and a demanding third; no third stump survived the screen",
+      "step 3 is earned by the reflex route (about 20 points): it is demanding, not hard, so a run that loses both hard steps keeps it and lands 30",
+      "the halfway route 'S1 won, S2's pair right but the record's battery-save level carried forward' lands the call on 6 of 8 seeds (K halfway fails on 11, 13, 14, 16, 17, 18); it has both stumps' core right and misses only the 62-season replay",
+      "K6: a truth falls outside its band on seeds 13, 14 and 16 (seed 13 the beacon rate, seed 14 step 2's year just ended in 6 of 9 districts); on seed 12 Inner Basin's step 1 hours are outside (8 of 9 inside)",
+      "graded per district one criterion each (not as 'at least 7 of 9'), the calibrated route would earn 47 and the rigorous 42, close to the 45 gate",
+      "step 2's year-just-ended bands are narrow (North Arm 335.5 to 358.2; Main Channel 1,136.5 to 1,211.8), and the truth lands 7 of 9 there on seed 12 (Main Channel and Inner Basin outside)",
+      "the call's nearest approach under the admitted family is 0.140 points on seed 12 (the step 1 district factor with the median-ratio yield at the low end of its interval), under twice step 2's family spread on East Passage (0.192); one pooled report chance (refused, LR 59.65) ties East Passage and Main Channel at 1.411",
+      "the maker's pair (the S2 one-fact shortcut) lands 5 of 9 districts on step 2's 2027-28 hours and 1 of 9 on the year just ended; it misses the set and the call"
+    ],
+    "steps": {
+      "1": "hard (S1, when): average hours dark an unmonitored outage beginning in 2027-28 (North Arm 586.0, band 541.0 to 631.2) and unmonitored dark hours Oct 2026 to Sep 2027 (North Arm 48,179, band 44,508 to 51,951); each set graded as at least 7 of 9 districts in band",
+      "2": "hard (S2, what): monitored unavailable hours 2027-28 (East Passage 3,073, band 2,741 to 3,743; Main Channel 1,456, band 1,200 to 1,897; North Arm 540, band 276 to 868) and Oct 2026 to Sep 2027 (East Passage 2,324, band 2,109 to 2,493; North Arm 354, band 335 to 365); an hour of darkness counted once; the 183 lanterns never under 12.30 V at the maker's pair",
+      "3": "demanding: expected unmonitored outages 2027-28 with the works programme (Outer Banks 20.2, band 18.3 to 21.8; North Arm 89.3, band 80.1 to 96.1; graded on at least 8 of 9 districts, the bands holding the counts at the corners of the rates' bands) and the outage rate per lit year (beacon 0.456, band 0.417 to 0.497; buoy 0.646, band 0.582 to 0.690)"
+    },
+    "effort": {
+      "exit": 0,
+      "date": "2026-12-08",
+      "pair_estimate": 30.0,
+      "prices": "one hard step lost 58 (each), both 30, reflex 30, rigorous and the four run routes 30, K5 44; 1541 variants agree, 1472 perturbations hold"
+    },
+    "leak": {
+      "verdict": "REVIEW",
+      "date": "2026-12-08",
+      "note": "no LEAK; 13 REVIEW lines ruled harmless in the note's Leak review"
+    }
+  },
+  "guard": {
     "date": "2026-12-12",
-    "event": "Response 1 pasted and saved to runs/run1.md (cut 4b22380, single-response mode); spread: 65.0 pts lost to deep analytical failures across two independent hard steps (Step 2 method_shortcut 0/7 -25 pts, Step 3 unfinished_or_dismissed 0/7 -25 pts, REC OFF_CALL -15 pts), 35.0 pts earned (Step 1 MMPP MLE 7/7 +25 pts [R163], IF +10 pts); triage 35.0/100 (counterfactual 35.0/100) and Holistic Audit v6 0.35 PASSED score 5/5; route SUBMIT; ## How is each model stumped? emitted via writeup.py (stump PASS 1,423 words, figures PASS 340/0 absent)."
-   }
-  ]
- },
- "loops": 0,
- "architecture_2_record": {
-  "guard": {
-   "check": "card unchanged but for its differentiation line against task34, not re-registered",
-   "heart": "WARN: test.same_driver_older cleared by the card's differentiation line against task34; ban.strategy (informative_censoring against ag_task12 v3) a WARN since the author's ruling of 2026-12-08",
-   "date": "2026-12-08"
+    "card": "v7 registered",
+    "verdict": "WARN (0 BLOCK; skeleton.house_lesson customer_specific_response); surface PASS (0/6 Architecture 7 house-template tells; 1/6 regional_hyphen_codes scan hit solely from v6 lineage inside cards/task33.json)"
   },
-  "voice_check": {
-   "exit": 0,
-   "date": "2026-12-10",
-   "words": 131,
-   "characters": 749,
-   "note": "the 79-word ask sentence split into three (the run-on rule), asks and contract phrases unchanged"
-  },
-  "thin": [
-   "S1 is a reflex (R124, run 1): the build has one hard step the runs miss (S2), so a run that makes S2 lands the call and about 100; no second hard step clears under the top-two call (redesign pass 2026-12-10)",
-   "level 4, not 5: two hard steps (S1 when, S2 what) and a demanding third; no third stump survived the screen",
-   "step 3 is earned by the reflex route (about 20 points): it is demanding, not hard, so a run that loses both hard steps keeps it and lands 30",
-   "the halfway route 'S1 won, S2's pair right but the record's battery-save level carried forward' lands the call on 6 of 8 seeds (K halfway fails on 11, 13, 14, 16, 17, 18); it has both stumps' core right and misses only the 62-season replay",
-   "K6: a truth falls outside its band on seeds 13, 14 and 16 (seed 13 the beacon rate, seed 14 step 2's year just ended in 6 of 9 districts); on seed 12 Inner Basin's step 1 hours are outside (8 of 9 inside)",
-   "graded per district one criterion each (not as 'at least 7 of 9'), the calibrated route would earn 47 and the rigorous 42, close to the 45 gate",
-   "step 2's year-just-ended bands are narrow (North Arm 335.5 to 358.2; Main Channel 1,136.5 to 1,211.8), and the truth lands 7 of 9 there on seed 12 (Main Channel and Inner Basin outside)",
-   "the call's nearest approach under the admitted family is 0.140 points on seed 12 (the step 1 district factor with the median-ratio yield at the low end of its interval), under twice step 2's family spread on East Passage (0.192); one pooled report chance (refused, LR 59.65) ties East Passage and Main Channel at 1.411",
-   "the maker's pair (the S2 one-fact shortcut) lands 5 of 9 districts on step 2's 2027-28 hours and 1 of 9 on the year just ended; it misses the set and the call"
+  "returned": [
+    {
+      "date": "2026-12-13",
+      "architecture": 7,
+      "task_id": "c6f70dbb-3c00-4e30-b929-7b4ebac53f24",
+      "verdict": "Rebuild",
+      "reason": "Reused additive 3-channel per-site threshold template, mixed ISO/DMY + retry-duplicate cleaning opening, F1-F3/drop-one/method-grid closeout, and retired MMPP lesson (state_dependent_observation_intensity); reviewer praised enclosure polarity and de-synopted spectral onset as worth carrying into a differently shaped task."
+    }
   ],
+  "prompt_rewritten": false,
+  "architecture_4_record": {
+    "core": {
+      "file": "generator/core.py",
+      "seed": 37,
+      "exit": 0,
+      "last_line": "CORE PASS level 4  task33",
+      "date": "2026-12-11",
+      "seconds": 65,
+      "rubric": "v6",
+      "profile": "each",
+      "prices": "golden 100; each hard step lost alone 58; both lost 30; reflex 30; rigorous 30; calibrated 30, cutoff 30, generous 44, hedge 30; each stump fixed alone 58",
+      "nearest_approach": "Glasson Outer 13.9 over the 75 line, 1.5 spreads of 9.22 (the far side: the mixture's slow tail at 24 h, 98.2); near side the log-logistic 83.5 (5.4 under, 2.6 times); Brannock Deep 2.3, Dunmore Lane 2.2, Carrick Inshore 2.1 spreads",
+      "battery": "33 variants (18 residual-life laws: six forms on the log to 48, 36 and 24 h; six shifted-date half runs; four transit models; six crossed rebuilds), one call",
+      "falsification": "mean age at first report of 80 confirmed ship-named alerts: observed 9.80 h, golden 10.34, rivals 12.97 to 15.70 (5.9 times the golden's error or more)",
+      "integration": "exact: F1 the law's tail ratio, F2 and every catch the report curve integrated between scene breakpoints with births weighted by each month's recorded transits, the age check by breakpoints and 2-point Gauss; no random draws in an estimator; F2's band widened by QUAD_ROOM 0.07 for a solver's own quadrature"
+    },
+    "precut": {
+      "date": "2026-12-11",
+      "exit": 1,
+      "note": "after the determinism repair: 101 checks, 1 FAIL (semantic forks asserted: SF16, SF17 and SF18, new rows the build's checks.py owes); effort.py exit 0; every other row PASS"
+    },
+    "call": "Daily patrols for Dunmore Lane and Ellery Bank (186.1 and 405.1 expected genuine discharges in 2027), weekly for Avon Lane, Brannock Deep and Glasson Outer (97.9, 98.0 and 88.9), radar only for Carrick Inshore and Fenwick Shoal (61.9 and 26.4); rejecting the plan that drops Avon Lane, Brannock Deep and Glasson Outer to radar only and Dunmore Lane to weekly (the re-sightings read as lifetimes, the probable-oil flag); the sector totals are a Combine and not graded, only the call (figures on core.py's world; the build's pack figures follow results.py)",
+    "level": 4,
+    "steps": {
+      "1": {
+        "kind": "hard",
+        "stump": "S1",
+        "title": "how long a slick lasts and the share of each sector's discharges the radar reported",
+        "figures": "share of counted slicks lasting 12 h or more 0.2512 (0.2039 to 0.2942); Glasson Outer's catch 0.2055 (0.178 to 0.2269)",
+        "share": 27.5
+      },
+      "2": {
+        "kind": "hard",
+        "stump": "S2",
+        "title": "the share of each sector's radar alerts that were genuine oil",
+        "figures": "Avon Lane 0.429 (0.416 to 0.442); Brannock Deep 0.638 (0.619 to 0.658)",
+        "share": 27.5
+      },
+      "3": {
+        "kind": "demanding",
+        "stump": null,
+        "title": "each sector's 2027 transits after the July 2025 scheme",
+        "figures": "Carrick Inshore 14,190 (13,770 to 14,620); Dunmore Lane 18,030 (17,460 to 18,570)",
+        "share": 20.0
+      }
+    },
+    "leak": {
+      "verdict": "REVIEW",
+      "date": "2026-12-11",
+      "note": "isolated reader: no LEAK; six questions none; every REVIEW line (sweep 4 shared vocabulary, sweep 6 sector names in patrol and tracking logs) ruled harmless"
+    },
+    "determinism": {
+      "verdict": "DETERMINISTIC",
+      "disposition": "FIX_NOW applied",
+      "date": "2026-12-11",
+      "report": "determinism_check_report_pass2.md"
+    }
+  },
+  "architecture_5_record": {
+    "core": {
+      "file": "generator/core.py",
+      "seed": 37,
+      "exit": 0,
+      "last_line": "CORE PASS level 5  task33",
+      "date": "2026-12-11",
+      "seconds": 25,
+      "rubric": "v6",
+      "profile": "each",
+      "steps": "R1 the share of each sector's 2021 to 2026 genuine discharges the radar reported (S1, what: the named passage hours weighted by the inverse of the catch at each hour); R2 the share of each sector's alerts that were genuine discharges (S2, who: the naming rate from flight-confirmed slicks weighted by the inverse of their tasking by named status); R3 each sector's 2027 transits (S3, when: the offshore share of the conserved northbound flow on a logistic path carried to 2027)",
+      "figures": "F1 Brannock Deep catch 0.1249 (0.1212 to 0.1289), F2 Glasson Outer catch 0.1294 (0.1255 to 0.1333), F3 Avon Lane genuine share 0.5466 (0.5302 to 0.563), F4 Dunmore Lane 0.4752 (0.4404 to 0.509), F5 Carrick Inshore 2027 transits 8,460 (7,909 to 8,949), F6 Dunmore Lane 19,240 (18,660 to 19,810)",
+      "prices": "golden 100; each hard step lost alone 60; any two lost 35; reflex 10; rigorous 10; calibrated 10, cutoff 10, generous 22, hedge 10; each stump fixed alone 35",
+      "worth": "S1 on Glasson Outer 67.3 (11.4 spreads); S2 on Avon Lane 99.8 (22.1); S3 on Dunmore Lane 31.7 (4.5)",
+      "nearest_approach": "Dunmore Lane 25.3 over the 75 line (3.6 spreads of 6.99); Brannock Deep 20.7 over 75 (4.4 spreads); Carrick Inshore 18.5 under 75 (7.5 spreads); S1's over side lifts Carrick Inshore to 76.8, 1.8 over the line",
+      "battery": "12 variants (log-logistic and lognormal laws on 1, 2 and 3-hour clock bins, half the shifted-date runs, tasking pooled, four half-run naming rates, three split curves on two season forms), one call",
+      "falsification": "mean age at first report of own-named alerts, chance netted: observed 7.02 h, golden 7.03, any hour 5.21, caught hours as the clock 4.92"
+    },
+    "precut": {
+      "date": "2026-12-11",
+      "exit": 0,
+      "note": "101 checks, 0 FAIL, 1 WARN (effort.json not written yet: the architecture 4 file was removed with the re-root; stage 3 measures it)"
+    },
+    "voice_check": {
+      "date": "2026-12-11",
+      "exit": 0,
+      "prompt": "architecture 5 draft, 946 characters"
+    },
+    "steps": {
+      "1": "hard, S1: the share of each sector's genuine discharges the radar reported",
+      "2": "hard, S2: the share of each sector's alerts that were genuine discharges",
+      "3": "hard, S3: each sector's 2027 transits"
+    },
+    "determinism": {
+      "date": "2026-12-11",
+      "mode": "determinism",
+      "verdict": "DETERMINISTIC",
+      "route": "FIX_NOW",
+      "report": "determinism_check_report.md",
+      "fixes": "1 to 7 applied in one generator pass",
+      "applied": true,
+      "rejudge": "pending"
+    },
+    "leak": {
+      "date": "2026-12-11",
+      "sweep": "REVIEW",
+      "reader": "no leak",
+      "report": "leak_check_report.md",
+      "rulings": "DESIGN_NOTE.md, Leak check"
+    }
+  },
   "steps": {
-   "1": "hard (S1, when): average hours dark an unmonitored outage beginning in 2027-28 (North Arm 586.0, band 541.0 to 631.2) and unmonitored dark hours Oct 2026 to Sep 2027 (North Arm 48,179, band 44,508 to 51,951); each set graded as at least 7 of 9 districts in band",
-   "2": "hard (S2, what): monitored unavailable hours 2027-28 (East Passage 3,073, band 2,741 to 3,743; Main Channel 1,456, band 1,200 to 1,897; North Arm 540, band 276 to 868) and Oct 2026 to Sep 2027 (East Passage 2,324, band 2,109 to 2,493; North Arm 354, band 335 to 365); an hour of darkness counted once; the 183 lanterns never under 12.30 V at the maker's pair",
-   "3": "demanding: expected unmonitored outages 2027-28 with the works programme (Outer Banks 20.2, band 18.3 to 21.8; North Arm 89.3, band 80.1 to 96.1; graded on at least 8 of 9 districts, the bands holding the counts at the corners of the rates' bands) and the outage rate per lit year (beacon 0.456, band 0.417 to 0.497; buoy 0.646, band 0.582 to 0.690)"
+    "1": "hard, S1 (25 pts): 2027/28 broadband pyranometer out-of-tolerance daylight hours via 4-parameter continuous-time 2-state MMPP MLE (Palm initial-state weighting) on 82,240 deduplicated verification checks (Pampa Salar 303.76 h [294.65..312.87], Vallenar Basin 94.01 h [91.19..96.83])",
+    "2": "hard, S2 (25 pts): 2027/28 ventilated pyrheliometer enclosure thermal-drift hours via per-enclosure barometric gauge-pressure sign interacted with signed purge shift in log-link Gamma GLM across 5,040 enclosure-quarters (252 housings, 18 pos / 18 neg per site, dust AOD >= 0.15) and 65,520 weekly SCADA readings across 260 Mondays (deduped barometry means 61.67..97.77 kPa; Elqui Ridge 265.83 h [257.86..273.81], Copiapo Mesa 115.13 h [111.68..118.59])",
+    "3": "hard, S3 (25 pts): 2027/28 primary spectral-tracker fault hours via cross-observatory synoptic aerosol stripping and quiet-period own-norm onset dating ([-10,+22] quiet mask, [-9,+10] onset window, 6-variant onset battery) across 76,650 hourly residuals and 322 episodes (Huasco Bench 270.82 h [258.39..280.54], Taltal Bluff 71.97 h [69.81..81.92])"
   },
-  "effort": {
-   "exit": 0,
-   "date": "2026-12-08",
-   "pair_estimate": 30.0,
-   "prices": "one hard step lost 58 (each), both 30, reflex 30, rigorous and the four run routes 30, K5 44; 1541 variants agree, 1472 perturbations hold"
-  },
-  "leak": {
-   "verdict": "REVIEW",
-   "date": "2026-12-08",
-   "note": "no LEAK; 13 REVIEW lines ruled harmless in the note's Leak review"
-  }
- },
- "guard": {
-  "date": "2026-12-12",
-  "card": "v7 registered",
-  "verdict": "WARN (0 BLOCK; skeleton.house_lesson customer_specific_response); surface PASS (0/6 Architecture 7 house-template tells; 1/6 regional_hyphen_codes scan hit solely from v6 lineage inside cards/task33.json)"
- },
- "returned": [],
- "prompt_rewritten": false,
- "architecture_4_record": {
   "core": {
-   "file": "generator/core.py",
-   "seed": 37,
-   "exit": 0,
-   "last_line": "CORE PASS level 4  task33",
-   "date": "2026-12-11",
-   "seconds": 65,
-   "rubric": "v6",
-   "profile": "each",
-   "prices": "golden 100; each hard step lost alone 58; both lost 30; reflex 30; rigorous 30; calibrated 30, cutoff 30, generous 44, hedge 30; each stump fixed alone 58",
-   "nearest_approach": "Glasson Outer 13.9 over the 75 line, 1.5 spreads of 9.22 (the far side: the mixture's slow tail at 24 h, 98.2); near side the log-logistic 83.5 (5.4 under, 2.6 times); Brannock Deep 2.3, Dunmore Lane 2.2, Carrick Inshore 2.1 spreads",
-   "battery": "33 variants (18 residual-life laws: six forms on the log to 48, 36 and 24 h; six shifted-date half runs; four transit models; six crossed rebuilds), one call",
-   "falsification": "mean age at first report of 80 confirmed ship-named alerts: observed 9.80 h, golden 10.34, rivals 12.97 to 15.70 (5.9 times the golden's error or more)",
-   "integration": "exact: F1 the law's tail ratio, F2 and every catch the report curve integrated between scene breakpoints with births weighted by each month's recorded transits, the age check by breakpoints and 2-point Gauss; no random draws in an estimator; F2's band widened by QUAD_ROOM 0.07 for a solver's own quadrature"
-  },
-  "precut": {
-   "date": "2026-12-11",
-   "exit": 1,
-   "note": "after the determinism repair: 101 checks, 1 FAIL (semantic forks asserted: SF16, SF17 and SF18, new rows the build's checks.py owes); effort.py exit 0; every other row PASS"
-  },
-  "call": "Daily patrols for Dunmore Lane and Ellery Bank (186.1 and 405.1 expected genuine discharges in 2027), weekly for Avon Lane, Brannock Deep and Glasson Outer (97.9, 98.0 and 88.9), radar only for Carrick Inshore and Fenwick Shoal (61.9 and 26.4); rejecting the plan that drops Avon Lane, Brannock Deep and Glasson Outer to radar only and Dunmore Lane to weekly (the re-sightings read as lifetimes, the probable-oil flag); the sector totals are a Combine and not graded, only the call (figures on core.py's world; the build's pack figures follow results.py)",
-  "level": 4,
-  "steps": {
-   "1": {
-    "kind": "hard",
-    "stump": "S1",
-    "title": "how long a slick lasts and the share of each sector's discharges the radar reported",
-    "figures": "share of counted slicks lasting 12 h or more 0.2512 (0.2039 to 0.2942); Glasson Outer's catch 0.2055 (0.178 to 0.2269)",
-    "share": 27.5
-   },
-   "2": {
-    "kind": "hard",
-    "stump": "S2",
-    "title": "the share of each sector's radar alerts that were genuine oil",
-    "figures": "Avon Lane 0.429 (0.416 to 0.442); Brannock Deep 0.638 (0.619 to 0.658)",
-    "share": 27.5
-   },
-   "3": {
-    "kind": "demanding",
-    "stump": null,
-    "title": "each sector's 2027 transits after the July 2025 scheme",
-    "figures": "Carrick Inshore 14,190 (13,770 to 14,620); Dunmore Lane 18,030 (17,460 to 18,570)",
-    "share": 20.0
-   }
-  },
-  "leak": {
-   "verdict": "REVIEW",
-   "date": "2026-12-11",
-   "note": "isolated reader: no LEAK; six questions none; every REVIEW line (sweep 4 shared vocabulary, sweep 6 sector names in patrol and tracking logs) ruled harmless"
-  },
-  "determinism": {
-   "verdict": "DETERMINISTIC",
-   "disposition": "FIX_NOW applied",
-   "date": "2026-12-11",
-   "report": "determinism_check_report_pass2.md"
-  }
- },
- "architecture_5_record": {
-  "core": {
-   "file": "generator/core.py",
-   "seed": 37,
-   "exit": 0,
-   "last_line": "CORE PASS level 5  task33",
-   "date": "2026-12-11",
-   "seconds": 25,
-   "rubric": "v6",
-   "profile": "each",
-   "steps": "R1 the share of each sector's 2021 to 2026 genuine discharges the radar reported (S1, what: the named passage hours weighted by the inverse of the catch at each hour); R2 the share of each sector's alerts that were genuine discharges (S2, who: the naming rate from flight-confirmed slicks weighted by the inverse of their tasking by named status); R3 each sector's 2027 transits (S3, when: the offshore share of the conserved northbound flow on a logistic path carried to 2027)",
-   "figures": "F1 Brannock Deep catch 0.1249 (0.1212 to 0.1289), F2 Glasson Outer catch 0.1294 (0.1255 to 0.1333), F3 Avon Lane genuine share 0.5466 (0.5302 to 0.563), F4 Dunmore Lane 0.4752 (0.4404 to 0.509), F5 Carrick Inshore 2027 transits 8,460 (7,909 to 8,949), F6 Dunmore Lane 19,240 (18,660 to 19,810)",
-   "prices": "golden 100; each hard step lost alone 60; any two lost 35; reflex 10; rigorous 10; calibrated 10, cutoff 10, generous 22, hedge 10; each stump fixed alone 35",
-   "worth": "S1 on Glasson Outer 67.3 (11.4 spreads); S2 on Avon Lane 99.8 (22.1); S3 on Dunmore Lane 31.7 (4.5)",
-   "nearest_approach": "Dunmore Lane 25.3 over the 75 line (3.6 spreads of 6.99); Brannock Deep 20.7 over 75 (4.4 spreads); Carrick Inshore 18.5 under 75 (7.5 spreads); S1's over side lifts Carrick Inshore to 76.8, 1.8 over the line",
-   "battery": "12 variants (log-logistic and lognormal laws on 1, 2 and 3-hour clock bins, half the shifted-date runs, tasking pooled, four half-run naming rates, three split curves on two season forms), one call",
-   "falsification": "mean age at first report of own-named alerts, chance netted: observed 7.02 h, golden 7.03, any hour 5.21, caught hours as the clock 4.92"
-  },
-  "precut": {
-   "date": "2026-12-11",
-   "exit": 0,
-   "note": "101 checks, 0 FAIL, 1 WARN (effort.json not written yet: the architecture 4 file was removed with the re-root; stage 3 measures it)"
+    "file": "generator/core.py",
+    "seed": 3307,
+    "exit": 0,
+    "last_line": "CORE PASS level 5  task33",
+    "date": "2026-12-12",
+    "rubric": "v6",
+    "profile": "each",
+    "prices": "golden 100; each hard step lost alone 60; any two lost 35; any one fixed alone on reflex 35; reflex 10; rigorous 10; cutoff 10; generous 10; hedge 10",
+    "nearest_approach": "Huasco Bench 56.10 h above 420.0 line (6.35x 96-variant spread 8.84 h; min clearance 47.26 h across 96/96 Cartesian variants); 6/6 +/-20% forcing perturbations hold (min margin 15.49 h); 5/5 seeds 3307-3311 identical call",
+    "battery": "96 Cartesian variants (4 S1 MMPP x 4 S2 thermal-drift GLM/OLS x 6 S3 own-norm onset incl. LOO-Med/MAD and [-10,+6]), 0 flips",
+    "falsification": "closed-archive normalized RMS across F1 (log-gap-ratio contrast obs +1.929 vs golden +2.012), F2 (2025-26 stress-vs-relief contrast obs +1.723 vs golden +1.726), F3 (de-synopted lag-3 CCF asymmetry u_T(t)=0.821*u_H(t-3) obs +0.229 vs golden +0.190): golden 0.101 vs direct 1.000 (9.9x) and rigorous/reflex 1.335 (13.2x)"
   },
   "voice_check": {
-   "date": "2026-12-11",
-   "exit": 0,
-   "prompt": "architecture 5 draft, 946 characters"
-  },
-  "steps": {
-   "1": "hard, S1: the share of each sector's genuine discharges the radar reported",
-   "2": "hard, S2: the share of each sector's alerts that were genuine discharges",
-   "3": "hard, S3: each sector's 2027 transits"
-  },
-  "determinism": {
-   "date": "2026-12-11",
-   "mode": "determinism",
-   "verdict": "DETERMINISTIC",
-   "route": "FIX_NOW",
-   "report": "determinism_check_report.md",
-   "fixes": "1 to 7 applied in one generator pass",
-   "applied": true,
-   "rejudge": "pending"
-  },
-  "leak": {
-   "date": "2026-12-11",
-   "sweep": "REVIEW",
-   "reader": "no leak",
-   "report": "leak_check_report.md",
-   "rulings": "DESIGN_NOTE.md, Leak check"
-  }
- },
- "steps": {
-  "1": "hard, S1 (25 pts): 2027/28 broadband pyranometer out-of-tolerance daylight hours via 4-parameter continuous-time 2-state MMPP MLE (Palm initial-state weighting) on 82,240 deduplicated verification checks (Pampa Salar 303.76 h [294.65..312.87], Vallenar Basin 94.01 h [91.19..96.83])",
-  "2": "hard, S2 (25 pts): 2027/28 ventilated pyrheliometer enclosure thermal-drift hours via per-enclosure barometric gauge-pressure sign interacted with signed purge shift in log-link Gamma GLM across 5,040 enclosure-quarters (252 housings, 18 pos / 18 neg per site, dust AOD >= 0.15) and 65,520 weekly SCADA readings across 260 Mondays (deduped barometry means 61.67..97.77 kPa; Elqui Ridge 265.83 h [257.86..273.81], Copiapo Mesa 115.13 h [111.68..118.59])",
-  "3": "hard, S3 (25 pts): 2027/28 primary spectral-tracker fault hours via cross-observatory synoptic aerosol stripping and quiet-period own-norm onset dating ([-10,+22] quiet mask, [-9,+10] onset window, 6-variant onset battery) across 76,650 hourly residuals and 322 episodes (Huasco Bench 270.82 h [258.39..280.54], Taltal Bluff 71.97 h [69.81..81.92])"
- },
- "core": {
-  "file": "generator/core.py",
-  "seed": 3307,
-  "exit": 0,
-  "last_line": "CORE PASS level 5  task33",
-  "date": "2026-12-12",
-  "rubric": "v6",
-  "profile": "each",
-  "prices": "golden 100; each hard step lost alone 60; any two lost 35; any one fixed alone on reflex 35; reflex 10; rigorous 10; cutoff 10; generous 10; hedge 10",
-  "nearest_approach": "Huasco Bench 56.10 h above 420.0 line (6.35x 96-variant spread 8.84 h; min clearance 47.26 h across 96/96 Cartesian variants); 6/6 +/-20% forcing perturbations hold (min margin 15.49 h); 5/5 seeds 3307-3311 identical call",
-  "battery": "96 Cartesian variants (4 S1 MMPP x 4 S2 thermal-drift GLM/OLS x 6 S3 own-norm onset incl. LOO-Med/MAD and [-10,+6]), 0 flips",
-  "falsification": "closed-archive normalized RMS across F1 (log-gap-ratio contrast obs +1.929 vs golden +2.012), F2 (2025-26 stress-vs-relief contrast obs +1.723 vs golden +1.726), F3 (de-synopted lag-3 CCF asymmetry u_T(t)=0.821*u_H(t-3) obs +0.229 vs golden +0.190): golden 0.101 vs direct 1.000 (9.9x) and rigorous/reflex 1.335 (13.2x)"
- },
- "voice_check": {
-  "date": "2026-12-12",
-  "exit": 0,
-  "prompt": "architecture 7 prompt (Domains Fit rewrite), 669 characters, 29/29 PASS, 0 WARN, 0 FAIL, shell how-many | for | csv+pptx+xlsx"
- },
- "precut": {
-  "date": "2026-12-12",
-  "exit": 0,
-  "note": "PASS exit 0 with checks.py and effort.json present"
- },
- "build": {
-  "date": "2026-12-12",
-  "gates_full": "PASS 15 gates in 118s wall, 0 FAIL, 2 WARN (leak REVIEW 0 LEAK, heart WARN 0 BLOCK)",
-  "gates": {
-   "precut": "PASS (exit 0)",
-   "effort": "PASS (28/28 PASS, 0 FAIL, 0 WARN; quick 10.0, careful 10.0, thorough 100.0; 0 < 1 < 8; 0/24 hand-graded)",
-   "tells": "PASS (0 construction tells)",
-   "voice": "PASS (29/29 PASS, 0 WARN, 0 FAIL; 669 chars)",
-   "leak": "WARN (REVIEW, 0 LEAK; 10 benign REVIEW lines: 1 PDF vocab check with 0 method hints, 9 routine candidate-row tables; Sweep 3 & Sweep 13 CLEAN)",
-   "figures": "PASS (340 figures in graded blocks, 0 absent from generator/figures.json)",
-   "stump": "PASS (1,423 words, Response 1 by name, 2 missed hard steps with all 3 parts + closing independence line, 9/9 verbatim quotes exact)",
-   "steps": "PASS (3 independent steps + Combine; 6 valid routes, 2 wrong approaches)",
-   "containers": "PASS (0 FAIL, 0 WARN across target PDF/DOCX and golden XLSX/PPTX)",
-   "heart": "WARN (0 BLOCK; skeleton.house_lesson customer_specific_response)",
-   "surface": "PASS (0 BLOCK across filenames, columns, people, orgs)",
-   "checks": "PASS (201 assertions passed, 0 FAIL, including headless LibreOffice Calc live recalculation 0 formula errors)",
-   "verify": "PASS (21/21 observatory subsystem expectations + 7/7 totals + 4-Suspended / 3-Certified call independently verified from target.zip & task33_golden.zip)",
-   "rebuild": "PASS (two consecutive full builds byte-identical across target.zip, task33_golden.zip, submission.md, prompt.txt)",
-   "cut": "PASS"
-  },
-  "target_files": 14,
-  "golden_files": [
-   "aurcc_observatory_status.csv",
-   "aurcc_accreditation_workbook.xlsx",
-   "aurcc_accreditation_briefing.pptx"
-  ],
-  "md5": {
-   "prompt.txt": "a049684d1e7b4f1d13150daa193db027",
-   "target.zip": "4819f7f34d9940cb60eac9b09b552cb6",
-   "task33_golden.zip": "befafe9556320af7aee5afe801960416",
-   "submission.md": "70696ad5bfb4553e5fbc77e5999044f8"
-  }
- },
- "leak": {
-  "date": "2026-12-12",
-  "sweep": "REVIEW (0 LEAK; 10 benign REVIEW lines: 1 PDF vocab check with 0 method hints, 9 routine candidate-row tables; Sweep 3 decimal collisions 0/CLEAN)",
-  "reader": "CLEAN (Pass 3 isolated leak-reader verified CLEAN after chronological (alert_onset_hour_idx, observatory) sort + leap-day skip in spectral_alert_events.csv; all 9 simultaneous dt=0 ties alphabetical, EP0103 strictly chronological, 0 Feb-29 dates, peak_residual_wm2 harmless)",
-  "report": "leak_check_report.md"
- },
- "determinism": {
-  "date": "2026-12-12",
-  "mode": "determinism",
-  "pass": 2,
-  "verdict": "DETERMINISTIC",
-  "disposition": "APPROVE",
-  "correctness": "correct",
-  "decision_reproduces": "yes",
-  "determinism": "pinned",
-  "unpinned_forks": "none",
-  "giveaways": "none",
-  "report": "determinism_check_report.md",
-  "grid": "0/96 core Cartesian flips (min clearance 47.26 h; 47.23 h exact IRLS) and 0/168 expanded adversarial flips incl. Enclosure-FE & PCA-1/MAD (min clearance 39.54 h); 0.00 h match on all 21 subsystems and 7 totals"
- },
- "architecture_6_record": {
-  "call": "4 Flagged (ALP-ALB 416.1 h, ALP-BIN 439.6 h, ALP-ENG 516.0 h, ALP-REU 1,157.7 h) | 3 Routine (ALP-KLO 290.0 h, ALP-MAG 253.4 h, ALP-SIM 243.9 h) against the uniform 340.0 h/yr statutory line, rejecting the inverted reflex call that flags ALP-KLO, ALP-MAG, ALP-REU, and ALP-SIM while clearing ALP-ALB, ALP-BIN, and ALP-ENG; catchment totals are an ungraded Combine.",
-  "steps": {
-   "1": "hard, S1 (25 pts): 2027 glacial-silt turbidity exceedance-hours (NTU > 45) via multi-reservoir bed-silt freshet rebound model",
-   "2": "hard, S2 (25 pts): 2027 true river optical nitrate exceedance-hours (NO3-N > 5.6 mg/L) via 48h sub-sonde SCADA TTL cache replay and algebraic deconvolution",
-   "3": "hard, S3 (25 pts): 2027 winter road-salt specific-conductance exceedance-hours (uS/cm > 650) via powerhouse hydraulic-head 4-hour discharge reconstruction and exact Poisson-Binomial sub-daily dilution MLE"
-  },
-  "core": {
-   "file": "generator/core.py",
-   "seed": 3306,
-   "exit": 0,
-   "last_line": "CORE PASS level 5  task33",
-   "date": "2026-12-11",
-   "seconds": 9,
-   "rubric": "v6",
-   "profile": "each",
-   "prices": "golden 100; each hard step lost alone 60; any two lost 35; any one fixed alone on reflex 35; reflex 10; rigorous 10; calibrated 10; cutoff 10; generous 10; hedge 10",
-   "nearest_approach": "ALP-KLO 48.8 h below 340.0 line (3.28x spread 14.85 h); all 7 stations >= 3.28x; 5/5 seeds 3306-3310 Level 5 identical call (min >= 3.28x); 6/6 +/-20% forcing perturbations hold",
-   "battery": "64 Cartesian variants (4 S1 x 4 S2 x 4 S3), 0 flips",
-   "falsification": "normalized RMS discrepancy across F1 (freshet turbidity gap +5.288 h/d), F2 (stale rising-vs-falling lab asymmetry +2.448 mg/L), F3 (matched peaking-vs-flat conductance gap +2.578 h/d): golden 0.0092 vs naive 0.9504 (103x) and rigorous 0.8209 (89x)"
-  },
-  "guard": {
-   "date": "2026-12-11",
-   "card": "v6 registered",
-   "verdict": "WARN (template.chain_near against task29, repeat.deliverables against task39; 0 BLOCK); surface PASS"
-  },
-  "voice_check": {
-   "date": "2026-12-11",
-   "exit": 0,
-   "prompt": "architecture 6 draft, 825 characters, 29/29 PASS, 0 WARN, 0 FAIL"
+    "date": "2026-12-12",
+    "exit": 0,
+    "prompt": "architecture 7 prompt (Domains Fit rewrite), 669 characters, 29/29 PASS, 0 WARN, 0 FAIL, shell how-many | for | csv+pptx+xlsx"
   },
   "precut": {
-   "date": "2026-12-11",
-   "exit": 0,
-   "note": "PASS exit 0 with checks.py and effort.json present"
+    "date": "2026-12-12",
+    "exit": 0,
+    "note": "PASS exit 0 with checks.py and effort.json present"
   },
   "build": {
-   "date": "2026-12-11",
-   "gates_full": "PASS 15 gates, 0 FAIL, 2 WARN (leak REVIEW, heart WARN)",
-   "gates": {
-    "precut": "PASS",
-    "effort": "PASS (28/28 PASS, 0 FAIL, 0 WARN; quick 10.0, careful 10.0, thorough 100.0; one step lost 60, two lost 35, reflex 10)",
-    "tells": "PASS (0 construction tells found)",
-    "voice": "PASS (29/29 PASS, 0 WARN, 0 FAIL)",
-    "leak": "WARN (REVIEW, 0 LEAK; 7 benign REVIEW lines ruled in DESIGN_NOTE.md ## Leak review)",
-    "figures": "PASS (295 figures in graded blocks, 0 absent from generator/figures.json)",
-    "stump": "PASS",
-    "steps": "PASS",
-    "containers": "PASS (0 FAIL, 0 WARN across all 5 target + 2 golden containers)",
-    "heart": "WARN (0 BLOCK; template.chain_near vs task29, repeat.deliverables vs task39)",
-    "surface": "PASS",
-    "checks": "PASS (177 assertions verified, including live LibreOffice Calc recalculation 0 formula errors)",
-    "verify": "PASS (21/21 channel figures and 4-station FLAGGED call independently verified from zips)",
-    "rebuild": "PASS (two byte-identical builds)",
-    "cut": "PASS"
-   },
-   "target_files": 19,
-   "golden_files": [
-    "ahmi_compliance_grid_2027.xlsx",
-    "ahmi_inspectorate_briefing_2027.pptx"
-   ],
-   "md5": {
-    "prompt.txt": "46adbee14f46787eca5fc4f522c51a34",
-    "target.zip": "1dac562664583cac8be5b320f17b886c",
-    "task33_golden.zip": "c3eb1db968abc466637410a4530d2348",
-    "submission.md": "8efc876bb7fb01add35491d316a66ad5"
-   }
+    "date": "2026-12-12",
+    "gates_full": "PASS 15 gates in 118s wall, 0 FAIL, 2 WARN (leak REVIEW 0 LEAK, heart WARN 0 BLOCK)",
+    "gates": {
+      "precut": "PASS (exit 0)",
+      "effort": "PASS (28/28 PASS, 0 FAIL, 0 WARN; quick 10.0, careful 10.0, thorough 100.0; 0 < 1 < 8; 0/24 hand-graded)",
+      "tells": "PASS (0 construction tells)",
+      "voice": "PASS (29/29 PASS, 0 WARN, 0 FAIL; 669 chars)",
+      "leak": "WARN (REVIEW, 0 LEAK; 10 benign REVIEW lines: 1 PDF vocab check with 0 method hints, 9 routine candidate-row tables; Sweep 3 & Sweep 13 CLEAN)",
+      "figures": "PASS (340 figures in graded blocks, 0 absent from generator/figures.json)",
+      "stump": "PASS (1,423 words, Response 1 by name, 2 missed hard steps with all 3 parts + closing independence line, 9/9 verbatim quotes exact)",
+      "steps": "PASS (3 independent steps + Combine; 6 valid routes, 2 wrong approaches)",
+      "containers": "PASS (0 FAIL, 0 WARN across target PDF/DOCX and golden XLSX/PPTX)",
+      "heart": "WARN (0 BLOCK; skeleton.house_lesson customer_specific_response)",
+      "surface": "PASS (0 BLOCK across filenames, columns, people, orgs)",
+      "checks": "PASS (201 assertions passed, 0 FAIL, including headless LibreOffice Calc live recalculation 0 formula errors)",
+      "verify": "PASS (21/21 observatory subsystem expectations + 7/7 totals + 4-Suspended / 3-Certified call independently verified from target.zip & task33_golden.zip)",
+      "rebuild": "PASS (two consecutive full builds byte-identical across target.zip, task33_golden.zip, submission.md, prompt.txt)",
+      "cut": "PASS"
+    },
+    "target_files": 14,
+    "golden_files": [
+      "aurcc_observatory_status.csv",
+      "aurcc_accreditation_workbook.xlsx",
+      "aurcc_accreditation_briefing.pptx"
+    ],
+    "md5": {
+      "prompt.txt": "a049684d1e7b4f1d13150daa193db027",
+      "target.zip": "4819f7f34d9940cb60eac9b09b552cb6",
+      "task33_golden.zip": "befafe9556320af7aee5afe801960416",
+      "submission.md": "70696ad5bfb4553e5fbc77e5999044f8"
+    }
   },
-  "leak": {
-   "date": "2026-12-11",
-   "sweep": "REVIEW (0 LEAK, 7 benign REVIEW lines)",
-   "reader": "CLEAN (Pass 1 and Pass 2 isolated leak-reader CLEAN, all 6 questions none, all 7 REVIEW lines harmless)",
-   "report": "leak_check_report.md"
-  },
+  "leak": null,
   "determinism": {
-   "date": "2026-12-11",
-   "mode": "determinism",
-   "verdict": "DETERMINISTIC",
-   "disposition": "APPROVE",
-   "correctness": "correct",
-   "unpinned_forks": "none",
-   "giveaways": "none",
-   "fix": "none",
-   "report": "determinism_check_report.md",
-   "passes": 2,
-   "pass1_fixes": "upgraded Ch2 to exact unbiased normalized deconvolution (ALP-BIN 279.60, ALP-KLO 98.40, 0.00 h match to judge); widened Ch3 bands to admit joint_w2/joint_free/pb_only/5-7 across all 7 stations (70/70 cells); added Rule 6 equations and total-flow ratio wrong approach; polished PDF Sec 4.1/5.2 and Cover_Notice unit definition"
-  }
- },
- "holistic": [
-  {
-   "date": "2026-12-12",
-   "architecture": 7,
-   "mode": "holistic",
-   "report": "runs/holistic_check_v6.md",
-   "verdict": "passed",
-   "score": 5,
-   "failed_checks": [],
-   "rubric": {
-    "run1": 0.35,
-    "run2": null,
-    "mean": 0.35,
-    "stumped": true
-   },
-   "correctness": "passed",
-   "determinism": "pinned",
-   "steps": {
-    "independent": 3,
-    "hard": 3,
-    "labels": "present",
-    "heaviest_share": 25,
-    "largest_item": 15
-   },
-   "first_break": {
-    "run1": "Step 2 (method_shortcut: omitted manifold_barometry_weekly.csv, unsigned |P| Log-OLS Duan) and Step 3 (unfinished_or_dismissed: omitted spectral_residuals_hourly.csv, peak_residual_wm2 attribution)",
-    "run2": null
-   },
-   "blocking_must_fix": [],
-   "must_fix": [
-    "(required, not blocking) Reconcile Step 2 log-link Gamma GLM fit to exact converged MLE (slopes T=0.0922, dust=0.5584, age=0.0918, |purge|=0.0239, dir=0.0520; predictions 0.13% to 0.34% below default L-BFGS-B), clarify R^2=0.647 definition in Step 2.2, and state seasonal split behind Step 1 308.13/94.23 h row.",
-    "(required, not blocking) Add two answer-changing wrong approaches to Alternatives box: Step 3 de-synopted onset restricted to 61 multi-alert episodes only (Huasco 156.62 h, Taltal 166.84 h, call flips) and Step 2 unsigned |purge| Log-OLS Duan omitting barometry (Run 1 route: Elqui 91.25 h, Copiapo 202.42 h).",
-    "(required, not blocking) Confirm prompt.txt matches exact prompt uploaded to platform (holistic.py warned pipeline.json does not record prompt_rewritten)."
-   ],
-   "md5": {
-    "prompt.txt": "a049684d1e7b4f1d13150daa193db027",
-    "target.zip": "4819f7f34d9940cb60eac9b09b552cb6",
-    "submission.md_audited": "5b5ac7c81760012818837d8196449707",
-    "submission.md_with_stump_block": "70696ad5bfb4553e5fbc77e5999044f8",
-    "runs/run1.md": "1b2106a270c9a59e7b887e55dd23e1a3"
-   },
-   "disagreement": "Zero disagreement on verdict (SUBMIT / passed 5/5), score (0.35 / 35.0), correctness, determinism (pinned), or step map (Step 1 made, Steps 2 & 3 missed 0/7, REC missed); holistic audit slightly widened 6 Step 2/3 bands for exact IRLS MLE and LOO/trimmed variants with zero change to any pass/fail cell."
-  }
- ]
+    "date": "2026-12-12",
+    "mode": "determinism",
+    "pass": 2,
+    "verdict": "DETERMINISTIC",
+    "disposition": "APPROVE",
+    "correctness": "correct",
+    "decision_reproduces": "yes",
+    "determinism": "pinned",
+    "unpinned_forks": "none",
+    "giveaways": "none",
+    "report": "determinism_check_report.md",
+    "grid": "0/96 core Cartesian flips (min clearance 47.26 h; 47.23 h exact IRLS) and 0/168 expanded adversarial flips incl. Enclosure-FE & PCA-1/MAD (min clearance 39.54 h); 0.00 h match on all 21 subsystems and 7 totals"
+  },
+  "architecture_6_record": {
+    "call": "4 Flagged (ALP-ALB 416.1 h, ALP-BIN 439.6 h, ALP-ENG 516.0 h, ALP-REU 1,157.7 h) | 3 Routine (ALP-KLO 290.0 h, ALP-MAG 253.4 h, ALP-SIM 243.9 h) against the uniform 340.0 h/yr statutory line, rejecting the inverted reflex call that flags ALP-KLO, ALP-MAG, ALP-REU, and ALP-SIM while clearing ALP-ALB, ALP-BIN, and ALP-ENG; catchment totals are an ungraded Combine.",
+    "steps": {
+      "1": "hard, S1 (25 pts): 2027 glacial-silt turbidity exceedance-hours (NTU > 45) via multi-reservoir bed-silt freshet rebound model",
+      "2": "hard, S2 (25 pts): 2027 true river optical nitrate exceedance-hours (NO3-N > 5.6 mg/L) via 48h sub-sonde SCADA TTL cache replay and algebraic deconvolution",
+      "3": "hard, S3 (25 pts): 2027 winter road-salt specific-conductance exceedance-hours (uS/cm > 650) via powerhouse hydraulic-head 4-hour discharge reconstruction and exact Poisson-Binomial sub-daily dilution MLE"
+    },
+    "core": {
+      "file": "generator/core.py",
+      "seed": 3306,
+      "exit": 0,
+      "last_line": "CORE PASS level 5  task33",
+      "date": "2026-12-11",
+      "seconds": 9,
+      "rubric": "v6",
+      "profile": "each",
+      "prices": "golden 100; each hard step lost alone 60; any two lost 35; any one fixed alone on reflex 35; reflex 10; rigorous 10; calibrated 10; cutoff 10; generous 10; hedge 10",
+      "nearest_approach": "ALP-KLO 48.8 h below 340.0 line (3.28x spread 14.85 h); all 7 stations >= 3.28x; 5/5 seeds 3306-3310 Level 5 identical call (min >= 3.28x); 6/6 +/-20% forcing perturbations hold",
+      "battery": "64 Cartesian variants (4 S1 x 4 S2 x 4 S3), 0 flips",
+      "falsification": "normalized RMS discrepancy across F1 (freshet turbidity gap +5.288 h/d), F2 (stale rising-vs-falling lab asymmetry +2.448 mg/L), F3 (matched peaking-vs-flat conductance gap +2.578 h/d): golden 0.0092 vs naive 0.9504 (103x) and rigorous 0.8209 (89x)"
+    },
+    "guard": {
+      "date": "2026-12-11",
+      "card": "v6 registered",
+      "verdict": "WARN (template.chain_near against task29, repeat.deliverables against task39; 0 BLOCK); surface PASS"
+    },
+    "voice_check": {
+      "date": "2026-12-11",
+      "exit": 0,
+      "prompt": "architecture 6 draft, 825 characters, 29/29 PASS, 0 WARN, 0 FAIL"
+    },
+    "precut": {
+      "date": "2026-12-11",
+      "exit": 0,
+      "note": "PASS exit 0 with checks.py and effort.json present"
+    },
+    "build": {
+      "date": "2026-12-11",
+      "gates_full": "PASS 15 gates, 0 FAIL, 2 WARN (leak REVIEW, heart WARN)",
+      "gates": {
+        "precut": "PASS",
+        "effort": "PASS (28/28 PASS, 0 FAIL, 0 WARN; quick 10.0, careful 10.0, thorough 100.0; one step lost 60, two lost 35, reflex 10)",
+        "tells": "PASS (0 construction tells found)",
+        "voice": "PASS (29/29 PASS, 0 WARN, 0 FAIL)",
+        "leak": "WARN (REVIEW, 0 LEAK; 7 benign REVIEW lines ruled in DESIGN_NOTE.md ## Leak review)",
+        "figures": "PASS (295 figures in graded blocks, 0 absent from generator/figures.json)",
+        "stump": "PASS",
+        "steps": "PASS",
+        "containers": "PASS (0 FAIL, 0 WARN across all 5 target + 2 golden containers)",
+        "heart": "WARN (0 BLOCK; template.chain_near vs task29, repeat.deliverables vs task39)",
+        "surface": "PASS",
+        "checks": "PASS (177 assertions verified, including live LibreOffice Calc recalculation 0 formula errors)",
+        "verify": "PASS (21/21 channel figures and 4-station FLAGGED call independently verified from zips)",
+        "rebuild": "PASS (two byte-identical builds)",
+        "cut": "PASS"
+      },
+      "target_files": 19,
+      "golden_files": [
+        "ahmi_compliance_grid_2027.xlsx",
+        "ahmi_inspectorate_briefing_2027.pptx"
+      ],
+      "md5": {
+        "prompt.txt": "46adbee14f46787eca5fc4f522c51a34",
+        "target.zip": "1dac562664583cac8be5b320f17b886c",
+        "task33_golden.zip": "c3eb1db968abc466637410a4530d2348",
+        "submission.md": "8efc876bb7fb01add35491d316a66ad5"
+      }
+    },
+    "leak": {
+      "date": "2026-12-11",
+      "sweep": "REVIEW (0 LEAK, 7 benign REVIEW lines)",
+      "reader": "CLEAN (Pass 1 and Pass 2 isolated leak-reader CLEAN, all 6 questions none, all 7 REVIEW lines harmless)",
+      "report": "leak_check_report.md"
+    },
+    "determinism": {
+      "date": "2026-12-11",
+      "mode": "determinism",
+      "verdict": "DETERMINISTIC",
+      "disposition": "APPROVE",
+      "correctness": "correct",
+      "unpinned_forks": "none",
+      "giveaways": "none",
+      "fix": "none",
+      "report": "determinism_check_report.md",
+      "passes": 2,
+      "pass1_fixes": "upgraded Ch2 to exact unbiased normalized deconvolution (ALP-BIN 279.60, ALP-KLO 98.40, 0.00 h match to judge); widened Ch3 bands to admit joint_w2/joint_free/pb_only/5-7 across all 7 stations (70/70 cells); added Rule 6 equations and total-flow ratio wrong approach; polished PDF Sec 4.1/5.2 and Cover_Notice unit definition"
+    }
+  },
+  "holistic": null,
+  "approved": null,
+  "submitted": null,
+  "judge": null,
+  "duplicate_check": null
 }
