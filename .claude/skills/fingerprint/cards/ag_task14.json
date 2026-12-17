@@ -1,118 +1,118 @@
 {
   "task": "ag_task14",
   "project": "sulfur",
-  "architecture": "v10",
+  "architecture": "v11",
   "doctrine": "v6-2026-12-07",
   "depth_level": 5,
-  "drawn": "2026-12-16",
-  "registered": "2026-12-16T16:05:00Z",
+  "drawn": "2026-12-17",
+  "registered": "2026-12-17T14:29:32Z",
   "domain": "energy-systems-utilities",
-  "subdomain": "distribution-losses-energy-balance",
+  "subdomain": "grid-reliability-outage-analysis",
   "client_domain": "energy-systems-utilities",
-  "client_subdomain": "distribution-losses-energy-balance",
-  "niche": "IberRed Grid Storage and Balancing S.A. Spain MIBEL 2028/29 Fast-Reserve Allocation Dial (10 MW FCR blocks) and VPP Firm Accreditation Tier set by upgrading a ~1,978-line pure-stdlib telemetry conformation ETL across three independent data-engineering conformation problems: Morley-Nelson-Zivot correlated unobserved-components (UC-UR) trend-cycle decomposition on 15-minute wind-SCADA and MIBEL imbalance settlement prices (exact joint Kalman/ARIMAX(2,1,2) MLE bijection & Whittle spectral MLE pinned by minimum BIC + Ljung-Box(24) whiteness), retained platform-pinned L161/L162 submerged contingency jump deconvolution inside smooth 30-hour synoptic log-OU ACE volatility pinned by held-out Q4 2027 Gaussian diffusion calibration, and retained platform-pinned 2-for-2 stump L163/L165 Maddala-Nelson two-sided stochastic short-side disequilibrium on feeder-curtailed DSO peak-shaving activations joined to OEM VPP battery capacities pinned by BIC and unbiased crossing-region residuals",
+  "client_subdomain": "grid-reliability-outage-analysis",
+  "niche": "Mittelland Netzwerke AG Switzerland FY2028/29 Grid Reliability Penalty Bridge and Remediation Priority Ranking built by upgrading a ~1,250-line pure-stdlib telemetry conformation ETL across three virgin mathematically identified structural inference streams: three-way nonnegative CP/PARAFAC tensor unmixing of behind-the-meter Heat-Pump, Commercial HVAC, and Night-EV substation loads (Kruskal uniqueness), Kleven-Waseem 500 kW commercial capacity-tier notch bunching with strictly-dominated-region optimization friction inversion, and non-homogeneous M_t/G/infinity storm-convolved rural outage duration-tail deconvolution",
   "objective": "etl",
-  "shape": "06",
-  "answer_shape": "reconciled-table",
-  "weight": "validation",
+  "shape": "03",
+  "answer_shape": "ranked-causes",
+  "weight": "attribution",
   "chain_signature": [
     "assembly-reconciliation",
-    "missingness-measurement",
+    "decomposition-attribution",
     "modeling",
-    "validation",
+    "missingness-measurement",
     "synthesis"
   ],
   "results": [
-    "R1: Conformed multi-format 15-minute JSONL wind-SCADA telemetry (35,040 rows), 15-minute MIBEL imbalance settlement CSV (35,040 rows), 10-minute REE ACE CSV (52,560 rows), DSO substation DR activations CSV (4,800 rows), and nested OEM VPP battery registry JSON (480 active leaf batteries after pruning 48 substation rollups) via upgraded pure-stdlib ETL resolving watermark epoch seal SEAL-IBERRED-MESETA-2028-03-10, batch revision precedence, diagnostic tombstones, Europe/Madrid CET/CEST clock folds, and physical unit scaling (10 pts IF)",
-    "R2: Stationary population intraday arbitrage cycle dispersion sigma_c = sqrt(Var(c_t)) and annualized merchant reserve opportunity rate c_opp = 250.0 * sigma_c recovered from 35,040 conformed 15-minute wind-SCADA and MIBEL imbalance prices via joint correlated unobserved-components (Morley-Nelson-Zivot UC-UR) maximum likelihood (exact Kalman/ARIMAX(2,1,2) MLE bijection, Diff-OLS + UC-UR, Whittle spectral MLE, Split-Half UC-UR, UC-UR AR(3)), defeating orthogonal state-space UC-0 defaults (AR(2) 353.86 HIGH dBIC +3,782.65, AR(2)+Meas 353.93 +3,794.98, AR(4) 387.49 +719.84, ARMA(2,1) 340.66 +1,031.04, LLT, Harvey Trig -- all failing BIC and Ljung-Box(24) by hundreds to thousands and landing HIGH -> FCR_40MW), Beveridge-Nelson filtered cycle SD (54.76 LOW -> FCR_60MW), raw OLS residual SD (2,691.53 HIGH -> FCR_30MW), 15-min diff SD (75.08 LOW -> FCR_60MW), and non-likelihood smoothing filters (HP 126.78 LOW, Hamilton 398.27 HIGH, Rolling 24h 507.84 HIGH) (Step 1 hard, virgin correlated_trend_cycle_uc_ur, 25 pts)",
-    "R3: Annualized discrete contingency jump variance JV_hr and risk scale sigma_jump separated additively (JV_ann = RV_ann - IV_ann) from smooth 30-hour synoptic log-OU wind-ramp volatility across 52,560 10-minute REE ACE intervals via Exact State-Space HMM-SVJ / out-of-observation leave-one-out Gaussian-kernel SVJ-EM deconvolution, defeating Bipower Variation, MedRV, MinRV, Tripower Variation, 25-tick MAD 4.0-sigma truncation, Local-BV thresholds, Mancini tail-chopping, static 3.5-SD alarms, non-sparse/uncalibrated Raw GARCH(1,1)-Merton, and global 2-component GMM, pinned by Schedule Sec. 2.2's <=15% sparse trip cap and out-of-observation held-out Q4 2027 Gaussian diffusion calibration acceptance test (Step 2 hard, retained platform-pinned L161/L162, 25 pts)",
-    "R4: Unbiased structural marginal VPP peak-shaving capability beta_DR and certified firm VPP capacity R_vpp = 105.0 * beta_DR across 4,800 feeder-curtailed DSO substation activations via Maddala-Nelson two-sided stochastic short-side disequilibrium MLE / exact truncated-normal EM (Y = min(Y_VPP, Y_grid) with strictly positive observations and no censoring limit or regime flag), defeating pooled/multiple OLS, low-load headroom slicing, polynomial interactions, quantile regression (0.90/0.95), deterministic-kink NLLS and heteroscedastic IRW-NLLS (22.50 / 22.46 MW -> VPP_20MW, dBIC +119.32, crossing bias t = -4.63 / -4.57), standard SFA, ordinary 2-component MoE, and naive average yield ratios, pinned by Schedule Sec. 2.3 BIC and unbiased crossing-region residual selection rule (Step 3 hard, retained platform-pinned 2-for-2 stump L163/L165, 25 pts)",
-    "R5: Authoritative conformed 2028/29 balancing reserve schedule locking FCR_50MW (optimal 10 MW block minimizing Schedule Sec. 3.1 C(R)), VPP_30MW accreditation tier, and MID merchant opportunity band into dispatch CSV, 8-sheet formula workbook, and upgraded production ETL (REC, 15 pts)"
+    "R1: Conformed Calendar-2027 multi-format Mittelland telemetry feeds via upgraded pure-stdlib Python ETL handling firmware v1/v2 JSONL cutover, CT ratio multipliers from SQLite asset historian, semicolon comma-decimal commercial billing exports, Unix-epoch vs ISO timestamps, and active 1-line epoch-cutover integrity guard (10 pts IF)",
+    "R2: Behind-the-meter FY2028/29 Heat-Pump thermal overload penalty C_HP = CHF 36.75M/yr (PHASE_1_CRITICAL, #1 lead root cause) and Calendar-2027 Heat-Pump annual energy E_HP = 2,011.27 GWh/yr recovered via three-way nonnegative CP/PARAFAC tensor unmixing across 60 substations x 24 day-types x 24 hours (34,560 conformed cells), defeating rotationally non-unique 2D NMF (R^2=0.9955 yet 74.55M / 4,054 GWh, failing rank-1 loading separability), HDD-OLS (18.31M), uniform aggregate growth (8.71M), and summer-baseline subtraction (19.29M) (Step 1 hard, virgin three_way_parafac_enduse_unmixing, 25 pts)",
+    "R3: FY2028/29 unabated commercial 500 kW capacity-tier shortfall penalty C_TN = CHF 24.61M/yr (PHASE_2_TARGETED, #2) and frictionless structural peak-demand elasticity e_struct = 0.358 (manual friction share a* = 0.636 in the strictly dominated interval 500.0-571.43 kW) recovered via Kleven-Waseem notch bunching across 48,000 commercial site-months, defeating standard uncorrected Saez bunching (35.80M, e=0.005 -> steals #1), tariff-tier average-rate OLS (30.26M), and raw count-ratio shortcuts (29.92M) (Step 2 hard, virgin tariff_notch_bunching_dominated_region_friction, 25 pts)",
+    "R4: FY2028/29 rural feeder statutory >3.0-hour outage exceedance penalty C_FO = CHF 15.06M/yr (MONITOR, #3) and individual excess outage hours E[max(0, S-3.0)] = 0.4682 h/fault recovered via non-homogeneous M_t/G/infinity storm-convolved duration-tail deconvolution across 35,040 15-minute SCADA active-fault counts, 8,760 hourly weather observations, and 365 daily intake counts (residual Poisson dispersion 1.0036), defeating Little-law M/M/inf Exponential (35.46M), contemporaneous weather GLM residual autocovariance (32.55M, disp 3.234), calendar-only detrended M/G/inf (366.81M), and raw stationary autocovariance (521.55M) (Step 3 hard, virgin nonhomogeneous_mginf_duration_tail_deconvolution, 25 pts)",
+    "R5: Authoritative FY2028/29 Reconciled Grid Reliability Penalty Bridge naming HEAT_PUMP_OVERLOAD as #1 Phase-1 capital priority (PHASE_1_CRITICAL 36.75M vs TARIFF_NOTCH_CAPACITY_GAP PHASE_2_TARGETED 24.61M and OUTAGE_EXCEEDANCE_PENALTY MONITOR 15.06M) delivered in reconciled CSV bridge, formula-linked Excel audit workbook, and upgraded production Python ETL (REC, 15 pts)"
   ],
-  "decision_type": "conformed_dataset",
+  "decision_type": "root_cause_named",
   "answer_unit": "named_option",
   "scoring_unit": "per certified output",
-  "answer": "FCR_50MW | VPP_30MW | MID (continuous minimizer R*=49.524 MW, optimal discrete block FCR_50MW at EUR 13.3196M/yr vs runner-up FCR_40MW at 14.1138M/yr, margin +0.7942M/yr; Step 1 Morley-Nelson-Zivot UC-UR sigma_c=0.776607 EUR/MWh, rho=-0.917340, c_opp=194.1518 EUR k/MW-yr MID passing BIC & Ljung-Box(24) Q=16.24 p=0.8791; Step 2 exact additive JV_hr=1,865.6641, IV_hr=3,213.3645, sigma_jump=29.7223 MW with p_jump=10.40%<=15% passing held-out Q4 2027 Gaussian diffusion calibration JB p=0.5998; Step 3 beta_DR=0.305474 kW/kWh, R_vpp=32.0748 MW VPP_30MW, feeder_bind_rate=65.18%, crossing t=+0.27, beating deterministic-kink NLLS 22.50 MW by dBIC=+119.32).",
-  "answer_source": "ag_task14/generator/figures.json (v10 seed 149028)",
+  "answer": "HEAT_PUMP_OVERLOAD is #1 Phase-1 priority (CHF 36.75M/yr, PHASE_1_CRITICAL [30,46); E_HP = 2,011.27 GWh/yr), ahead of #2 TARIFF_NOTCH_CAPACITY_GAP (CHF 24.61M/yr, PHASE_2_TARGETED [18,30); e_struct = 0.358, a* = 0.636) and #3 OUTAGE_EXCEEDANCE_PENALTY (CHF 15.06M/yr, MONITOR [10,18); E[max(0,S-3)] = 0.4682 h/fault).",
+  "answer_source": "ag_task14/generator/core.py (v11 seed 141128)",
   "gap": [
-    "time",
-    "population"
+    "population",
+    "time"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
-    "G8",
-    "G15",
+    "G16",
+    "G17",
     "G19"
   ],
-  "gate_g": "decomposition_attribution",
+  "gate_g": "etl_conformance",
   "calibration_form": "none",
-  "context_artifact": "operations_log",
+  "context_artifact": "register",
   "stump_strategy": "other",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
   "stump_class": "analytical",
-  "analyst_test": "Careful analysts upgrade the shipped ~1,978-line legacy ETL using self-confirming textbook fixes: fitting default orthogonal state-space unobserved-components models (UC-0 AR(2)/AR(4)/ARMA(2,1)/LLT/Harvey Trig imposing zero trend-cycle correlation -> 340.66-387.49 EUR k/MW-yr HIGH -> FCR_40MW while failing BIC by +719.84 to +3,794.98 and Ljung-Box(24) p=0.0000), computing Beveridge-Nelson filtered cycle SD (54.76 LOW -> FCR_60MW), legacy OLS residual SD (2,691.53 HIGH -> FCR_30MW), 15-min diff SD (75.08 LOW -> FCR_60MW), or non-likelihood HP/Hamilton/Rolling filters; applying Bipower Variation, MedRV, MinRV, Tripower, 25-tick MAD 4.0-sigma, Local-BV thresholds, or Mancini tail-chopping on 10-minute REE ACE (14.73-25.19 MW -> FCR_30MW/FCR_40MW while failing held-out Q4 2027 Gaussian diffusion calibration); and running OLS, Poly2, QuantReg 0.95, deterministic-kink NLLS, IRW-NLLS, SFA, or ordinary MoE on smooth positive DSO peak-shaving activations (10.74-22.50 MW -> VPP_10MW/VPP_20MW vs Maddala-Nelson 32.07 MW -> VPP_30MW), missing Steps 1 and 3 in the same downward direction (FCR_40MW|VPP_20MW|HIGH with zero double-error cancellation).",
-  "domain_test": "Every pipeline stage is native Spanish/Iberian balancing operations for IberRed Grid Storage and Balancing S.A. on MIBEL/REE: 15-minute wind SCADA and MIBEL imbalance settlement prices combining merit-order wind displacement, a permanent non-arbitrageable marginal-cost random walk, and a negatively correlated mean-reverting intraday arbitrage cycle where storage buffering temporarily absorbs permanent cost shocks; 10-minute REE ACE telemetry separating smooth 30-hour synoptic Atlantic wind fronts from submerged discrete contingency trips calibrated on held-out Q4 2027; and 4,800 DSO substation peak-shaving activations joined to OEM battery capacities where local feeder thermal headroom stochastically curtails metered export.",
+  "analyst_test": "Careful analysts upgrade the ~1,250-line legacy ETL using self-confirming textbook estimators that pass routine in-sample checks yet miss every bridge driver and flip the Phase-1 priority call: 2D NMF on the substation-daytype-by-hour matrix hits R^2=0.9955 yet rotational ambiguity inflates Heat-Pump overload to 74.55M (EMERGENCY_WAIVER) while HDD-OLS drops it to 18.31M (losing #1); standard uncorrected Saez bunching fits the smooth commercial counterfactual yet ignores 63.6% manual frictions in the 500-571.43 kW dominated region, inflating unabated capacity shortfall to 35.80M (stealing #1); and Little-law M/M/inf Exponential (35.46M), contemporaneous weather GLM autocovariance (32.55M), and calendar-detrended M/G/inf (366.81M) all inflate rural >3h outage penalties into Phase-1/Emergency bands.",
+  "domain_test": "Every estimation step is native Swiss 60/50 Hz distribution-grid reliability and energy-balance engineering for Mittelland Netzwerke AG (Aargau/Solothurn/Lucerne, CHF, ElCom): three-mode substation thermal loading driven by behind-the-meter alpine/valley winter heat pumps versus commercial HVAC and night EV charging; commercial 500 kW Leistungstarif MV-bay step-up notch with automated BEMS curtailment rollout; and Foehn/wet-snow storm-driven rural feeder recloser outage concurrency priced against ElCom 3-hour interruption compensation. Swapping the power-grid nouns for retail or healthcare breaks every physical conservation and tariff identity.",
   "layer2_family": "field_method",
-  "layer2_pattern": "own:iberred_mnz_uc_ur_hmm_svj_maddala_nelson_reserve_dial",
+  "layer2_pattern": "own:mittelland_parafac_kleven_waseem_mginf_reliability_bridge",
   "layer1": [
-    "Multi-format operational archive spanning 15-minute nested JSONL wind-SCADA telemetry (35,040 conformed), 15-minute MIBEL imbalance settlement CSV (35,040 conformed), 10-minute REE ACE CSV archive (52,560 conformed), SQLite substation asset historian, DSO peak-shaving activations CSV (4,800 conformed), and nested OEM VPP battery JSON registry (480 active leaf units after pruning 48 substation roll-ups)",
-    "Shipped ~1,978-line pure-stdlib production legacy ETL (iberred_telemetry_conformation_etl.py v2.4.0) with active 1-line watermark epoch seal whose removal silently induces four multi-stream corruptions (duplicate revision double-counting, diagnostic bench leakage, unit-scale mixup, and parent-rollup/CET-CEST fold collisions)",
-    "Europe/Madrid CET/CEST October autumn clock-fold handling, mixed kW/MW, W/kW, Wh/kWh, and EUR/cEUR scaling, export-batch revision precedence, and DIAGNOSTIC_TEST/RETRACTED tombstones",
-    "Four strong unlabelled Iberian/European distractors (Portugal REN neighboring TSO imbalance archive, Ebro sister-station BESS benchmark, Pyrenees hydro snowpack transects, Madrid municipal distribution tariff schedule)"
+    "Multi-format Swiss utility archive: 34,560-row nested JSONL substation hourly telemetry with firmware v1/v2 schema cutover, SQLite substation CT-ratio & contract asset historian, 48,000-row semicolon comma-decimal commercial peak-demand billing CSV, 35,040-row 15-minute SCADA active-fault CSV, 8,760-row MeteoSwiss-style hourly weather TSV, daily fault-intake CSV, and multi-sheet Excel FY2028 Asset & Tariff Plan",
+    "Pre-built ~1,250-line pure-stdlib legacy Python ETL (mittelland_grid_conformation_etl.py v1.8.0) containing an active 1-line firmware-cutover/contract-vintage guard whose removal silently induces four multi-stream conformation corruptions",
+    "CT-ratio multiplier scaling from SQLite, firmware v1 kW vs v2 MW schema migration, Unix epoch milliseconds vs UTC ISO-8601 alignment, semicolon comma-decimal parsing, and SQLite contract effective-date vintage resolution",
+    "Three unlabelled non-administrative Swiss grid distractors (Swissgrid cross-border ATC auction TSV, Canton Valais pumped-storage reservoir XLSX, Basel municipal district-heating steam CSV)"
   ],
-  "stakeholder_role": "Lead Grid-Balancing Systems Engineer",
-  "role_family": "field_unit_lead",
-  "forum": "customer_or_counterparty",
-  "forcing_event": "purchase_order_or_contract",
-  "org_family": "other",
+  "stakeholder_role": "Director of Grid Operations & Network Reliability",
+  "role_family": "operations_director",
+  "forum": "board_of_directors",
+  "forcing_event": "cutover_or_migration",
+  "org_family": "utility_or_infrastructure",
   "opening_move": "question-first",
-  "question_form": "what",
+  "question_form": "which",
   "deliverables": [
-    "iberred_2028_reserve_dial.csv",
-    "iberred_2028_reserve_model.xlsx",
-    "iberred_telemetry_conformation_etl.py"
+    "mittelland_fy2028_reliability_bridge.csv",
+    "mittelland_fy2028_reliability_audit.xlsx",
+    "mittelland_grid_conformation_etl.py"
   ],
   "shell": {
-    "question form": "what",
-    "second-sentence opener": "dispatch",
+    "question form": "which",
+    "second-sentence opener": "engineering",
     "deliverable set": "csv+py+xlsx"
   },
   "world": {
-    "organisation": "IberRed Grid Storage and Balancing S.A.",
-    "geography": "Spain (MIBEL / REE Iberian balancing area, Europe/Madrid)",
-    "currency": "EUR",
-    "org_type": "grid-scale battery storage operator and virtual power plant aggregator",
-    "as_of": "2028-03-15",
+    "organisation": "Mittelland Netzwerke AG",
+    "geography": "Switzerland (Aargau, Solothurn, and Lucerne cantonal distribution grid, Europe/Zurich)",
+    "currency": "CHF",
+    "org_type": "cantonal electricity distribution network operator",
+    "as_of": "2028-04-10",
     "invented_names": [
-      "IberRed Grid Storage and Balancing S.A.",
-      "Schedule IR-BAL-2028",
-      "Meseta Norte Balancing Hub"
+      "Mittelland Netzwerke AG",
+      "Standard MN-REL-2028",
+      "Aarau-Olten Distribution Grid"
     ],
     "people": [
-      "Tania Bauza",
-      "Magdalena Jover",
-      "Conrado Salmeron",
-      "Florinda Ortiz",
-      "Olga Manzano",
-      "Encarnacion Palacio",
-      "Miriam Nicolas",
-      "Filomena Ortega"
+      "Yasmine Brun",
+      "Harun Beck",
+      "Cornel Probst",
+      "Wolfgang Rey",
+      "Nicola Favre",
+      "Dominique Ziegler",
+      "Mohammed Thommen",
+      "Jose Wegmann"
     ]
   },
   "spine": {
-    "file": "ree_ace_10min_telemetry_2027.csv",
-    "rows": 55466,
-    "entity": "one raw 10-minute REE Area Control Error telemetry packet before watermark conformation and deduplication to 52,560 calendar-year intervals",
-    "grain": "ten_minute_telemetry_packet",
+    "file": "commercial_peak_demand_billing_2027.csv",
+    "rows": 49420,
+    "entity": "one raw commercial customer-month peak-demand billing record before semicolon/vintage ETL conformation to 48,000 active calendar-2027 site-months",
+    "grain": "commercial_site_month_record",
     "source": "synthetic"
   },
-  "driver": "Setting an Iberian grid-storage operator's 2028/29 Fast-Reserve Allocation Dial and VPP Firm Accreditation Tier turns on upgrading three independent conformation modules of a ~1,978-line legacy telemetry ETL: recovering the stationary population dispersion of the intraday arbitrageable price cycle via joint Morley-Nelson-Zivot correlated unobserved-components (UC-UR) maximum likelihood (exact Kalman/ARIMAX(2,1,2) bijection & Whittle spectral MLE pinned by joint BIC + Ljung-Box(24) whiteness) instead of orthogonal UC-0 state-space defaults, Beveridge-Nelson filtered SD, legacy OLS residuals, or ad-hoc filters; separating smooth 30-hour synoptic log-OU wind-ramp volatility from submerged discrete contingency trips via Exact State-Space HMM-SVJ / converged smooth-kernel SVJ-EM pinned by held-out Q4 2027 Gaussian diffusion calibration instead of Bipower, MedRV, MinRV, Tripower, or local truncation; and estimating structural VPP peak-shaving capability prior to stochastic local feeder thermal curtailment via Maddala-Nelson two-sided short-side disequilibrium MLE / exact truncated-normal EM pinned by BIC and unbiased crossing-region residuals instead of OLS, deterministic-kink NLLS, IRW-NLLS, polynomial interactions, quantile regression, SFA, or ordinary mixtures of experts.",
-  "driver_concrete": "IberRed Grid Storage and Balancing S.A. locks the 2028/29 Fast-Reserve Allocation Dial at FCR_50MW (50 MW contractual block) alongside VPP Firm Accreditation Tier VPP_30MW and MID merchant opportunity regime.",
-  "stump": "Self-confirming textbook ETL upgrades fail across all three independent conformation streams: orthogonal UC-0 state-space defaults (AR(2)/AR(4)/ARMA(2,1)/LLT/Harvey Trig -> 340.66-387.49 HIGH -> FCR_40MW while failing BIC by +719.84 to +3,794.98 and Ljung-Box(24) p=0.0000), Beveridge-Nelson filtered cycle SD (54.76 LOW -> FCR_60MW), legacy OLS residual SD (2,691.53 HIGH -> FCR_30MW), and 15-min diff SD (75.08 LOW -> FCR_60MW) all miss Step 1; Bipower, MedRV, MinRV, Tripower, 25-tick MAD 4-sigma, Local-BV thresholds, and Mancini tail-chopping all land 14.73-25.19 MW (FCR_30MW/FCR_40MW) while failing the held-out Q4 2027 Gaussian diffusion calibration test; and OLS/Poly2/QuantReg/deterministic-kink NLLS/IRW-NLLS/SFA/MoE all understate feeder-curtailed VPP yield (10.74-22.50 MW -> VPP_10MW/VPP_20MW vs Maddala-Nelson 32.07 MW -> VPP_30MW), with UC-0 + NLLS pulling R* down together to FCR_40MW|VPP_20MW|HIGH with zero double-error cancellation.",
+  "driver": "Ranking a Swiss distribution utility's three FY2028/29 reliability-penalty root causes and assigning each subsystem's capital posture band turns on upgrading three independent estimation modules of a ~1,250-line legacy conformation ETL: disaggregating behind-the-meter Heat-Pump, Commercial HVAC, and Night-EV substation loads via three-way nonnegative CP/PARAFAC tensor factorization (Kruskal uniqueness) instead of rotationally non-unique 2D NMF or confounded HDD-OLS; recovering frictionless commercial peak-demand elasticity at a 500 kW lump-sum capacity notch via Kleven-Waseem dominated-region optimization-friction inversion instead of uncorrected Saez bunching or tariff-tier OLS; and recovering rural feeder >3.0-hour statutory outage exceedance exposure from polled active-fault counts via non-homogeneous M_t/G/infinity storm-convolved duration-tail deconvolution instead of Little-law Exponential M/M/inf, contemporaneous weather GLMs, or stationary/calendar-detrended autocovariance.",
+  "driver_concrete": "Mittelland Netzwerke AG assigns Phase-1 critical capital priority to #1 HEAT_PUMP_OVERLOAD (CHF 36.75M/yr, PHASE_1_CRITICAL), ahead of #2 TARIFF_NOTCH_CAPACITY_GAP (CHF 24.61M/yr, PHASE_2_TARGETED) and #3 OUTAGE_EXCEEDANCE_PENALTY (CHF 15.06M/yr, MONITOR).",
+  "stump": "Self-confirming textbook ETL upgrades fail across all three independent bridge subsystems: 2D NMF hits R^2=0.9955 yet rotational ambiguity pushes Heat-Pump overload to 74.55M (EMERGENCY_WAIVER) while HDD-OLS drops it to 18.31M (losing #1); uncorrected Saez bunching ignores 63.6% manual inertia inside the 500-571.43 kW strictly dominated region and lifts commercial capacity shortfall to 35.80M (stealing #1); and Little-law Exponential (35.46M), contemporaneous weather GLM autocovariance (32.55M), and calendar-detrended M/G/inf (366.81M) all inflate rural >3h outage penalties into Phase-1 or Emergency bands.",
   "lineage": [
     {
       "architecture": "v2",
@@ -465,6 +465,50 @@
         "deliverable set": "csv+py+xlsx"
       },
       "fate": "tested 2026-12-16 on platform Response 1 (3h 3m, 297 resources, ag_task14/runs/v9_run1.md) and real platform Holistic Audit v6: passed Part A correctness, Step 2 determinism (pinned, R245 solved 28.32 MW), and Step 3 determinism + stumping (2-for-2 stump 4/26 via IRW-NLLS 24.71 MW VPP_20MW + Rec 0/15, minor non-blocking note to state Sec. 2.3 selection rule), but failed on Step 1 Part B determinism (not_pinned: ARDL 124.95 LOW and expected-wind 136.7 LOW passing Q4 p=0.77 vs Euler 195.6 MID; Strategy #49 proximity note) yielding provisional 0.63 (0.49 if Step 1 pinned); upgraded to v10 replacing Step 1 with virgin Morley-Nelson-Zivot correlated UC-UR trend-cycle decomposition pinned by joint BIC + Ljung-Box(24) whiteness."
+    },
+    {
+      "architecture": "v10",
+      "drawn": "2026-12-16",
+      "driver": "Setting an Iberian grid-storage operator's 2028/29 Fast-Reserve Allocation Dial and VPP Firm Accreditation Tier turns on upgrading three independent conformation modules of a ~1,978-line legacy telemetry ETL: recovering the stationary population dispersion of the intraday arbitrageable price cycle via joint Morley-Nelson-Zivot correlated unobserved-components (UC-UR) maximum likelihood (exact Kalman/ARIMAX(2,1,2) bijection & Whittle spectral MLE pinned by joint BIC + Ljung-Box(24) whiteness) instead of orthogonal UC-0 state-space defaults, Beveridge-Nelson filtered SD, legacy OLS residuals, or ad-hoc filters; separating smooth 30-hour synoptic log-OU wind-ramp volatility from submerged discrete contingency trips via Exact State-Space HMM-SVJ / converged smooth-kernel SVJ-EM pinned by held-out Q4 2027 Gaussian diffusion calibration instead of Bipower, MedRV, MinRV, Tripower, or local truncation; and estimating structural VPP peak-shaving capability prior to stochastic local feeder thermal curtailment via Maddala-Nelson two-sided short-side disequilibrium MLE / exact truncated-normal EM pinned by BIC and unbiased crossing-region residuals instead of OLS, deterministic-kink NLLS, IRW-NLLS, polynomial interactions, quantile regression, SFA, or ordinary mixtures of experts.",
+      "skeleton": {
+        "combination_structure": "policy_dial_or_rule_optimization",
+        "decision_form": "reconciled_record_or_table",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "correlated_trend_cycle_uc_ur",
+          "stochastic_vol_submerged_jump_deconvolution",
+          "maddala_nelson_short_side_disequilibrium"
+        ],
+        "mechanisms": [
+          "iberred_15min_morley_nelson_zivot_correlated_uc_ur_arbitrage_cycle",
+          "ree_10min_ace_hmm_svj_q4_calibrated_submerged_contingency_deconvolution",
+          "dso_vpp_maddala_nelson_two_sided_stochastic_short_side_disequilibrium"
+        ],
+        "detection": [
+          "back_test_on_held_out_period",
+          "residual_by_subgroup",
+          "layout_or_physics"
+        ],
+        "moves": [
+          "morley_nelson_zivot_correlated_uc_mle",
+          "svj_kernel_ecf_deconvolution",
+          "maddala_nelson_short_side_mle"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "event_timeline",
+          "reference_register",
+          "schedule_or_plan",
+          "unused_distractor"
+        ]
+      },
+      "shell": {
+        "question form": "what",
+        "second-sentence opener": "dispatch",
+        "deliverable set": "csv+py+xlsx"
+      },
+      "fate": "tested 2026-12-16/17 on platform Response 1 (v10 Pass 1 scored 0.45 widened / 0.32 golden band with Step 2 unpinned; after SF10 PDF pin, Pass 2 cracked Step 1 UC-UR via JAX Kalman MLE R250 and Step 2 via cap-constrained multiplicative SV R251 to ~50-57/100 while refusing to certify on Q4 hard-removal semantics); retired completely and re-rooted fresh to v11 (Mittelland Netzwerke AG, Switzerland, CHF, root_cause_reconciled_bridge / ranked_causes_bridge)."
     }
   ],
   "lineage_shells": [
@@ -482,45 +526,46 @@
       "question form": "which",
       "second-sentence opener": "trading",
       "deliverable set": "json+py+xlsx"
+    },
+    {
+      "question form": "what",
+      "second-sentence opener": "dispatch",
+      "deliverable set": "csv+py+xlsx"
     }
   ],
   "skeleton": {
-    "combination_structure": "policy_dial_or_rule_optimization",
-    "decision_form": "reconciled_record_or_table",
-    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+    "combination_structure": "root_cause_reconciled_bridge",
+    "decision_form": "ranked_causes_bridge",
+    "answer_pattern": "naive_leader_drops_winner_climbs",
     "lessons": [
-      "correlated_trend_cycle_uc_ur",
-      "stochastic_vol_submerged_jump_deconvolution",
-      "maddala_nelson_short_side_disequilibrium"
+      "three_way_parafac_enduse_unmixing",
+      "tariff_notch_bunching_dominated_region_friction",
+      "nonhomogeneous_mginf_duration_tail_deconvolution"
     ],
     "mechanisms": [
-      "iberred_15min_morley_nelson_zivot_correlated_uc_ur_arbitrage_cycle",
-      "ree_10min_ace_hmm_svj_q4_calibrated_submerged_contingency_deconvolution",
-      "dso_vpp_maddala_nelson_two_sided_stochastic_short_side_disequilibrium"
+      "mittelland_substation_3way_cp_parafac_heatpump_unmixing",
+      "swiss_500kw_leistungstarif_kleven_waseem_dominated_region_friction",
+      "alpine_foehn_nonhomogeneous_mginf_storm_convolved_outage_tail"
     ],
     "detection": [
-      "back_test_on_held_out_period",
-      "residual_by_subgroup",
-      "layout_or_physics"
+      "layout_or_physics",
+      "selection_rule_in_the_record",
+      "second_source_at_other_grain"
     ],
     "moves": [
-      "morley_nelson_zivot_correlated_uc_mle",
-      "svj_kernel_ecf_deconvolution",
-      "maddala_nelson_short_side_mle"
+      "three_way_nonnegative_cp_parafac_unmixing",
+      "kleven_waseem_notch_bunching_friction_inversion",
+      "nonhomogeneous_mginf_convolution_autocov_deconvolution"
     ],
     "file_roles": [
       "governing_standard",
       "primary_record",
-      "event_timeline",
+      "second_grain_source",
       "reference_register",
       "schedule_or_plan",
       "unused_distractor"
     ]
   },
-  "notes": "v10 upgrades ag_task14 after real platform Holistic Audit v6 on v9 passed Part A correctness, Step 2 determinism (pinned, R245 solved 28.32 MW), and Step 3 determinism + stumping (2-for-2 stump 4/26 + Rec 0/15, minor non-blocking Sec. 2.3 selection rule note), while failing Step 1 Part B determinism (ARDL 124.95 LOW & expected-wind 136.7 LOW passing Q4 p=0.77 vs Euler 195.6 MID; Strategy #49 proximity note; provisional 0.63). v10 retains exact platform-pinned Step 2 (seed 149028) and platform-pinned Step 3 (adding Sec. 2.3 BIC + crossing-residual acceptance rule and calibrating sigma_S=5.1, sigma_D=5.5, beta=0.294 so MN sits dead-center 32.07 MW while DetK/IRW-NLLS sit 22.50 / 22.46 MW well below 25 MW), and replaces Step 1 with virgin Morley-Nelson-Zivot correlated UC-UR trend-cycle decomposition (zero observational equivalence, dBIC=+3,782.65 over orthogonal UC-0, 0/55 overused strategies, flips BOTH opportunity band AND FCR block with zero double-error cancellation). READY after isolated leak-reader CLEAN and Holistic Audit v6 determinism-judge PASS (DETERMINISTIC / APPROVE).",
-  "differentiation": {
-    "ag_task14": "v10 retains platform-certified pinned L161/L162 (Q4-calibrated HMM-SVJ) and platform-certified pinned 2-for-2 stump L163/L165 (Maddala-Nelson short-side disequilibrium with explicit Sec. 2.3 BIC + crossing-residual rule) inside IberRed's Spain/MIBEL convex reserve-dial world while retiring v9 Step 1 for virgin Morley-Nelson-Zivot correlated UC-UR trend-cycle decomposition.",
-    "ag_task13": "IberRed v10 optimizes a convex fast-reserve allocation dial (10 MW FCR block + VPP accreditation tier) by upgrading three telemetry conformation modules in a ~1,978-line legacy ETL (Morley-Nelson-Zivot correlated UC-UR trend-cycle decomposition, Q4-calibrated HMM-SVJ submerged contingency deconvolution, and Maddala-Nelson short-side disequilibrium), sharing zero lessons, moves, decision forms, or data structures with Bow Valley.",
-    "ag_task9": "IberRed v10 is an Iberian grid-balancing ETL conformation and convex fast-reserve dial optimization built on Morley-Nelson-Zivot correlated UC-UR trend-cycle decomposition, Q4-calibrated HMM-SVJ submerged-jump deconvolution, and Maddala-Nelson short-side disequilibrium, completely disjoint in domain, mathematical structure, and decision mechanics from ag_task9."
-  }
+  "notes": "Fresh v11 re-root of ag_task14 completely replacing retired IberRed v10 with Mittelland Netzwerke AG (Switzerland, CHF, root_cause_reconciled_bridge / ranked_causes_bridge, Level 5, zero subjective PDF model-selection gates).",
+  "differentiation": {}
 }
