@@ -1,14 +1,14 @@
 {
   "task": "ag_task4",
   "project": "sulfur",
-  "architecture": "v3",
+  "architecture": "v4",
   "doctrine": "independent-steps-2026-12-07",
   "depth_level": 5,
-  "drawn": "2026-12-16",
+  "drawn": "2026-12-17",
   "domain": "urban-regional-science",
   "subdomain": "accessibility-agglomeration-location-analysis",
   "client_domain": "urban-regional-science",
-  "niche": "metropolitan rapid-rail corridor phasing and station-precinct transit-oriented zoning appraisal across commuting redistribution, land-auction bid-rent valuation, and regional input-output cross-hauling",
+  "niche": "metropolitan rapid-rail corridor phasing and station-precinct transit-oriented zoning appraisal across commuting redistribution, open ascending land-auction bid recovery, and regional input-output cross-hauling",
   "objective": "opportunity-sizing-decision",
   "shape": "09",
   "answer_shape": "timeline",
@@ -16,7 +16,7 @@
   "decision_type": "pick_one_of_n",
   "answer_unit": "named_option",
   "scoring_unit": "other",
-  "answer": "Authorize Plan P2-Standard (Core Rail + Outer Express BRT Feeder, Standard Commercial-Anchor TOD Land-Value Capture, and 6-Year Standard National Co-Financing over 2027-2032): 46.58k/day Outer Polder Branch commuting gain (9.559k daily metropolitan commute-hours saved), 222.7% dedicated Commercial-Office TOD land-value uplift (EUR 1,036/m^2 dedicated Residential station-hub value), and 1.488 Type-I regional GVA multiplier (28.78% programme-weighted local supply retention).",
+  "answer": "Authorize Plan P2-Standard (Core Rail + Outer Express BRT Feeder, Standard Commercial-Anchor TOD Land-Value Capture, and 6-Year Standard National Co-Financing over 2027-2032): 46.58k/day Outer Polder Branch commuting gain (16.88k/day Core-to-Suburban Ring commuting relief), 225.5% dedicated Commercial-Office TOD land-value uplift (EUR 1,133/m^2 dedicated Residential station-hub value), and 1.419 Type-I regional GVA multiplier (32.75% programme-weighted local supply retention).",
   "answer_source": "ag_task4/generator/figures.json",
   "gap": [
     "time",
@@ -38,10 +38,10 @@
   "validated_decoy": false,
   "context_artifact": "capacity_report",
   "stump_class": "analytical",
-  "analyst_test": "After reconciling the SQLite metropolitan commuting network, semicolon-delimited cadastral mixed-use auction exports, and vintage-revised regional sectoral output panels, a careful analyst in a hurry fits flexible cubic-spline or Tanner-Gamma PPML gravity on the OD table (obeying IIA and overpredicting 2030 Outer Polder Branch capture at 65.7k-66.0k/day while understating daily commute hours saved), runs stratified quadratic or all-feature hedonic regression on observed mixed-use Office and Residential sales (flattening dedicated Office accessibility uplift to 136.3%-154.9% while inflating dedicated Residential hub values to EUR 1,434-1,531/m^2), and applies Flegg Location Quotients or equation-by-equation intermediate-demand OLS to the national I-O matrix (overstating the regional Type-I GVA multiplier at 1.987-2.545), selecting the wrong corridor buildout, zoning financing tier, and capital phasing pace.",
-  "domain_test": "Every deciding figure is a foundational Urban and Regional Science spatial-equilibrium quantity: forecasting inter-municipal commuting redistribution and metropolitan travel-time savings under non-IIA random-coefficient discrete spatial sorting, separating latent Alonso single-use commercial and residential bid-rent surfaces from unrestricted mixed-use parcel auction upper envelopes, and recovering asymmetric regional cross-hauling purchase coefficients inside a metropolitan Leontief input-output supply network; swapping Randstad municipalities, rapid-rail travel times, cadastral parcel auctions, and regional I-O sectors for securities or clinics breaks every spatial equation.",
+  "analyst_test": "After reconciling the SQLite metropolitan commuting network, semicolon-delimited cadastral mixed-use ascending-auction exports, and vintage-revised regional sectoral output panels, a careful analyst in a hurry fits flexible cubic-spline, power-law, or Tanner-Gamma PPML gravity or observed-flow pivots on the OD table (obeying IIA and overpredicting 2030 Outer Polder Branch capture at 65.7k-90.5k/day and Suburban Ring relief at 27.0k-35.6k/day), runs stratified OLS, binary Heckman ML/two-step, or first-price upper-envelope MLE on open ascending municipal land-auction hammer prices (misreading runner-up clearing prices as winner valuations and crashing dedicated Office TOD uplift to 34.2%-177.0%), and applies leave-one-out mean OLS, row-normalized OLS, or Flegg Location Quotients to the national I-O matrix and CBS sub-regional panel (overstating the Type-I GVA multiplier at 1.628-2.499 and retention at 54.3%-81.3%), selecting the wrong corridor buildout, zoning financing tier, and capital phasing pace.",
+  "domain_test": "Every deciding figure is a foundational Urban and Regional Science spatial-equilibrium quantity: forecasting inter-municipal commuting redistribution and suburban radial-line relief under non-IIA random-coefficient discrete spatial sorting, deconvolving unconditional single-use commercial and residential bid-rent valuations from open ascending municipal land-auction clearing prices, and recovering asymmetric regional cross-hauling purchase coefficients inside a metropolitan Leontief input-output supply network; swapping Randstad municipalities, rapid-rail travel times, cadastral parcel auctions, and regional I-O sectors for securities or clinics breaks every spatial equation.",
   "layer2_family": "estimation_fit",
-  "layer2_pattern": "own:mixed_logit_commuting_alonso_bid_rent_leontief_covariance_io",
+  "layer2_pattern": "own:mixed_logit_commuting_ascending_auction_land_leontief_covariance_io",
   "layer1": [
     "semicolon_comma_decimal_cadastral_export",
     "cbs_provisional_vs_definitive_vintage_revisions",
@@ -74,8 +74,8 @@
   "spine": {
     "file": "zuid_holland_mixed_use_parcel_sales.csv",
     "rows": 20000,
-    "entity": "one unrestricted mixed-use urban parcel auction transaction",
-    "grain": "parcel transaction",
+    "entity": "one unrestricted mixed-use urban open ascending parcel auction closing",
+    "grain": "parcel auction transaction",
     "source": "synthetic"
   },
   "deliverables": [
@@ -85,9 +85,9 @@
   ],
   "opening_move": "question-first",
   "question_form": "which",
-  "driver": "Sizing a metropolitan rapid-rail and station-area zoning programme across three independent spatial archives requires resolving three structural equilibrium distortions: unobserved worker commute-aversion heterogeneity breaks IIA across clustered new outer stations in nonlinear PPML gravity; unrestricted mixed-use land auction prices reflect the competing-sector upper envelope rather than single-use bid-rent surfaces; and open-economy inter-regional cross-hauling combined with bidirectional Leontief supply loops biases both location-quotient multipliers and equation-by-equation intermediate-demand OLS.",
-  "driver_concrete": "Choosing the Rijn-Schie Metropolitan Spatial Planning Authority's 2027-2032 Deltalijn Corridor phasing and zoning plan turns on three disjoint spatial models: random-coefficient mixed-logit commuting gravity on the 48-hub by 30-ward SQLite mobility network (46.58k/day Outer Polder Branch gain vs 35k/58k mode thresholds), three-sector Alonso competing-bid maximum-order-statistic MLE on 20,000 mixed-use parcel sales (222.7% dedicated Office TOD uplift vs 190%/260% LVC tiers), and full-information structural Leontief precision-matrix MLE on 48 sub-regions by 50 quarters of sectoral output panels (1.488 Type-I regional GVA multiplier vs 1.26/1.59 co-financing tiers).",
-  "stump": "Careful solvers fit flexible spline or Tanner-Gamma PPML gravity (overstating Outer Branch commuter capture at 65.7k-66.0k/day and wrongly committing heavy outer rail), run stratified quadratic or all-feature hedonic OLS on mixed-use parcel sales (flattening dedicated Office TOD uplift to 136.3%-154.9% and wrongly flagging a municipal LVC deficit), and apply Flegg Location Quotients or equation-by-equation OLS to the regional I-O table (overstating the Type-I GVA multiplier at 1.987-2.545 and wrongly triggering an accelerated 4-year growth bond).",
+  "driver": "Sizing a metropolitan rapid-rail and station-area zoning programme across three independent spatial archives requires resolving three structural equilibrium distortions: unobserved worker commute-aversion heterogeneity breaks IIA across clustered new outer stations in nonlinear PPML gravity and observed-flow pivots; unrestricted mixed-use open ascending municipal land auctions close at the final rival's withdrawal bid rather than the winner's private valuation so OLS, binary Heckman, and first-price selection models recover runner-up prices rather than unconditional single-use bid surfaces; and open-economy inter-regional cross-hauling combined with heterogeneous sectoral cyclicality biases both location quotients and leave-one-out or row-normalized panel OLS regressions upward.",
+  "driver_concrete": "Choosing the Rijn-Schie Metropolitan Spatial Planning Authority's 2027-2032 Deltalijn Corridor phasing and zoning plan turns on three disjoint spatial models: random-coefficient mixed-logit commuting gravity on the 48-hub by 30-ward SQLite mobility network validated on 2022-2025 timetable acceleration shifts (46.58k/day Outer Polder Branch gain and 16.88k/day Suburban Ring relief vs 35k/58k mode thresholds), three-sector ascending-auction second-order-statistic competing-risks MLE on 20,000 open ascending municipal parcel closings (225.5% dedicated Office TOD uplift and EUR 1,133/m^2 Residential hub value vs 190%/260% LVC tiers), and full-information structural Leontief precision-matrix MLE on 48 sub-regions by 50 quarters of CBS definitive sectoral output panels (1.419 Type-I regional GVA multiplier and 32.75% retention vs 1.26/1.59 co-financing tiers).",
+  "stump": "Careful solvers fit flexible spline, power-law, or Tanner-Gamma PPML gravity or observed-flow pivots (overstating Outer Branch commuter capture at 65.7k-90.5k/day and Suburban Ring relief at 27.0k-35.6k/day), run stratified OLS, binary Heckman ML/two-step, or first-price competing-bid MLE on open ascending municipal parcel closings (misreading runner-up withdrawal bids and collapsing dedicated Office TOD uplift to 34.2%-177.0% into Deficit-Grant TOD), and apply leave-one-out mean OLS, row-normalized OLS, or Flegg Location Quotients to the CBS panel and national I-O table (overstating the Type-I GVA multiplier at 1.628-2.499 and retention at 54.3%-81.3% into an Accelerated 4-Year Growth Bond).",
   "chain_signature": [
     "assembly-reconciliation",
     "modeling",
@@ -96,23 +96,25 @@
     "validation",
     "synthesis"
   ],
-  "results": "R1 conformed metropolitan mobility SQLite database, mixed-use cadastral parcel sales CSV, and Eurostat NACE regional output panels; R2 2030 Outer Polder Branch daily commuter gain (46.58k/day) and metropolitan daily commute-hours saved (9.559k hrs/day); R3 dedicated Commercial-Office TOD station-precinct land-value uplift (222.7%) and dedicated Residential hub equilibrium land value (EUR 1,036/m^2); R4 Deltalijn Type-I regional GVA multiplier (1.488) and programme-weighted local supply retention (28.78%); R5 three independent non-target structural-invariant diagnostics (choice-set congestion orthogonality, cross-sector exclusion-shifter irrelevance, and Leontief off-diagonal shock decorrelation); R6 committed 2027-2032 Deltalijn phasing and zoning plan (Plan P2-Standard).",
-  "one_fact_test": "Naming non-IIA commuting heterogeneity, Alonso competing-bid land selection, or regional I-O cross-hauling alone rescues only its own single step (+25 pts); coded one-fact shortcuts (origin-specific slope PPML on Step 1, inverse-probability-weighted hedonic OLS on Step 2, and uniform-scalar cross-hauling MLE on Step 3) each miss the call and earn 0% of their step.",
+  "results": "R1 conformed metropolitan mobility SQLite database, mixed-use ascending-auction cadastral parcel sales CSV, and Eurostat NACE regional output panels; R2 2030 Outer Polder Branch daily commuter gain (46.58k/day) and Core-to-Suburban Ring daily commuting relief (16.88k/day); R3 dedicated Commercial-Office TOD station-precinct land-value uplift (225.5%) and dedicated Residential hub equilibrium land value (EUR 1,133/m^2); R4 Deltalijn Type-I regional GVA multiplier (1.419) and programme-weighted local supply retention (32.75%); R5 three independent non-target structural-invariant diagnostics (choice-set congestion orthogonality, cross-sector exclusion-shifter irrelevance, and Leontief off-diagonal shock decorrelation); R6 committed 2027-2032 Deltalijn phasing and zoning plan (Plan P2-Standard).",
+  "one_fact_test": "Naming non-IIA commuting heterogeneity, open ascending-auction runner-up bid recovery, or regional I-O cross-hauling alone rescues only its own single step (+25 pts); coded one-fact shortcuts (origin-specific slope PPML on Step 1, naive binary survival probit treating hammer price as exogenous threshold on Step 2, and uniform-scalar cross-hauling MLE on Step 3) each miss the call and earn 0% of their step.",
   "strategy_label": "UNTESTED",
   "mechanism_source": "design_note",
-  "differentiation": {},
+  "differentiation": {
+    "ag_task4": "v4 surgical hardening of v3 after a 6h 1m platform run: replaces F1b commute-hours saved (leaked +11 pts to power-law pivot) with Core-to-Suburban Ring daily commuting relief (16.88k vs 27.0k-35.6k under all IIA models and pivots), replaces Step 2 first-price upper-envelope selection (bypassed by Binary Heckman ML R250) with open ascending municipal auction second-order-statistic valuation recovery (smashing OLS, all four Binary Heckman ML/two-step variants, and first-price B_(1) MLE cleanly below 190%), and hardens Step 3 national I-O linkages and sectoral shock variance so LOO-mean OLS (R251) and row-normalized OLS flip cleanly into Band 2 (>= 1.59)."
+  },
   "skeleton": {
     "combination_structure": "multi_period_trajectory_or_timing",
     "decision_form": "pick_one_of_few_options",
     "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
     "lessons": [
       "non_iia_random_coefficient_commuting_sorting",
-      "alonso_bid_rent_upper_envelope_selection",
+      "ascending_auction_second_order_bid_recovery",
       "leontief_covariance_cross_hauling_inversion"
     ],
     "mechanisms": [
       "mixed_logit_non_iia_outer_polder_commuting_sorting",
-      "alonso_three_sector_upper_envelope_tod_land_auction",
+      "ascending_english_auction_second_order_statistic_land_valuation",
       "structural_leontief_precision_matrix_cross_hauling_io"
     ],
     "detection": [
@@ -122,7 +124,7 @@
     ],
     "moves": [
       "mixed_logit_random_coefficient_gravity",
-      "alonso_competing_bid_upper_envelope_mle",
+      "ascending_auction_competing_risks_order_stat_mle",
       "structural_leontief_covariance_mle",
       "variant_sweep_holds_call"
     ],
@@ -223,6 +225,46 @@
         ]
       },
       "shell": "what | the | pptx+xlsx"
+    },
+    {
+      "architecture": 3,
+      "fate": "hardened_to_v4_after_platform_run_2026-12-17 (6h 1m post-fix run in runs/v3_post_fix/ missed S1 90.51k vs 46.58k and filed wrong Plan P3-1-1, but leaked +11 pts on F1b hours-saved pivot, landed Band 1 on S2 via Binary Heckman ML R250, and bypassed S3 25/25 via LOO-mean OLS R251 -> failed platform Holistic Audit v6)",
+      "driver": "Sizing a metropolitan rapid-rail and station-area zoning programme across three independent spatial archives requires resolving three structural equilibrium distortions: unobserved worker commute-aversion heterogeneity breaks IIA across clustered new outer stations in nonlinear PPML gravity; unrestricted mixed-use land auction prices reflect the competing-sector upper envelope rather than single-use bid-rent surfaces; and open-economy inter-regional cross-hauling combined with bidirectional Leontief supply loops biases both location-quotient multipliers and equation-by-equation intermediate-demand OLS.",
+      "skeleton": {
+        "decision_form": "pick_one_of_few_options",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "non_iia_random_coefficient_commuting_sorting",
+          "alonso_bid_rent_upper_envelope_selection",
+          "leontief_covariance_cross_hauling_inversion"
+        ],
+        "mechanisms": [
+          "mixed_logit_non_iia_outer_polder_commuting_sorting",
+          "alonso_three_sector_upper_envelope_tod_land_auction",
+          "structural_leontief_precision_matrix_cross_hauling_io"
+        ],
+        "detection": [
+          "naive_depends_on_what_it_should_not",
+          "second_source_at_other_grain",
+          "layout_or_physics"
+        ],
+        "moves": [
+          "mixed_logit_random_coefficient_gravity",
+          "alonso_competing_bid_upper_envelope_mle",
+          "structural_leontief_covariance_mle",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "second_grain_source",
+          "reference_register",
+          "exogenous_long_record",
+          "schedule_or_plan",
+          "unused_distractor"
+        ]
+      },
+      "shell": "which | capital | csv+pptx+xlsx"
     }
   ],
   "lineage_shells": [
@@ -237,6 +279,6 @@
       "deliverable set": "pptx+xlsx"
     }
   ],
-  "notes": "Architecture v3 (drawn & READY 2026-12-16): full ground-up Urban & Regional Science redesign (Rijn-Schie Metropolitan Spatial Planning Authority, Netherlands, EUR) on three brand-new zero-collision open lessons (non_iia_random_coefficient_commuting_sorting, alonso_bid_rent_upper_envelope_selection, leontief_covariance_cross_hauling_inversion), multi_period_trajectory_or_timing combination structure, pick_one_of_few_options decision form, 6-format diverse pack (SQLite, XLSX, JSON, TSV, 2 messy CSVs, PDF), zero additive-channel template. Stage 4 pass 2: determinism-judge DETERMINISTIC/APPROVE (58 figures checked, 0 mismatches, 34 forks pinned), leak-reader CLEAR (all 3 REVIEW lines harmless), containers PASS (0 FAIL, 0 WARN), template_check PASS (0 BLOCK, 0 WARN).",
-  "registered": "2026-12-16T17:16:50Z"
+  "notes": "Architecture v4 (surgical hardening 2026-12-17): retains proven S1 core (2-for-2 live wins L169 & L172), world, 12-file 6-format pack, and all v3 determinism pins (SF1-SF12), while closing all three v3 vulnerabilities: (1) replaces F1b commute-hours saved with F1b_suburban_relief_k (Core-to-Suburban Ring daily commuting relief, 16.88k vs 27.0k-35.6k under IIA models & pivots); (2) upgrades S2 to open ascending municipal land-auction second-order-statistic valuation recovery (ascending_auction_second_order_bid_recovery, B_(2) = runner-up withdrawal bid), smashing OLS (78.8%), Binary Heckman ML/2Step R250 (34.2%-177.0%), and First-Price B_(1) MLE (171.8%, Delta LL -3,988) cleanly into Band 0 while 14 ascending-auction variants sit tightly at 223.0%-228.0% / EUR 1,122-1,144; (3) hardens S3 A_nat and heterogeneous sectoral shock volatility so LOO-Mean OLS R251 (1.843/67.3%), RowNorm A_off OLS (1.628/54.3%), Eq-Aoff OLS (2.125/71.3%), QtrOnly FIML (1.669), Uniform FIML (1.622), FLQ (2.499), and SLQ (3.575) all flip cleanly into Band 2 (>= 1.59) while 14 structural Leontief variants cluster tightly at 1.398-1.441 / 29.2%-36.4%.",
+  "registered": "2026-12-17T16:53:00Z"
 }

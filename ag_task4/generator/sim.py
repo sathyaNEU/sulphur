@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic world simulator for ag_task4 (architecture v3).
+"""Deterministic world simulator for ag_task4 (architecture v4).
 
 Reproduces the exact frozen RNG arrays of generator/core.py (seeds 4041, 4042, 4043)
 without altering a single DGP parameter, and attaches realistic Zuid-Holland / Randstad South
@@ -320,7 +320,7 @@ def simulate_step1_world():
 
 
 def simulate_step2_world():
-    """Exact bit-for-bit Step 2 DGP from core.py (SEED_S2 = 4042)."""
+    """Exact bit-for-bit Step 2 v4 DGP from core.py (SEED_S2 = 4042): open ascending auction B_(2)."""
     rng = np.random.default_rng(SEED_S2)
     N = 20000
     A = rng.normal(0.0, 0.95, N)
@@ -329,11 +329,11 @@ def simulate_step2_world():
     Z1 = rng.normal(0.0, 1.0, N)
     Z2 = rng.normal(0.0, 1.0, N)
 
-    a_true = np.array([6.25, 6.45, 6.60])
-    b_true = np.array([0.78, 0.25, 0.14])
-    g_true = np.array([0.15, 0.14, 0.16])
-    z_true = np.array([0.42, 0.40, 0.40])
-    sig_true = np.array([0.42, 0.26, 0.44])
+    a_true = np.array([6.14, 6.34, 6.56])
+    b_true = np.array([0.78, 0.08, 0.24])
+    g_true = np.array([0.16, 0.14, 0.16])
+    z_true = np.array([0.48, 0.46, 0.46])
+    sig_true = np.array([0.44, 0.38, 0.44])
 
     mu0 = a_true[0] + b_true[0] * A + g_true[0] * X + z_true[0] * Z0
     mu1 = a_true[1] + b_true[1] * A + g_true[1] * X + z_true[1] * Z1
@@ -343,8 +343,10 @@ def simulate_step2_world():
     B1 = mu1 + rng.normal(0.0, sig_true[1], N)
     B2 = mu2 + rng.normal(0.0, sig_true[2], N)
     bids = np.column_stack([B0, B1, B2])
-    win = np.argmax(bids, axis=1)
-    y_obs = np.max(bids, axis=1)
+    # Open ascending auction (openbare veiling bij opbod): winner = argmax(B), hammer price = second_max(B)
+    order = np.argsort(bids, axis=1)
+    win = order[:, 2]
+    y_obs = bids[np.arange(N), order[:, 1]]
     price_eur_sqm = np.exp(y_obs)
 
     # Separate auxiliary RNG for realistic Dutch Kadaster metadata, dates, and pre-2021 are units
@@ -474,33 +476,35 @@ def _snap_nl_bday(d):
 
 
 def simulate_step3_world():
-    """Exact bit-for-bit Step 3 DGP from core.py (SEED_S3 = 4043)."""
+    """Exact bit-for-bit Step 3 v4 DGP from core.py (SEED_S3 = 4043)."""
     rng = np.random.default_rng(SEED_S3)
     K = 8
     A_nat = np.array([
-        [0.14, 0.16, 0.08, 0.12, 0.05, 0.02, 0.03, 0.01],
-        [0.22, 0.20, 0.14, 0.16, 0.06, 0.03, 0.02, 0.03],
-        [0.14, 0.14, 0.16, 0.10, 0.06, 0.04, 0.03, 0.06],
-        [0.10, 0.12, 0.10, 0.16, 0.04, 0.04, 0.05, 0.04],
-        [0.04, 0.02, 0.03, 0.04, 0.14, 0.08, 0.14, 0.07],
-        [0.04, 0.04, 0.05, 0.05, 0.14, 0.18, 0.16, 0.14],
-        [0.02, 0.02, 0.04, 0.03, 0.10, 0.14, 0.14, 0.14],
-        [0.02, 0.02, 0.03, 0.02, 0.08, 0.10, 0.08, 0.12],
-    ])
+        [0.18, 0.16, 0.16, 0.16, 0.12, 0.08, 0.08, 0.07],
+        [0.18, 0.18, 0.16, 0.16, 0.12, 0.08, 0.07, 0.07],
+        [0.16, 0.16, 0.16, 0.14, 0.12, 0.08, 0.08, 0.08],
+        [0.14, 0.14, 0.14, 0.18, 0.10, 0.08, 0.08, 0.08],
+        [0.02, 0.02, 0.02, 0.02, 0.12, 0.12, 0.12, 0.12],
+        [0.02, 0.02, 0.02, 0.02, 0.06, 0.14, 0.12, 0.12],
+        [0.02, 0.02, 0.02, 0.02, 0.05, 0.10, 0.12, 0.11],
+        [0.02, 0.02, 0.02, 0.02, 0.04, 0.08, 0.08, 0.10],
+    ], dtype=float)
     v_nat = 1.0 - A_nat.sum(axis=0)
     LQ = np.array([1.26, 0.96, 1.48, 1.14, 1.08, 1.38, 1.18, 1.12])
-    r_true = np.array([0.24, 0.20, 0.30, 0.26, 0.78, 0.82, 0.86, 0.84])
+    r_true = np.array([0.27, 0.26, 0.31, 0.29, 0.90, 0.94, 0.92, 0.94])
     w_prog = np.array([0.38, 0.28, 0.14, 0.12, 0.04, 0.02, 0.01, 0.01])
 
     n_zones, n_q = 48, 50
-    d_true = np.array([2.5, 3.0, 2.6, 2.2, 2.4, 2.8, 2.0, 2.3]) ** 2
+    d_sd = np.array([5.4, 5.0, 4.6, 4.4, 1.5, 1.4, 1.4, 1.3])
     L_true = np.linalg.inv(np.eye(K) - np.diag(r_true) @ A_nat)
-    F_shocks = rng.normal(0.0, np.sqrt(d_true), (n_zones, n_q, K))
+    F_shocks = rng.normal(0.0, d_sd, (n_zones, n_q, K))
     X_idiosync = np.einsum("ij,ztj->zti", L_true, F_shocks)
 
-    macro_q = rng.normal(0.0, 1.8, n_q)
-    gamma_macro = np.array([0.9, 1.1, 1.0, 0.7, 0.8, 0.9, 0.6, 0.8])
-    zone_fe = rng.normal(0.0, 0.9, (n_zones, 1, K))
+    macro_q = rng.normal(0.0, 2.8, n_q)
+    gamma_macro = np.array([1.15, 1.10, 1.05, 0.95, 0.90, 0.85, 0.80, 0.85])
+    z_common = rng.normal(0.0, 1.6, (n_zones, 1, 1))
+    z_load = np.array([1.05, 1.00, 1.00, 0.95, 1.00, 0.95, 1.00, 0.95])[None, None, :]
+    zone_fe = z_common * z_load + rng.normal(0.0, 0.6, (n_zones, 1, K))
     Y_panel = zone_fe + macro_q[None, :, None] * gamma_macro[None, None, :] + X_idiosync
 
     # Separate auxiliary RNG for subzone IDs, quarters, CBS provisional vintages, and exact FTE table

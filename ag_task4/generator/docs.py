@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Generate both RSMSA PDF documents for ag_task4 (architecture v3) via officepdf.build.
+"""Generate both RSMSA PDF documents for ag_task4 (architecture v4) via officepdf.build.
 
 Strict anti-leak discipline:
   - States ONLY operational WHAT definitions, statutory threshold bands, plan codes,
-    accounting rules, and baseline 2025 operational summaries.
+    factual institutional rules, accounting rules, and baseline 2025 operational summaries.
   - Zero statistical estimator or bias terms (no IIA, mixed logit, random coefficient,
-    Alonso, Roy, upper envelope, cross-hauling, Flegg, Leontief Jacobian, MLE, GMM).
+    Alonso, Roy, Athey-Haile, order statistic, competing risks, survival function,
+    Heckman, upper envelope, cross-hauling, Flegg, Leontief Jacobian, MLE, GMM).
   - Zero verbatim snake_case column inventories (avoids leak.py sweep 12).
   - Zero em dashes or en dashes.
 """
@@ -124,10 +125,10 @@ def build_framework_pdf(out_dir):
             st["bul"],
         ),
         Paragraph(
-            "<b>2.2 Metropolitan Daily Commute-Hours Saved (thousands of hours/day):</b> Defined as the net expected daily "
-            "reduction in total weekday peak travel time summed across <b>all 48 metropolitan employment hubs and all 30 "
-            "residential wards</b> between the 2025 baseline network and the projected 2030 commuting distribution under the "
-            "proposed Deltalijn rapid-rail timetable, expressed in thousands of commuter-hours per weekday.",
+            "<b>2.2 2030 Core-to-Suburban Ring Daily Commuting Relief (thousands/day):</b> Defined strictly as the projected "
+            "net daily reduction (2025 baseline minus 2030 proposed rapid-rail timetable) in weekday peak commuters travelling "
+            "from the <b>22 Rotterdam-Delft-Haaglanden core employment hubs</b> to the <b>13 intermediate Suburban Ring "
+            "residential wards</b>, expressed in thousands of commuters per weekday.",
             st["bul"],
         ),
         Paragraph(
@@ -155,10 +156,14 @@ def build_framework_pdf(out_dir):
             st["bul"],
         ),
         Paragraph(
-            "<b>3.3 Cadastral Metric Unit Standardization:</b> All historical mixed-use parcel auction records across "
-            "Zuid-Holland must be converted to standardized metric EUR per square meter prior to estimation. Legacy pre-2021 notary "
-            "extracts reported in Dutch ares use semicolon field delimiters and European comma decimal marks and convert "
-            "at the exact statutory metric factor of <b>100 square meters per are</b> (reported EUR per are divided by 100).",
+            "<b>3.3 Municipal Land-Auction Format and Cadastral Metric Standardization:</b> Municipal land offices across "
+            "Zuid-Holland allocate unrestricted mixed-use parcels through <b>open ascending public auctions (openbare "
+            "veiling bij opbod)</b> among Commercial Office, Logistics, and Residential developers, where bidding advances "
+            "until the final competing bidder withdraws and the parcel closes to the highest-bidding sector at the "
+            "withdrawal price of that last competing bid. All historical auction records must be converted to standardized "
+            "metric EUR per square meter prior to estimation: legacy pre-2021 notary extracts reported in Dutch ares use "
+            "semicolon delimiters and European comma decimal marks and convert at <b>100 square meters per are</b> "
+            "(reported EUR per are divided by 100).",
             st["bul"],
         ),
         Paragraph("4. Operational Definitions for Regional Input-Output Appraisal", st["h1"]),
@@ -282,10 +287,12 @@ def build_capacity_report_pdf(out_dir, world):
             f"Between January 2020 and December 2025, municipal land offices and private notaries across Zuid-Holland "
             f"recorded {tot_parcels:,} unrestricted mixed-use land auction closings totaling {tot_ha:,.1f} hectares "
             f"across commercial office ({n_off:,} closings), industrial logistics ({n_log:,} closings), and residential "
-            f"({n_res:,} closings) development uses. Auctions spanned eighteen urban and suburban cadastral districts "
-            f"ranging from Rotterdam-Centrum and Delft-Schieoevers to Lansingerland-Berkel and Zuidplas-Nieuwerkerk, "
-            f"reflecting active competition for infill and greenfield lots ahead of the corridor station-precinct "
-            f"zoning ordinance.",
+            f"({n_res:,} closings) development uses. Municipal land offices dispose of unrestricted lots through open "
+            f"ascending public auctions (openbare veiling bij opbod), with competing Commercial Office, Logistics, and "
+            f"Residential developers bidding upward until the final competing bidder withdraws and the parcel closes to "
+            f"the highest-bidding sector at the withdrawal price of that last competing bid. Auctions spanned eighteen "
+            f"urban and suburban cadastral districts ranging from Rotterdam-Centrum and Delft-Schieoevers to "
+            f"Lansingerland-Berkel and Zuidplas-Nieuwerkerk ahead of the corridor station-precinct zoning ordinance.",
             st["body"],
         ),
         Paragraph("3. Provincial Industrial Supply Base and Sub-Regional Coverage", st["h1"]),

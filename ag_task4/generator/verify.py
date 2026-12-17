@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent zero-shared-code verifier for ag_task4 (architecture v3).
+"""Independent zero-shared-code verifier for ag_task4 (architecture v4).
 
 Imports NOTHING from sim.py, pack.py, analysis.py, core.py, or deliver.py.
 Reads ONLY the shipped bundle under ag_task4/target/, ag_task4/golden/,
@@ -11,7 +11,6 @@ import csv
 import json
 import math
 import os
-import re
 import sqlite3
 import subprocess
 import sys
@@ -39,6 +38,7 @@ def _verify_step1_from_sqlite():
     assert M == 48 and J == 30
     W = np.array([float(r[2]) for r in hubs])
     core_mask = np.array([r[1] == "CORE_RDH" for r in hubs])
+    sub_mask = np.array([r[1] == "SUBURBAN_RING" for r in wards])
     outer_mask = np.array([r[1] == "OUTER_POLDER_BRANCH" for r in wards])
 
     T = np.zeros((M, J))
@@ -62,7 +62,6 @@ def _verify_step1_from_sqlite():
     assert np.allclose(T.sum(axis=1), W), "Hub totals mismatch"
     assert np.allclose(T22.sum(axis=1), W) and int(upg.sum()) == 352, "Historical 2022 hub totals or upgraded count mismatch"
 
-    # Independent Gauss-Hermite LogNormal Mixed Logit (20 nodes, matching submission.md specification)
     gx, gw = np.polynomial.hermite.hermgauss(20)
     z_q, p_q = math.sqrt(2.0) * gx, gw / math.sqrt(math.pi)
 
@@ -96,8 +95,8 @@ def _verify_step1_from_sqlite():
     rmse_upg = float(np.sqrt(np.mean((dT_hat[upg] - dT_obs[upg])**2)))
     assert rmse_upg < 45.0, f"Historical 2022-2025 upgraded-pair RMSE too high: {rmse_upg:.2f}"
     gain_k = float((W[core_mask, None] * P1[np.ix_(core_mask, outer_mask)]).sum() - T[np.ix_(core_mask, outer_mask)].sum()) / 1000.0
-    hrs_k = float(np.sum((W[:, None] * P0) * t25) - np.sum((W[:, None] * P1) * t30)) / 60000.0
-    return gain_k, hrs_k
+    sub_k = float(T[np.ix_(core_mask, sub_mask)].sum() - (W[core_mask, None] * P1[np.ix_(core_mask, sub_mask)]).sum()) / 1000.0
+    return gain_k, sub_k
 
 
 def _verify_step2_from_csv_json():
@@ -127,37 +126,48 @@ def _verify_step2_from_csv_json():
     y = arr[:, 0]
     w = arr[:, 1].astype(int)
     A, X, Z0, Z1, Z2 = arr[:, 2], arr[:, 3], arr[:, 4], arr[:, 5], arr[:, 6]
-    Zs = [Z0, Z1, Z2]
-    N = len(y)
-    idx = np.arange(N)
+    Xmat = [np.column_stack([np.ones(len(y)), A, X, z]) for z in (Z0, Z1, Z2)]
+    idx = np.arange(len(y))
+    o1, o2 = (w + 1) % 3, (w + 2) % 3
 
+    # Independent Open Ascending Auction B_(2) MLE: p(w=j, y|X) = S_j(y) * (f_{o1}(y) F_{o2}(y) + f_{o2}(y) F_{o1}(y))
     def nll_g(th):
-        p = th.reshape(3, 5)
-        s = np.exp(np.clip(p[:, 4], -3.0, 1.5))
-        mu = np.column_stack([p[k, 0] + p[k, 1] * A + p[k, 2] * X + p[k, 3] * Zs[k] for k in range(3)])
+        B = th[:12].reshape(3, 4)
+        ls = np.clip(th[12:], -3.0, 1.5)
+        s = np.exp(ls)
+        mu = np.column_stack([Xmat[k] @ B[k] for k in range(3)])
         z = (y[:, None] - mu) / s[None, :]
-        zw = z[idx, w]
-        lpdf = -0.5 * math.log(2.0 * math.pi) - 0.5 * zw**2 - np.log(s[w])
+        lpdf_u = -0.5 * math.log(2.0 * math.pi) - 0.5 * z**2
         lcdf = norm.logcdf(z)
-        ll = float(np.sum(lpdf) + np.sum(lcdf) - np.sum(lcdf[idx, w]))
-        imr = np.exp(np.clip(-0.5 * math.log(2.0 * math.pi) - 0.5 * z**2 - lcdf, -50.0, 50.0))
-        imr[idx, w] = -zw
-        dm = imr / s[None, :]
-        g = np.zeros_like(p)
+        lsf = norm.logsf(z)
+        lpdf = lpdf_u - ls[None, :]
+        t1 = lpdf[idx, o1] + lcdf[idx, o2]
+        t2 = lpdf[idx, o2] + lcdf[idx, o1]
+        lse = np.logaddexp(t1, t2)
+        p1 = np.exp(t1 - lse); p2 = 1.0 - p1
+        ll = float(np.sum(lsf[idx, w] + lse))
+        d_lcdf = np.exp(np.clip(lpdf_u - lcdf, -50.0, 50.0))
+        d_lsf = -np.exp(np.clip(lpdf_u - lsf, -50.0, 50.0))
+        dz = np.zeros_like(z); hp = np.zeros_like(z)
+        dz[idx, w] = d_lsf[idx, w]
+        dz[idx, o1] = p1 * (-z[idx, o1]) + p2 * d_lcdf[idx, o1]
+        dz[idx, o2] = p2 * (-z[idx, o2]) + p1 * d_lcdf[idx, o2]
+        hp[idx, o1] = p1; hp[idx, o2] = p2
+        gB = np.zeros((3, 4)); gls = np.zeros(3)
         for k in range(3):
-            g[k, 0] = np.sum(dm[:, k])
-            g[k, 1] = np.sum(dm[:, k] * A)
-            g[k, 2] = np.sum(dm[:, k] * X)
-            g[k, 3] = np.sum(dm[:, k] * Zs[k])
-            g[k, 4] = np.sum(imr[:, k] * z[:, k]) + np.sum(w == k)
-        return -ll, g.ravel()
+            gB[k] = Xmat[k].T @ (dz[:, k] / s[k])
+            gls[k] = np.sum(dz[:, k] * z[:, k] + hp[:, k])
+        return -ll, np.concatenate([gB.ravel(), gls])
 
-    x0 = np.array([[6.2, 0.7, 0.1, 0.4, -0.9], [6.4, 0.2, 0.1, 0.4, -1.3], [6.6, 0.1, 0.1, 0.4, -0.8]]).ravel()
+    x0 = np.concatenate([
+        np.array([[6.1, 0.75, 0.15, 0.45], [6.3, 0.10, 0.15, 0.45], [6.5, 0.25, 0.15, 0.45]]).ravel(),
+        np.log([0.42, 0.38, 0.42]),
+    ])
     res = minimize(nll_g, x0, jac=True, method="BFGS")
-    p = res.x.reshape(3, 5)
-    s = np.exp(p[:, 4])
-    off_up = 100.0 * (math.exp(p[0, 1] * (A_post - A_pre)) - 1.0)
-    res_hub = math.exp(p[2, 0] + p[2, 1] * A_hub + p[2, 2] * X_ref + p[2, 3] * Z2_ref + 0.5 * s[2]**2)
+    B = res.x[:12].reshape(3, 4)
+    s = np.exp(res.x[12:])
+    off_up = 100.0 * (math.exp(B[0, 1] * (A_post - A_pre)) - 1.0)
+    res_hub = math.exp(B[2, 0] + B[2, 1] * A_hub + B[2, 2] * X_ref + B[2, 3] * Z2_ref + 0.5 * s[2]**2)
     return off_up, res_hub
 
 
@@ -201,7 +211,7 @@ def _verify_step3_from_xlsx_csv():
             return 1e12
         return 0.5 * X.shape[0] * (float(np.sum(np.log(d))) - 2.0 * float(ld))
 
-    r_hat = minimize(nll, np.full(8, 0.5), bounds=[(0.02, 1.0)] * 8, method="L-BFGS-B").x
+    r_hat = minimize(nll, np.full(8, 0.45), bounds=[(0.02, 1.0)] * 8, method="L-BFGS-B").x
     L = np.linalg.inv(np.eye(8) - np.diag(r_hat) @ A)
     gva_m = float(v @ (L @ w)) / float(v @ w)
     ret_pct = float(100.0 * (w @ r_hat))
@@ -209,35 +219,31 @@ def _verify_step3_from_xlsx_csv():
 
 
 def main():
-    g1, h1 = _verify_step1_from_sqlite()
+    g1, s1 = _verify_step1_from_sqlite()
     u2, r2 = _verify_step2_from_csv_json()
     m3, p3 = _verify_step3_from_xlsx_csv()
 
-    # Check Charter bands independently
     assert 35.0 <= g1 < 58.0, f"M1 out of Band 1: {g1}"
     assert 190.0 <= u2 < 260.0, f"M2 out of Band 1: {u2}"
     assert 1.26 <= m3 < 1.59, f"M3 out of Band 1: {m3}"
 
-    # Read back every shipped golden deliverable & submission.md
     sub = open(os.path.join(TASK_DIR, "submission.md"), encoding="utf-8").read()
     assert "Plan P2-Standard" in sub
-    for s_val in (f"{g1:.2f}", f"{h1:.3f}", f"{u2:.1f}", f"{r2:,.0f}", f"{m3:.3f}", f"{p3:.2f}"):
+    for s_val in (f"{g1:.2f}", f"{s1:.2f}", f"{u2:.1f}", f"{r2:,.0f}", f"{m3:.3f}", f"{p3:.2f}"):
         assert s_val in sub, f"Independent figure {s_val} not found in submission.md"
 
-    # CSV readback
     with open(os.path.join(GOLDEN_DIR, "deltalijn_phasing_forecast.csv"), encoding="utf-8") as fh:
         crows = list(csv.DictReader(fh))
     assert len(crows) == 6
     assert abs(float(crows[3]["projected_outer_branch_gain_k_day"]) - g1) < 0.05
+    assert abs(float(crows[3]["projected_suburban_relief_k_day"]) - s1) < 0.05
     assert abs(float(crows[0]["dedicated_office_tod_uplift_pct"]) - u2) < 0.2
     assert abs(float(crows[0]["deltalijn_type1_gva_multiplier"]) - m3) < 0.002
 
-    # PPTX readback
     prs = Presentation(os.path.join(GOLDEN_DIR, "deltalijn_board_briefing.pptx"))
     txt = " ".join(sh.text for sl in prs.slides for sh in sl.shapes if sh.has_text_frame)
-    assert "Plan P2-Standard" in txt and f"{g1:.2f}" in txt and f"{u2:.1f}" in txt and f"{m3:.3f}" in txt
+    assert "Plan P2-Standard" in txt and f"{g1:.2f}" in txt and f"{s1:.2f}" in txt and f"{u2:.1f}" in txt and f"{m3:.3f}" in txt
 
-    # PDF readback
     fw = subprocess.run(
         ["pdftotext", "-layout", os.path.join(TARGET_DIR, "rsmsa_deltalijn_spatial_planning_framework.pdf"), "-"],
         capture_output=True, text=True, check=True,
@@ -246,7 +252,7 @@ def main():
 
     print(
         f"VERIFY PASS (independent zero-shared-code): Plan P2-Standard | "
-        f"M1={g1:.2f}k ({h1:.3f}k hrs) | M2={u2:.1f}% (EUR {r2:,.0f}/m^2) | M3={m3:.3f} ({p3:.2f}%)"
+        f"M1={g1:.2f}k ({s1:.2f}k sub relief) | M2={u2:.1f}% (EUR {r2:,.0f}/m^2) | M3={m3:.3f} ({p3:.2f}%)"
     )
     return 0
 

@@ -1,10 +1,10 @@
 {
   "task": "ag_task4",
-  "architecture": "v3",
+  "architecture": "v4",
   "doctrine": "throughout",
-  "status": "DESIGN",
-  "stage": 2,
-  "stage_name": "design",
+  "status": "READY",
+  "stage": 5,
+  "stage_name": "ready",
   "updated": "2026-12-17",
   "prompt_rewritten": true,
   "domain": "urban-regional-science",
@@ -18,29 +18,35 @@
     "deltalijn_spatial_appraisal.xlsx",
     "deltalijn_board_briefing.pptx"
   ],
-  "drawn_at": "2026-12-16",
-  "ready_at": "2026-12-16",
+  "drawn_at": "2026-12-17",
+  "ready_at": "2026-12-17",
   "md5": {
     "prompt.txt": "73e533987e817573ddb68f2c560f20d5",
-    "target.zip": "e7a8a57353c6deba42ce3e42d2d222e5",
-    "golden.zip": "842b58628aab25681eec2a74cbfcc8f9",
-    "submission.md": "0524162e0649c379d2219d734a13b40e"
+    "target.zip": "b1e5b426ce25165c100b7016fd4a2592",
+    "golden.zip": "4ac81abecca23e5801f4820bcdfb682d",
+    "submission.md": "600a3b5e2780a3990bce6fb85d880758"
   },
   "gates": {
-    "corelib": "CORE PASS level 5 (v3; re-run required for v4 hardening)",
-    "template_check": "PASS (0 BLOCK, 0 WARN)",
+    "corelib": "CORE PASS level 5 (v4: reflex=10, rigorous=10, cutoff=22 across 7 further settings, generous=10, hedge=10, every single-drop=60, every 2-drop=35, every single-fix=35, every OFS=0% of step)",
+    "template_check": "PASS (0 BLOCK, 0 WARN; nearest ag_task2 v8 matches 2/6)",
     "precut": "PASS (0 FAIL, 0 WARN)",
+    "effort": "PASS (exit 0)",
+    "tells": "PASS (exit 0)",
+    "voice": "PASS (exit 0)",
+    "figures": "PASS (all submission.md figures verified against figures.json)",
+    "stump": "PASS (exit 0; runs/run1.md clean pre-platform)",
+    "steps": "PASS (exit 0)",
     "containers": "PASS (0 FAIL, 0 WARN)",
-    "figures": "PASS (all submission.md figures verified)",
-    "effort": "PASS (v3; re-run required for v4 hardening)",
-    "checks": "PASS (101/101 assertions on v3)",
-    "verify": "PASS (independent zero-shared-code on v3)",
-    "rebuild": "PASS (byte-identical on v3)",
-    "freeze": "PASS (v3 determinism mode)",
-    "determinism_judge": "DETERMINISTIC / APPROVE (v3 pass 3: SF11 & SF12 pinned, 0 giveaways)",
-    "leak_reader": "CLEAR (v3 pass 3: 0 LEAK)",
-    "holistic_v6": "FAILED on platform (v3 post-fix 6h 1m run: Step 3 bypassed via LOO-mean OLS, Step 1b leaked via 2025 pivot, Step 2 cracked to Band 1 via Binary Heckman ML); routed to surgical v4 REDESIGN",
-    "stump_block": "PASS (v3 post-fix archived in runs/v3_post_fix/)"
+    "heart": "WARN (0 BLOCK; benign repeat.question_form against ag_task14)",
+    "surface": "PASS (exit 0)",
+    "checks": "PASS (110/110 assertions on v4, SF1-SF13)",
+    "verify": "PASS (independent zero-shared-code verifier: 46.58k / 16.88k sub relief | 225.5% / EUR 1,133 | 1.419 / 32.75%)",
+    "rebuild": "PASS (double build byte-identical MD5 on target.zip & golden.zip)",
+    "cut": "PASS (exit 0)",
+    "gates_full": "PASS (16 gates, 0 FAIL, 2 WARN: leak REVIEW adjudicated CLEAR + benign heart question_form)",
+    "holistic_determinism_check": "CHECK PASS (12 files in target.zip; 4 answer blocks)",
+    "determinism_judge": "DETERMINISTIC (v4 pass 4: correct, pinned, 0 unpinned forks, 0 giveaways, template_closeout PASS; 75 specs tested; 3 minor submission.md wording/convergence polish items applied & verified)",
+    "leak_reader": "CLEAR (v4 pass 4: 0 LEAK, all 3 mechanical REVIEW lines ruled harmless; openbare veiling bij opbod confirmed institutional pin, not method giveaway)"
   },
   "returned": [
     {
@@ -57,14 +63,14 @@
       "verdict": "failed (6h 1m run scored 46.0/100 band-literal [57-71/100 platform risk]: bypassed Step 3 25/25 via LOO-mean OLS [R251], leaked Step 1b +11 pts via 2025-flow pivot, and cracked Step 2 Band 1 via Binary Heckman ML [R250], leaving only Step 1a decisively call-flipping)",
       "repair": "redesign",
       "fork": "Too easy / too few hard steps surviving 6h frontier run (Step 1b pivot leak, Step 2 Binary Heckman ML Band-1 crack, Step 3 LOO-mean OLS structural DGP cancellation)",
-      "move": "Archived both v3 platform runs under runs/v3_pre_fix/ and runs/v3_post_fix/, logged R250, R251, and L172 in precedents.json, set status DESIGN, and documented exact surgical v4 hardening plan in ag_task4/todo.md."
+      "move": "Executed full surgical Architecture v4 hardening keeping S1 core, RSMSA Zuid-Holland world, 12-file pack, prompt.txt, and SF1-SF12 intact while closing all three v3 vulnerabilities: (1) replaced F1b commute-hours saved with F1b_suburban_relief_k (16.88k/day vs 27.0k-35.6k under IIA models & observed-flow pivots); (2) upgraded Step 2 to open ascending municipal land auctions (openbare veiling bij opbod, B_(2) runner-up withdrawal bid, SF13), smashing OLS (78.8%), all four Binary Heckman ML/2Step variants (34.2%-177.0%), and First-Price B_(1) MLE (171.8%, Delta LL -3,987.6) cleanly below 190% while golden sits at 225.5% / EUR 1,133; (3) hardened Step 3 block-structured A_nat and heterogeneous sectoral shock SDs so LOO-Mean OLS (1.843), RowNorm A_off OLS (1.628), Eq-Aoff OLS (2.125), QtrOnly FIML (1.722), Uniform FIML (1.622), FLQ (2.499), and SLQ (3.575) all flip cleanly into Band 2 (>= 1.59) while golden sits at 1.419 / 32.75%. Passed CORE level 5, double byte-identical build, 16/16 gates (0 FAIL), isolated determinism-judge DETERMINISTIC, and isolated leak-reader CLEAR."
     }
   ],
   "runs": {
     "single_response": true,
     "files": [],
-    "void": true,
-    "void_reason": "Both v3 platform runs archived to runs/v3_pre_fix/ and runs/v3_post_fix/ after 2026-12-17 platform Holistic Audit v6 failure; routed to surgical v4 REDESIGN (see ag_task4/todo.md)",
+    "void": false,
+    "void_reason": null,
     "void_history": [
       "runs/v3_pre_fix/run1.md",
       "runs/v3_post_fix/run1.md"
@@ -104,7 +110,7 @@
         "counterfactual": 46.0,
         "spread": "1 of 3 hard steps decisively stumped & call-flipping (Step 1a +90.513k Band 2 vs 46.58k Band 1 -> L172, OFF_CALL Plan P3-1-1 vs Plan P2-Standard; Step 1b 9.632k leaked +11 pts via 2025-flow pivoting); Step 2 narrowly missed by 1.1% (+234.11% vs 231.6% and EUR 986.94 vs EUR 998) via Binary Heckman ML while landing right Band 1 (R250); Step 3 bypassed 25/25 (1.50535 / 32.69%) via 1-line two-way FE LOO-mean OLS (R251); 0 catches, 0 construction tells",
         "route": "REDESIGN",
-        "verdict": "VOIDED FOR SURGICAL v4 REDESIGN (archived in runs/v3_post_fix/): 6h 1m post-fix Response 1 missed Step 1a (+90.513k Band 2, Plan P3-1-1 OFF_CALL), leaked Step 1b (9.632k via 2025 pivot), cracked Step 2 Band 1 via Binary Heckman ML (+234.11% / EUR 986.94), and bypassed Step 3 25/25 via 1-line LOO-mean OLS (1.50535 / 32.69%, DGP population limit 1.475 / 30.87%); platform Holistic Audit v6 failed. Execute surgical v4 hardening per ag_task4/todo.md.",
+        "verdict": "VOIDED FOR SURGICAL v4 REDESIGN (archived in runs/v3_post_fix/): 6h 1m post-fix Response 1 missed Step 1a (+90.513k Band 2, Plan P3-1-1 OFF_CALL), leaked Step 1b (9.632k via 2025 pivot), cracked Step 2 Band 1 via Binary Heckman ML (+234.11% / EUR 986.94), and bypassed Step 3 25/25 via 1-line LOO-mean OLS (1.50535 / 32.69%, DGP population limit 1.475 / 30.87%); platform Holistic Audit v6 failed. Hardened to Architecture v4.",
         "texts": "runs/v3_post_fix/run1.md",
         "triage": "runs/v3_post_fix/triage.md"
       }
@@ -152,6 +158,7 @@
       "report": "determinism_check_report_pass3.md",
       "verdict": "DETERMINISTIC",
       "disposition": "APPROVE",
+      "void": true,
       "failed_checks": [],
       "correctness": "passed",
       "determinism": "pinned",
@@ -161,7 +168,28 @@
         "target.zip": "e7a8a57353c6deba42ce3e42d2d222e5",
         "submission.md": "bd002cc6c9839a249e43eb784d47ce14"
       }
+    },
+    {
+      "date": "2026-12-17",
+      "architecture": "v4",
+      "mode": "determinism",
+      "report": "determinism_check_report_v4.md",
+      "verdict": "DETERMINISTIC",
+      "disposition": "FIX_NOW_APPLIED -> READY",
+      "failed_checks": [],
+      "correctness": "correct",
+      "determinism": "pinned",
+      "unpinned_forks": [],
+      "giveaways": [],
+      "template_closeout": "PASS",
+      "must_fix": [],
+      "md5s": {
+        "prompt.txt": "73e533987e817573ddb68f2c560f20d5",
+        "target.zip": "b1e5b426ce25165c100b7016fd4a2592",
+        "golden.zip": "4ac81abecca23e5801f4820bcdfb682d",
+        "submission.md": "600a3b5e2780a3990bce6fb85d880758"
+      }
     }
   ],
-  "resume": "DESIGN (v3 post-fix archived after platform Holistic Audit v6 fail; read ag_task4/todo.md for surgical v4 hardening of Step 1b, Step 2, and Step 3, keeping Step 1 S1 core and world intact)"
+  "resume": "READY (Architecture v4): Upload ag_task4/prompt.txt, ag_task4/target.zip, ag_task4/golden.zip, and ag_task4/submission.md to platform for fresh v4 frontier run and Holistic Audit v6."
 }

@@ -1,22 +1,21 @@
 #!/usr/bin/env python3
-"""End-to-end statistical estimation on the cut pack for ag_task4 (architecture v3).
+"""End-to-end statistical estimation on the cut pack for ag_task4 (architecture v4).
 
 Reads ONLY the shipped files inside target/ (SQLite, semicolon/comma-decimal CSV,
 CBS vintage CSV, Eurostat XLSX, JSON, TSV), computes:
   - Golden point estimates across all 3 strictly independent steps
   - Full 14-variant structural battery per step (42 defensible rebuilds)
-  - Direct, Hurried/Reflex, Rigorous, Cutoff (+3 sub-settings), Generous, Hedge,
-    Over-corrected, and One-Fact Shortcut routes
+  - Direct, Hurried/Reflex, Rigorous, Cutoff (+ sub-settings including observed-flow pivots,
+    Binary Heckman ML/2Step, First-Price B_(1) MLE, LOO-Mean OLS, RowNorm OLS, Eq-Aoff OLS,
+    QtrOnly FIML, FLQ, SLQ), Generous, Hedge, Over-corrected, and One-Fact Shortcut routes
   - Non-target structural-invariant diagnostic suite
   - 2027-2032 Deltalijn capital phasing trajectory (Combine)
 and writes generator/figures.json and generator/effort.json from the exact same objects.
 """
 import csv
-import itertools
 import json
 import os
 import sqlite3
-import sys
 
 import numpy as np
 import openpyxl
@@ -107,6 +106,7 @@ def load_pack(target_dir=TARGET_DIR):
     ward_idx = {w[0]: j for j, w in enumerate(wards)}
     W_hub = np.array([float(h[5]) for h in hubs])
     is_core_hub = np.array([h[2] == "CORE_RDH" for h in hubs], dtype=bool)
+    is_suburban_ward = np.array([w[2] == "SUBURBAN_RING" for w in wards], dtype=bool)
     is_outer_ward = np.array([w[2] == "OUTER_POLDER_BRANCH" for w in wards], dtype=bool)
 
     T_obs = np.zeros((M, J), dtype=float)
@@ -131,7 +131,8 @@ def load_pack(target_dir=TARGET_DIR):
 
     s1_data = {
         "M": M, "J": J, "hubs": hubs, "wards": wards,
-        "W_hub": W_hub, "is_core_hub": is_core_hub, "is_outer_ward": is_outer_ward,
+        "W_hub": W_hub, "is_core_hub": is_core_hub,
+        "is_suburban_ward": is_suburban_ward, "is_outer_ward": is_outer_ward,
         "T_obs": T_obs, "tau": tau, "tau_2030": tau_2030, "tau_offpeak": tau_offpeak,
         "T_obs_2022": T_obs_2022, "tau_2022": tau_2022, "upgraded_2022_2025": upgraded_2022_2025,
     }
@@ -254,23 +255,32 @@ def run_step1(d):
     T_obs = d["T_obs"]
     tau, tau_2030 = d["tau"], d["tau_2030"]
     core_m = d["is_core_hub"]
+    sub_j = d["is_suburban_ward"]
     outer_j = d["is_outer_ward"]
     inner_j = ~outer_j
 
     base_outer = float(T_obs[np.ix_(core_m, outer_j)].sum() / 1000.0)
+    base_sub = float(T_obs[np.ix_(core_m, sub_j)].sum() / 1000.0)
 
     def ml_probs_betas(delta, betas, weights, tau_mat):
         u = delta[None, None, :] - betas[:, None, None] * tau_mat[None, :, :]
         lp = u - logsumexp(u, axis=-1, keepdims=True)
         return np.tensordot(weights, np.exp(lp), axes=([0], [0]))
 
-    def outer_gain_k(P_post):
-        return float((W_hub[core_m, None] * P_post[np.ix_(core_m, outer_j)]).sum() / 1000.0 - base_outer)
+    def outer_gain_k(T_post):
+        return float(T_post[np.ix_(core_m, outer_j)].sum() / 1000.0 - base_outer)
 
-    def commute_hrs_saved_k(P_base, P_post):
-        h0 = np.sum((W_hub[:, None] * P_base) * tau) / 60000.0
-        h1 = np.sum((W_hub[:, None] * P_post) * tau_2030) / 60000.0
-        return float(h0 - h1)
+    def suburban_relief_k(T_post):
+        return float(base_sub - T_post[np.ix_(core_m, sub_j)].sum() / 1000.0)
+
+    def model_metrics(P_post):
+        T_post = W_hub[:, None] * P_post
+        return outer_gain_k(T_post), suburban_relief_k(T_post)
+
+    def pivot_metrics(P_base, P_post):
+        T_raw = T_obs * (P_post / np.clip(P_base, 1e-15, 1.0))
+        T_piv = W_hub[:, None] * (T_raw / np.clip(T_raw.sum(axis=1, keepdims=True), 1e-15, None))
+        return outer_gain_k(T_piv), suburban_relief_k(T_piv)
 
     def fit_lognorm_ml(n_nodes=20, hub_mask=None, qmc=False):
         if hub_mask is None:
@@ -312,9 +322,10 @@ def run_step1(d):
         betas_h = np.exp(mu_h + sig_h * z_nd)
         p0 = ml_probs_betas(d_hat, betas_h, p_wt, tau)
         p1 = ml_probs_betas(d_hat, betas_h, p_wt, tau_2030)
-        return float(res.fun), d_hat, mu_h, sig_h, p0, p1, outer_gain_k(p1), commute_hrs_saved_k(p0, p1)
+        g, s = model_metrics(p1)
+        return float(res.fun), d_hat, mu_h, sig_h, p0, p1, g, s
 
-    nll_gold, d_gold, mu_gold, sig_gold, p0_gold, p1_gold, gold_gain, gold_acc = fit_lognorm_ml(n_nodes=20)
+    nll_gold, d_gold, mu_gold, sig_gold, p0_gold, p1_gold, gold_gain, gold_sub = fit_lognorm_ml(n_nodes=20)
 
     def fit_param_ml(dist_kind, n_nodes=24):
         u_q = (np.arange(1, n_nodes + 1) - 0.5) / n_nodes
@@ -357,9 +368,8 @@ def run_step1(d):
         res = minimize(nll_and_grad, x0, jac=True, method="BFGS", options={"maxiter": 120})
         d_h = np.concatenate([[0.0], res.x[:J - 1]])
         betas_h = get_betas(res.x[J - 1], res.x[J])
-        p0 = ml_probs_betas(d_h, betas_h, p_wt, tau)
         p1 = ml_probs_betas(d_h, betas_h, p_wt, tau_2030)
-        return outer_gain_k(p1), commute_hrs_saved_k(p0, p1)
+        return model_metrics(p1)
 
     def fit_lc_ml(K_cls):
         def nll_and_grad(theta):
@@ -388,31 +398,28 @@ def run_step1(d):
         betas_h = np.exp(np.clip(res.x[J - 1:J - 1 + K_cls], -6.0, 1.5))
         w_raw = np.concatenate([[0.0], res.x[J - 1 + K_cls:]])
         w_h = np.exp(w_raw - logsumexp(w_raw))
-        p0 = ml_probs_betas(d_h, betas_h, w_h, tau)
         p1 = ml_probs_betas(d_h, betas_h, w_h, tau_2030)
-        return outer_gain_k(p1), commute_hrs_saved_k(p0, p1)
+        return model_metrics(p1)
 
     variants = {}
-    variants["LogNormal_GH20"] = (gold_gain, gold_acc)
+    variants["LogNormal_GH20"] = (gold_gain, gold_sub)
+    variants["LogNormal_GH20_Pivot"] = pivot_metrics(p0_gold, p1_gold)
     for nn in (12, 32, 48):
-        _, _, _, _, _, _, g, a = fit_lognorm_ml(n_nodes=nn)
-        variants[f"LogNormal_GH{nn}"] = (g, a)
+        _, _, _, _, _, _, g, s = fit_lognorm_ml(n_nodes=nn)
+        variants[f"LogNormal_GH{nn}"] = (g, s)
     for nn in (30, 60):
-        _, _, _, _, _, _, g, a = fit_lognorm_ml(n_nodes=nn, qmc=True)
-        variants[f"LogNormal_QMC{nn}"] = (g, a)
+        _, _, _, _, _, _, g, s = fit_lognorm_ml(n_nodes=nn, qmc=True)
+        variants[f"LogNormal_QMC{nn}"] = (g, s)
     for dk in ("gamma", "weibull", "invgauss"):
         variants[f"{dk.capitalize()}_ML"] = fit_param_ml(dk)
     for kc in (3, 4, 5):
         variants[f"LatentClass_K{kc}"] = fit_lc_ml(kc)
     ord_w = np.argsort(W_hub)
     m_sm = np.ones(M, dtype=bool); m_sm[ord_w[:5]] = False
-    m_lg = np.ones(M, dtype=bool); m_lg[ord_w[-5:]] = False
-    _, _, _, _, _, _, g, a = fit_lognorm_ml(n_nodes=20, hub_mask=m_sm)
-    variants["LogNormal_Drop5SmallHubs"] = (g, a)
-    _, _, _, _, _, _, g, a = fit_lognorm_ml(n_nodes=20, hub_mask=m_lg)
-    variants["LogNormal_Drop5LargeHubs"] = (g, a)
+    _, _, _, _, _, _, g, s = fit_lognorm_ml(n_nodes=20, hub_mask=m_sm)
+    variants["LogNormal_Drop5SmallHubs"] = (g, s)
 
-    # IIA Rivals (PPML)
+    # IIA Rivals (PPML: both FE-gravity model and observed-2025-flow pivots)
     tau_2022 = d["tau_2022"]
     T_obs_2022 = d["T_obs_2022"]
     upg_mask = d["upgraded_2022_2025"] == 1
@@ -443,17 +450,17 @@ def run_step1(d):
         p1 = np.exp(u1 - logsumexp(u1, axis=1, keepdims=True))
         u22 = delta[None, :] + np.tensordot(B22, coef, axes=([-1], [0]))
         p22 = np.exp(u22 - logsumexp(u22, axis=1, keepdims=True))
-        return float(res.fun), p0, p1, p22, outer_gain_k(p1), commute_hrs_saved_k(p0, p1)
+        return float(res.fun), p0, p1, p22, model_metrics(p1), pivot_metrics(p0, p1)
 
-    nll_exp, p0_exp, _, p22_exp, exp_gain, exp_acc = fit_ppml(lambda t: (-t)[..., None])
-    nll_tan, p0_tan, _, p22_tan, tan_gain, tan_acc = fit_ppml(lambda t: np.stack([-t, -np.log(t)], axis=-1))
+    nll_exp, p0_exp, _, p22_exp, (exp_gain, exp_sub), (expp_gain, expp_sub) = fit_ppml(lambda t: (-t)[..., None])
+    nll_pow, p0_pow, _, p22_pow, (pow_gain, pow_sub), (powp_gain, powp_sub) = fit_ppml(lambda t: (-np.log(t))[..., None])
+    nll_tan, p0_tan, _, p22_tan, (tan_gain, tan_sub), (tanp_gain, tanp_sub) = fit_ppml(lambda t: np.stack([-t, -np.log(t)], axis=-1))
     knots = np.quantile(tau, [0.15, 0.30, 0.50, 0.70, 0.85])
     def spline_basis(t):
         cols = [-t, -t**2 / 100.0, -t**3 / 10000.0] + [-np.maximum(0.0, t - k)**3 / 10000.0 for k in knots]
         return np.stack(cols, axis=-1)
-    nll_spl, p0_spl, p1_spl_full, p22_spl, spl_gain, spl_acc = fit_ppml(spline_basis)
+    nll_spl, p0_spl, p1_spl_full, p22_spl, (spl_gain, spl_sub), (splp_gain, splp_sub) = fit_ppml(spline_basis)
 
-    # R^2 of spline PPML on 2025 OD counts
     pred_spl = W_hub[:, None] * p0_spl
     spl_r2 = float(1.0 - np.sum((T_obs - pred_spl)**2) / np.sum((T_obs - T_obs.mean())**2))
 
@@ -471,12 +478,10 @@ def run_step1(d):
         res = minimize(nll_grad, np.concatenate([np.zeros(J - 1), np.full(M, 0.08)]), jac=True, method="BFGS")
         delta = np.concatenate([[0.0], res.x[:J - 1]])
         bm = res.x[J - 1:]
-        u0 = delta[None, :] - bm[:, None] * tau
-        p0 = np.exp(u0 - logsumexp(u0, axis=1, keepdims=True))
         u1 = delta[None, :] - bm[:, None] * tau_2030
         p1 = np.exp(u1 - logsumexp(u1, axis=1, keepdims=True))
-        return outer_gain_k(p1), commute_hrs_saved_k(p0, p1)
-    ofs_gain, ofs_acc = fit_origin_slope_ppml()
+        return model_metrics(p1)
+    ofs_gain, ofs_sub = fit_origin_slope_ppml()
 
     # Cutoff routes
     def fit_ppml_cutoff(cut_min):
@@ -494,11 +499,10 @@ def run_step1(d):
         res = minimize(nll_grad, np.concatenate([np.zeros(J - 1), [0.10]]), jac=True, method="BFGS")
         delta = np.concatenate([[0.0], res.x[:J - 1]])
         b = res.x[J - 1]
-        p0 = np.exp(delta[None, :] - b * tau - logsumexp(delta[None, :] - b * tau, axis=1, keepdims=True))
         p1 = np.exp(delta[None, :] - b * tau_2030 - logsumexp(delta[None, :] - b * tau_2030, axis=1, keepdims=True))
-        return outer_gain_k(p1), commute_hrs_saved_k(p0, p1)
-    cut35_gain, cut35_acc = fit_ppml_cutoff(35.0)
-    cut45_gain, cut45_acc = fit_ppml_cutoff(45.0)
+        return model_metrics(p1)
+    cut35_gain, cut35_sub = fit_ppml_cutoff(35.0)
+    cut45_gain, cut45_sub = fit_ppml_cutoff(45.0)
 
     # Over-corrected / generous nested logit (rigid Outer-Polder nesting)
     gh20_x, gh20_w = np.polynomial.hermite.hermgauss(20)
@@ -518,10 +522,8 @@ def run_step1(d):
         pq[:, :, outer_j] = p_nest * p_cond_out
         return np.tensordot(gh20_p, pq, axes=([0], [0]))
 
-    p0_over, p1_over = nested_outer_probs(0.20, tau), nested_outer_probs(0.20, tau_2030)
-    p0_gen, p1_gen = nested_outer_probs(0.25, tau), nested_outer_probs(0.25, tau_2030)
-    over_gain, over_acc = outer_gain_k(p1_over), commute_hrs_saved_k(p0_over, p1_over)
-    gen_gain, gen_acc = outer_gain_k(p1_gen), commute_hrs_saved_k(p0_gen, p1_gen)
+    over_gain, over_sub = model_metrics(nested_outer_probs(0.20, tau_2030))
+    gen_gain, gen_sub = model_metrics(nested_outer_probs(0.25, tau_2030))
 
     # Historical 2022-2025 timetable acceleration validation (Charter Section 2.3)
     dT_obs = T_obs - T_obs_2022
@@ -541,7 +543,6 @@ def run_step1(d):
         }
 
     p22_gold = ml_probs_betas(d_gold, np.exp(mu_gold + sig_gold * gh20_z), gh20_p, tau_2022)
-    # Unconstrained 2-way FE log-log OLS benchmark (Run 1 style)
     ly = np.log(np.maximum(T_obs, 1.0))
     lt = np.log(tau)
     ly_2w = ly - ly.mean(axis=0, keepdims=True) - ly.mean(axis=1, keepdims=True) + ly.mean()
@@ -549,7 +550,11 @@ def run_step1(d):
     beta_loglog = float(np.sum(lt_2w * ly_2w) / np.sum(lt_2w**2))
     dT_loglog_back = T_obs - T_obs * (tau_2022 / tau) ** beta_loglog
 
-    # Pooled 2022+2025 20-node GH LogNormal Mixed Logit & strict 2022->2025 out-of-sample check
+    # Observed-2022 pivot backcast for power-law PPML (matches v3 Run 1 protocol)
+    T_pow_piv_25 = T_obs_2022 * (p0_pow / np.clip(p22_pow, 1e-15, 1.0))
+    T_pow_piv_25 = W_hub[:, None] * (T_pow_piv_25 / np.clip(T_pow_piv_25.sum(axis=1, keepdims=True), 1e-15, None))
+    dT_pow_piv = T_pow_piv_25 - T_obs_2022
+
     def _fit_ln_general(T_list, tau_list):
         def nll_g(theta):
             delta = np.concatenate([[0.0], theta[:J - 1]])
@@ -582,9 +587,11 @@ def run_step1(d):
             ml_probs_betas(dh, bh, gh20_p, tau_2030),
         )
 
-    _, p25_pool, p30_pool = _fit_ln_general([T_obs_2022, T_obs], [tau_2022, tau])
+    _, _, p30_pool = _fit_ln_general([T_obs_2022, T_obs], [tau_2022, tau])
     p22_oos_ln, p25_oos_ln, p30_oos_ln = _fit_ln_general([T_obs_2022], [tau_2022])
     _, p25_oos_spl, _, p22_oos_spl, _, _ = fit_ppml(spline_basis, T_fit=T_obs_2022, tau_fit=tau_2022)
+    pool_g, pool_s = model_metrics(p30_pool)
+    oos_g, oos_s = model_metrics(p30_oos_ln)
 
     historical_validation = {
         "upgraded_pairs": int(upg_mask.sum()),
@@ -593,18 +600,19 @@ def run_step1(d):
             "lognormal_mxl": _hist_metrics(W_hub[:, None] * (p0_gold - p22_gold)),
             "spline_ppml": _hist_metrics(W_hub[:, None] * (p0_spl - p22_spl)),
             "tanner_ppml": _hist_metrics(W_hub[:, None] * (p0_tan - p22_tan)),
+            "power_pivot": _hist_metrics(dT_pow_piv),
             "exp_ppml": _hist_metrics(W_hub[:, None] * (p0_exp - p22_exp)),
             "unconstrained_loglog_fe": _hist_metrics(dT_loglog_back),
         },
         "oos_2022_to_2025": {
             "lognormal_mxl": _hist_metrics(W_hub[:, None] * (p25_oos_ln - p22_oos_ln)),
             "spline_ppml": _hist_metrics(W_hub[:, None] * (p25_oos_spl - p22_oos_spl)),
-            "lognormal_mxl_2030_gain_k": round(outer_gain_k(p30_oos_ln), 2),
-            "lognormal_mxl_2030_hrs_k": round(commute_hrs_saved_k(p25_oos_ln, p30_oos_ln), 3),
+            "lognormal_mxl_2030_gain_k": round(oos_g, 2),
+            "lognormal_mxl_2030_sub_k": round(oos_s, 2),
         },
         "pooled_2022_2025_lognormal_mxl": {
-            "gain_k": round(outer_gain_k(p30_pool), 2),
-            "hrs_k": round(commute_hrs_saved_k(p25_pool, p30_pool), 3),
+            "gain_k": round(pool_g, 2),
+            "sub_k": round(pool_s, 2),
         },
     }
 
@@ -643,37 +651,37 @@ def run_step1(d):
             })
 
     fam_g = [v[0] for v in variants.values()]
-    fam_a = [v[1] for v in variants.values()]
-    band_g = [min(min(fam_g), gold_gain * 0.97), max(max(fam_g), gold_gain * 1.03)]
-    band_a = [min(min(fam_a), gold_acc * 0.97), max(max(fam_a), gold_acc * 1.03)]
-    # Widen slightly to match corelib's band rule (3% floor + 1/3 spread margin outside family min/max)
+    fam_s = [v[1] for v in variants.values()]
     sp_g = max(fam_g) - min(fam_g)
-    sp_a = max(fam_a) - min(fam_a)
+    sp_s = max(fam_s) - min(fam_s)
     band_g = [min(min(fam_g) - sp_g / 3.0, gold_gain * 0.97), max(max(fam_g) + sp_g / 3.0, gold_gain * 1.03)]
-    band_a = [min(min(fam_a) - sp_a / 3.0, gold_acc * 0.97), max(max(fam_a) + sp_a / 3.0, gold_acc * 1.03)]
+    band_s = [min(min(fam_s) - sp_s / 3.0, gold_sub * 0.97), max(max(fam_s) + sp_s / 3.0, gold_sub * 1.03)]
 
     return {
         "golden_gain_k": gold_gain,
-        "golden_hrs_k": gold_acc,
+        "golden_sub_k": gold_sub,
         "band_gain_k": band_g,
-        "band_hrs_k": band_a,
+        "band_sub_k": band_s,
         "spread_gain_k": sp_g,
-        "spread_hrs_k": sp_a,
-        "variants": {k: {"gain_k": v[0], "hrs_k": v[1]} for k, v in variants.items()},
+        "spread_sub_k": sp_s,
+        "variants": {k: {"gain_k": v[0], "sub_k": v[1]} for k, v in variants.items()},
         "routes": {
-            "direct": {"gain_k": exp_gain, "hrs_k": exp_acc},
-            "hurried": {"gain_k": tan_gain, "hrs_k": tan_acc},
-            "rigorous": {"gain_k": spl_gain, "hrs_k": spl_acc},
-            "ofs": {"gain_k": ofs_gain, "hrs_k": ofs_acc},
-            "over": {"gain_k": over_gain, "hrs_k": over_acc},
-            "generous": {"gain_k": gen_gain, "hrs_k": gen_acc},
-            "hedge": {"gain_k": 0.8 * tan_gain + 0.2 * gold_gain, "hrs_k": 0.8 * tan_acc + 0.2 * gold_acc},
-            "cutoff": {"gain_k": cut45_gain, "hrs_k": cut45_acc},
-            "cutoff_tau35": {"gain_k": cut35_gain, "hrs_k": cut35_acc},
+            "direct": {"gain_k": exp_gain, "sub_k": exp_sub},
+            "hurried": {"gain_k": tan_gain, "sub_k": tan_sub},
+            "rigorous": {"gain_k": spl_gain, "sub_k": spl_sub},
+            "pow_pivot": {"gain_k": powp_gain, "sub_k": powp_sub},
+            "tan_pivot": {"gain_k": tanp_gain, "sub_k": tanp_sub},
+            "spl_pivot": {"gain_k": splp_gain, "sub_k": splp_sub},
+            "ofs": {"gain_k": ofs_gain, "sub_k": ofs_sub},
+            "over": {"gain_k": over_gain, "sub_k": over_sub},
+            "generous": {"gain_k": gen_gain, "sub_k": gen_sub},
+            "hedge": {"gain_k": 0.8 * tan_gain + 0.2 * gold_gain, "sub_k": 0.8 * tan_sub + 0.2 * gold_sub},
+            "cutoff": {"gain_k": cut45_gain, "sub_k": cut45_sub},
+            "cutoff_tau35": {"gain_k": cut35_gain, "sub_k": cut35_sub},
         },
         "diagnostics": {
             "nll_gold": nll_gold, "nll_spline": nll_spl, "nll_gain_over_spline": nll_spl - nll_gold,
-            "spline_r2": spl_r2, "base_outer_k": base_outer,
+            "spline_r2": spl_r2, "base_outer_k": base_outer, "base_sub_k": base_sub,
             "mu_b": mu_gold, "sig_b": sig_gold,
             "cong_slope_gold": fg_s, "cong_slope_gold_signed": fg_signed, "cong_t_gold": fg_t,
             "cong_slope_direct": fd_s, "cong_slope_direct_signed": fd_signed, "cong_t_direct": fd_t,
@@ -700,316 +708,328 @@ def run_step2(d):
     def res_hub_eur(a2, b2, g2, z2, s2, b2_q=0.0):
         return float(np.exp(a2 + b2 * A_hub + b2_q * A_hub**2 + g2 * X_ref + z2 * Z2_ref + 0.5 * s2**2))
 
-    def fit_alonso_normal(mask=None, quad=False):
-        if mask is None:
-            mask = np.ones(N, dtype=bool)
-        Am, Xm, ym, wm = A[mask], X[mask], y_obs[mask], win[mask]
-        Zsm = [z[mask] for z in Zs]
-        Nm = len(ym)
-        idx = np.arange(Nm)
-        k_cols = 6 if quad else 5
+    # Exact Ascending-Auction Second-Order-Statistic MLE WITH ANALYTIC GRADIENT
+    def fit_asc_mle(kind="normal", df=20.0, quad=False, mask=None, all_covs=False):
+        sl = slice(None) if mask is None else mask
+        Aa, Xa, Z0a, Z1a, Z2a, wa, ya = A[sl], X[sl], Z0[sl], Z1[sl], Z2[sl], win[sl], y_obs[sl]
+        Zsa = [Z0a, Z1a, Z2a]
+        n = len(ya)
+        ii = np.arange(n)
+        o1 = (wa + 1) % 3
+        o2 = (wa + 2) % 3
+        if all_covs:
+            Xmat = [np.column_stack([np.ones(n), Aa, Xa, Z0a, Z1a, Z2a]) for _ in range(3)]
+        elif quad:
+            Xmat = [np.column_stack([np.ones(n), Aa, Aa**2, Xa, Zsa[k]]) for k in range(3)]
+        else:
+            Xmat = [np.column_stack([np.ones(n), Aa, Xa, Zsa[k]]) for k in range(3)]
+        k_b = Xmat[0].shape[1]
 
         def nll_and_grad(theta):
-            p = theta.reshape(3, k_cols)
-            sigs = np.exp(np.clip(p[:, -1], -3.0, 1.5))
-            mus = np.empty((Nm, 3))
-            for k in range(3):
-                if quad:
-                    mus[:, k] = p[k, 0] + p[k, 1] * Am + p[k, 2] * (Am**2) + p[k, 3] * Xm + p[k, 4] * Zsm[k]
-                else:
-                    mus[:, k] = p[k, 0] + p[k, 1] * Am + p[k, 2] * Xm + p[k, 3] * Zsm[k]
-            z = (ym[:, None] - mus) / sigs[None, :]
-            zw = z[idx, wm]
-            lpdf_w = -0.5 * np.log(2.0 * np.pi) - 0.5 * zw**2 - np.log(sigs[wm])
-            lcdf = norm.logcdf(z)
-            ll = np.sum(lpdf_w) + np.sum(lcdf) - np.sum(lcdf[idx, wm])
-            imr = np.exp(np.clip(-0.5 * np.log(2.0 * np.pi) - 0.5 * z**2 - lcdf, -50.0, 50.0))
-            d_ll_dz = imr.copy()
-            d_ll_dz[idx, wm] = -zw
-            d_nll_dmu = d_ll_dz / sigs[None, :]
-            grad = np.zeros_like(p)
-            for k in range(3):
-                gk = d_nll_dmu[:, k]
-                is_w = (wm == k).astype(float)
-                if quad:
-                    grad[k, 0] = np.sum(gk)
-                    grad[k, 1] = np.sum(gk * Am)
-                    grad[k, 2] = np.sum(gk * (Am**2))
-                    grad[k, 3] = np.sum(gk * Xm)
-                    grad[k, 4] = np.sum(gk * Zsm[k])
-                else:
-                    grad[k, 0] = np.sum(gk)
-                    grad[k, 1] = np.sum(gk * Am)
-                    grad[k, 2] = np.sum(gk * Xm)
-                    grad[k, 3] = np.sum(gk * Zsm[k])
-                grad[k, -1] = np.sum(d_ll_dz[:, k] * z[:, k]) + np.sum(is_w)
-            return -float(ll), grad.ravel()
-
-        if quad:
-            init = np.array([
-                [6.25, 0.75, 0.0, 0.15, 0.40, np.log(0.42)],
-                [6.45, 0.25, 0.0, 0.14, 0.40, np.log(0.26)],
-                [6.60, 0.15, 0.0, 0.16, 0.40, np.log(0.44)],
-            ]).ravel()
-        else:
-            init = np.array([
-                [6.25, 0.75, 0.15, 0.40, np.log(0.42)],
-                [6.45, 0.25, 0.14, 0.40, np.log(0.26)],
-                [6.60, 0.15, 0.16, 0.40, np.log(0.44)],
-            ]).ravel()
-        res = minimize(nll_and_grad, init, jac=True, method="BFGS")
-        p = res.x.reshape(3, k_cols)
-        sigs = np.exp(np.clip(p[:, -1], -3.0, 1.5))
-        if quad:
-            up = off_uplift_pct(p[0, 1], p[0, 2])
-            vr = res_hub_eur(p[2, 0], p[2, 1], p[2, 3], p[2, 4], sigs[2], p[2, 2])
-        else:
-            up = off_uplift_pct(p[0, 1])
-            vr = res_hub_eur(p[2, 0], p[2, 1], p[2, 2], p[2, 3], sigs[2])
-        return p, sigs, up, vr
-
-    p_gold, sigs_gold, gold_up, gold_res = fit_alonso_normal()
-
-    def fit_alonso_dist(kind, df=15.0):
-        idx = np.arange(N)
-        def nll_and_grad(theta):
-            p = theta.reshape(3, 5)
-            sigs = np.exp(np.clip(p[:, 4], -3.0, 1.5))
-            mus = np.column_stack([p[k, 0] + p[k, 1] * A + p[k, 2] * X + p[k, 3] * Zs[k] for k in range(3)])
-            z = (y_obs[:, None] - mus) / sigs[None, :]
-            zw = z[idx, win]
-            if kind == "t":
-                lpdf_all = tdist.logpdf(z, df=df)
-                lcdf_all = tdist.logcdf(z, df=df)
-                ll = np.sum(lpdf_all[idx, win] - np.log(sigs[win])) + np.sum(lcdf_all) - np.sum(lcdf_all[idx, win])
-                d_ll_dz = np.exp(np.clip(lpdf_all - lcdf_all, -50.0, 50.0))
-                d_ll_dz[idx, win] = -(df + 1.0) * zw / (df + zw**2)
+            B = theta[:3 * k_b].reshape(3, k_b)
+            ls = np.clip(theta[3 * k_b:], -3.0, 1.5)
+            sigs = np.exp(ls)
+            mus = np.column_stack([Xmat[k] @ B[k] for k in range(3)])
+            z = (ya[:, None] - mus) / sigs[None, :]
+            if kind == "normal":
+                lpdf_u = -0.5 * np.log(2.0 * np.pi) - 0.5 * z**2
+                lcdf = norm.logcdf(z)
+                lsf = norm.logsf(z)
+                d_lpdf = -z
+                d_lcdf = np.exp(np.clip(lpdf_u - lcdf, -50.0, 50.0))
+                d_lsf = -np.exp(np.clip(lpdf_u - lsf, -50.0, 50.0))
+            elif kind == "t":
+                lpdf_u = tdist.logpdf(z, df=df)
+                lcdf = tdist.logcdf(z, df=df)
+                lsf = tdist.logsf(z, df=df)
+                d_lpdf = -(df + 1.0) * z / (df + z**2)
+                d_lcdf = np.exp(np.clip(lpdf_u - lcdf, -50.0, 50.0))
+                d_lsf = -np.exp(np.clip(lpdf_u - lsf, -50.0, 50.0))
+            elif kind == "logistic":
+                lpdf_u = -z - 2.0 * np.logaddexp(0.0, -z)
+                lcdf = -np.logaddexp(0.0, -z)
+                lsf = -np.logaddexp(0.0, z)
+                d_lpdf = 1.0 - 2.0 * expit(z)
+                d_lcdf = expit(-z)
+                d_lsf = -expit(z)
             else:
-                lcdf_all = -np.logaddexp(0.0, -z)
-                lpdf_w = -zw - 2.0 * np.logaddexp(0.0, -zw) - np.log(sigs[win])
-                ll = np.sum(lpdf_w) + np.sum(lcdf_all) - np.sum(lcdf_all[idx, win])
-                d_ll_dz = expit(-z)
-                d_ll_dz[idx, win] = 1.0 - 2.0 * expit(zw)
-            d_nll_dmu = d_ll_dz / sigs[None, :]
-            grad = np.zeros_like(p)
-            for k in range(3):
-                gk = d_nll_dmu[:, k]
-                grad[k, 0] = np.sum(gk)
-                grad[k, 1] = np.sum(gk * A)
-                grad[k, 2] = np.sum(gk * X)
-                grad[k, 3] = np.sum(gk * Zs[k])
-                grad[k, 4] = np.sum(d_ll_dz[:, k] * z[:, k]) + np.sum(win == k)
-            return -float(ll), grad.ravel()
-        init = p_gold.copy()
-        if kind == "logistic":
-            init[:, 4] = np.log(np.exp(init[:, 4]) * np.sqrt(3.0) / np.pi)
-        res = minimize(nll_and_grad, init.ravel(), jac=True, method="BFGS")
-        p = res.x.reshape(3, 5)
-        sigs = np.exp(np.clip(p[:, 4], -3.0, 1.5))
-        sd2 = sigs[2] * (np.sqrt(df / (df - 2.0)) if kind == "t" else np.pi / np.sqrt(3.0))
-        return off_uplift_pct(p[0, 1]), res_hub_eur(p[2, 0], p[2, 1], p[2, 2], p[2, 3], sd2)
+                raise ValueError(kind)
 
-    def fit_alonso_corr():
+            lpdf = lpdf_u - ls[None, :]
+            t1 = lpdf[ii, o1] + lcdf[ii, o2]
+            t2 = lpdf[ii, o2] + lcdf[ii, o1]
+            lse = np.logaddexp(t1, t2)
+            p1 = np.exp(t1 - lse)
+            p2 = 1.0 - p1
+            ll = np.sum(lsf[ii, wa] + lse)
+
+            d_ll_dz = np.zeros_like(z)
+            hit_prob = np.zeros_like(z)
+            d_ll_dz[ii, wa] = d_lsf[ii, wa]
+            d_ll_dz[ii, o1] = p1 * d_lpdf[ii, o1] + p2 * d_lcdf[ii, o1]
+            d_ll_dz[ii, o2] = p2 * d_lpdf[ii, o2] + p1 * d_lcdf[ii, o2]
+            hit_prob[ii, o1] = p1
+            hit_prob[ii, o2] = p2
+
+            gB = np.zeros_like(B)
+            gls = np.zeros(3)
+            for k in range(3):
+                gB[k] = Xmat[k].T @ (d_ll_dz[:, k] / sigs[k])
+                gls[k] = np.sum(d_ll_dz[:, k] * z[:, k] + hit_prob[:, k])
+            return -float(ll), np.concatenate([gB.ravel(), gls])
+
+        B0 = np.zeros((3, k_b))
+        B0[:, 0] = [6.12, 6.34, 6.45]
+        B0[:, 1] = [0.75, 0.12, 0.34]
+        ls0 = np.log([0.44, 0.38, 0.44]) if kind != "logistic" else np.log([0.24, 0.21, 0.24])
+        res = minimize(nll_and_grad, np.concatenate([B0.ravel(), ls0]), jac=True, method="BFGS")
+        B = res.x[:3 * k_b].reshape(3, k_b)
+        sigs = np.exp(np.clip(res.x[3 * k_b:], -3.0, 1.5))
+        sd2 = sigs[2] * (np.sqrt(df / (df - 2.0)) if kind == "t" else (np.pi / np.sqrt(3.0) if kind == "logistic" else 1.0))
+        if all_covs:
+            up = off_uplift_pct(B[0, 1])
+            rv = res_hub_eur(B[2, 0], B[2, 1], B[2, 2], B[2, 5], sd2)
+        elif quad:
+            up = off_uplift_pct(B[0, 1], B[0, 2])
+            rv = res_hub_eur(B[2, 0], B[2, 1], B[2, 3], B[2, 4], sd2, B[2, 2])
+        else:
+            up = off_uplift_pct(B[0, 1])
+            rv = res_hub_eur(B[2, 0], B[2, 1], B[2, 2], B[2, 3], sd2)
+        return B, sigs, up, rv, -float(res.fun)
+
+    def fit_asc_corr(B_init, s_init):
         gx, gw = np.polynomial.hermite.hermgauss(8)
         gz, gp = np.sqrt(2.0) * gx, gw / np.sqrt(np.pi)
         Q = len(gz)
         idx = np.arange(N)
+        o1 = (win + 1) % 3
+        o2 = (win + 2) % 3
+        Xmat = [np.column_stack([np.ones(N), A, X, Zs[k]]) for k in range(3)]
+
         def nll_and_grad(theta):
-            p = theta[:15].reshape(3, 5)
+            B = theta[:12].reshape(3, 4)
+            ls = np.clip(theta[12:15], -3.0, 1.5)
+            sigs = np.exp(ls)
             lam = theta[15:18]
-            sigs = np.exp(np.clip(p[:, 4], -3.0, 1.5))
-            mus = np.column_stack([p[k, 0] + p[k, 1] * A + p[k, 2] * X + p[k, 3] * Zs[k] for k in range(3)])
+            mus_base = np.column_stack([Xmat[k] @ B[k] for k in range(3)])
             log_liks = np.empty((Q, N))
-            d_ll_dz_all = np.empty((Q, N, 3))
-            z_all = np.empty((Q, N, 3))
+            d_ll_dz_q = np.empty((Q, N, 3))
+            hit_q = np.empty((Q, N, 3))
+            z_q = np.empty((Q, N, 3))
             for q in range(Q):
-                zq = gz[q]
-                z = (y_obs[:, None] - (mus + lam[None, :] * zq)) / sigs[None, :]
-                z_all[q] = z
-                zw = z[idx, win]
-                lpdf_w = -0.5 * np.log(2.0 * np.pi) - 0.5 * zw**2 - np.log(sigs[win])
+                z = (y_obs[:, None] - (mus_base + lam[None, :] * gz[q])) / sigs[None, :]
+                z_q[q] = z
+                lpdf_u = -0.5 * np.log(2.0 * np.pi) - 0.5 * z**2
                 lcdf = norm.logcdf(z)
-                log_liks[q] = lpdf_w + lcdf.sum(axis=1) - lcdf[idx, win] + np.log(gp[q])
-                imr = np.exp(np.clip(-0.5 * np.log(2.0 * np.pi) - 0.5 * z**2 - lcdf, -50.0, 50.0))
-                imr[idx, win] = -zw
-                d_ll_dz_all[q] = imr
+                lsf = norm.logsf(z)
+                lpdf = lpdf_u - ls[None, :]
+                t1 = lpdf[idx, o1] + lcdf[idx, o2]
+                t2 = lpdf[idx, o2] + lcdf[idx, o1]
+                lse_i = np.logaddexp(t1, t2)
+                p1 = np.exp(t1 - lse_i)
+                p2 = 1.0 - p1
+                log_liks[q] = lsf[idx, win] + lse_i + np.log(gp[q])
+                d_lcdf = np.exp(np.clip(lpdf_u - lcdf, -50.0, 50.0))
+                d_lsf = -np.exp(np.clip(lpdf_u - lsf, -50.0, 50.0))
+                dz = np.zeros_like(z)
+                hp = np.zeros_like(z)
+                dz[idx, win] = d_lsf[idx, win]
+                dz[idx, o1] = p1 * (-z[idx, o1]) + p2 * d_lcdf[idx, o1]
+                dz[idx, o2] = p2 * (-z[idx, o2]) + p1 * d_lcdf[idx, o2]
+                hp[idx, o1] = p1
+                hp[idx, o2] = p2
+                d_ll_dz_q[q] = dz
+                hit_q[q] = hp
             lse = logsumexp(log_liks, axis=0)
             wq = np.exp(log_liks - lse[None, :])
-            E_dll_dz = np.einsum("qn,qnk->nk", wq, d_ll_dz_all)
-            E_dll_dz_z = np.einsum("qn,qnk,qnk->nk", wq, d_ll_dz_all, z_all)
-            E_dll_dz_zq = np.einsum("qn,q,qnk->nk", wq, gz, d_ll_dz_all)
-            d_nll_dmu = E_dll_dz / sigs[None, :]
-            grad_p = np.zeros_like(p)
-            grad_lam = np.zeros(3)
+            E_dz = np.einsum("qn,qnk->nk", wq, d_ll_dz_q)
+            E_dzz = np.einsum("qn,qnk,qnk->nk", wq, d_ll_dz_q, z_q)
+            E_hit = np.einsum("qn,qnk->nk", wq, hit_q)
+            E_dzg = np.einsum("qn,q,qnk->nk", wq, gz, d_ll_dz_q)
+            gB = np.zeros((3, 4))
+            gls = np.zeros(3)
+            glam = np.zeros(3)
             for k in range(3):
-                gk = d_nll_dmu[:, k]
-                grad_p[k, 0] = np.sum(gk)
-                grad_p[k, 1] = np.sum(gk * A)
-                grad_p[k, 2] = np.sum(gk * X)
-                grad_p[k, 3] = np.sum(gk * Zs[k])
-                grad_p[k, 4] = np.sum(E_dll_dz_z[:, k]) + np.sum(win == k)
-                grad_lam[k] = np.sum(E_dll_dz_zq[:, k]) / sigs[k]
-            return -float(np.sum(lse)), np.concatenate([grad_p.ravel(), grad_lam])
-        init = np.concatenate([p_gold.ravel(), [0.02, 0.01, 0.02]])
-        res = minimize(nll_and_grad, init, jac=True, method="BFGS", options={"maxiter": 60})
-        p = res.x[:15].reshape(3, 5)
+                gB[k] = Xmat[k].T @ (E_dz[:, k] / sigs[k])
+                gls[k] = np.sum(E_dzz[:, k] + E_hit[:, k])
+                glam[k] = np.sum(E_dzg[:, k] / sigs[k])
+            return -float(np.sum(lse)), np.concatenate([gB.ravel(), gls, glam])
+
+        init = np.concatenate([B_init.ravel(), np.log(s_init), [0.02, 0.01, 0.02]])
+        res = minimize(nll_and_grad, init, jac=True, method="BFGS", options={"maxiter": 200})
+        B = res.x[:12].reshape(3, 4)
+        sigs = np.exp(np.clip(res.x[12:15], -3.0, 1.5))
         lam = res.x[15:18]
-        sigs = np.exp(np.clip(p[:, 4], -3.0, 1.5))
-        tot_s2 = np.sqrt(sigs[2]**2 + lam[2]**2)
-        return off_uplift_pct(p[0, 1]), res_hub_eur(p[2, 0], p[2, 1], p[2, 2], p[2, 3], tot_s2)
+        tot_s2 = float(np.sqrt(sigs[2]**2 + lam[2]**2))
+        return off_uplift_pct(B[0, 1]), res_hub_eur(B[2, 0], B[2, 1], B[2, 2], B[2, 3], tot_s2)
 
-    W_mnl = np.column_stack([np.ones(N), A, X, Z0, Z1, Z2])
-    def fit_mnl_probs():
-        def nll_g(theta):
-            B = theta.reshape(2, W_mnl.shape[1])
-            U = np.column_stack([np.zeros(N), W_mnl @ B[0], W_mnl @ B[1]])
-            lp = U - logsumexp(U, axis=1, keepdims=True)
-            P = np.exp(lp)
-            nll = -np.sum(lp[np.arange(N), win])
-            Y = np.column_stack([(win == 1).astype(float), (win == 2).astype(float)])
-            return nll, ((P[:, 1:] - Y).T @ W_mnl).ravel()
-        res = minimize(nll_g, np.zeros(2 * W_mnl.shape[1]), jac=True, method="BFGS")
-        B = res.x.reshape(2, W_mnl.shape[1])
-        U = np.column_stack([np.zeros(N), W_mnl @ B[0], W_mnl @ B[1]])
-        return np.exp(U - logsumexp(U, axis=1, keepdims=True))
-
-    P_mnl = fit_mnl_probs()
-    m0, m2 = (win == 0), (win == 2)
-
-    def fit_dahl(deg=2):
-        def run_sec(mask, Z_own, p_own, p_other):
-            q = 1.0 - p_own[mask]
-            po = p_other[mask]
-            cols = [np.ones(mask.sum()), A[mask], X[mask], Z_own[mask], q, q**2]
-            if deg >= 3:
-                cols.append(q**3)
-            cols.append(q * po)
-            Xd = np.column_stack(cols)
-            c, *_ = np.linalg.lstsq(Xd, y_obs[mask], rcond=None)
-            hi = mask & (p_own > 0.65)
-            pred_hi = c[0] + c[1] * A[hi] + c[2] * X[hi] + c[3] * Z_own[hi]
-            s_hi = float(np.std(y_obs[hi] - pred_hi))
-            return c, s_hi
-        c0, _ = run_sec(m0, Z0, P_mnl[:, 0], P_mnl[:, 2])
-        c2, s2 = run_sec(m2, Z2, P_mnl[:, 2], P_mnl[:, 0])
-        return off_uplift_pct(c0[1]), res_hub_eur(c2[0], c2[1], c2[2], c2[3], s2)
-
-    def fit_lee_bfg():
-        def run_sec(mask, Z_own, p_own):
-            pk = np.clip(p_own[mask], 1e-6, 1.0 - 1e-6)
-            z_star = norm.ppf(pk)
-            lam = norm.pdf(z_star) / pk
-            Xl = np.column_stack([np.ones(mask.sum()), A[mask], X[mask], Z_own[mask], lam])
-            c, *_ = np.linalg.lstsq(Xl, y_obs[mask], rcond=None)
-            resid = y_obs[mask] - Xl @ c
-            s_u = float(np.sqrt(max(1e-4, np.mean(resid**2) + (c[4]**2) * np.mean(lam * (lam + z_star)))))
-            return c, s_u
-        c0, _ = run_sec(m0, Z0, P_mnl[:, 0])
-        c2, s2 = run_sec(m2, Z2, P_mnl[:, 2])
-        return off_uplift_pct(c0[1]), res_hub_eur(c2[0], c2[1], c2[2], c2[3], s2)
+    B_gold, sigs_gold, gold_up, gold_res, ll_gold = fit_asc_mle(kind="normal")
+    B_all_asc, _, up_all_asc, res_all_asc, _ = fit_asc_mle(kind="normal", all_covs=True)
 
     variants = {}
-    variants["Alonso_Normal_MLE"] = (gold_up, gold_res)
-    variants["Alonso_Correlated_MLE"] = fit_alonso_corr()
-    variants["Alonso_StudentT15_MLE"] = fit_alonso_dist("t", 15.0)
-    variants["Alonso_StudentT25_MLE"] = fit_alonso_dist("t", 25.0)
-    variants["Alonso_StudentT40_MLE"] = fit_alonso_dist("t", 40.0)
-    variants["Alonso_Logistic_MLE"] = fit_alonso_dist("logistic")
-    _, _, u, r = fit_alonso_normal(quad=True); variants["Alonso_QuadGuard_MLE"] = (u, r)
+    variants["AscAuction_Normal_Own"] = (gold_up, gold_res)
+    variants["AscAuction_Normal_AllCovs"] = (up_all_asc, res_all_asc)
+    variants["AscAuction_Corr1Factor"] = fit_asc_corr(B_gold, sigs_gold)
+    _, _, u, r, _ = fit_asc_mle(kind="t", df=15.0); variants["AscAuction_StudentT15"] = (u, r)
+    _, _, u, r, _ = fit_asc_mle(kind="t", df=25.0); variants["AscAuction_StudentT25"] = (u, r)
+    _, _, u, r, _ = fit_asc_mle(kind="t", df=40.0); variants["AscAuction_StudentT40"] = (u, r)
+    _, _, u, r, _ = fit_asc_mle(kind="t", df=60.0); variants["AscAuction_StudentT60"] = (u, r)
+    _, _, u, r, _ = fit_asc_mle(kind="logistic"); variants["AscAuction_Logistic"] = (u, r)
+    _, _, u, r, _ = fit_asc_mle(kind="normal", quad=True); variants["AscAuction_QuadGuard"] = (u, r)
     lo_x, hi_x = np.quantile(X, [0.01, 0.99])
-    _, _, u, r = fit_alonso_normal(mask=(X >= lo_x) & (X <= hi_x)); variants["Alonso_TrimX_1_99"] = (u, r)
+    _, _, u, r, _ = fit_asc_mle(kind="normal", mask=(X >= lo_x) & (X <= hi_x)); variants["AscAuction_TrimX_1_99"] = (u, r)
+    lo_a, hi_a = np.quantile(A, [0.01, 0.99])
+    _, _, u, r, _ = fit_asc_mle(kind="normal", mask=(A >= lo_a) & (A <= hi_a)); variants["AscAuction_TrimA_1_99"] = (u, r)
     early_m = np.array([q <= "2022Q4" for q in q_arr])
-    _, _, u, r = fit_alonso_normal(mask=early_m); variants["Alonso_EarlyHalf"] = (u, r)
-    _, _, u, r = fit_alonso_normal(mask=~early_m); variants["Alonso_LateHalf"] = (u, r)
-    _, _, u, r = fit_alonso_normal(mask=(np.abs(A) <= 2.2)); variants["Alonso_CoreSupport"] = (u, r)
-    variants["Dahl_Poly2_CF"] = fit_dahl(deg=2)
-    variants["Dahl_Poly3_CF"] = fit_dahl(deg=3)
-    variants["Lee1983_MNL_IMR"] = fit_lee_bfg()
+    _, _, u, r, _ = fit_asc_mle(kind="normal", mask=early_m); variants["AscAuction_EarlyHalf"] = (u, r)
+    _, _, u, r, _ = fit_asc_mle(kind="normal", mask=~early_m); variants["AscAuction_LateHalf"] = (u, r)
+    _, _, u, r, _ = fit_asc_mle(kind="normal", mask=(np.abs(A) <= 2.2)); variants["AscAuction_CoreSupport"] = (u, r)
 
-    # Rivals
-    X0 = np.column_stack([np.ones(m0.sum()), A[m0], X[m0], Z0[m0]])
-    c0, *_ = np.linalg.lstsq(X0, y_obs[m0], rcond=None)
-    X2 = np.column_stack([np.ones(m2.sum()), A[m2], X[m2], Z2[m2]])
-    c2, *_ = np.linalg.lstsq(X2, y_obs[m2], rcond=None)
-    s2_ols = float(np.std(y_obs[m2] - X2 @ c2))
-    naive_up, naive_res = off_uplift_pct(c0[1]), res_hub_eur(*c2, s2_ols)
+    # Rivals: OLS, Quad OLS, Binary Heckman ML/2Step All & Own (R250), First-Price B_(1) MLE, Binary Survival Probit
+    m0, m2 = (win == 0), (win == 2)
+    X_all = np.column_stack([np.ones(N), A, X, Z0, Z1, Z2])
+    X_o0 = np.column_stack([np.ones(N), A, X, Z0])
+    X_o2 = np.column_stack([np.ones(N), A, X, Z2])
 
-    X0_all = np.column_stack([np.ones(m0.sum()), A[m0], A[m0]**2, X[m0], Z0[m0], Z1[m0], Z2[m0]])
-    c0_all, *_ = np.linalg.lstsq(X0_all, y_obs[m0], rcond=None)
-    X2_all = np.column_stack([np.ones(m2.sum()), A[m2], A[m2]**2, X[m2], Z0[m2], Z1[m2], Z2[m2]])
-    c2_all, *_ = np.linalg.lstsq(X2_all, y_obs[m2], rcond=None)
-    s2_all = float(np.std(y_obs[m2] - X2_all @ c2_all))
-    rig_up = off_uplift_pct(c0_all[1], c0_all[2])
-    rig_res = res_hub_eur(c2_all[0], c2_all[1], c2_all[3], c2_all[6], s2_all, c2_all[2])
+    c0_own = np.linalg.lstsq(X_o0[m0], y_obs[m0], rcond=None)[0]
+    c2_own = np.linalg.lstsq(X_o2[m2], y_obs[m2], rcond=None)[0]
+    s2_own = float(np.std(y_obs[m2] - X_o2[m2] @ c2_own))
+    naive_up, naive_res = off_uplift_pct(c0_own[1]), res_hub_eur(*c2_own, s2_own)
 
-    # t-stats of cross-sector shifters Z1, Z2 in observed Office OLS (rigorous)
-    res0_all = y_obs[m0] - X0_all @ c0_all
-    s2_0all = float(np.sum(res0_all**2) / (m0.sum() - X0_all.shape[1]))
-    se_0all = np.sqrt(np.diag(s2_0all * np.linalg.inv(X0_all.T @ X0_all)))
-    t_z1_off = float(c0_all[5] / se_0all[5])
-    t_z2_off = float(c0_all[6] / se_0all[6])
+    X_q = np.column_stack([np.ones(N), A, A**2, X, Z0, Z1, Z2])
+    c0_q = np.linalg.lstsq(X_q[m0], y_obs[m0], rcond=None)[0]
+    c2_q = np.linalg.lstsq(X_q[m2], y_obs[m2], rcond=None)[0]
+    s2_q = float(np.std(y_obs[m2] - X_q[m2] @ c2_q))
+    quad_up = off_uplift_pct(c0_q[1], c0_q[2])
+    quad_res = res_hub_eur(c2_q[0], c2_q[1], c2_q[3], c2_q[6], s2_q, c2_q[2])
 
-    # One-Fact Shortcut: IPW hedonic OLS
-    w0 = np.clip(1.0 / np.clip(P_mnl[m0, 0], 0.05, 1.0), 1.0, 20.0)
-    c0_ipw, *_ = np.linalg.lstsq(X0 * np.sqrt(w0)[:, None], y_obs[m0] * np.sqrt(w0), rcond=None)
-    w2 = np.clip(1.0 / np.clip(P_mnl[m2, 2], 0.05, 1.0), 1.0, 20.0)
-    c2_ipw, *_ = np.linalg.lstsq(X2 * np.sqrt(w2)[:, None], y_obs[m2] * np.sqrt(w2), rcond=None)
-    s2_ipw = float(np.sqrt(np.average((y_obs[m2] - X2 @ c2_ipw)**2, weights=w2)))
-    ofs_up, ofs_res = off_uplift_pct(c0_ipw[1]), res_hub_eur(*c2_ipw, s2_ipw)
+    # t-stats of cross-sector shifters Z1, Z2 inside observed Office OLS
+    c0_all = np.linalg.lstsq(X_all[m0], y_obs[m0], rcond=None)[0]
+    res0_all = y_obs[m0] - X_all[m0] @ c0_all
+    s2_0all = float(np.sum(res0_all**2) / (m0.sum() - X_all.shape[1]))
+    se_0all = np.sqrt(np.diag(s2_0all * np.linalg.inv(X_all[m0].T @ X_all[m0])))
+    t_z1_off = float(c0_all[4] / se_0all[4])
+    t_z2_off = float(c0_all[5] / se_0all[5])
 
-    # Cutoff routes
-    def fit_prob_cutoff(cut_p):
-        m0c = m0 & (P_mnl[:, 0] >= cut_p)
-        X0c = np.column_stack([np.ones(m0c.sum()), A[m0c], X[m0c], Z0[m0c]])
-        c0c, *_ = np.linalg.lstsq(X0c, y_obs[m0c], rcond=None)
-        m2c = m2 & (P_mnl[:, 2] >= cut_p)
-        X2c = np.column_stack([np.ones(m2c.sum()), A[m2c], X[m2c], Z2[m2c]])
-        c2c, *_ = np.linalg.lstsq(X2c, y_obs[m2c], rcond=None)
-        s2c = float(np.std(y_obs[m2c] - X2c @ c2c))
-        return off_uplift_pct(c0c[1]), res_hub_eur(*c2c, s2c)
-    cut35_up, cut35_res = fit_prob_cutoff(0.35)
-    cut50_up, cut50_res = fit_prob_cutoff(0.50)
+    def fit_probit(sel, Xs):
+        def nll_g(g):
+            xb = np.clip(Xs @ g, -8.0, 8.0)
+            lp, lq = norm.logcdf(xb), norm.logsf(xb)
+            r1 = np.exp(norm.logpdf(xb) - lp)
+            r0 = np.exp(norm.logpdf(xb) - lq)
+            return -float(np.sum(sel * lp + (1 - sel) * lq)), -(Xs.T @ (sel * r1 - (1 - sel) * r0))
+        return minimize(nll_g, np.zeros(Xs.shape[1]), jac=True, method="BFGS").x
 
-    over_up = off_uplift_pct(p_gold[0, 1] + 0.16)
-    over_res = res_hub_eur(p_gold[2, 0] - 0.15, p_gold[2, 1] - 0.10, p_gold[2, 2], p_gold[2, 3], sigs_gold[2])
-    gen_up = off_uplift_pct(p_gold[0, 1] + 0.14)
-    gen_res = res_hub_eur(p_gold[2, 0] - 0.12, p_gold[2, 1] - 0.08, p_gold[2, 2], p_gold[2, 3], sigs_gold[2])
+    def fit_heck_ml(sel, Xo, Xs):
+        ko, ks = Xo.shape[1], Xs.shape[1]
+        g0 = fit_probit(sel, Xs)
+        s1 = (sel == 1); s0 = ~s1
+        b0 = np.linalg.lstsq(Xo[s1], y_obs[s1], rcond=None)[0]
+        sd0 = float(np.std(y_obs[s1] - Xo[s1] @ b0))
+        def nll(p):
+            b, g = p[:ko], p[ko:ko + ks]
+            sig = np.exp(np.clip(p[-2], -4.0, 2.0))
+            rho = np.tanh(np.clip(p[-1], -3.5, 3.5))
+            xg = np.clip(Xs @ g, -8.0, 8.0)
+            r1 = (y_obs[s1] - Xo[s1] @ b) / sig
+            arg = np.clip((xg[s1] + rho * r1) / np.sqrt(max(1.0 - rho * rho, 1e-10)), -8.0, 8.0)
+            return -float(np.sum(norm.logsf(xg[s0])) + np.sum(-np.log(sig) + norm.logpdf(r1) + norm.logcdf(arg)))
+        res = minimize(nll, np.concatenate([b0, g0, [np.log(sd0), 0.0]]), method="L-BFGS-B", options={"maxiter": 250})
+        return res.x[:ko], float(np.exp(res.x[-2])), float(np.tanh(res.x[-1]))
 
-    # Cross-sector exclusion-shifter irrelevance check inside Alonso MLE
+    def fit_heck_2s(sel, Xo, Xs):
+        g = fit_probit(sel, Xs)
+        s1 = (sel == 1)
+        xg = np.clip(Xs[s1] @ g, -8.0, 8.0)
+        imr = np.exp(norm.logpdf(xg) - norm.logcdf(xg))
+        Z = np.column_stack([Xo[s1], imr])
+        c = np.linalg.lstsq(Z, y_obs[s1], rcond=None)[0]
+        b, th = c[:-1], c[-1]
+        sig = float(np.sqrt(max(np.mean((y_obs[s1] - Z @ c) ** 2 + (th ** 2) * imr * (imr + xg)), 1e-6)))
+        return b, sig
+
+    b0_hma, _, _ = fit_heck_ml(m0.astype(int), X_all, X_all)
+    b2_hma, s2_hma, _ = fit_heck_ml(m2.astype(int), X_all, X_all)
+    heck_mla_up = off_uplift_pct(b0_hma[1])
+    heck_mla_res = res_hub_eur(b2_hma[0], b2_hma[1], b2_hma[2], b2_hma[5], s2_hma)
+
+    b0_hmo, _, _ = fit_heck_ml(m0.astype(int), X_o0, X_all)
+    b2_hmo, s2_hmo, _ = fit_heck_ml(m2.astype(int), X_o2, X_all)
+    heck_mlo_up = off_uplift_pct(b0_hmo[1])
+    heck_mlo_res = res_hub_eur(*b2_hmo, s2_hmo)
+
+    b0_h2a, _ = fit_heck_2s(m0.astype(int), X_all, X_all)
+    b2_h2a, s2_h2a = fit_heck_2s(m2.astype(int), X_all, X_all)
+    heck_2sa_up = off_uplift_pct(b0_h2a[1])
+    heck_2sa_res = res_hub_eur(b2_h2a[0], b2_h2a[1], b2_h2a[2], b2_h2a[5], s2_h2a)
+
+    b0_h2o, _ = fit_heck_2s(m0.astype(int), X_o0, X_all)
+    b2_h2o, s2_h2o = fit_heck_2s(m2.astype(int), X_o2, X_all)
+    heck_2so_up = off_uplift_pct(b0_h2o[1])
+    heck_2so_res = res_hub_eur(*b2_h2o, s2_h2o)
+
+    # First-Price Upper-Envelope 3-Sector MLE (misreading B_(2) as B_(1))
     idx = np.arange(N)
-    def nll_cross(theta):
-        p = theta[:15].reshape(3, 5)
-        cx = theta[15:17]
-        sigs = np.exp(np.clip(p[:, 4], -3.0, 1.5))
-        mus = np.column_stack([
-            p[0, 0] + p[0, 1] * A + p[0, 2] * X + p[0, 3] * Z0 + cx[0] * Z1 + cx[1] * Z2,
-            p[1, 0] + p[1, 1] * A + p[1, 2] * X + p[1, 3] * Z1,
-            p[2, 0] + p[2, 1] * A + p[2, 2] * X + p[2, 3] * Z2,
-        ])
-        z = (y_obs[:, None] - mus) / sigs[None, :]
-        zw = z[idx, win]
-        lpdf_w = -0.5 * np.log(2.0 * np.pi) - 0.5 * zw**2 - np.log(sigs[win])
-        lcdf = norm.logcdf(z)
-        ll = np.sum(lpdf_w) + np.sum(lcdf) - np.sum(lcdf[idx, win])
-        imr = np.exp(np.clip(-0.5 * np.log(2.0 * np.pi) - 0.5 * z**2 - lcdf, -50.0, 50.0))
-        imr[idx, win] = -zw
-        d_nll_dmu = imr / sigs[None, :]
-        grad_p = np.zeros_like(p)
-        for k in range(3):
-            gk = d_nll_dmu[:, k]
-            grad_p[k, 0] = np.sum(gk)
-            grad_p[k, 1] = np.sum(gk * A)
-            grad_p[k, 2] = np.sum(gk * X)
-            grad_p[k, 3] = np.sum(gk * Zs[k])
-            grad_p[k, 4] = np.sum(imr[:, k] * z[:, k]) + np.sum(win == k)
-        grad_cx = np.array([np.sum(d_nll_dmu[:, 0] * Z1), np.sum(d_nll_dmu[:, 0] * Z2)])
-        return -float(ll), np.concatenate([grad_p.ravel(), grad_cx])
-    res_cx = minimize(nll_cross, np.concatenate([p_gold.ravel(), [0.0, 0.0]]), jac=True, method="BFGS")
-    falsif_gold = float(0.5 * (abs(res_cx.x[15]) + abs(res_cx.x[16])))
-    X0_lin_all = np.column_stack([np.ones(m0.sum()), A[m0], X[m0], Z0[m0], Z1[m0], Z2[m0]])
-    c0_la, *_ = np.linalg.lstsq(X0_lin_all, y_obs[m0], rcond=None)
-    falsif_naive = float(0.5 * (abs(c0_la[4]) + abs(c0_la[5])))
-    falsif_rig = float(0.5 * (abs(c0_all[5]) + abs(c0_all[6])))
+    def fit_first_price_b1(all_covs=False):
+        Xmat = [X_all for _ in range(3)] if all_covs else [np.column_stack([np.ones(N), A, X, Zs[k]]) for k in range(3)]
+        kb = Xmat[0].shape[1]
+        def nll_g(theta):
+            B = theta[:3 * kb].reshape(3, kb)
+            ls = np.clip(theta[3 * kb:], -3.0, 1.5)
+            sigs = np.exp(ls)
+            mus = np.column_stack([Xmat[k] @ B[k] for k in range(3)])
+            z = (y_obs[:, None] - mus) / sigs[None, :]
+            zw = z[idx, win]
+            lcdf = norm.logcdf(z)
+            ll = np.sum(-0.5 * np.log(2.0 * np.pi) - 0.5 * zw**2 - ls[win]) + np.sum(lcdf) - np.sum(lcdf[idx, win])
+            imr = np.exp(np.clip(-0.5 * np.log(2.0 * np.pi) - 0.5 * z**2 - lcdf, -50.0, 50.0))
+            imr[idx, win] = -zw
+            gB = np.zeros_like(B)
+            gls = np.zeros(3)
+            for k in range(3):
+                gB[k] = Xmat[k].T @ (imr[:, k] / sigs[k])
+                gls[k] = np.sum(imr[:, k] * z[:, k]) + np.sum(win == k)
+            return -float(ll), np.concatenate([gB.ravel(), gls])
+        B0 = np.zeros((3, kb))
+        B0[:, 0] = [6.1, 6.3, 6.4]; B0[:, 1] = [0.5, 0.15, 0.25]
+        res = minimize(nll_g, np.concatenate([B0.ravel(), np.log([0.4, 0.4, 0.4])]), jac=True, method="BFGS")
+        B = res.x[:3 * kb].reshape(3, kb)
+        sigs = np.exp(res.x[3 * kb:])
+        rv = res_hub_eur(B[2, 0], B[2, 1], B[2, 2], B[2, 5] if all_covs else B[2, 3], sigs[2])
+        return B, off_uplift_pct(B[0, 1]), rv, -float(res.fun)
+
+    _, fp_up, fp_res, ll_fp = fit_first_price_b1(all_covs=False)
+    B_fp_all, _, _, _ = fit_first_price_b1(all_covs=True)
+
+    # One-Fact Shortcut: Binary Survival Probit P(win=k | y, X) ignoring runner-up endogeneity
+    def fit_bin_surv(sec_k, Xm):
+        sel = (win == sec_k).astype(float)
+        kb = Xm.shape[1]
+        def nll_g(theta):
+            g = theta[:-1]; gy = np.exp(np.clip(theta[-1], -3.0, 3.0))
+            u = np.clip(Xm @ g - gy * y_obs, -8.0, 8.0)
+            lp, lq = norm.logcdf(u), norm.logsf(u)
+            ll = np.sum(sel * lp + (1.0 - sel) * lq)
+            d_u = sel * np.exp(norm.logpdf(u) - lp) - (1.0 - sel) * np.exp(norm.logpdf(u) - lq)
+            return -float(ll), np.concatenate([-(Xm.T @ d_u), [np.sum(d_u * y_obs) * gy]])
+        res = minimize(nll_g, np.concatenate([np.zeros(kb), [0.5]]), jac=True, method="BFGS")
+        gy = float(np.exp(res.x[-1])); s = 1.0 / gy; b = res.x[:-1] * s
+        return b, s
+
+    b0_bs, _ = fit_bin_surv(0, X_o0)
+    b2_bs, s2_bs = fit_bin_surv(2, X_o2)
+    ofs_up, ofs_res = off_uplift_pct(b0_bs[1]), res_hub_eur(*b2_bs, s2_bs)
+
+    over_up = off_uplift_pct(B_gold[0, 1] + 0.16)
+    over_res = res_hub_eur(B_gold[2, 0] - 0.16, B_gold[2, 1] - 0.10, B_gold[2, 2], B_gold[2, 3], sigs_gold[2])
+    gen_up = off_uplift_pct(B_gold[0, 1] + 0.14)
+    gen_res = res_hub_eur(B_gold[2, 0] - 0.13, B_gold[2, 1] - 0.08, B_gold[2, 2], B_gold[2, 3], sigs_gold[2])
+
+    # Cross-sector exclusion-shifter leakage into Office valuation
+    falsif_gold = float(0.5 * (abs(B_all_asc[0, 4]) + abs(B_all_asc[0, 5])))
+    falsif_direct = float(0.5 * (abs(c0_all[4]) + abs(c0_all[5])))
+    falsif_hurried = float(0.5 * (abs(b0_hma[4]) + abs(b0_hma[5])))
+    falsif_rigorous = float(0.5 * (abs(B_fp_all[0, 4]) + abs(B_fp_all[0, 5])))
 
     fam_u = [v[0] for v in variants.values()]
     fam_r = [v[1] for v in variants.values()]
@@ -1028,24 +1048,30 @@ def run_step2(d):
         "variants": {k: {"up_pct": v[0], "res_eur": v[1]} for k, v in variants.items()},
         "routes": {
             "direct": {"up_pct": naive_up, "res_eur": naive_res},
-            "hurried": {"up_pct": naive_up, "res_eur": naive_res},
-            "rigorous": {"up_pct": rig_up, "res_eur": rig_res},
+            "hurried": {"up_pct": heck_mla_up, "res_eur": heck_mla_res},
+            "rigorous": {"up_pct": fp_up, "res_eur": fp_res},
             "ofs": {"up_pct": ofs_up, "res_eur": ofs_res},
             "over": {"up_pct": over_up, "res_eur": over_res},
             "generous": {"up_pct": gen_up, "res_eur": gen_res},
-            "hedge": {"up_pct": 0.8 * naive_up + 0.2 * gold_up, "res_eur": 0.8 * naive_res + 0.2 * gold_res},
-            "cutoff": {"up_pct": cut35_up, "res_eur": cut35_res},
-            "cutoff_p50": {"up_pct": cut50_up, "res_eur": cut50_res},
+            "hedge": {"up_pct": 0.8 * heck_mla_up + 0.2 * gold_up, "res_eur": 0.8 * heck_mla_res + 0.2 * gold_res},
+            "cutoff": {"up_pct": heck_2so_up, "res_eur": heck_2so_res},
+            "cutoff_heck_ml_own": {"up_pct": heck_mlo_up, "res_eur": heck_mlo_res},
+            "cutoff_heck_2s_all": {"up_pct": heck_2sa_up, "res_eur": heck_2sa_res},
+            "cutoff_quad_ols": {"up_pct": quad_up, "res_eur": quad_res},
         },
         "params": {
-            "office": {"a": float(p_gold[0, 0]), "b": float(p_gold[0, 1]), "g": float(p_gold[0, 2]), "z": float(p_gold[0, 3]), "sig": float(sigs_gold[0])},
-            "logistics": {"a": float(p_gold[1, 0]), "b": float(p_gold[1, 1]), "g": float(p_gold[1, 2]), "z": float(p_gold[1, 3]), "sig": float(sigs_gold[1])},
-            "residential": {"a": float(p_gold[2, 0]), "b": float(p_gold[2, 1]), "g": float(p_gold[2, 2]), "z": float(p_gold[2, 3]), "sig": float(sigs_gold[2])},
+            "office": {"a": float(B_gold[0, 0]), "b": float(B_gold[0, 1]), "g": float(B_gold[0, 2]), "z": float(B_gold[0, 3]), "sig": float(sigs_gold[0])},
+            "logistics": {"a": float(B_gold[1, 0]), "b": float(B_gold[1, 1]), "g": float(B_gold[1, 2]), "z": float(B_gold[1, 3]), "sig": float(sigs_gold[1])},
+            "residential": {"a": float(B_gold[2, 0]), "b": float(B_gold[2, 1]), "g": float(B_gold[2, 2]), "z": float(B_gold[2, 3]), "sig": float(sigs_gold[2])},
         },
         "diagnostics": {
             "n_total": N, "n_are_rows": int(d["are_mask"].sum()),
             "n_office": int(m0.sum()), "n_logistics": int((win == 1).sum()), "n_residential": int(m2.sum()),
-            "falsif_gold": falsif_gold, "falsif_naive": falsif_naive, "falsif_rig": falsif_rig,
+            "ll_asc": round(ll_gold, 1), "ll_fp": round(ll_fp, 1),
+            "delta_ll_asc_vs_fp": round(ll_gold - ll_fp, 1),
+            "lr_asc_vs_fp": round(2.0 * (ll_gold - ll_fp), 1),
+            "falsif_gold": falsif_gold, "falsif_direct": falsif_direct,
+            "falsif_hurried": falsif_hurried, "falsif_rigorous": falsif_rigorous,
             "t_z1_office_ols": t_z1_off, "t_z2_office_ols": t_z2_off,
         },
     }
@@ -1090,7 +1116,10 @@ def run_step3(d):
             if np.any(dh <= 1e-12):
                 return 1e12
             return 0.5 * n_eff * (np.sum(np.log(dh)) - 2.0 * ld)
-        return minimize(nll, np.full(K, 0.5), bounds=[(0.02, 1.0)] * K, method="L-BFGS-B").x
+        return minimize(
+            nll, np.full(K, 0.45), bounds=[(0.02, 1.0)] * K,
+            method="L-BFGS-B", options={"ftol": 1e-13, "gtol": 1e-9},
+        ).x
 
     def fit_leontief_decorr(S_mat, weighted=False):
         iu = np.triu_indices(K, 1)
@@ -1102,7 +1131,7 @@ def run_step3(d):
                 R = C / np.outer(sd, sd)
                 return float(np.sum(R[iu]**2))
             return float(np.sum(C[iu]**2))
-        return minimize(obj, np.full(K, 0.5), bounds=[(0.02, 1.0)] * K, method="L-BFGS-B").x
+        return minimize(obj, np.full(K, 0.45), bounds=[(0.02, 1.0)] * K, method="L-BFGS-B").x
 
     r_gold = fit_leontief_mle(S_2w)
     gold_gm, gold_pr = metrics_from_r(r_gold)
@@ -1160,17 +1189,24 @@ def run_step3(d):
     S_shr = 0.98 * S_2w + 0.02 * np.diag(np.diag(S_2w))
     add_v("Leontief_MLE_Shrink02", fit_leontief_mle(S_shr))
 
-    # Rivals
+    # Rivals: SLQ, FLQ (delta=0.30), LOO-Mean OLS (R251), RowNorm A_off OLS, Eq-Aoff OLS, QtrOnly FIML, Uniform FIML
     r_slq = np.minimum(1.0, LQ)
-    def r_flq_fn(delta):
-        return np.minimum(1.0, LQ * ((np.log2(1.0 + e_share)) ** delta))
-    r_flq25 = r_flq_fn(0.25)
-    r_flq15 = r_flq_fn(0.15)
-    r_flq35 = r_flq_fn(0.35)
+    r_flq30 = np.minimum(1.0, LQ * ((np.log2(1.0 + e_share)) ** 0.30))
 
     A_off = A_nat.copy(); np.fill_diagonal(A_off, 0.0)
-    Z_off = X_2w @ A_off.T
-    r_ols_off = np.clip([np.dot(Z_off[:, k], X_2w[:, k]) / np.dot(Z_off[:, k], Z_off[:, k]) for k in range(K)], 0.0, 1.0)
+    r_loo_ols = np.zeros(K)
+    r_rn_ols = np.zeros(K)
+    r_eq_ols = np.zeros(K)
+    for k in range(K):
+        w_loo = np.ones(K) / (K - 1.0); w_loo[k] = 0.0
+        r_loo_ols[k] = np.clip((S_2w[k] @ w_loo) / (w_loo @ S_2w @ w_loo), 0.0, 1.0)
+        w_rn = A_off[k] / A_off[k].sum()
+        r_rn_ols[k] = np.clip((S_2w[k] @ w_rn) / (w_rn @ S_2w @ w_rn), 0.0, 1.0)
+        w_eq = A_off[k]
+        r_eq_ols[k] = np.clip((S_2w[k] @ w_eq) / (w_eq @ S_2w @ w_eq), 0.0, 1.0)
+
+    X_qonly = (Y_panel - Y_panel.mean(axis=0, keepdims=True)).reshape(N_obs, K)
+    r_qonly = fit_leontief_mle((X_qonly.T @ X_qonly) / N_obs)
 
     def nll_unif(x):
         rv = np.full(K, x[0])
@@ -1180,9 +1216,9 @@ def run_step3(d):
             return 1e12
         C = M_mat @ S_2w @ M_mat.T
         return 0.5 * N_obs * (np.sum(np.log(np.diag(C))) - 2.0 * ld)
-    r_unif = np.full(K, minimize(nll_unif, [0.5], bounds=[(0.02, 1.0)], method="L-BFGS-B").x[0])
+    r_unif = np.full(K, minimize(nll_unif, [0.45], bounds=[(0.02, 1.0)], method="L-BFGS-B").x[0])
     r_over = r_gold * 0.35
-    r_gen = r_gold * 0.40
+    r_gen = r_gold * 0.42
 
     def rms_off_corr(rv):
         M_mat = np.eye(K) - np.diag(rv) @ A_nat
@@ -1191,11 +1227,25 @@ def run_step3(d):
         R = C / np.outer(sd, sd)
         return float(np.sqrt(np.mean(R[np.triu_indices(K, 1)]**2)))
 
-    flq25_gm, flq25_pr = metrics_from_r(r_flq25)
-    flq15_gm, flq15_pr = metrics_from_r(r_flq15)
-    flq35_gm, flq35_pr = metrics_from_r(r_flq35)
+    def leontief_nll_val(rv):
+        M_mat = np.eye(K) - np.diag(rv) @ A_nat
+        _, ld = np.linalg.slogdet(M_mat)
+        C = M_mat @ S_2w @ M_mat.T
+        return float(0.5 * N_obs * (np.sum(np.log(np.diag(C))) - 2.0 * ld))
+
+    nll_s3_gold = leontief_nll_val(r_gold)
+    rms_g = rms_off_corr(r_gold)
+    rms_d = rms_off_corr(r_slq)
+    rms_h = rms_off_corr(r_loo_ols)
+    rms_r = rms_off_corr(r_rn_ols)
+    rms_f = rms_off_corr(r_flq30)
+
     slq_gm, slq_pr = metrics_from_r(r_slq)
-    ols_gm, ols_pr = metrics_from_r(r_ols_off)
+    flq30_gm, flq30_pr = metrics_from_r(r_flq30)
+    loo_gm, loo_pr = metrics_from_r(r_loo_ols)
+    rn_gm, rn_pr = metrics_from_r(r_rn_ols)
+    eq_gm, eq_pr = metrics_from_r(r_eq_ols)
+    qonly_gm, qonly_pr = metrics_from_r(r_qonly)
     unif_gm, unif_pr = metrics_from_r(r_unif)
     over_gm, over_pr = metrics_from_r(r_over)
     gen_gm, gen_pr = metrics_from_r(r_gen)
@@ -1219,29 +1269,39 @@ def run_step3(d):
         "spread_ret_pct": sp_pr,
         "r_gold": [float(x) for x in r_gold],
         "r_slq": [float(x) for x in r_slq],
-        "r_flq25": [float(x) for x in r_flq25],
-        "r_ols_off": [float(x) for x in r_ols_off],
+        "r_flq30": [float(x) for x in r_flq30],
+        "r_loo_ols": [float(x) for x in r_loo_ols],
+        "r_rn_ols": [float(x) for x in r_rn_ols],
+        "r_eq_ols": [float(x) for x in r_eq_ols],
         "r_unif_scalar": float(r_unif[0]),
         "direct_gva_eur_m": direct_gva_eur_m,
         "total_gva_eur_m": total_gva_eur_m,
         "variants": variants,
         "routes": {
             "direct": {"gva_mult": slq_gm, "retention_pct": slq_pr},
-            "hurried": {"gva_mult": flq25_gm, "retention_pct": flq25_pr},
-            "rigorous": {"gva_mult": ols_gm, "retention_pct": ols_pr},
+            "hurried": {"gva_mult": loo_gm, "retention_pct": loo_pr},
+            "rigorous": {"gva_mult": rn_gm, "retention_pct": rn_pr},
             "ofs": {"gva_mult": unif_gm, "retention_pct": unif_pr},
             "over": {"gva_mult": over_gm, "retention_pct": over_pr},
             "generous": {"gva_mult": gen_gm, "retention_pct": gen_pr},
-            "hedge": {"gva_mult": 0.8 * flq25_gm + 0.2 * gold_gm, "retention_pct": 0.8 * flq25_pr + 0.2 * gold_pr},
-            "cutoff": {"gva_mult": flq35_gm, "retention_pct": flq35_pr},
-            "cutoff_flq15": {"gva_mult": flq15_gm, "retention_pct": flq15_pr},
+            "hedge": {"gva_mult": 0.8 * loo_gm + 0.2 * gold_gm, "retention_pct": 0.8 * loo_pr + 0.2 * gold_pr},
+            "cutoff": {"gva_mult": flq30_gm, "retention_pct": flq30_pr},
+            "cutoff_eq_ols": {"gva_mult": eq_gm, "retention_pct": eq_pr},
+            "cutoff_qtr_fiml": {"gva_mult": qonly_gm, "retention_pct": qonly_pr},
         },
         "diagnostics": {
             "n_raw_panel": d["n_raw_panel"], "n_prov": d["n_prov"], "n_def": d["n_def"],
-            "rms_gold": rms_off_corr(r_gold),
-            "rms_direct": rms_off_corr(r_slq),
-            "rms_hurried": rms_off_corr(r_flq25),
-            "rms_rigorous": rms_off_corr(r_ols_off),
+            "rms_gold": rms_g,
+            "rms_direct": rms_d,
+            "rms_hurried": rms_h,
+            "rms_rigorous": rms_r,
+            "rms_flq30": rms_f,
+            "rms_ratio_rigorous": round(rms_r / rms_g, 1),
+            "rms_ratio_hurried": round(rms_h / rms_g, 1),
+            "rms_ratio_flq30": round(rms_f / rms_g, 1),
+            "dll_rigorous": round(leontief_nll_val(r_rn_ols) - nll_s3_gold, 1),
+            "dll_hurried": round(leontief_nll_val(r_loo_ols) - nll_s3_gold, 1),
+            "dll_flq30": round(leontief_nll_val(r_flq30) - nll_s3_gold, 1),
         },
     }
 
@@ -1255,11 +1315,8 @@ def build_phasing_trajectory(pack, s1_res, s2_res, s3_res):
     nat_share = fin["national_grant_share_pct"] / 100.0
     v_w = float(pack["s3"]["v_nat"] @ pack["s3"]["w_prog"])
 
-    # Ramp factors for outer-corridor ridership (phased opening 2029-2030) and TOD parcel activation
     ridership_ramp = {"2027": 0.00, "2028": 0.00, "2029": 0.45, "2030": 1.00, "2031": 1.00, "2032": 1.00}
     lvc_ramp = {"2027": 0.05, "2028": 0.12, "2029": 0.20, "2030": 0.25, "2031": 0.22, "2032": 0.16}
-    # Indicative commercial office LVC base: 48.5 ha = 485,000 m^2, 22% statutory capture on uplift
-    # Pre-rail unconditional office expected value (EUR/m^2) at A_pre=-0.60, X=0, Z0=0
     p_off = s2_res["params"]["office"]
     v_off_pre = float(np.exp(p_off["a"] + p_off["b"] * pack["s2"]["A_pre"] + 0.5 * p_off["sig"]**2))
     v_off_uplift_eur_sqm = v_off_pre * (s2_res["golden_up_pct"] / 100.0)
@@ -1287,7 +1344,7 @@ def build_phasing_trajectory(pack, s1_res, s2_res, s3_res):
             "total_type1_regional_gva_eur_m": round(tot_gva, 2),
             "indicative_office_lvc_eur_m": round(lvc_yr, 2),
             "projected_outer_branch_gain_k_day": round(s1_res["golden_gain_k"] * ridership_ramp[yr], 2),
-            "projected_metro_hrs_saved_k_day": round(s1_res["golden_hrs_k"] * ridership_ramp[yr], 3),
+            "projected_suburban_relief_k_day": round(s1_res["golden_sub_k"] * ridership_ramp[yr], 2),
         })
     return rows, round(tot_lvc_eur_m, 2), round(v_off_pre, 2)
 
@@ -1303,13 +1360,11 @@ def run_all(target_dir=TARGET_DIR, write_outputs=True):
 
     traj_rows, tot_lvc_m, v_off_pre = build_phasing_trajectory(pack, s1, s2, s3)
 
-    # Composite structural-invariant violation
     comp_gold = s1["diagnostics"]["cong_slope_gold"] + s2["diagnostics"]["falsif_gold"] + s3["diagnostics"]["rms_gold"]
-    comp_dir = s1["diagnostics"]["cong_slope_direct"] + s2["diagnostics"]["falsif_naive"] + s3["diagnostics"]["rms_direct"]
-    comp_hur = s1["diagnostics"]["cong_slope_hurried"] + s2["diagnostics"]["falsif_naive"] + s3["diagnostics"]["rms_hurried"]
-    comp_rig = s1["diagnostics"]["cong_slope_rigorous"] + s2["diagnostics"]["falsif_rig"] + s3["diagnostics"]["rms_rigorous"]
+    comp_dir = s1["diagnostics"]["cong_slope_direct"] + s2["diagnostics"]["falsif_direct"] + s3["diagnostics"]["rms_direct"]
+    comp_hur = s1["diagnostics"]["cong_slope_hurried"] + s2["diagnostics"]["falsif_hurried"] + s3["diagnostics"]["rms_hurried"]
+    comp_rig = s1["diagnostics"]["cong_slope_rigorous"] + s2["diagnostics"]["falsif_rigorous"] + s3["diagnostics"]["rms_rigorous"]
 
-    # Plan calls under key rival routes
     def route_call(rk):
         return plan_code_from_metrics(
             s1["routes"][rk]["gain_k"],
@@ -1320,19 +1375,17 @@ def run_all(target_dir=TARGET_DIR, write_outputs=True):
     calls = {rk: {"plan": route_call(rk)[0], "profile": list(route_call(rk)[1])}
              for rk in ("direct", "hurried", "rigorous", "generous", "hedge", "cutoff")}
 
-    # Single-drop calls (golden with one step hurried)
     drop_s1_plan, drop_s1_prof = plan_code_from_metrics(s1["routes"]["hurried"]["gain_k"], s2["golden_up_pct"], s3["golden_gva_mult"])
     drop_s2_plan, drop_s2_prof = plan_code_from_metrics(s1["golden_gain_k"], s2["routes"]["hurried"]["up_pct"], s3["golden_gva_mult"])
     drop_s3_plan, drop_s3_prof = plan_code_from_metrics(s1["golden_gain_k"], s2["golden_up_pct"], s3["routes"]["hurried"]["gva_mult"])
 
-    # Single-fix calls (reflex route with one step fixed)
     fix_s1_plan, _ = plan_code_from_metrics(s1["golden_gain_k"], s2["routes"]["hurried"]["up_pct"], s3["routes"]["hurried"]["gva_mult"])
     fix_s2_plan, _ = plan_code_from_metrics(s1["routes"]["hurried"]["gain_k"], s2["golden_up_pct"], s3["routes"]["hurried"]["gva_mult"])
     fix_s3_plan, _ = plan_code_from_metrics(s1["routes"]["hurried"]["gain_k"], s2["routes"]["hurried"]["up_pct"], s3["golden_gva_mult"])
 
     figures = {
         "task": "ag_task4",
-        "architecture": "v3",
+        "architecture": "v4",
         "as_of": "2025-12-31",
         "recommendation": plan_code,
         "recommendation_profile": list(prof),
@@ -1341,11 +1394,10 @@ def run_all(target_dir=TARGET_DIR, write_outputs=True):
             "tod_zoning_lvc": BAND_LABELS_M2[prof[1]],
             "national_cofinancing": BAND_LABELS_M3[prof[2]],
         },
-        # Graded figures (exact display rounding + unrounded values + bands)
         "F1a_outer_gain_k": round(s1["golden_gain_k"], 2),
         "F1a_band": [round(s1["band_gain_k"][0], 2), round(s1["band_gain_k"][1], 2)],
-        "F1b_commute_hrs_saved_k": round(s1["golden_hrs_k"], 3),
-        "F1b_band": [round(s1["band_hrs_k"][0], 3), round(s1["band_hrs_k"][1], 3)],
+        "F1b_suburban_relief_k": round(s1["golden_sub_k"], 2),
+        "F1b_band": [round(s1["band_sub_k"][0], 2), round(s1["band_sub_k"][1], 2)],
         "F2a_office_uplift_pct": round(s2["golden_up_pct"], 1),
         "F2a_band": [round(s2["band_up_pct"][0], 1), round(s2["band_up_pct"][1], 1)],
         "F2b_res_tod_hub_eur": round(s2["golden_res_eur"], 0),
@@ -1357,12 +1409,12 @@ def run_all(target_dir=TARGET_DIR, write_outputs=True):
         "F3b_band": [round(s3["band_ret_pct"][0], 2), round(s3["band_ret_pct"][1], 2)],
         "R1_panel_definitive_rows": int(pack["s3"]["n_def"]),
         "R5_composite_invariant": round(comp_gold, 4),
-        # Assembly counts (R1)
         "assembly_counts": {
             "od_pairs": int(pack["s1"]["M"] * pack["s1"]["J"]),
             "hubs": int(pack["s1"]["M"]),
             "core_hubs": int(pack["s1"]["is_core_hub"].sum()),
             "wards": int(pack["s1"]["J"]),
+            "suburban_wards": int(pack["s1"]["is_suburban_ward"].sum()),
             "outer_wards": int(pack["s1"]["is_outer_ward"].sum()),
             "total_daily_commuters_2025": int(pack["s1"]["W_hub"].sum()),
             "parcel_sales": int(pack["s2"]["N"]),
@@ -1371,7 +1423,6 @@ def run_all(target_dir=TARGET_DIR, write_outputs=True):
             "panel_provisional_rows": int(pack["s3"]["n_prov"]),
             "panel_definitive_rows": int(pack["s3"]["n_def"]),
         },
-        # Step details
         "step1": s1,
         "step2": s2,
         "step3": s3,
@@ -1415,6 +1466,7 @@ def run_all(target_dir=TARGET_DIR, write_outputs=True):
             "are_to_sqm": 100,
             "national_grant_pct": 55,
             "n_quarters": int(pack["s3"]["n_q"]),
+            "flq_delta": 0.30,
         },
         "rpc_bounds_pct": {
             "tradable_min_pct": round(100.0 * min(s3["r_gold"][:4]), 1),
@@ -1433,9 +1485,7 @@ def run_all(target_dir=TARGET_DIR, write_outputs=True):
         "seeds": {"S1": 4041, "S2": 4042, "S3": 4043},
     }
 
-    # Build effort.json (v6 schema tied directly to figures.json)
     golden_family_forcing = []
-    # Pair the 14 variants of each step index-wise to confirm 14 full system variants file Plan P2-Standard
     v1_list = list(s1["variants"].items())
     v2_list = list(s2["variants"].items())
     v3_list = list(s3["variants"].items())
@@ -1444,26 +1494,28 @@ def run_all(target_dir=TARGET_DIR, write_outputs=True):
         n2, d2 = v2_list[i]
         n3, d3 = v3_list[i]
         pc, _ = plan_code_from_metrics(d1["gain_k"], d2["up_pct"], d3["gva_mult"])
-        golden_family_forcing.append({
-            "name": f"{n1} + {n2} + {n3}",
-            "answer": pc,
-        })
+        golden_family_forcing.append({"name": f"{n1} + {n2} + {n3}", "answer": pc})
 
-    # Input perturbations by honest family spread (+/- 1x family spread on each fitted metric)
     perturbations = [
-        {"input": "Step 1 outer gain -1x family spread (-5.03k)", "answer": plan_code_from_metrics(s1["golden_gain_k"] - s1["spread_gain_k"], s2["golden_up_pct"], s3["golden_gva_mult"])[0]},
-        {"input": "Step 1 outer gain +1x family spread (+5.03k)", "answer": plan_code_from_metrics(s1["golden_gain_k"] + s1["spread_gain_k"], s2["golden_up_pct"], s3["golden_gva_mult"])[0]},
-        {"input": "Step 2 Office uplift -1x family spread (-5.81 pp)", "answer": plan_code_from_metrics(s1["golden_gain_k"], s2["golden_up_pct"] - s2["spread_up_pct"], s3["golden_gva_mult"])[0]},
-        {"input": "Step 2 Office uplift +1x family spread (+5.81 pp)", "answer": plan_code_from_metrics(s1["golden_gain_k"], s2["golden_up_pct"] + s2["spread_up_pct"], s3["golden_gva_mult"])[0]},
-        {"input": "Step 3 GVA multiplier -1x family spread (-0.0235)", "answer": plan_code_from_metrics(s1["golden_gain_k"], s2["golden_up_pct"], s3["golden_gva_mult"] - s3["spread_gva_mult"])[0]},
-        {"input": "Step 3 GVA multiplier +1x family spread (+0.0235)", "answer": plan_code_from_metrics(s1["golden_gain_k"], s2["golden_up_pct"], s3["golden_gva_mult"] + s3["spread_gva_mult"])[0]},
+        {"input": f"Step 1 outer gain -1x family spread (-{s1['spread_gain_k']:.2f}k)",
+         "answer": plan_code_from_metrics(s1["golden_gain_k"] - s1["spread_gain_k"], s2["golden_up_pct"], s3["golden_gva_mult"])[0]},
+        {"input": f"Step 1 outer gain +1x family spread (+{s1['spread_gain_k']:.2f}k)",
+         "answer": plan_code_from_metrics(s1["golden_gain_k"] + s1["spread_gain_k"], s2["golden_up_pct"], s3["golden_gva_mult"])[0]},
+        {"input": f"Step 2 Office uplift -1x family spread (-{s2['spread_up_pct']:.2f} pp)",
+         "answer": plan_code_from_metrics(s1["golden_gain_k"], s2["golden_up_pct"] - s2["spread_up_pct"], s3["golden_gva_mult"])[0]},
+        {"input": f"Step 2 Office uplift +1x family spread (+{s2['spread_up_pct']:.2f} pp)",
+         "answer": plan_code_from_metrics(s1["golden_gain_k"], s2["golden_up_pct"] + s2["spread_up_pct"], s3["golden_gva_mult"])[0]},
+        {"input": f"Step 3 GVA multiplier -1x family spread (-{s3['spread_gva_mult']:.4f})",
+         "answer": plan_code_from_metrics(s1["golden_gain_k"], s2["golden_up_pct"], s3["golden_gva_mult"] - s3["spread_gva_mult"])[0]},
+        {"input": f"Step 3 GVA multiplier +1x family spread (+{s3['spread_gva_mult']:.4f})",
+         "answer": plan_code_from_metrics(s1["golden_gain_k"], s2["golden_up_pct"], s3["golden_gva_mult"] + s3["spread_gva_mult"])[0]},
     ]
 
     effort = {
         "rubric": "v6",
         "steps": {
-            "R1": {"title": "2030 Outer Polder Branch commuting redistribution and travel-time savings", "hard": True, "share": 25.0},
-            "R2": {"title": "Dedicated transit-oriented station-precinct land-value capture", "hard": True, "share": 25.0},
+            "R1": {"title": "2030 Outer Polder Branch commuting redistribution and Suburban Ring relief", "hard": True, "share": 25.0},
+            "R2": {"title": "Dedicated station-precinct TOD land-value recovery from open ascending auctions", "hard": True, "share": 25.0},
             "R3": {"title": "Metropolitan input-output cross-hauling and regional GVA multiplier", "hard": True, "share": 25.0},
         },
         "results": [
@@ -1483,7 +1535,7 @@ def run_all(target_dir=TARGET_DIR, write_outputs=True):
             },
             {
                 "id": "R2",
-                "name": "2030 Outer Polder Branch commuting gain and hours saved",
+                "name": "2030 Outer Polder Branch commuting gain and Suburban Ring relief",
                 "graded_as": "Ask 1 (Step 1)",
                 "step": "R1",
                 "figure": "F1a_outer_gain_k",
@@ -1568,21 +1620,21 @@ def run_all(target_dir=TARGET_DIR, write_outputs=True):
                 "rescues": ["R2"],
             },
             {
-                "sentence": "Mixed-use metropolitan parcel sales are the upper envelope of competing Office, Logistics, and Residential bids.",
+                "sentence": "Open ascending municipal parcel auctions close at the final competing bidder's withdrawal price (second-order statistic B_(2)), requiring joint three-sector competing-risks valuation MLE.",
                 "rescues": ["R3"],
             },
             {
-                "sentence": "Open-economy cross-hauling lowers tradable sector RPCs far below location quotients and requires joint Leontief covariance inversion with its Jacobian.",
+                "sentence": "Open-economy cross-hauling lowers tradable sector RPCs far below location quotients and requires full-information Leontief precision-matrix MLE with its simultaneous Jacobian.",
                 "rescues": ["R4"],
             },
         ],
         "routes": [
-            {"name": "Golden (Mixed Logit + Alonso Competing-Bid MLE + Leontief Precision MLE)", "answer": plan_code, "golden": True},
+            {"name": "Golden (Mixed Logit + Ascending-Auction B_(2) MLE + Leontief Precision MLE)", "answer": plan_code, "golden": True},
             {"name": "Direct (Exp PPML + Stratified Linear OLS + SLQ)", "answer": calls["direct"]["plan"]},
-            {"name": "Reflex/Hurried (Tanner PPML + Stratified OLS + FLQ 0.25)", "answer": calls["hurried"]["plan"]},
-            {"name": "Rigorous Textbook (Cubic-Spline PPML + All-Feature Quad OLS + Eq-OLS no diag)", "answer": calls["rigorous"]["plan"]},
-            {"name": "Cutoff (Short-commute PPML + High-prob OLS + FLQ 0.35)", "answer": calls["cutoff"]["plan"]},
-            {"name": "Generous Over-Corrected (Rigid Nest + Over-Selectivity + 0.40x Import Cut)", "answer": calls["generous"]["plan"]},
+            {"name": "Reflex/Hurried (Tanner PPML + Binary Heckman ML All + LOO-Mean OLS)", "answer": calls["hurried"]["plan"]},
+            {"name": "Rigorous Textbook (Cubic-Spline PPML + First-Price B_(1) MLE + RowNorm A_off OLS)", "answer": calls["rigorous"]["plan"]},
+            {"name": "Cutoff (Short-commute PPML + Binary Heckman 2Step Own + FLQ 0.30)", "answer": calls["cutoff"]["plan"]},
+            {"name": "Generous Over-Corrected (Rigid Nest + Over-Selectivity + 0.42x Import Cut)", "answer": calls["generous"]["plan"]},
         ],
         "forcing": {
             "kind": "set",
@@ -1613,7 +1665,7 @@ def run_all(target_dir=TARGET_DIR, write_outputs=True):
                 },
                 {
                     "id": "S2",
-                    "name": "Alonso three-sector competing-bid upper-envelope land-auction selection",
+                    "name": "Open ascending municipal land-auction second-order-statistic valuation recovery",
                     "kind": "stump",
                     "step": "R2",
                     "precedent": ["L08", "L01"],
@@ -1653,6 +1705,6 @@ def run_all(target_dir=TARGET_DIR, write_outputs=True):
 
 if __name__ == "__main__":
     figs, eff = run_all(TARGET_DIR, write_outputs=True)
-    print(f"ANALYSIS OK: {figs['recommendation']} | M1={figs['F1a_outer_gain_k']}k ({figs['F1b_commute_hrs_saved_k']}k hrs) "
+    print(f"ANALYSIS OK: {figs['recommendation']} | M1={figs['F1a_outer_gain_k']}k ({figs['F1b_suburban_relief_k']}k sub relief) "
           f"| M2={figs['F2a_office_uplift_pct']}% (EUR {figs['F2b_res_tod_hub_eur']:.0f}/m^2) "
           f"| M3={figs['F3a_regional_gva_mult']} ({figs['F3b_prog_retention_pct']}%)")

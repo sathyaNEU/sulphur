@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write the complete 12-file input pack for ag_task4 (architecture v3) into an output directory.
+"""Write the complete 12-file input pack for ag_task4 (architecture v4) into an output directory.
 
 10 usable files across 6 domain-authentic formats (.pdf, .sqlite, .csv, .xlsx, .json, .tsv)
 plus 2 unlabelled non-CSV urban-planning distractors (.json, .tsv), all deterministically

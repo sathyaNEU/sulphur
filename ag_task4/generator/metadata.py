@@ -94,7 +94,7 @@ def write_metadata():
 
     meta = {
         "task": "ag_task4",
-        "architecture": "v3",
+        "architecture": "v4",
         "organization": "Rijn-Schie Metropolitan Spatial Planning Authority",
         "country": "Netherlands",
         "currency": "EUR",
@@ -109,13 +109,16 @@ def write_metadata():
         "stated_inputs": [
             "1,450.0", "1450.0", "1.45",
             "35.0", "58.0", "190.0", "260.0", "1.26", "1.59",
-            "100", "22.0", "55", "8,998", "998", "5,258", "5,744",
-            "20,000", "19,200", "48", "30", "22", "6", "50", "352", "93,527",
+            "100", "22.0", "55", "5,000", "6,085", "8,915",
+            "20,000", "19,200", "48", "30", "22", "13", "6", "50", "352", "93,527",
         ],
         "field_terms": [
             "Deltalijn",
             "Outer Polder Branch",
+            "Suburban Ring",
             "station-precinct zoning",
+            "open ascending public auctions",
+            "openbare veiling bij opbod",
             "land-value capture",
             "Type-I gross value added multiplier",
             "regional purchase coefficient",

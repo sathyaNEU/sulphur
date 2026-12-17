@@ -1,17 +1,17 @@
 # leak check, ag_task4
 
-**Verdict: REVIEW.** 12 files read, 25 golden figures and 20 candidate names taken from submission.md, 25 stump terms taken from the design note.
+**Verdict: REVIEW.** 12 files read, 25 golden figures and 21 candidate names taken from submission.md, 25 stump terms taken from the design note.
 
 LEAK stops the ship. REVIEW is a reader's call and the /leak-check command's solver's-eye pass reads every REVIEW line. INFO is a sweep that ran and found nothing or was skipped.
 
-Stump terms swept: structural, missed, standard, leontief, rigorous, parcel, hedonic, sector, spatial, golden, hurried, office, retention, alonso, disjoint, structural-invariant, direct, off-diagonal, uplift, dedicated, independent, reflex, composite, choice-set, inside
+Stump terms swept: ascending, structural, missed, standard, leontief, rigorous, parcel, spatial, relief, golden, hurried, sector, disjoint, structural-invariant, direct, office, off-diagonal, uplift, retention, dedicated, independent, reflex, composite, choice-set, inside
 
 ## 4 design-note vocabulary (REVIEW 2)
-- **REVIEW** `rsmsa_corridor_capacity_report.pdf`: 4 of 25 stump-paragraph terms appear (parcel, sector, spatial, office); read whether the document names the move
-- **REVIEW** `rsmsa_deltalijn_spatial_planning_framework.pdf`: 11 of 25 stump-paragraph terms appear (standard, parcel, sector, spatial, office, retention); read whether the document names the move
+- **REVIEW** `rsmsa_corridor_capacity_report.pdf`: 5 of 25 stump-paragraph terms appear (ascending, parcel, spatial, sector, office); read whether the document names the move
+- **REVIEW** `rsmsa_deltalijn_spatial_planning_framework.pdf`: 13 of 25 stump-paragraph terms appear (ascending, standard, parcel, spatial, relief, sector); read whether the document names the move
 
 ## 6 ranking artifacts (REVIEW 1)
-- **REVIEW** `rsmsa_deltalijn_spatial_planning_framework.pdf`: names 17 of 20 answer-set candidates beside numbers; confirm it does not rank them on the decision question
+- **REVIEW** `rsmsa_deltalijn_spatial_planning_framework.pdf`: names 18 of 21 answer-set candidates beside numbers; confirm it does not rank them on the decision question
 
 ## 10 container metadata (INFO 1)
 - **INFO** `-`: container gate PASS (PASS: 0 FAIL, 0 WARN)
@@ -94,3 +94,21 @@ Isolated Pass-3 `leak-reader` inspected a fresh scratch copy of the repaired `pr
   3. `rsmsa_deltalijn_spatial_planning_framework.pdf` (Sweep 6: names 17 of 20 answer-set candidates beside tier cutoffs): **`harmless`**.
 
 **Pass-3 isolated reader verdict:** `CLEAR` (0 `LEAK`, all 3 mechanical `REVIEW` lines ruled `harmless`).
+
+## Solver's-eye read (Pass 4, Architecture v4)
+
+Isolated Pass-4 `leak-reader` inspected a fresh scratch copy of `prompt.txt` and all 12 files in `target/` (including v4 Charter Section 2.2 Core-to-Suburban Ring daily commuting relief and Charter Section 3.3 / Capacity Brief Section 2 factual `openbare veiling bij opbod` open ascending public auction wording) without seeing `DESIGN_NOTE.md`, `submission.md`, `generator/`, `golden/`, or `runs/`:
+
+- **1. Method or step announced:** `none` — zero econometric estimators or analytical moves are named anywhere. Special evaluation of Charter Section 3.3 / Capacity Brief Section 2: stating that municipal land offices allocate unrestricted parcels via open ascending public auctions (`openbare veiling bij opbod`, closing to the highest-bidding sector at the withdrawal price of that last competing bid) is purely a factual description of the real-world market institution required for identifiability, NOT a methodological giveaway (zero mention of order statistics, second-order statistic, competing risks, Athey-Haile, selection bias, OLS bias, or Heckman).
+- **2. Candidates already ranked:** `none`.
+- **3. Helper-only artifact:** `none`.
+- **4. Answer leak:** `none` (zero graded figures in any file).
+- **5. Filed sentences read literally:** All operational charter clauses (Sections 1.2-1.4, 2.1-2.3, 3.1-3.3, 4.1-4.3) cleanly pin scope, fixed-hub/free-ward totals, Suburban Ring relief, exclusionary single-use valuation, arithmetic expectation, open ascending auction institution, metric unit standardization, empirical CBS output-panel RPCs, and definitive release vintage.
+- **6. One thing:** `none` — all three analytical pillars remain independent and substantive across separate archives.
+- **Realism and dates:** Clean December 2025 weekday mtimes (`2025-12-04` to `2025-12-30`), all internal record dates strictly before file mtimes, zero post-`2025-12-31` historical dates, clean `2013Q2-2025Q3` 50-quarter CBS span, clean monument epochs.
+- **REVIEW verdicts (all 3 mechanical REVIEW lines):**
+  1. `rsmsa_corridor_capacity_report.pdf` (Sweep 4: `ascending`, `parcel`, `spatial`, `sector`, `office`): **`harmless`** — routine authority baseline-inventory nouns plus factual Dutch auction format (`openbare veiling bij opbod`).
+  2. `rsmsa_deltalijn_spatial_planning_framework.pdf` (Sweep 4: `ascending`, `standard`, `parcel`, `spatial`, `relief`, `sector`, etc.): **`harmless`** — statutory charter operational definitions pinning WHAT and market mechanics while naming zero estimators.
+  3. `rsmsa_deltalijn_spatial_planning_framework.pdf` (Sweep 6: names 18 of 21 answer-set candidates beside tier cutoffs): **`harmless`** — neutral unranked statutory authorization matrix.
+
+**Pass-4 isolated reader verdict:** `CLEAR` (0 `LEAK`, all 3 mechanical `REVIEW` lines ruled `harmless`).

@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-17  
 **Repo / Branch:** `sathyaNEU/sulphur` on `main`  
-**Current status in `ag_task4/pipeline.json`:** `DESIGN` (Stage 2 — ready for surgical **v4** hardening of `core.py` and rebuild)  
+**Current status in `ag_task4/pipeline.json`:** **`READY` (Stage 5 — Architecture v4 hardening COMPLETED on 2026-12-17; 16/16 gates PASS, double byte-identical build, isolated `determinism-judge` `DETERMINISTIC`, isolated `leak-reader` `CLEAR`)**  
 **Domain / Analysis Type / Answer Shape:** `urban-regional-science` (`accessibility-agglomeration-location-analysis`) / `opportunity-sizing-decision` / `timeline` (2027-2032 Deltalijn Corridor phasing, station-precinct zoning, and national co-financing authorization for RSMSA, Zuid-Holland, Netherlands, EUR)
 
 ---

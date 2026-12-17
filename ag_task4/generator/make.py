@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Master Stage 3 build orchestrator for ag_task4 (architecture v3).
+"""Master Stage 3 build orchestrator for ag_task4 (architecture v4).
 
 Runs the full deterministic build order cleanly:
   1. build.py      -> cut target/ (12 multi-format files with distinct pre-as-of timestamps)
@@ -7,7 +7,7 @@ Runs the full deterministic build order cleanly:
   3. metadata.py   -> write metadata.json (provenance outside target/)
   4. deliver.py    -> build 3 golden deliverables (Calc-verified XLSX, CSV, PPTX) + target.zip & golden.zip
   5. writeup.py    -> generate submission.md from figures.json
-  6. checks.py     -> run 50+ Stage 3 bar-block, fork, realism, and consistency assertions
+  6. checks.py     -> run 60+ Stage 3 bar-block, fork, realism, and consistency assertions
   7. verify.py     -> run independent zero-shared-code verifier on shipped files
 """
 import os
@@ -34,7 +34,7 @@ def main():
         if r.returncode != 0:
             print(f"FAILED at {name} (exit {r.returncode})", file=sys.stderr)
             return r.returncode
-    print("MAKE PASS: full ag_task4 v3 build, deliverables, checks, and independent verify succeeded.")
+    print("MAKE PASS: full ag_task4 v4 build, deliverables, checks, and independent verify succeeded.")
     return 0
 
 

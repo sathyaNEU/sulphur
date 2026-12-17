@@ -2,12 +2,12 @@
   "rubric": "v6",
   "steps": {
     "R1": {
-      "title": "2030 Outer Polder Branch commuting redistribution and travel-time savings",
+      "title": "2030 Outer Polder Branch commuting redistribution and Suburban Ring relief",
       "hard": true,
       "share": 25.0
     },
     "R2": {
-      "title": "Dedicated transit-oriented station-precinct land-value capture",
+      "title": "Dedicated station-precinct TOD land-value recovery from open ascending auctions",
       "hard": true,
       "share": 25.0
     },
@@ -41,7 +41,7 @@
     },
     {
       "id": "R2",
-      "name": "2030 Outer Polder Branch commuting gain and hours saved",
+      "name": "2030 Outer Polder Branch commuting gain and Suburban Ring relief",
       "graded_as": "Ask 1 (Step 1)",
       "step": "R1",
       "figure": "F1a_outer_gain_k",
@@ -74,19 +74,19 @@
         "R1"
       ],
       "independent": "zuid_holland_mixed_use_parcel_sales.csv",
-      "golden": 222.7,
+      "golden": 225.5,
       "band": [
-        215.8,
-        231.6
+        218.7,
+        232.3
       ],
       "precedent": [
         "L08",
         "L01"
       ],
       "passes": {
-        "quick": 154.9,
-        "careful": 154.9,
-        "thorough": 222.7
+        "quick": 78.8,
+        "careful": 34.2,
+        "thorough": 225.5
       }
     },
     {
@@ -99,19 +99,19 @@
         "R1"
       ],
       "independent": "cbs_national_io_and_accounts.xlsx + regional_subzone_sector_output_panel.csv",
-      "golden": 1.488,
+      "golden": 1.419,
       "band": [
-        1.443,
-        1.533
+        1.376,
+        1.461
       ],
       "precedent": [
         "L26",
         "L08"
       ],
       "passes": {
-        "quick": 3.239,
-        "careful": 2.545,
-        "thorough": 1.488
+        "quick": 3.575,
+        "careful": 1.843,
+        "thorough": 1.419
       }
     },
     {
@@ -124,7 +124,7 @@
         "R3",
         "R4"
       ],
-      "golden": 0.0335,
+      "golden": 0.0328,
       "band": [
         0.0,
         0.05
@@ -133,9 +133,9 @@
         "L28"
       ],
       "passes": {
-        "quick": 0.4685,
-        "careful": 0.3138,
-        "thorough": 0.0335
+        "quick": 0.5869,
+        "careful": 0.5014,
+        "thorough": 0.0328
       }
     },
     {
@@ -168,13 +168,13 @@
       ]
     },
     {
-      "sentence": "Mixed-use metropolitan parcel sales are the upper envelope of competing Office, Logistics, and Residential bids.",
+      "sentence": "Open ascending municipal parcel auctions close at the final competing bidder's withdrawal price (second-order statistic B_(2)), requiring joint three-sector competing-risks valuation MLE.",
       "rescues": [
         "R3"
       ]
     },
     {
-      "sentence": "Open-economy cross-hauling lowers tradable sector RPCs far below location quotients and requires joint Leontief covariance inversion with its Jacobian.",
+      "sentence": "Open-economy cross-hauling lowers tradable sector RPCs far below location quotients and requires full-information Leontief precision-matrix MLE with its simultaneous Jacobian.",
       "rescues": [
         "R4"
       ]
@@ -182,7 +182,7 @@
   ],
   "routes": [
     {
-      "name": "Golden (Mixed Logit + Alonso Competing-Bid MLE + Leontief Precision MLE)",
+      "name": "Golden (Mixed Logit + Ascending-Auction B_(2) MLE + Leontief Precision MLE)",
       "answer": "Plan P2-Standard",
       "golden": true
     },
@@ -191,19 +191,19 @@
       "answer": "Plan P3-0-2"
     },
     {
-      "name": "Reflex/Hurried (Tanner PPML + Stratified OLS + FLQ 0.25)",
+      "name": "Reflex/Hurried (Tanner PPML + Binary Heckman ML All + LOO-Mean OLS)",
       "answer": "Plan P3-0-2"
     },
     {
-      "name": "Rigorous Textbook (Cubic-Spline PPML + All-Feature Quad OLS + Eq-OLS no diag)",
+      "name": "Rigorous Textbook (Cubic-Spline PPML + First-Price B_(1) MLE + RowNorm A_off OLS)",
       "answer": "Plan P3-0-2"
     },
     {
-      "name": "Cutoff (Short-commute PPML + High-prob OLS + FLQ 0.35)",
+      "name": "Cutoff (Short-commute PPML + Binary Heckman 2Step Own + FLQ 0.30)",
       "answer": "Plan P2-0-2"
     },
     {
-      "name": "Generous Over-Corrected (Rigid Nest + Over-Selectivity + 0.40x Import Cut)",
+      "name": "Generous Over-Corrected (Rigid Nest + Over-Selectivity + 0.42x Import Cut)",
       "answer": "Plan P1-2-0"
     }
   ],
@@ -211,59 +211,59 @@
     "kind": "set",
     "golden_family": [
       {
-        "name": "LogNormal_GH20 + Alonso_Normal_MLE + Leontief_MLE_2Way",
+        "name": "LogNormal_GH20 + AscAuction_Normal_Own + Leontief_MLE_2Way",
         "answer": "Plan P2-Standard"
       },
       {
-        "name": "LogNormal_GH12 + Alonso_Correlated_MLE + Decorr_GMM_Corr",
+        "name": "LogNormal_GH20_Pivot + AscAuction_Normal_AllCovs + Decorr_GMM_Corr",
         "answer": "Plan P2-Standard"
       },
       {
-        "name": "LogNormal_GH32 + Alonso_StudentT15_MLE + MinDist_Frobenius",
+        "name": "LogNormal_GH12 + AscAuction_Corr1Factor + MinDist_Frobenius",
         "answer": "Plan P2-Standard"
       },
       {
-        "name": "LogNormal_GH48 + Alonso_StudentT25_MLE + Leontief_QML_t15",
+        "name": "LogNormal_GH32 + AscAuction_StudentT15 + Leontief_QML_t15",
         "answer": "Plan P2-Standard"
       },
       {
-        "name": "LogNormal_QMC30 + Alonso_StudentT40_MLE + Leontief_QML_t30",
+        "name": "LogNormal_GH48 + AscAuction_StudentT25 + Leontief_QML_t30",
         "answer": "Plan P2-Standard"
       },
       {
-        "name": "LogNormal_QMC60 + Alonso_Logistic_MLE + Leontief_MLE_MacroReg",
+        "name": "LogNormal_QMC30 + AscAuction_StudentT40 + Leontief_MLE_MacroReg",
         "answer": "Plan P2-Standard"
       },
       {
-        "name": "Gamma_ML + Alonso_QuadGuard_MLE + Leontief_MLE_FirstDiff",
+        "name": "LogNormal_QMC60 + AscAuction_StudentT60 + Leontief_MLE_FirstDiff",
         "answer": "Plan P2-Standard"
       },
       {
-        "name": "Weibull_ML + Alonso_TrimX_1_99 + Decorr_GMM_FirstDiff",
+        "name": "Gamma_ML + AscAuction_Logistic + Decorr_GMM_FirstDiff",
         "answer": "Plan P2-Standard"
       },
       {
-        "name": "Invgauss_ML + Alonso_EarlyHalf + Leontief_MLE_Early",
+        "name": "Weibull_ML + AscAuction_QuadGuard + Leontief_MLE_Early",
         "answer": "Plan P2-Standard"
       },
       {
-        "name": "LatentClass_K3 + Alonso_LateHalf + Leontief_MLE_Late",
+        "name": "Invgauss_ML + AscAuction_TrimX_1_99 + Leontief_MLE_Late",
         "answer": "Plan P2-Standard"
       },
       {
-        "name": "LatentClass_K4 + Alonso_CoreSupport + Leontief_MLE_EvenZones",
+        "name": "LatentClass_K3 + AscAuction_TrimA_1_99 + Leontief_MLE_EvenZones",
         "answer": "Plan P2-Standard"
       },
       {
-        "name": "LatentClass_K5 + Dahl_Poly2_CF + Leontief_MLE_OddZones",
+        "name": "LatentClass_K4 + AscAuction_EarlyHalf + Leontief_MLE_OddZones",
         "answer": "Plan P2-Standard"
       },
       {
-        "name": "LogNormal_Drop5SmallHubs + Dahl_Poly3_CF + Leontief_MLE_Wins1",
+        "name": "LatentClass_K5 + AscAuction_LateHalf + Leontief_MLE_Wins1",
         "answer": "Plan P2-Standard"
       },
       {
-        "name": "LogNormal_Drop5LargeHubs + Lee1983_MNL_IMR + Leontief_MLE_Shrink02",
+        "name": "LogNormal_Drop5SmallHubs + AscAuction_CoreSupport + Leontief_MLE_Shrink02",
         "answer": "Plan P2-Standard"
       }
     ],
@@ -295,27 +295,27 @@
     ],
     "perturbations": [
       {
-        "input": "Step 1 outer gain -1x family spread (-5.03k)",
+        "input": "Step 1 outer gain -1x family spread (-6.93k)",
         "answer": "Plan P2-Standard"
       },
       {
-        "input": "Step 1 outer gain +1x family spread (+5.03k)",
+        "input": "Step 1 outer gain +1x family spread (+6.93k)",
         "answer": "Plan P2-Standard"
       },
       {
-        "input": "Step 2 Office uplift -1x family spread (-5.81 pp)",
+        "input": "Step 2 Office uplift -1x family spread (-4.94 pp)",
         "answer": "Plan P2-Standard"
       },
       {
-        "input": "Step 2 Office uplift +1x family spread (+5.81 pp)",
+        "input": "Step 2 Office uplift +1x family spread (+4.94 pp)",
         "answer": "Plan P2-Standard"
       },
       {
-        "input": "Step 3 GVA multiplier -1x family spread (-0.0235)",
+        "input": "Step 3 GVA multiplier -1x family spread (-0.0427)",
         "answer": "Plan P2-Standard"
       },
       {
-        "input": "Step 3 GVA multiplier +1x family spread (+0.0235)",
+        "input": "Step 3 GVA multiplier +1x family spread (+0.0427)",
         "answer": "Plan P2-Standard"
       }
     ]
@@ -351,7 +351,7 @@
       },
       {
         "id": "S2",
-        "name": "Alonso three-sector competing-bid upper-envelope land-auction selection",
+        "name": "Open ascending municipal land-auction second-order-statistic valuation recovery",
         "kind": "stump",
         "step": "R2",
         "precedent": [

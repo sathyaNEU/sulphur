@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build all three golden deliverables and cut target.zip and golden.zip for ag_task4 (v3).
+"""Build all three golden deliverables and cut target.zip and golden.zip for ag_task4 (v4).
 
 Deliverables (matching prompt.txt exactly):
   1. deltalijn_phasing_forecast.csv      (machine-readable 2027-2032 phasing schedule)
@@ -9,7 +9,7 @@ Deliverables (matching prompt.txt exactly):
 Strict anti-templating & golden-realism compliance:
   - Zero Step1/2/3, Falsification, F1/F2/F3, Method Grid, Drop-One, or Route Comparisons tabs.
   - Every summary cell formula-driven and verified via LibreOffice Calc recalculation (0 formula errors).
-  - Distinct post-as-of timestamps (< ship date 2026-12-16) and deterministic zip cuts.
+  - Distinct post-as-of timestamps (< ship date 2026-12-17) and deterministic zip cuts.
 """
 import csv
 import datetime as dt
@@ -68,7 +68,7 @@ def _write_phasing_csv(golden_dir, figs):
         "total_type1_regional_gva_eur_m",
         "indicative_office_lvc_eur_m",
         "projected_outer_branch_gain_k_day",
-        "projected_metro_hrs_saved_k_day",
+        "projected_suburban_relief_k_day",
         "dedicated_office_tod_uplift_pct",
         "dedicated_res_station_hub_eur_sqm",
         "deltalijn_type1_gva_multiplier",
@@ -92,7 +92,7 @@ def _write_phasing_csv(golden_dir, figs):
                 "total_type1_regional_gva_eur_m": f"{r['total_type1_regional_gva_eur_m']:.2f}",
                 "indicative_office_lvc_eur_m": f"{r['indicative_office_lvc_eur_m']:.2f}",
                 "projected_outer_branch_gain_k_day": f"{r['projected_outer_branch_gain_k_day']:.2f}",
-                "projected_metro_hrs_saved_k_day": f"{r['projected_metro_hrs_saved_k_day']:.3f}",
+                "projected_suburban_relief_k_day": f"{r['projected_suburban_relief_k_day']:.2f}",
                 "dedicated_office_tod_uplift_pct": f"{figs['F2a_office_uplift_pct']:.1f}",
                 "dedicated_res_station_hub_eur_sqm": f"{figs['F2b_res_tod_hub_eur']:.0f}",
                 "deltalijn_type1_gva_multiplier": f"{figs['F3a_regional_gva_mult']:.3f}",
@@ -204,7 +204,6 @@ def _write_appraisal_xlsx(golden_dir, figs):
         "Upper Threshold", "Statutory Band", "Authorized Mandate",
     ])
 
-    # Row 8: M1 (links to Commuting Network Forecast!E11)
     ws1.cell(row=8, column=1, value="2030 Core-to-Outer Polder Daily Commuting Gain")
     ws1.cell(row=8, column=2, value="='Commuting Network Forecast'!E12/1000").number_format = "0.00"
     ws1.cell(row=8, column=3, value="k commuters/day")
@@ -214,17 +213,15 @@ def _write_appraisal_xlsx(golden_dir, figs):
     ws1.cell(row=8, column=7, value='=IF(B8<D8,"Core Rail Spine Only",IF(B8<E8,"Core Rail + Outer Express BRT Feeder","Full Dual-Branch Heavy Rail"))')
     style_row(ws1, 8, 7)
 
-    # Row 9: F1b (links to Commuting Network Forecast!C15)
-    ws1.cell(row=9, column=1, value="Metropolitan Daily Commute-Hours Saved (All 48 Hubs)")
-    ws1.cell(row=9, column=2, value="='Commuting Network Forecast'!C15").number_format = "0.000"
-    ws1.cell(row=9, column=3, value="k hours/day")
+    ws1.cell(row=9, column=1, value="2030 Core-to-Suburban Ring Daily Commuting Relief")
+    ws1.cell(row=9, column=2, value="='Commuting Network Forecast'!C15").number_format = "0.00"
+    ws1.cell(row=9, column=3, value="k commuters/day")
     ws1.cell(row=9, column=4, value="-")
     ws1.cell(row=9, column=5, value="-")
     ws1.cell(row=9, column=6, value="Supporting KPI")
-    ws1.cell(row=9, column=7, value="Network-wide travel-time dividend under Plan P2-Standard")
+    ws1.cell(row=9, column=7, value="Peak commuter relief across 13 Suburban Ring wards under Plan P2-Standard")
     style_row(ws1, 9, 7)
 
-    # Row 10: M2 (links to Station Land-Value Model!C13)
     ws1.cell(row=10, column=1, value="Dedicated Commercial-Office TOD Land-Value Uplift")
     ws1.cell(row=10, column=2, value="='Station Land-Value Model'!C13").number_format = "0.0"
     ws1.cell(row=10, column=3, value="% uplift")
@@ -234,7 +231,6 @@ def _write_appraisal_xlsx(golden_dir, figs):
     ws1.cell(row=10, column=7, value='=IF(B10<D10,"Deficit-Grant Required TOD",IF(B10<E10,"Standard Commercial-Anchor TOD LVC","Self-Financing High-Yield TOD"))')
     style_row(ws1, 10, 7)
 
-    # Row 11: F2b (links to Station Land-Value Model!C14)
     ws1.cell(row=11, column=1, value="Dedicated Residential Station-Hub Expected Land Value")
     ws1.cell(row=11, column=2, value="='Station Land-Value Model'!C14").number_format = "#,##0"
     ws1.cell(row=11, column=3, value="EUR/m^2")
@@ -244,7 +240,6 @@ def _write_appraisal_xlsx(golden_dir, figs):
     ws1.cell(row=11, column=7, value="Arithmetic expected fiscal base at station hub (A_hub=+1.15)")
     style_row(ws1, 11, 7)
 
-    # Row 12: M3 (links to Regional Input-Output Model!C16)
     ws1.cell(row=12, column=1, value="Deltalijn Type-I Regional GVA Multiplier")
     ws1.cell(row=12, column=2, value="='Regional Input-Output Model'!C16").number_format = "0.000"
     ws1.cell(row=12, column=3, value="EUR/EUR")
@@ -254,7 +249,6 @@ def _write_appraisal_xlsx(golden_dir, figs):
     ws1.cell(row=12, column=7, value='=IF(B12<D12,"Extended 8-Year Co-Financing",IF(B12<E12,"6-Year Standard National Co-Financing","Accelerated 4-Year Growth Bond"))')
     style_row(ws1, 12, 7)
 
-    # Row 13: F3b (links to Regional Input-Output Model!C17)
     ws1.cell(row=13, column=1, value="Programme-Weighted Local Supply Retention")
     ws1.cell(row=13, column=2, value="='Regional Input-Output Model'!C17").number_format = "0.00"
     ws1.cell(row=13, column=3, value="% local share")
@@ -264,7 +258,6 @@ def _write_appraisal_xlsx(golden_dir, figs):
     ws1.cell(row=13, column=7, value="Direct-demand-weighted open-economy retention across 8 NACE sectors")
     style_row(ws1, 13, 7)
 
-    # Row 14: Combined Charter Plan Code
     ws1.cell(row=14, column=1, value="Authorized Charter Plan Designation")
     ws1.cell(row=14, column=2, value='=IF(AND(F8="Band 1",F10="Band 1",F12="Band 1"),"Plan P2-Standard","Other Plan")')
     ws1.cell(row=14, column=3, value="Band (1, 1, 1)")
@@ -282,7 +275,7 @@ def _write_appraisal_xlsx(golden_dir, figs):
         ("National Co-Financing Grant (55% Share)", "='2027-2032 Capital Trajectory'!C11", "6-Year Standard National Co-Financing"),
         ("Regional and Municipal Capital Share (45%)", "='2027-2032 Capital Trajectory'!D11", "Provincie Zuid-Holland and RSMSA municipalities"),
         ("Direct Programme Gross Value Added", "='2027-2032 Capital Trajectory'!E11", "National NACE value-added shares on EUR 1,450M"),
-        ("Total Type-I Regional Gross Value Added", "='2027-2032 Capital Trajectory'!F11", "Direct GVA times 1.488 Type-I regional multiplier"),
+        ("Total Type-I Regional Gross Value Added", "='2027-2032 Capital Trajectory'!F11", f"Direct GVA times {figs['F3a_regional_gva_mult']:.3f} Type-I regional multiplier"),
         ("Indicative Commercial-Office TOD LVC Yield", "='2027-2032 Capital Trajectory'!G11", "22% statutory capture on 48.5 ha upzoned office land"),
     ]
     for idx_f, (lbl, fml, note) in enumerate(fin_summary, 18):
@@ -294,14 +287,14 @@ def _write_appraisal_xlsx(golden_dir, figs):
         style_row(ws1, idx_f, 3, bold=(idx_f in (18, 22)), fill=(f_tot if idx_f in (18, 22) else None))
 
     ws1.freeze_panes = "A8"
-    for ci, w_col in enumerate([44, 16, 17, 15, 15, 16, 46], 1):
+    for ci, w_col in enumerate([44, 16, 17, 15, 15, 16, 48], 1):
         ws1.column_dimensions[get_column_letter(ci)].width = w_col
 
     # =========================================================================
     # Sheet 2: Commuting Network Forecast
     # =========================================================================
     ws2 = wb.create_sheet("Commuting Network Forecast")
-    ws2["A1"] = "2030 Outer Polder Branch Commuting Redistribution and Travel-Time Dividend"
+    ws2["A1"] = "2030 Outer Polder Branch Commuting Redistribution and Suburban Ring Relief"
     ws2["A1"].font = t_title
     ws2["A2"] = "Source: deltalijn_mobility_network.sqlite (48 employment hubs x 30 residential wards; 20-node LogNormal Mixed Logit)"
     ws2["A2"].font = t_sub
@@ -323,7 +316,6 @@ def _write_appraisal_xlsx(golden_dir, figs):
         ws2.cell(row=idx_w, column=7, value=f"=F{idx_w}-C{idx_w}").number_format = "#,##0.0"
         style_row(ws2, idx_w, 7)
 
-    # Row 12: Total Outer Polder Branch
     ws2.cell(row=12, column=1, value="TOTAL")
     ws2.cell(row=12, column=2, value="All 6 Outer Polder Branch Wards (from 22 Core Hubs)")
     for ci, col in [(3, "C"), (4, "D"), (5, "E"), (6, "F"), (7, "G")]:
@@ -333,13 +325,14 @@ def _write_appraisal_xlsx(golden_dir, figs):
 
     ws2["A14"] = "Committed Commuting Model Parameters and Metropolitan Summary"
     ws2["A14"].font = t_sec
+    hv = s1["historical_validation"]
     s1_meta = [
-        ("Metropolitan Daily Commute-Hours Saved (all 48 hubs x 30 wards, k hrs/day)", round(s1["golden_hrs_k"], 4), "0.000", f"Band: {figs['F1b_band'][0]:.3f} to {figs['F1b_band'][1]:.3f} k hrs/day"),
+        ("2030 Core-to-Suburban Ring Daily Commuting Relief (22 core hubs to 13 Suburban Ring wards, k/day)", round(s1["golden_sub_k"], 4), "0.00", f"Band: {figs['F1b_band'][0]:.2f} to {figs['F1b_band'][1]:.2f} k/day (2025 baseline {s1['diagnostics']['base_sub_k']:.2f}k/day)"),
         ("Core-to-Outer Polder Gain (thousands/day)", "=E12/1000", "0.00", f"Band: {figs['F1a_band'][0]:.2f} to {figs['F1a_band'][1]:.2f} k/day (Band 1: 35k to 58k)"),
         ("Fitted Log-Travel-Disutility Mean (mu_b)", round(s1["diagnostics"]["mu_b"], 4), "0.0000", "Implies median beta = exp(mu_b)"),
         ("Fitted Log-Travel-Disutility Dispersion (sigma_b)", round(s1["diagnostics"]["sig_b"], 4), "0.0000", "Captures continuous worker heterogeneity"),
-        ("Log-Likelihood Improvement over Cubic-Spline PPML (nats)", round(s1["diagnostics"]["nll_gain_over_spline"], 1), "#,##0.0", "Refutes IIA despite Spline R^2 = 0.941"),
-        ("Choice-Set Congestion Residual Slope (Mixed Logit vs Spline IIA)", round(s1["diagnostics"]["cong_slope_gold"], 4), "0.0000", f"Spline IIA leaves slope {s1['diagnostics']['cong_slope_rigorous']:.4f}"),
+        ("2022-2025 Upgraded-Pair Shift RMSE (352 pairs)", hv["backcast_2025_fit"]["lognormal_mxl"]["upg_rmse"], "0.00", f"Mixed Logit vs Spline PPML {hv['backcast_2025_fit']['spline_ppml']['upg_rmse']:.2f} and Power Pivot {hv['backcast_2025_fit']['power_pivot']['upg_rmse']:.2f}"),
+        ("Choice-Set Congestion Residual Slope (Mixed Logit vs Spline IIA)", round(s1["diagnostics"]["cong_slope_gold"], 4), "0.0000", f"Spline IIA leaves slope {s1['diagnostics']['cong_slope_rigorous']:.4f} (NLL gain {s1['diagnostics']['nll_gain_over_spline']:,.1f} nats)"),
     ]
     for idx_m, (lbl, val, fmt, note) in enumerate(s1_meta, 15):
         ws2.cell(row=idx_m, column=1, value=lbl)
@@ -352,38 +345,38 @@ def _write_appraisal_xlsx(golden_dir, figs):
 
     ws2["A22"] = "Alternative Preference Specifications and IIA Benchmarks"
     ws2["A22"].font = t_sec
-    style_hdr(ws2, 23, ["Specification", "Model Class", "Outer Gain (k/day)", "Metro Hrs Saved (k/day)", "Implied Corridor Mode"])
+    style_hdr(ws2, 23, ["Specification", "Model Class", "Outer Gain (k/day)", "Suburban Relief (k/day)", "Implied Corridor Mode"])
     s1_specs = [
-        ("LogNormal Mixed Logit (GH20, Primary)", "Random-Coefficient Choice", s1["golden_gain_k"], s1["golden_hrs_k"]),
-        ("LogNormal Mixed Logit (GH48)", "Random-Coefficient Choice", s1["variants"]["LogNormal_GH48"]["gain_k"], s1["variants"]["LogNormal_GH48"]["hrs_k"]),
-        ("Latent-Class Logit (K=4 Classes)", "Discrete-Mixture Choice", s1["variants"]["LatentClass_K4"]["gain_k"], s1["variants"]["LatentClass_K4"]["hrs_k"]),
-        ("Inverse-Gaussian Mixed Logit", "Random-Coefficient Choice", s1["variants"]["Invgauss_ML"]["gain_k"], s1["variants"]["Invgauss_ML"]["hrs_k"]),
-        ("Gamma Mixed Logit", "Random-Coefficient Choice", s1["variants"]["Gamma_ML"]["gain_k"], s1["variants"]["Gamma_ML"]["hrs_k"]),
-        ("Cubic-Spline PPML Gravity (IIA Benchmark)", "Homogeneous IIA (Biased)", s1["routes"]["rigorous"]["gain_k"], s1["routes"]["rigorous"]["hrs_k"]),
-        ("Tanner-Gamma PPML Gravity (IIA Benchmark)", "Homogeneous IIA (Biased)", s1["routes"]["hurried"]["gain_k"], s1["routes"]["hurried"]["hrs_k"]),
+        ("LogNormal Mixed Logit (GH20, Primary)", "Random-Coefficient Choice", s1["golden_gain_k"], s1["golden_sub_k"]),
+        ("LogNormal Mixed Logit Observed-Flow Pivot (GH20)", "Random-Coefficient Choice", s1["variants"]["LogNormal_GH20_Pivot"]["gain_k"], s1["variants"]["LogNormal_GH20_Pivot"]["sub_k"]),
+        ("Latent-Class Logit (K=4 Classes)", "Discrete-Mixture Choice", s1["variants"]["LatentClass_K4"]["gain_k"], s1["variants"]["LatentClass_K4"]["sub_k"]),
+        ("Gamma Mixed Logit", "Random-Coefficient Choice", s1["variants"]["Gamma_ML"]["gain_k"], s1["variants"]["Gamma_ML"]["sub_k"]),
+        ("Cubic-Spline PPML Gravity (IIA Benchmark)", "Homogeneous IIA (Biased)", s1["routes"]["rigorous"]["gain_k"], s1["routes"]["rigorous"]["sub_k"]),
+        ("Tanner-Gamma PPML Gravity (IIA Benchmark)", "Homogeneous IIA (Biased)", s1["routes"]["hurried"]["gain_k"], s1["routes"]["hurried"]["sub_k"]),
+        ("Power-Law Observed-Flow Pivot (IIA Benchmark)", "Homogeneous IIA Pivot (Biased)", s1["routes"]["pow_pivot"]["gain_k"], s1["routes"]["pow_pivot"]["sub_k"]),
     ]
-    for idx_sp, (nm, cls, gv, hv) in enumerate(s1_specs, 24):
+    for idx_sp, (nm, cls, gv, sv) in enumerate(s1_specs, 24):
         ws2.cell(row=idx_sp, column=1, value=nm)
         ws2.cell(row=idx_sp, column=2, value=cls)
         ws2.cell(row=idx_sp, column=3, value=round(gv, 2)).number_format = "0.00"
-        ws2.cell(row=idx_sp, column=4, value=round(hv, 3)).number_format = "0.000"
+        ws2.cell(row=idx_sp, column=4, value=round(sv, 2)).number_format = "0.00"
         ws2.cell(row=idx_sp, column=5, value=f'=IF(C{idx_sp}<35,"Core Rail Only",IF(C{idx_sp}<58,"Core Rail + Express BRT","Full Heavy Rail"))')
         style_row(ws2, idx_sp, 5, fill=(f_warn if "Biased" in cls else (f_acc if "Primary" in nm else None)))
 
     ws2.freeze_panes = "A6"
-    for ci, w_col in enumerate([26, 28, 18, 20, 22, 22, 22], 1):
+    for ci, w_col in enumerate([26, 28, 18, 22, 24, 22, 22], 1):
         ws2.column_dimensions[get_column_letter(ci)].width = w_col
 
     # =========================================================================
     # Sheet 3: Station Land-Value Model
     # =========================================================================
     ws3 = wb.create_sheet("Station Land-Value Model")
-    ws3["A1"] = "Exclusionary TOD Station-Precinct Land-Value Appraisal (Alonso 3-Sector Bid-Rent Model)"
+    ws3["A1"] = "Exclusionary TOD Station-Precinct Land-Value Appraisal (Open Ascending Auction Model)"
     ws3["A1"].font = t_title
-    ws3["A2"] = "Source: zuid_holland_mixed_use_parcel_sales.csv (20,000 sales standardized to EUR/m^2) + deltalijn_station_precinct_zoning_plan.json"
+    ws3["A2"] = "Source: zuid_holland_mixed_use_parcel_sales.csv (20,000 openbare veiling bij opbod sales standardized to EUR/m^2) + deltalijn_station_precinct_zoning_plan.json"
     ws3["A2"].font = t_sub
 
-    ws3["A4"] = "Structural Three-Sector Latent Bid-Rent Parameters (Competing-Bid Normal MLE)"
+    ws3["A4"] = "Structural Three-Sector Private Bid Parameters (Ascending-Auction Second-Order-Statistic MLE)"
     ws3["A4"].font = t_sec
     style_hdr(ws3, 5, [
         "Land-Use Sector", "Observed Auction Wins", "Intercept (a_k)",
@@ -403,16 +396,15 @@ def _write_appraisal_xlsx(golden_dir, figs):
         ws3.cell(row=idx_s, column=6, value=round(prm["z"], 5)).number_format = "0.0000"
         ws3.cell(row=idx_s, column=7, value=round(prm["sig"], 5)).number_format = "0.0000"
         style_row(ws3, idx_s, 7)
-    ws3.cell(row=9, column=1, value="Total Mixed-Use Auction Sample (2020-2025)")
+    ws3.cell(row=9, column=1, value="Total Mixed-Use Open Ascending Auction Sample (2020-2025)")
     ws3.cell(row=9, column=2, value="=SUM(B6:B8)").number_format = "#,##0"
-    ws3.cell(row=9, column=3, value=f"Includes {s2['diagnostics']['n_are_rows']} pre-2021 Dutch are records converted at 100 m^2/are")
+    ws3.cell(row=9, column=3, value=f"Includes {s2['diagnostics']['n_are_rows']} pre-2021 Dutch are records converted at 100 m^2/are (Delta LL +{s2['diagnostics']['delta_ll_asc_vs_fp']:,.1f} nats vs First-Price B_(1))")
     ws3.merge_cells("C9:G9")
     style_row(ws3, 9, 7, bold=True, fill=f_tot)
 
     ws3["A11"] = "Zoning Target Evaluation Coordinates and Committed TOD Appraisal Results"
     ws3["A11"].font = t_sec
     style_hdr(ws3, 12, ["Appraisal Parameter / Output", "Coordinate / Formula Basis", "Value", "Unit", "Charter Band / Note"])
-    # Row 13: Dedicated Office TOD Uplift (%) via exact live Excel formula!
     ws3.cell(row=13, column=1, value="Dedicated Commercial-Office TOD Percentage Uplift")
     ws3.cell(row=13, column=2, value="A_pre = -0.60 to A_post = +0.90 (delta = 1.50)")
     ws3.cell(row=13, column=3, value="=100*(EXP(D6*(0.90-(-0.60)))-1)").number_format = "0.0"
@@ -420,7 +412,6 @@ def _write_appraisal_xlsx(golden_dir, figs):
     ws3.cell(row=13, column=5, value=f"Band {figs['F2a_band'][0]:.1f}% to {figs['F2a_band'][1]:.1f}% (Charter Band 1: 190% to 260%)")
     style_row(ws3, 13, 5, bold=True, fill=f_acc)
 
-    # Row 14: Dedicated Residential Station-Hub Expected Land Value (EUR/m^2) via exact live Excel formula!
     ws3.cell(row=14, column=1, value="Dedicated Residential Station-Hub Expected Land Value")
     ws3.cell(row=14, column=2, value="A_hub = +1.15, X_ref = 0.10, Z2_ref = 0.15 (arithmetic mean)")
     ws3.cell(row=14, column=3, value="=EXP(C8+D8*1.15+E8*0.10+F8*0.15+0.5*G8^2)").number_format = "#,##0.0"
@@ -435,17 +426,17 @@ def _write_appraisal_xlsx(golden_dir, figs):
     ws3.cell(row=15, column=5, value="Baseline for 48.5 ha upzoned commercial-office LVC projection")
     style_row(ws3, 15, 5)
 
-    ws3["A17"] = "Competing-Bid Selectivity Specifications vs Unadjusted Hedonic Benchmarks"
+    ws3["A17"] = "Ascending-Auction Valuation Specifications vs Misspecified Benchmarks"
     ws3["A17"].font = t_sec
     style_hdr(ws3, 18, ["Specification", "Model Class", "Office TOD Uplift (%)", "Res. Hub Value (EUR/m^2)", "Implied TOD Regime"])
     s2_specs = [
-        ("Alonso 3-Sector Normal MLE (Primary)", "Structural Competing-Bid", s2["golden_up_pct"], s2["golden_res_eur"]),
-        ("Correlated Trivariate-Normal Alonso MLE", "Structural Competing-Bid", s2["variants"]["Alonso_Correlated_MLE"]["up_pct"], s2["variants"]["Alonso_Correlated_MLE"]["res_eur"]),
-        ("Student-t (df=15) Competing-Bid MLE", "Structural Competing-Bid", s2["variants"]["Alonso_StudentT15_MLE"]["up_pct"], s2["variants"]["Alonso_StudentT15_MLE"]["res_eur"]),
-        ("Dahl (2002) Degree-2 Multinomial Control Function", "Semiparametric Selection", s2["variants"]["Dahl_Poly2_CF"]["up_pct"], s2["variants"]["Dahl_Poly2_CF"]["res_eur"]),
-        ("Lee (1983) Multinomial-Logit IMR", "Semiparametric Selection", s2["variants"]["Lee1983_MNL_IMR"]["up_pct"], s2["variants"]["Lee1983_MNL_IMR"]["res_eur"]),
-        ("Stratified Linear Hedonic OLS (Unadjusted)", "Naive Mixed-Use OLS (Biased)", s2["routes"]["hurried"]["up_pct"], s2["routes"]["hurried"]["res_eur"]),
-        ("All-Feature + Access^2 Hedonic OLS (Unadjusted)", "CV-Winning OLS (Biased)", s2["routes"]["rigorous"]["up_pct"], s2["routes"]["rigorous"]["res_eur"]),
+        ("Ascending-Auction 3-Sector Normal MLE (Primary)", "Structural Ascending Auction", s2["golden_up_pct"], s2["golden_res_eur"]),
+        ("Unrestricted All-Covariate Ascending-Auction MLE", "Structural Ascending Auction", s2["variants"]["AscAuction_Normal_AllCovs"]["up_pct"], s2["variants"]["AscAuction_Normal_AllCovs"]["res_eur"]),
+        ("Correlated 1-Factor Ascending-Auction MLE", "Structural Ascending Auction", s2["variants"]["AscAuction_Corr1Factor"]["up_pct"], s2["variants"]["AscAuction_Corr1Factor"]["res_eur"]),
+        ("Student-t (df=15) Ascending-Auction MLE", "Structural Ascending Auction", s2["variants"]["AscAuction_StudentT15"]["up_pct"], s2["variants"]["AscAuction_StudentT15"]["res_eur"]),
+        ("First-Price B_(1) 3-Sector MLE (Misspecified Format)", "Wrong Auction Format (Biased)", s2["routes"]["rigorous"]["up_pct"], s2["routes"]["rigorous"]["res_eur"]),
+        ("Binary Heckman ML (All Covariates, Misspecified)", "Runner-Up Selection (Biased)", s2["routes"]["hurried"]["up_pct"], s2["routes"]["hurried"]["res_eur"]),
+        ("Stratified Linear Hedonic OLS (Unadjusted)", "Naive Runner-Up OLS (Biased)", s2["routes"]["direct"]["up_pct"], s2["routes"]["direct"]["res_eur"]),
     ]
     for idx_sp, (nm, cls, upv, rv) in enumerate(s2_specs, 19):
         ws3.cell(row=idx_sp, column=1, value=nm)
@@ -456,7 +447,7 @@ def _write_appraisal_xlsx(golden_dir, figs):
         style_row(ws3, idx_sp, 5, fill=(f_warn if "Biased" in cls else (f_acc if "Primary" in nm else None)))
 
     ws3.freeze_panes = "A6"
-    for ci, w_col in enumerate([44, 38, 18, 22, 42, 18, 22], 1):
+    for ci, w_col in enumerate([46, 38, 18, 22, 44, 18, 22], 1):
         ws3.column_dimensions[get_column_letter(ci)].width = w_col
 
     # =========================================================================
@@ -468,13 +459,12 @@ def _write_appraisal_xlsx(golden_dir, figs):
     ws4["A2"] = "Source: cbs_national_io_and_accounts.xlsx + regional_subzone_sector_output_panel.csv (19,200 DEFINITIVE rows, 48 zones x 50 quarters 2013Q2-2025Q3)"
     ws4["A2"].font = t_sub
 
-    ws4["A4"] = "Sector-Specific Supply Retention Estimates vs Location Quotient Benchmarks"
+    ws4["A4"] = "Sector-Specific Supply Retention Estimates vs Non-Survey and Single-Equation Benchmarks"
     ws4["A4"].font = t_sec
     style_hdr(ws4, 5, [
         "NACE Code", "Industry Group", "Direct Capex (EUR M)", "Demand Weight (w_k)",
-        "VA Share (v_k)", "ZH LQ", "FLQ (delta=0.25)", "Eq-OLS (Biased)", "Leontief MLE RPC (r_k)",
+        "VA Share (v_k)", "ZH LQ", "FLQ (delta=0.30)", "LOO-Mean OLS (Biased)", "Leontief MLE RPC (r_k)",
     ])
-    # Load A_nat, v_nat, w_prog, LQ cleanly from pack
     from analysis import load_pack
     pk = load_pack(TARGET_DIR)["s3"]
     for i in range(8):
@@ -485,8 +475,8 @@ def _write_appraisal_xlsx(golden_dir, figs):
         ws4.cell(row=rn, column=4, value=f"=C{rn}/$C$14").number_format = "0.0000"
         ws4.cell(row=rn, column=5, value=round(float(pk["v_nat"][i]), 4)).number_format = "0.0000"
         ws4.cell(row=rn, column=6, value=round(float(pk["LQ"][i]), 4)).number_format = "0.0000"
-        ws4.cell(row=rn, column=7, value=round(float(s3["r_flq25"][i]), 4)).number_format = "0.0000"
-        ws4.cell(row=rn, column=8, value=round(float(s3["r_ols_off"][i]), 4)).number_format = "0.0000"
+        ws4.cell(row=rn, column=7, value=round(float(s3["r_flq30"][i]), 4)).number_format = "0.0000"
+        ws4.cell(row=rn, column=8, value=round(float(s3["r_loo_ols"][i]), 4)).number_format = "0.0000"
         ws4.cell(row=rn, column=9, value=round(float(s3["r_gold"][i]), 4)).number_format = "0.0000"
         style_row(ws4, rn, 9)
 
@@ -501,7 +491,6 @@ def _write_appraisal_xlsx(golden_dir, figs):
     ws4.cell(row=14, column=9, value="=SUMPRODUCT(D6:D13,I6:I13)").number_format = "0.0000"
     style_row(ws4, 14, 9, bold=True, fill=f_sub)
 
-    # Rows 16-20: Committed Type-I GVA Multiplier and Direct/Total GVA
     ws4.cell(row=16, column=1, value="Committed Type-I Regional GVA Multiplier")
     ws4.merge_cells("A16:B16")
     ws4.cell(row=16, column=3, value="=C19/C18").number_format = "0.000"
@@ -539,8 +528,9 @@ def _write_appraisal_xlsx(golden_dir, figs):
         ("Student-t (df=15) Structural QML", "Structural Covariance", s3["variants"]["Leontief_QML_t15"]["gva_mult"], s3["variants"]["Leontief_QML_t15"]["retention_pct"]),
         ("Macro-Regressed Leontief Precision MLE", "Structural Covariance", s3["variants"]["Leontief_MLE_MacroReg"]["gva_mult"], s3["variants"]["Leontief_MLE_MacroReg"]["retention_pct"]),
         ("Quarter-Demeaned First-Diff Leontief MLE", "Structural Covariance", s3["variants"]["Leontief_MLE_FirstDiff"]["gva_mult"], s3["variants"]["Leontief_MLE_FirstDiff"]["retention_pct"]),
-        ("Equation-by-Equation Intermediate OLS (No Diag)", "Simultaneity-Biased OLS", s3["routes"]["rigorous"]["gva_mult"], s3["routes"]["rigorous"]["retention_pct"]),
-        ("Flegg Location Quotient (delta=0.25)", "Non-Survey LQ (Biased)", s3["routes"]["hurried"]["gva_mult"], s3["routes"]["hurried"]["retention_pct"]),
+        ("Row-Normalized A_off Panel OLS (Simultaneity Biased)", "Simultaneity-Biased OLS", s3["routes"]["rigorous"]["gva_mult"], s3["routes"]["rigorous"]["retention_pct"]),
+        ("Leave-One-Out Mean Panel OLS (Simultaneity Biased)", "Simultaneity-Biased OLS", s3["routes"]["hurried"]["gva_mult"], s3["routes"]["hurried"]["retention_pct"]),
+        ("Flegg Location Quotient (delta=0.30)", "Non-Survey LQ (Biased)", s3["routes"]["cutoff"]["gva_mult"], s3["routes"]["cutoff"]["retention_pct"]),
         ("Simple Location Quotient (SLQ)", "Non-Survey LQ (Biased)", s3["routes"]["direct"]["gva_mult"], s3["routes"]["direct"]["retention_pct"]),
     ]
     for idx_sp, (nm, cls, gmv, prv) in enumerate(s3_specs, 23):
@@ -552,7 +542,7 @@ def _write_appraisal_xlsx(golden_dir, figs):
         style_row(ws4, idx_sp, 5, fill=(f_warn if "Biased" in cls else (f_acc if "Primary" in nm else None)))
 
     ws4.freeze_panes = "A6"
-    for ci, w_col in enumerate([18, 46, 18, 18, 16, 12, 16, 16, 20], 1):
+    for ci, w_col in enumerate([18, 46, 18, 18, 16, 12, 16, 20, 20], 1):
         ws4.column_dimensions[get_column_letter(ci)].width = w_col
 
     # =========================================================================
@@ -567,7 +557,7 @@ def _write_appraisal_xlsx(golden_dir, figs):
     style_hdr(ws5, 4, [
         "Year", "Direct Capex (EUR M)", "National Co-Financing (55%)", "Regional Share (45%)",
         "Direct GVA (EUR M)", "Total Type-I GVA (EUR M)", "Indicative Office LVC (EUR M)",
-        "Outer Branch Gain (k/day)", "Metro Hrs Saved (k/day)",
+        "Outer Branch Gain (k/day)", "Suburban Relief (k/day)",
     ])
     for idx_y, r in enumerate(figs["phasing_trajectory_2027_2032"], 5):
         ws5.cell(row=idx_y, column=1, value=r["year"])
@@ -578,14 +568,14 @@ def _write_appraisal_xlsx(golden_dir, figs):
         ws5.cell(row=idx_y, column=6, value=f"=E{idx_y}*'Regional Input-Output Model'!$C$16").number_format = "#,##0.00"
         ws5.cell(row=idx_y, column=7, value=r["indicative_office_lvc_eur_m"]).number_format = "#,##0.00"
         ws5.cell(row=idx_y, column=8, value=r["projected_outer_branch_gain_k_day"]).number_format = "0.00"
-        ws5.cell(row=idx_y, column=9, value=r["projected_metro_hrs_saved_k_day"]).number_format = "0.000"
+        ws5.cell(row=idx_y, column=9, value=r["projected_suburban_relief_k_day"]).number_format = "0.00"
         style_row(ws5, idx_y, 9)
 
     ws5.cell(row=11, column=1, value="2027-2032 Total / 2030 Steady State")
     for ci, col in [(2, "B"), (3, "C"), (4, "D"), (5, "E"), (6, "F"), (7, "G")]:
         ws5.cell(row=11, column=ci, value=f"=SUM({col}5:{col}10)").number_format = "#,##0.00"
     ws5.cell(row=11, column=8, value="=MAX(H5:H10)").number_format = "0.00"
-    ws5.cell(row=11, column=9, value="=MAX(I5:I10)").number_format = "0.000"
+    ws5.cell(row=11, column=9, value="=MAX(I5:I10)").number_format = "0.00"
     style_row(ws5, 11, 9, bold=True, fill=f_sub)
 
     ws5.freeze_panes = "A5"
@@ -605,19 +595,19 @@ def _write_appraisal_xlsx(golden_dir, figs):
     notes = [
         ("As-Of Cutoff & Price Base", "All records close cleanly at 31 December 2025; monetary values are denominated in 2025 constant EUR."),
         ("Scope Exclusions", "Provincial recreational bicycle path counters (provincial_cycling_counter_monthly.json) and municipal listed-monument conservation registers (zuid_holland_heritage_monuments.tsv) are excluded per Charter Section 1.4."),
-        ("Commuting Network Assembly", f"Uses peak door-to-door rail/transit-equivalent travel times (2025 and 2030) from deltalijn_mobility_network.sqlite across {ac['hubs']} employment hubs and {ac['wards']} residential wards ({ac['total_daily_commuters_2025']:,} weekday commuters; {ac['core_hubs']} core hubs to {ac['outer_wards']} Outer Polder Branch wards), holding 2025 hub employment fixed while ward totals adjust freely (Charter Section 2.1) and validated on the 352-pair 2022-2025 timetable acceleration archive in historical_commuting_2022 (Charter Section 2.3)."),
-        ("Cadastral Unit Standardization", f"All {ac['parcel_sales']:,} mixed-use parcel auctions in zuid_holland_mixed_use_parcel_sales.csv parsed with semicolon delimiters and European comma decimals; {ac['legacy_are_rows']} pre-2021 records in Dutch ares converted to EUR/m^2 at 100 m^2 per are per Charter Section 3.3."),
+        ("Commuting Network Assembly", f"Uses peak door-to-door rail/transit-equivalent travel times (2025 and 2030) from deltalijn_mobility_network.sqlite across {ac['hubs']} employment hubs and {ac['wards']} residential wards ({ac['total_daily_commuters_2025']:,} weekday commuters; {ac['core_hubs']} core hubs to {ac['outer_wards']} Outer Polder Branch wards and {ac['suburban_wards']} intermediate Suburban Ring wards), holding 2025 hub employment fixed while ward totals adjust freely (Charter Sections 2.1 and 2.2) and validated on the 352-pair 2022-2025 timetable acceleration archive in historical_commuting_2022 (Charter Section 2.3)."),
+        ("Open Ascending Land Auctions & Unit Hygiene", f"All {ac['parcel_sales']:,} mixed-use open ascending public auction closings (openbare veiling bij opbod, closing to the highest-bidding sector at the withdrawal price of the last competing bidder) in zuid_holland_mixed_use_parcel_sales.csv are parsed with semicolon delimiters and European comma decimals; {ac['legacy_are_rows']} pre-2021 records in Dutch ares convert to EUR/m^2 at 100 m^2 per are per Charter Section 3.3."),
         ("Regional Accounts Vintage & Retention Basis", f"Regional purchase coefficients measure observed metropolitan supply retention empirically from the CBS sub-regional quarterly output panel rather than non-survey employment ratios or location quotients (Charter Section 4.2), filtered strictly to the {ac['panel_definitive_rows']:,} latest DEFINITIVE CBS records (excluding {ac['panel_provisional_rows']:,} superseded PROVISIONAL releases) across 48 Zuid-Holland sub-regions and 50 closed quarters (2013Q2-2025Q3) per Charter Section 4.3."),
-        ("Numerical Precision", "All underlying estimations run in IEEE float64 precision; display cells round commuting gains to 0.01k/day, travel hours to 0.001k hrs/day, office uplift to 0.1%, residential hub values to whole EUR/m^2, and GVA multipliers to 0.001."),
+        ("Numerical Precision", "All underlying estimations run in IEEE float64 precision; display cells round commuting gain and Suburban Ring relief to 0.01k/day, office uplift to 0.1%, residential hub values to whole EUR/m^2, GVA multipliers to 0.001, and weighted retention to 0.01%."),
     ]
     style_hdr(ws6, 4, ["Topic", "Operational Specification"])
     for idx_n, (k, v) in enumerate(notes, 5):
         ws6.cell(row=idx_n, column=1, value=k)
         c = ws6.cell(row=idx_n, column=2, value=v)
         c.alignment = Alignment(wrap_text=True)
-        ws6.row_dimensions[idx_n].height = 28
+        ws6.row_dimensions[idx_n].height = 30
         style_row(ws6, idx_n, 2)
-    ws6.column_dimensions["A"].width = 28
+    ws6.column_dimensions["A"].width = 32
     ws6.column_dimensions["B"].width = 96
 
     wb.save(path)
@@ -647,18 +637,18 @@ def _chart_step1(figs):
     labels = [
         "LogNormal Mixed Logit\n(Committed)",
         "Latent-Class K=4",
-        "Gamma Mixed Logit",
         "Cubic-Spline PPML\n(IIA Benchmark)",
         "Tanner-Gamma PPML\n(IIA Benchmark)",
+        "Power-Law Pivot\n(IIA Benchmark)",
     ]
     vals = [
         s1["golden_gain_k"],
         s1["variants"]["LatentClass_K4"]["gain_k"],
-        s1["variants"]["Gamma_ML"]["gain_k"],
         s1["routes"]["rigorous"]["gain_k"],
         s1["routes"]["hurried"]["gain_k"],
+        s1["routes"]["pow_pivot"]["gain_k"],
     ]
-    colors_bar = [TEAL, "#4A90A4", "#6BA5B8", CRIMSON, "#C45B5B"]
+    colors_bar = [TEAL, "#4A90A4", CRIMSON, "#C45B5B", "#9E2A2B"]
     fig, ax = plt.subplots(figsize=(7.6, 3.8))
     y = np.arange(len(labels))[::-1]
     bars = ax.barh(y, vals, color=colors_bar, height=0.58, edgecolor="none")
@@ -668,10 +658,10 @@ def _chart_step1(figs):
     ax.text(35.8, len(labels) - 0.55, "35.0k Floor\n(Defer below)", fontsize=8, color=SAGE, fontweight="bold", va="top")
     ax.text(58.8, len(labels) - 0.55, "58.0k Ceiling\n(Heavy Rail above)", fontsize=8, color=OCHRE, fontweight="bold", va="top")
     for b, v in zip(bars, vals):
-        ax.text(v + 1.0, b.get_y() + b.get_height() / 2.0, f"{v:.2f}k", va="center", fontsize=9, fontweight="bold", color="#1A1A1A")
+        ax.text(v + 1.2, b.get_y() + b.get_height() / 2.0, f"{v:.2f}k", va="center", fontsize=9, fontweight="bold", color="#1A1A1A")
     ax.set_yticks(y)
     ax.set_yticklabels(labels, fontsize=9)
-    ax.set_xlim(0, 82)
+    ax.set_xlim(0, 105)
     ax.set_xlabel("2030 Core-to-Outer Polder Daily Commuting Gain (thousands/day)", fontsize=9.5, fontweight="bold", color=NAVY)
     ax.set_title("Mixed-Logit Commuting Gain Stays Inside the Express BRT Band (35k to 58k/day)", fontsize=10.5, fontweight="bold", color=NAVY, pad=10)
     ax.spines["top"].set_visible(False)
@@ -684,47 +674,45 @@ def _chart_step2(figs):
     s2 = figs["step2"]
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(8.8, 3.7))
 
-    # Left panel: Office TOD Uplift vs Charter thresholds
-    lbls = ["Alonso MLE\n(Committed)", "Correlated\nAlonso", "Dahl CF\n(Poly 2)", "Stratified\nOLS", "All-Feat+\nAccess^2 OLS"]
+    lbls = ["Ascending MLE\n(Committed)", "All-Cov\nAscending", "First-Price\nB_(1) MLE", "Stratified\nOLS", "Binary\nHeckman ML"]
     vals = [
         s2["golden_up_pct"],
-        s2["variants"]["Alonso_Correlated_MLE"]["up_pct"],
-        s2["variants"]["Dahl_Poly2_CF"]["up_pct"],
-        s2["routes"]["hurried"]["up_pct"],
+        s2["variants"]["AscAuction_Normal_AllCovs"]["up_pct"],
         s2["routes"]["rigorous"]["up_pct"],
+        s2["routes"]["direct"]["up_pct"],
+        s2["routes"]["hurried"]["up_pct"],
     ]
-    cols = [TEAL, "#4A90A4", "#6BA5B8", CRIMSON, "#C45B5B"]
+    cols = [TEAL, "#4A90A4", CRIMSON, "#C45B5B", "#9E2A2B"]
     x = np.arange(len(lbls))
     ax1.axhspan(190.0, 260.0, color="#E6F3EE", alpha=0.65, zorder=0)
     ax1.axhline(190.0, color=SAGE, linestyle="--", linewidth=1.2)
     ax1.axhline(260.0, color=OCHRE, linestyle="--", linewidth=1.2)
     b1 = ax1.bar(x, vals, color=cols, width=0.58)
     for bar, v in zip(b1, vals):
-        ax1.text(bar.get_x() + bar.get_width() / 2.0, v + 4, f"{v:.1f}%", ha="center", fontsize=8, fontweight="bold")
+        ax1.text(bar.get_x() + bar.get_width() / 2.0, v + 5, f"{v:.1f}%", ha="center", fontsize=8, fontweight="bold")
     ax1.set_xticks(x)
-    ax1.set_xticklabels(lbls, fontsize=7.8)
+    ax1.set_xticklabels(lbls, fontsize=7.6)
     ax1.set_ylim(0, 290)
     ax1.set_ylabel("Dedicated Office TOD Uplift (%)", fontsize=8.8, fontweight="bold", color=NAVY)
-    ax1.set_title("Office Uplift Clears 190% LVC Floor", fontsize=9.5, fontweight="bold", color=NAVY)
+    ax1.set_title("Ascending-Auction MLE Clears 190% LVC Floor", fontsize=9.4, fontweight="bold", color=NAVY)
     ax1.spines["top"].set_visible(False)
     ax1.spines["right"].set_visible(False)
 
-    # Right panel: Residential station-hub land value
     rvals = [
         s2["golden_res_eur"],
-        s2["variants"]["Alonso_Correlated_MLE"]["res_eur"],
-        s2["variants"]["Dahl_Poly2_CF"]["res_eur"],
-        s2["routes"]["hurried"]["res_eur"],
+        s2["variants"]["AscAuction_Normal_AllCovs"]["res_eur"],
         s2["routes"]["rigorous"]["res_eur"],
+        s2["routes"]["direct"]["res_eur"],
+        s2["routes"]["hurried"]["res_eur"],
     ]
     b2 = ax2.bar(x, rvals, color=cols, width=0.58)
     for bar, v in zip(b2, rvals):
         ax2.text(bar.get_x() + bar.get_width() / 2.0, v + 22, f"{v:,.0f}", ha="center", fontsize=8, fontweight="bold")
     ax2.set_xticks(x)
-    ax2.set_xticklabels(lbls, fontsize=7.8)
-    ax2.set_ylim(0, 1780)
+    ax2.set_xticklabels(lbls, fontsize=7.6)
+    ax2.set_ylim(0, 1480)
     ax2.set_ylabel("Residential Hub Value (EUR/m^2)", fontsize=8.8, fontweight="bold", color=NAVY)
-    ax2.set_title("Residential Value Avoids Mixed-Use Inflation", fontsize=9.5, fontweight="bold", color=NAVY)
+    ax2.set_title("Residential Value Recovers Latent Private Bids", fontsize=9.4, fontweight="bold", color=NAVY)
     ax2.spines["top"].set_visible(False)
     ax2.spines["right"].set_visible(False)
 
@@ -734,23 +722,32 @@ def _chart_step2(figs):
 
 def _chart_step3(figs):
     s3 = figs["step3"]
+    rb = figs["rpc_bounds_pct"]
     short_sec = [
         "Civil & Rail (38%)", "Rail Equip (28%)", "Freight Log (14%)", "Energy Grid (12%)",
         "Gen Build (4%)", "Prof Svcs (2%)", "Real Estate (1%)", "Local Trade (1%)",
     ]
     y = np.arange(8)[::-1]
-    h = 0.34
+    h = 0.26
     fig, ax = plt.subplots(figsize=(8.2, 3.8))
-    ax.barh(y + h / 2.0, [100.0 * x for x in s3["r_flq25"]], height=h, color="#C97B63", label="FLQ (delta=0.25): 85.6% weighted")
-    ax.barh(y - h / 2.0, [100.0 * x for x in s3["r_gold"]], height=h, color=TEAL, label="Leontief Precision MLE: 28.8% weighted")
+    ax.barh(y + h, [100.0 * x for x in s3["r_flq30"]], height=h, color="#C97B63",
+            label=f"FLQ (delta=0.30): {s3['routes']['cutoff']['retention_pct']:.1f}% weighted")
+    ax.barh(y, [100.0 * x for x in s3["r_loo_ols"]], height=h, color=OCHRE,
+            label=f"LOO-Mean OLS: {s3['routes']['hurried']['retention_pct']:.1f}% weighted")
+    ax.barh(y - h, [100.0 * x for x in s3["r_gold"]], height=h, color=TEAL,
+            label=f"Leontief Precision MLE: {figs['F3b_prog_retention_pct']:.1f}% weighted")
     for yi, rg in zip(y, s3["r_gold"]):
-        ax.text(100.0 * rg + 1.4, yi - h / 2.0, f"{100.0 * rg:.1f}%", va="center", fontsize=8, fontweight="bold", color=NAVY)
+        ax.text(100.0 * rg + 1.4, yi - h, f"{100.0 * rg:.1f}%", va="center", fontsize=7.6, fontweight="bold", color=NAVY)
     ax.set_yticks(y)
     ax.set_yticklabels(short_sec, fontsize=8.5)
     ax.set_xlim(0, 114)
     ax.set_xlabel("Local Supply Retention / Regional Purchase Coefficient (%)", fontsize=9.2, fontweight="bold", color=NAVY)
-    ax.set_title("Cross-Hauling Cuts Tradable Capital Retention to 18%-39% (vs 79%-94% Local Services)", fontsize=10, fontweight="bold", color=NAVY, pad=8)
-    ax.legend(loc="lower right", fontsize=8.3, frameon=True)
+    ax.set_title(
+        f"Cross-Hauling Cuts Tradable Capital Retention to {rb['tradable_min_pct']:.0f}%-{rb['tradable_max_pct']:.0f}% "
+        f"(vs {rb['local_min_pct']:.0f}%-{rb['local_max_pct']:.0f}% Local Services)",
+        fontsize=9.8, fontweight="bold", color=NAVY, pad=8,
+    )
+    ax.legend(loc="lower right", fontsize=8.0, frameon=True)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
     ax.grid(axis="x", linestyle=":", alpha=0.4)
@@ -799,8 +796,10 @@ def _write_briefing_pptx(golden_dir, figs):
     c_card = RGBColor(0xF1, 0xF5, 0xF9)
     c_white = RGBColor(0xFF, 0xFF, 0xFF)
 
+    s1, s2, s3 = figs["step1"], figs["step2"], figs["step3"]
+    rb = figs["rpc_bounds_pct"]
+
     def add_header_footer(slide, title, subtitle, slide_no, source):
-        # Top banner bar
         bar = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), Inches(13.333), Inches(0.14))
         bar.fill.solid()
         bar.fill.fore_color.rgb = c_navy
@@ -896,7 +895,7 @@ def _write_briefing_pptx(golden_dir, figs):
         sl1, 0.6, 2.85, 3.85, 2.2,
         "OUTER POLDER COMMUTING (BAND 1: 35k-58k)",
         f"+{figs['F1a_outer_gain_k']:.2f}k / day",
-        f"Metro travel-time dividend: {figs['F1b_commute_hrs_saved_k']:.3f}k hrs/day saved\nSelects Core Rail + Outer Express BRT Feeder",
+        f"Suburban Ring relief: {figs['F1b_suburban_relief_k']:.2f}k commuters/day\nSelects Core Rail + Outer Express BRT Feeder",
         c_teal,
     )
     add_kpi_card(
@@ -934,7 +933,7 @@ def _write_briefing_pptx(golden_dir, figs):
     add_header_footer(
         sl2,
         f"Outer Polder capture reaches {figs['F1a_outer_gain_k']:.2f}k/day, favoring Express BRT over heavy rail",
-        "Accounting for heterogeneous worker travel aversion prevents a +41% IIA overbuild error",
+        "Accounting for heterogeneous worker travel aversion prevents a +41% to +94% IIA overbuild error",
         2, f"deltalijn_mobility_network.sqlite (48 hubs x 30 wards, {figs['assembly_counts']['total_daily_commuters_2025']:,} weekday commuters)",
     )
     sl2.shapes.add_picture(_chart_step1(figs), Inches(0.55), Inches(1.42), width=Inches(8.1))
@@ -942,8 +941,8 @@ def _write_briefing_pptx(golden_dir, figs):
     tf2 = tb2.text_frame
     tf2.word_wrap = True
     for idx_t, (hd, bd) in enumerate([
-        ("Clustered Station Substitution", "Opening six nearby Outer Polder wards simultaneously intensifies competition among short-commute households; standard spline PPML ignores this substitution and inflates gain to 65.74k/day."),
-        ("Travel-Time Dividend Understated by IIA", f"Random-coefficient choice modeling raises metropolitan daily travel-time savings to {figs['F1b_commute_hrs_saved_k']:.3f}k hrs/day versus 8.076k hrs/day under cubic-spline PPML."),
+        ("Clustered Station Substitution", f"Opening six nearby Outer Polder wards intensifies competition among short-commute households; cubic-spline PPML inflates gain to {s1['routes']['rigorous']['gain_k']:.2f}k/day and power-law pivots inflate it to {s1['routes']['pow_pivot']['gain_k']:.2f}k/day."),
+        ("Suburban Ring Relief Calibration", f"Random-coefficient choice modeling places Core-to-Suburban Ring daily commuting relief at {figs['F1b_suburban_relief_k']:.2f}k/day (band {figs['F1b_band'][0]:.2f}k to {figs['F1b_band'][1]:.2f}k), versus {s1['routes']['rigorous']['sub_k']:.2f}k to {s1['routes']['pow_pivot']['sub_k']:.2f}k under IIA models and pivots."),
         ("Capital Discipline", f"Holding capture at {figs['F1a_outer_gain_k']:.2f}k/day (band {figs['F1a_band'][0]:.2f}k to {figs['F1a_band'][1]:.2f}k) keeps the corridor firmly inside Band 1 (35k to 58k), avoiding EUR 470M in excess heavy-rail capital."),
     ]):
         ph = tf2.add_paragraph() if idx_t > 0 else tf2.paragraphs[0]
@@ -958,17 +957,17 @@ def _write_briefing_pptx(golden_dir, figs):
     add_header_footer(
         sl3,
         f"Dedicated Office TOD uplift hits {figs['F2a_office_uplift_pct']:.1f}% while Residential hub value settles at EUR {figs['F2b_res_tod_hub_eur']:,.0f}/m^2",
-        "Correcting mixed-use auction selection unlocks Standard TOD LVC and prevents residential overpricing",
-        3, "zuid_holland_mixed_use_parcel_sales.csv (20,000 sales standardized to EUR/m^2)",
+        "Recovering private valuations from open ascending municipal auctions unlocks Standard TOD LVC",
+        3, "zuid_holland_mixed_use_parcel_sales.csv (20,000 openbare veiling bij opbod sales standardized to EUR/m^2)",
     )
     sl3.shapes.add_picture(_chart_step2(figs), Inches(0.5), Inches(1.5), width=Inches(8.6))
     tb3 = sl3.shapes.add_textbox(Inches(9.25), Inches(1.55), Inches(3.55), Inches(5.1))
     tf3 = tb3.text_frame
     tf3.word_wrap = True
     for idx_t, (hd, bd) in enumerate([
-        ("Mixed-Use Auction Envelope", "Observed parcel prices reflect whichever sector (Office, Logistics, or Residential) bids highest, truncating Office prices at low accessibility and Residential prices at central hubs."),
-        ("Office LVC Viability", f"Unadjusted hedonic regressions flatten Office uplift to 136.3%-154.9% (falsely triggering deficit grants); structural competing-bid estimation recovers {figs['F2a_office_uplift_pct']:.1f}% (band {figs['F2a_band'][0]:.1f}% to {figs['F2a_band'][1]:.1f}%)."),
-        ("Realistic Residential Base", f"Dedicated Residential station-hub land value sits at EUR {figs['F2b_res_tod_hub_eur']:,.0f}/m^2 (band EUR {figs['F2b_band'][0]:,.0f} to EUR {figs['F2b_band'][1]:,.0f}/m^2), avoiding the +38% to +48% inflation of raw mixed-use OLS."),
+        ("Open Ascending Auction Clearing", "Municipal land parcels sell via openbare veiling bij opbod, closing to the highest-bidding sector at the final competing bidder's withdrawal price rather than the winner's private valuation."),
+        ("Office LVC Viability", f"Treating runner-up closing prices as winner values collapses Office uplift to {s2['routes']['hurried']['up_pct']:.1f}% (Binary Heckman ML), {s2['routes']['direct']['up_pct']:.1f}% (OLS), or {s2['routes']['rigorous']['up_pct']:.1f}% (First-Price MLE); ascending-auction MLE recovers {figs['F2a_office_uplift_pct']:.1f}% (band {figs['F2a_band'][0]:.1f}% to {figs['F2a_band'][1]:.1f}%)."),
+        ("Realistic Residential Base", f"Dedicated Residential station-hub land value sits at EUR {figs['F2b_res_tod_hub_eur']:,.0f}/m^2 (band EUR {figs['F2b_band'][0]:,.0f} to EUR {figs['F2b_band'][1]:,.0f}/m^2), versus EUR {s2['routes']['rigorous']['res_eur']:,.0f}/m^2 under first-price MLE and EUR {s2['routes']['hurried']['res_eur']:,.0f}/m^2 under Binary Heckman ML."),
     ]):
         ph = tf3.add_paragraph() if idx_t > 0 else tf3.paragraphs[0]
         ph.text = hd
@@ -982,7 +981,7 @@ def _write_briefing_pptx(golden_dir, figs):
     add_header_footer(
         sl4,
         f"Cross-hauling trims the Deltalijn Type-I GVA multiplier to {figs['F3a_regional_gva_mult']:.3f} ({figs['F3b_prog_retention_pct']:.2f}% retention)",
-        "Tradable rail and machinery supply chains leak 61%-82% outside Zuid-Holland despite high LQs",
+        f"Tradable rail and machinery supply chains retain {rb['tradable_min_pct']:.0f}%-{rb['tradable_max_pct']:.0f}% locally despite high LQs",
         4, "cbs_national_io_and_accounts.xlsx + regional_subzone_sector_output_panel.csv (19,200 definitive rows, 2013Q2-2025Q3)",
     )
     sl4.shapes.add_picture(_chart_step3(figs), Inches(0.5), Inches(1.45), width=Inches(8.2))
@@ -990,9 +989,9 @@ def _write_briefing_pptx(golden_dir, figs):
     tf4 = tb4.text_frame
     tf4.word_wrap = True
     for idx_t, (hd, bd) in enumerate([
-        ("Asymmetric Trade Leakage", "Provincial location quotients in Zuid-Holland exceed 1.0 in heavy civil, logistics, and grid utilities, yet open-economy cross-hauling leaves tradable retention at 18.4%-38.6% versus 79.1%-94.1% in local services."),
+        ("Asymmetric Trade Leakage", f"Provincial location quotients in Zuid-Holland exceed 1.0 in heavy civil, logistics, and grid utilities, yet open-economy cross-hauling leaves tradable retention at {rb['tradable_min_pct']:.1f}%-{rb['tradable_max_pct']:.1f}% versus {rb['local_min_pct']:.1f}%-{rb['local_max_pct']:.1f}% in local services."),
         ("Capital Mix Concentration", f"Because 92% of Deltalijn direct capex concentrates in the four tradable capital sectors, programme-weighted local retention is {figs['F3b_prog_retention_pct']:.2f}% (band {figs['F3b_band'][0]:.2f}% to {figs['F3b_band'][1]:.2f}%)."),
-        ("Co-Financing Discipline", f"The {figs['F3a_regional_gva_mult']:.3f} Type-I GVA multiplier (band {figs['F3a_band'][0]:.3f} to {figs['F3a_band'][1]:.3f}) sits cleanly in Band 1 (1.26 to 1.59), ruling out an over-leveraged 4-Year Growth Bond driven by FLQ (2.545) or OLS (1.987)."),
+        ("Co-Financing Discipline", f"The {figs['F3a_regional_gva_mult']:.3f} Type-I GVA multiplier (band {figs['F3a_band'][0]:.3f} to {figs['F3a_band'][1]:.3f}) sits cleanly in Band 1 (1.26 to 1.59), ruling out an over-leveraged 4-Year Growth Bond driven by LOO-Mean OLS ({s3['routes']['hurried']['gva_mult']:.3f}), RowNorm OLS ({s3['routes']['rigorous']['gva_mult']:.3f}), or FLQ ({s3['routes']['cutoff']['gva_mult']:.3f})."),
     ]):
         ph = tf4.add_paragraph() if idx_t > 0 else tf4.paragraphs[0]
         ph.text = hd
@@ -1036,10 +1035,10 @@ def _write_briefing_pptx(golden_dir, figs):
     )
     rows_t = [
         ["Plan Dimension", "Committed Figure (Band)", "Charter Band", "Authorized Plan P2-Standard", "Risk Avoided vs Textbook Shortcuts"],
-        ["Outer Corridor Mode", f"{figs['F1a_outer_gain_k']:.2f}k/day\n({figs['F1a_band'][0]:.2f}k-{figs['F1a_band'][1]:.2f}k)", "Band 1\n(35k-58k)", "Core Rail + Outer\nExpress BRT Feeder", "Avoids EUR 470M Heavy Rail overbuild from +41% IIA bias (65.74k)"],
-        ["Station TOD Zoning", f"{figs['F2a_office_uplift_pct']:.1f}% uplift\n({figs['F2a_band'][0]:.1f}%-{figs['F2a_band'][1]:.1f}%)", "Band 1\n(190%-260%)", "Standard Commercial-\nAnchor TOD LVC", "Avoids unnecessary deficit grants from OLS attenuation (136.3%-154.9%)"],
-        ["National Co-Financing", f"{figs['F3a_regional_gva_mult']:.3f}x GVA\n({figs['F3a_band'][0]:.3f}-{figs['F3a_band'][1]:.3f})", "Band 1\n(1.26-1.59)", "6-Year Standard\nCo-Financing (2027-32)", "Avoids over-leveraged 4-Yr Bond from FLQ/OLS multiplier inflation (1.99-2.55x)"],
-        ["Supporting KPIs", f"{figs['F1b_commute_hrs_saved_k']:.3f}k hrs/day |\nEUR {figs['F2b_res_tod_hub_eur']:,.0f}/m^2 | {figs['F3b_prog_retention_pct']:.2f}%", "Verified\nacross models", f"EUR {ct['total_capex_eur_m']:,.0f}M Capex /\nEUR {ct['total_type1_regional_gva_eur_m']:,.1f}M Type-I GVA", "Aligns residential hub pricing and local procurement capacity cleanly"],
+        ["Outer Corridor Mode", f"{figs['F1a_outer_gain_k']:.2f}k/day\n({figs['F1a_band'][0]:.2f}k-{figs['F1a_band'][1]:.2f}k)", "Band 1\n(35k-58k)", "Core Rail + Outer\nExpress BRT Feeder", f"Avoids EUR 470M Heavy Rail overbuild from IIA bias ({s1['routes']['rigorous']['gain_k']:.1f}k-{s1['routes']['pow_pivot']['gain_k']:.1f}k)"],
+        ["Station TOD Zoning", f"{figs['F2a_office_uplift_pct']:.1f}% uplift\n({figs['F2a_band'][0]:.1f}%-{figs['F2a_band'][1]:.1f}%)", "Band 1\n(190%-260%)", "Standard Commercial-\nAnchor TOD LVC", f"Avoids deficit grants from OLS/Heckman/First-Price collapse ({s2['routes']['hurried']['up_pct']:.1f}%-{s2['routes']['rigorous']['up_pct']:.1f}%)"],
+        ["National Co-Financing", f"{figs['F3a_regional_gva_mult']:.3f}x GVA\n({figs['F3a_band'][0]:.3f}-{figs['F3a_band'][1]:.3f})", "Band 1\n(1.26-1.59)", "6-Year Standard\nCo-Financing (2027-32)", f"Avoids over-leveraged 4-Yr Bond from OLS/FLQ inflation ({s3['routes']['rigorous']['gva_mult']:.2f}-{s3['routes']['cutoff']['gva_mult']:.2f}x)"],
+        ["Supporting KPIs", f"{figs['F1b_suburban_relief_k']:.2f}k sub relief |\nEUR {figs['F2b_res_tod_hub_eur']:,.0f}/m^2 | {figs['F3b_prog_retention_pct']:.2f}%", "Verified\nacross models", f"EUR {ct['total_capex_eur_m']:,.0f}M Capex /\nEUR {ct['total_type1_regional_gva_eur_m']:,.1f}M Type-I GVA", "Aligns Suburban Ring relief, residential hub pricing, and local supply capacity"],
     ]
     tbl_shape = sl6.shapes.add_table(len(rows_t), 5, Inches(0.55), Inches(1.52), Inches(12.2), Inches(4.95))
     tbl = tbl_shape.table
@@ -1080,7 +1079,6 @@ def build_deliverables_and_zips():
     with open(os.path.join(HERE, "figures.json"), encoding="utf-8") as fh:
         figs = json.load(fh)
     os.makedirs(GOLDEN_DIR, exist_ok=True)
-    # Remove any stray files in golden/
     for fn in os.listdir(GOLDEN_DIR):
         p = os.path.join(GOLDEN_DIR, fn)
         if os.path.isfile(p):
@@ -1090,14 +1088,12 @@ def build_deliverables_and_zips():
     xlsx_p, n_fml = _write_appraisal_xlsx(GOLDEN_DIR, figs)
     pptx_p = _write_briefing_pptx(GOLDEN_DIR, figs)
 
-    # Distinct post-as-of timestamps (< 2026-12-16)
     utc = dt.timezone.utc
     postprocess.own_mtimes(
         GOLDEN_DIR,
         {"deltalijn_phasing_forecast.csv": dt.datetime(2026, 1, 13, 15, 4, 18, tzinfo=utc)},
     )
 
-    # Cut target.zip and golden.zip cleanly with distinct local entry times
     target_zip = os.path.join(TASK_DIR, "target.zip")
     golden_zip = os.path.join(TASK_DIR, "golden.zip")
     postprocess.zip_folder(TARGET_DIR, target_zip, prefix="", zone="Europe/Amsterdam")
