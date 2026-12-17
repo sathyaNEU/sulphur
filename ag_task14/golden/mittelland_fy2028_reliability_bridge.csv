@@ -1,0 +1,4 @@
+priority_rank,driver_code,subsystem_label,fy2028_penalty_chf_m,posture_band,band_range_chf_m,primary_structural_metric,primary_structural_value,primary_structural_unit,certified_band_lo_chf_m,certified_band_hi_chf_m,conformation_seal
+1,HEAT_PUMP_OVERLOAD,Behind-the-Meter Heat-Pump Thermal Overload,36.75,PHASE_1_CRITICAL,"[30.0, 46.0)",E_HP_2027,2011.27,GWh/yr,35.65,37.85,SEAL-MITTELLAND-2027-80F464C4DE6D
+2,TARIFF_NOTCH_CAPACITY_GAP,Commercial 500 kW Capacity-Tier Unabated Gap,24.61,PHASE_2_TARGETED,"[18.0, 30.0)",e_struct,0.360,elasticity,22.50,26.35,SEAL-MITTELLAND-2027-80F464C4DE6D
+3,OUTAGE_EXCEEDANCE_PENALTY,Rural Feeder >3.0h Statutory Outage Exceedance,14.45,MONITOR,"[10.0, 18.0)",E_max_0_S_minus_3h,0.4493,h/fault,12.86,15.10,SEAL-MITTELLAND-2027-80F464C4DE6D

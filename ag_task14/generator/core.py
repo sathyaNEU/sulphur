@@ -221,10 +221,15 @@ def _fit_cp_jennrich(Y):
     Y1 = Y.transpose(1, 0, 2).reshape(D, S * H)
     Y2 = Y.transpose(2, 0, 1).reshape(H, S * D)
     P = np.linalg.lstsq(_kr(W, M), Y2.T, rcond=None)[0].T
-    for _ in range(150):
-        W = np.linalg.lstsq(_kr(M, P), Y0.T, rcond=None)[0].T; W /= np.linalg.norm(W, axis=0, keepdims=True)
-        M = np.linalg.lstsq(_kr(W, P), Y1.T, rcond=None)[0].T; M /= np.linalg.norm(M, axis=0, keepdims=True)
+    prev = 1e30
+    for _ in range(350):
+        W = np.linalg.lstsq(_kr(M, P), Y0.T, rcond=None)[0].T; W /= np.linalg.norm(W, axis=0, keepdims=True) + 1e-12
+        M = np.linalg.lstsq(_kr(W, P), Y1.T, rcond=None)[0].T; M /= np.linalg.norm(M, axis=0, keepdims=True) + 1e-12
         P = np.linalg.lstsq(_kr(W, M), Y2.T, rcond=None)[0].T
+        err = float(np.mean((Y - np.einsum("sr,dr,hr->sdh", W, M, P)) ** 2))
+        if abs(prev - err) / max(1e-12, prev) < 1e-11:
+            break
+        prev = err
     for k in range(3):
         if W[:, k].mean() < 0:
             W[:, k] *= -1.0; P[:, k] *= -1.0
@@ -478,14 +483,12 @@ def _generate_step3(rng):
     }
 
 
-def _fit_mginf_joint(s3, fam="gamma", max_lag=28, acov_w=1.5, step_lag=2, daily_w=0.05):
+def _fit_mginf_joint(s3, fam="gamma", max_lag=28, acov_w=0.0, step_lag=2, daily_w=1.0):
     N_t, w15, sn15, cos_h, sin_h, A_d = s3["N_t"], s3["w15"], s3["sn15"], s3["cos_h"], s3["sin_h"], s3["A_daily"]
     lam_bar = float(A_d.sum() / 8760.0)
     pen_mult = FO_PENALTY_CHF_HR * FO_GROWTH_2028 * 8760.0 / 1e6
     L = 56
-    # Midpoint ages for causal convolution of piecewise-constant 15-min intensity
     u_conv = (np.arange(L) + 0.5) * DT_HR
-    # Exact grid edges 0, DT, 2*DT, ..., L*DT for exact trapezoidal tail integrals int_{k*DT}^inf S(u) du
     u_edge = np.arange(L + 1, dtype=float) * DT_HR
     lags = np.arange(0, max_lag + 1, step_lag)
 
@@ -511,27 +514,31 @@ def _fit_mginf_joint(s3, fam="gamma", max_lag=28, acov_w=1.5, step_lag=2, daily_
         eta = np.clip(b0_ + bw_ * w15 + bs_ * sn15 + bc_ * cos_h + bsn_ * sin_h, -8.0, 6.0)
         lam = np.exp(eta)
         mu_d = lam.reshape(365, 96).sum(axis=1) * DT_HR
-        ll_d = float(np.sum(mu_d - A_d * np.log(np.maximum(1e-12, mu_d)))) / 365.0
+        ll_d = float(np.sum(mu_d - A_d * np.log(np.maximum(1e-12, mu_d))))
         S_conv = surv(u_conv, p1, p2)
         mu = np.maximum(1e-6, conv_causal(lam, S_conv))
-        ll_n = float(np.mean(mu - N_t * np.log(mu)))
-        res = N_t - mu
-        # Exact trapezoidal tail integral at integer ticks h_k = k * DT_HR (zero half-tick shift!)
-        S_ed = surv(u_edge, p1, p2)
-        seg = 0.5 * (S_ed[:-1] + S_ed[1:]) * DT_HR
-        tail_exact = np.concatenate([np.cumsum(seg[::-1])[::-1], [0.0]])
-        g_th = float(lam.mean()) * tail_exact[lags]
-        g_em = np.array([float(np.mean(res[:N_TICKS_15M - k] * res[k:])) if k > 0 else float(np.mean(res ** 2)) for k in lags])
-        return ll_n + daily_w * ll_d + acov_w * float(np.mean((g_em - g_th) ** 2))
+        ll_n = float(np.sum(mu - N_t * np.log(mu)))
+        loss = (ll_n + daily_w * ll_d) / float(N_TICKS_15M)
+        if acov_w > 0.0:
+            res = N_t - mu
+            S_ed = surv(u_edge, p1, p2)
+            seg = 0.5 * (S_ed[:-1] + S_ed[1:]) * DT_HR
+            tail_exact = np.concatenate([np.cumsum(seg[::-1])[::-1], [0.0]])
+            g_th = float(lam.mean()) * tail_exact[lags]
+            g_em = np.array([float(np.mean(res[:N_TICKS_15M - k] * res[k:])) if k > 0 else float(np.mean(res ** 2)) for k in lags])
+            loss += acov_w * float(np.mean((g_em - g_th) ** 2))
+        return loss
 
-    init = [1.0, 0.11, 0.40, -0.20, -0.14, math.log(6.0), math.log(0.50)]
+    init = [1.05, 0.115, 0.42, -0.22, -0.15, math.log(7.0), math.log(0.43)]
+    bounds = [(-4.0, 5.0), (-0.5, 1.0), (-1.0, 2.0), (-2.0, 2.0), (-2.0, 2.0), (math.log(0.5), math.log(25.0)), (math.log(0.06), math.log(25.0))]
     if fam == "weibull":
-        init[5:] = [math.log(2.6), math.log(3.3)]
+        init[5:] = [math.log(2.8), math.log(3.3)]
     elif fam == "lognormal":
-        init[5:] = [math.log(2.85), math.log(0.38)]
+        init[5:] = [math.log(2.9), math.log(0.36)]
+        bounds[5] = (-1.0, 3.0)
     elif fam == "invgauss":
-        init[5:] = [math.log(3.0), math.log(19.0)]
-    opt = optimize.minimize(nll, init, method="Powell", options={"maxiter": 2500, "xtol": 1e-4, "ftol": 1e-5})
+        init[5:] = [math.log(3.0), math.log(22.0)]
+    opt = optimize.minimize(nll, init, method="L-BFGS-B", bounds=bounds, options={"ftol": 1e-13, "gtol": 1e-8, "maxiter": 600})
     b0_, bw_, bs_, bc_, bsn_, lp1, lp2 = opt.x
     p1 = lp1 if fam == "lognormal" else math.exp(lp1)
     p2 = math.exp(lp2)
@@ -542,13 +549,17 @@ def _fit_mginf_joint(s3, fam="gamma", max_lag=28, acov_w=1.5, step_lag=2, daily_
     ug = np.linspace(TAU_OUTAGE_HR, 35.0, 2000)
     exc = float(np.trapezoid(surv(ug, p1, p2), ug))
     g_tau = float(np.mean(res[:-TAU_LAGS] * res[TAU_LAGS:]))
-    disp = float(np.mean((res ** 2) / np.maximum(0.5, mu)))
+    disp_pear = float(np.mean((res ** 2) / np.maximum(0.5, mu)))
+    disp_vmu = float(np.var(res) / max(0.5, float(np.mean(mu))))
     return {
         "c_fo": pen_mult * lam_bar * exc,
         "exc": exc,
         "c_fubini": pen_mult * max(0.0, g_tau),
         "exc_fubini": max(0.0, g_tau / lam_bar),
-        "disp": disp,
+        "disp": disp_pear,
+        "disp_vmu": disp_vmu,
+        "p1": p1,
+        "p2": p2,
     }
 
 
@@ -668,15 +679,13 @@ def build_core():
     # --- STEP 3 ---
     s3 = _generate_step3(rng)
     c_fo_truth, exc_fo_truth = s3["c_fo_true"], s3["exc_true"]
-    m3_g = _fit_mginf_joint(s3, fam="gamma", max_lag=28, acov_w=1.5, step_lag=2)
+    m3_g = _fit_mginf_joint(s3, fam="gamma", acov_w=0.0, daily_w=1.0)
     c_fo_gold, exc_fo_gold = m3_g["c_fo"], m3_g["exc"]
     s3_fam_c, s3_fam_e = [], []
     for fam, mlag, aw, sl in [
-        ("gamma", 28, 1.5, 2), ("gamma", 24, 1.5, 2), ("gamma", 32, 1.5, 2),
-        ("gamma", 28, 0.5, 2), ("gamma", 28, 3.0, 2), ("gamma", 28, 1.5, 1),
-        ("weibull", 28, 1.5, 2), ("weibull", 24, 1.5, 2),
-        ("lognormal", 28, 1.5, 2), ("lognormal", 24, 1.5, 2),
-        ("invgauss", 28, 1.5, 2), ("invgauss", 32, 1.5, 2),
+        ("gamma", 28, 0.0, 2), ("weibull", 28, 0.0, 2), ("lognormal", 28, 0.0, 2), ("invgauss", 28, 0.0, 2),
+        ("gamma", 28, 0.02, 2), ("gamma", 24, 0.02, 2), ("gamma", 32, 0.02, 2), ("gamma", 28, 0.05, 1),
+        ("weibull", 28, 0.02, 2), ("lognormal", 28, 0.02, 2), ("invgauss", 28, 0.02, 2), ("gamma", 28, 0.10, 2),
     ]:
         mv = _fit_mginf_joint(s3, fam=fam, max_lag=mlag, acov_w=aw, step_lag=sl)
         s3_fam_c.append(mv["c_fo"]); s3_fam_e.append(mv["exc"])
