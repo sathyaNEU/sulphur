@@ -2,8 +2,14 @@
   "task": "ag_task2",
   "architecture": "v8",
   "doctrine": "independent-steps-2026-12-07",
-  "status": "SUBMITTED",
-  "stage": "RUNS",
+  "status": "APPROVED",
+  "stage": 7,
+  "approved": "2026-12-17",
+  "portal": {
+    "task_id": "fac646a6-d610-4695-9aa5-4263a35acb5f",
+    "status": "APPROVED",
+    "date": "2026-12-17"
+  },
   "route": "SUBMIT",
   "domain": "survey-research-official-statistics",
   "subdomain": "census-register-administrative-data-quality",

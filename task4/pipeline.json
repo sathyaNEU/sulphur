@@ -1,13 +1,13 @@
 {
  "task": "task4",
- "status": "RUNS",
+ "status": "SUBMITTED",
  "domain": "general-statistics-data-science",
  "subdomain": "bayesian-modeling-posterior-inference",
  "client_domain": "general-statistics-data-science",
  "objective": "forecasting",
- "stage": 6,
- "stage_name": "runs",
- "updated": "2026-12-16",
+ "stage": 7,
+ "stage_name": "submitted",
+ "updated": "2026-12-17",
  "doctrine": "throughout",
  "architecture": 19,
  "loops": 0,
@@ -130,13 +130,14 @@
  "approved": "2026-12-16",
  "delivered": "",
  "portal": {
-  "status": "READY",
-  "date": "2026-12-16",
-  "note": "Architecture 19 READY for upload (target.zip cb294acc7ae1b0e0, golden.zip 4c646cda89eb6b94; leak CLEAN 14/14, determinism-judge DETERMINISTIC APPROVE, gates.py --full 0 FAIL)"
+  "task_id": "f8e700dc-1f2c-43ed-894a-b19d77e32a04",
+  "status": "PENDING_REVIEW",
+  "date": "2026-12-17",
+  "note": "Architecture 19 submitted and PENDING_REVIEW per author authoritative platform list of 2026-12-17"
  },
- "portal_id": "",
- "portal_status": "",
- "portal_status_date": "",
+ "portal_id": "f8e700dc-1f2c-43ed-894a-b19d77e32a04",
+ "portal_status": "PENDING_REVIEW",
+ "portal_status_date": "2026-12-17",
  "history": [
   {
    "date": "2026-10-20",

@@ -152,6 +152,7 @@
     ]
   },
   "prompt_rewritten": false,
+  "approved": "2026-12-17",
   "loops": 1,
   "resume": "Route is SUBMIT (Holistic Audit v6 passed, score 5, Run 1 0.36, determinism pinned; triage SUBMIT est. 22-35/100). Paste the five updated blocks from ag_task15/submission.md in order (Final Recommendation, How is each model stumped?, Supplementary Questions, Step-by-Step, Alternative Answers / Paths), upload hearthline_fy2027_relaunch_golden.zip, and confirm platform score to mark SUBMITTED."
 }

@@ -1,12 +1,12 @@
 {
  "task": "task23",
- "status": "SUBMITTED",
+ "status": "APPROVED",
  "domain": "physical-environmental-sciences",
  "subdomain": "pollution-source-attribution",
  "objective": "comparative-explanation",
- "stage": 6,
- "stage_name": "runs",
- "updated": "2026-12-16",
+ "stage": 7,
+ "stage_name": "approved",
+ "updated": "2026-12-17",
  "doctrine": "throughout",
  "v4_hardened": true,
  "call": "Gorse-South Bioreactor",
@@ -144,14 +144,14 @@
   }
  ],
  "resume": "Rewrite prompt.txt in author's own voice (voice-check.py task23 --rewrite) and run /approve before uploading to portal.",
- "approved": null,
- "submitted": null,
+ "approved": "2026-12-17",
+ "submitted": "2026-12-16",
  "portal": {
   "task_id": "2b769a92-a02b-4eb0-aa4a-34423553d9e7",
   "fellow_id": "d1b48eec-a3bc-463b-8b68-12075d238b7f",
-  "status": "SUBMITTED",
-  "date": "2026-12-16",
-  "note": "v2 re-root built, verified, leak-cleared, and pass-2 determinism APPROVE; ready for own-voice prompt rewrite and /approve"
+  "status": "APPROVED",
+  "date": "2026-12-17",
+  "note": "APPROVED per author authoritative platform list of 2026-12-17 (v2 Tallowmere Basin Authority)"
  },
  "prompt_rewritten": false,
  "zips": {
