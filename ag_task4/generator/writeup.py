@@ -48,36 +48,16 @@ def render_submission(figures_path, out_path):
         "",
         (
             f"Set the 2027-2031 Vltava-Labe metropolitan volumetric water-security surcharge at **{rec['label']}** "
-            f"(2025 constant CZK). Evaluated under Charter VLMURA-TAR-2026-01 Section 1.2 across all eight statutory "
-            f"tiers (CZK 5 to CZK 40 per cubic meter), CZK {rec['dial_czk_m3']} per cubic meter uniquely maximizes "
-            f"expected annual Net Metropolitan Welfare at **CZK {rec['net_welfare_czk_m']:,.1f} million per year**, "
-            f"exceeding the runner-up tier of CZK {rec['runner_up_czk_m3']} per cubic meter "
-            f"(CZK {rec['runner_up_welfare_czk_m']:,.1f} million per year) by CZK {rec['welfare_margin_czk_m']:.1f} million "
-            f"per year and CZK 25 per cubic meter (CZK {rec['tier25_welfare_czk_m']:,.1f} million per year) by "
-            f"CZK {rec['tier25_margin_czk_m']:.1f} million per year."
-        ),
-        "",
-        (
-            f"At CZK {rec['dial_czk_m3']} per cubic meter, permanent metropolitan metered water draw falls by "
-            f"{t30['curtailed_mm3_yr']:.2f} million cubic meters per year from the {p['baseline_metropolitan_draw_mm3_yr']:.1f} "
-            f"million cubic meters per year baseline to {t30['remaining_mm3_yr']:.2f} million cubic meters per year, "
-            f"generating CZK {t30['gross_receipts_czk_m']:,.1f} million per year in gross surcharge receipts and "
-            f"CZK {t30['retrofit_fund_czk_m']:,.1f} million per year in ring-fenced stormwater retrofit funding "
-            f"(30.0% statutory share). Annual welfare comprises CZK {t30['scarcity_relief_czk_m']:,.1f} million "
-            f"in wholesale bulk-water scarcity-price savings and CZK {t30['net_retrofit_benefit_czk_m']:,.1f} million "
-            f"in net avoided urban storm-flood damage (after capital outlays and quadratic deployment friction), "
-            f"less CZK {t30['consumer_dwl_czk_m']:,.1f} million in consumer surplus loss."
-        ),
-        "",
-        (
-            f"This recommendation rests on three independent structural estimates: (1) permanent metropolitan volumetric "
-            f"water demand curtailment of **{g['F1a_agg_curtailment']:.3f} Mm3/yr per CZK/m3** (commercial block "
-            f"curtailment {g['F1b_comm_curtailment']:.3f} m3/conn/yr per CZK/m3), (2) metropolitan causal avoided "
-            f"storm-flood damage of **CZK {g['F2a_metro_avoided_loss']:.3f} per CZK retrofit** (historic core "
-            f"CZK {g['F2b_core_avoided_loss']:.3f} per CZK retrofit), and (3) permanent bulk-water supply scarcity-price "
-            f"relief of **CZK {g['F3a_perm_scarcity_relief']:.3f}/m3 per Mm3/mo** (one-month unannounced emergency spot "
-            f"relief CZK {g['F3b_spot_emergency_relief']:.3f}/m3 per Mm3/mo). Full tier schedules and linked calculations "
-            f"are delivered in `vltava_tariff_schedule.csv` and `vltava_resilience_appraisal.xlsx`."
+            f"(2025 constant CZK), rejecting the other seven statutory tiers (CZK 5 to CZK 25, CZK 35, and CZK 40 per "
+            f"cubic meter). This decision rests on three independent structural estimates: (1) permanent metropolitan "
+            f"volumetric water demand curtailment of **{g['F1a_agg_curtailment']:.3f} Mm3/yr per CZK/m3** (commercial "
+            f"block curtailment {g['F1b_comm_curtailment']:.3f} m3/connection/yr per CZK/m3), (2) metropolitan causal "
+            f"avoided urban storm-flood damage of **CZK {g['F2a_metro_avoided_loss']:.3f} per CZK retrofit** "
+            f"(historic core CZK {g['F2b_core_avoided_loss']:.3f} per CZK retrofit), and (3) permanent bulk-water "
+            f"supply equilibrium scarcity-price relief of **CZK {g['F3a_perm_scarcity_relief']:.3f}/m3 per Mm3/mo** "
+            f"(one-month unannounced emergency spot relief CZK {g['F3b_spot_emergency_relief']:.3f}/m3 per Mm3/mo). "
+            f"Full tier evaluations and linked calculations are delivered in `vltava_tariff_schedule.csv` and "
+            f"`vltava_resilience_appraisal.xlsx`."
         ),
         "",
     ]
