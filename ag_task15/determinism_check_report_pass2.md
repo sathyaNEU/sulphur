@@ -1,169 +1,183 @@
-# Determinism Audit Report (Pass 2) — `ag_task15`
+# Determinism Audit Report — `ag_task15` (Pass 2, Holistic Audit v6 — `determinism` mode)
 
-In-house replay of the platform's Holistic Audit v6 (`determinism` mode, Step 0 + Part A + Part B + Gates A–E), 2026-12-17; `prompt.txt` `9ad0d1e063c022578550d7015c5b842f`, `target.zip` `081810718d11a0b45439c70604659ddd`, `submission.md` `caee72049997b6f351f39c880f27171b`; workspace `/tmp/holistic-ag_task15-determinism-d331f3nn` (14 input files).
+- **Audit date:** 2026-12-17
+- **Workspace:** `/tmp/holistic-ag_task15-determinism-zwqx7n0n` (isolated; 13 input files)
+- **Manifest MD5s:**
+  - `prompt.txt`: `d0c5a1badb35c13cc0bd932171683f9b`
+  - `target.zip`: `37aafd0636f81d8282fea271cdc27d03`
+  - `submission.md`: `3bcd08ee3b6835638f4e25c7835252fa`
+- **Audit scope:** Step 0, Part A, Part B of Holistic Audit v6 (`guidelines/client/quality-checks/holistic-audit-v6-2026-12-07.md`), supplemented by Gates A–E of `guidelines/determinism_judge_system_prompt.md`. Difficulty pricing (Parts C–D / Gates F–H) excluded before platform runs.
 
-- **Verdict**: `DETERMINISTIC`
-- **Disposition**: `APPROVE`
-- **correctness**: `correct`
-- **figures_checked**: `94`
-- **mismatches**: `0` (exact agreement across all 94 checked headline, band, diagnostic, shortcut, valid-route, and wrong-approach figures; unrounded Step 1 REML ARR is USD 12,933,541.78 under tight Nelder-Mead tolerance vs USD 12,933,543 reported — a USD 1.22 / 0.000009% solver-tolerance difference that rounds identically to USD 12,933.5 thousand and produces identical integer dollars for all five tiers in Combine)
-- **decision_reproduces**: `yes` (`Tier_C (Core Pulse)`)
-- **determinism**: `pinned`
-- **unpinned_forks**: `0` (none — every defensible alternative across all 35 code-verified rows selects `Tier_C` and lands inside every stated band; every variant that flips the call or exits a band is ruled out by a quoted clause in `cairndesk_fy27_retention_operating_plan.pdf` or a direct empirical/audit-log check)
-- **giveaways**: `none`
+---
+
+## Summary Verdict & Audit Lines
+
+- **Verdict:** `DETERMINISTIC`
+- **Disposition:** `APPROVE`
+- **correctness:** `pass`
+- **figures_checked:** 116 (1 main verdict, 9 headline supplementary metrics + bands across Supp 1–3, 60 per-metro equilibrium figures across Supp 4a–4l, 10 Combine P&L/gate figures, 18 Step-by-Step hurried/diagnostic claims, and 18 Alternatives-box valid-route and wrong-approach figures — all derived independently in code from raw inputs before comparing)
+- **mismatches:** `0` deciding or graded-figure mismatches (one non-blocking minor note on an Alternatives-box parenthetical upper bound for CAD 2.00 binning: `0.4277–0.4313` vs author `0.4324`, all deep inside `[0.4021, 0.4544]`, plus `"all nine"` wording for 8 listed Step 3 variants and `"four unlabelled non-causal corporate overhead exports"` phrasing in Combine; see Optional Polish Notes below)
+- **decision_reproduces:** `yes` — `HOLD (Staged Regional Pilot)`
+- **determinism:** `pinned` (Gates A–E all PASS)
+- **unpinned_forks:** `none` (0 of 18 tested forks/rivals move a graded figure outside its band without a quoted Charter/data pin or standard-practice refutation, and 0 of 18 defensible variants flip `HOLD`)
+- **giveaways:** `none`
 
 ---
 
 ## Step 0: Pre-flight
 
-1. **Answer present**: PASS. `Final recommendation`, `Answers to the supplementary questions` (covering both requested deliverables: `cairndesk_fy2027_retention_model.xlsx` and `cairndesk_fy2027_tier_evaluation.csv`), `Step-by-step solution` (explicitly labelled `Independent step 1`, `Independent step 2`, `Independent step 3`, and `Combine`), and `Alternatives the author considered and ruled out` (6 valid routes + 2 tempting wrong approaches) are all present with exact computed values.
-2. **Inputs belong to this task**: PASS. All 14 files in `inputs/` belong coherently to CairnDesk Inc.'s FY2027 proactive retention operating plan (`Policy CD-OPS-2027-04`, Austin, Texas, effective 31 Dec 2026). Every named workbook sheet, SQLite table, column, key format (`CD-XXXXX`, `ws_XXXXX`/`WS-XXXXX`, `pg_XXXXX`/`PG-XXXXX`), tier name, and date range matches verbatim. Three unlabelled operational/distractor files (`feature_flag_rollouts_2026.json`, `marketing_web_funnel_2026.tsv`, `nps_quarterly_verbatims_2026.csv`) and the explicitly excluded post-triage file (`telemetry_post_triage_cleaned.csv`) were inspected in full and contain zero contradictions, hidden rules, or giveaways.
+1. **Answer present:** PASS. `Final recommendation`, `Supplementary questions` (1–4 including all 12 per-metro values and explicit bands), `Step-by-step solution` (labelled `Independent step 1`, `Independent step 2`, `Independent step 3`, `Combine`), and `Alternatives the author considered and ruled out` (4 valid route groups + 2 tempting wrong approaches) are all populated with explicit computed figures.
+2. **Inputs belong to this task:** PASS. All 13 input files belong to Hearthline Market Inc. (Charter `HL-FIN-2027-02`, as-of `2026-12-31`, FY2027 Hearthline Plus relaunch across 12 designated Canadian launch metros). All timestamps and report dates lie within `2025-01-04` to `2026-12-29` (`<= 2026-12-31`).
 
 ---
 
-## Part A: Solution Correctness (Gate A)
+## Part A: Solution Correctness & Gate A (Derive, Then Compare)
 
-Every deciding figure was derived independently from `inputs/` via `python3 -I` scripts in `work/` before comparing with the author's blocks.
+All three independent analytical pillars and the Combine gate equations were coded and solved from the raw files in `inputs/` before comparing against `submission.md`.
 
-### 1. Deciding & Requested Figures Verification
+### A1. Headline & Gate Figures (Independent Derivation vs. Author)
 
-| Item | Independent Code Value | Author Written Value | Stated Band | Match |
+| Item | Independent Derivation | Author Value | Author Band | Status |
 |---|---|---|---|---|
-| **Main recommendation** | `Tier_C (Core Pulse)` | `Tier_C (Core Pulse)` | — | Exact |
-| **Step 1a: Vulnerable workspaces** | `139.7990` (`139.80`) | `139.80` | `134.0 to 141.8` | Exact |
-| **Step 1b: Vulnerable FY2027 ARR** | `USD 12,933.54k` (`USD 12,933,542`) | `USD 12,933.5k` (`USD 12,933,543`) | `USD 12,370.0k to 13,340.0k` | Exact (`$1.22` tol) |
-| **Step 1c: Vulnerable Mid-Market ws** | `85.3323` (`85.33`) | `85.33` | `77.01 to 87.12` | Exact |
-| **Step 2a: Overall Save-Desk lift** | `+9.4272 pp` (`+9.43 pp`) | `+9.43 pp` | `8.94 to 10.52 pp` | Exact |
-| **Step 2b: Mid-Market Save-Desk lift** | `+9.2292 pp` (`+9.23 pp`) | `+9.23 pp` | `8.12 to 11.59 pp` | Exact |
-| **Step 2c: Enterprise Save-Desk lift** | `+9.3787 pp` (`+9.38 pp`) | `+9.38 pp` | `6.40 to 13.00 pp` | Exact |
-| **Step 3a: Tier_D capture (`tau=2.75`)** | `84/150 = 56.00%` | `56.00%` | `54.30% to 57.70%` | Exact |
-| **Step 3b: Tier_A capture (`tau=2.45`)** | `100/150 = 66.67%` | `66.67%` | `64.70% to 68.70%` | Exact |
-| **Step 3c: Tier_B capture (`tau=2.25`)** | `110/150 = 73.33%` | `73.33%` | `71.10% to 75.50%` | Exact |
-| **Step 3d: Tier_C capture (`tau=1.95`)** | `134/150 = 89.33%` | `89.33%` | `89.00% to 90.20%` | Exact |
-| **Step 3e: Tier_E capture (`tau=1.60`)** | `146/150 = 97.33%` | `97.33%` | `97.00% to 98.00%` | Exact |
-| **Combine: Tier_A gross / net** | `USD 406,426 / 251,426` (`406.4k / 251.4k`) | `USD 406,426 / 251,426` | — | Exact |
-| **Combine: Tier_B gross / net** | `USD 572,247 / 257,247` (`572.2k / 257.2k`) | `USD 572,247 / 257,247` | — | Exact |
-| **Combine: Tier_C gross / net** | `USD 849,592 / 394,592` (`849.6k / 394.6k`) | `USD 849,592 / 394,592` | — | Exact |
-| **Combine: Tier_D gross / net** | `USD 641,827 / 126,827` (`641.8k / 126.8k`) | `USD 641,827 / 126,827` | — | Exact |
-| **Combine: Tier_E gross / net** | `USD 1,163,028 / 268,028` (`1,163.0k / 268.0k`) | `USD 1,163,028 / 268,028` | — | Exact |
-| **Tier_C runner-up lead (vs Tier_E)** | `USD 126,565` (`USD 126.6k`) | `USD 126.6k` | — | Exact |
+| **Main Verdict** | `HOLD (Staged Regional Pilot)` | `HOLD (Staged Regional Pilot)` | — | **AGREE** |
+| **Supp 1a:** Active-choice paid share | `74.8223%` | `74.82%` | `71.30% – 78.26%` | **AGREE** |
+| **Supp 1b:** Expected annual fee rev / buyer | `CAD 130.77` (`130.7654`) | `CAD 130.77` | `CAD 124.66 – 136.73` | **AGREE** |
+| **Supp 1c:** `Plus_Annual` active share | `32.7847%` | `32.78%` | `30.78% – 34.77%` | **AGREE** |
+| Step 1 other active shares (`Basic` / `Plus_Monthly` / `Household_Pro`) | `25.18% / 26.25% / 15.79%` | `25.18% / 26.25% / 15.79%` | — | **AGREE** |
+| **Supp 2a:** Optimization-friction share `[88, 100)` | `43.80%` (`4,631 / 10,573.1`) | `43.80%` | `42.27% – 45.33%` | **AGREE** |
+| **Supp 2b:** Structural basket price elasticity | `0.4285` (`0.42854`, `dz = 32.71`) | `0.4285` | `0.4021 – 0.4544` | **AGREE** |
+| **Supp 2c / Gate 2:** Member-discount offset ratio | `19.71%` (`19.7112%`, `dm = -CAD 12.53`) | `19.71%` | `18.46% – 20.95%` | **AGREE** |
+| **Supp 3a:** 12-metro net incremental matched orders | `+56.25k` (`+56,246.8`) | `+56.25k` | `+54.28k – +58.22k` | **AGREE** |
+| **Supp 3b:** Verified Artisan incremental orders | `+156.45k` (`+156,454.3`) | `+156.45k` | `+150.98k – +161.93k` | **AGREE** |
+| **Supp 3c:** Standard Catalog net displacement | `-55.52k` (`-55,523.0`) | `-55.52k` | `-57.47k – -53.58k` | **AGREE** |
+| Step 3 total baseline -> projected matched orders | `879.84k -> 936.09k` (`879,844.5 -> 936,091.3`) | `879.84k -> 936.09k` | — | **AGREE** |
+| **Combine:** Annual subscription fee revenue (120k buyers) | `CAD 15.69M` (`15.6925M`) | `CAD 15.69M` | — | **AGREE** |
+| **Combine:** Incremental matched-order GM (`CAD 58.24`) | `CAD 3.28M` (`3.2758M`) | `CAD 3.28M` | — | **AGREE** |
+| **Combine:** Member 15%-discount net margin impact | `-CAD 8.77M` (`-8.7726M`) | `-CAD 8.77M` | — | **AGREE** |
+| **Gate 1:** Membership Net Contribution (floor `>= 2.80M`) | `+CAD 4.92M` (`4.9199M`, `+2.12M` margin) | `+CAD 4.92M` (PASS) | — | **AGREE** |
+| **Gate 2:** Discount Offset Ratio (band `[14.0%, 40.0%)`) | `19.71%` | `19.71%` (PASS) | — | **AGREE** |
+| **Gate 3:** Integrated Program Net Contribution (`[4.50M, 8.20M)` HOLD) | `+CAD 6.40M` (`6.3957M`, `+1.90M` above STOP / `1.80M` below GO) | `+CAD 6.40M` (HOLD) | — | **AGREE** |
 
-### 2. Step-by-Step Diagnostics, Hurried Shortcuts, and Alternatives Box Verification
+### A2. Supplementary Question 4 (12-Metro Equilibrium Table) Verification
 
-Every intermediate diagnostic, hurried shortcut, valid route, and tempting wrong approach claimed in the blocks was recomputed in code:
+Every single one of the 12 metros in Supp 4a–4l reproduces to `0.1` orders (`max |derived - author| = 0.0`–`0.1` rounding):
 
-- **Step 1 diagnostics & shortcuts**:
-  - Book counts & ARR: 900 workspaces (560 Mid-Market, 340 Enterprise), total ARR `USD 82,769.16 thousand`; 4,733 weekly rows (`v2_ratio`: 2,347; `v3_pct`: 2,386), 2–18 observed weeks per workspace. Exact.
-  - REML parameters: `mu_MM = 62.66%` (`62.6582%`), `mu_Ent = 62.70%` (`62.7010%`), latent SD `7.55` (`7.5488`, var `56.9845 -> 56.98`), within-workspace SD `14.95` (`14.9499`, var `223.4985 -> 223.50`). Exact.
-  - Raw workspace averages `< 55.0%`: `211.0` ws (`127.0` MM), `USD 20,009.5k` (`$20,009,480`), cross-workspace variance ratio `2.0326 -> 2.033` (ddof=0). Exact.
-  - REML BLUP point thresholding `< 55.0%`: `77.0` ws (`42.0` MM), `USD 7,921.1k` (`$7,921,110`), BLUP variance ratio `0.5272 -> 0.527`; posterior predictive variance ratio `0.9987 -> 0.999`. Exact.
-- **Step 2 diagnostics & shortcuts**:
-  - Archive counts: 58,563 tickets across 720 business days (`2024-01-02` to `2026-10-05`), 1-to-1 join to `workspace_renewals` & `account_crm_snapshots`; 420 overflow days (40,755 tickets) vs 300 non-overflow days (17,808 tickets, 9,118 `MANUAL_DEFER_HEALTHY`). Zero FIFO capacity violations (`arrival_seq <= capacity` matches non-overflow disposition 100%). Exact.
-  - All-720-day Day-FE+X OLS dropping `UNREACHABLE_ADMIN`: `+11.2921 -> +11.29 pp` (`+12.17 pp` MM, `+9.97 pp` Ent), `exec_sponsor_score` SMD `0.4509` (divided by full-sample SD). Exact.
-  - Overflow-420-day Day-FE+X OLS dropping `UNREACHABLE_ADMIN`: `+24.8913 -> +24.89 pp` (`+26.47 pp` MM, `+22.36 pp` Ent), `exec_sponsor_score` SMD `0.4428` (divided by overflow-sample SD). Exact.
-  - Overflow-420-day full queue retained: `exec_sponsor_score` SMD `|-0.0060| = 0.0060`; reduced-form ITT `+5.6842 -> +5.68 pp` (`+5.12 pp` MM, `+6.37 pp` Ent); first-stage `0.6029 -> 0.603`; day-clustered 95% CI `+8.20 to +10.65 pp`, HC0 95% CI `+8.13 to +10.73 pp`. Exact.
-- **Step 3 diagnostics & shortcuts**:
-  - Data alignment: 64,800 daily rows across 360 accounts × 180 business days (`2026-04-17` to `2026-12-24`), 20 warm-up days + 160 monitoring days per account, 150 dated 11-business-day severe churn spirals (all starting at index ≥ 48, well after warm-up). Exact.
-  - Static logged z-score re-thresholding: `57,597/57,600 = 99.9948% -> 99.99%` historical alert match at incumbent dial 1.85; predicted capture `Tier_D 91.33%, Tier_A 92.00%, Tier_B 92.00%, Tier_C 92.00%, Tier_E 97.33%`. Exact.
-  - Unflagged OLS EWMA recovery: `alpha_m = 0.240005 -> 0.2400`, `alpha_v = 0.279992 -> 0.2800` (pre-update `(x_t - m_t)^2`), SD floor `2.00`. Exact replay with `warmup_ddof=1` reproduces **57,600 / 57,600 (100.000%)** historical alerts at incumbent dial 1.85 (`max|m err| = 0.0050`, `max|sd err| = 0.0050`, pure 2-decimal log display rounding). Flagged-day mean transition RMSE: `0.0000` frozen vs `2.8433` (`2.843251`) unexcluded. Exact.
-  - Mean-only update (fixed historical SD): `Tier_D 67.33%, Tier_A 78.00%, Tier_B 84.00%`. Post-triage cleaned telemetry: `Tier_D 3.33%, Tier_A 6.00%` (and fails 9,212 / 57,600 historical alerts). Exact.
-- **Combine shortcuts, break-evens, and sensitivity**:
-  - Tier_C break-even lift corridor: `+6.3817 pp` vs Tier_A to `+13.2339 pp` vs Tier_E (`+6.38 to +13.23 pp`). Exact.
-  - Single-step min margin across author's valid routes: `USD 99.05k -> USD 99.0k`. Simultaneous multi-step min margin: `USD 92.57k -> USD 92.6k` (at Separate-variance REML `$13,179.1k` × Local-rand `<= 8` `+10.2549 pp` × exact capture). Exact.
-  - Individual shortcut flips: BLUP alone -> `Tier_A USD 93.9k vs Tier_C USD 65.3k`; unscaled ITT alone -> `Tier_A USD 90.1k vs Tier_C USD 57.3k`; raw avg alone -> `Tier_E USD 904.3k vs Tier_C USD 859.4k`; cleaned-overflow OLS alone -> `Tier_E USD 2,175.8k vs Tier_C USD 1,788.2k`; static z-score alone -> `Tier_D USD 531.8k vs Tier_C USD 420.0k`. Exact.
-- **Alternatives Box (all 6 valid routes + both tempting wrong approaches)**:
-  - Valid 1: Full ML (`$12,904.3k, 139.47, 85.12`) and pooled-mean REML (`$12,928.0k, 139.59, 85.07`). Exact.
-  - Valid 2: Unweighted MoM (`$13,034.9k, 140.51, 85.43`) and calendar-week-demeaned REML with `df_w - 51` (`$12,528.2k, 135.32, 82.41`). Exact.
-  - Valid 3: Parameter-marginalized HB (`$12,905.5k, 139.50, 85.16` vs author `$12,904.9k, 139.49, 85.14`, identical within 0.005% quadrature grid) and separate-segment variance REML (`$13,179.1k, 136.88, 78.70`). Exact.
-  - Valid 4: Day-FE no-X (`+9.31, +9.57, +9.07`), Mantel-Haenszel (`+9.31, +9.57, +9.07`), ARR-weighted Day-FE+X (`+9.79, +9.56, +9.72`), heavy overflow `>= 34` (`+9.32, +9.24, +8.98`). Exact.
-  - Valid 5: Local-rand `|seq-cap| <= 20, 16, 12, 8` (`+9.72, +9.64, +9.79, +10.25`) & symmetric `<= 12` (`+9.92`); Continuity-Based Local-Linear Fuzzy RDD (`c = cap + 0.5`) FullOV Day-FE+X unif (`+9.91`), tri (`+9.75`), FullOV Pool+X tri (`+9.65`), `bw = 25, 20, 16` tri (`+10.05, +9.48, +9.20`). Exact.
-  - Valid 6: Median-ratio/trimmed-OLS/H1/H2 (`56.00%, 66.67%, 73.33%, 89.33%, 97.33%`) and 2-decimal rounded state replay (`round_m_v_each_step`: `56.00%, 67.33%, 73.33%, 90.00%, 97.33%`). Exact.
-  - Tempting Wrong #1 (BLUP + overflow drop-unreachable OLS + static): `Tier_D USD 1,177.7k vs Tier_C USD 959.9k vs Tier_E USD 985.7k`. Exact.
-  - Tempting Wrong #2 (raw avg + all-720 drop-unreachable OLS + static): `Tier_D USD 1,424.9k vs Tier_C USD 1,166.4k`. Exact.
-- **Internal consistency**: Every figure agrees verbatim across Final Recommendation, Supplementary Answers, Step-by-Step, Combine, and Alternatives Box; all arithmetic, numerators/denominators, and step-to-recommendation derivations hold exactly.
+| Metro | Observed FY26 | Derived Model Base -> Proj | Author Base -> Proj | Derived Net / Art / Std | Author Net / Art / Std | Obs vs Model Base | Status |
+|---|---|---|---|---|---|---|---|
+| Toronto (ON) | 127,563 | 127,928.9 -> 136,095.5 | 127,928.9 -> 136,095.5 | +8,166.6 / +23,319.7 / -9,083.1 | +8,166.6 / +23,319.7 / -9,083.1 | -0.29% | **AGREE** |
+| Montreal (QC) | 108,071 | 108,262.6 -> 115,805.3 | 108,262.6 -> 115,805.3 | +7,542.7 / +20,609.7 / -7,312.2 | +7,542.7 / +20,609.7 / -7,312.2 | -0.18% | **AGREE** |
+| Vancouver (BC) | 107,176 | 106,572.4 -> 120,685.0 | 106,572.4 -> 120,685.0 | +14,112.6 / +23,993.2 / -5,823.5 | +14,112.6 / +23,993.2 / -5,823.5 | +0.57% | **AGREE** |
+| Calgary (AB) | 80,817 | 80,680.4 -> 83,336.4 | 80,680.4 -> 83,336.4 | +2,656.0 / +12,373.9 / -5,809.0 | +2,656.0 / +12,373.9 / -5,809.0 | +0.17% | **AGREE** |
+| Ottawa (ON) | 75,308 | 75,360.0 -> 79,619.7 | 75,360.0 -> 79,619.7 | +4,259.7 / +13,563.8 / -5,011.9 | +4,259.7 / +13,563.8 / -5,011.9 | -0.07% | **AGREE** |
+| Edmonton (AB) | 66,636 | 66,592.3 -> 69,660.3 | 66,592.3 -> 69,660.3 | +3,068.0 / +10,630.4 / -4,053.1 | +3,068.0 / +10,630.4 / -4,053.1 | +0.07% | **AGREE** |
+| Winnipeg (MB) | 62,810 | 62,744.9 -> 65,220.4 | 62,744.9 -> 65,220.4 | +2,475.5 / +9,994.3 / -4,295.8 | +2,475.5 / +9,994.3 / -4,295.8 | +0.10% | **AGREE** |
+| Quebec City (QC) | 60,276 | 60,482.7 -> 64,051.4 | 60,482.7 -> 64,051.4 | +3,568.7 / +10,704.6 / -3,749.8 | +3,568.7 / +10,704.6 / -3,749.8 | -0.34% | **AGREE** |
+| Hamilton (ON) | 60,254 | 60,325.2 -> 63,768.1 | 60,325.2 -> 63,768.1 | +3,442.9 / +9,895.6 / -2,685.1 | +3,442.9 / +9,895.6 / -2,685.1 | -0.12% | **AGREE** |
+| Kitchener (ON) | 53,077 | 52,934.3 -> 54,096.7 | 52,934.3 -> 54,096.7 | +1,162.5 / +7,533.4 / -3,560.4 | +1,162.5 / +7,533.4 / -3,560.4 | +0.27% | **AGREE** |
+| Halifax (NS) | 47,659 | 47,524.1 -> 51,597.0 | 47,524.1 -> 51,597.0 | +4,072.9 / +9,071.1 / -2,414.5 | +4,072.9 / +9,071.1 / -2,414.5 | +0.28% | **AGREE** |
+| Victoria (BC) | 30,442 | 30,436.8 -> 32,155.4 | 30,436.8 -> 32,155.4 | +1,718.6 / +4,764.6 / -1,724.6 | +1,718.6 / +4,764.6 / -1,724.6 | +0.02% | **AGREE** |
+
+- **Per-metro band audit (`±1%` base/proj, `±4%` net incremental):** Every valid Choo-Siow variant lands inside every single metro's band — including Monthly 12-cycle replay (max base diff `0.13%`, proj `0.07%`, net `+0.93%`), Unweighted metro mean (`0.02% / 0.02% / -0.11%`), Metro median (`0.03% / 0.02% / -0.20%`), CA12-only (`0.08% / 0.06% / -0.51%`), Observed baseline + pooled net (`0.57% / 0.50% / 0.00%`), AND Metro-specific exact $\Phi_{ij,m}$ matching observed FY2026 integers exactly (max base diff `0.57%`, proj `0.35%`, max net diff `-3.88%` at Kitchener).
+
+### A3. Verification of Every Hurried Figure, Diagnostic, & Alternatives-Box Route
+
+Every hurried/shortcut claim in `Step-by-step` and `Alternatives` was independently recomputed in code:
+
+- **Step 1 diagnostics & hurried models:**
+  - Observed proportional default Slutsky cross-price asymmetry $( \partial P_j / \partial p_0 - \partial P_0 / \partial p_j ) / P_j$: `0.1256` (`Plus_Monthly`), `0.1222` (`Plus_Annual`), `0.1197` (`Household_Pro`), mean `0.1225`; Base DSC predicted `0.1122` — **EXACT**.
+  - Paid-plan pairwise Slutsky differences $(\partial P_j/\partial p_k - \partial P_k/\partial p_j)$ are virtually zero (`+0.00038`, `-0.00017`, `+0.00008`), independently confirming symmetric active RUM among paid tiers.
+  - Standard Nested Logit: `26.21%` paid share, `CAD 45.87` fee revenue, LR $\chi^2 = 1,422.7$ (`2*(59836.50 - 59125.13) = 1422.73`) — **EXACT**.
+  - Standard MNL: `26.48%` paid share, LR $\chi^2 = 1,449.0$ (`1448.98`) — **EXACT**.
+  - Constant-inattention mixture: `27.02%` active paid share, LR $\chi^2 = 1,447.7$ (`1447.65`) — **EXACT**.
+  - Raw empirical paid share near FY2027 prices: within `±20%` relative price box (`n = 4,170`) gives `30.10%` paid share, `CAD 52.65` fee revenue (author `30.11%`, `CAD 52.69`, `L2<=3.5` gives `30.32% / 52.97`, `|p0-8|<=1.0` gives `29.94% / 51.83`) — **REPRODUCES**.
+  - Valid routes in Alternatives box: `+engagement` in active U (`74.86%`, `CAD 130.83`, `32.80%`), Probit link (`75.11%`, `CAD 131.27`), Quadratic `p_0` (`75.20%`), 2025 vs 2026 wave calibration (`77.10%` vs `72.46%`) — **ALL EXACT**.
+- **Step 2 diagnostics & hurried models:**
+  - Counterfactual excess bunching above CAD 100 (`[100, 112)`): `21,137.0`; dominated zone `[88, 100)`: `4,631` observed vs `10,573.1` counterfactual (`43.80%`); marginal responder width `dz = CAD 32.71`; net margin change `-CAD 12.53` — **ALL EXACT**.
+  - Frictionless bunching (`a* = 0%`): `dz = 21.18`, `eps = 0.1259`, offset `5.65%` — **EXACT**.
+  - Linear kink elasticity (`dz / dT = 32.705 / 12`): `eps = 2.7254`, offset `152.32%` — **EXACT**.
+  - Direct right-tail mirror (`c[100,112) - c[112,124) = 23,324`, `h = 443.92`, `dz = 52.54`, quadratic `dz^2 / 2400`): `eps = 1.1502`, offset `56.18%` — **EXACT**.
+  - Valid routes in Alternatives box: log-poly deg 5/7/8 (`0.4322 / 0.4113 / 0.4248`, offset `18.90%–19.89%`), count-poly deg 6/7 (`0.4108 / 0.4238`), wider window `[58, 114]` (`0.4221`), reduced-form quadratic (`0.4457`, `20.53%`), bin width `CAD 0.50` (`0.4279`) — **ALL EXACT**. For `CAD 2.00` binning, aligned edges `[34,180]`/`[36,180]` give `0.4277–0.4279` and `[35,180]`-filtered `floor(z/2)*2` gives `0.4313` (vs author `0.4324`, delta `0.0011`, well within `[0.4021, 0.4544]`).
+- **Step 3 diagnostics & hurried models:**
+  - 48-metro annual panel bilateral clearing test: $\beta_B = 0.4965$, $\beta_M = 0.4952$, $R^2 = 0.9986$ — **EXACT**.
+  - Unconstrained multi-tier log-linear regressions (9 cell regressions on all 6 log-pools): mean cell $R^2 = 0.9888$, projected `+258.53k` net orders, violates buyer-pool capacity in **12 of 12** target launch metros — **EXACT**.
+  - Cell-specific Cobb-Douglas regressions: mean cell $R^2 = 0.9566$, `+228.15k` net orders — **EXACT**.
+  - Fixed-margin raking (arithmetic-mean margin scaling): `+203.63k` net orders (`0.5 * 407.25k`) — **EXACT**.
+  - One-sided buyer logit (`ln(mu_ij/mu_i0)` regressed on `ln(M_j), ln(B_i)`): `+65.11k` net, `+328.34k` Artisan, `-149.38k` Standard — **EXACT**.
+  - Constant historical match-rate scaling (`1.75 * obs_Artisan`): `+407.25k` — **EXACT**.
+  - Valid routes in Alternatives box: Unweighted metro mean (`+56.23k`), Metro median (`+56.18k`), Monthly pooled unweighted (`+56.05k`), Month-by-month 12-cycle replay (`+56.26k`), H1 vs H2 monthly unweighted (`+56.11k` vs `+55.99k`), 12-launch-metro-only unweighted (`+56.09k`) — **ALL EXACT**.
+- **Combine single-miss & wrong-approach gates:**
+  - Missing Step 1 (Nested Logit): Gate 1 `+CAD 0.43M`, Gate 3 `+CAD 1.91M` (`STOP`) — **EXACT**.
+  - Missing Step 2 (Frictionless): Gate 2 `5.65%` (`STOP`) — **EXACT**.
+  - Missing Step 3 (Multi-tier `+258.53k`): Gate 3 `+CAD 16.28M` (false `GO`) — **EXACT**.
+  - Wrong Approach 1 (`NL + FL + MT`): Gate 1 `-CAD 0.89M`, Gate 2 `5.65%`, Gate 3 `+CAD 12.37M` (`STOP`) — **EXACT**.
+  - Wrong Approach 2 (`Raw + Mir + CR`): Gate 1 `+CAD 1.67M`, Gate 2 `56.18%`, Gate 3 `+CAD 23.59M` (`STOP`) — **EXACT**.
+  - Valid-variant gate bounds (full 540-combination Cartesian grid including 2025/2026 wave splits): Gate 1 min `CAD 4.61M`, Gate 2 `18.87%–20.53%`, Gate 3 `CAD 6.07M–6.70M` (author `4.61M`, `18.87%–20.53%`, `6.07M–6.69M`), **540/540 HOLD** — **EXACT**.
+
+### A4. Rebuildability Audit (Steps 1, 2, 3, and Combine)
+
+Every step rebuilds cleanly on its own from the Step-by-Step prose without hidden rules:
+- **Step 1** specifies the dataset (`64,000` sessions), currency-string normalization, the Slutsky asymmetry diagnostic, the exact DSC specification (logistic link in default price `p_0` paired with linear-price active MNL), and 100% active evaluation at the FY2027 menu (`8 / 12 / 14 / 20` CAD monthly-equivalent; `144 / 168 / 240` CAD annual paid fees).
+- **Step 2** specifies the dataset (`120,000` transactions), CAD 1.00 bins on `[35, 180]`, degree-6 log-polynomial fitted outside `[62, 112]` with mass-conserving rescaling inside `[62, 112]`, dominated-zone friction ratio on `[88, 100)`, friction-adjusted marginal responder width `dz`, exact iso-elastic notch indifference inversion, and the Charter Section 3 constant-elasticity discount identity.
+- **Step 3** specifies the exact 3-file join (`5,184` matches, `576` participant rosters, `48` metros via `metro_directory_2026.tsv`), bilateral outside-option pooling, match-weighted 3×3 surplus estimation across all 48 metros, and two-sided Choo-Siow fixed-point solving for the 12 target Canadian metros at baseline and `2.75x` Artisan capacity.
+- **Combine** specifies unrounded intermediate assembly into Gates 1–3 with all Charter fixed costs and hurdle comparisons.
 
 ---
 
-## Part B: Determinism (Gates B–E)
+## Part B: Determinism, Pinning Conventions & Gates B–E
 
-### 1. Committed Answer & Deciding Steps
-- **Committed recommendation**: `Tier_C (Core Pulse)` (expected net surplus `USD 394,592` vs runner-up `Tier_E` `USD 268,028`, lead `USD 126.6k`).
-- **Three independent deciding steps**:
-  1. **Step 1 (Renewal utilization tail exposure)**: Empirical Bayes / hierarchical posterior tail integration below 55.0% (`USD 12,933.5k`) vs raw averages (`USD 20,009.5k`, flips to Tier_E) or BLUP point thresholding (`USD 7,921.1k`, flips to Tier_A).
-  2. **Step 2 (Causal Save-Desk 12-month renewal lift)**: Full-queue overflow-day Day-FE 2SLS Wald-Bloom retaining `UNREACHABLE_ADMIN` (`+9.43 pp`) vs dropping `UNREACHABLE_ADMIN` (`+24.89 pp`, flips to Tier_E) or unscaled ITT (`+5.68 pp`, flips to Tier_A).
-  3. **Step 3 (Counterfactual alert capture replay)**: Joint recursive EWMA mean + variance replay with flagged-day baseline freeze on raw intake telemetry (`Tier_D 56.00%`, `Tier_C 89.33%`) vs static logged z-score re-thresholding (`Tier_D 91.33%`, flips to Tier_D).
+### B1. Pinning-List Conventions Audit
 
-### 2. Comprehensive Fork Battery / Alternatives Table (35 Code-Verified Rows)
+1. **FY2027 active-choice checkout scope without pre-selected Basic default & four-tier menu prices:** **STATED** in `hearthline_fy2027_relaunch_charter.pdf` Section 2 (*"no tier is pre-selected at checkout and 100% of returning active accounts make an active selection among all four tiers at the FY2027 monthly-equivalent menu schedule: Basic at CAD 8.00 ... Plus Monthly at CAD 12.00 ... Plus Annual at CAD 14.00 ... Household Pro at CAD 20.00"*; *"excluding Basic per-period checkout fees"*), `fy2027_relaunch_parameters.xlsx` (`Plan_Pricing_FY27`: `Basic` `annual_subscription_fee_cad = 0`, `included_in_paid_sub_revenue = No`), and `checkout_experiment_waves_2025_2026.json` (`default_preselected_tier: "Basic"`).
+2. **FY2026 non-member flat shipping schedule on tax-exclusive merchandise subtotals & constant-elasticity 15% discount formula:** **STATED** in Charter Section 3 (*"flat CAD 12.00 shipping charge on every order whose tax-exclusive pre-shipping merchandise subtotal fell strictly below CAD 100.00, and CAD 0.00 shipping on subtotals of CAD 100.00 or higher"*, explicit baseline order value `CAD 104.00`, gross margin `56.0%`, discount `15.0%`, and closed-form equations for net margin change and Gate 2 offset ratio), `fulfillment_cost_schedule.db` (`shipping_tariff_history` row `SHP-2026-NM`: `tax_exclusive_merchandise_subtotal`, `100.0`, `12.0`, `0.0`), and `fy2027_relaunch_parameters.xlsx` (`Charter_Hurdles`), and **FORCED** in `nonmember_checkout_baskets_2026.csv` (`75,218` orders `< 100.00` pay `CAD 12.00`; `9` orders `== 100.00` and `44,773` orders `> 100.00` pay `CAD 0.00`).
+3. **Twelve designated Canadian launch metros, 120,000 registered annual buyers, & 2.75x Verified Artisan supply expansion:** **STATED** identically across Charter Sections 1 & 4, `fy2027_relaunch_parameters.xlsx` (`Target_Launch_Metros` 12 rows summing to `120,000`, all `verified_artisan_expansion_mult = 2.75`; `Charter_Hurdles` `target_metro_registered_buyers = 120000`), and `metro_directory_2026.tsv` (`fy2027_launch_metro = YES` on the exact same 12 metros summing to `120,000`).
+4. **Charter HL-FIN-2027-02 fixed costs, gate accounting definitions, threshold inclusivity, & GO/HOLD/STOP verdict rule:** **STATED** in Charter Section 1 table & Binding Verdict Rule (`CAD 2.00M` Gate 1 fixed cost, `CAD 3.80M` Gate 3 fixed cost, unrounded intermediates, no multi-year discounting, Gate 1 `>= CAD 2.80M`, Gate 2 `[14.0%, 40.0%)`, Gate 3 `>= CAD 8.20M` GO / `[CAD 4.50M, CAD 8.20M)` HOLD / `< CAD 4.50M` STOP) and identically mirrored in `fy2027_relaunch_parameters.xlsx` (`Charter_Hurdles`).
+5. **Exclusion of corporate overhead outside Charter line items:** **STATED** in Charter Section 4 (*"Base corporate overhead outside these defined relaunch revenue, merchandise margin, and fixed-cost lines is excluded from the authorization gates."*).
 
-| # | Step | Alternative / Fork | Source | Computed Figure(s) | In Step Band(s)? | Call (Margin vs RU) | Pin / Ruling & Class |
-|---|---|---|---|---|---|---|---|
-| 1 | S1 | Segment-stratified REML + posterior tail (Primary) | Author / You | `139.80` ws, `$12,933.5k`, `85.33` MM | Yes (all 3) | `Tier_C` (`+$126.6k`) | Primary baseline |
-| 2 | S1 | Full Maximum Likelihood (ML) + posterior tail | Box valid #1 | `139.47` ws, `$12,904.3k`, `85.12` MM | Yes (all 3) | `Tier_C` (`+$127.3k`) | Admitted by band |
-| 3 | S1 | Pooled-mean REML + posterior tail | Box valid #1 | `139.59` ws, `$12,928.0k`, `85.07` MM | Yes (all 3) | `Tier_C` (`+$126.7k`) | Admitted by band |
-| 4 | S1 | Unweighted MoM (exact & simple) / Weighted ANOVA MoM | Box valid #2 / Choice | `140.50–141.41` ws, `$13,034.3k–$13,046.6k`, `85.43–86.66` MM | Yes (all 3) | `Tier_C` (`+$123.8k–$124.1k`) | Admitted by band |
-| 5 | S1 | Calendar-week-demeaned REML (`df_w - 51` & obs-mean) | Box valid #2 / Choice | `135.32–136.47` ws, `$12,528.2k–$12,635.0k`, `82.41–83.12` MM | Yes (all 3) | `Tier_C` (`+$133.8k–$136.4k`) | Admitted by band |
-| 6 | S1 | Joint Week-FE REML (`sum g_t=0` & obs-weighted ctr) | Choice point | `137.75–141.64` ws, `$12,745.7k–$13,099.0k`, `84.07–86.48` MM | Yes (all 3) | `Tier_C` (`+$122.6k–$131.1k`) | Admitted by band |
-| 7 | S1 | Hierarchical Bayes 2D grid (3 priors) + Gibbs (seeds 42, 101, 2027) | Box valid #3 / Choice | `139.50–140.38` ws, `$12,905.5k–$12,986.3k`, `85.16–85.62` MM | Yes (all 3) | `Tier_C` (`+$125.3k–$127.2k`) | Admitted by band; seed-invariant |
-| 8 | S1 | Separate-segment variance REML | Box valid #3 | `136.88` ws, `$13,179.1k`, `78.70` MM | Yes (all 3) | `Tier_C` (`+$120.6k`) | Admitted by band |
-| 9 | S1 | Covariate-adj REML (size / size+region / size+n_i / v3_pct FE) | Choice point | `137.87–140.26` ws, `$12,691.0k–$12,945.4k`, `84.31–85.60` MM | Yes (all 3) | `Tier_C` (`+$126.3k–$132.4k`) | Admitted by band |
-| 10 | S1 | Tobit Censored LMM (accounting for `2.0%` & `99.5%` clamping) | Choice point | `140.37` ws, `$12,962.6k`, `85.90` MM | Yes (all 3) | `Tier_C` (`+$125.9k`) | Admitted by band |
-| 11 | S1 | Smooth flexible priors: Student-t & Skew-Normal MLE | Choice point | `139.43` ws, `$12,900.3k`, `85.09` MM (both collapse to Normal: `df->inf, a=0`) | Yes (all 3) | `Tier_C` (`+$127.4k`) | Admitted by band |
-| 12 | S1 | Over-parameterized 17-cov REML (incl. 11 renewal_month dummies) | Choice point | `142.18` ws (+0.38 over band), `$13,187.0k` (IN), `86.38` MM (IN) | Tot +0.38 out; ARR/MM in | `Tier_C` (`+$120.4k`) | **Forced** data check: joint Wald `chi2=14.64, df=17, p=0.6217` (pure noise overfitting); call unchanged |
-| 13 | S1 | GaussMix K=2 & Efron g-model (`deg=4`) | Choice point | `146.50–147.88` ws, `$13,554.2k–$13,674.6k`, `89.40–90.31` MM | Outside band | `Tier_C` (`+$108.6k–$111.5k`) | **Forced** data check: marginal LL gain `+0.32` (LRT `p=0.89`), worse AIC (`+3.38 to +5.36`) & BIC (`+12.99 to +19.77`) than Normal; Student-t & Skew-Normal collapse to Normal; call unchanged |
-| 14 | S1 | Logit-Normal hierarchical LMM (`median < 55%` / `E[Y\|eta] < 55%`) | Choice point | `135.05 / 153.69` ws, `$12,182.8k / $13,864.0k`, `85.23 / 96.88` MM | Outside ARR band | `Tier_C` (`+$104.0k–$144.8k`) | **Forced** data check: exact data-level ML log-lik (with Jacobian) `1355.19` vs Normal `1921.99` (`delta LL = -566.80`, `AIC +1133.59`); logit within-ws residuals severely skewed (`+1.00`, kurt `+4.03`, Shapiro `p=8.8e-37` due to 58 values at `99.5%`); call unchanged |
-| 15 | S1 | Unregularized Discrete NPMLE (Kiefer-Wolfowitz, pooled / seg) | Choice point | `88.62 / 113.63` ws, `$8,311.1k / $9,040.2k`, `53.66 / 84.19` MM | Outside band | Pooled flips to `Tier_A` (`-$12.9k`); seg stays `Tier_C` | **Forced** standard practice + data check: classic finite-sample atomic clustering places 4 spikes (~48, 58, 67, 75.5) with zero mass in `(49, 56)`, destroying continuous tail CDF (Efron 2016 *Biometrika*); worse AIC (`+6.60`) and BIC (`+30.62`) than Normal |
-| 16 | S1 | Raw workspace averages `< 55.0%` (or BLUP thresholding `< 55.0%`) | Box wrong #1/#2 / Notes | Raw: `211.0` ws, `$20,009.5k` / BLUP: `77.0` ws, `$7,921.1k` | Outside band | Raw -> `Tier_E`; BLUP -> `Tier_A` | **Forced** standard practice + data check: raw variance ratio `2.033` (sampling over-dispersion); BLUP variance ratio `0.527` (shrinkage under-dispersion) vs posterior `0.999`; zero-fill (`900` ws) & unscaled v2 (`597` ws) explicitly barred by Policy Sec. 2 |
-| 17 | S2 | Overflow-420d Day-FE+X 2SLS (`logARR` / `linARR` / `noARR`, Primary) | Author / You | `+9.43` (`+9.4272 / .4275 / .4266`) pp, MM `+9.23`, Ent `+9.38` | Yes (all 3) | `Tier_C` (`+$126.6k`) | Primary baseline; invariant to ARR transform |
-| 18 | S2 | Day-FE no-X 2SLS & Mantel-Haenszel day-stratified Wald | Box valid #4 | `+9.31` pp, MM `+9.57`, Ent `+9.07` | Yes (all 3) | `Tier_C` (`+$130.4k`) | Admitted by band (algebraically identical) |
-| 19 | S2 | Pooled Wald no-X & Pooled 2SLS+X (overflow 420 days) | Choice point | `+9.33–+9.46` pp, MM `+9.40–+9.74`, Ent `+8.93–+9.52` | Yes (all 3) | `Tier_C` (`+$125.5k–$129.8k`) | Admitted by band |
-| 20 | S2 | ARR-weighted Day-FE 2SLS (`+X` & `noX`) | Box valid #4 / Choice | `+9.50–+9.79` pp, MM `+9.56–+9.73`, Ent `+9.47–+9.72` | Yes (all 3) | `Tier_C` (`+$114.4k–$124.1k`) | Admitted by band |
-| 21 | S2 | IPW-IV & AIPW-IV (day propensity `e_d = n_{1d}/n_d`) | Choice point | `+9.32–+9.44` pp, MM `+9.21–+9.52`, Ent `+9.22–+9.58` | Yes (all 3) | `Tier_C` (`+$126.0k–$130.0k`) | Admitted by band |
-| 22 | S2 | Heavy-overflow cutoff (`>= 34` days: 249d; `>= 40` days: 129d) | Box valid #4 / Choice | `+9.32` pp, MM `+9.24–+9.82`, Ent `+8.10–+8.98` | Yes (all 3) | `Tier_C` (`+$130.0k–$130.2k`) | Admitted by band |
-| 23 | S2 | Local-randomization Day-FE+X (`\|seq-cap\| <= 20, 16, 12, 8, 6` & sym) | Box valid #5 / Choice | `+9.34–+10.25` pp (MM `+8.70–+9.75`, Ent `+10.17–+10.77`) | Yes (all 3) | `Tier_C` (`+$99.0k–$129.6k`) | Admitted by band |
-| 24 | S2 | Continuity Local-Linear Fuzzy RDD (FullOV unif/tri, Pool+X tri, IK `bw=31`, `bw=25, 20, 16` tri) | Box valid #5 / Choice | `+9.20–+10.32` pp (MM `+9.14–+11.00`, Ent `+8.65–+10.82`) | Yes (all 3) | `Tier_C` (`+$96.8k–$134.1k`) | Admitted by band (`h_IK = 30.9`) |
-| 25 | S2 | Local-Linear Fuzzy RDD ultra-narrow `bw=12` tri (`c=cap+0.5` / `c=cap`) | Choice point | `+8.23 / +8.52` pp (SE `2.75 pp`, 95% CI `[2.85, 13.61]`) | Below `8.94` | `Tier_C` (`+$156.9k–$166.4k`) | **Forced** standard practice + Policy Sec. 3: `bw=12` is 2.6× narrower than MSE-optimal `h_IK = 30.9`, quadrupling SE to estimate running-variable slopes confirmed zero (`t=1.05, -1.21` on Y; `t=0.11, -0.04` on D) and ruled flat by Policy Sec. 3 ("arrival order independent of account health"); call unchanged |
-| 26 | S2 | Date cuts: 2024 / 2025 / 2026 / `<=2026-08-01` | Choice point | 2024 `+9.97`, 2025 `+10.05`, 2026 `+7.77` (`SE=1.23`), `<=Aug26` `+9.41` | 2026 subsample below `8.94`; others in | `Tier_C` (`+$105.8k–$181.5k`) | **Stated** Policy Sec. 3 ("across the historical operating archive from January 2024 through October 2026"); zero censoring (`renewal_recorded_date` lag 62–85d in all 3 years); call unchanged even on 2026 alone |
-| 27 | S2 | All-720d Pooled 2SLS without Day-FE | Choice point | `+8.25` pp (no-X `+8.20` pp) | Below `8.94` | `Tier_C` (`+$165.8k`) | **Forced** data check: pools 300 non-overflow days (`P(Z=1)=1.0`, selective `MANUAL_DEFER_HEALTHY` cutting `D` to `0.2954` & `Y` to `0.5329`) with overflow days (`P(Z=1)=0.6341`), violating unconditional instrument ignorability; Day-FE on all 720d gives `+9.42 pp` (in band); call unchanged |
-| 28 | S2 | Drop `UNREACHABLE_ADMIN` OLS (OV-420d / All-720d) or Unscaled ITT | Box wrong #1/#2 / Notes | OV-dropU `+24.89`, All-dropU `+11.29`, ITT `+5.68` pp | Outside band | DropU -> `Tier_E` (`Tier_D` w/ static); ITT -> `Tier_A` | **Forced** data check + **Stated** Policy Sec. 3: dropping `UNREACHABLE_ADMIN` breaks pre-cutoff `exec_sponsor_score` balance (SMD `0.4428` / `0.4509` vs `0.0060`); Policy Sec. 3 prices per completed live contact (`CONTACTED_RESCUE_COMPLETE`), ruling out unscaled ITT |
-| 29 | S3 | Exact EWMA replay (OLS / median / trimmed / H1 / H2 / `ddof=0` & `ddof=1`) | Author / Box valid #6 | `D 56.00%, A 66.67%, B 73.33%, C 89.33%, E 97.33%` | Yes (all 5) | `Tier_C` (`+$126.6k`) | Exact 57,600/57,600 audit match at dial 1.85 (`ddof=1`) |
-| 30 | S3 | 2-decimal rounded state replay (`round_m_v` / `round_m_sd` / `z-only`) | Box valid #6 / Choice | `D 56.00%, A 66.67–67.33%, B 72.67–73.33%, C 89.33–90.00%, E 97.33%` | Yes (all 5) | `Tier_C` (`+$126.6k–$132.9k`) | Admitted by every tier's band |
-| 31 | S3 | Spiral window endpoints (`excl_collapse` / `+1d after` / `excl_onset`) | Choice point | `excl_col` & `+1d`: exact match; `excl_onset`: `D 54.00%, A 64.67%, B 71.33%, C 89.33%, E 97.33%` | `excl_onset` D/A just below band | `Tier_C` (`+$126.6k`) | **Stated** Policy Sec. 4 ("within its dated 11-business-day spiral window (from onset date through collapse date inclusive)") |
-| 32 | S3 | ARR-weighted severe churn capture | Choice point | `D 56.75%, A 66.35%, B 72.82%, C 91.33%, E 97.88%` | Tier_C above `90.20%` | `Tier_C` (`+$139.6k`) | **Stated** Policy Sec. 1 & 4 ("share of documented severe churn spirals captured"; "A documented severe churn spiral... is counted as captured"); call unchanged (margin widens) |
-| 33 | S3 | Static z-score / Unfrozen / Mean-only / Post-mean-var / Post-triage cleaned | Box wrong #1/#2 / Notes | Static `D 91.33%`; Unfrozen `C 72.00%`; Mean-only `D 67.33%`; Post-mean `C 99.33%`; Cleaned `D 3.33%` | Outside bands | Static -> `Tier_D`; Cleaned -> `Tier_A` | **Forced** audit-log check + **Stated** Policy Sec. 4: audit log shows exact `0.0000` flagged-day freeze (vs `2.8433` unfrozen; 6,030/57,600 alert errors), pre-update `alpha_v=0.2800` (`RMSE 0.036` vs `4.756` post-mean, 12,028/57,600 errors), and Policy Sec. 4 explicitly bars post-triage cleaned telemetry (9,212/57,600 errors) |
-| 34 | Comb | Rounded-display intermediates (`$12,933.5k, 9.43%, 2-dec cap`) | Choice point | Tier_C net `$394.8k` vs Tier_E `$268.3k` | Within `$0.2k` | `Tier_C` (`+$126.5k`) | Invariant to intermediate rounding |
-| 35 | Comb | Segment-specific lift valuation (`MM ARR * L_mm + Ent ARR * L_en`) | Choice point | Tier_C net `$385.7k` vs Tier_E `$255.8k` | — | `Tier_C` (`+$129.9k`) | **Stated** Policy Sec. 1 ("overall incremental 12-month renewal probability"); call unchanged even if substituted |
+### B2. Comprehensive 18-Row Fork List & Strongest Rivals (All Run in Code)
 
-### 3. Convention Check
-No deciding figure rests on an unstated or contradicted convention:
-- Population & vulnerability floor (`< 55.0%`, zero account exclusions, no zero-filling of unmonitored weeks, `v2_ratio * 100` scaling): **Stated** (Policy Section 2).
-- Intervention unit (`CONTACTED_RESCUE_COMPLETE`), FIFO arrival independence, and historical archive window (`Jan 2024 – Oct 2026`): **Stated** (Policy Section 3); retaining `UNREACHABLE_ADMIN` and isolating overflow days: **Forced** by pre-cutoff balance (`SMD 0.0060` vs `0.4428 / 0.4509`).
-- Alert capture definition (unweighted spiral share, 11-business-day inclusive window, raw production intake feed): **Stated** (Policy Section 1 & 4); `alpha_m = 0.2400`, `alpha_v = 0.2800`, `sd_floor = 2.00`, `warmup_ddof = 1`, pre-update variance, and flagged-day freeze: **Forced** by 100.000% (57,600/57,600) exact reconciliation against `alert_engine_audit_2026.ndjson`.
-- Valuation formula, overall lift usage, zero discounting/multipliers, and lower-cost tie-break rule: **Stated** (Policy Section 1).
+| # | Dimension / Fork | Source | Computed Figure(s) | Leaves Graded Band? | Call & Flip? | Pin / Refutation |
+|---|---|---|---|---|---|---|
+| 1 | **Step 1 Strongest Rival:** DSC + Mixed Logit (random price slope $\alpha_i \sim \mathcal{N}$; GH-9 exact & 3 MC seeds `11, 29, 101`) | Strongest rival | Paid `74.79%–74.90%`, Fee `130.72–130.92`, PA `32.76%–32.82%` (`2dLL = 0.12`, $\hat{\sigma}=0.017$) | **No** (all inside) | `HOLD` (no flip) | Admitted by bands |
+| 2 | **Step 1 Covariates Rival:** DSC + all 7 covariates (`eng`, `orders`, `tenure`, channel, metro tier) in BOTH attention & active utility | Choice point / rival | Paid `74.67%`, Fee `130.50`, PA `32.72%` (`+eng` only: `74.86% / 130.83 / 32.80%`) | **No** (all inside) | `HOLD` (no flip) | Admitted by bands |
+| 3 | **Step 1 Model Family Rival:** DSC + Nested Logit active utility (paid nest vs Basic) | Neighbour model | Paid `76.92%`, Fee `134.43`, PA `33.70%` ($\hat{\lambda}=1.12, 2\Delta LL=1.16$) | **No** (all inside) | `HOLD` (no flip) | Admitted by bands |
+| 4 | **Step 1 Price-Slope / Attention Rivals:** Tier-specific $\alpha_j$ (`74.35%`); all 4 prices in $\mu(p)$ (`74.02%`); 12-bin nonparametric $\mu(p_0)$ (`72.58%`); Probit (`75.11%`); Cloglog (`71.60%`); Quad `p_0` (`75.20%`) | Choice point / box | Paid `71.60%–75.20%`, Fee `125.15–131.43`, PA `31.37%–32.95%` | **No** (all inside) | `HOLD` (no flip) | Admitted by bands; non-default prices in $\mu$ have $2\Delta LL=0.34, p=0.95$ |
+| 5 | **Step 1 Window / Parsing Subsamples:** 2025 waves only (`77.10%`); 2026 waves only (`72.46%`); web desktop only dropping currency strings (`76.80%`); mobile only (`73.00%`) | Box / data anomaly | Paid `72.46%–77.10%`, Fee `126.68–134.72`, PA `31.45%–34.10%` | **No** (all inside) | `HOLD` (no flip) | Admitted by bands; all 64k rows parse cleanly |
+| 6 | **Step 1 Wrong Approaches:** Full-attention Nested Logit (`26.21%`), MNL (`26.48%`), constant-inattention (`27.02%`), raw near-FY27 (`30.10%`) | Box / notes | Paid `26.21%–30.10%`, Fee `45.87–52.65`; Gate 1 drops to `+0.43M` (or `-0.89M` joint) | **Yes** | Flips to `STOP` | **Refuted by data & Charter:** Slutsky asymmetry `0.1225` across paid plans (`LR chi2 = 1,422.7–1,449.0`) + Charter Sec. 2 active-choice scope |
+| 7 | **Step 1 Fee Scope:** Including `Basic` CAD 8/mo (`CAD 96/yr`) in paid subscription fee revenue | Pinning list | Fee `+CAD 24.17` -> `CAD 154.94`; Gate 1 `+7.82M`, Gate 3 `+9.30M` | **Yes** | Flips to `GO` | **Pinned (STATED):** Charter Sec. 2 (*"excluding Basic per-period checkout fees"*) & XLSX `Plan_Pricing_FY27` (`included_in_paid_sub_revenue = No`, `annual_subscription_fee_cad = 0`) |
+| 8 | **Step 2 Strongest Rivals:** Poisson GLM counterfactual (deg 5–7, rescaled `0.4252/19.56%` AND unrescaled `0.4031–0.4216 / 18.51%–19.39%`); Parametric Lognormal (rescaled `0.4358/20.06%` AND unrescaled `0.4144/19.04%`); Properly-knotted Natural Cubic Spline (`0.4123–0.4181 / 18.94%–19.22%`) | Strongest rivals | `a* = 43.09%–44.07%`, `eps = 0.4031–0.4358`, `offset = 18.51%–20.06%` | **No** (all inside) | `HOLD` (no flip) | Admitted by bands |
+| 9 | **Step 2 Counterfactual Specs & Approx:** Log-poly deg 4–8 (`0.4113–0.4322`), count-poly deg 5–7 (`0.4105–0.4238`), bin widths `0.50`/`2.00` (`0.4277–0.4313`), windows `[55,115]`–`[65,110]` (`0.4221–0.4281`), supports `[25,200]`–`[30,220]` (`0.4226–0.4391`), strict `(88,100)` (`43.75%/0.4277`), right-inclusive bins (`43.84%/0.4292`), quadratic notch approx (`0.4457/20.53%`) | Box / choice points | `a* = 42.99%–44.25%`, `eps = 0.4105–0.4457`, `offset = 18.86%–20.53%` | **No** (all inside) | `HOLD` (no flip) | Admitted by bands |
+| 10 | **Step 2 Un-rescaled OLS Polynomials / Extreme Support:** Un-rescaled `log_poly d=6` (`0.3993/18.32%`), un-rescaled `count_poly d=6` (`0.3263/14.89%`), support `[20,250]` (`0.4802/22.19%`) | Choice point | `eps = 0.3263–0.4802`, `offset = 14.89%–22.19%`; Gate 3 `5.89M–6.65M` | **Yes** (outside tight band) | `HOLD` (no flip!) | **Refuted by standard practice & fit diagnostics:** Un-rescaled OLS violates mass conservation (`M - B = +910` to `+2,976` vanished orders, Kleven & Waseem 2013 integration constraint); `[20,250]` misfits window edges by `-6.48% / +6.02%` (`RMSE 40.5` vs `26.8`) |
+| 11 | **Step 2 Wrong Notch / Tax / Tariff Forms:** Frictionless (`0.1259 / 5.65%`); local flat-density `h0(100)` (`dz = 50.59`, `eps = 1.400`, `69.83%`); direct right-tail mirror (`1.1502 / 56.18%`); linear kink (`2.7254 / 152.32%`); tax-inclusive subtotal (`eps = 0.0081 / 0.36%`) | Box / pinning list | `offset = 0.36%–152.32%` (outside `[14%, 40%)`) | **Yes** | Flips to `STOP` | **Refuted by data & Charter:** `4,631` dominated orders refute frictionless; histogram missing mass starts sharply at `CAD 67.3` (zero missing mass in `[50,66)`), refuting flat-density `dz=50.59` & mirror; Charter Sec. 3 + SQLite `SHP-2026-NM` pin tax-exclusive notch (`CAD 100 / CAD 12`) |
+| 12 | **Step 2 Planning Order Value & Margin Basis:** Using non-member empirical mean basket (`CAD 78.90`) or DB `category_margin_benchmarks` avg (`55.32%`) instead of Charter `CAD 104.00` & `56.0%` | Pinning list | `V0=78.90`: Gate 1 `+7.04M`, Gate 3 `+7.72M` (`HOLD`); `m0=0.5532`: Gate 2 `19.39%`, Gate 3 `+6.32M` (`HOLD`) | Gate 1/3 move (Gate 2 inside) | `HOLD` (no flip) | **Pinned (STATED):** Charter Sec. 3 (*"Finance fixes the baseline pre-discount organic order value at CAD 104.00 ... gross margin rate at 56.0%"*) & XLSX `Charter_Hurdles` |
+| 13 | **Step 3 Strongest Rivals:** Generalized Choo-Siow with free $(\beta_B,\beta_M)=(0.4965,0.4952)$ (`+56.00k / +155.31k / -55.00k`); Metro-specific exact $\Phi_{ij,m}$ matching observed FY26 (`+56.21k / +156.33k / -55.47k`); Metro-month-specific exact $\Phi$ (`+56.27k`) | Strongest rivals | Net `+56.00k–+56.27k`, Art `+155.31k–+156.46k`, Std `-55.53k–-55.00k`; all 12 metros inside Supp 4 bands | **No** (all inside) | `HOLD` (no flip) | Admitted by bands |
+| 14 | **Step 3 Choo-Siow Weighting / Aggregation Variants:** Unweighted metro mean (`+56.23k`), metro median (`+56.18k`), monthly pooled (`+56.05k`), 12-cycle replay (`+56.26k`), H1/H2 (`+55.99k–+56.11k`), CA12-only (`+56.09k` / `+56.11k`) | Box / choice points | Net `+55.98k–+56.48k`, Art `+156.26k–+156.92k`, Std `-55.94k–-55.40k` | **No** (all inside) | `HOLD` (no flip) | Admitted by bands |
+| 15 | **Step 3 Wrong Aggregation / Non-Equilibrium Models:** Naive sum-first pooled $\Phi$ (`+64.87k`, predicts `836.1k` vs `880.1k` obs); Multi-tier log-linear (`+258.53k`); Cobb-Douglas (`+228.15k`); Fixed-margin raking (`+203.63k`); One-sided buyer logit (`+65.11k / +328.34k / -149.38k`); Constant match-rate (`+407.25k`) | Box / notes | Net `+64.87k–+407.25k`; Multi-tier flips Gate 3 to `+16.28M` (`GO`), Constant-rate flips Gate 1 to `+1.63M` (`STOP`) | **Yes** | Flips to `GO` or `STOP` | **Refuted by data identities:** Sum-first violates Cauchy-Schwarz & misses observed baseline by `-5.0%`; Multi-tier violates buyer capacity in `12/12` metros; One-sided logit gets `R^2 = 0.222` on $\ln M_j$ vs `R^2 = 0.9994` (`b = +0.495, -0.504`) for Choo-Siow clearing |
+| 16 | **Population Scope:** Applying relaunch to all 48 North American metros (`793,587` buyers, `+789.32k` net orders) instead of 12 Canadian launch metros | Pinning list | Gate 1 `+51.42M`, Gate 3 `+95.59M` | **Yes** | Flips to `GO` | **Pinned (STATED):** Prompt (*"target launch metros"*), Charter Sec. 1 & 4 (*"twelve designated Canadian launch metros (120,000...)"*), XLSX `Target_Launch_Metros`, TSV `fy2027_launch_metro = YES` |
+| 17 | **Overhead Inclusion:** Subtracting `warehouse_packaging_costs_2026.csv` (`CAD 2.658M`) as additional relaunch fixed cost | Pinning list | Gate 1 `+2.26M` (FAIL), Gate 3 `+3.74M` | **Yes** | Flips to `STOP` | **Pinned (STATED):** Charter Sec. 4 (*"Base corporate overhead outside these defined relaunch revenue, merchandise margin, and fixed-cost lines is excluded from the authorization gates."*) |
+| 18 | **Rounding & Baseline Basis in Combine:** Rounded intermediates (`74.82%, 130.77, 0.4285, 879.84k, 56.25k`) or observed baseline (`880,089`) in Combine | Choice point | Rounded: `G1=4.920M, G2=19.71%, G3=6.396M`; Obs base: `G1=4.917M, G2=19.71%, G3=6.393M` | **No** (identical at reported precision) | `HOLD` (no flip) | Invariant; Charter Sec. 1 also pins unrounded intermediates |
 
-### 4. Prompt-Instruction Replay
-1. *"What proactive retention operating tier should CairnDesk commit to for FY2027 to maximize expected net retained ARR after package costs?"* — Literal solver applies Policy Section 1 valuation across Tier_A..Tier_E and commits to the single maximizing tier (`Tier_C`). Author obeys literally.
-2. *"Finance needs a spreadsheet opening on the recommended tier alongside the vulnerable FY2027 renewal book, the renewal lift per completed Save Desk contact, and each tier's severe churn capture rate."* — Literal solver outputs `cairndesk_fy2027_retention_model.xlsx` opening on `Tier_C` with the 3 exposure figures (Policy Section 2), 3 lift figures (Policy Section 3), and 5 tier capture rates (Policy Section 4). Author obeys literally.
-3. *"RevOps will also import a CSV comparing expected FY2027 retained ARR and net surplus across every tier."* — Literal solver outputs a 5-row CSV (`cairndesk_fy2027_tier_evaluation.csv`) comparing gross retained ARR and net surplus across Tier_A..Tier_E. Author obeys literally.
+### B3. Prompt-Instruction Replay & Literal Population Check
 
-Zero prompt-instruction departures; literal population matches author's population 1-to-1.
+1. *"What authorization verdict (full national launch, staged regional pilot, or cancel) should Hearthline Market issue for the FY2027 Hearthline Plus relaunch?"* -> Literal solver evaluates Charter HL-FIN-2027-02 Gates 1–3 and issues one committed verdict: `HOLD (Staged Regional Pilot)`. Matches author.
+2. *"Commercial finance needs a spreadsheet opening on the verdict alongside active-choice membership enrollment and fee revenue, member-discount basket response and margin offset, and incremental matched orders across the target launch metros."* -> Literal solver builds a workbook opening on the Board authorization verdict with all three analytical pillars evaluated on the 12 designated Canadian target launch metros (`120,000` buyers). Matches author.
+3. *"Marketplace operations will also import a CSV comparing baseline and projected FY2027 matched orders by target metro."* -> Literal solver produces a 12-row CSV for the 12 target Canadian launch metros comparing baseline and projected FY2027 matched orders (plus Charter Section 5's required net incremental, Verified Artisan incremental, and Standard Catalog displacement columns). Matches author.
 
-### 5. Margin & Uncertainty Robustness
-- **Primary runner-up margin**: `Tier_C` (`USD 394,592`) leads runner-up `Tier_E` (`USD 268,028`) by **`USD 126,565` (`USD 126.6k`)**.
-- **Single-step sensitivity (author valid routes)**: minimum runner-up margin **`USD 99.0k`** (0 flips).
-- **Simultaneous multi-step sensitivity (author valid routes)**: minimum runner-up margin **`USD 92.6k`** (0 flips; margin range `~USD 92.6k–145k`, gap `USD 126.6k > 2 × spread`, not thin).
-- **Wide stress test (simultaneously crossing even refuted/extreme Step 1/2/3 specs — Logit-Normal `$12.18M–$13.86M`, GaussMix `$13.55M`, `bw=12` RDD `8.23%`, `bw=25` unif `10.98%`, ARR-weighted capture)**: **0 flips**, worst-case margin still **`USD 48.7k`**.
-- **95% CI coverage vs break-even corridor**: Primary Save-Desk lift 95% CI (`+8.20 to +10.65 pp` day-clustered; `+8.13 to +10.73 pp` HC0) sits strictly inside `Tier_C`'s break-even corridor (`+6.38 to +13.23 pp`) with >1.75 pp safety margin on the lower side and >2.50 pp on the upper side.
+No departure between literal prompt instructions and the author's solution.
 
-### 6. Reproducibility, Data Anomalies, Giveaways, Vocabulary & Rule 8
-- **Reproducibility / Seeds**: All three primary estimators (REML, Day-FE+X 2SLS, deterministic EWMA replay) are completely deterministic with zero random seed dependence. The optional Hierarchical Bayes Gibbs alternative reproduces inside all Step 1 bands and preserves `Tier_C` identically across three independent seeds (`42`: `139.72, $12,926.1k`; `101`: `140.03, $12,965.0k`; `2027`: `140.38, $12,986.3k`).
-- **Data anomalies**: Zero duplicates, zero missing join keys (`900/900` renewal book, `58,563/58,563` Save-Desk/SQLite, `64,800/64,800` telemetry/audit), zero boundary ties (`0` workspaces at exactly `55.0%`), zero post-setting dates (all historical extracts ≤ `2026-12-30`; only scheduled FY2027 renewal months lie in 2027), zero 2026 renewal censoring (`renewal_recorded_date` lag 62–85 days identically across 2024–2026). The 58 weekly metering values clamped at `99.5%` (and 1 at `2.0%`) shift Step 1 by only `+0.57` workspaces under exact Tobit censored LMM (`140.37, $12,962.6k`, strictly in band).
-- **Giveaways**: None across all 14 shipped files (zero method keywords, zero golden recommendation text, zero scripts or deliverable copies).
-- **Gate B vocabulary grounding**: Every distinctive term in `Final recommendation` (`Tier_C`, `Core Pulse`, `Tier_A`..`Tier_E` names, `Save-Desk`, `PulseGuard`, `Mid-Market`, `Enterprise`, `FY2027`, `55.0%`, `CairnDesk`) appears verbatim in `cairndesk_fy27_retention_operating_plan.pdf` and `fy2027_package_tiers_and_arr_book.xlsx`.
-- **Rule 8 (Zero template closeout)**: PASS. `submission.md` contains zero generator boilerplate (`F1`/`F2`/`F3` closed-archive checklists, `"drop-one lattice"`, `"Cartesian method grid"`, or `"0/N flips"`); all robustness statements are written in plain domain language.
+### B4. Margin Robustness, Reproducibility, Data Anomalies, Gate B Vocabulary & Template Closeout
+
+- **Margin robustness:** Across all 540 valid-route combinations (including 2025/2026 wave splits), Gate 1 ranges `CAD 4.61M–5.22M` (`+2.12M` base margin, `3.5x` variant spread above `CAD 2.80M` PASS floor); Gate 2 ranges `18.87%–20.53%` (`+5.71pp` above `14.0%`, `20.29pp` below `40.0%`, `3.4x` spread); Gate 3 ranges `CAD 6.07M–6.70M` (`+1.90M` above `4.50M` STOP and `1.80M` below `8.20M` GO, `3.1x` / `2.9x` spread). Not thin; `540/540 HOLD`.
+- **Reproducibility & seeds:** The golden pipeline is strictly deterministic (Step 1 exact BFGS MLE converges to identical `NLL = 59125.1303` / `Paid = 74.8223%` from random starting seeds `7`, `42`, `2027`; Step 2 OLS/Brent root-finding and Step 3 Choo-Siow fixed-point iteration have zero stochastic steps). Even the Monte Carlo Mixed Logit rival holds tightly across seeds `11`, `29`, `101` (`Paid = 74.79%–74.90%`, all `HOLD`).
+- **Data anomalies:** `checkout_plan_menu_experiments_2025_2026.csv` has `33,311` mobile rows with `$` / `CAD ` currency prefixes (all parse cleanly to numeric CAD; even dropping them yields `76.80%`, still inside band). `nonmember_checkout_baskets_2026.csv` has `180` top-coded orders at `CAD 260.00` (cleanly outside `[35, 180]`), `5` orders at `CAD 88.00` (boundary inclusivity shifts `a*` by `0.05pp`, inside band), and `9` orders at `CAD 100.00` (all paid `CAD 0.00` shipping, matching Charter `< 100.00` rule). Zero duplicates, zero nulls, zero negative unmatched pools (`min buyer unmatched = 23`, `min merchant unmatched = 8`).
+- **Gate B vocabulary:** All action and domain terms (`HOLD`, `Staged Regional Pilot`, `GO`, `Full National Launch`, `STOP`, `Cancel Relaunch`, `active-choice`, `Plus_Annual`, `Plus_Monthly`, `Household_Pro`, `Basic`, `basket price elasticity`, `offset ratio`, `Verified Artisan`, `Standard Catalog`, `Curated Boutique`) appear verbatim in the shipped Charter PDF, XLSX, or CSVs.
+- **Giveaways:** None. The only coincidental substring hit (`6.40` in `warehouse_packaging_costs_2026.csv`) is `12836.40` (a May packaging spend total).
+- **Zero template closeout (Contract Rule 8):** PASS. Zero `F1`/`F2`/`F3`, zero `"drop-one lattice"`, zero `"Cartesian method grid"`, and zero `"0/N flips"` boilerplate anywhere in `submission.md`.
 
 ---
 
 ## Fix
 
-- **Where**: `none`
-- **Change**: None required. Prompt, input pack, and written answer blocks are correct, internally consistent, and fully deterministic.
+- **Where:** `none` (Disposition: **`APPROVE`**).
+- **Non-blocking optional polish notes (not required for approval):**
+  1. In `Step-by-step` (`Combine`), `"excluding the four unlabelled non-causal corporate overhead exports"` could optionally be phrased in plainer finance prose (`"excluding general corporate overhead and operational telemetry files outside the Charter gate lines"`).
+  2. In `Alternatives` item 2, `"bin widths of CAD 0.50 or CAD 2.00 (0.4279 to 0.4324)"`: aligned CAD 2.00 bins give `0.4277–0.4279` (`0.4313` under `[35,180]`-truncated `floor(z/2)*2`), and in item 4, `"all nine estimators agree within 1%"` refers to 8 explicitly listed variants (base + 7 listed); both are minor prose details with zero impact on bands or verdicts.

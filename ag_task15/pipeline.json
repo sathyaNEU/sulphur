@@ -1,14 +1,15 @@
 {
   "task": "ag_task15",
-  "status": "DESIGN",
-  "stage": 2,
+  "status": "READY",
+  "stage": 5,
   "architecture": "v2",
   "doctrine": "throughout",
   "domain": "product-analytics",
   "subdomain": "churn-propensity-uplift-modeling",
   "objective": "opportunity-sizing-decision",
   "drawn": "2026-12-17",
-  "call": "HOLD (Staged 4-Metro Pilot) for the FY2027 Hearthline Plus relaunch: active-choice membership economics (CAD 4.92M vs CAD 2.80M floor) and member-discount basket offset (19.71% vs 14.0% floor) pass while integrated FY2027 net incremental contribution lands at CAD 6.40M inside the [CAD 4.50M, CAD 8.20M) pilot corridor.",
+  "ready_at": "2026-12-17T16:12:00Z",
+  "call": "HOLD (Staged Regional Pilot) for the FY2027 Hearthline Plus relaunch: active-choice membership economics (+CAD 4.92M vs CAD 2.80M floor) and member-discount basket offset (19.71% vs 14.0%-40.0% corridor) pass while integrated FY2027 net incremental contribution lands at +CAD 6.40M inside the [CAD 4.50M, CAD 8.20M) pilot corridor.",
   "chain": [
     "causal-reasoning",
     "modeling",
@@ -16,17 +17,69 @@
     "validation",
     "synthesis"
   ],
+  "digests": {
+    "prompt.txt": {
+      "md5": "d0c5a1badb35c13cc0bd932171683f9b",
+      "bytes": 514
+    },
+    "target.zip": {
+      "md5": "37aafd0636f81d8282fea271cdc27d03",
+      "bytes": 3592950,
+      "entries": 13
+    },
+    "submission.md": {
+      "md5": "f686205ae561dae09f3df73db5b64552",
+      "bytes": 17021
+    },
+    "hearthline_fy2027_relaunch_golden.zip": {
+      "md5": "cb61bbc7b43497a6945ebffb4fd0cbac",
+      "bytes": 17973,
+      "entries": 2
+    }
+  },
+  "precut": "PASS (106 checks, 0 FAIL, 0 WARN)",
+  "effort": {
+    "verdict": "PASS",
+    "level": 5,
+    "rubric": "v6",
+    "quick": 10.0,
+    "careful_pair_estimate": 10.0,
+    "thorough": 100.0
+  },
+  "leak": {
+    "verdict": "CLEAR",
+    "leaks": 0,
+    "review_lines_ruled_harmless": 8,
+    "report": "ag_task15/leak_check_report.md"
+  },
+  "duplicate_check": {
+    "template_check": "PASS (0 BLOCK, 0 WARN)",
+    "heart": "PASS (0 BLOCK, 2 WARN)",
+    "surface": "PASS (0 BLOCK)"
+  },
+  "containers": "PASS (0 FAIL, 0 WARN)",
+  "rebuild": "PASS (byte-identical)",
+  "judge": {
+    "mode": "determinism",
+    "pass": 2,
+    "verdict": "DETERMINISTIC",
+    "disposition": "APPROVE",
+    "figures_checked": 116,
+    "mismatches": 0,
+    "unpinned_forks": 0,
+    "report": "ag_task15/determinism_check_report_pass2.md"
+  },
   "runs": {
     "void": [
       {
         "architecture": "v1",
         "date": "2026-12-17",
         "file": "ag_task15/runs/arch1_run1.md",
-        "outcome": "REDESIGN (frontier solver cracked all 3 Blueprint-1 steps in 28m, logged as R252-R254; re-rooted to v2)"
+        "outcome": "REDESIGN (frontier solver cracked all 3 Blueprint-1 steps in 28m, logged as R254-R256; re-rooted to v2)"
       }
     ]
   },
   "prompt_rewritten": false,
   "loops": 1,
-  "resume": "/build ag_task15 from 3"
+  "resume": "1. Author rewrites ag_task15/prompt.txt in own voice and runs voice-check.py ag_task15 --rewrite; 2. Run /approve ag_task15; 3. Upload ag_task15/target.zip and prompt to platform and paste Response 1 for /triage-runs ag_task15."
 }

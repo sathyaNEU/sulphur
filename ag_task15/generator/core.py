@@ -682,7 +682,7 @@ def simulate_step3(seed=SEED + 333):
     M_tgt_ann = M_ann[:12].copy()
     F_base_ann = F_ann[:12].copy()
     F_exp_ann = F_base_ann.copy()
-    F_exp_ann[:, 0] = np.round(F_base_ann[:, 0] * ARTISAN_EXP_MULT)
+    F_exp_ann[:, 0] = F_base_ann[:, 0] * ARTISAN_EXP_MULT
 
     truth = _eval_step3_cs(M_tgt_ann, F_base_ann, F_exp_ann, Phi_true)
     return {
@@ -758,7 +758,7 @@ def _fit_step3_all(s3):
         for k in range(12):
             for mo in range(12):
                 F1m = F_mo[k, mo].copy()
-                F1m[0] = round(F1m[0] * ARTISAN_EXP_MULT)
+                F1m[0] = F1m[0] * ARTISAN_EXP_MULT
                 mu0, _, _ = solve_choo_siow(M_mo[k, mo], F_mo[k, mo], Phi)
                 mu1, _, _ = solve_choo_siow(M_mo[k, mo], F1m, Phi)
                 q0 += float(mu0.sum())
@@ -987,9 +987,9 @@ def verdict_of(g):
     g2_ok = GATE2_LINES[0] <= g["Discount_Offset_Ratio_Pct"] < GATE2_LINES[1]
     g3 = g["Program_Total_Net_Contribution_M"]
     if g1_ok and g2_ok and g3 >= GATE3_LINES[1]:
-        return "GO (Full 12-Metro Launch)"
+        return "GO (Full National Launch)"
     if g1_ok and g2_ok and g3 >= GATE3_LINES[0]:
-        return "HOLD (Staged 4-Metro Pilot)"
+        return "HOLD (Staged Regional Pilot)"
     return "STOP (Cancel Relaunch)"
 
 

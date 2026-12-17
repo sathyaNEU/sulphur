@@ -1,149 +1,139 @@
 {
-  "task_id": "ag_task15",
-  "domain": "Product Analytics",
-  "subdomain": "churn-propensity-uplift-modeling",
-  "analysis_type": "Opportunity Sizing & Decision Support",
-  "organisation": "CairnDesk Inc.",
-  "location": "Austin, Texas, USA",
-  "currency": "USD",
+  "task": "ag_task15",
+  "architecture": "v2",
+  "organization": "Hearthline Market Inc.",
   "as_of": "2026-12-31",
-  "decision_horizon": "FY2027 (1 January 2027 to 31 December 2027)",
+  "decision": "Issue GO (Full National Launch), HOLD (Staged Regional Pilot), or STOP (Cancel Relaunch) on the FY2027 Hearthline Plus relaunch.",
   "deliverables": [
-    "cairndesk_fy2027_retention_model.xlsx",
-    "cairndesk_fy2027_tier_evaluation.csv"
+    "hearthline_fy2027_relaunch_model.xlsx",
+    "hearthline_fy2027_metro_equilibrium.csv"
   ],
   "distractor_files": [
-    "marketing_web_funnel_2026.tsv",
-    "feature_flag_rollouts_2026.json",
-    "nps_quarterly_verbatims_2026.csv"
+    "warehouse_packaging_costs_2026.csv",
+    "customer_care_ticket_summary_2026.tsv",
+    "email_newsletter_campaigns_2026.json",
+    "mobile_app_crash_metrics_2026.csv"
   ],
   "stated_inputs": [
-    "55.0",
-    "1.85",
-    "2.45",
-    "2.25",
-    "1.95",
+    "8.00",
+    "12.00",
+    "14.00",
+    "20.00",
+    "144.00",
+    "168.00",
+    "240.00",
+    "100.00",
+    "104.00",
+    "56.0",
+    "41.0",
+    "15.0",
+    "58.24",
+    "2.00",
+    "3.80",
+    "2.80",
+    "14.0",
+    "40.0",
+    "4.50",
+    "8.20",
     "2.75",
-    "1.60",
-    "0.50",
-    "0.64",
-    "0.78",
-    "0.94",
-    "0.98",
-    "155000",
-    "315000",
-    "455000",
-    "515000",
-    "895000",
-    "155",
-    "315",
-    "455",
-    "515",
-    "895",
-    "20",
-    "11"
+    "175.0",
+    "120,000",
+    "120000",
+    "12",
+    "48",
+    "31",
+    "2026",
+    "2027"
   ],
   "field_terms": [
-    "active-seat utilization",
-    "Save-Desk",
-    "PulseGuard",
-    "ARR",
-    "churn spiral",
-    "Mid-Market",
-    "Enterprise",
-    "workspace",
-    "disposition",
-    "telemetry"
+    "hearthline",
+    "artisan",
+    "checkout",
+    "basket",
+    "shipping",
+    "membership",
+    "metro",
+    "verdict",
+    "pilot",
+    "cancel",
+    "launch",
+    "discount",
+    "offset",
+    "matched",
+    "orders",
+    "basic",
+    "plus",
+    "household",
+    "pro",
+    "monthly",
+    "annual",
+    "charter"
   ],
-  "provenance": {
-    "generation_mode": "operational_process_simulation",
-    "license": "CC-BY-4.0 (original operational extracts created for CairnDesk Inc. scenario)",
-    "pull_date": "2026-12-30",
-    "files": [
-      {
-        "file": "cairndesk_fy27_retention_operating_plan.pdf",
-        "source": "CairnDesk Product Operations",
-        "pull_date": "2026-12-29",
-        "license": "CC-BY-4.0"
-      },
-      {
-        "file": "fy2027_package_tiers_and_arr_book.xlsx",
-        "source": "CairnDesk Finance & RevOps",
-        "pull_date": "2026-12-30",
-        "license": "CC-BY-4.0"
-      },
-      {
-        "file": "seat_metering_weekly_2026.csv",
-        "source": "CairnDesk Seat Metering Service",
-        "pull_date": "2026-12-30",
-        "license": "CC-BY-4.0"
-      },
-      {
-        "file": "seat_agent_v3_rollout_dates.json",
-        "source": "CairnDesk Metering Ops",
-        "pull_date": "2026-12-29",
-        "license": "CC-BY-4.0"
-      },
-      {
-        "file": "savedesk_queue_attempts_2024_2026.csv",
-        "source": "CairnDesk Customer Success CRM",
-        "pull_date": "2026-12-28",
-        "license": "CC-BY-4.0"
-      },
-      {
-        "file": "billing_renewal_outcomes.db",
-        "source": "CairnDesk Corporate Billing Ledger",
-        "pull_date": "2026-12-30",
-        "license": "CC-BY-4.0"
-      },
-      {
-        "file": "cs_pod_shift_calendar_2024_2026.csv",
-        "source": "CairnDesk CS Workforce Operations",
-        "pull_date": "2026-12-28",
-        "license": "CC-BY-4.0"
-      },
-      {
-        "file": "workspace_telemetry_daily_2026.csv",
-        "source": "CairnDesk PulseGuard Ingestion",
-        "pull_date": "2026-12-26",
-        "license": "CC-BY-4.0"
-      },
-      {
-        "file": "alert_engine_audit_2026.ndjson",
-        "source": "CairnDesk PulseGuard Engine Audit",
-        "pull_date": "2026-12-27",
-        "license": "CC-BY-4.0"
-      },
-      {
-        "file": "severe_churn_incidents_2026.csv",
-        "source": "CairnDesk Retention Engineering Register",
-        "pull_date": "2026-12-28",
-        "license": "CC-BY-4.0"
-      },
-      {
-        "file": "telemetry_post_triage_cleaned.csv",
-        "source": "CairnDesk On-Call Triage Pipeline",
-        "pull_date": "2026-12-27",
-        "license": "CC-BY-4.0"
-      },
-      {
-        "file": "marketing_web_funnel_2026.tsv",
-        "source": "CairnDesk Web Analytics",
-        "pull_date": "2026-12-29",
-        "license": "CC-BY-4.0"
-      },
-      {
-        "file": "feature_flag_rollouts_2026.json",
-        "source": "CairnDesk Release Engineering",
-        "pull_date": "2026-12-23",
-        "license": "CC-BY-4.0"
-      },
-      {
-        "file": "nps_quarterly_verbatims_2026.csv",
-        "source": "CairnDesk Customer Insights",
-        "pull_date": "2026-12-30",
-        "license": "CC-BY-4.0"
-      }
-    ]
+  "files": {
+    "hearthline_fy2027_relaunch_charter.pdf": {
+      "source": "Hearthline Market Inc. internal operational simulation export (ag_task15 arch v2)",
+      "pull_date": "2026-12-21",
+      "license": "CC-BY-4.0 (author-simulated commerce dataset)"
+    },
+    "fy2027_relaunch_parameters.xlsx": {
+      "source": "Hearthline Market Inc. internal operational simulation export (ag_task15 arch v2)",
+      "pull_date": "2026-12-22",
+      "license": "CC-BY-4.0 (author-simulated commerce dataset)"
+    },
+    "checkout_plan_menu_experiments_2025_2026.csv": {
+      "source": "Hearthline Market Inc. internal operational simulation export (ag_task15 arch v2)",
+      "pull_date": "2026-12-29",
+      "license": "CC-BY-4.0 (author-simulated commerce dataset)"
+    },
+    "nonmember_checkout_baskets_2026.csv": {
+      "source": "Hearthline Market Inc. internal operational simulation export (ag_task15 arch v2)",
+      "pull_date": "2026-12-30",
+      "license": "CC-BY-4.0 (author-simulated commerce dataset)"
+    },
+    "fulfillment_cost_schedule.db": {
+      "source": "Hearthline Market Inc. internal operational simulation export (ag_task15 arch v2)",
+      "pull_date": "2026-12-23",
+      "license": "CC-BY-4.0 (author-simulated commerce dataset)"
+    },
+    "regional_marketplace_matches_2026.csv": {
+      "source": "Hearthline Market Inc. internal operational simulation export (ag_task15 arch v2)",
+      "pull_date": "2026-12-30",
+      "license": "CC-BY-4.0 (author-simulated commerce dataset)"
+    },
+    "metro_active_participants_2026.ndjson": {
+      "source": "Hearthline Market Inc. internal operational simulation export (ag_task15 arch v2)",
+      "pull_date": "2026-12-30",
+      "license": "CC-BY-4.0 (author-simulated commerce dataset)"
+    },
+    "metro_directory_2026.tsv": {
+      "source": "Hearthline Market Inc. internal operational simulation export (ag_task15 arch v2)",
+      "pull_date": "2026-12-17",
+      "license": "CC-BY-4.0 (author-simulated commerce dataset)"
+    },
+    "checkout_experiment_waves_2025_2026.json": {
+      "source": "Hearthline Market Inc. internal operational simulation export (ag_task15 arch v2)",
+      "pull_date": "2026-12-28",
+      "license": "CC-BY-4.0 (author-simulated commerce dataset)"
+    },
+    "warehouse_packaging_costs_2026.csv": {
+      "source": "Hearthline Market Inc. internal operational simulation export (ag_task15 arch v2)",
+      "pull_date": "2026-12-26",
+      "license": "CC-BY-4.0 (author-simulated commerce dataset)"
+    },
+    "customer_care_ticket_summary_2026.tsv": {
+      "source": "Hearthline Market Inc. internal operational simulation export (ag_task15 arch v2)",
+      "pull_date": "2026-12-27",
+      "license": "CC-BY-4.0 (author-simulated commerce dataset)"
+    },
+    "email_newsletter_campaigns_2026.json": {
+      "source": "Hearthline Market Inc. internal operational simulation export (ag_task15 arch v2)",
+      "pull_date": "2026-12-24",
+      "license": "CC-BY-4.0 (author-simulated commerce dataset)"
+    },
+    "mobile_app_crash_metrics_2026.csv": {
+      "source": "Hearthline Market Inc. internal operational simulation export (ag_task15 arch v2)",
+      "pull_date": "2026-12-29",
+      "license": "CC-BY-4.0 (author-simulated commerce dataset)"
+    }
   }
 }

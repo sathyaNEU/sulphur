@@ -2,17 +2,17 @@
   "rubric": "v6",
   "steps": {
     "Step1": {
-      "title": "Vulnerable FY2027 renewal book below 55% seat utilization",
+      "title": "Active-choice membership enrollment and subscription fee revenue",
       "hard": true,
       "share": 25.0
     },
     "Step2": {
-      "title": "Causal Save-Desk renewal lift per completed contact",
+      "title": "Checkout basket price elasticity and member-discount margin offset",
       "hard": true,
       "share": 25.0
     },
     "Step3": {
-      "title": "Counterfactual severe-churn-spiral alert capture rates",
+      "title": "Equilibrium incremental matched orders across the 12 target launch metros",
       "hard": true,
       "share": 25.0
     }
@@ -20,237 +20,144 @@
   "results": [
     {
       "id": "R1",
-      "name": "Vulnerable FY2027 renewal book",
       "step": "Step1",
-      "graded_as": "Ask 1 (Step 1)",
-      "figure": "R1_step1_summary",
+      "name": "Active-choice membership enrollment and fee revenue",
+      "graded_as": "Step 1 result",
+      "figure": "s_paid_pct",
       "depends": [],
-      "golden": {
-        "n_breach": 139.8,
-        "arr_breach_k": 12933.5,
-        "n_breach_mm": 85.33
-      },
-      "bands": {
-        "n_breach": [
-          134.0,
-          141.8
-        ],
-        "arr_breach_k": [
-          12370.0,
-          13340.0
-        ],
-        "n_breach_mm": [
-          77.01,
-          87.12
-        ]
-      },
+      "golden": 74.82,
+      "band": [
+        71.3,
+        78.26
+      ],
+      "partly": [
+        65.0,
+        84.0
+      ],
       "precedent": [
         "L28",
         "L08"
       ],
       "passes": {
-        "quick": {
-          "n_breach": 211.0,
-          "arr_breach_k": 20009.5,
-          "n_breach_mm": 127.0
-        },
-        "careful": {
-          "n_breach": 77.0,
-          "arr_breach_k": 7921.1,
-          "n_breach_mm": 42.0
-        },
-        "thorough": {
-          "n_breach": 139.8,
-          "arr_breach_k": 12933.5,
-          "n_breach_mm": 85.33
-        }
+        "quick": 30.11,
+        "careful": 26.21,
+        "thorough": 74.82
       }
     },
     {
       "id": "R2",
-      "name": "Causal Save-Desk renewal lift",
       "step": "Step2",
-      "graded_as": "Ask 2 (Step 2)",
-      "figure": "R2_step2_summary",
+      "name": "Checkout basket elasticity and discount margin offset",
+      "graded_as": "Step 2 result",
+      "figure": "offset_ratio_pct",
       "depends": [],
-      "golden": {
-        "late_all_pp": 9.43,
-        "late_mm_pp": 9.23,
-        "late_ent_pp": 9.38
-      },
-      "bands": {
-        "late_all_pp": [
-          8.94,
-          10.52
-        ],
-        "late_mm_pp": [
-          8.12,
-          11.59
-        ],
-        "late_ent_pp": [
-          6.4,
-          13.0
-        ]
-      },
+      "golden": 19.71,
+      "band": [
+        18.46,
+        20.95
+      ],
+      "partly": [
+        15.0,
+        25.0
+      ],
       "precedent": [
         "L09",
-        "L01"
+        "L29"
       ],
       "passes": {
-        "quick": {
-          "late_all_pp": 11.29,
-          "late_mm_pp": 12.17,
-          "late_ent_pp": 9.97
-        },
-        "careful": {
-          "late_all_pp": 24.89,
-          "late_mm_pp": 26.47,
-          "late_ent_pp": 22.36
-        },
-        "thorough": {
-          "late_all_pp": 9.43,
-          "late_mm_pp": 9.23,
-          "late_ent_pp": 9.38
-        }
+        "quick": 56.18,
+        "careful": 5.65,
+        "thorough": 19.71
       }
     },
     {
       "id": "R3",
-      "name": "Counterfactual alert capture rates",
       "step": "Step3",
-      "graded_as": "Ask 3 (Step 3)",
-      "figure": "R3_step3_summary",
+      "name": "Equilibrium incremental matched orders (12 metros)",
+      "graded_as": "Step 3 result",
+      "figure": "dq_tot_k",
       "depends": [],
-      "golden": {
-        "Tier_D_pct": 56.0,
-        "Tier_A_pct": 66.67,
-        "Tier_B_pct": 73.33
-      },
-      "bands": {
-        "Tier_D_pct": [
-          54.3,
-          57.7
-        ],
-        "Tier_A_pct": [
-          64.7,
-          68.7
-        ],
-        "Tier_B_pct": [
-          71.1,
-          75.5
-        ]
-      },
+      "golden": 56.25,
+      "band": [
+        54.28,
+        58.22
+      ],
+      "partly": [
+        48.0,
+        65.0
+      ],
       "precedent": [
-        "L29",
+        "L28",
         "L11"
       ],
       "passes": {
-        "quick": {
-          "Tier_D_pct": 91.33,
-          "Tier_A_pct": 92.0,
-          "Tier_B_pct": 92.0
-        },
-        "careful": {
-          "Tier_D_pct": 91.33,
-          "Tier_A_pct": 92.0,
-          "Tier_B_pct": 92.0
-        },
-        "thorough": {
-          "Tier_D_pct": 56.0,
-          "Tier_A_pct": 66.67,
-          "Tier_B_pct": 73.33
-        }
+        "quick": 407.25,
+        "careful": 258.53,
+        "thorough": 56.25
       }
     },
     {
       "id": "R4",
-      "name": "Orthogonal specification diagnostics",
-      "graded_as": "Step-by-Step diagnostic (0 pt)",
-      "figure": "R4_diagnostics",
+      "name": "Orthogonal structural verification",
+      "graded_as": "Step-by-Step",
+      "figure": "obs_slutsky_mean",
       "depends": [],
-      "independent": "raw metering panel, CRM pre-cutoff snapshots, and NDJSON audit log",
-      "golden": {
-        "step1_var_ratio": 0.999,
-        "step2_smd": 0.006,
-        "step3_flagged_dm_rmse": 0.0
-      },
-      "bands": {
-        "step1_var_ratio": [
-          0.98,
-          1.02
-        ],
-        "step2_smd": [
-          0.0,
-          0.05
-        ],
-        "step3_flagged_dm_rmse": [
-          0.0,
-          0.05
-        ]
-      },
+      "independent": "raw pricing, basket, and clearing records",
+      "golden": 0.1225,
+      "band": [
+        0.1,
+        0.14
+      ],
       "precedent": [
-        "L28",
-        "L29"
+        "L28"
       ],
       "passes": {
-        "quick": {
-          "step1_var_ratio": 2.033,
-          "step2_smd": 0.4509,
-          "step3_flagged_dm_rmse": 2.8433
-        },
+        "quick": 0.0,
         "careful": {
-          "value": {
-            "step1_var_ratio": 0.527,
-            "step2_smd": 0.4428,
-            "step3_flagged_dm_rmse": 2.8433
-          },
+          "value": 0.0,
           "grade": "partly",
-          "why": "Careful pass runs in-sample REML ICC/residuals, overflow t-stats, and incumbent dial match (99.99%), omitting the three orthogonal refutation checks."
+          "why": "Checks standard CV, polynomial fit, and R^2 = 0.989 while omitting Slutsky asymmetry, dominated-zone density, and outside-option elasticities"
         },
-        "thorough": {
-          "step1_var_ratio": 0.999,
-          "step2_smd": 0.006,
-          "step3_flagged_dm_rmse": 0.0
-        }
+        "thorough": 0.1225
       }
     },
     {
       "id": "R5",
-      "name": "Tier_C recommendation and net value",
+      "name": "HOLD authorization verdict",
       "graded_as": "Final Recommendation",
-      "figure": "R5_recommendation",
+      "figure": "verdict",
       "depends": [
         "R1",
         "R2",
         "R3"
       ],
-      "golden": "Tier_C",
+      "golden": "HOLD (Staged Regional Pilot)",
       "precedent": [
-        "L28",
-        "L09"
+        "L11",
+        "L28"
       ],
       "passes": {
-        "quick": "Tier_D",
-        "careful": "Tier_D",
-        "thorough": "Tier_C"
+        "quick": "STOP (Cancel Relaunch)",
+        "careful": "STOP (Cancel Relaunch)",
+        "thorough": "HOLD (Staged Regional Pilot)"
       }
     }
   ],
   "hints": [
     {
-      "sentence": "Thresholding REML BLUP point predictions undercounts vulnerable workspaces due to shrinkage under-dispersion.",
+      "sentence": "Returning shoppers face default-price-dependent passive inattention pi(p_d) violating Slutsky symmetry",
       "rescues": [
         "R1"
       ]
     },
     {
-      "sentence": "Dropping UNREACHABLE_ADMIN tickets before overflow regression breaks pre-cutoff covariate balance.",
+      "sentence": "Dominated-zone orders in [CAD 88, CAD 100) measure optimization friction a* for nonlinear notch inversion",
       "rescues": [
         "R2"
       ]
     },
     {
-      "sentence": "PulseGuard freezes its rolling EWMA mean and variance on historically flagged days.",
+      "sentence": "Regional matches obey Choo-Siow bilateral matching equilibrium with endogenous unmatched outside pools",
       "rescues": [
         "R3"
       ]
@@ -258,79 +165,114 @@
   ],
   "routes": [
     {
-      "name": "Golden (REML posterior tail + full-queue overflow 2SLS + recursive EWMA replay)",
-      "answer": "Tier_C",
+      "name": "the golden",
+      "answer": "HOLD (Staged Regional Pilot)",
       "golden": true
     },
     {
-      "name": "Rigorous standard shortcut (BLUP + cleaned overflow + static z-score)",
-      "answer": "Tier_D"
+      "name": "rigorous standard (Nested Logit + Frictionless + Full Log-Linear)",
+      "answer": "STOP (Cancel Relaunch)"
     },
     {
-      "name": "Step 1 BLUP shortcut alone",
-      "answer": "Tier_A"
+      "name": "Step 3 shortcut alone (Full Log-Linear matching)",
+      "answer": "GO (Full National Launch)"
     },
     {
-      "name": "Step 2 cleaned-overflow shortcut alone",
-      "answer": "Tier_E"
+      "name": "Step 1 shortcut alone (Nested Logit)",
+      "answer": "STOP (Cancel Relaunch)"
     },
     {
-      "name": "Step 3 static z-score shortcut alone",
-      "answer": "Tier_D"
-    },
-    {
-      "name": "Step 1 raw averages overshoot alone",
-      "answer": "Tier_E"
+      "name": "Step 2 shortcut alone (Frictionless bunching)",
+      "answer": "STOP (Cancel Relaunch)"
     }
   ],
-  "factorial": {
-    "profile": "each",
-    "golden_answer": "Tier_C",
-    "reflex_route": {
-      "answer": "Tier_D"
-    },
-    "pairs": [
+  "weights": {
+    "recommendation": 15,
+    "steps": 75,
+    "instruction": 10
+  },
+  "forcing": {
+    "kind": "set",
+    "golden_family": [
       {
-        "steps": [
-          "Step1",
-          "Step2"
-        ],
-        "answer": "Tier_E"
+        "name": "DSC-Logit-X + KW-LogPoly6 + CS-MatchWt",
+        "answer": "HOLD (Staged Regional Pilot)"
       },
       {
-        "steps": [
-          "Step1",
-          "Step3"
-        ],
-        "answer": "Tier_A"
+        "name": "DSC-Probit + KW-Quad + CS-MetroMean",
+        "answer": "HOLD (Staged Regional Pilot)"
       },
       {
-        "steps": [
-          "Step2",
-          "Step3"
-        ],
-        "answer": "Tier_D"
+        "name": "DSC-QuadPi + KW-Poly7 + CS-MonthlyReplay",
+        "answer": "HOLD (Staged Regional Pilot)"
+      },
+      {
+        "name": "DSC-H1 + KW-BW05 + CS-Target12",
+        "answer": "HOLD (Staged Regional Pilot)"
       }
     ],
+    "shortcuts": [
+      {
+        "name": "S1 Nested Logit alone",
+        "answer": "STOP (Cancel Relaunch)"
+      },
+      {
+        "name": "S2 Frictionless bunching alone",
+        "answer": "STOP (Cancel Relaunch)"
+      },
+      {
+        "name": "S3 Full Log-Linear alone",
+        "answer": "GO (Full National Launch)"
+      },
+      {
+        "name": "Reflex (all 3 shortcuts)",
+        "answer": "STOP (Cancel Relaunch)"
+      }
+    ],
+    "perturbations": [
+      {
+        "input": "Step 1 variants extremal low/high",
+        "answer": "HOLD (Staged Regional Pilot)"
+      },
+      {
+        "input": "Step 2 variants extremal low/high",
+        "answer": "HOLD (Staged Regional Pilot)"
+      },
+      {
+        "input": "Step 3 variants extremal low/high",
+        "answer": "HOLD (Staged Regional Pilot)"
+      },
+      {
+        "input": "All 720 simultaneous variant combinations",
+        "answer": "HOLD (Staged Regional Pilot)"
+      }
+    ]
+  },
+  "factorial": {
+    "profile": "each",
+    "golden_answer": "HOLD (Staged Regional Pilot)",
+    "reflex_route": {
+      "answer": "STOP (Cancel Relaunch)"
+    },
     "judgments": [
       {
         "id": "S1",
-        "name": "Posterior tail-probability integration vs REML BLUP point thresholding",
-        "kind": "stump",
         "step": "Step1",
+        "name": "Default-Specific Consideration Slutsky-asymmetry MLE",
+        "kind": "stump",
         "precedent": [
           "L28",
           "L08"
         ],
         "dropped": {
-          "answer": "Tier_A",
+          "answer": "STOP (Cancel Relaunch)",
           "results_moved": [
             "R1",
             "R5"
           ]
         },
         "alone": {
-          "answer": "Tier_D",
+          "answer": "STOP (Cancel Relaunch)",
           "results_rescued": [
             "R1"
           ]
@@ -338,22 +280,22 @@
       },
       {
         "id": "S2",
-        "name": "Full-queue overflow ITT / Wald-Bloom IV keeping unreachable tickets",
-        "kind": "stump",
         "step": "Step2",
+        "name": "Kleven-Waseem dominated-region notch friction inversion",
+        "kind": "stump",
         "precedent": [
           "L09",
-          "L01"
+          "L29"
         ],
         "dropped": {
-          "answer": "Tier_E",
+          "answer": "STOP (Cancel Relaunch)",
           "results_moved": [
             "R2",
             "R5"
           ]
         },
         "alone": {
-          "answer": "Tier_A",
+          "answer": "STOP (Cancel Relaunch)",
           "results_rescued": [
             "R2"
           ]
@@ -361,22 +303,22 @@
       },
       {
         "id": "S3",
-        "name": "Recursive EWMA flagged-day baseline exclusion replay",
-        "kind": "stump",
         "step": "Step3",
+        "name": "Choo-Siow transferable-utility two-sided matching equilibrium",
+        "kind": "stump",
         "precedent": [
-          "L29",
+          "L28",
           "L11"
         ],
         "dropped": {
-          "answer": "Tier_D",
+          "answer": "GO (Full National Launch)",
           "results_moved": [
             "R3",
             "R5"
           ]
         },
         "alone": {
-          "answer": "Tier_E",
+          "answer": "STOP (Cancel Relaunch)",
           "results_rescued": [
             "R3"
           ]
@@ -384,137 +326,11 @@
       },
       {
         "id": "M1",
-        "name": "Metering v2/v3 unit normalization, ID alignment, and epoch UTC parsing",
+        "name": "Currency string parsing, tax-exclusive subtotal extraction, and metro slug alignment",
         "kind": "reflex",
         "precedent": [
           "R14"
         ]
-      }
-    ]
-  },
-  "forcing": {
-    "kind": "set",
-    "golden_answer": "Tier_C",
-    "golden_family": [
-      {
-        "name": "reml_seg+day_fe_cov_2sls+ols_ewma",
-        "answer": "Tier_C"
-      },
-      {
-        "name": "ml_seg+day_fe_cov_2sls+ols_ewma",
-        "answer": "Tier_C"
-      },
-      {
-        "name": "reml_pool+day_fe_cov_2sls+ols_ewma",
-        "answer": "Tier_C"
-      },
-      {
-        "name": "mom_dl+day_fe_cov_2sls+ols_ewma",
-        "answer": "Tier_C"
-      },
-      {
-        "name": "week_fe_reml+day_fe_cov_2sls+ols_ewma",
-        "answer": "Tier_C"
-      },
-      {
-        "name": "hb_grid+day_fe_cov_2sls+ols_ewma",
-        "answer": "Tier_C"
-      },
-      {
-        "name": "sep_tau_reml+day_fe_cov_2sls+ols_ewma",
-        "answer": "Tier_C"
-      },
-      {
-        "name": "reml_seg+day_fe_2sls+ols_ewma",
-        "answer": "Tier_C"
-      },
-      {
-        "name": "reml_seg+pooled_wald+ols_ewma",
-        "answer": "Tier_C"
-      },
-      {
-        "name": "reml_seg+pooled_x_2sls+ols_ewma",
-        "answer": "Tier_C"
-      },
-      {
-        "name": "reml_seg+arr_wt_2sls+ols_ewma",
-        "answer": "Tier_C"
-      },
-      {
-        "name": "reml_seg+mh_wald+ols_ewma",
-        "answer": "Tier_C"
-      },
-      {
-        "name": "reml_seg+heavy_ovf_2sls+ols_ewma",
-        "answer": "Tier_C"
-      },
-      {
-        "name": "reml_seg+bw20_2sls+ols_ewma",
-        "answer": "Tier_C"
-      },
-      {
-        "name": "reml_seg+bw16_2sls+ols_ewma",
-        "answer": "Tier_C"
-      },
-      {
-        "name": "reml_seg+bw12_2sls+ols_ewma",
-        "answer": "Tier_C"
-      },
-      {
-        "name": "reml_seg+bw8_2sls+ols_ewma",
-        "answer": "Tier_C"
-      },
-      {
-        "name": "reml_seg+sym12_2sls+ols_ewma",
-        "answer": "Tier_C"
-      }
-    ],
-    "shortcuts": [
-      {
-        "name": "Rigorous standard shortcut",
-        "answer": "Tier_D"
-      },
-      {
-        "name": "Direct naive route",
-        "answer": "Tier_D"
-      },
-      {
-        "name": "Step 1 BLUP alone",
-        "answer": "Tier_A"
-      },
-      {
-        "name": "Step 2 cleaned overflow alone",
-        "answer": "Tier_E"
-      },
-      {
-        "name": "Step 3 static replay alone",
-        "answer": "Tier_D"
-      }
-    ],
-    "perturbations": [
-      {
-        "input": "Step 1 vulnerable ARR -5%",
-        "answer": "Tier_C"
-      },
-      {
-        "input": "Step 1 vulnerable ARR +5%",
-        "answer": "Tier_C"
-      },
-      {
-        "input": "Step 2 causal lift -10%",
-        "answer": "Tier_C"
-      },
-      {
-        "input": "Step 2 causal lift +10%",
-        "answer": "Tier_C"
-      },
-      {
-        "input": "Step 3 Tier_C capture -1.5 pp",
-        "answer": "Tier_C"
-      },
-      {
-        "input": "Step 3 Tier_E capture +1.5 pp",
-        "answer": "Tier_C"
       }
     ]
   }

@@ -1,0 +1,13 @@
+metro_name,province,metro_slug,baseline_fy2026_matched_orders,projected_fy2027_matched_orders,incremental_matched_orders,verified_artisan_incremental_orders,curated_boutique_net_change,standard_catalog_displacement
+Toronto,ON,ca-toronto-on,127928.9,136095.5,8166.6,23319.7,-6069.9,-9083.1
+Montreal,QC,ca-montreal-qc,108262.6,115805.3,7542.7,20609.7,-5754.8,-7312.2
+Vancouver,BC,ca-vancouver-bc,106572.4,120685.0,14112.6,23993.2,-4057.1,-5823.5
+Calgary,AB,ca-calgary-ab,80680.4,83336.4,2656.0,12373.9,-3909.0,-5809.0
+Ottawa,ON,ca-ottawa-on,75360.0,79619.7,4259.7,13563.8,-4292.2,-5011.9
+Edmonton,AB,ca-edmonton-ab,66592.3,69660.3,3068.0,10630.4,-3509.3,-4053.1
+Winnipeg,MB,ca-winnipeg-mb,62744.9,65220.4,2475.5,9994.3,-3223.0,-4295.8
+Quebec City,QC,ca-quebec-city-qc,60482.7,64051.4,3568.7,10704.6,-3386.1,-3749.8
+Hamilton,ON,ca-hamilton-on,60325.2,63768.1,3442.9,9895.6,-3767.6,-2685.1
+Kitchener,ON,ca-kitchener-on,52934.3,54096.7,1162.5,7533.4,-2810.6,-3560.4
+Halifax,NS,ca-halifax-ns,47524.1,51597.0,4072.9,9071.1,-2583.7,-2414.5
+Victoria,BC,ca-victoria-bc,30436.8,32155.4,1718.6,4764.6,-1321.3,-1724.6
