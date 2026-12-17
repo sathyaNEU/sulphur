@@ -64,10 +64,58 @@ IR_FLOOR = 1.00                    # Inclusive minimum projected 2027 Net Inform
 # Fixed platform fee in bps/yr of AUM: 10,000 * 2.00 / K
 FIXED_FEE_BPS = {m: 10000.0 * FIXED_PLATFORM_FEE_BRL_M / TIER_OF[m] for m in MEMBERS}
 
+import datetime as dt
+
+# ---------------- Authentic B3 Trading Calendar (2022-2027) ----------------
+def b3_calendar_dates(yr):
+    """Return (regular_dates, ash_wednesday_date) under Brazilian national & B3 holidays."""
+    fixed = {(1, 1), (4, 21), (5, 1), (9, 7), (10, 12), (11, 2), (11, 15), (12, 24), (12, 25), (12, 31)}
+    if yr >= 2024:
+        fixed.add((11, 20))  # Dia da Consciencia Negra (federal holiday from 2024)
+    movable = {
+        2022: {(2, 28), (3, 1), (4, 15), (6, 16)},
+        2023: {(2, 20), (2, 21), (4, 7), (6, 8)},
+        2024: {(2, 12), (2, 13), (3, 29), (5, 30)},
+        2025: {(3, 3), (3, 4), (4, 18), (6, 19)},
+        2026: {(2, 16), (2, 17), (4, 3), (6, 4)},
+        2027: {(2, 8), (2, 9), (3, 26), (5, 27)},
+    }[yr]
+    ash = {
+        2022: dt.date(2022, 3, 2),
+        2023: dt.date(2023, 2, 22),
+        2024: dt.date(2024, 2, 14),
+        2025: dt.date(2025, 3, 5),
+        2026: dt.date(2026, 2, 18),
+        2027: dt.date(2027, 2, 10),
+    }[yr]
+    d = dt.date(yr, 1, 1)
+    regs = []
+    while d.year == yr:
+        if d.weekday() < 5 and (d.month, d.day) not in fixed and (d.month, d.day) not in movable and d != ash:
+            regs.append(d)
+        d += dt.timedelta(days=1)
+    return regs, ash
+
+
+def b3_regular_dates_2022_2026():
+    regs, ashes = [], []
+    for yr in range(2022, 2027):
+        r, a = b3_calendar_dates(yr)
+        regs.extend(r)
+        ashes.append(a)
+    return regs, ashes
+
+
+_REGS_22_26, _ASHES_22_26 = b3_regular_dates_2022_2026()
+DAYS_PER_MO_22_26 = np.bincount(
+    np.array([(d.year - 2022) * 12 + (d.month - 1) for d in _REGS_22_26], dtype=int),
+    minlength=60,
+)
+
 # ---------------- Step 1 True Structural Parameters (CVM Flow-Fragility Variance) ----------------
 N_STOCKS_S1 = 200          # EQ001..EQ200 (0..99 Core IBrX-100, 100..199 SMLL Extension)
 N_MONTHS_S1 = 60           # 2022-01 .. 2026-12 (5 years)
-N_DAYS_S1 = 1250           # 5 years x 250 B3 trading sessions
+N_DAYS_S1 = len(_REGS_22_26)  # 1,243 regular B3 trading sessions across 2022-2026
 N_FUNDS_PENSION = 45       # Low flow-vol EFPC pension/endowment funds (dominate unweighted Core overlap)
 N_FUNDS_FIA = 15           # Medium flow-vol institutional FIA equity funds
 N_FUNDS_FIM = 20           # High flow-vol daily-liquidity multi-strategy FIMs (dominate flow-weighted fragility)
@@ -78,7 +126,7 @@ N_FUNDS_TOTAL = N_FUNDS_PENSION + N_FUNDS_FIA + N_FUNDS_FIM  # 80 funds
 S1_SIG0_SQ = 34.0          # Base idiosyncratic annualized variance (pct^2/yr)
 S1_GAMMA_MKT = 0.032       # Coefficient on RV_IBOV_pct^2 (at RV=22%, 0.032*484 = 15.49 pct^2)
 S1_GAMMA_FRAG = 104.0      # Coefficient on Greenwood-Thesmar flow-fragility Phi_m (pct^2 per unit Phi)
-S1_RV_IBOV_2027 = 22.0     # 31 Dec 2026 forward implied B3 Ibovespa volatility (%)
+S1_RV_IBOV_2027 = 22.0     # 30 Dec 2026 close forward implied B3 Ibovespa volatility (%)
 
 # ---------------- Step 2 True Structural Parameters (B3 BTC 3-Way Parity) ----------------
 S2_N_STOCKS = 500          # EQ001..EQ500
@@ -88,11 +136,11 @@ S2_GAMMA_RV = 2.65         # Slope on 20d realized volatility (%)
 S2_GAMMA_ABSSLP = 0.140    # Slope on |DI1_2Y - SELIC| curve slope (bps)
 S2_BETA_3WAY = 1.65        # Zero-marginal three-way parity slope on m * side * slope
 S2_SIGMA = 14.5            # Fill-level idiosyncratic markout noise (bps)
-SLOPE_2027_FWD = -110.0    # 31 Dec 2026 forward DI1_2Y - SELIC curve slope (bps)
-RV_2027_PLAN = 22.0        # 31 Dec 2026 forward implied 20d realized volatility (%)
+SLOPE_2027_FWD = -110.0    # 30 Dec 2026 close forward DI1_2Y - SELIC curve slope (bps)
+RV_2027_PLAN = 22.0        # 30 Dec 2026 close forward 20d volatility benchmark (%)
 
 # ---------------- Step 3 True Structural Parameters (BUY/SELL Resting-Book Reservoir) ----------------
-S3_N_DAYS = 1250           # 2022-2026 (5 years x 250 B3 sessions)
+S3_N_DAYS = len(_REGS_22_26)  # 1,243 regular B3 sessions (2022-2026)
 S3_N_BARS = 8              # 8 intraday 30-min bars (10:00..17:00 BRT)
 S3_SIDES = ("BUY", "SELL")
 S3_RES_TRUE = {
@@ -264,8 +312,7 @@ def simulate_world(seed=SEED):
 
     phi_hist_true = _compute_phi_est(w_hist, theta_panel, true_omega)
 
-    days_per_mo = np.full(N_MONTHS_S1, 20, dtype=int)
-    days_per_mo[:50] = 21
+    days_per_mo = DAYS_PER_MO_22_26.copy()
     day_mo = np.repeat(np.arange(N_MONTHS_S1), days_per_mo)
 
     var_ann_mo_true = S1_SIG0_SQ + S1_GAMMA_MKT * (rv_ibov_mo ** 2) + S1_GAMMA_FRAG * phi_hist_true
@@ -325,7 +372,7 @@ def simulate_world(seed=SEED):
             sgn = sign_2026[k] if mo >= flip_month[k] else -sign_2026[k]
             m_panel[k, mo] = np.clip(sgn * base_mag[k] + rng.normal(0.0, 0.014), -0.48, 0.48)
 
-    pool_shares = rng.lognormal(np.log(18e6), 2.0, n_stocks)  # realistic B3 blue-chip vs small-cap float spread
+    pool_shares = np.clip(rng.lognormal(np.log(18e6), 1.85, n_stocks), 1.5e5, 4.5e9)
     tot_margin = pool_shares[:, None] * rng.uniform(0.26, 0.36, (n_stocks, n_months))
     L_shares = 0.5 * (1.0 + m_panel) * tot_margin
     S_shares = 0.5 * (1.0 - m_panel) * tot_margin
@@ -338,12 +385,27 @@ def simulate_world(seed=SEED):
     ])
     slope_mo -= slope_mo.mean()
 
+    # True ticker-date 20-day realized volatility anchored to monthly Ibovespa RV (mean ~22.0%)
+    regs_23_26 = [d for d in _REGS_22_26 if d.year >= 2023]
+    day_mo_23_26 = np.array([(d.year - 2023) * 12 + (d.month - 1) for d in regs_23_26], dtype=int)
+    stock_vol_beta = rng.uniform(0.84, 1.16, n_stocks)
+    stock_vol_beta = stock_vol_beta / np.mean(stock_vol_beta)
+    base_ibov_day = rv_ibov_mo[12 + day_mo_23_26]
+    # Center cross-sectional average onto 22.0% benchmark so macro-aligned & empirical means converge
+    rv_stk_day = np.clip(
+        base_ibov_day[:, None] * stock_vol_beta[None, :]
+        + rng.normal(0.0, 4.8, (len(regs_23_26), n_stocks)),
+        10.0, 46.0,
+    )
+
     n_fills = 32000
-    f_mo = rng.integers(0, n_months, n_fills)
+    f_day = rng.integers(0, len(regs_23_26), n_fills)
+    f_mo = day_mo_23_26[f_day]
+    f_date_iso = [regs_23_26[i].isoformat() for i in f_day]
     p_stock = np.where(np.arange(n_stocks) < 340, 0.985 / 340.0, 0.015 / 160.0)
     f_stk = rng.choice(n_stocks, size=n_fills, p=p_stock)
     f_side = rng.choice([-1.0, 1.0], size=n_fills)
-    f_rv = rng.uniform(12.0, 48.0, n_fills)
+    f_rv = rv_stk_day[f_day, f_stk]
     f_m = m_panel[f_stk, f_mo]
     f_slp = slope_mo[f_mo]
     f_notional_k = rng.lognormal(np.log(420.0), 0.45, n_fills)
@@ -397,6 +459,7 @@ def simulate_world(seed=SEED):
         "pool_shares": pool_shares, "slope_mo": slope_mo,
         "f_mo": f_mo, "f_stk": f_stk, "f_side": f_side,
         "f_rv": f_rv, "f_notional_k": f_notional_k, "f_markout": f_markout,
+        "f_date_iso": f_date_iso,
         "baskets_2027": baskets_2027,
     }
 
@@ -625,7 +688,7 @@ def s1_shortcuts(s1):
     agg_net_h = np.sum(s1["w_hist"] * agg_own_h, axis=1)
     agg_abs_h = np.sum(np.abs(s1["w_hist"]) * agg_own_h, axis=1)
     X_ml = np.column_stack([s1["rv_ibov_mo"], agg_net_h, agg_abs_h, u_h, s1["smll_share_hist"]])
-    gb = HistGradientBoostingRegressor(max_iter=150, max_depth=4, min_samples_leaf=5, random_state=SEED)
+    gb = HistGradientBoostingRegressor(max_iter=150, max_depth=4, min_samples_leaf=5, random_state=42)
     gb.fit(X_ml, rv_ann_mo)
     agg_own_27 = np.mean(th27, axis=0)
     out_gbdt = {}
@@ -787,7 +850,7 @@ def s2_shortcuts(s2):
     f_S = s2["S_shares"][f_stk, f_mo]
     f_P = s2["pool_shares"][f_stk]
     X_gb = np.column_stack([f_rv, f_slp, f_side, f_L, f_S, f_P])
-    gb = HistGradientBoostingRegressor(max_iter=300, max_depth=6, learning_rate=0.06, random_state=SEED)
+    gb = HistGradientBoostingRegressor(max_iter=300, max_depth=6, learning_rate=0.06, random_state=42)
     gb.fit(X_gb, y)
     L26 = np.mean(s2["L_shares"][:, 36:48], axis=1)
     S26 = np.mean(s2["S_shares"][:, 36:48], axis=1)
@@ -933,7 +996,7 @@ def s3_shortcuts(s3):
         bar_grid = np.tile(np.arange(S3_N_BARS), (S3_N_DAYS, 1))
         X_gb = np.column_stack([Q.ravel(), Q_lag.ravel(), V.ravel(), vol.ravel(), bar_grid.ravel()])
         y_gb = (U * dr / 1e4).ravel()
-        gb = HistGradientBoostingRegressor(max_iter=200, max_depth=5, random_state=SEED)
+        gb = HistGradientBoostingRegressor(max_iter=200, max_depth=5, random_state=42)
         gb.fit(X_gb, y_gb)
         side_stats[sd] = (unfill_rate, mean_drift, bar_cost_per_brl, gb)
 
@@ -962,8 +1025,8 @@ def s3_shortcuts(s3):
         out_gbdt_1lag[m] = 10000.0 * c_gb / K_m
         out_one_fact_mean_drift[m] = 10000.0 * c_1f / K_m
 
-    # Burst-day capacity curve diagnostic on 2026 (days 1000..1249) trained on 2022-2025
-    tr_end = 1000
+    # Burst-day capacity curve diagnostic on 2026 trained on 2022-2025
+    tr_end = sum(1 for d in _REGS_22_26 if d.year <= 2025)
     g_tr = fit_s3_reservoir(
         {sd: {k: v[:tr_end] for k, v in s3[sd].items()} for sd in S3_SIDES},
         day_start=0, loss="l2", pooled_res=False, drift_mode="pooled_ols",
@@ -974,7 +1037,7 @@ def s3_shortcuts(s3):
         Q_te, V_te, vol_te, U_te, dr_te = (s3[sd][k][tr_end:] for k in ("Q", "V", "vol", "U", "drift"))
         Q_tr_lag = np.hstack([np.zeros((tr_end, 1)), Q_tr[:, :-1]])
         bg_tr = np.tile(np.arange(S3_N_BARS), (tr_end, 1))
-        gb_tr = HistGradientBoostingRegressor(max_iter=200, max_depth=5, random_state=SEED)
+        gb_tr = HistGradientBoostingRegressor(max_iter=200, max_depth=5, random_state=42)
         gb_tr.fit(np.column_stack([Q_tr.ravel(), Q_tr_lag.ravel(), V_tr.ravel(), vol_tr.ravel(), bg_tr.ravel()]),
                   (U_tr * dr_tr / 1e4).ravel())
         burst_mk = (np.sum(Q_te > 0.0, axis=1) == 4)
@@ -1048,6 +1111,9 @@ def build_spec(seed=SEED, verbose=True):
         ("S2_v11_ols_dec26",          fit_s2_three_way(s2, "ratio",     0,  "dec26", "ols")["drag"]),
         ("S2_v12_huber_log_h2",       fit_s2_three_way(s2, "log_ratio", 12, "h2_26", "huber")["drag"]),
     ]
+    d23 = sum(1 for d in _REGS_22_26 if d.year < 2023)
+    d24 = sum(1 for d in _REGS_22_26 if d.year < 2024)
+    d25 = sum(1 for d in _REGS_22_26 if d.year < 2025)
     s3_variants = [
         ("S3_v01_l2_side_ols",        g3["drag"]),
         ("S3_v02_l1_side_ols",        fit_s3_reservoir(s3, 0,   "l1",    False, "pooled_ols")["drag"]),
@@ -1058,9 +1124,9 @@ def build_spec(seed=SEED, verbose=True):
         ("S3_v07_l2_side_huber_dr",   fit_s3_reservoir(s3, 0,   "l2",    False, "huber")["drag"]),
         ("S3_v08_l2_side_clip_dr",    fit_s3_reservoir(s3, 0,   "l2",    False, "clipped_ols")["drag"]),
         ("S3_v09_l2_side_perside_dr", fit_s3_reservoir(s3, 0,   "l2",    False, "per_side_ols")["drag"]),
-        ("S3_v10_l2_2023_26",         fit_s3_reservoir(s3, 250, "l2",    False, "pooled_ols")["drag"]),
-        ("S3_v11_l2_2024_26",         fit_s3_reservoir(s3, 500, "l2",    False, "pooled_ols")["drag"]),
-        ("S3_v12_l2_2025_26",         fit_s3_reservoir(s3, 750, "l2",    False, "pooled_ols")["drag"]),
+        ("S3_v10_l2_2023_26",         fit_s3_reservoir(s3, d23, "l2",    False, "pooled_ols")["drag"]),
+        ("S3_v11_l2_2024_26",         fit_s3_reservoir(s3, d24, "l2",    False, "pooled_ols")["drag"]),
+        ("S3_v12_l2_2025_26",         fit_s3_reservoir(s3, d25, "l2",    False, "pooled_ols")["drag"]),
     ]
 
     def combine(d1, d2, d3):

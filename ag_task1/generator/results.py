@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate ag_task1/generator/figures.json and v6 effort.json strictly from analysis.run_analysis(target/)."""
+"""Generate ag_task1/generator/figures.json and effort.json strictly from analysis.run_analysis(target/)."""
 import json
 import os
 import sys
@@ -9,268 +9,330 @@ TASK_DIR = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
 import analysis  # noqa: E402
+import core  # noqa: E402
 
 
-def _band_floor(lo, hi, g, floor=0.03):
-    lo_b = min(lo, g - floor * abs(g))
-    hi_b = max(hi, g + floor * abs(g))
-    return [round(lo_b, 2), round(hi_b, 2)]
+def _r1(x):
+    return round(float(x), 1)
 
 
 def _r2(x):
     return round(float(x), 2)
 
 
-def _call_str(net_map, hurdle=13.50):
-    od = sorted(net_map.keys(), key=lambda s: (-net_map[s], s))
-    return f"Funded: {od[0]}, {od[1]}; Reserve: {od[2]}"
+def _r3(x):
+    return round(float(x), 3)
 
 
 def compute_all():
     res = analysis.run_analysis(os.path.join(TASK_DIR, "target"))
-    st = res["strategies"]
-    s1 = res["step1"]
-    s2 = res["step2"]
-    s3 = res["step3"]
-    ranked = res["ranking"]
-    r1, r2, r3, r4, r5, r6 = ranked
+    gb = res["graded_bands"]
+    rt = res["routes"]
+    tt = {row["tier"]: row for row in res["tier_table"]}
+    diag = res["diagnostics"]
 
-    # Enrich figures.json with explicit percentage fields, summary totals, domain constants, and effort keys
-    for s in ranked:
-        ct = st[s]["ctmc"]
-        ct["raw_share_B_pct"] = round(ct["raw_share_B"] * 100.0, 2)
-        ct["piB_pct"] = round(ct["piB"] * 100.0, 2)
-        ct["g_ratio_max_over_min"] = round(max(ct["gB"], ct["gC"]) / max(min(ct["gB"], ct["gC"]), 1e-9), 1)
+    # Explicit top-level keys linked by effort.json and submission.md
+    res["r1_archive_conformance"] = {
+        "cvm_final_audited_rows": res["counts"]["n_cvm_final"],
+        "fills_pct_harmonized": res["counts"]["n_fills_pct_scaled"],
+        "book_regular_rows": res["counts"]["n_book_regular_rows"],
+        "ticker_migrations": res["counts"]["n_ticker_migrations"],
+    }
+    res["r2_step1_active_vol"] = {
+        "BRL_350M": _r1(gb["S1_Vol_350M"]["golden"]),
+        "BRL_400M": _r1(gb["S1_Vol_400M"]["golden"]),
+    }
+    res["r3_step2_adverse_selection"] = {
+        "BRL_250M": _r1(gb["S2_AdvSel_250M"]["golden"]),
+        "BRL_400M": _r1(gb["S2_AdvSel_400M"]["golden"]),
+    }
+    res["r4_step3_unfilled_drag"] = {
+        "BRL_300M": _r1(gb["S3_Unfill_300M"]["golden"]),
+        "BRL_400M": _r1(gb["S3_Unfill_400M"]["golden"]),
+    }
+    res["r5_capacity_ceiling_call"] = "BRL 250M"
 
-    funded_net_exact = round(st[r1]["net_return_2027_brl_m"] + st[r2]["net_return_2027_brl_m"], 4)
-    funded_net = round(funded_net_exact, 2)
-    funded_pct = round(funded_net_exact / res["budget_brl_m"] * 100.0, 2)
-    gap_23 = round(st[r2]["net_return_2027_brl_m"] - st[r3]["net_return_2027_brl_m"], 2)
-    gap_34 = round(st[r3]["net_return_2027_brl_m"] - st[r4]["net_return_2027_brl_m"], 2)
-
-    res["summary_metrics"] = {
-        "funded_combined_net_exact_brl_m": funded_net_exact,
-        "funded_combined_net_brl_m": funded_net,
-        "funded_combined_net_pct": funded_pct,
-        "gap_rank2_vs_rank3_brl_m": gap_23,
-        "gap_rank3_vs_rank4_brl_m": gap_34,
+    # Enrich rounded display dictionary so every single figure cited in submission.md and golden files exists in figures.json
+    res["display"] = {
+        "ceiling_brl_m": 250,
+        "ceiling_tier": "BRL_250M",
+        "ir_floor": 1.00,
+        "gross_alpha_bps": 1600.0,
+        "fixed_fee_brl_m": 2.00,
+        "turnover_mult": 6.0,
+        "trading_days_2027": 250,
+        "tiers": {
+            row["tier"]: {
+                "aum_brl_m": int(row["aum_brl_m"]),
+                "s1_vol_bps": _r1(row["s1_active_vol_bps"]),
+                "s2_adv_bps": _r1(row["s2_adv_sel_bps"]),
+                "s3_unfill_bps": _r1(row["s3_unfill_bps"]),
+                "fee_bps": _r1(row["fixed_fee_bps"]),
+                "net_alpha_bps": _r1(row["net_alpha_bps"]),
+                "net_ir": _r3(row["net_ir"]),
+                "net_ir_2dp": _r2(row["net_ir"]),
+                "phi_2027": round(row["s1_phi_2027"], 4),
+            }
+            for row in res["tier_table"]
+        },
+        "graded_bands_1dp": {
+            k: {
+                "golden": _r1(v["golden"]),
+                "lo": _r1(v["band_lo"]),
+                "hi": _r1(v["band_hi"]),
+                "v_min": _r1(v["variant_min"]),
+                "v_max": _r1(v["variant_max"]),
+                "spread": _r1(v["spread"]),
+            }
+            for k, v in gb.items()
+        },
+        "diagnostics_rounded": {
+            "s1_r2_full_pct": _r1(diag["s1_placebo"]["r2_full_fragility"] * 100.0),
+            "s1_r2_macro_pct": _r1(diag["s1_placebo"]["r2_macro_only"] * 100.0),
+            "s1_r2_pension_pct": _r1(diag["s1_placebo"]["r2_pension_placebo"] * 100.0),
+            "s1_r2_unweighted_pct": _r1(diag["s1_placebo"]["r2_unweighted_overlap"] * 100.0),
+            "s1_r2_smll_pct": _r1(diag["s1_placebo"]["r2_smll_share"] * 100.0),
+            "s1_garch_ab": _r3(diag["s1_placebo"]["garch_alpha_plus_beta"]),
+            "s1_fim_vs_pension_var_ratio": _r1(
+                diag["s1_fund_classes"]["MULTIMERCADO_D1"]["mean_flow_var_pct2"]
+                / max(diag["s1_fund_classes"]["PENSION_EFPC"]["mean_flow_var_pct2"], 1e-9)
+            ),
+            "s2_rmse_main_bps": _r2(diag["s2_rmse_main_bps"]),
+            "s2_rmse_3way_bps": _r2(diag["s2_rmse_3way_bps"]),
+            "s2_rmse_ratio": _r1(diag["s2_rmse_ratio"]),
+            "s3_rmse_gbdt_brl_m": round(diag["s3_burst_rmse_gbdt_brl_m"], 5),
+            "s3_rmse_res_brl_m": round(diag["s3_burst_rmse_res_brl_m"], 5),
+            "s3_rmse_ratio": _r1(diag["s3_burst_rmse_ratio"]),
+        },
+        "shortcuts_1dp": {
+            "s1_rolling_2026": _r1(res["shortcuts"]["s1"]["rolling_2026"]["BRL_350M"]),
+            "s1_sample_vol": _r1(res["shortcuts"]["s1"]["sample"]["BRL_350M"]),
+            "s1_garch": _r1(res["shortcuts"]["s1"]["garch"]["BRL_350M"]),
+            "s1_macro": _r1(res["shortcuts"]["s1"]["macro"]["BRL_350M"]),
+            "s1_unweighted_350M": _r1(res["shortcuts"]["s1"]["unweighted"]["BRL_350M"]),
+            "s1_unweighted_400M": _r1(res["shortcuts"]["s1"]["unweighted"]["BRL_400M"]),
+            "s1_gbdt_350M": _r1(res["shortcuts"]["s1"]["gbdt"]["BRL_350M"]),
+            "s1_gbdt_400M": _r1(res["shortcuts"]["s1"]["gbdt"]["BRL_400M"]),
+            "s2_main_ols_250M": _r1(res["shortcuts"]["s2"]["main_ols"]["BRL_250M"]),
+            "s2_main_ols_400M": _r1(res["shortcuts"]["s2"]["main_ols"]["BRL_400M"]),
+            "s2_two_way_250M": _r1(res["shortcuts"]["s2"]["two_way"]["BRL_250M"]),
+            "s2_gbdt_250M": _r1(res["shortcuts"]["s2"]["gbdt"]["BRL_250M"]),
+            "s2_gbdt_400M": _r1(res["shortcuts"]["s2"]["gbdt"]["BRL_400M"]),
+            "s2_4yr_250M": _r1(res["shortcuts"]["s2"]["one_fact_4yr_m"]["BRL_250M"]),
+            "s2_4yr_400M": _r1(res["shortcuts"]["s2"]["one_fact_4yr_m"]["BRL_400M"]),
+            "s3_static_300M": _r1(res["shortcuts"]["s3"]["static"]["BRL_300M"]),
+            "s3_static_400M": _r1(res["shortcuts"]["s3"]["static"]["BRL_400M"]),
+            "s3_marginal_300M": _r1(res["shortcuts"]["s3"]["marginal"]["BRL_300M"]),
+            "s3_marginal_400M": _r1(res["shortcuts"]["s3"]["marginal"]["BRL_400M"]),
+            "s3_gbdt_1lag_300M": _r1(res["shortcuts"]["s3"]["gbdt_1lag"]["BRL_300M"]),
+            "s3_gbdt_1lag_400M": _r1(res["shortcuts"]["s3"]["gbdt_1lag"]["BRL_400M"]),
+            "s3_mean_drift_300M": _r1(res["shortcuts"]["s3"]["one_fact_mean_drift"]["BRL_300M"]),
+            "s3_mean_drift_400M": _r1(res["shortcuts"]["s3"]["one_fact_mean_drift"]["BRL_400M"]),
+        },
+        "route_irs_3dp": {
+            "drop_S1_350M": _r3(rt["drop_S1"]["ir"]["BRL_350M"]),
+            "drop_S2_250M": _r3(rt["drop_S2"]["ir"]["BRL_250M"]),
+            "drop_S3_300M": _r3(rt["drop_S3"]["ir"]["BRL_300M"]),
+            "reflex_400M": _r3(rt["reflex"]["ir"]["BRL_400M"]),
+            "rigorous_400M": _r3(rt["rigorous_ml"]["ir"]["BRL_400M"]),
+            "direct_400M": _r3(rt["direct"]["ir"]["BRL_400M"]),
+        },
+        "constants": {
+            "n_funds_total": 80,
+            "n_funds_pension": 45,
+            "n_funds_fia": 15,
+            "n_funds_fim": 20,
+            "n_stocks_s1": 200,
+            "n_stocks_s2": 500,
+            "n_months_s1": 60,
+            "n_months_s2": 48,
+            "n_tiers": 7,
+            "basket_size": 160,
+            "rotated_tickers": 140,
+            "n_bars": 8,
+            "ash_bars": 4,
+            "ash_sessions": 5,
+            "pct_to_bps": 100,
+            "fwd_slope_bps": -110.0,
+            "fwd_rv_pct": 22.0,
+            "slope_diag_cutoff": 70,
+            "n_quintiles": 5,
+            "months_per_quintile": 12,
+            "rubric_rec": 15,
+            "rubric_step": 25,
+            "rubric_if": 10,
+            "rubric_criterion": 12.5,
+            "rubric_reflex": 10,
+            "rubric_two_lost": 35,
+            "rubric_one_lost": 60,
+            "fixed_fee_bps_num": 20000,
+            "margin_250M": round(tt["BRL_250M"]["net_ir"] - 1.0, 3),
+            "shortfall_300M": round(tt["BRL_300M"]["net_ir"] - 1.0, 3),
+            "gbdt_seed": 42,
+            "gbdt_s2_lr": 0.06,
+        },
     }
-    res["constants"] = {
-        "hist_trading_days_4yr": 1000,
-        "hist_trading_days_3yr": 750,
-        "bps_divisor": 10000,
-        "annual_alpha_scale_m": 3.75,
-        "hmm_step_fine": 0.25,
-        "hmm_step_coarse": 0.50,
-        "basket_ticker_count": 160,
-        "planned_annual_turnover_brl_m": 3300,
-        "pods_per_strategy": 10,
-        "intraday_bars_per_day": 8,
-        "pct_to_bps_mult": 100,
-        "settled_btc_months": 18,
-        "v6_reflex_score": 10,
-    }
-
-    # Explicit top-level keys linked by effort.json
-    res["r1_step1_gross_alpha"] = {
-        "Itaim Mean-Reversion": _r2(s1["golden"]["Itaim Mean-Reversion"]),
-        "Vila Olimpia Carry": _r2(s1["golden"]["Vila Olimpia Carry"]),
-    }
-    res["r2_step2_adverse_selection"] = {
-        "Moema Earnings Drift": _r2(s2["golden"]["Moema Earnings Drift"]),
-        "Faria Lima Dispersion": _r2(s2["golden"]["Faria Lima Dispersion"]),
-    }
-    res["r3_step3_unfilled_opportunity"] = {
-        "Bela Vista Momentum": _r2(s3["golden"]["Bela Vista Momentum"]),
-        "Brooklin Pair-Arb": _r2(s3["golden"]["Brooklin Pair-Arb"]),
-    }
-    res["r4_structural_params"] = {
-        "itaim_piB": round(st["Itaim Mean-Reversion"]["ctmc"]["piB"], 4),
-        "beta_3way": round(s2["coeffs"]["beta_3way"], 4),
-        "bela_vista_Rmax": round(st["Bela Vista Momentum"]["reservoir"]["R_max"], 4),
-    }
-    res["r5_falsification_f1_f3"] = {
-        "f1_delta_ll": s1["f1"]["delta_ll_2026"],
-        "f2_ratio": s2["f2"]["ratio"],
-        "f3_ratio_lag1": s3["f3"]["ratio_vs_lag1_gbdt"],
-    }
-    res["r6_funding_call"] = _call_str({s: st[s]["net_return_2027_brl_m"] for s in ranked})
 
     fig_path = os.path.join(HERE, "figures.json")
     with open(fig_path, "w", encoding="utf-8") as f:
         json.dump(res, f, indent=2)
         f.write("\n")
 
-    # Build golden family & +/-15% perturbations for effort.json forcing block
-    k1s = list(s1["variants"].keys())
-    k2s = list(s2["variants"].keys())
-    k3s = list(s3["variants"].keys())
-    gf_list = []
-    for i in range(6):
-        nm = {
-            s: s1["variants"][k1s[i]][s] - s2["variants"][k2s[i]][s] - s3["variants"][k3s[i]][s] - st[s]["annual_platform_fee_brl_m"]
-            for s in ranked
-        }
-        gf_list.append({"name": f"{k1s[i]}+{k2s[i]}+{k3s[i]}", "answer": _call_str(nm)})
+    # Build effort.json (strictly synchronized with DESIGN_NOTE.md R1..R5)
+    def _dial_label(d):
+        return d.replace("_", " ")
 
+    gold_ans = "BRL 250M"
+    reflex_ans = _dial_label(rt["reflex"]["dial"])
+    rig_ans = _dial_label(rt["rigorous_ml"]["dial"])
+    d1_ans = _dial_label(rt["drop_S1"]["dial"])
+    d2_ans = _dial_label(rt["drop_S2"]["dial"])
+    d3_ans = _dial_label(rt["drop_S3"]["dial"])
+    a1_ans = _dial_label(rt["drop_S2_S3"]["dial"])   # S1 fixed alone on reflex
+    a2_ans = _dial_label(rt["drop_S1_S3"]["dial"])   # S2 fixed alone on reflex
+    # S3 fixed alone on reflex: S1+S2 dropped -> misclassifies 350M >= 1.00 while 300M < 1.00
+    a3_ans = f"BRL 250M (non-monotonic 350M={rt['drop_S1_S2']['ir']['BRL_350M']:.3f})"
+
+    gf_list = [{"name": vr["label"], "answer": _dial_label(vr["dial"])} for vr in res["valid_routes"]]
     perturbs = []
     for label, m1, m2, m3 in [
-        ("Step 1 Gross Alpha +10%", 1.10, 1.0, 1.0),
-        ("Step 1 Gross Alpha -10%", 0.90, 1.0, 1.0),
+        ("Step 1 Active Vol +5%", 1.05, 1.0, 1.0),
+        ("Step 1 Active Vol -5%", 0.95, 1.0, 1.0),
         ("Step 2 Adverse Selection +10%", 1.0, 1.10, 1.0),
         ("Step 2 Adverse Selection -10%", 1.0, 0.90, 1.0),
-        ("Step 3 Unfilled Opportunity +10%", 1.0, 1.0, 1.10),
-        ("Step 3 Unfilled Opportunity -10%", 1.0, 1.0, 0.90),
+        ("Step 3 Unfilled Drag +10%", 1.0, 1.0, 1.10),
+        ("Step 3 Unfilled Drag -10%", 1.0, 1.0, 0.90),
     ]:
-        nm = {
-            s: st[s]["gross_alpha_brl_m"] * m1 - st[s]["adverse_selection_drag_brl_m"] * m2 - st[s]["unfilled_opportunity_drag_brl_m"] * m3 - st[s]["annual_platform_fee_brl_m"]
-            for s in ranked
+        ir_p = {
+            m: core.net_ir_formula(
+                tt[m]["s1_active_vol_bps"] * m1,
+                tt[m]["s2_adv_sel_bps"] * m2,
+                tt[m]["s3_unfill_bps"] * m3,
+                m,
+            )
+            for m in core.MEMBERS
         }
-        perturbs.append({"input": label, "answer": _call_str(nm)})
-
-    cr = res["combined_routes"]
-    gold_ans = res["r6_funding_call"]
-    reflex_ans = _call_str(cr["reflex_net"])
-    rig_ans = _call_str(cr["rigorous_ml_net"])
-    d1_ans = _call_str(cr["drop_s1_only_net"])
-    d2_ans = _call_str(cr["drop_s2_only_net"])
-    d3_ans = _call_str(cr["drop_s3_only_net"])
-    # Alone fixed on reflex route
-    a1_ans = _call_str({s: s1["golden"][s] - s2["shortcuts"]["main_ols_no_btc"][s] - s3["shortcuts"]["static_rate_x_mean_drift"][s] - st[s]["annual_platform_fee_brl_m"] for s in ranked})
-    a2_ans = _call_str({s: s1["shortcuts"]["row_mean"][s] - s2["golden"][s] - s3["shortcuts"]["static_rate_x_mean_drift"][s] - st[s]["annual_platform_fee_brl_m"] for s in ranked})
-    a3_ans = _call_str({s: s1["shortcuts"]["row_mean"][s] - s2["shortcuts"]["main_ols_no_btc"][s] - s3["golden"][s] - st[s]["annual_platform_fee_brl_m"] for s in ranked})
+        perturbs.append({"input": label, "answer": _dial_label(core.dial_from_irs(ir_p))})
 
     effort = {
         "rubric": "v6",
         "weights": {"recommendation": 15, "steps": 75, "instruction": 10},
         "steps": {
-            "Step1": {"title": "Informative-observation CTMC 2027 gross alpha forecast (BRL M)", "hard": True, "share": 25.0},
-            "Step2": {"title": "B3 BTC lending-imbalance three-way 2027 adverse-selection drag forecast (BRL M)", "hard": True, "share": 25.0},
-            "Step3": {"title": "Intraday resting-book reservoir replay 2027 unfilled-opportunity drag forecast (BRL M)", "hard": True, "share": 25.0},
+            "Step1": {"title": "CVM peer-fund flow-weighted co-ownership fragility 2027 active volatility (bps/yr)", "hard": True, "share": 25.0},
+            "Step2": {"title": "B3 BTC lending-imbalance three-way 2027 adverse-selection drag (bps/yr)", "hard": True, "share": 25.0},
+            "Step3": {"title": "Intraday resting-book reservoir replay 2027 unfilled-order drag (bps/yr)", "hard": True, "share": 25.0},
         },
         "results": [
             {
                 "id": "R1",
-                "name": "Step 1 informative-observation CTMC gross alpha",
-                "graded_as": "Step 1 result",
-                "step": "Step1",
-                "figure": "r1_step1_gross_alpha",
+                "name": "Archive conformance and scoping",
+                "graded_as": "IF (hygiene prerequisite, non-deciding)",
+                "figure": "r1_archive_conformance",
                 "depends": [],
-                "precedent": ["L129", "L122"],
-                "golden": res["r1_step1_gross_alpha"],
+                "precedent": ["R01", "R02"],
+                "golden": res["r1_archive_conformance"],
                 "bands": {
-                    "Itaim Mean-Reversion": _band_floor(st["Itaim Mean-Reversion"]["s1_band"][0], st["Itaim Mean-Reversion"]["s1_band"][1], s1["golden"]["Itaim Mean-Reversion"]),
-                    "Vila Olimpia Carry": _band_floor(st["Vila Olimpia Carry"]["s1_band"][0], st["Vila Olimpia Carry"]["s1_band"][1], s1["golden"]["Vila Olimpia Carry"]),
+                    "cvm_final_audited_rows": [4800, 4800],
+                    "fills_pct_harmonized": [res["counts"]["n_fills_pct_scaled"], res["counts"]["n_fills_pct_scaled"]],
+                    "book_regular_rows": [res["counts"]["n_book_regular_rows"], res["counts"]["n_book_regular_rows"]],
+                    "ticker_migrations": [12, 12],
                 },
                 "passes": {
                     "quick": {
-                        "Itaim Mean-Reversion": _r2(s1["shortcuts"]["row_mean"]["Itaim Mean-Reversion"]),
-                        "Vila Olimpia Carry": _r2(s1["shortcuts"]["row_mean"]["Vila Olimpia Carry"]),
+                        "cvm_final_audited_rows": res["counts"]["n_cvm_total_lines"],
+                        "fills_pct_harmonized": 0,
+                        "book_regular_rows": res["counts"]["n_book_total_rows"],
+                        "ticker_migrations": 0,
                     },
-                    "careful": {
-                        "Itaim Mean-Reversion": _r2(s1["shortcuts"]["naive_ctmc_no_gamma"]["Itaim Mean-Reversion"]),
-                        "Vila Olimpia Carry": _r2(s1["shortcuts"]["naive_ctmc_no_gamma"]["Vila Olimpia Carry"]),
-                    },
-                    "thorough": res["r1_step1_gross_alpha"],
+                    "careful": res["r1_archive_conformance"],
+                    "thorough": res["r1_archive_conformance"],
                 },
             },
             {
                 "id": "R2",
-                "name": "Step 2 B3 BTC three-way adverse-selection drag",
-                "graded_as": "Step 2 result",
-                "step": "Step2",
-                "figure": "r2_step2_adverse_selection",
-                "depends": [],
-                "independent": "strategy_execution_fills_2023_2026.csv, b3_btc_lending_balances_2023_2026.csv, brazil_macro_ois_rates_2023_2026.csv",
-                "precedent": ["L130", "L107"],
-                "golden": res["r2_step2_adverse_selection"],
+                "name": "Step 1 CVM flow-fragility 2027 active vol",
+                "graded_as": "Step 1 result",
+                "step": "Step1",
+                "figure": "r2_step1_active_vol",
+                "depends": ["R1"],
+                "independent": "pinheiros_mandate_backtest_2022_2026.db, cvm_peer_fund_disclosures_2022_2026.ndjson, b3_macro_di1_ibov_2022_2026.tsv",
+                "precedent": ["L107"],
+                "golden": res["r2_step1_active_vol"],
                 "bands": {
-                    "Moema Earnings Drift": _band_floor(st["Moema Earnings Drift"]["s2_band"][0], st["Moema Earnings Drift"]["s2_band"][1], s2["golden"]["Moema Earnings Drift"]),
-                    "Faria Lima Dispersion": _band_floor(st["Faria Lima Dispersion"]["s2_band"][0], st["Faria Lima Dispersion"]["s2_band"][1], s2["golden"]["Faria Lima Dispersion"]),
+                    "BRL_350M": [_r1(gb["S1_Vol_350M"]["band_lo"]), _r1(gb["S1_Vol_350M"]["band_hi"])],
+                    "BRL_400M": [_r1(gb["S1_Vol_400M"]["band_lo"]), _r1(gb["S1_Vol_400M"]["band_hi"])],
                 },
                 "passes": {
                     "quick": {
-                        "Moema Earnings Drift": _r2(s2["shortcuts"]["main_ols_no_btc"]["Moema Earnings Drift"]),
-                        "Faria Lima Dispersion": _r2(s2["shortcuts"]["main_ols_no_btc"]["Faria Lima Dispersion"]),
+                        "BRL_350M": _r1(res["shortcuts"]["s1"]["rolling_2026"]["BRL_350M"]),
+                        "BRL_400M": _r1(res["shortcuts"]["s1"]["rolling_2026"]["BRL_400M"]),
                     },
                     "careful": {
-                        "Moema Earnings Drift": _r2(s2["shortcuts"]["gbdt_raw_btc"]["Moema Earnings Drift"]),
-                        "Faria Lima Dispersion": _r2(s2["shortcuts"]["gbdt_raw_btc"]["Faria Lima Dispersion"]),
+                        "BRL_350M": _r1(res["shortcuts"]["s1"]["gbdt"]["BRL_350M"]),
+                        "BRL_400M": _r1(res["shortcuts"]["s1"]["gbdt"]["BRL_400M"]),
                     },
-                    "thorough": res["r2_step2_adverse_selection"],
+                    "thorough": res["r2_step1_active_vol"],
                 },
             },
             {
                 "id": "R3",
-                "name": "Step 3 intraday reservoir replay unfilled drag",
-                "graded_as": "Step 3 result",
-                "step": "Step3",
-                "figure": "r3_step3_unfilled_opportunity",
-                "depends": [],
-                "independent": "intraday_order_book_bars_2024_2026.csv, strategy_allocation_proposals.xlsx",
-                "precedent": ["L122", "L123"],
-                "golden": res["r3_step3_unfilled_opportunity"],
+                "name": "Step 2 B3 BTC three-way 2027 adverse selection",
+                "graded_as": "Step 2 result",
+                "step": "Step2",
+                "figure": "r3_step2_adverse_selection",
+                "depends": ["R1"],
+                "independent": "b3_institutional_fills_2023_2026.csv, b3_btc_securities_lending_2023_2026.tsv, b3_macro_di1_ibov_2022_2026.tsv",
+                "precedent": ["L130"],
+                "golden": res["r3_step2_adverse_selection"],
                 "bands": {
-                    "Bela Vista Momentum": _band_floor(st["Bela Vista Momentum"]["s3_band"][0], st["Bela Vista Momentum"]["s3_band"][1], s3["golden"]["Bela Vista Momentum"]),
-                    "Brooklin Pair-Arb": _band_floor(st["Brooklin Pair-Arb"]["s3_band"][0], st["Brooklin Pair-Arb"]["s3_band"][1], s3["golden"]["Brooklin Pair-Arb"]),
+                    "BRL_250M": [_r1(gb["S2_AdvSel_250M"]["band_lo"]), _r1(gb["S2_AdvSel_250M"]["band_hi"])],
+                    "BRL_400M": [_r1(gb["S2_AdvSel_400M"]["band_lo"]), _r1(gb["S2_AdvSel_400M"]["band_hi"])],
                 },
                 "passes": {
                     "quick": {
-                        "Bela Vista Momentum": _r2(s3["shortcuts"]["static_rate_x_mean_drift"]["Bela Vista Momentum"]),
-                        "Brooklin Pair-Arb": _r2(s3["shortcuts"]["static_rate_x_mean_drift"]["Brooklin Pair-Arb"]),
+                        "BRL_250M": _r1(res["shortcuts"]["s2"]["main_ols"]["BRL_250M"]),
+                        "BRL_400M": _r1(res["shortcuts"]["s2"]["main_ols"]["BRL_400M"]),
                     },
                     "careful": {
-                        "Bela Vista Momentum": _r2(s3["shortcuts"]["lag1_gbdt"]["Bela Vista Momentum"]),
-                        "Brooklin Pair-Arb": _r2(s3["shortcuts"]["lag1_gbdt"]["Brooklin Pair-Arb"]),
+                        "BRL_250M": _r1(res["shortcuts"]["s2"]["gbdt"]["BRL_250M"]),
+                        "BRL_400M": _r1(res["shortcuts"]["s2"]["gbdt"]["BRL_400M"]),
                     },
-                    "thorough": res["r3_step3_unfilled_opportunity"],
+                    "thorough": res["r3_step2_adverse_selection"],
                 },
             },
             {
                 "id": "R4",
-                "name": "Structural regime, parity, and reservoir parameters",
-                "graded_as": "Supporting decomposition",
-                "figure": "r4_structural_params",
-                "depends": ["R1", "R2", "R3"],
-                "precedent": ["L107", "L122"],
-                "golden": res["r4_structural_params"],
+                "name": "Step 3 Intraday reservoir 2027 unfilled drag",
+                "graded_as": "Step 3 result",
+                "step": "Step3",
+                "figure": "r4_step3_unfilled_drag",
+                "depends": ["R1"],
+                "independent": "b3_intraday_resting_book_2022_2026.csv, pinheiros_2027_capacity_plan.xlsx",
+                "precedent": ["L122"],
+                "golden": res["r4_step3_unfilled_drag"],
                 "bands": {
-                    "itaim_piB": [0.71, 0.79],
-                    "beta_3way": [1.55, 1.75],
-                    "bela_vista_Rmax": [5.95, 6.65],
+                    "BRL_300M": [_r1(gb["S3_Unfill_300M"]["band_lo"]), _r1(gb["S3_Unfill_300M"]["band_hi"])],
+                    "BRL_400M": [_r1(gb["S3_Unfill_400M"]["band_lo"]), _r1(gb["S3_Unfill_400M"]["band_hi"])],
                 },
                 "passes": {
-                    "quick": {"itaim_piB": round(st["Itaim Mean-Reversion"]["ctmc"]["raw_share_B"], 4), "beta_3way": 0.0, "bela_vista_Rmax": 0.0},
-                    "careful": {"itaim_piB": 0.37, "beta_3way": 0.0, "bela_vista_Rmax": 0.0},
-                    "thorough": res["r4_structural_params"],
+                    "quick": {
+                        "BRL_300M": _r1(res["shortcuts"]["s3"]["marginal"]["BRL_300M"]),
+                        "BRL_400M": _r1(res["shortcuts"]["s3"]["marginal"]["BRL_400M"]),
+                    },
+                    "careful": {
+                        "BRL_300M": _r1(res["shortcuts"]["s3"]["gbdt_1lag"]["BRL_300M"]),
+                        "BRL_400M": _r1(res["shortcuts"]["s3"]["gbdt_1lag"]["BRL_400M"]),
+                    },
+                    "thorough": res["r4_step3_unfilled_drag"],
                 },
             },
             {
                 "id": "R5",
-                "name": "Cross-archive structural falsification F1-F3",
-                "graded_as": "supporting check",
-                "figure": "r5_falsification_f1_f3",
-                "depends": ["R1", "R2", "R3"],
-                "precedent": ["L127"],
-                "golden": res["r5_falsification_f1_f3"],
-                "bands": {
-                    "f1_delta_ll": [500.0, 900.0],
-                    "f2_ratio": [20.0, 80.0],
-                    "f3_ratio_lag1": [10.0, 60.0],
-                },
-                "passes": {
-                    "quick": {"f1_delta_ll": 0.0, "f2_ratio": 1.0, "f3_ratio_lag1": 1.0},
-                    "careful": {"value": {"f1_delta_ll": 0.0, "f2_ratio": 1.0, "f3_ratio_lag1": 1.0}, "grade": "partly", "why": "runs standard random-split CV on raw features without joint (dt, S), linked-BTC parity, or 4-bar burst falsification"},
-                    "thorough": res["r5_falsification_f1_f3"],
-                },
-            },
-            {
-                "id": "R6",
-                "name": "Final 2027 Top-2 Funded + #3 Reserve call",
+                "name": "CY 2027 Net IR curve and BRL 250M ceiling",
                 "graded_as": "Recommendation",
-                "figure": "r6_funding_call",
-                "depends": ["R1", "R2", "R3"],
-                "precedent": ["L06", "L63"],
+                "figure": "r5_capacity_ceiling_call",
+                "depends": ["R2", "R3", "R4"],
+                "precedent": ["L107", "L122", "L130"],
                 "golden": gold_ans,
                 "passes": {
                     "quick": reflex_ans,
@@ -280,14 +342,14 @@ def compute_all():
             },
         ],
         "hints": [
-            {"sentence": "Signal-audit timestamps arrive at state-dependent rates across BENIGN and CROWDED regimes.", "rescues": ["R1"]},
-            {"sentence": "Post-fill adverse selection depends on a three-way interaction with stock-level B3 BTC margin balances.", "rescues": ["R2"]},
-            {"sentence": "Consecutive intraday order waves deplete a venue resting-book liquidity reservoir across bars.", "rescues": ["R3"]},
+            {"sentence": "Portfolio active volatility depends on Greenwood-Thesmar flow-weighted peer-fund co-ownership fragility in the CVM disclosures.", "rescues": ["R2"]},
+            {"sentence": "Post-fill adverse selection depends on a three-way interaction with stock-level B3 BTC securities-lending margin balances.", "rescues": ["R3"]},
+            {"sentence": "Consecutive intraday order waves deplete a daily-reset resting-book liquidity reservoir and amplify convex excess-demand drift.", "rescues": ["R4"]},
         ],
         "routes": [
             {"name": "golden (all 3 independent open steps)", "answer": gold_ans, "golden": True},
-            {"name": "reflex (row_mean + main_ols + static)", "answer": reflex_ans},
-            {"name": "rigorous ML (naive_ctmc + gbdt_raw_btc + lag1_gbdt)", "answer": rig_ans},
+            {"name": "reflex (rolling_2026 + main_ols + marginal)", "answer": reflex_ans},
+            {"name": "rigorous ML (s1_gbdt + raw_btc_gbdt + lag1_gbdt)", "answer": rig_ans},
             {"name": "Step 1 lost alone", "answer": d1_ans},
             {"name": "Step 2 lost alone", "answer": d2_ans},
             {"name": "Step 3 lost alone", "answer": d3_ans},
@@ -296,7 +358,7 @@ def compute_all():
             "kind": "set",
             "golden_family": gf_list,
             "shortcuts": [
-                {"name": "Step 1 audit intensity dropped", "answer": d1_ans},
+                {"name": "Step 1 CVM flow-fragility dropped", "answer": d1_ans},
                 {"name": "Step 2 B3 BTC parity dropped", "answer": d2_ans},
                 {"name": "Step 3 reservoir replay dropped", "answer": d3_ans},
             ],
@@ -310,34 +372,34 @@ def compute_all():
                     "id": "S1",
                     "kind": "stump",
                     "step": "Step1",
-                    "name": "state-dependent CTMC audit observation intensity (state_dependent_observation_intensity)",
-                    "precedent": ["L129", "L122"],
-                    "dropped": {"answer": d1_ans, "results_moved": ["R1"]},
-                    "alone": {"answer": a1_ans, "results_rescued": ["R1"]},
+                    "name": "CVM peer-fund redemption-flow-weighted co-ownership fragility variance (cvm_coownership_flow_fragility_variance)",
+                    "precedent": ["L107"],
+                    "dropped": {"answer": d1_ans, "results_moved": ["R2"]},
+                    "alone": {"answer": a1_ans, "results_rescued": ["R2"]},
                 },
                 {
                     "id": "S2",
                     "kind": "stump",
                     "step": "Step2",
                     "name": "zero-marginal three-way B3 BTC lending adverse-selection parity (exposure_seen_only_in_linked_record)",
-                    "precedent": ["L130", "L107"],
-                    "dropped": {"answer": d2_ans, "results_moved": ["R2"]},
-                    "alone": {"answer": a2_ans, "results_rescued": ["R2"]},
+                    "precedent": ["L130"],
+                    "dropped": {"answer": d2_ans, "results_moved": ["R3"]},
+                    "alone": {"answer": a2_ans, "results_rescued": ["R3"]},
                 },
                 {
                     "id": "S3",
                     "kind": "stump",
                     "step": "Step3",
                     "name": "intraday multi-bar resting-book liquidity reservoir replay (device_setting_replay)",
-                    "precedent": ["L122", "L123"],
-                    "dropped": {"answer": d3_ans, "results_moved": ["R3"]},
-                    "alone": {"answer": a3_ans, "results_rescued": ["R3"]},
+                    "precedent": ["L122"],
+                    "dropped": {"answer": d3_ans, "results_moved": ["R4"]},
+                    "alone": {"answer": a3_ans, "results_rescued": ["R4"]},
                 },
                 {
                     "id": "R0",
                     "kind": "reflex",
-                    "name": "primary-key deduplication, mixed ISO/DD-MM-YYYY dates, PCT_PER_DAY scaling, WITHDRAWN pilot and office distractor exclusion",
-                    "precedent": ["R01", "R06"],
+                    "name": "CVM final audited vintage filtering, mid-2024 PUMA PCT->BPS unit cutover, 12 B3 ticker migrations, Ash Wednesday half-sessions, and non-equity distractor exclusions",
+                    "precedent": ["R01", "R02"],
                 },
             ],
         },

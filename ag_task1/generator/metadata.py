@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Write ag_task1/metadata.json documenting provenance, pull date, license, and SHA256 for every shipped file."""
+"""Write ag_task1/metadata.json documenting provenance, pull date, license, distractor files,
+stated inputs, field terms, and SHA256 for every shipped file in target/."""
 import hashlib
 import json
 import os
@@ -8,21 +9,54 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.dirname(HERE)
 
 FILE_INFO = {
-    "Investment_Committee_Allocation_Memo.pdf": ("pdf", "governing_standard", "Pinheiros Electronic Trading S.A. CY 2027 capital budget mandate, funding slot rules, hurdle definition, and net return identity"),
-    "Trading_Operations_Desk_Briefing.pdf": ("pdf", "changeover_note", "B3 regular session clock, pod-level signal audit logging, unit labels, and institutional fill recording conventions"),
-    "Sao_Paulo_Facilities_Review.pdf": ("pdf", "unused_distractor", "2026 Faria Lima office lease, HVAC maintenance, and workplace administration summary"),
-    "strategy_allocation_proposals.xlsx": ("xlsx", "schedule_or_plan", "2027 strategy proposal terms, constituent target baskets, daily execution bar schedules, and year-end market curve assumptions"),
-    "b3_market_turnover_benchmarks_2023_2026.xlsx": ("xlsx", "exogenous_long_record", "Published monthly B3 exchange-wide cash-equity turnover and closing-auction share series (2023-2026)"),
-    "staff_commuter_vale_transporte_2026.xlsx": ("xlsx", "unused_distractor", "Monthly Sao Paulo staff commuter-benefit vouchers by department (2026)"),
-    "b3_trading_calendar_2023_2027.csv": ("csv", "frame_or_roster", "Official B3 regular business dates across historical and plan calendar years"),
-    "equity_sector_reference_2026.csv": ("csv", "frame_or_roster", "B3 equity ticker sector classifications, index tiers, average daily values, and listing years"),
-    "strategy_signal_audit_log_2023_2026.csv": ("csv", "primary_record", "Pod-level signal-audit performance snapshots (2023-2026) with mixed timestamps, batch duplicates, and explicit unit labels"),
-    "strategy_execution_fills_2023_2026.csv": ("csv", "primary_record", "Institutional equity execution fills (2023-2026) with five-minute post-fill markouts, 20-day realized volatility, mixed dates, and batch duplicates"),
-    "b3_btc_lending_balances_2023_2026.csv": ("csv", "second_grain_source", "Monthly B3 BTC securities-lending margin long/short share counts and total pool by ticker (2023-2026)"),
-    "brazil_macro_ois_rates_2023_2026.csv": ("csv", "exogenous_long_record", "Monthly Brazilian SELIC target, DI1 yields, curve slope, Ibovespa volatility, USD/BRL, IPCA, and CDI rates (2023-2026)"),
-    "intraday_order_book_bars_2024_2026.csv": ("csv", "primary_record", "Eight-bar order-book execution records (2024-2026) with lit volume, volatility, slices, fills, unfilled volume, and post-bar drift"),
-    "office_vendor_invoices_2026.csv": ("csv", "unused_distractor", "2026 Sao Paulo office vendor invoices for catering, cleaning, courier, stationery, and HVAC"),
-    "it_workstation_asset_inventory_2026.csv": ("csv", "unused_distractor", "Sao Paulo office monitor, laptop, dock, and headset hardware inventory"),
+    "Mandate_Capacity_Policy_2027.pdf": (
+        "text", "governing_standard",
+        "Pinheiros Asset Management S.A. CY 2027 mandate capacity ceiling policy, authorized AUM tiers, Net Information Ratio standard, and direct equity scope",
+    ),
+    "B3_PUMA_OMS_Release_Note_2024.pdf": (
+        "text", "changeover_note",
+        "July 2024 B3 PUMA OMS post-trade export unit transition (PCT to BPS), Ash Wednesday afternoon half-session schedule, and B3 corporate-action ticker register reference",
+    ),
+    "Tesouro_Direto_Yield_Bulletin_2026.pdf": (
+        "text", "unused_distractor",
+        "Q4 2026 Brazilian federal sovereign bond (Tesouro Direto) indicative yield curve and retail custody reference bulletin",
+    ),
+    "pinheiros_mandate_backtest_2022_2026.db": (
+        "database", "primary_record",
+        "SQLite mandate research warehouse holding 2022-2026 daily active returns, monthly dollar-neutral equity weights, and 12 B3 corporate-action ticker migrations",
+    ),
+    "cvm_peer_fund_disclosures_2022_2026.ndjson": (
+        "database", "second_grain_source",
+        "Monthly CVM CDA institutional peer-fund holdings and net-flow disclosures (2022-2026) including provisional and final audited filing vintages",
+    ),
+    "b3_institutional_fills_2023_2026.csv": (
+        "spreadsheet", "primary_record",
+        "Institutional B3 PUMA equity execution fills (2023-2026) with five-minute post-fill markouts, 20-day realized volatility, and pre/post-cutover unit tags",
+    ),
+    "b3_intraday_resting_book_2022_2026.csv": (
+        "spreadsheet", "primary_record",
+        "Eight-bar BUY/SELL intraday resting-book execution logs (2022-2026) across regular and Ash Wednesday half-sessions with post-bar drift unit tags",
+    ),
+    "b3_btc_securities_lending_2023_2026.tsv": (
+        "spreadsheet", "second_grain_source",
+        "Monthly B3 BTC exchange securities-lending pool, margin long/short share balances, and average borrow fees across 500 Brazilian equities (2023-2026)",
+    ),
+    "b3_macro_di1_ibov_2022_2026.tsv": (
+        "spreadsheet", "exogenous_long_record",
+        "Monthly Brazilian SELIC target, DI1 2-year yield, DI1-SELIC curve slope, Ibovespa 20-day realized volatility, and USD/BRL PTAX rates (2022-2026)",
+    ),
+    "pinheiros_2027_capacity_plan.xlsx": (
+        "spreadsheet", "schedule_or_plan",
+        "CY 2027 mandate capacity schedule workbook holding charter economic terms, 30 Dec 2026 close market curve benchmarks, seven authorized AUM tiers, target portfolio allocations, execution baskets, and bar-level child-order wave schedules",
+    ),
+    "b3_trading_calendar_2022_2027.csv": (
+        "spreadsheet", "calendar_or_closures",
+        "Official B3 equity trading session calendar (2022-2027) distinguishing regular 8-bar sessions and Ash Wednesday 4-bar half-sessions",
+    ),
+    "b3_fii_dividend_calendar_2026.xlsx": (
+        "spreadsheet", "unused_distractor",
+        "Monthly 2026 B3 listed real-estate investment fund (FII) ex-dividend dates, payment dates, and quota distributions",
+    ),
 }
 
 
@@ -46,20 +80,39 @@ def write_metadata():
             "role": role,
             "bytes": os.path.getsize(fpath),
             "sha256": _sha256(fpath),
-            "source": "Synthetic deterministic simulation (ag_task1/generator/core.py SEED=5107 + pack.py)",
+            "source": "Deterministic simulation of Pinheiros Asset Management S.A. B3 equity operations (ag_task1/generator/pack.py)",
             "pull_date": "2026-12-31",
-            "license": "CC0-1.0 (synthetic benchmark data)",
+            "license": "CC0-1.0",
             "description": desc,
         })
     meta = {
         "task": "ag_task1",
-        "architecture": "v5",
-        "organization": "Pinheiros Electronic Trading S.A. (Sao Paulo, Brazil)",
+        "architecture": "v6",
+        "organization": "Pinheiros Asset Management S.A. (Sao Paulo, Brazil)",
         "currency": "BRL",
+        "as_of": "2026-12-31",
         "as_of_date": "2026-12-31",
         "pull_date": "2026-12-31",
-        "source": "Synthetic deterministic simulation (ag_task1/generator/core.py SEED=5107)",
-        "license": "CC0-1.0 (synthetic benchmark data)",
+        "source": "Deterministic institutional market simulation (ag_task1/generator/core.py + pack.py)",
+        "license": "CC0-1.0",
+        "deliverables": [
+            "pinheiros_2027_capacity_model.xlsx",
+            "pinheiros_2027_capacity_committee_deck.pptx",
+        ],
+        "distractor_files": [
+            "Tesouro_Direto_Yield_Bulletin_2026.pdf",
+            "b3_fii_dividend_calendar_2026.xlsx",
+        ],
+        "stated_inputs": [
+            "1600", "1600.0", "1,600.0", "16.00", "2.00", "20000", "20,000",
+            "6.0", "250", "1.00", "100", "150", "200", "250", "300", "350", "400",
+            "-110", "-110.0", "22.0", "2026-12-31", "2024-07-01", "8", "4", "12",
+        ],
+        "field_terms": [
+            "B3", "PUMA", "OMS", "CVM", "CDA", "IBrX", "SMLL", "FIM", "EFPC", "FIA",
+            "SELIC", "DI1", "PTAX", "BTC", "FII", "Tesouro Direto", "markout", "bps",
+            "volatility", "turnover", "Net Information Ratio", "Ash Wednesday",
+        ],
         "file_count": len(files_meta),
         "categories": sorted({f["category"] for f in files_meta}),
         "files": files_meta,
@@ -68,7 +121,8 @@ def write_metadata():
     with open(out, "w", encoding="utf-8") as f:
         json.dump(meta, f, indent=2)
         f.write("\n")
-    print(f"Wrote metadata.json ({len(files_meta)} files).")
+    print(f"Wrote metadata.json ({len(files_meta)} files, categories={meta['categories']}).")
+    return meta
 
 
 if __name__ == "__main__":

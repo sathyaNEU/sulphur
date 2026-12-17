@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Master build script for ag_task1 v5:
+"""Master build script for ag_task1 v6:
 1. Verifies byte-identical pack rebuilds across two isolated temporary directories
-2. Builds target/ and target.zip
+2. Builds target/ and target.zip (12 files across 6 formats)
 3. Generates metadata.json, figures.json, effort.json
-4. Builds golden deliverables (XLSX + CSV) and golden.zip
-5. Generates submission.md from figures.json
-6. Runs checks.py (SF1-SF12 + Calc-cached formula audit + CSV audit)
+4. Builds golden deliverables (pinheiros_2027_capacity_model.xlsx + pinheiros_2027_capacity_committee_deck.pptx) and golden.zip
+5. Generates submission.md strictly from figures.json
+6. Runs checks.py (50+ assertions: R1-R7, SF1-SF12, realism, distractor deletion, PDF/XLSX/PPTX)
 7. Runs verify.py (completely independent zero-shared-code verification)
 """
 import hashlib
@@ -35,7 +35,7 @@ def _sha256(path):
 
 
 def check_byte_identical_pack():
-    with tempfile.TemporaryDirectory(prefix="ag1v5_detA_") as d1, tempfile.TemporaryDirectory(prefix="ag1v5_detB_") as d2:
+    with tempfile.TemporaryDirectory(prefix="ag1v6_detA_") as d1, tempfile.TemporaryDirectory(prefix="ag1v6_detB_") as d2:
         t1, z1 = os.path.join(d1, "target"), os.path.join(d1, "target.zip")
         t2, z2 = os.path.join(d2, "target"), os.path.join(d2, "target.zip")
         build.build_pack(t1, z1)
@@ -46,22 +46,21 @@ def check_byte_identical_pack():
                  for fn in f1 if _sha256(os.path.join(t1, fn)) != _sha256(os.path.join(t2, fn))]
         assert not diffs, f"Non-deterministic pack files: {diffs}"
         hz1, hz2 = _sha256(z1), _sha256(z2)
-        assert hz1 == hz2, f"target.zip not byte-identical: {hz1[:12]} vs {hz2[:12]}"
-        print(f"BYTE-IDENTICAL PACK PASS: all {len(f1)} files + target.zip SHA256={hz1[:16]}")
+        assert hz1 == hz2, f"Non-deterministic target.zip: {hz1[:12]} vs {hz2[:12]}"
+        print(f"BYTE-IDENTICAL PACK REBUILD PASS: {len(f1)}/12 files + target.zip SHA256={hz1[:16]}")
 
 
-def run_all(skip_repro=False):
-    if not skip_repro:
-        check_byte_identical_pack()
+def main():
+    check_byte_identical_pack()
     build.build_pack(os.path.join(TASK_DIR, "target"), os.path.join(TASK_DIR, "target.zip"))
     metadata.write_metadata()
     results.compute_all()
-    deliver.build_golden()
+    deliver.build_goldens()
     writeup.write_submission()
-    checks.check_all()
+    checks.run_all_checks()
     verify.verify_independent()
-    print("MAKE ALL PASS: ag_task1 v5 built, verified, and reconciled.")
+    print("=== ag_task1 v6 FULL MAKE COMPLETE ===")
 
 
 if __name__ == "__main__":
-    run_all(skip_repro=("--fast" in sys.argv))
+    main()

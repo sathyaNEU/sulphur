@@ -1,0 +1,436 @@
+{
+  "rubric": "v6",
+  "weights": {
+    "recommendation": 15,
+    "steps": 75,
+    "instruction": 10
+  },
+  "steps": {
+    "Step1": {
+      "title": "CVM peer-fund flow-weighted co-ownership fragility 2027 active volatility (bps/yr)",
+      "hard": true,
+      "share": 25.0
+    },
+    "Step2": {
+      "title": "B3 BTC lending-imbalance three-way 2027 adverse-selection drag (bps/yr)",
+      "hard": true,
+      "share": 25.0
+    },
+    "Step3": {
+      "title": "Intraday resting-book reservoir replay 2027 unfilled-order drag (bps/yr)",
+      "hard": true,
+      "share": 25.0
+    }
+  },
+  "results": [
+    {
+      "id": "R1",
+      "name": "Archive conformance and scoping",
+      "graded_as": "IF (hygiene prerequisite, non-deciding)",
+      "figure": "r1_archive_conformance",
+      "depends": [],
+      "precedent": [
+        "R01",
+        "R02"
+      ],
+      "golden": {
+        "cvm_final_audited_rows": 4800,
+        "fills_pct_harmonized": 11942,
+        "book_regular_rows": 19888,
+        "ticker_migrations": 12
+      },
+      "bands": {
+        "cvm_final_audited_rows": [
+          4800,
+          4800
+        ],
+        "fills_pct_harmonized": [
+          11942,
+          11942
+        ],
+        "book_regular_rows": [
+          19888,
+          19888
+        ],
+        "ticker_migrations": [
+          12,
+          12
+        ]
+      },
+      "passes": {
+        "quick": {
+          "cvm_final_audited_rows": 5040,
+          "fills_pct_harmonized": 0,
+          "book_regular_rows": 19928,
+          "ticker_migrations": 0
+        },
+        "careful": {
+          "cvm_final_audited_rows": 4800,
+          "fills_pct_harmonized": 11942,
+          "book_regular_rows": 19888,
+          "ticker_migrations": 12
+        },
+        "thorough": {
+          "cvm_final_audited_rows": 4800,
+          "fills_pct_harmonized": 11942,
+          "book_regular_rows": 19888,
+          "ticker_migrations": 12
+        }
+      }
+    },
+    {
+      "id": "R2",
+      "name": "Step 1 CVM flow-fragility 2027 active vol",
+      "graded_as": "Step 1 result",
+      "step": "Step1",
+      "figure": "r2_step1_active_vol",
+      "depends": [
+        "R1"
+      ],
+      "independent": "pinheiros_mandate_backtest_2022_2026.db, cvm_peer_fund_disclosures_2022_2026.ndjson, b3_macro_di1_ibov_2022_2026.tsv",
+      "precedent": [
+        "L107"
+      ],
+      "golden": {
+        "BRL_350M": 1104.9,
+        "BRL_400M": 1116.2
+      },
+      "bands": {
+        "BRL_350M": [
+          1071.5,
+          1138.1
+        ],
+        "BRL_400M": [
+          1082.0,
+          1149.7
+        ]
+      },
+      "passes": {
+        "quick": {
+          "BRL_350M": 709.8,
+          "BRL_400M": 709.8
+        },
+        "careful": {
+          "BRL_350M": 842.9,
+          "BRL_400M": 833.5
+        },
+        "thorough": {
+          "BRL_350M": 1104.9,
+          "BRL_400M": 1116.2
+        }
+      }
+    },
+    {
+      "id": "R3",
+      "name": "Step 2 B3 BTC three-way 2027 adverse selection",
+      "graded_as": "Step 2 result",
+      "step": "Step2",
+      "figure": "r3_step2_adverse_selection",
+      "depends": [
+        "R1"
+      ],
+      "independent": "b3_institutional_fills_2023_2026.csv, b3_btc_securities_lending_2023_2026.tsv, b3_macro_di1_ibov_2022_2026.tsv",
+      "precedent": [
+        "L130"
+      ],
+      "golden": {
+        "BRL_250M": 231.9,
+        "BRL_400M": 593.9
+      },
+      "bands": {
+        "BRL_250M": [
+          224.9,
+          238.8
+        ],
+        "BRL_400M": [
+          576.1,
+          611.7
+        ]
+      },
+      "passes": {
+        "quick": {
+          "BRL_250M": 473.1,
+          "BRL_400M": 473.1
+        },
+        "careful": {
+          "BRL_250M": 358.7,
+          "BRL_400M": 521.4
+        },
+        "thorough": {
+          "BRL_250M": 231.9,
+          "BRL_400M": 593.9
+        }
+      }
+    },
+    {
+      "id": "R4",
+      "name": "Step 3 Intraday reservoir 2027 unfilled drag",
+      "graded_as": "Step 3 result",
+      "step": "Step3",
+      "figure": "r4_step3_unfilled_drag",
+      "depends": [
+        "R1"
+      ],
+      "independent": "b3_intraday_resting_book_2022_2026.csv, pinheiros_2027_capacity_plan.xlsx",
+      "precedent": [
+        "L122"
+      ],
+      "golden": {
+        "BRL_300M": 350.8,
+        "BRL_400M": 427.0
+      },
+      "bands": {
+        "BRL_300M": [
+          340.2,
+          361.3
+        ],
+        "BRL_400M": [
+          414.2,
+          439.8
+        ]
+      },
+      "passes": {
+        "quick": {
+          "BRL_300M": 16.5,
+          "BRL_400M": 12.7
+        },
+        "careful": {
+          "BRL_300M": 17.3,
+          "BRL_400M": 16.6
+        },
+        "thorough": {
+          "BRL_300M": 350.8,
+          "BRL_400M": 427.0
+        }
+      }
+    },
+    {
+      "id": "R5",
+      "name": "CY 2027 Net IR curve and BRL 250M ceiling",
+      "graded_as": "Recommendation",
+      "figure": "r5_capacity_ceiling_call",
+      "depends": [
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "precedent": [
+        "L107",
+        "L122",
+        "L130"
+      ],
+      "golden": "BRL 250M",
+      "passes": {
+        "quick": "BRL 400M",
+        "careful": "BRL 400M",
+        "thorough": "BRL 250M"
+      }
+    }
+  ],
+  "hints": [
+    {
+      "sentence": "Portfolio active volatility depends on Greenwood-Thesmar flow-weighted peer-fund co-ownership fragility in the CVM disclosures.",
+      "rescues": [
+        "R2"
+      ]
+    },
+    {
+      "sentence": "Post-fill adverse selection depends on a three-way interaction with stock-level B3 BTC securities-lending margin balances.",
+      "rescues": [
+        "R3"
+      ]
+    },
+    {
+      "sentence": "Consecutive intraday order waves deplete a daily-reset resting-book liquidity reservoir and amplify convex excess-demand drift.",
+      "rescues": [
+        "R4"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "name": "golden (all 3 independent open steps)",
+      "answer": "BRL 250M",
+      "golden": true
+    },
+    {
+      "name": "reflex (rolling_2026 + main_ols + marginal)",
+      "answer": "BRL 400M"
+    },
+    {
+      "name": "rigorous ML (s1_gbdt + raw_btc_gbdt + lag1_gbdt)",
+      "answer": "BRL 400M"
+    },
+    {
+      "name": "Step 1 lost alone",
+      "answer": "BRL 350M"
+    },
+    {
+      "name": "Step 2 lost alone",
+      "answer": "BRL 200M"
+    },
+    {
+      "name": "Step 3 lost alone",
+      "answer": "BRL 300M"
+    }
+  ],
+  "forcing": {
+    "kind": "set",
+    "golden_family": [
+      {
+        "name": "Daily Gaussian QMLE (sample flow variance, FY26 holdings) + BTC ratio OLS + per-side L2 reservoir replay",
+        "answer": "BRL 250M"
+      },
+      {
+        "name": "Monthly Gamma GLM active variance + Huber-robust BTC ratio regression + pooled L1 reservoir replay",
+        "answer": "BRL 250M"
+      },
+      {
+        "name": "Monthly iterative WLS active variance + notional-weighted WLS BTC regression + Huber excess-demand drift",
+        "answer": "BRL 250M"
+      },
+      {
+        "name": "MAD-robust peer flow variance + log-ratio BTC imbalance log(L/S) + per-side excess-demand drift OLS",
+        "answer": "BRL 250M"
+      },
+      {
+        "name": "Winsorized (5%/95%) peer flow variance + pool-normalized BTC imbalance (L-S)/pool + 2023-2026 replay",
+        "answer": "BRL 250M"
+      },
+      {
+        "name": "H2-2026 CVM holdings snapshot + Q4-2026 BTC positioning snapshot + clipped-bar excess-demand drift OLS",
+        "answer": "BRL 250M"
+      }
+    ],
+    "shortcuts": [
+      {
+        "name": "Step 1 CVM flow-fragility dropped",
+        "answer": "BRL 350M"
+      },
+      {
+        "name": "Step 2 B3 BTC parity dropped",
+        "answer": "BRL 200M"
+      },
+      {
+        "name": "Step 3 reservoir replay dropped",
+        "answer": "BRL 300M"
+      }
+    ],
+    "perturbations": [
+      {
+        "input": "Step 1 Active Vol +5%",
+        "answer": "BRL 250M"
+      },
+      {
+        "input": "Step 1 Active Vol -5%",
+        "answer": "BRL 250M"
+      },
+      {
+        "input": "Step 2 Adverse Selection +10%",
+        "answer": "BRL 250M"
+      },
+      {
+        "input": "Step 2 Adverse Selection -10%",
+        "answer": "BRL 250M"
+      },
+      {
+        "input": "Step 3 Unfilled Drag +10%",
+        "answer": "BRL 250M"
+      },
+      {
+        "input": "Step 3 Unfilled Drag -10%",
+        "answer": "BRL 250M"
+      }
+    ]
+  },
+  "factorial": {
+    "golden_answer": "BRL 250M",
+    "reflex_route": {
+      "answer": "BRL 400M"
+    },
+    "judgments": [
+      {
+        "id": "S1",
+        "kind": "stump",
+        "step": "Step1",
+        "name": "CVM peer-fund redemption-flow-weighted co-ownership fragility variance (cvm_coownership_flow_fragility_variance)",
+        "precedent": [
+          "L107"
+        ],
+        "dropped": {
+          "answer": "BRL 350M",
+          "results_moved": [
+            "R2"
+          ]
+        },
+        "alone": {
+          "answer": "BRL 200M",
+          "results_rescued": [
+            "R2"
+          ]
+        }
+      },
+      {
+        "id": "S2",
+        "kind": "stump",
+        "step": "Step2",
+        "name": "zero-marginal three-way B3 BTC lending adverse-selection parity (exposure_seen_only_in_linked_record)",
+        "precedent": [
+          "L130"
+        ],
+        "dropped": {
+          "answer": "BRL 200M",
+          "results_moved": [
+            "R3"
+          ]
+        },
+        "alone": {
+          "answer": "BRL 400M",
+          "results_rescued": [
+            "R3"
+          ]
+        }
+      },
+      {
+        "id": "S3",
+        "kind": "stump",
+        "step": "Step3",
+        "name": "intraday multi-bar resting-book liquidity reservoir replay (device_setting_replay)",
+        "precedent": [
+          "L122"
+        ],
+        "dropped": {
+          "answer": "BRL 300M",
+          "results_moved": [
+            "R4"
+          ]
+        },
+        "alone": {
+          "answer": "BRL 250M (non-monotonic 350M=1.060)",
+          "results_rescued": [
+            "R4"
+          ]
+        }
+      },
+      {
+        "id": "R0",
+        "kind": "reflex",
+        "name": "CVM final audited vintage filtering, mid-2024 PUMA PCT->BPS unit cutover, 12 B3 ticker migrations, Ash Wednesday half-sessions, and non-equity distractor exclusions",
+        "precedent": [
+          "R01",
+          "R02"
+        ]
+      }
+    ]
+  },
+  "v6_rubric": {
+    "recommendation": 15.0,
+    "independent_steps": {
+      "Step1": 25.0,
+      "Step2": 25.0,
+      "Step3": 25.0
+    },
+    "instruction_following": 10.0,
+    "pair_estimate": 10.0
+  }
+}

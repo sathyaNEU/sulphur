@@ -1,7 +1,7 @@
 {
   "task": "ag_task1",
-  "status": "DESIGN",
-  "stage": 2,
+  "status": "READY",
+  "stage": 5,
   "architecture": "v6",
   "doctrine": "independent-steps-2026-12-07",
   "domain": "quantitative-finance",
@@ -9,11 +9,18 @@
   "objective": "forecasting",
   "drawn": "2026-12-17",
   "design_passed_at": "2026-12-17T19:50:00Z",
+  "ready_at": "2026-12-17T21:30:00Z",
   "as_of": "2026-12-31",
   "deliverables": [
     "pinheiros_2027_capacity_model.xlsx",
     "pinheiros_2027_capacity_committee_deck.pptx"
   ],
+  "checksums_md5": {
+    "prompt.txt": "dfd8bf778f1a08dab88007ed20dacef7",
+    "target.zip": "9e483a0839588b67e5801ea397c893a9",
+    "golden.zip": "f757d2d95ef3d0b29aba88cd6013092a",
+    "submission.md": "bdf47e73612775450d3f864672b5d4f5"
+  },
   "returned": [
     {
       "at": "2026-12-13",
@@ -34,12 +41,21 @@
     }
   ],
   "gates_stage2": {
-    "corelib": "CORE PASS level 5 (35/35) on SEED=6109; 0/1,728 variant flips (min BRL_250M - 1.00 = +0.1674, max BRL_300M - 1.00 = -0.1198; Step 1 placebo R^2=0.953 vs <=0.103; Step 2 directional RMSE 119.2x; Step 3 4-bar burst RMSE 22.0x; reflex/rigorous/cutoff/generous/hedge all 10/100)",
+    "corelib": "CORE PASS level 5 (35/35) on SEED=6109; 0/1,728 variant flips (min BRL_250M - 1.00 = +0.1377, max BRL_300M - 1.00 = -0.1182; Step 1 placebo R^2=0.957 vs <=0.116; Step 2 directional RMSE 86.0x; Step 3 4-bar burst RMSE 16.8x; reflex/rigorous/cutoff/generous/hedge all 10/100)",
     "template_check": "PASS (0 BLOCK, 0 WARN; combo=multiplicative_or_ratio_composition, form=dial_or_cap_setting, grain=policy_dial_or_rule, deliv=pptx+xlsx, cleaning=custom_domain_hygiene)",
-    "precut": "PASS (122 checks, 0 FAIL, 1 WARN pre-stage-3 effort.json)",
+    "precut": "PASS (exit 0)",
     "voice_check": "PASS (29/29, 0 FAIL, 0 WARN, 439 chars, 3 sentences, question_form=how-much, 0/9 templating signals)",
     "guard_check": "PASS (0 BLOCK, max driver similarity 0.04 vs other builds)",
     "skeleton_check": "PASS (0 BLOCK, severity none across corpus)"
+  },
+  "gates_stage3_4": {
+    "make": "PASS (byte-identical 12/12 files + target.zip SHA256=a31b54d1ccb21eda; 67/67 checks.py PASS; 118 Calc-cached Excel formulas; verify.py PASS max_diff_bps=0.000061 max_diff_ir=0.00000013)",
+    "gates_full": "PASS (16/16 gates, 0 FAIL, 0 BLOCK, 2 benign WARNs: leak REVIEW-only and heart non-blocking)",
+    "figures_check": "PASS (233/233 figures in graded blocks, 0 absent)",
+    "audit_containers": "PASS (0 FAIL, 0 WARN)",
+    "leak_reader": "CLEAR (Pass 2 isolated read: 0 leaks, 5/5 REVIEW items ruled harmless; appended to leak_check_report.md)",
+    "determinism_judge_pass1": "NOT_DETERMINISTIC / SEND_BACK (caught Fork #23 Step 2 fills.rv_20d_pct vs 22% benchmark; resolved by anchoring ticker-date rv_20d_pct to ibov_20d_rv_pct + filing forward_basket_rv_20d_pct=22.0 + Policy Sec 4 WHAT benchmark pin)",
+    "determinism_judge_pass2": "DETERMINISTIC (correct, pinned, 0 unpinned forks across 36 fork groups / 40+ specs including all 7 Step 2 RV conventions, Gates A-E PASS, giveaways=none, Rule 8 PASS; 2 minor Rule 6 submission.md wording clarifications applied in writeup.py and verified 233/233; saved in determinism_check_report_pass2.md)"
   },
   "runs": {
     "single_response": true,
@@ -127,6 +143,11 @@
       "stage": "DESIGN",
       "at": "2026-12-17T19:50:00Z",
       "note": "v6 non-templated rebuild drawn & designed: Pinheiros Asset Management S.A. / Pinheiros IBrX-Alpha Master FIM (Sao Paulo, Brazil, BRL, SEED=6109), multiplicative_or_ratio_composition + dial_or_cap_setting single-mandate CY 2027 AUM ceiling dial (BRL 250M vs 1.00 Net IR floor) on brand-new Step 1 cvm_coownership_flow_fragility_variance + empirically undefeated unique Steps 2 & 3 (exposure_seen_only_in_linked_record, device_setting_replay); pptx+xlsx deliverables, 6-format process-native pack, 0/4 boilerplate tells, 0 closeout scaffold tells."
+    },
+    {
+      "stage": "READY",
+      "at": "2026-12-17T21:30:00Z",
+      "note": "v6 READY: 16/16 gates PASS (0 FAIL, 0 BLOCK), byte-identical rebuild, 67/67 checks, verify.py PASS, audit_containers.py 0 FAIL/0 WARN, leak-reader Pass 2 CLEAR (5/5 REVIEW harmless), determinism-judge Pass 2 DETERMINISTIC (0 unpinned forks across 36 fork groups / 40+ specs; 2 minor Rule 6 submission.md wording fixes applied and verified 233/233)."
     }
   ]
 }

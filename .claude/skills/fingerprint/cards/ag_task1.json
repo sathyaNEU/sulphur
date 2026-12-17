@@ -8,13 +8,13 @@
   "client_domain": "quantitative-finance",
   "niche": "Brazilian institutional single-mandate AUM capacity ceiling dial combining CVM peer-fund flow-weighted co-ownership fragility volatility, B3 BTC lending-imbalance three-way markout drag, and intraday resting-book reservoir depletion inside a non-additive Net Information Ratio floor",
   "objective": "forecasting",
-  "shape": "04",
+  "shape": "13",
   "answer_shape": "scenarios-flip",
   "weight": "validation",
   "decision_type": "dial_setting",
   "answer_unit": "currency",
   "scoring_unit": "other",
-  "answer": "Set the CY 2027 AUM deployment ceiling for the Pinheiros IBrX-Alpha Master FIM mandate at BRL 250 million (BRL 250M projected Net Information Ratio 1.170 vs 1.00 inclusive floor; BRL 100M 1.606, BRL 150M 1.655, BRL 200M 1.614 all clear 1.00, whereas BRL 300M drops to 0.852, BRL 350M to 0.719, and BRL 400M to 0.471).",
+  "answer": "Set the CY 2027 AUM deployment ceiling for the Pinheiros IBrX-Alpha Master FIM mandate at BRL 250 million (BRL 250M projected Net Information Ratio 1.156 vs 1.00 inclusive floor; BRL 100M 1.614, BRL 150M 1.662, BRL 200M 1.617 all clear 1.00, whereas BRL 300M drops to 0.853, BRL 350M to 0.715, and BRL 400M to 0.474).",
   "answer_source": "ag_task1/generator/figures.json",
   "gap": [
     "time",
@@ -37,7 +37,7 @@
   "context_artifact": "published_series",
   "stump_class": "analytical",
   "analyst_test": "After reconciling CVM CDA audited restatement vintages, the mid-2024 B3 PUMA markout unit transition, Ash Wednesday half-sessions, and 12 B3 ticker migrations, a careful analyst in a hurry forecasts 2027 active volatility with rolling 2026 volatility, GARCH(1,1), macro-volatility OLS, unweighted CVM overlap, or an aggregate-ownership GBDT (missing Greenwood-Thesmar flow-weighted peer-fund co-ownership fragility, raising the ceiling to BRL 350M), forecasts 2027 adverse-selection drag with main-effects OLS, all-2-way OLS, or raw-BTC GBDT (missing the zero-marginal three-way B3 BTC lending parity interaction across rotated tickers, tightening the ceiling to BRL 200M), and forecasts 2027 unfilled-order drag with static unfill rates, marginal per-bar averages, or 1-lag GBDT (missing multi-bar resting-book reservoir depletion and convex excess-demand drift, raising the ceiling to BRL 300M).",
-  "domain_test": "Every decisive quantity is native Brazilian institutional systematic equity portfolio capacity sizing in BRL and annualized bps: Greenwood-Thesmar / Cont-Wagalath CVM peer-fund redemption-flow-weighted co-ownership fragility variance on 80 Brazilian EFPC/FIA/FIM institutional portfolios across 200 IBrX/SMLL equities; five-minute post-fill adverse-selection markout driven by B3 BTC securities-lending margin imbalance interacting with order side and COPOM DI1-to-Selic curve slope across 500 Brazilian equities; and intraday eight-bar resting-book liquidity replenishment reservoir depletion across 1,250 B3 sessions under tiered 2027 child-order wave schedules.",
+  "domain_test": "Every decisive quantity is native Brazilian institutional systematic equity portfolio capacity sizing in BRL and annualized bps: Greenwood-Thesmar / Cont-Wagalath CVM peer-fund redemption-flow-weighted co-ownership fragility variance on 80 Brazilian EFPC/FIA/FIM institutional portfolios across 200 IBrX/SMLL equities; five-minute post-fill adverse-selection markout driven by B3 BTC securities-lending margin imbalance interacting with order side and COPOM DI1-to-Selic curve slope across 500 Brazilian equities; and intraday eight-bar resting-book liquidity replenishment reservoir depletion across 1,243 regular B3 sessions under tiered 2027 child-order wave schedules.",
   "layer2_family": "field_method",
   "layer2_pattern": "own:cvm_flow_fragility_variance_b3_btc_three_way_parity_reservoir_net_ir_dial",
   "layer1": [
@@ -64,7 +64,7 @@
       "Gabrielly Almeida",
       "Natalia Silveira",
       "Stephany Moreira",
-      "Pedro Sousa",
+      "Murilo Souza",
       "Lunna Mendonca",
       "Manuela Sampaio",
       "Isis Albuquerque",
@@ -86,12 +86,12 @@
   "opening_move": "question-first",
   "question_form": "how-much",
   "shell": {
-    "question form": "whether",
-    "second-sentence opener": "compile",
-    "deliverable set": "csv+xlsx"
+    "question form": "how-much",
+    "second-sentence opener": "size",
+    "deliverable set": "pptx+xlsx"
   },
   "driver": "Sizing the 2027 AUM ceiling for Pinheiros IBrX-Alpha Master FIM against its 1.00 Net Information Ratio floor hinges on three separate structural forces entering a non-additive risk-adjusted ratio: annualized active volatility in the denominator scales with Greenwood-Thesmar redemption-flow-weighted co-ownership fragility across 80 CVM peer funds where aggregate ownership cancels and pension funds dominate unweighted overlap; five-minute markout drag in the numerator follows a zero-marginal three-way lending-imbalance interaction stored only in a separate exchange archive; and multi-bar parent-order schedules drain a daily-reset resting-book depth reservoir.",
-  "driver_concrete": "Pinheiros Asset Management S.A. sets the 2027 ceiling for Pinheiros IBrX-Alpha Master FIM at BRL 250M (Net IR 1.170 vs 1.00 floor; BRL 300M falls to 0.852, BRL 350M to 0.719, BRL 400M to 0.471) by pairing CVM flow-weighted fragility QMLE active volatility (BRL 350M 1,092.6 bps and BRL 400M 1,103.5 bps vs 711.4 bps rolling 2026 vol), B3 BTC three-way parity adverse selection (BRL 250M 233.2 bps and BRL 400M 597.2 bps vs 474.7 bps flat OLS), and daily-reset resting-book reservoir replay unfilled drag (BRL 300M 356.9 bps and BRL 400M 433.1 bps vs 19.5 bps marginal per-bar average).",
+  "driver_concrete": "Pinheiros Asset Management S.A. sets the 2027 ceiling for Pinheiros IBrX-Alpha Master FIM at BRL 250M (Net IR 1.156 vs 1.00 floor; BRL 300M falls to 0.853, BRL 350M to 0.715, BRL 400M to 0.474) by pairing CVM flow-weighted fragility QMLE active volatility (BRL 350M 1,104.9 bps and BRL 400M 1,116.2 bps vs 709.8 bps rolling 2026 vol), B3 BTC three-way parity adverse selection (BRL 250M 231.9 bps and BRL 400M 593.9 bps vs 473.1 bps flat OLS), and daily-reset resting-book reservoir replay unfilled drag (BRL 300M 350.8 bps and BRL 400M 427.0 bps vs 16.5 bps marginal per-bar average).",
   "stump": "Careful analysts and gradient-boosted baselines fail all three independent steps and score 10/100 on v6: forecasting active volatility from rolling 2026 returns, GARCH(1,1), macro-vol OLS, unweighted CVM overlap, or an aggregate-ownership GBDT misses peer-fund flow-weighted fragility and over-allocates to BRL 350M; forecasting adverse selection from OLS, all-2-way OLS, or raw-BTC GBDT misses zero-marginal three-way BTC parity and cuts the ceiling to BRL 200M; and forecasting unfilled drag from static rates, marginal bar averages, or 1-lag GBDT misses multi-bar reservoir depletion and over-allocates to BRL 300M.",
   "chain_signature": [
     "assembly-reconciliation",
@@ -100,7 +100,7 @@
     "modeling",
     "synthesis"
   ],
-  "results": "R1 reconciled 2022-2026 mandate SQLite backtest, CVM CDA NDJSON peer-fund holdings and flows, B3 macro TSV, 32,000 PUMA equity fills, 24,000 B3 BTC lending records, and 20,000 intraday order-book bar logs; R2 Step 1 (Hard, S1, 25 pts): CY 2027 annualized active volatility (bps/yr) via CVM flow-weighted co-ownership fragility QMLE (graded at BRL 350M and BRL 400M); R3 Step 2 (Hard, S2, 25 pts): CY 2027 adverse-selection markout drag (bps/yr) via three-way B3 BTC lending parity (graded at BRL 250M and BRL 400M); R4 Step 3 (Hard, S3, 25 pts): CY 2027 unfilled-order opportunity drag (bps/yr) via bar-by-bar resting-book reservoir replay (graded at BRL 300M and BRL 400M); R5 Combine (15 pts REC): non-additive Net Information Ratio curve selecting the BRL 250M CY 2027 AUM ceiling dial.",
+  "results": "R1 reconciled 2022-2026 mandate SQLite backtest, CVM CDA NDJSON peer-fund holdings and flows, B3 macro TSV, 32,000 PUMA equity fills, 24,000 B3 BTC lending records, and 19,888 regular intraday order-book bar logs; R2 Step 1 (Hard, S1, 25 pts): CY 2027 annualized active volatility (bps/yr) via CVM flow-weighted co-ownership fragility QMLE (graded at BRL 350M and BRL 400M); R3 Step 2 (Hard, S2, 25 pts): CY 2027 adverse-selection markout drag (bps/yr) via three-way B3 BTC lending parity (graded at BRL 250M and BRL 400M); R4 Step 3 (Hard, S3, 25 pts): CY 2027 unfilled-order opportunity drag (bps/yr) via bar-by-bar resting-book reservoir replay (graded at BRL 300M and BRL 400M); R5 Combine (15 pts REC): non-additive Net Information Ratio curve selecting the BRL 250M CY 2027 AUM ceiling dial.",
   "lineage": [
     {
       "architecture": 1,
@@ -375,7 +375,7 @@
       "unused_distractor"
     ]
   },
-  "one_fact_test": "Naming any single mechanism rescues at most one-third of results and still fails the ceiling dial: computing unweighted CVM peer-fund overlap misses the 350x flow-variance spread between EFPC pensions and daily-liquidity FIMs (0% of Step 1, raises ceiling to BRL 300M); linking B3 BTC balances with 4-year average positioning misses mid-sample positioning sign reversals (0% of Step 2, lowers ceiling to BRL 200M); and replaying reservoir unfilled volumes at unconditional mean drift misses convex excess-demand drift coupling (0% of Step 3, raises ceiling to BRL 300M).",
+  "one_fact_test": "Naming any single mechanism rescues at most one-third of results and still fails the ceiling dial: computing unweighted CVM peer-fund overlap misses the 363x flow-variance spread between EFPC pensions and daily-liquidity FIMs (0% of Step 1, raises ceiling to BRL 300M); linking B3 BTC balances with 4-year average positioning misses mid-sample positioning sign reversals (0% of Step 2, lowers ceiling to BRL 200M); and replaying reservoir unfilled volumes at unconditional mean drift misses convex excess-demand drift coupling (0% of Step 3, raises ceiling to BRL 300M).",
   "strategy_label": "UNTESTED",
   "doctrine": "independent-steps-2026-12-07",
   "depth_level": 5,

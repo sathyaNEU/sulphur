@@ -1,201 +1,266 @@
 #!/usr/bin/env python3
-"""Completely independent zero-shared-code verification of ag_task1 v5 from raw ag_task1/target/ files.
-
-Imports ZERO project generator modules (no core.py, no analysis.py, no results.py).
-Uses distinct numerical solvers (scipy.linalg.expm + L-BFGS-B for Step 1, numpy QR lstsq for Step 2,
-Powell optimization for Step 3) and checks every single strategy figure against figures.json.
+"""Completely independent zero-shared-code verifier for ag_task1 v6.
+Imports NOTHING from core.py, pack.py, analysis.py, or results.py.
+Reads ONLY raw files inside ag_task1/target/ (SQLite, NDJSON, CSV, TSV, XLSX, PDF)
+and verifies every graded figure and the BRL 250M ceiling against figures.json.
 """
 import csv
-import datetime as dt
 import json
+import math
 import os
+import sqlite3
 import sys
 
+import pymupdf as fitz
 import numpy as np
 import openpyxl
-from scipy.linalg import expm
 from scipy.optimize import minimize
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.dirname(HERE)
-TARGET = os.path.join(TASK_DIR, "target")
 
 
 def verify_independent():
-    fig = json.load(open(os.path.join(HERE, "figures.json"), encoding="utf-8"))
+    tdir = os.path.join(TASK_DIR, "target")
+    with open(os.path.join(HERE, "figures.json"), encoding="utf-8") as f:
+        fig = json.load(f)
 
-    # 1. Load proposal schedule directly via openpyxl
-    wb = openpyxl.load_workbook(os.path.join(TARGET, "strategy_allocation_proposals.xlsx"), data_only=True)
-    ws_m = wb["Mandate_Terms"]
-    fees, cap, hurdle, active = {}, 150.0, 13.50, []
-    for row in list(ws_m.iter_rows(values_only=True))[1:]:
-        if row[2] == "ACTIVE_PROPOSAL":
-            active.append(row[1])
-            cap = float(row[4])
-            fees[row[1]] = float(row[6])
-            hurdle = float(row[7])
-    baskets = {s: [] for s in active}
-    for row in list(wb["Target_Baskets_2027"].iter_rows(values_only=True))[1:]:
-        if row[0] in baskets:
-            baskets[row[0]].append((row[1], 1.0 if row[2] == "BUY" else -1.0, float(row[3])))
-    waves = {s: [0.0] * 8 for s in active}
-    for row in list(wb["Intraday_Wave_Schedule_2027"].iter_rows(values_only=True))[1:]:
-        if row[0] in waves:
-            waves[row[0]][int(row[1]) - 1] = float(row[3])
-    fwd = {row[0]: float(row[2]) for row in list(wb["Forward_Market_Assumptions"].iter_rows(values_only=True))[1:]}
+    # 1. Verify governing PDFs read back cleanly
+    p_doc = fitz.open(os.path.join(tdir, "Mandate_Capacity_Policy_2027.pdf"))
+    p_txt = "\n".join(pg.get_text() for pg in p_doc)
+    p_doc.close()
+    assert "Pinheiros IBrX-Alpha Master FIM" in p_txt
+    assert "1,600.0 bps/yr" in p_txt and "BRL 2.00M/yr" in p_txt and "1.00" in p_txt
+
+    o_doc = fitz.open(os.path.join(tdir, "B3_PUMA_OMS_Release_Note_2024.pdf"))
+    o_txt = "\n".join(pg.get_text() for pg in o_doc)
+    o_doc.close()
+    assert "1 July 2024" in o_txt and "1 PCT = 100 BPS" in o_txt and "Ash Wednesday" in o_txt
+
+    # 2. Load policy and 2027 capacity plan directly from XLSX
+    wb = openpyxl.load_workbook(os.path.join(tdir, "pinheiros_2027_capacity_plan.xlsx"), data_only=True)
+    pol = {str(r[0]): r[1] for r in wb["Policy_and_Forward_Curve"].iter_rows(min_row=2, values_only=True) if r[0]}
+    gross_alpha = float(pol["gross_alpha_charter_bps"])
+    fixed_fee_m = float(pol["fixed_platform_fee_brl_m"])
+    turn = float(pol["annual_turnover_mult"])
+    tdays_27 = int(pol["trading_days_2027"])
+    ir_floor = float(pol["min_net_ir_floor"])
+    fwd_slope = float(pol["forward_di1_selic_slope_bps"])
+    fwd_rv = float(pol["forward_ibov_rv_20d_pct"])
+    fwd_basket_rv = float(pol["forward_basket_rv_20d_pct"])
+    assert fwd_basket_rv == fwd_rv == 22.0, f"Forward RV benchmark mismatch: {fwd_basket_rv} vs {fwd_rv}"
+
+    tiers = []
+    tier_aum = {}
+    for r in wb["Authorized_Tiers"].iter_rows(min_row=2, values_only=True):
+        if r[0]:
+            tiers.append(str(r[0]))
+            tier_aum[str(r[0])] = float(r[1])
+
+    w27 = {m: np.zeros(200) for m in tiers}
+    for r in wb["Target_Portfolio_Weights_2027"].iter_rows(min_row=2, values_only=True):
+        if r[0]:
+            w27[str(r[0])][int(str(r[1])[2:]) - 1] = float(r[3])
+
+    baskets = {m: [] for m in tiers}
+    for r in wb["Target_Execution_Baskets_2027"].iter_rows(min_row=2, values_only=True):
+        if r[0]:
+            baskets[str(r[0])].append((int(str(r[1])[2:]) - 1, 1.0 if str(r[2]) == "BUY" else -1.0, float(r[3])))
+
+    waves = {m: {"BUY": np.zeros(8), "SELL": np.zeros(8)} for m in tiers}
+    for r in wb["Intraday_Wave_Schedules_2027"].iter_rows(min_row=2, values_only=True):
+        if r[0]:
+            waves[str(r[0])]["BUY"][int(r[1]) - 1] = float(r[3])
+            waves[str(r[0])]["SELL"][int(r[1]) - 1] = float(r[4])
     wb.close()
 
-    days_27 = int(round(fwd["trading_days_2027"]))
-    scale_m = days_27 * cap / 10000.0
+    # 3. Load SQLite warehouse (returns, monthly weights, ticker migrations)
+    conn = sqlite3.connect(os.path.join(tdir, "pinheiros_mandate_backtest_2022_2026.db"))
+    mig = dict(conn.execute("SELECT legacy_ticker, canonical_ticker FROM b3_ticker_migrations").fetchall())
+    ret_rows = conn.execute("SELECT trading_date, year_month, active_return_bps FROM daily_active_returns ORDER BY trading_date").fetchall()
+    wt_rows = conn.execute("SELECT year_month, ticker, active_weight FROM monthly_portfolio_weights").fetchall()
+    conn.close()
 
-    # 2. Independent Step 1: scipy.linalg.expm on unique (strategy, pod) transitions via L-BFGS-B
-    seen = set()
-    by_sp = {}
-    with open(os.path.join(TARGET, "strategy_signal_audit_log_2023_2026.csv"), encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            if r["audit_id"] in seen:
+    yms = sorted({r[1] for r in ret_rows})
+    ym_idx = {ym: i for i, ym in enumerate(yms)}
+    d_mo = np.array([ym_idx[r[1]] for r in ret_rows], dtype=int)
+    r_d = np.array([float(r[2]) for r in ret_rows], dtype=float)
+    w_hist = np.zeros((60, 200))
+    for ym, tk, wt in wt_rows:
+        c = mig.get(tk, tk)
+        w_hist[ym_idx[ym], int(c[2:]) - 1] = float(wt)
+
+    # 4. Macro TSV
+    rv_mo = np.zeros(60)
+    slope_by_ym = {}
+    with open(os.path.join(tdir, "b3_macro_di1_ibov_2022_2026.tsv"), encoding="utf-8") as f:
+        for row in csv.DictReader(f, delimiter="\t"):
+            rv_mo[ym_idx[row["year_month"]]] = float(row["ibov_20d_rv_pct"])
+            slope_by_ym[row["year_month"]] = float(row["di1_selic_slope_bps"])
+
+    # 5. Independent Step 1: CVM CDA FINAL_AUDITED -> Omega_f -> Phi_m -> Daily Gaussian QMLE
+    by_fund = {}
+    with open(os.path.join(tdir, "cvm_peer_fund_disclosures_2022_2026.ndjson"), encoding="utf-8") as f:
+        for line in f:
+            obj = json.loads(line)
+            if obj["filing_stage"] != "FINAL_AUDITED":
                 continue
-            seen.add(r["audit_id"])
-            val = float(r["realized_alpha_value"]) * (100.0 if r["alpha_unit"] == "PCT_PER_DAY" else 1.0)
-            by_sp.setdefault((r["strategy_name"], r["pod_id"]), []).append((float(r["trading_day_t"]), 0 if r["regime_state"] == "BENIGN" else 1, val))
+            by_fund.setdefault(obj["fund_id"], []).append(obj)
+    fids = sorted(by_fund.keys())
+    n_f = len(fids)
+    flows = np.zeros((n_f, 60))
+    theta = np.zeros((n_f, 60, 200))
+    for fi, fid in enumerate(fids):
+        for obj in by_fund[fid]:
+            mo = ym_idx[obj["year_month"]]
+            flows[fi, mo] = float(obj["net_flow_pct"])
+            for tk, v in obj["holdings"].items():
+                c = mig.get(tk, tk)
+                theta[fi, mo, int(c[2:]) - 1] = float(v)
 
-    ind_s1 = {}
-    for s in active:
-        dts, s0s, s1s, aB, aC = [], [], [], [], []
-        for (sn, _), rows in by_sp.items():
-            if sn != s:
+    omega = np.var(flows, axis=1, ddof=1)
+    phi_h = np.sum(omega[:, None] * ((100.0 * np.einsum("ms,fms->fm", w_hist, theta)) ** 2), axis=0) / 10.0
+    th26 = np.mean(theta[:, 48:60, :], axis=1)
+    w27_mat = np.vstack([w27[m] for m in tiers])
+    phi_27 = np.sum(omega[:, None] * ((100.0 * np.einsum("ms,fs->fm", w27_mat, th26)) ** 2), axis=0) / 10.0
+
+    rc = r_d - np.mean(r_d)
+    y_d2 = ((rc / 100.0) ** 2) * 250.0
+    x_rv = (rv_mo ** 2)[d_mo]
+    x_ph = phi_h[d_mo]
+    res1 = minimize(
+        lambda th: float(0.5 * np.sum(np.log(np.exp(th[0]) + np.exp(th[1]) * x_rv + np.exp(th[2]) * x_ph)
+                                      + y_d2 / (np.exp(th[0]) + np.exp(th[1]) * x_rv + np.exp(th[2]) * x_ph))),
+        np.log([30.0, 0.03, 12.0]), method="BFGS",
+    )
+    b0, b1, b2 = np.exp(res1.x)
+    s1_vol = {m: float(100.0 * math.sqrt(b0 + b1 * (fwd_rv ** 2) + b2 * phi_27[i])) for i, m in enumerate(tiers)}
+
+    # 6. Independent Step 2: B3 BTC Lending + Institutional Fills -> Three-Way Parity OLS
+    btc = {}
+    btc_26 = {}
+    with open(os.path.join(tdir, "b3_btc_securities_lending_2023_2026.tsv"), encoding="utf-8") as f:
+        for row in csv.DictReader(f, delimiter="\t"):
+            ym = row["year_month"]
+            c = mig.get(row["ticker"], row["ticker"])
+            k = int(c[2:]) - 1
+            L = float(row["margin_long_shares"])
+            S = float(row["margin_short_shares"])
+            m_val = (L - S) / (L + S)
+            btc[(k, ym)] = m_val
+            if ym >= "2026-01":
+                btc_26.setdefault(k, []).append(m_val)
+    m26 = {k: float(np.mean(vs)) for k, vs in btc_26.items()}
+
+    X2, y2 = [], []
+    with open(os.path.join(tdir, "b3_institutional_fills_2023_2026.csv"), encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            c = mig.get(row["ticker"], row["ticker"])
+            k = int(c[2:]) - 1
+            ym = row["year_month"]
+            sd = 1.0 if row["order_side"] == "BUY" else -1.0
+            rv = float(row["rv_20d_pct"])
+            slp = slope_by_ym[ym]
+            mv = btc[(k, ym)]
+            mk = float(row["markout_5m_value"]) * (100.0 if row["markout_unit"] == "PCT" else 1.0)
+            X2.append((1.0, rv, abs(slp), mv * sd * slp))
+            y2.append(mk)
+    beta2 = np.linalg.lstsq(np.array(X2), np.array(y2), rcond=None)[0]
+    s2_adv = {}
+    for m in tiers:
+        drag_fill = sum(
+            wt * (beta2[0] + beta2[1] * fwd_basket_rv + beta2[2] * abs(fwd_slope) + beta2[3] * (m26[k] * sd * fwd_slope))
+            for k, sd, wt in baskets[m]
+        )
+        s2_adv[m] = float(turn * drag_fill)
+
+    # 7. Independent Step 3: Intraday Resting-Book Reservoir Replay + Convex Excess-Demand Drift
+    reg_by_side = {"BUY": {}, "SELL": {}}
+    reg_dates = set()
+    with open(os.path.join(tdir, "b3_intraday_resting_book_2022_2026.csv"), encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            if row["session_type"] != "REGULAR":
                 continue
-            rows.sort(key=lambda x: x[0])
-            for i, (tv, stv, av) in enumerate(rows):
-                (aB if stv == 0 else aC).append(av)
-                if i > 0:
-                    dts.append(tv - rows[i - 1][0])
-                    s0s.append(rows[i - 1][1])
-                    s1s.append(stv)
-        dts, s0s, s1s = np.array(dts), np.array(s0s), np.array(s1s)
-        # Verify using explicit 2x2 eigen-decomposition independent of core/analysis
-        def neg_ll(x):
-            lm, nv, g0, g1 = np.exp(x)
-            M = np.array([[-(lm + g0), lm], [nv, -(nv + g1)]])
-            evals, evecs = np.linalg.eig(M)
-            invV = np.linalg.inv(evecs)
-            # Vectorized V diag(exp(evals*dt)) V^{-1}
-            E = np.exp(np.outer(dts, evals))
-            # (N, 2, 2)
-            P = np.einsum("ij,nj,jk->nik", evecs, E, invV)
-            G = np.array([g0, g1])
-            probs = np.real(P[np.arange(len(dts)), s0s, s1s]) * G[s1s]
-            if np.any(probs <= 1e-300):
-                return 1e12
-            return float(-np.sum(np.log(probs)))
-        opt = minimize(neg_ll, np.log([0.2, 0.25, 0.25, 0.35]), method="L-BFGS-B", bounds=[(-6, 3)] * 4)
-        lm, nv, _, _ = np.exp(opt.x)
-        pi0 = nv / (lm + nv)
-        ind_s1[s] = float(scale_m * (pi0 * np.mean(aB) + (1.0 - pi0) * np.mean(aC)))
-
-    # 3. Independent Step 2: numpy QR least-squares from raw CSVs
-    slp_map = {r["rate_month"]: float(r["di_curve_slope_bps"]) for r in csv.DictReader(open(os.path.join(TARGET, "brazil_macro_ois_rates_2023_2026.csv"), encoding="utf-8"))}
-    m_map = {}
-    m_2026 = {}
-    with open(os.path.join(TARGET, "b3_btc_lending_balances_2023_2026.csv"), encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            L, S = float(r["margin_long_shares"]), float(r["margin_short_shares"])
-            mv = (L - S) / (L + S)
-            m_map[(r["ticker"], r["balance_month"])] = mv
-            if r["balance_month"].startswith("2026-"):
-                m_2026.setdefault(r["ticker"], []).append(mv)
-    m_26_mean = {tk: float(np.mean(vs)) for tk, vs in m_2026.items()}
-
-    s_to_i = {s: i for i, s in enumerate(active)}
-    seen_f = set()
-    X_rows, y_rows = [], []
-    with open(os.path.join(TARGET, "strategy_execution_fills_2023_2026.csv"), encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            if r["fill_id"] in seen_f:
-                continue
-            seen_f.add(r["fill_id"])
-            si = s_to_i[r["strategy_name"]]
-            slp = slp_map[r["trade_month"]]
-            mv = m_map[(r["ticker"], r["trade_month"])]
-            sd = 1.0 if r["side"] == "BUY" else -1.0
-            row_x = [0.0] * len(active)
-            row_x[si] = 1.0
-            row_x.extend([float(r["realized_vol_20d_pct"]), abs(slp), mv * sd * slp])
-            X_rows.append(row_x)
-            y_rows.append(float(r["markout_5m_bps"]))
-    X_np, y_np = np.array(X_rows), np.array(y_rows)
-    Q_qr, R_qr = np.linalg.qr(X_np)
-    beta_2 = np.linalg.solve(R_qr, Q_qr.T @ y_np)
-
-    ind_s2 = {}
-    slp27, rv27 = fwd["forward_di_curve_slope_bps"], fwd["implied_rv_20d_pct"]
-    for s in active:
-        si = s_to_i[s]
-        tot = 0.0
-        for tk, sd, wt in baskets[s]:
-            bps = beta_2[si] + beta_2[6] * rv27 + beta_2[7] * abs(slp27) + beta_2[8] * (m_26_mean[tk] * sd * slp27)
-            tot += wt * bps / 10000.0
-        ind_s2[s] = float(tot)
-
-    # 4. Independent Step 3: Powell optimizer on daily-reset reservoir + pooled drift OLS
-    seen_b = set()
-    by_sd = {s: {} for s in active}
-    with open(os.path.join(TARGET, "intraday_order_book_bars_2024_2026.csv"), encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            if r["bar_id"] in seen_b:
-                continue
-            seen_b.add(r["bar_id"])
-            ds = r["trade_date"]
-            td = dt.datetime.strptime(ds, "%d/%m/%Y").date() if "/" in ds else dt.date.fromisoformat(ds)
-            by_sd[r["strategy_name"]].setdefault(td, [None] * 8)[int(r["bar_idx"]) - 1] = (
-                float(r["lit_market_volume_brl_m"]), float(r["intraday_vol_bps"]),
-                float(r["submitted_slice_brl_m"]), float(r["unfilled_brl_m"]), float(r["post_bar_drift_bps"]),
+            td = row["trade_date"]
+            b = int(row["bar_idx"]) - 1
+            sd = row["order_side"]
+            dr = float(row["post_bar_drift_value"]) * (100.0 if row["drift_unit"] == "PCT" else 1.0)
+            reg_dates.add(td)
+            reg_by_side[sd][(td, b)] = (
+                float(row["lit_volume_brl_m"]), float(row["intraday_vol_pct"]),
+                float(row["submitted_qty_brl_m"]), float(row["executed_fill_brl_m"]),
+                float(row["unfilled_qty_brl_m"]), dr,
             )
-    Xd_all, yd_all = [], []
+    s_dates = sorted(reg_dates)
+    nd = len(s_dates)
+
+    def _sim_res(Q, V, rm, kp, rh):
+        F = np.zeros_like(Q)
+        U = np.zeros_like(Q)
+        R = np.minimum(rm, kp * V[:, 0])
+        for b in range(8):
+            if b > 0:
+                R = np.minimum(rm, np.maximum(0.0, R - F[:, b - 1]) + rh * V[:, b])
+            F[:, b] = np.minimum(Q[:, b], R)
+            U[:, b] = Q[:, b] - F[:, b]
+        return F, U
+
     mats = {}
-    for s in active:
-        tds = sorted(by_sd[s].keys())
-        nd = len(tds)
-        V = np.zeros((nd, 8)); vol = np.zeros((nd, 8)); Q = np.zeros((nd, 8)); U = np.zeros((nd, 8)); dr = np.zeros((nd, 8))
-        for di, td in enumerate(tds):
-            for bi in range(8):
-                V[di, bi], vol[di, bi], Q[di, bi], U[di, bi], dr[di, bi] = by_sd[s][td][bi]
-        mats[s] = (V, vol, Q, U)
-        Xd_all.append(np.column_stack([np.ones(U.size), vol.ravel(), (U / V).ravel()]))
-        yd_all.append(dr.ravel())
-    bd_ind = np.linalg.lstsq(np.vstack(Xd_all), np.concatenate(yd_all), rcond=None)[0]
-
-    ind_s3 = {}
-    for s in active:
-        V, vol, Q, U = mats[s]
-        nd = Q.shape[0]
-        def sim_u(rm, kp, rh, Qm):
-            Uo = np.zeros_like(Qm)
-            R = np.minimum(rm, kp * V[:, 0])
+    res_p = {}
+    dr_X, dr_y = [], []
+    for sd in ("BUY", "SELL"):
+        V = np.zeros((nd, 8)); vol = np.zeros((nd, 8)); Q = np.zeros((nd, 8))
+        F = np.zeros((nd, 8)); U = np.zeros((nd, 8)); dr = np.zeros((nd, 8))
+        for i, td in enumerate(s_dates):
             for b in range(8):
-                if b > 0:
-                    R = np.minimum(rm, np.maximum(0.0, R - (Qm[:, b - 1] - Uo[:, b - 1])) + rh * V[:, b])
-                Uo[:, b] = np.maximum(0.0, Qm[:, b] - R)
-            return Uo
-        opt3 = minimize(lambda p: float(np.mean((sim_u(*np.exp(p), Q) - U) ** 2)), np.log([5.8, 0.43, 0.055]), method="Powell")
-        rm, kp, rh = np.exp(opt3.x)
-        U27 = sim_u(rm, kp, rh, np.tile(np.array(waves[s]), (nd, 1)))
-        ind_s3[s] = float(np.sum(U27 * (bd_ind[0] + bd_ind[1] * vol + bd_ind[2] * U27 / V) / 1e4) * (days_27 / nd))
+                V[i, b], vol[i, b], Q[i, b], F[i, b], U[i, b], dr[i, b] = reg_by_side[sd][(td, b)]
+        mats[sd] = (V, vol)
+        mk = Q > 0.0
+        r_opt = minimize(
+            lambda th: float(np.mean((_sim_res(Q, V, *np.exp(th))[0][mk] - F[mk]) ** 2)),
+            np.log([6.0, 0.42, 0.055]), method="Nelder-Mead", options={"maxiter": 800},
+        )
+        res_p[sd] = tuple(np.exp(r_opt.x))
+        dr_X.append(np.column_stack([np.ones(V.size), vol.ravel(), (U / V).ravel()]))
+        dr_y.append(dr.ravel())
+    bd = np.linalg.lstsq(np.vstack(dr_X), np.concatenate(dr_y), rcond=None)[0]
 
-    # 5. Assert exact match against figures.json on every component and net return!
-    ind_net = {s: ind_s1[s] - ind_s2[s] - ind_s3[s] - fees[s] for s in active}
-    ind_rank = sorted(active, key=lambda s: (-ind_net[s], s))
-    assert ind_rank == fig["ranking"], f"Rank mismatch: {ind_rank} vs {fig['ranking']}"
-    max_diff = 0.0
-    for s in active:
-        st = fig["strategies"][s]
-        d1 = abs(ind_s1[s] - st["gross_alpha_brl_m"])
-        d2 = abs(ind_s2[s] - st["adverse_selection_drag_brl_m"])
-        d3 = abs(ind_s3[s] - st["unfilled_opportunity_drag_brl_m"])
-        dn = abs(ind_net[s] - st["net_return_2027_brl_m"])
-        max_diff = max(max_diff, d1, d2, d3, dn)
-        assert max(d1, d2, d3, dn) < 0.02, f"Mismatch on {s}: d1={d1:.4f}, d2={d2:.4f}, d3={d3:.4f}, dn={dn:.4f}"
-    print(f"INDEPENDENT VERIFY PASS: zero-shared-code match across all 24 strategy figures (max diff = {max_diff:.5f} BRL M); Top2={ind_rank[:2]}, Reserve={ind_rank[2]}.")
+    s3_unf = {}
+    for m in tiers:
+        cost_m = 0.0
+        for sd in ("BUY", "SELL"):
+            V, vol = mats[sd]
+            Q27 = np.tile(waves[m][sd], (nd, 1))
+            _, U27 = _sim_res(Q27, V, *res_p[sd])
+            dr27 = bd[0] + bd[1] * vol + bd[2] * (U27 / V)
+            cost_m += float(np.sum(U27 * dr27 / 1e4) * (tdays_27 / nd))
+        s3_unf[m] = 10000.0 * cost_m / tier_aum[m]
+
+    # 8. Combine & compare every single figure against figures.json
+    max_diff_bps = 0.0
+    max_diff_ir = 0.0
+    ver_dial = "BRL_0M"
+    broken = False
+    for row in fig["tier_table"]:
+        m = row["tier"]
+        fee = 10000.0 * fixed_fee_m / tier_aum[m]
+        ir = (gross_alpha - s2_adv[m] - s3_unf[m] - fee) / s1_vol[m]
+        if not broken and ir >= ir_floor:
+            ver_dial = m
+        else:
+            broken = True
+        max_diff_bps = max(
+            max_diff_bps,
+            abs(s1_vol[m] - row["s1_active_vol_bps"]),
+            abs(s2_adv[m] - row["s2_adv_sel_bps"]),
+            abs(s3_unf[m] - row["s3_unfill_bps"]),
+        )
+        max_diff_ir = max(max_diff_ir, abs(ir - row["net_ir"]))
+
+    assert ver_dial == fig["golden_dial"] == "BRL_250M", f"Dial mismatch: {ver_dial} vs {fig['golden_dial']}"
+    assert max_diff_bps < 0.01, f"Component diff too large: {max_diff_bps}"
+    assert max_diff_ir < 1e-5, f"Net IR diff too large: {max_diff_ir}"
+    print(f"INDEPENDENT VERIFY PASS: ceiling={ver_dial}, max_diff_bps={max_diff_bps:.6f}, max_diff_ir={max_diff_ir:.8f}")
 
 
 if __name__ == "__main__":

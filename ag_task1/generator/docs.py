@@ -1,12 +1,8 @@
 #!/usr/bin/env python3
-"""Generate all three 1-page PDF documents for ag_task1 v5 via officepdf.build (LibreOffice Writer).
-
-Strict anti-leak & anti-template discipline:
-  - Zero house-template PDF filenames (no '2027' + 'Standard/Charter/Manual/Policy/Protocol').
-  - Zero statistical methods, formulas, or verbatim snake_case column names.
-  - Zero mention of B3 BTC lending balances, audit-intensity asymmetry, or resting-book depletion.
-  - Zero em dashes or en dashes.
-  - Distinct pre-as-of America/Sao_Paulo timestamps.
+"""Generate the 3 authentic LibreOffice Writer PDFs for ag_task1 v6 via officepdf.build:
+1. Mandate_Capacity_Policy_2027.pdf       (governing WHAT policy; zero statistical/method hints)
+2. B3_PUMA_OMS_Release_Note_2024.pdf      (factual July-2024 OMS unit cutover & Ash Wednesday schedule)
+3. Tesouro_Direto_Yield_Bulletin_2026.pdf (unlabelled domain-native Brazilian sovereign bond distractor)
 """
 import datetime as dt
 import os
@@ -15,221 +11,283 @@ from zoneinfo import ZoneInfo
 
 from reportlab.lib import colors
 from reportlab.lib.styles import ParagraphStyle
-from reportlab.platypus import Paragraph
+from reportlab.platypus import KeepTogether, Paragraph, Spacer, Table
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.dirname(HERE)
 REPO = os.path.dirname(TASK_DIR)
 sys.path.insert(0, os.path.join(REPO, ".claude", "skills", "reduce-house-fixes", "scripts", "writers"))
-
 import officepdf  # noqa: E402
 
 BRT = ZoneInfo("America/Sao_Paulo")
+NAVY = colors.HexColor("#1B365D")
+SLATE = colors.HexColor("#4A5568")
+DARK = colors.HexColor("#1A202C")
 
 
 def _styles():
-    navy = colors.HexColor("#143642")
-    slate = colors.HexColor("#4A5568")
-    return dict(
-        sub=ParagraphStyle("Sub", fontName="Helvetica-Oblique", fontSize=8.8, leading=11.5, textColor=slate, spaceAfter=3),
-        title=ParagraphStyle("Title", fontName="Helvetica-Bold", fontSize=13.2, leading=16.2, textColor=navy, spaceAfter=4),
-        meta=ParagraphStyle("Meta", fontName="Helvetica-Oblique", fontSize=8.4, leading=11.0, textColor=slate, spaceAfter=7),
-        h2=ParagraphStyle("H2", fontName="Helvetica-Bold", fontSize=10.2, leading=13.0, textColor=navy, spaceBefore=6, spaceAfter=3),
-        body=ParagraphStyle("Body", fontName="Helvetica", fontSize=8.9, leading=12.4, textColor=colors.HexColor("#1A202C"), spaceAfter=4),
-        bullet=ParagraphStyle("Bullet", fontName="Helvetica", fontSize=8.7, leading=12.0, leftIndent=12, firstLineIndent=-8, textColor=colors.HexColor("#1A202C"), spaceAfter=2.5),
-    )
+    return {
+        "kicker": ParagraphStyle("kicker", fontName="Helvetica-Bold", fontSize=8.0, textColor=SLATE, spaceBefore=0, spaceAfter=2),
+        "title": ParagraphStyle("title", fontName="Helvetica-Bold", fontSize=14.0, textColor=NAVY, spaceBefore=0, spaceAfter=4),
+        "meta": ParagraphStyle("meta", fontName="Helvetica", fontSize=8.3, textColor=SLATE, spaceBefore=0, spaceAfter=6),
+        "h2": ParagraphStyle("h2", fontName="Helvetica-Bold", fontSize=10.2, textColor=NAVY, spaceBefore=7, spaceAfter=3),
+        "body": ParagraphStyle("body", fontName="Helvetica", fontSize=8.9, textColor=DARK, spaceBefore=0, spaceAfter=4),
+        "small": ParagraphStyle("small", fontName="Helvetica", fontSize=8.0, textColor=SLATE, spaceBefore=3, spaceAfter=2),
+        "th": ParagraphStyle("th", fontName="Helvetica-Bold", fontSize=8.1, textColor=NAVY, spaceBefore=0, spaceAfter=0),
+        "td": ParagraphStyle("td", fontName="Helvetica", fontSize=8.1, textColor=DARK, spaceBefore=0, spaceAfter=0),
+    }
 
 
-def _p(text, style):
-    return Paragraph(text, style)
+def _P(txt, st):
+    return Paragraph(txt, st)
 
 
-def build_allocation_memo(out_dir):
-    st = _styles()
+def build_policy_pdf(target_dir):
+    s = _styles()
     story = [
-        _p("PINHEIROS ELECTRONIC TRADING S.A. | SAO PAULO, BRAZIL", st["sub"]),
-        _p("Investment Committee Capital Allocation Mandate (CY 2027)", st["title"]),
-        _p("Ref: PET-IC-2026-12 | Effective Date: 18 December 2026 | Approved by: Melissa Camargo (Managing Director) and Diogo Cardoso (Chair, Capital Allocation Committee)", st["meta"]),
-        _p("1. Mandate Scope, Budget, and Funding Slots", st["h2"]),
-        _p(
-            "Ahead of the 1 January 2027 trading year, Pinheiros Electronic Trading S.A. is allocating a BRL 300 million "
-            "systematic Brazilian equity capital budget across eligible active proposals. The budget supports two equal "
-            "BRL 150 million live strategy sleeves designated as Funded (ranks #1 and #2 among eligible proposals), plus "
-            "one third-ranked eligible runner-up designated as Reserve for mid-year deployment if capital opens. "
-            "Evaluation is restricted strictly to active December 2026 strategy proposals; withdrawn prior pilots "
-            "and general corporate administration or office overhead fall outside trading strategy economics and "
-            "must be excluded. All historical operational archives are closed through 31 December 2026.",
-            st["body"],
+        _P("PINHEIROS ASSET MANAGEMENT S.A. | INVESTMENT RISK GOVERNANCE", s["kicker"]),
+        _P("CY 2027 Mandate Capacity Ceiling Policy: Pinheiros IBrX-Alpha Master FIM", s["title"]),
+        _P(
+            "<b>Document Ref:</b> PAM-RC-2027-01  |  <b>Issue Date:</b> 18 December 2026  |  "
+            "<b>As-Of Valuation Date:</b> 31 December 2026<br/>"
+            "<b>Issued By:</b> Mateus Vasconcelos, Chief Investment Risk Officer  |  "
+            "<b>Recipients:</b> Fund Governance Trustees and Quantitative Risk Team",
+            s["meta"],
         ),
-        _p("2. Valuation Basis, Eligibility Hurdle, and Net Strategy Return Identity", st["h2"]),
-        _p(
-            "Each active strategy is evaluated independently over calendar year 2027 (250 B3 regular trading sessions) "
-            "on an undiscounted BRL millions basis against an inclusive minimum annual net return hurdle of 9 percent "
-            "on BRL 150 million sleeve capital (exact BRL equivalent filed in the active proposal terms). Any strategy "
-            "projecting below that hurdle is ineligible for both Funded and Reserve slots. Projected 2027 Net Strategy "
-            "Return follows the exact additive identity:",
-            st["body"],
+        _P("1. Mandate Decision and Scope", s["h2"]),
+        _P(
+            "Before opening the CY 2027 institutional subscription window, Pinheiros Asset Management S.A. must set one "
+            "binding CY 2027 assets under management (AUM) deployment ceiling K* for its flagship dollar-neutral Brazilian "
+            "equity fund, Pinheiros IBrX-Alpha Master FIM. The trustees authorize seven discrete AUM capacity tiers: "
+            "BRL 100M, BRL 150M, BRL 200M, BRL 250M, BRL 300M, BRL 350M, and BRL 400M. All projections are valued as of "
+            "31 December 2026 under the official CY 2027 B3 annualization convention of 250 trading sessions.",
+            s["body"],
         ),
-        _p(
-            "<b>Net Strategy Return (BRL M) = Projected Gross Alpha - Projected Adverse-Selection Drag "
-            "- Projected Unfilled-Order Opportunity Drag - Annual Platform Fee</b>",
-            st["bullet"],
+        _P(
+            "Scope covers direct Pinheiros IBrX-Alpha Master FIM Brazilian equity trading economics only: mandate active "
+            "risk, equity execution costs, and fixed equity platform charges. External Brazilian sovereign fixed-income "
+            "bulletins (Tesouro Direto) and listed real-estate fund (FII) dividend schedules circulated on the shared "
+            "research portal lie outside this equity mandate and are excluded from all capacity calculations.",
+            s["body"],
         ),
-        _p(
-            "- <b>Projected Gross Alpha (BRL M):</b> Expected calendar-year 2027 realized daily alpha across all "
-            "250 B3 trading sessions on BRL 150 million sleeve capital (250 sessions times expected daily alpha in "
-            "basis points divided by 10,000 times BRL 150 million).",
-            st["bullet"],
+        _P("2. Net Information Ratio Standard and Ceiling Selection Rule", s["h2"]),
+        _P(
+            "Each authorized capacity tier K (in BRL millions) is scored on its projected CY 2027 annualized Net Information "
+            "Ratio, defined as annualized post-cost net active alpha (bps/yr of AUM) divided by projected CY 2027 annualized "
+            "active return volatility sigma_active_2027(K) (bps/yr):",
+            s["body"],
         ),
-        _p(
-            "- <b>Projected Adverse-Selection Drag (BRL M):</b> Expected calendar-year 2027 five-minute post-fill "
-            "markout cost across each strategy's scheduled 2027 constituent basket (sum of planned constituent notional "
-            "times expected five-minute markout in basis points divided by 10,000), valued under the 31 December 2026 "
-            "forward market curve assumptions filed in the proposal schedule.",
-            st["bullet"],
+        _P(
+            "<b>Net_IR(K) = [ Gross_Alpha_Charter - Adverse_Selection_Drag(K) - Unfilled_Order_Drag(K) - Fixed_Platform_Fee(K) ] "
+            "/ Active_Volatility_2027(K)</b>",
+            s["body"],
         ),
-        _p(
-            "- <b>Projected Unfilled-Order Opportunity Drag (BRL M):</b> Expected calendar-year 2027 opportunity cost "
-            "on unexecuted child-order volume across each strategy's planned 2027 intraday execution wave schedule "
-            "(sum over 250 sessions and 8 daily bars of unexecuted volume times post-bar opportunity drift in basis "
-            "points divided by 10,000).",
-            st["bullet"],
+        _P(
+            "<b>Binding Ceiling Rule:</b> Commit to the highest authorized tier K* such that projected CY 2027 Net_IR(K) "
+            "meets or exceeds the inclusive minimum mandate floor of <b>1.00</b> at K* and at every lower authorized tier "
+            "(all K <= K*). Tiers are evaluated on unrounded Net_IR(K) values.",
+            s["body"],
         ),
-        _p(
-            "- <b>Annual Platform Fee (BRL M):</b> Fixed contractual 2027 colocation, connectivity, and exchange "
-            "routing charge per strategy from the active proposal schedule.",
-            st["bullet"],
+        KeepTogether([
+            _P("3. Charter Economic Parameters (Filed in pinheiros_2027_capacity_plan.xlsx)", s["h2"]),
+            Table(
+                [
+                    [_P("Parameter", s["th"]), _P("Policy Value", s["th"]), _P("Basis and Operational Definition", s["th"])],
+                    [_P("Gross Alpha Charter Target", s["td"]), _P("1,600.0 bps/yr", s["td"]), _P("Validated pre-cost systematic signal research alpha (16.00%/yr)", s["td"])],
+                    [_P("Fixed Equity Platform Fee", s["td"]), _P("BRL 2.00M/yr", s["td"]), _P("B3 DMA, colocation, and clearing overhead (20,000 / K bps/yr)", s["td"])],
+                    [_P("Planned Annual Gross Turnover", s["td"]), _P("6.0x AUM/yr", s["td"]), _P("Two-way equity rebalancing volume across each tier's target basket", s["td"])],
+                    [_P("CY 2027 Trading Sessions", s["td"]), _P("250 sessions", s["td"]), _P("Official B3 annualization convention for calendar year 2027", s["td"])],
+                    [_P("Inclusive Minimum Net IR Floor", s["td"]), _P("1.00", s["td"]), _P("Must hold at K* and every lower authorized tier K <= K*", s["td"])],
+                ],
+                colWidths=[150, 95, 240],
+            ),
+        ]),
+        _P("4. Required Cost and Risk Components", s["h2"]),
+        _P(
+            "Each tier's CY 2027 capacity assessment must quantify three forward components in annualized bps/yr of AUM "
+            "consistent with the target portfolio allocations, execution baskets, and intraday trading schedules filed in "
+            "the CY 2027 capacity plan: (i) projected 2027 annualized active return volatility sigma_active_2027(K); "
+            "(ii) projected 2027 post-fill five-minute adverse-selection markout drag c_adv(K) at 6.0x annual gross turnover; "
+            "and (iii) projected 2027 intraday unfilled-order opportunity drag c_unfill(K) across the tier's scheduled "
+            "buy and sell execution waves. Fixed platform overhead scales inversely with AUM as 20,000 / K bps/yr. "
+            "CY 2027 forward active-risk and execution-cost projections evaluate equity volatility and rate-curve slope at "
+            "the year-end forward benchmarks filed in pinheiros_2027_capacity_plan.xlsx.",
+            s["body"],
         ),
-        _p("3. Required Committee Deliverables", st["h2"]),
-        _p(
-            "Deliver a linked Excel workbook opening on the 2027 funding recommendation, full six-strategy net return "
-            "bridge, ranking against the 9 percent net return hurdle, and supporting component schedules, accompanied by a "
-            "treasury CSV schedule listing each active strategy's rank, funding status (Funded, Reserve, or Rejected), "
-            "allocated capital, component bridge, and projected 2027 net return in BRL millions.",
-            st["body"],
+        _P(
+            "Sign-off: Mateus Vasconcelos (Chief Investment Risk Officer) | Reviewed by Natalia Silveira (Head of Portfolio Compliance), "
+            "Pinheiros Asset Management S.A., Av. Brigadeiro Faria Lima 3729, Sao Paulo - SP.",
+            s["small"],
         ),
     ]
-    out_path = os.path.join(out_dir, "Investment_Committee_Allocation_Memo.pdf")
+    created = dt.datetime(2026, 12, 18, 16, 12, 0, tzinfo=BRT)
+    modified = dt.datetime(2026, 12, 18, 16, 44, 0, tzinfo=BRT)
+    out = os.path.join(target_dir, "Mandate_Capacity_Policy_2027.pdf")
     officepdf.build(
-        out_path,
-        story,
-        title="Investment Committee Capital Allocation Mandate (CY 2027)",
-        author="Melissa Camargo",
-        subject="CY 2027 Systematic Equity Budget Allocation Mandate",
-        footer="Pinheiros Electronic Trading S.A. | Ref PET-IC-2026-12",
-        created=dt.datetime(2026, 12, 18, 16, 40, 0, tzinfo=BRT),
-        modified=dt.datetime(2026, 12, 18, 17, 5, 0, tzinfo=BRT),
+        out, story,
+        title="CY 2027 Mandate Capacity Ceiling Policy: Pinheiros IBrX-Alpha Master FIM",
+        author="Mateus Vasconcelos",
+        subject="Pinheiros IBrX-Alpha Master FIM CY 2027 AUM Capacity Policy",
+        footer="Pinheiros Asset Management S.A. | PAM-RC-2027-01 | Confidential",
+        created=created, modified=modified,
+        margin_mm=16, top_mm=15, bottom_mm=15,
+        producer="LibreOffice 24.2",
+        body_pt=8.9,
     )
+    return out
 
 
-def build_desk_briefing(out_dir):
-    st = _styles()
+def build_oms_release_note_pdf(target_dir):
+    s = _styles()
     story = [
-        _p("PINHEIROS ELECTRONIC TRADING S.A. | EXECUTION OPERATIONS", st["sub"]),
-        _p("Trading Operations Desk Briefing: B3 Session Clock and Archive Conventions", st["title"]),
-        _p("Ref: PET-OPS-2026-44 | Date: 23 December 2026 | Prepared by: Bento Carvalho (Head of Execution Operations) and Sarah Ramos (Equity Risk Lead)", st["meta"]),
-        _p("1. B3 Regular Trading Session and Intraday Execution Bars", st["h2"]),
-        _p(
-            "All domestic Brazilian equity strategies execute during the regular B3 cash-equity session from 10:00 "
-            "to 17:00 Brasilia Time (BRT), equal to 7.0 continuous trading hours or 1.0 trading day. For intraday "
-            "smart-order-router scheduling and post-trade reporting, each session is divided into eight uniform "
-            "execution bars (Bar 1 through Bar 8, 52.5 minutes per bar). Order-book bar archives span calendar years "
-            "2024 through 2026 (750 B3 business days), recording lit market volume, intraday volatility, submitted "
-            "child-order slices, executed fills, unfilled residual volume, and post-bar opportunity drift in basis points.",
-            st["body"],
+        _P("PINHEIROS ASSET MANAGEMENT S.A. | EXECUTION SYSTEMS ENGINEERING", s["kicker"]),
+        _P("B3 PUMA OMS Post-Trade Export Release Note (v4.2 Cutover)", s["title"]),
+        _P(
+            "<b>Change Ticket:</b> OMS-B3-2024-042  |  <b>Issue Date:</b> 14 June 2024  |  "
+            "<b>Effective Date:</b> 1 July 2024<br/>"
+            "<b>Author:</b> Gabrielly Almeida, Execution Engineering Lead  |  "
+            "<b>Distribution:</b> Equity Trading Desk and Quantitative Research Engineering",
+            s["meta"],
         ),
-        _p("2. Sub-Sleeve Signal Audits and Institutional Fill Logging", st["h2"]),
-        _p(
-            "Each candidate equity strategy operates across ten independent sector sub-sleeves (pods P01 through P10). "
-            "The desk signal-audit system records pod-level performance snapshots over 2023 through 2026 (1,000 B3 "
-            "trading sessions). Each audit row logs exact session timestamps, continuous trading-day coordinates, "
-            "observed regime state (BENIGN or CROWDED), and instantaneous daily alpha. Prior to a 2024 reporting "
-            "standardization, a subset of 2023 audit rows logged daily alpha in percentage points per day rather than "
-            "basis points per day; every row carries an explicit unit field.",
-            st["body"],
+        _P("1. Post-Trade Markout and Drift Unit Standardization", s["h2"]),
+        _P(
+            "Beginning with the B3 trading session on 1 July 2024, Pinheiros's B3 PUMA order-management post-trade "
+            "exporter migrates all price-move measurement outputs from percentage points to basis points to align with "
+            "B3 FIX/UMDF clearing conventions. Historical extracts exported prior to 1 July 2024 remain preserved in "
+            "their original unit convention alongside each record's unit indicator:",
+            s["body"],
         ),
-        _p(
-            "Institutional equity execution fills over 2023 through 2026 log trade dates, strategy identifiers, "
-            "B3 ticker codes, order side (BUY or SELL), filled notional in BRL thousands, trailing 20-day realized "
-            "stock volatility in percent, and five-minute post-fill markout in basis points. Upstream vendor exports "
-            "occasionally mix ISO dates with Brazilian DD/MM/YYYY formatting and may contain exact duplicate export "
-            "identifiers following end-of-day batch retries.",
-            st["body"],
+        KeepTogether([
+            Table(
+                [
+                    [_P("Export Feed", s["th"]), _P("Reported Metric", s["th"]), _P("Pre-2024-07-01 Unit", s["th"]), _P("From 2024-07-01 Unit", s["th"])],
+                    [_P("Institutional Equity Fills", s["td"]), _P("Five-minute post-fill price move", s["td"]), _P("PCT (1 PCT = 100 BPS)", s["td"]), _P("BPS (basis points)", s["td"])],
+                    [_P("Intraday Resting-Book Log", s["td"]), _P("Post-interval adverse price drift", s["td"]), _P("PCT (1 PCT = 100 BPS)", s["td"]), _P("BPS (basis points)", s["td"])],
+                ],
+                colWidths=[130, 145, 115, 95],
+            ),
+        ]),
+        _P(
+            "No retroactive re-export of pre-July-2024 rows is performed on the production archive. Downstream analytics "
+            "combining pre-cutover and post-cutover records must standardize all PCT-tagged entries by multiplying by 100 "
+            "so every price-move observation is expressed in basis points (BPS).",
+            s["body"],
         ),
-        _p("3. 2027 Strategy Allocation Schedule Scope", st["h2"]),
-        _p(
-            "Active 2027 proposals commit each strategy to BRL 3,300 million in planned annual gross equity turnover "
-            "distributed across a 160-ticker constituent basket (equal BRL 20.625 million planned notional per ticker) "
-            "and a fixed eight-bar daily child-order wave profile. Proposals are submitted under canonical strategy "
-            "names matching the 2023-2026 historical desk archives.",
-            st["body"],
+        _P("2. B3 Session Calendar and Ash Wednesday Half-Day Convention", s["h2"]),
+        _P(
+            "Standard B3 continuous equity sessions (10:00 to 17:00 BRT, tagged as regular sessions) are partitioned into "
+            "eight sequential intraday execution intervals (1 through 8). Each calendar year on Ash Wednesday "
+            "(Quarta-feira de Cinzas), B3 opens equity trading at 13:00 BRT following the Carnival holiday. On Ash "
+            "Wednesday half-sessions, the resting-book exporter logs only afternoon intervals 5 through 8, and per "
+            "Pinheiros desk operating procedure, multi-bar systematic child-order wave schedules are suspended with zero "
+            "submitted order quantity.",
+            s["body"],
+        ),
+        _P("3. Reference Identifiers and Corporate Actions", s["h2"]),
+        _P(
+            "Historical trade and market archive files record the B3 equity ticker active on each trade or reporting date. "
+            "Following corporate restructurings or share-class conversions, B3 reassigns affected tickers; the authoritative "
+            "crosswalk from legacy tickers to current canonical equity identifiers is maintained in the internal mandate "
+            "research database.",
+            s["body"],
+        ),
+        _P(
+            "Approved by: Gabrielly Almeida (Execution Engineering Lead) and Yuri Rocha (Head of Trading Operations), "
+            "Pinheiros Asset Management S.A., Sao Paulo - SP.",
+            s["small"],
         ),
     ]
-    out_path = os.path.join(out_dir, "Trading_Operations_Desk_Briefing.pdf")
+    created = dt.datetime(2024, 6, 14, 10, 18, 0, tzinfo=BRT)
+    modified = dt.datetime(2024, 6, 14, 11, 5, 0, tzinfo=BRT)
+    out = os.path.join(target_dir, "B3_PUMA_OMS_Release_Note_2024.pdf")
     officepdf.build(
-        out_path,
-        story,
-        title="Trading Operations Desk Briefing: B3 Session Clock and Archive Conventions",
-        author="Bento Carvalho",
-        subject="B3 Execution Session Clock and Desk Logging Reference",
-        footer="Pinheiros Electronic Trading S.A. | Ref PET-OPS-2026-44",
-        created=dt.datetime(2026, 12, 23, 11, 10, 0, tzinfo=BRT),
-        modified=dt.datetime(2026, 12, 23, 11, 25, 0, tzinfo=BRT),
+        out, story,
+        title="B3 PUMA OMS Post-Trade Export Release Note (v4.2 Cutover)",
+        author="Gabrielly Almeida",
+        subject="B3 PUMA OMS Export Schema and Session Conventions",
+        footer="Pinheiros Asset Management S.A. | OMS-B3-2024-042 | Internal Systems Notice",
+        created=created, modified=modified,
+        margin_mm=16, top_mm=15, bottom_mm=15,
+        producer="LibreOffice 7.6",
+        body_pt=8.9,
     )
+    return out
 
 
-def build_facilities_distractor(out_dir):
-    st = _styles()
+def build_tesouro_distractor_pdf(target_dir):
+    s = _styles()
     story = [
-        _p("PINHEIROS ELECTRONIC TRADING S.A. | WORKPLACE ADMINISTRATION", st["sub"]),
-        _p("Sao Paulo Office Facilities and Lease Review (2026)", st["title"]),
-        _p("Ref: PET-ADM-2026-09 | Date: 18 November 2026 | Prepared by: Alice Pinto (Workplace Operations Manager) and Marcelo Nunes (Facilities Coordinator)", st["meta"]),
-        _p("1. Faria Lima Floorplate and Building Operations", st["h2"]),
-        _p(
-            "During 2026, Pinheiros Electronic Trading S.A. occupied 1,420 square meters across the 14th floor of "
-            "Edificio Brigadeiro Faria Lima Plaza in Sao Paulo. Annual base commercial rent indexed to IGP-M totaled "
-            "BRL 2.84 million, accompanied by BRL 412,000 in condominium maintenance charges, security desk access "
-            "control, and backup diesel power unit testing across 12 monthly cycles.",
-            st["body"],
+        _P("PINHEIROS ASSET MANAGEMENT S.A. | SOVEREIGN FIXED INCOME DESK", s["kicker"]),
+        _P("Tesouro Direto Sovereign Yield Curve and Auction Summary (Q4 2026)", s["title"]),
+        _P(
+            "<b>Bulletin Ref:</b> PAM-FI-2026-Q4  |  <b>Issue Date:</b> 15 December 2026  |  "
+            "<b>Author:</b> Murilo Souza, Sovereign Rates Strategist",
+            s["meta"],
         ),
-        _p("2. HVAC Maintenance, Pantry Services, and Ergonomic Refresh", st["h2"]),
-        _p(
-            "Quarterly chiller inspections achieved 99.7% uptime across the trading floor and conference suites. "
-            "Workplace administration replaced 28 ergonomic task chairs, renewed coffee and catering supply contracts "
-            "through June 2027, and consolidated courier and office stationery vendors under annual master agreements. "
-            "Monthly staff commuter benefits (vale-transporte) remained within the approved BRL 19,500 monthly "
-            "administrative budget.",
-            st["body"],
+        _P("1. Federal Public Debt Market Overview", s["h2"]),
+        _P(
+            "During the fourth quarter of 2026, retail and institutional subscriptions through the National Treasury's "
+            "Tesouro Direto direct-custody program totaled BRL 14.82 billion across inflation-linked (NTN-B / Tesouro IPCA+), "
+            "floating-rate (LFT / Tesouro Selic), and fixed-rate (LTN / NTN-F / Tesouro Prefixado) federal securities. "
+            "Auction bid-to-cover ratios remained anchored near 1.74x on short-duration LFT maturities while longer "
+            "inflation-linked tenors experienced wider real-yield dispersion ahead of the 2027 fiscal framework review.",
+            s["body"],
         ),
-        _p("3. 2027 Administrative Priorities", st["h2"]),
-        _p(
-            "No floor expansion is scheduled for 2027. Facilities capital expenditure is limited to LED lighting "
-            "ballast replacement in meeting rooms and standard annual fire-brigade certification with Sao Paulo "
-            "municipal authorities in March 2027, following receipt of building management's revised condominium "
-            "maintenance schedule in January.",
-            st["body"],
+        KeepTogether([
+            _P("2. Indicative Secondary-Market Reference Yields (Mid-December 2026)", s["h2"]),
+            Table(
+                [
+                    [_P("Treasury Series", s["th"]), _P("Maturity", s["th"]), _P("Indexation", s["th"]), _P("Indicative Yield", s["th"]), _P("Q4 Net Issuance (BRL B)", s["th"])],
+                    [_P("Tesouro Selic 2029", s["td"]), _P("2029-03-01", s["td"]), _P("SELIC + spread", s["td"]), _P("SELIC + 0.084%", s["td"]), _P("6.42", s["td"])],
+                    [_P("Tesouro Prefixado 2028", s["td"]), _P("2028-01-01", s["td"]), _P("Nominal Fixed", s["td"]), _P("12.94% p.a.", s["td"]), _P("3.18", s["td"])],
+                    [_P("Tesouro Prefixado 2031", s["td"]), _P("2031-01-01", s["td"]), _P("Nominal Fixed", s["td"]), _P("13.28% p.a.", s["td"]), _P("1.89", s["td"])],
+                    [_P("Tesouro IPCA+ 2035", s["td"]), _P("2035-05-15", s["td"]), _P("IPCA + Real", s["td"]), _P("IPCA + 6.72%", s["td"]), _P("2.14", s["td"])],
+                    [_P("Tesouro IPCA+ 2045", s["td"]), _P("2045-05-15", s["td"]), _P("IPCA + Real", s["td"]), _P("IPCA + 6.58%", s["td"]), _P("1.19", s["td"])],
+                ],
+                colWidths=[120, 75, 85, 100, 105],
+            ),
+        ]),
+        _P("3. Custody Operations and Settlement Calendar", s["h2"]),
+        _P(
+            "Tesouro Direto purchases settle on T+1 via B3 Balcao and carry the standard 0.20% p.a. B3 custody fee "
+            "above the BRL 10,000 Tesouro Selic exemption threshold. Quarterly liquidity commentary is published for "
+            "Pinheiros sovereign bond mandates and fixed-income pension advisory accounts.",
+            s["body"],
+        ),
+        _P(
+            "Prepared by: Murilo Souza (Sovereign Rates Strategist) | Checked by Daniela Ferreira (Fixed Income Operations), "
+            "Pinheiros Asset Management S.A., Sao Paulo - SP.",
+            s["small"],
         ),
     ]
-    out_path = os.path.join(out_dir, "Sao_Paulo_Facilities_Review.pdf")
+    created = dt.datetime(2026, 12, 15, 14, 22, 0, tzinfo=BRT)
+    modified = dt.datetime(2026, 12, 15, 15, 3, 0, tzinfo=BRT)
+    out = os.path.join(target_dir, "Tesouro_Direto_Yield_Bulletin_2026.pdf")
     officepdf.build(
-        out_path,
-        story,
-        title="Sao Paulo Office Facilities and Lease Review (2026)",
-        author="Alice Pinto",
-        subject="2026 Sao Paulo Office Lease and Facilities Summary",
-        footer="Pinheiros Electronic Trading S.A. | Ref PET-ADM-2026-09",
-        created=dt.datetime(2026, 11, 18, 14, 5, 0, tzinfo=BRT),
-        modified=dt.datetime(2026, 11, 18, 14, 15, 0, tzinfo=BRT),
+        out, story,
+        title="Tesouro Direto Sovereign Yield Curve and Auction Summary (Q4 2026)",
+        author="Murilo Souza",
+        subject="Brazilian Sovereign Bond Market Q4 2026 Reference Bulletin",
+        footer="Pinheiros Asset Management S.A. | PAM-FI-2026-Q4 | Fixed Income Desk",
+        created=created, modified=modified,
+        margin_mm=16, top_mm=15, bottom_mm=15,
+        producer="LibreOffice 24.2",
+        body_pt=8.9,
     )
+    return out
 
 
-def build_all_docs(out_dir):
-    os.makedirs(out_dir, exist_ok=True)
-    build_allocation_memo(out_dir)
-    build_desk_briefing(out_dir)
-    build_facilities_distractor(out_dir)
+def build_all_docs(target_dir):
+    return [
+        build_policy_pdf(target_dir),
+        build_oms_release_note_pdf(target_dir),
+        build_tesouro_distractor_pdf(target_dir),
+    ]
 
 
 if __name__ == "__main__":
-    build_all_docs(os.path.join(TASK_DIR, "target"))
-    print("Built 3 PDFs cleanly.")
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        paths = build_all_docs(td)
+        for p in paths:
+            print(p, os.path.getsize(p))
