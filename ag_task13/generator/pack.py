@@ -1,18 +1,21 @@
 #!/usr/bin/env python3
-"""Generate ag_task13 v4 input pack under target/, target.zip, and metadata.json.
+"""Generate ag_task13 v5 input pack under target/, target.zip, and metadata.json.
 
-Produces all 12 files in target/ strictly from core.simulate_world(SEED):
-  - Clean commercial Schedule BV-FFR-2028 PDF (no ampersands, no cueing, no w_highP lookup)
-  - Organic daytime interleaved commissioning logs (6,720 valid tests across 24 modules)
-  - Hourly AESO clearing logs + scheduled multi-day HVDC intertie maintenance derate schedule
-  - 78,840 bank-hour SCADA dispatch logs + bank-tagged DCS curtailment trip archive
-  - Clean 2028 AESO outlook + 2028 plant module/bid-tier schedule XLSX + 3 unlabelled distractors
+Produces all 14 files in target/ across 5 formats (CSV, NDJSON, SQLite, XLSX, PDF, plus Python ETL)
+strictly from core.simulate_world(SEED):
+  - Clean commercial Schedule BV-FFR-2028 PDF (via officepdf.py, zero ampersands, zero method leaks)
+  - Production ~1,650-line pure-stdlib SCADA staging ETL (bow_valley_scada_historian_etl.py)
+  - 78,840 bank-hour messy net revenue power metering CSV + clean NDJSON glycol calorimeter telemetry
+  - 26,280-hour messy AESO clearing CSV + scheduled multi-day HVDC intertie maintenance CSV + 2028 outlook CSV
+  - 26,280-hour messy hourly DCS curtailment CSV + messy hourly plant dispatch CSV + SQLite EMS governor schedule DB
+  - Clean 2028 plant metering register & 6-tier bid schedule XLSX + 3 unlabelled industrial distractors
   - Strictly Mon-Fri America/Edmonton business-hour mtimes <= 2028-01-12
 """
 import csv
 import datetime as dt
 import json
 import os
+import sqlite3
 import sys
 from zoneinfo import ZoneInfo
 
@@ -72,80 +75,101 @@ def _batch_for(ts_utc: dt.datetime, rev: int = 1) -> str:
     return f"EXP-{ts_utc.year}Q{q}-R{rev}"
 
 
-def _write_commissioning_csv(world, rng):
-    path = os.path.join(TARGET_DIR, "commissioning_ramp_tests_2025_2027.csv")
-    amb_series = world["s3_dispatch"]["amb_temp"]
-    n_valid = len(world["s1_rows"])
-
-    # Assign interleaved daytime Mountain Time test timestamps across 2025-2027 (08:00-16:30 local)
-    perm = rng.permutation(n_valid)
-    day_offsets = np.sort(rng.integers(5, 1085, size=n_valid))
-    local_hours = rng.integers(8, 17, size=n_valid)
-    local_mins = rng.integers(0, 55, size=n_valid)
+def _write_bank_power_metering_csv(world, rng):
+    """Write large messy 78,840 bank-hour bidirectional revenue metering CSV (mixed kW/MW, replays, aborts)."""
+    path = os.path.join(TARGET_DIR, "bank_power_metering_2025_2027.csv")
+    banks = world["s1_banks"]
+    n_hrs = core.S1_N_HRS
 
     rows_out = []
-    seq_cur = 64780
-    for chrono_i in range(n_valid):
-        rec = world["s1_rows"][int(perm[chrono_i])]
-        bank, mod_id, rep, nom_mw, ver_mw, pmu_audit = rec
-        d_local = dt.date(2025, 1, 1) + dt.timedelta(days=int(day_offsets[chrono_i]))
-        dt_local = dt.datetime(
-            d_local.year, d_local.month, d_local.day,
-            int(local_hours[chrono_i]), int(local_mins[chrono_i]), tzinfo=EDM_TZ,
-        )
-        ts_utc = dt_local.astimezone(UTC)
-        h_idx = max(0, min(26279, int((ts_utc - START_UTC).total_seconds()) // 3600))
-        amb_c = float(amb_series[h_idx] + rng.normal(0.0, 0.4))
+    seq_cur = 50240
+    for h_idx in range(n_hrs):
+        ts_utc = START_UTC + dt.timedelta(hours=h_idx)
+        use_slash = bool(rng.random() < 0.16)
+        b_rev0 = _batch_for(ts_utc, rev=0)
+        b_rev1 = _batch_for(ts_utc, rev=1)
+        for bank_id in core.BANK_NAMES:
+            p_mw = float(banks[bank_id]["p_net"][h_idx])
+            seq_cur = (seq_cur + int(rng.integers(1, 3))) % 65536
+            mid = f"BPM-{h_idx:05d}-{bank_id[-1]}"
 
-        seq_cur = (seq_cur + int(rng.integers(1, 4))) % 65536
-        test_id = f"CRT-{ts_utc.year}-{chrono_i+1:05d}"
-        op_name = FIELD_TECHS[int(rng.integers(0, len(FIELD_TECHS)))]
+            use_kw = bool(rng.random() < 0.16)
+            unit_tok = "kW" if use_kw else "MW"
+            mult = 1000.0 if use_kw else 1.0
+            val_fmt = f"{p_mw * mult:.3f}" if use_kw else f"{p_mw:.6f}"
 
-        use_kw = bool(rng.random() < 0.16)
-        unit_tok = "kW" if use_kw else "MW"
-        mult = 1000.0 if use_kw else 1.0
-        use_slash = bool(rng.random() < 0.24)
-        pmu_str = "" if pmu_audit is None else f"{pmu_audit:.4f}"
+            if rng.random() < 0.045:
+                stale_seq = (seq_cur - int(rng.integers(1, 3))) % 65536
+                jitter_s = int(rng.integers(1, 6))
+                stale_p = p_mw + float(rng.normal(0.0, 0.35))
+                stale_fmt = f"{stale_p * mult:.3f}" if use_kw else f"{stale_p:.6f}"
+                rows_out.append([
+                    mid, h_idx, bank_id, _fmt_local_ts(ts_utc, use_slash=not use_slash, extra_sec=jitter_s),
+                    stale_fmt, unit_tok, "REPLAY_SYNC", stale_seq, b_rev0,
+                ])
 
-        if rng.random() < 0.10:
-            stale_seq = (seq_cur - int(rng.integers(1, 4))) % 65536
-            stale_ver = ver_mw + float(rng.normal(0.0, 0.20))
-            jitter_s = int(rng.integers(1, 5))
             rows_out.append([
-                test_id, bank, mod_id,
-                _fmt_local_ts(ts_utc, use_slash=not use_slash, extra_sec=jitter_s),
-                f"{nom_mw * mult:.4f}", f"{stale_ver * mult:.4f}", unit_tok,
-                pmu_str, f"{amb_c:.2f}", op_name, "REPLAY_SYNC", stale_seq, _batch_for(ts_utc, rev=0),
+                mid, h_idx, bank_id, _fmt_local_ts(ts_utc, use_slash=use_slash, extra_sec=0),
+                val_fmt, unit_tok, "VALID", seq_cur, b_rev1,
             ])
 
-        rows_out.append([
-            test_id, bank, mod_id,
-            _fmt_local_ts(ts_utc, use_slash=use_slash, extra_sec=0),
-            f"{nom_mw * mult:.4f}", f"{ver_mw * mult:.4f}", unit_tok,
-            pmu_str, f"{amb_c:.2f}", op_name, "VALID", seq_cur, _batch_for(ts_utc, rev=1),
-        ])
-
-        if rng.random() < 0.06:
-            ab_min = int(rng.integers(7, 38))
-            ab_ts = ts_utc - dt.timedelta(minutes=ab_min)
-            ab_ver = float(np.clip(rng.uniform(0.6, 2.8), 0.4, 3.2))
-            ab_tok = "DRY_RUN_ABORT" if rng.random() < 0.65 else "BENCH_DIAG"
-            rows_out.append([
-                f"CRT-DRY-{chrono_i+1:05d}", bank, mod_id,
-                _fmt_local_ts(ab_ts, use_slash=use_slash, extra_sec=int(rng.integers(0, 45))),
-                f"{nom_mw:.4f}", f"{ab_ver:.4f}", "MW",
-                "", f"{amb_c:.2f}", op_name, ab_tok, (seq_cur - int(rng.integers(2, 9))) % 65536, _batch_for(ts_utc, rev=1),
-            ])
+            if rng.random() < 0.0025:
+                ab_p = float(rng.uniform(0.5, 4.5))
+                ab_tok = "DRY_RUN_ABORT" if rng.random() < 0.65 else "BENCH_DIAG"
+                rows_out.append([
+                    f"BPM-CAL-{h_idx:05d}-{bank_id[-1]}", h_idx, bank_id,
+                    _fmt_local_ts(ts_utc, use_slash=False, extra_sec=int(rng.integers(8, 28))),
+                    f"{ab_p:.6f}", "MW", ab_tok, (seq_cur - int(rng.integers(3, 9))) % 65536, b_rev1,
+                ])
 
     with open(path, "w", encoding="utf-8", newline="") as fh:
         w = csv.writer(fh, lineterminator="\n")
         w.writerow([
-            "test_id", "bank_id", "module_id", "test_ts_local",
-            "nominal_rating", "verified_reading", "reading_unit",
-            "pmu_audit_mw", "ambient_temp_c", "operator_name",
-            "test_status", "gateway_seq", "export_batch",
+            "metering_id", "hour_index", "bank_id", "local_ts",
+            "net_export_reading", "reading_unit", "meter_status",
+            "gateway_seq", "export_batch",
         ])
         w.writerows(rows_out)
+    return path
+
+
+def _write_cooling_manifold_jsonl(world):
+    """Write clean NDJSON glycol cooling-manifold calorimeter telemetry + 36 cold-standby checks."""
+    path = os.path.join(TARGET_DIR, "cooling_manifold_telemetry_2025_2027.jsonl")
+    banks = world["s1_banks"]
+    zero_chks = world["s1_zero_checks"]
+    n_hrs = core.S1_N_HRS
+
+    loop_tag = {"Bank_A": "GLY-LOOP-01A", "Bank_B": "GLY-LOOP-02B", "Bank_C": "GLY-LOOP-03C"}
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+        for h_idx in range(n_hrs):
+            ts_iso = (START_UTC + dt.timedelta(hours=h_idx)).strftime("%Y-%m-%dT%H:%M:%SZ")
+            for bank_id in core.BANK_NAMES:
+                rec = {
+                    "record_type": "OPERATING",
+                    "bank_id": bank_id,
+                    "loop_tag": loop_tag[bank_id],
+                    "hour_index": h_idx,
+                    "ts_utc": ts_iso,
+                    "heat_rejection_mwth": round(float(banks[bank_id]["h_cool"][h_idx]), 6),
+                }
+                fh.write(json.dumps(rec, separators=(",", ":")) + "\n")
+
+        # 36 scheduled quarterly cold-standby zero-load turnaround calorimeter checks (12 per bank, 2025-2027)
+        for idx, (bank_id, chk_num, p_zero, h_zero) in enumerate(zero_chks):
+            day_off = 22 + (chk_num - 1) * 90 + (0 if bank_id == "Bank_A" else 3 if bank_id == "Bank_B" else 6)
+            ts_chk = START_UTC + dt.timedelta(days=day_off, hours=15, minutes=10 + (idx % 4) * 10)
+            rec = {
+                "record_type": "ZERO_LOAD_CHECK",
+                "check_id": f"ZLC-{bank_id[-1]}-{chk_num:02d}",
+                "bank_id": bank_id,
+                "loop_tag": loop_tag[bank_id],
+                "ts_utc": ts_chk.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "net_export_mw": round(float(p_zero), 6),
+                "heat_rejection_mwth": round(float(h_zero), 6),
+                "technician": FIELD_TECHS[idx % len(FIELD_TECHS)],
+            }
+            fh.write(json.dumps(rec, separators=(",", ":")) + "\n")
     return path
 
 
@@ -236,7 +260,7 @@ def _write_2028_outlook_csv(world):
     path = os.path.join(TARGET_DIR, "aeso_2028_wind_reserve_outlook.csv")
     p = world["s2_plan"]
     n_hrs = len(p["s_comp"])
-    month_hours = [744, 672, 744, 720, 744, 720, 744, 744, 720, 744, 720, 744]  # standard 8,760-hr contract year
+    month_hours = [744, 672, 744, 720, 744, 720, 744, 744, 720, 744, 720, 744]
     month_tags = []
     for m_idx, mh in enumerate(month_hours, start=1):
         month_tags.extend([f"2028-{m_idx:02d}"] * mh)
@@ -259,108 +283,186 @@ def _write_2028_outlook_csv(world):
     return path
 
 
-def _write_dcs_trips_csv(world, rng):
-    path = os.path.join(TARGET_DIR, "dcs_curtailment_trips_2025_2027.csv")
-    rows_out = []
-    seq_cur = 64870
-    for idx, ev in enumerate(world["s3_events"]):
-        h_idx, bank_id, sev_mwh, dur_min, thd_pct, amb_c = ev
-        min_in_hr = int(rng.integers(1, 56))
-        ts_utc = START_UTC + dt.timedelta(hours=int(h_idx), minutes=min_in_hr)
-        ev_id = f"DCS-{ts_utc.year}-{idx+1:05d}"
-        seq_cur = (seq_cur + int(rng.integers(1, 4))) % 65536
-        use_slash = bool(rng.random() < 0.22)
+def _write_dcs_curtailment_csv(world, rng):
+    """Write messy 26,280-hour DCS forced curtailment energy export (strictly positive >= 0.05 MWh)."""
+    path = os.path.join(TARGET_DIR, "dcs_curtailment_log_2025_2027.csv")
+    ops = world["s3_ops"]
+    curt_arr = ops["curt_mwh"]
+    thd_arr = ops["grid_thd_pct"]
+    amb_arr = ops["amb_temp"]
+    n_hrs = len(curt_arr)
 
-        if rng.random() < 0.14:
+    rows_out = []
+    seq_cur = 58410
+    for h_idx in range(n_hrs):
+        ts_utc = START_UTC + dt.timedelta(hours=h_idx)
+        curt_v = float(curt_arr[h_idx])
+        thd_v = float(thd_arr[h_idx])
+        amb_v = float(amb_arr[h_idx])
+        cid = f"DCS-{ts_utc.strftime('%Y%m%d%H')}"
+        seq_cur = (seq_cur + int(rng.integers(1, 4))) % 65536
+        use_slash = bool(rng.random() < 0.18)
+
+        if rng.random() < 0.06:
             stale_seq = (seq_cur - int(rng.integers(1, 3))) % 65536
+            stale_c = max(0.05, curt_v + float(rng.normal(0.0, 0.45)))
             rows_out.append([
-                ev_id, bank_id, _fmt_local_ts(ts_utc, use_slash=not use_slash, extra_sec=int(rng.integers(1, 5))),
-                "FAST_TRIP_CURTAIL", f"{max(1.0, sev_mwh + rng.normal(0.0, 1.8)):.4f}",
-                f"{dur_min:.2f}", f"{thd_pct:.3f}", f"{amb_c:.2f}",
+                cid, _fmt_local_ts(ts_utc, use_slash=not use_slash, extra_sec=int(rng.integers(1, 6))),
+                f"{stale_c:.6f}", f"{thd_v:.6f}", f"{amb_v:.2f}",
                 "REPLAY_SYNC", stale_seq, _batch_for(ts_utc, rev=0),
             ])
 
         rows_out.append([
-            ev_id, bank_id, _fmt_local_ts(ts_utc, use_slash=use_slash, extra_sec=0),
-            "FAST_TRIP_CURTAIL", f"{sev_mwh:.4f}",
-            f"{dur_min:.2f}", f"{thd_pct:.3f}", f"{amb_c:.2f}",
+            cid, _fmt_local_ts(ts_utc, use_slash=use_slash, extra_sec=0),
+            f"{curt_v:.6f}", f"{thd_v:.6f}", f"{amb_v:.2f}",
             "VALID", seq_cur, _batch_for(ts_utc, rev=1),
         ])
 
-        if rng.random() < 0.06:
-            drill_ts = ts_utc + dt.timedelta(minutes=int(rng.integers(1, 9)), seconds=int(rng.integers(0, 50)))
+        if rng.random() < 0.004:
             ab_tok = "DRY_RUN_ABORT" if rng.random() < 0.7 else "BENCH_DIAG"
             rows_out.append([
-                f"DCS-DRILL-{idx+1:05d}", bank_id, _fmt_local_ts(drill_ts, use_slash=False, extra_sec=0),
-                "FAST_TRIP_CURTAIL", f"{float(rng.uniform(2.0, 12.0)):.4f}",
-                f"{float(rng.uniform(4.0, 11.0)):.2f}", f"{thd_pct:.3f}", f"{amb_c:.2f}",
+                f"DCS-DRILL-{h_idx:05d}", _fmt_local_ts(ts_utc, use_slash=False, extra_sec=int(rng.integers(10, 40))),
+                f"{float(rng.uniform(0.5, 4.0)):.6f}", f"{thd_v:.6f}", f"{amb_v:.2f}",
                 ab_tok, (seq_cur - int(rng.integers(2, 8))) % 65536, _batch_for(ts_utc, rev=1),
             ])
 
     with open(path, "w", encoding="utf-8", newline="") as fh:
         w = csv.writer(fh, lineterminator="\n")
         w.writerow([
-            "event_id", "bank_id", "event_ts_local", "alarm_code",
-            "curtailment_mwh", "duration_min", "grid_thd_pct",
-            "ambient_temp_c", "dcs_status", "gateway_seq", "export_batch",
+            "curtail_id", "event_ts_local", "curtailment_mwh",
+            "grid_thd_pct", "ambient_temp_c", "dcs_status",
+            "gateway_seq", "export_batch",
         ])
         w.writerows(rows_out)
     return path
 
 
-def _write_bank_dispatch_csv(world, rng):
-    path = os.path.join(TARGET_DIR, "bank_dispatch_telemetry_2025_2027.csv")
-    d = world["s3_dispatch"]
-    loads = d["loads"]
-    grid_thd = d["grid_thd"]
-    amb_temp = d["amb_temp"]
-    n_hrs = loads.shape[0]
+def _write_plant_dispatch_csv(world, rng):
+    """Write messy 26,280-hour plant active dispatch and substation telemetry CSV."""
+    path = os.path.join(TARGET_DIR, "plant_dispatch_telemetry_2025_2027.csv")
+    ops = world["s3_ops"]
+    load_arr = ops["load_mw"]
+    thd_arr = ops["grid_thd_pct"]
+    amb_arr = ops["amb_temp"]
+    n_hrs = len(load_arr)
 
     rows_out = []
     seq_cur = 49310
     for h_idx in range(n_hrs):
         ts_utc = START_UTC + dt.timedelta(hours=h_idx)
         use_slash = bool(rng.random() < 0.14)
-        thd_s = f"{float(grid_thd[h_idx]):.3f}"
-        amb_s = f"{float(amb_temp[h_idx]):.2f}"
+        lmw = float(load_arr[h_idx])
+        thd_s = f"{float(thd_arr[h_idx]):.6f}"
+        amb_s = f"{float(amb_arr[h_idx]):.2f}"
         b_rev0 = _batch_for(ts_utc, rev=0)
         b_rev1 = _batch_for(ts_utc, rev=1)
-        for b_i, bank_id in enumerate(core.BANK_NAMES):
-            seq_cur = (seq_cur + int(rng.integers(1, 3))) % 65536
-            tid = f"SCADA-BD-{h_idx:05d}-{bank_id[-1]}"
-            lmw = float(loads[h_idx, b_i])
+        seq_cur = (seq_cur + int(rng.integers(1, 4))) % 65536
+        tid = f"SCADA-PD-{h_idx:05d}"
 
-            if rng.random() < 0.045:
-                stale_seq = (seq_cur - int(rng.integers(1, 3))) % 65536
-                jitter_s = int(rng.integers(1, 6))
-                stale_l = float(np.clip(lmw + rng.normal(0.0, 0.9), 0.2, 60.0))
-                rows_out.append([
-                    tid, h_idx, bank_id, _fmt_local_ts(ts_utc, use_slash=not use_slash, extra_sec=jitter_s),
-                    f"{stale_l:.2f}", thd_s, amb_s, "REPLAY_SYNC", stale_seq, b_rev0,
-                ])
-
+        if rng.random() < 0.055:
+            stale_seq = (seq_cur - int(rng.integers(1, 3))) % 65536
+            jitter_s = int(rng.integers(1, 6))
+            stale_l = float(np.clip(lmw + rng.normal(0.0, 1.4), 0.5, 165.0))
             rows_out.append([
-                tid, h_idx, bank_id, _fmt_local_ts(ts_utc, use_slash=use_slash, extra_sec=0),
-                f"{lmw:.2f}", thd_s, amb_s, "GOOD", seq_cur, b_rev1,
+                tid, h_idx, _fmt_local_ts(ts_utc, use_slash=not use_slash, extra_sec=jitter_s),
+                f"{stale_l:.6f}", thd_s, amb_s, "REPLAY_SYNC", stale_seq, b_rev0,
             ])
 
-            if rng.random() < 0.0025:
-                ab_l = float(rng.uniform(0.1, 3.5))
-                ab_tok = "DRY_RUN_ABORT" if rng.random() < 0.65 else "BENCH_DIAG"
-                rows_out.append([
-                    f"SCADA-CAL-{h_idx:05d}-{bank_id[-1]}", h_idx, bank_id,
-                    _fmt_local_ts(ts_utc, use_slash=False, extra_sec=int(rng.integers(8, 28))),
-                    f"{ab_l:.2f}", thd_s, amb_s, ab_tok, (seq_cur - int(rng.integers(3, 9))) % 65536, b_rev1,
-                ])
+        rows_out.append([
+            tid, h_idx, _fmt_local_ts(ts_utc, use_slash=use_slash, extra_sec=0),
+            f"{lmw:.6f}", thd_s, amb_s, "GOOD", seq_cur, b_rev1,
+        ])
+
+        if rng.random() < 0.004:
+            ab_l = float(rng.uniform(0.5, 6.0))
+            ab_tok = "DRY_RUN_ABORT" if rng.random() < 0.65 else "BENCH_DIAG"
+            rows_out.append([
+                f"SCADA-CAL-{h_idx:05d}", h_idx,
+                _fmt_local_ts(ts_utc, use_slash=False, extra_sec=int(rng.integers(8, 28))),
+                f"{ab_l:.6f}", thd_s, amb_s, ab_tok, (seq_cur - int(rng.integers(3, 9))) % 65536, b_rev1,
+            ])
 
     with open(path, "w", encoding="utf-8", newline="") as fh:
         w = csv.writer(fh, lineterminator="\n")
         w.writerow([
-            "telemetry_id", "hour_index", "bank_id", "local_ts",
-            "bank_load_mw", "grid_thd_pct", "ambient_temp_c",
-            "tag_quality", "gateway_seq", "export_batch",
+            "telemetry_id", "hour_index", "local_ts", "plant_dispatch_mw",
+            "grid_thd_pct", "ambient_temp_c", "tag_quality",
+            "gateway_seq", "export_batch",
         ])
         w.writerows(rows_out)
+    return path
+
+
+def _write_ems_governor_db(world):
+    """Write deterministic SQLite schedule of 2025-2027 EMS proportional governor firmware modes (no numerical gains)."""
+    path = os.path.join(TARGET_DIR, "ems_governor_modes.db")
+    if os.path.exists(path):
+        os.remove(path)
+
+    conn = sqlite3.connect(path)
+    try:
+        conn.execute("PRAGMA page_size = 4096")
+        conn.execute("PRAGMA journal_mode = DELETE")
+        conn.execute("PRAGMA synchronous = OFF")
+        conn.execute(
+            """
+            CREATE TABLE firmware_profile_registry (
+                mode_code TEXT PRIMARY KEY,
+                profile_label TEXT NOT NULL,
+                damping_tier TEXT NOT NULL,
+                commissioning_note TEXT NOT NULL
+            )
+            """
+        )
+        conn.execute(
+            """
+            CREATE TABLE governor_schedule_blocks (
+                block_id TEXT PRIMARY KEY,
+                mode_code TEXT NOT NULL,
+                start_hour INTEGER NOT NULL,
+                end_hour INTEGER NOT NULL,
+                start_ts_utc TEXT NOT NULL,
+                end_ts_utc TEXT NOT NULL,
+                firmware_rev TEXT NOT NULL,
+                authorized_by TEXT NOT NULL,
+                FOREIGN KEY (mode_code) REFERENCES firmware_profile_registry(mode_code)
+            )
+            """
+        )
+
+        profiles = [
+            ("G1_SOFT", "Merchant Soft Ramp Damping", "Tier 1 (Mild)", "Standard merchant AGC response profile"),
+            ("G2_STANDARD", "Merchant Nominal Thermal Damping", "Tier 2 (Standard)", "Default Strathmore EMS load-governor setting"),
+            ("G3_FIRM", "Merchant Firm Harmonic Guard", "Tier 3 (Elevated)", "Active dispatch back-off under grid disturbances"),
+            ("G4_TIGHT", "Merchant Tight Rectifier Protection", "Tier 4 (Strict)", "Protective high-damping merchant schedule"),
+        ]
+        conn.executemany(
+            "INSERT INTO firmware_profile_registry VALUES (?, ?, ?, ?)",
+            profiles,
+        )
+
+        block_rows = []
+        for idx, b in enumerate(world["s3_ops"]["gov_blocks"]):
+            st_iso = (START_UTC + dt.timedelta(hours=int(b["start_hour"]))).strftime("%Y-%m-%dT%H:%M:%SZ")
+            en_iso = (START_UTC + dt.timedelta(hours=int(b["end_hour"]))).strftime("%Y-%m-%dT%H:%M:%SZ")
+            auth = FIELD_TECHS[idx % len(FIELD_TECHS)]
+            block_rows.append((
+                b["block_id"],
+                b["mode_code"],
+                int(b["start_hour"]),
+                int(b["end_hour"]),
+                st_iso,
+                en_iso,
+                b["firmware_rev"],
+                auth,
+            ))
+        conn.executemany(
+            "INSERT INTO governor_schedule_blocks VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            block_rows,
+        )
+        conn.commit()
+    finally:
+        conn.close()
     return path
 
 
@@ -383,49 +485,38 @@ def _write_dispatch_envelope_xlsx():
     wb = openpyxl.Workbook()
 
     ws1 = wb.active
-    ws1.title = "Module_Inventory"
-    ws1.append(["module_id", "bank_id", "install_vintage", "stack_configuration", "legacy_nominal_mw", "bay_location"])
+    ws1.title = "Bank_Metering_Register"
+    ws1.append([
+        "bank_id", "substation_feeder_tag", "glycol_loop_tag",
+        "bay_location", "revenue_meter_class", "auxiliary_transfer_mode",
+    ])
     _style_header(ws1, 6)
 
-    vintages = {
-        "Bank_A": ("2024-Q4 Repower", "High-Current Alkaline/LFP Stack", "North Bay"),
-        "Bank_B": ("2024-Q4 Repower", "High-Current Alkaline/LFP Stack", "Central Bay"),
-        "Bank_C": ("2024-Q2 Original", "Baseline Pilot Stack (PMU Metered)", "South Bay"),
-    }
-    row_i = 2
-    for bank in core.BANK_NAMES:
-        vint, gen, bay = vintages[bank]
-        for m_i in range(core.N_MOD_PER_BANK):
-            mod_id = f"{bank[-1]}-M{m_i+1:02d}"
-            ws1.append([mod_id, bank, vint, gen, core.NOMINAL_MW_PER_MOD, f"{bay} Slot {m_i+1}"])
-            ws1.cell(row=row_i, column=5).number_format = "0.00"
-            row_i += 1
-
-    ws1.append(["Facility Legacy Reference", "All 3 Banks", "", "24 Active Modules", "=SUM(E2:E25)", "Strathmore Campus"])
-    for col in range(1, 7):
-        ws1.cell(row=row_i, column=col).font = Font(name="Calibri", size=10, bold=True)
-    ws1.cell(row=row_i, column=5).number_format = "0.00"
-    for col_l, w in (("A", 24), ("B", 14), ("C", 18), ("D", 32), ("E", 20), ("F", 20)):
+    bank_rows = [
+        ("Bank_A", "FDR-34.5KV-01A", "GLY-LOOP-01A", "North Bay", "Class 0.2 Bidirectional", "Automatic BTM liquefaction transfer on FFR call"),
+        ("Bank_B", "FDR-34.5KV-02B", "GLY-LOOP-02B", "Central Bay", "Class 0.2 Bidirectional", "Automatic BTM liquefaction transfer on FFR call"),
+        ("Bank_C", "FDR-34.5KV-03C", "GLY-LOOP-03C", "South Bay", "Class 0.2 Bidirectional", "Automatic BTM liquefaction transfer on FFR call"),
+    ]
+    for r in bank_rows:
+        ws1.append(list(r))
+    for col_l, w in (("A", 14), ("B", 22), ("C", 18), ("D", 16), ("E", 26), ("F", 48)):
         ws1.column_dimensions[col_l].width = w
 
     ws2 = wb.create_sheet("Bid_Tier_Schedule_2028")
     ws2.append([
-        "tier_code", "commitment_mw", "per_bank_dispatch_mw",
-        "annual_contract_hours", "shared_bus_assignment",
+        "tier_code", "commitment_mw", "annual_contract_hours", "dispatch_operating_basis",
     ])
-    _style_header(ws2, 5)
+    _style_header(ws2, 4)
     for idx, t in enumerate(core.TIERS, start=2):
         ws2.append([
             t,
             core.TIER_MW[t],
-            f"=B{idx}/3",
             8760,
-            "Symmetric 3-Bank Allocation (240 kV Rectifier Bus / Cooling Header)",
+            "Binding Firm Annual FFR Commitment (Fixed Dispatch, Merchant Governor Off)",
         ])
         ws2.cell(row=idx, column=2).number_format = "0.0"
-        ws2.cell(row=idx, column=3).number_format = "0.00"
-        ws2.cell(row=idx, column=4).number_format = "#,##0"
-    for col_l, w in (("A", 12), ("B", 16), ("C", 22), ("D", 22), ("E", 62)):
+        ws2.cell(row=idx, column=3).number_format = "#,##0"
+    for col_l, w in (("A", 14), ("B", 18), ("C", 24), ("D", 68)):
         ws2.column_dimensions[col_l].width = w
 
     wb.save(path)
@@ -435,7 +526,7 @@ def _write_dispatch_envelope_xlsx():
         last_by="Mary Martinez",
         created="2028-01-07T16:22:14Z",
         modified="2028-01-10T18:45:09Z",
-        title="Bow Valley 2028 Module Inventory and Bid Tier Schedule",
+        title="Bow Valley 2028 Bank Metering Register and Bid Tier Schedule",
         excel=True,
         company=ORG,
     )
@@ -466,7 +557,7 @@ def _write_schedule_pdf():
 
     meta_tbl = Table(
         [
-            [Paragraph("<b>Document ID:</b> BV-FFR-2028-REV2", s_td), Paragraph("<b>Contract Basis:</b> Standard 8,760-hr Annual Block (excl. Feb 29)", s_td)],
+            [Paragraph("<b>Document ID:</b> BV-FFR-2028-REV3", s_td), Paragraph("<b>Contract Basis:</b> Standard 8,760-hr Annual Block (excl. Feb 29)", s_td)],
             [Paragraph("<b>Issuing Desk:</b> Commercial Power Market and Dispatch", s_td), Paragraph("<b>Issue Date:</b> 2028-01-10 (As-of 2028-01-12)", s_td)],
             [Paragraph("<b>Approved By:</b> Mary Martinez, Commercial Dispatch Lead", s_td), Paragraph("<b>Currency and Market:</b> CAD / Alberta Electric System Operator (AESO)", s_td)],
         ],
@@ -485,7 +576,7 @@ def _write_schedule_pdf():
         [Paragraph("<b>Parameter</b>", s_th), Paragraph("<b>Symbol</b>", s_th), Paragraph("<b>Filed Value</b>", s_th), Paragraph("<b>Contractual Basis</b>", s_th)],
         [Paragraph("Discrete Annual Bid Tiers", s_td), Paragraph("K", s_td), Paragraph("25, 50, 75, 100, 125, 150 MW", s_td), Paragraph("T025 through T150; single binding election for 2028", s_td)],
         [Paragraph("Annual Settlement Basis", s_td), Paragraph("H_yr", s_td), Paragraph("8,760 hr/yr (1.00 share)", s_td), Paragraph("Full-year firm availability margin per committed MW", s_td)],
-        [Paragraph("Shortfall and Trip Penalty Rate", s_td), Paragraph("P_pen", s_td), Paragraph("CAD 6,800 / MWh", s_td), Paragraph("AESO Firm FFR non-delivery and trip curtailment charge", s_td)],
+        [Paragraph("Shortfall and Trip Penalty Rate", s_td), Paragraph("P_pen", s_td), Paragraph("CAD 6,800 / MWh", s_td), Paragraph("AESO Firm FFR non-delivery and forced curtailment charge", s_td)],
         [Paragraph("Annual Frequency-Arrest Calls", s_td), Paragraph("N_calls", s_td), Paragraph("1,150 hr/yr", s_td), Paragraph("Filed 2028 expected aggregate FFR dispatch call duration", s_td)],
         [Paragraph("Operational Delivery SD", s_td), Paragraph("sigma_op", s_td), Paragraph("4.6 MW", s_td), Paragraph("Normal ambient and switching delivery uncertainty eta ~ N(0, sigma_op^2)", s_td)],
         [Paragraph("Trip-to-Call Coincidence Share", s_td), Paragraph("f_coinc", s_td), Paragraph("0.145", s_td), Paragraph("Probability an operating-hour forced curtailment coincides with a call", s_td)],
@@ -518,20 +609,23 @@ def _write_schedule_pdf():
         Paragraph(
             "<b>1.2 Operational Telemetry Conventions.</b> Historical operational archives span calendar years 2025 "
             "through 2027 (26,280 continuous UTC hours from 2025-01-01 00:00Z through 2027-12-31 23:00Z). Records "
-            "flagged DRY_RUN_ABORT, BENCH_DIAG, SIM_TEST_DRILL, or SENSOR_FAULT_DROP represent pre-commissioning or "
-            "diagnostic drills and are excluded from engineering and commercial calculations. Where SCADA or market "
-            "export feeds contain duplicate transmissions for the same observation key, retain only the latest "
-            "reconciled gateway transmission expressed in canonical MW and UTC timestamps.",
+            "flagged DRY_RUN_ABORT, BENCH_DIAG, SIM_TEST_DRILL, or SENSOR_FAULT_DROP represent non-operational "
+            "drills or meter faults and are excluded from engineering and commercial calculations. Where SCADA or "
+            "market export feeds contain duplicate transmissions for the same observation key, retain only the "
+            "latest reconciled gateway transmission expressed in canonical MW and UTC timestamps.",
             s_body,
         ),
         Paragraph("<b>2. Required Component Estimates and Reporting Basis</b>", s_h2),
         Paragraph(
-            "<b>2.1 Effective Continuous Fast-Ramp Headroom (C_eff, MW).</b> Sustained fast-ramp delivery capability "
-            "reported by module bank (Bank_A, Bank_B, Bank_C) and facility aggregate C_eff across all 24 power-conversion "
-            "modules. Banks A and B completed high-current stack repowering in late 2024 while SCADA commissioning "
-            "workbenches retained the legacy 3.15 MW per module nameplate template listed in "
-            "plant_dispatch_envelope_2028.xlsx; Bank C operates unmodified pilot modules with independent PMU audit "
-            "metering.",
+            "<b>2.1 Effective Continuous Fast-Ramp Headroom (C_eff, MW).</b> Gross sustained converter-coupled "
+            "fast-ramp delivery capability reported by power-conversion bank (Bank_A, Bank_B, Bank_C) and facility "
+            "aggregate C_eff. Each 34.5 kV bank revenue meter records hourly net electrical export equal to gross "
+            "converter output less co-located behind-the-meter liquefaction and cryo-compression auxiliary load, "
+            "while each bank's glycol cooling manifold records combined net waste heat rejection from both "
+            "converter and auxiliary equipment above zero cold-standby baseline (verified during scheduled "
+            "turnaround zero-load checks). Because behind-the-meter liquefaction auxiliaries transfer off the "
+            "converter feeders automatically during an emergency AESO FFR call, contracted headroom C_eff is "
+            "defined on gross converter fast-ramp capability prior to auxiliary load deduction.",
             s_body,
         ),
         Paragraph(
@@ -545,10 +639,12 @@ def _write_schedule_pdf():
         ),
         Paragraph(
             "<b>2.3 Expected Annual Forced Curtailment Exposure (E_trip(K), MWh/yr).</b> Expected annual plant-wide "
-            "forced curtailment energy across 8,760 operating hours under each candidate bid tier's symmetric "
-            "three-bank Firm FFR operating allocation in plant_dispatch_envelope_2028.xlsx (sheet "
-            "Bid_Tier_Schedule_2028), where Banks A, B, and C operate simultaneously at equal per-bank load "
-            "L_A = L_B = L_C = K / 3 MW on the shared 240 kV Strathmore rectifier bus and cooling-water header.",
+            "forced curtailment energy over 8,760 operating hours at each candidate fixed Firm FFR commitment tier K "
+            "(evaluated at typical historical mean grid harmonic distortion). During 2025-2027 merchant operation, "
+            "the facility's Energy Management System operated active proportional load-governor firmware modes "
+            "(logged in the EMS governor schedule database) that automatically backed down plant dispatch in "
+            "response to curtailment events. Under a binding 2028 AESO Firm FFR contract, merchant governor "
+            "load-back-off is disabled during firm commitment hours so the plant holds fixed dispatch at tier K MW.",
             s_body,
         ),
         PageBreak(),
@@ -568,8 +664,7 @@ def _write_schedule_pdf():
             "effective headroom C_eff, so E[max(0, K - C_eff + eta)] = sigma_op * (phi(z) + z * Phi(z)) with "
             "z = (K - C_eff) / sigma_op, and phi / Phi denote the standard normal density and cumulative "
             "distribution functions. Expected annual forced curtailment energy E_trip(K) is the total annual "
-            "curtailed MWh across all three banks under simultaneous equal-bank dispatch L_A = L_B = L_C = K / 3 MW "
-            "over 8,760 contract hours.",
+            "curtailed MWh across 8,760 contract hours under binding fixed firm dispatch at commitment tier K MW.",
             s_body,
         ),
         Spacer(1, 4),
@@ -599,7 +694,7 @@ def _write_schedule_pdf():
 
 
 def _write_distractors(world, rng):
-    amb_2027 = world["s3_dispatch"]["amb_temp"][17520:26280]  # 2027 hourly realistic Strathmore temperatures
+    amb_2027 = world["s3_ops"]["amb_temp"][17520:26280]
 
     # 1) Reverse-osmosis demineralized feedwater conductivity daily logs (365 rows)
     p1 = os.path.join(TARGET_DIR, "ro_feedwater_conductivity_2027.csv")
@@ -684,24 +779,32 @@ def _write_distractors(world, rng):
 def _write_metadata_json():
     meta = {
         "task": "ag_task13",
-        "version": "v4",
+        "version": "v5",
         "organisation": ORG,
         "geography": "Alberta, Canada (Strathmore corridor, AESO market)",
         "currency": "CAD",
+        "as_of": "2028-01-12",
         "as_of_date": "2028-01-12",
-        "source": "Synthetic operational simulation grounded in Alberta AESO Fast Frequency Response bilateral market structure and green-hydrogen/BESS commissioning telemetry (seed 132028)",
+        "source": "Synthetic operational simulation grounded in Alberta AESO Fast Frequency Response bilateral market structure and green-hydrogen/BESS facility telemetry (seed 132028)",
         "pull_date": "2028-01-12",
         "license": "Synthetic dataset generated for Sulfur analytical benchmark evaluation (CC-BY-4.0 / synthetic)",
+        "distractor_files": [
+            "ro_feedwater_conductivity_2027.csv",
+            "lh2_cryo_trailer_boiloff_2027.csv",
+            "strathmore_utility_water_tariff_2028.xlsx",
+        ],
         "files": {
             "schedule_bv_ffr_2028.pdf": "Governing 2028 AESO Firm FFR bilateral bid schedule and commercial valuation terms",
             "bow_valley_scada_historian_etl.py": "Production pure-stdlib 2025-2027 telemetry and market conformation script",
-            "commissioning_ramp_tests_2025_2027.csv": "Raw 2025-2027 commissioning bench and Bank C PMU ramp test export",
+            "bank_power_metering_2025_2027.csv": "Raw 2025-2027 3-bank hourly bidirectional net electrical export SCADA export",
+            "cooling_manifold_telemetry_2025_2027.jsonl": "2025-2027 bank glycol cooling-manifold calorimeter telemetry and turnaround zero-load checks",
             "aeso_ffr_clearing_hourly_2025_2027.csv": "Raw 2025-2027 hourly AESO FFR clearing and competing supply archive",
             "aeso_intertie_maintenance_2025_2027.csv": "Scheduled 2025-2027 Alberta HVDC intertie maintenance derate calendar",
             "aeso_2028_wind_reserve_outlook.csv": "Annual 2028 AESO wind-tranche, load, and projected competing FFR supply outlook",
-            "dcs_curtailment_trips_2025_2027.csv": "Raw 2025-2027 bank-tagged DCS FAST_TRIP_CURTAIL event export",
-            "bank_dispatch_telemetry_2025_2027.csv": "Raw 2025-2027 3-bank hourly SCADA dispatch telemetry archive",
-            "plant_dispatch_envelope_2028.xlsx": "2028 24-module inventory and 6-tier symmetric 3-bank bid schedule",
+            "dcs_curtailment_log_2025_2027.csv": "Raw 2025-2027 hourly DCS forced curtailment energy export",
+            "plant_dispatch_telemetry_2025_2027.csv": "Raw 2025-2027 hourly plant active dispatch and substation telemetry archive",
+            "ems_governor_modes.db": "SQLite operational archive of 2025-2027 EMS proportional load-governor firmware blocks",
+            "plant_dispatch_envelope_2028.xlsx": "2028 bank metering tag register and 6-tier discrete bid schedule",
             "ro_feedwater_conductivity_2027.csv": "Daily reverse-osmosis demineralized feedwater conductivity log",
             "lh2_cryo_trailer_boiloff_2027.csv": "Liquid-hydrogen cryo-trailer dispatch and boil-off log",
             "strathmore_utility_water_tariff_2028.xlsx": "Municipal industrial raw-water utility tariff schedule",
@@ -728,31 +831,36 @@ def build_pack(seed=core.SEED, out_root=None):
                 os.remove(fp)
 
         world = core.simulate_world(seed)
-        rng = np.random.default_rng(seed + 101)
+        rng = np.random.default_rng(seed + 404)
 
         etl_template.write_etl_script(TARGET_DIR)
-        _write_commissioning_csv(world, rng)
+        _write_bank_power_metering_csv(world, rng)
+        _write_cooling_manifold_jsonl(world)
         _write_aeso_clearing_csv(world, rng)
         _write_intertie_maintenance_csv(world, rng)
         _write_2028_outlook_csv(world)
-        _write_dcs_trips_csv(world, rng)
-        _write_bank_dispatch_csv(world, rng)
+        _write_dcs_curtailment_csv(world, rng)
+        _write_plant_dispatch_csv(world, rng)
+        _write_ems_governor_db(world)
         _write_dispatch_envelope_xlsx()
         _write_schedule_pdf()
         _write_distractors(world, rng)
         _write_metadata_json()
 
-        # Strictly Mon-Fri business-hour America/Edmonton mtimes (UTC = MST + 7h: 16:00-23:45 UTC = 09:00-16:45 MST)
+        # Strictly distinct Mon-Fri business-hour America/Edmonton mtimes <= 2028-01-12
+        # UTC = MST + 7h: 16:00-23:45 UTC = 09:00-16:45 MST
         # 2028-01-03 Mon, 04 Tue, 05 Wed, 06 Thu, 07 Fri, 10 Mon, 11 Tue, 12 Wed
         fallback_mtimes = {
             "ro_feedwater_conductivity_2027.csv": dt.datetime(2028, 1, 3, 18, 44, 12, tzinfo=UTC),
             "lh2_cryo_trailer_boiloff_2027.csv": dt.datetime(2028, 1, 5, 19, 7, 26, tzinfo=UTC),
-            "commissioning_ramp_tests_2025_2027.csv": dt.datetime(2028, 1, 5, 16, 41, 8, tzinfo=UTC),
+            "bank_power_metering_2025_2027.csv": dt.datetime(2028, 1, 5, 16, 41, 8, tzinfo=UTC),
+            "cooling_manifold_telemetry_2025_2027.jsonl": dt.datetime(2028, 1, 5, 21, 18, 40, tzinfo=UTC),
             "bow_valley_scada_historian_etl.py": dt.datetime(2028, 1, 6, 19, 14, 22, tzinfo=UTC),
             "aeso_ffr_clearing_hourly_2025_2027.csv": dt.datetime(2028, 1, 7, 17, 18, 36, tzinfo=UTC),
             "aeso_intertie_maintenance_2025_2027.csv": dt.datetime(2028, 1, 7, 20, 33, 14, tzinfo=UTC),
-            "dcs_curtailment_trips_2025_2027.csv": dt.datetime(2028, 1, 10, 17, 5, 44, tzinfo=UTC),
-            "bank_dispatch_telemetry_2025_2027.csv": dt.datetime(2028, 1, 10, 21, 12, 18, tzinfo=UTC),
+            "dcs_curtailment_log_2025_2027.csv": dt.datetime(2028, 1, 10, 17, 5, 44, tzinfo=UTC),
+            "plant_dispatch_telemetry_2025_2027.csv": dt.datetime(2028, 1, 10, 21, 12, 18, tzinfo=UTC),
+            "ems_governor_modes.db": dt.datetime(2028, 1, 10, 22, 37, 6, tzinfo=UTC),
             "aeso_2028_wind_reserve_outlook.csv": dt.datetime(2028, 1, 11, 16, 29, 50, tzinfo=UTC),
         }
         postprocess.own_mtimes(TARGET_DIR, fallback_mtimes)

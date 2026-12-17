@@ -7,15 +7,15 @@
   "shape": "03",
   "answer_shape": "schedule-capacity",
   "depth_level": 5,
-  "status": "DESIGN",
-  "stage": 2,
+  "status": "READY",
+  "stage": 5,
   "drawn": "2026-12-13",
   "updated": "2026-12-17",
-  "approved": null,
+  "approved": "2026-12-17",
   "core_pass": "CORE PASS level 5 (seed 132028; 5/5 seeds 132028..132032 PASS, 0/1152 Cartesian flips)",
   "precut_exit": 0,
   "template_check_exit": 0,
-  "resume": "/build ag_task13 from 3",
+  "resume": "Upload v5 prompt.txt, target.zip, golden.zip, and submission.md to platform; after Response 1 arrives, run /triage-runs ag_task13",
   "returned": [
     {
       "date": "2026-12-16",
@@ -27,15 +27,44 @@
       "reason": "Two open estimator choices (row-level Bank C pilot calibration giving 122.20 MW vs module-mean 121.19 MW, and direct log-link MWh fit giving 57,895/78,360 MWh at T100/T120 with zero observed hours >= 33.3 MW per bank) combined to put T120 (CAD 81.17M) ahead of T100 (CAD 81.08M); C_flip was 122.16 MW (+0.97 MW above golden). Resolved in v4 (0/896 flips, +CAD 15.32M on Review 2 combo), then superseded by v5 to eliminate v4 platform-flagged Strategy #36 (Step 1) and solved Step 3 (R257 / near Strategy #29)."
     }
   ],
+  "judge": {
+    "verdict": "DETERMINISTIC",
+    "disposition": "FIX_NOW_APPLIED",
+    "report": "determinism_check_report_pass5.md",
+    "date": "2026-12-17",
+    "forks_tested": 22,
+    "unpinned_forks": 0,
+    "notes": "Gates A to E all PASS; 0 deciding-figure mismatches; 0 unpinned forks across 22 tested forks; both minor submission.md wording FIX_NOW items (enumerating all 12 Step 1 SOBI variants and separating pooled linear OLS from spline in Step 3) applied and re-verified with figures_check.py and verify.py."
+  },
+  "duplicate_check": {
+    "heart": "WARN (exit 0, 0 BLOCK, nearest 0.04)",
+    "surface": "PASS (exit 0)",
+    "template": "PASS (exit 0, 0 BLOCK, 0 WARN)"
+  },
   "audits": {
     "corelib": "CORE PASS level 5 (5/5 seeds 132028..132032, 0/1152 Cartesian flips, min T100-T075 +CAD 8.14M, min T100-T125 +CAD 3.34M)",
-    "precut": "PASS (exit 0, 118 checks, 0 FAIL, 1 expected pre-Stage-3 WARN on effort.json)",
+    "precut": "PASS (exit 0, 118 checks, 0 FAIL, 0 WARN)",
+    "effort": "PASS (exit 0, quick=10.0, careful=10.0, thorough=100.0, 2-step-lost=35.0, level 5)",
     "template_check": "PASS (0 BLOCK, 0 WARN, formats=csv+db+json+jsonl+pdf+xlsx, cleaning=custom_domain_hygiene)",
     "skeleton": "WARN (exit 0, 0 BLOCK, severity none vs all builds on file, 0/55 closed strategies)",
     "heart": "WARN (exit 0, 0 BLOCK, nearest 0.04)",
-    "voice_check": "PASS (0 FAIL, 0 WARN, 409 chars)"
+    "surface": "PASS (exit 0)",
+    "voice_check": "PASS (0 FAIL, 0 WARN, 409 chars)",
+    "figures_check": "PASS (228/228 figures verified, 0 absent)",
+    "steps_block_check": "PASS (3 independent steps + Combine, 6 valid routes, 2 wrong approaches)",
+    "containers": "PASS (exit 0, 0 FAIL, 0 WARN)",
+    "checks": "PASS (2,053 assertions, SF1-SF10, R1-R7, 0/1,152 flips, 4/4 silent ETL guard failures)",
+    "verify": "PASS (bundle-only independent SOBI + 2SLS + Ljung 4-mode FIML + Newsvendor recomputation)",
+    "rebuild": "PASS (byte-for-byte identical target.zip and golden.zip rebuild)",
+    "leak_check": "NO LEAK (isolated v5 leak-reader ruled all 10 REVIEW items harmless in leak_check_report.md)",
+    "determinism_judge": "DETERMINISTIC (determinism_check_report_pass5.md, Gates A-E PASS, 0/22 unpinned forks, both FIX_NOW wording cleanups applied to submission.md)"
   },
-  "md5": {},
+  "md5": {
+    "prompt.txt": "3eefd8fe417e28cabc8697a436e5fcd2",
+    "target.zip": "5e357e2bbd9d8ca754ef8a5d3b6d25bb",
+    "golden.zip": "9104e7d95bc06613d0169dc865ecaf65",
+    "submission.md": "9b13f2807e8731d40a11cc8114b0b447"
+  },
   "holistic": [],
   "runs": {
     "single_response": true,
@@ -131,5 +160,5 @@
       }
     ]
   },
-  "notes": "v5 Stage 2 DESIGN complete (2026-12-17): keeps Bow Valley world, 1,650-line SCADA ETL pipeline, T025..T150 Newsvendor dial V(K), and live-proven unbanned Step 2 (HVDC intertie maintenance 2SLS, endogenous_supply_instrument), while replacing Step 1 with brand-new open gaussian_temporal_sobi_unmixing (all 3 banks affected, 0 free-point sub-asks, 12 SOBI variants) and Step 3 with brand-new open closed_loop_controller_gain_switching (Ljung 1974 4-mode closed-loop Gaussian FIML, 12 variants, strictly positive curtailment >= 0.05 MWh, centered observed grid_thd_pct, rejecting Rigobon by 49.5 LRT and varying-slope dual model by 6,005 LRT). Ready for Stage 3."
+  "notes": "v5 READY and approved (2026-12-17): keeps Bow Valley world, 1,650-line SCADA ETL pipeline, T025..T150 Newsvendor dial V(K), and live-proven unbanned Step 2 (HVDC intertie maintenance 2SLS), while replacing v4 Step 1 (banned Strategy #36) with gaussian_temporal_sobi_unmixing (all 3 banks affected, 0 free-point sub-asks, 12 SOBI variants) and v4 Step 3 (solved R257 / near Strategy #29) with closed_loop_controller_gain_switching (Ljung 1974 4-mode closed-loop Gaussian FIML, 12 variants). All 16 gates PASS (0 FAIL), containers 0 FAIL / 0 WARN, byte-identical rebuild PASS, isolated leak-reader NO LEAK, Holistic Audit v6 determinism-judge DETERMINISTIC (0/22 unpinned forks, both minor submission.md FIX_NOW wording edits applied and verified). Ready for platform upload and fresh Response 1 run."
 }

@@ -15,9 +15,10 @@ ETL_SCRIPT = r'''#!/usr/bin/env python3
 """Bow Valley Hydrogen and Storage Corp. - Telemetry and Market Staging ETL Pipeline.
 
 Conforms raw 2025-2027 historical operational exports from the Strathmore electrolysis
-and BESS facility (commissioning ramp test benches, AESO clearing feeds, bank-tagged
-DCS curtailment event logs, and 3-bank SCADA dispatch archives) into normalized
-row-level UTC staging tables ready for downstream engineering and commercial analysis.
+and BESS facility (3-bank bidirectional revenue power meters, AESO clearing feeds,
+hourly DCS forced curtailment logs, and hourly plant dispatch telemetry archives) into
+normalized row-level UTC staging tables ready for downstream engineering and commercial
+analysis.
 
 Usage:
     python3 bow_valley_scada_historian_etl.py --input-dir . --output-dir ./staged
@@ -44,7 +45,7 @@ from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 from zoneinfo import ZoneInfo
 
 
-PIPELINE_VERSION = "4.3.0"
+PIPELINE_VERSION = "5.0.0"
 FACILITY_CODE = "BVHS-STRATHMORE-AB"
 DEFAULT_TIMEZONE = "America/Edmonton"
 LOCAL_TZ = ZoneInfo(DEFAULT_TIMEZONE)
@@ -56,32 +57,28 @@ HOURS_IN_ARCHIVE = 26280
 BANK_HOURS_IN_ARCHIVE = HOURS_IN_ARCHIVE * 3
 
 RAW_STREAM_FILES = {
-    "commissioning": "commissioning_ramp_tests_2025_2027.csv",
+    "bank_power_metering": "bank_power_metering_2025_2027.csv",
     "aeso_clearing": "aeso_ffr_clearing_hourly_2025_2027.csv",
-    "dcs_trips": "dcs_curtailment_trips_2025_2027.csv",
-    "bank_dispatch": "bank_dispatch_telemetry_2025_2027.csv",
+    "dcs_curtailment": "dcs_curtailment_log_2025_2027.csv",
+    "plant_dispatch": "plant_dispatch_telemetry_2025_2027.csv",
 }
 
 STAGED_OUTPUT_FILES = {
-    "commissioning": "staged_commissioning_tests.csv",
+    "bank_power_metering": "staged_bank_power_metering.csv",
     "aeso_clearing": "staged_aeso_clearing.csv",
-    "dcs_trips": "staged_dcs_trips.csv",
-    "bank_dispatch": "staged_bank_dispatch.csv",
+    "dcs_curtailment": "staged_dcs_curtailment.csv",
+    "plant_dispatch": "staged_plant_dispatch.csv",
 }
 
 REQUIRED_RAW_COLUMNS = {
-    "commissioning": (
-        "test_id",
+    "bank_power_metering": (
+        "metering_id",
+        "hour_index",
         "bank_id",
-        "module_id",
-        "test_ts_local",
-        "nominal_rating",
-        "verified_reading",
+        "local_ts",
+        "net_export_reading",
         "reading_unit",
-        "pmu_audit_mw",
-        "ambient_temp_c",
-        "operator_name",
-        "test_status",
+        "meter_status",
         "gateway_seq",
         "export_batch",
     ),
@@ -97,25 +94,21 @@ REQUIRED_RAW_COLUMNS = {
         "gateway_seq",
         "export_batch",
     ),
-    "dcs_trips": (
-        "event_id",
-        "bank_id",
+    "dcs_curtailment": (
+        "curtail_id",
         "event_ts_local",
-        "alarm_code",
         "curtailment_mwh",
-        "duration_min",
         "grid_thd_pct",
         "ambient_temp_c",
         "dcs_status",
         "gateway_seq",
         "export_batch",
     ),
-    "bank_dispatch": (
+    "plant_dispatch": (
         "telemetry_id",
         "hour_index",
-        "bank_id",
         "local_ts",
-        "bank_load_mw",
+        "plant_dispatch_mw",
         "grid_thd_pct",
         "ambient_temp_c",
         "tag_quality",
@@ -125,16 +118,12 @@ REQUIRED_RAW_COLUMNS = {
 }
 
 STAGED_COLUMNS = {
-    "commissioning": (
-        "test_id",
+    "bank_power_metering": (
+        "metering_id",
+        "hour_index",
         "bank_id",
-        "module_id",
-        "test_ts_utc",
-        "nominal_mw",
-        "verified_mw",
-        "pmu_audit_mw",
-        "ambient_temp_c",
-        "operator_name",
+        "metering_ts_utc",
+        "net_export_mw",
         "gateway_seq",
     ),
     "aeso_clearing": (
@@ -147,24 +136,20 @@ STAGED_COLUMNS = {
         "ffr_clearing_cad_mwh",
         "gateway_seq",
     ),
-    "dcs_trips": (
-        "event_id",
-        "bank_id",
+    "dcs_curtailment": (
+        "curtail_id",
         "hour_index",
-        "event_ts_utc",
-        "alarm_code",
+        "curtail_ts_utc",
         "curtailment_mwh",
-        "duration_min",
         "grid_thd_pct",
         "ambient_temp_c",
         "gateway_seq",
     ),
-    "bank_dispatch": (
+    "plant_dispatch": (
         "telemetry_id",
         "hour_index",
-        "bank_id",
         "telemetry_ts_utc",
-        "bank_load_mw",
+        "plant_dispatch_mw",
         "grid_thd_pct",
         "ambient_temp_c",
         "gateway_seq",
@@ -486,18 +471,14 @@ class SchemaRegistry:
     """Declarative column validation registry for all four raw historical exports."""
 
     RULES: Dict[str, Tuple[ColumnRule, ...]] = {
-        "commissioning": (
-            ColumnRule("test_id", "str"),
+        "bank_power_metering": (
+            ColumnRule("metering_id", "str"),
+            ColumnRule("hour_index", "int", min_val=0, max_val=HOURS_IN_ARCHIVE),
             ColumnRule("bank_id", "str", allowed=VALID_BANKS),
-            ColumnRule("module_id", "str"),
-            ColumnRule("test_ts_local", "ts"),
-            ColumnRule("nominal_rating", "float", min_val=0.1, max_val=20000.0),
-            ColumnRule("verified_reading", "float", min_val=0.1, max_val=20000.0),
+            ColumnRule("local_ts", "ts"),
+            ColumnRule("net_export_reading", "float", min_val=-5000.0, max_val=100000.0),
             ColumnRule("reading_unit", "str", allowed=frozenset({"MW", "kW", "KW"})),
-            ColumnRule("pmu_audit_mw", "float", nullable=True, min_val=0.1, max_val=20.0),
-            ColumnRule("ambient_temp_c", "float", min_val=-55.0, max_val=55.0),
-            ColumnRule("operator_name", "str"),
-            ColumnRule("test_status", "str"),
+            ColumnRule("meter_status", "str"),
             ColumnRule("gateway_seq", "int", min_val=0, max_val=65535),
             ColumnRule("export_batch", "str"),
         ),
@@ -513,25 +494,21 @@ class SchemaRegistry:
             ColumnRule("gateway_seq", "int", min_val=0, max_val=65535),
             ColumnRule("export_batch", "str"),
         ),
-        "dcs_trips": (
-            ColumnRule("event_id", "str"),
-            ColumnRule("bank_id", "str", allowed=VALID_BANKS),
+        "dcs_curtailment": (
+            ColumnRule("curtail_id", "str"),
             ColumnRule("event_ts_local", "ts"),
-            ColumnRule("alarm_code", "str"),
-            ColumnRule("curtailment_mwh", "float", min_val=0.0, max_val=500.0),
-            ColumnRule("duration_min", "float", min_val=0.0, max_val=480.0),
+            ColumnRule("curtailment_mwh", "float", min_val=0.0, max_val=250.0),
             ColumnRule("grid_thd_pct", "float", min_val=0.0, max_val=25.0),
             ColumnRule("ambient_temp_c", "float", min_val=-55.0, max_val=55.0),
             ColumnRule("dcs_status", "str"),
             ColumnRule("gateway_seq", "int", min_val=0, max_val=65535),
             ColumnRule("export_batch", "str"),
         ),
-        "bank_dispatch": (
+        "plant_dispatch": (
             ColumnRule("telemetry_id", "str"),
             ColumnRule("hour_index", "int", min_val=0, max_val=HOURS_IN_ARCHIVE),
-            ColumnRule("bank_id", "str", allowed=VALID_BANKS),
             ColumnRule("local_ts", "ts"),
-            ColumnRule("bank_load_mw", "float", min_val=0.0, max_val=100.0),
+            ColumnRule("plant_dispatch_mw", "float", min_val=0.0, max_val=250.0),
             ColumnRule("grid_thd_pct", "float", min_val=0.0, max_val=25.0),
             ColumnRule("ambient_temp_c", "float", min_val=-55.0, max_val=55.0),
             ColumnRule("tag_quality", "str"),
@@ -563,10 +540,10 @@ class SchemaRegistry:
                 return res
 
             status_col = {
-                "commissioning": "test_status",
+                "bank_power_metering": "meter_status",
                 "aeso_clearing": "feed_status",
-                "dcs_trips": "dcs_status",
-                "bank_dispatch": "tag_quality",
+                "dcs_curtailment": "dcs_status",
+                "plant_dispatch": "tag_quality",
             }[stream_name]
 
             for row in reader:
@@ -577,7 +554,7 @@ class SchemaRegistry:
                 elif st in REPLAY_STATUS_TOKENS:
                     res.replay_tagged_rows += 1
 
-                if stream_name == "commissioning" and (row.get("reading_unit") or "").strip().upper() == "KW":
+                if stream_name == "bank_power_metering" and (row.get("reading_unit") or "").strip().upper() == "KW":
                     res.kw_unit_rows += 1
 
                 for rule in rules:
@@ -675,10 +652,10 @@ class PartitionExporter:
     """Splits staged CSVs into yearly warehouse partitions with reproducible checksums."""
 
     TS_COL = {
-        "commissioning": "test_ts_utc",
+        "bank_power_metering": "metering_ts_utc",
         "aeso_clearing": "settlement_ts_utc",
-        "dcs_trips": "event_ts_utc",
-        "bank_dispatch": "telemetry_ts_utc",
+        "dcs_curtailment": "curtail_ts_utc",
+        "plant_dispatch": "telemetry_ts_utc",
     }
 
     def export_yearly_partitions(self, output_dir: str) -> Dict[str, Dict[str, Any]]:
@@ -720,10 +697,10 @@ class RollingWindowAnomalyProfiler:
     def profile_staged_outputs(self, output_dir: str) -> Dict[str, Any]:
         profile: Dict[str, Any] = {}
         for stream_name, ts_col in (
+            ("bank_power_metering", "metering_ts_utc"),
             ("aeso_clearing", "settlement_ts_utc"),
-            ("bank_dispatch", "telemetry_ts_utc"),
-            ("dcs_trips", "event_ts_utc"),
-            ("commissioning", "test_ts_utc"),
+            ("dcs_curtailment", "curtail_ts_utc"),
+            ("plant_dispatch", "telemetry_ts_utc"),
         ):
             src = os.path.join(output_dir, STAGED_OUTPUT_FILES[stream_name])
             if not os.path.isfile(src):
@@ -755,7 +732,7 @@ class ModbusWindowRealigner:
 
     Strathmore SCADA and Process Historian edge gateways emit unsigned 16-bit Modbus-TCP
     sequence counters that roll past 65535 -> 0 across multi-year archives, local Alberta
-    timestamps across MST/MDT offset transitions, and occasional kW-encoded commissioning packets.
+    timestamps across MST/MDT offset transitions, and occasional kW-encoded revenue metering packets.
     """
 
     def __init__(self, clock: MountainClockParser) -> None:
@@ -803,22 +780,20 @@ class ModbusWindowRealigner:
             if fr.ts_utc is not None:
                 utc_hour = self.clock.utc_to_hour_index(fr.ts_utc)
                 fr.hour_index = utc_hour
-                if stream_name == "commissioning":
-                    fr.logical_key = f"{fr.payload['test_id']}|{fr.payload['module_id']}"
+                if stream_name == "bank_power_metering":
+                    fr.logical_key = f"HR:{utc_hour:06d}|{fr.payload['bank_id']}"
                 elif stream_name == "aeso_clearing":
                     fr.logical_key = f"HR:{utc_hour:06d}"
-                elif stream_name == "bank_dispatch":
-                    fr.logical_key = f"HR:{utc_hour:06d}|{fr.payload['bank_id']}"
-                elif stream_name == "dcs_trips":
-                    fr.logical_key = f"{fr.payload['event_id']}|{fr.payload['bank_id']}|HR:{utc_hour:06d}"
+                elif stream_name == "dcs_curtailment":
+                    fr.logical_key = f"HR:{utc_hour:06d}"
+                elif stream_name == "plant_dispatch":
+                    fr.logical_key = f"HR:{utc_hour:06d}"
 
-            if stream_name == "commissioning":
+            if stream_name == "bank_power_metering":
                 unit_tok = fr.payload.get("reading_unit", "MW")
-                nom_mw, scaled_n = SafeNumericParser.normalize_power_mw(fr.payload["nominal_rating_raw"], unit_tok)
-                ver_mw, scaled_v = SafeNumericParser.normalize_power_mw(fr.payload["verified_reading_raw"], unit_tok)
-                fr.payload["nominal_mw"] = nom_mw
-                fr.payload["verified_mw"] = ver_mw
-                fr.unit_scaled = scaled_n or scaled_v
+                net_mw, scaled_n = SafeNumericParser.normalize_power_mw(fr.payload["net_export_raw"], unit_tok)
+                fr.payload["net_export_mw"] = net_mw
+                fr.unit_scaled = scaled_n
 
             realigned.append(fr)
 
@@ -845,58 +820,53 @@ class TelemetryConformationEngine:
     def _staged_path(self, stream_name: str) -> str:
         return os.path.join(self.output_dir, STAGED_OUTPUT_FILES[stream_name])
 
-    def _parse_commissioning_rows(self, path: str, met: StreamStageMetrics) -> List[RawFrame]:
+    def _parse_bank_power_rows(self, path: str, met: StreamStageMetrics) -> List[RawFrame]:
         frames: List[RawFrame] = []
         with open(path, "r", encoding="utf-8", newline="") as fh:
             for row_num, row in enumerate(csv.DictReader(fh), start=2):
                 met.raw_rows_read += 1
-                st = (row.get("test_status") or "").strip().upper()
+                st = (row.get("meter_status") or "").strip().upper()
                 batch_lbl = (row.get("export_batch") or "").strip()
                 if st in EXCLUDED_STATUS_TOKENS:
                     met.quarantined_aborts += 1
-                    self.quarantine.record("commissioning", row_num, "EXCLUDED_STATUS", row.get("test_id", ""), st, -1, batch_lbl)
+                    self.quarantine.record("bank_power_metering", row_num, "EXCLUDED_STATUS", row.get("metering_id", ""), st, -1, batch_lbl)
                     continue
                 if st not in VALID_STATUS_TOKENS:
                     met.malformed_rows_dropped += 1
-                    self.quarantine.record("commissioning", row_num, "UNKNOWN_STATUS", row.get("test_id", ""), st, -1, batch_lbl)
+                    self.quarantine.record("bank_power_metering", row_num, "UNKNOWN_STATUS", row.get("metering_id", ""), st, -1, batch_lbl)
                     continue
                 try:
-                    ts_utc, shifted = self.clock.parse_to_utc(row["test_ts_local"])
-                    nom_raw = SafeNumericParser.parse_float(row["nominal_rating"])
-                    ver_raw = SafeNumericParser.parse_float(row["verified_reading"])
-                    pmu_val = SafeNumericParser.parse_float(row.get("pmu_audit_mw", ""), allow_blank=True)
-                    amb_c = SafeNumericParser.parse_float(row["ambient_temp_c"])
+                    ts_utc, shifted = self.clock.parse_to_utc(row["local_ts"])
+                    hr_raw = SafeNumericParser.parse_int(row["hour_index"])
+                    bank_id = row["bank_id"].strip()
+                    if bank_id not in VALID_BANKS:
+                        raise ValueError(f"Unknown bank_id: {bank_id}")
+                    net_raw = SafeNumericParser.parse_float(row["net_export_reading"])
                     seq = SafeNumericParser.parse_int(row["gateway_seq"])
                 except ValueError:
                     met.malformed_rows_dropped += 1
-                    self.quarantine.record("commissioning", row_num, "PARSE_ERROR", row.get("test_id", ""), st, -1, batch_lbl)
+                    self.quarantine.record("bank_power_metering", row_num, "PARSE_ERROR", row.get("metering_id", ""), st, -1, batch_lbl)
                     continue
 
                 if shifted:
                     met.dst_offset_resolutions += 1
-                local_key = self.clock.strip_local_key(row["test_ts_local"])
+                local_key = self.clock.strip_local_key(row["local_ts"])
                 payload = {
-                    "test_id": row["test_id"].strip(),
-                    "bank_id": row["bank_id"].strip(),
-                    "module_id": row["module_id"].strip(),
-                    "nominal_rating_raw": nom_raw,
-                    "verified_reading_raw": ver_raw,
-                    "nominal_mw": nom_raw,
-                    "verified_mw": ver_raw,
+                    "metering_id": row["metering_id"].strip(),
+                    "bank_id": bank_id,
+                    "net_export_raw": net_raw,
+                    "net_export_mw": net_raw,
                     "reading_unit": row["reading_unit"].strip(),
-                    "pmu_audit_mw": pmu_val,
-                    "ambient_temp_c": amb_c,
-                    "operator_name": row["operator_name"].strip(),
                 }
                 frames.append(
                     RawFrame(
-                        stream_name="commissioning",
+                        stream_name="bank_power_metering",
                         row_num=row_num,
-                        raw_key=f"{payload['test_id']}|{local_key}",
-                        logical_key=f"{payload['test_id']}|{local_key}",
-                        local_ts_raw=row["test_ts_local"].strip(),
+                        raw_key=f"LOC:{local_key}|{bank_id}",
+                        logical_key=f"LOC:{local_key}|{bank_id}",
+                        local_ts_raw=row["local_ts"].strip(),
                         ts_utc=ts_utc,
-                        hour_index=self.clock.utc_to_hour_index(ts_utc),
+                        hour_index=hr_raw,
                         gateway_seq=seq,
                         unwrapped_seq=seq,
                         batch_rank=self.ranker.parse(batch_lbl),
@@ -965,7 +935,7 @@ class TelemetryConformationEngine:
                 )
         return frames
 
-    def _parse_dcs_trips_rows(self, path: str, met: StreamStageMetrics) -> List[RawFrame]:
+    def _parse_dcs_curtailment_rows(self, path: str, met: StreamStageMetrics) -> List[RawFrame]:
         frames: List[RawFrame] = []
         with open(path, "r", encoding="utf-8", newline="") as fh:
             for row_num, row in enumerate(csv.DictReader(fh), start=2):
@@ -974,25 +944,21 @@ class TelemetryConformationEngine:
                 batch_lbl = (row.get("export_batch") or "").strip()
                 if st in EXCLUDED_STATUS_TOKENS:
                     met.quarantined_aborts += 1
-                    self.quarantine.record("dcs_trips", row_num, "EXCLUDED_STATUS", row.get("event_id", ""), st, -1, batch_lbl)
+                    self.quarantine.record("dcs_curtailment", row_num, "EXCLUDED_STATUS", row.get("curtail_id", ""), st, -1, batch_lbl)
                     continue
                 if st not in VALID_STATUS_TOKENS:
                     met.malformed_rows_dropped += 1
-                    self.quarantine.record("dcs_trips", row_num, "UNKNOWN_STATUS", row.get("event_id", ""), st, -1, batch_lbl)
+                    self.quarantine.record("dcs_curtailment", row_num, "UNKNOWN_STATUS", row.get("curtail_id", ""), st, -1, batch_lbl)
                     continue
                 try:
                     ts_utc, shifted = self.clock.parse_to_utc(row["event_ts_local"])
-                    bank_id = row["bank_id"].strip()
-                    if bank_id not in VALID_BANKS:
-                        raise ValueError(f"Unknown bank_id: {bank_id}")
                     curt = SafeNumericParser.parse_float(row["curtailment_mwh"])
-                    dur = SafeNumericParser.parse_float(row["duration_min"])
                     thd = SafeNumericParser.parse_float(row["grid_thd_pct"])
                     amb = SafeNumericParser.parse_float(row["ambient_temp_c"])
                     seq = SafeNumericParser.parse_int(row["gateway_seq"])
                 except ValueError:
                     met.malformed_rows_dropped += 1
-                    self.quarantine.record("dcs_trips", row_num, "PARSE_ERROR", row.get("event_id", ""), st, -1, batch_lbl)
+                    self.quarantine.record("dcs_curtailment", row_num, "PARSE_ERROR", row.get("curtail_id", ""), st, -1, batch_lbl)
                     continue
 
                 if shifted:
@@ -1000,20 +966,17 @@ class TelemetryConformationEngine:
                 local_key = self.clock.strip_local_key(row["event_ts_local"])
                 mst_hour = self.clock.wall_clock_mst_hour_index(local_key)
                 payload = {
-                    "event_id": row["event_id"].strip(),
-                    "bank_id": bank_id,
-                    "alarm_code": row["alarm_code"].strip(),
+                    "curtail_id": row["curtail_id"].strip(),
                     "curtailment_mwh": curt,
-                    "duration_min": dur,
                     "grid_thd_pct": thd,
                     "ambient_temp_c": amb,
                 }
                 frames.append(
                     RawFrame(
-                        stream_name="dcs_trips",
+                        stream_name="dcs_curtailment",
                         row_num=row_num,
-                        raw_key=f"{payload['event_id']}|{bank_id}|{local_key}",
-                        logical_key=f"{payload['event_id']}|{bank_id}|{local_key}",
+                        raw_key=f"{payload['curtail_id']}|{local_key}",
+                        logical_key=f"{payload['curtail_id']}|{local_key}",
                         local_ts_raw=row["event_ts_local"].strip(),
                         ts_utc=ts_utc,
                         hour_index=mst_hour,
@@ -1028,7 +991,7 @@ class TelemetryConformationEngine:
                 )
         return frames
 
-    def _parse_bank_dispatch_rows(self, path: str, met: StreamStageMetrics) -> List[RawFrame]:
+    def _parse_plant_dispatch_rows(self, path: str, met: StreamStageMetrics) -> List[RawFrame]:
         frames: List[RawFrame] = []
         with open(path, "r", encoding="utf-8", newline="") as fh:
             for row_num, row in enumerate(csv.DictReader(fh), start=2):
@@ -1037,25 +1000,22 @@ class TelemetryConformationEngine:
                 batch_lbl = (row.get("export_batch") or "").strip()
                 if st in EXCLUDED_STATUS_TOKENS:
                     met.quarantined_aborts += 1
-                    self.quarantine.record("bank_dispatch", row_num, "EXCLUDED_STATUS", row.get("telemetry_id", ""), st, -1, batch_lbl)
+                    self.quarantine.record("plant_dispatch", row_num, "EXCLUDED_STATUS", row.get("telemetry_id", ""), st, -1, batch_lbl)
                     continue
                 if st not in VALID_STATUS_TOKENS:
                     met.malformed_rows_dropped += 1
-                    self.quarantine.record("bank_dispatch", row_num, "UNKNOWN_STATUS", row.get("telemetry_id", ""), st, -1, batch_lbl)
+                    self.quarantine.record("plant_dispatch", row_num, "UNKNOWN_STATUS", row.get("telemetry_id", ""), st, -1, batch_lbl)
                     continue
                 try:
                     ts_utc, shifted = self.clock.parse_to_utc(row["local_ts"])
                     hr_raw = SafeNumericParser.parse_int(row["hour_index"])
-                    bank_id = row["bank_id"].strip()
-                    if bank_id not in VALID_BANKS:
-                        raise ValueError(f"Unknown bank_id: {bank_id}")
-                    load_mw = SafeNumericParser.parse_float(row["bank_load_mw"])
+                    load_mw = SafeNumericParser.parse_float(row["plant_dispatch_mw"])
                     thd = SafeNumericParser.parse_float(row["grid_thd_pct"])
                     amb = SafeNumericParser.parse_float(row["ambient_temp_c"])
                     seq = SafeNumericParser.parse_int(row["gateway_seq"])
                 except ValueError:
                     met.malformed_rows_dropped += 1
-                    self.quarantine.record("bank_dispatch", row_num, "PARSE_ERROR", row.get("telemetry_id", ""), st, -1, batch_lbl)
+                    self.quarantine.record("plant_dispatch", row_num, "PARSE_ERROR", row.get("telemetry_id", ""), st, -1, batch_lbl)
                     continue
 
                 if shifted:
@@ -1063,17 +1023,16 @@ class TelemetryConformationEngine:
                 local_key = self.clock.strip_local_key(row["local_ts"])
                 payload = {
                     "telemetry_id": row["telemetry_id"].strip(),
-                    "bank_id": bank_id,
-                    "bank_load_mw": load_mw,
+                    "plant_dispatch_mw": load_mw,
                     "grid_thd_pct": thd,
                     "ambient_temp_c": amb,
                 }
                 frames.append(
                     RawFrame(
-                        stream_name="bank_dispatch",
+                        stream_name="plant_dispatch",
                         row_num=row_num,
-                        raw_key=f"LOC:{local_key}|{bank_id}",
-                        logical_key=f"LOC:{local_key}|{bank_id}",
+                        raw_key=f"LOC:{local_key}",
+                        logical_key=f"LOC:{local_key}",
                         local_ts_raw=row["local_ts"].strip(),
                         ts_utc=ts_utc,
                         hour_index=hr_raw,
@@ -1107,7 +1066,7 @@ class TelemetryConformationEngine:
             if fr.seq_unwrapped:
                 met.seq_wrap_unwraps += 1
 
-            if stream_name in ("aeso_clearing", "bank_dispatch"):
+            if stream_name in ("aeso_clearing", "plant_dispatch"):
                 if high_watermark > 60000 and fr.unwrapped_seq < (high_watermark - 45000):
                     met.stale_sequence_frames_ignored += 1
                     self.quarantine.record(
@@ -1156,18 +1115,13 @@ class TelemetryConformationEngine:
             for fr in frames:
                 ts_iso = self.clock.format_utc_iso(fr.ts_utc) if fr.ts_utc is not None else ""
                 p = fr.payload
-                if stream_name == "commissioning":
-                    pmu_str = "" if p["pmu_audit_mw"] is None else f"{p['pmu_audit_mw']:.4f}"
+                if stream_name == "bank_power_metering":
                     writer.writerow([
-                        p["test_id"],
+                        p["metering_id"],
+                        fr.hour_index,
                         p["bank_id"],
-                        p["module_id"],
                         ts_iso,
-                        f"{p['nominal_mw']:.4f}",
-                        f"{p['verified_mw']:.4f}",
-                        pmu_str,
-                        f"{p['ambient_temp_c']:.2f}",
-                        p["operator_name"],
+                        f"{p['net_export_mw']:.6f}",
                         fr.gateway_seq,
                     ])
                 elif stream_name == "aeso_clearing":
@@ -1181,27 +1135,23 @@ class TelemetryConformationEngine:
                         f"{p['ffr_clearing_cad_mwh']:.4f}",
                         fr.gateway_seq,
                     ])
-                elif stream_name == "dcs_trips":
+                elif stream_name == "dcs_curtailment":
                     writer.writerow([
-                        p["event_id"],
-                        p["bank_id"],
+                        p["curtail_id"],
                         fr.hour_index,
                         ts_iso,
-                        p["alarm_code"],
-                        f"{p['curtailment_mwh']:.4f}",
-                        f"{p['duration_min']:.2f}",
-                        f"{p['grid_thd_pct']:.3f}",
+                        f"{p['curtailment_mwh']:.6f}",
+                        f"{p['grid_thd_pct']:.6f}",
                         f"{p['ambient_temp_c']:.2f}",
                         fr.gateway_seq,
                     ])
-                elif stream_name == "bank_dispatch":
+                elif stream_name == "plant_dispatch":
                     writer.writerow([
                         p["telemetry_id"],
                         fr.hour_index,
-                        p["bank_id"],
                         ts_iso,
-                        f"{p['bank_load_mw']:.2f}",
-                        f"{p['grid_thd_pct']:.3f}",
+                        f"{p['plant_dispatch_mw']:.6f}",
+                        f"{p['grid_thd_pct']:.6f}",
                         f"{p['ambient_temp_c']:.2f}",
                         fr.gateway_seq,
                     ])
@@ -1217,10 +1167,10 @@ class TelemetryConformationEngine:
     def run_all_streams(self) -> Dict[str, StreamStageMetrics]:
         """Conform all four raw historical CSV streams into clean row-level staging tables."""
         parsers: Dict[str, Callable[[str, StreamStageMetrics], List[RawFrame]]] = {
-            "commissioning": self._parse_commissioning_rows,
+            "bank_power_metering": self._parse_bank_power_rows,
             "aeso_clearing": self._parse_aeso_clearing_rows,
-            "dcs_trips": self._parse_dcs_trips_rows,
-            "bank_dispatch": self._parse_bank_dispatch_rows,
+            "dcs_curtailment": self._parse_dcs_curtailment_rows,
+            "plant_dispatch": self._parse_plant_dispatch_rows,
         }
         for stream_name, parse_fn in parsers.items():
             raw_path = self._raw_path(stream_name)
@@ -1246,28 +1196,35 @@ class StreamContinuityAuditor:
             return list(csv.DictReader(fh))
 
     def audit_continuity(self) -> Dict[str, Any]:
+        bpm = self._load("bank_power_metering")
         aeso = self._load("aeso_clearing")
-        disp = self._load("bank_dispatch")
-        trips = self._load("dcs_trips")
+        curt = self._load("dcs_curtailment")
+        disp = self._load("plant_dispatch")
 
+        bpm_keys = {(int(r["hour_index"]), r["bank_id"]) for r in bpm}
         aeso_hrs = {int(r["hour_index"]) for r in aeso}
-        disp_keys = {(int(r["hour_index"]), r["bank_id"]) for r in disp}
+        curt_hrs = {int(r["hour_index"]) for r in curt}
+        disp_hrs = {int(r["hour_index"]) for r in disp}
         expected_hrs = set(range(HOURS_IN_ARCHIVE))
-        expected_disp = {(h, b) for h in range(HOURS_IN_ARCHIVE) for b in VALID_BANKS}
+        expected_bpm = {(h, b) for h in range(HOURS_IN_ARCHIVE) for b in VALID_BANKS}
 
         dcs_clock_ok = 0
-        for r in trips:
+        for r in curt:
             hi = int(r["hour_index"])
-            ts = dt.datetime.strptime(r["event_ts_utc"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=dt.timezone.utc)
+            ts = dt.datetime.strptime(r["curtail_ts_utc"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=dt.timezone.utc)
             if 0 <= hi < HOURS_IN_ARCHIVE and MountainClockParser.utc_to_hour_index(ts) == hi:
                 dcs_clock_ok += 1
 
         return {
+            "bpm_missing_bank_hours": len(expected_bpm - bpm_keys),
+            "bpm_duplicate_bank_hours": len(bpm) - len(bpm_keys),
             "aeso_missing_hours": len(expected_hrs - aeso_hrs),
-            "dispatch_missing_bank_hours": len(expected_disp - disp_keys),
             "aeso_duplicate_hours": len(aeso) - len(aeso_hrs),
-            "dispatch_duplicate_bank_hours": len(disp) - len(disp_keys),
-            "dcs_trip_rows": len(trips),
+            "dispatch_missing_hours": len(expected_hrs - disp_hrs),
+            "dispatch_duplicate_hours": len(disp) - len(disp_hrs),
+            "dcs_missing_hours": len(expected_hrs - curt_hrs),
+            "dcs_duplicate_hours": len(curt) - len(curt_hrs),
+            "dcs_curtail_rows": len(curt),
             "dcs_utc_hour_consistent": dcs_clock_ok,
         }
 
@@ -1288,30 +1245,29 @@ class StagingVerifier:
         """Run continuity, uniqueness, unit-bounds, and UTC clock consistency checks."""
         findings: List[VerificationFinding] = []
 
-        comm = self._read_csv("commissioning")
+        bpm = self._read_csv("bank_power_metering")
         cont = self.continuity.audit_continuity()
 
-        comm_ids = [r["test_id"] for r in comm]
         findings.append(
             VerificationFinding(
-                check_id="V01_COMM_UNIQUE_IDS",
-                stream_name="commissioning",
-                passed=len(comm_ids) == len(set(comm_ids)) and len(comm_ids) > 0,
-                detail="Unique commissioning test IDs after replay deduplication",
-                observed=len(set(comm_ids)),
-                expected=len(comm_ids),
+                check_id="V01_BANK_POWER_CONTINUITY",
+                stream_name="bank_power_metering",
+                passed=cont["bpm_missing_bank_hours"] == 0 and cont["bpm_duplicate_bank_hours"] == 0,
+                detail="Continuous 78,840 bank-hour UTC net-export metering spine across all three banks",
+                observed=f"missing={cont['bpm_missing_bank_hours']}, dup={cont['bpm_duplicate_bank_hours']}",
+                expected="missing=0, dup=0",
             )
         )
 
-        max_ver_mw = max((float(r["verified_mw"]) for r in comm), default=0.0)
+        max_net_mw = max((float(r["net_export_mw"]) for r in bpm), default=0.0)
         findings.append(
             VerificationFinding(
-                check_id="V02_COMM_UNIT_SCALE",
-                stream_name="commissioning",
-                passed=0.5 <= max_ver_mw <= 25.0,
-                detail="All commissioning readings normalized to MW scale",
-                observed=round(max_ver_mw, 4),
-                expected="<= 25.0 MW",
+                check_id="V02_BANK_POWER_UNIT_SCALE",
+                stream_name="bank_power_metering",
+                passed=1.0 <= max_net_mw <= 100.0,
+                detail="All bank power readings normalized from kW/MW packets to canonical MW scale",
+                observed=round(max_net_mw, 4),
+                expected="<= 100.0 MW",
             )
         )
 
@@ -1328,23 +1284,27 @@ class StagingVerifier:
 
         findings.append(
             VerificationFinding(
-                check_id="V04_DISPATCH_BANK_HOUR_CONTINUITY",
-                stream_name="bank_dispatch",
-                passed=cont["dispatch_missing_bank_hours"] == 0 and cont["dispatch_duplicate_bank_hours"] == 0,
-                detail="Continuous 78,840 bank-hour UTC dispatch spine across all three banks",
-                observed=f"missing={cont['dispatch_missing_bank_hours']}, dup={cont['dispatch_duplicate_bank_hours']}",
+                check_id="V04_DISPATCH_HOURLY_CONTINUITY",
+                stream_name="plant_dispatch",
+                passed=cont["dispatch_missing_hours"] == 0 and cont["dispatch_duplicate_hours"] == 0,
+                detail="Continuous 26,280-hour UTC plant dispatch telemetry spine without gaps or duplicates",
+                observed=f"missing={cont['dispatch_missing_hours']}, dup={cont['dispatch_duplicate_hours']}",
                 expected="missing=0, dup=0",
             )
         )
 
         findings.append(
             VerificationFinding(
-                check_id="V05_DCS_UTC_HOUR_CONSISTENCY",
-                stream_name="dcs_trips",
-                passed=cont["dcs_trip_rows"] > 0 and cont["dcs_utc_hour_consistent"] == cont["dcs_trip_rows"],
-                detail="Every DCS curtailment event carries a UTC-consistent hour_index inside [0, 26279]",
-                observed=f"{cont['dcs_utc_hour_consistent']}/{cont['dcs_trip_rows']}",
-                expected=f"{cont['dcs_trip_rows']}/{cont['dcs_trip_rows']}",
+                check_id="V05_DCS_CURTAIL_UTC_CONTINUITY",
+                stream_name="dcs_curtailment",
+                passed=(
+                    cont["dcs_missing_hours"] == 0
+                    and cont["dcs_duplicate_hours"] == 0
+                    and cont["dcs_utc_hour_consistent"] == HOURS_IN_ARCHIVE
+                ),
+                detail="Continuous 26,280-hour UTC DCS forced curtailment spine aligned to UTC hour_index",
+                observed=f"missing={cont['dcs_missing_hours']}, dup={cont['dcs_duplicate_hours']}, utc_ok={cont['dcs_utc_hour_consistent']}",
+                expected=f"missing=0, dup=0, utc_ok={HOURS_IN_ARCHIVE}",
             )
         )
 
@@ -1398,16 +1358,16 @@ class PipelineHealthReporter:
             for name, a in sorted(audits.items()):
                 status = "CLEAN" if a.is_clean() else "ISSUES"
                 lines.append(
-                    f"  - {name:18s}: {status} | raw={a.raw_rows:6d} | aborts={a.quarantined_status_rows:3d} "
-                    f"| replays={a.replay_tagged_rows:4d} | kw={a.kw_unit_rows:3d} | wraps={a.seq_wrap_events}"
+                    f"  - {name:20s}: {status} | raw={a.raw_rows:6d} | aborts={a.quarantined_status_rows:3d} "
+                    f"| replays={a.replay_tagged_rows:4d} | kw={a.kw_unit_rows:5d} | wraps={a.seq_wrap_events}"
                 )
         if metrics:
             lines.append("Staged Outputs:")
             for name, m in sorted(metrics.items()):
                 lines.append(
-                    f"  - {name:18s}: staged={m.staged_rows_written:6d} (raw={m.raw_rows_read:6d}, "
+                    f"  - {name:20s}: staged={m.staged_rows_written:6d} (raw={m.raw_rows_read:6d}, "
                     f"aborts={m.quarantined_aborts:3d}, dedup={m.duplicate_frames_superseded:4d}, "
-                    f"stale={m.stale_sequence_frames_ignored:4d}, units={m.unit_conversions_applied:3d}) "
+                    f"stale={m.stale_sequence_frames_ignored:4d}, units={m.unit_conversions_applied:5d}) "
                     f"[{m.min_ts_utc} .. {m.max_ts_utc}]"
                 )
         if verifications:
@@ -1422,17 +1382,15 @@ def summarize_stream_distributions(output_dir: str) -> Dict[str, Dict[str, float
     """Compute lightweight descriptive row-count and bounds telemetry on staged files."""
     summary: Dict[str, Dict[str, float]] = {}
 
-    comm_path = os.path.join(output_dir, STAGED_OUTPUT_FILES["commissioning"])
-    if os.path.isfile(comm_path):
-        with open(comm_path, "r", encoding="utf-8", newline="") as fh:
+    bpm_path = os.path.join(output_dir, STAGED_OUTPUT_FILES["bank_power_metering"])
+    if os.path.isfile(bpm_path):
+        with open(bpm_path, "r", encoding="utf-8", newline="") as fh:
             rows = list(csv.DictReader(fh))
-        ver_vals = [float(r["verified_mw"]) for r in rows]
-        pmu_vals = [float(r["pmu_audit_mw"]) for r in rows if r["pmu_audit_mw"] != ""]
-        summary["commissioning"] = {
+        net_vals = [float(r["net_export_mw"]) for r in rows]
+        summary["bank_power_metering"] = {
             "rows": float(len(rows)),
-            "pmu_rows": float(len(pmu_vals)),
-            "min_verified_mw": min(ver_vals) if ver_vals else 0.0,
-            "max_verified_mw": max(ver_vals) if ver_vals else 0.0,
+            "min_net_export_mw": min(net_vals) if net_vals else 0.0,
+            "max_net_export_mw": max(net_vals) if net_vals else 0.0,
         }
 
     aeso_path = os.path.join(output_dir, STAGED_OUTPUT_FILES["aeso_clearing"])
@@ -1448,26 +1406,26 @@ def summarize_stream_distributions(output_dir: str) -> Dict[str, Dict[str, float
             "median_supply_mw": statistics.median(s_vals) if s_vals else 0.0,
         }
 
-    trips_path = os.path.join(output_dir, STAGED_OUTPUT_FILES["dcs_trips"])
-    if os.path.isfile(trips_path):
-        with open(trips_path, "r", encoding="utf-8", newline="") as fh:
+    curt_path = os.path.join(output_dir, STAGED_OUTPUT_FILES["dcs_curtailment"])
+    if os.path.isfile(curt_path):
+        with open(curt_path, "r", encoding="utf-8", newline="") as fh:
             rows = list(csv.DictReader(fh))
         curt_vals = [float(r["curtailment_mwh"]) for r in rows]
-        summary["dcs_trips"] = {
+        summary["dcs_curtailment"] = {
             "rows": float(len(rows)),
             "min_curtailment_mwh": min(curt_vals) if curt_vals else 0.0,
             "max_curtailment_mwh": max(curt_vals) if curt_vals else 0.0,
         }
 
-    disp_path = os.path.join(output_dir, STAGED_OUTPUT_FILES["bank_dispatch"])
+    disp_path = os.path.join(output_dir, STAGED_OUTPUT_FILES["plant_dispatch"])
     if os.path.isfile(disp_path):
         with open(disp_path, "r", encoding="utf-8", newline="") as fh:
             rows = list(csv.DictReader(fh))
-        l_vals = [float(r["bank_load_mw"]) for r in rows]
-        summary["bank_dispatch"] = {
+        l_vals = [float(r["plant_dispatch_mw"]) for r in rows]
+        summary["plant_dispatch"] = {
             "rows": float(len(rows)),
-            "min_bank_load_mw": min(l_vals) if l_vals else 0.0,
-            "max_bank_load_mw": max(l_vals) if l_vals else 0.0,
+            "min_plant_dispatch_mw": min(l_vals) if l_vals else 0.0,
+            "max_plant_dispatch_mw": max(l_vals) if l_vals else 0.0,
         }
 
     return summary

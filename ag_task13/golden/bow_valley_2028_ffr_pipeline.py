@@ -2,8 +2,9 @@
 """Bow Valley Hydrogen and Storage Corp. - 2028 AESO Firm FFR Bid Sizing Pipeline.
 
 Executes the Strathmore historical staging ETL (bow_valley_scada_historian_etl.py)
-on the raw 2025-2027 operational exports, loads the scheduled HVDC intertie maintenance
-calendar, 2028 AESO wind/supply outlook, and 2028 bid tier schedule, computes all three
+on the raw 2025-2027 operational exports, loads the glycol cooling-manifold NDJSON log,
+scheduled HVDC intertie maintenance calendar, 2028 AESO wind/supply outlook, EMS
+governor firmware mode SQLite schedule, and 2028 bid tier schedule, computes all three
 independent physical and commercial inputs, evaluates the Schedule BV-FFR-2028 Newsvendor
 valuation curve across all six discrete MW bid blocks, and writes bow_valley_2028_ffr_bid.json.
 
@@ -18,6 +19,7 @@ import csv
 import json
 import math
 import os
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -25,11 +27,13 @@ from typing import Dict, List, Tuple
 
 import numpy as np
 import openpyxl
+from scipy.optimize import minimize
 
 
 TIERS = ("T025", "T050", "T075", "T100", "T125", "T150")
 TRANCHES = ("Low_Wind", "Moderate_Wind", "High_Wind")
 BANKS = ("Bank_A", "Bank_B", "Bank_C")
+GOV_MODES = ("G1_SOFT", "G2_STANDARD", "G3_FIRM", "G4_TIGHT")
 
 # Schedule BV-FFR-2028 filed commercial parameters
 P_PEN_CAD_PER_MWH = 6800.0
@@ -37,7 +41,6 @@ N_CALLS_HR = 1150.0
 SIGMA_OP_MW = 4.6
 F_COINC = 0.145
 SETTLE_SHARE = 1.00
-N_MOD_PER_BANK = 8
 N_HIST_HOURS = 26280
 
 
@@ -68,39 +71,51 @@ def run_staging_etl(target_dir: str, staged_dir: str) -> Dict:
         return json.load(fh)
 
 
-def estimate_fast_ramp_headroom(staged_comm_csv: str) -> Dict[str, float]:
-    """Invert HMI-anchored repowered Bank A/B commissioning via Bank C PMU forward EIV slope."""
-    rows = []
-    with open(staged_comm_csv, "r", encoding="utf-8", newline="") as fh:
+def estimate_fast_ramp_headroom(staged_bpm_csv: str, cooling_jsonl: str) -> Dict[str, float]:
+    """Unmix gross converter fast-ramp headroom from BTM liquefaction draw via multi-lag Gaussian SOBI."""
+    p_net = {b: np.zeros(N_HIST_HOURS, dtype=float) for b in BANKS}
+    with open(staged_bpm_csv, "r", encoding="utf-8", newline="") as fh:
         for r in csv.DictReader(fh):
-            pmu = None if r["pmu_audit_mw"] == "" else float(r["pmu_audit_mw"])
-            rows.append((r["bank_id"], r["module_id"], float(r["nominal_mw"]), float(r["verified_mw"]), pmu))
+            p_net[r["bank_id"]][int(r["hour_index"])] = float(r["net_export_mw"])
 
-    mod_pilot: Dict[str, List[Tuple[float, float]]] = {}
-    bank_mod_dv: Dict[str, Dict[str, List[float]]] = {b: {} for b in BANKS}
-    bank_mod_pmu: Dict[str, Dict[str, List[float]]] = {b: {} for b in BANKS}
-    for bank, mod, nom, ver, pmu in rows:
-        bank_mod_dv[bank].setdefault(mod, []).append(ver - nom)
-        if pmu is not None:
-            bank_mod_pmu[bank].setdefault(mod, []).append(pmu)
-            if bank == "Bank_C":
-                mod_pilot.setdefault(mod, []).append((ver - nom, pmu - nom))
+    h_cool = {b: np.zeros(N_HIST_HOURS, dtype=float) for b in BANKS}
+    zero_h: List[float] = []
+    with open(cooling_jsonl, "r", encoding="utf-8") as fh:
+        for line in fh:
+            rec = json.loads(line)
+            if rec["record_type"] == "OPERATING":
+                h_cool[rec["bank_id"]][int(rec["hour_index"])] = float(rec["heat_rejection_mwth"])
+            elif rec["record_type"] == "ZERO_LOAD_CHECK":
+                zero_h.append(float(rec["heat_rejection_mwth"]))
 
-    mod_dv = np.array([np.mean([x[0] for x in v]) for v in mod_pilot.values()])
-    mod_db = np.array([np.mean([x[1] for x in v]) for v in mod_pilot.values()])
-    k_hat = float(np.dot(mod_db, mod_dv) / np.dot(mod_db, mod_db))
+    bank_ffr: Dict[str, float] = {}
+    k1_vals: List[float] = []
+    k2_vals: List[float] = []
+    for b in BANKS:
+        X = np.column_stack([p_net[b], h_cool[b]])
+        Xc = X - X.mean(axis=0)
+        R0 = (Xc.T @ Xc) / Xc.shape[0]
+        R1 = (Xc[1:].T @ Xc[:-1]) / (Xc.shape[0] - 1)
+        _, vecs = np.linalg.eig(R1 @ np.linalg.inv(R0))
+        slopes = [float(vecs[1, j].real / vecs[0, j].real) for j in range(2)]
+        if slopes[0] >= slopes[1]:
+            k1, k2 = slopes[0], -slopes[1]
+        else:
+            k1, k2 = slopes[1], -slopes[0]
+        k1_vals.append(k1)
+        k2_vals.append(k2)
+        bank_ffr[b] = float((k2 * np.mean(p_net[b]) + np.mean(h_cool[b])) / (k1 + k2))
 
-    nom_per_mod = rows[0][2]
-    bank_a = float(sum(nom_per_mod + float(np.mean(v)) / k_hat for v in bank_mod_dv["Bank_A"].values()))
-    bank_b = float(sum(nom_per_mod + float(np.mean(v)) / k_hat for v in bank_mod_dv["Bank_B"].values()))
-    bank_c = float(sum(float(np.mean(v)) for v in bank_mod_pmu["Bank_C"].values()))
+    c_eff = sum(bank_ffr.values())
     return {
-        "Bank_A_mw": round(bank_a, 2),
-        "Bank_B_mw": round(bank_b, 2),
-        "Bank_C_mw": round(bank_c, 2),
-        "Facility_Ceff_mw": round(bank_a + bank_b + bank_c, 2),
-        "c_eff_exact": bank_a + bank_b + bank_c,
-        "k_hat": round(k_hat, 4),
+        "Bank_A_mw": round(bank_ffr["Bank_A"], 2),
+        "Bank_B_mw": round(bank_ffr["Bank_B"], 2),
+        "Bank_C_mw": round(bank_ffr["Bank_C"], 2),
+        "Facility_Ceff_mw": round(c_eff, 2),
+        "c_eff_exact": c_eff,
+        "k1_mean": round(float(np.mean(k1_vals)), 4),
+        "k2_mean": round(float(np.mean(k2_vals)), 4),
+        "zero_mean_h": round(float(np.mean(zero_h)), 4),
     }
 
 
@@ -185,49 +200,81 @@ def estimate_2028_clearing_margin(
     }
 
 
-def estimate_curtailment_risk(
-    staged_trips_csv: str,
+def estimate_open_loop_curtailment(
+    staged_curt_csv: str,
     staged_dispatch_csv: str,
+    gov_modes_db: str,
     tier_mw: Dict[str, float],
 ) -> Dict:
-    """Fit bilinear shared-bus 3-bank trip rate model and score simultaneous equal-bank dispatch."""
-    bank_map = {b: i for i, b in enumerate(BANKS)}
-    loads = np.zeros((N_HIST_HOURS, 3), dtype=float)
+    """Identify open-loop load-curtailment law via 4-mode Ljung (1974) closed-loop Gaussian FIML."""
+    curt_mwh = np.zeros(N_HIST_HOURS, dtype=float)
+    with open(staged_curt_csv, "r", encoding="utf-8", newline="") as fh:
+        for r in csv.DictReader(fh):
+            curt_mwh[int(r["hour_index"])] = float(r["curtailment_mwh"])
+
+    load_mw = np.zeros(N_HIST_HOURS, dtype=float)
+    grid_thd = np.zeros(N_HIST_HOURS, dtype=float)
     with open(staged_dispatch_csv, "r", encoding="utf-8", newline="") as fh:
         for r in csv.DictReader(fh):
-            loads[int(r["hour_index"]), bank_map[r["bank_id"]]] = float(r["bank_load_mw"])
+            hi = int(r["hour_index"])
+            load_mw[hi] = float(r["plant_dispatch_mw"])
+            grid_thd[hi] = float(r["grid_thd_pct"])
 
-    trips_mat = np.zeros((N_HIST_HOURS, 3), dtype=int)
-    sevs: List[float] = []
-    with open(staged_trips_csv, "r", encoding="utf-8", newline="") as fh:
-        for r in csv.DictReader(fh):
-            trips_mat[int(r["hour_index"]), bank_map[r["bank_id"]]] += 1
-            sevs.append(float(r["curtailment_mwh"]))
+    mode_map = {m: i for i, m in enumerate(GOV_MODES)}
+    mode_ids = np.full(N_HIST_HOURS, -1, dtype=int)
+    conn = sqlite3.connect(gov_modes_db)
+    try:
+        for mcode, st_h, en_h in conn.execute("SELECT mode_code, start_hour, end_hour FROM governor_schedule_blocks"):
+            mode_ids[int(st_h):int(en_h)] = mode_map[mcode]
+    finally:
+        conn.close()
 
-    d_mwh = float(np.mean(sevs))
-    l_other = np.sum(loads, axis=1, keepdims=True) - loads
-    li_flat = loads.reshape(-1)
-    lo_flat = l_other.reshape(-1)
-    y_rate_1k = trips_mat.reshape(-1).astype(float) * 1000.0
+    x = load_mw / 100.0
+    w = grid_thd - float(np.mean(grid_thd))
+    cov_list: List[Tuple[int, np.ndarray]] = []
+    for m in range(4):
+        mk = mode_ids == m
+        nm = int(np.sum(mk))
+        Wm = np.column_stack([np.ones(nm), w[mk]])
+        xm = x[mk] - Wm @ np.linalg.lstsq(Wm, x[mk], rcond=None)[0]
+        ym = curt_mwh[mk] - Wm @ np.linalg.lstsq(Wm, curt_mwh[mk], rcond=None)[0]
+        cov_list.append((nm, np.cov(np.vstack([xm, ym]), ddof=2)))
 
-    X_j = np.column_stack([np.ones_like(li_flat), li_flat, li_flat * lo_flat])
-    b_j = np.linalg.lstsq(X_j, y_rate_1k, rcond=None)[0]
-    lam0, b_own, b_cross = float(b_j[0]), float(b_j[1]), float(b_j[2])
+    def nll(th: np.ndarray) -> float:
+        b = th[0]
+        ks = th[1:5]
+        se2 = math.exp(th[5])
+        sn2 = math.exp(th[6])
+        tot = 0.0
+        for (nm, cm), km in zip(cov_list, ks):
+            den = (1.0 + b * km) ** 2
+            if den < 1e-8:
+                return 1e12
+            vL = (sn2 + km * km * se2) / den
+            vY = (b * b * sn2 + se2) / den
+            cLY = (b * sn2 - km * se2) / den
+            det = vL * vY - cLY * cLY
+            if det <= 1e-12:
+                return 1e12
+            tr = (vY * cm[0, 0] + vL * cm[1, 1] - 2.0 * cLY * cm[0, 1]) / det
+            tot += 0.5 * nm * (math.log(det) + tr)
+        return float(tot)
 
-    e_trip = {}
-    for t in TIERS:
-        k = tier_mw[t]
-        li = k / 3.0
-        lo = 2.0 * k / 3.0
-        rate_1k = max(0.0, lam0 + b_own * li + b_cross * li * lo)
-        e_trip[t] = 3.0 * 8.760 * rate_1k * d_mwh
+    bounds = [(0.0, 50.0)] + [(0.0, 5.0)] * 4 + [(-6.0, 6.0), (-6.0, 6.0)]
+    best = min(
+        (minimize(nll, [b0, 0.15, 0.28, 0.42, 0.55, 0.8, -2.0], method="L-BFGS-B", bounds=bounds) for b0 in (4.0, 10.0, 18.0)),
+        key=lambda r: r.fun,
+    )
+    beta_hat = float(best.x[0])
+    alpha_hat = float(np.mean(curt_mwh) - beta_hat * np.mean(x))
+    nll_sat = float(sum(0.5 * nm * (math.log(float(np.linalg.det(cm))) + 2.0) for nm, cm in cov_list))
+    lrt_oid = float(2.0 * (best.fun - nll_sat))
 
+    e_trip = {t: 8760.0 * max(0.0, alpha_hat + beta_hat * (tier_mw[t] / 100.0)) for t in TIERS}
     return {
-        "lam0": lam0,
-        "b_own": b_own,
-        "b_cross": b_cross,
-        "b_cross_1e6": b_cross * 1000.0,
-        "d_mwh": d_mwh,
+        "alpha": alpha_hat,
+        "beta": beta_hat,
+        "lrt_oid": lrt_oid,
         "e_trip": e_trip,
     }
 
@@ -248,15 +295,19 @@ def run_pipeline(target_dir: str, output_json: str | None = None) -> Dict:
 
     with tempfile.TemporaryDirectory() as staged_dir:
         run_staging_etl(target_dir, staged_dir)
-        s1 = estimate_fast_ramp_headroom(os.path.join(staged_dir, "staged_commissioning_tests.csv"))
+        s1 = estimate_fast_ramp_headroom(
+            os.path.join(staged_dir, "staged_bank_power_metering.csv"),
+            os.path.join(target_dir, "cooling_manifold_telemetry_2025_2027.jsonl"),
+        )
         s2 = estimate_2028_clearing_margin(
             os.path.join(staged_dir, "staged_aeso_clearing.csv"),
             os.path.join(target_dir, "aeso_intertie_maintenance_2025_2027.csv"),
             os.path.join(target_dir, "aeso_2028_wind_reserve_outlook.csv"),
         )
-        s3 = estimate_curtailment_risk(
-            os.path.join(staged_dir, "staged_dcs_trips.csv"),
-            os.path.join(staged_dir, "staged_bank_dispatch.csv"),
+        s3 = estimate_open_loop_curtailment(
+            os.path.join(staged_dir, "staged_dcs_curtailment.csv"),
+            os.path.join(staged_dir, "staged_plant_dispatch.csv"),
+            os.path.join(target_dir, "ems_governor_modes.db"),
             tier_mw,
         )
 
@@ -272,7 +323,6 @@ def run_pipeline(target_dir: str, output_json: str | None = None) -> Dict:
         net_m = gross_m - short_pen_m - trip_pen_m
         tier_curve[t] = {
             "commitment_mw": k,
-            "per_bank_dispatch_mw": round(k / 3.0, 4),
             "gross_revenue_cad_m": round(gross_m, 4),
             "expected_shortfall_mw": round(short_mw, 4),
             "expected_shortfall_mwh": round(short_mwh, 2),
@@ -294,7 +344,9 @@ def run_pipeline(target_dir: str, output_json: str | None = None) -> Dict:
             "Bank_B_mw": s1["Bank_B_mw"],
             "Bank_C_mw": s1["Bank_C_mw"],
             "Facility_Ceff_mw": s1["Facility_Ceff_mw"],
-            "structural_forward_slope_k": s1["k_hat"],
+            "mean_converter_heat_ratio_k1": s1["k1_mean"],
+            "mean_auxiliary_heat_ratio_k2": s1["k2_mean"],
+            "cold_standby_zero_offset_mwth": s1["zero_mean_h"],
         },
         "clearing_margin_2028": {
             "structural_supply_slope_cad_mwh_per_mw": s2["beta_iv"],
@@ -307,13 +359,12 @@ def run_pipeline(target_dir: str, output_json: str | None = None) -> Dict:
             "R_net_cad_k_mw_yr": s2["R_net_cad_k_mw_yr"],
         },
         "curtailment_risk_envelope": {
-            "baseline_rate_per_1000_bank_hr": round(s3["lam0"], 4),
-            "own_load_slope_per_1000_bank_hr_mw": round(s3["b_own"], 4),
-            "cross_bank_coupling_per_1e6_mw2_bank_hr": round(s3["b_cross_1e6"], 2),
-            "mean_severity_mwh_per_trip": round(s3["d_mwh"], 2),
-            "simultaneous_exposure_075mw_mwh_yr": int(round(s3["e_trip"]["T075"])),
-            "simultaneous_exposure_100mw_mwh_yr": int(round(s3["e_trip"]["T100"])),
-            "simultaneous_exposure_125mw_mwh_yr": int(round(s3["e_trip"]["T125"])),
+            "open_loop_baseline_mwh_per_hr": round(s3["alpha"], 4),
+            "open_loop_slope_mwh_per_hr_per_100mw": round(s3["beta"], 3),
+            "overidentification_lrt_5df": round(s3["lrt_oid"], 2),
+            "open_loop_exposure_025mw_mwh_yr": int(round(s3["e_trip"]["T025"])),
+            "open_loop_exposure_100mw_mwh_yr": int(round(s3["e_trip"]["T100"])),
+            "open_loop_exposure_125mw_mwh_yr": int(round(s3["e_trip"]["T125"])),
         },
         "tier_valuation_curve": tier_curve,
     }
@@ -336,7 +387,7 @@ def main() -> int:
     print(f"Expected Net Annual Contract Value: CAD {out['expected_net_annual_value_cad_m']:.2f}M")
     print(f"Facility Effective Ramp Headroom:   {out['fast_ramp_headroom_mw']['Facility_Ceff_mw']:.2f} MW")
     print(f"Projected 2028 Annual Net Margin:   {out['clearing_margin_2028']['R_net_cad_k_mw_yr']:.1f} CAD k/MW-yr")
-    print(f"T125 Simultaneous Curtailment Risk: {out['curtailment_risk_envelope']['simultaneous_exposure_125mw_mwh_yr']:,d} MWh/yr")
+    print(f"T125 Open-Loop Curtailment Risk:    {out['curtailment_risk_envelope']['open_loop_exposure_125mw_mwh_yr']:,d} MWh/yr")
     return 0
 
 

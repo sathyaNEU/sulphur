@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Run the shipped staging ETL on target/, recompute all Step 1-3 and tier figures,
-and emit generator/figures.json and generator/effort.json for ag_task13 v4.
+"""Run the shipped staging ETL on target/, recompute all v5 Step 1-3 and tier figures,
+and emit generator/figures.json and generator/effort.json for ag_task13 v5.
 """
 import csv
 import json
 import os
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -43,25 +44,47 @@ def run_shipped_etl(target_dir: str, staged_dir: str) -> dict:
 
 
 def load_world_from_bundle(target_dir: str, staged_dir: str) -> dict:
-    """Reconstruct exact analysis tables strictly from staged CSVs + 2028 target files."""
-    # 1) Staged commissioning tests (6,720 rows across 24 modules)
-    s1_rows = []
-    with open(os.path.join(staged_dir, "staged_commissioning_tests.csv"), "r", encoding="utf-8", newline="") as fh:
-        for idx, r in enumerate(csv.DictReader(fh)):
-            pmu = None if r["pmu_audit_mw"] == "" else float(r["pmu_audit_mw"])
-            s1_rows.append((
-                r["bank_id"],
-                r["module_id"],
-                idx,
-                float(r["nominal_mw"]),
-                float(r["verified_mw"]),
-                pmu,
-            ))
-    expected_s1 = 3 * core.N_MOD_PER_BANK * core.N_TESTS_PER_MOD
-    assert len(s1_rows) == expected_s1, f"Expected {expected_s1} commissioning rows, got {len(s1_rows)}"
+    """Reconstruct exact analysis tables strictly from staged CSVs + NDJSON + SQLite + 2028 target files."""
+    n_hrs = core.S1_N_HRS
+
+    # 1) Staged 3-bank bidirectional revenue power metering (78,840 bank-hours) + NDJSON glycol calorimeter telemetry
+    s1_banks = {
+        b: {
+            "p_net": np.zeros(n_hrs, dtype=float),
+            "h_cool": np.zeros(n_hrs, dtype=float),
+        }
+        for b in core.BANK_NAMES
+    }
+    seen_bpm = 0
+    with open(os.path.join(staged_dir, "staged_bank_power_metering.csv"), "r", encoding="utf-8", newline="") as fh:
+        for r in csv.DictReader(fh):
+            hi = int(r["hour_index"])
+            b = r["bank_id"]
+            s1_banks[b]["p_net"][hi] = float(r["net_export_mw"])
+            seen_bpm += 1
+    assert seen_bpm == n_hrs * 3, f"Expected {n_hrs * 3} bank_power_metering rows, got {seen_bpm}"
+
+    seen_cool = 0
+    s1_zero_checks = []
+    with open(os.path.join(target_dir, "cooling_manifold_telemetry_2025_2027.jsonl"), "r", encoding="utf-8") as fh:
+        for line in fh:
+            rec = json.loads(line)
+            rtype = rec["record_type"]
+            if rtype == "OPERATING":
+                s1_banks[rec["bank_id"]]["h_cool"][int(rec["hour_index"])] = float(rec["heat_rejection_mwth"])
+                seen_cool += 1
+            elif rtype == "ZERO_LOAD_CHECK":
+                chk_num = int(rec["check_id"].split("-")[-1])
+                s1_zero_checks.append((
+                    rec["bank_id"],
+                    chk_num,
+                    float(rec["net_export_mw"]),
+                    float(rec["heat_rejection_mwth"]),
+                ))
+    assert seen_cool == n_hrs * 3, f"Expected {n_hrs * 3} OPERATING calorimeter rows, got {seen_cool}"
+    assert len(s1_zero_checks) == 3 * core.S1_N_ZERO_CHECKS, f"Expected 36 zero-load checks, got {len(s1_zero_checks)}"
 
     # 2) Staged historical AESO clearing (26,280 hrs)
-    n_hrs = 26280
     tr_map = {t: i for i, t in enumerate(core.TRANCHES)}
     tr_ids_hist = np.zeros(n_hrs, dtype=int)
     load_z_hist = np.zeros(n_hrs, dtype=float)
@@ -78,7 +101,7 @@ def load_world_from_bundle(target_dir: str, staged_dir: str) -> dict:
             seen_aeso += 1
     assert seen_aeso == n_hrs, f"Expected {n_hrs} AESO clearing rows, got {seen_aeso}"
 
-    # 3) Scheduled multi-day HVDC intertie maintenance derates (expanded to hourly UTC)
+    # 3) Scheduled multi-day HVDC intertie maintenance derates
     corr_map = {c: i for i, c in enumerate(CORRIDORS)}
     z_by_corr = np.zeros((n_hrs, 3), dtype=float)
     outage_blocks = []
@@ -114,59 +137,71 @@ def load_world_from_bundle(target_dir: str, staged_dir: str) -> dict:
             seen_plan += 1
     assert seen_plan == n_plan, f"Expected {n_plan} 2028 outlook rows, got {seen_plan}"
 
-    # 5) Staged 3-bank SCADA dispatch telemetry (78,840 bank-hours)
-    bank_map = {b: i for i, b in enumerate(core.BANK_NAMES)}
-    loads = np.zeros((n_hrs, 3), dtype=float)
-    grid_thd = np.zeros(n_hrs, dtype=float)
+    # 5) Staged hourly DCS forced curtailment (26,280 hrs) and plant dispatch telemetry (26,280 hrs)
+    curt_mwh = np.zeros(n_hrs, dtype=float)
+    seen_curt = 0
+    with open(os.path.join(staged_dir, "staged_dcs_curtailment.csv"), "r", encoding="utf-8", newline="") as fh:
+        for r in csv.DictReader(fh):
+            hi = int(r["hour_index"])
+            curt_mwh[hi] = float(r["curtailment_mwh"])
+            seen_curt += 1
+    assert seen_curt == n_hrs, f"Expected {n_hrs} DCS curtailment rows, got {seen_curt}"
+
+    load_mw = np.zeros(n_hrs, dtype=float)
+    grid_thd_pct = np.zeros(n_hrs, dtype=float)
     amb_temp = np.zeros(n_hrs, dtype=float)
-    seen_bd = 0
-    with open(os.path.join(staged_dir, "staged_bank_dispatch.csv"), "r", encoding="utf-8", newline="") as fh:
+    seen_pd = 0
+    with open(os.path.join(staged_dir, "staged_plant_dispatch.csv"), "r", encoding="utf-8", newline="") as fh:
         for r in csv.DictReader(fh):
             hi = int(r["hour_index"])
-            bi = bank_map[r["bank_id"]]
-            loads[hi, bi] = float(r["bank_load_mw"])
-            grid_thd[hi] = float(r["grid_thd_pct"])
+            load_mw[hi] = float(r["plant_dispatch_mw"])
+            grid_thd_pct[hi] = float(r["grid_thd_pct"])
             amb_temp[hi] = float(r["ambient_temp_c"])
-            seen_bd += 1
-    assert seen_bd == n_hrs * 3, f"Expected {n_hrs * 3} bank_dispatch rows, got {seen_bd}"
+            seen_pd += 1
+    assert seen_pd == n_hrs, f"Expected {n_hrs} plant dispatch rows, got {seen_pd}"
 
-    # 6) Staged bank-tagged DCS curtailment trips
-    trips_mat = np.zeros((n_hrs, 3), dtype=int)
-    trips_mwh = np.zeros((n_hrs, 3), dtype=float)
-    trip_events = []
-    with open(os.path.join(staged_dir, "staged_dcs_trips.csv"), "r", encoding="utf-8", newline="") as fh:
-        for r in csv.DictReader(fh):
-            hi = int(r["hour_index"])
-            b_id = r["bank_id"]
-            bi = bank_map[b_id]
-            cmwh = float(r["curtailment_mwh"])
-            trips_mat[hi, bi] += 1
-            trips_mwh[hi, bi] += cmwh
-            trip_events.append((
-                hi,
-                b_id,
-                cmwh,
-                float(r["duration_min"]),
-                float(r["grid_thd_pct"]),
-                float(r["ambient_temp_c"]),
-            ))
+    # 6) SQLite EMS proportional governor firmware mode schedule
+    mode_map = {m: i for i, m in enumerate(core.S3_MODES)}
+    mode_ids = np.full(n_hrs, -1, dtype=int)
+    gov_blocks = []
+    conn = sqlite3.connect(os.path.join(target_dir, "ems_governor_modes.db"))
+    try:
+        cur = conn.execute(
+            "SELECT block_id, mode_code, start_hour, end_hour, firmware_rev "
+            "FROM governor_schedule_blocks ORDER BY start_hour"
+        )
+        for bid, mcode, st_h, en_h, fw in cur.fetchall():
+            mi = mode_map[mcode]
+            mode_ids[int(st_h):int(en_h)] = mi
+            gov_blocks.append({
+                "block_id": bid,
+                "mode_code": mcode,
+                "mode_idx": mi,
+                "start_hour": int(st_h),
+                "end_hour": int(en_h),
+                "firmware_rev": fw,
+            })
+    finally:
+        conn.close()
+    assert int(np.sum(mode_ids < 0)) == 0, "Unassigned hour_index in ems_governor_modes.db"
 
-    # 7) Verify 2028 plant module inventory and 6-tier schedule workbook
+    # 7) Verify 2028 plant metering register and 6-tier schedule workbook
     wb = openpyxl.load_workbook(os.path.join(target_dir, "plant_dispatch_envelope_2028.xlsx"), data_only=False)
-    ws_mod = wb["Module_Inventory"]
-    mod_count = sum(1 for row in ws_mod.iter_rows(min_row=2, max_row=25, values_only=True) if row[0])
-    assert mod_count == 24, f"Expected 24 modules in Module_Inventory, got {mod_count}"
+    ws_reg = wb["Bank_Metering_Register"]
+    reg_banks = [row[0] for row in ws_reg.iter_rows(min_row=2, values_only=True) if row[0]]
+    assert reg_banks == list(core.BANK_NAMES), f"Unexpected banks in Bank_Metering_Register: {reg_banks}"
 
     ws_tier = wb["Bid_Tier_Schedule_2028"]
     tier_mw_xlsx = {}
     for row in ws_tier.iter_rows(min_row=2, values_only=True):
         if row[0] in core.TIERS:
             tier_mw_xlsx[row[0]] = float(row[1])
-            assert int(row[3]) == 8760, f"Unexpected contract hours for {row[0]}: {row[3]}"
+            assert int(row[2]) == 8760, f"Unexpected contract hours for {row[0]}: {row[2]}"
     assert tier_mw_xlsx == core.TIER_MW, f"XLSX TIER_MW mismatch: {tier_mw_xlsx}"
 
     return {
-        "s1_rows": s1_rows,
+        "s1_banks": s1_banks,
+        "s1_zero_checks": s1_zero_checks,
         "s2_hist": {
             "tranche_id": tr_ids_hist,
             "load_z": load_z_hist,
@@ -181,15 +216,78 @@ def load_world_from_bundle(target_dir: str, staged_dir: str) -> dict:
             "load_z": load_z_28,
             "s_comp": s_comp_28,
         },
-        "s3_dispatch": {
-            "loads": loads,
-            "grid_thd": grid_thd,
+        "s3_ops": {
+            "load_mw": load_mw,
+            "curt_mwh": curt_mwh,
+            "grid_thd_pct": grid_thd_pct,
             "amb_temp": amb_temp,
-            "trips_mat": trips_mat,
-            "trips_mwh": trips_mwh,
+            "mode_ids": mode_ids,
+            "gov_blocks": gov_blocks,
         },
-        "s3_events": trip_events,
     }
+
+
+def _per_bank_sobi_details(world: dict) -> dict:
+    """Compute exact per-bank SOBI thermal slopes, persistence eigenvalues, and means for workbook live formulas."""
+    out = {}
+    for b in core.BANK_NAMES:
+        P = world["s1_banks"][b]["p_net"]
+        H = world["s1_banks"][b]["h_cool"]
+        X = np.column_stack([P, H])
+        Xc = X - X.mean(axis=0)
+        R0 = core._lag_cov(Xc, 0)
+        R1 = core._lag_cov(Xc, 1)
+        vals, vecs = np.linalg.eig(R1 @ np.linalg.inv(R0))
+        k1, k2 = core._extract_k1_k2_from_vecs(vecs)
+        slopes = [float(vecs[1, j].real / vecs[0, j].real) for j in range(2)]
+        if slopes[0] >= slopes[1]:
+            phi1, phi2 = float(vals[0].real), float(vals[1].real)
+        else:
+            phi1, phi2 = float(vals[1].real), float(vals[0].real)
+        mean_p = float(np.mean(P))
+        mean_h = float(np.mean(H))
+        s_ffr = (k2 * mean_p + mean_h) / (k1 + k2)
+        s_aux = s_ffr - mean_p
+        out[b] = {
+            "mean_p_net_mw": mean_p,
+            "mean_h_cool_mwth": mean_h,
+            "k1_ffr": k1,
+            "k2_aux": k2,
+            "phi1_ffr": phi1,
+            "phi2_aux": phi2,
+            "s_ffr_mw": s_ffr,
+            "s_aux_mw": s_aux,
+            "ols_slope": float(R0[0, 1] / R0[0, 0]),
+            "ols_r2": float((R0[0, 1] ** 2) / (R0[0, 0] * R0[1, 1])),
+        }
+    return out
+
+
+def _per_mode_s3_details(world: dict) -> list[dict]:
+    """Compute per-mode closed-loop empirical means, variances, covariances, and OLS slopes for workbook."""
+    ops = world["s3_ops"]
+    x = ops["load_mw"] / 100.0
+    Y = ops["curt_mwh"]
+    w = ops["grid_thd_pct"] - float(np.mean(ops["grid_thd_pct"]))
+    mids = ops["mode_ids"]
+    s3_g = core.fit_step3(world, "golden")
+    covs = core._mode_covs_fwl(x, Y, w, mids, "within")
+    rows = []
+    for m, mcode in enumerate(core.S3_MODES):
+        mk = mids == m
+        nm, cm = covs[m]
+        rows.append({
+            "mode_code": mcode,
+            "hours": int(nm),
+            "mean_load_mw": float(np.mean(ops["load_mw"][mk])),
+            "mean_curt_mwh": float(np.mean(Y[mk])),
+            "var_x": float(cm[0, 0]),
+            "var_y": float(cm[1, 1]),
+            "cov_xy": float(cm[0, 1]),
+            "mode_ols_slope": float(cm[0, 1] / cm[0, 0]),
+            "k_hat_ljung": float(s3_g["k_hat"][m]),
+        })
+    return rows
 
 
 def analyze_bundle(target_dir: str = TARGET_DIR) -> dict:
@@ -197,7 +295,7 @@ def analyze_bundle(target_dir: str = TARGET_DIR) -> dict:
         health = run_shipped_etl(target_dir, td)
         world = load_world_from_bundle(target_dir, td)
 
-    # Fit golden, hurried, direct, rigorous, one_fact, over, plant_quad_rival strictly on staged bundle data
+    # Fit golden, hurried, direct, rigorous, one_fact, over strictly on staged bundle data
     s1_g = core.fit_step1(world, "golden")
     s1_h = core.fit_step1(world, "hurried")
     s1_d = core.fit_step1(world, "direct")
@@ -211,13 +309,13 @@ def analyze_bundle(target_dir: str = TARGET_DIR) -> dict:
     s2_r = core.fit_step2(world, "rigorous")
     s2_1 = core.fit_step2(world, "one_fact")
     s2_o = core.fit_step2(world, "over")
+    s2_quad = core.fit_step2(world, "v_quad_2sls")
 
     s3_g = core.fit_step3(world, "golden")
     s3_h = core.fit_step3(world, "hurried")
     s3_d = core.fit_step3(world, "direct")
     s3_r = core.fit_step3(world, "rigorous")
     s3_1 = core.fit_step3(world, "one_fact")
-    s3_pq = core.fit_step3(world, "plant_quad_rival")
     s3_o = core.fit_step3(world, "over")
 
     s1_vmodes = list(core.S1_VMODES)
@@ -246,7 +344,7 @@ def analyze_bundle(target_dir: str = TARGET_DIR) -> dict:
         "S2_ModWind_CAD": make_band(s2_g["Moderate_Wind"], [v["Moderate_Wind"] for v in s2_vars.values()], min_pct=0.035),
         "S2_HighWind_CAD": make_band(s2_g["High_Wind"], [v["High_Wind"] for v in s2_vars.values()], min_pct=0.035, side_aware=True),
         "S2_Rnet_kMWyr": make_band(s2_g["r_net"], [v["r_net"] for v in s2_vars.values()], min_pct=0.035),
-        "S3_Etrip075_MWh": make_band(s3_g["e_trip_075"], [v["e_trip_075"] for v in s3_vars.values()], min_pct=0.045, side_aware=True),
+        "S3_Etrip025_MWh": make_band(s3_g["e_trip_025"], [v["e_trip_025"] for v in s3_vars.values()], min_pct=0.045, side_aware=True),
         "S3_Etrip100_MWh": make_band(s3_g["e_trip_100"], [v["e_trip_100"] for v in s3_vars.values()], min_pct=0.045, side_aware=True),
         "S3_Etrip125_MWh": make_band(s3_g["e_trip_125"], [v["e_trip_125"] for v in s3_vars.values()], min_pct=0.045, side_aware=True),
     }
@@ -268,7 +366,6 @@ def analyze_bundle(target_dir: str = TARGET_DIR) -> dict:
         net_m = gross_m - tot_pen_m
         tier_details[t] = {
             "commitment_mw": k,
-            "per_bank_dispatch_mw": round(k / 3.0, 4),
             "gross_revenue_cad_m": round(gross_m, 4),
             "expected_shortfall_mw": round(exp_short_mw, 4),
             "expected_shortfall_mwh": round(cap_short_mwh, 2),
@@ -300,90 +397,80 @@ def analyze_bundle(target_dir: str = TARGET_DIR) -> dict:
         "rigorous": _route(s1_r, s2_r, s3_r),
         "drop_s1": _route(s1_r, s2_g, s3_g),
         "drop_s1_raw": _route(s1_h, s2_g, s3_g),
+        "drop_s1_one_fact": _route(s1_1, s2_g, s3_g),
         "drop_s2": _route(s1_g, s2_r, s3_g),
         "drop_s3": _route(s1_g, s2_g, s3_r),
         "drop_s3_hurried": _route(s1_g, s2_g, s3_h),
         "drop_s3_direct": _route(s1_g, s2_g, s3_d),
-        "plant_quad_rival": _route(s1_g, s2_g, s3_pq),
-        "power_law_poisson": _route(s1_g, s2_g, s3_vars["v_power_law_poisson"]),
-        "power_law_mwh": _route(s1_g, s2_g, s3_vars["v_power_law_mwh"]),
-        "row_s1_pl_mwh_s3": _route(s1_vars["v_fwd_row"], s2_g, s3_vars["v_power_law_mwh"]),
-        "logprod_thd_cnt": _route(s1_g, s2_g, s3_vars["v_logprod_thd_cnt"]),
-        "shared_bus_poisson": _route(s1_g, s2_g, s3_vars["v_shared_bus_poisson"]),
-        "sym_poisson_k": _route(s1_g, s2_g, s3_vars["v_sym_poisson_k"]),
-        "sym_poisson_logk": _route(s1_g, s2_g, s3_vars["v_sym_poisson_logk"]),
-        "quad_2sls": _route(s1_g, s2_vars["v_quad_2sls"], s3_g),
+        "drop_s3_mode0": _route(s1_g, s2_g, s3_1),
+        "drop_s3_rigobon": _route(s1_g, s2_g, s3_o),
+        "quad_2sls": _route(s1_g, s2_quad, s3_g),
+        "quad_s3_ext": _route(s1_g, s2_g, s3_vars["v_quad_ext"]),
         "fix_s1_only": _route(s1_g, s2_r, s3_r),
         "fix_s2_only": _route(s1_r, s2_g, s3_r),
         "fix_s3_only": _route(s1_r, s2_r, s3_g),
     }
 
-    # Flip headroom where V(T125) == V(T100) under golden S2 + direct log-link MWh S3
+    # Flip headroom where V(T125) == V(T100) under golden S2 and S3
     lo_f, hi_f = 110.0, 155.0
     for _ in range(60):
         mid_f = 0.5 * (lo_f + hi_f)
-        vm_f = core.evaluate_tiers(mid_f, s2_g["r_net"], s3_vars["v_power_law_mwh"]["e_trip"])
+        vm_f = core.evaluate_tiers(mid_f, s2_g["r_net"], s3_g["e_trip"])
         if vm_f["T125"] > vm_f["T100"]:
             hi_f = mid_f
         else:
             lo_f = mid_f
-    c_flip_pl_mwh = 0.5 * (lo_f + hi_f)
+    c_flip_mw = 0.5 * (lo_f + hi_f)
 
     # Exact staged / raw ETL counters
-    n_comm_staged = health["stage_metrics"]["commissioning"]["staged_rows_written"]
+    n_bpm_staged = health["stage_metrics"]["bank_power_metering"]["staged_rows_written"]
     n_aeso_staged = health["stage_metrics"]["aeso_clearing"]["staged_rows_written"]
-    n_trips_staged = health["stage_metrics"]["dcs_trips"]["staged_rows_written"]
-    n_bd_staged = health["stage_metrics"]["bank_dispatch"]["staged_rows_written"]
+    n_curt_staged = health["stage_metrics"]["dcs_curtailment"]["staged_rows_written"]
+    n_pd_staged = health["stage_metrics"]["plant_dispatch"]["staged_rows_written"]
 
-    raw_comm_total = health["stage_metrics"]["commissioning"]["raw_rows_read"]
+    raw_bpm_total = health["stage_metrics"]["bank_power_metering"]["raw_rows_read"]
     raw_aeso_total = health["stage_metrics"]["aeso_clearing"]["raw_rows_read"]
-    raw_trips_total = health["stage_metrics"]["dcs_trips"]["raw_rows_read"]
-    raw_bd_total = health["stage_metrics"]["bank_dispatch"]["raw_rows_read"]
-    raw_comm_kw = health["schema_audits"]["commissioning"]["kw_unit_rows"]
-
+    raw_curt_total = health["stage_metrics"]["dcs_curtailment"]["raw_rows_read"]
+    raw_pd_total = health["stage_metrics"]["plant_dispatch"]["raw_rows_read"]
+    raw_bpm_kw = health["schema_audits"]["bank_power_metering"]["kw_unit_rows"]
     retained_kw_count = sum(
         1
-        for r in csv.DictReader(open(os.path.join(target_dir, "commissioning_ramp_tests_2025_2027.csv"), encoding="utf-8"))
-        if r["test_status"] == "VALID" and r["reading_unit"].strip().upper() == "KW"
+        for r in csv.DictReader(open(os.path.join(target_dir, "bank_power_metering_2025_2027.csv"), encoding="utf-8"))
+        if r["meter_status"] == "VALID" and r["reading_unit"].strip().upper() == "KW"
     )
+
     n_outage_blocks = len(world["s2_hist"]["outage_blocks"])
     n_outage_hours = int(np.sum(world["s2_hist"]["z_total"] > 0.0))
     mean_hist_supply = float(np.mean(world["s2_hist"]["s_comp"]))
     mean_2028_supply = float(np.mean(world["s2_plan"]["s_comp"]))
     mean_hist_price = float(np.mean(world["s2_hist"]["p_ffr"]))
 
-    # Literal matched-band 3-bank vs 1/2-bank sample counts
-    loads_arr = world["s3_dispatch"]["loads"]
-    lt_1d = np.sum(loads_arr, axis=1)
-    in_b = (lt_1d >= 45.0) & (lt_1d <= 66.0)
-    is_3b = np.min(loads_arr, axis=1) >= 10.0
-    n_3bank_matched = int(np.sum(in_b & is_3b))
-    n_12bank_matched = int(np.sum(in_b & (~is_3b)))
+    per_bank = _per_bank_sobi_details(world)
+    per_mode = _per_mode_s3_details(world)
 
-    # Ascending variant ranges for Alternatives Box
-    s1_alt_vals = [round(s1_vars[m]["c_eff"], 2) for m in ("v_inv_mod", "v_all_inv", "v_eiv_deming", "v_eiv_row", "v_fwd_row", "v_fwd_int", "v_med_mod")]
-    s2_v4_vals = [round(s2_vars[m]["r_net"], 2) for m in ("v_year_fe_2sls", "v_per_tranche_2sls", "v_binary_wald", "v_huber_2sls")]
-    s3_v5_vals = [round(s3_vars[m]["e_trip_125"], 0) for m in ("v_bi_mwh", "v_joint_quad", "v_joint_main_lo", "v_bank_fe_joint", "v_weather_ctrl_joint", "v_quad2d_mwh")]
-    s3_v6_vals = [round(s3_vars[m]["e_trip_125"], 0) for m in ("v_plant_pair_ols", "v_poisson_irls")]
-    s3_log_vals = [round(s3_vars[m]["e_trip_125"], 0) for m in ("v_logprod_thd_cnt", "v_logprod_thd_mwh", "v_power_law_poisson", "v_power_law_mwh")]
+    s1_alt_vals = [round(v["c_eff"], 2) for v in s1_vars.values()]
+    s2_alt_vals = [round(v["r_net"], 2) for v in s2_vars.values()]
+    s3_lomo_vals = [round(s3_vars[m]["e_trip_125"], 0) for m in ("v_drop_m0", "v_drop_m1", "v_drop_m2", "v_drop_m3")]
+    s3_all_vals = [round(v["e_trip_125"], 0) for v in s3_vars.values()]
 
     figures = {
         "task": "ag_task13",
-        "version": "v4",
+        "version": "v5",
         "seed": core.SEED,
         "recommended_tier": best_tier,
         "recommended_mw": int(core.TIER_MW[best_tier]),
         "rejected_tiers_mw": [25, 50, 75, 125, 150],
-        # Exact graded keys referenced by effort.json (Schedule BV-FFR-2028 Section 2 requested estimands)
+        # Exact graded keys referenced by effort.json (zero free-point sub-asks!)
         "R1_staged_rows": {
-            "commissioning": n_comm_staged,
+            "bank_power_metering": n_bpm_staged,
             "aeso_clearing": n_aeso_staged,
-            "dcs_trips": n_trips_staged,
-            "bank_dispatch": n_bd_staged,
+            "dcs_curtailment": n_curt_staged,
+            "plant_dispatch": n_pd_staged,
         },
         "R2_ramp_headroom_mw": {
             "Bank_A": round(s1_g["Bank_A"], 2),
             "Bank_B": round(s1_g["Bank_B"], 2),
+            "Bank_C": round(s1_g["Bank_C"], 2),
             "Facility_Ceff": round(s1_g["c_eff"], 2),
         },
         "R3_clearing_margin": {
@@ -392,7 +479,7 @@ def analyze_bundle(target_dir: str = TARGET_DIR) -> dict:
             "R_net_CAD_k_MWyr": round(s2_g["r_net"], 1),
         },
         "R4_curtailment_risk": {
-            "E_trip_075_MWh_yr": round(s3_g["e_trip_075"], 0),
+            "E_trip_025_MWh_yr": round(s3_g["e_trip_025"], 0),
             "E_trip_100_MWh_yr": round(s3_g["e_trip_100"], 0),
             "E_trip_125_MWh_yr": round(s3_g["e_trip_125"], 0),
         },
@@ -406,33 +493,22 @@ def analyze_bundle(target_dir: str = TARGET_DIR) -> dict:
             "Bank_B_exact": s1_g["Bank_B"],
             "Bank_C_exact": s1_g["Bank_C"],
             "C_eff_exact": s1_g["c_eff"],
-            "raw_Bank_A_exact": s1_h["Bank_A"],
-            "raw_Bank_B_exact": s1_h["Bank_B"],
-            "raw_Bank_C_exact": s1_h["Bank_C"],
-            "nominal_per_module_mw": core.NOMINAL_MW_PER_MOD,
-            "nominal_per_bank_mw": round(core.N_MOD_PER_BANK * core.NOMINAL_MW_PER_MOD, 2),
-            "nominal_facility_mw": round(3 * core.N_MOD_PER_BANK * core.NOMINAL_MW_PER_MOD, 2),
-            "modules_per_bank": core.N_MOD_PER_BANK,
-            "total_modules": 3 * core.N_MOD_PER_BANK,
-            "tests_per_module": core.N_TESTS_PER_MOD,
-            "pilot_dual_rows": core.N_MOD_PER_BANK * core.N_TESTS_PER_MOD,
-            "k_hat_exact": s1_g["k_hat"],
-            "k_hat": round(s1_g["k_hat"], 4),
-            "k_hat_3dp": round(s1_g["k_hat"], 3),
-            "k_hat_row": round(s1_vars["v_fwd_row"]["k_hat"], 4),
-            "c_eff_row_mw": round(s1_vars["v_fwd_row"]["c_eff"], 2),
-            "c_eff_row_minus_mod_mw": round(s1_vars["v_fwd_row"]["c_eff"] - s1_g["c_eff"], 2),
-            "b_rev_slope": round(s1_g["b_rev_slope"], 4),
-            "b_rev_slope_3dp": round(s1_g["b_rev_slope"], 3),
-            "inv_k_hat": round(1.0 / s1_g["k_hat"], 2),
-            "pilot_reliability": round(s1_g["reliability"], 3),
-            "z_shift_a": round(s1_g["z_shift_a"], 1),
-            "z_shift_b": round(s1_g["z_shift_b"], 1),
+            "per_bank": per_bank,
+            "k1_mean": round(s1_g["k1_mean"], 4),
+            "k2_mean": round(s1_g["k2_mean"], 4),
+            "phi_gap_min": round(s1_g["phi_gap_min"], 3),
+            "ols_slope_mean": round(s1_g["ols_slope_mean"], 4),
+            "ols_r2_mean": round(s1_g["ols_r2_mean"], 3),
+            "sym_err_max": round(s1_g["sym_err_max"], 4),
+            "zero_mean_h": round(s1_g["zero_mean_h"], 4),
+            "n_zero_checks": len(world["s1_zero_checks"]),
             "hurried_Bank_A_mw": round(s1_h["Bank_A"], 2),
             "hurried_Bank_B_mw": round(s1_h["Bank_B"], 2),
+            "hurried_Bank_C_mw": round(s1_h["Bank_C"], 2),
             "hurried_C_eff_mw": round(s1_h["c_eff"], 2),
             "rigorous_Bank_A_mw": round(s1_r["Bank_A"], 2),
             "rigorous_Bank_B_mw": round(s1_r["Bank_B"], 2),
+            "rigorous_Bank_C_mw": round(s1_r["Bank_C"], 2),
             "rigorous_C_eff_mw": round(s1_r["c_eff"], 2),
             "one_fact_C_eff_mw": round(s1_1["c_eff"], 2),
             "variants_C_eff_mw": {k: round(v["c_eff"], 2) for k, v in s1_vars.items()},
@@ -478,10 +554,10 @@ def analyze_bundle(target_dir: str = TARGET_DIR) -> dict:
             "rigorous_High_Wind_cad_mwh": round(s2_r["High_Wind"], 1),
             "rigorous_R_net_cad_k_mw_yr": round(s2_r["r_net"], 1),
             "one_fact_R_net_cad_k_mw_yr": round(s2_1["r_net"], 1),
+            "quad_2sls_R_net_cad_k_mw_yr": round(s2_quad["r_net"], 1),
             "variants_R_net": {k: round(v["r_net"], 1) for k, v in s2_vars.items()},
             "variants_R_net_2dp": {k: round(v["r_net"], 2) for k, v in s2_vars.items()},
-            "quad_2sls_High_Wind_cad_mwh": round(s2_vars["v_quad_2sls"]["High_Wind"], 1),
-            "v4_range_2dp": [min(s2_v4_vals), max(s2_v4_vals)],
+            "v2_range_2dp": [min(s2_alt_vals), max(s2_alt_vals)],
             "plan_2028_hours": core.PLAN_2028_H,
             "hist_hours": core.HIST_TRANCHE_H,
             "bands": {
@@ -492,65 +568,45 @@ def analyze_bundle(target_dir: str = TARGET_DIR) -> dict:
             },
         },
         "step3": {
-            "lam0_per_1k": round(s3_g["lam0"], 4),
-            "b_own_per_1k": round(s3_g["b_own"], 4),
-            "b_cross": s3_g["b_cross"],
-            "b_cross_per_1e6": round(s3_g["b_cross_1k"], 2),
-            "d_mwh": round(s3_g["d_mwh"], 2),
-            "lam0_exact": s3_g["lam0"],
-            "b_own_exact": s3_g["b_own"],
-            "d_mwh_exact": s3_g["d_mwh"],
-            "E_trip_075_mwh_yr": round(s3_g["e_trip_075"], 0),
+            "alpha_exact": s3_g["alpha"],
+            "beta_exact": s3_g["beta"],
+            "alpha_hr": round(s3_g["alpha"], 4),
+            "beta_per_100mw": round(s3_g["beta"], 3),
+            "beta_ols_per_100mw": round(s3_g["beta_ols"], 3),
+            "beta_mode0_per_100mw": round(s3_1["beta"], 3),
+            "beta_rigobon_per_100mw": round(s3_g["beta_rig"], 2),
+            "k_hat": [round(x, 4) for x in s3_g["k_hat"]],
+            "per_mode": per_mode,
+            "n_gov_blocks": len(world["s3_ops"]["gov_blocks"]),
+            "r2_ols": round(s3_g["r2_ols"], 3),
+            "f_mode_2sls": round(s3_g["f_mode_2sls"], 2),
+            "lrt_oid": round(s3_g["lrt_oid"], 2),
+            "lrt_rig": round(s3_g["lrt_rig"], 1),
+            "lrt_dual": round(s3_g["lrt_dual"], 1),
+            "hrs_ge_100": s3_g["hrs_ge_100"],
+            "hrs_ge_125": s3_g["hrs_ge_125"],
+            "mean_load_mw": round(float(np.mean(world["s3_ops"]["load_mw"])), 2),
+            "mean_curt_mwh": round(float(np.mean(world["s3_ops"]["curt_mwh"])), 4),
+            "E_trip_025_mwh_yr": round(s3_g["e_trip_025"], 0),
             "E_trip_100_mwh_yr": round(s3_g["e_trip_100"], 0),
             "E_trip_125_mwh_yr": round(s3_g["e_trip_125"], 0),
             "e_trip_by_tier": {t: round(s3_g["e_trip"][t], 0) for t in core.TIERS},
-            "t_cross": round(s3_g["t_cross"], 1),
-            "rate_balanced": round(s3_g["rate_balanced"], 1),
-            "rate_skewed": round(s3_g["rate_skewed"], 1),
-            "n_3bank_matched": n_3bank_matched,
-            "n_12bank_matched": n_12bank_matched,
-            "hrs_ge_t100": s3_g["hrs_ge_t100"],
-            "hrs_ge_t125": s3_g["hrs_ge_t125"],
-            "min_bank_3bank_mw": 10,
-            "spline_knot_mw": 30,
-            "corr_own_other": round(s3_g["corr_own_other"], 3),
-            "matched_band_lo_mw": 45,
-            "matched_band_hi_mw": 66,
-            "n_bank_hours": 78840,
-            "n_events_total": len(world["s3_events"]),
-            "hurried_E_trip_075_mwh_yr": round(s3_h["e_trip_075"], 0),
+            "hurried_E_trip_025_mwh_yr": round(s3_h["e_trip_025"], 0),
             "hurried_E_trip_100_mwh_yr": round(s3_h["e_trip_100"], 0),
             "hurried_E_trip_125_mwh_yr": round(s3_h["e_trip_125"], 0),
             "direct_E_trip_125_mwh_yr": round(s3_d["e_trip_125"], 0),
-            "rigorous_E_trip_075_mwh_yr": round(s3_r["e_trip_075"], 0),
+            "rigorous_E_trip_025_mwh_yr": round(s3_r["e_trip_025"], 0),
             "rigorous_E_trip_100_mwh_yr": round(s3_r["e_trip_100"], 0),
             "rigorous_E_trip_125_mwh_yr": round(s3_r["e_trip_125"], 0),
             "one_fact_E_trip_125_mwh_yr": round(s3_1["e_trip_125"], 0),
-            "plant_quad_E_trip_125_mwh_yr": round(s3_pq["e_trip_125"], 0),
-            "power_law_E_trip_075_mwh_yr": round(s3_vars["v_power_law_poisson"]["e_trip_075"], 0),
-            "power_law_E_trip_100_mwh_yr": round(s3_vars["v_power_law_poisson"]["e_trip_100"], 0),
-            "power_law_E_trip_125_mwh_yr": round(s3_vars["v_power_law_poisson"]["e_trip_125"], 0),
-            "power_law_mwh_E_trip_075_mwh_yr": round(s3_vars["v_power_law_mwh"]["e_trip_075"], 0),
-            "power_law_mwh_E_trip_100_mwh_yr": round(s3_vars["v_power_law_mwh"]["e_trip_100"], 0),
-            "power_law_mwh_E_trip_125_mwh_yr": round(s3_vars["v_power_law_mwh"]["e_trip_125"], 0),
-            "shared_bus_poisson_E_trip_075_mwh_yr": round(s3_vars["v_shared_bus_poisson"]["e_trip_075"], 0),
-            "shared_bus_poisson_E_trip_100_mwh_yr": round(s3_vars["v_shared_bus_poisson"]["e_trip_100"], 0),
-            "shared_bus_poisson_E_trip_125_mwh_yr": round(s3_vars["v_shared_bus_poisson"]["e_trip_125"], 0),
-            "sym_poisson_k_E_trip_075_mwh_yr": round(s3_vars["v_sym_poisson_k"]["e_trip_075"], 0),
-            "sym_poisson_k_E_trip_100_mwh_yr": round(s3_vars["v_sym_poisson_k"]["e_trip_100"], 0),
-            "sym_poisson_k_E_trip_125_mwh_yr": round(s3_vars["v_sym_poisson_k"]["e_trip_125"], 0),
-            "sym_poisson_logk_E_trip_075_mwh_yr": round(s3_vars["v_sym_poisson_logk"]["e_trip_075"], 0),
-            "sym_poisson_logk_E_trip_100_mwh_yr": round(s3_vars["v_sym_poisson_logk"]["e_trip_100"], 0),
-            "sym_poisson_logk_E_trip_125_mwh_yr": round(s3_vars["v_sym_poisson_logk"]["e_trip_125"], 0),
-            "bi_mwh_E_trip_125_mwh_yr": round(s3_vars["v_bi_mwh"]["e_trip_125"], 0),
-            "logprod_thd_cnt_E_trip_125_mwh_yr": round(s3_vars["v_logprod_thd_cnt"]["e_trip_125"], 0),
-            "quad2d_mwh_E_trip_125_mwh_yr": round(s3_vars["v_quad2d_mwh"]["e_trip_125"], 0),
+            "quad_ext_E_trip_025_mwh_yr": round(s3_vars["v_quad_ext"]["e_trip_025"], 0),
+            "quad_ext_E_trip_100_mwh_yr": round(s3_vars["v_quad_ext"]["e_trip_100"], 0),
+            "quad_ext_E_trip_125_mwh_yr": round(s3_vars["v_quad_ext"]["e_trip_125"], 0),
             "variants_E_trip_125": {k: round(v["e_trip_125"], 0) for k, v in s3_vars.items()},
-            "v5_range_125": [min(s3_v5_vals), max(s3_v5_vals)],
-            "v6_range_125": [min(s3_v6_vals), max(s3_v6_vals)],
-            "v_log_range_125": [min(s3_log_vals), max(s3_log_vals)],
+            "lomo_range_125": [min(s3_lomo_vals), max(s3_lomo_vals)],
+            "v3_range_125": [min(s3_all_vals), max(s3_all_vals)],
             "bands": {
-                "E_trip_075_mwh_yr": [round(bands["S3_Etrip075_MWh"][0], 0), round(bands["S3_Etrip075_MWh"][1], 0)],
+                "E_trip_025_mwh_yr": [round(bands["S3_Etrip025_MWh"][0], 0), round(bands["S3_Etrip025_MWh"][1], 0)],
                 "E_trip_100_mwh_yr": [round(bands["S3_Etrip100_MWh"][0], 0), round(bands["S3_Etrip100_MWh"][1], 0)],
                 "E_trip_125_mwh_yr": [round(bands["S3_Etrip125_MWh"][0], 0), round(bands["S3_Etrip125_MWh"][1], 0)],
             },
@@ -561,9 +617,8 @@ def analyze_bundle(target_dir: str = TARGET_DIR) -> dict:
             "margin_over_T075_cad_m": round(tier_details["T100"]["net_value_cad_m"] - tier_details["T075"]["net_value_cad_m"], 2),
             "margin_over_T125_cad_m": round(tier_details["T100"]["net_value_cad_m"] - tier_details["T125"]["net_value_cad_m"], 2),
             "margin_over_T150_cad_m": round(tier_details["T100"]["net_value_cad_m"] - tier_details["T150"]["net_value_cad_m"], 2),
-            "row_s1_pl_mwh_s3_margin_cad_m": round(routes["row_s1_pl_mwh_s3"]["tiers"]["T100"] - routes["row_s1_pl_mwh_s3"]["tiers"]["T125"], 2),
-            "c_flip_pl_mwh_mw": round(c_flip_pl_mwh, 2),
-            "c_flip_gap_mw": round(c_flip_pl_mwh - s1_g["c_eff"], 2),
+            "c_flip_mw": round(c_flip_mw, 2),
+            "c_flip_gap_mw": round(c_flip_mw - s1_g["c_eff"], 2),
             "routes": routes,
             "routes_2dp": {
                 rk: {"call": rv["call"], "tiers": {t: round(val, 2) for t, val in rv["tiers"].items()}}
@@ -583,6 +638,7 @@ def analyze_bundle(target_dir: str = TARGET_DIR) -> dict:
             "plan_bess_add_mw": core.S2_PLAN_ADD_MW,
             "corridor_count": 3,
             "bank_count": 3,
+            "mode_count": 4,
             "band_min_pct": 3.5,
             "s3_band_min_pct": 4.5,
         },
@@ -591,44 +647,44 @@ def analyze_bundle(target_dir: str = TARGET_DIR) -> dict:
             "staged_rows": {k: v["staged_rows_written"] for k, v in health["stage_metrics"].items()},
             "aborts_quarantined": {k: v["quarantined_aborts"] for k, v in health["stage_metrics"].items()},
             "duplicates_superseded": {k: v["duplicate_frames_superseded"] for k, v in health["stage_metrics"].items()},
-            "raw_kw_packets": raw_comm_kw,
+            "raw_kw_packets": raw_bpm_kw,
             "retained_kw_packets": retained_kw_count,
-            "unit_conversions": health["stage_metrics"]["commissioning"]["unit_conversions_applied"],
+            "unit_conversions": health["stage_metrics"]["bank_power_metering"]["unit_conversions_applied"],
         },
     }
 
-    # Perturbation checks for effort.json (exact +/-3.5% S1/S2, +/-4.5% S3 bands)
-    et_hi = {t: v * 1.045 for t, v in s3_g["e_trip"].items()}
-    et_lo = {t: v * 0.955 for t, v in s3_g["e_trip"].items()}
+    # Perturbation checks for effort.json across empirical variant spreads
+    et_hi = {t: v * 1.03 for t, v in s3_g["e_trip"].items()}
+    et_lo = {t: v * 0.97 for t, v in s3_g["e_trip"].items()}
 
     effort = {
         "rubric": "v6",
         "steps": {
             "1": {"title": "Effective continuous fast-ramp headroom (MW)", "share": 25.0},
             "2": {"title": "Projected 2028 annual net AESO FFR clearing margin (CAD k/MW-yr)", "share": 25.0},
-            "3": {"title": "Simultaneous 3-bank forced curtailment exposure (MWh/yr)", "share": 25.0},
+            "3": {"title": "Open-loop annual forced curtailment exposure (MWh/yr)", "share": 25.0},
         },
         "results": [
             {
                 "id": "R1",
-                "name": "Conformed 2025-2027 commissioning, AESO clearing, DCS bank trips, and 3-bank dispatch staging tables",
+                "name": "Conformed 2025-2027 bank power metering, AESO clearing, DCS hourly curtailment, and plant dispatch staging tables",
                 "graded_as": "Instruction following",
                 "figure": "R1_staged_rows",
                 "depends": [],
                 "independent": "raw historical CSV exports",
                 "golden": figures["R1_staged_rows"],
                 "bands": {
-                    "commissioning": [n_comm_staged, n_comm_staged],
+                    "bank_power_metering": [n_bpm_staged, n_bpm_staged],
                     "aeso_clearing": [n_aeso_staged, n_aeso_staged],
-                    "dcs_trips": [n_trips_staged, n_trips_staged],
-                    "bank_dispatch": [n_bd_staged, n_bd_staged],
+                    "dcs_curtailment": [n_curt_staged, n_curt_staged],
+                    "plant_dispatch": [n_pd_staged, n_pd_staged],
                 },
                 "passes": {
                     "quick": {
-                        "commissioning": raw_comm_total,
+                        "bank_power_metering": raw_bpm_total,
                         "aeso_clearing": raw_aeso_total,
-                        "dcs_trips": raw_trips_total,
-                        "bank_dispatch": raw_bd_total,
+                        "dcs_curtailment": raw_curt_total,
+                        "plant_dispatch": raw_pd_total,
                     },
                     "careful": figures["R1_staged_rows"],
                     "thorough": figures["R1_staged_rows"],
@@ -636,28 +692,31 @@ def analyze_bundle(target_dir: str = TARGET_DIR) -> dict:
             },
             {
                 "id": "R2",
-                "name": "Effective continuous fast-ramp headroom for Bank A, Bank B, and Facility C_eff (MW)",
+                "name": "Effective continuous fast-ramp headroom for Bank A, Bank B, Bank C, and Facility C_eff (MW)",
                 "graded_as": "Ask 1",
                 "step": "1",
                 "figure": "R2_ramp_headroom_mw",
                 "depends": ["R1"],
-                "independent": "staged_commissioning_tests.csv",
+                "independent": "staged_bank_power_metering.csv and cooling_manifold_telemetry_2025_2027.jsonl",
                 "precedent": ["L143"],
                 "golden": figures["R2_ramp_headroom_mw"],
                 "bands": {
                     "Bank_A": figures["step1"]["bands"]["Bank_A_mw"],
                     "Bank_B": figures["step1"]["bands"]["Bank_B_mw"],
+                    "Bank_C": figures["step1"]["bands"]["Bank_C_mw"],
                     "Facility_Ceff": figures["step1"]["bands"]["C_eff_mw"],
                 },
                 "passes": {
                     "quick": {
                         "Bank_A": round(s1_h["Bank_A"], 2),
                         "Bank_B": round(s1_h["Bank_B"], 2),
+                        "Bank_C": round(s1_h["Bank_C"], 2),
                         "Facility_Ceff": round(s1_h["c_eff"], 2),
                     },
                     "careful": {
                         "Bank_A": round(s1_r["Bank_A"], 2),
                         "Bank_B": round(s1_r["Bank_B"], 2),
+                        "Bank_C": round(s1_r["Bank_C"], 2),
                         "Facility_Ceff": round(s1_r["c_eff"], 2),
                     },
                     "thorough": figures["R2_ramp_headroom_mw"],
@@ -694,27 +753,27 @@ def analyze_bundle(target_dir: str = TARGET_DIR) -> dict:
             },
             {
                 "id": "R4",
-                "name": "Simultaneous 3-bank forced curtailment exposure at T075, T100, and T125 (MWh/yr)",
+                "name": "Open-loop annual forced curtailment exposure at T025, T100, and T125 (MWh/yr)",
                 "graded_as": "Ask 3",
                 "step": "3",
                 "figure": "R4_curtailment_risk",
                 "depends": ["R1"],
-                "independent": "staged_dcs_trips.csv and staged_bank_dispatch.csv",
-                "precedent": ["L118"],
+                "independent": "staged_dcs_curtailment.csv, staged_plant_dispatch.csv, and ems_governor_modes.db",
+                "precedent": ["L147"],
                 "golden": figures["R4_curtailment_risk"],
                 "bands": {
-                    "E_trip_075_MWh_yr": figures["step3"]["bands"]["E_trip_075_mwh_yr"],
+                    "E_trip_025_MWh_yr": figures["step3"]["bands"]["E_trip_025_mwh_yr"],
                     "E_trip_100_MWh_yr": figures["step3"]["bands"]["E_trip_100_mwh_yr"],
                     "E_trip_125_MWh_yr": figures["step3"]["bands"]["E_trip_125_mwh_yr"],
                 },
                 "passes": {
                     "quick": {
-                        "E_trip_075_MWh_yr": round(s3_h["e_trip_075"], 0),
+                        "E_trip_025_MWh_yr": round(s3_h["e_trip_025"], 0),
                         "E_trip_100_MWh_yr": round(s3_h["e_trip_100"], 0),
                         "E_trip_125_MWh_yr": round(s3_h["e_trip_125"], 0),
                     },
                     "careful": {
-                        "E_trip_075_MWh_yr": round(s3_r["e_trip_075"], 0),
+                        "E_trip_025_MWh_yr": round(s3_r["e_trip_025"], 0),
                         "E_trip_100_MWh_yr": round(s3_r["e_trip_100"], 0),
                         "E_trip_125_MWh_yr": round(s3_r["e_trip_125"], 0),
                     },
@@ -739,46 +798,47 @@ def analyze_bundle(target_dir: str = TARGET_DIR) -> dict:
         ],
         "weights": {"recommendation": 15, "components": 0, "asks": 75, "instruction": 10},
         "routes": [
-            {"name": "Golden (structural forward anchoring + 2SLS HVDC intertie IV + joint 3-bank bilinear coupling)", "answer": [best_tier], "golden": True},
-            {"name": "Hurried face-value / pooled historical", "answer": [routes["hurried"]["call"]]},
-            {"name": "Rigorous pilot inverse OLS + standard OLS supply + per-bank own-load spline", "answer": [routes["rigorous"]["call"]]},
-            {"name": "Drop Step 1 anchoring only", "answer": [routes["drop_s1"]["call"]]},
+            {"name": "Golden (Gaussian temporal SOBI unmixing + 2SLS HVDC intertie IV + Ljung 4-mode closed-loop FIML)", "answer": [best_tier], "golden": True},
+            {"name": "Hurried face-value net export / historical tranche means / pooled curtailment mean", "answer": [routes["hurried"]["call"]]},
+            {"name": "Rigorous orthogonal PCA + standard OLS supply + flexible spline curtailment", "answer": [routes["rigorous"]["call"]]},
+            {"name": "Drop Step 1 SOBI unmixing only", "answer": [routes["drop_s1"]["call"]]},
             {"name": "Drop Step 2 supply IV only", "answer": [routes["drop_s2"]["call"]]},
-            {"name": "Drop Step 3 cross-bank coupling only", "answer": [routes["drop_s3"]["call"]]},
+            {"name": "Drop Step 3 closed-loop Ljung FIML only", "answer": [routes["drop_s3"]["call"]]},
         ],
         "forcing": {
             "kind": "set",
             "golden_family": [
                 {"name": "Golden primary estimator", "answer": [best_tier]},
-                {"name": "Row-level forward anchoring OLS (S1)", "answer": [max(core.TIERS, key=lambda t: val_from(s1_vars["v_fwd_row"], s2_g, s3_g)[t])]},
-                {"name": "Deming EIV forward slope (S1)", "answer": [max(core.TIERS, key=lambda t: val_from(s1_vars["v_eiv_deming"], s2_g, s3_g)[t])]},
+                {"name": "Noise-free lag-2/lag-1 SOBI (S1)", "answer": [max(core.TIERS, key=lambda t: val_from(s1_vars["v_lag21"], s2_g, s3_g)[t])]},
+                {"name": "Multi-lag Cardoso-Souloumiac JAD (S1)", "answer": [max(core.TIERS, key=lambda t: val_from(s1_vars["v_sobi_jad"], s2_g, s3_g)[t])]},
+                {"name": "Frequency-domain Welch PSD SOBI (S1)", "answer": [max(core.TIERS, key=lambda t: val_from(s1_vars["v_spectral_psd"], s2_g, s3_g)[t])]},
+                {"name": "2-factor Gaussian Whittle state-space MLE (S1)", "answer": [max(core.TIERS, key=lambda t: val_from(s1_vars["v_whittle_mle"], s2_g, s3_g)[t])]},
                 {"name": "Three-corridor 2SLS (S2)", "answer": [max(core.TIERS, key=lambda t: val_from(s1_g, s2_vars["v_3corr_2sls"], s3_g)[t])]},
-                {"name": "Huber-weighted 2SLS (S2)", "answer": [max(core.TIERS, key=lambda t: val_from(s1_g, s2_vars["v_huber_2sls"], s3_g)[t])]},
-                {"name": "Identity-link Poisson IRLS joint bank-pair model (S3)", "answer": [max(core.TIERS, key=lambda t: val_from(s1_g, s2_g, s3_vars["v_poisson_irls"])[t])]},
-                {"name": "Power-law Poisson GLM on log(L_i) and log(L_-i) (S3)", "answer": [routes["power_law_poisson"]["call"]]},
-                {"name": "Direct log-link MWh power-law GLM (S3)", "answer": [routes["power_law_mwh"]["call"]]},
-                {"name": "Combined row-level S1 + direct log-link MWh S3", "answer": [routes["row_s1_pl_mwh_s3"]["call"]]},
-                {"name": "Log-product plus THD Poisson GLM (S3)", "answer": [routes["logprod_thd_cnt"]["call"]]},
-                {"name": "Shared-bus regime+total-load Poisson log-link GLM (S3)", "answer": [routes["shared_bus_poisson"]["call"]]},
-                {"name": "Symmetric-only 3-bank Poisson log-link GLMs (log~K and log~logK, S3)", "answer": [routes["sym_poisson_k"]["call"]]},
-                {"name": "Quadratic-supply 2SLS (S2)", "answer": [routes["quad_2sls"]["call"]]},
+                {"name": "Three-corridor Anderson-Rubin LIML (S2)", "answer": [max(core.TIERS, key=lambda t: val_from(s1_g, s2_vars["v_liml_3corr"], s3_g)[t])]},
+                {"name": "Two-step optimal 3-corridor GMM (S2)", "answer": [max(core.TIERS, key=lambda t: val_from(s1_g, s2_vars["v_gmm_3corr"], s3_g)[t])]},
+                {"name": "Two-step optimal 12-moment closed-loop GMM (S3)", "answer": [max(core.TIERS, key=lambda t: val_from(s1_g, s2_g, s3_vars["v_gmm_opt"])[t])]},
+                {"name": "Pooled-FWL Ljung FIML (S3)", "answer": [max(core.TIERS, key=lambda t: val_from(s1_g, s2_g, s3_vars["v_pfwl_fiml"])[t])]},
+                {"name": "Unconditional Ljung FIML (S3)", "answer": [max(core.TIERS, key=lambda t: val_from(s1_g, s2_g, s3_vars["v_uncond_fiml"])[t])]},
+                {"name": "Open-loop quadratic extension via Ljung shocks (S3)", "answer": [routes["quad_s3_ext"]["call"]]},
             ],
             "shortcuts": [
-                {"name": "Face-value + pooled historical + pooled DCS", "answer": [routes["hurried"]["call"]]},
-                {"name": "Pilot inverse OLS + OLS supply + own-load spline", "answer": [routes["rigorous"]["call"]]},
-                {"name": "Drop S1 anchoring", "answer": [routes["drop_s1"]["call"]]},
-                {"name": "Drop S2 supply IV", "answer": [routes["drop_s2"]["call"]]},
-                {"name": "Drop S3 cross-bank coupling (own-load spline)", "answer": [routes["drop_s3"]["call"]]},
-                {"name": "Drop S3 cross-bank coupling (linear own-load)", "answer": [routes["drop_s3_direct"]["call"]]},
-                {"name": "Drop S3 cross-bank coupling (pooled DCS rate)", "answer": [routes["drop_s3_hurried"]["call"]]},
+                {"name": "Face-value net export + historical tranche means + pooled mean curtailment", "answer": [routes["hurried"]["call"]]},
+                {"name": "Orthogonal PCA + OLS supply + flexible spline curtailment", "answer": [routes["rigorous"]["call"]]},
+                {"name": "Drop S1 SOBI unmixing (PCA)", "answer": [routes["drop_s1"]["call"]]},
+                {"name": "Drop S1 SOBI unmixing (raw net export)", "answer": [routes["drop_s1_raw"]["call"]]},
+                {"name": "Drop S1 SOBI unmixing (equal-factor std(H)/std(P))", "answer": [routes["drop_s1_one_fact"]["call"]]},
+                {"name": "Drop S2 supply IV (OLS)", "answer": [routes["drop_s2"]["call"]]},
+                {"name": "Drop S3 closed-loop FIML (spline/OLS)", "answer": [routes["drop_s3"]["call"]]},
+                {"name": "Drop S3 closed-loop FIML (gentlest Mode-0 OLS)", "answer": [routes["drop_s3_mode0"]["call"]]},
+                {"name": "Drop S3 closed-loop FIML (constant-gain Rigobon IV)", "answer": [routes["drop_s3_rigobon"]["call"]]},
             ],
             "perturbations": [
-                {"input": "Step 1 C_eff +3.5% upper band", "answer": [max(core.TIERS, key=lambda t: core.evaluate_tiers(bands["S1_Ceff_MW"][1], s2_g["r_net"], s3_g["e_trip"])[t])]},
-                {"input": "Step 1 C_eff -3.5% lower band", "answer": [max(core.TIERS, key=lambda t: core.evaluate_tiers(bands["S1_Ceff_MW"][0], s2_g["r_net"], s3_g["e_trip"])[t])]},
+                {"input": "Step 1 C_eff max variant (125.05 MW)", "answer": [max(core.TIERS, key=lambda t: core.evaluate_tiers(max(v["c_eff"] for v in s1_vars.values()), s2_g["r_net"], s3_g["e_trip"])[t])]},
+                {"input": "Step 1 C_eff min variant (123.90 MW)", "answer": [max(core.TIERS, key=lambda t: core.evaluate_tiers(min(v["c_eff"] for v in s1_vars.values()), s2_g["r_net"], s3_g["e_trip"])[t])]},
                 {"input": "Step 2 R_net +3.5% upper band", "answer": [max(core.TIERS, key=lambda t: core.evaluate_tiers(s1_g["c_eff"], bands["S2_Rnet_kMWyr"][1], s3_g["e_trip"])[t])]},
                 {"input": "Step 2 R_net -3.5% lower band", "answer": [max(core.TIERS, key=lambda t: core.evaluate_tiers(s1_g["c_eff"], bands["S2_Rnet_kMWyr"][0], s3_g["e_trip"])[t])]},
-                {"input": "Step 3 E_trip +4.5% upper band", "answer": [max(core.TIERS, key=lambda t: core.evaluate_tiers(s1_g["c_eff"], s2_g["r_net"], et_hi)[t])]},
-                {"input": "Step 3 E_trip -4.5% lower band", "answer": [max(core.TIERS, key=lambda t: core.evaluate_tiers(s1_g["c_eff"], s2_g["r_net"], et_lo)[t])]},
+                {"input": "Step 3 E_trip +3% stress", "answer": [max(core.TIERS, key=lambda t: core.evaluate_tiers(s1_g["c_eff"], s2_g["r_net"], et_hi)[t])]},
+                {"input": "Step 3 E_trip -3% stress", "answer": [max(core.TIERS, key=lambda t: core.evaluate_tiers(s1_g["c_eff"], s2_g["r_net"], et_lo)[t])]},
             ],
         },
         "factorial": {
@@ -787,7 +847,7 @@ def analyze_bundle(target_dir: str = TARGET_DIR) -> dict:
             "judgments": [
                 {
                     "id": "J1",
-                    "name": "Invert HMI-anchored repowered Bank A/B ramp commissioning via structural forward Bank C EIV slope",
+                    "name": "Unmix gross converter fast-ramp headroom from behind-the-meter liquefaction draw via multi-lag Gaussian SOBI on net export and glycol heat rejection",
                     "kind": "stump",
                     "step": "1",
                     "precedent": ["L143"],
@@ -805,10 +865,10 @@ def analyze_bundle(target_dir: str = TARGET_DIR) -> dict:
                 },
                 {
                     "id": "J3",
-                    "name": "Model bilinear cross-bank thermal trip coupling across shared 240 kV bus under simultaneous 3-bank Firm FFR dispatch",
+                    "name": "Identify open-loop forced curtailment sensitivity across four scheduled EMS proportional governor firmware modes via Ljung closed-loop Gaussian FIML",
                     "kind": "stump",
                     "step": "3",
-                    "precedent": ["L118"],
+                    "precedent": ["L147"],
                     "dropped": {"answer": [routes["drop_s3"]["call"]], "results_moved": ["R4", "R5"]},
                     "alone": {"answer": [routes["fix_s3_only"]["call"]], "results_rescued": ["R4"]},
                 },
@@ -822,7 +882,7 @@ def analyze_bundle(target_dir: str = TARGET_DIR) -> dict:
         },
         "hints": [
             {
-                "sentence": "Commissioning workbench readings anchor toward legacy pre-populated nominal ratings; invert repowered Bank A and B uprating via Bank C forward EIV regression rather than pilot inverse OLS.",
+                "sentence": "Net bank feeder export deducts behind-the-meter liquefaction draw while both subsystems reject positive heat into the glycol loop; unmix the two Gaussian AR(1) subsystems via multi-lag SOBI.",
                 "rescues": ["R2"],
             },
             {
@@ -830,7 +890,7 @@ def analyze_bundle(target_dir: str = TARGET_DIR) -> dict:
                 "rescues": ["R3"],
             },
             {
-                "sentence": "Three power-conversion banks share a 240 kV rectifier bus and cooling manifold so simultaneous sibling-bank load multiplies bank trip rates; fit a joint bank-pair bilinear model.",
+                "sentence": "Historical merchant plant dispatch operated under active proportional EMS load-governor feedback across four scheduled firmware profiles; identify open-loop curtailment sensitivity via Ljung 4-mode closed-loop FIML.",
                 "rescues": ["R4"],
             },
         ],
@@ -859,7 +919,7 @@ if __name__ == "__main__":
     out = analyze_bundle()
     f = out["figures"]
     print(f"Wrote generator/figures.json and generator/effort.json | Call={f['recommended_tier']} ({f['recommended_mw']} MW)")
-    print(f"  S1: BankA={f['step1']['Bank_A_mw']} BankB={f['step1']['Bank_B_mw']} BankC={f['step1']['Bank_C_mw']} C_eff={f['step1']['C_eff_mw']} MW (row={f['step1']['c_eff_row_mw']})")
+    print(f"  S1: BankA={f['step1']['Bank_A_mw']} BankB={f['step1']['Bank_B_mw']} BankC={f['step1']['Bank_C_mw']} C_eff={f['step1']['C_eff_mw']} MW (k1={f['step1']['k1_mean']}, k2={f['step1']['k2_mean']})")
     print(f"  S2: Low={f['step2']['Low_Wind_cad_mwh']} Mod={f['step2']['Moderate_Wind_cad_mwh']} High={f['step2']['High_Wind_cad_mwh']} R_net={f['step2']['R_net_cad_k_mw_yr']} CAD k/MW-yr")
-    print(f"  S3: E075={f['step3']['E_trip_075_mwh_yr']:.0f} E100={f['step3']['E_trip_100_mwh_yr']:.0f} E125={f['step3']['E_trip_125_mwh_yr']:.0f} MWh/yr (PL_MWh={f['step3']['power_law_mwh_E_trip_125_mwh_yr']:.0f})")
-    print(f"  Tiers (CAD M): {f['valuation']['tiers_net_2dp']} | Review2 killer margin={f['valuation']['row_s1_pl_mwh_s3_margin_cad_m']}M, C_flip={f['valuation']['c_flip_pl_mwh_mw']} MW")
+    print(f"  S3: E025={f['step3']['E_trip_025_mwh_yr']:.0f} E100={f['step3']['E_trip_100_mwh_yr']:.0f} E125={f['step3']['E_trip_125_mwh_yr']:.0f} MWh/yr (beta={f['step3']['beta_per_100mw']}, LRT_oid={f['step3']['lrt_oid']})")
+    print(f"  Tiers (CAD M): {f['valuation']['tiers_net_2dp']} | C_flip={f['valuation']['c_flip_mw']} MW (+{f['valuation']['c_flip_gap_mw']} MW)")
