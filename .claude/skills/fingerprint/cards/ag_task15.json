@@ -1,0 +1,139 @@
+{
+  "task": "ag_task15",
+  "project": "sulfur",
+  "architecture": "v1",
+  "drawn": "2026-12-17",
+  "slot_note": "Product Analytics B2B SaaS FY2027 proactive retention operating package selection across five discrete alert-dial and Save-Desk coverage tiers using three orthogonal engines: posterior tail-probability integration, asymmetric post-cutoff eligibility overflow Wald-Bloom IV, and recursive EWMA flagged-day exclusion replay.",
+  "domain": "product-analytics",
+  "client_domain": "product-analytics",
+  "subdomain": "churn-propensity-uplift-modeling",
+  "niche": "B2B SaaS annual renewal proactive retention package selection sizing vulnerable seat-utilization ARR, Save-Desk capacity-overflow rescue lift, and adaptive engagement-alert counterfactual capture",
+  "objective": "opportunity-sizing-decision",
+  "shape": "13",
+  "decision_type": "pick_one_of_n",
+  "answer_unit": "named_option",
+  "answer": "Select Tier_C (alert dial 1.95, 78% Save-Desk coverage, $315.0k annual cost) with expected FY2027 Net Economic Value of $266.1k ($60.6k ahead of runner-up Tier_E at $205.5k).",
+  "answer_source": "ag_task15/generator/core.py",
+  "gap": [
+    "objective",
+    "population",
+    "time"
+  ],
+  "pattern": [
+    "none"
+  ],
+  "generators": [
+    "G12",
+    "G11",
+    "G16"
+  ],
+  "gate_g": "binding_constraint",
+  "calibration_form": "none",
+  "stump_strategy": "population_selection",
+  "decisive_rule_filed": true,
+  "official_decoy": false,
+  "validated_decoy": false,
+  "context_artifact": "monitoring_export",
+  "stump_class": "analytical",
+  "analyst_test": "A careful analyst who cleans the telemetry, billing, and Save-Desk records and follows the filed FY2027 net-value rule still picks Tier_D (or Tier_A/Tier_E) by thresholding Empirical Bayes BLUP point estimates instead of integrating conditional posterior tail probabilities, dropping UNREACHABLE_ADMIN rows before overflow regression instead of running full-queue Wald-Bloom IV, and statically re-thresholding historical logged z-scores instead of recursively replaying EWMA flagged-day exclusion on raw telemetry.",
+  "domain_test": "Selecting the optimal B2B SaaS retention operating tier combines small-sample workspace seat-utilization tail ARR integration, Save-Desk shift-capacity overflow reachability IV, and adaptive product-telemetry alert baseline-exclusion replay; swapping nouns outside subscription SaaS retention breaks the coupling between seat-metering rollout precision, admin-contact reachability in CS triage queues, and engagement-drop alert fatigue.",
+  "layer2_family": "estimation_fit",
+  "layer2_pattern": "own:posterior_tail_overflow_iv_recursive_replay",
+  "layer1": [
+    "mid-year v3 seat-metering unit cutover (decimal ratio to percentage points)",
+    "cross-system workspace ID normalization (ws_00412 in NDJSON vs WS-00412 in SQLite)",
+    "Unix epoch millisecond to ISO UTC date alignment across NDJSON audit logs and CSV telemetry",
+    "multi-table SQLite relational join and multi-sheet workbook extraction"
+  ],
+  "stakeholder_role": "VP of Product Operations",
+  "role_family": "product_manager",
+  "scoring_unit": "per active unit per period",
+  "spine": {
+    "file": "workspace_telemetry_daily_2026.csv",
+    "rows": 64800,
+    "entity": "one monitored SaaS workspace on one calendar day",
+    "grain": "workspace x day",
+    "source": "synthetic"
+  },
+  "forum": "executive_team",
+  "forcing_event": "period_close",
+  "org_family": "software_or_platform",
+  "world": {
+    "geography": "United States (Austin, Texas)",
+    "currency": "USD",
+    "org_type": "B2B enterprise workflow SaaS platform",
+    "invented_names": [
+      "CairnDesk Inc.",
+      "CairnDesk Enterprise",
+      "CairnDesk Save Desk",
+      "PulseGuard Alert Engine"
+    ],
+    "people": [
+      "Danielle Simmons",
+      "Brian Mendez",
+      "Patricia Yang",
+      "Dennis Wiley"
+    ]
+  },
+  "deliverables": [
+    "cairndesk_fy2027_tier_evaluation.csv",
+    "cairndesk_fy2027_retention_model.xlsx"
+  ],
+  "opening_move": "question-first",
+  "question_form": "what",
+  "driver": "Choosing one operating package maximizing multiplicative net value requires integrating full per-unit conditional posterior tail probabilities rather than thresholding shrunken point estimates, estimating causal lift per completed contact by retaining post-attempt unreachable dispositions inside capacity-overflow reached arms via Wald-Bloom IV, and recursively replaying adaptive flagged-day baseline exclusion on raw intake telemetry across counterfactual trigger dials.",
+  "driver_concrete": "Picking Tier_C over Tier_D, Tier_E, and Tier_A for CairnDesk FY2027 retention requires integrating workspace posterior probabilities below 55% seat utilization ($12.93M vs $7.92M BLUP), estimating Save-Desk lift per completed contact via overflow-day Wald-Bloom IV keeping UNREACHABLE_ADMIN rows in the reached arm (+6.45 pp vs +18.44 pp cleaned overflow), and recursively replaying PulseGuard EWMA flagged-day exclusion on raw daily telemetry (56.0% vs 91.3% static capture at Tier_D dial 2.75).",
+  "stump": "A rigorous frontier solver fits REML/EB BLUP point thresholds ($7.92M), drops UNREACHABLE_ADMIN rows as routine cleaning on overflow days (+18.44 pp), and statically re-thresholds logged z-scores validated at 99.99% on incumbent dial 1.85 (91.3% capture at dial 2.75), picking Tier_D (+$899.0k perceived vs +$84.0k true) instead of Tier_C (+$266.1k).",
+  "answer_shape": "scenarios-flip",
+  "weight": "metric-or-rule-design",
+  "chain_signature": [
+    "missingness-measurement",
+    "causal-reasoning",
+    "modeling",
+    "validation",
+    "synthesis"
+  ],
+  "results": "R1 vulnerable renewal count & ARR via posterior tail integration (139.8 workspaces, $12,933.5k ARR, 85.3 MM); R2 causal Save-Desk renewal lift per completed contact via full-queue overflow Wald-Bloom IV (+6.45 pp overall, +6.54 pp MM, +6.17 pp ENT); R3 counterfactual severe-churn-spiral alert capture via recursive EWMA flagged-day exclusion replay (Tier_D 56.0%, Tier_A 66.7%, Tier_B 73.3%); R4 orthogonal step verification (variance closure 1.001, balance SMD 0.004, flagged-transition RMSE 0.000); R5 multiplicative tier valuation selecting Tier_C (+$266.1k net value, +$60.6k margin).",
+  "one_fact_test": "Telling the solver any single stump mechanism still leaves the other two hard steps unestimated and misses the call or step band under a 1-step shortcut: rescues 1 of 3 hard steps (25 of 100 points, under one-third).",
+  "strategy_label": "UNTESTED",
+  "mechanism_source": "design_note",
+  "differentiation": {},
+  "lineage": [],
+  "notes": "All three steps use genuinely open analytical lessons never taught by approved, submitted, or RUNS builds and outside the 55-strategy closed list.",
+  "skeleton": {
+    "combination_structure": "multiplicative_or_ratio_composition",
+    "decision_form": "pick_one_of_few_options",
+    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+    "lessons": [
+      "posterior_tail_probability_integration",
+      "asymmetric_post_cutoff_eligibility_itt",
+      "recursive_baseline_exclusion_feedback"
+    ],
+    "mechanisms": [
+      "workspace_seat_utilization_eb_tail_integral",
+      "savedesk_shift_overflow_unreachable_wald_iv",
+      "engagement_ewma_flagged_day_exclusion_replay"
+    ],
+    "detection": [
+      "second_source_at_other_grain",
+      "natural_experiment_in_record",
+      "naive_depends_on_what_it_should_not"
+    ],
+    "moves": [
+      "hierarchical_posterior_tail_integration",
+      "overflow_cutoff_itt_wald_bloom_iv",
+      "recursive_state_feedback_telemetry_replay"
+    ],
+    "file_roles": [
+      "governing_standard",
+      "shortlist_or_candidates",
+      "primary_record",
+      "panel_or_survey_sample",
+      "sampling_dispositions",
+      "event_timeline",
+      "reference_register",
+      "unused_distractor"
+    ]
+  },
+  "registered": "2026-12-17T01:49:32Z"
+}

@@ -1,0 +1,12 @@
+{
+  "task": "ag_task15",
+  "status": "DESIGN",
+  "stage": 2,
+  "architecture": "v1",
+  "domain": "product-analytics",
+  "subdomain": "churn-propensity-uplift-modeling",
+  "objective": "opportunity-sizing-decision",
+  "drawn": "2026-12-17",
+  "call": "Select Tier_C (alert dial 1.95, 78% Save-Desk coverage, $315.0k annual cost) maximizing FY2027 Net Economic Value at +$266.1k (+$60.6k ahead of runner-up Tier_E at +$205.5k).",
+  "resume": "Stage 2 complete (CORE PASS level 5, precut PASS, template_check 0 BLOCK, voice-check PASS); ready for Stage 3 pack generation, golden deliverables, and answer blocks."
+}
