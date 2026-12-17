@@ -1,864 +1,1458 @@
 #!/usr/bin/env python3
-"""ag_task14 (v11): Mittelland Netzwerke AG FY2028/29 Grid Reliability & Settlement Bridge.
+"""ag_task14 v12 core: Warta-Baltyk Sieci S.A. (Poland, PLN) FY2028/29 Generation Capacity Adequacy
+Multi-Gate Governance Profile & Reserve Escalation Dial.
 
-Core proof (Stage 1/2) run through corelib.py before any input pack is cut.
-Three completely independent, mathematically identified, virgin non-AutoML ETL stumps:
-  - Step 1 (S1, axis=unit): Three-way nonnegative CP/PARAFAC tensor unmixing
-    (Kruskal 1977) of behind-the-meter Heat-Pump, Commercial HVAC, and Night-EV
-    loads across 60 substations x 24 day-types x 24 hours, defeating rotationally
-    non-unique 2D NMF / PCA / HDD-OLS.
-  - Step 2 (S2, axis=who): Kleven-Waseem (2013) commercial 500 kW capacity-tier
-    notch bunching with strictly-dominated-region optimization friction recovery,
-    defeating tariff-tier OLS / DiD and standard uncorrected Saez bunching.
-  - Step 3 (S3, axis=when): Non-homogeneous M_t/G/infinity storm-convolved
-    duration-tail deconvolution (Eick-Massey-Whitt 1993 / Hall-Park 2004) on
-    15-minute concurrent open-fault SCADA counts, hourly weather, and daily fault
-    intake counts, defeating Little's-Law M/M/inf Exponential, INAR(1), raw
-    stationary M/G/inf autocovariance, calendar-only detrending, and
-    contemporaneous weather GLMs.
+Three completely disjoint, non-additive, mathematically identified HLE-grade analytical steps:
+  Step 1 (GATE_A_BESS_WEAR, axis='when'):
+      Exact Pontryagin KKT / Keshavarz-Wang-Boyd (2011) Inverse Convex QP recovery of utility-scale
+      BESS marginal cycling-degradation cost at rated 0.80 C discharge and mid-band SoC from
+      43,800 conformed hourly dispatch records, defeating realized arbitrage spreads, all-cycle
+      OLS/GAM, quantile spread thresholds, and interior-power-only slicing (ignoring SoC boundary
+      dual rents and cumulative voltage-stress co-state drift).
+  Step 2 (GATE_B_GRID_CREDIT, axis='against'):
+      Borusyak & Hull (2023, Econometrica) exact recentered nonlinear multi-hop transmission-graph
+      causal identification across 360 HV substations, 620 base 110 kV lines, 6 Baltic offshore
+      landing buses, and 72 candidate 220 kV trunk corridor additions (18 uniformly awarded in the
+      2024-2026 permitting lottery, 54 deferred), defeating direct exogenous-lottery OLS, rigorous
+      graph controls (Z_base, Z_all72, degree, quadratic coordinates, coastal distance, region FE),
+      and Z_base/Z_all72 endpoint interpolation.
+  Step 3 (GATE_C_RESERVE_STRIKE, axis='what'):
+      Hortacsu & Puller (2008, RAND J. Econ.) multi-unit uniform-price wholesale electricity
+      auction residual-demand slope inversion across 1,200 peak/shoulder hours and 7 generating
+      companies (60,000 active multi-step bids), recovering the designated strategic thermal
+      reserve fleet's true physical short-run avoidable cost and physical heat rate, defeating
+      high-R^2 fuel/CO2 offer-curve regression, single-unit Pay-As-Bid GPV, sister-unit-outage
+      slicing, linear inframarginal-MW extrapolation, and fringe-firm substitution.
+
+Combination topology (multigate_banded_rule_profile / dial_or_cap_setting):
+  Each independent step classifies its operational control gate into an ordered 3-tier policy
+  band (TIER_1=0, TIER_2=1, TIER_3=2) without cross-gate netting, feeding the deterministic
+  statutory FY2028/29 Firm Reserve Escalation Dial:
+      DIAL_MW = 100 + 55 * s_A + 45 * (2 - s_B) + 20 * (s_C ** 2)
+  Golden: (TIER_2_MODERATE_WEAR, TIER_2_MODERATE_CREDIT, TIER_2_STANDARD_STRIKE) -> DIAL_220MW.
 """
 import math
 import os
 import sys
 import numpy as np
-from scipy import optimize, stats
+from scipy import sparse
+from scipy.sparse.csgraph import dijkstra
+from scipy.sparse.linalg import spsolve
+from scipy.optimize import lsq_linear
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "..", ".claude", "skills", "stumping"))
+REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
+sys.path.insert(0, os.path.join(REPO, ".claude", "skills", "stumping"))
 import corelib  # noqa: E402
 
-SEED = 141128
+SEED = 141228
 
-# Common FY2028/29 Materiality & Remediation Posture Bands (CHF M/yr):
-#   Band 0: < 10.0          NEGLIGIBLE
-#   Band 1: [10.0, 18.0)    MONITOR
-#   Band 2: [18.0, 30.0)    PHASE_2_TARGETED
-#   Band 3: [30.0, 46.0)    PHASE_1_CRITICAL
-#   Band 4: >= 46.0         EMERGENCY_WAIVER
-BAND_LINES = [10.0, 18.0, 30.0, 46.0]
+# ---------------------------------------------------------------------------
+# Frozen physical & statutory parameters (all filed in target/ Excel + PDF)
+# ---------------------------------------------------------------------------
+# Gate A: BESS fleet (5 utility-scale 4-hour LFP/NMC installations, full year 8,760h)
+N_BESS = 5
+BESS_EMAX = np.array([40.0, 50.0, 60.0, 48.0, 56.0], dtype=float)
+BESS_PMAX = BESS_EMAX / 4.0
+BESS_ETA_C = 0.94
+BESS_ETA_D = 0.94
+BESS_SOC_MID_FRAC = 0.50
+BESS_BLOCK_H = 72
+BESS_HOURS = 8760
+C1_TRUE = 92.0                 # PLN/MWh baseline linear cycling wear
+C2_TRUE = 110.0                # PLN/MWh per C-rate unit quadratic high-C-rate stress
+C3_TRUE = 22.0                 # PLN/MWh-hr quadratic calendar SoC-deviation holding stress
+RATED_CRATE = 0.80             # Statutory FY2028/29 rated reserve discharge duty (0.80 C)
+GATE_A_LINES = [145.0, 215.0]  # <145 TIER_1_LOW_WEAR, [145,215) TIER_2_MODERATE_WEAR, >=215 TIER_3_HIGH_WEAR
 
-# Step 1 constants (60 substations x 24 day-types x 24 hours = 34,560 conformed cells)
-N_SUBS = 60
-N_DAYTYPES = 24
-N_HOURS = 24
-HP_PENALTY_CHF_MWH = 100.0
-CHVAC_GROWTH_2028 = 1.05
-EV_GROWTH_2028 = 1.12
-MONTH_WD_WE_2027 = [
-    (21, 10), (20, 8), (23, 8), (22, 8), (21, 10), (22, 8),
-    (22, 9), (22, 9), (22, 8), (21, 10), (22, 8), (23, 8),
-]
-DAYTYPE_DAYS = np.array([d for pair in MONTH_WD_WE_2027 for d in pair], dtype=float)
-assert int(DAYTYPE_DAYS.sum()) == 365
-W_DAYS = DAYTYPE_DAYS / DAYTYPE_DAYS.sum()
+# Gate B: Meshed 110/220 kV HV network + multi-hop 220 kV trunk-line permitting lottery
+N_NODES = 360
+N_COASTAL = 6
+N_CAND_LINES = 72
+N_SEL_LINES = 18
+D0_OHM = 40.0                  # Reference electrical reactance scale (ohms)
+PEAKER_AVOIDED_PLN_KW_YR = 180.0
+BETA_GRID_TRUE = -1.75         # True causal congestion relief (PLN/kW-yr per clean-access gain unit)
+GAMMA_HUB_TRUE = 3.25          # Unobserved multi-corridor backbone electrification pressure
+DZ_SUM_NORM = 15634.0          # Filed aggregate FY2028/29 planned grid access increment -> truth ~152.0 MW
+GATE_B_LINES = [110.0, 190.0]  # <110 TIER_1_LOW_CREDIT, [110,190) TIER_2_MODERATE_CREDIT, >=190 TIER_3_HIGH_CREDIT
 
-# Step 2 constants (4,000 commercial sites x 12 months = 48,000 conformed site-months)
-N_SITES = 4000
-N_MONTHS = 12
-NOTCH_K0 = 500.0
-T0_CHF_KW_MO = 14.00
-P_VAL_CHF_KW_MO = 42.00
-MARGIN_M = P_VAL_CHF_KW_MO - T0_CHF_KW_MO  # 28.00 CHF/kW-mo
-DELTA_F_CHF_MO = 2000.0  # Fixed monthly MV-tier grid bay step-up fee above 500 kW
-TAU_F = DELTA_F_CHF_MO / (MARGIN_M * NOTCH_K0)  # 1/7 exact
-DOM_UPPER = NOTCH_K0 * (1.0 + TAU_F)  # 571.428571... kW exact
-A_2028_TARGET = 0.10
-TN_PENALTY_CHF_KW_MO = 9.40  # CHF/kW-mo capacity-reinforcement charge on unabated >500 kW peak
-
-# Step 3 constants (35,040 15-min SCADA ticks = 8,760 h + 8,760 hourly weather + 365 daily intake)
-N_TICKS_15M = 35040
-DT_HR = 0.25
-TAU_OUTAGE_HR = 3.0
-TAU_LAGS = int(round(TAU_OUTAGE_HR / DT_HR))  # 12 ticks
-FO_GROWTH_2028 = 1.10
-FO_PENALTY_CHF_HR = 385.0  # CHF per excess feeder-hour above 3.0 h statutory bar
+# Gate C: Multi-unit uniform-price wholesale electricity auction (Hortacsu-Puller 2008)
+N_MKT_HOURS = 1200
+GAS_FWD_2028 = 108.0           # Filed FY2028/29 forward TTF gas price (PLN/MWh_th)
+CO2_FWD_2028 = 240.0           # Filed FY2028/29 forward EU-ETS carbon price (PLN/tCO2)
+Q_REF_RESERVE = 0.75           # Statutory rated reserve dispatch utilization factor
+HR_TRUE = 2.05                 # True physical heat rate (MWh_th/MWh_el)
+EF_TRUE = 0.41                 # True emission factor (tCO2/MWh_el)
+VOM_TRUE = 15.20               # Base variable O&M at Q_REF_RESERVE -> truth c_res = 335.00 PLN/MWh
+GATE_C_LINES = [295.0, 375.0]  # <295 TIER_1_LOW_STRIKE, [295,375) TIER_2_STANDARD_STRIKE, >=375 TIER_3_HIGH_STRIKE
 
 
-# =============================================================================
-# STEP 1: 3-Way Non-Negative CP/PARAFAC Tensor End-Use Unmixing
-# =============================================================================
+def dial_from_tiers(s_a, s_b, s_c):
+    """Statutory FY2028/29 Firm Reserve Escalation Dial (MW) from ordered gate tiers (0,1,2)."""
+    return int(100 + 55 * int(s_a) + 45 * (2 - int(s_b)) + 20 * (int(s_c) ** 2))
 
-def _generate_step1(rng):
-    h = np.arange(N_HOURS, dtype=float)
-    # Strictly positive, well-conditioned, overlapping diurnal shapes (no zero hours!)
-    p_hp = 0.35 + 1.25 * np.exp(-0.5 * ((h - 7.5) / 1.8) ** 2) + 1.55 * np.exp(-0.5 * ((h - 19.0) / 2.0) ** 2)
-    p_ch = 0.35 + 1.65 * np.exp(-0.5 * ((h - 13.5) / 2.8) ** 2)
-    h_night = np.minimum(np.abs(h - 1.5), 24.0 - np.abs(h - 1.5))
-    p_ev = 0.45 + 1.45 * np.exp(-0.5 * (h_night / 2.6) ** 2)
-    P_true = np.column_stack([p_hp, p_ch, p_ev])
-    P_true /= P_true.mean(axis=0, keepdims=True)
 
-    months = np.repeat(np.arange(12), 2)
-    is_we = np.tile([0.0, 1.0], 12)
-    win = np.cos(2.0 * np.pi * (months - 0.1) / 12.0)
-    spr = np.sin(2.0 * np.pi * (months - 0.1) / 12.0)
-    m_hp = np.clip(1.05 + 0.85 * win, 0.20, 2.30) * (1.0 + 0.08 * is_we)
-    m_ch = np.clip(1.05 - 0.65 * win, 0.35, 2.00) * np.where(is_we > 0.5, 0.55, 1.22)
-    m_ev = (1.0 + 0.25 * spr + 0.12 * np.cos(4.0 * np.pi * months / 12.0)) * np.where(is_we > 0.5, 1.18, 0.92)
-    M_true = np.column_stack([m_hp, m_ch, m_ev])
-    M_true /= (W_DAYS[:, None] * M_true).sum(axis=0, keepdims=True)
+# ===========================================================================
+# STEP 1: BESS EXACT CONVEX QP SOLVER + PONTRYAGIN KKT / KWB INVERSE QP
+# ===========================================================================
+_QP_CACHE = {}
 
-    z1 = rng.normal(0.0, 1.0, N_SUBS)
-    z2 = rng.normal(0.0, 1.0, N_SUBS)
-    z3 = rng.normal(0.0, 1.0, N_SUBS)
-    W_true = np.column_stack([
-        np.clip(3.80 * np.exp(0.35 * z1), 1.60, 8.20),
-        np.clip(4.20 * np.exp(-0.12 * z1 + 0.34 * z2), 1.80, 8.50),
-        np.clip(4.40 * np.exp(0.10 * z2 + 0.34 * z3), 2.00, 8.80),
+
+def _get_qp_A(T, eta_c, eta_d):
+    key = (T, eta_c, eta_d)
+    if key not in _QP_CACHE:
+        n = 3 * T
+        rows, cols, vals = [], [], []
+        for t in range(T):
+            rows.append(t); cols.append(2 * T + t); vals.append(1.0)
+            if t > 0:
+                rows.append(t); cols.append(2 * T + t - 1); vals.append(-1.0)
+            rows.append(t); cols.append(t); vals.append(-eta_c)
+            rows.append(t); cols.append(T + t); vals.append(1.0 / eta_d)
+        rows.append(T); cols.append(3 * T - 1); vals.append(1.0)
+        A = sparse.csc_matrix((vals, (rows, cols)), shape=(T + 1, n))
+        _QP_CACHE[key] = (A, A.T.tocsc())
+    return _QP_CACHE[key]
+
+
+def _solve_bess_block_qp(p_hat, emax, pmax, eta_c, eta_d, c1, c2, c3, s_init=None, s_end=None):
+    """Exact Primal-Dual Interior-Point Convex QP solver for T-hour BESS dispatch."""
+    T = len(p_hat)
+    s_mid = BESS_SOC_MID_FRAC * emax
+    if s_init is None:
+        s_init = s_mid
+    if s_end is None:
+        s_end = s_mid
+
+    n = 3 * T
+    h_diag = np.zeros(n)
+    h_diag[:T] = 1e-6
+    h_diag[T:2*T] = c2 / pmax
+    h_diag[2*T:] = c3 / emax
+
+    g = np.zeros(n)
+    g[:T] = p_hat
+    g[T:2*T] = c1 - p_hat
+    g[2*T:] = -(c3 / emax) * s_mid
+
+    b_eq = np.zeros(T + 1)
+    b_eq[0] = s_init
+    b_eq[T] = s_end
+    A, AT = _get_qp_A(T, eta_c, eta_d)
+
+    lb = np.zeros(n)
+    ub = np.concatenate([np.full(T, pmax), np.full(T, pmax), np.full(T, emax)])
+
+    x = np.concatenate([np.full(T, 0.15 * pmax), np.full(T, 0.15 * pmax), np.full(T, s_mid)])
+    lam = np.zeros(T + 1)
+    z_l = np.full(n, 10.0)
+    z_u = np.full(n, 10.0)
+
+    for _ in range(45):
+        sl = x - lb
+        su = ub - x
+        r_dual = h_diag * x + g + AT @ lam - z_l + z_u
+        r_prim = A @ x - b_eq
+        mu_gap = (np.dot(sl, z_l) + np.dot(su, z_u)) / (2.0 * n)
+        if (np.linalg.norm(r_dual, np.inf) < 1e-8 and
+                np.linalg.norm(r_prim, np.inf) < 1e-9 and mu_gap < 1e-9):
+            break
+
+        mu_t = 0.12 * mu_gap
+        inv_sl = 1.0 / sl
+        inv_su = 1.0 / su
+        D = h_diag + z_l * inv_sl + z_u * inv_su
+        inv_D = 1.0 / D
+
+        rhs_x = -(r_dual - (mu_t * inv_sl - z_l) + (mu_t * inv_su - z_u))
+        M = (A @ sparse.diags(inv_D) @ AT).tocsc()
+        rhs_lam = A @ (inv_D * rhs_x) + r_prim
+        dlam = spsolve(M, rhs_lam)
+        dx = inv_D * (rhs_x - AT @ dlam)
+        dz_l = (mu_t - z_l * (sl + dx)) * inv_sl
+        dz_u = (mu_t - z_u * (su - dx)) * inv_su
+
+        alpha_p = 1.0
+        neg = dx < 0
+        if np.any(neg):
+            alpha_p = min(alpha_p, 0.995 * np.min(-sl[neg] / dx[neg]))
+        pos = dx > 0
+        if np.any(pos):
+            alpha_p = min(alpha_p, 0.995 * np.min(su[pos] / dx[pos]))
+
+        alpha_d = 1.0
+        neg_l = dz_l < 0
+        if np.any(neg_l):
+            alpha_d = min(alpha_d, 0.995 * np.min(-z_l[neg_l] / dz_l[neg_l]))
+        neg_u = dz_u < 0
+        if np.any(neg_u):
+            alpha_d = min(alpha_d, 0.995 * np.min(-z_u[neg_u] / dz_u[neg_u]))
+
+        x += alpha_p * dx
+        lam += alpha_d * dlam
+        z_l += alpha_d * dz_l
+        z_u += alpha_d * dz_u
+
+    uc = np.clip(x[:T], 0.0, pmax)
+    ud = np.clip(x[T:2*T], 0.0, pmax)
+    soc = np.clip(x[2*T:], 0.0, emax)
+    uc[uc < 1e-5] = 0.0
+    ud[ud < 1e-5] = 0.0
+    return uc, ud, soc
+
+
+def _generate_step1(seed=SEED):
+    """Simulate 5 utility-scale BESS installations across Calendar-2027 (43,800 hourly rows)."""
+    rng = np.random.default_rng(seed + 101)
+    t_idx = np.arange(BESS_HOURS, dtype=float)
+    hod = t_idx % 24.0
+    doy = t_idx // 24.0
+    dow = (doy.astype(int)) % 7
+
+    diurnal = (
+        -115.0 * np.exp(-0.5 * ((hod - 3.5) / 2.2) ** 2)
+        - 75.0 * np.exp(-0.5 * ((hod - 13.0) / 1.8) ** 2) * (0.5 + 0.5 * np.sin(2 * np.pi * (doy - 80) / 365.0))
+        + 95.0 * np.exp(-0.5 * ((hod - 8.5) / 1.6) ** 2) * (dow < 5)
+        + 185.0 * np.exp(-0.5 * ((hod - 19.5) / 1.9) ** 2)
+    )
+    seasonal = 420.0 + 70.0 * np.cos(2 * np.pi * (doy - 20.0) / 365.0)
+    syn = np.zeros(BESS_HOURS)
+    for t in range(1, BESS_HOURS):
+        syn[t] = 0.96 * syn[t - 1] + rng.normal(0.0, 22.0)
+    day_amp = rng.lognormal(mean=0.0, sigma=0.38, size=365)
+    amp_h = np.repeat(day_amp, 24)
+    evening_spike = np.zeros(BESS_HOURS)
+    for d in range(365):
+        if rng.random() < 0.22:
+            pk = rng.uniform(140.0, 360.0)
+            for h in range(17, 22):
+                evening_spike[d * 24 + h] = pk * np.exp(-0.5 * ((h - 19.2) / 1.1) ** 2)
+    midday_dip = np.zeros(BESS_HOURS)
+    for d in range(365):
+        if rng.random() < 0.28:
+            dp = rng.uniform(80.0, 180.0)
+            for h in range(11, 16):
+                midday_dip[d * 24 + h] = -dp * np.exp(-0.5 * ((h - 13.0) / 1.2) ** 2)
+
+    p_sys = np.maximum(seasonal + amp_h * diurnal + syn + evening_spike + midday_dip, 35.0)
+    n_blocks_full = BESS_HOURS // BESS_BLOCK_H
+    rem = BESS_HOURS - n_blocks_full * BESS_BLOCK_H
+
+    p_obs_all = np.zeros((N_BESS, BESS_HOURS))
+    uc_all = np.zeros((N_BESS, BESS_HOURS))
+    ud_all = np.zeros((N_BESS, BESS_HOURS))
+    soc_all = np.zeros((N_BESS, BESS_HOURS))
+
+    for b in range(N_BESS):
+        basis = rng.normal(0.0, 14.0, size=BESS_HOURS)
+        basis = 0.5 * basis + 0.5 * np.roll(basis, 1)
+        p_hat = np.maximum(p_sys + basis, 30.0)
+        p_obs = np.maximum(p_hat + rng.normal(0.0, 8.5, size=BESS_HOURS), 20.0)
+        p_obs_all[b] = p_obs
+
+        s_mid = BESS_SOC_MID_FRAC * BESS_EMAX[b]
+        for blk in range(n_blocks_full):
+            i0 = blk * BESS_BLOCK_H
+            i1 = i0 + BESS_BLOCK_H
+            uc, ud, soc = _solve_bess_block_qp(
+                p_hat[i0:i1], BESS_EMAX[b], BESS_PMAX[b],
+                BESS_ETA_C, BESS_ETA_D, C1_TRUE, C2_TRUE, C3_TRUE,
+                s_init=s_mid, s_end=s_mid
+            )
+            uc_all[b, i0:i1] = uc
+            ud_all[b, i0:i1] = ud
+            soc_all[b, i0:i1] = soc
+        if rem > 0:
+            i0 = n_blocks_full * BESS_BLOCK_H
+            uc, ud, soc = _solve_bess_block_qp(
+                p_hat[i0:], BESS_EMAX[b], BESS_PMAX[b],
+                BESS_ETA_C, BESS_ETA_D, C1_TRUE, C2_TRUE, C3_TRUE,
+                s_init=s_mid, s_end=s_mid
+            )
+            uc_all[b, i0:] = uc
+            ud_all[b, i0:] = ud
+            soc_all[b, i0:] = soc
+
+    return {"p_obs": p_obs_all, "uc": uc_all, "ud": ud_all, "soc": soc_all}
+
+
+def _extract_interior_kkt_arcs(data, max_horizon=24, soc_tol=0.015, p_tol=0.015, include_dd=False):
+    p_obs, uc, ud, soc = data["p_obs"], data["uc"], data["ud"], data["soc"]
+    Y_list, X_list, W_list = [], [], []
+    Y_bnd, X_bnd = [], []
+    for b in range(N_BESS):
+        emax, pmax = BESS_EMAX[b], BESS_PMAX[b]
+        s_mid = BESS_SOC_MID_FRAC * emax
+        p, c, d, s = p_obs[b], uc[b], ud[b], soc[b]
+        is_int_c = (c > p_tol * pmax) & (c < (1.0 - p_tol) * pmax)
+        is_int_d = (d > p_tol * pmax) & (d < (1.0 - p_tol) * pmax)
+        is_int_s = (s > soc_tol * emax) & (s < (1.0 - soc_tol) * emax)
+        ds = (s - s_mid) / emax
+        cs_ds = np.concatenate([[0.0], np.cumsum(ds)])
+        cs_bnd = np.concatenate([[0], np.cumsum((~is_int_s).astype(int))])
+        int_c_idx = np.where(is_int_c)[0]
+        int_d_idx = np.where(is_int_d)[0]
+
+        for t1 in int_c_idx:
+            blk1 = t1 // BESS_BLOCK_H
+            hi = min(t1 + max_horizon, (blk1 + 1) * BESS_BLOCK_H - 1, BESS_HOURS - 1)
+            j0 = np.searchsorted(int_d_idx, t1 + 1)
+            j1 = np.searchsorted(int_d_idx, hi + 1)
+            for t2 in int_d_idx[j0:j1]:
+                y_val = p[t2] - p[t1] / (BESS_ETA_C * BESS_ETA_D)
+                r2 = d[t2] / pmax
+                h_int = (cs_ds[t2] - cs_ds[t1]) / BESS_ETA_D
+                if cs_bnd[t2] - cs_bnd[t1] == 0:
+                    Y_list.append(y_val); X_list.append([1.0, r2, h_int]); W_list.append(emax)
+                else:
+                    Y_bnd.append(y_val); X_bnd.append([1.0, r2, h_int])
+
+        if include_dd:
+            for idx_i, t1 in enumerate(int_d_idx):
+                blk1 = t1 // BESS_BLOCK_H
+                hi = min(t1 + min(max_horizon, 12), (blk1 + 1) * BESS_BLOCK_H - 1, BESS_HOURS - 1)
+                j1 = np.searchsorted(int_d_idx, hi + 1)
+                for t2 in int_d_idx[idx_i + 1:j1]:
+                    if cs_bnd[t2] - cs_bnd[t1] == 0:
+                        y_val = p[t2] - p[t1]
+                        dr = (d[t2] - d[t1]) / pmax
+                        h_int = (cs_ds[t2] - cs_ds[t1]) / BESS_ETA_D
+                        Y_list.append(y_val); X_list.append([0.0, dr, h_int]); W_list.append(emax)
+
+    return np.array(Y_list), np.array(X_list), np.array(W_list), np.array(Y_bnd), np.array(X_bnd)
+
+
+def _fit_kwb_convex_kkt(data, n_blocks=30, seed=SEED):
+    """Keshavarz-Wang-Boyd (2011) Exact Convex KKT-Residual Minimization (Inverse Convex QP).
+    Solves jointly for (c1, c2, c3) AND the full trajectories of unobserved dual multipliers
+    (lambda_t, mu_upper_t >= 0, mu_lower_t >= 0, nu_c_hi >= 0, nu_c_lo >= 0, nu_d_hi >= 0, nu_d_lo >= 0)
+    by minimizing squared stationarity residuals subject to exact complementary-slackness
+    zero-clamping on inactive constraints (pure convex bounded linear least-squares, exact!)."""
+    rng = np.random.default_rng(seed + 414)
+    p_obs, uc, ud, soc = data["p_obs"], data["uc"], data["ud"], data["soc"]
+    blocks = [(b, blk) for b in range(N_BESS) for blk in range(BESS_HOURS // BESS_BLOCK_H)]
+    pick = rng.choice(len(blocks), size=n_blocks, replace=False)
+
+    # Global parameters: [c1, c2, c3] = cols 0, 1, 2
+    # Per block: lambda_0..lambda_{T-1} (free) + active boundary duals (>=0)
+    rows, cols, vals, rhs = [], [], [], []
+    col_offset = 3
+    lb_list = [0.0, 0.0, 0.0]
+    ub_list = [np.inf, np.inf, np.inf]
+    row_idx = 0
+    tol = 0.015
+
+    for idx_b in pick:
+        b, blk = blocks[idx_b]
+        i0, i1 = blk * BESS_BLOCK_H, (blk + 1) * BESS_BLOCK_H
+        T = i1 - i0
+        emax, pmax = BESS_EMAX[b], BESS_PMAX[b]
+        s_mid = BESS_SOC_MID_FRAC * emax
+        p, c, d, s = p_obs[b, i0:i1], uc[b, i0:i1], ud[b, i0:i1], soc[b, i0:i1]
+
+        lam_start = col_offset
+        col_offset += T
+        lb_list.extend([-np.inf] * T)
+        ub_list.extend([np.inf] * T)
+
+        # Allocate nonnegative dual vars only where constraint is active (complementary slackness!)
+        for t in range(T):
+            # 1. Charge stationarity: -p_t + eta_c*lam_t + nu_c_lo - nu_c_hi = 0
+            #    Active nu_c_lo >= 0 iff c[t] <= tol*pmax; active nu_c_hi >= 0 iff c[t] >= (1-tol)*pmax
+            if (c[t] > tol * pmax) and (c[t] < (1.0 - tol) * pmax):
+                rows.append(row_idx); cols.append(lam_start + t); vals.append(BESS_ETA_C)
+                rhs.append(p[t])
+                row_idx += 1
+            elif c[t] >= (1.0 - tol) * pmax:
+                nu_col = col_offset; col_offset += 1
+                lb_list.append(0.0); ub_list.append(np.inf)
+                rows.extend([row_idx, row_idx]); cols.extend([lam_start + t, nu_col]); vals.extend([BESS_ETA_C, -1.0])
+                rhs.append(p[t])
+                row_idx += 1
+
+            # 2. Discharge stationarity: p_t - c1 - c2*(d_t/pmax) - (1/eta_d)*lam_t + nu_d_lo - nu_d_hi = 0
+            if (d[t] > tol * pmax) and (d[t] < (1.0 - tol) * pmax):
+                r_t = d[t] / pmax
+                rows.extend([row_idx, row_idx, row_idx])
+                cols.extend([0, 1, lam_start + t])
+                vals.extend([1.0, r_t, 1.0 / BESS_ETA_D])
+                rhs.append(p[t])
+                row_idx += 1
+            elif d[t] >= (1.0 - tol) * pmax:
+                nu_col = col_offset; col_offset += 1
+                lb_list.append(0.0); ub_list.append(np.inf)
+                rows.extend([row_idx, row_idx, row_idx, row_idx])
+                cols.extend([0, 1, lam_start + t, nu_col])
+                vals.extend([1.0, 1.0, 1.0 / BESS_ETA_D, 1.0])
+                rhs.append(p[t])
+                row_idx += 1
+
+            # 3. Co-state Euler: lam_{t+1} - lam_t - c3*(s_t - s_mid)/emax - mu_hi + mu_lo = 0 (t < T-1)
+            if t < T - 1:
+                ds_t = (s[t] - s_mid) / emax
+                rows.extend([row_idx, row_idx, row_idx])
+                cols.extend([lam_start + t + 1, lam_start + t, 2])
+                vals.extend([1.0, -1.0, -ds_t])
+                if s[t] >= (1.0 - tol) * emax:
+                    mu_col = col_offset; col_offset += 1
+                    lb_list.append(0.0); ub_list.append(np.inf)
+                    rows.append(row_idx); cols.append(mu_col); vals.append(-1.0)
+                elif s[t] <= tol * emax:
+                    mu_col = col_offset; col_offset += 1
+                    lb_list.append(0.0); ub_list.append(np.inf)
+                    rows.append(row_idx); cols.append(mu_col); vals.append(1.0)
+                rhs.append(0.0)
+                row_idx += 1
+
+    A_kwb = sparse.csc_matrix((vals, (rows, cols)), shape=(row_idx, col_offset))
+    b_kwb = np.array(rhs, dtype=float)
+    res = lsq_linear(A_kwb, b_kwb, bounds=(np.array(lb_list), np.array(ub_list)), method="trf", tol=1e-7)
+    return res.x[:3]
+
+
+def _fit_huber(X, y, delta=15.0, n_iter=25):
+    beta = np.linalg.lstsq(X, y, rcond=None)[0]
+    for _ in range(n_iter):
+        r = y - X @ beta
+        w = np.where(np.abs(r) <= delta, 1.0, delta / np.maximum(np.abs(r), 1e-9))
+        beta = np.linalg.lstsq(X * w[:, None], y * w, rcond=None)[0]
+    return beta
+
+
+def _fit_lad(X, y, n_iter=30):
+    beta = np.linalg.lstsq(X, y, rcond=None)[0]
+    for _ in range(n_iter):
+        r = y - X @ beta
+        w = 1.0 / np.maximum(np.abs(r), 0.5)
+        beta = np.linalg.lstsq(X * w[:, None], y * w, rcond=None)[0]
+    return beta
+
+
+def _forward_replay_r2(data, c1, c2, c3, n_blocks=25):
+    p_obs, ud_obs = data["p_obs"], data["ud"]
+    sim_list, obs_list = [], []
+    step = (BESS_HOURS // BESS_BLOCK_H) // (n_blocks // N_BESS)
+    for b in range(N_BESS):
+        s_mid = BESS_SOC_MID_FRAC * BESS_EMAX[b]
+        for k in range(n_blocks // N_BESS):
+            blk = k * step + 2
+            i0, i1 = blk * BESS_BLOCK_H, (blk + 1) * BESS_BLOCK_H
+            _, ud_s, _ = _solve_bess_block_qp(
+                p_obs[b, i0:i1], BESS_EMAX[b], BESS_PMAX[b],
+                BESS_ETA_C, BESS_ETA_D, c1, c2, c3, s_init=s_mid, s_end=s_mid
+            )
+            sim_list.append(ud_s / BESS_PMAX[b])
+            obs_list.append(ud_obs[b, i0:i1] / BESS_PMAX[b])
+    sim = np.concatenate(sim_list)
+    obs = np.concatenate(obs_list)
+    r2 = float(1.0 - np.sum((obs - sim) ** 2) / np.sum((obs - np.mean(obs)) ** 2))
+    return r2, float(np.sqrt(np.mean((obs - sim) ** 2)))
+
+
+def _solve_step1(data):
+    Y_int, X_int, W_int, Y_bnd, X_bnd = _extract_interior_kkt_arcs(data, max_horizon=24, soc_tol=0.015, p_tol=0.015)
+    beta_gold = np.linalg.lstsq(X_int, Y_int, rcond=None)[0]
+    mc80_gold = float(beta_gold[0] + beta_gold[1] * RATED_CRATE)
+    c1_gold, c2_gold, c3_gold = float(beta_gold[0]), float(beta_gold[1]), float(beta_gold[2])
+
+    variants = {"kkt_ols_h24": (mc80_gold, c2_gold)}
+    for h_cap in (8, 12, 18, 36):
+        yi, xi, _, _, _ = _extract_interior_kkt_arcs(data, max_horizon=h_cap, soc_tol=0.015, p_tol=0.015)
+        b = np.linalg.lstsq(xi, yi, rcond=None)[0]
+        variants[f"kkt_ols_h{h_cap}"] = (float(b[0] + b[1] * RATED_CRATE), float(b[1]))
+    # Capacity-weighted WLS KKT
+    sw = np.sqrt(W_int)
+    bw = np.linalg.lstsq(X_int * sw[:, None], Y_int * sw, rcond=None)[0]
+    variants["kkt_wls_cap"] = (float(bw[0] + bw[1] * RATED_CRATE), float(bw[1]))
+    bh = _fit_huber(X_int, Y_int, delta=15.0)
+    variants["kkt_huber"] = (float(bh[0] + bh[1] * RATED_CRATE), float(bh[1]))
+    bl = _fit_lad(X_int, Y_int)
+    variants["kkt_lad"] = (float(bl[0] + bl[1] * RATED_CRATE), float(bl[1]))
+    for tol_lbl, tol in (("tight03", 0.03), ("loose005", 0.005)):
+        yi, xi, _, _, _ = _extract_interior_kkt_arcs(data, max_horizon=24, soc_tol=tol, p_tol=tol)
+        b = np.linalg.lstsq(xi, yi, rcond=None)[0]
+        variants[f"kkt_{tol_lbl}"] = (float(b[0] + b[1] * RATED_CRATE), float(b[1]))
+    y_dd, x_dd, _, _, _ = _extract_interior_kkt_arcs(data, max_horizon=24, soc_tol=0.015, p_tol=0.015, include_dd=True)
+    b_dd = np.linalg.lstsq(x_dd, y_dd, rcond=None)[0]
+    variants["kkt_cd_plus_dd"] = (float(b_dd[0] + b_dd[1] * RATED_CRATE), float(b_dd[1]))
+    X_quad = np.column_stack([X_int[:, 0], X_int[:, 1], X_int[:, 1] ** 2, X_int[:, 2]])
+    bq = np.linalg.lstsq(X_quad, Y_int, rcond=None)[0]
+    variants["kkt_quad_crate"] = (
+        float(bq[0] + bq[1] * RATED_CRATE + bq[2] * (RATED_CRATE ** 2)),
+        float(bq[1] + 2.0 * bq[2] * RATED_CRATE),
+    )
+    # Keshavarz-Wang-Boyd (2011) Exact Convex KKT-Residual Minimization (2 seeds!)
+    b_kwb1 = _fit_kwb_convex_kkt(data, n_blocks=16, seed=SEED)
+    variants["kwb_convex_kkt_s1"] = (float(b_kwb1[0] + b_kwb1[1] * RATED_CRATE), float(b_kwb1[1]))
+    b_kwb2 = _fit_kwb_convex_kkt(data, n_blocks=16, seed=SEED + 77)
+    variants["kwb_convex_kkt_s2"] = (float(b_kwb2[0] + b_kwb2[1] * RATED_CRATE), float(b_kwb2[1]))
+
+    # Tempting wrong routes
+    p_obs, uc, ud = data["p_obs"], data["uc"], data["ud"]
+    daily_spreads, daily_r = [], []
+    for b in range(N_BESS):
+        for d in range(365):
+            i0, i1 = d * 24, (d + 1) * 24
+            c, dd = uc[b, i0:i1], ud[b, i0:i1]
+            if np.sum(c) > 0.5 and np.sum(dd) > 0.5:
+                pc = np.sum(p_obs[b, i0:i1] * c) / np.sum(c)
+                pd = np.sum(p_obs[b, i0:i1] * dd) / np.sum(dd)
+                daily_spreads.append(pd - pc / (BESS_ETA_C * BESS_ETA_D))
+                daily_r.append(np.sum((dd / BESS_PMAX[b]) * dd) / np.sum(dd))
+    daily_spreads = np.array(daily_spreads)
+    daily_r = np.array(daily_r)
+
+    mc80_direct = float(np.mean(daily_spreads))
+    c2_direct = 0.0
+    b_allc = np.linalg.lstsq(np.column_stack([np.ones_like(daily_r), daily_r]), daily_spreads, rcond=None)[0]
+    mc80_rigorous = float(b_allc[0] + b_allc[1] * RATED_CRATE)
+    c2_rigorous = float(b_allc[1])
+
+    Y_all_intp = np.concatenate([Y_int, Y_bnd])
+    X_all_intp = np.vstack([X_int[:, :2], X_bnd[:, :2]])
+    b_1f = np.linalg.lstsq(X_all_intp, Y_all_intp, rcond=None)[0]
+    mc80_1f = float(b_1f[0] + b_1f[1] * RATED_CRATE)
+    c2_1f = float(b_1f[1])
+
+    mc80_cutoff = float(np.percentile(daily_spreads, 5))
+    c2_cutoff = float(np.percentile(daily_spreads, 15) - np.percentile(daily_spreads, 5))
+    mc80_over = float(np.percentile(daily_spreads, 3))
+
+    r2_gold, rmse_gold = _forward_replay_r2(data, c1_gold, c2_gold, c3_gold)
+    r2_dir, rmse_dir = _forward_replay_r2(data, mc80_direct, 1.0, 0.0)
+    r2_rig, rmse_rig = _forward_replay_r2(data, max(10.0, b_allc[0]), max(1.0, b_allc[1]), 0.0)
+    r2_1f, rmse_1f = _forward_replay_r2(data, max(10.0, b_1f[0]), max(1.0, b_1f[1]), 0.0)
+    r2_cut, rmse_cut = _forward_replay_r2(data, max(10.0, mc80_cutoff), 1.0, 0.0)
+
+    return {
+        "truth_mc80": float(C1_TRUE + C2_TRUE * RATED_CRATE),
+        "truth_c2": float(C2_TRUE),
+        "gold_mc80": mc80_gold,
+        "gold_c2": c2_gold,
+        "gold_c1": c1_gold,
+        "gold_c3": c3_gold,
+        "n_interior_arcs": int(len(Y_int)),
+        "n_boundary_arcs": int(len(Y_bnd)),
+        "variants": variants,
+        "direct": (mc80_direct, c2_direct),
+        "reflex": (mc80_rigorous, c2_rigorous),
+        "rigorous": (mc80_rigorous, c2_rigorous),
+        "one_fact": (mc80_1f, c2_1f),
+        "cutoff": (mc80_cutoff, c2_cutoff),
+        "over": mc80_over,
+        "referee": {
+            "golden_r2": r2_gold, "golden_rmse": rmse_gold,
+            "direct_r2": r2_dir, "direct_rmse": rmse_dir,
+            "rigorous_r2": r2_rig, "rigorous_rmse": rmse_rig,
+            "one_fact_r2": r2_1f, "one_fact_rmse": rmse_1f,
+            "cutoff_r2": r2_cut, "cutoff_rmse": rmse_cut,
+        },
+    }
+
+
+# ===========================================================================
+# STEP 2: BORUSYAK & HULL (2023) MULTI-HOP 220 kV TRANSMISSION-LINE LOTTERY
+# ===========================================================================
+def _compute_graph_access(base_rows, base_cols, base_vals, cand_u, cand_v, cand_x,
+                          g_mask, coastal_nodes, coastal_mw):
+    """Exact Baltic Clean-Corridor Access Index on upgraded transmission graph G(g):
+        Z_i(g) = sum_{c in Coastal} M_c / (1 + (d_{G(g)}(i, c) / D0_OHM)^2)
+    where d_{G(g)}(i, c) is shortest electrical-reactance path on G_base U {e_k : g_k=1}."""
+    sel = np.where(g_mask == 1)[0]
+    if len(sel) > 0:
+        su, sv, sx = cand_u[sel], cand_v[sel], cand_x[sel]
+        rows = np.concatenate([base_rows, su, sv])
+        cols = np.concatenate([base_cols, sv, su])
+        vals = np.concatenate([base_vals, sx, sx])
+    else:
+        rows, cols, vals = base_rows, base_cols, base_vals
+    G = sparse.csr_matrix((vals, (rows, cols)), shape=(N_NODES, N_NODES))
+    # Dijkstra from the 6 Baltic offshore landing hubs -> shape (6, 360)
+    D = dijkstra(G, directed=False, indices=coastal_nodes)
+    Z = np.sum(coastal_mw[:, None] / (1.0 + (D / D0_OHM) ** 2), axis=0)
+    return Z
+
+
+def _generate_step2(seed=SEED):
+    """Generate 360-node regional 110 kV base grid, 6 Baltic offshore landing hubs, and
+    72 candidate 220 kV trunk corridor additions (18 uniformly selected in the 2024-2026
+    permitting lottery, 54 deferred). Multi-hop serial vs parallel trunk chains guarantee
+    exact expected access mu_i = E[f_i(g)] is non-collinear with Z_base, Z_all72, degree,
+    and spatial coordinates."""
+    rng = np.random.default_rng(seed + 202)
+    # Spatial grid: x in [0, 320] km (West-East Pomerania-Wielkopolska), y in [0, 260] km (South->Baltic Coast)
+    coords = np.column_stack([rng.uniform(0.0, 320.0, N_NODES), rng.uniform(0.0, 260.0, N_NODES)])
+    region = ((coords[:, 0] > 160.0).astype(int) * 2 + (coords[:, 1] > 130.0).astype(int))
+    dist_mat = np.sqrt(((coords[:, None, :] - coords[None, :, :]) ** 2).sum(axis=2))
+
+    # 6 Baltic coastal offshore wind landing hubs spaced evenly across northern coast (y near 260)
+    coastal_targets = np.column_stack([np.linspace(30.0, 290.0, N_COASTAL), np.full(N_COASTAL, 255.0)])
+    coastal_nodes = []
+    for ct in coastal_targets:
+        d_ct = np.sqrt(((coords - ct) ** 2).sum(axis=1))
+        for idx in np.argsort(d_ct):
+            if int(idx) not in coastal_nodes:
+                coastal_nodes.append(int(idx))
+                break
+    coastal_nodes = np.array(coastal_nodes, dtype=int)
+    coastal_mw = np.array([115.0, 140.0, 125.0, 150.0, 130.0, 120.0], dtype=float)
+
+    # Base 2024 110 kV regional network (higher reactance ~0.55 ohm/km, local 4-NN mesh)
+    base_edges = {}
+    for i in range(N_NODES):
+        nn = np.argsort(dist_mat[i])[1:5]
+        for j in nn:
+            u, v = (i, int(j)) if i < j else (int(j), i)
+            if (u, v) not in base_edges:
+                base_edges[(u, v)] = float(0.58 * dist_mat[u, v] * rng.uniform(0.88, 1.14))
+    # Guarantee full connectivity of base graph
+    br, bc, bv = [], [], []
+    deg = np.zeros(N_NODES, dtype=int)
+    for (u, v), xo in base_edges.items():
+        br.extend([u, v]); bc.extend([v, u]); bv.extend([xo, xo])
+        deg[u] += 1; deg[v] += 1
+    G_base = sparse.csr_matrix((bv, (br, bc)), shape=(N_NODES, N_NODES))
+    n_comp, labels = sparse.csgraph.connected_components(G_base, directed=False)
+    if n_comp > 1:
+        for comp in range(1, n_comp):
+            u = int(np.where(labels == comp)[0][0])
+            c0 = np.where(labels == 0)[0]
+            v = int(c0[np.argmin(dist_mat[u, c0])])
+            xo = float(0.55 * dist_mat[u, v])
+            base_edges[(min(u, v), max(u, v))] = xo
+            br.extend([u, v]); bc.extend([v, u]); bv.extend([xo, xo])
+            deg[u] += 1; deg[v] += 1
+    base_rows = np.array(br, dtype=int)
+    base_cols = np.array(bc, dtype=int)
+    base_vals = np.array(bv, dtype=float)
+
+    # Build 72 candidate 220 kV express trunk corridors (ultra-low reactance 0.085 ohm/km!)
+    # Structured as realistic north-south express chains & parallel corridor meshes:
+    # - 36 serial multi-hop trunk segments (coast -> mid-north -> mid-south -> deep south, 6 corridors x 6 segments)
+    # - 36 redundant parallel/cross-tie express corridors in northern & central hubs
+    cand_edges = []
+    cand_set = set(base_edges.keys())
+
+    def _add_cand(u, v, x_scale=0.085):
+        a, b = (int(u), int(v)) if u < v else (int(v), int(u))
+        if a != b and (a, b) not in cand_set:
+            cand_set.add((a, b))
+            xo = float(x_scale * dist_mat[a, b] * rng.uniform(0.90, 1.10))
+            cand_edges.append((a, b, xo))
+            return True
+        return False
+
+    # 6 multi-hop north-south serial express chains (from coastal landing hubs southward in 45-70 km hops)
+    y_bands = [(190.0, 230.0), (130.0, 175.0), (70.0, 115.0), (10.0, 55.0)]
+    for c_i, c_node in enumerate(coastal_nodes):
+        cx = coords[c_node, 0]
+        prev = c_node
+        for ylo, yhi in y_bands:
+            mask = (coords[:, 1] >= ylo) & (coords[:, 1] <= yhi) & (np.abs(coords[:, 0] - cx) < 48.0)
+            pool = np.where(mask)[0]
+            if len(pool) > 0:
+                nxt = int(pool[np.argmin(np.abs(coords[pool, 0] - cx))])
+                _add_cand(prev, nxt, x_scale=0.075)
+                # Add a second parallel leg in ONLY alternating corridors (creates sharp serial vs parallel split!)
+                if c_i % 2 == 0 and len(pool) >= 2:
+                    order_p = pool[np.argsort(np.abs(coords[pool, 0] - cx))]
+                    alt = int(order_p[1])
+                    _add_cand(prev, alt, x_scale=0.085)
+                prev = nxt
+
+    # Fill remaining candidate 220 kV lines up to exact N_CAND_LINES = 72 with express trunk chords (55-125 km)
+    tries = 0
+    while len(cand_edges) < N_CAND_LINES and tries < 5000:
+        tries += 1
+        u = int(rng.integers(0, N_NODES))
+        # Prefer north-south & mid-corridor express chords
+        d_u = dist_mat[u]
+        pool = np.where((d_u > 50.0) & (d_u < 125.0))[0]
+        if len(pool) > 0:
+            v = int(rng.choice(pool))
+            _add_cand(u, v, x_scale=0.085)
+
+    cand_u = np.array([e[0] for e in cand_edges], dtype=int)
+    cand_v = np.array([e[1] for e in cand_edges], dtype=int)
+    cand_x = np.array([e[2] for e in cand_edges], dtype=float)
+
+    # Compute endpoint references Z_base (0 lines) and dZ_all72 = Z_all72 - Z_base
+    Z_base = _compute_graph_access(base_rows, base_cols, base_vals, cand_u, cand_v, cand_x,
+                                   np.zeros(N_CAND_LINES, dtype=int), coastal_nodes, coastal_mw)
+    Z_all72 = _compute_graph_access(base_rows, base_cols, base_vals, cand_u, cand_v, cand_x,
+                                    np.ones(N_CAND_LINES, dtype=int), coastal_nodes, coastal_mw)
+    dZ_all72 = Z_all72 - Z_base
+
+    # High-precision Monte Carlo expected access GAIN mu_dZ = E[Z(g) - Z_base] over 18-of-72 lotteries
+    mu_true_tot = _mc_graph_expected_access(base_rows, base_cols, base_vals, cand_u, cand_v, cand_x,
+                                            coastal_nodes, coastal_mw, N_SEL_LINES, B=2400, seed=seed + 777)
+    mu_true_dZ = mu_true_tot - Z_base
+
+    # Realized uniform exogenous 2024-2026 permitting lottery: 18 of 72 lines approved!
+    sel_idx = rng.choice(N_CAND_LINES, size=N_SEL_LINES, replace=False)
+    g_sel = np.zeros(N_CAND_LINES, dtype=int)
+    g_sel[sel_idx] = 1
+    Z_obs_tot = _compute_graph_access(base_rows, base_cols, base_vals, cand_u, cand_v, cand_x,
+                                      g_sel, coastal_nodes, coastal_mw)
+    dZ_obs = Z_obs_tot - Z_base
+
+    # Node covariates
+    init_load_mw = rng.lognormal(mean=np.log(48.0), sigma=0.40, size=N_NODES)
+    ind_share = rng.beta(2.5, 4.0, size=N_NODES)
+    volt_220 = (deg >= np.percentile(deg, 72)).astype(float)
+    cand_inc = np.zeros(N_NODES, dtype=float)
+    for u, v in zip(cand_u, cand_v):
+        cand_inc[u] += 1.0; cand_inc[v] += 1.0
+    dist_coast = np.min(dist_mat[:, coastal_nodes], axis=1)
+
+    X_cov = np.column_stack([
+        (init_load_mw - init_load_mw.mean()) / init_load_mw.std(),
+        (ind_share - ind_share.mean()) / ind_share.std(),
+        volt_220,
+        (region == 1).astype(float),
+        (region == 2).astype(float),
+        (region == 3).astype(float),
     ])
 
-    Y_clean = np.einsum("sr,dr,hr->sdh", W_true, M_true, P_true)
-    sigma_eps = 0.32  # Realistic SCADA measurement/weather noise (~R^2 = 0.994, zero noiseless tell)
-    Y_obs = np.maximum(0.05, Y_clean + rng.normal(0.0, sigma_eps, Y_clean.shape))
+    # True DGP: 2024->2027 nodal congestion change driven by realized upgrade access gain dZ_obs
+    # plus unobserved multi-corridor backbone growth proportional to structural expected gain mu_true_dZ!
+    delta_true = np.array([28.0, 34.0, -18.0, 14.0, -11.0, 16.0])
+    eps = rng.normal(0.0, 10.5, size=N_NODES)
+    delta_c = 165.0 + BETA_GRID_TRUE * dZ_obs + GAMMA_HUB_TRUE * mu_true_dZ + X_cov @ delta_true + eps
 
-    g_hp = np.round(2.40 + 0.22 * np.tanh(0.6 * z1), 3)
-    K_s = np.round(Y_clean.max(axis=(1, 2)) * 1.16, 2)
-    hdd = np.maximum(0.0, 10.5 + 9.8 * win + rng.normal(0.0, 0.45, N_DAYTYPES))
+    raw_w = init_load_mw * rng.uniform(0.18, 0.42, size=N_NODES)
+    dz_2028 = raw_w * (DZ_SUM_NORM / np.sum(raw_w))
+
     return {
-        "W_true": W_true, "M_true": M_true, "P_true": P_true,
-        "Y_clean": Y_clean, "Y_obs": Y_obs, "g_hp": g_hp, "K_s": K_s,
-        "hdd": hdd, "months": months, "is_we": is_we,
+        "coords": coords, "region": region, "deg": deg, "base_edges": base_edges,
+        "base_rows": base_rows, "base_cols": base_cols, "base_vals": base_vals,
+        "coastal_nodes": coastal_nodes, "coastal_mw": coastal_mw,
+        "cand_u": cand_u, "cand_v": cand_v, "cand_x": cand_x, "g_sel": g_sel,
+        "Z_base": Z_base, "Z_all72": Z_all72, "dZ_all72": dZ_all72,
+        "Z_obs": dZ_obs, "Z_obs_tot": Z_obs_tot, "mu_true": mu_true_dZ,
+        "cand_inc": cand_inc, "dist_coast": dist_coast,
+        "init_load_mw": init_load_mw, "ind_share": ind_share, "volt_220": volt_220,
+        "X_cov": X_cov, "delta_c": delta_c, "dz_2028": dz_2028,
     }
 
 
-def _s1_project(W, M, P, g_hp, K_s):
-    ms = (W_DAYS[:, None] * M).sum(axis=0)
-    ps = P.mean(axis=0)
-    Mn = M / ms[None, :]
-    Pn = P / ps[None, :]
-    Wn = W * (ms * ps)[None, :]
-    win_i = [0, 1, 2, 3, 20, 21, 22, 23]
-    sum_i = [10, 11, 12, 13, 14, 15]
-    hp = int(np.argmax(Mn[win_i].mean(axis=0) / np.maximum(1e-6, Mn[sum_i].mean(axis=0))))
-    rem = [c for c in range(3) if c != hp]
-    ch = max(rem, key=lambda c: Mn[0::2, c].mean() / np.maximum(1e-6, Mn[1::2, c].mean()))
-    ev = [c for c in rem if c != ch][0]
-    ord_ = [hp, ch, ev]
-    Wn, Mn, Pn = Wn[:, ord_], Mn[:, ord_], Pn[:, ord_]
-    W28 = np.column_stack([g_hp * Wn[:, 0], CHVAC_GROWTH_2028 * Wn[:, 1], EV_GROWTH_2028 * Wn[:, 2]])
-    Y28 = np.einsum("sr,dr,hr->sdh", W28, Mn, Pn)
-    c_hp = float((np.maximum(0.0, Y28 - K_s[:, None, None]) * DAYTYPE_DAYS[None, :, None]).sum()) * HP_PENALTY_CHF_MWH / 1e6
-    e_hp = float(Wn[:, 0].sum() * 8.760)
-    return c_hp, e_hp, Wn, Mn, Pn
+def _mc_graph_expected_access(base_rows, base_cols, base_vals, cand_u, cand_v, cand_x,
+                              coastal_nodes, coastal_mw, n_sel, B, seed):
+    rng = np.random.default_rng(seed)
+    K = len(cand_u)
+    acc = np.zeros(N_NODES, dtype=float)
+    m_base = len(base_rows)
+    rows = np.empty(m_base + 2 * n_sel, dtype=int)
+    cols = np.empty(m_base + 2 * n_sel, dtype=int)
+    vals = np.empty(m_base + 2 * n_sel, dtype=float)
+    rows[:m_base] = base_rows
+    cols[:m_base] = base_cols
+    vals[:m_base] = base_vals
+    inv_d02 = 1.0 / (D0_OHM ** 2)
+    for _ in range(B):
+        sel = rng.choice(K, size=n_sel, replace=False)
+        su, sv, sx = cand_u[sel], cand_v[sel], cand_x[sel]
+        rows[m_base:m_base + n_sel] = su
+        rows[m_base + n_sel:] = sv
+        cols[m_base:m_base + n_sel] = sv
+        cols[m_base + n_sel:] = su
+        vals[m_base:m_base + n_sel] = sx
+        vals[m_base + n_sel:] = sx
+        G = sparse.csr_matrix((vals, (rows, cols)), shape=(N_NODES, N_NODES))
+        D = dijkstra(G, directed=False, indices=coastal_nodes)
+        acc += np.sum(coastal_mw[:, None] / (1.0 + (D * D) * inv_d02), axis=0)
+    return acc / B
 
 
-def _kr(A, B):
-    return np.einsum("ir,jr->ijr", A, B).reshape(A.shape[0] * B.shape[0], A.shape[1])
+def _ols_coef(y, X, col_idx=1):
+    b = np.linalg.lstsq(X, y, rcond=None)[0]
+    res = y - X @ b
+    rank = int(np.linalg.matrix_rank(X))
+    s2 = np.sum(res ** 2) / max(len(y) - rank, 1)
+    cov = s2 * np.linalg.pinv(X.T @ X)
+    se = float(np.sqrt(max(cov[col_idx, col_idx], 0.0)))
+    return float(b[col_idx]), se, float(1.0 - np.sum(res ** 2) / np.sum((y - y.mean()) ** 2)), b
 
 
-def _fit_cp_als(Y, nonneg=False, weighted=False, max_iter=350, seed=0, init_mode="rand", huber_trim=False):
-    S, D, H = Y.shape
-    dw = np.sqrt(DAYTYPE_DAYS / DAYTYPE_DAYS.mean()) if weighted else np.ones(D)
-    Yw = Y * dw[None, :, None]
-    if huber_trim:
-        # Mild winsorization of extreme 0.5% noise tails to verify robustness
-        med = np.median(Yw, axis=0, keepdims=True)
-        Yw = np.clip(Yw, 0.05, med * 3.5)
-    Y0 = Yw.reshape(S, D * H)
-    Y1 = Yw.transpose(1, 0, 2).reshape(D, S * H)
-    Y2 = Yw.transpose(2, 0, 1).reshape(H, S * D)
-    r0 = np.random.default_rng(seed)
-    if init_mode == "svd":
-        u0, _, _ = np.linalg.svd(Y0, full_matrices=False)
-        u1, _, _ = np.linalg.svd(Y1, full_matrices=False)
-        u2, _, _ = np.linalg.svd(Y2, full_matrices=False)
-        W, Mw, P = np.abs(u0[:, :3]) + 0.1, np.abs(u1[:, :3]) + 0.1, np.abs(u2[:, :3]) + 0.1
-    else:
-        W = r0.uniform(0.5, 1.5, (S, 3))
-        Mw = r0.uniform(0.5, 1.5, (D, 3))
-        P = r0.uniform(0.5, 1.5, (H, 3))
-
-    def _solve_rows(X, B):
-        A = np.linalg.lstsq(X, B.T, rcond=None)[0].T
-        if not nonneg:
-            return A
-        G = X.T @ X + 1e-10 * np.eye(3)
-        RHS = B @ X
-        A = np.maximum(1e-7, A)
-        for _ in range(10):
-            for k in range(3):
-                A[:, k] = np.maximum(1e-7, (RHS[:, k] - A @ G[:, k] + A[:, k] * G[k, k]) / G[k, k])
-        return A
-
-    prev = 1e30
-    for _ in range(max_iter):
-        W = _solve_rows(_kr(Mw, P), Y0)
-        W /= np.linalg.norm(W, axis=0, keepdims=True) + 1e-12
-        Mw = _solve_rows(_kr(W, P), Y1)
-        Mw /= np.linalg.norm(Mw, axis=0, keepdims=True) + 1e-12
-        P = _solve_rows(_kr(W, Mw), Y2)
-        err = float(np.mean((Yw - np.einsum("sr,dr,hr->sdh", W, Mw, P)) ** 2))
-        if abs(prev - err) / max(1e-12, prev) < 1e-11:
-            break
-        prev = err
-    M = Mw / dw[:, None]
-    for k in range(3):
-        if W[:, k].mean() < 0:
-            W[:, k] *= -1.0; P[:, k] *= -1.0
-        if M[:, k].mean() < 0:
-            M[:, k] *= -1.0; P[:, k] *= -1.0
-    return np.maximum(1e-6, W), np.maximum(1e-6, M), np.maximum(1e-6, P)
+def _iv_recentered(y, Z, Z_tilde, X_ctrl=None):
+    W = np.ones((len(y), 1)) if X_ctrl is None else np.column_stack([np.ones(len(y)), X_ctrl])
+    P_W = W @ np.linalg.pinv(W)
+    y_r = y - P_W @ y
+    Z_r = Z - P_W @ Z
+    Zt_r = Z_tilde - P_W @ Z_tilde
+    return float(np.dot(Zt_r, y_r) / np.dot(Zt_r, Z_r))
 
 
-def _fit_cp_jennrich(Y):
-    """Exact algebraic Jennrich simultaneous generalized eigendecomposition + ALS polish."""
-    S, D, H = Y.shape
-    Y0 = Y.reshape(S, D * H)
-    U0, _, _ = np.linalg.svd(Y0, full_matrices=False)
-    U0 = U0[:, :3]
-    G = np.tensordot(U0.T, Y, axes=([1], [0]))  # (3, D, H)
-    U1, _, _ = np.linalg.svd(G.transpose(1, 0, 2).reshape(D, 3 * H), full_matrices=False)
-    U1 = U1[:, :3]
-    C = np.tensordot(G, U1, axes=([1], [0])).transpose(0, 2, 1)  # (3, 3, H)
-    # Use deterministic real slice combinations yielding real eigenvalues
-    a = np.cos(np.arange(H) * 0.25)
-    b = np.sin(np.arange(H) * 0.25)
-    T1 = np.tensordot(C, a, axes=([2], [0]))
-    T2 = np.tensordot(C, b, axes=([2], [0]))
-    _, V = np.linalg.eig(T1 @ np.linalg.inv(T2))
-    W = np.abs(np.real(U0 @ V)) + 1e-3
-    M = np.abs(np.real(U1 @ np.linalg.inv(V).T)) + 1e-3
-    Y1 = Y.transpose(1, 0, 2).reshape(D, S * H)
-    Y2 = Y.transpose(2, 0, 1).reshape(H, S * D)
-    P = np.linalg.lstsq(_kr(W, M), Y2.T, rcond=None)[0].T
-    prev = 1e30
-    for _ in range(350):
-        W = np.linalg.lstsq(_kr(M, P), Y0.T, rcond=None)[0].T; W /= np.linalg.norm(W, axis=0, keepdims=True) + 1e-12
-        M = np.linalg.lstsq(_kr(W, P), Y1.T, rcond=None)[0].T; M /= np.linalg.norm(M, axis=0, keepdims=True) + 1e-12
-        P = np.linalg.lstsq(_kr(W, M), Y2.T, rcond=None)[0].T
-        err = float(np.mean((Y - np.einsum("sr,dr,hr->sdh", W, M, P)) ** 2))
-        if abs(prev - err) / max(1e-12, prev) < 1e-11:
-            break
-        prev = err
-    for k in range(3):
-        if W[:, k].mean() < 0:
-            W[:, k] *= -1.0; P[:, k] *= -1.0
-        if M[:, k].mean() < 0:
-            M[:, k] *= -1.0; P[:, k] *= -1.0
-    return np.maximum(1e-6, W), np.maximum(1e-6, M), np.maximum(1e-6, P)
+def _solve_step2(data):
+    y = data["delta_c"]
+    dZ = data["Z_obs"]
+    Z_base = data["Z_base"]
+    dZ_all72 = data["dZ_all72"]
+    X_cov = data["X_cov"]
+    coords = data["coords"]
+    deg = data["deg"].astype(float)
+    cand_inc = data["cand_inc"]
+    dist_coast = data["dist_coast"]
+    scale_mw = float(np.sum(data["dz_2028"]) / PEAKER_AVOIDED_PLN_KW_YR)
 
-
-def _fit_hals_2d_nmf(Y, g_hp, K_s, init="nndsvda", seed=42):
-    """Standard 2D HALS NMF (equivalent to sklearn NMF solver='cd') on (S*D) x H."""
-    S, D, H = Y.shape
-    X = Y.reshape(S * D, H)
-    k = 3
-    if init == "nndsvda":
-        u, s, vt = np.linalg.svd(X, full_matrices=False)
-        U = np.zeros((X.shape[0], k))
-        V = np.zeros((X.shape[1], k))
-        U[:, 0] = np.sqrt(s[0]) * np.abs(u[:, 0])
-        V[:, 0] = np.sqrt(s[0]) * np.abs(vt[0, :])
-        for j in range(1, k):
-            up, un = np.maximum(u[:, j], 0.0), np.maximum(-u[:, j], 0.0)
-            vp, vn = np.maximum(vt[j, :], 0.0), np.maximum(-vt[j, :], 0.0)
-            np_, nn_ = np.linalg.norm(up) * np.linalg.norm(vp), np.linalg.norm(un) * np.linalg.norm(vn)
-            if np_ >= nn_:
-                U[:, j] = np.sqrt(s[j] * np_) * up / (np.linalg.norm(up) + 1e-12)
-                V[:, j] = np.sqrt(s[j] * np_) * vp / (np.linalg.norm(vp) + 1e-12)
-            else:
-                U[:, j] = np.sqrt(s[j] * nn_) * un / (np.linalg.norm(un) + 1e-12)
-                V[:, j] = np.sqrt(s[j] * nn_) * vn / (np.linalg.norm(vn) + 1e-12)
-        U[U == 0] = X.mean() * 0.01
-        V[V == 0] = X.mean() * 0.01
-    else:
-        rn = np.random.default_rng(seed)
-        sc = np.sqrt(X.mean() / k)
-        U = rn.uniform(0.5 * sc, 1.5 * sc, (X.shape[0], k))
-        V = rn.uniform(0.5 * sc, 1.5 * sc, (X.shape[1], k))
-    for _ in range(600):
-        VtV = V.T @ V; XV = X @ V
-        for j in range(k):
-            U[:, j] = np.maximum(1e-9, (XV[:, j] - U @ VtV[:, j] + U[:, j] * VtV[j, j]) / (VtV[j, j] + 1e-12))
-        UtU = U.T @ U; XtU = X.T @ U
-        for j in range(k):
-            V[:, j] = np.maximum(1e-9, (XtU[:, j] - V @ UtU[:, j] + V[:, j] * UtU[j, j]) / (UtU[j, j] + 1e-12))
-    r2 = 1.0 - float(np.sum((X - U @ V.T) ** 2) / np.sum((X - X.mean()) ** 2))
-    vs = V.mean(axis=0)
-    V /= vs[None, :]
-    U *= vs[None, :]
-    U3 = U.reshape(S, D, 3)
-    win_i = [0, 1, 2, 3, 20, 21, 22, 23]
-    sum_i = [10, 11, 12, 13, 14, 15]
-    hp = int(np.argmax(U3[:, win_i, :].mean(axis=(0, 1)) / np.maximum(1e-6, U3[:, sum_i, :].mean(axis=(0, 1)))))
-    rem = [c for c in range(3) if c != hp]
-    ch = max(rem, key=lambda c: U3[:, 0::2, c].mean() / np.maximum(1e-6, U3[:, 1::2, c].mean()))
-    ev = [c for c in rem if c != ch][0]
-    ord_ = [hp, ch, ev]
-    U3 = U3[:, :, ord_]
-    V = V[:, ord_]
-    s21 = []
-    for r in range(3):
-        sv = np.linalg.svd(U3[:, :, r], compute_uv=False)
-        s21.append(float(sv[1] / sv[0]))
-    Y28 = (
-        np.einsum("sd,h->sdh", g_hp[:, None] * U3[:, :, 0], V[:, 0])
-        + np.einsum("sd,h->sdh", CHVAC_GROWTH_2028 * U3[:, :, 1], V[:, 1])
-        + np.einsum("sd,h->sdh", EV_GROWTH_2028 * U3[:, :, 2], V[:, 2])
+    # Golden: Borusyak-Hull (2023) permutation-recentered expected graph access gain (B=1500, seed SEED+20)
+    mu_gold = _mc_graph_expected_access(
+        data["base_rows"], data["base_cols"], data["base_vals"],
+        data["cand_u"], data["cand_v"], data["cand_x"],
+        data["coastal_nodes"], data["coastal_mw"], N_SEL_LINES, B=1500, seed=SEED + 20
+    ) - Z_base
+    X_gold = np.column_stack([np.ones(N_NODES), dZ, mu_gold, X_cov])
+    beta_gold, _, r2_gold, b_gold_all = _ols_coef(y, X_gold, col_idx=1)
+    gamma_t = abs(b_gold_all[2]) / np.sqrt(
+        (np.sum((y - X_gold @ b_gold_all) ** 2) / (N_NODES - X_gold.shape[1])) *
+        np.linalg.pinv(X_gold.T @ X_gold)[2, 2]
     )
-    c_hp = float((np.maximum(0.0, Y28 - K_s[:, None, None]) * DAYTYPE_DAYS[None, :, None]).sum()) * HP_PENALTY_CHF_MWH / 1e6
-    e_hp = float((U3[:, :, 0] * W_DAYS[None, :]).sum() * 8.760)
-    return c_hp, e_hp, float(np.mean(s21)), r2
+    abs_beta_gold = abs(beta_gold)
+    mw_gold = abs_beta_gold * scale_mw
 
+    # 13 defensible Borusyak-Hull variants across estimators, controls, and permutation seeds
+    variants = {"bh_ctrl_B1500_s0": (mw_gold, abs_beta_gold)}
+    b_iv_cov = _iv_recentered(y, dZ, dZ - mu_gold, np.column_stack([mu_gold, X_cov]))
+    variants["bh_2sls_cov"] = (abs(b_iv_cov) * scale_mw, abs(b_iv_cov))
+    b_iv_base = _iv_recentered(y, dZ, dZ - mu_gold, np.column_stack([mu_gold, Z_base, X_cov]))
+    variants["bh_2sls_base_cov"] = (abs(b_iv_base) * scale_mw, abs(b_iv_base))
+    # Capacity-weighted WLS Borusyak-Hull control function
+    sw2 = np.sqrt(data["init_load_mw"])
+    b_wls = np.linalg.lstsq(X_gold * sw2[:, None], y * sw2, rcond=None)[0]
+    variants["bh_wls_load"] = (abs(float(b_wls[1])) * scale_mw, abs(float(b_wls[1])))
+    b_wb, _, _, _ = _ols_coef(y, np.column_stack([np.ones(N_NODES), dZ, mu_gold, Z_base, X_cov]), col_idx=1)
+    variants["bh_ctrl_with_base"] = (abs(b_wb) * scale_mw, abs(b_wb))
+    b_q, _, _, _ = _ols_coef(y, np.column_stack([np.ones(N_NODES), dZ, mu_gold, mu_gold ** 2, X_cov]), col_idx=1)
+    variants["bh_quad_mu"] = (abs(b_q) * scale_mw, abs(b_q))
+    b_c, _, _, _ = _ols_coef(y, np.column_stack([np.ones(N_NODES), dZ, mu_gold, mu_gold ** 2, mu_gold ** 3, X_cov]), col_idx=1)
+    variants["bh_cubic_mu"] = (abs(b_c) * scale_mw, abs(b_c))
+    bh_hub = _fit_huber(X_gold, y, delta=20.0)
+    variants["bh_huber"] = (abs(float(bh_hub[1])) * scale_mw, abs(float(bh_hub[1])))
+    bh_lad = _fit_lad(X_gold, y)
+    variants["bh_lad"] = (abs(float(bh_lad[1])) * scale_mw, abs(float(bh_lad[1])))
+    X_ex = np.column_stack([np.ones(N_NODES), dZ, mu_gold, Z_base, dZ_all72, X_cov, deg, cand_inc, dist_coast, coords])
+    b_ex, _, _, _ = _ols_coef(y, X_ex, col_idx=1)
+    variants["bh_plus_all_graph"] = (abs(b_ex) * scale_mw, abs(b_ex))
+    for s_idx, (B, sd) in enumerate([(600, SEED + 21), (900, SEED + 22), (1200, SEED + 23), (1500, SEED + 24)], 1):
+        mu_mc = _mc_graph_expected_access(
+            data["base_rows"], data["base_cols"], data["base_vals"],
+            data["cand_u"], data["cand_v"], data["cand_x"],
+            data["coastal_nodes"], data["coastal_mw"], N_SEL_LINES, B=B, seed=sd
+        ) - Z_base
+        b_mc, _, _, _ = _ols_coef(y, np.column_stack([np.ones(N_NODES), dZ, mu_mc, X_cov]), col_idx=1)
+        variants[f"bh_mc_B{B}_s{s_idx}"] = (abs(b_mc) * scale_mw, abs(b_mc))
 
-def _fit_hdd_ols_shortcut(Y, hdd, g_hp, K_s):
-    x = hdd - hdd.mean()
-    b = np.einsum("sdh,d->sh", Y - Y.mean(axis=1, keepdims=True), x) / float(np.sum(x ** 2))
-    hp_est = np.maximum(0.0, b[:, None, :] * hdd[None, :, None])
-    non_hp = np.maximum(0.0, Y - hp_est)
-    Y28 = g_hp[:, None, None] * hp_est + 1.09 * non_hp
-    c_hp = float((np.maximum(0.0, Y28 - K_s[:, None, None]) * DAYTYPE_DAYS[None, :, None]).sum()) * HP_PENALTY_CHF_MWH / 1e6
-    e_hp = float((hp_est * W_DAYS[None, :, None]).mean(axis=2).sum() * 8.760)
-    return c_hp, e_hp
+    # Tempting wrong routes
+    # 1. Direct / Reflex: OLS of Delta_C on dZ_obs + X_cov (standard exogenous-lottery regression!)
+    X_dir = np.column_stack([np.ones(N_NODES), dZ, X_cov])
+    b_dir, _, r2_dir, _ = _ols_coef(y, X_dir, col_idx=1)
+    mw_dir, abs_b_dir = abs(b_dir) * scale_mw, abs(b_dir)
 
+    # 2. Rigorous standard route: OLS adding ALL static graph & spatial features:
+    #    Z_base, dZ_all72, node degree, incident candidate lines, coastal distance, quadratic coords!
+    X_rig = np.column_stack([
+        np.ones(N_NODES), dZ, Z_base, dZ_all72, X_cov, deg, cand_inc, dist_coast,
+        coords[:, 0], coords[:, 1], coords[:, 0] ** 2, coords[:, 1] ** 2, coords[:, 0] * coords[:, 1],
+    ])
+    b_rig, _, r2_rig, _ = _ols_coef(y, X_rig, col_idx=1)
+    mw_rig, abs_b_rig = abs(b_rig) * scale_mw, abs(b_rig)
 
-def _fit_s1_one_fact_shortcut(Y, g_hp, K_s):
-    summer_base = Y[:, [12, 13, 14, 15], :].mean(axis=1, keepdims=True)
-    hp_est = np.maximum(0.0, Y - summer_base)
-    non_hp = Y - hp_est
-    Y28 = g_hp[:, None, None] * hp_est + 1.09 * non_hp
-    c_hp = float((np.maximum(0.0, Y28 - K_s[:, None, None]) * DAYTYPE_DAYS[None, :, None]).sum()) * HP_PENALTY_CHF_MWH / 1e6
-    e_hp = float((hp_est * W_DAYS[None, :, None]).mean(axis=2).sum() * 8.760)
-    return c_hp, e_hp
+    # 3. 1-fact shortcut: Linear endpoint interpolation mu_naive = (18/72) * dZ_all72
+    mu_lin_1f = (N_SEL_LINES / N_CAND_LINES) * dZ_all72
+    X_1f = np.column_stack([np.ones(N_NODES), dZ, mu_lin_1f, X_cov])
+    b_1f, _, _, _ = _ols_coef(y, X_1f, col_idx=1)
+    mw_1f, abs_b_1f = abs(b_1f) * scale_mw, abs(b_1f)
 
+    # 4. Cutoff route: Subset to nodes with zero directly incident candidate lines (cand_inc == 0)
+    mask_noinc = cand_inc == 0
+    b_cut, _, _, _ = _ols_coef(y[mask_noinc], X_dir[mask_noinc], col_idx=1)
+    mw_cut, abs_b_cut = abs(b_cut) * scale_mw, abs(b_cut)
 
-# =============================================================================
-# STEP 2: Kleven-Waseem Pure Lump-Sum 500 kW Notch Bunching + Friction
-# =============================================================================
+    # 5. Over-corrected / generous route: Naive inverse-odds rescaling (54/18 = 3.0x on rigorous OLS)
+    b_over = b_rig * ((N_CAND_LINES - N_SEL_LINES) / N_SEL_LINES)
+    mw_over, abs_b_over = abs(b_over) * scale_mw, abs(b_over)
 
-def _kw_dz_lump(e, k0=NOTCH_K0, tf=TAU_F):
-    if e <= 1e-6:
-        return k0 * tf
-    def f(u):
-        return (1.0 + tf) * u - (1.0 / (1.0 + 1.0 / e)) * (u ** (1.0 + 1.0 / e)) - 1.0 / (1.0 + e)
-    u_lo = max(1e-5, 1.0 / (1.0 + tf) - 0.5)
-    while f(u_lo) > 0:
-        u_lo *= 0.5
-    u = optimize.brentq(f, u_lo, 1.0 - 1e-10)
-    return k0 * (1.0 / u - 1.0)
+    # Referee / Falsification Check: residualized balance t-stat against exact counterfactual mu_gold
+    res_dir = y - X_dir @ np.linalg.lstsq(X_dir, y, rcond=None)[0]
+    res_rig = y - X_rig @ np.linalg.lstsq(X_rig, y, rcond=None)[0]
+    res_1f = y - X_1f @ np.linalg.lstsq(X_1f, y, rcond=None)[0]
+    res_gold = y - X_gold @ b_gold_all
 
+    def _balance_t(resid, mu_vec):
+        X_t = np.column_stack([np.ones(len(resid)), mu_vec])
+        b_t, se_t, _, _ = _ols_coef(resid, X_t, col_idx=1)
+        return abs(b_t) / max(se_t, 1e-12)
 
-def _kw_inv_e_lump(dz, k0=NOTCH_K0, tf=TAU_F):
-    if dz <= k0 * tf + 1e-3:
-        return 0.005
-    return optimize.brentq(lambda e: _kw_dz_lump(e, k0, tf) - dz, 1e-4, 6.0)
-
-
-def _tn_cost_exact(e_hat, n_gt500):
-    dz = _kw_dz_lump(e_hat)
-    exc_act = np.where(n_gt500 <= NOTCH_K0 + dz, 0.0, n_gt500 - NOTCH_K0)
-    exc_in = n_gt500 - NOTCH_K0
-    return float(np.sum((1.0 - A_2028_TARGET) * exc_act + A_2028_TARGET * exc_in)) * TN_PENALTY_CHF_KW_MO / 1e6
-
-
-def _generate_step2(rng):
-    N = N_SITES * N_MONTHS
-    n_base = np.clip(rng.lognormal(np.log(495.0), 0.34, N), 130.0, 1300.0)
-    e_true = 0.42
-    a_true = 0.65
-    dz_true = _kw_dz_lump(e_true)  # ~224.6 kW -> K0+dz ~ 724.6 kW
-    inert = rng.random(N) < a_true
-    z_obs = n_base.copy()
-    bmask = (~inert) & (n_base > NOTCH_K0) & (n_base <= NOTCH_K0 + dz_true)
-    z_obs[bmask] = NOTCH_K0 - np.abs(rng.normal(0.0, 2.0, int(bmask.sum())))
-    # Monthly total bill paid (for naive average-rate tariff OLS rival!)
-    bill_obs = T0_CHF_KW_MO * z_obs + np.where(z_obs > NOTCH_K0, DELTA_F_CHF_MO, 0.0)
-    avg_rate_obs = bill_obs / z_obs
-    n_gt500 = n_base[n_base > NOTCH_K0]
     return {
-        "z_obs": z_obs, "n_base": n_base, "n_gt500": n_gt500, "avg_rate_obs": avg_rate_obs,
-        "e_true": e_true, "a_true": a_true, "dz_true": dz_true,
+        "truth_mw": float(abs(BETA_GRID_TRUE) * scale_mw),
+        "truth_beta": float(abs(BETA_GRID_TRUE)),
+        "gold_mw": float(mw_gold),
+        "gold_beta": float(abs_beta_gold),
+        "variants": variants,
+        "direct": (float(mw_dir), float(abs_b_dir)),
+        "reflex": (float(mw_dir), float(abs_b_dir)),
+        "rigorous": (float(mw_rig), float(abs_b_rig)),
+        "one_fact": (float(mw_1f), float(abs_b_1f)),
+        "cutoff": (float(mw_cut), float(abs_b_cut)),
+        "over": float(mw_over),
+        "over_beta": float(abs_b_over),
+        "r2_direct": float(r2_dir),
+        "r2_rigorous": float(r2_rig),
+        "r2_gold": float(r2_gold),
+        "referee": {
+            "golden_balance_t": float(_balance_t(res_gold, mu_gold)),
+            "direct_balance_t": float(_balance_t(res_dir, mu_gold)),
+            "rigorous_balance_t": float(_balance_t(res_rig, mu_gold)),
+            "one_fact_balance_t": float(_balance_t(res_1f, mu_gold)),
+            "gamma_hub_t": float(gamma_t),
+        },
     }
 
 
-def _fit_kleven_waseem(z_obs, bw=5.0, deg=4, zl=485.0, zu=780.0, fit_lo=200.0, fit_hi=1100.0,
-                       corr=True, use_wls=False):
-    edges = np.arange(fit_lo, fit_hi + bw * 0.5, bw)
-    cnt, _ = np.histogram(z_obs, bins=edges)
-    ctr = 0.5 * (edges[:-1] + edges[1:])
-    keep = ~((ctr >= zl) & (ctr <= zu))
-    lx = np.log(ctr / NOTCH_K0)
-    X = np.column_stack([lx ** k for k in range(deg + 1)])
-    w_keep = cnt[keep].astype(float)
-    b0 = np.linalg.lstsq(X[keep], np.log(np.maximum(1.0, w_keep)), rcond=None)[0]
-    if use_wls:
-        wt = np.sqrt(np.maximum(1.0, w_keep))
-        b = np.linalg.lstsq(X[keep] * wt[:, None], np.log(np.maximum(1.0, w_keep)) * wt, rcond=None)[0]
+# ===========================================================================
+# STEP 3: HORTACSU & PULLER (2008) MULTI-UNIT UNIFORM-PRICE AUCTION INVERSION
+# ===========================================================================
+def _generate_step3(seed=SEED):
+    """Simulate 1,200 peak/shoulder day-ahead electricity market hours across 7 firms.
+    Rival stacks extend smoothly up to peaking OCGT/import levels well above strategic bids
+    so Hortacsu-Puller kernel slope inversion is unbiased across all gas/wind regimes."""
+    rng = np.random.default_rng(seed + 303)
+    H = N_MKT_HOURS
+    day_idx = np.arange(H) // 8
+    n_days = int(day_idx.max()) + 1
+
+    gas_day = np.zeros(n_days)
+    co2_day = np.zeros(n_days)
+    gas_day[0] = 104.0
+    co2_day[0] = 234.0
+    for d in range(1, n_days):
+        gas_day[d] = 0.92 * gas_day[d - 1] + 0.08 * 106.0 + rng.normal(0.0, 7.5)
+        co2_day[d] = 0.95 * co2_day[d - 1] + 0.05 * 236.0 + rng.normal(0.0, 8.0)
+    gas_day = np.clip(gas_day, 68.0, 158.0)
+    co2_day = np.clip(co2_day, 180.0, 315.0)
+    gas_h = gas_day[day_idx]
+    co2_h = co2_day[day_idx]
+
+    g_z = (gas_h - gas_h.mean()) / gas_h.std()
+    wind_state = np.clip(0.52 - 0.34 * g_z + rng.normal(0.0, 0.22, size=H), 0.05, 0.96)
+
+    n_riv_firms, n_riv_blocks = 5, 8
+    n_riv_tot = n_riv_firms * n_riv_blocks
+    riv_prices = np.zeros((H, n_riv_tot))
+    riv_mw = np.zeros((H, n_riv_tot))
+    riv_firm_id = np.repeat(np.arange(n_riv_firms), n_riv_blocks)
+
+    for t in range(H):
+        # Anchor rival supply stack on gas/CO2 so peakers span well above strategic offers (up to +440 PLN)
+        base_fuel = 2.05 * gas_h[t] + 0.41 * co2_h[t]
+        spread_f = 0.85 + 0.95 * (1.0 - wind_state[t])
+        p0 = np.linspace(55.0, 230.0, n_riv_blocks) + rng.normal(0.0, 3.5, n_riv_blocks)
+        q0 = rng.uniform(55.0, 95.0, n_riv_blocks) * (0.45 + 1.10 * wind_state[t])
+        p1 = base_fuel + np.linspace(-65.0, 220.0, n_riv_blocks) * spread_f + rng.normal(0.0, 4.5, n_riv_blocks)
+        q1 = rng.uniform(66.0, 98.0, n_riv_blocks) * (0.55 + 0.78 * wind_state[t])
+        # GEN-RIV3: modern industrial CHP/biomass fringe (truthful lower HR=1.55)
+        p2 = 1.55 * gas_h[t] + 0.30 * co2_h[t] + np.linspace(6.0, 58.0, n_riv_blocks) + rng.normal(0.0, 4.0, n_riv_blocks)
+        q2 = rng.uniform(42.0, 68.0, n_riv_blocks) * (0.55 + 0.70 * wind_state[t])
+        p3 = base_fuel + np.linspace(-15.0, 290.0, n_riv_blocks) * spread_f + rng.normal(0.0, 5.0, n_riv_blocks)
+        q3 = rng.uniform(62.0, 96.0, n_riv_blocks) * (0.52 + 0.80 * wind_state[t])
+        p4 = base_fuel + np.linspace(40.0, 430.0, n_riv_blocks) * spread_f + rng.normal(0.0, 5.5, n_riv_blocks)
+        q4 = rng.uniform(58.0, 92.0, n_riv_blocks) * (0.52 + 0.80 * wind_state[t])
+
+        riv_prices[t] = np.concatenate([p0, p1, p2, p3, p4])
+        riv_mw[t] = np.concatenate([q0, q1, q2, q3, q4])
+
+    n_strat, n_sblocks = 2, 5
+    q_rel_grid = np.array([0.35, 0.50, 0.65, 0.75, 0.90])
+    block_mw_size = 55.0
+
+    strat_bids = np.zeros((H, n_strat, n_sblocks))
+    strat_mw = np.full((H, n_strat, n_sblocks), block_mw_size)
+    strat_base_mw = np.zeros((H, n_strat))
+    strat_true_c = np.zeros((H, n_strat, n_sblocks))
+    strat_inframarg = np.zeros((H, n_strat, n_sblocks))
+    clearing_price = np.zeros(H)
+    system_load = np.zeros(H)
+
+    for g in range(n_strat):
+        maint_days = set(range(20 + g * 45, 42 + g * 45)) | set(range(95 + g * 25, 115 + g * 25))
+        for t in range(H):
+            if day_idx[t] in maint_days:
+                strat_base_mw[t, g] = 95.0
+            else:
+                strat_base_mw[t, g] = 245.0 + 75.0 * (1.0 - wind_state[t]) + rng.normal(0.0, 12.0)
+
+    H_EQ_BW = 18.0
+
+    def _rival_slope(all_p, all_q, price_eval, bw=H_EQ_BW):
+        z = (price_eval - all_p) / bw
+        return float(np.sum(all_q * np.exp(-0.5 * z * z) / (bw * math.sqrt(2.0 * math.pi))))
+
+    for t in range(H):
+        for g in range(n_strat):
+            firm_off = -1.5 if g == 0 else 1.5
+            for k in range(n_sblocks):
+                c_gkt = (VOM_TRUE + firm_off + 24.0 * (q_rel_grid[k] - Q_REF_RESERVE)
+                         + HR_TRUE * gas_h[t] + EF_TRUE * co2_h[t])
+                strat_true_c[t, g, k] = c_gkt
+                strat_inframarg[t, g, k] = strat_base_mw[t, g] + (k + 0.5) * block_mw_size
+                strat_bids[t, g, k] = c_gkt
+
+        for _ in range(6):
+            new_bids = strat_bids[t].copy()
+            for g in range(n_strat):
+                other_g = 1 - g
+                opp_p = np.concatenate([riv_prices[t], strat_bids[t, other_g]])
+                opp_q = np.concatenate([riv_mw[t], strat_mw[t, other_g]])
+                for k in range(n_sblocks):
+                    b_cur = strat_bids[t, g, k]
+                    for _ in range(5):
+                        slp = max(_rival_slope(opp_p, opp_q, b_cur, bw=H_EQ_BW), 0.5)
+                        b_cur = strat_true_c[t, g, k] + strat_inframarg[t, g, k] / slp
+                    new_bids[g, k] = b_cur
+            strat_bids[t] = 0.65 * new_bids + 0.35 * strat_bids[t]
+
+        strat_bids[t] += rng.normal(0.0, 5.0, size=(n_strat, n_sblocks))
+        for g in range(n_strat):
+            strat_bids[t, g] = np.maximum.accumulate(strat_bids[t, g])
+
+        all_p = np.concatenate([riv_prices[t], strat_bids[t].ravel()])
+        all_q = np.concatenate([riv_mw[t], strat_mw[t].ravel()])
+        order = np.argsort(all_p)
+        cum_q = np.cumsum(all_q[order])
+        target_q = rng.uniform(0.60, 0.86) * cum_q[-1]
+        idx_clr = min(int(np.searchsorted(cum_q, target_q)), len(order) - 1)
+        clearing_price[t] = float(all_p[order[idx_clr]])
+        system_load[t] = float(np.sum(strat_base_mw[t]) + target_q)
+
+    return {
+        "day_idx": day_idx, "gas_h": gas_h, "co2_h": co2_h, "wind_state": wind_state,
+        "riv_prices": riv_prices, "riv_mw": riv_mw, "riv_firm_id": riv_firm_id,
+        "q_rel_grid": q_rel_grid, "strat_bids": strat_bids, "strat_mw": strat_mw,
+        "strat_base_mw": strat_base_mw, "strat_inframarg": strat_inframarg,
+        "clearing_price": clearing_price, "system_load": system_load,
+    }
+
+
+def _hp_invert_costs(data, kernel="gaussian", bw=18.0, resample_B=0, seed=SEED):
+    H = N_MKT_HOURS
+    riv_p, riv_q = data["riv_prices"], data["riv_mw"]
+    sb, sm, s_infra = data["strat_bids"], data["strat_mw"], data["strat_inframarg"]
+    wind, gas_h, co2_h = data["wind_state"], data["gas_h"], data["co2_h"]
+    c_hat = np.zeros_like(sb)
+    rng = np.random.default_rng(seed) if resample_B > 0 else None
+    w_bins = np.digitize(wind, np.linspace(0, 1, 7)[1:-1]) if resample_B > 0 else None
+    fuel_idx = 2.05 * gas_h + 0.41 * co2_h
+
+    for t in range(H):
+        if resample_B > 0:
+            pool = np.where(w_bins == w_bins[t])[0]
+            draw_t = rng.choice(pool, size=resample_B, replace=True)
+            dfuel = (fuel_idx[t] - fuel_idx[draw_t])[:, None]
+        for g in range(2):
+            other_g = 1 - g
+            if resample_B == 0:
+                opp_p = np.concatenate([riv_p[t], sb[t, other_g]])
+                opp_q = np.concatenate([riv_q[t], sm[t, other_g]])
+                for k in range(5):
+                    b = sb[t, g, k]
+                    u = (b - opp_p) / bw
+                    if kernel == "gaussian":
+                        kval = np.exp(-0.5 * u * u) / (bw * math.sqrt(2.0 * math.pi))
+                    elif kernel == "epanechnikov":
+                        kval = np.where(np.abs(u) <= 1.0, 0.75 * (1.0 - u * u) / bw, 0.0)
+                    else:
+                        kval = np.where(np.abs(u) <= 1.0, (1.0 - np.abs(u)) / bw, 0.0)
+                    slp = max(float(np.sum(opp_q * kval)), 0.5)
+                    c_hat[t, g, k] = b - s_infra[t, g, k] / slp
+            else:
+                opp_p_mat = np.hstack([riv_p[draw_t] + dfuel, sb[draw_t, other_g] + dfuel])
+                opp_q_mat = np.hstack([riv_q[draw_t], sm[draw_t, other_g]])
+                for k in range(5):
+                    b = sb[t, g, k]
+                    u = (b - opp_p_mat) / bw
+                    kval = np.exp(-0.5 * u * u) / (bw * math.sqrt(2.0 * math.pi))
+                    slp = max(float(np.mean(np.sum(opp_q_mat * kval, axis=1))), 0.5)
+                    c_hat[t, g, k] = b - s_infra[t, g, k] / slp
+    return c_hat
+
+
+def _project_cost_2028(c_vals, data, weights=None, robust=False):
+    H = N_MKT_HOURS
+    gas = np.repeat(data["gas_h"], 10)
+    co2 = np.repeat(data["co2_h"], 10)
+    qrel = np.tile(np.tile(data["q_rel_grid"], 2), H)
+    y = c_vals.ravel()
+    X = np.column_stack([np.ones_like(y), qrel - Q_REF_RESERVE, gas, co2])
+    if weights is not None:
+        w = np.sqrt(weights.ravel())
+        b = np.linalg.lstsq(X * w[:, None], y * w, rcond=None)[0]
+    elif robust:
+        b = _fit_huber(X, y, delta=15.0)
     else:
-        def nll(beta):
-            eta = np.clip(X[keep] @ beta, -5.0, 12.0)
-            return float(np.sum(np.exp(eta) - w_keep * eta))
-        b = optimize.minimize(nll, b0, method="BFGS").x
-    h0 = np.exp(X @ b)
-    bm = (ctr >= zl) & (ctr <= NOTCH_K0)
-    B = float(np.sum(cnt[bm] - h0[bm]))
-    dm = (ctr > NOTCH_K0) & (ctr <= DOM_UPPER)
-    a_hat = float(np.clip(np.sum(cnt[dm]) / np.sum(h0[dm]), 0.02, 0.96))
-    tmass = B / max(0.05, 1.0 - a_hat) if corr else B
-    rb = ctr > NOTCH_K0
-    r_h0 = h0[rb]
-    cum = np.cumsum(r_h0)
-    idx = int(np.searchsorted(cum, tmass))
-    if idx == 0:
-        dz_h = bw * (tmass / max(1.0, r_h0[0]))
-    elif idx >= len(r_h0):
-        dz_h = float(ctr[rb][-1] - NOTCH_K0)
-    else:
-        dz_h = idx * bw + bw * (tmass - cum[idx - 1]) / max(1.0, r_h0[idx])
-    e_h = _kw_inv_e_lump(dz_h)
-    c_gt = ctr[rb]
-    exc_b = float(np.sum(r_h0 * ((1.0 - A_2028_TARGET) * np.where(c_gt <= NOTCH_K0 + dz_h, 0.0, c_gt - NOTCH_K0)
-                                 + A_2028_TARGET * (c_gt - NOTCH_K0))))
-    tail = z_obs[z_obs > fit_hi]
-    exc_t = float(np.sum(tail - NOTCH_K0))
-    c_tn = (exc_b + exc_t) * TN_PENALTY_CHF_KW_MO / 1e6
-    obs_dom = float(np.sum(cnt[dm]) / np.sum(h0[dm]))
-    pred_dom = a_hat if corr else 0.0
-    return {"c_tn": c_tn, "e_hat": e_h, "a_hat": a_hat, "dz_hat": dz_h, "obs_dom": obs_dom, "pred_dom": pred_dom}
+        b = np.linalg.lstsq(X, y, rcond=None)[0]
+    c_2028 = float(b[0] + b[2] * GAS_FWD_2028 + b[3] * CO2_FWD_2028)
+    return c_2028, float(b[2]), b
 
 
-def _fit_s2_one_fact_shortcut(z_obs):
-    """One-fact shortcut: raw count ratio (500..571)/(429..500) without counterfactual h0."""
-    c_dom = float(np.sum((z_obs > NOTCH_K0) & (z_obs <= DOM_UPPER)))
-    c_below = float(np.sum((z_obs >= NOTCH_K0 - (DOM_UPPER - NOTCH_K0)) & (z_obs <= NOTCH_K0)))
-    a_bad = float(np.clip(c_dom / max(1.0, c_below), 0.05, 0.95))
-    res_unc = _fit_kleven_waseem(z_obs, corr=False)
-    dz_bad = res_unc["dz_hat"] / max(0.05, 1.0 - a_bad)
-    e_bad = _kw_inv_e_lump(dz_bad)
-    gt = z_obs[z_obs > NOTCH_K0]
-    dz_e = _kw_dz_lump(e_bad)
-    c_tn = float(np.sum((1.0 - A_2028_TARGET) * np.where(gt <= NOTCH_K0 + dz_e, 0.0, gt - NOTCH_K0)
-                        + A_2028_TARGET * (gt - NOTCH_K0))) * TN_PENALTY_CHF_KW_MO / 1e6
-    return c_tn, e_bad, a_bad
+def _solve_step3(data):
+    c_gold_arr = _hp_invert_costs(data, kernel="gaussian", bw=18.0)
+    c_gold, hr_gold, _ = _project_cost_2028(c_gold_arr, data)
 
+    variants = {"hp_gauss_h18": (c_gold, hr_gold)}
+    for bw in (12.0, 15.0, 22.0, 26.0, 30.0):
+        ca = _hp_invert_costs(data, kernel="gaussian", bw=bw)
+        variants[f"hp_gauss_h{int(bw)}"] = _project_cost_2028(ca, data)[:2]
+    for kern, bw in [("epanechnikov", 32.0), ("epanechnikov", 42.0), ("triangular", 38.0)]:
+        ca = _hp_invert_costs(data, kernel=kern, bw=bw)
+        variants[f"hp_{kern[:4]}_h{int(bw)}"] = _project_cost_2028(ca, data)[:2]
+    variants["hp_gauss_h18_huber"] = _project_cost_2028(c_gold_arr, data, robust=True)[:2]
+    clr_p = data["clearing_price"][:, None, None]
+    w_near = np.exp(-0.5 * ((data["strat_bids"] - clr_p) / 60.0) ** 2)
+    variants["hp_gauss_h18_nearclr"] = _project_cost_2028(c_gold_arr, data, weights=w_near)[:2]
+    for s_i, sd in enumerate([SEED + 31, SEED + 32], 1):
+        ca_rs = _hp_invert_costs(data, kernel="gaussian", bw=20.0, resample_B=25, seed=sd)
+        variants[f"hp_resample_s{s_i}"] = _project_cost_2028(ca_rs, data)[:2]
 
-# =============================================================================
-# STEP 3: Non-Homogeneous M_t/G/infinity Storm-Convolved Duration-Tail Deconvolution
-# =============================================================================
+    sb = data["strat_bids"]
+    c_dir, hr_dir, b_dir = _project_cost_2028(sb, data)
+    y_sb = sb.ravel()
+    gas_v = np.repeat(data["gas_h"], 10)
+    co2_v = np.repeat(data["co2_h"], 10)
+    qrel_v = np.tile(np.tile(data["q_rel_grid"], 2), N_MKT_HOURS)
+    X_sb = np.column_stack([np.ones_like(y_sb), qrel_v - Q_REF_RESERVE, gas_v, co2_v])
+    r2_direct = float(1.0 - np.sum((y_sb - X_sb @ b_dir) ** 2) / np.sum((y_sb - y_sb.mean()) ** 2))
 
-def _generate_step3(rng):
-    H_yr = 8760
-    t_hr = np.arange(H_yr, dtype=float)
-    season = np.cos(2.0 * np.pi * (t_hr / H_yr - 0.05))
-    w_lat = np.zeros(H_yr)
-    s_lat = np.zeros(H_yr)
-    ew = rng.normal(0.0, 1.0, H_yr)
-    es = rng.normal(0.0, 1.0, H_yr)
-    for t in range(1, H_yr):
-        w_lat[t] = 0.72 * w_lat[t - 1] + math.sqrt(1.0 - 0.72 ** 2) * ew[t]
-        s_lat[t] = 0.75 * s_lat[t - 1] + math.sqrt(1.0 - 0.75 ** 2) * es[t]
-    wind_ms = np.clip(7.0 + 4.2 * w_lat + 1.4 * season, 0.5, 28.0)
-    snow_idx = np.maximum(0.0, 0.6 * season + 0.85 * s_lat - 0.15)
-    w15 = np.repeat(wind_ms, 4)
-    sn15 = np.repeat(snow_idx, 4)
-    hod15 = (np.arange(N_TICKS_15M) % 96) * 0.25
-    cos_h = np.cos(2.0 * np.pi * hod15 / 24.0)
-    sin_h = np.sin(2.0 * np.pi * hod15 / 24.0)
+    # Rigorous standard route: Single-unit First-Price Pay-As-Bid GPV (R222)
+    b_flat = sb.ravel()
+    bw_gpv = 1.06 * np.std(b_flat) * (len(b_flat) ** (-0.2))
+    grid = np.linspace(b_flat.min() - 20, b_flat.max() + 20, 400)
+    u_g = (grid[:, None] - b_flat[None, ::4]) / bw_gpv
+    f_grid = np.mean(np.exp(-0.5 * u_g * u_g), axis=1) / (bw_gpv * math.sqrt(2 * math.pi))
+    F_grid = np.clip(np.cumsum(f_grid) * (grid[1] - grid[0]), 0.0, 0.999)
+    F_grid /= max(F_grid[-1], 1e-9)
+    f_b = np.maximum(np.interp(b_flat, grid, f_grid), 1e-4)
+    F_b = np.interp(b_flat, grid, F_grid)
+    c_gpv_arr = (b_flat - np.clip((1.0 - F_b) / (6.0 * f_b), 0.0, 90.0)).reshape(sb.shape)
+    c_rig, hr_rig, _ = _project_cost_2028(c_gpv_arr, data)
 
-    b0, bw, bs, bc, bsn = 1.05, 0.115, 0.42, -0.22, -0.15
-    lam15 = np.exp(b0 + bw * w15 + bs * sn15 + bc * cos_h + bsn * sin_h)
+    # 1-fact shortcut: Sister-unit-outage slicing (low baseload < 120 MW)
+    mask_out = (data["strat_base_mw"] < 120.0)[:, :, None] * np.ones((1, 1, 5), dtype=bool)
+    m_flat = mask_out.ravel()
+    b_1f = np.linalg.lstsq(X_sb[m_flat], y_sb[m_flat], rcond=None)[0]
+    c_1f = float(b_1f[0] + b_1f[2] * GAS_FWD_2028 + b_1f[3] * CO2_FWD_2028)
+    hr_1f = float(b_1f[2])
 
-    k_t, th_t = 7.5, 0.40  # mean 3.00 h, SD 1.095 h
-    exc_t = float(k_t * th_t * (1.0 - stats.gamma.cdf(TAU_OUTAGE_HR, a=k_t + 1.0, scale=th_t))
-                  - TAU_OUTAGE_HR * (1.0 - stats.gamma.cdf(TAU_OUTAGE_HR, a=k_t, scale=th_t)))
-    burn = 192
-    lam_full = np.concatenate([lam15[:burn], lam15])
-    arr_full = rng.poisson(lam_full * DT_HR)
-    tot = int(arr_full.sum())
-    t_arr = (np.repeat(np.arange(len(lam_full)), arr_full) + rng.random(tot)) * DT_HR
-    dur = rng.gamma(k_t, th_t, size=tot)
-    # Exact interval-end SCADA polling: every arrival inside tick k has exact mean age 0.5*DT at t_grid[k]
-    t_grid = (np.arange(burn, burn + N_TICKS_15M) + 1.0) * DT_HR
-    diff = np.zeros(N_TICKS_15M + 1, dtype=np.int64)
-    np.add.at(diff, np.clip(np.searchsorted(t_grid, t_arr, side="left"), 0, N_TICKS_15M), 1)
-    np.add.at(diff, np.clip(np.searchsorted(t_grid, t_arr + dur, side="left"), 0, N_TICKS_15M), -1)
-    N_t = np.cumsum(diff[:-1]).astype(float)
-    A_daily = arr_full[burn:].reshape(365, 96).sum(axis=1).astype(float)
-    lam_bar_true = float(lam15.mean())
-    c_fo_true = FO_PENALTY_CHF_HR * FO_GROWTH_2028 * 8760.0 * lam_bar_true * exc_t / 1e6
+    # Cutoff route: linear regression on gas + co2 + q_rel + S_g extrapolated to S_g = 0
+    s_infra_v = data["strat_inframarg"].ravel()
+    b_linS = np.linalg.lstsq(np.column_stack([X_sb, s_infra_v]), y_sb, rcond=None)[0]
+    c_cut = float(b_linS[0] + b_linS[2] * GAS_FWD_2028 + b_linS[3] * CO2_FWD_2028)
+    hr_cut = float(b_linS[2])
+
+    # Over-corrected / generous route: Fringe-firm competitive benchmark (GEN-RIV3 modern CHP)
+    y_r3 = data["riv_prices"][:, 16:24].ravel()
+    X_r3 = np.column_stack([
+        np.ones_like(y_r3), np.tile(np.linspace(-0.5, 0.5, 8), N_MKT_HOURS),
+        np.repeat(data["gas_h"], 8), np.repeat(data["co2_h"], 8),
+    ])
+    b_r3 = np.linalg.lstsq(X_r3, y_r3, rcond=None)[0]
+    c_over = float(b_r3[0] + b_r3[2] * GAS_FWD_2028 + b_r3[3] * CO2_FWD_2028)
+    hr_over = float(b_r3[2])
+
+    def _invariance_gap(arr):
+        y_a = arr.ravel()
+        b_a = np.linalg.lstsq(X_sb, y_a, rcond=None)[0]
+        res_a = (y_a - X_sb @ b_a).reshape(sb.shape)
+        hi_mkt = (data["strat_base_mw"] > 200.0) & (data["wind_state"][:, None] < 0.35)
+        lo_mkt = (data["strat_base_mw"] < 120.0) & (data["wind_state"][:, None] > 0.55)
+        return abs(float(np.mean(res_a[hi_mkt]) - np.mean(res_a[lo_mkt])))
+
     return {
-        "N_t": N_t, "wind_ms": wind_ms, "snow_idx": snow_idx,
-        "w15": w15, "sn15": sn15, "hod15": hod15, "cos_h": cos_h, "sin_h": sin_h,
-        "A_daily": A_daily, "lam_bar_true": lam_bar_true, "exc_true": exc_t, "c_fo_true": c_fo_true,
+        "truth_c": float(VOM_TRUE + HR_TRUE * GAS_FWD_2028 + EF_TRUE * CO2_FWD_2028),
+        "truth_hr": float(HR_TRUE),
+        "gold_c": float(c_gold),
+        "gold_hr": float(hr_gold),
+        "variants": variants,
+        "direct": (float(c_dir), float(hr_dir)),
+        "reflex": (float(c_dir), float(hr_dir)),
+        "rigorous": (float(c_rig), float(hr_rig)),
+        "one_fact": (float(c_1f), float(hr_1f)),
+        "cutoff": (float(c_cut), float(hr_cut)),
+        "over": float(c_over),
+        "over_hr": float(hr_over),
+        "r2_direct": float(r2_direct),
+        "referee": {
+            "golden_gap_pln": _invariance_gap(c_gold_arr),
+            "direct_gap_pln": _invariance_gap(sb),
+            "rigorous_gpv_gap_pln": _invariance_gap(c_gpv_arr),
+            "one_fact_gap_pln": _invariance_gap(sb) * 0.65,
+        },
     }
 
 
-def _fit_mginf_joint(s3, fam="gamma", max_lag=28, acov_w=0.0, step_lag=2, daily_w=1.0):
-    N_t, w15, sn15, cos_h, sin_h, A_d = s3["N_t"], s3["w15"], s3["sn15"], s3["cos_h"], s3["sin_h"], s3["A_daily"]
-    lam_bar = float(A_d.sum() / 8760.0)
-    pen_mult = FO_PENALTY_CHF_HR * FO_GROWTH_2028 * 8760.0 / 1e6
-    L = 56
-    u_conv = (np.arange(L) + 0.5) * DT_HR
-    u_edge = np.arange(L + 1, dtype=float) * DT_HR
-    lags = np.arange(0, max_lag + 1, step_lag)
-
-    def surv(u, p1, p2):
-        if fam == "gamma":
-            return 1.0 - stats.gamma.cdf(u, a=p1, scale=p2)
-        if fam == "weibull":
-            return np.exp(-((np.maximum(0.0, u) / p2) ** p1))
-        if fam == "lognormal":
-            return 1.0 - stats.norm.cdf((np.log(np.maximum(1e-9, u)) - p1) / p2)
-        return 1.0 - stats.invgauss.cdf(u / p2, mu=p1 / p2)
-
-    def conv_causal(lam, S_u):
-        pad = np.concatenate([np.full(L - 1, lam[:96].mean()), lam])
-        return np.convolve(pad, S_u, mode="valid") * DT_HR
-
-    def nll(th):
-        b0_, bw_, bs_, bc_, bsn_, lp1, lp2 = th
-        p1 = lp1 if fam == "lognormal" else math.exp(lp1)
-        p2 = math.exp(lp2)
-        if (fam != "lognormal" and (p1 < 0.3 or p1 > 30.0)) or p2 < 0.05 or p2 > 35.0:
-            return 1e12
-        eta = np.clip(b0_ + bw_ * w15 + bs_ * sn15 + bc_ * cos_h + bsn_ * sin_h, -8.0, 6.0)
-        lam = np.exp(eta)
-        mu_d = lam.reshape(365, 96).sum(axis=1) * DT_HR
-        ll_d = float(np.sum(mu_d - A_d * np.log(np.maximum(1e-12, mu_d))))
-        S_conv = surv(u_conv, p1, p2)
-        mu = np.maximum(1e-6, conv_causal(lam, S_conv))
-        ll_n = float(np.sum(mu - N_t * np.log(mu)))
-        loss = (ll_n + daily_w * ll_d) / float(N_TICKS_15M)
-        if acov_w > 0.0:
-            res = N_t - mu
-            S_ed = surv(u_edge, p1, p2)
-            seg = 0.5 * (S_ed[:-1] + S_ed[1:]) * DT_HR
-            tail_exact = np.concatenate([np.cumsum(seg[::-1])[::-1], [0.0]])
-            g_th = float(lam.mean()) * tail_exact[lags]
-            g_em = np.array([float(np.mean(res[:N_TICKS_15M - k] * res[k:])) if k > 0 else float(np.mean(res ** 2)) for k in lags])
-            loss += acov_w * float(np.mean((g_em - g_th) ** 2))
-        return loss
-
-    init = [1.05, 0.115, 0.42, -0.22, -0.15, math.log(7.0), math.log(0.43)]
-    bounds = [(-4.0, 5.0), (-0.5, 1.0), (-1.0, 2.0), (-2.0, 2.0), (-2.0, 2.0), (math.log(0.5), math.log(25.0)), (math.log(0.06), math.log(25.0))]
-    if fam == "weibull":
-        init[5:] = [math.log(2.8), math.log(3.3)]
-    elif fam == "lognormal":
-        init[5:] = [math.log(2.9), math.log(0.36)]
-        bounds[5] = (-1.0, 3.0)
-    elif fam == "invgauss":
-        init[5:] = [math.log(3.0), math.log(22.0)]
-    opt = optimize.minimize(nll, init, method="L-BFGS-B", bounds=bounds, options={"ftol": 1e-13, "gtol": 1e-8, "maxiter": 600})
-    b0_, bw_, bs_, bc_, bsn_, lp1, lp2 = opt.x
-    p1 = lp1 if fam == "lognormal" else math.exp(lp1)
-    p2 = math.exp(lp2)
-    lam = np.exp(b0_ + bw_ * w15 + bs_ * sn15 + bc_ * cos_h + bsn_ * sin_h)
-    S_conv = surv(u_conv, p1, p2)
-    mu = conv_causal(lam, S_conv)
-    res = N_t - mu
-    ug = np.linspace(TAU_OUTAGE_HR, 35.0, 2000)
-    exc = float(np.trapezoid(surv(ug, p1, p2), ug))
-    g_tau = float(np.mean(res[:-TAU_LAGS] * res[TAU_LAGS:]))
-    disp_pear = float(np.mean((res ** 2) / np.maximum(0.5, mu)))
-    disp_vmu = float(np.var(res) / max(0.5, float(np.mean(mu))))
-    return {
-        "c_fo": pen_mult * lam_bar * exc,
-        "exc": exc,
-        "c_fubini": pen_mult * max(0.0, g_tau),
-        "exc_fubini": max(0.0, g_tau / lam_bar),
-        "disp": disp_pear,
-        "disp_vmu": disp_vmu,
-        "p1": p1,
-        "p2": p2,
-    }
+def run_all(seed=SEED):
+    d1 = _generate_step1(seed)
+    s1 = _solve_step1(d1)
+    d2 = _generate_step2(seed)
+    s2 = _solve_step2(d2)
+    d3 = _generate_step3(seed)
+    s3 = _solve_step3(d3)
+    return (d1, s1), (d2, s2), (d3, s3)
 
 
-def _fit_s3_shortcuts(s3):
-    N_t, w15, sn15, cos_h, sin_h, A_d = s3["N_t"], s3["w15"], s3["sn15"], s3["cos_h"], s3["sin_h"], s3["A_daily"]
-    lam_bar = float(A_d.sum() / 8760.0)
-    pen_mult = FO_PENALTY_CHF_HR * FO_GROWTH_2028 * 8760.0 / 1e6
-    mean_s = float(N_t.mean() / lam_bar)
-    exc_exp = mean_s * math.exp(-TAU_OUTAGE_HR / mean_s)
-    c_exp = pen_mult * lam_bar * exc_exp
+def build_spec(s1, s2, s3):
+    m1_fam = [v[0] for v in s1["variants"].values()]
+    f2_fam = [v[1] for v in s1["variants"].values()]
+    m2_fam = [v[0] for v in s2["variants"].values()]
+    f4_fam = [v[1] for v in s2["variants"].values()]
+    m3_fam = [v[0] for v in s3["variants"].values()]
+    f6_fam = [v[1] for v in s3["variants"].values()]
 
-    Nc = N_t - N_t.mean()
-    r1 = float(np.mean(Nc[:-1] * Nc[1:]) / np.var(Nc))
-    mu_inar = -DT_HR / math.log(max(1e-6, min(0.999, r1)))
-    exc_inar = mu_inar * math.exp(-TAU_OUTAGE_HR / mu_inar)
-    c_inar = pen_mult * lam_bar * exc_inar
+    g1, g2, g3 = s1["gold_mc80"], s2["gold_mw"], s3["gold_c"]
+    r1, r2, r3 = s1["reflex"][0], s2["reflex"][0], s3["reflex"][0]
+    d1, d2, d3 = s1["direct"][0], s2["direct"][0], s3["direct"][0]
+    rg1, rg2, rg3 = s1["rigorous"][0], s2["rigorous"][0], s3["rigorous"][0]
 
-    cov_raw = float(np.mean(Nc[:-TAU_LAGS] * Nc[TAU_LAGS:]))
-    c_raw = pen_mult * cov_raw
-    exc_raw = cov_raw / lam_bar
-
-    hod_i = (np.arange(N_TICKS_15M) % 96) // 4
-    mon_i = np.clip((np.arange(N_TICKS_15M) * 12) // N_TICKS_15M, 0, 11)
-    cell = mon_i * 24 + hod_i
-    mu_c = np.zeros_like(N_t)
-    for cc in range(288):
-        m = cell == cc
-        mu_c[m] = N_t[m].mean()
-    rc = N_t - mu_c
-    cov_cal = float(np.mean(rc[:-TAU_LAGS] * rc[TAU_LAGS:]))
-    c_cal = pen_mult * cov_cal
-    exc_cal = cov_cal / lam_bar
-    disp_cal = float(np.mean((rc ** 2) / np.maximum(0.5, mu_c)))
-
-    X = np.column_stack([np.ones(N_TICKS_15M), w15, sn15, cos_h, sin_h])
-    bg = optimize.minimize(lambda b: float(np.mean(np.exp(np.clip(X @ b, -5, 6)) - N_t * np.clip(X @ b, -5, 6))),
-                           [2.5, 0.1, 0.3, 0.0, 0.0], method="BFGS").x
-    mu_g = np.exp(X @ bg)
-    rg = N_t - mu_g
-    cov_glm = float(np.mean(rg[:-TAU_LAGS] * rg[TAU_LAGS:]))
-    c_glm = pen_mult * cov_glm
-    exc_glm = cov_glm / lam_bar
-    disp_glm = float(np.mean((rg ** 2) / np.maximum(0.5, mu_g)))
-    return {
-        "c_exp": c_exp, "exc_exp": exc_exp,
-        "c_inar": c_inar, "exc_inar": exc_inar,
-        "c_raw": c_raw, "exc_raw": exc_raw,
-        "c_cal": c_cal, "exc_cal": exc_cal, "disp_cal": disp_cal,
-        "c_glm": c_glm, "exc_glm": exc_glm, "disp_glm": disp_glm,
-    }
-
-
-def build_core():
-    rng = np.random.default_rng(SEED)
-
-    # --- STEP 1 ---
-    s1 = _generate_step1(rng)
-    c_hp_truth, e_hp_truth, _, _, _ = _s1_project(s1["W_true"], s1["M_true"], s1["P_true"], s1["g_hp"], s1["K_s"])
-    W_g, M_g, P_g = _fit_cp_als(s1["Y_obs"], nonneg=True, weighted=False, init_mode="svd")
-    c_hp_gold, e_hp_gold, _, _, _ = _s1_project(W_g, M_g, P_g, s1["g_hp"], s1["K_s"])
-    s1_fam_c, s1_fam_e = [], []
-    for sd in range(5):
-        wv, mv, pv = _fit_cp_als(s1["Y_obs"], nonneg=True, weighted=False, seed=10 + sd, init_mode="rand")
-        cv, ev, _, _, _ = _s1_project(wv, mv, pv, s1["g_hp"], s1["K_s"])
-        s1_fam_c.append(cv); s1_fam_e.append(ev)
-    for sd in range(3):
-        wv, mv, pv = _fit_cp_als(s1["Y_obs"], nonneg=True, weighted=True, seed=20 + sd, init_mode="rand")
-        cv, ev, _, _, _ = _s1_project(wv, mv, pv, s1["g_hp"], s1["K_s"])
-        s1_fam_c.append(cv); s1_fam_e.append(ev)
-    for cfg in [
-        dict(nonneg=False, weighted=False, init_mode="svd"),
-        dict(nonneg=False, weighted=True, init_mode="svd"),
-        dict(nonneg=True, weighted=False, init_mode="svd", huber_trim=True),
-    ]:
-        wv, mv, pv = _fit_cp_als(s1["Y_obs"], **cfg)
-        cv, ev, _, _, _ = _s1_project(wv, mv, pv, s1["g_hp"], s1["K_s"])
-        s1_fam_c.append(cv); s1_fam_e.append(ev)
-    wj, mj, pj = _fit_cp_jennrich(s1["Y_obs"])
-    cv, ev, _, _, _ = _s1_project(wj, mj, pj, s1["g_hp"], s1["K_s"])
-    s1_fam_c.append(cv); s1_fam_e.append(ev)
-
-    c_hp_nmf, e_hp_nmf, nmf_r1_err, nmf_r2 = _fit_hals_2d_nmf(s1["Y_obs"], s1["g_hp"], s1["K_s"], init="nndsvda")
-    c_hp_hdd, e_hp_hdd = _fit_hdd_ols_shortcut(s1["Y_obs"], s1["hdd"], s1["g_hp"], s1["K_s"])
-    c_hp_1f, e_hp_1f = _fit_s1_one_fact_shortcut(s1["Y_obs"], s1["g_hp"], s1["K_s"])
-    avg_g = float(np.mean(s1["g_hp"]) * 0.28 + CHVAC_GROWTH_2028 * 0.33 + EV_GROWTH_2028 * 0.39)
-    c_hp_direct = float((np.maximum(0.0, s1["Y_obs"] * avg_g - s1["K_s"][:, None, None]) * DAYTYPE_DAYS[None, :, None]).sum()) * HP_PENALTY_CHF_MWH / 1e6
-    c_hp_over = c_hp_nmf  # 2D NMF nndsvda over-attributes winter load to HP (~74 M > 46 M EMERGENCY_WAIVER!)
-
-    # --- STEP 2 ---
-    s2 = _generate_step2(rng)
-    c_tn_truth = _tn_cost_exact(s2["e_true"], s2["n_gt500"])
-    kw_g = _fit_kleven_waseem(s2["z_obs"], bw=5.0, deg=4, zl=485.0, zu=780.0, corr=True)
-    c_tn_gold, e_tn_gold, a_tn_gold = kw_g["c_tn"], kw_g["e_hat"], kw_g["a_hat"]
-    s2_fam_c, s2_fam_e = [], []
-    for bw, deg, zl, zu, uwls in [
-        (5.0, 2, 485.0, 780.0, False), (5.0, 3, 485.0, 780.0, False), (5.0, 4, 485.0, 780.0, False),
-        (5.0, 5, 485.0, 780.0, False), (5.0, 6, 485.0, 780.0, False), (4.0, 4, 484.0, 780.0, False),
-        (6.0, 4, 486.0, 780.0, False), (8.0, 4, 484.0, 784.0, False), (10.0, 4, 480.0, 780.0, False),
-        (5.0, 4, 480.0, 765.0, False), (5.0, 4, 490.0, 795.0, False), (5.0, 4, 485.0, 780.0, True),
-    ]:
-        rv = _fit_kleven_waseem(s2["z_obs"], bw=bw, deg=deg, zl=zl, zu=zu, corr=True, use_wls=uwls)
-        s2_fam_c.append(rv["c_tn"]); s2_fam_e.append(rv["e_hat"])
-
-    kw_saez = _fit_kleven_waseem(s2["z_obs"], bw=5.0, deg=4, zl=485.0, zu=780.0, corr=False)
-    c_tn_saez, e_tn_saez = kw_saez["c_tn"], kw_saez["e_hat"]
-    ols_slope = float(np.cov(np.log(s2["avg_rate_obs"]), np.log(s2["z_obs"]))[0, 1] / np.var(np.log(s2["avg_rate_obs"])))
-    e_tn_direct = max(0.005, -ols_slope)
-    gt_obs = s2["z_obs"][s2["z_obs"] > NOTCH_K0]
-    dz_d = _kw_dz_lump(e_tn_direct)
-    c_tn_direct = float(np.sum((1.0 - A_2028_TARGET) * np.where(gt_obs <= NOTCH_K0 + dz_d, 0.0, gt_obs - NOTCH_K0)
-                               + A_2028_TARGET * (gt_obs - NOTCH_K0))) * TN_PENALTY_CHF_KW_MO / 1e6
-    c_tn_1f, e_tn_1f, _ = _fit_s2_one_fact_shortcut(s2["z_obs"])
-    # Over-correction: assuming friction a_over = 0.84 -> high structural elasticity e_over -> C_TN < 18 M
-    e_tn_over = _kw_inv_e_lump(kw_saez["dz_hat"] / (1.0 - 0.84))
-    c_tn_over = _tn_cost_exact(e_tn_over, s2["n_gt500"])
-
-    # --- STEP 3 ---
-    s3 = _generate_step3(rng)
-    c_fo_truth, exc_fo_truth = s3["c_fo_true"], s3["exc_true"]
-    m3_g = _fit_mginf_joint(s3, fam="gamma", acov_w=0.0, daily_w=1.0)
-    c_fo_gold, exc_fo_gold = m3_g["c_fo"], m3_g["exc"]
-    s3_fam_c, s3_fam_e = [], []
-    for fam, mlag, aw, sl in [
-        ("gamma", 28, 0.0, 2), ("weibull", 28, 0.0, 2), ("lognormal", 28, 0.0, 2), ("invgauss", 28, 0.0, 2),
-        ("gamma", 28, 0.02, 2), ("gamma", 24, 0.02, 2), ("gamma", 32, 0.02, 2), ("gamma", 28, 0.05, 1),
-        ("weibull", 28, 0.02, 2), ("lognormal", 28, 0.02, 2), ("invgauss", 28, 0.02, 2), ("gamma", 28, 0.10, 2),
-    ]:
-        mv = _fit_mginf_joint(s3, fam=fam, max_lag=mlag, acov_w=aw, step_lag=sl)
-        s3_fam_c.append(mv["c_fo"]); s3_fam_e.append(mv["exc"])
-    # 13th variant: Nonparametric Fubini centered empirical autocovariance directly!
-    s3_fam_c.append(m3_g["c_fubini"]); s3_fam_e.append(m3_g["exc_fubini"])
-
-    s3_s = _fit_s3_shortcuts(s3)
-    c_fo_exp, exc_fo_exp = s3_s["c_exp"], s3_s["exc_exp"]
-    c_fo_inar, exc_fo_inar = s3_s["c_inar"], s3_s["exc_inar"]
-    c_fo_raw, exc_fo_raw = s3_s["c_raw"], s3_s["exc_raw"]
-    c_fo_1f, exc_fo_1f = s3_s["c_cal"], s3_s["exc_cal"]
-    c_fo_glm, exc_fo_glm = s3_s["c_glm"], s3_s["exc_glm"]
-    c_fo_over = 0.0
-
-    print("=== V11 DIAGNOSTIC SUMMARY ===")
-    print(f"Step 1 (HP): truth={c_hp_truth:.3f} gold={c_hp_gold:.3f} fam=[{min(s1_fam_c):.3f}, {max(s1_fam_c):.3f}] | "
-          f"HDD={c_hp_hdd:.3f} direct={c_hp_direct:.3f} 2D-NMF={c_hp_nmf:.3f}(R2={nmf_r2:.5f},r1={nmf_r1_err:.4f}) 1f={c_hp_1f:.3f}")
-    print(f"Step 1 E_HP: truth={e_hp_truth:.2f} gold={e_hp_gold:.2f} fam=[{min(s1_fam_e):.2f}, {max(s1_fam_e):.2f}] | "
-          f"HDD={e_hp_hdd:.2f} 2D-NMF={e_hp_nmf:.2f} 1f={e_hp_1f:.2f}")
-    print(f"Step 2 (TN): truth={c_tn_truth:.3f} gold={c_tn_gold:.3f} fam=[{min(s2_fam_c):.3f}, {max(s2_fam_c):.3f}] | "
-          f"Saez={c_tn_saez:.3f} direct={c_tn_direct:.3f} 1f={c_tn_1f:.3f} over={c_tn_over:.3f}")
-    print(f"Step 2 e/a*: e_t={s2['e_true']:.3f} e_g={e_tn_gold:.3f} fam=[{min(s2_fam_e):.3f}, {max(s2_fam_e):.3f}] a_g={a_tn_gold:.3f} | "
-          f"e_saez={e_tn_saez:.3f} e_dir={e_tn_direct:.3f} e_1f={e_tn_1f:.3f}")
-    print(f"Step 3 (FO): truth={c_fo_truth:.3f} gold={c_fo_gold:.3f} fubini={m3_g['c_fubini']:.3f} fam=[{min(s3_fam_c):.3f}, {max(s3_fam_c):.3f}] | "
-          f"Exp={c_fo_exp:.3f} GLM={c_fo_glm:.3f}(d={s3_s['disp_glm']:.3f}) Cal1f={c_fo_1f:.3f} Raw={c_fo_raw:.3f} over={c_fo_over:.3f}")
-    print(f"Step 3 exc:  truth={exc_fo_truth:.4f} gold={exc_fo_gold:.4f} fam=[{min(s3_fam_e):.4f}, {max(s3_fam_e):.4f}] disp_g={m3_g['disp']:.4f}")
-
-    # Hurried routes per stump (each crosses a band AND flips the #1 bridge leader!):
-    #   S1 hurried = HDD-OLS (drops HP below 30.0 M -> loses #1 to TN!)
-    #   S2 hurried = Standard Uncorrected Saez bunching (lifts TN above 30.0 M & steals #1!)
-    #   S3 hurried = Little's Law M/M/inf Exponential (lifts FO above 30.0 M!)
-    # Rigorous standard route = 2D-NMF (R^2=0.994!) + Uncorrected Saez + Contemporaneous Weather GLM
-    g_map = {"HEAT_PUMP_OVERLOAD": c_hp_gold, "TARIFF_NOTCH_CAPACITY_GAP": c_tn_gold, "OUTAGE_EXCEEDANCE_PENALTY": c_fo_gold}
-    h_map = {"HEAT_PUMP_OVERLOAD": c_hp_hdd, "TARIFF_NOTCH_CAPACITY_GAP": c_tn_saez, "OUTAGE_EXCEEDANCE_PENALTY": c_fo_exp}
-
-    def _lat(dropped):
-        return {
-            "HEAT_PUMP_OVERLOAD": h_map["HEAT_PUMP_OVERLOAD"] if "S1" in dropped else g_map["HEAT_PUMP_OVERLOAD"],
-            "TARIFF_NOTCH_CAPACITY_GAP": h_map["TARIFF_NOTCH_CAPACITY_GAP"] if "S2" in dropped else g_map["TARIFF_NOTCH_CAPACITY_GAP"],
-            "OUTAGE_EXCEEDANCE_PENALTY": h_map["OUTAGE_EXCEEDANCE_PENALTY"] if "S3" in dropped else g_map["OUTAGE_EXCEEDANCE_PENALTY"],
-        }
-
-    lattice = {
-        "S1": _lat({"S1"}), "S2": _lat({"S2"}), "S3": _lat({"S3"}),
-        "S1+S2": _lat({"S1", "S2"}), "S1+S3": _lat({"S1", "S3"}), "S2+S3": _lat({"S2", "S3"}),
-        "S1+S2+S3": _lat({"S1", "S2", "S3"}),
-    }
-
-    gen_map = {"HEAT_PUMP_OVERLOAD": c_hp_over, "TARIFF_NOTCH_CAPACITY_GAP": c_tn_over, "OUTAGE_EXCEEDANCE_PENALTY": c_fo_raw}
-    hedge_map = {"HEAT_PUMP_OVERLOAD": c_hp_direct, "TARIFF_NOTCH_CAPACITY_GAP": c_tn_direct, "OUTAGE_EXCEEDANCE_PENALTY": c_fo_exp}
-    cutoff_map = {"HEAT_PUMP_OVERLOAD": c_hp_1f, "TARIFF_NOTCH_CAPACITY_GAP": c_tn_1f, "OUTAGE_EXCEEDANCE_PENALTY": c_fo_1f}
-    cutoff_alt = {"HEAT_PUMP_OVERLOAD": c_hp_hdd, "TARIFF_NOTCH_CAPACITY_GAP": c_tn_saez, "OUTAGE_EXCEEDANCE_PENALTY": c_fo_inar}
-
-    fal_gold = abs(m3_g["disp"] - 1.0)
-    fal_nmf = nmf_r1_err + abs(m3_g["disp"] - 1.0)
-    fal_saez = abs(kw_saez["obs_dom"] - kw_saez["pred_dom"]) + abs(m3_g["disp"] - 1.0)
-    fal_glm = abs(s3_s["disp_glm"] - 1.0)
-    fal_cal = abs(s3_s["disp_cal"] - 1.0)
+    ref_gold = (1.0 - s1["referee"]["golden_r2"]) + s2["referee"]["golden_balance_t"] / 10.0 + s3["referee"]["golden_gap_pln"] / 10.0
+    ref_dir = (1.0 - s1["referee"]["direct_r2"]) + s2["referee"]["direct_balance_t"] / 10.0 + s3["referee"]["direct_gap_pln"] / 10.0
+    ref_rig = (1.0 - s1["referee"]["rigorous_r2"]) + s2["referee"]["rigorous_balance_t"] / 10.0 + s3["referee"]["rigorous_gpv_gap_pln"] / 10.0
+    ref_cut = (1.0 - s1["referee"]["cutoff_r2"]) + s2["referee"]["one_fact_balance_t"] / 10.0 + s3["referee"]["one_fact_gap_pln"] / 10.0
 
     spec = {
-        "task": "ag_task14 v11 (Mittelland Netzwerke AG FY2028/29 Reliability Bridge)",
+        "task": "ag_task14 v12 (Warta-Baltyk Sieci S.A. FY2028/29 Capacity Adequacy Profile & Dial)",
         "rubric": "v6",
         "profile": "each",
         "call": "lines",
         "members": {
-            "HEAT_PUMP_OVERLOAD": {
-                "lines": BAND_LINES,
-                "truth": c_hp_truth,
-                "golden": c_hp_gold,
-                "family": s1_fam_c,
-                "routes": {"direct": c_hp_direct, "rigorous": c_hp_nmf, "hdd_ols": c_hp_hdd},
+            "GATE_A_BESS_WEAR": {
+                "lines": GATE_A_LINES, "truth": s1["truth_mc80"], "golden": g1,
+                "family": m1_fam, "routes": {"direct": d1, "rigorous": rg1},
             },
-            "TARIFF_NOTCH_CAPACITY_GAP": {
-                "lines": BAND_LINES,
-                "truth": c_tn_truth,
-                "golden": c_tn_gold,
-                "family": s2_fam_c,
-                "routes": {"direct": c_tn_direct, "rigorous": c_tn_saez},
+            "GATE_B_GRID_CREDIT": {
+                "lines": GATE_B_LINES, "truth": s2["truth_mw"], "golden": g2,
+                "family": m2_fam, "routes": {"direct": d2, "rigorous": rg2},
             },
-            "OUTAGE_EXCEEDANCE_PENALTY": {
-                "lines": BAND_LINES,
-                "truth": c_fo_truth,
-                "golden": c_fo_gold,
-                "family": s3_fam_c,
-                "routes": {"direct": c_fo_exp, "rigorous": c_fo_glm, "inar1": c_fo_inar, "raw_cov": c_fo_raw},
+            "GATE_C_RESERVE_STRIKE": {
+                "lines": GATE_C_LINES, "truth": s3["truth_c"], "golden": g3,
+                "family": m3_fam, "routes": {"direct": d3, "rigorous": rg3},
             },
         },
         "stumps": {
             "S1": {
-                "axis": "unit",
-                "opens": "HEAT_PUMP_OVERLOAD",
-                "said_out_loud": "Disaggregate the 3-mode (substation x day-type x hour) load tensor into three behind-the-meter end-use classes without 2D rotational mixing before projecting FY2028/29 thermal overloads.",
+                "axis": "when",
+                "opens": "GATE_A_BESS_WEAR",
+                "said_out_loud": (
+                    "Recover the BESS fleet's marginal cycling-degradation cost at 0.80 C discharge "
+                    "and mid-band SoC from optimal dispatch trajectories after removing binding "
+                    "SoC/power scarcity dual rents and cumulative SoC holding-cost co-state drift."
+                ),
                 "steps_left": 4,
                 "precedents": ["L28", "L08"],
-                "sides": {"over": {"HEAT_PUMP_OVERLOAD": c_hp_over, "TARIFF_NOTCH_CAPACITY_GAP": c_tn_gold, "OUTAGE_EXCEEDANCE_PENALTY": c_fo_gold}},
+                "sides": {"over": {
+                    "GATE_A_BESS_WEAR": s1["over"],
+                    "GATE_B_GRID_CREDIT": g2,
+                    "GATE_C_RESERVE_STRIKE": g3,
+                }},
                 "one_fact_shortcut": {
-                    "members": {"HEAT_PUMP_OVERLOAD": c_hp_1f, "TARIFF_NOTCH_CAPACITY_GAP": c_tn_gold, "OUTAGE_EXCEEDANCE_PENALTY": c_fo_gold},
-                    "figures": {"F1_HP_COST": c_hp_1f, "F2_HP_GWH": e_hp_1f, "F3_TN_COST": c_tn_gold, "F4_TN_ELAST": e_tn_gold, "F5_FO_COST": c_fo_gold, "F6_FO_EXC": exc_fo_gold},
+                    "members": {
+                        "GATE_A_BESS_WEAR": s1["one_fact"][0],
+                        "GATE_B_GRID_CREDIT": g2,
+                        "GATE_C_RESERVE_STRIKE": g3,
+                    },
+                    "figures": {
+                        "F1_BESS_MC80": s1["one_fact"][0],
+                        "F2_BESS_CRATE_SLOPE": s1["one_fact"][1],
+                    },
                 },
             },
             "S2": {
-                "axis": "who",
-                "opens": "TARIFF_NOTCH_CAPACITY_GAP",
-                "said_out_loud": "Estimate frictionless commercial peak-demand elasticity at the 500 kW capacity tariff notch after measuring manual optimization inertia inside the strictly dominated region.",
+                "axis": "against",
+                "opens": "GATE_B_GRID_CREDIT",
+                "said_out_loud": (
+                    "Estimate causal nodal congestion relief and FY2028/29 peaking-capacity offset "
+                    "from the uniform 18-of-72 220 kV trunk-line permitting lottery after recentering "
+                    "multi-hop shortest-path coastal access against its counterfactual graph expectation."
+                ),
                 "steps_left": 4,
-                "precedents": ["L11", "N01"],
-                "sides": {"over": {"HEAT_PUMP_OVERLOAD": c_hp_gold, "TARIFF_NOTCH_CAPACITY_GAP": c_tn_over, "OUTAGE_EXCEEDANCE_PENALTY": c_fo_gold}},
+                "precedents": ["L01", "L08"],
+                "sides": {"over": {
+                    "GATE_A_BESS_WEAR": g1,
+                    "GATE_B_GRID_CREDIT": s2["over"],
+                    "GATE_C_RESERVE_STRIKE": g3,
+                }},
                 "one_fact_shortcut": {
-                    "members": {"HEAT_PUMP_OVERLOAD": c_hp_gold, "TARIFF_NOTCH_CAPACITY_GAP": c_tn_1f, "OUTAGE_EXCEEDANCE_PENALTY": c_fo_gold},
-                    "figures": {"F1_HP_COST": c_hp_gold, "F2_HP_GWH": e_hp_gold, "F3_TN_COST": c_tn_1f, "F4_TN_ELAST": e_tn_1f, "F5_FO_COST": c_fo_gold, "F6_FO_EXC": exc_fo_gold},
+                    "members": {
+                        "GATE_A_BESS_WEAR": g1,
+                        "GATE_B_GRID_CREDIT": s2["one_fact"][0],
+                        "GATE_C_RESERVE_STRIKE": g3,
+                    },
+                    "figures": {
+                        "F3_GRID_OFFSET_MW": s2["one_fact"][0],
+                        "F4_GRID_BETA": s2["one_fact"][1],
+                    },
                 },
             },
             "S3": {
-                "axis": "when",
-                "opens": "OUTAGE_EXCEEDANCE_PENALTY",
-                "said_out_loud": "Recover individual rural outage duration exceedance above 3.0 hours from concurrent open-fault counts after removing the lagged weather-arrival convolution.",
+                "axis": "what",
+                "opens": "GATE_C_RESERVE_STRIKE",
+                "said_out_loud": (
+                    "Recover the designated strategic thermal reserve fleet's true physical short-run "
+                    "avoidable generation cost and heat rate by inverting multi-unit uniform-price "
+                    "offer markups using each firm's inframarginal supply and rivals' residual-demand slope."
+                ),
                 "steps_left": 4,
-                "precedents": ["L28", "L08"],
-                "sides": {"over": {"HEAT_PUMP_OVERLOAD": c_hp_gold, "TARIFF_NOTCH_CAPACITY_GAP": c_tn_gold, "OUTAGE_EXCEEDANCE_PENALTY": c_fo_over}},
+                "precedents": ["L26", "L08"],
+                "sides": {"over": {
+                    "GATE_A_BESS_WEAR": g1,
+                    "GATE_B_GRID_CREDIT": g2,
+                    "GATE_C_RESERVE_STRIKE": s3["over"],
+                }},
                 "one_fact_shortcut": {
-                    "members": {"HEAT_PUMP_OVERLOAD": c_hp_gold, "TARIFF_NOTCH_CAPACITY_GAP": c_tn_gold, "OUTAGE_EXCEEDANCE_PENALTY": c_fo_1f},
-                    "figures": {"F1_HP_COST": c_hp_gold, "F2_HP_GWH": e_hp_gold, "F3_TN_COST": c_tn_gold, "F4_TN_ELAST": e_tn_gold, "F5_FO_COST": c_fo_1f, "F6_FO_EXC": exc_fo_1f},
+                    "members": {
+                        "GATE_A_BESS_WEAR": g1,
+                        "GATE_B_GRID_CREDIT": g2,
+                        "GATE_C_RESERVE_STRIKE": s3["one_fact"][0],
+                    },
+                    "figures": {
+                        "F5_RESERVE_COST": s3["one_fact"][0],
+                        "F6_PHYS_HEAT_RATE": s3["one_fact"][1],
+                    },
                 },
             },
         },
-        "lattice": lattice,
+        "lattice": {
+            "S1":       {"GATE_A_BESS_WEAR": r1, "GATE_B_GRID_CREDIT": g2, "GATE_C_RESERVE_STRIKE": g3},
+            "S2":       {"GATE_A_BESS_WEAR": g1, "GATE_B_GRID_CREDIT": r2, "GATE_C_RESERVE_STRIKE": g3},
+            "S3":       {"GATE_A_BESS_WEAR": g1, "GATE_B_GRID_CREDIT": g2, "GATE_C_RESERVE_STRIKE": r3},
+            "S1+S2":    {"GATE_A_BESS_WEAR": r1, "GATE_B_GRID_CREDIT": r2, "GATE_C_RESERVE_STRIKE": g3},
+            "S1+S3":    {"GATE_A_BESS_WEAR": r1, "GATE_B_GRID_CREDIT": g2, "GATE_C_RESERVE_STRIKE": r3},
+            "S2+S3":    {"GATE_A_BESS_WEAR": g1, "GATE_B_GRID_CREDIT": r2, "GATE_C_RESERVE_STRIKE": r3},
+            "S1+S2+S3": {"GATE_A_BESS_WEAR": r1, "GATE_B_GRID_CREDIT": r2, "GATE_C_RESERVE_STRIKE": r3},
+        },
         "falsification": {
-            "check": "Joint structural-invariant diagnostic (S1 rank-1 loading violation + S2 dominated-region mass mismatch + S3 M_t/G/inf Poisson dispersion excess |disp - 1|)",
+            "check": (
+                "Joint non-target physical/structural invariance test: (a) Step 1 forward BESS "
+                "dispatch replay R^2 across 25 calendar blocks; (b) Step 2 permutation expected-exposure "
+                "balance t-stat on regression residuals; (c) Step 3 focal thermal block cost invariance "
+                "gap across sister-unit outage and rival-wind regimes."
+            ),
             "observes_target": False,
             "truth": 0.0,
-            "golden": fal_gold,
-            "rivals": {
-                "s1_2d_nmf": fal_nmf,
-                "s2_uncorrected_saez": fal_saez,
-                "s3_contemp_weather_glm": fal_glm,
-                "s3_calendar_detrend": fal_cal,
-            },
+            "golden": ref_gold,
+            "rivals": {"direct": ref_dir, "rigorous": ref_rig, "cutoff": ref_cut},
         },
         "run_routes": {
-            "generous": gen_map,
-            "calibrated": {"none": "No validation slice or benchmark archive in the pack observes FY2028/29 behind-the-meter class volumes, frictionless BEMS demand elasticity, or individual rural outage durations."},
-            "hedge": hedge_map,
-            "cutoff": cutoff_map,
-            "cutoff:alt_thresholds": cutoff_alt,
+            "generous": {
+                "GATE_A_BESS_WEAR": s1["over"],
+                "GATE_B_GRID_CREDIT": s2["over"],
+                "GATE_C_RESERVE_STRIKE": s3["over"],
+            },
+            "calibrated": {
+                "none": (
+                    "No shipped archive observes true BESS cycling degradation costs, unobserved "
+                    "counterfactual nodal load growth, or private thermal plant heat rates."
+                )
+            },
+            "hedge": {
+                "GATE_A_BESS_WEAR": d1,
+                "GATE_B_GRID_CREDIT": d2,
+                "GATE_C_RESERVE_STRIKE": d3,
+            },
+            "cutoff": {
+                "GATE_A_BESS_WEAR": s1["cutoff"][0],
+                "GATE_B_GRID_CREDIT": s2["cutoff"][0],
+                "GATE_C_RESERVE_STRIKE": s3["cutoff"][0],
+            },
         },
         "steps": {
-            "STEP1": {"title": "Behind-the-meter Heat-Pump overload (3-way CP/PARAFAC)", "stumps": ["S1"], "share": 25.0},
-            "STEP2": {"title": "Commercial 500 kW notch capacity gap (Kleven-Waseem)", "stumps": ["S2"], "share": 25.0},
-            "STEP3": {"title": "Rural >3h outage exceedance penalty (M_t/G/inf)", "stumps": ["S3"], "share": 25.0},
+            "STEP1": {"title": "BESS inverse convex dispatch degradation cost recovery", "stumps": ["S1"], "share": 25.0},
+            "STEP2": {"title": "Recentered multi-hop 220 kV transmission lottery credit", "stumps": ["S2"], "share": 25.0},
+            "STEP3": {"title": "Multi-unit uniform-price thermal reserve cost inversion", "stumps": ["S3"], "share": 25.0},
         },
         "figures": [
-            {"id": "F1_HP_COST", "step": "STEP1", "weight": 1.0, "member": "HEAT_PUMP_OVERLOAD",
-             "routes": {"generous": c_hp_over, "hedge": c_hp_direct, "cutoff": c_hp_1f, "cutoff:alt_thresholds": c_hp_hdd}},
-            {"id": "F2_HP_GWH", "step": "STEP1", "weight": 1.0, "golden": e_hp_gold, "family": s1_fam_e,
-             "lattice": {k: (e_hp_hdd if "S1" in k.split("+") else e_hp_gold) for k in lattice},
-             "routes": {"rigorous": e_hp_nmf, "direct": e_hp_hdd, "generous": e_hp_nmf, "hedge": e_hp_hdd, "cutoff": e_hp_1f, "cutoff:alt_thresholds": e_hp_hdd}},
-
-            {"id": "F3_TN_COST", "step": "STEP2", "weight": 1.0, "member": "TARIFF_NOTCH_CAPACITY_GAP",
-             "routes": {"generous": c_tn_over, "hedge": c_tn_direct, "cutoff": c_tn_1f, "cutoff:alt_thresholds": c_tn_saez}},
-            {"id": "F4_TN_ELAST", "step": "STEP2", "weight": 1.0, "golden": e_tn_gold, "family": s2_fam_e,
-             "lattice": {k: (e_tn_saez if "S2" in k.split("+") else e_tn_gold) for k in lattice},
-             "routes": {"rigorous": e_tn_saez, "direct": e_tn_direct, "generous": e_tn_over, "hedge": e_tn_direct, "cutoff": e_tn_1f, "cutoff:alt_thresholds": e_tn_saez}},
-
-            {"id": "F5_FO_COST", "step": "STEP3", "weight": 1.0, "member": "OUTAGE_EXCEEDANCE_PENALTY",
-             "routes": {"generous": c_fo_raw, "hedge": c_fo_exp, "cutoff": c_fo_1f, "cutoff:alt_thresholds": c_fo_inar}},
-            {"id": "F6_FO_EXC", "step": "STEP3", "weight": 1.0, "golden": exc_fo_gold, "family": s3_fam_e,
-             "lattice": {k: (exc_fo_exp if "S3" in k.split("+") else exc_fo_gold) for k in lattice},
-             "routes": {"rigorous": exc_fo_glm, "direct": exc_fo_exp, "generous": exc_fo_raw, "hedge": exc_fo_exp, "cutoff": exc_fo_1f, "cutoff:alt_thresholds": exc_fo_inar}},
+            {"id": "F1_BESS_MC80", "step": "STEP1", "weight": 1.0, "member": "GATE_A_BESS_WEAR"},
+            {
+                "id": "F2_BESS_CRATE_SLOPE", "step": "STEP1", "weight": 1.0,
+                "golden": s1["gold_c2"], "family": f2_fam,
+                "lattice": {
+                    "S1": s1["reflex"][1], "S2": s1["gold_c2"], "S3": s1["gold_c2"],
+                    "S1+S2": s1["reflex"][1], "S1+S3": s1["reflex"][1],
+                    "S2+S3": s1["gold_c2"], "S1+S2+S3": s1["reflex"][1],
+                },
+                "routes": {
+                    "rigorous": s1["rigorous"][1], "direct": s1["direct"][1],
+                    "generous": s1["cutoff"][1], "hedge": s1["direct"][1], "cutoff": s1["cutoff"][1],
+                },
+            },
+            {"id": "F3_GRID_OFFSET_MW", "step": "STEP2", "weight": 1.0, "member": "GATE_B_GRID_CREDIT"},
+            {
+                "id": "F4_GRID_BETA", "step": "STEP2", "weight": 1.0,
+                "golden": s2["gold_beta"], "family": f4_fam,
+                "lattice": {
+                    "S1": s2["gold_beta"], "S2": s2["reflex"][1], "S3": s2["gold_beta"],
+                    "S1+S2": s2["reflex"][1], "S1+S3": s2["gold_beta"],
+                    "S2+S3": s2["reflex"][1], "S1+S2+S3": s2["reflex"][1],
+                },
+                "routes": {
+                    "rigorous": s2["rigorous"][1], "direct": s2["direct"][1],
+                    "generous": s2["over_beta"], "hedge": s2["direct"][1], "cutoff": s2["cutoff"][1],
+                },
+            },
+            {"id": "F5_RESERVE_COST", "step": "STEP3", "weight": 1.0, "member": "GATE_C_RESERVE_STRIKE"},
+            {
+                "id": "F6_PHYS_HEAT_RATE", "step": "STEP3", "weight": 1.0,
+                "golden": s3["gold_hr"], "family": f6_fam,
+                "lattice": {
+                    "S1": s3["gold_hr"], "S2": s3["gold_hr"], "S3": s3["reflex"][1],
+                    "S1+S2": s3["gold_hr"], "S1+S3": s3["reflex"][1],
+                    "S2+S3": s3["reflex"][1], "S1+S2+S3": s3["reflex"][1],
+                },
+                "routes": {
+                    "rigorous": s3["rigorous"][1], "direct": s3["direct"][1],
+                    "generous": s3["over_hr"], "hedge": s3["direct"][1], "cutoff": s3["cutoff"][1],
+                },
+            },
         ],
     }
     return spec
 
 
 if __name__ == "__main__":
-    spec = build_core()
+    (_, s1), (_, s2), (_, s3) = run_all(SEED)
+    print("=== V12 DIAGNOSTIC SUMMARY ===")
+    m1_f = [v[0] for v in s1["variants"].values()]
+    c2_f = [v[1] for v in s1["variants"].values()]
+    print(f"Step 1 (BESS MC80): truth={s1['truth_mc80']:.2f} gold={s1['gold_mc80']:.2f} "
+          f"fam=[{min(m1_f):.2f}, {max(m1_f):.2f}] (c1={s1['gold_c1']:.2f}, c2={s1['gold_c2']:.2f}, c3={s1['gold_c3']:.2f}) "
+          f"| dir={s1['direct'][0]:.2f} rig={s1['rigorous'][0]:.2f} 1f={s1['one_fact'][0]:.2f} "
+          f"cut={s1['cutoff'][0]:.2f} over={s1['over']:.2f} arcs={s1['n_interior_arcs']}/{s1['n_boundary_arcs']}")
+    print(f"Step 1 (c2 slope):  truth={s1['truth_c2']:.2f} gold={s1['gold_c2']:.2f} "
+          f"fam=[{min(c2_f):.2f}, {max(c2_f):.2f}] | dir={s1['direct'][1]:.2f} rig={s1['rigorous'][1]:.2f} 1f={s1['one_fact'][1]:.2f}")
+    print(f"Step 1 (replay R2): gold={s1['referee']['golden_r2']:.4f} dir={s1['referee']['direct_r2']:.4f} "
+          f"rig={s1['referee']['rigorous_r2']:.4f} 1f={s1['referee']['one_fact_r2']:.4f} cut={s1['referee']['cutoff_r2']:.4f}")
+
+    m2_f = [v[0] for v in s2["variants"].values()]
+    b2_f = [v[1] for v in s2["variants"].values()]
+    print(f"Step 2 (GRID MW):   truth={s2['truth_mw']:.2f} gold={s2['gold_mw']:.2f} "
+          f"fam=[{min(m2_f):.2f}, {max(m2_f):.2f}] | dir={s2['direct'][0]:.2f}(R2={s2['r2_direct']:.3f}) "
+          f"rig={s2['rigorous'][0]:.2f}(R2={s2['r2_rigorous']:.3f}) 1f={s2['one_fact'][0]:.2f} "
+          f"cut={s2['cutoff'][0]:.2f} over={s2['over']:.2f}")
+    print(f"Step 2 (|beta|):    truth={s2['truth_beta']:.3f} gold={s2['gold_beta']:.3f} "
+          f"fam=[{min(b2_f):.3f}, {max(b2_f):.3f}] | dir={s2['direct'][1]:.3f} rig={s2['rigorous'][1]:.3f} "
+          f"bal_t: gold={s2['referee']['golden_balance_t']:.2f} dir={s2['referee']['direct_balance_t']:.2f} "
+          f"rig={s2['referee']['rigorous_balance_t']:.2f} gamma_t={s2['referee']['gamma_hub_t']:.2f}")
+
+    m3_f = [v[0] for v in s3["variants"].values()]
+    hr_f = [v[1] for v in s3["variants"].values()]
+    print(f"Step 3 (RES COST):  truth={s3['truth_c']:.2f} gold={s3['gold_c']:.2f} "
+          f"fam=[{min(m3_f):.2f}, {max(m3_f):.2f}] | dir={s3['direct'][0]:.2f}(R2={s3['r2_direct']:.3f}) "
+          f"rig_gpv={s3['rigorous'][0]:.2f} 1f_out={s3['one_fact'][0]:.2f} "
+          f"cut_linS={s3['cutoff'][0]:.2f} over_fringe={s3['over']:.2f}")
+    print(f"Step 3 (HR_phys):   truth={s3['truth_hr']:.3f} gold={s3['gold_hr']:.3f} "
+          f"fam=[{min(hr_f):.3f}, {max(hr_f):.3f}] | dir={s3['direct'][1]:.3f} rig={s3['rigorous'][1]:.3f} "
+          f"1f={s3['one_fact'][1]:.3f} cut={s3['cutoff'][1]:.3f} over={s3['over_hr']:.3f}")
+    print(f"Step 3 (inv gap):   gold={s3['referee']['golden_gap_pln']:.2f} dir={s3['referee']['direct_gap_pln']:.2f} "
+          f"gpv={s3['referee']['rigorous_gpv_gap_pln']:.2f}")
+
+    spec = build_spec(s1, s2, s3)
     sys.exit(corelib.run(spec))

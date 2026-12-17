@@ -1,41 +1,40 @@
 {
   "task": "ag_task14",
   "project": "sulfur",
-  "architecture": "v11",
+  "architecture": "v12",
   "doctrine": "v6-2026-12-07",
   "depth_level": 5,
   "drawn": "2026-12-17",
-  "registered": "2026-12-17T14:29:32Z",
   "domain": "energy-systems-utilities",
-  "subdomain": "grid-reliability-outage-analysis",
+  "subdomain": "distribution-losses-energy-balance",
   "client_domain": "energy-systems-utilities",
-  "client_subdomain": "grid-reliability-outage-analysis",
-  "niche": "Mittelland Netzwerke AG Switzerland FY2028/29 Grid Reliability Penalty Bridge and Remediation Priority Ranking built by upgrading a ~1,250-line pure-stdlib telemetry conformation ETL across three virgin mathematically identified structural inference streams: three-way nonnegative CP/PARAFAC tensor unmixing of behind-the-meter Heat-Pump, Commercial HVAC, and Night-EV substation loads (Kruskal uniqueness), Kleven-Waseem 500 kW commercial capacity-tier notch bunching with strictly-dominated-region optimization friction inversion, and non-homogeneous M_t/G/infinity storm-convolved rural outage duration-tail deconvolution",
+  "client_subdomain": "distribution-losses-energy-balance",
+  "niche": "Warta-Baltyk Sieci S.A. Poland FY2028/29 Generation Capacity Adequacy Multi-Gate Governance Profile and Firm Reserve Escalation Dial built by upgrading a ~1,650-line pure-stdlib conformation ETL across three virgin mathematically identified structural inference streams: exact Pontryagin KKT and Keshavarz-Wang-Boyd inverse convex QP BESS cycling degradation recovery, Borusyak-Hull recentered multi-hop 220 kV transmission-line lottery congestion relief identification, and Hortacsu-Puller multi-unit uniform-price wholesale auction residual-demand slope inversion",
   "objective": "etl",
-  "shape": "03",
-  "answer_shape": "ranked-causes",
-  "weight": "attribution",
+  "shape": "04",
+  "answer_shape": "monitoring-rule",
+  "weight": "metric-or-rule-design",
   "chain_signature": [
     "assembly-reconciliation",
-    "decomposition-attribution",
     "modeling",
-    "missingness-measurement",
+    "causal-reasoning",
+    "decomposition-attribution",
     "synthesis"
   ],
   "results": [
-    "R1: Conformed Calendar-2027 multi-format Mittelland telemetry feeds via upgraded pure-stdlib Python ETL handling firmware v1/v2 JSONL cutover, CT ratio multipliers from SQLite asset historian, semicolon comma-decimal commercial billing exports, Unix-epoch vs ISO timestamps, and active 1-line epoch-cutover integrity guard (10 pts IF)",
-    "R2: Behind-the-meter FY2028/29 Heat-Pump thermal overload penalty C_HP = CHF 36.75M/yr (PHASE_1_CRITICAL, #1 lead root cause) and Calendar-2027 Heat-Pump annual energy E_HP = 2,011.27 GWh/yr recovered via three-way nonnegative CP/PARAFAC tensor unmixing across 60 substations x 24 day-types x 24 hours (34,560 conformed cells), defeating rotationally non-unique 2D NMF (R^2=0.9955 yet 74.55M / 4,054 GWh, failing rank-1 loading separability), HDD-OLS (18.31M), uniform aggregate growth (8.71M), and summer-baseline subtraction (19.29M) (Step 1 hard, virgin three_way_parafac_enduse_unmixing, 25 pts)",
-    "R3: FY2028/29 unabated commercial 500 kW capacity-tier shortfall penalty C_TN = CHF 24.61M/yr (PHASE_2_TARGETED, #2) and frictionless structural peak-demand elasticity e_struct = 0.360 (manual friction share a* = 0.637 in the strictly dominated interval 500.0-571.43 kW) recovered via Kleven-Waseem notch bunching across 48,000 commercial site-months, defeating standard uncorrected Saez bunching (35.80M, e=0.005 -> steals #1), tariff-tier average-rate OLS (30.26M), and raw count-ratio shortcuts (29.93M) (Step 2 hard, virgin tariff_notch_bunching_dominated_region_friction, 25 pts)",
-    "R4: FY2028/29 rural feeder statutory >3.0-hour outage exceedance penalty C_FO = CHF 14.45M/yr (MONITOR, #3) and individual excess outage hours E[max(0, S-3.0)] = 0.4493 h/fault recovered via non-homogeneous M_t/G/infinity Joint Poisson Quasi-MLE storm-convolved duration-tail deconvolution across 35,040 15-minute SCADA active-fault counts, 8,760 hourly weather observations, and 365 daily intake counts (Pearson dispersion 1.0080, var-to-mean 0.9988), defeating Little-law M/M/inf Exponential (35.46M), contemporaneous weather GLM residual autocovariance (32.55M, disp 3.234), calendar-only detrended M/G/inf (366.81M), and raw stationary autocovariance (521.55M) (Step 3 hard, virgin nonhomogeneous_mginf_duration_tail_deconvolution, 25 pts)",
-    "R5: Authoritative FY2028/29 Reconciled Grid Reliability Penalty Bridge naming HEAT_PUMP_OVERLOAD as #1 Phase-1 capital priority (PHASE_1_CRITICAL 36.75M vs TARIFF_NOTCH_CAPACITY_GAP PHASE_2_TARGETED 24.61M and OUTAGE_EXCEEDANCE_PENALTY MONITOR 14.45M) delivered in reconciled CSV bridge, formula-linked Excel audit workbook, and upgraded production Python ETL (REC, 15 pts)"
+    "R1: Conformed Calendar-2027 multi-format Warta-Baltyk operational archives via upgraded pure-stdlib Python ETL handling BESS telemetry kW/MW unit scaling and 15-min/hourly UTC alignment, SQLite transmission-line reactance & lottery status tables, European semicolon/comma-decimal intraday-revised wholesale bid stacks, and active 1-line revision-cutover latch (10 pts IF)",
+    "R2: BESS fleet marginal cycling-degradation cost at 0.80 C rated reserve discharge and mid-band SoC MC80 = PLN 180.80/MWh (TIER_2_MODERATE_WEAR [145, 215)) and quadratic C-rate stress slope c2 = PLN 110.33/MWh recovered via exact Pontryagin interior-arc KKT complementary slackness and Keshavarz-Wang-Boyd convex KKT inverse QP (replay R^2=0.9836), defeating daily arbitrage spread (303.21, R^2=0.4383), all-cycle OLS (366.42, R^2=0.7730), interior-power-only slicing (283.69), and 5th-percentile spread cutoff (140.87) (Step 1 hard, virgin inverse_convex_qp_bess_kkt_degradation, 25 pts)",
+    "R3: FY2028/29 Grid-Access Peaking-Capacity Offset G_offset = 153.95 MW (TIER_2_MODERATE_CREDIT [110, 190)) and causal nodal congestion relief |beta_grid| = 1.772 PLN/kW-yr recovered via Borusyak-Hull (2023) counterfactual permutation recentering over the uniform 18-of-72 220 kV trunk-line permitting lottery (residual expected-exposure balance t=0.00 vs 12.12 direct and 4.86 rigorous), defeating direct exogenous-lottery OLS (8.85 MW, R^2=0.509), rigorous all-graph-feature OLS (85.61 MW, R^2=0.845), linear endpoint interpolation (86.56 MW), and non-incident node subsetting (6.85 MW) (Step 2 hard, virgin recentered_multihop_transmission_lottery_exposure, 25 pts)",
+    "R4: Designated strategic thermal reserve fleet FY2028/29 avoidable short-run marginal generation cost c_res = PLN 333.52/MWh (TIER_2_STANDARD_STRIKE [295, 375)) and physical heat rate HR_phys = 1.952 MWh_th/MWh_el recovered via Hortacsu-Puller (2008) multi-unit uniform-price residual-demand slope inversion across 60,000 active multi-firm bids (sister-outage/wind invariance gap 1.89 PLN/MWh vs 117.01 direct and 120.82 GPV), defeating fuel/CO2 offer-curve regression (484.88 PLN/MWh, HR=7.376), single-unit Pay-As-Bid GPV (461.88), sister-unit outage slicing (398.81), linear inframarginal-MW extrapolation (257.40), and fringe CHP benchmarking (271.40) (Step 3 hard, virgin multi_unit_uniform_auction_residual_demand_inversion, 25 pts)",
+    "R5: Authoritative FY2028/29 Generation Capacity Adequacy Multi-Gate Profile (GATE_A=TIER_2_MODERATE_WEAR, GATE_B=TIER_2_MODERATE_CREDIT, GATE_C=TIER_2_STANDARD_STRIKE) and statutory Firm Reserve Escalation Dial = DIAL_220MW delivered in JSON regulatory filing, formula-linked Excel audit workbook, and upgraded production Python ETL (REC, 15 pts)"
   ],
-  "decision_type": "root_cause_named",
+  "decision_type": "dial_setting",
   "answer_unit": "named_option",
   "scoring_unit": "per certified output",
-  "answer": "HEAT_PUMP_OVERLOAD is #1 Phase-1 priority (CHF 36.75M/yr, PHASE_1_CRITICAL [30,46); E_HP = 2,011.27 GWh/yr), ahead of #2 TARIFF_NOTCH_CAPACITY_GAP (CHF 24.61M/yr, PHASE_2_TARGETED [18,30); e_struct = 0.360, a* = 0.637) and #3 OUTAGE_EXCEEDANCE_PENALTY (CHF 14.45M/yr, MONITOR [10,18); E[max(0,S-3)] = 0.4493 h/fault).",
-  "answer_source": "ag_task14/generator/core.py (v11 seed 141128)",
+  "answer": "File DIAL_220MW under three-gate profile (GATE_A_BESS_WEAR=TIER_2_MODERATE_WEAR at PLN 180.80/MWh and c2=110.33 PLN/MWh; GATE_B_GRID_CREDIT=TIER_2_MODERATE_CREDIT at 153.95 MW and |beta|=1.772 PLN/kW-yr; GATE_C_RESERVE_STRIKE=TIER_2_STANDARD_STRIKE at PLN 333.52/MWh and HR=1.952 MWh_th/MWh_el).",
+  "answer_source": "ag_task14/generator/core.py (v12 seed 141228)",
   "gap": [
-    "population",
+    "objective",
     "time"
   ],
   "pattern": [
@@ -48,71 +47,71 @@
   ],
   "gate_g": "etl_conformance",
   "calibration_form": "none",
-  "context_artifact": "register",
+  "context_artifact": "operations_log",
   "stump_strategy": "other",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
   "stump_class": "analytical",
-  "analyst_test": "Careful analysts upgrade the ~1,250-line legacy ETL using self-confirming textbook estimators that pass routine in-sample checks yet miss every bridge driver and flip the Phase-1 priority call: 2D NMF on the substation-daytype-by-hour matrix hits R^2=0.9955 yet rotational ambiguity inflates Heat-Pump overload to 74.55M (EMERGENCY_WAIVER) while HDD-OLS drops it to 18.31M (losing #1); standard uncorrected Saez bunching fits the smooth commercial counterfactual yet ignores 63.6% manual frictions in the 500-571.43 kW dominated region, inflating unabated capacity shortfall to 35.80M (stealing #1); and Little-law M/M/inf Exponential (35.46M), contemporaneous weather GLM autocovariance (32.55M), and calendar-detrended M/G/inf (366.81M) all inflate rural >3h outage penalties into Phase-1/Emergency bands.",
-  "domain_test": "Every estimation step is native Swiss 60/50 Hz distribution-grid reliability and energy-balance engineering for Mittelland Netzwerke AG (Aargau/Solothurn/Lucerne, CHF, ElCom): three-mode substation thermal loading driven by behind-the-meter alpine/valley winter heat pumps versus commercial HVAC and night EV charging; commercial 500 kW Leistungstarif MV-bay step-up notch with automated BEMS curtailment rollout; and Foehn/wet-snow storm-driven rural feeder recloser outage concurrency priced against ElCom 3-hour interruption compensation. Swapping the power-grid nouns for retail or healthcare breaks every physical conservation and tariff identity.",
+  "analyst_test": "Careful analysts upgrade the ~1,650-line legacy conformation ETL using smooth, high-R^2 textbook methods that pass routine in-sample checks yet miss every adequacy gate and mis-set the statutory escalation dial: realized BESS arbitrage spreads (303.21 PLN/MWh) and all-cycle regressions (366.42 PLN/MWh) conflate true C-rate wear with binding SoC scarcity rents while 5th-percentile cutoffs drop to 140.87; exogenous-lottery OLS (8.85 MW) and rigorous all-graph-feature OLS (85.61 MW, R^2=0.845) omit nonlinear multi-hop expected corridor exposure mu_i; and fuel/CO2 wholesale offer regressions (484.88 PLN/MWh), single-unit GPV (461.88), and linear inframarginal-MW extrapolations (257.40) ignore rivals variable residual-demand steepness.",
+  "domain_test": "Every step rests on native Polish 50 Hz transmission and generation adequacy engineering for Warta-Baltyk Sieci S.A. (Pomerania and Wielkopolska, PLN): lithium-ion BESS intertemporal SoC/C-rate optimal dispatch under day-ahead TGE prices; Baltic offshore wind 220 kV multi-hop trunk-line expansion shortest-reactance connectivity; and multi-unit uniform-price thermal reserve wholesale bid-stack best-response shading against rival gas/wind/CHP stacks. Swapping power-grid nouns for retail or healthcare destroys every physical optimization, electrical reactance, and uniform-price merit-order equation.",
   "layer2_family": "field_method",
-  "layer2_pattern": "own:mittelland_parafac_kleven_waseem_mginf_reliability_bridge",
+  "layer2_pattern": "own:warta_baltyk_inverse_qp_borusyak_hull_hortacsu_puller",
   "layer1": [
-    "Multi-format Swiss utility archive: 34,560-row nested JSONL substation hourly telemetry with firmware v1/v2 schema cutover, SQLite substation CT-ratio & contract asset historian, 48,000-row semicolon comma-decimal commercial peak-demand billing CSV, 35,040-row 15-minute SCADA active-fault CSV, 8,760-row MeteoSwiss-style hourly weather TSV, daily fault-intake CSV, and multi-sheet Excel FY2028 Asset & Tariff Plan",
-    "Pre-built ~1,250-line pure-stdlib legacy Python ETL (mittelland_grid_conformation_etl.py v1.8.0) containing an active 1-line firmware-cutover/contract-vintage guard whose removal silently induces four multi-stream conformation corruptions",
-    "CT-ratio multiplier scaling from SQLite, firmware v1 kW vs v2 MW schema migration, Unix epoch milliseconds vs UTC ISO-8601 alignment, semicolon comma-decimal parsing, and SQLite contract effective-date vintage resolution",
-    "Three unlabelled non-administrative Swiss grid distractors (Swissgrid cross-border ATC auction TSV, Canton Valais pumped-storage reservoir XLSX, Basel municipal district-heating steam CSV)"
+    "Multi-format Polish regional power archive: 45,120-row raw BESS hourly SCADA dispatch CSV (mixed kW/MW unit tags, CET/CEST DST transitions, meter telemetry heartbeats), SQLite HV transmission topology & 72-line permitting lottery database, 360-node congestion settlement JSONL, 62,400-row semicolon comma-decimal intraday-revised multi-firm wholesale bid CSV, hourly market clearing TSV, daily TTF/EU-ETS JSON, and multi-sheet FY2028/29 Capacity Plan XLSX",
+    "Pre-built ~1,650-line pure-stdlib legacy Python ETL (warta_baltyk_capacity_conformation_etl.py v2.3.0) carrying an active 1-line intraday-revision and DST-epoch boundary latch whose removal silently corrupts all three conformed streams",
+    "Intraday bid-revision supersession by submission_rev timestamp, SQLite unit nameplate joins, European semicolon/comma-decimal parsing, CET/CEST UTC normalization, and kW-to-MW telemetry scaling",
+    "Three unlabelled non-administrative Polish energy distractors (Silesia deep-mine methane CHP generation TSV, Carpathian pumped-hydro reservoir inflow XLSX, Gdansk LNG terminal regasification sendout CSV)"
   ],
-  "stakeholder_role": "Director of Grid Operations & Network Reliability",
-  "role_family": "operations_director",
-  "forum": "board_of_directors",
-  "forcing_event": "cutover_or_migration",
+  "stakeholder_role": "Head of System Adequacy and Reserve Planning",
+  "role_family": "field_unit_lead",
+  "forum": "regulator_or_inspector",
+  "forcing_event": "statutory_or_regulatory_filing",
   "org_family": "utility_or_infrastructure",
   "opening_move": "question-first",
-  "question_form": "which",
+  "question_form": "how-much",
   "deliverables": [
-    "mittelland_fy2028_reliability_bridge.csv",
-    "mittelland_fy2028_reliability_audit.xlsx",
-    "mittelland_grid_conformation_etl.py"
+    "warta_baltyk_fy2028_adequacy_filing.json",
+    "warta_baltyk_fy2028_adequacy_audit.xlsx",
+    "warta_baltyk_capacity_conformation_etl.py"
   ],
   "shell": {
-    "question form": "which",
-    "second-sentence opener": "engineering",
-    "deliverable set": "csv+py+xlsx"
+    "question form": "how-much",
+    "second-sentence opener": "planners",
+    "deliverable set": "json+py+xlsx"
   },
   "world": {
-    "organisation": "Mittelland Netzwerke AG",
-    "geography": "Switzerland (Aargau, Solothurn, and Lucerne cantonal distribution grid, Europe/Zurich)",
-    "currency": "CHF",
-    "org_type": "cantonal electricity distribution network operator",
-    "as_of": "2028-04-10",
+    "organisation": "Warta-Baltyk Sieci S.A.",
+    "geography": "Poland (Pomerania and Wielkopolska regional transmission area, Europe/Warsaw)",
+    "currency": "PLN",
+    "org_type": "regional transmission and generation adequacy operator",
+    "as_of": "2028-04-12",
     "invented_names": [
-      "Mittelland Netzwerke AG",
-      "Standard MN-REL-2028",
-      "Aarau-Olten Distribution Grid"
+      "Warta-Baltyk Sieci S.A.",
+      "Standard WB-CAP-2028",
+      "Pomerania-Wielkopolska Adequacy Zone"
     ],
     "people": [
-      "Yasmine Brun",
-      "Harun Beck",
-      "Cornel Probst",
-      "Wolfgang Rey",
-      "Nicola Favre",
-      "Dominique Ziegler",
-      "Mohammed Thommen",
-      "Jose Wegmann"
+      "Natasza Jop",
+      "Tobiasz Syroka",
+      "Nicole Wojtasiewicz",
+      "Fryderyk Aleksa",
+      "Marika Fiedoruk",
+      "Gaja Macek",
+      "Eryk Kaja",
+      "Albert Malon"
     ]
   },
   "spine": {
-    "file": "commercial_peak_demand_billing_2027.csv",
-    "rows": 49420,
-    "entity": "one raw commercial customer-month peak-demand billing record before semicolon/vintage ETL conformation to 48,000 active calendar-2027 site-months",
-    "grain": "commercial_site_month_record",
+    "file": "wholesale_day_ahead_bids_2027.csv",
+    "rows": 62400,
+    "entity": "one raw multi-firm wholesale day-ahead supply step offer before intraday revision supersession and semicolon/comma-decimal conformation to 60,000 active peak/shoulder bid steps",
+    "grain": "firm_hour_block_bid_record",
     "source": "synthetic"
   },
-  "driver": "Ranking a Swiss distribution utility's three FY2028/29 reliability-penalty root causes and assigning each subsystem's capital posture band turns on upgrading three independent estimation modules of a ~1,250-line legacy conformation ETL: disaggregating behind-the-meter Heat-Pump, Commercial HVAC, and Night-EV substation loads via three-way nonnegative CP/PARAFAC tensor factorization (Kruskal uniqueness) instead of rotationally non-unique 2D NMF or confounded HDD-OLS; recovering frictionless commercial peak-demand elasticity at a 500 kW lump-sum capacity notch via Kleven-Waseem dominated-region optimization-friction inversion instead of uncorrected Saez bunching or tariff-tier OLS; and recovering rural feeder >3.0-hour statutory outage exceedance exposure from polled active-fault counts via non-homogeneous M_t/G/infinity storm-convolved duration-tail deconvolution instead of Little-law Exponential M/M/inf, contemporaneous weather GLMs, or stationary/calendar-detrended autocovariance.",
-  "driver_concrete": "Mittelland Netzwerke AG assigns Phase-1 critical capital priority to #1 HEAT_PUMP_OVERLOAD (CHF 36.75M/yr, PHASE_1_CRITICAL), ahead of #2 TARIFF_NOTCH_CAPACITY_GAP (CHF 24.61M/yr, PHASE_2_TARGETED) and #3 OUTAGE_EXCEEDANCE_PENALTY (CHF 15.06M/yr, MONITOR).",
-  "stump": "Self-confirming textbook ETL upgrades fail across all three independent bridge subsystems: 2D NMF hits R^2=0.9955 yet rotational ambiguity pushes Heat-Pump overload to 74.55M (EMERGENCY_WAIVER) while HDD-OLS drops it to 18.31M (losing #1); uncorrected Saez bunching ignores 63.6% manual inertia inside the 500-571.43 kW strictly dominated region and lifts commercial capacity shortfall to 35.80M (stealing #1); and Little-law Exponential (35.46M), contemporaneous weather GLM autocovariance (32.55M), and calendar-detrended M/G/inf (366.81M) all inflate rural >3h outage penalties into Phase-1 or Emergency bands.",
+  "driver": "Setting a Polish regional transmission operator FY2028/29 firm reserve escalation dial and three-gate adequacy profile requires upgrading three independent analytical modules of a legacy conformation ETL: recovering grid-scale BESS marginal cycling-degradation cost at rated 0.80 C discharge via exact Pontryagin KKT complementary-slackness arcs and Keshavarz-Wang-Boyd convex KKT inverse QP instead of realized daily arbitrage spreads, all-cycle regressions, or low-quantile spread cutoffs; recovering causal nodal congestion relief and peaking-capacity offset from a uniform 18-of-72 220 kV trunk-line permitting lottery via Borusyak-Hull counterfactual multi-hop graph permutation recentering instead of exogenous-lottery OLS, rich static graph controls, or linear endpoint interpolation; and recovering the designated strategic thermal reserve fleet physical avoidable generation cost and heat rate via Hortacsu-Puller multi-unit uniform-price residual-demand slope inversion instead of fuel/CO2 offer regressions, single-unit Pay-As-Bid GPV, sister-unit outage slicing, linear inframarginal-MW extrapolation, or fringe benchmarks.",
+  "driver_concrete": "Warta-Baltyk Sieci S.A. files DIAL_220MW under three-gate profile GATE_A_BESS_WEAR=TIER_2_MODERATE_WEAR (PLN 180.80/MWh), GATE_B_GRID_CREDIT=TIER_2_MODERATE_CREDIT (153.95 MW), and GATE_C_RESERVE_STRIKE=TIER_2_STANDARD_STRIKE (PLN 333.52/MWh).",
+  "stump": "Smooth textbook ETL upgrades pass routine in-sample checks yet miss every adequacy gate and distort the statutory reserve escalation dial: daily BESS spreads (303.21) and all-cycle OLS (366.42) mix true C-rate wear with binding SoC scarcity rents while 5th-percentile cutoffs drop to 140.87; exogenous-lottery OLS (8.85 MW) and all-graph-feature OLS (85.61 MW, R^2=0.845) omit nonlinear multi-hop expected access mu_i; and fuel/CO2 offer regressions (484.88), single-unit GPV (461.88), and linear inframarginal-MW extrapolations (257.40) ignore variable rival residual-demand steepness.",
   "lineage": [
     {
       "architecture": "v2",
@@ -509,6 +508,50 @@
         "deliverable set": "csv+py+xlsx"
       },
       "fate": "tested 2026-12-16/17 on platform Response 1 (v10 Pass 1 scored 0.45 widened / 0.32 golden band with Step 2 unpinned; after SF10 PDF pin, Pass 2 cracked Step 1 UC-UR via JAX Kalman MLE R250 and Step 2 via cap-constrained multiplicative SV R251 to ~50-57/100 while refusing to certify on Q4 hard-removal semantics); retired completely and re-rooted fresh to v11 (Mittelland Netzwerke AG, Switzerland, CHF, root_cause_reconciled_bridge / ranked_causes_bridge)."
+    },
+    {
+      "architecture": "v11",
+      "drawn": "2026-12-17",
+      "driver": "Ranking a Swiss distribution utility's three FY2028/29 reliability-penalty root causes and assigning each subsystem's capital posture band turns on upgrading three independent estimation modules of a ~1,250-line legacy conformation ETL: disaggregating behind-the-meter Heat-Pump, Commercial HVAC, and Night-EV substation loads via three-way nonnegative CP/PARAFAC tensor factorization (Kruskal uniqueness) instead of rotationally non-unique 2D NMF or confounded HDD-OLS; recovering frictionless commercial peak-demand elasticity at a 500 kW lump-sum capacity notch via Kleven-Waseem dominated-region optimization-friction inversion instead of uncorrected Saez bunching or tariff-tier OLS; and recovering rural feeder >3.0-hour statutory outage exceedance exposure from polled active-fault counts via non-homogeneous M_t/G/infinity storm-convolved duration-tail deconvolution instead of Little-law Exponential M/M/inf, contemporaneous weather GLMs, or stationary/calendar-detrended autocovariance.",
+      "skeleton": {
+        "combination_structure": "root_cause_reconciled_bridge",
+        "decision_form": "ranked_causes_bridge",
+        "answer_pattern": "naive_leader_drops_winner_climbs",
+        "lessons": [
+          "three_way_parafac_enduse_unmixing",
+          "tariff_notch_bunching_dominated_region_friction",
+          "nonhomogeneous_mginf_duration_tail_deconvolution"
+        ],
+        "mechanisms": [
+          "mittelland_substation_3way_cp_parafac_heatpump_unmixing",
+          "swiss_500kw_leistungstarif_kleven_waseem_dominated_region_friction",
+          "alpine_foehn_nonhomogeneous_mginf_storm_convolved_outage_tail"
+        ],
+        "detection": [
+          "layout_or_physics",
+          "selection_rule_in_the_record",
+          "second_source_at_other_grain"
+        ],
+        "moves": [
+          "three_way_nonnegative_cp_parafac_unmixing",
+          "kleven_waseem_notch_bunching_friction_inversion",
+          "nonhomogeneous_mginf_convolution_autocov_deconvolution"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "second_grain_source",
+          "reference_register",
+          "schedule_or_plan",
+          "unused_distractor"
+        ]
+      },
+      "shell": {
+        "question form": "which",
+        "second-sentence opener": "engineering",
+        "deliverable set": "csv+py+xlsx"
+      },
+      "fate": "tested 2026-12-17 on platform Response 1: not stumped across Mittelland CP/PARAFAC, Kleven-Waseem 500 kW notch, and M_t/G/inf; retired completely and re-rooted fresh to v12 (Warta-Baltyk Sieci S.A., Poland, PLN, multigate_banded_rule_profile / dial_or_cap_setting)."
     }
   ],
   "lineage_shells": [
@@ -531,31 +574,36 @@
       "question form": "what",
       "second-sentence opener": "dispatch",
       "deliverable set": "csv+py+xlsx"
+    },
+    {
+      "question form": "which",
+      "second-sentence opener": "engineering",
+      "deliverable set": "csv+py+xlsx"
     }
   ],
   "skeleton": {
-    "combination_structure": "root_cause_reconciled_bridge",
-    "decision_form": "ranked_causes_bridge",
-    "answer_pattern": "naive_leader_drops_winner_climbs",
+    "combination_structure": "multigate_banded_rule_profile",
+    "decision_form": "monitoring_rule_with_alerts",
+    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
     "lessons": [
-      "three_way_parafac_enduse_unmixing",
-      "tariff_notch_bunching_dominated_region_friction",
-      "nonhomogeneous_mginf_duration_tail_deconvolution"
+      "inverse_convex_qp_bess_kkt_degradation",
+      "recentered_multihop_transmission_lottery_exposure",
+      "multi_unit_uniform_auction_residual_demand_inversion"
     ],
     "mechanisms": [
-      "mittelland_substation_3way_cp_parafac_heatpump_unmixing",
-      "swiss_500kw_leistungstarif_kleven_waseem_dominated_region_friction",
-      "alpine_foehn_nonhomogeneous_mginf_storm_convolved_outage_tail"
+      "warta_baltyk_bess_pontryagin_kkt_kwb_inverse_qp_cycling_wear",
+      "pomerania_220kv_multihop_lottery_borusyak_hull_graph_recentering",
+      "tge_regional_multi_unit_uniform_auction_hortacsu_puller_rd_inversion"
     ],
     "detection": [
       "layout_or_physics",
       "selection_rule_in_the_record",
-      "second_source_at_other_grain"
+      "naive_depends_on_what_it_should_not"
     ],
     "moves": [
-      "three_way_nonnegative_cp_parafac_unmixing",
-      "kleven_waseem_notch_bunching_friction_inversion",
-      "nonhomogeneous_mginf_convolution_autocov_deconvolution"
+      "pontryagin_kkt_and_kwb_inverse_qp",
+      "borusyak_hull_graph_permutation_recentering",
+      "hortacsu_puller_residual_demand_slope_inversion"
     ],
     "file_roles": [
       "governing_standard",
@@ -566,6 +614,7 @@
       "unused_distractor"
     ]
   },
-  "notes": "Fresh v11 re-root of ag_task14 completely replacing retired IberRed v10 with Mittelland Netzwerke AG (Switzerland, CHF, root_cause_reconciled_bridge / ranked_causes_bridge, Level 5, zero subjective PDF model-selection gates).",
-  "differentiation": {}
+  "notes": "Fresh v12 re-root of ag_task14 replacing un-stumped v11 (Mittelland) with Warta-Baltyk Sieci S.A. (Poland, PLN, generation-capacity-planning, multigate_banded_rule_profile / dial_or_cap_setting, Level 5) using three virgin HLE-grade silent-on-outside mathematical theorems.",
+  "differentiation": {},
+  "registered": "2026-12-17T19:55:11Z"
 }
