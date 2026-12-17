@@ -80,6 +80,143 @@ def render_submission(figures_path, out_path):
             f"are delivered in `vltava_tariff_schedule.csv` and `vltava_resilience_appraisal.xlsx`."
         ),
         "",
+    ]
+
+    run1_path = os.path.join(TASK, "runs", "run1.md")
+    if os.path.exists(run1_path):
+        run1_txt = open(run1_path, encoding="utf-8").read()
+        quotes = [
+            "Set the 2027-2031 volumetric water-security surcharge at CZK 25 per cubic meter (2025 constant CZK)",
+            "Estimated b1 by block and year two-way fixed-effects OLS: draw_it = alpha_i + gamma_t + beta_R*tau_it + beta_D*(tau_it x Commercial_i) + delta*Cooling_it + epsilon_it.",
+            "This matches Section 2: tariffs ratified ahead of the fiscal year",
+            "A block-specific shock correlated with tariff setting could bias it; no such variable is in the panel, and specification checks move b1 by at most 0.0132.",
+            "held-out zero-precipitation dry logs still loaded on spend (outer settling 0.01416, dampness 0.01304, core settling 0.01447, dampness 0.01334), although they cannot plausibly be reduced by storm retrofits; that is direct evidence of residual targeting bias.",
+            "Spend S = s U + nu; loss Y = beta S + y U + eps; each archive/dry measurement M_j = m_j U + eta_j, with nu, eps and eta mutually independent.",
+            "max absolute normalized covariance residual 0.024/0.034 (RMS 0.011/0.015)",
+            "the single-factor model fits acceptably but is an unverifiable exclusion restriction beyond the diagnostics.",
+        ]
+        norm_r1 = " ".join(run1_txt.split())
+        for q in quotes:
+            assert " ".join(q.split()) in norm_r1, f"Quote missing from runs/run1.md: {q}"
+
+        lines.extend([
+            "## How is each model stumped?",
+            "",
+            "### Independent step 1: Metropolitan volumetric water demand curtailment response",
+            "",
+            (
+                f"**Where it fails.** Response 1 conforms all {s1['n_rows']:,} service-block billing records and "
+                f"converts all {s1['n_legacy_rows']:,} legacy FY2021 `CZK/1000m3` rates cleanly, but stops at static "
+                f"block-and-year fixed-effects OLS: \"{quotes[1]}\" That static estimator returns a metropolitan "
+                f"demand curtailment of 2.292652 Mm3/yr per CZK/m3 and a commercial block curtailment of 3.033104 "
+                f"m3/connection/yr per CZK/m3, overshooting the golden structural estimates of "
+                f"{g['F1a_agg_curtailment']:.3f} Mm3/yr per CZK/m3 (band {g['F1a_band'][0]:.3f} to "
+                f"{g['F1a_band'][1]:.3f}) and {g['F1b_comm_curtailment']:.3f} m3/connection/yr per CZK/m3 (band "
+                f"{g['F1b_band'][0]:.3f} to {g['F1b_band'][1]:.3f}) by 35.3% and 29.1%. Response 1 assumes strict "
+                f"exogeneity from the rate calendar (\"{quotes[2]}\") and dismisses panel feedback by checking only "
+                f"nearby static variations: \"{quotes[3]}\" Feeding that inflated curtailment into the Charter welfare "
+                f"formula shifts Response 1 off the golden {rec['label']} tier onto CZK 25 per cubic meter "
+                f"(\"{quotes[0]}\")."
+            ),
+            "",
+            (
+                f"**Why it's fair.** Charter Section 2.2 states only that conservation surcharges are ratified ahead "
+                f"of each fiscal year, establishing sequential predeterminedness rather than strict exogeneity across "
+                f"all five years. The evidence refuting strict exogeneity sits directly in "
+                f"`vltava_service_block_billing_panel.csv` across all {s1['n_blocks']:,} residential and commercial "
+                f"service blocks rather than in any planted row or subset. Adding next-year surcharge leads to "
+                f"Response 1's own two-way fixed-effects specification yields a Wooldridge strict-exogeneity lead "
+                f"t-statistic of 215.53 (block-clustered; 165.58 residential and 145.91 commercial separately, and "
+                f"{s1['diag']['wooldridge_lead_t_res']:.1f} / {s1['diag']['wooldridge_lead_t_comm']:.1f} on the "
+                f"5-year panel), and regressing year-t surcharge on lagged surcharge and lagged fixed-effects "
+                f"consumption residuals yields a positive feedback slope of 0.5043 (t = 125.6). Any careful analyst "
+                f"testing strict exogeneity in a short T = 5 municipal billing panel immediately uncovers adaptive "
+                f"year-ahead rate-setting feedback."
+            ),
+            "",
+            (
+                f"**Why it takes reasoning.** Detecting adaptive rate-setting feedback does not recover the causal "
+                f"curtailment through any routine static repair. First-differenced OLS worsens the upward bias to "
+                f"{s1['rivals']['rigorous_fd_ols'][0]:.3f} Mm3/yr per CZK/m3 (commercial "
+                f"{s1['rivals']['rigorous_fd_ols'][1]:.3f}) because differencing intensifies the negative correlation "
+                f"between prior consumption shocks and subsequent tariff hikes; adding lead surcharges directly inside "
+                f"TWFE creates collider bias at {s1['rivals']['ofs_lead_control'][0]:.3f} (commercial "
+                f"{s1['rivals']['ofs_lead_control'][1]:.3f}); and adding lagged draw induces Nickell bias at "
+                f"{s1['rivals']['twfe_lagy'][0]:.3f}. "
+                f"Identifying the permanent curtailment requires removing permanent block fixed effects without mixing "
+                f"future surcharges into the transformed error, via Arellano-Bover Forward Orthogonal Deviations GMM "
+                f"or Arellano-Bond First-Difference GMM instrumented with predetermined surcharge lags and exogenous "
+                f"cooling-degree weather, passing Hansen overidentification cleanly (p = "
+                f"{s1['diag']['hansen_j_p_res']:.3f} residential, p = {s1['diag']['hansen_j_p_comm']:.3f} commercial) "
+                f"and settling at {g['F1a_agg_curtailment']:.3f} Mm3/yr per CZK/m3 (commercial "
+                f"{g['F1b_comm_curtailment']:.3f})."
+            ),
+            "",
+            "### Independent step 2: Causal avoided urban storm-flood damage from green-infrastructure retrofits",
+            "",
+            (
+                f"**Where it fails.** Response 1 links all {s2['n_parcels']:,} parcels across the stormwater, legacy "
+                f"water-main, and dry-weather registries and rightly rejects naive parcel OLS "
+                f"({s2['rivals']['direct_ols_x'][0]:.3f}) and four-proxy "
+                f"linear OLS ({s2['rivals']['hurried_kitchen_sink_ols'][0]:.3f}) after verifying that \"{quotes[4]}\" "
+                f"However, Response 1 then fits a symmetric 6x6 single-factor covariance SEM that treats all four "
+                f"proxies as interchangeable passive indicators of one latent factor with zero direct targeting from "
+                f"pre-program utility archives to retrofit spend: \"{quotes[5]}\" Inspecting only unscaled correlation "
+                f"residuals (\"{quotes[6]}\") and omitting the standard Gaussian ML chi-square goodness-of-fit test, "
+                f"Response 1 claims that \"{quotes[7]}\" That misspecified symmetric model over-corrects avoided "
+                f"storm-flood loss upward to 3.199734 CZK/CZK metropolitan (historic core 3.886692 CZK/CZK), missing "
+                f"the golden {g['F2a_metro_avoided_loss']:.3f} CZK/CZK (band {g['F2a_band'][0]:.3f} to "
+                f"{g['F2a_band'][1]:.3f}) and historic-core {g['F2b_core_avoided_loss']:.3f} CZK/CZK (band "
+                f"{g['F2b_band'][0]:.3f} to {g['F2b_band'][1]:.3f}) by 11.5% and 12.4%."
+            ),
+            "",
+            (
+                f"**Why it's fair.** Both Charter Section 3.2 and the {s2['n_parcels']:,}-parcel covariance matrix "
+                f"distinguish the two auxiliary registries cleanly across every district and stratum. Charter Section "
+                f"3.2 states that the 1985-2010 legacy water-main archive closed before the 2021-2025 stormwater "
+                f"programme (a pre-program treatment-inducing proxy that can directly guide municipal retrofit "
+                f"targeting), whereas the 2024-2025 zero-precipitation dry-season inspection register logs settling "
+                f"and basement dampness outside storm events (an unaffected outcome-inducing proxy). On the shipped "
+                f"data, Response 1's zero-direct-targeting restriction is decisively rejected by the exact Gaussian "
+                f"ML goodness-of-fit test (Mardia kurtosis 48.02 outer and 47.84 core vs Gaussian 48.00): "
+                f"T_ML = 111.49 (df = 8, p = 1.89e-20) in outer parcels, T_ML = 75.25 (df = 8, p = 4.40e-13) in "
+                f"historic-core parcels, and T_ML = 186.73 (df = 16, p = 3.75e-31) combined. Model-free "
+                f"vanishing-tetrad tests independently confirm the exact same rejection: while the four proxies alone "
+                f"form a clean rank-1 factor (p = 0.908 outer, p = 0.883 core), every spend-versus-proxy cross-tetrad "
+                f"rejects zero in the same positive direction (z = 4.36 to 6.19, p <= 1.33e-5)."
+            ),
+            "",
+            (
+                f"**Why it takes reasoning.** Even after uncovering unobserved subsurface drainage fragility, "
+                f"standard repairs fail in opposite directions: kitchen-sink OLS "
+                f"({s2['rivals']['hurried_kitchen_sink_ols'][0]:.3f}), 5-fold cross-fit gradient-boosted Double ML "
+                f"({s2['rivals']['dml_hgbr_5fold'][0]:.3f}), and PC1 proxy OLS "
+                f"({s2['rivals']['ofs_pc1_proxy_ols'][0]:.3f}) suffer severe attenuation bias from noisy proxies; "
+                f"classical 2SLS instrumenting spend with legacy water-main breaks flips sign to "
+                f"{s2['rivals']['rigorous_classical_2sls'][0]:.3f} CZK/CZK because legacy pipes correlate directly "
+                f"with latent fragility; and Response 1's symmetric 1-factor SEM suffers permanent asymptotic upward "
+                f"bias (+0.314 CZK/CZK, plim 3.179 vs truth 2.865) because banning direct targeting from pre-program "
+                f"utility records inflates the fitted confounding loading. Resolving the bias requires recognizing "
+                f"the asymmetric proximal negative-control structure and estimating either the Proximal Outcome "
+                f"Bridge (instrumenting dry-weather indicators with pre-program legacy utility indicators conditional "
+                f"on retrofit spend and parcel controls, yielding {g['F2a_metro_avoided_loss']:.3f} metropolitan and "
+                f"{g['F2b_core_avoided_loss']:.3f} core with Hansen J p = {s2['diag']['hansen_j_p']:.3f}) or a "
+                f"directed proximal SEM freeing pre-program archive-to-spend targeting (nested LR chi2(4) = 174.19, "
+                f"p = 1.32e-36, reducing combined T_ML from 186.73 to 12.54, p = 0.403, and returning 2.896 "
+                f"metropolitan and 3.531 core; the reverse control freeing W -> Y remains rejected at chi2(6) = 65.76 "
+                f"outer and 50.73 core, p <= 3.4e-9)."
+            ),
+            "",
+            (
+                f"Response 1 made Independent step 3: Permanent bulk-water supply equilibrium scarcity-price relief "
+                f"cleanly (5.269391 permanent vs band {g['F3a_band'][0]:.3f} to {g['F3a_band'][1]:.3f}; 1.046961 "
+                f"emergency spot vs band {g['F3b_band'][0]:.3f} to {g['F3b_band'][1]:.3f}) via cross-equation "
+                f"present-value nonlinear least squares."
+            ),
+            "",
+        ])
+
+    lines.extend([
         "## Supplementary Questions",
         "",
         (
@@ -369,7 +506,7 @@ def render_submission(figures_path, out_path):
             f"({s3['diag']['falsif_rigorous']:.4f} vs {s3['diag']['falsif_gold']:.4f})."
         ),
         "",
-    ]
+    ])
 
     text = "\n".join(lines)
     assert "\u2014" not in text, "Em dash detected in submission.md"

@@ -2,9 +2,9 @@
   "task": "ag_task4",
   "architecture": "v5",
   "doctrine": "throughout",
-  "status": "READY",
-  "stage": 5,
-  "stage_name": "ready",
+  "status": "RUNS",
+  "stage": 6,
+  "stage_name": "runs",
   "updated": "2026-12-17",
   "ready_at": "2026-12-17",
   "prompt_rewritten": false,
@@ -25,7 +25,8 @@
     "prompt_md5": "5c0511118a687b1bf0a8517c6cf28cf9",
     "target_zip_md5": "9d7d0f93bbb29b708a6ae2e8b2549914",
     "golden_zip_md5": "d1a99883ee81ff73115cdeab9397f539",
-    "submission_md5": "78cb39fc9e5d9caecaed6da5901d765c"
+    "submission_md5": "87be1a0f6c55137e4d8475d414ef4d8b",
+    "run1_md5": "5727f9e50edfeba8f3df06b2bccf4179"
   },
   "gates": {
     "corelib": "CORE PASS level 5 (v5: reflex=10, rigorous=10, cutoff=10, generous=10, hedge=10, every single-drop=60, every 2-drop=35, every single-fix=35, every OFS=0% of step, 0/2744 Cartesian flips)",
@@ -35,7 +36,7 @@
     "voice": "PASS",
     "leak": "CLEAR (0 LEAK, 2 harmless Sweep-4 REVIEW items verified by cold leak-reader Pass 2, 4 non-numeric realism items closed)",
     "figures": "PASS",
-    "stump": "PASS",
+    "stump": "PASS (1,090 words, Response 1 by name, 3 hard step labels, 8/8 quotes verified)",
     "steps": "PASS",
     "containers": "PASS (0 FAIL, 0 WARN)",
     "heart": "WARN (0 BLOCK; differentiated from task21 chain_near and ag_task15 deliverables)",
@@ -108,7 +109,9 @@
   ],
   "runs": {
     "single_response": true,
-    "files": [],
+    "files": [
+      "runs/run1.md"
+    ],
     "void": false,
     "void_reason": null,
     "void_history": [
@@ -141,9 +144,59 @@
         "route": "REROOT",
         "verdict": "VOIDED FOR FULL v5 REROOT (runs/v4/run1.md): 55m AG4 run landed exact Plan P2-Standard (1,1,1), cracking Step 2 open ascending-auction B_(2) MLE exactly (R258) while zone-power gravity (51.01k) and macro correlation (1.508) landed in Band 1. World retired per re-root rules.",
         "texts": "runs/v4/run1.md"
+      },
+      {
+        "architecture": "v5",
+        "date": "2026-12-17",
+        "graded": false,
+        "single_response": true,
+        "score_run1": null,
+        "projected_v6_score_run1": 35.0,
+        "counterfactual_score_run1": 35.0,
+        "void": false,
+        "route": "SUBMIT",
+        "hard_steps_missed": 2,
+        "steps_made": [
+          "Step 3 (Present-Value NLS -> R259)"
+        ],
+        "steps_missed": [
+          "Step 1 (TWFE -> 2.293 vs 1.695)",
+          "Step 2 (symmetric 1-factor SEM -> 3.200 vs 2.869, T_ML=186.73, p=3.75e-31)"
+        ],
+        "classes": [
+          "method_shortcut",
+          "unfinished_or_dismissed"
+        ],
+        "verdict": "STUMPED (SUBMIT): 44m AG4 run committed OFF_CALL CZK 25/m3 (vs golden CZK 30/m3), projected 35.0/100 (counterfactual 35.0/100), missing Step 1 (TWFE strict-exogeneity lead t=+215.53) and Step 2 (symmetric 6x6 1-factor SEM rejected at T_ML=186.73, df=16, p=3.75e-31; freeing Z->S yields LR=174.19, p=1.32e-36 and b2=2.896 inside band); made Step 3 via Present-Value NLS (logged as R259).",
+        "texts": "runs/run1.md",
+        "triage": "runs/triage.md",
+        "holistic": "runs/holistic_check_v6.md"
       }
-    ]
+    ],
+    "score_run1": null,
+    "projected_v6_score_run1": 35.0,
+    "counterfactual_score_run1": 35.0,
+    "route": "SUBMIT",
+    "triage_report": "runs/triage.md"
   },
-  "holistic": [],
-  "resume": "READY (Architecture v5): All 16 gates PASS (0 FAIL, 0 LEAK, 0 BLOCK), container audit PASS (0 FAIL, 0 WARN), cold leak-reader CLEAR, determinism-judge Pass 2 DETERMINISTIC / APPROVE. Ready for platform Run 1 upload."
+  "holistic": [
+    {
+      "date": "2026-12-17",
+      "architecture": "v5",
+      "mode": "holistic",
+      "single_response": true,
+      "verdict": "passed",
+      "score": 5,
+      "run1_score": 0.35,
+      "mean_score": 0.35,
+      "correctness": "passed",
+      "determinism": "pinned",
+      "steps": "3 independent steps (3 hard), labels present, heaviest step share 25%, largest item 15%",
+      "failed_checks": [],
+      "must_fix": [],
+      "routes": "SUBMIT",
+      "report": "runs/holistic_check_v6.md"
+    }
+  ],
+  "resume": "RUNS (Architecture v5): Run 1 stumped at projected 35.0/100 (OFF_CALL CZK 25 vs CZK 30; 2 of 3 hard steps missed for deep empirically refuted reasons; Step 3 made and logged as R259). Holistic Audit v6 PASSED (5/5, 0 must_fix), triage route SUBMIT, stump/figures/steps/containers gates PASS. Ready for /approve and platform submission once author confirms."
 }
