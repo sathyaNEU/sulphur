@@ -2,9 +2,9 @@
   "task": "ag_task4",
   "architecture": "v3",
   "doctrine": "throughout",
-  "status": "RUNS",
-  "stage": 6,
-  "stage_name": "runs",
+  "status": "DESIGN",
+  "stage": 2,
+  "stage_name": "design",
   "updated": "2026-12-17",
   "prompt_rewritten": true,
   "domain": "urban-regional-science",
@@ -27,50 +27,47 @@
     "submission.md": "0524162e0649c379d2219d734a13b40e"
   },
   "gates": {
-    "corelib": "CORE PASS level 5",
+    "corelib": "CORE PASS level 5 (v3; re-run required for v4 hardening)",
     "template_check": "PASS (0 BLOCK, 0 WARN)",
     "precut": "PASS (0 FAIL, 0 WARN)",
     "containers": "PASS (0 FAIL, 0 WARN)",
     "figures": "PASS (all submission.md figures verified)",
-    "effort": "PASS (pair estimate 10/100; largest single hint 1 of 6)",
-    "checks": "PASS (101/101 assertions including SF11, SF12, PDF_CLEAN_PAGES)",
-    "verify": "PASS (independent zero-shared-code including historical_commuting_2022)",
-    "rebuild": "PASS (byte-identical)",
-    "freeze": "PASS (determinism mode: 0 frozen figures or main-call items moved)",
-    "determinism_judge": "DETERMINISTIC / APPROVE (pass 3: 0 mismatches, 0 unpinned forks across SF11 & SF12, 0 giveaways, Fix: none)",
-    "leak_reader": "CLEAR (pass 3: 0 LEAK, 3 mechanical REVIEW lines ruled harmless)",
-    "holistic_v6": "author running Holistic Audit v6 directly on platform",
-    "stump_block": "PASS (verbatim post-fix Run 1 quotes & figures; covers missed Steps 1 & 2, notes Step 3 & Ask 1b earned)"
+    "effort": "PASS (v3; re-run required for v4 hardening)",
+    "checks": "PASS (101/101 assertions on v3)",
+    "verify": "PASS (independent zero-shared-code on v3)",
+    "rebuild": "PASS (byte-identical on v3)",
+    "freeze": "PASS (v3 determinism mode)",
+    "determinism_judge": "DETERMINISTIC / APPROVE (v3 pass 3: SF11 & SF12 pinned, 0 giveaways)",
+    "leak_reader": "CLEAR (v3 pass 3: 0 LEAK)",
+    "holistic_v6": "FAILED on platform (v3 post-fix 6h 1m run: Step 3 bypassed via LOO-mean OLS, Step 1b leaked via 2025 pivot, Step 2 cracked to Band 1 via Binary Heckman ML); routed to surgical v4 REDESIGN",
+    "stump_block": "PASS (v3 post-fix archived in runs/v3_post_fix/)"
   },
   "returned": [
     {
       "date": "2026-12-16",
-      "source": "platform Holistic Audit v6 One Model",
+      "source": "platform Holistic Audit v6 One Model (v3 pre-fix)",
       "verdict": "failed (score 0.60 provisional -> ~0.21 once pinned; correctness passed, Step 2 pinned, Steps 1 & 3 unpinned)",
       "repair": "determinism",
       "fork": "SF11 (commuting 2030 totals convention & model selection rule) and SF12 (empirical CBS output-panel definition of regional purchase coefficients)",
-      "move": "Pinned fixed 2025 hub employment + free ward adjustment and 2022-2025 timetable acceleration shift validation in prompt.txt, Charter \u00a7\u00a72.1 & 2.3, Context Brief row 4, and historical_commuting_2022 (1,440 rows, 352 upgraded pairs, SEED_S1_HIST=24041); pinned Charter \u00a74.2 RPCs to observed metropolitan supply retention measured empirically from the CBS sub-regional quarterly output panel rather than non-survey employment ratios or location quotients. Zero frozen figures moved (freeze.py --mode determinism PASS); Pass 3 determinism-judge DETERMINISTIC/APPROVE and leak-reader CLEAR."
+      "move": "Pinned fixed 2025 hub employment + free ward adjustment and 2022-2025 timetable acceleration shift validation in prompt.txt, Charter §§2.1 & 2.3, Context Brief row 4, and historical_commuting_2022 (1,440 rows, 352 upgraded pairs, SEED_S1_HIST=24041); pinned Charter §4.2 RPCs to observed metropolitan supply retention measured empirically from the CBS sub-regional quarterly output panel rather than non-survey employment ratios or location quotients. Zero frozen figures moved (freeze.py --mode determinism PASS); Pass 3 determinism-judge DETERMINISTIC/APPROVE and leak-reader CLEAR."
+    },
+    {
+      "date": "2026-12-17",
+      "source": "platform Holistic Audit v6 One Model (v3 post-fix, 6h 1m run)",
+      "verdict": "failed (6h 1m run scored 46.0/100 band-literal [57-71/100 platform risk]: bypassed Step 3 25/25 via LOO-mean OLS [R251], leaked Step 1b +11 pts via 2025-flow pivot, and cracked Step 2 Band 1 via Binary Heckman ML [R250], leaving only Step 1a decisively call-flipping)",
+      "repair": "redesign",
+      "fork": "Too easy / too few hard steps surviving 6h frontier run (Step 1b pivot leak, Step 2 Binary Heckman ML Band-1 crack, Step 3 LOO-mean OLS structural DGP cancellation)",
+      "move": "Archived both v3 platform runs under runs/v3_pre_fix/ and runs/v3_post_fix/, logged R250, R251, and L172 in precedents.json, set status DESIGN, and documented exact surgical v4 hardening plan in ag_task4/todo.md."
     }
   ],
   "runs": {
     "single_response": true,
-    "files": [
-      "runs/run1.md"
-    ],
-    "run1": 46.0,
-    "run1_estimand_strict": 35.0,
-    "run2": null,
-    "average": 46.0,
-    "counterfactual_average": 46.0,
-    "first_wrong_step": {
-      "run1": "Independent step 1 (R2 Ask 1a): method_shortcut + self_confirming_check (power-law IIA PPML beta=1.9086 pivoted on 2025 flows -> +90.513k/day Band 2, 2022-2025 RMSE 109.67 vs golden 36.66, forcing Plan P3-1-1; Ask 1b 9.632k leaked +11 pts); Step 2 missed bands narrowly by 1.1% via Binary Heckman ML (+234.11% / EUR 986.94, Band 1); Step 3 earned 25/25 via 1-line LOO-mean OLS (1.50535 / 32.69%)",
-      "run2": ""
-    },
-    "triage": "runs/triage.md",
-    "recorded": "2026-12-17",
-    "score_basis": "estimated against v6 rubric (official platform score owed; 46.0/100 band-literal on 14/11 split [47.5 on 12.5/12.5; 43.0 on 17/8-16/9-16/9]; 57-71/100 if platform admits Binary Heckman ML or +/-5% on F2b)",
+    "files": [],
+    "void": true,
+    "void_reason": "Both v3 platform runs archived to runs/v3_pre_fix/ and runs/v3_post_fix/ after 2026-12-17 platform Holistic Audit v6 failure; routed to surgical v4 REDESIGN (see ag_task4/todo.md)",
     "void_history": [
-      "runs/v3_pre_fix/run1.md"
+      "runs/v3_pre_fix/run1.md",
+      "runs/v3_post_fix/run1.md"
     ],
     "history": [
       {
@@ -96,18 +93,20 @@
       {
         "architecture": "v3 (post-fix)",
         "date": "2026-12-17",
-        "graded": false,
+        "graded": true,
+        "void": true,
+        "platform_audit_v6": "failed (archived for v4 REDESIGN)",
         "run1_score_estimated": 46.0,
         "run1_score_125_split": 47.5,
         "run1_score_prefix_split": 43.0,
         "run1_score_estimand_strict": 35.0,
         "run1_platform_risk_range": "57.0-71.0 (if Binary Heckman ML admitted on Step 2 or +/-5% band used on F2b)",
         "counterfactual": 46.0,
-        "spread": "1 of 3 hard steps decisively stumped & call-flipping (Step 1a +90.513k Band 2 vs 46.58k Band 1 -> L172, OFF_CALL Plan P3-1-1 vs Plan P2-Standard; Step 1b 9.632k leaked +11 pts via 2025-flow pivoting); Step 2 narrowly missed by 1.1% (+234.11% vs 231.6% and EUR 986.94 vs EUR 998) via Binary Heckman ML while landing right Band 1 (new reflex candidate R250); Step 3 bypassed 25/25 (1.50535 / 32.69%) via 1-line two-way FE LOO-mean OLS (new reflex candidate R251); 0 catches, 0 construction tells",
+        "spread": "1 of 3 hard steps decisively stumped & call-flipping (Step 1a +90.513k Band 2 vs 46.58k Band 1 -> L172, OFF_CALL Plan P3-1-1 vs Plan P2-Standard; Step 1b 9.632k leaked +11 pts via 2025-flow pivoting); Step 2 narrowly missed by 1.1% (+234.11% vs 231.6% and EUR 986.94 vs EUR 998) via Binary Heckman ML while landing right Band 1 (R250); Step 3 bypassed 25/25 (1.50535 / 32.69%) via 1-line two-way FE LOO-mean OLS (R251); 0 catches, 0 construction tells",
         "route": "REDESIGN",
-        "verdict": "AT RISK / REDESIGN RECOMMENDED (46.0/100 band-literal [43.0-47.5 across splits], 57-71/100 platform risk): 6h 1m post-fix Response 1 missed Step 1a (+90.513k Band 2, Plan P3-1-1 OFF_CALL), leaked Step 1b (9.632k inside band via 2025 pivot), cracked Step 2 Band 1 via Binary Heckman ML (+234.11% / EUR 986.94, missing bands by only 1.1% despite Vuong Z=12.2-16.5 & sum(P)<=1.91), and bypassed Step 3 25/25 via 1-line LOO-mean OLS (1.50535 / 32.69%, DGP population limit 1.475 / 30.87%). Author running platform Holistic Audit v6; if FAIL, execute surgical v4 hardening (replace F1b, heterogeneous d_true/A_off in Step 3, harden/replace Step 2 vs Binary Heckman).",
-        "texts": "runs/run1.md",
-        "triage": "runs/triage.md"
+        "verdict": "VOIDED FOR SURGICAL v4 REDESIGN (archived in runs/v3_post_fix/): 6h 1m post-fix Response 1 missed Step 1a (+90.513k Band 2, Plan P3-1-1 OFF_CALL), leaked Step 1b (9.632k via 2025 pivot), cracked Step 2 Band 1 via Binary Heckman ML (+234.11% / EUR 986.94), and bypassed Step 3 25/25 via 1-line LOO-mean OLS (1.50535 / 32.69%, DGP population limit 1.475 / 30.87%); platform Holistic Audit v6 failed. Execute surgical v4 hardening per ag_task4/todo.md.",
+        "texts": "runs/v3_post_fix/run1.md",
+        "triage": "runs/v3_post_fix/triage.md"
       }
     ]
   },
@@ -164,5 +163,5 @@
       }
     }
   ],
-  "resume": "RUNS (post-fix 6h 1m run triaged: 46.0/100 band-literal, Plan P3-1-1 OFF_CALL, REDESIGN recommended due to Step 3 LOO-OLS bypass, Step 1b pivot leak, and Step 2 Binary Heckman 1.1% risk; submission.md stump block ready for author platform Holistic Audit)"
+  "resume": "DESIGN (v3 post-fix archived after platform Holistic Audit v6 fail; read ag_task4/todo.md for surgical v4 hardening of Step 1b, Step 2, and Step 3, keeping Step 1 S1 core and world intact)"
 }
