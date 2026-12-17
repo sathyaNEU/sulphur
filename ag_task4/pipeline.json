@@ -2,9 +2,9 @@
   "task": "ag_task4",
   "architecture": "v5",
   "doctrine": "throughout",
-  "status": "RUNS",
-  "stage": 6,
-  "stage_name": "runs",
+  "status": "SUBMITTED",
+  "stage": 7,
+  "stage_name": "submit",
   "updated": "2026-12-17",
   "ready_at": "2026-12-17",
   "prompt_rewritten": false,
@@ -198,5 +198,6 @@
       "report": "runs/holistic_check_v6.md"
     }
   ],
-  "resume": "RUNS (Architecture v5): Run 1 stumped at projected 35.0/100 (OFF_CALL CZK 25 vs CZK 30; 2 of 3 hard steps missed for deep empirically refuted reasons; Step 3 made and logged as R259). Holistic Audit v6 PASSED (5/5, 0 must_fix), triage route SUBMIT, stump/figures/steps/containers gates PASS. Ready for /approve and platform submission once author confirms."
+  "resume": "SUBMITTED (Architecture v5, 2026-12-17): Submitted CZK 30 per cubic meter (run 1 projected 35.0/100, Holistic Audit v6 PASSED 5/5, 0 must_fix, 2 of 3 hard steps missed for empirically refuted reasons). Awaiting platform review verdict (APPROVED or RETURNED).",
+  "submitted": "2026-12-17"
 }
