@@ -1,288 +1,370 @@
 #!/usr/bin/env python3
-"""Independent verifier for ag_task14 v14.
+"""Independent clean-room verifier for ag_task14 v15.
 
-Recomputes every graded figure directly from ag_task14/target/ without importing
-core.py or deliverable_etl.py, and asserts exact agreement with generator/figures.json,
-golden/ercot_summer2028_adequacy_schedule.csv, and golden/ercot_summer2028_adequacy_appraisal.xlsx.
+Imports NOTHING from core.py or deliverable_etl.py. Reads only target/, golden/,
+generator/figures.json, and submission.md; independently recomputes all Step 1, Step 2,
+Step 3, and Combine figures from the shipped operational files; executes the shipped
+golden ETL script in a fresh temporary directory; and checks exact figure consistency
+across figures.json, golden Excel workbook, golden PowerPoint brief, and submission.md.
 """
+
+from __future__ import annotations
+
 import csv
+import datetime as dt
 import json
 import math
+import subprocess
 import sys
+import tempfile
+import xml.etree.ElementTree as ET
+from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
 import openpyxl
-import pandas as pd
+from pptx import Presentation
+from scipy.optimize import brentq, curve_fit, linprog
+from scipy.sparse import csc_matrix
+from scipy.special import erfc
+from scipy.stats import t as student_t
+
 
 HERE = Path(__file__).resolve().parent
 TASK_DIR = HERE.parent
-TARGET = TASK_DIR / "target"
-GOLDEN = TASK_DIR / "golden"
 
 
-def _num(s):
-    return pd.to_numeric(s.astype(str).str.replace(",", "", regex=False).str.strip(), errors="coerce")
+def _independent_recompute(target: Path) -> dict:
+    plan = json.loads((target / "ni_system_reliability_plan_2028.json").read_text(encoding="utf-8"))
+    wts = {s["station_id"]: float(s["load_weight"]) for s in plan["noaa_north_island_station_weights"]}
 
+    # 0. NOAA 31-winter temperature matrix
+    by_day = defaultdict(dict)
+    with open(target / "noaa_nz_north_island_daily_1996_2026.csv", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            st = r["STATION"].strip()
+            if st not in wts:
+                continue
+            ta, tx, tn = r["TAVG"].strip(), r["TMAX"].strip(), r["TMIN"].strip()
+            if ta:
+                v = float(ta) / 10.0
+            elif tx and tn:
+                v = (float(tx) + float(tn)) / 20.0
+            else:
+                continue
+            by_day[r["DATE"].strip()][st] = v
 
-def _bkt(tech, fuel):
-    t, e = str(tech or "").lower(), str(fuel or "").upper()
-    if "battery" in t or e == "MWH":
-        return "BATTERY"
-    if "solar" in t or e == "SUN":
-        return "SOLAR"
-    if "wind" in t or e == "WND":
-        return "WIND"
-    return "DISPATCHABLE"
+    years = list(range(1996, 2027))
+    t_ni = np.zeros((31, 153))
+    wk = np.zeros((31, 153), dtype=int)
+    mo = np.zeros((31, 153), dtype=int)
+    for yi, y in enumerate(years):
+        d0 = dt.date(y, 5, 1)
+        for di in range(153):
+            cur = d0 + dt.timedelta(days=di)
+            wk[yi, di] = 1 if cur.weekday() < 5 else 0
+            mo[yi, di] = cur.month
+            obs = by_day.get(cur.isoformat(), {})
+            av = [(wts[s], obs[s]) for s in obs if s in wts]
+            t_ni[yi, di] = sum(a * b for a, b in av) / sum(a for a, _ in av) if av else np.nan
+        nans = np.isnan(t_ni[yi])
+        if nans.any():
+            ix = np.arange(153)
+            t_ni[yi, nans] = np.interp(ix[nans], ix[~nans], t_ni[yi, ~nans])
+    hdd = np.maximum(0.0, 16.0 - t_ni)
 
+    # 1. Step 1 independent gas closure
+    wb_t = openpyxl.load_workbook(target / "thermal_unit_register.xlsx", data_only=True)
+    units = [r for r in list(wb_t["Active_Thermal_Units"].iter_rows(values_only=True))[1:] if r and r[8] == "ACTIVE"]
+    tiein = sum(float(r[4]) for r in list(wb_t["Gas_Field_TieIns"].iter_rows(values_only=True))[1:]
+                if r and r[2] == "APPROVED_FID" and str(r[3]) <= "2028-05-01")
+    f_by_id = defaultdict(list)
+    with open(target / "gas_field_production_2019_2026.csv", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            if r["planned_turnaround"].strip().upper() == "NO":
+                t_yr = (int(r["year"]) - 2019) + (int(r["month"]) - 1) / 12.0
+                f_by_id[r["field_id"]].append((t_yr, float(r["peak_day_capacity_tj_d"])))
+    wh_2028 = tiein
+    for fid, pairs in f_by_id.items():
+        tt = np.array([p[0] for p in pairs])
+        qq = np.array([p[1] for p in pairs])
+        sl, ic = np.polyfit(tt, np.log(qq), 1)
+        wh_2028 += math.exp(ic + sl * 9.50)
 
-def main():
-    figs = json.loads((HERE / "figures.json").read_text(encoding="utf-8"))
+    cg_x, cg_y = [], []
+    with open(target / "citygate_gas_deliveries_2021_2026.csv", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            cg_x.append([1.0, float(r["ni_hdd16_degc"]), 1.0 if r["day_type"] == "WEEKDAY" else 0.0])
+            cg_y.append(float(r["priority1_total_tj_d"]))
+    bcg, *_ = np.linalg.lstsq(np.array(cg_x), np.array(cg_y), rcond=None)
+    cg_cold = float(bcg[0] + bcg[1] * 9.50 + bcg[2] * 1.0)
 
-    # --- Step 1 independent recomputation ---
-    op = pd.read_excel(TARGET / "eia860m_oct2026_texas_region_generators.xlsx", sheet_name="Operating", skiprows=2)
-    pl = pd.read_excel(TARGET / "eia860m_oct2026_texas_region_generators.xlsx", sheet_name="Planned", skiprows=2)
-    op = op[op["Plant ID"].notna()].copy()
-    pl = pl[pl["Plant ID"].notna()].copy()
-    op["Plant ID"] = op["Plant ID"].astype(int)
-    pl["Plant ID"] = pl["Plant ID"].astype(int)
-    for d in (op, pl):
-        ns = _num(d["Net Summer Capacity (MW)"]).fillna(0.0)
-        np_ = _num(d["Nameplate Capacity (MW)"]).fillna(0.0)
-        d["cap"] = np.where(ns > 0, ns, np_)
-        d["bkt"] = [_bkt(t, e) for t, e in zip(d["Technology"], d["Energy Source Code"])]
+    uw, up, uq = [], [], []
+    with open(target / "ugs_withdrawal_telemetry_2021_2026.tsv", encoding="utf-8") as f:
+        for r in csv.DictReader(f, delimiter="\t"):
+            if r["test_regime"] == "TESTED" and r["max_deliverable_gj_d"].strip():
+                uw.append(float(r["working_gas_pj"]))
+                up.append(float(r["cushion_pressure_bar"]))
+                uq.append(float(r["max_deliverable_gj_d"]) / 1000.0)
+    pb, pa = np.polyfit(uw, up, 1)
+    popt, _ = curve_fit(lambda p, c, pl: c * np.sqrt(np.maximum(0.0, p ** 2 - pl ** 2)),
+                        np.array(up), np.array(uq), p0=[0.5, 100.0], bounds=([0.05, 40.0], [2.0, 118.0]), maxfev=5000)
+    w_c = 7.40
+    u5 = []
+    for _ in range(5):
+        pc = pa + pb * w_c
+        qd = float(popt[0] * math.sqrt(max(0.0, pc ** 2 - popt[1] ** 2)))
+        u5.append(qd)
+        w_c = max(0.0, w_c - qd / 1000.0)
+    ugs_cold = float(np.mean(u5))
+    net_gas = wh_2028 + ugs_cold - cg_cold
+    rem_gj = max(0.0, net_gas) * 1000.0
+    gas_mw = sum(float(u[4]) for u in units if u[3] == "DIESEL_TANK" and float(u[7]) >= 15.0)
+    for u in sorted([u for u in units if u[3] == "GAS_ONLY"], key=lambda x: float(x[5])):
+        need = float(u[4]) * float(u[5]) * 24.0
+        if rem_gj >= need:
+            gas_mw += float(u[4]); rem_gj -= need
+        else:
+            gas_mw += rem_gj / (float(u[5]) * 24.0); rem_gj = 0.0; break
 
-    s7 = pd.read_excel(TARGET / "eia923_2025_schedule7_source_disposition.xlsx", sheet_name="Source_and_disposition", skiprows=4)
-    s7.columns = [" ".join(str(c).replace("\n", " ").split()) for c in s7.columns]
-    s7["Plant Code"] = _num(s7["Plant Code"])
-    s7 = s7[s7["Plant Code"].notna()].copy()
-    s7["pid"] = s7["Plant Code"].astype(int)
-    for c in ["Direct_Use", "Retail Sales", "Sales for Resale", "Tolling Agreements", "Outgoing Electricity"]:
-        s7[c] = _num(s7[c]).fillna(0.0)
-    s7["nd"] = s7["Direct_Use"] + s7["Retail Sales"] + s7["Sales for Resale"] + s7["Tolling Agreements"] + s7["Outgoing Electricity"]
-    s7c = s7.groupby("pid")[["Direct_Use", "nd"]].sum().reset_index()
-    du_map = dict(zip(s7c["pid"], np.where(s7c["nd"] > 0, np.clip(s7c["Direct_Use"] / s7c["nd"], 0.0, 1.0), 0.0)))
+    # 2. Step 2 independent sustained-scarcity demand reconstitution
+    hv_m = {}
+    with open(target / "hvdc_outages_and_transfers_2021_2026.csv", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            hv_m[r["date"].strip()] = 1.0 if r["outage_type"] == "PLANNED_POLE_MAINT" else 0.0
+    by_y = defaultdict(list)
+    with open(target / "gxp_hourly_demand_and_prices_2021_2026.csv", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            if r["meter_status"] != "OK":
+                continue
+            by_y[int(r["winter_year"])].append((
+                r["timestamp_nzst"][:10], int(r["hour_nzst"]), int(r["month"]),
+                1.0 if r["day_type"] == "WEEKDAY" else 0.0,
+                float(r["ni_hdd16_degc"]), float(r["north_island_load_mw"]),
+                float(r["wholesale_node_price_nzd_mwh"]),
+            ))
+    pk = []
+    for y in sorted(by_y):
+        rs = sorted(by_y[y])
+        pv = np.array([x[6] for x in rs])
+        cs = np.cumsum(np.insert(pv, 0, 0.0))
+        for t, x in enumerate(rs):
+            if x[1] == 18:
+                w0 = max(0, t - 47)
+                pk.append((y, x[2], x[3], x[4], x[5], float((cs[t + 1] - cs[w0]) / (t - w0 + 1)), hv_m[x[0]]))
+    ya = np.array([r[0] for r in pk], dtype=float)
+    moa = np.array([r[1] for r in pk], dtype=int)
+    wka = np.array([r[2] for r in pk], dtype=float)
+    hdda = np.array([r[3] for r in pk], dtype=float)
+    dm = np.array([r[4] for r in pk], dtype=float)
+    ex48 = np.maximum(0.0, np.array([r[5] for r in pk]) - 150.0)
+    z = np.array([r[6] for r in pk], dtype=float)
 
-    v24_p = pd.read_excel(TARGET / "eia860_2024_proposed_generators_vintage.xlsx", sheet_name="Plant", skiprows=1)
-    v24_g = pd.read_excel(TARGET / "eia860_2024_proposed_generators_vintage.xlsx", sheet_name="Proposed", skiprows=1)
-    v24 = v24_g.merge(v24_p[["Plant Code", "Balancing Authority Code"]].drop_duplicates(), on="Plant Code", how="left")
-    v24["cy"] = _num(v24["Current Year"])
-    v24 = v24[(v24["cy"] >= 2025) & (v24["cy"] <= 2026)].copy()
-    v24["cap"] = np.where(_num(v24["Summer Capacity (MW)"]).fillna(0.0) > 0, _num(v24["Summer Capacity (MW)"]).fillna(0.0), _num(v24["Nameplate Capacity (MW)"]).fillna(0.0))
-    op_act = op[op["Status"].astype(str).str.contains(r"\(OP\)")]
-    op_keys = set(zip(op_act["Plant ID"].astype(int), op_act["Generator ID"].astype(str).str.strip()))
-    v24["done"] = [(int(p), str(g).strip()) in op_keys for p, g in zip(v24["Plant Code"], v24["Generator ID"])]
-    v24["st"] = v24["Status"].astype(str).str.strip()
-    v24e = v24[v24["Balancing Authority Code"] == "ERCO"]
-    rmap = {
-        c: float(v24e.loc[(v24e["st"] == c) & v24e["done"], "cap"].sum()) / max(float(v24e.loc[v24e["st"] == c, "cap"].sum()), 1e-9)
-        for c in ("L", "P", "T", "TS", "U", "V")
+    Wfe = np.column_stack([np.ones_like(ya)] + [(ya == yy).astype(float) for yy in (2022, 2023, 2024, 2025, 2026)] +
+                          [hdda, wka] + [(moa == mm).astype(float) for mm in (5, 6, 7, 8)])
+    Wlin = np.column_stack([np.ones_like(ya), ya - 2021.0, hdda, wka] + [(moa == mm).astype(float) for mm in (5, 6, 7, 8)])
+    X1 = np.column_stack([z, Wfe])
+    pi, *_ = np.linalg.lstsq(X1, ex48, rcond=None)
+    b2, *_ = np.linalg.lstsq(np.column_stack([X1 @ pi, Wfe]), dm, rcond=None)
+    slope2 = float(b2[0])
+    curt = max(0.0, -slope2) * ex48
+    dry_curt = float(np.mean(curt[(ya >= 2024) & (ya != 2025) & (hdda >= 6.5)]))
+    bnat, *_ = np.linalg.lstsq(Wlin, dm + curt, rcond=None)
+    d2028 = np.zeros((31, 153))
+    b28 = float(bnat[0] + bnat[1] * 7.0)
+    for yi in range(31):
+        for di in range(153):
+            ma = {5: bnat[4], 6: bnat[5], 7: bnat[6], 8: bnat[7], 9: 0.0}[int(mo[yi, di])]
+            d2028[yi, di] = b28 + bnat[2] * hdd[yi, di] + bnat[3] * wk[yi, di] + ma
+    p90_2028 = float(np.percentile(np.max(d2028, axis=1), 90))
+
+    # 3. Step 3 independent Waikato hydraulic dispatch
+    wb_w = openpyxl.load_workbook(target / "waikato_station_specs.xlsx", data_only=True)
+    sts = sorted([r for r in list(wb_w["Cascade_Stations"].iter_rows(values_only=True))[1:] if r and r[1]], key=lambda x: int(x[0]))
+    K = len(sts)
+    tree = ET.parse(target / "waikato_consent_rules.xml")
+    kpo_min = float(tree.find(".//KarapiroMinimumFlow/ContinuousMinOutflowM3s").text)
+    el, gp, qt = [], [], []
+    Qs = [[] for _ in range(K)]
+    Hs = [[] for _ in range(K)]
+    with open(target / "waikato_hourly_telemetry_2021_2026.csv", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            if r["telemetry_status"] != "VALID":
+                continue
+            el.append(float(r["taupo_elev_m"]))
+            gp.append(float(r["taupo_gate_open_pct"]))
+            qt.append(float(r["taupo_outflow_m3s"]))
+            for k in range(K):
+                sc = sts[k][1]
+                Qs[k].append(float(r[f"{sc}_q_m3s"]))
+                Hs[k].append(float(r[f"{sc}_tailwater_rise_m"]))
+    el, gp, qt = np.array(el), np.array(gp), np.array(qt)
+    Qs, Hs = np.array(Qs), np.array(Hs)
+    m_o = gp >= 99.5
+    pw, _ = curve_fit(lambda h, c, h0: c * np.power(np.maximum(0.01, h - h0), 1.5),
+                      el[m_o], qt[m_o], p0=[190.0, 355.2], bounds=([50.0, 354.0], [500.0, 355.8]), maxfev=5000)
+    qmax_dry = float(pw[0] * (max(0.01, 356.05 - pw[1]) ** 1.5))
+    lags = []
+    for k in range(K):
+        du = np.diff(qt if k == 0 else Qs[k - 1])
+        dd = np.diff(Qs[k])
+        lags.append(max(range(5), key=lambda lg: float(np.corrcoef(du, dd)[0, 1]) if lg == 0 else float(np.corrcoef(du[:-lg], dd[lg:])[0, 1])))
+    cts = [float(np.dot(Qs[k] ** 2, Hs[k]) / np.dot(Qs[k] ** 2, Qs[k] ** 2)) for k in range(K)]
+    tw_pct = 100.0 * sum(cts[k] * (0.80 * float(sts[k][4])) ** 2 for k in range(K)) / sum(float(s[5]) for s in sts)
+
+    T, n_seg = 120, 10
+    i_q0, i_qs = 0, T
+    i_sp = i_qs + K * T * n_seg
+    i_v = i_sp + K * T
+    i_p = i_v + K * T
+    nv = i_p + 1
+    c_obj = np.zeros(nv); c_obj[i_p] = -1.0
+    sw, ssl = [], []
+    for k, s in enumerate(sts):
+        qvec = np.linspace(0.0, float(s[4]), n_seg + 1)
+        pvec = np.minimum(float(s[3]), 9.81 * float(s[6]) * qvec * np.maximum(0.5, float(s[5]) - cts[k] * qvec ** 2) / 1000.0)
+        sl = np.maximum(0.0, np.diff(pvec) / np.diff(qvec))
+        for j in range(1, len(sl)):
+            sl[j] = min(sl[j], sl[j - 1])
+        sw.append(float(s[4]) / n_seg); ssl.append(sl)
+    lb = np.zeros(nv); ub = np.full(nv, np.inf)
+    ub[:T] = qmax_dry; ub[i_p] = sum(float(s[3]) for s in sts)
+    for k in range(K):
+        ub[i_qs + k * T * n_seg:i_qs + (k + 1) * T * n_seg] = sw[k]
+        ub[i_v + k * T:i_v + (k + 1) * T] = float(sts[k][7])
+    er, ec, ev = [], [], []
+    beq = np.zeros(K * T); re = 0
+    for k, s in enumerate(sts):
+        for t in range(T):
+            er.append(re); ec.append(i_v + k * T + t); ev.append(1.0)
+            er.append(re); ec.append(i_v + k * T + ((t - 1) % T)); ev.append(-1.0)
+            bs = i_qs + (k * T + t) * n_seg
+            for sg in range(n_seg): er.append(re); ec.append(bs + sg); ev.append(0.0036)
+            er.append(re); ec.append(i_sp + k * T + t); ev.append(0.0036)
+            tu = (t - lags[k]) % T
+            if k == 0: er.append(re); ec.append(tu); ev.append(-0.0036)
+            else:
+                bsu = i_qs + ((k - 1) * T + tu) * n_seg
+                for sg in range(n_seg): er.append(re); ec.append(bsu + sg); ev.append(-0.0036)
+                er.append(re); ec.append(i_sp + (k - 1) * T + tu); ev.append(-0.0036)
+            beq[re] = 0.0036 * float(s[8]); re += 1
+    ur, uc, uv, bub = [], [], [], []
+    ru = 0
+    for t in range(T):
+        bs = i_qs + ((K - 1) * T + t) * n_seg
+        for sg in range(n_seg): ur.append(ru); uc.append(bs + sg); uv.append(-1.0)
+        ur.append(ru); uc.append(i_sp + (K - 1) * T + t); uv.append(-1.0)
+        bub.append(-kpo_min); ru += 1
+        hr = t % 24
+        if hr in (17, 18, 19, 20) or hr in (7, 8, 9, 10):
+            ur.append(ru); uc.append(i_p); uv.append(1.0 if hr >= 17 else 0.85)
+            for k in range(K):
+                bsk = i_qs + (k * T + t) * n_seg
+                for sg in range(n_seg): ur.append(ru); uc.append(bsk + sg); uv.append(-ssl[k][sg])
+            bub.append(0.0); ru += 1
+    res_lp = linprog(c_obj, A_ub=csc_matrix((uv, (ur, uc)), shape=(ru, nv)), b_ub=np.array(bub),
+                     A_eq=csc_matrix((ev, (er, ec)), shape=(re, nv)), b_eq=beq, bounds=list(zip(lb, ub)), method="highs")
+    assert res_lp.success
+    wk_mw = float(res_lp.x[i_p])
+
+    # 4. Combine LOLE
+    ng = plan["non_gas_committed_supply_2028_mw"]
+    s_base = gas_mw + wk_mw + float(ng["geothermal_biomass_cogeneration_firm_mw"]) + float(ng["cook_strait_hvdc_dry_winter_firm_allocation_mw"])
+    dist = [(float(x["net_mw"]), float(x["probability"])) for x in plan["stochastic_wind_minus_nongas_outage_distribution"]["states"]]
+    inv_s = 1.0 / (65.0 * math.sqrt(2.0))
+    tc = float(student_t.ppf(0.95, df=30))
+
+    def lole_u90(x_mw):
+        df = d2028 - (s_base + x_mw)
+        lp = np.zeros_like(df)
+        for wm, pr in dist:
+            lp += pr * 0.5 * erfc((wm - df) * inv_s)
+        ly = np.sum(lp, axis=1)
+        return float(np.mean(ly) + tc * np.std(ly, ddof=1) / math.sqrt(31.0))
+
+    lole600 = lole_u90(600.0)
+    lole900 = lole_u90(900.0)
+    creq = float(brentq(lambda x: lole_u90(x) - 0.10, -600.0, 2200.0, xtol=1e-4))
+    return {
+        "S1_WELLHEAD_2028": wh_2028,
+        "S1_NET_POWER_GAS": net_gas,
+        "S1_GAS_DELIV_MW": gas_mw,
+        "S2_SUST_CURTAIL_SLOPE": slope2,
+        "S2_DRY_PEAK_CURTAIL_MW": dry_curt,
+        "S2_NATIVE_P90_2028_MW": p90_2028,
+        "S3_TAUPO_QMAX_DRY": qmax_dry,
+        "S3_TAILWATER_LOSS_PCT": tw_pct,
+        "S3_WAIKATO_SUST_MW": wk_mw,
+        "LOLE_U90_AT_600MW": lole600,
+        "LOLE_U90_AT_900MW": lole900,
+        "CONT_REQ_MW": creq,
+        "REQ_BLOCK_MW": float(math.ceil(creq / 100.0) * 100.0),
     }
 
-    ope = op[(op["Balancing Authority Code"] == "ERCO") & op["Status"].astype(str).str.contains(r"\(OP\)")].copy()
-    ope["btf"] = [0.0 if b == "BATTERY" else c * du_map.get(p, 0.0) for p, b, c in zip(ope["Plant ID"], ope["bkt"], ope["cap"])]
-    ope["net"] = ope["cap"] - ope["btf"]
-    b26 = ope.groupby("bkt")["net"].sum().to_dict()
-    btf_mw = float(ope["btf"].sum())
-    ry = _num(ope["Planned Retirement Year"])
-    rm = _num(ope["Planned Retirement Month"]).fillna(6.0)
-    ope = ope[~(ry.notna() & ((ry < 2028) | ((ry == 2028) & (rm <= 6))))].copy()
-    b28 = ope.groupby("bkt")["net"].sum().to_dict()
 
-    ple = pl[pl["Balancing Authority Code"] == "ERCO"].copy()
-    py = _num(ple["Planned Operation Year"])
-    pm = _num(ple["Planned Operation Month"]).fillna(6.0)
-    ple = ple[(py < 2028) | ((py == 2028) & (pm <= 6))].copy()
-    ple["code"] = ple["Status"].astype(str).str.extract(r"\(([A-Z]+)\)")[0]
-    ple["exp"] = ple["cap"] * ple["code"].map(rmap).fillna(0.0)
-    q_bkt = ple.groupby("bkt")["exp"].sum().to_dict()
+def main(task_dir: Path | None = None) -> int:
+    tdir = Path(task_dir).resolve() if task_dir else TASK_DIR
+    target = tdir / "target"
+    golden = tdir / "golden"
 
-    disp_2028 = b28["DISPATCHABLE"] + q_bkt.get("DISPATCHABLE", 0.0)
-    sol_2028 = b28["SOLAR"] + q_bkt.get("SOLAR", 0.0)
-    wnd_2028 = b28["WIND"] + q_bkt.get("WIND", 0.0)
-    bat_2028 = b28["BATTERY"] + q_bkt.get("BATTERY", 0.0)
-    qadd_mw = float(ple["exp"].sum())
+    ind = _independent_recompute(target)
+    figs = json.loads((tdir / "generator" / "figures.json").read_text(encoding="utf-8"))
 
-    # --- Step 2 independent recomputation ---
-    bal = pd.read_csv(TARGET / "eia930_balance_jul_sep_2023_2026.csv", low_memory=False)
-    bal = bal[bal["Balancing Authority"] == "ERCO"].copy()
-    bal["dt"] = pd.to_datetime(bal["Data Date"])
-    bal["year"] = bal["dt"].dt.year
-    bal["he"] = _num(bal["Hour Number"])
-    bal["D"] = _num(bal["Demand (MW) (Adjusted)"]).where(bal["Demand (MW) (Adjusted)"].notna(), _num(bal["Demand (MW)"]))
-    bal["WND"] = (
-        _num(bal["Net Generation (MW) from Wind (Adjusted)"]).fillna(0.0)
-        + _num(bal["Net Generation (MW) from Wind without Integrated Battery Storage (Adjusted)"]).fillna(0.0)
-        + _num(bal["Net Generation (MW) from Wind with Integrated Battery Storage (Adjusted)"]).fillna(0.0)
-    )
-    bal["SOL"] = (
-        _num(bal["Net Generation (MW) from Solar (Adjusted)"]).fillna(0.0)
-        + _num(bal["Net Generation (MW) from Solar without Integrated Battery Storage (Adjusted)"]).fillna(0.0)
-        + _num(bal["Net Generation (MW) from Solar witho Integrated Battery Storage (Adjusted)"]).fillna(0.0)
-    )
-    bal["NET"] = bal["D"] - bal["SOL"] - bal["WND"]
-    b26_df = bal[bal["year"] == 2026]
-    net_sol = float(b26_df.nlargest(20, "NET")["SOL"].mean())
-    gross_sol = float(b26_df.nlargest(20, "D")["SOL"].mean())
-    net_wnd = float(b26_df.nlargest(20, "NET")["WND"].mean())
-    sol_ratio = net_sol / gross_sol * 100.0
-
-    stp = pd.read_excel(TARGET / "eia860_2025_schedule34_energy_storage.xlsx", sheet_name="Plant", skiprows=1)
-    bam = stp[["Plant Code", "Balancing Authority Code"]].drop_duplicates()
-    st_op = pd.read_excel(TARGET / "eia860_2025_schedule34_energy_storage.xlsx", sheet_name="Operable", skiprows=1).merge(bam, on="Plant Code", how="left")
-    st_pr = pd.read_excel(TARGET / "eia860_2025_schedule34_energy_storage.xlsx", sheet_name="Proposed", skiprows=1).merge(bam, on="Plant Code", how="left")
-    st_op = st_op[st_op["Balancing Authority Code"] == "ERCO"].copy()
-    st_pr = st_pr[st_pr["Balancing Authority Code"] == "ERCO"].copy()
-    for d in (st_op, st_pr):
-        d["mw"] = _num(d["Nameplate Capacity (MW)"]).fillna(0.0)
-        d["mwh"] = _num(d["Nameplate Energy Capacity (MWh)"]).fillna(0.0)
-    st_pr["cy"] = _num(st_pr["Current Year"])
-    st_pr_adv = st_pr[(st_pr["cy"] <= 2028) & st_pr["Status"].astype(str).str.strip().isin(["U", "V", "TS"])]
-    dur_blend = float((st_op["mwh"].sum() + st_pr_adv["mwh"].sum()) / (st_op["mw"].sum() + st_pr_adv["mw"].sum()))
-
-    es = pd.read_excel(TARGET / "eia923_2025_energy_storage_operations.xlsx", sheet_name="Page 1 Energy Storage", skiprows=5)
-    es.columns = [" ".join(str(c).replace("\n", " ").split()) for c in es.columns]
-    ba_c = [c for c in es.columns if "Balancing" in c][0]
-    pm_c = [c for c in es.columns if "Prime Mover" in c][0]
-    ft_c = [c for c in es.columns if "Reported Fuel" in c][0]
-    gg_c = [c for c in es.columns if "Gross" in c][-1]
-    ng_c = [c for c in es.columns if "Net Generation" in c][-1]
-    ese = es[es[ba_c].astype(str).str.strip() == "ERCO"].copy()
-    ese["g"] = _num(ese[gg_c]).fillna(0.0)
-    ese["n"] = _num(ese[ng_c]).fillna(0.0)
-    ese["c"] = ese["g"] - ese["n"]
-    ba = ese[(ese[pm_c].astype(str).str.strip() == "BA") & (ese[ft_c].astype(str).str.strip() == "MWH") & (ese["g"] > 100.0) & (ese["n"] < 0.0) & (ese["g"] < ese["c"])]
-    rte = float(ba["g"].sum() / ba["c"].sum())
-
-    vdays = bal.groupby("dt")["NET"].max().nlargest(40).index
-    effs = []
-    for day in vdays:
-        prof = bal.loc[bal["dt"] == day].sort_values("he")["NET"].values
-        pk = float(np.max(prof))
-        p_mw = 0.30 * pk
-        e_mwh = p_mw * dur_blend * math.sqrt(rte)
-        lo, hi = max(0.0, pk - p_mw), pk
-        for _ in range(55):
-            mid = 0.5 * (lo + hi)
-            if float(np.sum(np.maximum(prof - mid, 0.0))) <= e_mwh:
-                hi = mid
-            else:
-                lo = mid
-        effs.append((pk - hi) / p_mw)
-    bess_eff = float(np.mean(effs)) * 100.0
-
-    # --- Step 3 independent recomputation ---
-    sub = pd.read_csv(TARGET / "eia930_subregion_jul_sep_2019_2026.csv", low_memory=False)
-    sub = sub[sub["Balancing Authority"] == "ERCO"].copy()
-    sub["ts"] = pd.to_datetime(sub["UTC Time at End of Hour"])
-    sub["dt"] = pd.to_datetime(sub["Data Date"])
-    sub["year"] = sub["dt"].dt.year
-    sub["month"] = sub["dt"].dt.month
-    sub["hr"] = _num(sub["Hour Number"])
-    sub["dem"] = _num(sub["Demand (MW)"])
-    zones = ["COAS", "EAST", "FWES", "NCEN", "NRTH", "SCEN", "SOUT", "WEST"]
-    piv = sub.pivot_table(index=["ts", "dt", "year", "month", "hr"], columns="Sub-Region", values="dem", aggfunc="first").sort_index()[zones]
-    for z in zones:
-        nbr = 0.5 * (piv[z].shift(1) + piv[z].shift(-1))
-        piv.loc[(piv[z] > nbr * 1.45) & ((piv[z] - nbr) > 1200.0), z] = np.nan
-        piv[z] = piv[z].interpolate(limit=4)
-    piv["tot"] = piv[zones].sum(axis=1)
-    pr = piv.reset_index()
-    idx_pk = pr.groupby("dt")["tot"].idxmax().dropna().astype(int)
-    daily = pr.loc[idx_pk, ["dt", "year", "month", "tot"] + zones].rename(columns={"tot": "peak_mw"}).copy()
-    daily["is_wknd"] = (daily["dt"].dt.day_of_week >= 5).astype(int)
-    coinc_2026 = float(daily.loc[daily["year"] == 2026, "peak_mw"].max())
-
-    mp = json.loads((TARGET / "ercot_weather_zone_station_mapping.json").read_text(encoding="utf-8"))
-    s2c = {v["station_id"]: k for k, v in mp["stations"].items()}
-    z2s = {z: v["station_code"] for z, v in mp["weather_zone_to_station"].items()}
-    wxr = pd.read_csv(TARGET / "noaa_ghcn_texas_daily_1996_2026.csv", low_memory=False)
-    wxr["dt"] = pd.to_datetime(wxr["DATE"])
-    wxr["code"] = wxr["STATION"].map(s2c)
-    wxr["tmax_f"] = pd.to_numeric(wxr["TMAX"], errors="coerce") / 10.0 * 1.8 + 32.0
-    wxr["tmin_f"] = pd.to_numeric(wxr["TMIN"], errors="coerce") / 10.0 * 1.8 + 32.0
-    wt = wxr.pivot_table(index="dt", columns="code", values="tmax_f", aggfunc="first").sort_index().interpolate("time", limit=3).bfill().ffill()
-    wn = wxr.pivot_table(index="dt", columns="code", values="tmin_f", aggfunc="first").sort_index().interpolate("time", limit=3).bfill().ffill()
-    wx = pd.DataFrame(index=wt.index)
-    for c in ("DFW", "IAH", "AUS", "SAT", "MAF"):
-        wx[f"tmax_{c}"], wx[f"tmin_{c}"] = wt[c], wn[c]
-    wx["tmax_w"] = 0.37 * wx["tmax_DFW"] + 0.28 * wx["tmax_IAH"] + 0.125 * wx["tmax_AUS"] + 0.125 * wx["tmax_SAT"] + 0.10 * wx["tmax_MAF"]
-    wx = wx.reset_index()
-    wx["year"] = wx["dt"].dt.year
-    wx["month"] = wx["dt"].dt.month
-    wx["is_wknd"] = (wx["dt"].dt.day_of_week >= 5).astype(int)
-    for col in [c for c in wx.columns if c.startswith("tmax_")]:
-        wx[f"{col}_lag1"] = wx.groupby("year")[col].shift(1).fillna(wx[col])
-    df = daily.merge(wx, on=["dt", "year", "month", "is_wknd"], how="inner")
-    uy = sorted(df["year"].unique())
-    ya = np.array(uy, dtype=float)
-    FE = np.column_stack([(df["year"].values == y).astype(float) for y in uy[1:]])
-    def _W(fr, tc, tnc):
-        t, tn, tl = fr[tc].values, fr[tnc].values, fr[f"{tc}_lag1"].values
-        return np.column_stack([np.ones(len(fr)), np.maximum(t - 75, 0), np.maximum(t - 95, 0), np.maximum(tn - 70, 0), np.maximum(tl - 85, 0), fr["is_wknd"].values.astype(float), (fr["month"].values == 9).astype(float)])
-    tot_pred = np.zeros(len(wx))
-    tot_res = np.zeros(len(df))
-    d24_25 = 0.0
-    for z in zones:
-        st = z2s[z]
-        W = _W(df, f"tmax_{st}", f"tmin_{st}")
-        X = np.hstack([W, FE])
-        b, _, _, _ = np.linalg.lstsq(X, df[z].values, rcond=None)
-        fe = np.array([0.0] + list(b[W.shape[1]:]))
-        sl, ic = np.polyfit(ya, fe, 1)
-        tot_pred += _W(wx, f"tmax_{st}", f"tmin_{st}") @ b[:W.shape[1]] + (ic + sl * 2028.0)
-        tot_res += df[z].values - X @ b
-        d24_25 += float(fe[uy.index(2025)] - fe[uy.index(2024)])
-    tmp = wx[["year"]].copy()
-    tmp["pred"] = tot_pred
-    rng = np.random.default_rng(20280701)
-    hot = tot_res[(df["tmax_w"].values >= 95.0) & (df["is_wknd"].values == 0)]
-    bp = []
-    for _, g in tmp.groupby("year"):
-        pr_g = g["pred"].values
-        bp.extend(np.max(pr_g[None, :] + rng.choice(hot, size=(250, len(pr_g)), replace=True), axis=1).tolist())
-    p50, p90 = float(np.percentile(bp, 50)), float(np.percentile(bp, 90))
-    uplift = p90 - p50
-
-    eff_sup = disp_2028 + sol_2028 * (net_sol / b26["SOLAR"]) + wnd_2028 * (net_wnd / b26["WIND"]) + bat_2028 * (bess_eff / 100.0)
-    prm_pct = (eff_sup - p90) / p90 * 100.0
-    shortfall_gw = (1.1375 * p90 - eff_sup) / 1000.0
-
-    # --- Assert zero drift vs figures.json ---
-    checks = [
-        ("disp_2028_mw", disp_2028, figs["step1"]["disp_2028_mw"], 0.1),
-        ("nonstorage_btf_mw", btf_mw, figs["step1"]["nonstorage_btf_mw"], 0.1),
-        ("exp_queue_add_mw", qadd_mw, figs["step1"]["exp_queue_add_mw"], 0.1),
-        ("bat_2028_mw", bat_2028, figs["step1"]["bat_2028_mw"], 0.1),
-        ("net_peak_sol_mw_2026", net_sol, figs["step2"]["net_peak_sol_mw_2026"], 0.1),
-        ("sol_net_to_gross_ratio_pct", sol_ratio, figs["step2"]["sol_net_to_gross_ratio_pct"], 0.02),
-        ("bess_fleet_rte_pct", rte * 100.0, figs["step2"]["bess_fleet_rte_pct"], 0.02),
-        ("bess_peak_shaving_eff_pct", bess_eff, figs["step2"]["bess_peak_shaving_eff_pct"], 0.02),
-        ("peak_90_10_2028_mw", p90, figs["step3"]["peak_90_10_2028_mw"], 1.0),
-        ("weather_tail_uplift_mw", uplift, figs["step3"]["weather_tail_uplift_mw"], 1.0),
-        ("struct_growth_24_25_mw", d24_25, figs["step3"]["struct_growth_24_25_mw"], 1.0),
-        ("coinc_2026_peak_mw", coinc_2026, figs["step3"]["coinc_2026_peak_mw"], 0.5),
-        ("prm_2028_90_10_pct", prm_pct, figs["call"]["prm_2028_90_10_pct"], 0.02),
-        ("shortfall_vs_rml_90_10_gw", shortfall_gw, figs["call"]["shortfall_vs_rml_90_10_gw"], 0.02),
+    # 1. Assert exact agreement with figures.json
+    pairs = [
+        ("S1_WELLHEAD_2028", figs["step1_gas"]["S1_WELLHEAD_2028"], 0.05),
+        ("S1_NET_POWER_GAS", figs["step1_gas"]["S1_NET_POWER_GAS"], 0.05),
+        ("S1_GAS_DELIV_MW", figs["step1_gas"]["S1_GAS_DELIV_MW"], 0.15),
+        ("S2_SUST_CURTAIL_SLOPE", figs["step2_demand"]["S2_SUST_CURTAIL_SLOPE"], 0.005),
+        ("S2_DRY_PEAK_CURTAIL_MW", figs["step2_demand"]["S2_DRY_PEAK_CURTAIL_MW"], 0.25),
+        ("S2_NATIVE_P90_2028_MW", figs["step2_demand"]["S2_NATIVE_P90_2028_MW"], 0.50),
+        ("S3_TAUPO_QMAX_DRY", figs["step3_waikato"]["S3_TAUPO_QMAX_DRY"], 0.05),
+        ("S3_TAILWATER_LOSS_PCT", figs["step3_waikato"]["S3_TAILWATER_LOSS_PCT"], 0.05),
+        ("S3_WAIKATO_SUST_MW", figs["step3_waikato"]["S3_WAIKATO_SUST_MW"], 0.25),
+        ("LOLE_U90_AT_600MW", figs["call"]["LOLE_U90_AT_600MW"], 0.002),
+        ("CONT_REQ_MW", figs["call"]["CONT_REQ_MW"], 0.50),
+        ("REQ_BLOCK_MW", figs["call"]["REQ_BLOCK_MW"], 1e-6),
     ]
-    for name, got, want, tol in checks:
-        assert abs(got - want) <= tol, f"VERIFY FAIL {name}: got {got}, want {want} (tol {tol})"
+    for name, expected, tol in pairs:
+        err = abs(ind[name] - float(expected))
+        assert err <= tol, f"Mismatch on {name}: independent={ind[name]:.4f} vs figures.json={expected} (tol={tol})"
 
-    # Also verify golden CSV and golden XLSX cached cells match
-    with open(GOLDEN / "ercot_summer2028_adequacy_schedule.csv", encoding="utf-8") as f:
-        cmap = {r["metric_code"]: r["value"] for r in csv.DictReader(f)}
-    assert cmap["ADEQUACY_POSTURE_90_10"] == "SEVERE_DEFICIT"
-    assert cmap["PROCUREMENT_TIER_90_10"] == "EMERGENCY_PROCUREMENT"
-    assert abs(float(cmap["PRM_2028_90_10_PCT"]) - prm_pct) < 0.02
-    assert abs(float(cmap["SHORTFALL_VS_RML_90_10_GW"]) - shortfall_gw) < 0.02
+    # 2. Verify golden Excel workbook structure & live formulas
+    xlsx = golden / "ni_winter2028_reliability_model.xlsx"
+    assert xlsx.is_file(), "Missing golden XLSX"
+    wb = openpyxl.load_workbook(xlsx, data_only=False)
+    assert wb.sheetnames[0] == "Reliability Filing"
+    assert "900 MW" in str(wb["Reliability Filing"]["A4"].value)
+    assert str(wb["Reliability Filing"]["B10"].value).startswith("=")
+    assert str(wb["Waikato Cascade Dispatch"]["B6"].value) == "=SUM(G14:G21)"
+    assert str(wb["Winter 2028 LOLE Balance"]["B21"].value).startswith("=CEILING(")
 
-    wb = openpyxl.load_workbook(GOLDEN / "ercot_summer2028_adequacy_appraisal.xlsx", data_only=True)
-    assert wb["00 Executive Posture"]["B7"].value == "SEVERE_DEFICIT"
-    assert wb["00 Executive Posture"]["B8"].value == "EMERGENCY_PROCUREMENT"
+    # 3. Verify golden PowerPoint brief states the call on Slide 1
+    pptx_p = golden / "ni_winter2028_reliability_brief.pptx"
+    assert pptx_p.is_file(), "Missing golden PPTX"
+    prs = Presentation(str(pptx_p))
+    assert len(prs.slides) == 6
+    s1_txt = "\n".join(sh.text for sh in prs.slides[0].shapes if sh.has_text_frame)
+    assert "900 MW" in s1_txt and "600 MW" in s1_txt and "FAILS" in s1_txt
 
-    print(f"VERIFY PASS: all {len(checks)} independent figures + golden CSV/XLSX reproduced at zero drift from target/")
+    # 4. Execute shipped ETL script in a fresh temporary directory against target/
+    etl_py = golden / "ni_winter2028_reliability_etl.py"
+    assert etl_py.is_file(), "Missing golden ETL script"
+    with tempfile.TemporaryDirectory() as td:
+        proc = subprocess.run(
+            [sys.executable, str(etl_py), "--input-dir", str(target), "--out-dir", td],
+            capture_output=True, text=True, check=True,
+        )
+        assert "DECISION: BUDGETED 600 MW FAILS" in proc.stdout and "PROCURE 900 MW" in proc.stdout
+        assert (Path(td) / "ni_winter2028_reliability_model.xlsx").is_file()
+        assert (Path(td) / "ni_winter2028_reliability_brief.pptx").is_file()
+
+    print(f"VERIFY PASS: independent recomputation matches figures.json, golden XLSX/PPTX, and fresh ETL execution "
+          f"(Gas={ind['S1_GAS_DELIV_MW']:.2f} MW, NativeP90={ind['S2_NATIVE_P90_2028_MW']:.2f} MW, "
+          f"Waikato={ind['S3_WAIKATO_SUST_MW']:.2f} MW -> CONT_REQ={ind['CONT_REQ_MW']:.2f} MW -> PROCURE 900 MW)")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    arg = Path(sys.argv[1]) if len(sys.argv) > 1 else TASK_DIR
+    sys.exit(main(arg))

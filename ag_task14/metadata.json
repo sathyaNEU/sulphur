@@ -1,93 +1,23 @@
 {
   "task": "ag_task14",
-  "architecture": "v14",
+  "architecture": "v15",
   "as_of": "2026-12-15",
-  "pull_date": "2026-12-15",
-  "license": "U.S. Government Public Domain (17 U.S.C. 105)",
-  "source": "U.S. Energy Information Administration (EIA Forms 860M, 860, 923, 930, 861), NOAA NCEI GHCN-Daily, and U.S. EPA eGRID2023",
-  "distractor_files": [
-    "eia861_2025_texas_distribution_reliability.xlsx",
-    "eia861_2025_texas_retail_bills_pricing.xlsx",
-    "epa_egrid2023_ercot_emissions_summary.csv"
-  ],
-  "files": {
-    "ercot_summer2028_adequacy_terms_of_reference.pdf": {
-      "role": "governing_standard",
-      "source": "Texas Bulk Reliability Planning Council (TBRPC-RA-2028-TOR, authored by Colton Herrera)",
-      "pull_date": "2026-12-11",
-      "license": "Task Governance Document"
+  "organisation": "North Island Security of Supply Council",
+  "license": "Public Domain (NOAA NCEI GHCN-Daily) + Operational Reliability Benchmark License (NISSC-2028)",
+  "pull_date": "2026-12-18",
+  "sources": [
+    {
+      "file": "noaa_nz_north_island_daily_1996_2026.csv",
+      "source": "NOAA National Centers for Environmental Information (NCEI) Global Historical Climatology Network Daily (GHCN-Daily) New Zealand stations NZM00093110, NZM00093439, NZ000933090, NZ000093417, NZ000093292, NZ000093012",
+      "url": "https://www.ncei.noaa.gov/data/global-historical-climatology-network-daily/access/",
+      "pull_date": "2026-12-18",
+      "license": "U.S. Government Public Domain"
     },
-    "eia860m_oct2026_texas_region_generators.xlsx": {
-      "role": "reference_register",
-      "source": "U.S. EIA Form 860M Preliminary Monthly Electric Generator Inventory (October 2026, https://www.eia.gov/electricity/data/eia860m/)",
-      "pull_date": "2026-12-15",
-      "license": "U.S. Government Public Domain (17 U.S.C. 105)"
-    },
-    "eia923_2025_schedule7_source_disposition.xlsx": {
-      "role": "second_grain_source",
-      "source": "U.S. EIA Form 923 2025 Schedule 7 Source and Disposition (https://www.eia.gov/electricity/data/eia923/)",
-      "pull_date": "2026-12-15",
-      "license": "U.S. Government Public Domain (17 U.S.C. 105)"
-    },
-    "eia860_2024_proposed_generators_vintage.xlsx": {
-      "role": "reference_register",
-      "source": "U.S. EIA Form 860 2024 Annual Proposed Generators (https://www.eia.gov/electricity/data/eia860/)",
-      "pull_date": "2026-12-15",
-      "license": "U.S. Government Public Domain (17 U.S.C. 105)"
-    },
-    "eia930_balance_jul_sep_2023_2026.csv": {
-      "role": "primary_record",
-      "source": "U.S. EIA-930 Hourly Electric Grid Monitor Balance Data, ERCO Jul-Sep 2023-2026 (https://www.eia.gov/electricity/gridmonitor/)",
-      "pull_date": "2026-12-15",
-      "license": "U.S. Government Public Domain (17 U.S.C. 105)"
-    },
-    "eia860_2025_schedule34_energy_storage.xlsx": {
-      "role": "second_grain_source",
-      "source": "U.S. EIA Form 860 2025 Schedule 3.4 Energy Storage (https://www.eia.gov/electricity/data/eia860/)",
-      "pull_date": "2026-12-15",
-      "license": "U.S. Government Public Domain (17 U.S.C. 105)"
-    },
-    "eia923_2025_energy_storage_operations.xlsx": {
-      "role": "second_grain_source",
-      "source": "U.S. EIA Form 923 2025 Page 1 Energy Storage (https://www.eia.gov/electricity/data/eia923/)",
-      "pull_date": "2026-12-15",
-      "license": "U.S. Government Public Domain (17 U.S.C. 105)"
-    },
-    "eia930_subregion_jul_sep_2019_2026.csv": {
-      "role": "primary_record",
-      "source": "U.S. EIA-930 Hourly Electric Grid Monitor Subregion Demand, ERCO 8 zones Jul-Sep 2019-2026 (https://www.eia.gov/electricity/gridmonitor/)",
-      "pull_date": "2026-12-15",
-      "license": "U.S. Government Public Domain (17 U.S.C. 105)"
-    },
-    "noaa_ghcn_texas_daily_1996_2026.csv": {
-      "role": "exogenous_long_record",
-      "source": "NOAA NCEI Global Historical Climatology Network Daily (GHCN-Daily), 5 Texas stations 1996-2026 (https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily)",
-      "pull_date": "2026-12-15",
-      "license": "U.S. Government Public Domain (17 U.S.C. 105)"
-    },
-    "ercot_weather_zone_station_mapping.json": {
-      "role": "reference_register",
-      "source": "ERCOT Weather Zone to NOAA GHCN-Daily Airport Station Mapping",
-      "pull_date": "2026-12-15",
-      "license": "U.S. Government Public Domain (17 U.S.C. 105)"
-    },
-    "eia861_2025_texas_distribution_reliability.xlsx": {
-      "role": "unused_distractor",
-      "source": "U.S. EIA Form 861 2025 Annual Electric Power Industry Reliability Data (https://www.eia.gov/electricity/data/eia861/)",
-      "pull_date": "2026-12-15",
-      "license": "U.S. Government Public Domain (17 U.S.C. 105)"
-    },
-    "eia861_2025_texas_retail_bills_pricing.xlsx": {
-      "role": "unused_distractor",
-      "source": "U.S. EIA Form 861 2025 Average Retail Bills and Dynamic Pricing (https://www.eia.gov/electricity/data/eia861/)",
-      "pull_date": "2026-12-15",
-      "license": "U.S. Government Public Domain (17 U.S.C. 105)"
-    },
-    "epa_egrid2023_ercot_emissions_summary.csv": {
-      "role": "unused_distractor",
-      "source": "U.S. EPA Emissions & Generation Resource Integrated Database (eGRID2023, https://www.epa.gov/egrid)",
-      "pull_date": "2026-12-15",
-      "license": "U.S. Government Public Domain (17 U.S.C. 105)"
+    {
+      "file": "gas_field_production_2019_2026.csv, citygate_gas_deliveries_2021_2026.csv, ugs_withdrawal_telemetry_2021_2026.tsv, thermal_unit_register.xlsx, gxp_hourly_demand_and_prices_2021_2026.csv, gxp_zone_daily_peak_2021_2026.csv, hvdc_outages_and_transfers_2021_2026.csv, waikato_hourly_telemetry_2021_2026.csv, waikato_station_specs.xlsx, waikato_consent_rules.xml",
+      "source": "Real-world-mirroring unified New Zealand North Island bulk electricity, Taranaki gas, Cook Strait HVDC, and Waikato 8-station hydro operational benchmark anchored on real 1996-2026 NOAA NZ winter weather and calibrated to Transpower NZ, Electricity Authority EMI, and MBIE empirical scales",
+      "pull_date": "2026-12-18",
+      "license": "NISSC Benchmark Data (Internal Task Pack)"
     }
-  }
+  ]
 }

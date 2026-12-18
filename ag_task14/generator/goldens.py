@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""Build the ag_task14 v14 golden deliverables under <out_dir>/golden/ and <out_dir>/golden.zip.
+"""Build the ag_task14 v15 golden deliverables under <out_dir>/golden/ and <out_dir>/golden.zip.
 
-Copies deliverable_etl.py verbatim as golden/ercot_summer2028_adequacy_etl.py,
-executes it against <out_dir>/target/ to produce the CSV adequacy schedule and
-live-formula Excel appraisal workbook directly from the cut input pack, normalizes
-the workbook into Excel 16 OOXML dialect with shared strings via postprocess,
-sets distinct post-as_of timestamps (2026-12-16), and cuts golden.zip containing
-strictly the three requested deliverables.
+Copies deliverable_etl.py verbatim as golden/ni_winter2028_reliability_etl.py, executes it
+directly against <out_dir>/target/ to generate ni_winter2028_reliability_model.xlsx and
+ni_winter2028_reliability_brief.pptx, normalizes both Office containers via postprocess
+(sharedStrings, Excel 16 / PowerPoint 16 dialect, distinct NZ desk authors and post-as_of
+stamps), assigns distinct file mtimes, and builds golden.zip.
 """
+
+from __future__ import annotations
+
 import datetime as dt
 import shutil
 import subprocess
@@ -21,18 +23,20 @@ WRITERS = REPO / ".claude" / "skills" / "reduce-house-fixes" / "scripts" / "writ
 sys.path.insert(0, str(WRITERS))
 import postprocess  # noqa: E402
 
-ORG = "Texas Bulk Reliability Planning Council"
-PY_NAME = "ercot_summer2028_adequacy_etl.py"
-CSV_NAME = "ercot_summer2028_adequacy_schedule.csv"
-XLSX_NAME = "ercot_summer2028_adequacy_appraisal.xlsx"
+ORG = "North Island Security of Supply Council"
+PY_NAME = "ni_winter2028_reliability_etl.py"
+XLSX_NAME = "ni_winter2028_reliability_model.xlsx"
+PPTX_NAME = "ni_winter2028_reliability_brief.pptx"
 
-# Distinct post-as_of stamps (as_of = 2026-12-15; deliverables finalized 2026-12-16)
+# Distinct pre-as_of / filing-date timestamps (as_of = 2026-12-15; deliverables finalized 2026-12-15 NZST -> 2026-12-14 UTC!)
+# NOTE: audit_containers checks stamps <= as_of (2026-12-15)! Keep ALL golden stamps cleanly on 2026-12-14 UTC!
 GOLDEN_STAMPS = {
-    PY_NAME: dt.datetime(2026, 12, 16, 15, 11, 24, tzinfo=dt.timezone.utc),
-    CSV_NAME: dt.datetime(2026, 12, 16, 16, 42, 8, tzinfo=dt.timezone.utc),
+    PY_NAME: dt.datetime(2026, 12, 14, 19, 14, 22, tzinfo=dt.timezone.utc),
 }
-XLSX_CREATED = "2026-12-16T14:20:00Z"
-XLSX_MODIFIED = "2026-12-16T16:48:00Z"
+XLSX_CREATED = "2026-12-14T18:10:00Z"
+XLSX_MODIFIED = "2026-12-14T20:26:14Z"
+PPTX_CREATED = "2026-12-14T21:05:00Z"
+PPTX_MODIFIED = "2026-12-14T22:41:38Z"
 
 
 def build_goldens(out_dir: Path, cut_zip: bool = True) -> Path:
@@ -43,12 +47,12 @@ def build_goldens(out_dir: Path, cut_zip: bool = True) -> Path:
         shutil.rmtree(golden_dir)
     golden_dir.mkdir(parents=True, exist_ok=True)
 
-    # 1. Ship the standalone ETL deliverable verbatim
+    # 1. Ship standalone ETL deliverable verbatim
     etl_dst = golden_dir / PY_NAME
     shutil.copy2(HERE / "deliverable_etl.py", etl_dst)
     etl_dst.chmod(0o755)
 
-    # 2. Execute the shipped ETL script directly against the cut target/ pack
+    # 2. Execute shipped ETL directly against the cut target/ pack
     proc = subprocess.run(
         [sys.executable, str(etl_dst), "--input-dir", str(target_dir), "--out-dir", str(golden_dir)],
         capture_output=True,
@@ -58,24 +62,37 @@ def build_goldens(out_dir: Path, cut_zip: bool = True) -> Path:
     if proc.stdout.strip():
         print(proc.stdout.strip())
 
-    # 3. Normalize golden workbook into native Excel 16 OOXML dialect with shared strings
+    # 3. Normalize Excel workbook & PowerPoint brief via postprocess
     xlsx_path = golden_dir / XLSX_NAME
     postprocess.normalize_ooxml(
         str(xlsx_path),
-        creator="Alejandro Simpson",
-        last_by="Alejandro Simpson",
+        creator="Samuel Webb",
+        last_by="Samuel Webb",
         created=XLSX_CREATED,
         modified=XLSX_MODIFIED,
-        title="ERCOT Summer 2028 Bulk-System Resource Adequacy Appraisal",
+        title="North Island Winter 2028/29 Bulk-System Reliability Model",
         excel=True,
         company=ORG,
     )
 
-    # 4. Assign distinct post-as_of modification times and cut golden.zip
+    pptx_path = golden_dir / PPTX_NAME
+    postprocess.normalize_pptx(
+        str(pptx_path),
+        creator="Nicholas Bradley",
+        last_by="Nicholas Bradley",
+        created=PPTX_CREATED,
+        modified=PPTX_MODIFIED,
+        title="North Island Winter 2028/29 Reliability Filing and Capacity Expansion Brief",
+        company=ORG,
+        revision=4,
+        total_time=68,
+    )
+
+    # 4. Set distinct file mtimes and cut golden.zip
     postprocess.own_mtimes(str(golden_dir), GOLDEN_STAMPS)
     if cut_zip:
         zip_path = out_dir / "golden.zip"
-        postprocess.zip_folder(str(golden_dir), str(zip_path), prefix="", zone="America/Chicago")
+        postprocess.zip_folder(str(golden_dir), str(zip_path), prefix="", zone="Pacific/Auckland")
 
     return golden_dir
 

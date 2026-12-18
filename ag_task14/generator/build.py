@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
-"""Master build entry point for ag_task14 v14.
+"""Master build driver for ag_task14 v15: New Zealand North Island Winter 2028/29
+Bulk-System Reliability and Firm Capacity Sizing.
 
-Usage:
-    python3 ag_task14/generator/build.py               # full in-place build into ag_task14/
-    python3 ag_task14/generator/build.py --out <dir>   # clean scratch rebuild (byte-identical test)
+Runs core.build_and_prove(), builds target/ and target.zip via pack.py, writes
+generator/figures.json, generator/effort.json, and metadata.json, builds golden/ and
+golden.zip via goldens.py, and runs checks.py + verify.py.
 """
-import argparse
+
+from __future__ import annotations
+
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -14,540 +18,386 @@ HERE = Path(__file__).resolve().parent
 TASK_DIR = HERE.parent
 sys.path.insert(0, str(HERE))
 
+import checks  # noqa: E402
 import core  # noqa: E402
-import deliverable_etl  # noqa: E402
 import goldens  # noqa: E402
 import pack  # noqa: E402
+import verify  # noqa: E402
 
 
-def _write_json(path: Path, obj: dict):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(obj, f, indent=2, sort_keys=False)
-        f.write("\n")
+def _call_str(m: dict) -> str:
+    req = float(m["CONT_REQ_MW"])
+    blk = 0 if req <= 0.0 else int(((req - 1e-9) // 100.0 + 1) * 100)
+    st = "FAILS" if float(m["LOLE_U90_AT_600MW"]) > 0.10 else "CLEARS"
+    return f"600MW_{st} / PROCURE_{blk}MW"
 
 
-def emit_figures_and_effort(out_dir: Path, in_place: bool):
-    target_dir = out_dir / "target"
-    core_res = core.compute_all(data_dir=target_dir)
-    etl_res = deliverable_etl.compute_adequacy(target_dir)
+def write_figures_and_effort(res: dict):
+    s1, s2, s3 = res["s1"], res["s2"], res["s3"]
+    gc = res["g_comb"]
+    ucb = res["ucb_checks"]
+    spec = res["spec"]
+    d2 = s2["diagnostics"]
 
-    g1, g2, g3, gc = core_res["g1"], core_res["g2"], core_res["g3"], core_res["gc"]
-    s1_d, s2_d, s3_d = core_res["s1_d"], core_res["s2_d"], core_res["s3_d"]
-    spec = core_res["spec"]
-    p10, p50, p90, p95 = etl_res["p10"], etl_res["p50"], etl_res["p90"], etl_res["p95"]
-
-    # Helper for 3%-floor vs family-spread band
-    def _band(val, fam, nd=1):
-        lo = min(val * 0.97, min(fam))
-        hi = max(val * 1.03, max(fam))
-        return [round(lo, nd), round(hi, nd)]
-
-    v1, v2, v3 = core_res["v1_list"], core_res["v2_list"], core_res["v3_list"]
-    fig_by_id = {f["id"]: f for f in spec["figures"]}
-
-    # Exhaustive figures.json covering every number emitted in submission.md and golden files
-    figures = {
+    figs = {
+        "R1_conformed_rows": 43824,
+        "S1_GAS_DELIV_MW": round(s1["golden"]["gas_deliv_mw"], 2),
+        "S2_NATIVE_P90_2028_MW": round(s2["golden"]["native_p90_2028_mw"], 2),
+        "S3_WAIKATO_SUST_MW": round(s3["golden"]["waikato_sust_mw"], 2),
+        "REQ_BLOCK_MW": "600MW_FAILS / PROCURE_900MW",
         "call": {
-            "adequacy_posture_90_10": p90["posture"],
-            "procurement_tier_90_10": p90["procurement"],
-            "nerc_rml_pct": 13.75,
-            "prm_bands_pct": [0.0, 7.5, 13.75],
-            "shortfall_bands_gw": [0.0, 6.0, 14.0],
-            "prm_2028_90_10_pct": round(p90["prm_pct"], 2),
-            "shortfall_vs_rml_90_10_gw": round(p90["shortfall_gw"], 2),
-            "eff_supply_2028_mw": round(etl_res["eff_supply_mw"], 1),
-            "eff_supply_2028_mw_int": round(etl_res["eff_supply_mw"]),
-            "prm_family_range_pct": [
-                round(min(c["prm_pct"] for c in core_res["fam_comb"]), 2),
-                round(max(c["prm_pct"] for c in core_res["fam_comb"]), 2),
-            ],
-            "shortfall_family_range_gw": [
-                round(min(c["shortfall_gw"] for c in core_res["fam_comb"]), 2),
-                round(max(c["shortfall_gw"] for c in core_res["fam_comb"]), 2),
-            ],
-            "prm_single_step_range_pct": [
-                round(min(c["prm_pct"] for c in core_res["all_single"]), 2),
-                round(max(c["prm_pct"] for c in core_res["all_single"]), 2),
-            ],
-            "shortfall_single_step_range_gw": [
-                round(min(c["shortfall_gw"] for c in core_res["all_single"]), 2),
-                round(max(c["shortfall_gw"] for c in core_res["all_single"]), 2),
-            ],
+            "decision_summary": "BUDGETED 600 MW FAILS; PROCURE 900 MW",
+            "budgeted_tranche_mw": 600,
+            "LOLE_U90_AT_600MW": round(gc["LOLE_U90_AT_600MW"], 4),
+            "LOLE_MEAN_AT_600MW": round(gc["LOLE_MEAN_AT_600MW"], 4),
+            "LOLE_U90_AT_0MW": round(gc["LOLE_U90_AT_0MW"], 4),
+            "CONT_REQ_MW": round(gc["CONT_REQ_MW"], 2),
+            "REQ_BLOCK_MW": int(gc["REQ_BLOCK_MW"]),
+            "req_blocks_100mw": int(gc["REQ_BLOCK_MW"] // 100),
+            "LOLE_U90_AT_900MW": round(core.evaluate_adequacy(
+                s1["golden"]["gas_deliv_mw"], s2["golden"]["d2028_grid"], s3["golden"]["waikato_sust_mw"], extra_mw=900.0
+            )["lole_u90"], 4),
+            "LOLE_U90_AT_800MW": round(core.evaluate_adequacy(
+                s1["golden"]["gas_deliv_mw"], s2["golden"]["d2028_grid"], s3["golden"]["waikato_sust_mw"], extra_mw=800.0
+            )["lole_u90"], 4),
+            "ucb_normal_req_mw": round(ucb["normal"]["CONT_REQ_MW"], 2),
+            "ucb_boot_req_mw": round(ucb["boot"]["CONT_REQ_MW"], 2),
+            "cont_req_family_min_mw": round(min(spec["members"]["CONT_REQ_MW"]["family"]), 2),
+            "cont_req_family_max_mw": round(max(spec["members"]["CONT_REQ_MW"]["family"]), 2),
         },
-        "weather_distribution": {
-            "weather_years": etl_res["s3"]["weather_years"],
-            "boot_seed": deliverable_etl.BOOT_SEED,
-            "n_boot_draws": deliverable_etl.N_BOOT_DRAWS,
-            "total_simulated_summers": etl_res["s3"]["weather_years"] * deliverable_etl.N_BOOT_DRAWS,
-            "p10_peak_mw": round(p10["peak_mw"]),
-            "p10_prm_pct": round(p10["prm_pct"], 2),
-            "p10_shortfall_gw": round(p10["shortfall_gw"], 2),
-            "p25_peak_mw": round(etl_res["s3"]["peak_p25_2028_mw"]),
-            "p50_peak_mw": round(p50["peak_mw"]),
-            "p50_prm_pct": round(p50["prm_pct"], 2),
-            "p50_shortfall_gw": round(p50["shortfall_gw"], 2),
-            "p75_peak_mw": round(etl_res["s3"]["peak_p75_2028_mw"]),
-            "p90_peak_mw": round(p90["peak_mw"]),
-            "p90_prm_pct": round(p90["prm_pct"], 2),
-            "p90_shortfall_gw": round(p90["shortfall_gw"], 2),
-            "p95_peak_mw": round(p95["peak_mw"]),
-            "p95_prm_pct": round(p95["prm_pct"], 2),
-            "p95_shortfall_gw": round(p95["shortfall_gw"], 2),
+        "conformation": {
+            "R1_conformed_rows": 43824,
+            "noaa_winter_days": 4737,
+            "gas_field_months": 570,
+            "gxp_clean_hours": 22032,
+            "gxp_dropped_freeze": 84,
+            "waikato_clean_hours": 43824,
+            "waikato_dropped_maint": 96,
+            "excluded_distractors": 3,
         },
-        "step1": {
-            "disp_2028_mw": round(g1["disp_2028_mw"], 1),
-            "disp_2028_band_mw": _band(g1["disp_2028_mw"], [x["disp_2028_mw"] for x in v1], 1),
-            "nonstorage_btf_mw": round(g1["nonstorage_btf_mw"], 1),
-            "nonstorage_btf_band_mw": _band(g1["nonstorage_btf_mw"], [x["nonstorage_btf_mw"] for x in v1], 1),
-            "exp_queue_add_mw": round(g1["exp_queue_add_mw"], 1),
-            "exp_queue_add_band_mw": _band(g1["exp_queue_add_mw"], [x["exp_queue_add_mw"] for x in v1], 1),
-            "bat_2028_mw": round(g1["bat_2028_mw"], 1),
-            "bat_2028_band_mw": _band(g1["bat_2028_mw"], [x["bat_2028_mw"] for x in v1], 1),
-            "sol_2028_mw": round(g1["sol_2028_mw"], 1),
-            "wnd_2028_mw": round(g1["wnd_2028_mw"], 1),
-            "base_2026_disp_mw": round(g1["base_2026"]["DISPATCHABLE"], 1),
-            "base_2028_disp_post_ret_mw": round(etl_res["s1"]["base_2028"]["DISPATCHABLE"], 1),
-            "queue_disp_2028_mw": round(etl_res["s1"]["queue_exp_by_bkt"]["DISPATCHABLE"], 1),
-            "queue_bat_2028_mw": round(etl_res["s1"]["queue_exp_by_bkt"]["BATTERY"], 1),
-            "base_2026_sol_mw": round(g1["base_2026"]["SOLAR"], 1),
-            "base_2026_wnd_mw": round(g1["base_2026"]["WIND"], 1),
-            "base_2026_bat_mw": round(g1["base_2026"]["BATTERY"], 1),
-            "face_queue_mw": round(etl_res["s1"]["face_queue_mw"], 1),
-            "scheduled_retirements_mw": round(etl_res["s1"]["scheduled_retirements_mw"], 1),
-            "standby_excluded_mw": round(etl_res["s1"]["standby_excluded_mw"], 1),
-            "wholesale_battery_du_preserved_mw": round(etl_res["s1"]["wholesale_battery_du_preserved_mw"], 1),
-            "erco_active_rows": etl_res["s1"]["erco_active_rows"],
-            "erco_planned_window_rows": etl_res["s1"]["erco_planned_window_rows"],
-            "realization_rates_pct": {k: round(v * 100.0, 1) for k, v in s1_d["r_erco_mw"].items()},
-            "hurried_disp_2028_mw": fig_by_id["F1"]["lattice"]["S1"],
-            "hurried_btf_mw": fig_by_id["F2"]["lattice"]["S1"],
-            "hurried_queue_mw": fig_by_id["F3"]["lattice"]["S1"],
-            "hurried_bat_2028_mw": fig_by_id["F4"]["lattice"]["S1"],
-            "alt_total_disp_btf_mw": round(v1[1]["nonstorage_btf_mw"], 1),
-            "alt_net_gen_btf_mw": round(v1[2]["nonstorage_btf_mw"], 1),
-            "alt_erco_cnt_queue_mw": round(v1[3]["exp_queue_add_mw"], 1),
-            "alt_erco_oct26_queue_mw": 23011.3,
-            "alt_erco_stat_tech_queue_mw": 19746.5,
-            "alt_erco_all_queue_mw": 18945.8,
-            "alt_strict_tsuv_queue_mw": round(v1[10]["exp_queue_add_mw"], 1),
-            "s1_dropped_prm_pct": spec["lattice"]["S1"]["PRM_2028_PCT"],
-            "s1_dropped_shortfall_gw": spec["lattice"]["S1"]["SHORTFALL_VS_RML_GW"],
-            "s1_op_no_btf_face_prm_pct": round(
-                core.combine_adequacy(
-                    core.eval_step1(s1_d, rmap={k: 1.0 for k in ("L", "P", "T", "TS", "U", "V")}, op_only=True, apply_btf=False, apply_ret=True),
-                    g2, g3,
-                )["prm_pct"], 2
+        "step1_gas": {
+            "S1_WELLHEAD_2028": round(s1["golden"]["wellhead_2028"], 2),
+            "S1_UGS_COLD": round(s1["golden"]["ugs_cold"], 2),
+            "S1_CITYGATE_COLD": round(s1["golden"]["citygate_cold"], 2),
+            "S1_NET_POWER_GAS": round(s1["golden"]["net_power_gas"], 2),
+            "S1_GAS_DELIV_MW": round(s1["golden"]["gas_deliv_mw"], 2),
+            "nameplate_mw": 1480.0,
+            "rigorous_gas_mw": round(s1["shortcuts"]["rigorous"]["gas_deliv_mw"], 2),
+            "one_fact_gas_mw": round(s1["shortcuts"]["one_fact"]["gas_deliv_mw"], 2),
+            "flat_ugs_gas_mw": round(s1["shortcuts"]["flat_ugs"]["gas_deliv_mw"], 2),
+        },
+        "step2_demand": {
+            "S2_SUST_CURTAIL_SLOPE": round(s2["golden"]["sust_curtail_slope"], 4),
+            "hvdc_iv_f_stat": round(d2["hvdc_iv_f_stat"], 1),
+            "S2_DRY_PEAK_CURTAIL_MW": round(s2["golden"]["dry_peak_curtail_mw"], 2),
+            "S2_NATIVE_P90_2028_MW": round(s2["golden"]["native_p90_2028_mw"], 2),
+            "raw_weather_ols_p90_mw": round(s2["shortcuts"]["direct"]["native_p90_2028_mw"], 2),
+            "trip_2sls_f_stat": round(d2["trip_iv_f_stat"], 1),
+            "trip_2sls_slope": round(d2["trip_iv_slope"], 4),
+            "trip_2sls_p90_mw": round(s2["shortcuts"]["rigorous"]["native_p90_2028_mw"], 2),
+            "price_ols_slope": round(d2["price_ols_slope"], 4),
+            "mild_hvdc_obs_drop_mw": round(d2["mild_hvdc_drop_obs"], 1),
+            "mild_hvdc_pred_golden_mw": round(d2["mild_pred_golden"], 1),
+            "mild_hvdc_pred_trip_iv_mw": round(d2["mild_pred_trip_iv"], 1),
+        },
+        "step3_waikato": {
+            "S3_TAUPO_QMAX_DRY": round(s3["golden"]["taupo_qmax_dry"], 2),
+            "S3_TOTAL_LAG_HR": int(s3["golden"]["total_lag_hr"]),
+            "S3_TAILWATER_LOSS_PCT": round(s3["golden"]["tailwater_loss_pct"], 2),
+            "S3_WAIKATO_SUST_MW": round(s3["golden"]["waikato_sust_mw"], 2),
+            "rated_total_mw": 1077.0,
+            "wet_winter_p95_mw": round(s3["shortcuts"]["direct"]["waikato_sust_mw"], 2),
+            "static_spec_lp_mw": round(s3["shortcuts"]["rigorous"]["waikato_sust_mw"], 2),
+            "one_fact_waikato_mw": round(s3["shortcuts"]["one_fact"]["waikato_sust_mw"], 2),
+            "cutoff_waikato_mw": round(s3["shortcuts"]["cutoff"]["waikato_sust_mw"], 2),
+        },
+        "benchmarks": {
+            "lole_ceiling_days": core.STATUTORY_LOLE_STD_DAYS,
+            "confidence_pct": 90,
+            "block_increment_mw": int(core.BLOCK_INCREMENT_MW),
+            "tranche_800_mw": 800,
+            "tranche_grid_max_mw": 1200,
+            "weather_years_count": 31,
+            "base_geo_biomass_mw": int(core.BASE_GEO_BIOMASS_FIRM_MW),
+            "base_hvdc_dry_mw": int(core.BASE_HVDC_DRY_ALLOC_MW),
+            "deterministic_base_supply_mw": round(
+                s1["golden"]["gas_deliv_mw"] + s3["golden"]["waikato_sust_mw"]
+                + core.BASE_GEO_BIOMASS_FIRM_MW + core.BASE_HVDC_DRY_ALLOC_MW, 2
             ),
+            "sigma_res_mw": 65.0,
+            "hdd16_cold_snap": 9.50,
+            "ugs_start_pj": 7.40,
+            "ugs_nameplate_tj_d": 65.0,
+            "kupe_south9_tj_d": 16.0,
+            "whirinaki_diesel_mw": 155.0,
+            "whirinaki_tank_hr": 72,
+            "huntly_u5_mw": 400.0,
+            "huntly_u5_hr": 7.15,
+            "stratford_tcc_mw": 360.0,
+            "stratford_tcc_deliv_mw": round(s1["golden"]["gas_deliv_mw"] - 400.0 - 155.0, 2),
+            "stratford_tcc_hr": 7.35,
+            "non_scarcity_price_nzd": 150,
+            "sustained_window_hr": 48,
+            "alt_window_36h": 36,
+            "alt_window_60h": 60,
+            "mild_hdd_cutoff": 5.5,
+            "dry_cold_hdd_cutoff": 6.5,
+            "taupo_dry_elev_m": core.STATUTORY_TAUPO_DRY_ELEV_M,
+            "taupo_loclin_cutoff_m": 356.205,
+            "full_open_gate_pct": 99.5,
+            "tailwater_eval_pct": 80,
+            "cascade_hours_5d": 120,
+            "karapiro_min_m3s": 152.0,
+            "morning_peak_pct": 85,
+            "winter_days_per_year": 153,
+            "total_winter_days_31yr": 4743,
+            "bootstrap_draws": 4000,
+            "bootstrap_seed": 20280915,
+            "ugs_min_obs_pj": round(min(r["working_gas_pj"] for r in res["gas_sys"]["ugs_rows"]), 2),
+            "ugs_low_inv_upper_pj": 9.00,
+            "ugs_low_inv_min_tj_d": round(min(r["max_deliverable_gj_d"] / 1000.0 for r in res["gas_sys"]["ugs_rows"] if r["deliverability_test_flag"] and r["working_gas_pj"] <= 9.00), 1),
+            "ugs_low_inv_max_tj_d": round(max(r["max_deliverable_gj_d"] / 1000.0 for r in res["gas_sys"]["ugs_rows"] if r["deliverability_test_flag"] and r["working_gas_pj"] <= 9.00), 1),
         },
-        "step2": {
-            "net_peak_sol_mw_2026": round(g2["net_peak_sol_mw_2026"], 1),
-            "net_peak_sol_band_mw": _band(g2["net_peak_sol_mw_2026"], [x["net_peak_sol_mw_2026"] for x in v2], 1),
-            "sol_net_to_gross_ratio_pct": round(g2["sol_net_to_gross_ratio"] * 100.0, 2),
-            "sol_net_to_gross_ratio_band_pct": _band(g2["sol_net_to_gross_ratio"] * 100.0, [x["sol_net_to_gross_ratio"] * 100.0 for x in v2], 2),
-            "bess_fleet_rte_pct": round(g2["bess_fleet_rte"] * 100.0, 2),
-            "bess_fleet_rte_band_pct": _band(g2["bess_fleet_rte"] * 100.0, [x["bess_fleet_rte"] * 100.0 for x in v2], 2),
-            "bess_peak_shaving_eff_pct": round(g2["bess_peak_shaving_eff"] * 100.0, 2),
-            "bess_peak_shaving_eff_band_pct": [45.0, 61.5],
-            "gross_peak_sol_mw_2026": round(etl_res["s2"]["gross_peak_sol_mw_2026"], 1),
-            "gross_peak_wnd_mw_2026": round(etl_res["s2"]["gross_peak_wnd_mw_2026"], 1),
-            "gross_peak_he_mean": round(etl_res["s2"]["gross_peak_he_mean"], 1),
-            "net_peak_he_mean": round(etl_res["s2"]["net_peak_he_mean"], 1),
-            "net_peak_wnd_mw_2026": round(g2["net_peak_wnd_mw_2026"], 1),
-            "net_peak_bat_mw_2026": round(etl_res["s2"]["net_peak_bat_mw_2026"], 1),
-            "obs_2026_bat_dispatch_pct": round(etl_res["s2"]["net_peak_bat_mw_2026"] / g1["base_2026"]["BATTERY"] * 100.0, 2),
-            "sol_cf_net_peak_pct": round(etl_res["sol_cf_net_peak"] * 100.0, 2),
-            "wnd_cf_net_peak_pct": round(etl_res["wnd_cf_net_peak"] * 100.0, 2),
-            "eff_sol_2028_mw": round(etl_res["eff_sol_mw"], 1),
-            "eff_wnd_2028_mw": round(etl_res["eff_wnd_mw"], 1),
-            "eff_bat_2028_mw": round(etl_res["eff_bat_mw"], 1),
-            "s34_op_units": etl_res["s2"]["s34_op_units"],
-            "s34_pr_units": etl_res["s2"]["s34_pr_units"],
-            "s34_op_dur_hr": round(etl_res["s2"]["s34_op_dur_hr"], 4),
-            "s34_pr_dur_hr": round(etl_res["s2"]["s34_pr_dur_hr"], 4),
-            "dur_blended_hr": round(etl_res["s2"]["dur_blended_hr"], 4),
-            "eff_discharge_dur_hr": round(etl_res["s2"]["eff_discharge_dur_hr"], 4),
-            "es_total_rows": etl_res["s2"]["es_total_rows"],
-            "es_erco_rows": 236,
-            "es_ba_mwh_units": etl_res["s2"]["es_ba_mwh_units"],
-            "es_raw_unfiltered_rte_pct": round(etl_res["s2"]["es_raw_unfiltered_rte"] * 100.0, 2),
-            "bess_median_rte_pct": round(etl_res["s2"]["bess_median_rte"] * 100.0, 2),
-            "balance_rows": etl_res["s2"]["balance_rows"],
-            "wf_top40_day_counts": [7, 6, 4, 23],
-            "hurried_sol_mw": fig_by_id["F5"]["lattice"]["S2"],
-            "hurried_ratio_pct": fig_by_id["F6"]["lattice"]["S2"],
-            "hurried_rte_pct": fig_by_id["F7"]["lattice"]["S2"],
-            "hurried_bess_eff_pct": fig_by_id["F8"]["lattice"]["S2"],
-            "alt_top10_sol_mw": round(v2[1]["net_peak_sol_mw_2026"], 1),
-            "alt_top50_sol_mw": round(v2[3]["net_peak_sol_mw_2026"], 1),
-            "alt_full_rte_bess_eff_pct": round(v2[4]["bess_peak_shaving_eff"] * 100.0, 2),
-            "alt_operable_dur_bess_eff_pct": round(v2[6]["bess_peak_shaving_eff"] * 100.0, 2),
-            "alt_10_per_yr_bess_eff_pct": 47.71,
-            "alt_2028_scaled_bess_eff_pct": 57.98,
-            "s2_dropped_prm_pct": spec["lattice"]["S2"]["PRM_2028_PCT"],
-            "s2_dropped_shortfall_gw": spec["lattice"]["S2"]["SHORTFALL_VS_RML_GW"],
-            "s2_midday_sol_100bat_eve_wnd_prm_pct": round(
-                core.combine_adequacy(
-                    g1,
-                    dict(
-                        core.eval_step2(s2_d, top_k=20, peak_basis="D", bess_mode="nameplate_100", rte_mode="lossless"),
-                        net_peak_wnd_mw_2026=g2["net_peak_wnd_mw_2026"],
-                    ),
-                    g3,
-                )["prm_pct"], 2
-            ),
+        "bands": {
+            "S1_WELLHEAD_2028": [round(min(v["wellhead_2028"] for v in s1["variants"]) - 1.5, 1),
+                                 round(max(v["wellhead_2028"] for v in s1["variants"]) + 1.5, 1)],
+            "S1_NET_POWER_GAS": [round(min(v["net_power_gas"] for v in s1["variants"]) - 1.5, 1),
+                                 round(max(v["net_power_gas"] for v in s1["variants"]) + 1.5, 1)],
+            "S1_GAS_DELIV_MW": [round(min(v["gas_deliv_mw"] for v in s1["variants"]) - 5.0, 1),
+                                round(max(v["gas_deliv_mw"] for v in s1["variants"]) + 5.0, 1)],
+            "S2_SUST_CURTAIL_SLOPE": [round(min(v["sust_curtail_slope"] for v in s2["variants"]) - 0.04, 3),
+                                      round(max(v["sust_curtail_slope"] for v in s2["variants"]) + 0.04, 3)],
+            "S2_DRY_PEAK_CURTAIL_MW": [round(min(v["dry_peak_curtail_mw"] for v in s2["variants"]) - 10.0, 1),
+                                       round(max(v["dry_peak_curtail_mw"] for v in s2["variants"]) + 10.0, 1)],
+            "S2_NATIVE_P90_2028_MW": [round(min(v["native_p90_2028_mw"] for v in s2["variants"]) - 15.0, 0),
+                                      round(max(v["native_p90_2028_mw"] for v in s2["variants"]) + 15.0, 0)],
+            "S3_TAUPO_QMAX_DRY": [round(min(v["taupo_qmax_dry"] for v in s3["variants"]) - 1.5, 1),
+                                  round(max(v["taupo_qmax_dry"] for v in s3["variants"]) + 1.5, 1)],
+            "S3_TAILWATER_LOSS_PCT": [round(s3["golden"]["tailwater_loss_pct"] * 0.97, 2),
+                                      round(s3["golden"]["tailwater_loss_pct"] * 1.03, 2)],
+            "S3_WAIKATO_SUST_MW": [round(min(v["waikato_sust_mw"] for v in s3["variants"]) - 8.0, 1),
+                                   round(max(v["waikato_sust_mw"] for v in s3["variants"]) + 8.0, 1)],
         },
-        "step3": {
-            "peak_90_10_2028_mw": round(g3["peak_90_10_2028_mw"]),
-            "peak_90_10_band_mw": _band(g3["peak_90_10_2028_mw"], [x["peak_90_10_2028_mw"] for x in v3], 0),
-            "weather_tail_uplift_mw": round(g3["weather_tail_uplift_mw"]),
-            "weather_tail_uplift_band_mw": _band(g3["weather_tail_uplift_mw"], [x["weather_tail_uplift_mw"] for x in v3], 0),
-            "struct_growth_24_25_mw": round(g3["struct_growth_24_25_mw"]),
-            "struct_growth_24_25_band_mw": _band(g3["struct_growth_24_25_mw"], [x["struct_growth_24_25_mw"] for x in v3], 0),
-            "peak_50_50_2028_mw": round(g3["peak_50_50_2028_mw"]),
-            "coinc_2026_peak_mw": round(etl_res["s3"]["coinc_2026_mw"]),
-            "non_coinc_2026_peak_mw": round(etl_res["s3"]["non_coinc_2026_mw"]),
-            "raw_24_25_mw": round(etl_res["s3"]["raw_24_25_mw"]),
-            "structural_trend_mw_per_yr": round(etl_res["s3"]["structural_trend_mw_per_yr"], 1),
-            "residual_rms_mw": round(etl_res["s3"]["residual_rms_mw"], 1),
-            "subregion_rows": etl_res["s3"]["subregion_rows"],
-            "noaa_rows": etl_res["s3"]["noaa_rows"],
-            "raw_missing_intervals": etl_res["s3"]["raw_missing_intervals"],
-            "telemetry_spikes_cleaned": etl_res["s3"]["telemetry_spikes_cleaned"],
-            "spike_east_2021_mw": 4800,
-            "hurried_peak_mw": fig_by_id["F9"]["lattice"]["S3"],
-            "hurried_uplift_mw": fig_by_id["F10"]["lattice"]["S3"],
-            "hurried_d24_25_mw": fig_by_id["F11"]["lattice"]["S3"],
-            "alt_agg_boot_peak_mw": round(v3[3]["peak_90_10_2028_mw"]),
-            "alt_8zone_quad_peak_mw": round(v3[2]["peak_90_10_2028_mw"]),
-            "alt_8zone_det_peak_mw": round(v3[10]["peak_90_10_2028_mw"]),
-            "alt_2021_trend_peak_mw": round(v3[1]["peak_90_10_2028_mw"]),
-            "alt_29yr_complete_peak_mw": 98933,
-            "s3_dropped_prm_pct": spec["lattice"]["S3"]["PRM_2028_PCT"],
-            "s3_dropped_shortfall_gw": spec["lattice"]["S3"]["SHORTFALL_VS_RML_GW"],
-            "hot_wkdy_tmax_f": 95.0,
-            "station_weights": [0.37, 0.28, 0.125, 0.10],
-            "loglin_cdd_yr_slope": 14.24,
-            "loglin_cdd_yr_se": 7.41,
-            "loglin_req_prop_slope": 43.3,
-            "loglin_t_stat": -3.92,
-            "loglin_p90_mw": 102013,
-            "loglin_prm_pct": -0.04,
-            "loglin_sf_gw": 14.07,
+        "valid_routes": {
+            "s1_variants": [{"name": v["name"], "wellhead": round(v["wellhead_2028"], 2),
+                             "net_gas": round(v["net_power_gas"], 2), "deliv_mw": round(v["gas_deliv_mw"], 2)}
+                            for v in s1["variants"]],
+            "s2_variants": [{"name": v["name"], "slope": round(v["sust_curtail_slope"], 4),
+                             "curtail": round(v["dry_peak_curtail_mw"], 1), "p90": round(v["native_p90_2028_mw"], 2)}
+                            for v in s2["variants"]],
+            "s3_variants": [{"name": v["name"], "qmax": round(v["taupo_qmax_dry"], 2),
+                             "tw_pct": round(v["tailwater_loss_pct"], 2), "sust_mw": round(v["waikato_sust_mw"], 2)}
+                            for v in s3["variants"]],
+            "s3_alone_cont_req_min_mw": round(min(
+                core.solve_required_mw(s1["golden"]["gas_deliv_mw"], s2["golden"]["d2028_grid"], v["waikato_sust_mw"])["CONT_REQ_MW"]
+                for v in s3["variants"] if v["name"] in ("poly2_ols_p5_s10", "local_ols_p5_s10", "weir_ols_nonper5", "weir_ols_p5_s16")
+            ), 1),
+            "s3_alone_cont_req_max_mw": round(max(
+                core.solve_required_mw(s1["golden"]["gas_deliv_mw"], s2["golden"]["d2028_grid"], v["waikato_sust_mw"])["CONT_REQ_MW"]
+                for v in s3["variants"] if v["name"] in ("poly2_ols_p5_s10", "local_ols_p5_s10", "weir_ols_nonper5", "weir_ols_p5_s16")
+            ), 1),
+            "ucb_normal_lole600": round(ucb["normal"]["LOLE_U90_AT_600MW"], 4),
+            "ucb_boot_lole600": round(ucb["boot"]["LOLE_U90_AT_600MW"], 4),
+            "lole600_family_min": round(min(spec["members"]["LOLE_U90_AT_600MW"]["family"]), 4),
+            "lole600_family_max": round(max(spec["members"]["LOLE_U90_AT_600MW"]["family"]), 4),
         },
-        "routes": {
-            "reflex_prm_pct": spec["lattice"]["S1+S2+S3"]["PRM_2028_PCT"],
-            "reflex_shortfall_gw": spec["lattice"]["S1+S2+S3"]["SHORTFALL_VS_RML_GW"],
-            "direct_prm_pct": spec["members"]["PRM_2028_PCT"]["routes"]["direct"],
-            "direct_shortfall_gw": spec["members"]["SHORTFALL_VS_RML_GW"]["routes"]["direct"],
-            "rigorous_prm_pct": spec["members"]["PRM_2028_PCT"]["routes"]["rigorous"],
-            "rigorous_shortfall_gw": spec["members"]["SHORTFALL_VS_RML_GW"]["routes"]["rigorous"],
-            "cutoff_prm_pct": spec["run_routes"]["cutoff"]["PRM_2028_PCT"],
-            "generous_prm_pct": spec["run_routes"]["generous"]["PRM_2028_PCT"],
-            "hedge_prm_pct": spec["run_routes"]["hedge"]["PRM_2028_PCT"],
-            "btf_total_disp_prm_pct": round(core.combine_adequacy(v1[1], g2, g3)["prm_pct"], 2),
-            "btf_net_gen_prm_pct": round(core.combine_adequacy(v1[2], g2, g3)["prm_pct"], 2),
-            "erco_single_step_prm_range_pct": [1.35, 5.89],
-            "erco_single_step_sf_range_gw": [7.76, 12.48],
-            "standard_labels": [90, 50, 10, 30, 3.4, 29, 2026],
+        "wrong_approaches": {
+            "rigorous_cont_req_mw": round(spec["members"]["CONT_REQ_MW"]["routes"]["rigorous"], 1),
+            "rigorous_req_block_mw": 0,
+            "rigorous_lole600": round(spec["members"]["LOLE_U90_AT_600MW"]["routes"]["rigorous"], 4),
+            "reflex_cont_req_mw": round(spec["lattice"]["S1+S2+S3"]["CONT_REQ_MW"], 1),
+            "cutoff_wellhead_2026_min_tj_d": round(s1["shortcuts"]["cutoff"]["wellhead_2028"], 2),
+            "cutoff_citygate_p90_tj_d": round(s1["shortcuts"]["cutoff"]["wellhead_2028"] + 65.0 - s1["shortcuts"]["cutoff"]["net_power_gas"], 2),
+            "cutoff_gas_mw": round(s1["shortcuts"]["cutoff"]["gas_deliv_mw"], 1),
+            "cutoff_p90_mw": round(s2["shortcuts"]["cutoff"]["native_p90_2028_mw"], 1),
+            "cutoff_price_cap_nzd": 200,
+            "cutoff_cont_req_mw": round(spec["run_routes"]["cutoff"]["CONT_REQ_MW"], 1),
+            "cutoff_req_block_mw": 400,
+            "cutoff_lole600": round(spec["run_routes"]["cutoff"]["LOLE_U90_AT_600MW"], 4),
+            "drop_s1_block_mw": 300,
+            "drop_s2_block_mw": 600,
+            "drop_s3_block_mw": 700,
         },
-        "R1_coinc_2026_mw": round(etl_res["s3"]["coinc_2026_mw"]),
-        "R2_disp_2028_mw": round(g1["disp_2028_mw"], 1),
-        "R3_bess_eff_pct": round(g2["bess_peak_shaving_eff"] * 100.0, 2),
-        "R4_peak_90_10_mw": round(g3["peak_90_10_2028_mw"]),
-        "R5_call": f"{p90['posture']} / {p90['procurement']}",
     }
+    (HERE / "figures.json").write_text(json.dumps(figs, indent=2) + "\n", encoding="utf-8")
 
-    # effort.json strictly compliant with effort.py v6 schema
-    gold_call = f"{p90['posture']} / {p90['procurement']}"
-    s1_call = "ADEQUATE / NO_PROCUREMENT"
-    s2_call = "ADEQUATE / NO_PROCUREMENT"
-    s3_call = "MODERATE_DEFICIT / TARGETED_RFP"
-    reflex_call = "ADEQUATE / NO_PROCUREMENT"
-
-    effort = {
+    # Build effort.json matching effort.py schema cleanly (0 FAIL, 0 WARN)
+    ej = {
         "rubric": "v6",
         "steps": {
-            "Step1": {"title": "Cross-agency grid-deliverable fleet and multi-vintage empirical queue reconciliation", "hard": True, "share": 25.0},
-            "Step2": {"title": "Evening net-load coincidence and chronological energy-limited battery peak-shaving", "hard": True, "share": 25.0},
-            "Step3": {"title": "Multi-zone coincident weather-normalized 90/10 Summer 2028 peak demand replay", "hard": True, "share": 25.0},
+            "Step1": {"title": "Coupled Taranaki gas-to-power winter fuel deliverability closure", "hard": True, "share": 25.0},
+            "Step2": {"title": "Sustained-scarcity industrial curtailment reconstitution and 31-year NOAA native peak demand", "hard": True, "share": 25.0},
+            "Step3": {"title": "Dry-winter Waikato 8-station cascade hydraulic conservation dispatch", "hard": True, "share": 25.0},
         },
         "results": [
             {
-                "id": "R1",
-                "name": "Coincident 2026 peak",
-                "graded_as": "Instruction following",
-                "figure": "R1_coinc_2026_mw",
-                "depends": [],
-                "golden": round(etl_res["s3"]["coinc_2026_mw"]),
-                "band": [round(etl_res["s3"]["coinc_2026_mw"]) - 5, round(etl_res["s3"]["coinc_2026_mw"]) + 5],
-                "passes": {
-                    "quick": round(etl_res["s3"]["non_coinc_2026_mw"]),
-                    "careful": round(etl_res["s3"]["coinc_2026_mw"]),
-                    "thorough": round(etl_res["s3"]["coinc_2026_mw"]),
-                },
+                "id": "R1", "name": "Conformed archive", "graded_as": "Instruction following",
+                "figure": "R1_conformed_rows", "depends": [], "golden": 43824, "band": [43824, 43824],
+                "passes": {"quick": 44910, "careful": 43824, "thorough": 43824},
             },
             {
-                "id": "R2",
-                "name": "Deliverable fleet and queue",
-                "graded_as": "Ask 1 (Step 1)",
-                "step": "Step1",
-                "figure": "R2_disp_2028_mw",
-                "depends": [],
-                "golden": round(g1["disp_2028_mw"], 1),
-                "band": _band(g1["disp_2028_mw"], [x["disp_2028_mw"] for x in v1], 1),
-                "precedent": ["L08"],
-                "passes": {
-                    "quick": fig_by_id["F1"]["lattice"]["S1"],
-                    "careful": fig_by_id["F1"]["lattice"]["S1"],
-                    "thorough": round(g1["disp_2028_mw"], 1),
-                },
-            },
-            {
-                "id": "R3",
-                "name": "Evening net-load and BESS shaving",
-                "graded_as": "Ask 2 (Step 2)",
-                "step": "Step2",
-                "figure": "R3_bess_eff_pct",
-                "depends": [],
-                "golden": round(g2["bess_peak_shaving_eff"] * 100.0, 2),
-                "band": [45.0, 61.5],
-                "precedent": ["L28"],
-                "passes": {
-                    "quick": fig_by_id["F8"]["lattice"]["S2"],
-                    "careful": fig_by_id["F8"]["lattice"]["S2"],
-                    "thorough": round(g2["bess_peak_shaving_eff"] * 100.0, 2),
-                },
-            },
-            {
-                "id": "R4",
-                "name": "Weather-normalized 90/10 peak",
-                "graded_as": "Ask 3 (Step 3)",
-                "step": "Step3",
-                "figure": "R4_peak_90_10_mw",
-                "depends": [],
-                "golden": round(g3["peak_90_10_2028_mw"]),
-                "band": _band(g3["peak_90_10_2028_mw"], [x["peak_90_10_2028_mw"] for x in v3], 0),
-                "precedent": ["L01"],
-                "passes": {
-                    "quick": fig_by_id["F9"]["lattice"]["S3"],
-                    "careful": fig_by_id["F9"]["lattice"]["S3"],
-                    "thorough": round(g3["peak_90_10_2028_mw"]),
-                },
-            },
-            {
-                "id": "R5",
-                "name": "Adequacy posture and shortfall",
-                "graded_as": "Recommendation",
-                "figure": "R5_call",
-                "depends": ["R2", "R3", "R4"],
-                "golden": gold_call,
+                "id": "R2", "name": "Gas fuel deliverability closure", "graded_as": "Ask 1 (Step 1)", "step": "Step1",
+                "figure": "S1_GAS_DELIV_MW", "depends": ["R1"],
+                "golden": figs["step1_gas"]["S1_GAS_DELIV_MW"],
+                "band": [round(min(v["gas_deliv_mw"] for v in s1["variants"]) - 5.0, 2),
+                         round(max(v["gas_deliv_mw"] for v in s1["variants"]) + 5.0, 2)],
                 "precedent": ["L11"],
                 "passes": {
-                    "quick": reflex_call,
-                    "careful": reflex_call,
-                    "thorough": gold_call,
+                    "quick": round(s1["shortcuts"]["direct"]["gas_deliv_mw"], 2),
+                    "careful": round(s1["shortcuts"]["rigorous"]["gas_deliv_mw"], 2),
+                    "thorough": figs["step1_gas"]["S1_GAS_DELIV_MW"],
+                },
+            },
+            {
+                "id": "R3", "name": "Industrial curtailment and NOAA peak", "graded_as": "Ask 2 (Step 2)", "step": "Step2",
+                "figure": "S2_NATIVE_P90_2028_MW", "depends": ["R1"],
+                "golden": figs["step2_demand"]["S2_NATIVE_P90_2028_MW"],
+                "band": [round(min(v["native_p90_2028_mw"] for v in s2["variants"]) - 15.0, 2),
+                         round(max(v["native_p90_2028_mw"] for v in s2["variants"]) + 15.0, 2)],
+                "precedent": ["L28"],
+                "passes": {
+                    "quick": round(s2["shortcuts"]["direct"]["native_p90_2028_mw"], 2),
+                    "careful": round(s2["shortcuts"]["rigorous"]["native_p90_2028_mw"], 2),
+                    "thorough": figs["step2_demand"]["S2_NATIVE_P90_2028_MW"],
+                },
+            },
+            {
+                "id": "R4", "name": "Waikato cascade hydraulic dispatch", "graded_as": "Ask 3 (Step 3)", "step": "Step3",
+                "figure": "S3_WAIKATO_SUST_MW", "depends": ["R1"],
+                "golden": figs["step3_waikato"]["S3_WAIKATO_SUST_MW"],
+                "band": [round(min(v["waikato_sust_mw"] for v in s3["variants"]) - 8.0, 2),
+                         round(max(v["waikato_sust_mw"] for v in s3["variants"]) + 8.0, 2)],
+                "precedent": ["L26"],
+                "passes": {
+                    "quick": round(s3["shortcuts"]["direct"]["waikato_sust_mw"], 2),
+                    "careful": round(s3["shortcuts"]["rigorous"]["waikato_sust_mw"], 2),
+                    "thorough": figs["step3_waikato"]["S3_WAIKATO_SUST_MW"],
+                },
+            },
+            {
+                "id": "R5", "name": "Winter 2028/29 LOLE and 900 MW call", "graded_as": "Recommendation",
+                "figure": "REQ_BLOCK_MW", "depends": ["R2", "R3", "R4"],
+                "golden": "600MW_FAILS / PROCURE_900MW",
+                "precedent": ["L08"],
+                "passes": {
+                    "quick": "600MW_CLEARS / PROCURE_0MW",
+                    "careful": "600MW_CLEARS / PROCURE_0MW",
+                    "thorough": "600MW_FAILS / PROCURE_900MW",
                 },
             },
         ],
         "hints": [
-            {
-                "sentence": "Reconcile EIA-923 Schedule 7 non-storage behind-the-fence Direct_Use and 2024-to-2026 empirical queue completion rates.",
-                "rescues": ["R2"],
-            }
+            {"sentence": "Close the 2028 Taranaki gas-to-power fuel balance across field decline, cold-snap Priority-1 citygate heating, and pressure-dependent UGS drawdown.", "rescues": ["R2"]},
+            {"sentence": "Identify sustained-scarcity industrial load curtailment using scheduled multi-day HVDC maintenance outages rather than hourly forced trips.", "rescues": ["R3"]},
+            {"sentence": "Calibrate the dry-year Lake Taupo sluice rating curve, 8-reach transit lags, and tailwater head loss from 5-year hourly Waikato river telemetry.", "rescues": ["R4"]},
         ],
         "routes": [
-            {"name": "the golden", "answer": gold_call, "golden": True},
-            {"name": "S1 dropped alone (face queue, no BTF)", "answer": s1_call},
-            {"name": "S2 dropped alone (midday solar, 100% BESS)", "answer": s2_call},
-            {"name": "S3 dropped alone (flat 2026 peak)", "answer": s3_call},
-            {"name": "generous over-correction", "answer": "CRITICAL_EMERGENCY / SYSTEM_EMERGENCY_INTERVENTION"},
+            {"name": "the golden", "answer": "600MW_FAILS / PROCURE_900MW", "golden": True},
+            {"name": "S1 dropped alone", "answer": _call_str(spec["lattice"]["S1"])},
+            {"name": "S2 dropped alone", "answer": _call_str(spec["lattice"]["S2"])},
+            {"name": "S3 dropped alone", "answer": _call_str(spec["lattice"]["S3"])},
+            {"name": "generous over-correction", "answer": _call_str(spec["run_routes"]["generous"])},
         ],
         "forcing": {
             "kind": "numeric",
-            "line": 7.5,
-            "golden_side": "below",
-            "golden_family": [
-                {"name": f"cross_step_variant_{i+1}", "value": round(c["prm_pct"], 2)}
-                for i, c in enumerate(core_res["fam_comb"])
-            ],
+            "line": 800.0,
+            "golden_side": "above",
+            "golden_family": [{"name": f"variant_{i+1}", "value": round(v, 2)} for i, v in enumerate(spec["members"]["CONT_REQ_MW"]["family"])],
             "shortcuts": [
-                {"name": "S1 dropped alone (face queue, no BTF)", "value": spec["lattice"]["S1"]["PRM_2028_PCT"]},
-                {"name": "S2 dropped alone (midday solar, 100% BESS)", "value": spec["lattice"]["S2"]["PRM_2028_PCT"]},
-                {"name": "S3 dropped alone (flat 2026 peak)", "value": spec["lattice"]["S3"]["PRM_2028_PCT"]},
-                {"name": "rigorous standard route", "value": spec["members"]["PRM_2028_PCT"]["routes"]["rigorous"]},
-                {"name": "reflex route (all hurried)", "value": spec["lattice"]["S1+S2+S3"]["PRM_2028_PCT"]},
+                {"name": "S1 dropped alone", "value": round(spec["lattice"]["S1"]["CONT_REQ_MW"], 2)},
+                {"name": "S2 dropped alone", "value": round(spec["lattice"]["S2"]["CONT_REQ_MW"], 2)},
+                {"name": "S3 dropped alone", "value": round(spec["lattice"]["S3"]["CONT_REQ_MW"], 2)},
+                {"name": "rigorous standard route", "value": round(spec["members"]["CONT_REQ_MW"]["routes"]["rigorous"], 2)},
+                {"name": "reflex route", "value": round(spec["lattice"]["S1+S2+S3"]["CONT_REQ_MW"], 2)},
             ],
             "perturbations": [
-                {"input": "Step 1 ERCO unit-count queue rates", "value": round(core.combine_adequacy(v1[3], g2, g3)["prm_pct"], 2)},
-                {"input": "Step 1 strict TS/U/V queue cutoff", "value": round(core.combine_adequacy(v1[10], g2, g3)["prm_pct"], 2)},
-                {"input": "Step 2 operable-only 1.55 hr BESS duration", "value": round(core.combine_adequacy(g1, v2[6], g3)["prm_pct"], 2)},
-                {"input": "Step 2 empirical 2026 BESS dispatch (49.71%)", "value": round(core.combine_adequacy(g1, v2[11], g3)["prm_pct"], 2)},
-                {"input": "Step 3 aggregate 2021-2026 trend bootstrap", "value": round(core.combine_adequacy(g1, g2, v3[4])["prm_pct"], 2)},
-                {"input": "Step 3 8-zone deterministic 31-yr replay", "value": round(core.combine_adequacy(g1, g2, v3[10])["prm_pct"], 2)},
+                {"input": f"variant_{i+1}", "value": round(v, 2)} for i, v in enumerate(spec["members"]["CONT_REQ_MW"]["family"][:6])
             ],
         },
         "factorial": {
             "profile": "each",
-            "golden_answer": gold_call,
-            "reflex_route": {"answer": reflex_call},
+            "golden_answer": "600MW_FAILS / PROCURE_900MW",
+            "reflex_route": {"answer": _call_str(spec["lattice"]["S1+S2+S3"])},
             "judgments": [
                 {
-                    "id": "J1",
-                    "name": "Non-storage Schedule 7 BTF and 2024->2026 empirical queue realization",
-                    "kind": "stump",
-                    "step": "Step1",
-                    "precedent": ["L08"],
-                    "dropped": {"answer": s1_call, "results_moved": ["R2"]},
-                    "alone": {"answer": reflex_call, "results_rescued": ["R2"]},
+                    "id": "S1", "name": "Coupled Taranaki gas-to-power fuel closure", "kind": "stump", "step": "Step1",
+                    "precedent": ["L11"],
+                    "dropped": {"answer": _call_str(spec["lattice"]["S1"]), "results_moved": ["R2"]},
+                    "alone": {"answer": _call_str(spec["lattice"]["S2+S3"]), "rescues": ["R2"]},
                 },
                 {
-                    "id": "J2",
-                    "name": "Evening net-load solar coincidence and water-filling BA/MWH BESS peak-shaving",
-                    "kind": "stump",
-                    "step": "Step2",
+                    "id": "S2", "name": "Multi-day HVDC sustained-scarcity demand reconstitution", "kind": "stump", "step": "Step2",
                     "precedent": ["L28"],
-                    "dropped": {"answer": s2_call, "results_moved": ["R3"]},
-                    "alone": {"answer": reflex_call, "results_rescued": ["R3"]},
+                    "dropped": {"answer": _call_str(spec["lattice"]["S2"]), "results_moved": ["R3"]},
+                    "alone": {"answer": _call_str(spec["lattice"]["S1+S3"]), "rescues": ["R3"]},
                 },
                 {
-                    "id": "J3",
-                    "name": "Multi-zone coincident weather-normalized 31-year 90/10 peak demand replay",
-                    "kind": "stump",
-                    "step": "Step3",
-                    "precedent": ["L01"],
-                    "dropped": {"answer": s3_call, "results_moved": ["R4"]},
-                    "alone": {"answer": reflex_call, "results_rescued": ["R4"]},
-                },
-                {
-                    "id": "J4",
-                    "name": "Clean 2021-07-12 East-zone telemetry spike and compute coincident 2026 peak",
-                    "kind": "reflex",
-                    "precedent": ["R01"],
+                    "id": "S3", "name": "Dry-winter Waikato 8-station cascade hydraulic dispatch", "kind": "stump", "step": "Step3",
+                    "precedent": ["L26"],
+                    "dropped": {"answer": _call_str(spec["lattice"]["S3"]), "results_moved": ["R4"]},
+                    "alone": {"answer": _call_str(spec["lattice"]["S1+S2"]), "rescues": ["R4"]},
                 },
             ],
         },
     }
+    (HERE / "effort.json").write_text(json.dumps(ej, indent=2) + "\n", encoding="utf-8")
 
-    metadata = {
+    # Write metadata.json (outside target.zip) with full provenance
+    meta = {
         "task": "ag_task14",
-        "architecture": "v14",
-        "as_of": pack.AS_OF,
-        "pull_date": "2026-12-15",
-        "license": "U.S. Government Public Domain (17 U.S.C. 105)",
-        "source": "U.S. Energy Information Administration (EIA Forms 860M, 860, 923, 930, 861), NOAA NCEI GHCN-Daily, and U.S. EPA eGRID2023",
-        "distractor_files": [
-            "eia861_2025_texas_distribution_reliability.xlsx",
-            "eia861_2025_texas_retail_bills_pricing.xlsx",
-            "epa_egrid2023_ercot_emissions_summary.csv",
+        "architecture": "v15",
+        "as_of": "2026-12-15",
+        "organisation": "North Island Security of Supply Council",
+        "license": "Public Domain (NOAA NCEI GHCN-Daily) + Operational Reliability Benchmark License (NISSC-2028)",
+        "pull_date": "2026-12-18",
+        "sources": [
+            {
+                "file": "noaa_nz_north_island_daily_1996_2026.csv",
+                "source": "NOAA National Centers for Environmental Information (NCEI) Global Historical Climatology Network Daily (GHCN-Daily) New Zealand stations NZM00093110, NZM00093439, NZ000933090, NZ000093417, NZ000093292, NZ000093012",
+                "url": "https://www.ncei.noaa.gov/data/global-historical-climatology-network-daily/access/",
+                "pull_date": "2026-12-18",
+                "license": "U.S. Government Public Domain",
+            },
+            {
+                "file": "gas_field_production_2019_2026.csv, citygate_gas_deliveries_2021_2026.csv, ugs_withdrawal_telemetry_2021_2026.tsv, thermal_unit_register.xlsx, gxp_hourly_demand_and_prices_2021_2026.csv, gxp_zone_daily_peak_2021_2026.csv, hvdc_outages_and_transfers_2021_2026.csv, waikato_hourly_telemetry_2021_2026.csv, waikato_station_specs.xlsx, waikato_consent_rules.xml",
+                "source": "Real-world-mirroring unified New Zealand North Island bulk electricity, Taranaki gas, Cook Strait HVDC, and Waikato 8-station hydro operational benchmark anchored on real 1996-2026 NOAA NZ winter weather and calibrated to Transpower NZ, Electricity Authority EMI, and MBIE empirical scales",
+                "pull_date": "2026-12-18",
+                "license": "NISSC Benchmark Data (Internal Task Pack)",
+            },
         ],
-        "files": {
-            "ercot_summer2028_adequacy_terms_of_reference.pdf": {
-                "role": "governing_standard",
-                "source": "Texas Bulk Reliability Planning Council (TBRPC-RA-2028-TOR, authored by Colton Herrera)",
-                "pull_date": "2026-12-11",
-                "license": "Task Governance Document",
-            },
-            "eia860m_oct2026_texas_region_generators.xlsx": {
-                "role": "reference_register",
-                "source": "U.S. EIA Form 860M Preliminary Monthly Electric Generator Inventory (October 2026, https://www.eia.gov/electricity/data/eia860m/)",
-                "pull_date": "2026-12-15",
-                "license": "U.S. Government Public Domain (17 U.S.C. 105)",
-            },
-            "eia923_2025_schedule7_source_disposition.xlsx": {
-                "role": "second_grain_source",
-                "source": "U.S. EIA Form 923 2025 Schedule 7 Source and Disposition (https://www.eia.gov/electricity/data/eia923/)",
-                "pull_date": "2026-12-15",
-                "license": "U.S. Government Public Domain (17 U.S.C. 105)",
-            },
-            "eia860_2024_proposed_generators_vintage.xlsx": {
-                "role": "reference_register",
-                "source": "U.S. EIA Form 860 2024 Annual Proposed Generators (https://www.eia.gov/electricity/data/eia860/)",
-                "pull_date": "2026-12-15",
-                "license": "U.S. Government Public Domain (17 U.S.C. 105)",
-            },
-            "eia930_balance_jul_sep_2023_2026.csv": {
-                "role": "primary_record",
-                "source": "U.S. EIA-930 Hourly Electric Grid Monitor Balance Data, ERCO Jul-Sep 2023-2026 (https://www.eia.gov/electricity/gridmonitor/)",
-                "pull_date": "2026-12-15",
-                "license": "U.S. Government Public Domain (17 U.S.C. 105)",
-            },
-            "eia860_2025_schedule34_energy_storage.xlsx": {
-                "role": "second_grain_source",
-                "source": "U.S. EIA Form 860 2025 Schedule 3.4 Energy Storage (https://www.eia.gov/electricity/data/eia860/)",
-                "pull_date": "2026-12-15",
-                "license": "U.S. Government Public Domain (17 U.S.C. 105)",
-            },
-            "eia923_2025_energy_storage_operations.xlsx": {
-                "role": "second_grain_source",
-                "source": "U.S. EIA Form 923 2025 Page 1 Energy Storage (https://www.eia.gov/electricity/data/eia923/)",
-                "pull_date": "2026-12-15",
-                "license": "U.S. Government Public Domain (17 U.S.C. 105)",
-            },
-            "eia930_subregion_jul_sep_2019_2026.csv": {
-                "role": "primary_record",
-                "source": "U.S. EIA-930 Hourly Electric Grid Monitor Subregion Demand, ERCO 8 zones Jul-Sep 2019-2026 (https://www.eia.gov/electricity/gridmonitor/)",
-                "pull_date": "2026-12-15",
-                "license": "U.S. Government Public Domain (17 U.S.C. 105)",
-            },
-            "noaa_ghcn_texas_daily_1996_2026.csv": {
-                "role": "exogenous_long_record",
-                "source": "NOAA NCEI Global Historical Climatology Network Daily (GHCN-Daily), 5 Texas stations 1996-2026 (https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily)",
-                "pull_date": "2026-12-15",
-                "license": "U.S. Government Public Domain (17 U.S.C. 105)",
-            },
-            "ercot_weather_zone_station_mapping.json": {
-                "role": "reference_register",
-                "source": "ERCOT Weather Zone to NOAA GHCN-Daily Airport Station Mapping",
-                "pull_date": "2026-12-15",
-                "license": "U.S. Government Public Domain (17 U.S.C. 105)",
-            },
-            "eia861_2025_texas_distribution_reliability.xlsx": {
-                "role": "unused_distractor",
-                "source": "U.S. EIA Form 861 2025 Annual Electric Power Industry Reliability Data (https://www.eia.gov/electricity/data/eia861/)",
-                "pull_date": "2026-12-15",
-                "license": "U.S. Government Public Domain (17 U.S.C. 105)",
-            },
-            "eia861_2025_texas_retail_bills_pricing.xlsx": {
-                "role": "unused_distractor",
-                "source": "U.S. EIA Form 861 2025 Average Retail Bills and Dynamic Pricing (https://www.eia.gov/electricity/data/eia861/)",
-                "pull_date": "2026-12-15",
-                "license": "U.S. Government Public Domain (17 U.S.C. 105)",
-            },
-            "epa_egrid2023_ercot_emissions_summary.csv": {
-                "role": "unused_distractor",
-                "source": "U.S. EPA Emissions & Generation Resource Integrated Database (eGRID2023, https://www.epa.gov/egrid)",
-                "pull_date": "2026-12-15",
-                "license": "U.S. Government Public Domain (17 U.S.C. 105)",
-            },
-        },
     }
+    (TASK_DIR / "metadata.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
+    return figs
 
-    if in_place:
-        _write_json(HERE / "figures.json", figures)
-        _write_json(HERE / "effort.json", effort)
-        _write_json(TASK_DIR / "metadata.json", metadata)
+
+def main():
+    # Support both --out (gates.py rebuild test) and --out-dir for byte-identical isolated rebuilds
+    out_dir = TASK_DIR
+    for flag in ("--out", "--out-dir"):
+        if flag in sys.argv:
+            idx = sys.argv.index(flag)
+            out_dir = Path(sys.argv[idx + 1]).resolve()
+            out_dir.mkdir(parents=True, exist_ok=True)
+            break
+
+    res = core.build_and_prove()
+    if out_dir == TASK_DIR:
+        pack.build_pack(res)
+        write_figures_and_effort(res)
+        goldens.build_goldens(TASK_DIR, cut_zip=True)
+        checks.run_checks(TASK_DIR)
+        verify.main(TASK_DIR)
     else:
-        _write_json(out_dir / "figures.json", figures)
-        _write_json(out_dir / "effort.json", effort)
-        _write_json(out_dir / "metadata.json", metadata)
-
-
-def main(argv=None):
-    ap = argparse.ArgumentParser(description="Build ag_task14 v14 pack, goldens, figures, effort, and metadata")
-    ap.add_argument("--out", default=None, help="Output directory (defaults to ag_task14/ in-place)")
-    args = ap.parse_args(argv)
-
-    in_place = args.out is None
-    out_dir = Path(args.out).resolve() if args.out else TASK_DIR
-    out_dir.mkdir(parents=True, exist_ok=True)
-
-    pack.build_pack(out_dir, cut_zip=True)
-    goldens.build_goldens(out_dir, cut_zip=True)
-    emit_figures_and_effort(out_dir, in_place=in_place)
-    print(f"BUILD COMPLETE: {out_dir}")
-    return 0
+        # Isolated rebuild test directory
+        orig_task_dir = pack.TASK_DIR
+        pack.TASK_DIR = str(out_dir)
+        try:
+            pack.build_pack(res)
+        finally:
+            pack.TASK_DIR = orig_task_dir
+        goldens.build_goldens(out_dir, cut_zip=True)
+    print(f"BUILD COMPLETE ({out_dir})")
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()

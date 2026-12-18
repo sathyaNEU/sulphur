@@ -1,113 +1,113 @@
 {
   "task": "ag_task14",
   "project": "sulfur",
-  "architecture": "v14",
+  "architecture": "v15",
   "doctrine": "v6-2026-12-07",
   "depth_level": 5,
-  "drawn": "2026-12-17",
+  "drawn": "2026-12-18",
   "domain": "energy-systems-utilities",
   "subdomain": "grid-reliability-outage-analysis",
   "client_domain": "energy-systems-utilities",
   "client_subdomain": "grid-reliability-outage-analysis",
-  "niche": "ERCOT (ERCO) Summer 2028 Bulk-System Resource Adequacy Assessment and NERC 13.75% Reference Margin Level Shortfall Appraisal built on 12 lossless federal U.S. EIA (860M, 860, 923, 930, 861), NOAA GHCN-Daily, and EPA eGRID public datasets via repeatable multi-agency Python ETL",
+  "niche": "New Zealand North Island Winter 2028/29 Bulk-System Loss-of-Load Expectation (LOLE <= 0.10 days/year) and Incremental Firm Capacity Procurement Sizing combining real 31-year NOAA GHCN-Daily NZ winter weather with a coupled gas-electric fuel, industrial GXP/HVDC, and 8-station Waikato River hydro operational archive",
   "objective": "etl",
-  "shape": "14",
-  "answer_shape": "distribution-cut",
-  "weight": "assembly",
+  "shape": "09",
+  "answer_shape": "schedule-capacity",
+  "weight": "allocation",
   "chain_signature": [
     "assembly-reconciliation",
-    "missingness-measurement",
+    "causal-reasoning",
     "modeling",
     "forecasting",
     "uncertainty"
   ],
   "results": [
-    "R1: Cleaned 8-zone ERCOT hourly subregion demand feed establishing Summer 2026 coincident peak load of 91,088 MW after removing single-hour telemetry spikes and real missing intervals across 141,312 records (10 pts IF)",
-    "R2: Summer 2028 grid-deliverable ERCOT supply inventory: 76,279.3 MW net dispatchable capacity, 5,334.6 MW non-storage behind-the-fence Direct_Use deduction (excluding wholesale battery charging losses), 21,971.2 MW empirical status-weighted queue additions from 2024-to-2026 vintage tracking, and 26,125.0 MW projected battery net summer capability (Step 1 hard, 25 pts)",
-    "R3: Evening net-load risk-hour intermittent coincidence and energy-limited storage peak-shaving: 1,606.3 MW 2026 Top-20 net-peak solar (5.54% of midday gross-peak solar), 82.74% BA/MWH battery fleet round-trip efficiency (excluding hybrid rows), and 51.57% chronological water-filling battery peak-shaving effectiveness (Step 2 hard, 25 pts)",
-    "R4: Multi-zone weather-normalized Summer 2028 peak load distribution across 31 NOAA weather years (1996-2026): 98,777 MW 90/10 peak demand, +3,741 MW P90-minus-P50 weather-tail uplift, and +3,618 MW 2024-to-2025 structural load growth (opposite sign to raw -1,682 MW drop) (Step 3 hard, 25 pts)",
-    "R5: Authoritative Summer 2028 ERCOT bulk-system adequacy posture: SEVERE_DEFICIT (+3.23% PRM in [0.0%, 7.5%), P10-P90 weather range [+3.23%, +10.87%] against the 13.75% NERC RML) and EMERGENCY_PROCUREMENT (+10.39 GW firm capacity shortfall in [6.0, 14.0) GW) delivered via Python ETL, CSV schedule, and Excel appraisal workbook (REC, 15 pts)"
+    "R1: Conformed multi-format North Island bulk-grid archive across 6 formats (6 real NOAA stations 4,737 winter days, 570 field-months, 22,032 GXP hours, 43,824 Waikato hours, 3 distractors excluded) (10 pts IF)",
+    "R2: Winter 2028/29 gas-to-power fuel deliverability closure: 256.35 TJ/d projected wellhead, 117.83 TJ/d net power gas, and 833.88 MW deliverable thermal capacity (Step 1 hard, 25 pts)",
+    "R3: Sustained-scarcity industrial curtailment reconstitution and 31-year NOAA demand replay: -0.7529 MW per NZD/MWh sustained slope, 376.88 MW dry-peak curtailment, and 4,829.10 MW Winter 2028 P90 native peak (Step 2 hard, 25 pts)",
+    "R4: Dry-winter 5-day Waikato 8-station cascade hydraulic dispatch: 152.77 m3/s dry-year Taupo sluice cap at 356.05 m, 13.03% tailwater head loss, and 808.19 MW sustained evening-peak output (Step 3 hard, 25 pts)",
+    "R5: Winter 2028/29 bulk adequacy call: budgeted 600 MW FAILS (LOLE_U90 = 0.9041 > 0.10 days/yr); PROCURE 900 MW (9 x 100 MW blocks; CONT_REQ_MW = 832.05 MW) via Python ETL, Excel workbook, and PowerPoint brief (REC, 15 pts)"
   ],
-  "decision_type": "structural_verdict",
-  "answer_unit": "named_option",
+  "decision_type": "quantity_figure",
+  "answer_unit": "count",
   "scoring_unit": "per certified output",
-  "answer": "ERCOT fails the 13.75% NERC Reference Margin Level for Summer 2028 under a 1-in-10 peak year: SEVERE_DEFICIT (+3.23% planning reserve margin, 101,971 MW effective supply vs 98,777 MW 90/10 peak demand; P10-P90 weather PRM band +3.23% to +10.87%) requiring EMERGENCY_PROCUREMENT of 10.39 GW firm peaking capacity.",
-  "answer_source": "ag_task14/generator/core.py (v14 real federal EIA+NOAA public datasets)",
+  "answer": "The budgeted 600 MW Winter 2028/29 peaking program FAILS the 0.10 days/year statutory LOLE standard across its 90% uncertainty interval (LOLE_U90 = 0.9041 days/year, expected 0.7629); procure 900 MW (9 x 100 MW firm peaking blocks; continuous requirement 832.05 MW) to bring LOLE_U90 within 0.10 days/year.",
+  "answer_source": "ag_task14/generator/core.py (v15 real NOAA NZ weather + unified operational grid archive)",
   "gap": [
-    "population",
-    "time"
+    "rule",
+    "population"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
     "G14",
-    "G16",
-    "G17"
+    "G18",
+    "G19"
   ],
-  "gate_g": "etl_conformance",
+  "gate_g": "binding_constraint",
   "calibration_form": "none",
   "context_artifact": "filed_standard",
-  "stump_strategy": "other",
+  "stump_strategy": "binding_constraint",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
   "stump_class": "analytical",
-  "analyst_test": "A careful analyst building the ERCOT ETL takes standard shortcuts on all three real federal feeds and lands on ADEQUATE / NO_PROCUREMENT: summing face-value EIA-860M planned queues without empirical 2024-to-2026 vintage completion rates and omitting non-storage EIA-923 Schedule 7 behind-the-fence Direct_Use inflates supply by over 14 pp; evaluating solar at midday gross peak (29,000 MW vs 1,606 MW post-sunset net-load peak) and crediting utility batteries at 100% nameplate MW instead of chronological energy-limited water-filling peak-shaving inflates effective supply by 48 pp; and taking flat Summer 2026 peak or a raw unadjusted annual trend misses the +3,618 MW structural growth masked by cool 2025 weather and the +3,741 MW 1-in-10 weather-tail uplift.",
-  "domain_test": "Every step turns on bulk electric power system resource adequacy physics and U.S. federal power-sector reporting conventions: behind-the-fence industrial self-generation versus wholesale battery charging losses in EIA-923 Schedule 7 and interconnection queue attrition in EIA-860M/EIA-860; evening duck-curve net-load risk shifting solar coincidence by 18x and imposing energy-duration limits on short-duration BESS peak-shaving in EIA-930/860/923; and coincident multi-zone cooling-degree load normalization replayed over 31 Texas NOAA summer weather years against the 13.75% NERC Reference Margin Level. Swapping energy-systems nouns into another industry breaks every electric-grid adequacy identity.",
-  "layer2_family": "field_method",
-  "layer2_pattern": "own:ercot_multiagency_btf_queue_netload_waterfill_weather_replay",
+  "analyst_test": "A careful analyst runs standard bulk-reliability methods on the cleaned archive and concludes the North Island grid clears 0.10 days/year with zero (or severely understated) firm capacity procurement: crediting gas plants at EFORd-adjusted nameplate or flat-UGS/historical-average gas overlooks Taranaki reservoir decline, cold-snap Priority-1 citygate surges, pressure-dependent UGS withdrawal, and unit heat rates; forecasting native demand via Weather-FE OLS, price-augmented OLS (wrong positive sign from simultaneity), or hourly forced-trip 2SLS (strong F but near-zero response due to furnace shutdown adjustment costs) misses ~400 MW of sustained-scarcity industrial curtailment visible on scheduled multi-day HVDC outages; and crediting Waikato hydro from wet-winter peaks, aggregate reservoir energy, or a static-spec cascade LP ignores the dry-year Taupo sluice discharge rating curve, inter-station reach transit lags, finite intermediate headponds, and tailwater head loss.",
+  "domain_test": "Every step turns on physical bulk electric power system conservation laws specific to New Zealand North Island grid reliability: coupled gas-field Arps decline, underground gas storage cushion-pressure physics, Priority-1 citygate heating curtailment, and thermal heat rates (GJ/MWh); wholesale spot-market simultaneity and multi-day industrial furnace shutdown costs identified by Cook Strait HVDC pole outages on real 31-year NOAA NZ temperatures; and 8-station river hydro sluice rating curves, open-channel transit delays, and tailwater backwater net-head losses. Swapping energy-systems nouns into another industry breaks every equation.",
+  "layer2_family": "allocation_constraints",
+  "layer2_pattern": "own:nz_ni_gas_fuel_closure_hvdc_horizon_curtailment_waikato_cascade",
   "layer1": [
-    "12 official U.S. federal EIA (860M, 860, 923, 930 Balance, 930 Subregion, 861), NOAA GHCN-Daily, and EPA eGRID public files preserving genuine publisher schema evolution (2023-to-2024 EIA-930 solar column rename plus real federal typo 'Solar witho Integrated Battery Storage (Adjusted)'), mixed BA/MWH and hybrid GT/WT/PV storage rows in EIA-923, 21 real missing subregion intervals and a real 4,800 MW East-zone telemetry spike on 2021-07-12 HE14, and tenths-of-degree-C NOAA integer temperatures",
-    "Cross-agency plant-code and multi-vintage (2024 vs Oct 2026) EIA generator reconciliation with ERCOT vs non-ERCOT Texas BA boundaries (ERCO vs SWPP/EPE)",
-    "Three unlabelled real federal Texas energy distractors (EIA-861 distribution reliability IEEE metrics, EIA-861 retail average bills and dynamic pricing, EPA eGRID2023 emissions summary)"
+    "Six real NOAA GHCN-Daily New Zealand North Island climate CSVs (1996-2026) with authentic missing TMAX/TMIN days and tenths-of-degree-C integer encoding",
+    "Multi-format operational grid archive (.csv, .tsv, .xlsx, .json, .xml, .pdf) with authentic NZST/UTC telemetry offsets, mixed GJ/TJ gas energy units across field vs UGS feeds, and SCADA maintenance/sensor-freeze intervals",
+    "Three unlabelled New Zealand energy distractors (retail ICP tariff switching register, commercial EV public-charger utilisation ledger, and residential solar rooftop consent summary)"
   ],
-  "stakeholder_role": "Director of Resource Adequacy Planning",
-  "role_family": "capacity_planner",
+  "stakeholder_role": "Chief System Operations Director",
+  "role_family": "operations_director",
   "forum": "council_or_assembly",
-  "forcing_event": "purchase_order_or_contract",
+  "forcing_event": "audit_or_inspection",
   "org_family": "utility_or_infrastructure",
   "opening_move": "question-first",
-  "question_form": "whether",
+  "question_form": "how-much",
   "deliverables": [
-    "ercot_summer2028_adequacy_etl.py",
-    "ercot_summer2028_adequacy_schedule.csv",
-    "ercot_summer2028_adequacy_appraisal.xlsx"
+    "ni_winter2028_reliability_etl.py",
+    "ni_winter2028_reliability_brief.pptx",
+    "ni_winter2028_reliability_model.xlsx"
   ],
   "shell": {
     "question form": "whether",
-    "second-sentence opener": "resource",
-    "deliverable set": "csv+py+xlsx"
+    "second-sentence opener": "specify",
+    "deliverable set": "pptx+py+xlsx"
   },
   "world": {
-    "organisation": "Texas Bulk Reliability Planning Council",
-    "geography": "United States (Texas ERCOT interconnection: 8 ERCOT weather zones, America/Chicago)",
-    "currency": "USD",
-    "org_type": "regional bulk electric reliability planning authority",
+    "organisation": "North Island Security of Supply Council",
+    "geography": "New Zealand (North Island bulk power system: 6 NOAA North Island climate stations, Taranaki gas fields, Cook Strait HVDC, Waikato River 8-station cascade; Pacific/Auckland)",
+    "currency": "NZD",
+    "org_type": "regional bulk electricity reliability planning panel",
     "as_of": "2026-12-15",
     "invented_names": [
-      "Texas Bulk Reliability Planning Council",
-      "TBRPC-RA-2028 Terms of Reference"
+      "North Island Security of Supply Council",
+      "NISSC-2028 Winter Reliability Terms of Reference"
     ],
     "people": [
-      "Colton Herrera",
-      "Alejandro Simpson",
-      "David Scott",
-      "Christine Davis",
-      "Maria Taylor",
-      "Christopher Smith"
+      "Samuel Webb",
+      "Nicholas Bradley",
+      "Charlotte Campbell",
+      "Phillip Spelman",
+      "Christina Mann",
+      "Arlo Simmonds"
     ]
   },
   "spine": {
-    "file": "eia930_subregion_jul_sep_2019_2026.csv",
-    "rows": 141312,
-    "entity": "one hourly weather-zone electricity demand observation across the 8 ERCOT subregions during July-September 2019-2026",
-    "grain": "weather_zone_x_hour_utc",
-    "source": "U.S. Energy Information Administration (EIA-930 Hourly Electric Grid Monitor Subregion Demand, 2019-2026, Public Domain)"
+    "file": "gxp_hourly_demand_and_prices_2021_2026.csv",
+    "rows": 43800,
+    "entity": "one hourly North Island Grid Exit Point demand and wholesale nodal price observation across 2021-2026 winters",
+    "grain": "zone_x_hour_nzst",
+    "source": "real_public + process_mirror: anchored on real NOAA GHCN-Daily New Zealand (1996-2026, https://www.ncei.noaa.gov/data/global-historical-climatology-network-daily/access/) coupled with a unified real-world-mirroring NZ North Island bulk power & gas operational system"
   },
-  "driver": "Evaluating whether a regional bulk electric grid meets its reference reserve margin under a 1-in-10 summer peak combines three genuinely distinct empirical analyses on public federal archives: cross-agency entity and vintage reconciliation separating non-storage behind-the-fence self-use from wholesale storage charging losses and empirically discounting interconnection queues by realized multi-vintage completion rates; evening net-load peak definition and chronological energy-limited water-filling dispatch for short-duration battery peak-shaving constrained by empirical fleet duration and BA/MWH round-trip efficiency; and coincident multi-zone weather-normalized load growth modeling replayed across three decades of historical weather years to quantify the 90/10 peak demand distribution.",
-  "driver_concrete": "ERCOT faces a Summer 2028 SEVERE_DEFICIT (+3.23% PRM, P10-P90 weather band +3.23% to +10.87%) and EMERGENCY_PROCUREMENT (+10.39 GW firm shortfall vs 13.75% RML) after reconciling 5,334.6 MW non-storage BTF and 21,971.2 MW empirical queue additions, 5.54% evening net-load solar ratio and 51.57% energy-limited BESS peak-shaving, and 98,777 MW 31-year weather-replay 90/10 peak demand.",
-  "stump": "Standard planning workflows miss all three real federal pitfalls and report a comfortable reserve surplus (ADEQUATE / NO_PROCUREMENT): counting raw operating/standby units and face-value queues without Schedule 7 non-storage BTF or vintage completion rates; crediting solar at midday gross peak and batteries at 100% nameplate MW instead of post-sunset net-load water-filling; and taking flat 2026 or unadjusted raw peak trends that miss weather-masked 2024-to-2025 structural growth and the 1-in-10 weather tail.",
+  "driver": "Sizing the minimum Winter 2028/29 firm peaking capacity block required to hold the 90% upper uncertainty bound of North Island bulk-system LOLE within 0.10 days/year combines three physically coupled operational analyses across distinct evidence domains: closing the Winter 2028/29 gas-to-power fuel deliverability balance across depleting Taranaki fields, Priority-1 cold-snap citygate heating, cushion-pressure underground storage withdrawals, and thermal unit heat rates; reconstituting sustained-scarcity industrial demand curtailments on real 31-year NOAA NZ temperatures using scheduled multi-day HVDC maintenance outages to overcome spot-price simultaneity and short-horizon trip IV failure; and solving dry-winter 5-day sustained Waikato 8-station cascade hydro peaking under empirically calibrated sluice discharge rating curves, river-reach transit lags, finite intermediate headponds, tailwater head loss, and consent minimum flows.",
+  "driver_concrete": "North Island budgeted 600 MW fails LOLE_U90 <= 0.10 days/yr (0.9041) and requires 900 MW firm peaking (832.05 MW continuous) after closing Taranaki gas deliverability at 833.88 MW (wellhead 256.35 TJ/d, UGS 36.47 TJ/d, citygate 174.99 TJ/d), reconstituting sustained-scarcity industrial curtailment (-0.7529 MW per NZD/MWh, 376.88 MW dry-peak) to 4,829.10 MW 31-year NOAA P90 native peak, and dispatching the dry-year Waikato 8-station cascade at 808.19 MW (Taupo sluice cap 152.77 m3/s, 13h transit lag, 13.03% tailwater loss).",
+  "stump": "Careful standard reliability workflows clear 0.10 days/year with zero or grossly undersized capacity procurement because they credit gas plants on EFORd-adjusted nameplate or flat-UGS averages, accept Weather-FE OLS or high-F hourly-trip 2SLS showing near-zero industrial curtailment despite sustained multi-day furnace stops, and evaluate Waikato hydro from wet-winter peaks, aggregate Taupo energy, or uncalibrated design-spec LPs that ignore sluice rating curves, reach transit lags, and tailwater head loss.",
   "lineage": [
     {
       "architecture": "v2",
@@ -636,38 +636,87 @@
         "deliverable set": "csv+py+xlsx"
       },
       "fate": "retired prior to upload on 2026-12-17 under the planted model race ban; re-rooted cleanly to v14 on real public EIA+NOAA federal energy datasets."
+    },
+    {
+      "architecture": "v14",
+      "drawn": "2026-12-17",
+      "driver": "Evaluating whether a regional bulk electric grid meets its reference reserve margin under a 1-in-10 summer peak combines three genuinely distinct empirical analyses on public federal archives: cross-agency entity and vintage reconciliation separating non-storage behind-the-fence self-use from wholesale storage charging losses and empirically discounting interconnection queues by realized multi-vintage completion rates; evening net-load peak definition and chronological energy-limited water-filling dispatch for short-duration battery peak-shaving constrained by empirical fleet duration and BA/MWH round-trip efficiency; and coincident multi-zone weather-normalized load growth modeling replayed across three decades of historical weather years to quantify the 90/10 peak demand distribution.",
+      "skeleton": {
+        "decision_form": "forecast_figure_with_range",
+        "combination_structure": "single_figure_and_uncertainty_bound",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "step_kinds": [
+          "reconciliation_or_entity_linkage",
+          "definition_or_measurement_judgment",
+          "model_or_estimator_choice"
+        ],
+        "lessons": [
+          "behind_the_fence_disposition_and_queue_realization",
+          "net_load_coincidence_and_storage_duration_shaving",
+          "coincident_multizone_weather_tail_replay"
+        ],
+        "mechanisms": [
+          "eia_schedule7_nonstorage_btf_and_vintage_queue_rates",
+          "eia930_evening_net_load_solar_and_waterfill_bess",
+          "eia930_8zone_noaa_31yr_weather_normalized_peak"
+        ],
+        "detection": [
+          "second_source_at_other_grain",
+          "naive_ignores_what_it_should_depend_on",
+          "residual_by_subgroup"
+        ],
+        "moves": [
+          "cross_agency_disposition_and_vintage_queue_reconciliation",
+          "net_load_peak_coincidence_and_waterfilling_storage_dispatch",
+          "multizone_weather_normalization_and_empirical_replay"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "second_grain_source",
+          "reference_register",
+          "exogenous_long_record",
+          "unused_distractor"
+        ]
+      },
+      "shell": {
+        "question form": "whether",
+        "second-sentence opener": "resource",
+        "deliverable set": "csv+py+xlsx"
+      },
+      "fate": "tested 2026-12-18 on platform Response 1 (ag_task14/runs/v14_run1.md) and isolated Holistic Audit v6 (ag_task14/runs/holistic_check_v6.md): OFF_CALL MODERATE_DEFICIT/TARGETED_RFP (+9.014% PRM, +4.581 GW) vs golden SEVERE_DEFICIT/EMERGENCY_PROCUREMENT (+3.23%, +10.39 GW), but Holistic Audit v6 returned failed (determinism not_pinned on Step 1 empirical queue attrition; R267 Schedule 7 BTF + battery exemption, R268 EIA-930 net-load + Solar witho coalescing, R269 8-zone NOAA Year-FE OLS weather replay yielded 0.68 counterfactual >= 0.50); retired and re-rooted fresh to v15 (North Island System Reliability Panel, New Zealand, NZD, single_figure_and_uncertainty_bound / act_if_interval_clears_line / docx+py+xlsx)."
     }
   ],
   "differentiation": {},
   "architecture_spent": false,
   "skeleton": {
-    "decision_form": "forecast_figure_with_range",
+    "decision_form": "act_if_interval_clears_line",
     "combination_structure": "single_figure_and_uncertainty_bound",
     "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
     "step_kinds": [
       "reconciliation_or_entity_linkage",
-      "definition_or_measurement_judgment",
-      "model_or_estimator_choice"
+      "attribution_or_causal_analysis",
+      "decision_or_tradeoff_analysis"
     ],
     "lessons": [
-      "behind_the_fence_disposition_and_queue_realization",
-      "net_load_coincidence_and_storage_duration_shaving",
-      "coincident_multizone_weather_tail_replay"
+      "coupled_gas_electric_fuel_deliverability_closure",
+      "adjustment_cost_horizon_mismatched_iv",
+      "cascaded_hydro_sluice_transit_tailwater_dispatch"
     ],
     "mechanisms": [
-      "eia_schedule7_nonstorage_btf_and_vintage_queue_rates",
-      "eia930_evening_net_load_solar_and_waterfill_bess",
-      "eia930_8zone_noaa_31yr_weather_normalized_peak"
+      "taranaki_field_decline_priority_citygate_ugs_pressure_heatrate_closure",
+      "nz_hvdc_multiday_maintenance_industrial_furnace_curtailment_reconstitution",
+      "waikato_8station_taupo_sluice_transit_lag_tailwater_cascade_dispatch"
     ],
     "detection": [
-      "second_source_at_other_grain",
-      "naive_ignores_what_it_should_depend_on",
-      "residual_by_subgroup"
+      "conservation_residual_sign",
+      "natural_experiment_in_record",
+      "layout_or_physics"
     ],
     "moves": [
-      "cross_agency_disposition_and_vintage_queue_reconciliation",
-      "net_load_peak_coincidence_and_waterfilling_storage_dispatch",
-      "multizone_weather_normalization_and_empirical_replay"
+      "reservoir_decline_priority_gas_heatrate_closure",
+      "sustained_outage_horizon_curtailment_reconstitution",
+      "hydraulic_rating_transit_tailwater_cascade_dispatch"
     ],
     "file_roles": [
       "governing_standard",
@@ -675,8 +724,9 @@
       "second_grain_source",
       "reference_register",
       "exogenous_long_record",
+      "calendar_or_closures",
       "unused_distractor"
     ]
   },
-  "registered": "2026-12-18T04:39:56Z"
+  "registered": "2026-12-18T07:29:51Z"
 }

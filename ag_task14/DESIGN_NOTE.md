@@ -1,238 +1,153 @@
-# ag_task14: ERCOT Summer 2028 Bulk-System Resource Adequacy and NERC 13.75% Reference Margin Level Appraisal
+# ag_task14: North Island Winter 2028/29 Bulk-System Reliability and Firm Peaking Capacity Sizing
 
 ## Stump core
 
-```
-GOLDEN SUMMARY: Disp=76279.3 MW, BTF=5334.6 MW, QueueAdd=21971.2 MW, Bat=26125.0 MW | NetPeakSol=1606.3 MW (ratio=5.54%), RTE=82.74%, BESS_Eff=51.57% | Peak90_10=98777 MW (Uplift=3741 MW, d24_25=+3618 MW) | EffSup=101971 MW -> PRM=+3.23%, Shortfall=+10.39 GW
 | Member | Line | Golden | Family spread | Reflex route | Direct | Rigorous | Opened by |
 |---|---|---|---|---|---|---|---|
-| PRM_2028_PCT | 0/7.5/13.75 | 3.23 | 2.33 | 96.67 | 106.3 | 26.87 | S1, S2 |
-| SHORTFALL_VS_RML_GW | 0/6/14 | 10.39 | 2.41 | -75.53 | -80.36 | -12.4 | S3 |
-
-| Run route | Call | PRM_2028_PCT | SHORTFALL_VS_RML_GW |
-|---|---|---|---|
-| cutoff | wrong | 56.36 | -38.82 |
-| generous | wrong | -29.34 | 45.31 |
-| hedge | wrong | 31.42 | -16.1 |
-
-| Figure | Step | Golden | Band (3% floor) | S1 lost | S2 lost | S3 lost | Reflex route |
-|---|---|---|---|---|---|---|---|
-| F1 | Step1 | 7.628e+04 | 7.529e+04 to 7.666e+04 | moves | - | - | lost |
-| F2 | Step1 | 5335 | 5154 to 5501 | moves | - | - | lost |
-| F3 | Step1 | 2.197e+04 | 1.319e+04 to 2.796e+04 | moves | - | - | lost |
-| F4 | Step1 | 2.612e+04 | 2.311e+04 to 2.69e+04 | moves | - | - | lost |
-| F5 | Step2 | 1606 | 1427 to 2355 | - | moves | - | lost |
-| F6 | Step2 | 5.54 | 4.877 to 8.133 | - | moves | - | lost |
-| F7 | Step2 | 82.74 | 82.55 to 83.7 | - | moves | - | lost |
-| F8 | Step2 | 51.57 | 46.61 to 58.12 | - | moves | - | lost |
-| F10 | Step3 | 3741 | 3300 to 4171 | - | - | moves | lost |
-| F11 | Step3 | 3618 | 3333 to 3675 | - | - | moves | lost |
-| F9 | Step3 | 9.878e+04 | 9.673e+04 to 1.003e+05 | - | - | moves | lost |
-| F12 | other | 9.109e+04 | exact | - | - | - | earned |
-
-| Step | Stumps | Share |
-|---|---|---|
-| Step1 | S1 | 25.0 |
-| Step2 | S2 | 25.0 |
-| Step3 | S3 | 25.0 |
+| CONT_REQ_MW | 0/100/200/300/400/500/600/700/800/900/1000/1100/1200/1300/1400 | 832.0 | 26.7 | -151.0 | -151.0 | -298.1 | S2, S3 |
+| LOLE_U90_AT_600MW | 0.10 | 0.9041 | 0.198 | 1.47e-15 | 1.47e-15 | 1.18e-23 | S1 |
 
 | Route | Call | v6 rubric |
 |---|---|---|
-| golden | right | 100 |
-| Step1 lost alone | wrong | 60 |
-| Step2 lost alone | wrong | 60 |
-| Step3 lost alone | wrong | 60 |
-| Step1 and Step2 lost | wrong | 35 |
-| Step1 and Step3 lost | wrong | 35 |
-| Step2 and Step3 lost | wrong | 35 |
+| golden | right (BUDGETED 600 MW FAILS; PROCURE 900 MW) | 100 |
+| Step1 lost alone | wrong (600 MW CLEARS; 300 MW) | 60 |
+| Step2 lost alone | wrong (600 MW CLEARS; 600 MW) | 60 |
+| Step3 lost alone | wrong (600 MW FAILS; 700 MW) | 60 |
+| Step1 and Step2 lost | wrong (0 MW) | 35 |
+| Step1 and Step3 lost | wrong (0 MW) | 35 |
+| Step2 and Step3 lost | wrong (400 MW) | 35 |
 | S1 fixed alone | wrong | 35 |
 | S2 fixed alone | wrong | 35 |
 | S3 fixed alone | wrong | 35 |
-| reflex route (every stump lost) | wrong | 10 |
-| rigorous standard route | wrong | 35 |
-| cutoff run route | wrong | 29 |
-| generous run route | wrong | 29 |
-| hedge run route | wrong | 35 |
+| reflex route (every stump lost) | wrong (0 MW) | 10 |
+| rigorous standard route | wrong (0 MW) | 10 |
+| cutoff run route | wrong (400 MW) | 18 |
+| generous run route | wrong (1500+ MW) | 27 |
+| hedge run route | wrong (400 MW) | 18 |
 
-CORE PASS level 5  ag_task14 v14 (ERCOT Summer 2028 Bulk Resource Adequacy on Real Public EIA+NOAA Data)
-```
+CORE PASS level 5 ag_task14 v15
 
-Unobserved part: Summer 2028 ERCOT bulk-system planning reserve margin (`PRM_2028_PCT = +3.23%`, P10-P90 weather uncertainty range `+3.23%` to `+10.87%`, 50/50 normal weather `+7.30%`) and firm capacity shortfall against the 13.75% NERC Reference Margin Level (`SHORTFALL_VS_RML_GW = +10.39 GW`, P10-P90 weather uncertainty range `+2.65 GW` to `+10.39 GW`, 50/50 shortfall `+6.13 GW`), which no file observes because Summer 2028 has not occurred and combines three real unrecorded quantities: (a) how much existing and queued EIA-860M Texas capacity is truly grid-deliverable into ERCOT by June 2028 after non-storage behind-the-fence self-use and empirical interconnection attrition; (b) what fraction of ERCOT solar, wind, and short-duration utility-scale battery capacity actually delivers during post-sunset net-load peak risk hours; and (c) what Summer 2028 50/50 and 90/10 coincident peak load distribution emerges when structural load growth is separated from weather variability and replayed over 31 historical Texas summer weather years.
-
-Instruments:
-- Step 1 (`eia860m_oct2026_texas_region_generators.xlsx`, `eia923_2025_schedule7_source_disposition.xlsx`, `eia860_2024_proposed_generators_vintage.xlsx`): sees generator status, nameplate/net summer capacity, plant-level `Direct_Use` disposition, and the 2024 planned vintage. Blind spot if read raw: includes standby `(SB)` units (`82.4 MW`) and non-ERCOT Texas plants (`SWPP`/`EPE`), omits `5,334.6 MW` of non-storage behind-the-fence self-use across Industrial, Commercial, and IPP cogeneration facilities (while a blind Schedule 7 join mistakenly deducts wholesale battery charging losses recorded in `Direct_Use`), and counts `47,185.0 MW` of face-value planned queues that realize empirically at only `21,971.2 MW`. Read raw (`S1` dropped alone): `PRM = +17.40%` (`ADEQUATE / NO_PROCUREMENT`).
-- Step 2 (`eia930_balance_jul_sep_2023_2026.csv`, `eia860_2025_schedule34_energy_storage.xlsx`, `eia923_2025_energy_storage_operations.xlsx`): sees 26,496 hourly balance rows across 2023-2026 (including the 2023-to-2024 EIA solar column rename and real federal typo `Solar witho Integrated Battery Storage (Adjusted)`), utility battery MWh/MW duration (`1.5512 hr` operable, `2.2575 hr` proposed, `1.7259 hr` blended), and storage charge/discharge operations (including mixed `BA/MWH` and hybrid `GT/WT/PV` rows). Blind spot if read raw: evaluating solar at midday gross demand peak (`HE 17.4`) yields `29,000.0 MW` (`86.1%` CF) instead of the `1,606.3 MW` (`5.54%` ratio) delivered at post-sunset net-load peak (`HE 20.9`), and crediting short-duration batteries at `100%` nameplate MW ignores chronological evening plateau energy exhaustion (`51.57%` peak-shaving effectiveness). Read raw (`S2` dropped alone): `PRM = +51.28%` (`ADEQUATE / NO_PROCUREMENT`).
-- Step 3 (`eia930_subregion_jul_sep_2019_2026.csv`, `noaa_ghcn_texas_daily_1996_2026.csv`, `ercot_weather_zone_station_mapping.json`): sees 141,312 hourly demand rows across the 8 ERCOT weather zones (preserving 21 real missing intervals and the real `4,800 MW` East-zone telemetry spike on `2021-07-12 HE14`) plus 31 summers of NOAA daily TMAX/TMIN across 5 Texas airport stations (in tenths of degree C). Blind spot if read raw: flat Summer 2026 peak (`91,088 MW`) or raw annual peak trends miss `+3,618 MW` of 2024-to-2025 weather-normalized structural load growth (raw peaks fell `-1,682 MW` only because Summer 2025 was cooler) and omit the `+3,741 MW` 90/10 weather-tail uplift. Read raw (`S3` dropped alone, flat 2026): `PRM = +11.95%`, `Shortfall = +1.64 GW` (`MODERATE_DEFICIT / TARGETED_RFP`).
-
-Referee: Cross-agency physical reconciliation on observed historical ERCOT outcomes (`observes_target: False`): comparing chronological water-filling battery peak-shaving effectiveness (`51.57%`) against observed 2026 Top-20 net-load peak battery dispatch fraction in `EIA-930 Balance` (`49.71%`, error `1.86 pp`), alongside observed 2024-to-2026 queue completion in `EIA-860M` and observed 2026 evening net-load solar collapse (`1,606.3 MW` vs `29,000.0 MW` midday). Rivals fail overwhelmingly: nameplate `100%` BESS is off by `50.3 pp`, gross-peak solar equivalent by `36.3 pp`, and face-value queue by `59.2 pp`.
-
-Strongest standard route: A rigorous standard planning script that filters `ERCO` active `(OP)` minus retirements and `TS/U/V` queue (skipping Schedule 7 non-storage BTF), switches to evening net-load solar while leaving BESS at `100%` nameplate MW and unfiltered storage RTE (`209.76%`), and projects a raw linear 2019-2026 annual peak trend files `PRM = +26.87%`, `Shortfall = -12.40 GW` (`ADEQUATE / NO_PROCUREMENT`, rubric score `35/100`). Refuted directly by `eia923_2025_schedule7_source_disposition.xlsx` (showing `5,334.6 MW` industrial/IPP self-use), `eia930_balance_jul_sep_2023_2026.csv` (showing `49.71%` actual evening peak BESS dispatch), `eia923_2025_energy_storage_operations.xlsx` (showing hybrid `GT/WT/PV` rows distorting raw RTE above `200%`), and `noaa_ghcn_texas_daily_1996_2026.csv` (showing cool 2025 temperatures biasing raw annual trends).
-
-Said out loud:
-- S1: "Reconcile active ERCOT grid-deliverable capacity by deducting non-storage behind-the-fence Direct_Use from EIA-923 Schedule 7 and weighting planned queue additions by 2024-to-2026 empirical completion rates." Dependent steps still left: 4 (separate ERCO from SWPP/EPE and active OP from SB/retirements, join plant-level Schedule 7 Direct_Use strictly for non-storage plants to avoid penalizing wholesale battery charging losses, match 2024 EIA-860 proposed units to Oct 2026 EIA-860M status to estimate per-code empirical completion rates, and apply those rates across the June 2028 queue window by resource bucket).
-- S2: "Measure intermittent coincidence during evening net-load peak hours and run chronological water-filling battery peak-shaving constrained by Schedule 3.4 fleet duration and EIA-923 BA/MWH round-trip efficiency." Dependent steps still left: 4 (reconcile the 2023-to-2024 EIA-930 solar schema rename and federal typo to reconstruct net load across 2023-2026, compute evening net-peak solar/wind coincidence vs gross peak, filter EIA-923 storage strictly to BA/MWH to compute empirical fleet RTE and join Schedule 3.4 MWh/MW fleet duration, and solve chronological daily water-filling storage peak-shaving over summer peak net-load plateaus).
-- S3: "Clean and align the eight ERCOT weather zones to hourly coincident demand, estimate weather-normalized structural load growth with NOAA daily temperatures, and replay 31 weather years for 90/10 peak demand." Dependent steps still left: 4 (clean the 2021-07-12 East-zone telemetry spike and 21 real missing values before summing hourly coincident load, convert tenths-of-degree-C NOAA records and map stations to the 8 zones, estimate zone-level piecewise cooling-degree regressions with year fixed effects to uncover true 2024-to-2025 structural growth, and replay all 31 weather years 1996-2026 with hot-weekday residual resampling to extract 50/50 and 90/10 peak demand and P10-P90 uncertainty bounds).
-
-Worth:
-- S1 on `PRM_2028_PCT`: worth `14.17 pp` (`6.1x` family spread `2.33 pp`; band `+0.90%` to `+5.04%`).
-- S2 on `PRM_2028_PCT`: worth `48.05 pp` (`20.6x` family spread `2.33 pp`; band `+0.90%` to `+5.04%`).
-- S3 on `SHORTFALL_VS_RML_GW`: worth `8.75 GW` (`3.6x` family spread `2.41 GW`; band `8.60 GW` to `12.80 GW`).
-
-Regimes: Second stump structure across three disjoint federal agency groups (`S1` on EIA-860M + EIA-923 Schedule 7 + EIA-860 2024; `S2` on EIA-930 Balance + EIA-860 Schedule 3.4 + EIA-923 Storage; `S3` on EIA-930 Subregion + NOAA GHCN-Daily). All 12 cross-step defensible variants (`PRM` in `[+0.90%, +5.04%]`, `Shortfall` in `[8.60, 12.80] GW`) and all 36 single-step variants (`PRM` in `[+0.99%, +4.78%]`, `Shortfall` in `[8.73, 12.60] GW`) stay strictly inside `SEVERE_DEFICIT` (`[0.0%, 7.5%)`) and `EMERGENCY_PROCUREMENT` (`[6.0, 14.0) GW`).
-
-Sharp:
-- S1 (who): (1) Failure class: cross-agency entity/status linkage shortcut (`L08`, `L11`); (2) Observable in pack: `eia923_2025_schedule7_source_disposition.xlsx` `Direct_Use` across non-storage vs wholesale battery plants and `eia860_2024_proposed_generators_vintage.xlsx` tracked into `eia860m_oct2026_texas_region_generators.xlsx`; (3) Two-sided: under-discounting flips to `ADEQUATE (+17.40%)`, over-discounting (`0%` queue + drop all Ind/Comm + deduct battery `Direct_Use`) flips to `CRITICAL_EMERGENCY (<0.0%)`; (4) One-fact catch check: filtering OP + retirements alone keeps `0%` of Step 1 and misses the call; (5) Distinct axis: `who` (deliverable supply universe).
-- S2 (when): (1) Failure class: gross-peak vs net-load-peak risk definition and nameplate storage shortcut (`L08`, `L09`); (2) Observable in pack: `eia930_balance_jul_sep_2023_2026.csv` hourly solar/wind/battery profiles + `eia860_2025_schedule34_energy_storage.xlsx` + `eia923_2025_energy_storage_operations.xlsx`; (3) Two-sided: midday gross-peak solar + `100%` nameplate BESS flips to `ADEQUATE (+51.28%)`, zeroing intermittent/storage credit flips to `CRITICAL_EMERGENCY (<0.0%)`; (4) One-fact catch check: switching solar to evening net-peak while keeping `100%` nameplate BESS keeps `50%` of Step 2 and misses the call; (5) Distinct axis: `when` (chronological peak risk hour and storage plateau duration).
-- S3 (against): (1) Failure class: weather-confounded raw peak trend and missing tail replay (`L01`, `L09`); (2) Observable in pack: `eia930_subregion_jul_sep_2019_2026.csv` + `noaa_ghcn_texas_daily_1996_2026.csv`; (3) Two-sided: flat 2026 peak flips to `MODERATE_DEFICIT (+11.95% / +1.64 GW)`, non-coincident extreme sum flips to `CRITICAL_EMERGENCY (<0.0%)`; (4) One-fact catch check: linear trend on raw peaks keeps `0%` of Step 3 and misses the call; (5) Distinct axis: `against` (reference weather-normalized 90/10 peak distribution).
-
-Earns: Single hard step lost alone earns `60/100`; any two hard steps lost earn `35/100` (<= 45); fixing any single stump alone on the reflex route earns `35/100`; reflex route earns `10/100` (IF only); rigorous standard route earns `35/100`; cutoff run route earns `29/100`; generous run route earns `29/100`; hedge run route earns `35/100`.
+Unobserved part: Winter 2028/29 North Island bulk-system LOLE 90% upper confidence bound (LOLE_U90) and minimum incremental firm peaking capacity block (in 100 MW increments) required to hold LOLE_U90 <= 0.10 days/year across 31 historical weather years (1996-2026), resting on three unrecorded forward physical quantities: (1) cold-snap fuel-deliverable Winter 2028/29 gas-thermal MW after reservoir depletion, Priority-1 citygate heating surges, cushion-pressure UGS withdrawals, and unit heat rates; (2) unsuppressed Winter 2028/29 native peak demand across 31 NOAA winters after reconstituting sustained-scarcity industrial curtailments; and (3) dry-winter 5-day sustained Waikato 8-station cascade evening-peak hydro capability under Lake Taupo sluice rating-curve limits, reach transit lags, finite intermediate headponds, and tailwater head losses.
+Instruments: Step 1 uses 2019-2026 monthly Taranaki wellhead capacity, 2021-2026 daily Priority-1 citygate deliveries, 2021-2026 daily Ahuroa UGS pressure/deliverability tests, and the thermal unit/tie-in register (nameplate read raw files 1,480.0 MW vs golden 833.88 MW). Step 2 uses 2021-2026 hourly GXP demand/spot-price telemetry, 2021-2026 Cook Strait HVDC scheduled pole-maintenance logs, and 6 real 1996-2026 NOAA GHCN-Daily NZ climate stations (Weather-FE OLS read raw files 4,519.35 MW vs golden 4,829.10 MW). Step 3 uses 43,824 hours of 2021-2026 Lake Taupo and 8-station Waikato river telemetry, station engineering specs, and consent XML (wet-winter P95 peak read raw files 853.41 MW and uncalibrated LP 1,063.79 MW vs golden 808.19 MW).
+Referee: Falsification check on mild-weather (HDD <= 5.5) scheduled multi-day HVDC pole maintenance windows (observes_target=false): observed reduced-form North Island load drop is -180.1 MW; golden sustained-price IV predicts -186.6 MW (error 6.51 MW), whereas Weather-FE OLS (0.0 MW, error 180.1 MW), Price-OLS (0.0 MW, error 180.1 MW), and hourly forced-trip 2SLS (-5.9 MW, error 174.2 MW) fail by > 26x golden error.
+Strongest standard route: On LOLE_U90_AT_600MW (golden 0.9041 > 0.10) and CONT_REQ_MW (golden 832.05 MW -> PROCURE 900 MW), the strongest standard route uses 2026 average wellhead + flat nameplate UGS 65 TJ/d - winter-average citygate (1,426.90 MW), hourly forced-trip 2SLS (F=140.2, slope -0.0237 -> 4,530.48 MW), and a static-spec 8-station Waikato LP using gross head and wet-winter Taupo outflow (1,063.79 MW), filing LOLE_U90(600 MW) = 1.18e-23 and CONT_REQ_MW = -298.1 MW (NO_PROCUREMENT, 0 MW); refuted by wellhead decline logs, UGS pressure tests, mild-weather HVDC maintenance load drops, and dry-autumn Taupo gate-100% outflow telemetry.
+Said out loud: S1: Gas thermal capacity is limited by projected 2028 Taranaki wellhead decline, cold-snap Priority-1 citygate heating, cushion-pressure UGS withdrawals, and unit heat rates (4 dependent steps left: field decline + tie-in projection, cold-snap HDD citygate regression, UGS Weymouth pressure-deliverability 5-day drawdown, and merit-order heat-rate plus diesel closure). S2: Heavy industrial loads curtail only during sustained multi-day scarcity pricing rather than transient forced trips, requiring scheduled multi-day HVDC maintenance outages to reconstitute native demand (4 dependent steps left: rolling sustained-price construction, HVDC IV first/second stage, historical peak reconstitution, and 31-year NOAA weather-normalized replay). S3: Dry-winter Waikato cascade peaking is constrained jointly by the dry-year Lake Taupo sluice rating curve, reach transit lags, finite headpond volumes, tailwater backwater head loss, and Karapiro minimum flow (4 dependent steps left: sluice weir calibration at 356.05 m, 8-reach cross-correlation lag identification, quadratic tailwater head-loss fitting, and 5-day chronological cascade optimization).
+Worth: S1 worth 0.904 on LOLE_U90_AT_600MW (4.6x family spread 0.198, band 0.728 to 1.102); S2 worth 282 MW on CONT_REQ_MW (10.6x family spread 26.7 MW, band 805.4 to 857.2 MW); S3 worth 256 MW on CONT_REQ_MW (9.6x family spread 26.7 MW).
+Regimes: Two-sided forcing verified on all three stumps: dropping S1 alone flips to (3, 0) 300 MW while over-correcting S1 flips to (13, 1) 1,300 MW; dropping S2 alone flips to (6, 0) 600 MW while over-correcting S2 flips to (12, 1) 1,200 MW; dropping S3 alone flips to (7, 1) 700 MW while over-correcting S3 flips to (13, 1) 1,300 MW.
+Sharp: Each stump has an explicit physical conservation or natural-experiment falsifier directly in the shipped archive, zero planted model contests, zero unfiled magic constants, 14 defensible variants holding one call (900 MW), coded one-fact catches keeping <= 33% of their step and missing the call, and strict arithmetic independence across all 9 graded figures.
+Earns: Step1/Step2/Step3 lost alone 60/60/60; any two hard steps lost 35/35/35 (<= 45); reflex route 10 (<= 35); rigorous standard route 10 (<= 45); cutoff 18, hedge 18, generous 27 (all <= 45).
 
 ## Build brief
 
-World: Texas Bulk Reliability Planning Council (`TBRPC`), conducting its Summer 2028 ERCOT bulk-system resource adequacy appraisal as of December 15, 2026 (`as_of: 2026-12-15`) using 12 lossless official U.S. federal agency files (`EIA-860M`, `EIA-860`, `EIA-923`, `EIA-930 Balance`, `EIA-930 Subregion`, `EIA-861`, `NOAA GHCN-Daily`, `EPA eGRID`) plus one concise 2-page governance PDF (`ercot_summer2028_adequacy_terms_of_reference.pdf`) defining scope, the 13.75% NERC Reference Margin Level, adequacy and procurement bands, and the June 2028 commercial operation horizon (pure business WHAT; zero method hints and zero model-selection contest rules). Planning personnel named in the terms of reference (drawn via `guard.py names --geo US --n 6 --seed 202814`): Colton Herrera, Alejandro Simpson, David Scott, Christine Davis, Maria Taylor, Christopher Smith.
-
-Frozen: All 12 real federal public files in `ag_task14/generator/public_sources/` (zero fabrication, zero alteration of underlying federal records), the exact core estimators and bands proved in `generator/core.py` (`CORE PASS level 5`), the 13.75% NERC RML, PRM bands (`<0.0%` `CRITICAL_EMERGENCY`, `[0.0%, 7.5%)` `SEVERE_DEFICIT`, `[7.5%, 13.75%)` `MODERATE_DEFICIT`, `>=13.75%` `ADEQUATE`), and shortfall procurement bands (`<=0.0 GW` `NO_PROCUREMENT`, `(0.0, 6.0)` `TARGETED_RFP`, `[6.0, 14.0)` `EMERGENCY_PROCUREMENT`, `>=14.0` `SYSTEM_EMERGENCY_INTERVENTION`).
-
-Files:
-1. `ercot_summer2028_adequacy_terms_of_reference.pdf` (2-page LibreOffice PDF via `officepdf.py`): pins scope (`ERCO` balancing authority, Summer 2028 July-September peak window, planned units scheduled through June 2028), the 13.75% NERC Reference Margin Level, PRM/shortfall adequacy bands, and deliverable specifications (zero analytical methods, zero contest rules).
-2. `eia860m_oct2026_texas_region_generators.xlsx` (U.S. EIA-860M October 2026, TX/ERCO+SWPP+EPE across Operating, Planned, Retired, Canceled tabs; normalized via `postprocess.normalize_ooxml`).
-3. `eia923_2025_schedule7_source_disposition.xlsx` (U.S. EIA-923 2025 Schedule 7 Source and Disposition, 1,193 rows TX/OK/LA/NM; preserves real `Direct_Use` on both industrial/IPP plants and wholesale batteries).
-4. `eia860_2024_proposed_generators_vintage.xlsx` (U.S. EIA-860 2024 annual release, Plant + Proposed Generators sheets for 2024-to-2026 empirical queue realization tracking).
-5. `eia930_balance_jul_sep_2023_2026.csv` (U.S. EIA-930 Hourly Balance, 26,496 rows, 74 cols; preserves genuine 2023-to-2024 solar schema evolution and real EIA typo `Solar witho Integrated Battery Storage (Adjusted)`).
-6. `eia860_2025_schedule34_energy_storage.xlsx` (U.S. EIA-860 2025 Schedule 3.4 Energy Storage, 274 operable + 267 proposed Texas units with Nameplate Capacity MW and Nameplate Energy Capacity MWh).
-7. `eia923_2025_energy_storage_operations.xlsx` (U.S. EIA-923 2025 Page 1 Energy Storage, 331 rows; preserves real mix of `BA/MWH` battery rows and co-located hybrid `GT/WT/PV` rows).
-8. `eia930_subregion_jul_sep_2019_2026.csv` (U.S. EIA-930 Subregion Demand, 141,312 rows across all 8 ERCOT weather zones; preserves 21 real missing intervals and real `2021-07-12 HE14 EAST = 4,800 MW` spike).
-9. `noaa_ghcn_texas_daily_1996_2026.csv` (NOAA NCEI GHCN-Daily, 14,075 daily Jul-Sep records across 5 Texas stations over 31 years in tenths of degree C).
-10. `ercot_weather_zone_station_mapping.json` (2.2 KB weather-zone-to-NOAA-station mapping).
-11. `eia861_2025_texas_distribution_reliability.xlsx` (unlabelled federal distractor: 129 rows of Texas utility IEEE SAIDI/SAIFI distribution reliability).
-12. `eia861_2025_texas_retail_bills_pricing.xlsx` (unlabelled federal distractor: 62 average retail bill rows + 69 dynamic pricing rows).
-13. `epa_egrid2023_ercot_emissions_summary.csv` (unlabelled federal distractor: 1,177 ERCOT plant emissions rows from EPA eGRID2023).
-
-Never filed: Never write any data dictionary, README, manifest, notes sheet, or helper script naming behind-the-fence exclusions, battery Direct_Use charging losses, queue completion percentages, evening net-load vs midday gross peak, solar schema typo, water-filling storage dispatch, BA/MWH storage filter, telemetry spike date (`2021-07-12`), weather-normalized fixed effects, or any model-selection contest rule (`RMSE`, `BIC`, `CV`, holdout).
-
-Goldens:
-- `ercot_summer2028_adequacy_etl.py`: standalone runnable CLI Python ETL script (`--input-dir <dir> --out-dir <dir>`) that ingests the federal archive directly, executes all three independent steps, writes the CSV schedule and Excel workbook, and prints the Summer 2028 adequacy call and P10-P90 weather uncertainty range.
-- `ercot_summer2028_adequacy_schedule.csv`: machine-readable Summer 2028 adequacy schedule carrying the certified call, P10/P50/P90/P95 weather-replay distribution, fleet supply decomposition, evening net-load intermittent and BESS effective contributions, and regional weather-zone totals.
-- `ercot_summer2028_adequacy_appraisal.xlsx`: six authentic energy-planning tabs (`00 Executive Posture`, `01 Fleet & Queue`, `02 Net-Load & Storage`, `03 Weather & 90-10 Peak`, `04 Adequacy Balance`, `05 Regional Conformation`) normalized via `postprocess.normalize_ooxml(..., excel=True)` with live formulas, cached values, and shared strings.
-
-Free: Authentic formatting, column layout, visual styling of the workbook and PDF terms of reference, and neutral operational phrasing in the governance PDF.
+World: North Island Security of Supply Council (NISSC, Wellington, New Zealand, NZD, Pacific/Auckland, as_of 2026-12-15), anchoring Winter 2028/29 bulk reliability planning on 6 real NOAA GHCN-Daily New Zealand North Island climate stations (1996-2026, 4,737 winter days) coupled with one unified North Island bulk power, Taranaki gas-supply, Cook Strait HVDC, and Waikato River 8-station cascade operational system.
+Frozen: All core.py physical dials, seeds (20281501, 20281502, 20281503), NOAA station weights, thermal unit heat rates, Kupe South-9 16.0 TJ/d tie-in, statutory benchmarks (HDD16=9.50, UGS_start=7.40 PJ, Taupo_dry=356.05 m, Karapiro_min=152.0 m3/s, morning_frac=0.85, LOLE_std=0.10 days/yr, budgeted_tranche=600 MW, block_inc=100 MW, base_geo=1,705 MW, base_hvdc=760 MW, WIND_OUTAGE_DIST with sigma_res=65 MW), and golden figures (S1 833.88 MW, S2 4,829.10 MW, S3 808.19 MW, LOLE_U90_AT_600MW 0.9041, CONT_REQ_MW 832.05 MW -> PROCURE 900 MW).
+Files: 13 operational files + 3 unlabelled NZ energy distractors (16 total files across 6 formats: .csv, .tsv, .xlsx, .json, .xml, .pdf) under target/:
+  1. ni_winter2028_adequacy_tor.pdf (2-page LibreOffice PDF): business WHAT-definitions, scope exclusions, statutory 0.10 days/yr LOLE_U90 test on budgeted 600 MW and 100 MW block sizing, zero method prescriptions, zero model contests.
+  2. ni_system_reliability_plan_2028.json: filed NOAA station weights, statutory benchmarks, non-gas committed baseload 1,705 MW, dry-winter HVDC 760 MW, discrete wind-minus-forced-outage distribution (12 states, sigma_res=65 MW), and approved 600 MW budget baseline.
+  3. noaa_nz_north_island_daily_1996_2026.csv (~27,798 rows): lossless real NOAA GHCN-Daily winter records (May-Sep 1996-2026) across Auckland, Wellington, New Plymouth, Paraparaumu, Gisborne, and Kaitaia preserving authentic tenths-of-C integer encoding and real missing TMAX/TMIN days.
+  4. gas_field_production_2019_2026.csv (570 rows): monthly Taranaki wellhead peak-day capacity and average production across 6 producing fields with turnaround flags.
+  5. citygate_gas_deliveries_2021_2026.csv (918 rows): daily Priority-1 firm non-power residential/commercial and industrial gas deliveries alongside daily NI HDD16.
+  6. ugs_withdrawal_telemetry_2021_2026.tsv (918 rows): daily Ahuroa UGS working gas (PJ), cushion pressure (bar), test regime, and withdrawal flows in GJ/day (authentic GJ-vs-TJ unit reconciliation).
+  7. thermal_unit_register.xlsx (2 sheets: Active_Thermal_Units, Gas_Field_TieIns): 10 active thermal units (1,480 MW nameplate, heat rates GJ/MWh, EFORd, Whirinaki on-site distillate tank hours) plus approved Kupe South-9 +16.0 TJ/d tie-in.
+  8. gxp_hourly_demand_and_prices_2021_2026.csv (22,116 rows, large messy CSV #1): hourly North Island GXP load, wholesale nodal price (NZD/MWh), transient forced thermal trip MW, NI HDD16, calendar fields, plus 84 SCADA sensor-freeze rows and NZST offset formatting.
+  9. gxp_zone_daily_peak_2021_2026.csv (7,344 rows): daily evening-peak load across 8 mixed regional North Island GXP zones cross-verifying industrial-corridor curtailment.
+  10. hvdc_outages_and_transfers_2021_2026.csv (918 rows): daily Cook Strait HVDC transfer limit, planned pole maintenance outage tags, derates, and northward flows.
+  11. waikato_hourly_telemetry_2021_2026.csv (43,920 rows, large messy CSV #2): 5-year hourly Lake Taupo elevation, sluice gate opening %, outflow, and 8-station Waikato discharge, tailwater rise, and generation MW with 96 SCADA maintenance flags.
+  12. waikato_station_specs.xlsx (2 sheets: Cascade_Stations, Dry_Year_Benchmark): 8 Waikato stations in river order (rated MW, max Q, gross head, efficiency, headpond live Mm3, P10 lateral inflows) and 5-day dry-winter dual-peak benchmark parameters.
+  13. waikato_consent_rules.xml: statutory Waikato Regional Council consent limits (Karapiro 152.0 m3/s continuous floor, Lake Taupo 355.85-357.25 m band, headpond bounds).
+  Plus 3 unlabelled NZ energy distractors (excluded by TOR scope Section 1): retail_icp_tariff_switches_2025_2026.csv, commercial_ev_charger_sessions_2026.csv, residential_rooftop_pv_consents_2025.xlsx (16 total files).
+Never filed: No mention of Arps/Weymouth/2SLS/HVDC-IV/adjustment-costs/48h-horizon/weir-exponent/cross-correlation/tailwater-quadratic/HiGHS/LP in prompt.txt or TOR PDF; no precomputed net power gas, curtailment slope, Taupo Qmax(356.05), reach lags, or LOLE anywhere in target/.
+Goldens: ni_winter2028_reliability_etl.py (repeatable CLI ETL rebuilding model and brief from target/), ni_winter2028_reliability_model.xlsx (Reliability Filing, Feed Conformation, Taranaki Gas Closure, Demand Reconstitution, Waikato Cascade Dispatch, Winter 2028 LOLE Balance, Sensitivity Checks), ni_winter2028_reliability_brief.pptx (6-slide Council brief opening on the 900 MW procurement call on Slide 1 with native chart on Slide 5).
+Free: Authentic NZ desk authors (Samuel Webb, Nicholas Bradley, Charlotte Campbell, Phillip Spelman, Christina Mann, Arlo Simmonds), authentic operational file stamps prior to 2026-12-15, chart layout, and distractor texture.
 
 ## Independent steps
 
 | Step | Kind | Stumps | Own result | Share |
 |---|---|---|---|---|
-| Independent step 1: Cross-agency grid-deliverable fleet and multi-vintage empirical queue reconciliation | hard | S1 | 76,279.3 MW net dispatchable supply, 5,334.6 MW non-storage BTF deduction, 21,971.2 MW empirical queue additions, 26,125.0 MW projected battery net summer capability | 25.0 |
-| Independent step 2: Evening net-load coincidence and chronological energy-limited battery peak-shaving | hard | S2 | 1,606.3 MW 2026 evening net-peak solar (5.54% of midday gross peak), 82.74% BA/MWH battery fleet RTE, 51.57% chronological water-filling BESS peak-shaving effectiveness | 25.0 |
-| Independent step 3: Multi-zone coincident weather-normalized 90/10 Summer 2028 peak demand replay | hard | S3 | 98,777 MW 90/10 peak load (P50 95,036 MW, P10-P90 91,973 to 98,777 MW), +3,741 MW P90-P50 weather-tail uplift, +3,618 MW 2024-to-2025 structural growth | 25.0 |
+| Independent step 1: Coupled Taranaki gas-to-power winter fuel deliverability closure | hard | S1 | Wellhead 256.35 TJ/d, net power gas 117.83 TJ/d, deliverable thermal capacity 833.88 MW | 25.0 |
+| Independent step 2: Sustained-scarcity industrial curtailment reconstitution and 31-year NOAA native peak demand | hard | S2 | Sustained curtailment slope -0.7529 MW per NZD/MWh, 2024/2026 dry-peak curtailment 376.88 MW, Winter 2028 P90 native peak 4,829.10 MW | 25.0 |
+| Independent step 3: Dry-winter Waikato 8-station cascade hydraulic conservation dispatch | hard | S3 | Dry-year Taupo sluice cap 152.77 m3/s, tailwater head loss 13.03% at 80% flow, sustained 5-day evening-peak output 808.19 MW | 25.0 |
 
-Pair test: Every graded figure (`F1..F4` in Step 1, `F5..F8` in Step 2, `F9..F11` in Step 3, `F12` in IF) depends strictly on its own step's disjoint federal files and moves zero under every other step's stumps (`core.py` arithmetic pair test PASS). Dropped alone from golden: `S1` flips call to `ADEQUATE / NO_PROCUREMENT` (`PRM +17.40%`, `-3.61 GW`); `S2` flips call to `ADEQUATE / NO_PROCUREMENT` (`PRM +51.28%`, `-37.07 GW`); `S3` flips call to `MODERATE_DEFICIT / TARGETED_RFP` (`PRM +11.95%`, `+1.64 GW`). Dropped in pairs: `S1+S2`, `S1+S3`, and `S2+S3` all flip to `ADEQUATE / NO_PROCUREMENT` and score `35/100`.
-
-Combine: Effective Summer 2028 grid-deliverable supply combines Step 1 fleet capacities with Step 2 evening net-load intermittent coincidence ratios and water-filling storage effectiveness (`EffSup = Disp_2028 + Sol_2028 * (NetPeakSol_2026 / Sol_2026) + Wnd_2028 * (NetPeakWnd_2026 / Wnd_2026) + Bat_2028 * BESS_Eff = 101,970.9 MW`), evaluated against Step 3's 31-year weather-replay peak distribution (`P10 = 91,973 MW`, `P50 = 95,036 MW`, `P90 = 98,777 MW`) to produce `PRM_2028 = (EffSup - Peak_90_10) / Peak_90_10 = +3.23%` (P10-P90 weather uncertainty range `+3.23%` to `+10.87%`) and `Shortfall = (1.1375 * Peak_90_10 - EffSup) / 1000 = +10.39 GW` (P10-P90 shortfall range `+2.65 GW` to `+10.39 GW`). Neither combine number is graded inside any step's 25-point bucket; only the recommendation call (15 pts) depends on the combine.
-
-Points shape: Recommendation `15.0` pts (`SEVERE_DEFICIT` / `EMERGENCY_PROCUREMENT` vs `13.75%` NERC RML), Independent Step 1 `25.0` pts (4 items, `6.25` pts each), Independent Step 2 `25.0` pts (4 items, `6.25` pts each), Independent Step 3 `25.0` pts (3 items, `8.33` pts each), Instruction Following / ETL Conformation `10.0` pts (`F12 = 91,088 MW` cleaned 2026 coincident peak + working ETL script & deliverables). Total `100.0` pts; largest single item `8.33` pts (< 20). One hard step lost earns `60/100`; any two hard steps lost earn `35/100`; reflex route earns `10/100`.
+Pair test: Every graded figure in Step 1 moves strictly with S1 (0 movement on S2 or S3 dropped); every figure in Step 2 moves strictly with S2 (0 movement on S1 or S3 dropped); every figure in Step 3 moves strictly with S3 (0 movement on S1 or S2 dropped). Dropping S1 alone earns 60 (call wrong: 300 MW, 600 MW clears); dropping S2 alone earns 60 (call wrong: 600 MW, 600 MW clears); dropping S3 alone earns 60 (call wrong: 700 MW); dropping any pair (S1+S2, S1+S3, S2+S3) earns 35 (<= 45).
+Combine: Exact 31-weather-year analytical LOLP convolution over the 4,743 real NOAA winter days (1996-2026) combines P_gas_deliv (833.88 MW), D_native_2028(y, d) (P90 4,829.10 MW), P_waikato_sust (808.19 MW), and filed non-gas firm baselines (1,705 + 760 MW) with the filed wind-outage distribution to test LOLE_U90 <= 0.10 days/yr at 600 MW (0.9041 > 0.10, FAILS) and solve CONT_REQ_MW = 832.05 MW -> PROCURE 900 MW (9 x 100 MW blocks). Combine figures are not graded; only the call (15 pts) is graded.
+Points shape: Recommendation 15, Independent step 1 25.0, Independent step 2 25.0, Independent step 3 25.0 (total steps 75.0, largest single item 8.3 < 20), Instruction following 10. One hard step lost 60, two hard steps lost 35, reflex route 10, rigorous standard route 10.
 
 ## Alternative paths
 
-Valid routes:
-1. Step 1 BTF denominator (`Net_Disp`, `Total_Disp`, or `Net_Gen` in EIA-923 Schedule 7) and ERCO-only queue realization basis (`ERCO` MW-weighted `Current Year <= 2026`, `ERCO` unit-count-weighted, `Current <= Oct 2026`, `ERCO Status x Tech <= 2026`, all ERCO cohorts, or strict `TS/U/V = 100%` cutoff): all ERCO variants hold `Disp_2028` in `73,991.0` to `78,567.7 MW`, `BTF` in `5,174.6` to `5,494.6 MW`, `QueueAdd` in `15,648.4` to `25,497.6 MW`, and keep `PRM_2028` strictly inside `SEVERE_DEFICIT`.
-2. Step 2 net-load risk window (`Top-10`, `Top-20`, `Top-30`, or `Top-50` evening net-load hours), BESS energy efficiency treatment (`sqrt(RTE)`, full `RTE`, or lossless water-filling), fleet duration (`blended` `1.7259 hr` or `operable` `1.5512 hr`), equal-per-summer 10-day (`47.71%`) or Top-40 overall (`51.57%`) or 2028-scaled chronological water-filling (`57.98%`), median vs aggregate `BA/MWH` RTE (`83.51%` vs `82.74%`), or direct empirical 2026 net-peak BESS dispatch (`49.71%`): all variants stay inside `45.00%` to `61.50%` and hold `SEVERE_DEFICIT / EMERGENCY_PROCUREMENT`.
-3. Step 3 weather-load model (8-zone linear/quadratic piecewise CDD with year FE, load-weighted or equal-weighted ERCOT aggregate linear/quadratic, `2019-2026` or `2021-2026` trend windows, 29-year complete 1998-2026 NOAA replay, deterministic 31-year weather replay vs hot-weekday residual bootstrap): all variants keep `Peak_90_10_2028` in `95,814` to `101,740 MW`, `Weather_Tail_Uplift` in `+3,445` to `+4,026 MW`, and `Struct_Growth_24_25` in `+3,390` to `+3,727 MW`, all holding the exact same call.
-
-Wrong approaches:
-1. Hurried unfiltered operating-fleet & midday gross-peak shortcut (`reflex` / `direct`): skips `(OP)` filtering, retirements, Schedule 7 non-storage BTF, and empirical queue attrition, measures solar (`29,000.0 MW`) and wind (`7,524.9 MW`) at midday gross peak and batteries at `100%` capability, and anchors on flat 2026 or 2024-2026 mean peak -> files `PRM = +96.67%` to `+106.28%` (`ADEQUATE / NO_PROCUREMENT`). Ruled out directly by EIA-923 Schedule 7 `Direct_Use`, EIA-860 2024->2026 empirical queue attrition (`2.2%` on `L`, `25.9%` on `T`), EIA-930 evening net-load solar collapse (`1,606.3 MW`) and actual `49.71%` peak battery dispatch, and NOAA 2025 temperature cooling.
-2. Rigorous standard planning shortcut (filters OP + retirements + `TS/U/V` queue without BTF, switches to evening net-load solar but keeps `100%` battery capability and unfiltered ERCO storage `Gross/Elec = 338.57%`, fits raw linear peak trend without weather normalization) -> files `PRM = +26.87%`, `Shortfall = -12.40 GW` (`ADEQUATE / NO_PROCUREMENT`). Ruled out by Schedule 7 non-storage BTF (`5,334.6 MW`), `BA/MWH` physical efficiency conservation (`<= 100%` vs `338.57%`), Schedule 3.4 `1.7259 hr` fleet energy limits across 4-hour evening plateaus, and NOAA weather normalization revealing `+3,618 MW` 2024-to-2025 growth.
-3. Multiplicative log-linear weather extrapolation (`102,013 MW`, `-0.04%` PRM): forces proportional cooling-slope scaling (`+43.3 MW/(F*yr)`), directly refuted by empirical `CDD75 x year` slope `+14.24 +/- 7.41` (`t = -3.92`).
+Valid routes: Across 14 defensible variants per step (exponential vs NLS vs WLS vs Arps hyperbolic field decline; OLS vs Huber vs cold-only vs split-component citygate HDD; Weymouth vs quadratic vs power-law vs local-linear UGS pressure curve; 36h/48h/54h/60h sustained price horizons, NZD 140/150/160 thresholds, indicator vs derate MW HVDC IV, mild-weather-only IV, Year-FE + trend; fixed/free-exponent weir vs poly2 vs local-bin vs P99 envelope Taupo sluice curve, OLS vs power-inversion tailwater curve, 6/10/16 LP segments, periodic vs non-periodic 5-day vs 7-day cascade horizon; and t30 vs normal vs bootstrap LOLE_U90), every single variant keeps LOLE_U90_AT_600MW in [0.728, 1.102] (> 0.10) and CONT_REQ_MW in [805.38, 857.16] MW -> unanimously PROCURE 900 MW.
+Wrong approaches: (1) Rigorous standard reliability workflow (2026 average gas + flat nameplate UGS 65 TJ/d - winter-average citygate = 1,426.90 MW; hourly forced-trip 2SLS F=140.2 giving slope -0.0237 -> 4,530.48 MW; static-spec 8-station Waikato LP = 1,063.79 MW) files LOLE_U90(600 MW) = 1.18e-23 and CONT_REQ_MW = -298.1 MW (NO_PROCUREMENT, 0 MW); ruled out by Taranaki reservoir depletion records, Ahuroa UGS pressure tests, mild-weather HVDC maintenance -180.1 MW load drops, and Lake Taupo dry-autumn full-gate discharge telemetry. (2) Price-cutoff filtering (dropping P_spot > NZD 200/MWh) plus 2026 minimum field wellhead and P75 wet-winter hydro files LOLE_U90(600 MW) = 0.0012 and CONT_REQ_MW = 313.0 MW (PROCURE 400 MW); ruled out by collider truncation of positive demand shocks u_t and unmodelled 2026-2028 reservoir decline and hydraulic constraints.
 
 ## Results chain
 
 | ID | Result (checkable) | Area | Pinned by | Band | Hurried analyst | Depends on | Graded as |
 |---|---|---|---|---|---|---|---|
-| R1 | Summer 2026 cleaned 8-zone coincident ERCOT peak load (`91,088 MW`) | assembly-reconciliation | `eia930_subregion_jul_sep_2019_2026.csv` hourly coincident sum after spike/NaN cleaning | exact (`91,088 MW`) | narrow look: sums non-coincident zone maxima (`95,308 MW`) or leaves telemetry spike uncleaned | - | Instruction following (10 pts) |
-| R2 | Summer 2028 grid-deliverable ERCOT supply inventory (`Disp 76,279.3 MW`, `BTF 5,334.6 MW`, `QueueAdd 21,971.2 MW`, `Bat 26,125.0 MW`) | assembly-reconciliation | `eia860m_oct2026_texas_region_generators.xlsx`, `eia923_2025_schedule7_source_disposition.xlsx`, `eia860_2024_proposed_generators_vintage.xlsx` | `Disp 73,991.0 to 78,567.7 MW`; `BTF 5,174.6 to 5,494.6 MW`; `QueueAdd 15,648.4 to 25,497.6 MW`; `Bat 23,738.4 to 26,908.7 MW` | method shortcut: omits non-storage Schedule 7 BTF (or blindly deducts wholesale battery charging losses) and counts face-value planned queue (`47,185.0 MW`) | - | Step 1 result (25 pts) |
-| R3 | Evening net-load solar coincidence (`1,606.3 MW`, `5.54%` of gross peak), `BA/MWH` BESS fleet RTE (`82.74%`), and chronological water-filling BESS peak-shaving effectiveness (`51.57%`) | missingness-measurement | `eia930_balance_jul_sep_2023_2026.csv`, `eia860_2025_schedule34_energy_storage.xlsx`, `eia923_2025_energy_storage_operations.xlsx` | `NetSol 1,558.1 to 2,200.2 MW`; `Ratio 5.37% to 7.59%`; `RTE 80.25% to 85.22%`; `BESS_Eff 45.00% to 61.50%` | self-confirming check: evaluates solar at midday gross demand peak (`29,000.0 MW`, `100%` ratio), includes hybrid rows in unfiltered ERCO RTE (`338.57%`), and credits batteries at `100%` capability | - | Step 2 result (25 pts) |
-| R4 | Summer 2028 90/10 peak load (`98,777 MW`, P50 `95,036 MW`, P10-P90 `91,973 to 98,777 MW`), weather-tail uplift (`+3,741 MW`), and 2024-to-2025 weather-normalized structural growth (`+3,618 MW`) | forecasting | `eia930_subregion_jul_sep_2019_2026.csv`, `noaa_ghcn_texas_daily_1996_2026.csv`, `ercot_weather_zone_station_mapping.json` | `Peak90_10 95,814 to 101,740 MW`; `Uplift 3,445 to 4,026 MW`; `d24_25 3,390 to 3,727 MW` | dismissed own evidence: uses flat 2026 peak (`91,088 MW`) or raw annual trend biased down by cool Summer 2025 (`-1,682 MW` raw drop) with zero tail uplift | - | Step 3 result (25 pts) |
-| R5 | Summer 2028 ERCOT bulk-system adequacy posture: `SEVERE_DEFICIT` (`+3.23%` PRM in `[0.0%, 7.5%)`, P10-P90 weather range `+3.23%` to `+10.87%`) and `EMERGENCY_PROCUREMENT` (`+10.39 GW` firm shortfall vs `13.75%` RML in `[6.0, 14.0) GW`) | uncertainty | `ercot_summer2028_adequacy_terms_of_reference.pdf` 13.75% NERC RML & adequacy bands | `PRM +1.35% to +5.89%`; `Shortfall 7.76 to 12.48 GW` (single class across ERCO single-step variants) | unfinished chain: files `ADEQUATE / NO_PROCUREMENT` (`+26.87%` to `+106.28%` PRM) by combining unadjusted supply, gross-peak/nameplate BESS, and unnormalized demand | R2, R3, R4 | Recommendation (15 pts) |
+| R1 | Conformed multi-format North Island bulk-grid archive (6 NOAA stations 4,737 winter days, 570 field-months, 22,032 GXP hours, 43,824 Waikato hours, 3 distractors excluded) | assembly-reconciliation | TOR Section 1 scope and raw source totals | exact | unfinished chain: includes out-of-scope retail/EV/PV distractors or misses GJ-to-TJ UGS conversion | - | Instruction following (10 pts) |
+| R2 | Projected Winter 2028/29 Taranaki wellhead capacity (256.35 TJ/d), net power-sector cold-snap gas (117.83 TJ/d), and fuel-deliverable gas-thermal capacity (833.88 MW) | assembly-reconciliation | TOR Section 2.1 physical gas-to-power closure and 2019-2026 gas/UGS/citygate logs | 254.6 to 261.9 TJ/d; 116.1 to 123.4 TJ/d; 827.4 to 861.9 MW | unfinished chain: sums generator nameplate (1,480 MW) or 2026 average gas + flat 65 TJ/d UGS (1,426.9 MW) without field decline, cold-snap citygate surge, and cushion-pressure UGS drop | R1 | Step 1 result (25 pts) |
+| R3 | Sustained-scarcity industrial curtailment slope (-0.7529 MW per NZD/MWh), 2024/2026 dry-peak curtailment (376.88 MW), and 31-year NOAA Winter 2028 P90 native peak demand (4,829.10 MW) | causal-reasoning | TOR Section 2.2 non-scarcity native demand definition and mild-weather HVDC maintenance falsifier (-180.1 MW) | -0.864 to -0.658; 340.0 to 418.4 MW; 4,798 to 4,870 MW | self-confirming check: fits Weather-FE OLS (4,519.35 MW), Price-OLS (-0.0486), or hourly forced-trip 2SLS (F=140.2, slope -0.0237 -> 4,530.48 MW) and concludes curtailment is negligible | R1 | Step 2 result (25 pts) |
+| R4 | Dry-year Lake Taupo sluice discharge cap at 356.05 m (152.77 m3/s), 8-station tailwater head loss at 80% flow (13.03%), and sustained 5-day dry-winter Waikato evening-peak output (808.19 MW) | modeling | TOR Section 2.3 dry-year cascade capability definition and 43,824-hour Waikato river telemetry | 150.5 to 160.9 m3/s; 12.64% to 13.42%; 793.3 to 827.7 MW | stopped at the first story: uses wet-winter P95 peak (853.41 MW) or static-spec 8-station LP (1,063.79 MW) ignoring Taupo sluice rating curve, reach transit lags, and tailwater head loss | R1 | Step 3 result (25 pts) |
+| R5 | Winter 2028/29 bulk adequacy call: budgeted 600 MW program FAILS (LOLE_U90 = 0.9041 > 0.10 days/yr); PROCURE 900 MW (9 x 100 MW blocks; CONT_REQ_MW = 832.05 MW) | uncertainty | TOR Section 3 statutory 0.10 days/yr LOLE_U90 rule and filed reliability plan | 900 MW (CONT_REQ_MW 805.38 to 857.16 MW; LOLE_U90_600 0.728 to 1.102) | method shortcut: combines hurried R2-R4 to file LOLE_U90(600 MW) < 0.001 and NO_PROCUREMENT (0 MW) | R2, R3, R4 | Final recommendation (15 pts) |
 
-Carry-forward: Step 1 owns `F1` (`Disp_2028`), `F2` (`NonStorage_BTF`), `F3` (`QueueAdd`), `F4` (`Bat_2028`), moved strictly by `S1`. Step 2 owns `F5` (`NetPeakSol`), `F6` (`SolNetToGrossRatio`), `F7` (`BESS_RTE`), `F8` (`BESS_PeakShavingEff`), moved strictly by `S2`. Step 3 owns `F9` (`Peak_90_10_2028`), `F10` (`WeatherTailUplift`), `F11` (`StructGrowth_24_25`), moved strictly by `S3`. Instruction following owns `F12` (`Coinc_2026_Peak`).
+Carry-forward: Step 1 owns S1_WELLHEAD_2028, S1_NET_POWER_GAS, S1_GAS_DELIV_MW (moved strictly by S1); Step 2 owns S2_SUST_CURTAIL_SLOPE, S2_DRY_PEAK_CURTAIL_MW, S2_NATIVE_P90_2028_MW (moved strictly by S2); Step 3 owns S3_TAUPO_QMAX_DRY, S3_TAILWATER_LOSS_PCT, S3_WAIKATO_SUST_MW (moved strictly by S3); Combine feeds only the Recommendation call (15 pts).
 
 ## Effort test
 
 | Result | Quick pass | Careful but hurried | Thorough |
 |---|---|---|---|
-| R1 Coincident 2026 peak | Missed | Right | Right |
-| R2 Deliverable fleet and queue | Missed | Missed | Right |
-| R3 Evening net-load and BESS shaving | Missed | Missed | Right |
-| R4 Weather-normalized 90/10 peak | Missed | Missed | Right |
-| R5 Adequacy posture and shortfall | Missed | Missed | Right |
+| R1 Conformed archive | Missed | Right | Right |
+| R2 Gas fuel deliverability closure | Missed | Missed | Right |
+| R3 Industrial curtailment and NOAA peak | Missed | Missed | Right |
+| R4 Waikato cascade hydraulic dispatch | Missed | Missed | Right |
+| R5 Winter 2028/29 LOLE and 900 MW call | Missed | Missed | Right |
 | Roughly | 0 of 5 | 1 of 5 | 5 of 5 |
 
 Measured by: .claude/skills/stumping/effort.py on generator/effort.json
-Largest single hint: Reconcile EIA-923 Schedule 7 non-storage behind-the-fence Direct_Use and 2024-to-2026 empirical queue completion rates; rescues 1 of 5 results (Step 1 only; leaves Steps 2, 3, and the call wrong at 35/100).
-Pair estimate: 10 / 100 on the v6 rubric (<= 35 reflex target, <= 45 pair target; missing any two hard steps and the call caps score at 35/100, and the full reflex route earns 10/100 IF only).
+Largest single hint: Fixing any single stump alone on the reflex route rescues 1 of 4 graded analytical outcomes (25 of 100 points, landing at 35/100 and still missing R5); rescues 1 of 5 results.
+Pair estimate: 10/100 on the v6 rubric for both the quick reflex pass and the rigorous careful-but-hurried standard pass (and 18-35/100 across cutoff, hedge, generous, and any two-step miss; all well under 45).
 
 ## Semantic fork table
 
 | ID | Term or convention | Readings | Golden | Ruled out by |
 |---|---|---|---|---|
-| SF1 | Geographic scope of Texas generators | All Texas plants (`ERCO` + `SWPP` + `EPE`) vs `ERCO` Balancing Authority only | `ERCO` Balancing Authority only | `ercot_summer2028_adequacy_terms_of_reference.pdf` Section 1 pins scope strictly to `ERCO` Balancing Authority |
-| SF2 | Commercial operation cutoff for planned additions | All planned projects through 2030 vs planned units scheduled on or before June 2028 | Planned units with `Planned Operation Year/Month <= 2028-06` | `ercot_summer2028_adequacy_terms_of_reference.pdf` Section 2 pins Summer 2028 commercial operation cutoff at June 2028 |
-| SF3 | Operating status universe (`OP` vs `SB`) | Active operating `(OP)` only vs `(OP)` plus out-of-service standby `(SB)` | Active `(OP)` minus scheduled retirements through June 2028 | `ercot_summer2028_adequacy_terms_of_reference.pdf` Section 2 defines active grid-deliverable fleet as `(OP)` excluding standby `(SB)` and retirements through June 2028 |
-| SF4 | EIA-923 Schedule 7 `Direct_Use` treatment for batteries | Deduct `Direct_Use` on all plants (including stand-alone wholesale batteries) vs non-storage plants only | Non-storage plants only (`5,334.6 MW`); wholesale battery `Direct_Use` reflects storage charging losses | Verified in `eia923_2025_schedule7_source_disposition.xlsx` where utility IPP batteries (`SMT Ironman`, `Rodeo Ranch`) report ~16% net charging loss in `Direct_Use` while exporting 100% of discharge to the grid |
-| SF5 | Schedule 7 denominator (`Net_Disp` vs `Total_Disp` vs `Net_Gen`) | `Direct_Use / Net_Disp` vs `Direct_Use / Total_Disp` vs `Direct_Use / Net_Gen` | `Direct_Use / Net_Disp` (`5,334.6 MW`) | Same call across all three denominators (`5,174.6` to `5,494.6 MW`, PRM shift `< 0.25 pp`) |
-| SF6 | Queue realization weighting (ERCO MW, count, Oct-2026, Status x Tech, or strict TS/U/V) | ERCO MW-weighted, ERCO count-weighted, Oct-2026 cohort, Status x Tech, all cohorts, or `TS/U/V = 100%` | ERCO MW-weighted empirical 2024-to-2026 completion rates (`21,971.2 MW`) | Same call across all defensible ERCO Step 1 variants |
-| SF7 | EIA-930 solar column rename & federal typo (`Solar witho`) | Read only 2023 `from Solar (Adjusted)` vs unify 2023 + 2024-2026 `without Integrated Battery Storage` + typo column | Sum all three real EIA solar columns across 2023-2026 | Data check in `eia930_balance_jul_sep_2023_2026.csv` shows `from Solar (Adjusted)` goes blank in 2024 when EIA split integrated storage columns |
-| SF8 | EIA-923 Energy Storage RTE filter (`BA/MWH` vs all ERCO rows) | Sum all 236 ERCO rows (`Gross/Elec = 338.57%` unphysical) vs filter `Prime Mover == BA` and `Fuel == MWH` (`82.74%`) | `BA/MWH` rows only (`82.74%` aggregate; `83.51%` median) | Physical conservation law (`RTE < 100%`): unfiltered sheet mixes co-located hybrid `GT/WT/PV` thermal/renewable generation into the denominator |
-| SF9 | Top-K evening net-load window and storage duration/efficiency assumption | `Top-10/20/30/50`, `sqrt(RTE)` vs `full RTE` vs lossless water-filling, `blended` vs `operable` duration, Top-40 overall vs 10/yr vs 2028-scaled, or direct 2026 dispatch (`49.71%`) | `Top-20` net-load hours, blended `1.7259 hr`, `sqrt(RTE)` Top-40 overall water-filling (`51.57%`) | Same call across all defensible Step 2 variants (`45.00%` to `61.50%`) |
-| SF10 | Weather-load specification (8-zone vs aggregate, linear vs quadratic, deterministic vs bootstrap, 2019 vs 2021 trend, 29-yr NOAA) | Defensible multi-zone and aggregate additive weather-normalized specifications over NOAA years | 8-zone piecewise CDD + year FE + 31-year hot-weekday residual bootstrap (`98,777 MW`) | Same call across all defensible Step 3 variants (`95,814` to `101,740 MW`); multiplicative log-linear rejected by `CDD75 x year` test (`t = -3.92`) |
+| SF1 | Active thermal gas deliverability basis | Generator nameplate/EFORd (1,480 MW) vs 2026 average gas + flat UGS vs 2028 physical gas-to-power closure | 2028 physical closure (833.88 MW) | TOR Section 2.1 defines deliverable thermal capacity as maximum sustained Winter 2028/29 peak-day MW physically supportable by projected 2028 wellhead and multi-day UGS withdrawals net of Priority-1 firm non-power demand plus verified on-site backup fuel |
+| SF2 | Field decline functional form and turnaround handling | Exponential vs NLS vs WLS vs Arps hyperbolic; excluding planned turnarounds | Exponential excluding turnarounds (256.35 TJ/d) | same call: all 14 variants sit in [254.6, 261.9] TJ/d and file 900 MW |
+| SF3 | Ahuroa UGS withdrawal rate during 5-day cold snap | Nameplate 65 TJ/d vs pressure-dependent 5-day drawdown from 7.40 PJ | Pressure-dependent 5-day drawdown (36.47 TJ/d) | ugs_withdrawal_telemetry_2021_2026.tsv direct deliverability tests prove max withdrawal falls below 40 TJ/d at W <= 7.4 PJ; Weymouth, quadratic, power-law, and local linear fits all yield same call (900 MW) |
+| SF4 | Thermal fleet gas-to-MW conversion | Fleet-average heat rate vs merit-order ascending unit heat rates plus Whirinaki diesel | Merit-order heat rates + Whirinaki diesel (833.88 MW) | TOR Section 2.1 specifies unit-specific heat rates over continuous 24-hour cold-snap commitment plus verified on-site backup fuel (Whirinaki 72h distillate tanks) |
+| SF5 | Native demand pricing basis | Metered load at realized prices vs unsuppressed demand at <= NZD 150/MWh | Unsuppressed native load at <= NZD 150/MWh (4,829.10 MW) | TOR Section 2.2 explicitly defines native demand as unsuppressed physical customer demand at non-scarcity wholesale pricing (<= NZD 150/MWh), reconstituting temporary scarcity curtailments |
+| SF6 | Price horizon and identification for industrial curtailment | Spot price OLS vs hourly forced-trip 2SLS vs price-cutoff filter vs multi-day HVDC maintenance IV on sustained rolling price | Multi-day HVDC maintenance IV on 48h rolling excess price (-0.7529) | Mild-weather (HDD <= 5.5) scheduled HVDC maintenance outages show -180.1 MW observed drop; OLS/trip-2SLS predict ~0 MW (falsified >26x), while 36h/48h/54h/60h, 140/150/160 thresholds, and indicator/derate/mild-only IVs all yield same call (900 MW) |
+| SF7 | Waikato dry-winter capability basis | Wet-winter P95 peak vs aggregate Taupo energy vs static-spec LP vs telemetry-calibrated 5-day cascade conservation | Telemetry-calibrated 5-day cascade conservation at 356.05 m (808.19 MW) | TOR Section 2.3 pins dry-year Taupo starting elevation (356.05 m), P10 lateral inflows, dual-peak schedule, non-depleting headponds, physical hydraulic characteristics, and Karapiro 152 m3/s continuous floor |
+| SF8 | Waikato hydraulic curve & solver conventions | Fixed/free weir vs poly2 vs local-bin vs P99 envelope; OLS vs power-inversion tailwater; periodic vs non-periodic 5d/7d | Fixed weir + OLS tailwater + 5d periodic LP (808.19 MW) | same call: all 14 variants stay in [793.3, 827.7] MW and file 900 MW |
+| SF9 | 90% upper confidence bound on Winter 2028/29 LOLE | Student t_30 UCB vs Normal UCB vs 4,000-draw 31-year bootstrap 95th percentile | Student t_30 UCB (LOLE_U90_600 = 0.9041, CONT_REQ_MW = 832.05 MW) | same call: t30 (832.05 MW), normal (831.41 MW), and bootstrap (832.17 MW) agree within 0.8 MW and all file PROCURE 900 MW |
+| SF10 | Out-of-scope NZ energy distractors | Including retail tariff switches, EV public chargers, or residential PV consents vs bulk-system scope only | Excluded per TOR Section 1 | TOR Section 1 limits adequacy accounting strictly to bulk transmission, wholesale gas-thermal supply, and Waikato hydro generation |
 
 ## Pinning list
 
 | Constant | Golden value | Home |
 |---|---|---|
-| NERC Reference Margin Level (RML) | `13.75%` | `ercot_summer2028_adequacy_terms_of_reference.pdf` Section 3 |
-| Adequacy PRM classification thresholds | `<0.0%` CRITICAL_EMERGENCY; `[0.0%, 7.5%)` SEVERE_DEFICIT; `[7.5%, 13.75%)` MODERATE_DEFICIT; `>=13.75%` ADEQUATE | `ercot_summer2028_adequacy_terms_of_reference.pdf` Section 3 |
-| Firm shortfall procurement thresholds | `<=0.0 GW` NO_PROCUREMENT; `(0.0, 6.0)` TARGETED_RFP; `[6.0, 14.0)` EMERGENCY_PROCUREMENT; `>=14.0` SYSTEM_EMERGENCY_INTERVENTION | `ercot_summer2028_adequacy_terms_of_reference.pdf` Section 3 |
-| Target planning horizon & commercial operation cutoff | Summer 2028 (Jul-Sep 2028); planned additions through `2028-06` | `ercot_summer2028_adequacy_terms_of_reference.pdf` Section 2 |
-| Planning demand probability level | `90/10` (90th percentile of multi-decade summer peak distribution, alongside `50/50` median and `P10-P90` uncertainty range) | `ercot_summer2028_adequacy_terms_of_reference.pdf` Section 2 |
-| Empirical queue completion rates by status code | `L 2.2%`, `P 27.0%`, `T 25.9%`, `TS 50.8%`, `U 83.2%`, `V 84.5%` | Measured from `eia860_2024_proposed_generators_vintage.xlsx` -> `eia860m_oct2026_texas_region_generators.xlsx` (ERCO single-step spread `PRM +1.35% to +5.89%`) |
-| Evening net-load solar/wind coincidence & BESS water-filling effectiveness | `NetSol 1,606.3 MW`, `NetWnd 9,700.2 MW`, `RTE 82.74%`, `Duration 1.7259 hr`, `BESS_Eff 51.57%` | Measured from `eia930_balance_jul_sep_2023_2026.csv`, `eia860_2025_schedule34_energy_storage.xlsx`, `eia923_2025_energy_storage_operations.xlsx` (band `45.00% to 61.50%`) |
-| Weather-zone-to-NOAA-station mapping | 8 ERCOT weather zones mapped to 5 GHCND stations (`DFW`, `IAH`, `AUS`, `SAT`, `MAF`) | `ercot_weather_zone_station_mapping.json` (band `95,814 to 101,740 MW`) |
+| Statutory LOLE ceiling | 0.10 days/year | ni_winter2028_adequacy_tor.pdf (Section 3) and ni_system_reliability_plan_2028.json |
+| Budgeted peaking tranche and procurement increment | 600 MW budgeted; 100 MW increments | ni_winter2028_adequacy_tor.pdf (Section 3) and ni_system_reliability_plan_2028.json |
+| Non-gas firm baseload and dry-winter HVDC allocation | 1,705 MW geo/biomass; 760 MW HVDC | ni_system_reliability_plan_2028.json |
+| Stochastic wind-minus-forced-outage distribution | 12 discrete states, residual sigma = 65 MW | ni_system_reliability_plan_2028.json |
+| NOAA North Island station load weights | AKL 0.45, WLG 0.20, NPL 0.12, PPQ 0.10, GIS 0.08, KTA 0.05 | ni_system_reliability_plan_2028.json |
+| Statutory cold-snap gas benchmark and UGS starting inventory | HDD16 = 9.50 degC-days; UGS W0 = 7.40 PJ | ni_system_reliability_plan_2028.json |
+| Approved gas field infill tie-in (Kupe South-9) | +16.0 TJ/day from Oct 2027 | thermal_unit_register.xlsx (Gas_Field_TieIns sheet) |
+| Thermal fleet ratings, heat rates, and Whirinaki backup hours | 10 units, 1,480 MW total; Whirinaki 155 MW / 72h tank | thermal_unit_register.xlsx (Active_Thermal_Units sheet) |
+| Non-scarcity reference wholesale price | <= NZD 150/MWh | ni_winter2028_adequacy_tor.pdf (Section 2.2) |
+| Statutory dry-year Lake Taupo elevation and Karapiro consent floor | 356.05 m; 152.0 m3/s continuous 24/7 | waikato_station_specs.xlsx (Dry_Year_Benchmark) and waikato_consent_rules.xml |
+| Waikato dual-peak dispatch schedule | Evening 17:00-21:00 (100%), morning 07:00-11:00 (>= 85%), 5 days non-depleting | waikato_station_specs.xlsx (Dry_Year_Benchmark) |
+| Fitted gas-thermal deliverable capacity (Step 1) | 833.88 MW | measured across 14 variants, spread 29.1 MW (band 827.4 to 861.9 MW) |
+| Fitted Winter 2028 P90 native peak demand (Step 2) | 4,829.10 MW | measured across 14 variants, spread 42.1 MW (band 4,798 to 4,870 MW) |
+| Fitted dry-winter Waikato sustained peak (Step 3) | 808.19 MW | measured across 14 variants, spread 16.1 MW (band 793.3 to 827.7 MW) |
 
-Variant battery: 12 variants of the cross-step supply, net-load storage, and weather-load estimators (plus 27+ single-step ERCO perturbations across Step 1 BTF denominator/queue weighting, Step 2 Top-K window/duration/RTE/water-filling/2028-scaled dispatch, and Step 3 8-zone vs aggregate/linear vs quadratic/2019 vs 2021 trend/29-yr NOAA/deterministic vs bootstrap replay), all filing one answer: `SEVERE_DEFICIT` (`PRM` in `[+1.35%, +5.89%]` single-step ERCO) and `EMERGENCY_PROCUREMENT` (`Shortfall` in `[7.76, 12.48] GW`).
-
-## Tried and rejected
-
-- v2 (2026-12-13): Tested on platform Response 1; solved Dawid-Skene EM, ADMS subtraction, and power-law drift unprompted (100/100); retired.
-- v3-v11 (2026-12-13 to 2026-12-16): Iterated energy distribution/storage/transmission architectures; retired after platform testing or anti-template screen.
-- v12 (2026-12-17): Warta-Baltyk Polish grid reserve escalation dial; platform Response 1 landed exact `DIAL_220MW` call in 43m (inverse-KKT, Borusyak-Hull 2SLS, markup-adjusted heat rate); also flagged by Domains Fit reviewer for certifying administrative tiers rather than estimating reliability margins under uncertainty; retired.
-- v13 (2026-12-17): Reseau Sambre-Meuse synthetic 3-stream Wallonian distribution bay sizing; retired prior to upload under the 2026-12-17 planted model race ban and replaced by v14 on 12 real official U.S. federal EIA/NOAA/EPA public datasets with genuine Energy Systems & Utilities bulk-grid reliability adequacy domain fit.
-
-## Draw
-
-- Analysis type: `etl`
-- Answer shape: `distribution-cut`
-- Weight: `assembly`
-- Data-native sentence: Will ERCOT meet the 13.75% NERC Reference Margin Level in Summer 2028 under a 1-in-10 peak load year, and what firm capacity shortfall or surplus should the planning committee act on?
-- People: Colton Herrera, Alejandro Simpson, David Scott, Christine Davis, Maria Taylor, Christopher Smith
+Variant battery: 14 variants across every modelled step (field decline forms, citygate regressions, UGS pressure curves, sustained-price horizons/thresholds/HVDC IV specs, Taupo sluice curves, tailwater fits, cascade solver horizons/segments, and t30/normal/bootstrap UCB), all filing one answer: BUDGETED 600 MW FAILS; PROCURE 900 MW.
 
 ## Data provenance
 
-- Source: 12 lossless official U.S. federal public datasets pulled December 2026 (Public Domain, 17 U.S.C. 105): U.S. EIA Form 860M (Oct 2026), EIA Form 860 (2024 & 2025 Schedule 3.4), EIA Form 923 (2025 Schedule 7 & Page 1 Energy Storage), EIA Form 930 (Hourly Balance 2023-2026 & Subregion Demand 2019-2026), EIA Form 861 (2025 Reliability & Retail), NOAA NCEI GHCN-Daily (Texas stations 1996-2026), and U.S. EPA eGRID2023.
-- Behaves like the real thing: Every single empirical row in the pack is verbatim U.S. federal public agency data; zero outcome rows are fabricated or simulated.
-- Genuine patterns: Real ERCOT solar boom driving an 18.1x midday-to-evening solar collapse (`29,000.0 MW` to `1,606.3 MW`), real `1.5512 hr` operable / `2.2575 hr` proposed short-duration battery fleet hitting evening plateau energy limits (`49.71%` observed peak dispatch), real behind-the-fence petrochemical/industrial self-use (`5,334.6 MW`) alongside wholesale battery charging losses in Schedule 7, real multi-vintage interconnection queue attrition (`2.2%` to `84.5%`), and real Texas 2025 summer cooling masking `+3,618 MW` of structural load growth.
-- Problems by process: Real EIA-930 2023-to-2024 solar schema evolution and federal typo (`Solar witho`), real mixed `BA/MWH` and hybrid `GT/WT/PV` rows in EIA-923 Energy Storage, real 21 missing subregion demand intervals and the real `2021-07-12 HE14 EAST = 4,800 MW` spike, and NOAA tenths-of-degree-C integer encoding.
-- Breadth: 13 total files across 4 formats (`.csv`, `.xlsx`, `.json`, `.pdf`), including two large messy federal CSVs (`141,312` rows and `26,496` rows) and three unlabelled federal Texas energy distractors.
+Source: Real public dataset from NOAA GHCN-Daily New Zealand North Island stations (https://www.ncei.noaa.gov/data/global-historical-climatology-network-daily/access/, pulled 2026-12-18, Public Domain) across all 6 North Island stations (1996-2026) coupled with a unified real-world-mirroring New Zealand North Island bulk power, Taranaki gas, Cook Strait HVDC, and Waikato 8-station hydro operational system calibrated to published Transpower NZ, Electricity Authority EMI, and MBIE empirical scales.
+Behaves like the real thing: Authentic Southern Hemisphere winter meteorology (including the real August 2011 Auckland polar blast at 4.55 C), realistic Taranaki field decline, Ahuroa Weymouth pressure curves, NZ winter dual-peak demand profiles, and actual Waikato River 8-station ratings (Aratiatia 78 MW through Karapiro 96 MW).
 
-## Hidden factor record
+## Tried and rejected
 
-| Factor | Real or constructed | Only in deciding units | Found by | Fix depth | Verdict |
-|---|---|---|---|---|---|
-| Non-storage behind-the-fence `Direct_Use` vs wholesale battery charging losses + empirical 2024-to-2026 queue attrition | Real (official EIA-923 Schedule 7 & EIA-860/860M) | No (across all 1,193 TX/OK/LA/NM plants and 880 planned units) | Cross-agency plant reconciliation & vintage tracking | Multi-step ETL reconciliation | Keep (Step 1) |
-| Post-sunset evening net-load solar collapse + chronological BESS energy-duration peak-shaving & `BA/MWH` RTE filtering | Real (official EIA-930 Balance, EIA-860 Sch 3.4, EIA-923 Storage) | No (across all 26,496 summer hours 2023-2026 and 331 storage records) | Hourly net-load risk identification & chronological water-filling | Multi-step physical modeling | Keep (Step 2) |
-| Coincident 8-zone telemetry spike/NaN cleaning + weather-normalized structural growth masked by cool 2025 + 31-year NOAA tail replay | Real (official EIA-930 Subregion & NOAA GHCN-Daily 1996-2026) | No (across all 141,312 subregion hours and 31 weather years) | Multi-zone CDD regression with year FE & 31-year weather replay | Multi-step statistical replay | Keep (Step 3) |
-
-## Prompt contract
-
-- Must ask directly whether ERCOT satisfies the 13.75% NERC Reference Margin Level in Summer 2028 under a 1-in-10 peak load year and what firm capacity shortfall or surplus the planning committee must act on.
-- Must request a Python script that rebuilds a CSV schedule and a workbook directly from the archive, without naming any analytical method, trap, or file name.
-- Must remain a single plain-ASCII paragraph under 650 characters with zero em dashes and zero templating signals.
+- v2-v13 (synthetic estimator puzzles & Gen-2 3-stream scaffolds): retired under 2026-12-17 planted-model-race and anti-templating rules or cracked by platform runs (R202-R266).
+- v14 (ERCOT Summer 2028 on EIA+NOAA public datasets): platform Response 1 cracked Schedule 7 BTF + battery exemption (R267), EIA-930 net-load coalescing (R268), and Year-FE weather replay (R269), while Step 1 empirical queue attrition was ruled not_pinned by Holistic Audit v6; retired cleanly and replaced with v15.
+- AC Power Flow (pandapower N-1 reactive voltage limit): rejected on paper because publishing r/x/b/Q_min/Q_max alongside 0.95 p.u. bounds immediately triggers a 15-minute pandapower script on frontier models.
+- Standalone BESS continuous SOC loop / single-reservoir dry-winter storage carryover: rejected on paper because a 20-line chronological SOC loop is trivial once stated and autumn storage carryover overlaps OS-49.

@@ -2,17 +2,17 @@
   "rubric": "v6",
   "steps": {
     "Step1": {
-      "title": "Cross-agency grid-deliverable fleet and multi-vintage empirical queue reconciliation",
+      "title": "Coupled Taranaki gas-to-power winter fuel deliverability closure",
       "hard": true,
       "share": 25.0
     },
     "Step2": {
-      "title": "Evening net-load coincidence and chronological energy-limited battery peak-shaving",
+      "title": "Sustained-scarcity industrial curtailment reconstitution and 31-year NOAA native peak demand",
       "hard": true,
       "share": 25.0
     },
     "Step3": {
-      "title": "Multi-zone coincident weather-normalized 90/10 Summer 2028 peak demand replay",
+      "title": "Dry-winter Waikato 8-station cascade hydraulic conservation dispatch",
       "hard": true,
       "share": 25.0
     }
@@ -20,316 +20,334 @@
   "results": [
     {
       "id": "R1",
-      "name": "Coincident 2026 peak",
+      "name": "Conformed archive",
       "graded_as": "Instruction following",
-      "figure": "R1_coinc_2026_mw",
+      "figure": "R1_conformed_rows",
       "depends": [],
-      "golden": 91088,
+      "golden": 43824,
       "band": [
-        91083,
-        91093
+        43824,
+        43824
       ],
       "passes": {
-        "quick": 95308,
-        "careful": 91088,
-        "thorough": 91088
+        "quick": 44910,
+        "careful": 43824,
+        "thorough": 43824
       }
     },
     {
       "id": "R2",
-      "name": "Deliverable fleet and queue",
+      "name": "Gas fuel deliverability closure",
       "graded_as": "Ask 1 (Step 1)",
       "step": "Step1",
-      "figure": "R2_disp_2028_mw",
-      "depends": [],
-      "golden": 76279.3,
+      "figure": "S1_GAS_DELIV_MW",
+      "depends": [
+        "R1"
+      ],
+      "golden": 833.88,
       "band": [
-        73991.0,
-        78567.7
+        827.45,
+        861.87
       ],
       "precedent": [
-        "L08"
+        "L11"
       ],
       "passes": {
-        "quick": 85208.7,
-        "careful": 85208.7,
-        "thorough": 76279.3
+        "quick": 1480.0,
+        "careful": 1426.9,
+        "thorough": 833.88
       }
     },
     {
       "id": "R3",
-      "name": "Evening net-load and BESS shaving",
+      "name": "Industrial curtailment and NOAA peak",
       "graded_as": "Ask 2 (Step 2)",
       "step": "Step2",
-      "figure": "R3_bess_eff_pct",
-      "depends": [],
-      "golden": 51.57,
+      "figure": "S2_NATIVE_P90_2028_MW",
+      "depends": [
+        "R1"
+      ],
+      "golden": 4829.1,
       "band": [
-        45.0,
-        61.5
+        4797.5,
+        4869.57
       ],
       "precedent": [
         "L28"
       ],
       "passes": {
-        "quick": 100.0,
-        "careful": 100.0,
-        "thorough": 51.57
+        "quick": 4519.35,
+        "careful": 4530.48,
+        "thorough": 4829.1
       }
     },
     {
       "id": "R4",
-      "name": "Weather-normalized 90/10 peak",
+      "name": "Waikato cascade hydraulic dispatch",
       "graded_as": "Ask 3 (Step 3)",
       "step": "Step3",
-      "figure": "R4_peak_90_10_mw",
-      "depends": [],
-      "golden": 98777,
+      "figure": "S3_WAIKATO_SUST_MW",
+      "depends": [
+        "R1"
+      ],
+      "golden": 808.19,
       "band": [
-        95814.0,
-        101740.0
+        793.26,
+        827.7
       ],
       "precedent": [
-        "L01"
+        "L26"
       ],
       "passes": {
-        "quick": 91088.0,
-        "careful": 91088.0,
-        "thorough": 98777
+        "quick": 853.41,
+        "careful": 1063.79,
+        "thorough": 808.19
       }
     },
     {
       "id": "R5",
-      "name": "Adequacy posture and shortfall",
+      "name": "Winter 2028/29 LOLE and 900 MW call",
       "graded_as": "Recommendation",
-      "figure": "R5_call",
+      "figure": "REQ_BLOCK_MW",
       "depends": [
         "R2",
         "R3",
         "R4"
       ],
-      "golden": "SEVERE_DEFICIT / EMERGENCY_PROCUREMENT",
+      "golden": "600MW_FAILS / PROCURE_900MW",
       "precedent": [
-        "L11"
+        "L08"
       ],
       "passes": {
-        "quick": "ADEQUATE / NO_PROCUREMENT",
-        "careful": "ADEQUATE / NO_PROCUREMENT",
-        "thorough": "SEVERE_DEFICIT / EMERGENCY_PROCUREMENT"
+        "quick": "600MW_CLEARS / PROCURE_0MW",
+        "careful": "600MW_CLEARS / PROCURE_0MW",
+        "thorough": "600MW_FAILS / PROCURE_900MW"
       }
     }
   ],
   "hints": [
     {
-      "sentence": "Reconcile EIA-923 Schedule 7 non-storage behind-the-fence Direct_Use and 2024-to-2026 empirical queue completion rates.",
+      "sentence": "Close the 2028 Taranaki gas-to-power fuel balance across field decline, cold-snap Priority-1 citygate heating, and pressure-dependent UGS drawdown.",
       "rescues": [
         "R2"
+      ]
+    },
+    {
+      "sentence": "Identify sustained-scarcity industrial load curtailment using scheduled multi-day HVDC maintenance outages rather than hourly forced trips.",
+      "rescues": [
+        "R3"
+      ]
+    },
+    {
+      "sentence": "Calibrate the dry-year Lake Taupo sluice rating curve, 8-reach transit lags, and tailwater head loss from 5-year hourly Waikato river telemetry.",
+      "rescues": [
+        "R4"
       ]
     }
   ],
   "routes": [
     {
       "name": "the golden",
-      "answer": "SEVERE_DEFICIT / EMERGENCY_PROCUREMENT",
+      "answer": "600MW_FAILS / PROCURE_900MW",
       "golden": true
     },
     {
-      "name": "S1 dropped alone (face queue, no BTF)",
-      "answer": "ADEQUATE / NO_PROCUREMENT"
+      "name": "S1 dropped alone",
+      "answer": "600MW_CLEARS / PROCURE_300MW"
     },
     {
-      "name": "S2 dropped alone (midday solar, 100% BESS)",
-      "answer": "ADEQUATE / NO_PROCUREMENT"
+      "name": "S2 dropped alone",
+      "answer": "600MW_CLEARS / PROCURE_600MW"
     },
     {
-      "name": "S3 dropped alone (flat 2026 peak)",
-      "answer": "MODERATE_DEFICIT / TARGETED_RFP"
+      "name": "S3 dropped alone",
+      "answer": "600MW_CLEARS / PROCURE_600MW"
     },
     {
       "name": "generous over-correction",
-      "answer": "CRITICAL_EMERGENCY / SYSTEM_EMERGENCY_INTERVENTION"
+      "answer": "600MW_FAILS / PROCURE_2000MW"
     }
   ],
   "forcing": {
     "kind": "numeric",
-    "line": 7.5,
-    "golden_side": "below",
+    "line": 800.0,
+    "golden_side": "above",
     "golden_family": [
       {
-        "name": "cross_step_variant_1",
-        "value": 3.23
+        "name": "variant_1",
+        "value": 832.05
       },
       {
-        "name": "cross_step_variant_2",
-        "value": 1.8
+        "name": "variant_2",
+        "value": 832.98
       },
       {
-        "name": "cross_step_variant_3",
-        "value": 3.45
+        "name": "variant_3",
+        "value": 834.2
       },
       {
-        "name": "cross_step_variant_4",
-        "value": 5.04
+        "name": "variant_4",
+        "value": 831.86
       },
       {
-        "name": "cross_step_variant_5",
-        "value": 2.14
+        "name": "variant_5",
+        "value": 805.38
       },
       {
-        "name": "cross_step_variant_6",
-        "value": 3.84
+        "name": "variant_6",
+        "value": 833.31
       },
       {
-        "name": "cross_step_variant_7",
-        "value": 3.72
+        "name": "variant_7",
+        "value": 843.51
       },
       {
-        "name": "cross_step_variant_8",
-        "value": 1.0
+        "name": "variant_8",
+        "value": 832.08
       },
       {
-        "name": "cross_step_variant_9",
-        "value": 0.9
+        "name": "variant_9",
+        "value": 827.99
       },
       {
-        "name": "cross_step_variant_10",
-        "value": 1.68
+        "name": "variant_10",
+        "value": 819.16
       },
       {
-        "name": "cross_step_variant_11",
-        "value": 3.54
+        "name": "variant_11",
+        "value": 825.55
       },
       {
-        "name": "cross_step_variant_12",
-        "value": 2.78
+        "name": "variant_12",
+        "value": 813.28
+      },
+      {
+        "name": "variant_13",
+        "value": 843.86
+      },
+      {
+        "name": "variant_14",
+        "value": 857.16
       }
     ],
     "shortcuts": [
       {
-        "name": "S1 dropped alone (face queue, no BTF)",
-        "value": 17.4
+        "name": "S1 dropped alone",
+        "value": 239.03
       },
       {
-        "name": "S2 dropped alone (midday solar, 100% BESS)",
-        "value": 51.28
+        "name": "S2 dropped alone",
+        "value": 550.54
       },
       {
-        "name": "S3 dropped alone (flat 2026 peak)",
-        "value": 11.95
+        "name": "S3 dropped alone",
+        "value": 576.45
       },
       {
         "name": "rigorous standard route",
-        "value": 26.87
+        "value": -298.08
       },
       {
-        "name": "reflex route (all hurried)",
-        "value": 96.67
+        "name": "reflex route",
+        "value": -151.04
       }
     ],
     "perturbations": [
       {
-        "input": "Step 1 ERCO unit-count queue rates",
-        "value": 3.4
+        "input": "variant_1",
+        "value": 832.05
       },
       {
-        "input": "Step 1 strict TS/U/V queue cutoff",
-        "value": 3.46
+        "input": "variant_2",
+        "value": 832.98
       },
       {
-        "input": "Step 2 operable-only 1.55 hr BESS duration",
-        "value": 2.43
+        "input": "variant_3",
+        "value": 834.2
       },
       {
-        "input": "Step 2 empirical 2026 BESS dispatch (49.71%)",
-        "value": 2.75
+        "input": "variant_4",
+        "value": 831.86
       },
       {
-        "input": "Step 3 aggregate 2021-2026 trend bootstrap",
-        "value": 2.56
+        "input": "variant_5",
+        "value": 805.38
       },
       {
-        "input": "Step 3 8-zone deterministic 31-yr replay",
-        "value": 4.78
+        "input": "variant_6",
+        "value": 833.31
       }
     ]
   },
   "factorial": {
     "profile": "each",
-    "golden_answer": "SEVERE_DEFICIT / EMERGENCY_PROCUREMENT",
+    "golden_answer": "600MW_FAILS / PROCURE_900MW",
     "reflex_route": {
-      "answer": "ADEQUATE / NO_PROCUREMENT"
+      "answer": "600MW_CLEARS / PROCURE_0MW"
     },
     "judgments": [
       {
-        "id": "J1",
-        "name": "Non-storage Schedule 7 BTF and 2024->2026 empirical queue realization",
+        "id": "S1",
+        "name": "Coupled Taranaki gas-to-power fuel closure",
         "kind": "stump",
         "step": "Step1",
         "precedent": [
-          "L08"
+          "L11"
         ],
         "dropped": {
-          "answer": "ADEQUATE / NO_PROCUREMENT",
+          "answer": "600MW_CLEARS / PROCURE_300MW",
           "results_moved": [
             "R2"
           ]
         },
         "alone": {
-          "answer": "ADEQUATE / NO_PROCUREMENT",
-          "results_rescued": [
+          "answer": "600MW_CLEARS / PROCURE_300MW",
+          "rescues": [
             "R2"
           ]
         }
       },
       {
-        "id": "J2",
-        "name": "Evening net-load solar coincidence and water-filling BA/MWH BESS peak-shaving",
+        "id": "S2",
+        "name": "Multi-day HVDC sustained-scarcity demand reconstitution",
         "kind": "stump",
         "step": "Step2",
         "precedent": [
           "L28"
         ],
         "dropped": {
-          "answer": "ADEQUATE / NO_PROCUREMENT",
+          "answer": "600MW_CLEARS / PROCURE_600MW",
           "results_moved": [
             "R3"
           ]
         },
         "alone": {
-          "answer": "ADEQUATE / NO_PROCUREMENT",
-          "results_rescued": [
+          "answer": "600MW_CLEARS / PROCURE_0MW",
+          "rescues": [
             "R3"
           ]
         }
       },
       {
-        "id": "J3",
-        "name": "Multi-zone coincident weather-normalized 31-year 90/10 peak demand replay",
+        "id": "S3",
+        "name": "Dry-winter Waikato 8-station cascade hydraulic dispatch",
         "kind": "stump",
         "step": "Step3",
         "precedent": [
-          "L01"
+          "L26"
         ],
         "dropped": {
-          "answer": "MODERATE_DEFICIT / TARGETED_RFP",
+          "answer": "600MW_CLEARS / PROCURE_600MW",
           "results_moved": [
             "R4"
           ]
         },
         "alone": {
-          "answer": "ADEQUATE / NO_PROCUREMENT",
-          "results_rescued": [
+          "answer": "600MW_CLEARS / PROCURE_0MW",
+          "rescues": [
             "R4"
           ]
         }
-      },
-      {
-        "id": "J4",
-        "name": "Clean 2021-07-12 East-zone telemetry spike and compute coincident 2026 peak",
-        "kind": "reflex",
-        "precedent": [
-          "R01"
-        ]
       }
     ]
   }
