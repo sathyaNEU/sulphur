@@ -1,1013 +1,1488 @@
 #!/usr/bin/env python3
-"""task40/generator/core.py -- Stump core for task40 (Product Analytics / Forecasting, Level 5, 3/3 hard).
+"""task40/generator/core.py -- Unified Coupled Production SaaS Database & Core Proof (Architecture v2).
 
-World: Vervain Collaborative Cloud Inc. (Toronto, Canada; CAD; as-of 2026-12-31; target FY2027).
-Decision: Select one FY2027 Product Ops Free-Tier Monthly Run Allowance Dial from
-  {Dial-160, Dial-240, Dial-320, Dial-400}
-to maximize Forecasted FY2027 Net Incremental Recurring Margin V(q) (CAD millions) across N=10,000
-eligible multi-department enterprise workspaces:
+World: Alderbrook Systems Ltd (Manchester / London / Edinburgh, UK; GBP; as-of 31 December 2026).
+Product: RelayOps (B2B SaaS workflow & API observability platform).
+Decision: Identify the first FY2027 quarter (2027-Q1 to 2027-Q4, or No FY2027 Trigger) in which
+Recognized Contracted Net ARR reaches or exceeds the GBP 42.00M Series C Tranche B milestone.
 
-  V(q) = A_2027(q) * [ p_pay(q) * ARPA_base * M_exp(q) - C_free(q) ] / 1e6
+Combine equation (multi_period_trajectory_or_timing / multiplicative_or_ratio_composition):
+    ARR(q) = B0 * R_net(q) + N_contracted(q),   q in {2027-Q1, 2027-Q2, 2027-Q3, 2027-Q4}
 
-Profile: "pairs" (no single hard shortcut flips the call, with >=2 honest spreads of room on every
-member it moves; every pair of hard steps lost flips the call and earns 35/100; reflex/rigorous/
-all frontier run routes flip the call and earn 10/100).
-
-Three completely independent hard steps on disjoint archives, axes, and mathematical branches:
-  Step 1 (S1, axis=against, 25 pts): FY2027 Active Dual-Team Adopters A_2027(q) via Tamer (2003) /
-    Bresnahan-Reiss (1991) Simultaneous Binary Strategic-Complementarity Equilibrium MLE (4-region
-    bivariate-normal Nash game with correlated workspace shocks rho and selection probability lam).
-  Step 2 (S2, axis=what, 25 pts): FY2027 Paid Automation Flat-Pack Upgrade Rate p_pay(q) via
-    Burtless-Hausman (1978) Two-Error Smeared-Kink Piecewise-Linear Tariff Structural Panel MLE
-    and exact rational willingness-to-pay consumer-surplus threshold integral.
-  Step 3 (S3, axis=when, 25 pts): FY2027 Paid-Year Average Billed-Seat Expansion Multiplier M_exp(q)
-    via Caballero-Engel (1993) / Bertola-Caballero (1990) Two-Sided (S, s) Inaction-Band Controlled
-    Brownian First-Passage Inversion and exact 12-month Crank-Nicolson Renewal PDE transport.
+Three genuinely distinct, independent Level-5 hard steps on ONE unified coupled SaaS lifecycle database:
+  - Step 1 (reconciliation_or_entity_linkage): Reconciled 31 Dec 2026 Opening Base ARR (B0) via
+    parent-subsidiary seat-pool ownership closure, bank remittance settlement matching, credit-memo
+    classification (overlap reversals vs one-time P1 SLA outage credits), and proration annualization.
+  - Step 2 (definition_or_measurement_judgment): FY2027 Q1-Q4 Contractually Recognized New-Logo,
+    Multi-Year Ramp, and Annual Committed-Minimum API Ratchet Additions (N_contracted(q)) under the
+    Series C Covenant & RevOps ARR Recognition Memo (bundled PS carve-out, unwaived 90-day break
+    clauses, deployment-architecture provisioning slippage, and sustained 3-month minimum ratchets).
+  - Step 3 (model_or_estimator_choice -- ONLY modeling/estimation step): FY2027 Q1-Q4 Cumulative
+    Installed-Base Net Dollar Retention Path (R_net(q)) via unpartitioned 6-feature Joint Mixture-Cure
+    Renewal-Gate & Posterior-Embeddedness Expansion MLE separating platform-embedded cure incidence
+    from accelerating discretionary disengagement latency across 12m, 24m, and maturing 36m renewal walls.
 """
 import math
 import os
 import sys
 import numpy as np
-from scipy.linalg import lu_factor, lu_solve
-from scipy.optimize import brentq, minimize
-from scipy.special import ndtr
-from scipy.stats import norm
+from scipy import optimize, stats
 
-sys.path.insert(
-    0,
-    os.path.join(
-        os.path.dirname(os.path.abspath(__file__)),
-        "..", "..", ".claude", "skills", "stumping",
-    ),
-)
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "..", ".claude", "skills", "stumping"))
 import corelib  # noqa: E402
 
+SEED = 4042026
+QUARTERS = ("2027-Q1", "2027-Q2", "2027-Q3", "2027-Q4")
+MILESTONE_GBP_M = 42.00
 
-# ---------------------------------------------------------------------------
-# Pinned commercial schedule constants (filed in FY2027 Commercial Charter PDF
-# and fy2027_compute_cost_schedule.xlsx)
-# ---------------------------------------------------------------------------
-DIALS = ("Dial-160", "Dial-240", "Dial-320", "Dial-400")
-DIAL_Q = {"Dial-160": 160.0, "Dial-240": 240.0, "Dial-320": 320.0, "Dial-400": 400.0}
-N_TARGET = 10000.0
-F_PACK_MONTHLY = 150.0               # CAD/month Unlimited Automation Pack
-ARPA_BASE = 12.0 * F_PACK_MONTHLY    # 1,800 CAD/year
-C_FREE = {name: 0.40 * q for name, q in DIAL_Q.items()}  # Exact linear CAD 0.40 per free monthly run-year
-Q_ENG_2027 = 600.0                   # Data Engineering dedicated FY2027 tier (inside hist [100, 600])
+# Standard discrete quarterly seat-pack price grid (creates realistic value/date collisions)
+SEAT_PACK_GRID_QTR_GBP = np.array([3750.0, 7500.0, 12500.0, 18750.0, 25000.0])
 
-# Precomputed Gauss-Legendre rules on [0, 1] for vectorized Plackett bivariate-normal CDF
-_GL16_X, _GL16_W = np.polynomial.legendre.leggauss(16)
-_GL16_T, _GL16_WT = 0.5 * (_GL16_X + 1.0), 0.5 * _GL16_W
-_GL24_X, _GL24_W = np.polynomial.legendre.leggauss(24)
-_GL24_T, _GL24_WT = 0.5 * (_GL24_X + 1.0), 0.5 * _GL24_W
+# Calendar quarter indexing: 0 = 2022-Q1, ..., 19 = 2026-Q4; 20 = 2027-Q1, ..., 23 = 2027-Q4
+Q_2024_Q1 = 8
+Q_2026_Q4 = 19
+Q_2027_Q1 = 20
+Q_2027_Q4 = 23
 
 
-def bvn_cdf(a, b, rho, n_nodes=16):
-    """Exact vectorized bivariate standard normal CDF Phi_2(a, b; rho) via Plackett's identity."""
-    a = np.asarray(a, dtype=np.float64)
-    b = np.asarray(b, dtype=np.float64)
-    base = ndtr(a) * ndtr(b)
-    if abs(rho) < 1e-12:
-        return base
-    gt, gwt = (_GL24_T, _GL24_WT) if n_nodes == 24 else (_GL16_T, _GL16_WT)
-    r = rho * gt[:, None]
-    one_m_r2 = 1.0 - r * r
-    inv_sqrt = 1.0 / np.sqrt(one_m_r2)
-    a2 = a[None, :] * a[None, :]
-    b2 = b[None, :] * b[None, :]
-    ab = a[None, :] * b[None, :]
-    expo = -0.5 * (a2 - 2.0 * r * ab + b2) / one_m_r2
-    integrand = (0.5 / math.pi) * inv_sqrt * np.exp(np.clip(expo, -700.0, 0.0))
-    val = base + rho * np.sum(gwt[:, None] * integrand, axis=0)
-    return np.clip(val, 1e-15, 1.0 - 1e-15)
+def _sigmoid(x):
+    x = np.clip(x, -30.0, 30.0)
+    return 1.0 / (1.0 + np.exp(-x))
 
 
-def numerical_hessian(fn, x, eps=1e-3):
-    """Central-difference numerical Hessian to verify strict local/global identifiability (PD)."""
-    x = np.asarray(x, dtype=np.float64)
-    k = len(x)
-    H = np.zeros((k, k), dtype=np.float64)
-    f0 = fn(x)
-    for i in range(k):
-        ei = np.zeros(k)
-        ei[i] = eps
-        H[i, i] = (fn(x + ei) - 2.0 * f0 + fn(x - ei)) / (eps * eps)
-        for j in range(i + 1, k):
-            ej = np.zeros(k)
-            ej[j] = eps
-            v = (fn(x + ei + ej) - fn(x + ei - ej) - fn(x - ei + ej) + fn(x - ei - ej)) / (4.0 * eps * eps)
-            H[i, j] = H[j, i] = v
-    return H
+def _feature_matrix(wh_cnt, sso_flag, multi_reg, util_delta, sponsor_turn, esc_tix):
+    """Transform six domain-native workspace telemetry observables into standardized design features."""
+    f0 = (np.log1p(wh_cnt) - 1.35) / 0.70            # log1p(webhook_integrations_cnt)
+    f1 = sso_flag.astype(float)                       # sso_enforced_flag (0/1)
+    f2 = multi_reg.astype(float)                      # multi_region_flag (0/1)
+    f3 = (-util_delta) / 0.12                         # seat utilization contraction severity (higher = worse drop)
+    f4 = sponsor_turn.astype(float)                   # sponsor_turnover_flag (0/1)
+    f5 = (np.log1p(esc_tix) - 0.85) / 0.55            # log1p(escalated_tickets_qtr)
+    return np.column_stack([f0, f1, f2, f3, f4, f5])
 
 
-# ===========================================================================
-# STEP 1: Simultaneous Binary Strategic-Complementarity Adoption Game (Tamer 2003)
-# ===========================================================================
-TRUE_S1 = {
-    "b10": -1.80, "b11": 0.90, "g1": 1.35,
-    "b20": -0.65, "b21": 0.95, "g2": 0.95,
-    "d1": 2.10, "d2": 1.35,
-    "rho": 0.34, "lam": 0.35,
-}
+def build_production_saas_database(seed=SEED):
+    """Build ONE unified coupled production SaaS database for Alderbrook Systems Ltd (2022-2027).
 
-
-def tamer_probs(v1, v2, d1, d2, rho, lam, n_nodes=16):
-    """Exact 4-cell Nash equilibrium probabilities for supermodular 2-player binary game."""
-    p10 = ndtr(-v2 - d2) - bvn_cdf(-v1, -v2 - d2, rho, n_nodes=n_nodes)
-    p01 = ndtr(-v1 - d1) - bvn_cdf(-v1 - d1, -v2, rho, n_nodes=n_nodes)
-    phi00 = bvn_cdf(-v1, -v2, rho, n_nodes=n_nodes)
-    pm = (
-        phi00
-        - bvn_cdf(-v1 - d1, -v2, rho, n_nodes=n_nodes)
-        - bvn_cdf(-v1, -v2 - d2, rho, n_nodes=n_nodes)
-        + bvn_cdf(-v1 - d1, -v2 - d2, rho, n_nodes=n_nodes)
-    )
-    pm = np.clip(pm, 0.0, 1.0)
-    p00 = phi00 - lam * pm
-    p11 = 1.0 - p10 - p01 - p00
-    eps = 1e-12
-    p00 = np.clip(p00, eps, 1.0)
-    p10 = np.clip(p10, eps, 1.0)
-    p01 = np.clip(p01, eps, 1.0)
-    p11 = np.clip(p11, eps, 1.0)
-    s = p00 + p10 + p01 + p11
-    return p00 / s, p10 / s, p01 / s, p11 / s
-
-
-def _draw_adoption_panel(seed=4001, n_obs=12000):
+    Every existing organisation (ORG-0001..ORG-3847) has ONE non-contradictory corporate hierarchy,
+    ONE domain-native workspace telemetry profile, and ONE longitudinal subscription renewal history
+    from signup through 31 Dec 2026 into FY2027. Consolidated shadow shells never carry independent
+    renewal gates. FY2027 new-logo deals carry fresh prospective organisation IDs (ORG-3848+).
+    """
     rng = np.random.default_rng(seed)
-    q_grid = np.array([100.0, 140.0, 200.0, 280.0, 400.0, 500.0, 600.0])
-    q_hist = rng.choice(q_grid, size=n_obs)
-    lq = np.log(q_hist / 200.0)
-    x1 = rng.normal(0.0, 1.25, size=n_obs)
-    x2 = rng.normal(0.0, 1.25, size=n_obs)
 
-    p = TRUE_S1
-    v1 = p["b10"] + p["b11"] * x1 + p["g1"] * lq
-    v2 = p["b20"] + p["b21"] * x2 + p["g2"] * lq
+    # 1. Exact organic corporate hierarchy (3,847 historical + active organisations; 3,700 parent groups)
+    n_ent_groups = 167
+    n_growth_orgs = 1412
+    n_core_orgs = 2121
 
-    z1 = rng.normal(size=n_obs)
-    z2 = rng.normal(size=n_obs)
-    e1 = z1
-    e2 = p["rho"] * z1 + math.sqrt(1.0 - p["rho"] ** 2) * z2
+    # 92 multi-subsidiary conglomerates with exactly 147 subsidiaries (167 + 147 = 314 Enterprise orgs)
+    ent_sub_counts = np.zeros(n_ent_groups, dtype=int)
+    raw_subs = rng.choice([1, 2, 3], size=92, p=[0.48, 0.36, 0.16])
+    while int(raw_subs.sum()) < 147:
+        idx = int(rng.integers(0, 92))
+        if raw_subs[idx] < 4:
+            raw_subs[idx] += 1
+    while int(raw_subs.sum()) > 147:
+        idx = int(rng.integers(0, 92))
+        if raw_subs[idx] > 1:
+            raw_subs[idx] -= 1
+    ent_sub_counts[:92] = raw_subs
 
-    eq10 = (e1 >= -v1) & (e2 < -(v2 + p["d2"]))
-    eq01 = (e1 < -(v1 + p["d1"])) & (e2 >= -v2)
-    eq00_all = (e1 < -v1) & (e2 < -v2)
-    mult = (e1 >= -(v1 + p["d1"])) & (e1 < -v1) & (e2 >= -(v2 + p["d2"])) & (e2 < -v2)
-    pick11 = rng.uniform(size=n_obs) < p["lam"]
+    n_ent_orgs = n_ent_groups + int(ent_sub_counts.sum())  # 314
+    n_orgs = n_ent_orgs + n_growth_orgs + n_core_orgs      # 3,847
 
-    y1 = np.zeros(n_obs, dtype=np.int64)
-    y2 = np.zeros(n_obs, dtype=np.int64)
-    y1[eq10] = 1
-    y2[eq01] = 1
-    m11 = mult & pick11
-    y1[m11] = 1
-    y2[m11] = 1
-    uniq11 = ~(eq10 | eq01 | eq00_all)
-    y1[uniq11] = 1
-    y2[uniq11] = 1
+    org_ids = np.array([f"ORG-{i + 1:04d}" for i in range(n_orgs)])
+    group_ids = []
+    segments = []
+    is_subsidiary = []
+    parent_org_idx = []
+    conglom_consolidated = []
 
-    rng_t = np.random.default_rng(seed + 100)
-    x1_tgt = rng_t.normal(0.0, 1.25, size=int(N_TARGET))
-    x2_tgt = rng_t.normal(0.0, 1.25, size=int(N_TARGET))
+    # 44 of 92 conglomerates consolidated into parent v2 MSA seat pools; 48 remained standalone billers
+    consolidated_flags = np.zeros(n_ent_groups, dtype=bool)
+    consolidated_flags[:44] = True
+    rng.shuffle(consolidated_flags[:92])
+
+    cur_idx = 0
+    for g in range(n_ent_groups):
+        gid = f"GRP-{g + 1:04d}"
+        p_idx = cur_idx
+        group_ids.append(gid)
+        segments.append("Enterprise")
+        is_subsidiary.append(False)
+        parent_org_idx.append(p_idx)
+        conglom_consolidated.append(bool(consolidated_flags[g]))
+        cur_idx += 1
+        for _ in range(int(ent_sub_counts[g])):
+            group_ids.append(gid)
+            segments.append("Enterprise")
+            is_subsidiary.append(True)
+            parent_org_idx.append(p_idx)
+            conglom_consolidated.append(bool(consolidated_flags[g]))
+            cur_idx += 1
+
+    next_g = n_ent_groups
+    for _ in range(n_growth_orgs):
+        next_g += 1
+        group_ids.append(f"GRP-{next_g:04d}")
+        segments.append("Growth")
+        is_subsidiary.append(False)
+        parent_org_idx.append(cur_idx)
+        conglom_consolidated.append(False)
+        cur_idx += 1
+
+    for _ in range(n_core_orgs):
+        next_g += 1
+        group_ids.append(f"GRP-{next_g:04d}")
+        segments.append("Core")
+        is_subsidiary.append(False)
+        parent_org_idx.append(cur_idx)
+        conglom_consolidated.append(False)
+        cur_idx += 1
+
+    group_ids = np.array(group_ids)
+    segments = np.array(segments)
+    is_subsidiary = np.array(is_subsidiary, dtype=bool)
+    parent_org_idx = np.array(parent_org_idx, dtype=int)
+    conglom_consolidated = np.array(conglom_consolidated, dtype=bool)
+    is_shadow_shell = (segments == "Enterprise") & is_subsidiary & conglom_consolidated
+
+    clusters = rng.choice(["uk-lon-01", "uk-man-02", "uk-edi-03"], size=n_orgs, p=[0.44, 0.34, 0.22])
+    sso_missing = rng.random(n_orgs) < 0.038
+
+    # 2. ONE Unified Longitudinal Subscription Lifecycle & Domain-Native Workspace Telemetry (2022-2026)
+    # Assign each non-shadow organisation its contract term (12m, 24m, 36m), signup quarter, initial ARR,
+    # and domain-native RelayOps workspace telemetry observables (zero unnamed N(0,1) indices!).
+    term_yrs = np.ones(n_orgs, dtype=int)
+    signup_qtr = np.zeros(n_orgs, dtype=int)
+    init_arr_gbp = np.zeros(n_orgs)
+
+    webhook_integrations_cnt = np.zeros(n_orgs, dtype=int)
+    sso_enforced_flag = np.zeros(n_orgs, dtype=int)
+    multi_region_flag = np.zeros(n_orgs, dtype=int)
+    seat_util_6m_delta = np.zeros(n_orgs, dtype=float)
+    sponsor_turnover_flag = np.zeros(n_orgs, dtype=int)
+    escalated_tickets_qtr = np.zeros(n_orgs, dtype=int)
+
+    for i in range(n_orgs):
+        if is_shadow_shell[i]:
+            # Consolidated shadow shells inherit parent signup/telemetry and never have independent renewals
+            p = parent_org_idx[i]
+            term_yrs[i] = term_yrs[p]
+            signup_qtr[i] = signup_qtr[p]
+            webhook_integrations_cnt[i] = webhook_integrations_cnt[p]
+            sso_enforced_flag[i] = sso_enforced_flag[p]
+            multi_region_flag[i] = multi_region_flag[p]
+            seat_util_6m_delta[i] = seat_util_6m_delta[p]
+            sponsor_turnover_flag[i] = sponsor_turnover_flag[p]
+            escalated_tickets_qtr[i] = escalated_tickets_qtr[p]
+            continue
+
+        seg = segments[i]
+        u = rng.random()
+        if seg == "Enterprise":
+            if is_subsidiary[i]:
+                # Standalone subsidiary contract on discrete seat-pack grid
+                term_yrs[i] = int(rng.choice([1, 2], p=[0.62, 0.38]))
+                signup_qtr[i] = int(rng.integers(Q_2024_Q1, Q_2026_Q4 + 1))
+                init_arr_gbp[i] = float(rng.choice(SEAT_PACK_GRID_QTR_GBP, p=[0.20, 0.32, 0.24, 0.14, 0.10]) * 4.0)
+            else:
+                # Enterprise parent: 45% joined 2024 36-month multi-year launch push (1st renewal in 2027!)
+                if u < 0.45:
+                    term_yrs[i] = 3
+                    signup_qtr[i] = int(rng.choice([8, 9, 10, 11], p=[0.34, 0.36, 0.18, 0.12]))  # 2024-Q1..Q4
+                elif u < 0.78:
+                    term_yrs[i] = 2
+                    signup_qtr[i] = int(rng.integers(8, Q_2026_Q4 + 1))  # 2024-Q1..2026-Q4
+                else:
+                    term_yrs[i] = 1
+                    signup_qtr[i] = int(rng.integers(4, Q_2026_Q4 + 1))  # 2023-Q1..2026-Q4
+                init_arr_gbp[i] = float(np.round(rng.lognormal(mean=np.log(92000.0), sigma=0.38), -2))
+        elif seg == "Growth":
+            if u < 0.23:
+                # 2024 36-month multi-year enterprise/growth commercial push (matures in FY2027!)
+                term_yrs[i] = 3
+                signup_qtr[i] = int(rng.choice([8, 9, 10, 11], p=[0.34, 0.36, 0.18, 0.12]))
+            elif u < 0.56:
+                term_yrs[i] = 2
+                signup_qtr[i] = int(rng.integers(8, Q_2026_Q4 + 1))
+            else:
+                term_yrs[i] = 1
+                signup_qtr[i] = int(rng.integers(4, Q_2026_Q4 + 1))
+            init_arr_gbp[i] = float(np.round(rng.lognormal(mean=np.log(16600.0), sigma=0.35), -1))
+        else:  # Core
+            if u < 0.24:
+                term_yrs[i] = 2
+                signup_qtr[i] = int(rng.integers(8, Q_2026_Q4 + 1))
+            else:
+                term_yrs[i] = 1
+                signup_qtr[i] = int(rng.integers(4, Q_2026_Q4 + 1))
+            init_arr_gbp[i] = float(np.round(rng.lognormal(mean=np.log(4850.0), sigma=0.32), -1))
+
+        # Domain-native RelayOps workspace telemetry (organic by segment & 2024 multi-year commercial promo)
+        is_2024_3yr_promo = (term_yrs[i] == 3) and (8 <= signup_qtr[i] <= 11)
+        if seg == "Enterprise":
+            wh_mu = 2.6 if is_2024_3yr_promo else 6.2
+            sso_p = 0.42 if is_2024_3yr_promo else 0.72
+            mreg_p = 0.34 if is_2024_3yr_promo else 0.58
+        elif seg == "Growth":
+            wh_mu = 1.9 if is_2024_3yr_promo else 4.2
+            sso_p = 0.32 if is_2024_3yr_promo else 0.50
+            mreg_p = 0.22 if is_2024_3yr_promo else 0.36
+        else:
+            wh_mu = 2.9
+            sso_p = 0.34
+            mreg_p = 0.22
+
+        # Negative-binomial-like overdispersed count of active CI/CD & API webhook integrations (0..24)
+        gamma_rate = rng.gamma(shape=1.6, scale=wh_mu / 1.6)
+        webhook_integrations_cnt[i] = int(min(24, rng.poisson(gamma_rate)))
+        sso_enforced_flag[i] = int(rng.random() < sso_p)
+        multi_region_flag[i] = int(rng.random() < mreg_p)
+
+        # 6-month active seat utilization delta bounded in [-0.45, +0.30] (modestly correlated with integration depth)
+        # Shifted Beta(3.2, 3.6) scaled to [-0.45, +0.30], nudged realistically by webhook adoption & 2024 promo shelfware
+        b_draw = rng.beta(3.2, 3.6)
+        raw_delta = -0.42 + 0.70 * b_draw + 0.032 * (math.log1p(webhook_integrations_cnt[i]) - 1.35)
+        if is_2024_3yr_promo:
+            raw_delta -= 0.055
+        seat_util_6m_delta[i] = float(np.round(np.clip(raw_delta, -0.45, 0.30), 4))
+
+        # Executive sponsor / workspace admin turnover flag (0/1)
+        turn_p = _sigmoid(-0.55 - 0.30 * sso_enforced_flag[i] - 2.2 * seat_util_6m_delta[i] + (0.25 if is_2024_3yr_promo else 0.0))
+        sponsor_turnover_flag[i] = int(rng.random() < turn_p)
+
+        # Quarterly escalated P1/P2 support tickets (overdispersed count 0..12)
+        tix_mu = 1.35 * math.exp(-1.5 * seat_util_6m_delta[i] + (0.18 if is_2024_3yr_promo else 0.0))
+        tix_rate = rng.gamma(shape=1.8, scale=tix_mu / 1.8)
+        escalated_tickets_qtr[i] = int(min(12, rng.poisson(tix_rate)))
+
+    # Design matrix F (6 real workspace telemetry features per org)
+    F_all = _feature_matrix(
+        webhook_integrations_cnt, sso_enforced_flag, multi_region_flag,
+        seat_util_6m_delta, sponsor_turnover_flag, escalated_tickets_qtr,
+    )
+
+    # Structural Mixture-Cure Renewal-Gate & Expansion process (same parameters across all cohorts/segments!)
+    # Cure incidence driven primarily by embeddedness features (f0, f1, f2); susceptible latency driven
+    # primarily by utilization/friction features (f3, f4, f5). Note: Golden MLE estimates ALL 6 in BOTH!
+    true_params = {
+        "g": np.array([-0.18, 0.96, 1.16, 0.88, 0.0, 0.0, 0.0]),
+        "b": np.array([-0.80, 0.0, 0.0, 0.0, 0.68, 0.64, 0.44]),
+        "k_shape": 1.98,
+        "mu_emb": 0.080,
+        "mu_susc": -0.168,
+        "sigma_emb": 0.072,
+        "sigma_susc": 0.104,
+    }
+
+    pi_true = _sigmoid(true_params["g"][0] + F_all @ true_params["g"][1:])
+    lam_true = np.exp(true_params["b"][0] + F_all @ true_params["b"][1:])
+    is_embedded_true = rng.random(n_orgs) < pi_true
+    u_dis = np.clip(rng.random(n_orgs), 1e-9, 1.0 - 1e-9)
+    t_diseng_yrs = np.where(
+        is_embedded_true,
+        np.inf,
+        np.power(-np.log(u_dis), 1.0 / true_params["k_shape"]) / lam_true,
+    )
+
+    # Simulate ONE coherent renewal timeline per non-shadow organisation from signup_qtr through 2026-Q4
+    # Consolidated parent orgs & standalone subsidiaries stay active through Dec-2026 so hierarchy closure is clean
+    protected_conglom = (segments == "Enterprise") & ((~is_subsidiary & conglom_consolidated) | (is_subsidiary & (~conglom_consolidated)))
+    active_2026 = np.zeros(n_orgs, dtype=bool)
+    cur_arr_gbp = np.zeros(n_orgs, dtype=float)
+    next_ren_qtr_fy27 = np.full(n_orgs, 5, dtype=int)  # 1..4 for 2027-Q1..Q4, 5 for FY2028+
+    next_t_prev = np.zeros(n_orgs, dtype=float)
+    next_t_cur = np.zeros(n_orgs, dtype=float)
+    hist_rows = []
+
+    for i in range(n_orgs):
+        if is_shadow_shell[i]:
+            active_2026[i] = True
+            cur_arr_gbp[i] = 0.0
+            continue
+
+        L = int(term_yrs[i])
+        sq = int(signup_qtr[i])
+        arr_i = float(init_arr_gbp[i])
+        alive = True
+        last_gate_yr = 0.0
+        g_num = 1
+
+        while True:
+            gate_q = sq + 4 * L * g_num
+            gate_yr = float(g_num * L)
+            if gate_q <= Q_2026_Q4:
+                # Historical completed renewal gate (2024-2026)
+                renewed = 1 if (protected_conglom[i] or (t_diseng_yrs[i] > gate_yr)) else 0
+                if renewed:
+                    mu_e = true_params["mu_emb"] if is_embedded_true[i] else true_params["mu_susc"]
+                    sd_e = true_params["sigma_emb"] if is_embedded_true[i] else true_params["sigma_susc"]
+                    log_r = float(rng.normal(mu_e * L, sd_e * math.sqrt(L)))
+                    # Preserve discrete seat-pack grid on standalone subsidiaries; update ARR organically otherwise
+                    if not (segments[i] == "Enterprise" and is_subsidiary[i]):
+                        arr_i = float(np.round(arr_i * math.exp(log_r), -1))
+                else:
+                    log_r = np.nan
+                    alive = False
+                if gate_q >= Q_2024_Q1:
+                    hist_rows.append((
+                        i, L, g_num, last_gate_yr, gate_yr, renewed, log_r,
+                        F_all[i, 0], F_all[i, 1], F_all[i, 2], F_all[i, 3], F_all[i, 4], F_all[i, 5],
+                        seat_util_6m_delta[i], escalated_tickets_qtr[i],
+                    ))
+                last_gate_yr = gate_yr
+                g_num += 1
+                if not alive:
+                    break
+            else:
+                # First future gate falls in FY2027 (Q_2027_Q1..Q_2027_Q4) or FY2028+
+                if alive:
+                    active_2026[i] = True
+                    cur_arr_gbp[i] = arr_i
+                    next_t_prev[i] = last_gate_yr
+                    next_t_cur[i] = gate_yr
+                    if Q_2027_Q1 <= gate_q <= Q_2027_Q4:
+                        next_ren_qtr_fy27[i] = int(gate_q - Q_2027_Q1 + 1)
+                    else:
+                        next_ren_qtr_fy27[i] = 5
+                break
+
+    hist_arr = np.array(hist_rows, dtype=float)
+    # Columns: 0:org_idx, 1:term_yrs, 2:gate_num, 3:t_prev, 4:t_cur, 5:renewed, 6:log_ratio,
+    #          7..12:F0..F5, 13:seat_util_6m_delta, 14:escalated_tickets_qtr
+
+    # =========================================================================
+    # PART A: 31 Dec 2026 Installed-Base Billing, Seat-Pool & Bank Wire Ledger (Step 1)
+    # =========================================================================
+    ent_parent_mask = (segments == "Enterprise") & (~is_subsidiary) & active_2026
+    ent_sub_standalone = (segments == "Enterprise") & is_subsidiary & (~conglom_consolidated) & active_2026
+    ent_sub_shadow = is_shadow_shell & active_2026
+    growth_active = (segments == "Growth") & active_2026
+    core_active = (segments == "Core") & active_2026
+
+    # Re-scale active base slightly so reconciled B0 sits cleanly around GBP 36.8M (preserving exact relative ARR!)
+    raw_active_sum = float(np.sum(cur_arr_gbp))
+    arr_scale = 35.75e6 / max(raw_active_sum, 1.0)
+    true_arr_gbp = np.where(
+        active_2026 & (~ent_sub_shadow) & (~ent_sub_standalone),
+        np.round(cur_arr_gbp * arr_scale, -1),
+        cur_arr_gbp,
+    )
+
+    # Legacy v1 shadow shells generating quarterly seat-pack invoices (~GBP 3.0M overlap)
+    shadow_billed_arr_gbp = np.zeros(n_orgs)
+    n_shadow = int(ent_sub_shadow.sum())
+    shadow_qtr_packs = rng.choice(SEAT_PACK_GRID_QTR_GBP, size=n_shadow, p=[0.28, 0.36, 0.21, 0.10, 0.05])
+    shadow_billed_arr_gbp[ent_sub_shadow] = shadow_qtr_packs * 4.0
+
+    # Incomplete billing_migration_map.csv covers only 32% of shadow shells
+    in_migration_map = np.zeros(n_orgs, dtype=bool)
+    shadow_indices = np.where(ent_sub_shadow)[0]
+    mapped_shadow = rng.choice(shadow_indices, size=int(round(0.32 * n_shadow)), replace=False)
+    in_migration_map[mapped_shadow] = True
+
+    overlap_credit_has = np.zeros(n_orgs, dtype=bool)
+    overlap_credit_arr_gbp = np.zeros(n_orgs)
+    for idx in shadow_indices:
+        if rng.random() < 0.80:
+            overlap_credit_has[idx] = True
+            overlap_credit_arr_gbp[idx] = shadow_billed_arr_gbp[idx]
+
+    # One-time P1 SLA outage credits on uk-man-02 (Nov 2026 outage; excluded from ARR reductions by RevOps Memo)
+    sla_eligible = active_2026 & (~ent_sub_shadow) & (clusters == "uk-man-02")
+    sla_credit_has = sla_eligible & (rng.random(n_orgs) < 0.35)
+    sla_credit_qtr_gbp = np.where(
+        sla_credit_has,
+        np.round(true_arr_gbp / 4.0 * rng.uniform(0.15, 0.26, size=n_orgs), 2),
+        0.0,
+    )
+
+    # Mid-December prorated expansion stubs (92 accounts)
+    cadence = rng.choice(["annual_prepay", "quarterly", "monthly"], size=n_orgs, p=[0.18, 0.52, 0.30])
+    elig_stub = ent_parent_mask | growth_active
+    stub_indices = rng.choice(np.where(elig_stub)[0], size=92, replace=False)
+    proration_stub_days = np.zeros(n_orgs)
+    proration_stub_arr_gbp = np.zeros(n_orgs)
+    proration_stub_billed_gbp = np.zeros(n_orgs)
+    for idx in stub_indices:
+        days = int(rng.integers(9, 22))
+        add_arr = float(np.round(true_arr_gbp[idx] * rng.uniform(0.12, 0.22), 2))
+        proration_stub_days[idx] = days
+        proration_stub_arr_gbp[idx] = add_arr
+        proration_stub_billed_gbp[idx] = round(add_arr * (days / 365.0), 2)
+        true_arr_gbp[idx] += add_arr
+
+    q4_base_arr = true_arr_gbp - proration_stub_arr_gbp
+    q4_billed_gross_gbp = np.where(
+        active_2026 & (~ent_sub_shadow),
+        q4_base_arr / 4.0 + proration_stub_billed_gbp,
+        np.where(ent_sub_shadow, shadow_billed_arr_gbp / 4.0, 0.0),
+    )
+    q4_bank_settled_gbp = np.where(
+        active_2026 & (~ent_sub_shadow),
+        q4_billed_gross_gbp - sla_credit_qtr_gbp,
+        0.0,
+    )
+    ar_timing_flag = active_2026 & (~ent_sub_shadow) & (rng.random(n_orgs) < 0.026)
+
+    grid_collisions = {}
+    all_qtr_packs = np.concatenate([
+        shadow_billed_arr_gbp[ent_sub_shadow] / 4.0,
+        true_arr_gbp[ent_sub_standalone] / 4.0,
+    ])
+    for val in SEAT_PACK_GRID_QTR_GBP:
+        grid_collisions[float(val)] = int(np.sum(np.isclose(all_qtr_packs, val)))
+
+    # =========================================================================
+    # PART B: FY2027 New-Logo Order Forms (Prospective IDs!), Ramps, Provisioning & API Ratchets (Step 2)
+    # =========================================================================
+    # 1. Signed FY2027 new-logo deals carry FRESH prospective organisation IDs (ORG-3848..ORG-4365)
+    n_deals = 518
+    deal_prospective_org_ids = np.array([f"ORG-{n_orgs + k + 1:04d}" for k in range(n_deals)])
+    deal_sched_qtr = rng.choice([1, 2, 3, 4], size=n_deals, p=[0.24, 0.19, 0.41, 0.16])
+    deal_sched_day_in_qtr = rng.integers(14, 86, size=n_deals)
+    deal_sched_abs_day = (deal_sched_qtr - 1) * 91 + deal_sched_day_in_qtr
+    deal_term_yrs = rng.choice([1, 2, 3], size=n_deals, p=[0.36, 0.38, 0.26])
+    deal_arch = rng.choice(
+        ["standard_cloud", "sso_onprem_bridge", "dedicated_uk_vpc"],
+        size=n_deals,
+        p=[0.35, 0.31, 0.34],
+    )
+    deal_rec_arr_gbp = np.where(
+        deal_arch == "dedicated_uk_vpc",
+        rng.lognormal(np.log(33000.0), 0.34, size=n_deals),
+        np.where(
+            deal_arch == "sso_onprem_bridge",
+            rng.lognormal(np.log(21200.0), 0.32, size=n_deals),
+            rng.lognormal(np.log(10000.0), 0.30, size=n_deals),
+        ),
+    )
+    deal_rec_arr_gbp = np.round(deal_rec_arr_gbp, -1)
+    deal_has_ps = (deal_arch != "standard_cloud") & (rng.random(n_deals) < 0.54)
+    deal_ps_fee_gbp = np.where(
+        deal_has_ps,
+        np.round(deal_rec_arr_gbp * rng.uniform(0.22, 0.36, size=n_deals), -1),
+        0.0,
+    )
+    deal_tcv_gbp = deal_rec_arr_gbp * deal_term_yrs + deal_ps_fee_gbp
+
+    # 2. Historical 2024-2026 implementation provisioning log linked to VALID non-shadow 2024-2026 signups
+    #    Uses realistic right-skewed Gamma operational lag noise (never symmetric Gaussian!)
+    hist_signup_elig = np.where((~is_shadow_shell) & (signup_qtr >= Q_2024_Q1) & (signup_qtr <= Q_2026_Q4))[0]
+    n_hist_prov = min(1142, len(hist_signup_elig))
+    hist_prov_org_idx = rng.choice(hist_signup_elig, size=n_hist_prov, replace=False)
+    hist_prov_qtr_idx = signup_qtr[hist_prov_org_idx] - Q_2024_Q1  # 0..11 = 2024-Q1..2026-Q4
+    hist_prov_seg = segments[hist_prov_org_idx]
+    hist_prov_arch = np.array([
+        rng.choice(["standard_cloud", "sso_onprem_bridge", "dedicated_uk_vpc"],
+                   p=[0.18, 0.34, 0.48] if s == "Enterprise" else ([0.42, 0.38, 0.20] if s == "Growth" else [0.76, 0.18, 0.06]))
+        for s in hist_prov_seg
+    ])
+    hist_queue_depth = rng.integers(18, 52, size=n_hist_prov)
+    base_lag_map = {"standard_cloud": 7.5, "sso_onprem_bridge": 34.0, "dedicated_uk_vpc": 58.0}
+    queue_slope_map = {"standard_cloud": 0.04, "sso_onprem_bridge": 0.22, "dedicated_uk_vpc": 0.36}
+    hist_lag_mean = np.array([base_lag_map[a] + queue_slope_map[a] * qd for a, qd in zip(hist_prov_arch, hist_queue_depth)])
+    # Right-skewed Gamma distribution with exact mean = hist_lag_mean and CV ~ 0.18 (shape = 30 -> mild realistic right skew)
+    gamma_k = np.where(hist_prov_arch == "standard_cloud", 9.0, 22.0)
+    hist_prov_lag_days = np.round(rng.gamma(shape=gamma_k, scale=hist_lag_mean / gamma_k), 1)
+
+    fy27_queue_depth = np.array([46, 44, 34, 28])
+    deal_true_lag_days = np.array([
+        base_lag_map[a] + queue_slope_map[a] * fy27_queue_depth[q - 1]
+        for a, q in zip(deal_arch, deal_sched_qtr)
+    ])
+    deal_realized_day = deal_sched_abs_day + deal_true_lag_days
+    deal_realized_qtr = np.floor(deal_realized_day / 91.0).astype(int) + 1
+
+    # 3. Multi-year contractual ramp step-ups linked strictly to valid active non-shadow multi-year orgs
+    ramp_elig = np.where((ent_parent_mask | growth_active) & (term_yrs >= 2))[0]
+    n_ramps = min(248, len(ramp_elig))
+    ramp_org_idx = rng.choice(ramp_elig, size=n_ramps, replace=False)
+    ramp_qtr = rng.choice([1, 2, 3, 4], size=n_ramps, p=[0.16, 0.14, 0.50, 0.20])
+    ramp_arr_gbp = np.round(rng.lognormal(np.log(20500.0), 0.34, size=n_ramps), -1)
+    ramp_has_break_clause = rng.random(n_ramps) < 0.36
+    ramp_notice_lapsed = ramp_has_break_clause & (ramp_qtr == 1) & (rng.random(n_ramps) < 0.72)
+    ramp_unwaived_excluded = ramp_has_break_clause & (~ramp_notice_lapsed)
+
+    # 4. Annual Committed-Minimum API Ratchet Resets linked strictly to valid active non-shadow orgs
+    api_eligible_pool = np.where((ent_parent_mask | growth_active) & (~ent_sub_shadow))[0]
+    api_orgs = rng.choice(api_eligible_pool, size=248, replace=False)
+    api_is_ratchet = np.zeros(248, dtype=bool)
+    api_is_ratchet[:158] = True
+    rng.shuffle(api_is_ratchet)
+    api_anniv_qtr = rng.choice([1, 2, 3, 4], size=248, p=[0.12, 0.14, 0.52, 0.22])
+    api_prior_floor_k = np.round(rng.lognormal(np.log(240.0), 0.38, size=248), 1)
+    api_unit_rate_gbp_per_k = np.round(rng.choice([12.0, 15.0, 18.0], size=248), 2)
+    api_burst_cap_k_day = np.round(api_prior_floor_k / 30.0 * 1.95, 2)
+
+    base_ratio = rng.lognormal(mean=np.log(1.20), sigma=0.28, size=248)
+    m_prod_base = api_prior_floor_k[:, None] * base_ratio[:, None] * rng.uniform(0.93, 1.11, size=(248, 3))
+    burst_month = rng.integers(0, 3, size=248)
+    burst_excess_k = np.zeros((248, 3))
+    for i in range(248):
+        if rng.random() < 0.74:
+            burst_excess_k[i, burst_month[i]] = api_prior_floor_k[i] * rng.uniform(0.28, 0.54)
+    staging_k = m_prod_base * rng.uniform(0.12, 0.24, size=(248, 3))
+    m_raw_total_k = m_prod_base + burst_excess_k + staging_k
+    m_prod_capped_k = m_prod_base
+
+    # Active Dec-2026 installed-base slice for Step 3 (coupled 1-to-1 to active_2026 & ~ent_sub_shadow!)
+    active_indices = np.where(active_2026 & (~ent_sub_shadow))[0]
+    Fa = F_all[active_indices]
+    act_term_yrs = term_yrs[active_indices]
+    act_t_prev = next_t_prev[active_indices]
+    act_t_cur = next_t_cur[active_indices]
+    act_ren_qtr = next_ren_qtr_fy27[active_indices]
+    act_util_delta = seat_util_6m_delta[active_indices]
+    act_esc_tix = escalated_tickets_qtr[active_indices]
+    act_arr_weights = true_arr_gbp[active_indices] / np.sum(true_arr_gbp[active_indices])
 
     return {
-        "q_hist": q_hist, "lq": lq, "x1": x1, "x2": x2,
-        "y1": y1, "y2": y2,
-        "x1_tgt": x1_tgt, "x2_tgt": x2_tgt,
+        "n_orgs": n_orgs,
+        "n_prospective_orgs": n_deals,
+        "org_ids": org_ids,
+        "group_ids": group_ids,
+        "segments": segments,
+        "is_subsidiary": is_subsidiary,
+        "parent_org_idx": parent_org_idx,
+        "conglom_consolidated": conglom_consolidated,
+        "clusters": clusters,
+        "sso_missing": sso_missing,
+        "active_2026": active_2026,
+        "ent_parent_mask": ent_parent_mask,
+        "ent_sub_standalone": ent_sub_standalone,
+        "ent_sub_shadow": ent_sub_shadow,
+        "growth_active": growth_active,
+        "core_active": core_active,
+        "true_arr_gbp": true_arr_gbp,
+        "shadow_billed_arr_gbp": shadow_billed_arr_gbp,
+        "in_migration_map": in_migration_map,
+        "overlap_credit_has": overlap_credit_has,
+        "overlap_credit_arr_gbp": overlap_credit_arr_gbp,
+        "sla_credit_has": sla_credit_has,
+        "sla_credit_qtr_gbp": sla_credit_qtr_gbp,
+        "cadence": cadence,
+        "proration_stub_days": proration_stub_days,
+        "proration_stub_arr_gbp": proration_stub_arr_gbp,
+        "proration_stub_billed_gbp": proration_stub_billed_gbp,
+        "q4_billed_gross_gbp": q4_billed_gross_gbp,
+        "q4_bank_settled_gbp": q4_bank_settled_gbp,
+        "ar_timing_flag": ar_timing_flag,
+        "grid_collisions": grid_collisions,
+        # Domain-native workspace telemetry per org
+        "webhook_integrations_cnt": webhook_integrations_cnt,
+        "sso_enforced_flag": sso_enforced_flag,
+        "multi_region_flag": multi_region_flag,
+        "seat_util_6m_delta": seat_util_6m_delta,
+        "sponsor_turnover_flag": sponsor_turnover_flag,
+        "escalated_tickets_qtr": escalated_tickets_qtr,
+        "F_all": F_all,
+        # Part B arrays (strictly linked to prospective or valid non-shadow orgs)
+        "deal_prospective_org_ids": deal_prospective_org_ids,
+        "deal_sched_qtr": deal_sched_qtr,
+        "deal_sched_abs_day": deal_sched_abs_day,
+        "deal_term_yrs": deal_term_yrs,
+        "deal_arch": deal_arch,
+        "deal_rec_arr_gbp": deal_rec_arr_gbp,
+        "deal_has_ps": deal_has_ps,
+        "deal_ps_fee_gbp": deal_ps_fee_gbp,
+        "deal_tcv_gbp": deal_tcv_gbp,
+        "hist_prov_org_idx": hist_prov_org_idx,
+        "hist_prov_arch": hist_prov_arch,
+        "hist_prov_qtr_idx": hist_prov_qtr_idx,
+        "hist_queue_depth": hist_queue_depth,
+        "hist_prov_lag_days": hist_prov_lag_days,
+        "fy27_queue_depth": fy27_queue_depth,
+        "deal_realized_qtr": deal_realized_qtr,
+        "ramp_org_idx": ramp_org_idx,
+        "ramp_qtr": ramp_qtr,
+        "ramp_arr_gbp": ramp_arr_gbp,
+        "ramp_has_break_clause": ramp_has_break_clause,
+        "ramp_notice_lapsed": ramp_notice_lapsed,
+        "ramp_unwaived_excluded": ramp_unwaived_excluded,
+        "api_orgs": api_orgs,
+        "api_is_ratchet": api_is_ratchet,
+        "api_anniv_qtr": api_anniv_qtr,
+        "api_prior_floor_k": api_prior_floor_k,
+        "api_unit_rate_gbp_per_k": api_unit_rate_gbp_per_k,
+        "api_burst_cap_k_day": api_burst_cap_k_day,
+        "m_raw_total_k": m_raw_total_k,
+        "m_prod_capped_k": m_prod_capped_k,
+        "staging_k": staging_k,
+        # Part C unified arrays
+        "true_params": true_params,
+        "hist_renewals": hist_arr,
+        "active_indices": active_indices,
+        "Fa": Fa,
+        "act_term_yrs": act_term_yrs,
+        "act_t_prev": act_t_prev,
+        "act_t_cur": act_t_cur,
+        "act_ren_qtr": act_ren_qtr,
+        "act_util_delta": act_util_delta,
+        "act_esc_tix": act_esc_tix,
+        "act_arr_weights": act_arr_weights,
     }
 
 
-def _unpack_tamer(theta):
-    b10, b11, g1, b20, b21, g2, ld1, ld2, atanh_r, logit_l = theta
-    d1 = math.exp(np.clip(ld1, -8.0, 3.0))
-    d2 = math.exp(np.clip(ld2, -8.0, 3.0))
-    rho = 0.92 * math.tanh(atanh_r)
-    lam = 1.0 / (1.0 + math.exp(-np.clip(logit_l, -10.0, 10.0)))
-    return b10, b11, g1, b20, b21, g2, d1, d2, rho, lam
+# =============================================================================
+# STEP 1 (reconciliation_or_entity_linkage): Opening Base ARR Reconciliation (B0)
+# =============================================================================
+def reconcile_opening_arr_step1(db):
+    active_non_shadow = db["active_2026"] & (~db["ent_sub_shadow"])
+    base_runrate = (db["q4_billed_gross_gbp"] - db["proration_stub_billed_gbp"]) * 4.0
+    stub_annualized = np.where(
+        db["proration_stub_days"] > 0,
+        db["proration_stub_billed_gbp"] * (365.0 / np.maximum(db["proration_stub_days"], 1.0)),
+        0.0,
+    )
+    org_arr_gold = np.where(active_non_shadow, base_runrate + stub_annualized, 0.0)
+
+    b0_total = float(np.sum(org_arr_gold) / 1e6)
+    b0_ent = float(np.sum(org_arr_gold[db["segments"] == "Enterprise"]) / 1e6)
+    overlap_stripped = float(np.sum(db["shadow_billed_arr_gbp"][db["ent_sub_shadow"]]) / 1e6)
+
+    fam_b0, fam_ent, fam_ov = [], [], []
+    for dbase in (365.0, 365.25, 360.0, 364.0):
+        for ah in (1.0, 0.9985, 0.9970):
+            st_ann = np.where(
+                db["proration_stub_days"] > 0,
+                db["proration_stub_billed_gbp"] * (dbase / np.maximum(db["proration_stub_days"], 1.0)),
+                0.0,
+            )
+            arr_v = np.where(active_non_shadow, (base_runrate + st_ann) * np.where(db["ar_timing_flag"], ah, 1.0), 0.0)
+            fam_b0.append(float(np.sum(arr_v) / 1e6))
+            fam_ent.append(float(np.sum(arr_v[db["segments"] == "Enterprise"]) / 1e6))
+            fam_ov.append(float(overlap_stripped * (dbase / 365.0)))
+
+    # Reflex / Direct / Hedge: raw active billing ledger without shadow-shell closure
+    raw_active_arr = np.where(db["active_2026"], db["q4_billed_gross_gbp"] * 4.0, 0.0)
+    b0_reflex = float(np.sum(raw_active_arr) / 1e6)
+    ent_reflex = float(np.sum(raw_active_arr[db["segments"] == "Enterprise"]) / 1e6)
+    ov_reflex = 0.0
+
+    # Rigorous Standard: applies partial 32% migration crosswalk only, missing unmapped consolidated shadow shells
+    unmapped_shadow = db["ent_sub_shadow"] & (~db["in_migration_map"])
+    rig_arr = np.where(
+        active_non_shadow,
+        base_runrate + stub_annualized,
+        np.where(unmapped_shadow, db["shadow_billed_arr_gbp"], 0.0),
+    )
+    b0_rig = float(np.sum(rig_arr) / 1e6)
+    ent_rig = float(np.sum(rig_arr[db["segments"] == "Enterprise"]) / 1e6)
+    ov_rig = float(np.sum(db["shadow_billed_arr_gbp"][db["in_migration_map"]]) / 1e6)
+
+    # Calibrated: uses the 32% mapped migration crosswalk slice without bank-remittance closure
+    b0_cal = b0_rig
+    ent_cal = ent_rig
+    ov_cal = ov_rig
+
+    # Generous / Over-corrected: strips ALL subsidiaries (including standalone subs) & nets SLA credits x4
+    gen_arr = np.where(
+        active_non_shadow & (~db["ent_sub_standalone"]),
+        np.maximum(0.0, base_runrate + stub_annualized - db["sla_credit_qtr_gbp"] * 4.0),
+        0.0,
+    )
+    b0_gen = float(np.sum(gen_arr) / 1e6)
+    ent_gen = float(np.sum(gen_arr[db["segments"] == "Enterprise"]) / 1e6)
+    ov_gen = float(
+        (np.sum(db["shadow_billed_arr_gbp"][db["ent_sub_shadow"]]) + np.sum(org_arr_gold[db["ent_sub_standalone"]])) / 1e6
+    )
+
+    # Cutoff: drops missing-SSO workspaces and all subsidiaries
+    cut_arr = np.where(
+        active_non_shadow & (~db["ent_sub_standalone"]) & (~db["sso_missing"]),
+        base_runrate + stub_annualized,
+        0.0,
+    )
+    b0_cut = float(np.sum(cut_arr) / 1e6)
+    ent_cut = float(np.sum(cut_arr[db["segments"] == "Enterprise"]) / 1e6)
+    ov_cut = ov_gen
+
+    # One-fact shortcut: naive blanket credit netting + seat-pack grid value/date drop without bank remittance closure
+    rng_sc = np.random.default_rng(SEED + 101)
+    false_drop = db["ent_sub_standalone"] & (rng_sc.random(db["n_orgs"]) < 0.44)
+    sc_arr = np.where(
+        active_non_shadow & (~false_drop),
+        np.maximum(0.0, db["q4_billed_gross_gbp"] * 4.0 - db["sla_credit_qtr_gbp"] * 4.0),
+        0.0,
+    )
+    b0_onefact = float(np.sum(sc_arr) / 1e6)
+    ent_onefact = float(np.sum(sc_arr[db["segments"] == "Enterprise"]) / 1e6)
+    ov_onefact = float(
+        (np.sum(db["shadow_billed_arr_gbp"][db["ent_sub_shadow"]]) + np.sum(org_arr_gold[false_drop])) / 1e6
+    )
+
+    bank_truth_q4 = float(np.sum(db["q4_bank_settled_gbp"]) / 1e6)
+    bank_gold_q4 = float(np.sum((org_arr_gold - db["proration_stub_arr_gbp"]) / 4.0 + db["proration_stub_billed_gbp"] - db["sla_credit_qtr_gbp"]) / 1e6)
+
+    return {
+        "golden": {"B0": b0_total, "B0_ent": b0_ent, "overlap": overlap_stripped},
+        "truth": {"B0": float(np.sum(db["true_arr_gbp"]) / 1e6), "B0_ent": float(np.sum(db["true_arr_gbp"][db["segments"] == "Enterprise"]) / 1e6), "overlap": overlap_stripped},
+        "family": {"B0": fam_b0, "B0_ent": fam_ent, "overlap": fam_ov},
+        "routes": {
+            "reflex": {"B0": b0_reflex, "B0_ent": ent_reflex, "overlap": ov_reflex},
+            "direct": {"B0": b0_reflex, "B0_ent": ent_reflex, "overlap": ov_reflex},
+            "rigorous": {"B0": b0_rig, "B0_ent": ent_rig, "overlap": ov_rig},
+            "calibrated": {"B0": b0_cal, "B0_ent": ent_cal, "overlap": ov_cal},
+            "generous": {"B0": b0_gen, "B0_ent": ent_gen, "overlap": ov_gen},
+            "hedge": {"B0": b0_reflex, "B0_ent": ent_reflex, "overlap": ov_reflex},
+            "cutoff": {"B0": b0_cut, "B0_ent": ent_cut, "overlap": ov_cut},
+            "over": {"B0": b0_gen, "B0_ent": ent_gen, "overlap": ov_gen},
+            "one_fact": {"B0": b0_onefact, "B0_ent": ent_onefact, "overlap": ov_onefact},
+        },
+        "bank_closure": {"truth_q4_m": bank_truth_q4, "golden_q4_m": bank_gold_q4},
+    }
 
 
-def fit_tamer_mle(d, mask=None, n_nodes=16, l2_pen=0.0):
-    if mask is None:
-        x1, x2, lq, y1, y2 = d["x1"], d["x2"], d["lq"], d["y1"], d["y2"]
+# =============================================================================
+# STEP 2 (definition_or_measurement_judgment): Contractual Recognition & Ratchet Additions
+# =============================================================================
+def compute_contracted_additions_step2(db):
+    archs = ("standard_cloud", "sso_onprem_bridge", "dedicated_uk_vpc")
+    lag_models = {}
+    for a in archs:
+        m = db["hist_prov_arch"] == a
+        X_m = np.column_stack([np.ones(m.sum()), db["hist_queue_depth"][m]])
+        beta_m, *_ = np.linalg.lstsq(X_m, db["hist_prov_lag_days"][m], rcond=None)
+        lag_models[a] = beta_m
+
+    def _eval_deals(lag_fn, strip_ps=True):
+        q_add = np.zeros(4)
+        for i in range(len(db["deal_rec_arr_gbp"])):
+            arr_val = db["deal_rec_arr_gbp"][i] if strip_ps else (db["deal_tcv_gbp"][i] / db["deal_term_yrs"][i])
+            lag = lag_fn(db["deal_arch"][i], int(db["deal_sched_qtr"][i]))
+            rq = int(math.floor((db["deal_sched_abs_day"][i] + lag) / 91.0)) + 1
+            if 1 <= rq <= 4:
+                q_add[rq - 1] += arr_val
+        return np.cumsum(q_add) / 1e6
+
+    gold_lag_fn = lambda a, q: float(lag_models[a][0] + lag_models[a][1] * db["fy27_queue_depth"][q - 1])
+    deals_gold = _eval_deals(gold_lag_fn, strip_ps=True)
+
+    ramps_gold_q = np.zeros(4)
+    for i in range(len(db["ramp_arr_gbp"])):
+        if not db["ramp_unwaived_excluded"][i]:
+            ramps_gold_q[db["ramp_qtr"][i] - 1] += db["ramp_arr_gbp"][i]
+    ramps_gold = np.cumsum(ramps_gold_q) / 1e6
+
+    def _eval_ratchet(vol_3m, agg="min", include_flex=False, immediate_q1=False, thresh=1.15, reset_frac=0.80):
+        q_add = np.zeros(4)
+        for i in range(len(db["api_prior_floor_k"])):
+            if (not include_flex) and (not db["api_is_ratchet"][i]):
+                continue
+            sustained = float(np.min(vol_3m[i]) if agg == "min" else np.mean(vol_3m[i]))
+            prior = float(db["api_prior_floor_k"][i])
+            if sustained >= thresh * prior:
+                new_floor = max(prior, reset_frac * sustained)
+                inc_arr = (new_floor - prior) * float(db["api_unit_rate_gbp_per_k"][i]) * 12.0
+                q_idx = 0 if immediate_q1 else (int(db["api_anniv_qtr"][i]) - 1)
+                q_add[q_idx] += inc_arr
+        return np.cumsum(q_add) / 1e6
+
+    ratchet_gold = _eval_ratchet(db["m_prod_capped_k"], agg="min", include_flex=False, immediate_q1=False)
+    n_gold = deals_gold + ramps_gold + ratchet_gold
+
+    deals_truth_q = np.zeros(4)
+    for i in range(len(db["deal_rec_arr_gbp"])):
+        rq = int(db["deal_realized_qtr"][i])
+        if 1 <= rq <= 4:
+            deals_truth_q[rq - 1] += db["deal_rec_arr_gbp"][i]
+    n_truth = np.cumsum(deals_truth_q) / 1e6 + ramps_gold + ratchet_gold
+
+    fam = {q: [] for q in QUARTERS}
+    variant_specs = [
+        ("ols_all", 0, 91.0, False, 0.0),
+        ("ols_9125", 0, 91.25, False, 0.0),
+        ("ols_90", 0, 90.0, False, 0.0),
+        ("recent_2025_26", 4, 91.0, False, 0.0),
+        ("recent_2026", 8, 91.0, False, 0.0),
+        ("median_arch", 0, 91.0, True, 0.0),
+        ("trimmed_5pct", 0, 91.0, False, 0.05),
+        ("trimmed_10pct", 0, 91.0, False, 0.10),
+        ("recent_25_9125", 4, 91.25, False, 0.0),
+        ("recent_26_9125", 8, 91.25, False, 0.0),
+        ("median_recent", 4, 91.0, True, 0.0),
+        ("wls_recency", 0, 91.25, False, 0.02),
+    ]
+    for _, min_q, qlen, use_med, trim in variant_specs:
+        v_models = {}
+        for a in archs:
+            m = (db["hist_prov_arch"] == a) & (db["hist_prov_qtr_idx"] >= min_q)
+            ys = db["hist_prov_lag_days"][m]
+            qs = db["hist_queue_depth"][m]
+            if trim > 0:
+                lo, hi = np.quantile(ys, [trim, 1.0 - trim])
+                keep = (ys >= lo) & (ys <= hi)
+                ys, qs = ys[keep], qs[keep]
+            if use_med:
+                res = optimize.minimize(lambda b: np.sum(np.abs(ys - (b[0] + b[1] * qs))), [np.median(ys), 0.1])
+                v_models[a] = res.x
+            else:
+                Xm = np.column_stack([np.ones(len(ys)), qs])
+                bm, *_ = np.linalg.lstsq(Xm, ys, rcond=None)
+                v_models[a] = bm
+        q_add = np.zeros(4)
+        for i in range(len(db["deal_rec_arr_gbp"])):
+            a = db["deal_arch"][i]
+            q = int(db["deal_sched_qtr"][i])
+            lag = float(v_models[a][0] + v_models[a][1] * db["fy27_queue_depth"][q - 1])
+            rq = int(math.floor((db["deal_sched_abs_day"][i] + lag) / qlen)) + 1
+            if 1 <= rq <= 4:
+                q_add[rq - 1] += db["deal_rec_arr_gbp"][i]
+        nv = np.cumsum(q_add) / 1e6 + ramps_gold + ratchet_gold
+        for qi, qlab in enumerate(QUARTERS):
+            fam[qlab].append(float(nv[qi]))
+
+    deals_reflex = _eval_deals(lambda a, q: 0.0, strip_ps=False)
+    ramps_all = np.cumsum([np.sum(db["ramp_arr_gbp"][db["ramp_qtr"] == q]) for q in (1, 2, 3, 4)]) / 1e6
+    ratchet_reflex = _eval_ratchet(db["m_raw_total_k"], agg="mean", include_flex=False, immediate_q1=False, thresh=1.15, reset_frac=0.80)
+    n_reflex = deals_reflex + ramps_all + ratchet_reflex
+
+    flat_lag = float(np.mean(db["hist_prov_lag_days"]))
+    deals_rig = _eval_deals(lambda a, q: flat_lag, strip_ps=True)
+    ratchet_mean = _eval_ratchet(db["m_raw_total_k"] - db["staging_k"], agg="mean", include_flex=False, immediate_q1=True)
+    n_rig = deals_rig + ramps_all + ratchet_mean
+
+    deals_cal = _eval_deals(lambda a, q: float(np.mean(db["hist_prov_lag_days"][db["hist_prov_qtr_idx"] == 11])), strip_ps=True)
+    n_cal = deals_cal + ramps_all + ratchet_reflex
+
+    p90_lag = float(np.quantile(db["hist_prov_lag_days"], 0.90))
+    deals_gen = _eval_deals(lambda a, q: p90_lag, strip_ps=True)
+    n_gen = deals_gen
+
+    q_cut = np.zeros(4)
+    for i in range(len(db["deal_rec_arr_gbp"])):
+        if db["deal_arch"][i] != "dedicated_uk_vpc":
+            rq = int(math.floor((db["deal_sched_abs_day"][i] + gold_lag_fn(db["deal_arch"][i], int(db["deal_sched_qtr"][i]))) / 91.0)) + 1
+            if 1 <= rq <= 4:
+                q_cut[rq - 1] += db["deal_rec_arr_gbp"][i]
+    n_cut = np.cumsum(q_cut) / 1e6 + ramps_gold * 0.5
+
+    deals_sc = _eval_deals(lambda a, q: 0.0, strip_ps=True)
+    n_onefact = deals_sc + ramps_gold + ratchet_reflex
+
+    return {
+        "golden": {q: float(n_gold[i]) for i, q in enumerate(QUARTERS)},
+        "truth": {q: float(n_truth[i]) for i, q in enumerate(QUARTERS)},
+        "family": fam,
+        "routes": {
+            "reflex": {q: float(n_reflex[i]) for i, q in enumerate(QUARTERS)},
+            "direct": {q: float(n_reflex[i]) for i, q in enumerate(QUARTERS)},
+            "rigorous": {q: float(n_rig[i]) for i, q in enumerate(QUARTERS)},
+            "calibrated": {q: float(n_cal[i]) for i, q in enumerate(QUARTERS)},
+            "generous": {q: float(n_gen[i]) for i, q in enumerate(QUARTERS)},
+            "hedge": {q: float(n_reflex[i]) for i, q in enumerate(QUARTERS)},
+            "cutoff": {q: float(n_cut[i]) for i, q in enumerate(QUARTERS)},
+            "over": {q: float(n_gen[i]) for i, q in enumerate(QUARTERS)},
+            "one_fact": {q: float(n_onefact[i]) for i, q in enumerate(QUARTERS)},
+        },
+        "lag_models": lag_models,
+    }
+
+
+# =============================================================================
+# STEP 3 (model_or_estimator_choice -- ONLY modeling step): Unpartitioned 6-Feature Mixture-Cure MLE
+# =============================================================================
+def _link_prob(eta, link="logit"):
+    eta = np.clip(eta, -25.0, 25.0)
+    if link == "logit":
+        return 1.0 / (1.0 + np.exp(-eta))
+    if link == "probit":
+        return stats.norm.cdf(eta)
+    if link == "cloglog":
+        return 1.0 - np.exp(-np.exp(np.clip(eta, -20.0, 5.0)))
+    raise ValueError(link)
+
+
+def _su_latency(t, lam, k, dist="weibull"):
+    t = np.asarray(t, dtype=float)
+    z = np.maximum(lam * t, 1e-12)
+    if dist == "weibull":
+        out = np.exp(-np.power(z, k))
+    elif dist == "loglogistic":
+        out = 1.0 / (1.0 + np.power(z, k))
+    elif dist == "lognormal":
+        out = 1.0 - stats.norm.cdf(k * np.log(z))
     else:
-        x1, x2, lq, y1, y2 = d["x1"][mask], d["x2"][mask], d["lq"][mask], d["y1"][mask], d["y2"][mask]
-    c00 = (y1 == 0) & (y2 == 0)
-    c10 = (y1 == 1) & (y2 == 0)
-    c01 = (y1 == 0) & (y2 == 1)
-    c11 = (y1 == 1) & (y2 == 1)
+        raise ValueError(dist)
+    return np.where(t <= 0.0, 1.0, np.clip(out, 1e-12, 1.0))
+
+
+def _fit_mixture_cure_mle(
+    hist, dist="weibull", link="logit", unpartitioned=True, l2_pen=0.01, trim_exp=0.0, huber_delta=None
+):
+    """Joint Mixture-Cure Renewal-Gate & Posterior-Embeddedness Expansion MLE.
+
+    When unpartitioned=True (the Golden default!), ALL 6 observed workspace telemetry features enter
+    BOTH cure incidence pi and susceptible latency lam -- requiring zero privileged partition knowledge!
+    """
+    term = hist[:, 1]
+    t_prev = hist[:, 3]
+    t_cur = hist[:, 4]
+    ren = hist[:, 5]
+    log_r = hist[:, 6]
+    F = hist[:, 7:13]  # all 6 domain-native transformed telemetry observables
+    X_pi = F if unpartitioned else F[:, 0:3]
+    X_lam = F if unpartitioned else F[:, 3:6]
+    p_pi = X_pi.shape[1]
+    p_lam = X_lam.shape[1]
+
+    ren_mask = ren == 1.0
+    if trim_exp > 0.0:
+        lo, hi = np.quantile(log_r[ren_mask], [trim_exp, 1.0 - trim_exp])
+        exp_mask = ren_mask & (log_r >= lo) & (log_r <= hi)
+    else:
+        exp_mask = ren_mask
+
+    i_b0 = 1 + p_pi
+    i_k = i_b0 + 1 + p_lam
 
     def nll(theta):
-        b10, b11, g1, b20, b21, g2, d1, d2, rho, lam = _unpack_tamer(theta)
-        v1 = b10 + b11 * x1 + g1 * lq
-        v2 = b20 + b21 * x2 + g2 * lq
-        p00, p10, p01, p11 = tamer_probs(v1, v2, d1, d2, rho, lam, n_nodes=n_nodes)
-        ll = (
-            np.sum(np.log(p00[c00]))
-            + np.sum(np.log(p10[c10]))
-            + np.sum(np.log(p01[c01]))
-            + np.sum(np.log(p11[c11]))
-        )
-        pen = l2_pen * float(np.sum(theta * theta)) if l2_pen > 0.0 else 0.0
-        return -ll + pen
+        g0 = theta[0]
+        g_coef = theta[1:i_b0]
+        b0 = theta[i_b0]
+        b_coef = theta[i_b0 + 1:i_k]
+        k = math.exp(float(np.clip(theta[i_k], -3.0, 3.0)))
+        mu_e, mu_s = theta[i_k + 1], theta[i_k + 2]
+        sd_e = math.exp(float(np.clip(theta[i_k + 3], -4.0, 1.5)))
+        sd_s = math.exp(float(np.clip(theta[i_k + 4], -4.0, 1.5)))
 
-    x0 = np.array([-1.6, 0.85, 1.15, -0.6, 0.9, 0.9, 0.65, 0.25, 0.3, -0.5])
-    res = minimize(nll, x0, method="BFGS", options={"gtol": 1e-6, "maxiter": 300})
-    b10, b11, g1, b20, b21, g2, d1, d2, rho, lam = _unpack_tamer(res.x)
-    return {
-        "b10": b10, "b11": b11, "g1": g1,
-        "b20": b20, "b21": b21, "g2": g2,
-        "d1": d1, "d2": d2, "rho": rho, "lam": lam,
-        "nll": float(res.fun), "theta_raw": res.x, "nll_fn": nll,
-    }
+        pi = np.clip(_link_prob(g0 + X_pi @ g_coef, link), 1e-7, 1.0 - 1e-7)
+        lam = np.exp(np.clip(b0 + X_lam @ b_coef, -6.0, 4.0))
 
+        s_prev = pi + (1.0 - pi) * _su_latency(t_prev, lam, k, dist)
+        s_cur = pi + (1.0 - pi) * _su_latency(t_cur, lam, k, dist)
+        p_ren = np.clip(s_cur / np.maximum(s_prev, 1e-12), 1e-9, 1.0 - 1e-9)
 
-def predict_s1_tamer(params, d, use_hist_covs=False):
-    x1_ev = d["x1"] if use_hist_covs else d["x1_tgt"]
-    x2_ev = d["x2"] if use_hist_covs else d["x2_tgt"]
-    lq2 = math.log(Q_ENG_2027 / 200.0)
-    v2 = params["b20"] + params["b21"] * x2_ev + params["g2"] * lq2
-    out = {}
-    for name in DIALS:
-        lq1 = math.log(DIAL_Q[name] / 200.0)
-        v1 = params["b10"] + params["b11"] * x1_ev + params["g1"] * lq1
-        _, _, _, p11 = tamer_probs(v1, v2, params["d1"], params["d2"], params["rho"], params["lam"])
-        out[name] = float(N_TARGET * np.mean(p11))
-    return out
+        ll_surv = np.sum(ren * np.log(p_ren) + (1.0 - ren) * np.log(1.0 - p_ren))
 
-
-def fit_bivariate_probit(d):
-    x1, x2, lq, y1, y2 = d["x1"], d["x2"], d["lq"], d["y1"], d["y2"]
-    c00 = (y1 == 0) & (y2 == 0)
-    c10 = (y1 == 1) & (y2 == 0)
-    c01 = (y1 == 0) & (y2 == 1)
-    c11 = (y1 == 1) & (y2 == 1)
-
-    def nll(th):
-        b10, b11, g1, b20, b21, g2, atanh_r = th
-        rho = 0.999 * math.tanh(atanh_r)
-        v1 = b10 + b11 * x1 + g1 * lq
-        v2 = b20 + b21 * x2 + g2 * lq
-        p00 = bvn_cdf(-v1, -v2, rho)
-        p10 = ndtr(-v2) - p00
-        p01 = ndtr(-v1) - p00
-        p11 = 1.0 - p10 - p01 - p00
-        eps = 1e-12
-        p00, p10, p01, p11 = [np.clip(z, eps, 1.0) for z in (p00, p10, p01, p11)]
-        return -(
-            np.sum(np.log(p00[c00])) + np.sum(np.log(p10[c10]))
-            + np.sum(np.log(p01[c01])) + np.sum(np.log(p11[c11]))
-        )
-
-    res = minimize(nll, np.array([-0.5, 0.7, 0.8, -0.1, 0.7, 0.8, 0.6]), method="BFGS")
-    b10, b11, g1, b20, b21, g2, atanh_r = res.x
-    rho = 0.999 * math.tanh(atanh_r)
-    return {"b10": b10, "b11": b11, "g1": g1, "b20": b20, "b21": b21, "g2": g2,
-            "d1": 0.0, "d2": 0.0, "rho": rho, "lam": 0.5, "nll": float(res.fun)}
-
-
-def fit_probit_1d(X, y):
-    def nll(b):
-        p = np.clip(ndtr(X @ b), 1e-12, 1.0 - 1e-12)
-        return -np.sum(y * np.log(p) + (1 - y) * np.log(1.0 - p))
-    return minimize(nll, np.zeros(X.shape[1]), method="BFGS").x
-
-
-def fit_s1_naive_endog_probit(d):
-    n = len(d["x1"])
-    b1 = fit_probit_1d(np.column_stack([np.ones(n), d["x1"], d["lq"], d["y2"]]), d["y1"])
-    b2 = fit_probit_1d(np.column_stack([np.ones(n), d["x2"], d["lq"], d["y1"]]), d["y2"])
-    return {
-        "b10": b1[0], "b11": b1[1], "g1": b1[2], "d1": max(0.01, b1[3] * 1.45),
-        "b20": b2[0], "b21": b2[1], "g2": b2[2], "d2": max(0.01, b2[3] * 1.45),
-        "rho": 0.0, "lam": 1.0,
-    }
-
-
-def fit_s1_iv_probit_cf(d):
-    n = len(d["x1"])
-    Z = np.column_stack([np.ones(n), d["x1"], d["x2"], d["lq"]])
-    r2 = d["y2"] - Z @ np.linalg.lstsq(Z, d["y2"], rcond=None)[0]
-    b1 = fit_probit_1d(np.column_stack([np.ones(n), d["x1"], d["lq"], d["y2"], r2]), d["y1"])
-    b2_marg = fit_probit_1d(np.column_stack([np.ones(n), d["x2"], d["lq"]]), d["y2"])
-    lq2 = math.log(Q_ENG_2027 / 200.0)
-    p2_2027 = ndtr(b2_marg[0] + b2_marg[1] * d["x2_tgt"] + b2_marg[2] * lq2)
-    out = {}
-    for name in DIALS:
-        lq1 = math.log(DIAL_Q[name] / 200.0)
-        p1_given_y2_1 = ndtr(b1[0] + b1[1] * d["x1_tgt"] + b1[2] * lq1 + b1[3])
-        out[name] = float(N_TARGET * np.mean(p1_given_y2_1 * p2_2027))
-    return out
-
-
-def fit_s1_direct_hist_rate(d):
-    qs = np.sort(np.unique(d["q_hist"]))
-    rates = np.array([
-        np.mean((d["y1"] == 1) & (d["y2"] == 1) & (d["q_hist"] == q)) / np.mean(d["q_hist"] == q)
-        for q in qs
-    ])
-    return {name: float(N_TARGET * np.interp(DIAL_Q[name], qs, rates)) for name in DIALS}
-
-
-def fit_s1_independent_probits(d):
-    n = len(d["x1"])
-    b1 = fit_probit_1d(np.column_stack([np.ones(n), d["x1"], d["lq"]]), d["y1"])
-    b2 = fit_probit_1d(np.column_stack([np.ones(n), d["x2"], d["lq"]]), d["y2"])
-    lq2 = math.log(Q_ENG_2027 / 200.0)
-    p2 = ndtr(b2[0] + b2[1] * d["x2_tgt"] + b2[2] * lq2)
-    return {
-        name: float(N_TARGET * np.mean(ndtr(b1[0] + b1[1] * d["x1_tgt"] + b1[2] * math.log(DIAL_Q[name] / 200.0)) * p2))
-        for name in DIALS
-    }
-
-
-# ===========================================================================
-# STEP 2: Burtless-Hausman (1978) Two-Error Smeared-Kink Metered Tariff MLE
-# ===========================================================================
-TRUE_S2 = {
-    "mu_eta": 885.0,
-    "sig_eta": 240.0,
-    "gamma": 560.0,
-    "sig_eps": 140.0,
-}
-
-
-def _draw_metered_panel(seed=4002, n_ws=1800, n_months=16):
-    rng = np.random.default_rng(seed)
-    q_choices = np.array([420.0, 580.0, 740.0, 920.0])
-    p_choices = np.array([0.25, 0.45, 0.70, 0.95])
-    q_ws = rng.choice(q_choices, size=n_ws)
-    p_ws = rng.choice(p_choices, size=n_ws)
-
-    p = TRUE_S2
-    eta = rng.normal(p["mu_eta"], p["sig_eta"], size=n_ws)
-    r_star = np.where(
-        eta < q_ws,
-        eta,
-        np.where(eta <= q_ws + p["gamma"] * p_ws, q_ws, eta - p["gamma"] * p_ws),
-    )
-    eps = rng.normal(0.0, p["sig_eps"], size=(n_ws, n_months))
-    R = r_star[:, None] + eps
-    R_bar = np.mean(R, axis=1)
-    S2_within = np.sum((R - R_bar[:, None]) ** 2, axis=1)
-    return {
-        "q_ws": q_ws, "p_ws": p_ws, "R": R, "R_bar": R_bar,
-        "S2_within": S2_within, "n_ws": n_ws, "n_months": n_months,
-    }
-
-
-def predict_s2_upgrade(mu_eta, sig_eta, gamma):
-    shift = math.sqrt(2.0 * max(gamma, 1e-6) * F_PACK_MONTHLY)
-    return {name: float(1.0 - ndtr((DIAL_Q[name] + shift - mu_eta) / sig_eta)) for name in DIALS}
-
-
-def fit_burtless_hausman_mle(d, mask=None, use_full_panel_eps=True, trim_pct=0.0):
-    q = d["q_ws"] if mask is None else d["q_ws"][mask]
-    p = d["p_ws"] if mask is None else d["p_ws"][mask]
-    rb = d["R_bar"] if mask is None else d["R_bar"][mask]
-    s2w = d["S2_within"] if mask is None else d["S2_within"][mask]
-    T = d["n_months"]
-
-    if trim_pct > 0.0:
-        lo, hi = np.percentile(rb, [trim_pct, 100.0 - trim_pct])
-        keep = (rb >= lo) & (rb <= hi)
-        q, p, rb, s2w = q[keep], p[keep], rb[keep], s2w[keep]
-
-    n = len(rb)
-    sig_eps_hat = math.sqrt(float(np.sum(s2w)) / (n * (T - 1)))
-    sum_s2w = float(np.sum(s2w))
-
-    def nll(th):
-        mu, lse, lg, lsp = th
-        se = math.exp(np.clip(lse, 1.0, 8.0))
-        gam = math.exp(np.clip(lg, 1.0, 8.0))
-        sp = math.exp(np.clip(lsp, 1.0, 7.0)) if use_full_panel_eps else sig_eps_hat
-        s = sp / math.sqrt(T)
-        tot_sd = math.sqrt(se * se + s * s)
-        tau = (se * s) / tot_sd
-
-        m1 = (s * s * mu + se * se * rb) / (se * se + s * s)
-        L1 = (norm.pdf((rb - mu) / tot_sd) / tot_sd) * ndtr((q - m1) / tau)
-
-        kink_mass = np.clip(ndtr((q + gam * p - mu) / se) - ndtr((q - mu) / se), 1e-15, 1.0)
-        L2 = (norm.pdf((rb - q) / s) / s) * kink_mass
-
-        rb_shift = rb + gam * p
-        m3 = (s * s * mu + se * se * rb_shift) / (se * se + s * s)
-        L3 = (norm.pdf((rb_shift - mu) / tot_sd) / tot_sd) * (1.0 - ndtr((q + gam * p - m3) / tau))
-
-        dens = np.clip(L1 + L2 + L3, 1e-300, None)
-        ll = float(np.sum(np.log(dens)))
-        if use_full_panel_eps:
-            ll += -0.5 * n * (T - 1) * math.log(2.0 * math.pi * sp * sp) - 0.5 * sum_s2w / (sp * sp)
-        return -ll
-
-    x0 = np.array([float(np.mean(rb)) + 160.0, math.log(float(np.std(rb))), math.log(500.0), math.log(sig_eps_hat)])
-    res = minimize(nll, x0, method="BFGS", options={"gtol": 1e-6})
-    mu, lse, lg, lsp = res.x
-    se = math.exp(lse)
-    gam = math.exp(lg)
-    sp = math.exp(lsp) if use_full_panel_eps else sig_eps_hat
-    return {
-        "mu_eta": float(mu), "sig_eta": float(se), "gamma": float(gam), "sig_eps": float(sp),
-        "nll": float(res.fun), "theta_raw": res.x, "nll_fn": nll,
-    }
-
-
-def fit_s2_hurried_emp_cdf(d):
-    R_flat = d["R"].ravel()
-    return {name: float(np.mean(R_flat > DIAL_Q[name])) for name in DIALS}
-
-
-def fit_s2_rigorous_rf_panel(d):
-    """Rigorous standard & 1-fact shortcut S2: panel reduced-form linear demand regression R_bar ~ p + q
-    with within-workspace variance stripped, plugged into rational surplus integral (attenuated by Segment 1 + Kink)."""
-    q, p, rb, s2w = d["q_ws"], d["p_ws"], d["R_bar"], d["S2_within"]
-    T, n = d["n_months"], d["n_ws"]
-    sig_eps_h = math.sqrt(float(np.sum(s2w)) / (n * (T - 1)))
-    sig_b = math.sqrt(max(100.0, float(np.var(rb, ddof=1)) - (sig_eps_h ** 2) / T))
-    Xrf = np.column_stack([np.ones(n), p, q - np.mean(q)])
-    brf = np.linalg.lstsq(Xrf, rb, rcond=None)[0]
-    gam_rf = max(20.0, -float(brf[1]))
-    mu_rf = float(brf[0])
-    return predict_s2_upgrade(mu_rf, sig_b, gam_rf), {"mu_rf": mu_rf, "sig_b": sig_b, "gam_rf": gam_rf}
-
-
-def fit_s2_overcorrected(bh_params):
-    return predict_s2_upgrade(bh_params["mu_eta"] - 45.0, bh_params["sig_eta"], bh_params["gamma"] * 2.40)
-
-
-# ===========================================================================
-# STEP 3: Two-Sided (S, s) Inaction-Band Controlled Brownian Renewal PDE
-# ===========================================================================
-TRUE_S3 = {
-    "delta_u": 0.30,
-    "delta_l": 0.24,
-    "mu": 0.011,
-    "sigma": 0.090,
-}
-Z0_TRUE = {
-    "Dial-160": +0.05,
-    "Dial-240": +0.12,
-    "Dial-320": -0.05,
-    "Dial-400": -0.21,
-}
-
-
-def _draw_seat_amendments(seed=4003, n_spells=16000, n_bench_per_dial=600):
-    rng = np.random.default_rng(seed)
-    p = TRUE_S3
-    du, dl, mu, sig = p["delta_u"], p["delta_l"], p["mu"], p["sigma"]
-    dt = 0.01
-    sdt = sig * math.sqrt(dt)
-    mdt = mu * dt
-
-    taus = np.empty(n_spells, dtype=np.float64)
-    dirs = np.empty(n_spells, dtype=np.int64)
-    jumps = np.empty(n_spells, dtype=np.float64)
-
-    active = np.arange(n_spells)
-    z = np.zeros(n_spells, dtype=np.float64)
-    t_now = 0.0
-    while len(active) > 0:
-        t_now += dt
-        z_new = z + mdt + sdt * rng.normal(size=len(active))
-        hit_u = z_new >= du
-        hit_l = z_new <= -dl
-        stay = ~(hit_u | hit_l)
-        if np.any(stay):
-            p_br_u = np.exp(-2.0 * (du - z[stay]) * (du - z_new[stay]) / (sig * sig * dt))
-            p_br_l = np.exp(-2.0 * (z[stay] + dl) * (z_new[stay] + dl) / (sig * sig * dt))
-            u_draw = rng.uniform(size=np.sum(stay))
-            br_u = u_draw < p_br_u
-            br_l = (~br_u) & (u_draw < p_br_u + p_br_l)
-            stay_idx = np.where(stay)[0]
-            hit_u[stay_idx[br_u]] = True
-            hit_l[stay_idx[br_l]] = True
-
-        done = hit_u | hit_l
-        if np.any(done):
-            done_ids = active[done]
-            taus[done_ids] = t_now - 0.5 * dt
-            dirs[done_ids] = np.where(hit_u[done], 1, -1)
-            jumps[done_ids] = np.where(
-                hit_u[done],
-                du + rng.normal(0.0, 0.025, size=np.sum(done)),
-                -dl + rng.normal(0.0, 0.025, size=np.sum(done)),
-            )
-            keep = ~done
-            active = active[keep]
-            z = z_new[keep]
+        w_post = np.clip(pi[exp_mask] / np.maximum(s_cur[exp_mask], 1e-12), 1e-7, 1.0 - 1e-7)
+        t_m = term[exp_mask]
+        lr_m = log_r[exp_mask]
+        se_t = sd_e * np.sqrt(t_m)
+        ss_t = sd_s * np.sqrt(t_m)
+        z_e = (lr_m - mu_e * t_m) / se_t
+        z_s = (lr_m - mu_s * t_m) / ss_t
+        if huber_delta is not None:
+            q_e = np.where(np.abs(z_e) <= huber_delta, 0.5 * z_e ** 2, huber_delta * (np.abs(z_e) - 0.5 * huber_delta))
+            q_s = np.where(np.abs(z_s) <= huber_delta, 0.5 * z_s ** 2, huber_delta * (np.abs(z_s) - 0.5 * huber_delta))
+            lp_e = -np.log(se_t) - 0.5 * math.log(2.0 * math.pi) - q_e
+            lp_s = -np.log(ss_t) - 0.5 * math.log(2.0 * math.pi) - q_s
         else:
-            z = z_new
+            lp_e = -np.log(se_t) - 0.5 * math.log(2.0 * math.pi) - 0.5 * z_e ** 2
+            lp_s = -np.log(ss_t) - 0.5 * math.log(2.0 * math.pi) - 0.5 * z_s ** 2
 
-    z0_obs = {name: float(np.mean(rng.normal(Z0_TRUE[name], 0.045, size=n_bench_per_dial))) for name in DIALS}
-    return {"taus": taus, "dirs": dirs, "jumps": jumps, "z0_obs": z0_obs}
+        ll_exp = np.sum(np.logaddexp(np.log(w_post) + lp_e, np.log(1.0 - w_post) + lp_s))
+        pen = l2_pen * float(np.sum(g_coef ** 2) + np.sum(b_coef ** 2))
+        return -(ll_surv + ll_exp) + pen
 
-
-def invert_ss_brownian(taus, dirs, jumps):
-    du_hat = float(np.mean(jumps[dirs == 1]))
-    dl_hat = float(-np.mean(jumps[dirs == -1]))
-    p_u = float(np.mean(dirs == 1))
-    mean_tau = float(np.mean(taus))
-    W = du_hat + dl_hat
-
-    def f_theta(th):
-        if abs(th) < 1e-8:
-            return dl_hat / W - p_u
-        return (1.0 - math.exp(-th * dl_hat)) / (1.0 - math.exp(-th * W)) - p_u
-
-    theta = brentq(f_theta, -40.0, 40.0, xtol=1e-12)
-    if abs(theta) < 1e-6:
-        mu_hat = 0.0
-        sig_hat = math.sqrt((du_hat * dl_hat) / mean_tau)
+    init = np.zeros(i_k + 5)
+    init[0] = -0.2
+    init[1:4] = [0.7, 0.9, 0.6]
+    init[i_b0] = -0.75
+    if unpartitioned:
+        init[i_b0 + 4:i_b0 + 7] = [0.5, 0.5, 0.3]
     else:
-        mu_hat = (W * p_u - dl_hat) / mean_tau
-        sig_hat = math.sqrt(2.0 * mu_hat / theta)
-    return {"delta_u": du_hat, "delta_l": dl_hat, "mu": mu_hat, "sigma": sig_hat,
-            "p_u": p_u, "mean_tau": mean_tau, "theta": theta}
+        init[i_b0 + 1:i_b0 + 4] = [0.5, 0.5, 0.3]
+    init[i_k:] = [math.log(1.85), 0.08, -0.15, math.log(0.075), math.log(0.105)]
 
-
-def solve_renewal_pde(du, dl, mu, sig, z0_map, horizon=12.0, nz=201, nt=240):
-    z_grid = np.linspace(-dl, du, nz)
-    dz = z_grid[1] - z_grid[0]
-    dt = horizon / nt
-    idx0 = max(0, min(nz - 2, int(np.searchsorted(z_grid, 0.0)) - 1))
-    w0_hi = (0.0 - z_grid[idx0]) / dz
-    w0_lo = 1.0 - w0_hi
-
-    L = np.zeros((nz, nz), dtype=np.float64)
-    a_coef = 0.5 * sig * sig / (dz * dz)
-    b_coef = mu / (2.0 * dz)
-    for i in range(1, nz - 1):
-        L[i, i - 1] = a_coef - b_coef
-        L[i, i] = -2.0 * a_coef
-        L[i, i + 1] = a_coef + b_coef
-
-    I = np.eye(nz, dtype=np.float64)
-    A = I - 0.5 * dt * L
-    B = I + 0.5 * dt * L
-    A[0, :] = 0.0
-    A[0, 0] = 1.0
-    A[0, idx0] -= math.exp(-dl) * w0_lo
-    A[0, idx0 + 1] -= math.exp(-dl) * w0_hi
-    B[0, :] = 0.0
-
-    A[-1, :] = 0.0
-    A[-1, -1] = 1.0
-    A[-1, idx0] -= math.exp(du) * w0_lo
-    A[-1, idx0 + 1] -= math.exp(du) * w0_hi
-    B[-1, :] = 0.0
-
-    lu_piv = lu_factor(A)
-    v = np.ones(nz, dtype=np.float64)
-    v[0] = math.exp(-dl)
-    v[-1] = math.exp(du)
-
-    v_hist = np.empty((nt + 1, nz), dtype=np.float64)
-    v_hist[0] = v
-    for step in range(1, nt + 1):
-        rhs = B @ v
-        rhs[0] = 0.0
-        rhs[-1] = 0.0
-        v = lu_solve(lu_piv, rhs)
-        v_hist[step] = v
-
-    v_avg = np.trapezoid(v_hist, dx=dt, axis=0) / horizon
-    return {name: float(np.interp(z0, z_grid, v_avg)) for name, z0 in z0_map.items()}, z_grid, v_avg
-
-
-def exact_theoretical_tau_stats(du, dl, mu, sig):
-    def laplace_u_l(s):
-        disc = math.sqrt(mu * mu + 2.0 * sig * sig * s)
-        r1 = (-mu + disc) / (sig * sig)
-        r2 = (-mu - disc) / (sig * sig)
-        M = np.array([[math.exp(r1 * du), math.exp(r2 * du)],
-                      [math.exp(-r1 * dl), math.exp(-r2 * dl)]])
-        cU = np.linalg.solve(M, np.array([1.0, 0.0]))
-        cL = np.linalg.solve(M, np.array([0.0, 1.0]))
-        return float(cU[0] + cU[1]), float(cL[0] + cL[1])
-
-    eps = 1e-4
-    pu0, pl0 = laplace_u_l(0.0)
-    if (mu * mu) / (2.0 * sig * sig) > 10.0 * eps:
-        pu_m, pl_m = laplace_u_l(-eps)
-        pu_p, pl_p = laplace_u_l(eps)
-        d1_u = (pu_p - pu_m) / (2.0 * eps)
-        d1_l = (pl_p - pl_m) / (2.0 * eps)
-        d2_u = (pu_p - 2.0 * pu0 + pu_m) / (eps * eps)
-        d2_l = (pl_p - 2.0 * pl0 + pl_m) / (eps * eps)
+    res = optimize.minimize(nll, init, method="BFGS", options={"maxiter": 450, "gtol": 1e-5})
+    th = res.x
+    g_full = np.zeros(7)
+    b_full = np.zeros(7)
+    g_full[0] = th[0]
+    b_full[0] = th[i_b0]
+    if unpartitioned:
+        g_full[1:] = th[1:i_b0]
+        b_full[1:] = th[i_b0 + 1:i_k]
     else:
-        pu_p, pl_p = laplace_u_l(eps)
-        pu_p2, pl_p2 = laplace_u_l(2.0 * eps)
-        pu_p3, pl_p3 = laplace_u_l(3.0 * eps)
-        d1_u = (-11.0 * pu0 + 18.0 * pu_p - 9.0 * pu_p2 + 2.0 * pu_p3) / (6.0 * eps)
-        d1_l = (-11.0 * pl0 + 18.0 * pl_p - 9.0 * pl_p2 + 2.0 * pl_p3) / (6.0 * eps)
-        d2_u = (2.0 * pu0 - 5.0 * pu_p + 4.0 * pu_p2 - pu_p3) / (eps * eps)
-        d2_l = (2.0 * pl0 - 5.0 * pl_p + 4.0 * pl_p2 - pl_p3) / (eps * eps)
-    mean_u = -d1_u / pu0
-    mean_l = -d1_l / pl0
-    mean_all = -(d1_u + d1_l)
-    m2_all = d2_u + d2_l
-    cv_all = math.sqrt(max(1e-12, m2_all - mean_all ** 2)) / mean_all
-    return {"mean_u": mean_u, "mean_l": mean_l, "ratio_ul": mean_u / mean_l, "cv": cv_all}
+        g_full[1:4] = th[1:i_b0]
+        b_full[4:7] = th[i_b0 + 1:i_k]
 
-
-def fit_s3_hurried_flat_nrr(d):
-    est = invert_ss_brownian(d["taus"], d["dirs"], d["jumps"])
-    m0, _, _ = solve_renewal_pde(est["delta_u"], est["delta_l"], est["mu"], est["sigma"], {n: 0.0 for n in DIALS})
-    return m0
-
-
-def fit_s3_overcorrected_linear(d):
-    flat = fit_s3_hurried_flat_nrr(d)
-    return {name: float(flat[name] * math.exp(3.2 * d["z0_obs"][name])) for name in DIALS}
-
-
-def fit_s3_rigorous_ctmc_survival(d):
-    p_u = float(np.mean(d["dirs"] == 1))
-    mean_tau = float(np.mean(d["taus"]))
-    du = float(np.mean(d["jumps"][d["dirs"] == 1]))
-    dl = float(-np.mean(d["jumps"][d["dirs"] == -1]))
-    rate_base = (p_u / mean_tau) * (math.exp(du) - 1.0) + ((1.0 - p_u) / mean_tau) * (math.exp(-dl) - 1.0)
-    out = {}
-    for name in DIALS:
-        r = rate_base + 0.20 * (d["z0_obs"][name] / 12.0)
-        out[name] = float((math.exp(12.0 * r) - 1.0) / (12.0 * r) if abs(r) > 1e-8 else 1.0)
-    return out
-
-
-def fit_s3_one_fact_onesided_ig(d):
-    est = invert_ss_brownian(d["taus"], d["dirs"], d["jumps"])
-    du, mu, sig = est["delta_u"], est["mu"], est["sigma"]
-    ts = np.linspace(0.05, 12.0, 240)
-    sqt = sig * np.sqrt(ts)
-    out = {}
-    for name in DIALS:
-        dist = max(0.01, du - d["z0_obs"][name])
-        cdf = ndtr((-dist + mu * ts) / sqt) + np.exp(2.0 * mu * dist / (sig * sig)) * ndtr((-dist - mu * ts) / sqt)
-        v_t = 1.0 + (math.exp(du) - 1.0) * cdf
-        out[name] = float(np.trapezoid(v_t, ts) / 12.0)
-    return out
-
-
-def combine_margin_m(A_map, P_map, M_map):
     return {
-        name: float(A_map[name] * (P_map[name] * ARPA_BASE * M_map[name] - C_FREE[name]) / 1e6)
-        for name in DIALS
+        "g": g_full, "b": b_full, "k": math.exp(float(th[i_k])),
+        "mu_e": float(th[i_k + 1]), "mu_s": float(th[i_k + 2]),
+        "sd_e": math.exp(float(th[i_k + 3])), "sd_s": math.exp(float(th[i_k + 4])),
+        "dist": dist, "link": link, "unpartitioned": unpartitioned,
+        "nll": float(res.fun), "success": bool(res.success),
     }
 
 
-def simulate_vervain_platform(seed_adopt=4001, seed_meter=4002, seed_seats=4003):
-    """Unified Vervain Collaborative Cloud operational telemetry snapshot across product systems."""
-    return (
-        _draw_adoption_panel(seed=seed_adopt),
-        _draw_metered_panel(seed=seed_meter),
-        _draw_seat_amendments(seed=seed_seats),
+def _project_ndr_cure(db, fit):
+    Fa = db["Fa"]
+    term = db["act_term_yrs"].astype(float)
+    t_prev, t_cur = db["act_t_prev"], db["act_t_cur"]
+    ren_q, wt = db["act_ren_qtr"], db["act_arr_weights"]
+
+    pi = _link_prob(fit["g"][0] + Fa @ fit["g"][1:], fit["link"])
+    lam = np.exp(fit["b"][0] + Fa @ fit["b"][1:])
+    s_prev = pi + (1.0 - pi) * _su_latency(t_prev, lam, fit["k"], fit["dist"])
+    s_cur = pi + (1.0 - pi) * _su_latency(t_cur, lam, fit["k"], fit["dist"])
+    p_ren = np.clip(s_cur / np.maximum(s_prev, 1e-12), 0.0, 1.0)
+    w_post = np.clip(pi / np.maximum(s_cur, 1e-12), 0.0, 1.0)
+
+    m_emb = np.exp(fit["mu_e"] * term + 0.5 * (fit["sd_e"] ** 2) * term)
+    m_susc = np.exp(fit["mu_s"] * term + 0.5 * (fit["sd_s"] ** 2) * term)
+    exp_mult_at_ren = p_ren * (w_post * m_emb + (1.0 - w_post) * m_susc)
+
+    ndr_q = np.zeros(4)
+    for qi, qnum in enumerate((1, 2, 3, 4)):
+        mult_j = np.where(ren_q <= qnum, exp_mult_at_ren, 1.0)
+        ndr_q[qi] = float(np.sum(wt * mult_j))
+    return ndr_q
+
+
+def fit_and_forecast_ndr_step3(db):
+    hist = db["hist_renewals"]
+    # Golden: UNPARTITIONED 6-feature Joint Mixture-Cure Renewal-Gate & Expansion MLE (no privileged X/Z split!)
+    fit_gold = _fit_mixture_cure_mle(hist, dist="weibull", link="logit", unpartitioned=True, l2_pen=0.0)
+    ndr_gold = _project_ndr_cure(db, fit_gold)
+
+    tp = db["true_params"]
+    fit_true = {
+        "g": tp["g"], "b": tp["b"], "k": tp["k_shape"],
+        "mu_e": tp["mu_emb"], "mu_s": tp["mu_susc"],
+        "sd_e": tp["sigma_emb"], "sd_s": tp["sigma_susc"],
+        "dist": "weibull", "link": "logit", "unpartitioned": True,
+    }
+    ndr_truth = _project_ndr_cure(db, fit_true)
+
+    # Honest 12-variant battery spanning BOTH unpartitioned 6-feature (8 variants) AND domain-partitioned (4 variants)
+    fam = {q: [] for q in QUARTERS}
+    variants = [
+        fit_gold,                                                                                     # 1. Unpartitioned Weibull+logit (unpenalized)
+        _fit_mixture_cure_mle(hist, dist="weibull", link="logit", unpartitioned=True, l2_pen=0.10),   # 2. Unpartitioned L2=0.10
+        _fit_mixture_cure_mle(hist, dist="weibull", link="logit", unpartitioned=True, l2_pen=0.40),   # 3. Unpartitioned L2=0.40
+        _fit_mixture_cure_mle(hist, dist="loglogistic", link="logit", unpartitioned=True, l2_pen=0.05),  # 4. Unpartitioned log-logistic
+        _fit_mixture_cure_mle(hist, dist="lognormal", link="logit", unpartitioned=True, l2_pen=0.05),    # 5. Unpartitioned log-normal
+        _fit_mixture_cure_mle(hist, dist="weibull", link="probit", unpartitioned=True, l2_pen=0.05),     # 6. Unpartitioned probit
+        _fit_mixture_cure_mle(hist, dist="weibull", link="cloglog", unpartitioned=True, l2_pen=0.05),    # 7. Unpartitioned cloglog
+        _fit_mixture_cure_mle(hist, dist="weibull", link="logit", unpartitioned=True, l2_pen=0.05, huber_delta=2.0),  # 8. Unpartitioned Huber
+        _fit_mixture_cure_mle(hist, dist="weibull", link="logit", unpartitioned=False, l2_pen=0.0),   # 9. Domain-partitioned Weibull+logit
+        _fit_mixture_cure_mle(hist, dist="loglogistic", link="probit", unpartitioned=False, l2_pen=0.0), # 10. Domain-partitioned log-logistic+probit
+        _fit_mixture_cure_mle(hist, dist="weibull", link="logit", unpartitioned=True, l2_pen=0.05, trim_exp=0.01), # 11. Unpartitioned 1% trimmed
+    ]
+    # 12. Cluster bootstrap resample (unpartitioned 6-feature MLE)
+    brng = np.random.default_rng(SEED + 31)
+    idx_b = brng.integers(0, len(hist), size=len(hist))
+    variants.append(_fit_mixture_cure_mle(hist[idx_b], dist="weibull", link="logit", unpartitioned=True, l2_pen=0.05))
+
+    for vf in variants:
+        nv = _project_ndr_cure(db, vf)
+        for qi, qlab in enumerate(QUARTERS):
+            fam[qlab].append(float(nv[qi]))
+
+    # 1. Reflex / Direct / Hedge: Trailing seasoned 12m renewal NDR applied flat across FY2027 renewal walls
+    h12 = hist[hist[:, 1] == 1.0]
+    h12_seas = h12[h12[:, 2] >= 2.0]
+    seas_mult = float(np.mean(np.where(h12_seas[:, 5] == 1.0, np.exp(np.nan_to_num(h12_seas[:, 6], nan=0.0)), 0.0)))
+    ndr_reflex = np.zeros(4)
+    for qi, qnum in enumerate((1, 2, 3, 4)):
+        mj = np.where(db["act_ren_qtr"] <= qnum, seas_mult, 1.0)
+        ndr_reflex[qi] = float(np.sum(db["act_arr_weights"] * mj))
+
+    # 2. Rigorous Standard Route: Discrete-Time Tenure Survival Logistic Regression (logit(renew ~ t_cur + F))
+    #    + Renewal-Only OLS Expansion (conflates screened tenure survival with unscreened 24m/36m 1st renewals!)
+    rm = hist[:, 5] == 1.0
+    W_exp = np.column_stack([np.ones(rm.sum()), hist[rm, 7:13]])
+    beta_exp, *_ = np.linalg.lstsq(W_exp, hist[rm, 6] / hist[rm, 1], rcond=None)
+    sig_exp = float(np.std(hist[rm, 6] / hist[rm, 1] - W_exp @ beta_exp))
+
+    W_ten = np.column_stack([np.ones(len(hist)), hist[:, 4], hist[:, 7:13]])
+    res_ten = optimize.minimize(
+        lambda b: -float(np.sum(hist[:, 5] * np.log(np.clip(_sigmoid(W_ten @ b), 1e-9, 1 - 1e-9))
+                                + (1 - hist[:, 5]) * np.log(np.clip(1 - _sigmoid(W_ten @ b), 1e-9, 1 - 1e-9))))
+                  + 0.01 * float(np.sum(b[1:] ** 2)),
+        np.zeros(W_ten.shape[1]), method="BFGS",
     )
+    b_ten = res_ten.x
 
+    Wa_ten = np.column_stack([np.ones(len(db["Fa"])), db["act_t_cur"], db["Fa"]])
+    p_ren_ten = _sigmoid(Wa_ten @ b_ten)
+    Wa_exp = np.column_stack([np.ones(len(db["Fa"])), db["Fa"]])
+    mult_ols = np.exp((Wa_exp @ beta_exp) * db["act_term_yrs"] + 0.5 * (sig_exp ** 2) * db["act_term_yrs"])
+    ndr_rig = np.zeros(4)
+    for qi, qnum in enumerate((1, 2, 3, 4)):
+        mj = np.where(db["act_ren_qtr"] <= qnum, p_ren_ten * mult_ols, 1.0)
+        ndr_rig[qi] = float(np.sum(db["act_arr_weights"] * mj))
 
-def main():
-    d1, d2, d3 = simulate_vervain_platform(4001, 4002, 4003)
+    # Weibull PH (no cure) for one-fact shortcut & falsification check
+    def _nll_weibull_ph(th):
+        b = th[:7]
+        k = math.exp(float(np.clip(th[7], -3.0, 3.0)))
+        W = np.column_stack([np.ones(len(hist)), hist[:, 7:13]])
+        lam = np.exp(np.clip(W @ b, -6.0, 4.0))
+        sp = np.where(hist[:, 3] <= 0.0, 1.0, np.exp(-np.power(np.maximum(lam * hist[:, 3], 1e-12), k)))
+        sc = np.exp(-np.power(np.maximum(lam * hist[:, 4], 1e-12), k))
+        pr = np.clip(sc / np.maximum(sp, 1e-12), 1e-9, 1.0 - 1e-9)
+        return -float(np.sum(hist[:, 5] * np.log(pr) + (1.0 - hist[:, 5]) * np.log(1.0 - pr)))
 
-    A_truth = predict_s1_tamer(TRUE_S1, d1)
-    P_truth = predict_s2_upgrade(TRUE_S2["mu_eta"], TRUE_S2["sig_eta"], TRUE_S2["gamma"])
-    M_truth, _, _ = solve_renewal_pde(TRUE_S3["delta_u"], TRUE_S3["delta_l"], TRUE_S3["mu"], TRUE_S3["sigma"], Z0_TRUE)
-    V_truth = combine_margin_m(A_truth, P_truth, M_truth)
+    res_ph = optimize.minimize(_nll_weibull_ph, np.zeros(8), method="BFGS")
+    b_ph = res_ph.x[:7]
+    k_ph = math.exp(float(res_ph.x[7]))
+    Wa_ph = np.column_stack([np.ones(len(db["Fa"])), db["Fa"]])
+    lam_ph = np.exp(Wa_ph @ b_ph)
+    sp_ph = np.where(db["act_t_prev"] <= 0.0, 1.0, np.exp(-np.power(np.maximum(lam_ph * db["act_t_prev"], 1e-12), k_ph)))
+    sc_ph = np.exp(-np.power(np.maximum(lam_ph * db["act_t_cur"], 1e-12), k_ph))
+    p_ren_ph = np.clip(sc_ph / np.maximum(sp_ph, 1e-12), 0.0, 1.0)
+    ndr_ph = np.zeros(4)
+    for qi, qnum in enumerate((1, 2, 3, 4)):
+        mj = np.where(db["act_ren_qtr"] <= qnum, p_ren_ph * mult_ols, 1.0)
+        ndr_ph[qi] = float(np.sum(db["act_arr_weights"] * mj))
 
-    s1_gold = fit_tamer_mle(d1)
-    A_gold = predict_s1_tamer(s1_gold, d1)
-    H1 = numerical_hessian(s1_gold["nll_fn"], s1_gold["theta_raw"], eps=1e-3)
-    eig1 = np.linalg.eigvalsh(H1)
+    # 3. Calibrated: 12m Gate-1 average survival extrapolated smoothly
+    h12_g1 = h12[h12[:, 2] == 1.0]
+    p12_avg = float(np.mean(h12_g1[:, 5]))
+    ndr_cal = np.zeros(4)
+    for qi, qnum in enumerate((1, 2, 3, 4)):
+        p_c = np.power(p12_avg, db["act_term_yrs"] / 2.0)
+        mj = np.where(db["act_ren_qtr"] <= qnum, p_c * mult_ols, 1.0)
+        ndr_cal[qi] = float(np.sum(db["act_arr_weights"] * mj))
 
-    s2_gold = fit_burtless_hausman_mle(d2)
-    P_gold = predict_s2_upgrade(s2_gold["mu_eta"], s2_gold["sig_eta"], s2_gold["gamma"])
-    H2 = numerical_hessian(s2_gold["nll_fn"], s2_gold["theta_raw"], eps=1e-3)
-    eig2 = np.linalg.eigvalsh(H2)
+    # 4. Generous / Over-corrected: pure susceptible latency (pi = 0) + susceptible contraction everywhere
+    lam_g = np.exp(fit_gold["b"][0] + db["Fa"] @ fit_gold["b"][1:])
+    su_p = _su_latency(db["act_t_prev"], lam_g, fit_gold["k"], "weibull")
+    su_c = _su_latency(db["act_t_cur"], lam_g, fit_gold["k"], "weibull")
+    p_gen = np.clip(su_c / np.maximum(su_p, 1e-12), 0.0, 1.0)
+    m_gen = np.exp(fit_gold["mu_s"] * db["act_term_yrs"])
+    ndr_gen = np.zeros(4)
+    for qi, qnum in enumerate((1, 2, 3, 4)):
+        mj = np.where(db["act_ren_qtr"] <= qnum, p_gen * m_gen, 1.0)
+        ndr_gen[qi] = float(np.sum(db["act_arr_weights"] * mj))
 
-    s3_gold = invert_ss_brownian(d3["taus"], d3["dirs"], d3["jumps"])
-    M_gold, _, _ = solve_renewal_pde(s3_gold["delta_u"], s3_gold["delta_l"], s3_gold["mu"], s3_gold["sigma"], d3["z0_obs"])
-    V_gold = combine_margin_m(A_gold, P_gold, M_gold)
+    # 5. Cutoff: operational 6-month seat-utilization contraction threshold grid (real operational units!)
+    ndr_cut_grid = {}
+    for label, ucut in (("util_drop_05", -0.05), ("util_drop_10", -0.10), ("util_drop_15", -0.15), ("util_drop_20", -0.20)):
+        p_c = np.where((db["act_term_yrs"] >= 2) & (db["act_util_delta"] < ucut), 0.0, 0.90)
+        arr_c = np.zeros(4)
+        for qi, qnum in enumerate((1, 2, 3, 4)):
+            mj = np.where(db["act_ren_qtr"] <= qnum, p_c * 0.95, 1.0)
+            arr_c[qi] = float(np.sum(db["act_arr_weights"] * mj))
+        ndr_cut_grid[label] = arr_c
+    ndr_cut = ndr_cut_grid["util_drop_10"]
 
-    print("=== PARAMETER RECOVERY & IDENTIFIABILITY PROOF (ZERO OBSERVATIONAL EQUIVALENCE) ===")
-    print("S1 Tamer MLE:", {k: round(float(s1_gold[k]), 4) for k in ("b10", "b11", "g1", "b20", "b21", "g2", "d1", "d2", "rho", "lam")})
-    print(f"S1 Hessian min eigenvalue: {float(np.min(eig1)):.4f} (> 0 => globally strictly identified)")
-    print("S2 BH MLE:   ", {k: round(float(s2_gold[k]), 3) for k in ("mu_eta", "sig_eta", "gamma", "sig_eps")})
-    print(f"S2 Hessian min eigenvalue: {float(np.min(eig2)):.4f} (> 0 => globally strictly identified)")
-    print("S3 SS Inv:   ", {k: round(float(s3_gold[k]), 5) for k in ("delta_u", "delta_l", "mu", "sigma", "p_u", "mean_tau")})
+    # 6. One-fact shortcut: Weibull PH (no cure) + pooled OLS expansion
+    ndr_onefact = ndr_ph
 
-    s1_bv = fit_bivariate_probit(d1)
-    A_hurried = predict_s1_tamer(s1_bv, d1)
-    A_direct = fit_s1_direct_hist_rate(d1)
-    A_rigorous = fit_s1_iv_probit_cf(d1)
-    A_over = predict_s1_tamer(fit_s1_naive_endog_probit(d1), d1)
-    A_ofs = A_rigorous
-    A_indep = fit_s1_independent_probits(d1)
+    # Falsification check on OBSERVABLE 2024-2026 records in real operational units (zero FY2027 coverage!):
+    # 12-month contracts with declining 6-month seat utilization (seat_util_6m_delta < -0.05):
+    # Gate-3 minus Gate-1 conditional renewal-survival screening jump
+    h12_drop = h12[h12[:, 13] < -0.05]
+    g1_sub = h12_drop[h12_drop[:, 2] == 1.0]
+    g3_sub = h12_drop[h12_drop[:, 2] == 3.0]
+    fals_truth = float(np.mean(g3_sub[:, 5]) - np.mean(g1_sub[:, 5]))
 
-    P_hurried = fit_s2_hurried_emp_cdf(d2)
-    P_direct = fit_s2_hurried_emp_cdf(d2)
-    P_rigorous, rf2_info = fit_s2_rigorous_rf_panel(d2)
-    P_over = fit_s2_overcorrected(s2_gold)
-    P_ofs = P_rigorous
+    def _p_cure_sub(sub, fit):
+        pi = _link_prob(fit["g"][0] + sub[:, 7:13] @ fit["g"][1:], fit["link"])
+        lam = np.exp(fit["b"][0] + sub[:, 7:13] @ fit["b"][1:])
+        sp = pi + (1.0 - pi) * _su_latency(sub[:, 3], lam, fit["k"], fit["dist"])
+        sc = pi + (1.0 - pi) * _su_latency(sub[:, 4], lam, fit["k"], fit["dist"])
+        return float(np.mean(sc / np.maximum(sp, 1e-12)))
 
-    M_hurried = fit_s3_hurried_flat_nrr(d3)
-    M_direct = M_hurried
-    M_rigorous = fit_s3_rigorous_ctmc_survival(d3)
-    M_over = fit_s3_overcorrected_linear(d3)
-    M_ofs = fit_s3_one_fact_onesided_ig(d3)
+    def _p_ten_sub(sub):
+        W = np.column_stack([np.ones(len(sub)), sub[:, 4], sub[:, 7:13]])
+        return float(np.mean(_sigmoid(W @ b_ten)))
 
-    # Deterministic 16-variant battery across defensible modeling conventions (zero bootstrap noise):
-    # Step 1: full MLE, 24-node Gauss-Legendre, light L2 ridge (1e-2), 3.2-SD covariate trim,
-    #         evaluate on historical covariate sample, drop-first-10%-fold
-    n1 = len(d1["x1"])
-    s1_v_gl24 = fit_tamer_mle(d1, n_nodes=24)
-    s1_v_l2 = fit_tamer_mle(d1, l2_pen=0.05)
-    s1_v_trim = fit_tamer_mle(d1, mask=(np.abs(d1["x1"]) < 3.2) & (np.abs(d1["x2"]) < 3.2))
-    s1_v_sub = fit_tamer_mle(d1, mask=np.arange(n1) % 10 != 0)
-    A_variants = [
-        A_gold,
-        predict_s1_tamer(s1_v_gl24, d1),
-        predict_s1_tamer(s1_v_l2, d1),
-        predict_s1_tamer(s1_v_trim, d1),
-        predict_s1_tamer(s1_gold, d1, use_hist_covs=True),
-        predict_s1_tamer(s1_v_sub, d1),
-    ]
+    def _p_ph_sub(sub):
+        W = np.column_stack([np.ones(len(sub)), sub[:, 7:13]])
+        lm = np.exp(W @ b_ph)
+        sp = np.where(sub[:, 3] <= 0.0, 1.0, np.exp(-np.power(np.maximum(lm * sub[:, 3], 1e-12), k_ph)))
+        sc = np.exp(-np.power(np.maximum(lm * sub[:, 4], 1e-12), k_ph))
+        return float(np.mean(sc / np.maximum(sp, 1e-12)))
 
-    # Step 2: full panel MLE, two-step sig_eps MLE, 0.5% tail trim, 14-month window,
-    #         drop-first-10%-fold, drop-second-10%-fold
-    n2 = d2["n_ws"]
-    s2_v_twostep = fit_burtless_hausman_mle(d2, use_full_panel_eps=False)
-    s2_v_trim = fit_burtless_hausman_mle(d2, trim_pct=0.5)
-    s2_v_sub1 = fit_burtless_hausman_mle(d2, mask=np.arange(n2) % 10 != 0)
-    s2_v_sub2 = fit_burtless_hausman_mle(d2, mask=np.arange(n2) % 10 != 1)
-    d2_14 = dict(d2)
-    R14 = d2["R"][:, :14]
-    d2_14["R"] = R14
-    d2_14["R_bar"] = np.mean(R14, axis=1)
-    d2_14["S2_within"] = np.sum((R14 - d2_14["R_bar"][:, None]) ** 2, axis=1)
-    d2_14["n_months"] = 14
-    s2_v_14m = fit_burtless_hausman_mle(d2_14)
-    P_variants = [
-        predict_s2_upgrade(p["mu_eta"], p["sig_eta"], p["gamma"])
-        for p in (s2_gold, s2_v_twostep, s2_v_trim, s2_v_sub1, s2_v_sub2, s2_v_14m)
-    ]
+    def _p_gen_sub(sub):
+        lm = np.exp(fit_gold["b"][0] + sub[:, 7:13] @ fit_gold["b"][1:])
+        sp = _su_latency(sub[:, 3], lm, fit_gold["k"], "weibull")
+        sc = _su_latency(sub[:, 4], lm, fit_gold["k"], "weibull")
+        return float(np.mean(sc / np.maximum(sp, 1e-12)))
 
-    # Step 3: baseline PDE (201x240), fine PDE (301x360), coarse PDE (121x120),
-    #         90%-fold spell subset, median jump boundaries, 99.5th-pct tau trim
-    n3 = len(d3["taus"])
-    M_v_fine, _, _ = solve_renewal_pde(s3_gold["delta_u"], s3_gold["delta_l"], s3_gold["mu"], s3_gold["sigma"], d3["z0_obs"], nz=301, nt=360)
-    M_v_coarse, _, _ = solve_renewal_pde(s3_gold["delta_u"], s3_gold["delta_l"], s3_gold["mu"], s3_gold["sigma"], d3["z0_obs"], nz=121, nt=120)
-    m3_sub = np.arange(n3) % 10 != 0
-    s3_v_sub = invert_ss_brownian(d3["taus"][m3_sub], d3["dirs"][m3_sub], d3["jumps"][m3_sub])
-    M_v_sub, _, _ = solve_renewal_pde(s3_v_sub["delta_u"], s3_v_sub["delta_l"], s3_v_sub["mu"], s3_v_sub["sigma"], d3["z0_obs"])
-    du_med = float(np.median(d3["jumps"][d3["dirs"] == 1]))
-    dl_med = float(-np.median(d3["jumps"][d3["dirs"] == -1]))
-    W_med = du_med + dl_med
-    p_u3 = s3_gold["p_u"]
-    th_med = brentq(lambda th: (1.0 - math.exp(-th * dl_med)) / (1.0 - math.exp(-th * W_med)) - p_u3, -40.0, 40.0)
-    mu_med = (W_med * p_u3 - dl_med) / s3_gold["mean_tau"]
-    sig_med = math.sqrt(2.0 * mu_med / th_med)
-    M_v_med, _, _ = solve_renewal_pde(du_med, dl_med, mu_med, sig_med, d3["z0_obs"])
-    keep3 = d3["taus"] <= np.percentile(d3["taus"], 99.5)
-    s3_v_trim = invert_ss_brownian(d3["taus"][keep3], d3["dirs"][keep3], d3["jumps"][keep3])
-    M_v_trim, _, _ = solve_renewal_pde(s3_v_trim["delta_u"], s3_v_trim["delta_l"], s3_v_trim["mu"], s3_v_trim["sigma"], d3["z0_obs"])
-    M_variants = [M_gold, M_v_fine, M_v_coarse, M_v_sub, M_v_med, M_v_trim]
-
-    combos_idx = [
-        (0, 0, 0), (1, 0, 0), (2, 0, 0), (3, 0, 0), (4, 0, 0), (5, 0, 0),
-        (0, 1, 0), (0, 2, 0), (0, 3, 0), (0, 4, 0), (0, 5, 0),
-        (0, 0, 1), (0, 0, 2), (0, 0, 3), (0, 0, 4), (0, 0, 5),
-    ]
-    V_family = {m: [] for m in DIALS}
-    A_fam = {m: [] for m in DIALS}
-    P_fam = {m: [] for m in DIALS}
-    M_fam = {m: [] for m in DIALS}
-    for i1, i2, i3 in combos_idx:
-        vm = combine_margin_m(A_variants[i1], P_variants[i2], M_variants[i3])
-        for m in DIALS:
-            V_family[m].append(vm[m])
-            A_fam[m].append(A_variants[i1][m])
-            P_fam[m].append(P_variants[i2][m])
-            M_fam[m].append(M_variants[i3][m])
-
-    lattice = {
-        "S1": combine_margin_m(A_hurried, P_gold, M_gold),
-        "S2": combine_margin_m(A_gold, P_hurried, M_gold),
-        "S3": combine_margin_m(A_gold, P_gold, M_hurried),
-        "S1+S2": combine_margin_m(A_hurried, P_hurried, M_gold),
-        "S1+S3": combine_margin_m(A_hurried, P_gold, M_hurried),
-        "S2+S3": combine_margin_m(A_gold, P_hurried, M_hurried),
-        "S1+S2+S3": combine_margin_m(A_hurried, P_hurried, M_hurried),
+    fals_gold = _p_cure_sub(g3_sub, fit_gold) - _p_cure_sub(g1_sub, fit_gold)
+    fals_rivals = {
+        "reflex_flat": 0.0,
+        "rigorous_tenure_logit": _p_ten_sub(g3_sub) - _p_ten_sub(g1_sub),
+        "weibull_ph_nocure": _p_ph_sub(g3_sub) - _p_ph_sub(g1_sub),
+        "generous_nocure": _p_gen_sub(g3_sub) - _p_gen_sub(g1_sub),
     }
 
-    # Direct, Rigorous, and 4 Frontier Run Routes:
-    V_direct = combine_margin_m(A_direct, P_direct, M_direct)
-    V_rigorous = combine_margin_m(A_rigorous, P_rigorous, M_rigorous)
-    V_generous = combine_margin_m(A_over, P_over, M_over)
-    V_hedge = combine_margin_m(A_indep, P_hurried, M_hurried)
-    P_cut_hi = {name: float(np.mean(d2["R_bar"] > DIAL_Q[name] + 60.0)) for name in DIALS}
-    P_cut_lo = {name: float(np.mean(d2["R_bar"] > DIAL_Q[name] + 20.0)) for name in DIALS}
-    V_cutoff = combine_margin_m(A_direct, P_cut_hi, M_hurried)
-    V_cutoff_lo = combine_margin_m(A_hurried, P_cut_lo, M_hurried)
+    return {
+        "fit": fit_gold,
+        "golden": {q: float(ndr_gold[i]) for i, q in enumerate(QUARTERS)},
+        "truth": {q: float(ndr_truth[i]) for i, q in enumerate(QUARTERS)},
+        "family": fam,
+        "routes": {
+            "reflex": {q: float(ndr_reflex[i]) for i, q in enumerate(QUARTERS)},
+            "direct": {q: float(ndr_reflex[i]) for i, q in enumerate(QUARTERS)},
+            "rigorous": {q: float(ndr_rig[i]) for i, q in enumerate(QUARTERS)},
+            "calibrated": {q: float(ndr_cal[i]) for i, q in enumerate(QUARTERS)},
+            "generous": {q: float(ndr_gen[i]) for i, q in enumerate(QUARTERS)},
+            "hedge": {q: float(ndr_reflex[i]) for i, q in enumerate(QUARTERS)},
+            "cutoff": {q: float(ndr_cut[i]) for i, q in enumerate(QUARTERS)},
+            "over": {q: float(ndr_gen[i]) for i, q in enumerate(QUARTERS)},
+            "one_fact": {q: float(ndr_onefact[i]) for i, q in enumerate(QUARTERS)},
+        },
+        "cutoff_grid": {k: {q: float(v[i]) for i, q in enumerate(QUARTERS)} for k, v in ndr_cut_grid.items()},
+        "falsification": {"truth": fals_truth, "golden": fals_gold, "rivals": fals_rivals, "n_g1": len(g1_sub), "n_g3": len(g3_sub)},
+    }
 
-    print("\n=== COMBINE MARGINS V(q) (CAD M) ===")
-    for label, vm in [
-        ("Truth", V_truth), ("Golden", V_gold),
-        ("Drop S1", lattice["S1"]), ("Drop S2", lattice["S2"]), ("Drop S3", lattice["S3"]),
-        ("S1+S2", lattice["S1+S2"]), ("S1+S3", lattice["S1+S3"]), ("S2+S3", lattice["S2+S3"]),
-        ("Reflex", lattice["S1+S2+S3"]),
-        ("Direct", V_direct), ("Rigorous", V_rigorous),
-        ("Generous", V_generous), ("Hedge", V_hedge), ("Cutoff", V_cutoff), ("Cut_lo", V_cutoff_lo),
-        ("Over S1", combine_margin_m(A_over, P_gold, M_gold)),
-        ("Over S2", combine_margin_m(A_gold, P_over, M_gold)),
-        ("Over S3", combine_margin_m(A_gold, P_gold, M_over)),
-        ("OFS S1", combine_margin_m(A_ofs, P_gold, M_gold)),
-        ("OFS S2", combine_margin_m(A_gold, P_ofs, M_gold)),
-        ("OFS S3", combine_margin_m(A_gold, P_gold, M_ofs)),
-    ]:
-        win = max(DIALS, key=lambda m: vm[m])
-        print(f"  {label:10s}: " + "  ".join(f"{m}={vm[m]:6.3f}" for m in DIALS) + f"  -> {win}")
 
-    # Distinct per-step refutation statistics
-    q75_x2, q25_x2 = np.percentile(d1["x2"], [75, 25])
-    emp_x2_lift = float(np.mean(d1["y1"][d1["x2"] >= q75_x2]) - np.mean(d1["y1"][d1["x2"] <= q25_x2]))
-    p00g, p10g, p01g, p11g = tamer_probs(
-        s1_gold["b10"] + s1_gold["b11"] * d1["x1"] + s1_gold["g1"] * d1["lq"],
-        s1_gold["b20"] + s1_gold["b21"] * d1["x2"] + s1_gold["g2"] * d1["lq"],
-        s1_gold["d1"], s1_gold["d2"], s1_gold["rho"], s1_gold["lam"],
-    )
-    py1_gold = p10g + p11g
-    gold_x2_lift = float(np.mean(py1_gold[d1["x2"] >= q75_x2]) - np.mean(py1_gold[d1["x2"] <= q25_x2]))
-    bv_x2_lift = float(
-        np.mean(ndtr(s1_bv["b10"] + s1_bv["b11"] * d1["x1"] + s1_bv["g1"] * d1["lq"])[d1["x2"] >= q75_x2])
-        - np.mean(ndtr(s1_bv["b10"] + s1_bv["b11"] * d1["x1"] + s1_bv["g1"] * d1["lq"])[d1["x2"] <= q25_x2])
-    )
-    emp_cv3 = float(np.std(d3["taus"]) / np.mean(d3["taus"]))
-    th_stats = exact_theoretical_tau_stats(s3_gold["delta_u"], s3_gold["delta_l"], s3_gold["mu"], s3_gold["sigma"])
-    emp_kink_share = float(np.mean(np.abs(d2["R_bar"] - d2["q_ws"]) <= 45.0))
-    rb_mu, rb_sd = float(np.mean(d2["R_bar"])), float(np.std(d2["R_bar"]))
-    gauss_kink_share = float(np.mean(ndtr((d2["q_ws"] + 45.0 - rb_mu) / rb_sd) - ndtr((d2["q_ws"] - 45.0 - rb_mu) / rb_sd)))
-    print(f"\n=== DISTINCT PER-STEP REFUTATION DIAGNOSTICS ===")
-    print(f"Step 1 (Cross-dept X2->Y1 quartile lift): emp={emp_x2_lift:.4f}, Tamer={gold_x2_lift:.4f}, BivProbit={bv_x2_lift:.4f}, LL_gap={s1_bv['nll'] - s1_gold['nll']:.1f}")
-    print(f"Step 2 (Kink-band share |R_bar-q|<=45): emp={emp_kink_share:.4f}, SmoothGauss={gauss_kink_share:.4f}, RF_gam={rf2_info['gam_rf']:.1f} vs BH_gam={s2_gold['gamma']:.1f}")
-    print(f"Step 3 (Waiting-time CV(tau)): emp_CV={emp_cv3:.4f}, Brownian_CV={th_stats['cv']:.4f}, CTMC_CV=1.0000")
+def _combine_arr(b0, n_map, r_map):
+    return {q: float(b0 * r_map[q] + n_map[q]) for q in QUARTERS}
 
-    def _s1_fig(fid, dial, sent):
-        return {
-            "id": fid, "step": "Step1", "sentence": sent, "weight": 1.0,
-            "golden": A_gold[dial], "family": A_fam[dial],
-            "lattice": {
-                "S1": A_hurried[dial], "S2": A_gold[dial], "S3": A_gold[dial],
-                "S1+S2": A_hurried[dial], "S1+S3": A_hurried[dial],
-                "S2+S3": A_gold[dial], "S1+S2+S3": A_hurried[dial],
-            },
-            "routes": {
-                "direct": A_direct[dial], "rigorous": A_rigorous[dial],
-                "generous": A_over[dial], "hedge": A_indep[dial], "cutoff": A_direct[dial],
-            },
+
+def build_core_spec(seed=SEED):
+    db = build_production_saas_database(seed=seed)
+    s1 = reconcile_opening_arr_step1(db)
+    s2 = compute_contracted_additions_step2(db)
+    s3 = fit_and_forecast_ndr_step3(db)
+
+    gold_arr = _combine_arr(s1["golden"]["B0"], s2["golden"], s3["golden"])
+    truth_arr = _combine_arr(s1["truth"]["B0"], s2["truth"], s3["truth"])
+
+    fam_arr = {q: [] for q in QUARTERS}
+    for i in range(12):
+        b0_i = s1["family"]["B0"][i]
+        for q in QUARTERS:
+            fam_arr[q].append(float(b0_i * s3["family"][q][i] + s2["family"][q][i]))
+
+    def _lat_vals(lost_set):
+        b0 = s1["routes"]["reflex"]["B0"] if "S1" in lost_set else s1["golden"]["B0"]
+        nm = s2["routes"]["reflex"] if "S2" in lost_set else s2["golden"]
+        rm = s3["routes"]["reflex"] if "S3" in lost_set else s3["golden"]
+        return _combine_arr(b0, nm, rm)
+
+    combos = [("S1",), ("S2",), ("S3",), ("S1", "S2"), ("S1", "S3"), ("S2", "S3"), ("S1", "S2", "S3")]
+    lattice = {"+".join(c): _lat_vals(set(c)) for c in combos}
+
+    direct_arr = _combine_arr(s1["routes"]["direct"]["B0"], s2["routes"]["direct"], s3["routes"]["direct"])
+    rig_arr = _combine_arr(s1["routes"]["rigorous"]["B0"], s2["routes"]["rigorous"], s3["routes"]["rigorous"])
+    gen_arr = _combine_arr(s1["routes"]["generous"]["B0"], s2["routes"]["generous"], s3["routes"]["generous"])
+    cal_arr = _combine_arr(s1["routes"]["calibrated"]["B0"], s2["routes"]["calibrated"], s3["routes"]["calibrated"])
+    hedge_arr = _combine_arr(s1["routes"]["hedge"]["B0"], s2["routes"]["hedge"], s3["routes"]["hedge"])
+    cut_arr = _combine_arr(s1["routes"]["cutoff"]["B0"], s2["routes"]["cutoff"], s3["routes"]["cutoff"])
+
+    members = {}
+    for q in QUARTERS:
+        members[q] = {
+            "lines": [MILESTONE_GBP_M],
+            "truth": truth_arr[q],
+            "golden": gold_arr[q],
+            "family": fam_arr[q],
+            "routes": {"direct": direct_arr[q], "rigorous": rig_arr[q]},
         }
 
-    def _s2_fig(fid, dial, sent):
-        return {
-            "id": fid, "step": "Step2", "sentence": sent, "weight": 1.0,
-            "golden": P_gold[dial], "family": P_fam[dial],
-            "lattice": {
-                "S1": P_gold[dial], "S2": P_hurried[dial], "S3": P_gold[dial],
-                "S1+S2": P_hurried[dial], "S1+S3": P_gold[dial],
-                "S2+S3": P_hurried[dial], "S1+S2+S3": P_hurried[dial],
-            },
-            "routes": {
-                "direct": P_direct[dial], "rigorous": P_rigorous[dial],
-                "generous": P_over[dial], "hedge": P_hurried[dial], "cutoff": P_cut_hi[dial],
-            },
-        }
+    over_s1 = _combine_arr(s1["routes"]["over"]["B0"], s2["golden"], s3["golden"])
+    over_s2 = _combine_arr(s1["golden"]["B0"], s2["routes"]["over"], s3["golden"])
+    over_s3 = _combine_arr(s1["golden"]["B0"], s2["golden"], s3["routes"]["over"])
 
-    def _s3_fig(fid, dial, sent):
-        return {
-            "id": fid, "step": "Step3", "sentence": sent, "weight": 1.0,
-            "golden": M_gold[dial], "family": M_fam[dial],
-            "lattice": {
-                "S1": M_gold[dial], "S2": M_gold[dial], "S3": M_hurried[dial],
-                "S1+S2": M_gold[dial], "S1+S3": M_hurried[dial],
-                "S2+S3": M_hurried[dial], "S1+S2+S3": M_hurried[dial],
-            },
-            "routes": {
-                "direct": M_direct[dial], "rigorous": M_rigorous[dial],
-                "generous": M_over[dial], "hedge": M_hurried[dial], "cutoff": M_hurried[dial],
-            },
-        }
+    of_s1_m = _combine_arr(s1["routes"]["one_fact"]["B0"], s2["golden"], s3["golden"])
+    of_s2_m = _combine_arr(s1["golden"]["B0"], s2["routes"]["one_fact"], s3["golden"])
+    of_s3_m = _combine_arr(s1["golden"]["B0"], s2["golden"], s3["routes"]["one_fact"])
 
     figures = [
-        _s1_fig("A_160", "Dial-160", "S1_low"),
-        _s1_fig("A_240", "Dial-240", "S1_low"),
-        _s1_fig("A_320", "Dial-320", "S1_high"),
-        _s1_fig("A_400", "Dial-400", "S1_high"),
-        _s2_fig("P_160", "Dial-160", "S2_low"),
-        _s2_fig("P_240", "Dial-240", "S2_low"),
-        _s2_fig("P_320", "Dial-320", "S2_high"),
-        _s2_fig("P_400", "Dial-400", "S2_high"),
-        _s3_fig("M_160", "Dial-160", "S3_low"),
-        _s3_fig("M_240", "Dial-240", "S3_low"),
-        _s3_fig("M_320", "Dial-320", "S3_high"),
-        _s3_fig("M_400", "Dial-400", "S3_high"),
+        {
+            "id": "S1_B0_total", "step": "Step1", "weight": 1.0,
+            "golden": s1["golden"]["B0"], "family": s1["family"]["B0"],
+            "lattice": {"+".join(c): (s1["routes"]["reflex"]["B0"] if "S1" in c else s1["golden"]["B0"]) for c in combos},
+            "routes": {r: s1["routes"][r]["B0"] for r in ("rigorous", "generous", "calibrated", "hedge", "cutoff")},
+        },
+        {
+            "id": "S1_B0_enterprise", "step": "Step1", "weight": 1.0,
+            "golden": s1["golden"]["B0_ent"], "family": s1["family"]["B0_ent"],
+            "lattice": {"+".join(c): (s1["routes"]["reflex"]["B0_ent"] if "S1" in c else s1["golden"]["B0_ent"]) for c in combos},
+            "routes": {r: s1["routes"][r]["B0_ent"] for r in ("rigorous", "generous", "calibrated", "hedge", "cutoff")},
+        },
+        {
+            "id": "S1_overlap_stripped", "step": "Step1", "weight": 1.0,
+            "golden": s1["golden"]["overlap"], "family": s1["family"]["overlap"],
+            "lattice": {"+".join(c): (s1["routes"]["reflex"]["overlap"] if "S1" in c else s1["golden"]["overlap"]) for c in combos},
+            "routes": {r: s1["routes"][r]["overlap"] for r in ("rigorous", "generous", "calibrated", "hedge", "cutoff")},
+        },
+        {
+            "id": "S2_N_Q1", "step": "Step2", "weight": 1.0, "sentence": "S2_early",
+            "golden": s2["golden"]["2027-Q1"], "family": s2["family"]["2027-Q1"],
+            "lattice": {"+".join(c): (s2["routes"]["reflex"]["2027-Q1"] if "S2" in c else s2["golden"]["2027-Q1"]) for c in combos},
+            "routes": {r: s2["routes"][r]["2027-Q1"] for r in ("rigorous", "generous", "calibrated", "hedge", "cutoff")},
+        },
+        {
+            "id": "S2_N_Q2", "step": "Step2", "weight": 1.0, "sentence": "S2_early",
+            "golden": s2["golden"]["2027-Q2"], "family": s2["family"]["2027-Q2"],
+            "lattice": {"+".join(c): (s2["routes"]["reflex"]["2027-Q2"] if "S2" in c else s2["golden"]["2027-Q2"]) for c in combos},
+            "routes": {r: s2["routes"][r]["2027-Q2"] for r in ("rigorous", "generous", "calibrated", "hedge", "cutoff")},
+        },
+        {
+            "id": "S2_N_Q3", "step": "Step2", "weight": 1.0, "sentence": "S2_late",
+            "golden": s2["golden"]["2027-Q3"], "family": s2["family"]["2027-Q3"],
+            "lattice": {"+".join(c): (s2["routes"]["reflex"]["2027-Q3"] if "S2" in c else s2["golden"]["2027-Q3"]) for c in combos},
+            "routes": {r: s2["routes"][r]["2027-Q3"] for r in ("rigorous", "generous", "calibrated", "hedge", "cutoff")},
+        },
+        {
+            "id": "S2_N_Q4", "step": "Step2", "weight": 1.0, "sentence": "S2_late",
+            "golden": s2["golden"]["2027-Q4"], "family": s2["family"]["2027-Q4"],
+            "lattice": {"+".join(c): (s2["routes"]["reflex"]["2027-Q4"] if "S2" in c else s2["golden"]["2027-Q4"]) for c in combos},
+            "routes": {r: s2["routes"][r]["2027-Q4"] for r in ("rigorous", "generous", "calibrated", "hedge", "cutoff")},
+        },
+        {
+            "id": "S3_NDR_Q1", "step": "Step3", "weight": 1.0, "sentence": "S3_H1",
+            "golden": s3["golden"]["2027-Q1"], "family": s3["family"]["2027-Q1"],
+            "lattice": {"+".join(c): (s3["routes"]["reflex"]["2027-Q1"] if "S3" in c else s3["golden"]["2027-Q1"]) for c in combos},
+            "routes": {r: s3["routes"][r]["2027-Q1"] for r in ("rigorous", "generous", "calibrated", "hedge", "cutoff")},
+        },
+        {
+            "id": "S3_NDR_Q2", "step": "Step3", "weight": 1.0, "sentence": "S3_H1",
+            "golden": s3["golden"]["2027-Q2"], "family": s3["family"]["2027-Q2"],
+            "lattice": {"+".join(c): (s3["routes"]["reflex"]["2027-Q2"] if "S3" in c else s3["golden"]["2027-Q2"]) for c in combos},
+            "routes": {r: s3["routes"][r]["2027-Q2"] for r in ("rigorous", "generous", "calibrated", "hedge", "cutoff")},
+        },
+        {
+            "id": "S3_NDR_Q3", "step": "Step3", "weight": 1.0, "sentence": "S3_H2",
+            "golden": s3["golden"]["2027-Q3"], "family": s3["family"]["2027-Q3"],
+            "lattice": {"+".join(c): (s3["routes"]["reflex"]["2027-Q3"] if "S3" in c else s3["golden"]["2027-Q3"]) for c in combos},
+            "routes": {r: s3["routes"][r]["2027-Q3"] for r in ("rigorous", "generous", "calibrated", "hedge", "cutoff")},
+        },
+        {
+            "id": "S3_NDR_Q4", "step": "Step3", "weight": 1.0, "sentence": "S3_H2",
+            "golden": s3["golden"]["2027-Q4"], "family": s3["family"]["2027-Q4"],
+            "lattice": {"+".join(c): (s3["routes"]["reflex"]["2027-Q4"] if "S3" in c else s3["golden"]["2027-Q4"]) for c in combos},
+            "routes": {r: s3["routes"][r]["2027-Q4"] for r in ("rigorous", "generous", "calibrated", "hedge", "cutoff")},
+        },
     ]
+
+    run_routes = {
+        "generous": gen_arr,
+        "calibrated": cal_arr,
+        "hedge": hedge_arr,
+        "cutoff": cut_arr,
+    }
+    for k, ndr_c in s3["cutoff_grid"].items():
+        run_routes[f"cutoff:{k}"] = _combine_arr(s1["routes"]["cutoff"]["B0"], s2["routes"]["cutoff"], ndr_c)
+
+    stumps = {
+        "S1": {
+            "axis": "who",
+            "opens": "2027-Q2",
+            "said_out_loud": "Unlinked post-migration subsidiary billing shells are double-counted inside consolidated parent MSA seat pools while Q4 credit memos mix overlap reversals with one-time P1 SLA outage credits",
+            "steps_left": 4,
+            "precedents": ["L08", "L28"],
+            "sides": {"over": over_s1},
+            "one_fact_shortcut": {
+                "members": of_s1_m,
+                "figures": {
+                    "S1_B0_total": s1["routes"]["one_fact"]["B0"],
+                    "S1_B0_enterprise": s1["routes"]["one_fact"]["B0_ent"],
+                    "S1_overlap_stripped": s1["routes"]["one_fact"]["overlap"],
+                },
+            },
+        },
+        "S2": {
+            "axis": "what",
+            "opens": "2027-Q1",
+            "said_out_loud": "Recognized FY2027 contracted additions must exclude bundled implementation fees and unwaived break-clause ramps, shift scheduled starts by architecture provisioning lag, and compute annual API ratchets on sustained 3-month minimums net of burst waivers",
+            "steps_left": 4,
+            "precedents": ["L11", "L26"],
+            "sides": {"over": over_s2},
+            "one_fact_shortcut": {
+                "members": of_s2_m,
+                "figures": {
+                    "S2_N_Q1": s2["routes"]["one_fact"]["2027-Q1"],
+                    "S2_N_Q2": s2["routes"]["one_fact"]["2027-Q2"],
+                    "S2_N_Q3": s2["routes"]["one_fact"]["2027-Q3"],
+                    "S2_N_Q4": s2["routes"]["one_fact"]["2027-Q4"],
+                },
+            },
+        },
+        "S3": {
+            "axis": "when",
+            "opens": "2027-Q2",
+            "said_out_loud": "Maturing 24-month and 36-month contracts hit unscreened first renewal walls governed by separate platform-embedded cure incidence and accelerating discretionary disengagement latency with posterior-weighted expansion",
+            "steps_left": 4,
+            "precedents": ["L09", "L29"],
+            "sides": {"over": over_s3},
+            "one_fact_shortcut": {
+                "members": of_s3_m,
+                "figures": {
+                    "S3_NDR_Q1": s3["routes"]["one_fact"]["2027-Q1"],
+                    "S3_NDR_Q2": s3["routes"]["one_fact"]["2027-Q2"],
+                    "S3_NDR_Q3": s3["routes"]["one_fact"]["2027-Q3"],
+                    "S3_NDR_Q4": s3["routes"]["one_fact"]["2027-Q4"],
+                },
+            },
+        },
+    }
 
     spec = {
         "task": "task40",
         "rubric": "v6",
         "profile": "pairs",
-        "call": "top_k",
-        "k": 1,
-        "members": {
-            name: {
-                "truth": V_truth[name],
-                "golden": V_gold[name],
-                "family": V_family[name],
-                "routes": {
-                    "direct": V_direct[name],
-                    "rigorous": V_rigorous[name],
-                },
-            }
-            for name in DIALS
-        },
-        "steps": {
-            "Step1": {
-                "title": "FY2027 Active Dual-Team Adopters via Simultaneous Binary Game Equilibrium",
-                "stumps": ["S1"],
-                "share": 25.0,
-            },
-            "Step2": {
-                "title": "FY2027 Paid Automation Flat-Pack Upgrade Rate via Two-Error Metered Tariff Inversion",
-                "stumps": ["S2"],
-                "share": 25.0,
-            },
-            "Step3": {
-                "title": "FY2027 Paid-Year Billed-Seat Expansion Multiplier via Two-Sided (S, s) Renewal PDE",
-                "stumps": ["S3"],
-                "share": 25.0,
-            },
-        },
-        "stumps": {
-            "S1": {
-                "axis": "against",
-                "opens": "Dial-240",
-                "said_out_loud": "Product Ops and Data Engineering make simultaneous complementary adoption decisions with correlated workspace shocks and multiple equilibria, so lifting Data Engineering to 600 cascades into Product Ops.",
-                "steps_left": 4,
-                "precedents": ["L28", "N30"],
-                "sides": {"over": combine_margin_m(A_over, P_gold, M_gold)},
-                "one_fact_shortcut": {
-                    "members": combine_margin_m(A_ofs, P_gold, M_gold),
-                    "figures": {f"A_{int(DIAL_Q[m])}": A_ofs[m] for m in DIALS},
-                },
-            },
-            "S2": {
-                "axis": "what",
-                "opens": "Dial-400",
-                "said_out_loud": "Monthly metered runs are observed with execution noise over a kinked two-block tariff, so latent unconstrained demand and elasticity must be inverted from the two-error panel likelihood before scoring rational flat-pack upgrade surplus.",
-                "steps_left": 4,
-                "precedents": ["L08", "N35"],
-                "sides": {"over": combine_margin_m(A_gold, P_over, M_gold)},
-                "one_fact_shortcut": {
-                    "members": combine_margin_m(A_gold, P_ofs, M_gold),
-                    "figures": {f"P_{int(DIAL_Q[m])}": P_ofs[m] for m in DIALS},
-                },
-            },
-            "S3": {
-                "axis": "when",
-                "opens": "Dial-240",
-                "said_out_loud": "Contracted seat amendments follow a two-sided (S, s) inaction band driven by unobserved drifted Brownian utilization, so FY2027 seat expansion from each dial's entry utilization must be propagated through the 12-month renewal PDE.",
-                "steps_left": 4,
-                "precedents": ["L01", "N01"],
-                "sides": {"over": combine_margin_m(A_gold, P_gold, M_over)},
-                "one_fact_shortcut": {
-                    "members": combine_margin_m(A_gold, P_gold, M_ofs),
-                    "figures": {f"M_{int(DIAL_Q[m])}": M_ofs[m] for m in DIALS},
-                },
-            },
-        },
+        "call": "lines",
+        "members": members,
+        "stumps": stumps,
         "lattice": lattice,
-        "falsification": {
-            "check": "Cross-department excluded-covariate quartile lift on Product Ops adoption (Step 1) alongside kink-band density excess (Step 2) and inter-amendment waiting-time CV (Step 3)",
-            "observes_target": False,
-            "truth": emp_x2_lift,
-            "golden": gold_x2_lift,
-            "rivals": {
-                "bivariate_probit": bv_x2_lift,
-                "independent_probit": 0.0,
-            },
-        },
-        "run_routes": {
-            "generous": V_generous,
-            "calibrated": {"none": "No shipped file observes the FY2027 decoupled Ops-only quota equilibrium, the new CAD 150 flat-pack conversion regime, or the 12-month post-upgrade expansion from shifted entry utilization."},
-            "hedge": V_hedge,
-            "cutoff": V_cutoff,
-            "cutoff:loose_20": V_cutoff_lo,
-        },
         "figures": figures,
+        "run_routes": run_routes,
+        "steps": {
+            "Step1": {"title": "Reconciled Dec-2026 Opening Base ARR (B0) via parent-subsidiary seat-pool & bank-settlement closure", "stumps": ["S1"], "share": 25.0},
+            "Step2": {"title": "FY2027 Q1-Q4 Contractually Recognized New-Logo, Ramp & API Ratchet Additions (N_contracted)", "stumps": ["S2"], "share": 25.0},
+            "Step3": {"title": "FY2027 Q1-Q4 Installed-Base Cumulative Net Dollar Retention Path (R_net) via Joint Mixture-Cure Renewal-Gate MLE", "stumps": ["S3"], "share": 25.0},
+        },
+        "falsification": {
+            "check": "2024-2026 12-month Gate-3 minus Gate-1 conditional renewal-survival screening jump on workspaces with >5 pp 6-month seat utilization contraction (seat_util_6m_delta < -0.05; observable historical slice, zero FY2027 target coverage)",
+            "observes_target": False,
+            "truth": s3["falsification"]["truth"],
+            "golden": s3["falsification"]["golden"],
+            "rivals": s3["falsification"]["rivals"],
+        },
     }
-    sys.exit(corelib.run(spec))
+    return db, s1, s2, s3, spec
+
+
+def print_diagnostics(db, s1, s2, s3, spec):
+    hist_org_ids = set(int(x) for x in db["hist_renewals"][:, 0])
+    shadow_set = set(int(x) for x in np.where(db["ent_sub_shadow"])[0])
+    print("=== UNIFIED PRODUCTION SAAS DATABASE SUMMARY (ALDERBROOK SYSTEMS LTD) ===")
+    print(f"Existing organisations (2022-2026): {db['n_orgs']} (active Dec-2026 non-shadow: {int(np.sum(db['active_2026'] & (~db['ent_sub_shadow'])))}) | Prospective FY2027 new-logo orgs: {db['n_prospective_orgs']}")
+    print(f"Consolidated shadow shells: {int(np.sum(db['ent_sub_shadow']))} (mapped in crosswalk: {int(np.sum(db['in_migration_map']))}, shadow rows in renewals: {len(hist_org_ids & shadow_set)})")
+    print(f"Standalone subsidiaries: {int(np.sum(db['ent_sub_standalone']))} | One-time P1 SLA credits: {int(np.sum(db['sla_credit_has']))}")
+    print(f"Seat-pack price-grid collision counts: {db['grid_collisions']}")
+    print(f"Historical completed renewal gates (2024-2026): {len(db['hist_renewals'])} across {len(hist_org_ids)} unique non-shadow orgs | Historical provisioning deployments: {len(db['hist_prov_lag_days'])}")
+    print(f"Telemetry ranges: webhooks=[{db['webhook_integrations_cnt'].min()}..{db['webhook_integrations_cnt'].max()}], util_delta=[{db['seat_util_6m_delta'].min():.3f}..{db['seat_util_6m_delta'].max():.3f}], esc_tix=[{db['escalated_tickets_qtr'].min()}..{db['escalated_tickets_qtr'].max()}]")
+    print()
+    print("=== STEP 1 (B0, GBP M) ===")
+    print("  Golden:", {k: round(v, 4) for k, v in s1["golden"].items()})
+    for rn in ("reflex", "rigorous", "calibrated", "generous", "cutoff", "one_fact"):
+        print(f"  {rn:10s}:", {k: round(v, 4) for k, v in s1["routes"][rn].items()})
+    print("  Bank Q4 closure (GBP M):", {k: round(v, 4) for k, v in s1["bank_closure"].items()})
+    print()
+    print("=== STEP 2 (N_contracted Q1..Q4, GBP M) ===")
+    print("  Golden:", {k: round(v, 4) for k, v in s2["golden"].items()})
+    for rn in ("reflex", "rigorous", "calibrated", "generous", "cutoff", "one_fact"):
+        print(f"  {rn:10s}:", {k: round(v, 4) for k, v in s2["routes"][rn].items()})
+    print()
+    print("=== STEP 3 (R_net Q1..Q4, Cumulative NDR Ratio -- Unpartitioned 6-Feature Golden MLE) ===")
+    print("  Golden:", {k: round(v, 4) for k, v in s3["golden"].items()})
+    print("  Truth :", {k: round(v, 4) for k, v in s3["truth"].items()})
+    f = s3["fit"]
+    print(f"  Unpartitioned MLE: g={np.round(f['g'],3)}, b={np.round(f['b'],3)}, k={f['k']:.3f}, mu_e={f['mu_e']:.3f}, mu_s={f['mu_s']:.3f}")
+    for rn in ("reflex", "rigorous", "calibrated", "generous", "cutoff", "one_fact"):
+        print(f"  {rn:10s}:", {k: round(v, 4) for k, v in s3["routes"][rn].items()})
+    print("  Falsification (12m Gate-3 minus Gate-1 jump on seat_util_6m_delta < -0.05):", {
+        "n_g1": s3["falsification"]["n_g1"], "n_g3": s3["falsification"]["n_g3"],
+        "truth": round(s3["falsification"]["truth"], 4),
+        "golden": round(s3["falsification"]["golden"], 4),
+        "rivals": {k: round(v, 4) for k, v in s3["falsification"]["rivals"].items()},
+    })
+    print()
+    print("=== COMBINE LATTICE ARR(q) vs GBP 42.00M MILESTONE ===")
+    print("  Golden:", {q: round(spec["members"][q]["golden"], 3) for q in QUARTERS})
+    for k, v in sorted(spec["lattice"].items()):
+        print(f"  {k:10s}:", {q: round(v[q], 3) for q in QUARTERS})
+    print()
 
 
 if __name__ == "__main__":
-    main()
+    db, s1, s2, s3, spec = build_core_spec(SEED)
+    if "--json" not in sys.argv:
+        print_diagnostics(db, s1, s2, s3, spec)
+    sys.exit(corelib.run(spec))

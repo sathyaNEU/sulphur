@@ -1,81 +1,51 @@
 {
   "task": "task40",
-  "status": "RUNS",
-  "stage": 6,
-  "runs": {
-    "single_response": true,
-    "files": [
-      "runs/run1.md"
-    ],
-    "scores": null,
-    "estimated_triage_score": "50.0 strict / 56.25 partial",
-    "counterfactual_score": "50.0 strict / 56.25 partial",
-    "triage_verdict": "REDESIGN",
-    "hard_steps_missed": {
-      "run1": 2,
-      "of": 3,
-      "missed": [
-        "Step1",
-        "Step3"
-      ],
-      "made": [
-        "Step2"
-      ]
-    },
-    "reflexes_added": [
-      "R292"
-    ],
-    "history": [
-      {
-        "date": "2026-12-18",
-        "mode": "single_response",
-        "file": "runs/run1.md",
-        "committed_call": "Dial-240 (LANDED, V=6.369M vs Dial-320 5.792M)",
-        "platform_score": "owed",
-        "holistic_v6_score": 0.48,
-        "triage_est_score": "50.0 strict / 56.25 partial",
-        "spread": "4 results lost (R1, R2, R5, R6) to deep method_shortcut across 2 of 3 hard independent steps (Step 1 Tamer MLE, Step 3 two-sided (S,s) Brownian renewal PDE); Step 2 Burtless-Hausman smeared-kink MLE cracked unprompted (R292)",
-        "route": "REDESIGN (or await platform rubric score: Holistic v6 scored 0.48 passed with thin 0.02 margin; triage estimates 50.0 strict / 56.25 partial and flags S2 reflex R292)"
-      }
-    ]
-  },
+  "status": "DESIGN",
+  "stage": 2,
+  "architecture": 2,
   "domain": "product-analytics",
-  "subdomain": "feature-adoption-diffusion-modeling",
+  "subdomain": "retention-cohort-lifetime-value-modeling",
   "objective": "forecasting",
   "drawn": "2026-12-18",
-  "ready_date": "2026-12-18",
-  "architecture": 1,
   "core_level": 5,
-  "call": "Dial-240",
-  "call_margin_cad_m": 8.046,
+  "call": "2027-Q3",
+  "milestone_gbp_m": 42.0,
+  "combine_arr_gbp_m": {
+    "2027-Q1": 37.169,
+    "2027-Q2": 38.713,
+    "2027-Q3": 43.224,
+    "2027-Q4": 46.957
+  },
   "chain": {
     "Step1": {
-      "label": "FY2027 active dual-team adopting workspaces A_2027(q)",
+      "label": "Reconciled 31 Dec 2026 Installed-Base Opening ARR B0 (GBP M)",
+      "kind": "reconciliation_or_entity_linkage",
       "values": {
-        "Dial-160": 3797,
-        "Dial-240": 4894,
-        "Dial-320": 5626,
-        "Dial-400": 6144
+        "S1_B0_total": 36.9159,
+        "S1_B0_enterprise": 14.7092,
+        "S1_overlap_stripped": 3.045
       },
       "share": 25.0
     },
     "Step2": {
-      "label": "FY2027 paid Unlimited Automation Pack conversion rate p_pay(q)",
+      "label": "FY2027 Q1-Q4 Contractually Recognized New-Logo, Ramp & API Ratchet Additions N_contracted (GBP M)",
+      "kind": "definition_or_measurement_judgment",
       "values": {
-        "Dial-160": 0.9003,
-        "Dial-240": 0.8296,
-        "Dial-320": 0.7329,
-        "Dial-400": 0.6145
+        "S2_N_Q1": 1.7413,
+        "S2_N_Q2": 4.9197,
+        "S2_N_Q3": 10.225,
+        "S2_N_Q4": 14.7956
       },
       "share": 25.0
     },
     "Step3": {
-      "label": "FY2027 paid-year billed-seat expansion multiplier M_exp(q)",
+      "label": "FY2027 Q1-Q4 Installed-Base Cumulative Net Dollar Retention Path R_net via Unpartitioned 6-Feature Joint Mixture-Cure Renewal-Gate MLE",
+      "kind": "model_or_estimator_choice",
       "values": {
-        "Dial-160": 1.0975,
-        "Dial-240": 1.1653,
-        "Dial-320": 1.016,
-        "Dial-400": 0.8703
+        "S3_NDR_Q1": 0.9597,
+        "S3_NDR_Q2": 0.9154,
+        "S3_NDR_Q3": 0.8939,
+        "S3_NDR_Q4": 0.8712
       },
       "share": 25.0
     }
@@ -84,10 +54,12 @@
     "exit": 0,
     "date": "2026-12-18"
   },
+  "portfolio_audit": {
+    "exit": 0,
+    "date": "2026-12-18"
+  },
   "template_check": {
     "exit": 0,
-    "block": 0,
-    "warn": 0,
     "date": "2026-12-18"
   },
   "voice_check": {
@@ -95,30 +67,6 @@
     "date": "2026-12-18"
   },
   "prompt_rewritten": false,
-  "leak": {
-    "mechanical_verdict": "REVIEW (0 LEAK, 4 harmless REVIEWs)",
-    "solver_eye_verdict": "CLEAN",
-    "date": "2026-12-18"
-  },
-  "duplicate_check": {
-    "heart_verdict": "WARN (0 BLOCK; benign repeat.deliverables csv+xlsx vs ag_task4)",
-    "surface_verdict": "PASS",
-    "nearest_driver_cosine": 0.04,
-    "nearest_driver_task": "task4",
-    "date": "2026-12-18"
-  },
-  "judge": {
-    "mode": "determinism",
-    "verdict": "DETERMINISTIC",
-    "status": "pinned",
-    "disposition": "APPROVE",
-    "figures_verified": 41,
-    "mismatches": 0,
-    "forks_flipped": 0,
-    "forks_tested": 21,
-    "report": "task40/determinism_check_report_pass2.md",
-    "date": "2026-12-18"
-  },
   "effort": {
     "profile": "pairs",
     "reflex_score": 10,
@@ -126,34 +74,18 @@
     "pair_estimate": 35,
     "largest_single_hint": "2 of 7 results (25 pts -> 35/100)"
   },
-  "containers": {
-    "exit": 0,
-    "fail": 0,
-    "warn": 0,
-    "date": "2026-12-18"
+  "runs": {
+    "void": [
+      {
+        "architecture": 1,
+        "date": "2026-12-18",
+        "file": "runs/v1_void/run1.md",
+        "holistic_report": "runs/v1_void/holistic_check_v6.md",
+        "triage_report": "runs/v1_void/triage.md",
+        "reason": "v1 Gen-2 3-estimator recipe voided: Run 1 cracked Burtless-Hausman Step 2 (reflex R292) and landed Dial-240 at 0.48 holistic / 50.0 strict triage; v1 also failed upgraded 2026-12-18 portfolio_audit.py on 6/6 blocks."
+      }
+    ]
   },
-  "checks": {
-    "exit": 0,
-    "assertions_passed": 67,
-    "date": "2026-12-18"
-  },
-  "resume": "Author decision: wait for platform score (Holistic v6 = 0.48 passed, thin 0.02 margin) OR redesign from stage 2 keeping winning stumps S1 (Tamer MLE) & S3 (Brownian renewal PDE) while replacing reflex S2 (R292) and ensuring losing S1+S3 flips Dial-240.",
-  "notes": "READY (task40): 3/3 Level 5 hard independent steps (Tamer 4-region simultaneous adoption MLE, Burtless-Hausman 3-piece smeared-kink metered-tariff surplus MLE, Caballero-Engel two-sided (S, s) Brownian renewal PDE); all 16 gates green, 67/67 checks PASS, leak-reader CLEAN, determinism-judge DETERMINISTIC APPROVE.",
-  "holistic": {
-    "date": "2026-12-18",
-    "mode": "holistic",
-    "single_response": true,
-    "verdict": "passed",
-    "score": 5,
-    "run1_score": 0.48,
-    "mean_score": 0.48,
-    "determinism": "pinned",
-    "must_fix": [],
-    "report": "task40/runs/holistic_check_v6.md"
-  },
-  "stump_block": {
-    "exit": 0,
-    "words": 1039,
-    "date": "2026-12-18"
-  }
+  "resume": "Re-run duplicate-auditor (design mode) to confirm Verdict: UNIQUE after Test 3 realism/coupling fixes, then proceed with /build task40 from 3.",
+  "notes": "Stage 2 DESIGN complete for task40 v2 (post Test-3 realism fixes): Alderbrook Systems Ltd (UK, GBP) unified production SaaS database (3,847 existing + 518 prospective orgs, zero modulo collisions, domain-native workspace telemetry, unpartitioned 6-feature Mixture-Cure MLE + 12-variant battery, Gamma lag noise), 3/3 Level-5 hard independent steps (reconciliation_linkage + rule_definition_judgment + estimator_recovery), contract_and_operational_memos doc frame, multi_period_forecast combine archetype, written_brief_pack (docx+xlsx) deliverables."
 }

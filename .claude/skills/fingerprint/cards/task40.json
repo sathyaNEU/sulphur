@@ -1,143 +1,204 @@
 {
   "task": "task40",
   "project": "sulfur",
-  "architecture": "v1",
+  "architecture": "v2",
   "drawn": "2026-12-18",
-  "slot_note": "",
+  "slot_note": "v2 complete redesign from scratch under 2026-12-18 rules (unified production SaaS database, honest mixed step kinds with max 1 modeling step, contract_and_operational_memos doc frame, multi_period_forecast combine archetype, written_brief_pack deliverables).",
   "domain": "product-analytics",
   "client_domain": "product-analytics",
-  "subdomain": "feature-adoption-diffusion-modeling",
-  "niche": "B2B collaborative workflow-automation free-tier allowance dial optimization across multi-department adoption, metered-usage flat-pack conversion, and post-upgrade paid-seat expansion",
+  "subdomain": "retention-cohort-lifetime-value-modeling",
+  "niche": "UK B2B SaaS multi-quarter contracted net ARR milestone forecasting across parent-subsidiary billing closure, contractual revenue-recognition rules, and multi-year renewal retention modeling",
   "objective": "forecasting",
-  "shape": "04",
-  "decision_type": "dial_setting",
-  "answer_unit": "named_option",
-  "answer": "Dial-240",
+  "shape": "02",
+  "decision_type": "date_or_period",
+  "answer_unit": "date_or_period",
+  "answer": "2027-Q3",
   "answer_source": "task40/generator/core.py (CORE PASS level 5)",
   "gap": [
-    "objective",
-    "time"
+    "time",
+    "population",
+    "rule"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
-    "G16",
-    "G17",
-    "G13"
+    "G13",
+    "G2",
+    "G19"
   ],
   "gate_g": "forecasting",
-  "calibration_form": "existing_book_actuals",
+  "calibration_form": "prior_period_close_out",
   "stump_strategy": "other",
   "decisive_rule_filed": true,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "capacity_report",
+  "context_artifact": "close_out_summary",
   "stump_class": "analytical",
-  "analyst_test": "A careful but hurried analyst fits a seemingly unrelated bivariate probit to dual-team adoption, reads raw metered-run exceedance for flat-pack upgrades, and carries historical flat net seat retention across dials, filing Dial-400 (or Dial-320 on rigorous 2SLS/IV-probit/CTMC) instead of Dial-240.",
-  "domain_test": "The call turns on B2B SaaS multi-department simultaneous feature adoption under decoupled quotas, freemium-to-flat-pack metered-usage consumer-surplus conversion, and SaaS contract seat-pack expansion dynamics, so swapping nouns into another field breaks all three structural processes.",
+  "analyst_test": "A careful but hurried analyst takes raw active subscription run-rates without closing unlinked parent-subsidiary seat-pool shadow shells and bank remittances, books headline CRM multi-year contract values on scheduled start dates without implementation-fee carve-outs, break-clause exclusions, provisioning lag, or sustained-minimum API ratchets, and projects trailing 12-month retention or tenure-based logistic regression onto maturing 36-month contracts, calling 2027-Q1 (reflex/direct/rigorous/hedge) or 2027-Q2 (calibrated) instead of 2027-Q3.",
+  "domain_test": "The call turns on B2B SaaS parent-subsidiary seat-pool billing closure, commercial SaaS covenant recognition of bundled onboarding fees, convenience break clauses, deployment-architecture provisioning lags, and annual API committed-minimum ratchets, and multi-year SaaS subscription renewal walls governed by platform-embedded cure incidence versus discretionary disengagement latency; swapping nouns into another industry breaks every operational mechanism.",
   "layer2_family": "field_method",
-  "layer2_pattern": "own:tamer-burtless-hausman-ss-renewal-dial-optimization",
+  "layer2_pattern": "own:saas-arr-closure-covenant-recognition-mixture-cure-forecast",
   "layer1": [
-    "multi-sheet enterprise rate-card workbook mixing monthly and annual allowance cadences alongside CAD and USD regional overage tariffs reconciled via the corporate FX rate",
-    "tab-delimited analytics warehouse rollout history joined to CRM connector CSV and CI telemetry NDJSON exports across Vervain's multi-department platform",
-    "quarterly revenue-operations amendment ledger and onboarding audit JSON carrying superseded mid-quarter revision rows replaced by active quarter-close entries",
-    "two unlabelled product-operations non-decisive files: workspace_sso_login_latency.ndjson and support_ticket_sla_rollups.xlsx"
+    "post-migration billing ledger mixing legacy v1 quarterly seat-pack shadow shells with consolidated v2 parent master agreements alongside generic credit-adjustment lines separating overlap reversals from one-time cluster SLA credits",
+    "partial 32 percent automated billing migration crosswalk paired with corporate legal ownership hierarchy, persistent SSO tenant domain hashes carrying 3.8 percent operational missingness, and bank wire settlement batches",
+    "CRM order-form CSV linked to side-letter enterprise amendment JSONL records overriding convenience break-clause and API ratchet terms alongside historical deployment provisioning logs and daily API burst-cap telemetry",
+    "two domain-authentic unlabelled non-decisive operational exports: relayops_webinar_pipeline_2026.csv and engineering_sprint_velocity_2026.csv"
   ],
-  "stakeholder_role": "Product Pricing & Rollout Committee",
-  "role_family": "product_manager",
+  "stakeholder_role": "Finance and Commercial Covenant Committee",
+  "role_family": "finance_controller",
   "scoring_unit": "per active unit per period",
   "spine": {
-    "file": "metered_automation_billing.csv",
-    "rows": 28800,
-    "entity": "one row is one standalone workspace billing month",
-    "grain": "workspace x billing_month",
-    "source": "synthetic"
+    "file": "billing_ledger_2024_2026.csv",
+    "rows": 63418,
+    "entity": "one row is one subscription invoice or credit-adjustment line item",
+    "grain": "invoice_id x subscription_id x billing_month",
+    "source": "process_mirror: calibrated to UK B2B enterprise SaaS billing, contract order-form, and subscription renewal benchmarks"
   },
-  "forum": "line_manager_or_team",
-  "forcing_event": "launch_or_rollout",
+  "forum": "funder_or_donor",
+  "forcing_event": "budget_or_appropriation",
   "org_family": "software_or_platform",
   "world": {
-    "geography": "Toronto, Ontario, Canada",
-    "currency": "CAD",
-    "org_type": "B2B collaborative workflow software platform",
+    "geography": "Manchester, London, and Edinburgh, United Kingdom",
+    "currency": "GBP",
+    "org_type": "B2B SaaS workflow and API observability platform",
     "invented_names": [
-      "Vervain Collaborative Cloud Inc.",
-      "Vervain Workspace",
-      "Canvas Automate"
+      "Alderbrook Systems Ltd",
+      "RelayOps"
     ],
     "people": [
-      "Wesley Lang",
-      "Michele Fernandez",
-      "Kimberly Harvey",
-      "Marie Chase",
-      "Sean Campbell"
+      "Anna Thomas",
+      "Francesca Edwards",
+      "Roger Burgess",
+      "Kirsty Harrison",
+      "Joe Pearson",
+      "Vincent Walters"
     ]
   },
   "deliverables": [
-    "fy2027_allowance_dial_forecast.csv",
-    "fy2027_canvas_automate_rollout_model.xlsx"
+    "alderbrook_fy2027_arr_forecast_memo.docx",
+    "alderbrook_fy2027_arr_model.xlsx"
   ],
   "opening_move": "question-first",
-  "question_form": "what",
-  "driver": "Ranking four candidate FY2027 commercial allowance packages on multiplicative net recurring margin fails whenever two or more of cross-department strategic spillover attribution, two-error smeared-kink tariff surplus estimation, and two-sided inaction-band paid-seat renewal expansion are replaced by standard regression, empirical exceedance, or memoryless survival shortcuts.",
-  "driver_concrete": "Ranking Vervain's four FY2027 Canvas Automate commercial packages and selecting Dial-240 multiplies Tamer simultaneous two-department adoption equilibrium, Burtless-Hausman smeared-kink metered-usage surplus conversion, and Caballero-Engel two-sided (S, s) paid-seat renewal PDE expansion in V(q) = A(q) * [p(q) * ARPA * M(q) - C(q)].",
-  "stump": "Standard and rigorous workflows land on Dial-400 (reflex/direct/hedge/cutoff, 10/100) or Dial-320 (rigorous IV-probit + reduced-form panel + CTMC, 10/100) because any two missed structural components shift the net recurring margin leader above Dial-240.",
-  "answer_shape": "defined-metric",
-  "weight": "hard-to-measure",
+  "question_form": "when",
+  "driver": "Pinpointing the first forward fiscal quarter in which recognized contracted net recurring revenue crosses a binding lender covenant line multiplies a reconciled year-end opening recurring base by a forecast cumulative installed-base net dollar retention path and adds contractually recognized quarterly additions; any two shortcuts across multi-ledger parent-child billing closure, contractual recognition boundary replay, or mixture-cure multi-year renewal modeling shift the crossing quarter away from the true quarter.",
+  "driver_concrete": "Forecasting Alderbrook Systems Ltd FY2027 quarterly Recognized Contracted Net ARR via ARR(q) = B0 * R_net(q) + N_contracted(q) against the GBP 42.00M Series C Tranche B covenant milestone combines multi-ledger parent-subsidiary seat-pool and bank-remittance closure (B0 = GBP 36.92M), contractual PS carve-out, break-clause, provisioning-slippage, and sustained-3-month-minimum API ratchet recognition (N_contracted Q1-Q4 = GBP 1.74M / 4.92M / 10.23M / 14.80M), and unpartitioned 6-feature Joint Mixture-Cure Renewal-Gate & Posterior-Embeddedness Expansion MLE (R_net Q1-Q4 = 0.9597 / 0.9154 / 0.8939 / 0.8712), crossing GBP 42.00M first in 2027-Q3 (GBP 43.22M).",
+  "stump": "Standard and rigorous workflows call 2027-Q1 (reflex, direct, rigorous, hedge: 10/100), 2027-Q2 (calibrated: 35/100), or No FY2027 Trigger (generous, cutoff: 10/100), and losing any two hard steps flips the milestone quarter and caps the v6 rubric at 35/100.",
+  "answer_shape": "forecast-bands-drivers",
+  "weight": "assembly",
   "chain_signature": [
+    "assembly-reconciliation",
     "framing",
     "modeling",
-    "forecasting",
     "validation",
-    "synthesis"
+    "forecasting"
   ],
-  "results": "R1 FY2027 dual-team adopters A_2027(q) via Tamer simultaneous binary-game MLE (3,797 / 4,894 / 5,626 / 6,144), R2 FY2027 flat-pack upgrade rates p_pay(q) via Burtless-Hausman two-error kink MLE (0.9003 / 0.8296 / 0.7329 / 0.6145), R3 FY2027 paid-year billed-seat expansion multipliers M_exp(q) via two-sided (S, s) Brownian inversion & renewal PDE (1.0975 / 1.1653 / 1.0160 / 0.8703), R4 top-ranked FY2027 commercial tier Dial-240 maximizing V(q) (CAD 8.046M).",
-  "one_fact_test": "Even naming any single mechanism leaves 4 dependent steps across Vervain's platform exports and fails the coded 1-fact shortcut (0% kept on S1, 0% on S2, 50% on S3); fixing any one stump alone on the reflex route rescues at most 25 of 100 points (35/100 total).",
+  "results": "R1 Reconciled 31 Dec 2026 Opening Base ARR B0 = GBP 36.92M (Enterprise GBP 14.71M, double-counted shadow-shell overlap stripped GBP 3.05M), R2 FY2027 Q1-Q4 Recognized Contracted Additions N_contracted = GBP 1.74M / 4.92M / 10.23M / 14.80M, R3 FY2027 Q1-Q4 Cumulative Installed-Base Net Dollar Retention R_net = 0.9597 / 0.9154 / 0.8939 / 0.8712 via unpartitioned 6-feature Joint Mixture-Cure Renewal-Gate MLE, R4 First FY2027 quarter crossing GBP 42.00M Series C covenant milestone = 2027-Q3 (GBP 43.22M, honest range GBP 42.95M to 43.49M).",
+  "one_fact_test": "Naming any single step mechanism leaves 4 dependent operational steps across Alderbrook's coupled SaaS tables and fails the coded 1-fact shortcut (0% kept on Step 1, 0% on Step 2, 50% on Step 3 while missing the call); fixing any one stump alone on the reflex route rescues at most 25 points (35/100 total).",
   "strategy_label": "UNTESTED",
   "mechanism_source": "design_note",
   "differentiation": {
-    "multiplicative_saas_ranking": "Unified B2B SaaS platform architecture combining cross-department spillover attribution, smeared-kink metered-tariff estimation, and two-sided inaction-band seat expansion trade-off analysis into a multiplicative net-margin ranking across four discrete commercial tiers."
+    "saas_covenant_arr_trajectory": "Unified UK B2B SaaS operational database combining multi-ledger parent-subsidiary bank-settlement reconciliation, contractual SaaS covenant recognition and API ratchet replay, and a single Joint Mixture-Cure Renewal-Gate & Expansion MLE forecasting a multi-quarter ARR covenant crossing.",
+    "task20": "Task40 v2 forecasts a B2B SaaS multi-quarter contracted ARR covenant milestone from reconciled parent-subsidiary billing closure, contractual PS/break-clause/provisioning/ratchet recognition, and mixture-cure multi-year renewal modeling rather than stress-replayed hedge cash outflows."
   },
-  "lineage": [],
-  "notes": "Level 5 (3/3 hard independent steps across 3 distinct step_kinds, profile=pairs, corelib CORE PASS level 5). Zero closed strategies, zero cross-task borrowing, zero observational equivalence (strictly PD Hessians on S1 & S2, unique Peclet inversion on S3).",
+  "lineage": [
+    {
+      "architecture": "v1",
+      "date": "2026-12-18",
+      "fate": "voided on 2026-12-18 (runs/v1_void/run1.md): Run 1 cracked Burtless-Hausman smeared-kink Step 2 as reflex R292 and landed Dial-240 at 0.48 holistic / 50.0 triage; v1 also failed the upgraded 2026-12-18 portfolio_audit.py gate on 6/6 blocks (3x estimator_recovery, disjoint _draw_*_panel generators, tier_or_dial_substitution, policy_pdf_plus_param_file).",
+      "driver": "Ranking four candidate FY2027 commercial allowance packages on multiplicative net recurring margin fails whenever two or more of cross-department strategic spillover attribution, two-error smeared-kink tariff surplus estimation, and two-sided inaction-band paid-seat renewal expansion are replaced by standard regression, empirical exceedance, or memoryless survival shortcuts.",
+      "skeleton": {
+        "combination_structure": "policy_dial_or_rule_optimization",
+        "decision_form": "rank_n_name_one",
+        "answer_pattern": "no_single_correction_clears",
+        "step_kinds": [
+          "attribution_or_causal_analysis",
+          "model_or_estimator_choice",
+          "decision_or_tradeoff_analysis"
+        ],
+        "lessons": [
+          "simultaneous_binary_game_complementarity_equilibrium",
+          "two_error_smeared_kink_tariff_surplus_inversion",
+          "two_sided_ss_band_first_passage_renewal"
+        ],
+        "mechanisms": [
+          "tamer_four_region_supermodular_dept_adoption_mle",
+          "burtless_hausman_three_piece_smeared_kink_surplus",
+          "caballero_engel_two_sided_ss_brownian_renewal_pde"
+        ],
+        "detection": [
+          "naive_ignores_what_it_should_depend_on",
+          "second_source_at_other_grain",
+          "layout_or_physics"
+        ],
+        "moves": [
+          "tamer_four_region_bvn_equilibrium_mle",
+          "burtless_hausman_two_error_kink_mle",
+          "two_sided_ss_peclet_inversion_renewal_pde"
+        ],
+        "file_roles": [
+          "primary_record",
+          "second_grain_source",
+          "governing_standard",
+          "quotes_or_costs",
+          "panel_or_survey_sample",
+          "unused_distractor"
+        ]
+      }
+    }
+  ],
+  "lineage_shells": [
+    {
+      "question form": "what",
+      "second-sentence opener": "rule",
+      "deliverable set": "csv+xlsx"
+    }
+  ],
+  "notes": "Level 5 (3/3 hard independent steps across 3 distinct honest step_kinds with max 1 modeling step, profile=pairs, corelib CORE PASS level 5). Unified coupled UK B2B SaaS database (3,847 existing 2022-2026 orgs + 518 prospective FY2027 new-logo orgs, domain-native workspace telemetry, unpartitioned 6-feature Mixture-Cure MLE + 12-variant battery), contract_and_operational_memos doc frame, multi_period_forecast combine archetype, written_brief_pack (docx+xlsx) deliverables.",
   "skeleton": {
-    "combination_structure": "policy_dial_or_rule_optimization",
-    "decision_form": "rank_n_name_one",
+    "combination_structure": "multiplicative_or_ratio_composition",
+    "decision_form": "forecast_figure_with_range",
     "answer_pattern": "no_single_correction_clears",
     "step_kinds": [
-      "attribution_or_causal_analysis",
-      "model_or_estimator_choice",
-      "decision_or_tradeoff_analysis"
+      "reconciliation_or_entity_linkage",
+      "definition_or_measurement_judgment",
+      "model_or_estimator_choice"
     ],
     "lessons": [
-      "simultaneous_binary_game_complementarity_equilibrium",
-      "two_error_smeared_kink_tariff_surplus_inversion",
-      "two_sided_ss_band_first_passage_renewal"
+      "parent_subsidiary_seat_pool_and_credit_closure",
+      "contractual_milestone_and_ratchet_recognition_boundary",
+      "mixture_cure_embeddedness_renewal_gate_forecast"
     ],
     "mechanisms": [
-      "tamer_four_region_supermodular_dept_adoption_mle",
-      "burtless_hausman_three_piece_smeared_kink_surplus",
-      "caballero_engel_two_sided_ss_brownian_renewal_pde"
+      "parent_child_seat_pool_bank_remittance_closure",
+      "psa_break_clause_provisioning_and_api_ratchet_replay",
+      "joint_mixture_cure_renewal_gate_expansion_mle"
     ],
     "detection": [
-      "naive_ignores_what_it_should_depend_on",
-      "second_source_at_other_grain",
-      "layout_or_physics"
+      "control_total_gap",
+      "document_defines_estimand",
+      "residual_by_subgroup"
     ],
     "moves": [
-      "tamer_four_region_bvn_equilibrium_mle",
-      "burtless_hausman_two_error_kink_mle",
-      "two_sided_ss_peclet_inversion_renewal_pde"
+      "multi_ledger_remittance_and_seat_pool_closure",
+      "contract_amendment_provisioning_and_ratchet_replay",
+      "joint_mixture_cure_renewal_gate_expansion_mle"
     ],
     "file_roles": [
       "primary_record",
       "second_grain_source",
-      "governing_standard",
-      "quotes_or_costs",
-      "panel_or_survey_sample",
+      "reference_register",
+      "crosswalk_or_migration_map",
+      "changeover_note",
+      "event_timeline",
+      "notes_file_or_email",
       "unused_distractor"
     ]
   },
-  "registered": "2026-12-18T02:53:23Z"
+  "registered": "2026-12-18T16:24:53Z",
+  "shell": {
+    "question form": "when",
+    "second-sentence opener": "our",
+    "deliverable set": "docx+xlsx"
+  }
 }
