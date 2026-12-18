@@ -8,9 +8,10 @@ description: Design where a Sulfur task is hard: analytical or methodological st
 > **MANDATORY GATE (2026-12-17): ZERO DUPLICATES, ZERO TEMPLATES, ZERO PLANTED CONTESTS**
 > Every build MUST mix **steps of genuinely different kinds** (at most ONE `model_or_estimator_choice` step), NEVER
 > repeat Gen-1/Gen-2 house recipes or retired/approved Fellow-ID lessons (including renamed aliases), NEVER embed
-> holdout/BIC/CV model-selection contests (`template.planted_model_race_contest`), and build on **real public data OR
-> ONE unified real-world-mirroring operational system** (never disjoint `simulate_world1/2/3` toys or textbook
-> `N(0,1)` round grids). Enforced as hard `BLOCK`s by `template_check.py` and `construction_tells.py`.
+> holdout/BIC/CV model-selection contests (`template.planted_model_race_contest`), and build on **unique
+> production-mirroring synthetic data (closely mirroring production systems and business-realistic) OR real public
+> data** (never disjoint `simulate_world1/2/3` toys or textbook `N(0,1)` round grids). Enforced as hard `BLOCK`s by
+> `template_check.py` and `construction_tells.py`.
 
 Where a task is hard, proved on paper before any pack exists. The bar, the banned family and the standing rules are
 in `CLAUDE.md`; the spec is `guidelines/client/guidelines-2026-12-07.md` with its in-task check

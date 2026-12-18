@@ -12,7 +12,8 @@ effort: high
 > NEVER enter Stage 3 or promote a build to `READY` if `template_check.py` returns `BLOCK` (Gen-1/Gen-2 house recipes,
 > structural clone, Fellow-ID banned lessons/aliases, homogeneous step kinds / >1 model-choice step, or holdout/BIC/CV
 > model-selection contests) or if `construction_tells.py` flags random toy arrays / disjoint multi-world simulators.
-> Packs must use real public data OR unified real-world-mirroring operational generation (`dataset-generation` Section 2).
+> Unique synthetic data is completely fine (as are real public datasets) provided it mirrors production data closely
+> and is business-realistic (`dataset-generation` Section 2).
 
 Run the pipeline for `$ARGUMENTS`. Invoke `build-pipeline` first: the stages, gates, effort, commits, `pipeline.json`
 and re-rooting are its business. The bar and the banned designs are in `CLAUDE.md`.

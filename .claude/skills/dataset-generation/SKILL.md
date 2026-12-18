@@ -6,10 +6,11 @@ description: Build the input pack under target/ from a generator that simulates 
 # Building the input pack
 
 > **DATA REALISM & ANTI-TEMPLATE RULE (2026-12-17):**
-> Packs may use **real public datasets** OR **real-world-mirroring operational generation** calibrated to genuine domain
-> dynamics. **NEVER build random/toy generated datasets, disjoint per-step math-trick simulators, or planted
-> model-selection contests** (holdout RMSE/MAPE/Brier, BIC, CV, or diagnostic-test races in governing docs, blocked by
-> `template.planted_model_race_contest` and `template.gen2_three_stream_recipe`).
+> **Unique synthetic data is completely fine** (as are real public datasets) provided it **mirrors real production data
+> closely and is business-realistic** (calibrated scales, realistic distributions, organic entity lifecycles, cross-table
+> conservation, and authentic operational mess). **NEVER build random/toy generated datasets, disjoint per-step
+> math-trick simulators, or planted model-selection contests** (holdout RMSE/MAPE/Brier, BIC, CV, or diagnostic-test
+> races in governing docs, blocked by `template.planted_model_race_contest` and `template.gen2_three_stream_recipe`).
 
 The prompt names the decision; the pack is the task. Every graded figure reproduces from the bundle at zero drift,
 and every defensible rival lands in its band or is ruled out by a shipped fact.
@@ -26,18 +27,20 @@ at row level (multi-source extracts, official registers, operational time series
 codebooks or governing business policy docs). A deciding computation that is a sort, filter, join or stated score over
 shipped columns goes back to design.
 
-## 2. Sourcing: Real Public Data OR Real-World-Mirroring Generation (Never Random Generation)
+## 2. Sourcing: Unique Production-Mirroring Synthetic Data OR Real Public Data (Never Random/Toy Generation)
 
-Choose whichever source route best serves the assigned domain and analytical question:
-- **Route A (Real public / empirical data):** package credible public agency or publisher releases (EIA, FERC, ENTSO-E,
+Synthetic data is completely acceptable as long as the task and dataset are **unique**, **mirror real production data
+closely**, and are **business-realistic**. Choose whichever source route best serves the assigned domain and analytical
+question:
+- **Route A (Production-mirroring synthetic operational generation):** generate the pack from ONE coupled, unique,
+  business-realistic operational process engine calibrated to real production schemas, empirical industry benchmarks,
+  physical or accounting conservation laws, and authentic institutional workflows.
+- **Route B (Real public / empirical data):** package credible public agency or publisher releases (EIA, FERC, ENTSO-E,
   US Census, BLS, SEC EDGAR, CMS, NOAA, Eurostat, USGS, FAA/BTS, OECD, World Bank, UK ONS, national registries) with
   their real quirks intact and exact URL/identifier, pull date, and license in `metadata.json`.
-- **Route B (Real-world-mirroring operational generation):** generate the pack from ONE coupled, domain-authentic
-  operational process engine calibrated to real-world empirical benchmarks, physical or accounting conservation laws,
-  and authentic institutional workflows.
 
-When using Route B, the generator MUST mirror how real-world organisations actually produce data, **never random or toy
-generation**:
+When generating production-mirroring synthetic data (Route A), the generator MUST mirror how real-world organisations
+actually produce data and remain business-realistic, **never random or toy generation**:
 
 1. **One coupled real-world operational universe (never disjoint stream toys):** model a single shared universe of
    entities (facilities, accounts, customers, assets, contracts, counterparties, depots, clinics, grids) evolving over
@@ -69,8 +72,8 @@ generation**:
 5. **No planted model contests:** governing PDFs/memos pin ONLY business WHAT definitions (decision rule, threshold,
    population, window, scope, exclusions, cost/price basis). NEVER write holdout RMSE/MAPE/Brier, BIC, CV, or
    diagnostic-test model-selection rules (`template.planted_model_race_contest` BLOCK).
-6. **Transparent provenance and construction-tell checks:** record exact public URLs/licenses (Route A) or empirical
-   calibration references, operational process mechanics, and deterministic build parameters (Route B) in `metadata.json`
+6. **Transparent provenance and construction-tell checks:** record empirical calibration references, operational process
+   mechanics, and deterministic build parameters (Route A) or exact public URLs/licenses (Route B) in `metadata.json`
    outside `target/` (never leaking "synthetic", "simulated", "seed=", or "trap" inside `target/`). Run
    `construction_tells.py taskNN` and the Section 7 realism sweep on every build.
 

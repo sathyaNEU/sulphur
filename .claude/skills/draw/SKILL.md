@@ -9,10 +9,11 @@ effort: xhigh
 # /draw
 
 > **MANDATORY GATE (2026-12-17): ZERO DUPLICATES, ZERO TEMPLATES, ZERO PLANTED CONTESTS**
-> Design around **real public data OR ONE coupled real-world-mirroring operational system** (never disjoint
-> `simulate_world1/2/3` toys or textbook `N(0,1)` round grids), using **steps of genuinely different kinds** (at most
-> ONE `model_or_estimator_choice` step) and **zero holdout/BIC/CV model-selection contest rules**. Enforced as hard
-> `BLOCK`s by `template_check.py` and `construction_tells.py`.
+> Design around **unique production-mirroring synthetic data (closely mirroring production systems and
+> business-realistic) OR real public data** (never disjoint `simulate_world1/2/3` toys or textbook `N(0,1)` round
+> grids), using **steps of genuinely different kinds** (at most ONE `model_or_estimator_choice` step) and **zero
+> holdout/BIC/CV model-selection contest rules**. Enforced as hard `BLOCK`s by `template_check.py` and
+> `construction_tells.py`.
 
 Do the stump architect's work for `$ARGUMENTS` in this thread: read `.claude/agents/stump-architect.md` and follow it
 as written, with `stumping` as the rule behind it. The only difference from the spawned agent is that you commit.

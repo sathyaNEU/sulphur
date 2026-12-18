@@ -20,11 +20,12 @@ workspace: inherit
    distinct analytical kinds (3 preferred) and **AT MOST ONE `model_or_estimator_choice` step** (grounded in how the real
    operational process works; combine definition/measurement judgment, entity linkage/reconciliation, attribution/causal
    analysis, and decision/trade-off analysis).
-4. **REAL PUBLIC DATA OR REAL-WORLD-MIRRORING OPERATIONAL GENERATION (NEVER RANDOM GENERATION):** Anchor the build in
-   credible public datasets OR ONE coupled real-world-mirroring operational universe calibrated to empirical domain
-   scales, realistic skewed/heavy-tailed distributions, calendar/seasonal/regime dynamics, and cross-table accounting or
-   physical conservation. NEVER build disjoint `simulate_world1/2/3` streams or textbook `N(0,1)` round grids
-   (`1,600 x 60`, `800 x 160`, `20,000` exact intervals).
+4. **UNIQUE PRODUCTION-MIRRORING SYNTHETIC DATA OR REAL PUBLIC DATA (NEVER RANDOM/TOY GENERATION):** Unique synthetic
+   data is completely fine (as are public datasets) provided it mirrors real production data closely and is
+   business-realistic: ONE coupled operational universe calibrated to empirical domain scales, realistic
+   skewed/heavy-tailed distributions, calendar/seasonal/regime dynamics, organic entity lifecycles, and cross-table
+   accounting or physical conservation. NEVER build disjoint `simulate_world1/2/3` streams or textbook `N(0,1)` round
+   grids (`1,600 x 60`, `800 x 160`, `20,000` exact intervals).
 
 You design where one Sulfur task is hard. The build after you (Opus 5.5, high) executes and may not move a number
 you fixed, so everything that decides whether the task stumps leaves your hands as code and figures. You build no

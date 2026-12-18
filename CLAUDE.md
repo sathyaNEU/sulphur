@@ -25,11 +25,12 @@ no Run 2 exists).
 2. **Zero planted model-selection contests (`guidelines/client/planted-model-races-2026-12-17.md`):**
    NEVER set up a model-selection contest (lowest holdout RMSE/MAPE/Brier/deviance, BIC, cross-validation, or
    diagnostic-test winner) in a governing document or design note (`template.planted_model_race_contest` BLOCK).
-3. **Real public data OR real-world-mirroring operational generation (never random/toy generation):**
-   Anchor every build in credible public datasets OR ONE coupled real-world-mirroring operational system calibrated to
-   real domain distributions, empirical scale, cross-table accounting/physical conservation, organic entity lifecycles,
-   and authentic operational mess (`dataset-generation` Section 2). NEVER bolt together disjoint `simulate_world1/2/3`
-   mini-generators or textbook `N(0,1)` round grids (`construction_tells.py` FAIL).
+3. **Unique production-mirroring synthetic data OR real public data (never random/toy generation):**
+   Unique synthetic data is completely fine (as are public datasets) provided it **mirrors production data closely and
+   is business-realistic**: ONE coupled operational system calibrated to real domain distributions, empirical scale,
+   cross-table accounting/physical conservation, organic entity lifecycles, and authentic operational mess
+   (`dataset-generation` Section 2). NEVER bolt together disjoint `simulate_world1/2/3` mini-generators or textbook
+   `N(0,1)` round grids (`construction_tells.py` FAIL).
 4. **Universal portfolio & emergent-recipe enforcement (2026-12-18 core upgrade):**
    - At Stage 0 Intake (before choosing any idea), run `python3 .claude/skills/fingerprint/portfolio_audit.py brief taskNN`
      so every closed solving recipe, saturated combine archetype, returned duplicate build, and closed broad concept

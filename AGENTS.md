@@ -24,10 +24,11 @@ Before every draw, build, or upload:
    step).
 2. **Zero planted model-selection contests:** NEVER put a holdout RMSE/MAPE/Brier, BIC, CV, or diagnostic-test contest
    into a governing document or design note.
-3. **Real public data OR real-world-mirroring operational generation (never random generation):** packs must either use
-   real public data OR mirror a unified real-world operational system (calibrated empirical distributions, cross-table
-   conservation, organic entity lifecycles, domain-native mess; never disjoint `simulate_world1/2/3` toys or textbook
-   `N(0,1)` round grids). Enforced mechanically as a hard `BLOCK` by `template_check.py` and `construction_tells.py`.
+3. **Unique production-mirroring synthetic data OR real public data (never random/toy generation):** unique synthetic
+   data is completely fine (as are public datasets) as long as it **mirrors production data closely and is
+   business-realistic** (calibrated empirical distributions, cross-table conservation, organic entity lifecycles,
+   domain-native mess; never disjoint `simulate_world1/2/3` toys or textbook `N(0,1)` round grids). Enforced
+   mechanically as a hard `BLOCK` by `template_check.py` and `construction_tells.py`.
 
 ## Skills (`.agents/skills/<name>/SKILL.md`)
 

@@ -62,12 +62,14 @@ Pinning-list conventions (never the golden's values) to vary the field's ways; a
    if any shipped governing document prescribes a model-selection contest (e.g., "select the specification with the lowest
    holdout RMSE / MAPE / Brier / deviance / BIC / cross-validation score") OR if the Step-by-Step adjudicates multiple
    streams via a reference-only holdout/BIC/diagnostic contest, flag it immediately as **`SEND_BACK`**.
-10. **Real-world mirroring & mixed-step-kinds audit** (`guidelines/client/anti-templating-audit-2026-12-17.md`): in
-    determinism mode, inspect whether the shipped pack repeats the retired Gen-2 recipe or looks like random toy
-    generation (e.g., exact round grid arrays like 1,600x60 or 20,000 exact intervals, standard-normal `N(0,1)` latent
-    indices, policy PDF + 3 disjoint simulated estimator-trick streams + ratified tier table, or >1 pure model-choice
-    step with no cleaning/linkage/definition or attribution judgment). Flag any such Gen-2 or toy-generation drift as
-    **`SEND_BACK`** before upload.
+10. **Production-data realism & mixed-step-kinds audit** (`guidelines/client/anti-templating-audit-2026-12-17.md`): in
+    determinism mode, **unique synthetic data is completely acceptable** as long as it mirrors production data closely
+    and is business-realistic (never flag a pack as `SEND_BACK` merely because it is synthetic). Check instead whether
+    the shipped pack repeats the retired Gen-2 recipe or exhibits random/toy generation tells (e.g., exact round grid
+    arrays like 1,600x60 or 20,000 exact intervals, standard-normal `N(0,1)` latent indices, boundary clipping walls,
+    unrealistic uniform singleton IDs, constant synthetic quarterly ratios, policy PDF + 3 disjoint simulated
+    estimator-trick streams + ratified tier table, or >1 pure model-choice step with no cleaning/linkage/definition or
+    attribution judgment). Flag any such Gen-2 or unrealistic toy-generation drift as **`SEND_BACK`** before upload.
 
 **Report**, short where a step passes: **Verdict** DETERMINISTIC or NOT_DETERMINISTIC (DETERMINISTIC with
 SOLUTION_WRONG when the call is forced and only the blocks need repair; not_pinned is NOT_DETERMINISTIC).
