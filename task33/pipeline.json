@@ -1,15 +1,15 @@
 {
   "task": "task33",
-  "status": "READY",
+  "status": "RUNS",
   "domain": "physical-environmental-sciences",
   "subdomain": "process-control-measurement-systems",
   "objective": "data-quality-monitoring",
-  "stage": 5,
-  "stage_name": "ready",
+  "stage": 6,
+  "stage_name": "runs",
   "updated": "2026-12-18",
   "doctrine": "independent-steps-2026-12-07",
   "architecture": 11,
-  "resume": "READY (architecture 11, VMAMC Norway FY2027 Automated Telemetry Accreditation Audit, Domains Fit prompt rewrite): reframed prompt.txt (a3930028d05d1c07291673db51b07129, 538 chars, 0 templating signals) leads directly with Physical & Environmental Sciences estimates (calibrated NO2 exceedances & capture, modeled 2027 O3 watchdog depot costs, estimated daily PM2.5 exceedance rates); target.zip (760ff60a137d0042b47015af20a99a79), task33_golden.zip (3e7af73884c6ed0795a9b145cea2a81c), and submission.md (1b0873ff6d075cedf880f1a34a39cd8d) untouched; fresh cold leak-reader v3 PASS, cold duplicate-auditor UNIQUE (dup-gate exit 0), and Holistic Audit v6 Pass 8 DETERMINISTIC / APPROVE. Ready for platform upload.",
+  "resume": "RUNS triaged (architecture 11, single-response runs/run1.md): unanimous REDESIGN (Holistic Audit v6 failed 1/5: decision not robust + too easy; strict 0.54, substantive 0.95 admitting Manual Sec 3.1 fork & FI/VK PM2.5 alternatives, counterfactual 0.61 even if S1 pinned; run-triage raw 49.58 / counterfactual 87.50). Logged R303, R304, R305, L178 in precedents.json; emitted mandatory ## How is each model stumped? in submission.md (stump_block_check PASS). Awaiting author approval to archive arch11 and start Architecture 12 REDESIGN.",
   "history": [
     {
       "date": "2026-12-07",
@@ -318,15 +318,42 @@
     {
       "date": "2026-12-18",
       "event": "prompt.txt rewritten on platform Domains Fit feedback (removed administrative compliance-gate/accreditation/Inspectorate framing and led directly with Physical & Environmental Sciences estimates: calibrated 2026 NO2 exceedance hours & valid capture, modeled 2027 ozone watchdog depot costs, and estimated daily 24-hour PM2.5 exceedance rates across Norwegian airsheds; 538 chars, 79 words, 3 sentences, plain ASCII; voice-check 30/31 PASS draft & --rewrite with 0 templating signals and 0 run-on warnings). Synced cards/task33.json shell (what/build) and DESIGN_NOTE.md Question form. Fresh cold audits all passed on prompt.txt md5 a3930028d05d1c07291673db51b07129 with target.zip (760ff60a137d0042b47015af20a99a79), task33_golden.zip (3e7af73884c6ed0795a9b145cea2a81c), and submission.md (1b0873ff6d075cedf880f1a34a39cd8d) 100% untouched: duplicate-auditor Verdict: UNIQUE (dup-gate exit 0), leak-reader v3 Reader verdict: PASS (every REVIEW line harmless), determinism-judge Pass 8 DETERMINISTIC / APPROVE (determinism_check_report_pass8.md, 0 unpinned forks, 0 giveaways, Gate B & E PASS)."
+    },
+    {
+      "date": "2026-12-18",
+      "event": "RUNS (architecture 11 Response 1 saved verbatim to runs/run1.md, md5 fec1ff049777e060548d4f145a3e96ca, cut 60bb062, single-response mode, 1h 17m, 292 resources): call missed (4 PASS / 6 FAIL vs golden 5 PASS / 5 FAIL); launching run-triage and Holistic Audit v6 in parallel."
+    },
+    {
+      "date": "2026-12-18",
+      "event": "Stage 6 triage & Holistic Audit v6 (architecture 11, single-response mode, runs/run1.md, 1h 17m, 292 resources): unanimous REDESIGN. run-triage scored raw substantive 49.58 / 100 and counterfactual 87.50 / 100; Holistic Audit v6 failed score 1/5 (decision not robust + too easy; strict 0.54, substantive 0.95 admitting Part B unpinned alternatives, counterfactual 0.61 even if S1 were pinned to AUTO_SPAN recovery). Step 1 diverged strictly on an unpinned Manual Sec 3.1 literal bracket-invalidation fork after cracking 1,258 stale serials, Scandic decay titration, 10 CHECK_ONLY rescues (Nord-Trondelag 22.3333), and 6-station separation (R304); Step 2 O3 EWMA freeze + 2-van FIFO queue was cracked exact to the single NOK (25/25, R303); Step 3 PM2.5 matched 4/4 gate verdicts with defensible coastal log-AR(1) (R305) and Fjord-Indre mixture, leaving only Midt-Dal i.i.d. overshoot genuinely data-refuted (L178, LRT 35.88 p=2.10e-9). Logged R303, R304, R305, L178 in precedents.json; emitted mandatory ## How is each model stumped? into submission.md via writeup.py (md5 8ffe1508010085fdf1e7fe53211f877c; stump_block_check, figures_check 209/0, steps_block_check all PASS; prompt.txt, target.zip, task33_golden.zip untouched). Awaiting author approval for Architecture 12 REDESIGN."
     }
   ],
   "analysis_type": "Data Quality, Monitoring & Alerting",
   "level": 5,
   "call": "Conditional FY2027 automated telemetry accreditation across 10 independent non-additive regional statutory gates: 5 PASS (Vest-Kyst NO2 7.83 h/yr, Midt-Dal NO2 capture 96.27%, Sogn-Indre O3 depot NOK 0.36 M/yr, Vest-Kyst PM2.5 8.63 d/yr, Nord-Trondelag PM2.5 6.20 d/yr) and 5 FAIL requiring remediation (Nord-Trondelag NO2 22.17 h/yr, Bergen-Vest O3 depot NOK 11.46 M/yr, Trondheim-Midt O3 depot NOK 11.97 M/yr, Fjord-Indre PM2.5 19.63 d/yr, Midt-Dal PM2.5 16.45 d/yr); rejects unconditional network-wide accreditation.",
   "runs": {
-    "files": [],
+    "files": [
+      "runs/run1.md"
+    ],
     "single_response": true,
-    "run1": null,
+    "run1": {
+      "file": "runs/run1.md",
+      "saved": "2026-12-18",
+      "cut": "60bb062",
+      "md5": "fec1ff049777e060548d4f145a3e96ca",
+      "score": null,
+      "call": "4 PASS / 6 FAIL (missed call: falsely failed P1_MidtDal_NO2_Capt at 81.2043% vs golden 96.27% PASS; Vest-Kyst NO2 4.1667 vs 7.83; O3 exact 11.4591/11.9665/0.3665; PM2.5 FI 23.6514, MD 24.6548, VK 6.2105, NT 6.0432)",
+      "score_triage_raw_substantive_v6": 49.58,
+      "score_triage_counterfactual_v6": 87.5,
+      "score_holistic_v6_strict": 0.54,
+      "score_holistic_v6_substantive": 0.95,
+      "score_holistic_v6_counterfactual_if_s1_pinned": 0.61,
+      "steps": {
+        "1": "defensible_alternative fork (Manual Sec 3.1 bracket invalidation vs AUTO_SPAN rescaling): cracked 1,258 stale serials, Scandic batch decay titration, 10 CHECK_ONLY rescues (Nord-Trondelag 22.3333 in band), and isolated exact 6 AUTO_SPAN stations (R304), then invalidated brackets per literal Manual Sec 3.1 (Midt-Dal 81.2043% FAIL, Vest-Kyst 4.1667 PASS, flipping call to 4 PASS / 6 FAIL)",
+        "2": "made (hard, 25/25 exact to single NOK, NEW REFLEX R303): Bergen-Vest 11.459112, Trondheim-Midt 11.966480, Sogn-Indre 0.366499 NOK M/yr; exact EWMA 0.055/0.045 + 3.5 SD floor + alert-gated freeze (0/25,925 mismatches) + cooldown + 2-van FIFO + 24h SLA",
+        "3": "partial miss (4/4 verdicts right; Nord-Trondelag 6.0432 in band, Vest-Kyst 6.2105 defensible log-AR(1) [R305], Fjord-Indre 23.6514 defensible per Holistic Audit v6 p=0.098 & KS pass vs P3 lower-support fail, Midt-Dal 24.6548 genuinely data-refuted i.i.d. overshoot [L178, LRT=35.88 p=2.10e-9])"
+      }
+    },
     "architecture_2": {
       "run1": {
         "file": "runs/arch2/run1.md",
@@ -375,9 +402,9 @@
       },
       "single_response": true
     },
-    "triage": null,
-    "holistic": null,
-    "verdict": null,
+    "triage": "runs/triage.md",
+    "holistic": "runs/holistic_check_v6.md",
+    "verdict": "REDESIGN",
     "history": [
       {
         "date": "2026-12-17",
@@ -412,6 +439,24 @@
           "R289",
           "L176"
         ],
+        "route": "REDESIGN"
+      },
+      {
+        "date": "2026-12-18",
+        "architecture": 11,
+        "single_response": true,
+        "run1_score": null,
+        "run1_triage_raw_substantive": 49.58,
+        "run1_triage_counterfactual": 87.5,
+        "holistic_v6_score": 1,
+        "holistic_v6_verdict": "failed",
+        "holistic_v6_strict_run1": 0.54,
+        "holistic_v6_substantive_run1": 0.95,
+        "classes": {
+          "step1": "defensible_alternative (Manual Sec 3.1 literal bracket invalidation; front-half custody/decay/6-station separation cracked [R304])",
+          "step2": "made (exact to single NOK [R303])",
+          "step3": "method_shortcut on Midt-Dal [L178] (4/4 verdicts right; coastal log-AR(1) [R305] & FI mixture defensible)"
+        },
         "route": "REDESIGN"
       }
     ],
@@ -699,7 +744,7 @@
       "prompt.txt": "a3930028d05d1c07291673db51b07129",
       "target.zip": "760ff60a137d0042b47015af20a99a79",
       "task33_golden.zip": "3e7af73884c6ed0795a9b145cea2a81c",
-      "submission.md": "1b0873ff6d075cedf880f1a34a39cd8d"
+      "submission.md": "8ffe1508010085fdf1e7fe53211f877c"
     }
   },
   "leak": {
@@ -813,7 +858,23 @@
       "pass1_fixes": "upgraded Ch2 to exact unbiased normalized deconvolution (ALP-BIN 279.60, ALP-KLO 98.40, 0.00 h match to judge); widened Ch3 bands to admit joint_w2/joint_free/pb_only/5-7 across all 7 stations (70/70 cells); added Rule 6 equations and total-flow ratio wrong approach; polished PDF Sec 4.1/5.2 and Cover_Notice unit definition"
     }
   },
-  "holistic": null,
+  "holistic": {
+    "date": "2026-12-18",
+    "mode": "holistic",
+    "report": "runs/holistic_check_v6.md",
+    "correctness": "passed",
+    "determinism": "not_pinned",
+    "gate": "Run 1 0.54 strict (0.95 substantive admitting Part B unpinned alternatives; 0.61 counterfactual if S1 pinned), failed (0.50 or above; single-run thin evidence)",
+    "steps": "3 independent steps (3 hard structurally, labels present, heaviest 25%, largest item 15%; S2 did 0 stumping, S3 matched 4/4 verdicts)",
+    "verdict": "failed",
+    "score": "1/5",
+    "must_fix": [
+      "(blocking) Resolve the Manual Sec 3.1 contradiction (invalidation vs accredited AUTO_SPAN gain recovery).",
+      "(blocking) Deepen/redesign at least two pillars (especially Pillar 2 O3 and Pillar 3 PM2.5) so strong runs genuinely miss two independent hard steps and score below 0.50 substantively.",
+      "(blocking) Widen Pillar 3 Fjord-Indre (16.0-24.5) and Vest-Kyst (5.9-11.1) bands (or pin tail family) and add missing Step 1 and Step 3 routes to the alternatives box."
+    ],
+    "routes": "REDESIGN"
+  },
   "approved": null,
   "submitted": null,
   "judge": null,

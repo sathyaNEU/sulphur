@@ -18,6 +18,112 @@ if HERE not in sys.path:
 import world as WD  # noqa: E402
 
 
+def _stump_block_lines(figs):
+    run1_path = os.path.join(WD.TASK_DIR, "runs", "run1.md")
+    if not os.path.exists(run1_path):
+        return []
+    run1_text = open(run1_path, "r", encoding="utf-8").read()
+    norm_run1 = " ".join(run1_text.split())
+
+    q_s3_fit = (
+        "Fjord-Indre and Midt-Dal showed skewed, variance-diluting composite distributions and were fitted as "
+        "two-component lognormal daily mixtures by numerical maximum likelihood over the exact 2-7-day "
+        "interval-sum distribution."
+    )
+    q_s3_dep = (
+        "Interval and dependence sensitivity was disclosed rather than used to inflate marginal exceedance "
+        "probabilities."
+    )
+    q_s1_drift = (
+        "Identified drift separately from bad gas. Portable-reference audits repeatedly found large 2026 "
+        "excursions at STN-ASK, STN-LAK, STN-OSV, STN-OYG, STN-REN and STN-SOT"
+    )
+    q_s1_rule = (
+        "the Manual invalidates brackets rather than adjusting concentrations, so this is sensitivity only, "
+        "not the gate basis."
+    )
+    for q in (q_s3_fit, q_s3_dep, q_s1_drift, q_s1_rule):
+        assert q in norm_run1, f"Verbatim Response 1 quote not found in runs/run1.md: {q}"
+
+    g = figs["golden"]
+    b = figs["bands"]
+    sc = figs["shortcuts"]
+    cl = figs["closure"]
+
+    return [
+        "## How is each model stumped?",
+        "",
+        "### Independent step 3: Deconvolved daily 24-hour particulate matter exceedance days",
+        (
+            f"**Where it fails.** Response 1 rejected raw multi-day cassette thresholding (which gives "
+            f"{sc['reflex']['P3_FjordIndre_PM25_Days']:.2f} to {sc['reflex']['P3_MidtDal_PM25_Days']:.2f} days/yr in "
+            f"inland valleys), matched Nord-Trondelag inside its band at 6.0432 days/yr against the golden "
+            f"{g['P3_NordTrond_PM25_Days']:.2f} days/yr (band {b['P3_NordTrond_PM25_Days'][0]:.2f} to "
+            f"{b['P3_NordTrond_PM25_Days'][1]:.2f}), and obtained all four district PASS/FAIL verdicts. However, on "
+            f"the inland valleys (Midt-Dal and Fjord-Indre), Response 1 modeled multi-day cassettes as sums of "
+            f"independent daily draws: \"{q_s3_fit}\" Omitting Midt-Dal's serial correlation inflated its daily "
+            f"variance estimate (Midt-Dal 45.89 vs golden 31.72 ug/m^3 squared) and pushed Midt-Dal to 24.6548 "
+            f"days/yr against the golden {g['P3_MidtDal_PM25_Days']:.2f} days/yr (band "
+            f"{b['P3_MidtDal_PM25_Days'][0]:.2f} to {b['P3_MidtDal_PM25_Days'][1]:.2f}), while Fjord-Indre landed at "
+            f"23.6514 days/yr against {g['P3_FjordIndre_PM25_Days']:.2f} days/yr (band "
+            f"{b['P3_FjordIndre_PM25_Days'][0]:.2f} to {b['P3_FjordIndre_PM25_Days'][1]:.2f}; Holistic Audit v6 "
+            f"notes Fjord-Indre lag-1 dependence is weak at p = 0.098 and its mixture passes KS, whereas Midt-Dal's "
+            f"i.i.d. overshoot is decisively refuted). Response 1 explicitly set aside temporal dependence on these "
+            f"districts, writing \"{q_s3_dep}\" which reverses the actual sign of omitted positive persistence in "
+            f"block deconvolution (assuming independence inflates rather than deflates daily variance and upper-tail "
+            f"exceedance counts). On Vest-Kyst, Response 1's log-scale AR(1) estimate of 6.2105 days/yr sits below "
+            f"the narrow golden band ({b['P3_VestKyst_PM25_Days'][0]:.2f} to {b['P3_VestKyst_PM25_Days'][1]:.2f}) "
+            f"without failing Vest-Kyst's own diagnostics, so Midt-Dal is the unambiguous analytical miss."
+        ),
+        (
+            "**Why it's fair.** Midt-Dal's day-to-day serial dependence is directly measurable across all 1,785 "
+            "valid Midt-Dal cassettes in `colocated_reference_samplers_2024_2026.tsv` across six active stations and "
+            "three years, not in an isolated record. Contiguous back-to-back Midt-Dal cassettes exhibit positive "
+            "lag-1 correlation r = +0.1253 (t = +5.32, p = 1.15e-7 on levels; r = +0.1355, p = 9.71e-9 on logs), "
+            "contiguous lag-1 autocovariance +1.853 (SE 0.402, z = +4.61 against the i.i.d. zero prediction), and an "
+            "exact Kalman AR(1) likelihood-ratio statistic of 35.88 (p = 2.10e-9). Observed 7-day cassette variance "
+            "in Midt-Dal (8.159) decays far slower than the 1/n rate predicted by an i.i.d. mixture (6.513), raising "
+            "Midt-Dal's relative block-variance closure RMS from 0.055 under AR(1) to 0.121 under Response 1's i.i.d. "
+            "fit and failing the 2-day KS test (p = 0.0157). A careful analyst already fitting AR(1) lag dependence "
+            "on coastal districts has the identical contiguous cassette sequence available to test and retain "
+            "persistence on Midt-Dal."
+        ),
+        (
+            f"**Why it takes reasoning.** Recognizing that 2-to-7-day cassettes dilute daily exceedances does not "
+            f"solve the problem on its own because single-mechanism repairs fail in opposite directions. Symmetric "
+            f"AR(1)-Gaussian rescaling preserves persistence but misses wood-smoke skewness, collapsing Fjord-Indre "
+            f"to {sc['rigorous']['P3_FjordIndre_PM25_Days']:.2f} and Midt-Dal to "
+            f"{sc['rigorous']['P3_MidtDal_PM25_Days']:.2f} days/yr (block-skewness closure RMS "
+            f"{cl['p3_skew_gauss_rms']:.3f} vs {cl['p3_skew_rms']:.3f}). Conversely, fitting a skewed daily mixture "
+            f"under an i.i.d. assumption (like Response 1's 24.6548 days/yr on Midt-Dal) pushes persistent multi-day "
+            f"autocorrelation into spurious single-day variance, overshooting daily exceedances and failing the "
+            f"contiguous lag-1 autocovariance and multi-length variance-scaling checks. Landing accurate daily rates "
+            f"requires coupling irregular-block AR(1) covariance estimation with skewed tail deconvolution across "
+            f"cassette lengths 2, 3, 4, 5, and 7 days."
+        ),
+        "",
+        "### Independent step 1: Reconciled 2026 nitrogen dioxide statutory exceedances and valid calendar capture",
+        (
+            f"No honest stump entry (determinism fork requiring redesign). Although Response 1 misattributed the "
+            f"six AUTO_SPAN stations as hardware drift (\"{q_s1_drift}\"), Response 1 reconstructed all 1,258 stale "
+            f"2026 cylinder serials from work orders, recovered Scandic lot decay, rescued all 10 CHECK_ONLY "
+            f"stations (matching Nord-Trondelag at 22.3333 hours/yr), and declined retroactive ambient rescaling "
+            f"because \"{q_s1_rule}\" Because `VMAMC_QA_Accreditation_Manual_Rev4.docx` Section 3.1 literally "
+            f"commands invalidating any 72-hour bracket with true span error above +/- 10.0% without authorizing "
+            f"retroactive concentration scaling, Response 1's resulting figures (Midt-Dal capture 81.2043% FAIL, "
+            f"Vest-Kyst NO2 4.1667 hours/yr PASS) and 6-failing-gate recommendation reflect an unpinned "
+            f"document-contradicted fork rather than a fair analytical stump."
+        ),
+        (
+            "Response 1 also made Independent step 2 in full to the single NOK (Bergen-Vest 11.4591, Trondheim-Midt "
+            "11.9665, and Sogn-Indre 0.3665 NOK M/yr, matching exact SCADA EWMA weights 0.055/0.045, flagged-day "
+            "freeze, next-day cooldown, and 2-van FIFO queueing) and matched all four Independent step 3 PASS/FAIL "
+            "verdicts, so Architecture 11 routes to REDESIGN rather than submission."
+        ),
+        "",
+    ]
+
+
 def build_submission(figs=None, out_path=None):
     if figs is None:
         figs = json.load(open(WD.FIGURES_JSON, "r", encoding="utf-8"))
@@ -69,6 +175,7 @@ def build_submission(figs=None, out_path=None):
             f"days/yr and Nord-Trondelag clears at {g['P3_NordTrond_PM25_Days']:.2f} days/yr."
         ),
         "",
+        *_stump_block_lines(figs),
         "## Supplementary Questions",
         "",
         f"### {WD.GOLDEN_FILES['report_docx']}",
