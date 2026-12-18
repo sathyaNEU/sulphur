@@ -1,0 +1,374 @@
+{
+  "call": "Dial-240",
+  "rejected": [
+    "Dial-160",
+    "Dial-320",
+    "Dial-400"
+  ],
+  "pinned_inputs": {
+    "N_TARGET": 10000,
+    "Q_ENG_2027": 600,
+    "F_PACK_MONTHLY": 150.0,
+    "ARPA_BASE": 1800.0,
+    "C_FREE_PER_RUN": 0.4,
+    "FX_CAD_PER_USD": 1.36,
+    "C_FREE_BY_DIAL": {
+      "Dial-160": 64.0,
+      "Dial-240": 96.0,
+      "Dial-320": 128.0,
+      "Dial-400": 160.0
+    },
+    "DIAL_Q": {
+      "Dial-160": 160,
+      "Dial-240": 240,
+      "Dial-320": 320,
+      "Dial-400": 400
+    },
+    "hist_adopt_n": 12000,
+    "metered_ws_n": 1800,
+    "metered_months": 16,
+    "metered_rows": 28800,
+    "final_spells_n": 16000,
+    "bench_final_n": 2400
+  },
+  "diagnostics_constants": {
+    "kink_band_halfwidth": 45,
+    "pde_nz": 201,
+    "pde_nt": 240,
+    "pde_fine_nz": 301,
+    "pde_fine_nt": 360,
+    "million_divisor": 1000000,
+    "trim_abs": 3.2,
+    "trim_sd_approx": 2.55,
+    "l2_penalty": 0.05,
+    "trim_pct": 0.5,
+    "tau_trim_pct": 99.5,
+    "window_14m": 14,
+    "quad_nodes_16": 16,
+    "quad_nodes_24": 24
+  },
+  "R1_adopters_low": {
+    "Dial-160": 3797,
+    "Dial-240": 4894
+  },
+  "R2_adopters_high": {
+    "Dial-320": 5626,
+    "Dial-400": 6144
+  },
+  "R3_upgrade_low": {
+    "Dial-160": 0.9003,
+    "Dial-240": 0.8296
+  },
+  "R4_upgrade_high": {
+    "Dial-320": 0.7329,
+    "Dial-400": 0.6145
+  },
+  "R5_multiplier_low": {
+    "Dial-160": 1.0975,
+    "Dial-240": 1.1653
+  },
+  "R6_multiplier_high": {
+    "Dial-320": 1.016,
+    "Dial-400": 0.8703
+  },
+  "R7_call": "Dial-240",
+  "step1_adopters": {
+    "Dial-160": 3797,
+    "Dial-240": 4894,
+    "Dial-320": 5626,
+    "Dial-400": 6144
+  },
+  "step1_bands": {
+    "Dial-160": [
+      3683,
+      3912
+    ],
+    "Dial-240": [
+      4747,
+      5042
+    ],
+    "Dial-320": [
+      5456,
+      5795
+    ],
+    "Dial-400": [
+      5959,
+      6329
+    ]
+  },
+  "step1_params": {
+    "b10": -1.7942,
+    "b11": 0.8949,
+    "g1": 1.3668,
+    "b20": -0.6246,
+    "b21": 0.9515,
+    "g2": 0.9596,
+    "d1": 2.0971,
+    "d2": 1.3663,
+    "rho": 0.3346,
+    "lam": 0.3251
+  },
+  "step1_hessian_min_eig": 27.09,
+  "step1_hurried_bivprobit": {
+    "Dial-160": 2564,
+    "Dial-240": 3923,
+    "Dial-320": 4923,
+    "Dial-400": 5640
+  },
+  "step1_rigorous_ivprobit": {
+    "Dial-160": 3358,
+    "Dial-240": 4515,
+    "Dial-320": 5280,
+    "Dial-400": 5804
+  },
+  "step1_direct_hist": {
+    "Dial-160": 2458,
+    "Dial-240": 3745,
+    "Dial-320": 4746,
+    "Dial-400": 5515
+  },
+  "step2_upgrade_rate": {
+    "Dial-160": 0.9003,
+    "Dial-240": 0.8296,
+    "Dial-320": 0.7329,
+    "Dial-400": 0.6145
+  },
+  "step2_upgrade_pct": {
+    "Dial-160": 90.03,
+    "Dial-240": 82.96,
+    "Dial-320": 73.29,
+    "Dial-400": 61.45
+  },
+  "step2_bands": {
+    "Dial-160": [
+      0.8733,
+      0.9273
+    ],
+    "Dial-240": [
+      0.8047,
+      0.8544
+    ],
+    "Dial-320": [
+      0.7109,
+      0.7549
+    ],
+    "Dial-400": [
+      0.596,
+      0.6329
+    ]
+  },
+  "step2_bands_pct": {
+    "Dial-160": [
+      87.33,
+      92.73
+    ],
+    "Dial-240": [
+      80.47,
+      85.44
+    ],
+    "Dial-320": [
+      71.09,
+      75.49
+    ],
+    "Dial-400": [
+      59.6,
+      63.29
+    ]
+  },
+  "step2_params": {
+    "mu_eta": 880.31,
+    "sig_eta": 241.89,
+    "gamma": 560.15,
+    "sig_eps": 140.64
+  },
+  "step2_surplus_shift": 409.9,
+  "step2_hessian_min_eig": 0.0114,
+  "step2_hurried_emp_pct": {
+    "Dial-160": 99.2,
+    "Dial-240": 97.99,
+    "Dial-320": 95.25,
+    "Dial-400": 90.3
+  },
+  "step2_rigorous_rf_pct": {
+    "Dial-160": 98.62,
+    "Dial-240": 96.29,
+    "Dial-320": 91.44,
+    "Dial-400": 82.93
+  },
+  "step3_multiplier": {
+    "Dial-160": 1.0975,
+    "Dial-240": 1.1653,
+    "Dial-320": 1.016,
+    "Dial-400": 0.8703
+  },
+  "step3_bands": {
+    "Dial-160": [
+      1.065,
+      1.13
+    ],
+    "Dial-240": [
+      1.13,
+      1.2
+    ],
+    "Dial-320": [
+      0.986,
+      1.046
+    ],
+    "Dial-400": [
+      0.844,
+      0.896
+    ]
+  },
+  "step3_params": {
+    "delta_u": 0.29982,
+    "delta_l": 0.23988,
+    "mu": 0.0109,
+    "sigma": 0.08984,
+    "p_u": 0.6215,
+    "mean_tau": 8.76817,
+    "theta": 2.70031
+  },
+  "step3_z0_obs": {
+    "Dial-160": 0.0484,
+    "Dial-240": 0.1189,
+    "Dial-320": -0.0507,
+    "Dial-400": -0.2083
+  },
+  "step3_hurried_flat_nrr": {
+    "Dial-160": 1.0567,
+    "Dial-240": 1.0567,
+    "Dial-320": 1.0567,
+    "Dial-400": 1.0567
+  },
+  "step3_rigorous_ctmc": {
+    "Dial-160": 1.1051,
+    "Dial-240": 1.1131,
+    "Dial-320": 1.0938,
+    "Dial-400": 1.0763
+  },
+  "step3_onesided_ig": {
+    "Dial-160": 1.1043,
+    "Dial-240": 1.1523,
+    "Dial-320": 1.057,
+    "Dial-400": 1.0172
+  },
+  "combine_margin_cad_m": {
+    "Dial-160": 6.511,
+    "Dial-240": 8.046,
+    "Dial-320": 6.821,
+    "Dial-400": 4.931
+  },
+  "combine_lead_over_runner_up_cad_m": 1.225,
+  "routes_margin_cad_m": {
+    "golden": {
+      "Dial-160": 6.511,
+      "Dial-240": 8.046,
+      "Dial-320": 6.821,
+      "Dial-400": 4.931
+    },
+    "drop_s1": {
+      "Dial-160": 4.395,
+      "Dial-240": 6.45,
+      "Dial-320": 5.968,
+      "Dial-400": 4.527
+    },
+    "drop_s2": {
+      "Dial-160": 7.199,
+      "Dial-240": 9.589,
+      "Dial-320": 9.08,
+      "Dial-400": 7.708
+    },
+    "drop_s3": {
+      "Dial-160": 6.259,
+      "Dial-240": 7.252,
+      "Dial-320": 7.122,
+      "Dial-400": 6.197
+    },
+    "drop_s1_s2": {
+      "Dial-160": 4.86,
+      "Dial-240": 7.687,
+      "Dial-320": 7.946,
+      "Dial-400": 7.076
+    },
+    "drop_s1_s3": {
+      "Dial-160": 4.226,
+      "Dial-240": 5.814,
+      "Dial-320": 6.232,
+      "Dial-400": 5.689
+    },
+    "drop_s2_s3": {
+      "Dial-160": 6.922,
+      "Dial-240": 8.652,
+      "Dial-320": 9.472,
+      "Dial-400": 9.569
+    },
+    "reflex": {
+      "Dial-160": 4.673,
+      "Dial-240": 6.936,
+      "Dial-320": 8.289,
+      "Dial-400": 8.784
+    },
+    "direct": {
+      "Dial-160": 4.481,
+      "Dial-240": 6.621,
+      "Dial-320": 7.992,
+      "Dial-400": 8.59
+    },
+    "rigorous": {
+      "Dial-160": 6.373,
+      "Dial-240": 8.277,
+      "Dial-320": 8.829,
+      "Dial-400": 8.395
+    },
+    "generous": {
+      "Dial-160": 10.458,
+      "Dial-240": 10.31,
+      "Dial-320": 3.548,
+      "Dial-400": 0.381
+    },
+    "hedge": {
+      "Dial-160": 3.619,
+      "Dial-240": 5.364,
+      "Dial-320": 6.482,
+      "Dial-400": 6.978
+    },
+    "cutoff": {
+      "Dial-160": 4.508,
+      "Dial-240": 6.704,
+      "Dial-320": 8.164,
+      "Dial-400": 8.465
+    }
+  },
+  "valid_route_examples": {
+    "s1_gl24_dial240": 4894,
+    "s1_l2_dial240": 4894,
+    "s1_trim_dial240": 4905,
+    "s1_hist_covs_dial240": 4838,
+    "s2_twostep_dial240_pct": 82.95,
+    "s2_trim_dial240_pct": 84.58,
+    "s2_14m_dial240_pct": 83.07,
+    "s3_fine_pde_dial240": 1.1653,
+    "s3_median_jump_dial240": 1.1653,
+    "s3_tau_trim_dial240": 1.168
+  },
+  "refutations": {
+    "emp_x2_lift": 0.3223,
+    "emp_x2_lift_pp": 32.23,
+    "gold_x2_lift": 0.3191,
+    "gold_x2_lift_pp": 31.91,
+    "bv_x2_lift": -0.0032,
+    "bv_x2_lift_pp": -0.32,
+    "ll_gap_s1": 913.7,
+    "emp_kink_share": 0.4089,
+    "emp_kink_pct": 40.89,
+    "gauss_kink_share": 0.1233,
+    "gauss_kink_pct": 12.33,
+    "kink_excess_ratio": 3.3,
+    "rf_gam": 190.4,
+    "bh_gam": 560.2,
+    "attenuation_ratio": 2.9,
+    "emp_cv3": 0.8098,
+    "brownian_cv3": 0.8022,
+    "ctmc_cv3": 1.0
+  }
+}

@@ -1,0 +1,5 @@
+dial_tier,monthly_ops_allowance,forecasted_dual_team_adopters,paid_upgrade_conversion_rate,paid_year_seat_expansion_multiplier,annual_free_compute_cost_cad,forecasted_net_margin_cad_m,recommended_tier
+Dial-160,160,3797,0.9003,1.0975,64.00,6.511,No
+Dial-240,240,4894,0.8296,1.1653,96.00,8.046,Yes
+Dial-320,320,5626,0.7329,1.0160,128.00,6.821,No
+Dial-400,400,6144,0.6145,0.8703,160.00,4.931,No

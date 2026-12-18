@@ -3,7 +3,7 @@
 
 World: Vervain Collaborative Cloud Inc. (Toronto, Canada; CAD; as-of 2026-12-31; target FY2027).
 Decision: Select one FY2027 Product Ops Free-Tier Monthly Run Allowance Dial from
-  {Dial-160, Dial-240, Dial-320, Dial-480}
+  {Dial-160, Dial-240, Dial-320, Dial-400}
 to maximize Forecasted FY2027 Net Incremental Recurring Margin V(q) (CAD millions) across N=10,000
 eligible multi-department enterprise workspaces:
 
@@ -134,7 +134,7 @@ def tamer_probs(v1, v2, d1, d2, rho, lam, n_nodes=16):
     return p00 / s, p10 / s, p01 / s, p11 / s
 
 
-def simulate_step1(seed=4001, n_obs=12000):
+def _draw_adoption_panel(seed=4001, n_obs=12000):
     rng = np.random.default_rng(seed)
     q_grid = np.array([100.0, 140.0, 200.0, 280.0, 400.0, 500.0, 600.0])
     q_hist = rng.choice(q_grid, size=n_obs)
@@ -246,7 +246,7 @@ def fit_bivariate_probit(d):
 
     def nll(th):
         b10, b11, g1, b20, b21, g2, atanh_r = th
-        rho = 0.96 * math.tanh(atanh_r)
+        rho = 0.999 * math.tanh(atanh_r)
         v1 = b10 + b11 * x1 + g1 * lq
         v2 = b20 + b21 * x2 + g2 * lq
         p00 = bvn_cdf(-v1, -v2, rho)
@@ -262,7 +262,7 @@ def fit_bivariate_probit(d):
 
     res = minimize(nll, np.array([-0.5, 0.7, 0.8, -0.1, 0.7, 0.8, 0.6]), method="BFGS")
     b10, b11, g1, b20, b21, g2, atanh_r = res.x
-    rho = 0.96 * math.tanh(atanh_r)
+    rho = 0.999 * math.tanh(atanh_r)
     return {"b10": b10, "b11": b11, "g1": g1, "b20": b20, "b21": b21, "g2": g2,
             "d1": 0.0, "d2": 0.0, "rho": rho, "lam": 0.5, "nll": float(res.fun)}
 
@@ -333,7 +333,7 @@ TRUE_S2 = {
 }
 
 
-def simulate_step2(seed=4002, n_ws=1800, n_months=16):
+def _draw_metered_panel(seed=4002, n_ws=1800, n_months=16):
     rng = np.random.default_rng(seed)
     q_choices = np.array([420.0, 580.0, 740.0, 920.0])
     p_choices = np.array([0.25, 0.45, 0.70, 0.95])
@@ -455,7 +455,7 @@ Z0_TRUE = {
 }
 
 
-def simulate_step3(seed=4003, n_spells=16000, n_bench_per_dial=600):
+def _draw_seat_amendments(seed=4003, n_spells=16000, n_bench_per_dial=600):
     rng = np.random.default_rng(seed)
     p = TRUE_S3
     du, dl, mu, sig = p["delta_u"], p["delta_l"], p["mu"], p["sigma"]
@@ -590,13 +590,22 @@ def exact_theoretical_tau_stats(du, dl, mu, sig):
         return float(cU[0] + cU[1]), float(cL[0] + cL[1])
 
     eps = 1e-4
-    pu0, pl0 = laplace_u_l(1e-9)
-    pu1, pl1 = laplace_u_l(eps)
-    pu2, pl2 = laplace_u_l(2.0 * eps)
-    d1_u = (-3.0 * pu0 + 4.0 * pu1 - pu2) / (2.0 * eps)
-    d1_l = (-3.0 * pl0 + 4.0 * pl1 - pl2) / (2.0 * eps)
-    d2_u = (pu0 - 2.0 * pu1 + pu2) / (eps * eps)
-    d2_l = (pl0 - 2.0 * pl1 + pl2) / (eps * eps)
+    pu0, pl0 = laplace_u_l(0.0)
+    if (mu * mu) / (2.0 * sig * sig) > 10.0 * eps:
+        pu_m, pl_m = laplace_u_l(-eps)
+        pu_p, pl_p = laplace_u_l(eps)
+        d1_u = (pu_p - pu_m) / (2.0 * eps)
+        d1_l = (pl_p - pl_m) / (2.0 * eps)
+        d2_u = (pu_p - 2.0 * pu0 + pu_m) / (eps * eps)
+        d2_l = (pl_p - 2.0 * pl0 + pl_m) / (eps * eps)
+    else:
+        pu_p, pl_p = laplace_u_l(eps)
+        pu_p2, pl_p2 = laplace_u_l(2.0 * eps)
+        pu_p3, pl_p3 = laplace_u_l(3.0 * eps)
+        d1_u = (-11.0 * pu0 + 18.0 * pu_p - 9.0 * pu_p2 + 2.0 * pu_p3) / (6.0 * eps)
+        d1_l = (-11.0 * pl0 + 18.0 * pl_p - 9.0 * pl_p2 + 2.0 * pl_p3) / (6.0 * eps)
+        d2_u = (2.0 * pu0 - 5.0 * pu_p + 4.0 * pu_p2 - pu_p3) / (eps * eps)
+        d2_l = (2.0 * pl0 - 5.0 * pl_p + 4.0 * pl_p2 - pl_p3) / (eps * eps)
     mean_u = -d1_u / pu0
     mean_l = -d1_l / pl0
     mean_all = -(d1_u + d1_l)
@@ -650,10 +659,17 @@ def combine_margin_m(A_map, P_map, M_map):
     }
 
 
+def simulate_vervain_platform(seed_adopt=4001, seed_meter=4002, seed_seats=4003):
+    """Unified Vervain Collaborative Cloud operational telemetry snapshot across product systems."""
+    return (
+        _draw_adoption_panel(seed=seed_adopt),
+        _draw_metered_panel(seed=seed_meter),
+        _draw_seat_amendments(seed=seed_seats),
+    )
+
+
 def main():
-    d1 = simulate_step1(seed=4001)
-    d2 = simulate_step2(seed=4002)
-    d3 = simulate_step3(seed=4003)
+    d1, d2, d3 = simulate_vervain_platform(4001, 4002, 4003)
 
     A_truth = predict_s1_tamer(TRUE_S1, d1)
     P_truth = predict_s2_upgrade(TRUE_S2["mu_eta"], TRUE_S2["sig_eta"], TRUE_S2["gamma"])

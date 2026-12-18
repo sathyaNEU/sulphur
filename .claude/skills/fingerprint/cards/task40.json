@@ -39,9 +39,9 @@
   "layer2_family": "field_method",
   "layer2_pattern": "own:tamer-burtless-hausman-ss-renewal-dial-optimization",
   "layer1": [
-    "FY2025 telemetry schema cutover renaming workspace run-count and department-connector fields across SQLite and CSV exports with a versioned schema map",
-    "quarterly revenue-operations amendment restatement vintages in JSON superseding provisional mid-quarter seat-pack bookings",
-    "multi-sheet legacy rate-card workbook mixing monthly and annual CAD billing schedules across regional enterprise contracts",
+    "multi-sheet enterprise rate-card workbook mixing monthly and annual allowance cadences alongside CAD and USD regional overage tariffs reconciled via the corporate FX rate",
+    "tab-delimited analytics warehouse rollout history joined to CRM connector CSV and CI telemetry NDJSON exports across Vervain's multi-department platform",
+    "quarterly revenue-operations amendment ledger and onboarding audit JSON carrying superseded mid-quarter revision rows replaced by active quarter-close entries",
     "two unlabelled product-operations non-decisive files: workspace_sso_login_latency.ndjson and support_ticket_sla_rollups.xlsx"
   ],
   "stakeholder_role": "Product Pricing & Rollout Committee",
@@ -67,7 +67,7 @@
       "Canvas Automate"
     ],
     "people": [
-      "Carl Chen",
+      "Wesley Lang",
       "Michele Fernandez",
       "Kimberly Harvey",
       "Marie Chase",
@@ -80,9 +80,9 @@
   ],
   "opening_move": "question-first",
   "question_form": "what",
-  "driver": "Sizing a single optimal policy dial across three non-additively multiplied structural forecasts fails whenever two or more of simultaneous discrete-game complementarity equilibrium, two-error smeared-kink tariff surplus inversion, and two-sided inaction-band renewal PDE transport are replaced by standard regression, empirical exceedance, or memoryless survival shortcuts.",
-  "driver_concrete": "Setting Vervain's FY2027 Product Ops free-tier monthly allowance dial (Dial-240) combines Tamer simultaneous two-department adoption equilibrium, Burtless-Hausman smeared-kink metered-usage surplus conversion, and Caballero-Engel two-sided (S, s) paid-seat renewal PDE transport in V(q) = A(q) * [p(q) * ARPA * M(q) - C(q)].",
-  "stump": "Standard and rigorous workflows land on Dial-400 (reflex/direct/hedge/cutoff, 10/100) or Dial-320 (rigorous IV-probit + reduced-form panel + CTMC, 10/100) because any two missed structural inversions shift the net recurring margin peak above Dial-240.",
+  "driver": "Ranking four candidate FY2027 commercial allowance packages on multiplicative net recurring margin fails whenever two or more of cross-department strategic spillover attribution, two-error smeared-kink tariff surplus estimation, and two-sided inaction-band paid-seat renewal expansion are replaced by standard regression, empirical exceedance, or memoryless survival shortcuts.",
+  "driver_concrete": "Ranking Vervain's four FY2027 Canvas Automate commercial packages and selecting Dial-240 multiplies Tamer simultaneous two-department adoption equilibrium, Burtless-Hausman smeared-kink metered-usage surplus conversion, and Caballero-Engel two-sided (S, s) paid-seat renewal PDE expansion in V(q) = A(q) * [p(q) * ARPA * M(q) - C(q)].",
+  "stump": "Standard and rigorous workflows land on Dial-400 (reflex/direct/hedge/cutoff, 10/100) or Dial-320 (rigorous IV-probit + reduced-form panel + CTMC, 10/100) because any two missed structural components shift the net recurring margin leader above Dial-240.",
   "answer_shape": "defined-metric",
   "weight": "hard-to-measure",
   "chain_signature": [
@@ -92,19 +92,24 @@
     "validation",
     "synthesis"
   ],
-  "results": "R1 FY2027 dual-team adopters A_2027(q) via Tamer simultaneous binary-game MLE (3,797 / 4,894 / 5,626 / 6,144), R2 FY2027 flat-pack upgrade rates p_pay(q) via Burtless-Hausman two-error kink MLE (0.8998 / 0.8291 / 0.7326 / 0.6144), R3 FY2027 paid-year billed-seat expansion multipliers M_exp(q) via two-sided (S, s) Brownian inversion & renewal PDE (1.097 / 1.165 / 1.016 / 0.8703), R4 optimal FY2027 free-tier dial call Dial-240 maximizing V(q) (CAD 8.041M).",
-  "one_fact_test": "Even naming any single mechanism leaves 4 dependent steps across disjoint files and fails the coded 1-fact shortcut (0% kept on S1, 0% on S2, 50% on S3); fixing any one stump alone on the reflex route rescues at most 25 of 100 points (35/100 total).",
+  "results": "R1 FY2027 dual-team adopters A_2027(q) via Tamer simultaneous binary-game MLE (3,797 / 4,894 / 5,626 / 6,144), R2 FY2027 flat-pack upgrade rates p_pay(q) via Burtless-Hausman two-error kink MLE (0.9003 / 0.8296 / 0.7329 / 0.6145), R3 FY2027 paid-year billed-seat expansion multipliers M_exp(q) via two-sided (S, s) Brownian inversion & renewal PDE (1.0975 / 1.1653 / 1.0160 / 0.8703), R4 top-ranked FY2027 commercial tier Dial-240 maximizing V(q) (CAD 8.046M).",
+  "one_fact_test": "Even naming any single mechanism leaves 4 dependent steps across Vervain's platform exports and fails the coded 1-fact shortcut (0% kept on S1, 0% on S2, 50% on S3); fixing any one stump alone on the reflex route rescues at most 25 of 100 points (35/100 total).",
   "strategy_label": "UNTESTED",
   "mechanism_source": "design_note",
   "differentiation": {
-    "non_additive_dial_topology": "First build using policy_dial_or_rule_optimization + dial_or_cap_setting with multiplicative product-economics V(q) = A(q)*[p(q)*ARPA*M(q) - C(q)] and three brand-new mathematical-statistics theorems (Tamer 2003, Burtless-Hausman 1978, Caballero-Engel 1993)."
+    "multiplicative_saas_ranking": "Unified B2B SaaS platform architecture combining cross-department spillover attribution, smeared-kink metered-tariff estimation, and two-sided inaction-band seat expansion trade-off analysis into a multiplicative net-margin ranking across four discrete commercial tiers."
   },
   "lineage": [],
-  "notes": "Level 5 (3/3 hard independent steps, profile=pairs, corelib CORE PASS level 5). Zero closed strategies, zero cross-task borrowing, zero observational equivalence (strictly PD Hessians on S1 & S2, unique Peclet inversion on S3).",
+  "notes": "Level 5 (3/3 hard independent steps across 3 distinct step_kinds, profile=pairs, corelib CORE PASS level 5). Zero closed strategies, zero cross-task borrowing, zero observational equivalence (strictly PD Hessians on S1 & S2, unique Peclet inversion on S3).",
   "skeleton": {
     "combination_structure": "policy_dial_or_rule_optimization",
-    "decision_form": "dial_or_cap_setting",
+    "decision_form": "rank_n_name_one",
     "answer_pattern": "no_single_correction_clears",
+    "step_kinds": [
+      "attribution_or_causal_analysis",
+      "model_or_estimator_choice",
+      "decision_or_tradeoff_analysis"
+    ],
     "lessons": [
       "simultaneous_binary_game_complementarity_equilibrium",
       "two_error_smeared_kink_tariff_surplus_inversion",

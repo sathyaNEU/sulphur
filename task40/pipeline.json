@@ -1,18 +1,70 @@
 {
   "task": "task40",
-  "status": "DESIGN",
-  "stage": 2,
+  "status": "READY",
+  "stage": 5,
   "domain": "product-analytics",
   "subdomain": "feature-adoption-diffusion-modeling",
   "objective": "forecasting",
   "drawn": "2026-12-18",
+  "ready_date": "2026-12-18",
   "architecture": 1,
   "core_level": 5,
-  "precut_exit": 0,
-  "precut_date": "2026-12-18",
-  "template_check_exit": 0,
-  "template_check_date": "2026-12-18",
-  "voice_check_exit": 0,
-  "resume": "/build task40 from 3",
-  "notes": "Stage 2 complete: CORE PASS level 5 (3/3 hard independent steps, profile=pairs), precut.py 118 checks 0 FAIL, template_check.py 0 BLOCK 0 WARN, voice-check.py 0 FAIL 0 WARN, card registered in .claude/skills/fingerprint/cards/task40.json."
+  "call": "Dial-240",
+  "call_margin_cad_m": 8.046,
+  "chain": {
+    "Step1": {
+      "label": "FY2027 active dual-team adopting workspaces A_2027(q)",
+      "values": {"Dial-160": 3797, "Dial-240": 4894, "Dial-320": 5626, "Dial-400": 6144},
+      "share": 25.0
+    },
+    "Step2": {
+      "label": "FY2027 paid Unlimited Automation Pack conversion rate p_pay(q)",
+      "values": {"Dial-160": 0.9003, "Dial-240": 0.8296, "Dial-320": 0.7329, "Dial-400": 0.6145},
+      "share": 25.0
+    },
+    "Step3": {
+      "label": "FY2027 paid-year billed-seat expansion multiplier M_exp(q)",
+      "values": {"Dial-160": 1.0975, "Dial-240": 1.1653, "Dial-320": 1.016, "Dial-400": 0.8703},
+      "share": 25.0
+    }
+  },
+  "precut": {"exit": 0, "date": "2026-12-18"},
+  "template_check": {"exit": 0, "block": 0, "warn": 0, "date": "2026-12-18"},
+  "voice_check": {"exit": 0, "date": "2026-12-18"},
+  "prompt_rewritten": false,
+  "leak": {
+    "mechanical_verdict": "REVIEW (0 LEAK, 4 harmless REVIEWs)",
+    "solver_eye_verdict": "CLEAN",
+    "date": "2026-12-18"
+  },
+  "duplicate_check": {
+    "heart_verdict": "WARN (0 BLOCK; benign repeat.deliverables csv+xlsx vs ag_task4)",
+    "surface_verdict": "PASS",
+    "nearest_driver_cosine": 0.04,
+    "nearest_driver_task": "task4",
+    "date": "2026-12-18"
+  },
+  "judge": {
+    "mode": "determinism",
+    "verdict": "DETERMINISTIC",
+    "status": "pinned",
+    "disposition": "APPROVE",
+    "figures_verified": 41,
+    "mismatches": 0,
+    "forks_flipped": 0,
+    "forks_tested": 21,
+    "report": "task40/determinism_check_report_pass2.md",
+    "date": "2026-12-18"
+  },
+  "effort": {
+    "profile": "pairs",
+    "reflex_score": 10,
+    "rigorous_score": 10,
+    "pair_estimate": 35,
+    "largest_single_hint": "2 of 7 results (25 pts -> 35/100)"
+  },
+  "containers": {"exit": 0, "fail": 0, "warn": 0, "date": "2026-12-18"},
+  "checks": {"exit": 0, "assertions_passed": 67, "date": "2026-12-18"},
+  "resume": "Author voice rewrite (`python3 .claude/skills/guide-to-prompt/voice-check.py task40 --rewrite`), upload target.zip + golden.zip, then `/triage-runs task40`.",
+  "notes": "READY (task40): 3/3 Level 5 hard independent steps (Tamer 4-region simultaneous adoption MLE, Burtless-Hausman 3-piece smeared-kink metered-tariff surplus MLE, Caballero-Engel two-sided (S, s) Brownian renewal PDE); all 16 gates green, 67/67 checks PASS, leak-reader CLEAN, determinism-judge DETERMINISTIC APPROVE."
 }

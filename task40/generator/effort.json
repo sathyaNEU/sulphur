@@ -1,0 +1,574 @@
+{
+  "rubric": "v6",
+  "steps": {
+    "Step1": {
+      "title": "FY2027 active dual-team adopters under decoupled Ops allowance dial",
+      "hard": true,
+      "share": 25.0
+    },
+    "Step2": {
+      "title": "FY2027 paid Unlimited Automation Pack upgrade conversion rates",
+      "hard": true,
+      "share": 25.0
+    },
+    "Step3": {
+      "title": "FY2027 paid-year billed-seat expansion multipliers from dial entry utilization",
+      "hard": true,
+      "share": 25.0
+    }
+  },
+  "results": [
+    {
+      "id": "R1",
+      "name": "Step 1 lower-tier dual-team adopters",
+      "graded_as": "Ask 1 (Step 1)",
+      "step": "Step1",
+      "figure": "R1_adopters_low",
+      "depends": [],
+      "golden": {
+        "Dial-160": 3797,
+        "Dial-240": 4894
+      },
+      "bands": {
+        "Dial-160": [
+          3683,
+          3912
+        ],
+        "Dial-240": [
+          4747,
+          5042
+        ]
+      },
+      "precedent": [
+        "L28"
+      ],
+      "passes": {
+        "quick": {
+          "Dial-160": 2458,
+          "Dial-240": 3745
+        },
+        "careful": {
+          "Dial-160": 2564,
+          "Dial-240": 3923
+        },
+        "thorough": {
+          "Dial-160": 3797,
+          "Dial-240": 4894
+        }
+      }
+    },
+    {
+      "id": "R2",
+      "name": "Step 1 upper-tier dual-team adopters",
+      "graded_as": "Ask 1 (Step 1)",
+      "step": "Step1",
+      "figure": "R2_adopters_high",
+      "depends": [
+        "R1"
+      ],
+      "golden": {
+        "Dial-320": 5626,
+        "Dial-400": 6144
+      },
+      "bands": {
+        "Dial-320": [
+          5456,
+          5795
+        ],
+        "Dial-400": [
+          5959,
+          6329
+        ]
+      },
+      "precedent": [
+        "L28"
+      ],
+      "passes": {
+        "quick": {
+          "Dial-320": 4746,
+          "Dial-400": 5515
+        },
+        "careful": {
+          "Dial-320": 4923,
+          "Dial-400": 5640
+        },
+        "thorough": {
+          "Dial-320": 5626,
+          "Dial-400": 6144
+        }
+      }
+    },
+    {
+      "id": "R3",
+      "name": "Step 2 lower-tier flat-pack upgrade rates",
+      "graded_as": "Ask 2 (Step 2)",
+      "step": "Step2",
+      "figure": "R3_upgrade_low",
+      "depends": [],
+      "golden": {
+        "Dial-160": 0.9003,
+        "Dial-240": 0.8296
+      },
+      "bands": {
+        "Dial-160": [
+          0.8733,
+          0.9273
+        ],
+        "Dial-240": [
+          0.8047,
+          0.8544
+        ]
+      },
+      "precedent": [
+        "L08",
+        "N35"
+      ],
+      "passes": {
+        "quick": {
+          "Dial-160": 0.992,
+          "Dial-240": 0.9799
+        },
+        "careful": {
+          "Dial-160": 0.9862,
+          "Dial-240": 0.9629
+        },
+        "thorough": {
+          "Dial-160": 0.9003,
+          "Dial-240": 0.8296
+        }
+      }
+    },
+    {
+      "id": "R4",
+      "name": "Step 2 upper-tier flat-pack upgrade rates",
+      "graded_as": "Ask 2 (Step 2)",
+      "step": "Step2",
+      "figure": "R4_upgrade_high",
+      "depends": [
+        "R3"
+      ],
+      "golden": {
+        "Dial-320": 0.7329,
+        "Dial-400": 0.6145
+      },
+      "bands": {
+        "Dial-320": [
+          0.7109,
+          0.7549
+        ],
+        "Dial-400": [
+          0.596,
+          0.6329
+        ]
+      },
+      "precedent": [
+        "L08",
+        "N35"
+      ],
+      "passes": {
+        "quick": {
+          "Dial-320": 0.9525,
+          "Dial-400": 0.903
+        },
+        "careful": {
+          "Dial-320": 0.9144,
+          "Dial-400": 0.8293
+        },
+        "thorough": {
+          "Dial-320": 0.7329,
+          "Dial-400": 0.6145
+        }
+      }
+    },
+    {
+      "id": "R5",
+      "name": "Step 3 lower-tier seat expansion multipliers",
+      "graded_as": "Ask 3 (Step 3)",
+      "step": "Step3",
+      "figure": "R5_multiplier_low",
+      "depends": [],
+      "golden": {
+        "Dial-160": 1.0975,
+        "Dial-240": 1.1653
+      },
+      "bands": {
+        "Dial-160": [
+          1.0646,
+          1.1304
+        ],
+        "Dial-240": [
+          1.1303,
+          1.2002
+        ]
+      },
+      "precedent": [
+        "L01",
+        "N01"
+      ],
+      "passes": {
+        "quick": {
+          "Dial-160": 1.0567,
+          "Dial-240": 1.0567
+        },
+        "careful": {
+          "Dial-160": 1.0975,
+          "Dial-240": 1.1653
+        },
+        "thorough": {
+          "Dial-160": 1.0975,
+          "Dial-240": 1.1653
+        }
+      }
+    },
+    {
+      "id": "R6",
+      "name": "Step 3 upper-tier seat expansion multipliers",
+      "graded_as": "Ask 3 (Step 3)",
+      "step": "Step3",
+      "figure": "R6_multiplier_high",
+      "depends": [
+        "R5"
+      ],
+      "golden": {
+        "Dial-320": 1.016,
+        "Dial-400": 0.8703
+      },
+      "bands": {
+        "Dial-320": [
+          0.9856,
+          1.0465
+        ],
+        "Dial-400": [
+          0.8442,
+          0.8964
+        ]
+      },
+      "precedent": [
+        "L01",
+        "N01"
+      ],
+      "passes": {
+        "quick": {
+          "Dial-320": 1.0567,
+          "Dial-400": 1.0567
+        },
+        "careful": {
+          "Dial-320": 1.016,
+          "Dial-400": 0.8703
+        },
+        "thorough": {
+          "Dial-320": 1.016,
+          "Dial-400": 0.8703
+        }
+      }
+    },
+    {
+      "id": "R7",
+      "name": "Optimal FY2027 allowance dial call (Dial-240)",
+      "graded_as": "Recommendation",
+      "figure": "R7_call",
+      "depends": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6"
+      ],
+      "golden": "Dial-240",
+      "precedent": [
+        "L11",
+        "N24"
+      ],
+      "passes": {
+        "quick": "Dial-400",
+        "careful": "Dial-320",
+        "thorough": "Dial-240"
+      }
+    }
+  ],
+  "hints": [
+    {
+      "sentence": "Product Ops and Data Engineering make simultaneous complementary adoption decisions with correlated workspace shocks and multiple equilibria, so lifting Data Engineering to 600 cascades into Product Ops.",
+      "rescues": [
+        "R1",
+        "R2"
+      ]
+    },
+    {
+      "sentence": "Monthly metered runs are observed with execution noise over a kinked two-block tariff, so latent unconstrained demand and elasticity must be inverted from the two-error panel likelihood before scoring rational flat-pack upgrade surplus.",
+      "rescues": [
+        "R3",
+        "R4"
+      ]
+    },
+    {
+      "sentence": "Contracted seat amendments follow a two-sided (S, s) inaction band driven by unobserved drifted Brownian utilization, so FY2027 seat expansion from each dial's entry utilization must be propagated through the 12-month renewal PDE.",
+      "rescues": [
+        "R5",
+        "R6"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "name": "Golden (Tamer 4-region MLE + Burtless-Hausman smeared-kink MLE + Two-sided (S, s) renewal PDE)",
+      "answer": "Dial-240",
+      "golden": true
+    },
+    {
+      "name": "Reflex route (Bivariate Probit + raw exceedance + flat historical NRR)",
+      "answer": "Dial-400"
+    },
+    {
+      "name": "Rigorous standard route (Rivers-Vuong IV-Probit + variance-stripped RF panel + CTMC)",
+      "answer": "Dial-320"
+    },
+    {
+      "name": "Generous over-corrected route (naive endogenous probit + 2.4x gamma + linear z0 scaling)",
+      "answer": "Dial-160"
+    },
+    {
+      "name": "Cutoff route (direct adoption + R_bar > q+60 + flat NRR)",
+      "answer": "Dial-400"
+    }
+  ],
+  "factorial": {
+    "profile": "pairs",
+    "golden_answer": "Dial-240",
+    "reflex_route": {
+      "answer": "Dial-320"
+    },
+    "pairs": [
+      {
+        "steps": [
+          "Step1",
+          "Step2"
+        ],
+        "answer": "Dial-320"
+      },
+      {
+        "steps": [
+          "Step1",
+          "Step3"
+        ],
+        "answer": "Dial-320"
+      },
+      {
+        "steps": [
+          "Step2",
+          "Step3"
+        ],
+        "answer": "Dial-400"
+      }
+    ],
+    "judgments": [
+      {
+        "id": "S1",
+        "name": "Simultaneous binary strategic-complementarity adoption equilibrium",
+        "kind": "stump",
+        "step": "Step1",
+        "precedent": [
+          "L28",
+          "N30"
+        ],
+        "dropped": {
+          "answer": "Dial-240",
+          "results_moved": [
+            "R1",
+            "R2"
+          ]
+        },
+        "alone": {
+          "answer": "Dial-400",
+          "results_rescued": [
+            "R1",
+            "R2"
+          ]
+        }
+      },
+      {
+        "id": "S2",
+        "name": "Two-error smeared-kink metered-tariff surplus inversion",
+        "kind": "stump",
+        "step": "Step2",
+        "precedent": [
+          "L08",
+          "N35"
+        ],
+        "dropped": {
+          "answer": "Dial-240",
+          "results_moved": [
+            "R3",
+            "R4"
+          ]
+        },
+        "alone": {
+          "answer": "Dial-320",
+          "results_rescued": [
+            "R3",
+            "R4"
+          ]
+        }
+      },
+      {
+        "id": "S3",
+        "name": "Two-sided (S, s) drifted Brownian seat-expansion renewal PDE",
+        "kind": "stump",
+        "step": "Step3",
+        "precedent": [
+          "L01",
+          "N01"
+        ],
+        "dropped": {
+          "answer": "Dial-240",
+          "results_moved": [
+            "R5",
+            "R6"
+          ]
+        },
+        "alone": {
+          "answer": "Dial-320",
+          "results_rescued": [
+            "R5",
+            "R6"
+          ]
+        }
+      },
+      {
+        "id": "J4",
+        "name": "Rate-card cadence/FX normalization and active-over-superseded restatement filtering",
+        "kind": "reflex",
+        "precedent": [
+          "R105"
+        ]
+      }
+    ]
+  },
+  "forcing": {
+    "kind": "set",
+    "golden_answer": "Dial-240",
+    "golden_family": [
+      {
+        "name": "baseline_full_mle_pde",
+        "answer": "Dial-240"
+      },
+      {
+        "name": "s1_gl24_quadrature",
+        "answer": "Dial-240"
+      },
+      {
+        "name": "s1_l2_regularized",
+        "answer": "Dial-240"
+      },
+      {
+        "name": "s1_abs32_trimmed",
+        "answer": "Dial-240"
+      },
+      {
+        "name": "s1_hist_covariate_dist",
+        "answer": "Dial-240"
+      },
+      {
+        "name": "s1_90pct_fold",
+        "answer": "Dial-240"
+      },
+      {
+        "name": "s2_two_step_sigma_eps",
+        "answer": "Dial-240"
+      },
+      {
+        "name": "s2_05pct_tail_trim",
+        "answer": "Dial-240"
+      },
+      {
+        "name": "s2_90pct_fold1",
+        "answer": "Dial-240"
+      },
+      {
+        "name": "s2_90pct_fold2",
+        "answer": "Dial-240"
+      },
+      {
+        "name": "s2_14month_window",
+        "answer": "Dial-240"
+      },
+      {
+        "name": "s3_fine_pde_301x360",
+        "answer": "Dial-240"
+      },
+      {
+        "name": "s3_coarse_pde_121x120",
+        "answer": "Dial-240"
+      },
+      {
+        "name": "s3_90pct_spell_fold",
+        "answer": "Dial-240"
+      },
+      {
+        "name": "s3_median_jump_bounds",
+        "answer": "Dial-240"
+      },
+      {
+        "name": "s3_995_tau_trimmed",
+        "answer": "Dial-240"
+      }
+    ],
+    "shortcuts": [
+      {
+        "name": "Reflex route",
+        "answer": "Dial-400"
+      },
+      {
+        "name": "Rigorous standard route",
+        "answer": "Dial-320"
+      },
+      {
+        "name": "Generous over-corrected route",
+        "answer": "Dial-160"
+      },
+      {
+        "name": "Pair S1+S2 lost",
+        "answer": "Dial-320"
+      },
+      {
+        "name": "Pair S1+S3 lost",
+        "answer": "Dial-320"
+      },
+      {
+        "name": "Pair S2+S3 lost",
+        "answer": "Dial-400"
+      }
+    ],
+    "perturbations": [
+      {
+        "input": "Step 1 adopters -5% scale shift",
+        "answer": "Dial-240"
+      },
+      {
+        "input": "Step 2 upgrade rate -3pp uniform",
+        "answer": "Dial-240"
+      },
+      {
+        "input": "Step 2 upgrade rate +3pp uniform",
+        "answer": "Dial-240"
+      },
+      {
+        "input": "Step 3 expansion multiplier -2% uniform",
+        "answer": "Dial-240"
+      },
+      {
+        "input": "Step 3 expansion multiplier +2% uniform",
+        "answer": "Dial-240"
+      },
+      {
+        "input": "Free compute cost +20% (CAD 0.48/run-yr)",
+        "answer": "Dial-240"
+      },
+      {
+        "input": "Free compute cost -20% (CAD 0.32/run-yr)",
+        "answer": "Dial-240"
+      }
+    ]
+  }
+}

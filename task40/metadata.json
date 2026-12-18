@@ -1,0 +1,133 @@
+{
+  "task": "task40",
+  "domain": "product-analytics",
+  "subdomain": "feature-adoption-diffusion-modeling",
+  "objective": "forecasting",
+  "organization": "Vervain Collaborative Cloud Inc.",
+  "as_of": "2026-12-31",
+  "currency": "CAD",
+  "decision": "Rank the four candidate FY2027 Product Ops monthly free-tier allowance tiers and select the single tier maximizing forecasted FY2027 net incremental recurring margin.",
+  "deliverables": [
+    "fy2027_allowance_dial_forecast.csv",
+    "fy2027_canvas_automate_rollout_model.xlsx"
+  ],
+  "distractor_files": [
+    "workspace_sso_login_latency.ndjson",
+    "support_ticket_sla_rollups.xlsx"
+  ],
+  "stated_inputs": [
+    "10,000",
+    "10000",
+    "160",
+    "240",
+    "320",
+    "400",
+    "600",
+    "150",
+    "150.00",
+    "1,800",
+    "1800",
+    "1,800.00",
+    "0.40",
+    "1.36",
+    "380",
+    "64",
+    "64.00",
+    "96",
+    "96.00",
+    "128",
+    "128.00",
+    "160.00",
+    "12",
+    "1,000,000",
+    "2027",
+    "2026",
+    "2025",
+    "2024",
+    "2022"
+  ],
+  "field_terms": [
+    "Canvas Automate",
+    "Vervain",
+    "Product Ops",
+    "Data Engineering",
+    "Unlimited Automation Pack",
+    "allowance_cadence",
+    "currency_code",
+    "record_state"
+  ],
+  "files": [
+    {
+      "name": "FY2027_Canvas_Automate_Commercial_Brief.pdf",
+      "source": "Vervain Product Pricing Policy Archive",
+      "pull_date": "2026-11-19",
+      "license": "Internal Commercial Policy"
+    },
+    {
+      "name": "fy2027_workspace_runner_architecture.pdf",
+      "source": "Vervain Cloud Infrastructure Engineering",
+      "pull_date": "2026-12-23",
+      "license": "Internal Engineering Report"
+    },
+    {
+      "name": "dept_adoption_rollout_history.tsv",
+      "source": "Vervain Product Analytics Warehouse",
+      "pull_date": "2026-12-14",
+      "license": "Internal Product Telemetry"
+    },
+    {
+      "name": "ops_connector_profiles.csv",
+      "source": "Vervain Product Operations CRM Registry",
+      "pull_date": "2026-12-15",
+      "license": "Internal Product Telemetry"
+    },
+    {
+      "name": "eng_ci_telemetry.ndjson",
+      "source": "Vervain Cloud Runner CI Telemetry Stream",
+      "pull_date": "2026-12-16",
+      "license": "Internal Product Telemetry"
+    },
+    {
+      "name": "fy2027_target_workspace_roster.csv",
+      "source": "Vervain Enterprise Account Eligibility Snapshot",
+      "pull_date": "2026-12-21",
+      "license": "Internal Commercial Roster"
+    },
+    {
+      "name": "metered_automation_billing.csv",
+      "source": "Vervain Enterprise Billing Metering Ledger",
+      "pull_date": "2026-12-18",
+      "license": "Internal Billing Extract"
+    },
+    {
+      "name": "legacy_rate_cards.xlsx",
+      "source": "Vervain Enterprise Billing Contract Workbook",
+      "pull_date": "2026-12-09",
+      "license": "Internal Commercial Schedule"
+    },
+    {
+      "name": "paid_seat_amendment_ledger.csv",
+      "source": "Vervain Revenue Operations Amendment Ledger",
+      "pull_date": "2026-12-19",
+      "license": "Internal Revenue Operations Extract"
+    },
+    {
+      "name": "onboarding_utilization_benchmarks.json",
+      "source": "Vervain Revenue Operations Onboarding Audit Export",
+      "pull_date": "2026-12-22",
+      "license": "Internal Revenue Operations Export"
+    },
+    {
+      "name": "workspace_sso_login_latency.ndjson",
+      "source": "Vervain Corporate Identity Gateway Logs",
+      "pull_date": "2026-12-28",
+      "license": "Internal IT Operations Telemetry"
+    },
+    {
+      "name": "support_ticket_sla_rollups.xlsx",
+      "source": "Vervain Regional Customer Support Operations",
+      "pull_date": "2026-12-12",
+      "license": "Internal Support Reporting"
+    }
+  ]
+}
