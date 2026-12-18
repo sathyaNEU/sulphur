@@ -68,27 +68,40 @@ cleared by differentiation**:
   phenomenon may appear only as non-deciding texture inside a step whose own passing or failing determination comes from
   an open lesson. Closed settings (wind farm direction-sector stops and lost-energy calls) also BLOCK
   (`skeleton.closed_setting`).
-- **Own approved, submitted, RUNS, and retired methods (including synonym families)**: reusing a lesson or synonym
-  family already used on any approved (`corpus/approved.json`), `SUBMITTED` (`pipeline.json`), or Fellow-ID retired
-  (`own_banned_lessons`, including `state_dependent_observation_intensity`) build BLOCKs (`skeleton.own_approved_lesson`),
-  and colliding with another live build in `RUNS` also BLOCKs (`skeleton.inflight_collision`).
-- **Problem combination structure and house shell**: every draw must declare `skeleton.combination_structure` from
-  `skeleton_vocab.json`; `additive_channels_vs_unit_threshold` is permanently retired (`skeleton.banned_house_template`),
-  and repeating a `combination_structure` within the last 3 draws BLOCKs (`skeleton.combination_structure_repeat`).
-  `set_over_threshold` is non-generic: any non-generic `decision_form` on two approved/submitted builds, one
-  approved/submitted plus another live build, or three live builds BLOCKs (`skeleton.house_shell`), as does a specific
-  `(decision_form, answer_pattern)` pair on two live builds.
+- **Own approved, submitted, RUNS, and retired methods (exact key, synonym family, concept alias, AND slug-token overlap)**:
+  reusing a lesson, synonym family, or renamed bespoke slug matching any approved (`corpus/approved.json`), `SUBMITTED`
+  (`pipeline.json`), or Fellow-ID retired (`own_banned_lessons` and `banned_lesson_patterns`, including any renamed form
+  of `state_dependent_observation_intensity` / preferential polling) BLOCKs (`skeleton.own_approved_lesson`,
+  `skeleton.banned_lesson_alias`, `skeleton.lesson_slug_near_clone`), and colliding with another live build in `RUNS`
+  BLOCKs (`skeleton.inflight_collision`).
+- **Step-kind diversity and max 1 model-choice step (2026-12-17 ruling)**: every draw from 2026-12-17 onward must
+  declare `skeleton.step_kinds` (one per independent step from `skeleton_vocab.json`:
+  `definition_or_measurement_judgment`, `reconciliation_or_entity_linkage`, `attribution_or_causal_analysis`,
+  `model_or_estimator_choice`, `decision_or_tradeoff_analysis`). Homogeneous step kinds BLOCK
+  (`skeleton.homogeneous_step_kinds`) and more than one `model_or_estimator_choice` step BLOCKs
+  (`skeleton.too_many_model_choice_steps`).
+- **Problem combination structure, Gen-1/Gen-2 house recipes, real-data provenance, and house shell**: every draw must
+  declare an honest, non-gamed `skeleton.combination_structure` from `skeleton_vocab.json` (`template.combo_honesty`
+  BLOCKs mislabelled combine math); `additive_channels_vs_unit_threshold` (Gen-1) and the Gen-2 policy-PDF + 3 disjoint
+  simulated estimator-trick streams + ratified tier table recipe (`template.gen2_three_stream_recipe`,
+  `surface.gen2_house_template`) are permanently retired; 100% synthetic generator-only packs BLOCK on draws from
+  2026-12-17 onward (`template.synthetic_pack_retired`, past approved builds grandfathered); repeating a
+  `combination_structure` within the last 3 draws BLOCKs (`skeleton.combination_structure_repeat`); and from 2026-12-17
+  onward ALL `decision_form` keys (including `GENERIC_FORMS`) BLOCK if repeated twice in the last 4 draws or saturated
+  across 4+ live/committed builds (`skeleton.house_shell`). `template_check.py` compares 7 structural axes using
+  Jaccard >= 0.70 on input formats and specific cleaning archetypes (`gen2_cutover_sqlite_provisional`, etc.).
 - **A lesson taught twice** (by the client's accepted tasks and our approved builds) BLOCKs as the deciding lesson of a
   one- or two-lesson chain, or in more than half a chain; else it WARNs, as does a synonym family on two non-RUNS live
   builds. A card registered before `skeleton.RULE_FROM` meets these rules as WARN; one with no skeleton BLOCKs.
 
 The commands, all `python3 .claude/skills/fingerprint/skeleton.py ...`: `open` (genuinely open lessons off the
 55-strategy closed list, untaught, and unused by approved, submitted, RUNS, or retired builds), `closed` (the 55 closed
-strategies, closed settings and synonym families), `check <taskNN or scratch card>` (the element-by-element read),
-`lessons --min 2`, `matrix` and `selftest`, which calibrates the client's five pairs (1, 2, 2, 3 and 3), verifies every
-approved pair stays apart, and regresses the closed-strategy, retired-lesson, and banned-template blocks; change a rule
-only with it passing. Write the skeleton from the design note, never to pass: when two keys fit, take the one a
-reviewer holding both would use.
+strategies, closed settings and synonym families), `check <taskNN or scratch card> [--enforce]` (the element-by-element
+read), `lessons --min 2`, `matrix` and `selftest`, which calibrates the client's five pairs (1, 2, 2, 3 and 3),
+verifies every approved pair stays apart, and regresses closed-strategy, renamed-alias, step-kind, and banned-template
+blocks; change a rule only with it passing. Run `python3 .claude/skills/fingerprint/template_check.py taskNN [--enforce]`
+(and `--selftest`) right after Stage 2. Write the skeleton from the design note, never to pass: when two keys fit, take
+the one a reviewer holding both would use.
 
 ## The procedure
 

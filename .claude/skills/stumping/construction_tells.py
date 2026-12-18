@@ -42,6 +42,7 @@ import zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 V4_HARDENED_FROM = "2026-11-23T21:00:00Z"
+REAL_DATA_FROM = "2026-12-17"
 
 # Accounting/identity column name patterns where |r| ~ 1 is expected and benign (e.g. total vs sum, kg vs tonnes)
 BENIGN_HIGH_R = (
@@ -83,15 +84,34 @@ def is_enforced(d):
     return False
 
 
-def scan_core_source(core_path):
-    """Static checks on generator/core.py for deliberate dead zones and noiseless constants."""
+def is_real_data_enforced(d):
+    """True for draws on or after 2026-12-17 (not already APPROVED/RETIRED), enforcing anti-templating-audit-2026-12-17.md."""
+    t = os.path.basename(d)
+    card = os.path.join(REPO, ".claude", "skills", "fingerprint", "cards", t + ".json")
+    pj_path = os.path.join(d, "pipeline.json")
+    try:
+        pj = json.load(open(pj_path, encoding="utf-8"))
+        if str(pj.get("status") or "").upper() in ("APPROVED", "RETIRED"):
+            return False
+    except Exception:
+        pass
+    try:
+        drawn = str(json.load(open(card, encoding="utf-8")).get("drawn") or "")[:10]
+        if drawn and drawn >= REAL_DATA_FROM:
+            return True
+    except Exception:
+        pass
+    return False
+
+
+def scan_core_source(core_path, real_data_strict=False):
+    """Static checks on generator/core.py for deliberate dead zones, noiseless constants, and synthetic multi-world simulator tells."""
     findings = []
     if not os.path.isfile(core_path):
         return findings
     src = open(core_path, encoding="utf-8").read()
 
     # 1. Dead-zone uniform splits inside np.where(..., uniform(a, b), uniform(c, d)) with c > b
-    # Collapse whitespace for multiline np.where expressions
     flat = re.sub(r"\s+", " ", src)
     pat = re.compile(
         r"np\.where\([^;]{0,160}?uniform\(\s*([0-9.]+)\s*,\s*([0-9.]+)\s*[^)]{0,40}\)\s*,\s*"
@@ -121,7 +141,6 @@ def scan_core_source(core_path):
     for m in const_dur:
         var = m.group(2)
         val = m.group(3)
-        # Check if var is multiplied directly by an integer count or boolean without rng.normal / rng.gamma / rng.lognormal on same line
         use_pat = re.compile(r"[^\n]*\b" + re.escape(var) + r"\b[^\n]*")
         uses = [u.group(0) for u in use_pat.finditer(src) if not re.match(r"^\s*" + re.escape(var) + r"\s*=", u.group(0))]
         if uses and all(("rng." not in u and "normal(" not in u and "gamma(" not in u and "lognormal(" not in u) for u in uses):
@@ -136,6 +155,27 @@ def scan_core_source(core_path):
         findings.append((
             "WARN",
             "core.py has no coded one_fact_shortcut per stump (required on hardened v4 builds to prove no stump is a catch)",
+        ))
+
+    # 4. Disjoint synthetic multi-world simulator tell (2026-12-17 client ruling on f8e700dc)
+    sim_defs = sorted(set(re.findall(r"\bdef\s+((?:simulate|gen|generate)_(?:world|stream|step|archive|pillar)\s*[1234])\b", src)))
+    if len(sim_defs) >= 2:
+        findings.append((
+            "FAIL" if real_data_strict else "WARN",
+            "core.py defines %d disjoint synthetic world/stream simulators (%s): client ruling 2026-12-17 retires "
+            "multi-stream simulated generator-recovery puzzles on draws >= %s"
+            % (len(sim_defs), ", ".join(sim_defs), REAL_DATA_FROM),
+        ))
+
+    # 5. Textbook standard-normal latent simulator tell paired with exact round synthetic grid sizes
+    has_std_norm = bool(re.search(r"\bmu\s*=\s*0\.0\b", src) and re.search(r"\b(?:sd_stat|sigma_stat|sd)\s*=\s*1\.0\b", src))
+    round_grids = sorted(set(re.findall(r"\b(?:N\d*\s*=\s*(?:1600|800|20000|40000|42000)|T\s*=\s*(?:20000|10000)|M_streams\s*=\s*(?:800|1000)|N1,\s*T1\s*=\s*1600,\s*60)\b", src)))
+    if has_std_norm and round_grids:
+        findings.append((
+            "FAIL" if real_data_strict else "WARN",
+            "core.py simulates a textbook N(0,1) latent index on exact round grid dimensions (%s): "
+            "reviewer feedback (f8e700dc) flags exact round simulated arrays + standard-normal latent indices as synthetic generator puzzles"
+            % ", ".join(round_grids[:4]),
         ))
     return findings
 
@@ -304,13 +344,19 @@ def main(argv):
     if not argv:
         print(__doc__)
         return 2
-    d = task_dir(argv[0])
+    force = "--enforce" in argv
+    args = [a for a in argv if a != "--enforce"]
+    if not args:
+        print(__doc__)
+        return 2
+    d = task_dir(args[0])
     if not os.path.isdir(d):
         print("no task folder at %s" % d)
         return 2
-    enforced = is_enforced(d)
+    enforced = force or is_enforced(d)
+    real_strict = force or is_real_data_enforced(d)
     findings = []
-    findings += scan_core_source(os.path.join(d, "generator", "core.py"))
+    findings += scan_core_source(os.path.join(d, "generator", "core.py"), real_data_strict=real_strict)
     findings += scan_target_zip(os.path.join(d, "target.zip"))
     findings += scan_window_edges(os.path.join(d, "target.zip"))
 

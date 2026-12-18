@@ -1221,7 +1221,7 @@
   "depth_level": 5,
   "doctrine": "throughout",
   "results": "R1 conformed pipeline profiles, adaptive risk telemetry, and buffered clearing intervals; R2 synchronized peak P_sync (213.5 CU) and kappa_sync (2.647); R3 fixed-clock stationary risk exceedance P_stat (0.0811) and E_stat_excess (0.0369); R4 unbuffered streaming burst probability P_burst (0.0118) and excess E_burst_excess (0.462 CU); R5 Burst-Elastic compute + Tier-2 Elevated SLA Reserve (AUD 7.5M).",
-  "architecture_spent": false,
+  "architecture_spent": true,
   "skeleton": {
     "combination_structure": "single_figure_and_uncertainty_bound",
     "decision_form": "go_hold_stop_on_figure",

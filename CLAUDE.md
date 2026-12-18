@@ -107,56 +107,61 @@ or templates to copy).
   more, one sentence that makes the rest routine), or a mean of 0.50 or more. Part D runs each hard step's obvious
   shortcut in code: a step whose shortcut lands its band is not hard.
 
-## What a stump is: analytical or methodological, beyond the box
+## What a stump is: multi-layered analytical or methodological judgment on real data
 
-- **Every hard step is a method or estimator choice.** Real analysis gets it right; the field's default or a hurried
-  method gets it wrong even with every fact known and the data perfectly clean: a pooled figure, the face value, a
-  cut-off where a model is needed, effects read one at a time, a stream extrapolated from its own history, today's
-  level taken as normal, the textbook estimator, a sensitivity check where a fitted correction belongs. Once named it
-  still needs a fitted or rebuilt estimate, so naming it is not solving it.
+- **Every hard step is a genuine analytical, methodological, or empirical-judgment step, never a generator-recovery puzzle.**
+  Real analysis gets it right; a hurried or textbook methodology gets it wrong even on real records: an unadjusted
+  headline definition or population boundary, a flawed cross-source entity linkage or denominator, a pooled/naive
+  attribution or causal comparison that ignores real confounding or mix shifts, a static cut-off where an empirical
+  trade-off belongs, or (at most once per task) a model/estimator choice that follows from how the real process works.
+  Multi-layered stumps where a frontier model slips into a plausible-looking wrong methodology or analytical path and
+  defends it (while real empirical evidence in the pack refutes it) are the gold standard.
+- **Steps of genuinely different kinds (2026-12-17 binding rule):** every new draw or rebuild from 2026-12-17 onward
+  must declare `skeleton.step_kinds` (one per independent step from `skeleton_vocab.json`:
+  `definition_or_measurement_judgment`, `reconciliation_or_entity_linkage`, `attribution_or_causal_analysis`,
+  `model_or_estimator_choice`, `decision_or_tradeoff_analysis`), mix at least **two distinct step kinds** (three
+  distinct kinds preferred), and contain **AT MOST ONE `model_or_estimator_choice` step** (enforced as a hard BLOCK by
+  `skeleton.py` and `template_check.py`). Never build three parallel streams that each hide one estimator trick.
 - **Never a planted thing:** no decoy, hidden subgroup, constructed confounder, copied block, shifted clock, mislabeled
-  column, rule or field to read one way. Mess is texture and never decides.
-- **The domain is used, not borrowed:** the results are quantities the field estimates, models or tests; swap the
+  column, rule or field to read one way, or textbook synthetic formula planted to be reverse-engineered.
+- **The domain is used, not borrowed:** the results are quantities the field estimates, reconciles, or tests; swap the
   nouns for another field's and the task must stop making sense. Vary where the hardness sits (analysis type, answer
   shape, weight) against the last builds: **neither a stumping lesson nor a combination structure may be copied or
   recycled from another build in our corpus.**
 - **Go beyond the box (strict zero cross-task borrowing).** Invent every hard step from first principles in this
-  assigned domain's own observation and data-generating process, on different axes, so no sentence names two hard steps.
+  assigned domain's own real-world records and processes, on different axes, so no sentence names two hard steps.
   Treat `client-examples-2026-12-08.md` strictly as a quality/depth benchmark, never as a menu of moves to copy.
   **NEVER inspect, read, adapt, or draw inspiration from any other task's `DESIGN_NOTE.md`, `core.py`, `submission.md`,
   `runs/`, `triage.md`, or winning `L###` stumps** (even when another task passes `SUBMIT` in `git log`). Use
   `guard.py`, `skeleton.py`, `template_check.py`, and `precedents.json` `R###` reflexes strictly as a **negative
   blocklist** of what NOT to build.
-- **The opponent is the runs' recorded routes.** They clean every file, read every document, run the field's named
-  method, model any pattern one plot shows, hold out, back-test and bootstrap; they fit any correction a shipped file
-  lets them check, at full strength. They lose where nothing checks the correction and they keep the signal as a
-  sensitivity, cut at a threshold or decline. `core.py` implements four run routes (generous, calibrated, hedge,
-  cut-off), each filing a wrong call; the misses fall on both sides of a line; no stump has a validation handle (no
-  file scores the target); a referee slice is a falsification check; the estimand is a forward window. Ship the data
+- **The opponent is the runs' recorded routes.** They clean obvious formatting, read every document, run the field's
+  named method, model any pattern one plot shows, hold out, back-test and bootstrap; they fit any correction a shipped
+  file lets them check, at full strength. They lose when real empirical records require defending non-obvious
+  definition, linkage, attribution, or process-grounded trade-off judgments where a hurried methodology looks locally
+  clean yet fails an empirical closure, cross-source reconciliation, or falsification check. `core.py` implements four
+  run routes (generous, calibrated, hedge, cut-off), each filing a wrong call; the misses fall on both sides of a line;
+  no stump has a validation handle (no file scores the target); a referee slice is a falsification check. Ship the data
   that identifies each estimate and makes each wrong route checkable, never a file that scores the answer.
 - **Forcing on both sides, margin designed in:** every defensible rival on the golden's side, the shortcuts across the
   line, the call's nearest approach beyond twice the spread of every fitted step's defensible forms. A figure read at
   a condition no row observes is an extrapolation: run its alternative forms in `core.py` before hand-over. The call
   rests on the hard steps in one of two profiles (`corelib.py` `profile`): `each`, every hard step's shortcut alone
-  moves it (FX: a run that does one step well and the other badly lands on a different call); or `pairs`, no single
-  shortcut moves it, with room, and any two hard steps lost do (retail: the margin set so one shortcut alone does not
-  flip the call, the more robust form for a go or no-go on summed estimates).
+  moves it; or `pairs`, no single shortcut moves it, with room, and any two hard steps lost do.
 - **The results chain** (the note's `## Results chain`, checked by `precut.py` and priced by `effort.py`): four or
   more checkable results from three or more of the fourteen areas, each with the hurried failure a careful run makes
   there, one of six deep classes (method shortcut, unfinished chain, stopped at the first story, narrow look at broad
   data, dismissed own evidence, self-confirming check).
 - **How to use `stumping/references/precedents.json` (asymmetric rule):**
-  - **`R###` (reflexes, now through `R201`):** read strictly as a **BLACKLIST** of moves frontier runs crack unprompted
-    (never build a hard step around any of them).
+  - **`R###` (reflexes, now through `R201`+):** read strictly as a **BLACKLIST** of moves frontier runs crack
+    unprompted (never build a hard step around any of them).
   - **`L###` / `N###` (losses / named assumptions):** cite in `effort.json` strictly by **abstract cognitive failure
     class** (`method shortcut`, `self-confirming check`, `dismissed own evidence`, `named_assumption`) so `effort.py`
     prices the hurried class realistically; **NEVER copy, clone, or port another build's specific `L###` stump
     mechanism into a new task.**
-  The field's named method is the runs' first move; anything written down is executed, so documents describe fields,
-  never process; the WHAT (population, outcome, window, unit, comparison) is filed and the HOW stays open; a mechanism
-  the rows visibly carry is modelled on sight; hygiene devices (duplicates, clocks, re-keys) are reflex; when the pack
-  ships the ingredients of the field's textbook chain, the whole chain is one reflex; no golden constant only the
-  generator knows; a landed scaffold is never re-pointed.
+  The field's named method is the runs' first move; anything written down is executed, so documents describe business
+  definitions and scope, never analytical process; the WHAT (population, outcome, window, unit, comparison) is filed and
+  the HOW stays open; no golden constant only a generator knows; a landed scaffold is never re-pointed.
 
 ## Banned: planted model races, generated deciding formulas, closed strategies, cross-task borrowing, or reused frames
 
@@ -165,45 +170,49 @@ NEVER write code that generates deciding outcome columns using author-chosen for
 contest (holdout RMSE/MAPE/Brier/deviance, BIC, cross-validation, or in-sample diagnostic tests) in a governing doc or
 reference answer, NEVER hide one planted identification step per generated stream (Example 27), and NEVER use real
 public data merely as a side check while generated streams decide the call (`template.planted_model_race_generated`,
-`template.planted_model_race_contest`); rule application; data semantics (one field, clause, population or window read one way); a planted defect or decoy;
-a shallow hidden factor (a constructed confounder, subgroup or timing break one sentence makes routine, or one that
-sits only in the deciding units); a replay of a published figure; a single-fact surface stump; an unpinned ambiguity
-(two defensible readings with different answers or observationally equivalent latent/SEM models); only one hard step;
-**cross-task borrowing** (reading, copying, or adapting any other build's `runs/`, `DESIGN_NOTE.md`, `core.py`, or
-winning `L###` mechanism -- the direct cause of Fellow-ID duplicate returns); **any of the client's 55 closed Overused
-Stumping Strategies** (`guidelines/client/overused-stumping-strategies-2026-12-11.md`, `skeleton.py closed`) deciding
-whether any independent step passes or fails (per James, Handshake AI, 2026-12-11, a closed strategy may appear only as
-non-deciding texture inside a step decided by a genuinely open lesson); closed settings (wind farm direction-sector
-stops); reusing any method family from our own approved, submitted, in-flight `RUNS`, or Fellow-ID retired builds
-(`skeleton.own_approved_lesson`, `skeleton.inflight_collision`, including `state_dependent_observation_intensity`); or
-reusing the **retired house template** (`guidelines/client/anti-templating-audit-2026-12-13.md`,
-`skeleton.banned_house_template`, `template_check.py`, `surface.house_template`): coded regional/unit grids +
-boilerplate Layer-1 opening (mixed ISO/day-first dates + exact batch-retry duplicates + TEST/CANCELLED/SANDBOX rows +
-generic administrative CSV distractor pair) + 3 to 4 parallel additive channels summed per unit (whether compared
-against a threshold, funded in blocks, capped, or ranked to pick a winner) + uniform closed-archive `F1`/`F2`/`F3`
-checks + drop-one lattice and Cartesian method grid closing out deliverables or `submission.md`. Every new draw must
-declare a fresh `skeleton.combination_structure` that varies decision kind, non-additive step combination topology
-(ratio/product, single macro figure plus uncertainty bound, optimal dial/ceiling, constrained schedule/queue, program
-Go/Hold/Stop counterfactual, multi-period trajectory/binding date, reconciled root-cause bridge, or entity conformance),
-varied trap verification modes, domain-native data formats/hygiene, and authentic workbook tabs. **Quality over padded
-step count:** prioritize at least **two maximum-craft, genuinely novel, non-templated hard steps** (carrying >= 50-55
-pts + 15 REC so missing both lands <= 35/100); never bolt on a recycled or templated 3rd/4th channel just to pad step
-count (a clean, genuinely new non-templated 3rd demanding step is strictly preferable as a last resort to a templated
-3rd step). **Post-architect clone & planted-race gate (mandatory):** immediately after `stump-architect` finishes
-Stage 2, run `python3 .claude/skills/fingerprint/template_check.py taskNN` (also wired into `precut.py` and
-`gates.py`); never commit `DRAWN` or proceed to Stage 3 if it BLOCKs.
+`template.planted_model_race_contest`); rule application; data semantics (one field, clause, population or window read
+one way without analytical judgment); a planted defect or decoy; a shallow hidden factor (a constructed confounder,
+subgroup or timing break one sentence makes routine, or one that sits only in the deciding units); a replay of a
+published figure; a single-fact surface stump; an unpinned ambiguity (two defensible readings with different answers or
+observationally equivalent latent/SEM models); only one hard step; **cross-task borrowing** (reading, copying, or
+adapting any other build's `runs/`, `DESIGN_NOTE.md`, `core.py`, or winning `L###` mechanism, the direct cause of
+Fellow-ID duplicate returns); **any of the client's 55 closed Overused Stumping Strategies**
+(`guidelines/client/overused-stumping-strategies-2026-12-11.md`, `skeleton.py closed`) deciding whether any independent
+step passes or fails (per James, Handshake AI, 2026-12-11, a closed strategy may appear only as non-deciding texture
+inside a step decided by a genuinely open lesson); closed settings (wind farm direction-sector stops); reusing any
+method family from our own approved, submitted, in-flight `RUNS`, or Fellow-ID retired builds (including renamed slugs
+for `state_dependent_observation_intensity` / preferential polling, blocked by `skeleton.own_approved_lesson`,
+`skeleton.banned_lesson_alias`, `skeleton.lesson_slug_near_clone`, and `skeleton.inflight_collision`); reusing the
+**retired Gen-1 house template** (`guidelines/client/anti-templating-audit-2026-12-13.md`: coded unit grids +
+boilerplate opening + 3-4 parallel additive channels summed per unit + uniform `F1`/`F2`/`F3` + drop-one/Cartesian
+closeout); OR reusing the **retired Gen-2 synthetic 3-stream factory recipe**
+(`guidelines/client/anti-templating-audit-2026-12-17.md`, `template.gen2_three_stream_recipe`,
+`template.synthetic_pack_retired`, `surface.gen2_house_template`: a policy PDF with numbered required forecasts + three
+disjoint simulated archives each hiding one built-in estimator trick + unit-cutover, SQLite, and Provisional-vs-Ratified
+Excel wrapper + combine formula checked against a ratified tier table + JSON/CSV and XLSX deliverables). Every new draw
+from 2026-12-17 onward must start from **real public/empirical data**, declare honest non-gamed
+`skeleton.combination_structure` and mixed `skeleton.step_kinds` (at most one `model_or_estimator_choice` step), and
+pass `python3 .claude/skills/fingerprint/template_check.py taskNN` with 0 BLOCK before committing `DRAWN` or entering
+Stage 3 (past approved synthetic builds remain grandfathered). **Quality over padded step count:** prioritize at least
+**two maximum-craft, genuinely novel, non-templated hard steps** (carrying >= 50-55 pts + 15 REC so missing both lands
+<= 35/100); never bolt on a recycled or templated 3rd/4th channel just to pad step count.
 
 ## Data, deliverables, asks and answer blocks
 
-- **Data** (`dataset-generation`): **REAL PUBLIC DATA from credible agencies/publishers (mess included) MUST decide the
-  answer** (`guidelines/client/planted-model-races-2026-12-17.md`; synthetic generators producing deciding columns from
-  author-chosen formulas are permanently banned). 10 or more real, usable files in 2 or more categories; 2 large messy
-  CSVs (one of 20,000 rows or more, one of 10 to 20 printed pages or more); 2 or more unlabelled distractors;
-  cross-file reasoning; exact real agency source, dataset ID/URL, pull date and license in `metadata.json` (outside the
-  ZIP); nothing LLM-generated, fabricated, padded or carrying build residue.
-- **Deliverables:** a CSV, a workbook and at most a deck (a written document only where the reader could not use
-  those); the call on the workbook's first sheet or the deck's first slide. The golden ZIP holds exactly the files the
-  prompt requests, one set of numbers everywhere.
+- **Data** (`dataset-generation`, 2026-12-17 real-data standard): **REAL PUBLIC DATA from credible agencies/publishers
+  (mess included) MUST decide the answer** (`guidelines/client/planted-model-races-2026-12-17.md`,
+  `guidelines/client/anti-templating-audit-2026-12-17.md`), where cleaning, entity linkage, coverage, and definition
+  choices are genuine analytical judgments the solver must defend. 100% synthetic generator-only packs producing
+  deciding columns from author-chosen formulas or textbook simulator arrays (`simulate_world1/2/3`, exact round grids,
+  `N(0,1)` latent indices) are permanently retired for new draws from 2026-12-17 onward (past approved synthetic builds
+  remain grandfathered). Pack gates still hold: 10 or more real, usable files in 2 or more categories; 2 large messy
+  CSVs (one of 20,000 rows or more, one of 10 to 20 printed pages or more); 2 or more unlabelled distractors; cross-file
+  reasoning; exact real agency source, dataset ID/URL, pull date and license in `metadata.json` (outside the ZIP);
+  nothing LLM-generated, fabricated, padded or carrying build residue.
+- **Deliverables:** vary deliverable sets authentically to the decision (do not default every task to JSON/CSV + XLSX);
+  a CSV, a workbook, a deck, a script, or a written brief where the reader would actually use it; the call on the
+  workbook's first sheet or the deck's first slide. The golden ZIP holds exactly the files the prompt requests, one set
+  of numbers everywhere.
 - **Asks:** one to four hard, multi-faceted supplementary asks; each step's result asked for in the decision's words;
   never a count or total every run rebuilds, never a figure that needs two steps right.
 - **Answer blocks** (`submission-writeup`), in the paste's order: Final Recommendation (the call and what it rejects

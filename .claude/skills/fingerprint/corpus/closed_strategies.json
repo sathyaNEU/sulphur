@@ -1,11 +1,109 @@
 {
-  "_about": "Machine-readable mapping of the client's 55 Overused Stumping Strategies (guidelines/client/overused-stumping-strategies-2026-12-11.md), closed settings, synonym lesson families, and Fellow-ID retired lessons and house templates (updated 2026-12-13 after personal client audit of 60f7ae51, ff19f7b8, eb2d6d23, c6f70dbb).",
-  "as_of": "2026-12-13",
-  "source": "guidelines/client/overused-stumping-strategies-2026-12-11.md + client auditor feedback 2026-12-13",
+  "_about": "Machine-readable mapping of the client's 55 Overused Stumping Strategies (guidelines/client/overused-stumping-strategies-2026-12-11.md), closed settings, synonym lesson families, concept-level banned lesson patterns, and Fellow-ID retired lessons and house templates (updated 2026-12-17 after Rebuild send-back of f8e700dc / task4 v19).",
+  "as_of": "2026-12-17",
+  "source": "guidelines/client/overused-stumping-strategies-2026-12-11.md + client auditor feedback 2026-12-13 + Review 1 Rebuild verdict 2026-12-17 (f8e700dc)",
   "own_banned_lessons": [
     {
       "lesson": "state_dependent_observation_intensity",
-      "reason": "Returned on eb2d6d23 and c6f70dbb (2026-12-13 client audit): repeats observation intensity that depends on state across submissions."
+      "reason": "Returned on eb2d6d23 and c6f70dbb (2026-12-13 client audit) and repeated under a renamed slug on f8e700dc (2026-12-17): observation/polling intensity that depends on state is permanently retired across our Fellow ID."
+    },
+    {
+      "lesson": "preferential_continuous_time_killed_ou_feynman_kac",
+      "reason": "Returned on f8e700dc (task4 v19, 2026-12-17): renamed variant of retired state-dependent observation/polling intensity (preferential sampling)."
+    },
+    {
+      "lesson": "joint_warped_fpca_amplitude_phase_registration",
+      "reason": "Returned on f8e700dc (task4 v19, 2026-12-17 Rebuild): synthetic generator-recovery timing-warp trick."
+    },
+    {
+      "lesson": "non_minimum_phase_causal_buffer_blind_deconvolution",
+      "reason": "Returned on f8e700dc (task4 v19, 2026-12-17 Rebuild): synthetic 4-tap reversed-filter blind deconvolution trick."
+    }
+  ],
+  "banned_lesson_patterns": [
+    {
+      "id": "BP-01",
+      "family": "preferential_state_dependent_sampling",
+      "pattern": "(?:state[_\\s-]*dependent.{0,35}(?:observation|polling|sampling|inspection|visit|intensity|reporting)|preferential.{0,35}(?:sampling|polling|observation|continuous[_\\s-]*time|killed|ou)|killed[_\\s-]*(?:generator|ou|semigroup).{0,35}(?:feynman|polling|sampling)|adaptive.{0,25}(?:polling|sampling).{0,25}(?:elasticity|intensity|state))",
+      "exclude_tasks": [],
+      "reason": "Permanently retired across Fellow ID (eb2d6d23, c6f70dbb, f8e700dc): coining a new slug for state-dependent polling or preferential sampling is still a Fellow-ID repeat."
+    },
+    {
+      "id": "BP-02",
+      "family": "warped_fpca_registration",
+      "pattern": "(?:warped[_\\s-]*fpca|amplitude[_\\s-]*phase.{0,25}registration|non[_\\s-]*rigid.{0,25}(?:time|cycle)[_\\s-]*warp)",
+      "exclude_tasks": [],
+      "reason": "Returned on f8e700dc (task4 v19, 2026-12-17): synthetic timing-warp registration trick."
+    },
+    {
+      "id": "BP-03",
+      "family": "non_minimum_phase_deconv",
+      "pattern": "(?:non[_\\s-]*minimum[_\\s-]*phase|maximum[_\\s-]*phase.{0,30}(?:buffer|filter|deconv)|4[_\\s-]*tap.{0,20}(?:reversed|ramp[_\\s-]*up).{0,20}(?:buffer|filter))",
+      "exclude_tasks": [],
+      "reason": "Returned on f8e700dc (task4 v19, 2026-12-17): synthetic reversed-filter blind deconvolution trick."
+    },
+    {
+      "id": "BP-04",
+      "family": "icp_anticausal_ood",
+      "pattern": "(?:invariant[_\\s-]*causal[_\\s-]*prediction|anti[_\\s-]*causal.{0,25}(?:shift|echo|ood))",
+      "exclude_tasks": ["task6"],
+      "reason": "Already used on approved task6 (4b456953): do not repeat under a renamed slug."
+    },
+    {
+      "id": "BP-05",
+      "family": "multidomain_latent_regime_prior_shift",
+      "pattern": "(?:latent[_\\s-]*regime.{0,25}prior[_\\s-]*shift|overlapping[_\\s-]*covariance.{0,25}regime)",
+      "exclude_tasks": ["task6"],
+      "reason": "Already used on approved task6 (4b456953): do not repeat under a renamed slug."
+    },
+    {
+      "id": "BP-06",
+      "family": "zero_corr_shared_volatility_copula",
+      "pattern": "(?:shared[_\\s-]*volatility.{0,25}(?:tail[_\\s-]*)?copula|zero[_\\s-]*(?:corr|icc).{0,25}shared[_\\s-]*volatility)",
+      "exclude_tasks": ["task6"],
+      "reason": "Already used on approved task6 (4b456953): do not repeat under a renamed slug."
+    },
+    {
+      "id": "BP-07",
+      "family": "mves_simplex_unmixing",
+      "pattern": "(?:minimum[_\\s-]*volume.{0,20}simplex|mves.{0,15}sisal|simplex[_\\s-]*facet.{0,20}unmix)",
+      "exclude_tasks": ["task23"],
+      "reason": "Already used on approved task23 (2b769a92): do not repeat under a renamed slug."
+    },
+    {
+      "id": "BP-08",
+      "family": "power_law_network_tomography",
+      "pattern": "(?:power[_\\s-]*law.{0,25}(?:network|flow|karst).{0,20}tomography|cao.{0,20}power[_\\s-]*law)",
+      "exclude_tasks": ["task23"],
+      "reason": "Already used on approved task23 (2b769a92): do not repeat under a renamed slug."
+    },
+    {
+      "id": "BP-09",
+      "family": "direct_lingam_causal_order",
+      "pattern": "(?:direct[_\\s-]*lingam|non[_\\s-]*gaussian.{0,25}causal[_\\s-]*order.{0,25}collider)",
+      "exclude_tasks": ["task23"],
+      "reason": "Already used on approved task23 (2b769a92): do not repeat under a renamed slug."
+    },
+    {
+      "id": "BP-10",
+      "family": "simultaneous_nongaussian_pml",
+      "pattern": "(?:simultaneous[_\\s-]*non[_\\s-]*gaussian.{0,25}(?:pml|cumulant|identif))",
+      "exclude_tasks": ["task22"],
+      "reason": "Already used on approved task22 (18327116): do not repeat under a renamed slug."
+    },
+    {
+      "id": "BP-11",
+      "family": "dynamic_binary_initial_conditions",
+      "pattern": "(?:dynamic[_\\s-]*binary[_\\s-]*panel.{0,25}initial[_\\s-]*conditions|heckman.{0,15}wooldridge.{0,20}initial)",
+      "exclude_tasks": ["task22"],
+      "reason": "Already used on approved task22 (18327116): do not repeat under a renamed slug."
+    },
+    {
+      "id": "BP-12",
+      "family": "time_varying_confounder_gformula",
+      "pattern": "(?:time[_\\s-]*varying[_\\s-]*confounder.{0,25}g[_\\s-]*formula|robins.{0,20}(?:g[_\\s-]*formula|g[_\\s-]*method))",
+      "exclude_tasks": ["task22"],
+      "reason": "Already used on approved task22 (18327116): do not repeat under a renamed slug."
     }
   ],
   "banned_combination_structures": [
@@ -28,6 +126,10 @@
     }
   ],
   "synonym_families": {
+    "preferential_state_dependent_sampling": [
+      "state_dependent_observation_intensity",
+      "preferential_continuous_time_killed_ou_feynman_kac"
+    ],
     "survivorship_attrition": [
       "survivor_selected_sample",
       "attrition_from_age_structure_of_survivors"

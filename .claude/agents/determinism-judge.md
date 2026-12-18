@@ -63,6 +63,11 @@ Pinning-list conventions (never the golden's values) to vary the field's ways; a
    holdout RMSE / MAPE / Brier / deviance / BIC / cross-validation score") OR if the Step-by-Step adjudicates multiple
    streams via a reference-only holdout/BIC/diagnostic contest over author-generated columns, flag it immediately as
    **`SEND_BACK`** (client immediately rejects planted model races; requires rebuilding on real public data).
+10. **Real-data & mixed-step-kinds sanity audit** (`guidelines/client/anti-templating-audit-2026-12-17.md`): in determinism
+    mode, inspect whether the shipped pack looks like a pure synthetic generator-recovery puzzle (e.g., exact round grid
+    arrays like 1,600x60 or 20,000 exact intervals, standard-normal latent indices, policy PDF + 3 disjoint simulated
+    estimator-trick streams + ratified tier table, or >1 pure model-choice step with no real-data cleaning/linkage/
+    definition or attribution judgment). Flag any such Gen-2 synthetic recipe drift as **`SEND_BACK`** before upload.
 
 **Report**, short where a step passes: **Verdict** DETERMINISTIC or NOT_DETERMINISTIC (DETERMINISTIC with
 SOLUTION_WRONG when the call is forced and only the blocks need repair; not_pinned is NOT_DETERMINISTIC).

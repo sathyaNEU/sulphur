@@ -1269,7 +1269,7 @@ def cmd_new(args):
         "stakeholder_role": "<as the prompt will state it>", "role_family": "<vocab role_families key>",
         "scoring_unit": "<vocab scoring_units item>",
         "spine": {"file": "", "rows": 0, "entity": "<one row is one ...>", "grain": "<e.g. member x month>",
-                  "source": "synthetic"},
+                  "source": "real_public:<publisher / dataset name / URL or identifier>"},
         "forum": "<vocab forums key>", "forcing_event": "<vocab forcing_events key>",
         "org_family": "<vocab org_families key>",
         "world": {"geography": "<country, state or region>", "currency": "<ISO>", "org_type": "<short>",
@@ -1289,8 +1289,8 @@ def cmd_new(args):
         "analyst_test": "<ONE sentence: what the careful but hurried pass files on the results it loses, and why>",
         "domain_test": "<ONE sentence: the field's own analysis that decides the answer, and why swapping the nouns into another field breaks the task>",
         "mechanism_source": "design_note", "differentiation": {}, "lineage": [], "notes": "",
-        "skeleton": {"decision_form": "", "answer_pattern": "", "lessons": [], "mechanisms": [], "detection": [],
-                     "moves": [], "file_roles": []},
+        "skeleton": {"combination_structure": "", "decision_form": "", "answer_pattern": "", "step_kinds": [],
+                     "lessons": [], "mechanisms": [], "detection": [], "moves": [], "file_roles": []},
     }
     print(json.dumps(card, indent=2, ensure_ascii=False))
     return 0
@@ -1620,13 +1620,13 @@ def house_frame_audit(task_name, cand=None):
         signals.append("legacy_crosswalk(%s)" % crosswalk_src[0])
         sig_keys.add("legacy_crosswalk")
 
-    # 4. Superseded DRAFT_2026 / PRELIM_2026 / INDICATIVE_2026 plan/frame/bid XLSX
+    # 4. Superseded DRAFT_2026 / PRELIM_2026 / INDICATIVE_2026 / PROVISIONAL plan/track/parameter XLSX
     plan_xlsxs = [xname for xname, xb in target_xlsx
-                  if any(w in xname.lower() for w in ("plan", "schedule", "tariff", "policy", "transfer", "budget", "frame", "quote", "bid", "proposal"))
+                  if any(w in xname.lower() for w in ("plan", "schedule", "tariff", "policy", "transfer", "budget", "frame", "quote", "bid", "proposal", "track", "parameter", "envelope"))
                   and not any(w in xname.lower() for w in ("hq", "headquarters", "lease", "overtime", "pool_car", "pallet", "transit", "lighting", "energy"))]
     superseded_tag = ""
-    for tag in ("DRAFT_2026", "PRELIM_2026", "INDICATIVE_2026", "SUPERSEDED"):
-        if any(_xlsx_has_text(xb, tag) for xname, xb in target_xlsx if xname in plan_xlsxs):
+    for tag in ("DRAFT_2026", "PRELIM_2026", "INDICATIVE_2026", "SUPERSEDED", "PROVISIONAL_", "Provisional_"):
+        if any(_xlsx_has_text(xb, tag) or any(tag.lower() in s.lower() for s in _xlsx_sheet_names(xb)) for xname, xb in target_xlsx if xname in plan_xlsxs):
             superseded_tag = tag
             break
     if plan_xlsxs and superseded_tag:
@@ -1703,30 +1703,53 @@ def house_frame_audit(task_name, cand=None):
         signals.append("boilerplate_cleaning_opening(%d/4)" % clean_hits)
         sig_keys.add("boilerplate_cleaning_opening")
 
+    # 10. Gen-2 Policy-PDF + 3 disjoint simulated estimator-trick streams + ratified tier table (2026-12-17 ruling)
+    core_txt = (tdir / "generator" / "core.py").read_text(errors="ignore") if (tdir / "generator" / "core.py").is_file() else ""
+    docs_txt = (tdir / "generator" / "docs.py").read_text(errors="ignore") if (tdir / "generator" / "docs.py").is_file() else ""
+    world_sims = len(set(re.findall(r"\bdef\s+(?:simulate|gen|generate)_(?:world|stream|step|archive|pillar)\s*[123]\b", core_txt)))
+    has_gen2_policy = has_gov_pdf and bool(re.search(
+        r"(?:section\s+3\.1.{0,500}section\s+3\.2.{0,500}section\s+3\.3|section\s+2\.1.{0,500}section\s+2\.2.{0,500}section\s+2\.3|required\s+forecasts|target\s+202\d\s+\w+\s+quantities)",
+        (sub_txt[:4500] + "\n" + docs_txt[:6000]).lower(), re.S,
+    ))
+    has_gen2_sqlite_cutover = any(n.lower().endswith((".sqlite", ".db", ".sqlite3")) for n in target_names) and bool(
+        re.search(r"\b(?:cutover|deci-|reporting[- ]basis|firmware\s+v1)\b", l1_blob)
+    )
+    gen2_score = sum([world_sims >= 2, has_gen2_policy, has_gen2_sqlite_cutover, "superseded_plan_xlsx" in sig_keys])
+    if gen2_score >= 3:
+        signals.append("gen2_policy_three_stream_recipe(%d/4)" % gen2_score)
+        sig_keys.add("gen2_policy_three_stream_recipe")
+
     findings = []
     appr = skeleton.approved_set()
     is_appr = bool(cand and (task_name, skeleton.arch_num(cand.get("architecture"))) in appr)
+    drawn_str = str((cand or {}).get("drawn") or "")[:10]
     if not is_appr:
         combo_block = ("additive_channels_vs_threshold_frame" in sig_keys and (
             "drop_one_method_grid_closeout" in sig_keys or "coded_unit_grid" in sig_keys
             or "closed_archive_f123_scaffold" in sig_keys or "boilerplate_cleaning_opening" in sig_keys
         ))
+        if "gen2_policy_three_stream_recipe" in sig_keys:
+            lvl_g2 = "BLOCK" if (not drawn_str or drawn_str >= "2026-12-17") else "WARN"
+            findings.append((
+                lvl_g2, "surface.gen2_house_template",
+                "pack matches the retired 2026-12-17 Gen-2 synthetic factory recipe (policy PDF + disjoint simulated estimator streams + cutover/SQLite + provisional/ratified tier workbook): %s"
+                % "; ".join(signals),
+                "rebuild on real empirical/public data with genuinely different step kinds (at most 1 model-choice step) and a fresh decision frame (guidelines/client/anti-templating-audit-2026-12-17.md)"
+            ))
         if len(signals) >= 3 or combo_block:
             findings.append((
                 "BLOCK", "surface.house_template",
-                "pack/deliverables match %d/9 tells of the client-banned 9-submission house template "
-                "(coded units + boilerplate cleaning + parallel channels summed + closed-archive check + drop-one/method grid): %s"
+                "pack/deliverables match %d/10 tells of a client-banned house template "
+                "(Gen-1 additive channels or Gen-2 synthetic policy-PDF/3-stream factory): %s"
                 % (len(signals), "; ".join(signals)),
-                "redesign at the root (client audit 2026-12-13): use a genuinely different decision kind, non-additive step "
-                "combination structure, varied trap verification modes, authentic domain pack files and cleaning hygiene, "
-                "and domain-native workbook tabs without drop-one or Cartesian method-grid closeout"
+                "redesign at the root (client audits 2026-12-13 & 2026-12-17): start from real data with real mess, mix genuinely different step kinds (max 1 model-choice step), and use an authentic non-templated decision frame"
             ))
         elif len(signals) == 2:
             findings.append((
                 "WARN", "surface.house_template",
-                "pack/deliverables match 2/9 tells of the banned house template (%s); verify the decision frame, step graph, and deliverables are genuinely fresh"
+                "pack/deliverables match 2/10 tells of a banned house template (%s); verify the decision frame, step graph, and deliverables are genuinely fresh"
                 % "; ".join(signals),
-                "remove boilerplate PDF pairs, crosswalks, boilerplate cleaning quartets, or drop-one/method-grid closeout"
+                "remove boilerplate PDF pairs, crosswalks, provisional/ratified tier sheets, boilerplate cleaning quartets, or drop-one/method-grid closeout"
             ))
         if has_crosswalk and cand:
             roles = set(((cand.get("skeleton") or {}).get("file_roles") or []))
@@ -1743,7 +1766,7 @@ def house_frame_report(task_name, cand=None):
     findings, signals = house_frame_audit(task_name, cand)
     if not signals and not findings:
         return 0
-    print("\n== HOUSE-TEMPLATE FRAME AUDIT (%s: %d/8 tells) ==" % (task_name, len(signals)))
+    print("\n== HOUSE-TEMPLATE FRAME AUDIT (%s: %d/10 tells) ==" % (task_name, len(signals)))
     if signals:
         print("  tells: %s" % "; ".join(signals))
     for lvl, rule, msg, fix in findings:
@@ -1751,7 +1774,7 @@ def house_frame_report(task_name, cand=None):
         if fix:
             print("        fix: %s" % fix)
     if not findings:
-        print("  PASS  frame does not repeat the client-banned 9-submission house template")
+        print("  PASS  frame does not repeat a client-banned house template")
     return 1 if any(f[0] == "BLOCK" for f in findings) else 0
 
 

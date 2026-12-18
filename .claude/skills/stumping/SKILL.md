@@ -27,30 +27,15 @@ in `CLAUDE.md`; the spec is `guidelines/client/guidelines-2026-12-07.md` with it
 `references/shipped-ledger.md` and `references/sulfur-record.md` (approvals baseline to stay clear of). No solver runs
 on any build: the platform's run measures, and `core.py`, `corelib.py`, `effort.py` are arithmetic.
 
-## 1. A stump is analytical or methodological
+## 1. A stump is multi-layered analytical or methodological judgment (not a generator puzzle)
 
-Every hard step is a method or estimator choice.
-- **Real analysis gets it right; the field's default or a hurried method gets it wrong**, even with every fact known
-  and the data perfectly clean. The hurried methods: a pooled figure, the face value, a cut-off where a model is
-  needed, one effect at a time, a stream extrapolated from its own history, today's level taken as normal, the
-  textbook estimator applied as the textbook states it, a sensitivity check instead of a fit.
-- **Naming it does not solve it.** Said out loud, the step still needs a fitted or rebuilt estimate across two or
-  more records in three or more dependent steps, so one sentence of help leaves the work. Write the fix in one
-  clause: complete once named (a gross-up by one share, one factor from both-observed cases, a restated basis, a
-  filter, a join, a re-key) is a catch and a demanding step at most; still needing a fitted model once named (tangled
-  effects fitted jointly, a shape, a cohort replay, a state the record never held, a joint fit across two biased arms)
-  is hard.
-- **Never a planted fact**, a decoy, a hidden subgroup, a constructed confounder, or a rule or field to read correctly
-  (the banned family, `CLAUDE.md`); mess is texture every careful run cleans alike. An incumbent figure (the right
-  computation of a shallower quantity) may be priced on the golden's footing; a number simply wrong never ships.
-- **Go beyond the box (strict cross-task isolation).** Invent every hard step from first principles in this dataset's
-  own observation and data-generating process (who records what, when, by which route, and what each record cannot
-  see). **NEVER read, inspect, borrow from, or imitate any other task's `DESIGN_NOTE.md`, `core.py`, `submission.md`,
-  `runs/`, `triage.md`, or winning `L###` stumps** -- even when another task just passed `SUBMIT`. Treat
-  `client-examples-2026-12-08.md` as depth calibration only, never a catalog to copy: `skeleton.py check` and
-  `template_check.py` refuse copied lessons or structures, and a new setting never clears them.
-- **Different axes.** The hard steps sit on different axes (who, what, when, against, unit: `core-method.md`) in
-  different records, so no single sentence names two of them.
+Every hard step is a genuine analytical, methodological, or empirical-judgment step on real data, never reverse-engineering a built-in simulator formula.
+- **Steps of genuinely different kinds (2026-12-17 binding rule):** declare `skeleton.step_kinds` (one per independent step: `definition_or_measurement_judgment`, `reconciliation_or_entity_linkage`, `attribution_or_causal_analysis`, `model_or_estimator_choice`, `decision_or_tradeoff_analysis`). Mix at least **two distinct step kinds** (three preferred), and include **AT MOST ONE `model_or_estimator_choice` step** (only where the model choice follows from how the real process works, never a planted synthetic equation).
+- **Multi-layered real-data stumping:** build tasks where a hurried or textbook workflow slips into a plausible-looking wrong methodology or analytical path and self-confirms it, while real empirical evidence in the pack refutes it: a flawed universe/boundary or vintage definition, a broken cross-source entity linkage or denominator, a naive attribution/causal comparison confounded by real mix or regime shifts, a static rule where an operational trade-off belongs, or (at most once) a process-grounded model choice.
+- **Naming it does not solve it.** Said out loud, the step still requires real multi-file reconciliation, empirical attribution, or fitted estimation across real records, so one sentence of help leaves the work. A trivial one-line filter, join, or lookup is never hard.
+- **Never a planted thing or synthetic simulator puzzle:** no decoy, hidden subgroup, constructed confounder, rule read one way, or disjoint `simulate_world1/2/3` math-trick archives. Start from real public/empirical datasets with their real mess where cleaning, linking, and definition choices are defensible judgments (pinned cleanly on the WHAT so zero unpinned forks survive).
+- **Go beyond the box (strict cross-task isolation).** Invent every hard step freshly from this domain's own real records and operational decision. **NEVER read, inspect, borrow from, or imitate any other task's `DESIGN_NOTE.md`, `core.py`, `submission.md`, `runs/`, `triage.md`, or winning `L###` stumps** (even when another task just passed `SUBMIT`). Treat `client-examples-2026-12-08.md` as depth calibration only, never a catalog to copy: `skeleton.py check` and `template_check.py` refuse copied lessons, renamed aliases, and Gen-1/Gen-2 templates.
+- **Different axes.** The hard steps sit on different axes (who, what, when, against, unit: `core-method.md`) and different analytical kinds, so no single sentence names two of them.
 
 ## 2. The shape the client grades
 

@@ -1,13 +1,13 @@
 {
  "task": "task4",
- "status": "SUBMITTED",
+ "status": "RETURNED",
  "domain": "general-statistics-data-science",
  "subdomain": "bayesian-modeling-posterior-inference",
  "client_domain": "general-statistics-data-science",
  "objective": "forecasting",
  "stage": 7,
- "stage_name": "submitted",
- "updated": "2026-12-17",
+ "stage_name": "returned",
+ "updated": "2026-12-18",
  "doctrine": "throughout",
  "architecture": 19,
  "loops": 0,
@@ -124,19 +124,29 @@
    "portal": "the author pasted the platform's review sheet of 8 November 2026 for the slot (architecture 5, reward 68.5, Stumped failed, one decisive step; runs/arch5/review_2026-11-08.md) and asked for the task to meet the latest rules, to pass the Holistic Audit v4 and to carry three or more decisive steps, without following the sheet's own suggestions (tried as architectures 6 to 9, each landed by both runs)",
    "moves": "architecture 14's first cut (READY 2026-11-17, never uploaded; in git at 458d644) read against the guidelines of 11/20, the closed page of 2026-11-21 and the rules that followed: its S1 sat next to the margin card and was scored by the tag census, its S3 closed by subtraction, its components were not asked for, ten asks were numbered and no run route was priced; the free gates failed on the golden workbook's container and two fingerprint bans. The core redrawn as loop 1 in the same world and proved in generator/core.py: the reps' counts are of full containers (S1 rebuilds each line's holding from its delivery cycle), one count of every site by purchase lot against a register never reconciled (S3 estimates the loss from the lots' age structure), the store under the 2027 plan kept (S2); no tags, no earlier counts; the prompt asks for each decisive step's own quantity; the card re-registered (weight measurement, answer shape reconciled table); the first cut's zips, goldens, answer blocks and reports removed from the tree",
    "commit": ""
+  },
+  {
+   "date": "2026-12-17",
+   "source": "review",
+   "repair": "redesign",
+   "portal": "Review 1 Send-Back (Task ID f8e700dc-1f2c-43ed-894a-b19d77e32a04, Reward 38, Stumped/Determinism/Solution/Task type/Stumped type PASSED, Duplicate FAILED): Verdict Rebuild the task. Repeats the Gen-2 synthetic factory recipe of approved tasks task6 (4b456953), task23 (2b769a92), and task22 (18327116) (policy PDF with required forecasts + 3 disjoint simulated streams each hiding 1 built-in estimator trick + ratified tier table + JSON/CSV + XLSX); all 3 archives simulated (1,600x60, 800x160h, 20,000 intervals, N(0,1) risk index) so misses reflect recovering author generator formulas rather than business/analytical misjudgment; Step 2 also repeated banned Fellow-ID state-dependent polling/preferential sampling under a renamed slug.",
+   "moves": "Must rebuild cleanly from real data with real mess, steps of genuinely different kinds (at most 1 model-choice step), and a different decision frame; see guidelines/client/anti-templating-audit-2026-12-17.md."
   }
  ],
- "resume": "",
- "approved": "2026-12-16",
+ "resume": "Rebuild task4 cleanly on real public data with mixed step kinds (max 1 model-choice step) under 2026-12-17 anti-templating rules.",
+ "approved": "",
  "delivered": "",
  "portal": {
   "task_id": "f8e700dc-1f2c-43ed-894a-b19d77e32a04",
-  "status": "PENDING_REVIEW",
+  "status": "REJECTED",
   "date": "2026-12-17",
-  "note": "Architecture 19 submitted and PENDING_REVIEW per author authoritative platform list of 2026-12-17"
+  "reward": 38,
+  "duplicate": "failed",
+  "verdict": "Rebuild",
+  "note": "Review 1 Sent back for fixes (Rebuild): Duplicate failed against task6 (4b456953), task23 (2b769a92), task22 (18327116); synthetic 3-stream generator-trick recipe banned going forward."
  },
  "portal_id": "f8e700dc-1f2c-43ed-894a-b19d77e32a04",
- "portal_status": "PENDING_REVIEW",
+ "portal_status": "REJECTED",
  "portal_status_date": "2026-12-17",
  "history": [
   {

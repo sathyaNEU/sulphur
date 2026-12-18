@@ -49,6 +49,13 @@
     "robust_call_figures_graded": "the call holds across every route; the graded figures carry the difficulty",
     "naive_set_overfunds": "the easy route funds, flags or commits many more units than the golden"
   },
+  "step_kinds": {
+    "definition_or_measurement_judgment": "defending a non-trivial real-world population, scope, boundary, vintage, or metric definition on messy empirical records",
+    "reconciliation_or_entity_linkage": "resolving cross-source entity linkage, grain/basis mismatch, coverage denominator, or accounting reconciliation across real files",
+    "attribution_or_causal_analysis": "isolating genuine causal impact, confounding, selection, composition/mix, or structural attribution on real empirical variation",
+    "model_or_estimator_choice": "selecting and fitting a quantitative or statistical specification following from how the real process works (MAX 1 per task from 2026-12-17 onward)",
+    "decision_or_tradeoff_analysis": "evaluating an operational, financial, capacity, uncertainty, or policy trade-off decision turning on empirical evidence"
+  },
   "lessons": {
     "uncertainty_at_shared_unit": "the interval is built at the unit that moves together (cluster, school, chain, winter), not on records treated as independent",
     "planned_design_noise": "a test is sized or read with the noise of the planned design, not the raw spread of the outcome",

@@ -72,78 +72,80 @@ never write code generating deciding columns from author-chosen formulas, never 
 contests in governing docs or reference answers, never repeat model selection across streams, and always anchor the
 deciding answer in verified REAL PUBLIC DATA with steps of genuinely different kinds); (1) **Zero cross-task borrowing** (never read or adapt another build's stumps or winning `L###`
 mechanisms); (2) **Zero closed strategies per step** (no independent step may rely on any of the 55 Overused Stumping
-Strategies in `skeleton.py closed` to decide whether that step passes or fails); (3) **Zero Fellow-ID method reuse or
-RUNS collision** (no repeating any lesson or synonym family already on our approved, submitted, READY, in-flight
-`RUNS`, or Fellow-ID retired builds, including `state_dependent_observation_intensity`, enforced as hard BLOCKs by
-`skeleton.own_approved_lesson` and `skeleton.inflight_collision`); (4) **Zero house-template structure**
-(`guidelines/client/anti-templating-audit-2026-12-13.md`, permanently banned: coded unit grids + boilerplate opening of
-mixed ISO/day-first dates, exact batch-retry duplicates, TEST/CANCELLED rows, and generic admin CSV distractors + 3 to
-4 parallel additive channels summed per unit whether thresholded, capped, budgeted, or ranked + uniform closed-archive
-`F1`/`F2`/`F3` checks + drop-one check and Cartesian method grid in deliverables/`submission.md`; every draw must
-declare a fresh, non-repeating `skeleton.combination_structure` in `skeleton_vocab.json`, use authentic domain formats
-and process-native hygiene, and pass `python3 .claude/skills/fingerprint/template_check.py taskNN` with 0 BLOCK before
-leaving Stage 2); (5) **Zero observational equivalence (`not_pinned`)**: prove mathematically in `core.py` that no
-observationally equivalent latent-variable/SEM specification (e.g., cross-sensor error covariance vs target noise,
-unanchored shift vs dispersion, or historical collinearity under shifted forecast support) matches observed-data
-likelihood while flipping the call.
+Strategies in `skeleton.py closed` to decide whether that step passes or fails); (3) **Zero Fellow-ID method reuse,
+renamed-slug evasion, or RUNS collision** (no repeating any lesson, synonym family, or concept alias already on our
+approved, submitted, READY, in-flight `RUNS`, or Fellow-ID retired builds, including state-dependent polling /
+preferential sampling under any slug, enforced as hard BLOCKs by `skeleton.own_approved_lesson`,
+`skeleton.banned_lesson_alias`, `skeleton.lesson_slug_near_clone`, and `skeleton.inflight_collision`); (4) **Zero Gen-1
+or Gen-2 house-template structure** (`guidelines/client/anti-templating-audit-2026-12-13.md` and
+`guidelines/client/anti-templating-audit-2026-12-17.md`, permanently banned: both the Gen-1 additive-channels-per-unit
+template AND the Gen-2 synthetic factory recipe of a policy PDF with numbered required forecasts + 3 disjoint simulated
+streams each hiding one estimator trick + unit-cutover/SQLite/Provisional-vs-Ratified XLSX wrapper + combine against a
+ratified tier table + JSON/CSV and XLSX deliverables); (5) **Real data with real mess (no 100% synthetic packs)**:
+start from real public/empirical datasets where cleaning, record linkage, and definition choices are defensible
+analytical judgments, never disjoint `simulate_world1/2/3` arrays or textbook `N(0,1)` simulator grids; (6) **Steps of
+genuinely different kinds (max 1 model-choice step)**: declare `skeleton.step_kinds` with at least 2 distinct kinds (3
+preferred) and **AT MOST ONE `model_or_estimator_choice` step** (e.g., combine a definition/measurement or linkage
+judgment, an attribution/causal analysis, and an operational/economic decision trade-off step); (7) **Zero
+observational equivalence (`not_pinned`)**: prove in `core.py` that every real-data judgment is uniquely pinned by a
+business WHAT definition or an unmistakable empirical check inside the real data.
 
-So every hard step must defeat a 2.5-hour multi-agent JAX/SciPy solver on genuine real-world analytical reasoning
-over real public data, the prompt asks for a committed figure, and the prompt or governing document pins every WHAT
-definition the call depends on (the guide's list: decision rule and test, population priced, basis and window,
-combination identity, conventions, and exclusions, NEVER a model-selection contest rule), since an unpinned definition is half
-of the review's returns.
+To still stump a 2.5-hour frontier solver (`< 40` house target, `<= 35` when missing 2 hard steps and the call) on real
+public data without synthetic math puzzles or planted model races, build **multi-layered analytical traps** where
+standard/hurried workflows slip into a plausible wrong methodology or analytical path and self-confirm it, while
+cross-file empirical evidence in the real pack refutes it cleanly (e.g., headline universe vs. active/eligible linkage
+reconciliation; naive pooled or unadjusted attribution confounded by real regime/mix/composition dynamics; static
+threshold or average-cost decision rule vs. empirical operational trade-off or real clustered uncertainty). Always pin
+every business WHAT definition cleanly in the prompt or context document (decision rule and test, population priced,
+basis and window, combination identity, conventions, and exclusions, NEVER a model-selection contest rule) while keeping
+the analytical HOW completely open.
 
 ## The work
 1. **Intake.** `status.py new`; `pipeline.json` status `DRAWING`; `skeleton.py open`, `skeleton.py closed`,
    `guard.py audit-queue`, `guard.py recent`, `coverage`, `mechanisms`, `slots`, and read
-   `guidelines/client/planted-model-races-2026-12-17.md` plus `guidelines/client/anti-templating-audit-2026-12-13.md`. Two hours to `precut.py` exit 0.
-2. **Real public data and real observation process first**: identify credible public datasets for the assigned domain
-   (naming exact agency/publisher, dataset ID/URL, license, and pull date) whose real empirical records contain genuine
-   analytical difficulty and decide the answer directly. Never invent synthetic formulas to generate deciding outcome columns.
-3. **Three candidates with genuinely different step kinds and fresh structure.** Build steps of genuinely different kinds
-   (e.g., a definition forced by the real records, a real cross-source reconciliation gap across published feeds, and at
-   most ONE process-grounded estimation step, never repeating model selection across streams). Choose a domain-native
-   decision kind, authentic public file formats (SQLite `.db`, JSON/NDJSON, multi-sheet `.xlsx` agency tables, TSV, XML,
-   or text logs alongside the two large messy CSVs), real publisher/process mess (NEVER the retired boilerplate quartet
-   of synthetic ISO/DMY + exact batch retries + TEST/CANCELLED + admin CSV distractors), and a
-   `skeleton.combination_structure` that differs from the last three builds (never `additive_channels_vs_unit_threshold`
-   or any per-unit sum of 3 to 4 parallel additive channels): e.g., a single macro figure plus its honest uncertainty
-   bound against a statutory ceiling or budget, a policy dial or monitoring threshold chosen by balancing cost/false
-   alarms against capture, a multiplicative or ratio composition (`N * p * L`, benefit-to-cost, unit margin), a
-   constrained allocation or rollout schedule, a multi-period trajectory with bands or binding date, a program
-   Go/Hold/Stop counterfactual, or a reconciled root-cause bridge. Vary how each trap works and is verified (internal
-   identification, design-based variance, natural experiment, accounting closure, pre-trend balance, event replay,
-   never cloning one closed-archive `F1`/`F2`/`F3` backtest or holdout contest across every step, and never putting
-   `F1`/`F2`/`F3`, drop-one lattices, or Cartesian method grids into the Build brief's golden tabs or `submission.md`).
-   Screen three candidates through `stump-screen.md`; keep three independent steps on different axes and disjoint files.
-   Choose the profile: `each` (every hard step's shortcut alone moves the call) or `pairs` (none alone does, with two
-   honest spreads of room, and any two hard steps do).
-4. **`generator/core.py`, before the card**, to `corelib.py`'s spec, ending on `sys.exit(corelib.run(spec))`: truth
-   and golden per member; hurried, direct and rigorous routes; the referee or verification checks (internal to `core.py`
-   and `DESIGN_NOTE.md`, never echoed as boilerplate `F1`/`F2`/`F3` in `submission.md` or golden XLSX); the variant
-   battery (twelve or more, complete, each rebuild admitted or refused by a printed test); the lattice; `steps` (three
-   or more, two or more hard, shares summing strictly to `75.0` so `75 + 15 REC + 10 IF = 100.0`, every stump in one);
-   `figures` (each with its `step`, two or more per step, moving with its own step's stumps only, grouped into one to
-   four multi-faceted asks, never a count or rebuilt table); `run_routes`; each stump's `sides` and `one_fact_shortcut`.
-   Dial in `core-method.md`'s order; two failed redesigns of one idea drop it into `## Tried and rejected`. Never pass by
-   a dead band, near-zero noise, a narrowed rival, a thinned battery, a route weaker than a strong run builds, or a
-   filed method.
-5. **The card**: the skeleton from the core (including `combination_structure`), `skeleton.py check` and `guard.py check`
-   to no BLOCK, `register`; people from `guard.py names`.
+   `guidelines/client/planted-model-races-2026-12-17.md`, `guidelines/client/anti-templating-audit-2026-12-13.md`, and
+   `guidelines/client/anti-templating-audit-2026-12-17.md`. Two hours to `precut.py` exit 0.
+2. **Real public data and real observation process first**: identify credible public/empirical datasets in the assigned
+   domain (naming exact agency/publisher, dataset ID/URL, license, and pull date) whose real empirical records carry
+   genuine mess, linkage/coverage gaps, structural shifts, and competing methodological interpretations, and **decide
+   the answer directly**. Never invent synthetic formulas or three disjoint simulators to generate deciding columns.
+3. **Three candidates with genuinely different step kinds and fresh structure.** Build steps of genuinely different
+   kinds and declare `skeleton.step_kinds` (at least 2 distinct kinds, 3 preferred, and **AT MOST ONE
+   `model_or_estimator_choice` step** following from how the real process works, never repeating model selection across
+   streams). Choose a domain-native decision kind, authentic public file formats matching the real sources, genuine
+   real-data cleaning/linkage judgments (NEVER the retired boilerplate quartet or Gen-2 cutover/SQLite/Provisional
+   wrapper), and an honest `skeleton.combination_structure` that matches the actual combine logic (never label-gamed and
+   never repeating the last three builds). Vary deliverables authentically instead of cloning JSON/CSV + XLSX, and vary
+   how each step is empirically verified (accounting closure, cross-source reconciliation, natural experiment,
+   design-based clustered variance, event replay, never cloning one closed-archive `F1`/`F2`/`F3` backtest or holdout
+   contest across every step, and never putting `F1`/`F2`/`F3`, drop-one lattices, or Cartesian grids into goldens or
+   `submission.md`). Screen three candidates through `stump-screen.md`; keep three independent steps on different axes
+   and distinct analytical kinds. Choose the profile: `each` or `pairs`.
+4. **`generator/core.py`, before the card**, to `corelib.py`'s spec, ending on `sys.exit(corelib.run(spec))`: built
+   directly on the real public/empirical archives (never author-generated deciding columns or disjoint
+   `simulate_world1/2/3` generators), proving golden vs. hurried, direct, rigorous, and four run routes; verification
+   checks (internal to `core.py` and `DESIGN_NOTE.md`); the variant battery (twelve or more defensible methodological
+   specifications on the real data, all holding the call); `steps` (three or more, two or more hard, shares summing
+   strictly to `75.0` so `75 + 15 REC + 10 IF = 100.0`, every stump in one); `figures` (each with its `step`, two or
+   more per step, moving with its own step's stumps only, grouped into one to four multi-faceted asks); `run_routes`;
+   each stump's `sides` and `one_fact_shortcut`. Never pass by a dead band, narrowed rival, thinned battery, route
+   weaker than a strong run builds, or filed method/contest rule.
+5. **The card**: the honest skeleton from the core (including `combination_structure`, `step_kinds`, and real public
+   `spine.source` naming publisher/dataset/URL), `skeleton.py check` and `guard.py check` to 0 BLOCK, `register`; people
+   from `guard.py names` when fictional stakeholder names are needed.
 6. **The design note & mandatory post-architect clone gate**: write `DESIGN_NOTE.md` to `precut.py taskNN` exit 0 on the
-   required sections of `stumping/references/design-note-template.md`, every figure printed by `core.py`; forks settled
-   by data/referees where the method is the work and by a filed sentence only for the WHAT; `## Build brief` for a
-   reader with none of your context (specifying authentic domain-native golden tabs with zero `Step1/2/3`,
-   `Falsification`, `Method Grid`, `Drop-One`, or `Route Comparisons` tabs); the one-fact, clean-data and effort tests
-   answered in writing. Then run **`python3 .claude/skills/fingerprint/template_check.py taskNN`** and confirm **0
-   BLOCK** before finishing Stage 2 (any BLOCK requires redesigning the structure, never proceeding to Stage 3).
+   required sections of `stumping/references/design-note-template.md` plus `## Data provenance` naming the real sources,
+   licenses, and pull dates; every figure printed by `core.py`; forks settled by empirical evidence where the method is
+   the work and by a filed sentence only for the WHAT; `## Build brief` specifying authentic domain-native golden tabs
+   (zero `Step1/2/3`, `Falsification`, `Method Grid`, `Drop-One`, or `Route Comparisons` tabs); the one-fact, clean-data
+   and effort tests answered in writing. Then run **`python3 .claude/skills/fingerprint/template_check.py taskNN`** and
+   confirm **0 BLOCK** before finishing Stage 2 (any BLOCK requires redesigning the structure, never proceeding to Stage
+   3).
 7. **`prompt.txt`** to `guide-to-prompt`: question first, one short plain paragraph (aim 300 to 600 characters, 3 to 4
-   sentences, never over-contextualized), stating the decision, threshold, and deliverables by type tied to operational
-   use, leaving exact calendar date spans, unit rates, fallback clauses, prescribed sub-stream checklists, CSV column
-   inventories, and accuracy criteria inside the governing PDF in `target/`. No method, file name, role, working
-   instruction (`showing how you got from the records to every figure`), trailing document list, or AI-hedging tells
-   (`tightest figures`, `honestly support`); `voice-check.py taskNN` exits 0. Deliverables: a CSV, a workbook and at most
-   a deck.
+   sentences, never over-contextualized), stating the decision, criterion, and deliverables by type tied to operational
+   use, leaving exact calendar date spans, scope definitions, and operational conventions inside the context document in
+   `target/` (never clone a boilerplate "Policy PDF §3 Required Forecasts" frame across tasks). No method, file name,
+   role, working instruction, trailing document list, or AI-hedging tells; `voice-check.py taskNN` exits 0.
 8. **`pipeline.json`**: status `DESIGN`, stage 2, precut exit 0 and template_check exit 0 with the date, resume `/build taskNN from 3`.
 
 ## Speed and limits

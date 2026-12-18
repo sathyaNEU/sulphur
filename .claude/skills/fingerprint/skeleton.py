@@ -44,15 +44,24 @@ CLOSED = os.path.join(HERE, "corpus", "closed_strategies.json")
 CARDS = os.path.join(HERE, "cards")
 RULE_FROM = "2026-11-11T15:58:00Z"
 COMBINATION_RULE_FROM = "2026-12-13"
+REAL_DATA_STEP_RULE_FROM = "2026-12-17"
 LIST_KEYS = ("lessons", "mechanisms", "detection", "moves", "file_roles")
 VOCAB_OF = {"decision_form": "decision_forms", "answer_pattern": "answer_patterns",
-            "combination_structure": "combination_structures", "lessons": "lessons",
-            "detection": "detections", "moves": "moves", "file_roles": "file_roles"}
+            "combination_structure": "combination_structures", "step_kinds": "step_kinds",
+            "lessons": "lessons", "detection": "detections", "moves": "moves", "file_roles": "file_roles"}
+SLUG_STOP_TOKENS = {
+    "a", "an", "and", "at", "by", "for", "from", "in", "into", "of", "on", "or", "per", "the", "to", "via", "with",
+    "analysis", "bias", "check", "choice", "continuous", "data", "discrete", "dynamic", "effect", "effects", "error",
+    "errors", "estimate", "estimation", "factor", "fit", "form", "group", "groups", "index", "level", "linear",
+    "method", "model", "models", "multi", "non", "panel", "pattern", "process", "rate", "rates", "record", "records",
+    "risk", "sample", "scale", "selection", "shift", "single", "source", "state", "step", "steps", "structure",
+    "system", "target", "test", "time", "two", "unit", "units", "value", "window",
+}
 # Elements every task carries, which identify nothing: they never count as a match.
 GENERIC_PATTERNS = {"shortcuts_land_on_distinct_wrong_answers", "robust_call_figures_graded", "figure_crosses_bar",
                     "naive_set_swaps_members"}
-# Decision forms too common to identify a skeleton on their own. Note: set_over_threshold removed 2026-12-13
-# after client auditor flagged 9 submissions sharing the per-unit-threshold house shell.
+# Decision forms too common to identify a skeleton on their own in compare().
+# Note: house_shell saturation from 2026-12-17 onward still enforces recency/count limits on ALL forms.
 GENERIC_FORMS = {"go_hold_stop_on_figure", "forecast_figure_with_range", "rank_n_name_one",
                  "pick_one_of_few_options", "dial_or_cap_setting"}
 GENERIC_MOVES = {"variant_sweep_holds_call", "back_test_select_estimator", "bridge_by_contribution"}
@@ -77,7 +86,7 @@ load_library = _load_library_file
 
 def load_closed():
     """Load the client's 55 Overused Stumping Strategies, closed settings, synonym lesson families,
-    and Fellow-ID retired lessons and house templates."""
+    concept-level banned lesson patterns, and Fellow-ID retired lessons and house templates."""
     try:
         data = json.load(open(CLOSED))
     except Exception:
@@ -98,6 +107,7 @@ def load_closed():
     for b in data.get("banned_combination_structures") or []:
         if isinstance(b, dict) and b.get("id"):
             banned_combos[b["id"]] = b.get("reason") or "permanently retired house template"
+    banned_patterns = [p for p in (data.get("banned_lesson_patterns") or []) if isinstance(p, dict) and p.get("pattern")]
     return {
         "strategies": data.get("strategies") or [],
         "by_key": by_key,
@@ -105,6 +115,7 @@ def load_closed():
         "families": data.get("synonym_families") or {},
         "closed_settings": data.get("closed_settings") or [],
         "own_banned": own_banned,
+        "banned_patterns": banned_patterns,
         "banned_combos": banned_combos,
         "as_of": data.get("as_of") or "",
     }
@@ -144,6 +155,15 @@ def validate(sk, vocab):
     if cs is not None:
         if not isinstance(cs, str) or cs not in (vocab.get("combination_structures") or {}):
             errs.append("skeleton.combination_structure %r is not a key in skeleton_vocab.json combination_structures" % (cs,))
+    skinds = sk.get("step_kinds")
+    if skinds is not None:
+        valid_kinds = vocab.get("step_kinds") or {}
+        if not isinstance(skinds, list) or not skinds:
+            errs.append("skeleton.step_kinds must be a non-empty list when supplied")
+        else:
+            bad_k = [x for x in skinds if x not in valid_kinds]
+            if bad_k:
+                errs.append("skeleton.step_kinds keys not in skeleton_vocab.json step_kinds: %s" % ", ".join(map(str, bad_k)))
     for k in LIST_KEYS:
         v = sk.get(k)
         if not isinstance(v, list) or not v:
@@ -263,14 +283,42 @@ def _closed_setting_hits(cand, closed_settings):
     return hits
 
 
-def findings(cand, cards, vocab=None, enforce_closed=True):
+def _slug_tokens(slug):
+    toks = [t for t in re.split(r"[^a-z0-9]+", str(slug or "").lower()) if len(t) >= 3 and t not in SLUG_STOP_TOKENS]
+    return set(toks)
+
+
+def _banned_pattern_hits(cand, sk, banned_patterns):
+    me = cand.get("task") or ""
+    blob = " | ".join(
+        list(sk.get("lessons") or [])
+        + list(sk.get("mechanisms") or [])
+        + [str(cand.get(k) or "") for k in ("driver", "driver_concrete", "stump")]
+    ).lower()
+    if not blob.strip():
+        return []
+    hits = []
+    for bp in banned_patterns:
+        if me in (bp.get("exclude_tasks") or []):
+            continue
+        try:
+            m = re.search(bp["pattern"], blob, re.I)
+        except re.error:
+            m = None
+        if m:
+            hits.append((bp.get("id", "BP"), bp.get("family", ""), m.group(0)[:60], bp.get("reason", "")))
+    return hits
+
+
+def findings(cand, cards, vocab=None, enforce_closed=True, force_strict=False):
     """Guard findings for a candidate card: [{level, rule, msg, against, fix}]. Never cleared by differentiation.
-    Set enforce_closed=False only in selftest when replaying historical pre-closed-list accepted examples."""
+    Set enforce_closed=False only in selftest when replaying historical pre-closed-list accepted examples.
+    Set force_strict=True to audit an older/spent build under full 2026-12-17 rules."""
     vocab = vocab or load_vocab()
     closed = load_closed()
     pstat = pipeline_statuses()
     out = []
-    gf = grandfathered(cand)
+    gf = False if force_strict else grandfathered(cand)
     me = cand.get("task")
     def add(level, rule, msg, against=(), fix=""):
         if gf and level == "BLOCK":
@@ -363,18 +411,19 @@ def findings(cand, cards, vocab=None, enforce_closed=True):
             add("WARN", "skeleton.lesson_once", "the lesson the call turns on (%s) is already taught once (%s)"
                 % (lessons[0], sat[lessons[0]][0]), sat[lessons[0]])
 
-    # Own approved/submitted method non-reuse by exact key AND synonym family (so renaming a tag never hides a repeat,
-    # and live pipeline.json SUBMITTED/APPROVED status eliminates any 24-hour approval logging lag), PLUS explicitly
-    # returned Fellow-ID retired lessons (own_banned_lessons in closed_strategies.json).
+    # Own approved/submitted method non-reuse by exact key, synonym family, concept-level banned regexes,
+    # AND slug-token overlap (so minting a bespoke slug never hides a Fellow-ID repeat).
     ours_entries = entries_from_cards(others)
     own_committed = [e for e in ours_entries if not e["lineage"] and (
         e["status"] == "approved" or pstat.get(e["task"]) in ("APPROVED", "SUBMITTED"))]
     own_banned = closed.get("own_banned") or {}
     if enforce_closed:
         fam_to_committed = {}
+        committed_slugs = []
         for e in own_committed:
             for cl in (e["skeleton"].get("lessons") or []):
                 fam_to_committed.setdefault(fam_of.get(cl, cl), []).append("%s (%s)" % (e["id"], cl))
+                committed_slugs.append((cl, e["id"]))
         for les in lessons:
             if les in own_banned:
                 add("BLOCK", "skeleton.own_approved_lesson",
@@ -390,6 +439,38 @@ def findings(cand, cards, vocab=None, enforce_closed=True):
                     "reviewers flag Fellow-ID method reuse even in a new domain" % (les, fam),
                     hits[:6],
                     "replace this step with a method family none of our approved/submitted builds use (skeleton.py open)")
+                continue
+            # Slug-token near-clone guard against renamed bespoke slugs
+            ltoks = _slug_tokens(les)
+            if len(ltoks) >= 2:
+                near_hits = []
+                for b_les in own_banned:
+                    btoks = _slug_tokens(b_les)
+                    inter = ltoks & btoks
+                    jacc = len(inter) / float(len(ltoks | btoks)) if (ltoks | btoks) else 0.0
+                    if len(inter) >= 3 or (len(inter) >= 2 and jacc >= 0.55):
+                        near_hits.append("banned:%s (%s)" % (b_les, "+".join(sorted(inter))))
+                for c_les, cid in committed_slugs:
+                    if c_les == les:
+                        continue
+                    ctoks = _slug_tokens(c_les)
+                    inter = ltoks & ctoks
+                    jacc = len(inter) / float(len(ltoks | ctoks)) if (ltoks | ctoks) else 0.0
+                    if len(inter) >= 3 or (len(inter) >= 2 and jacc >= 0.55):
+                        near_hits.append("%s:%s (%s)" % (cid, c_les, "+".join(sorted(inter))))
+                if near_hits:
+                    add("BLOCK", "skeleton.lesson_slug_near_clone",
+                        "lesson %s shares core technical tokens with a retired or committed Fellow-ID lesson (%s): "
+                        "coining a renamed slug does not clear Fellow-ID method reuse" % (les, "; ".join(sorted(set(near_hits))[:4])),
+                        sorted(set(near_hits))[:4],
+                        "redesign around a genuinely different analytical mechanism rather than renaming a prior lesson")
+
+        # Concept-level banned pattern audit across lessons, mechanisms, driver, and stump
+        for bpid, bpfam, match_txt, reason in _banned_pattern_hits(cand, sk, closed.get("banned_patterns") or []):
+            add("BLOCK", "skeleton.banned_lesson_alias",
+                "matches banned/retired Fellow-ID concept %s (%s) via %r: %s" % (bpid, bpfam, match_txt, reason),
+                [bpid, bpfam],
+                "replace this mechanism completely; renaming a retired or approved lesson into a new slug is blocked")
 
     # Live in-flight collision check across synonym families: colliding with a build in RUNS is a HARD BLOCK
     # (2026-12-13 audit returned eb2d6d23 and c6f70dbb for repeating state_dependent_observation_intensity across runs).
@@ -422,7 +503,7 @@ def findings(cand, cards, vocab=None, enforce_closed=True):
                 "combination_structure %r is permanently retired: %s" % (combo, banned_combos[combo]),
                 [combo],
                 "redesign around a genuinely different decision & combination architecture from skeleton_vocab.json combination_structures")
-        elif drawn_str >= COMBINATION_RULE_FROM and not combo:
+        elif (force_strict or drawn_str >= COMBINATION_RULE_FROM) and not combo:
             add("BLOCK", "skeleton.combination_structure_missing",
                 "cards drawn on or after %s must declare skeleton.combination_structure (proving the task does not reuse the retired additive-channels-vs-threshold template)" % COMBINATION_RULE_FROM,
                 [],
@@ -443,7 +524,32 @@ def findings(cand, cards, vocab=None, enforce_closed=True):
                     last3,
                     "choose a different combination_structure from skeleton_vocab.json")
 
-    # House shell check: never neutered by GENERIC_PATTERNS.
+        # Step-kind diversity & max-1 model-choice rule (2026-12-17 client ruling on f8e700dc):
+        # Every new draw/rebuild must mix genuinely different step kinds and have AT MOST ONE model_or_estimator_choice step.
+        skinds = sk.get("step_kinds")
+        if force_strict or drawn_str >= REAL_DATA_STEP_RULE_FROM:
+            if not isinstance(skinds, list) or len(skinds) < 3:
+                add("BLOCK", "skeleton.step_kinds_missing",
+                    "cards drawn on or after %s must declare skeleton.step_kinds (one key per independent step, >= 3 entries from skeleton_vocab.json step_kinds)" % REAL_DATA_STEP_RULE_FROM,
+                    [],
+                    "classify each independent step honestly in skeleton.step_kinds (definition_or_measurement_judgment, reconciliation_or_entity_linkage, attribution_or_causal_analysis, model_or_estimator_choice, decision_or_tradeoff_analysis)")
+            else:
+                if len(set(skinds)) < 2:
+                    add("BLOCK", "skeleton.homogeneous_step_kinds",
+                        "all %d independent steps have the same kind (%s): client ruling 2026-12-17 requires steps of genuinely different analytical kinds"
+                        % (len(skinds), skinds[0]),
+                        skinds,
+                        "mix distinct step kinds (e.g., a definition/measurement or linkage judgment, an attribution/causal analysis, and a decision/trade-off step)")
+                n_model = skinds.count("model_or_estimator_choice")
+                if n_model > 1:
+                    add("BLOCK", "skeleton.too_many_model_choice_steps",
+                        "declares %d model_or_estimator_choice steps (%s): client ruling 2026-12-17 allows AT MOST ONE model-choice step per task"
+                        % (n_model, ", ".join(skinds)),
+                        skinds,
+                        "replace extra model-choice tricks with a real-data definition/measurement judgment, entity/linkage reconciliation, attribution/causal question, or operational decision trade-off")
+
+    # House shell check: never neutered by GENERIC_PATTERNS, and from 2026-12-17 onward GENERIC_FORMS
+    # can no longer evade recency or corpus-wide saturation.
     form, pat = sk.get("decision_form"), sk.get("answer_pattern")
     live = [c for c in others if not c.get("architecture_spent")
             and pstat.get(c.get("task")) not in ("RETIRED", "RETURNED")
@@ -451,7 +557,22 @@ def findings(cand, cards, vocab=None, enforce_closed=True):
     committed_form = [e["id"] for e in own_committed if (e["skeleton"] or {}).get("decision_form") == form]
     shell = [c for c in live if form not in GENERIC_FORMS and pat and pat not in GENERIC_PATTERNS
              and (c.get("skeleton") or {}).get("answer_pattern") == pat]
-    if enforce_closed and form and form not in GENERIC_FORMS and len(committed_form) >= 2:
+    recent_forms = [
+        (str(c.get("drawn") or ""), c.get("task"), (c.get("skeleton") or {}).get("decision_form"))
+        for c in others
+        if not c.get("architecture_spent")
+        and pstat.get(c.get("task")) not in ("RETIRED", "RETURNED")
+        and (c.get("skeleton") or {}).get("decision_form")
+    ]
+    recent_forms.sort(reverse=True)
+    recent_same_form = [t for _, t, df in recent_forms[:4] if df == form]
+    if enforce_closed and form and (force_strict or drawn_str >= REAL_DATA_STEP_RULE_FROM) and len(recent_same_form) >= 2:
+        add("BLOCK", "skeleton.house_shell",
+            "decision form %s repeats %d of the last 4 live/committed draws (%s): vary the decision frame even for common forms"
+            % (form, len(recent_same_form), ", ".join(recent_same_form)),
+            recent_same_form,
+            "choose a decision_form not already used twice in the last 4 draws")
+    elif enforce_closed and form and form not in GENERIC_FORMS and len(committed_form) >= 2:
         add("BLOCK", "skeleton.house_shell",
             "decision form %s is already used by %d of our approved/submitted builds: reusing it again reads as a "
             "house template" % (form, len(committed_form)), committed_form[:8],
@@ -476,8 +597,11 @@ def findings(cand, cards, vocab=None, enforce_closed=True):
             [c.get("task") for c in live][:8],
             "switch to an under-used decision form")
     elif form and len(live) >= 4:
-        add("WARN", "skeleton.house_shell", "decision form %s is on %d live builds; vary it where the decision allows"
-            % (form, len(live)), [c.get("task") for c in live][:8])
+        lv_hs = "BLOCK" if (enforce_closed and (force_strict or drawn_str >= REAL_DATA_STEP_RULE_FROM)) else "WARN"
+        add(lv_hs, "skeleton.house_shell",
+            "decision form %s is already on %d live/committed builds; vary the decision frame"
+            % (form, len(live)), [c.get("task") for c in live][:8],
+            "pick an under-used decision_form from skeleton_vocab.json")
     return out
 
 
@@ -525,10 +649,10 @@ def load_candidate(arg, cards):
     raise SystemExit("no card for %s" % arg)
 
 
-def cmd_check(arg):
+def cmd_check(arg, enforce=False):
     cards = load_cards()
     cand = load_candidate(arg, cards)
-    fs = findings(cand, cards)
+    fs = findings(cand, cards, force_strict=enforce)
     sk = cand.get("skeleton") or {}
     if sk:
         pool = entries_from_cards([c for c in cards if c.get("task") != cand.get("task")]) + library_entries()
@@ -703,8 +827,8 @@ def cmd_selftest():
             print("  %s  %-58s %s" % ("PASS" if good else "FAIL", e["id"] + (" (an overlap the client's corpus holds)" if rules else ""),
                   "; ".join(sorted(rules)) or "no BLOCK"))
     print("  %s  every other accepted example clears as a new draw" % ("PASS" if ok else "FAIL"))
-    # Closed-list, Fellow-ID repeat, and 2026-12-13 anti-templating regression tests (enforce_closed=True):
-    print("closed-strategy, Fellow-ID, and 2026-12-13 anti-templating regression checks:")
+    # Closed-list, Fellow-ID repeat, and 2026-12-13 / 2026-12-17 anti-templating regression tests (enforce_closed=True):
+    print("closed-strategy, Fellow-ID, and 2026-12-13 / 2026-12-17 anti-templating regression checks:")
     vocab = load_vocab()
     closed = load_closed()
     fam_of = closed["fam_of"]
@@ -725,6 +849,32 @@ def cmd_selftest():
              if not carriers(les, teach) and les not in by_key and les not in own_banned
              and fam_of.get(les, les) not in own_fams and fam_of.get(les, les) not in runs_fams][:3]
 
+    # Pick an unused combination_structure and decision_form dynamically so selftest never goes stale as cards grow
+    recent_combos = sorted(
+        [(str(c.get("drawn") or ""), c.get("task"), (c.get("skeleton") or {}).get("combination_structure"))
+         for c in allc if not c.get("architecture_spent") and pstat.get(c.get("task")) not in ("RETIRED", "RETURNED")
+         and (c.get("skeleton") or {}).get("combination_structure")],
+        reverse=True,
+    )
+    last3_combos = {cs for _, _, cs in recent_combos[:3]}
+    banned_c = set((closed.get("banned_combos") or {}).keys())
+    open_combo = next((k for k in vocab["combination_structures"] if k not in banned_c and k not in last3_combos), "root_cause_reconciled_bridge")
+
+    live_form_counts = {}
+    recent_forms = sorted(
+        [(str(c.get("drawn") or ""), c.get("task"), (c.get("skeleton") or {}).get("decision_form"))
+         for c in allc if not c.get("architecture_spent") and pstat.get(c.get("task")) not in ("RETIRED", "RETURNED")
+         and (c.get("skeleton") or {}).get("decision_form")],
+        reverse=True,
+    )
+    for _, _, df in recent_forms:
+        live_form_counts[df] = live_form_counts.get(df, 0) + 1
+    last4_forms = [df for _, _, df in recent_forms[:4]]
+    open_form = next(
+        (k for k in vocab["decision_forms"] if live_form_counts.get(k, 0) == 0 and last4_forms.count(k) < 2),
+        next((k for k in vocab["decision_forms"] if live_form_counts.get(k, 0) <= 1 and last4_forms.count(k) < 2), "forecast_figure_with_range"),
+    )
+
     probes = [
         ("closed strategy + house shell + own approved reuse", {
             "task": "probe_closed_repeat", "architecture": 1, "drawn": "2026-12-13",
@@ -739,7 +889,7 @@ def cmd_selftest():
         ("2026-12-13 draw missing combination_structure", {
             "task": "probe_missing_combo", "architecture": 1, "drawn": "2026-12-13",
             "skeleton": {
-                "decision_form": "forecast_figure_with_range", "answer_pattern": "robust_call_figures_graded",
+                "decision_form": open_form, "answer_pattern": "robust_call_figures_graded",
                 "lessons": fresh,
                 "mechanisms": ["probe_missing"], "detection": ["second_source_at_other_grain"],
                 "moves": ["simulate_with_fitted_inputs"], "file_roles": ["primary_record", "second_grain_source"],
@@ -748,13 +898,46 @@ def cmd_selftest():
         ("retired state_dependent_observation_intensity blocked", {
             "task": "probe_mmpp_ban", "architecture": 1, "drawn": "2026-12-13",
             "skeleton": {
-                "decision_form": "forecast_figure_with_range", "answer_pattern": "robust_call_figures_graded",
-                "combination_structure": "multi_period_trajectory_or_timing",
+                "decision_form": open_form, "answer_pattern": "robust_call_figures_graded",
+                "combination_structure": open_combo,
                 "lessons": ["state_dependent_observation_intensity", fresh[0], fresh[1]],
                 "mechanisms": ["probe_mmpp"], "detection": ["second_source_at_other_grain"],
                 "moves": ["simulate_with_fitted_inputs"], "file_roles": ["primary_record", "second_grain_source"],
             },
         }, {"skeleton.own_approved_lesson"}),
+        ("renamed preferential polling slug blocked (task4 gap)", {
+            "task": "probe_renamed_polling", "architecture": 1, "drawn": "2026-12-17",
+            "driver": "Adaptive state-dependent polling intensity biases stationary exceedance until killed-generator OU MLE recovers it.",
+            "skeleton": {
+                "decision_form": open_form, "answer_pattern": "robust_call_figures_graded",
+                "combination_structure": open_combo,
+                "step_kinds": ["definition_or_measurement_judgment", "attribution_or_causal_analysis", "model_or_estimator_choice"],
+                "lessons": fresh,
+                "mechanisms": ["adaptive_state_dependent_polling_diffusion"],
+                "detection": ["second_source_at_other_grain"],
+                "moves": ["simulate_with_fitted_inputs"], "file_roles": ["primary_record", "second_grain_source"],
+            },
+        }, {"skeleton.banned_lesson_alias"}),
+        ("2026-12-17 draw missing step_kinds blocked", {
+            "task": "probe_missing_step_kinds", "architecture": 1, "drawn": "2026-12-17",
+            "skeleton": {
+                "decision_form": open_form, "answer_pattern": "robust_call_figures_graded",
+                "combination_structure": open_combo, "lessons": fresh,
+                "mechanisms": ["probe_step_kinds"], "detection": ["second_source_at_other_grain"],
+                "moves": ["simulate_with_fitted_inputs"], "file_roles": ["primary_record", "second_grain_source"],
+            },
+        }, {"skeleton.step_kinds_missing"}),
+        ("2026-12-17 draw with 3 model-choice steps blocked", {
+            "task": "probe_three_model_tricks", "architecture": 1, "drawn": "2026-12-17",
+            "skeleton": {
+                "decision_form": open_form, "answer_pattern": "robust_call_figures_graded",
+                "combination_structure": open_combo,
+                "step_kinds": ["model_or_estimator_choice", "model_or_estimator_choice", "model_or_estimator_choice"],
+                "lessons": fresh,
+                "mechanisms": ["probe_three_tricks"], "detection": ["second_source_at_other_grain"],
+                "moves": ["simulate_with_fitted_inputs"], "file_roles": ["primary_record", "second_grain_source"],
+            },
+        }, {"skeleton.homogeneous_step_kinds", "skeleton.too_many_model_choice_steps"}),
     ]
     for label, pcard, must_have in probes:
         blocks = {f["rule"] for f in findings(pcard, allc, enforce_closed=True) if f["level"] == "BLOCK"}
@@ -762,15 +945,17 @@ def cmd_selftest():
         ok &= good
         print("  %s  %-58s got %s" % ("PASS" if good else "FAIL", label, ", ".join(sorted(blocks)) or "none"))
 
-    probe = {"task": "probe_forecast", "architecture": 1, "drawn": "2026-12-13", "skeleton": {
-        "decision_form": "forecast_figure_with_range", "answer_pattern": "robust_call_figures_graded",
-        "combination_structure": "multi_period_trajectory_or_timing", "lessons": fresh,
+    probe = {"task": "probe_forecast", "architecture": 1, "drawn": "2026-12-17", "skeleton": {
+        "decision_form": open_form, "answer_pattern": "robust_call_figures_graded",
+        "combination_structure": open_combo,
+        "step_kinds": ["definition_or_measurement_judgment", "attribution_or_causal_analysis", "decision_or_tradeoff_analysis"],
+        "lessons": fresh,
         "mechanisms": ["probe_mechanism"], "detection": ["second_source_at_other_grain"],
         "moves": ["simulate_with_fitted_inputs"], "file_roles": ["primary_record", "second_grain_source", "schedule_or_plan"]}}
     blocks = [f for f in findings(probe, allc, enforce_closed=True) if f["level"] == "BLOCK"]
     good = len(fresh) == 3 and not blocks
     ok &= good
-    print("  %s  %-58s %s" % ("PASS" if good else "FAIL", "fresh open draw (%s)" % ", ".join(fresh),
+    print("  %s  %-58s %s" % ("PASS" if good else "FAIL", "fresh 2026-12-17 mixed-step draw (%s)" % ", ".join(fresh),
           "no BLOCK" if not blocks else "; ".join(f["rule"] for f in blocks)))
     print("SELFTEST %s" % ("PASS" if ok else "FAIL"))
     return 0 if ok else 1
@@ -812,7 +997,7 @@ def cmd_open():
         print("  %-42s %s%s" % (les, vocab["lessons"][les][:150],
                                 ("   [ours: " + ", ".join(live[les][:4]) + "]") if n else ""))
     print("%d genuinely open of %d lessons (%d vocab keys mapped to the 55 closed strategies; %d Fellow-ID retired). "
-          "Per James (2026-12-11) & client audit (2026-12-13), every step must turn on an open, non-colliding lesson."
+          "Per James (2026-12-11) & client audits (2026-12-13, 2026-12-17), every step must turn on an open, non-colliding lesson."
           % (len(rows), len(vocab["lessons"]), len(by_key), len(own_banned)))
     return 0
 
@@ -844,7 +1029,8 @@ def main(argv):
     if cmd == "closed":
         return cmd_closed()
     if cmd == "check" and len(argv) > 1:
-        return cmd_check(argv[1])
+        enforce = "--enforce" in argv[2:]
+        return cmd_check(argv[1], enforce=enforce)
     if cmd == "lessons":
         n = 1
         if "--min" in argv:

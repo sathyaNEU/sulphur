@@ -37,23 +37,29 @@ A deciding computation that is a sort, filter, join or stated score over shipped
 **Real public data from credible agencies/publishers (used as-is or deterministically packaged/subsetted without
 fabricating deciding outcome columns)** is the **ONLY permitted route for deciding data** from 2026-12-17 onward
 (examples: EIA-861/923/930, FERC Form 1, ENTSO-E, Elia, Ofgem, US Census, BLS, SEC EDGAR, CMS, NOAA, Eurostat, USGS,
-FAA/BTS, OECD, World Bank, UK ONS, national treasuries and grid operators).
+FAA/BTS, OECD, World Bank, UK ONS, national treasuries and grid operators). Past approved synthetic builds remain
+grandfathered; any new draw or rebuild from 2026-12-17 onward is gated by `template.planted_model_race_generated`,
+`template.synthetic_pack_retired`, and `construction_tells.py`.
+
 1. **Real data decides the answer.** Every column that determines a hard step's result and the final recommendation MUST
-   come from verifiable real public records, NEVER from `np.random` / author-written formulas simulating outcomes.
+   come from verifiable real public records, NEVER from `np.random` / author-written formulas, disjoint
+   `simulate_world1/2/3` streams, exact round row grids (`1,600 x 60`, `800 x 160`, `20,000` exact intervals), or
+   standard-normal `N(0,1)` latent indices.
 2. **Real publisher mess included.** Preserve the real source's actual quirks (missing flags, vintage restatements,
-   unit conventions, crosswalk gaps, reporting-boundary differences, publisher footnotes) instead of injecting synthetic
-   boilerplate mess.
-3. **Transparent provenance in `metadata.json`.** Every file in `target/` MUST record its real public `source` (agency +
-   dataset title + URL/identifier), `pull_date`, `license`, and deterministic packaging script (never "Synthetic",
-   "Simulated operational archive", or "process model" for deciding files).
-4. **No planted model contests in governing documents.** Governing PDFs/memos pin only business WHAT definitions
+   unit conventions, crosswalk gaps, reporting-boundary differences, publisher footnotes) so cleaning, linking, and
+   definition choices are genuine analytical judgments the solver must defend.
+3. **Transparent provenance in `metadata.json` and `card.spine.source`.** Every file in `target/` MUST record its real
+   public `source` (agency + dataset title + URL/identifier), `pull_date`, `license`, and deterministic packaging script
+   (never "Synthetic", "Simulated operational archive", or "process model" for deciding files).
+4. **No planted model contests or Gen-2 policy-PDF wrappers.** Governing PDFs/memos pin only business WHAT definitions
    (decision rule, threshold, population, window, scope, exclusions, cost/price basis). NEVER write holdout RMSE/MAPE/
-   Brier, BIC, CV, or diagnostic-test model-selection rules into any shipped document (`template.planted_model_race_contest`).
-5. **Reproducible packaging, zero fabrication.** `pack.py` / `build.py` may deterministically download/unpack/slice/
-   package cached real public extracts and compile the business-scope governing brief, asserting row counts and checksums,
-   NEVER fabricating, corrupting, padding, or generating outcome series from author-chosen formulas.
-6. **Legacy synthetic builds pre-2026-12-17** are grandfathered ONLY if already `APPROVED`; any live unapproved build
-   with synthetic deciding data is flagged by `template_check.py` and must be rebuilt on real public data before upload.
+   Brier, BIC, CV, or diagnostic-test model-selection rules (`template.planted_model_race_contest`) and NEVER clone the
+   Gen-2 "Policy PDF Section 3 Required Forecasts + Provisional vs. Ratified XLSX tier table + SQLite cutover" wrapper.
+5. **Reproducible packaging and construction-tell checks.** `pack.py` / `build.py` may deterministically
+   download/unpack/slice/package cached real public extracts and compile the business-scope governing brief, asserting
+   row counts and checksums, NEVER fabricating, corrupting, or generating outcome series. `construction_tells.py taskNN`
+   screens the build for dead bands, noiseless constants, clamped window edges, disjoint multi-world simulators, and
+   textbook `N(0,1)` round grids.
 
 ## 3. Roles and the input gates
 

@@ -1,40 +1,44 @@
 #!/usr/bin/env python3
 """template_check.py -- Mandatory post-architect planted-model-race, structural clone & anti-template gate (2026-12-13 / 2026-12-17).
 
-    python3 .claude/skills/fingerprint/template_check.py taskNN
+    python3 .claude/skills/fingerprint/template_check.py taskNN [--enforce]
     python3 .claude/skills/fingerprint/template_check.py --all
     python3 .claude/skills/fingerprint/template_check.py --selftest
 
 Run immediately after stump-architect finishes Stages 0-2 (before Stage 3 pack generation) and again
-inside precut.py and gates.py. Refuses any draw (drawn >= 2026-12-17, not APPROVED/RETIRED) that
-violates the 2026-12-17 Planted Model Races policy (guidelines/client/planted-model-races-2026-12-17.md),
-and any draw (drawn >= 2026-12-13, not APPROVED/RETIRED) that reuses the client-banned 9-submission
-house skeleton (guidelines/client/anti-templating-audit-2026-12-13.md) or clones an existing build.
+inside precut.py and gates.py. Refuses any draw that:
+  - violates the 2026-12-17 Planted Model Races policy (guidelines/client/planted-model-races-2026-12-17.md),
+  - reuses the client-banned 2026-12-13 Gen-1 additive house skeleton (anti-templating-audit-2026-12-13.md),
+  - reuses the client-banned 2026-12-17 Gen-2 synthetic 3-stream estimator-trick recipe
+    (anti-templating-audit-2026-12-17.md: policy PDF with required forecasts + 3 disjoint simulated streams
+    each hiding 1 math trick + unit-cutover/SQLite/Provisional-vs-Ratified wrapper + ratified tier table),
+  - uses 100% or partial synthetic/generated deciding data on draws >= 2026-12-17 (past approved builds stay grandfathered),
+  - games skeleton.combination_structure labels against the actual combine equation, or
+  - clones the structural shape of an existing live, submitted, or approved build.
 
-Eight structural and provenance checks:
-  1. template.parallel_channels           BLOCK  per-unit sum of 3-4 parallel additive channels (thresholded,
-                                                 capped, budgeted, OR ranked) or banned/missing combination_structure
-  2. template.cleaning_boilerplate        BLOCK  >=3 of 4 boilerplate opening tells (mixed ISO/day-first dates,
-                                                 exact batch retry duplicates, TEST/CANCELLED/SANDBOX rows,
-                                                 generic administrative CSV distractor pair) or exact Layer-1 clone
-  3. template.closeout_scaffold           BLOCK  F1/F2/F3 closed-archive scaffold, drop-one lattice, or Cartesian
-                                                 method grid leaking into Build brief goldens, submission.md, or XLSX
-  4. template.structural_clone            BLOCK  6-axis structural vector (combination_structure, decision_form,
-                                                 unit_grain, input_format_mix, deliverable_set, cleaning_archetype)
-                                                 repeats combination_structure+decision_form of last 4 draws or any
-                                                 approved/submitted build, or matches >=4/6 axes of any live build
-  5. template.skeleton_guard              BLOCK  any hard BLOCK from skeleton.py (closed strategies, Fellow-ID
-                                                 approved/retired lessons incl. state_dependent_observation_intensity,
-                                                 in-flight RUNS collision, house shell, or skeleton clone)
-  6. template.rubric_balance              WARN/  step shares + REC (15) + IF (10) mismatch from 100 or <2 hard steps
-                                          BLOCK  unable to hold a 2-hard-step miss <= 45/100
-  7. template.format_monoculture          WARN   pack relies solely on flat CSVs + 1 PDF without format diversity
-  8a. template.planted_model_race_generated BLOCK deciding outcome columns come from author-generated/simulated data
-                                                  or RNG formulas instead of verified real public data (2026-12-17 ban;
-                                                  WARN on pre-2026-12-17 live builds)
-  8b. template.planted_model_race_contest   BLOCK shipped governing document or design note sets up a model-selection
-                                                  contest (lowest holdout RMSE/MAPE/Brier, BIC, CV, or diagnostic-test
-                                                  winner; 2026-12-17 ban; WARN on pre-2026-12-17 live builds)
+Twelve structural and provenance checks:
+  1. template.parallel_channels             BLOCK  per-unit sum of 3-4 parallel additive channels (Gen-1 retired)
+  2. template.cleaning_boilerplate          BLOCK  >=3/4 Gen-1 boilerplate opening tells
+  3. template.closeout_scaffold             BLOCK  F1/F2/F3 closed-archive scaffold, drop-one lattice, or method grid
+  4. template.gen2_three_stream_recipe      BLOCK  >=3/6 tells of the retired 2026-12-17 Gen-2 factory recipe
+  5. template.synthetic_pack_retired        BLOCK  pure synthetic/simulated pack on draws >= 2026-12-17
+  6. template.combo_honesty                 BLOCK  declared combination_structure contradicts actual combine math
+  7. template.structural_clone              BLOCK  7-axis vector (combination_structure, decision_form, unit_grain,
+                                                   input_format_mix via Jaccard >= 0.70, deliverable_set,
+                                                   cleaning_archetype, recipe_family) repeats recent/committed pair
+                                                   or matches >=4/7 axes of any live/approved build
+  8. template.skeleton_guard                BLOCK  any hard BLOCK from skeleton.py (closed strategies, Fellow-ID
+                                                   banned/approved lessons & concept aliases, step_kinds diversity
+                                                   & max-1 model-choice, RUNS collision, house shell)
+  9. template.rubric_balance                WARN/  step shares + REC (15) + IF (10) mismatch or <2 hard steps
+                                            BLOCK  unable to hold a 2-hard-step miss <= 45/100
+ 10. template.format_monoculture            WARN   pack relies solely on flat CSVs + 1 PDF without format diversity
+ 11a. template.planted_model_race_generated BLOCK  deciding outcome columns come from author-generated/simulated data
+                                                   or RNG formulas instead of verified real public data (2026-12-17 ban;
+                                                   WARN on pre-2026-12-17 live builds)
+ 11b. template.planted_model_race_contest   BLOCK  shipped governing document or design note sets up a model-selection
+                                                   contest (lowest holdout RMSE/MAPE/Brier, BIC, CV, or diagnostic-test
+                                                   winner; 2026-12-17 ban; WARN on pre-2026-12-17 live builds)
 
 Zero token cost; spawns no agent; exit 0 on PASS/WARN, exit 1 on any BLOCK.
 """
@@ -49,6 +53,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent.parent
 CARDS_DIR = HERE / "cards"
 ENFORCE_FROM = "2026-12-13"
+ENFORCE_GEN2_FROM = "2026-12-17"
 PLANTED_RACE_FROM = "2026-12-17"
 
 if str(HERE) not in sys.path:
@@ -78,6 +83,13 @@ def _read_text(path, limit=None):
         return ""
 
 
+def _read_json(path):
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
 def _section(note_text, heading):
     m = re.search(r"^##\s+" + re.escape(heading) + r"\s*$(.*?)(?=^##\s+|\Z)", note_text, re.M | re.S)
     return m.group(1).strip() if m else ""
@@ -92,15 +104,28 @@ def _xlsx_sheets(path):
         return []
 
 
+def _target_files_of(tdir):
+    t_sub = tdir / "target"
+    if t_sub.is_dir():
+        return sorted(f.name for f in t_sub.rglob("*") if f.is_file())
+    t_zip = tdir / "target.zip"
+    if t_zip.is_file():
+        try:
+            with zipfile.ZipFile(t_zip) as zf:
+                return sorted(Path(n).name for n in zf.namelist() if not n.endswith("/") and not n.startswith("__MACOSX"))
+        except Exception:
+            pass
+    return []
+
+
 def _extract_cleaning_tells(card, note_text, target_files):
-    """Detect Michael's 4-piece boilerplate Layer-1 cleaning opening."""
+    """Detect Michael's 4-piece Gen-1 boilerplate Layer-1 cleaning opening."""
     layer1_str = " ".join(card.get("layer1") or []) if isinstance(card, dict) else ""
     brief = _section(note_text, "Build brief")
     deep = _section(note_text, "Deep reasoning")
     blob = (layer1_str + "\n" + brief + "\n" + deep).lower()
 
     tells = []
-    # (a) Mixed ISO YYYY-MM-DD and day-first DD/MM/YYYY dates
     has_iso_dmy = bool(re.search(
         r"(?:mixed|both|dual).{0,60}(?:iso|yyyy-mm-dd).{0,60}(?:dd/mm/yyyy|day-first|european|portuguese|french|italian|british|german)"
         r"|(?:dd/mm/yyyy|day-first).{0,60}(?:iso|yyyy-mm-dd)",
@@ -109,7 +134,6 @@ def _extract_cleaning_tells(card, note_text, target_files):
     if has_iso_dmy:
         tells.append("mixed_iso_dmy_dates")
 
-    # (b) Exact batch retry / retransmission duplicate rows
     has_retries = bool(re.search(
         r"\b(?:batch\s+retr|retransmission\s+dup|exact\s+(?:batch\s+)?dup|duplicate\s+(?:nightly|batch|scada|extract|upload|feed|sync|retry)|"
         r"retried\s+(?:batch|extract|rows|exports)|repeated\s+batch)",
@@ -118,7 +142,6 @@ def _extract_cleaning_tells(card, note_text, target_files):
     if has_retries:
         tells.append("batch_retry_duplicates")
 
-    # (c) TEST / CANCELLED / SANDBOX status rows stripped up front
     has_status_junk = bool(re.search(
         r"\b(?:test\s*/\s*cancelled|cancelled\s*/\s*test|test,\s*cancelled|sandbox\s+(?:rows|entries|records)|"
         r"cancelled\s+test|test\s+and\s+cancelled|diagnostic\s*/\s*test|non-active\s+test)\b",
@@ -127,7 +150,6 @@ def _extract_cleaning_tells(card, note_text, target_files):
     if has_status_junk:
         tells.append("test_cancelled_sandbox_rows")
 
-    # (d) Generic administrative/facilities/fleet/vegetation CSV distractor pair
     fn_blob = " ".join(target_files).lower() + "\n" + brief.lower() + "\n" + layer1_str.lower()
     admin_dist_hits = re.findall(
         r"\b(?:fleet|fuel|diesel|vehicle|vegetation|trimming|facilities|office_lease|headquarters|parking|canteen|"
@@ -163,6 +185,189 @@ def _extract_input_formats(note_text, target_files):
     return "+".join(sorted(exts))
 
 
+def _format_set(fmt_str):
+    if not fmt_str or fmt_str in ("unknown", "csv_plus_pdf_only"):
+        return set()
+    return {x for x in fmt_str.split("+") if x}
+
+
+def _formats_match(fmt_a, fmt_b):
+    """Jaccard >= 0.70 on extension sets (fixes blind spot where 6/7 identical extensions counted as 0 match)."""
+    if fmt_a == fmt_b and fmt_a not in ("unknown", ""):
+        return True
+    sa, sb = _format_set(fmt_a), _format_set(fmt_b)
+    if len(sa) >= 3 and len(sb) >= 3:
+        inter = len(sa & sb)
+        union = len(sa | sb)
+        return union > 0 and (inter / float(union)) >= 0.70
+    return False
+
+
+def _is_pure_synthetic(card, note_text, meta):
+    """Detect whether the build relies purely on synthetic/simulated data with no real public/empirical dataset."""
+    spine_src = str(((card or {}).get("spine") or {}).get("source") or "").strip().lower()
+    prov_sec = _section(note_text, "Data provenance").lower()
+    meta_files = meta.get("files") if isinstance(meta, dict) else None
+    file_srcs = " ".join(str(f.get("source") or "") for f in (meta_files or []) if isinstance(f, dict)).lower()
+    meta_lic = str((meta or {}).get("license") or "").lower()
+    combined = " | ".join([spine_src, prov_sec, file_srcs, meta_lic])
+
+    real_markers = bool(re.search(
+        r"\b(?:public\s+dataset|real\s+(?:public|empirical|government|regulatory|agency|historical|clinical|census|registry|administrative)|"
+        r"https?://|doi:|kaggle|zenodo|data\.gov|eurostat|fred\b|sec\s+edgar|cms\s+open|noaa|usgs|epa\s+|cdc\s+|"
+        r"bureau\s+of\s+labor|census\s+bureau|world\s+bank|oecd|imf|ons\.gov|abs\.gov|statcan|eia\.gov|ferc|"
+        r"huggingface|uci\s+ml|github\.com/|zenodo\.org|figshare|dataverse|nhanes|mimic|faers|hmrc|fda|bts\.gov|faa|"
+        r"real_public:|real_empirical:)\b",
+        combined, re.I,
+    ))
+    synth_markers = bool(re.search(
+        r"\b(?:synthetic|simulated|generated\s+by|pack\.py|core\.py|no\s+public\s+data|authored\s+under)\b",
+        combined, re.I,
+    ))
+    if real_markers:
+        return False, "real/public empirical provenance found"
+    if synth_markers or spine_src in ("synthetic", "simulated", "generated"):
+        return True, "spine/metadata/provenance declares purely synthetic or simulated data with no real empirical source"
+    return False, "provenance not explicitly synthetic"
+
+
+def _classify_cleaning_archetype(card, note_text, target_files, tells, is_synth):
+    """Classify Layer-1 hygiene into meaningful archetypes so Gen-2 wrappers match each other instead of hiding behind 'custom_domain_hygiene'."""
+    if len(tells) >= 3:
+        return "boilerplate_quartet"
+    l1_blob = (
+        " ".join(card.get("layer1") or []) + "\n"
+        + _section(note_text, "Build brief") + "\n"
+        + " ".join(target_files)
+    ).lower()
+    has_cutover = bool(re.search(r"\b(?:cutover|unit\s+transition|basis\s+cutover|deci-|scale\s+cutover|firmware\s+v1|reporting[- ]basis)\b", l1_blob))
+    has_sqlite = bool(re.search(r"\b(?:sqlite|\.sqlite|\.db)\b", l1_blob))
+    has_prov_rat = bool(re.search(r"\b(?:provisional|ratified|superseded_prelim|finalized\s+audit_version)\b", l1_blob))
+    if has_cutover and has_sqlite and has_prov_rat:
+        return "gen2_cutover_sqlite_provisional"
+    if has_cutover and has_sqlite:
+        return "unit_cutover_plus_sqlite"
+    if tells:
+        return "mixed:" + ",".join(sorted(tells))
+    return "real_data_empirical_mess" if not is_synth else "synthetic_custom_hygiene"
+
+
+def _detect_gen2_recipe(card, note_text, prompt_txt, core_txt, sub_txt, docs_txt, target_files, meta):
+    """Detect the retired 2026-12-17 Gen-2 factory recipe (task6/task22/task23/task4 pattern):
+    Policy PDF with required forecasts + 3 disjoint simulated streams each hiding 1 estimator trick +
+    cutover/SQLite/Provisional-vs-Ratified wrapper + ratified tier/ceiling table + JSON/CSV + XLSX."""
+    tells = []
+    sk = (card or {}).get("skeleton") or {}
+    fn_low = [f.lower() for f in target_files]
+    blob = (
+        str((card or {}).get("driver") or "") + "\n"
+        + str((card or {}).get("stump") or "") + "\n"
+        + _section(note_text, "Independent steps") + "\n"
+        + _section(note_text, "Build brief") + "\n"
+        + sub_txt[:4500] + "\n"
+        + docs_txt[:6000]
+    ).lower()
+
+    # Tell 1: Synthetic policy/governance PDF enumerating 3 target forecasts/quantities
+    has_policy_pdf = any(
+        f.endswith(".pdf") and any(w in f for w in ("policy", "standard", "directive", "charter", "governance", "schedule"))
+        for f in fn_low
+    )
+    has_numbered_3_targets = bool(re.search(
+        r"(?:section\s+3\.1.{0,500}section\s+3\.2.{0,500}section\s+3\.3|"
+        r"section\s+2\.1.{0,500}section\s+2\.2.{0,500}section\s+2\.3|"
+        r"4\.\s+[\w\s-]{4,50}.{0,400}5\.\s+[\w\s-]{4,50}.{0,400}6\.\s+[\w\s-]{4,50}|"
+        r"required\s+forecasts|target\s+202\d\s+\w+\s+quantities|workstream\s+reliability\s+targets|statutory\s+ranking\s+criterion)",
+        blob, re.S,
+    ))
+    if has_policy_pdf and has_numbered_3_targets:
+        tells.append("policy_pdf_required_forecasts")
+
+    # Tell 2: 3 disjoint streams each decided by an estimator/identification trick (>=2 model-choice steps)
+    skinds = sk.get("step_kinds") or []
+    trick_terms = re.findall(
+        r"\b(?:blind\s+deconvolution|non-minimum-phase|warped-fpca|feynman-kac|killed-generator|killed-ou|"
+        r"invariant\s+causal\s+prediction|latent-regime\s+prior-shift|tail[- ]copula|shared-volatility|"
+        r"minimum-volume\s+(?:enclosing\s+)?simplex|power-law\s+(?:network|karst)\s+tomography|directlingam|"
+        r"non-gaussian\s+pml|cumulant\s+gmm|heckman.{0,15}wooldridge|robins\s+(?:longitudinal\s+)?g-(?:formula|method)|"
+        r"proximal\s+negative[- ]control|slutsky\s+asymmetry|choo-siow|notch\s+bunching|storage\s+euler|"
+        r"sobi\s+unmixing|operator-level\s+statistical|inverse\s+problem|spectral\s+factorization)\b",
+        blob,
+    )
+    has_3_disjoint_streams = bool(re.search(
+        r"(?:three|3)\s+(?:completely\s+)?(?:disjoint|independent)\s+(?:operator-level\s+|environmental\s+|simulated\s+|operational\s+|statistical\s+)?(?:archives?|streams?|pillars?|workstreams?)",
+        blob,
+    ))
+    if (skinds.count("model_or_estimator_choice") >= 2) or (len(set(trick_terms)) >= 3) or (has_3_disjoint_streams and len(set(trick_terms)) >= 2):
+        tells.append("three_disjoint_estimator_tricks(%d_terms)" % len(set(trick_terms)))
+
+    # Tell 3: Gen-2 Layer-1 wrapper (unit/basis cutover + SQLite + Provisional-vs-Ratified / FINALIZED restatement)
+    l1_blob = (" ".join(card.get("layer1") or []) + "\n" + " ".join(fn_low) + "\n" + docs_txt[:4000]).lower()
+    has_cutover = bool(re.search(r"\b(?:cutover|unit\s+transition|deci-|reporting[- ]basis|firmware\s+v1)\b", l1_blob))
+    has_sqlite = any(f.endswith((".sqlite", ".db", ".sqlite3")) for f in fn_low) or ("sqlite" in l1_blob)
+    has_prov_rat = bool(re.search(r"\b(?:provisional[_a-z0-9]*|ratified[_a-z0-9]*|superseded_prelim|finalized\s+audit)\b", l1_blob))
+    if sum([has_cutover, has_sqlite, has_prov_rat]) >= 3:
+        tells.append("gen2_layer1_cutover_sqlite_provisional")
+
+    # Tell 4: Ratified tier/band/ceiling table in auxiliary XLSX workbook
+    has_param_xlsx = any(
+        f.endswith(".xlsx") and any(w in f for w in ("parameter", "track", "schedule", "tariff", "envelope", "tier"))
+        for f in fn_low
+    )
+    has_tier_table = bool(re.search(
+        r"(?:tier-?1.{0,120}tier-?2.{0,120}tier-?3|"
+        r"ratified\s+(?:november|october|december|202\d)\s+\w*\s*(?:track|tier|schedule|parameter)|"
+        r"base\s+tranche.{0,100}expansion|cp-0.{0,80}cp-1.{0,80}cp-2|"
+        r"annual\s+sla\s+(?:risk|loss)\s+(?:ceiling|exposure))",
+        blob, re.S,
+    ))
+    if has_param_xlsx and has_tier_table:
+        tells.append("ratified_tier_table_combine")
+
+    # Tell 5: Multi-world synthetic simulator architecture in core.py (simulate_world1/2/3 or round grid + N(0,1))
+    world_sim_defs = re.findall(r"\bdef\s+(?:simulate|gen|generate)_(?:world|stream|step|archive|pillar)\s*[123]\b", core_txt or "")
+    is_synth, _ = _is_pure_synthetic(card, note_text, meta)
+    has_std_norm_grid = bool(core_txt and re.search(r"\b(?:mu\s*=\s*0\.0|sd_stat\s*=\s*1\.0)\b", core_txt) and re.search(r"\b(?:20000|1600|40000|42000)\b", core_txt))
+    if len(set(world_sim_defs)) >= 2 or (is_synth and has_std_norm_grid):
+        tells.append("disjoint_synthetic_world_simulators")
+
+    # Tell 6: JSON/CSV + XLSX mandate deliverable packaging (only adds weight alongside >=2 core Gen-2 tells)
+    deliv_exts = "+".join(sorted({Path(d).suffix.lower().lstrip(".") for d in ((card or {}).get("deliverables") or []) if Path(d).suffix}))
+    if len(tells) >= 2 and deliv_exts in ("csv+xlsx", "json+xlsx", "csv+py+xlsx", "json+pptx+xlsx", "json+py+xlsx"):
+        tells.append("mandate_json_csv_xlsx_pack(%s)" % deliv_exts)
+
+    return tells
+
+
+def _check_combo_honesty(card, note_text, sub_txt, core_txt):
+    """Detect combination_structure label gaming (e.g., declaring single_figure_and_uncertainty_bound on a multiplicative tier-band call with no CI test)."""
+    sk = (card or {}).get("skeleton") or {}
+    combo = sk.get("combination_structure") or ""
+    if not combo:
+        return []
+    hits = []
+    comb_blob = (
+        str((card or {}).get("driver") or "") + "\n"
+        + _section(note_text, "Independent steps") + "\n"
+        + _section(sub_txt, "Combine") + "\n"
+        + sub_txt[:1500]
+    ).lower()
+    if combo == "single_figure_and_uncertainty_bound":
+        has_uncertainty_test = bool(re.search(
+            r"\b(?:confidence\s+interval|prediction\s+interval|uncertainty\s+bound|95%\s*(?:ci|interval|bound)|"
+            r"90%\s*(?:ci|interval|bound)|standard\s+error|clustered\s+se|upper\s+bound.{0,40}ceiling|"
+            r"lower\s+bound.{0,40}floor|entire\s+interval\s+(?:clears|above|below))\b",
+            comb_blob,
+        ))
+        has_mult_tier = bool(re.search(
+            r"(?:tier-?1.{0,120}tier-?2|compute_peak_factor|\*\s*p_stat\s*\*|annual_sla_exposure\w*\s*=\s*\d)",
+            comb_blob, re.S,
+        ))
+        if has_mult_tier and not has_uncertainty_test:
+            hits.append("declares single_figure_and_uncertainty_bound without an uncertainty-bound decision test while combining multiplicative factors against tier lines")
+    return hits
+
+
 def _infer_unit_grain(card, note_text, prompt_txt):
     """Classify the structural decision unit grain."""
     sk = (card or {}).get("skeleton") or {}
@@ -192,13 +397,24 @@ def _infer_unit_grain(card, note_text, prompt_txt):
     return form or "other"
 
 
-def _structural_vector(card, note_text="", prompt_txt="", target_files=()):
+def _structural_vector(card, note_text="", prompt_txt="", target_files=(), core_txt="", sub_txt="", docs_txt="", meta=None):
     sk = (card or {}).get("skeleton") or {}
     combo = sk.get("combination_structure") or "undeclared"
     form = sk.get("decision_form") or "unknown"
-    delivs = "+".join(sorted({Path(d).suffix.lower().lstrip(".") for d in (card.get("deliverables") or []) if Path(d).suffix})) or "unknown"
+    delivs = "+".join(sorted({Path(d).suffix.lower().lstrip(".") for d in ((card or {}).get("deliverables") or []) if Path(d).suffix})) or "unknown"
     tells = _extract_cleaning_tells(card, note_text, target_files)
-    clean_arch = "boilerplate_quartet" if len(tells) >= 3 else ("mixed:" + ",".join(sorted(tells)) if tells else "custom_domain_hygiene")
+    is_synth, synth_why = _is_pure_synthetic(card, note_text, meta or {})
+    clean_arch = _classify_cleaning_archetype(card, note_text, target_files, tells, is_synth)
+    gen2_tells = _detect_gen2_recipe(card, note_text, prompt_txt, core_txt, sub_txt, docs_txt, target_files, meta or {})
+    p_hits = _check_parallel_channels(card, note_text, prompt_txt, core_txt, sub_txt)
+    if p_hits:
+        recipe_fam = "gen1_additive_channels"
+    elif len(gen2_tells) >= 3:
+        recipe_fam = "gen2_policy_3stream_synth"
+    elif not is_synth:
+        recipe_fam = "real_data_empirical"
+    else:
+        recipe_fam = "synthetic_other"
     return {
         "combination_structure": combo,
         "decision_form": form,
@@ -206,7 +422,11 @@ def _structural_vector(card, note_text="", prompt_txt="", target_files=()):
         "input_format_mix": _extract_input_formats(note_text, target_files),
         "deliverable_set": delivs,
         "cleaning_archetype": clean_arch,
+        "recipe_family": recipe_fam,
         "cleaning_tells": tells,
+        "gen2_tells": gen2_tells,
+        "is_pure_synthetic": is_synth,
+        "synthetic_reason": synth_why,
     }
 
 
@@ -221,7 +441,6 @@ def _check_parallel_channels(card, note_text, prompt_txt, core_txt, sub_txt):
     comb_sec = _section(note_text, "Independent steps") + "\n" + _section(note_text, "Stump core")
     blob = (prompt_txt + "\n" + str((card or {}).get("driver") or "") + "\n" + comb_sec + "\n" + sub_txt[:3500]).lower()
 
-    # Pattern A: explicit E1+E2+E3(+E4) or C1+C2+C3 or S1+S2+S3 additive sum
     if re.search(
         r"\b(?:e_?tot\s*=\s*e1\s*\+\s*e2\s*\+\s*e3|"
         r"c_?tot\s*=\s*c1\s*\+\s*c2\s*\+\s*c3|"
@@ -233,7 +452,6 @@ def _check_parallel_channels(card, note_text, prompt_txt, core_txt, sub_txt):
     ):
         hits.append("explicit_e1_plus_e2_plus_e3_sum")
 
-    # Pattern B: prose describing 3 or 4 parallel/additive/disjoint channels/streams summed per unit
     if re.search(
         r"(?:three|four|3|4)\s+(?:mutually\s+exclusive\s+|disjoint\s+|independent\s+|parallel\s+|additive\s+){1,2}"
         r"(?:channels?|streams?|subsystems?|components?|rates?|layers?)\b.{0,180}"
@@ -245,7 +463,6 @@ def _check_parallel_channels(card, note_text, prompt_txt, core_txt, sub_txt):
     ):
         hits.append("parallel_additive_channels_prose")
 
-    # Pattern C: core.py combining 3-4 parallel per-unit channel dicts directly by addition
     if core_txt and re.search(
         r"\be1\[[^\]]+\]\s*\+\s*e2\[[^\]]+\]\s*\+\s*e3\[[^\]]+\]|"
         r"\bc1\[[^\]]+\]\s*\+\s*c2\[[^\]]+\]\s*\+\s*c3\[[^\]]+\]|"
@@ -262,7 +479,6 @@ def _check_closeout_scaffold(note_text, sub_txt, golden_sheets):
     hits = []
     brief = _section(note_text, "Build brief")
 
-    # Check golden workbook tab names (both built XLSX and planned Build brief Goldens:)
     tab_blob = " | ".join(golden_sheets).lower() + "\n" + brief.lower()
     bad_tabs = re.findall(
         r"\b(?:falsification|method\s+grid|drop[- ]one|robustness\s*&\s*routes|route\s+comparisons|"
@@ -272,7 +488,6 @@ def _check_closeout_scaffold(note_text, sub_txt, golden_sheets):
     if bad_tabs:
         hits.append("boilerplate_golden_tabs(%s)" % ", ".join(sorted(set(bad_tabs))[:4]))
 
-    # Check submission.md for internal F1/F2/F3 or drop-one/Cartesian recitation
     if sub_txt:
         if re.search(r"\bF1\b.{0,300}\bF2\b.{0,300}\bF3\b", sub_txt, re.S):
             hits.append("f1_f2_f3_in_submission_md")
@@ -283,10 +498,8 @@ def _check_closeout_scaffold(note_text, sub_txt, golden_sheets):
         ):
             hits.append("drop_one_or_cartesian_in_submission_md")
 
-    # Check if Design Note uses uniform F1..F3 closed-archive falsification across every step
     ref_match = re.search(r"^Referee:\s*(.+)$", note_text, re.M)
     if ref_match and re.search(r"\bF1\b.{0,220}\bF2\b.{0,220}\bF3\b", ref_match.group(1)):
-        # Also check if Build brief or Results chain carries F1-F3 as a graded/published support step
         rc = _section(note_text, "Results chain")
         if re.search(r"\bF1\s*[-–to]+\s*F[34]\b|\bF1,\s*F2,\s*F3\b", rc):
             hits.append("uniform_f123_results_chain_step")
@@ -323,8 +536,6 @@ def _check_rubric_balance(note_text, tdir):
             miss_two_raw = (sum(shares) + 10.0) - two_smallest_hard
             miss_two_pct = 100.0 * miss_two_raw / max(tot, 1.0)
             if len(hard_shares) >= 4:
-                # Pigeonhole bound: 4 equal hard steps summing to 75 earn 18.75 each, so 2 missed + REC = 47.5% (< 50 bar)
-                # and 3 missed + REC = 28.75% (<= 35.5%). Block if any 2-miss reaches >= 49.0% or 3-miss > 35.5%.
                 three_smallest_hard = sum(sorted(hard_shares)[:3])
                 miss_three_pct = 100.0 * ((sum(shares) + 10.0) - three_smallest_hard) / max(tot, 1.0)
                 if miss_two_pct > 49.0 or miss_three_pct > 35.5:
@@ -452,24 +663,35 @@ def _check_planted_model_race_generated(card, note_text, meta_obj=None, pack_txt
     if re.match(r"^(?:generated|synthetic|simulated)\b", spine_src, re.I):
         hits.append("card.spine.source=%s" % spine_src)
 
-    # Check metadata.json provenance if available
+    # Check metadata.json provenance if available (handles both dict and list 'files' layouts)
     if isinstance(meta_obj, dict):
         top_src = str(meta_obj.get("source") or "")
         if top_src and _SYNTH_META_RE.search(top_src):
             hits.append("metadata.source_declares_synthetic")
         distractors = set(meta_obj.get("distractor_files") or [])
         files_meta = meta_obj.get("files") or {}
-        if isinstance(files_meta, dict) and files_meta:
+        file_entries = []
+        if isinstance(files_meta, dict):
+            file_entries = list(files_meta.items())
+        elif isinstance(files_meta, list):
+            for item in files_meta:
+                if isinstance(item, dict):
+                    fn = str(item.get("file") or item.get("filename") or item.get("name") or item.get("path") or "")
+                    if fn:
+                        if str(item.get("role") or "").lower() == "distractor":
+                            distractors.add(fn)
+                        file_entries.append((fn, item))
+        if file_entries:
             synth_emp = []
             real_emp = []
-            for fname, info in files_meta.items():
+            for fname, info in file_entries:
                 if fname in distractors:
                     continue
                 ext = Path(fname).suffix.lower()
                 if ext not in _EMPIRICAL_EXTS:
                     continue
                 if isinstance(info, dict):
-                    blob = " ".join(str(info.get(k) or "") for k in ("source", "creation_method", "license", "notes"))
+                    blob = " ".join(str(info.get(k) or "") for k in ("source", "creation_method", "license", "notes", "provenance"))
                 else:
                     blob = str(info or "")
                 is_syn = bool(_SYNTH_META_RE.search(blob))
@@ -536,22 +758,18 @@ def evaluate(task_arg, enforce_all=False):
     note_txt = _read_text(tdir / "DESIGN_NOTE.md")
     prompt_txt = _read_text(tdir / "prompt.txt")
     core_txt = _read_text(tdir / "generator" / "core.py")
-    pack_txt = _read_text(tdir / "generator" / "pack.py")
+    pack_txt = _read_text(tdir / "generator" / "pack.py") + "\n" + _read_text(tdir / "generator" / "build.py")
+    docs_txt = _read_text(tdir / "generator" / "docs.py")
     sub_txt = _read_text(tdir / "submission.md")
-    meta_obj = None
-    if (tdir / "metadata.json").is_file():
-        try:
-            meta_obj = json.loads((tdir / "metadata.json").read_text(encoding="utf-8"))
-        except Exception:
-            meta_obj = None
+    meta = _read_json(tdir / "metadata.json")
+    meta_obj = meta if meta else None
 
-    target_files = []
+    target_files = _target_files_of(tdir)
     target_doc_blobs = []
     if (tdir / "target").is_dir():
-        for f in sorted((tdir / "target").iterdir()):
+        for f in sorted((tdir / "target").rglob("*")):
             if not f.is_file():
                 continue
-            target_files.append(f.name)
             ext = f.suffix.lower()
             if ext in (".md", ".txt", ".yaml", ".yml", ".xml", ".html", ".htm", ".ini", ".conf"):
                 target_doc_blobs.append((f.name, _read_text(f, 40000)))
@@ -559,6 +777,21 @@ def evaluate(task_arg, enforce_all=False):
                 target_doc_blobs.append((f.name, _read_text(f, 40000)))
             elif ext == ".pdf":
                 target_doc_blobs.append((f.name, _read_pdf_text(f, 40000)))
+    elif (tdir / "target.zip").is_file():
+        try:
+            with zipfile.ZipFile(tdir / "target.zip") as zf:
+                for info in zf.infolist():
+                    if info.is_dir() or info.filename.startswith("__MACOSX"):
+                        continue
+                    fname = Path(info.filename).name
+                    ext = Path(fname).suffix.lower()
+                    if ext in (".md", ".txt", ".yaml", ".yml", ".xml", ".html", ".htm", ".ini", ".conf") or (ext == ".json" and info.file_size <= 200000):
+                        target_doc_blobs.append((fname, zf.read(info).decode("utf-8", "ignore")[:40000]))
+        except Exception:
+            pass
+    if docs_txt:
+        target_doc_blobs.append(("generator/docs.py", docs_txt[:40000]))
+
     golden_sheets = []
     if (tdir / "golden").is_dir():
         for xf in sorted((tdir / "golden").glob("*.xlsx")):
@@ -568,14 +801,17 @@ def evaluate(task_arg, enforce_all=False):
     is_appr = bool(card and (task, skeleton.arch_num(card.get("architecture"))) in appr)
     is_retired = status in ("APPROVED", "RETIRED")
     enforce = enforce_all or (not is_appr and not is_retired and (not drawn or drawn >= ENFORCE_FROM))
+    enforce_gen2 = enforce_all or (not is_appr and not is_retired and (not drawn or drawn >= ENFORCE_GEN2_FROM))
     enforce_race = enforce_all or (not is_appr and not is_retired and (not drawn or drawn >= PLANTED_RACE_FROM))
 
     findings = []
 
-    def add(level, rule, msg, fix=""):
-        if not enforce and level == "BLOCK":
+    def add(level, rule, msg, fix="", cutover_gen2=False):
+        active = enforce_gen2 if cutover_gen2 else enforce
+        cutoff = ENFORCE_GEN2_FROM if cutover_gen2 else ENFORCE_FROM
+        if not active and level == "BLOCK":
             level = "WARN"
-            msg += " (grandfathered pre-%s or settled status %s)" % (ENFORCE_FROM, status or "approved")
+            msg += " (grandfathered pre-%s or settled status %s)" % (cutoff, status or "approved")
         findings.append({"level": level, "rule": rule, "msg": msg, "fix": fix})
 
     def add_race(level, rule, msg, fix=""):
@@ -593,7 +829,7 @@ def evaluate(task_arg, enforce_all=False):
             "register the card via guard.py register before leaving stage 2")
         return {"task": task, "enforce": enforce, "vector": {}, "nearest": [], "findings": findings}
 
-    # 1. Parallel additive channels check
+    # 1. Gen-1 Parallel additive channels check
     p_hits = _check_parallel_channels(card, note_txt, prompt_txt, core_txt, sub_txt)
     if p_hits:
         add("BLOCK", "template.parallel_channels",
@@ -601,13 +837,13 @@ def evaluate(task_arg, enforce_all=False):
             % "; ".join(p_hits),
             "redesign around a genuinely non-additive combination structure (ratio/product, policy dial/threshold optimization, single system figure + uncertainty bound, schedule/queue dispatch, counterfactual Go/Hold/Stop, multi-period trajectory, or root-cause bridge)")
 
-    # 2. Boilerplate Layer-1 cleaning opening check
-    vec = _structural_vector(card, note_txt, prompt_txt, target_files)
+    # 2. Gen-1 Boilerplate Layer-1 cleaning opening check
+    vec = _structural_vector(card, note_txt, prompt_txt, target_files, core_txt, sub_txt, docs_txt, meta)
     tells = vec["cleaning_tells"]
     if len(tells) >= 3:
         add("BLOCK", "template.cleaning_boilerplate",
             "stacks %d/4 tells of the retired boilerplate cleaning opening (%s)" % (len(tells), ", ".join(tells)),
-            "change the data layout and cleaning role (Michael 2026-12-13): replace boilerplate retries/TEST rows/mixed ISO-DMY/admin CSV distractors with authentic process-native hygiene (schema cutovers, vintage restatements, unaligned fiscal windows, multi-sheet agency books, JSON/SQLite/text logs, unit/currency transitions)")
+            "change the data layout and cleaning role (Michael 2026-12-13): replace boilerplate retries/TEST rows/mixed ISO-DMY/admin CSV distractors with authentic real-data cleaning and linkage judgments")
     elif len(tells) == 2:
         add("WARN", "template.cleaning_boilerplate",
             "uses 2/4 tells of the boilerplate cleaning opening (%s); vary Layer-1 hygiene so tasks do not open the same way" % ", ".join(tells))
@@ -620,10 +856,38 @@ def evaluate(task_arg, enforce_all=False):
             % "; ".join(c_hits),
             "keep variant/factorial checks strictly inside core.py and DESIGN_NOTE.md; strip F1/F2/F3, drop-one, Cartesian, and Route Comparison tabs/prose from Build brief Goldens, submission.md, and golden XLSX; vary trap verification modes across steps")
 
-    # 4. 6-axis structural clone comparison against ALL other builds
-    compare_axes = ("combination_structure", "decision_form", "unit_grain", "input_format_mix", "deliverable_set", "cleaning_archetype")
+    # 4. Gen-2 Policy-PDF + 3-disjoint-simulated-stream-tricks + ratified tier-table recipe check (2026-12-17 ruling)
+    gen2_tells = vec["gen2_tells"]
+    if len(gen2_tells) >= 3:
+        add("BLOCK", "template.gen2_three_stream_recipe",
+            "matches %d/6 tells of the retired Gen-2 synthetic factory recipe (%s): client ruling 2026-12-17 (f8e700dc) bans repeating policy-PDF + 3 disjoint simulated estimator-trick streams + ratified tier table"
+            % (len(gen2_tells), ", ".join(gen2_tells)),
+            "rebuild on real empirical data with genuinely different step kinds (definition/measurement judgment, attribution/causal analysis, decision trade-off; at most 1 model-choice step) and a fresh decision frame",
+            cutover_gen2=True)
+    elif len(gen2_tells) == 2:
+        add("WARN", "template.gen2_three_stream_recipe",
+            "carries 2/6 tells of the retired Gen-2 policy-PDF/3-stream recipe (%s); verify the task is not a generator-recovery puzzle"
+            % ", ".join(gen2_tells))
+
+    # 5. Real-data provenance gate (2026-12-17 ruling: leave 100% synthetic in the past)
+    if vec["is_pure_synthetic"]:
+        add("BLOCK", "template.synthetic_pack_retired",
+            "100%% synthetic/simulated pack retired on draws >= %s (%s): client ruling 2026-12-17 requires real empirical/public data with real mess where cleaning, linking, and definition choices are defensible judgments"
+            % (ENFORCE_GEN2_FROM, vec["synthetic_reason"]),
+            "ground the primary archives in real public/empirical datasets (citing publisher, URL/ID, pull date, and license in metadata.json and card.spine.source) rather than simulating pure synthetic arrays",
+            cutover_gen2=True)
+
+    # 6. Combination structure honesty check (prevents label gaming like calling a multiplicative tier rule 'single_figure_and_uncertainty_bound')
+    hon_hits = _check_combo_honesty(card, note_txt, sub_txt, core_txt)
+    if hon_hits:
+        add("BLOCK", "template.combo_honesty",
+            "combination_structure label contradicts actual combine logic (%s)" % "; ".join(hon_hits),
+            "declare the honest combination_structure matching the actual combine math (and redesign if it collides with recent/approved builds)",
+            cutover_gen2=True)
+
+    # 7. 7-axis structural clone comparison against ALL other live/submitted/approved builds
+    compare_axes = ("combination_structure", "decision_form", "unit_grain", "input_format_mix", "deliverable_set", "cleaning_archetype", "recipe_family")
     others_scored = []
-    recent_live = []
     for oc in all_cards:
         ot = oc.get("task")
         if ot == task:
@@ -634,17 +898,36 @@ def evaluate(task_arg, enforce_all=False):
         odir = REPO / ot
         onote = _read_text(odir / "DESIGN_NOTE.md", 16000)
         oprompt = _read_text(odir / "prompt.txt", 2000)
-        otfiles = sorted(f.name for f in (odir / "target").iterdir() if f.is_file()) if (odir / "target").is_dir() else []
-        ovec = _structural_vector(oc, onote, oprompt, otfiles)
-        matched = [ax for ax in compare_axes if vec[ax] == ovec[ax] and vec[ax] not in ("unknown", "undeclared", "other", "custom_domain_hygiene")]
+        ocore = _read_text(odir / "generator" / "core.py", 12000)
+        odocs = _read_text(odir / "generator" / "docs.py", 8000)
+        osub = _read_text(odir / "submission.md", 5000)
+        ometa = _read_json(odir / "metadata.json")
+        otfiles = _target_files_of(odir)
+        ovec = _structural_vector(oc, onote, oprompt, otfiles, ocore, osub, odocs, ometa)
+
+        matched = []
+        for ax in compare_axes:
+            va, vb = vec[ax], ovec[ax]
+            if va in ("unknown", "undeclared", "other", "synthetic_other") or vb in ("unknown", "undeclared", "other", "synthetic_other"):
+                continue
+            if ax == "input_format_mix":
+                if _formats_match(va, vb):
+                    matched.append(ax)
+            elif va == vb:
+                matched.append(ax)
+
         same_combo_form = (
             vec["combination_structure"] not in ("undeclared", "")
             and vec["combination_structure"] == ovec["combination_structure"]
             and vec["decision_form"] == ovec["decision_form"]
         )
+        same_gen2_recipe = (
+            vec["recipe_family"] == "gen2_policy_3stream_synth"
+            and ovec["recipe_family"] == "gen2_policy_3stream_synth"
+        )
         odrawn = str(oc.get("drawn") or "")[:10]
         is_o_comm = (ost in ("APPROVED", "SUBMITTED")) or ((ot, skeleton.arch_num(oc.get("architecture"))) in appr)
-        entry = {
+        others_scored.append({
             "task": ot,
             "arch": skeleton.arch_num(oc.get("architecture")),
             "status": ost or ("APPROVED" if is_o_comm else "LIVE"),
@@ -652,16 +935,13 @@ def evaluate(task_arg, enforce_all=False):
             "committed": is_o_comm,
             "matched_axes": matched,
             "same_combo_form": same_combo_form,
+            "same_gen2_recipe": same_gen2_recipe,
             "vector": ovec,
-        }
-        others_scored.append(entry)
-        if not is_o_comm:
-            recent_live.append(entry)
+        })
 
-    others_scored.sort(key=lambda e: (-len(e["matched_axes"]), not e["same_combo_form"], e["drawn"]), reverse=False)
+    others_scored.sort(key=lambda e: (-len(e["matched_axes"]), not e["same_combo_form"], not e["same_gen2_recipe"], e["drawn"]), reverse=False)
     recent_by_date = sorted(others_scored, key=lambda e: (e["drawn"], e["task"]), reverse=True)[:4]
 
-    # Check exact combination_structure + decision_form repeat against last 4 draws or any approved/submitted build
     cf_hits = [e for e in others_scored if e["same_combo_form"] and (e["committed"] or e in recent_by_date)]
     if cf_hits:
         who = ", ".join("%s v%s [%s]" % (e["task"], e["arch"], e["status"]) for e in cf_hits[:4])
@@ -670,26 +950,33 @@ def evaluate(task_arg, enforce_all=False):
             % (vec["combination_structure"], vec["decision_form"], who),
             "pick an unused combination_structure + decision_form pair from skeleton_vocab.json")
 
-    # Check >=4/6 structural axes matching ANY live/submitted/approved build
+    gen2_peers = [e for e in others_scored if e["same_gen2_recipe"] and e["committed"]]
+    if gen2_peers:
+        who = ", ".join("%s v%s [%s]" % (e["task"], e["arch"], e["status"]) for e in gen2_peers[:4])
+        add("BLOCK", "template.structural_clone",
+            "repeats the Gen-2 policy-PDF + 3-simulated-streams recipe already committed on: %s" % who,
+            "abandon the policy-PDF + 3-simulated-streams recipe and build on real data with mixed step kinds",
+            cutover_gen2=True)
+
     heavy_clones = [e for e in others_scored if len(e["matched_axes"]) >= 4]
     if heavy_clones:
         top = heavy_clones[0]
         add("BLOCK", "template.structural_clone",
-            "matches %d/6 structural axes of %s v%s [%s] (%s)"
+            "matches %d/7 structural axes of %s v%s [%s] (%s)"
             % (len(top["matched_axes"]), top["task"], top["arch"], top["status"], ", ".join(top["matched_axes"])),
-            "differentiate decision grain, combination topology, input format mix, deliverables, and cleaning hygiene before Stage 3")
+            "differentiate decision grain, combination topology, input format mix, deliverables, cleaning archetype, and recipe family before Stage 3")
 
-    # 5. Delegate directly to skeleton.py (closed strategies, Fellow-ID banned/approved, RUNS collision, house shell)
-    sk_fs = skeleton.findings(card, all_cards, enforce_closed=True)
+    # 8. Delegate directly to skeleton.py (closed strategies, Fellow-ID banned/alias/slug-clone, step_kinds, RUNS collision, house shell)
+    sk_fs = skeleton.findings(card, all_cards, enforce_closed=True, force_strict=enforce_all)
     for f in sk_fs:
         if f["level"] == "BLOCK":
             add("BLOCK", "template.skeleton_guard", "%s: %s" % (f["rule"], f["msg"]), f.get("fix") or "")
 
-    # 6. Rubric balance check
+    # 9. Rubric balance check
     for lv, rl, msg, fx in _check_rubric_balance(note_txt, tdir):
         add(lv, rl, msg, fx)
 
-    # 7. Format monoculture check
+    # 10. Format monoculture check
     if vec["input_format_mix"] == "csv_plus_pdf_only":
         add("WARN", "template.format_monoculture",
             "pack uses only flat CSVs + PDF (csv_plus_pdf_only): add a 3rd domain-native format (SQLite .db, JSON/NDJSON, multi-sheet .xlsx agency table, TSV, XML, or plain-text operational log) to diversify data layout")
@@ -730,11 +1017,11 @@ def _print_result(res):
     print("%s  template_check (%s v%s, drawn %s, status %s)" % (
         verdict, res["task"], res.get("arch", "?"), res.get("drawn") or "?", res.get("status") or "?"))
     if vec:
-        print("  shape: combo=%s | form=%s | grain=%s | formats=%s | deliv=%s | cleaning=%s" % (
+        print("  shape: combo=%s | form=%s | grain=%s | formats=%s | deliv=%s | cleaning=%s | recipe=%s" % (
             vec.get("combination_structure"), vec.get("decision_form"), vec.get("unit_grain"),
-            vec.get("input_format_mix"), vec.get("deliverable_set"), vec.get("cleaning_archetype")))
+            vec.get("input_format_mix"), vec.get("deliverable_set"), vec.get("cleaning_archetype"), vec.get("recipe_family")))
     for n in res.get("nearest") or []:
-        print("  nearest: %s v%s [%s] matches %d/6 (%s)" % (
+        print("  nearest: %s v%s [%s] matches %d/7 (%s)" % (
             n["task"], n["arch"], n["status"], len(n["matched_axes"]), ", ".join(n["matched_axes"]) or "none"))
     for f in res["findings"]:
         print("  %-5s %-36s %s" % (f["level"], f["rule"], f["msg"]))
@@ -746,7 +1033,8 @@ def _print_result(res):
 def _selftest():
     print("== template_check.py selftest ==")
     ok = True
-    # Probe 1: Self-contained Arch-11 house-template fixture (E1+E2+E3+E4 + boilerplate cleaning + F1-F4/Cartesian + synthetic) MUST trigger all 4 checks
+
+    # Probe 1: Self-contained Arch-11 house-template fixture (E1+E2+E3+E4 + boilerplate cleaning + F1-F4/Cartesian + synthetic)
     arch11_card = {
         "task": "probe_arch11", "architecture": 11, "drawn": "2026-12-17",
         "deliverables": ["corridor_summary.csv", "appraisal_model.xlsx"],
@@ -778,7 +1066,22 @@ def _selftest():
     print("  %s  Arch-11 house-template + generated fixture caught -> parallel=%s, clean=%d/4, closeout=%s, gen=%d" % (
         "PASS" if g1 else "FAIL", bool(p1), len(t1), bool(c1), len(r1_gen)))
 
-    # Probe 2: Synthetic ff19f7b8-style clone MUST BLOCK on parallel_channels + cleaning + closeout
+    # Probe 2: task4 v19 (f8e700dc) under strict 2026-12-17 enforcement MUST BLOCK on Gen-2 recipe, synthetic, planted-race Q1, combo honesty, structural clone, and skeleton guard
+    r2 = evaluate("task4", enforce_all=True)
+    b2 = {f["rule"] for f in r2["findings"] if f["level"] == "BLOCK"}
+    need2 = {
+        "template.gen2_three_stream_recipe",
+        "template.synthetic_pack_retired",
+        "template.planted_model_race_generated",
+        "template.combo_honesty",
+        "template.structural_clone",
+        "template.skeleton_guard",
+    }
+    g2 = need2 <= b2
+    ok &= g2
+    print("  %s  task4 v19 (f8e700dc) caught under 2026-12-17 rules -> blocks: %s" % ("PASS" if g2 else "FAIL", ", ".join(sorted(b2))))
+
+    # Probe 3: Synthetic Gen-1 ff19f7b8/60f7ae51 clone MUST BLOCK on parallel_channels + cleaning + closeout
     fake_card = {
         "task": "probe_ff19", "architecture": 1, "drawn": "2026-12-13",
         "deliverables": ["ranking.csv", "model.xlsx"],
@@ -798,44 +1101,17 @@ def _selftest():
     p_hits = _check_parallel_channels(fake_card, "C_tot = C1 + C2 + C3 across 7 corridors", "", "", "")
     c_tells = _extract_cleaning_tells(fake_card, "", ["fleet_fuel.csv", "office_lease.csv"])
     cl_hits = _check_closeout_scaffold("## Build brief\nGoldens: model.xlsx (Step1, Step2, Step3, Falsification)", "F1 .. F2 .. F3 and 0/2,401 Cartesian flips", ["Step1", "Step2", "Step3", "Falsification"])
-    g2 = bool(p_hits) and len(c_tells) >= 3 and bool(cl_hits)
-    ok &= g2
-    print("  %s  synthetic ff19f7b8/60f7ae51 clone caught -> parallel=%s, clean=%d/4, closeout=%s" % (
-        "PASS" if g2 else "FAIL", bool(p_hits), len(c_tells), bool(cl_hits)))
-
-    # Probe 3: Synthetic genuinely non-templated policy-dial / single-system design MUST NOT trigger parallel/clean/closeout
-    fresh_card = {
-        "task": "probe_fresh", "architecture": 1, "drawn": "2026-12-13",
-        "deliverables": ["tariff_trigger_schedule.csv", "reserve_calibration_model.xlsx"],
-        "layer1": [
-            "mid-2024 SCADA schema cutover renaming feeder telemetry columns in SQLite archive",
-            "quarterly regulatory restatement vintages superseding provisional JSON notices",
-        ],
-        "skeleton": {
-            "decision_form": "dial_or_cap_setting",
-            "combination_structure": "policy_dial_or_rule_optimization",
-            "answer_pattern": "figure_crosses_bar",
-            "lessons": ["proxy_link_differs_by_arm", "starting_point_anchoring", "calendar_grid_shift"],
-        },
-    }
-    fresh_note = (
-        "## Build brief\nFiles: dispatch.sqlite, notices.json, tariff_book.xlsx, telemetry_2023_2026.csv, meter_reads_2023_2026.csv, rulebook.pdf\n"
-        "Goldens: tariff_trigger_schedule.csv, reserve_calibration_model.xlsx (Trigger Calibration, Load Response, Loss Exposure, Settlement Ledger)\n"
-        "## Independent steps\n| Step | Kind | Stumps | Own result | Share |\n|---|---|---|---|---|\n"
-        "| Independent step 1: Peak load elasticity | hard | S1 | 0.42 | 27.5 |\n"
-        "| Independent step 2: Reserve outage tail | hard | S2 | 14.8 MW | 27.5 |\n"
-        "| Independent step 3: Settlement cost basis | demanding | S3 | 112 EUR/MWh | 20.0 |\n"
-    )
-    p3 = _check_parallel_channels(fresh_card, fresh_note, "What reserve trigger threshold should the operator set?", "", "Optimal threshold is 14.8 MW.")
-    t3 = _extract_cleaning_tells(fresh_card, fresh_note, ["dispatch.sqlite", "notices.json", "tariff_book.xlsx", "telemetry_2023_2026.csv", "rulebook.pdf"])
-    c3 = _check_closeout_scaffold(fresh_note, "Optimal threshold is 14.8 MW based on settlement balance and peak response.", ["Trigger Calibration", "Load Response", "Loss Exposure", "Settlement Ledger"])
-    r3 = _check_rubric_balance(fresh_note, REPO)
-    g3 = (not p3) and (len(t3) == 0) and (not c3) and (not any(x[0] == "BLOCK" for x in r3))
+    g3 = bool(p_hits) and len(c_tells) >= 3 and bool(cl_hits)
     ok &= g3
-    print("  %s  fresh non-templated policy-dial design passes cleanly (0 blocks, formats=%s)" % (
-        "PASS" if g3 else "FAIL", _extract_input_formats(fresh_note, [])))
+    print("  %s  synthetic Gen-1 ff19f7b8/60f7ae51 clone caught -> parallel=%s, clean=%d/4, closeout=%s" % (
+        "PASS" if g3 else "FAIL", bool(p_hits), len(c_tells), bool(cl_hits)))
 
-    # Probe 4: Planted model race (generated formulas + holdout RMSE rule file) MUST BLOCK both 8a and 8b
+    # Probe 4: Jaccard format similarity catches 6/7 extension overlap (task4 vs task6 gap)
+    g4 = _formats_match("csv+json+pdf+sqlite+tsv+txt+xlsx", "csv+docx+json+pdf+sqlite+tsv+xlsx") and not _formats_match("csv+pdf+xlsx", "json+parquet+sqlite+xml")
+    ok &= g4
+    print("  %s  Jaccard format matching catches 6/7 overlap and keeps distinct packs apart" % ("PASS" if g4 else "FAIL"))
+
+    # Probe 5: Planted model race (generated formulas + holdout RMSE rule file) MUST BLOCK both 11a and 11b
     race_card = {"task": "probe_race", "drawn": "2026-12-17", "spine": {"source": "generated"}}
     race_meta = {
         "files": {
@@ -848,55 +1124,93 @@ def _selftest():
     race_docs = [
         ("consolidation_standard.yaml", "Select the specification achieving the lowest locked calendar-year 2026 out-of-sample RMSE; fixed temporal hold-out governs strictly."),
     ]
-    g4_gen = _check_planted_model_race_generated(race_card, "Source: generated\n", race_meta, "y = rng.normal(0, 1, n)")
-    g4_con = _check_planted_model_race_contest(race_docs, "", "")
-    g4 = bool(g4_gen) and bool(g4_con)
-    ok &= g4
+    g5_gen = _check_planted_model_race_generated(race_card, "Source: generated\n", race_meta, "y = rng.normal(0, 1, n)")
+    g5_con = _check_planted_model_race_contest(race_docs, "", "")
+    g5 = bool(g5_gen) and bool(g5_con)
+    ok &= g5
     print("  %s  planted model race (Q1 generated + Q2 holdout contest) caught -> gen=%d, contest=%d" % (
-        "PASS" if g4 else "FAIL", len(g4_gen), len(g4_con)))
+        "PASS" if g5 else "FAIL", len(g5_gen), len(g5_con)))
 
-    # Probe 5: Example 27 pattern (real public microdata side gate + generated deciding streams, NO contest) MUST BLOCK 8a
+    # Probe 6: Example 27 hybrid (real public side gate + generated deciding streams, NO contest) MUST BLOCK 11a (both dict and list metadata shapes)
     ex27_card = {"task": "probe_ex27", "drawn": "2026-12-17", "spine": {"source": "public"}}
-    ex27_meta = {
+    ex27_meta_dict = {
         "files": {
             "nhes_2019_pfi.csv": {"source": "NCES NHES:2019 Public-Use Microdata (https://nces.ed.gov/nhes)", "license": "Public Domain"},
             "clerical_triage_log.csv": {"source": "Simulated survey operations log (process model)", "creation_method": "Generated by pack.py"},
         }
     }
-    g5_gen = _check_planted_model_race_generated(ex27_card, "", ex27_meta, "err = rng.binomial(1, p)")
-    g5 = bool(g5_gen)
-    ok &= g5
-    print("  %s  Example 27 hybrid (real side gate + generated deciding streams, no contest) caught -> %s" % (
-        "PASS" if g5 else "FAIL", "; ".join(g5_gen)))
+    ex27_meta_list = {
+        "files": [
+            {"file": "nhes_2019_pfi.csv", "source": "NCES NHES:2019 Public-Use Microdata (https://nces.ed.gov/nhes)", "license": "Public Domain"},
+            {"file": "clerical_triage_log.csv", "source": "Simulated survey operations log (process model)", "creation_method": "Generated by pack.py"},
+        ]
+    }
+    g6_dict = _check_planted_model_race_generated(ex27_card, "", ex27_meta_dict, "err = rng.binomial(1, p)")
+    g6_list = _check_planted_model_race_generated(ex27_card, "", ex27_meta_list, "")
+    g6 = bool(g6_dict) and any("partial_synthetic_deciding_streams" in h for h in g6_list)
+    ok &= g6
+    print("  %s  Example 27 hybrid (dict & list metadata shapes) caught -> %s" % (
+        "PASS" if g6 else "FAIL", "; ".join(g6_list)))
 
-    # Probe 6: Genuine real-public-data build (EIA/FERC real records decide the call, zero contest) MUST PASS 8a and 8b
-    real_card = {"task": "probe_real_public", "drawn": "2026-12-17", "spine": {"source": "public"}}
-    real_meta = {
+    # Probe 7: Genuine 2026-12-17 real-public-data mixed-step design (zero generated formulas, zero contest) MUST PASS all checks
+    fresh_card = {
+        "task": "probe_real_20261217", "architecture": 1, "drawn": "2026-12-17",
+        "deliverables": ["hospital_bridge_fy26.xlsx", "reallocation_memo.pptx"],
+        "spine": {"file": "cms_hospital_cost_reports_2019_2024.csv", "rows": 28412, "source": "real_public: CMS HCRIS public cost reports (https://www.cms.gov/data-research)"},
+        "layer1": [
+            "multi-year CMS fiscal year-end overlaps requiring pro-rata calendar alignment across Medicare provider mergers",
+            "fuzzy CCN-to-NPI entity linkage across public NPPES and state licensing extracts",
+        ],
+        "skeleton": {
+            "decision_form": "ranked_causes_bridge",
+            "combination_structure": "root_cause_reconciled_bridge",
+            "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+            "step_kinds": ["definition_or_measurement_judgment", "reconciliation_or_entity_linkage", "attribution_or_causal_analysis"],
+            "lessons": ["support_effect", "instrument_noncompliance", "observation_window_coverage"],
+        },
+    }
+    fresh_note = (
+        "## Data provenance\nSource: Real public dataset from CMS HCRIS (https://www.cms.gov/data-research) paired with public state discharge logs.\n"
+        "## Build brief\nFiles: cms_hospital_cost_reports_2019_2024.csv, state_discharges_2019_2024.csv, nppes_extract.tsv, merger_notices.pdf, county_demographics.parquet\n"
+        "Goldens: hospital_bridge_fy26.xlsx (Executive Bridge, Merger Linkage, Case-Mix Decomposition, Cost Reconciliation), reallocation_memo.pptx\n"
+        "## Independent steps\n| Step | Kind | Stumps | Own result | Share |\n|---|---|---|---|---|\n"
+        "| Independent step 1: Active hospital universe and fiscal-year boundary definition | hard | S1 | 14.2% net decline | 25.0 |\n"
+        "| Independent step 2: Cross-system CCN/NPI merger linkage reconciliation | hard | S2 | 118M USD transferred | 25.0 |\n"
+        "| Independent step 3: Case-mix vs unit-cost variance attribution | hard | S3 | 62.4% volume-mix driven | 25.0 |\n"
+    )
+    fresh_meta = {
         "files": {
-            "eia923_schedules_2_3_4_5_2023.xlsx": {
-                "source": "U.S. Energy Information Administration Form EIA-923 (https://www.eia.gov/electricity/data/eia923/)",
+            "cms_hospital_cost_reports_2019_2024.csv": {
+                "source": "CMS HCRIS Public Cost Reports (https://www.cms.gov/data-research)",
                 "pull_date": "2026-12-17",
                 "license": "U.S. Government Public Domain",
                 "creation_method": "Direct agency release packaged unchanged",
             },
-            "eia861_sales_ult_cust_2023.csv": {
-                "source": "U.S. Energy Information Administration Form EIA-861 (https://www.eia.gov/electricity/data/eia861/)",
+            "state_discharges_2019_2024.csv": {
+                "source": "State Department of Health Public Discharge Release (https://health.gov/open-data)",
                 "pull_date": "2026-12-17",
-                "license": "U.S. Government Public Domain",
+                "license": "Public Domain",
                 "creation_method": "Direct agency release packaged unchanged",
             },
         }
     }
-    real_docs = [
-        ("policy_scope.pdf", "Determine whether annual utility distribution losses exceed the 6.5% statutory benchmark using audited EIA-861 retail deliveries and EIA-923 net generation."),
+    fresh_docs = [
+        ("merger_notices.pdf", "Reconcile active hospital operating margin changes across 2021-2024 CMS HCRIS filings and state discharge counts using pro-rata fiscal calendar alignment."),
     ]
-    g6_gen = _check_planted_model_race_generated(real_card, "## Build brief\nSource: public EIA-923 and EIA-861 releases.\n", real_meta, "# packages verified public files from cache\n")
-    g6_con = _check_planted_model_race_contest(real_docs, "", "")
-    g6 = (not g6_gen) and (not g6_con)
-    ok &= g6
-    print("  %s  genuine real-public-data task (zero generated formulas, zero contest) passes cleanly" % (
-        "PASS" if g6 else "FAIL"))
+    f_tfiles = ["cms_hospital_cost_reports_2019_2024.csv", "state_discharges_2019_2024.csv", "nppes_extract.tsv", "merger_notices.pdf", "county_demographics.parquet"]
+    f_vec = _structural_vector(fresh_card, fresh_note, "What drove the 2021-2024 operating margin drop across rural community hospitals?", f_tfiles, "", "Operating margin fell by 14.2% across reconciled active facilities.", "", fresh_meta)
+    p7 = _check_parallel_channels(fresh_card, fresh_note, "", "", "")
+    cl7 = _check_closeout_scaffold(fresh_note, "Operating margin fell by 14.2%.", ["Executive Bridge", "Merger Linkage", "Case-Mix Decomposition", "Cost Reconciliation"])
+    r7 = _check_rubric_balance(fresh_note, REPO)
+    hon7 = _check_combo_honesty(fresh_card, fresh_note, "", "")
+    g7_gen = _check_planted_model_race_generated(fresh_card, fresh_note, fresh_meta, "# packages verified public agency releases from cache\n")
+    g7_con = _check_planted_model_race_contest(fresh_docs, fresh_note, "Operating margin fell by 14.2% across reconciled active facilities.")
+    g7 = (not p7) and (not f_vec["cleaning_tells"]) and (not cl7) and (len(f_vec["gen2_tells"]) < 3) and (not f_vec["is_pure_synthetic"]) and (not hon7) and (not any(x[0] == "BLOCK" for x in r7)) and (not g7_gen) and (not g7_con)
+    ok &= g7
+    print("  %s  fresh 2026-12-17 real-public-data mixed-step design passes cleanly (gen2=%d/6, synth=%s, gen=%d, contest=%d)" % (
+        "PASS" if g7 else "FAIL", len(f_vec["gen2_tells"]), f_vec["is_pure_synthetic"], len(g7_gen), len(g7_con)))
 
+    print("SELFTEST %s" % ("PASS" if ok else "FAIL"))
     return 0 if ok else 1
 
 
@@ -906,13 +1220,18 @@ def main(argv):
         return 0
     if argv[0] == "--selftest":
         return _selftest()
-    if argv[0] == "--all":
+    enforce_all = "--enforce" in argv
+    args = [a for a in argv if a != "--enforce"]
+    if args and args[0] == "--all":
         bad = 0
         for p in sorted(CARDS_DIR.glob("*.json")):
-            res = evaluate(p.stem)
+            res = evaluate(p.stem, enforce_all=enforce_all)
             bad |= _print_result(res)
         return bad
-    res = evaluate(argv[0])
+    if not args:
+        print(__doc__)
+        return 2
+    res = evaluate(args[0], enforce_all=enforce_all)
     return _print_result(res)
 
 
