@@ -1,95 +1,117 @@
 {
   "task": "task33",
   "project": "Sulfur",
-  "architecture": "v10",
+  "architecture": "v11",
   "drawn": "2026-12-18",
-  "slot_note": "Architecture 10 targeted Step-3 upgrade of task33 (Physical & Environmental Sciences / sensor-calibration-measurement / data-quality-monitoring) in northern Chile (AURC, six solar radiometry observatories, CLP). Retains proven bulletproof Step 1 (dated_cause_by_own_metric, 0/25 on Arch 8 and Arch 9 Response 1) and Step 2 (structural_quantile_ivqr_scale_shift, 0/25 on Arch 9 Response 1, with SF8 operational heater-dispatch & shelter-isolation pin documented) bit-for-bit, and replaces cracked v9 Step 3 (R266 Matern-3/2 + Rice) with virgin multi-layer non-separable Ackerberg-Caves-Frazer Markovian physical-servo state inversion (ackerberg_caves_frazer_markov_transmission) with SF5 hardware-physics pin inside the untouched multi_period_trajectory_or_timing renewal optimization.",
+  "registered": "2026-12-18T16:43:11Z",
+  "slot_note": "Architecture 11 full re-root of task33 (Physical & Environmental Sciences / process-control-measurement-systems / data-quality-monitoring) in Western and Central Norway (Vest-Midt Airshed Monitoring Cooperative, VMAMC, NOK). Built on ONE unified production-realistic 26-station (24 active + 2 retired) continuous ambient air-quality monitoring network database (2024-2026) under contract_and_operational_memos doc frame with docx+csv+xlsx deliverables and three strictly independent, honestly mixed hard steps (max 1 estimation step): Step 1 reconciliation_or_entity_linkage (NO2 span-gas cylinder batch-decay lineage, van-transfer custody, and opposite-sign AUTO_SPAN vs CHECK_ONLY firmware reconciliation), Step 2 decision_or_tradeoff_analysis (2027 automated O3 MDA8 watchdog recursive rolling-baseline exclusion replay + regional 2-van FIFO depot queue contention), and Step 3 model_or_estimator_choice (irregular multi-day composite gravimetric PM2.5 filter-cassette persistent AR(1) non-Gaussian cumulant exceedance deconvolution).",
   "domain": "physical-environmental-sciences",
   "client_domain": "physical-environmental-sciences",
-  "subdomain": "sensor-calibration-measurement",
+  "subdomain": "process-control-measurement-systems",
   "objective": "data-quality-monitoring",
-  "niche": "Scheduling the optimal network-wide primary reference radiometer recalibration campaign quarter across the 3-year FY2027/28-FY2029/30 operating window (2027-Q4 through 2030-Q2) for six northern Chilean Andean solar radiometry observatories, minimizing annualized equivalent quality-assurance cost across spectral-tracker cascade exposure, post-seal broadband dome re-equilibration 90th-percentile uncertainty, and BSRN continuous-duty cavity-watchdog field-verification dispatches.",
-  "shape": "02",
-  "answer_shape": "timeline",
-  "weight": "attribution",
-  "decision_type": "date_or_period",
-  "answer_unit": "date_or_period",
-  "scoring_unit": "per active unit per period",
-  "answer": "2029-Q1 (Q07_2029Q1, 7-quarter recurring primary recalibration interval; annualized equivalent QA cost CLP 2,587.44 M/yr)",
-  "answer_source": "generator/core.py seed 3309 (CORE PASS level 5; 32/32 corelib checks PASS; 64/64 variants unanimous on Q07_2029Q1; 6/6 +-20% forcing holds; 5/5 consecutive seeds 3309..3313 x 64 = 320/320 unanimous on Q07_2029Q1)",
+  "niche": "Certifying regional airshed compliance gates and regional field-depot operational readiness across 24 active Norwegian ambient air-quality monitoring stations (Vest-Midt Airshed Monitoring Cooperative) ahead of the FY2027 automated telemetry accreditation filing across NO2 span-gas chain-of-custody reconciliation, 2027 O3 watchdog dispatch capacity replay, and composite gravimetric PM2.5 24-hour exceedance certification.",
+  "shape": "07",
+  "answer_shape": "reconciled-table",
+  "weight": "metric-or-rule-design",
+  "decision_type": "conformed_dataset",
+  "answer_unit": "dataset",
+  "scoring_unit": "per certified output",
+  "answer": "FY2027 AUTO-QA Conditional Accreditation (5 of 10 regional conformance gates PASS, 5 FAIL requiring targeted remediation): Pillar 1 NO2 clears Vest-Kyst (7.83 h/yr <= 18.0 PASS) and Midt-Dal capture (96.27% >= 90.0% PASS) while failing Nord-Trondelag (22.17 h/yr > 18.0 FAIL); Pillar 2 O3 automated watchdog clears Sogn-Indre depot (NOK 0.37 M/yr <= 1.50 M PASS) while failing Bergen-Vest (NOK 11.47 M/yr FAIL) and Trondheim-Midt (NOK 11.96 M/yr FAIL); Pillar 3 PM2.5 gravimetric 24h exceedance clears Vest-Kyst (8.63 d/yr <= 12.0 PASS) and Nord-Trondelag (6.21 d/yr <= 12.0 PASS) while failing Fjord-Indre (19.63 d/yr FAIL) and Midt-Dal (16.45 d/yr FAIL).",
+  "answer_source": "generator/core.py seed 3311 (CORE PASS level 5; 32/32 corelib checks PASS; 64/64 variants unanimous; 6/6 +/-20% forcing holds; 5/5 consecutive seeds 3311..3315 unanimous Level 5 on identical 10-gate call)",
   "gap": [
-    "time",
+    "population",
     "objective",
-    "population"
+    "time"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
-    "G7",
-    "G14",
-    "G3"
+    "G19",
+    "G2",
+    "G17"
   ],
-  "gate_g": "decomposition_attribution",
-  "calibration_form": "none",
-  "stump_strategy": "decomposition_attribution",
+  "gate_g": "etl_conformance",
+  "calibration_form": "physical_verification",
+  "stump_strategy": "identity_resolution",
   "decisive_rule_filed": true,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "monitoring_export",
+  "context_artifact": "operations_log",
   "stump_class": "analytical",
-  "analyst_test": "After unifying the mid-2024 SQLite cutover, aligning UTC-04:00 battery logs, converting early-2022 mW_cm2 and mV calibration blocks via revision-dated certificate sensitivity factors, and stripping unlabelled distractors, a careful analyst attributes spectral cascades by alert peak or earliest NDJSON timestamp, fits conditional quantile regression or textbook 2SLS IV to dome-heater calibration drift, and fits panel OLS, all-covariate guard-heater polynomial/GAM control, lagged-level 2SLS, dynamic AR(1) OLS, linear quasi-differenced GMM, or additive ACF to cavity thermal-balance records; that route scores 10/100 and defers the network recalibration campaign to 2030-Q2 (Q12) or 2029-Q4 (Q10) instead of 2029-Q1 (Q07).",
-  "domain_test": "Every mechanism is physical solar-radiometry metrology under ISO-9060 / BSRN calibration protocols: shared Andean synoptic aerosol residuals masking quiet upstream optical-bench tracking cascades, radiative dome micro-condensation endogenously triggering heater duty under off-grid MPPT solar-battery headroom with opposing mean warming vs upper-tail dispersion compression, and persistent optical-window fouling thermal impedance that simultaneously triggers automated aperture-shutter curtailment, compounds aperture-open solar heat load multiplicatively across Suprasil-300 cavities, and drives the closed-loop electrical-substitution guard-heater servo monotonically. Swapping nouns into finance or retail destroys the physical radiometric transfer and cavity servo conservation laws.",
-  "layer2_family": "estimand_identification",
-  "layer2_pattern": "own:tri_subsystem_radiometry_renewal_timing",
+  "analyst_test": "After joining the 26-station registry (filtering 2 retired legacy stations and handling 2 mid-2024 entrants and 2.2-3.5% operational outages) and reading the QA Accreditation Manual and Inspectorate filing notice, a careful analyst applies raw 72-hour span bracket invalidation to NO2 checks, evaluates the proposed 2027 O3 watchdog threshold statically on historical rolling baseline columns (or via non-frozen EWMA), and thresholds multi-day composite PM2.5 cassettes directly (or applies AR(1)-Gaussian variance rescaling); that route scores 10/100 and flips 7 of 10 statutory conformance gates.",
+  "domain_test": "Every mechanism is grounded in EN-14211 / EN-12341 / EU-2024/2881 ambient air-quality metrology and process-control telemetry assurance: reactive NO2 span-gas wall adsorption in unpassivated aluminum cylinders causing opposite-sign gain inflation on AUTO_SPAN analyzers versus false bracket invalidation on CHECK_ONLY analyzers across van-transferred bottles, SCADA MDA8 ozone rolling-baseline exclusion lock-in congesting Norwegian fjord regional calibration vans during spring photochemical ramps, and irregular 2-to-7-day composite gravimetric quartz filter cassettes averaging serially persistent heavy-tailed wood-smoke PM2.5 concentrations. Swapping nouns into finance or retail destroys the gas-adsorption firmware coupling, spring photochemical baseline lock-in, and gravimetric cassette block-averaging physics.",
+  "layer2_family": "field_method",
+  "layer2_pattern": "own:tri_pillar_ambient_qa_accreditation_audit",
   "layer1": [
-    "early-2022 mW_cm2 unit block in spectral_irradiance_residuals_2022_2026.csv requiring x10 conversion to W/m^2",
-    "mid-2024 SQLite schema cutover in pyranometer_dome_calibration.db splitting legacy_dome_checks (kW heater duty) and v2_dome_checks (W heater duty)",
-    "local Chilean UTC-04:00 timestamps in station_battery_reserve.tsv requiring alignment to UTC calibration checks",
-    "early-2022 raw thermopile mV block in cavity_thermal_balance_2022_2026.csv requiring revision-dated sensitivity conversion from cavity_calibration_certs.json",
-    "two unlabelled scientific distractors: observatory_barometric_precip_2022_2026.csv and domes_uv_transmittance_coupons.tsv"
+    "organic station lifecycle across 26 station IDs (2 retired mid-2025 legacy stations STN-BRY and STN-KVA and 2 mid-2024 commissioned entrants STN-VOS and STN-FLA leaving 24 active stations in 2026)",
+    "authentic 2.2-3.5% operational cellular/power outages in hourly NO2 and daily MDA8 O3 telemetry plus 1.8% lab-voided PM2.5 filter cassettes",
+    "lagged SCADA logger cached reported_cylinder_serial fields in automated_zero_span_checks_2024_2026.csv requiring reconciliation against physical van-transfer custody in field_service_work_orders_2024_2026.ndjson",
+    "two unlabelled environmental operational distractors: ambient_meteorology_precip_2024_2026.tsv and station_shelter_hvac_telemetry_2024_2026.json"
   ],
-  "stakeholder_role": "Chief Radiometry Operations Lead, Andean University Radiometry Consortium (AURC)",
-  "role_family": "field_unit_lead",
-  "forum": "operations_desk",
-  "forcing_event": "season_or_peak",
-  "org_family": "university_or_school",
+  "stakeholder_role": "Head of Air Quality Data Systems and Telemetry Assurance, Vest-Midt Airshed Monitoring Cooperative (VMAMC)",
+  "role_family": "statistical_office_head",
+  "forum": "regulator_or_inspector",
+  "forcing_event": "statutory_or_regulatory_filing",
+  "org_family": "cooperative_or_member_body",
   "spine": {
-    "entity": "scheduled recalibration campaign quarter across the six AURC radiometry observatories",
-    "grain": "11 candidate operating quarters (2027-Q4 through 2030-Q2) in the FY2027/28-FY2029/30 renewal horizon"
+    "entity": "regional airshed compliance gate and regional field-depot accreditation status across the 24 active VMAMC stations",
+    "grain": "10 independent regional statutory conformance gates (3 NO2 airshed gates, 3 O3 depot operational readiness gates, 4 PM2.5 gravimetric exceedance gates)",
+    "source": "process_mirror: calibrated to Norwegian EN-14211 / EN-12341 / EU-2024/2881 continuous ambient air-quality QA monitoring operations"
   },
   "world": {
-    "geography": "Chile (six northern Andean solar radiometry observatories across Antofagasta, Atacama, and Coquimbo)",
-    "currency": "CLP",
-    "org_type": "Andean University Radiometry Consortium (AURC), operating six northern Chilean high-altitude solar radiometry observatories",
+    "geography": "Norway (Western and Central Norwegian fjord and valley airsheds: Vest-Kyst, Fjord-Indre, Midt-Dal, Nord-Trondelag)",
+    "currency": "NOK",
+    "org_type": "Vest-Midt Airshed Monitoring Cooperative (VMAMC), a regional municipal-industrial environmental monitoring cooperative operating 24 active ambient air-quality stations across three regional field depots",
     "invented_names": [
-      "Andean University Radiometry Consortium",
-      "Atacama Crest",
-      "Copiapo Mesa",
-      "Elqui Ridge",
-      "Huasco Bench",
-      "Pampa Salar",
-      "Taltal Bluff"
+      "Vest-Midt Airshed Monitoring Cooperative",
+      "Askoy Kai",
+      "Sotra Vest",
+      "Laksevag Kai",
+      "Os Fjord",
+      "Oygarden Nord",
+      "Fana Dal",
+      "Voss Mo",
+      "Norheimsund",
+      "Flam Indre",
+      "Sogndal Sentrum",
+      "Ardal Tangen",
+      "Forde Bru",
+      "Orkdal Bru",
+      "Melhus Dal",
+      "Oppdal Mo",
+      "Sunndal Kai",
+      "Gauldal Syd",
+      "Rennebu Vest",
+      "Lade Syd",
+      "Malvik Strand",
+      "Stjordal Nord",
+      "Levanger Bru",
+      "Steinkjer Kai",
+      "Verdal Havn",
+      "Bryggen Nord",
+      "Kvam Vest"
     ],
     "people": [
-      "Lucas Soto",
-      "Vicente Vidal",
-      "María Bustamante",
-      "Jorge Poblete",
-      "Tatiana López"
+      "Malin Ahmed",
+      "Irene Rasmussen",
+      "Mathias Arnesen",
+      "Cecilie Simonsen",
+      "Gunn Berge",
+      "Linn Eriksen"
     ]
   },
   "deliverables": [
-    "aurc_recalibration_trajectory.xlsx",
-    "aurc_recalibration_schedule.csv",
-    "aurc_recalibration_brief.pptx"
+    "vmamc_auto_qa_determination_2027.docx",
+    "vmamc_conformed_network_qa_2026.csv",
+    "vmamc_qa_conformance_audit_2026.xlsx"
   ],
   "opening_move": "question-first",
-  "question_form": "when",
+  "question_form": "where",
   "shell": {
-    "question form": "when",
-    "second-sentence opener": "aurc's",
-    "deliverable set": "csv+pptx+xlsx"
+    "question form": "where",
+    "second-sentence opener": "inspectorate",
+    "deliverable set": "csv+docx+xlsx"
   },
   "lineage_shells": [
     {
@@ -131,54 +153,62 @@
       "question form": "what",
       "second-sentence opener": "calibration",
       "deliverable set": "pptx+xlsx"
+    },
+    {
+      "question form": "when",
+      "second-sentence opener": "aurc's",
+      "deliverable set": "csv+pptx+xlsx"
     }
   ],
-  "driver": "Pinning AURC's 2029-Q1 primary radiometer recalibration quarter turns on jointly resolving multi-layer cavity-window fouling transmission under automated shutter curtailment and closed-loop guard-heater servo feedback (two-stage non-separable Ackerberg-Caves-Frazer Markovian state inversion), non-separable upper-tail broadband dome-heater dispersion compression under off-grid MPPT battery reserve constraints, and quiet upstream optical-bench spectral cascade origination behind shared Andean synoptic aerosol variation.",
-  "driver_concrete": "Between Q02 (2027-Q4) and Q12 (2030-Q2), annualized equivalent QA cost hits a unique minimum at Q07 (2029-Q1, CLP 2,587.44 M/yr vs CLP 2,648.41 M/yr at Q06 and CLP 2,629.76 M/yr at Q08) because upstream spectral cascades (H_up = 854.64 h/yr, Huasco Bench 306.18 vs Taltal Bluff 76.44), IVQR structural broadband Q90 excursions (Atacama Crest 28.89 W/m^2 vs Copiapo Mesa 39.09 W/m^2), and non-separable ACF cavity-watchdog dispatches under BSRN continuous duty (Atacama Crest Q6 = 56.74 vs Taltal Bluff Q6 = 8.02) pull the renewal optimum sharply earlier than the 2030-Q2 (Q12) or 2029-Q4 (Q10) deferral produced by peak-alert, conditional-quantile/2SLS, and panel-OLS/guard-heater-control/linear-QD-GMM shortcuts.",
-  "stump": "A careful solver attributing NDJSON spectral alerts by peak magnitude or alert timestamp, fitting conditional quantile regression, heteroskedastic MLE, textbook 2SLS, plug-in QR, or linear control-function QR to endogenous dome-heater calibration drift, and fitting panel OLS, all-covariate guard-heater polynomial/GAM control (R^2 = 0.816, white residuals ac1 = -0.004), lagged-level 2SLS, dynamic AR(1) OLS, heteroskedastic MLE, linear quasi-differenced GMM, or additive ACF to cavity thermal-balance records misses all three hard steps and recommends deferring recalibration to 2030-Q2 (Q12, 10/100) or 2029-Q4 (Q10, 10/100) instead of 2029-Q1 (Q07).",
+  "driver": "Certifying VMAMC FY2027 automated telemetry accreditation across 10 independent non-additive regional conformance gates turns on three distinct operational mechanisms: (1) cross-system NO2 span-gas cylinder custody lineage, unpassivated batch decay reconciliation, and opposite-sign AUTO_SPAN vs CHECK_ONLY firmware restoration; (2) recursive SCADA O3 rolling-baseline exclusion replay coupled with regional 2-van FIFO depot dispatch queue contention; and (3) irregular multi-day composite gravimetric PM2.5 filter-cassette persistent AR(1) non-Gaussian cumulant exceedance deconvolution.",
+  "driver_concrete": "Reconciling NO2 cylinder custody and dual-firmware responses clears Vest-Kyst (7.83 vs 84.50 naive h/yr <= 18.0) and Midt-Dal valid capture (96.27% vs 25.38% naive >= 90.0%) while revealing true failure in Nord-Trondelag (22.17 vs 14.17 naive h/yr > 18.0); replaying the recursive O3 MDA8 watchdog (tau=1.98) through the 2-van FIFO depot queues reveals spring lock-in SLA cost overruns in Bergen-Vest (NOK 11.47 M vs 0.23 M static) and Trondheim-Midt (NOK 11.96 M vs 0.21 M static) while clearing Sogn-Indre (NOK 0.37 M <= 1.50 M); and inverting persistent AR(1) block cumulants on multi-day PM2.5 cassettes reveals statutory failures in Fjord-Indre (19.63 vs 3.77 raw / 11.44 AR1-Gaussian d/yr > 12.0) and Midt-Dal (16.45 vs 4.05 raw / 6.05 AR1-Gaussian) while clearing Vest-Kyst (8.63 vs 27.20 iid-Gamma d/yr <= 12.0) and Nord-Trondelag (6.21 vs 28.55 iid-Gamma).",
+  "stump": "A careful solver taking raw 72h span bracket invalidations (or adjusting only re-assayed cylinders / lagged logger IDs / uniform deflation), evaluating the 2027 O3 watchdog statically or without regional 2-van queue contention, and thresholding raw PM2.5 cassettes or applying AR(1)-Gaussian or i.i.d. n-fold deconvolution misses all three hard steps and lands at 10/100 (reflex/rigorous) or 35/100 when solving only one hard step.",
   "chain_signature": [
-    "framing",
     "assembly-reconciliation",
-    "investigation-loops",
+    "validation",
     "modeling",
-    "uncertainty",
     "synthesis"
   ],
-  "results": [
-    {
-      "id": "R1",
-      "name": "Primary spectral-tracker fault hours by originating observatory and tier",
-      "hard": true,
-      "share": 25.0,
-      "stump": "S1",
-      "golden_summary": "Huasco Bench 306.18 h/yr, Taltal Bluff 76.44 h/yr (H_up 854.64, H_down 185.11)"
-    },
-    {
-      "id": "R2",
-      "name": "Structural 90th-percentile broadband pyranometer calibration excursion under planned FY2027/28 heater schedule",
-      "hard": true,
-      "share": 25.0,
-      "stump": "S2",
-      "golden_summary": "Atacama Crest 28.89 W/m^2, Copiapo Mesa 39.09 W/m^2 (IVQR beta_0.90 = -0.179 W/m^2/W)"
-    },
-    {
-      "id": "R3",
-      "name": "BSRN continuous-duty cavity-watchdog field-verification dispatch trajectory across quarters 1..12",
-      "hard": true,
-      "share": 25.0,
-      "stump": "S3",
-      "golden_summary": "Atacama Crest Q6 56.74 dispatches, Taltal Bluff Q6 8.02 dispatches (network Q6 190.04, Q7 259.17)"
-    }
-  ],
-  "one_fact_test": {
-    "S1": "Flipping dual-alert NDJSON pairs to the smaller peak still misses 54% single-alert sub-15 cascades (Huasco Bench 192.78 vs 306.18, Taltal Bluff 241.14 vs 76.44; 0% of R1, misses call).",
-    "S2": "Adding the first-stage residual V_hat linearly into QuantReg(Y ~ X + D + V_hat, 0.90) attenuates the non-separable scale-compression slope and misses both Atacama Crest (16.98 vs 28.89) and Copiapo Mesa (25.45 vs 39.09) (0% of R2, misses call).",
-    "S3": "Running full two-stage additive ACF (imposing gamma_wL = 0) misses load-compounded fouling dispersion in opposite directions across regimes (Atacama Crest Q6 26.94 vs 56.74, Taltal Bluff Q6 20.51 vs 8.02; 0% of R3; Hansen-J moment norm 0.2645 vs 0.0089)."
+  "skeleton": {
+    "combination_structure": "entity_or_schema_conformance_audit",
+    "decision_form": "reconciled_record_or_table",
+    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+    "step_kinds": [
+      "reconciliation_or_entity_linkage",
+      "decision_or_tradeoff_analysis",
+      "model_or_estimator_choice"
+    ],
+    "lessons": [
+      "span_cylinder_batch_decay_dual_firmware_reconciliation",
+      "watchdog_baseline_lockin_and_depot_queue_replay",
+      "persistent_composite_block_cumulant_exceedance_inversion"
+    ],
+    "mechanisms": [
+      "unpassivated_no2_cylinder_adsorption_dual_firmware_reconciliation",
+      "mda8_o3_ewma_exclusion_lockin_fjord_depot_queue_replay",
+      "gravimetric_cassette_ar1_cumulant_exceedance_deconvolution"
+    ],
+    "detection": [
+      "control_total_gap",
+      "second_source_at_other_grain",
+      "record_time_against_event_time",
+      "residual_by_subgroup"
+    ],
+    "moves": [
+      "custody_lineage_batch_decay_and_firmware_reconciliation",
+      "recursive_baseline_exclusion_and_depot_queue_replay",
+      "ar1_composite_block_cumulant_deconvolution",
+      "variant_sweep_holds_call"
+    ],
+    "file_roles": [
+      "primary_record",
+      "event_timeline",
+      "reference_register",
+      "second_grain_source",
+      "notes_file_or_email",
+      "unused_distractor"
+    ]
   },
-  "strategy_label": "Tri-subsystem radiometry renewal timing via de-synopted own-norm cascade dating, Chernozhukov-Hansen IVQR scale-shift inversion, and non-separable Ackerberg-Caves-Frazer Markovian physical-servo state inversion",
-  "doctrine": "v6-three-independent-all-hard-steps-non-additive-renewal-timing",
-  "depth_level": 5,
-  "mechanism_source": "original first-principles solar-radiometry metrology design (retaining proven Arch 9 Steps 1 and 2 and introducing virgin multi-layer non-separable Ackerberg-Caves-Frazer Markovian servo state inversion)",
   "lineage": [
     {
       "architecture": "v1",
@@ -620,50 +650,55 @@
           "model_or_estimator_choice"
         ]
       }
+    },
+    {
+      "architecture": "v10",
+      "drawn": "2026-12-18",
+      "domain": "physical-environmental-sciences",
+      "subdomain": "sensor-calibration-measurement",
+      "niche": "Scheduling the optimal network-wide primary reference radiometer recalibration campaign quarter across the 3-year FY2027/28-FY2029/30 operating window (2027-Q4 through 2030-Q2) for six northern Chilean Andean solar radiometry observatories, minimizing annualized equivalent quality-assurance cost across spectral-tracker cascade exposure, post-seal broadband dome re-equilibration 90th-percentile uncertainty, and BSRN continuous-duty cavity-watchdog field-verification dispatches.",
+      "driver": "Pinning AURC's 2029-Q1 primary radiometer recalibration quarter turns on jointly resolving multi-layer cavity-window fouling transmission under automated shutter curtailment and closed-loop guard-heater servo feedback (two-stage non-separable Ackerberg-Caves-Frazer Markovian state inversion), non-separable upper-tail broadband dome-heater dispersion compression under off-grid MPPT battery reserve constraints, and quiet upstream optical-bench spectral cascade origination behind shared Andean synoptic aerosol variation.",
+      "skeleton": {
+        "combination_structure": "multi_period_trajectory_or_timing",
+        "decision_form": "timing_or_schedule_choice",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "ackerberg_caves_frazer_markov_transmission",
+          "structural_quantile_ivqr_scale_shift",
+          "dated_cause_by_own_metric"
+        ],
+        "mechanisms": [
+          "cavity_window_fouling_shutter_curtailment_guard_servo_nonseparable_acf",
+          "pyranometer_dome_heater_endogenous_scale_compression_ivqr",
+          "desynopted_own_noise_floor_onset_spectral_tracker_cascades"
+        ],
+        "detection": [
+          "naive_depends_on_what_it_should_not",
+          "second_source_at_other_grain",
+          "onset_order_against_own_norm"
+        ],
+        "moves": [
+          "nonseparable_acf_markov_inversion",
+          "chernozhukov_hansen_ivqr_inversion",
+          "changepoint_on_own_metric",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "second_grain_source",
+          "event_timeline",
+          "schedule_or_plan",
+          "unused_distractor"
+        ],
+        "step_kinds": [
+          "reconciliation_or_entity_linkage",
+          "attribution_or_causal_analysis",
+          "model_or_estimator_choice"
+        ]
+      },
+      "fate": "Retired after Platform Run 1 (Response 1 scored 62.5/100; cracked Step 1 dated_cause_by_own_metric [R288] and Step 2 IVQR scale-shift [R289]; Step 3 ACF held at 0/25) and full re-root under 2026-12-18 anti-templating & max-1-estimator guardrails."
     }
   ],
-  "differentiation": {
-    "task33": "Targeted Step-3 architectural upgrade of this slot's own v9: replaces v9's cracked single-table continuous-time Matern-3/2 + Rice Step 3 (R266) with a virgin multi-layer cross-channel non-separable Ackerberg-Caves-Frazer Markovian physical-servo state inversion (ackerberg_caves_frazer_markov_transmission) coupled with SF5 PMO6 hardware-physics pins and SF8 MPPT battery-shelter isolation pins while retaining v9's empirically bulletproof Steps 1 and 2."
-  },
-  "notes": "Core verified to CORE PASS level 5 on seed 3309 (32/32 checks PASS, 64/64 variants unanimous on Q07_2029Q1, 6/6 +-20% forcing holds, 5/5 consecutive seeds 3309..3313 x 64 = 320/320 unanimous on Q07_2029Q1). Zero em dashes across card, design note, core.py, and prompt.txt.",
-  "skeleton": {
-    "combination_structure": "multi_period_trajectory_or_timing",
-    "decision_form": "timing_or_schedule_choice",
-    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
-    "lessons": [
-      "ackerberg_caves_frazer_markov_transmission",
-      "structural_quantile_ivqr_scale_shift",
-      "dated_cause_by_own_metric"
-    ],
-    "mechanisms": [
-      "cavity_window_fouling_shutter_curtailment_guard_servo_nonseparable_acf",
-      "pyranometer_dome_heater_endogenous_scale_compression_ivqr",
-      "desynopted_own_noise_floor_onset_spectral_tracker_cascades"
-    ],
-    "detection": [
-      "naive_depends_on_what_it_should_not",
-      "second_source_at_other_grain",
-      "onset_order_against_own_norm"
-    ],
-    "moves": [
-      "nonseparable_acf_markov_inversion",
-      "chernozhukov_hansen_ivqr_inversion",
-      "changepoint_on_own_metric",
-      "variant_sweep_holds_call"
-    ],
-    "file_roles": [
-      "governing_standard",
-      "primary_record",
-      "second_grain_source",
-      "event_timeline",
-      "schedule_or_plan",
-      "unused_distractor"
-    ],
-    "step_kinds": [
-      "reconciliation_or_entity_linkage",
-      "attribution_or_causal_analysis",
-      "model_or_estimator_choice"
-    ]
-  },
-  "registered": "2026-12-18T04:37:54Z"
+  "notes": "Architecture 11 full re-root built on ONE unified production-mirroring 26-station Norwegian ambient monitoring database under contract_and_operational_memos doc frame with docx+csv+xlsx deliverables and honest 3-way mixed step kinds (reconciliation_or_entity_linkage + decision_or_tradeoff_analysis + 1 model_or_estimator_choice). Word report deliverable justified by statutory Inspectorate accreditation determination filing."
 }

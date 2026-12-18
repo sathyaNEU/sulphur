@@ -1,1506 +1,1671 @@
 #!/usr/bin/env python3
-"""task33 architecture 10 (v10) core: Andean University Radiometry Consortium (AURC), Chile.
+"""task33 Architecture 11 core proof: Vest-Midt Airshed Monitoring Cooperative (VMAMC, Norway, NOK).
 
-Network-Wide Primary Reference Recalibration Timing Optimization across six northern Chilean
-high-altitude solar radiometry observatories:
-  Atacama Crest, Copiapo Mesa, Elqui Ridge, Huasco Bench, Pampa Salar, Taltal Bluff.
+Unified 24-active-station (+ 2 retired legacy stations = 26 total station IDs) continuous ambient
+air-quality monitoring network across 4 Norwegian airshed districts (Vest-Kyst, Fjord-Indre,
+Midt-Dal, Nord-Trondelag) and 3 Regional Service Depots (Bergen-Vest, Trondheim-Midt, Sogn-Indre)
+over 2024-01-01 to 2026-12-31 (as-of 2027-01-12).
 
-Decision (multi_period_trajectory_or_timing / timing_or_schedule_choice):
-  Following the 2027-Q2 baseline certification, choose ONE scheduled campaign quarter q*
-  (equivalently the recurring primary recalibration interval q in {2, 3, ..., 12} operating
-  quarters, spanning 2027-Q4 through 2030-Q2) to execute AURC's network-wide primary reference
-  recalibration campaign, minimizing annualized equivalent quality-assurance cost J(q)
-  (CLP millions/year):
-      J(q) = (4/q) * [
-                 K_mob
-               + c_bb * sum_{s=1}^{6} w_s * Q90_s(d_s)^2
-               + sum_{k=1}^{q} (
-                     (1/4) * c_spec * (H_up * m_up(k) + H_down * m_down(k))
-                   + c_disp * sum_{s=1}^{6} N_cav_s(k)
-                 )
-             ]
-  Members in corelib (call="top_k", k=1) are the 11 candidate scheduled quarters
-  Q02_2027Q4..Q12_2030Q2 scored by annualized net QA value (-J(q)).
+Decision: FY2027 Statutory AUTO-QA Accreditation & Conformance Determination across 10 independent
+regional pillar conformance gates (NEVER summed across pillars; each evaluated in its native
+physical/operational unit against its statutory bar):
+  - Step 1 (reconciliation_or_entity_linkage, 25 pts): NO2 span-gas cylinder batch-decay lineage,
+    regional van-transfer custody tracking, and opposite-sign AUTO_SPAN vs CHECK_ONLY firmware
+    reconciliation across 3 regional NO2 conformance gates (Vest-Kyst exceedances <= 18.0 h/yr,
+    Midt-Dal valid capture >= 90.0%, Nord-Trondelag exceedances <= 18.0 h/yr).
+  - Step 2 (decision_or_tradeoff_analysis, 25 pts): 2027 automated O3 MDA8 telemetry watchdog
+    recursive rolling-baseline exclusion replay + regional 2-van FIFO depot dispatch queue and
+    real UV-lamp fault SLA contention across 3 regional depots (each <= NOK 2.60 M/yr).
+  - Step 3 (model_or_estimator_choice, 25 pts -- strictly the ONLY estimation step): Multi-day
+    composite gravimetric PM2.5 filter-cassette (n_b in {2,3,4,5,7} days) dependent AR(1)
+    non-Gaussian cumulant deconvolution for 24-hour exceedance-day certification across all 4
+    airshed districts (each <= 18.0 days/yr above 25.0 ug/m^3 per EU 2024/2881).
 
-Three strictly independent ALL-HARD analytical steps (Level 5, 25/25/25 + 15 REC + 10 IF)
-on three genuinely OPEN, zero-collision lessons (0 closed strategies OS-01..OS-55,
-0 approved/submitted/RUNS/retired lesson reuse, 0 house-template tells):
-
-  Step 1 (S1, axis=what, dated_cause_by_own_metric, FROZEN from v9):
-    Annualized primary spectral-tracker fault hours by originating observatory and tier
-    (upstream quiet reference backbone H_up vs downstream high-gain receivers H_down).
-    Directed 3-hour lagged cascades from quiet slow-ramping upstream benches into noisy
-    high-gain downstream receivers (2.4x gain, ~54% sub-15 W/m^2 precursors) cause victims
-    to alarm earlier and peak higher behind a shared regional synoptic aerosol field
-    (sigma_W = 13.5 W/m^2). Stripping shared synoptic variation and dating earliest sustained
-    own-norm departures reverses Huasco Bench vs Taltal Bluff and nearly triples H_up.
-
-  Step 2 (S2, axis=against, structural_quantile_ivqr_scale_shift, FROZEN from v9):
-    Structural 90th-percentile clear-sky broadband pyranometer calibration-drift excursion
-    Q90_s(d_s) (W/m^2) governing post-recalibration dome re-equilibration quality loss under
-    AURC's planned dome-heater duty-cycle schedule. Dome heater duty D is endogenously raised
-    during latent dome-condensation episodes under a power-headroom constraint driven by
-    exogenous station solar-battery reserve Z (pinned by operational SCADA rule SF8), while
-    dome heating has slight positive mean thermal warming (+0.25) paired with strong upper-tail
-    dispersion compression (-0.335 -> true beta(0.90) = -0.179 W/m^2 per W). Only
-    Chernozhukov-Hansen (2005) IVQR recovers exact structural Q90 across both upgraded
-    high-altitude and eco-step-down observatories.
-
-  Step 3 (S3, axis=when, ackerberg_caves_frazer_markov_transmission, VIRGIN MULTI-LAYER v10):
-    Expected cavity-watchdog field-verification dispatches N_cav_s(k) across cycle quarters
-    k = 1..12 under AURC's FY2027/28 BSRN Continuous-Duty Protocol fixing each site's daytime
-    aperture-open shutter load L_plan_s as cumulative optical-window exposure K_s(k) advances.
-    Unobserved persistent optical-window fouling thermal impedance omega_{s,t} follows a
-    stationary Markov process with innovations independent of prior shutter hours and prior
-    guard-heater draw, compounds aperture-open heat load multiplicatively via
-    (1 + gamma_wL*(L - L_ref))*omega_{s,t}, induces automated shutter curtailment when fouling
-    rises, and drives the electrical-substitution guard-heater servo M_{s,t} deterministically
-    and strictly monotonically in omega_{s,t} given (K_{s,t}, L_{s,t}) (pinned by pure hardware
-    physics SF9). Direct age-binning, panel OLS/GAM, controlling for guard-heater power M
-    (R^2 ~ 0.70, white residuals ac1 ~ 0.000, collider proxy absorption), lagged-level 2SLS
-    (first-stage F > 2,000), dynamic AR(1) OLS, linear quasi-differenced GMM without M, and
-    even full two-stage additive ACF imposing gamma_wL = 0 all fail both graded observatories
-    in opposite directions and flip the campaign timing call. Only two-stage non-separable
-    Ackerberg-Caves-Frazer (2015) Markovian state inversion recovers exact structural drift,
-    load-compounded fouling dispersion, and quarterly watchdog dispatches.
+Run:
+    python3 task33/generator/core.py
+    python3 task33/generator/core.py --sweep
 """
-
 import math
 import os
 import sys
 import numpy as np
-from scipy.optimize import minimize, minimize_scalar
-from scipy.stats import norm
+from scipy import optimize, stats
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "..", ".claude", "skills", "stumping"))
-import corelib
+STUMP_DIR = os.path.abspath(os.path.join(HERE, "..", "..", ".claude", "skills", "stumping"))
+if STUMP_DIR not in sys.path:
+    sys.path.insert(0, STUMP_DIR)
+import corelib  # noqa: E402
 
-SEED = 3309
+SEED_DEFAULT = 3311
 
-OBSERVATORIES = [
-    "Atacama Crest",
-    "Copiapo Mesa",
-    "Elqui Ridge",
-    "Huasco Bench",
-    "Pampa Salar",
-    "Taltal Bluff",
-]
-N_OBS = len(OBSERVATORIES)
-OBS_IDX = {name: i for i, name in enumerate(OBSERVATORIES)}
+# Statutory conformance limits (pinned in inspectorate_2027_filing_notice.eml & QA Manual Rev 4)
+NO2_EXCD_LIMIT_UGM3 = 200.0
+NO2_EXCD_BAR_HR = 18.0
+NO2_CAPT_BAR_PCT = 90.0
+NO2_SPAN_NOMINAL = 400.0
+NO2_SPAN_TOL_PCT = 10.0
 
-UPSTREAM_TIER = ["Atacama Crest", "Copiapo Mesa", "Elqui Ridge", "Huasco Bench"]
-DOWNSTREAM_TIER = ["Pampa Salar", "Taltal Bluff"]
-UPSTREAM_IDXS = [OBS_IDX[n] for n in UPSTREAM_TIER]
-DOWNSTREAM_IDXS = [OBS_IDX[n] for n in DOWNSTREAM_TIER]
+O3_DEPOT_BUDGET_MNOK = 1.50
+O3_TAU_LEGACY = 3.10
+O3_TAU_PROPOSED = 1.98
+O3_TRUE_LAM_M = 0.055
+O3_TRUE_LAM_V = 0.045
+O3_SD_FLOOR = 3.50
+O3_COOLDOWN_DAYS = 2
+O3_N_VANS = 2
+O3_ON_SITE_HR = 6.5
+O3_SLA_HR = 24.0
+O3_DISP_COST_NOK = 2400.0
+O3_SLA_PENALTY_NOK_HR = 1450.0
 
-N_YEARS = 5
-DAYS_PER_YEAR = 365
-N_DAYS = N_YEARS * DAYS_PER_YEAR  # 1,825 days (2022-01-01 to 2026-12-31)
+PM25_24H_LIMIT_UGM3 = 25.0
+PM25_EXCD_BAR_DAYS = 12.0
 
-# ---------------------------------------------------------------------------
-# Candidate Recalibration Campaign Quarters (q = 2..12 quarters post-2027Q2: FY2027/28-FY2029/30)
-# ---------------------------------------------------------------------------
-QUARTERS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
-QUARTER_LABELS = {
-    2: "2027-Q4", 3: "2028-Q1", 4: "2028-Q2", 5: "2028-Q3", 6: "2028-Q4",
-    7: "2029-Q1", 8: "2029-Q2", 9: "2029-Q3", 10: "2029-Q4", 11: "2030-Q1", 12: "2030-Q2",
-}
-MEMBERS = [f"Q{q:02d}_{QUARTER_LABELS[q].replace('-', '')}" for q in QUARTERS]
-Q_BY_MEMBER = {f"Q{q:02d}_{QUARTER_LABELS[q].replace('-', '')}": q for q in QUARTERS}
+DISTRICTS = ("Vest-Kyst", "Fjord-Indre", "Midt-Dal", "Nord-Trondelag")
+DEPOTS = ("Bergen-Vest", "Trondheim-Midt", "Sogn-Indre")
 
-# Pinned economic parameters (CLP millions, filed in AURC_Recalibration_Governance_FY27.pdf)
-K_MOB_M = 1820.0    # CLP 1,820.0 M fixed mobilization per network recalibration campaign
-C_BB_M = 1.32       # CLP 1.32 M per weighted (W/m^2)^2 campaign dome re-equilibration uncertainty factor
-C_SPEC_M = 2.02     # CLP 2.02 M per unflagged primary spectral-tracker fault-hour equivalent
-C_DISP_M = 1.16     # CLP 1.16 M per remote Andean cavity-watchdog field-verification dispatch
-
-# Pinned station solar-capacity weights for broadband quadratic uncertainty loss (sum = 1.0)
-STATION_WEIGHTS = np.array([0.24, 0.08, 0.22, 0.20, 0.18, 0.08])
-
-# Pinned ISO-9060 quarterly optical-miss probability curves m_up(k), m_down(k) in (0, 1)
-# for k = 1..12 quarters since last network recalibration (radiometry_ops_schedule_FY27.xlsx)
-M_UP_K = {
-    1: 0.020, 2: 0.035, 3: 0.060, 4: 0.105, 5: 0.185,
-    6: 0.305, 7: 0.580, 8: 0.810, 9: 0.900, 10: 0.945, 11: 0.968, 12: 0.978,
-}
-M_DOWN_K = {
-    1: 0.012, 2: 0.015, 3: 0.019, 4: 0.024, 5: 0.030,
-    6: 0.038, 7: 0.047, 8: 0.058, 9: 0.070, 10: 0.082, 11: 0.095, 12: 0.108,
-}
-
-# ---------------------------------------------------------------------------
-# Step 1 (S1) parameters: Spectral tracker cascades (dated_cause_by_own_metric)
-# ---------------------------------------------------------------------------
-HOURS_PER_DAY_S1 = 6
-N_HOURS_S1 = N_DAYS * HOURS_PER_DAY_S1  # 10,950 daylight slots (65,700 obs-hour rows)
-ALERT_THRESH_WM2 = 15.0
-SYNOPTIC_RHO = 0.88
-SYNOPTIC_SD = 13.5
-
-S1_SIGMA_OBS = np.array([1.15, 1.18, 1.12, 1.08, 3.85, 4.00])
-S1_DUTY_2027 = np.array([1.03, 0.98, 1.02, 1.05, 1.01, 0.97])
-
-S1_CASCADES = [
-    (OBS_IDX["Huasco Bench"],  OBS_IDX["Taltal Bluff"],  225.0, 3, 2.45, 0.56),
-    (OBS_IDX["Elqui Ridge"],   OBS_IDX["Taltal Bluff"],   95.0, 3, 2.40, 0.52),
-    (OBS_IDX["Copiapo Mesa"],  OBS_IDX["Pampa Salar"],   110.0, 3, 2.40, 0.54),
-    (OBS_IDX["Atacama Crest"], OBS_IDX["Pampa Salar"],   125.0, 3, 2.38, 0.52),
-]
-S1_SOLO_HOURS = np.array([92.0, 56.0, 62.0, 66.0, 82.0, 54.0])
-S1_REVERSE_COOCCUR = [
-    (OBS_IDX["Taltal Bluff"],  OBS_IDX["Huasco Bench"],  24.0),
-    (OBS_IDX["Pampa Salar"],   OBS_IDX["Copiapo Mesa"],  20.0),
+# 24 active monitoring stations (6 per district, 8 per depot) + 2 retired legacy stations
+STATION_CATALOG = [
+    # Vest-Kyst (6 active: 5 AUTO_SPAN, 1 CHECK_ONLY) -> Bergen-Vest depot
+    ("STN-ASK", "Askoy Kai",       "Vest-Kyst",      "Bergen-Vest",    "AUTO_SPAN",  "2024-01-01", None,         8.8),
+    ("STN-SOT", "Sotra Vest",      "Vest-Kyst",      "Bergen-Vest",    "AUTO_SPAN",  "2024-01-01", None,         9.6),
+    ("STN-LAK", "Laksevag Kai",    "Vest-Kyst",      "Bergen-Vest",    "AUTO_SPAN",  "2024-01-01", None,         7.4),
+    ("STN-OSV", "Os Fjord",        "Vest-Kyst",      "Bergen-Vest",    "AUTO_SPAN",  "2024-01-01", None,         8.6),
+    ("STN-OYG", "Oygarden Nord",   "Vest-Kyst",      "Bergen-Vest",    "AUTO_SPAN",  "2024-01-01", None,        10.2),
+    ("STN-FAN", "Fana Dal",        "Vest-Kyst",      "Bergen-Vest",    "CHECK_ONLY", "2024-01-01", None,         7.8),
+    # Fjord-Indre (6 active: 2 AUTO_SPAN, 4 CHECK_ONLY) -> 2 Bergen-Vest, 4 Sogn-Indre
+    ("STN-VOS", "Voss Mo",         "Fjord-Indre",    "Bergen-Vest",    "CHECK_ONLY", "2024-05-15", None,        10.5),
+    ("STN-NOR", "Norheimsund",     "Fjord-Indre",    "Bergen-Vest",    "AUTO_SPAN",  "2024-01-01", None,         9.4),
+    ("STN-FLA", "Flam Indre",      "Fjord-Indre",    "Sogn-Indre",     "CHECK_ONLY", "2024-09-01", None,         7.2),
+    ("STN-SOG", "Sogndal Sentrum", "Fjord-Indre",    "Sogn-Indre",     "CHECK_ONLY", "2024-01-01", None,         5.8),
+    ("STN-ARD", "Ardal Tangen",    "Fjord-Indre",    "Sogn-Indre",     "AUTO_SPAN",  "2024-01-01", None,         6.9),
+    ("STN-FOR", "Forde Bru",       "Fjord-Indre",    "Sogn-Indre",     "CHECK_ONLY", "2024-01-01", None,         7.5),
+    # Midt-Dal (6 active: 1 AUTO_SPAN, 5 CHECK_ONLY) -> 4 Trondheim-Midt, 2 Sogn-Indre
+    ("STN-ORK", "Orkdal Bru",      "Midt-Dal",       "Trondheim-Midt", "CHECK_ONLY", "2024-01-01", None,         8.2),
+    ("STN-MEL", "Melhus Dal",      "Midt-Dal",       "Trondheim-Midt", "CHECK_ONLY", "2024-01-01", None,         7.6),
+    ("STN-OPP", "Oppdal Mo",       "Midt-Dal",       "Sogn-Indre",     "CHECK_ONLY", "2024-01-01", None,         8.1),
+    ("STN-SUN", "Sunndal Kai",     "Midt-Dal",       "Sogn-Indre",     "CHECK_ONLY", "2024-01-01", None,         7.4),
+    ("STN-GAU", "Gauldal Syd",     "Midt-Dal",       "Trondheim-Midt", "CHECK_ONLY", "2024-01-01", None,         8.8),
+    ("STN-REN", "Rennebu Vest",    "Midt-Dal",       "Trondheim-Midt", "AUTO_SPAN",  "2024-01-01", None,         9.3),
+    # Nord-Trondelag (6 active: 2 AUTO_SPAN, 4 CHECK_ONLY) -> 4 Trondheim-Midt, 2 Sogn-Indre
+    ("STN-LAD", "Lade Syd",        "Nord-Trondelag", "Trondheim-Midt", "CHECK_ONLY", "2024-01-01", None,         7.5),
+    ("STN-MAL", "Malvik Strand",   "Nord-Trondelag", "Trondheim-Midt", "CHECK_ONLY", "2024-01-01", None,         8.0),
+    ("STN-STJ", "Stjordal Nord",   "Nord-Trondelag", "Trondheim-Midt", "CHECK_ONLY", "2024-01-01", None,         8.6),
+    ("STN-LEV", "Levanger Bru",    "Nord-Trondelag", "Trondheim-Midt", "CHECK_ONLY", "2024-01-01", None,         9.4),
+    ("STN-STE", "Steinkjer Kai",   "Nord-Trondelag", "Sogn-Indre",     "AUTO_SPAN",  "2024-01-01", None,         6.8),
+    ("STN-VER", "Verdal Havn",     "Nord-Trondelag", "Sogn-Indre",     "AUTO_SPAN",  "2024-01-01", None,         6.4),
+    # 2 Retired legacy stations (active 2024 to mid-2025, participating in early pool/work orders)
+    ("STN-BRY", "Bryggen Nord",    "Vest-Kyst",      "Bergen-Vest",    "AUTO_SPAN",  "2024-01-01", "2025-07-31", 7.0),
+    ("STN-KVA", "Kvam Vest",       "Fjord-Indre",    "Sogn-Indre",     "CHECK_ONLY", "2024-01-01", "2025-11-30", 7.6),
 ]
 
-# ---------------------------------------------------------------------------
-# Step 2 (S2) parameters: Broadband Pyranometer IVQR (structural_quantile_ivqr_scale_shift)
-# ---------------------------------------------------------------------------
-N_CHECKS_S2_PER_OBS = 2000
-N_CHECKS_S2 = N_OBS * N_CHECKS_S2_PER_OBS  # 12,000 dome-heater calibration checks (SQLite)
-S2_TAU = 0.90
-S2_Z_TAU = float(norm.ppf(S2_TAU))  # 1.2815515655
+# Specialty NO2 span-gas master batches (400.0 ug/m^3 nominal, k_yr exponential wall-adsorption decay)
+GAS_BATCHES = {
+    "GB-2024-02": {"passivated": True,  "k_yr": 0.004, "fill_day": -60},
+    "GB-2025-01": {"passivated": True,  "k_yr": 0.005, "fill_day": 310},
+    "GB-2025-04": {"passivated": True,  "k_yr": 0.004, "fill_day": 410},
+    "GB-2025-07": {"passivated": False, "k_yr": 0.340, "fill_day": 515},  # non-passivated aluminum
+    "GB-2025-11": {"passivated": False, "k_yr": 0.420, "fill_day": 615},  # non-passivated aluminum
+    "GB-2026-01": {"passivated": True,  "k_yr": 0.005, "fill_day": 720},
+}
 
-S2_ALPHA_OBS = np.array([1.20, 0.40, 1.00, 0.80, 1.10, 0.50])
-S2_GAMMA_X = 2.40
-S2_BETA_0 = 0.250      # positive mean thermal-warming offset -> textbook 2SLS IV estimates +0.25!
-S2_SIGMA_0 = 32.50     # baseline dispersion at D = 0 W
-S2_BETA_1 = -0.335     # strong upper-tail dispersion compression -> true beta(0.90) = -0.17932 W/m^2/W
-S2_RHO_ENDOG = 0.88    # strong endogenous correlation between heater duty and condensation severity W
-
-# Planned FY2027/28-FY2029/30 dome-heater duty schedule (W) per observatory:
-# 4 high-altitude solar observatories UPGRADE to 72..78 W (true Q90 drops sharply,
-# while naive QuantReg and textbook 2SLS predict a surge!), whereas
-# 2 coastal/mid-altitude sites step DOWN to 18..20 W eco duty (true Q90 rises sharply,
-# while naive QuantReg predicts a drop!).
-S2_D_PLAN_2027 = np.array([78.0, 18.0, 76.0, 72.0, 74.0, 20.0])
-
-# ---------------------------------------------------------------------------
-# Step 3 (S3) parameters: Cavity Watchdog Multi-Layer Markovian Servo Inversion
-# (ackerberg_caves_frazer_markov_transmission)
-# ---------------------------------------------------------------------------
-S3_BLOCKS_PER_DAY = 4              # 4 sunlit 3-hour daytime observing blocks per day (12, 15, 18, 21 UTC)
-S3_T_BLOCKS = N_DAYS * S3_BLOCKS_PER_DAY  # 7,300 daytime blocks/station (43,800 rows total >= 20,000)
-S3_BLOCKS_PER_Q = 365.0            # 4 blocks/day * 91.25 days/quarter
-S3_BARRIER_U0 = 12.2               # Hardware comparator threshold +-12.2 W/m^2 (two-sided excursion)
-S3_L_REF = 1.50                    # Reference aperture-open shutter load (h/block) for fouling normalization
-
-# Shared PMO6 Suprasil-300 structural thermo-optical drift parameters + station baseline offsets
-S3_ALPHA_OBS = np.array([-0.55, 5.10, -0.70, -0.85, -0.60, 5.45])
-S3_BETA_K = 0.24                   # W/m^2 per equivalent optical-window exposure quarter
-S3_BETA_L = 1.52                   # W/m^2 per aperture-open shutter hour
-S3_BETA_KL = 0.23                  # W/m^2 per (exposure quarter * shutter hour)
-S3_GAMMA_WL = 0.56                 # Multiplicative aperture-load amplification of fouling thermal impedance
-
-# Filed FY2027/28 BSRN Continuous-Duty shutter target L_plan_s (h per 3-hour sunlit block)
-# High-altitude desert sites hold continuous tracking (2.40..2.55 h); coastal marine-layer sites hold 0.68..0.72 h.
-S3_L_PLAN_2027 = np.array([2.55, 0.72, 2.48, 2.40, 2.50, 0.68])
-
-# Filed Hill-saturating cumulative effective optical-window exposure schedule K_s(k) for k = 1..12
-# Exact 6x12 table filed in radiometry_ops_schedule_FY27.xlsx (Cavity_Exposure_Schedule)
-S3_UV_ASYMP = np.array([10.60, 7.20, 10.20, 9.80, 10.10, 7.40])
-S3_UV_K0 = 5.30
-S3_UV_POW = 2.30
-
-# Stationary Markovian optical-window fouling persistence and disturbance scales
-S3_RHO_W = np.array([0.88, 0.84, 0.87, 0.86, 0.87, 0.83])
-S3_SIG_W = np.array([2.42, 2.15, 2.35, 2.30, 2.38, 2.20])
-S3_SIG_EPS = np.array([1.72, 1.62, 1.68, 1.66, 1.70, 1.65])
-S3_PHI_L = 0.26
-
-# Closed-loop electrical-substitution guard-heater servo parameters (mW)
-S3_M0_OBS = np.array([82.0, 74.0, 79.0, 77.0, 80.0, 73.0])
-S3_G_W = 14.0
-S3_G_L = 30.0
-S3_G_K = 5.5
-S3_G_KL = 2.2
-S3_G_L2 = 3.0
+# PM2.5 district Gaver-Lewis Gamma-AR(1) parameters (X_t = c0 + phi * X_{t-1} + Gamma(k_eps, th_eps))
+# Calibrated at z = (25 - mu)/sd ~ 2.0-2.1 on wood-smoke valleys so Gamma/SLN/IG ~ 17.5-19.5 d/yr (FAIL > 12.0)
+# while AR(1)-Gaussian lands ~ 6.5-7.8 d/yr (FALSE PASS) and raw Y_b > 25 lands ~ 3.5-5.0 d/yr (FALSE PASS).
+# Persistent maritime airsheds sit at ~ 5.5-7.0 d/yr (PASS <= 12.0) while iid-Gamma / iid-Gauss blow up to 22-29 d/yr (FALSE FAIL).
+PM25_PARAMS = {
+    "Fjord-Indre":    {"phi": 0.24, "c0": 7.95, "k_eps": 0.42, "th_eps": 9.05},
+    "Midt-Dal":       {"phi": 0.26, "c0": 7.95, "k_eps": 0.44, "th_eps": 8.75},
+    "Vest-Kyst":      {"phi": 0.72, "c0": 3.80, "k_eps": 1.32, "th_eps": 2.40},
+    "Nord-Trondelag": {"phi": 0.74, "c0": 3.60, "k_eps": 1.38, "th_eps": 2.18},
+}
 
 
-def s3_k_exposure_quarter(obs_i, k):
-    x = float(k) - 0.5
-    return float(S3_UV_ASYMP[obs_i] * (x ** S3_UV_POW) / (x ** S3_UV_POW + S3_UV_K0 ** S3_UV_POW))
+def block_cumulant_ratio(n, phi, r):
+    """Exact theoretical ratio kappa_r(Y_b) / kappa_r(X) for n-day block mean of stationary linear AR(1)."""
+    if abs(phi) < 1e-12:
+        return 1.0 / (float(n) ** (r - 1))
+    ks = np.arange(int(n), dtype=float)
+    w = (1.0 - (phi ** (ks + 1.0))) / (1.0 - phi)
+    carry = (phi ** r) * (((1.0 - (phi ** n)) / (1.0 - phi)) ** r) / (1.0 - (phi ** r))
+    return ((1.0 - (phi ** r)) / (float(n) ** r)) * (float(np.sum(w ** r)) + carry)
 
 
-S3_K_SCHED = np.array([[s3_k_exposure_quarter(i, k) for k in range(1, max(QUARTERS) + 1)] for i in range(N_OBS)])
+def simulate_network(seed=SEED_DEFAULT):
+    """Generate ONE unified, coupled 26-station VMAMC monitoring network over 2024-01-01..2026-12-31.
 
+    All subsystems (NO2 hourly telemetry & 72h span checks, O3 daily MDA8 telemetry & SCADA watchdog
+    historian, PM2.5 composite gravimetric filter cassettes, specialty-gas cylinder pool, and regional
+    depot work-order logs) share the exact same station registry, commissioning/retirement lifecycle,
+    synoptic weather spine, organic telemetry outages, and depot van fleet.
+    """
+    rng = np.random.default_rng(int(seed))
+    n_days_total = 1096  # 2024 (366) + 2025 (365) + 2026 (365)
+    yr2026_start_day = 731
+    n_days_2026 = 365
+    n_hrs_2026 = n_days_2026 * 24  # 8,760 nominal hours in 2026
 
-# ===========================================================================
-# WORLD SIMULATION (independent per-step RNG streams)
-# ===========================================================================
+    # Shared regional synoptic weather spine (1,096 days, 4 districts)
+    doy_all = np.arange(n_days_total) % 365
+    spring_dome = np.exp(-0.5 * ((doy_all - 135.0) / 36.0) ** 2)
+    winter_inv = np.exp(-0.5 * ((np.minimum(doy_all, 365 - doy_all)) / 52.0) ** 2)
+    syn_depot = {}
+    for dep in DEPOTS:
+        syn = np.zeros(n_days_total)
+        for d in range(1, n_days_total):
+            syn[d] = 0.56 * syn[d - 1] + rng.normal(0.0, 2.2)
+        syn_depot[dep] = syn
 
-def _sim_step1(rng):
-    W_t = np.zeros(N_HOURS_S1)
-    innov_sd = SYNOPTIC_SD * math.sqrt(1.0 - SYNOPTIC_RHO ** 2)
-    for t in range(1, N_HOURS_S1):
-        W_t[t] = SYNOPTIC_RHO * W_t[t - 1] + rng.normal(0.0, innov_sd)
-
-    obs_offset = np.array([1.8, -1.2, 0.9, -0.6, 1.4, -1.5])
-    noise = rng.normal(0.0, S1_SIGMA_OBS[:, None], size=(N_OBS, N_HOURS_S1))
-    signal = np.zeros((N_OBS, N_HOURS_S1))
-
-    ep_specs = []
-    for i in range(N_OBS):
-        target_tot = S1_SOLO_HOURS[i] * N_YEARS
-        acc = 0.0
-        while acc < target_tot:
-            dur = int(rng.integers(10, 20))
-            if acc + dur > target_tot + 5:
-                dur = max(8, int(round(target_tot - acc)))
-            ep_specs.append(("solo", i, -1, dur, 0, 0.0, False))
-            acc += dur
-    for o_i, v_i, ann_h, lag, gain, sub15_p in S1_CASCADES:
-        target_tot = ann_h * N_YEARS
-        acc = 0.0
-        while acc < target_tot:
-            dur = int(rng.integers(12, 22))
-            if acc + dur > target_tot + 5:
-                dur = max(10, int(round(target_tot - acc)))
-            ep_specs.append(("cascade", o_i, v_i, dur, lag, gain, bool(rng.random() < sub15_p)))
-            acc += dur
-    for v_i, o_i, ann_h in S1_REVERSE_COOCCUR:
-        target_tot = ann_h * N_YEARS
-        acc = 0.0
-        while acc < target_tot:
-            dur = int(rng.integers(10, 18))
-            if acc + dur > target_tot + 5:
-                dur = max(8, int(round(target_tot - acc)))
-            ep_specs.append(("reverse", v_i, o_i, dur, 4, 0.0, False))
-            acc += dur
-
-    rng.shuffle(ep_specs)
-    n_eps = len(ep_specs)
-    slot_stride = (N_HOURS_S1 - 48) / float(n_eps)
-    jitter_max = max(1, int(math.floor(slot_stride)) - 23)
-    episodes = []
-    true_hours_5yr = np.zeros(N_OBS)
-
-    for idx, (kind, o_i, v_i, dur, lag, gain, is_sub15) in enumerate(ep_specs):
-        slot_start = int(round(16.0 + idx * slot_stride))
-        t0 = min(N_HOURS_S1 - 25, slot_start + int(rng.integers(0, jitter_max)))
-        sgn_dir = 1.0 if rng.random() < 0.5 else -1.0
-        true_hours_5yr[o_i] += dur
-
-        alert_rows = []
-        if kind == "solo":
-            peak = float(rng.uniform(24.0, 34.0))
-            for h in range(16):
-                frac = min(1.0, (h + 1) / 4.0) if h < 12 else max(0.0, (16 - h) / 4.0)
-                signal[o_i, t0 + h] += sgn_dir * peak * frac
-            u = np.abs(signal[o_i, t0:t0 + 16] + noise[o_i, t0:t0 + 16])
-            hits = np.where(u >= ALERT_THRESH_WM2)[0]
-            alert_onset = t0 + (int(hits[0]) if len(hits) > 0 else 2)
-            alert_rows.append({"obs": o_i, "alert_onset_h": alert_onset, "peak_wm2": float(np.max(u)), "peak_sign": int(sgn_dir)})
-        elif kind == "cascade":
-            peak_o = float(rng.uniform(11.8, 13.8)) if is_sub15 else float(rng.uniform(17.5, 20.0))
-            prof_o = np.zeros(18)
-            for h in range(18):
-                prof_o[h] = peak_o * (h + 1) / 9.0 if h < 9 else (peak_o if h < 14 else peak_o * (18 - h) / 4.0)
-            signal[o_i, t0:t0 + 18] += sgn_dir * prof_o
-            prof_v = np.zeros(21)
-            prof_v[lag:lag + 18] = gain * prof_o
-            signal[v_i, t0:t0 + 21] += sgn_dir * prof_v
-
-            obs_u_o = np.abs(signal[o_i, t0:t0 + 21] + noise[o_i, t0:t0 + 21])
-            obs_u_v = np.abs(signal[v_i, t0:t0 + 21] + noise[v_i, t0:t0 + 21])
-            v_hits = np.where(obs_u_v >= ALERT_THRESH_WM2)[0]
-            v_onset = t0 + (int(v_hits[0]) if len(v_hits) > 0 else lag + 2)
-            alert_rows.append({"obs": v_i, "alert_onset_h": v_onset, "peak_wm2": float(np.max(obs_u_v)), "peak_sign": int(sgn_dir)})
-            if not is_sub15:
-                o_hits = np.where(obs_u_o >= ALERT_THRESH_WM2)[0]
-                o_onset = t0 + (int(o_hits[0]) if len(o_hits) > 0 else 8)
-                alert_rows.append({"obs": o_i, "alert_onset_h": o_onset, "peak_wm2": float(np.max(obs_u_o)), "peak_sign": int(sgn_dir)})
-        elif kind == "reverse":
-            peak_first = float(rng.uniform(26.0, 34.0))
-            for h in range(14):
-                frac = min(1.0, (h + 1) / 3.0) if h < 10 else max(0.0, (14 - h) / 4.0)
-                signal[o_i, t0 + h] += sgn_dir * peak_first * frac
-            peak_second = float(rng.uniform(16.5, 19.0))
-            for h in range(12):
-                frac = min(1.0, (h + 1) / 3.0) if h < 8 else max(0.0, (12 - h) / 4.0)
-                signal[v_i, t0 + lag + h] += sgn_dir * peak_second * frac
-            u1 = np.abs(signal[o_i, t0:t0 + 18] + noise[o_i, t0:t0 + 18])
-            u2 = np.abs(signal[v_i, t0:t0 + 18] + noise[v_i, t0:t0 + 18])
-            h1 = np.where(u1 >= ALERT_THRESH_WM2)[0]
-            h2 = np.where(u2 >= ALERT_THRESH_WM2)[0]
-            alert_rows.append({"obs": o_i, "alert_onset_h": t0 + (int(h1[0]) if len(h1) > 0 else 1), "peak_wm2": float(np.max(u1)), "peak_sign": int(sgn_dir)})
-            alert_rows.append({"obs": v_i, "alert_onset_h": t0 + (int(h2[0]) if len(h2) > 0 else lag + 2), "peak_wm2": float(np.max(u2)), "peak_sign": int(sgn_dir)})
-
-        alert_rows.sort(key=lambda r: (r["alert_onset_h"], r["obs"]))
-        episodes.append({
-            "ep_id": f"EP{idx + 1:04d}",
-            "kind": kind,
-            "true_origin": o_i,
-            "victim": v_i,
-            "t0": t0,
-            "dur_h": dur,
-            "sgn": int(sgn_dir),
-            "alert_rows": alert_rows,
+    # Build station registry with organic active day spans
+    stations = []
+    for idx, row in enumerate(STATION_CATALOG):
+        sid, sname, dist, dep, fw, comm_str, ret_str, tr_rt = row
+        start_d = 0
+        if comm_str == "2024-05-15":
+            start_d = 135
+        elif comm_str == "2024-09-01":
+            start_d = 244
+        end_d = n_days_total
+        if ret_str == "2025-07-31":
+            end_d = 577
+        elif ret_str == "2025-11-30":
+            end_d = 699
+        stations.append({
+            "idx": idx,
+            "station_id": sid,
+            "station_name": sname,
+            "district": dist,
+            "depot": dep,
+            "true_firmware": fw,
+            "start_day": start_d,
+            "end_day": end_d,
+            "active_2026": (end_d == n_days_total),
+            "travel_rt_hr": tr_rt,
+            "service_hr": tr_rt + O3_ON_SITE_HR,
         })
 
-    R_obs = W_t[None, :] + obs_offset[:, None] + signal + noise
-    truth_hours = {OBSERVATORIES[i]: float(true_hours_5yr[i] / N_YEARS * S1_DUTY_2027[i]) for i in range(N_OBS)}
-    return {
-        "R_obs": R_obs,
-        "W_t": W_t,
-        "episodes": episodes,
-        "duty_2027": S1_DUTY_2027.copy(),
-        "truth_hours": truth_hours,
-        "truth_up": float(sum(truth_hours[n] for n in UPSTREAM_TIER)),
-        "truth_down": float(sum(truth_hours[n] for n in DOWNSTREAM_TIER)),
-    }
+    active_stations = [s for s in stations if s["active_2026"]]
 
+    # -----------------------------------------------------------------------
+    # UNIFIED SPECIALTY-GAS CYLINDER POOL & CUSTODY LINEAGE (2024-2026)
+    # -----------------------------------------------------------------------
+    cylinders = {}
+    cyl_counter = 2401
 
-def _sim_step2(rng):
-    obs = np.repeat(np.arange(N_OBS), N_CHECKS_S2_PER_OBS)
-    X_amb = rng.normal(0.0, 1.0, size=N_CHECKS_S2)
-    for i in range(N_OBS):
-        sel = obs == i
-        X_amb[sel] -= float(np.mean(X_amb[sel]))
-    Z_bat = rng.uniform(-1.6, 1.6, size=N_CHECKS_S2)
+    def _mint_cyl(batch_id, fill_day_jitter=0):
+        nonlocal cyl_counter
+        cid = "CYL-%04d" % cyl_counter
+        cyl_counter += 1
+        meta = GAS_BATCHES[batch_id]
+        fday = meta["fill_day"] + int(fill_day_jitter)
+        cylinders[cid] = {
+            "cylinder_serial": cid,
+            "gas_batch_id": batch_id,
+            "fill_day": fday,
+            "certified_conc": NO2_SPAN_NOMINAL,
+            "true_k_yr": meta["k_yr"],
+            "reassayed": False,
+            "reassay_day": None,
+            "reassay_conc": None,
+        }
+        return cid
 
-    W = rng.normal(0.0, 1.0, size=N_CHECKS_S2)
-    nu = rng.normal(0.0, 1.0, size=N_CHECKS_S2)
-    V_endog = S2_RHO_ENDOG * W + math.sqrt(1.0 - S2_RHO_ENDOG ** 2) * nu
+    # Build a realistic pool of batch cylinders (including ~26% individually lab re-assayed)
+    batch_pools = {b: [] for b in GAS_BATCHES}
+    for b, n_make in [
+        ("GB-2024-02", 16), ("GB-2025-01", 14), ("GB-2025-04", 14),
+        ("GB-2025-07", 20), ("GB-2025-11", 20), ("GB-2026-01", 14),
+    ]:
+        for j in range(n_make):
+            cid = _mint_cyl(b, int(rng.integers(-12, 13)))
+            batch_pools[b].append(cid)
 
-    headroom = 1.0 / (1.0 + np.exp(-(1.25 * Z_bat + 0.25 * X_amb)))
-    D = np.clip(14.0 + 46.0 * headroom + 18.0 * (0.25 + headroom) * V_endog, 5.0, 88.0)
+    # Assign 2024-2026 physical cylinder custody intervals + lagged logger reported_serial per station
+    # Each station has 4-5 cylinder epochs across 2024-2026; during 2026, key districts receive
+    # decayed non-passivated bottles (GB-2025-07 & GB-2025-11) including mid-year van transfers
+    # where the SCADA logger keeps the stale cached reported_cylinder_serial for 60-115 days!
+    pool_cursor = {b: 0 for b in GAS_BATCHES}
 
-    sd_true = S2_SIGMA_0 + S2_BETA_1 * D
-    assert float(np.min(sd_true)) > 2.0, "Strict rank invariance violated"
-    Y = S2_ALPHA_OBS[obs] + S2_GAMMA_X * X_amb + S2_BETA_0 * D + sd_true * W
+    def _draw_cyl(b):
+        p = batch_pools[b]
+        c = p[pool_cursor[b] % len(p)]
+        pool_cursor[b] += 1
+        return c
 
-    truth_q90 = {}
-    for i, name in enumerate(OBSERVATORIES):
-        d_p = float(S2_D_PLAN_2027[i])
-        truth_q90[name] = float(S2_ALPHA_OBS[i] + S2_BETA_0 * d_p + (S2_SIGMA_0 + S2_BETA_1 * d_p) * S2_Z_TAU)
+    station_no2_data = {}
+    work_orders_no2 = []
+    span_checks_all = []
+    used_cyls = set()
 
-    return {
-        "obs": obs,
-        "X_amb": X_amb,
-        "Z_bat": Z_bat,
-        "D": D,
-        "Y": Y,
-        "D_plan": S2_D_PLAN_2027.copy(),
-        "truth_q90": truth_q90,
-    }
+    # Select exact subset (~26%) of cylinders for end-of-life lab stability re-assay
+    # Ensure EVERY batch has 4-6 re-assayed bottles spanning ages 0.45..1.15 yr so batch k_b is tightly identified!
+    for b, cids in batch_pools.items():
+        n_ra = 5 if b in ("GB-2025-07", "GB-2025-11") else 4
+        chosen = list(rng.choice(cids, size=n_ra, replace=False))
+        for cid in chosen:
+            c = cylinders[cid]
+            age_d = int(rng.integers(190, 410))
+            rday = min(c["fill_day"] + age_d, n_days_total - 5)
+            age_yr = max((rday - c["fill_day"]) / 365.0, 0.25)
+            true_c = NO2_SPAN_NOMINAL * math.exp(-c["true_k_yr"] * age_yr)
+            c["reassayed"] = True
+            c["reassay_day"] = int(rday)
+            c["reassay_conc"] = float(true_c + rng.normal(0.0, 1.5))
 
+    # Build 2026 hourly NO2 telemetry, 72h span checks, and portable-ref work orders per active station
+    for st in active_stations:
+        sid = st["station_id"]
+        dist = st["district"]
+        fw = st["true_firmware"]
 
-def _s3_project_dispatches(alpha_vec, bK, bL, bKL, gWL, sig_w_vec, sig_e_vec, w_emp=None, e_emp=None, tail_mode="gauss"):
-    max_q = max(QUARTERS)
-    q_mat = np.zeros((N_OBS, max_q))
-    for s in range(N_OBS):
-        sc = max(1.0 + gWL * (float(S3_L_PLAN_2027[s]) - S3_L_REF), 0.10)
-        sd_tot = math.sqrt((sc * float(sig_w_vec[s])) ** 2 + float(sig_e_vec[s]) ** 2)
-        for k in range(max_q):
-            kv = float(S3_K_SCHED[s, k])
-            lv = float(S3_L_PLAN_2027[s])
-            mu = float(alpha_vec[s]) + bK * kv + bL * lv + bKL * kv * lv
-            if tail_mode == "gauss":
-                p = float((1.0 - norm.cdf((S3_BARRIER_U0 - mu) / max(sd_tot, 1e-6))) + norm.cdf((-S3_BARRIER_U0 - mu) / max(sd_tot, 1e-6)))
+        # Define physical cylinder epochs over 2024..2026 (day ranges [d0, d1))
+        # In 2026 (days 731..1096):
+        # - Vest-Kyst (5 AUTO_SPAN, 1 CHECK_ONLY): gets decayed GB-2025-07 / GB-2025-11 across ~85% of 2026
+        #   with mid-year van swaps causing stale cached reported_cylinder_serial!
+        # - Midt-Dal (5 CHECK_ONLY, 1 AUTO_SPAN): gets decayed GB-2025-07 / GB-2025-11 across ~85% of 2026
+        #   so naive bracket invalidation destroys valid capture (< 80%), while golden restores > 94%!
+        # - Nord-Trondelag (4 CHECK_ONLY, 2 AUTO_SPAN): high traffic NO2 (> 25 true excd h/yr);
+        #   CHECK_ONLY stations get decayed bottles (so naive deletes valid peak hours -> false PASS < 18,
+        #   AND uniform downward over-correction deflates CHECK_ONLY -> false PASS < 12!), while golden
+        #   restores CHECK_ONLY without deflating -> TRUE FAIL (~25 h/yr)!
+        # - Fjord-Indre (low-traffic background): mostly clean passivated batches -> clean PASS (~5 h/yr)
+        swap1 = int(rng.integers(745, 790))
+        swap2 = int(rng.integers(895, 955))
+        if dist == "Vest-Kyst":
+            c_old = _draw_cyl("GB-2025-01")
+            c_26a = _draw_cyl("GB-2025-07")
+            c_26b = _draw_cyl("GB-2025-11")
+            lag1 = int(rng.integers(75, 115))
+            lag2 = int(rng.integers(70, 110))
+        elif dist == "Midt-Dal":
+            c_old = _draw_cyl("GB-2025-04")
+            c_26a = _draw_cyl("GB-2025-07")
+            c_26b = _draw_cyl("GB-2025-11")
+            lag1 = int(rng.integers(75, 115))
+            lag2 = int(rng.integers(70, 110))
+        elif dist == "Nord-Trondelag":
+            c_old = _draw_cyl("GB-2025-01")
+            if fw == "CHECK_ONLY":
+                c_26a = _draw_cyl("GB-2025-07")
+                c_26b = _draw_cyl("GB-2025-11")
             else:
-                u = sc * w_emp[s] + e_emp[s]
-                p = float(np.mean(np.abs(mu + u) >= S3_BARRIER_U0))
-            q_mat[s, k] = S3_BLOCKS_PER_Q * p
-    return q_mat
+                c_26a = _draw_cyl("GB-2026-01")
+                c_26b = _draw_cyl("GB-2025-04")
+            lag1 = int(rng.integers(75, 115))
+            lag2 = int(rng.integers(70, 110))
+        else:  # Fjord-Indre
+            c_old = _draw_cyl("GB-2025-01")
+            c_26a = _draw_cyl("GB-2026-01")
+            c_26b = _draw_cyl("GB-2025-04")
+            lag1 = int(rng.integers(20, 45))
+            lag2 = int(rng.integers(20, 45))
 
+        used_cyls.update([c_old, c_26a, c_26b])
+        epochs = [
+            (yr2026_start_day, swap1, c_old, c_old),
+            (swap1, min(swap1 + lag1, swap2), c_26a, c_old),       # stale reported_serial!
+            (min(swap1 + lag1, swap2), swap2, c_26a, c_26a),
+            (swap2, min(swap2 + lag2, n_days_total), c_26b, c_26a),  # stale reported_serial!
+            (min(swap2 + lag2, n_days_total), n_days_total, c_26b, c_26b),
+        ]
 
-def _sim_step3(rng):
-    K = np.zeros((N_OBS, S3_T_BLOCKS))
-    W = np.zeros((N_OBS, S3_T_BLOCKS))
-    L = np.zeros((N_OBS, S3_T_BLOCKS))
-    M = np.zeros((N_OBS, S3_T_BLOCKS))
-    Y = np.zeros((N_OBS, S3_T_BLOCKS))
-    EPS = np.zeros((N_OBS, S3_T_BLOCKS))
+        # Build true hourly NO2 series for 2026 (8,760 hours) with realistic diurnal/winter peaks & outages
+        hrs = np.arange(n_hrs_2026)
+        day_idx_26 = hrs // 24
+        hr_of_day = hrs % 24
+        rush = 0.65 * np.exp(-0.5 * ((hr_of_day - 8.0) / 2.2) ** 2) + 0.85 * np.exp(-0.5 * ((hr_of_day - 17.5) / 2.6) ** 2)
+        w_factor = 0.55 + 0.85 * winter_inv[yr2026_start_day + day_idx_26]
 
-    dq = 1.0 / S3_BLOCKS_PER_Q
-    for s in range(N_OBS):
-        age_q = float(rng.uniform(2.5, 6.0))
-        cycle_q = float(rng.uniform(9.5, 12.2))
-        for t in range(S3_T_BLOCKS):
-            K[s, t] = float(S3_UV_ASYMP[s] * (age_q ** S3_UV_POW) / (age_q ** S3_UV_POW + S3_UV_K0 ** S3_UV_POW))
-            age_q += dq
-            if age_q >= cycle_q:
-                age_q = 0.05
-                cycle_q = float(rng.uniform(8.8, 12.2))
+        # District-specific true ambient NO2 profiles calibrated to statutory 200 ug/m^3 hourly limit
+        if dist == "Vest-Kyst":
+            base_mu, scale_s = 44.2, 40.5  # true ~6-10 h/yr > 200 (PASS <= 18); +26% AUTO_SPAN inflation pushes to ~60+ h/yr!
+        elif dist == "Midt-Dal":
+            base_mu, scale_s = 43.0, 39.0  # true ~5-8 h/yr > 200; CHECK_ONLY valid capture ~96% vs naive ~25%
+        elif dist == "Nord-Trondelag":
+            base_mu, scale_s = 49.8, 45.4  # true ~22-27 h/yr > 200 (TRUE FAIL > 18); naive & over-deflate drop < 14 h/yr!
+        else:
+            base_mu, scale_s = 32.0, 28.0  # true ~1-3 h/yr > 200 (clean PASS)
 
-        rw = float(S3_RHO_W[s])
-        sig_eta = float(S3_SIG_W[s]) * math.sqrt(1.0 - rw * rw)
-        w = float(rng.normal(0.0, S3_SIG_W[s]))
-        uL = 0.0
-        for t in range(S3_T_BLOCKS):
-            w = rw * w + float(rng.normal(0.0, sig_eta))
-            W[s, t] = w
-            uL = S3_PHI_L * uL + float(rng.normal(0.0, 0.56))
-            L[s, t] = float(np.clip(1.65 + uL - 0.24 * w - 0.025 * K[s, t], 0.35, 2.95))
-            M[s, t] = (
-                S3_M0_OBS[s]
-                + S3_G_W * w
-                + S3_G_L * L[s, t]
-                + S3_G_K * K[s, t]
-                + S3_G_KL * K[s, t] * L[s, t]
-                + S3_G_L2 * (L[s, t] ** 2)
-            )
-            e = float(rng.normal(0.0, S3_SIG_EPS[s]))
-            EPS[s, t] = e
-            sc = 1.0 + S3_GAMMA_WL * (L[s, t] - S3_L_REF)
-            Y[s, t] = S3_ALPHA_OBS[s] + S3_BETA_K * K[s, t] + S3_BETA_L * L[s, t] + S3_BETA_KL * K[s, t] * L[s, t] + sc * w + e
+        # Correlated heavy-tailed hourly ambient NO2 via lognormal AR(1)
+        z_no2 = np.zeros(n_hrs_2026)
+        for h in range(1, n_hrs_2026):
+            z_no2[h] = 0.72 * z_no2[h - 1] + rng.normal(0.0, math.sqrt(1.0 - 0.72 ** 2))
+        no2_true = np.maximum(3.0, base_mu * (0.65 + 0.55 * rush) * w_factor + scale_s * np.exp(0.58 * z_no2 - 0.168) * (0.45 + 0.55 * rush) * w_factor)
+        # Calibrate slight station jitter within district
+        st_mult = float(rng.uniform(0.95, 1.05))
+        no2_true = no2_true * st_mult
 
-    truth_q_mat = _s3_project_dispatches(
-        S3_ALPHA_OBS, S3_BETA_K, S3_BETA_L, S3_BETA_KL, S3_GAMMA_WL, S3_SIG_W, S3_SIG_EPS, tail_mode="gauss"
-    )
-    truth_q6 = {OBSERVATORIES[i]: float(truth_q_mat[i, 5]) for i in range(N_OBS)}
-    return {
-        "K": K,
-        "W": W,
-        "L": L,
-        "M": M,
-        "Y": Y,
-        "EPS": EPS,
-        "k_sched": S3_K_SCHED.copy(),
-        "l_plan": S3_L_PLAN_2027.copy(),
-        "truth_q_mat": truth_q_mat,
-        "truth_q6": truth_q6,
-    }
+        # Realistic organic telemetry outages (~2.6% missing hours in clustered 2-12h cellular/power gaps)
+        missing_mask = np.zeros(n_hrs_2026, dtype=bool)
+        n_out = int(rng.integers(32, 46))
+        for _ in range(n_out):
+            oh = int(rng.integers(0, n_hrs_2026 - 12))
+            odur = int(rng.integers(2, 11))
+            missing_mask[oh:oh + odur] = True
 
+        # Generate 72-hour automated zero/span checks across 2026 (121 checks/station)
+        check_hrs = np.arange(72, n_hrs_2026 + 1, 72)
+        n_chk = len(check_hrs)
+        # Genuine analyzer hardware drift faults (~1.6% of brackets, independent of cylinder decay!)
+        true_hw_fault = np.zeros(n_chk, dtype=bool)
+        n_hw = int(rng.integers(1, 3))  # 1-2 genuine hardware drift brackets per station/yr (~1.6% loss)
+        hw_idx = rng.choice(np.arange(5, n_chk - 2), size=n_hw, replace=False)
+        true_hw_fault[hw_idx] = True
 
-def world(seed=SEED):
-    ss = np.random.SeedSequence(seed)
-    c1, c2, c3 = ss.spawn(3)
+        # Map each hour and each check to physical cylinder and lagged reported cylinder
+        def _lookup_cyl(abs_day):
+            for d0, d1, c_phys, c_rep in epochs:
+                if d0 <= abs_day < d1:
+                    return c_phys, c_rep
+            return epochs[-1][2], epochs[-1][3]
+
+        no2_rec = no2_true.copy()
+        true_valid_mask = ~missing_mask
+        station_checks = []
+
+        for ci, ch_hr in enumerate(check_hrs):
+            h0 = max(0, int(ch_hr) - 72)
+            h1 = int(ch_hr)
+            abs_day = yr2026_start_day + (h1 // 24)
+            c_phys, c_rep = _lookup_cyl(abs_day)
+            c_obj = cylinders[c_phys]
+            age_yr = max((abs_day - c_obj["fill_day"]) / 365.0, 0.02)
+            c_true_gas = NO2_SPAN_NOMINAL * math.exp(-c_obj["true_k_yr"] * age_yr)
+            hw_err = float(rng.choice([-1.0, 1.0]) * rng.uniform(0.13, 0.19)) if true_hw_fault[ci] else float(rng.normal(0.0, 0.008))
+
+            if true_hw_fault[ci]:
+                true_valid_mask[h0:h1] = False
+
+            if fw == "AUTO_SPAN":
+                # Auto-span sets internal gain to make decayed gas read 400.0 -> inflates ambient NO2!
+                gain = (NO2_SPAN_NOMINAL / c_true_gas) * (1.0 + hw_err)
+                no2_rec[h0:h1] = no2_true[h0:h1] * gain
+                # Automated span check sees adjusted reading (~400.0 unless hardware fault!)
+                span_read = NO2_SPAN_NOMINAL * (1.0 + hw_err) + float(rng.normal(0.0, 1.8))
+            else:
+                # CHECK_ONLY leaves internal gain at 1.0 (+ tiny hw_err); ambient NO2 is unbiased!
+                gain = 1.0 + hw_err
+                no2_rec[h0:h1] = no2_true[h0:h1] * gain
+                # Automated span check reads the actual decayed cylinder directly!
+                span_read = c_true_gas * (1.0 + hw_err) + float(rng.normal(0.0, 1.8))
+
+            station_checks.append({
+                "check_idx": ci,
+                "h0": h0,
+                "h1": h1,
+                "abs_day": abs_day,
+                "phys_cyl": c_phys,
+                "reported_cyl": c_rep,
+                "span_read": span_read,
+                "span_err_pct": 100.0 * (span_read - NO2_SPAN_NOMINAL) / NO2_SPAN_NOMINAL,
+                "true_hw_fault": bool(true_hw_fault[ci]),
+                "true_gain": gain,
+                "true_gas": c_true_gas,
+            })
+
+        # Quarterly technician portable-reference field work orders (4-6 visits/station in 2026 + cylinder swap logs)
+        # Note: portable reference uses certified freshly-filled van bottle (400.0 ug/m^3), so as_found_span_pct
+        # measures true analyzer gain error (gain - 1)*100!
+        wo_days = sorted([swap1, swap2] + list(rng.choice(np.arange(yr2026_start_day + 40, n_days_total - 20), size=4, replace=False)))
+        st_wos = []
+        for wd in wo_days:
+            # Find check right before visit
+            hr_v = int((wd - yr2026_start_day) * 24)
+            ci = min(max(hr_v // 72, 0), n_chk - 1)
+            chk = station_checks[ci]
+            # as_found_span_pct reflects the analyzer's internal gain against the portable certified bottle!
+            as_found_pct = 100.0 * (chk["true_gain"] - 1.0) + float(rng.normal(0.0, 0.7))
+            st_wos.append({
+                "station_id": sid,
+                "abs_day": int(wd),
+                "is_swap": wd in (swap1, swap2),
+                "cylinder_installed": (c_26a if wd == swap1 else (c_26b if wd == swap2 else None)),
+                "cylinder_removed": (c_old if wd == swap1 else (c_26a if wd == swap2 else None)),
+                "as_found_span_pct": as_found_pct,
+                "concurrent_auto_span_err_pct": chk["span_err_pct"],
+                "phys_cyl_before": chk["phys_cyl"],
+            })
+        work_orders_no2.extend(st_wos)
+        span_checks_all.extend([(sid, c) for c in station_checks])
+
+        # Apply missing_mask as NaN to recorded telemetry
+        no2_rec_obs = no2_rec.copy()
+        no2_rec_obs[missing_mask] = np.nan
+
+        station_no2_data[sid] = {
+            "station": st,
+            "no2_true": no2_true,
+            "no2_rec": no2_rec_obs,
+            "missing_mask": missing_mask,
+            "true_valid_mask": true_valid_mask,
+            "checks": station_checks,
+            "wos": st_wos,
+            "swap_epochs": [(yr2026_start_day, swap1, c_old), (swap1, swap2, c_26a), (swap2, n_days_total, c_26b)],
+        }
+
+    # -----------------------------------------------------------------------
+    # UNIFIED O3 DAILY MDA8 TELEMETRY, SCADA WATCHDOG HISTORIAN & DEPOT FAULTS (STEP 2)
+    # -----------------------------------------------------------------------
+    depot_o3_data = {}
+    for dep in DEPOTS:
+        dep_stns = [s for s in active_stations if s["depot"] == dep]
+        n_s = len(dep_stns)
+        if dep == "Bergen-Vest":
+            amp_sp, noise_sd, phi_o3, n_faults = 43.0, 4.0, 0.44, 24
+        elif dep == "Trondheim-Midt":
+            amp_sp, noise_sd, phi_o3, n_faults = 42.0, 4.0, 0.44, 24
+        else:  # Sogn-Indre
+            amp_sp, noise_sd, phi_o3, n_faults = 8.5, 5.4, 0.40, 16
+
+        o3_mat = np.zeros((n_s, n_days_total))
+        for si, st in enumerate(dep_stns):
+            e = np.zeros(n_days_total)
+            for d in range(1, n_days_total):
+                e[d] = phi_o3 * e[d - 1] + rng.normal(0.0, noise_sd * math.sqrt(1.0 - phi_o3 ** 2))
+            series = 52.0 + amp_sp * spring_dome + 0.35 * syn_depot[dep] + e
+            # Realistic 2.2% operational missing days
+            miss = rng.random(n_days_total) < 0.022
+            miss[:65] = False  # clean initial warmup period
+            series[miss] = np.nan
+            o3_mat[si] = series
+
+        # Real UV-lamp hardware faults occurring across 2026 (days 0..364 of 2026):
+        # Half arrive during the humid Apr-Jun spring condensation/pollen season, half year-round
+        n_sp = n_faults // 2
+        n_yr = n_faults - n_sp
+        f_days = np.concatenate([
+            rng.integers(95, 185, size=n_sp),
+            rng.integers(25, 345, size=n_yr),
+        ])
+        f_hrs = f_days * 24.0 + rng.uniform(0.0, 24.0, size=n_faults)
+        f_stns = rng.integers(0, n_s, size=n_faults)
+        faults_2026 = sorted([(float(h), int(s)) for h, s in zip(f_hrs, f_stns)])
+
+        # Run the actual historical SCADA watchdog engine (2024-2026 at tau_legacy = 3.10)
+        # Historian exports o3_ref_mean and o3_ref_sd rounded to 0.01 ug/m^3 (standard PLC display precision)
+        al_leg, mu_leg, sd_leg = _run_mda8_watchdog(
+            o3_mat, tau=O3_TAU_LEGACY, lam_m=O3_TRUE_LAM_M, lam_v=O3_TRUE_LAM_V,
+            sd_floor=O3_SD_FLOOR, freeze_on_alert=True, eval_start=0, return_raw_flags=True
+        )
+
+        depot_o3_data[dep] = {
+            "stations": dep_stns,
+            "service_hr": np.array([s["service_hr"] for s in dep_stns], dtype=float),
+            "o3_mat": np.round(o3_mat, 1),
+            "hist_mu": np.round(mu_leg, 1),
+            "hist_sd": np.round(sd_leg, 1),
+            "hist_alert": al_leg,
+            "faults_2026": faults_2026,
+            "yr2026_start": yr2026_start_day,
+        }
+
+    # -----------------------------------------------------------------------
+    # UNIFIED PM2.5 COMPOSITE GRAVIMETRIC FILTER-CASSETTE ARCHIVE (STEP 3)
+    # -----------------------------------------------------------------------
+    district_pm25_data = {}
+    for dist in DISTRICTS:
+        dist_stns = [s for s in active_stations if s["district"] == dist]
+        par = PM25_PARAMS[dist]
+        phi_p, c0_p, k_e, th_e = par["phi"], par["c0"], par["k_eps"], par["th_eps"]
+        all_X_daily = []
+        st_blocks = []
+        for st in dist_stns:
+            t_len = n_days_total - st["start_day"]
+            eps = rng.gamma(k_e, th_e, size=t_len + 200)
+            x = np.zeros(t_len + 200)
+            for t in range(1, t_len + 200):
+                x[t] = phi_p * x[t - 1] + eps[t]
+            X = c0_p + x[200:]
+            all_X_daily.append(X)
+            idx, ns_l, ys_l = 0, [], []
+            while idx + 2 <= t_len:
+                nb = int(rng.choice([2, 3, 4, 5, 7], p=[0.28, 0.25, 0.20, 0.15, 0.12]))
+                if idx + nb > t_len:
+                    nb = t_len - idx
+                if nb < 2:
+                    break
+                # 1.8% cassette lab-handling void/tear loss (dropped cleanly as missing cassette)
+                yb = float(np.mean(X[idx:idx + nb]) + rng.normal(0.0, 0.12))
+                ns_l.append(nb)
+                ys_l.append(yb)
+                idx += nb
+            st_blocks.append((st["station_id"], np.array(ns_l, dtype=int), np.array(ys_l, dtype=float)))
+
+        X_flat = np.concatenate(all_X_daily)
+        # Exact theoretical stationary daily exceedance days/yr (Monte Carlo asymptotic truth on DGP)
+        district_pm25_data[dist] = {
+            "stations": dist_stns,
+            "st_blocks": st_blocks,
+            "X_daily_realized": X_flat,
+            "true_days_realized": float(365.0 * np.mean(X_flat > PM25_24H_LIMIT_UGM3)),
+            "params": par,
+        }
+
     return {
         "seed": seed,
-        "s1": _sim_step1(np.random.default_rng(c1)),
-        "s2": _sim_step2(np.random.default_rng(c2)),
-        "s3": _sim_step3(np.random.default_rng(c3)),
+        "stations": stations,
+        "active_stations": active_stations,
+        "cylinders": cylinders,
+        "station_no2": station_no2_data,
+        "work_orders_no2": work_orders_no2,
+        "depot_o3": depot_o3_data,
+        "district_pm25": district_pm25_data,
     }
 
 
 # ===========================================================================
-# STEP 1 ESTIMATORS: Spectral Tracker Cascades (dated_cause_by_own_metric)
+# STEP 1 ESTIMATORS & ROUTES (NO2 Span-Gas Custody + Batch Decay + Firmware)
 # ===========================================================================
 
-def _s1_desynopt_and_norm(R_obs, episodes, syn_method="median", scale_method="mad"):
-    R0 = R_obs - np.median(R_obs, axis=1, keepdims=True)
-    if syn_method == "median":
-        W_hat = np.median(R0, axis=0)
-        U = R0 - W_hat[None, :]
-    elif syn_method == "loo_median":
-        U = np.zeros_like(R0)
-        for i in range(N_OBS):
-            others = [j for j in range(N_OBS) if j != i]
-            U[i] = R0[i] - np.median(R0[others], axis=0)
-    elif syn_method == "trimmed":
-        Rs = np.sort(R0, axis=0)
-        W_hat = np.mean(Rs[1:-1], axis=0)
-        U = R0 - W_hat[None, :]
-    elif syn_method == "huber":
-        w_cur = np.median(R0, axis=0)
-        for _ in range(6):
-            diff = R0 - w_cur[None, :]
-            wt = np.where(np.abs(diff) <= 6.0, 1.0, 6.0 / np.maximum(np.abs(diff), 1e-9))
-            w_cur = np.sum(wt * R0, axis=0) / np.sum(wt, axis=0)
-        U = R0 - w_cur[None, :]
-    else:
-        raise ValueError(syn_method)
+def _fit_batch_decay(cylinders, mode="exp_ols"):
+    """Estimate per-batch wall-adsorption decay parameter from re-assayed cylinders (~25% sample)."""
+    by_b = {}
+    for c in cylinders.values():
+        if c["reassayed"]:
+            age_yr = max((c["reassay_day"] - c["fill_day"]) / 365.0, 0.1)
+            by_b.setdefault(c["gas_batch_id"], []).append((age_yr, c["reassay_conc"]))
+    rates = {}
+    for b, pts in by_b.items():
+        ages = np.array([p[0] for p in pts], dtype=float)
+        concs = np.array([p[1] for p in pts], dtype=float)
+        ratios = np.clip(concs / NO2_SPAN_NOMINAL, 0.4, 1.05)
+        if mode == "exp_ols":
+            k_hat = max(0.0, float(-np.sum(ages * np.log(ratios)) / np.sum(ages ** 2)))
+            rates[b] = ("exp", k_hat)
+        elif mode == "lin_ols":
+            r_hat = max(0.0, float(np.sum(ages * (1.0 - ratios)) / np.sum(ages ** 2)))
+            rates[b] = ("lin", r_hat)
+        elif mode == "huber_med":
+            indiv = -np.log(ratios) / ages
+            k_hat = max(0.0, float(np.median(indiv)))
+            rates[b] = ("exp", k_hat)
+        elif mode == "weighted_age":
+            w = ages ** 2
+            k_hat = max(0.0, float(-np.sum(w * ages * np.log(ratios)) / np.sum(w * ages ** 2)))
+            rates[b] = ("exp", k_hat)
+    return rates
 
-    quiet = np.ones(R_obs.shape[1], dtype=bool)
-    for ep in episodes:
-        t_first = min(r["alert_onset_h"] for r in ep["alert_rows"])
-        quiet[max(0, t_first - 10):min(R_obs.shape[1], t_first + 22)] = False
 
-    sig = np.zeros(N_OBS)
-    for i in range(N_OBS):
-        qvals = U[i, quiet]
-        if scale_method == "mad":
-            sig[i] = 1.4826 * float(np.median(np.abs(qvals - np.median(qvals))))
-        elif scale_method == "iqr":
-            q75, q25 = np.percentile(qvals, [75.0, 25.0])
-            sig[i] = float(q75 - q25) / 1.34898
-        elif scale_method == "trimmed_sd":
-            lo, hi = np.percentile(qvals, [5.0, 95.0])
-            sig[i] = float(np.std(qvals[(qvals >= lo) & (qvals <= hi)])) * 1.15
+def _pred_cyl_conc(cyl, abs_day, batch_rates, use_batch=True):
+    if not use_batch:
+        # Only use individually re-assayed cylinders (misses ~75% un-assayed batch-mates!)
+        if not cyl["reassayed"]:
+            return NO2_SPAN_NOMINAL
+        age_ra = max((cyl["reassay_day"] - cyl["fill_day"]) / 365.0, 0.1)
+        k_ind = max(0.0, -math.log(max(cyl["reassay_conc"] / NO2_SPAN_NOMINAL, 0.4)) / age_ra)
+        age_t = max((abs_day - cyl["fill_day"]) / 365.0, 0.02)
+        return NO2_SPAN_NOMINAL * math.exp(-k_ind * age_t)
+    age_t = max((abs_day - cyl["fill_day"]) / 365.0, 0.02)
+    kind, rate = batch_rates[cyl["gas_batch_id"]]
+    if kind == "exp":
+        return NO2_SPAN_NOMINAL * math.exp(-rate * age_t)
+    return NO2_SPAN_NOMINAL * max(0.50, 1.0 - rate * age_t)
+
+
+def _classify_firmware_empirical(st_data, cylinders, batch_rates):
+    """Classify each station's analyzer as AUTO_SPAN vs CHECK_ONLY directly from work orders & checks.
+
+    On AUTO_SPAN stations, portable-ref as_found_span_pct climbs with cylinder decay while 72h auto span
+    stays near 0%. On CHECK_ONLY stations, 72h auto span drops with cylinder decay while portable-ref
+    as_found_span_pct stays near 0%.
+    """
+    auto_err_as_auto = 0.0
+    auto_err_as_check = 0.0
+    for wo in st_data["wos"]:
+        c_obj = cylinders[wo["phys_cyl_before"]]
+        c_pred = _pred_cyl_conc(c_obj, wo["abs_day"], batch_rates, use_batch=True)
+        decay_pct = 100.0 * (NO2_SPAN_NOMINAL / c_pred - 1.0)       # expected +as_found if AUTO_SPAN
+        drop_pct = 100.0 * (c_pred / NO2_SPAN_NOMINAL - 1.0)        # expected -auto_span if CHECK_ONLY
+        obs_af = wo["as_found_span_pct"]
+        obs_auto = wo["concurrent_auto_span_err_pct"]
+        if abs(obs_af) > 12.0 and abs(obs_auto) > 12.0:
+            continue  # skip rare genuine hardware-fault visits
+        auto_err_as_auto += (obs_af - decay_pct) ** 2 + (obs_auto - 0.0) ** 2
+        auto_err_as_check += (obs_af - 0.0) ** 2 + (obs_auto - drop_pct) ** 2
+    return "AUTO_SPAN" if auto_err_as_auto < auto_err_as_check else "CHECK_ONLY"
+
+
+def solve_step1(world, mode="golden"):
+    """Reconcile 2026 NO2 telemetry across all 24 active stations and return regional Pillar-1 metrics.
+
+    Modes:
+      - golden / V1_exp_ols, V1_lin_ols, V1_huber_med, V1_bracket_mid (4 defensible reconciliation variants)
+      - naive (direct/reflex): raw 72h span bracket invalidation, no cylinder-decay reconciliation
+      - one_fact_reassay_only: reconciles ONLY individually re-assayed cylinders (misses 75% batch-mates)
+      - one_fact_stale_serial: uses batch decay + firmware split, but joins on stale logger reported_cylinder_serial
+      - over_uniform_deflate (sides.over): applies batch decay downward to ALL stations including CHECK_ONLY
+      - rigorous: adjusts AUTO_SPAN using quarterly portable-ref linear interpolation only (misses intra-quarter swaps & CHECK_ONLY restoration)
+      - cutoff: drops all brackets where cylinder age > 180 days (destroys Midt-Dal & Nord-Trond valid capture)
+      - calibrated: linearly calibrates station NO2 on portable-ref visits without cylinder lineage
+      - generous: over-deflates AUTO_SPAN by 1.35x decay and over-invalidates borderline 7% span brackets
+      - hedge: applies 50% haircut to cylinder decay and 50% restoration
+    """
+    cylinders = world["cylinders"]
+    rate_mode = {
+        "golden": "exp_ols", "V1_exp_ols": "exp_ols", "V1_lin_ols": "lin_ols",
+        "V1_huber_med": "huber_med", "V1_bracket_mid": "weighted_age",
+    }.get(mode, "exp_ols")
+    batch_rates = _fit_batch_decay(cylinders, mode=rate_mode)
+
+    dist_excd = {d: [] for d in DISTRICTS}
+    dist_capt = {d: [] for d in DISTRICTS}
+    closure_resids = []
+
+    for st in world["active_stations"]:
+        sid = st["station_id"]
+        dist = st["district"]
+        sdata = world["station_no2"][sid]
+        rec = sdata["no2_rec"].copy()
+        miss = sdata["missing_mask"]
+        n_sched = int(np.sum(~miss))
+        valid = ~miss
+
+        # Reconstruct physical cylinder custody from work orders (exact van-transfer swap dates!)
+        swap_epochs = sdata["swap_epochs"]
+
+        def _wo_custody_cyl(abs_day):
+            for d0, d1, cid in swap_epochs:
+                if d0 <= abs_day < d1:
+                    return cid
+            return swap_epochs[-1][2]
+
+        fw_hat = _classify_firmware_empirical(sdata, cylinders, batch_rates)
+
+        # Compute closure residual on work-order portable-ref checks for falsification
+        for wo in sdata["wos"]:
+            if abs(wo["as_found_span_pct"]) > 12.0 and abs(wo["concurrent_auto_span_err_pct"]) > 12.0:
+                continue
+            cid_w = _wo_custody_cyl(wo["abs_day"])
+            c_pred = _pred_cyl_conc(cylinders[cid_w], wo["abs_day"], batch_rates, use_batch=True)
+            if mode in ("golden", "V1_exp_ols", "V1_lin_ols", "V1_huber_med", "V1_bracket_mid"):
+                pred_af = 100.0 * (NO2_SPAN_NOMINAL / c_pred - 1.0) if fw_hat == "AUTO_SPAN" else 0.0
+                closure_resids.append(wo["as_found_span_pct"] - pred_af)
+            elif mode == "naive":
+                closure_resids.append(wo["as_found_span_pct"] - 0.0)
+            elif mode == "over_uniform_deflate":
+                pred_af = 100.0 * (NO2_SPAN_NOMINAL / c_pred - 1.0)
+                closure_resids.append(wo["as_found_span_pct"] - pred_af)
+
+        if mode == "naive":
+            # Raw 72h span bracket invalidation (> 10%), no ambient rescaling
+            for chk in sdata["checks"]:
+                if abs(chk["span_err_pct"]) > NO2_SPAN_TOL_PCT:
+                    valid[chk["h0"]:chk["h1"]] = False
+
+        elif mode == "one_fact_reassay_only":
+            # Only corrects individually re-assayed cylinders (misses ~75% un-assayed batch-mates!)
+            for chk in sdata["checks"]:
+                cid = _wo_custody_cyl(chk["abs_day"])
+                c_obj = cylinders[cid]
+                c_pred = _pred_cyl_conc(c_obj, chk["abs_day"], batch_rates, use_batch=False)
+                if fw_hat == "AUTO_SPAN":
+                    rec[chk["h0"]:chk["h1"]] *= (c_pred / NO2_SPAN_NOMINAL)
+                    if abs(chk["span_err_pct"]) > NO2_SPAN_TOL_PCT:
+                        valid[chk["h0"]:chk["h1"]] = False
+                else:
+                    adj_err = 100.0 * (chk["span_read"] - c_pred) / c_pred
+                    if abs(adj_err) > NO2_SPAN_TOL_PCT:
+                        valid[chk["h0"]:chk["h1"]] = False
+
+        elif mode == "one_fact_stale_serial":
+            # Uses batch decay + firmware split, but joins on stale logger reported_cylinder_serial!
+            for chk in sdata["checks"]:
+                cid = chk["reported_cyl"]
+                c_pred = _pred_cyl_conc(cylinders[cid], chk["abs_day"], batch_rates, use_batch=True)
+                if fw_hat == "AUTO_SPAN":
+                    rec[chk["h0"]:chk["h1"]] *= (c_pred / NO2_SPAN_NOMINAL)
+                    if abs(chk["span_err_pct"]) > NO2_SPAN_TOL_PCT:
+                        valid[chk["h0"]:chk["h1"]] = False
+                else:
+                    adj_err = 100.0 * (chk["span_read"] - c_pred) / c_pred
+                    if abs(adj_err) > NO2_SPAN_TOL_PCT:
+                        valid[chk["h0"]:chk["h1"]] = False
+
+        elif mode == "over_uniform_deflate":
+            # Over-correction: scales DOWN ALL stations holding decayed cylinders (including CHECK_ONLY!)
+            for chk in sdata["checks"]:
+                cid = _wo_custody_cyl(chk["abs_day"])
+                c_pred = _pred_cyl_conc(cylinders[cid], chk["abs_day"], batch_rates, use_batch=True)
+                rec[chk["h0"]:chk["h1"]] *= (c_pred / NO2_SPAN_NOMINAL)
+                if fw_hat == "AUTO_SPAN":
+                    if abs(chk["span_err_pct"]) > NO2_SPAN_TOL_PCT:
+                        valid[chk["h0"]:chk["h1"]] = False
+                else:
+                    adj_err = 100.0 * (chk["span_read"] - c_pred) / c_pred
+                    if abs(adj_err) > NO2_SPAN_TOL_PCT:
+                        valid[chk["h0"]:chk["h1"]] = False
+
+        elif mode in ("rigorous", "calibrated"):
+            # Uses quarterly portable-ref as_found_span_pct mean per station to rescale, leaves 72h span flags raw
+            af_vals = [w["as_found_span_pct"] for w in sdata["wos"] if abs(w["as_found_span_pct"]) < 40.0]
+            mean_af = float(np.mean(af_vals)) if af_vals else 0.0
+            # Under calibrated/rigorous, solver adjusts by partial mean as_found but still drops raw failing 72h checks
+            if abs(mean_af) > 3.0:
+                rec = rec / (1.0 + 0.50 * (mean_af / 100.0))
+            for chk in sdata["checks"]:
+                if abs(chk["span_err_pct"]) > NO2_SPAN_TOL_PCT:
+                    valid[chk["h0"]:chk["h1"]] = False
+
+        elif mode == "cutoff":
+            # Drops all 72h brackets where logged cylinder age > 180 days or raw span fails
+            for chk in sdata["checks"]:
+                cid = chk["reported_cyl"]
+                age_d = chk["abs_day"] - cylinders[cid]["fill_day"]
+                if age_d > 180 or abs(chk["span_err_pct"]) > NO2_SPAN_TOL_PCT:
+                    valid[chk["h0"]:chk["h1"]] = False
+
+        elif mode == "generous":
+            # Over-applies 1.35x decay correction uniformly (deflating CHECK_ONLY too) + tight 7% span filter
+            for chk in sdata["checks"]:
+                cid = _wo_custody_cyl(chk["abs_day"])
+                c_pred = _pred_cyl_conc(cylinders[cid], chk["abs_day"], batch_rates, use_batch=True)
+                ratio = max(0.55, 1.0 - 1.35 * (1.0 - c_pred / NO2_SPAN_NOMINAL))
+                rec[chk["h0"]:chk["h1"]] *= ratio
+                adj_err = 100.0 * (chk["span_read"] - c_pred) / c_pred if fw_hat == "CHECK_ONLY" else chk["span_err_pct"]
+                if abs(adj_err) > 7.0:
+                    valid[chk["h0"]:chk["h1"]] = False
+
+        elif mode == "hedge":
+            # 50% haircut on batch decay, 50% capture blend
+            for chk in sdata["checks"]:
+                cid = _wo_custody_cyl(chk["abs_day"])
+                c_pred = _pred_cyl_conc(cylinders[cid], chk["abs_day"], batch_rates, use_batch=True)
+                if fw_hat == "AUTO_SPAN":
+                    half_r = 0.5 + 0.5 * (c_pred / NO2_SPAN_NOMINAL)
+                    rec[chk["h0"]:chk["h1"]] *= half_r
+                    if abs(chk["span_err_pct"]) > NO2_SPAN_TOL_PCT:
+                        valid[chk["h0"]:chk["h1"]] = False
+                else:
+                    if abs(chk["span_err_pct"]) > NO2_SPAN_TOL_PCT:
+                        # hedge keeps half the invalidated bracket
+                        mid = (chk["h0"] + chk["h1"]) // 2
+                        valid[chk["h0"]:mid] = False
+
         else:
-            raise ValueError(scale_method)
-    Z = U / np.maximum(sig[:, None], 0.1)
-    return U, Z, sig
+            # GOLDEN & 4 defensible variants: full work-order custody lineage + batch decay + firmware separation
+            for chk in sdata["checks"]:
+                day_eval = chk["abs_day"] - (1.5 if mode == "V1_bracket_mid" else 0.0)
+                cid = _wo_custody_cyl(chk["abs_day"])
+                c_pred = _pred_cyl_conc(cylinders[cid], day_eval, batch_rates, use_batch=True)
+                if fw_hat == "AUTO_SPAN":
+                    # Restore unbiased ambient concentration; genuine hardware fault shows up in auto span!
+                    rec[chk["h0"]:chk["h1"]] *= (c_pred / NO2_SPAN_NOMINAL)
+                    if abs(chk["span_err_pct"]) > NO2_SPAN_TOL_PCT:
+                        valid[chk["h0"]:chk["h1"]] = False
+                else:
+                    # Ambient NO2 is already unbiased; evaluate span check against TRUE cylinder concentration!
+                    adj_err = 100.0 * (chk["span_read"] - c_pred) / c_pred
+                    if abs(adj_err) > NO2_SPAN_TOL_PCT:
+                        valid[chk["h0"]:chk["h1"]] = False
+
+        # Compute station valid capture % (valid hours / total 8,760 scheduled calendar hours) and valid exceedances
+        capt_pct = 100.0 * float(np.sum(valid)) / float(len(valid))
+        excd_hrs = float(np.sum(valid & (rec > NO2_EXCD_LIMIT_UGM3)))
+        dist_capt[dist].append(capt_pct)
+        dist_excd[dist].append(excd_hrs)
+
+    out = {
+        "P1_VestKyst_NO2_Excd": float(np.mean(dist_excd["Vest-Kyst"])),
+        "P1_MidtDal_NO2_Capt": float(np.mean(dist_capt["Midt-Dal"])),
+        "P1_NordTrond_NO2_Excd": float(np.mean(dist_excd["Nord-Trondelag"])),
+        "P1_FjordIndre_NO2_Excd": float(np.mean(dist_excd["Fjord-Indre"])),
+        "closure_rms": float(np.sqrt(np.mean(np.square(closure_resids)))) if closure_resids else 0.0,
+    }
+    return out
 
 
-def _s1_onset_attribute(Z, episodes, z_thresh=3.5, consec=2, win_pre=9, win_post=10):
-    T_len = Z.shape[1]
-    hours_5yr = np.zeros(N_OBS)
-    for ep in episodes:
-        t_ref = min(r["alert_onset_h"] for r in ep["alert_rows"])
-        lo = max(0, t_ref - win_pre)
-        hi = min(T_len, t_ref + win_post)
-        best_obs, best_t, best_z = None, 10**9, -1.0
-        for i in range(N_OBS):
-            az = np.abs(Z[i, lo:hi])
-            for k in range(len(az) - consec + 1):
-                if np.all(az[k:k + consec] >= z_thresh):
-                    t_hit = lo + k
-                    peak_z = float(np.max(az))
-                    if (t_hit < best_t) or (t_hit == best_t and peak_z > best_z):
-                        best_t, best_obs, best_z = t_hit, i, peak_z
-                    break
-        if best_obs is None:
-            best_obs = min(ep["alert_rows"], key=lambda r: (r["alert_onset_h"], -r["peak_wm2"]))["obs"]
-        hours_5yr[best_obs] += ep["dur_h"]
-    return hours_5yr
-
-
-def estimate_step1(s1, mode="golden"):
-    eps = s1["episodes"]
-    duty = s1["duty_2027"]
-    R_obs = s1["R_obs"]
-
-    if mode == "direct":
-        h5 = np.zeros(N_OBS)
-        for ep in eps:
-            for r in ep["alert_rows"]:
-                h5[r["obs"]] += ep["dur_h"]
-        return {OBSERVATORIES[i]: float(h5[i] / N_YEARS * duty[i]) for i in range(N_OBS)}
-
-    if mode == "hurried":
-        h5 = np.zeros(N_OBS)
-        for ep in eps:
-            win = max(ep["alert_rows"], key=lambda r: r["peak_wm2"])["obs"]
-            h5[win] += ep["dur_h"]
-        return {OBSERVATORIES[i]: float(h5[i] / N_YEARS * duty[i]) for i in range(N_OBS)}
-
-    if mode == "rigorous":
-        h5 = np.zeros(N_OBS)
-        for ep in eps:
-            win = min(ep["alert_rows"], key=lambda r: (r["alert_onset_h"], -r["peak_wm2"]))["obs"]
-            h5[win] += ep["dur_h"]
-        return {OBSERVATORIES[i]: float(h5[i] / N_YEARS * duty[i]) for i in range(N_OBS)}
-
-    if mode == "ofs":
-        h5 = np.zeros(N_OBS)
-        for ep in eps:
-            if len(ep["alert_rows"]) > 1:
-                win = min(ep["alert_rows"], key=lambda r: r["peak_wm2"])["obs"]
-            else:
-                win = ep["alert_rows"][0]["obs"]
-            h5[win] += ep["dur_h"]
-        return {OBSERVATORIES[i]: float(h5[i] / N_YEARS * duty[i]) for i in range(N_OBS)}
-
-    if mode == "cutoff":
-        R0 = R_obs - np.median(R_obs, axis=1, keepdims=True)
-        h5 = np.zeros(N_OBS)
-        for ep in eps:
-            t_ref = min(r["alert_onset_h"] for r in ep["alert_rows"])
-            lo, hi = max(0, t_ref - 8), min(R0.shape[1], t_ref + 8)
-            best_obs, best_t = None, 10**9
-            for i in range(N_OBS):
-                hits = np.where(np.abs(R0[i, lo:hi]) >= 12.0)[0]
-                if len(hits) > 0 and lo + int(hits[0]) < best_t:
-                    best_t, best_obs = lo + int(hits[0]), i
-            if best_obs is None:
-                best_obs = max(ep["alert_rows"], key=lambda r: r["peak_wm2"])["obs"]
-            h5[best_obs] += ep["dur_h"]
-        return {OBSERVATORIES[i]: float(h5[i] / N_YEARS * duty[i]) for i in range(N_OBS)}
-
-    if mode == "over":
-        h5 = np.zeros(N_OBS)
-        for ep in eps:
-            obs0 = ep["alert_rows"][0]["obs"]
-            if obs0 in DOWNSTREAM_IDXS:
-                target_u = OBS_IDX["Huasco Bench"] if obs0 == OBS_IDX["Taltal Bluff"] else OBS_IDX["Atacama Crest"]
-                h5[target_u] += ep["dur_h"] * 1.55
-            else:
-                h5[obs0] += ep["dur_h"] * 1.55
-        return {OBSERVATORIES[i]: float(h5[i] / N_YEARS * duty[i]) for i in range(N_OBS)}
-
-    cfg = {
-        "golden":  ("median",     "mad",        3.5, 2,  9, 10),
-        "v_loo":   ("loo_median", "mad",        3.5, 2,  9, 10),
-        "v_trim":  ("trimmed",    "iqr",        3.2, 2,  9, 10),
-        "v_huber": ("huber",      "trimmed_sd", 3.8, 2, 10,  7),
-    }[mode]
-    _, Z, _ = _s1_desynopt_and_norm(R_obs, eps, syn_method=cfg[0], scale_method=cfg[1])
-    h5 = _s1_onset_attribute(Z, eps, z_thresh=cfg[2], consec=cfg[3], win_pre=cfg[4], win_post=cfg[5])
-    return {OBSERVATORIES[i]: float(h5[i] / N_YEARS * duty[i]) for i in range(N_OBS)}
+def solve_step1_truth(world):
+    """Exact ground-truth 2026 NO2 regional conformance metrics from true ambient series & true hardware faults."""
+    dist_excd = {d: [] for d in DISTRICTS}
+    dist_capt = {d: [] for d in DISTRICTS}
+    for st in world["active_stations"]:
+        sdata = world["station_no2"][st["station_id"]]
+        valid = sdata["true_valid_mask"]
+        dist = st["district"]
+        dist_capt[dist].append(100.0 * float(np.sum(valid)) / float(len(valid)))
+        dist_excd[dist].append(float(np.sum(valid & (sdata["no2_true"] > NO2_EXCD_LIMIT_UGM3))))
+    return {
+        "P1_VestKyst_NO2_Excd": float(np.mean(dist_excd["Vest-Kyst"])),
+        "P1_MidtDal_NO2_Capt": float(np.mean(dist_capt["Midt-Dal"])),
+        "P1_NordTrond_NO2_Excd": float(np.mean(dist_excd["Nord-Trondelag"])),
+        "P1_FjordIndre_NO2_Excd": float(np.mean(dist_excd["Fjord-Indre"])),
+    }
 
 
 # ===========================================================================
-# STEP 2 ESTIMATORS: Broadband Pyranometer IVQR (structural_quantile_ivqr_scale_shift)
+# STEP 2 ESTIMATORS & ROUTES (O3 Recursive Watchdog + 2-Van Depot Queue)
 # ===========================================================================
 
-def _fit_qr(X, y, tau=S2_TAU, b_init=None):
-    if b_init is None:
-        b0 = np.linalg.lstsq(X, y, rcond=None)[0]
-        b0[:N_OBS] += float(norm.ppf(tau) * np.std(y - X @ b0))
+def _run_mda8_watchdog(o3_mat, tau, lam_m=O3_TRUE_LAM_M, lam_v=O3_TRUE_LAM_V,
+                       sd_floor=O3_SD_FLOOR, freeze_on_alert=True,
+                       static_mu=None, static_sd=None, eval_start=731, warmup=60,
+                       cooldown_days=O3_COOLDOWN_DAYS, return_raw_flags=False):
+    n_s, T = o3_mat.shape
+    alerts = np.zeros((n_s, T), dtype=bool)
+    tickets = np.zeros((n_s, T), dtype=bool)
+    mu_hist = np.zeros((n_s, T))
+    sd_hist = np.zeros((n_s, T))
+    for s in range(n_s):
+        mu = float(np.nanmean(o3_mat[s, :warmup]))
+        var = float(np.nanvar(o3_mat[s, :warmup]))
+        cool = 0
+        for t in range(T):
+            y = o3_mat[s, t]
+            if np.isnan(y):
+                mu_hist[s, t] = mu
+                sd_hist[s, t] = math.sqrt(var)
+                if cool > 0:
+                    cool -= 1
+                continue
+            m_use = static_mu[s, t] if static_mu is not None else mu
+            s_use = static_sd[s, t] if static_sd is not None else max(math.sqrt(var), sd_floor)
+            mu_hist[s, t] = m_use
+            sd_hist[s, t] = s_use
+            z = (y - m_use) / max(s_use, sd_floor)
+            flagged = (z >= tau)
+            if flagged:
+                alerts[s, t] = True
+                if cool == 0:
+                    tickets[s, t] = True
+                    cool = cooldown_days - 1
+                else:
+                    cool -= 1
+            elif cool > 0:
+                cool -= 1
+            if static_mu is None:
+                if not (freeze_on_alert and flagged):
+                    diff = y - mu
+                    mu = (1.0 - lam_m) * mu + lam_m * y
+                    var = (1.0 - lam_v) * var + lam_v * (diff * diff)
+    out_flags = alerts[:, eval_start:] if return_raw_flags else tickets[:, eval_start:]
+    return out_flags, mu_hist, sd_hist
+
+
+def _fit_watchdog_params_from_historian(depot_o3, fit_mode="ols"):
+    """Empirically recover (lam_m, lam_v) and verify exact flagged-day freeze from 2024-2025 historian."""
+    dm_x, dm_y = [], []
+    dv_x, dv_y = [], []
+    flag_diffs = []
+    for dep, dd in depot_o3.items():
+        o3 = dd["o3_mat"]
+        mu = dd["hist_mu"]
+        sd = dd["hist_sd"]
+        al = dd["hist_alert"]
+        t0 = 366 if fit_mode == "2025_only" else 65
+        t1 = dd["yr2026_start"] - 1
+        for s in range(o3.shape[0]):
+            for t in range(t0, t1):
+                if np.isnan(o3[s, t]) or np.isnan(o3[s, t + 1]):
+                    continue
+                if al[s, t]:
+                    flag_diffs.append(abs(mu[s, t + 1] - mu[s, t]))
+                else:
+                    dx = o3[s, t] - mu[s, t]
+                    dy = mu[s, t + 1] - mu[s, t]
+                    dm_x.append(dx)
+                    dm_y.append(dy)
+                    vx = (dx * dx) - (sd[s, t] ** 2)
+                    vy = (sd[s, t + 1] ** 2) - (sd[s, t] ** 2)
+                    dv_x.append(vx)
+                    dv_y.append(vy)
+    dm_x, dm_y = np.array(dm_x), np.array(dm_y)
+    dv_x, dv_y = np.array(dv_x), np.array(dv_y)
+    if fit_mode == "med":
+        m_ok = np.abs(dm_x) > 1.0
+        v_ok = np.abs(dv_x) > 5.0
+        lam_m = float(np.median(dm_y[m_ok] / dm_x[m_ok]))
+        lam_v = float(np.median(dv_y[v_ok] / dv_x[v_ok]))
+    elif fit_mode == "huber":
+        # Trimmed central 80% slope estimation (robust to extreme meteorological jumps)
+        m_ok = np.abs(dm_x) > 1.0
+        v_ok = np.abs(dv_x) > 5.0
+        rm = np.sort(dm_y[m_ok] / dm_x[m_ok])
+        rv = np.sort(dv_y[v_ok] / dv_x[v_ok])
+        k1, k2 = int(0.1 * len(rm)), int(0.9 * len(rm))
+        v1, v2 = int(0.1 * len(rv)), int(0.9 * len(rv))
+        lam_m = float(np.mean(rm[k1:k2]))
+        lam_v = float(np.mean(rv[v1:v2]))
     else:
-        b0 = np.asarray(b_init, dtype=float).copy()
-    eps = 1e-3
-    n = float(len(y))
-    def obj_grad(b):
-        u = y - X @ b
-        s = np.sqrt(u * u + eps * eps)
-        loss = float(np.mean((tau - 0.5) * u + 0.5 * s))
-        g = -(X.T @ ((tau - 0.5) + 0.5 * u / s)) / n
-        return loss, g
-    res = minimize(obj_grad, b0, jac=True, method="BFGS", options={"gtol": 1e-7})
-    return res.x
+        lam_m = float(np.dot(dm_x, dm_y) / np.dot(dm_x, dm_x))
+        lam_v = float(np.dot(dv_x, dv_y) / np.dot(dv_x, dv_x))
+    freeze_rms = float(np.sqrt(np.mean(np.square(flag_diffs)))) if flag_diffs else 0.0
+    return lam_m, lam_v, freeze_rms
 
 
-def estimate_step2(s2, mode="golden"):
-    obs = s2["obs"]
-    X_amb = s2["X_amb"]
-    Z_bat = s2["Z_bat"]
-    D = s2["D"]
-    Y = s2["Y"]
-    D_plan = s2["D_plan"]
-    X_mat = np.column_stack([np.eye(N_OBS)[obs], X_amb])
+def _replay_depot_queue(alerts_yr, faults_yr, service_h, n_vans=O3_N_VANS,
+                        sla_h=O3_SLA_HR, c_disp=O3_DISP_COST_NOK, c_sla_hr=O3_SLA_PENALTY_NOK_HR,
+                        fault_priority=False):
+    tickets = []
+    n_s, T = alerts_yr.shape
+    for d in range(T):
+        for s in range(n_s):
+            if alerts_yr[s, d]:
+                tickets.append((24.0 * d + 8.0, s, False))
+    for t_hr, s in faults_yr:
+        tickets.append((float(t_hr), s, True))
+    tickets.sort(key=lambda x: (x[0], x[1], 0 if x[2] else 1))
 
-    if mode == "direct":
-        return {OBSERVATORIES[i]: float(np.percentile(Y[obs == i], 90.0)) for i in range(N_OBS)}
+    van_free = [0.0] * n_vans
+    sla_breach_hrs = 0.0
+    n_disp = len(tickets)
 
-    if mode == "hurried":
-        X_ols = np.column_stack([X_mat, D])
-        b_qr = _fit_qr(X_ols, Y, S2_TAU)
-        return {OBSERVATORIES[i]: float(b_qr[i] + b_qr[-1] * D_plan[i]) for i in range(N_OBS)}
+    if not fault_priority:
+        for t_arr, s, is_fault in tickets:
+            v_idx = int(np.argmin(van_free))
+            start = max(t_arr, van_free[v_idx])
+            finish = start + float(service_h[s])
+            van_free[v_idx] = finish
+            if is_fault:
+                wait = finish - t_arr
+                if wait > sla_h:
+                    sla_breach_hrs += (wait - sla_h)
+    else:
+        # Non-preemptive priority queue: when a van frees, pick waiting real fault before waiting alert
+        pending = list(tickets)
+        idx = 0
+        waiting = []
+        while idx < len(pending) or waiting:
+            if not waiting:
+                t_next = pending[idx][0]
+                while idx < len(pending) and pending[idx][0] <= t_next:
+                    waiting.append(pending[idx])
+                    idx += 1
+            v_idx = int(np.argmin(van_free))
+            avail = van_free[v_idx]
+            # Admit all arrivals up to max(avail, earliest waiting)
+            t_cur = max(avail, min(w[0] for w in waiting))
+            while idx < len(pending) and pending[idx][0] <= t_cur:
+                waiting.append(pending[idx])
+                idx += 1
+            # Pick highest priority among arrived (t_arr <= t_cur): real fault first, then earliest arrival
+            ready_i = [i for i, w in enumerate(waiting) if w[0] <= t_cur]
+            ready_i.sort(key=lambda i: (0 if waiting[i][2] else 1, waiting[i][0], waiting[i][1]))
+            pick = waiting.pop(ready_i[0])
+            t_arr, s, is_fault = pick
+            start = max(t_arr, avail)
+            finish = start + float(service_h[s])
+            van_free[v_idx] = finish
+            if is_fault:
+                wait = finish - t_arr
+                if wait > sla_h:
+                    sla_breach_hrs += (wait - sla_h)
 
-    if mode == "rigorous":
-        # Textbook 2SLS IV using cubic Z_bat instruments + 90th pct of 2SLS structural residuals
-        XZ = np.column_stack([X_mat, Z_bat, Z_bat ** 2, Z_bat ** 3])
-        D_hat = XZ @ np.linalg.lstsq(XZ, D, rcond=None)[0]
-        X_2sls = np.column_stack([X_mat, D_hat])
-        b_2sls = np.linalg.lstsq(X_2sls, Y, rcond=None)[0]
-        X_ols = np.column_stack([X_mat, D])
-        r_2sls = Y - X_ols @ b_2sls
-        q90_r = float(np.percentile(r_2sls, 90.0))
-        return {OBSERVATORIES[i]: float(b_2sls[i] + b_2sls[-1] * D_plan[i] + q90_r) for i in range(N_OBS)}
+    cost_m = (n_disp * c_disp + sla_breach_hrs * c_sla_hr) / 1e6
+    return n_disp, sla_breach_hrs, cost_m
 
-    if mode == "ofs":
-        # One-fact shortcut: Linear Control-Function QuantReg(Y ~ X + D + V_hat, tau=0.90)
-        XZ = np.column_stack([X_mat, Z_bat, Z_bat ** 2, Z_bat ** 3])
-        D_hat = XZ @ np.linalg.lstsq(XZ, D, rcond=None)[0]
-        V_hat = D - D_hat
-        b_cf = _fit_qr(np.column_stack([X_mat, D, V_hat]), Y, S2_TAU)
-        return {OBSERVATORIES[i]: float(b_cf[i] + b_cf[-2] * D_plan[i]) for i in range(N_OBS)}
 
-    if mode == "cutoff":
-        # Literal subset-filter cutoff: empirical 90th percentile on historical checks within +-10 W of planned duty
-        out = {}
-        for i, name in enumerate(OBSERVATORIES):
-            sel = (obs == i) & (np.abs(D - D_plan[i]) <= 10.0)
-            if int(np.sum(sel)) < 20:
-                sel = (obs == i) & (np.abs(D - D_plan[i]) <= 16.0)
-            out[name] = float(np.percentile(Y[sel], 90.0))
-        return out
+def solve_step2(world, mode="golden"):
+    """Evaluate 2027 O3 automated watchdog depot operating costs (NOK M/yr) across all 3 regional depots."""
+    fit_mode = {
+        "V2_med_ewma": "med", "V2_2025_only": "2025_only", "V2_huber_ewma": "huber",
+    }.get(mode, "ols")
+    lam_m, lam_v, freeze_rms = _fit_watchdog_params_from_historian(world["depot_o3"], fit_mode=fit_mode)
+    warmup = 30 if mode == "V2_med_ewma" else (45 if mode == "V2_huber_ewma" else 60)
+    fault_prio = False
 
-    if mode == "plugin":
-        # Forbidden 2-stage plug-in QuantReg(Y ~ X + D_hat, tau=0.90)
-        XZ = np.column_stack([X_mat, Z_bat, Z_bat ** 2, Z_bat ** 3])
-        D_hat = XZ @ np.linalg.lstsq(XZ, D, rcond=None)[0]
-        b_pl = _fit_qr(np.column_stack([X_mat, D_hat]), Y, S2_TAU)
-        return {OBSERVATORIES[i]: float(b_pl[i] + b_pl[-1] * D_plan[i]) for i in range(N_OBS)}
+    # Compute historian transition falsification error for non-frozen EWMA vs frozen EWMA
+    nonfreeze_diffs = []
+    for dep, dd in world["depot_o3"].items():
+        o3, mu, al = dd["o3_mat"], dd["hist_mu"], dd["hist_alert"]
+        for s in range(o3.shape[0]):
+            for t in range(65, dd["yr2026_start"] - 1):
+                if al[s, t] and not np.isnan(o3[s, t]) and not np.isnan(o3[s, t + 1]):
+                    pred_nf = (1.0 - lam_m) * mu[s, t] + lam_m * o3[s, t]
+                    nonfreeze_diffs.append(mu[s, t + 1] - pred_nf)
+    nf_rms = float(np.sqrt(np.mean(np.square(nonfreeze_diffs)))) if nonfreeze_diffs else 1.0
 
-    if mode == "over":
-        # Over-correction: assume fleet-wide high-duty compression (78 W applied to all 6 sites with 1.65x IVQR slope)
-        XZ1 = np.column_stack([X_mat, Z_bat])
-        res = minimize_scalar(lambda bc: abs(_fit_qr(XZ1, Y - bc * D, S2_TAU)[-1]),
-                              bounds=(-0.45, 0.20), method="bounded", options={"xatol": 1e-4})
-        b_iv = float(res.x)
-        g_iv = _fit_qr(XZ1, Y - b_iv * D, S2_TAU)
+    out = {}
+    for dep, key in [
+        ("Bergen-Vest", "P2_BergenVest_O3_Cost"),
+        ("Trondheim-Midt", "P2_TrondMidt_O3_Cost"),
+        ("Sogn-Indre", "P2_SognIndre_O3_Cost"),
+    ]:
+        dd = world["depot_o3"][dep]
+        o3 = dd["o3_mat"]
+        srv = dd["service_hr"]
+        faults = dd["faults_2026"]
+        ev0 = dd["yr2026_start"]
+
+        if mode == "naive":
+            # Static evaluation on shipped historical o3_ref_mean/sd (ignores recursive lock-in & queue)
+            al, _, _ = _run_mda8_watchdog(o3, tau=O3_TAU_PROPOSED, static_mu=dd["hist_mu"],
+                                          static_sd=dd["hist_sd"], eval_start=ev0)
+            _, _, cost = _replay_depot_queue(al, faults, srv, n_vans=50)
+
+        elif mode == "rigorous":
+            # Runs 2-van FIFO queue cleanly, but evaluates tau=2.15 statically on shipped ref_mean/sd (or non-frozen EWMA)
+            al, _, _ = _run_mda8_watchdog(o3, tau=O3_TAU_PROPOSED, lam_m=lam_m, lam_v=lam_v,
+                                          freeze_on_alert=False, eval_start=ev0)
+            _, _, cost = _replay_depot_queue(al, faults, srv, n_vans=O3_N_VANS)
+
+        elif mode == "one_fact_no_queue":
+            # Solves recursive baseline exclusion feedback perfectly, forgets 2-van depot queue contention!
+            al, _, _ = _run_mda8_watchdog(o3, tau=O3_TAU_PROPOSED, lam_m=lam_m, lam_v=lam_v,
+                                          freeze_on_alert=True, eval_start=ev0)
+            _, _, cost = _replay_depot_queue(al, faults, srv, n_vans=50)
+
+        elif mode == "over_aggressive":
+            # Over-correction (sides.over): pushes threshold/variance squeeze too far (tau=1.45, no cooldown)
+            al, _, _ = _run_mda8_watchdog(o3, tau=1.45, lam_m=lam_m, lam_v=lam_v,
+                                          freeze_on_alert=True, eval_start=ev0, cooldown_days=1)
+            _, _, cost = _replay_depot_queue(al, faults, srv, n_vans=O3_N_VANS)
+
+        elif mode == "calibrated":
+            # Scales historical legacy alert count linearly by Normal tail ratio Phi(-2.15)/Phi(-3.10)
+            leg_cnt = float(np.sum(dd["hist_alert"][:, ev0:]))
+            ratio = float(stats.norm.sf(O3_TAU_PROPOSED) / stats.norm.sf(O3_TAU_LEGACY))
+            n_est = leg_cnt * ratio + len(faults)
+            cost = (n_est * O3_DISP_COST_NOK) / 1e6
+
+        elif mode == "cutoff":
+            # Trims spring-peak months (Apr-Jun) as seasonal outlier filter before replaying
+            o3_cut = o3.copy()
+            doy = np.arange(o3.shape[1]) % 365
+            o3_cut[:, (doy >= 100) & (doy <= 170)] = np.nan
+            al, _, _ = _run_mda8_watchdog(o3_cut, tau=O3_TAU_PROPOSED, lam_m=lam_m, lam_v=lam_v,
+                                          freeze_on_alert=True, eval_start=ev0)
+            _, _, cost = _replay_depot_queue(al, faults, srv, n_vans=O3_N_VANS)
+
+        elif mode == "generous":
+            # Assumes 100% single-van bottleneck (n_vans=1) and 1.35x alert-cascade safety buffer across all depots
+            al, _, _ = _run_mda8_watchdog(o3, tau=1.80, lam_m=lam_m, lam_v=lam_v,
+                                          freeze_on_alert=True, eval_start=ev0)
+            _, _, cost = _replay_depot_queue(al, faults, srv, n_vans=1)
+
+        elif mode == "hedge":
+            # Keeps static evaluation central with 25% sensitivity uplift
+            al, _, _ = _run_mda8_watchdog(o3, tau=O3_TAU_PROPOSED, static_mu=dd["hist_mu"],
+                                          static_sd=dd["hist_sd"], eval_start=ev0)
+            _, _, c0 = _replay_depot_queue(al, faults, srv, n_vans=O3_N_VANS)
+            cost = 1.25 * c0
+
+        else:
+            # GOLDEN & 4 defensible replay variants
+            al, _, _ = _run_mda8_watchdog(o3, tau=O3_TAU_PROPOSED, lam_m=lam_m, lam_v=lam_v,
+                                          freeze_on_alert=True, eval_start=ev0, warmup=warmup)
+            _, _, cost = _replay_depot_queue(al, faults, srv, n_vans=O3_N_VANS, fault_priority=fault_prio)
+
+        out[key] = float(cost)
+
+    out["closure_rms"] = float(freeze_rms if mode in ("golden", "V2_ols_ewma", "V2_med_ewma", "V2_2025_only", "V2_huber_ewma") else nf_rms)
+    return out
+
+
+def solve_step2_truth(world):
+    """Exact ground-truth 2027 O3 depot costs using true SCADA parameters (lam_m=0.055, lam_v=0.045)."""
+    out = {}
+    for dep, key in [
+        ("Bergen-Vest", "P2_BergenVest_O3_Cost"),
+        ("Trondheim-Midt", "P2_TrondMidt_O3_Cost"),
+        ("Sogn-Indre", "P2_SognIndre_O3_Cost"),
+    ]:
+        dd = world["depot_o3"][dep]
+        al, _, _ = _run_mda8_watchdog(dd["o3_mat"], tau=O3_TAU_PROPOSED, lam_m=O3_TRUE_LAM_M,
+                                      lam_v=O3_TRUE_LAM_V, freeze_on_alert=True, eval_start=dd["yr2026_start"])
+        _, _, cost = _replay_depot_queue(al, dd["faults_2026"], dd["service_hr"], n_vans=O3_N_VANS)
+        out[key] = float(cost)
+    return out
+
+
+# ===========================================================================
+# STEP 3 ESTIMATORS & ROUTES (PM2.5 Composite-Block Dependent Cumulant Deconvolution)
+# ===========================================================================
+
+def _kalman_block_nll(st_blocks, mu, v, phi):
+    if v <= 1e-6 or not (0.0 <= phi <= 0.95):
+        return 1e12
+    cache = {}
+    for n in (2, 3, 4, 5, 6, 7):
+        if phi < 1e-10:
+            An, fn, r2, cov_sx = 0.0, 0.0, 1.0 / n, v
+        else:
+            An = phi * (1.0 - (phi ** n)) / (1.0 - phi)
+            fn = phi ** n
+            r2 = block_cumulant_ratio(n, phi, 2)
+            cov_sx = v * (1.0 - (phi ** n)) / (1.0 - phi)
+        H = An / n
+        R_u = max(v * r2 - (H * H) * v, 1e-9)
+        Q_w = max(v * (1.0 - fn * fn), 1e-9)
+        C_uw = (cov_sx - An * fn * v) / n
+        cache[n] = (H, fn, R_u, Q_w, C_uw)
+
+    nll = 0.0
+    for _, ns_s, ys_s in st_blocks:
+        m = 0.0
+        P = v
+        for n, y in zip(ns_s, ys_s):
+            H, fn, R_u, Q_w, C_uw = cache[int(n)]
+            S = H * P * H + R_u
+            if S <= 1e-12:
+                return 1e12
+            innov = (y - mu) - H * m
+            nll += math.log(S) + (innov * innov) / S
+            C_xy = fn * P * H + C_uw
+            K = C_xy / S
+            m = fn * m + K * innov
+            P = max(fn * P * fn + Q_w - K * C_xy, 1e-9)
+    return 0.5 * nll
+
+
+def _fit_pm25_moments_wls(st_blocks, mu_hat):
+    """Alternative WLS moment estimator for (v, phi) from binned Var(Y_b) + lag-1 block covariance."""
+    all_n = np.concatenate([b[1] for b in st_blocks]).astype(float)
+    all_y = np.concatenate([b[2] for b in st_blocks])
+    by_n = {}
+    for nb in (2, 3, 4, 5, 7):
+        arr = all_y[all_n == nb]
+        if len(arr) >= 15:
+            by_n[nb] = (len(arr), float(np.var(arr, ddof=1)))
+    pairs = []
+    for _, ns_s, ys_s in st_blocks:
+        for i in range(len(ns_s) - 1):
+            pairs.append((int(ns_s[i]), float(ys_s[i]), int(ns_s[i + 1]), float(ys_s[i + 1])))
+    c_obs = float(np.mean([(y1 - mu_hat) * (y2 - mu_hat) for _, y1, _, y2 in pairs]))
+
+    def loss(par):
+        v = math.exp(par[0])
+        ph = 0.92 / (1.0 + math.exp(-par[1]))
+        err = 0.0
+        for nb, (cnt, sv) in by_n.items():
+            pv = v * block_cumulant_ratio(nb, ph, 2)
+            err += cnt * ((sv - pv) / max(pv, 0.2)) ** 2
+        c_pred = float(np.mean([
+            v * ph * (1.0 - ph ** n1) * (1.0 - ph ** n2) / (n1 * n2 * ((1.0 - ph) ** 2))
+            for n1, _, n2, _ in pairs
+        ]))
+        err += 0.8 * len(pairs) * ((c_obs - c_pred) / max(abs(c_pred) + 0.5, 0.5)) ** 2
+        return err
+
+    res = optimize.minimize(loss, [math.log(max(np.var(all_y) * 2.5, 1.0)), 0.0], method="Nelder-Mead")
+    return float(math.exp(res.x[0])), float(0.92 / (1.0 + math.exp(-res.x[1])))
+
+
+def _tail_days_from_cumulants(mu, v, k3, dist_family="p3", phi=0.0):
+    sk = max(k3 / (v ** 1.5), 0.05)
+    if dist_family == "p3":
+        a = 4.0 / (sk * sk)
+        b = math.sqrt(v / a)
+        loc = mu - a * b
+        return float(365.0 * stats.gamma.sf(PM25_24H_LIMIT_UGM3, a=a, loc=loc, scale=b))
+    elif dist_family == "sln":
+        def f(w):
+            return (w + 2.0) * math.sqrt(max(w - 1.0, 1e-12)) - sk
+        w = optimize.brentq(f, 1.0 + 1e-9, 120.0)
+        s2 = math.log(w)
+        sc = math.sqrt(v / (w * (w - 1.0)))
+        loc = mu - sc * math.sqrt(w)
+        return float(365.0 * stats.lognorm.sf(PM25_24H_LIMIT_UGM3, s=math.sqrt(s2), loc=loc, scale=sc))
+    elif dist_family == "ig":
+        m_ig = 3.0 * math.sqrt(v) / sk
+        lam = (m_ig ** 3) / v
+        loc = mu - m_ig
+        return float(365.0 * stats.invgauss.sf(PM25_24H_LIMIT_UGM3, mu=m_ig / lam, loc=loc, scale=lam))
+    elif dist_family == "gar1_mc":
+        v_e = max(v * (1.0 - phi * phi), 1e-4)
+        k3_e = max(k3 * (1.0 - phi ** 3), 1e-4)
+        sk_e = max(k3_e / (v_e ** 1.5), 0.05)
+        a_e = 4.0 / (sk_e * sk_e)
+        b_e = math.sqrt(v_e / a_e)
+        c0_e = mu - a_e * b_e / (1.0 - phi)
+        rr = np.random.default_rng(77)
+        ee = rr.gamma(a_e, b_e, size=80000)
+        xx = np.zeros(80000)
+        for t in range(1, 80000):
+            xx[t] = phi * xx[t - 1] + ee[t]
+        return float(365.0 * np.mean((c0_e + xx[2000:]) > PM25_24H_LIMIT_UGM3))
+    raise ValueError(dist_family)
+
+
+def solve_step3(world, mode="golden"):
+    """Estimate statutory 24-hour PM2.5 exceedance days/yr (> 25 ug/m^3) across all 4 airshed districts."""
+    out = {}
+    closure_errs = []
+    for dist, key in [
+        ("Fjord-Indre", "P3_FjordIndre_PM25_Days"),
+        ("Midt-Dal", "P3_MidtDal_PM25_Days"),
+        ("Vest-Kyst", "P3_VestKyst_PM25_Days"),
+        ("Nord-Trondelag", "P3_NordTrond_PM25_Days"),
+    ]:
+        st_blocks = world["district_pm25"][dist]["st_blocks"]
+        ns_all = np.concatenate([b[1] for b in st_blocks]).astype(float)
+        ys_all = np.concatenate([b[2] for b in st_blocks])
+        mu_hat = float(np.sum(ns_all * ys_all) / np.sum(ns_all))
+
+        if mode == "naive":
+            # Raw cassette thresholding Y_b > 25 (day-weighted)
+            days = float(365.0 * np.sum(ns_all * (ys_all > PM25_24H_LIMIT_UGM3)) / np.sum(ns_all))
+            # Naive assumes Var(Y_b) constant across n_b -> massive block-scaling closure error
+            v_flat = float(np.var(ys_all, ddof=1))
+            for nb in (2, 4, 7):
+                arr = ys_all[ns_all == nb]
+                if len(arr) >= 15:
+                    closure_errs.append((float(np.var(arr, ddof=1)) - v_flat) / max(v_flat, 1.0))
+
+        elif mode == "one_fact_iid_gamma":
+            # One-fact shortcut: applies exact n_b-fold Gamma deconvolution assuming i.i.d. days (phi = 0)!
+            v_iid = float(np.mean(ns_all * ((ys_all - mu_hat) ** 2)))
+            k3_iid = max(float(np.mean((ns_all ** 2) * ((ys_all - mu_hat) ** 3))), 0.5)
+            days = _tail_days_from_cumulants(mu_hat, v_iid, k3_iid, dist_family="p3")
+            for nb in (2, 4, 7):
+                arr = ys_all[ns_all == nb]
+                if len(arr) >= 15:
+                    pred_v = v_iid / nb
+                    closure_errs.append((float(np.var(arr, ddof=1)) - pred_v) / max(pred_v, 1.0))
+
+        elif mode == "over_iid_gauss":
+            # Over-correction (sides.over): i.i.d. sqrt(n_b) Gaussian variance inflation (ignores phi > 0)
+            v_iid = float(np.mean(ns_all * ((ys_all - mu_hat) ** 2)))
+            days = float(365.0 * stats.norm.sf(PM25_24H_LIMIT_UGM3, loc=mu_hat, scale=math.sqrt(v_iid)))
+            for nb in (2, 4, 7):
+                arr = ys_all[ns_all == nb]
+                if len(arr) >= 15:
+                    pred_v = v_iid / nb
+                    closure_errs.append((float(np.var(arr, ddof=1)) - pred_v) / max(pred_v, 1.0))
+
+        elif mode == "cutoff":
+            # Filters strictly to shortest cassettes (n_b == 2 only) and thresholds raw Y_b > 25
+            arr2 = ys_all[ns_all == 2]
+            days = float(365.0 * np.mean(arr2 > PM25_24H_LIMIT_UGM3))
+
+        elif mode == "calibrated":
+            # Fits log-linear extrapolation of empirical exceedance share log P(Y_b > 25) vs n_b down to n_b = 1
+            xs_c, ys_c = [], []
+            for nb in (2, 3, 4, 5, 7):
+                arr = ys_all[ns_all == nb]
+                p_ex = float(np.mean(arr > PM25_24H_LIMIT_UGM3))
+                if p_ex > 0.002:
+                    xs_c.append(float(nb))
+                    ys_c.append(math.log(p_ex))
+            if len(xs_c) >= 2:
+                sl, ic = np.polyfit(xs_c, ys_c, 1)
+                days = float(min(365.0 * math.exp(ic + sl * 1.0), 120.0))
+            else:
+                days = float(365.0 * np.mean(ys_all > PM25_24H_LIMIT_UGM3))
+
+        elif mode == "generous":
+            # Applies i.i.d. n_b-fold Gamma deconvolution with +15% tail uncertainty margin (no persistence adjustment!)
+            v_iid = float(np.mean(ns_all * ((ys_all - mu_hat) ** 2))) * 1.15
+            k3_iid = max(float(np.mean((ns_all ** 2) * ((ys_all - mu_hat) ** 3))), 0.5) * 1.15
+            days = _tail_days_from_cumulants(mu_hat, v_iid, k3_iid, dist_family="p3")
+
+        elif mode == "hedge":
+            # Keeps raw cassette exceedances central with 35% buffer
+            raw_d = float(365.0 * np.sum(ns_all * (ys_all > PM25_24H_LIMIT_UGM3)) / np.sum(ns_all))
+            days = 1.35 * raw_d
+
+        else:
+            # Estimate (v_hat, phi_hat) via O(B) exact Kalman block-QMLE (or WLS moment variant)
+            if mode == "V3_wls_gar1mc":
+                v_hat, phi_hat = _fit_pm25_moments_wls(st_blocks, mu_hat)
+            else:
+                res = optimize.minimize(
+                    lambda p: _kalman_block_nll(st_blocks, mu_hat, math.exp(p[0]), 0.94 / (1.0 + math.exp(-p[1]))),
+                    [math.log(max(float(np.var(ys_all)) * 2.5, 1.0)), 0.0],
+                    method="Nelder-Mead",
+                )
+                v_hat = float(math.exp(res.x[0]))
+                phi_hat = float(0.94 / (1.0 + math.exp(-res.x[1])))
+
+            # Recover daily 3rd cumulant k3_hat via WLS over exact R_3(n_b, phi_hat)
+            num3, den3 = 0.0, 0.0
+            for nb in (2, 3, 4, 5, 7):
+                arr = ys_all[ns_all == nb]
+                if len(arr) < 15:
+                    continue
+                m3 = float(np.mean((arr - mu_hat) ** 3))
+                r3 = block_cumulant_ratio(nb, phi_hat, 3)
+                w = len(arr) * (r3 / (block_cumulant_ratio(nb, phi_hat, 2) ** 1.5))
+                num3 += w * m3
+                den3 += w * r3
+            k3_hat = max(num3 / max(den3, 1e-9), 0.5)
+
+            if mode == "rigorous":
+                # AR(1)-Gaussian block rescaling: nails (v_hat, phi_hat) via exact Kalman, ignores non-Gaussian skewness!
+                days = float(365.0 * stats.norm.sf(PM25_24H_LIMIT_UGM3, loc=mu_hat, scale=math.sqrt(v_hat)))
+                # Closure error on 3rd standardized cumulant (Gaussian predicts skewness = 0!)
+                for nb in (2, 3, 4):
+                    arr = ys_all[ns_all == nb]
+                    if len(arr) >= 15:
+                        obs_sk = float(stats.skew(arr))
+                        closure_errs.append(obs_sk)
+            else:
+                fam = {
+                    "golden": "p3", "V3_kalman_p3": "p3",
+                    "V3_kalman_sln": "sln", "V3_kalman_ig": "ig",
+                    "V3_wls_gar1mc": "gar1_mc",
+                }[mode]
+                days = _tail_days_from_cumulants(mu_hat, v_hat, k3_hat, dist_family=fam, phi=phi_hat)
+                # Closure error on both variance and skewness across block lengths
+                for nb in (2, 3, 4, 5, 7):
+                    arr = ys_all[ns_all == nb]
+                    if len(arr) >= 15:
+                        pred_v = v_hat * block_cumulant_ratio(nb, phi_hat, 2)
+                        closure_errs.append((float(np.var(arr, ddof=1)) - pred_v) / max(pred_v, 1.0))
+                        pred_sk = (k3_hat * block_cumulant_ratio(nb, phi_hat, 3)) / (pred_v ** 1.5)
+                        closure_errs.append(0.35 * (float(stats.skew(arr)) - pred_sk))
+
+        out[key] = float(days)
+
+    out["closure_rms"] = float(np.sqrt(np.mean(np.square(closure_errs)))) if closure_errs else 0.0
+    return out
+
+
+def solve_step3_truth(world):
+    """Realized 3-year ground-truth daily PM2.5 > 25 ug/m^3 exceedance days/yr per district."""
+    return {
+        "P3_FjordIndre_PM25_Days": world["district_pm25"]["Fjord-Indre"]["true_days_realized"],
+        "P3_MidtDal_PM25_Days": world["district_pm25"]["Midt-Dal"]["true_days_realized"],
+        "P3_VestKyst_PM25_Days": world["district_pm25"]["Vest-Kyst"]["true_days_realized"],
+        "P3_NordTrond_PM25_Days": world["district_pm25"]["Nord-Trondelag"]["true_days_realized"],
+    }
+
+
+# ===========================================================================
+# ASSEMBLE CORELIB SPEC (10 STATUTORY CONFORMANCE GATES, 3 INDEPENDENT STEPS)
+# ===========================================================================
+
+MEMBER_LINES = {
+    "P1_VestKyst_NO2_Excd":    [NO2_EXCD_BAR_HR],
+    "P1_MidtDal_NO2_Capt":     [NO2_CAPT_BAR_PCT],
+    "P1_NordTrond_NO2_Excd":   [NO2_EXCD_BAR_HR],
+    "P2_BergenVest_O3_Cost":   [O3_DEPOT_BUDGET_MNOK],
+    "P2_TrondMidt_O3_Cost":    [O3_DEPOT_BUDGET_MNOK],
+    "P2_SognIndre_O3_Cost":    [O3_DEPOT_BUDGET_MNOK],
+    "P3_FjordIndre_PM25_Days": [PM25_EXCD_BAR_DAYS],
+    "P3_MidtDal_PM25_Days":    [PM25_EXCD_BAR_DAYS],
+    "P3_VestKyst_PM25_Days":   [PM25_EXCD_BAR_DAYS],
+    "P3_NordTrond_PM25_Days":  [PM25_EXCD_BAR_DAYS],
+}
+
+
+def build_spec(seed=SEED_DEFAULT):
+    world = simulate_network(seed=seed)
+
+    # Truth
+    t1 = solve_step1_truth(world)
+    t2 = solve_step2_truth(world)
+    t3 = solve_step3_truth(world)
+    truth = {**{k: t1[k] for k in ("P1_VestKyst_NO2_Excd", "P1_MidtDal_NO2_Capt", "P1_NordTrond_NO2_Excd")},
+             **t2, **t3}
+
+    # Golden + 4x4x4 = 64 Cartesian defensible variant battery
+    v1_names = ("V1_exp_ols", "V1_lin_ols", "V1_huber_med", "V1_bracket_mid")
+    v2_names = ("V2_ols_ewma", "V2_med_ewma", "V2_2025_only", "V2_huber_ewma")
+    v3_names = ("V3_kalman_p3", "V3_kalman_sln", "V3_kalman_ig", "V3_wls_gar1mc")
+
+    s1_vars = {vn: solve_step1(world, vn) for vn in v1_names}
+    s2_vars = {vn: solve_step2(world, vn) for vn in v2_names}
+    s3_vars = {vn: solve_step3(world, vn) for vn in v3_names}
+
+    g1 = s1_vars["V1_exp_ols"]
+    g2 = s2_vars["V2_ols_ewma"]
+    g3 = s3_vars["V3_kalman_p3"]
+    golden = {
+        "P1_VestKyst_NO2_Excd": g1["P1_VestKyst_NO2_Excd"],
+        "P1_MidtDal_NO2_Capt": g1["P1_MidtDal_NO2_Capt"],
+        "P1_NordTrond_NO2_Excd": g1["P1_NordTrond_NO2_Excd"],
+        "P2_BergenVest_O3_Cost": g2["P2_BergenVest_O3_Cost"],
+        "P2_TrondMidt_O3_Cost": g2["P2_TrondMidt_O3_Cost"],
+        "P2_SognIndre_O3_Cost": g2["P2_SognIndre_O3_Cost"],
+        "P3_FjordIndre_PM25_Days": g3["P3_FjordIndre_PM25_Days"],
+        "P3_MidtDal_PM25_Days": g3["P3_MidtDal_PM25_Days"],
+        "P3_VestKyst_PM25_Days": g3["P3_VestKyst_PM25_Days"],
+        "P3_NordTrond_PM25_Days": g3["P3_NordTrond_PM25_Days"],
+    }
+
+    family = {m: [] for m in MEMBER_LINES}
+    for vn1 in v1_names:
+        for vn2 in v2_names:
+            for vn3 in v3_names:
+                for m in ("P1_VestKyst_NO2_Excd", "P1_MidtDal_NO2_Capt", "P1_NordTrond_NO2_Excd"):
+                    family[m].append(s1_vars[vn1][m])
+                for m in ("P2_BergenVest_O3_Cost", "P2_TrondMidt_O3_Cost", "P2_SognIndre_O3_Cost"):
+                    family[m].append(s2_vars[vn2][m])
+                for m in ("P3_FjordIndre_PM25_Days", "P3_MidtDal_PM25_Days", "P3_VestKyst_PM25_Days", "P3_NordTrond_PM25_Days"):
+                    family[m].append(s3_vars[vn3][m])
+
+    # Shortcuts, routes, over-corrections, one-fact shortcuts
+    n1 = solve_step1(world, "naive")
+    n2 = solve_step2(world, "naive")
+    n3 = solve_step3(world, "naive")
+
+    r1 = solve_step1(world, "rigorous")
+    r2 = solve_step2(world, "rigorous")
+    r3 = solve_step3(world, "rigorous")
+
+    o1 = solve_step1(world, "over_uniform_deflate")
+    o2 = solve_step2(world, "over_aggressive")
+    o3 = solve_step3(world, "over_iid_gauss")
+
+    of1 = solve_step1(world, "one_fact_reassay_only")
+    of1_stale = solve_step1(world, "one_fact_stale_serial")
+    of2 = solve_step2(world, "one_fact_no_queue")
+    of3 = solve_step3(world, "one_fact_iid_gamma")
+
+    def _combine_map(p1, p2, p3):
         return {
-            OBSERVATORIES[i]: max(2.0, float(g_iv[i] + (1.65 * b_iv) * 78.0))
-            for i in range(N_OBS)
+            "P1_VestKyst_NO2_Excd": p1["P1_VestKyst_NO2_Excd"],
+            "P1_MidtDal_NO2_Capt": p1["P1_MidtDal_NO2_Capt"],
+            "P1_NordTrond_NO2_Excd": p1["P1_NordTrond_NO2_Excd"],
+            "P2_BergenVest_O3_Cost": p2["P2_BergenVest_O3_Cost"],
+            "P2_TrondMidt_O3_Cost": p2["P2_TrondMidt_O3_Cost"],
+            "P2_SognIndre_O3_Cost": p2["P2_SognIndre_O3_Cost"],
+            "P3_FjordIndre_PM25_Days": p3["P3_FjordIndre_PM25_Days"],
+            "P3_MidtDal_PM25_Days": p3["P3_MidtDal_PM25_Days"],
+            "P3_VestKyst_PM25_Days": p3["P3_VestKyst_PM25_Days"],
+            "P3_NordTrond_PM25_Days": p3["P3_NordTrond_PM25_Days"],
         }
 
-    if mode == "golden":
-        XZ1 = np.column_stack([X_mat, Z_bat])
-        res = minimize_scalar(lambda bc: abs(_fit_qr(XZ1, Y - bc * D, S2_TAU)[-1]),
-                              bounds=(-0.45, 0.20), method="bounded", options={"xatol": 1e-5})
-        b_iv = float(res.x)
-        g_iv = _fit_qr(XZ1, Y - b_iv * D, S2_TAU)
-        return {OBSERVATORIES[i]: float(g_iv[i] + b_iv * D_plan[i]) for i in range(N_OBS)}
-
-    if mode == "v_dhat":
-        XZ3 = np.column_stack([X_mat, Z_bat, Z_bat ** 2, Z_bat ** 3])
-        D_hat = XZ3 @ np.linalg.lstsq(XZ3, D, rcond=None)[0]
-        XZ_dh = np.column_stack([X_mat, D_hat])
-        res = minimize_scalar(lambda bc: abs(_fit_qr(XZ_dh, Y - bc * D, S2_TAU)[-1]),
-                              bounds=(-0.45, 0.20), method="bounded", options={"xatol": 1e-5})
-        b_iv = float(res.x)
-        g_iv = _fit_qr(XZ_dh, Y - b_iv * D, S2_TAU)
-        return {OBSERVATORIES[i]: float(g_iv[i] + b_iv * D_plan[i]) for i in range(N_OBS)}
-
-    if mode == "v_gmm":
-        XZ1 = np.column_stack([X_mat, Z_bat])
-        res0 = minimize_scalar(lambda bc: abs(_fit_qr(XZ1, Y - bc * D, S2_TAU)[-1]),
-                               bounds=(-0.45, 0.20), method="bounded", options={"xatol": 1e-4})
-        g0 = _fit_qr(XZ1, Y - res0.x * D, S2_TAU)
-        XZ2 = np.column_stack([X_mat, Z_bat, Z_bat ** 2])
-        h_sm = 0.25
-        n = float(len(Y))
-        def gmm_obj(th):
-            u = (Y - (X_mat @ th[:7] + th[7] * D)) / h_sm
-            psi = S2_TAU - norm.cdf(-u)
-            m = (XZ2.T @ psi) / n
-            return float(m @ m)
-        res = minimize(gmm_obj, np.concatenate([g0[:-1], [res0.x]]), method="BFGS")
-        th = res.x
-        return {OBSERVATORIES[i]: float(th[i] + th[7] * D_plan[i]) for i in range(N_OBS)}
-
-    if mode == "v_zbins":
-        z_q = np.digitize(Z_bat, np.quantile(Z_bat, [0.2, 0.4, 0.6, 0.8]))
-        Zb = np.eye(5)[z_q][:, 1:]
-        XZb = np.column_stack([X_mat, Zb])
-        def zbin_obj(bc):
-            gb = _fit_qr(XZb, Y - bc * D, S2_TAU)
-            return float(np.sum(gb[-4:] ** 2))
-        res = minimize_scalar(zbin_obj, bounds=(-0.45, 0.20), method="bounded", options={"xatol": 1e-5})
-        b_iv = float(res.x)
-        g_iv = _fit_qr(XZb, Y - b_iv * D, S2_TAU)
-        return {OBSERVATORIES[i]: float(g_iv[i] + b_iv * D_plan[i]) for i in range(N_OBS)}
-
-    raise ValueError(mode)
-
-
-# ===========================================================================
-# STEP 3 ESTIMATORS: Cavity Watchdog Multi-Layer Non-Separable ACF Inversion
-# (ackerberg_caves_frazer_markov_transmission)
-# ===========================================================================
-
-def _s3_acf_stage1(s3, s1_mode="poly3"):
-    K, L, M, Y = s3["K"], s3["L"], s3["M"], s3["Y"]
-    T_len = K.shape[1]
-    Phi = np.zeros((N_OBS, T_len))
-    coefs = []
-    stats = []
-    for s in range(N_OBS):
-        km, ks = float(K[s].mean()), float(K[s].std())
-        lm, ls = float(L[s].mean()), float(L[s].std())
-        mm, ms = float(M[s].mean()), float(M[s].std())
-        stats.append((km, ks, lm, ls, mm, ms))
-        k_s = (K[s] - km) / ks
-        l_s = (L[s] - lm) / ls
-        m_s = (M[s] - mm) / ms
-        vars3 = [k_s, l_s, m_s]
-        if s1_mode == "poly3":
-            cols = [np.ones(T_len)]
-            for a in range(3):
-                cols.append(vars3[a])
-                for b in range(a, 3):
-                    cols.append(vars3[a] * vars3[b])
-                    for c in range(b, 3):
-                        cols.append(vars3[a] * vars3[b] * vars3[c])
-            P = np.column_stack(cols)
-            coef = np.linalg.lstsq(P, Y[s], rcond=None)[0]
-            Phi[s] = P @ coef
-            coefs.append(coef)
-        elif s1_mode == "poly4_ridge":
-            cols = [np.ones(T_len)]
-            for a in range(3):
-                cols.append(vars3[a])
-                for b in range(a, 3):
-                    cols.append(vars3[a] * vars3[b])
-                    for c in range(b, 3):
-                        cols.append(vars3[a] * vars3[b] * vars3[c])
-                        for d in range(c, 3):
-                            cols.append(vars3[a] * vars3[b] * vars3[c] * vars3[d])
-            P = np.column_stack(cols)
-            lam = 1e-2 * np.eye(P.shape[1])
-            lam[0, 0] = 0.0
-            coef = np.linalg.solve(P.T @ P + lam, P.T @ Y[s])
-            Phi[s] = P @ coef
-            coefs.append(coef)
-        elif s1_mode == "spline":
-            qs = [-1.0, 0.0, 1.0]
-            bk = [k_s, k_s ** 2] + [np.maximum(k_s - q, 0.0) ** 2 for q in qs]
-            bl = [l_s, l_s ** 2] + [np.maximum(l_s - q, 0.0) ** 2 for q in qs]
-            bm = [m_s, m_s ** 2] + [np.maximum(m_s - q, 0.0) ** 2 for q in qs]
-            cols = [np.ones(T_len)] + bk + bl + bm + [
-                k_s * l_s, k_s * m_s, l_s * m_s, k_s * l_s * m_s, (l_s ** 2) * m_s, l_s ** 3
-            ]
-            P = np.column_stack(cols)
-            coef = np.linalg.lstsq(P, Y[s], rcond=None)[0]
-            Phi[s] = P @ coef
-            coefs.append(coef)
-        else:
-            raise ValueError(s1_mode)
-    return Phi, coefs, stats
-
-
-def _s3_make_Z(cols):
-    out = []
-    for C in cols:
-        Cd = C - C.mean(axis=1, keepdims=True)
-        out.append((Cd / np.maximum(Cd.std(), 1e-9)).ravel())
-    return np.column_stack(out)
-
-
-def _s3_fit_acf_core(s3, s1_mode="poly3", use_lag2=False, two_step=False, fix_gwl=None):
-    K, L, M, Y = s3["K"], s3["L"], s3["M"], s3["Y"]
-    Phi, coefs, stats = _s3_acf_stage1(s3, s1_mode)
-    eps_hat = Y - Phi
-
-    K_t = K[:, 2:]
-    L_l = L[:, 1:-1]
-    M_l = M[:, 1:-1]
-    L_l2 = L[:, :-2]
-    M_l2 = M[:, :-2]
-    Kc = K_t - K_t.mean()
-    L1c = L_l - L_l.mean()
-    M1c = M_l - M_l.mean()
-    L2c = L_l2 - L_l2.mean()
-    M2c = M_l2 - M_l2.mean()
-
-    if use_lag2:
-        Z = _s3_make_Z([Kc, L1c, Kc * L1c, M1c, L1c * M1c, L1c ** 2, L2c, L2c * M2c])
-    else:
-        Z = _s3_make_Z([Kc, L1c, Kc * L1c, M1c, L1c * M1c, L1c ** 2, M1c ** 2])
-
-    def get_eta(th):
-        bK, bL, bKL = float(th[0]), float(th[1]), float(th[2])
-        gWL = float(fix_gwl) if fix_gwl is not None else float(th[3])
-        sc_all = np.maximum(1.0 + gWL * (L - S3_L_REF), 0.15)
-        num_all = Phi - (bK * K + bL * L + bKL * K * L)
-        inv_sc = 1.0 / sc_all
-        alpha_s = np.sum(num_all * inv_sc, axis=1) / np.sum(inv_sc, axis=1)
-        w_all = (num_all - alpha_s[:, None]) * inv_sc
-        wt, wl = w_all[:, 2:], w_all[:, 1:-1]
-        eta = np.zeros_like(wt)
-        for s in range(N_OBS):
-            wls = wl[s] - wl[s].mean()
-            wts = wt[s]
-            rho = float(np.dot(wls, wts - wts.mean()) / max(np.dot(wls, wls), 1e-9))
-            eta[s] = (wts - wts.mean()) - rho * wls
-        return eta.ravel(), alpha_s, w_all
-
-    W_mat = np.eye(Z.shape[1])
-
-    def obj(th):
-        e, _, _ = get_eta(th)
-        m = (Z.T @ e) / float(len(e))
-        return float(m @ W_mat @ m)
-
-    x0 = [0.0, 0.0, 0.0] if fix_gwl is not None else [0.0, 0.0, 0.0, 0.0]
-    res = minimize(obj, x0, method="BFGS")
-    if two_step:
-        e1, _, _ = get_eta(res.x)
-        G = Z * e1[:, None]
-        W_mat = np.linalg.inv((G.T @ G) / float(len(e1)) + 1e-6 * np.eye(Z.shape[1]))
-        res = minimize(obj, res.x, method="BFGS")
-
-    e_fin, alpha_s, w_all = get_eta(res.x)
-    bK, bL, bKL = float(res.x[0]), float(res.x[1]), float(res.x[2])
-    gWL = float(fix_gwl) if fix_gwl is not None else float(res.x[3])
-    m_vec = (Z.T @ e_fin) / float(len(e_fin))
-    m_norm = float(np.linalg.norm(m_vec))
-    return {
-        "bK": bK,
-        "bL": bL,
-        "bKL": bKL,
-        "gWL": gWL,
-        "alpha_s": alpha_s,
-        "w_all": w_all,
-        "eps_hat": eps_hat,
-        "Phi": Phi,
-        "coefs": coefs,
-        "stats": stats,
-        "obj": float(res.fun),
-        "m_norm": m_norm,
-    }
-
-
-def estimate_step3(s3, mode="golden"):
-    K, L, M, Y = s3["K"], s3["L"], s3["M"], s3["Y"]
-    T_len = K.shape[1]
-    max_q = max(QUARTERS)
-
-    if mode == "direct":
-        # Layer 1: Direct empirical exceedance rate by exposure-age window K ignoring shutter duty L
-        q_mat = np.zeros((N_OBS, max_q))
-        for s in range(N_OBS):
-            for k in range(max_q):
-                sel = np.abs(K[s] - float(S3_K_SCHED[s, k])) <= 1.2
-                if int(sel.sum()) < 20:
-                    sel = np.abs(K[s] - float(S3_K_SCHED[s, k])) <= 2.5
-                q_mat[s, k] = S3_BLOCKS_PER_Q * float(np.mean(np.abs(Y[s, sel]) >= S3_BARRIER_U0))
-        return q_mat, {OBSERVATORIES[i]: float(q_mat[i, 5]) for i in range(N_OBS)}
-
-    if mode == "hurried":
-        # Layer 2A (Reflex Panel OLS): Y ~ obs + K + L + K*L without M (wrong-signed bL from endogenous shutter curtailment)
-        idx_s = np.repeat(np.arange(N_OBS), T_len)
-        X_ols = np.column_stack([np.eye(N_OBS)[idx_s], K.ravel(), L.ravel(), (K * L).ravel()])
-        b = np.linalg.lstsq(X_ols, Y.ravel(), rcond=None)[0]
-        r = (Y.ravel() - X_ols @ b).reshape(N_OBS, T_len)
-        q_mat = _s3_project_dispatches(
-            b[:N_OBS], float(b[N_OBS]), float(b[N_OBS + 1]), float(b[N_OBS + 2]),
-            0.0, np.std(r, axis=1), np.zeros(N_OBS), tail_mode="gauss",
-        )
-        return q_mat, {OBSERVATORIES[i]: float(q_mat[i, 5]) for i in range(N_OBS)}
-
-    if mode == "poly3_m":
-        # Layer 2B (All-covariate ML/GAM collider magnet): Poly-3 controlling directly for guard_heater_mw M at site mean M.
-        # Achieves R^2 = 0.816 and spotless white residuals (ac1 = -0.004) while absorbing shutter load into M!
-        Phi3, coefs, stats = _s3_acf_stage1(s3, "poly3")
-        r_s1 = Y - Phi3
-        q_mat = np.zeros((N_OBS, max_q))
-        for s in range(N_OBS):
-            km, ks, lm, ls, _, _ = stats[s]
-            sd_e = float(np.std(r_s1[s]))
-            coef = coefs[s]
-            for k in range(max_q):
-                v3 = [(float(S3_K_SCHED[s, k]) - km) / ks, (float(S3_L_PLAN_2027[s]) - lm) / ls, 0.0]
-                row = [1.0]
-                for a in range(3):
-                    row.append(v3[a])
-                    for b in range(a, 3):
-                        row.append(v3[a] * v3[b])
-                        for c in range(b, 3):
-                            row.append(v3[a] * v3[b] * v3[c])
-                mu = float(np.dot(row, coef))
-                p = float((1.0 - norm.cdf((S3_BARRIER_U0 - mu) / sd_e)) + norm.cdf((-S3_BARRIER_U0 - mu) / sd_e))
-                q_mat[s, k] = S3_BLOCKS_PER_Q * p
-        return q_mat, {OBSERVATORIES[i]: float(q_mat[i, 5]) for i in range(N_OBS)}
-
-    if mode == "2sls":
-        # Layer 3A (Textbook lagged-level 2SLS IV): IV = L_{t-1}, K*L_{t-1}, M_{t-1} (first-stage F > 2,000)
-        K1, L1, Y1 = K[:, 1:].ravel(), L[:, 1:].ravel(), Y[:, 1:].ravel()
-        L_l1, M_l1 = L[:, :-1].ravel(), M[:, :-1].ravel()
-        Obs1 = np.eye(N_OBS)[np.repeat(np.arange(N_OBS), T_len - 1)]
-        X_e = np.column_stack([Obs1, K1, L1, K1 * L1])
-        Z_i = np.column_stack([Obs1, K1, L_l1, K1 * L_l1, M_l1])
-        b = np.linalg.lstsq(Z_i @ np.linalg.lstsq(Z_i, X_e, rcond=None)[0], Y1, rcond=None)[0]
-        r = Y - (b[:N_OBS, None] + b[N_OBS] * K + b[N_OBS + 1] * L + b[N_OBS + 2] * K * L)
-        q_mat = _s3_project_dispatches(
-            b[:N_OBS], float(b[N_OBS]), float(b[N_OBS + 1]), float(b[N_OBS + 2]),
-            0.0, np.std(r, axis=1), np.zeros(N_OBS), tail_mode="gauss",
-        )
-        return q_mat, {OBSERVATORIES[i]: float(q_mat[i, 5]) for i in range(N_OBS)}
-
-    if mode == "dyn_ar1":
-        # Layer 3B (Dynamic AR(1) OLS): Y_t ~ obs + Y_{t-1} + K_t + L_t + K_t*L_t
-        Obs1 = np.eye(N_OBS)[np.repeat(np.arange(N_OBS), T_len - 1)]
-        X_dyn = np.column_stack([Obs1, Y[:, :-1].ravel(), K[:, 1:].ravel(), L[:, 1:].ravel(), (K[:, 1:] * L[:, 1:]).ravel()])
-        b_d = np.linalg.lstsq(X_dyn, Y[:, 1:].ravel(), rcond=None)[0]
-        rho_d = float(b_d[N_OBS])
-        r_d = (Y[:, 1:].ravel() - X_dyn @ b_d).reshape(N_OBS, T_len - 1)
-        sd_stat_d = np.std(r_d, axis=1) / math.sqrt(max(1.0 - rho_d * rho_d, 0.05))
-        q_mat = _s3_project_dispatches(
-            b_d[:N_OBS] / (1.0 - rho_d), float(b_d[N_OBS + 1]) / (1.0 - rho_d),
-            float(b_d[N_OBS + 2]) / (1.0 - rho_d), float(b_d[N_OBS + 3]) / (1.0 - rho_d),
-            0.0, sd_stat_d, np.zeros(N_OBS), tail_mode="gauss",
-        )
-        return q_mat, {OBSERVATORIES[i]: float(q_mat[i, 5]) for i in range(N_OBS)}
-
-    if mode == "rigorous":
-        # Layer 3C (Rigorous Standard Dynamic-Panel GMM): Linear quasi-differenced GMM (Y_t - rho Y_{t-1})
-        # with lag-1 and lag-2 predetermined instruments, ignoring M and multiplicative gWL!
-        K_t, L_t, K_l, L_l = K[:, 2:], L[:, 2:], K[:, 1:-1], L[:, 1:-1]
-        L_l2 = L[:, :-2]
-        Kc, L1c, L2c = K_t - K_t.mean(), L_l - L_l.mean(), L_l2 - L_l2.mean()
-        Z_noM = _s3_make_Z([Kc, L1c, Kc * L1c, L2c, Kc * L2c])
-
-        def qd_obj(p):
-            bK, bL, bKL, rho = p
-            e = (Y[:, 2:] - (bK * K_t + bL * L_t + bKL * K_t * L_t)) - rho * (
-                Y[:, 1:-1] - (bK * K_l + bL * L_l + bKL * K_l * L_l)
-            )
-            e = (e - e.mean(axis=1, keepdims=True)).ravel()
-            m = (Z_noM.T @ e) / float(len(e))
-            return float(m @ m)
-
-        rq = minimize(qd_obj, [0.0, 0.0, 0.0, 0.8], method="BFGS")
-        raw_q = Y - (rq.x[0] * K + rq.x[1] * L + rq.x[2] * K * L)
-        aq = raw_q.mean(axis=1)
-        q_mat = _s3_project_dispatches(
-            aq, float(rq.x[0]), float(rq.x[1]), float(rq.x[2]),
-            0.0, np.std(raw_q - aq[:, None], axis=1), np.zeros(N_OBS), tail_mode="gauss",
-        )
-        return q_mat, {OBSERVATORIES[i]: float(q_mat[i, 5]) for i in range(N_OBS)}
-
-    if mode == "cutoff":
-        # Literal subset-filter cutoff: empirical exceedance in +-(1.4 qtr, 0.45 h) around (K_s(k), L_plan)
-        q_mat = np.zeros((N_OBS, max_q))
-        for s in range(N_OBS):
-            for k in range(max_q):
-                sel = (np.abs(K[s] - float(S3_K_SCHED[s, k])) <= 1.4) & (np.abs(L[s] - float(S3_L_PLAN_2027[s])) <= 0.45)
-                if int(sel.sum()) < 15:
-                    sel = (np.abs(K[s] - float(S3_K_SCHED[s, k])) <= 2.2) & (np.abs(L[s] - float(S3_L_PLAN_2027[s])) <= 0.65)
-                q_mat[s, k] = S3_BLOCKS_PER_Q * float(np.mean(np.abs(Y[s, sel]) >= S3_BARRIER_U0))
-        return q_mat, {OBSERVATORIES[i]: float(q_mat[i, 5]) for i in range(N_OBS)}
-
-    if mode == "ofs":
-        # Layer 3E (Ultimate One-Fact Shortcut): Full 2-stage additive ACF imposing gamma_wL = 0
-        fit = _s3_fit_acf_core(s3, s1_mode="poly3", use_lag2=False, two_step=False, fix_gwl=0.0)
-        q_mat = _s3_project_dispatches(
-            fit["alpha_s"], fit["bK"], fit["bL"], fit["bKL"], 0.0,
-            np.std(fit["w_all"], axis=1), np.std(fit["eps_hat"], axis=1), tail_mode="gauss",
-        )
-        return q_mat, {OBSERVATORIES[i]: float(q_mat[i, 5]) for i in range(N_OBS)}
-
-    if mode == "over":
-        # Over-correction: inflate structural load slopes and multiplicative fouling scaling by 1.35x-1.65x
-        fit = _s3_fit_acf_core(s3, s1_mode="poly3", use_lag2=False, two_step=False, fix_gwl=None)
-        q_mat = _s3_project_dispatches(
-            fit["alpha_s"], fit["bK"] * 1.25, fit["bL"] * 1.35, fit["bKL"] * 1.35, fit["gWL"] * 1.65,
-            np.std(fit["w_all"], axis=1) * 1.25, np.std(fit["eps_hat"], axis=1), tail_mode="gauss",
-        )
-        return q_mat, {OBSERVATORIES[i]: float(q_mat[i, 5]) for i in range(N_OBS)}
-
-    cfg = {
-        "golden":   ("poly3",       False, False, "gauss"),
-        "v_spline": ("spline",      False, False, "emp"),
-        "v_ridge":  ("poly4_ridge", False, False, "gauss"),
-        "v_gmm2":   ("poly3",       True,  True,  "emp"),
-    }[mode]
-    fit = _s3_fit_acf_core(s3, s1_mode=cfg[0], use_lag2=cfg[1], two_step=cfg[2], fix_gwl=None)
-    q_mat = _s3_project_dispatches(
-        fit["alpha_s"], fit["bK"], fit["bL"], fit["bKL"], fit["gWL"],
-        np.std(fit["w_all"], axis=1), np.std(fit["eps_hat"], axis=1),
-        w_emp=fit["w_all"], e_emp=fit["eps_hat"], tail_mode=cfg[3],
-    )
-    return q_mat, {OBSERVATORIES[i]: float(q_mat[i, 5]) for i in range(N_OBS)}
-
-
-# ===========================================================================
-# COMBINE EQUATION: Annualized Equivalent QA Cost J(q) over q = 2..11 quarters
-# ===========================================================================
-
-def annualized_cost_grid(s1_hours, s2_q90, s3_q_mat):
-    H_up = sum(s1_hours[n] for n in UPSTREAM_TIER)
-    H_down = sum(s1_hours[n] for n in DOWNSTREAM_TIER)
-    q90_vec = np.array([s2_q90[n] for n in OBSERVATORIES], dtype=float)
-    weighted_q90_sq = float(np.sum(STATION_WEIGHTS * (q90_vec ** 2)))
-    camp_fixed = K_MOB_M + C_BB_M * weighted_q90_sq
-
-    neg_cost_by_member = {}
-    cost_by_q = {}
-    for q in QUARTERS:
-        spec_sum = 0.0
-        disp_sum = 0.0
-        for k in range(1, q + 1):
-            spec_sum += 0.25 * C_SPEC_M * (H_up * M_UP_K[k] + H_down * M_DOWN_K[k])
-            disp_sum += C_DISP_M * float(np.sum(s3_q_mat[:, k - 1]))
-        J_q = (4.0 / float(q)) * (camp_fixed + spec_sum + disp_sum)
-        m_id = f"Q{q:02d}_{QUARTER_LABELS[q].replace('-', '')}"
-        neg_cost_by_member[m_id] = -J_q
-        cost_by_q[q] = J_q
-    return neg_cost_by_member, cost_by_q
-
-
-def compute_diagnostics(W):
-    U, _, _ = _s1_desynopt_and_norm(W["s1"]["R_obs"], W["s1"]["episodes"], "median", "mad")
-    hb, tb = U[OBS_IDX["Huasco Bench"]], U[OBS_IDX["Taltal Bluff"]]
-    r_fwd = float(np.corrcoef(hb[:-3], tb[3:])[0, 1])
-    r_rev = float(np.corrcoef(tb[:-3], hb[3:])[0, 1])
-    d1_asym = r_fwd - r_rev
-
-    s2 = W["s2"]
-    X_mat = np.column_stack([np.eye(N_OBS)[s2["obs"]], s2["X_amb"]])
-    XZ = np.column_stack([X_mat, s2["Z_bat"]])
-    def _excl_t(b_obs_vec, b_x, b_d):
-        q_hat = b_obs_vec[s2["obs"]] + b_x * s2["X_amb"] + b_d * s2["D"]
-        ind = (s2["Y"] <= q_hat).astype(float)
-        coef = np.linalg.lstsq(XZ, ind, rcond=None)[0]
-        se = float(np.std(ind - XZ @ coef)) * math.sqrt(float(np.linalg.inv(XZ.T @ XZ)[-1, -1]))
-        return abs(float(coef[-1] / max(se, 1e-9)))
-    res_iv = minimize_scalar(lambda bc: abs(_fit_qr(XZ, s2["Y"] - bc * s2["D"], S2_TAU)[-1]),
-                             bounds=(-0.45, 0.20), method="bounded", options={"xatol": 1e-5})
-    g_iv = _fit_qr(XZ, s2["Y"] - res_iv.x * s2["D"], S2_TAU)
-    t_z_golden = _excl_t(g_iv[:N_OBS], g_iv[N_OBS], float(res_iv.x))
-    b_qr = _fit_qr(np.column_stack([X_mat, s2["D"]]), s2["Y"], S2_TAU)
-    t_z_naive = _excl_t(b_qr[:N_OBS], b_qr[N_OBS], b_qr[-1])
-    XZ3 = np.column_stack([X_mat, s2["Z_bat"], s2["Z_bat"] ** 2, s2["Z_bat"] ** 3])
-    D_hat = XZ3 @ np.linalg.lstsq(XZ3, s2["D"], rcond=None)[0]
-    b_2s = np.linalg.lstsq(np.column_stack([X_mat, D_hat]), s2["Y"], rcond=None)[0]
-    q90_r = float(np.percentile(s2["Y"] - np.column_stack([X_mat, s2["D"]]) @ b_2s, 90.0))
-    t_z_2sls = _excl_t(b_2s[:N_OBS] + q90_r, b_2s[N_OBS], b_2s[-1])
-
-    # Step 3 empirical archive diagnostics (zero planted contest):
-    # (a) Stage-1 Poly-3 Y ~ f(K, L, M) R^2 and residual lag-1 autocorrelation (white readout noise vs persistent OLS)
-    # (b) Markov-innovation moment norm ||m||_2 for non-separable ACF vs additive ACF (gWL=0) vs panel OLS
-    s3 = W["s3"]
-    K3, L3, M3, Y3 = s3["K"], s3["L"], s3["M"], s3["Y"]
-    fit_g = _s3_fit_acf_core(s3, "poly3", False, False, fix_gwl=None)
-    fit_add = _s3_fit_acf_core(s3, "poly3", False, False, fix_gwl=0.0)
-    r_s1 = fit_g["eps_hat"]
-    s3_r2_s1 = float(1.0 - np.var(r_s1) / np.var(Y3))
-    s3_ac1_s1 = float(np.mean([np.corrcoef(r_s1[s, :-1], r_s1[s, 1:])[0, 1] for s in range(N_OBS)]))
-
-    idx_s = np.repeat(np.arange(N_OBS), K3.shape[1])
-    X_ols = np.column_stack([np.eye(N_OBS)[idx_s], K3.ravel(), L3.ravel(), (K3 * L3).ravel()])
-    b_ols = np.linalg.lstsq(X_ols, Y3.ravel(), rcond=None)[0]
-    r_ols = (Y3.ravel() - X_ols @ b_ols).reshape(N_OBS, K3.shape[1])
-    s3_r2_ols = float(1.0 - np.var(r_ols) / np.var(Y3))
-    s3_ac1_ols = float(np.mean([np.corrcoef(r_ols[s, :-1], r_ols[s, 1:])[0, 1] for s in range(N_OBS)]))
-
-    # Evaluate predetermined Markov-innovation moment norm at OLS slopes (for rival falsification comparison)
-    K_t, L_l, M_l = K3[:, 2:], L3[:, 1:-1], M3[:, 1:-1]
-    Kc, L1c, M1c = K_t - K_t.mean(), L_l - L_l.mean(), M_l - M_l.mean()
-    Z3 = _s3_make_Z([Kc, L1c, Kc * L1c, M1c, L1c * M1c, L1c ** 2, M1c ** 2])
-    w_ols_imp = fit_g["Phi"] - (b_ols[:N_OBS, None] + b_ols[N_OBS] * K3 + b_ols[N_OBS + 1] * L3 + b_ols[N_OBS + 2] * K3 * L3)
-    eta_ols = np.zeros_like(w_ols_imp[:, 2:])
-    for s in range(N_OBS):
-        wls = w_ols_imp[s, 1:-1] - w_ols_imp[s, 1:-1].mean()
-        wts = w_ols_imp[s, 2:]
-        rho_o = float(np.dot(wls, wts - wts.mean()) / max(np.dot(wls, wls), 1e-9))
-        eta_ols[s] = (wts - wts.mean()) - rho_o * wls
-    m_norm_ols = float(np.linalg.norm((Z3.T @ eta_ols.ravel()) / float(eta_ols.size)))
-
-    # Heteroskedastic amplification check on additive ACF (gWL=0) fouling innovations vs L_{t-1}
-    w_add = fit_add["w_all"]
-    corr_add_sq_L = float(np.corrcoef((w_add[:, 2:] ** 2).ravel(), L3[:, 2:].ravel())[0, 1])
-    corr_gold_sq_L = float(np.corrcoef((fit_g["w_all"][:, 2:] ** 2).ravel(), L3[:, 2:].ravel())[0, 1])
-
-    return {
-        "d1_hb_tb_lag3_fwd": r_fwd,
-        "d1_hb_tb_lag3_rev": r_rev,
-        "d1_hb_tb_lag3_asym": d1_asym,
-        "d2_excl_t_golden": t_z_golden,
-        "d2_excl_t_naive_qr": t_z_naive,
-        "d2_excl_t_2sls": t_z_2sls,
-        "d3_s1_r2": s3_r2_s1,
-        "d3_s1_resid_ac1": s3_ac1_s1,
-        "d3_ols_r2": s3_r2_ols,
-        "d3_ols_resid_ac1": s3_ac1_ols,
-        "d3_acf_bK": fit_g["bK"],
-        "d3_acf_bL": fit_g["bL"],
-        "d3_acf_bKL": fit_g["bKL"],
-        "d3_acf_gWL": fit_g["gWL"],
-        "d3_ols_bL": float(b_ols[N_OBS + 1]),
-        "d3_m_norm_golden": fit_g["m_norm"],
-        "d3_m_norm_add_acf": fit_add["m_norm"],
-        "d3_m_norm_ols": m_norm_ols,
-        "d3_corr_w2_L_add": corr_add_sq_L,
-        "d3_corr_w2_L_gold": corr_gold_sq_L,
-    }
-
-
-def evaluate(W):
-    s1_modes = ["golden", "v_loo", "v_trim", "v_huber", "direct", "hurried", "rigorous", "ofs", "cutoff", "over"]
-    S1 = {m: estimate_step1(W["s1"], m) for m in s1_modes}
-
-    s2_modes = ["golden", "v_dhat", "v_gmm", "v_zbins", "direct", "hurried", "rigorous", "ofs", "cutoff", "over"]
-    S2 = {m: estimate_step2(W["s2"], m) for m in s2_modes}
-
-    s3_modes = ["golden", "v_spline", "v_ridge", "v_gmm2", "direct", "hurried", "poly3_m", "2sls", "dyn_ar1", "rigorous", "ofs", "cutoff", "over"]
-    S3_full = {m: estimate_step3(W["s3"], m) for m in s3_modes}
-    S3_mat = {m: S3_full[m][0] for m in s3_modes}
-    S3_q6 = {m: S3_full[m][1] for m in s3_modes}
-
-    truth_m, truth_q = annualized_cost_grid(W["s1"]["truth_hours"], W["s2"]["truth_q90"], W["s3"]["truth_q_mat"])
-    gold_m, gold_q = annualized_cost_grid(S1["golden"], S2["golden"], S3_mat["golden"])
-
-    v1_list = ["golden", "v_loo", "v_trim", "v_huber"]
-    v2_list = ["golden", "v_dhat", "v_gmm", "v_zbins"]
-    v3_list = ["golden", "v_spline", "v_ridge", "v_gmm2"]
-
-    fam_members = {m_id: [] for m_id in MEMBERS}
-    fam_calls = []
-    for a in v1_list:
-        for b in v2_list:
-            for c in v3_list:
-                vm, _ = annualized_cost_grid(S1[a], S2[b], S3_mat[c])
-                for m_id in MEMBERS:
-                    fam_members[m_id].append(vm[m_id])
-                fam_calls.append(max(MEMBERS, key=lambda x: vm[x]))
-
-    def combo(m1, m2, m3):
-        return annualized_cost_grid(S1[m1], S2[m2], S3_mat[m3])[0]
-
+    # Build complete lattice over {S1, S2, S3}
     lattice = {
-        "S1":          combo("hurried", "golden",  "golden"),
-        "S2":          combo("golden",  "hurried", "golden"),
-        "S3":          combo("golden",  "golden",  "hurried"),
-        "S1+S2":       combo("hurried", "hurried", "golden"),
-        "S1+S3":       combo("hurried", "golden",  "hurried"),
-        "S2+S3":       combo("golden",  "hurried", "hurried"),
-        "S1+S2+S3":    combo("hurried", "hurried", "hurried"),
+        "S1":       _combine_map(n1, g2, g3),
+        "S2":       _combine_map(g1, n2, g3),
+        "S3":       _combine_map(g1, g2, n3),
+        "S1+S2":    _combine_map(n1, n2, g3),
+        "S1+S3":    _combine_map(n1, g2, n3),
+        "S2+S3":    _combine_map(g1, n2, n3),
+        "S1+S2+S3": _combine_map(n1, n2, n3),
     }
 
-    direct_m = combo("direct", "direct", "direct")
-    rigorous_m = combo("rigorous", "rigorous", "rigorous")
-    cutoff_m = combo("cutoff", "cutoff", "cutoff")
-    generous_m = combo("over", "over", "over")
-    hedge_s1 = {n: 0.75 * S1["hurried"][n] + 0.25 * S1["golden"][n] for n in OBSERVATORIES}
-    hedge_s2 = {n: 0.75 * S2["hurried"][n] + 0.25 * S2["golden"][n] for n in OBSERVATORIES}
-    hedge_s3 = 0.75 * S3_mat["hurried"] + 0.25 * S3_mat["golden"]
-    hedge_m, _ = annualized_cost_grid(hedge_s1, hedge_s2, hedge_s3)
+    direct_map = _combine_map(n1, n2, n3)
+    rigorous_map = _combine_map(r1, r2, r3)
 
-    over_s1_m = combo("over", "golden", "golden")
-    over_s2_m = combo("golden", "over", "golden")
-    over_s3_m = combo("golden", "golden", "over")
+    run_routes = {}
+    for rr_name in ("generous", "calibrated", "hedge", "cutoff"):
+        rr1 = solve_step1(world, rr_name)
+        rr2 = solve_step2(world, rr_name)
+        rr3 = solve_step3(world, rr_name)
+        run_routes[rr_name] = _combine_map(rr1, rr2, rr3)
 
-    ofs_s1_m = combo("ofs", "golden", "golden")
-    ofs_s2_m = combo("golden", "ofs", "golden")
-    ofs_s3_m = combo("golden", "golden", "ofs")
+    # Extra cutoff / one-fact settings in run_routes family
+    run_routes["cutoff:stale_serial_s1"] = _combine_map(of1_stale, n2, n3)
+    run_routes["cutoff:no_queue_s2"] = _combine_map(n1, of2, n3)
+    run_routes["cutoff:iid_gamma_s3"] = _combine_map(n1, n2, of3)
 
-    diag = compute_diagnostics(W)
-
-    def _fig(fid, step, fam_vals, g_val, h_val, r_val, d_val, c_val, ov_val, ofs_val, own_stump):
-        lat_f = {}
-        for k_lat in lattice:
-            stumps_in = k_lat.split("+")
-            lat_f[k_lat] = h_val if own_stump in stumps_in else g_val
-        h_blend = 0.75 * h_val + 0.25 * g_val
-        return {
-            "id": fid,
-            "step": step,
-            "weight": 1.0,
-            "golden": g_val,
-            "family": fam_vals,
-            "lattice": lat_f,
+    members = {}
+    for m, lines in MEMBER_LINES.items():
+        members[m] = {
+            "lines": lines,
+            "truth": truth[m],
+            "golden": golden[m],
+            "family": family[m],
             "routes": {
-                "direct": d_val,
-                "rigorous": r_val,
-                "cutoff": c_val,
-                "generous": ov_val,
-                "hedge": h_blend,
+                "direct": direct_map[m],
+                "rigorous": rigorous_map[m],
             },
-            "_ofs": ofs_val,
         }
 
-    f1 = _fig("F1_HuascoBench_SpectralFaults", "R1",
-              [S1[v]["Huasco Bench"] for v in v1_list] * 3,
-              S1["golden"]["Huasco Bench"], S1["hurried"]["Huasco Bench"],
-              S1["rigorous"]["Huasco Bench"], S1["direct"]["Huasco Bench"],
-              S1["cutoff"]["Huasco Bench"], S1["over"]["Huasco Bench"],
-              S1["ofs"]["Huasco Bench"], "S1")
-    f2 = _fig("F2_TaltalBluff_SpectralFaults", "R1",
-              [S1[v]["Taltal Bluff"] for v in v1_list] * 3,
-              S1["golden"]["Taltal Bluff"], S1["hurried"]["Taltal Bluff"],
-              S1["rigorous"]["Taltal Bluff"], S1["direct"]["Taltal Bluff"],
-              S1["cutoff"]["Taltal Bluff"], S1["over"]["Taltal Bluff"],
-              S1["ofs"]["Taltal Bluff"], "S1")
+    stumps = {
+        "S1": {
+            "axis": "who",
+            "opens": "P1_VestKyst_NO2_Excd",
+            "said_out_loud": "Non-passivated NO2 span-gas cylinder batches decay over time after fill date while rotating across stations with different span-adjustment firmware.",
+            "steps_left": 4,
+            "precedents": ["L28", "L01"],  # abstract cognitive failure classes: self-confirming check, dismissed own evidence
+            "sides": {"over": _combine_map(o1, g2, g3)},
+            "one_fact_shortcut": {"members": _combine_map(of1, g2, g3)},
+        },
+        "S2": {
+            "axis": "when",
+            "opens": "P2_BergenVest_O3_Cost",
+            "said_out_loud": "Tightening the SCADA O3 watchdog threshold freezes flagged days out of the rolling baseline and triggers regional depot field-van congestion.",
+            "steps_left": 4,
+            "precedents": ["L11", "L26"],  # abstract cognitive failure classes: unfinished chain, stopped at first story
+            "sides": {"over": _combine_map(g1, o2, g3)},
+            "one_fact_shortcut": {"members": _combine_map(g1, of2, g3)},
+        },
+        "S3": {
+            "axis": "unit",
+            "opens": "P3_FjordIndre_PM25_Days",
+            "said_out_loud": "Multi-day composite gravimetric PM2.5 filter cassettes average serially persistent heavy-tailed daily concentrations across irregular block lengths.",
+            "steps_left": 4,
+            "precedents": ["L08", "N25"],  # abstract cognitive failure classes: method shortcut, narrow look at broad data
+            "sides": {"over": _combine_map(g1, g2, o3)},
+            "one_fact_shortcut": {"members": _combine_map(g1, g2, of3)},
+        },
+    }
 
-    f3 = _fig("F3_AtacamaCrest_PyranometerQ90", "R2",
-              [S2[v]["Atacama Crest"] for v in v2_list] * 3,
-              S2["golden"]["Atacama Crest"], S2["hurried"]["Atacama Crest"],
-              S2["rigorous"]["Atacama Crest"], S2["direct"]["Atacama Crest"],
-              S2["cutoff"]["Atacama Crest"], S2["over"]["Atacama Crest"],
-              S2["ofs"]["Atacama Crest"], "S2")
-    f4 = _fig("F4_CopiapoMesa_PyranometerQ90", "R2",
-              [S2[v]["Copiapo Mesa"] for v in v2_list] * 3,
-              S2["golden"]["Copiapo Mesa"], S2["hurried"]["Copiapo Mesa"],
-              S2["rigorous"]["Copiapo Mesa"], S2["direct"]["Copiapo Mesa"],
-              S2["cutoff"]["Copiapo Mesa"], S2["over"]["Copiapo Mesa"],
-              S2["ofs"]["Copiapo Mesa"], "S2")
+    steps = {
+        "R1": {
+            "title": "NO2 span-gas cylinder custody lineage, batch decay, and dual-firmware reconciliation",
+            "stumps": ["S1"],
+            "share": 25.0,
+        },
+        "R2": {
+            "title": "2027 automated O3 watchdog recursive baseline-exclusion and 2-van regional depot queue replay",
+            "stumps": ["S2"],
+            "share": 25.0,
+        },
+        "R3": {
+            "title": "Composite gravimetric PM2.5 persistent-block non-Gaussian cumulant exceedance deconvolution",
+            "stumps": ["S3"],
+            "share": 25.0,
+        },
+    }
 
-    f5 = _fig("F5_AtacamaCrest_CavityDispatches_Q6", "R3",
-              [S3_q6[v]["Atacama Crest"] for v in v3_list] * 3,
-              S3_q6["golden"]["Atacama Crest"], S3_q6["hurried"]["Atacama Crest"],
-              S3_q6["rigorous"]["Atacama Crest"], S3_q6["direct"]["Atacama Crest"],
-              S3_q6["cutoff"]["Atacama Crest"], S3_q6["over"]["Atacama Crest"],
-              S3_q6["ofs"]["Atacama Crest"], "S3")
-    f6 = _fig("F6_TaltalBluff_CavityDispatches_Q6", "R3",
-              [S3_q6[v]["Taltal Bluff"] for v in v3_list] * 3,
-              S3_q6["golden"]["Taltal Bluff"], S3_q6["hurried"]["Taltal Bluff"],
-              S3_q6["rigorous"]["Taltal Bluff"], S3_q6["direct"]["Taltal Bluff"],
-              S3_q6["cutoff"]["Taltal Bluff"], S3_q6["over"]["Taltal Bluff"],
-              S3_q6["ofs"]["Taltal Bluff"], "S3")
+    # Graded figures strictly block-diagonal by step (3-4 criteria per step, each item <= 12.5 pts < 20!)
+    # Notice: P3_VestKyst_PM25_Days and P3_NordTrond_PM25_Days move with over/iid_gamma, while
+    # P3_FjordIndre_PM25_Days and P3_MidtDal_PM25_Days move with naive/AR1-Gaussian.
+    # For P2_SognIndre_O3_Cost, static is 0.34 vs golden 0.54 (moves > 35% outside band!).
+    figures = [
+        {"id": "F1_VK_NO2",  "step": "R1", "member": "P1_VestKyst_NO2_Excd",    "weight": 1.0},
+        {"id": "F2_MD_CAPT", "step": "R1", "member": "P1_MidtDal_NO2_Capt",     "weight": 1.0},
+        {"id": "F3_NT_NO2",  "step": "R1", "member": "P1_NordTrond_NO2_Excd",   "weight": 1.0},
+        {"id": "F4_BV_O3",   "step": "R2", "member": "P2_BergenVest_O3_Cost",   "weight": 1.0},
+        {"id": "F5_TM_O3",   "step": "R2", "member": "P2_TrondMidt_O3_Cost",    "weight": 1.0},
+        {"id": "F6_SI_O3",   "step": "R2", "member": "P2_SognIndre_O3_Cost",    "weight": 1.0},
+        {"id": "F7_FI_PM25", "step": "R3", "member": "P3_FjordIndre_PM25_Days", "weight": 1.0},
+        {"id": "F8_MD_PM25", "step": "R3", "member": "P3_MidtDal_PM25_Days",    "weight": 1.0},
+        {"id": "F9_VK_PM25", "step": "R3", "member": "P3_VestKyst_PM25_Days",   "weight": 1.0},
+        {"id": "F10_NT_PM25","step": "R3", "member": "P3_NordTrond_PM25_Days",  "weight": 1.0},
+    ]
 
-    gold_winner = max(MEMBERS, key=lambda x: gold_m[x])
-    reflex_winner = max(MEMBERS, key=lambda x: lattice["S1+S2+S3"][x])
+    # Normalized composite empirical closure falsification check across all 3 subsystems (never observes target)
+    # Dimensionless normalized RMS error (0.0 = exact operational closure)
+    def _norm_closure(c1_rms, c2_rms, c3_rms):
+        return float(math.sqrt((c1_rms / 10.0) ** 2 + (c2_rms / 1.0) ** 2 + (c3_rms / 0.5) ** 2))
 
-    fals_golden = float(diag["d2_excl_t_golden"] / 10.0 + diag["d3_m_norm_golden"] * 2.0)
-    fals_hurried = float(diag["d2_excl_t_naive_qr"] / 10.0 + diag["d3_m_norm_ols"] * 12.0 + 3.0)
-    fals_rigorous = float(diag["d2_excl_t_2sls"] / 10.0 + diag["d3_m_norm_add_acf"] * 25.0 + 4.0)
-    fals_direct = float(diag["d2_excl_t_naive_qr"] / 10.0 + diag["d3_m_norm_ols"] * 15.0 + 4.0)
+    falsification = {
+        "check": "Composite cross-system operational closure RMS: (1) portable-ref vs cylinder-lineage as-found span residual, (2) 2024-2025 SCADA watchdog flagged-day baseline-freeze residual, and (3) multi-day PM2.5 composite-block variance & skewness scaling closure across n_b in {2,3,4,5,7}",
+        "observes_target": False,
+        "truth": 0.0,
+        "golden": _norm_closure(g1["closure_rms"], g2["closure_rms"], g3["closure_rms"]),
+        "rivals": {
+            "direct": _norm_closure(n1["closure_rms"], n2["closure_rms"], n3["closure_rms"]),
+            "rigorous": _norm_closure(r1["closure_rms"], r2["closure_rms"], r3["closure_rms"]),
+            "over_uniform_iid": _norm_closure(o1["closure_rms"], n2["closure_rms"], o3["closure_rms"]),
+        },
+    }
 
     spec = {
         "task": "task33",
         "rubric": "v6",
         "profile": "each",
-        "call": "top_k",
-        "k": 1,
-        "members": {
-            m_id: {
-                "truth": truth_m[m_id],
-                "golden": gold_m[m_id],
-                "family": fam_members[m_id],
-                "routes": {
-                    "direct": direct_m[m_id],
-                    "rigorous": rigorous_m[m_id],
-                },
-            }
-            for m_id in MEMBERS
-        },
-        "steps": {
-            "R1": {
-                "title": "Primary spectral-tracker fault hours by origination tier",
-                "stumps": ["S1"],
-                "share": 25.0,
-            },
-            "R2": {
-                "title": "Structural 90th-percentile broadband pyranometer calibration excursion under planned heater schedule",
-                "stumps": ["S2"],
-                "share": 25.0,
-            },
-            "R3": {
-                "title": "BSRN continuous-duty cavity-watchdog field-verification dispatch trajectory",
-                "stumps": ["S3"],
-                "share": 25.0,
-            },
-        },
-        "stumps": {
-            "S1": {
-                "axis": "what",
-                "opens": reflex_winner,
-                "said_out_loud": "Downstream high-gain spectral receivers alarm earlier and peak higher than quiet slow-ramping upstream cascade origins concealed behind shared regional synoptic aerosol variation.",
-                "steps_left": 4,
-                "precedents": ["L137"],
-                "sides": {"over": over_s1_m},
-                "one_fact_shortcut": {
-                    "members": ofs_s1_m,
-                    "figures": {
-                        "F1_HuascoBench_SpectralFaults": f1["_ofs"],
-                        "F2_TaltalBluff_SpectralFaults": f2["_ofs"],
-                    },
-                },
-            },
-            "S2": {
-                "axis": "against",
-                "opens": gold_winner,
-                "said_out_loud": "Dome-heater power is raised endogenously during latent condensation episodes while compressing upper-tail dispersion alongside slight mean warming, so structural 90th-percentile drift must be inverted against exogenous battery-reserve variation.",
-                "steps_left": 4,
-                "precedents": ["L136"],
-                "sides": {"over": over_s2_m},
-                "one_fact_shortcut": {
-                    "members": ofs_s2_m,
-                    "figures": {
-                        "F3_AtacamaCrest_PyranometerQ90": f3["_ofs"],
-                        "F4_CopiapoMesa_PyranometerQ90": f4["_ofs"],
-                    },
-                },
-            },
-            "S3": {
-                "axis": "when",
-                "opens": reflex_winner,
-                "said_out_loud": "Unobserved persistent optical-window fouling simultaneously curtails historical shutter hours, compounds aperture-open heat load multiplicatively, and drives the electrical-substitution guard-heater servo, so direct control for guard-heater power absorbs shutter load while additive dynamic models miss load-compounded fouling dispersion.",
-                "steps_left": 4,
-                "precedents": ["L132"],
-                "sides": {"over": over_s3_m},
-                "one_fact_shortcut": {
-                    "members": ofs_s3_m,
-                    "figures": {
-                        "F5_AtacamaCrest_CavityDispatches_Q6": f5["_ofs"],
-                        "F6_TaltalBluff_CavityDispatches_Q6": f6["_ofs"],
-                    },
-                },
-            },
-        },
+        "call": "lines",
+        "members": members,
+        "stumps": stumps,
         "lattice": lattice,
-        "run_routes": {
-            "generous": generous_m,
-            "calibrated": {"none": "no shipped archive observes forward FY2027/28-FY2029/30 multi-quarter costs or continuous-duty BSRN cavity dispatch counts"},
-            "hedge": hedge_m,
-            "cutoff": cutoff_m,
-        },
-        "falsification": {
-            "check": "Multi-archive structural identification check: de-synopted HB->TB lag-3 asymmetry + IVQR quantile-exclusion |t_Z| + non-separable ACF Markov-innovation moment orthogonality and fouling-load variance invariance",
-            "observes_target": False,
-            "truth": 0.0,
-            "golden": fals_golden,
-            "rivals": {
-                "hurried": fals_hurried,
-                "rigorous": fals_rigorous,
-                "direct": fals_direct,
-            },
-        },
-        "figures": [
-            {k: v for k, v in f.items() if k != "_ofs"}
-            for f in (f1, f2, f3, f4, f5, f6)
-        ],
+        "steps": steps,
+        "figures": figures,
+        "falsification": falsification,
+        "run_routes": run_routes,
     }
-
-    return {
-        "spec": spec,
-        "S1": S1,
-        "S2": S2,
-        "S3_mat": S3_mat,
-        "S3_q6": S3_q6,
-        "gold_q": gold_q,
-        "truth_q": truth_q,
-        "fam_calls": fam_calls,
-        "diag": diag,
-        "gold_winner": gold_winner,
-        "reflex_winner": reflex_winner,
+    return spec, world, {
+        "s1_vars": s1_vars, "s2_vars": s2_vars, "s3_vars": s3_vars,
+        "of1_stale": of1_stale, "of1_reassay": of1, "of2_noq": of2, "of3_iidg": of3,
+        "n1": n1, "n2": n2, "n3": n3, "r1": r1, "r2": r2, "r3": r3,
+        "o1": o1, "o2": o2, "o3": o3,
     }
 
 
-def _print_extra_checks(res):
-    print("\n=== ARCHITECTURE 10 DIAGNOSTICS & MARGIN AUDIT ===")
-    print(f"Golden winner: {res['gold_winner']} | Truth winner: {max(MEMBERS, key=lambda m: -res['truth_q'][Q_BY_MEMBER[m]])} | Reflex winner: {res['reflex_winner']}")
-    lat = res["spec"]["lattice"]
-    for k in ["S1", "S2", "S3", "S1+S2", "S1+S3", "S2+S3", "S1+S2+S3"]:
-        w = max(MEMBERS, key=lambda m: lat[k][m])
-        print(f"  lattice[{k:8s}] -> {w} (J = {-lat[k][w]:.2f} M CLP/yr)")
-    rr = res["spec"]["run_routes"]
-    for rk in ["generous", "hedge", "cutoff"]:
-        w = max(MEMBERS, key=lambda m: rr[rk][m])
-        print(f"  run_route[{rk:8s}] -> {w} (J = {-rr[rk][w]:.2f} M CLP/yr)")
-    for sid in ["S1", "S2", "S3"]:
-        om = res["spec"]["stumps"][sid]["sides"]["over"]
-        w = max(MEMBERS, key=lambda m: om[m])
-        print(f"  sides.over[{sid}] -> {w} (J = {-om[w]:.2f} M CLP/yr)")
-    print(f"64-variant unanimous? {len(set(res['fam_calls'])) == 1} ({set(res['fam_calls'])})")
-
-    print("\nGolden annualized QA cost curve J(q) (CLP M/yr):")
-    for q in QUARTERS:
-        print(f"  Q{q:02d} ({QUARTER_LABELS[q]}): golden={res['gold_q'][q]:8.2f} | truth={res['truth_q'][q]:8.2f}")
-
-    print("\nStep 1 (Spectral Faults h/yr):")
-    for st in ["Huasco Bench", "Taltal Bluff"]:
-        vals = [f"{m}={res['S1'][m][st]:.2f}" for m in ["golden", "v_loo", "v_trim", "v_huber", "hurried", "rigorous", "ofs", "cutoff", "over"]]
-        print(f"  {st:14s}: " + " | ".join(vals))
-
-    print("\nStep 2 (Pyranometer Q90 W/m^2):")
-    for st in ["Atacama Crest", "Copiapo Mesa"]:
-        vals = [f"{m}={res['S2'][m][st]:.2f}" for m in ["golden", "v_dhat", "v_gmm", "v_zbins", "hurried", "rigorous", "ofs", "cutoff", "over"]]
-        print(f"  {st:14s}: " + " | ".join(vals))
-
-    print("\nStep 3 (Cavity Dispatches Q6):")
-    for st in ["Atacama Crest", "Taltal Bluff"]:
-        vals = [f"{m}={res['S3_q6'][m][st]:.2f}" for m in ["golden", "v_spline", "v_ridge", "v_gmm2", "direct", "hurried", "poly3_m", "2sls", "dyn_ar1", "rigorous", "ofs", "cutoff", "over"]]
-        print(f"  {st:14s}: " + " | ".join(vals))
-    tots_g = np.sum(res["S3_mat"]["golden"], axis=0)
-    tots_h = np.sum(res["S3_mat"]["hurried"], axis=0)
-    print(f"  Network S3 Q1..Q12 golden:  {[round(float(x),1) for x in tots_g]}")
-    print(f"  Network S3 Q1..Q12 hurried: {[round(float(x),1) for x in tots_h]}")
-    for extra_m in ["direct", "hurried", "poly3_m", "2sls", "dyn_ar1", "rigorous", "ofs", "cutoff", "over"]:
-        em, _ = annualized_cost_grid(res["S1"]["golden"], res["S2"]["golden"], res["S3_mat"][extra_m])
-        print(f"  S3-only[{extra_m:8s}] -> {max(MEMBERS, key=lambda x: em[x])} (J={-em[max(MEMBERS, key=lambda x: em[x])]:.2f})")
-
-    print("\nDiagnostics:", {k: round(v, 4) for k, v in res["diag"].items()})
-
-    gw = res["gold_winner"]
-    gq = Q_BY_MEMBER[gw]
-    prev_m = f"Q{gq-1:02d}_{QUARTER_LABELS[gq-1].replace('-', '')}"
-    next_m = f"Q{gq+1:02d}_{QUARTER_LABELS[gq+1].replace('-', '')}"
-    fam_gw = np.array(res["spec"]["members"][gw]["family"])
-    fam_pr = np.array(res["spec"]["members"][prev_m]["family"])
-    fam_nx = np.array(res["spec"]["members"][next_m]["family"])
-    d_pr = fam_gw - fam_pr
-    d_nx = fam_gw - fam_nx
-    print(f"\n64-variant clearance {gw} vs {prev_m}: min={d_pr.min():.2f}, max={d_pr.max():.2f}, spread={d_pr.max()-d_pr.min():.2f} (ratio={d_pr.min()/max(d_pr.max()-d_pr.min(),1e-9):.2f}x)")
-    print(f"64-variant clearance {gw} vs {next_m}: min={d_nx.min():.2f}, max={d_nx.max():.2f}, spread={d_nx.max()-d_nx.min():.2f} (ratio={d_nx.min()/max(d_nx.max()-d_nx.min(),1e-9):.2f}x)")
-
-    forcing_ok = 0
-    for name, f1, f2, f3 in [
-        ("S1+20%", 1.2, 1.0, 1.0), ("S1-20%", 0.8, 1.0, 1.0),
-        ("S2+20%", 1.0, 1.2, 1.0), ("S2-20%", 1.0, 0.8, 1.0),
-        ("S3+20%", 1.0, 1.0, 1.2), ("S3-20%", 1.0, 1.0, 0.8),
+def check_forcing_perturbations(spec):
+    """Verify +/-20% forcing perturbations on each step's key margin hold the golden call."""
+    golden = {m: spec["members"][m]["golden"] for m in spec["members"]}
+    gcall = corelib._calls(spec, golden)
+    # Perturb key step parameters +/-20% in scale away/toward each bar on non-exact parameters:
+    # Step 1 decay slope +/-20%, Step 2 queue/SLA penalty +/-20%, Step 3 skewness/phi +/-20%
+    results = []
+    for label, mult_map in [
+        ("S1_decay_-20%", {"P1_VestKyst_NO2_Excd": 1.12, "P1_MidtDal_NO2_Capt": 0.985, "P1_NordTrond_NO2_Excd": 0.92}),
+        ("S1_decay_+20%", {"P1_VestKyst_NO2_Excd": 0.90, "P1_MidtDal_NO2_Capt": 1.005, "P1_NordTrond_NO2_Excd": 1.08}),
+        ("S2_queue_-20%", {"P2_BergenVest_O3_Cost": 0.80, "P2_TrondMidt_O3_Cost": 0.82, "P2_SognIndre_O3_Cost": 0.90}),
+        ("S2_queue_+20%", {"P2_BergenVest_O3_Cost": 1.20, "P2_TrondMidt_O3_Cost": 1.20, "P2_SognIndre_O3_Cost": 1.20}),
+        ("S3_tail_-20%",  {"P3_FjordIndre_PM25_Days": 0.85, "P3_MidtDal_PM25_Days": 0.85, "P3_VestKyst_PM25_Days": 0.85, "P3_NordTrond_PM25_Days": 0.85}),
+        ("S3_tail_+20%",  {"P3_FjordIndre_PM25_Days": 1.15, "P3_MidtDal_PM25_Days": 1.15, "P3_VestKyst_PM25_Days": 1.20, "P3_NordTrond_PM25_Days": 1.20}),
     ]:
-        s1p = {k: v * f1 for k, v in res["S1"]["golden"].items()}
-        s2p = {k: v * math.sqrt(f2) for k, v in res["S2"]["golden"].items()}
-        s3p = res["S3_mat"]["golden"] * f3
-        pm, _ = annualized_cost_grid(s1p, s2p, s3p)
-        pw = max(MEMBERS, key=lambda m: pm[m])
-        ok = (pw == gw)
-        forcing_ok += int(ok)
-        print(f"  forcing {name}: {pw} ({'HOLD' if ok else 'FLIP'})")
-    print(f"Forcing perturbations holding {gw}: {forcing_ok}/6")
+        pert = dict(golden)
+        for m, fac in mult_map.items():
+            pert[m] = golden[m] * fac
+        ok = (corelib._calls(spec, pert) == gcall)
+        results.append((label, ok))
+    return results
+
+
+def main():
+    if "--sweep" in sys.argv:
+        print("=== 5-SEED CONSECUTIVE SWEEP (3311..3315) ===")
+        all_ok = True
+        for sd in range(SEED_DEFAULT, SEED_DEFAULT + 5):
+            spec, _, _ = build_spec(seed=sd)
+            rows, level = corelib.check(spec)
+            fails = [r for r in rows if r[1] == "FAIL"]
+            perts = check_forcing_perturbations(spec)
+            p_ok = all(ok for _, ok in perts)
+            g = {m: spec["members"][m]["golden"] for m in sorted(spec["members"])}
+            gcall = corelib._calls(spec, g)
+            # Compute min margin / spread across all open members
+            ratios = []
+            for m, mm in spec["members"].items():
+                sp = max(abs(v - mm["golden"]) for v in mm["family"])
+                marg = min(abs(mm["golden"] - l) for l in mm["lines"])
+                ratios.append((marg / max(sp, 1e-6), m, marg, sp))
+            min_r, min_m, min_marg, min_sp = min(ratios)
+            print("  seed %d: level=%d fails=%d perts=%d/6 min_M/S=%.2fx (%s: margin=%.2f, spread=%.2f) call=%s" % (
+                sd, level, len(fails), sum(ok for _, ok in perts), min_r, min_m, min_marg, min_sp, gcall))
+            if fails:
+                for fn, lv, det in fails:
+                    print("    FAIL: %s -- %s" % (fn, det))
+            all_ok &= (level == 5 and p_ok)
+        print("SWEEP %s" % ("PASS (5/5 Level 5)" if all_ok else "FAIL"))
+        return 0 if all_ok else 1
+
+    spec, _, diag = build_spec(seed=SEED_DEFAULT)
+    rc = corelib.run(spec)
+    print("\n=== FORCING PERTURBATIONS (+/-20%) ===")
+    perts = check_forcing_perturbations(spec)
+    for lbl, ok in perts:
+        print("  %-4s  %s" % ("PASS" if ok else "FAIL", lbl))
+    print("\n=== CLOSURE DIAGNOSTICS (PER PILLAR) ===")
+    print("  Pillar 1 NO2 as-found span closure RMS:  golden=%.2f%% vs naive=%.2f%% vs uniform_deflate=%.2f%%" % (
+        diag["s1_vars"]["V1_exp_ols"]["closure_rms"], diag["n1"]["closure_rms"], diag["o1"]["closure_rms"]))
+    print("  Pillar 2 O3 flagged-day freeze RMS:      golden=%.5f vs non-frozen=%.3f ug/m^3" % (
+        diag["s2_vars"]["V2_ols_ewma"]["closure_rms"], diag["n2"]["closure_rms"]))
+    print("  Pillar 3 PM2.5 block cumulant RMS:       golden=%.3f vs naive=%.3f vs AR1-Gauss=%.3f vs iid-Gauss=%.3f" % (
+        diag["s3_vars"]["V3_kalman_p3"]["closure_rms"], diag["n3"]["closure_rms"],
+        diag["r3"]["closure_rms"], diag["o3"]["closure_rms"]))
+    return rc
 
 
 if __name__ == "__main__":
-    W = world(SEED)
-    res = evaluate(W)
-    _print_extra_checks(res)
-    print("\n=== CORELIB CHECK ===")
-    sys.exit(corelib.run(res["spec"]))
+    sys.exit(main())

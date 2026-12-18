@@ -1,15 +1,15 @@
 {
   "task": "task33",
-  "status": "RUNS",
+  "status": "DESIGN",
   "domain": "physical-environmental-sciences",
-  "subdomain": "sensor-calibration-measurement",
+  "subdomain": "process-control-measurement-systems",
   "objective": "data-quality-monitoring",
-  "stage": 6,
-  "stage_name": "runs",
+  "stage": 2,
+  "stage_name": "design",
   "updated": "2026-12-18",
   "doctrine": "independent-steps-2026-12-07",
-  "architecture": 10,
-  "resume": "RUNS (architecture 10, Stage 6 triage + Holistic Audit v6 complete -> unanimous REDESIGN): Response 1 (509 resources, cut fd9b8df) missed the call (2029-Q3 q=9 CLP 2,109.335 M/yr vs golden 2029-Q1 q=7 CLP 2,587.38 M/yr) and scored 60.0/100 substantive (0.10 strict without archived deliverable files): Step 1 cracked 334/334 exact (25/25, R288), Step 2 cracked via clipped Tobit + sequential heteroskedastic Gaussian CF once SF8 was logged (25/25, R289), while our virgin v10 Step 3 ACF stump (L176) completely crushed Response 1 (0/25, 0/6 sites, Q6 37.285 vs 190.04, inverted coastal share 63.4% vs 7.4%, max |t| = 75.77). Holistic Audit v6: correctness passed, determinism pinned, score 2/5, verdict failed (too easy, 0.60 >= 0.50). Awaiting author approval to enter Architecture 11 REDESIGN (/build task33 from 2), preserving Step 3 (L176) and replacing retired Steps 1 (R288) and 2 (R289) with two virgin frontier-hard non-estimator steps.",
+  "architecture": 11,
+  "resume": "DESIGN complete (architecture 11, VMAMC Norway FY2027 AUTO-QA Accreditation Audit): unified 26-station (24 active + 2 retired) operational network proved to CORE PASS level 5 across 5/5 consecutive seeds (3311..3315) x 64 variants (320/320 unanimous) + 6/6 +/-20% forcing perturbations; honest 3-way mixed step kinds (reconciliation_or_entity_linkage + decision_or_tradeoff_analysis + 1 model_or_estimator_choice); contract_and_operational_memos doc frame; docx+csv+xlsx deliverables; ready for cold duplicate-auditor design-mode audit and Stage 3 build.",
   "history": [
     {
       "date": "2026-12-07",
@@ -298,34 +298,27 @@
     {
       "date": "2026-12-18",
       "event": "Stage 6 triage & Holistic Audit v6 (architecture 10, single-response mode, runs/run1.md, 509 resources): unanimous REDESIGN. Both run-triage and Holistic Audit v6 scored Response 1 at 60.0/100 substantive (0.10 strict without archived deliverable files): correctness passed, determinism pinned (0 unpinned forks; Step 2 HetTobit CF is a valid variant, Step 3 base2 guard-heater residual proxy decisively ruled out at max |t| = 75.77), verdict failed (2/5, too easy, 0.60 >= 0.50). Step 1 cracked 334/334 exact (25/25, R288), Step 2 cracked via clipped Tobit + sequential heteroskedastic Gaussian CF once SF8 was logged (25/25, R289), while virgin v10 Step 3 ACF stump completely stumped Response 1 (0/25, 0/6 sites, Q6 37.285 vs 190.04, coastal share inverted 63.4% vs 7.4%, moving call to 2029-Q3 vs 2029-Q1; L176). Logged R288, R289, L176 in precedents.json; emitted mandatory ## How is each model stumped? into submission.md via writeup.py (md5 9444859ef63e18dc50dba4d0e9ddece0; stump_block_check, figures_check 307/0, steps_block_check all PASS; prompt.txt, target.zip, and task33_golden.zip untouched). Awaiting author approval for Architecture 11 REDESIGN preserving Step 3 (L176)."
+    },
+    {
+      "date": "2026-12-18",
+      "event": "architecture 10 archived to runs/arch10/ and re-rooted to architecture 11 (DRAWING) at author's direction after v10 Response 1 scored 60.0/100 (REDESIGN) and upgraded portfolio_audit.py blocked v10's Gen-2 multi-estimator/disjoint-stream/sterile-grid skeleton; launching stump-architect-v11 for a completely fresh unified-database data-quality-monitoring design."
+    },
+    {
+      "date": "2026-12-18",
+      "event": "architecture 11 designed (stump-architect): full re-root to Vest-Midt Airshed Monitoring Cooperative (VMAMC, Norway, NOK, process-control-measurement-systems / data-quality-monitoring) on ONE unified 26-station (24 active + 2 retired) operational database under contract_and_operational_memos doc frame with docx+csv+xlsx deliverables and honest mixed step kinds (S1 NO2 span-gas cylinder custody & dual-firmware reconciliation, S2 2027 O3 MDA8 recursive watchdog & 2-van FIFO depot queue replay, S3 composite gravimetric PM2.5 persistent AR(1) cumulant exceedance deconvolution); core.py seed 3311 CORE PASS level 5 (5/5 consecutive seeds 3311..3315 unanimous Level 5, 64/64 variants, 6/6 +/-20% forcing); card v11 registered; DESIGN_NOTE.md and prompt.txt drafted."
+    },
+    {
+      "date": "2026-12-18",
+      "event": "DRAWN (architecture 11, VMAMC Norway): cold duplicate-auditor (design mode) returned Verdict: UNIQUE (7/7 holistic tests PASS, duplicate_audit_report.md, prompt.txt md5 c639a64dc0b62f7e7fb19613c91464da); portfolio_audit.py --enforce PASS (0 BLOCK, 0 WARN), template_check.py PASS (0 BLOCK, 0 WARN), skeleton.py --enforce PASS, precut.py PASS (0 FAIL). Ready for Stage 3 pack, deliverables, and submission build."
     }
   ],
   "analysis_type": "Data Quality, Monitoring & Alerting",
   "level": 5,
   "call": "2029-Q1 (Q07_2029Q1, 7-quarter recurring primary recalibration interval; annualized equivalent QA cost CLP 2,587.38 M/yr vs 2028-Q4 CLP 2,648.34 M/yr [+60.96 M/yr] and 2029-Q2 CLP 2,629.71 M/yr [+42.33 M/yr])",
   "runs": {
-    "files": [
-      "runs/run1.md"
-    ],
+    "files": [],
     "single_response": true,
-    "run1": {
-      "file": "runs/run1.md",
-      "saved": "2026-12-18",
-      "cut": "fd9b8df",
-      "md5": "4a6b189cdc97e7cb07d9bfb9473906b1",
-      "score": null,
-      "score_triage_substantive_v6": 60.0,
-      "score_triage_strict_no_files_v6": 10.0,
-      "counterfactual": 60.0,
-      "score_holistic_v6_substantive": 0.6,
-      "score_holistic_v6_strict": 0.1,
-      "call": "2029-Q3 (q=9, CLP 2,109.335 M/yr; OFF_CALL vs golden 2029-Q1 q=7 CLP 2,587.38 M/yr)",
-      "steps": {
-        "1": "made (hard, 25/25, 6/6 in band, NEW REFLEX R288): Huasco Bench 306.810, Taltal Bluff 76.436, H_up 857.952, H_down 181.678; cracked 334/334 exact DGP origins via lag-3 propagation control + asymmetric gain (1.6-3.3 / 0.35-0.90) & relative-residual matching",
-        "2": "made (hard, 25/25, 2/2 graded & 5/6 total in band, NEW REFLEX R289): Atacama Crest 28.574, Copiapo Mesa 38.188 (Elqui 28.862, Huasco 29.737, Pampa 29.730; ungraded Taltal 38.266 vs [38.53, 40.92]); cracked once SF8 battery-shelter isolation was logged via clipped [5, 88] W cubic Tobit first stage + sequential heteroskedastic Gaussian control function integrating out U",
-        "3": "missed (hard, 0/25, 0/6 in band, NEW KEPT LOSS L176): Network Q6 37.285 vs golden 190.04 (rebuilt Atacama ~2.30 vs 56.74, Taltal ~16.45 vs 8.02; Q9 85.054 with coastal Taltal+Copiapo 53.929 = 63.4% inverted vs 7.4%); residualized guard_heater_mw on per-station quadratic (K, L) (base2) without Stage-2 Markov-innovation ACF, self-confirmed by LOYO-CV RMSE 1.66932 and historical tail calibration (.04645 vs .04642) while failing predetermined Markov orthogonality 61x (max |t| = 75.77, ||m||_2 = 0.5470 vs 0.0089)"
-      }
-    },
+    "run1": null,
     "architecture_2": {
       "run1": {
         "file": "runs/arch2/run1.md",
@@ -374,9 +367,9 @@
       },
       "single_response": true
     },
-    "triage": "runs/triage.md",
-    "holistic": "runs/holistic_check_v6.md",
-    "verdict": "REDESIGN",
+    "triage": null,
+    "holistic": null,
+    "verdict": null,
     "history": [
       {
         "date": "2026-12-17",
@@ -658,7 +651,7 @@
   "voice_check": {
     "date": "2026-12-18",
     "exit": 0,
-    "prompt": "architecture 10 (unchanged frozen v9 prompt.txt, md5 cd726f47e78864dcbb7fd74745e5c863), 425 characters, 67 words, plain ASCII, 30/30 PASS, 0 WARN, 0 FAIL"
+    "prompt": "architecture 11 tightened prompt, 505 chars, plain ASCII, 30/30 PASS draft & --rewrite, md5 c639a64dc0b62f7e7fb19613c91464da"
   },
   "precut": {
     "date": "2026-12-18",
@@ -809,27 +802,18 @@
       "pass1_fixes": "upgraded Ch2 to exact unbiased normalized deconvolution (ALP-BIN 279.60, ALP-KLO 98.40, 0.00 h match to judge); widened Ch3 bands to admit joint_w2/joint_free/pb_only/5-7 across all 7 stations (70/70 cells); added Rule 6 equations and total-flow ratio wrong approach; polished PDF Sec 4.1/5.2 and Cover_Notice unit definition"
     }
   },
-  "holistic": {
-    "date": "2026-12-18",
-    "mode": "holistic",
-    "report": "runs/holistic_check_v6.md",
-    "correctness": "passed",
-    "determinism": "pinned",
-    "gate": "Run 1 0.60 substantive (0.10 strict without files), failed (0.50 or above; single-run thin evidence)",
-    "steps": "3 independent steps (3 hard), labels present, heaviest step share 25%, largest item 15%",
-    "verdict": "failed",
-    "score": "2/5",
-    "must_fix": [
-      "(blocking) Task is too easy on substantive grading (0.60 >= 0.50): Run 1 cracked Steps 1 and 2, missing only Step 3 and REC; harden/replace Step 1 and Step 2 while preserving Step 3 (non-separable ACF) and re-verify.",
-      "(required, not blocking) Add heteroskedastic Tobit CF / joint Tobit-drift MLE to Valid Routes (if Step 2 were retained) and add Run 1 base2 guard-heater residual proxy regression to Tempting Wrong Approaches (max |t| = 75.77).",
-      "(required, not blocking) Archive actual .csv/.pptx/.xlsx deliverable files in runs/ alongside run markdown."
-    ],
-    "routes": "REDESIGN"
-  },
+  "holistic": null,
   "approved": null,
   "submitted": null,
   "judge": null,
-  "duplicate_check": null,
+  "duplicate_check": {
+    "date": "2026-12-18",
+    "mode": "design",
+    "verdict": "UNIQUE",
+    "tests_passed": "7/7",
+    "report": "duplicate_audit_report.md",
+    "prompt_md5": "c639a64dc0b62f7e7fb19613c91464da"
+  },
   "architecture_7_record": {
     "call": "4 Suspended (Atacama Crest 739.99 h, Pampa Salar 528.04 h, Elqui Ridge 517.91 h, Huasco Bench 476.10 h) | 3 Certified (Vallenar Basin 343.71 h, Taltal Bluff 336.78 h, Copiapo Mesa 331.93 h) vs 420.0 h/yr",
     "steps": {
@@ -1172,6 +1156,137 @@
       "report": "determinism_check_report_pass2.md",
       "pass1_fixes": "Tightened H29 floor/ceil graded bands, signed LOO control-function diagnostic, and 3-df cubic curvature F-test in results.py/writeup.py; trimmed PDF Sec 1.2/2.2/5.1 wording (battery UTC-04:00 note retained solely in scada_logger_audit_2022_2026.log), rounded Cavity_Drift_Schedule to 4 decimals, dropped schema_cutover_utc helper column, expanded organic SCADA audit log dates, and randomized coupon lab_analyst; prompt.txt, submission.md, and task33_golden.zip remain 100% byte-identical to Pass 2 APPROVE build",
       "grid": "0/64 core flips and 0/196 simultaneous multi-subsystem judge flips (7 x 7 x 4) unanimously selecting 2029-Q1 (worst-case clearances +60.60 M vs 2028-Q4 and +30.56 M vs 2029-Q2); 6/6 stations inside bands across all valid routes and strongest rivals"
+    }
+  },
+  "architecture_10_record": {
+    "call": "2029-Q1 (Q07_2029Q1, 7-quarter recurring primary recalibration interval; annualized equivalent QA cost CLP 2,587.38 M/yr vs 2028-Q4 CLP 2,648.34 M/yr [+60.96 M/yr] and 2029-Q2 CLP 2,629.71 M/yr [+42.33 M/yr])",
+    "steps": {
+      "1": "hard, S1 (25 pts, dated_cause_by_own_metric, reconciliation_or_entity_linkage): FY2027/28 annualized primary spectral-tracker fault hours by originating observatory via early-2022 mW_cm2->W/m^2 harmonization, cross-station synoptic aerosol stripping, [-10,+22) quiet MAD normalization, and earliest sustained own-norm onset (|Z|>=3.5 for 2 slots in [-9,+10]) across 65,700 clear-sky hourly rows and 334 NDJSON episodes (Huasco Bench 306.18 h/yr [296.99..315.37], Taltal Bluff 76.44 h/yr [74.14..86.14], H_up 854.64, H_down 185.11)",
+      "2": "hard, S2 (25 pts, structural_quantile_ivqr_scale_shift, attribution_or_causal_analysis): FY2027/28 planned-schedule structural 90th-percentile signed clear-sky broadband pyranometer calibration drift Q90_s(d_s) at X_amb=0 via unified SQLite mid-2024 kW->W schema merge (12,000 checks), UTC-04:00->UTC solar-battery reserve alignment, SF8 separate-shelter MPPT dispatch/dew-frost log entry, and Chernozhukov-Hansen IVQR scale-shift inversion (Atacama Crest 28.89 W/m^2 [28.02..29.76], Copiapo Mesa 39.08 W/m^2 [37.90..40.25], sum w Q90^2 = 971.07)",
+      "3": "hard, S3 (25 pts, ackerberg_caves_frazer_markov_transmission, model_or_estimator_choice): quarterly expected BSRN continuous-duty cavity-watchdog field-verification dispatches (two-sided |Y_s|>=12.2 W/m^2 across 365 sunlit 3-hour daytime blocks/quarter) via latest pre-2022 JSON certificate mV->W/m^2 conversion across 43,800 daytime cavity blocks, SF5 PMO6 Suprasil-300 commissioning/audit entries, and non-separable two-stage Ackerberg-Caves-Frazer (2015) Markovian physical-servo state inversion (Atacama Crest Q6 56.74 [55.03..58.45], Taltal Bluff Q6 8.02 [7.63..8.26]; network Q6 190.04, Q7 259.21, Q12 502.88)"
+    },
+    "core": {
+      "file": "generator/core.py",
+      "seed": 3309,
+      "exit": 0,
+      "last_line": "CORE PASS level 5  task33",
+      "date": "2026-12-18",
+      "rubric": "v6",
+      "profile": "each",
+      "prices": "golden 100; each hard step lost alone 60; any two lost 35; any one fixed alone on reflex 35; reflex 10; rigorous 10; cutoff 10; generous 10; hedge 10",
+      "nearest_approach": "2029-Q1 (Q07_2029Q1, CLP 2,587.38 M/yr) beats 2028-Q4 (CLP 2,648.34 M/yr) by +60.96 M/yr and 2029-Q2 (CLP 2,629.71 M/yr) by +42.33 M/yr; 64/64 core variants unanimous (min clearance +53.41 M vs Q06, +40.35 M vs Q08); 6/6 +-20% forcing perturbations hold; 5/5 consecutive seeds 3309..3313 x 64 = 320/320 unanimous",
+      "battery": "64 core variants (4 S1 x 4 S2 x 4 S3), 0 flips; 24 adversarial judge forks (incl. exact deterministic convolution, unpooled IVQR/ACF, 3-seed MC), 0 flips"
+    },
+    "guard": {
+      "date": "2026-12-18",
+      "card": "v10 registered",
+      "verdict": "heart PASS (0 BLOCK, 0 WARN); surface PASS (0 BLOCK, 0 WARN); template_check PASS (0 BLOCK, 0 WARN)"
+    },
+    "voice_check": {
+      "date": "2026-12-18",
+      "exit": 0,
+      "prompt": "architecture 10 (unchanged frozen v9 prompt.txt, md5 cd726f47e78864dcbb7fd74745e5c863), 425 characters, 67 words, plain ASCII, 30/30 PASS, 0 WARN, 0 FAIL"
+    },
+    "precut": {
+      "date": "2026-12-18",
+      "exit": 0,
+      "note": "PASS (0 FAIL, 0 WARN)"
+    },
+    "build": {
+      "date": "2026-12-18",
+      "gates_full": "PASS 16 gates in 93s wall, 0 FAIL, 1 WARN (leak REVIEW 0 LEAK)",
+      "gates": {
+        "precut": "PASS (0 FAIL, 0 WARN)",
+        "effort": "PASS (64/64 variants agree, 6/6 perturbations hold; quick 10.0, careful 10.0, thorough 100.0; one lost 60, two lost 35)",
+        "tells": "PASS (0 construction tells)",
+        "voice": "PASS (30/30 PASS, 0 WARN, 0 FAIL; 425 chars untouched)",
+        "leak": "WARN (REVIEW, 0 LEAK; Sweeps 1-3, 5, 7-13 clean; Pass 2 isolated leak-reader PASS, appended verbatim)",
+        "figures": "PASS (0 absent from generator/figures.json)",
+        "stump": "PASS",
+        "steps": "PASS (3 independent hard steps + Combine; 6 valid routes, 2 wrong approaches)",
+        "containers": "PASS (0 FAIL, 0 WARN across target PDF/XLSX and golden XLSX/PPTX containers)",
+        "heart": "PASS (0 BLOCK, 0 WARN)",
+        "surface": "PASS (0 BLOCK, 0 WARN)",
+        "template": "PASS (0 BLOCK, 0 WARN)",
+        "checks": "PASS (224 assertions passed, 0 FAIL, 0 WARN, including headless LibreOffice Calc recalculation 0 formula errors)",
+        "verify": "PASS (independent unzip verification exact match on 2029-Q1, all 18 site metrics, goldens, and submission.md)",
+        "rebuild": "PASS (two consecutive full builds byte-identical across SQLite, PDF, XLSX, PPTX, zips)",
+        "cut": "PASS"
+      },
+      "target_files": 11,
+      "golden_files": [
+        "aurc_recalibration_schedule.csv",
+        "aurc_recalibration_trajectory.xlsx",
+        "aurc_recalibration_brief.pptx"
+      ],
+      "md5": {
+        "prompt.txt": "cd726f47e78864dcbb7fd74745e5c863",
+        "target.zip": "d259f6168654c72786ccd5f11b596fbd",
+        "task33_golden.zip": "3cfa1cd4a8815e21907759a56fba62c7",
+        "submission.md": "9444859ef63e18dc50dba4d0e9ddece0"
+      }
+    },
+    "leak": {
+      "date": "2026-12-18",
+      "sweep": "REVIEW (0 LEAK; 1 Sweep-4 generic-noun REVIEW line on PDF [prompt.txt clean] and 11 Sweep-6 REVIEW lines; Sweeps 1-3, 5, 7-13 clean)",
+      "reader": "PASS (Pass 2 isolated leak-reader PASS on fresh scratch copy of prompt.txt and target.zip after rewriting SCADA log lines 2021-12-28 POWER, 2021-12-29 COMMISSIONING, and 2023-06-09 AUDIT into natural engineering prose; 10/11 harmless, scada_logger_audit_2022_2026.log borderline with 0 method/answer leaks and 0 anachronisms; appended verbatim to leak_check_report.md)",
+      "report": "leak_check_report.md"
+    },
+    "determinism": {
+      "date": "2026-12-18",
+      "mode": "determinism",
+      "passes": 4,
+      "verdict": "DETERMINISTIC",
+      "disposition": "APPROVE",
+      "correctness": "correct",
+      "decision_reproduces": "yes",
+      "determinism": "pinned",
+      "unpinned_forks": "none",
+      "giveaways": "none",
+      "fix": "none",
+      "report": "determinism_check_report_pass4.md",
+      "pass3_fixes": "Widened Step-3 Taltal Bluff (7.63-8.26) and Huasco Bench (26.69-29.07) bands to strictly enclose exact deterministic independent empirical residual convolution across all valid variants and aligned V5/V6 to exact deterministic convolution; explicitly stated Step-3 zero-mean alpha_s, pooled/station-demeaned/standardized 7 instruments, and Gaussian tail sd_tot_s in Step-by-step sub-step 3; reported both 2-df F=12,981.3 and 3-df F=8,774.3 for lagged-level 2SLS; rewrote SCADA log operational entries into natural engineering prose across 2021-12-28 POWER, 2021-12-29 COMMISSIONING, and 2023-06-09 AUDIT",
+      "grid": "0/64 core flips and 0/24 adversarial judge forks (incl. unpooled IVQR/ACF with joint Wald chi2(20)=22.38 p=0.3202, 8 Step-3 variants, 3-seed MC, +/-20% shocks) unanimously selecting 2029-Q1 (margins +60.96 M vs 2028-Q4 and +42.33 M vs 2029-Q2)"
+    },
+    "runs": {
+      "run1": {
+        "file": "runs/run1.md",
+        "saved": "2026-12-18",
+        "cut": "fd9b8df",
+        "md5": "4a6b189cdc97e7cb07d9bfb9473906b1",
+        "score": null,
+        "score_triage_substantive_v6": 60.0,
+        "score_triage_strict_no_files_v6": 10.0,
+        "counterfactual": 60.0,
+        "score_holistic_v6_substantive": 0.6,
+        "score_holistic_v6_strict": 0.1,
+        "call": "2029-Q3 (q=9, CLP 2,109.335 M/yr; OFF_CALL vs golden 2029-Q1 q=7 CLP 2,587.38 M/yr)",
+        "steps": {
+          "1": "made (hard, 25/25, 6/6 in band, NEW REFLEX R288): Huasco Bench 306.810, Taltal Bluff 76.436, H_up 857.952, H_down 181.678; cracked 334/334 exact DGP origins via lag-3 propagation control + asymmetric gain (1.6-3.3 / 0.35-0.90) & relative-residual matching",
+          "2": "made (hard, 25/25, 2/2 graded & 5/6 total in band, NEW REFLEX R289): Atacama Crest 28.574, Copiapo Mesa 38.188 (Elqui 28.862, Huasco 29.737, Pampa 29.730; ungraded Taltal 38.266 vs [38.53, 40.92]); cracked once SF8 battery-shelter isolation was logged via clipped [5, 88] W cubic Tobit first stage + sequential heteroskedastic Gaussian control function integrating out U",
+          "3": "missed (hard, 0/25, 0/6 in band, NEW KEPT LOSS L176): Network Q6 37.285 vs golden 190.04 (rebuilt Atacama ~2.30 vs 56.74, Taltal ~16.45 vs 8.02; Q9 85.054 with coastal Taltal+Copiapo 53.929 = 63.4% inverted vs 7.4%); residualized guard_heater_mw on per-station quadratic (K, L) (base2) without Stage-2 Markov-innovation ACF, self-confirmed by LOYO-CV RMSE 1.66932 and historical tail calibration (.04645 vs .04642) while failing predetermined Markov orthogonality 61x (max |t| = 75.77, ||m||_2 = 0.5470 vs 0.0089)"
+        }
+      },
+      "triage": "runs/arch10/triage.md",
+      "holistic": "runs/arch10/holistic_check_v6.md",
+      "verdict": "REDESIGN"
+    },
+    "holistic": {
+      "date": "2026-12-18",
+      "mode": "holistic",
+      "report": "runs/holistic_check_v6.md",
+      "correctness": "passed",
+      "determinism": "pinned",
+      "gate": "Run 1 0.60 substantive (0.10 strict without files), failed (0.50 or above; single-run thin evidence)",
+      "steps": "3 independent steps (3 hard), labels present, heaviest step share 25%, largest item 15%",
+      "verdict": "failed",
+      "score": "2/5",
+      "must_fix": [
+        "(blocking) Task is too easy on substantive grading (0.60 >= 0.50): Run 1 cracked Steps 1 and 2, missing only Step 3 and REC; harden/replace Step 1 and Step 2 while preserving Step 3 (non-separable ACF) and re-verify.",
+        "(required, not blocking) Add heteroskedastic Tobit CF / joint Tobit-drift MLE to Valid Routes (if Step 2 were retained) and add Run 1 base2 guard-heater residual proxy regression to Tempting Wrong Approaches (max |t| = 75.77).",
+        "(required, not blocking) Archive actual .csv/.pptx/.xlsx deliverable files in runs/ alongside run markdown."
+      ],
+      "routes": "REDESIGN"
     }
   }
 }
