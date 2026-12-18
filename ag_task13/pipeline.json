@@ -15,7 +15,7 @@
   "core_pass": "CORE PASS level 5 (seed 136001; 5/5 seeds 136001..136005 PASS, 0/2197 Cartesian flips, min margins 0.497-0.897, V=[0.890,1.025] pu)",
   "precut_exit": 0,
   "template_check_exit": 0,
-  "resume": "READY (v6 single-agency 7-bus asymmetric WBMPA rebuild + Energy Systems Domains Fit prompt fix, 2026-12-18): 18/18 gates PASS (0 FAIL), Determinism Judge Pass 2 = DETERMINISTIC / APPROVE (0 mismatches, 0 unpinned forks), Leak Reader Pass 2 = CLEAR (0 leaks), Cold Duplicate Auditor (pack mode) = UNIQUE (7/7 PASS, prompt.txt 551c0c45 & target.zip 9bf64ad7 verified). Ready for platform upload.",
+  "resume": "READY (v6 single-agency 7-bus asymmetric WBMPA rebuild + Energy Systems Domains Fit & anti-templating prompt fix, 2026-12-18): 18/18 gates PASS (0 FAIL), Determinism Judge Pass 2 = DETERMINISTIC / APPROVE (0 mismatches, 0 unpinned forks), Leak Reader Pass 2 = CLEAR (0 leaks), Cold Duplicate Auditor (pack mode) = UNIQUE (7/7 PASS, prompt.txt 5fe17efd & target.zip 9bf64ad7 verified). Ready for platform upload.",
   "returned": [
     {
       "date": "2026-12-16",
@@ -60,13 +60,13 @@
     "template_check": "PASS (exit 0, 0 BLOCK, 0 WARN, recipe=process_mirror_other, max 2/7 axes)",
     "skeleton": "PASS (exit 0, severity none vs all builds, 0/55 closed strategies)",
     "duplicate_auditor_design": "UNIQUE (7/7 tests PASS, 2026-12-18)",
-    "duplicate_auditor_pack": "UNIQUE (7/7 tests PASS, 2026-12-18, prompt.txt md5=551c0c456b83528088c182c60c6b9b6e, target.zip md5=9bf64ad7e214fbb8bc772d050f18b9b7, submission.md md5=8a863c2d8925b781040c8db436b8b94f)",
+    "duplicate_auditor_pack": "UNIQUE (7/7 tests PASS, 2026-12-18, prompt.txt md5=5fe17efd39ec1a75db22e0bedf943cc6, target.zip md5=9bf64ad7e214fbb8bc772d050f18b9b7, submission.md md5=8a863c2d8925b781040c8db436b8b94f)",
     "dup_audit_gate": "PASS (exit 0)"
   },
   "audits": {
     "gates_full": "PASS (18/18 gates, 0 FAIL, 2 WARN)",
     "corelib": "CORE PASS level 5 (5/5 seeds 136001..136005, 0/2,197 Cartesian flips, 7/7 distinct wrong lattice calls, 0%/0%/0% one-fact shortcuts, reflex=10, rigorous=18, 2-lost=35)",
-    "voice_check": "PASS (0 FAIL, 0 WARN, 598 chars, 0/9 templating signals)",
+    "voice_check": "PASS (0 FAIL, 0 WARN, 435 chars, 0/9 templating signals)",
     "precut": "PASS (exit 0)",
     "effort": "PASS (exit 0, careful=10.0, thorough=100.0)",
     "tells": "PASS (exit 0)",
@@ -82,7 +82,7 @@
     "cut": "PASS (exit 0)"
   },
   "md5": {
-    "prompt.txt": "551c0c456b83528088c182c60c6b9b6e",
+    "prompt.txt": "5fe17efd39ec1a75db22e0bedf943cc6",
     "target.zip": "9bf64ad7e214fbb8bc772d050f18b9b7",
     "submission.md": "8a863c2d8925b781040c8db436b8b94f",
     "golden.zip": "3b3c053a0872b562e886e252dada0cc5"

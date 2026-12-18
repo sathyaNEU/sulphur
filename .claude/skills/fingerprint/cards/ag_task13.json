@@ -53,7 +53,7 @@
   ],
   "shell": {
     "question form": "which",
-    "second-sentence opener": "model",
+    "second-sentence opener": "grid",
     "deliverable set": "csv+py+xlsx"
   },
   "lineage_shells": [
