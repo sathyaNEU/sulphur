@@ -22,9 +22,14 @@ import pandas as pd
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
-PUB = HERE / "public_sources"
+PUB = (HERE / "public_sources") if (HERE / "public_sources").is_dir() else (HERE.parent / "target")
 sys.path.insert(0, str(REPO / ".claude" / "skills" / "stumping"))
 import corelib  # noqa: E402
+
+
+def set_data_dir(path):
+    global PUB
+    PUB = Path(path)
 
 
 def _pnum(series: pd.Series) -> pd.Series:
@@ -375,6 +380,7 @@ def load_step3_sources():
     sub = pd.read_csv(PUB / "eia930_subregion_jul_sep_2019_2026.csv", low_memory=False)
     sub = sub[sub["Balancing Authority"] == "ERCO"].copy()
     sub["Demand"] = _pnum(sub["Demand (MW)"])
+    sub["ts"] = pd.to_datetime(sub["UTC Time at End of Hour"])
     sub["dt"] = pd.to_datetime(sub["Data Date"])
     sub["year"] = sub["dt"].dt.year
     sub["month"] = sub["dt"].dt.month
@@ -382,7 +388,7 @@ def load_step3_sources():
 
     zones = ["COAS", "EAST", "FWES", "NCEN", "NRTH", "SCEN", "SOUT", "WEST"]
     piv_raw = sub.pivot_table(
-        index=["UTC Time at End of Hour", "dt", "year", "month", "hr"],
+        index=["ts", "dt", "year", "month", "hr"],
         columns="Sub-Region",
         values="Demand",
         aggfunc="first",
@@ -608,7 +614,9 @@ def combine_adequacy(r1, r2, r3, sol26_ref=None, wnd26_ref=None):
     }
 
 
-def compute_all():
+def compute_all(data_dir=None):
+    if data_dir is not None:
+        set_data_dir(data_dir)
     s1_d = load_step1_sources()
     s2_d = load_step2_sources()
     s3_d = load_step3_sources()

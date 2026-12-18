@@ -23,15 +23,15 @@
   ],
   "results": [
     "R1: Cleaned 8-zone ERCOT hourly subregion demand feed establishing Summer 2026 coincident peak load of 91,088 MW after removing single-hour telemetry spikes and real missing intervals across 141,312 records (10 pts IF)",
-    "R2: Summer 2028 grid-deliverable ERCOT supply inventory: 76,279.3 MW net dispatchable capacity, 5,334.6 MW non-storage behind-the-fence Direct_Use deduction (excluding wholesale battery charging losses), 21,971.2 MW empirical status-weighted queue additions from 2024-to-2026 vintage tracking, and 26,125.0 MW projected battery nameplate (Step 1 hard, 25 pts)",
+    "R2: Summer 2028 grid-deliverable ERCOT supply inventory: 76,279.3 MW net dispatchable capacity, 5,334.6 MW non-storage behind-the-fence Direct_Use deduction (excluding wholesale battery charging losses), 21,971.2 MW empirical status-weighted queue additions from 2024-to-2026 vintage tracking, and 26,125.0 MW projected battery net summer capability (Step 1 hard, 25 pts)",
     "R3: Evening net-load risk-hour intermittent coincidence and energy-limited storage peak-shaving: 1,606.3 MW 2026 Top-20 net-peak solar (5.54% of midday gross-peak solar), 82.74% BA/MWH battery fleet round-trip efficiency (excluding hybrid rows), and 51.57% chronological water-filling battery peak-shaving effectiveness (Step 2 hard, 25 pts)",
-    "R4: Multi-zone weather-normalized Summer 2028 peak load distribution across 31 NOAA weather years (1996-2026): 98,925 MW 90/10 peak demand, +3,863 MW P90-minus-P50 weather-tail uplift, and +3,567 MW 2024-to-2025 structural load growth (opposite sign to raw -1,682 MW drop) (Step 3 hard, 25 pts)",
-    "R5: Authoritative Summer 2028 ERCOT bulk-system adequacy posture: SEVERE_DEFICIT (+3.08% PRM in [0.0%, 7.5%), P10-P90 weather range [+3.08%, +10.97%] against the 13.75% NERC RML) and EMERGENCY_PROCUREMENT (+10.56 GW firm capacity shortfall in [6.0, 14.0) GW) delivered via Python ETL, CSV schedule, and Excel appraisal workbook (REC, 15 pts)"
+    "R4: Multi-zone weather-normalized Summer 2028 peak load distribution across 31 NOAA weather years (1996-2026): 98,777 MW 90/10 peak demand, +3,741 MW P90-minus-P50 weather-tail uplift, and +3,618 MW 2024-to-2025 structural load growth (opposite sign to raw -1,682 MW drop) (Step 3 hard, 25 pts)",
+    "R5: Authoritative Summer 2028 ERCOT bulk-system adequacy posture: SEVERE_DEFICIT (+3.23% PRM in [0.0%, 7.5%), P10-P90 weather range [+3.23%, +10.87%] against the 13.75% NERC RML) and EMERGENCY_PROCUREMENT (+10.39 GW firm capacity shortfall in [6.0, 14.0) GW) delivered via Python ETL, CSV schedule, and Excel appraisal workbook (REC, 15 pts)"
   ],
   "decision_type": "structural_verdict",
   "answer_unit": "named_option",
   "scoring_unit": "per certified output",
-  "answer": "ERCOT fails the 13.75% NERC Reference Margin Level for Summer 2028 under a 1-in-10 peak year: SEVERE_DEFICIT (+3.08% planning reserve margin, 101,971 MW effective supply vs 98,925 MW 90/10 peak demand; P10-P90 weather PRM band +3.08% to +10.97%) requiring EMERGENCY_PROCUREMENT of 10.56 GW firm peaking capacity.",
+  "answer": "ERCOT fails the 13.75% NERC Reference Margin Level for Summer 2028 under a 1-in-10 peak year: SEVERE_DEFICIT (+3.23% planning reserve margin, 101,971 MW effective supply vs 98,777 MW 90/10 peak demand; P10-P90 weather PRM band +3.23% to +10.87%) requiring EMERGENCY_PROCUREMENT of 10.39 GW firm peaking capacity.",
   "answer_source": "ag_task14/generator/core.py (v14 real federal EIA+NOAA public datasets)",
   "gap": [
     "population",
@@ -53,7 +53,7 @@
   "official_decoy": false,
   "validated_decoy": false,
   "stump_class": "analytical",
-  "analyst_test": "A careful analyst building the ERCOT ETL takes standard shortcuts on all three real federal feeds and lands on ADEQUATE / NO_PROCUREMENT: summing face-value EIA-860M planned queues without empirical 2024-to-2026 vintage completion rates and omitting non-storage EIA-923 Schedule 7 behind-the-fence Direct_Use inflates supply by over 14 pp; evaluating solar at midday gross peak (29,000 MW vs 1,606 MW post-sunset net-load peak) and crediting utility batteries at 100% nameplate MW instead of chronological energy-limited water-filling peak-shaving inflates effective supply by 48 pp; and taking flat Summer 2026 peak or a raw unadjusted annual trend misses the +3,567 MW structural growth masked by cool 2025 weather and the +3,863 MW 1-in-10 weather-tail uplift.",
+  "analyst_test": "A careful analyst building the ERCOT ETL takes standard shortcuts on all three real federal feeds and lands on ADEQUATE / NO_PROCUREMENT: summing face-value EIA-860M planned queues without empirical 2024-to-2026 vintage completion rates and omitting non-storage EIA-923 Schedule 7 behind-the-fence Direct_Use inflates supply by over 14 pp; evaluating solar at midday gross peak (29,000 MW vs 1,606 MW post-sunset net-load peak) and crediting utility batteries at 100% nameplate MW instead of chronological energy-limited water-filling peak-shaving inflates effective supply by 48 pp; and taking flat Summer 2026 peak or a raw unadjusted annual trend misses the +3,618 MW structural growth masked by cool 2025 weather and the +3,741 MW 1-in-10 weather-tail uplift.",
   "domain_test": "Every step turns on bulk electric power system resource adequacy physics and U.S. federal power-sector reporting conventions: behind-the-fence industrial self-generation versus wholesale battery charging losses in EIA-923 Schedule 7 and interconnection queue attrition in EIA-860M/EIA-860; evening duck-curve net-load risk shifting solar coincidence by 18x and imposing energy-duration limits on short-duration BESS peak-shaving in EIA-930/860/923; and coincident multi-zone cooling-degree load normalization replayed over 31 Texas NOAA summer weather years against the 13.75% NERC Reference Margin Level. Swapping energy-systems nouns into another industry breaks every electric-grid adequacy identity.",
   "layer2_family": "field_method",
   "layer2_pattern": "own:ercot_multiagency_btf_queue_netload_waterfill_weather_replay",
@@ -106,7 +106,7 @@
     "source": "U.S. Energy Information Administration (EIA-930 Hourly Electric Grid Monitor Subregion Demand, 2019-2026, Public Domain)"
   },
   "driver": "Evaluating whether a regional bulk electric grid meets its reference reserve margin under a 1-in-10 summer peak combines three genuinely distinct empirical analyses on public federal archives: cross-agency entity and vintage reconciliation separating non-storage behind-the-fence self-use from wholesale storage charging losses and empirically discounting interconnection queues by realized multi-vintage completion rates; evening net-load peak definition and chronological energy-limited water-filling dispatch for short-duration battery peak-shaving constrained by empirical fleet duration and BA/MWH round-trip efficiency; and coincident multi-zone weather-normalized load growth modeling replayed across three decades of historical weather years to quantify the 90/10 peak demand distribution.",
-  "driver_concrete": "ERCOT faces a Summer 2028 SEVERE_DEFICIT (+3.08% PRM, P10-P90 weather band +3.08% to +10.97%) and EMERGENCY_PROCUREMENT (+10.56 GW firm shortfall vs 13.75% RML) after reconciling 5,334.6 MW non-storage BTF and 21,971.2 MW empirical queue additions, 5.54% evening net-load solar ratio and 51.57% energy-limited BESS peak-shaving, and 98,925 MW 31-year weather-replay 90/10 peak demand.",
+  "driver_concrete": "ERCOT faces a Summer 2028 SEVERE_DEFICIT (+3.23% PRM, P10-P90 weather band +3.23% to +10.87%) and EMERGENCY_PROCUREMENT (+10.39 GW firm shortfall vs 13.75% RML) after reconciling 5,334.6 MW non-storage BTF and 21,971.2 MW empirical queue additions, 5.54% evening net-load solar ratio and 51.57% energy-limited BESS peak-shaving, and 98,777 MW 31-year weather-replay 90/10 peak demand.",
   "stump": "Standard planning workflows miss all three real federal pitfalls and report a comfortable reserve surplus (ADEQUATE / NO_PROCUREMENT): counting raw operating/standby units and face-value queues without Schedule 7 non-storage BTF or vintage completion rates; crediting solar at midday gross peak and batteries at 100% nameplate MW instead of post-sunset net-load water-filling; and taking flat 2026 or unadjusted raw peak trends that miss weather-masked 2024-to-2025 structural growth and the 1-in-10 weather tail.",
   "lineage": [
     {
@@ -678,5 +678,5 @@
       "unused_distractor"
     ]
   },
-  "registered": "2026-12-18T03:32:46Z"
+  "registered": "2026-12-18T04:39:56Z"
 }

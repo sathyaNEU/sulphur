@@ -1,0 +1,336 @@
+{
+  "rubric": "v6",
+  "steps": {
+    "Step1": {
+      "title": "Cross-agency grid-deliverable fleet and multi-vintage empirical queue reconciliation",
+      "hard": true,
+      "share": 25.0
+    },
+    "Step2": {
+      "title": "Evening net-load coincidence and chronological energy-limited battery peak-shaving",
+      "hard": true,
+      "share": 25.0
+    },
+    "Step3": {
+      "title": "Multi-zone coincident weather-normalized 90/10 Summer 2028 peak demand replay",
+      "hard": true,
+      "share": 25.0
+    }
+  },
+  "results": [
+    {
+      "id": "R1",
+      "name": "Coincident 2026 peak",
+      "graded_as": "Instruction following",
+      "figure": "R1_coinc_2026_mw",
+      "depends": [],
+      "golden": 91088,
+      "band": [
+        91083,
+        91093
+      ],
+      "passes": {
+        "quick": 95308,
+        "careful": 91088,
+        "thorough": 91088
+      }
+    },
+    {
+      "id": "R2",
+      "name": "Deliverable fleet and queue",
+      "graded_as": "Ask 1 (Step 1)",
+      "step": "Step1",
+      "figure": "R2_disp_2028_mw",
+      "depends": [],
+      "golden": 76279.3,
+      "band": [
+        73991.0,
+        78567.7
+      ],
+      "precedent": [
+        "L08"
+      ],
+      "passes": {
+        "quick": 85208.7,
+        "careful": 85208.7,
+        "thorough": 76279.3
+      }
+    },
+    {
+      "id": "R3",
+      "name": "Evening net-load and BESS shaving",
+      "graded_as": "Ask 2 (Step 2)",
+      "step": "Step2",
+      "figure": "R3_bess_eff_pct",
+      "depends": [],
+      "golden": 51.57,
+      "band": [
+        45.0,
+        61.5
+      ],
+      "precedent": [
+        "L28"
+      ],
+      "passes": {
+        "quick": 100.0,
+        "careful": 100.0,
+        "thorough": 51.57
+      }
+    },
+    {
+      "id": "R4",
+      "name": "Weather-normalized 90/10 peak",
+      "graded_as": "Ask 3 (Step 3)",
+      "step": "Step3",
+      "figure": "R4_peak_90_10_mw",
+      "depends": [],
+      "golden": 98777,
+      "band": [
+        95814.0,
+        101740.0
+      ],
+      "precedent": [
+        "L01"
+      ],
+      "passes": {
+        "quick": 91088.0,
+        "careful": 91088.0,
+        "thorough": 98777
+      }
+    },
+    {
+      "id": "R5",
+      "name": "Adequacy posture and shortfall",
+      "graded_as": "Recommendation",
+      "figure": "R5_call",
+      "depends": [
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "golden": "SEVERE_DEFICIT / EMERGENCY_PROCUREMENT",
+      "precedent": [
+        "L11"
+      ],
+      "passes": {
+        "quick": "ADEQUATE / NO_PROCUREMENT",
+        "careful": "ADEQUATE / NO_PROCUREMENT",
+        "thorough": "SEVERE_DEFICIT / EMERGENCY_PROCUREMENT"
+      }
+    }
+  ],
+  "hints": [
+    {
+      "sentence": "Reconcile EIA-923 Schedule 7 non-storage behind-the-fence Direct_Use and 2024-to-2026 empirical queue completion rates.",
+      "rescues": [
+        "R2"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "name": "the golden",
+      "answer": "SEVERE_DEFICIT / EMERGENCY_PROCUREMENT",
+      "golden": true
+    },
+    {
+      "name": "S1 dropped alone (face queue, no BTF)",
+      "answer": "ADEQUATE / NO_PROCUREMENT"
+    },
+    {
+      "name": "S2 dropped alone (midday solar, 100% BESS)",
+      "answer": "ADEQUATE / NO_PROCUREMENT"
+    },
+    {
+      "name": "S3 dropped alone (flat 2026 peak)",
+      "answer": "MODERATE_DEFICIT / TARGETED_RFP"
+    },
+    {
+      "name": "generous over-correction",
+      "answer": "CRITICAL_EMERGENCY / SYSTEM_EMERGENCY_INTERVENTION"
+    }
+  ],
+  "forcing": {
+    "kind": "numeric",
+    "line": 7.5,
+    "golden_side": "below",
+    "golden_family": [
+      {
+        "name": "cross_step_variant_1",
+        "value": 3.23
+      },
+      {
+        "name": "cross_step_variant_2",
+        "value": 1.8
+      },
+      {
+        "name": "cross_step_variant_3",
+        "value": 3.45
+      },
+      {
+        "name": "cross_step_variant_4",
+        "value": 5.04
+      },
+      {
+        "name": "cross_step_variant_5",
+        "value": 2.14
+      },
+      {
+        "name": "cross_step_variant_6",
+        "value": 3.84
+      },
+      {
+        "name": "cross_step_variant_7",
+        "value": 3.72
+      },
+      {
+        "name": "cross_step_variant_8",
+        "value": 1.0
+      },
+      {
+        "name": "cross_step_variant_9",
+        "value": 0.9
+      },
+      {
+        "name": "cross_step_variant_10",
+        "value": 1.68
+      },
+      {
+        "name": "cross_step_variant_11",
+        "value": 3.54
+      },
+      {
+        "name": "cross_step_variant_12",
+        "value": 2.78
+      }
+    ],
+    "shortcuts": [
+      {
+        "name": "S1 dropped alone (face queue, no BTF)",
+        "value": 17.4
+      },
+      {
+        "name": "S2 dropped alone (midday solar, 100% BESS)",
+        "value": 51.28
+      },
+      {
+        "name": "S3 dropped alone (flat 2026 peak)",
+        "value": 11.95
+      },
+      {
+        "name": "rigorous standard route",
+        "value": 26.87
+      },
+      {
+        "name": "reflex route (all hurried)",
+        "value": 96.67
+      }
+    ],
+    "perturbations": [
+      {
+        "input": "Step 1 ERCO unit-count queue rates",
+        "value": 3.4
+      },
+      {
+        "input": "Step 1 strict TS/U/V queue cutoff",
+        "value": 3.46
+      },
+      {
+        "input": "Step 2 operable-only 1.55 hr BESS duration",
+        "value": 2.43
+      },
+      {
+        "input": "Step 2 empirical 2026 BESS dispatch (49.71%)",
+        "value": 2.75
+      },
+      {
+        "input": "Step 3 aggregate 2021-2026 trend bootstrap",
+        "value": 2.56
+      },
+      {
+        "input": "Step 3 8-zone deterministic 31-yr replay",
+        "value": 4.78
+      }
+    ]
+  },
+  "factorial": {
+    "profile": "each",
+    "golden_answer": "SEVERE_DEFICIT / EMERGENCY_PROCUREMENT",
+    "reflex_route": {
+      "answer": "ADEQUATE / NO_PROCUREMENT"
+    },
+    "judgments": [
+      {
+        "id": "J1",
+        "name": "Non-storage Schedule 7 BTF and 2024->2026 empirical queue realization",
+        "kind": "stump",
+        "step": "Step1",
+        "precedent": [
+          "L08"
+        ],
+        "dropped": {
+          "answer": "ADEQUATE / NO_PROCUREMENT",
+          "results_moved": [
+            "R2"
+          ]
+        },
+        "alone": {
+          "answer": "ADEQUATE / NO_PROCUREMENT",
+          "results_rescued": [
+            "R2"
+          ]
+        }
+      },
+      {
+        "id": "J2",
+        "name": "Evening net-load solar coincidence and water-filling BA/MWH BESS peak-shaving",
+        "kind": "stump",
+        "step": "Step2",
+        "precedent": [
+          "L28"
+        ],
+        "dropped": {
+          "answer": "ADEQUATE / NO_PROCUREMENT",
+          "results_moved": [
+            "R3"
+          ]
+        },
+        "alone": {
+          "answer": "ADEQUATE / NO_PROCUREMENT",
+          "results_rescued": [
+            "R3"
+          ]
+        }
+      },
+      {
+        "id": "J3",
+        "name": "Multi-zone coincident weather-normalized 31-year 90/10 peak demand replay",
+        "kind": "stump",
+        "step": "Step3",
+        "precedent": [
+          "L01"
+        ],
+        "dropped": {
+          "answer": "MODERATE_DEFICIT / TARGETED_RFP",
+          "results_moved": [
+            "R4"
+          ]
+        },
+        "alone": {
+          "answer": "ADEQUATE / NO_PROCUREMENT",
+          "results_rescued": [
+            "R4"
+          ]
+        }
+      },
+      {
+        "id": "J4",
+        "name": "Clean 2021-07-12 East-zone telemetry spike and compute coincident 2026 peak",
+        "kind": "reflex",
+        "precedent": [
+          "R01"
+        ]
+      }
+    ]
+  }
+}

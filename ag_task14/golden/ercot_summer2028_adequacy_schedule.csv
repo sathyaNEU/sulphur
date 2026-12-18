@@ -1,0 +1,34 @@
+section,metric_code,metric_label,value,unit,basis_or_note
+EXECUTIVE_CALL,ADEQUACY_POSTURE_90_10,Summer 2028 Adequacy Posture (90/10 Planning Basis),SEVERE_DEFICIT,code,"PRM in [0.0%, 7.5%) vs 13.75% NERC RML"
+EXECUTIVE_CALL,PROCUREMENT_TIER_90_10,Summer 2028 Procurement Action Tier (90/10 Basis),EMERGENCY_PROCUREMENT,code,"Shortfall in [6.0, 14.0) GW vs 13.75% RML"
+EXECUTIVE_CALL,PRM_2028_90_10_PCT,Summer 2028 Planning Reserve Margin (90/10),3.23,%,Effective supply vs 90/10 coincident peak
+EXECUTIVE_CALL,SHORTFALL_VS_RML_90_10_GW,Firm Peaking Shortfall vs 13.75% NERC RML (90/10),10.39,GW,(1.1375 * Peak_90_10 - EffSup) / 1000
+EXECUTIVE_CALL,EFFECTIVE_SUPPLY_2028_MW,Summer 2028 Effective Grid-Deliverable Supply,101970.9,MW,Dispatchable + Net-Peak Solar/Wind + Water-Filled BESS
+WEATHER_DISTRIBUTION,PEAK_P10_2028_MW,Summer 2028 Coincident Peak Load (P10 Mild Weather),91973,MW,"31-year NOAA replay (1996-2026), seed 20280701"
+WEATHER_DISTRIBUTION,PRM_P10_2028_PCT,Summer 2028 Planning Reserve Margin (P10 Weather),10.87,%,Posture: MODERATE_DEFICIT
+WEATHER_DISTRIBUTION,SHORTFALL_P10_2028_GW,Firm Shortfall vs 13.75% RML (P10 Weather),2.65,GW,Tier: TARGETED_RFP
+WEATHER_DISTRIBUTION,PEAK_P50_2028_MW,Summer 2028 Coincident Peak Load (50/50 Normal),95036,MW,Median across 31 Texas summer weather years
+WEATHER_DISTRIBUTION,PRM_P50_2028_PCT,Summer 2028 Planning Reserve Margin (50/50 Weather),7.30,%,Posture: SEVERE_DEFICIT
+WEATHER_DISTRIBUTION,SHORTFALL_P50_2028_GW,Firm Shortfall vs 13.75% RML (50/50 Weather),6.13,GW,Tier: EMERGENCY_PROCUREMENT
+WEATHER_DISTRIBUTION,PEAK_P90_2028_MW,Summer 2028 Coincident Peak Load (90/10 Planning),98777,MW,1-in-10 summer peak load planning basis
+WEATHER_DISTRIBUTION,PEAK_P95_2028_MW,Summer 2028 Coincident Peak Load (95/5 Extreme),99771,MW,1-in-20 summer peak sensitivity
+WEATHER_DISTRIBUTION,PRM_P95_2028_PCT,Summer 2028 Planning Reserve Margin (95/5 Extreme),2.21,%,Posture: SEVERE_DEFICIT
+FLEET_AND_QUEUE,DISP_2028_MW,Net Grid-Deliverable Dispatchable Capacity (2028),76279.3,MW,"Active OP net of retirements, non-storage BTF, and weighted queue"
+FLEET_AND_QUEUE,NONSTORAGE_BTF_MW,Non-Storage Behind-the-Fence Direct_Use Deduction,5334.6,MW,EIA-923 Schedule 7 (excludes wholesale battery charging losses)
+FLEET_AND_QUEUE,EXP_QUEUE_ADD_MW,Empirical Status-Weighted Queue Additions (<=2028-06),21971.2,MW,Weighted from 47185.0 MW face queue using 2024->2026 rates
+FLEET_AND_QUEUE,BAT_2028_MW,"Projected Grid-Deliverable Battery Capability (2028, Net Summer)",26125.0,MW,"Existing OP + empirical weighted planned BESS (net summer, fallback nameplate)"
+FLEET_AND_QUEUE,SOL_2028_MW,"Projected Grid-Deliverable Solar Capability (2028, Net Summer)",45595.2,MW,Existing OP net BTF + empirical weighted planned solar
+FLEET_AND_QUEUE,WND_2028_MW,"Projected Grid-Deliverable Wind Capability (2028, Net Summer)",42186.6,MW,Existing OP net BTF + empirical weighted planned wind
+FLEET_AND_QUEUE,SCHEDULED_RETIREMENTS_MW,Scheduled ERCO Retirements Through June 2028,420.0,MW,Excluded from Summer 2028 active fleet
+NET_LOAD_AND_STORAGE,NET_PEAK_SOL_2026_MW,2026 Top-20 Evening Net-Load Peak Solar Output,1606.3,MW,Mean HE 20.9 vs 29000.0 MW midday gross peak
+NET_LOAD_AND_STORAGE,SOL_NET_TO_GROSS_RATIO_PCT,Evening Net-Peak to Midday Gross-Peak Solar Ratio,5.54,%,18.1x post-sunset solar drop
+NET_LOAD_AND_STORAGE,NET_PEAK_WND_2026_MW,2026 Top-20 Evening Net-Load Peak Wind Output,9700.2,MW,Observed EIA-930 wind generation at net-load peak hours
+NET_LOAD_AND_STORAGE,BESS_FLEET_RTE_PCT,Battery Fleet Round-Trip Efficiency (BA/MWH Only),82.74,%,191 BA/MWH plants in EIA-923 (excludes hybrid GT/WT/PV)
+NET_LOAD_AND_STORAGE,BESS_BLENDED_DURATION_HR,Blended Battery Fleet Nameplate Energy Duration,1.7259,hr,Operable 1.5512 hr; proposed 2.2575 hr
+NET_LOAD_AND_STORAGE,BESS_PEAK_SHAVING_EFF_PCT,Chronological Water-Filling BESS Peak-Shaving Effectiveness,51.57,%,Top-40 overall net-load peak days (2023-2026); observed 2026 dispatch 49.71%
+NET_LOAD_AND_STORAGE,EFF_SOL_2028_MW,Summer 2028 Effective Solar Contribution,2173.3,MW,Scaled at 4.77% net-peak coincidence
+NET_LOAD_AND_STORAGE,EFF_WND_2028_MW,Summer 2028 Effective Wind Contribution,10045.2,MW,Scaled at 23.81% net-peak coincidence
+NET_LOAD_AND_STORAGE,EFF_BAT_2028_MW,Summer 2028 Effective Battery Peak-Shaving Contribution,13473.0,MW,Bat_2028 * chronological water-filling effectiveness
+DEMAND_AND_CONFORMATION,WEATHER_TAIL_UPLIFT_MW,Weather-Tail Peak Uplift (P90 minus P50),3741,MW,Extreme summer heat tail across 31 NOAA weather years
+DEMAND_AND_CONFORMATION,STRUCT_GROWTH_24_25_MW,2024-to-2025 Weather-Normalized Structural Growth,3618,MW,Raw annual peak moved -1682 MW due to mild 2025 weather
+DEMAND_AND_CONFORMATION,COINC_2026_PEAK_MW,Cleaned 2026 Coincident 8-Zone ERCOT Peak Load,91088,MW,Non-coincident sum 95308 MW; 1 spike cleaned

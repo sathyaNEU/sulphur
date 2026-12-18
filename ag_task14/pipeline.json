@@ -1,17 +1,29 @@
 {
   "task": "ag_task14",
   "architecture": "v14",
-  "status": "DRAWN",
+  "status": "READY",
   "doctrine": "throughout",
   "domain": "energy-systems-utilities",
   "subdomain": "grid-reliability-outage-analysis",
   "analysis_type": "etl",
   "drawn": "2026-12-17",
+  "ready_date": "2026-12-18",
   "core_level": 5,
   "prompt_rewritten": false,
+  "leak_verdict": "CLEAN",
+  "determinism_verdict": "DETERMINISTIC",
+  "determinism_disposition": "APPROVE",
+  "containers_gate": "PASS",
+  "digests": {
+    "prompt_md5": "204137beebfca75d52464af74a097a74",
+    "target_zip_md5": "4259b3525bef1d15c13ed4a76a6071fe",
+    "golden_zip_md5": "024a789cfd5a0afcf3a40936adf21cd6",
+    "submission_md5": "153d6b76f8dce6300be3065febc42fc0"
+  },
   "history": [
     "v2-v11 retired after platform runs",
     "v12 tested 2026-12-17 on platform Response 1 (ON_CALL DIAL_220MW; R259/R260/L173); retired",
-    "v13 retired prior to upload under 2026-12-17 planted model race ban; re-rooted to v14"
+    "v13 retired prior to upload under 2026-12-17 planted model race ban; re-rooted to v14",
+    "v14 READY 2026-12-18: 16/16 gates PASS (0 FAIL), leak-reader CLEAN, determinism-judge Pass 2 APPROVE (DETERMINISTIC, 0 must_fix), containers PASS (0 FAIL, 0 WARN)"
   ]
 }
