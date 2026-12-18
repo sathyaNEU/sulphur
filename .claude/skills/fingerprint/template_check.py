@@ -651,71 +651,6 @@ _CONTEST_PATTERNS = [
 ]
 
 
-def _check_planted_model_race_generated(card, note_text, meta_obj=None, pack_txt=""):
-    """Check Q1 of 2026-12-17 client policy: did author code generate deciding outcome columns?"""
-    hits = []
-    sk_spine = (card or {}).get("spine") or {}
-    spine_src = str(sk_spine.get("source") or "").strip()
-    if re.match(r"^(?:generated|synthetic|simulated)\b", spine_src, re.I):
-        hits.append("card.spine.source=%s" % spine_src)
-
-    # Check metadata.json provenance if available (handles both dict and list 'files' layouts)
-    if isinstance(meta_obj, dict):
-        top_src = str(meta_obj.get("source") or "")
-        if top_src and _SYNTH_META_RE.search(top_src):
-            hits.append("metadata.source_declares_synthetic")
-        distractors = set(meta_obj.get("distractor_files") or [])
-        files_meta = meta_obj.get("files") or {}
-        file_entries = []
-        if isinstance(files_meta, dict):
-            file_entries = list(files_meta.items())
-        elif isinstance(files_meta, list):
-            for item in files_meta:
-                if isinstance(item, dict):
-                    fn = str(item.get("file") or item.get("filename") or item.get("name") or item.get("path") or "")
-                    if fn:
-                        if str(item.get("role") or "").lower() == "distractor":
-                            distractors.add(fn)
-                        file_entries.append((fn, item))
-        if file_entries:
-            synth_emp = []
-            real_emp = []
-            for fname, info in file_entries:
-                if fname in distractors:
-                    continue
-                ext = Path(fname).suffix.lower()
-                if ext not in _EMPIRICAL_EXTS:
-                    continue
-                if isinstance(info, dict):
-                    blob = " ".join(str(info.get(k) or "") for k in ("source", "creation_method", "license", "notes", "provenance"))
-                else:
-                    blob = str(info or "")
-                is_syn = bool(_SYNTH_META_RE.search(blob))
-                is_real = bool(_REAL_PUBLIC_RE.search(blob)) and not is_syn
-                if is_syn:
-                    synth_emp.append(fname)
-                elif is_real:
-                    real_emp.append(fname)
-            if synth_emp and real_emp:
-                hits.append("partial_synthetic_deciding_streams(%d synthetic vs %d real: %s)" % (
-                    len(synth_emp), len(real_emp), ", ".join(sorted(synth_emp)[:3])))
-            elif synth_emp:
-                hits.append("metadata_empirical_files_simulated(%d files: %s)" % (
-                    len(synth_emp), ", ".join(sorted(synth_emp)[:3])))
-
-    # Check DESIGN_NOTE.md (catches synthetic designs at Stage 2 before metadata.json exists)
-    if note_text:
-        head_and_brief = note_text[:4000] + "\n" + _section(note_text, "Build brief") + "\n" + _section(note_text, "Stump core")
-        if _SYNTH_NOTE_RE.search(head_and_brief):
-            hits.append("design_note_declares_generated_or_synthetic_data")
-
-    # Check pack.py / build.py generating outcome columns with RNG
-    if pack_txt and _PACK_RNG_RE.search(pack_txt):
-        hits.append("pack_py_synthesizes_data_with_rng")
-
-    return hits
-
-
 def _check_planted_model_race_contest(doc_blobs, note_text="", sub_txt=""):
     """Check Q2 of 2026-12-17 client policy: does a rule file or reference prescribe a model contest?"""
     hits = []
@@ -816,7 +751,7 @@ def evaluate(task_arg, enforce_all=False):
             if is_appr or is_retired:
                 msg += " (grandfathered settled status %s)" % (status or "approved")
             else:
-                msg += " (RED FLAG pre-%s live build: review/rebuild on real public data before submitting)" % PLANTED_RACE_FROM
+                msg += " (RED FLAG pre-%s live build: review/rebuild before submitting)" % PLANTED_RACE_FROM
         findings.append({"level": level, "rule": rule, "msg": msg, "fix": fix})
 
     if card is None:
@@ -839,7 +774,7 @@ def evaluate(task_arg, enforce_all=False):
     if len(tells) >= 3:
         add("BLOCK", "template.cleaning_boilerplate",
             "stacks %d/4 tells of the retired boilerplate cleaning opening (%s)" % (len(tells), ", ".join(tells)),
-            "change the data layout and cleaning role (Michael 2026-12-13): replace boilerplate retries/TEST rows/mixed ISO-DMY/admin CSV distractors with authentic real-data cleaning and linkage judgments")
+            "change the data layout and cleaning role (Michael 2026-12-13): replace boilerplate retries/TEST rows/mixed ISO-DMY/admin CSV distractors with authentic domain cleaning and linkage judgments")
     elif len(tells) == 2:
         add("WARN", "template.cleaning_boilerplate",
             "uses 2/4 tells of the boilerplate cleaning opening (%s); vary Layer-1 hygiene so tasks do not open the same way" % ", ".join(tells))

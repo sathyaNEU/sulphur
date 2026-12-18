@@ -42,7 +42,7 @@ import zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 V4_HARDENED_FROM = "2026-11-23T21:00:00Z"
-REAL_DATA_FROM = "2026-12-17"
+GEN2_TELL_FROM = "2026-12-17"
 
 # Accounting/identity column name patterns where |r| ~ 1 is expected and benign (e.g. total vs sum, kg vs tonnes)
 BENIGN_HIGH_R = (
@@ -84,7 +84,7 @@ def is_enforced(d):
     return False
 
 
-def is_real_data_enforced(d):
+def is_gen2_enforced(d):
     """True for draws on or after 2026-12-17 (not already APPROVED/RETIRED), enforcing anti-templating-audit-2026-12-17.md."""
     t = os.path.basename(d)
     card = os.path.join(REPO, ".claude", "skills", "fingerprint", "cards", t + ".json")
@@ -97,7 +97,7 @@ def is_real_data_enforced(d):
         pass
     try:
         drawn = str(json.load(open(card, encoding="utf-8")).get("drawn") or "")[:10]
-        if drawn and drawn >= REAL_DATA_FROM:
+        if drawn and drawn >= GEN2_TELL_FROM:
             return True
     except Exception:
         pass
@@ -164,7 +164,7 @@ def scan_core_source(core_path, real_data_strict=False):
             "FAIL" if real_data_strict else "WARN",
             "core.py defines %d disjoint stream/world simulators (%s): build from real public data or ONE unified "
             "real-world-mirroring operational system, never disjoint per-step simulator toys (draws >= %s)"
-            % (len(sim_defs), ", ".join(sim_defs), REAL_DATA_FROM),
+            % (len(sim_defs), ", ".join(sim_defs), GEN2_TELL_FROM),
         ))
 
     # 5. Textbook standard-normal random-toy tell paired with exact round synthetic grid sizes
@@ -354,7 +354,7 @@ def main(argv):
         print("no task folder at %s" % d)
         return 2
     enforced = force or is_enforced(d)
-    real_strict = force or is_real_data_enforced(d)
+    real_strict = force or is_gen2_enforced(d)
     findings = []
     findings += scan_core_source(os.path.join(d, "generator", "core.py"), real_data_strict=real_strict)
     findings += scan_target_zip(os.path.join(d, "target.zip"))

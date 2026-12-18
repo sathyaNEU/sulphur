@@ -44,7 +44,7 @@ CLOSED = os.path.join(HERE, "corpus", "closed_strategies.json")
 CARDS = os.path.join(HERE, "cards")
 RULE_FROM = "2026-11-11T15:58:00Z"
 COMBINATION_RULE_FROM = "2026-12-13"
-REAL_DATA_STEP_RULE_FROM = "2026-12-17"
+GEN2_STEP_RULE_FROM = "2026-12-17"
 LIST_KEYS = ("lessons", "mechanisms", "detection", "moves", "file_roles")
 VOCAB_OF = {"decision_form": "decision_forms", "answer_pattern": "answer_patterns",
             "combination_structure": "combination_structures", "step_kinds": "step_kinds",
@@ -527,10 +527,10 @@ def findings(cand, cards, vocab=None, enforce_closed=True, force_strict=False):
         # Step-kind diversity & max-1 model-choice rule (2026-12-17 client ruling on f8e700dc):
         # Every new draw/rebuild must mix genuinely different step kinds and have AT MOST ONE model_or_estimator_choice step.
         skinds = sk.get("step_kinds")
-        if force_strict or drawn_str >= REAL_DATA_STEP_RULE_FROM:
+        if force_strict or drawn_str >= GEN2_STEP_RULE_FROM:
             if not isinstance(skinds, list) or len(skinds) < 3:
                 add("BLOCK", "skeleton.step_kinds_missing",
-                    "cards drawn on or after %s must declare skeleton.step_kinds (one key per independent step, >= 3 entries from skeleton_vocab.json step_kinds)" % REAL_DATA_STEP_RULE_FROM,
+                    "cards drawn on or after %s must declare skeleton.step_kinds (one key per independent step, >= 3 entries from skeleton_vocab.json step_kinds)" % GEN2_STEP_RULE_FROM,
                     [],
                     "classify each independent step honestly in skeleton.step_kinds (definition_or_measurement_judgment, reconciliation_or_entity_linkage, attribution_or_causal_analysis, model_or_estimator_choice, decision_or_tradeoff_analysis)")
             else:
@@ -546,7 +546,7 @@ def findings(cand, cards, vocab=None, enforce_closed=True, force_strict=False):
                         "declares %d model_or_estimator_choice steps (%s): client ruling 2026-12-17 allows AT MOST ONE model-choice step per task"
                         % (n_model, ", ".join(skinds)),
                         skinds,
-                        "replace extra model-choice tricks with a real-data definition/measurement judgment, entity/linkage reconciliation, attribution/causal question, or operational decision trade-off")
+                        "replace extra model-choice tricks with a definition/measurement judgment, entity/linkage reconciliation, attribution/causal question, or operational decision trade-off")
 
     # House shell check: never neutered by GENERIC_PATTERNS, and from 2026-12-17 onward GENERIC_FORMS
     # can no longer evade recency or corpus-wide saturation.
@@ -566,7 +566,7 @@ def findings(cand, cards, vocab=None, enforce_closed=True, force_strict=False):
     ]
     recent_forms.sort(reverse=True)
     recent_same_form = [t for _, t, df in recent_forms[:4] if df == form]
-    if enforce_closed and form and (force_strict or drawn_str >= REAL_DATA_STEP_RULE_FROM) and len(recent_same_form) >= 2:
+    if enforce_closed and form and (force_strict or drawn_str >= GEN2_STEP_RULE_FROM) and len(recent_same_form) >= 2:
         add("BLOCK", "skeleton.house_shell",
             "decision form %s repeats %d of the last 4 live/committed draws (%s): vary the decision frame even for common forms"
             % (form, len(recent_same_form), ", ".join(recent_same_form)),
@@ -597,7 +597,7 @@ def findings(cand, cards, vocab=None, enforce_closed=True, force_strict=False):
             [c.get("task") for c in live][:8],
             "switch to an under-used decision form")
     elif form and len(live) >= 4:
-        lv_hs = "BLOCK" if (enforce_closed and (force_strict or drawn_str >= REAL_DATA_STEP_RULE_FROM)) else "WARN"
+        lv_hs = "BLOCK" if (enforce_closed and (force_strict or drawn_str >= GEN2_STEP_RULE_FROM)) else "WARN"
         add(lv_hs, "skeleton.house_shell",
             "decision form %s is already on %d live/committed builds; vary the decision frame"
             % (form, len(live)), [c.get("task") for c in live][:8],
