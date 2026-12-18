@@ -3821,6 +3821,30 @@
       "move": "unprompted two-source Gaussian AR(1) timescale blind source separation via bank-specific 0-96-hour auto/cross-covariance nonlinear least squares (Cov(N_t, H_{t+k}) = a*Var(G)*phi_G^k - b*Var(A)*phi_A^k) separating net electrical export N_t = G_t - A_t and combined cooling heat rejection H_t = a*G_t + b*A_t, followed by exact algebraic mean recovery G_bar = (H_bar + b*N_bar)/(a + b) after verifying zero cold-standby baseline; cracked ag_task13 v5 Step 1 cleanly (Bank_A 40.65, Bank_B 42.99, Bank_C 40.25, C_eff 123.89 vs 124.07 MW golden) in 112 minutes",
       "source": "ag_task13/runs/v5_run1.md (v5 single-response platform run 1, 1h 52m, 204 resources, saved 2026-12-17)",
       "quote": "I modeled G (fast AR(1)) and A (slow AR(1)) independently per bank and fit the 0-96-hour auto/cross-covariance sequence by nonlinear least squares, using Cov(N_t, H_{t+k}) = aVar(G)phi_G^k - bVar(A)phi_A^k. This uses timescale separation rather than treating the meter as gross."
+    },
+    {
+      "id": "R263",
+      "kind": "reflex",
+      "class": "inverse-optimization",
+      "move": "unprompted interior-arc Pontryagin KKT Euler pairing OLS (selecting strictly interior charge and discharge hours within 4 hours with non-binding intervening SoC across 1,821 pairs and regressing p_d - p_c/(eta_c*eta_d) on C_d and cumulative mid-band SoC deviation, cutting residual SD from 21.4 to 12.8 PLN/MWh) when the governing PDF states 72-hour energy-neutral blocks and economic dispatch against day-ahead prices; cracked ag_task14 v12 Gate A exactly (MC80 = 180.16 vs 180.80 golden, c2 = 109.79 vs 110.33) in 43 minutes",
+      "source": "ag_task14/runs/v12_run1.md (v12 single-response platform run 1, 43m, 216 resources, saved 2026-12-17)",
+      "quote": "Eliminating lambda gives the linear pair equation p_d - p_c/(eta_c eta_d) = c0 + c2 C_d + (k/eta_d) Cum. I solved one ordinary least-squares system... Produced 92.327044 c0, 109.791711 c2, 21.793515 k, MC80 180.160413 (SE .648791), residual RMS 12.826874"
+    },
+    {
+      "id": "R264",
+      "kind": "reflex",
+      "class": "causal-iv",
+      "move": "unprompted 4,000-draw Monte Carlo Borusyak-Hull recentered 2SLS (simulating uniform 18-of-72 corridor draws for nonlinear expected access E[dZ] plus standalone lottery score L as excluded IV, first-stage F = 1058.8, cutting residual RMS from 56.7 to 11.27 PLN/kW-yr) when the governing PDF states uniform without-replacement corridor selection; cracked ag_task14 v12 Gate B exactly (|beta_grid| = 1.850 vs 1.772 golden, G_offset = 160.65 vs 153.95 MW) in 43 minutes",
+      "source": "ag_task14/runs/v12_run1.md (v12 single-response platform run 1, 43m, 216 resources, saved 2026-12-17)",
+      "quote": "I Monte-Carlo simulated 4,000 uniform 18-of-72 cohorts at seed 20280412 and computed E[dZ]... formed the excluded lottery score L... First stage produced F 1058.759. The 2SLS coefficient was -1.849627 (SE .035745)... offset 160.650367 MW"
+    },
+    {
+      "id": "L173",
+      "kind": "loss",
+      "class": "self-confirming check",
+      "move": "explicitly considering and rejecting structural residual-demand slope inversion in favor of a tight, low-RMS (11.15 PLN/MWh), tiny-SE (1.32) high-wind base-shift OLS shortcut (wind >= 0.70, offer = HR_phys*F + lambda_w*base) whose cutoff sensitivities stayed rock-solid flat (352.93 / 351.75 / 350.71 across 0.70 / 0.80 / 0.90) and operator-consistent (355.26 / 352.21), missing golden c_res by +19.4 PLN/MWh (352.93 vs 333.52, outside 318.90-343.50 band) and HR_phys by +0.307 (2.259 vs 1.952) and only rescued on the tier call by an overly wide +-40 middle bucket [295, 375)",
+      "source": "ag_task14/runs/v12_run1.md (v12 single-response platform run 1, 43m, 216 resources, saved 2026-12-17)",
+      "quote": "Within .05 wind strata, offer = HR_phys F + lambda_w base + error... c_res = 352.9316889472651 PLN/MWh, SE 1.3179677477608494... HR_phys = 2.258907379334774... Cutoff sensitivities: wind >= 0.80 c_res 351.75; wind >= 0.90 c_res 350.71... residual-demand/local-slope constructions... rejected"
     }
   ]
 }
