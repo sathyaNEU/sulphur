@@ -1,327 +1,267 @@
 #!/usr/bin/env python3
-"""Completely independent forward verifier for task4 v20 (Unified Conserved Edition).
+"""Independent clean-room verifier for task4 v21 (Alouette Geospatial AI Inc.).
 
-Imports ZERO code from core.py, pack.py, analysis.py, deliver.py, or writeup.py.
-Unzips ONLY task4/target.zip and task4/golden.zip into an isolated scratch folder,
-performs independent NFKC normalization, clinic merger tier recovery, multi-hop
-courier transfer netting, monthly vendor rebate credit netting, simplex ecological QP,
-transitive GEKS-Fisher indexing, and Vansteelandt-Xie imperfect-assay group-testing MLE
-on raw patient_age_years (sample-standardized independently), and verifies exact
-agreement against golden.zip's CSV, PPTX, and generator/figures.json.
+Reads ONLY target.zip, golden.zip, generator/figures.json, and submission.md on its own
+code path (zero imports from core.py, pack.py, or analysis.py), recomputes every graded
+Step 1, Step 2, Step 3, and Combine figure from scratch, and asserts parity across
+figures.json, the Excel workbook, the PowerPoint deck, and submission.md.
 """
-import csv
+import io
 import json
 import math
-import shutil
+import re
 import sys
 import tempfile
-import unicodedata
 import zipfile
 from pathlib import Path
 
 import numpy as np
+import openpyxl
 import pandas as pd
 from pptx import Presentation
-from scipy.optimize import minimize
+from scipy.optimize import least_squares, minimize
 from scipy.special import expit
 
 HERE = Path(__file__).resolve().parent
 TASK_DIR = HERE.parent
 
-
-def _extract_zips(work):
-    tdir = work / "t_extract"
-    gdir = work / "g_extract"
-    with zipfile.ZipFile(TASK_DIR / "target.zip") as zf:
-        zf.extractall(tdir)
-    if (tdir / "target").is_dir():
-        tdir = tdir / "target"
-    with zipfile.ZipFile(TASK_DIR / "golden.zip") as zf:
-        zf.extractall(gdir)
-    return tdir, gdir
+VERTICALS = ("Prairie-Wheat", "Laurentian-Flood", "Boreal-Timber", "Coastal-Delta")
+CEILINGS = {"Prairie-Wheat": 5.40, "Laurentian-Flood": 6.20, "Boreal-Timber": 7.50, "Coastal-Delta": 6.85}
+Z_90 = 1.2815515655446004
+N_V4, D_V4 = 1.8, 16.0
+N_V5, D_V5 = 12.0, 96.0
 
 
-def _solve_simplex_qp_independent(N_mat, V_mat):
-    """Independent SLSQP column-simplex solver minimizing ||N - Pi @ V||_F^2."""
-    L, T = N_mat.shape
-    G = V_mat.shape[0]
-    if L == 1:
-        return np.ones((1, G), dtype=float)
-    sc = max(1.0, float(np.mean(V_mat)))
-    Ns, Vs = N_mat / sc, V_mat / sc
-
-    def obj(x):
-        Pi = x.reshape(L, G)
-        r = Pi @ Vs - Ns
-        return 0.5 * float(np.sum(r * r))
-
-    def grad(x):
-        Pi = x.reshape(L, G)
-        r = Pi @ Vs - Ns
-        return (r @ Vs.T).ravel()
-
-    x0 = np.full(L * G, 1.0 / L, dtype=float)
-    cons = [{"type": "eq", "fun": lambda x, g=g: float(np.sum(x.reshape(L, G)[:, g]) - 1.0)} for g in range(G)]
-    bounds = [(0.0, 1.0)] * (L * G)
-    res = minimize(obj, x0, jac=grad, method="SLSQP", bounds=bounds, constraints=cons, options={"ftol": 1e-12, "maxiter": 600})
-    Pi = np.clip(res.x.reshape(L, G), 0.0, 1.0)
-    Pi /= Pi.sum(axis=0, keepdims=True)
-    return Pi
+def _canon(s):
+    return re.sub(r"[\s\-]+", "", str(s).strip().upper())
 
 
-def _geks_fisher_independent(P_mat, Q_mat):
-    """Independent 32-month transitive GEKS-Fisher index series."""
-    K, T = P_mat.shape
-    log_F = np.zeros((T, T), dtype=float)
-    for s in range(T):
-        ps, qs = P_mat[:, s], Q_mat[:, s]
-        for t in range(T):
-            if s == t:
-                continue
-            pt, qt = P_mat[:, t], Q_mat[:, t]
-            ok = np.isfinite(ps) & np.isfinite(pt) & (qs > 0) & (qt > 0)
-            num_l = float(np.sum(pt[ok] * qs[ok]))
-            den_l = float(np.sum(ps[ok] * qs[ok]))
-            num_p = float(np.sum(pt[ok] * qt[ok]))
-            den_p = float(np.sum(ps[ok] * qt[ok]))
-            f_st = math.sqrt((num_l / den_l) * (num_p / den_p))
-            log_F[s, t] = math.log(f_st)
-    log_I = np.mean(log_F, axis=0)
-    log_I -= log_I[0]
-    return np.exp(log_I)
-
-
-def _fit_imperfect_gt_mle_independent(df_pq):
-    """Independent BFGS Vansteelandt-Xie imperfect-assay group-testing MLE using sample-standardized patient_age_years."""
-    df_pq = df_pq.sort_values(["lab_name", "pool_id", "specimen_seq"], kind="mergesort").reset_index(drop=True)
-    ages = df_pq["patient_age_years"].to_numpy(dtype=float)
-    age_mu, age_sd = float(np.mean(ages)), float(np.std(ages))
-    age_std = (ages - age_mu) / age_sd
-
+def _indep_step1(sub):
+    M = sub["M"].to_numpy(dtype=float)
+    K = sub["K"].to_numpy(dtype=float)
+    n = sub["n_eval"].to_numpy(dtype=float)
+    y = sub["y_err"].to_numpy(dtype=float)
+    p_ov = 1.0 - np.power(1.0 - 1.0 / M, K)
+    logm = np.log(M) - math.log(28.0)
     X = np.column_stack([
-        np.ones(len(df_pq), dtype=float),
-        age_std,
-        df_pq["ward_acuity_score"].to_numpy(dtype=float),
-        df_pq["regional_ili_index"].to_numpy(dtype=float),
-        df_pq["urgent_triage_flag"].to_numpy(dtype=float),
+        np.ones_like(logm), logm,
+        (sub["landcover_class"] == "Mixed-Mosaic").to_numpy(dtype=float),
+        (sub["landcover_class"] == "Edge-Complex").to_numpy(dtype=float),
+        (sub["area_bracket"] == "Medium-20-80ha").to_numpy(dtype=float),
+        (sub["area_bracket"] == "Large->80ha").to_numpy(dtype=float),
+        (sub["quarter_label"] == "Q2-Summer").to_numpy(dtype=float),
+        (sub["quarter_label"] == "Q3-Autumn").to_numpy(dtype=float),
+        (sub["quarter_label"] == "Q4-Winter").to_numpy(dtype=float),
     ])
-    pids = df_pq["pool_id"].to_numpy()
-    ch = np.flatnonzero(pids[1:] != pids[:-1]) + 1
-    starts = np.concatenate([[0], ch])
-    ends = np.concatenate([ch, [len(df_pq)]])
-    Z = df_pq["stage1_pool_positive"].to_numpy(dtype=float)[starts]
+    k = X.shape[1]
+    init = np.zeros(k + 1)
+    init[0], init[-1] = -1.85, 1.2
 
-    def nll(theta):
-        beta = theta[:5]
-        se = float(expit(theta[5]))
-        sp = float(expit(theta[6]))
-        p = np.clip(expit(X @ beta), 1e-12, 1.0 - 1e-12)
-        csum = np.concatenate([[0.0], np.cumsum(np.log(1.0 - p))])
-        p_neg = np.exp(csum[ends] - csum[starts])
-        q = np.clip(se * (1.0 - p_neg) + (1.0 - sp) * p_neg, 1e-12, 1.0 - 1e-12)
-        return -float(np.sum(Z * np.log(q) + (1.0 - Z) * np.log(1.0 - q)))
+    def nll(th):
+        ec = expit(np.clip(X @ th[:k], -8.0, 4.0))
+        mu = np.clip(ec * (1.0 - float(expit(th[-1])) * p_ov), 1e-7, 1.0 - 1e-7)
+        return -float(np.sum(y * np.log(mu) + (n - y) * np.log(1.0 - mu)))
 
-    x0 = np.array([-3.0, 0.7, 1.8, 0.7, 1.2, 2.0, 2.2], dtype=float)
-    res = minimize(nll, x0, method="BFGS", options={"gtol": 1e-7, "maxiter": 500})
-    beta = res.x[:5]
-    se = float(expit(res.x[5]))
-    sp = float(expit(res.x[6]))
-    return beta, se, sp, age_mu, age_sd
+    th = minimize(nll, init, method="BFGS").x
+    ec = expit(np.clip(X @ th[:k], -8.0, 4.0))
+    return float(np.sum(n * ec) / np.sum(n))
+
+
+def _indep_step2(sub):
+    T = sub["specfuse_v2_active"].to_numpy(dtype=float)
+    Y = sub["scene_seg_error"].to_numpy(dtype=float)
+    X = np.column_stack([
+        np.ones_like(T),
+        sub["aerosol_haze_idx"].to_numpy(dtype=float) - 0.48,
+        sub["raw_l1b_cloud_frac"].to_numpy(dtype=float) - 0.42,
+        sub["raw_l1b_snr_db"].to_numpy(dtype=float) - 22.0,
+        sub["solar_zenith_deg"].to_numpy(dtype=float) - 45.0,
+        sub["off_nadir_deg"].to_numpy(dtype=float) - 13.0,
+        (sub["station_id"] == "PrinceAlbert-SK").to_numpy(dtype=float),
+        (sub["station_id"] == "Inuvik-NT").to_numpy(dtype=float),
+    ])
+
+    def ps_nll(w):
+        p = np.clip(expit(X @ w), 1e-6, 1.0 - 1e-6)
+        return -float(np.sum(T * np.log(p) + (1.0 - T) * np.log(1.0 - p))) + 1e-4 * float(np.sum(w[1:] ** 2))
+
+    w_ps = minimize(ps_nll, np.zeros(X.shape[1]), method="BFGS").x
+    e_hat = np.clip(expit(X @ w_ps), 0.03, 0.97)
+    mu = {}
+    for arm in (0.0, 1.0):
+        idx = T == arm
+        b = np.linalg.lstsq(X[idx], np.log(Y[idx]), rcond=None)[0]
+        r = np.log(Y[idx]) - X[idx] @ b
+        mu[arm] = np.exp(X @ b) * float(np.mean(np.exp(r)))
+    psi1 = mu[1.0] + (T / e_hat) * (Y - mu[1.0])
+    psi0 = mu[0.0] + ((1.0 - T) / (1.0 - e_hat)) * (Y - mu[0.0])
+    return float(np.mean(psi1) / np.mean(psi0))
+
+
+def _indep_kruskal(counts16):
+    bits = np.array([[(c >> 3) & 1, (c >> 2) & 1, (c >> 1) & 1, c & 1] for c in range(16)], dtype=int)
+    r1, r2, r3, r4 = bits[:, 0], bits[:, 1], bits[:, 2], bits[:, 3]
+    p14 = r1 * 2 + r4
+
+    def unpack(th):
+        pi = float(expit(th[0]))
+        p21, p20 = float(expit(th[1])), float(expit(th[2]))
+        p31, p30 = float(expit(th[3])), float(expit(th[4]))
+        z1 = np.array([th[5], th[6], th[7], 0.0])
+        z1 -= np.max(z1)
+        q1 = np.exp(z1) / np.sum(np.exp(z1))
+        z0 = np.array([0.0, th[8], th[9], th[10]])
+        z0 -= np.max(z0)
+        q0 = np.exp(z0) / np.sum(np.exp(z0))
+        return pi, p21, p20, p31, p30, q1, q0
+
+    def nll(th):
+        pi, p21, p20, p31, p30, q1, q0 = unpack(th)
+        pr1 = pi * q1[p14] * np.where(r2 == 1, p21, 1 - p21) * np.where(r3 == 1, p31, 1 - p31)
+        pr0 = (1 - pi) * q0[p14] * np.where(r2 == 1, p20, 1 - p20) * np.where(r3 == 1, p30, 1 - p30)
+        return -float(np.sum(counts16 * np.log(np.clip(pr1 + pr0, 1e-12, 1.0))))
+
+    res = minimize(nll, np.array([-0.3, 1.4, -1.4, 1.4, -1.4, -1.5, -2.0, -2.0, -2.0, -2.0, -1.5]), method="BFGS")
+    pi, p21, p20, p31, p30, q1, q0 = unpack(res.x)
+    if (p21 - p20) + (p31 - p30) < 0:
+        pi, q1, q0 = 1.0 - pi, q0, q1
+    return float(pi * (q1[0] + q1[2]) + (1.0 - pi) * (q0[1] + q0[3]))
+
+
+def _indep_step3(sub_l, sub_p, anchor_rids):
+    obs_a, tru_a = [], []
+    for rid in anchor_rids:
+        sp = sub_p[sub_p["run_id"] == rid]
+        r1 = sp["heuristic_tagger_flag"].to_numpy(dtype=int)
+        r2 = sp["sar_reviewer_flag"].to_numpy(dtype=int)
+        r3 = sp["lidar_thermal_flag"].to_numpy(dtype=int)
+        r4 = sp["model_pred_flag"].to_numpy(dtype=int)
+        c16 = np.bincount((r1 << 3) | (r2 << 2) | (r3 << 1) | r4, minlength=16).astype(float)
+        obs_a.append(float(np.mean(r1 != r4)))
+        tru_a.append(_indep_kruskal(c16))
+    obs_a, tru_a = np.array(obs_a), np.array(tru_a)
+    coef = np.linalg.lstsq(np.column_stack([np.ones_like(obs_a), obs_a]), tru_a, rcond=None)[0]
+    y_inv = np.clip(coef[0] + coef[1] * sub_l["observed_tagger_error"].to_numpy(dtype=float), 1e-4, 0.999)
+    N = sub_l["params_billions"].to_numpy(dtype=float)
+    D = sub_l["tokens_billions"].to_numpy(dtype=float)
+
+    def resid(th):
+        E = float(expit(th[0]) * 0.50)
+        A = math.exp(np.clip(th[1], -8.0, 2.0))
+        al = float(expit(th[2]) * 0.85 + 0.05)
+        B = math.exp(np.clip(th[3], -8.0, 2.0))
+        be = float(expit(th[4]) * 0.85 + 0.05)
+        return (E + A * np.power(N, -al) + B * np.power(D, -be)) - y_inv
+
+    best = None
+    for ei in (-3.0, -1.6, -0.7, -0.1):
+        r = least_squares(resid, np.array([ei, -2.4, -0.5, -2.2, -0.5]))
+        if best is None or r.cost < best.cost:
+            best = r
+    th = best.x
+    E = float(expit(th[0]) * 0.50)
+    A = math.exp(np.clip(th[1], -8.0, 2.0))
+    al = float(expit(th[2]) * 0.85 + 0.05)
+    B = math.exp(np.clip(th[3], -8.0, 2.0))
+    be = float(expit(th[4]) * 0.85 + 0.05)
+    l4 = E + A * (N_V4 ** (-al)) + B * (D_V4 ** (-be))
+    l5 = E + A * (N_V5 ** (-al)) + B * (D_V5 ** (-be))
+    return float(l5 / l4), float(tru_a[-1])
 
 
 def verify():
-    work = Path(tempfile.mkdtemp(prefix="verify-task4-"))
-    try:
-        tdir, gdir = _extract_zips(work)
+    figs = json.loads((HERE / "figures.json").read_text(encoding="utf-8"))
+    sub_txt = (TASK_DIR / "submission.md").read_text(encoding="utf-8")
 
-        # Read quotes & protocol rules
-        quotes = json.loads((tdir / "consortium_equipment_quotes_fy27.json").read_text(encoding="utf-8"))
-        cap_ceiling = float(quotes["screening_protocol"]["single_facility_capital_ceiling_jpy_m"])
-        max_k = int(quotes["screening_protocol"]["max_dorfman_pool_size"])
-        capex_by = {r["lab_name"]: float(r["capex_jpy_m"]) for r in quotes["member_laboratories"]}
-        wells_by = {r["lab_name"]: float(r["annual_reaction_wells_fy27"]) for r in quotes["member_laboratories"]}
-        labs = sorted(capex_by.keys())
-        tiers = ["Tertiary_Oncology_Transplant", "Regional_Acute_Inpatient", "Community_Outpatient"]
-        l_idx = {l: i for i, l in enumerate(labs)}
-        t_idx = {t: i for i, t in enumerate(tiers)}
+    with tempfile.TemporaryDirectory() as td:
+        tdir = Path(td) / "target"
+        gdir = Path(td) / "golden"
+        with zipfile.ZipFile(TASK_DIR / "target.zip") as zf:
+            zf.extractall(tdir)
+        with zipfile.ZipFile(TASK_DIR / "golden.zip") as zf:
+            zf.extractall(gdir)
 
-        # Step 1: Intakes (NFKC district_id + latest pull_date) + Multi-hop Transfers + Clinic Mergers + Referrals + 54 FY27 Commitments
-        latest_in = {}
-        with open(tdir / "lab_specimen_intakes_fy24_fy26.csv", encoding="utf-8") as f:
-            for row in csv.DictReader(f):
-                bid = row["batch_id"]
-                pd_str = row["pull_date"]
-                d_norm = unicodedata.normalize("NFKC", row["district_id"])
-                if bid not in latest_in or pd_str > latest_in[bid][0]:
-                    latest_in[bid] = (pd_str, row["lab_name"], d_norm, row["intake_month"], int(row["specimens_received"]))
+        # Clean-room Step 1
+        amalg = dict(pd.read_csv(tdir / "municipal_amalgamations_2025.csv")[["legacy_municipality_code", "surviving_municipality_code"]].values)
+        cad = pd.read_csv(tdir / "cadastral_parcel_density_2026.tsv", sep="\t")
+        cad["mgrs_canon"] = cad["mgrs_tile_code"].map(_canon)
+        cad["muni_surv"] = cad["municipality_code"].replace(amalg)
+        sw = pd.read_csv(tdir / "v4_swath_ingest_ledger_2024_2026.csv")
+        sw = sw.sort_values("ingest_timestamp").drop_duplicates("swath_key", keep="last")
+        sw = sw[sw["ingest_status"] == "COMMITTED"].copy()
+        sw["mgrs_canon"] = sw["mgrs_tile_code"].map(_canon)
+        sw["muni_surv"] = sw["municipality_code"].replace(amalg)
+        ev = pd.read_parquet(tdir / "v4_eval_parcel_scores_2025_2026.parquet")
+        ev["mgrs_canon"] = ev["mgrs_tile_code"].map(_canon)
+        ev["muni_surv"] = ev["municipality_code"].replace(amalg)
+        keys = ["vertical", "mgrs_canon", "muni_surv", "landcover_class", "area_bracket", "quarter_label"]
+        k_agg = sw.groupby(keys, as_index=False)["swath_parcel_hits"].sum().rename(columns={"swath_parcel_hits": "K"})
+        e_agg = ev.groupby(keys, as_index=False)["seg_error_flag"].agg(n_eval="count", y_err="sum")
+        st = cad[keys + ["registered_parcel_count"]].merge(k_agg, on=keys, how="left").merge(e_agg, on=keys, how="inner")
+        st["K"] = st["K"].fillna(0)
+        st["M"] = st["registered_parcel_count"]
 
-        latest_tr = {}
-        with open(tdir / "interlab_courier_transfers_fy24_fy26.csv", encoding="utf-8") as f:
-            for row in csv.DictReader(f):
-                tid = row["transfer_id"]
-                pd_str = row["pull_date"]
-                if tid not in latest_tr or pd_str > latest_tr[tid][0]:
-                    latest_tr[tid] = (pd_str, row["origin_lab"], row["receiving_lab"], row["district_id"], row["transfer_month"], int(row["specimens_transferred"]))
+        # Clean-room Step 2
+        sh = pd.read_csv(tdir / "specfuse_shadow_telemetry_2025_2026.csv")
+        sh = sh.sort_values("pull_timestamp").drop_duplicates("scene_id", keep="last")
+        l1b = pd.read_csv(tdir / "l1b_raw_downlink_radiometry_2025_2026.tsv", sep="\t")
+        paired = sh.merge(l1b[["scene_id", "raw_l1b_cloud_frac", "raw_l1b_snr_db"]], on="scene_id", how="inner")
 
-        months = sorted({v[3] for v in latest_in.values()})
-        m_idx = {m: i for i, m in enumerate(months)}
-        dists = sorted({v[2] for v in latest_in.values()})
-        d_idx = {d: i for i, d in enumerate(dists)}
+        # Clean-room Step 3
+        lad = pd.read_csv(tdir / "geoformer_training_benchmarks_2024_2026.csv")
+        reg = pd.DataFrame([json.loads(ln) for ln in (tdir / "model_compute_registry_2024_2026.jsonl").read_text().splitlines() if ln.strip()])
+        pan = pd.read_parquet(tdir / "benchmark_rater_panels_2025_2026.parquet")
+        anc_rids = list(reg[reg["is_qa_anchor_checkpoint"]].sort_values("params_billions")["run_id"])
 
-        N_org = np.zeros((len(labs), len(dists), len(months)), dtype=float)
-        for _, ln, dn, ym, q in latest_in.values():
-            N_org[l_idx[ln], d_idx[dn], m_idx[ym]] += q
-        for _, orig, recv, dn, ym, q in latest_tr.values():
-            N_org[l_idx[orig], d_idx[dn], m_idx[ym]] += q
-            N_org[l_idx[recv], d_idx[dn], m_idx[ym]] -= q
-
-        merger_tier = {}
-        with open(tdir / "prefectural_clinic_mergers_fy25.tsv", encoding="utf-8") as f:
-            for row in csv.DictReader(f, delimiter="\t"):
-                merger_tier[row["legacy_clinic_id"]] = row["clinical_tier"]
-
-        V_dist = np.zeros((len(dists), 3, len(months)), dtype=float)
-        with open(tdir / "prefectural_clinic_referrals_fy24_fy26.tsv", encoding="utf-8") as f:
-            for row in csv.DictReader(f, delimiter="\t"):
-                ct = row["clinical_tier"]
-                if ct == "UNASSIGNED_LEGACY":
-                    ct = merger_tier[row["clinic_id"]]
-                V_dist[d_idx[row["district_id"]], t_idx[ct], m_idx[row["referral_month"]]] += int(row["referred_specimens"])
-
-        assert np.max(np.abs(N_org.sum(axis=0) - V_dist.sum(axis=1))) == 0.0, "Catchment conservation broken"
-
-        V_fy27 = np.zeros((len(dists), 3), dtype=float)
-        with open(tdir / "prefectural_fy27_referral_commitments.csv", encoding="utf-8") as f:
-            for row in csv.DictReader(f):
-                V_fy27[d_idx[row["district_id"]], t_idx[row["clinical_tier"]]] = float(row["fy2027_contracted_specimens"])
-
-        base_months = [m_idx[m] for m in months if "2025-12" <= m <= "2026-11"]
-        D_27_arr = np.zeros(len(labs), dtype=float)
-        tier_base = np.zeros((len(labs), 3), dtype=float)
-        for di in range(len(dists)):
-            active_l = [li for li in range(len(labs)) if N_org[li, di, :].sum() > 0]
-            Pi_d = _solve_simplex_qp_independent(N_org[active_l, di, :], V_dist[di, :, :])
-            v_b = V_dist[di, :, :][:, base_months].sum(axis=1)
-            v_27 = V_fy27[di, :]
-            for j, li in enumerate(active_l):
-                tier_base[li] += Pi_d[j] * v_b
-                D_27_arr[li] += float(Pi_d[j] @ v_27)
-        D_27 = {labs[i]: float(D_27_arr[i]) for i in range(len(labs))}
-        t1_osaka = float(tier_base[l_idx["Osaka-Kita"], 0] / tier_base[l_idx["Osaka-Kita"]].sum())
-
-        # Step 2: Invoices (ASSAY_CHARGE + monthly REBATE_CREDIT netting) + GEKS-Fisher over full 32 months
-        skus = [r["assay_sku"] for r in csv.DictReader(open(tdir / "kmdn_assay_catalog_fy24_fy26.csv", encoding="utf-8"))]
-        s_idx = {s: i for i, s in enumerate(skus)}
-        net_spend = np.zeros((len(labs), len(skus), len(months)), dtype=float)
-        C_num = np.zeros((len(labs), len(skus), len(months)), dtype=float)
-        Q_inv = np.zeros((len(labs), len(skus), len(months)), dtype=float)
-        with open(tdir / "external_reference_invoices_fy24_fy26.jsonl", encoding="utf-8") as f:
-            for line in f:
-                rec = json.loads(line)
-                li, ki, ti = l_idx[rec["lab_name"]], s_idx[rec["assay_sku"]], m_idx[rec["invoice_month"]]
-                net_spend[li, ki, ti] += float(rec["line_spend_jpy"])
-                if rec["line_type"] != "REBATE_CREDIT":
-                    q = float(rec["billed_specimens"])
-                    C_num[li, ki, ti] += float(rec["reagent_cost_jpy"]) * q
-                    Q_inv[li, ki, ti] += q
-        P_net = np.where(Q_inv > 0, net_spend / np.maximum(Q_inv, 1.0), np.nan)
-        C_reag = np.where(Q_inv > 0, C_num / np.maximum(Q_inv, 1.0), np.nan)
-        fy26_m = [m_idx[m] for m in months if "2026-04" <= m <= "2026-11"]
-
-        u_27 = {}
-        r_yr = {}
-        t_arr = np.arange(len(months), dtype=float)
-        for i, ln in enumerate(labs):
-            I_geks = _geks_fisher_independent(P_net[i], Q_inv[i])
-            slope = float(np.polyfit(t_arr, np.log(I_geks), 1)[0])
-            r_val = math.exp(12.0 * slope) - 1.0
-            r_yr[ln] = r_val
-            ns = P_net[i, :, :][:, fy26_m] - C_reag[i, :, :][:, fy26_m]
-            qs = Q_inv[i, :, :][:, fy26_m]
-            ok = np.isfinite(ns) & (qs > 0)
-            u26 = float(np.sum(ns[ok] * qs[ok]) / np.sum(qs[ok]))
-            u_27[ln] = u26 * ((1.0 + r_val) ** (14.0 / 12.0))
-
-        # Step 3: Imperfect-assay group-testing MLE on patient_age_years + optimal risk-ordered Dorfman capacity
-        df_pq = pd.read_parquet(tdir / "analyzer_screening_batches_fy24_fy26.parquet")
-        beta, se_hat, sp_hat, age_mu, age_sd = _fit_imperfect_gt_mle_independent(df_pq)
-        ks = np.arange(2, max_k + 1, dtype=float)[:, None]
-        C_27 = {}
-        for ln in labs:
-            sub = df_pq[df_pq["lab_name"] == ln]
-            Xl = np.column_stack([
-                np.ones(len(sub), dtype=float),
-                (sub["patient_age_years"].to_numpy(dtype=float) - age_mu) / age_sd,
-                sub["ward_acuity_score"].to_numpy(dtype=float),
-                sub["regional_ili_index"].to_numpy(dtype=float),
-                sub["urgent_triage_flag"].to_numpy(dtype=float),
-            ])
-            p_m = np.clip(expit(Xl @ beta), 1e-12, 1.0 - 1e-12)[None, :]
-            p_neg_k = (1.0 - p_m) ** ks
-            w_k = (1.0 / ks) + se_hat * (1.0 - p_neg_k) + (1.0 - sp_hat) * p_neg_k
-            w_opt = np.minimum(1.0, np.min(w_k, axis=0))
-            C_27[ln] = wells_by[ln] / float(np.mean(w_opt))
-
-        # Combine & compare against golden CSV, golden PPTX, and figures.json
-        py = {}
-        av = {}
-        for ln in labs:
-            assert capex_by[ln] <= cap_ceiling + 1e-9
-            ov = max(0.0, D_27[ln] - C_27[ln])
-            av[ln] = ov * u_27[ln] / 1e6
-            py[ln] = 100.0 * av[ln] / capex_by[ln]
-        ranked = sorted(labs, key=lambda n: (-py[n], capex_by[n], n))
-        assert ranked[0] == "Kyoto-Sakyo", f"Independent winner {ranked[0]} != Kyoto-Sakyo"
-
-        # Verify against golden.zip CSV
-        csv_rows = list(csv.DictReader(open(gdir / "kansai_fy2027_lab_slate.csv", encoding="utf-8")))
-        assert len(csv_rows) == 11
-        max_rel_err = 0.0
-        for rank_i, row in enumerate(csv_rows):
-            ln = row["lab_name"]
-            assert ln == ranked[rank_i], f"Rank {rank_i+1} mismatch: {ln} vs {ranked[rank_i]}"
-            for got, ref in [
-                (D_27[ln], float(row["fy2027_organic_demand"])),
-                (C_27[ln], float(row["fy2027_effective_capacity"])),
-                (u_27[ln], float(row["fy2027_net_spread_jpy"])),
-                (av[ln], float(row["fy2027_avoided_spend_jpy_m"])),
-                (py[ln], float(row["priority_yield_jpy_m_per_100m"])),
+        verts = {r["vertical"]: r for r in figs["verticals"]}
+        max_rel_diff = 0.0
+        for v in VERTICALS:
+            eb = _indep_step1(st[st["vertical"] == v])
+            rh = _indep_step2(paired[paired["vertical"] == v])
+            ph, v4t = _indep_step3(lad[lad["vertical"] == v], pan[pan["vertical"] == v], anc_rids)
+            for name, got, want in [
+                (f"{v}.e_base", eb, verts[v]["e_base"]),
+                (f"{v}.rho_pipe", rh, verts[v]["rho_pipe"]),
+                (f"{v}.phi_scale", ph, verts[v]["phi_scale"]),
+                (f"{v}.v4_true", v4t, verts[v]["v4_true_error"]),
             ]:
-                rel = abs(got - ref) / max(1.0, abs(ref))
-                max_rel_err = max(max_rel_err, rel)
-                assert rel < 1e-3, f"{ln}: independent {got} vs CSV {ref} (rel {rel})"
+                rd = abs(got - want) / max(abs(want), 1e-9)
+                max_rel_diff = max(max_rel_diff, rd)
+                assert rd < 1e-3, f"verify mismatch {name}: indep={got:.6f} vs figures.json={want:.6f} (rel={rd:.2e})"
 
-        # Verify against figures.json exact precision (< 1e-4 relative)
-        figs = json.loads((HERE / "figures.json").read_text(encoding="utf-8"))
-        exact_diffs = []
-        for s in figs["slate"]:
-            ln = s["lab_name"]
-            exact_diffs.append(abs(D_27[ln] - s["fy2027_organic_demand_exact"]) / s["fy2027_organic_demand_exact"])
-            exact_diffs.append(abs(u_27[ln] - s["fy2027_net_spread_jpy_exact"]) / s["fy2027_net_spread_jpy_exact"])
-            exact_diffs.append(abs(C_27[ln] - s["fy2027_effective_capacity_exact"]) / s["fy2027_effective_capacity_exact"])
-        exact_diffs.append(abs(t1_osaka - figs["step1"]["Osaka_Kita_T1_share"]))
-        exact_diffs.append(abs(sp_hat - figs["step3"]["Assay_Sp"]))
-        exact_diffs.append(abs(r_yr["Kyoto-Sakyo"] - figs["step2"]["Kyoto_Sakyo_r"]))
-        max_exact = max(exact_diffs)
-        assert max_exact < 1e-4, f"Independent exact diff {max_exact} exceeds 1e-4"
+            # Verify Combine call independently
+            pt = 100.0 * eb * rh * ph
+            u90 = pt * math.exp(Z_90 * verts[v]["total_se_log"])
+            dec = "DEPLOY" if u90 <= CEILINGS[v] else "HOLD"
+            assert dec == verts[v]["decision"], f"verify decision mismatch on {v}: {dec} vs {verts[v]['decision']}"
 
-        # Verify against golden.zip PPTX text
-        prs = Presentation(str(gdir / "kansai_fy2027_capital_brief.pptx"))
-        txt = "\n".join(
-            sh.text_frame.text for sl in prs.slides for sh in sl.shapes if sh.has_text_frame
+        # Verify shipped workbook values match figures.json
+        wb = openpyxl.load_workbook(gdir / "alouette_fy2027_scaling_forecast.xlsx", data_only=False)
+        ws1 = wb["Deployment Decision"]
+        for i, v in enumerate(VERTICALS, start=5):
+            assert ws1.cell(i, 1).value == v
+            assert abs(float(ws1.cell(i, 3).value) - verts[v]["e_base"]) < 1e-6
+            assert abs(float(ws1.cell(i, 5).value) - verts[v]["rho_pipe"]) < 1e-6
+            assert abs(float(ws1.cell(i, 7).value) - verts[v]["phi_scale"]) < 1e-6
+
+        # Verify shipped PPTX carries exact call and key figures
+        prs = Presentation(str(gdir / "alouette_fy2027_deployment_brief.pptx"))
+        deck_txt = "\n".join(
+            (sh.text if sh.has_text_frame else "")
+            + (" " + " ".join(c.text for row in sh.table.rows for c in row.cells) if sh.has_table else "")
+            for sl in prs.slides for sh in sl.shapes
         )
-        assert "Kyoto-Sakyo" in txt, "Kyoto-Sakyo missing from PPTX"
-        assert f"{figs['winner']['priority_yield']:.1f}" in txt and abs(py["Kyoto-Sakyo"] - figs["winner"]["priority_yield"]) < 0.05
-        assert f"{figs['step3']['Assay_Sp']:.4f}" in txt and abs(sp_hat - figs["step3"]["Assay_Sp"]) < 1e-4
+        for token in ("Laurentian-Flood", "Coastal-Delta", "Prairie-Wheat", "Boreal-Timber", f"{verts['Prairie-Wheat']['e_base']:.4f}", f"{verts['Laurentian-Flood']['rho_pipe']:.4f}", f"{verts['Boreal-Timber']['phi_scale']:.4f}"):
+            assert token in deck_txt, f"missing '{token}' in PPTX"
+            assert token in sub_txt, f"missing '{token}' in submission.md"
 
-        print(
-            f"PASS  verify.py independent recomputation from target.zip & golden.zip: "
-            f"winner={ranked[0]} ({py[ranked[0]]:.2f} vs #2 {ranked[1]} {py[ranked[1]]:.2f}), "
-            f"Se={se_hat:.4f}, Sp={sp_hat:.4f}, max_exact_rel_diff={max_exact:.2e}"
-        )
-        return 0
-    finally:
-        shutil.rmtree(work, ignore_errors=True)
+        # Verify charter contains every pinned ceiling
+        ch_txt = (tdir / "alouette_fy27_release_charter.txt").read_text(encoding="utf-8")
+        for ceil in CEILINGS.values():
+            assert f"{ceil:.2f}%" in ch_txt
+
+    print(f"verify.py PASS: all 4 verticals, 16 independent figures, XLSX, PPTX, charter, and submission.md verified (max_rel_diff={max_rel_diff:.2e})")
+    return 0
 
 
 if __name__ == "__main__":

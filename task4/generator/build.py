@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Master deterministic build pipeline for task4 v20 (KMDN FY2027 Flagship Host Selection).
+"""Master deterministic build pipeline for task4 v21 (Alouette Geospatial AI Inc.).
 
 Usage:
     python3 task4/generator/build.py                 # full build into task4/ + checks + verify
@@ -31,7 +31,6 @@ def build(out_dir=None, run_qa=True):
     tdir = odir / "target"
     gdir = odir / "golden"
 
-    # Clean output target/ and golden/ directories before cutting fresh files
     if tdir.exists():
         shutil.rmtree(tdir)
     if gdir.exists():
@@ -39,14 +38,14 @@ def build(out_dir=None, run_qa=True):
     tdir.mkdir(parents=True, exist_ok=True)
     gdir.mkdir(parents=True, exist_ok=True)
 
-    # 1. Cut data pack + governing documents
+    # 1. Cut operational data pack + governing documents
     pack.build_pack(target_dir=tdir)
     docs.build_docs(target_dir=tdir)
 
-    # 2. Run strict disk-only analysis -> figures.json & effort.json
+    # 2. Run strictly disk-only analysis -> figures.json & effort.json
     figures, _ = analysis.run_analysis(target_dir=tdir, out_dir=odir)
 
-    # 3. Build golden deliverables (CSV + normalized PPTX) and zip archives with distinct stamps
+    # 3. Build golden deliverables (live-formula XLSX + 6-slide PPTX) and stamped zips
     deliver.build_deliverables_and_zips(figures, target_dir=tdir, out_dir=odir)
 
     # 4. Emit submission.md & metadata.json

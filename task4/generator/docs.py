@@ -1,240 +1,143 @@
 #!/usr/bin/env python3
-"""Stage 3 governing document and operational correspondence writer for task4 v20.
+"""Stage 3 governing documents builder for task4 v21 (Alouette Geospatial AI Inc.).
 
-Writes two leak-free, zero-contest documents into task4/target/:
-  1. kmdn_fy2027_capital_charter.txt         (pins all business WHAT definitions including 32m tariff window & rebate netting)
-  2. consortium_ops_correspondence_2026.html (2-voice operational intranet correspondence)
+Writes:
+  - alouette_fy27_release_charter.txt (plain-text engineering standard, strictly WHAT pins, zero method hints, zero column inventories)
+  - pipeline_stage_audit_2026.html (authentic internal engineering staging bulletin naming operational observables in plain prose)
 """
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 TASK_DIR = HERE.parent
-TARGET_DIR = TASK_DIR / "target"
 
-CHARTER_TEXT = """\
-KANSAI MOLECULAR DIAGNOSTICS AND BIOBANK CONSORTIUM (KMDN)
-FY2027 FLAGSHIP MOLECULAR-ASSAY CAPITAL CHARTER
-Document Reference: KMDN-CAP-2027-01
-Effective As-Of Date: 2026-12-04
-Issued By: Capital Planning and Consortium Laboratory Operations Committee
-Approving Officers: Kenji Takahashi (Director, Capital Planning); Haruka Fujimoto (Head, Laboratory Operations)
 
-================================================================================
-SECTION 1. PLANNING HORIZON AND CONSORTIUM SCOPE
-================================================================================
-1.1 This charter governs the single-facility FY2027 capital appropriation for
-    the KMDN flagship automated molecular-assay core installation.
-1.2 Planning fiscal year: FY2027 (2027-04-01 through 2028-03-31).
-1.3 Reporting currency: Japanese Yen (JPY).
-1.4 Reporting cut-off (as-of date): 2026-12-04. Completed historical operating
-    records span 32 Japanese calendar months from 2024-04 through 2026-11.
-1.5 Eligible host sites comprise the 11 KMDN member laboratories operating across
-    Osaka, Kyoto, Hyogo, Nara, Shiga, and Wakayama prefectures:
-    Kobe-Chuo, Osaka-Kita, Kyoto-Sakyo, Nara-Kashihara, Sakai-Minami, Toyonaka,
-    Wakayama, Nishinomiya, Otsu-Shiga, Himeji, and Amagasaki.
+def build_docs(target_dir=None):
+    tdir = Path(target_dir) if target_dir is not None else (TASK_DIR / "target")
+    tdir.mkdir(parents=True, exist_ok=True)
 
-================================================================================
-SECTION 2. CAPITAL CEILING, RANKING METRIC, AND AWARD RULE
-================================================================================
-2.1 Single-Facility Capital Ceiling: Total turnkey installation expenditure is
-    capped at JPY 250.0 million (K_i <= 250.0).
-2.2 Complete Capital Basis: Turnkey supplier quotes in the FY2027 consortium
-    equipment quotation schedule encompass all FY2027 installation costs
-    (automated liquid handling, thermocycler modules, laboratory information
-    system integration, cleanroom fit-out, and validation) and constitute the
-    sole capital cost basis for this appropriation.
-2.3 Priority Yield Formula: Each eligible laboratory i is evaluated on avoided
-    FY2027 external reference-laboratory outsourcing expenditure per JPY 100
-    million of turnkey capital:
+    charter_text = """\
+ALOUETTE GEOSPATIAL AI INC.
+MODEL RELEASE ENGINEERING STANDARD: ALOUETTE-REL-2027-01
+Effective Date: 2026-12-08
+Signatories: Benoit Gagnon (VP, Geospatial Machine Learning); Chantal Ouellet (Director, Commercial SLA Governance)
+Subject: FY2027 GeoFormer-v5 Production Rollout Qualification Across Contracted Earth-Observation Verticals
 
-        Avoided Spend_i (JPY M) = max(0, D_{i,2027} - C_{i,2027}) * u_{i,2027} / 1,000,000
-        Priority Yield_i        = 100 * Avoided Spend_i / K_i
+1. SCOPE AND PLANNING HORIZON
+1.1 Rollout Decision
+Alouette Geospatial AI Inc. is evaluating the FY2027 production cutover from incumbent GeoFormer-v4 to proposed GeoFormer-v5 across four contracted Canadian Earth-observation segmentation verticals:
+  - Prairie-Wheat
+  - Laurentian-Flood
+  - Boreal-Timber
+  - Coastal-Delta
 
-    where:
-        D_{i,2027} = forecasted FY2027 annual organic specimen demand at site i
-        C_{i,2027} = forecasted FY2027 annual in-house effective screening
-                     capacity at site i
-        u_{i,2027} = forecasted mid-FY2027 net marginal outsourcing spread
-                     (JPY per specimen) at site i
-        K_i        = turnkey installation quote (JPY millions) at site i.
-2.4 Award Selection and Tie-Break: One full-quote facility award is committed
-    for FY2027 to the eligible laboratory (K_i <= 250.0) with the highest
-    Priority Yield. In the event of an exact tie in Priority Yield, preference
-    goes first to the lower turnkey capital quote K_i and second to alphabetical
-    laboratory name.
+1.2 Architecture Scale Targets
+Incumbent production scale (GeoFormer-v4): N = 1.8 billion parameters, D = 16.0 billion training satellite tokens.
+Proposed FY2027 production scale (GeoFormer-v5): N = 12.0 billion parameters, D = 96.0 billion training satellite tokens.
+FY2027 production deployments operate with SpecFuse-v2 active across all Canadian ground stations (Gatineau-QC, PrinceAlbert-SK, Inuvik-NT).
 
-================================================================================
-SECTION 3. FORECAST DEFINITIONS (BUSINESS BASIS)
-================================================================================
-3.1 Organic Specimen Demand (D_{i,2027}):
-    (a) Catchment Attribution Basis: Organic demand measures specimens
-        originating from each laboratory's municipal catchment prior to
-        temporary inter-laboratory overflow balancing. Inter-laboratory courier
-        overflow dispatches (including multi-hop relay legs) are credited back
-        to the originating member laboratory and subtracted from the temporary
-        receiving laboratory for the corresponding municipal district and
-        calendar month.
-    (b) Prefectural FY2027 Referral Commitments: Confirmed annual FY2027
-        prefectural health-bureau specimen volume commitments by municipal
-        district and clinical service tier (Tertiary Oncology & Transplant,
-        Regional Acute Inpatient, and Community Outpatient) are recorded in the
-        FY2027 prefectural referral commitments register. Each site's FY2027
-        organic demand allocates those district-tier referral commitments
-        according to its historical catchment routing across the 32-month
-        operating panel (2024-04 through 2026-11).
-    (c) Trailing-12-Month Baseline Diagnostics: Baseline site-level clinical
-        service-tier shares are evaluated over the trailing 12 completed
-        calendar months (2025-12 through 2026-11).
+1.3 As-Of Date and Operational Archive Window
+This release standard is issued as of 2026-12-08. Historical operational records span the 32 completed calendar months from 2024-04 through 2026-11, with SpecFuse-v2 shadow production logs spanning the 20 completed calendar months from 2025-04 through 2026-11. FY2027 production service runs from 2027-04-01 through 2028-03-31.
 
-3.2 Net Marginal Outsourcing Spread (u_{i,2027}):
-    (a) Effective Net Tariff and Spread Basis: External reference-laboratory
-        billing is evaluated net of monthly retrospective vendor volume-rebate
-        credit adjustments (gross billed assay charges plus rebate credit memos
-        divided by billed specimens for each laboratory, assay, and month). Net
-        marginal outsourcing spread equals effective net external tariff minus
-        internal in-house reagent cost per specimen.
-    (b) Realized Spread Base: Specimen-weighted average realized net marginal
-        spread across all billed external assays at laboratory i over FY2026
-        year-to-date (2026-04 through 2026-11), net of vendor rebate credits.
-    (c) Constant-Quality Growth Window and Compounding Horizon: Realized FY2026
-        YTD net spread compounds forward by 14 months (14/12 years, from the
-        FY2026 YTD midpoint to mid-FY2027) at laboratory i's constant-quality
-        annualized effective net tariff growth rate measured across the full
-        32-month historical billing ledger (2024-04 through 2026-11) covering
-        all active, entering, and discontinued molecular assays in the catalog.
+2. QUALIFICATION CRITERION AND PREDICTIVE UPPER BOUND
+2.1 Contracted Vertical SLA Ceilings
+Each contracted vertical is qualified independently against its contractual FY2027 segmentation error ceiling:
+  - Prairie-Wheat     : 5.40%
+  - Laurentian-Flood  : 6.20%
+  - Boreal-Timber     : 7.50%
+  - Coastal-Delta     : 6.85%
 
-3.3 In-House Effective Screening Capacity (C_{i,2027}):
-    (a) Physical Reaction-Well Budget: Each site's FY2027 annual PCR
-        reaction-well ceiling is set in the FY2027 consortium equipment
-        quotation schedule.
-    (b) Two-Stage Dorfman Pooled Screening Workflow: Under KMDN clinical
-        protocol, arriving specimens are grouped into Stage-1 pools up to a
-        maximum pool size of 12 specimens per reaction well. Whenever a Stage-1
-        pool screens positive, every specimen in that pool undergoes individual
-        Stage-2 confirmation (consuming k additional reaction wells).
-    (c) Accession Triage Assignment: Incoming specimens carry pre-test clinical
-        accession attributes (patient age in years, hospital ward acuity score,
-        regional influenza-like illness index, and urgent triage priority flag)
-        prior to pipetting. Automated liquid handlers allocate specimens across
-        Stage-1 pool sizes (1 to 12) using these pre-test accession attributes
-        to maximize expected annual specimen throughput per reaction well under
-        each site's clinical case-mix and observed physical screening assay
-        behavior.
+A vertical qualifies for FY2027 rollout (DEPLOY) if and only if its one-sided 90 percent upper predictive error bound U_{90,m} is less than or equal to its contracted SLA ceiling (U_{90,m} <= ceiling_m). Any vertical whose U_{90,m} exceeds its ceiling is held on incumbent infrastructure (HOLD). Contracted segmentation error ceilings are the sole qualification basis for FY2027 model release.
 
-================================================================================
-SECTION 4. DATA CUT AND RECORD CONVENTIONS
-================================================================================
-4.1 Restated Snapshot Resolution: Monthly intake batches and inter-laboratory
-    courier logs contain preliminary and final monthly pulls. For any duplicate
-    batch or courier trip key, the record carrying the latest extraction date
-    states the final settled specimen count.
-4.2 Prefectural Character Alignment: Regional hospital accession feeds
-    occasionally emit full-width Roman prefecture abbreviations inside
-    prefecture and municipal district identifiers; standard character alignment
-    reconciles identifiers across prefectural extracts.
-4.3 Clinic Consolidations: Eighteen municipal clinic mergers completed during
-    FY2025 are documented in the prefectural clinic consolidation register,
-    linking merged legacy clinic identifiers to surviving clinic records and
-    clinical service tiers within each municipal district.
+2.2 Multiplicative Forecast and Log-Scale Uncertainty Propagation
+For each vertical m, the FY2027 production segmentation error point forecast (in percentage points) combines three independent operational components:
 
-================================================================================
-SECTION 5. REQUIRED PROCUREMENT DELIVERABLES
-================================================================================
-5.1 kansai_fy2027_lab_slate.csv:
-    Priority-ranked table covering all 11 member laboratories ordered by
-    descending Priority Yield, reporting rank, laboratory name, prefecture,
-    turnkey capex (JPY millions), FY2027 organic demand, FY2027 effective
-    capacity, FY2027 overflow specimens, mid-FY2027 net outsourcing spread
-    (JPY per specimen), FY2027 avoided outsourcing spend (JPY millions),
-    Priority Yield (JPY millions avoided per JPY 100 million capex), award
-    decision (AWARDED for the selected flagship host; NOT_AWARDED for all other
-    sites), and supporting site-level forecast diagnostics.
-5.2 kansai_fy2027_capital_brief.pptx:
-    Executive procurement slide deck opening on the selected FY2027 flagship
-    host laboratory and presenting the 11-site ranking, demand, outsourcing
-    tariff, and screening capacity evidence supporting the capital award.
+  E_{m,2027} = 100 * e_{base,m} * rho_{pipe,m} * phi_{scale,m}
+
+and the one-sided 90 percent predictive upper bound (in percentage points) propagates component log-scale standard errors via the log-normal multiplier z_90 = 1.28155:
+
+  U_{90,m} = E_{m,2027} * exp(1.28155 * sqrt(SE_log_e^2 + SE_log_rho^2 + SE_log_phi^2))
+
+All intermediate calculations are carried at full floating-point precision through U_{90,m} and the SLA qualification test; display rounding applies solely to deliverable presentation tables.
+
+3. COMPONENT DEFINITIONS
+3.1 Baseline Unseen-Parcel Error (e_{base,m})
+e_{base,m} is the expected GeoFormer-v4 segmentation error proportion (0 to 1) on newly contracted FY2027 client parcels that have never appeared in prior GeoFormer-v4 training swaths, weighted by the vertical's evaluated client parcel distribution across land-cover, parcel-area, density, and seasonal strata.
+
+3.2 SpecFuse-v2 Production Error Multiplier (rho_{pipe,m})
+rho_{pipe,m} is the causal multiplicative ratio of mean scene segmentation error with SpecFuse-v2 active relative to legacy preprocessing across the full population of satellite passes in vertical m, evaluated on the deduplicated shadow deployment cohort with observed segmentation error.
+
+3.3 GeoFormer-v5 Scale Factor (phi_{scale,m})
+phi_{scale,m} is the ratio of true underlying segmentation error at proposed GeoFormer-v5 scale (N = 12.0B, D = 96.0B) to true underlying segmentation error at incumbent GeoFormer-v4 scale (N = 1.8B, D = 16.0B) for vertical m.
+
+4. OPERATIONAL RECORD HANDLING
+4.1 Snapshot Supersession and Aborted Swath Passes
+Where restated operational extracts contain multiple rows for the same orbital swath pass or the same shadow scene, retain only the latest timestamped ingest or pull snapshot. Exclude cloud-aborted swath passes (status ABORTED_CLOUD), as aborted downlinks are never committed to training archives.
+
+4.2 Spatial Key Canonicalization and 2025 Municipal Amalgamations
+Canonicalize MGRS tile identifiers by stripping internal spaces and hyphens to uppercase alphanumeric form (for example, 13U DQ 44 or 13U-DQ44 becomes 13UDQ44). Reconcile the 14 provincial municipal codes consolidated during FY2025 to their surviving municipal codes before matching swath, parcel evaluation, and cadastral records.
+
+5. REQUIRED DELIVERABLES
+5.1 Forecast Workbook
+Deliver an Excel workbook (alouette_fy2027_scaling_forecast.xlsx) tabulating all four verticals' FY2027 point forecasts, component estimates, propagated log-scale standard errors, 90 percent predictive upper bounds, SLA margins, deployment calls, and empirical fit diagnostics.
+
+5.2 Release Decision Brief
+Deliver a short executive slide deck (alouette_fy2027_deployment_brief.pptx) opening on the FY2027 DEPLOY/HOLD rollout slate and walking through the component evidence, empirical diagnostics, and estimation-uncertainty sensitivity ranges.
 """
 
-CORRESPONDENCE_HTML = """\
+    html_doc = """\
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>KMDN Intranet Archive - FY2027 Capital Planning Operational Correspondence</title>
+<title>Alouette EO Data Engineering -- Pipeline Stage &amp; Operations Bulletin (2026-11-24)</title>
 <style>
-  body { font-family: "Segoe UI", Arial, sans-serif; color: #1f2937; margin: 32px auto; max-width: 860px; line-height: 1.55; background: #f8fafc; }
-  header { border-bottom: 2px solid #0f3d5e; padding-bottom: 12px; margin-bottom: 24px; }
-  h1 { font-size: 20px; color: #0f3d5e; margin: 0 0 4px 0; }
-  .subtitle { font-size: 13px; color: #475569; margin: 0; }
-  article.msg { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 18px 22px; margin-bottom: 18px; }
-  .meta { font-size: 13px; color: #334155; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 12px; }
-  .meta strong { color: #0f172a; }
-  p { margin: 0 0 10px 0; font-size: 14px; }
-  footer { font-size: 12px; color: #64748b; margin-top: 24px; border-top: 1px solid #cbd5e1; padding-top: 10px; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; color: #1f2937; max-width: 860px; margin: 28px auto; line-height: 1.55; padding: 0 18px; }
+h1 { font-size: 20px; border-bottom: 2px solid #0f3d5e; padding-bottom: 6px; color: #0f3d5e; }
+h2 { font-size: 15px; margin-top: 22px; color: #0f3d5e; }
+.meta { font-size: 13px; color: #4b5563; margin-bottom: 18px; background: #f8fafc; padding: 10px 14px; border-left: 3px solid #0f3d5e; }
+.note { background: #f9fafb; border: 1px solid #e5e7eb; padding: 12px 14px; margin: 12px 0; border-radius: 4px; }
 </style>
 </head>
 <body>
-<header>
-  <h1>Kansai Molecular Diagnostics and Biobank Consortium (KMDN)</h1>
-  <p class="subtitle">Intranet Operations Correspondence Archive | Folder: FY2027-CAPEX-PREP | Exported: 2026-12-04</p>
-</header>
+<h1>Alouette EO Data Engineering -- Pipeline Stage &amp; Operations Bulletin</h1>
+<div class="meta">
+  <strong>Bulletin ID:</strong> ENG-OPS-2026-114 &nbsp;|&nbsp;
+  <strong>Published:</strong> 2026-11-24 14:20 EST (Montreal) &nbsp;|&nbsp;
+  <strong>Authors:</strong> Celine Tremblay (Director, EO Data Engineering), Pascal Fortin (Lead Remote-Sensing Radiometry Engineer), Sylvie Desjardins (Head of Commercial Satellite Operations)
+</div>
 
-<article class="msg">
-  <div class="meta">
-    <strong>From:</strong> Haruka Fujimoto &lt;h.fujimoto@kmdn-consortium.jp&gt;<br>
-    <strong>To:</strong> Kenji Takahashi &lt;k.takahashi@kmdn-consortium.jp&gt;<br>
-    <strong>Date:</strong> 2026-11-18 14:22 JST<br>
-    <strong>Subject:</strong> FY2024-FY2026 accession feeds, clinic consolidations, and courier relay logs
-  </div>
-  <p>Kenji,</p>
-  <p>Operations has finished staging the 32-month accession and courier archives through the November close. Three routine staging items turned up across the prefectural feeds:</p>
-  <p>First, legacy hospital LIS terminals across all six Kansai prefectures still emit full-width Roman prefecture prefixes on roughly 6% of weekly intake batches, affecting both prefecture abbreviations and municipal district prefixes. Preliminary month-end pulls also remain in the archive alongside settled post-close extracts.</p>
-  <p>Second, prefectural health bureaus completed 18 municipal clinic consolidations across FY2025 (April 2025 through March 2026). Pre-merger rows from archived legacy clinic codes export without a clinical service-tier tag and link back to their surviving clinic tier through the FY2025 clinic consolidation register.</p>
-  <p>Third, winter respiratory surges and preventive maintenance triggered multi-hop inter-laboratory courier balancing across Kansai corridors, including secondary relay legs when intermediate labs reached capacity. All cold-chain dispatches are logged by originating site, receiving site, and municipal district in the courier archive.</p>
-  <p>Best regards,<br>Haruka Fujimoto<br>Head, Consortium Laboratory Operations</p>
-</article>
+<p>Ahead of the December FY2027 GeoFormer-v5 release review, this bulletin records the current production feed architecture and processing sequence across Alouette's ingest, ground-station telemetry, and multi-scale benchmark archives.</p>
 
-<article class="msg">
-  <div class="meta">
-    <strong>From:</strong> Kenji Takahashi &lt;k.takahashi@kmdn-consortium.jp&gt;<br>
-    <strong>To:</strong> Haruka Fujimoto &lt;h.fujimoto@kmdn-consortium.jp&gt;<br>
-    <strong>Date:</strong> 2026-11-26 10:47 JST<br>
-    <strong>Subject:</strong> Re: FY2024-FY2026 accession feeds, vendor rebate settlements, and FY2027 quotes
-  </div>
-  <p>Haruka,</p>
-  <p>Thank you for assembling the accession and courier extracts. Finance has posted the external reference-laboratory billing ledger covering all four consortium vendors (Kansai BioReference Co., Naniwa Clinical Genomics K.K., Setouchi Molecular Reference Lab, and Biwako Precision Pathology) alongside the 24-assay molecular catalog.</p>
-  <p>Over the 32-month ledger, vendor contracts combine periodic promotional pricing campaigns with monthly retrospective volume-rebate credit memos posted at month-end alongside gross assay invoices. Catalog composition also evolved as six targeted NGS and multiplex panels came online across late FY2024 and FY2025 while four legacy single-plex assays were discontinued during FY2025-FY2026.</p>
-  <p>Turnkey FY2027 supplier equipment quotes are now finalized together with each facility's annual PCR reaction-well budget. We will issue the FY2027 Capital Charter on 2026-12-04 once prefectural health bureaus confirm the FY2027 district referral commitments register.</p>
-  <p>Regards,<br>Kenji Takahashi<br>Director, Capital Planning</p>
-</article>
+<h2>1. Training Swath Archive and Client Parcel Evaluations</h2>
+<div class="note">
+  <p><strong>Celine Tremblay (2026-11-18):</strong> Our training swath archive logs orbital passes across Sentinel-2A/2B, Landsat-8/9, Radarsat-C, and ALOS-PALSAR at coarse spatial stratum grain (MGRS tile, municipality, land-cover class, parcel-area bracket, and season). Client parcel evaluations come from commercial agronomy, hydrology, and forestry contracts and carry separate client parcel identifiers not shared with the orbital training ledger. Provincial registries merged 14 rural municipalities during FY2025, so older cadastral exports and pre-July 2025 swath rows still reference legacy municipal codes. Legacy batch workers prior to Q1 2025 also emitted spaced or hyphenated MGRS strings (such as 18T XR 52 or 18T-XR52) before compact uppercase formatting was standardized. Monthly restatement pulls append newer timestamped rows for updated passes, while cloud-aborted downlinks remain logged under aborted status.</p>
+</div>
 
-<article class="msg">
-  <div class="meta">
-    <strong>From:</strong> Haruka Fujimoto &lt;h.fujimoto@kmdn-consortium.jp&gt;<br>
-    <strong>To:</strong> Kenji Takahashi &lt;k.takahashi@kmdn-consortium.jp&gt;<br>
-    <strong>Date:</strong> 2026-12-03 16:08 JST<br>
-    <strong>Subject:</strong> Stage-1 PCR screening archive ready for charter release
-  </div>
-  <p>Kenji,</p>
-  <p>The analyzer screening batch archive is staged for charter release tomorrow. All 11 member laboratories operate a common consortium Stage-1 PCR reagent chemistry across pooled screening batches. Under hospital privacy policy, individual Stage-2 confirmatory outcomes remain inside local clinical medical records and are omitted from the consortium archive; the export contains Stage-1 pool screening flags and accession clinical triage fields recorded prior to pipetting.</p>
-  <p>Facilities also uploaded the remaining FY2025-FY2026 laboratory operations archive files into the shared folder ahead of the December committee review.</p>
-  <p>Best,<br>Haruka</p>
-</article>
+<h2>2. Ground-Station L1B Downlink vs SpecFuse-v2 Telemetry Stage Sequence</h2>
+<div class="note">
+  <p><strong>Pascal Fortin (2026-11-21):</strong> Each orbital scene downlinked at Gatineau-QC, PrinceAlbert-SK, or Inuvik-NT passes through three sequential logging stages:</p>
+  <ol>
+    <li><strong>Stage A -- Raw Level-1B Acquisition:</strong> Raw optical and SAR sensor frames are archived immediately upon antenna downlink with uncalibrated Level-1B cloud fraction, raw signal-to-noise ratio, and the active ground-station FPGA reservation shift. Roughly five percent of raw Level-1B acquisitions represent unscheduled radiometric calibration sweeps that do not enter shadow segmentation.</li>
+    <li><strong>Stage B -- Preprocessing Execution:</strong> Scenes arriving during an active FPGA reservation window run SpecFuse-v2 atmospheric and cross-band fusion when operational routing assigns them; remaining passes run the incumbent legacy preprocessor.</li>
+    <li><strong>Stage C -- Post-Preprocessing QA Telemetry Writeback:</strong> Fourteen to forty-seven minutes after antenna downlink, once preprocessing finishes and segmentation error is scored, the QA telemetry daemon writes post-fusion signal-to-noise ratio, post-fusion cloud index, and scene segmentation error to the shadow telemetry feed. Nightly reloads append updated rows with newer extraction timestamps.</li>
+  </ol>
+</div>
 
-<footer>
-  Kansai Molecular Diagnostics and Biobank Consortium | Internal Archive Copy (As-Of 2026-12-04)
-</footer>
+<h2>3. Multi-Scale Benchmark Runs and Cross-Modality QA Review Panels</h2>
+<div class="note">
+  <p><strong>Sylvie Desjardins (2026-11-24):</strong> All 318 historical multi-scale training runs (spanning 0.02B to 2.4B parameters on Montreal H100 and B200 clusters) are scored by our automated optical heuristic tagger for fast turnaround. At five anchor checkpoints per contracted vertical, Operations commissions a 3,200-tile cross-modality QA panel in which each tile is independently reviewed by a SAR specialist (using Radarsat-C and ALOS-PALSAR backscatter passes) and an airborne LiDAR/thermal specialist alongside the automated optical heuristic tagger and the checkpoint's segmentation output.</p>
+</div>
+
 </body>
 </html>
 """
 
-
-def build_docs(target_dir=None):
-    out_dir = Path(target_dir) if target_dir is not None else TARGET_DIR
-    out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "kmdn_fy2027_capital_charter.txt").write_text(CHARTER_TEXT, encoding="utf-8")
-    (out_dir / "consortium_ops_correspondence_2026.html").write_text(CORRESPONDENCE_HTML, encoding="utf-8")
-    print(f"docs.py built 2 governing/correspondence documents in {out_dir}")
+    c_path = tdir / "alouette_fy27_release_charter.txt"
+    h_path = tdir / "pipeline_stage_audit_2026.html"
+    c_path.write_text(charter_text, encoding="utf-8")
+    h_path.write_text(html_doc, encoding="utf-8")
+    print(f"docs.py wrote {c_path.name} and {h_path.name}")
+    return [c_path, h_path]
 
 
 if __name__ == "__main__":

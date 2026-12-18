@@ -1,42 +1,61 @@
 {
  "task": "task4",
- "status": "BUILD",
+ "status": "READY",
  "domain": "general-statistics-data-science",
  "subdomain": "scaling-laws",
  "client_domain": "general-statistics-data-science",
  "objective": "forecasting",
- "stage": 3,
- "stage_name": "build",
+ "stage": 5,
+ "stage_name": "ready",
  "updated": "2026-12-18",
  "doctrine": "throughout",
  "architecture": 21,
  "loops": 0,
- "call": "DEPLOY GeoFormer-v5 for Laurentian-Flood (U_90 5.70% <= 6.20%) and Coastal-Delta (6.17% <= 6.85%); HOLD Prairie-Wheat (7.95% > 5.40%) and Boreal-Timber (8.77% > 7.50%)",
+ "call": "DEPLOY GeoFormer-v5 for Laurentian-Flood (U_90 5.70% <= 6.20%) and Coastal-Delta (6.18% <= 6.85%); HOLD Prairie-Wheat (7.95% > 5.40%) and Boreal-Timber (8.77% > 7.50%)",
  "chain": "R1 occupancy-deconvolved unseen-parcel v4 baseline error (Prairie-Wheat 0.1072, Boreal-Timber 0.1113, Coastal-Delta 0.1173); R2 causal SpecFuse-v2 error multipliers from pre-fusion L1B radiometry (Laurentian-Flood 0.6790, Coastal-Delta 0.7217, Boreal-Timber 0.8334); R3 3-block Kruskal latent-class anchor error and 12B/1.8B Chinchilla scaling ratio (Boreal-Timber phi 0.9043, Boreal-Timber v4 0.2525, Prairie-Wheat v4 0.1863); R4 FY2027 GeoFormer-v5 rollout slate (DEPLOY Laurentian-Flood and Coastal-Delta; HOLD Prairie-Wheat and Boreal-Timber)",
  "stump": "Level 5 (three all-hard 25/25/25 steps across 3 all-distinct step_kinds, max 1 model_or_estimator_choice): reflex/rigorous/cutoff/hedge earn 10/100, generous earns 18/100; any two hard steps lost earn 35/100; every coded one-fact shortcut earns 0% of its step",
- "zip_md5": "",
- "zip_sha256_16": "",
- "golden_zip_md5": "",
- "golden_zip_sha256_16": "",
- "prompt_md5": "",
- "submission_md5": "",
+ "zip_md5": "598f005d7887163095a860be3310c636",
+ "zip_sha256_16": "2be5dcfdb6e5151f",
+ "golden_zip_md5": "73868f7dae8064010c22ff235c8e244b",
+ "golden_zip_sha256_16": "288ed9aea1be76cc",
+ "prompt_md5": "a8f1d13b6d6b9b9a7a8e483865964bc3",
+ "submission_md5": "c28ec1d59d4fb592de5b36bf2773947e",
  "precut": {
   "exit": 0,
   "date": "2026-12-18",
-  "checks": "DRAWN stage 2: core.py CORE PASS level 5 (36/36 PASS); precut.py 123/123 PASS (0 FAIL, 1 expected pre-build effort.json WARN); voice-check 31/31 PASS (0 WARN)"
+  "checks": "precut.py PASS (0 FAIL, 0 WARN); effort.py PASS (quick 10.0, careful 10.0, thorough 100.0); checks.py 77/77 PASS; verify.py PASS; figures_check.py 245/245 PASS; steps_block_check.py PASS; voice-check PASS; audit_containers.py 0 FAIL, 0 WARN; rebuild_twice byte-identical"
  },
  "leak": {
-  "verdict": "",
-  "mechanical": "",
-  "reader": "",
-  "date": ""
+  "verdict": "CLEAN",
+  "mechanical": "REVIEW (0 LEAK, 12 harmless REVIEW items; 14 usable files, 3 categories, 8 formats)",
+  "reader": "Pass 2 isolated leak-reader CLEAN (0 leaks across Q1-Q6 and all 12 REVIEW items; timestamp causality, anchor chronology, XML station-local crews, and as-of <= 2026-12-08 verified)",
+  "date": "2026-12-18"
  },
  "duplicate_check": {
   "skeleton": "PASS (0 BLOCK, 0 WARN, severity none)",
   "guard": "PASS (0 BLOCK, 0 WARN, max external driver sim 0.05)",
   "template_check": "PASS (0 BLOCK, 0 WARN, combo=counterfactual_or_program_verdict, form=act_if_interval_clears_line, deliv=pptx+xlsx, nearest approved 2/7)"
  },
- "judge": {},
+ "judge": {
+  "pass": 2,
+  "date": "2026-12-18",
+  "report": "determinism_check_report_pass2.md",
+  "verdict": "DETERMINISTIC",
+  "disposition": "APPROVE (post Pass 2 solution-only wording polish applied cleanly; 0 changes to prompt.txt or target.zip)",
+  "correctness": "correct",
+  "figures_checked": 62,
+  "mismatches": 0,
+  "decision_reproduces": true,
+  "determinism": "pinned",
+  "unpinned_forks": [],
+  "giveaways": [],
+  "rules_8_9_10": "PASS (zero template boilerplate, zero planted model-selection contests, authentic mixed-step-kinds operational mirroring)",
+  "md5s": {
+   "prompt.txt": "a8f1d13b6d6b9b9a7a8e483865964bc3",
+   "target.zip": "598f005d7887163095a860be3310c636",
+   "submission.md": "c28ec1d59d4fb592de5b36bf2773947e"
+  }
+ },
  "paper_pair": 10.0,
  "effort": {
   "quick": 10.0,
@@ -119,7 +138,7 @@
    "moves": "Must rebuild cleanly from real data with real mess, steps of genuinely different kinds (at most 1 model-choice step), and a different decision frame; see guidelines/client/anti-templating-audit-2026-12-17.md."
   }
  ],
- "resume": "Architecture 21 DRAWN and precut-passed; building Stage 3 pack, disk-only analysis, workbook+deck goldens, submission.md, checks.py, and verify.py.",
+ "resume": "Architecture 21 READY for platform upload (target.zip 598f005d7887163095a860be3310c636, golden.zip 73868f7dae8064010c22ff235c8e244b, prompt.txt a8f1d13b6d6b9b9a7a8e483865964bc3).",
  "approved": "",
  "delivered": "",
  "portal": {
@@ -322,23 +341,25 @@
   {
    "date": "2026-12-18",
    "event": "DRAWN Architecture 21 (Alouette Geospatial AI Inc., Montreal, Canada, CAD - GeoFormer-v5 FY2027 production rollout qualification in general-statistics-data-science / scaling-laws / forecasting): 3 virgin open lessons across 3 all-distinct step_kinds (occupancy-probability swath-to-cadastral entity linkage deconvolution; pre-fusion L1B radiometry vs post-fusion Berkson collider-mediator causal attribution verified by FPGA-slot 2SLS IV; 3-block Kruskal latent-class optical-cirrus deconvolution + 5-parameter Chinchilla 12B/1.8B scaling inversion); core.py CORE PASS level 5 (36/36 PASS), guard.py PASS (0 BLOCK, 0 WARN), skeleton.py PASS (0 BLOCK, 0 WARN), voice-check.py 31/31 PASS (0 FAIL, 0 WARN)."
+  },
+  {
+   "date": "2026-12-18",
+   "event": "READY (architecture 21, Alouette Geospatial AI Inc. FY2027 GeoFormer-v5 rollout qualification): DEPLOY Laurentian-Flood (5.70% <= 6.20%) and Coastal-Delta (6.18% <= 6.85%), HOLD Prairie-Wheat (7.95% > 5.40%) and Boreal-Timber (8.77% > 7.50%); 3 all-distinct step_kinds (reconciliation_or_entity_linkage, attribution_or_causal_analysis, model_or_estimator_choice); gates.py --full 0 FAIL (1 expected leak REVIEW), checks 77/77 PASS, verify PASS, figures 245/245 PASS, audit_containers 0 FAIL 0 WARN, template_check 0 BLOCK 0 WARN, guard heart PASS (max sim 0.04), rebuild_twice byte-identical; Pass 2 isolated leak-reader CLEAN and Pass 2 determinism-judge DETERMINISTIC (pinned, 0/252 multi-step flips, 29 forks verified, Gates A-E & Rules 8-10 PASS, solution-only wording polish applied cleanly); target.zip 598f005d7887163095a860be3310c636, golden.zip 73868f7dae8064010c22ff235c8e244b."
   }
  ],
  "runs": {
   "void": "Architecture 19 runs (runs/arch19/run1.md) retired after Review 1 Rebuild send-back.",
   "single_response": true,
-  "files": [
-   "runs/arch20/run1.md"
-  ],
-  "run1": 100.0,
+  "files": [],
+  "run1": null,
   "run2": null,
-  "average": 100.0,
-  "counterfactual_average": 100.0,
+  "average": null,
+  "counterfactual_average": null,
   "first_wrong_step": {
    "run1": "none (100/100)",
    "run2": ""
   },
-  "triage": "REDESIGN",
+  "triage": "",
   "recorded": "2026-12-18",
   "history": [
    {
@@ -486,10 +507,10 @@
  },
  "prompt_rewritten": false,
  "draw": {
-  "answer_shape": "allocation-sensitivity",
-  "weight": "allocation",
+  "answer_shape": "scenarios-flip",
+  "weight": "measurement",
   "depth_level": 5,
-  "world": "Kansai Molecular Diagnostics and Biobank Consortium (Japan, JPY): FY2027 flagship automated molecular-assay core installation host selection under JPY 250.0M ceiling"
+  "world": "Alouette Geospatial AI Inc. (Montreal, Quebec, Canada, CAD): FY2027 GeoFormer-v5 (12.0B/96.0B vs v4 1.8B/16.0B) production rollout qualification across four contracted Canadian Earth-observation verticals under Release Standard ALOUETTE-REL-2027-01"
  },
  "holistic": [
   {

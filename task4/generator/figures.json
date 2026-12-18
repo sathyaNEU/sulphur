@@ -1,1360 +1,1170 @@
 {
-  "as_of_date": "2026-12-04",
-  "planning_fy": "FY2027",
-  "budget_cap_jpy_m": 250.0,
-  "max_dorfman_pool_size": 12,
-  "n_months": 32,
-  "n_months_24": 24,
-  "n_yoy_pairs": 20,
-  "trailing_months": 12,
-  "n_district_months": 576,
-  "low_risk_ward_acuity_cutoff": 0.25,
-  "yield_scale_factor": 100,
-  "jpy_per_million": 1000000,
-  "horizon_months": 14,
-  "R1_panel_totals": {
-    "cleaned_intake_total": 3524448,
-    "cleaned_transfer_total": 422922,
-    "cleaned_referral_total": 3524448
+  "task": "task4",
+  "architecture": 21,
+  "organization": "Alouette Geospatial AI Inc.",
+  "as_of_date": "2026-12-08",
+  "z_90": 1.28155,
+  "ci_level_pct": 90,
+  "pct_scale": 100,
+  "dense_stratum_m_threshold": 35,
+  "low_pov_cutoff": 0.15,
+  "hi_pov_cutoff": 0.55,
+  "scale_incumbent": {
+    "params_b": 1.8,
+    "tokens_b": 16.0
+  },
+  "scale_target": {
+    "params_b": 12.0,
+    "tokens_b": 96.0
+  },
+  "sla_ceilings": {
+    "Prairie-Wheat": 5.4,
+    "Laurentian-Flood": 6.2,
+    "Boreal-Timber": 7.5,
+    "Coastal-Delta": 6.85
+  },
+  "call": "DEPLOY: Laurentian-Flood, Coastal-Delta | HOLD: Prairie-Wheat, Boreal-Timber",
+  "deploy_verticals": [
+    "Laurentian-Flood",
+    "Coastal-Delta"
+  ],
+  "hold_verticals": [
+    "Prairie-Wheat",
+    "Boreal-Timber"
+  ],
+  "R1_conformed_counts": {
+    "committed_swath_hits": 65600,
+    "cadastral_strata": 2304,
+    "active_shadow_scenes": 47110
   },
   "R2_step1_bundle": {
-    "F1a_OsakaKita_D27": 335955.9,
-    "F1b_Toyonaka_D27": 143229.9,
-    "F1c_OsakaKita_T1": 0.6563
+    "S1_prairie_base": 0.1072,
+    "S1_boreal_base": 0.1113,
+    "S1_coastal_base": 0.1173
   },
   "R3_step2_bundle": {
-    "F2a_KyotoSakyo_u27": 8010.3,
-    "F2b_KobeChuo_u27": 10752.3,
-    "F2c_KyotoSakyo_r": 0.06014
+    "S2_laurentian_rho": 0.679,
+    "S2_coastal_rho": 0.7217,
+    "S2_boreal_rho": 0.8334
   },
   "R4_step3_bundle": {
-    "F3a_SakaiMinami_C27": 123241.8,
-    "F3b_Toyonaka_C27": 49055.6,
-    "F3c_Assay_Sp": 0.9179
+    "S3_boreal_phi": 0.9043,
+    "S3_boreal_v4_true": 0.2525,
+    "S3_prairie_v4_true": 0.1863
   },
-  "R5_flagship_host": "Kyoto-Sakyo",
+  "R5_deployment_slate": "DEPLOY: Laurentian-Flood, Coastal-Delta | HOLD: Prairie-Wheat, Boreal-Timber",
   "panel_stats": {
-    "raw_intake_rows": 40592,
-    "cleaned_intake_batches": 39521,
-    "raw_intake_uncleaned_total": 3639329,
-    "cleaned_intake_total": 3524448,
-    "fullwidth_pref_rows": 2541,
-    "raw_transfer_rows": 14422,
-    "cleaned_transfer_trips": 14065,
-    "raw_transfer_uncleaned_total": 436534,
-    "cleaned_transfer_total": 422922,
-    "relay_hubs": [
-      "Kobe-Chuo",
-      "Nara-Kashihara",
-      "Nishinomiya",
-      "Otsu-Shiga",
-      "Sakai-Minami"
-    ],
-    "referral_rows": 10977,
-    "cleaned_referral_total": 3524448,
-    "legacy_clinic_rows": 289,
-    "merger_count": 18,
-    "surviving_clinic_count": 334,
-    "commitment_rows": 54,
-    "invoice_lines": 29599,
-    "rebate_credit_lines": 7502,
-    "parquet_specimen_rows": 139479,
-    "parquet_pool_count": 33309,
-    "r_intakes_vs_screened": 0.9404,
-    "r_intakes_vs_invoices": 0.949
+    "raw_swath_rows": 34663,
+    "superseded_swath_rows": 1142,
+    "aborted_swath_rows": 940,
+    "committed_swath_rows": 32581,
+    "total_committed_hits": 65600,
+    "drifted_mgrs_rows": 2145,
+    "amalgamation_count": 14,
+    "cadastral_strata": 2304,
+    "cadastral_amalgamated_rows": 504,
+    "swath_amalgamated_rows": 3327,
+    "eval_parcel_rows": 220419,
+    "eval_error_total": 18567,
+    "eval_amalgamated_rows": 11761,
+    "raw_shadow_rows": 48522,
+    "superseded_shadow_rows": 1412,
+    "active_shadow_scenes": 47110,
+    "total_l1b_rows": 49547,
+    "calibration_l1b_rows": 2437,
+    "fpga_windows_count": 1106,
+    "min_stage_lag_min": 14.02,
+    "max_stage_lag_min": 47.97,
+    "scaling_runs": 318,
+    "scaling_ladder_rows": 1272,
+    "qa_panel_rows": 64000,
+    "qa_anchors_per_vertical": 5,
+    "r_swath_shadow_20m": 0.8559
   },
-  "winner": {
-    "lab_name": "Kyoto-Sakyo",
-    "runner_up": "Kobe-Chuo",
-    "gross_runner_up": "Osaka-Kita",
-    "capex_jpy_m": 239.0,
-    "runner_up_capex_jpy_m": 238.0,
-    "priority_yield": 407.5,
-    "runner_up_priority_yield": 377.81,
-    "yield_margin": 29.69,
-    "avoided_spend_jpy_m": 973.94,
-    "runner_up_avoided_spend_jpy_m": 899.18,
-    "gross_runner_up_avoided_spend_jpy_m": 909.3,
-    "gross_margin_jpy_m": 64.64,
-    "gross_margin_vs_py_runner_up_jpy_m": 74.76,
-    "kyoto_demand": 200073,
-    "kyoto_capacity": 78487,
-    "kyoto_overflow": 121586,
-    "kyoto_net_spread_jpy": 8010,
-    "min_variant_yield_margin": 23.56,
-    "min_variant_gross_margin": 60.1,
-    "single_step_min_yield_margin": 20.64,
-    "single_step_min_gross_margin": 49.92,
-    "cartesian_min_yield_margin": 17.64,
-    "cartesian_min_gross_margin": 37.24,
-    "variant_kyoto_yield_min": 388.52,
-    "variant_kyoto_yield_max": 415.15,
-    "variant_kobe_yield_min": 336.65,
-    "variant_kobe_yield_max": 384.9
-  },
-  "step1": {
-    "Osaka_Kita_D27": 335956,
-    "Toyonaka_D27": 143230,
-    "Kyoto_Sakyo_D27": 200073,
-    "Kobe_Chuo_D27": 217768,
-    "Sakai_Minami_D27": 201240,
-    "Osaka_Kita_T1_share": 0.6563,
-    "Osaka_Kita_T1_pct": 65.63,
-    "Osaka_Kita_D27_band": [
-      325510,
-      346035
-    ],
-    "Toyonaka_D27_band": [
-      138933,
-      148473
-    ],
-    "Osaka_Kita_T1_band": [
-      0.6042,
-      0.676
-    ],
-    "variant_Osaka_D27_range": [
-      325510.0,
-      336207.0
-    ],
-    "variant_Toyonaka_D27_range": [
-      142987.0,
-      148473.0
-    ],
-    "hurried_Osaka_D27": 290797,
-    "hurried_Toyonaka_D27": 169680,
-    "hurried_Osaka_T1_share": 0.3723,
-    "direct_Osaka_D27": 177499
-  },
-  "step2": {
-    "Kyoto_Sakyo_u27": 8010,
-    "Kobe_Chuo_u27": 10752,
-    "Sakai_Minami_u27": 8768,
-    "Kyoto_Sakyo_r": 0.06014,
-    "Kyoto_Sakyo_r_pct": 6.01,
-    "Kobe_Chuo_r_pct": 5.87,
-    "Kyoto_Sakyo_u26_ytd": 7482.7,
-    "Kobe_Chuo_u26_ytd": 10059.9,
-    "Kyoto_Sakyo_u27_band": [
-      7770,
-      8251
-    ],
-    "Kobe_Chuo_u27_band": [
-      10430,
-      11075
-    ],
-    "Kyoto_Sakyo_r_pct_band": [
-      5.15,
-      7.66
-    ],
-    "variant_Kyoto_u27_range": [
-      7936.0,
-      8156.0
-    ],
-    "variant_Kobe_u27_range": [
-      10708.0,
-      10896.0
-    ],
-    "hurried_Kyoto_u27": 6663,
-    "hurried_Kyoto_r_pct": -20.76,
-    "direct_Kobe_u27": 21739,
-    "unnetted_Kobe_u27": 14201
-  },
-  "step3": {
-    "Sakai_Minami_C27": 123242,
-    "Toyonaka_C27": 49056,
-    "Kyoto_Sakyo_C27": 78487,
-    "Kobe_Chuo_C27": 134141,
-    "Osaka_Kita_C27": 208897,
-    "Assay_Se": 0.8978,
-    "Assay_Sp": 0.9179,
-    "Assay_Se_pct": 89.78,
-    "Assay_Sp_pct": 91.79,
-    "beta_hat": [
-      -4.5529,
-      0.9605,
-      2.2167,
-      0.9287,
-      1.3737
-    ],
-    "Sakai_Minami_C27_band": [
-      117117,
-      130572
-    ],
-    "Toyonaka_C27_band": [
-      47136,
-      51303
-    ],
-    "Assay_Sp_band": [
-      0.9042,
-      0.9317
-    ],
-    "variant_Sakai_C27_range": [
-      117118.0,
-      130572.0
-    ],
-    "variant_Sp_range": [
-      0.9053,
-      0.9293
-    ],
-    "hurried_Sakai_C27": 83190,
-    "rigorous_Sakai_C27": 89675,
-    "direct_Sakai_C27": 84454
-  },
-  "diagnostics": {
-    "s1_wape_golden_pct": 0.9,
-    "s1_wape_proportional_pct": 3.99,
-    "s1_wape_raw_pct": 25.0,
-    "s2_circ_kyo_geks_pct": 0.22,
-    "s2_circ_kyo_chained_fisher_pct": 44.88,
-    "s2_circ_kyo_chained_tornqvist_pct": 51.12,
-    "s2_circ_mean_geks_pct": 0.03,
-    "s2_circ_mean_chained_fisher_pct": 4.38,
-    "s2_circ_mean_chained_tornqvist_pct": 4.96,
-    "s3_low_k8_n_pools": 1005,
-    "s3_low_k8_obs": 0.1761,
-    "s3_low_k8_golden": 0.1488,
-    "s3_low_k8_perfect": 0.2195,
-    "s3_low_k8_cloglog": 0.316,
-    "s3_low_k8_err_golden": 0.0274,
-    "falsification_golden": 0.0296,
-    "falsification_rivals": {
-      "s1_prop": 0.06952,
-      "s2_chained_fisher": 0.4762,
-      "s2_chained_tornqvist": 0.53859,
-      "s3_cloglog_glm": 0.14215,
-      "s3_perfect_assay": 0.04561,
-      "reflex_all": 0.62866
-    }
-  },
-  "bands": {
-    "F1a_OsakaKita_D27": [
-      325509.815237,
-      346034.592354
-    ],
-    "F1b_Toyonaka_D27": [
-      138932.969845,
-      148472.745747
-    ],
-    "F1c_OsakaKita_T1": [
-      0.604154,
-      0.675976
-    ],
-    "F2a_KyotoSakyo_u27": [
-      7769.96142,
-      8250.57759
-    ],
-    "F2b_KobeChuo_u27": [
-      10429.715486,
-      11074.852526
-    ],
-    "F2c_KyotoSakyo_r": [
-      0.0515,
-      0.076616
-    ],
-    "F3a_SakaiMinami_C27": [
-      117117.476258,
-      130571.908029
-    ],
-    "F3b_Toyonaka_C27": [
-      47135.651426,
-      51303.03303
-    ],
-    "F3c_Assay_Sp": [
-      0.904175,
-      0.931714
-    ]
-  },
-  "slate": [
+  "verticals": [
     {
-      "lab_name": "Kyoto-Sakyo",
-      "prefecture": "Kyoto",
-      "capex_jpy_m": 239.0,
-      "annual_reaction_wells_fy27": 58000,
-      "fy2027_organic_demand": 200073,
-      "fy2027_organic_demand_exact": 200073.45,
-      "fy2027_effective_capacity": 78487,
-      "fy2027_effective_capacity_exact": 78487.46,
-      "fy2027_overflow_specimens": 121586,
-      "fy2027_net_spread_jpy": 8010,
-      "fy2027_net_spread_jpy_exact": 8010.27,
-      "fy2026_ytd_net_spread_jpy": 7482.65,
-      "fy2027_avoided_spend_jpy_m": 973.94,
-      "priority_yield_jpy_m_per_100m": 407.5,
-      "t1_oncology_share": 0.6235,
-      "t1_oncology_share_pct": 62.35,
-      "annual_tariff_inflation": 0.06014,
-      "annual_tariff_inflation_pct": 6.01,
-      "estimated_assay_specificity": 0.9179,
-      "estimated_assay_sensitivity": 0.8978,
-      "eligible_under_cap": true,
-      "rank": 1,
-      "award_status": "AWARDED"
+      "vertical": "Prairie-Wheat",
+      "sla_ceiling_pct": 5.4,
+      "e_base": 0.1072,
+      "e_base_se_log": 0.0244,
+      "e_base_raw": 0.0565,
+      "e_base_drop_k": 0.2561,
+      "e_base_marginal_reweight": 0.2613,
+      "kappa_overlap_retention": 0.1442,
+      "rho_pipe": 0.8557,
+      "rho_pipe_se_log": 0.0045,
+      "rho_pipe_iv": 0.8706,
+      "rho_pipe_ks_aipw": 1.0831,
+      "rho_pipe_ks_ols": 1.085,
+      "rho_pipe_unadjusted": 0.9829,
+      "rho_pipe_drop_snr_only": 0.9827,
+      "rho_pipe_no_l1b": 0.9654,
+      "berkson_corr": -0.478,
+      "r2_kitchen_sink": 0.845,
+      "r2_prefusion": 0.631,
+      "phi_scale": 0.8334,
+      "phi_scale_se_log": 0.0169,
+      "phi_scale_direct_obs": 0.7852,
+      "phi_scale_dawid_skene": 0.6882,
+      "phi_scale_majority_vote": 0.8506,
+      "v4_true_error": 0.1863,
+      "v4_obs_error": 0.134,
+      "v4_ds_error": 0.1094,
+      "g2_kruskal_20df": 13.9,
+      "g2_dawid_skene_30df": 580.2,
+      "fy2027_point_error_pct": 7.65,
+      "total_se_log": 0.03,
+      "fy2027_u90_pct": 7.95,
+      "ceiling_headroom_pp": -2.55,
+      "decision": "HOLD"
     },
     {
-      "lab_name": "Kobe-Chuo",
-      "prefecture": "Hyogo",
-      "capex_jpy_m": 238.0,
-      "annual_reaction_wells_fy27": 102000,
-      "fy2027_organic_demand": 217768,
-      "fy2027_organic_demand_exact": 217768.29,
-      "fy2027_effective_capacity": 134141,
-      "fy2027_effective_capacity_exact": 134141.05,
-      "fy2027_overflow_specimens": 83627,
-      "fy2027_net_spread_jpy": 10752,
-      "fy2027_net_spread_jpy_exact": 10752.28,
-      "fy2026_ytd_net_spread_jpy": 10059.9,
-      "fy2027_avoided_spend_jpy_m": 899.18,
-      "priority_yield_jpy_m_per_100m": 377.81,
-      "t1_oncology_share": 0.6273,
-      "t1_oncology_share_pct": 62.73,
-      "annual_tariff_inflation": 0.05871,
-      "annual_tariff_inflation_pct": 5.87,
-      "estimated_assay_specificity": 0.9179,
-      "estimated_assay_sensitivity": 0.8978,
-      "eligible_under_cap": true,
-      "rank": 2,
-      "award_status": "NOT_AWARDED"
+      "vertical": "Laurentian-Flood",
+      "sla_ceiling_pct": 6.2,
+      "e_base": 0.1204,
+      "e_base_se_log": 0.03,
+      "e_base_raw": 0.0971,
+      "e_base_drop_k": 0.2139,
+      "e_base_marginal_reweight": 0.1622,
+      "kappa_overlap_retention": 0.2072,
+      "rho_pipe": 0.679,
+      "rho_pipe_se_log": 0.0094,
+      "rho_pipe_iv": 0.7056,
+      "rho_pipe_ks_aipw": 1.2988,
+      "rho_pipe_ks_ols": 1.3048,
+      "rho_pipe_unadjusted": 0.8457,
+      "rho_pipe_drop_snr_only": 0.9762,
+      "rho_pipe_no_l1b": 0.8235,
+      "berkson_corr": -0.466,
+      "r2_kitchen_sink": 0.902,
+      "r2_prefusion": 0.403,
+      "phi_scale": 0.6379,
+      "phi_scale_se_log": 0.0615,
+      "phi_scale_direct_obs": 0.8694,
+      "phi_scale_dawid_skene": 0.6077,
+      "phi_scale_majority_vote": 0.7979,
+      "v4_true_error": 0.1055,
+      "v4_obs_error": 0.2253,
+      "v4_ds_error": 0.0964,
+      "g2_kruskal_20df": 20.6,
+      "g2_dawid_skene_30df": 33.4,
+      "fy2027_point_error_pct": 5.21,
+      "total_se_log": 0.069,
+      "fy2027_u90_pct": 5.7,
+      "ceiling_headroom_pp": 0.5,
+      "decision": "DEPLOY"
     },
     {
-      "lab_name": "Osaka-Kita",
-      "prefecture": "Osaka",
-      "capex_jpy_m": 241.5,
-      "annual_reaction_wells_fy27": 162000,
-      "fy2027_organic_demand": 335956,
-      "fy2027_organic_demand_exact": 335955.91,
-      "fy2027_effective_capacity": 208897,
-      "fy2027_effective_capacity_exact": 208896.51,
-      "fy2027_overflow_specimens": 127059,
-      "fy2027_net_spread_jpy": 7156,
-      "fy2027_net_spread_jpy_exact": 7156.46,
-      "fy2026_ytd_net_spread_jpy": 6742.88,
-      "fy2027_avoided_spend_jpy_m": 909.3,
-      "priority_yield_jpy_m_per_100m": 376.52,
-      "t1_oncology_share": 0.6563,
-      "t1_oncology_share_pct": 65.63,
-      "annual_tariff_inflation": 0.05235,
-      "annual_tariff_inflation_pct": 5.23,
-      "estimated_assay_specificity": 0.9179,
-      "estimated_assay_sensitivity": 0.8978,
-      "eligible_under_cap": true,
-      "rank": 3,
-      "award_status": "NOT_AWARDED"
+      "vertical": "Boreal-Timber",
+      "sla_ceiling_pct": 7.5,
+      "e_base": 0.1113,
+      "e_base_se_log": 0.0326,
+      "e_base_raw": 0.086,
+      "e_base_drop_k": 0.2155,
+      "e_base_marginal_reweight": 0.2,
+      "kappa_overlap_retention": 0.2512,
+      "rho_pipe": 0.8334,
+      "rho_pipe_se_log": 0.0048,
+      "rho_pipe_iv": 0.8305,
+      "rho_pipe_ks_aipw": 1.0731,
+      "rho_pipe_ks_ols": 1.0778,
+      "rho_pipe_unadjusted": 0.9575,
+      "rho_pipe_drop_snr_only": 0.9738,
+      "rho_pipe_no_l1b": 0.9386,
+      "berkson_corr": -0.488,
+      "r2_kitchen_sink": 0.851,
+      "r2_prefusion": 0.628,
+      "phi_scale": 0.9043,
+      "phi_scale_se_log": 0.0106,
+      "phi_scale_direct_obs": 0.7016,
+      "phi_scale_dawid_skene": 0.6578,
+      "phi_scale_majority_vote": 0.8998,
+      "v4_true_error": 0.2525,
+      "v4_obs_error": 0.0874,
+      "v4_ds_error": 0.0729,
+      "g2_kruskal_20df": 17.8,
+      "g2_dawid_skene_30df": 1158.2,
+      "fy2027_point_error_pct": 8.39,
+      "total_se_log": 0.0346,
+      "fy2027_u90_pct": 8.77,
+      "ceiling_headroom_pp": -1.27,
+      "decision": "HOLD"
     },
     {
-      "lab_name": "Nara-Kashihara",
-      "prefecture": "Nara",
-      "capex_jpy_m": 221.5,
-      "annual_reaction_wells_fy27": 19000,
-      "fy2027_organic_demand": 135499,
-      "fy2027_organic_demand_exact": 135498.95,
-      "fy2027_effective_capacity": 30687,
-      "fy2027_effective_capacity_exact": 30687.01,
-      "fy2027_overflow_specimens": 104812,
-      "fy2027_net_spread_jpy": 7757,
-      "fy2027_net_spread_jpy_exact": 7756.89,
-      "fy2026_ytd_net_spread_jpy": 7324.86,
-      "fy2027_avoided_spend_jpy_m": 813.01,
-      "priority_yield_jpy_m_per_100m": 367.05,
-      "t1_oncology_share": 0.2982,
-      "t1_oncology_share_pct": 29.82,
-      "annual_tariff_inflation": 0.05035,
-      "annual_tariff_inflation_pct": 5.03,
-      "estimated_assay_specificity": 0.9179,
-      "estimated_assay_sensitivity": 0.8978,
-      "eligible_under_cap": true,
-      "rank": 4,
-      "award_status": "NOT_AWARDED"
-    },
-    {
-      "lab_name": "Toyonaka",
-      "prefecture": "Osaka",
-      "capex_jpy_m": 224.0,
-      "annual_reaction_wells_fy27": 21000,
-      "fy2027_organic_demand": 143230,
-      "fy2027_organic_demand_exact": 143229.87,
-      "fy2027_effective_capacity": 49056,
-      "fy2027_effective_capacity_exact": 49055.57,
-      "fy2027_overflow_specimens": 94174,
-      "fy2027_net_spread_jpy": 7098,
-      "fy2027_net_spread_jpy_exact": 7097.69,
-      "fy2026_ytd_net_spread_jpy": 6690.39,
-      "fy2027_avoided_spend_jpy_m": 668.42,
-      "priority_yield_jpy_m_per_100m": 298.4,
-      "t1_oncology_share": 0.0929,
-      "t1_oncology_share_pct": 9.29,
-      "annual_tariff_inflation": 0.05196,
-      "annual_tariff_inflation_pct": 5.2,
-      "estimated_assay_specificity": 0.9179,
-      "estimated_assay_sensitivity": 0.8978,
-      "eligible_under_cap": true,
-      "rank": 5,
-      "award_status": "NOT_AWARDED"
-    },
-    {
-      "lab_name": "Sakai-Minami",
-      "prefecture": "Osaka",
-      "capex_jpy_m": 234.0,
-      "annual_reaction_wells_fy27": 46000,
-      "fy2027_organic_demand": 201240,
-      "fy2027_organic_demand_exact": 201239.64,
-      "fy2027_effective_capacity": 123242,
-      "fy2027_effective_capacity_exact": 123241.75,
-      "fy2027_overflow_specimens": 77998,
-      "fy2027_net_spread_jpy": 8768,
-      "fy2027_net_spread_jpy_exact": 8768.41,
-      "fy2026_ytd_net_spread_jpy": 8251.88,
-      "fy2027_avoided_spend_jpy_m": 683.92,
-      "priority_yield_jpy_m_per_100m": 292.27,
-      "t1_oncology_share": 0.1607,
-      "t1_oncology_share_pct": 16.07,
-      "annual_tariff_inflation": 0.05342,
-      "annual_tariff_inflation_pct": 5.34,
-      "estimated_assay_specificity": 0.9179,
-      "estimated_assay_sensitivity": 0.8978,
-      "eligible_under_cap": true,
-      "rank": 6,
-      "award_status": "NOT_AWARDED"
-    },
-    {
-      "lab_name": "Otsu-Shiga",
-      "prefecture": "Shiga",
-      "capex_jpy_m": 219.5,
-      "annual_reaction_wells_fy27": 13500,
-      "fy2027_organic_demand": 79149,
-      "fy2027_organic_demand_exact": 79149.48,
-      "fy2027_effective_capacity": 26056,
-      "fy2027_effective_capacity_exact": 26056.49,
-      "fy2027_overflow_specimens": 53093,
-      "fy2027_net_spread_jpy": 10991,
-      "fy2027_net_spread_jpy_exact": 10990.9,
-      "fy2026_ytd_net_spread_jpy": 10362.56,
-      "fy2027_avoided_spend_jpy_m": 583.54,
-      "priority_yield_jpy_m_per_100m": 265.85,
-      "t1_oncology_share": 0.0816,
-      "t1_oncology_share_pct": 8.16,
-      "annual_tariff_inflation": 0.05175,
-      "annual_tariff_inflation_pct": 5.18,
-      "estimated_assay_specificity": 0.9179,
-      "estimated_assay_sensitivity": 0.8978,
-      "eligible_under_cap": true,
-      "rank": 7,
-      "award_status": "NOT_AWARDED"
-    },
-    {
-      "lab_name": "Wakayama",
-      "prefecture": "Wakayama",
-      "capex_jpy_m": 216.0,
-      "annual_reaction_wells_fy27": 28000,
-      "fy2027_organic_demand": 105728,
-      "fy2027_organic_demand_exact": 105727.67,
-      "fy2027_effective_capacity": 47927,
-      "fy2027_effective_capacity_exact": 47927.24,
-      "fy2027_overflow_specimens": 57800,
-      "fy2027_net_spread_jpy": 6652,
-      "fy2027_net_spread_jpy_exact": 6652.04,
-      "fy2026_ytd_net_spread_jpy": 6277.99,
-      "fy2027_avoided_spend_jpy_m": 384.49,
-      "priority_yield_jpy_m_per_100m": 178.0,
-      "t1_oncology_share": 0.3108,
-      "t1_oncology_share_pct": 31.08,
-      "annual_tariff_inflation": 0.05086,
-      "annual_tariff_inflation_pct": 5.09,
-      "estimated_assay_specificity": 0.9179,
-      "estimated_assay_sensitivity": 0.8978,
-      "eligible_under_cap": true,
-      "rank": 8,
-      "award_status": "NOT_AWARDED"
-    },
-    {
-      "lab_name": "Himeji",
-      "prefecture": "Hyogo",
-      "capex_jpy_m": 226.0,
-      "annual_reaction_wells_fy27": 30000,
-      "fy2027_organic_demand": 80219,
-      "fy2027_organic_demand_exact": 80219.37,
-      "fy2027_effective_capacity": 54918,
-      "fy2027_effective_capacity_exact": 54918.12,
-      "fy2027_overflow_specimens": 25301,
-      "fy2027_net_spread_jpy": 5696,
-      "fy2027_net_spread_jpy_exact": 5696.27,
-      "fy2026_ytd_net_spread_jpy": 5371.76,
-      "fy2027_avoided_spend_jpy_m": 144.12,
-      "priority_yield_jpy_m_per_100m": 63.77,
-      "t1_oncology_share": 0.1914,
-      "t1_oncology_share_pct": 19.14,
-      "annual_tariff_inflation": 0.05156,
-      "annual_tariff_inflation_pct": 5.16,
-      "estimated_assay_specificity": 0.9179,
-      "estimated_assay_sensitivity": 0.8978,
-      "eligible_under_cap": true,
-      "rank": 9,
-      "award_status": "NOT_AWARDED"
-    },
-    {
-      "lab_name": "Nishinomiya",
-      "prefecture": "Hyogo",
-      "capex_jpy_m": 231.5,
-      "annual_reaction_wells_fy27": 35000,
-      "fy2027_organic_demand": 90114,
-      "fy2027_organic_demand_exact": 90114.08,
-      "fy2027_effective_capacity": 75475,
-      "fy2027_effective_capacity_exact": 75474.56,
-      "fy2027_overflow_specimens": 14640,
-      "fy2027_net_spread_jpy": 6523,
-      "fy2027_net_spread_jpy_exact": 6522.73,
-      "fy2026_ytd_net_spread_jpy": 6141.25,
-      "fy2027_avoided_spend_jpy_m": 95.49,
-      "priority_yield_jpy_m_per_100m": 41.25,
-      "t1_oncology_share": 0.1527,
-      "t1_oncology_share_pct": 15.27,
-      "annual_tariff_inflation": 0.05301,
-      "annual_tariff_inflation_pct": 5.3,
-      "estimated_assay_specificity": 0.9179,
-      "estimated_assay_sensitivity": 0.8978,
-      "eligible_under_cap": true,
-      "rank": 10,
-      "award_status": "NOT_AWARDED"
-    },
-    {
-      "lab_name": "Amagasaki",
-      "prefecture": "Hyogo",
-      "capex_jpy_m": 222.5,
-      "annual_reaction_wells_fy27": 44000,
-      "fy2027_organic_demand": 80807,
-      "fy2027_organic_demand_exact": 80807.3,
-      "fy2027_effective_capacity": 106301,
-      "fy2027_effective_capacity_exact": 106301.1,
-      "fy2027_overflow_specimens": 0,
-      "fy2027_net_spread_jpy": 5757,
-      "fy2027_net_spread_jpy_exact": 5757.21,
-      "fy2026_ytd_net_spread_jpy": 5421.79,
-      "fy2027_avoided_spend_jpy_m": 0.0,
-      "priority_yield_jpy_m_per_100m": 0.0,
-      "t1_oncology_share": 0.0925,
-      "t1_oncology_share_pct": 9.25,
-      "annual_tariff_inflation": 0.0528,
-      "annual_tariff_inflation_pct": 5.28,
-      "estimated_assay_specificity": 0.9179,
-      "estimated_assay_sensitivity": 0.8978,
-      "eligible_under_cap": true,
-      "rank": 11,
-      "award_status": "NOT_AWARDED"
+      "vertical": "Coastal-Delta",
+      "sla_ceiling_pct": 6.85,
+      "e_base": 0.1173,
+      "e_base_se_log": 0.0263,
+      "e_base_raw": 0.0978,
+      "e_base_drop_k": 0.2244,
+      "e_base_marginal_reweight": 0.1781,
+      "kappa_overlap_retention": 0.0501,
+      "rho_pipe": 0.7217,
+      "rho_pipe_se_log": 0.0093,
+      "rho_pipe_iv": 0.7469,
+      "rho_pipe_ks_aipw": 1.2765,
+      "rho_pipe_ks_ols": 1.2666,
+      "rho_pipe_unadjusted": 0.8858,
+      "rho_pipe_drop_snr_only": 0.985,
+      "rho_pipe_no_l1b": 0.8707,
+      "berkson_corr": -0.439,
+      "r2_kitchen_sink": 0.896,
+      "r2_prefusion": 0.431,
+      "phi_scale": 0.679,
+      "phi_scale_se_log": 0.0499,
+      "phi_scale_direct_obs": 0.7773,
+      "phi_scale_dawid_skene": 0.6305,
+      "phi_scale_majority_vote": 0.7808,
+      "v4_true_error": 0.1204,
+      "v4_obs_error": 0.1652,
+      "v4_ds_error": 0.117,
+      "g2_kruskal_20df": 19.6,
+      "g2_dawid_skene_30df": 36.9,
+      "fy2027_point_error_pct": 5.75,
+      "total_se_log": 0.0572,
+      "fy2027_u90_pct": 6.18,
+      "ceiling_headroom_pp": 0.67,
+      "decision": "DEPLOY"
     }
   ],
+  "step1": {
+    "Prairie_e_base": 0.1072,
+    "Laurentian_e_base": 0.1204,
+    "Boreal_e_base": 0.1113,
+    "Coastal_e_base": 0.1173,
+    "Prairie_band": [
+      0.0994,
+      0.1155
+    ],
+    "Boreal_band": [
+      0.1046,
+      0.1166
+    ],
+    "Coastal_band": [
+      0.108,
+      0.1264
+    ],
+    "Prairie_variant_range": [
+      0.1026,
+      0.1123
+    ],
+    "Boreal_variant_range": [
+      0.1079,
+      0.1133
+    ],
+    "Coastal_variant_range": [
+      0.1115,
+      0.1229
+    ],
+    "Prairie_ref_low_pov": 0.1189,
+    "Prairie_ref_hi_pov": 0.0306,
+    "variants_by_vertical": {
+      "Prairie-Wheat": {
+        "exact_occ_logit_mle": 0.1072,
+        "poisson_occ_logit_mle": 0.1069,
+        "exact_occ_log_link": 0.1072,
+        "poisson_occ_log_link": 0.1068,
+        "spline_m_logit_mle": 0.1071,
+        "wls_nls": 0.1071,
+        "huber_nls": 0.1068,
+        "binned_nonparam_8": 0.1123,
+        "binned_nonparam_10": 0.1119,
+        "even_cells": 0.1026,
+        "odd_cells": 0.1096,
+        "drop_q4": 0.1053
+      },
+      "Laurentian-Flood": {
+        "exact_occ_logit_mle": 0.1204,
+        "poisson_occ_logit_mle": 0.1204,
+        "exact_occ_log_link": 0.1201,
+        "poisson_occ_log_link": 0.1201,
+        "spline_m_logit_mle": 0.1204,
+        "wls_nls": 0.1204,
+        "huber_nls": 0.1205,
+        "binned_nonparam_8": 0.1201,
+        "binned_nonparam_10": 0.1195,
+        "even_cells": 0.1164,
+        "odd_cells": 0.1258,
+        "drop_q4": 0.1189
+      },
+      "Boreal-Timber": {
+        "exact_occ_logit_mle": 0.1113,
+        "poisson_occ_logit_mle": 0.1113,
+        "exact_occ_log_link": 0.1112,
+        "poisson_occ_log_link": 0.1112,
+        "spline_m_logit_mle": 0.1115,
+        "wls_nls": 0.1108,
+        "huber_nls": 0.1099,
+        "binned_nonparam_8": 0.1129,
+        "binned_nonparam_10": 0.1128,
+        "even_cells": 0.1079,
+        "odd_cells": 0.1133,
+        "drop_q4": 0.11
+      },
+      "Coastal-Delta": {
+        "exact_occ_logit_mle": 0.1173,
+        "poisson_occ_logit_mle": 0.1173,
+        "exact_occ_log_link": 0.117,
+        "poisson_occ_log_link": 0.1171,
+        "spline_m_logit_mle": 0.117,
+        "wls_nls": 0.1171,
+        "huber_nls": 0.1164,
+        "binned_nonparam_8": 0.1229,
+        "binned_nonparam_10": 0.1228,
+        "even_cells": 0.1115,
+        "odd_cells": 0.1214,
+        "drop_q4": 0.1159
+      }
+    }
+  },
+  "step2": {
+    "Prairie_rho": 0.8557,
+    "Laurentian_rho": 0.679,
+    "Boreal_rho": 0.8334,
+    "Coastal_rho": 0.7217,
+    "Laurentian_band": [
+      0.6543,
+      0.726
+    ],
+    "Coastal_band": [
+      0.6915,
+      0.7685
+    ],
+    "Boreal_band": [
+      0.8037,
+      0.8598
+    ],
+    "Laurentian_variant_range": [
+      0.6746,
+      0.7056
+    ],
+    "Coastal_variant_range": [
+      0.7132,
+      0.7469
+    ],
+    "Boreal_variant_range": [
+      0.8287,
+      0.8348
+    ],
+    "variants_by_vertical": {
+      "Prairie-Wheat": {
+        "aipw_pre_l1b": 0.8557,
+        "aipw_pre_l1b_poly": 0.8555,
+        "log_ols_pre_l1b": 0.8574,
+        "log_ols_pre_l1b_poly": 0.8572,
+        "ipw_pre_l1b": 0.8563,
+        "ipw_trimmed_08": 0.8563,
+        "fpga_2sls_iv": 0.8706,
+        "poisson_glm_pre_l1b": 0.8547,
+        "even_months": 0.8501,
+        "odd_months": 0.8614,
+        "drop_inuvik": 0.8549,
+        "trailing_12m": 0.8566,
+        "recent_18m_poly": 0.8562
+      },
+      "Laurentian-Flood": {
+        "aipw_pre_l1b": 0.679,
+        "aipw_pre_l1b_poly": 0.6793,
+        "log_ols_pre_l1b": 0.6795,
+        "log_ols_pre_l1b_poly": 0.6792,
+        "ipw_pre_l1b": 0.6795,
+        "ipw_trimmed_08": 0.6795,
+        "fpga_2sls_iv": 0.7056,
+        "poisson_glm_pre_l1b": 0.6782,
+        "even_months": 0.6822,
+        "odd_months": 0.6746,
+        "drop_inuvik": 0.6777,
+        "trailing_12m": 0.6806,
+        "recent_18m_poly": 0.6801
+      },
+      "Boreal-Timber": {
+        "aipw_pre_l1b": 0.8334,
+        "aipw_pre_l1b_poly": 0.8334,
+        "log_ols_pre_l1b": 0.8334,
+        "log_ols_pre_l1b_poly": 0.8334,
+        "ipw_pre_l1b": 0.8328,
+        "ipw_trimmed_08": 0.8328,
+        "fpga_2sls_iv": 0.8305,
+        "poisson_glm_pre_l1b": 0.8332,
+        "even_months": 0.8348,
+        "odd_months": 0.8318,
+        "drop_inuvik": 0.83,
+        "trailing_12m": 0.8287,
+        "recent_18m_poly": 0.8312
+      },
+      "Coastal-Delta": {
+        "aipw_pre_l1b": 0.7217,
+        "aipw_pre_l1b_poly": 0.7222,
+        "log_ols_pre_l1b": 0.7271,
+        "log_ols_pre_l1b_poly": 0.7271,
+        "ipw_pre_l1b": 0.7205,
+        "ipw_trimmed_08": 0.7205,
+        "fpga_2sls_iv": 0.7469,
+        "poisson_glm_pre_l1b": 0.7191,
+        "even_months": 0.7308,
+        "odd_months": 0.7132,
+        "drop_inuvik": 0.7177,
+        "trailing_12m": 0.7234,
+        "recent_18m_poly": 0.7271
+      }
+    }
+  },
+  "step3": {
+    "Prairie_phi": 0.8334,
+    "Laurentian_phi": 0.6379,
+    "Boreal_phi": 0.9043,
+    "Coastal_phi": 0.679,
+    "Boreal_phi_band": [
+      0.8614,
+      0.9469
+    ],
+    "Boreal_v4_true": 0.2525,
+    "Boreal_v4_band": [
+      0.2187,
+      0.2919
+    ],
+    "Prairie_v4_true": 0.1863,
+    "Prairie_v4_band": [
+      0.1775,
+      0.2081
+    ],
+    "Laurentian_v4_true": 0.1055,
+    "Coastal_v4_true": 0.1204,
+    "Boreal_phi_variant_range": [
+      0.8886,
+      0.9198
+    ],
+    "obs_bm_laurentian_phi": 0.5802,
+    "obs_bm_coastal_phi": 0.6993,
+    "obs_bm_laurentian_u90_pct": 5.18,
+    "variants_by_vertical": {
+      "Prairie-Wheat": {
+        "kruskal_3block_chinchilla_l2": 0.8334,
+        "qtk_gaussian_re_chinchilla": 0.8334,
+        "three_view_r4_r2_r3_mle": 0.8364,
+        "kruskal_chinchilla_huber": 0.8334,
+        "kruskal_chinchilla_soft_l1": 0.8333,
+        "kruskal_chinchilla_logspace": 0.8347,
+        "kruskal_chinchilla_weighted": 0.835,
+        "kruskal_coupled_compute": 0.8128,
+        "kruskal_drop_smallest_N": 0.8334,
+        "kruskal_even_runs": 0.8341,
+        "kruskal_odd_runs": 0.8323,
+        "kruskal_panel_half_a": 0.8409,
+        "kruskal_panel_half_b": 0.8281
+      },
+      "Laurentian-Flood": {
+        "kruskal_3block_chinchilla_l2": 0.6379,
+        "qtk_gaussian_re_chinchilla": 0.6384,
+        "three_view_r4_r2_r3_mle": 0.6332,
+        "kruskal_chinchilla_huber": 0.6385,
+        "kruskal_chinchilla_soft_l1": 0.639,
+        "kruskal_chinchilla_logspace": 0.6409,
+        "kruskal_chinchilla_weighted": 0.64,
+        "kruskal_coupled_compute": 0.5968,
+        "kruskal_drop_smallest_N": 0.6379,
+        "kruskal_even_runs": 0.6448,
+        "kruskal_odd_runs": 0.6294,
+        "kruskal_panel_half_a": 0.6211,
+        "kruskal_panel_half_b": 0.6735
+      },
+      "Boreal-Timber": {
+        "kruskal_3block_chinchilla_l2": 0.9043,
+        "qtk_gaussian_re_chinchilla": 0.9198,
+        "three_view_r4_r2_r3_mle": 0.8994,
+        "kruskal_chinchilla_huber": 0.9042,
+        "kruskal_chinchilla_soft_l1": 0.9043,
+        "kruskal_chinchilla_logspace": 0.9039,
+        "kruskal_chinchilla_weighted": 0.9042,
+        "kruskal_coupled_compute": 0.8886,
+        "kruskal_drop_smallest_N": 0.9043,
+        "kruskal_even_runs": 0.9039,
+        "kruskal_odd_runs": 0.9052,
+        "kruskal_panel_half_a": 0.9111,
+        "kruskal_panel_half_b": 0.896
+      },
+      "Coastal-Delta": {
+        "kruskal_3block_chinchilla_l2": 0.679,
+        "qtk_gaussian_re_chinchilla": 0.6779,
+        "three_view_r4_r2_r3_mle": 0.6763,
+        "kruskal_chinchilla_huber": 0.679,
+        "kruskal_chinchilla_soft_l1": 0.6789,
+        "kruskal_chinchilla_logspace": 0.6783,
+        "kruskal_chinchilla_weighted": 0.6787,
+        "kruskal_coupled_compute": 0.6397,
+        "kruskal_drop_smallest_N": 0.679,
+        "kruskal_even_runs": 0.6774,
+        "kruskal_odd_runs": 0.6796,
+        "kruskal_panel_half_a": 0.6875,
+        "kruskal_panel_half_b": 0.6705
+      }
+    },
+    "bootstrap_replicates": 36,
+    "bootstrap_seed_base": 20271294,
+    "bootstrap_seed_stride": 31,
+    "qa_tiles_per_anchor": 3200
+  },
+  "diagnostics": {
+    "s1_prairie_low_pov_err": 0.1189,
+    "s1_prairie_hi_pov_err": 0.0306,
+    "s2_laurentian_berkson_corr": -0.466,
+    "s2_coastal_berkson_corr": -0.439,
+    "s2_laurentian_r2_ks": 0.902,
+    "s2_laurentian_r2_pre": 0.403,
+    "s2_laurentian_iv_rho": 0.7056,
+    "s3_boreal_g2_kruskal": 17.8,
+    "s3_boreal_g2_ds": 1158.2,
+    "s3_prairie_g2_kruskal": 13.9,
+    "s3_prairie_g2_ds": 580.2
+  },
+  "sensitivity": {
+    "coupled_variants": [
+      {
+        "idx": 1,
+        "s1_variant": "exact_occ_logit_mle",
+        "s2_variant": "aipw_pre_l1b",
+        "s3_variant": "kruskal_3block_chinchilla_l2",
+        "bound_type": "log_normal",
+        "u90": {
+          "Prairie-Wheat": 7.95,
+          "Laurentian-Flood": 5.7,
+          "Boreal-Timber": 8.77,
+          "Coastal-Delta": 6.18
+        },
+        "call": "DEPLOY: Laurentian-Flood, Coastal-Delta | HOLD: Prairie-Wheat, Boreal-Timber"
+      },
+      {
+        "idx": 2,
+        "s1_variant": "poisson_occ_logit_mle",
+        "s2_variant": "aipw_pre_l1b_poly",
+        "s3_variant": "qtk_gaussian_re_chinchilla",
+        "bound_type": "log_normal",
+        "u90": {
+          "Prairie-Wheat": 7.92,
+          "Laurentian-Flood": 5.7,
+          "Boreal-Timber": 8.92,
+          "Coastal-Delta": 6.18
+        },
+        "call": "DEPLOY: Laurentian-Flood, Coastal-Delta | HOLD: Prairie-Wheat, Boreal-Timber"
+      },
+      {
+        "idx": 3,
+        "s1_variant": "exact_occ_log_link",
+        "s2_variant": "log_ols_pre_l1b",
+        "s3_variant": "three_view_r4_r2_r3_mle",
+        "bound_type": "linear_delta",
+        "u90": {
+          "Prairie-Wheat": 7.98,
+          "Laurentian-Flood": 5.63,
+          "Boreal-Timber": 8.71,
+          "Coastal-Delta": 6.18
+        },
+        "call": "DEPLOY: Laurentian-Flood, Coastal-Delta | HOLD: Prairie-Wheat, Boreal-Timber"
+      },
+      {
+        "idx": 4,
+        "s1_variant": "poisson_occ_log_link",
+        "s2_variant": "log_ols_pre_l1b_poly",
+        "s3_variant": "kruskal_chinchilla_huber",
+        "bound_type": "log_normal",
+        "u90": {
+          "Prairie-Wheat": 7.93,
+          "Laurentian-Flood": 5.69,
+          "Boreal-Timber": 8.76,
+          "Coastal-Delta": 6.22
+        },
+        "call": "DEPLOY: Laurentian-Flood, Coastal-Delta | HOLD: Prairie-Wheat, Boreal-Timber"
+      },
+      {
+        "idx": 5,
+        "s1_variant": "spline_m_logit_mle",
+        "s2_variant": "ipw_pre_l1b",
+        "s3_variant": "kruskal_chinchilla_soft_l1",
+        "bound_type": "log_normal",
+        "u90": {
+          "Prairie-Wheat": 7.94,
+          "Laurentian-Flood": 5.71,
+          "Boreal-Timber": 8.78,
+          "Coastal-Delta": 6.16
+        },
+        "call": "DEPLOY: Laurentian-Flood, Coastal-Delta | HOLD: Prairie-Wheat, Boreal-Timber"
+      },
+      {
+        "idx": 6,
+        "s1_variant": "wls_nls",
+        "s2_variant": "ipw_trimmed_08",
+        "s3_variant": "kruskal_chinchilla_logspace",
+        "bound_type": "linear_delta",
+        "u90": {
+          "Prairie-Wheat": 7.95,
+          "Laurentian-Flood": 5.71,
+          "Boreal-Timber": 8.71,
+          "Coastal-Delta": 6.14
+        },
+        "call": "DEPLOY: Laurentian-Flood, Coastal-Delta | HOLD: Prairie-Wheat, Boreal-Timber"
+      },
+      {
+        "idx": 7,
+        "s1_variant": "huber_nls",
+        "s2_variant": "fpga_2sls_iv",
+        "s3_variant": "kruskal_chinchilla_weighted",
+        "bound_type": "log_normal",
+        "u90": {
+          "Prairie-Wheat": 8.07,
+          "Laurentian-Flood": 5.94,
+          "Boreal-Timber": 8.63,
+          "Coastal-Delta": 6.35
+        },
+        "call": "DEPLOY: Laurentian-Flood, Coastal-Delta | HOLD: Prairie-Wheat, Boreal-Timber"
+      },
+      {
+        "idx": 8,
+        "s1_variant": "binned_nonparam_8",
+        "s2_variant": "poisson_glm_pre_l1b",
+        "s3_variant": "kruskal_coupled_compute",
+        "bound_type": "log_normal",
+        "u90": {
+          "Prairie-Wheat": 8.1,
+          "Laurentian-Flood": 5.31,
+          "Boreal-Timber": 8.73,
+          "Coastal-Delta": 6.08
+        },
+        "call": "DEPLOY: Laurentian-Flood, Coastal-Delta | HOLD: Prairie-Wheat, Boreal-Timber"
+      },
+      {
+        "idx": 9,
+        "s1_variant": "binned_nonparam_10",
+        "s2_variant": "even_months",
+        "s3_variant": "kruskal_drop_smallest_N",
+        "bound_type": "linear_delta",
+        "u90": {
+          "Prairie-Wheat": 8.23,
+          "Laurentian-Flood": 5.66,
+          "Boreal-Timber": 8.89,
+          "Coastal-Delta": 6.54
+        },
+        "call": "DEPLOY: Laurentian-Flood, Coastal-Delta | HOLD: Prairie-Wheat, Boreal-Timber"
+      },
+      {
+        "idx": 10,
+        "s1_variant": "even_cells",
+        "s2_variant": "odd_months",
+        "s3_variant": "kruskal_even_runs",
+        "bound_type": "log_normal",
+        "u90": {
+          "Prairie-Wheat": 7.66,
+          "Laurentian-Flood": 5.53,
+          "Boreal-Timber": 8.48,
+          "Coastal-Delta": 5.8
+        },
+        "call": "DEPLOY: Laurentian-Flood, Coastal-Delta | HOLD: Prairie-Wheat, Boreal-Timber"
+      },
+      {
+        "idx": 11,
+        "s1_variant": "odd_cells",
+        "s2_variant": "drop_inuvik",
+        "s3_variant": "kruskal_odd_runs",
+        "bound_type": "log_normal",
+        "u90": {
+          "Prairie-Wheat": 8.1,
+          "Laurentian-Flood": 5.86,
+          "Boreal-Timber": 8.9,
+          "Coastal-Delta": 6.37
+        },
+        "call": "DEPLOY: Laurentian-Flood, Coastal-Delta | HOLD: Prairie-Wheat, Boreal-Timber"
+      },
+      {
+        "idx": 12,
+        "s1_variant": "drop_q4",
+        "s2_variant": "trailing_12m",
+        "s3_variant": "kruskal_panel_half_a",
+        "bound_type": "linear_delta",
+        "u90": {
+          "Prairie-Wheat": 7.87,
+          "Laurentian-Flood": 5.47,
+          "Boreal-Timber": 8.68,
+          "Coastal-Delta": 6.18
+        },
+        "call": "DEPLOY: Laurentian-Flood, Coastal-Delta | HOLD: Prairie-Wheat, Boreal-Timber"
+      }
+    ],
+    "single_step_u90_range": {
+      "Prairie-Wheat": [
+        7.6,
+        8.32
+      ],
+      "Laurentian-Flood": [
+        5.33,
+        6.01
+      ],
+      "Boreal-Timber": [
+        8.5,
+        8.93
+      ],
+      "Coastal-Delta": [
+        5.83,
+        6.48
+      ]
+    },
+    "full_sample_total": 648,
+    "full_sample_match": 648,
+    "full_sample_u90_range": {
+      "Prairie-Wheat": [
+        7.71,
+        8.49
+      ],
+      "Laurentian-Flood": [
+        5.28,
+        5.95
+      ],
+      "Boreal-Timber": [
+        8.48,
+        9.04
+      ],
+      "Coastal-Delta": [
+        5.76,
+        6.7
+      ]
+    },
+    "cartesian_total": 2028,
+    "cartesian_match": 2003,
+    "cartesian_u90_range": {
+      "Prairie-Wheat": [
+        7.37,
+        8.54
+      ],
+      "Laurentian-Flood": [
+        5.12,
+        6.53
+      ],
+      "Boreal-Timber": [
+        8.31,
+        9.09
+      ],
+      "Coastal-Delta": [
+        5.47,
+        6.79
+      ]
+    },
+    "flip_points": {
+      "Prairie-Wheat": {
+        "ceiling_pct": 5.4,
+        "golden_u90_pct": 7.95,
+        "headroom_pp": -2.55,
+        "relative_shift_to_flip_pct": -32.05
+      },
+      "Laurentian-Flood": {
+        "ceiling_pct": 6.2,
+        "golden_u90_pct": 5.7,
+        "headroom_pp": 0.5,
+        "relative_shift_to_flip_pct": 8.86
+      },
+      "Boreal-Timber": {
+        "ceiling_pct": 7.5,
+        "golden_u90_pct": 8.77,
+        "headroom_pp": -1.27,
+        "relative_shift_to_flip_pct": -14.5
+      },
+      "Coastal-Delta": {
+        "ceiling_pct": 6.85,
+        "golden_u90_pct": 6.18,
+        "headroom_pp": 0.67,
+        "relative_shift_to_flip_pct": 10.77
+      }
+    }
+  },
   "routes": {
     "golden": {
-      "winner": "Kyoto-Sakyo",
-      "winner_yield": 407.5,
-      "kyoto_yield": 407.5,
-      "kobe_yield": 377.81,
-      "sakai_yield": 292.27,
-      "otsu_yield": 265.85,
-      "toyonaka_yield": 298.4,
-      "nara_yield": 367.05,
-      "kyoto_avoided_m": 973.94,
-      "yields_by_lab": {
-        "Kobe-Chuo": 377.81,
-        "Osaka-Kita": 376.52,
-        "Kyoto-Sakyo": 407.5,
-        "Nara-Kashihara": 367.05,
-        "Sakai-Minami": 292.27,
-        "Toyonaka": 298.4,
-        "Wakayama": 178.0,
-        "Nishinomiya": 41.25,
-        "Otsu-Shiga": 265.85,
-        "Himeji": 63.77,
-        "Amagasaki": 0.0
+      "call": "DEPLOY: Laurentian-Flood, Coastal-Delta | HOLD: Prairie-Wheat, Boreal-Timber",
+      "u90": {
+        "Prairie-Wheat": 7.95,
+        "Laurentian-Flood": 5.7,
+        "Boreal-Timber": 8.77,
+        "Coastal-Delta": 6.18
+      },
+      "point": {
+        "Prairie-Wheat": 7.65,
+        "Laurentian-Flood": 5.21,
+        "Boreal-Timber": 8.39,
+        "Coastal-Delta": 5.75
       }
     },
     "reflex": {
-      "winner": "Sakai-Minami",
-      "winner_yield": 674.77,
-      "kyoto_yield": 307.95,
-      "kobe_yield": 463.92,
-      "sakai_yield": 674.77,
-      "otsu_yield": 462.59,
-      "toyonaka_yield": 495.48,
-      "nara_yield": 447.33,
-      "kyoto_avoided_m": 735.99,
-      "yields_by_lab": {
-        "Kobe-Chuo": 463.92,
-        "Osaka-Kita": 399.29,
-        "Kyoto-Sakyo": 307.95,
-        "Nara-Kashihara": 447.33,
-        "Sakai-Minami": 674.77,
-        "Toyonaka": 495.48,
-        "Wakayama": 233.64,
-        "Nishinomiya": 163.66,
-        "Otsu-Shiga": 462.59,
-        "Himeji": 127.41,
-        "Amagasaki": 53.48
+      "call": "DEPLOY: Prairie-Wheat, Boreal-Timber | HOLD: Laurentian-Flood, Coastal-Delta",
+      "u90": {
+        "Prairie-Wheat": 4.99,
+        "Laurentian-Flood": 11.98,
+        "Boreal-Timber": 6.77,
+        "Coastal-Delta": 10.44
+      },
+      "point": {
+        "Prairie-Wheat": 4.8,
+        "Laurentian-Flood": 10.97,
+        "Boreal-Timber": 6.47,
+        "Coastal-Delta": 9.7
       }
     },
     "rigorous": {
-      "winner": "Sakai-Minami",
-      "winner_yield": 643.27,
-      "kyoto_yield": 265.81,
-      "kobe_yield": 384.1,
-      "sakai_yield": 643.27,
-      "otsu_yield": 452.33,
-      "toyonaka_yield": 484.67,
-      "nara_yield": 437.43,
-      "kyoto_avoided_m": 635.29,
-      "yields_by_lab": {
-        "Kobe-Chuo": 384.1,
-        "Osaka-Kita": 325.15,
-        "Kyoto-Sakyo": 265.81,
-        "Nara-Kashihara": 437.43,
-        "Sakai-Minami": 643.27,
-        "Toyonaka": 484.67,
-        "Wakayama": 219.65,
-        "Nishinomiya": 140.34,
-        "Otsu-Shiga": 452.33,
-        "Himeji": 114.01,
-        "Amagasaki": 46.7
+      "call": "DEPLOY: Prairie-Wheat, Boreal-Timber | HOLD: Laurentian-Flood, Coastal-Delta",
+      "u90": {
+        "Prairie-Wheat": 4.37,
+        "Laurentian-Flood": 8.38,
+        "Boreal-Timber": 6.35,
+        "Coastal-Delta": 8.47
+      },
+      "point": {
+        "Prairie-Wheat": 4.21,
+        "Laurentian-Flood": 7.67,
+        "Boreal-Timber": 6.07,
+        "Coastal-Delta": 7.87
       }
     },
     "direct": {
-      "winner": "Sakai-Minami",
-      "winner_yield": 790.43,
-      "kyoto_yield": 352.53,
-      "kobe_yield": 672.43,
-      "sakai_yield": 790.43,
-      "otsu_yield": 532.93,
-      "toyonaka_yield": 632.78,
-      "nara_yield": 430.36,
-      "kyoto_avoided_m": 842.54,
-      "yields_by_lab": {
-        "Kobe-Chuo": 672.43,
-        "Osaka-Kita": 36.44,
-        "Kyoto-Sakyo": 352.53,
-        "Nara-Kashihara": 430.36,
-        "Sakai-Minami": 790.43,
-        "Toyonaka": 632.78,
-        "Wakayama": 373.28,
-        "Nishinomiya": 120.67,
-        "Otsu-Shiga": 532.93,
-        "Himeji": 96.83,
-        "Amagasaki": 0.0
-      }
-    },
-    "cutoff": {
-      "winner": "Sakai-Minami",
-      "winner_yield": 570.1,
-      "kyoto_yield": 404.86,
-      "kobe_yield": 356.07,
-      "sakai_yield": 570.1,
-      "otsu_yield": 439.26,
-      "toyonaka_yield": 464.56,
-      "nara_yield": 429.48,
-      "kyoto_avoided_m": 967.62,
-      "yields_by_lab": {
-        "Kobe-Chuo": 356.07,
-        "Osaka-Kita": 303.55,
-        "Kyoto-Sakyo": 404.86,
-        "Nara-Kashihara": 429.48,
-        "Sakai-Minami": 570.1,
-        "Toyonaka": 464.56,
-        "Wakayama": 207.92,
-        "Nishinomiya": 116.28,
-        "Otsu-Shiga": 439.26,
-        "Himeji": 101.6,
-        "Amagasaki": 11.26
+      "call": "DEPLOY: Prairie-Wheat, Boreal-Timber | HOLD: Laurentian-Flood, Coastal-Delta",
+      "u90": {
+        "Prairie-Wheat": 4.53,
+        "Laurentian-Flood": 7.8,
+        "Boreal-Timber": 6.04,
+        "Coastal-Delta": 7.24
+      },
+      "point": {
+        "Prairie-Wheat": 4.36,
+        "Laurentian-Flood": 7.14,
+        "Boreal-Timber": 5.78,
+        "Coastal-Delta": 6.73
       }
     },
     "generous": {
-      "winner": "Nara-Kashihara",
-      "winner_yield": 415.66,
-      "kyoto_yield": 278.59,
-      "kobe_yield": 9.72,
-      "sakai_yield": 0.0,
-      "otsu_yield": 311.45,
-      "toyonaka_yield": 200.7,
-      "nara_yield": 415.66,
-      "kyoto_avoided_m": 665.84,
-      "yields_by_lab": {
-        "Kobe-Chuo": 9.72,
-        "Osaka-Kita": 0.0,
-        "Kyoto-Sakyo": 278.59,
-        "Nara-Kashihara": 415.66,
-        "Sakai-Minami": 0.0,
-        "Toyonaka": 200.7,
-        "Wakayama": 120.46,
-        "Nishinomiya": 0.0,
-        "Otsu-Shiga": 311.45,
-        "Himeji": 0.0,
-        "Amagasaki": 0.0
+      "call": "DEPLOY: None | HOLD: Prairie-Wheat, Laurentian-Flood, Boreal-Timber, Coastal-Delta",
+      "u90": {
+        "Prairie-Wheat": 18.01,
+        "Laurentian-Flood": 9.77,
+        "Boreal-Timber": 16.14,
+        "Coastal-Delta": 11.36
+      },
+      "point": {
+        "Prairie-Wheat": 17.1,
+        "Laurentian-Flood": 8.67,
+        "Boreal-Timber": 15.2,
+        "Coastal-Delta": 10.29
       }
     },
     "hedge": {
-      "winner": "Sakai-Minami",
-      "winner_yield": 637.8,
-      "kyoto_yield": 282.42,
-      "kobe_yield": 411.62,
-      "sakai_yield": 637.8,
-      "otsu_yield": 452.66,
-      "toyonaka_yield": 503.76,
-      "nara_yield": 399.82,
-      "kyoto_avoided_m": 674.99,
-      "yields_by_lab": {
-        "Kobe-Chuo": 411.62,
-        "Osaka-Kita": 177.91,
-        "Kyoto-Sakyo": 282.42,
-        "Nara-Kashihara": 399.82,
-        "Sakai-Minami": 637.8,
-        "Toyonaka": 503.76,
-        "Wakayama": 269.39,
-        "Nishinomiya": 118.91,
-        "Otsu-Shiga": 452.66,
-        "Himeji": 97.53,
-        "Amagasaki": 18.47
+      "call": "DEPLOY: Prairie-Wheat, Boreal-Timber | HOLD: Laurentian-Flood, Coastal-Delta",
+      "u90": {
+        "Prairie-Wheat": 5.0,
+        "Laurentian-Flood": 12.04,
+        "Boreal-Timber": 6.8,
+        "Coastal-Delta": 10.36
+      },
+      "point": {
+        "Prairie-Wheat": 4.81,
+        "Laurentian-Flood": 11.02,
+        "Boreal-Timber": 6.5,
+        "Coastal-Delta": 9.63
+      }
+    },
+    "cutoff": {
+      "call": "DEPLOY: None | HOLD: Prairie-Wheat, Laurentian-Flood, Boreal-Timber, Coastal-Delta",
+      "u90": {
+        "Prairie-Wheat": 18.86,
+        "Laurentian-Flood": 14.87,
+        "Boreal-Timber": 12.11,
+        "Coastal-Delta": 12.88
+      },
+      "point": {
+        "Prairie-Wheat": 18.15,
+        "Laurentian-Flood": 13.61,
+        "Boreal-Timber": 11.58,
+        "Coastal-Delta": 11.97
       }
     },
     "drop_S1": {
-      "winner": "Toyonaka",
-      "winner_yield": 382.21,
-      "kyoto_yield": 322.66,
-      "kobe_yield": 248.4,
-      "sakai_yield": 370.44,
-      "otsu_yield": 353.84,
-      "toyonaka_yield": 382.21,
-      "nara_yield": 377.63,
-      "kyoto_avoided_m": 771.16,
-      "yields_by_lab": {
-        "Kobe-Chuo": 248.4,
-        "Osaka-Kita": 242.7,
-        "Kyoto-Sakyo": 322.66,
-        "Nara-Kashihara": 377.63,
-        "Sakai-Minami": 370.44,
-        "Toyonaka": 382.21,
-        "Wakayama": 174.38,
-        "Nishinomiya": 75.2,
-        "Otsu-Shiga": 353.84,
-        "Himeji": 78.13,
-        "Amagasaki": 0.0
+      "call": "DEPLOY: Prairie-Wheat, Laurentian-Flood, Boreal-Timber, Coastal-Delta | HOLD: None",
+      "u90": {
+        "Prairie-Wheat": 4.18,
+        "Laurentian-Flood": 4.6,
+        "Boreal-Timber": 6.78,
+        "Coastal-Delta": 5.16
+      },
+      "point": {
+        "Prairie-Wheat": 4.03,
+        "Laurentian-Flood": 4.21,
+        "Boreal-Timber": 6.48,
+        "Coastal-Delta": 4.79
       }
     },
     "drop_S2": {
-      "winner": "Kobe-Chuo",
-      "winner_yield": 495.11,
-      "kyoto_yield": 338.97,
-      "kobe_yield": 495.11,
-      "sakai_yield": 378.88,
-      "otsu_yield": 318.4,
-      "toyonaka_yield": 345.25,
-      "nara_yield": 409.88,
-      "kyoto_avoided_m": 810.15,
-      "yields_by_lab": {
-        "Kobe-Chuo": 495.11,
-        "Osaka-Kita": 429.23,
-        "Kyoto-Sakyo": 338.97,
-        "Nara-Kashihara": 409.88,
-        "Sakai-Minami": 378.88,
-        "Toyonaka": 345.25,
-        "Wakayama": 199.3,
-        "Nishinomiya": 47.92,
-        "Otsu-Shiga": 318.4,
-        "Himeji": 71.85,
-        "Amagasaki": 0.0
+      "call": "DEPLOY: None | HOLD: Prairie-Wheat, Laurentian-Flood, Boreal-Timber, Coastal-Delta",
+      "u90": {
+        "Prairie-Wheat": 10.06,
+        "Laurentian-Flood": 10.89,
+        "Boreal-Timber": 11.3,
+        "Coastal-Delta": 10.94
+      },
+      "point": {
+        "Prairie-Wheat": 9.68,
+        "Laurentian-Flood": 9.97,
+        "Boreal-Timber": 10.81,
+        "Coastal-Delta": 10.16
       }
     },
     "drop_S3": {
-      "winner": "Osaka-Kita",
-      "winner_yield": 484.07,
-      "kyoto_yield": 455.05,
-      "kobe_yield": 483.42,
-      "sakai_yield": 442.35,
-      "otsu_yield": 298.25,
-      "toyonaka_yield": 344.43,
-      "nara_yield": 390.0,
-      "kyoto_avoided_m": 1087.57,
-      "yields_by_lab": {
-        "Kobe-Chuo": 483.42,
-        "Osaka-Kita": 484.07,
-        "Kyoto-Sakyo": 455.05,
-        "Nara-Kashihara": 390.0,
-        "Sakai-Minami": 442.35,
-        "Toyonaka": 344.43,
-        "Wakayama": 212.31,
-        "Nishinomiya": 106.94,
-        "Otsu-Shiga": 298.25,
-        "Himeji": 98.72,
-        "Amagasaki": 7.16
-      }
-    },
-    "alone_S1": {
-      "winner": "Kobe-Chuo",
-      "winner_yield": 633.5,
-      "kyoto_yield": 378.52,
-      "kobe_yield": 633.5,
-      "sakai_yield": 573.44,
-      "otsu_yield": 357.21,
-      "toyonaka_yield": 398.51,
-      "nara_yield": 435.51,
-      "kyoto_avoided_m": 904.67,
-      "yields_by_lab": {
-        "Kobe-Chuo": 633.5,
-        "Osaka-Kita": 551.84,
-        "Kyoto-Sakyo": 378.52,
-        "Nara-Kashihara": 435.51,
-        "Sakai-Minami": 573.44,
-        "Toyonaka": 398.51,
-        "Wakayama": 237.71,
-        "Nishinomiya": 124.23,
-        "Otsu-Shiga": 357.21,
-        "Himeji": 111.23,
-        "Amagasaki": 8.5
-      }
-    },
-    "alone_S2": {
-      "winner": "Sakai-Minami",
-      "winner_yield": 520.52,
-      "kyoto_yield": 370.21,
-      "kobe_yield": 354.01,
-      "sakai_yield": 520.52,
-      "otsu_yield": 386.23,
-      "toyonaka_yield": 428.24,
-      "nara_yield": 400.58,
-      "kyoto_avoided_m": 884.79,
-      "yields_by_lab": {
-        "Kobe-Chuo": 354.01,
-        "Osaka-Kita": 350.25,
-        "Kyoto-Sakyo": 370.21,
-        "Nara-Kashihara": 400.58,
-        "Sakai-Minami": 520.52,
-        "Toyonaka": 428.24,
-        "Wakayama": 208.68,
-        "Nishinomiya": 140.89,
-        "Otsu-Shiga": 386.23,
-        "Himeji": 113.08,
-        "Amagasaki": 45.06
-      }
-    },
-    "alone_S3": {
-      "winner": "Sakai-Minami",
-      "winner_yield": 480.21,
-      "kyoto_yield": 268.4,
-      "kobe_yield": 325.52,
-      "sakai_yield": 480.21,
-      "otsu_yield": 423.78,
-      "toyonaka_yield": 442.22,
-      "nara_yield": 421.7,
-      "kyoto_avoided_m": 641.47,
-      "yields_by_lab": {
-        "Kobe-Chuo": 325.52,
-        "Osaka-Kita": 276.67,
-        "Kyoto-Sakyo": 268.4,
-        "Nara-Kashihara": 421.7,
-        "Sakai-Minami": 480.21,
-        "Toyonaka": 442.22,
-        "Wakayama": 195.24,
-        "Nishinomiya": 87.35,
-        "Otsu-Shiga": 423.78,
-        "Himeji": 88.03,
-        "Amagasaki": 0.0
-      }
-    },
-    "drop_S1_S2": {
-      "winner": "Sakai-Minami",
-      "winner_yield": 480.21,
-      "kyoto_yield": 268.4,
-      "kobe_yield": 325.52,
-      "sakai_yield": 480.21,
-      "otsu_yield": 423.78,
-      "toyonaka_yield": 442.22,
-      "nara_yield": 421.7,
-      "kyoto_avoided_m": 641.47,
-      "yields_by_lab": {
-        "Kobe-Chuo": 325.52,
-        "Osaka-Kita": 276.67,
-        "Kyoto-Sakyo": 268.4,
-        "Nara-Kashihara": 421.7,
-        "Sakai-Minami": 480.21,
-        "Toyonaka": 442.22,
-        "Wakayama": 195.24,
-        "Nishinomiya": 87.35,
-        "Otsu-Shiga": 423.78,
-        "Himeji": 88.03,
-        "Amagasaki": 0.0
-      }
-    },
-    "drop_S1_S3": {
-      "winner": "Sakai-Minami",
-      "winner_yield": 520.52,
-      "kyoto_yield": 370.21,
-      "kobe_yield": 354.01,
-      "sakai_yield": 520.52,
-      "otsu_yield": 386.23,
-      "toyonaka_yield": 428.24,
-      "nara_yield": 400.58,
-      "kyoto_avoided_m": 884.79,
-      "yields_by_lab": {
-        "Kobe-Chuo": 354.01,
-        "Osaka-Kita": 350.25,
-        "Kyoto-Sakyo": 370.21,
-        "Nara-Kashihara": 400.58,
-        "Sakai-Minami": 520.52,
-        "Toyonaka": 428.24,
-        "Wakayama": 208.68,
-        "Nishinomiya": 140.89,
-        "Otsu-Shiga": 386.23,
-        "Himeji": 113.08,
-        "Amagasaki": 45.06
-      }
-    },
-    "drop_S2_S3": {
-      "winner": "Kobe-Chuo",
-      "winner_yield": 633.5,
-      "kyoto_yield": 378.52,
-      "kobe_yield": 633.5,
-      "sakai_yield": 573.44,
-      "otsu_yield": 357.21,
-      "toyonaka_yield": 398.51,
-      "nara_yield": 435.51,
-      "kyoto_avoided_m": 904.67,
-      "yields_by_lab": {
-        "Kobe-Chuo": 633.5,
-        "Osaka-Kita": 551.84,
-        "Kyoto-Sakyo": 378.52,
-        "Nara-Kashihara": 435.51,
-        "Sakai-Minami": 573.44,
-        "Toyonaka": 398.51,
-        "Wakayama": 237.71,
-        "Nishinomiya": 124.23,
-        "Otsu-Shiga": 357.21,
-        "Himeji": 111.23,
-        "Amagasaki": 8.5
+      "call": "DEPLOY: Boreal-Timber | HOLD: Prairie-Wheat, Laurentian-Flood, Coastal-Delta",
+      "u90": {
+        "Prairie-Wheat": 7.49,
+        "Laurentian-Flood": 7.76,
+        "Boreal-Timber": 6.81,
+        "Coastal-Delta": 7.08
+      },
+      "point": {
+        "Prairie-Wheat": 7.2,
+        "Laurentian-Flood": 7.11,
+        "Boreal-Timber": 6.51,
+        "Coastal-Delta": 6.58
       }
     },
     "over_S1": {
-      "winner": "Kobe-Chuo",
-      "winner_yield": 486.5,
-      "kyoto_yield": 371.12,
-      "kobe_yield": 486.5,
-      "sakai_yield": 222.25,
-      "otsu_yield": 380.4,
-      "toyonaka_yield": 349.77,
-      "nara_yield": 409.81,
-      "kyoto_avoided_m": 886.97,
-      "yields_by_lab": {
-        "Kobe-Chuo": 486.5,
-        "Osaka-Kita": 254.64,
-        "Kyoto-Sakyo": 371.12,
-        "Nara-Kashihara": 409.81,
-        "Sakai-Minami": 222.25,
-        "Toyonaka": 349.77,
-        "Wakayama": 250.96,
-        "Nishinomiya": 0.0,
-        "Otsu-Shiga": 380.4,
-        "Himeji": 115.33,
-        "Amagasaki": 0.0
+      "call": "DEPLOY: None | HOLD: Prairie-Wheat, Laurentian-Flood, Boreal-Timber, Coastal-Delta",
+      "u90": {
+        "Prairie-Wheat": 18.98,
+        "Laurentian-Flood": 10.12,
+        "Boreal-Timber": 16.98,
+        "Coastal-Delta": 11.83
+      },
+      "point": {
+        "Prairie-Wheat": 18.26,
+        "Laurentian-Flood": 9.26,
+        "Boreal-Timber": 16.24,
+        "Coastal-Delta": 10.99
       }
     },
     "over_S2": {
-      "winner": "Kobe-Chuo",
-      "winner_yield": 813.11,
-      "kyoto_yield": 745.04,
-      "kobe_yield": 813.11,
-      "sakai_yield": 493.37,
-      "otsu_yield": 392.48,
-      "toyonaka_yield": 435.19,
-      "nara_yield": 508.51,
-      "kyoto_avoided_m": 1780.65,
-      "yields_by_lab": {
-        "Kobe-Chuo": 813.11,
-        "Osaka-Kita": 557.54,
-        "Kyoto-Sakyo": 745.04,
-        "Nara-Kashihara": 508.51,
-        "Sakai-Minami": 493.37,
-        "Toyonaka": 435.19,
-        "Wakayama": 242.85,
-        "Nishinomiya": 63.95,
-        "Otsu-Shiga": 392.48,
-        "Himeji": 89.53,
-        "Amagasaki": 0.0
+      "call": "DEPLOY: Laurentian-Flood, Boreal-Timber, Coastal-Delta | HOLD: Prairie-Wheat",
+      "u90": {
+        "Prairie-Wheat": 5.72,
+        "Laurentian-Flood": 4.1,
+        "Boreal-Timber": 6.32,
+        "Coastal-Delta": 4.45
+      },
+      "point": {
+        "Prairie-Wheat": 5.51,
+        "Laurentian-Flood": 3.75,
+        "Boreal-Timber": 6.04,
+        "Coastal-Delta": 4.14
       }
     },
     "over_S3": {
-      "winner": "Nara-Kashihara",
-      "winner_yield": 257.27,
-      "kyoto_yield": 188.76,
-      "kobe_yield": 0.0,
-      "sakai_yield": 0.0,
-      "otsu_yield": 96.41,
-      "toyonaka_yield": 86.25,
-      "nara_yield": 257.27,
-      "kyoto_avoided_m": 451.14,
-      "yields_by_lab": {
-        "Kobe-Chuo": 0.0,
-        "Osaka-Kita": 0.0,
-        "Kyoto-Sakyo": 188.76,
-        "Nara-Kashihara": 257.27,
-        "Sakai-Minami": 0.0,
-        "Toyonaka": 86.25,
-        "Wakayama": 15.34,
-        "Nishinomiya": 0.0,
-        "Otsu-Shiga": 96.41,
-        "Himeji": 0.0,
-        "Amagasaki": 0.0
+      "call": "DEPLOY: None | HOLD: Prairie-Wheat, Laurentian-Flood, Boreal-Timber, Coastal-Delta",
+      "u90": {
+        "Prairie-Wheat": 10.17,
+        "Laurentian-Flood": 7.29,
+        "Boreal-Timber": 11.23,
+        "Coastal-Delta": 7.92
+      },
+      "point": {
+        "Prairie-Wheat": 9.79,
+        "Laurentian-Flood": 6.67,
+        "Boreal-Timber": 10.74,
+        "Coastal-Delta": 7.36
       }
     },
-    "direct_S2_only": {
-      "winner": "Kobe-Chuo",
-      "winner_yield": 763.86,
-      "kyoto_yield": 692.39,
-      "kobe_yield": 763.86,
-      "sakai_yield": 472.05,
-      "otsu_yield": 374.77,
-      "toyonaka_yield": 416.84,
-      "nara_yield": 486.61,
-      "kyoto_avoided_m": 1654.82,
-      "yields_by_lab": {
-        "Kobe-Chuo": 763.86,
-        "Osaka-Kita": 551.62,
-        "Kyoto-Sakyo": 692.39,
-        "Nara-Kashihara": 486.61,
-        "Sakai-Minami": 472.05,
-        "Toyonaka": 416.84,
-        "Wakayama": 233.09,
-        "Nishinomiya": 59.2,
-        "Otsu-Shiga": 374.77,
-        "Himeji": 85.69,
-        "Amagasaki": 0.0
+    "drop_S1_S2": {
+      "call": "DEPLOY: Prairie-Wheat | HOLD: Laurentian-Flood, Boreal-Timber, Coastal-Delta",
+      "u90": {
+        "Prairie-Wheat": 5.3,
+        "Laurentian-Flood": 8.79,
+        "Boreal-Timber": 8.72,
+        "Coastal-Delta": 9.12
+      },
+      "point": {
+        "Prairie-Wheat": 5.1,
+        "Laurentian-Flood": 8.05,
+        "Boreal-Timber": 8.35,
+        "Coastal-Delta": 8.48
       }
     },
-    "unnetted_S2_only": {
-      "winner": "Kobe-Chuo",
-      "winner_yield": 498.97,
-      "kyoto_yield": 495.11,
-      "kobe_yield": 498.97,
-      "sakai_yield": 377.63,
-      "otsu_yield": 318.55,
-      "toyonaka_yield": 344.39,
-      "nara_yield": 409.59,
-      "kyoto_avoided_m": 1183.32,
-      "yields_by_lab": {
-        "Kobe-Chuo": 498.97,
-        "Osaka-Kita": 434.7,
-        "Kyoto-Sakyo": 495.11,
-        "Nara-Kashihara": 409.59,
-        "Sakai-Minami": 377.63,
-        "Toyonaka": 344.39,
-        "Wakayama": 199.28,
-        "Nishinomiya": 47.84,
-        "Otsu-Shiga": 318.55,
-        "Himeji": 71.74,
-        "Amagasaki": 0.0
+    "drop_S1_S3": {
+      "call": "DEPLOY: Prairie-Wheat, Boreal-Timber, Coastal-Delta | HOLD: Laurentian-Flood",
+      "u90": {
+        "Prairie-Wheat": 3.94,
+        "Laurentian-Flood": 6.26,
+        "Boreal-Timber": 5.26,
+        "Coastal-Delta": 5.9
+      },
+      "point": {
+        "Prairie-Wheat": 3.79,
+        "Laurentian-Flood": 5.73,
+        "Boreal-Timber": 5.03,
+        "Coastal-Delta": 5.48
+      }
+    },
+    "drop_S2_S3": {
+      "call": "DEPLOY: None | HOLD: Prairie-Wheat, Laurentian-Flood, Boreal-Timber, Coastal-Delta",
+      "u90": {
+        "Prairie-Wheat": 9.48,
+        "Laurentian-Flood": 14.85,
+        "Boreal-Timber": 8.76,
+        "Coastal-Delta": 12.52
+      },
+      "point": {
+        "Prairie-Wheat": 9.12,
+        "Laurentian-Flood": 13.59,
+        "Boreal-Timber": 8.38,
+        "Coastal-Delta": 11.64
+      }
+    },
+    "alone_S1": {
+      "call": "DEPLOY: None | HOLD: Prairie-Wheat, Laurentian-Flood, Boreal-Timber, Coastal-Delta",
+      "u90": {
+        "Prairie-Wheat": 9.48,
+        "Laurentian-Flood": 14.85,
+        "Boreal-Timber": 8.76,
+        "Coastal-Delta": 12.52
+      },
+      "point": {
+        "Prairie-Wheat": 9.12,
+        "Laurentian-Flood": 13.59,
+        "Boreal-Timber": 8.38,
+        "Coastal-Delta": 11.64
+      }
+    },
+    "alone_S2": {
+      "call": "DEPLOY: Prairie-Wheat, Boreal-Timber, Coastal-Delta | HOLD: Laurentian-Flood",
+      "u90": {
+        "Prairie-Wheat": 3.94,
+        "Laurentian-Flood": 6.26,
+        "Boreal-Timber": 5.26,
+        "Coastal-Delta": 5.9
+      },
+      "point": {
+        "Prairie-Wheat": 3.79,
+        "Laurentian-Flood": 5.73,
+        "Boreal-Timber": 5.03,
+        "Coastal-Delta": 5.48
+      }
+    },
+    "alone_S3": {
+      "call": "DEPLOY: Prairie-Wheat | HOLD: Laurentian-Flood, Boreal-Timber, Coastal-Delta",
+      "u90": {
+        "Prairie-Wheat": 5.3,
+        "Laurentian-Flood": 8.79,
+        "Boreal-Timber": 8.72,
+        "Coastal-Delta": 9.12
+      },
+      "point": {
+        "Prairie-Wheat": 5.1,
+        "Laurentian-Flood": 8.05,
+        "Boreal-Timber": 8.35,
+        "Coastal-Delta": 8.48
+      }
+    },
+    "one_fact_S1": {
+      "call": "DEPLOY: None | HOLD: Prairie-Wheat, Laurentian-Flood, Boreal-Timber, Coastal-Delta",
+      "u90": {
+        "Prairie-Wheat": 19.36,
+        "Laurentian-Flood": 7.67,
+        "Boreal-Timber": 15.76,
+        "Coastal-Delta": 9.39
+      },
+      "point": {
+        "Prairie-Wheat": 18.63,
+        "Laurentian-Flood": 7.02,
+        "Boreal-Timber": 15.07,
+        "Coastal-Delta": 8.73
+      }
+    },
+    "one_fact_S2": {
+      "call": "DEPLOY: None | HOLD: Prairie-Wheat, Laurentian-Flood, Boreal-Timber, Coastal-Delta",
+      "u90": {
+        "Prairie-Wheat": 9.13,
+        "Laurentian-Flood": 8.19,
+        "Boreal-Timber": 10.25,
+        "Coastal-Delta": 8.44
+      },
+      "point": {
+        "Prairie-Wheat": 8.78,
+        "Laurentian-Flood": 7.5,
+        "Boreal-Timber": 9.81,
+        "Coastal-Delta": 7.84
+      }
+    },
+    "one_fact_S3": {
+      "call": "DEPLOY: Laurentian-Flood, Boreal-Timber, Coastal-Delta | HOLD: Prairie-Wheat",
+      "u90": {
+        "Prairie-Wheat": 6.56,
+        "Laurentian-Flood": 5.43,
+        "Boreal-Timber": 6.38,
+        "Coastal-Delta": 5.74
+      },
+      "point": {
+        "Prairie-Wheat": 6.31,
+        "Laurentian-Flood": 4.97,
+        "Boreal-Timber": 6.1,
+        "Coastal-Delta": 5.34
       }
     }
   },
-  "variants": [
-    {
-      "idx": 1,
-      "s1_name": "qp_wls",
-      "s2_name": "geks_fisher_end",
-      "s3_name": "var_logit_hwang_dp",
-      "winner_yield": "Kyoto-Sakyo",
-      "winner_gross": "Kyoto-Sakyo",
-      "kyoto_yield": 406.46,
-      "kobe_yield": 377.87,
-      "kyoto_avoided_m": 971.44,
-      "kobe_avoided_m": 899.34,
-      "osaka_D27": 335966.2,
-      "toyonaka_D27": 143207.2,
-      "osaka_T1": 0.6559,
-      "kyoto_u27": 7987.09,
-      "kobe_u27": 10753.87,
-      "kyoto_r": 0.05751,
-      "sakai_C27": 123209.6,
-      "toyonaka_C27": 49041.5,
-      "assay_sp": 0.9179
-    },
-    {
-      "idx": 2,
-      "s1_name": "qp_huber",
-      "s2_name": "geks_fisher_yoy",
-      "s3_name": "var_logit_strata_10",
-      "winner_yield": "Kyoto-Sakyo",
-      "winner_gross": "Kyoto-Sakyo",
-      "kyoto_yield": 407.99,
-      "kobe_yield": 379.33,
-      "kyoto_avoided_m": 975.1,
-      "kobe_avoided_m": 902.79,
-      "osaka_D27": 335955.9,
-      "toyonaka_D27": 143229.9,
-      "osaka_T1": 0.6563,
-      "kyoto_u27": 8013.32,
-      "kobe_u27": 10751.45,
-      "kyoto_r": 0.06049,
-      "sakai_C27": 123049.5,
-      "toyonaka_C27": 48984.0,
-      "assay_sp": 0.9179
-    },
-    {
-      "idx": 3,
-      "s1_name": "qp_l1",
-      "s2_name": "geks_fisher_last24",
-      "s3_name": "var_logit_strata_20",
-      "winner_yield": "Kyoto-Sakyo",
-      "winner_gross": "Kyoto-Sakyo",
-      "kyoto_yield": 415.15,
-      "kobe_yield": 382.91,
-      "kyoto_avoided_m": 992.2,
-      "kobe_avoided_m": 911.33,
-      "osaka_D27": 336206.8,
-      "toyonaka_D27": 143380.5,
-      "osaka_T1": 0.6554,
-      "kyoto_u27": 8155.67,
-      "kobe_u27": 10824.68,
-      "kyoto_r": 0.07662,
-      "sakai_C27": 123139.8,
-      "toyonaka_C27": 49026.7,
-      "assay_sp": 0.9179
-    },
-    {
-      "idx": 4,
-      "s1_name": "qp_poisson",
-      "s2_name": "ccdi_tornqvist_ols",
-      "s3_name": "var_logit_strata_40",
-      "winner_yield": "Kyoto-Sakyo",
-      "winner_gross": "Kyoto-Sakyo",
-      "kyoto_yield": 407.3,
-      "kobe_yield": 377.73,
-      "kyoto_avoided_m": 973.44,
-      "kobe_avoided_m": 899.0,
-      "osaka_D27": 335970.1,
-      "toyonaka_D27": 143215.0,
-      "osaka_T1": 0.6559,
-      "kyoto_u27": 8004.54,
-      "kobe_u27": 10752.18,
-      "kyoto_r": 0.05949,
-      "sakai_C27": 123209.3,
-      "toyonaka_C27": 49029.9,
-      "assay_sp": 0.9179
-    },
-    {
-      "idx": 5,
-      "s1_name": "qp_ridge_small",
-      "s2_name": "ccdi_tornqvist_end",
-      "s3_name": "var_probit_pointwise",
-      "winner_yield": "Kyoto-Sakyo",
-      "winner_gross": "Kyoto-Sakyo",
-      "kyoto_yield": 404.58,
-      "kobe_yield": 374.73,
-      "kyoto_avoided_m": 966.95,
-      "kobe_avoided_m": 891.87,
-      "osaka_D27": 335587.5,
-      "toyonaka_D27": 143413.6,
-      "osaka_T1": 0.6546,
-      "kyoto_u27": 7986.02,
-      "kobe_u27": 10753.83,
-      "kyoto_r": 0.05739,
-      "sakai_C27": 130571.9,
-      "toyonaka_C27": 51303.0,
-      "assay_sp": 0.9053
-    },
-    {
-      "idx": 6,
-      "s1_name": "qp_ridge_med",
-      "s2_name": "geks_walsh_ols",
-      "s3_name": "var_probit_strata_20",
-      "winner_yield": "Kyoto-Sakyo",
-      "winner_gross": "Kyoto-Sakyo",
-      "kyoto_yield": 403.44,
-      "kobe_yield": 370.87,
-      "kyoto_avoided_m": 964.22,
-      "kobe_avoided_m": 882.67,
-      "osaka_D27": 334519.7,
-      "toyonaka_D27": 143949.3,
-      "osaka_T1": 0.6496,
-      "kyoto_u27": 7993.94,
-      "kobe_u27": 10752.98,
-      "kyoto_r": 0.05829,
-      "sakai_C27": 130462.9,
-      "toyonaka_C27": 51252.8,
-      "assay_sp": 0.9053
-    },
-    {
-      "idx": 7,
-      "s1_name": "em_mult",
-      "s2_name": "wtpd_ols",
-      "s3_name": "var_cloglog_pointwise",
-      "winner_yield": "Kyoto-Sakyo",
-      "winner_gross": "Kyoto-Sakyo",
-      "kyoto_yield": 388.52,
-      "kobe_yield": 336.65,
-      "kyoto_avoided_m": 928.57,
-      "kobe_avoided_m": 801.22,
-      "osaka_D27": 325509.8,
-      "toyonaka_D27": 148472.7,
-      "osaka_T1": 0.6042,
-      "kyoto_u27": 7984.76,
-      "kobe_u27": 10771.25,
-      "kyoto_r": 0.05725,
-      "sakai_C27": 117240.0,
-      "toyonaka_C27": 47143.9,
-      "assay_sp": 0.9293
-    },
-    {
-      "idx": 8,
-      "s1_name": "quarterly_qp",
-      "s2_name": "gk_ols",
-      "s3_name": "var_cloglog_strata_20",
-      "winner_yield": "Kyoto-Sakyo",
-      "winner_gross": "Kyoto-Sakyo",
-      "kyoto_yield": 409.68,
-      "kobe_yield": 375.01,
-      "kyoto_avoided_m": 979.14,
-      "kobe_avoided_m": 892.52,
-      "osaka_D27": 335670.6,
-      "toyonaka_D27": 143620.1,
-      "osaka_T1": 0.654,
-      "kyoto_u27": 8030.03,
-      "kobe_u27": 10748.91,
-      "kyoto_r": 0.06238,
-      "sakai_C27": 117117.5,
-      "toyonaka_C27": 47135.7,
-      "assay_sp": 0.9293
-    },
-    {
-      "idx": 9,
-      "s1_name": "drop_q1",
-      "s2_name": "rygeks_19_window",
-      "s3_name": "var_logit_odd",
-      "winner_yield": "Kyoto-Sakyo",
-      "winner_gross": "Kyoto-Sakyo",
-      "kyoto_yield": 405.3,
-      "kobe_yield": 371.98,
-      "kyoto_avoided_m": 968.66,
-      "kobe_avoided_m": 885.3,
-      "osaka_D27": 335904.2,
-      "toyonaka_D27": 143268.6,
-      "osaka_T1": 0.6552,
-      "kyoto_u27": 8038.37,
-      "kobe_u27": 10791.29,
-      "kyoto_r": 0.06333,
-      "sakai_C27": 126087.1,
-      "toyonaka_C27": 50218.3,
-      "assay_sp": 0.9107
-    },
-    {
-      "idx": 10,
-      "s1_name": "trailing_24m",
-      "s2_name": "rygeks_25_mean",
-      "s3_name": "var_logit_even",
-      "winner_yield": "Kyoto-Sakyo",
-      "winner_gross": "Kyoto-Sakyo",
-      "kyoto_yield": 410.8,
-      "kobe_yield": 384.9,
-      "kyoto_avoided_m": 981.82,
-      "kobe_avoided_m": 916.07,
-      "osaka_D27": 336157.7,
-      "toyonaka_D27": 143393.2,
-      "osaka_T1": 0.6593,
-      "kyoto_u27": 8022.94,
-      "kobe_u27": 10770.98,
-      "kyoto_r": 0.06158,
-      "sakai_C27": 120329.9,
-      "toyonaka_C27": 47913.6,
-      "assay_sp": 0.9256
-    },
-    {
-      "idx": 11,
-      "s1_name": "odd_months",
-      "s2_name": "per_sku_ytd_spend",
-      "s3_name": "var_logit_regional",
-      "winner_yield": "Kyoto-Sakyo",
-      "winner_gross": "Kyoto-Sakyo",
-      "kyoto_yield": 403.72,
-      "kobe_yield": 380.16,
-      "kyoto_avoided_m": 964.88,
-      "kobe_avoided_m": 904.78,
-      "osaka_D27": 336182.2,
-      "toyonaka_D27": 142987.1,
-      "osaka_T1": 0.6595,
-      "kyoto_u27": 8037.44,
-      "kobe_u27": 10895.53,
-      "kyoto_r": 0.06322,
-      "sakai_C27": 122352.9,
-      "toyonaka_C27": 48734.2,
-      "assay_sp": 0.919
-    },
-    {
-      "idx": 12,
-      "s1_name": "even_months",
-      "s2_name": "per_sku_ytd_spec",
-      "s3_name": "golden_logit_pointwise",
-      "winner_yield": "Kyoto-Sakyo",
-      "winner_gross": "Kyoto-Sakyo",
-      "kyoto_yield": 412.07,
-      "kobe_yield": 382.41,
-      "kyoto_avoided_m": 984.85,
-      "kobe_avoided_m": 910.14,
-      "osaka_D27": 335565.6,
-      "toyonaka_D27": 143524.8,
-      "osaka_T1": 0.6505,
-      "kyoto_u27": 8000.03,
-      "kobe_u27": 10811.09,
-      "kyoto_r": 0.05898,
-      "sakai_C27": 123241.8,
-      "toyonaka_C27": 49055.6,
-      "assay_sp": 0.9179
-    }
-  ],
   "perturbations": [
     {
-      "input": "Uniform FY2027 demand +3%",
-      "answer": "Kyoto-Sakyo",
-      "kyoto_yield": 427.62,
-      "kobe_yield": 407.32
+      "input": "e_base_plus_1se",
+      "answer": "DEPLOY: Laurentian-Flood, Coastal-Delta | HOLD: Prairie-Wheat, Boreal-Timber",
+      "u90": {
+        "Prairie-Wheat": 8.14,
+        "Laurentian-Flood": 5.87,
+        "Boreal-Timber": 9.06,
+        "Coastal-Delta": 6.35
+      }
     },
     {
-      "input": "Uniform FY2027 demand -3%",
-      "answer": "Kyoto-Sakyo",
-      "kyoto_yield": 387.39,
-      "kobe_yield": 348.29
+      "input": "e_base_minus_1se",
+      "answer": "DEPLOY: Laurentian-Flood, Coastal-Delta | HOLD: Prairie-Wheat, Boreal-Timber",
+      "u90": {
+        "Prairie-Wheat": 7.76,
+        "Laurentian-Flood": 5.53,
+        "Boreal-Timber": 8.49,
+        "Coastal-Delta": 6.02
+      }
     },
     {
-      "input": "Uniform FY2027 net spread +5%",
-      "answer": "Kyoto-Sakyo",
-      "kyoto_yield": 427.88,
-      "kobe_yield": 396.7
+      "input": "rho_pipe_plus_1se",
+      "answer": "DEPLOY: Laurentian-Flood, Coastal-Delta | HOLD: Prairie-Wheat, Boreal-Timber",
+      "u90": {
+        "Prairie-Wheat": 7.98,
+        "Laurentian-Flood": 5.75,
+        "Boreal-Timber": 8.81,
+        "Coastal-Delta": 6.24
+      }
     },
     {
-      "input": "Uniform FY2027 net spread -5%",
-      "answer": "Kyoto-Sakyo",
-      "kyoto_yield": 387.13,
-      "kobe_yield": 358.92
+      "input": "rho_pipe_minus_1se",
+      "answer": "DEPLOY: Laurentian-Flood, Coastal-Delta | HOLD: Prairie-Wheat, Boreal-Timber",
+      "u90": {
+        "Prairie-Wheat": 7.91,
+        "Laurentian-Flood": 5.64,
+        "Boreal-Timber": 8.73,
+        "Coastal-Delta": 6.13
+      }
     },
     {
-      "input": "Uniform FY2027 capacity +4%",
-      "answer": "Kyoto-Sakyo",
-      "kyoto_yield": 396.98,
-      "kobe_yield": 353.57
+      "input": "phi_scale_plus_1se",
+      "answer": "DEPLOY: Laurentian-Flood, Coastal-Delta | HOLD: Prairie-Wheat, Boreal-Timber",
+      "u90": {
+        "Prairie-Wheat": 8.08,
+        "Laurentian-Flood": 6.06,
+        "Boreal-Timber": 8.87,
+        "Coastal-Delta": 6.5
+      }
     },
     {
-      "input": "Uniform FY2027 capacity -4%",
-      "answer": "Kyoto-Sakyo",
-      "kyoto_yield": 418.03,
-      "kobe_yield": 402.05
-    },
-    {
-      "input": "Kyoto-Sakyo demand -2%",
-      "answer": "Kyoto-Sakyo",
-      "kyoto_yield": 394.09,
-      "kobe_yield": 377.81
-    },
-    {
-      "input": "Kobe-Chuo demand +1.5%",
-      "answer": "Kyoto-Sakyo",
-      "kyoto_yield": 407.5,
-      "kobe_yield": 392.57
-    },
-    {
-      "input": "Kyoto-Sakyo net spread -2%",
-      "answer": "Kyoto-Sakyo",
-      "kyoto_yield": 399.35,
-      "kobe_yield": 377.81
+      "input": "phi_scale_minus_1se",
+      "answer": "DEPLOY: Laurentian-Flood, Coastal-Delta | HOLD: Prairie-Wheat, Boreal-Timber",
+      "u90": {
+        "Prairie-Wheat": 7.81,
+        "Laurentian-Flood": 5.36,
+        "Boreal-Timber": 8.68,
+        "Coastal-Delta": 5.88
+      }
     }
   ]
 }

@@ -7,17 +7,17 @@
   },
   "steps": {
     "Step1": {
-      "title": "Transfer-netted clinic-reconciled ecological routing FY2027 organic demand",
+      "title": "Occupancy-deconvolved swath-to-cadastral entity linkage baseline error",
       "hard": true,
       "share": 25
     },
     "Step2": {
-      "title": "Rebate-netted transitive constant-quality tariff inflation and FY2027 net spread",
+      "title": "Pre-fusion L1B radiometry causal SpecFuse-v2 error multipliers",
       "hard": true,
       "share": 25
     },
     "Step3": {
-      "title": "Imperfect-assay group-testing MLE and FY2027 risk-ordered Dorfman capacity",
+      "title": "3-block Kruskal latent-class anchor error and 12B/1.8B Chinchilla scaling ratio",
       "hard": true,
       "share": 25
     }
@@ -25,38 +25,38 @@
   "results": [
     {
       "id": "R1",
-      "name": "Conformed historical panel and transfer closure",
+      "name": "Conformed swath ingest ledger, municipal map, and shadow telemetry cohort",
       "graded_as": "Instruction following",
       "step": "",
-      "figure": "R1_panel_totals",
+      "figure": "R1_conformed_counts",
       "depends": [],
       "golden": {
-        "cleaned_intake_total": 3524448,
-        "cleaned_transfer_total": 422922,
-        "cleaned_referral_total": 3524448
+        "committed_swath_hits": 65600,
+        "cadastral_strata": 2304,
+        "active_shadow_scenes": 47110
       },
       "partly_share": 0.67,
       "passes": {
         "quick": {
-          "cleaned_intake_total": 3639329,
-          "cleaned_transfer_total": 436534,
-          "cleaned_referral_total": 3524448
+          "committed_swath_hits": 69800,
+          "cadastral_strata": 1800,
+          "active_shadow_scenes": 48522
         },
         "careful": {
-          "cleaned_intake_total": 3524448,
-          "cleaned_transfer_total": 422922,
-          "cleaned_referral_total": 3524448
+          "committed_swath_hits": 65600,
+          "cadastral_strata": 2304,
+          "active_shadow_scenes": 47110
         },
         "thorough": {
-          "cleaned_intake_total": 3524448,
-          "cleaned_transfer_total": 422922,
-          "cleaned_referral_total": 3524448
+          "committed_swath_hits": 65600,
+          "cadastral_strata": 2304,
+          "active_shadow_scenes": 47110
         }
       }
     },
     {
       "id": "R2",
-      "name": "FY2027 organic assay demand and oncology share",
+      "name": "Unseen-parcel v4 baseline error",
       "graded_as": "Step 1 result",
       "step": "Step1",
       "figure": "R2_step1_bundle",
@@ -64,51 +64,50 @@
         "R1"
       ],
       "precedent": [
-        "L82",
-        "N01",
-        "L01"
+        "L08",
+        "N01"
       ],
       "golden": {
-        "F1a_OsakaKita_D27": 335955.9,
-        "F1b_Toyonaka_D27": 143229.9,
-        "F1c_OsakaKita_T1": 0.6563
+        "S1_prairie_base": 0.1072,
+        "S1_boreal_base": 0.1113,
+        "S1_coastal_base": 0.1173
       },
       "bands": {
-        "F1a_OsakaKita_D27": [
-          325509.815237,
-          346034.592354
+        "S1_prairie_base": [
+          0.0994,
+          0.1155
         ],
-        "F1b_Toyonaka_D27": [
-          138932.969845,
-          148472.745747
+        "S1_boreal_base": [
+          0.1046,
+          0.1166
         ],
-        "F1c_OsakaKita_T1": [
-          0.604154,
-          0.675976
+        "S1_coastal_base": [
+          0.108,
+          0.1264
         ]
       },
       "partly_share": 0.67,
       "passes": {
         "quick": {
-          "F1a_OsakaKita_D27": 177499.2,
-          "F1b_Toyonaka_D27": 177828.0,
-          "F1c_OsakaKita_T1": 0.3
+          "S1_prairie_base": 0.0565,
+          "S1_boreal_base": 0.086,
+          "S1_coastal_base": 0.0978
         },
         "careful": {
-          "F1a_OsakaKita_D27": 290796.7,
-          "F1b_Toyonaka_D27": 169680.1,
-          "F1c_OsakaKita_T1": 0.3723
+          "S1_prairie_base": 0.0565,
+          "S1_boreal_base": 0.086,
+          "S1_coastal_base": 0.0978
         },
         "thorough": {
-          "F1a_OsakaKita_D27": 335955.9,
-          "F1b_Toyonaka_D27": 143229.9,
-          "F1c_OsakaKita_T1": 0.6563
+          "S1_prairie_base": 0.1072,
+          "S1_boreal_base": 0.1113,
+          "S1_coastal_base": 0.1173
         }
       }
     },
     {
       "id": "R3",
-      "name": "FY2027 net outsourcing spread and tariff inflation",
+      "name": "Causal SpecFuse-v2 error multipliers",
       "graded_as": "Step 2 result",
       "step": "Step2",
       "figure": "R3_step2_bundle",
@@ -116,135 +115,133 @@
         "R1"
       ],
       "precedent": [
-        "L92",
-        "N02",
-        "L02"
+        "L28",
+        "N02"
       ],
       "golden": {
-        "F2a_KyotoSakyo_u27": 8010.3,
-        "F2b_KobeChuo_u27": 10752.3,
-        "F2c_KyotoSakyo_r": 0.06014
+        "S2_laurentian_rho": 0.679,
+        "S2_coastal_rho": 0.7217,
+        "S2_boreal_rho": 0.8334
       },
       "bands": {
-        "F2a_KyotoSakyo_u27": [
-          7769.96142,
-          8250.57759
+        "S2_laurentian_rho": [
+          0.6543,
+          0.726
         ],
-        "F2b_KobeChuo_u27": [
-          10429.715486,
-          11074.852526
+        "S2_coastal_rho": [
+          0.6915,
+          0.7685
         ],
-        "F2c_KyotoSakyo_r": [
-          0.0515,
-          0.076616
+        "S2_boreal_rho": [
+          0.8037,
+          0.8598
         ]
       },
       "partly_share": 0.67,
       "passes": {
         "quick": {
-          "F2a_KyotoSakyo_u27": 13610.3,
-          "F2b_KobeChuo_u27": 21739.1,
-          "F2c_KyotoSakyo_r": 0.46161
+          "S2_laurentian_rho": 0.8457,
+          "S2_coastal_rho": 0.8858,
+          "S2_boreal_rho": 0.9575
         },
         "careful": {
-          "F2a_KyotoSakyo_u27": 6663.2,
-          "F2b_KobeChuo_u27": 14090.5,
-          "F2c_KyotoSakyo_r": -0.20758
+          "S2_laurentian_rho": 1.2988,
+          "S2_coastal_rho": 1.2765,
+          "S2_boreal_rho": 1.0731
         },
         "thorough": {
-          "F2a_KyotoSakyo_u27": 8010.3,
-          "F2b_KobeChuo_u27": 10752.3,
-          "F2c_KyotoSakyo_r": 0.06014
+          "S2_laurentian_rho": 0.679,
+          "S2_coastal_rho": 0.7217,
+          "S2_boreal_rho": 0.8334
         }
       }
     },
     {
       "id": "R4",
-      "name": "FY2027 risk-ordered Dorfman capacity and assay specificity",
+      "name": "Cross-modality latent-class scaling ratio and anchor errors",
       "graded_as": "Step 3 result",
       "step": "Step3",
       "figure": "R4_step3_bundle",
       "depends": [],
       "precedent": [
-        "L107",
-        "N03",
-        "L03"
+        "L03",
+        "N03"
       ],
       "golden": {
-        "F3a_SakaiMinami_C27": 123241.8,
-        "F3b_Toyonaka_C27": 49055.6,
-        "F3c_Assay_Sp": 0.9179
+        "S3_boreal_phi": 0.9043,
+        "S3_boreal_v4_true": 0.2525,
+        "S3_prairie_v4_true": 0.1863
       },
       "bands": {
-        "F3a_SakaiMinami_C27": [
-          117117.476258,
-          130571.908029
+        "S3_boreal_phi": [
+          0.8614,
+          0.9469
         ],
-        "F3b_Toyonaka_C27": [
-          47135.651426,
-          51303.03303
+        "S3_boreal_v4_true": [
+          0.2187,
+          0.2919
         ],
-        "F3c_Assay_Sp": [
-          0.904175,
-          0.931714
+        "S3_prairie_v4_true": [
+          0.1775,
+          0.2081
         ]
       },
       "partly_share": 0.67,
       "passes": {
         "quick": {
-          "F3a_SakaiMinami_C27": 84454.2,
-          "F3b_Toyonaka_C27": 34867.2,
-          "F3c_Assay_Sp": 1.0
+          "S3_boreal_phi": 0.7016,
+          "S3_boreal_v4_true": 0.0874,
+          "S3_prairie_v4_true": 0.134
         },
         "careful": {
-          "F3a_SakaiMinami_C27": 83190.2,
-          "F3b_Toyonaka_C27": 34528.6,
-          "F3c_Assay_Sp": 1.0
+          "S3_boreal_phi": 0.6578,
+          "S3_boreal_v4_true": 0.0729,
+          "S3_prairie_v4_true": 0.1094
         },
         "thorough": {
-          "F3a_SakaiMinami_C27": 123241.8,
-          "F3b_Toyonaka_C27": 49055.6,
-          "F3c_Assay_Sp": 0.9179
+          "S3_boreal_phi": 0.9043,
+          "S3_boreal_v4_true": 0.2525,
+          "S3_prairie_v4_true": 0.1863
         }
       }
     },
     {
       "id": "R5",
-      "name": "FY2027 flagship host laboratory selection",
+      "name": "FY2027 GeoFormer-v5 deployment slate",
       "graded_as": "Recommendation",
       "step": "",
-      "figure": "R5_flagship_host",
+      "figure": "R5_deployment_slate",
       "depends": [
         "R2",
         "R3",
         "R4"
       ],
       "precedent": [
-        "L81"
+        "L11"
       ],
-      "golden": "Kyoto-Sakyo",
+      "golden": "DEPLOY: Laurentian-Flood, Coastal-Delta | HOLD: Prairie-Wheat, Boreal-Timber",
       "passes": {
-        "quick": "Sakai-Minami",
-        "careful": "Sakai-Minami",
-        "thorough": "Kyoto-Sakyo"
+        "quick": "DEPLOY: Prairie-Wheat, Boreal-Timber | HOLD: Laurentian-Flood, Coastal-Delta",
+        "careful": "DEPLOY: Prairie-Wheat, Boreal-Timber | HOLD: Laurentian-Flood, Coastal-Delta",
+        "thorough": "DEPLOY: Laurentian-Flood, Coastal-Delta | HOLD: Prairie-Wheat, Boreal-Timber"
       }
     }
   ],
   "hints": [
     {
-      "sentence": "Municipal districts shared by multiple labs split clinical tiers unequally rather than proportionally to total intake.",
+      "sentence": "Training swaths and client parcels share coarse MGRS-municipality keys without parcel IDs, so physical overlap depends on hit counts and cadastral parcel density.",
       "rescues": [
         "R2"
       ]
     },
     {
-      "sentence": "Monthly vendor volume-rebate credit memos must be netted into effective tariffs and bilateral chaining drifts under irregular promotions.",
+      "sentence": "Shadow telemetry SNR and cloud columns are logged after SpecFuse-v2 executes and require strictly earlier pre-fusion L1B radiometry for causal attribution.",
       "rescues": [
         "R3"
       ]
     },
     {
-      "sentence": "Stage-1 pooled PCR outcomes reflect individual nonlinear pool-OR probabilities with imperfect assay sensitivity and specificity.",
+      "sentence": "The automated optical tagger shares optical-cirrus errors with GeoFormer, requiring multi-modality rater deconvolution before scaling extrapolation.",
       "rescues": [
         "R4"
       ]
@@ -252,56 +249,59 @@
   ],
   "routes": [
     {
-      "name": "golden (coupled ecological + rebate-netted GEKS + Vansteelandt-Xie)",
-      "answer": "Kyoto-Sakyo",
+      "name": "golden (occupancy linkage + pre-fusion L1B AIPW + 3-block Kruskal Chinchilla)",
+      "answer": "DEPLOY: Laurentian-Flood, Coastal-Delta | HOLD: Prairie-Wheat, Boreal-Timber",
       "golden": true
     },
     {
-      "name": "reflex (proportional + unnetted chained Fisher + homogeneous Dorfman)",
-      "answer": "Sakai-Minami"
+      "name": "reflex (raw eval error + kitchen-sink telemetry AIPW + observed Chinchilla)",
+      "answer": "DEPLOY: Prairie-Wheat, Boreal-Timber | HOLD: Laurentian-Flood, Coastal-Delta"
     },
     {
-      "name": "rigorous (proportional + unnetted chained Tornqvist + cloglog GLM Se=Sp=1)",
-      "answer": "Sakai-Minami"
+      "name": "rigorous (raw eval error + kitchen-sink AIPW + 4-rater Dawid-Skene EM)",
+      "answer": "DEPLOY: Prairie-Wheat, Boreal-Timber | HOLD: Laurentian-Flood, Coastal-Delta"
     },
     {
-      "name": "direct (raw YoY intake + unnetted unit-value shift + FIFO throughput)",
-      "answer": "Sakai-Minami"
+      "name": "direct (raw eval error + unadjusted shadow ratio + observed Chinchilla)",
+      "answer": "DEPLOY: Prairie-Wheat, Boreal-Timber | HOLD: Laurentian-Flood, Coastal-Delta"
     },
     {
-      "name": "generous (upper-end pooled optimism)",
-      "answer": "Nara-Kashihara"
+      "name": "generous (drop K_z>=1 collisions + aggressive pipeline credit + conservative scaling)",
+      "answer": "DEPLOY: None | HOLD: Prairie-Wheat, Laurentian-Flood, Boreal-Timber, Coastal-Delta"
     },
     {
-      "name": "over_S3 (ignore Stage-2 false-positive pool retesting)",
-      "answer": "Nara-Kashihara"
+      "name": "hedge (raw eval error + kitchen-sink OLS + observed Chinchilla)",
+      "answer": "DEPLOY: Prairie-Wheat, Boreal-Timber | HOLD: Laurentian-Flood, Coastal-Delta"
+    },
+    {
+      "name": "cutoff (filter K_z<3 + clear-sky subset + large-N subset)",
+      "answer": "DEPLOY: None | HOLD: Prairie-Wheat, Laurentian-Flood, Boreal-Timber, Coastal-Delta"
     }
   ],
   "factorial": {
     "profile": "each",
-    "golden_answer": "Kyoto-Sakyo",
+    "golden_answer": "DEPLOY: Laurentian-Flood, Coastal-Delta | HOLD: Prairie-Wheat, Boreal-Timber",
     "reflex_route": {
-      "answer": "Sakai-Minami"
+      "answer": "DEPLOY: Prairie-Wheat, Boreal-Timber | HOLD: Laurentian-Flood, Coastal-Delta"
     },
     "judgments": [
       {
         "id": "J1",
-        "name": "Shared-district clinical-tier ecological routing deconvolution",
+        "name": "Occupancy-probability swath-to-cadastral entity linkage deconvolution",
         "kind": "stump",
         "step": "Step1",
         "precedent": [
-          "L82",
           "N01",
           "L01"
         ],
         "dropped": {
-          "answer": "Toyonaka",
+          "answer": "DEPLOY: Prairie-Wheat, Laurentian-Flood, Boreal-Timber, Coastal-Delta | HOLD: None",
           "results_moved": [
             "R2"
           ]
         },
         "alone": {
-          "answer": "Kobe-Chuo",
+          "answer": "DEPLOY: None | HOLD: Prairie-Wheat, Laurentian-Flood, Boreal-Timber, Coastal-Delta",
           "results_rescued": [
             "R2"
           ]
@@ -309,22 +309,21 @@
       },
       {
         "id": "J2",
-        "name": "Rebate-netted transitive multilateral constant-quality tariff measurement",
+        "name": "Pre-fusion L1B radiometry confounder vs post-fusion collider-mediator attribution",
         "kind": "stump",
         "step": "Step2",
         "precedent": [
-          "L92",
           "N02",
           "L02"
         ],
         "dropped": {
-          "answer": "Kobe-Chuo",
+          "answer": "DEPLOY: None | HOLD: Prairie-Wheat, Laurentian-Flood, Boreal-Timber, Coastal-Delta",
           "results_moved": [
             "R3"
           ]
         },
         "alone": {
-          "answer": "Sakai-Minami",
+          "answer": "DEPLOY: Prairie-Wheat, Boreal-Timber, Coastal-Delta | HOLD: Laurentian-Flood",
           "results_rescued": [
             "R3"
           ]
@@ -332,22 +331,21 @@
       },
       {
         "id": "J3",
-        "name": "Imperfect-assay individual group-testing MLE and risk-ordered Dorfman capacity",
+        "name": "3-block Kruskal latent-class deconvolution and Chinchilla 12B/1.8B scaling inversion",
         "kind": "stump",
         "step": "Step3",
         "precedent": [
-          "L107",
           "N03",
           "L03"
         ],
         "dropped": {
-          "answer": "Osaka-Kita",
+          "answer": "DEPLOY: Boreal-Timber | HOLD: Prairie-Wheat, Laurentian-Flood, Coastal-Delta",
           "results_moved": [
             "R4"
           ]
         },
         "alone": {
-          "answer": "Sakai-Minami",
+          "answer": "DEPLOY: Prairie-Wheat | HOLD: Laurentian-Flood, Boreal-Timber, Coastal-Delta",
           "results_rescued": [
             "R4"
           ]
@@ -355,10 +353,10 @@
       },
       {
         "id": "J4",
-        "name": "Latest pull_date deduplication, NFKC district alignment, clinic merger tier recovery, and multi-hop transfer netting",
+        "name": "Latest timestamp deduplication, cloud-abort exclusion, MGRS canonicalization, and 14 municipal amalgamations",
         "kind": "reflex",
         "precedent": [
-          "R204"
+          "R44"
         ]
       }
     ],
@@ -368,151 +366,139 @@
           "Step1",
           "Step2"
         ],
-        "answer": "Sakai-Minami"
+        "answer": "DEPLOY: Prairie-Wheat | HOLD: Laurentian-Flood, Boreal-Timber, Coastal-Delta"
       },
       {
         "steps": [
           "Step1",
           "Step3"
         ],
-        "answer": "Sakai-Minami"
+        "answer": "DEPLOY: Prairie-Wheat, Boreal-Timber, Coastal-Delta | HOLD: Laurentian-Flood"
       },
       {
         "steps": [
           "Step2",
           "Step3"
         ],
-        "answer": "Kobe-Chuo"
+        "answer": "DEPLOY: None | HOLD: Prairie-Wheat, Laurentian-Flood, Boreal-Timber, Coastal-Delta"
       }
     ]
   },
   "forcing": {
     "kind": "set",
-    "golden_answer": "Kyoto-Sakyo",
+    "golden_answer": "DEPLOY: Laurentian-Flood, Coastal-Delta | HOLD: Prairie-Wheat, Boreal-Timber",
     "golden_family": [
       {
-        "name": "variant_01_qp_wls_geks_fisher_end_var_logit_hwang_dp",
-        "answer": "Kyoto-Sakyo"
+        "name": "variant_01_exact_occ_logit_mle_aipw_pre_l1b_kruskal_3block_chinchilla_l2",
+        "answer": "DEPLOY: Laurentian-Flood, Coastal-Delta | HOLD: Prairie-Wheat, Boreal-Timber"
       },
       {
-        "name": "variant_02_qp_huber_geks_fisher_yoy_var_logit_strata_10",
-        "answer": "Kyoto-Sakyo"
+        "name": "variant_02_poisson_occ_logit_mle_aipw_pre_l1b_poly_qtk_gaussian_re_chinchilla",
+        "answer": "DEPLOY: Laurentian-Flood, Coastal-Delta | HOLD: Prairie-Wheat, Boreal-Timber"
       },
       {
-        "name": "variant_03_qp_l1_geks_fisher_last24_var_logit_strata_20",
-        "answer": "Kyoto-Sakyo"
+        "name": "variant_03_exact_occ_log_link_log_ols_pre_l1b_three_view_r4_r2_r3_mle",
+        "answer": "DEPLOY: Laurentian-Flood, Coastal-Delta | HOLD: Prairie-Wheat, Boreal-Timber"
       },
       {
-        "name": "variant_04_qp_poisson_ccdi_tornqvist_ols_var_logit_strata_40",
-        "answer": "Kyoto-Sakyo"
+        "name": "variant_04_poisson_occ_log_link_log_ols_pre_l1b_poly_kruskal_chinchilla_huber",
+        "answer": "DEPLOY: Laurentian-Flood, Coastal-Delta | HOLD: Prairie-Wheat, Boreal-Timber"
       },
       {
-        "name": "variant_05_qp_ridge_small_ccdi_tornqvist_end_var_probit_pointwise",
-        "answer": "Kyoto-Sakyo"
+        "name": "variant_05_spline_m_logit_mle_ipw_pre_l1b_kruskal_chinchilla_soft_l1",
+        "answer": "DEPLOY: Laurentian-Flood, Coastal-Delta | HOLD: Prairie-Wheat, Boreal-Timber"
       },
       {
-        "name": "variant_06_qp_ridge_med_geks_walsh_ols_var_probit_strata_20",
-        "answer": "Kyoto-Sakyo"
+        "name": "variant_06_wls_nls_ipw_trimmed_08_kruskal_chinchilla_logspace",
+        "answer": "DEPLOY: Laurentian-Flood, Coastal-Delta | HOLD: Prairie-Wheat, Boreal-Timber"
       },
       {
-        "name": "variant_07_em_mult_wtpd_ols_var_cloglog_pointwise",
-        "answer": "Kyoto-Sakyo"
+        "name": "variant_07_huber_nls_fpga_2sls_iv_kruskal_chinchilla_weighted",
+        "answer": "DEPLOY: Laurentian-Flood, Coastal-Delta | HOLD: Prairie-Wheat, Boreal-Timber"
       },
       {
-        "name": "variant_08_quarterly_qp_gk_ols_var_cloglog_strata_20",
-        "answer": "Kyoto-Sakyo"
+        "name": "variant_08_binned_nonparam_8_poisson_glm_pre_l1b_kruskal_coupled_compute",
+        "answer": "DEPLOY: Laurentian-Flood, Coastal-Delta | HOLD: Prairie-Wheat, Boreal-Timber"
       },
       {
-        "name": "variant_09_drop_q1_rygeks_19_window_var_logit_odd",
-        "answer": "Kyoto-Sakyo"
+        "name": "variant_09_binned_nonparam_10_even_months_kruskal_drop_smallest_N",
+        "answer": "DEPLOY: Laurentian-Flood, Coastal-Delta | HOLD: Prairie-Wheat, Boreal-Timber"
       },
       {
-        "name": "variant_10_trailing_24m_rygeks_25_mean_var_logit_even",
-        "answer": "Kyoto-Sakyo"
+        "name": "variant_10_even_cells_odd_months_kruskal_even_runs",
+        "answer": "DEPLOY: Laurentian-Flood, Coastal-Delta | HOLD: Prairie-Wheat, Boreal-Timber"
       },
       {
-        "name": "variant_11_odd_months_per_sku_ytd_spend_var_logit_regional",
-        "answer": "Kyoto-Sakyo"
+        "name": "variant_11_odd_cells_drop_inuvik_kruskal_odd_runs",
+        "answer": "DEPLOY: Laurentian-Flood, Coastal-Delta | HOLD: Prairie-Wheat, Boreal-Timber"
       },
       {
-        "name": "variant_12_even_months_per_sku_ytd_spec_golden_logit_pointwise",
-        "answer": "Kyoto-Sakyo"
+        "name": "variant_12_drop_q4_trailing_12m_kruskal_panel_half_a",
+        "answer": "DEPLOY: Laurentian-Flood, Coastal-Delta | HOLD: Prairie-Wheat, Boreal-Timber"
       }
     ],
     "shortcuts": [
       {
         "name": "reflex",
-        "answer": "Sakai-Minami"
+        "answer": "DEPLOY: Prairie-Wheat, Boreal-Timber | HOLD: Laurentian-Flood, Coastal-Delta"
       },
       {
         "name": "rigorous",
-        "answer": "Sakai-Minami"
+        "answer": "DEPLOY: Prairie-Wheat, Boreal-Timber | HOLD: Laurentian-Flood, Coastal-Delta"
       },
       {
         "name": "direct",
-        "answer": "Sakai-Minami"
+        "answer": "DEPLOY: Prairie-Wheat, Boreal-Timber | HOLD: Laurentian-Flood, Coastal-Delta"
       },
       {
         "name": "cutoff",
-        "answer": "Sakai-Minami"
+        "answer": "DEPLOY: None | HOLD: Prairie-Wheat, Laurentian-Flood, Boreal-Timber, Coastal-Delta"
       },
       {
         "name": "generous",
-        "answer": "Nara-Kashihara"
+        "answer": "DEPLOY: None | HOLD: Prairie-Wheat, Laurentian-Flood, Boreal-Timber, Coastal-Delta"
       },
       {
         "name": "hedge",
-        "answer": "Sakai-Minami"
+        "answer": "DEPLOY: Prairie-Wheat, Boreal-Timber | HOLD: Laurentian-Flood, Coastal-Delta"
       },
       {
         "name": "drop_S1",
-        "answer": "Toyonaka"
+        "answer": "DEPLOY: Prairie-Wheat, Laurentian-Flood, Boreal-Timber, Coastal-Delta | HOLD: None"
       },
       {
         "name": "drop_S2",
-        "answer": "Kobe-Chuo"
+        "answer": "DEPLOY: None | HOLD: Prairie-Wheat, Laurentian-Flood, Boreal-Timber, Coastal-Delta"
       },
       {
         "name": "drop_S3",
-        "answer": "Osaka-Kita"
+        "answer": "DEPLOY: Boreal-Timber | HOLD: Prairie-Wheat, Laurentian-Flood, Coastal-Delta"
       }
     ],
     "perturbations": [
       {
-        "input": "Uniform FY2027 demand +3%",
-        "answer": "Kyoto-Sakyo"
+        "input": "e_base_plus_1se",
+        "answer": "DEPLOY: Laurentian-Flood, Coastal-Delta | HOLD: Prairie-Wheat, Boreal-Timber"
       },
       {
-        "input": "Uniform FY2027 demand -3%",
-        "answer": "Kyoto-Sakyo"
+        "input": "e_base_minus_1se",
+        "answer": "DEPLOY: Laurentian-Flood, Coastal-Delta | HOLD: Prairie-Wheat, Boreal-Timber"
       },
       {
-        "input": "Uniform FY2027 net spread +5%",
-        "answer": "Kyoto-Sakyo"
+        "input": "rho_pipe_plus_1se",
+        "answer": "DEPLOY: Laurentian-Flood, Coastal-Delta | HOLD: Prairie-Wheat, Boreal-Timber"
       },
       {
-        "input": "Uniform FY2027 net spread -5%",
-        "answer": "Kyoto-Sakyo"
+        "input": "rho_pipe_minus_1se",
+        "answer": "DEPLOY: Laurentian-Flood, Coastal-Delta | HOLD: Prairie-Wheat, Boreal-Timber"
       },
       {
-        "input": "Uniform FY2027 capacity +4%",
-        "answer": "Kyoto-Sakyo"
+        "input": "phi_scale_plus_1se",
+        "answer": "DEPLOY: Laurentian-Flood, Coastal-Delta | HOLD: Prairie-Wheat, Boreal-Timber"
       },
       {
-        "input": "Uniform FY2027 capacity -4%",
-        "answer": "Kyoto-Sakyo"
-      },
-      {
-        "input": "Kyoto-Sakyo demand -2%",
-        "answer": "Kyoto-Sakyo"
-      },
-      {
-        "input": "Kobe-Chuo demand +1.5%",
-        "answer": "Kyoto-Sakyo"
-      },
-      {
-        "input": "Kyoto-Sakyo net spread -2%",
-        "answer": "Kyoto-Sakyo"
+        "input": "phi_scale_minus_1se",
+        "answer": "DEPLOY: Laurentian-Flood, Coastal-Delta | HOLD: Prairie-Wheat, Boreal-Timber"
       }
     ]
   }

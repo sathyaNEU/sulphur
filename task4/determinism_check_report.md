@@ -1,217 +1,175 @@
-# Determinism Check Report — `task4` (Holistic Audit v6, Determinism Mode)
+# Holistic Audit v6 — Determinism Mode Report (`task4`)
 
-- **Verdict:** `NOT_DETERMINISTIC`
-- **Disposition:** `SEND_BACK`
-- **Workspace:** `/tmp/holistic-task4-determinism-lq6nxuki` (13 input files; `prompt_rewritten: false`)
-- **Audit Template:** `guidelines/client/quality-checks/holistic-audit-v6-2026-12-07.md` + Gates A–E (`guidelines/determinism_judge_system_prompt.md`) + Determinism Mode Rules 1–10
+- **Task:** `task4` (Alouette Geospatial AI Inc. — FY2027 GeoFormer-v5 Production Rollout Qualification)
+- **Mode:** `determinism` (pre-platform pass: Step 0, Part A, Part B, Gates A–E, Determinism Rules 1–10; no difficulty pricing)
+- **Staged Workspace:** `/tmp/holistic-task4-determinism-gssseh14`
 - **Manifest MD5s (`manifest.json`):**
-  - `prompt.txt`: `9d4cdcec607d784b0a6c0f6090f63d3f`
-  - `target.zip`: `ccf71af1d350248eb17cac4aad194de2`
-  - `submission.md`: `ebcdca388d53a728668e43faf3230d56`
+  - `prompt.txt`: `a8f1d13b6d6b9b9a7a8e483865964bc3`
+  - `target.zip`: `e74a2e594e5b80acf18a323ab070a855`
+  - `submission.md`: `7674168b7561b8ba409ba7ade047c7e4`
 
 ---
 
-## Audit Summary Lines (Holistic Audit v6)
+## Verdict & Disposition
 
-- **`correctness`:** `fail` (core 11-lab Priority Yield ranking and flagship host call reproduce accurately, **but** `submission.md` contains four concrete factual/attribution errors: (1) Step 2.3 and Slide 4 misattribute the 11-lab consortium mean 24-month circularity gaps `0.06% / 17.89% / 17.84%` to Kyoto-Sakyo alone, where Kyoto-Sakyo's actual core-SKU gaps are `0.31% / 88.00% / 88.20%` and all-SKU gaps are `2.39% / 86.33% / 86.56%`; (2) Step 3.3, Slide 5, and the Alternatives Box state a literal low-risk pool-size 8 filter `(mean ward_acuity_score < 0.25, zero urgent triage flags)` whose computed figures are `0.1829 / 0.1762 / 0.2230 / 0.3298` rather than the claimed `0.1482 / 0.1403 / 0.1779 / 0.2957`; (3) Step 1.3 labels volume-weighted `WAPE` `2.21%` vs T12-proportional `WAPE` `6.56%` as `"MAPE"`—actual unweighted MAPE is `2.62%` vs `6.12%`—and describes 1-hop disjoint transfers as `"multi-hop"`; (4) Alternatives Box claims fail on two listed valid routes: Step 1 `First 16m` split flips `#1` to Kobe-Chuo `418.08` vs Kyoto-Sakyo `415.51`, and Step 3 `10 risk strata` at stratum-mean `p` gives Sakai-Minami `90,101` outside the `91,599–99,195` band.)
-- **`figures_checked`:** `118` (all 11 labs × 7 numeric CSV columns = 77 table figures + 11 hygiene/count checks + 16 Step 1/2/3 diagnostic & headline figures + 14 Alternatives Box valid-route bounds and wrong-approach figures; all derived independently in `python3 -I` scripts in `work/` before comparison).
-- **`mismatches`:** `11`
-  1. Step 2.3 / Slide 4: Kyoto-Sakyo 24m circularity gap under GEKS-Fisher — author `0.06%` vs computed Kyoto-Sakyo `0.31%` (core) / `2.39%` (all); `0.06%` (`0.0618%`) is the **11-lab mean (core)**.
-  2. Step 2.3 / Slide 4: Kyoto-Sakyo 24m circularity gap under monthly chained Fisher — author `17.89%` vs computed Kyoto-Sakyo `88.00%` (core) / `86.33%` (all); `17.89%` (`17.8925%`) is the **11-lab mean (core)**.
-  3. Step 2.3 / Slide 4: Kyoto-Sakyo 24m circularity gap under monthly chained Tornqvist — author `17.84%` vs computed Kyoto-Sakyo `88.20%` (core) / `86.56%` (all); `17.84%` (`17.8411%`) is the **11-lab mean (core)**.
-  4. Step 3.3 / Slide 5 / Box: Low-risk `k=8` observed Stage-1 positivity under stated filter `(mean ward_acuity_score < 0.25, zero urgent flags)` — author `0.1482` vs computed `0.1829` (`n = 1,416`).
-  5. Step 3.3 / Slide 5: Low-risk `k=8` imperfect-assay MLE predicted positivity under stated filter — author `0.1403` vs computed `0.1762`.
-  6. Step 3.3 / Slide 5: Low-risk `k=8` perfect-assay MLE predicted positivity under stated filter — author `0.1779` vs computed `0.2230`.
-  7. Step 3.3 / Slide 5 / Box: Low-risk `k=8` pool-average cloglog GLM predicted positivity under stated filter — author `0.2957` vs computed `0.3298`.
-  8. Step 1.3 / Slide 3 / Box: Ecological vs proportional conservation `"MAPE"` — author `2.21%` vs `6.56%` (actually volume-weighted `WAPE` `2.2117%` vs T12-proportional `WAPE` `6.5646%`; unweighted MAPE is `2.62%` vs `6.12%`).
-  9. Alternatives Box Valid Route #1: `"sub-sample month splits ... all 12 coupled variants select Kyoto-Sakyo (416.08 to 425.29)"` — `First 16m` split (`2024-04..2025-07`) yields Kobe-Chuo `418.08` > Kyoto-Sakyo `415.51` (FLIP).
-  10. Alternatives Box Valid Route #3: `"10/20/40 risk strata ... Sakai-Minami capacity spans 91,658 to 99,195"` — `10 risk strata` evaluated at stratum-mean `p` yields `90,101` (below both `91,658` and the Step 3 band floor `91,599`).
-  11. Alternatives Box Wrong Approach #2a: `"Unnetted YoY + Raw UV + FIFO yields 645.83 for Otsu-Shiga and 527.01 for Kobe-Chuo"` — computed `717.44`–`757.33` for Otsu-Shiga and `549.22`–`755.05` for Kobe-Chuo (same flip to Otsu-Shiga; note RawUV-alone endpoint Kobe-Chuo `566.42` reproduces exactly).
-  *(Minor note: Step 3 exact converged BFGS capacities match the author's integer table within 0–2 specimens, e.g., Sakai-Minami `94,434.3` vs `94,432`, which shrinks to `94,432.4` when evaluated at 4-dp rounded `Se=0.9054, Sp=0.9154`; counted as rounding agreement.)*
-- **`decision_reproduces`:** `true` (independent derivation selects **Kyoto-Sakyo** #1 with Priority Yield `418.32`, Avoided Spend `JPY 999.80M`, leading runner-up **Kobe-Chuo** `383.23` / `JPY 912.08M` by `35.09` PY points and `JPY 87.72M`).
-- **`determinism`:** `not_pinned` (while the top site call **Kyoto-Sakyo** survives every defensible method, **per-result determinism fails** on Step 2's explicitly requested CSV figures—`FY2027 Net Spread`, `constant-quality annualized tariff growth rate`, `Avoided Spend`, and `Priority Yield`—because Charter §3.2(c) omits any historical measurement window across a sharply non-linear/U-dipped index series, causing standard defensible estimators to miss the author's stated bands by `+5%` to `+15%` on spreads/yields and `>2x` on inflation rates).
-- **`unpinned_forks`:**
-  1. **Step 2 inflation measurement window (`NO PIN FOUND` in Charter §3.2(c)):** Because entering NGS assays (`KMD-MPX-01..06`, launching `2024-08..2025-04`) inflate at `24%–35%/yr` vs `2.2%/yr` for core assays, the 32-month GEKS-Fisher index dips in `2024-04..2024-12` (`1.0000 -> 0.9672` at Kyoto-Sakyo; `1.0000 -> 0.9036` at Kobe-Chuo) before accelerating sharply (`12%–20%/yr`). Measuring GEKS-Fisher growth over **last 24 months** gives Kyoto-Sakyo `r = 10.81%/yr`, `u = JPY 8,937` (band `8,279–8,791`), Kobe-Chuo `u = JPY 16,961` (band `15,240–16,234`), `PY_Kyo = 438.05` (call: Kyoto-Sakyo); **post-entry 20 months (`2025-04..2026-11`)** gives `u_Kyo = JPY 9,047–9,319`, `u_Kob = JPY 17,125–17,875`, `PY_Kyo = 443.42–456.75` (call: Kyoto-Sakyo); **trailing 12 months (`2025-12..2026-11`)** gives `r_Kyo = 13.89%–16.6%`, `u_Kyo = JPY 9,228–9,470`, `u_Kob = JPY 17,242–18,010`, `PY_Kyo = 452.27–464.18` (call: Kyoto-Sakyo).
-  2. **Step 2 RYGEKS splice convention (`NO PIN FOUND`, listed as valid route in Box #2):** `RYGEKS-19 (window splice)` yields Kobe-Chuo `u = JPY 16,509` and `RYGEKS-19 (mean splice)` yields `JPY 16,422` (both outside author band `15,240–16,234`; `RYGEKS-13 window/mean` gives Kyoto-Sakyo `JPY 8,911 / 8,901` and Kobe-Chuo `JPY 16,790 / 16,766`, both outside bands; call: Kyoto-Sakyo).
-  3. **Step 2 per-SKU constant-quality inflation weighted by FY2026 YTD shares (`NO PIN FOUND`):** Directly avoids both chain drift and the GEKS entry U-dip. YTD spend-weighted per-SKU log-OLS gives `u_Kyo = JPY 9,589`, `u_Kob = JPY 18,146`, `PY_Kyo = 469.97`; YTD specimen-weighted gives `u_Kyo = JPY 8,834`, `u_Kob = JPY 17,090`, `PY_Kyo = 432.99` (both outside author Step 2 bands; call: Kyoto-Sakyo).
-- **`giveaways`:** `none` (swept all 13 input files: no file states Kyoto-Sakyo as the winner, embeds golden figures `418.32 / 999.80 / 199,540 / 82,397 / 8,535 / 0.9154`, names estimator tricks `GEKS / Vansteelandt / ecological`, or ships solution scripts/deliverables).
-- **Mandatory 2026-12-17 Policy Audits (Rules 8, 9, 10):**
-  - **Rule 8 (Template closeout):** `FIX_NOW` wording defect — `submission.md` cites unspecified `"12 coupled estimator variants and 9 input stress perturbations"` six times without defining them.
-  - **Rule 9 (Zero planted model-selection contests):** `PASS` — neither governing document prescribes holdout RMSE/MAPE/Brier/BIC/CV.
-  - **Rule 10 (Real-world mirroring & mixed-step-kinds):** **`SEND_BACK`** — textbook retired Gen-2 architecture (`kmdn_fy2027_capital_charter.txt` single Priority Yield formula + 3 disjoint simulated estimator-trick streams + literally a 3-row ratified tier multiplier table `fy2027_tier_contract_schedule.csv` + ≥2 pure model/estimator-choice steps) with glaring toy-generation tells (monthly `intakes` vs `screened` correlation `-0.1186`; exact 4-month synthetic price-quantity sawtooth; implausible `24%–35%/yr` NGS inflation in Japan; 4 copy-pasted identical lab covariate archetypes to 3 decimal places; standardized `patient_age_z` latent index; prefecture-mismatched random clinic names).
+- **Verdict:** `DETERMINISTIC`
+- **Disposition:** `FIX_NOW` *(solution-only rebuildability & completeness edits in `submission.md` under Rule 6; zero changes to `prompt.txt` or `target.zip`)*
+
+### Audit Summary Lines
+
+- `correctness`: `correct` (all deciding point estimates, combination forecasts, upper bounds, margins, deployment calls, and diagnostic/wrong-approach checks reproduce from the shipped files; minor 4th-decimal rebuildability ambiguities in `submission.md` prose noted under Rule 6)
+- `figures_checked`: `78` (4 deployment calls, 4 FY2027 point forecasts, 4 `U_90` upper bounds, 4 SLA margins, 4 `e_base` + 4 Step 1 JK SEs, 4 `rho_pipe` + 4 Step 2 IF SEs, 4 `phi_scale` + 4 v4 true anchor errors + 4 Step 3 bootstrap SEs, 14 data/cleaning counts, 22 diagnostic/wrong-approach/valid-route figures)
+- `mismatches`: `2 minor implementation-detail deltas` — (1) Step 3 bootstrap `SE_log_phi` reproduces within `0.001–0.002` (`0.0182, 0.0626, 0.0092, 0.0475` vs author `0.0169, 0.0615, 0.0106, 0.0499`, shifting Coastal-Delta `U_90` from `6.18%` to `6.17%`) because `submission.md` states the seed formula `20271294 + 31 * vertical_index` without specifying RNG draw order/vertical index order; (2) Step 2 kitchen-sink wrong-approach AIPW reproduces within `0.0002–0.002` (`1.2990–1.3005`, `1.2741–1.2760`, `1.0734–1.0740` vs author `1.2988, 1.2765, 1.0731`) depending on propensity clip (`0.02–0.05`). Zero decision or graded-band mismatches.
+- `decision_reproduces`: `yes` (`DEPLOY Laurentian-Flood, Coastal-Delta; HOLD Prairie-Wheat, Boreal-Timber`)
+- `determinism`: `pinned` (0 unpinned call-flipping forks across 18 code-tested forks, strongest rivals, and 3 bootstrap seeds; note thin-but-clean margin on `Laurentian-Flood` and `Coastal-Delta` and 3 Rule 6 rebuildability clarifications needed in `submission.md`)
+- `unpinned_forks`: `none (call-flipping)`; `2 non-call-flipping band/calibration notes` — (a) Step 3 linear observation map using CSV `observed_tagger_error` (`obs_bm`) instead of paired QA-panel `mean(H != M)` (`obs_pan`) shifts unbanded `Laurentian-Flood phi_scale` from `0.6379` to `0.5802` (`-9.0%`, `U_90 = 5.18%` vs `6.20%`, still **DEPLOY**) and `Coastal-Delta phi_scale` from `0.6790` to `0.6993` (`+3.0%`, `U_90 = 6.37%` vs `6.85%`, still **DEPLOY**), while Boreal-Timber (`0.9051`) stays inside its band (`0.8614–0.9469`); (b) Step 1 Binomial MLE adding 15 MGRS tile fixed effects (`tileFE + logM`) moves Prairie-Wheat `e_base` to `0.1171` (band `0.0994–0.1155`) and Boreal-Timber to `0.1170` (band `0.1046–0.1166`), though LR tests reject adding 15 tile FEs on Prairie (`2*dLL = 19.4`, 15 df, `p = 0.20`), Laurentian (`p = 0.50`), and Boreal (`p = 0.08`) due to high collinearity with `p_ov` (`R^2 = 0.72–0.75`), and all four calls stay identical (`8.68% H, 5.50% D, 9.22% H, 6.06% D`).
+- `giveaways`: `none` (0 golden figures, 0 method names, and 0 answer-revealing scripts or deliverables in any of the 14 input files)
 
 ---
 
 ## Step 0: Pre-Flight
 
-1. **Answer present:** **PASS.** `Final Recommendation`, `Supplementary Questions` (full 11-lab table and 6-slide briefing summary), `Step-by-Step Solution` (`Independent step 1`, `Independent step 2`, `Independent step 3`, `Combine`), and `Alternative Answers / Paths` (4 valid routes, 2 tempting wrong approaches) are all populated with concrete values.
-2. **Inputs belong to this task:** **PASS.** All 11 Kansai laboratories, 18 municipal districts, 6 prefectures, 24 assay SKUs, 32 months (`2024-04` to `2026-11`), capital ceiling (`JPY 250.0M`), tier multipliers (`1.62 / 1.06 / 0.91`), `max_dorfman_pool_size = 12`, and as-of date (`2026-12-04`) match across `prompt.txt`, `kmdn_fy2027_capital_charter.txt`, and all data files.
+1. **Answer present:** PASS. Final Recommendation, Supplementary Questions, Step-by-Step (labelled `Independent step 1`, `Independent step 2`, `Independent step 3`, and `Combine`), and Alternatives box are all populated with concrete computed figures.
+2. **Inputs belong to this task:** PASS. All 14 shipped files under `inputs/` match Alouette Geospatial AI Inc., Release Standard `ALOUETTE-REL-2027-01`, the four Canadian verticals (`Prairie-Wheat`, `Laurentian-Flood`, `Boreal-Timber`, `Coastal-Delta`), the 2024-04 through 2026-11 historical window, and FY2027 `GeoFormer-v5` vs `GeoFormer-v4` qualification.
 
 ---
 
-## Part A: Solution Correctness
+## Part A: Solution Correctness (Derived Independently First, Then Compared)
 
-### A.1–A.2 Deciding Figures & Completeness
-All asked outputs in `prompt.txt` and Charter §5 (`kansai_fy2027_lab_slate.csv` 11-lab ranking + forecast components + award status; `kansai_fy2027_capital_brief.pptx` headline metrics and diagnostic evidence; main site award) have concrete values in the written answer. Note: Charter §5.1 asks for `"supporting site-level forecast diagnostics"`, and the supplementary table summarizes all 11 sites' core columns while reporting site-level Tertiary Oncology share only for Osaka-Kita (`0.6478`) and annualized tariff growth only for Kyoto-Sakyo (`6.52%/yr`) in prose.
+### 1. Completeness & Exact Reconciliation Table
 
-### A.3–A.5 Independent Derivation vs. Author Values
+All figures were derived from `inputs/` via isolated `python3 -I` scripts in `work/` before comparison with `submission.md`. Every deciding component and headline figure reproduces:
 
-All figures below were derived from `inputs/target/` using isolated `python3 -I` scripts in `work/` before adopting any Step-by-Step detail.
+| Quantity | Vertical | Independent Derivation | Author Value | Status / Notes |
+|---|---|---:|---:|---|
+| Raw swath rows / dup removed / `ABORTED_CLOUD` / committed / parcel hits | All | `34,663 / 1,142 / 940 / 32,581 / 65,600` | `34,663 / 1,142 / 940 / 32,581 / 65,600` | Exact match (drifted MGRS = `2,146`; legacy muni: `504` cad, `3,327` swath, `11,761` eval) |
+| Cadastral strata / eval parcels / seg errors | All | `2,304 / 220,419 / 18,567` | `2,304 / 220,419 / 18,567` | Exact match (0 unmatched strata after MGRS & amalgamation fixes) |
+| Step 1 `e_base` (Binom occupancy MLE) | Prairie-Wheat | `0.107233` (`0.1072`) | `0.1072` (band `0.0994–0.1155`) | Exact match |
+| Step 1 `e_base` | Boreal-Timber | `0.111345` (`0.1113`) | `0.1113` (band `0.1046–0.1166`) | Exact match |
+| Step 1 `e_base` | Coastal-Delta | `0.117269` (`0.1173`) | `0.1173` (band `0.1080–0.1264`) | Exact match |
+| Step 1 `e_base` | Laurentian-Flood | `0.120366` (`0.1204`) | `0.1204` | Exact match |
+| Step 1 `SE_log_e` (16-tile LOO JK, fixed pop) | PW / LF / BT / CD | `0.0244 / 0.0300 / 0.0326 / 0.0263` | `0.0244 / 0.0300 / 0.0326 / 0.0263` | Exact match *(Note: subset-pop JK gives `0.0535–0.0713`; Rule 6 fix)* |
+| Shadow raw / dup removed / L1B / cal sweeps / paired / FPGA windows | All | `48,522 / 1,412 / 49,547 / 2,437 / 47,110 / 1,080` | `48,522 / 1,412 / 49,547 / 2,437 / 47,110 / 1,080` | Exact match (`telemetry_write_utc - downlink_utc` = `14.02–47.97 min`, 0 outside window) |
+| Step 2 `rho_pipe` (Pre-fusion L1B log-AIPW) | Laurentian-Flood | `0.678963` (`0.6790`) | `0.6790` (band `0.6543–0.7260`) | Exact match (`SE_log = 0.0094` exact; linear-OLS AIPW = `0.6807`) |
+| Step 2 `rho_pipe` | Coastal-Delta | `0.721695` (`0.7217`) | `0.7217` (band `0.6915–0.7685`) | Exact match (`SE_log = 0.0093` exact) |
+| Step 2 `rho_pipe` | Boreal-Timber | `0.833421` (`0.8334`) | `0.8334` (band `0.8037–0.8598`) | Exact match (`SE_log = 0.0048` exact) |
+| Step 2 `rho_pipe` | Prairie-Wheat | `0.855691` (`0.8557`) | `0.8557` | Exact match (`SE_log = 0.0045` exact) |
+| Step 2 collider diagnostics (`R^2(logY)` LF; partial `r(T, raw_snr \| tel)` LF/CD) | LF / CD | `0.9022 vs 0.4032`; `-0.4657 / -0.4386` | `0.902 vs 0.403`; `-0.466 / -0.439` | Exact match |
+| Step 2 exogenous FPGA 2SLS IV (`log(Y)`) | LF / CD / BT | `0.7056 / 0.7469 / 0.8305` | `0.7056 / 0.7469 / 0.8305` | Exact match (`F = 1,438–1,640`) |
+| Step 3 `2^4` GOF: DS4 (30 df) vs Kruskal3 (20 df) | BT / PW | `1,158.24 vs 17.81` / `580.22 vs 13.93` | `1,158.2 vs 17.8` / `580.2 vs 13.9` | Exact match |
+| Step 3 v4 true anchor error (`GFM-19949`) | BT / PW / LF / CD | `0.2525 / 0.1863 / 0.1055 / 0.1204` | `0.2525 / 0.1863 / 0.1055 / 0.1204` | Exact match (BT band `0.2187–0.2919`; PW band `0.1775–0.2081`) |
+| Step 3 `phi_scale` (Kruskal3 + paired-panel OLS map + Chinchilla L2) | BT / PW / LF / CD | `0.9043 / 0.8334 / 0.6379 / 0.6790` | `0.9043 / 0.8334 / 0.6379 / 0.6790` | Exact match *(Note: `obs_bm` map gives `0.9051/0.8426/0.5802/0.6993`; Rule 6 fix)* |
+| Step 3 `SE_log_phi` (36 bootstrap reps, author seed) | PW / LF / BT / CD | `0.0182 / 0.0626 / 0.0092 / 0.0475` | `0.0169 / 0.0615 / 0.0106 / 0.0499` | Minor RNG-order delta (`<=0.0024`; calls unaffected across all seeds) |
+| Combine `E_{m,2027}` (full float precision) | LF / CD / PW / BT | `5.21% / 5.75% / 7.65% / 8.39%` | `5.21% / 5.75% / 7.65% / 8.39%` | Exact match (`5.2132%, 5.7468%, 7.6470%, 8.3915%`) |
+| Combine `U_{90,m}` & SLA Margin (using author `SE_log_phi`) | LF (`<=6.20%`) | `5.6957%` (`5.70%`, `+0.50 pp`) | `5.70%` (`+0.50 pp`, **DEPLOY**) | Exact match |
+| Combine `U_{90,m}` & SLA Margin | CD (`<=6.85%`) | `6.1836%` (`6.18%`, `+0.67 pp`) | `6.18%` (`+0.67 pp`, **DEPLOY**) | Exact match (`6.17%` with our RNG draw order) |
+| Combine `U_{90,m}` & SLA Margin | PW (`<=5.40%`) | `7.9469%` (`7.95%`, `-2.55 pp`) | `7.95%` (`-2.55 pp`, **HOLD**) | Exact match |
+| Combine `U_{90,m}` & SLA Margin | BT (`<=7.50%`) | `8.7724%` (`8.77%`, `-1.27 pp`) | `8.77%` (`-1.27 pp`, **HOLD**) | Exact match |
 
-#### Core 11-Laboratory Slate (`kansai_fy2027_lab_slate.csv`)
+### 2. Verification of Every Valid Route, Wrong Approach, and Hurried Figure in `submission.md` (Rule 3)
 
-| Rank | Laboratory | Capex (JPY M) | Derived `D_2027` | Author `D_2027` | Derived `C_2027` (exact BFGS / 4dp Se,Sp) | Author `C_2027` | Derived `u_2027` | Author `u_2027` | Derived Avoided (JPY M) | Author Avoided | Derived PY | Author PY | Status |
-|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| 1 | Kyoto-Sakyo | 239.0 | 199,539.7 | 199,540 | 82,397.2 / 82,396.2 | 82,397 | 8,534.86 | 8,535 | 999.80 | 999.80 | 418.32 | 418.32 | Agree |
-| 2 | Kobe-Chuo | 238.0 | 203,785.5 | 203,786 | 145,735.1 / 145,733.3 | 145,735 | 15,711.84 | 15,712 | 912.08 | 912.08 | 383.23 | 383.23 | Agree |
-| 3 | Osaka-Kita | 241.5 | 329,009.9 | 329,010 | 231,743.7 / 231,740.8 | 231,743 | 8,962.04 | 8,962 | 871.70 | 871.71 | 360.95 | 360.96 | Agree |
-| 4 | Sakai-Minami | 234.0 | 195,333.9 | 195,334 | 94,434.3 / 94,432.4 | 94,432 | 8,105.32 | 8,105 | 817.82 | 817.84 | 349.50 | 349.51 | Agree* |
-| 5 | Nara-Kashihara | 221.5 | 161,136.5 | 161,137 | 29,670.8 / 29,670.5 | 29,671 | 5,728.00 | 5,728 | 753.04 | 753.04 | 339.97 | 339.97 | Agree |
-| 6 | Otsu-Shiga | 219.5 | 80,981.2 | 80,981 | 21,842.3 / 21,841.9 | 21,842 | 12,516.27 | 12,516 | 740.20 | 740.20 | 337.22 | 337.22 | Agree |
-| 7 | Wakayama | 216.0 | 125,876.1 | 125,876 | 35,095.1 / 35,094.5 | 35,094 | 6,724.40 | 6,724 | 610.45 | 610.45 | 282.61 | 282.62 | Agree |
-| 8 | Toyonaka | 224.0 | 117,294.9 | 117,295 | 36,611.3 / 36,610.6 | 36,610 | 6,972.57 | 6,973 | 562.57 | 562.58 | 251.15 | 251.15 | Agree |
-| 9 | Nishinomiya | 231.5 | 95,963.6 | 95,964 | 59,662.9 / 59,661.7 | 59,662 | 7,086.59 | 7,087 | 257.25 | 257.26 | 111.12 | 111.13 | Agree |
-| 10 | Himeji | 226.0 | 86,469.5 | 86,469 | 46,576.6 / 46,575.8 | 46,576 | 5,951.20 | 5,951 | 237.41 | 237.42 | 105.05 | 105.05 | Agree |
-| 11 | Amagasaki | 222.5 | 92,350.1 | 92,350 | 87,067.8 / 87,066.1 | 87,066 | 9,702.02 | 9,702 | 51.25 | 51.27 | 23.03 | 23.04 | Agree |
-
-*\*Max capacity diff is 2.3 specimens (`0.002%`) on Sakai-Minami (`94,434.3` exact BFGS vs `94,432.4` at 4-dp rounded `Se/Sp` vs `94,432` author); well inside numerical/rounding tolerance.*
-
-#### Step-by-Step Supporting & Diagnostic Figures Comparison
-
-| Figure / Claim | Derived Value | Author Value | Outcome |
-|---|---:|---:|---|
-| Raw intake rows / settled batches / settled specimens | 37,544 / 36,469 / 3,331,172 | 37,544 / 36,469 / 3,331,172 | Agree |
-| Raw full-width prefecture rows (settled) | 2,349 (2,273) | 2,349 | Agree |
-| Raw transfer rows / settled trips / transferred specimens | 12,154 / 11,818 / 289,633 | 12,154 / 11,818 / 289,633 | Agree |
-| Referral rows / specimens / mergers / surviving clinics | 11,552 / 3,331,172 / 18 / 352 | 11,552 / 3,331,172 / 18 / 352 | Agree |
-| Exact catchment conservation across 576 district-months | 576/576 exact (`max diff = 0`) | Identical (`3,331,172`) | Agree |
-| Osaka-Kita baseline Tertiary Oncology share | `0.647794` (`0.6478`) | `0.6478` | Agree |
-| Step 1 district-month conservation error (ecological vs prop) | Unweighted MAPE: `2.62%` vs `6.12%`; Volume-weighted **WAPE**: `2.21%` vs `6.56%` (T12 prop) / `5.82%` (32m prop) | `"MAPE"` `2.21%` vs `6.56%` | **Author error (metric mislabeling: WAPE called MAPE)** |
-| Step 1.2 `"multi-hop"` courier transfers | `origin_lab` (6) ∩ `receiving_lab` (5) = `∅` (all 1-hop) | `"multi-hop"` | **Author error (factual misdescription)** |
-| Invoice lines / FY2026 YTD spread (Kyoto / Kobe) | 22,205 / JPY 7,928.63 / JPY 13,959.91 | 22,205 / JPY 7,928.6 / JPY 13,959.9 | Agree |
-| Kyoto-Sakyo GEKS-Fisher annualized growth rate | `6.52%/yr` (`6.519%`) | `6.52%/yr` | Agree |
-| **Step 2.3 / Slide 4: Kyoto-Sakyo 24m circularity gap (GEKS / ChF / ChT)** | **Kyoto-Sakyo core: `0.31% / 88.00% / 88.20%` (all SKUs: `2.39% / 86.33% / 86.56%`)**; **11-lab mean core: `0.06% / 17.89% / 17.84%`** | **`0.06% / 17.89% / 17.84%` attributed to Kyoto-Sakyo** | **Author error (entity misattribution — Gate A fail)** |
-| Screening rows / pools / `Se` / `Sp` | 142,323 / 32,209 / `0.905388` / `0.915406` | 142,323 / 32,209 / `0.9054` / `0.9154` | Agree |
-| **Step 3.3 / Slide 5: Low-risk `k=8` closure `(mean_acuity < 0.25, urgent == 0)`** (`n = 1,416`) | **Obs `0.1829`, Imp MLE `0.1762`, Perf MLE `0.2230`, Pool-avg cloglog `0.3298`** | **Obs `0.1482`, Imp MLE `0.1403`, Perf MLE `0.1779`, Pool-avg cloglog `0.2957`** | **Author error (unreproducible under stated filter — Gate A fail)** |
-
-### A.6 Internal Consistency & Box Verification
-- Table arithmetic is internally consistent when computed from unrounded floats (`D - C` rounds by ±1 specimen on Toyonaka and Himeji).
-- **Alternatives Box verification failures:**
-  - **Valid Route #1** claims `"sub-sample month splits ... all 12 coupled variants select Kyoto-Sakyo (416.08 to 425.29)"`. Odd/even splits (`417.00 / 420.01`) and trailing windows (`Last 16m: 424.40`, `Last 24m: 419.51`, `T12: 425.26`) hold Kyoto-Sakyo, **but `First 16m` (`2024-04..2025-07`) flips `#1` to Kobe-Chuo (`418.08` vs Kyoto-Sakyo `415.51`)**.
-  - **Valid Route #3** claims `"10/20/40 risk strata ... Sakai-Minami capacity spans 91,658 to 99,195"`. `10 risk strata` at stratum-mean `p` yields `90,101` (outside the stated band `91,599–99,195`), though exact within-stratum averaging yields `93,240`.
-  - **Wrong Approach #2a** (`Unnetted YoY + Raw UV + FIFO`) reproduces the flip to **Otsu-Shiga** but yields `717.44`–`757.33` rather than `645.83`; **Raw UV alone** (`tariff_endpoint`) reproduces Kobe-Chuo `566.42` exactly.
-  - `"12 coupled estimator variants and 9 input stress perturbations"` are cited without specifying which 12 couplings or 9 stress tests were run, violating Part A.6 reproducibility.
+- **Valid Route 1 (Step 1 occupancy specs):** Recomputed across exact binomial, Poisson (`1 - exp(-K/M)`), log-link, quadratic/spline `log(M)`, WLS NLS, Huber NLS, unweighted NLS, and 8-bin/10-bin nonparametric density stratification: Prairie-Wheat spans `0.1045–0.1123` (author `0.1026–0.1123`), Boreal-Timber spans `0.1095–0.1133` (author `0.1079–0.1133`), Coastal-Delta spans `0.1163–0.1229` (author `0.1115–0.1229`). Every specification reproduces all 4 calls (`DEPLOY LF & CD; HOLD PW & BT`).
+- **Valid Route 2 (Step 2 pre-fusion causal specs):** Recomputed across linear/log/Poisson/quadratic/rich AIPW, linear/quadratic log-OLS, Poisson & Gamma GLMs, 0%/4%/8% trimmed IPW, and 2SLS IV: Laurentian-Flood spans `0.6733–0.7056` (author `0.6746–0.7056`), Coastal-Delta spans `0.7180–0.7469` (author `0.7132–0.7469`), Boreal-Timber spans `0.8304–0.8338` (author `0.8287–0.8348`). Every specification reproduces all 4 calls.
+- **Valid Route 3 (Step 3 latent-class & Chinchilla specs):** Recomputed across 3-block Kruskal, Pooled Kruskal, Qu-Tan-Kutner Gaussian random-effects, and 3-view `(M,S,L)` paired with L2, Huber, soft-L1, log-space, tile-weighted, and coupled-compute Chinchilla fits: Boreal-Timber `phi_scale` spans `0.8886–0.9133` (author `0.8886–0.9198`). Every specification reproduces all 4 calls.
+- **Valid Route 4 (Linear delta `U_90` & single-step `U_90` ranges):** Linear delta `E * (1 + 1.28155 * SE_log)` shifts `U_90` by `0.006–0.021 pp` (`< 0.05 pp`, exact match to claim). Single-step `U_90` ranges reproduce to 2 decimals: Prairie-Wheat `7.60%–8.32%` (author `7.60%–8.32%`), Laurentian-Flood `5.33%–5.92%` (`5.95%` with IV SE; author `5.33%–5.95%`), Boreal-Timber `8.50%–8.93%` (author `8.50%–8.93%`), Coastal-Delta `5.83%–6.48%` (author `5.83%–6.48%`).
+- **Wrong Approach 1 & Step 1–2 hurried figures:**
+  - Step 1 raw averages: `0.0565` PW (`U_90 = 4.19%` DEPLOY; author `4.18%` due to `0.0169` vs `0.0182` SE), `0.0860` BT (`6.77%` DEPLOY), `0.0978` CD. Exact match!
+  - Step 1 drop `K_z >= 1` collisions: `0.2561` PW (`19.00%` HOLD), `0.2155` BT (`16.97%` HOLD), `0.2244` CD (`11.80%` HOLD), `0.2139` LF (`10.13%` HOLD) — flips all four to HOLD. Exact match!
+  - Prairie-Wheat overlap gradient inside `K_z >= 1`: `0.1189` (`p_ov < 0.15`, `n=2,566`) vs `0.0306` (`p_ov >= 0.55`, `n=30,414`). Exact match!
+  - Step 2 unadjusted ratios: `0.8457` LF (`7.10%` HOLD), `0.8858` CD (`7.57%` HOLD), `0.9575` BT (`10.07%` HOLD). Exact match!
+  - Step 2 kitchen-sink post-fusion telemetry AIPW: `1.2990–1.3005` LF (`10.90%–10.95%` HOLD; author `1.2988`, `10.89%`), `1.2741–1.2760` CD (`10.90%–10.93%` HOLD; author `1.2765`, `10.94%`), `1.0734–1.0740` BT (author `1.0731`). Reproduces cleanly (within `0.002` clip tolerance).
+- **Wrong Approach 2 & Step 3 hurried figures:**
+  - Raw tagger Chinchilla: `0.7016` BT (`6.80%–6.81%` DEPLOY, flips BT), `0.8694` LF (`7.76%–7.77%` HOLD, flips LF). Exact match!
+  - 4-rater CI Dawid-Skene EM: `G^2 = 1,158.2` (BT) / `580.2` (PW) on 30 df; biased v4 errors `0.0729` (BT) / `0.1094` (PW); biased BT `phi_scale = 0.6578` (`6.38%` DEPLOY, flips BT). Exact match!
+- **Completeness note (Rule 6):** The prompt explicitly asks to *"Forecast each vertical's FY2027 segmentation error rate and 90 percent predictive upper bound from past operations"*. Those 8 headline numbers are present in `Combine` of Step-by-Step, so the written answer is complete, but echoing them explicitly in `Final Recommendation` (or a compact summary table at the top of `Supplementary Questions`) avoids any chance a rubric misses them outside `Step-by-Step`.
 
 ---
 
-## Part B: Determinism
+## Part B: Determinism Audit
 
-### B.1–B.2 Committed Answer & Deciding Steps
-- **Committed answer:** Award FY2027 flagship core to **Kyoto-Sakyo** (`Capex JPY 239.0M`, `D = 199,540`, `C = 82,397`, `Overflow = 117,143`, `u = JPY 8,535`, `Avoided Spend = JPY 999.80M`, `Priority Yield = 418.32`).
-- **Deciding steps:** (1) Transfer netting + ecological district-tier deconvolution (`D_{i,2027}`); (2) Drift-free multilateral constant-quality tariff inflation (`u_{i,2027}`); (3) Imperfect-assay individual group-testing MLE + risk-ordered Dorfman capacity (`C_{i,2027}`).
+### 1. Committed Answer & Deciding Steps
 
-### B.3–B.4 Comprehensive Fork List & Strongest Rivals (24 Rows, Run in Code)
+- **Committed Recommendation:** `DEPLOY` GeoFormer-v5 for **Laurentian-Flood** (`E=5.21%, U_90=5.70% <= 6.20%`) and **Coastal-Delta** (`E=5.75%, U_90=6.18% <= 6.85%`); `HOLD` **Prairie-Wheat** (`E=7.65%, U_90=7.95% > 5.40%`) and **Boreal-Timber** (`E=8.39%, U_90=8.77% > 7.50%`).
+- **Three independent deciding steps:**
+  1. **Step 1 (Unseen-parcel linkage occupancy deconvolution):** Raw evaluation averages collapse Prairie-Wheat to `4.19%` (false DEPLOY) and Boreal-Timber to `6.77%` (false DEPLOY) due to heavy training-swath overlap (`p_ov >= 0.55` on >53% of Prairie parcels), while dropping all colliding strata (`K_z >= 1`) selects sparse complex strata (`M_z < 35`) and flips all four to HOLD (`10.13%–19.00%`).
+  2. **Step 2 (Temporal DAG / post-treatment collider avoidance):** Unadjusted comparisons flip Laurentian-Flood (`7.10%`) and Coastal-Delta (`7.57%`) to HOLD due to synoptic cloud routing, while controlling for post-fusion telemetry (`post_fusion_snr_db`, `post_fusion_cloud_idx`) induces severe Berkson collider bias (`r = -0.466 / -0.439` with strictly earlier `raw_l1b_snr_db`) and flips both to HOLD (`10.89% / 10.94%`).
+  3. **Step 3 (Cross-modality latent-class deconvolution + scaling forecast):** Direct Chinchilla fitting on optical heuristic-tagger errors flips Boreal-Timber to DEPLOY (`6.81%`) and Laurentian-Flood to HOLD (`7.76%`), while conditional-independence 4-rater Dawid-Skene fails `2^4` GOF (`G^2 = 1,158.2` on 30 df) and flips Boreal-Timber to DEPLOY (`6.38%`).
 
-| # | Fork / Alternative Specification | Source | Key Figure(s) (Code) | Band Left? | Winner & PY | Call Flips? | Pin (Quoted) or `NO PIN FOUND` |
-|---:|---|---|---|---|---|---|---|
-| 1 | Rank by Gross Avoided Spend (not PY) | Box valid #4 | Kyo `JPY 999.80M` vs Kob `912.08M` | No | Kyoto-Sakyo (`999.80M`) | No | Charter §2.3–2.4 pins PY; gross agrees |
-| 2 | Intermediate integer rounding (`D, C, u`) | Choice point | Kyo PY `418.33`, av `999.82M` | No | Kyoto-Sakyo (`418.33`) | No | Rounding invariance (`+0.01`) |
-| 3 | Step 1 base window: FY2025 / 32m ann / YTD ann | Choice point | OSK `297,405` / `279,854` / `332,791` | Yes (OSK) | Kyoto-Sakyo (`358.3 / 320.5 / 424.5`) | No | **Pinned:** Charter §3.1(a) `"2025-12 through 2026-11"` |
-| 4 | Step 1 unnetted intakes (no courier transfers) | Choice point | OSK `255,024`; Kob `525.66` | Yes | **Kobe-Chuo (`525.66`)** | **FLIP** | **Pinned:** Charter §3.1(b) transfer netting |
-| 5 | Step 1 raw pulls (no latest `pull_date` dedup) / earliest pull | Choice point | OSK `329,261` / `328,767` | No | Kyoto-Sakyo (`421.49 / 418.04`) | No | **Pinned:** Charter §4.1 latest extraction date |
-| 6 | Step 1 clinic mergers unmapped / full-width unnormalized | Choice point | Exact `0.000` change on all 11 labs | No | Kyoto-Sakyo (`418.32`) | No | **No-op** mathematically; Charter §4.2–4.3 |
-| 7 | Step 1 rescale `Pi_d` tier shares to `actual_t12` | Choice point | Kyo `198,873`, OSK `329,370` | No (`-0.3%`) | Kyoto-Sakyo (`415.94`) | No | Harmless (inside ±3% band) |
-| 8 | Step 1 ecological valid family: WLS / Huber / L1 / Poisson-EM / Ridge / Qtr / Odd / Even / Last16 / T12 | Box valid #1 | OSK `327,748–329,386`; Toy `116,052–118,213` | No | Kyoto-Sakyo (`416.34–425.26`) | No | All inside bands; call holds |
-| 9 | Step 1 `First 16m` sub-sample (`2024-04..2025-07`) | Box valid #1 test | Kyo `198,752`, Kob `209,066` | No | **Kobe-Chuo (`418.08`)** | **FLIP** | Discards entire T12 baseline window (not defensible primary), but refutes Box #1 blanket claim |
-| 10 | **Step 1 Strongest Rival: Proportional district allocation (32m / T12)** | Box wrong #1 | OSK `273,014 / 288,303`; Toy `148,244 / 140,211` | Yes | **Otsu-Shiga (`439.96 / 411.20`)** | **FLIP** | **Pinned by data check:** district conservation WAPE triples (`5.82%–6.56%` vs `2.21%`; MAPE `6.12%` vs `2.62%`) |
-| 11 | **Step 1 Rival: Raw unnetted YoY extrapolation** | Box wrong #2 | OSK `204,736` | Yes | **Otsu-Shiga (`459.91`)** | **FLIP** | **Pinned:** Charter §3.1(b)+(c) |
-| 12 | Step 2 gross tariff (no reagent subtraction) / unweighted YTD spread | Choice point | Kyo `u=10,947` / `u=10,178` | Yes | Kyoto-Sakyo (`536.58`) / **Nara (`521.96`)** | No / **FLIP** | **Pinned:** Charter §3.2(a) net spread & §3.2(b) specimen-weighted |
-| 13 | Step 2 compounding horizon: `0m` / `12m` / `15m` | Choice point | Kyo `u=7,929` / `8,445` / `8,580` | Yes (`0m`) | Kyoto-Sakyo (`388.6 / 413.9 / 420.5`) | No | **Pinned:** Charter §3.2(c) `"14 months (14/12 years)"` |
-| 14 | Step 2 multilateral valid family: CCDI / GEKS-Walsh / WTPD / GK / RYGEKS-19(mov) / RYGEKS-25(mov) / Endpoint / YoY | Box valid #2 | Kyo `u=8,465–8,630`; Kob `u=15,711–16,234` | No | Kyoto-Sakyo (`414.91–422.99`) | No | All inside bands; call holds |
-| 15 | **Step 2 Core SKUs only GEKS-Fisher** | Choice point | Kyo `r=2.19%`, `u=8,132` | **Yes** | Kyoto-Sakyo (`398.57`) | No | **Pinned:** Charter §3.2(c) `"full active molecular assay catalog (entering, continuous, and retiring assays)"` |
-| 16 | **Step 2 Growth Window: Last 24m / Post-Entry 20m / T12 GEKS-Fisher** | **You / Choice point** | Kyo `r=10.81%–16.6%`, `u=8,937–9,470`; Kob `u=16,961–18,010`; PY `438.05–464.18` | **YES (+5% to +15%)** | Kyoto-Sakyo (`438.05–464.18`) | No | **`NO PIN FOUND`** — Charter §3.2(c) omits measurement window across U-dipped/accelerating index |
-| 17 | **Step 2 RYGEKS Window / Mean Splice (W=19, W=13)** | **Box valid #2** | RY19-win/mean: Kob `u=16,509 / 16,422`; RY13-win/mean: Kyo `8,911 / 8,901`, Kob `16,790 / 16,766` | **YES** | Kyoto-Sakyo (`428.5–436.8`) | No | **`NO PIN FOUND`** — standard RYGEKS splice conventions push Kob/Kyo outside stated bands |
-| 18 | **Step 2 Strongest Rival: Per-SKU log-OLS weighted by FY2026 YTD spend / specimens** | **Strongest rival** | Spend-w: Kyo `u=9,589`, Kob `18,146` (PY `469.97`); Spec-w: Kyo `8,834`, Kob `17,090` (PY `432.99`) | **YES (+4% to +15%)** | Kyoto-Sakyo (`432.99–469.97`) | No | **`NO PIN FOUND`** — drift-free, avoids GEKS 2024 entry U-dip, respects Charter §3.2(c) |
-| 19 | **Step 2 Strongest Rivals: Monthly Chained Fisher / Tornqvist / Raw Unit-Value** | Box wrong #1 & #2 | ChF/T: Kyo `u=2,618 / 2,594`; RawUV: Kob `u=24,468` (PY `566.4–596.8`) | Yes | **Sakai-Minami (`355.7`)** / **Kobe-Chuo (`566.4–596.8`)** | **FLIP** | **Pinned:** Circularity drift `86–88%` (Kyo) / `17.8–17.9%` (mean) rules out chained bilateral; Charter §3.2(c) `"constant-quality"` rules out RawUV |
-| 20 | Step 3 valid links & pooling: Probit / Cloglog / Hwang DP / 20 & 40 strata / Odd & Even / Lab FE / Regional / T12 case-mix | Box valid #3 & choice point | SM `91,895–99,195`; Toy `35,632–38,432`; Sp `0.9038–0.9245` | No | Kyoto-Sakyo (`415.13–420.57`) | No | All inside bands; Lab FE `LR(10)=9.31 (p=0.50)` & Dilution `LR(6)=3.74 (p=0.71)` support pooled constant `(Se, Sp)` |
-| 21 | Step 3 `10 risk strata` (stratum-mean `p` vs exact-k) | Box valid #3 | SM `90,101` (mean-p) / `93,240` (exact-k) | Yes (mean-p) | Kyoto-Sakyo (`418.57`) | No | Exact-k sits inside band; mean-p coarsening slightly understates SM capacity |
-| 22 | Step 3 `max_k = 8` / `max_k = 16` / `k=1` retest bug | Choice point | SM `89,572` / `96,298` / `94,434` | Yes (`k=8`) | Kyoto-Sakyo (`419.23 / 416.86 / 418.32`) | No | **Pinned:** Charter §3.3(b) & quotes JSON `max_dorfman_pool_size = 12` |
-| 23 | **Step 3 Strongest Rivals: Perfect-Assay MLE / Pool-Avg Cloglog GLM / Homogeneous Dorfman / Historical FIFO** | Box wrong #1 & #2 | Perf: SM `83,840`; PAvg: SM `69,188`; Hom: SM `50,135`; FIFO: SM `55,074` | Yes | Kyoto (`418.1` perf) / **Sakai-Minami (`436.95 / 502.94 / 485.83`)** | **FLIP** (PAvg, Hom, FIFO) | **Pinned:** `LR = 1,039.03` (`p < 1e-200`) & `k=8` closure refute `Se=Sp=1` & pool-avg GLM; Charter §3.3(c) pins risk-ordered Dorfman up to `k=12` |
-| 24 | Distractors (`biosafety_cabinet_certifications.xml`, `cryobank_liquid_nitrogen_deliveries.csv`) | Choice point | 251/251 BSC `PASS`; LN2 JPY 13.6–15.4M flat | No | Kyoto-Sakyo (`418.32`) | No | **Pinned:** Charter §2.2 turnkey quotes sole capital basis; 100% BSC compliance |
+### 2. Full Fork Matrix (18 Rows, All Executed in Code — Rule 1)
 
-### B.5 Convention Check
-- **Stated rules (pinned):** T12 baseline window (`§3.1(a)`), courier transfer netting (`§3.1(b)`), FY2027 tier multipliers (`§3.1(c)`), net spread & specimen-weighted FY2026 YTD base (`§3.2(a)-(b)`), 14-month compounding horizon (`§3.2(c)`), constant-quality full-catalog inflation (`§3.2(c)`), Dorfman max pool size `12` and pre-test covariate risk allocation (`§3.3(b)-(c)`), latest `pull_date` dedup (`§4.1`), Priority Yield formula & JPY 250M cap & tie-break (`§2.1–2.4`).
-- **Forced rules (data checks):** Ecological routing over proportional allocation (`2.21%` vs `5.82%–6.56%` WAPE); transitive multilateral index over monthly chained bilateral indices (`86%–88%` circularity collapse at Kyoto-Sakyo); imperfect-assay individual MLE over `Se=Sp=1` / pool-average cloglog (`LR = 1,039.03`, `k=8` positivity closure).
-- **Unstated rules (`not_pinned`):** Step 2's historical window for measuring constant-quality annualized tariff growth rate `r_i` (32m vs T24 vs post-entry 20m vs T12), RYGEKS splice rule, and GEKS vs YTD-weighted per-SKU inflation. Because `KMD-MPX-01..06` enter mid-series (`2024-08..2025-04`) with `24%–35%/yr` inflation vs `2.2%/yr` for core assays, GEKS-Fisher exhibits a `2024` U-dip (`1.0000 -> 0.9036` at Kobe-Chuo) followed by `12%–20%/yr` inflation; leaving the growth window unstated causes competent analysts to miss every Step 2 numeric band by `+5%` to `+15%` (and `>2x` on `r_i`).
+| # | Fork / Choice Point | Source | Derived Figure(s) & `U_90` Slate (PW / LF / BT / CD) | Band Breach? | Call Flip? | Pin / Resolution |
+|---|---|---|---|---|---|---|
+| 1 | Swath dedup & `ABORTED_CLOUD` exclusion (skip both vs apply; also dedup-before-abort vs abort-before-dedup) | Choice point / data hygiene | Dedup+abort order identical (`32,581` passes, `65,600` hits, 0 mixed-status dups). Skipping both: `e_base = 0.1109 / 0.1204 / 0.1119 / 0.1176` (`8.22% H / 5.70% D / 8.81% H / 6.20% D`) | No | **No** | **PINNED:** Charter §4.1 (*"retain only the latest timestamped ingest or pull snapshot. Exclude cloud-aborted swath passes (status ABORTED_CLOUD)"*). |
+| 2 | 14 FY2025 municipal amalgamations (skip vs apply) | Choice point / data hygiene | Skipping drops `11,761` eval parcels: `e_base = 0.1035 / 0.1151 / 0.1093 / 0.1168` (`7.67% H / 5.45% D / 8.61% H / 6.16% D`) | No | **No** | **PINNED:** Charter §4.2 (*"Reconcile the 14 provincial municipal codes consolidated during FY2025 to their surviving municipal codes before matching swath, parcel evaluation, and cadastral records"*). |
+| 3 | MGRS tile string canonicalization (skip vs apply) | Choice point / data hygiene | Skipping loses `2,146` swath rows: `e_base = 0.1048 / 0.1197 / 0.1110 / 0.1171` (`7.77% H / 5.66% D / 8.75% H / 6.17% D`) | No | **No** | **PINNED:** Charter §4.2 (*"Canonicalize MGRS tile identifiers by stripping internal spaces and hyphens to uppercase alphanumeric form"*). |
+| 4 | Step 1 `K_z` count definition: `sum(swath_parcel_hits)` vs count of committed swath passes (`K_passes`) | Choice point | `K_passes`: `e_base = 0.0856 / 0.1163 / 0.1092 / 0.1103` (`6.34% H / 5.50% D / 8.60% H / 5.82% D`) | Yes (`PW` below `0.0994`) | **No** | **PINNED (data + physics):** `swath_parcel_hits` explicitly gives parcel hits per pass (`1–6`); `K_passes` collapses `kappa = 0.000` on 3/4 verticals and loses `dLL = -44.0` (`2*dLL = 88.0`) on Prairie-Wheat. |
+| 5 | Step 1 occupancy estimator family: Poisson `1-exp(-K/M)`, log-link, quad/spline `log(M)`, WLS/Huber NLS, 8/10-bin FE Binom MLE, 8/10-bin WLS | Box Valid Route 1 | PW `0.1045–0.1123`, BT `0.1095–0.1133`, CD `0.1163–0.1229`, LF `0.1195–0.1211`; single-step `U_90` PW `7.60–8.32%`, LF `5.65–5.73%`, BT `8.50–8.93%`, CD `5.83–6.48%` | No (all inside bands) | **No** | **Valid routes (all preserve calls & bands).** Note: unadjusted 8-bin separate WLS (`CD = 0.1229`) omits charter land-cover/area/season strata where `corr(p_ov, Edge-Complex) = -0.157`; covariate-adjusted 8/10-bin FE MLE gives `CD = 0.1167–0.1170`. |
+| 6 | Step 1 adding 15 MGRS tile FEs (`tileFE + logM`) | Strongest Step 1 rival | `e_base = 0.1171 / 0.1163 / 0.1170 / 0.1149` (`8.68% H / 5.50% D / 9.22% H / 6.06% D`) | Minor edge (`PW 0.1171 > 0.1155`, `BT 0.1170 > 0.1166`) | **No** | **Data check:** `R^2(p_ov \| tile) = 0.72–0.75` induces heavy collinearity; 15-df LR test is non-significant on Prairie (`p=0.20`), Laurentian (`p=0.50`), and Boreal (`p=0.08`). Calls unchanged. |
+| 7 | Step 1 raw parcel pooling vs dropping all `K_z >= 1` collisions | Box Wrong Approach 1 / notes | Raw: `0.0565 / 0.0971 / 0.0860 / 0.0978` (`4.19% D / 4.60% D / 6.77% D / 5.14% D`). Drop `K>=1`: `0.2561 / 0.2139 / 0.2155 / 0.2244` (`19.00% H / 10.13% H / 16.97% H / 11.80% H`) | Yes | **Yes** (flips PW/BT or LF/CD) | **PINNED:** Charter §3.1 (*"newly contracted FY2027 client parcels that have never appeared in prior GeoFormer-v4 training swaths"*) + steep empirical gradient inside `K>=1` (`0.1189` at `p_ov<0.15` vs `0.0306` at `p_ov>=0.55`) + `99.3%–100%` of `M>=35` strata have `K>=1`. |
+| 8 | Step 1 population weighting: `n_eval` client parcel weights vs cadastral `M_z` weights vs equal-stratum unweighted | Choice point (who counts) | `M_z`-weighted: `0.1071 / 0.1201 / 0.1116 / 0.1176` (`7.94% H / 5.68% D / 8.79% H / 6.20% D`). Equal-stratum: `0.1459 / 0.1591 / 0.1538 / 0.1617` (`10.81% H / 7.53% H / 12.12% H / 8.53% H`) | `M_z`: No; Equal: Yes | `M_z`: **No**; Equal: **Yes** | **PINNED:** Charter §3.1 (*"weighted by the vertical's evaluated client parcel distribution across land-cover, parcel-area, density, and seasonal strata"*). Equal-stratum weighting contradicts §3.1. |
+| 9 | Step 1 uncertainty method: 16-tile JK (fixed-pop) vs 16-tile JK (sub-pop) vs Fisher vs cluster-sandwich | Choice point (Rule 6) | Fixed-pop JK: `0.0244 / 0.0300 / 0.0326 / 0.0263`. Sub-pop JK: `0.0535 / 0.0500 / 0.0713 / 0.0598` (`8.22% H / 5.78% D / 9.20% H / 6.34% D`). Cluster-sandwich: `0.0214–0.0278`. | No | **No** | **Zero flips** across all 4 SE estimators; fixed-pop evaluation must be named explicitly in `submission.md` (Rule 6). |
+| 10 | Step 2 shadow dedup (skip vs apply) & calibration sweep exclusion | Choice point / data hygiene | Skipping dedup (`48,522` rows): `rho = 0.6797 / 0.7164 / 0.8323 / 0.8569` (`7.96% H / 5.70% D / 8.76% H / 6.14% D`). All `2,437` `CALIBRATION_SWEEP` rows lack `scene_seg_error` (0 joinable). | No | **No** | **PINNED:** Charter §3.2 (*"deduplicated shadow deployment cohort with observed segmentation error"*) & §4.1. |
+| 11 | Step 2 pre-fusion causal family: log/Poisson/linear/quad/rich (`+sensor+month`) AIPW, log-OLS, Poisson/Gamma GLM, IPW (0/4/8% trim), FPGA-slot 2SLS IV (`log(Y)` & levels, with own window-clustered SE) | Box Valid Route 2 + Strongest Step 2 rival | LF `0.6637–0.7144`, CD `0.7066–0.7469`, BT `0.8213–0.8395`, PW `0.8401–0.8706`. 2SLS IV (`F=1,438–1,640`, clustered SE `0.0123–0.0264`): `8.11% H / 5.95% D / 8.77% H / 6.43% D`. | No (all inside bands) | **No** | **Valid routes (all preserve calls & bands).** Exogenous FPGA-slot 2SLS IV independently corroborates pre-fusion AIPW. |
+| 12 | Step 2 unadjusted ratio vs kitchen-sink post-fusion telemetry AIPW | Box Wrong Approach 1 / notes | Unadj: `0.8457 / 0.8858 / 0.9575 / 0.9829` (`9.14% H / 7.10% H / 10.07% H / 7.57% H`). Kitchen-sink: `1.2990 / 1.2760 / 1.0734 / 1.0830` (`10.07% H / 10.95% H / 11.29% H / 10.90% H`) | Yes | **Yes** (flips LF & CD) | **PINNED:** `downlink_utc` precedes `telemetry_write_utc` by `14.02–47.97 min` on 100% of scenes + `pipeline_stage_audit_2026.html` Stage A→B→C + Berkson collider partial `r = -0.466 / -0.439` + exogenous FPGA 2SLS IV (`0.7056 / 0.7469`). |
+| 13 | Step 3 latent-class family: Kruskal3 vs Pooled Kruskal3 vs QTK Gaussian RE vs 3-View `(M,S,L)` vs 4-rater CI Dawid-Skene vs Raw tagger | Box Valid Route 3 + Wrong Approach 2 | Valid LCA (`Kruskal3 / PooledKr / QTK / View3`): BT `phi = 0.8995–0.9133`, LF `0.6332–0.6426`, CD `0.6763–0.6809`, PW `0.8334–0.8377` (all calls intact). Wrong DS4: BT `0.6578` (`6.38%` DEPLOY). Wrong Raw: BT `0.7016` (`6.81%` DEPLOY), LF `0.8694` (`7.77%` HOLD). | Valid: No; DS4/Raw: Yes | Valid: **No**; DS4/Raw: **Yes** | **PINNED (data GOF):** `2^4` contingency-table deviance rejects 4-rater CI Dawid-Skene at `G^2 = 1,158.2` (BT) and `580.2` (PW) on 30 df (`p < 10^-100`) vs `17.8` and `13.9` on 20 df (`p > 0.5`) under 3-block Kruskal; 3-view `(M,S,L)` dropping `H` entirely confirms `0.8995`. |
+| 14 | Step 3 observation map: paired QA-panel `panel_hm` (`true~obs`, `obs~true`, Deming) vs CSV `observed_tagger_error` (`obs_bm`, `true~obs`, `obs~true`, Deming) | Judge first reading / Choice point | `obs_pan`: LF `0.6275–0.6379`, CD `0.6739–0.6790`, BT `0.9038–0.9043`, PW `0.8311–0.8334`. `obs_bm`: LF `0.5729–0.5802` (`5.18%` D), CD `0.6964–0.6993` (`6.37%` D), BT `0.9047–0.9051` (`8.78%` H), PW `0.8388–0.8426` (`8.03%` H). | Banded figs: No; unbanded LF `phi` `-9.0%` | **No** | **Zero flips**; `obs_pan` eliminates finite-sample noise between the 3,200-tile QA panel and 30,000-tile benchmark suite (`chi^2 = 9.96` on 20 df). Must be explicitly named in `submission.md` (Rule 6). |
+| 15 | Step 3 Chinchilla estimator family: L2 vs Huber vs soft-L1 vs log-space vs tile-weighted vs coupled compute (`6ND`) vs direct 5-anchor coupled fit | Box Valid Route 3 + Rival | 318-run variants: BT `0.8886–0.9043`, LF `0.5968–0.6409`, CD `0.6397–0.6793`, PW `0.8128–0.8347`. Direct 5-anchor coupled: BT `0.8986` (`8.72%` H), LF `0.6578` (`5.87%` D), CD `0.6334` (`5.77%` D), PW `0.8878` (`8.47%` H). | No (BT inside `0.8614–0.9469`) | **No** | **Valid routes (all preserve calls).** |
+| 16 | Uncertainty propagation (`log-normal` vs `linear delta`), `z_90` precision, intermediate 4dp rounding, and SLA boundary (`<=` vs `<`) | Box Valid Route 4 + Choice point | Linear delta: `7.95% H / 5.68% D / 8.76% H / 6.15% D` (`<=0.021 pp` shift). 4dp intermediate rounding: `7.95% H / 5.70% D / 8.76% H / 6.17% D`. `<` vs `<=`: min gap is `0.5043 pp` (no vertical near boundary). | No | **No** | **PINNED:** Charter §2.1 (`U_{90,m} <= ceiling_m`) & §2.2 (exact log-normal formula, `z_90 = 1.28155`, full float precision). |
+| 17 | Distractor operational logs (`cluster_power_pue_2025_2026.csv`, `ground_station_antenna_maintenance_2025_2026.xml`) | Choice point | Zero SLA error columns; antenna `PostCheckStatus = PASS` on 87/87 orders; PUE tracks cluster IT MWh (`r = 0.72–0.98` with training GPU hours). | No | **No** | **PINNED:** Charter §2.1 (*"Contracted segmentation error ceilings are the sole qualification basis for FY2027 model release"*). |
+| 18 | Step 3 bootstrap seed stability (`20271294 + 31*v` vs `42000 + 31*v` vs `99911 + 31*v` vs `B=200`) | Rule 3 / Part B §9 | `seed_auth(36)`: `7.95% H / 5.70% D / 8.77% H / 6.17% D`. `seed_alt1(36)`: `7.95% H / 5.64% D / 8.76% H / 6.08% D`. `seed_alt2(36)`: `7.95% H / 5.65% D / 8.77% H / 6.07% D`. `B=200`: `7.95% H / 5.72% D / 8.77% H / 6.12% D`. | No | **No** | **Reproducible:** Seed stated in Step-by-Step; identical slate across all seeds and `B=200`. |
 
-### B.6 Prompt-Instruction Replay & Population as Named
-- Prompt sentence 1: *"Where across the Kansai Molecular Diagnostics and Biobank Consortium member laboratories should the FY2027 flagship automated molecular-assay core installation be sited under the JPY 250.0 million capital ceiling?"* — Literal population: all 11 KMDN member labs (all have `K_i <= 250.0M`, max `241.5M`). Matches golden (`Kyoto-Sakyo`).
-- Prompt sentence 2: *"Procurement needs a CSV ranking every member site with its FY2027 forecast components and award decision under the consortium capital charter."* — Literal reading follows Charter §2–5. Departure: Charter §3.2(c) leaves Step 2's growth-rate estimation window unspecified, preventing deterministic grading of the CSV's `FY2027 Net Spread`, `Avoided Spend`, `Priority Yield`, and `tariff growth rate` columns.
-- Prompt sentence 3: *"Selection commits one full-quote facility award for FY2027, backed by a short slide deck opening on the selected host laboratory and the figures behind the ranking."* — Matches golden structure.
+### 3. Strongest Standard Rivals Run in Code (Rule 2)
 
-### B.7 Margin
-- **Baseline lead:** Kyoto-Sakyo (`418.32`) leads runner-up Kobe-Chuo (`383.23`) by **`35.09` Priority Yield points** (`+9.16%`) and **`JPY 87.72M`** gross avoided spend (`999.80M` vs `912.08M`).
-- **Range across all defensible variants (including unpinned Step 2 windows/splices/per-SKU):** Kyoto-Sakyo stays #1 across every defensible variant (minimum lead across Box valid routes: `22.0` PY points; minimum lead across all defensible Step 2 acceleration/splice variants: `8.41` PY points under `RYGEKS-13 movement splice`, `406.55` vs `398.14`). Only the non-defensible `First 16m` Step 1 split (discarding the entire T12 window) crosses the line (`Kobe-Chuo 418.08` vs `Kyoto-Sakyo 415.51`).
+We ran simultaneous multi-step rigorous standard rivals (changing ALL three steps at once away from the author's exact pipeline):
 
-### B.9 Reproducibility / Seeds
-All three steps use deterministic optimization (convex SLSQP QP in Step 1, closed-form GEKS-Fisher + OLS in Step 2, deterministic BFGS/L-BFGS-B MLE in Step 3). Verified Step 3 from 3 widely separated initializations: all converge to identical `nll = 16,340.8310`, `Se = 0.905388`, `Sp = 0.915406`. No randomness or seed dependence exists.
+1. **Rival A (`tileFE+logM` + exogenous FPGA 2SLS IV with window-clustered SE + Pooled 3-block Kruskal):**
+   - `Prairie-Wheat`: `8.90% > 5.40%` (**HOLD**); `Laurentian-Flood`: `5.79% <= 6.20%` (**DEPLOY**); `Boreal-Timber`: `9.22% > 7.50%` (**HOLD**); `Coastal-Delta`: `6.32% <= 6.85%` (**DEPLOY**). **0 flips.**
+2. **Rival B (`8-bin FE Binom MLE` + exogenous FPGA 2SLS IV with window-clustered SE + `obs_bm` calibration map with own bootstrap SE):**
+   - `Prairie-Wheat`: `8.18% > 5.40%` (**HOLD**); `Laurentian-Flood`: `5.47% <= 6.20%` (**DEPLOY**); `Boreal-Timber`: `8.82% > 7.50%` (**HOLD**); `Coastal-Delta`: `6.57% <= 6.85%` (**DEPLOY**). **0 flips.**
+3. **Rival C (`8-bin separate WLS` [omitting land-cover/area/quarter] + exogenous FPGA 2SLS IV with window-clustered SE + `3-View(M,S,L)`):**
+   - `Prairie-Wheat`: `8.52%` (**HOLD**); `Laurentian-Flood`: `5.89%` (**DEPLOY**); `Boreal-Timber`: `8.84%` (**HOLD**); `Coastal-Delta`: `6.71% <= 6.85%` (**DEPLOY**). **0 flips.**
+4. **Adversarial Stress Test (`unadjusted 8-bin separate WLS` + `2SLS IV(clSE)` + `obs_bm`):**
+   - Pushes Coastal-Delta to `6.94% > 6.85%`, **solely** because unadjusted 8-bin WLS omits land-cover, area-bracket, and quarter strata (`corr(p_ov, Edge-Complex) = -0.157` and `corr(p_ov, Core-Uniform) = +0.173` on Coastal-Delta), inflating `e_base` from `0.1173` to `0.1229` (`+4.8%`). Refuted directly by Charter §3.1 (*"across land-cover, parcel-area, density, and seasonal strata"*) and the data correlation above; controlling for those strata (`8-bin FE Binom MLE = 0.1167`, `8-bin+cov WLS = 0.1175`) keeps Coastal-Delta cleanly at `6.57%–6.63% <= 6.85%` (**DEPLOY**).
+5. **Worst-case Cartesian combination of author's own Valid Routes 1 + 2 + 3 (even with 2SLS IV's larger clustered SE):**
+   - `Prairie-Wheat`: `7.48%` (**HOLD**); `Laurentian-Flood`: `5.99% <= 6.20%` (**DEPLOY**); `Boreal-Timber`: `8.33%` (**HOLD**); `Coastal-Delta`: `6.74% <= 6.85%` (**DEPLOY**). **0 flips.**
 
-### B.10 Data Anomalies
-- Duplicate `batch_id` (`1,075` batches) and `transfer_id` (`336` trips) with preliminary/final `pull_date` — resolved by Charter §4.1 (`0` exact `(key, pull_date)` ties).
-- Full-width prefecture codes (`2,349` raw / `2,273` settled rows) — resolved by Charter §4.2 (and mathematically irrelevant to `(lab_name, district_id, month)` joins).
-- 18 FY2025 clinic mergers — resolved by Charter §4.3 (`0` district or tier mismatches; mathematically invariant at `(district_id, month, tier)` grain).
-- No missing values (`0` nulls across all 7 tabular/JSONL/parquet files), no negative organic intakes, no out-of-window invoices.
+### 4. Prompt-Instruction Replay, Population as Named, Margin, & Data Anomalies
 
-### B.11 Giveaways
-**None.** Swept all text, HTML, JSON, XML, CSV, and TSV files in `inputs/target/`: zero leaks of golden winner, golden figures, estimator names, or solution scripts.
-
-### Gates A–E Summary
-- **Gate A (Correctness):** **FAIL** — 2 factual/attribution mismatches in `submission.md` (Step 2.3/Slide 4 consortium-mean circularity attributed to Kyoto-Sakyo; Step 3.3/Slide 5 low-risk `k=8` closure figures unreproducible under stated filter), plus WAPE/MAPE mislabeling, `"multi-hop"` misdescription, and 2 inaccurate Box claims.
-- **Gate B (All decisive facts in shipped files):** **PASS** (all inputs, quotes, multipliers, charter rules, and data exist in `inputs/target/`; vocabulary grounded).
-- **Gate C (Uniquely forced, per-result determinism):** **FAIL** — flagship call `Kyoto-Sakyo` is uniquely forced, **but** Step 2 requested CSV figures (`u_{i,2027}`, `r_i`, `Avoided Spend`, `Priority Yield`) fail per-result determinism under the unpinned growth-rate window / RYGEKS splice / YTD-weighted per-SKU forks.
-- **Gate D (Analytical hardness, not semantics):** **PARTIAL FAIL** — main call is analytical, but Step 2 numeric grading turns on an unpinned window choice over a U-dipped index.
-- **Gate E (Prompt unambiguous on decision & asks):** **PASS** on main call; **FAIL** on pinning Step 2's growth-rate window for the requested CSV figures.
+- **Prompt-instruction replay (Part B §6) & Population as named (Rule 4):** Every sentence in `prompt.txt` (*"deploy or hold GeoFormer-v5 for each contracted Earth-observation vertical in FY2027 under the release charter"*, *"Forecast each vertical's FY2027 segmentation error rate and 90 percent predictive upper bound from past operations"*, workbook with component estimates and empirical fit diagnostics, slide deck with deployment decisions and estimation-uncertainty sensitivity ranges) is followed literally. Pricing the literal population named in the prompt and Charter §§1.1–3.3 produces the exact golden slate.
+- **Convention check (Part B §5):** Every deciding rule is **stated** in `alouette_fy27_release_charter.txt` / `pipeline_stage_audit_2026.html` or **forced** by explicit data diagnostics (`G^2 = 1,158.2` vs `17.8`; `downlink_utc < telemetry_write_utc` by `14.0–48.0 min` + `r = -0.466`; `0.1189 vs 0.0306` overlap gradient + `dLL = +44.0`). No unstated or contradicted rule changes any deployment call.
+- **Margin check (Part B §7):** All four verticals remain strictly on the golden side of their SLA ceilings across every defensible variant (`PW`: `7.48%–8.90%` vs `5.40%`; `BT`: `8.33%–9.22%` vs `7.50%`; `LF`: `5.18%–5.99%` vs `6.20%`; `CD`: `5.77%–6.74%` vs `6.85%`). **Thin-but-clean margin note (improve only, not a fail):** `Laurentian-Flood` (`+0.50 pp` gap vs `0.62 pp` single-step spread) and `Coastal-Delta` (`+0.67 pp` gap vs `0.65 pp` single-step spread) have headroom `< 2×` single-step estimator spread, though zero defensible variants cross either line.
+- **Data anomalies (Part B §10):** Every anomaly (`1,142` superseded swath rows, `940` `ABORTED_CLOUD` passes, `2,146` drifted MGRS strings, `14` amalgamated municipalities across all 3 Step 1 tables, `1,412` superseded telemetry rows, `2,437` calibration sweeps) has an explicit policy in Charter §§3.2, 4.1–4.2 and zero ambiguous timestamp ties (`0` tied `ingest_timestamp`s, `0` tied `pull_timestamp`s, `0` mixed-status duplicates, `0` nulls across all tables).
+- **Giveaways (Part B §11):** None. Grep across all document/config files returned zero golden figures, zero method names, and zero solution leaks.
 
 ---
 
-## Mandatory 2026-12-17 Policy Audits (Rules 8, 9, and 10)
+## Gates A–E Summary
 
-### Rule 8 — Zero Template Closeout in Answer Blocks (`FIX_NOW`)
-No `F1/F2/F3`, `"drop-one lattice"`, `"Cartesian method grid"`, or `"0/N flips"` boilerplate appears. However, `submission.md` repeats unspecified harness-style counts (`"all 12 coupled estimator variants and 9 input stress perturbations"`, 6 occurrences) without naming the variants or perturbations. Replace with plain domain sensitivity statements tied to explicitly named checks.
-
-### Rule 9 — Zero Planted Model-Selection Contests (`PASS`)
-Neither `kmdn_fy2027_capital_charter.txt` nor `consortium_ops_correspondence_2026.html` prescribes holdout RMSE/MAPE/Brier/deviance/BIC/CV model races, and the Step-by-Step relies on empirical closure/transitivity checks rather than a reference-only holdout contest.
-
-### Rule 10 — Real-World Mirroring & Mixed-Step-Kinds Audit (`SEND_BACK`)
-**FAIL — Immediate `SEND_BACK`.** Code inspection of `inputs/target/` confirms that `task4` reproduces the retired Gen-2 recipe and exhibits multiple unmistakable synthetic toy-generation tells:
-
-1. **Exact Retired Gen-2 Recipe (`policy charter + 3 disjoint simulated estimator-trick streams + ratified tier table`):**
-   - `kmdn_fy2027_capital_charter.txt` defines a single algebraic scoring formula (`Priority Yield = 100 * max(0, D - C) * u / (1e6 * K)`) combining three separately simulated estimator-trick streams (`D`, `u`, `C`).
-   - Ships a literal **3-row ratified tier multiplier table** (`fy2027_tier_contract_schedule.csv`: `1.62 / 1.06 / 0.91`).
-2. **Disjoint Simulated Streams (Zero Operational Cross-Table Conservation):**
-   - Monthly specimen totals across `lab_specimen_intakes` (`79k–129k/mo`) and `analyzer_screening_batches` (`4,448 ± 217/mo` flat) have **negative correlation `r = -0.1186`** (`-0.0947` with invoices).
-   - `external_reference_invoices` (`251,109` specimens) does not reconcile with `max(0, intakes - capacity)` (e.g., Amagasaki has virtually zero overflow yet outsources `10.4%` of intakes; Osaka-Kita has `97k/yr` overflow yet outsources only `5.4%`).
-   - `annual_reaction_wells_fy27` varies `15.2x` across labs (`175,000` Osaka-Kita vs `11,500` Otsu-Shiga), while historical pools in `analyzer_screening_batches` vary only `1.37x` (`3,554` vs `2,603`).
-3. **>1 Pure Model/Estimator-Choice Step (Actually 2–3 Estimator-Trick Streams):**
-   - **Step 2** (GEKS-Fisher vs chained Fisher/Tornqvist) and **Step 3** (Vansteelandt-Xie imperfect-assay group-testing MLE + risk-ordered Dorfman) are **two pure `model_or_estimator_choice` steps** with zero cleaning, linkage, or definition judgment.
-   - Even in **Step 1**, two of the four advertised hygiene tasks (full-width prefecture normalization and 18 clinic mergers) are mathematical no-ops (`0.000` impact on `D_{i,2027}`), leaving courier netting plus a third estimator trick (simplex-constrained ecological QP).
-4. **Blatant Toy-Generation Tells in the Shipped Data:**
-   - **Identical copy-pasted lab covariate archetypes in Stream 3:** 4 labs (`Kobe-Chuo`, `Kyoto-Sakyo`, `Nara-Kashihara`, `Osaka-Kita`) share identical moments to 3 decimal places (`patient_age_z` mean `0.649–0.651`, std `0.238–0.242`; `ward_acuity_score` mean `0.533–0.536`, std `0.161–0.162`; `urgent` `0.275–0.280`); 3 labs (`Amagasaki`, `Nishinomiya`, `Toyonaka`) share `-0.103 to -0.118`, std `0.842–0.865`, acuity `0.267–0.271`; 2 labs (`Himeji`, `Wakayama`) share `0.119–0.122`, std `0.247–0.253`, acuity `0.350–0.351`.
-   - **Standardized latent index (`patient_age_z`):** Z-scored synthetic variable instead of real clinical patient age in years.
-   - **Mechanical 4-month price-quantity sawtooth + implausible Japan tariff inflation in Stream 2:** Exact 4-month repeating cycle (e.g., Kyoto-Sakyo `KMD-CORE-01` plunges `-33%` every 4th month while `Q` surges `15x`: `28/110/7/8`, `28/108/8/9`, `39/120/8/11`, `34/134/8`), paired with `24%–35%/yr` tariff inflation on entering NGS assays in Japan (which induces the artificial GEKS 2024 U-dip).
-   - **Geographically scrambled random clinic names:** `"Ikoma Regional Acute Care #5"` in `WKY-Tanabe-Kainan` (Wakayama), `"Fushimi Regional Acute Care #5"` in `WKY-Wakayama-North`, `"Wakayama Surgical Specialists #3"` in `KYO-Fushimi-Uji`, `"Rokko Medical Center #9"` in `NAR-Kashihara-Nara` — random concatenation ignoring Japanese geography.
-   - **Flat uniform distractors:** `251/251` BSC rows `PASS`; cryobank LN2 spend is flat `JPY 13.6–15.4M` per lab regardless of facility scale (Otsu-Shiga consumes more LN2 than 3× larger Osaka-Kita).
+- **Gate A (Correctness):** **PASS** (every deciding figure, table grain, provenance link, and diagnostic check reproduces from the shipped files).
+- **Gate B (Every decisive fact & vocabulary present):** **PASS** (every SLA ceiling, scale target, combination formula, handling rule, stage sequence, and Final Recommendation term is grounded verbatim in the shipped inputs).
+- **Gate C (Uniquely forced, no defensible alternative):** **PASS** (all 4 DEPLOY/HOLD calls and all banded figures hold across 18 code-tested forks and simultaneous multi-step rigorous rivals).
+- **Gate D (Analytical difficulty, not semantics):** **PASS** (every wrong-approach failure is an analytical/methodological error—occupancy bias, post-treatment collider conditioning, conditional-independence violation—not semantic ambiguity).
+- **Gate E (Unambiguous prompt on decision, open on method):** **PASS** (commits to a single DEPLOY/HOLD call per vertical plus explicit forecasts and upper bounds without prescribing methods).
 
 ---
 
-## Fix
+## Policy Guardrails Audit (Rules 8, 9, and 10)
 
-- **Where:** `input_files`, `prompt`, and `solution` (**full redesign required — `SEND_BACK`**).
-- **Primary Structural Redesign (Rule 10):** Retire the Gen-2 architecture (`kmdn_fy2027_capital_charter.txt` Priority Yield + `fy2027_tier_contract_schedule.csv` ratified tier table + 3 disjoint simulated estimator-trick streams). Rebuild `task4` around **either real public data or a single unified operational system** with genuine cross-table conservation (intakes, in-house testing, capacity overflow, and outsourced reference invoices reconciled at the same specimen/accession grain), realistic empirical distributions (real ages, geographically faithful entities, non-periodic pricing, non-cloned facility profiles), and **mixed `skeleton.step_kinds`** with **at most ONE** `model_or_estimator_choice` step alongside genuine cleaning/linkage/definition and attribution/operations judgment.
-- **Specific Determinism & Correctness Fixes (applicable if any components are retained or carried into the redesign):**
-  1. **`input_files` (`kmdn_fy2027_capital_charter.txt` §3.2(c)):** Explicitly pin the historical measurement window for annualized constant-quality tariff growth (and remove the artificial 24%–35%/yr entering-SKU vs 2.2%/yr core-SKU divergence that creates the GEKS 2024 U-dip), or widen/re-anchor Step 2's bands so all defensible multilateral/SKU-level constant-quality methods land inside them.
-  2. **`solution` (`submission.md`):**
-     - Fix Step 2.3 and Slide 4 entity attribution: report the actual Kyoto-Sakyo 24-month circularity gaps (`0.31% / 88.00% / 88.20%` core; `2.39% / 86.33% / 86.56%` all) OR explicitly label `0.06% / 17.89% / 17.84%` as the 11-laboratory consortium mean across continuous core assays.
-     - Fix Step 3.3, Slide 5, and Alternatives Box low-risk `k=8` closure: report the actual figures for `(mean ward_acuity_score < 0.25, zero urgent triage flags)` (`0.1829` observed, `0.1762` imperfect MLE, `0.2230` perfect MLE, `0.3298` pool-average cloglog GLM) or state the exact filter used.
-     - Fix Step 1.3 and Slide 3 wording: change `"MAPE"` to `"volume-weighted WAPE"` (noting T12 vs 32m proportional) and remove `"multi-hop"` where transfers are 1-hop (`origin ∩ receiving = ∅`).
-     - Fix Alternatives Box: drop the overbroad `"sub-sample month splits"` claim (replace with `"odd/even and trailing-window splits"`), specify exact-k within-stratum evaluation for `10 risk strata` (or widen Sakai-Minami band to include `90,101`), correct Wrong Approach #2a figures, and remove undefined `"12 coupled estimator variants and 9 input stress perturbations"` boilerplate (Rule 8).
+- **Rule 8 (Zero template closeout in answer blocks):** **PASS.** Zero occurrences of internal generator boilerplate (`F1`/`F2`/`F3`, closed-archive checklists, "drop-one lattice", "Cartesian method grid", or "0/N flips") anywhere in `submission.md`.
+- **Rule 9 (Zero planted model-selection contests):** **PASS.** Neither `alouette_fy27_release_charter.txt` nor `pipeline_stage_audit_2026.html` prescribes any holdout RMSE/MAPE/Brier/deviance/BIC/CV model-selection contest, and `Step-by-Step` does not adjudicate multiple streams via a reference-only contest. Step 3's `G^2 = 1,158.2` (30 df) vs `17.8` (20 df) is a standard contingency-table goodness-of-fit test refuting conditional independence of two optical raters on the same tiles (and dropping the optical tagger altogether via 3-view `(M,S,L)` yields `0.8995`).
+- **Rule 10 (Real-world mirroring & mixed-step-kinds audit):** **PASS** *(with minor non-blocking realism notes)*.
+  - *Mixed step kinds (at most 1 pure model-choice step):* **PASS.** Step 1 combines operational data cleaning, spatial key canonicalization, 14-municipality reconciliation, and entity-linkage occupancy deconvolution; Step 2 combines snapshot dedup, calibration-pass exclusion, and temporal-DAG post-treatment collider causal attribution corroborated by exogenous FPGA-slot IV; Step 3 combines cross-modality latent-class measurement-error deconvolution and Chinchilla scaling-law extrapolation.
+  - *Real-world operational mirroring:* **PASS.** Non-round operational event tables (`34,663` swath rows, `220,419` eval parcels, `49,547` L1B scenes, `48,522` telemetry rows, `318` benchmark runs, `87` antenna maintenance work orders); physically realistic right-skewed / bounded distributions (`aerosol_haze_idx` skew `1.65`, `scene_seg_error` skew `2.21`, `off_nadir_deg` `[0.5°, 32°]`, zero `N(0,1)` latent indices); genuine cross-table physical conservation (`metered_it_mwh` vs `model_compute_registry` `gpu_hours` has within-cluster `r = +0.897` on `Boreal-H100-A`, `+0.978` on `MontRoyal-B200-C` with matching `2026-01` commission date, and `+0.724` on `StLaurent-H100-B`); and cross-stream seasonal alignment (`r = +0.847` monthly volume between swath ingests and L1B downlinks, identical vertical baseline difficulty ordering across Steps 1 and 2).
+  - *Minor realism notes (non-blocking):* `cadastral_parcel_density_2026.tsv` is a complete `4×16×3×3×4 = 2,304` stratum Cartesian table (`145` rows capped at `140`), `ground_station_fpga_schedule_2025_2026.json` has an exact `9/18` active-window balance in all 60 station-months (`540/540`), `benchmark_rater_panels_2025_2026.parquet` uses a fixed `3,200`-tile QA sample per anchor (`64,000` total, documented in `pipeline_stage_audit_2026.html`), and `specfuse_shadow_telemetry_2025_2026.csv` shows boundary clipping spikes (`3,006` rows at `post_fusion_cloud_idx = 0.0050`, `1,114` at `off_nadir_deg = 32.0`). None constitute Gen-2 or toy-generation drift.
+
+---
+
+## Fix (`FIX_NOW` — `solution` / `submission.md` Only)
+
+- **Prompt (`prompt.txt`):** `none`
+- **Input files (`target.zip`):** `none`
+- **Solution (`submission.md`):** Apply four surgical prose clarifications so that `Step-by-Step` rebuilds every 4-decimal figure without guessing (Rule 6) and `Final Recommendation` / `Supplementary Questions` explicitly echo the headline forecasts and upper bounds requested by the prompt:
+  1. **Step 1 sub-step 4 (jackknife evaluation basis):** Change *"compute 16-cell leave-one-cell-out jackknife log standard errors"* to *"compute 16-MGRS-tile leave-one-tile-out jackknife log standard errors holding the full-vertical evaluated parcel distribution fixed"* (distinguishing `0.0244, 0.0300, 0.0326, 0.0263` from subset-population jackknife `0.0535, 0.0500, 0.0713, 0.0598`).
+  2. **Step 2 sub-step 4 (AIPW outcome model):** Change *"via doubly-robust AIPW adjusting strictly for pre-fusion covariates"* to *"via doubly-robust AIPW with logistic propensity and log-linear/Poisson outcome regressions adjusting strictly for pre-fusion covariates"* (distinguishing `0.6790, 0.7217, 0.8334, 0.8557` from linear-OLS AIPW `0.6807, 0.7200, 0.8319, 0.8565`).
+  3. **Step 3 sub-step 4 (observation map & bootstrap ordering):** Change *"Calibrate the linear observation map linking observed anchor disagreement to Kruskal true error across all five anchors per vertical, invert all 318 benchmark runs onto the true-error scale... 36 deterministic bootstrap replicates (seeded from `20271294` + `31 * vertical_index`)"* to specify: *(a)* direct OLS regression of Kruskal true anchor error on the paired 3,200-tile QA-panel disagreement rate `mean(heuristic_tagger_flag != model_pred_flag)` applied to all 318 benchmark runs (noting in Valid Route 3 that calibrating against benchmark CSV `observed_tagger_error` shifts unbanded Laurentian-Flood `phi_scale` to `0.5802` and Coastal-Delta to `0.6993` while preserving every DEPLOY/HOLD call), and *(b)* the explicit vertical index order (`0=Prairie-Wheat, 1=Laurentian-Flood, 2=Boreal-Timber, 3=Coastal-Delta`) and resampling draw order for exact `SE_log_phi` reproduction.
+  4. **Final Recommendation / Supplementary Questions (headline forecast echo):** Echo the four verticals' FY2027 point forecasts (`5.21%`, `5.75%`, `7.65%`, `8.39%`) and 90% predictive upper bounds (`5.70%`, `6.18%`, `7.95%`, `8.77%`) against their SLA ceilings (`6.20%`, `6.85%`, `5.40%`, `7.50%`) in `Final Recommendation` (or at the top of `Supplementary Questions`) as well as in `Combine`.

@@ -3,7 +3,7 @@
   "project": "sulfur",
   "architecture": 21,
   "drawn": "2026-12-18",
-  "slot_note": "Architecture 21 in General Statistics & Data Science (scaling-laws / forecasting) re-rooted from scratch after Architecture 20 platform Response 1 scored 100.0/100. Brand-new domain world (Alouette Geospatial AI Inc., Montreal, Canada, CAD), fresh decision structure (multiplicative_or_ratio_composition + act_if_interval_clears_line, pptx+xlsx deliverables, csv+tsv+parquet+json+jsonl+xml+html+txt pack with zero PDF/SQLite/PROVISIONAL XLSX), ONE unified coupled operational universe across 4 contracted Canadian EO verticals over 32 calendar months (2024-04 to 2026-11), and 3 all-distinct step kinds with at most ONE model_or_estimator_choice step: (1) reconciliation_or_entity_linkage via occupancy-probability coincidental-collision entity linkage; (2) attribution_or_causal_analysis via pre-fusion L1B radiometry confounder vs post-fusion collider-mediator attribution verified by exogenous FPGA-slot 2SLS IV; and (3) model_or_estimator_choice via nonparametrically identified 3-block Kruskal latent-class deconvolution inverting correlated optical-cirrus tagger errors before Chinchilla scaling extrapolation.",
+  "slot_note": "Architecture 21 in General Statistics & Data Science (scaling-laws / forecasting) re-rooted from scratch after Architecture 20 platform Response 1 scored 100.0/100. Brand-new domain world (Alouette Geospatial AI Inc., Montreal, Canada, CAD), fresh decision structure (counterfactual_or_program_verdict + act_if_interval_clears_line, pptx+xlsx deliverables, csv+tsv+parquet+json+jsonl+xml+html+txt pack with zero PDF/SQLite/PROVISIONAL XLSX), ONE unified coupled operational universe across 4 contracted Canadian EO verticals over 32 calendar months (2024-04 to 2026-11), and 3 all-distinct step kinds with at most ONE model_or_estimator_choice step: (1) reconciliation_or_entity_linkage via occupancy-probability coincidental-collision entity linkage; (2) attribution_or_causal_analysis via pre-fusion L1B radiometry confounder vs post-fusion collider-mediator attribution verified by exogenous FPGA-slot 2SLS IV; and (3) model_or_estimator_choice via nonparametrically identified 3-block Kruskal latent-class deconvolution inverting correlated optical-cirrus tagger errors before Chinchilla scaling extrapolation.",
   "domain": "general-statistics-data-science",
   "client_domain": "general-statistics-data-science",
   "subdomain": "scaling-laws",
@@ -13,7 +13,7 @@
   "shape": "13",
   "decision_type": "designation_set",
   "answer_unit": "set_of_items",
-  "answer": "DEPLOY GeoFormer-v5 for Laurentian-Flood (U_90 5.70% <= 6.20% ceiling) and Coastal-Delta (6.17% <= 6.85% ceiling); HOLD Prairie-Wheat (7.95% > 5.40% ceiling) and Boreal-Timber (8.77% > 7.50% ceiling).",
+  "answer": "DEPLOY GeoFormer-v5 for Laurentian-Flood (U_90 5.70% <= 6.20% ceiling) and Coastal-Delta (6.18% <= 6.85% ceiling); HOLD Prairie-Wheat (7.95% > 5.40% ceiling) and Boreal-Timber (8.77% > 7.50% ceiling).",
   "answer_source": "submission.md (Final Recommendation) and generator/figures.json",
   "gap": [
     "population",
@@ -30,7 +30,7 @@
   ],
   "gate_g": "signal_vs_noise_or_hold",
   "calibration_form": "parallel_run_overlap",
-  "stump_strategy": "identity_resolution",
+  "stump_strategy": "classification_error",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
@@ -41,20 +41,20 @@
   "layer2_family": "forecast_uncertainty",
   "layer2_pattern": "own:occupancy-linkage-deconvolution-plus-prefusion-collider-attribution-plus-kruskal-scaling-inversion",
   "layer1": [
-    "35,000+ orbital satellite swath ingest ledger CSV rows across 32 calendar months with restated ingest_timestamp pulls, ABORTED_CLOUD telemetry passes, and MGRS tile whitespace/hyphen formatting drift",
-    "140,000+ evaluated client parcel parquet rows across 2,304 cadastral strata reconciled against 14 FY2025 municipal amalgamation legacy codes",
-    "47,110 SpecFuse-v2 shadow pipeline telemetry CSV rows paired across strictly earlier downlink_utc timestamps with 49,500+ raw pre-fusion L1B downlink radiometry TSV rows and ground-station FPGA slot JSON schedules",
-    "318 multi-scale GeoFormer training ladder runs (0.020B to 2.4B parameters) linked via NDJSON compute registry records to 64,000 four-rater cross-modality QA tile evaluations in Parquet"
+    "34,663 orbital satellite swath ingest ledger CSV rows across 32 calendar months with restated ingest_timestamp pulls, ABORTED_CLOUD telemetry passes, and MGRS tile whitespace/hyphen formatting drift",
+    "220,419 evaluated client parcel parquet rows across 2,304 cadastral strata reconciled against 14 FY2025 municipal amalgamation legacy codes",
+    "48,522 SpecFuse-v2 shadow pipeline telemetry CSV rows (47,110 active scenes) paired across strictly earlier downlink_utc timestamps with 49,547 raw pre-fusion L1B downlink radiometry TSV rows and ground-station FPGA slot JSON schedules",
+    "318 multi-scale GeoFormer training benchmark runs (0.006B to 2.4B parameters) linked via NDJSON compute registry records to 64,000 four-rater cross-modality QA tile evaluations in Parquet"
   ],
   "stakeholder_role": "VP of Geospatial Machine Learning presenting the FY2027 GeoFormer-v5 production release qualification forecast to Alouette's Model Release Committee",
   "role_family": "research_desk",
   "scoring_unit": "other",
   "spine": {
     "file": "v4_swath_ingest_ledger_2024_2026.csv",
-    "rows": 36500,
+    "rows": 34663,
     "entity": "one orbital satellite swath ingest batch record",
     "grain": "event",
-    "source": "process_mirror: Alouette Geospatial AI Inc. unified coupled FY2024-FY2026 EO model operations simulation (monthly swath vs shadow telemetry r=+0.8458) calibrated to Sentinel-2/Landsat/Radarsat satellite segmentation and neural scaling benchmarks"
+    "source": "process_mirror: Alouette Geospatial AI Inc. unified coupled FY2024-FY2026 EO model operations simulation (monthly swath vs shadow telemetry r=+0.8559) calibrated to Sentinel-2/Landsat/Radarsat satellite segmentation and neural scaling benchmarks"
   },
   "forum": "board_of_directors",
   "forcing_event": "cutover_or_migration",
@@ -263,9 +263,9 @@
     {
       "architecture": "v7",
       "driver": "A fitted physical model is carried to new units that sit outside its range on one covariate, whose value for the new units is itself an estimate: a planned figure corrected by a weather-dependent ratio the old units show; beside it, a slope under source-specific measurement error, a nonlinear response chosen out of sample and a degradation separated from a reversible seasonal effect.",
-      "driver_concrete": "Each Värnamo duty's battery energy on the January design day is forecast from the Jönköping pilot's telematics, whose payloads are the shippers' declared weights: the furniture and packaging shippers' clerks estimate them (scattered around the weighed load), the dairy declares a standard load the weighed one scatters around, and the timber merchant prints its own weighbridge figure, so the pilot's fitted payload slope is about 0.8 kWh per tonne per 100 km where the loads' true effect is about 2.1, and only each shipper's declarations calibrated on the Värnamo weighbridge's weighed loads give the slope that the heavy steel and aggregates duties and the light insulation duty turn on.",
+      "driver_concrete": "Each V\u00e4rnamo duty's battery energy on the January design day is forecast from the J\u00f6nk\u00f6ping pilot's telematics, whose payloads are the shippers' declared weights: the furniture and packaging shippers' clerks estimate them (scattered around the weighed load), the dairy declares a standard load the weighed one scatters around, and the timber merchant prints its own weighbridge figure, so the pilot's fitted payload slope is about 0.8 kWh per tonne per 100 km where the loads' true effect is about 2.1, and only each shipper's declarations calibrated on the V\u00e4rnamo weighbridge's weighed loads give the slope that the heavy steel and aggregates duties and the light insulation duty turn on.",
       "stump": "The careful pass that makes the platform run's three corrections (2.1 kWh per tonne per 100 km, a curved cold form, 3.8 per cent loss) forecasts in proportion to distance at the pilot's speeds and orders 9 (V03, V11, V30 in), every energy 9 to 21 kWh low; adding speed at the routing tool's figure orders 3 and at the year's actual-to-planned ratio 5; only the ratio read at -5 C (0.82) lands the six.",
-      "answer": "Order 6 battery-electric tractors for Värnamo duties V02, V05, V09, V14, V16 and V18; V03, V07, V11, V21, V24, V27, V30 and V33 stay on diesel",
+      "answer": "Order 6 battery-electric tractors for V\u00e4rnamo duties V02, V05, V09, V14, V16 and V18; V03, V07, V11, V21, V24, V27, V30 and V33 stay on diesel",
       "chain_signature": [
         "missingness-measurement",
         "modeling",
@@ -308,7 +308,7 @@
     {
       "architecture": "v8",
       "driver": "A fitted physical model is carried to new units through covariates the old units' own records reveal only by joins to other registers: each new unit's speed (a planned figure corrected by a weather-dependent ratio), its whole moving mass on every leg (an equipment register's tare, read by item), the share of its route the load actually rides (each consignment taken off at its stop), and a time-based auxiliary draw present only on items whose equipment code says they take power from the unit; beside them a slope under source-specific measurement error and a degradation separated from a reversible seasonal effect.",
-      "driver_concrete": "Each Värnamo duty's January design-day energy is forecast from the Jönköping pilot: the declared payloads calibrated on the weighbridge, the combination's tare carried on every leg from the trailer register (double decks 22.5 to 22.7 t with the 2027 tractor against the pilot's 20.3), each note taken off at its stop (V03 and V11's loads ride 0.60 and 0.57 of their loaded km), the SR-60e ePTO fridge units drawing 4.4 kW for the whole duty (V24, V30) while the diesel and axle-generator units draw nothing (V33), and each duty's speed at the pilot's -5 C actual-to-planned ratio (0.77, against 0.89 over the year).",
+      "driver_concrete": "Each V\u00e4rnamo duty's January design-day energy is forecast from the J\u00f6nk\u00f6ping pilot: the declared payloads calibrated on the weighbridge, the combination's tare carried on every leg from the trailer register (double decks 22.5 to 22.7 t with the 2027 tractor against the pilot's 20.3), each note taken off at its stop (V03 and V11's loads ride 0.60 and 0.57 of their loaded km), the SR-60e ePTO fridge units drawing 4.4 kW for the whole duty (V24, V30) while the diesel and axle-generator units draw nothing (V33), and each duty's speed at the pilot's -5 C actual-to-planned ratio (0.77, against 0.89 over the year).",
       "stump": "The careful pass the architecture 7 runs made (calibrated payloads, the curved cold form, the loss net of the cold, squared speed at the year's ratio, energy per km and per departing tonne) orders 5, pricing V03 and V11 near 500 kWh on a payload term of 2.9; with the trailer left out it orders 9 (V02, V14 in), with every load to the last drop 5 (V03, V11 out), without the fridge term 9 (V24, V30 in), with every reefer drawing 7 (V30 in, V33 out), at the routing tool's speed 0, at the year's ratio 4; only all of them lands the seven.",
       "answer": "Order 7 battery-electric tractors, for V03, V05, V09, V11, V16, V18 and V33; V02, V07, V14, V21, V24, V27 and V30 stay on diesel",
       "chain_signature": [
@@ -362,7 +362,7 @@
     {
       "architecture": "v9",
       "driver": "A fitted model is carried to new units through three estimates the old units' records support only after diagnostics: a slope on a covariate known through third-party reports whose error model transfers between two populations but whose calibration line does not, because the populations' true levels differ; a permanent decline whose early part a straight line misses and a checks-at-a-year-apart reading confirms wrongly; and a speed set by a planned figure corrected at the design condition rather than on average.",
-      "driver_concrete": "Each Värnamo duty's January design-day energy is forecast from the Jönköping pilot: the pilot's regional duties carry 75 to 89 per cent of the loads the same shippers declare at Värnamo, so each pilot duty's loads come from its own declarations with the shipper's declaration error read on the Värnamo weighbridge (payload term 1.9; the terminal's line gives 1.5, and Gränna Dryckes' scale days confirm the duties' own loads); the batteries lose 4.6 per cent in the first year, most of it in the first four months (a straight line gives 3.1, the same months a year apart 2.8); each duty runs at 0.76 of the routing tool's speed at -5 C (0.89 over the year).",
+      "driver_concrete": "Each V\u00e4rnamo duty's January design-day energy is forecast from the J\u00f6nk\u00f6ping pilot: the pilot's regional duties carry 75 to 89 per cent of the loads the same shippers declare at V\u00e4rnamo, so each pilot duty's loads come from its own declarations with the shipper's declaration error read on the V\u00e4rnamo weighbridge (payload term 1.9; the terminal's line gives 1.5, and Gr\u00e4nna Dryckes' scale days confirm the duties' own loads); the batteries lose 4.6 per cent in the first year, most of it in the first four months (a straight line gives 3.1, the same months a year apart 2.8); each duty runs at 0.76 of the routing tool's speed at -5 C (0.89 over the year).",
       "stump": "The careful pass (the union of the recorded runs) orders 5, pricing V02, V14 and V18 at 450 kWh against its own 445 kWh limit; at the design-day speed it orders 10 (V07, V21 in on a payload term of 1.5); each of the three estimates put right alone still orders wrongly (2, 3 or 10 duties); only all three land the eight.",
       "answer": "Order 8 battery-electric tractors, for V02, V03, V05, V09, V11, V14, V16 and V18; V07, V21, V24, V27, V30 and V33 stay on diesel",
       "chain_signature": [
@@ -545,11 +545,11 @@
         "currency": "EUR",
         "org_type": "a third-party logistics provider running an e-commerce fulfilment centre for one online retailer, which is moving the brand it acquired into the same centre",
         "invented_names": [
-          "Telkkä Logistics Oy",
+          "Telkk\u00e4 Logistics Oy",
           "Saarnela fulfilment centre",
           "Kotikaari Oy",
           "Huippu Sport",
-          "Työpiste Henkilöstö Oy"
+          "Ty\u00f6piste Henkil\u00f6st\u00f6 Oy"
         ],
         "people": [
           "Helena Korhonen",
