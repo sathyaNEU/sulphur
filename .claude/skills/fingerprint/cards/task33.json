@@ -1,22 +1,22 @@
 {
   "task": "task33",
   "project": "Sulfur",
-  "architecture": "v9",
-  "drawn": "2026-12-17",
-  "slot_note": "Architecture 9 re-root of task33 (Physical & Environmental Sciences / sensor-calibration-measurement / data-quality-monitoring) in northern Chile (AURC, six solar radiometry observatories, CLP). Retains the proven bulletproof de-synopted own-norm spectral cascade step (0/25 on Arch 8 Response 1) and replaces the two cracked steps with virgin Chernozhukov-Hansen IVQR scale-shift endogeneity and smooth CAR(2)/Matern-3/2 Rice continuous-time level-crossing rate inside a fresh multi_period_trajectory_or_timing / timing_or_schedule_choice renewal optimization.",
+  "architecture": "v10",
+  "drawn": "2026-12-18",
+  "slot_note": "Architecture 10 targeted Step-3 upgrade of task33 (Physical & Environmental Sciences / sensor-calibration-measurement / data-quality-monitoring) in northern Chile (AURC, six solar radiometry observatories, CLP). Retains proven bulletproof Step 1 (dated_cause_by_own_metric, 0/25 on Arch 8 and Arch 9 Response 1) and Step 2 (structural_quantile_ivqr_scale_shift, 0/25 on Arch 9 Response 1, with SF8 operational heater-dispatch & shelter-isolation pin documented) bit-for-bit, and replaces cracked v9 Step 3 (R266 Matern-3/2 + Rice) with virgin multi-layer non-separable Ackerberg-Caves-Frazer Markovian physical-servo state inversion (ackerberg_caves_frazer_markov_transmission) with SF5 hardware-physics pin inside the untouched multi_period_trajectory_or_timing renewal optimization.",
   "domain": "physical-environmental-sciences",
   "client_domain": "physical-environmental-sciences",
   "subdomain": "sensor-calibration-measurement",
   "objective": "data-quality-monitoring",
-  "niche": "Scheduling the optimal network-wide primary reference radiometer recalibration campaign quarter across the 3-year FY2027/28-FY2029/30 operating window (2027-Q4 through 2030-Q2) for six northern Chilean Andean solar radiometry observatories, minimizing annualized equivalent quality-assurance cost across spectral-tracker cascade exposure, post-seal broadband dome re-equilibration 90th-percentile uncertainty, and continuous-time cavity-watchdog field-verification dispatches.",
+  "niche": "Scheduling the optimal network-wide primary reference radiometer recalibration campaign quarter across the 3-year FY2027/28-FY2029/30 operating window (2027-Q4 through 2030-Q2) for six northern Chilean Andean solar radiometry observatories, minimizing annualized equivalent quality-assurance cost across spectral-tracker cascade exposure, post-seal broadband dome re-equilibration 90th-percentile uncertainty, and BSRN continuous-duty cavity-watchdog field-verification dispatches.",
   "shape": "02",
   "answer_shape": "timeline",
   "weight": "attribution",
   "decision_type": "date_or_period",
   "answer_unit": "date_or_period",
   "scoring_unit": "per active unit per period",
-  "answer": "2029-Q1 (Q07_2029Q1, 7-quarter recurring primary recalibration interval; annualized equivalent QA cost CLP 2,226.31 M/yr)",
-  "answer_source": "generator/core.py seed 3309 (CORE PASS level 5; 64/64 variants unanimous on Q07_2029Q1; 6/6 +-20% forcing holds; 5/5 consecutive seeds 3309..3313 unanimous on Q07_2029Q1)",
+  "answer": "2029-Q1 (Q07_2029Q1, 7-quarter recurring primary recalibration interval; annualized equivalent QA cost CLP 2,587.44 M/yr)",
+  "answer_source": "generator/core.py seed 3309 (CORE PASS level 5; 32/32 corelib checks PASS; 64/64 variants unanimous on Q07_2029Q1; 6/6 +-20% forcing holds; 5/5 consecutive seeds 3309..3313 x 64 = 320/320 unanimous on Q07_2029Q1)",
   "gap": [
     "time",
     "objective",
@@ -38,8 +38,8 @@
   "validated_decoy": false,
   "context_artifact": "monitoring_export",
   "stump_class": "analytical",
-  "analyst_test": "After unifying the mid-2024 SQLite cutover, aligning UTC-04:00 battery logs, converting early-2022 mW_cm2 and mV calibration blocks via certificate sensitivity factors, and stripping unlabelled distractors, a careful analyst attributes spectral cascades by alert peak or earliest NDJSON timestamp, fits conditional quantile regression or textbook 2SLS IV to dome-heater calibration drift, and counts discrete 4-hour synoptic threshold crossings or simulates discrete AR(2) on cavity thermal-balance snapshots; that route scores 10/100 and defers the network recalibration campaign to 2030-Q2 (Q12) instead of 2029-Q1 (Q07).",
-  "domain_test": "Every mechanism is physical solar-radiometry metrology under ISO-9060 / BSRN calibration rules: shared Andean synoptic aerosol residuals masking quiet upstream optical-bench tracking cascades, radiative dome micro-condensation endogenously triggering heater duty under solar-battery headroom with opposing mean warming vs upper-tail dispersion compression, and smooth second-order cavity thermal capacitance producing continuous-time live watchdog crossings between 4-hour WMO synoptic snapshots. Swapping nouns into finance or retail destroys the physical conservation, thermal RC covariance, and radiometric drift.",
+  "analyst_test": "After unifying the mid-2024 SQLite cutover, aligning UTC-04:00 battery logs, converting early-2022 mW_cm2 and mV calibration blocks via revision-dated certificate sensitivity factors, and stripping unlabelled distractors, a careful analyst attributes spectral cascades by alert peak or earliest NDJSON timestamp, fits conditional quantile regression or textbook 2SLS IV to dome-heater calibration drift, and fits panel OLS, all-covariate guard-heater polynomial/GAM control, lagged-level 2SLS, dynamic AR(1) OLS, linear quasi-differenced GMM, or additive ACF to cavity thermal-balance records; that route scores 10/100 and defers the network recalibration campaign to 2030-Q2 (Q12) or 2029-Q4 (Q10) instead of 2029-Q1 (Q07).",
+  "domain_test": "Every mechanism is physical solar-radiometry metrology under ISO-9060 / BSRN calibration protocols: shared Andean synoptic aerosol residuals masking quiet upstream optical-bench tracking cascades, radiative dome micro-condensation endogenously triggering heater duty under off-grid MPPT solar-battery headroom with opposing mean warming vs upper-tail dispersion compression, and persistent optical-window fouling thermal impedance that simultaneously triggers automated aperture-shutter curtailment, compounds aperture-open solar heat load multiplicatively across Suprasil-300 cavities, and drives the closed-loop electrical-substitution guard-heater servo monotonically. Swapping nouns into finance or retail destroys the physical radiometric transfer and cavity servo conservation laws.",
   "layer2_family": "estimand_identification",
   "layer2_pattern": "own:tri_subsystem_radiometry_renewal_timing",
   "layer1": [
@@ -74,9 +74,9 @@
     "people": [
       "Lucas Soto",
       "Vicente Vidal",
-      "Mar\u00eda Bustamante",
+      "María Bustamante",
       "Jorge Poblete",
-      "Tatiana L\u00f3pez"
+      "Tatiana López"
     ]
   },
   "deliverables": [
@@ -88,7 +88,7 @@
   "question_form": "when",
   "shell": {
     "question form": "when",
-    "second-sentence opener": "scheduling",
+    "second-sentence opener": "aurc's",
     "deliverable set": "csv+pptx+xlsx"
   },
   "lineage_shells": [
@@ -133,9 +133,9 @@
       "deliverable set": "pptx+xlsx"
     }
   ],
-  "driver": "Choosing the single optimal network-wide primary radiometer recalibration campaign quarter over FY2027/28-FY2029/30 turns on minimizing annualized renewal QA cost across three disjoint metrology estimations: de-synopted own-norm onset attribution of upstream spectral-tracker cascades, Chernozhukov-Hansen IVQR structural 90th-percentile broadband pyranometer drift under endogenous power-headroom dome heating, and Rice continuous-time level-crossing dispatch counts recovered from smooth CAR(2)/Matern-3/2 cavity thermal residuals sampled at 4-hour WMO synoptic intervals.",
-  "driver_concrete": "Between Q02 (2027-Q4) and Q12 (2030-Q2), annualized equivalent QA cost hits a unique minimum at Q07 (2029-Q1, CLP 2,226.31 M/yr vs CLP 2,288.28 M/yr at Q06 and CLP 2,259.07 M/yr at Q08) because upstream spectral cascades (H_up = 854.64 h/yr, Huasco Bench 306.18 vs Taltal Bluff 76.44), IVQR structural broadband Q90 excursions (Atacama Crest 28.89 W/m^2 vs Copiapo Mesa 39.09 W/m^2), and smooth continuous-time cavity dispatches (Atacama Crest Q6 = 41.53 vs Taltal Bluff Q6 = 5.68) pull the renewal balance sharply earlier than the 2030-Q2 (Q12) deferral produced by peak-alert, conditional-quantile/2SLS, and discrete-grid shortcuts.",
-  "stump": "A careful solver attributing NDJSON spectral alerts by peak magnitude or alert timestamp, fitting conditional quantile regression, heteroskedastic MLE, textbook 2SLS, plug-in QR, or linear control-function QR to endogenous dome-heater calibration drift, and counting discrete 4-hour cavity threshold crossings or fitting discrete AR(2) misses all three hard steps and recommends deferring recalibration to 2030-Q2 (Q12, 10/100) instead of 2029-Q1 (Q07).",
+  "driver": "Pinning AURC's 2029-Q1 primary radiometer recalibration quarter turns on jointly resolving multi-layer cavity-window fouling transmission under automated shutter curtailment and closed-loop guard-heater servo feedback (two-stage non-separable Ackerberg-Caves-Frazer Markovian state inversion), non-separable upper-tail broadband dome-heater dispersion compression under off-grid MPPT battery reserve constraints, and quiet upstream optical-bench spectral cascade origination behind shared Andean synoptic aerosol variation.",
+  "driver_concrete": "Between Q02 (2027-Q4) and Q12 (2030-Q2), annualized equivalent QA cost hits a unique minimum at Q07 (2029-Q1, CLP 2,587.44 M/yr vs CLP 2,648.41 M/yr at Q06 and CLP 2,629.76 M/yr at Q08) because upstream spectral cascades (H_up = 854.64 h/yr, Huasco Bench 306.18 vs Taltal Bluff 76.44), IVQR structural broadband Q90 excursions (Atacama Crest 28.89 W/m^2 vs Copiapo Mesa 39.09 W/m^2), and non-separable ACF cavity-watchdog dispatches under BSRN continuous duty (Atacama Crest Q6 = 56.74 vs Taltal Bluff Q6 = 8.02) pull the renewal optimum sharply earlier than the 2030-Q2 (Q12) or 2029-Q4 (Q10) deferral produced by peak-alert, conditional-quantile/2SLS, and panel-OLS/guard-heater-control/linear-QD-GMM shortcuts.",
+  "stump": "A careful solver attributing NDJSON spectral alerts by peak magnitude or alert timestamp, fitting conditional quantile regression, heteroskedastic MLE, textbook 2SLS, plug-in QR, or linear control-function QR to endogenous dome-heater calibration drift, and fitting panel OLS, all-covariate guard-heater polynomial/GAM control (R^2 = 0.816, white residuals ac1 = -0.004), lagged-level 2SLS, dynamic AR(1) OLS, heteroskedastic MLE, linear quasi-differenced GMM, or additive ACF to cavity thermal-balance records misses all three hard steps and recommends deferring recalibration to 2030-Q2 (Q12, 10/100) or 2029-Q4 (Q10, 10/100) instead of 2029-Q1 (Q07).",
   "chain_signature": [
     "framing",
     "assembly-reconciliation",
@@ -163,22 +163,22 @@
     },
     {
       "id": "R3",
-      "name": "Continuous-time cavity-watchdog outward-crossing dispatch trajectory across quarters 1..12",
+      "name": "BSRN continuous-duty cavity-watchdog field-verification dispatch trajectory across quarters 1..12",
       "hard": true,
       "share": 25.0,
       "stump": "S3",
-      "golden_summary": "Atacama Crest Q6 41.53 dispatches, Taltal Bluff Q6 5.68 dispatches (network Q6 140.55, Q7 200.88)"
+      "golden_summary": "Atacama Crest Q6 56.74 dispatches, Taltal Bluff Q6 8.02 dispatches (network Q6 190.04, Q7 259.17)"
     }
   ],
   "one_fact_test": {
-    "S1": "Flipping dual-alert NDJSON pairs to the smaller peak still misses 54% single-alert sub-15 cascades (Huasco Bench 192.78 vs 306.18, Taltal Bluff 241.14 vs 76.44; 0% of R1).",
-    "S2": "Adding the first-stage residual V_hat linearly into QuantReg(Y ~ X + D + V_hat, 0.90) attenuates the non-separable scale-compression slope and misses both Atacama Crest (16.98 vs 28.89) and Copiapo Mesa (25.45 vs 39.09) (0% of R2).",
-    "S3": "Plugging discrete 4-hour finite-difference derivative SD((X_t - X_{t-1})/dt) directly into Rice's formula severely understates second spectral moment lambda_2 (Atacama Crest Q6 24.02 vs 41.53, Taltal Bluff Q6 4.52 vs 5.68; 0% of R3)."
+    "S1": "Flipping dual-alert NDJSON pairs to the smaller peak still misses 54% single-alert sub-15 cascades (Huasco Bench 192.78 vs 306.18, Taltal Bluff 241.14 vs 76.44; 0% of R1, misses call).",
+    "S2": "Adding the first-stage residual V_hat linearly into QuantReg(Y ~ X + D + V_hat, 0.90) attenuates the non-separable scale-compression slope and misses both Atacama Crest (16.98 vs 28.89) and Copiapo Mesa (25.45 vs 39.09) (0% of R2, misses call).",
+    "S3": "Running full two-stage additive ACF (imposing gamma_wL = 0) misses load-compounded fouling dispersion in opposite directions across regimes (Atacama Crest Q6 26.94 vs 56.74, Taltal Bluff Q6 20.51 vs 8.02; 0% of R3; Hansen-J moment norm 0.2645 vs 0.0089)."
   },
-  "strategy_label": "Tri-subsystem radiometry renewal timing via de-synopted own-norm cascade dating, Chernozhukov-Hansen IVQR scale-shift inversion, and CAR(2)/Matern-3/2 Rice level-crossing rate",
+  "strategy_label": "Tri-subsystem radiometry renewal timing via de-synopted own-norm cascade dating, Chernozhukov-Hansen IVQR scale-shift inversion, and non-separable Ackerberg-Caves-Frazer Markovian physical-servo state inversion",
   "doctrine": "v6-three-independent-all-hard-steps-non-additive-renewal-timing",
   "depth_level": 5,
-  "mechanism_source": "original first-principles solar-radiometry metrology design (retaining proven Arch 8 Step 2 and introducing two virgin mathematical-statistics theorems: IVQR pure scale-shift endogeneity and Rice smooth CAR(2) level crossings)",
+  "mechanism_source": "original first-principles solar-radiometry metrology design (retaining proven Arch 9 Steps 1 and 2 and introducing virgin multi-layer non-separable Ackerberg-Caves-Frazer Markovian servo state inversion)",
   "lineage": [
     {
       "architecture": "v1",
@@ -574,32 +574,80 @@
           "unused_distractor"
         ]
       }
+    },
+    {
+      "architecture": "v9",
+      "drawn": "2026-12-17",
+      "niche": "Scheduling the optimal network-wide primary reference radiometer recalibration campaign quarter across the 3-year FY2027/28-FY2029/30 operating window (2027-Q4 through 2030-Q2) for six northern Chilean Andean solar radiometry observatories, minimizing annualized equivalent quality-assurance cost across spectral-tracker cascade exposure, post-seal broadband dome re-equilibration 90th-percentile uncertainty, and continuous-time cavity-watchdog field-verification dispatches.",
+      "driver": "Choosing the single optimal network-wide primary radiometer recalibration campaign quarter over FY2027/28-FY2029/30 turns on minimizing annualized renewal QA cost across three disjoint metrology estimations: de-synopted own-norm onset attribution of upstream spectral-tracker cascades, Chernozhukov-Hansen IVQR structural 90th-percentile broadband pyranometer drift under endogenous power-headroom dome heating, and Rice continuous-time level-crossing dispatch counts recovered from smooth CAR(2)/Matern-3/2 cavity thermal residuals sampled at 4-hour WMO synoptic intervals.",
+      "fate": "tested 2026-12-17 on platform Response 1 (1h 22m, 201 resources): Response 1 missed Step 1 (0/25, dated_cause_by_own_metric) and Step 2 (0/25, structural_quantile_ivqr_scale_shift) and missed the timing call (total 0.35), while cracking Step 3 (25/25, R266 Matern-3/2 state-space MLE + Rice level-crossing rate); Holistic Audit v6 also flagged an unstated Step 2 battery-reserve exclusion operational pin (resolved via SF8 in SCADA log); upgraded cleanly to Architecture 10 replacing cracked Step 3 with virgin multi-layer non-separable Ackerberg-Caves-Frazer Markovian physical-servo state inversion (ackerberg_caves_frazer_markov_transmission) while keeping proven Steps 1 and 2 frozen",
+      "skeleton": {
+        "combination_structure": "multi_period_trajectory_or_timing",
+        "decision_form": "timing_or_schedule_choice",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "structural_quantile_ivqr_scale_shift",
+          "rice_smooth_gaussian_level_crossing",
+          "dated_cause_by_own_metric"
+        ],
+        "mechanisms": [
+          "pyranometer_dome_heater_endogenous_scale_compression_ivqr",
+          "cavity_thermal_rc_matern32_continuous_rice_level_crossings",
+          "desynopted_own_noise_floor_onset_spectral_tracker_cascades"
+        ],
+        "detection": [
+          "naive_depends_on_what_it_should_not",
+          "layout_or_physics",
+          "onset_order_against_own_norm"
+        ],
+        "moves": [
+          "chernozhukov_hansen_ivqr_inversion",
+          "car2_matern_spectral_moment_rice_rate",
+          "changepoint_on_own_metric",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "second_grain_source",
+          "event_timeline",
+          "schedule_or_plan",
+          "unused_distractor"
+        ],
+        "step_kinds": [
+          "reconciliation_or_entity_linkage",
+          "attribution_or_causal_analysis",
+          "model_or_estimator_choice"
+        ]
+      }
     }
   ],
-  "differentiation": {},
-  "notes": "Core verified to CORE PASS level 5 on seed 3309 (32/32 checks PASS, 64/64 variants unanimous on Q07_2029Q1, 6/6 +-20% forcing holds, 5/5 consecutive seeds 3309..3313 unanimous on Q07_2029Q1). Zero em dashes across card, design note, core.py, and prompt.txt.",
+  "differentiation": {
+    "task33": "Targeted Step-3 architectural upgrade of this slot's own v9: replaces v9's cracked single-table continuous-time Matern-3/2 + Rice Step 3 (R266) with a virgin multi-layer cross-channel non-separable Ackerberg-Caves-Frazer Markovian physical-servo state inversion (ackerberg_caves_frazer_markov_transmission) coupled with SF5 PMO6 hardware-physics pins and SF8 MPPT battery-shelter isolation pins while retaining v9's empirically bulletproof Steps 1 and 2."
+  },
+  "notes": "Core verified to CORE PASS level 5 on seed 3309 (32/32 checks PASS, 64/64 variants unanimous on Q07_2029Q1, 6/6 +-20% forcing holds, 5/5 consecutive seeds 3309..3313 x 64 = 320/320 unanimous on Q07_2029Q1). Zero em dashes across card, design note, core.py, and prompt.txt.",
   "skeleton": {
     "combination_structure": "multi_period_trajectory_or_timing",
     "decision_form": "timing_or_schedule_choice",
     "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
     "lessons": [
+      "ackerberg_caves_frazer_markov_transmission",
       "structural_quantile_ivqr_scale_shift",
-      "rice_smooth_gaussian_level_crossing",
       "dated_cause_by_own_metric"
     ],
     "mechanisms": [
+      "cavity_window_fouling_shutter_curtailment_guard_servo_nonseparable_acf",
       "pyranometer_dome_heater_endogenous_scale_compression_ivqr",
-      "cavity_thermal_rc_matern32_continuous_rice_level_crossings",
       "desynopted_own_noise_floor_onset_spectral_tracker_cascades"
     ],
     "detection": [
       "naive_depends_on_what_it_should_not",
-      "layout_or_physics",
+      "second_source_at_other_grain",
       "onset_order_against_own_norm"
     ],
     "moves": [
+      "nonseparable_acf_markov_inversion",
       "chernozhukov_hansen_ivqr_inversion",
-      "car2_matern_spectral_moment_rice_rate",
       "changepoint_on_own_metric",
       "variant_sweep_holds_call"
     ],
@@ -617,5 +665,5 @@
       "model_or_estimator_choice"
     ]
   },
-  "registered": "2026-12-18T00:00:44Z"
+  "registered": "2026-12-18T04:37:54Z"
 }

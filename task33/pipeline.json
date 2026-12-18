@@ -1,15 +1,15 @@
 {
   "task": "task33",
-  "status": "RUNS",
+  "status": "DESIGN",
   "domain": "physical-environmental-sciences",
   "subdomain": "sensor-calibration-measurement",
   "objective": "data-quality-monitoring",
-  "stage": 6,
-  "stage_name": "runs",
-  "updated": "2026-12-17",
+  "stage": 2,
+  "stage_name": "design",
+  "updated": "2026-12-18",
   "doctrine": "independent-steps-2026-12-07",
-  "architecture": 9,
-  "resume": "RUNS (architecture 9, SUBMIT): Response 1 (1h 22m, 201 resources) missed call (2029-Q2 vs 2029-Q1), Step 1 (0/25, paired-only ofs), and Step 2 (0/25, observational B-spline CQR after dropping battery IV) while making Step 3 (25/25, Matern-3/2 Kalman MLE + Rice -> logged R266); triage SUBMIT (35.0/100 exact and counterfactual) and Holistic Audit v6 PASSED score 5/5 (0.10 strict / 0.35 substantive < 0.50, must_fix: none, Routes: SUBMIT); mandatory ## How is each model stumped? emitted into submission.md (stump_block_check PASS 1,287 words); ready for author confirmation and SUBMITTED commit.",
+  "architecture": 10,
+  "resume": "DESIGN (architecture 10, ready for Stage 3 pack rebuild): targeted Step-3 upgrade retaining proven v9 Step 1 (dated_cause_by_own_metric: Huasco Bench 306.18, Taltal Bluff 76.44 h/yr) and Step 2 (structural_quantile_ivqr_scale_shift: Atacama Crest 28.89, Copiapo Mesa 39.09 W/m^2, with SF8 battery-shelter isolation pin documented) bit-for-bit, and replacing cracked v9 Step 3 (R266 Matern-3/2 + Rice) with virgin multi-layer non-separable Ackerberg-Caves-Frazer Markovian physical-servo state inversion (ackerberg_caves_frazer_markov_transmission: Atacama Crest Q6 56.74, Taltal Bluff Q6 8.02 dispatches, with SF5 PMO6 hardware-physics pin). Core verified on seed 3309 to CORE PASS level 5 (32/32 corelib PASS, 64/64 variants unanimous Q07_2029Q1 at CLP 2,587.44 M/yr, 6/6 +-20% forcing holds, 5/5 consecutive seeds 3309..3313 x 64 = 320/320 unanimous Q07_2029Q1). prompt.txt untouched; ready for Stage 3 generator/pack/goldens/submission rebuild.",
   "history": [
     {
       "date": "2026-12-07",
@@ -278,32 +278,23 @@
     {
       "date": "2026-12-17",
       "event": "Stage 6 triage & Holistic Audit v6 (architecture 9, single-response mode, runs/run1.md): unanimous SUBMIT. run-triage exact counterfactual 35.0/100 (call missed 2029-Q2 vs 2029-Q1; Step 1 missed 0/25 paired-only ofs Huasco 192.78 vs 306.18 / Taltal 241.14 vs 76.44 [L174]; Step 2 missed 0/25 observational cubic B-spline CQR after discarding battery IV, Atacama 34.75 vs 28.89 / Copiapo 7.01 vs 39.08, |t_Z|=33.18 [L175]; Step 3 made 25/25 exact Matern-3/2 Kalman MLE + Rice [R266]; IF 10/10; 0 catches; 0.0 surface loss). Holistic Audit v6 PASSED score 5/5 (Run 1 0.10 strict without saved workbook files / 0.35 substantive upper bound < 0.50; 0 failed checks; correctness passed; determinism pinned; 3 independent hard steps; heaviest 25%, largest item 15%; must_fix: none; Routes: SUBMIT). Emitted mandatory ## How is each model stumped? directly after ## Final Recommendation in submission.md via generator/writeup.py (md5 222546d9c496eb415abf8741d07301e8; stump_block_check PASS 1,287 words, figures_check PASS 274/0 absent, steps_block_check PASS, checks 174/174 PASS; target.zip, task33_golden.zip, and prompt.txt untouched)."
+    },
+    {
+      "date": "2026-12-17",
+      "event": "Platform Holistic Audit v6 on Architecture 9: correctness passed, 3 independent hard steps, 0 banned lessons, prompt & fairness passed, 1 blocking must_fix (add operational SCADA log fact for 2022-2026 dome-heater battery-reserve throttling + manual dew/frost boosts -> SF8). At author's request, upgrading to Architecture 10 (keeping proven Step 1, pinned Step 2 with SF8, and 425-char prompt.txt untouched, while replacing cracked Step 3 Matern-3/2+Rice [R266] with a virgin multi-layer frontier-hard stump)."
+    },
+    {
+      "date": "2026-12-18",
+      "event": "architecture 10 designed by stump-architect: retained proven v9 Step 1 (dated_cause_by_own_metric) and Step 2 (structural_quantile_ivqr_scale_shift + SF8 battery-shelter isolation pin) bit-for-bit, replaced cracked v9 Step 3 (R266 Matern-3/2+Rice) with virgin multi-layer non-separable Ackerberg-Caves-Frazer Markovian physical-servo state inversion (ackerberg_caves_frazer_markov_transmission + SF5 PMO6 hardware-physics pin). generator/core.py seed 3309 CORE PASS level 5 (32/32), 64/64 variants and 5/5 consecutive seeds (320/320) unanimous on Q07_2029Q1 (CLP 2,587.44 M/yr), 6/6 +-20% forcing holds; cards/task33.json upgraded to v10, DESIGN_NOTE.md rewritten with SF1..SF8, prompt.txt untouched."
     }
   ],
   "analysis_type": "Data Quality, Monitoring & Alerting",
   "level": 5,
   "call": "2029-Q1 (Q07_2029Q1, 7-quarter recurring primary recalibration interval; annualized equivalent QA cost CLP 2,226.24 M/yr vs 2028-Q4 CLP 2,288.19 M/yr [+61.94 M/yr] and 2029-Q2 CLP 2,259.00 M/yr [+32.76 M/yr])",
   "runs": {
-    "files": [
-      "runs/run1.md"
-    ],
+    "files": [],
     "single_response": true,
-    "run1": {
-      "file": "runs/run1.md",
-      "md5": "ba36327eb1275064436d3960327661af",
-      "saved": "2026-12-17",
-      "cut": "da4ffd8",
-      "duration": "1h 22m",
-      "resources": 201,
-      "score": null,
-      "call": "2029-Q2 (q = 8, CLP 2,185.19 M/yr; MISSED vs golden 2029-Q1 q = 7, CLP 2,226.24 M/yr)",
-      "counterfactual": 35.0,
-      "steps": {
-        "1": "missed (hard, 0/25, 0/6 sites in band; Huasco Bench 192.78 vs 306.18, Taltal Bluff 241.14 vs 76.44; exact 0.000 match to core.py one_fact_shortcut reversing 88 pairs upstream and dismissing 147 single-station downstream alerts; unfinished_or_dismissed; logged L174)",
-        "2": "missed (hard, 0/25, 0/6 sites in band; Atacama Crest 34.75 vs 28.89, Copiapo Mesa 7.01 vs 39.08; discarded 12,000-row 1-to-1 station_battery_reserve.tsv and fitted observational cubic B-spline QuantReg(0.90) self-confirmed by 10x5 CV, failing quantile exclusion at |t_Z|=33.18; method_shortcut; logged L175)",
-        "3": "made (hard, 25/25 substantive, 6/6 sites implied in band from exact state-space Matern-3/2 Kalman MLE + 28h leap-day transition + Rice formula; Atacama Q6 41.50 vs 41.52, Taltal Q6 5.67 vs 5.68; logged R266)"
-      }
-    },
+    "run1": null,
     "architecture_2": {
       "run1": {
         "file": "runs/arch2/run1.md",
@@ -352,30 +343,9 @@
       },
       "single_response": true
     },
-    "triage": {
-      "date": "2026-12-17",
-      "report": "runs/triage.md",
-      "verdict": "SUBMIT",
-      "single_response": true,
-      "run1_score": null,
-      "run1_counterfactual": 35.0,
-      "run2_score": null,
-      "hard_steps_missed": 2,
-      "classes": [
-        "unfinished_or_dismissed",
-        "method_shortcut"
-      ],
-      "catches": 0,
-      "surface_loss": 0.0,
-      "precedents_logged": [
-        "R266",
-        "L174",
-        "L175"
-      ],
-      "route": "SUBMIT"
-    },
-    "holistic": "runs/holistic_check_v6.md",
-    "verdict": "SUBMIT",
+    "triage": null,
+    "holistic": null,
+    "verdict": null,
     "history": [
       {
         "date": "2026-12-17",
@@ -500,6 +470,13 @@
       "task_id": "c6f70dbb-3c00-4e30-b929-7b4ebac53f24",
       "verdict": "Rebuild",
       "reason": "Reused additive 3-channel per-site threshold template, mixed ISO/DMY + retry-duplicate cleaning opening, F1-F3/drop-one/method-grid closeout, and retired MMPP lesson (state_dependent_observation_intensity); reviewer praised enclosure polarity and de-synopted spectral onset as worth carrying into a differently shaped task."
+    },
+    {
+      "date": "2026-12-17",
+      "architecture": 9,
+      "source": "platform Holistic Audit v6 (One Model)",
+      "reason": "determinism: not_pinned on Step 2 (no input file documented how 2022-2026 dome-heater power was set or battery isolation); also Response 1 cracked Step 3 (Matern-3/2 + Rice -> R266)",
+      "repair": "redesign_step3_and_pin_step2"
     }
   ],
   "prompt_rewritten": true,
@@ -783,44 +760,7 @@
       "pass1_fixes": "upgraded Ch2 to exact unbiased normalized deconvolution (ALP-BIN 279.60, ALP-KLO 98.40, 0.00 h match to judge); widened Ch3 bands to admit joint_w2/joint_free/pb_only/5-7 across all 7 stations (70/70 cells); added Rule 6 equations and total-flow ratio wrong approach; polished PDF Sec 4.1/5.2 and Cover_Notice unit definition"
     }
   },
-  "holistic": {
-    "date": "2026-12-17",
-    "mode": "holistic",
-    "single_response": true,
-    "report": "runs/holistic_check_v6.md",
-    "verdict": "passed",
-    "score": 5,
-    "failed_checks": [],
-    "rubric": {
-      "run1": 0.1,
-      "run1_substantive_upper_bound": 0.35,
-      "run2": null,
-      "mean": 0.1,
-      "stumped": true
-    },
-    "correctness": "passed",
-    "determinism": "pinned",
-    "steps": {
-      "independent": 3,
-      "hard": 3,
-      "labels": true,
-      "heaviest_share": 25,
-      "largest_item": 15
-    },
-    "first_break": {
-      "run1": "method_shortcut",
-      "run2": null
-    },
-    "must_fix": [],
-    "routes": "SUBMIT",
-    "md5": {
-      "prompt.txt": "cd726f47e78864dcbb7fd74745e5c863",
-      "target.zip": "2d574f4120b319890b591d6a220f7d62",
-      "submission.md_audited": "236a02d61f0285af7b24507f3f468d21",
-      "submission.md_with_stump_block": "222546d9c496eb415abf8741d07301e8",
-      "runs/run1.md": "ba36327eb1275064436d3960327661af"
-    }
-  },
+  "holistic": null,
   "approved": null,
   "submitted": null,
   "judge": null,
@@ -1036,5 +976,46 @@
     },
     "v6_prices": "golden 100; single hard step lost 60/60/60; any two lost 35/35/35; single fixed on reflex 35/35/35; reflex 10; rigorous 10; cutoff 10; generous 10; hedge 10",
     "robustness": "64/64 variants unanimous Q07_2029Q1 (min clearance 60.87 M vs Q06 [15.39x], 29.51 M vs Q08 [7.25x]); 6/6 +-20% forcing holds; 5/5 consecutive seeds 3309..3313 unanimous Q07_2029Q1"
+  },
+  "architecture_10_core": {
+    "seed": 3309,
+    "decision": "Q07_2029Q1 (2029-Q1, 7-quarter recurring cycle)",
+    "annualized_cost_clp_m": 2587.44,
+    "q06_cost_clp_m": 2648.41,
+    "q08_cost_clp_m": 2629.76,
+    "k_mob_m": 1820.0,
+    "c_bb_m": 1.32,
+    "c_spec_m": 2.02,
+    "c_disp_m": 1.16,
+    "step1_frozen": {
+      "huasco_bench_h_yr": 306.18,
+      "taltal_bluff_h_yr": 76.44,
+      "h_up": 854.64,
+      "h_down": 185.11
+    },
+    "step2_frozen": {
+      "atacama_crest_q90_wm2": 28.89,
+      "copiapo_mesa_q90_wm2": 39.09
+    },
+    "step3_v10_acf": {
+      "lesson": "ackerberg_caves_frazer_markov_transmission",
+      "atacama_crest_q6": 56.74,
+      "taltal_bluff_q6": 8.02,
+      "network_q6": 190.04,
+      "network_q7": 259.17,
+      "bK": 0.2302,
+      "bL": 1.5523,
+      "bKL": 0.2386,
+      "gWL": 0.5328,
+      "s1_r2": 0.8164,
+      "s1_resid_ac1": -0.0041,
+      "m_norm_golden": 0.0089,
+      "m_norm_add_acf": 0.2645,
+      "m_norm_ols": 0.576
+    },
+    "corelib": "CORE PASS level 5 (32/32)",
+    "variants_64": "64/64 unanimous Q07_2029Q1",
+    "forcing_20pct": "6/6 HOLD Q07_2029Q1",
+    "seeds_3309_3313": "5/5 seeds x 64 = 320/320 unanimous Q07_2029Q1"
   }
 }
