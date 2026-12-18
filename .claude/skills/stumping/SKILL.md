@@ -5,6 +5,19 @@ description: Design where a Sulfur task is hard: analytical or methodological st
 
 # Stumping
 
+> **RED FLAG (HARD BAN, 2026-12-17): NO PLANTED MODEL RACES OR GENERATED DECIDING FORMULAS**
+> (`guidelines/client/planted-model-races-2026-12-17.md`).
+> STOP immediately if EITHER answer is YES:
+> 1. Did I write code that generates the columns the answer depends on, using a formula I chose?
+> 2. Does the winning model come from a contest (holdout error, BIC, CV, diagnostic tests) I set up so my formula wins?
+>
+> **NO LOOPHOLES:** Multi-stream generated formulas picked by in-sample diagnostic tests (Example 17), pure
+> identification arguments (Example 27), graduate econometrics (Examples 6/8/10/15/19/26/27), or real public data used
+> only as a side check alongside generated deciding streams (Example 27) are ALL sent back. Anchor every deciding step
+> in **REAL PUBLIC DATA (mess included)** using **steps of genuinely different kinds** (definition forced by real data,
+> real cross-record reconciliation gap, at most ONE process-grounded model choice). Enforced as a hard `BLOCK` by
+> `template_check.py`.
+
 Where a task is hard, proved on paper before any pack exists. The bar, the banned family and the standing rules are
 in `CLAUDE.md`; the spec is `guidelines/client/guidelines-2026-12-07.md` with its in-task check
 `guidelines/client/quality-checks/holistic-audit-v6-2026-12-07.md`. References: `references/client-examples-2026-12-08.md`

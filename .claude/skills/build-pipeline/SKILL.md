@@ -5,10 +5,20 @@ description: "The stage machine from an assigned Sulfur domain and analysis type
 
 # Build pipeline
 
+> **RED FLAG (HARD BAN, 2026-12-17): NO PLANTED MODEL RACES OR GENERATED DECIDING FORMULAS**
+> (`guidelines/client/planted-model-races-2026-12-17.md`).
+> STOP ANY STAGE IMMEDIATELY if EITHER answer is YES:
+> 1. Did code generate the columns the answer depends on, using an author-chosen formula?
+> 2. Does the winning model come from a contest (holdout RMSE/MAPE/Brier, BIC, CV, or diagnostic tests) set up so an author formula wins?
+>
+> Every build from 2026-12-17 onward MUST use **REAL PUBLIC DATA that decides the answer** and **steps of genuinely
+> different kinds** (at most ONE process-grounded estimate; zero rule-file model contests). Enforced as a hard `BLOCK`
+> inside `template_check.py` (run by `precut.py` at Stage 2, `gates.py` at Stages 3 and 5, and `/approve` before upload).
+
 Every gate is a script's exit status or a thread's verdict; nothing with a token cost runs before the free gates pass,
 and nothing in-house solves the task (`CLAUDE.md`, the STOP block). The free gates run in one pass with one summary:
 `python3 .claude/skills/build-pipeline/gates.py taskNN` (precut, effort, tells, voice, leak, figures, stump, steps,
-containers, heart, surface, and cut: a `target.zip` beside `target/` holds exactly `target/`, since the judge, the
+containers, heart, surface, template, and cut: a `target.zip` beside `target/` holds exactly `target/`, since the judge, the
 leak reader and the platform read the zip); `--full` adds the generator's `checks.py`, `verify.py` and two
 byte-identical rebuilds.
 

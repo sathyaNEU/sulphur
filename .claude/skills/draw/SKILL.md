@@ -8,10 +8,21 @@ effort: xhigh
 
 # /draw
 
+> **RED FLAG (HARD BAN, 2026-12-17): NO PLANTED MODEL RACES OR GENERATED DECIDING FORMULAS**
+> (`guidelines/client/planted-model-races-2026-12-17.md`).
+> STOP before designing if either answer is YES:
+> 1. Did I write code that generates the columns the answer depends on, using a formula I chose?
+> 2. Does the winning model come from a contest (holdout error, BIC, CV, diagnostic tests) I set up so my formula wins?
+>
+> **Build on REAL PUBLIC DATA where the real data decides the answer**, with steps of genuinely different kinds
+> (real-data definition, real cross-source reconciliation gap, at most ONE process-grounded estimate). Removing holdout
+> wording or hiding planted identification steps across generated streams (Examples 17 and 27) is STILL sent back and
+> BLOCKed mechanically by `template_check.py`.
+
 Do the stump architect's work for `$ARGUMENTS` in this thread: read `.claude/agents/stump-architect.md` and follow it
 as written, with `stumping` as the rule behind it. The only difference from the spawned agent is that you commit.
-Invent three virgin candidates from first principles in the assigned domain's real observation and data-generating
-process (`stumping/references/client-examples-2026-12-08.md` calibrates depth only, never a menu of moves to copy;
+Invent three virgin candidates from first principles on real public datasets in the assigned domain
+(`stumping/references/client-examples-2026-12-08.md` calibrates depth only, never a menu of moves to copy;
 **NEVER read, inspect, or borrow from any other task's `DESIGN_NOTE.md`, `core.py`, `runs/`, or winning `L###`
 mechanisms**; use `guard.py`, `skeleton.py`, and `precedents.json` `R###` reflexes strictly as a negative blocklist).
 Take the first core that clears level 4 (default level 5) with its margin and mathematical identifiability proved, and

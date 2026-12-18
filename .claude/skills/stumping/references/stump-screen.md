@@ -1,21 +1,33 @@
 # The stump screen: a checklist on paper, before any code
 
-Run at the draw, before the card is registered. Invent three virgin candidates from first principles in this assigned
-domain's own observation and data-generating process (never pick from a shared menu, never copy from
+> **RED FLAG GATE (HARD BAN, 2026-12-17, `guidelines/client/planted-model-races-2026-12-17.md`):**
+> **KILL ANY CANDIDATE IMMEDIATELY ON PAPER** if EITHER answer is YES:
+> 1. **Does author code generate the outcome columns the answer depends on, using an author-chosen formula?**
+> 2. **Does the winning model come from a contest (holdout RMSE/MAPE/Brier, BIC, CV, or diagnostic tests) set up so an author formula wins?**
+>
+> **ZERO EXCEPTIONS:** Removing the holdout wording, using in-sample diagnostics (Example 17), hiding planted
+> identification steps across generated streams (Example 27), using real public data only as a side gate (Example 27),
+> or using graduate formulas (SAR, HMM, ARFIMA, GARCH-X, GMM, Heckman, Bai IFE, Hawkes, LOO-JIVE) is STILL sent back.
+> Every surviving candidate MUST rest on **REAL PUBLIC DATA deciding the answer**, with **steps of genuinely different
+> kinds** (real-data definition, real cross-record reconciliation gap, at most ONE process-grounded model choice).
+
+Run at the draw, before the card is registered. Invent three virgin candidates from first principles on real public
+datasets in this assigned domain (never pick from a shared menu, never copy from
 `client-examples-2026-12-08.md`, and **never read or port another build's `runs/` or winning `L###` stumps**): name
-the part of the estimand no record holds, the parameter or structural quantity a run must estimate and its default, the
-second record or internal law that refutes the default without scoring the target, and what each route files. A paper
-NO is final on two grounds only: the fix is complete once named (a catch), or one sentence rescues two candidates. Any
+the exact public source(s), the definition/reconciliation/modeling challenge in the real records, the default or hurried
+route, and what each route files. A paper NO is final on three grounds: it fails the 2026-12-17 Planted Model Races
+gate above, the fix is complete once named (a catch), or one sentence rescues two candidates. Any
 other doubt is a route, coded in `generator/core.py` and priced; the candidate dies only where it files the golden's
 call or earns over the bar. Keep the two or three strongest no one sentence rescues together, and build the first set
 that clears level 4 (default level 5) with its margin and mathematical identifiability proved (the table may go in the
 note's optional `## Stump screen`).
 
-**0. The world.** Name the estimand (population, members not yet observed, outcome, window, unit). It dies if (a) a
-shipped monitor, register or routine sample observes the outcome at a deciding member, or a quantity the field's
-reference method turns into it; (b) an account or a simple sum of shipped records closes on a deciding member's total;
-or (c) the option's lever is a shipped series and the outcome is observed at the deciding members. It lives only where
-each instrument sees a different part and none closes the whole (a network total ships only as the falsification check).
+**0. The real public data and world.** Name the real public source(s) (agency, dataset ID/URL, license, pull date) and
+the estimand (population, outcome, window, unit). It dies immediately if generated code creates the deciding columns,
+or if (a) a shipped table directly prints the deciding figure, (b) a simple sum of shipped records closes the call
+without genuine analytical work, or (c) the task repeats model selection across streams. It lives where real public
+records force distinct analytical steps (definition, cross-source reconciliation gap, and at most one process-grounded
+model estimate) that each change the call.
 
 Every kept candidate answers yes to each line:
 - [ ] 1. **A move the runs lose, not a fix they know.** The step left once named, in one clause, still needs a fitted

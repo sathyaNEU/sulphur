@@ -58,6 +58,11 @@ Pinning-list conventions (never the golden's values) to vary the field's ways; a
 8. **Zero template closeout in answer blocks** (client audit 2026-12-13): if `submission.md` recites internal
    generator boilerplate (`F1`/`F2`/`F3` closed-archive checklists, "drop-one lattice", "Cartesian method grid", or
    "0/N flips") instead of plain domain reasoning, flag it as a `FIX_NOW` wording cleanup.
+9. **RED FLAG: Zero planted model-selection contests** (client policy 2026-12-17, `guidelines/client/planted-model-races-2026-12-17.md`):
+   if any shipped governing document prescribes a model-selection contest (e.g., "select the specification with the lowest
+   holdout RMSE / MAPE / Brier / deviance / BIC / cross-validation score") OR if the Step-by-Step adjudicates multiple
+   streams via a reference-only holdout/BIC/diagnostic contest over author-generated columns, flag it immediately as
+   **`SEND_BACK`** (client immediately rejects planted model races; requires rebuilding on real public data).
 
 **Report**, short where a step passes: **Verdict** DETERMINISTIC or NOT_DETERMINISTIC (DETERMINISTIC with
 SOLUTION_WRONG when the call is forced and only the blocks need repair; not_pinned is NOT_DETERMINISTIC).

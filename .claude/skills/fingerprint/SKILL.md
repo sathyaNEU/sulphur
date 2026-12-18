@@ -5,6 +5,13 @@ description: "The anti-repeat guard: every build has a fingerprint card under ca
 
 # Fingerprint
 
+> **RED FLAG (HARD BAN, 2026-12-17): NO PLANTED MODEL RACES OR GENERATED DECIDING FORMULAS**
+> (`guidelines/client/planted-model-races-2026-12-17.md`).
+> `template_check.py` now enforces two hard `BLOCK` rules (`template.planted_model_race_generated` and
+> `template.planted_model_race_contest`) refusing any build drawn on or after `2026-12-17` that generates deciding
+> columns via author-chosen formulas or prescribes a holdout/BIC/CV/diagnostic-test model contest in shipped files
+> (and emits loud `WARN` flags on older live non-APPROVED builds). Always anchor deciding steps in **REAL PUBLIC DATA**.
+
 The cheapest place to stop a repeat is before the first file exists. Everything here is mechanical and free; it
 spawns nothing. A card (`cards/taskNN.json`) records identity, never outcome (status lives in `pipeline.json`),
 except `lineage`, which keeps each dead architecture's driver and fate. The approved builds, one row each in

@@ -5,36 +5,55 @@ description: Build the input pack under target/ from a generator that simulates 
 
 # Building the input pack
 
+> **RED FLAG (HARD BAN, 2026-12-17): NO GENERATED DECIDING OUTCOME COLUMNS OR PLANTED MODEL RACES**
+> (`guidelines/client/planted-model-races-2026-12-17.md`).
+> **THE OLD "GENERATED PROCESS-SIMULATION HOUSE ROUTE" IS PERMANENTLY RETIRED FOR DECIDING OUTCOME DATA.**
+> STOP IMMEDIATELY if your build answers YES to EITHER question:
+> 1. **Did I write code (`pack.py` / `build.py` / `core.py`) that generates the columns the answer depends on, using a formula I chose?**
+> 2. **Does the winning model come from a contest (holdout error, BIC, cross-validation, diagnostic tests) set up so my formula wins?**
+>
+> **MANDATORY RULE:** Every build from 2026-12-17 onward MUST package **REAL PUBLIC DATA from credible public agencies
+> or publishers (mess included)** where the **REAL PUBLIC DATA ITSELF DECIDES THE ANSWER** (with exact source agency,
+> dataset ID/URL, pull date, and license recorded in `metadata.json`). Using real public files only for a side gate
+> while generated streams make the call (Example 27) is STILL sent back and BLOCKed by `template_check.py`.
+
 The prompt names the decision; the pack is the task. Every graded figure reproduces from the bundle at zero drift,
 and every defensible rival lands in its band or is ruled out by a shipped fact.
 
-**Before you start.** The card is registered clear of BLOCK, `DESIGN_NOTE.md` passes `stumping/precut.py` and its
-`## Tried and rejected` is read. The build is boxed at 1.5 hours: fix every finding in one generator pass, re-run
-only what a fix touched, and run every free gate at once with `python3 .claude/skills/build-pipeline/gates.py taskNN`.
+**Before you start.** The card is registered clear of BLOCK, `DESIGN_NOTE.md` passes `stumping/precut.py` and
+`fingerprint/template_check.py` (0 BLOCK, including `template.planted_model_race_*`), and its `## Tried and rejected`
+is read. The build is boxed at 1.5 hours: fix every finding in one generator pass, re-run only what a fix touched, and
+run every free gate at once with `python3 .claude/skills/build-pipeline/gates.py taskNN`.
 
 ## 1. Scope
 
-One domain, one task type, the assigned analysis type. The pack ships the raw material the field's own analysis runs
-on, at row level (both groups and the totals a bridge reconciles to; a baseline and an ops log; assignment records
-and the confounder as a column; history to hold out; disagreeing sources with crosswalks; a pipeline's own records).
+One domain, one task type, the assigned analysis type. The pack ships the real public raw material the field's own
+analysis runs on, at row level (multi-source agency extracts, official registers, operational time series, financial
+filings, crosswalks, and publisher codebooks or governing business policy docs).
 A deciding computation that is a sort, filter, join or stated score over shipped columns goes back to design.
 
-## 2. Sourcing: data that behaves like the real thing throughout
+## 2. Sourcing: REAL PUBLIC DATA that decides the answer (2026-12-17 mandatory rule)
 
-Generated (the house route: the generator simulates the organisation's systems and the people and physics behind
-them) or public, used as is, with its publisher's own documentation. Asserted in the generator:
-1. **Process first.** How each file's rows come to exist (who records them, when, by which route, what they cannot
-   see) is simulated; difficulty falls out of the process, never out of an effect placed for a result.
-2. **Many genuine patterns and noise** (seasonality, trend, overdispersion, unit heterogeneity, correlated shocks):
-   three or more, named in the note's `Genuine patterns:` line, across the whole dataset.
-3. **Several genuine problems of different kinds**, each from a process step (a meter swap, a schema change, a late
-   fact, a revised vintage), plus benign oddities that decide nothing.
-4. **Nothing only where it decides.** Every factor a result needs sits across the units the way its process would
-   put it; `checks.py` asserts its footprint outside the deciding units. Breadth is real: many units or series.
-5. **No generator setting in sight.** Effects ramp and vary by unit; physical limits hold in every row; a recording
-   window cuts and never clamps. `construction_tells.py taskNN` screens the pack for the coded tells.
-6. **Never fabricate, corrupt, pad or truncate** to make difficulty. A constructed document runs two to four pages;
-   AI writes simulators and transforms, never the empirical records.
+**Real public data from credible agencies/publishers (used as-is or deterministically packaged/subsetted without
+fabricating deciding outcome columns)** is the **ONLY permitted route for deciding data** from 2026-12-17 onward
+(examples: EIA-861/923/930, FERC Form 1, ENTSO-E, Elia, Ofgem, US Census, BLS, SEC EDGAR, CMS, NOAA, Eurostat, USGS,
+FAA/BTS, OECD, World Bank, UK ONS, national treasuries and grid operators).
+1. **Real data decides the answer.** Every column that determines a hard step's result and the final recommendation MUST
+   come from verifiable real public records, NEVER from `np.random` / author-written formulas simulating outcomes.
+2. **Real publisher mess included.** Preserve the real source's actual quirks (missing flags, vintage restatements,
+   unit conventions, crosswalk gaps, reporting-boundary differences, publisher footnotes) instead of injecting synthetic
+   boilerplate mess.
+3. **Transparent provenance in `metadata.json`.** Every file in `target/` MUST record its real public `source` (agency +
+   dataset title + URL/identifier), `pull_date`, `license`, and deterministic packaging script (never "Synthetic",
+   "Simulated operational archive", or "process model" for deciding files).
+4. **No planted model contests in governing documents.** Governing PDFs/memos pin only business WHAT definitions
+   (decision rule, threshold, population, window, scope, exclusions, cost/price basis). NEVER write holdout RMSE/MAPE/
+   Brier, BIC, CV, or diagnostic-test model-selection rules into any shipped document (`template.planted_model_race_contest`).
+5. **Reproducible packaging, zero fabrication.** `pack.py` / `build.py` may deterministically download/unpack/slice/
+   package cached real public extracts and compile the business-scope governing brief, asserting row counts and checksums,
+   NEVER fabricating, corrupting, padding, or generating outcome series from author-chosen formulas.
+6. **Legacy synthetic builds pre-2026-12-17** are grandfathered ONLY if already `APPROVED`; any live unapproved build
+   with synthetic deciding data is flagged by `template_check.py` and must be rebuilt on real public data before upload.
 
 ## 3. Roles and the input gates
 

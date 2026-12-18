@@ -16,14 +16,40 @@ never solves it. The determinism judge replays the client's Holistic Audit v6: d
 before the platform run, holistic mode once Response 1 is saved (grading Run 1 alone under the v6 No-output rule when
 no Run 2 exists).
 
-## The client's bar (the spec of 2026-12-07)
+## RED FLAG (HARD BAN, 2026-12-17): NO PLANTED MODEL RACES OR GENERATED DECIDING FORMULAS
 
-Client text, which wins over any skill: `guidelines/client/guidelines-2026-12-07.md`,
+**STOP AND READ BEFORE EVERY DRAW, BUILD, OR SUBMISSION (`guidelines/client/planted-model-races-2026-12-17.md`).**
+The client now immediately sends back ANY task where the deciding step is finding a formula the author planted in data
+the author generated (27 returned examples across utilities, banking, transit, SaaS, healthcare, public finance, cloud,
+and survey operations). **Before starting or submitting ANY task, answer two mandatory disqualification questions:**
+
+1. **Did I write code that generates the columns the answer depends on, using a formula I chose?**
+2. **Does the winning model come from a contest (holdout error, BIC, cross-validation, or diagnostic tests) that I set up so my formula wins?**
+
+**If EITHER answer is YES: STOP IMMEDIATELY AND REBUILD.** Do NOT edit, patch, or submit. Explicitly closed loopholes
+that are STILL sent back:
+- Replacing holdout RMSE with BIC, cross-validation, or in-sample diagnostic tests (`ARCH-LM`, `RESET`, `Hansen`, `LRT`) -> **SENT BACK** (Examples 5, 17, 19).
+- Removing the contest entirely so each generated stream hides one planted identification step (IV, lag confounding, composite blocking key, structural equation) -> **SENT BACK** (Example 27).
+- Mixing real public data as a side gate while generated streams decide the answer -> **SENT BACK** (Example 27).
+- Using advanced/graduate planted formulas (SAR, Markov switching, ARFIMA, INGARCH, GARCH-X, GMM, Heckman, Bai IFE, LSTAR, Hawkes, LOO-JIVE, Ising, control functions) -> **SENT BACK**.
+- Adding more streams, ledger tie-outs, or Monte Carlo uncertainty ranges -> **DOES NOT FIX IT**.
+
+**What to build instead (binding for every draw/build from 2026-12-17 onward):**
+- **Real data from credible public sources (mess included)** where the **REAL PUBLIC DATA ITSELF DECIDES THE ANSWER**.
+- **Steps of genuinely different kinds** that each matter: a definition the real data forces, a reconciliation across real records that uncovers a real gap, and an estimate whose method follows from how the real process works.
+- **At most ONE model-choice step**, decided by reasoning about the real process (never the deciding formula-hunt step, never won by an author-planted formula, never repeated across streams, and NEVER governed by a rule-file holdout/BIC/CV contest).
+- Enforced mechanically as a hard `BLOCK` by `python3 .claude/skills/fingerprint/template_check.py taskNN` (`template.planted_model_race_generated` and `template.planted_model_race_contest`).
+
+## The client's bar (the spec of 2026-12-07 + 2026-12-17)
+
+Client text, which wins over any skill: `guidelines/client/planted-model-races-2026-12-17.md` (**HIGHEST-PRIORITY BAN**),
+`guidelines/client/guidelines-2026-12-07.md`,
 `batch-5-announcement-2026-12-07.md`, `deep-reasoning-2026-12-07.md`, `quality-checks/holistic-audit-v6-2026-12-07.md`,
 `quality-checks/input-files-2026-12-07.md`, `project-lead-review-2026-11-09.md`, `review-guide-2026-12-08.md` (how
-the review reads a task, the pre-submit checklist, why tasks come back), and
+the review reads a task, the pre-submit checklist, why tasks come back),
 `overused-stumping-strategies-2026-12-11.md` (all 55 closed strategies, closed settings, and James's 2026-12-11 ruling
-that no independent step may rely on an overused strategy to decide whether that step passes or fails). **The example
+that no independent step may rely on an overused strategy to decide whether that step passes or fails), and
+`anti-templating-audit-2026-12-13.md`. **The example
 sources** are the handbook export `guidelines/client/examples-and-prompts-2026-12-08.md` (17 end-to-end examples,
 example prompts by domain group) and the review guide's two accepted examples (FX hedges, retail media), summarized in
 `.claude/skills/stumping/references/client-examples-2026-12-08.md` (**depth calibration only**, never a menu of moves
@@ -65,8 +91,8 @@ or templates to copy).
 - **Every definition the call depends on is pinned** in a shipped governing document (and stated concisely in the prompt
   only for the core decision and threshold), the business meaning and never the method: the decision rule and its test,
   the population the golden prices (never a group it recounts), the basis and window, what each quantity means, how the
-  results combine, cost and price conventions, exclusions, and the historical-accuracy criterion for choosing among valid
-  specifications (filed in the governing document in plain operational words, never as a canned LLM hedge in `prompt.txt`).
+  results combine, cost and price conventions, and exclusions. NEVER write a model-selection contest rule (lowest
+  holdout RMSE/MAPE/Brier, BIC, CV, or diagnostic-test winner) into any shipped governing document (`planted-model-races-2026-12-17.md`).
   A second defensible recommendation means a pin is missing. Every figure the blocks claim, a shortcut's included,
   reproduces from the shipped files.
 - **Mathematical identifiability (zero observational equivalence):** every hard step must be uniquely identified by the
@@ -132,9 +158,14 @@ or templates to copy).
   ships the ingredients of the field's textbook chain, the whole chain is one reflex; no golden constant only the
   generator knows; a landed scaffold is never re-pointed.
 
-## Banned: one hidden or planted thing, closed strategies, cross-task borrowing, or reused frames
+## Banned: planted model races, generated deciding formulas, closed strategies, cross-task borrowing, or reused frames
 
-Rule application; data semantics (one field, clause, population or window read one way); a planted defect or decoy;
+**Planted model races and author-generated deciding formulas (HARD BAN, 2026-12-17, `guidelines/client/planted-model-races-2026-12-17.md`):**
+NEVER write code that generates deciding outcome columns using author-chosen formulas, NEVER set up a model-selection
+contest (holdout RMSE/MAPE/Brier/deviance, BIC, cross-validation, or in-sample diagnostic tests) in a governing doc or
+reference answer, NEVER hide one planted identification step per generated stream (Example 27), and NEVER use real
+public data merely as a side check while generated streams decide the call (`template.planted_model_race_generated`,
+`template.planted_model_race_contest`); rule application; data semantics (one field, clause, population or window read one way); a planted defect or decoy;
 a shallow hidden factor (a constructed confounder, subgroup or timing break one sentence makes routine, or one that
 sits only in the deciding units); a replay of a published figure; a single-fact surface stump; an unpinned ambiguity
 (two defensible readings with different answers or observationally equivalent latent/SEM models); only one hard step;
@@ -158,17 +189,18 @@ varied trap verification modes, domain-native data formats/hygiene, and authenti
 step count:** prioritize at least **two maximum-craft, genuinely novel, non-templated hard steps** (carrying >= 50-55
 pts + 15 REC so missing both lands <= 35/100); never bolt on a recycled or templated 3rd/4th channel just to pad step
 count (a clean, genuinely new non-templated 3rd demanding step is strictly preferable as a last resort to a templated
-3rd step). **Post-architect clone gate (mandatory):** immediately after `stump-architect` finishes Stage 2, run
-`python3 .claude/skills/fingerprint/template_check.py taskNN` (also wired into `precut.py` and `gates.py`); never commit
-`DRAWN` or proceed to Stage 3 if it BLOCKs.
+3rd step). **Post-architect clone & planted-race gate (mandatory):** immediately after `stump-architect` finishes
+Stage 2, run `python3 .claude/skills/fingerprint/template_check.py taskNN` (also wired into `precut.py` and
+`gates.py`); never commit `DRAWN` or proceed to Stage 3 if it BLOCKs.
 
 ## Data, deliverables, asks and answer blocks
 
-- **Data** (`dataset-generation`): the generator simulates the real process, so the files carry genuine patterns,
-  noise, problems made by the process and benign oddities; no effect is added only where it decides. 10 or more real,
-  usable files in 2 or more categories; 2 large messy CSVs (one of 20,000 rows or more, one of 10 to 20 printed pages
-  or more); 2 or more unlabelled distractors; cross-file reasoning; source, pull date and license in `metadata.json`
-  (outside the ZIP); nothing LLM-generated, padded or carrying build residue. Public data used as is is welcome.
+- **Data** (`dataset-generation`): **REAL PUBLIC DATA from credible agencies/publishers (mess included) MUST decide the
+  answer** (`guidelines/client/planted-model-races-2026-12-17.md`; synthetic generators producing deciding columns from
+  author-chosen formulas are permanently banned). 10 or more real, usable files in 2 or more categories; 2 large messy
+  CSVs (one of 20,000 rows or more, one of 10 to 20 printed pages or more); 2 or more unlabelled distractors;
+  cross-file reasoning; exact real agency source, dataset ID/URL, pull date and license in `metadata.json` (outside the
+  ZIP); nothing LLM-generated, fabricated, padded or carrying build residue.
 - **Deliverables:** a CSV, a workbook and at most a deck (a written document only where the reader could not use
   those); the call on the workbook's first sheet or the deck's first slide. The golden ZIP holds exactly the files the
   prompt requests, one set of numbers everywhere.

@@ -1,33 +1,40 @@
 #!/usr/bin/env python3
-"""template_check.py -- Mandatory post-architect structural clone & anti-template gate (2026-12-13).
+"""template_check.py -- Mandatory post-architect planted-model-race, structural clone & anti-template gate (2026-12-13 / 2026-12-17).
 
     python3 .claude/skills/fingerprint/template_check.py taskNN
     python3 .claude/skills/fingerprint/template_check.py --all
     python3 .claude/skills/fingerprint/template_check.py --selftest
 
 Run immediately after stump-architect finishes Stages 0-2 (before Stage 3 pack generation) and again
-inside precut.py and gates.py. Refuses any draw (drawn >= 2026-12-13, not APPROVED/RETIRED) that
-reuses the client-banned 9-submission house skeleton (guidelines/client/anti-templating-audit-2026-12-13.md)
-or clones the structural shape of an existing live, submitted, or approved build.
+inside precut.py and gates.py. Refuses any draw (drawn >= 2026-12-17, not APPROVED/RETIRED) that
+violates the 2026-12-17 Planted Model Races policy (guidelines/client/planted-model-races-2026-12-17.md),
+and any draw (drawn >= 2026-12-13, not APPROVED/RETIRED) that reuses the client-banned 9-submission
+house skeleton (guidelines/client/anti-templating-audit-2026-12-13.md) or clones an existing build.
 
-Seven structural checks:
-  1. template.parallel_channels   BLOCK  per-unit sum of 3-4 parallel additive channels (thresholded,
-                                         capped, budgeted, OR ranked) or banned/missing combination_structure
-  2. template.cleaning_boilerplate BLOCK  >=3 of 4 boilerplate opening tells (mixed ISO/day-first dates,
-                                         exact batch retry duplicates, TEST/CANCELLED/SANDBOX rows,
-                                         generic administrative CSV distractor pair) or exact Layer-1 clone
-  3. template.closeout_scaffold   BLOCK  F1/F2/F3 closed-archive scaffold, drop-one lattice, or Cartesian
-                                         method grid leaking into Build brief goldens, submission.md, or XLSX
-  4. template.structural_clone    BLOCK  6-axis structural vector (combination_structure, decision_form,
-                                         unit_grain, input_format_mix, deliverable_set, cleaning_archetype)
-                                         repeats combination_structure+decision_form of last 4 draws or any
-                                         approved/submitted build, or matches >=4/6 axes of any live build
-  5. template.skeleton_guard      BLOCK  any hard BLOCK from skeleton.py (closed strategies, Fellow-ID
-                                         approved/retired lessons incl. state_dependent_observation_intensity,
-                                         in-flight RUNS collision, house shell, or skeleton clone)
-  6. template.rubric_balance      WARN/  step shares + REC (15) + IF (10) mismatch from 100 or <2 hard steps
-                                  BLOCK  unable to hold a 2-hard-step miss <= 45/100
-  7. template.format_monoculture  WARN   pack relies solely on flat CSVs + 1 PDF without format diversity
+Eight structural and provenance checks:
+  1. template.parallel_channels           BLOCK  per-unit sum of 3-4 parallel additive channels (thresholded,
+                                                 capped, budgeted, OR ranked) or banned/missing combination_structure
+  2. template.cleaning_boilerplate        BLOCK  >=3 of 4 boilerplate opening tells (mixed ISO/day-first dates,
+                                                 exact batch retry duplicates, TEST/CANCELLED/SANDBOX rows,
+                                                 generic administrative CSV distractor pair) or exact Layer-1 clone
+  3. template.closeout_scaffold           BLOCK  F1/F2/F3 closed-archive scaffold, drop-one lattice, or Cartesian
+                                                 method grid leaking into Build brief goldens, submission.md, or XLSX
+  4. template.structural_clone            BLOCK  6-axis structural vector (combination_structure, decision_form,
+                                                 unit_grain, input_format_mix, deliverable_set, cleaning_archetype)
+                                                 repeats combination_structure+decision_form of last 4 draws or any
+                                                 approved/submitted build, or matches >=4/6 axes of any live build
+  5. template.skeleton_guard              BLOCK  any hard BLOCK from skeleton.py (closed strategies, Fellow-ID
+                                                 approved/retired lessons incl. state_dependent_observation_intensity,
+                                                 in-flight RUNS collision, house shell, or skeleton clone)
+  6. template.rubric_balance              WARN/  step shares + REC (15) + IF (10) mismatch from 100 or <2 hard steps
+                                          BLOCK  unable to hold a 2-hard-step miss <= 45/100
+  7. template.format_monoculture          WARN   pack relies solely on flat CSVs + 1 PDF without format diversity
+  8a. template.planted_model_race_generated BLOCK deciding outcome columns come from author-generated/simulated data
+                                                  or RNG formulas instead of verified real public data (2026-12-17 ban;
+                                                  WARN on pre-2026-12-17 live builds)
+  8b. template.planted_model_race_contest   BLOCK shipped governing document or design note sets up a model-selection
+                                                  contest (lowest holdout RMSE/MAPE/Brier, BIC, CV, or diagnostic-test
+                                                  winner; 2026-12-17 ban; WARN on pre-2026-12-17 live builds)
 
 Zero token cost; spawns no agent; exit 0 on PASS/WARN, exit 1 on any BLOCK.
 """
@@ -42,6 +49,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent.parent
 CARDS_DIR = HERE / "cards"
 ENFORCE_FROM = "2026-12-13"
+PLANTED_RACE_FROM = "2026-12-17"
 
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
@@ -343,6 +351,179 @@ def _check_rubric_balance(note_text, tdir):
     return findings
 
 
+def _read_pdf_text(path, limit=40000):
+    """Best-effort PDF text extraction without hard external dependencies."""
+    try:
+        import pypdf
+        reader = pypdf.PdfReader(str(path))
+        chunks = [p.extract_text() or "" for p in reader.pages[:20]]
+        return "\n".join(chunks)[:limit]
+    except Exception:
+        pass
+    try:
+        import fitz
+        doc = fitz.open(str(path))
+        chunks = [doc[i].get_text() for i in range(min(len(doc), 20))]
+        doc.close()
+        return "\n".join(chunks)[:limit]
+    except Exception:
+        pass
+    try:
+        import pdfplumber
+        with pdfplumber.open(str(path)) as pdf:
+            chunks = [(p.extract_text() or "") for p in pdf.pages[:20]]
+            return "\n".join(chunks)[:limit]
+    except Exception:
+        return ""
+
+
+_SYNTH_META_RE = re.compile(
+    r"\b(?:synthetic|simulated\s+(?:operational|historical|market|grid|hospital|bank|transit|agency|archive|dataset|panel|telemetry|records?|belgian|polish|dutch|french|german|uk|us|regional|local|utility|power|energy|water|rail|freight|fleet|claims|billing|network)|"
+    r"process\s+simulation|process\s+model|author[- ]generated|task-internal\s+simulated|"
+    r"deterministic\s+process\s+simulation|"
+    r"generated\s+(?:by|from)\s+[^\n]*(?:pack|build|core|generator)\.py)\b",
+    re.I,
+)
+
+_REAL_PUBLIC_RE = re.compile(
+    r"(?:https?://|\.(?:gov|edu|eu|int|org)\b|\b(?:eia|ferc|entso-?e|elia|ofgem|census|bls|edgar|sec\s+filing|"
+    r"cms\b|noaa|eurostat|usgs|faa|bts|oecd|world\s+bank|uk\s+ons|ons\b|nhes|fred\b|epa\b|fda\b|cdc\b|"
+    r"treasury\.gov|open\s+data\s+portal|public[- ]use\s+microdata|public\s+domain|statbel|rte\b|smard|aemo|ercot|caiso|pjm|nyiso|miso|nord\s+pool)\b)",
+    re.I,
+)
+
+_SYNTH_NOTE_RE = re.compile(
+    r"(?:^\s*source\s*:\s*(?:generated|synthetic|simulated)\b|"
+    r"\bgenerat(?:e|es|ed|ing)\s+(?:synthetic|simulated)\s+(?:data|records|panels?|streams?|observations|logs?|feeds?|series)\b|"
+    r"\bsynthetic\s+(?:data|panel|records|dataset|archive|operational\s+simulation|dgp)\b|"
+    r"\bdata[- ]generating\s+process\s+(?:generates?|draws?|simulates?)\b)",
+    re.I | re.M,
+)
+
+_PACK_RNG_RE = re.compile(
+    r"\b(?:rng|np\.random|random)\.(?:normal|lognormal|poisson|gamma|binomial|negative_binomial|exponential|"
+    r"laplace|beta|chisquare|multivariate_normal|weibull|pareto|standard_t|standard_normal|uniform|choice|integers)\s*\(",
+)
+
+_EMPIRICAL_EXTS = {".csv", ".tsv", ".xlsx", ".xls", ".sqlite", ".db", ".sqlite3", ".json", ".jsonl", ".ndjson", ".parquet"}
+
+_CONTEST_PATTERNS = [
+    (
+        "rule_file_holdout_or_cv_contest",
+        re.compile(
+            r"(?:select|choose|adopt|accept|pick|rank|adjudicate|judge).{0,140}"
+            r"\b(?:lowest|smallest|minimum|minimiz(?:e|ing))\s+(?:[\w\-]+\s+){0,7}"
+            r"(?:hold[- ]?out|out[- ]of[- ]sample|out[- ]of[- ]time|validation|test|cross[- ]validation|\d+-fold\s+cv)\s+"
+            r"(?:[\w\-]+\s+){0,6}(?:rmse|mae|mape|brier|deviance|log[- ]?loss|nll|error|bic|aic)",
+            re.I | re.S,
+        ),
+    ),
+    (
+        "fixed_temporal_holdout_governs",
+        re.compile(
+            r"\b(?:fixed\s+temporal\s+hold[- ]?out\s+governs|"
+            r"lowest\s+(?:locked\s+)?(?:calendar[- ]year\s+)?20\d\d\s+(?:out[- ]of[- ]sample\s+)?(?:rmse|mape|brier|mae|deviance)|"
+            r"lowest\s+bic\s+and\s+lowest\s+\d+-fold|"
+            r"within\s+one\s+(?:paired\s+)?(?:standard\s+error|se)\s+of\s+the\s+lowest.{0,50}(?:rmse|mape|error)|"
+            r"model_selection_standard\s*:|"
+            r"selection_rule\s*=\s*[^\n]*(?:rmse|mape|brier|bic|holdout)|"
+            r"select(?:ed|ing)?\s+strictly\s+by\s+lowest\s+(?:[\w\-]+\s+){0,6}(?:rmse|mape|brier|deviance|log[- ]?loss|bic|mae)|"
+            r"lowest\s+held[- ]?out\s+20\d\d\s+[\w\-\s]{0,40}(?:rmse|mape|brier|error))",
+            re.I | re.S,
+        ),
+    ),
+    (
+        "penalized_ic_or_diagnostic_model_race",
+        re.compile(
+            r"\b(?:selected\s+to\s+minimize\s+penalized\s+residual\s+error|"
+            r"panel\s+information\s+criterion\s+and\s+residual\s+root[- ]mean[- ]squared\s+error|"
+            r"adjudicate\s+strictly\s+on\s+the\s+[^\n]{0,60}temporal\s+hold[- ]?out)",
+            re.I | re.S,
+        ),
+    ),
+]
+
+
+def _check_planted_model_race_generated(card, note_text, meta_obj=None, pack_txt=""):
+    """Check Q1 of 2026-12-17 client policy: did author code generate deciding outcome columns?"""
+    hits = []
+    sk_spine = (card or {}).get("spine") or {}
+    spine_src = str(sk_spine.get("source") or "").strip()
+    if re.match(r"^(?:generated|synthetic|simulated)\b", spine_src, re.I):
+        hits.append("card.spine.source=%s" % spine_src)
+
+    # Check metadata.json provenance if available
+    if isinstance(meta_obj, dict):
+        top_src = str(meta_obj.get("source") or "")
+        if top_src and _SYNTH_META_RE.search(top_src):
+            hits.append("metadata.source_declares_synthetic")
+        distractors = set(meta_obj.get("distractor_files") or [])
+        files_meta = meta_obj.get("files") or {}
+        if isinstance(files_meta, dict) and files_meta:
+            synth_emp = []
+            real_emp = []
+            for fname, info in files_meta.items():
+                if fname in distractors:
+                    continue
+                ext = Path(fname).suffix.lower()
+                if ext not in _EMPIRICAL_EXTS:
+                    continue
+                if isinstance(info, dict):
+                    blob = " ".join(str(info.get(k) or "") for k in ("source", "creation_method", "license", "notes"))
+                else:
+                    blob = str(info or "")
+                is_syn = bool(_SYNTH_META_RE.search(blob))
+                is_real = bool(_REAL_PUBLIC_RE.search(blob)) and not is_syn
+                if is_syn:
+                    synth_emp.append(fname)
+                elif is_real:
+                    real_emp.append(fname)
+            if synth_emp and real_emp:
+                hits.append("partial_synthetic_deciding_streams(%d synthetic vs %d real: %s)" % (
+                    len(synth_emp), len(real_emp), ", ".join(sorted(synth_emp)[:3])))
+            elif synth_emp:
+                hits.append("metadata_empirical_files_simulated(%d files: %s)" % (
+                    len(synth_emp), ", ".join(sorted(synth_emp)[:3])))
+
+    # Check DESIGN_NOTE.md (catches synthetic designs at Stage 2 before metadata.json exists)
+    if note_text:
+        head_and_brief = note_text[:4000] + "\n" + _section(note_text, "Build brief") + "\n" + _section(note_text, "Stump core")
+        if _SYNTH_NOTE_RE.search(head_and_brief):
+            hits.append("design_note_declares_generated_or_synthetic_data")
+
+    # Check pack.py / build.py generating outcome columns with RNG
+    if pack_txt and _PACK_RNG_RE.search(pack_txt):
+        hits.append("pack_py_synthesizes_data_with_rng")
+
+    return hits
+
+
+def _check_planted_model_race_contest(doc_blobs, note_text="", sub_txt=""):
+    """Check Q2 of 2026-12-17 client policy: does a rule file or reference prescribe a model contest?"""
+    hits = []
+    seen = set()
+    for label, text in doc_blobs:
+        if not text:
+            continue
+        for pname, pat in _CONTEST_PATTERNS:
+            if pat.search(text):
+                key = (label, pname)
+                if key not in seen:
+                    seen.add(key)
+                    hits.append("%s:%s" % (label, pname))
+    for label, text in (("DESIGN_NOTE", _section(note_text, "Build brief") + "\n" + _section(note_text, "Pinning list")),
+                        ("submission.md", sub_txt[:8000] if sub_txt else "")):
+        if not text:
+            continue
+        for pname, pat in _CONTEST_PATTERNS:
+            if pat.search(text):
+                key = (label, pname)
+                if key not in seen:
+                    seen.add(key)
+                    hits.append("%s:%s" % (label, pname))
+    return hits
+
+
 def evaluate(task_arg, enforce_all=False):
     tdir = _task_dir(task_arg)
     task = tdir.name
@@ -355,11 +536,29 @@ def evaluate(task_arg, enforce_all=False):
     note_txt = _read_text(tdir / "DESIGN_NOTE.md")
     prompt_txt = _read_text(tdir / "prompt.txt")
     core_txt = _read_text(tdir / "generator" / "core.py")
+    pack_txt = _read_text(tdir / "generator" / "pack.py")
     sub_txt = _read_text(tdir / "submission.md")
+    meta_obj = None
+    if (tdir / "metadata.json").is_file():
+        try:
+            meta_obj = json.loads((tdir / "metadata.json").read_text(encoding="utf-8"))
+        except Exception:
+            meta_obj = None
 
     target_files = []
+    target_doc_blobs = []
     if (tdir / "target").is_dir():
-        target_files = sorted(f.name for f in (tdir / "target").iterdir() if f.is_file())
+        for f in sorted((tdir / "target").iterdir()):
+            if not f.is_file():
+                continue
+            target_files.append(f.name)
+            ext = f.suffix.lower()
+            if ext in (".md", ".txt", ".yaml", ".yml", ".xml", ".html", ".htm", ".ini", ".conf"):
+                target_doc_blobs.append((f.name, _read_text(f, 40000)))
+            elif ext == ".json" and f.stat().st_size <= 200000:
+                target_doc_blobs.append((f.name, _read_text(f, 40000)))
+            elif ext == ".pdf":
+                target_doc_blobs.append((f.name, _read_pdf_text(f, 40000)))
     golden_sheets = []
     if (tdir / "golden").is_dir():
         for xf in sorted((tdir / "golden").glob("*.xlsx")):
@@ -369,6 +568,7 @@ def evaluate(task_arg, enforce_all=False):
     is_appr = bool(card and (task, skeleton.arch_num(card.get("architecture"))) in appr)
     is_retired = status in ("APPROVED", "RETIRED")
     enforce = enforce_all or (not is_appr and not is_retired and (not drawn or drawn >= ENFORCE_FROM))
+    enforce_race = enforce_all or (not is_appr and not is_retired and (not drawn or drawn >= PLANTED_RACE_FROM))
 
     findings = []
 
@@ -376,6 +576,15 @@ def evaluate(task_arg, enforce_all=False):
         if not enforce and level == "BLOCK":
             level = "WARN"
             msg += " (grandfathered pre-%s or settled status %s)" % (ENFORCE_FROM, status or "approved")
+        findings.append({"level": level, "rule": rule, "msg": msg, "fix": fix})
+
+    def add_race(level, rule, msg, fix=""):
+        if not enforce_race and level == "BLOCK":
+            level = "WARN"
+            if is_appr or is_retired:
+                msg += " (grandfathered settled status %s)" % (status or "approved")
+            else:
+                msg += " (RED FLAG pre-%s live build: review/rebuild on real public data before submitting)" % PLANTED_RACE_FROM
         findings.append({"level": level, "rule": rule, "msg": msg, "fix": fix})
 
     if card is None:
@@ -485,6 +694,22 @@ def evaluate(task_arg, enforce_all=False):
         add("WARN", "template.format_monoculture",
             "pack uses only flat CSVs + PDF (csv_plus_pdf_only): add a 3rd domain-native format (SQLite .db, JSON/NDJSON, multi-sheet .xlsx agency table, TSV, XML, or plain-text operational log) to diversify data layout")
 
+    # 8a. Planted model race Q1: generated/simulated deciding columns (2026-12-17 client ban)
+    gen_hits = _check_planted_model_race_generated(card, note_txt, meta_obj, pack_txt)
+    if gen_hits:
+        add_race("BLOCK", "template.planted_model_race_generated",
+                 "RED FLAG 2026-12-17 (Q1 generated deciding data): %s -- client policy (guidelines/client/planted-model-races-2026-12-17.md) immediately sends back tasks whose deciding columns come from author-generated formulas, even without a holdout rule or with real data as a side gate"
+                 % "; ".join(gen_hits),
+                 "rebuild on REAL PUBLIC DATA from credible agencies/publishers where the real public records themselves decide the answer, with steps of genuinely different kinds (real-data definition, real cross-record reconciliation gap, at most one process-grounded model step)")
+
+    # 8b. Planted model race Q2: model-selection contest rule in governing docs / design note (2026-12-17 client ban)
+    contest_hits = _check_planted_model_race_contest(target_doc_blobs, note_txt, sub_txt)
+    if contest_hits:
+        add_race("BLOCK", "template.planted_model_race_contest",
+                 "RED FLAG 2026-12-17 (Q2 model-selection contest): %s -- client policy (guidelines/client/planted-model-races-2026-12-17.md) immediately sends back tasks that instruct or rely on a lowest holdout RMSE/MAPE/Brier, BIC, CV, or diagnostic-test contest"
+                 % "; ".join(contest_hits),
+                 "remove the model-selection contest completely and rebuild around real public data where analytical steps follow from how the real process works")
+
     return {
         "task": task,
         "arch": skeleton.arch_num(card.get("architecture")),
@@ -512,7 +737,7 @@ def _print_result(res):
         print("  nearest: %s v%s [%s] matches %d/6 (%s)" % (
             n["task"], n["arch"], n["status"], len(n["matched_axes"]), ", ".join(n["matched_axes"]) or "none"))
     for f in res["findings"]:
-        print("  %-5s %-28s %s" % (f["level"], f["rule"], f["msg"]))
+        print("  %-5s %-36s %s" % (f["level"], f["rule"], f["msg"]))
         if f["fix"] and f["level"] == "BLOCK":
             print("        fix: %s" % f["fix"])
     return 1 if blocks else 0
@@ -521,13 +746,37 @@ def _print_result(res):
 def _selftest():
     print("== template_check.py selftest ==")
     ok = True
-    # Probe 1: task22 Arch 11 (additive E1+E2+E3+E4 + boilerplate cleaning + F1-F4/Cartesian) MUST BLOCK
-    r1 = evaluate("task22", enforce_all=True)
-    b1 = {f["rule"] for f in r1["findings"] if f["level"] == "BLOCK"}
-    need1 = {"template.parallel_channels", "template.cleaning_boilerplate", "template.closeout_scaffold"}
-    g1 = need1 <= b1
+    # Probe 1: Self-contained Arch-11 house-template fixture (E1+E2+E3+E4 + boilerplate cleaning + F1-F4/Cartesian + synthetic) MUST trigger all 4 checks
+    arch11_card = {
+        "task": "probe_arch11", "architecture": 11, "drawn": "2026-12-17",
+        "deliverables": ["corridor_summary.csv", "appraisal_model.xlsx"],
+        "spine": {"source": "generated"},
+        "layer1": [
+            "mixed ISO YYYY-MM-DD and DD/MM/YYYY dates",
+            "exact batch retry duplicate rows",
+            "TEST and CANCELLED status rows",
+            "two unlabelled operational distractors: fleet_fuel.csv and facilities_lease.csv",
+        ],
+        "skeleton": {
+            "decision_form": "set_over_threshold",
+            "combination_structure": "additive_channels_vs_unit_threshold",
+            "answer_pattern": "naive_set_swaps_members",
+            "lessons": ["state_dependent_observation_intensity"],
+        },
+    }
+    arch11_note = (
+        "Source: generated\n"
+        "## Stump core\nE_tot = E1 + E2 + E3 + E4 summed across 8 corridors.\n"
+        "## Build brief\nGoldens: appraisal_model.xlsx (Step1, Step2, Step3, Falsification, Method Grid)\n"
+    )
+    p1 = _check_parallel_channels(arch11_card, arch11_note, "", "tot = e1[u] + e2[u] + e3[u]", "")
+    t1 = _extract_cleaning_tells(arch11_card, arch11_note, ["fleet_fuel.csv", "facilities_lease.csv"])
+    c1 = _check_closeout_scaffold(arch11_note, "F1 .. F2 .. F3 and 0/2,401 Cartesian flips", ["Step1", "Step2", "Step3", "Falsification"])
+    r1_gen = _check_planted_model_race_generated(arch11_card, arch11_note, None, "y = rng.normal(0, 1, 100)")
+    g1 = bool(p1) and len(t1) >= 3 and bool(c1) and bool(r1_gen)
     ok &= g1
-    print("  %s  task22 Arch 11 caught as template -> blocks: %s" % ("PASS" if g1 else "FAIL", ", ".join(sorted(b1))))
+    print("  %s  Arch-11 house-template + generated fixture caught -> parallel=%s, clean=%d/4, closeout=%s, gen=%d" % (
+        "PASS" if g1 else "FAIL", bool(p1), len(t1), bool(c1), len(r1_gen)))
 
     # Probe 2: Synthetic ff19f7b8-style clone MUST BLOCK on parallel_channels + cleaning + closeout
     fake_card = {
@@ -585,6 +834,69 @@ def _selftest():
     ok &= g3
     print("  %s  fresh non-templated policy-dial design passes cleanly (0 blocks, formats=%s)" % (
         "PASS" if g3 else "FAIL", _extract_input_formats(fresh_note, [])))
+
+    # Probe 4: Planted model race (generated formulas + holdout RMSE rule file) MUST BLOCK both 8a and 8b
+    race_card = {"task": "probe_race", "drawn": "2026-12-17", "spine": {"source": "generated"}}
+    race_meta = {
+        "files": {
+            "outage_records.csv": {
+                "source": "Simulated regional utility archive (process model)",
+                "creation_method": "Deterministic process simulation from probe/generator/pack.py",
+            }
+        }
+    }
+    race_docs = [
+        ("consolidation_standard.yaml", "Select the specification achieving the lowest locked calendar-year 2026 out-of-sample RMSE; fixed temporal hold-out governs strictly."),
+    ]
+    g4_gen = _check_planted_model_race_generated(race_card, "Source: generated\n", race_meta, "y = rng.normal(0, 1, n)")
+    g4_con = _check_planted_model_race_contest(race_docs, "", "")
+    g4 = bool(g4_gen) and bool(g4_con)
+    ok &= g4
+    print("  %s  planted model race (Q1 generated + Q2 holdout contest) caught -> gen=%d, contest=%d" % (
+        "PASS" if g4 else "FAIL", len(g4_gen), len(g4_con)))
+
+    # Probe 5: Example 27 pattern (real public microdata side gate + generated deciding streams, NO contest) MUST BLOCK 8a
+    ex27_card = {"task": "probe_ex27", "drawn": "2026-12-17", "spine": {"source": "public"}}
+    ex27_meta = {
+        "files": {
+            "nhes_2019_pfi.csv": {"source": "NCES NHES:2019 Public-Use Microdata (https://nces.ed.gov/nhes)", "license": "Public Domain"},
+            "clerical_triage_log.csv": {"source": "Simulated survey operations log (process model)", "creation_method": "Generated by pack.py"},
+        }
+    }
+    g5_gen = _check_planted_model_race_generated(ex27_card, "", ex27_meta, "err = rng.binomial(1, p)")
+    g5 = bool(g5_gen)
+    ok &= g5
+    print("  %s  Example 27 hybrid (real side gate + generated deciding streams, no contest) caught -> %s" % (
+        "PASS" if g5 else "FAIL", "; ".join(g5_gen)))
+
+    # Probe 6: Genuine real-public-data build (EIA/FERC real records decide the call, zero contest) MUST PASS 8a and 8b
+    real_card = {"task": "probe_real_public", "drawn": "2026-12-17", "spine": {"source": "public"}}
+    real_meta = {
+        "files": {
+            "eia923_schedules_2_3_4_5_2023.xlsx": {
+                "source": "U.S. Energy Information Administration Form EIA-923 (https://www.eia.gov/electricity/data/eia923/)",
+                "pull_date": "2026-12-17",
+                "license": "U.S. Government Public Domain",
+                "creation_method": "Direct agency release packaged unchanged",
+            },
+            "eia861_sales_ult_cust_2023.csv": {
+                "source": "U.S. Energy Information Administration Form EIA-861 (https://www.eia.gov/electricity/data/eia861/)",
+                "pull_date": "2026-12-17",
+                "license": "U.S. Government Public Domain",
+                "creation_method": "Direct agency release packaged unchanged",
+            },
+        }
+    }
+    real_docs = [
+        ("policy_scope.pdf", "Determine whether annual utility distribution losses exceed the 6.5% statutory benchmark using audited EIA-861 retail deliveries and EIA-923 net generation."),
+    ]
+    g6_gen = _check_planted_model_race_generated(real_card, "## Build brief\nSource: public EIA-923 and EIA-861 releases.\n", real_meta, "# packages verified public files from cache\n")
+    g6_con = _check_planted_model_race_contest(real_docs, "", "")
+    g6 = (not g6_gen) and (not g6_con)
+    ok &= g6
+    print("  %s  genuine real-public-data task (zero generated formulas, zero contest) passes cleanly" % (
+        "PASS" if g6 else "FAIL"))
+
     return 0 if ok else 1
 
 

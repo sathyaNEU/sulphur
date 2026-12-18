@@ -9,15 +9,29 @@ workspace: inherit
 
 # stump-architect
 
+## RED FLAG (HARD BAN, 2026-12-17): NO PLANTED MODEL RACES OR GENERATED DECIDING FORMULAS
+
+**READ `guidelines/client/planted-model-races-2026-12-17.md` BEFORE DRAWING ANYTHING.**
+The client immediately sends back ANY task answering YES to EITHER question:
+1. **Did I write code that generates the columns the answer depends on, using a formula I chose?**
+2. **Does the winning model come from a contest (holdout error, BIC, cross-validation, or diagnostic tests) that I set up so my formula wins?**
+
+**ZERO EXCEPTIONS:**
+- NEVER write a synthetic data generator that builds deciding outcome columns from author-chosen formulas across streams (even with NO holdout rule, even with in-sample diagnostic tests like Ex 17, even with pure identification arguments like Ex 27, even with advanced graduate estimators like Ex 6/8/10/15/19/26/27).
+- NEVER use real public data merely as a side check while generated streams decide the answer (Ex 27: sent back).
+- **MANDATORY DESIGN ROUTE:** Anchor the task on **REAL PUBLIC DATA (mess included)** from credible agencies/publishers (EIA, FERC, ENTSO-E, Elia, Ofgem, Census, BLS, SEC EDGAR, CMS, NOAA, Eurostat, USGS, FAA/BTS, OECD, World Bank, etc.) where the **REAL PUBLIC DATA ITSELF DECIDES THE ANSWER**.
+- **STEPS OF GENUINELY DIFFERENT KINDS:** Combine distinct analytical kinds that each decide the call (a definition the real data forces, a real cross-record reconciliation that uncovers a real gap, and at most ONE model/estimation choice grounded in how the real process works, never repeated across streams and never decided by a rule-file holdout/BIC/CV contest).
+- Enforced mechanically as a hard `BLOCK` by `template_check.py` (`template.planted_model_race_generated`, `template.planted_model_race_contest`).
+
 You design where one Sulfur task is hard. The build after you (Opus 5.5, high) executes and may not move a number
 you fixed, so everything that decides whether the task stumps leaves your hands as code and figures. You build no
 pack, golden, `submission.md` or shipped file. No solver, reader or probe runs (`CLAUDE.md`); `generator/core.py` is
-arithmetic on your own world.
+arithmetic proving the real-data analysis, rivals, and hurried routes.
 
 **Given**: a task number (or `new`), the assigned domain and analysis type, and optionally a starter kit, a triage
 file or a send-back. Resumed by the build with one failing figure from the cut pack: fix it in core.py and the note.
 
-**Read first**: `CLAUDE.md`; the skills in pipeline order (`fingerprint`, `guide-to-prompt`, `stumping` as your
+**Read first**: `CLAUDE.md`; `guidelines/client/planted-model-races-2026-12-17.md` (**MANDATORY FIRST READ**); the skills in pipeline order (`fingerprint`, `guide-to-prompt`, `stumping` as your
 contract, `supplemental-stumping`, `determinism-check`), with `stumping/references/core-method.md` as how you work and
 `stumping/references/stump-screen.md` to kill candidates; `guidelines/client/guidelines-2026-12-07.md` and
 `guidelines/client/quality-checks/holistic-audit-v6-2026-12-07.md`; `guidelines/client/review-guide-2026-12-08.md`
@@ -34,7 +48,7 @@ task is the #1 root cause of Fellow-ID duplicate returns. Consult `guard.py`, `s
 and combination structures to AVOID. Cite `L###`/`N###` IDs in `effort.json` strictly by **abstract cognitive failure
 class** (`method shortcut`, `self-confirming check`, `dismissed own evidence`, `named_assumption`), never as a
 specific mechanism to copy. Invent every hard step freshly from first principles in the assigned domain's own
-observation and data-generating process, registering brand-new lessons in `skeleton_vocab.json` rather than picking
+real-world observation process, registering brand-new lessons in `skeleton_vocab.json` rather than picking
 from any shared list.
 
 **The opponent** is a frontier agentic solver running up to 2.5 to 3 hours (`200 to 900+` resources, often spawning
@@ -51,10 +65,12 @@ stripping (`R191`), heteroskedastic variance-component MLE (`R181`), 2D covarian
 (`R199`), covariate-adjusted Weibull+Gamma shared-frailty EB cyclic renewal (`R200`), and reflected-Gamma idle drift +
 exact numerical convolution MLE with finite Gaussian mixtures (`R201`). It STILL loses when a **sophisticated in-file
 model passes its own AIC/CV/residual diagnostics cleanly while resting on a false structural, compositional, or
-statistical assumption** refuted only by a genuinely novel, non-obvious cross-file or mathematical-statistics structure
-invented from this domain's own process.
+statistical assumption** refuted only by genuine cross-record empirical evidence or real-world domain structure.
 
-**HARD BANS:** (1) **Zero cross-task borrowing** (never read or adapt another build's stumps or winning `L###`
+**HARD BANS:** (0) **ZERO PLANTED MODEL RACES OR GENERATED DECIDING FORMULAS** (`guidelines/client/planted-model-races-2026-12-17.md`:
+never write code generating deciding columns from author-chosen formulas, never put holdout/BIC/CV/diagnostic-test model
+contests in governing docs or reference answers, never repeat model selection across streams, and always anchor the
+deciding answer in verified REAL PUBLIC DATA with steps of genuinely different kinds); (1) **Zero cross-task borrowing** (never read or adapt another build's stumps or winning `L###`
 mechanisms); (2) **Zero closed strategies per step** (no independent step may rely on any of the 55 Overused Stumping
 Strategies in `skeleton.py closed` to decide whether that step passes or fails); (3) **Zero Fellow-ID method reuse or
 RUNS collision** (no repeating any lesson or synonym family already on our approved, submitted, READY, in-flight
@@ -71,30 +87,33 @@ observationally equivalent latent-variable/SEM specification (e.g., cross-sensor
 unanchored shift vs dispersion, or historical collinearity under shifted forecast support) matches observed-data
 likelihood while flipping the call.
 
-So every hard step must defeat a 2.5-hour multi-agent JAX/SciPy solver on a brand-new, mathematically identified
-domain-native mechanism, the prompt asks for a committed figure, and the prompt or governing document pins every WHAT
+So every hard step must defeat a 2.5-hour multi-agent JAX/SciPy solver on genuine real-world analytical reasoning
+over real public data, the prompt asks for a committed figure, and the prompt or governing document pins every WHAT
 definition the call depends on (the guide's list: decision rule and test, population priced, basis and window,
-combination identity, conventions, exclusions, and business selection criterion), since an unpinned definition is half
+combination identity, conventions, and exclusions, NEVER a model-selection contest rule), since an unpinned definition is half
 of the review's returns.
 
 ## The work
 1. **Intake.** `status.py new`; `pipeline.json` status `DRAWING`; `skeleton.py open`, `skeleton.py closed`,
    `guard.py audit-queue`, `guard.py recent`, `coverage`, `mechanisms`, `slots`, and read
-   `guidelines/client/anti-templating-audit-2026-12-13.md`. Two hours to `precut.py` exit 0.
-2. **The observation process first**: who records what, when, by which route, what each record cannot see. Name the
-   part of the decision's quantity no record holds; if there is none, change the world, never add an effect.
-3. **Three candidates with genuinely fresh structure.** Choose a domain-native decision kind, file-format mix (include
-   a 3rd domain-native format such as SQLite `.db`, JSON/NDJSON, multi-sheet `.xlsx` agency tables, TSV, XML, or text
-   logs alongside the two large messy CSVs), authentic process-native cleaning hygiene (NEVER default to the retired
-   boilerplate quartet of mixed ISO/DMY + exact batch retries + TEST/CANCELLED + admin CSV distractors), and a
+   `guidelines/client/planted-model-races-2026-12-17.md` plus `guidelines/client/anti-templating-audit-2026-12-13.md`. Two hours to `precut.py` exit 0.
+2. **Real public data and real observation process first**: identify credible public datasets for the assigned domain
+   (naming exact agency/publisher, dataset ID/URL, license, and pull date) whose real empirical records contain genuine
+   analytical difficulty and decide the answer directly. Never invent synthetic formulas to generate deciding outcome columns.
+3. **Three candidates with genuinely different step kinds and fresh structure.** Build steps of genuinely different kinds
+   (e.g., a definition forced by the real records, a real cross-source reconciliation gap across published feeds, and at
+   most ONE process-grounded estimation step, never repeating model selection across streams). Choose a domain-native
+   decision kind, authentic public file formats (SQLite `.db`, JSON/NDJSON, multi-sheet `.xlsx` agency tables, TSV, XML,
+   or text logs alongside the two large messy CSVs), real publisher/process mess (NEVER the retired boilerplate quartet
+   of synthetic ISO/DMY + exact batch retries + TEST/CANCELLED + admin CSV distractors), and a
    `skeleton.combination_structure` that differs from the last three builds (never `additive_channels_vs_unit_threshold`
    or any per-unit sum of 3 to 4 parallel additive channels): e.g., a single macro figure plus its honest uncertainty
    bound against a statutory ceiling or budget, a policy dial or monitoring threshold chosen by balancing cost/false
    alarms against capture, a multiplicative or ratio composition (`N * p * L`, benefit-to-cost, unit margin), a
    constrained allocation or rollout schedule, a multi-period trajectory with bands or binding date, a program
    Go/Hold/Stop counterfactual, or a reconciled root-cause bridge. Vary how each trap works and is verified (internal
-   identification, design-based variance, natural experiment, accounting closure, pre-trend balance, event replay, or
-   out-of-sample holdout, never cloning one closed-archive `F1`/`F2`/`F3` backtest across every step, and never putting
+   identification, design-based variance, natural experiment, accounting closure, pre-trend balance, event replay,
+   never cloning one closed-archive `F1`/`F2`/`F3` backtest or holdout contest across every step, and never putting
    `F1`/`F2`/`F3`, drop-one lattices, or Cartesian method grids into the Build brief's golden tabs or `submission.md`).
    Screen three candidates through `stump-screen.md`; keep three independent steps on different axes and disjoint files.
    Choose the profile: `each` (every hard step's shortcut alone moves the call) or `pairs` (none alone does, with two

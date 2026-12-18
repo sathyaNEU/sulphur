@@ -1,7 +1,8 @@
 {
   "task": "ag_task14",
   "architecture": "v13",
-  "status": "BUILD",
+  "status": "PAUSED",
+  "hold_reason": "BLOCKED by 2026-12-17 client planted-model-races policy (guidelines/client/planted-model-races-2026-12-17.md): v13 generates deciding outcome columns across 3 synthetic streams (Q1 YES; matches Examples 17 and 27). DO NOT SUBMIT; rebuild v14 on real public energy data.",
   "domain": "energy-systems-utilities",
   "subdomain": "distribution-losses-energy-balance",
   "analysis_type": "etl",
@@ -10,6 +11,7 @@
   "prompt_rewritten": false,
   "history": [
     "v2-v11 retired after platform runs",
-    "v12 tested 2026-12-17 on platform Response 1 (ON_CALL DIAL_220MW; R259/R260/L173); retired and freshly re-rooted to v13 (Reseau Sambre-Meuse S.A., Belgium)"
+    "v12 tested 2026-12-17 on platform Response 1 (ON_CALL DIAL_220MW; R259/R260/L173); retired and freshly re-rooted to v13 (Reseau Sambre-Meuse S.A., Belgium)",
+    "v13 held PAUSED on 2026-12-17 prior to READY/upload after client Planted Model Races ban (fails Q1: synthetic deciding streams); awaiting v14 rebuild on real public energy data"
   ]
 }
