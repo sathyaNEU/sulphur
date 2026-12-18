@@ -3901,6 +3901,30 @@
       "move": "unprompted 8-zone coincident demand aggregation + NOAA tenths-of-C station-weighted hourly two-stage Year-FE + Hour-FE + CDD65 OLS (separating post-COVID 2021-26 structural load growth of +2,547.7 MW/yr from cool 2025 weather) + 31-year historical weather replay (1996-2026) landing Summer 2028 P90 peak at 96,739.6 MW (strictly inside golden band 95,814-101,740 MW) and earning 25/25 on ag_task14 v14 Step 3 under Holistic Audit v6",
       "source": "ag_task14/runs/v14_run1.md (v14 single-response platform run 1, saved 2026-12-18; holistic audit in ag_task14/runs/holistic_check_v6.md)",
       "quote": "Fixed-effects OLS on 17,645 hours: intercept, year FE, hour FE, CDD65, hour x CDD65, day-of-week, month... Year FE baselines use a post-COVID 2021-26 linear trend: slope 2,547.665103 MW/year... Each of the 31 historical July-September weather years (1996-2026) is replayed onto 2028 calendar dates/weekdays... NumPy linear-interpolated percentiles: P10 90,334.696526; P50 93,924.442104; P90 96,739.564855."
+    },
+    {
+      "id": "R270",
+      "kind": "reflex",
+      "class": "decomposition-attribution",
+      "move": "unprompted NFKC full-width prefix alignment, latest pull_date deduplication, 18-clinic consolidation tier recovery, multi-hop signed inter-lab courier relay netting, and per-district unconstrained no-intercept OLS regression of 32 monthly laboratory organic counts on 3 clinical-tier referral volumes (automatically summing to 1 under exact conservation); cracked task4 Architecture 20 Step 1 to 0.00% error (Osaka-Kita 335,955.94 vs 335,956; Toyonaka 143,229.89 vs 143,230; Kyoto-Sakyo 200,073.42 vs 200,073; Osaka-Kita T1 0.656288 vs 0.6563) in 202 resources",
+      "source": "task4/runs/arch20/run1.md (Architecture 20 single-response platform run 1, 202 resources, saved 2026-12-18; triage in task4/runs/arch20/triage.md)",
+      "quote": "Applied Unicode NFKC to intake text fields (2,541 of 40,592 intake rows)... summing signed legs nets multi-hop relays... For each district separately, regressed each laboratory's 32 monthly organic counts on the three tier volumes with OLS (no intercept; shares sum to one because active-site organic totals equal referral totals). This estimates distinct Tertiary/Regional/Community routing shares rather than one pooled share."
+    },
+    {
+      "id": "R271",
+      "kind": "reflex",
+      "class": "missingness-measurement",
+      "move": "unprompted monthly REBATE_CREDIT netting (7,502 credits) plus per-site panel log-net-tariff regression on 24-assay fixed effects and a continuous year trend with BIC-selected K=1..3 Gaussian mixture promotional regimes (bypassing bilateral Fisher/Tornqvist index chaining completely); cracked task4 Architecture 20 Step 2 cleanly (Kyoto-Sakyo r 5.754%/yr vs 6.01%/yr [band 5.15%-7.66%], u_27 JPY 7,987.34 vs 8,010; Kobe-Chuo JPY 10,708.45 vs 10,752) in 202 resources",
+      "source": "task4/runs/arch20/run1.md (Architecture 20 single-response platform run 1, 202 resources, saved 2026-12-18; triage in task4/runs/arch20/triage.md)",
+      "quote": "Aggregated charges and signed credits to laboratory x assay x month... Per site, modeled log net tariff on 24-assay fixed effects plus a continuous year term, comparing K=1, 2 and 3 Gaussian-mixture regressions (hidden promotional states with shared assay/year design), selecting lowest BIC... Kyoto strongly favored three (BIC -1,995.099 vs -461.650 for K=1)... u = base x (1+g)^(14/12)."
+    },
+    {
+      "id": "R272",
+      "kind": "reflex",
+      "class": "modeling",
+      "move": "unprompted joint (Se, FP) penalized 7-knot cubic-spline GAM trained directly on exact pool-level Bernoulli group-testing likelihood q = FP + (Se - FP)(1 - prod(1 - p_i)) (cross-checked against LightGBM EM on posterior individual labels) plus 200-quantile-bin optimal 2-stage Dorfman expected-wells minimization over k=1..12 when the charter references 'observed physical screening assay behavior' and variable pool sizes k in {1,3,5,8}; cracked task4 Architecture 20 Step 3 cleanly (Se 0.8968, Sp 0.9239 vs 0.9179 [band 0.9042-0.9317]; Sakai-Minami 120,598 vs 123,242; Toyonaka 48,317 vs 49,056) in 202 resources",
+      "source": "task4/runs/arch20/run1.md (Architecture 20 single-response platform run 1, 202 resources, saved 2026-12-18; triage in task4/runs/arch20/triage.md)",
+      "quote": "Stage-1 flag q = FP + (Se-FP)(1-prod(1-p_i)). Rationale for not treating size-1 labels as pure prevalence: pool flags across sizes are incompatible with independence unless sensitivity/false-positive behavior is modeled; this is the 'observed physical behavior' hook... penalized spline pool-likelihood model (7-knot cubic splines for age/acuity/ILI, urgent interactions, 11 site intercepts, L2 1e-5)... Full-data fit estimated Se 0.8967859, FP 0.0760958... Grouped each site's historical accessions into 200 quantile risk bins, chose k in 1..12 minimizing exact expected wells per specimen."
     }
   ]
 }

@@ -1302,7 +1302,7 @@
   "depth_level": 5,
   "doctrine": "throughout",
   "results": "R1 conformed intakes via NFKC/pull_date, 18 clinic mergers, 5-hub multi-hop transfer closure, and district catchment routing D_27 across 54 FY2027 commitments (Osaka-Kita 335,956, Toyonaka 143,230, Osaka-Kita T1 share 0.6563); R2 monthly rebate-netted transitive multilateral GEKS/CCDI tariff inflation and net outsourcing spread u_27 (Kyoto-Sakyo JPY 8,010 and r 6.01%/yr [band 5.15%-7.66%], Kobe-Chuo JPY 10,752); R3 imperfect-assay individual group-testing MLE (Sp 0.9179) and risk-ordered 2-stage Dorfman capacity C_27 (Sakai-Minami 123,242, Toyonaka 49,056); R4 Flagship host selection under JPY 250.0M ceiling (Kyoto-Sakyo, Priority Yield 407.50, Avoided Spend JPY 973.94M, Capex JPY 239.0M).",
-  "architecture_spent": false,
+  "architecture_spent": true,
   "skeleton": {
     "combination_structure": "constrained_allocation_or_schedule",
     "decision_form": "rank_n_name_one",
