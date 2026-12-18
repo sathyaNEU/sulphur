@@ -1,0 +1,184 @@
+{
+  "task": "task33",
+  "architecture": 11,
+  "organisation": "Vest-Midt Airshed Monitoring Cooperative",
+  "domain": "physical-environmental-sciences",
+  "subdomain": "process-control-measurement-systems",
+  "analysis_type": "data-quality-monitoring",
+  "as_of": "2027-01-12",
+  "currency": "NOK",
+  "license": "CC0-1.0",
+  "provenance_mode": "process_mirror",
+  "provenance_note": "Unified production-mirroring Norwegian ambient air-quality monitoring network database (2024-01-01 to 2026-12-31) calibrated to EN-14211, EN-14625, EN-12341, and EU Directive 2024/2881 telemetry, calibration, CMMS dispatch, and gravimetric cassette operations.",
+  "decision": "FY2027 Statutory AUTO-QA Accreditation Determination (PASS/FAIL across ten independent regional airshed compliance gates and service depots).",
+  "deliverables": [
+    "vmamc_auto_qa_determination_2027.docx",
+    "vmamc_conformed_network_qa_2026.csv",
+    "vmamc_qa_conformance_audit_2026.xlsx"
+  ],
+  "distractor_files": [
+    "ambient_meteorology_precip_2024_2026.tsv",
+    "station_shelter_hvac_telemetry_2024_2026.json"
+  ],
+  "stated_inputs": [
+    "200.0",
+    "200",
+    "18.0",
+    "90.0",
+    "8,760",
+    "8760",
+    "400.0",
+    "10.0",
+    "72",
+    "1.98",
+    "3.10",
+    "1.50",
+    "1,500,000",
+    "2,400",
+    "2400",
+    "1,450",
+    "1450",
+    "24.0",
+    "6.5",
+    "25.0",
+    "12.0",
+    "2024",
+    "2025",
+    "2026",
+    "2027"
+  ],
+  "field_terms": [
+    "Vest-Midt Airshed Monitoring Cooperative",
+    "VMAMC",
+    "Vest-Kyst",
+    "Fjord-Indre",
+    "Midt-Dal",
+    "Nord-Trondelag",
+    "Bergen-Vest",
+    "Trondheim-Midt",
+    "Sogn-Indre",
+    "MDA8",
+    "EN-14211",
+    "EN-12341",
+    "EU Directive 2024/2881"
+  ],
+  "files": [
+    {
+      "name": "VMAMC_QA_Accreditation_Manual_Rev4.docx",
+      "category": "document",
+      "format": "docx",
+      "source": "VMAMC Quality Assurance Operations (internal standard, Rev. 4)",
+      "pull_date": "2026-12-09",
+      "license": "CC0-1.0",
+      "description": "Operational QA accreditation manual defining compliance ceilings, dispatch SLA terms, and archive scope."
+    },
+    {
+      "name": "inspectorate_2027_filing_notice.eml",
+      "category": "document",
+      "format": "eml",
+      "source": "Regional Environmental Inspectorate (Vest-Midt Miljotilsyn)",
+      "pull_date": "2027-01-05",
+      "license": "CC0-1.0",
+      "description": "Statutory FY2027 accreditation filing request listing the ten regional compliance gates and required deliverables."
+    },
+    {
+      "name": "calibration_lab_technical_memo_2025.txt",
+      "category": "document",
+      "format": "txt",
+      "source": "VMAMC Calibration Laboratory",
+      "pull_date": "2025-12-16",
+      "license": "CC0-1.0",
+      "description": "Laboratory memorandum documenting 2026 calibration consumables, specialty gas lots, analyzer spares, and bench QA rotation."
+    },
+    {
+      "name": "field_ops_handoff_notes_2024_2026.txt",
+      "category": "document",
+      "format": "txt",
+      "source": "VMAMC Field Operations",
+      "pull_date": "2027-01-08",
+      "license": "CC0-1.0",
+      "description": "Field operations winter handoff log covering site access, regional depot vans, and CMMS/SCADA maintenance."
+    },
+    {
+      "name": "continuous_telemetry_hourly_2024_2026.csv",
+      "category": "structured",
+      "format": "csv",
+      "source": "VMAMC SCADA Telemetry Historian",
+      "pull_date": "2027-01-06",
+      "license": "CC0-1.0",
+      "description": "Hourly continuous nitrogen dioxide and ambient meteorological telemetry across 2024-2026."
+    },
+    {
+      "name": "daily_o3_watchdog_historian_2024_2026.csv",
+      "category": "structured",
+      "format": "csv",
+      "source": "VMAMC SCADA Watchdog Historian",
+      "pull_date": "2027-01-06",
+      "license": "CC0-1.0",
+      "description": "Daily MDA8 ozone telemetry and automated watchdog baseline historian across 2024-2026."
+    },
+    {
+      "name": "automated_zero_span_checks_2024_2026.csv",
+      "category": "structured",
+      "format": "csv",
+      "source": "VMAMC Analyzer Span Logger",
+      "pull_date": "2027-01-06",
+      "license": "CC0-1.0",
+      "description": "Automated 72-hour nitrogen dioxide zero and span verification records across 2024-2026."
+    },
+    {
+      "name": "field_service_work_orders_2024_2026.ndjson",
+      "category": "structured",
+      "format": "ndjson",
+      "source": "VMAMC CMMS Field Dispatch System",
+      "pull_date": "2027-01-07",
+      "license": "CC0-1.0",
+      "description": "Field service work-order ledger recording cylinder swaps, portable reference audits, UV-lamp repairs, and sampler service."
+    },
+    {
+      "name": "gas_cylinder_metrology_ledger_2024_2026.tsv",
+      "category": "structured",
+      "format": "tsv",
+      "source": "VMAMC Calibration Laboratory Inventory",
+      "pull_date": "2027-01-07",
+      "license": "CC0-1.0",
+      "description": "Specialty gas cylinder metrology ledger with supplier batch IDs, fill dates, and FTIR bench stability checks."
+    },
+    {
+      "name": "colocated_reference_samplers_2024_2026.tsv",
+      "category": "structured",
+      "format": "tsv",
+      "source": "VMAMC Gravimetric Reference Laboratory",
+      "pull_date": "2027-01-09",
+      "license": "CC0-1.0",
+      "description": "Co-located multi-day gravimetric PM2.5 quartz filter cassette results across 2024-2026."
+    },
+    {
+      "name": "station_master_registry_2026.json",
+      "category": "structured",
+      "format": "json",
+      "source": "VMAMC Network Asset Registry",
+      "pull_date": "2027-01-04",
+      "license": "CC0-1.0",
+      "description": "Master station and regional service depot registry covering active and decommissioned monitoring sites."
+    },
+    {
+      "name": "ambient_meteorology_precip_2024_2026.tsv",
+      "category": "structured",
+      "format": "tsv",
+      "source": "VMAMC Site Weather Stations",
+      "pull_date": "2027-01-08",
+      "license": "CC0-1.0",
+      "description": "Daily site barometric pressure, precipitation, wind gust, and solar radiation archive."
+    },
+    {
+      "name": "station_shelter_hvac_telemetry_2024_2026.json",
+      "category": "structured",
+      "format": "json",
+      "source": "VMAMC Facilities Telemetry",
+      "pull_date": "2027-01-09",
+      "license": "CC0-1.0",
+      "description": "Monthly monitoring shelter climate control, rack humidity, and UPS power load summaries."
+    }
+  ]
+}
