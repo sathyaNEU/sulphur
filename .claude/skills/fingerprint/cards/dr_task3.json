@@ -27,7 +27,7 @@
   "scoring_unit": "per episode",
   "opening_move": "question-first",
   "question_form": "how-many",
-  "forum": "trustees_or_governors",
+  "forum": "operations_desk",
   "forcing_event": "budget_or_appropriation",
   "org_family": "cooperative_or_member_body",
   "stump_strategy": "binding_constraint",
@@ -87,7 +87,7 @@
   },
   "skeleton": {
     "decision_form": "forecast_figure_with_range",
-    "combination_structure": "multiplicative_or_ratio_composition",
+    "combination_structure": "multi_period_trajectory_or_timing",
     "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
     "step_kinds": [
       "reconciliation_or_entity_linkage",

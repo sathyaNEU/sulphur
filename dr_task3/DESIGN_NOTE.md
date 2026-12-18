@@ -129,7 +129,7 @@ Every figure below prints directly from `dr_task3/generator/core.py` (`CORE PASS
 ## Template check
 
 - **Chain signature:** `assembly-reconciliation -> modeling -> forecasting -> uncertainty -> self-verification` (5 distinct areas; zero collision with any build on file).
-- **Question form:** `how-many` (fresh vs `dr_task3` lineage `how-much`/`what`; 0% in recent batch) with `deliverables = py+xlsx` (`deliverable_archetype = py+xlsx`, 0 uses in portfolio), `combine_archetype = multi_period_forecast` (`decision_form = forecast_figure_with_range`, `combination_structure = multiplicative_or_ratio_composition`), and `doc_frame = contract_and_operational_memos`.
+- **Question form:** `how-many` (fresh vs `dr_task3` lineage `how-much`/`what`; 0% in recent batch) with `deliverables = py+xlsx` (`deliverable_archetype = py+xlsx`, 0 uses in portfolio), `combine_archetype = multi_period_forecast` (`decision_form = forecast_figure_with_range`, `combination_structure = multi_period_trajectory_or_timing`), and `doc_frame = contract_and_operational_memos`.
 - **Nearest build:** `skeleton.py check dr_task3 --enforce` reports `severity none` against every build in the 59-task corpus and client library (nearest driver cosine similarity `0.04` to `task6 v22`).
 
 ## Frontier check
