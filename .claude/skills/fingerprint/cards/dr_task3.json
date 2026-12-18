@@ -1,0 +1,239 @@
+{
+  "task": "dr_task3",
+  "architecture": "v3",
+  "drawn": "2026-12-18",
+  "domain": "general-statistics-data-science",
+  "subdomain": "regression-classification-model-diagnostics",
+  "objective": "forecasting",
+  "shape": "04",
+  "decision_type": "dial_setting",
+  "answer_unit": "currency",
+  "gap": [
+    "population",
+    "time"
+  ],
+  "pattern": [
+    "none"
+  ],
+  "generators": [
+    "G2",
+    "G4",
+    "G5"
+  ],
+  "gate_g": "forecasting",
+  "calibration_form": "none",
+  "context_artifact": "filed_model",
+  "role_family": "statistical_office_head",
+  "scoring_unit": "per active unit per period",
+  "opening_move": "question-first",
+  "question_form": "how-much",
+  "forum": "executive_team",
+  "forcing_event": "launch_or_rollout",
+  "org_family": "research_or_statistics_office",
+  "stump_strategy": "forecast_method_backtest",
+  "decisive_rule_filed": true,
+  "official_decoy": false,
+  "validated_decoy": false,
+  "stump_class": "analytical",
+  "layer2_family": "forecast_uncertainty",
+  "layer2_pattern": "multiplicative_noncausal_mar_cvs_indefinite_heterosked_decoupled_manova_mlls",
+  "layer1": [
+    "q3_2027_shadow_stream.jsonl uses v1 flat JSONL payloads before 2027-06-15 and v2 nested payload.telemetry_vector payloads afterward",
+    "recovery_profiles_q3.sqlite carries ratified_v4 Q3 operating snapshots alongside superseded draft_v3 rows and pipeline_retention_schedules",
+    "incident_recovery_telemetry.csv carries finalized settlement rows alongside pending_reversal adjustments and two archived legacy pipelines",
+    "queue_pressure_telemetry_2023_2027.csv records UTC epoch timestamps aligned to Pacific Time daily boundaries with a 2024 metric-scale normalization cutover",
+    "classifier_benchmark_history.csv includes provisional benchmark checkpoints alongside ratified rows across 2024-H1 to 2026-H2"
+  ],
+  "answer_shape": "distribution-cut",
+  "weight": "validation",
+  "chain_signature": [
+    "modeling",
+    "forecasting",
+    "uncertainty",
+    "validation",
+    "synthesis"
+  ],
+  "niche": "Quarterly inference-pipeline SLA tail-breach exposure forecasting and provisioning tier certification across three production pipelines at Alderbrook Statistical Computing Lab",
+  "driver": "Three multiplicative forward risk components defeat nested statistical and machine-learning false peaks on disjoint archives: causal AR(2), AR(2)-ARCH(1)-t, and AR(2)-GARCH(1,1)-t miss heavy-tailed noncausal MAR(1,1) surge paths despite identical second-order ACF/PACF; Breusch-Pagan-passing homoskedastic Student-t OLS, 2-component scale-mixture OLS, full degree-2 polynomial GCV Ridge, White/GAM, and heteroskedastic MLPs miss a rotated traceless indefinite 2D Central Variance Subspace on incident recovery costs; and raw-8D classifiers, raw-8D LDA+EM, and Arch-2 score-anchored shared-S_W, full-covariance, and tied-covariance 8D GMM EM all win historical CV/LOEO yet collapse on a decoupled non-Gaussian Q3 2027 spurious cloud where MANOVA nullspace S_E v = lambda S_W v recovers the exact homoscedastic sufficient statistic.",
+  "driver_concrete": "Each production pipeline's Q3 2027 SLA tail-breach exposure E_m^Q3 = P_m^surge * L_m^excess * N_m^shift requires: (1) noncausal Student-t MAR(1,1) MLE plus Gourieroux-Jasiak Markov transition integration for 5-day surge exceedance probability P_m^surge; (2) log-squared-residual pHd/SAVE/DR Central Variance Subspace extraction and rank-2 bounded-link heteroskedastic GLS MLE for conditional per-incident excess recovery cost L_m^excess across the interior Q3 operating profile cohort; and (3) cross-epoch MANOVA generalized eigenproblem S_E v = lambda S_W v verified by Box's M covariance homogeneity plus 4D invariant MLLS EM on the decoupled Q3 shadow stream for severe workload volume N_m^shift.",
+  "stump": "Careful runs applying causal AR(2)/ARCH(1)-t/GARCH(1,1)-t, Breusch-Pagan-passing homoskedastic Student-t/scale-mixture OLS or Poly2-Ridge/White, and raw-8D LDA or score-anchored 8D target GMM EM (R37a/R37b) under-provision Pulse-Nowcast and Strata-Batch while massively over-provisioning Sentinel-Stream, filing wrong tier calls (Tier 1, Tier 1, Tier 3) or (Tier 1, Tier 2, Tier 2) instead of the golden (Tier 2, Tier 3, Tier 1).",
+  "analyst_test": "A strong analyst who cleans every schema cutover, ratified SQLite profile version, settled billing record, UTC/PT daily alignment, and ratified checkpoint flag, and follows every pinned rule in alderbrook_q3_2027_release_policy.pdf, still misses all three steps and files wrong tiers if they fit causal AR(2)-ARCH(1)-t/GARCH(1,1)-t, stop at Breusch-Pagan-passing homoskedastic Student-t OLS or Poly2-Ridge, and trust historical LOEO-winning 8D target GMM EM instead of isolating the MAR(1,1) noncausal root, the 2D traceless Central Variance Subspace, and the 4D homoscedastic MANOVA invariant subspace.",
+  "domain_test": "Pure mathematical-statistics regression, time-series, and classification model diagnostics govern every step: non-Gaussian Blaschke all-pass time-irreversibility (Step 1), high-dimensional second-moment Central Variance Subspace identification under zero linear and zero norm heteroskedasticity (Step 2), and generalized-eigenproblem invariant-subspace sufficiency under heteroscedastic spurious drift and target decoupling (Step 3); swapping nouns into another field breaks the task because the data-generating laws and observable closure tests are native mathematical-statistics structures.",
+  "deliverables": [
+    "alderbrook_q3_2027_forecast_certification.xlsx",
+    "q3_2027_sla_tier_schedule.csv"
+  ],
+  "spine": {
+    "source": "synthetic mathematical-statistics process simulation (MAR(1,1) queue telemetry, 64D traceless indefinite CVS incident recovery costs, and 8D orthogonally rotated multi-environment classification stream with decoupled Q3 target cloud)",
+    "entity": "production inference pipeline (Pulse-Nowcast, Strata-Batch, Sentinel-Stream)",
+    "grain": "pipeline-quarter SLA exposure combining daily queue telemetry, incident-level 64D recovery telemetry with Q3 interior operating snapshots, and multi-epoch 8D benchmark plus Q3 unlabeled shadow inference records"
+  },
+  "world": {
+    "geography": "Pacific Northwest (Seattle, Washington)",
+    "organization": "Alderbrook Statistical Computing Lab",
+    "people": [
+      "Tessa Lindholm",
+      "Derrick Osei",
+      "Hannah Kowalski",
+      "James Huang"
+    ],
+    "invented_names": [
+      "Alderbrook Statistical Computing Lab",
+      "Pulse-Nowcast",
+      "Strata-Batch",
+      "Sentinel-Stream"
+    ]
+  },
+  "skeleton": {
+    "decision_form": "dial_or_cap_setting",
+    "combination_structure": "policy_dial_or_rule_optimization",
+    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+    "lessons": [
+      "noncausal_mar_predictive_density",
+      "central_variance_subspace_indefinite_heteroskedasticity",
+      "decoupled_target_invariant_subspace_label_shift"
+    ],
+    "mechanisms": [
+      "noncausal_student_t_mar11_blaschke_allpass_surge",
+      "traceless_indefinite_central_variance_subspace_heteroskedasticity",
+      "heteroscedastic_spurious_decoupled_target_manova_mlls"
+    ],
+    "detection": [
+      "naive_ignores_what_it_should_depend_on",
+      "residual_by_subgroup",
+      "second_source_at_other_grain"
+    ],
+    "moves": [
+      "noncausal_mar_fft_markov_integration",
+      "phd_save_dr_indefinite_heteroskedastic_gls",
+      "manova_boxm_invariant_subspace_mlls"
+    ],
+    "file_roles": [
+      "governing_standard",
+      "primary_record",
+      "second_grain_source",
+      "reference_register",
+      "schedule_or_plan",
+      "unused_distractor"
+    ]
+  },
+  "differentiation": {
+    "dr_task3": "Arch 3 (v3) keeps the undefeated Step 1 noncausal MAR(1,1) (0/25 across both Arch 1 and Arch 2 platform runs), completely retires Arch 2's cracked Compound-Poisson 2-Gamma CF-FFT (R36) and replaces Step 2 with brand-new high-dimensional Central Variance Subspace traceless indefinite conditional heteroskedasticity (pHd/SAVE/DR + rank-2 bounded-link GLS MLE defeating Breusch-Pagan-passing Student-t/scale-mixture OLS, Poly2-Ridge, White/GAM, and heteroskedastic MLPs), and armors Step 3 MANOVA invariant-subspace label shift with epoch-varying heteroscedastic spurious covariance (Box's M p < 1e-100) and a decoupled non-Gaussian Q3 2027 spurious cloud (Zt_spu indep Y_t) that destroys Arch 2 Run 1's R37a shared-S_W 8D GMM EM and R37b full/tied 8D GMM EM."
+  },
+  "lineage": [
+    {
+      "architecture": "v1",
+      "drawn": "2026-12-17",
+      "domain": "general-statistics-data-science",
+      "objective": "forecasting",
+      "gate_g": "forecasting",
+      "decision_type": "dial_setting",
+      "gap": [
+        "population",
+        "time"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "driver": "Three multiplicative forward risk factors are each mis-estimated by standard in-file methods: causal autoregressive fits miss heavy-tailed noncausal surge paths despite identical autocorrelation, chain pooling and local Hessian approximations miss relative normalizing constants of disconnected non-Gaussian posterior basins, and source-trained classifiers or covariate-shift weights miss anticausal prior shift under miscalibrated logits.",
+      "fate": "REDESIGN after Platform Response 1 (2026-12-17, est 60/100, call missed): Step 1 MAR(1,1) held 0/25 undefeated against AR(2)-GARCH(1,1)-t, while Step 2 MBAR cracked via 2-state BAR from beta=0.76 (R31) and Step 3 BCTS-MLLS cracked via scratch LDA + Saerens EM on clean 6D features (R32).",
+      "skeleton": {
+        "decision_form": "dial_or_cap_setting",
+        "combination_structure": "policy_dial_or_rule_optimization",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "noncausal_mar_predictive_density",
+          "multibasin_mbar_posterior_integration",
+          "anticausal_label_shift_bcts_mlls"
+        ],
+        "mechanisms": [
+          "noncausal_student_t_mar11_blaschke_allpass_surge",
+          "multibasin_power_scaled_mbar_free_energy_ratio",
+          "anticausal_bcts_calibrated_mlls_label_shift"
+        ],
+        "detection": [
+          "naive_ignores_what_it_should_depend_on",
+          "second_source_at_other_grain",
+          "unchanged_signal_diverges"
+        ],
+        "moves": [
+          "noncausal_mar_fft_markov_integration",
+          "multistate_mbar_power_ladder_bridge",
+          "bcts_calibrated_mlls_label_shift"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "second_grain_source",
+          "reference_register",
+          "schedule_or_plan",
+          "unused_distractor"
+        ]
+      }
+    },
+    {
+      "architecture": "v2",
+      "drawn": "2026-12-18",
+      "domain": "general-statistics-data-science",
+      "objective": "forecasting",
+      "gate_g": "forecasting",
+      "decision_type": "dial_setting",
+      "gap": [
+        "population",
+        "time"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "driver": "Three multiplicative forward risk factors defeat multi-layer statistical defaults on disjoint archives: causal AR(2)/GARCH-t misses heavy-tailed noncausal MAR(1,1) surge paths despite white linear residuals, shift-average excess and unit-dispersion Tweedie/CP-Gamma/CP-LogNormal/CP-IG miss compound-Poisson de-compounded single-incident excess severity above deductible, and raw-8D classifiers, raw-8D LDA+EM, covariate-shift IW, PCA+EM, and univariate column filtering all fail on orthogonally rotated multi-environment features requiring MANOVA nullspace projection S_E v = lambda S_W v before MLLS EM.",
+      "fate": "REDESIGN after Platform Response 1 (2026-12-18, Holistic Audit v6 score 0.60, call missed): Step 1 MAR(1,1) held 0/25 undefeated 2-for-2 against AR(2)-ARCH(1)-t, while Step 2 CP-FFT cracked via 2-component Gamma CP-FFT MLE (R36) and Step 3 MANOVA cracked via score-anchored unrestricted target-mean 8D GMM EM with shared benchmark S_W (R37).",
+      "skeleton": {
+        "decision_form": "dial_or_cap_setting",
+        "combination_structure": "policy_dial_or_rule_optimization",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "noncausal_mar_predictive_density",
+          "compound_poisson_cf_decompounding",
+          "invariant_subspace_generalized_label_shift"
+        ],
+        "mechanisms": [
+          "noncausal_student_t_mar11_blaschke_allpass_surge",
+          "compound_poisson_unimodal_cf_fft_excess_severity",
+          "orthogonally_rotated_manova_nullspace_label_shift"
+        ],
+        "detection": [
+          "naive_ignores_what_it_should_depend_on",
+          "second_source_at_other_grain",
+          "unchanged_signal_diverges"
+        ],
+        "moves": [
+          "noncausal_mar_fft_markov_integration",
+          "panjer_fft_levy_khintchine_decompounding",
+          "manova_nullspace_invariant_mlls"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "second_grain_source",
+          "reference_register",
+          "schedule_or_plan",
+          "unused_distractor"
+        ]
+      }
+    }
+  ],
+  "notes": "Arch 3 (v3) surgical Level 5 redesign after Arch 2 Run 1 scored 0.60 (S1 MAR(1,1) held 0/25 2-for-2; S2 CP-FFT cracked via R36; S3 cracked via R37 8D GMM EM). Keeps approved Domain-Fit prompt.txt unchanged, keeps undefeated S1 MAR(1,1) with exact zero-approximation importance sampling in variant battery, introduces brand-new S2 Central Variance Subspace traceless indefinite conditional heteroskedasticity (pHd/SAVE/DR + rank-2 bounded-link GLS MLE), and armors S3 MANOVA invariant-subspace label shift with heteroscedastic epoch-drifting V_spu (Box's M p < 1e-100) and decoupled non-Gaussian Q3 2027 spurious cloud destroying R32, R37a, R37b(full/tied), and R37c.",
+  "registered": "2026-12-18T06:28:00Z",
+  "shell": {
+    "question form": "how-much",
+    "second-sentence opener": "release",
+    "deliverable set": "csv+xlsx"
+  },
+  "lineage_shells": [
+    {
+      "question form": "what",
+      "second-sentence opener": "a",
+      "deliverable set": "csv+xlsx"
+    }
+  ]
+}

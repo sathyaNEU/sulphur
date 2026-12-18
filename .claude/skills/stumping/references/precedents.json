@@ -663,7 +663,7 @@
       "class": "dismissed own evidence",
       "move": "a trial's seasonal pattern assumed to recur for new works, age and calendar named as inseparable and left untested",
       "source": "task7/runs/arch7/run1.md (platform run on architecture 7, pasted by the author 2026-11-09)",
-      "quote": "Age and calendar effects cannot be separated completely. The lifetime calculation assumes the pilot’s initial seasonal pattern recurs for new works. The uncertainty ranges do not cover this structural assumption."
+      "quote": "Age and calendar effects cannot be separated completely. The lifetime calculation assumes the pilot\u2019s initial seasonal pattern recurs for new works. The uncertainty ranges do not cover this structural assumption."
     },
     {
       "id": "R33",
@@ -1663,7 +1663,7 @@
       "class": "modeling",
       "move": "daily onshore-wind salt-deposition and exponential rain-washout state-space model fitted across test-insulator intervals and simulated forward through a post-sampling coastal gale after recent section washes",
       "source": "task13 arch 6 (runs/run1.md and runs/run2.md, 2026-11-24): both Run 1 and Run 2 independently fitted onshore-wind ESDD accumulation with rain removal, spotted the 23-26 October gale after all October readings (5-20 Oct), and separated the 13 due sections (including Line 2 sections 1 and 6) from the 9 post-gale clean sections",
-      "quote": "fitted a daily ESDD state recurrence over 427 intervals ... lowest are Line 2 §1 at 0.05854 and §6 at 0.06104, while the nine post-gale sections are all <=0.00935 / Found the critical period the October readings miss: 23-26 October 2026, a high onshore-wind, essentially rain-free salt-deposition event"
+      "quote": "fitted a daily ESDD state recurrence over 427 intervals ... lowest are Line 2 \u00a71 at 0.05854 and \u00a76 at 0.06104, while the nine post-gale sections are all <=0.00935 / Found the critical period the October readings miss: 23-26 October 2026, a high onshore-wind, essentially rain-free salt-deposition event"
     },
     {
       "id": "R102",
@@ -2207,7 +2207,7 @@
       "class": "method shortcut",
       "move": "applied an incumbent sheet of own-price elasticities to a change that moves every substitute's price at once, where a cross-price response identified from one-at-a-time moves in the price history was needed",
       "source": "the client's reviewer guide of 2026-12-08, example 2 (guidelines/client/review-guide-2026-12-08.md, retail media, three volume estimates against a margin, accepted with both runs at 18); the quote is the page's record of the runs",
-      "quote": "The revenue team's sheet gives about −20% for every item, but when all three sizes rise together, shoppers who would have switched have nowhere cheaper to go, and the fall is about half that."
+      "quote": "The revenue team's sheet gives about \u221220% for every item, but when all three sizes rise together, shoppers who would have switched have nowhere cheaper to go, and the fall is about half that."
     },
     {
       "id": "L119",
@@ -2375,7 +2375,7 @@
       "class": "modeling",
       "move": "a low-temperature return-temperature pinch carried into a filed lower 2027 supply schedule from a supply and load return model fitted on normal-duty SCADA half-days and checked on a 2021-24 to 2025-26 split, with the plant-derate intervals fitted separately (capped, piecewise, Tobit and tree models) as a sensitivity, after a first draft on a simple load-fraction law had missed it; Dolina's pumping 7,956.40 MWh inside the golden's 7,262 to 7,993 band",
       "source": "task22/runs/v5_run1.md (v5 platform response 1 pasted 2026-12-10)",
-      "quote": "The earlier provisional deliverables were built on a flawed normal-duty return model and are not trustworthy as final ... A supply/load model with a fixed 66.6666667 °C denominator fits N records much better ... Dolina’s low-temperature hydraulic burden displaces Slatina ... Dolina: 2,287.77, burden resting on 7,956.40 MWh pumping electricity, rank 3, Award"
+      "quote": "The earlier provisional deliverables were built on a flawed normal-duty return model and are not trustworthy as final ... A supply/load model with a fixed 66.6666667 \u00b0C denominator fits N records much better ... Dolina\u2019s low-temperature hydraulic burden displaces Slatina ... Dolina: 2,287.77, burden resting on 7,956.40 MWh pumping electricity, rank 3, Award"
     },
     {
       "id": "R132",
@@ -2583,7 +2583,7 @@
       "class": "functional-form-heterogeneity",
       "move": "joining a separate contract-year agreement file and fitting per-terminal class-blocked quadratic Ridge regressions with compression-covariate interactions under 5-fold CV when opposite-signed curved class slopes sit on a clean high-R^2 (0.90 to 0.97) tabular surface (7/7 terminals reproduced within 0.10 hrs: TOR-05 284.73, CGY-03 123.54, MTL-06 159.70)",
       "source": "task6/runs/run1.md (arch 13 platform response 1 pasted 2026-12-11)",
-      "quote": "per-terminal Ridge alpha=1.0, class-blocked quadratic design in compression c=pct/10 (c and c²), temperature t=(C-6)/10, utilization u=(pct-72)/5, plus c x t and c x u... 5-fold CV RMSE/R²: CGY-03 14.05/0.9635; MTL-06 14.05/0.9721; TOR-05 13.81/0.9610... Linear compression underfit (16.41-23.14 h; TOR-05 23.14, MTL-06 22.90)."
+      "quote": "per-terminal Ridge alpha=1.0, class-blocked quadratic design in compression c=pct/10 (c and c\u00b2), temperature t=(C-6)/10, utilization u=(pct-72)/5, plus c x t and c x u... 5-fold CV RMSE/R\u00b2: CGY-03 14.05/0.9635; MTL-06 14.05/0.9721; TOR-05 13.81/0.9610... Linear compression underfit (16.41-23.14 h; TOR-05 23.14, MTL-06 22.90)."
     },
     {
       "id": "R151",
@@ -2647,7 +2647,7 @@
       "class": "modeling",
       "move": "fitting a common-prevalence Dawid-Skene latent-class EM model across 30,000 unlabelled within- and cross-feed dual-reviewer pairs to recover feed-level Youden J = sens + spec - 1, empirically verifying the squared-information exponent (free gamma = 1.923 vs 2.0, RMSE 0.009952 vs 0.061362 raw and 0.0298 linear) on 72 historical retraining cycles including 24 single-feed shadow cycles (r = 0.9946), and fitting an exponential learning curve on E = sum(n_f * J_f^2) (4/4 rules inside band: Keep Current 22.77, Rule A 23.71, Rule B 20.45, Rule C 14.20 AUD M)",
       "source": "task38/runs/run1.md (arch 2 platform response 1 pasted 2026-12-12)",
-      "quote": "I fitted a common-prevalence Dawid-Skene latent-class model by EM over all 30,000 unique pairs... The squared-information form is natural for label noise and was tested rather than assumed: a free exponent fit γ = 1.923, essentially 2, with RMSE 0.009952; fixing γ = 2 gave floor 0.222300888, initial miss 0.648590920, τ = 19,001.96 records, RMSE 0.010163"
+      "quote": "I fitted a common-prevalence Dawid-Skene latent-class model by EM over all 30,000 unique pairs... The squared-information form is natural for label noise and was tested rather than assumed: a free exponent fit \u03b3 = 1.923, essentially 2, with RMSE 0.009952; fixing \u03b3 = 2 gave floor 0.222300888, initial miss 0.648590920, \u03c4 = 19,001.96 records, RMSE 0.010163"
     },
     {
       "id": "R156",
@@ -2655,7 +2655,7 @@
       "class": "investigation-loops",
       "move": "rejecting primary_alert_rail and peak_gross_spike_aud as downstream cash-out artifacts, building exact 168-hour AEST clean background mean/SD baselines (30 samples per rail x hour-of-week cell), and running a 12-17 minute matched-filter burst scan (sum(z)/sqrt(L) >= 6.5, earliest onset >= 2 minutes before PayID/QR main phase) to recover 240/240 (100.0%) exact true cascade entry rails when simulated upstream entry bursts are clean +3.15 SD boxcars 4-8 minutes ahead of downstream surges (4/4 rules inside band: Keep Current 20.42, Rule A 13.49, Rule B 7.90, Rule C 5.16 AUD M)",
       "source": "task38/runs/run1.md (arch 2 platform response 1 pasted 2026-12-12)",
-      "quote": "primary_alert_rail was not treated as truth. For each of 240 incidents × 4 rails I built clean baselines of 30 minute samples for each rail × 168 AEST hour-of-week cells and standardized minute gross-flow excess by baseline mean/standard deviation. I scanned 12-17 minute burst windows (the observed main-phase support) and scored each by Σz/√L, then called the earliest credible onset at least 2 minutes before the PayID/QR main phase, requiring sustained flow signal (score ≥ 6.5"
+      "quote": "primary_alert_rail was not treated as truth. For each of 240 incidents \u00d7 4 rails I built clean baselines of 30 minute samples for each rail \u00d7 168 AEST hour-of-week cells and standardized minute gross-flow excess by baseline mean/standard deviation. I scanned 12-17 minute burst windows (the observed main-phase support) and scored each by \u03a3z/\u221aL, then called the earliest credible onset at least 2 minutes before the PayID/QR main phase, requiring sustained flow signal (score \u2265 6.5"
     },
     {
       "id": "L133",
@@ -2663,7 +2663,7 @@
       "class": "self-confirming check",
       "move": "rejecting raw pKYC review-row shares as touchpoint-distorted yet fitting deterministic Voronoi half-intervals bounded by panel edges (and certifying invariance only against forward-fill LOCF and observed-window-only conventions that share the identical state-independent arrival assumption) while dismissing 5x-7.7x cross-rail gaps in zero-review active wallets and missing opposite-signed state-dependent review arrival intensities (nu1/nu0 = 0.20x to 4.29x, 90-day next-review contrast 0.5181, 84.5% of outbound_remit mule episodes unreviewed), missing 4/4 rules (Rule A 11.87 vs 23.29, Rule B 21.81 vs 16.40 AUD M) and flipping the committee call (2-for-2 undefeated for 2-state MMPP MLE)",
       "source": "task38/runs/run1.md (arch 2 platform response 1 pasted 2026-12-12)",
-      "quote": "For each rail I sorted each wallet’s reviews and assigned each state to a Voronoi interval halfway to its neighbours, bounded by 1 July 2024 and 1 July 2027 (exclusive), then summed state-time across wallets... Layer 1 convention sensitivity: midpoint/Voronoi adopted, A 49.067 / B 50.163; forward-fill to panel edges A 49.013 / B 50.070; observed-window-only A 48.681 / B 50.952. Calls unchanged; B is consistently above 50."
+      "quote": "For each rail I sorted each wallet\u2019s reviews and assigned each state to a Voronoi interval halfway to its neighbours, bounded by 1 July 2024 and 1 July 2027 (exclusive), then summed state-time across wallets... Layer 1 convention sensitivity: midpoint/Voronoi adopted, A 49.067 / B 50.163; forward-fill to panel edges A 49.013 / B 50.070; observed-window-only A 48.681 / B 50.952. Calls unchanged; B is consistently above 50."
     },
     {
       "id": "R157",
@@ -2671,7 +2671,7 @@
       "class": "modeling",
       "move": "spotting six mid-period May-2024 ERP billing-cadence shift programs in reconciled monthly funded balances and daily shipment-lot billings, and calibrating a sector-specific lanes x lot size plus clearing-float EAD relation recovering all 3 FY2027/28 buyouts within 0.04% to 0.25% of golden (CORE 97.1M / 6.991M, XBDR 226.8M / 17.690M, INDL 451.35M / 33.851M vs golden 6.988M / 17.673M / 33.767M)",
       "source": "ag_task12/runs/run1.md (arch 6 platform response 1 pasted 2026-12-12)",
-      "quote": "EAD program books contain exact cadence changes around May 2024 for six programs and support an exposure relation involving lanes × lot size / throughput and roughly 28 days of funding timing; with the plan’s lanes/lots/throughput this gives approximate EADs near 97.1M CORE, 226.8M XBDR, 451.35M INDL."
+      "quote": "EAD program books contain exact cadence changes around May 2024 for six programs and support an exposure relation involving lanes \u00d7 lot size / throughput and roughly 28 days of funding timing; with the plan\u2019s lanes/lots/throughput this gives approximate EADs near 97.1M CORE, 226.8M XBDR, 451.35M INDL."
     },
     {
       "id": "L134",
@@ -2679,7 +2679,7 @@
       "class": "dismissed own evidence",
       "move": "fitting mean/piecewise OLS regressions to right-censored revolving facility utilization u = min(u_demand, alpha_s - phi_s * lc_ratio) rather than upper-envelope quantile or stochastic frontier estimation, misreading the demand-censoring crossover at lc_ratio = 0.24 / 0.275 as mutually incompatible regimes, and retreating to an inconsistent raw-demand / 1-to-1 LC-subtraction hybrid (43.74 / 58.63 / 72.77M vs golden 40.284 / 49.712 / 65.192M, 0/3 in band) while retracting its opening INDL_CONF call",
       "source": "ag_task12/runs/run1.md (arch 6 platform response 1 pasted 2026-12-12)",
-      "quote": "My attempted reverse-engineering of LC capacity produced mutually incompatible regimes and coefficients, not a validated structural rule... Historical yield facilities show suspicious LC-ratio behavior (e.g. large vs small LC response; regime/noise differences around ≈0.24 for XBD/IND and ≈0.275 for CORE)... CORE_DISC demand-capped monthly schedule, XBDR_EXPT ≈318.67M average deployable / 58.63M fee, INDL_CONF ≈408.83M / 72.77M (CORE_DISC ≈260.33M / 43.74M)."
+      "quote": "My attempted reverse-engineering of LC capacity produced mutually incompatible regimes and coefficients, not a validated structural rule... Historical yield facilities show suspicious LC-ratio behavior (e.g. large vs small LC response; regime/noise differences around \u22480.24 for XBD/IND and \u22480.275 for CORE)... CORE_DISC demand-capped monthly schedule, XBDR_EXPT \u2248318.67M average deployable / 58.63M fee, INDL_CONF \u2248408.83M / 72.77M (CORE_DISC \u2248260.33M / 43.74M)."
     },
     {
       "id": "L135",
@@ -2687,7 +2687,7 @@
       "class": "method shortcut",
       "move": "applying independent whole-pool block resampling (stitching 26 to 39 independent small historical pools of sizes v in {2,3,4,6,8} to reach contractual tranche sizes m = 120 / 180 / 160) instead of hierarchical variance-component change-of-support scaling sqrt(tau_s^2 + se_s^2 / m_s), dividing non-diversifiable systematic tranche variance tau_s^2 by K and erasing >96% of CORE_DISC systematic dispersion (25.87 / 26.57 / 26.62M vs golden 21.252 / 23.635 / 24.031M, 0/3 in band, flipping CORE_DISC below hurdle to Pass)",
       "source": "ag_task12/runs/run1.md (arch 6 platform response 1 pasted 2026-12-12)",
-      "quote": "Loss books contain settled vs reversed records, duplicate/format issues, and small loss pools; a pool-preserving resampling experiment gave retained rates ≈5.446% CORE, 5.594% XBDR, 5.605% INDL and ECL ≈25.87/26.57/26.62M"
+      "quote": "Loss books contain settled vs reversed records, duplicate/format issues, and small loss pools; a pool-preserving resampling experiment gave retained rates \u22485.446% CORE, 5.594% XBDR, 5.605% INDL and ECL \u224825.87/26.57/26.62M"
     },
     {
       "id": "R158",
@@ -2759,7 +2759,7 @@
       "class": "modeling",
       "move": "joining 35,165 confirmed disputed transfers to a 72,000-row quarterly authentication-posture panel, recognizing that exact zero legacy_sms_session_share extinguishes third-party ATO while retail COACHED_APP_SCAM persists (rejecting 84%-86% self-reported UNAUTHORISED_ATO intake labels and overcoming negative raw account-quarter correlation corr(x, y) = -0.32 to -0.01), and fitting a hard-zero ATO joint Poisson/label EM model (lambda_ATO = SMS_share * exp(X alpha), lambda_APP = exp(X pi), X = [1, log1p(MFA), log10(turnover)], reporting flip f_hat approx 0) with posterior AUD allocation unprompted (4/4 graded rules inside band: Keep Current 27.71 vs 27.83, Rule A 22.48 vs 22.57, Rule B 10.16 vs 9.75 [9.46-10.20], Rule C 5.70 vs 5.69 AUD M; kills rival_process_by_state_dependence when an exact x == 0 hard-zero anchor subset is populated)",
       "source": "task38/runs/arch3_run1.md (arch 3 platform response 1 pasted 2026-12-12)",
-      "quote": "Layer 3: joined disputes to posture; modeled hard-zero ATO intensity λ_ATO=SMS share×exp(Xα) (zero SMS forces ATO zero), APP λ_APP=exp(Xπ), X=log1p(MFA), log10(turnover), joint Poisson/label EM with reporting flip. Fitted flip f̂≈0; sensitivities PayID .18784, QR .17417, Remit .44796, Gig .42135. Underlying APP claim-count shares PayID 90.62%, QR 91.07%, Remit 33.55%, Gig 33.06%."
+      "quote": "Layer 3: joined disputes to posture; modeled hard-zero ATO intensity \u03bb_ATO=SMS share\u00d7exp(X\u03b1) (zero SMS forces ATO zero), APP \u03bb_APP=exp(X\u03c0), X=log1p(MFA), log10(turnover), joint Poisson/label EM with reporting flip. Fitted flip f\u0302\u22480; sensitivities PayID .18784, QR .17417, Remit .44796, Gig .42135. Underlying APP claim-count shares PayID 90.62%, QR 91.07%, Remit 33.55%, Gig 33.06%."
     },
     {
       "id": "R165",
@@ -2767,7 +2767,7 @@
       "class": "decomposition-attribution",
       "move": "seeing straight past a probation-cadence Simpson mask (pooled and volume-adjusted audit-week differences <= 0) when all 640 endpoints follow constant integer audit periods P = L_e (5 to 23 weeks), diagnosing periodic pre-remediation peak audits and sawtooth reset cycles from longitudinal weekly claims, and rejecting both peak audit-week means (B 65.21 M) and audit-trained claims regressions (B 62.53 M) unprompted (mechanism-level reflex: constant-period state_reset_at_inspection traps no longer hold frontier runs at audit-OLS, even though linear ramp curvature omission L139 still missed 3/4 bands without flipping the call)",
       "source": "task38/runs/arch3_run1.md (arch 3 platform response 1 pasted 2026-12-12)",
-      "quote": "Layer 2: rejected audit-count weighting; diagnostics showed periodic audits at claims-cycle peak and sawtooth ramps. Per endpoint fit C(t)=B+A·q(t)+ε, q=k/(P−1), P spacing, peak q=1, V_peak≈θ+A... Peak audit findings as ordinary weekly rates: B 65.209151 fails (-15.209); rejected as phase artifact... Claims-regression/peak-adjusted rates: B 62.530677 fails; rejected because claims measure q phase, not scam dollars."
+      "quote": "Layer 2: rejected audit-count weighting; diagnostics showed periodic audits at claims-cycle peak and sawtooth ramps. Per endpoint fit C(t)=B+A\u00b7q(t)+\u03b5, q=k/(P\u22121), P spacing, peak q=1, V_peak\u2248\u03b8+A... Peak audit findings as ordinary weekly rates: B 65.209151 fails (-15.209); rejected as phase artifact... Claims-regression/peak-adjusted rates: B 62.530677 fails; rejected because claims measure q phase, not scam dollars."
     },
     {
       "id": "R166",
@@ -2775,7 +2775,7 @@
       "class": "missingness-measurement",
       "move": "recognizing state-dependent event-triggered pKYC review arrival intensity on a sparse 20,000-wallet closed-window panel (108,832 reviews, 4-6 reviews/wallet) and fitting a 4-parameter 2-state continuous-time MMPP MLE unprompted (rM/rS = 2.45 / 3.66 / 0.262 / 0.324, rejecting equal-intensity CTMC by dNLL 324 to 1,283 and rejecting naive snapshots), breaking L133 undefeated Voronoi/CTMC streak and extending R163 from single-stream clocks to multi-unit panels (mechanism-level reflex, even though omitting right-censored tails caused right-truncation loss L138 without flipping the call)",
       "source": "task38/runs/arch3_run1.md (arch 3 platform response 1 pasted 2026-12-12)",
-      "quote": "fit per-rail two-state CTMC with state-dependent Poisson review intensity (MMPP), likelihood over intervals/transitions, stationary π=a/(a+b), not review-event mix... review intensities produce rM/rS ≈2.45 PayID, 3.66 QR, .262 Remit, .324 Gig... Chose MMPP because review intensities are state-dependent and equal-intensity CTMC is decisively rejected by interval likelihood (reported Δnll ≈324–1,283)"
+      "quote": "fit per-rail two-state CTMC with state-dependent Poisson review intensity (MMPP), likelihood over intervals/transitions, stationary \u03c0=a/(a+b), not review-event mix... review intensities produce rM/rS \u22482.45 PayID, 3.66 QR, .262 Remit, .324 Gig... Chose MMPP because review intensities are state-dependent and equal-intensity CTMC is decisively rejected by interval likelihood (reported \u0394nll \u2248324\u20131,283)"
     },
     {
       "id": "L138",
@@ -2783,7 +2783,7 @@
       "class": "method shortcut",
       "move": "fitting an interior-consecutive-pairs-only 2-state MMPP likelihood on a short 3-year closed-window multi-wallet panel (20,000 wallets, 4-6 reviews/wallet) while omitting all 19,798 right-censored survival tails [last_t, T] (mean 0.48-0.71 yr), all 19,798 initial waiting times [0, first_t], and 1,047 zero- or single-review active wallets (5.24% overall, 9.72% on QR), and omitting observable archive count calibration (overpredicting total 3-year reviews by +25.4% to +47.2%, 145,392 vs 108,832 observed, underpredicting zero-review wallets 5.3x at 37.8 vs 202, failing full-window LRT chi2_16 = 9,280), suffering -20.1% to +38.9% right-truncation bias on pi1 and missing 4/4 rules (Keep Current 15.49 vs 15.02, Rule A 19.51 vs 23.47, Rule B 17.74 vs 16.27, Rule C 7.54 vs 7.90 AUD M)",
       "source": "task38/runs/arch3_run1.md (arch 3 platform response 1 pasted 2026-12-12)",
-      "quote": "Layer 1: held to active panel; gaps in years; fit per-rail two-state CTMC with state-dependent Poisson review intensity (MMPP), likelihood over intervals/transitions, stationary π=a/(a+b), not review-event mix. Key fits: PayID π .124165642 (SE .003601), QR .132439014 (.003330), Remit .239886993 (.006627), Gig .205289026 (.006464)"
+      "quote": "Layer 1: held to active panel; gaps in years; fit per-rail two-state CTMC with state-dependent Poisson review intensity (MMPP), likelihood over intervals/transitions, stationary \u03c0=a/(a+b), not review-event mix. Key fits: PayID \u03c0 .124165642 (SE .003601), QR .132439014 (.003330), Remit .239886993 (.006627), Gig .205289026 (.006464)"
     },
     {
       "id": "L139",
@@ -2791,7 +2791,7 @@
       "class": "self-confirming check",
       "move": "after detecting periodic pre-remediation audit peaks and sawtooth reset cycles, fitting a strictly linear per-endpoint OLS ramp C(t) = B + A*q(t) (q_bar approx 0.500) plus precision-weighted pooled post-audit floor theta_hat = 348.53 AUD/wk without testing cycle curvature (q^2 TWFE rejects linearity at t = +47.67, +53.41, -59.83, -57.25, F = 2,273 to 3,580), where opposite-signed convex retail (p = 1.35-1.40) and concave cross-border (p = 0.50) linearity biases coincidentally collapsed per-rail V_peak - A_hat from true floors 380/420/220/200 into 332-362 AUD/wk (chi2/df = 0.914) to self-confirm pooling while missing 3/4 rules (Keep Current 13.56 vs 14.25, Rule A 13.14 vs 13.63, Rule B 21.02 vs 19.68; only Rule C 8.96 cancelling inside band)",
       "source": "task38/runs/arch3_run1.md (arch 3 platform response 1 pasted 2026-12-12)",
-      "quote": "Per endpoint fit C(t)=B+A·q(t)+ε, q=k/(P−1), P spacing, peak q=1, V_peak≈θ+A. Pooled weighted θ̂=348.525521 AUD/week (SE≈4.494; χ²/df≈.914). All-week endpoint-equal rate=θ̂+(V_peak−θ̂)q̄, q̄≈.4996–.5005."
+      "quote": "Per endpoint fit C(t)=B+A\u00b7q(t)+\u03b5, q=k/(P\u22121), P spacing, peak q=1, V_peak\u2248\u03b8+A. Pooled weighted \u03b8\u0302=348.525521 AUD/week (SE\u22484.494; \u03c7\u00b2/df\u2248.914). All-week endpoint-equal rate=\u03b8\u0302+(V_peak\u2212\u03b8\u0302)q\u0304, q\u0304\u2248.4996\u2013.5005."
     },
     {
       "id": "R167",
@@ -2799,7 +2799,7 @@
       "class": "modeling",
       "move": "solving a 3-hop 12-agent over-determined bilinear affine syndicate scale-equating network (5,900 co-lent facilities, 12,300 FINAL quotes, zero direct overlap between LAURENTIAN_REF and the 3 terminal seller agents, gentle per-hop slope ratios [0.64, 1.21] compounding to b = 0.382 / 1.675 / 0.359 and additive TWFE R^2 = 0.9928) unprompted by profiling out all 5,900 facility latent spreads via variable projection and fitting q = alpha_agent + beta_agent * theta_facility + eps jointly with scipy.optimize.least_squares (overall residual RMS 4.637855 bps), recovering all 3 buyout carrying charges to 6 decimal places (6.971654 / 17.681798 / 33.864054 CAD M vs converged ALS 6.971654 / 17.681798 / 33.864054; kills local_standards_linked_by_shared_raters even at 3 hops with high reliability)",
       "source": "ag_task12/runs/arch7_run1.md (arch 7 platform response 1 pasted 2026-12-12)",
-      "quote": "Model q = α_agent + β_agent × θ_facility + ε with LAURENTIAN_REF pinned α = 0, β = 1, facility effects profiled out by variable projection, fitted jointly by least_squares over the connected quote graph (sellers not directly paired with LAU: ATL via BC/MAR, QC and WEST via ONT/PRR). Overall residual RMS 4.637855 bps (12,278 dof); per-agent RMS roughly 4.31-5.38 bps. Sellers: QC α 458.614141 ± 0.894858, β 0.382450410 ± 0.002067019; ATL α -119.169937 ± 1.573923, β 1.675049729 ± 0.005257407; WEST α 42.405963 ± 0.722488, β 0.358982280 ± 0.001961917."
+      "quote": "Model q = \u03b1_agent + \u03b2_agent \u00d7 \u03b8_facility + \u03b5 with LAURENTIAN_REF pinned \u03b1 = 0, \u03b2 = 1, facility effects profiled out by variable projection, fitted jointly by least_squares over the connected quote graph (sellers not directly paired with LAU: ATL via BC/MAR, QC and WEST via ONT/PRR). Overall residual RMS 4.637855 bps (12,278 dof); per-agent RMS roughly 4.31-5.38 bps. Sellers: QC \u03b1 458.614141 \u00b1 0.894858, \u03b2 0.382450410 \u00b1 0.002067019; ATL \u03b1 -119.169937 \u00b1 1.573923, \u03b2 1.675049729 \u00b1 0.005257407; WEST \u03b1 42.405963 \u00b1 0.722488, \u03b2 0.358982280 \u00b1 0.001961917."
     },
     {
       "id": "R168",
@@ -2807,7 +2807,7 @@
       "class": "missingness-measurement",
       "move": "once the governing term sheet factually pins portfolio-specific empirical credit-line drawdown capacity rather than uniform 1-to-1 LC subtraction (closing v6 hesitation in L134), reconstructing daily concurrent active import LCs across 27,000 facility-days, rejecting raw pooled OLS (positive CORE slope +0.185) and 1-to-1 subtraction, diagnosing high-LC utilization dispersion collapse, and fitting a two-component Normal(c*L - k*LC, sigma) + Uniform(-40, 0.3) binding-regime mixture MLE by BFGS per sector (recovering true DGP capacity 39.248 / 48.099 / 63.205 vs true 39.352 / 48.155 / 63.321 CAD M within 0.12%-0.27%, while also computing q95 = 40.147 / 49.449 / 64.900 and q99 = 40.539 / 50.145 / 65.697 CAD M and rightly rejecting upper-tail quantiles as +1.95*sigma above expected usable capacity; breaks L134 capacity_held_for_planned_use when a crisp sigma = 0.012 linear binding cluster is visible in high-LC windows)",
       "source": "ag_task12/runs/arch7_run1.md (arch 7 platform response 1 pasted 2026-12-12)",
-      "quote": "In high-LC windows utilisation dispersion collapses, so I fit each sector’s high-LC facility-days as a two-component mixture: binding draws Normal(C = cL − k·LC, σ) vs below-capacity demand as a broad uniform negative-residual component (-40 to 0.3 CAD M), solved by BFGS. Windows and fits: CORE LC/limit > 0.32, n 1,447, c 0.954222503, k 0.348003697, σ 0.870982 CAD M, binding share π 0.892180; XBDR > 0.245, n 3,649, c 0.962881583, k 1.473769947, σ 0.913756, π 0.985437; INDL > 0.235, n 3,711, c 0.958711976, k 1.310212025, σ 0.776518, π 0.979397."
+      "quote": "In high-LC windows utilisation dispersion collapses, so I fit each sector\u2019s high-LC facility-days as a two-component mixture: binding draws Normal(C = cL \u2212 k\u00b7LC, \u03c3) vs below-capacity demand as a broad uniform negative-residual component (-40 to 0.3 CAD M), solved by BFGS. Windows and fits: CORE LC/limit > 0.32, n 1,447, c 0.954222503, k 0.348003697, \u03c3 0.870982 CAD M, binding share \u03c0 0.892180; XBDR > 0.245, n 3,649, c 0.962881583, k 1.473769947, \u03c3 0.913756, \u03c0 0.985437; INDL > 0.235, n 3,711, c 0.958711976, k 1.310212025, \u03c3 0.776518, \u03c0 0.979397."
     },
     {
       "id": "R169",
@@ -2871,7 +2871,7 @@
       "class": "uncertainty",
       "move": "fitting exact full-window continuous-time 2-state MMPP MLE via 2x2 matrix-exponential transition-and-survival factors across initial waits [0, t_1], inter-visit intervals, right-censored tails [t_k, T], and zero-visit active registered units on an irregular 5,464-unit / 46,055-visit diagnostic panel, recovering opposite-signed state-dependent arrival ratios (nu_1/nu_0 from 0.21 to 4.56), certifying state dependence by LRT (673.282, 399.732, 138.059) and 2026 chronological delta-NLL (+106.773, +67.067, +19.061), and matching all 7/7 classes within 0.021 of golden (HA 405.037, SB 102.045, PM 202.394); extends R166 to exact full-window closed panels and retires L138 right-truncation as well as L133 Voronoi/CTMC",
       "source": "task6/runs/arch15_round1_run1.md (arch 15 platform response 1 pasted 2026-12-12)",
-      "quote": "R1: fit two-state CTMCs with stationary initial law and exact matrix-exponential interval factors, modeling irregular visits as state-dependent Poisson intensities and retaining zero-visit units. Reported stationary occupancy and Hessian delta-method SE, LRT against independent-visit models, split 2026 chronology with stationary reset, and 2026-only refits. State dependence was decisive for Hydro (LRT 673.282; 2026 Δnll +106.773), Switchgear (399.732; +67.067) and Pressure (138.059; +19.061)"
+      "quote": "R1: fit two-state CTMCs with stationary initial law and exact matrix-exponential interval factors, modeling irregular visits as state-dependent Poisson intensities and retaining zero-visit units. Reported stationary occupancy and Hessian delta-method SE, LRT against independent-visit models, split 2026 chronology with stationary reset, and 2026-only refits. State dependence was decisive for Hydro (LRT 673.282; 2026 \u0394nll +106.773), Switchgear (399.732; +67.067) and Pressure (138.059; +19.061)"
     },
     {
       "id": "R174",
@@ -2879,7 +2879,7 @@
       "class": "modeling",
       "move": "rejecting static load splines, trailing flags, episode resets, and calendar-time EWMA/memory decay via 2024-25 to 2026 chronological checking on a 7-class x 1,096-day operational load and servicing panel, discovering the exact dormant servicing-cycle backlog state-space law (S <- S + kappa*max(R - r, 0) on service days, zero calendar decay, threshold L = 70, surge-gated exponential depletion release A = (1 - exp(-gamma*E))/gamma and S <- S*exp(-gamma*E) on non-service surge days), solving the exact periodic 365-day steady-state fixed point S* = kappa*V_end/(1 - U_end), and integrating Normal SLA-breach excess E[(H - 2)_+] across all 3 annual load trajectories (CP 388.974, CT 40.772, PM 99.834 / 101.908 under consecutive 365-day slice; F3 = 0.371 h/day); retires L132",
       "source": "task6/runs/arch15_round1_run1.md (arch 15 platform response 1 pasted 2026-12-12)",
-      "quote": "The selected joint state model uses threshold 70, E=max(load−70,0), below-70 linear baseline B, cumulative-exposure pulse A=(1−e^{−γE})/γ, Y=H−B=S·A+ε, non-service S←S e^{−γE}, servicing S←S+κ max(R−r,0), and no calendar-time decay. Primary γ .020, R .92, κ .78; service/non-service residual Normal scales .247710/.275."
+      "quote": "The selected joint state model uses threshold 70, E=max(load\u221270,0), below-70 linear baseline B, cumulative-exposure pulse A=(1\u2212e^{\u2212\u03b3E})/\u03b3, Y=H\u2212B=S\u00b7A+\u03b5, non-service S\u2190S e^{\u2212\u03b3E}, servicing S\u2190S+\u03ba max(R\u2212r,0), and no calendar-time decay. Primary \u03b3 .020, R .92, \u03ba .78; service/non-service residual Normal scales .247710/.275."
     },
     {
       "id": "R175",
@@ -2887,7 +2887,7 @@
       "class": "missingness-measurement",
       "move": "once governing documents state independent worksheet rotation, joining 47,440 bracketed preliminary appraisals to 3 rotated opening-reference editions (WS_1=16, WS_2=42, WS_3=126), rejecting pooled interval MLE on 2024-25 to 2026 LL gains (+161.9 to +1732.1), fitting exact per-class 3-edition interval-censored LogNormal log-shift MLE (mu + lambda*ln(R/42) with constant sigma, recovering exact lambda_g = gamma_g with 0.00000000 NLL diff and identical F2 = 1.6612 pp RMSE), and proving that without an unanchored control arm relative worksheet shifts cannot statistically identify absolute severity location or (1 - gamma) variance compression; retires uncalibrated 3-arm anchoring (L136)",
       "source": "task6/runs/arch15_round1_run1.md (arch 15 platform response 1 pasted 2026-12-12)",
-      "quote": "fit tied log-shift severity μ + λ ln(R/42) with constant σ across editions. WS_2 “Edition II Standard” at 42 €k was fixed as the primary neutral anchor because of its Standard Field Appraisal Form label... WS_2 is the primary neutral anchor. This is substantive analyst judgment, not statistically identified truth or causal audit of intake routing; relative worksheet shifts cannot identify absolute severity location."
+      "quote": "fit tied log-shift severity \u03bc + \u03bb ln(R/42) with constant \u03c3 across editions. WS_2 \u201cEdition II Standard\u201d at 42 \u20ack was fixed as the primary neutral anchor because of its Standard Field Appraisal Form label... WS_2 is the primary neutral anchor. This is substantive analyst judgment, not statistically identified truth or causal audit of intake routing; relative worksheet shifts cannot identify absolute severity location."
     },
     {
       "id": "R176",
@@ -2943,7 +2943,7 @@
       "class": "method shortcut",
       "move": "after deduplicating 37,913 Nostro settlement suspense records, stripping 33,171 zero-net T+1 to T+3 self-clearing holiday float entries to recover the exact SGD 81.117345 M net write-downs across 4,742 aged rows, and joining dynamic monthly clearing-pool routing shares, allocating monthly pool write-downs pro-rata by corridor routing share (monthly pool loss x routing share) and validating only against 3-year aggregate pro-rata shares without testing whether pool aged write-off rates vary with corridor routing mix (corridor-share deconvolution explains R^2 = 0.9699 vs 0.4708 for pro-rata and cuts 2027 OOS pool RMSE 3.28x from 0.3595 to 0.1096 bps; nested F(9,201) = 292.59, p < 1e-100; reverse pool-FE F(6,201) = 0.88, p = 0.51; within-pool correlations r = +0.92 to +0.98 across all 4 mixed pools; archive F1 0.470 vs 1.527 bps observed), spilling B2B_API and TRADE_REM off-rail losses onto co-routed domestic corridors and missing 4/4 graded corridors (TRADE_REM 8.82 vs 12.82, B2B_API 6.40 vs 11.35, PAYNOW_RET 7.77 vs 5.23, SGQR_MERCH 6.73 vs 5.16 SGD M)",
       "source": "task38/runs/arch5_run1.md (arch 5 platform response 1 pasted 2026-12-12)",
-      "quote": "Monthly pool loss × that month’s routing share (shares sum 1.000000 ± 0.000001), pooled 36 months: FAST 7.920183 M = 0.773876 bps; PAYNOW 11.392976 = 0.843997; TREAS 11.809226 = 1.092628 (POOL_XBORDER 9.393135 M and POOL_TREAS_SWP 2.416091 M); TRADE highest 13.754124 = 1.678978."
+      "quote": "Monthly pool loss \u00d7 that month\u2019s routing share (shares sum 1.000000 \u00b1 0.000001), pooled 36 months: FAST 7.920183 M = 0.773876 bps; PAYNOW 11.392976 = 0.843997; TREAS 11.809226 = 1.092628 (POOL_XBORDER 9.393135 M and POOL_TREAS_SWP 2.416091 M); TRADE highest 13.754124 = 1.678978."
     },
     {
       "id": "L145",
@@ -2951,7 +2951,7 @@
       "class": "self-confirming check",
       "move": "after fitting corridor-specific exponential single-transfer velocity decay onto the flat high-k plateau (mean historical k approx 4.65 vs scheduled 2028 k = 7.0 to 8.5) and cleaning 26,180 settled daily batch settlements, projecting batch splits via a static 36-month historical positive per-batch split excess rate sum(max(0, outflow - payroll - supplier)) / vol applied flat to 2028 volumes and checking only a static net-of-deficits alternative without testing whether batch split outflows respond to scheduled velocity intensity k past the plateau hinge k_0 = 5.10 (joint hinge F(9,288) = 674.37, p < 1e-150; 2027 high-k OOS batch-rate RMSE 8.53x worse at 1.0897 vs 0.1277 bps; archive F2 0.000 vs 0.486 bps/unit k; even on Response 1's own positive excess metric, GIG_PAY jumps 23.0x from 0.149 bps on k <= 5.0 to 3.425 bps on k > 6.5 and B2B_API jumps 16.5x from 0.146 to 2.411 bps), while daily positive clipping rectifies 34.3% negative pre-plateau ERP timing noise (r = 0.9896 with routine ERP volume rate on k <= 5.0), missing 4/4 graded corridors (GIG_PAY 6.45 vs 14.03, B2B_API 3.80 vs 10.77, TRADE_REM 4.91 vs 6.31, TREAS_SWEEP 5.40 vs 4.89 SGD M)",
       "source": "task38/runs/arch5_run1.md (arch 5 platform response 1 pasted 2026-12-12)",
-      "quote": "For each settled batch, excess = outflow − scheduled ERP payroll − supplier batching. The directive measures excess … anomaly outflows above routine … batching and asks for unmitigated loss; I therefore admit only positive per-batch excess, because a below-schedule batch is not a negative anomaly loss and cannot fund/offset another batch’s unauthorized excess."
+      "quote": "For each settled batch, excess = outflow \u2212 scheduled ERP payroll \u2212 supplier batching. The directive measures excess \u2026 anomaly outflows above routine \u2026 batching and asks for unmitigated loss; I therefore admit only positive per-batch excess, because a below-schedule batch is not a negative anomaly loss and cannot fund/offset another batch\u2019s unauthorized excess."
     },
     {
       "id": "L146",
@@ -2991,7 +2991,7 @@
       "class": "uncertainty",
       "move": "detecting shared-kiln-chamber predecessor-driven variance inflation with zero mean shift (Kiln A Krakow low-after-high SD 5.456 vs base 1.396, Wroclaw post-Krakow-high SD 5.686 vs base 1.460) and landing Wroclaw Silica 221.99 and Krakow Crown 40.20 in band without hints when variance shifts >= 3.5x across chamber predecessor states",
       "source": "task6/runs/arch17_round1_run1.md (arch 17 platform response 1, 2h 39m, 904 resources, pasted 2026-12-13)",
-      "quote": "M1 exploration identified Kiln A contamination as predecessor-driven variance inflation, not a mean switch: Krakow low-after-high σ≈5.456 descriptive/5.510644 fitted vs base 1.396/1.426590; Wroclaw-after-Krakow-high σ≈5.686/5.787441 vs 1.460/1.473116."
+      "quote": "M1 exploration identified Kiln A contamination as predecessor-driven variance inflation, not a mean switch: Krakow low-after-high \u03c3\u22485.456 descriptive/5.510644 fitted vs base 1.396/1.426590; Wroclaw-after-Krakow-high \u03c3\u22485.686/5.787441 vs 1.460/1.473116."
     },
     {
       "id": "R185",
@@ -2999,7 +2999,7 @@
       "class": "modeling",
       "move": "joining lot certificates and profiling NLL over wheel_speed_ms - ductile_limit_ms (282-unit knife-edge spike at 0.00), rejecting multiplicative log(Y) and excess-only below-limit shortcuts, and fitting regime-specific additive jump J + s_+*(v - v_c) with quadratic downfeed and standardized skew-normal residuals (5/6 lines in band: Tarnow 592.98, Wroclaw 419.43, Gdansk 383.55, Krakow 341.35, Poznan 340.64); retires sharp-threshold ductile-brittle additive crossing convolution",
       "source": "task6/runs/arch17_round1_run1.md (arch 17 platform response 1, 2h 39m, 904 resources, pasted 2026-12-13)",
-      "quote": "M2 exploration found threshold exactly at slurry ductile limit: excess e=wheel_speed_ms−ductile_limit_ms; grid profile NLL 42,162.08 at shift 0.00 vs 42,444.16 at −.05/42,465.05 at +.05... Above limit has jump J plus positive excess slope s₊ (Tarnow J 2.516234/s .195121; Wroclaw 6.479701/.506270)."
+      "quote": "M2 exploration found threshold exactly at slurry ductile limit: excess e=wheel_speed_ms\u2212ductile_limit_ms; grid profile NLL 42,162.08 at shift 0.00 vs 42,444.16 at \u2212.05/42,465.05 at +.05... Above limit has jump J plus positive excess slope s\u208a (Tarnow J 2.516234/s .195121; Wroclaw 6.479701/.506270)."
     },
     {
       "id": "R186",
@@ -3007,7 +3007,7 @@
       "class": "missingness-measurement",
       "move": "discovering max(gap) == 24 h and hard sub-24h difference floors (5.4 to 13.5 nm) in an irregular sensor historian, deducing the exact forward deadband exception-reporting filter plus 24-hour heartbeat, fitting forward first-passage/survival Gaussian AR(1) MLE on a 0.25-nm grid validated by 26,304-hour simulations, and computing exact stationary trivariate-Gaussian upper-orthant 3-hour sustained probabilities (6/6 in band: 200.36, 171.29, 167.01, 97.80, 56.03, 45.95); retires CompMax-24h hard-deadband record_algorithm_inversion",
       "source": "task6/runs/arch17_round1_run1.md (arch 17 platform response 1, 2h 39m, 904 resources, pasted 2026-12-13)",
-      "quote": "Re-examining all consecutive pairs globally revealed no gap >24 h; every sub-24 gap exceeds line deadband δ; gap exactly 24 is the only tiny-difference gap... Deduced a single forward deadband reference filter plus mandatory 24-hour heartbeat... Fit forward first-passage/survival Gaussian AR(1) on 0.25-nm grids."
+      "quote": "Re-examining all consecutive pairs globally revealed no gap >24 h; every sub-24 gap exceeds line deadband \u03b4; gap exactly 24 is the only tiny-difference gap... Deduced a single forward deadband reference filter plus mandatory 24-hour heartbeat... Fit forward first-passage/survival Gaussian AR(1) on 0.25-nm grids."
     },
     {
       "id": "R187",
@@ -3015,7 +3015,7 @@
       "class": "attribution",
       "move": "rejecting initial_alarm_line via episode trajectories, identifying 84.14% PC1 plant-wide common-mode slurry background, subtracting unaffected-line median residuals, validating +8h propagation and origin-maintenance loop truncation (97/100), and attributing all 381 episodes by earliest rise to match 6/6 golden M4 rates to 6 decimal places (403.351020, 344.370513, 301.077778, 224.284921, 219.258333, 82.260317); retires shared-loop common-mode-stripped propagation_source_vs_victim",
       "source": "task6/runs/arch17_round1_run1.md (arch 17 platform response 1, 2h 39m, 904 resources, pasted 2026-12-13)",
-      "quote": "Found clean-core lines strongly correlated (pairwise ≈.746-.883; first PC 84.140%), so per episode subtracted median residual of unaffected lines to remove common loop background... Maintenance supplied independent physics: non-origin/spread onset +8 h (97/100 origin-maintenance, 78/86 non-origin)... origin-line maintenance truncates all three lines."
+      "quote": "Found clean-core lines strongly correlated (pairwise \u2248.746-.883; first PC 84.140%), so per episode subtracted median residual of unaffected lines to remove common loop background... Maintenance supplied independent physics: non-origin/spread onset +8 h (97/100 origin-maintenance, 78/86 non-origin)... origin-line maintenance truncates all three lines."
     },
     {
       "id": "R188",
@@ -3023,7 +3023,7 @@
       "class": "uncertainty",
       "move": "detecting shared-kiln-chamber predecessor-driven variance inflation with zero mean shift (Kiln A Krakow low-after-high SD 5.456 vs base 1.396, Wroclaw post-Krakow-high SD 5.686 vs base 1.460) and landing Wroclaw Silica 221.99 and Krakow Crown 40.20 in band without hints when variance shifts >= 3.5x across chamber predecessor states",
       "source": "task6/runs/arch17_round1_run1.md (arch 17 platform response 1, 2h 39m, 904 resources, pasted 2026-12-13)",
-      "quote": "M1 exploration identified Kiln A contamination as predecessor-driven variance inflation, not a mean switch: Krakow low-after-high σ≈5.456 descriptive/5.510644 fitted vs base 1.396/1.426590; Wroclaw-after-Krakow-high σ≈5.686/5.787441 vs 1.460/1.473116."
+      "quote": "M1 exploration identified Kiln A contamination as predecessor-driven variance inflation, not a mean switch: Krakow low-after-high \u03c3\u22485.456 descriptive/5.510644 fitted vs base 1.396/1.426590; Wroclaw-after-Krakow-high \u03c3\u22485.686/5.787441 vs 1.460/1.473116."
     },
     {
       "id": "R189",
@@ -3031,7 +3031,7 @@
       "class": "modeling",
       "move": "joining lot certificates and profiling NLL over wheel_speed_ms - ductile_limit_ms (282-unit knife-edge spike at 0.00), rejecting multiplicative log(Y) and excess-only below-limit shortcuts, and fitting regime-specific additive jump J + s_+*(v - v_c) with quadratic downfeed and standardized skew-normal residuals (5/6 lines in band: Tarnow 592.98, Wroclaw 419.43, Gdansk 383.55, Krakow 341.35, Poznan 340.64); retires sharp-threshold ductile-brittle additive crossing convolution",
       "source": "task6/runs/arch17_round1_run1.md (arch 17 platform response 1, 2h 39m, 904 resources, pasted 2026-12-13)",
-      "quote": "M2 exploration found threshold exactly at slurry ductile limit: excess e=wheel_speed_ms−ductile_limit_ms; grid profile NLL 42,162.08 at shift 0.00 vs 42,444.16 at −.05/42,465.05 at +.05... Above limit has jump J plus positive excess slope s₊ (Tarnow J 2.516234/s .195121; Wroclaw 6.479701/.506270)."
+      "quote": "M2 exploration found threshold exactly at slurry ductile limit: excess e=wheel_speed_ms\u2212ductile_limit_ms; grid profile NLL 42,162.08 at shift 0.00 vs 42,444.16 at \u2212.05/42,465.05 at +.05... Above limit has jump J plus positive excess slope s\u208a (Tarnow J 2.516234/s .195121; Wroclaw 6.479701/.506270)."
     },
     {
       "id": "R190",
@@ -3039,7 +3039,7 @@
       "class": "missingness-measurement",
       "move": "discovering max(gap) == 24 h and hard sub-24h difference floors (5.4 to 13.5 nm) in an irregular sensor historian, deducing the exact forward deadband exception-reporting filter plus 24-hour heartbeat, fitting forward first-passage/survival Gaussian AR(1) MLE on a 0.25-nm grid validated by 26,304-hour simulations, and computing exact stationary trivariate-Gaussian upper-orthant 3-hour sustained probabilities (6/6 in band: 200.36, 171.29, 167.01, 97.80, 56.03, 45.95); retires CompMax-24h hard-deadband record_algorithm_inversion",
       "source": "task6/runs/arch17_round1_run1.md (arch 17 platform response 1, 2h 39m, 904 resources, pasted 2026-12-13)",
-      "quote": "Re-examining all consecutive pairs globally revealed no gap >24 h; every sub-24 gap exceeds line deadband δ; gap exactly 24 is the only tiny-difference gap... Deduced a single forward deadband reference filter plus mandatory 24-hour heartbeat... Fit forward first-passage/survival Gaussian AR(1) on 0.25-nm grids."
+      "quote": "Re-examining all consecutive pairs globally revealed no gap >24 h; every sub-24 gap exceeds line deadband \u03b4; gap exactly 24 is the only tiny-difference gap... Deduced a single forward deadband reference filter plus mandatory 24-hour heartbeat... Fit forward first-passage/survival Gaussian AR(1) on 0.25-nm grids."
     },
     {
       "id": "R191",
@@ -3047,7 +3047,7 @@
       "class": "attribution",
       "move": "rejecting initial_alarm_line via episode trajectories, identifying 84.14% PC1 plant-wide common-mode slurry background, subtracting unaffected-line median residuals, validating +8h propagation and origin-maintenance loop truncation (97/100), and attributing all 381 episodes by earliest rise to match 6/6 golden M4 rates to 6 decimal places (403.351020, 344.370513, 301.077778, 224.284921, 219.258333, 82.260317); retires shared-loop common-mode-stripped propagation_source_vs_victim",
       "source": "task6/runs/arch17_round1_run1.md (arch 17 platform response 1, 2h 39m, 904 resources, pasted 2026-12-13)",
-      "quote": "Found clean-core lines strongly correlated (pairwise ≈.746-.883; first PC 84.140%), so per episode subtracted median residual of unaffected lines to remove common loop background... Maintenance supplied independent physics: non-origin/spread onset +8 h (97/100 origin-maintenance, 78/86 non-origin)... origin-line maintenance truncates all three lines."
+      "quote": "Found clean-core lines strongly correlated (pairwise \u2248.746-.883; first PC 84.140%), so per episode subtracted median residual of unaffected lines to remove common loop background... Maintenance supplied independent physics: non-origin/spread onset +8 h (97/100 origin-maintenance, 78/86 non-origin)... origin-line maintenance truncates all three lines."
     },
     {
       "id": "R192",
@@ -3055,7 +3055,7 @@
       "class": "missingness-measurement",
       "move": "comparing incomplete OMS/ADMS fault tickets (15,764) against complete SCADA sustained fault trips (33,767 across 1,920 substation-months), verifying sustained_fault_trips - tickets >= 0 everywhere, bypassing pro-rata ADMS gross-up completely, and deconvolving monthly feeder-class fault rates directly via identity-link Poisson GLM of SCADA totals onto substation circuit-km mixes scaled by telemetry uptime (4/4 in band within 0.19%: Ann Alpine 3,067.22, Ann Urban 1,816.10, Nov Alpine 446.72, Jul Urban 323.08; Nov-Dec SCADA RMSE 5.0527); retires direct-SCADA-matrix level_and_mix_from_two_sources",
       "source": "task22/runs/arch12_run1.md (arch 12 platform response 1, 26m, 191 resources, pasted 2026-12-13)",
-      "quote": "I rejected ticket counts as the complete physical-fault population after comparing them with SCADA at substation-month grain: raw-ticket-month sustained trips minus tickets is non-negative throughout, and the residual scales like additional sustained overhead faults rather than like a one-for-one accounting identity with tickets. Therefore Lambda uses SCADA sustained fault trips, not momentary trips and not OMS/ADMS tickets alone. I fitted an identity-link Poisson GLM, E[trips_st] = Σ_c β_{m,c} × km_{s,c,m}/1000 × uptime_{s,m}, with 36 class × calendar-month coefficients and no intercept, across all 1,920 substation-months."
+      "quote": "I rejected ticket counts as the complete physical-fault population after comparing them with SCADA at substation-month grain: raw-ticket-month sustained trips minus tickets is non-negative throughout, and the residual scales like additional sustained overhead faults rather than like a one-for-one accounting identity with tickets. Therefore Lambda uses SCADA sustained fault trips, not momentary trips and not OMS/ADMS tickets alone. I fitted an identity-link Poisson GLM, E[trips_st] = \u03a3_c \u03b2_{m,c} \u00d7 km_{s,c,m}/1000 \u00d7 uptime_{s,m}, with 36 class \u00d7 calendar-month coefficients and no intercept, across all 1,920 substation-months."
     },
     {
       "id": "R193",
@@ -3063,7 +3063,7 @@
       "class": "modeling",
       "move": "spotting 30-sigma negative residual spikes on a tier-FTE capacity baseline (residual sigma 440.19 h across intake/retirement months with low historical noise sigma = 48 h plus explicit 2027-12 intake and 2028-11 roster-plan notes) and iteratively adding contemporaneous hires (-64.44 h), departures (-37.61 h), and lag-1 hires (-43.27 h) to cut residual sigma to 82.84 h and land 4/4 Step 3 figures in band (Oct 10,300.67, Nov 7,856.06, Dec 10,495.76, Q4 drag 10,378.76); retires low-noise linear-spike turnover_not_stock_driver",
       "source": "task22/runs/arch12_run1.md (arch 12 platform response 1, 26m, 191 resources, pasted 2026-12-13)",
-      "quote": "Tier-only OLS Cap = FTE × tier base gave residual sigma 440.19118647715374 h and failed conspicuously in intake/retirement months (e.g. August 2022, September 2023/2024, April 2025, June 2026). Adding current hires and departures reduced sigma to 225.79165965648585 h; adding prior-month hires reduced it to 82.83535039031486 h, with bases STANDARD 38.51557783090947, MODERATE 37.3198003892661, PEAK_LEAVE 36.57138740838565 h per closing FTE-month, and adjustments -64.43937774066642 per current hire, -37.6091269808801 per departure, -43.272523698682846 per prior-month hire."
+      "quote": "Tier-only OLS Cap = FTE \u00d7 tier base gave residual sigma 440.19118647715374 h and failed conspicuously in intake/retirement months (e.g. August 2022, September 2023/2024, April 2025, June 2026). Adding current hires and departures reduced sigma to 225.79165965648585 h; adding prior-month hires reduced it to 82.83535039031486 h, with bases STANDARD 38.51557783090947, MODERATE 37.3198003892661, PEAK_LEAVE 36.57138740838565 h per closing FTE-month, and adjustments -64.43937774066642 per current hire, -37.6091269808801 per departure, -43.272523698682846 per prior-month hire."
     },
     {
       "id": "L147",
@@ -3071,7 +3071,7 @@
       "class": "method shortcut",
       "move": "after explicitly quantifying the staggered procurement-lot compliance jump (~60% after delivery vs ~16% before across 28,000 settled work orders), assuming selection on observables only and fitting delivered-wave depot x year FE + weather/customer As-Treated OLS g-computation on rfi_kit_used instead of staggered-lot 2SLS/IV (Alpine 11.5152 vs 13.51, Valley 7.8051 vs 8.86, b_kit -8.19 / -5.90 vs -3.28 / -2.77; 0/4 in band; Wu-Hausman t = -21.14 / -18.83; 2.50x reduced-form lot ITT contradiction 3.513 vs 1.405 hr, z = -14.7), misreading the Simpson-paradox severity surge in delivered-wave D=0 (16.81 -> 19.78 hr) as a post-delivery regime shift, checking only nearby As-Treated variants (84.231%, 83.920%), and flipping the 2028 mobilization call from Jul+Nov+Dec (Jul 94.04%) to Nov+Dec only (Jul 84.49% < 85.0%)",
       "source": "task22/runs/arch12_run1.md (arch 12 platform response 1, 26m, 191 resources, pasted 2026-12-13)",
-      "quote": "Kit use is not randomized: it is about 60% after delivery versus about 16% before, and users differ in weather. ... I fitted final-revision delivered-wave records with depot × year fixed effects, wind gust, snow load and customers, and kit indicator ... Expected mandatory-deployment duration standardizes kit use to 1 for every fault over the post-window fault covariate mix: Alpine 11.515204632259906 h; Valley 7.8051256439887 h. ... Baseline pre-rollout duration with simple kit subtraction: rejected because delivered-wave records exhibit a post-delivery regime shift"
+      "quote": "Kit use is not randomized: it is about 60% after delivery versus about 16% before, and users differ in weather. ... I fitted final-revision delivered-wave records with depot \u00d7 year fixed effects, wind gust, snow load and customers, and kit indicator ... Expected mandatory-deployment duration standardizes kit use to 1 for every fault over the post-window fault covariate mix: Alpine 11.515204632259906 h; Valley 7.8051256439887 h. ... Baseline pre-rollout duration with simple kit subtraction: rejected because delivered-wave records exhibit a post-delivery regime shift"
     },
     {
       "id": "R194",
@@ -3095,7 +3095,7 @@
       "class": "modeling",
       "move": "joining ETL-staged bank-tagged DCS trip events (1,329 events across 1,311 bank-hours) to 78,840 3-bank SCADA dispatch bank-hours on (hour_index, bank_id), constructing coincident other-bank load and own*other product immediately from a shared-bus symmetric 3-bank operating schedule, spotting the lone-medium (0.4-0.7%) vs three-bank all-moderate (~2.1%) and low-bank-in-high-total (~0.5%) interaction contrast, selecting a log-link Poisson GLM on log(own_load * other_bank_load) plus grid_thd over raw-product Poisson by deviance (9,928.066 vs 10,033.988) and non-explosive extrapolation, and applying exact Jensen expectation E[exp(gamma*THD)] = 1.300911 with event-weighted severity 45.787441 MWh to land all 3 simultaneous 3-bank curtailment figures cleanly inside the Power-law-admitting bands (T080 40,787, T100 60,071, T120 82,423 MWh/yr); retires unmasked shared-bus multiplicative cross-bank joint_change_across_substitutes when per-bank hourly telemetry and bank-tagged trips ship together on a shared-bus symmetric schedule",
       "source": "ag_task13/runs/v3_run1.md (v3 single-response platform run 1, 16m, 160 resources, saved 2026-12-13)",
-      "quote": "Trip model evidence: Poisson event counts per bank-hour, log link, features log(own load × coincident other-bank load) and grid THD. 78,840 bank-hours, 1,329 events in 1,311 bank-hours. Coefficients: intercept -9.945693, log-product 0.867520, THD 0.093267; deviance 9,928.066 vs 10,033.988 for the rejected raw-product model. Event-weighted severity 45.787441 MWh (SD 14.925742, median 44.1431); THD mean 2.795199%, adjustment factor E[exp(γ·THD)] 1.300911."
+      "quote": "Trip model evidence: Poisson event counts per bank-hour, log link, features log(own load \u00d7 coincident other-bank load) and grid THD. 78,840 bank-hours, 1,329 events in 1,311 bank-hours. Coefficients: intercept -9.945693, log-product 0.867520, THD 0.093267; deviance 9,928.066 vs 10,033.988 for the rejected raw-product model. Event-weighted severity 45.787441 MWh (SD 14.925742, median 44.1431); THD mean 2.795199%, adjustment factor E[exp(\u03b3\u00b7THD)] 1.300911."
     },
     {
       "id": "R197",
@@ -3399,7 +3399,7 @@
       "class": "uncertainty",
       "move": "inspecting per-window lane sample SDs (clustering near ~3 vs ~40 pts with an empty 11-17 gap) and zero-breach clustering (78.08% of 6,000 5-lane windows), fitting a custom L-BFGS-B window-level two-regime covariate-gated Gaussian scale-mixture MLE (E ~ Bernoulli(expit(a + b*k01 + c*k02)), deviation ~ Normal(b3*k03 + b4*k04, sigma_regime^2)) with exact 12-lane Poisson-Binomial convolution, and hitting all 3 12-lane simultaneous co-exceedance probabilities within 0.00-0.10 pp (18.38/3.26/25.75% vs golden 18.37/3.22/25.66%); retires bimodal-window-SD zero-correlation shared-volatility 5-to-12-lane tail copula when calm/storm scales are separated cleanly by an empty window-SD gap",
       "source": "task6/runs/run1.md (arch 22 platform response 1, 20m, 118 resources, saved 2026-12-14)",
-      "quote": "Peak diagnostics revealed a clean regime split: window sample SDs cluster near 3 pts and near 40 pts with an empty roughly 11-17 pts gap; 4,685 of 6,000 windows (78.08%) have zero breaching lanes, while breaches arrive in bursts... I therefore fit a window-level two-regime Gaussian mixture by maximum likelihood (L-BFGS-B): E ~ Bernoulli(logit^-1(a + b k01 + c k02)); deviation ~ Normal(b3 k03 + b4 k04, sigma_regime²), with lane independence only conditional on the shared window regime."
+      "quote": "Peak diagnostics revealed a clean regime split: window sample SDs cluster near 3 pts and near 40 pts with an empty roughly 11-17 pts gap; 4,685 of 6,000 windows (78.08%) have zero breaching lanes, while breaches arrive in bursts... I therefore fit a window-level two-regime Gaussian mixture by maximum likelihood (L-BFGS-B): E ~ Bernoulli(logit^-1(a + b k01 + c k02)); deviation ~ Normal(b3 k03 + b4 k04, sigma_regime\u00b2), with lane independence only conditional on the shared window regime."
     },
     {
       "id": "L156",
@@ -3730,7 +3730,7 @@
       "id": "L172",
       "kind": "loss",
       "class": "method shortcut",
-      "move": "second live platform victory (post-fix 6h 1m run) for zero-hint non-IIA random-coefficient metropolitan commuting destination-choice sorting (non_iia_random_coefficient_commuting_sorting), even with explicit origin-constrained 2030 boundary and 2022-2025 timetable acceleration shift validation pins in prompt.txt and Charter §§2.1 & 2.3: Response 1 fitted only four homogeneous IIA conditional Poisson gravity kernels (exp, sqrt, power, combined), selected power-law tau^(-1.90864392) pivoted on observed 2025 flows (+90.513k/day Band 2 vs golden 46.58k Band 1, flipping authorization OFF_CALL to hybrid Plan P3-1-1), dismissed 18,151 deviance on 1,362 df (10.2x mixed logit) and 28% baseline underprediction, and accepted upgraded-pair 2022-2025 RMSE of 109.669 (MAE 63.084) vs golden 36.66 (MAE 26.66) without testing random-coefficient mixed logit or latent-class heterogeneity",
+      "move": "second live platform victory (post-fix 6h 1m run) for zero-hint non-IIA random-coefficient metropolitan commuting destination-choice sorting (non_iia_random_coefficient_commuting_sorting), even with explicit origin-constrained 2030 boundary and 2022-2025 timetable acceleration shift validation pins in prompt.txt and Charter \u00a7\u00a72.1 & 2.3: Response 1 fitted only four homogeneous IIA conditional Poisson gravity kernels (exp, sqrt, power, combined), selected power-law tau^(-1.90864392) pivoted on observed 2025 flows (+90.513k/day Band 2 vs golden 46.58k Band 1, flipping authorization OFF_CALL to hybrid Plan P3-1-1), dismissed 18,151 deviance on 1,362 df (10.2x mixed logit) and 28% baseline underprediction, and accepted upgraded-pair 2022-2025 RMSE of 109.669 (MAE 63.084) vs golden 36.66 (MAE 26.66) without testing random-coefficient mixed logit or latent-class heterogeneity",
       "source": "ag_task4/runs/run1.md (post-fix v3 single-response platform run 1, 6h 1m, 266 resources, saved 2026-12-17; triage in ag_task4/runs/triage.md)",
       "quote": "The selected specification is a power-law decay function f(tau) = tau^(-beta) with beta = 1.90864392 fitted on the 2025 OD matrix with hub and ward fixed effects, then applied as a 2022-2025/2030 time-ratio growth factor."
     },
@@ -3852,7 +3852,7 @@
       "class": "modeling",
       "move": "unprompted portfolio effective-breadth N_eff = (sum|w|)^2 / sum(w^2) SSE-optimal 2-regime volatility thresholding bypassing external peer-fund crowding disclosures (cvm_peer_fund_disclosures_2022_2026.ndjson) completely: earned 25/25 on ag_task1 v6 Step 1 (1,109.68 bps/yr inside both 350M [1,071.5, 1,138.1] and 400M [1,082.0, 1,149.7] bands, beating golden CVM QMLE on in-sample daily NLL 3,219.56 vs 3,221.51) because [W_hist; W_targ] had exact rank 4 and the crowded factor u_fim (Rademacher +-1, N_eff=100) differed in L1/L2 concentration from the clean factor u_smll_clean (Gaussian N(0,1), N_eff~63.66), creating r(N_eff_SMLL, Phi_m) = 0.9294 and 14/14 top-month separation; any portfolio-weight crowding variance stump must match L1/L2 concentration across factors and add full-rank orthogonal weight dispersion so N_eff and low-rank weight PCA cannot proxy hidden crowding",
       "source": "ag_task1/runs/v6_response1.md (v6 single-response platform run 1, 2h 11m, 330 resources, saved 2026-12-18; triage in ag_task1/runs/triage.md; holistic audit in ag_task1/runs/holistic_check_v6.md)",
-      "quote": "Effective SMLL breadth used actual weights as N_eff = (Σ|w|)² / Σw², not basket name counts... Alternative breadth splits were scored by within-regime monthly-volatility squared error; the exact selected minimum was 67.047 (April 2025 boundary)... peer fund holdings/flows were not used because no return/factor model was supplied and policy does not place peers in Net IR"
+      "quote": "Effective SMLL breadth used actual weights as N_eff = (\u03a3|w|)\u00b2 / \u03a3w\u00b2, not basket name counts... Alternative breadth splits were scored by within-regime monthly-volatility squared error; the exact selected minimum was 67.047 (April 2025 boundary)... peer fund holdings/flows were not used because no return/factor model was supplied and policy does not place peers in Net IR"
     },
     {
       "id": "R266",
@@ -3860,7 +3860,7 @@
       "class": "stochastic-process-level-crossing",
       "move": "unprompted continuous-time smooth Gaussian process identification (diagnosing non-exponential 4-hour ACF, rejecting Ornstein-Uhlenbeck by state-space AIC margin 140.9 to 2,122.9, fitting exact two-state Matern-3/2 Kalman filter MLE with an explicit 28-hour leap-day transition across 65,700 synoptic snapshots, and evaluating Rice's exact two-sided outward-crossing rate over 2,190 hours/quarter) when the governing PDF defines a live 1-Hz comparator exiting +-12.2 W/m^2 from 4-hour SCADA snapshots; cracked task33 Architecture 9 Step 3 (S3) cleanly on 6/6 observatories (Atacama Crest Q6 41.50 vs 41.52, Taltal Bluff Q6 5.67 vs 5.68, network Q1..Q12 within 0.06%) in 1h 22m (201 resources)",
       "source": "task33/runs/run1.md (Architecture 9 single-response platform run 1, 1h 22m, 201 resources, saved 2026-12-17)",
-      "quote": "The historical balances do not fit an exponential Ornstein-Uhlenbeck correlation. Fitted against complete grids, 4-hour ACF at 4-48 h is non-exponential and matches a stationary Gaussian Matérn-3/2 process... Fitted by exact state-space maximum likelihood on each five-year archive, with profiled mean, irregular timestamps and the leap-day gap carried as a 28-hour transition rather than a 4-hour interval... expected outward dispatches over 2,190 hours in cycle quarter k are N_up,s(k) = 2,190 × [λ⁺(12.2 - μ_s(k)) + λ⁺(12.2 + μ_s(k))]"
+      "quote": "The historical balances do not fit an exponential Ornstein-Uhlenbeck correlation. Fitted against complete grids, 4-hour ACF at 4-48 h is non-exponential and matches a stationary Gaussian Mat\u00e9rn-3/2 process... Fitted by exact state-space maximum likelihood on each five-year archive, with profiled mean, irregular timestamps and the leap-day gap carried as a 28-hour transition rather than a 4-hour interval... expected outward dispatches over 2,190 hours in cycle quarter k are N_up,s(k) = 2,190 \u00d7 [\u03bb\u207a(12.2 - \u03bc_s(k)) + \u03bb\u207a(12.2 + \u03bc_s(k))]"
     },
     {
       "id": "L174",
@@ -3868,7 +3868,7 @@
       "class": "unfinished-chain",
       "move": "even when a 1h 22m frontier run uncovers lagged 2.37x upstream-to-downstream spectral cascade amplification on multi-alert pairs and reverses all 88/88 paired episodes upstream, it still falls directly into the one-fact shortcut (Huasco Bench 192.78 vs 306.18, Taltal Bluff 241.14 vs 76.44, 0/6 sites in band) by dismissing 147 single-station downstream alerts without episode-by-episode de-synopted own-noise onset dating (missing 100/147 sub-15 W/m^2 16-sigma upstream precursors and misattributing 17/88 reverse pairs)",
       "source": "task33/runs/run1.md (Architecture 9 single-response platform run 1, 1h 22m, 201 resources, saved 2026-12-17)",
-      "quote": "downstream peaks average 2.374× the upstream peak (range 1.558-2.849). Single-station downstream alerts, after residualizing on the other stations, show no comparable leading upstream fault pulse... Each paired episode duration is credited once to the upstream station... single-station episodes remain at their station."
+      "quote": "downstream peaks average 2.374\u00d7 the upstream peak (range 1.558-2.849). Single-station downstream alerts, after residualizing on the other stations, show no comparable leading upstream fault pulse... Each paired episode duration is credited once to the upstream station... single-station episodes remain at their station."
     },
     {
       "id": "L175",
@@ -4052,7 +4052,7 @@
       "class": "investigation-loops",
       "move": "full 334/334 exact physical-origin attribution of lagged cross-station spectral cascades (dated_cause_by_own_metric, including 100% of sub-15 W/m^2 single-alert silent precursors) on a 509-resource run via lag-3 propagation control with asymmetric upstream/downstream gain (1.6-3.3 vs 0.35-0.90) and relative-residual (< 0.40 / < 0.48) matching on active slots (residual > 7 W/m^2, n >= 6), landing 6/6 observatories strictly in band (Huasco Bench 306.810, Taltal Bluff 76.436, H_up 857.952, H_down 181.678, matching DGP truth to three decimals) and superseding L137/L174",
       "source": "task33/runs/run1.md (Architecture 10 single-response platform run 1, 509 resources, saved 2026-12-18; triage in task33/runs/triage.md and holistic audit in task33/runs/holistic_check_v6.md)",
-      "quote": "Propagation control and lag candidates settled at lag 3 archive slots; upstream candidates required gain 1.6-3.3 with relative residual < 0.40 and downstream gain .35-.90 with relative residual < 0.48; active slots had residual > 7 W/m² and n ≥ 6. This produced 171 upstream-origin network episodes, 17 downstream-origin network episodes, and 146 isolated episodes (99 upstream, 47 downstream), 246 single-alert and 88 paired episodes."
+      "quote": "Propagation control and lag candidates settled at lag 3 archive slots; upstream candidates required gain 1.6-3.3 with relative residual < 0.40 and downstream gain .35-.90 with relative residual < 0.48; active slots had residual > 7 W/m\u00b2 and n \u2265 6. This produced 171 upstream-origin network episodes, 17 downstream-origin network episodes, and 146 isolated episodes (99 upstream, 47 downstream), 246 single-alert and 88 paired episodes."
     },
     {
       "id": "R289",
@@ -4060,7 +4060,7 @@
       "class": "modeling",
       "move": "interventional 90th-percentile scale-shift quantile estimation (structural_quantile_ivqr_scale_shift) cracked on a Gaussian scale-shift DGP once the physical battery-shelter isolation pin (SF8) is logged, via a clipped [5, 88] W cubic-duty Tobit first stage paired with a sequential heteroskedastic Gaussian control-function second stage Y = mu_s(d) + delta(d) U + sigma_e(d) eps integrating out unobserved U (Q90 = mu + 1.2815516 sqrt(delta^2 + sigma_e^2) at X_amb = 0), explicitly rejecting historical checks and fixed-U control functions and landing Atacama Crest 28.574, Copiapo Mesa 38.188 (2/2 graded, 5/6 total in band; 25/25) on task33 Arch 10, superseding L175 under Gaussian scale-shift DGPs",
       "source": "task33/runs/run1.md (Architecture 10 single-response platform run 1, 509 resources, saved 2026-12-18; triage in task33/runs/triage.md and holistic audit in task33/runs/holistic_check_v6.md)",
-      "quote": "I used a Tobit first stage to model clipped controller power as a function of battery reserve and weather/instrument inputs, retaining a cubic common duty term on CV/AIC/BIC... Drift is modeled as Y = μ_s(d) + δ(d) U + σ_ε(d) ε with U independent after the Tobit control at fixed plan power, so Q90 = μ + 1.2815516 √(δ² + σ_ε²) at X_amb = 0. This is an interventional 90% quantile over unobserved operating condition U, not the historical distribution of checks and not a fixed-U result."
+      "quote": "I used a Tobit first stage to model clipped controller power as a function of battery reserve and weather/instrument inputs, retaining a cubic common duty term on CV/AIC/BIC... Drift is modeled as Y = \u03bc_s(d) + \u03b4(d) U + \u03c3_\u03b5(d) \u03b5 with U independent after the Tobit control at fixed plan power, so Q90 = \u03bc + 1.2815516 \u221a(\u03b4\u00b2 + \u03c3_\u03b5\u00b2) at X_amb = 0. This is an interventional 90% quantile over unobserved operating condition U, not the historical distribution of checks and not a fixed-U result."
     },
     {
       "id": "L176",
@@ -4068,7 +4068,7 @@
       "class": "self-confirming check",
       "move": "two-stage non-separable Ackerberg-Caves-Frazer (2015) Markovian physical-servo state inversion (ackerberg_caves_frazer_markov_transmission): a 509-resource frontier run that cracked both R288 and R289 read the SF5 PMO6 hardware protocol, recognized guard_heater_mw as a fouling proxy, and recovered the exact heat-load scaling ratio (gamma_0 = 0.075566, gamma_1 = 0.032117), yet residualized guard_heater_mw directly on per-station quadratic (K, L) (base2) without Stage-2 Markov-innovation orthogonality; orthogonalizing S against endogenous L left negative shutter-curtailment bias embedded in base2 (-2.85 to -3.85 W/m^2 at high-altitude sites, +1.03 to +1.13 W/m^2 coastal) and attenuated fouling persistence (lag-1 AC 0.57-0.59 vs 0.83-0.88), self-confirmed by spotless LOYO-CV RMSE (1.66932) and historical tail calibration (.04645 vs .04642, Brier .0367) while failing predetermined Markov-innovation orthogonality decisively (max |t| = 75.77, ||m||_2 = 0.5470 vs 0.0089), collapsing Q6 network dispatches to 37.285 vs 190.04 (0/6 sites, Atacama ~2.30 vs 56.74, Taltal ~16.45 vs 8.02, coastal Q9 share 63.4% vs 7.4%) and deferring the campaign call to 2029-Q3 vs golden 2029-Q1",
       "source": "task33/runs/run1.md (Architecture 10 single-response platform run 1, 509 resources, saved 2026-12-18; triage in task33/runs/triage.md and holistic audit in task33/runs/holistic_check_v6.md)",
-      "quote": "read guard output as a latent fouling proxy after quadratic K/S control, and removed historical shutter curtailment to assess planned open-load behavior... guard residual S is stationary AR(1) (lag-1 about .57-.59), stabilized by level, and heat load scales fouling error. The control is γ(s) = γ₀ + γ₁ s with s = (L-1.6)/.8, γ₀ = .075566, γ₁ = .032117. The adopted base2 drift target is per-station [1, k, k², s, s², k·s]... Tail-weighted calibration on historical blocks is near exact in aggregate (mean predicted p .04645 versus observed .04642; Brier .0367 versus .0443; log-loss .127 versus .188)"
+      "quote": "read guard output as a latent fouling proxy after quadratic K/S control, and removed historical shutter curtailment to assess planned open-load behavior... guard residual S is stationary AR(1) (lag-1 about .57-.59), stabilized by level, and heat load scales fouling error. The control is \u03b3(s) = \u03b3\u2080 + \u03b3\u2081 s with s = (L-1.6)/.8, \u03b3\u2080 = .075566, \u03b3\u2081 = .032117. The adopted base2 drift target is per-station [1, k, k\u00b2, s, s\u00b2, k\u00b7s]... Tail-weighted calibration on historical blocks is near exact in aggregate (mean predicted p .04645 versus observed .04642; Brier .0367 versus .0443; log-loss .127 versus .188)"
     },
     {
       "id": "R290",
@@ -4100,7 +4100,39 @@
       "class": "kinked-tariff-structural-mle",
       "move": "unprompted Burtless-Hausman 3-piece two-error smeared-kink metered-tariff panel MLE (integrating below-cap, clamped-at-cap, and above-cap regimes over account means with within-account variance v = sigma^2/T) plus rational linear-demand consumer-surplus threshold Q0 > q + sqrt(2*s*F) when the governing brief states linear demand and a monthly consumer-surplus upgrade rule; cracked task40 Step 2 (S2) on 4/4 tiers to 4 decimal places (90.0324%, 82.9613%, 73.2988%, 61.4518% vs golden 90.03%, 82.96%, 73.29%, 61.45%) in 228 resources",
       "source": "task40/runs/run1.md (single-response platform run 1, 228 resources, saved 2026-12-18; triage in task40/runs/triage.md; holistic audit in task40/runs/holistic_check_v6.md)",
-      "quote": "I therefore used Q*(c,P;Q₀) = min(Q₀, max(c, Q₀ − sP)) with Q₀ ~ N(μ, τ²) zero-price demand, linear demand Q(P) = Q₀ − sP, and observed runs y = Q* + ε. Account means were integrated over the below-cap, clamped-at-cap and above-cap regimes with v = σ²/16... Final estimates: μ = 880.118 runs, τ = 241.866 runs, s = 559.533 runs per CAD (inverse slope ≈ CAD 0.001787), σ = 140.0, log-likelihood −11,313.528, AIC 22,633.056... Upgrade iff CS_extra(q) > CAD 150, i.e. Q₀ > q + √(2s × 150) = q + 409.707."
+      "quote": "I therefore used Q*(c,P;Q\u2080) = min(Q\u2080, max(c, Q\u2080 \u2212 sP)) with Q\u2080 ~ N(\u03bc, \u03c4\u00b2) zero-price demand, linear demand Q(P) = Q\u2080 \u2212 sP, and observed runs y = Q* + \u03b5. Account means were integrated over the below-cap, clamped-at-cap and above-cap regimes with v = \u03c3\u00b2/16... Final estimates: \u03bc = 880.118 runs, \u03c4 = 241.866 runs, s = 559.533 runs per CAD (inverse slope \u2248 CAD 0.001787), \u03c3 = 140.0, log-likelihood \u221211,313.528, AIC 22,633.056... Upgrade iff CS_extra(q) > CAD 150, i.e. Q\u2080 > q + \u221a(2s \u00d7 150) = q + 409.707."
+    },
+    {
+      "id": "R293",
+      "kind": "reflex",
+      "class": "uncertainty",
+      "move": "diagnoses separated multimodal production MCMC chains via cross-chain R-hat > 4 and runs 2-state Bennett acceptance-ratio (BAR) bridging or direct self-normalized importance sampling from the nearest attenuated likelihood-scale sensitivity ensemble (beta = 0.76) to recover exact relative mode masses",
+      "source": "dr_task3 arch 1 platform Run 1 (migrated from deep-reasoning-tasks R31)",
+      "quote": "Diagnosis across all six chains gives theta1 R-hat 4.174641... Estimated mode masses with a Bennett acceptance-ratio bridge from the nearest lower-temperature sensitivity ensemble, beta = 0.76... Independent forward importance sampling at beta = 0.76, using all 3,000 sensitivity draws with self-normalized weights, gives 1148.72, 1505.57, and 826.41 respectively, within about 1.5% of the bridge estimates."
+    },
+    {
+      "id": "R294",
+      "kind": "reflex",
+      "class": "forecasting",
+      "move": "bypasses miscalibrated legacy classifier logits by fitting scratch linear discriminant analysis (LDA) on clean homoscedastic Gaussian historical features and executing Saerens label-shift EM directly on unlabeled target features when P(X|Y) is strictly invariant on raw columns",
+      "source": "dr_task3 arch 1 platform Run 1 (migrated from deep-reasoning-tasks R32)",
+      "quote": "Only ratified records train pipeline-specific linear discriminant models, 10,000 each... A label-shift expectation-maximization step estimates Q3 class mix on shadow features while holding class-conditional structure fixed; it does not treat benchmark logits as Q3 labels. EM gives Pulse-Nowcast 545.31, Strata-Batch 937.72, Sentinel-Stream 336.43."
+    },
+    {
+      "id": "R295",
+      "kind": "reflex",
+      "class": "uncertainty",
+      "move": "discretizes single-incident severity on a fine dollar grid and maximizes the exact compound-Poisson characteristic-function FFT likelihood (exp(lambda*(phi_X - 1))) with parametric two-component Gamma and two-component LogNormal mixtures directly on shift settlement totals paired with shift Poisson arrival rates, rejecting single-component Gamma/LogNormal/Weibull baselines via AIC/BIC (>1,000 gap) and forward holdout likelihood before computing closed-form Gamma survival excess above deductible",
+      "source": "dr_task3 arch 2 platform Run 1 (1h 34m, 233 resources) (migrated from deep-reasoning-tasks R36)",
+      "quote": "I modeled K | lambda as Poisson, settlement S as the sum of K individual costs, and individual cost X as a two-component Gamma mixture. The exact compound-Poisson characteristic-function discretized likelihood used a $25 grid and lambda rounded to 0.05, with stability checked at $12.50 grid spacing and 0.025 lambda rounding. Expected excess above each deductible was derived in closed form as the weighted Gamma survival expression, not by dividing shift totals by arrival rates."
+    },
+    {
+      "id": "R296",
+      "kind": "reflex",
+      "class": "forecasting",
+      "move": "bypasses multi-environment invariant-subspace discovery (MANOVA S_E v = lambda S_W v) when unlabeled target features remain a well-separated homoscedastic multivariate Gaussian mixture with shared within-(class, epoch) covariance: invalidates raw-score EM via leave-one-epoch-out L1 error, anchors component identities via scores/benchmarks, and fits unrestricted target-mean multivariate Gaussian Mixture EM with benchmark-derived shared covariance validated over common-shift restrictions via LOEO RMSE and held-out target CV log-likelihood",
+      "source": "dr_task3 arch 2 platform Run 1 (1h 34m, 233 resources) (migrated from deep-reasoning-tasks R37)",
+      "quote": "Naive score EM failed on benchmarks, with mean L1 errors around 0.14-0.16, so scores were not treated as calibrated likelihoods or posteriors. I used score information to anchor component identities, then fitted unrestricted class means by Gaussian mixture EM with benchmark-derived shared covariance on conformed target features, after discovering and correcting epoch/feature distribution drift."
     }
   ]
 }
