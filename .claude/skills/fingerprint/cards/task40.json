@@ -1,0 +1,138 @@
+{
+  "task": "task40",
+  "project": "sulfur",
+  "architecture": "v1",
+  "drawn": "2026-12-18",
+  "slot_note": "",
+  "domain": "product-analytics",
+  "client_domain": "product-analytics",
+  "subdomain": "feature-adoption-diffusion-modeling",
+  "niche": "B2B collaborative workflow-automation free-tier allowance dial optimization across multi-department adoption, metered-usage flat-pack conversion, and post-upgrade paid-seat expansion",
+  "objective": "forecasting",
+  "shape": "04",
+  "decision_type": "dial_setting",
+  "answer_unit": "named_option",
+  "answer": "Dial-240",
+  "answer_source": "task40/generator/core.py (CORE PASS level 5)",
+  "gap": [
+    "objective",
+    "time"
+  ],
+  "pattern": [
+    "none"
+  ],
+  "generators": [
+    "G16",
+    "G17",
+    "G13"
+  ],
+  "gate_g": "forecasting",
+  "calibration_form": "existing_book_actuals",
+  "stump_strategy": "other",
+  "decisive_rule_filed": true,
+  "official_decoy": false,
+  "validated_decoy": false,
+  "context_artifact": "capacity_report",
+  "stump_class": "analytical",
+  "analyst_test": "A careful but hurried analyst fits a seemingly unrelated bivariate probit to dual-team adoption, reads raw metered-run exceedance for flat-pack upgrades, and carries historical flat net seat retention across dials, filing Dial-400 (or Dial-320 on rigorous 2SLS/IV-probit/CTMC) instead of Dial-240.",
+  "domain_test": "The call turns on B2B SaaS multi-department simultaneous feature adoption under decoupled quotas, freemium-to-flat-pack metered-usage consumer-surplus conversion, and SaaS contract seat-pack expansion dynamics, so swapping nouns into another field breaks all three structural processes.",
+  "layer2_family": "field_method",
+  "layer2_pattern": "own:tamer-burtless-hausman-ss-renewal-dial-optimization",
+  "layer1": [
+    "FY2025 telemetry schema cutover renaming workspace run-count and department-connector fields across SQLite and CSV exports with a versioned schema map",
+    "quarterly revenue-operations amendment restatement vintages in JSON superseding provisional mid-quarter seat-pack bookings",
+    "multi-sheet legacy rate-card workbook mixing monthly and annual CAD billing schedules across regional enterprise contracts",
+    "two unlabelled product-operations non-decisive files: workspace_sso_login_latency.ndjson and support_ticket_sla_rollups.xlsx"
+  ],
+  "stakeholder_role": "Product Pricing & Rollout Committee",
+  "role_family": "product_manager",
+  "scoring_unit": "per active unit per period",
+  "spine": {
+    "file": "metered_automation_billing.csv",
+    "rows": 28800,
+    "entity": "one row is one standalone workspace billing month",
+    "grain": "workspace x billing_month",
+    "source": "synthetic"
+  },
+  "forum": "line_manager_or_team",
+  "forcing_event": "launch_or_rollout",
+  "org_family": "software_or_platform",
+  "world": {
+    "geography": "Toronto, Ontario, Canada",
+    "currency": "CAD",
+    "org_type": "B2B collaborative workflow software platform",
+    "invented_names": [
+      "Vervain Collaborative Cloud Inc.",
+      "Vervain Workspace",
+      "Canvas Automate"
+    ],
+    "people": [
+      "Carl Chen",
+      "Michele Fernandez",
+      "Kimberly Harvey",
+      "Marie Chase",
+      "Sean Campbell"
+    ]
+  },
+  "deliverables": [
+    "fy2027_allowance_dial_forecast.csv",
+    "fy2027_canvas_automate_rollout_model.xlsx"
+  ],
+  "opening_move": "question-first",
+  "question_form": "what",
+  "driver": "Sizing a single optimal policy dial across three non-additively multiplied structural forecasts fails whenever two or more of simultaneous discrete-game complementarity equilibrium, two-error smeared-kink tariff surplus inversion, and two-sided inaction-band renewal PDE transport are replaced by standard regression, empirical exceedance, or memoryless survival shortcuts.",
+  "driver_concrete": "Setting Vervain's FY2027 Product Ops free-tier monthly allowance dial (Dial-240) combines Tamer simultaneous two-department adoption equilibrium, Burtless-Hausman smeared-kink metered-usage surplus conversion, and Caballero-Engel two-sided (S, s) paid-seat renewal PDE transport in V(q) = A(q) * [p(q) * ARPA * M(q) - C(q)].",
+  "stump": "Standard and rigorous workflows land on Dial-400 (reflex/direct/hedge/cutoff, 10/100) or Dial-320 (rigorous IV-probit + reduced-form panel + CTMC, 10/100) because any two missed structural inversions shift the net recurring margin peak above Dial-240.",
+  "answer_shape": "defined-metric",
+  "weight": "hard-to-measure",
+  "chain_signature": [
+    "framing",
+    "modeling",
+    "forecasting",
+    "validation",
+    "synthesis"
+  ],
+  "results": "R1 FY2027 dual-team adopters A_2027(q) via Tamer simultaneous binary-game MLE (3,797 / 4,894 / 5,626 / 6,144), R2 FY2027 flat-pack upgrade rates p_pay(q) via Burtless-Hausman two-error kink MLE (0.8998 / 0.8291 / 0.7326 / 0.6144), R3 FY2027 paid-year billed-seat expansion multipliers M_exp(q) via two-sided (S, s) Brownian inversion & renewal PDE (1.097 / 1.165 / 1.016 / 0.8703), R4 optimal FY2027 free-tier dial call Dial-240 maximizing V(q) (CAD 8.041M).",
+  "one_fact_test": "Even naming any single mechanism leaves 4 dependent steps across disjoint files and fails the coded 1-fact shortcut (0% kept on S1, 0% on S2, 50% on S3); fixing any one stump alone on the reflex route rescues at most 25 of 100 points (35/100 total).",
+  "strategy_label": "UNTESTED",
+  "mechanism_source": "design_note",
+  "differentiation": {
+    "non_additive_dial_topology": "First build using policy_dial_or_rule_optimization + dial_or_cap_setting with multiplicative product-economics V(q) = A(q)*[p(q)*ARPA*M(q) - C(q)] and three brand-new mathematical-statistics theorems (Tamer 2003, Burtless-Hausman 1978, Caballero-Engel 1993)."
+  },
+  "lineage": [],
+  "notes": "Level 5 (3/3 hard independent steps, profile=pairs, corelib CORE PASS level 5). Zero closed strategies, zero cross-task borrowing, zero observational equivalence (strictly PD Hessians on S1 & S2, unique Peclet inversion on S3).",
+  "skeleton": {
+    "combination_structure": "policy_dial_or_rule_optimization",
+    "decision_form": "dial_or_cap_setting",
+    "answer_pattern": "no_single_correction_clears",
+    "lessons": [
+      "simultaneous_binary_game_complementarity_equilibrium",
+      "two_error_smeared_kink_tariff_surplus_inversion",
+      "two_sided_ss_band_first_passage_renewal"
+    ],
+    "mechanisms": [
+      "tamer_four_region_supermodular_dept_adoption_mle",
+      "burtless_hausman_three_piece_smeared_kink_surplus",
+      "caballero_engel_two_sided_ss_brownian_renewal_pde"
+    ],
+    "detection": [
+      "naive_ignores_what_it_should_depend_on",
+      "second_source_at_other_grain",
+      "layout_or_physics"
+    ],
+    "moves": [
+      "tamer_four_region_bvn_equilibrium_mle",
+      "burtless_hausman_two_error_kink_mle",
+      "two_sided_ss_peclet_inversion_renewal_pde"
+    ],
+    "file_roles": [
+      "primary_record",
+      "second_grain_source",
+      "governing_standard",
+      "quotes_or_costs",
+      "panel_or_survey_sample",
+      "unused_distractor"
+    ]
+  },
+  "registered": "2026-12-18T02:53:23Z"
+}

@@ -1,0 +1,18 @@
+{
+  "task": "task40",
+  "status": "DESIGN",
+  "stage": 2,
+  "domain": "product-analytics",
+  "subdomain": "feature-adoption-diffusion-modeling",
+  "objective": "forecasting",
+  "drawn": "2026-12-18",
+  "architecture": 1,
+  "core_level": 5,
+  "precut_exit": 0,
+  "precut_date": "2026-12-18",
+  "template_check_exit": 0,
+  "template_check_date": "2026-12-18",
+  "voice_check_exit": 0,
+  "resume": "/build task40 from 3",
+  "notes": "Stage 2 complete: CORE PASS level 5 (3/3 hard independent steps, profile=pairs), precut.py 118 checks 0 FAIL, template_check.py 0 BLOCK 0 WARN, voice-check.py 0 FAIL 0 WARN, card registered in .claude/skills/fingerprint/cards/task40.json."
+}
