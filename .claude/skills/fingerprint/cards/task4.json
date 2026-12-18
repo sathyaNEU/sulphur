@@ -1,92 +1,94 @@
 {
   "task": "task4",
   "project": "sulfur",
-  "architecture": 20,
+  "architecture": 21,
   "drawn": "2026-12-18",
-  "slot_note": "Architecture 20 in General Statistics & Data Science (regression-classification-model-diagnostics / forecasting) rebuilt from scratch after Architecture 19 Review 1 Duplicate send-back. Completely fresh frame (constrained_allocation_or_schedule + rank_n_name_one, csv+pptx deliverables, csv+html+jsonl+parquet+tsv+xml pack with zero PDF/SQLite/PROVISIONAL XLSX), ONE unified coupled operational universe (Kansai Molecular Diagnostics & Biobank Consortium across 11 Kansai laboratories, 18 shared municipal districts, 24 assay SKUs, 32 Japanese calendar months 2024-04 to 2026-11), and 3 all-distinct step kinds with at most ONE model_or_estimator_choice step: (1) reconciliation_or_entity_linkage via multi-hop inter-lab courier transfer closure plus simplex-constrained longitudinal ecological catchment-to-tier routing deconvolution; (2) definition_or_measurement_judgment via transitive multilateral GEKS/CCDI/WTPD/GK constant-quality tariff inflation across entering/exiting SKUs; and (3) model_or_estimator_choice via Vansteelandt-Xie imperfect-assay individual-level group-testing MLE jointly estimating (beta, Se, Sp) across varying pool sizes plus Hwang risk-ordered optimal 2-stage Dorfman effective capacity.",
+  "slot_note": "Architecture 21 in General Statistics & Data Science (scaling-laws / forecasting) re-rooted from scratch after Architecture 20 platform Response 1 scored 100.0/100. Brand-new domain world (Alouette Geospatial AI Inc., Montreal, Canada, CAD), fresh decision structure (multiplicative_or_ratio_composition + act_if_interval_clears_line, pptx+xlsx deliverables, csv+tsv+parquet+json+jsonl+xml+html+txt pack with zero PDF/SQLite/PROVISIONAL XLSX), ONE unified coupled operational universe across 4 contracted Canadian EO verticals over 32 calendar months (2024-04 to 2026-11), and 3 all-distinct step kinds with at most ONE model_or_estimator_choice step: (1) reconciliation_or_entity_linkage via occupancy-probability coincidental-collision entity linkage; (2) attribution_or_causal_analysis via pre-fusion L1B radiometry confounder vs post-fusion collider-mediator attribution verified by exogenous FPGA-slot 2SLS IV; and (3) model_or_estimator_choice via nonparametrically identified 3-block Kruskal latent-class deconvolution inverting correlated optical-cirrus tagger errors before Chinchilla scaling extrapolation.",
   "domain": "general-statistics-data-science",
   "client_domain": "general-statistics-data-science",
-  "subdomain": "regression-classification-model-diagnostics",
-  "client_subdomain": "regression-classification-model-diagnostics",
-  "niche": "FY2027 flagship automated molecular-assay core installation host selection under a JPY 250.0M single-facility capital ceiling for the Kansai Molecular Diagnostics and Biobank Consortium (Osaka/Kyoto/Hyogo/Nara/Shiga/Wakayama, Japan, JPY): ranking 11 member laboratories by expected FY2027 avoided external outsourcing spend per JPY 100M capex through longitudinal ecological catchment-to-tier reconciliation, transitive multilateral GEKS/CCDI commercial tariff inflation measurement, and imperfect-assay individual-level group-testing MLE with risk-ordered two-stage Dorfman capacity",
+  "subdomain": "scaling-laws",
+  "client_subdomain": "scaling-laws",
+  "niche": "FY2027 production rollout qualification of GeoFormer-v5 (12.0B parameters, 96.0B satellite tokens) across four contracted Canadian Earth-observation verticals for Alouette Geospatial AI Inc. (Montreal, Quebec, Canada, CAD): forecasting each vertical's FY2027 segmentation error rate and 90% predictive upper bound against SLA ceilings through occupancy-deconvolved swath-to-cadastral entity linkage, pre-fusion L1B downlink radiometry causal pipeline attribution, and 3-block Kruskal latent-class scaling-law inversion",
   "objective": "forecasting",
-  "shape": "other",
-  "decision_type": "pick_one_of_n",
-  "answer_unit": "named_option",
-  "answer": "Select Kyoto-Sakyo (turnkey capital quote JPY 239.0M within the JPY 250.0M ceiling; Priority Yield 407.50 JPY M avoided per JPY 100M capital, gross avoided FY2027 outsourcing spend JPY 973.94M) as the FY2027 flagship automated molecular-assay host laboratory, ahead of Kobe-Chuo (377.81), Osaka-Kita (376.52; #2 gross avoided spend JPY 909.30M), Nara-Kashihara (367.05), Toyonaka (298.40), Sakai-Minami (292.27), Otsu-Shiga (265.85), Wakayama (178.00), Himeji (63.77), Nishinomiya (41.25), and Amagasaki (0.00).",
+  "shape": "13",
+  "decision_type": "designation_set",
+  "answer_unit": "set_of_items",
+  "answer": "DEPLOY GeoFormer-v5 for Laurentian-Flood (U_90 5.70% <= 6.20% ceiling) and Coastal-Delta (6.17% <= 6.85% ceiling); HOLD Prairie-Wheat (7.95% > 5.40% ceiling) and Boreal-Timber (8.77% > 7.50% ceiling).",
   "answer_source": "submission.md (Final Recommendation) and generator/figures.json",
   "gap": [
     "population",
+    "objective",
     "time"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
-    "G2",
-    "G6",
-    "G14"
+    "G10",
+    "G15",
+    "G17"
   ],
-  "gate_g": "binding_constraint",
-  "calibration_form": "none",
-  "stump_strategy": "other",
+  "gate_g": "signal_vs_noise_or_hold",
+  "calibration_form": "parallel_run_overlap",
+  "stump_strategy": "identity_resolution",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "register",
+  "context_artifact": "planning_thread",
   "stump_class": "analytical",
-  "analyst_test": "A rigorous statistician who cleans the operational feeds and nets multi-hop inter-lab courier relays yet allocates the 54 shared municipal district FY2027 commitments proportionally to total district intake (ecological homogeneity fallacy, dropping Kyoto-Sakyo from 407.50 to 322.67 and lifting Toyonaka to 382.21), skips monthly REBATE_CREDIT netting while chaining monthly bilateral Fisher or Tornqvist indices (accumulating 44.88% to 51.12% Kyoto-Sakyo circularity drift and lifting Kobe-Chuo to 495.11), and forecasts FY2027 Dorfman capacity from homogeneous pooling or pool-average cloglog GLM with Se=Sp=1 (understating risk-ordered screening capacity and lifting Osaka-Kita to 484.08 or Sakai-Minami to 643.27-674.77) awards the flagship installation to Sakai-Minami (or Toyonaka/Kobe-Chuo/Osaka-Kita on single misses) instead of Kyoto-Sakyo, earning 10/100.",
-  "domain_test": "Every deciding step turns on a distinct statistical identification, accounting-measurement, and diagnostic principle: real operational ETL plus constrained ecological regression deconvolution across shared catchment zones with multi-hop relay conservation; rebate-netted multilateral price-index transitivity diagnostics eliminating non-transitive bilateral chain drift across entering and exiting assays; and individual-level imperfect-assay binary classification MLE from variable-size pooled group-testing responses evaluated via optimal two-stage Dorfman throughput. Swapping statistical diagnostics for domain arithmetic breaks all three estimates and the capital ranking.",
-  "layer2_family": "allocation_constraints",
-  "layer2_pattern": "own:ecological-routing-qp-plus-multilateral-geks-plus-imperfect-group-testing-dorfman",
+  "analyst_test": "A rigorous data scientist who cleans restated swath timestamps, cloud-aborted passes, and 2025 municipal amalgamations yet reads raw evaluated parcel error rates (or drops coarse-key collisions outright), adjusts SpecFuse-v2 shadow runs for all telemetry quality columns (achieving R^2 = 0.902 while inverting the causal sign via mediator blocking and Berkson collider bias), and fits Chinchilla scaling laws directly on automated tagger disagreement or standard 4-rater conditional-independence Dawid-Skene EM (ignoring shared optical-cirrus errors) flips all four verticals (DEPLOY Prairie-Wheat and Boreal-Timber; HOLD Laurentian-Flood and Coastal-Delta), earning 10/100.",
+  "domain_test": "Every deciding step turns on a distinct statistical inference, causal identification, and ML scaling-law principle: occupancy-probability entity linkage deconvolution separating true training memorization from coincidental coarse-key collisions across cadastral parcel densities; pre-treatment radiometry confounding vs post-treatment collider-mediator separation verified by exogenous FPGA-slot 2SLS IV; and 3-block Kruskal nonparametric latent-class identification separating shared optical-cirrus failure modes from independent tagger noise before 12B/1.8B Chinchilla scaling extrapolation. Replacing ML scaling-law and remote-sensing nouns breaks all three identification equations.",
+  "layer2_family": "forecast_uncertainty",
+  "layer2_pattern": "own:occupancy-linkage-deconvolution-plus-prefusion-collider-attribution-plus-kruskal-scaling-inversion",
   "layer1": [
-    "40,592 weekly lab-by-district specimen intake extract CSV rows on real calendar Mondays carrying Japanese fiscal-year rollover codes, 2,541 full-width Roman prefix drift rows inside prefecture_code and district_id, and restated monthly snapshots resolved by latest pull_date",
-    "14,422 multi-hop inter-lab courier overflow relay CSV rows across 5 relay hubs reconciled to exact 576-district-month conservation totals and 18 FY2025 UNASSIGNED_LEGACY clinic merger crosswalks",
-    "29,599 line-item whole-JPY external reference-lab billing NDJSON (JSONL) rows across 24 assay SKUs combining gross ASSAY_CHARGE billings and 7,502 monthly retrospective REBATE_CREDIT adjustment memos with mid-history multiplex SKU launches and legacy retirements",
-    "139,479 specimen Stage-1 pooled PCR screening parquet rows across 33,309 variable pools k in {1, 3, 5, 8} with real patient_age_years (18-92) and 11 distinct clinical profiles linked to JSON capital buildout quotes, 54 prefectural FY2027 commitments, and a plain-text capital allocation charter"
+    "35,000+ orbital satellite swath ingest ledger CSV rows across 32 calendar months with restated ingest_timestamp pulls, ABORTED_CLOUD telemetry passes, and MGRS tile whitespace/hyphen formatting drift",
+    "140,000+ evaluated client parcel parquet rows across 2,304 cadastral strata reconciled against 14 FY2025 municipal amalgamation legacy codes",
+    "47,110 SpecFuse-v2 shadow pipeline telemetry CSV rows paired across strictly earlier downlink_utc timestamps with 49,500+ raw pre-fusion L1B downlink radiometry TSV rows and ground-station FPGA slot JSON schedules",
+    "318 multi-scale GeoFormer training ladder runs (0.020B to 2.4B parameters) linked via NDJSON compute registry records to 64,000 four-rater cross-modality QA tile evaluations in Parquet"
   ],
-  "stakeholder_role": "consortium capital procurement lead presenting the FY2027 flagship molecular-assay host appropriation to the KMDN Board of Governors",
-  "role_family": "procurement_lead",
+  "stakeholder_role": "VP of Geospatial Machine Learning presenting the FY2027 GeoFormer-v5 production release qualification forecast to Alouette's Model Release Committee",
+  "role_family": "research_desk",
   "scoring_unit": "other",
   "spine": {
-    "file": "lab_specimen_intakes_fy24_fy26.csv",
-    "rows": 40592,
-    "entity": "one laboratory-district-week specimen intake batch record",
-    "grain": "unit_period",
-    "source": "process_mirror: Kansai Molecular Diagnostics and Biobank Consortium unified conserved FY2024-FY2026 operational simulation (intakes vs screened r=+0.9404, intakes vs invoices r=+0.9490) calibrated to Japanese hospital molecular-diagnostics and biobank benchmarks"
+    "file": "v4_swath_ingest_ledger_2024_2026.csv",
+    "rows": 36500,
+    "entity": "one orbital satellite swath ingest batch record",
+    "grain": "event",
+    "source": "process_mirror: Alouette Geospatial AI Inc. unified coupled FY2024-FY2026 EO model operations simulation (monthly swath vs shadow telemetry r=+0.8458) calibrated to Sentinel-2/Landsat/Radarsat satellite segmentation and neural scaling benchmarks"
   },
-  "forum": "trustees_or_governors",
-  "forcing_event": "budget_or_appropriation",
-  "org_family": "hospital_or_health_provider",
+  "forum": "board_of_directors",
+  "forcing_event": "cutover_or_migration",
+  "org_family": "professional_services",
   "world": {
-    "geography": "Japan (Kansai region: Osaka, Kyoto, Hyogo, Nara, Shiga, Wakayama)",
-    "currency": "JPY",
-    "org_type": "a regional consortium of eleven Japanese hospital molecular diagnostics and biobank laboratories pooling specimen overflow, reference-lab outsourcing, and capital investment",
+    "geography": "Canada (Quebec, Saskatchewan, Northwest Territories, Ontario, Manitoba, British Columbia)",
+    "currency": "CAD",
+    "org_type": "a Montreal geospatial artificial intelligence company operating commercial multi-sensor satellite segmentation models under contracted SLA accuracy ceilings",
     "invented_names": [
-      "Kansai Molecular Diagnostics and Biobank Consortium",
-      "KMDN FY2027 Capital Allocation Charter"
+      "Alouette Geospatial AI Inc.",
+      "GeoFormer-v5",
+      "SpecFuse-v2"
     ],
     "people": [
-      "Kenji Takahashi",
-      "Haruka Fujimoto",
-      "Daichi Morita",
-      "Naoko Watanabe",
-      "Shinji Kuroda",
-      "Mayumi Hasegawa"
+      "Benoit Gagnon",
+      "Celine Tremblay",
+      "Etienne Bouchard",
+      "Sylvie Desjardins",
+      "Pascal Fortin",
+      "Chantal Ouellet"
     ]
   },
   "deliverables": [
-    "kansai_fy2027_lab_slate.csv",
-    "kansai_fy2027_capital_brief.pptx"
+    "alouette_fy2027_scaling_forecast.xlsx",
+    "alouette_fy2027_deployment_brief.pptx"
   ],
   "opening_move": "question-first",
-  "question_form": "where",
-  "driver": "A constrained capital allocator ranks competing operating sites under a binding multi-site budget cap by expected forward avoided outsourcing spend per unit of capital, computed non-additively as excess forward demand over forward effective capacity times forward unit outsourcing spread divided by capital quote; three independent analytical steps of distinct kinds govern the ranking: netting multi-hop inter-site overflow transfers and deconvolving unobserved site-by-tier catchment routing across shared zones defeats proportional district allocation; netting monthly retrospective vendor rebate credits and measuring constant-quality commercial tariff inflation across irregular promotional discounts and entering/exiting SKUs via transitive multilateral indices defeats gross-only pricing, non-transitive monthly bilateral chained superlative indices, and raw unit values; and jointly estimating individual-level positivity risk and imperfect assay sensitivity and specificity from variable-size pooled screening outcomes to optimize risk-ordered two-stage Dorfman throughput defeats homogeneous pooling, pool-average GLMs, and perfect-assay likelihoods.",
-  "driver_concrete": "Kansai Molecular Diagnostics and Biobank Consortium ranks 11 member laboratories under a JPY 250.0M single-facility flagship ceiling by Priority Yield = 100 * max(0, D_27 - C_27) * u_27 / (1e6 * K_i): (1) NFKC district alignment, 18 UNASSIGNED_LEGACY clinic merger tier recoveries, 5-hub multi-hop relay closure, and simplex-constrained ecological routing QP across 18 shared municipal districts x 32 months allocate 54 prefectural FY2027 commitments to recover Osaka-Kita D_27 = 335,956 (Tertiary Oncology share 0.6563), Toyonaka D_27 = 143,230, and Kyoto-Sakyo D_27 = 200,073 (volume-weighted conservation WAPE 0.90% vs 3.99% proportional allocation, which drops Kyoto-Sakyo from 407.50 to 322.67 and lifts Toyonaka to 382.21); (2) monthly REBATE_CREDIT netting plus transitive multilateral GEKS-Fisher/CCDI/WTPD/GK/RYGEKS/per-SKU inflation across 24 SKUs recovers Kyoto-Sakyo r = +6.01%/yr and u_27 = JPY 8,010 and Kobe-Chuo u_27 = JPY 10,752 (Kyoto-Sakyo 24m core circularity gap 0.22% vs 44.88% chained Fisher and 51.12% chained Tornqvist; omitting rebates or chaining lifts Kobe-Chuo to 495.11-498.97); (3) Vansteelandt-Xie imperfect-assay individual group-testing MLE recovers Se = 0.8978, Sp = 0.9179, Sakai-Minami C_27 = 123,242, and Toyonaka C_27 = 49,056 (low-risk k=8 Stage-1 positivity n=1,005: 0.1488 vs 0.1761 observed, vs 0.2195 perfect-assay and 0.3160 pool-average cloglog GLM); selecting Kyoto-Sakyo (407.50 Priority Yield; JPY 973.94M avoided spend on JPY 239.0M capex, leading #2 Priority Yield Kobe-Chuo 377.81 and #2 gross spend Osaka-Kita JPY 909.30M) across all 1,320/1,320 Cartesian combinations of listed valid routes.",
-  "stump": "Careful hurried or standard pipelines (proportional district-tier allocation + unnetted monthly chained Fisher/Tornqvist inflation + homogeneous Dorfman or pool-average cloglog GLM) miss all three independent steps and select Sakai-Minami (643.27 to 674.77, or 790.44 direct) instead of Kyoto-Sakyo (407.50), earning 10/100.",
-  "deep_chain": "(1) conform weekly intakes via NFKC district alignment and latest pull_date, recover 18 FY2025 UNASSIGNED_LEGACY clinic mergers, close 5-hub multi-hop inter-lab courier relays, and deconvolve shared-district tier-to-lab routing via simplex-constrained longitudinal ecological QP to allocate 54 prefectural FY2027 commitments into D_27; (2) net 7,502 monthly vendor REBATE_CREDIT memos and construct transitive constant-quality multilateral GEKS/CCDI/WTPD/GK/per-SKU tariff indices across 24 active/entering/discontinued assay SKUs to forecast mid-FY2027 net outsourcing spread u_27; (3) fit individual-level imperfect-assay group-testing MLE across 33,309 variable Stage-1 pools k in {1, 3, 5, 8} on real patient_age_years and clinical triage covariates to jointly identify (beta, Se, Sp) and evaluate risk-ordered optimal 2-stage Dorfman capacity C_27; (4) rank all 11 sites by Priority Yield = 100 * max(0, D_27 - C_27) * u_27 / (1e6 * K_i) under the JPY 250.0M single-facility ceiling.",
-  "judgment": "longitudinal ecological catchment-to-tier routing reconciliation after NFKC/merger/multi-hop relay closure; monthly rebate-netted transitive multilateral GEKS/CCDI price-index measurement across irregular promotional discounts and entering/discontinued SKUs; imperfect-assay individual-level group-testing MLE with risk-ordered optimal two-stage Dorfman capacity",
-  "one_fact_test": "Naming any single step leaves the other two hard steps and the flagship host selection wrong; even on the named step, a one-step shortcut (district-proportional allocation after netting transfers on Step 1, transitive GEKS omitting monthly REBATE_CREDIT memos on Step 2, or perfect-assay Se=Sp=1 group-testing MLE on Step 3) earns 0% of its step's graded figures.",
+  "question_form": "whether",
+  "driver": "A forward deployment decision evaluates whether each product segment's multiplicative forecast upper predictive bound clears its contractual error ceiling; three independent analytical steps of distinct kinds govern the factors: reconciling overlapping training records against entity-stratum counts via exact occupancy probabilities separates true memorization leakage from coincidental coarse-key collisions where both raw averages and naive collision deletion fail in opposite directions; separating pre-execution raw upstream sensor confounders from post-execution telemetry quality metrics prevents mediator blocking and collider sign-inversion verified by an exogenous hardware-slot instrument; and nonparametrically deconvolving correlated optical failure modes across three independent sensory reviewer blocks before power-law scaling extrapolation defeats both observed-tagger fits and conditional-independence latent-class EM.",
+  "driver_concrete": "Alouette Geospatial AI Inc. qualifies four Canadian EO verticals for FY2027 GeoFormer-v5 rollout (12.0B/96.0B vs v4 1.8B/16.0B) by testing U_90 = 100 * e_base * rho_pipe * phi_scale * exp(1.28155 * SE_log) <= SLA ceiling: (1) reconciling swath hit counts K_z against amalgamated cadastral parcel counts M_z via p_ov = 1 - (1 - 1/M_z)^K_z binomial MLE recovers unseen-parcel v4 baseline error (Prairie-Wheat 0.1072 vs 0.0565 raw and 0.2561 dropping K_z>=1; Boreal-Timber 0.1113; Coastal-Delta 0.1173); (2) joining pre-fusion L1B downlink radiometry and excluding post-fusion telemetry SNR/cloud collider-mediators (verified by exogenous FPGA-slot 2SLS IV and Berkson r=-0.466) recovers causal SpecFuse-v2 multipliers (Laurentian-Flood 0.6790 vs 1.2988 kitchen-sink AIPW and 0.8457 unadjusted; Coastal-Delta 0.7217; Boreal-Timber 0.8334); (3) fitting 3-block Kruskal latent-class MLE across {(heuristic_tagger, model_pred), sar_reviewer, lidar_thermal_reviewer} on 64,000 anchor tiles (Boreal-Timber G^2=17.8 vs 1,158.2 4-rater Dawid-Skene) and inverting the 318-run Chinchilla ladder recovers true scaling ratios (Boreal-Timber phi 0.9043 vs 0.7016 observed and 0.6578 Dawid-Skene; Boreal-Timber v4 true error 0.2525; Prairie-Wheat v4 true error 0.1863); deploying Laurentian-Flood (U_90 5.70% <= 6.20%) and Coastal-Delta (6.17% <= 6.85%) while holding Prairie-Wheat (7.95% > 5.40%) and Boreal-Timber (8.77% > 7.50%).",
+  "stump": "Careful hurried or standard statistical pipelines (raw evaluation error or dropping key-matched rows + kitchen-sink AIPW/OLS controlling for post-fusion telemetry SNR/cloud + direct observed-tagger Chinchilla NLS or 4-rater Dawid-Skene EM) miss all three independent steps and invert the entire deployment slate (DEPLOY Prairie-Wheat and Boreal-Timber; HOLD Laurentian-Flood and Coastal-Delta), earning 10/100.",
+  "deep_chain": "(1) deduplicate restated swath ingests, exclude cloud-aborted passes, map 14 municipal amalgamations, and fit occupancy-probability binomial linkage deconvolution over (K_z, M_z) to recover unseen-parcel v4 baseline error e_base; (2) join strictly pre-fusion L1B downlink radiometry while omitting post-fusion collider-mediator SNR and cloud indices (cross-checked via exogenous FPGA-slot 2SLS IV) to estimate causal SpecFuse-v2 deployment multipliers rho_pipe; (3) fit 3-block Kruskal latent-class deconvolution across the 4-rater cross-modality QA panel to remove correlated optical-cirrus tagger errors and invert the 318-run Chinchilla 12B/1.8B scaling ratio phi_scale; (4) propagate log-scale estimation uncertainty into 90% upper predictive bounds U_90 against contracted SLA ceilings.",
+  "judgment": "occupancy-probability coincidental-collision entity linkage deconvolution across cadastral densities; pre-fusion L1B radiometry confounder vs post-fusion collider-mediator causal attribution verified by FPGA-slot IV; nonparametrically identified 3-block Kruskal latent-class deconvolution of correlated optical-cirrus tagger bias before Chinchilla scaling extrapolation",
+  "one_fact_test": "Naming any single step leaves the other two hard steps and the deployment slate wrong; even on the named step, the obvious single-step shortcut (marginal stratum reweighting of K_z==0 unmatched rows on Step 1, dropping post-fusion SNR while keeping post-fusion cloud on Step 2, or running standard 4-rater conditional-independence Dawid-Skene EM on Step 3) earns 0% of its step's graded figures and misses the deployment slate.",
   "strategy_label": "own",
   "mechanism_source": "design_note",
   "lineage": [
@@ -261,9 +263,9 @@
     {
       "architecture": "v7",
       "driver": "A fitted physical model is carried to new units that sit outside its range on one covariate, whose value for the new units is itself an estimate: a planned figure corrected by a weather-dependent ratio the old units show; beside it, a slope under source-specific measurement error, a nonlinear response chosen out of sample and a degradation separated from a reversible seasonal effect.",
-      "driver_concrete": "Each V\u00e4rnamo duty's battery energy on the January design day is forecast from the J\u00f6nk\u00f6ping pilot's telematics, whose payloads are the shippers' declared weights: the furniture and packaging shippers' clerks estimate them (scattered around the weighed load), the dairy declares a standard load the weighed one scatters around, and the timber merchant prints its own weighbridge figure, so the pilot's fitted payload slope is about 0.8 kWh per tonne per 100 km where the loads' true effect is about 2.1, and only each shipper's declarations calibrated on the V\u00e4rnamo weighbridge's weighed loads give the slope that the heavy steel and aggregates duties and the light insulation duty turn on.",
+      "driver_concrete": "Each Värnamo duty's battery energy on the January design day is forecast from the Jönköping pilot's telematics, whose payloads are the shippers' declared weights: the furniture and packaging shippers' clerks estimate them (scattered around the weighed load), the dairy declares a standard load the weighed one scatters around, and the timber merchant prints its own weighbridge figure, so the pilot's fitted payload slope is about 0.8 kWh per tonne per 100 km where the loads' true effect is about 2.1, and only each shipper's declarations calibrated on the Värnamo weighbridge's weighed loads give the slope that the heavy steel and aggregates duties and the light insulation duty turn on.",
       "stump": "The careful pass that makes the platform run's three corrections (2.1 kWh per tonne per 100 km, a curved cold form, 3.8 per cent loss) forecasts in proportion to distance at the pilot's speeds and orders 9 (V03, V11, V30 in), every energy 9 to 21 kWh low; adding speed at the routing tool's figure orders 3 and at the year's actual-to-planned ratio 5; only the ratio read at -5 C (0.82) lands the six.",
-      "answer": "Order 6 battery-electric tractors for V\u00e4rnamo duties V02, V05, V09, V14, V16 and V18; V03, V07, V11, V21, V24, V27, V30 and V33 stay on diesel",
+      "answer": "Order 6 battery-electric tractors for Värnamo duties V02, V05, V09, V14, V16 and V18; V03, V07, V11, V21, V24, V27, V30 and V33 stay on diesel",
       "chain_signature": [
         "missingness-measurement",
         "modeling",
@@ -306,7 +308,7 @@
     {
       "architecture": "v8",
       "driver": "A fitted physical model is carried to new units through covariates the old units' own records reveal only by joins to other registers: each new unit's speed (a planned figure corrected by a weather-dependent ratio), its whole moving mass on every leg (an equipment register's tare, read by item), the share of its route the load actually rides (each consignment taken off at its stop), and a time-based auxiliary draw present only on items whose equipment code says they take power from the unit; beside them a slope under source-specific measurement error and a degradation separated from a reversible seasonal effect.",
-      "driver_concrete": "Each V\u00e4rnamo duty's January design-day energy is forecast from the J\u00f6nk\u00f6ping pilot: the declared payloads calibrated on the weighbridge, the combination's tare carried on every leg from the trailer register (double decks 22.5 to 22.7 t with the 2027 tractor against the pilot's 20.3), each note taken off at its stop (V03 and V11's loads ride 0.60 and 0.57 of their loaded km), the SR-60e ePTO fridge units drawing 4.4 kW for the whole duty (V24, V30) while the diesel and axle-generator units draw nothing (V33), and each duty's speed at the pilot's -5 C actual-to-planned ratio (0.77, against 0.89 over the year).",
+      "driver_concrete": "Each Värnamo duty's January design-day energy is forecast from the Jönköping pilot: the declared payloads calibrated on the weighbridge, the combination's tare carried on every leg from the trailer register (double decks 22.5 to 22.7 t with the 2027 tractor against the pilot's 20.3), each note taken off at its stop (V03 and V11's loads ride 0.60 and 0.57 of their loaded km), the SR-60e ePTO fridge units drawing 4.4 kW for the whole duty (V24, V30) while the diesel and axle-generator units draw nothing (V33), and each duty's speed at the pilot's -5 C actual-to-planned ratio (0.77, against 0.89 over the year).",
       "stump": "The careful pass the architecture 7 runs made (calibrated payloads, the curved cold form, the loss net of the cold, squared speed at the year's ratio, energy per km and per departing tonne) orders 5, pricing V03 and V11 near 500 kWh on a payload term of 2.9; with the trailer left out it orders 9 (V02, V14 in), with every load to the last drop 5 (V03, V11 out), without the fridge term 9 (V24, V30 in), with every reefer drawing 7 (V30 in, V33 out), at the routing tool's speed 0, at the year's ratio 4; only all of them lands the seven.",
       "answer": "Order 7 battery-electric tractors, for V03, V05, V09, V11, V16, V18 and V33; V02, V07, V14, V21, V24, V27 and V30 stay on diesel",
       "chain_signature": [
@@ -360,7 +362,7 @@
     {
       "architecture": "v9",
       "driver": "A fitted model is carried to new units through three estimates the old units' records support only after diagnostics: a slope on a covariate known through third-party reports whose error model transfers between two populations but whose calibration line does not, because the populations' true levels differ; a permanent decline whose early part a straight line misses and a checks-at-a-year-apart reading confirms wrongly; and a speed set by a planned figure corrected at the design condition rather than on average.",
-      "driver_concrete": "Each V\u00e4rnamo duty's January design-day energy is forecast from the J\u00f6nk\u00f6ping pilot: the pilot's regional duties carry 75 to 89 per cent of the loads the same shippers declare at V\u00e4rnamo, so each pilot duty's loads come from its own declarations with the shipper's declaration error read on the V\u00e4rnamo weighbridge (payload term 1.9; the terminal's line gives 1.5, and Gr\u00e4nna Dryckes' scale days confirm the duties' own loads); the batteries lose 4.6 per cent in the first year, most of it in the first four months (a straight line gives 3.1, the same months a year apart 2.8); each duty runs at 0.76 of the routing tool's speed at -5 C (0.89 over the year).",
+      "driver_concrete": "Each Värnamo duty's January design-day energy is forecast from the Jönköping pilot: the pilot's regional duties carry 75 to 89 per cent of the loads the same shippers declare at Värnamo, so each pilot duty's loads come from its own declarations with the shipper's declaration error read on the Värnamo weighbridge (payload term 1.9; the terminal's line gives 1.5, and Gränna Dryckes' scale days confirm the duties' own loads); the batteries lose 4.6 per cent in the first year, most of it in the first four months (a straight line gives 3.1, the same months a year apart 2.8); each duty runs at 0.76 of the routing tool's speed at -5 C (0.89 over the year).",
       "stump": "The careful pass (the union of the recorded runs) orders 5, pricing V02, V14 and V18 at 450 kWh against its own 445 kWh limit; at the design-day speed it orders 10 (V07, V21 in on a payload term of 1.5); each of the three estimates put right alone still orders wrongly (2, 3 or 10 duties); only all three land the eight.",
       "answer": "Order 8 battery-electric tractors, for V02, V03, V05, V09, V11, V14, V16 and V18; V07, V21, V24, V27, V30 and V33 stay on diesel",
       "chain_signature": [
@@ -543,11 +545,11 @@
         "currency": "EUR",
         "org_type": "a third-party logistics provider running an e-commerce fulfilment centre for one online retailer, which is moving the brand it acquired into the same centre",
         "invented_names": [
-          "Telkk\u00e4 Logistics Oy",
+          "Telkkä Logistics Oy",
           "Saarnela fulfilment centre",
           "Kotikaari Oy",
           "Huippu Sport",
-          "Ty\u00f6piste Henkil\u00f6st\u00f6 Oy"
+          "Työpiste Henkilöstö Oy"
         ],
         "people": [
           "Helena Korhonen",
@@ -1221,6 +1223,101 @@
         ]
       },
       "fate": "returned 2026-12-17 Review 1 (Duplicate: failed, Rebuild the task; Reward 38, Stumped passed): repeated Gen-2 policy-PDF + 3 simulated estimator-trick streams + ratified tier-table recipe of task6/task22/task23; rebuilt from scratch as Architecture 20 (KMDN flagship host selection under JPY 250.0M ceiling, 3 distinct step kinds, max 1 model-choice step, unified conserved operational simulation, csv+pptx)."
+    },
+    {
+      "architecture": "v20",
+      "domain": "general-statistics-data-science",
+      "client_domain": "general-statistics-data-science",
+      "subdomain": "regression-classification-model-diagnostics",
+      "objective": "forecasting",
+      "shape": "other",
+      "decision_type": "pick_one_of_n",
+      "gap": [
+        "population",
+        "time"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "generators": [
+        "G2",
+        "G6",
+        "G14"
+      ],
+      "gate_g": "binding_constraint",
+      "calibration_form": "none",
+      "stump_strategy": "other",
+      "context_artifact": "register",
+      "forum": "trustees_or_governors",
+      "forcing_event": "budget_or_appropriation",
+      "org_family": "hospital_or_health_provider",
+      "role_family": "procurement_lead",
+      "deliverables": [
+        "kansai_fy2027_lab_slate.csv",
+        "kansai_fy2027_capital_brief.pptx"
+      ],
+      "question_form": "where",
+      "answer_shape": "allocation-sensitivity",
+      "weight": "allocation",
+      "chain_signature": [
+        "assembly-reconciliation",
+        "decomposition-attribution",
+        "missingness-measurement",
+        "modeling",
+        "forecasting",
+        "synthesis"
+      ],
+      "driver": "A constrained capital allocator ranks competing operating sites under a binding multi-site budget cap by expected forward avoided outsourcing spend per unit of capital, computed non-additively as excess forward demand over forward effective capacity times forward unit outsourcing spread divided by capital quote; three independent analytical steps of distinct kinds govern the ranking: netting multi-hop inter-site overflow transfers and deconvolving unobserved site-by-tier catchment routing across shared zones defeats proportional district allocation; netting monthly retrospective vendor rebate credits and measuring constant-quality commercial tariff inflation across irregular promotional discounts and entering/exiting SKUs via transitive multilateral indices defeats gross-only pricing, non-transitive monthly bilateral chained superlative indices, and raw unit values; and jointly estimating individual-level positivity risk and imperfect assay sensitivity and specificity from variable-size pooled screening outcomes to optimize risk-ordered two-stage Dorfman throughput defeats homogeneous pooling, pool-average GLMs, and perfect-assay likelihoods.",
+      "driver_concrete": "Kansai Molecular Diagnostics and Biobank Consortium ranks 11 member laboratories under a JPY 250.0M single-facility flagship ceiling by Priority Yield = 100 * max(0, D_27 - C_27) * u_27 / (1e6 * K_i): (1) NFKC district alignment, 18 UNASSIGNED_LEGACY clinic merger tier recoveries, 5-hub multi-hop relay closure, and simplex-constrained ecological routing QP across 18 shared municipal districts x 32 months allocate 54 prefectural FY2027 commitments to recover Osaka-Kita D_27 = 335,956 (Tertiary Oncology share 0.6563), Toyonaka D_27 = 143,230, and Kyoto-Sakyo D_27 = 200,073 (volume-weighted conservation WAPE 0.90% vs 3.99% proportional allocation, which drops Kyoto-Sakyo from 407.50 to 322.67 and lifts Toyonaka to 382.21); (2) monthly REBATE_CREDIT netting plus transitive multilateral GEKS-Fisher/CCDI/WTPD/GK/RYGEKS/per-SKU inflation across 24 SKUs recovers Kyoto-Sakyo r = +6.01%/yr and u_27 = JPY 8,010 and Kobe-Chuo u_27 = JPY 10,752 (Kyoto-Sakyo 24m core circularity gap 0.22% vs 44.88% chained Fisher and 51.12% chained Tornqvist; omitting rebates or chaining lifts Kobe-Chuo to 495.11-498.97); (3) Vansteelandt-Xie imperfect-assay individual group-testing MLE recovers Se = 0.8978, Sp = 0.9179, Sakai-Minami C_27 = 123,242, and Toyonaka C_27 = 49,056 (low-risk k=8 Stage-1 positivity n=1,005: 0.1488 vs 0.1761 observed, vs 0.2195 perfect-assay and 0.3160 pool-average cloglog GLM); selecting Kyoto-Sakyo (407.50 Priority Yield; JPY 973.94M avoided spend on JPY 239.0M capex, leading #2 Priority Yield Kobe-Chuo 377.81 and #2 gross spend Osaka-Kita JPY 909.30M) across all 1,320/1,320 Cartesian combinations of listed valid routes.",
+      "stump": "Careful hurried or standard pipelines (proportional district-tier allocation + unnetted monthly chained Fisher/Tornqvist inflation + homogeneous Dorfman or pool-average cloglog GLM) miss all three independent steps and select Sakai-Minami (643.27 to 674.77, or 790.44 direct) instead of Kyoto-Sakyo (407.50), earning 10/100.",
+      "answer": "Select Kyoto-Sakyo (turnkey capital quote JPY 239.0M within the JPY 250.0M ceiling; Priority Yield 407.50 JPY M avoided per JPY 100M capital, gross avoided FY2027 outsourcing spend JPY 973.94M) as the FY2027 flagship automated molecular-assay host laboratory, ahead of Kobe-Chuo (377.81), Osaka-Kita (376.52; #2 gross avoided spend JPY 909.30M), Nara-Kashihara (367.05), Toyonaka (298.40), Sakai-Minami (292.27), Otsu-Shiga (265.85), Wakayama (178.00), Himeji (63.77), Nishinomiya (41.25), and Amagasaki (0.00).",
+      "shell": {
+        "question form": "where",
+        "second-sentence opener": "estimate",
+        "deliverable set": "csv+pptx"
+      },
+      "skeleton": {
+        "combination_structure": "constrained_allocation_or_schedule",
+        "decision_form": "rank_n_name_one",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "step_kinds": [
+          "reconciliation_or_entity_linkage",
+          "definition_or_measurement_judgment",
+          "model_or_estimator_choice"
+        ],
+        "lessons": [
+          "longitudinal_ecological_routing_reconciliation",
+          "multilateral_geks_chain_drift_transitivity",
+          "imperfect_assay_group_testing_dorfman_capacity"
+        ],
+        "mechanisms": [
+          "multihop_transfer_closure_simplex_ecological_tier_routing",
+          "rotating_seasonal_tariff_geks_ccdi_multilateral_transitivity",
+          "variable_pool_vansteelandt_xie_imperfect_dorfman_capacity"
+        ],
+        "detection": [
+          "second_source_at_other_grain",
+          "naive_depends_on_what_it_should_not",
+          "residual_by_subgroup"
+        ],
+        "moves": [
+          "simplex_ecological_routing_qp_deconvolution",
+          "multilateral_geks_ccdi_wtpd_index_measurement",
+          "vansteelandt_xie_imperfect_group_testing_dorfman_mle",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "primary_record",
+          "second_grain_source",
+          "crosswalk_or_migration_map",
+          "quotes_or_costs",
+          "reference_register",
+          "governing_standard",
+          "notes_file_or_email",
+          "unused_distractor"
+        ]
+      },
+      "fate": "spent 2026-12-18 on the platform (Response 1, 202 resources, runs/arch20/run1.md, 100.0/100, REDESIGN): landed exact Kyoto-Sakyo call and cracked all 3 hard steps via 32x3 no-intercept OLS (R270), 24-SKU FE + BIC Gaussian mixture log-tariff regression (R271), and joint (Se, FP) 7-knot spline GAM pool-likelihood MLE + 200-bin Dorfman (R272); re-rooted to Architecture 21 in a brand-new world and decision structure."
     }
   ],
   "lineage_shells": [
@@ -1287,40 +1384,45 @@
       "question form": "whether",
       "second-sentence opener": "base",
       "deliverable set": "json+xlsx"
+    },
+    {
+      "question form": "where",
+      "second-sentence opener": "estimate",
+      "deliverable set": "csv+pptx"
     }
   ],
-  "answer_shape": "allocation-sensitivity",
-  "weight": "allocation",
+  "answer_shape": "scenarios-flip",
+  "weight": "measurement",
   "chain_signature": [
     "assembly-reconciliation",
-    "decomposition-attribution",
+    "causal-reasoning",
     "missingness-measurement",
-    "modeling",
     "forecasting",
+    "uncertainty",
     "synthesis"
   ],
   "depth_level": 5,
   "doctrine": "throughout",
-  "results": "R1 conformed intakes via NFKC/pull_date, 18 clinic mergers, 5-hub multi-hop transfer closure, and district catchment routing D_27 across 54 FY2027 commitments (Osaka-Kita 335,956, Toyonaka 143,230, Osaka-Kita T1 share 0.6563); R2 monthly rebate-netted transitive multilateral GEKS/CCDI tariff inflation and net outsourcing spread u_27 (Kyoto-Sakyo JPY 8,010 and r 6.01%/yr [band 5.15%-7.66%], Kobe-Chuo JPY 10,752); R3 imperfect-assay individual group-testing MLE (Sp 0.9179) and risk-ordered 2-stage Dorfman capacity C_27 (Sakai-Minami 123,242, Toyonaka 49,056); R4 Flagship host selection under JPY 250.0M ceiling (Kyoto-Sakyo, Priority Yield 407.50, Avoided Spend JPY 973.94M, Capex JPY 239.0M).",
-  "architecture_spent": true,
+  "results": "R1 occupancy-deconvolved unseen-parcel GeoFormer-v4 baseline error (Prairie-Wheat 0.1072, Boreal-Timber 0.1113, Coastal-Delta 0.1173); R2 causal SpecFuse-v2 error multipliers from pre-fusion L1B radiometry (Laurentian-Flood 0.6790, Coastal-Delta 0.7217, Boreal-Timber 0.8334); R3 3-block Kruskal deconvolved v4 true error and Chinchilla 12B/1.8B scaling ratio (Boreal-Timber phi 0.9043, Boreal-Timber v4 true error 0.2525, Prairie-Wheat v4 true error 0.1863); R4 FY2027 GeoFormer-v5 deployment slate (DEPLOY Laurentian-Flood 5.70% and Coastal-Delta 6.17%; HOLD Prairie-Wheat 7.95% and Boreal-Timber 8.77%).",
+  "architecture_spent": false,
   "skeleton": {
-    "combination_structure": "constrained_allocation_or_schedule",
-    "decision_form": "rank_n_name_one",
+    "combination_structure": "counterfactual_or_program_verdict",
+    "decision_form": "act_if_interval_clears_line",
     "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
     "step_kinds": [
       "reconciliation_or_entity_linkage",
-      "definition_or_measurement_judgment",
+      "attribution_or_causal_analysis",
       "model_or_estimator_choice"
     ],
     "lessons": [
-      "longitudinal_ecological_routing_reconciliation",
-      "multilateral_geks_chain_drift_transitivity",
-      "imperfect_assay_group_testing_dorfman_capacity"
+      "coincidental_occupancy_linkage_deconvolution",
+      "prefusion_radiometry_post_treatment_mediator_attribution",
+      "correlated_rater_noise_scaling_law_inversion"
     ],
     "mechanisms": [
-      "multihop_transfer_closure_simplex_ecological_tier_routing",
-      "rotating_seasonal_tariff_geks_ccdi_multilateral_transitivity",
-      "variable_pool_vansteelandt_xie_imperfect_dorfman_capacity"
+      "cadastral_parcel_density_swath_occupancy_linkage_mle",
+      "prefusion_l1b_downlink_vs_postfusion_berkson_collider_attribution",
+      "three_block_kruskal_cirrus_rater_chinchilla_scaling_inversion"
     ],
     "detection": [
       "second_source_at_other_grain",
@@ -1328,27 +1430,28 @@
       "residual_by_subgroup"
     ],
     "moves": [
-      "simplex_ecological_routing_qp_deconvolution",
-      "multilateral_geks_ccdi_wtpd_index_measurement",
-      "vansteelandt_xie_imperfect_group_testing_dorfman_mle",
+      "occupancy_probability_linkage_mle",
+      "prefusion_l1b_causal_aipw_iv_attribution",
+      "three_block_kruskal_scaling_law_inversion",
       "variant_sweep_holds_call"
     ],
     "file_roles": [
       "primary_record",
       "second_grain_source",
       "crosswalk_or_migration_map",
-      "quotes_or_costs",
       "reference_register",
+      "panel_or_survey_sample",
+      "schedule_or_plan",
       "governing_standard",
-      "notes_file_or_email",
+      "changeover_note",
       "unused_distractor"
     ]
   },
   "differentiation": {},
   "shell": {
-    "question form": "where",
-    "second-sentence opener": "estimate",
-    "deliverable set": "csv+pptx"
+    "question form": "whether",
+    "second-sentence opener": "forecast",
+    "deliverable set": "pptx+xlsx"
   },
-  "registered": "2026-12-18T04:06:30Z"
+  "registered": "2026-12-18T08:11:30Z"
 }
