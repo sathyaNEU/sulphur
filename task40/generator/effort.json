@@ -1,0 +1,492 @@
+{
+  "task": "task40",
+  "rubric": "v6",
+  "profile": "pairs",
+  "steps": {
+    "Step1": {
+      "title": "Reconciled 31 Dec 2026 Opening Base ARR (B0)",
+      "hard": true,
+      "share": 25.0
+    },
+    "Step2": {
+      "title": "FY2027 Contractually Recognized Additions (N_contracted)",
+      "hard": true,
+      "share": 25.0
+    },
+    "Step3": {
+      "title": "FY2027 Installed-Base Cumulative NDR Path (R_net)",
+      "hard": true,
+      "share": 25.0
+    }
+  },
+  "results": [
+    {
+      "id": "R1",
+      "name": "Reconciled Dec-2026 Opening Base ARR B0 and Enterprise ARR",
+      "step": "Step1",
+      "graded_as": "Step 1 result",
+      "figure": "R1_opening_arr",
+      "depends": [],
+      "golden": {
+        "total": 36.9159,
+        "enterprise": 14.7092
+      },
+      "bands": {
+        "total": [
+          35.8084,
+          38.0234
+        ],
+        "enterprise": [
+          14.2679,
+          15.1505
+        ]
+      },
+      "passes": {
+        "quick": {
+          "total": 39.7353,
+          "enterprise": 17.6845
+        },
+        "careful": {
+          "total": 39.0609,
+          "enterprise": 16.8542
+        },
+        "thorough": {
+          "total": 36.9159,
+          "enterprise": 14.7092
+        }
+      },
+      "precedent": [
+        "L16"
+      ]
+    },
+    {
+      "id": "R2",
+      "name": "Double-counted parent-child shadow-shell ARR stripped",
+      "step": "Step1",
+      "graded_as": "Step 1 result",
+      "figure": "R2_overlap_stripped",
+      "depends": [],
+      "golden": 3.045,
+      "band": [
+        2.9536,
+        3.1364
+      ],
+      "passes": {
+        "quick": 0.0,
+        "careful": 0.9,
+        "thorough": 3.045
+      },
+      "precedent": [
+        "L58"
+      ]
+    },
+    {
+      "id": "R3",
+      "name": "Cumulative FY2027 Q1-Q2 recognized contracted additions",
+      "step": "Step2",
+      "graded_as": "Step 2 result",
+      "figure": "R3_additions_h1",
+      "depends": [],
+      "golden": {
+        "2027-Q1": 1.7413,
+        "2027-Q2": 4.9197
+      },
+      "bands": {
+        "2027-Q1": [
+          1.6891,
+          1.7936
+        ],
+        "2027-Q2": [
+          4.7721,
+          5.0672
+        ]
+      },
+      "passes": {
+        "quick": {
+          "2027-Q1": 3.9997,
+          "2027-Q2": 7.3221
+        },
+        "careful": {
+          "2027-Q1": 3.9085,
+          "2027-Q2": 6.8576
+        },
+        "thorough": {
+          "2027-Q1": 1.7413,
+          "2027-Q2": 4.9197
+        }
+      },
+      "precedent": [
+        "L32",
+        "L49"
+      ]
+    },
+    {
+      "id": "R4",
+      "name": "Cumulative FY2027 Q3-Q4 recognized contracted additions",
+      "step": "Step2",
+      "graded_as": "Step 2 result",
+      "figure": "R4_additions_h2",
+      "depends": [],
+      "golden": {
+        "2027-Q3": 10.225,
+        "2027-Q4": 14.7956
+      },
+      "bands": {
+        "2027-Q3": [
+          9.9183,
+          10.5318
+        ],
+        "2027-Q4": [
+          14.3517,
+          15.2394
+        ]
+      },
+      "passes": {
+        "quick": {
+          "2027-Q3": 16.4916,
+          "2027-Q4": 19.7626
+        },
+        "careful": {
+          "2027-Q3": 13.5262,
+          "2027-Q4": 17.2631
+        },
+        "thorough": {
+          "2027-Q3": 10.225,
+          "2027-Q4": 14.7956
+        }
+      },
+      "precedent": [
+        "L17",
+        "L39"
+      ]
+    },
+    {
+      "id": "R5",
+      "name": "FY2027 Q1-Q2 cumulative installed-base NDR ratio",
+      "step": "Step3",
+      "graded_as": "Step 3 result",
+      "figure": "R5_ndr_h1",
+      "depends": [],
+      "golden": {
+        "2027-Q1": 0.9597,
+        "2027-Q2": 0.9154
+      },
+      "bands": {
+        "2027-Q1": [
+          0.9309,
+          0.9885
+        ],
+        "2027-Q2": [
+          0.8879,
+          0.9429
+        ]
+      },
+      "passes": {
+        "quick": {
+          "2027-Q1": 1.0443,
+          "2027-Q2": 1.0443
+        },
+        "careful": {
+          "2027-Q1": 0.9829,
+          "2027-Q2": 0.9606
+        },
+        "thorough": {
+          "2027-Q1": 0.9597,
+          "2027-Q2": 0.9154
+        }
+      },
+      "precedent": [
+        "L28",
+        "L37"
+      ]
+    },
+    {
+      "id": "R6",
+      "name": "FY2027 Q3-Q4 cumulative installed-base NDR ratio",
+      "step": "Step3",
+      "graded_as": "Step 3 result",
+      "figure": "R6_ndr_h2",
+      "depends": [],
+      "golden": {
+        "2027-Q3": 0.8939,
+        "2027-Q4": 0.8712
+      },
+      "bands": {
+        "2027-Q3": [
+          0.8671,
+          0.9207
+        ],
+        "2027-Q4": [
+          0.8451,
+          0.8973
+        ]
+      },
+      "passes": {
+        "quick": {
+          "2027-Q3": 1.0443,
+          "2027-Q4": 1.0443
+        },
+        "careful": {
+          "2027-Q3": 0.9449,
+          "2027-Q4": 0.931
+        },
+        "thorough": {
+          "2027-Q3": 0.8939,
+          "2027-Q4": 0.8712
+        }
+      },
+      "precedent": [
+        "L38",
+        "L46"
+      ]
+    },
+    {
+      "id": "R7",
+      "name": "First FY2027 quarter crossing GBP 42.00M covenant milestone",
+      "graded_as": "Recommendation",
+      "figure": "R7_call",
+      "depends": [
+        "R1",
+        "R3",
+        "R4",
+        "R5",
+        "R6"
+      ],
+      "golden": "2027-Q3",
+      "passes": {
+        "quick": "2027-Q1",
+        "careful": "2027-Q1",
+        "thorough": "2027-Q3"
+      },
+      "precedent": [
+        "L26",
+        "L27"
+      ]
+    }
+  ],
+  "hints": [
+    {
+      "sentence": "Unlinked post-migration subsidiary billing shells are double-counted inside consolidated parent MSA seat pools while Q4 credit memos mix overlap reversals with one-time P1 SLA outage credits",
+      "rescues": [
+        "R1",
+        "R2"
+      ]
+    },
+    {
+      "sentence": "Recognized FY2027 contracted additions must exclude bundled implementation fees and unwaived break-clause ramps, shift scheduled starts by architecture provisioning lag, and compute annual API ratchets on sustained 3-month minimums net of burst waivers",
+      "rescues": [
+        "R3",
+        "R4"
+      ]
+    },
+    {
+      "sentence": "Maturing 24-month and 36-month contracts hit unscreened first renewal walls governed by separate platform-embedded cure incidence and accelerating discretionary disengagement latency with posterior-weighted expansion",
+      "rescues": [
+        "R5",
+        "R6"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "name": "the golden",
+      "answer": "2027-Q3",
+      "golden": true
+    },
+    {
+      "name": "reflex raw billing + unslipped CRM + trailing 12m NDR",
+      "answer": "2027-Q1"
+    },
+    {
+      "name": "rigorous partial crosswalk + flat lag + tenure logit",
+      "answer": "2027-Q1"
+    },
+    {
+      "name": "calibrated 12m Gate-1 survival extrapolation",
+      "answer": "2027-Q2"
+    },
+    {
+      "name": "generous over-stripped subsidiaries + no cure",
+      "answer": "No FY2027 Trigger"
+    },
+    {
+      "name": "cutoff missing-SSO & utilization-drop screen",
+      "answer": "No FY2027 Trigger"
+    }
+  ],
+  "factorial": {
+    "profile": "pairs",
+    "golden_answer": "2027-Q3",
+    "reflex_route": {
+      "answer": "2027-Q1"
+    },
+    "pairs": [
+      {
+        "steps": [
+          "Step1",
+          "Step2"
+        ],
+        "answer": "2027-Q1"
+      },
+      {
+        "steps": [
+          "Step1",
+          "Step3"
+        ],
+        "answer": "2027-Q2"
+      },
+      {
+        "steps": [
+          "Step2",
+          "Step3"
+        ],
+        "answer": "2027-Q2"
+      }
+    ],
+    "judgments": [
+      {
+        "id": "S1",
+        "step": "Step1",
+        "kind": "stump",
+        "name": "Parent-subsidiary seat-pool & bank-wire ARR closure",
+        "precedent": [
+          "L16",
+          "L58"
+        ],
+        "dropped": {
+          "answer": "2027-Q3",
+          "results_moved": [
+            "R1",
+            "R2"
+          ]
+        },
+        "alone": {
+          "answer": "2027-Q2",
+          "results_rescued": [
+            "R1",
+            "R2"
+          ]
+        }
+      },
+      {
+        "id": "S2",
+        "step": "Step2",
+        "kind": "stump",
+        "name": "Contractual PS/break-clause/provisioning-lag & API ratchet replay",
+        "precedent": [
+          "L32",
+          "L46"
+        ],
+        "dropped": {
+          "answer": "2027-Q3",
+          "results_moved": [
+            "R3",
+            "R4"
+          ]
+        },
+        "alone": {
+          "answer": "2027-Q2",
+          "results_rescued": [
+            "R3",
+            "R4"
+          ]
+        }
+      },
+      {
+        "id": "S3",
+        "step": "Step3",
+        "kind": "stump",
+        "name": "Unpartitioned 6-feature Mixture-Cure renewal-gate & expansion MLE",
+        "precedent": [
+          "L28",
+          "L38"
+        ],
+        "dropped": {
+          "answer": "2027-Q3",
+          "results_moved": [
+            "R5",
+            "R6"
+          ]
+        },
+        "alone": {
+          "answer": "2027-Q1",
+          "results_rescued": [
+            "R5",
+            "R6"
+          ]
+        }
+      }
+    ]
+  },
+  "forcing": {
+    "kind": "categorical",
+    "golden_answer": "2027-Q3",
+    "golden_family": [
+      {
+        "name": "Unpartitioned 6-feature Weibull+Logit Mixture-Cure MLE (golden)",
+        "answer": "2027-Q3"
+      },
+      {
+        "name": "Unpartitioned 6-feature L2-penalized Mixture-Cure + 365.25d proration",
+        "answer": "2027-Q3"
+      },
+      {
+        "name": "Unpartitioned 6-feature Log-logistic latency Mixture-Cure + 91.25d quarters",
+        "answer": "2027-Q3"
+      },
+      {
+        "name": "Unpartitioned 6-feature Log-normal latency Mixture-Cure + 360d proration",
+        "answer": "2027-Q3"
+      },
+      {
+        "name": "Unpartitioned 6-feature Probit/Cloglog cure + 2025-2026 lag window",
+        "answer": "2027-Q3"
+      },
+      {
+        "name": "Domain-partitioned 3+3 Weibull+Logit Mixture-Cure MLE",
+        "answer": "2027-Q3"
+      }
+    ],
+    "shortcuts": [
+      {
+        "name": "reflex raw billing + unslipped CRM + trailing 12m NDR",
+        "answer": "2027-Q1"
+      },
+      {
+        "name": "rigorous partial crosswalk + flat lag + tenure logit",
+        "answer": "2027-Q1"
+      },
+      {
+        "name": "calibrated 12m Gate-1 survival extrapolation",
+        "answer": "2027-Q2"
+      },
+      {
+        "name": "generous over-stripped subsidiaries + no cure",
+        "answer": "No FY2027 Trigger"
+      },
+      {
+        "name": "cutoff missing-SSO & utilization-drop screen",
+        "answer": "No FY2027 Trigger"
+      }
+    ],
+    "perturbations": [
+      {
+        "input": "proration_day_count_360_to_365_25",
+        "answer": "2027-Q3"
+      },
+      {
+        "input": "ar_timing_haircut_0_to_5pct",
+        "answer": "2027-Q3"
+      },
+      {
+        "input": "provisioning_lag_ols_vs_l1_vs_trimmed",
+        "answer": "2027-Q3"
+      },
+      {
+        "input": "mixture_cure_cluster_bootstrap_p05_p95",
+        "answer": "2027-Q3"
+      }
+    ]
+  },
+  "pair_estimate": 16.2
+}

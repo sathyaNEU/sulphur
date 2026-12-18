@@ -1,0 +1,325 @@
+{
+  "call": "2027-Q3",
+  "rejected_quarters": [
+    "2027-Q1",
+    "2027-Q2",
+    "2027-Q4",
+    "No FY2027 Trigger"
+  ],
+  "milestone_gbp_m": 42.0,
+  "q2_range_gbp_m": [
+    38.49,
+    38.78
+  ],
+  "q3_range_gbp_m": [
+    42.95,
+    43.34
+  ],
+  "pinned_inputs": {
+    "milestone_gbp_m": 42.0,
+    "day_count_basis": 365,
+    "break_clause_days": 90,
+    "ratchet_trigger_pct": 15,
+    "ratchet_reset_pct": 80,
+    "fy27_queue_depth": [
+      46,
+      44,
+      34,
+      28
+    ],
+    "n_orgs_existing": 3847,
+    "n_deals_fy27": 518,
+    "n_ramps": 248,
+    "n_api_contracts": 248,
+    "n_commit_ratchet": 158,
+    "n_flex_cap": 90,
+    "n_hist_prov": 1142,
+    "n_hist_renewals": 3298,
+    "n_proration_stubs": 92,
+    "n_sla_credits": 371
+  },
+  "step1": {
+    "B0_total": 36.9159,
+    "B0_enterprise": 14.7092,
+    "overlap_stripped": 3.045,
+    "B0_reflex": 39.7353,
+    "B0_rigorous": 39.0609,
+    "B0_generous": 33.1616,
+    "B0_one_fact": 34.5761,
+    "bank_q4_m": 8.9452,
+    "implied_q4_cash_m": 8.9452,
+    "sla_credit_q4_m": 0.2274,
+    "n_active_non_shadow": 3106,
+    "n_shadow": 74,
+    "n_standalone_sub": 73,
+    "n_mig_mapped": 24,
+    "bands": {
+      "B0_total": [
+        35.8084,
+        38.0234
+      ],
+      "B0_enterprise": [
+        14.2679,
+        15.1505
+      ],
+      "overlap": [
+        2.9536,
+        3.1364
+      ]
+    }
+  },
+  "step2": {
+    "N_gold": {
+      "2027-Q1": 1.7413,
+      "2027-Q2": 4.9197,
+      "2027-Q3": 10.225,
+      "2027-Q4": 14.7956
+    },
+    "N_cal_date": {
+      "2027-Q1": 1.7196,
+      "2027-Q2": 4.9197,
+      "2027-Q3": 10.2135,
+      "2027-Q4": 14.7956
+    },
+    "N_reflex": {
+      "2027-Q1": 3.9997,
+      "2027-Q2": 7.3221,
+      "2027-Q3": 16.4916,
+      "2027-Q4": 19.7626
+    },
+    "N_rigorous": {
+      "2027-Q1": 3.9085,
+      "2027-Q2": 6.8576,
+      "2027-Q3": 13.5262,
+      "2027-Q4": 17.2631
+    },
+    "deals_q": [
+      0.9036,
+      2.5032,
+      3.1068,
+      3.7627
+    ],
+    "ramps_q": [
+      0.7932,
+      0.5652,
+      1.89,
+      0.705
+    ],
+    "ratchets_q": [
+      0.0445,
+      0.1099,
+      0.3086,
+      0.1028
+    ],
+    "lag_models": {
+      "standard_cloud": [
+        7.343,
+        0.0486
+      ],
+      "dedicated_uk_vpc": [
+        57.898,
+        0.4294
+      ],
+      "sso_onprem_bridge": [
+        32.79,
+        0.2625
+      ]
+    },
+    "bands": {
+      "2027-Q1": [
+        1.6891,
+        1.7936
+      ],
+      "2027-Q2": [
+        4.7721,
+        5.0672
+      ],
+      "2027-Q3": [
+        9.9183,
+        10.5318
+      ],
+      "2027-Q4": [
+        14.3517,
+        15.2394
+      ]
+    }
+  },
+  "step3": {
+    "R_gold": {
+      "2027-Q1": 0.9597,
+      "2027-Q2": 0.9154,
+      "2027-Q3": 0.8939,
+      "2027-Q4": 0.8712
+    },
+    "R_reflex": {
+      "2027-Q1": 0.9864,
+      "2027-Q2": 0.973,
+      "2027-Q3": 0.9634,
+      "2027-Q4": 0.9537
+    },
+    "R_rigorous": {
+      "2027-Q1": 0.9829,
+      "2027-Q2": 0.9606,
+      "2027-Q3": 0.9449,
+      "2027-Q4": 0.931
+    },
+    "R_weibull_ph": {
+      "2027-Q1": 0.9509,
+      "2027-Q2": 0.8948,
+      "2027-Q3": 0.8669,
+      "2027-Q4": 0.8384
+    },
+    "fals_emp": 0.2784,
+    "fals_emp_pp": 27.84,
+    "fals_gold": 0.296,
+    "fals_gold_pp": 29.6,
+    "n_g1": 1064,
+    "n_g3": 197,
+    "fit_params": {
+      "g": [
+        -0.11,
+        0.949,
+        1.04,
+        0.566,
+        0.02,
+        0.101,
+        0.012
+      ],
+      "b": [
+        -0.764,
+        0.07,
+        -0.049,
+        -0.068,
+        0.711,
+        0.634,
+        0.422
+      ],
+      "k": 1.927,
+      "mu_e": 0.078,
+      "mu_s": -0.17,
+      "sd_e": 0.072,
+      "sd_s": 0.098
+    },
+    "bands": {
+      "2027-Q1": [
+        0.9309,
+        0.9885
+      ],
+      "2027-Q2": [
+        0.8879,
+        0.9429
+      ],
+      "2027-Q3": [
+        0.8671,
+        0.9207
+      ],
+      "2027-Q4": [
+        0.8451,
+        0.8973
+      ]
+    }
+  },
+  "combine": {
+    "ARR_gold": {
+      "2027-Q1": 37.169,
+      "2027-Q2": 38.713,
+      "2027-Q3": 43.224,
+      "2027-Q4": 46.957
+    },
+    "ARR_reflex": {
+      "2027-Q1": 43.195,
+      "2027-Q2": 45.983,
+      "2027-Q3": 54.772,
+      "2027-Q4": 57.66
+    },
+    "ARR_rigorous": {
+      "2027-Q1": 42.302,
+      "2027-Q2": 44.381,
+      "2027-Q3": 50.437,
+      "2027-Q4": 53.628
+    },
+    "ARR_generous": {
+      "2027-Q1": 27.424,
+      "2027-Q2": 23.588,
+      "2027-Q3": 22.396,
+      "2027-Q4": 22.426
+    },
+    "ARR_calibrated": {
+      "2027-Q1": 40.736,
+      "2027-Q2": 42.436,
+      "2027-Q3": 49.58,
+      "2027-Q4": 52.677
+    },
+    "ARR_cutoff": {
+      "2027-Q1": 30.424,
+      "2027-Q2": 28.372,
+      "2027-Q3": 29.716,
+      "2027-Q4": 29.485
+    },
+    "q3_headroom_gbp_m": 1.22,
+    "q2_shortfall_gbp_m": 3.29
+  },
+  "refutations": {
+    "weibull_ph_nocure": 0.2005,
+    "weibull_ph_nocure_pp": 20.05,
+    "rigorous_tenure_logit": 0.1731,
+    "rigorous_tenure_logit_pp": 17.31,
+    "generous_nocure": 0.0319,
+    "generous_nocure_pp": 3.19,
+    "reflex_flat": 0.0
+  },
+  "valid_route_examples": {
+    "loglogistic_q4_ndr": 0.8715,
+    "lognormal_q4_ndr": 0.871,
+    "probit_q4_ndr": 0.8711,
+    "cloglog_q4_ndr": 0.8715,
+    "huber_q4_ndr": 0.8712,
+    "partitioned_q4_ndr": 0.8692,
+    "l2_040_q4_ndr": 0.8711
+  },
+  "diagnostics_constants": {
+    "util_drop_thresh_pp": 5,
+    "util_drop_thresh": -0.05,
+    "n_variants": 12,
+    "n_unpartitioned_variants": 10,
+    "n_partitioned_variants": 2,
+    "day_count_alt_360": 360,
+    "day_count_alt_364": 364,
+    "day_count_alt_36525": 365.25,
+    "l2_010": 0.1,
+    "l2_040": 0.4,
+    "crosswalk_pct": 32,
+    "ratchet_reset_frac": 0.8,
+    "fals_gap_pp": 1.76,
+    "qtr_days_91": 91,
+    "util_window_months": 6,
+    "b0_bank_int": 8,
+    "n_unmapped_shadow": 50,
+    "n_reflex_q4_int": 19,
+    "n_rig_q2_int": 6,
+    "n_rig_q3_int": 13,
+    "arr_reflex_q2_int": 45
+  },
+  "R1_opening_arr": {
+    "total": 36.9159,
+    "enterprise": 14.7092
+  },
+  "R2_overlap_stripped": 3.045,
+  "R3_additions_h1": {
+    "2027-Q1": 1.7413,
+    "2027-Q2": 4.9197
+  },
+  "R4_additions_h2": {
+    "2027-Q3": 10.225,
+    "2027-Q4": 14.7956
+  },
+  "R5_ndr_h1": {
+    "2027-Q1": 0.9597,
+    "2027-Q2": 0.9154
+  },
+  "R6_ndr_h2": {
+    "2027-Q3": 0.8939,
+    "2027-Q4": 0.8712
+  },
+  "R7_call": "2027-Q3"
+}

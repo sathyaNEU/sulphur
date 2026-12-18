@@ -1,0 +1,126 @@
+{
+  "task": "task40",
+  "architecture": 2,
+  "domain": "product-analytics",
+  "subdomain": "retention-cohort-lifetime-value-modeling",
+  "objective": "forecasting",
+  "organisation": "Alderbrook Systems Ltd",
+  "as_of_date": "2026-12-31",
+  "pull_date": "2026-12-31",
+  "currency": "GBP",
+  "decision": "Identify the first FY2027 calendar quarter in which Recognized Contracted Net ARR across the RelayOps subscription book reaches or exceeds the Series C Tranche B covenant milestone.",
+  "source": "process_mirror: unified coupled UK B2B enterprise SaaS production database generated deterministically by task40/generator/core.py and task40/generator/build.py",
+  "license": "Synthetic operational process mirror (Alderbrook Systems Ltd, author-generated for Sulfur evaluation)",
+  "files": [
+    {
+      "name": "api_daily_burst_log_2026.csv",
+      "source": "Alderbrook Systems Ltd operational mirror (task40/generator/build.py)",
+      "pull_date": "2026-12-31",
+      "license": "Synthetic operational mirror"
+    },
+    {
+      "name": "bank_ar_settlements_2026.csv",
+      "source": "Alderbrook Systems Ltd operational mirror (task40/generator/build.py)",
+      "pull_date": "2026-12-30",
+      "license": "Synthetic operational mirror"
+    },
+    {
+      "name": "billing_ledger_2024_2026.csv",
+      "source": "Alderbrook Systems Ltd operational mirror (task40/generator/build.py)",
+      "pull_date": "2026-12-29",
+      "license": "Synthetic operational mirror"
+    },
+    {
+      "name": "billing_migration_map.csv",
+      "source": "Alderbrook Systems Ltd operational mirror (task40/generator/build.py)",
+      "pull_date": "2026-12-11",
+      "license": "Synthetic operational mirror"
+    },
+    {
+      "name": "billing_v2_migration_engineering_notice.txt",
+      "source": "Alderbrook Systems Ltd operational mirror (task40/generator/build.py)",
+      "pull_date": "2026-10-16",
+      "license": "Synthetic operational mirror"
+    },
+    {
+      "name": "cluster_outage_incident_log_2026.json",
+      "source": "Alderbrook Systems Ltd operational mirror (task40/generator/build.py)",
+      "pull_date": "2026-12-14",
+      "license": "Synthetic operational mirror"
+    },
+    {
+      "name": "crm_account_hierarchy_2026.csv",
+      "source": "Alderbrook Systems Ltd operational mirror (task40/generator/build.py)",
+      "pull_date": "2026-12-18",
+      "license": "Synthetic operational mirror"
+    },
+    {
+      "name": "crm_order_forms_2024_2027.csv",
+      "source": "Alderbrook Systems Ltd operational mirror (task40/generator/build.py)",
+      "pull_date": "2026-12-19",
+      "license": "Synthetic operational mirror"
+    },
+    {
+      "name": "engineering_sprint_velocity_2026.csv",
+      "source": "Alderbrook Systems Ltd operational mirror (task40/generator/build.py)",
+      "pull_date": "2026-12-24",
+      "license": "Synthetic operational mirror"
+    },
+    {
+      "name": "enterprise_order_form_terms_extract.pdf",
+      "source": "Alderbrook Systems Ltd operational mirror (task40/generator/build.py)",
+      "pull_date": "2026-12-02",
+      "license": "Synthetic operational mirror"
+    },
+    {
+      "name": "implementation_provisioning_log_2024_2026.csv",
+      "source": "Alderbrook Systems Ltd operational mirror (task40/generator/build.py)",
+      "pull_date": "2026-12-16",
+      "license": "Synthetic operational mirror"
+    },
+    {
+      "name": "relayops_webinar_pipeline_2026.csv",
+      "source": "Alderbrook Systems Ltd operational mirror (task40/generator/build.py)",
+      "pull_date": "2026-12-23",
+      "license": "Synthetic operational mirror"
+    },
+    {
+      "name": "revops_q4_2026_closeout_notes.eml",
+      "source": "Alderbrook Systems Ltd operational mirror (task40/generator/build.py)",
+      "pull_date": "2026-12-28",
+      "license": "Synthetic operational mirror"
+    },
+    {
+      "name": "series_c_covenant_and_arr_memo.pdf",
+      "source": "Alderbrook Systems Ltd operational mirror (task40/generator/build.py)",
+      "pull_date": "2026-11-19",
+      "license": "Synthetic operational mirror"
+    },
+    {
+      "name": "signed_enterprise_amendments.jsonl",
+      "source": "Alderbrook Systems Ltd operational mirror (task40/generator/build.py)",
+      "pull_date": "2026-12-20",
+      "license": "Synthetic operational mirror"
+    },
+    {
+      "name": "subscription_renewals_2024_2026.csv",
+      "source": "Alderbrook Systems Ltd operational mirror (task40/generator/build.py)",
+      "pull_date": "2026-12-21",
+      "license": "Synthetic operational mirror"
+    },
+    {
+      "name": "workspace_usage_snapshots_2024_2026.tsv",
+      "source": "Alderbrook Systems Ltd operational mirror (task40/generator/build.py)",
+      "pull_date": "2026-12-22",
+      "license": "Synthetic operational mirror"
+    }
+  ],
+  "distractors": [
+    "relayops_webinar_pipeline_2026.csv",
+    "engineering_sprint_velocity_2026.csv"
+  ],
+  "deliverables": [
+    "alderbrook_fy2027_arr_forecast_memo.docx",
+    "alderbrook_fy2027_arr_model.xlsx"
+  ]
+}

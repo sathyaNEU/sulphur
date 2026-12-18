@@ -1,12 +1,13 @@
 {
   "task": "task40",
-  "status": "DESIGN",
-  "stage": 2,
+  "status": "READY",
+  "stage": 5,
   "architecture": 2,
   "domain": "product-analytics",
   "subdomain": "retention-cohort-lifetime-value-modeling",
   "objective": "forecasting",
   "drawn": "2026-12-18",
+  "ready_at": "2026-12-18",
   "core_level": 5,
   "call": "2027-Q3",
   "milestone_gbp_m": 42.0,
@@ -16,6 +17,7 @@
     "2027-Q3": 43.224,
     "2027-Q4": 46.957
   },
+  "honest_range_q3_gbp_m": [42.95, 43.34],
   "chain": {
     "Step1": {
       "label": "Reconciled 31 Dec 2026 Installed-Base Opening ARR B0 (GBP M)",
@@ -50,28 +52,70 @@
       "share": 25.0
     }
   },
-  "precut": {
-    "exit": 0,
+  "artifacts": {
+    "prompt_txt_md5": "f752f1f82a3318d505d523236e07c36d",
+    "target_zip_md5": "0b2e876b255fe6d545bf1e3b695ecd74",
+    "submission_md_md5": "adf338f5564f1b2d67b9424c52ef1228",
+    "design_note_md5": "d3a35b68c6380b379b7c540e8a5dbaf2",
+    "core_py_md5": "ae9654d37210ea587124035d5cd9b785",
+    "card_json_md5": "2ac7c822a5a4d6c8c11838c1de1d96ed",
+    "target_files": 17,
+    "golden_files": [
+      "golden/alderbrook_fy2027_arr_forecast_memo.docx",
+      "golden/alderbrook_fy2027_arr_model.xlsx"
+    ]
+  },
+  "gates": {
+    "precut": {"exit": 0, "date": "2026-12-18"},
+    "effort": {"exit": 0, "date": "2026-12-18"},
+    "tells": {"exit": 0, "date": "2026-12-18"},
+    "figures": {"exit": 0, "date": "2026-12-18"},
+    "stump": {"exit": 0, "date": "2026-12-18"},
+    "steps": {"exit": 0, "date": "2026-12-18"},
+    "containers": {"exit": 0, "fail": 0, "warn": 0, "date": "2026-12-18"},
+    "surface": {"exit": 0, "date": "2026-12-18"},
+    "template_check": {"exit": 0, "max_axes": "2/7", "date": "2026-12-18"},
+    "portfolio_audit": {"exit": 0, "nearest_sim": 0.12, "date": "2026-12-18"},
+    "dup_audit": {"exit": 0, "verdict": "UNIQUE", "date": "2026-12-18"},
+    "checks": {"exit": 0, "passed": 58, "date": "2026-12-18"},
+    "verify": {"exit": 0, "date": "2026-12-18"},
+    "rebuild": {"exit": 0, "byte_identical": true, "date": "2026-12-18"},
+    "cut": {"exit": 0, "date": "2026-12-18"},
+    "voice_check": {"exit": 0, "date": "2026-12-18"}
+  },
+  "duplicate_audit": {
+    "mode": "pack",
+    "verdict": "UNIQUE",
+    "tests_passed": "7/7",
+    "report": "duplicate_audit_report.md",
+    "target_zip_md5": "0b2e876b255fe6d545bf1e3b695ecd74",
     "date": "2026-12-18"
   },
-  "portfolio_audit": {
-    "exit": 0,
+  "leak": {
+    "verdict": "CLEAN",
+    "report": "leak_check_report.md",
+    "pass": 2,
     "date": "2026-12-18"
   },
-  "template_check": {
-    "exit": 0,
-    "date": "2026-12-18"
-  },
-  "voice_check": {
-    "exit": 0,
+  "judge": {
+    "mode": "determinism",
+    "verdict": "DETERMINISTIC",
+    "disposition": "APPROVE",
+    "mismatches": 0,
+    "unpinned_forks": 0,
+    "forks_tested": 17,
+    "report": "determinism_check_report.md",
     "date": "2026-12-18"
   },
   "prompt_rewritten": false,
   "effort": {
     "profile": "pairs",
-    "reflex_score": 10,
-    "rigorous_score": 10,
-    "pair_estimate": 35,
+    "quick_score": 10.0,
+    "careful_score": 16.2,
+    "thorough_score": 100.0,
+    "pair_estimate": 16.2,
+    "single_step_lost_score": 75.0,
+    "pair_steps_lost_score": 35.0,
     "largest_single_hint": "2 of 7 results (25 pts -> 35/100)"
   },
   "runs": {
@@ -86,6 +130,6 @@
       }
     ]
   },
-  "resume": "Re-run duplicate-auditor (design mode) to confirm Verdict: UNIQUE after Test 3 realism/coupling fixes, then proceed with /build task40 from 3.",
-  "notes": "Stage 2 DESIGN complete for task40 v2 (post Test-3 realism fixes): Alderbrook Systems Ltd (UK, GBP) unified production SaaS database (3,847 existing + 518 prospective orgs, zero modulo collisions, domain-native workspace telemetry, unpartitioned 6-feature Mixture-Cure MLE + 12-variant battery, Gamma lag noise), 3/3 Level-5 hard independent steps (reconciliation_linkage + rule_definition_judgment + estimator_recovery), contract_and_operational_memos doc frame, multi_period_forecast combine archetype, written_brief_pack (docx+xlsx) deliverables."
+  "resume": "Author voice-check rewrite of prompt.txt (python3 .claude/skills/guide-to-prompt/voice-check.py task40 --rewrite), upload task40/prompt.txt + task40/target.zip + task40/golden.zip + task40/submission.md blocks to platform, then run /triage-runs task40 on the platform response.",
+  "notes": "READY (task40 v2): Alderbrook Systems Ltd (UK, GBP) unified production SaaS database (3,847 existing + 518 prospective orgs, 17 shipped files, 2 golden deliverables), 3/3 Level-5 hard independent steps (reconciliation_linkage + rule_definition_judgment + single modeling step: unpartitioned 6-feature Joint Mixture-Cure Renewal-Gate & Expansion MLE), contract_and_operational_memos doc frame, multi_period_forecast combine archetype, written_brief_pack deliverables. All Stage 4 cold reviews green: leak-reader CLEAN, duplicate-auditor UNIQUE (7/7), determinism-judge DETERMINISTIC / APPROVE."
 }
