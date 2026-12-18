@@ -47,7 +47,7 @@ Stump terms swept: kyoto-sakyo, prefectural, monthly, pinned, dorfman, commitmen
 
 ## Solver's-eye read
 
-Pass 2 isolated `leak-reader` (`5262754cb6a41640bcea2e728efa6f0f`) blindly audited all 13 files in an isolated scratch copy of `prompt.txt` (`md5 9d4cdcec607d784b0a6c0f6090f63d3f`) and `target.zip` (`md5 2217515396f11bc6484e26dcc40df9b6`), including the neutral read-only Parquet readout. **Verdict: CLEAN (0 leaks, 11/11 mechanical REVIEW items harmless).** Subsequent Domains Fit prompt tightening updated `prompt.txt` only (`md5 c6320532040ba5cfa131d435227ea59d`, `voice-check.py` 31/31 PASS, Sweep 11 prompt gate clean, zero method/answer hints) with `target.zip` (`2217515396f11bc6484e26dcc40df9b6`) unchanged bit-for-bit.
+Pass 2 isolated `leak-reader` (`5262754cb6a41640bcea2e728efa6f0f`) blindly audited all 13 files in an isolated scratch copy of `prompt.txt` (`md5 9d4cdcec607d784b0a6c0f6090f63d3f`) and `target.zip` (`md5 2217515396f11bc6484e26dcc40df9b6`), including the neutral read-only Parquet readout. **Verdict: CLEAN (0 leaks, 11/11 mechanical REVIEW items harmless).** Subsequent Domains Fit and naturalness prompt tightening updated `prompt.txt` only (`md5 8b11beb054f7bc87d359888735d0daac`, 463 chars, `voice-check.py` 31/31 PASS, Sweep 11 prompt gate clean, zero method/answer hints) with `target.zip` (`2217515396f11bc6484e26dcc40df9b6`) unchanged bit-for-bit.
 
 ### Questions 1 to 6
 
