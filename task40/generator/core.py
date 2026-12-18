@@ -48,7 +48,7 @@ import sys
 import numpy as np
 from scipy.optimize import minimize
 from scipy.special import expit
-from scipy.stats import norm as sp_norm
+from scipy.stats import binom as sp_binom, norm as sp_norm
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, os.path.join(REPO, ".claude", "skills", "stumping"))
@@ -56,18 +56,19 @@ import corelib  # noqa: E402
 
 SEED = 4044026
 THRESHOLD = 0.60  # 60.0% Q4 2027 (Dec 2027) human licensed-seat Live-CoEdit adoption threshold
+SEATS_PER_SHARD = 4500.0  # 1 Dedicated CRDT Sync-Cluster shard per 4,500 active seats (rounded up per qualifying vertical)
 
 VERTICALS = ["Aerospace", "Marine", "Semiconductor", "Civil", "Biomed", "PowerGrid"]
 VERT_TO_IDX = {v: i for i, v in enumerate(VERTICALS)}
 
-# Organic non-round enterprise organisation counts across the 6 verticals (total = 3,427)
+# Organic non-round enterprise organisation counts across the 6 verticals (total = 819 large DACH CAD enterprise accounts)
 VERT_ORG_COUNTS = {
-    "Aerospace": 543,
-    "Marine": 518,
-    "Semiconductor": 589,
-    "Civil": 614,
-    "Biomed": 576,
-    "PowerGrid": 587,
+    "Aerospace": 131,
+    "Marine": 118,
+    "Semiconductor": 143,
+    "Civil": 147,
+    "Biomed": 139,
+    "PowerGrid": 141,
 }
 
 # Time index convention:
@@ -89,10 +90,10 @@ PLM_ADAPTER_SHIP_MONTH = {
 }
 
 # True diffusion physics parameters (used ONLY in data generation of 2025-2026 monthly transitions)
-TRUE_P0 = 0.020        # spontaneous monthly trial hazard
-TRUE_Q_BASE = 0.015    # weak sub-critical word-of-mouth (low-cc PowerGrid plateaus ~42%!)
-TRUE_Q_PEER = 0.620    # post-critical-mass pod contagion surge
-TRUE_PHI_STAR = 0.105  # local pod active fraction critical threshold (cc * A)
+TRUE_P0 = 0.019        # spontaneous monthly trial hazard
+TRUE_Q_BASE = 0.014    # weak sub-critical word-of-mouth (low-cc PowerGrid plateaus ~45%!)
+TRUE_Q_PEER = 0.760    # post-critical-mass pod contagion surge
+TRUE_PHI_STAR = 0.112  # local pod active fraction critical threshold (cc * A)
 TRUE_SIG_PHI = 0.020   # phase-transition sharpness
 
 
@@ -215,8 +216,10 @@ def build_isarwerk_production_db(seed=SEED):
 
     for i in range(n_orgs):
         v = VERTICALS[int(org_vert[i])]
-        # Lognormal licensed human editor headcount (realistic enterprise CAD orgs: 8..95 editors)
-        base_s = int(np.clip(np.round(rng.lognormal(mean=2.90, sigma=0.45)), 8, 95))
+        # Lognormal licensed human editor headcount (realistic large DACH enterprise CAD divisions: 105..253 editors)
+        base_s = int(np.clip(np.round(rng.lognormal(mean=5.01, sigma=0.18)), 105, 220))
+        if v == "Biomed":
+            base_s = int(round(base_s * 1.15))
         S_human[i] = base_s
 
         # Collaboration-graph pod clustering (cc) and average collaborator degree (deg)
@@ -236,7 +239,7 @@ def build_isarwerk_production_db(seed=SEED):
             org_cc[i] = float(np.clip(rng.normal(0.58, 0.060), 0.42, 0.75))
             org_deg[i] = float(np.clip(rng.normal(5.9, 1.2), 2.5, 10.5))
         else:  # PowerGrid: hub-and-spoke regional field silos -> low pod clustering!
-            org_cc[i] = float(np.clip(rng.normal(0.20, 0.038), 0.10, 0.30))
+            org_cc[i] = float(np.clip(rng.normal(0.16, 0.030), 0.08, 0.24))
             org_deg[i] = float(np.clip(rng.normal(3.5, 0.8), 1.8, 6.5))
 
         # Step 2 Dependency-DAG attributes (planned upgrade, PLM plugin, IT freeze, BYOK KMS)
@@ -282,11 +285,11 @@ def build_isarwerk_production_db(seed=SEED):
             plm_missing_in_json[i] = rng.random() < 0.032
 
         elif v in ("Semiconductor", "Biomed"):
-            # Unlocked in Q4 2026 - Q1 2027 (m=21..26, sitting strictly pre-knee at age=0..2 on Dec 2026!)
+            # Unlocked in late Q4 2026 - Q1 2027 (m=22..26, sitting strictly pre-knee at age=0..1 on Dec 2026!)
             # while Marine/Aerospace/Civil provide rich 2025-2026 in-support ignition evidence across cc=0.42..0.76!
             r_wave = rng.random()
-            if r_wave < 0.62:
-                planned_m[i] = int(rng.integers(21, 24))
+            if r_wave < 0.42:
+                planned_m[i] = int(rng.integers(22, 24))
             else:
                 planned_m[i] = int(rng.integers(24, 27))
             plm_conn[i] = "Windchill_v11" if rng.random() < 0.16 else ("Enovia_V6_Legacy" if rng.random() < 0.04 else "none")
@@ -295,8 +298,8 @@ def build_isarwerk_production_db(seed=SEED):
             kms_m[i] = int(rng.integers(14, 25)) if byok_req[i] else 0
             plm_missing_in_json[i] = rng.random() < 0.035
 
-        else:  # PowerGrid: early unlockers (m=1..18, ~91% eligible), low clustering cc -> plateaus ~52%!
-            planned_m[i] = int(rng.integers(1, 19))
+        else:  # PowerGrid: broad 2025-2026 unlock history (m=0..20) for full 2D kernel support, low cc -> plateaus ~49%!
+            planned_m[i] = int(rng.integers(0, 20))
             plm_conn[i] = "Windchill_v11" if rng.random() < 0.18 else ("Enovia_V6_Legacy" if rng.random() < 0.04 else "none")
             freeze_code[i] = "semi_annual_jun_dec_freeze" if rng.random() < 0.22 else "none"
             byok_req[i] = rng.random() < 0.35
@@ -311,7 +314,7 @@ def build_isarwerk_production_db(seed=SEED):
         # Step 1 Entity-Resolution & Auth-Gateway counts (coupled directly to S_human[i]!)
         if v == "Marine":
             n_alias_1hop[i] = int(rng.binomial(base_s, 0.10))
-            n_alias_2hop[i] = int(rng.binomial(base_s, 0.32))
+            n_alias_2hop[i] = int(rng.binomial(base_s, 0.36))
             n_alias_3hop[i] = int(rng.binomial(base_s, 0.28))
             n_viewers[i] = int(rng.binomial(base_s, 0.22))
             n_bots[i] = int(rng.binomial(base_s, 0.01))
@@ -320,13 +323,13 @@ def build_isarwerk_production_db(seed=SEED):
             n_alias_2hop[i] = int(rng.binomial(base_s, 0.03))
             n_alias_3hop[i] = int(rng.binomial(base_s, 0.02))
             n_viewers[i] = int(rng.binomial(base_s, 0.05))
-            n_bots[i] = int(np.round(base_s * rng.uniform(0.32, 0.44)))
+            n_bots[i] = int(np.round(base_s * rng.uniform(0.35, 0.47)))
         elif v == "Aerospace":
             n_alias_1hop[i] = int(rng.binomial(base_s, 0.05))
             n_alias_2hop[i] = int(rng.binomial(base_s, 0.06))
             n_alias_3hop[i] = int(rng.binomial(base_s, 0.04))
             n_viewers[i] = int(rng.binomial(base_s, 0.06))
-            n_bots[i] = int(np.round(base_s * rng.uniform(0.30, 0.42)))
+            n_bots[i] = int(np.round(base_s * rng.uniform(0.34, 0.46)))
         else:
             n_alias_1hop[i] = int(rng.binomial(base_s, 0.02))
             n_alias_2hop[i] = int(rng.binomial(base_s, 0.01))
@@ -631,8 +634,7 @@ def _build_unlocked_transitions(db, min_month=0):
 
 
 def _rollout_from_hazard(h_fn, A0_arr, cc_arr, t_unlock_arr):
-    """Roll every org forward from m=23 (31 Dec 2026) to m=35 (31 Dec 2027) using transition hazard h_fn(A, cc)."""
-    n_orgs = len(A0_arr)
+    """Deterministic mean-field ODE rollout from m=23 (31 Dec 2026) to m=35 (31 Dec 2027) using hazard h_fn(A, cc)."""
     A_cur = np.where(t_unlock_arr < HIST_MONTHS, A0_arr, 0.0).astype(float)
     for m in range(HIST_MONTHS, TARGET_MONTH + 1):
         unlocked = t_unlock_arr <= m
@@ -641,23 +643,84 @@ def _rollout_from_hazard(h_fn, A0_arr, cc_arr, t_unlock_arr):
     return A_cur
 
 
-def _cond_12m_adoption(h_fn, db):
-    """Expected adoption 12 months post-unlock (starting from A=0) averaged over each vertical's org cc distribution."""
+_LGAMMA_CACHE = None
+
+def _get_lgamma(n_max=256):
+    global _LGAMMA_CACHE
+    if _LGAMMA_CACHE is None or len(_LGAMMA_CACHE) <= n_max:
+        from scipy.special import gammaln
+        _LGAMMA_CACHE = gammaln(np.arange(n_max + 2, dtype=float) + 1.0)
+    return _LGAMMA_CACHE
+
+
+def _exact_markov_org(h_fn, S_i, u0, cc_i, n_steps):
+    """Exact discrete-seat Binomial Markov expectation E[U_T / S_i] over n_steps unlocked months (vectorized)."""
+    if n_steps <= 0 or S_i <= 0:
+        return float(u0 / max(1, S_i))
+    u0 = int(np.clip(u0, 0, S_i))
+    us = np.arange(S_i + 1)
+    As = us / float(S_i)
+    hs = np.clip(h_fn(As, np.full_like(As, float(cc_i))), 1e-6, 0.95)
+    lg = _get_lgamma(S_i)
+    # Upper-triangular matrix: u = row (0..S_i), v = col (0..S_i), k = v - u >= 0, rem = S_i - u
+    u_col = us[:, None]
+    v_row = us[None, :]
+    k = v_row - u_col
+    rem = S_i - u_col
+    valid = k >= 0
+    k_c = np.where(valid, k, 0)
+    rk_c = np.where(valid, rem - k, 0)
+    log_c = lg[rem] - lg[k_c] - lg[rk_c]
+    log_p = log_c + k_c * np.log(hs[:, None]) + rk_c * np.log(1.0 - hs[:, None])
+    P = np.where(valid, np.exp(np.where(valid, log_p, -100.0)), 0.0)
+    P[S_i, :] = 0.0
+    P[S_i, S_i] = 1.0
+    dist = np.zeros(S_i + 1, dtype=float)
+    dist[u0] = 1.0
+    for _ in range(n_steps):
+        dist = dist @ P
+    return float(np.dot(dist, As))
+
+
+def _rollout_exact_markov(h_fn, S_arr, U0_arr, cc_arr, t_unlock_arr):
+    """Exact discrete-seat Binomial Markov rollout from m=23 to m=35 across all orgs."""
+    n_orgs = len(S_arr)
+    out = np.zeros(n_orgs, dtype=float)
+    for i in range(n_orgs):
+        tu = int(t_unlock_arr[i])
+        if tu > TARGET_MONTH:
+            out[i] = 0.0
+            continue
+        if tu < HIST_MONTHS:
+            n_steps = TARGET_MONTH - HIST_MONTHS + 1  # 12 months (m=24..35)
+            u0 = int(round(U0_arr[i]))
+        else:
+            n_steps = TARGET_MONTH - tu + 1  # unlocked at month tu..35
+            u0 = 0
+        out[i] = _exact_markov_org(h_fn, int(round(S_arr[i])), u0, float(cc_arr[i]), n_steps)
+    return out
+
+
+def _cond_12m_adoption(h_fn, db, exact_markov=False):
+    """Expected adoption 12 months post-unlock (starting from A=0) averaged over each vertical's org distribution."""
     ov = db["org_vert"]
     cc = db["org_cc"]
-    A = np.zeros(db["n_orgs"], dtype=float)
-    for _ in range(12):
-        h = np.clip(h_fn(A, cc), 0.0, 0.95)
-        A = A + (1.0 - A) * h
+    if exact_markov:
+        S_h = db["S_human"]
+        A = np.array([_exact_markov_org(h_fn, int(S_h[i]), 0, float(cc[i]), 12) for i in range(db["n_orgs"])])
+    else:
+        A = np.zeros(db["n_orgs"], dtype=float)
+        for _ in range(12):
+            h = np.clip(h_fn(A, cc), 0.0, 0.95)
+            A = A + (1.0 - A) * h
     return {VERTICALS[v]: float(np.mean(A[ov == v])) for v in range(6)}
 
 
 def solve_step3(db):
     """
-    Fit 5 genuinely distinct critical-mass contagion diffusion estimators (including NONPARAMETRIC 2D phase-plane
-    kernel velocity and piecewise-hinge Bass, proving zero planted-formula dependence!) plus all standard rivals
-    (linear velocity extrapolation, pooled Bass (p,q) without clustering threshold, time-only discrete-time Logit,
-    and polynomial Ridge / GBR-like regression on (age, vertical, cc)).
+    Fit 6 genuinely distinct critical-mass contagion diffusion estimators (including NONPARAMETRIC 2D phase-plane
+    kernel velocity on BOTH (A, cc*A) and raw (A, cc), BOTH Exact Discrete-Seat Binomial Markov and Mean-Field ODE,
+    piecewise-hinge Bass, probit threshold, and 2026-only MLE) plus all standard rivals.
     """
     tr = _build_unlocked_transitions(db, min_month=0)
     A, cc, risk, new, age, vert = tr["A"], tr["cc"], tr["risk"], tr["new"], tr["age"], tr["vert"]
@@ -689,14 +752,13 @@ def solve_step3(db):
 
     h_gold, params_gold = _fit_logistic_threshold(tr)
 
-    # --- 2. VARIANT A (NONPARAMETRIC!): 2D Local Gaussian Kernel on Phase Plane (A, cc*A) ---
-    # Zero parametric threshold assumption! Estimates E[h | A, z = cc*A] purely by local kernel smoothing on a fine grid!
+    # --- 2A. VARIANT A1 (NONPARAMETRIC!): 2D Local Gaussian Kernel on Phase Plane (A, cc*A) ---
     z_tr = cc * A
     emp_h = new / risk
     A_grid = np.linspace(0.0, 0.98, 50)
     z_grid = np.linspace(0.0, 0.65, 45)
     H_grid = np.zeros((len(A_grid), len(z_grid)), dtype=float)
-    bw_a, bw_z = 0.055, 0.022
+    bw_a, bw_z = 0.050, 0.020
     for ia, ag in enumerate(A_grid):
         wa = np.exp(-0.5 * ((A - ag) / bw_a) ** 2)
         for iz, zg in enumerate(z_grid):
@@ -705,13 +767,11 @@ def solve_step3(db):
             if sw > 1e-6:
                 H_grid[ia, iz] = float(np.sum(w * emp_h) / sw)
             else:
-                # Fallback to nearest available z along same A
                 H_grid[ia, iz] = H_grid[ia, max(0, iz - 1)] if iz > 0 else float(np.sum(new) / np.sum(risk))
 
     def h_nonparam_kernel(a_v, c_v):
         a_c = np.clip(a_v, A_grid[0], A_grid[-1])
         z_c = np.clip(c_v * a_v, z_grid[0], z_grid[-1])
-        # Bilinear interpolation on the nonparametric 2D phase-plane surface
         ia = np.clip(np.searchsorted(A_grid, a_c) - 1, 0, len(A_grid) - 2)
         iz = np.clip(np.searchsorted(z_grid, z_c) - 1, 0, len(z_grid) - 2)
         ta = (a_c - A_grid[ia]) / (A_grid[ia + 1] - A_grid[ia])
@@ -721,6 +781,58 @@ def solve_step3(db):
         v01 = H_grid[ia, iz + 1]
         v11 = H_grid[ia + 1, iz + 1]
         return (1 - ta) * (1 - tz) * v00 + ta * (1 - tz) * v10 + (1 - ta) * tz * v01 + ta * tz * v11
+
+    # --- 2A-CV. VARIANT A1-CV: CV-Optimal 2D Gaussian NW on (A, cc*A) bw=(0.020, 0.020) ---
+    H_cv_grid = np.zeros((len(A_grid), len(z_grid)), dtype=float)
+    for ia, ag in enumerate(A_grid):
+        wa = np.exp(-0.5 * ((A - ag) / 0.020) ** 2)
+        for iz, zg in enumerate(z_grid):
+            w = wa * np.exp(-0.5 * ((z_tr - zg) / 0.020) ** 2) * risk
+            sw = float(np.sum(w))
+            if sw > 1e-6:
+                H_cv_grid[ia, iz] = float(np.sum(w * emp_h) / sw)
+            else:
+                H_cv_grid[ia, iz] = H_cv_grid[ia, max(0, iz - 1)] if iz > 0 else float(np.sum(new) / np.sum(risk))
+
+    def h_nonparam_cv_nw(a_v, c_v):
+        a_c = np.clip(a_v, A_grid[0], A_grid[-1])
+        z_c = np.clip(c_v * a_v, z_grid[0], z_grid[-1])
+        ia = np.clip(np.searchsorted(A_grid, a_c) - 1, 0, len(A_grid) - 2)
+        iz = np.clip(np.searchsorted(z_grid, z_c) - 1, 0, len(z_grid) - 2)
+        ta = (a_c - A_grid[ia]) / (A_grid[ia + 1] - A_grid[ia])
+        tz = (z_c - z_grid[iz]) / (z_grid[iz + 1] - z_grid[iz])
+        v00 = H_cv_grid[ia, iz]
+        v10 = H_cv_grid[ia + 1, iz]
+        v01 = H_cv_grid[ia, iz + 1]
+        v11 = H_cv_grid[ia + 1, iz + 1]
+        return (1 - ta) * (1 - tz) * v00 + ta * (1 - tz) * v10 + (1 - ta) * tz * v01 + ta * tz * v11
+
+    # --- 2B. VARIANT A2 (NONPARAMETRIC RAW): 2D Local Gaussian Kernel on raw (A, cc) ---
+    cc_grid = np.linspace(0.08, 0.80, 40)
+    H_raw_grid = np.zeros((len(A_grid), len(cc_grid)), dtype=float)
+    bw_ar, bw_cr = 0.025, 0.045
+    for ia, ag in enumerate(A_grid):
+        wa = np.exp(-0.5 * ((A - ag) / bw_ar) ** 2)
+        for ic, cg in enumerate(cc_grid):
+            w = wa * np.exp(-0.5 * ((cc - cg) / bw_cr) ** 2) * risk
+            sw = float(np.sum(w))
+            if sw > 1e-6:
+                H_raw_grid[ia, ic] = float(np.sum(w * emp_h) / sw)
+            else:
+                H_raw_grid[ia, ic] = H_raw_grid[ia, max(0, ic - 1)] if ic > 0 else float(np.sum(new) / np.sum(risk))
+
+    def h_nonparam_raw_acc(a_v, c_v):
+        a_c = np.clip(a_v, A_grid[0], A_grid[-1])
+        c_c = np.clip(c_v, cc_grid[0], cc_grid[-1])
+        ia = np.clip(np.searchsorted(A_grid, a_c) - 1, 0, len(A_grid) - 2)
+        ic = np.clip(np.searchsorted(cc_grid, c_c) - 1, 0, len(cc_grid) - 2)
+        ta = (a_c - A_grid[ia]) / (A_grid[ia + 1] - A_grid[ia])
+        tc = (c_c - cc_grid[ic]) / (cc_grid[ic + 1] - cc_grid[ic])
+        v00 = H_raw_grid[ia, ic]
+        v10 = H_raw_grid[ia + 1, ic]
+        v01 = H_raw_grid[ia, ic + 1]
+        v11 = H_raw_grid[ia + 1, ic + 1]
+        return (1 - ta) * (1 - tc) * v00 + ta * (1 - tc) * v10 + (1 - ta) * tc * v01 + ta * tc * v11
 
     # --- 3. VARIANT B: Probit-Threshold Contagion Binomial MLE ---
     def _nll_probit(x):
@@ -864,7 +976,8 @@ def solve_step3(db):
     return {
         "h_gold": h_gold,
         "params_gold": params_gold,
-        "cond12_gold": _cond_12m_adoption(h_gold, db),
+        "cond12_gold": _cond_12m_adoption(h_gold, db, exact_markov=True),
+        "cond12_meanfield": _cond_12m_adoption(h_gold, db, exact_markov=False),
         "cond12_reflex": cond12_reflex,
         "cond12_rigorous": cond12_rigorous,
         "cond12_bass": cond12_bass,
@@ -874,11 +987,14 @@ def solve_step3(db):
         "h_bass": h_bass,
         "h_over": h_over,
         "variants": {
-            "logistic_thresh": (h_gold, _cond_12m_adoption(h_gold, db)),
-            "nonparam_2d_kernel": (h_nonparam_kernel, _cond_12m_adoption(h_nonparam_kernel, db)),
-            "probit_thresh": (h_probit, _cond_12m_adoption(h_probit, db)),
-            "piecewise_hinge": (h_hinge, _cond_12m_adoption(h_hinge, db)),
-            "logistic_2026_only": (h_2026, _cond_12m_adoption(h_2026, db)),
+            "logistic_thresh": (h_gold, _cond_12m_adoption(h_gold, db, exact_markov=True), "h_fn_markov"),
+            "logistic_meanfield": (h_gold, _cond_12m_adoption(h_gold, db, exact_markov=False), "h_fn"),
+            "nonparam_2d_kernel": (h_nonparam_kernel, _cond_12m_adoption(h_nonparam_kernel, db, exact_markov=True), "h_fn_markov"),
+            "nonparam_2d_cv_nw": (h_nonparam_cv_nw, _cond_12m_adoption(h_nonparam_cv_nw, db, exact_markov=True), "h_fn_markov"),
+            "nonparam_2d_raw_acc": (h_nonparam_raw_acc, _cond_12m_adoption(h_nonparam_raw_acc, db, exact_markov=True), "h_fn_markov"),
+            "probit_thresh": (h_probit, _cond_12m_adoption(h_probit, db, exact_markov=True), "h_fn_markov"),
+            "piecewise_hinge": (h_hinge, _cond_12m_adoption(h_hinge, db, exact_markov=True), "h_fn_markov"),
+            "logistic_2026_only": (h_2026, _cond_12m_adoption(h_2026, db, exact_markov=True), "h_fn_markov"),
         },
         "diag": {
             "n_hi_obs": int(np.sum(hi_m)),
@@ -901,13 +1017,13 @@ def solve_step3(db):
 def combine_vertical_q4_2027(db, S_arr, U26_arr, t_unlock_arr, rollout_mode, h_fn=None, s3=None):
     """
     Seat-weighted Q4 2027 (31 Dec 2027) Live-CoEdit Active-Seat Adoption Rate across all 6 verticals.
-    Note: If S_arr / U26_arr come from raw/unreconciled Step 1 (with bots in numerator and ghost seats in denominator),
-    the uncleaned denominator S_arr and inflated baseline A0 = U26_arr / S_arr carry into FY2027!
-    For bots in raw mode: headless bots remain active in FY2027 proportional to raw bot share on top of human adoption!
+    Supports BOTH exact discrete-seat Binomial Markov expectation ('h_fn_markov') and mean-field ODE ('h_fn').
     """
     ov = db["org_vert"]
     A0_arr = U26_arr / np.maximum(1.0, S_arr)
-    if rollout_mode == "h_fn":
+    if rollout_mode == "h_fn_markov":
+        A35 = _rollout_exact_markov(h_fn, S_arr, U26_arr, db["org_cc"], t_unlock_arr)
+    elif rollout_mode == "h_fn":
         A35 = _rollout_from_hazard(h_fn, A0_arr, db["org_cc"], t_unlock_arr)
     elif rollout_mode == "reflex":
         A35 = s3["rollout_reflex"](A0_arr, t_unlock_arr)
@@ -919,11 +1035,10 @@ def combine_vertical_q4_2027(db, S_arr, U26_arr, t_unlock_arr, rollout_mode, h_f
     # Carry forward persistent bot inflation if Step 1 was NOT cleaned (when U26_arr > U_human)
     bot_excess = np.maximum(0.0, U26_arr - db["U_human_hist"][:, 23])
     if np.sum(bot_excess) > 0:
-        # In raw/uncleaned mode, bots continue hitting CoEdit on locked orgs too, while uncollapsed ghost aliases
-        # stay in S_arr and depress the apparent adoption rate of Marine!
-        # Compute human rollout on true human baseline, then add bot_excess / S_arr (capped at 1.0)
         A0_h = db["U_human_hist"][:, 23] / np.maximum(1.0, db["S_human"].astype(float))
-        if rollout_mode == "h_fn":
+        if rollout_mode == "h_fn_markov":
+            A35_h = _rollout_exact_markov(h_fn, db["S_human"], db["U_human_hist"][:, 23], db["org_cc"], t_unlock_arr)
+        elif rollout_mode == "h_fn":
             A35_h = _rollout_from_hazard(h_fn, A0_h, db["org_cc"], t_unlock_arr)
         elif rollout_mode == "reflex":
             A35_h = s3["rollout_reflex"](A0_h, t_unlock_arr)
@@ -940,8 +1055,8 @@ def combine_vertical_q4_2027(db, S_arr, U26_arr, t_unlock_arr, rollout_mode, h_f
     return out, qual
 
 
-def compute_shard_count(db, S_arr, q4_map, qual_set, seats_per_shard=2500.0):
-    """Total Dedicated CRDT Sync-Cluster shards (1 shard per 2,500 projected active CoEdit seats, rounded up per qualifying vertical)."""
+def compute_shard_count(db, S_arr, q4_map, qual_set, seats_per_shard=SEATS_PER_SHARD):
+    """Total Dedicated CRDT Sync-Cluster shards (1 shard per seats_per_shard projected active CoEdit seats, rounded up per qualifying vertical)."""
     ov = db["org_vert"]
     per_v = {}
     for v in qual_set:
@@ -963,14 +1078,15 @@ def run_core(seed=SEED):
         for v in range(6)
     }
 
-    q4_gold, call_gold = combine_vertical_q4_2027(db, s1["S_gold"], s1["U_gold"], s2["t_gold"], "h_fn", s3["h_gold"])
-    q4_drop_s1, call_drop_s1 = combine_vertical_q4_2027(db, s1["S_reflex"], s1["U_reflex"], s2["t_gold"], "h_fn", s3["h_gold"])
-    q4_drop_s1_rig, call_drop_s1_rig = combine_vertical_q4_2027(db, s1["S_rigorous"], s1["U_rigorous"], s2["t_gold"], "h_fn", s3["h_gold"])
-    q4_drop_s2, call_drop_s2 = combine_vertical_q4_2027(db, s1["S_gold"], s1["U_gold"], s2["t_reflex"], "h_fn", s3["h_gold"])
-    q4_drop_s2_rig, call_drop_s2_rig = combine_vertical_q4_2027(db, s1["S_gold"], s1["U_gold"], s2["t_rigorous"], "h_fn", s3["h_gold"])
+    q4_gold, call_gold = combine_vertical_q4_2027(db, s1["S_gold"], s1["U_gold"], s2["t_gold"], "h_fn_markov", s3["h_gold"])
+    q4_meanfield, call_meanfield = combine_vertical_q4_2027(db, s1["S_gold"], s1["U_gold"], s2["t_gold"], "h_fn", s3["h_gold"])
+    q4_drop_s1, call_drop_s1 = combine_vertical_q4_2027(db, s1["S_reflex"], s1["U_reflex"], s2["t_gold"], "h_fn_markov", s3["h_gold"])
+    q4_drop_s1_rig, call_drop_s1_rig = combine_vertical_q4_2027(db, s1["S_rigorous"], s1["U_rigorous"], s2["t_gold"], "h_fn_markov", s3["h_gold"])
+    q4_drop_s2, call_drop_s2 = combine_vertical_q4_2027(db, s1["S_gold"], s1["U_gold"], s2["t_reflex"], "h_fn_markov", s3["h_gold"])
+    q4_drop_s2_rig, call_drop_s2_rig = combine_vertical_q4_2027(db, s1["S_gold"], s1["U_gold"], s2["t_rigorous"], "h_fn_markov", s3["h_gold"])
     q4_drop_s3_ref, call_drop_s3_ref = combine_vertical_q4_2027(db, s1["S_gold"], s1["U_gold"], s2["t_gold"], "reflex", s3=s3)
     q4_drop_s3_rig, call_drop_s3_rig = combine_vertical_q4_2027(db, s1["S_gold"], s1["U_gold"], s2["t_gold"], "rigorous", s3=s3)
-    q4_drop_s3_bass, call_drop_s3_bass = combine_vertical_q4_2027(db, s1["S_gold"], s1["U_gold"], s2["t_gold"], "h_fn", s3["h_bass"])
+    q4_drop_s3_bass, call_drop_s3_bass = combine_vertical_q4_2027(db, s1["S_gold"], s1["U_gold"], s2["t_gold"], "h_fn_markov", s3["h_bass"])
 
     q4_reflex, call_reflex = combine_vertical_q4_2027(db, s1["S_reflex"], s1["U_reflex"], s2["t_reflex"], "reflex", s3=s3)
     q4_rigorous, call_rigorous = combine_vertical_q4_2027(db, s1["S_rigorous"], s1["U_rigorous"], s2["t_rigorous"], "rigorous", s3=s3)
@@ -979,6 +1095,7 @@ def run_core(seed=SEED):
         "db": db, "s1": s1, "s2": s2, "s3": s3,
         "truth_q4": truth_q4,
         "q4_gold": q4_gold, "call_gold": call_gold,
+        "q4_meanfield": q4_meanfield, "call_meanfield": call_meanfield,
         "q4_drop_s1": q4_drop_s1, "call_drop_s1": call_drop_s1,
         "q4_drop_s1_rig": q4_drop_s1_rig, "call_drop_s1_rig": call_drop_s1_rig,
         "q4_drop_s2": q4_drop_s2, "call_drop_s2": call_drop_s2,
@@ -995,27 +1112,30 @@ def build_corelib_spec(res):
     """Build exact corelib.run(spec) payload (call='lines', threshold=0.60, profile='each', 3 independent hard steps)."""
     db, s1, s2, s3 = res["db"], res["s1"], res["s2"], res["s3"]
 
-    # 12 coupled golden-family variants across Step 1 (3), Step 2 (3), Step 3 (5 including nonparametric 2D kernel!)
+    # 12 coupled golden-family variants across Step 1 (3), Step 2 (3), Step 3 (7 incl. Exact Markov, Mean-Field, Nonparam (A,cc*A) & raw (A,cc)!)
     v1_list = [s1["variants"]["exact_closure"], s1["variants"]["drop_borderline_1cur"], s1["variants"]["half_borderline"]]
     v2_list = [s2["variants"]["exact_dag"], s2["variants"]["no_heartbeat_fallback"], s2["variants"]["dec27_1mo_soak"]]
     v3_list = [
         s3["variants"]["logistic_thresh"],
+        s3["variants"]["logistic_meanfield"],
         s3["variants"]["nonparam_2d_kernel"],
+        s3["variants"]["nonparam_2d_cv_nw"],
+        s3["variants"]["nonparam_2d_raw_acc"],
         s3["variants"]["probit_thresh"],
         s3["variants"]["piecewise_hinge"],
         s3["variants"]["logistic_2026_only"],
     ]
     v_combos = [
-        (0, 0, 0), (1, 1, 1), (2, 2, 2), (0, 1, 3), (1, 2, 4), (2, 0, 1),
-        (0, 2, 0), (1, 0, 2), (2, 1, 3), (0, 0, 1), (0, 0, 4), (1, 1, 3),
+        (0, 0, 0), (0, 0, 1), (1, 1, 2), (0, 0, 3), (2, 2, 4), (0, 1, 5),
+        (1, 2, 6), (2, 0, 7), (0, 2, 0), (1, 0, 1), (2, 1, 3), (1, 1, 6),
     ]
     v_q4 = []
     v_r1, v_e2, v_c3 = [], [], []
     for i1, i2, i3 in v_combos:
         S_v, U_v, r26_v = v1_list[i1]
         t_v, el_v = v2_list[i2]
-        h_v, c12_v = v3_list[i3]
-        q4_v, _ = combine_vertical_q4_2027(db, S_v, U_v, t_v, "h_fn", h_v)
+        h_v, c12_v, mode_v = v3_list[i3]
+        q4_v, _ = combine_vertical_q4_2027(db, S_v, U_v, t_v, mode_v, h_v)
         v_q4.append(q4_v)
         v_r1.append(r26_v)
         v_e2.append(el_v)

@@ -1,32 +1,33 @@
 {
   "task": "task40",
-  "status": "DESIGN",
-  "stage": 2,
+  "status": "READY",
+  "stage": 5,
   "architecture": 4,
   "domain": "product-analytics",
   "subdomain": "feature-adoption-diffusion-modeling",
   "objective": "forecasting",
   "drawn": "2026-12-18",
+  "ready_date": "2026-12-18",
   "core_level": 5,
   "call": "12 Dedicated CRDT Sync-Cluster shards (Biomed 4, Marine 4, Semiconductor 4)",
   "threshold": 0.6,
-  "seats_per_shard": 2500,
+  "seats_per_shard": 4500,
   "combine_q4_2027_adoption": {
-    "Aerospace": 0.4356,
-    "Marine": 0.8811,
-    "Semiconductor": 0.748,
-    "Civil": 0.4207,
-    "Biomed": 0.747,
-    "PowerGrid": 0.5406
+    "Aerospace": 0.3043,
+    "Marine": 0.8902,
+    "Semiconductor": 0.7069,
+    "Civil": 0.3684,
+    "Biomed": 0.6833,
+    "PowerGrid": 0.4307
   },
   "chain": {
     "Step1": {
       "label": "Transitive Multi-Hop SSO Alias Collapse & OAuth Headless-Bot/Viewer Human Baseline Closure (31 Dec 2026)",
       "kind": "reconciliation_or_entity_linkage",
       "values": {
-        "F1_S1_power_2026": 0.1772,
-        "F2_S1_marine_2026": 0.2435,
-        "F3_S1_aero_2026": 0.0935
+        "F1_S1_power_2026": 0.1369,
+        "F2_S1_marine_2026": 0.2898,
+        "F3_S1_aero_2026": 0.0495
       },
       "share": 25.0
     },
@@ -34,8 +35,8 @@
       "label": "Deterministic Org-Level PLM Dependency-DAG, IT Change-Freeze, BYOK KMS & Parent Security-Group Eligibility Replay (Q4 2027)",
       "kind": "definition_or_measurement_judgment",
       "values": {
-        "F4_S2_aero_elig": 0.5175,
-        "F5_S2_civil_elig": 0.5212
+        "F4_S2_aero_elig": 0.4198,
+        "F5_S2_civil_elig": 0.4354
       },
       "share": 25.0
     },
@@ -43,11 +44,27 @@
       "label": "Collaboration-Graph Critical-Mass Contagion Diffusion Modeling (Conditional 12m Post-Unlock Adoption)",
       "kind": "model_or_estimator_choice",
       "values": {
-        "F6_S3_semi_12m": 0.8241,
-        "F7_S3_biomed_12m": 0.8039
+        "F6_S3_semi_12m": 0.7928,
+        "F7_S3_biomed_12m": 0.7694
       },
       "share": 25.0
     }
+  },
+  "artifacts": {
+    "target_zip_md5": "a06c25efda7a3762c9aba010ccc250b1",
+    "golden_zip_md5": "0eef9dd1502eeb2a16f8cb0cf82ab224",
+    "prompt_md5": "6174d2ab08434f75d1c3e5194ef06ce5",
+    "submission_md5": "adcd9cb05ffb1a78d485a3a8701446bd",
+    "design_note_md5": "79c80531a43f308f9f06efb8c05bccc3",
+    "core_md5": "20150534a01718264c1f964f711244f3",
+    "build_md5": "ff4f7b28b0c6bdc362584c263fea7649",
+    "card_md5": "25d90f6068030443d1a7701ec003d539"
+  },
+  "reviews": {
+    "leak_reader": "CLEAN",
+    "duplicate_auditor": "UNIQUE",
+    "determinism_judge": "DETERMINISTIC / APPROVE",
+    "container_audit": "PASS (0 FAIL, 0 WARN)"
   },
   "runs": {
     "void": [
@@ -68,5 +85,5 @@
       }
     ]
   },
-  "notes": "Stage 2 DESIGN (task40 v4): Isarwerk Software GmbH (Munich/Stuttgart, EUR) KantenCAD Cloud FY2027 Live-CoEdit adoption threshold forecast, 3/3 Level-5 independent hard steps (profile=each, CORE PASS level 5, rigorous=10/100 exact complement), operational_records_only doc frame, set_over_threshold combine, md+xlsx deliverables, zero OS-01..OS-55, zero BP-01..BP-20."
+  "notes": "Stage 5 READY (task40 v4): Isarwerk Software GmbH (Munich/Stuttgart, EUR) KantenCAD Cloud FY2027 Live-CoEdit adoption forecast (819 large enterprise CAD orgs, 128,669 canonical human seats, 4,500 seats/shard -> 12 Dedicated CRDT Sync-Cluster shards across Biomed 4, Marine 4, Semiconductor 4). 3/3 Level-5 independent hard steps (CORE PASS level 5, rigorous=10/100 exact complement), operational_records_only doc frame, zero OS-01..OS-55, zero BP-01..BP-20. All three cold Stage 4 verdicts passed: leak-reader CLEAN, duplicate-auditor UNIQUE (dup-gate PASS), determinism-judge DETERMINISTIC / APPROVE (300/300 MC seeds, 150/150 bootstrap MLE refits, all parametric & 2D nonparametric Markov estimators = 12 shards)."
 }

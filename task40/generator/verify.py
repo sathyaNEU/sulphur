@@ -1,252 +1,321 @@
 #!/usr/bin/env python3
-"""task40/generator/verify.py -- Independent End-to-End Verifier (ZERO imports from build.py or core.py).
-
-Reads ONLY the shipped files in task40/target/ using stdlib + numpy + scipy, recomputes every
-Step 1, Step 2, Step 3, and Combine figure independently from scratch, and asserts exact tie-out
-against task40/generator/figures.json.
 """
+Independent from-scratch verifier for task40 v4 (Isarwerk Software GmbH / KantenCAD Cloud).
+Imports ZERO modules from core.py or build.py. Reads ONLY task40/target/ files and compares
+recomputed figures against task40/generator/figures.json.
+"""
+
 import csv
-import datetime as dt
 import json
 import math
 import os
 import sys
 from collections import defaultdict
-
 import numpy as np
-from scipy import optimize
+from scipy.optimize import minimize
+from scipy.special import expit
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-TASK_DIR = os.path.dirname(HERE)
+GEN_DIR = os.path.dirname(os.path.abspath(__file__))
+TASK_DIR = os.path.abspath(os.path.join(GEN_DIR, ".."))
 TARGET_DIR = os.path.join(TASK_DIR, "target")
+FIGURES_PATH = os.path.join(GEN_DIR, "figures.json")
+
+VERTICALS = ["Aerospace", "Marine", "Semiconductor", "Civil", "Biomed", "PowerGrid"]
+THRESHOLD = 0.60
+SEATS_PER_SHARD = 4500.0
 
 
-def _sigmoid(x):
-    x = np.clip(x, -30.0, 30.0)
-    return 1.0 / (1.0 + np.exp(-x))
+def _ym_to_m(ym):
+    if not ym:
+        return 0
+    y, m = ym.split("-")
+    return (int(y) - 2025) * 12 + (int(m) - 1)
 
 
-def _transform_features(wh, sso, mr, ud, st, et):
-    return np.column_stack([
-        (np.log1p(wh) - 1.35) / 0.70,
-        sso,
-        mr,
-        (-ud) / 0.12,
-        st,
-        (np.log1p(et) - 0.85) / 0.55,
-    ])
+def _defer_freeze(m, fcode):
+    if m >= 36 or fcode == "none":
+        return int(m)
+    cal = (int(m) % 12) + 1
+    if fcode == "q4_nov_dec_freeze" and cal in (11, 12):
+        return int(m) + (13 - cal)
+    if fcode == "semi_annual_jun_dec_freeze" and cal in (6, 12):
+        return int(m) + 1
+    return int(m)
 
 
-def main():
-    figs = json.load(open(os.path.join(HERE, "figures.json"), encoding="utf-8"))
+def _exact_markov_org_indep(h_fn, S_i, u0, cc_i, n_steps, lg):
+    if n_steps <= 0 or S_i <= 0:
+        return float(u0 / max(1, S_i))
+    u0 = int(np.clip(u0, 0, S_i))
+    us = np.arange(S_i + 1)
+    As = us / float(S_i)
+    hs = np.clip(h_fn(As, np.full_like(As, float(cc_i))), 1e-6, 0.95)
+    u_c = us[:, None]
+    v_r = us[None, :]
+    k = v_r - u_c
+    rem = S_i - u_c
+    ok = k >= 0
+    kc = np.where(ok, k, 0)
+    rkc = np.where(ok, rem - k, 0)
+    lp = lg[rem] - lg[kc] - lg[rkc] + kc * np.log(hs[:, None]) + rkc * np.log(1.0 - hs[:, None])
+    P = np.where(ok, np.exp(np.where(ok, lp, -100.0)), 0.0)
+    P[S_i, :] = 0.0
+    P[S_i, S_i] = 1.0
+    d = np.zeros(S_i + 1, dtype=float)
+    d[u0] = 1.0
+    for _ in range(n_steps):
+        d = d @ P
+    return float(np.dot(d, As))
 
-    # --- STEP 1: Independent Opening ARR & Bank Closure Reconciliation ---
-    hier = {}
-    with open(os.path.join(TARGET_DIR, "crm_account_hierarchy_2026.csv"), encoding="utf-8") as fh:
-        for r in csv.DictReader(fh):
-            hier[r["org_id"]] = r
 
-    q4_rec, q4_stub, q4_days = defaultdict(float), defaultdict(float), defaultdict(int)
-    with open(os.path.join(TARGET_DIR, "billing_ledger_2024_2026.csv"), encoding="utf-8") as fh:
-        for r in csv.DictReader(fh):
-            if r["billing_quarter"] != "2026-Q4":
-                continue
-            oid = r["org_id"]
-            if r["line_type"] == "RECURRING_SUBSCRIPTION":
-                q4_rec[oid] += float(r["billed_amount_gbp"])
-            elif r["line_type"] == "PRORATION_STUB":
-                q4_stub[oid] += float(r["billed_amount_gbp"])
-                q4_days[oid] = int(r["days_covered"])
+def verify():
+    # ------------------------------------------------------------------
+    # 1. Load org_registry_2026.csv
+    # ------------------------------------------------------------------
+    orgs = {}
+    with open(os.path.join(TARGET_DIR, "org_registry_2026.csv"), encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            orgs[row["org_id"]] = {
+                "vertical": row["vertical"],
+                "parent": row["parent_sec_group_id"],
+                "byok": row["byok_kms_required"] == "true",
+                "freeze": row["it_change_freeze"],
+                "planned_m": _ym_to_m(row["planned_v42_upgrade_month"]),
+                "kms_m": _ym_to_m(row["kms_cutover_month"]) if row["byok_kms_required"] == "true" else 0,
+            }
+    assert len(orgs) == 819, f"Expected 819 orgs, got {len(orgs)}"
 
-    q4_bank = defaultdict(float)
-    with open(os.path.join(TARGET_DIR, "bank_ar_settlements_2026.csv"), encoding="utf-8") as fh:
-        for r in csv.DictReader(fh):
-            if r["billing_quarter"] == "2026-Q4":
-                q4_bank[r["org_id"]] += float(r["settled_amount_gbp"])
+    # ------------------------------------------------------------------
+    # STEP 1 (FROM SCRATCH): Transitive SSO Redirect Closure + OAuth Bot & Viewer Exclusion
+    # ------------------------------------------------------------------
+    nxt_map = {}
+    with open(os.path.join(TARGET_DIR, "sso_redirect_log_2025_2026.csv"), encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            nxt_map[row["source_account_id"]] = row["target_account_id"]
 
-    active = [oid for oid, r in hier.items() if r["account_status_2026q4"] == "active"]
-    shadows = {
-        oid for oid in active
-        if hier[oid]["is_subsidiary"] == "1"
-        and hier[oid]["parent_msa_seat_pool_cap"] != ""
-        and q4_bank.get(oid, 0.0) <= 1e-6
-    }
-    valid_active = [oid for oid in active if oid not in shadows]
+    def _resolve_root(aid):
+        cur = aid
+        seen = set()
+        while cur in nxt_map and cur not in seen:
+            seen.add(cur)
+            cur = nxt_map[cur]
+        return cur
 
-    arr_by_org = {}
-    for oid in valid_active:
-        val = q4_rec[oid] * 4.0
-        if q4_days[oid] > 0:
-            val += q4_stub[oid] * (365.0 / q4_days[oid])
-        arr_by_org[oid] = val
+    org_canon_editors = defaultdict(set)
+    org_raw_accounts = defaultdict(set)
+    org_1hop_editors = defaultdict(set)
+    with open(os.path.join(TARGET_DIR, "workspace_accounts_snapshot_2026_12.csv"), encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            oid = row["org_id"]
+            aid = row["account_id"]
+            role = row["entitlement_role"]
+            org_raw_accounts[oid].add(aid)
+            if role == "licensed_editor":
+                org_canon_editors[oid].add(_resolve_root(aid))
+                org_1hop_editors[oid].add(nxt_map.get(aid, aid))
 
-    b0 = sum(arr_by_org.values()) / 1e6
-    b0_ent = sum(v for oid, v in arr_by_org.items() if hier[oid]["segment"] == "Enterprise") / 1e6
-    strip = sum(q4_rec[oid] * 4.0 for oid in shadows) / 1e6
-    assert abs(b0 - figs["step1"]["B0_total"]) < 5e-4, f"B0 mismatch: {b0} vs {figs['step1']['B0_total']}"
-    assert abs(b0_ent - figs["step1"]["B0_enterprise"]) < 5e-4, f"B0_ent mismatch: {b0_ent}"
-    assert abs(strip - figs["step1"]["overlap_stripped"]) < 5e-4, f"strip mismatch: {strip}"
+    auth_grant = {}
+    auth_cursor = {}
+    with open(os.path.join(TARGET_DIR, "auth_gateway_audit_2026_12.tsv"), encoding="utf-8") as f:
+        for row in csv.DictReader(f, delimiter="\t"):
+            auth_grant[row["actor_id"]] = row["oauth_grant_type"]
+            auth_cursor[row["actor_id"]] = int(row["interactive_cursor_events"])
 
-    # --- STEP 2: Independent Contractual Additions & API Ratchet Replay ---
-    prov_arch = defaultdict(list)
-    with open(os.path.join(TARGET_DIR, "implementation_provisioning_log_2024_2026.csv"), encoding="utf-8") as fh:
-        for r in csv.DictReader(fh):
-            prov_arch[r["deployment_arch"]].append((float(r["qtr_queue_depth"]), float(r["provisioning_lag_days"])))
-    lag_coef = {}
-    for a, pts in prov_arch.items():
-        X = np.column_stack([np.ones(len(pts)), [p[0] for p in pts]])
-        y = np.array([p[1] for p in pts])
-        lag_coef[a] = np.linalg.lstsq(X, y, rcond=None)[0]
+    org_coedit_human = defaultdict(set)
+    org_coedit_raw = defaultdict(set)
+    with open(os.path.join(TARGET_DIR, "coedit_session_events_2026_12.csv"), encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            oid = row["org_id"]
+            aid = row["actor_id"]
+            org_coedit_raw[oid].add(aid)
+            if auth_grant.get(aid) == "authorization_code_pkce" and auth_cursor.get(aid, 0) > 0:
+                org_coedit_human[oid].add(_resolve_root(aid))
 
-    ps_map, bc_map, api_map = {}, {}, {}
-    with open(os.path.join(TARGET_DIR, "signed_enterprise_amendments.jsonl"), encoding="utf-8") as fh:
-        for line in fh:
+    rate26_clean = {}
+    rate26_raw = {}
+    rate26_1hop = {}
+    for v in VERTICALS:
+        v_oids = [oid for oid, d in orgs.items() if d["vertical"] == v]
+        s_cl = sum(len(org_canon_editors[o]) for o in v_oids)
+        u_cl = sum(len(org_coedit_human[o]) for o in v_oids)
+        s_rw = sum(len(org_raw_accounts[o]) for o in v_oids)
+        u_rw = sum(min(len(org_raw_accounts[o]), len(org_coedit_raw[o])) for o in v_oids)
+        s_1h = sum(len(org_1hop_editors[o]) for o in v_oids)
+        u_1h = sum(min(len(org_1hop_editors[o]), len(org_coedit_raw[o])) for o in v_oids)
+        rate26_clean[v] = u_cl / s_cl
+        rate26_raw[v] = u_rw / s_rw
+        rate26_1hop[v] = u_1h / s_1h
+
+    # ------------------------------------------------------------------
+    # STEP 2 (FROM SCRATCH): Dependency-DAG & IT Change-Freeze Replay
+    # ------------------------------------------------------------------
+    plm_json = json.load(open(os.path.join(TARGET_DIR, "org_plugin_dependencies.json"), encoding="utf-8"))["orgs"]
+    hb_plm = {}
+    with open(os.path.join(TARGET_DIR, "agent_heartbeat_telemetry_2026.csv"), encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            hb_plm[row["org_id"]] = row["detected_plm_bridge"]
+    roadmap = json.load(open(os.path.join(TARGET_DIR, "plm_adapter_release_roadmap.json"), encoding="utf-8"))["adapters"]
+    ship_m = {"none": 0}
+    for k, info in roadmap.items():
+        ship_m[k] = _ym_to_m(info["v42_compatible_ga_month"]) if info["blocks_v42_upgrade_until_ga"] else 0
+
+    parent_ws = {}
+    with open(os.path.join(TARGET_DIR, "parent_sec_group_approvals.jsonl"), encoding="utf-8") as f:
+        for line in f:
             rec = json.loads(line)
-            if rec["amendment_type"] == "ps_ssp_carveout":
-                ps_map[rec["order_form_id"]] = float(rec["ps_fee_ssp_gbp"])
-            elif rec["amendment_type"] == "convenience_break_clause":
-                bc_map[rec["order_form_id"]] = rec
-            elif rec["amendment_type"] == "api_ratchet_schedule":
-                api_map[rec["org_id"]] = rec
+            parent_ws[rec["parent_sec_group_id"]] = _ym_to_m(rec["ws_allowlist_approval_month"])
 
-    d0 = dt.date(2027, 1, 1)
-    q_add = np.zeros(4)
-    with open(os.path.join(TARGET_DIR, "crm_order_forms_2024_2027.csv"), encoding="utf-8") as fh:
-        for r in csv.DictReader(fh):
-            ot = r["order_form_type"]
-            if ot == "new_logo_fy2027":
-                rec_arr = (float(r["headline_tcv_gbp"]) - ps_map.get(r["order_form_id"], 0.0)) / int(r["contract_term_years"])
-                abs_d = (dt.date.fromisoformat(r["scheduled_start_date"]) - d0).days
-                b_a = lag_coef[r["deployment_arch"]]
-                lag = float(b_a[0] + b_a[1] * float(r["projected_qtr_queue_depth"]))
-                rq = int(math.floor((abs_d + lag) / 91.0)) + 1
-                if 1 <= rq <= 4:
-                    q_add[rq - 1] += rec_arr
-            elif ot == "scheduled_ramp_fy2027":
-                bc = bc_map.get(r["order_form_id"])
-                if not (bc and bc["has_90d_break_clause"] and bc["notice_deadline_date"] > "2026-12-31"):
-                    q_add[int(r["scheduled_start_quarter"][-1]) - 1] += float(r["scheduled_ramp_arr_gbp"])
+    unlock_m = {}
+    for oid, d in orgs.items():
+        p_bridge = plm_json[oid]["plm_bridge"] if oid in plm_json else hb_plm[oid]
+        mc = max(d["planned_m"], ship_m[p_bridge])
+        mc = _defer_freeze(mc, d["freeze"])
+        unlock_m[oid] = max(mc, d["kms_m"], parent_ws[d["parent"]])
 
-    prod_m = defaultdict(lambda: {"2026-10": 0.0, "2026-11": 0.0, "2026-12": 0.0})
-    with open(os.path.join(TARGET_DIR, "api_daily_burst_log_2026.csv"), encoding="utf-8") as fh:
-        for r in csv.DictReader(fh):
-            if r["environment"] == "production":
-                oid = r["org_id"]
-                cap = float(api_map[oid]["daily_burst_waiver_cap_k"])
-                prod_m[oid][r["usage_month"]] += min(float(r["api_calls_k"]), cap)
-    for oid, ar in api_map.items():
-        if ar["api_schedule_type"] != "COMMIT_RATCHET":
+    elig_q4 = {}
+    for v in VERTICALS:
+        v_oids = [oid for oid, d in orgs.items() if d["vertical"] == v]
+        elig_q4[v] = sum(1 for o in v_oids if unlock_m[o] <= 35) / len(v_oids)
+
+    # Verify historical blocked audit intervals had 0 adoptions
+    hist_map = defaultdict(dict)
+    with open(os.path.join(TARGET_DIR, "org_monthly_coedit_history_2025_2026.csv"), encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            hist_map[row["org_id"]][_ym_to_m(row["month"])] = int(row["interactive_human_coedit_users"])
+    for oid in orgs:
+        if unlock_m[oid] <= 23:
+            hist_map[oid][23] = len(org_coedit_human[oid])
+
+    n_blocked = 0
+    with open(os.path.join(TARGET_DIR, "org_release_audit_log_2025_2026.csv"), encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            if row["rollout_status"] == "BLOCKED":
+                n_blocked += 1
+                oid = row["org_id"]
+                bm = _ym_to_m(row["event_month"])
+                assert bm < unlock_m[oid], f"Blocked event {oid} at {bm} >= unlock {unlock_m[oid]}"
+                assert hist_map[oid].get(bm, 0) == 0, f"Non-zero adoption during blocked month for {oid}"
+
+    # ------------------------------------------------------------------
+    # STEP 3 (FROM SCRATCH): Collaboration-Graph Critical-Mass Contagion MLE (Exact Markov & Mean-Field)
+    # ------------------------------------------------------------------
+    org_cc = {}
+    with open(os.path.join(TARGET_DIR, "org_collab_graph_metrics_2026.csv"), encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            org_cc[row["org_id"]] = float(row["pod_clustering_coeff"])
+
+    A_l, cc_l, r_l, n_l, next_l = [], [], [], [], []
+    for oid in orgs:
+        um = unlock_m[oid]
+        if um >= 24:
             continue
-        prior = float(ar["prior_monthly_floor_k"])
-        sust = min(prod_m[oid].values())
-        if sust >= 1.15 * prior:
-            inc = (max(prior, 0.80 * sust) - prior) * float(ar["unit_rate_gbp_per_k"]) * 12.0
-            q_add[int(ar["anniversary_quarter"][-1]) - 1] += inc
+        s_i = len(org_canon_editors[oid])
+        for m in range(um, 24):
+            u_prev = 0 if m == um else hist_map[oid].get(m - 1, 0)
+            u_cur = hist_map[oid].get(m, 0)
+            rk = s_i - u_prev
+            if rk <= 0:
+                continue
+            A_l.append(u_prev / float(s_i))
+            next_l.append(u_cur / float(s_i))
+            cc_l.append(org_cc[oid])
+            r_l.append(rk)
+            n_l.append(u_cur - u_prev)
 
-    n_cum = np.cumsum(q_add) / 1e6
-    for i, q in enumerate(("2027-Q1", "2027-Q2", "2027-Q3", "2027-Q4")):
-        assert abs(n_cum[i] - figs["step2"]["N_gold"][q]) < 5e-4, f"Step 2 mismatch {q}: {n_cum[i]} vs {figs['step2']['N_gold'][q]}"
+    A = np.array(A_l)
+    cc = np.array(cc_l)
+    risk = np.array(r_l, dtype=float)
+    new = np.array(n_l, dtype=float)
+    stay = risk - new
 
-    # --- STEP 3: Independent Unpartitioned 6-Feature Joint Mixture-Cure MLE ---
-    h_term, h_tp, h_tc, h_ren, h_lr = [], [], [], [], []
-    h_wh, h_sso, h_mr, h_ud, h_st, h_et = [], [], [], [], [], []
-    with open(os.path.join(TARGET_DIR, "subscription_renewals_2024_2026.csv"), encoding="utf-8") as fh:
-        for r in csv.DictReader(fh):
-            ren = int(r["renewed"])
-            h_term.append(float(r["contract_term_years"]))
-            h_tp.append(float(r["prev_gate_tenure_yrs"]))
-            h_tc.append(float(r["gate_tenure_yrs"]))
-            h_ren.append(float(ren))
-            h_lr.append(math.log(float(r["post_renewal_arr_ratio"])) if ren == 1 else np.nan)
-            h_wh.append(float(r["webhook_integrations_cnt"]))
-            h_sso.append(float(r["sso_enforced"]))
-            h_mr.append(float(r["multi_region"]))
-            h_ud.append(float(r["seat_util_6m_delta"]))
-            h_st.append(float(r["sponsor_turnover"]))
-            h_et.append(float(r["escalated_tickets_qtr"]))
+    def _nll(x):
+        p0 = expit(x[0]) * 0.25
+        qb = expit(x[1]) * 0.25
+        qp = expit(x[2]) * 0.90
+        phi = expit(x[3]) * 0.35
+        sig = math.exp(np.clip(x[4], -5.5, -1.5))
+        h = np.clip(p0 + (qb + qp * expit((cc * A - phi) / sig)) * A, 1e-6, 1.0 - 1e-6)
+        return -float(np.sum(new * np.log(h) + stay * np.log(1.0 - h)))
 
-    h_term = np.array(h_term)
-    h_tp = np.array(h_tp)
-    h_tc = np.array(h_tc)
-    h_ren = np.array(h_ren)
-    h_lr = np.array(h_lr)
-    F_h = _transform_features(np.array(h_wh), np.array(h_sso), np.array(h_mr), np.array(h_ud), np.array(h_st), np.array(h_et))
-    rm = h_ren == 1.0
+    opt = minimize(_nll, np.array([-1.9, -1.9, 0.5, -0.7, math.log(0.025)]), method="L-BFGS-B")
+    p0, qb, qp, phi, sig = (
+        expit(opt.x[0]) * 0.25, expit(opt.x[1]) * 0.25, expit(opt.x[2]) * 0.90,
+        expit(opt.x[3]) * 0.35, math.exp(np.clip(opt.x[4], -5.5, -1.5)),
+    )
 
-    def nll(th):
-        g0, g = th[0], th[1:7]
-        b0_p, b = th[7], th[8:14]
-        k = math.exp(float(np.clip(th[14], -3.0, 3.0)))
-        mu_e, mu_s = th[15], th[16]
-        sd_e = math.exp(float(np.clip(th[17], -4.0, 1.5)))
-        sd_s = math.exp(float(np.clip(th[18], -4.0, 1.5)))
-        pi = np.clip(_sigmoid(g0 + F_h @ g), 1e-7, 1.0 - 1e-7)
-        lam = np.exp(np.clip(b0_p + F_h @ b, -6.0, 4.0))
-        sp = pi + (1.0 - pi) * np.where(h_tp <= 0.0, 1.0, np.exp(-np.power(np.maximum(lam * h_tp, 1e-12), k)))
-        sc = pi + (1.0 - pi) * np.exp(-np.power(np.maximum(lam * h_tc, 1e-12), k))
-        pr = np.clip(sc / np.maximum(sp, 1e-12), 1e-9, 1.0 - 1e-9)
-        ll_s = np.sum(h_ren * np.log(pr) + (1.0 - h_ren) * np.log(1.0 - pr))
-        w = np.clip(pi[rm] / np.maximum(sc[rm], 1e-12), 1e-7, 1.0 - 1e-7)
-        se_t, ss_t = sd_e * np.sqrt(h_term[rm]), sd_s * np.sqrt(h_term[rm])
-        lp_e = -np.log(se_t) - 0.5 * math.log(2.0 * math.pi) - 0.5 * ((h_lr[rm] - mu_e * h_term[rm]) / se_t) ** 2
-        lp_s = -np.log(ss_t) - 0.5 * math.log(2.0 * math.pi) - 0.5 * ((h_lr[rm] - mu_s * h_term[rm]) / ss_t) ** 2
-        return -(ll_s + np.sum(np.logaddexp(np.log(w) + lp_e, np.log(1.0 - w) + lp_s)))
+    def _h(a_v, c_v):
+        return np.clip(p0 + (qb + qp * expit((c_v * a_v - phi) / sig)) * a_v, 0.0, 0.95)
 
-    init = np.zeros(19)
-    init[0], init[1:4], init[7], init[11:14] = -0.2, [0.7, 0.9, 0.6], -0.75, [0.5, 0.5, 0.3]
-    init[14:] = [math.log(1.85), 0.08, -0.15, math.log(0.075), math.log(0.105)]
-    th = optimize.minimize(nll, init, method="BFGS", options={"maxiter": 450, "gtol": 1e-5}).x
+    from scipy.special import gammaln
+    lg = gammaln(np.arange(300, dtype=float) + 1.0)
 
-    ws_q4 = {}
-    with open(os.path.join(TARGET_DIR, "workspace_usage_snapshots_2024_2026.tsv"), encoding="utf-8") as fh:
-        for r in csv.DictReader(fh, delimiter="\t"):
-            if r["snapshot_quarter"] == "2026-Q4":
-                ws_q4[r["org_id"]] = r
+    # Conditional 12m post-rollout adoption and Q4 2027 forecast via Exact Discrete-Seat Binomial Markov
+    cond12 = {}
+    q4_forecast = {}
+    shards_by_v = {}
+    shards_mf = {}
+    for v in VERTICALS:
+        v_oids = [oid for oid, d in orgs.items() if d["vertical"] == v]
+        cc_v = np.array([org_cc[o] for o in v_oids])
+        seats_v = np.array([len(org_canon_editors[o]) for o in v_oids], dtype=int)
+        um_v = np.array([unlock_m[o] for o in v_oids], dtype=int)
+        u0_v = np.array([len(org_coedit_human[o]) for o in v_oids], dtype=int)
 
-    a_wh, a_sso, a_mr, a_ud, a_st, a_et = [], [], [], [], [], []
-    a_term, a_tp, a_tc, a_rq, a_wt = [], [], [], [], []
-    for oid in sorted(valid_active):
-        w = ws_q4[oid]
-        h = hier[oid]
-        a_wh.append(float(w["webhook_integrations_cnt"]))
-        a_sso.append(float(w["sso_enforced"]))
-        a_mr.append(float(w["multi_region"]))
-        a_ud.append(float(w["seat_util_6m_delta"]))
-        a_st.append(float(w["sponsor_turnover"]))
-        a_et.append(float(w["escalated_tickets_qtr"]))
-        a_term.append(float(h["contract_term_years"]))
-        a_tp.append(float(h["prev_gate_tenure_yrs"]))
-        a_tc.append(float(h["next_gate_tenure_yrs"]))
-        nq = h["next_renewal_quarter"]
-        a_rq.append(int(nq[-1]) if nq.startswith("2027-Q") else 5)
-        a_wt.append(arr_by_org[oid])
+        c12_v = np.array([_exact_markov_org_indep(_h, int(seats_v[k]), 0, float(cc_v[k]), 12, lg) for k in range(len(v_oids))])
+        cond12[v] = float(np.mean(c12_v))
 
-    Fa = _transform_features(np.array(a_wh), np.array(a_sso), np.array(a_mr), np.array(a_ud), np.array(a_st), np.array(a_et))
-    a_term, a_tp, a_tc, a_rq, a_wt = np.array(a_term), np.array(a_tp), np.array(a_tc), np.array(a_rq), np.array(a_wt) / sum(a_wt)
-    k = math.exp(float(th[14]))
-    pi = _sigmoid(th[0] + Fa @ th[1:7])
-    lam = np.exp(th[7] + Fa @ th[8:14])
-    sp = pi + (1.0 - pi) * np.where(a_tp <= 0.0, 1.0, np.exp(-np.power(np.maximum(lam * a_tp, 1e-12), k)))
-    sc = pi + (1.0 - pi) * np.exp(-np.power(np.maximum(lam * a_tc, 1e-12), k))
-    pr = np.clip(sc / np.maximum(sp, 1e-12), 0.0, 1.0)
-    wp = np.clip(pi / np.maximum(sc, 1e-12), 0.0, 1.0)
-    m_e = np.exp(th[15] * a_term + 0.5 * (math.exp(th[17]) ** 2) * a_term)
-    m_s = np.exp(th[16] * a_term + 0.5 * (math.exp(th[18]) ** 2) * a_term)
-    exp_m = pr * (wp * m_e + (1.0 - wp) * m_s)
+        a_em = np.zeros(len(v_oids), dtype=float)
+        for k in range(len(v_oids)):
+            tu = int(um_v[k])
+            if tu > 35:
+                a_em[k] = 0.0
+            elif tu < 24:
+                a_em[k] = _exact_markov_org_indep(_h, int(seats_v[k]), int(u0_v[k]), float(cc_v[k]), 12, lg)
+            else:
+                a_em[k] = _exact_markov_org_indep(_h, int(seats_v[k]), 0, float(cc_v[k]), 36 - tu, lg)
+        q4_forecast[v] = float(np.sum(seats_v * a_em) / np.sum(seats_v))
+        if q4_forecast[v] >= THRESHOLD:
+            shards_by_v[v] = int(math.ceil(float(np.sum(seats_v)) * q4_forecast[v] / SEATS_PER_SHARD))
 
-    r_net = [float(np.sum(a_wt * np.where(a_rq <= qn, exp_m, 1.0))) for qn in (1, 2, 3, 4)]
-    for i, q in enumerate(("2027-Q1", "2027-Q2", "2027-Q3", "2027-Q4")):
-        assert abs(r_net[i] - figs["step3"]["R_gold"][q]) < 5e-4, f"Step 3 mismatch {q}: {r_net[i]} vs {figs['step3']['R_gold'][q]}"
+        # Mean-Field cross-check must produce identical shard count!
+        a_mf = np.where(um_v <= 23, u0_v / np.maximum(1.0, seats_v), 0.0)
+        for m in range(24, 36):
+            unl = um_v <= m
+            a_mf = np.where(unl, a_mf + (1.0 - a_mf) * _h(a_mf, cc_v), 0.0)
+        q4_mf_v = float(np.sum(seats_v * a_mf) / np.sum(seats_v))
+        if q4_mf_v >= THRESHOLD:
+            shards_mf[v] = int(math.ceil(float(np.sum(seats_v)) * q4_mf_v / SEATS_PER_SHARD))
 
-    arr = [b0 * r_net[i] + n_cum[i] for i in range(4)]
-    call = next((q for q, v in zip(("2027-Q1", "2027-Q2", "2027-Q3", "2027-Q4"), arr) if v >= 42.0), "No FY2027 Trigger")
-    assert call == figs["call"], f"Call mismatch: {call}"
-    for i, q in enumerate(("2027-Q1", "2027-Q2", "2027-Q3", "2027-Q4")):
-        assert abs(arr[i] - figs["combine"]["ARR_gold"][q]) < 5e-3, f"ARR mismatch {q}: {arr[i]} vs {figs['combine']['ARR_gold'][q]}"
+    assert shards_by_v == shards_mf, f"Exact Markov {shards_by_v} != Mean-Field {shards_mf}"
 
-    print(f"VERIFY PASS task40 v2 -> call={call}, B0={b0:.4f}M, N={[round(x, 4) for x in n_cum]}, R={[round(x, 4) for x in r_net]}, ARR={[round(x, 3) for x in arr]}")
+    # Compare every recomputed number strictly against figures.json
+    figs = json.load(open(FIGURES_PATH, encoding="utf-8"))
+    checks = [
+        ("F1_S1_power_2026", rate26_clean["PowerGrid"], figs["graded_bands"]["F1_S1_power_2026"]["golden"][0], 1e-4),
+        ("F2_S1_marine_2026", rate26_clean["Marine"], figs["graded_bands"]["F2_S1_marine_2026"]["golden"][0], 1e-4),
+        ("F3_S1_aero_2026", rate26_clean["Aerospace"], figs["graded_bands"]["F3_S1_aero_2026"]["golden"][0], 1e-4),
+        ("F4_S2_aero_elig", elig_q4["Aerospace"], figs["graded_bands"]["F4_S2_aero_elig"]["golden"][0], 1e-4),
+        ("F5_S2_civil_elig", elig_q4["Civil"], figs["graded_bands"]["F5_S2_civil_elig"]["golden"][0], 1e-4),
+        ("F6_S3_semi_12m", cond12["Semiconductor"], figs["graded_bands"]["F6_S3_semi_12m"]["golden"][0], 1e-3),
+        ("F7_S3_biomed_12m", cond12["Biomed"], figs["graded_bands"]["F7_S3_biomed_12m"]["golden"][0], 1e-3),
+    ]
+    for v in VERTICALS:
+        checks.append((f"Q4_2027_{v}", q4_forecast[v], figs["combine_q4_2027"]["gold"][v][0], 1e-3))
+
+    for name, got, exp, tol in checks:
+        diff = abs(got - exp)
+        assert diff <= tol, f"VERIFY FAIL on {name}: got {got:.6f} vs expected {exp:.6f} (diff {diff:.6f} > {tol})"
+
+    assert sum(shards_by_v.values()) == figs["call"]["total_shards"] == 12, f"Shard mismatch: {shards_by_v}"
+    assert shards_by_v == figs["call"]["shards_by_vertical"] == {"Biomed": 4, "Marine": 4, "Semiconductor": 4}
+    assert n_blocked == figs["database_counts"]["hist_blocked_audits"] == 429
+
+    print(f"VERIFY PASS (independent from-scratch recomputation on target/, 0 core/build imports):")
+    print(f"  All {len(checks)} graded & combined figures match figures.json within tolerance.")
+    print(f"  Historical blocked audits verified: {n_blocked} (0 adoptions while blocked).")
+    print(f"  Call confirmed: {sum(shards_by_v.values())} Dedicated CRDT Sync-Cluster shards -> {shards_by_v}")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(verify())

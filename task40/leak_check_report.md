@@ -1,64 +1,72 @@
 # leak check, task40
 
-**Verdict: REVIEW.** 17 files read, 42 golden figures and 18 candidate names taken from submission.md, 25 stump terms taken from the design note.
+**Verdict: REVIEW.** 16 files read, 89 golden figures and 2 candidate names taken from submission.md, 25 stump terms taken from the design note.
 
 LEAK stops the ship. REVIEW is a reader's call and the /leak-check command's solver's-eye pass reads every REVIEW line. INFO is a sweep that ran and found nothing or was skipped.
 
-Stump terms swept: missed, result, dropping, enterprise, cumulative, spread, reflex, cutoff, generous, single, provisioning, rigorous, calibrated, profile, shortcut, honest, account, stripped, variant, parent-child, closure, shadow-shell, series, golden, standard
+Stump terms swept: missed, biomed, marine, result, semiconductor, powergrid, dropping, reflex, aerospace, rigorous, golden, profile, single, assembly-reconciliation, active, coedit, freeze, calibrated, cutoff, generous, distinct, pooled, verified, hurried, closure
 
-## 1 file names (REVIEW 1)
-- **REVIEW** `billing_v2_migration_engineering_notice.txt`: a text file in the pack: confirm it is the organisation's own record (a thread, a log, a letter) and does not describe the data
+## 1 file names (REVIEW 2)
+- **REVIEW** `eng_platform_chat_q4_2026.txt`: a text file in the pack: confirm it is the organisation's own record (a thread, a log, a letter) and does not describe the data
+- **REVIEW** `kantencad_v42_changelog.txt`: a text file in the pack: confirm it is the organisation's own record (a thread, a log, a letter) and does not describe the data
 
-## 4 design-note vocabulary (REVIEW 3)
-- **REVIEW** `billing_v2_migration_engineering_notice.txt`: 3 of 25 stump-paragraph terms appear (enterprise, account, standard); read whether the document names the move
-- **REVIEW** `enterprise_order_form_terms_extract.pdf`: 5 of 25 stump-paragraph terms appear (enterprise, single, provisioning, series, standard); read whether the document names the move
-- **REVIEW** `series_c_covenant_and_arr_memo.pdf`: 7 of 25 stump-paragraph terms appear (enterprise, cumulative, single, provisioning, account, series); read whether the document names the move
+## 3 answer figures in the pack (REVIEW 7)
+- **REVIEW** `coedit_session_events_2026_12.csv`: golden figure 17,937 appears: ...16,1306,0 SES-0067003,SVC-012206,ORG-0325,2026-12-17,937,0 SES-0067004,SVC-012207,ORG-0325,2026-12-01,570,...
+- **REVIEW** `coedit_session_events_2026_12.csv`: golden figure 22,152 appears: ...2,193,100 SES-0029327,USR-031997,ORG-0195,2026-12-22,152,112 SES-0029328,USR-031997,ORG-0195,2026-12-21,15...
+- **REVIEW** `coedit_session_events_2026_12.csv`: golden figure 22,163 appears: ...28,192,72 SES-0006131,USR-006329,ORG-0660,2026-12-22,163,160 SES-0006132,USR-006330,ORG-0660,2026-12-15,24...
+- **REVIEW** `coedit_session_events_2026_12.csv`: golden figure 15,196 appears: ...2-30,85,8 SES-0014103,USR-013925,ORG-0266,2026-12-15,196,2 SES-0014104,USR-013926,ORG-0266,2026-12-09,44,7...
+- **REVIEW** `coedit_session_events_2026_12.csv`: golden figure 11,432 appears: ...-20,756,0 SES-0070880,SVC-013068,ORG-0679,2026-12-11,432,0 SES-0070881,SVC-013068,ORG-0679,2026-12-07,605,...
+- **REVIEW** `eng_platform_chat_q4_2026.txt`: carries 4 of 5 distinctive words of the committed call: '12 Dedicated CRDT Sync-Cluster shards'
+- **REVIEW** `kantencad_v42_changelog.txt`: carries 5 of 5 distinctive words of the committed call: '12 Dedicated CRDT Sync-Cluster shards'
 
-## 5 announcements (REVIEW 1)
-- **REVIEW** `series_c_covenant_and_arr_memo.pdf`: Legacy v1 subsidiary billing records whose seats are already covered under a consolidated parent MSA seat pool with zero separate recurring cash settlement must be excluded from B0 so parent-subsidiary recurring revenue is never double-counted.
-
-## 6 ranking artifacts (REVIEW 1)
-- **REVIEW** `series_c_covenant_and_arr_memo.pdf`: names 4 of 18 answer-set candidates beside numbers; confirm it does not rank them on the decision question
-
-## 9 dates after the setting (INFO 1)
-- **INFO** `-`: no --asof given, sweep skipped (pass the fiction's as-of date)
+## 4 design-note vocabulary (REVIEW 1)
+- **REVIEW** `kantencad_v42_changelog.txt`: 3 of 25 stump-paragraph terms appear (active, coedit, cutoff); read whether the document names the move
 
 ## 10 container metadata (INFO 1)
 - **INFO** `-`: container gate PASS (PASS: 0 FAIL, 0 WARN)
 
-## 11 prompt gate (REVIEW 1)
-- **REVIEW** `prompt.txt`: deliverable formats: asks for a written document (memo.docx): the house set is a CSV, a workbook and at most a deck; keep one only where the decision's reader needs it, with the reason in the design note
+## 11 prompt gate (REVIEW 2)
+- **REVIEW** `prompt.txt`: templating signals: 1 of nine: a closing list of documents ('Deliver a working Excel spreadsheet and a short Markdown rollout report supporti') (the portal marks two as borderline and three as templated: one question, each output tied to its operational use, no column inventory, no closing list)
+- **REVIEW** `prompt.txt`: deliverable formats: asks for a written document (report.docx): the house set is a CSV, a workbook and at most a deck; keep one only where the decision's reader needs it, with the reason in the design note
 
 ## 12 client quality check (INFO 2)
-- **INFO** `-`: 17 usable files (10 or more required)
+- **INFO** `-`: 16 usable files (10 or more required)
 - **INFO** `-`: 3 file categories: document, spreadsheet, structured (2 or more required)
 
 ## 2 author vocabulary (clean)
 
-## 3 answer figures in the pack (clean)
+## 5 announcements (clean)
+
+## 6 ranking artifacts (clean)
 
 ## 7 hidden content (clean)
 
 ## 8 column names (clean)
 
+## 9 dates after the setting (clean)
+
 ## Solver's-eye read
 
-**Verdict: CLEAN** (isolated Pass 2 read on scratch copy of `prompt.txt` and all 17 unzipped files from `target.zip` MD5 `0b2e876b255fe6d545bf1e3b695ecd74`).
+Isolated blind `leak-reader` pass completed on fresh scratch copy of `prompt.txt` (`6174d2ab08434f75d1c3e5194ef06ce5`) and all 16 files unpacked from `target.zip` (`a06c25efda7a3762c9aba010ccc250b1`) without access to `DESIGN_NOTE.md`, `submission.md`, `core.py`, `build.py`, `figures.json`, or `golden/`.
 
 ### Questions 1 to 6
+1. **Method or step announced:** None for analytical methodology (reconciliation algorithm, gate synthesis, or diffusion modeling). `kantencad_v42_changelog.txt` states only the governing business sizing rule (`>= 60.0%` vertical qualification, `4,500` projected active human seats per shard rounded up per qualifying vertical) and data-window close cadence (`2025-01..2026-11` rollup vs `2026-12` operational tables).
+2. **Candidates already ranked:** None.
+3. **Helper-only artifact:** None. All 16 files represent authentic Isarwerk Software operational, identity, rollout, telemetry, compliance, and support exports.
+4. **Answer leak:** None.
+5. **Filed sentence read literally:** `kantencad_v42_changelog.txt` lines 12-20 fix the `>= 60.0%` human licensed-seat bar and per-vertical `ceil(seats / 4,500)` shard sizing; lines 28-29 separate interactive `authorization_code_pkce` engineer logins from `client_credentials` CI/CD service tokens.
+6. **One thing:** None. Each workstream requires multi-table operational analysis.
 
-1. **A method or step announced:** none. No file prescribes an analytical or statistical method, feature set, model family, or cross-table detection recipe. The rules in `series_c_covenant_and_arr_memo.pdf` and `enterprise_order_form_terms_extract.pdf` state contractual accounting definitions (what counts in ARR and when) rather than how to estimate retention, model provisioning lead times, or forensically identify unlogged consolidations.
-2. **Candidates already ranked:** none. `series_c_covenant_and_arr_memo.pdf` lists `{2027-Q1, 2027-Q2, 2027-Q3, 2027-Q4}` and `No FY2027 Trigger` strictly as the Clause 6.4 reporting outcomes; no file scores, ranks, or projects quarter-end ARR or the milestone quarter.
-3. **A helper-only artifact:** none. All 17 files in `target/` serve authentic organisational purposes (covenant/legal governance, billing engineering release notice, RevOps closeout handoff email, SRE outage log, ERP/bank/CRM/amendment/telemetry exports, plus two unlabelled operational distractors in `engineering_sprint_velocity_2026.csv` and `relayops_webinar_pipeline_2026.csv`).
-4. **An answer leak:** none. The GBP 42.00 million figure is the covenant threshold given in `prompt.txt` and Clause 6.4; no reconciled `B0`, `R_net(q)`, `N_contracted(q)`, projected `ARR(q)`, or winning quarter appears anywhere in the pack.
-5. **A filed sentence read literally:** Contractual clauses in `series_c_covenant_and_arr_memo.pdf` (Sections 1, 2.1-2.3, 3.1-3.4, 4) and `enterprise_order_form_terms_extract.pdf` (Sections 1-4) cleanly fix the graded estimands, accounting rules, populations, and combine identity while leaving all empirical modeling and forensic reconciliation open.
-6. **One thing:** none. No single file, column, or sentence makes most of the prompt routine; each pillar turns on distinct work (cross-table bank-wire + seat-pool + outage reconciliation for `B0`, contractual rule replay + empirical provisioning-lag forecasting for `N_contracted`, and survival + post-renewal expansion modeling for `R_net`).
+### Realism and dates
+- All historical records honor the `2026-12-31` cutoff; future months appear only in forward schedules.
+- Zero impossible OS/GPU pairs in `cad_render_crash_dumps_2026.csv`; zero doubled company morphemes in `org_registry_2026.csv`; 100% quarter-aligned `migration_batch` tags in `sso_redirect_log_2025_2026.csv`; strictly DACH business-day human sessions with organic per-session cursor counts in `coedit_session_events_2026_12.csv`.
 
-### REVIEW verdicts (Sweeps 1, 4, 5, 6, 9, 11)
+### REVIEW verdicts
+- **Sweep 1 (`eng_platform_chat_q4_2026.txt`):** `harmless` (authentic internal engineering archive, zero export filenames or method hints).
+- **Sweep 1 (`kantencad_v42_changelog.txt`):** `harmless` (authentic v4.2 release changelog and sizing standard, zero analysis steps or answers).
+- **Sweep 3 (5 cross-column CSV substring hits in `coedit_session_events_2026_12.csv`):** `harmless` (coincidental digit substrings across comma-separated columns).
+- **Sweep 3 (`Dedicated CRDT Sync-Cluster shards` in `.txt` files):** `harmless` (ordinary infrastructure tier terminology matching the prompt, zero counts).
+- **Sweep 4 (`active`, `coedit`, `cutoff` in `kantencad_v42_changelog.txt`):** `harmless` (ordinary header/product/policy vocabulary).
+- **Sweep 11 (`prompt.txt` closing deliverable sentence & Markdown format):** `harmless` (names only the requested output artifacts, zero trap/method/column leaks).
 
-- **Sweep 1 (`billing_v2_migration_engineering_notice.txt`):** `harmless` - authentic 16 October 2026 Billing Engineering release notice summarizing the May-September 2026 v1-to-v2 cutover and noting that manual Deal Desk consolidations bypassed the automated batch log; names no pack files and narrates no analytical traps.
-- **Sweep 4 (design-note vocabulary across `billing_v2_migration_engineering_notice.txt`, `enterprise_order_form_terms_extract.pdf`, `series_c_covenant_and_arr_memo.pdf` - author ruling):** `harmless` - every flagged word (`enterprise`, `account`, `standard`, `single`, `provisioning`, `series`, `cumulative`) is generic B2B SaaS / Series C covenant terminology; none names a stump, statistical model, or reconciliation algorithm.
-- **Sweep 5 (`series_c_covenant_and_arr_memo.pdf` Section 2.1):** `harmless` - standard contractual ARR accounting rule pinning WHAT counts in `B0`, not a methodological HOW-to.
-- **Sweep 6 (`series_c_covenant_and_arr_memo.pdf` naming `2027-Q1`..`2027-Q4`):** `harmless` - enumerates the four Clause 6.4 reporting quarters without ranking or revealing the crossing quarter.
-- **Sweep 9 (`crm_order_forms_2024_2027.csv`, `signed_enterprise_amendments.jsonl` 2027 dates):** `harmless` - all observed `signed_date` entries are `<= 2026-12-31`; 2027 dates are forward contractual scheduled starts and 90-day break-clause notice deadlines.
-- **Sweep 11 (`prompt.txt` deliverable formats):** `harmless` - requests a short written memo and Excel workbook matching the lender covenant brief (`written_brief_pack`); leaks no method, trap, or answer.
+**Final Blind Verdict: CLEAN**

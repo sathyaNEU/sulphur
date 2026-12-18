@@ -1,20 +1,19 @@
 {
   "task": "task40",
   "rubric": "v6",
-  "profile": "pairs",
   "steps": {
     "Step1": {
-      "title": "Reconciled 31 Dec 2026 Opening Base ARR (B0)",
+      "title": "Transitive multi-hop SSO alias collapse & OAuth headless-bot/viewer closure",
       "hard": true,
       "share": 25.0
     },
     "Step2": {
-      "title": "FY2027 Contractually Recognized Additions (N_contracted)",
+      "title": "Deterministic org-level PLM dependency-DAG & IT change-freeze eligibility replay",
       "hard": true,
       "share": 25.0
     },
     "Step3": {
-      "title": "FY2027 Installed-Base Cumulative NDR Path (R_net)",
+      "title": "Collaboration-graph critical-mass contagion diffusion modeling",
       "hard": true,
       "share": 25.0
     }
@@ -22,346 +21,272 @@
   "results": [
     {
       "id": "R1",
-      "name": "Reconciled Dec-2026 Opening Base ARR B0 and Enterprise ARR",
+      "name": "Dec 2026 PowerGrid clean human active Live-CoEdit rate",
       "step": "Step1",
       "graded_as": "Step 1 result",
-      "figure": "R1_opening_arr",
+      "figure": "F1_S1_power_2026",
       "depends": [],
-      "golden": {
-        "total": 36.9159,
-        "enterprise": 14.7092
-      },
-      "bands": {
-        "total": [
-          35.8084,
-          38.0234
-        ],
-        "enterprise": [
-          14.2679,
-          15.1505
-        ]
-      },
+      "golden": 0.1369,
+      "band": [
+        0.1328,
+        0.141
+      ],
       "passes": {
-        "quick": {
-          "total": 39.7353,
-          "enterprise": 17.6845
-        },
-        "careful": {
-          "total": 39.0609,
-          "enterprise": 16.8542
-        },
-        "thorough": {
-          "total": 36.9159,
-          "enterprise": 14.7092
-        }
+        "quick": 0.4507,
+        "careful": 0.4905,
+        "thorough": 0.1369
       },
       "precedent": [
-        "L16"
+        "L26"
       ]
     },
     {
       "id": "R2",
-      "name": "Double-counted parent-child shadow-shell ARR stripped",
+      "name": "Dec 2026 Marine clean human active Live-CoEdit rate",
       "step": "Step1",
       "graded_as": "Step 1 result",
-      "figure": "R2_overlap_stripped",
+      "figure": "F2_S1_marine_2026",
       "depends": [],
-      "golden": 3.045,
+      "golden": 0.2898,
       "band": [
-        2.9536,
-        3.1364
+        0.2811,
+        0.2985
       ],
       "passes": {
-        "quick": 0.0,
-        "careful": 0.9,
-        "thorough": 3.045
+        "quick": 0.153,
+        "careful": 0.1829,
+        "thorough": 0.2898
       },
       "precedent": [
-        "L58"
+        "L58",
+        "N25"
       ]
     },
     {
       "id": "R3",
-      "name": "Cumulative FY2027 Q1-Q2 recognized contracted additions",
-      "step": "Step2",
-      "graded_as": "Step 2 result",
-      "figure": "R3_additions_h1",
+      "name": "Dec 2026 Aerospace clean human active Live-CoEdit rate",
+      "step": "Step1",
+      "graded_as": "Step 1 result",
+      "figure": "F3_S1_aero_2026",
       "depends": [],
-      "golden": {
-        "2027-Q1": 1.7413,
-        "2027-Q2": 4.9197
-      },
-      "bands": {
-        "2027-Q1": [
-          1.6891,
-          1.7936
-        ],
-        "2027-Q2": [
-          4.7721,
-          5.0672
-        ]
-      },
+      "golden": 0.0495,
+      "band": [
+        0.048,
+        0.051
+      ],
       "passes": {
-        "quick": {
-          "2027-Q1": 3.9997,
-          "2027-Q2": 7.3221
-        },
-        "careful": {
-          "2027-Q1": 3.9085,
-          "2027-Q2": 6.8576
-        },
-        "thorough": {
-          "2027-Q1": 1.7413,
-          "2027-Q2": 4.9197
-        }
+        "quick": 0.3424,
+        "careful": 0.3754,
+        "thorough": 0.0495
       },
       "precedent": [
-        "L32",
-        "L49"
+        "L27"
       ]
     },
     {
       "id": "R4",
-      "name": "Cumulative FY2027 Q3-Q4 recognized contracted additions",
+      "name": "FY2027 Q4 Aerospace operational org eligibility share",
       "step": "Step2",
       "graded_as": "Step 2 result",
-      "figure": "R4_additions_h2",
+      "figure": "F4_S2_aero_elig",
       "depends": [],
-      "golden": {
-        "2027-Q3": 10.225,
-        "2027-Q4": 14.7956
-      },
-      "bands": {
-        "2027-Q3": [
-          9.9183,
-          10.5318
-        ],
-        "2027-Q4": [
-          14.3517,
-          15.2394
-        ]
-      },
+      "golden": 0.4198,
+      "band": [
+        0.4073,
+        0.4324
+      ],
       "passes": {
-        "quick": {
-          "2027-Q3": 16.4916,
-          "2027-Q4": 19.7626
-        },
-        "careful": {
-          "2027-Q3": 13.5262,
-          "2027-Q4": 17.2631
-        },
-        "thorough": {
-          "2027-Q3": 10.225,
-          "2027-Q4": 14.7956
-        }
+        "quick": 1.0,
+        "careful": 1.0,
+        "thorough": 0.4198
       },
       "precedent": [
-        "L17",
-        "L39"
+        "L11",
+        "L32"
       ]
     },
     {
       "id": "R5",
-      "name": "FY2027 Q1-Q2 cumulative installed-base NDR ratio",
-      "step": "Step3",
-      "graded_as": "Step 3 result",
-      "figure": "R5_ndr_h1",
+      "name": "FY2027 Q4 Civil operational org eligibility share",
+      "step": "Step2",
+      "graded_as": "Step 2 result",
+      "figure": "F5_S2_civil_elig",
       "depends": [],
-      "golden": {
-        "2027-Q1": 0.9597,
-        "2027-Q2": 0.9154
-      },
-      "bands": {
-        "2027-Q1": [
-          0.9309,
-          0.9885
-        ],
-        "2027-Q2": [
-          0.8879,
-          0.9429
-        ]
-      },
+      "golden": 0.4354,
+      "band": [
+        0.4223,
+        0.4484
+      ],
       "passes": {
-        "quick": {
-          "2027-Q1": 1.0443,
-          "2027-Q2": 1.0443
-        },
-        "careful": {
-          "2027-Q1": 0.9829,
-          "2027-Q2": 0.9606
-        },
-        "thorough": {
-          "2027-Q1": 0.9597,
-          "2027-Q2": 0.9154
-        }
+        "quick": 1.0,
+        "careful": 1.0,
+        "thorough": 0.4354
       },
       "precedent": [
-        "L28",
-        "L37"
+        "L33",
+        "N24"
       ]
     },
     {
       "id": "R6",
-      "name": "FY2027 Q3-Q4 cumulative installed-base NDR ratio",
+      "name": "Conditional 12-month post-rollout Semiconductor Live-CoEdit adoption",
       "step": "Step3",
       "graded_as": "Step 3 result",
-      "figure": "R6_ndr_h2",
+      "figure": "F6_S3_semi_12m",
       "depends": [],
-      "golden": {
-        "2027-Q3": 0.8939,
-        "2027-Q4": 0.8712
-      },
-      "bands": {
-        "2027-Q3": [
-          0.8671,
-          0.9207
-        ],
-        "2027-Q4": [
-          0.8451,
-          0.8973
-        ]
-      },
+      "golden": 0.7928,
+      "band": [
+        0.7239,
+        0.8826
+      ],
+      "partly": [
+        0.5,
+        0.7238
+      ],
       "passes": {
-        "quick": {
-          "2027-Q3": 1.0443,
-          "2027-Q4": 1.0443
-        },
-        "careful": {
-          "2027-Q3": 0.9449,
-          "2027-Q4": 0.931
-        },
-        "thorough": {
-          "2027-Q3": 0.8939,
-          "2027-Q4": 0.8712
-        }
+        "quick": 0.1995,
+        "careful": 0.596,
+        "thorough": 0.7928
       },
       "precedent": [
-        "L38",
-        "L46"
+        "L08",
+        "L09"
       ]
     },
     {
       "id": "R7",
-      "name": "First FY2027 quarter crossing GBP 42.00M covenant milestone",
-      "graded_as": "Recommendation",
-      "figure": "R7_call",
-      "depends": [
-        "R1",
-        "R3",
-        "R4",
-        "R5",
-        "R6"
+      "name": "Conditional 12-month post-rollout Biomed Live-CoEdit adoption",
+      "step": "Step3",
+      "graded_as": "Step 3 result",
+      "figure": "F7_S3_biomed_12m",
+      "depends": [],
+      "golden": 0.7694,
+      "band": [
+        0.7127,
+        0.8471
       ],
-      "golden": "2027-Q3",
       "passes": {
-        "quick": "2027-Q1",
-        "careful": "2027-Q1",
-        "thorough": "2027-Q3"
+        "quick": 0.2026,
+        "careful": 0.6039,
+        "thorough": 0.7694
       },
       "precedent": [
-        "L26",
-        "L27"
+        "L01",
+        "L02"
       ]
     }
   ],
   "hints": [
     {
-      "sentence": "Unlinked post-migration subsidiary billing shells are double-counted inside consolidated parent MSA seat pools while Q4 credit memos mix overlap reversals with one-time P1 SLA outage credits",
+      "sentence": "Collapse multi-hop SSO redirect chains transitively via Union-Find and filter to interactive PKCE licensed editors.",
       "rescues": [
         "R1",
         "R2"
       ]
     },
     {
-      "sentence": "Recognized FY2027 contracted additions must exclude bundled implementation fees and unwaived break-clause ramps, shift scheduled starts by architecture provisioning lag, and compute annual API ratchets on sustained 3-month minimums net of burst waivers",
+      "sentence": "Replay PLM adapter release dates through IT change-freeze calendars and corporate parent security-group approvals.",
       "rescues": [
-        "R3",
-        "R4"
+        "R4",
+        "R5"
       ]
     },
     {
-      "sentence": "Maturing 24-month and 36-month contracts hit unscreened first renewal walls governed by separate platform-embedded cure incidence and accelerating discretionary disengagement latency with posterior-weighted expansion",
+      "sentence": "Model within-org collaboration-graph critical-mass contagion where pod clustering times adoption crosses ignition.",
       "rescues": [
-        "R5",
-        "R6"
+        "R6",
+        "R7"
       ]
     }
   ],
   "routes": [
     {
-      "name": "the golden",
-      "answer": "2027-Q3",
+      "name": "the golden (12 shards)",
+      "answer": [
+        "Biomed",
+        "Marine",
+        "Semiconductor"
+      ],
       "golden": true
     },
     {
-      "name": "reflex raw billing + unslipped CRM + trailing 12m NDR",
-      "answer": "2027-Q1"
+      "name": "reflex raw accounts + ignore DAG + vertical mean hazard (8 shards)",
+      "answer": [
+        "Aerospace",
+        "PowerGrid"
+      ]
     },
     {
-      "name": "rigorous partial crosswalk + flat lag + tenure logit",
-      "answer": "2027-Q1"
+      "name": "rigorous 1-hop SSO JOIN + planned/KMS + discrete-time survival logit (15 shards)",
+      "answer": [
+        "Aerospace",
+        "Civil",
+        "PowerGrid"
+      ]
     },
     {
-      "name": "calibrated 12m Gate-1 survival extrapolation",
-      "answer": "2027-Q2"
+      "name": "calibrated clean Step 1 + planned/KMS + pooled Bass (20 shards)",
+      "answer": [
+        "Aerospace",
+        "Biomed",
+        "Civil",
+        "Marine",
+        "PowerGrid",
+        "Semiconductor"
+      ]
     },
     {
-      "name": "generous over-stripped subsidiaries + no cure",
-      "answer": "No FY2027 Trigger"
+      "name": "cutoff 1-hop JOIN + exact DAG + vertical mean hazard (4 shards)",
+      "answer": [
+        "PowerGrid"
+      ]
     },
     {
-      "name": "cutoff missing-SSO & utilization-drop screen",
-      "answer": "No FY2027 Trigger"
+      "name": "generous over-stripped users + drop all PLM/BYOK + pooled Bass (0 shards)",
+      "answer": []
     }
   ],
   "factorial": {
-    "profile": "pairs",
-    "golden_answer": "2027-Q3",
-    "reflex_route": {
-      "answer": "2027-Q1"
-    },
-    "pairs": [
-      {
-        "steps": [
-          "Step1",
-          "Step2"
-        ],
-        "answer": "2027-Q1"
-      },
-      {
-        "steps": [
-          "Step1",
-          "Step3"
-        ],
-        "answer": "2027-Q2"
-      },
-      {
-        "steps": [
-          "Step2",
-          "Step3"
-        ],
-        "answer": "2027-Q2"
-      }
+    "profile": "each",
+    "golden_answer": [
+      "Biomed",
+      "Marine",
+      "Semiconductor"
     ],
+    "reflex_route": {
+      "answer": [
+        "Aerospace",
+        "Civil",
+        "PowerGrid"
+      ]
+    },
     "judgments": [
       {
-        "id": "S1",
-        "step": "Step1",
+        "id": "J1",
+        "name": "Transitive multi-hop SSO alias collapse & OAuth headless-bot/viewer closure",
         "kind": "stump",
-        "name": "Parent-subsidiary seat-pool & bank-wire ARR closure",
+        "step": "Step1",
         "precedent": [
-          "L16",
+          "L26",
           "L58"
         ],
         "dropped": {
-          "answer": "2027-Q3",
+          "answer": [
+            "Biomed",
+            "PowerGrid",
+            "Semiconductor"
+          ],
           "results_moved": [
             "R1",
-            "R2"
+            "R2",
+            "R3"
           ]
         },
         "alone": {
-          "answer": "2027-Q2",
+          "answer": [
+            "Aerospace",
+            "PowerGrid"
+          ],
           "results_rescued": [
             "R1",
             "R2"
@@ -369,122 +294,196 @@
         }
       },
       {
-        "id": "S2",
+        "id": "J2",
+        "name": "Deterministic org-level PLM dependency-DAG, IT freeze rollover & parent sec-group replay",
+        "kind": "stump",
         "step": "Step2",
-        "kind": "stump",
-        "name": "Contractual PS/break-clause/provisioning-lag & API ratchet replay",
         "precedent": [
-          "L32",
-          "L46"
+          "L11",
+          "L32"
         ],
         "dropped": {
-          "answer": "2027-Q3",
+          "answer": [
+            "Aerospace",
+            "Biomed",
+            "Civil",
+            "Marine",
+            "Semiconductor"
+          ],
           "results_moved": [
-            "R3",
-            "R4"
+            "R4",
+            "R5"
           ]
         },
         "alone": {
-          "answer": "2027-Q2",
+          "answer": [
+            "PowerGrid"
+          ],
           "results_rescued": [
-            "R3",
-            "R4"
+            "R4",
+            "R5"
           ]
         }
       },
       {
-        "id": "S3",
-        "step": "Step3",
+        "id": "J3",
+        "name": "Collaboration-graph critical-mass contagion phase transition (cc * A ignition)",
         "kind": "stump",
-        "name": "Unpartitioned 6-feature Mixture-Cure renewal-gate & expansion MLE",
+        "step": "Step3",
         "precedent": [
-          "L28",
-          "L38"
+          "L08",
+          "L01"
         ],
         "dropped": {
-          "answer": "2027-Q3",
+          "answer": [
+            "Marine"
+          ],
           "results_moved": [
-            "R5",
-            "R6"
+            "R6",
+            "R7"
           ]
         },
         "alone": {
-          "answer": "2027-Q1",
+          "answer": [
+            "Biomed",
+            "PowerGrid",
+            "Semiconductor"
+          ],
           "results_rescued": [
-            "R5",
-            "R6"
+            "R6",
+            "R7"
           ]
         }
       }
     ]
   },
   "forcing": {
-    "kind": "categorical",
-    "golden_answer": "2027-Q3",
+    "kind": "set",
+    "golden_answer": [
+      "Biomed",
+      "Marine",
+      "Semiconductor"
+    ],
     "golden_family": [
       {
-        "name": "Unpartitioned 6-feature Weibull+Logit Mixture-Cure MLE (golden)",
-        "answer": "2027-Q3"
+        "name": "Exact Union-Find + Exact DAG + Logistic-Threshold Contagion MLE",
+        "answer": [
+          "Biomed",
+          "Marine",
+          "Semiconductor"
+        ]
       },
       {
-        "name": "Unpartitioned 6-feature L2-penalized Mixture-Cure + 365.25d proration",
-        "answer": "2027-Q3"
+        "name": "Drop 1-cursor borderline + No heartbeat fallback + Nonparametric 2D Phase-Plane Kernel",
+        "answer": [
+          "Biomed",
+          "Marine",
+          "Semiconductor"
+        ]
       },
       {
-        "name": "Unpartitioned 6-feature Log-logistic latency Mixture-Cure + 91.25d quarters",
-        "answer": "2027-Q3"
+        "name": "Half borderline + Dec-2027 1mo soak + Probit-Threshold Contagion MLE",
+        "answer": [
+          "Biomed",
+          "Marine",
+          "Semiconductor"
+        ]
       },
       {
-        "name": "Unpartitioned 6-feature Log-normal latency Mixture-Cure + 360d proration",
-        "answer": "2027-Q3"
+        "name": "Exact Union-Find + No heartbeat fallback + Piecewise-Hinge Bass Contagion",
+        "answer": [
+          "Biomed",
+          "Marine",
+          "Semiconductor"
+        ]
       },
       {
-        "name": "Unpartitioned 6-feature Probit/Cloglog cure + 2025-2026 lag window",
-        "answer": "2027-Q3"
+        "name": "Drop 1-cursor borderline + Dec-2027 1mo soak + 2026-Only Threshold MLE",
+        "answer": [
+          "Biomed",
+          "Marine",
+          "Semiconductor"
+        ]
       },
       {
-        "name": "Domain-partitioned 3+3 Weibull+Logit Mixture-Cure MLE",
-        "answer": "2027-Q3"
+        "name": "Exact Union-Find + Exact DAG + Nonparametric 2D Phase-Plane Kernel",
+        "answer": [
+          "Biomed",
+          "Marine",
+          "Semiconductor"
+        ]
       }
     ],
     "shortcuts": [
       {
-        "name": "reflex raw billing + unslipped CRM + trailing 12m NDR",
-        "answer": "2027-Q1"
+        "name": "reflex raw accounts + ignore DAG + vertical mean hazard",
+        "answer": [
+          "Aerospace",
+          "PowerGrid"
+        ]
       },
       {
-        "name": "rigorous partial crosswalk + flat lag + tenure logit",
-        "answer": "2027-Q1"
+        "name": "rigorous 1-hop SSO JOIN + planned/KMS dates + discrete-time survival logit",
+        "answer": [
+          "Aerospace",
+          "Civil",
+          "PowerGrid"
+        ]
       },
       {
-        "name": "calibrated 12m Gate-1 survival extrapolation",
-        "answer": "2027-Q2"
+        "name": "calibrated clean Step 1 + planned/KMS dates + pooled Bass",
+        "answer": [
+          "Aerospace",
+          "Biomed",
+          "Civil",
+          "Marine",
+          "PowerGrid",
+          "Semiconductor"
+        ]
       },
       {
-        "name": "generous over-stripped subsidiaries + no cure",
-        "answer": "No FY2027 Trigger"
+        "name": "cutoff 1-hop JOIN + exact DAG + vertical mean hazard",
+        "answer": [
+          "PowerGrid"
+        ]
       },
       {
-        "name": "cutoff missing-SSO & utilization-drop screen",
-        "answer": "No FY2027 Trigger"
+        "name": "generous over-stripped migrated users + exclude all PLM/BYOK + pooled Bass",
+        "answer": []
       }
     ],
     "perturbations": [
       {
-        "input": "proration_day_count_360_to_365_25",
-        "answer": "2027-Q3"
+        "input": "borderline_cursor_threshold_1_vs_2",
+        "answer": [
+          "Biomed",
+          "Marine",
+          "Semiconductor"
+        ]
       },
       {
-        "input": "ar_timing_haircut_0_to_5pct",
-        "answer": "2027-Q3"
+        "input": "missing_plm_heartbeat_fallback_on_vs_off",
+        "answer": [
+          "Biomed",
+          "Marine",
+          "Semiconductor"
+        ]
       },
       {
-        "input": "provisioning_lag_ols_vs_l1_vs_trimmed",
-        "answer": "2027-Q3"
+        "input": "dec2027_1mo_soak_cutoff_on_vs_off",
+        "answer": [
+          "Biomed",
+          "Marine",
+          "Semiconductor"
+        ]
       },
       {
-        "input": "mixture_cure_cluster_bootstrap_p05_p95",
-        "answer": "2027-Q3"
+        "input": "nonparametric_2d_kernel_vs_parametric_threshold_mle",
+        "answer": [
+          "Biomed",
+          "Marine",
+          "Semiconductor"
+        ]
       }
     ]
   },
