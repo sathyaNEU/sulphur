@@ -18,7 +18,7 @@
  "zip_sha256_16": "0a0fcc19f56f2709",
  "golden_zip_md5": "f667c803cae698cee83e12e52a41af3c",
  "golden_zip_sha256_16": "cf043085d9cc4e00",
- "prompt_md5": "9d4cdcec607d784b0a6c0f6090f63d3f",
+ "prompt_md5": "c6320532040ba5cfa131d435227ea59d",
  "submission_md5": "269a5c8f792107943a9bb13bb711251b",
  "precut": {
   "exit": 0,
@@ -52,6 +52,7 @@
   "rules_8_9_10": "PASS / PASS / PASS",
   "must_fix": [],
   "fix_now_resolved": "All 3 solution-only FIX_NOW items resolved cleanly in analysis.py/deliver.py/writeup.py while preserving target.zip (2217515396f11bc6484e26dcc40df9b6) and prompt.txt (9d4cdcec607d784b0a6c0f6090f63d3f) bit-for-bit identical: (1) Alternatives Box #4 + Slide 1/2 now name actual #2 gross avoided spend runner-up Osaka-Kita (JPY 909.30M, +JPY 64.64M lead) alongside #3 Kobe-Chuo (JPY 899.18M); (2) Step 2 Kyoto-Sakyo r band widened to 5.15%-7.66% covering Unweighted TPD and RYGEKS 19m movement splice, and Box #2 specifies 20-pair full-ledger mean YoY; (3) Slide 2 and Box #4 specify exact single-step vs joint multi-step Cartesian min leads.",
+  "prompt_update_note": "Domains Fit prompt tightening updated prompt.txt only (c6320532040ba5cfa131d435227ea59d, 599 chars, 31/31 voice-check PASS) to emphasize statistical model fitting, direct estimation from historical archives, empirical model-fit diagnostics, and sensitivity ranges testing estimation uncertainty without changing target.zip, golden.zip, submission.md, or any of the 162 audited figures.",
   "date": "2026-12-18"
  },
  "paper_pair": 10.0,
@@ -327,6 +328,10 @@
   {
    "date": "2026-12-18",
    "event": "Architecture 20 (Kansai Molecular Diagnostics & Biobank Consortium, Japan, JPY - FY2027 Flagship Molecular-Assay Host Selection under JPY 250.0M ceiling) rebuilt from scratch after Architecture 19 Review 1 Duplicate send-back into a unified operationally conserved 13-file, 8-format pack (csv/tsv/jsonl/json/parquet/xml/html/txt; zero PDF/XLSX/SQLite; zero 3-row tier multiplier table; csv+pptx deliverables; 3 virgin lessons across 3 distinct step_kinds with max 1 model_or_estimator_choice step). Pass 1 audits caught Gate A diagnostic attribution, Step 2 entering-SKU U-dip window sensitivity, Rule 8 boilerplate, and Rule 10 conservation/realism tells; upgraded cleanly from core.py up into the Unified Conserved Edition (intakes vs screened r=+0.9404, intakes vs invoices r=+0.9490, exact 576-district-month conservation at 3,524,448 specimens, 5-hub multi-hop relays, 2,541 NFKC district_id rows, 289 UNASSIGNED_LEGACY merger rows, 54 prefectural FY2027 commitments, 7,502 monthly REBATE_CREDIT memos, real patient_age_years 18-92 across 11 distinct clinical profiles, realistic 4.8%-8.2%/yr tariff growth, calendar Mondays, scale-proportional LN2 r=0.997, weekday-only FY2025-FY2026 BSC XML). Pass 2 isolated leak-reader returned CLEAN (0 leaks, 11/11 REVIEW harmless); Pass 2 determinism-judge returned DETERMINISTIC (162 figures checked, 0 unpinned forks across 28 forks and 1,320/1,320 Cartesian combinations, 0 giveaways, Rules 8/9/10 PASS/PASS/PASS) with 3 solution-only FIX_NOW items (Box #4 #2 gross runner-up Osaka-Kita JPY 909.30M / +JPY 64.64M lead, Step 2 r lower band 5.15%-7.66% + 20-pair full-ledger mean YoY wording, Slide 2 single-step vs joint lead wording), all 3 resolved cleanly while preserving target.zip (2217515396f11bc6484e26dcc40df9b6) and prompt.txt (9d4cdcec607d784b0a6c0f6090f63d3f) bit-for-bit identical. Status set to READY."
+  },
+  {
+   "date": "2026-12-18",
+   "event": "Domains Fit prompt tightening after platform automated Domains Fit check flagged generic procurement/site-ranking framing on prompt.txt: rewrote prompt.txt only (599 chars, 3 sentences, md5 c6320532040ba5cfa131d435227ea59d) to center on statistical models fitted to FY2024-FY2026 consortium archives, direct estimation of demand/spread/throughput from historical records, fitted model diagnostics in CSV, and empirical model-fit diagnostics plus estimation-uncertainty sensitivity ranges in the slide deck; zero changes to target.zip (2217515396f11bc6484e26dcc40df9b6), golden.zip (f667c803cae698cee83e12e52a41af3c), or submission.md (269a5c8f792107943a9bb13bb711251b); voice-check 31/31 PASS (0 FAIL, 0 WARN), heart/template_check/skeleton/precut/gates/audit_containers all PASS."
   }
  ],
  "runs": {

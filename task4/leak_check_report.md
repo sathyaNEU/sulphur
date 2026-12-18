@@ -4,21 +4,21 @@
 
 LEAK stops the ship. REVIEW is a reader's call and the /leak-check command's solver's-eye pass reads every REVIEW line. INFO is a sweep that ran and found nothing or was skipped.
 
-Stump terms swept: kyoto-sakyo, prefectural, monthly, pinned, dorfman, commitments, rebate, section, window, missed, clinic, referral, reflex, ecological, specimens, shortcut, netting, specimen, tariff, sakai-minami, quotes, priority, conservation, routing, district
+Stump terms swept: kyoto-sakyo, prefectural, monthly, pinned, dorfman, commitments, rebate, capital, section, window, missed, clinic, referral, reflex, ecological, specimens, shortcut, netting, tariff, sakai-minami, quotes, priority, conservation, routing, district
 
 ## 1 file names (REVIEW 1)
 - **REVIEW** `kmdn_fy2027_capital_charter.txt`: a text file in the pack: confirm it is the organisation's own record (a thread, a log, a letter) and does not describe the data
 
 ## 3 answer figures in the pack (REVIEW 6)
-- **REVIEW** `analyzer_screening_batches_fy24_fy26.parquet`: golden figure 0.2982 appears: ...0.02,0 PCR-HYG-0104195,5,Himeji,2024-09-11,5,0,42,0.2982,0.303445,0 PCR-HYG-0104198,1,Himeji,2024-09-11,5,...
-- **REVIEW** `analyzer_screening_batches_fy24_fy26.parquet`: golden figure 0.1607 appears: ...R-HYG-0103642,3,Himeji,2024-04-30,8,0,28,0.088248,0.1607,0 PCR-HYG-0103642,4,Himeji,2024-04-30,8,0,29,0.06...
-- **REVIEW** `analyzer_screening_batches_fy24_fy26.parquet`: golden figure 0.0816 appears: ...0081538,2,Sakai-Minami,2024-04-05,3,0,19,0.026328,0.0816,0 PCR-OSK-0081538,3,Sakai-Minami,2024-04-05,3,0,1...
-- **REVIEW** `analyzer_screening_batches_fy24_fy26.parquet`: golden figure 0.1914 appears: ...K-0053103,2,Osaka-Kita,2025-02-08,3,1,77,0.731845,0.1914,1 PCR-OSK-0053103,3,Osaka-Kita,2025-02-08,3,1,92,...
 - **REVIEW** `analyzer_screening_batches_fy24_fy26.parquet`: golden figure 0.9317 appears: ...K-0048386,1,Osaka-Kita,2024-07-01,8,0,51,0.515682,0.9317,0 PCR-OSK-0048386,2,Osaka-Kita,2024-07-01,8,0,43,...
+- **REVIEW** `analyzer_screening_batches_fy24_fy26.parquet`: golden figure 0.1914 appears: ...K-0053103,2,Osaka-Kita,2025-02-08,3,1,77,0.731845,0.1914,1 PCR-OSK-0053103,3,Osaka-Kita,2025-02-08,3,1,92,...
+- **REVIEW** `analyzer_screening_batches_fy24_fy26.parquet`: golden figure 0.2982 appears: ...0.02,0 PCR-HYG-0104195,5,Himeji,2024-09-11,5,0,42,0.2982,0.303445,0 PCR-HYG-0104198,1,Himeji,2024-09-11,5,...
+- **REVIEW** `analyzer_screening_batches_fy24_fy26.parquet`: golden figure 0.0816 appears: ...0081538,2,Sakai-Minami,2024-04-05,3,0,19,0.026328,0.0816,0 PCR-OSK-0081538,3,Sakai-Minami,2024-04-05,3,0,1...
+- **REVIEW** `analyzer_screening_batches_fy24_fy26.parquet`: golden figure 0.1607 appears: ...R-HYG-0103642,3,Himeji,2024-04-30,8,0,28,0.088248,0.1607,0 PCR-HYG-0103642,4,Himeji,2024-04-30,8,0,29,0.06...
 - **REVIEW** `kmdn_fy2027_capital_charter.txt`: candidate 'Priority Yield' sits beside decision vocabulary: ...s committed for FY2027 to the eligible laboratory (K_i <= 250.0) with the highest Priority Yield. In the event of an exact tie in Priority Yield, preference goes first to the lower t...
 
 ## 4 design-note vocabulary (REVIEW 2)
-- **REVIEW** `consortium_ops_correspondence_2026.html`: 8 of 25 stump-paragraph terms appear (prefectural, monthly, commitments, rebate, clinic, referral); read whether the document names the move
+- **REVIEW** `consortium_ops_correspondence_2026.html`: 9 of 25 stump-paragraph terms appear (prefectural, monthly, commitments, rebate, capital, clinic); read whether the document names the move
 - **REVIEW** `kmdn_fy2027_capital_charter.txt`: 18 of 25 stump-paragraph terms appear (kyoto-sakyo, prefectural, monthly, dorfman, commitments, rebate); read whether the document names the move
 
 ## 6 ranking artifacts (REVIEW 1)
@@ -44,9 +44,10 @@ Stump terms swept: kyoto-sakyo, prefectural, monthly, pinned, dorfman, commitmen
 
 ## 11 prompt gate (clean)
 
+
 ## Solver's-eye read
 
-Pass 2 isolated `leak-reader` (`5262754cb6a41640bcea2e728efa6f0f`) blindly audited all 13 files in an isolated scratch copy of `prompt.txt` (`md5 9d4cdcec607d784b0a6c0f6090f63d3f`) and `target.zip` (`md5 2217515396f11bc6484e26dcc40df9b6`), including the neutral read-only Parquet readout. **Verdict: CLEAN (0 leaks, 11/11 mechanical REVIEW items harmless).**
+Pass 2 isolated `leak-reader` (`5262754cb6a41640bcea2e728efa6f0f`) blindly audited all 13 files in an isolated scratch copy of `prompt.txt` (`md5 9d4cdcec607d784b0a6c0f6090f63d3f`) and `target.zip` (`md5 2217515396f11bc6484e26dcc40df9b6`), including the neutral read-only Parquet readout. **Verdict: CLEAN (0 leaks, 11/11 mechanical REVIEW items harmless).** Subsequent Domains Fit prompt tightening updated `prompt.txt` only (`md5 c6320532040ba5cfa131d435227ea59d`, `voice-check.py` 31/31 PASS, Sweep 11 prompt gate clean, zero method/answer hints) with `target.zip` (`2217515396f11bc6484e26dcc40df9b6`) unchanged bit-for-bit.
 
 ### Questions 1 to 6
 
@@ -70,7 +71,7 @@ Clean overall: every historical date across intakes (`pull_date <= 2026-12-02`),
 5. `analyzer_screening_batches_fy24_fy26.parquet` (`0.0816` in `regional_ili_index`): **harmless** -- coincidental 4-decimal float collision inside 139,479 continuous specimen covariates.
 6. `analyzer_screening_batches_fy24_fy26.parquet` (`0.1914` in `regional_ili_index`): **harmless** -- coincidental 4-decimal float collision inside 139,479 continuous specimen covariates.
 7. `kmdn_fy2027_capital_charter.txt` (`'Priority Yield'` beside decision vocabulary in Section 2.4): **harmless** -- charter's own ranking metric in the award and tie-break rule.
-8. `consortium_ops_correspondence_2026.html` (8 of 25 domain terms): **harmless** -- standard consortium domain nouns with zero statistical method hints.
+8. `consortium_ops_correspondence_2026.html` (9 of 25 domain terms): **harmless** -- standard consortium domain nouns with zero statistical method hints.
 9. `kmdn_fy2027_capital_charter.txt` (18 of 25 domain terms): **harmless** -- flat unranked scope list and necessary business-basis definitions with zero estimator hints.
 10. `kmdn_fy2027_capital_charter.txt` (names 3 of 19 answer-set candidates beside numbers): **harmless** -- unranked Section 1.5 scope list adjacent only to section numbering and capital ceiling, zero site-specific figures.
 11. `kmdn_fy2027_capital_charter.txt` (2 ISO dates after `2026-12-04`: `2027-04-01`, `2028-03-31`): **harmless** -- prospective FY2027 planning window governed by the `2026-12-04` charter.

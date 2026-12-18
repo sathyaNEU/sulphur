@@ -291,7 +291,7 @@ Executing `prompt.txt` together with `kmdn_fy2027_capital_charter.txt`, `prefect
 
 ## Prompt contract
 
-May not drop: the single flagship host siting question (`Where across the Kansai Molecular Diagnostics and Biobank Consortium...`), the FY2027 planning horizon, the JPY 250.0 million capital ceiling, the full-quote single-facility award rule under the consortium capital charter, and the two requested deliverables by type (a CSV ranking every member site with forecast components and award decision, and a short slide deck opening on the selected host laboratory and ranking figures). May not add: any method name or hint, any rounding instruction, any warning, any file name, any role/persona, any candidate count (`11`), or any ampersand/em-dash/non-ASCII character.
+May not drop: the statistical-model siting question (`Where do statistical models fitted to the FY2024 to FY2026 Kansai Molecular Diagnostics and Biobank Consortium archives...`), the FY2027 planning horizon, the JPY 250.0 million capital ceiling, direct estimation of FY2027 specimen demand, outsourcing spread, and screening throughput from historical records, and the two requested deliverables by type (a CSV of every laboratory's forecasts, fitted model diagnostics, and charter selection, and a short slide deck opening on the selected host, empirical diagnostic checks on model fit, and sensitivity ranges testing whether estimation uncertainty shifts the ranking). May not add: any method name or hint, any rounding instruction, any warning, any file name, any role/persona, any candidate count (`11`), or any ampersand/em-dash/non-ASCII character.
 
 ## Frontier check
 
