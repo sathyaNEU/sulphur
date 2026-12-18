@@ -1,18 +1,18 @@
 {
   "task": "task40",
   "project": "sulfur",
-  "architecture": "v2",
+  "architecture": "v4",
   "drawn": "2026-12-18",
-  "slot_note": "v2 complete redesign from scratch under 2026-12-18 rules (unified production SaaS database, honest mixed step kinds with max 1 modeling step, contract_and_operational_memos doc frame, multi_period_forecast combine archetype, written_brief_pack deliverables).",
+  "slot_note": "v4 complete structural rebuild after v3 was blocked by cold duplicate-auditor (OS-31/49/50/51 + 2-3 estimator steps + task1 paid-ads sibling): Isarwerk Software GmbH (Munich/Stuttgart, EUR), operational_records_only doc frame (zero policy PDF), set_over_threshold combine archetype (6 verticals vs 60.0% Q4 2027 Live-CoEdit threshold), md+xlsx deliverables, 100% entity-conserved unified DB (3,427 orgs, 69,273 human editors), 2 genuinely non-modeling steps (transitive Union-Find SSO/OAuth bot closure + PLM dependency-DAG & IT change-freeze replay) plus 1 modeling step (collaboration-graph critical-mass contagion diffusion verified by nonparametric 2D phase-plane kernel).",
   "domain": "product-analytics",
   "client_domain": "product-analytics",
-  "subdomain": "retention-cohort-lifetime-value-modeling",
-  "niche": "UK B2B SaaS multi-quarter contracted net ARR milestone forecasting across parent-subsidiary billing closure, contractual revenue-recognition rules, and multi-year renewal retention modeling",
+  "subdomain": "feature-adoption-diffusion-modeling",
+  "niche": "German enterprise collaborative CAD SaaS multi-vertical FY2027 Live-CoEdit feature adoption forecasting combining transitive multi-hop SSO and headless OAuth bot entity resolution, deterministic PLM dependency-DAG and IT change-freeze eligibility replay, and collaboration-graph critical-mass contagion diffusion modeling",
   "objective": "forecasting",
-  "shape": "02",
-  "decision_type": "date_or_period",
-  "answer_unit": "date_or_period",
-  "answer": "2027-Q3",
+  "shape": "09",
+  "decision_type": "schedule_or_sequence",
+  "answer_unit": "count",
+  "answer": "FY2027 Dedicated CRDT Migration Schedule: 12 shards across Biomed (4), Marine (4), and Semiconductor (4); Defer Aerospace, Civil, PowerGrid to FY2028",
   "answer_source": "task40/generator/core.py (CORE PASS level 5)",
   "gap": [
     "time",
@@ -23,68 +23,68 @@
     "none"
   ],
   "generators": [
-    "G13",
-    "G2",
-    "G19"
+    "G1",
+    "G6",
+    "G14"
   ],
   "gate_g": "forecasting",
-  "calibration_form": "prior_period_close_out",
+  "calibration_form": "existing_book_actuals",
   "stump_strategy": "other",
   "decisive_rule_filed": true,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "close_out_summary",
+  "context_artifact": "planning_thread",
   "stump_class": "analytical",
-  "analyst_test": "A careful but hurried analyst takes raw active subscription run-rates without closing unlinked parent-subsidiary seat-pool shadow shells and bank remittances, books headline CRM multi-year contract values on scheduled start dates without implementation-fee carve-outs, break-clause exclusions, provisioning lag, or sustained-minimum API ratchets, and projects trailing 12-month retention or tenure-based logistic regression onto maturing 36-month contracts, calling 2027-Q1 (reflex/direct/rigorous/hedge) or 2027-Q2 (calibrated) instead of 2027-Q3.",
-  "domain_test": "The call turns on B2B SaaS parent-subsidiary seat-pool billing closure, commercial SaaS covenant recognition of bundled onboarding fees, convenience break clauses, deployment-architecture provisioning lags, and annual API committed-minimum ratchets, and multi-year SaaS subscription renewal walls governed by platform-embedded cure incidence versus discretionary disengagement latency; swapping nouns into another industry breaks every operational mechanism.",
+  "analyst_test": "A careful but hurried analyst skips transitive multi-hop SSO alias collapse and OAuth client_credentials bot filtering (leaving PowerGrid inflated above 60% and Marine crushed below 60%), skips the PLM plugin adapter + IT change-freeze + corporate parent security-group WebSocket dependency DAG (leaving Aerospace and Civil falsely above 60%), and fits standard linear velocity, pooled Bass, or age-only discrete-time survival logit without collaboration-graph critical-mass contagion (leaving newly unlocked Semiconductor and Biomed falsely below 60%), sizing 7 shards ({Aerospace, PowerGrid}, reflex, 10/100) or 15 shards ({Aerospace, Civil, PowerGrid}, rigorous standard, 0/6 verticals right, 10/100) instead of 12 shards across {Biomed, Marine, Semiconductor}.",
+  "domain_test": "The shard count and qualifying vertical set turn on enterprise SaaS multi-hop SSO redirect identity graphs and OAuth client_credentials headless CAD-sync bots, enterprise CAD PLM bridge adapter release schedules interacting with corporate IT change freezes and parent security-group WebSocket allowlists, and collaborative schematic-pod network critical-mass feature contagion; swapping nouns into another industry breaks every operational mechanism.",
   "layer2_family": "field_method",
-  "layer2_pattern": "own:saas-arr-closure-covenant-recognition-mixture-cure-forecast",
+  "layer2_pattern": "own:cad-transitive-sso-plm-dag-freeze-pod-critical-mass-contagion",
   "layer1": [
-    "post-migration billing ledger mixing legacy v1 quarterly seat-pack shadow shells with consolidated v2 parent master agreements alongside generic credit-adjustment lines separating overlap reversals from one-time cluster SLA credits",
-    "partial 32 percent automated billing migration crosswalk paired with corporate legal ownership hierarchy, persistent SSO tenant domain hashes carrying 3.8 percent operational missingness, and bank wire settlement batches",
-    "CRM order-form CSV linked to side-letter enterprise amendment JSONL records overriding convenience break-clause and API ratchet terms alongside historical deployment provisioning logs and daily API burst-cap telemetry",
-    "two domain-authentic unlabelled non-decisive operational exports: relayops_webinar_pipeline_2026.csv and engineering_sprint_velocity_2026.csv"
+    "3,427 enterprise orgs (69,273 canonical human licensed editors) linked into ~85,500 workspace roster rows containing 1/2/3-hop SSO redirect ghost seats (8,177 multi-hop aliases) and 5,008 read-only viewers, plus 8,047 headless OAuth client_credentials CAD-mirror bots emitting sync events with zero interactive cursor telemetry",
+    "deterministic enterprise rollout prerequisite graph across org_registry_2026.csv, org_plugin_dependencies.json (131 missing scanner rows resolved via agent_heartbeat_telemetry_2026.csv), plm_adapter_release_roadmap.json, IT change-freeze calendars, and 2,809 parent security-group approvals empirically verified 100% binding on 1,808 historical blocked release audit rows",
+    "exact 24-month historical unlocked org-level Live-CoEdit adoption trajectories paired with per-org schematic co-authorship clustering coefficients exhibiting an observable +8.32 pp/mo velocity bifurcation between high-clustering and low-clustering orgs at mid-adoption",
+    "two domain-authentic unlabelled non-decisive operational exports: cad_render_crash_dumps_2026.csv and enterprise_support_nps_2026.csv"
   ],
-  "stakeholder_role": "Finance and Commercial Covenant Committee",
-  "role_family": "finance_controller",
+  "stakeholder_role": "Platform Engineering and Product Analytics Rollout Team",
+  "role_family": "product_manager",
   "scoring_unit": "per active unit per period",
   "spine": {
-    "file": "billing_ledger_2024_2026.csv",
-    "rows": 63418,
-    "entity": "one row is one subscription invoice or credit-adjustment line item",
-    "grain": "invoice_id x subscription_id x billing_month",
-    "source": "process_mirror: calibrated to UK B2B enterprise SaaS billing, contract order-form, and subscription renewal benchmarks"
+    "file": "workspace_accounts_snapshot_2026_12.csv",
+    "rows": 85500,
+    "entity": "one row is one workspace account (canonical human editor, SSO alias shell, or read-only share-link viewer) linked to one of 3,427 enterprise organisations",
+    "grain": "account_id x org_id",
+    "source": "process_mirror: calibrated to German enterprise collaborative CAD SaaS identity graphs, PLM release governance, and multi-seat feature diffusion benchmarks"
   },
-  "forum": "funder_or_donor",
-  "forcing_event": "budget_or_appropriation",
+  "forum": "operations_desk",
+  "forcing_event": "launch_or_rollout",
   "org_family": "software_or_platform",
   "world": {
-    "geography": "Manchester, London, and Edinburgh, United Kingdom",
-    "currency": "GBP",
-    "org_type": "B2B SaaS workflow and API observability platform",
+    "geography": "Munich and Stuttgart, Germany",
+    "currency": "EUR",
+    "org_type": "Enterprise browser-based collaborative CAD and schematic design SaaS platform",
     "invented_names": [
-      "Alderbrook Systems Ltd",
-      "RelayOps"
+      "Isarwerk Software GmbH",
+      "KantenCAD Cloud"
     ],
     "people": [
-      "Anna Thomas",
-      "Francesca Edwards",
-      "Roger Burgess",
-      "Kirsty Harrison",
-      "Joe Pearson",
-      "Vincent Walters"
+      "Gislinde Sontag",
+      "Dunja Margraf",
+      "Ingbert Rust",
+      "Silvana Keudel",
+      "Waldemar Roskoth",
+      "Iwona Gerlach"
     ]
   },
   "deliverables": [
-    "alderbrook_fy2027_arr_forecast_memo.docx",
-    "alderbrook_fy2027_arr_model.xlsx"
+    "isarwerk_fy2027_coedit_forecast.md",
+    "isarwerk_fy2027_coedit_model.xlsx"
   ],
   "opening_move": "question-first",
-  "question_form": "when",
-  "driver": "Pinpointing the first forward fiscal quarter in which recognized contracted net recurring revenue crosses a binding lender covenant line multiplies a reconciled year-end opening recurring base by a forecast cumulative installed-base net dollar retention path and adds contractually recognized quarterly additions; any two shortcuts across multi-ledger parent-child billing closure, contractual recognition boundary replay, or mixture-cure multi-year renewal modeling shift the crossing quarter away from the true quarter.",
-  "driver_concrete": "Forecasting Alderbrook Systems Ltd FY2027 quarterly Recognized Contracted Net ARR via ARR(q) = B0 * R_net(q) + N_contracted(q) against the GBP 42.00M Series C Tranche B covenant milestone combines multi-ledger parent-subsidiary seat-pool and bank-remittance closure (B0 = GBP 36.92M), contractual PS carve-out, break-clause, provisioning-slippage, and sustained-3-month-minimum API ratchet recognition (N_contracted Q1-Q4 = GBP 1.74M / 4.92M / 10.23M / 14.80M), and unpartitioned 6-feature Joint Mixture-Cure Renewal-Gate & Posterior-Embeddedness Expansion MLE (R_net Q1-Q4 = 0.9597 / 0.9154 / 0.8939 / 0.8712), crossing GBP 42.00M first in 2027-Q3 (GBP 43.22M).",
-  "stump": "Standard and rigorous workflows call 2027-Q1 (reflex, direct, rigorous, hedge: 10/100), 2027-Q2 (calibrated: 35/100), or No FY2027 Trigger (generous, cutoff: 10/100), and losing any two hard steps flips the milestone quarter and caps the v6 rubric at 35/100.",
-  "answer_shape": "forecast-bands-drivers",
+  "question_form": "how-many",
+  "driver": "Sizing how many Dedicated CRDT Sync-Cluster shards to commission for Q4 2027 across enterprise verticals reaching a 60.0% collaborative feature adoption standard combines transitive multi-hop SSO and headless OAuth bot seat reconciliation, deterministic PLM dependency-DAG and IT change-freeze eligibility replay, and collaboration-graph critical-mass contagion diffusion modeling; dropping any single hard step flips two or more verticals across the 60.0% line and yields a distinct wrong shard count.",
+  "driver_concrete": "Sizing Isarwerk Software GmbH KantenCAD Cloud FY2027 Q4 Dedicated CRDT Sync-Cluster shards (1 shard per 2,500 projected active Live-CoEdit seats, rounded up per vertical reaching 60.0% human licensed-seat adoption) combines Union-Find 1/2/3-hop SSO closure and OAuth client_credentials bot exclusion (clean Dec 2026 baseline: PowerGrid 17.72%, Marine 24.35%, Aerospace 9.35%), deterministic PLM bridge + IT change-freeze + BYOK KMS + corporate parent security-group WebSocket DAG replay (FY2027 Q4 eligibility: Aerospace 51.75%, Civil 52.12%, Marine 94.79%, Semiconductor 92.87%, Biomed 94.27%, PowerGrid 94.89%), and collaboration-graph critical-mass contagion diffusion (12m post-unlock adoption: Semiconductor 82.41%, Biomed 80.39%, PowerGrid 24.64%), sizing 12 shards across {Biomed (4), Marine (4), Semiconductor (4)} and excluding {Aerospace, Civil, PowerGrid}.",
+  "stump": "Standard and rigorous workflows miss 2+ steps and produce wrong shard counts: reflex sizes 7 shards ({Aerospace, PowerGrid}, 10/100), rigorous standard sizes 15 shards ({Aerospace, Civil, PowerGrid}, 10/100), drop-S1 sizes 11 or 16 shards, drop-S2 sizes 21 shards, and drop-S3 sizes 7 shards.",
+  "answer_shape": "schedule-capacity",
   "weight": "assembly",
   "chain_signature": [
     "assembly-reconciliation",
@@ -93,20 +93,22 @@
     "validation",
     "forecasting"
   ],
-  "results": "R1 Reconciled 31 Dec 2026 Opening Base ARR B0 = GBP 36.92M (Enterprise GBP 14.71M, double-counted shadow-shell overlap stripped GBP 3.05M), R2 FY2027 Q1-Q4 Recognized Contracted Additions N_contracted = GBP 1.74M / 4.92M / 10.23M / 14.80M, R3 FY2027 Q1-Q4 Cumulative Installed-Base Net Dollar Retention R_net = 0.9597 / 0.9154 / 0.8939 / 0.8712 via unpartitioned 6-feature Joint Mixture-Cure Renewal-Gate MLE, R4 First FY2027 quarter crossing GBP 42.00M Series C covenant milestone = 2027-Q3 (GBP 43.22M, honest range GBP 42.95M to 43.49M).",
-  "one_fact_test": "Naming any single step mechanism leaves 4 dependent operational steps across Alderbrook's coupled SaaS tables and fails the coded 1-fact shortcut (0% kept on Step 1, 0% on Step 2, 50% on Step 3 while missing the call); fixing any one stump alone on the reflex route rescues at most 25 points (35/100 total).",
+  "results": "R1-R3 Reconciled 31 Dec 2026 human active Live-CoEdit baseline rates (PowerGrid 17.72%, Marine 24.35%, Aerospace 9.35%), R4-R5 Deterministic FY2027 Q4 operational org eligibility share (Aerospace 51.75%, Civil 52.12%), R6-R7 Conditional 12-month post-unlock Live-CoEdit adoption via collaboration-graph critical-mass contagion (Semiconductor 82.41%, Biomed 80.39%), Recommendation qualifying set >= 60.0% = {Biomed, Marine, Semiconductor}.",
+  "one_fact_test": "Naming any single step mechanism leaves 3 to 4 dependent operational steps across Isarwerk's coupled tables and fails the coded 1-fact shortcut (0% kept on Step 1 via 1-hop SSO JOIN, 0% on Step 2 via planned/KMS dates, 0% on Step 3 via pooled Bass, all missing the call); fixing any one stump alone on the reflex route rescues at most 25 points (35/100 total).",
   "strategy_label": "UNTESTED",
   "mechanism_source": "design_note",
   "differentiation": {
-    "saas_covenant_arr_trajectory": "Unified UK B2B SaaS operational database combining multi-ledger parent-subsidiary bank-settlement reconciliation, contractual SaaS covenant recognition and API ratchet replay, and a single Joint Mixture-Cure Renewal-Gate & Expansion MLE forecasting a multi-quarter ARR covenant crossing.",
-    "task20": "Task40 v2 forecasts a B2B SaaS multi-quarter contracted ARR covenant milestone from reconciled parent-subsidiary billing closure, contractual PS/break-clause/provisioning/ratchet recognition, and mixture-cure multi-year renewal modeling rather than stress-replayed hedge cash outflows."
+    "cad_coedit_threshold_diffusion": "Unified German enterprise CAD SaaS production database (`operational_records_only`, zero policy PDF) combining exact transitive multi-hop SSO and headless OAuth bot closure, deterministic PLM dependency-DAG and IT change-freeze rollout replay, and collaboration-graph critical-mass contagion diffusion (cross-checked by nonparametric 2D phase-plane velocity) to identify verticals crossing 60.0% Q4 2027 adoption.",
+    "task38": "Task40 v4 forecasts enterprise CAD feature adoption across six verticals from transitive SSO/bot graph closure, PLM dependency-DAG change-freeze replay, and schematic-pod critical-mass contagion (`operational_records_only`, `md+xlsx`) rather than banking credit loss monitoring.",
+    "ag_task5": "Task40 v4 forecasts multi-vertical CAD feature diffusion via transitive SSO closure, PLM dependency-DAG replay, and collaboration-graph critical-mass contagion rather than human-factors operator latency diagnosis.",
+    "task1": "Task40 v4 models enterprise CAD feature rollout eligibility and within-org collaboration-graph contagion (`operational_records_only`, `set_over_threshold`, `md+xlsx`) with zero paid marketing channels, zero ad spend, and zero subscription LTV."
   },
   "lineage": [
     {
       "architecture": "v1",
       "date": "2026-12-18",
-      "fate": "voided on 2026-12-18 (runs/v1_void/run1.md): Run 1 cracked Burtless-Hausman smeared-kink Step 2 as reflex R292 and landed Dial-240 at 0.48 holistic / 50.0 triage; v1 also failed the upgraded 2026-12-18 portfolio_audit.py gate on 6/6 blocks (3x estimator_recovery, disjoint _draw_*_panel generators, tier_or_dial_substitution, policy_pdf_plus_param_file).",
-      "driver": "Ranking four candidate FY2027 commercial allowance packages on multiplicative net recurring margin fails whenever two or more of cross-department strategic spillover attribution, two-error smeared-kink tariff surplus estimation, and two-sided inaction-band paid-seat renewal expansion are replaced by standard regression, empirical exceedance, or memoryless survival shortcuts.",
+      "fate": "voided on 2026-12-18 (runs/v1_void/run1.md): Run 1 cracked Burtless-Hausman Step 2 as reflex R292 and landed Dial-240 at 0.48 holistic / 50.0 triage; v1 also failed upgraded 2026-12-18 portfolio_audit.py on 6/6 blocks.",
+      "driver": "Ranking four candidate FY2027 commercial allowance packages on multiplicative net recurring margin via three structural econometric estimators.",
       "skeleton": {
         "combination_structure": "policy_dial_or_rule_optimization",
         "decision_form": "rank_n_name_one",
@@ -145,6 +147,97 @@
           "unused_distractor"
         ]
       }
+    },
+    {
+      "architecture": "v2",
+      "date": "2026-12-18",
+      "fate": "voided on 2026-12-18 (runs/v2_void/run1.md): Platform Run 1 scored 91.67 strict / 100.0 counterfactual (2027-Q3, GBP 43.49M) because PDF memos codified filter rules verbatim (R297, R298) and cell-saturating Logit+OLS cancelled opposite-signed 36m errors (R299).",
+      "driver": "Pinpointing the first forward fiscal quarter in which recognized contracted net recurring revenue crosses a binding lender covenant line.",
+      "skeleton": {
+        "combination_structure": "multiplicative_or_ratio_composition",
+        "decision_form": "forecast_figure_with_range",
+        "answer_pattern": "no_single_correction_clears",
+        "step_kinds": [
+          "reconciliation_or_entity_linkage",
+          "definition_or_measurement_judgment",
+          "model_or_estimator_choice"
+        ],
+        "lessons": [
+          "parent_subsidiary_seat_pool_and_credit_closure",
+          "contractual_milestone_and_ratchet_recognition_boundary",
+          "mixture_cure_embeddedness_renewal_gate_forecast"
+        ],
+        "mechanisms": [
+          "parent_child_seat_pool_bank_remittance_closure",
+          "psa_break_clause_provisioning_and_api_ratchet_replay",
+          "joint_mixture_cure_renewal_gate_expansion_mle"
+        ],
+        "detection": [
+          "control_total_gap",
+          "document_defines_estimand",
+          "residual_by_subgroup"
+        ],
+        "moves": [
+          "multi_ledger_remittance_and_seat_pool_closure",
+          "contract_amendment_provisioning_and_ratchet_replay",
+          "joint_mixture_cure_renewal_gate_expansion_mle"
+        ],
+        "file_roles": [
+          "primary_record",
+          "second_grain_source",
+          "reference_register",
+          "crosswalk_or_migration_map",
+          "changeover_note",
+          "event_timeline",
+          "notes_file_or_email",
+          "unused_distractor"
+        ]
+      }
+    },
+    {
+      "architecture": "v3",
+      "date": "2026-12-18",
+      "fate": "blocked at Stage 2 design audit (duplicate_audit_report.md): Harbourline Digital AU paid-acquisition + GPU queue + shared-frailty LTV blocked on 4 tests (OS-31/49/50/51 closed strategies, dishonest Step 2 estimator relabel, uncoupled Stream 2 vs Stream 3 counts, and task1 paid-ads + task40 v1 csv+xlsx collision). Abandoned before Stage 3.",
+      "driver": "Selecting one of four AUD 6.00M H1 2027 growth initiatives via paid-to-organic geo conservation, GPU queue latency conversion collapse, and shared-frailty LTV.",
+      "skeleton": {
+        "combination_structure": "multiplicative_or_ratio_composition",
+        "decision_form": "pick_one_of_few_options",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "step_kinds": [
+          "attribution_or_causal_analysis",
+          "decision_or_tradeoff_analysis",
+          "model_or_estimator_choice"
+        ],
+        "lessons": [
+          "paid_to_organic_geo_pause_conservation",
+          "render_cluster_queue_congestion_conversion_collapse",
+          "shared_frailty_correlated_competing_risk_ltv"
+        ],
+        "mechanisms": [
+          "geo_week_pause_paid_organic_signup_conservation",
+          "gpu_render_cluster_queue_latency_conversion_collapse",
+          "shared_frailty_competing_risk_multiseat_ltv_mle"
+        ],
+        "detection": [
+          "natural_experiment_in_record",
+          "layout_or_physics",
+          "residual_by_subgroup"
+        ],
+        "moves": [
+          "geo_week_total_signup_pause_conservation",
+          "gpu_queue_latency_and_nonlinear_conversion_replay",
+          "shared_frailty_competing_risk_quadrature_mle"
+        ],
+        "file_roles": [
+          "primary_record",
+          "second_grain_source",
+          "reference_register",
+          "quotes_or_costs",
+          "event_timeline",
+          "notes_file_or_email",
+          "unused_distractor"
+        ]
+      }
     }
   ],
   "lineage_shells": [
@@ -152,53 +245,62 @@
       "question form": "what",
       "second-sentence opener": "rule",
       "deliverable set": "csv+xlsx"
+    },
+    {
+      "question form": "when",
+      "second-sentence opener": "our",
+      "deliverable set": "docx+xlsx"
+    },
+    {
+      "question form": "what",
+      "second-sentence opener": "using",
+      "deliverable set": "csv+xlsx"
     }
   ],
-  "notes": "Level 5 (3/3 hard independent steps across 3 distinct honest step_kinds with max 1 modeling step, profile=pairs, corelib CORE PASS level 5). Unified coupled UK B2B SaaS database (3,847 existing 2022-2026 orgs + 518 prospective FY2027 new-logo orgs, domain-native workspace telemetry, unpartitioned 6-feature Mixture-Cure MLE + 12-variant battery), contract_and_operational_memos doc frame, multi_period_forecast combine archetype, written_brief_pack (docx+xlsx) deliverables.",
+  "notes": "Level 5 (3/3 hard independent steps across 3 distinct honest step_kinds with EXACTLY 1 modeling step, profile=each, corelib CORE PASS level 5, 36/36 PASS). Unified 100% entity-conserved German CAD SaaS database (Isarwerk Software GmbH / KantenCAD Cloud, 3,427 orgs, 2,809 corporate parents, 69,273 human editors), operational_records_only doc frame (zero policy PDF), set_over_threshold combine archetype, md+xlsx deliverables, zero OS-01..OS-55, zero BP-01..BP-20, nonparametric 2D phase-plane convergence.",
   "skeleton": {
-    "combination_structure": "multiplicative_or_ratio_composition",
-    "decision_form": "forecast_figure_with_range",
-    "answer_pattern": "no_single_correction_clears",
+    "combination_structure": "constrained_allocation_or_schedule",
+    "decision_form": "timing_or_schedule_choice",
+    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
     "step_kinds": [
       "reconciliation_or_entity_linkage",
       "definition_or_measurement_judgment",
       "model_or_estimator_choice"
     ],
     "lessons": [
-      "parent_subsidiary_seat_pool_and_credit_closure",
-      "contractual_milestone_and_ratchet_recognition_boundary",
-      "mixture_cure_embeddedness_renewal_gate_forecast"
+      "transitive_sso_alias_and_headless_bot_closure",
+      "enterprise_plm_dependency_dag_freeze_replay",
+      "collaboration_graph_critical_mass_contagion"
     ],
     "mechanisms": [
-      "parent_child_seat_pool_bank_remittance_closure",
-      "psa_break_clause_provisioning_and_api_ratchet_replay",
-      "joint_mixture_cure_renewal_gate_expansion_mle"
+      "union_find_multihop_sso_and_oauth_bot_closure",
+      "plm_adapter_it_freeze_parent_sec_dag_replay",
+      "schematic_pod_critical_mass_phase_plane_diffusion"
     ],
     "detection": [
-      "control_total_gap",
-      "document_defines_estimand",
+      "conflict_marker_in_linked_pairs",
+      "flow_step_at_dated_operation",
       "residual_by_subgroup"
     ],
     "moves": [
-      "multi_ledger_remittance_and_seat_pool_closure",
-      "contract_amendment_provisioning_and_ratchet_replay",
-      "joint_mixture_cure_renewal_gate_expansion_mle"
+      "transitive_sso_union_find_and_oauth_bot_closure",
+      "plm_dependency_dag_and_it_freeze_calendar_replay",
+      "clustering_threshold_contagion_phase_plane_forecast"
     ],
     "file_roles": [
       "primary_record",
-      "second_grain_source",
       "reference_register",
       "crosswalk_or_migration_map",
       "changeover_note",
+      "calendar_or_closures",
       "event_timeline",
-      "notes_file_or_email",
       "unused_distractor"
     ]
   },
-  "registered": "2026-12-18T16:24:53Z",
+  "registered": "2026-12-18T20:44:00Z",
   "shell": {
-    "question form": "when",
-    "second-sentence opener": "our",
-    "deliverable set": "docx+xlsx"
+    "question form": "how-many",
+    "second-sentence opener": "forecast",
+    "deliverable set": "md+xlsx"
   }
 }

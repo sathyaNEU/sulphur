@@ -1,122 +1,53 @@
 {
   "task": "task40",
-  "status": "READY",
-  "stage": 5,
-  "architecture": 2,
+  "status": "DESIGN",
+  "stage": 2,
+  "architecture": 4,
   "domain": "product-analytics",
-  "subdomain": "retention-cohort-lifetime-value-modeling",
+  "subdomain": "feature-adoption-diffusion-modeling",
   "objective": "forecasting",
   "drawn": "2026-12-18",
-  "ready_at": "2026-12-18",
   "core_level": 5,
-  "call": "2027-Q3",
-  "milestone_gbp_m": 42.0,
-  "combine_arr_gbp_m": {
-    "2027-Q1": 37.169,
-    "2027-Q2": 38.713,
-    "2027-Q3": 43.224,
-    "2027-Q4": 46.957
+  "call": "12 Dedicated CRDT Sync-Cluster shards (Biomed 4, Marine 4, Semiconductor 4)",
+  "threshold": 0.6,
+  "seats_per_shard": 2500,
+  "combine_q4_2027_adoption": {
+    "Aerospace": 0.4356,
+    "Marine": 0.8811,
+    "Semiconductor": 0.748,
+    "Civil": 0.4207,
+    "Biomed": 0.747,
+    "PowerGrid": 0.5406
   },
-  "honest_range_q3_gbp_m": [42.95, 43.34],
   "chain": {
     "Step1": {
-      "label": "Reconciled 31 Dec 2026 Installed-Base Opening ARR B0 (GBP M)",
+      "label": "Transitive Multi-Hop SSO Alias Collapse & OAuth Headless-Bot/Viewer Human Baseline Closure (31 Dec 2026)",
       "kind": "reconciliation_or_entity_linkage",
       "values": {
-        "S1_B0_total": 36.9159,
-        "S1_B0_enterprise": 14.7092,
-        "S1_overlap_stripped": 3.045
+        "F1_S1_power_2026": 0.1772,
+        "F2_S1_marine_2026": 0.2435,
+        "F3_S1_aero_2026": 0.0935
       },
       "share": 25.0
     },
     "Step2": {
-      "label": "FY2027 Q1-Q4 Contractually Recognized New-Logo, Ramp & API Ratchet Additions N_contracted (GBP M)",
+      "label": "Deterministic Org-Level PLM Dependency-DAG, IT Change-Freeze, BYOK KMS & Parent Security-Group Eligibility Replay (Q4 2027)",
       "kind": "definition_or_measurement_judgment",
       "values": {
-        "S2_N_Q1": 1.7413,
-        "S2_N_Q2": 4.9197,
-        "S2_N_Q3": 10.225,
-        "S2_N_Q4": 14.7956
+        "F4_S2_aero_elig": 0.5175,
+        "F5_S2_civil_elig": 0.5212
       },
       "share": 25.0
     },
     "Step3": {
-      "label": "FY2027 Q1-Q4 Installed-Base Cumulative Net Dollar Retention Path R_net via Unpartitioned 6-Feature Joint Mixture-Cure Renewal-Gate MLE",
+      "label": "Collaboration-Graph Critical-Mass Contagion Diffusion Modeling (Conditional 12m Post-Unlock Adoption)",
       "kind": "model_or_estimator_choice",
       "values": {
-        "S3_NDR_Q1": 0.9597,
-        "S3_NDR_Q2": 0.9154,
-        "S3_NDR_Q3": 0.8939,
-        "S3_NDR_Q4": 0.8712
+        "F6_S3_semi_12m": 0.8241,
+        "F7_S3_biomed_12m": 0.8039
       },
       "share": 25.0
     }
-  },
-  "artifacts": {
-    "prompt_txt_md5": "f752f1f82a3318d505d523236e07c36d",
-    "target_zip_md5": "0b2e876b255fe6d545bf1e3b695ecd74",
-    "submission_md_md5": "adf338f5564f1b2d67b9424c52ef1228",
-    "design_note_md5": "d3a35b68c6380b379b7c540e8a5dbaf2",
-    "core_py_md5": "ae9654d37210ea587124035d5cd9b785",
-    "card_json_md5": "2ac7c822a5a4d6c8c11838c1de1d96ed",
-    "target_files": 17,
-    "golden_files": [
-      "golden/alderbrook_fy2027_arr_forecast_memo.docx",
-      "golden/alderbrook_fy2027_arr_model.xlsx"
-    ]
-  },
-  "gates": {
-    "precut": {"exit": 0, "date": "2026-12-18"},
-    "effort": {"exit": 0, "date": "2026-12-18"},
-    "tells": {"exit": 0, "date": "2026-12-18"},
-    "figures": {"exit": 0, "date": "2026-12-18"},
-    "stump": {"exit": 0, "date": "2026-12-18"},
-    "steps": {"exit": 0, "date": "2026-12-18"},
-    "containers": {"exit": 0, "fail": 0, "warn": 0, "date": "2026-12-18"},
-    "surface": {"exit": 0, "date": "2026-12-18"},
-    "template_check": {"exit": 0, "max_axes": "2/7", "date": "2026-12-18"},
-    "portfolio_audit": {"exit": 0, "nearest_sim": 0.12, "date": "2026-12-18"},
-    "dup_audit": {"exit": 0, "verdict": "UNIQUE", "date": "2026-12-18"},
-    "checks": {"exit": 0, "passed": 58, "date": "2026-12-18"},
-    "verify": {"exit": 0, "date": "2026-12-18"},
-    "rebuild": {"exit": 0, "byte_identical": true, "date": "2026-12-18"},
-    "cut": {"exit": 0, "date": "2026-12-18"},
-    "voice_check": {"exit": 0, "date": "2026-12-18"}
-  },
-  "duplicate_audit": {
-    "mode": "pack",
-    "verdict": "UNIQUE",
-    "tests_passed": "7/7",
-    "report": "duplicate_audit_report.md",
-    "target_zip_md5": "0b2e876b255fe6d545bf1e3b695ecd74",
-    "date": "2026-12-18"
-  },
-  "leak": {
-    "verdict": "CLEAN",
-    "report": "leak_check_report.md",
-    "pass": 2,
-    "date": "2026-12-18"
-  },
-  "judge": {
-    "mode": "determinism",
-    "verdict": "DETERMINISTIC",
-    "disposition": "APPROVE",
-    "mismatches": 0,
-    "unpinned_forks": 0,
-    "forks_tested": 17,
-    "report": "determinism_check_report.md",
-    "date": "2026-12-18"
-  },
-  "prompt_rewritten": false,
-  "effort": {
-    "profile": "pairs",
-    "quick_score": 10.0,
-    "careful_score": 16.2,
-    "thorough_score": 100.0,
-    "pair_estimate": 16.2,
-    "single_step_lost_score": 75.0,
-    "pair_steps_lost_score": 35.0,
-    "largest_single_hint": "2 of 7 results (25 pts -> 35/100)"
   },
   "runs": {
     "void": [
@@ -127,9 +58,15 @@
         "holistic_report": "runs/v1_void/holistic_check_v6.md",
         "triage_report": "runs/v1_void/triage.md",
         "reason": "v1 Gen-2 3-estimator recipe voided: Run 1 cracked Burtless-Hausman Step 2 (reflex R292) and landed Dial-240 at 0.48 holistic / 50.0 strict triage; v1 also failed upgraded 2026-12-18 portfolio_audit.py on 6/6 blocks."
+      },
+      {
+        "architecture": 2,
+        "date": "2026-12-18",
+        "file": "runs/v2_void/run1.md",
+        "triage_report": "runs/v2_void/triage.md",
+        "reason": "v2 Alderbrook UK SaaS covenant ARR voided: Platform Run 1 scored 91.67 strict / 100.0 counterfactual (2027-Q3, GBP 43.49M) because PDF memos codified filter rules verbatim (R297, R298) and cell-saturating Logit+OLS cancelled opposite-signed 36m errors (R299)."
       }
     ]
   },
-  "resume": "Author voice-check rewrite of prompt.txt (python3 .claude/skills/guide-to-prompt/voice-check.py task40 --rewrite), upload task40/prompt.txt + task40/target.zip + task40/golden.zip + task40/submission.md blocks to platform, then run /triage-runs task40 on the platform response.",
-  "notes": "READY (task40 v2): Alderbrook Systems Ltd (UK, GBP) unified production SaaS database (3,847 existing + 518 prospective orgs, 17 shipped files, 2 golden deliverables), 3/3 Level-5 hard independent steps (reconciliation_linkage + rule_definition_judgment + single modeling step: unpartitioned 6-feature Joint Mixture-Cure Renewal-Gate & Expansion MLE), contract_and_operational_memos doc frame, multi_period_forecast combine archetype, written_brief_pack deliverables. All Stage 4 cold reviews green: leak-reader CLEAN, duplicate-auditor UNIQUE (7/7), determinism-judge DETERMINISTIC / APPROVE."
+  "notes": "Stage 2 DESIGN (task40 v4): Isarwerk Software GmbH (Munich/Stuttgart, EUR) KantenCAD Cloud FY2027 Live-CoEdit adoption threshold forecast, 3/3 Level-5 independent hard steps (profile=each, CORE PASS level 5, rigorous=10/100 exact complement), operational_records_only doc frame, set_over_threshold combine, md+xlsx deliverables, zero OS-01..OS-55, zero BP-01..BP-20."
 }

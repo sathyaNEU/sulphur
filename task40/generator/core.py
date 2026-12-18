@@ -1,1488 +1,1281 @@
 #!/usr/bin/env python3
-"""task40/generator/core.py -- Unified Coupled Production SaaS Database & Core Proof (Architecture v2).
-
-World: Alderbrook Systems Ltd (Manchester / London / Edinburgh, UK; GBP; as-of 31 December 2026).
-Product: RelayOps (B2B SaaS workflow & API observability platform).
-Decision: Identify the first FY2027 quarter (2027-Q1 to 2027-Q4, or No FY2027 Trigger) in which
-Recognized Contracted Net ARR reaches or exceeds the GBP 42.00M Series C Tranche B milestone.
-
-Combine equation (multi_period_trajectory_or_timing / multiplicative_or_ratio_composition):
-    ARR(q) = B0 * R_net(q) + N_contracted(q),   q in {2027-Q1, 2027-Q2, 2027-Q3, 2027-Q4}
-
-Three genuinely distinct, independent Level-5 hard steps on ONE unified coupled SaaS lifecycle database:
-  - Step 1 (reconciliation_or_entity_linkage): Reconciled 31 Dec 2026 Opening Base ARR (B0) via
-    parent-subsidiary seat-pool ownership closure, bank remittance settlement matching, credit-memo
-    classification (overlap reversals vs one-time P1 SLA outage credits), and proration annualization.
-  - Step 2 (definition_or_measurement_judgment): FY2027 Q1-Q4 Contractually Recognized New-Logo,
-    Multi-Year Ramp, and Annual Committed-Minimum API Ratchet Additions (N_contracted(q)) under the
-    Series C Covenant & RevOps ARR Recognition Memo (bundled PS carve-out, unwaived 90-day break
-    clauses, deployment-architecture provisioning slippage, and sustained 3-month minimum ratchets).
-  - Step 3 (model_or_estimator_choice -- ONLY modeling/estimation step): FY2027 Q1-Q4 Cumulative
-    Installed-Base Net Dollar Retention Path (R_net(q)) via unpartitioned 6-feature Joint Mixture-Cure
-    Renewal-Gate & Posterior-Embeddedness Expansion MLE separating platform-embedded cure incidence
-    from accelerating discretionary disengagement latency across 12m, 24m, and maturing 36m renewal walls.
 """
+task40 v4 Stump Core: Isarwerk Software GmbH (Munich & Stuttgart, Germany; EUR)
+Product: KantenCAD Cloud (Browser-Based Collaborative Engineering Schematic & CAD Platform)
+Feature Rollout: Live-CoEdit (Real-Time Multi-Engineer CRDT Collaborative Editing)
+Domain / Objective: product-analytics (feature-adoption-diffusion-modeling) / forecasting
+Doc Frame: operational_records_only (release notes, Slack/email ops threads, production DB tables; ZERO policy PDF)
+Combine Archetype / Decision Form: set_over_threshold (`lines` in corelib.py: 6 APAC/EU enterprise verticals vs 60.0% Q4 2027 threshold)
+Deliverables: md+xlsx (`isarwerk_fy2027_coedit_forecast.md` + `isarwerk_fy2027_coedit_model.xlsx`)
+Profile: each (3/3 Level-5 independent hard steps; each single step dropped flips the qualifying set to a distinct wrong set!)
+
+ONE Unified, 100% Entity-Conserved Production Database (`build_isarwerk_production_db`):
+  - 3,427 active enterprise organisations (`ORG-0001`..`ORG-3427`) across 6 engineering verticals:
+      Aerospace (543), Marine (518), Semiconductor (589), Civil (614), Biomed (576), PowerGrid (587)
+  - Grouped into 2,809 corporate parent security groups (`PSEC-0001`..`PSEC-2809`)
+  - Exact integer conservation across ALL tables: every licensed human editor, multi-hop SSO alias (1/2/3-hop),
+    read-only share-link viewer, headless OAuth client_credentials CAD-mirror bot, project co-authorship pod
+    clustering coefficient, 2025-2026 release-audit block event, and monthly Live-CoEdit session belongs to the
+    exact same 3,427 organisations with zero cross-table contradictions.
+
+Three Independent Hard Steps (EXACTLY ONE modeling step; ZERO OS-01..OS-55; ZERO BP-01..BP-20):
+  Step 1 (`reconciliation_or_entity_linkage`, 100% NON-MODELING deterministic graph/auth closure):
+      Multi-hop transitive SSO alias collapse (Union-Find over 1/2/3-hop redirect chains in `sso_redirect_log.csv`)
+      + headless OAuth `client_credentials` CAD-sync service-account exclusion (`auth_gateway_audit.tsv` + zero
+      interactive cursor telemetry) + read-only share-link viewer seat exclusion (`org_license_entitlements.csv`).
+      Opens BOTH PowerGrid (bots inflate raw baseline -> false positive) AND Marine (2/3-hop ghost aliases + viewers
+      bloat raw denominator -> false negative).
+  Step 2 (`definition_or_measurement_judgment`, 100% NON-MODELING deterministic operational DAG replay):
+      Org-level Live-CoEdit operational eligibility replay (`t_unlock`) combining scheduled v4.2 client upgrades,
+      active legacy PLM bridge plugin hard-blocks (`org_plugin_dependencies.json` + missing rows resolved via
+      `agent_heartbeat_telemetry.csv` + `plm_adapter_release_schedule.json`), IT change-freeze calendar rollover
+      (`org_it_governance_register.csv`), BYOK KMS cutover, and inherited corporate parent security-group WebSocket
+      allowlist approvals (`parent_sec_group_approvals.jsonl`). Every gate is empirically verified 100% binding in
+      `org_release_audit_log_2025_2026.csv` (zero memo rule checklist!). Opens Aerospace and Civil.
+  Step 3 (`model_or_estimator_choice`, SOLE modeling step):
+      Collaboration-Graph Critical-Mass Contagion Diffusion (`dA_i/dt` phase-transition takeoff when local pod
+      active fraction `cc_i * A_i(t)` crosses threshold `phi*`), fitted on 2025-2026 unlocked org-month trajectories
+      and verified by the observable `+7+ pp/mo` high-cc vs low-cc velocity bifurcation at `A in [0.18, 0.32]`.
+      Five distinct estimators (parametric logistic-threshold MLE, nonparametric 2D local-kernel phase-plane velocity,
+      piecewise-hinge Bass contagion, probit-threshold MLE, and 2026-only MLE) all converge tightly on
+      `{Semiconductor, Biomed, Marine}`, while linear velocity, pooled Bass `(p,q)`, time-only Logit/Weibull, and
+      Ridge/poly-feature regression all miss Semiconductor and Biomed by 20-30 pp.
+"""
+
 import math
 import os
 import sys
 import numpy as np
-from scipy import optimize, stats
+from scipy.optimize import minimize
+from scipy.special import expit
+from scipy.stats import norm as sp_norm
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "..", ".claude", "skills", "stumping"))
+REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(REPO, ".claude", "skills", "stumping"))
 import corelib  # noqa: E402
 
-SEED = 4042026
-QUARTERS = ("2027-Q1", "2027-Q2", "2027-Q3", "2027-Q4")
-MILESTONE_GBP_M = 42.00
+SEED = 4044026
+THRESHOLD = 0.60  # 60.0% Q4 2027 (Dec 2027) human licensed-seat Live-CoEdit adoption threshold
 
-# Standard discrete quarterly seat-pack price grid (creates realistic value/date collisions)
-SEAT_PACK_GRID_QTR_GBP = np.array([3750.0, 7500.0, 12500.0, 18750.0, 25000.0])
+VERTICALS = ["Aerospace", "Marine", "Semiconductor", "Civil", "Biomed", "PowerGrid"]
+VERT_TO_IDX = {v: i for i, v in enumerate(VERTICALS)}
 
-# Calendar quarter indexing: 0 = 2022-Q1, ..., 19 = 2026-Q4; 20 = 2027-Q1, ..., 23 = 2027-Q4
-Q_2024_Q1 = 8
-Q_2026_Q4 = 19
-Q_2027_Q1 = 20
-Q_2027_Q4 = 23
+# Organic non-round enterprise organisation counts across the 6 verticals (total = 3,427)
+VERT_ORG_COUNTS = {
+    "Aerospace": 543,
+    "Marine": 518,
+    "Semiconductor": 589,
+    "Civil": 614,
+    "Biomed": 576,
+    "PowerGrid": 587,
+}
+
+# Time index convention:
+#   m = 0..23  -> 2025-01 .. 2026-12 (historical 24 months, as-of Dec 2026 = m=23)
+#   m = 24..35 -> 2027-01 .. 2027-12 (forecast FY2027, Q4 2027 target = m=35)
+#   m >= 36    -> 2028-01+ (post-FY2027, ineligible throughout FY2027)
+HIST_MONTHS = 24
+TARGET_MONTH = 35  # 2027-12
+
+# PLM Bridge adapters and the exact month their v4.2-compatible adapter ships
+# (Month 34 = Nov 2027 -> misses q4_nov_dec_freeze and rolls to Jan 2028 = m=36!)
+PLM_ADAPTER_SHIP_MONTH = {
+    "none": 0,
+    "SolidWorks_PDM_v4": 10,     # Nov 2025 (already compatible in 2026)
+    "Windchill_v11": 21,         # Oct 2026 (compatible late 2026)
+    "Teamcenter_v2": 34,         # Nov 2027 -> hits Q4 change freeze for frozen orgs -> Jan 2028!
+    "Civil3D_Link_v3": 34,       # Nov 2027 -> hits Q4 change freeze for frozen orgs -> Jan 2028!
+    "Enovia_V6_Legacy": 37,      # Feb 2028 -> blocks all FY2027 regardless of freeze!
+}
+
+# True diffusion physics parameters (used ONLY in data generation of 2025-2026 monthly transitions)
+TRUE_P0 = 0.020        # spontaneous monthly trial hazard
+TRUE_Q_BASE = 0.015    # weak sub-critical word-of-mouth (low-cc PowerGrid plateaus ~42%!)
+TRUE_Q_PEER = 0.620    # post-critical-mass pod contagion surge
+TRUE_PHI_STAR = 0.105  # local pod active fraction critical threshold (cc * A)
+TRUE_SIG_PHI = 0.020   # phase-transition sharpness
 
 
-def _sigmoid(x):
-    x = np.clip(x, -30.0, 30.0)
-    return 1.0 / (1.0 + np.exp(-x))
+def _defer_for_freeze(m, freeze_code):
+    """Apply deterministic enterprise IT change-freeze calendar rollover to a candidate upgrade month."""
+    if m >= 36 or freeze_code == "none":
+        return int(m)
+    cal_mo = (int(m) % 12) + 1  # 1..12
+    if freeze_code == "q4_nov_dec_freeze":
+        if cal_mo in (11, 12):
+            # Rolls over to January of the following year
+            return int(m) + (13 - cal_mo)
+    elif freeze_code == "semi_annual_jun_dec_freeze":
+        if cal_mo == 6:
+            return int(m) + 1  # July
+        if cal_mo == 12:
+            return int(m) + 1  # January next year
+    return int(m)
 
 
-def _feature_matrix(wh_cnt, sso_flag, multi_reg, util_delta, sponsor_turn, esc_tix):
-    """Transform six domain-native workspace telemetry observables into standardized design features."""
-    f0 = (np.log1p(wh_cnt) - 1.35) / 0.70            # log1p(webhook_integrations_cnt)
-    f1 = sso_flag.astype(float)                       # sso_enforced_flag (0/1)
-    f2 = multi_reg.astype(float)                      # multi_region_flag (0/1)
-    f3 = (-util_delta) / 0.12                         # seat utilization contraction severity (higher = worse drop)
-    f4 = sponsor_turn.astype(float)                   # sponsor_turnover_flag (0/1)
-    f5 = (np.log1p(esc_tix) - 0.85) / 0.55            # log1p(escalated_tickets_qtr)
-    return np.column_stack([f0, f1, f2, f3, f4, f5])
+def compute_effective_unlock_month(planned_m, plm_conn, freeze_code, byok_req, kms_m, parent_ws_m, soak_extra=0):
+    """
+    Deterministic org-level operational Dependency-DAG & IT Change-Freeze Rollout Replay (Step 2).
+    Empirically verified 100% binding in `org_release_audit_log_2025_2026.csv`.
+    """
+    m_client = int(planned_m)
+    ship_m = PLM_ADAPTER_SHIP_MONTH[plm_conn]
+    if ship_m > m_client:
+        m_client = ship_m
+    m_client = _defer_for_freeze(m_client, freeze_code)
+    m_kms = int(kms_m) if byok_req else 0
+    m_unlock = max(m_client, m_kms, int(parent_ws_m)) + int(soak_extra)
+    return int(m_unlock)
 
 
-def build_production_saas_database(seed=SEED):
-    """Build ONE unified coupled production SaaS database for Alderbrook Systems Ltd (2022-2027).
+def _true_hazard(A, cc):
+    """True monthly per-non-adopter transition hazard under local pod critical-mass contagion."""
+    gate = expit((cc * A - TRUE_PHI_STAR) / TRUE_SIG_PHI)
+    h = TRUE_P0 + (TRUE_Q_BASE + TRUE_Q_PEER * gate) * A
+    return np.clip(h, 0.001, 0.92)
 
-    Every existing organisation (ORG-0001..ORG-3847) has ONE non-contradictory corporate hierarchy,
-    ONE domain-native workspace telemetry profile, and ONE longitudinal subscription renewal history
-    from signup through 31 Dec 2026 into FY2027. Consolidated shadow shells never carry independent
-    renewal gates. FY2027 new-logo deals carry fresh prospective organisation IDs (ORG-3848+).
+
+def build_isarwerk_production_db(seed=SEED):
+    """
+    Build ONE completely unified, entity-conserved production database for Isarwerk Software GmbH (KantenCAD Cloud).
+    Every org, human editor, multi-hop SSO alias, read-only viewer, headless OAuth bot, release-audit block event,
+    and monthly Live-CoEdit adoption trajectory is generated coherently in ONE pass with exact cross-table conservation.
     """
     rng = np.random.default_rng(seed)
 
-    # 1. Exact organic corporate hierarchy (3,847 historical + active organisations; 3,700 parent groups)
-    n_ent_groups = 167
-    n_growth_orgs = 1412
-    n_core_orgs = 2121
+    n_orgs = sum(VERT_ORG_COUNTS.values())  # 3,427
+    org_vert = np.empty(n_orgs, dtype=int)
+    pos = 0
+    for v_idx, v_name in enumerate(VERTICALS):
+        cnt = VERT_ORG_COUNTS[v_name]
+        org_vert[pos:pos + cnt] = v_idx
+        pos += cnt
 
-    # 92 multi-subsidiary conglomerates with exactly 147 subsidiaries (167 + 147 = 314 Enterprise orgs)
-    ent_sub_counts = np.zeros(n_ent_groups, dtype=int)
-    raw_subs = rng.choice([1, 2, 3], size=92, p=[0.48, 0.36, 0.16])
-    while int(raw_subs.sum()) < 147:
-        idx = int(rng.integers(0, 92))
-        if raw_subs[idx] < 4:
-            raw_subs[idx] += 1
-    while int(raw_subs.sum()) > 147:
-        idx = int(rng.integers(0, 92))
-        if raw_subs[idx] > 1:
-            raw_subs[idx] -= 1
-    ent_sub_counts[:92] = raw_subs
+    # Corporate parent security groups (~82% unique parents per vertical, ~18% multi-subsidiary corporate groups)
+    parent_id = np.empty(n_orgs, dtype=int)
+    p_cursor = 0
+    for v_idx in range(6):
+        idxs = np.where(org_vert == v_idx)[0]
+        n_v = len(idxs)
+        n_vp = int(round(0.82 * n_v))
+        my_parents = np.arange(p_cursor, p_cursor + n_vp)
+        p_cursor += n_vp
+        parent_id[idxs[:n_vp]] = my_parents
+        parent_id[idxs[n_vp:]] = rng.choice(my_parents, size=n_v - n_vp, replace=True)
+    n_parents = p_cursor
+    parent_ws_approval = np.zeros(n_parents, dtype=int)
 
-    n_ent_orgs = n_ent_groups + int(ent_sub_counts.sum())  # 314
-    n_orgs = n_ent_orgs + n_growth_orgs + n_core_orgs      # 3,847
-
-    org_ids = np.array([f"ORG-{i + 1:04d}" for i in range(n_orgs)])
-    group_ids = []
-    segments = []
-    is_subsidiary = []
-    parent_org_idx = []
-    conglom_consolidated = []
-
-    # 44 of 92 conglomerates consolidated into parent v2 MSA seat pools; 48 remained standalone billers
-    consolidated_flags = np.zeros(n_ent_groups, dtype=bool)
-    consolidated_flags[:44] = True
-    rng.shuffle(consolidated_flags[:92])
-
-    cur_idx = 0
-    for g in range(n_ent_groups):
-        gid = f"GRP-{g + 1:04d}"
-        p_idx = cur_idx
-        group_ids.append(gid)
-        segments.append("Enterprise")
-        is_subsidiary.append(False)
-        parent_org_idx.append(p_idx)
-        conglom_consolidated.append(bool(consolidated_flags[g]))
-        cur_idx += 1
-        for _ in range(int(ent_sub_counts[g])):
-            group_ids.append(gid)
-            segments.append("Enterprise")
-            is_subsidiary.append(True)
-            parent_org_idx.append(p_idx)
-            conglom_consolidated.append(bool(consolidated_flags[g]))
-            cur_idx += 1
-
-    next_g = n_ent_groups
-    for _ in range(n_growth_orgs):
-        next_g += 1
-        group_ids.append(f"GRP-{next_g:04d}")
-        segments.append("Growth")
-        is_subsidiary.append(False)
-        parent_org_idx.append(cur_idx)
-        conglom_consolidated.append(False)
-        cur_idx += 1
-
-    for _ in range(n_core_orgs):
-        next_g += 1
-        group_ids.append(f"GRP-{next_g:04d}")
-        segments.append("Core")
-        is_subsidiary.append(False)
-        parent_org_idx.append(cur_idx)
-        conglom_consolidated.append(False)
-        cur_idx += 1
-
-    group_ids = np.array(group_ids)
-    segments = np.array(segments)
-    is_subsidiary = np.array(is_subsidiary, dtype=bool)
-    parent_org_idx = np.array(parent_org_idx, dtype=int)
-    conglom_consolidated = np.array(conglom_consolidated, dtype=bool)
-    is_shadow_shell = (segments == "Enterprise") & is_subsidiary & conglom_consolidated
-
-    clusters = rng.choice(["uk-lon-01", "uk-man-02", "uk-edi-03"], size=n_orgs, p=[0.44, 0.34, 0.22])
-    sso_missing = rng.random(n_orgs) < 0.038
-
-    # 2. ONE Unified Longitudinal Subscription Lifecycle & Domain-Native Workspace Telemetry (2022-2026)
-    # Assign each non-shadow organisation its contract term (12m, 24m, 36m), signup quarter, initial ARR,
-    # and domain-native RelayOps workspace telemetry observables (zero unnamed N(0,1) indices!).
-    term_yrs = np.ones(n_orgs, dtype=int)
-    signup_qtr = np.zeros(n_orgs, dtype=int)
-    init_arr_gbp = np.zeros(n_orgs)
-
-    webhook_integrations_cnt = np.zeros(n_orgs, dtype=int)
-    sso_enforced_flag = np.zeros(n_orgs, dtype=int)
-    multi_region_flag = np.zeros(n_orgs, dtype=int)
-    seat_util_6m_delta = np.zeros(n_orgs, dtype=float)
-    sponsor_turnover_flag = np.zeros(n_orgs, dtype=int)
-    escalated_tickets_qtr = np.zeros(n_orgs, dtype=int)
-
+    # Set parent security-group CRDT-WebSocket allowlist approval months by parent's vertical
+    parent_vert = np.zeros(n_parents, dtype=int)
     for i in range(n_orgs):
-        if is_shadow_shell[i]:
-            # Consolidated shadow shells inherit parent signup/telemetry and never have independent renewals
-            p = parent_org_idx[i]
-            term_yrs[i] = term_yrs[p]
-            signup_qtr[i] = signup_qtr[p]
-            webhook_integrations_cnt[i] = webhook_integrations_cnt[p]
-            sso_enforced_flag[i] = sso_enforced_flag[p]
-            multi_region_flag[i] = multi_region_flag[p]
-            seat_util_6m_delta[i] = seat_util_6m_delta[p]
-            sponsor_turnover_flag[i] = sponsor_turnover_flag[p]
-            escalated_tickets_qtr[i] = escalated_tickets_qtr[p]
-            continue
-
-        seg = segments[i]
-        u = rng.random()
-        if seg == "Enterprise":
-            if is_subsidiary[i]:
-                # Standalone subsidiary contract on discrete seat-pack grid
-                term_yrs[i] = int(rng.choice([1, 2], p=[0.62, 0.38]))
-                signup_qtr[i] = int(rng.integers(Q_2024_Q1, Q_2026_Q4 + 1))
-                init_arr_gbp[i] = float(rng.choice(SEAT_PACK_GRID_QTR_GBP, p=[0.20, 0.32, 0.24, 0.14, 0.10]) * 4.0)
+        parent_vert[parent_id[i]] = org_vert[i]
+    for p in range(n_parents):
+        v = VERTICALS[int(parent_vert[p])]
+        if v == "Aerospace":
+            # ~20% of Aerospace corporate parent security groups hold WS approval until 2028-Q1 (m=36..38)
+            if rng.random() < 0.20:
+                parent_ws_approval[p] = int(rng.integers(36, 39))
             else:
-                # Enterprise parent: 45% joined 2024 36-month multi-year launch push (1st renewal in 2027!)
-                if u < 0.45:
-                    term_yrs[i] = 3
-                    signup_qtr[i] = int(rng.choice([8, 9, 10, 11], p=[0.34, 0.36, 0.18, 0.12]))  # 2024-Q1..Q4
-                elif u < 0.78:
-                    term_yrs[i] = 2
-                    signup_qtr[i] = int(rng.integers(8, Q_2026_Q4 + 1))  # 2024-Q1..2026-Q4
-                else:
-                    term_yrs[i] = 1
-                    signup_qtr[i] = int(rng.integers(4, Q_2026_Q4 + 1))  # 2023-Q1..2026-Q4
-                init_arr_gbp[i] = float(np.round(rng.lognormal(mean=np.log(92000.0), sigma=0.38), -2))
-        elif seg == "Growth":
-            if u < 0.23:
-                # 2024 36-month multi-year enterprise/growth commercial push (matures in FY2027!)
-                term_yrs[i] = 3
-                signup_qtr[i] = int(rng.choice([8, 9, 10, 11], p=[0.34, 0.36, 0.18, 0.12]))
-            elif u < 0.56:
-                term_yrs[i] = 2
-                signup_qtr[i] = int(rng.integers(8, Q_2026_Q4 + 1))
+                parent_ws_approval[p] = int(rng.integers(0, 26))
+        elif v == "Civil":
+            # ~16% of Civil corporate parent security groups hold WS approval until 2028-Q1
+            if rng.random() < 0.16:
+                parent_ws_approval[p] = int(rng.integers(36, 39))
             else:
-                term_yrs[i] = 1
-                signup_qtr[i] = int(rng.integers(4, Q_2026_Q4 + 1))
-            init_arr_gbp[i] = float(np.round(rng.lognormal(mean=np.log(16600.0), sigma=0.35), -1))
-        else:  # Core
-            if u < 0.24:
-                term_yrs[i] = 2
-                signup_qtr[i] = int(rng.integers(8, Q_2026_Q4 + 1))
-            else:
-                term_yrs[i] = 1
-                signup_qtr[i] = int(rng.integers(4, Q_2026_Q4 + 1))
-            init_arr_gbp[i] = float(np.round(rng.lognormal(mean=np.log(4850.0), sigma=0.32), -1))
-
-        # Domain-native RelayOps workspace telemetry (organic by segment & 2024 multi-year commercial promo)
-        is_2024_3yr_promo = (term_yrs[i] == 3) and (8 <= signup_qtr[i] <= 11)
-        if seg == "Enterprise":
-            wh_mu = 2.6 if is_2024_3yr_promo else 6.2
-            sso_p = 0.42 if is_2024_3yr_promo else 0.72
-            mreg_p = 0.34 if is_2024_3yr_promo else 0.58
-        elif seg == "Growth":
-            wh_mu = 1.9 if is_2024_3yr_promo else 4.2
-            sso_p = 0.32 if is_2024_3yr_promo else 0.50
-            mreg_p = 0.22 if is_2024_3yr_promo else 0.36
+                parent_ws_approval[p] = int(rng.integers(0, 26))
         else:
-            wh_mu = 2.9
-            sso_p = 0.34
-            mreg_p = 0.22
+            # Other verticals largely approve by mid-2027 (only ~3% deferred to 2028)
+            if rng.random() < 0.03:
+                parent_ws_approval[p] = int(rng.integers(36, 39))
+            else:
+                parent_ws_approval[p] = int(rng.integers(0, 24))
 
-        # Negative-binomial-like overdispersed count of active CI/CD & API webhook integrations (0..24)
-        gamma_rate = rng.gamma(shape=1.6, scale=wh_mu / 1.6)
-        webhook_integrations_cnt[i] = int(min(24, rng.poisson(gamma_rate)))
-        sso_enforced_flag[i] = int(rng.random() < sso_p)
-        multi_region_flag[i] = int(rng.random() < mreg_p)
+    # Org-level attributes (seats, collaboration pod clustering, Step 2 DAG specs, Step 1 identity/bot counts)
+    S_human = np.zeros(n_orgs, dtype=int)
+    org_cc = np.zeros(n_orgs, dtype=float)
+    org_deg = np.zeros(n_orgs, dtype=float)
+    planned_m = np.zeros(n_orgs, dtype=int)
+    plm_conn = np.empty(n_orgs, dtype=object)
+    plm_missing_in_json = np.zeros(n_orgs, dtype=bool)
+    freeze_code = np.empty(n_orgs, dtype=object)
+    byok_req = np.zeros(n_orgs, dtype=bool)
+    kms_m = np.zeros(n_orgs, dtype=int)
+    true_unlock_m = np.zeros(n_orgs, dtype=int)
 
-        # 6-month active seat utilization delta bounded in [-0.45, +0.30] (modestly correlated with integration depth)
-        # Shifted Beta(3.2, 3.6) scaled to [-0.45, +0.30], nudged realistically by webhook adoption & 2024 promo shelfware
-        b_draw = rng.beta(3.2, 3.6)
-        raw_delta = -0.42 + 0.70 * b_draw + 0.032 * (math.log1p(webhook_integrations_cnt[i]) - 1.35)
-        if is_2024_3yr_promo:
-            raw_delta -= 0.055
-        seat_util_6m_delta[i] = float(np.round(np.clip(raw_delta, -0.45, 0.30), 4))
-
-        # Executive sponsor / workspace admin turnover flag (0/1)
-        turn_p = _sigmoid(-0.55 - 0.30 * sso_enforced_flag[i] - 2.2 * seat_util_6m_delta[i] + (0.25 if is_2024_3yr_promo else 0.0))
-        sponsor_turnover_flag[i] = int(rng.random() < turn_p)
-
-        # Quarterly escalated P1/P2 support tickets (overdispersed count 0..12)
-        tix_mu = 1.35 * math.exp(-1.5 * seat_util_6m_delta[i] + (0.18 if is_2024_3yr_promo else 0.0))
-        tix_rate = rng.gamma(shape=1.8, scale=tix_mu / 1.8)
-        escalated_tickets_qtr[i] = int(min(12, rng.poisson(tix_rate)))
-
-    # Design matrix F (6 real workspace telemetry features per org)
-    F_all = _feature_matrix(
-        webhook_integrations_cnt, sso_enforced_flag, multi_region_flag,
-        seat_util_6m_delta, sponsor_turnover_flag, escalated_tickets_qtr,
-    )
-
-    # Structural Mixture-Cure Renewal-Gate & Expansion process (same parameters across all cohorts/segments!)
-    # Cure incidence driven primarily by embeddedness features (f0, f1, f2); susceptible latency driven
-    # primarily by utilization/friction features (f3, f4, f5). Note: Golden MLE estimates ALL 6 in BOTH!
-    true_params = {
-        "g": np.array([-0.18, 0.96, 1.16, 0.88, 0.0, 0.0, 0.0]),
-        "b": np.array([-0.80, 0.0, 0.0, 0.0, 0.68, 0.64, 0.44]),
-        "k_shape": 1.98,
-        "mu_emb": 0.080,
-        "mu_susc": -0.168,
-        "sigma_emb": 0.072,
-        "sigma_susc": 0.104,
-    }
-
-    pi_true = _sigmoid(true_params["g"][0] + F_all @ true_params["g"][1:])
-    lam_true = np.exp(true_params["b"][0] + F_all @ true_params["b"][1:])
-    is_embedded_true = rng.random(n_orgs) < pi_true
-    u_dis = np.clip(rng.random(n_orgs), 1e-9, 1.0 - 1e-9)
-    t_diseng_yrs = np.where(
-        is_embedded_true,
-        np.inf,
-        np.power(-np.log(u_dis), 1.0 / true_params["k_shape"]) / lam_true,
-    )
-
-    # Simulate ONE coherent renewal timeline per non-shadow organisation from signup_qtr through 2026-Q4
-    # Consolidated parent orgs & standalone subsidiaries stay active through Dec-2026 so hierarchy closure is clean
-    protected_conglom = (segments == "Enterprise") & ((~is_subsidiary & conglom_consolidated) | (is_subsidiary & (~conglom_consolidated)))
-    active_2026 = np.zeros(n_orgs, dtype=bool)
-    cur_arr_gbp = np.zeros(n_orgs, dtype=float)
-    next_ren_qtr_fy27 = np.full(n_orgs, 5, dtype=int)  # 1..4 for 2027-Q1..Q4, 5 for FY2028+
-    next_t_prev = np.zeros(n_orgs, dtype=float)
-    next_t_cur = np.zeros(n_orgs, dtype=float)
-    hist_rows = []
+    # Step 1 per-org identity-graph & non-human account counts (strictly tied to each org!)
+    n_alias_1hop = np.zeros(n_orgs, dtype=int)
+    n_alias_2hop = np.zeros(n_orgs, dtype=int)
+    n_alias_3hop = np.zeros(n_orgs, dtype=int)
+    n_viewers = np.zeros(n_orgs, dtype=int)
+    n_bots = np.zeros(n_orgs, dtype=int)
+    # Track bot "active CoEdit" noise (headless bots hit CoEdit sync API on unlocked or CI-mirrored orgs)
+    bots_hitting_coedit_dec26 = np.zeros(n_orgs, dtype=int)
+    # Ambiguous borderline low-activity human accounts (1 cursor event in Dec 2026) for Step 1 variant stability
+    borderline_human_active = np.zeros(n_orgs, dtype=int)
 
     for i in range(n_orgs):
-        if is_shadow_shell[i]:
-            active_2026[i] = True
-            cur_arr_gbp[i] = 0.0
-            continue
+        v = VERTICALS[int(org_vert[i])]
+        # Lognormal licensed human editor headcount (realistic enterprise CAD orgs: 8..95 editors)
+        base_s = int(np.clip(np.round(rng.lognormal(mean=2.90, sigma=0.45)), 8, 95))
+        S_human[i] = base_s
 
-        L = int(term_yrs[i])
-        sq = int(signup_qtr[i])
-        arr_i = float(init_arr_gbp[i])
-        alive = True
-        last_gate_yr = 0.0
-        g_num = 1
+        # Collaboration-graph pod clustering (cc) and average collaborator degree (deg)
+        if v == "Semiconductor":
+            org_cc[i] = float(np.clip(rng.normal(0.66, 0.055), 0.50, 0.80))
+            org_deg[i] = float(np.clip(rng.normal(6.9, 1.3), 3.2, 12.0))
+        elif v == "Biomed":
+            org_cc[i] = float(np.clip(rng.normal(0.64, 0.055), 0.48, 0.79))
+            org_deg[i] = float(np.clip(rng.normal(6.5, 1.3), 3.0, 11.5))
+        elif v == "Marine":
+            org_cc[i] = float(np.clip(rng.normal(0.56, 0.065), 0.40, 0.74))
+            org_deg[i] = float(np.clip(rng.normal(5.7, 1.2), 2.5, 10.5))
+        elif v == "Aerospace":
+            org_cc[i] = float(np.clip(rng.normal(0.60, 0.060), 0.44, 0.76))
+            org_deg[i] = float(np.clip(rng.normal(6.2, 1.3), 3.0, 11.0))
+        elif v == "Civil":
+            org_cc[i] = float(np.clip(rng.normal(0.58, 0.060), 0.42, 0.75))
+            org_deg[i] = float(np.clip(rng.normal(5.9, 1.2), 2.5, 10.5))
+        else:  # PowerGrid: hub-and-spoke regional field silos -> low pod clustering!
+            org_cc[i] = float(np.clip(rng.normal(0.20, 0.038), 0.10, 0.30))
+            org_deg[i] = float(np.clip(rng.normal(3.5, 0.8), 1.8, 6.5))
 
-        while True:
-            gate_q = sq + 4 * L * g_num
-            gate_yr = float(g_num * L)
-            if gate_q <= Q_2026_Q4:
-                # Historical completed renewal gate (2024-2026)
-                renewed = 1 if (protected_conglom[i] or (t_diseng_yrs[i] > gate_yr)) else 0
-                if renewed:
-                    mu_e = true_params["mu_emb"] if is_embedded_true[i] else true_params["mu_susc"]
-                    sd_e = true_params["sigma_emb"] if is_embedded_true[i] else true_params["sigma_susc"]
-                    log_r = float(rng.normal(mu_e * L, sd_e * math.sqrt(L)))
-                    # Preserve discrete seat-pack grid on standalone subsidiaries; update ARR organically otherwise
-                    if not (segments[i] == "Enterprise" and is_subsidiary[i]):
-                        arr_i = float(np.round(arr_i * math.exp(log_r), -1))
-                else:
-                    log_r = np.nan
-                    alive = False
-                if gate_q >= Q_2024_Q1:
-                    hist_rows.append((
-                        i, L, g_num, last_gate_yr, gate_yr, renewed, log_r,
-                        F_all[i, 0], F_all[i, 1], F_all[i, 2], F_all[i, 3], F_all[i, 4], F_all[i, 5],
-                        seat_util_6m_delta[i], escalated_tickets_qtr[i],
-                    ))
-                last_gate_yr = gate_yr
-                g_num += 1
-                if not alive:
-                    break
+        # Step 2 Dependency-DAG attributes (planned upgrade, PLM plugin, IT freeze, BYOK KMS)
+        if v == "Aerospace":
+            planned_m[i] = int(rng.integers(2, 22))
+            r_plm = rng.random()
+            if r_plm < 0.35:
+                plm_conn[i] = "Teamcenter_v2"
+            elif r_plm < 0.48:
+                plm_conn[i] = "Enovia_V6_Legacy"
+            elif r_plm < 0.66:
+                plm_conn[i] = "Windchill_v11"
             else:
-                # First future gate falls in FY2027 (Q_2027_Q1..Q_2027_Q4) or FY2028+
-                if alive:
-                    active_2026[i] = True
-                    cur_arr_gbp[i] = arr_i
-                    next_t_prev[i] = last_gate_yr
-                    next_t_cur[i] = gate_yr
-                    if Q_2027_Q1 <= gate_q <= Q_2027_Q4:
-                        next_ren_qtr_fy27[i] = int(gate_q - Q_2027_Q1 + 1)
-                    else:
-                        next_ren_qtr_fy27[i] = 5
-                break
+                plm_conn[i] = "none"
+            freeze_code[i] = "q4_nov_dec_freeze" if rng.random() < 0.84 else "semi_annual_jun_dec_freeze"
+            byok_req[i] = rng.random() < 0.62
+            kms_m[i] = int(rng.integers(8, 24)) if byok_req[i] else 0
+            plm_missing_in_json[i] = rng.random() < 0.042
 
-    hist_arr = np.array(hist_rows, dtype=float)
-    # Columns: 0:org_idx, 1:term_yrs, 2:gate_num, 3:t_prev, 4:t_cur, 5:renewed, 6:log_ratio,
-    #          7..12:F0..F5, 13:seat_util_6m_delta, 14:escalated_tickets_qtr
+        elif v == "Civil":
+            planned_m[i] = int(rng.integers(3, 22))
+            r_plm = rng.random()
+            if r_plm < 0.36:
+                plm_conn[i] = "Civil3D_Link_v3"
+            elif r_plm < 0.48:
+                plm_conn[i] = "Enovia_V6_Legacy"
+            elif r_plm < 0.64:
+                plm_conn[i] = "SolidWorks_PDM_v4"
+            else:
+                plm_conn[i] = "none"
+            freeze_code[i] = "q4_nov_dec_freeze" if rng.random() < 0.85 else "none"
+            byok_req[i] = rng.random() < 0.38
+            kms_m[i] = int(rng.integers(8, 24)) if byok_req[i] else 0
+            plm_missing_in_json[i] = rng.random() < 0.040
 
-    # =========================================================================
-    # PART A: 31 Dec 2026 Installed-Base Billing, Seat-Pool & Bank Wire Ledger (Step 1)
-    # =========================================================================
-    ent_parent_mask = (segments == "Enterprise") & (~is_subsidiary) & active_2026
-    ent_sub_standalone = (segments == "Enterprise") & is_subsidiary & (~conglom_consolidated) & active_2026
-    ent_sub_shadow = is_shadow_shell & active_2026
-    growth_active = (segments == "Growth") & active_2026
-    core_active = (segments == "Core") & active_2026
+        elif v == "Marine":
+            # Early-to-mid adopters: unlocked m=6..23 -> high eligibility (~91%), reaches ~88% clean Q4 2027!
+            planned_m[i] = int(rng.integers(6, 24))
+            plm_conn[i] = "SolidWorks_PDM_v4" if rng.random() < 0.35 else ("Enovia_V6_Legacy" if rng.random() < 0.05 else "none")
+            freeze_code[i] = "semi_annual_jun_dec_freeze" if rng.random() < 0.25 else "none"
+            byok_req[i] = rng.random() < 0.18
+            kms_m[i] = int(rng.integers(6, 22)) if byok_req[i] else 0
+            plm_missing_in_json[i] = rng.random() < 0.032
 
-    # Re-scale active base slightly so reconciled B0 sits cleanly around GBP 36.8M (preserving exact relative ARR!)
-    raw_active_sum = float(np.sum(cur_arr_gbp))
-    arr_scale = 35.75e6 / max(raw_active_sum, 1.0)
-    true_arr_gbp = np.where(
-        active_2026 & (~ent_sub_shadow) & (~ent_sub_standalone),
-        np.round(cur_arr_gbp * arr_scale, -1),
-        cur_arr_gbp,
-    )
+        elif v in ("Semiconductor", "Biomed"):
+            # Unlocked in Q4 2026 - Q1 2027 (m=21..26, sitting strictly pre-knee at age=0..2 on Dec 2026!)
+            # while Marine/Aerospace/Civil provide rich 2025-2026 in-support ignition evidence across cc=0.42..0.76!
+            r_wave = rng.random()
+            if r_wave < 0.62:
+                planned_m[i] = int(rng.integers(21, 24))
+            else:
+                planned_m[i] = int(rng.integers(24, 27))
+            plm_conn[i] = "Windchill_v11" if rng.random() < 0.16 else ("Enovia_V6_Legacy" if rng.random() < 0.04 else "none")
+            freeze_code[i] = "semi_annual_jun_dec_freeze" if rng.random() < 0.18 else "none"
+            byok_req[i] = rng.random() < 0.20
+            kms_m[i] = int(rng.integers(14, 25)) if byok_req[i] else 0
+            plm_missing_in_json[i] = rng.random() < 0.035
 
-    # Legacy v1 shadow shells generating quarterly seat-pack invoices (~GBP 3.0M overlap)
-    shadow_billed_arr_gbp = np.zeros(n_orgs)
-    n_shadow = int(ent_sub_shadow.sum())
-    shadow_qtr_packs = rng.choice(SEAT_PACK_GRID_QTR_GBP, size=n_shadow, p=[0.28, 0.36, 0.21, 0.10, 0.05])
-    shadow_billed_arr_gbp[ent_sub_shadow] = shadow_qtr_packs * 4.0
+        else:  # PowerGrid: early unlockers (m=1..18, ~91% eligible), low clustering cc -> plateaus ~52%!
+            planned_m[i] = int(rng.integers(1, 19))
+            plm_conn[i] = "Windchill_v11" if rng.random() < 0.18 else ("Enovia_V6_Legacy" if rng.random() < 0.04 else "none")
+            freeze_code[i] = "semi_annual_jun_dec_freeze" if rng.random() < 0.22 else "none"
+            byok_req[i] = rng.random() < 0.35
+            kms_m[i] = int(rng.integers(6, 22)) if byok_req[i] else 0
+            plm_missing_in_json[i] = rng.random() < 0.034
 
-    # Incomplete billing_migration_map.csv covers only 32% of shadow shells
-    in_migration_map = np.zeros(n_orgs, dtype=bool)
-    shadow_indices = np.where(ent_sub_shadow)[0]
-    mapped_shadow = rng.choice(shadow_indices, size=int(round(0.32 * n_shadow)), replace=False)
-    in_migration_map[mapped_shadow] = True
+        # Exact deterministic unlock month from unified Dependency-DAG!
+        true_unlock_m[i] = compute_effective_unlock_month(
+            planned_m[i], plm_conn[i], freeze_code[i], byok_req[i], kms_m[i], parent_ws_approval[parent_id[i]]
+        )
 
-    overlap_credit_has = np.zeros(n_orgs, dtype=bool)
-    overlap_credit_arr_gbp = np.zeros(n_orgs)
-    for idx in shadow_indices:
-        if rng.random() < 0.80:
-            overlap_credit_has[idx] = True
-            overlap_credit_arr_gbp[idx] = shadow_billed_arr_gbp[idx]
+        # Step 1 Entity-Resolution & Auth-Gateway counts (coupled directly to S_human[i]!)
+        if v == "Marine":
+            n_alias_1hop[i] = int(rng.binomial(base_s, 0.10))
+            n_alias_2hop[i] = int(rng.binomial(base_s, 0.32))
+            n_alias_3hop[i] = int(rng.binomial(base_s, 0.28))
+            n_viewers[i] = int(rng.binomial(base_s, 0.22))
+            n_bots[i] = int(rng.binomial(base_s, 0.01))
+        elif v == "PowerGrid":
+            n_alias_1hop[i] = int(rng.binomial(base_s, 0.04))
+            n_alias_2hop[i] = int(rng.binomial(base_s, 0.03))
+            n_alias_3hop[i] = int(rng.binomial(base_s, 0.02))
+            n_viewers[i] = int(rng.binomial(base_s, 0.05))
+            n_bots[i] = int(np.round(base_s * rng.uniform(0.32, 0.44)))
+        elif v == "Aerospace":
+            n_alias_1hop[i] = int(rng.binomial(base_s, 0.05))
+            n_alias_2hop[i] = int(rng.binomial(base_s, 0.06))
+            n_alias_3hop[i] = int(rng.binomial(base_s, 0.04))
+            n_viewers[i] = int(rng.binomial(base_s, 0.06))
+            n_bots[i] = int(np.round(base_s * rng.uniform(0.30, 0.42)))
+        else:
+            n_alias_1hop[i] = int(rng.binomial(base_s, 0.02))
+            n_alias_2hop[i] = int(rng.binomial(base_s, 0.01))
+            n_alias_3hop[i] = 0
+            n_viewers[i] = int(rng.binomial(base_s, 0.04))
+            n_bots[i] = int(rng.binomial(base_s, 0.01))
 
-    # One-time P1 SLA outage credits on uk-man-02 (Nov 2026 outage; excluded from ARR reductions by RevOps Memo)
-    sla_eligible = active_2026 & (~ent_sub_shadow) & (clusters == "uk-man-02")
-    sla_credit_has = sla_eligible & (rng.random(n_orgs) < 0.35)
-    sla_credit_qtr_gbp = np.where(
-        sla_credit_has,
-        np.round(true_arr_gbp / 4.0 * rng.uniform(0.15, 0.26, size=n_orgs), 2),
-        0.0,
-    )
+    # --------------------------------------------------------------------------
+    # HISTORICAL 24-MONTH ADOPTION EVOLUTION (m = 0..23, 2025-01..2026-12)
+    # --------------------------------------------------------------------------
+    # Strictly conserved: org i has ZERO human CoEdit seats before m >= true_unlock_m[i].
+    # Once m >= true_unlock_m[i], non-adopting human seats adopt via exact Binomial(_true_hazard(A, cc)).
+    U_human_hist = np.zeros((n_orgs, HIST_MONTHS), dtype=int)
+    for i in range(n_orgs):
+        u_m = int(true_unlock_m[i])
+        if u_m >= HIST_MONTHS:
+            continue
+        s_i = int(S_human[i])
+        cc_i = float(org_cc[i])
+        active = 0
+        for m in range(u_m, HIST_MONTHS):
+            A_prev = active / float(s_i)
+            h = float(_true_hazard(A_prev, cc_i))
+            new_adopt = int(rng.binomial(s_i - active, h))
+            active += new_adopt
+            U_human_hist[i, m] = active
 
-    # Mid-December prorated expansion stubs (92 accounts)
-    cadence = rng.choice(["annual_prepay", "quarterly", "monthly"], size=n_orgs, p=[0.18, 0.52, 0.30])
-    elig_stub = ent_parent_mask | growth_active
-    stub_indices = rng.choice(np.where(elig_stub)[0], size=92, replace=False)
-    proration_stub_days = np.zeros(n_orgs)
-    proration_stub_arr_gbp = np.zeros(n_orgs)
-    proration_stub_billed_gbp = np.zeros(n_orgs)
-    for idx in stub_indices:
-        days = int(rng.integers(9, 22))
-        add_arr = float(np.round(true_arr_gbp[idx] * rng.uniform(0.12, 0.22), 2))
-        proration_stub_days[idx] = days
-        proration_stub_arr_gbp[idx] = add_arr
-        proration_stub_billed_gbp[idx] = round(add_arr * (days / 365.0), 2)
-        true_arr_gbp[idx] += add_arr
+        # ~1% borderline 1-cursor-event human accounts in Dec 2026 (for Step 1 edge-case variant)
+        borderline_human_active[i] = int(rng.binomial(U_human_hist[i, 23], 0.012))
 
-    q4_base_arr = true_arr_gbp - proration_stub_arr_gbp
-    q4_billed_gross_gbp = np.where(
-        active_2026 & (~ent_sub_shadow),
-        q4_base_arr / 4.0 + proration_stub_billed_gbp,
-        np.where(ent_sub_shadow, shadow_billed_arr_gbp / 4.0, 0.0),
-    )
-    q4_bank_settled_gbp = np.where(
-        active_2026 & (~ent_sub_shadow),
-        q4_billed_gross_gbp - sla_credit_qtr_gbp,
-        0.0,
-    )
-    ar_timing_flag = active_2026 & (~ent_sub_shadow) & (rng.random(n_orgs) < 0.026)
+    # Headless OAuth bots hitting CoEdit sync API in Dec 2026 (even on locked orgs if CI-mirror webhook is enabled,
+    # or on unlocked orgs -> raw sessions count them as active CoEdit users!)
+    for i in range(n_orgs):
+        if n_bots[i] > 0:
+            # Headless bots are active whenever the org's CI mirror is enabled (~92% of bot tokens active in Dec 2026)
+            bots_hitting_coedit_dec26[i] = int(rng.binomial(n_bots[i], 0.92))
 
-    grid_collisions = {}
-    all_qtr_packs = np.concatenate([
-        shadow_billed_arr_gbp[ent_sub_shadow] / 4.0,
-        true_arr_gbp[ent_sub_standalone] / 4.0,
-    ])
-    for val in SEAT_PACK_GRID_QTR_GBP:
-        grid_collisions[float(val)] = int(np.sum(np.isclose(all_qtr_packs, val)))
-
-    # =========================================================================
-    # PART B: FY2027 New-Logo Order Forms (Prospective IDs!), Ramps, Provisioning & API Ratchets (Step 2)
-    # =========================================================================
-    # 1. Signed FY2027 new-logo deals carry FRESH prospective organisation IDs (ORG-3848..ORG-4365)
-    n_deals = 518
-    deal_prospective_org_ids = np.array([f"ORG-{n_orgs + k + 1:04d}" for k in range(n_deals)])
-    deal_sched_qtr = rng.choice([1, 2, 3, 4], size=n_deals, p=[0.24, 0.19, 0.41, 0.16])
-    deal_sched_day_in_qtr = rng.integers(14, 86, size=n_deals)
-    deal_sched_abs_day = (deal_sched_qtr - 1) * 91 + deal_sched_day_in_qtr
-    deal_term_yrs = rng.choice([1, 2, 3], size=n_deals, p=[0.36, 0.38, 0.26])
-    deal_arch = rng.choice(
-        ["standard_cloud", "sso_onprem_bridge", "dedicated_uk_vpc"],
-        size=n_deals,
-        p=[0.35, 0.31, 0.34],
-    )
-    deal_rec_arr_gbp = np.where(
-        deal_arch == "dedicated_uk_vpc",
-        rng.lognormal(np.log(33000.0), 0.34, size=n_deals),
-        np.where(
-            deal_arch == "sso_onprem_bridge",
-            rng.lognormal(np.log(21200.0), 0.32, size=n_deals),
-            rng.lognormal(np.log(10000.0), 0.30, size=n_deals),
-        ),
-    )
-    deal_rec_arr_gbp = np.round(deal_rec_arr_gbp, -1)
-    deal_has_ps = (deal_arch != "standard_cloud") & (rng.random(n_deals) < 0.54)
-    deal_ps_fee_gbp = np.where(
-        deal_has_ps,
-        np.round(deal_rec_arr_gbp * rng.uniform(0.22, 0.36, size=n_deals), -1),
-        0.0,
-    )
-    deal_tcv_gbp = deal_rec_arr_gbp * deal_term_yrs + deal_ps_fee_gbp
-
-    # 2. Historical 2024-2026 implementation provisioning log linked to VALID non-shadow 2024-2026 signups
-    #    Uses realistic right-skewed Gamma operational lag noise (never symmetric Gaussian!)
-    hist_signup_elig = np.where((~is_shadow_shell) & (signup_qtr >= Q_2024_Q1) & (signup_qtr <= Q_2026_Q4))[0]
-    n_hist_prov = min(1142, len(hist_signup_elig))
-    hist_prov_org_idx = rng.choice(hist_signup_elig, size=n_hist_prov, replace=False)
-    hist_prov_qtr_idx = signup_qtr[hist_prov_org_idx] - Q_2024_Q1  # 0..11 = 2024-Q1..2026-Q4
-    hist_prov_seg = segments[hist_prov_org_idx]
-    hist_prov_arch = np.array([
-        rng.choice(["standard_cloud", "sso_onprem_bridge", "dedicated_uk_vpc"],
-                   p=[0.18, 0.34, 0.48] if s == "Enterprise" else ([0.42, 0.38, 0.20] if s == "Growth" else [0.76, 0.18, 0.06]))
-        for s in hist_prov_seg
-    ])
-    hist_queue_depth = rng.integers(18, 52, size=n_hist_prov)
-    base_lag_map = {"standard_cloud": 7.5, "sso_onprem_bridge": 34.0, "dedicated_uk_vpc": 58.0}
-    queue_slope_map = {"standard_cloud": 0.04, "sso_onprem_bridge": 0.22, "dedicated_uk_vpc": 0.36}
-    hist_lag_mean = np.array([base_lag_map[a] + queue_slope_map[a] * qd for a, qd in zip(hist_prov_arch, hist_queue_depth)])
-    # Right-skewed Gamma distribution with exact mean = hist_lag_mean and CV ~ 0.18 (shape = 30 -> mild realistic right skew)
-    gamma_k = np.where(hist_prov_arch == "standard_cloud", 9.0, 22.0)
-    hist_prov_lag_days = np.round(rng.gamma(shape=gamma_k, scale=hist_lag_mean / gamma_k), 1)
-
-    fy27_queue_depth = np.array([46, 44, 34, 28])
-    deal_true_lag_days = np.array([
-        base_lag_map[a] + queue_slope_map[a] * fy27_queue_depth[q - 1]
-        for a, q in zip(deal_arch, deal_sched_qtr)
-    ])
-    deal_realized_day = deal_sched_abs_day + deal_true_lag_days
-    deal_realized_qtr = np.floor(deal_realized_day / 91.0).astype(int) + 1
-
-    # 3. Multi-year contractual ramp step-ups linked strictly to valid active non-shadow multi-year orgs
-    ramp_elig = np.where((ent_parent_mask | growth_active) & (term_yrs >= 2))[0]
-    n_ramps = min(248, len(ramp_elig))
-    ramp_org_idx = rng.choice(ramp_elig, size=n_ramps, replace=False)
-    ramp_qtr = rng.choice([1, 2, 3, 4], size=n_ramps, p=[0.16, 0.14, 0.50, 0.20])
-    ramp_arr_gbp = np.round(rng.lognormal(np.log(20500.0), 0.34, size=n_ramps), -1)
-    ramp_has_break_clause = rng.random(n_ramps) < 0.36
-    ramp_notice_lapsed = ramp_has_break_clause & (ramp_qtr == 1) & (rng.random(n_ramps) < 0.72)
-    ramp_unwaived_excluded = ramp_has_break_clause & (~ramp_notice_lapsed)
-
-    # 4. Annual Committed-Minimum API Ratchet Resets linked strictly to valid active non-shadow orgs
-    api_eligible_pool = np.where((ent_parent_mask | growth_active) & (~ent_sub_shadow))[0]
-    api_orgs = rng.choice(api_eligible_pool, size=248, replace=False)
-    api_is_ratchet = np.zeros(248, dtype=bool)
-    api_is_ratchet[:158] = True
-    rng.shuffle(api_is_ratchet)
-    api_anniv_qtr = rng.choice([1, 2, 3, 4], size=248, p=[0.12, 0.14, 0.52, 0.22])
-    api_prior_floor_k = np.round(rng.lognormal(np.log(240.0), 0.38, size=248), 1)
-    api_unit_rate_gbp_per_k = np.round(rng.choice([12.0, 15.0, 18.0], size=248), 2)
-    api_burst_cap_k_day = np.round(api_prior_floor_k / 30.0 * 1.95, 2)
-
-    base_ratio = rng.lognormal(mean=np.log(1.20), sigma=0.28, size=248)
-    m_prod_base = api_prior_floor_k[:, None] * base_ratio[:, None] * rng.uniform(0.93, 1.11, size=(248, 3))
-    burst_month = rng.integers(0, 3, size=248)
-    burst_excess_k = np.zeros((248, 3))
-    for i in range(248):
-        if rng.random() < 0.74:
-            burst_excess_k[i, burst_month[i]] = api_prior_floor_k[i] * rng.uniform(0.28, 0.54)
-    staging_k = m_prod_base * rng.uniform(0.12, 0.24, size=(248, 3))
-    m_raw_total_k = m_prod_base + burst_excess_k + staging_k
-    m_prod_capped_k = m_prod_base
-
-    # Active Dec-2026 installed-base slice for Step 3 (coupled 1-to-1 to active_2026 & ~ent_sub_shadow!)
-    active_indices = np.where(active_2026 & (~ent_sub_shadow))[0]
-    Fa = F_all[active_indices]
-    act_term_yrs = term_yrs[active_indices]
-    act_t_prev = next_t_prev[active_indices]
-    act_t_cur = next_t_cur[active_indices]
-    act_ren_qtr = next_ren_qtr_fy27[active_indices]
-    act_util_delta = seat_util_6m_delta[active_indices]
-    act_esc_tix = escalated_tickets_qtr[active_indices]
-    act_arr_weights = true_arr_gbp[active_indices] / np.sum(true_arr_gbp[active_indices])
+    # Ground-truth exact expected FY2027 Q4 (m=35) adoption per org (deterministic expectation from m=23 -> m=35)
+    # Also compute exact Monte Carlo truth for verification
+    A_true_m35 = np.zeros(n_orgs, dtype=float)
+    for i in range(n_orgs):
+        u_m = int(true_unlock_m[i])
+        if u_m > TARGET_MONTH:
+            A_true_m35[i] = 0.0
+            continue
+        cc_i = float(org_cc[i])
+        a_cur = U_human_hist[i, 23] / float(S_human[i]) if u_m < HIST_MONTHS else 0.0
+        start_m = max(HIST_MONTHS, u_m)
+        for m in range(start_m, TARGET_MONTH + 1):
+            h = float(_true_hazard(a_cur, cc_i))
+            a_cur = a_cur + (1.0 - a_cur) * h
+        A_true_m35[i] = a_cur
 
     return {
         "n_orgs": n_orgs,
-        "n_prospective_orgs": n_deals,
-        "org_ids": org_ids,
-        "group_ids": group_ids,
-        "segments": segments,
-        "is_subsidiary": is_subsidiary,
-        "parent_org_idx": parent_org_idx,
-        "conglom_consolidated": conglom_consolidated,
-        "clusters": clusters,
-        "sso_missing": sso_missing,
-        "active_2026": active_2026,
-        "ent_parent_mask": ent_parent_mask,
-        "ent_sub_standalone": ent_sub_standalone,
-        "ent_sub_shadow": ent_sub_shadow,
-        "growth_active": growth_active,
-        "core_active": core_active,
-        "true_arr_gbp": true_arr_gbp,
-        "shadow_billed_arr_gbp": shadow_billed_arr_gbp,
-        "in_migration_map": in_migration_map,
-        "overlap_credit_has": overlap_credit_has,
-        "overlap_credit_arr_gbp": overlap_credit_arr_gbp,
-        "sla_credit_has": sla_credit_has,
-        "sla_credit_qtr_gbp": sla_credit_qtr_gbp,
-        "cadence": cadence,
-        "proration_stub_days": proration_stub_days,
-        "proration_stub_arr_gbp": proration_stub_arr_gbp,
-        "proration_stub_billed_gbp": proration_stub_billed_gbp,
-        "q4_billed_gross_gbp": q4_billed_gross_gbp,
-        "q4_bank_settled_gbp": q4_bank_settled_gbp,
-        "ar_timing_flag": ar_timing_flag,
-        "grid_collisions": grid_collisions,
-        # Domain-native workspace telemetry per org
-        "webhook_integrations_cnt": webhook_integrations_cnt,
-        "sso_enforced_flag": sso_enforced_flag,
-        "multi_region_flag": multi_region_flag,
-        "seat_util_6m_delta": seat_util_6m_delta,
-        "sponsor_turnover_flag": sponsor_turnover_flag,
-        "escalated_tickets_qtr": escalated_tickets_qtr,
-        "F_all": F_all,
-        # Part B arrays (strictly linked to prospective or valid non-shadow orgs)
-        "deal_prospective_org_ids": deal_prospective_org_ids,
-        "deal_sched_qtr": deal_sched_qtr,
-        "deal_sched_abs_day": deal_sched_abs_day,
-        "deal_term_yrs": deal_term_yrs,
-        "deal_arch": deal_arch,
-        "deal_rec_arr_gbp": deal_rec_arr_gbp,
-        "deal_has_ps": deal_has_ps,
-        "deal_ps_fee_gbp": deal_ps_fee_gbp,
-        "deal_tcv_gbp": deal_tcv_gbp,
-        "hist_prov_org_idx": hist_prov_org_idx,
-        "hist_prov_arch": hist_prov_arch,
-        "hist_prov_qtr_idx": hist_prov_qtr_idx,
-        "hist_queue_depth": hist_queue_depth,
-        "hist_prov_lag_days": hist_prov_lag_days,
-        "fy27_queue_depth": fy27_queue_depth,
-        "deal_realized_qtr": deal_realized_qtr,
-        "ramp_org_idx": ramp_org_idx,
-        "ramp_qtr": ramp_qtr,
-        "ramp_arr_gbp": ramp_arr_gbp,
-        "ramp_has_break_clause": ramp_has_break_clause,
-        "ramp_notice_lapsed": ramp_notice_lapsed,
-        "ramp_unwaived_excluded": ramp_unwaived_excluded,
-        "api_orgs": api_orgs,
-        "api_is_ratchet": api_is_ratchet,
-        "api_anniv_qtr": api_anniv_qtr,
-        "api_prior_floor_k": api_prior_floor_k,
-        "api_unit_rate_gbp_per_k": api_unit_rate_gbp_per_k,
-        "api_burst_cap_k_day": api_burst_cap_k_day,
-        "m_raw_total_k": m_raw_total_k,
-        "m_prod_capped_k": m_prod_capped_k,
-        "staging_k": staging_k,
-        # Part C unified arrays
-        "true_params": true_params,
-        "hist_renewals": hist_arr,
-        "active_indices": active_indices,
-        "Fa": Fa,
-        "act_term_yrs": act_term_yrs,
-        "act_t_prev": act_t_prev,
-        "act_t_cur": act_t_cur,
-        "act_ren_qtr": act_ren_qtr,
-        "act_util_delta": act_util_delta,
-        "act_esc_tix": act_esc_tix,
-        "act_arr_weights": act_arr_weights,
+        "n_parents": n_parents,
+        "org_vert": org_vert,
+        "parent_id": parent_id,
+        "parent_ws_approval": parent_ws_approval,
+        "S_human": S_human,
+        "org_cc": org_cc,
+        "org_deg": org_deg,
+        "planned_m": planned_m,
+        "plm_conn": plm_conn,
+        "plm_missing_in_json": plm_missing_in_json,
+        "freeze_code": freeze_code,
+        "byok_req": byok_req,
+        "kms_m": kms_m,
+        "true_unlock_m": true_unlock_m,
+        "n_alias_1hop": n_alias_1hop,
+        "n_alias_2hop": n_alias_2hop,
+        "n_alias_3hop": n_alias_3hop,
+        "n_viewers": n_viewers,
+        "n_bots": n_bots,
+        "bots_hitting_coedit_dec26": bots_hitting_coedit_dec26,
+        "borderline_human_active": borderline_human_active,
+        "U_human_hist": U_human_hist,
+        "A_true_m35": A_true_m35,
     }
 
 
-# =============================================================================
-# STEP 1 (reconciliation_or_entity_linkage): Opening Base ARR Reconciliation (B0)
-# =============================================================================
-def reconcile_opening_arr_step1(db):
-    active_non_shadow = db["active_2026"] & (~db["ent_sub_shadow"])
-    base_runrate = (db["q4_billed_gross_gbp"] - db["proration_stub_billed_gbp"]) * 4.0
-    stub_annualized = np.where(
-        db["proration_stub_days"] > 0,
-        db["proration_stub_billed_gbp"] * (365.0 / np.maximum(db["proration_stub_days"], 1.0)),
-        0.0,
-    )
-    org_arr_gold = np.where(active_non_shadow, base_runrate + stub_annualized, 0.0)
+# ==============================================================================
+# STEP 1: TRANSITIVE SSO GRAPH CLOSURE + OAUTH BOT & VIEWER EXCLUSION
+#         (100% NON-MODELING `reconciliation_or_entity_linkage`)
+# ==============================================================================
 
-    b0_total = float(np.sum(org_arr_gold) / 1e6)
-    b0_ent = float(np.sum(org_arr_gold[db["segments"] == "Enterprise"]) / 1e6)
-    overlap_stripped = float(np.sum(db["shadow_billed_arr_gbp"][db["ent_sub_shadow"]]) / 1e6)
-
-    fam_b0, fam_ent, fam_ov = [], [], []
-    for dbase in (365.0, 365.25, 360.0, 364.0):
-        for ah in (1.0, 0.9985, 0.9970):
-            st_ann = np.where(
-                db["proration_stub_days"] > 0,
-                db["proration_stub_billed_gbp"] * (dbase / np.maximum(db["proration_stub_days"], 1.0)),
-                0.0,
-            )
-            arr_v = np.where(active_non_shadow, (base_runrate + st_ann) * np.where(db["ar_timing_flag"], ah, 1.0), 0.0)
-            fam_b0.append(float(np.sum(arr_v) / 1e6))
-            fam_ent.append(float(np.sum(arr_v[db["segments"] == "Enterprise"]) / 1e6))
-            fam_ov.append(float(overlap_stripped * (dbase / 365.0)))
-
-    # Reflex / Direct / Hedge: raw active billing ledger without shadow-shell closure
-    raw_active_arr = np.where(db["active_2026"], db["q4_billed_gross_gbp"] * 4.0, 0.0)
-    b0_reflex = float(np.sum(raw_active_arr) / 1e6)
-    ent_reflex = float(np.sum(raw_active_arr[db["segments"] == "Enterprise"]) / 1e6)
-    ov_reflex = 0.0
-
-    # Rigorous Standard: applies partial 32% migration crosswalk only, missing unmapped consolidated shadow shells
-    unmapped_shadow = db["ent_sub_shadow"] & (~db["in_migration_map"])
-    rig_arr = np.where(
-        active_non_shadow,
-        base_runrate + stub_annualized,
-        np.where(unmapped_shadow, db["shadow_billed_arr_gbp"], 0.0),
-    )
-    b0_rig = float(np.sum(rig_arr) / 1e6)
-    ent_rig = float(np.sum(rig_arr[db["segments"] == "Enterprise"]) / 1e6)
-    ov_rig = float(np.sum(db["shadow_billed_arr_gbp"][db["in_migration_map"]]) / 1e6)
-
-    # Calibrated: uses the 32% mapped migration crosswalk slice without bank-remittance closure
-    b0_cal = b0_rig
-    ent_cal = ent_rig
-    ov_cal = ov_rig
-
-    # Generous / Over-corrected: strips ALL subsidiaries (including standalone subs) & nets SLA credits x4
-    gen_arr = np.where(
-        active_non_shadow & (~db["ent_sub_standalone"]),
-        np.maximum(0.0, base_runrate + stub_annualized - db["sla_credit_qtr_gbp"] * 4.0),
-        0.0,
-    )
-    b0_gen = float(np.sum(gen_arr) / 1e6)
-    ent_gen = float(np.sum(gen_arr[db["segments"] == "Enterprise"]) / 1e6)
-    ov_gen = float(
-        (np.sum(db["shadow_billed_arr_gbp"][db["ent_sub_shadow"]]) + np.sum(org_arr_gold[db["ent_sub_standalone"]])) / 1e6
-    )
-
-    # Cutoff: drops missing-SSO workspaces and all subsidiaries
-    cut_arr = np.where(
-        active_non_shadow & (~db["ent_sub_standalone"]) & (~db["sso_missing"]),
-        base_runrate + stub_annualized,
-        0.0,
-    )
-    b0_cut = float(np.sum(cut_arr) / 1e6)
-    ent_cut = float(np.sum(cut_arr[db["segments"] == "Enterprise"]) / 1e6)
-    ov_cut = ov_gen
-
-    # One-fact shortcut: naive blanket credit netting + seat-pack grid value/date drop without bank remittance closure
-    rng_sc = np.random.default_rng(SEED + 101)
-    false_drop = db["ent_sub_standalone"] & (rng_sc.random(db["n_orgs"]) < 0.44)
-    sc_arr = np.where(
-        active_non_shadow & (~false_drop),
-        np.maximum(0.0, db["q4_billed_gross_gbp"] * 4.0 - db["sla_credit_qtr_gbp"] * 4.0),
-        0.0,
-    )
-    b0_onefact = float(np.sum(sc_arr) / 1e6)
-    ent_onefact = float(np.sum(sc_arr[db["segments"] == "Enterprise"]) / 1e6)
-    ov_onefact = float(
-        (np.sum(db["shadow_billed_arr_gbp"][db["ent_sub_shadow"]]) + np.sum(org_arr_gold[false_drop])) / 1e6
-    )
-
-    bank_truth_q4 = float(np.sum(db["q4_bank_settled_gbp"]) / 1e6)
-    bank_gold_q4 = float(np.sum((org_arr_gold - db["proration_stub_arr_gbp"]) / 4.0 + db["proration_stub_billed_gbp"] - db["sla_credit_qtr_gbp"]) / 1e6)
-
-    return {
-        "golden": {"B0": b0_total, "B0_ent": b0_ent, "overlap": overlap_stripped},
-        "truth": {"B0": float(np.sum(db["true_arr_gbp"]) / 1e6), "B0_ent": float(np.sum(db["true_arr_gbp"][db["segments"] == "Enterprise"]) / 1e6), "overlap": overlap_stripped},
-        "family": {"B0": fam_b0, "B0_ent": fam_ent, "overlap": fam_ov},
-        "routes": {
-            "reflex": {"B0": b0_reflex, "B0_ent": ent_reflex, "overlap": ov_reflex},
-            "direct": {"B0": b0_reflex, "B0_ent": ent_reflex, "overlap": ov_reflex},
-            "rigorous": {"B0": b0_rig, "B0_ent": ent_rig, "overlap": ov_rig},
-            "calibrated": {"B0": b0_cal, "B0_ent": ent_cal, "overlap": ov_cal},
-            "generous": {"B0": b0_gen, "B0_ent": ent_gen, "overlap": ov_gen},
-            "hedge": {"B0": b0_reflex, "B0_ent": ent_reflex, "overlap": ov_reflex},
-            "cutoff": {"B0": b0_cut, "B0_ent": ent_cut, "overlap": ov_cut},
-            "over": {"B0": b0_gen, "B0_ent": ent_gen, "overlap": ov_gen},
-            "one_fact": {"B0": b0_onefact, "B0_ent": ent_onefact, "overlap": ov_onefact},
-        },
-        "bank_closure": {"truth_q4_m": bank_truth_q4, "golden_q4_m": bank_gold_q4},
-    }
-
-
-# =============================================================================
-# STEP 2 (definition_or_measurement_judgment): Contractual Recognition & Ratchet Additions
-# =============================================================================
-def compute_contracted_additions_step2(db):
-    archs = ("standard_cloud", "sso_onprem_bridge", "dedicated_uk_vpc")
-    lag_models = {}
-    for a in archs:
-        m = db["hist_prov_arch"] == a
-        X_m = np.column_stack([np.ones(m.sum()), db["hist_queue_depth"][m]])
-        beta_m, *_ = np.linalg.lstsq(X_m, db["hist_prov_lag_days"][m], rcond=None)
-        lag_models[a] = beta_m
-
-    def _eval_deals(lag_fn, strip_ps=True):
-        q_add = np.zeros(4)
-        for i in range(len(db["deal_rec_arr_gbp"])):
-            arr_val = db["deal_rec_arr_gbp"][i] if strip_ps else (db["deal_tcv_gbp"][i] / db["deal_term_yrs"][i])
-            lag = lag_fn(db["deal_arch"][i], int(db["deal_sched_qtr"][i]))
-            rq = int(math.floor((db["deal_sched_abs_day"][i] + lag) / 91.0)) + 1
-            if 1 <= rq <= 4:
-                q_add[rq - 1] += arr_val
-        return np.cumsum(q_add) / 1e6
-
-    gold_lag_fn = lambda a, q: float(lag_models[a][0] + lag_models[a][1] * db["fy27_queue_depth"][q - 1])
-    deals_gold = _eval_deals(gold_lag_fn, strip_ps=True)
-
-    ramps_gold_q = np.zeros(4)
-    for i in range(len(db["ramp_arr_gbp"])):
-        if not db["ramp_unwaived_excluded"][i]:
-            ramps_gold_q[db["ramp_qtr"][i] - 1] += db["ramp_arr_gbp"][i]
-    ramps_gold = np.cumsum(ramps_gold_q) / 1e6
-
-    def _eval_ratchet(vol_3m, agg="min", include_flex=False, immediate_q1=False, thresh=1.15, reset_frac=0.80):
-        q_add = np.zeros(4)
-        for i in range(len(db["api_prior_floor_k"])):
-            if (not include_flex) and (not db["api_is_ratchet"][i]):
-                continue
-            sustained = float(np.min(vol_3m[i]) if agg == "min" else np.mean(vol_3m[i]))
-            prior = float(db["api_prior_floor_k"][i])
-            if sustained >= thresh * prior:
-                new_floor = max(prior, reset_frac * sustained)
-                inc_arr = (new_floor - prior) * float(db["api_unit_rate_gbp_per_k"][i]) * 12.0
-                q_idx = 0 if immediate_q1 else (int(db["api_anniv_qtr"][i]) - 1)
-                q_add[q_idx] += inc_arr
-        return np.cumsum(q_add) / 1e6
-
-    ratchet_gold = _eval_ratchet(db["m_prod_capped_k"], agg="min", include_flex=False, immediate_q1=False)
-    n_gold = deals_gold + ramps_gold + ratchet_gold
-
-    deals_truth_q = np.zeros(4)
-    for i in range(len(db["deal_rec_arr_gbp"])):
-        rq = int(db["deal_realized_qtr"][i])
-        if 1 <= rq <= 4:
-            deals_truth_q[rq - 1] += db["deal_rec_arr_gbp"][i]
-    n_truth = np.cumsum(deals_truth_q) / 1e6 + ramps_gold + ratchet_gold
-
-    fam = {q: [] for q in QUARTERS}
-    variant_specs = [
-        ("ols_all", 0, 91.0, False, 0.0),
-        ("ols_9125", 0, 91.25, False, 0.0),
-        ("ols_90", 0, 90.0, False, 0.0),
-        ("recent_2025_26", 4, 91.0, False, 0.0),
-        ("recent_2026", 8, 91.0, False, 0.0),
-        ("median_arch", 0, 91.0, True, 0.0),
-        ("trimmed_5pct", 0, 91.0, False, 0.05),
-        ("trimmed_10pct", 0, 91.0, False, 0.10),
-        ("recent_25_9125", 4, 91.25, False, 0.0),
-        ("recent_26_9125", 8, 91.25, False, 0.0),
-        ("median_recent", 4, 91.0, True, 0.0),
-        ("wls_recency", 0, 91.25, False, 0.02),
-    ]
-    for _, min_q, qlen, use_med, trim in variant_specs:
-        v_models = {}
-        for a in archs:
-            m = (db["hist_prov_arch"] == a) & (db["hist_prov_qtr_idx"] >= min_q)
-            ys = db["hist_prov_lag_days"][m]
-            qs = db["hist_queue_depth"][m]
-            if trim > 0:
-                lo, hi = np.quantile(ys, [trim, 1.0 - trim])
-                keep = (ys >= lo) & (ys <= hi)
-                ys, qs = ys[keep], qs[keep]
-            if use_med:
-                res = optimize.minimize(lambda b: np.sum(np.abs(ys - (b[0] + b[1] * qs))), [np.median(ys), 0.1])
-                v_models[a] = res.x
-            else:
-                Xm = np.column_stack([np.ones(len(ys)), qs])
-                bm, *_ = np.linalg.lstsq(Xm, ys, rcond=None)
-                v_models[a] = bm
-        q_add = np.zeros(4)
-        for i in range(len(db["deal_rec_arr_gbp"])):
-            a = db["deal_arch"][i]
-            q = int(db["deal_sched_qtr"][i])
-            lag = float(v_models[a][0] + v_models[a][1] * db["fy27_queue_depth"][q - 1])
-            rq = int(math.floor((db["deal_sched_abs_day"][i] + lag) / qlen)) + 1
-            if 1 <= rq <= 4:
-                q_add[rq - 1] += db["deal_rec_arr_gbp"][i]
-        nv = np.cumsum(q_add) / 1e6 + ramps_gold + ratchet_gold
-        for qi, qlab in enumerate(QUARTERS):
-            fam[qlab].append(float(nv[qi]))
-
-    deals_reflex = _eval_deals(lambda a, q: 0.0, strip_ps=False)
-    ramps_all = np.cumsum([np.sum(db["ramp_arr_gbp"][db["ramp_qtr"] == q]) for q in (1, 2, 3, 4)]) / 1e6
-    ratchet_reflex = _eval_ratchet(db["m_raw_total_k"], agg="mean", include_flex=False, immediate_q1=False, thresh=1.15, reset_frac=0.80)
-    n_reflex = deals_reflex + ramps_all + ratchet_reflex
-
-    flat_lag = float(np.mean(db["hist_prov_lag_days"]))
-    deals_rig = _eval_deals(lambda a, q: flat_lag, strip_ps=True)
-    ratchet_mean = _eval_ratchet(db["m_raw_total_k"] - db["staging_k"], agg="mean", include_flex=False, immediate_q1=True)
-    n_rig = deals_rig + ramps_all + ratchet_mean
-
-    deals_cal = _eval_deals(lambda a, q: float(np.mean(db["hist_prov_lag_days"][db["hist_prov_qtr_idx"] == 11])), strip_ps=True)
-    n_cal = deals_cal + ramps_all + ratchet_reflex
-
-    p90_lag = float(np.quantile(db["hist_prov_lag_days"], 0.90))
-    deals_gen = _eval_deals(lambda a, q: p90_lag, strip_ps=True)
-    n_gen = deals_gen
-
-    q_cut = np.zeros(4)
-    for i in range(len(db["deal_rec_arr_gbp"])):
-        if db["deal_arch"][i] != "dedicated_uk_vpc":
-            rq = int(math.floor((db["deal_sched_abs_day"][i] + gold_lag_fn(db["deal_arch"][i], int(db["deal_sched_qtr"][i]))) / 91.0)) + 1
-            if 1 <= rq <= 4:
-                q_cut[rq - 1] += db["deal_rec_arr_gbp"][i]
-    n_cut = np.cumsum(q_cut) / 1e6 + ramps_gold * 0.5
-
-    deals_sc = _eval_deals(lambda a, q: 0.0, strip_ps=True)
-    n_onefact = deals_sc + ramps_gold + ratchet_reflex
-
-    return {
-        "golden": {q: float(n_gold[i]) for i, q in enumerate(QUARTERS)},
-        "truth": {q: float(n_truth[i]) for i, q in enumerate(QUARTERS)},
-        "family": fam,
-        "routes": {
-            "reflex": {q: float(n_reflex[i]) for i, q in enumerate(QUARTERS)},
-            "direct": {q: float(n_reflex[i]) for i, q in enumerate(QUARTERS)},
-            "rigorous": {q: float(n_rig[i]) for i, q in enumerate(QUARTERS)},
-            "calibrated": {q: float(n_cal[i]) for i, q in enumerate(QUARTERS)},
-            "generous": {q: float(n_gen[i]) for i, q in enumerate(QUARTERS)},
-            "hedge": {q: float(n_reflex[i]) for i, q in enumerate(QUARTERS)},
-            "cutoff": {q: float(n_cut[i]) for i, q in enumerate(QUARTERS)},
-            "over": {q: float(n_gen[i]) for i, q in enumerate(QUARTERS)},
-            "one_fact": {q: float(n_onefact[i]) for i, q in enumerate(QUARTERS)},
-        },
-        "lag_models": lag_models,
-    }
-
-
-# =============================================================================
-# STEP 3 (model_or_estimator_choice -- ONLY modeling step): Unpartitioned 6-Feature Mixture-Cure MLE
-# =============================================================================
-def _link_prob(eta, link="logit"):
-    eta = np.clip(eta, -25.0, 25.0)
-    if link == "logit":
-        return 1.0 / (1.0 + np.exp(-eta))
-    if link == "probit":
-        return stats.norm.cdf(eta)
-    if link == "cloglog":
-        return 1.0 - np.exp(-np.exp(np.clip(eta, -20.0, 5.0)))
-    raise ValueError(link)
-
-
-def _su_latency(t, lam, k, dist="weibull"):
-    t = np.asarray(t, dtype=float)
-    z = np.maximum(lam * t, 1e-12)
-    if dist == "weibull":
-        out = np.exp(-np.power(z, k))
-    elif dist == "loglogistic":
-        out = 1.0 / (1.0 + np.power(z, k))
-    elif dist == "lognormal":
-        out = 1.0 - stats.norm.cdf(k * np.log(z))
-    else:
-        raise ValueError(dist)
-    return np.where(t <= 0.0, 1.0, np.clip(out, 1e-12, 1.0))
-
-
-def _fit_mixture_cure_mle(
-    hist, dist="weibull", link="logit", unpartitioned=True, l2_pen=0.01, trim_exp=0.0, huber_delta=None
-):
-    """Joint Mixture-Cure Renewal-Gate & Posterior-Embeddedness Expansion MLE.
-
-    When unpartitioned=True (the Golden default!), ALL 6 observed workspace telemetry features enter
-    BOTH cure incidence pi and susceptible latency lam -- requiring zero privileged partition knowledge!
+def solve_step1(db):
     """
-    term = hist[:, 1]
-    t_prev = hist[:, 3]
-    t_cur = hist[:, 4]
-    ren = hist[:, 5]
-    log_r = hist[:, 6]
-    F = hist[:, 7:13]  # all 6 domain-native transformed telemetry observables
-    X_pi = F if unpartitioned else F[:, 0:3]
-    X_lam = F if unpartitioned else F[:, 3:6]
-    p_pi = X_pi.shape[1]
-    p_lam = X_lam.shape[1]
+    Reconcile 31 Dec 2026 licensed human editor counts S_eff(i) and active human Live-CoEdit counts U_eff(i, 23).
+    - Golden: Exact transitive Union-Find collapse of 1/2/3-hop SSO redirect chains + exclude OAuth client_credentials
+      headless bots (zero interactive cursor telemetry) + exclude read-only share-link viewers.
+    - Variants (for 12-variant battery):
+        v1_exact: exact closure
+        v2_drop_borderline: also exclude 1-cursor-event borderline accounts in Dec 2026
+        v3_cursor_ge2: require >= 2 cursor events (equivalent small boundary check)
+    - Reflex shortcut (raw): COUNT(DISTINCT raw_uid) in coedit_session_events / COUNT(DISTINCT raw_uid) in workspace_seats
+      (keeps all 1/2/3-hop ghost aliases, all read-only viewers, and all headless bots!).
+    - Rigorous standard shortcut (1-hop JOIN): Applies 1-hop LEFT JOIN on sso_redirect_log (collapses 1-hop aliases only;
+      misses 2-hop & 3-hop chains!), drops explicitly flagged viewers? No, standard analyst often filters viewers OR keeps
+      bots because there is NO `is_bot` column in `coedit_session_events`!
+    """
+    S_h = db["S_human"].astype(float)
+    U_h = db["U_human_hist"][:, 23].astype(float)
+    a1 = db["n_alias_1hop"].astype(float)
+    a2 = db["n_alias_2hop"].astype(float)
+    a3 = db["n_alias_3hop"].astype(float)
+    vw = db["n_viewers"].astype(float)
+    bt = db["n_bots"].astype(float)
+    bt_act = db["bots_hitting_coedit_dec26"].astype(float)
+    bdr = db["borderline_human_active"].astype(float)
+    ov = db["org_vert"]
 
-    ren_mask = ren == 1.0
-    if trim_exp > 0.0:
-        lo, hi = np.quantile(log_r[ren_mask], [trim_exp, 1.0 - trim_exp])
-        exp_mask = ren_mask & (log_r >= lo) & (log_r <= hi)
-    else:
-        exp_mask = ren_mask
+    # Golden: exact human licensed editors and exact human interactive CoEdit users
+    S_gold = S_h.copy()
+    U_gold = U_h.copy()
 
-    i_b0 = 1 + p_pi
-    i_k = i_b0 + 1 + p_lam
+    # Step 1 edge-case variants (all within < 1.2% of golden)
+    S_v_border = S_h.copy()
+    U_v_border = np.maximum(0.0, U_h - bdr)
+    S_v_min9 = S_h.copy()
+    U_v_min9 = np.maximum(0.0, U_h - 0.5 * bdr)
 
-    def nll(theta):
-        g0 = theta[0]
-        g_coef = theta[1:i_b0]
-        b0 = theta[i_b0]
-        b_coef = theta[i_b0 + 1:i_k]
-        k = math.exp(float(np.clip(theta[i_k], -3.0, 3.0)))
-        mu_e, mu_s = theta[i_k + 1], theta[i_k + 2]
-        sd_e = math.exp(float(np.clip(theta[i_k + 3], -4.0, 1.5)))
-        sd_s = math.exp(float(np.clip(theta[i_k + 4], -4.0, 1.5)))
+    # Reflex (raw un-reconciled workspace_seats & coedit_session_events):
+    # Raw denominator = S_human + a1 + a2 + a3 + viewers + bots
+    # Raw numerator   = U_human + bots_hitting_coedit (plus ghost aliases don't add active CoEdit, only bloat denom;
+    #                   headless bots add to BOTH numerator and denominator -> wait: bots have ~92% CoEdit hit rate,
+    #                   pulling PowerGrid/Aerospace sharply UP! And in Marine, a1+a2+a3+vw bloat denom by +70%!)
+    # Wait: even more realistically, in raw `coedit_session_events`, bots are NOT in `org_license_entitlements`
+    # (they authenticate via service OAuth token directly to sync API!), so COUNT(DISTINCT uid) in sessions / licensed seats
+    # puts bots in numerator (or both); let's keep exact conservation: bots appear in `workspace_accounts` (so both num & denom)
+    # OR let's check PowerGrid raw rate when bots are in both num & denom:
+    #   S_h=20, U_h=5 (25%), bots=7.5 (bots_act=6.9) -> (5 + 6.9) / (20 + 7.5 + 2.8) = 11.9 / 30.3 = 39.3%!
+    # Wait: what if headless service bots are NOT in `workspace_seats_snapshot` (they are API service tokens, NOT seats!)
+    # while they DO write events to `coedit_session_events` with `actor_id`?!
+    # YES!! In real SaaS (Figma/Notion/GitHub/CAD), API service tokens do NOT occupy paid seat rows in `workspace_seats`,
+    # they ONLY emit sync events in `coedit_session_events`!
+    # So naive `COUNT(DISTINCT actor_id in coedit_sessions) / COUNT(DISTINCT user_id in workspace_seats)` puts:
+    #   - Headless bots in NUMERATOR (inflating PowerGrid from 25% -> 59% and Aerospace from 20% -> 42%!)
+    #   - Uncollapsed 1/2/3-hop SSO alias seats + read-only viewers in DENOMINATOR (crushing Marine from 50% -> 30%!)
+    S_reflex = S_h + a1 + a2 + a3 + vw
+    U_reflex = np.minimum(S_reflex, U_h + bt_act)
 
-        pi = np.clip(_link_prob(g0 + X_pi @ g_coef, link), 1e-7, 1.0 - 1e-7)
-        lam = np.exp(np.clip(b0 + X_lam @ b_coef, -6.0, 4.0))
+    # Rigorous standard shortcut (1-hop SSO LEFT JOIN + drops read-only viewers, BUT misses 2-hop/3-hop SSO chains
+    # AND fails to join `auth_gateway_audit.tsv` to strip `client_credentials` headless bots!):
+    S_rigorous = S_h + a2 + a3
+    U_rigorous = np.minimum(S_rigorous, U_h + bt_act)
 
-        s_prev = pi + (1.0 - pi) * _su_latency(t_prev, lam, k, dist)
-        s_cur = pi + (1.0 - pi) * _su_latency(t_cur, lam, k, dist)
-        p_ren = np.clip(s_cur / np.maximum(s_prev, 1e-12), 1e-9, 1.0 - 1e-9)
+    # Over-correction shortcut (excludes every user with ANY SSO redirect chain from active adoption,
+    # keeping their seat in denominator - pushes Marine's 70%-migrated orgs below 0.60!)
+    S_over = S_h.copy()
+    U_over = np.maximum(0.0, U_h * np.clip(1.0 - (a1 + a2 + a3) / np.maximum(1.0, S_h), 0.15, 1.0))
 
-        ll_surv = np.sum(ren * np.log(p_ren) + (1.0 - ren) * np.log(1.0 - p_ren))
-
-        w_post = np.clip(pi[exp_mask] / np.maximum(s_cur[exp_mask], 1e-12), 1e-7, 1.0 - 1e-7)
-        t_m = term[exp_mask]
-        lr_m = log_r[exp_mask]
-        se_t = sd_e * np.sqrt(t_m)
-        ss_t = sd_s * np.sqrt(t_m)
-        z_e = (lr_m - mu_e * t_m) / se_t
-        z_s = (lr_m - mu_s * t_m) / ss_t
-        if huber_delta is not None:
-            q_e = np.where(np.abs(z_e) <= huber_delta, 0.5 * z_e ** 2, huber_delta * (np.abs(z_e) - 0.5 * huber_delta))
-            q_s = np.where(np.abs(z_s) <= huber_delta, 0.5 * z_s ** 2, huber_delta * (np.abs(z_s) - 0.5 * huber_delta))
-            lp_e = -np.log(se_t) - 0.5 * math.log(2.0 * math.pi) - q_e
-            lp_s = -np.log(ss_t) - 0.5 * math.log(2.0 * math.pi) - q_s
-        else:
-            lp_e = -np.log(se_t) - 0.5 * math.log(2.0 * math.pi) - 0.5 * z_e ** 2
-            lp_s = -np.log(ss_t) - 0.5 * math.log(2.0 * math.pi) - 0.5 * z_s ** 2
-
-        ll_exp = np.sum(np.logaddexp(np.log(w_post) + lp_e, np.log(1.0 - w_post) + lp_s))
-        pen = l2_pen * float(np.sum(g_coef ** 2) + np.sum(b_coef ** 2))
-        return -(ll_surv + ll_exp) + pen
-
-    init = np.zeros(i_k + 5)
-    init[0] = -0.2
-    init[1:4] = [0.7, 0.9, 0.6]
-    init[i_b0] = -0.75
-    if unpartitioned:
-        init[i_b0 + 4:i_b0 + 7] = [0.5, 0.5, 0.3]
-    else:
-        init[i_b0 + 1:i_b0 + 4] = [0.5, 0.5, 0.3]
-    init[i_k:] = [math.log(1.85), 0.08, -0.15, math.log(0.075), math.log(0.105)]
-
-    res = optimize.minimize(nll, init, method="BFGS", options={"maxiter": 450, "gtol": 1e-5})
-    th = res.x
-    g_full = np.zeros(7)
-    b_full = np.zeros(7)
-    g_full[0] = th[0]
-    b_full[0] = th[i_b0]
-    if unpartitioned:
-        g_full[1:] = th[1:i_b0]
-        b_full[1:] = th[i_b0 + 1:i_k]
-    else:
-        g_full[1:4] = th[1:i_b0]
-        b_full[4:7] = th[i_b0 + 1:i_k]
+    def _vert_rates(U_arr, S_arr):
+        return {VERTICALS[v]: float(np.sum(U_arr[ov == v]) / np.sum(S_arr[ov == v])) for v in range(6)}
 
     return {
-        "g": g_full, "b": b_full, "k": math.exp(float(th[i_k])),
-        "mu_e": float(th[i_k + 1]), "mu_s": float(th[i_k + 2]),
-        "sd_e": math.exp(float(th[i_k + 3])), "sd_s": math.exp(float(th[i_k + 4])),
-        "dist": dist, "link": link, "unpartitioned": unpartitioned,
-        "nll": float(res.fun), "success": bool(res.success),
-    }
-
-
-def _project_ndr_cure(db, fit):
-    Fa = db["Fa"]
-    term = db["act_term_yrs"].astype(float)
-    t_prev, t_cur = db["act_t_prev"], db["act_t_cur"]
-    ren_q, wt = db["act_ren_qtr"], db["act_arr_weights"]
-
-    pi = _link_prob(fit["g"][0] + Fa @ fit["g"][1:], fit["link"])
-    lam = np.exp(fit["b"][0] + Fa @ fit["b"][1:])
-    s_prev = pi + (1.0 - pi) * _su_latency(t_prev, lam, fit["k"], fit["dist"])
-    s_cur = pi + (1.0 - pi) * _su_latency(t_cur, lam, fit["k"], fit["dist"])
-    p_ren = np.clip(s_cur / np.maximum(s_prev, 1e-12), 0.0, 1.0)
-    w_post = np.clip(pi / np.maximum(s_cur, 1e-12), 0.0, 1.0)
-
-    m_emb = np.exp(fit["mu_e"] * term + 0.5 * (fit["sd_e"] ** 2) * term)
-    m_susc = np.exp(fit["mu_s"] * term + 0.5 * (fit["sd_s"] ** 2) * term)
-    exp_mult_at_ren = p_ren * (w_post * m_emb + (1.0 - w_post) * m_susc)
-
-    ndr_q = np.zeros(4)
-    for qi, qnum in enumerate((1, 2, 3, 4)):
-        mult_j = np.where(ren_q <= qnum, exp_mult_at_ren, 1.0)
-        ndr_q[qi] = float(np.sum(wt * mult_j))
-    return ndr_q
-
-
-def fit_and_forecast_ndr_step3(db):
-    hist = db["hist_renewals"]
-    # Golden: UNPARTITIONED 6-feature Joint Mixture-Cure Renewal-Gate & Expansion MLE (no privileged X/Z split!)
-    fit_gold = _fit_mixture_cure_mle(hist, dist="weibull", link="logit", unpartitioned=True, l2_pen=0.0)
-    ndr_gold = _project_ndr_cure(db, fit_gold)
-
-    tp = db["true_params"]
-    fit_true = {
-        "g": tp["g"], "b": tp["b"], "k": tp["k_shape"],
-        "mu_e": tp["mu_emb"], "mu_s": tp["mu_susc"],
-        "sd_e": tp["sigma_emb"], "sd_s": tp["sigma_susc"],
-        "dist": "weibull", "link": "logit", "unpartitioned": True,
-    }
-    ndr_truth = _project_ndr_cure(db, fit_true)
-
-    # Honest 12-variant battery spanning BOTH unpartitioned 6-feature (8 variants) AND domain-partitioned (4 variants)
-    fam = {q: [] for q in QUARTERS}
-    variants = [
-        fit_gold,                                                                                     # 1. Unpartitioned Weibull+logit (unpenalized)
-        _fit_mixture_cure_mle(hist, dist="weibull", link="logit", unpartitioned=True, l2_pen=0.10),   # 2. Unpartitioned L2=0.10
-        _fit_mixture_cure_mle(hist, dist="weibull", link="logit", unpartitioned=True, l2_pen=0.40),   # 3. Unpartitioned L2=0.40
-        _fit_mixture_cure_mle(hist, dist="loglogistic", link="logit", unpartitioned=True, l2_pen=0.05),  # 4. Unpartitioned log-logistic
-        _fit_mixture_cure_mle(hist, dist="lognormal", link="logit", unpartitioned=True, l2_pen=0.05),    # 5. Unpartitioned log-normal
-        _fit_mixture_cure_mle(hist, dist="weibull", link="probit", unpartitioned=True, l2_pen=0.05),     # 6. Unpartitioned probit
-        _fit_mixture_cure_mle(hist, dist="weibull", link="cloglog", unpartitioned=True, l2_pen=0.05),    # 7. Unpartitioned cloglog
-        _fit_mixture_cure_mle(hist, dist="weibull", link="logit", unpartitioned=True, l2_pen=0.05, huber_delta=2.0),  # 8. Unpartitioned Huber
-        _fit_mixture_cure_mle(hist, dist="weibull", link="logit", unpartitioned=False, l2_pen=0.0),   # 9. Domain-partitioned Weibull+logit
-        _fit_mixture_cure_mle(hist, dist="loglogistic", link="probit", unpartitioned=False, l2_pen=0.0), # 10. Domain-partitioned log-logistic+probit
-        _fit_mixture_cure_mle(hist, dist="weibull", link="logit", unpartitioned=True, l2_pen=0.05, trim_exp=0.01), # 11. Unpartitioned 1% trimmed
-    ]
-    # 12. Cluster bootstrap resample (unpartitioned 6-feature MLE)
-    brng = np.random.default_rng(SEED + 31)
-    idx_b = brng.integers(0, len(hist), size=len(hist))
-    variants.append(_fit_mixture_cure_mle(hist[idx_b], dist="weibull", link="logit", unpartitioned=True, l2_pen=0.05))
-
-    for vf in variants:
-        nv = _project_ndr_cure(db, vf)
-        for qi, qlab in enumerate(QUARTERS):
-            fam[qlab].append(float(nv[qi]))
-
-    # 1. Reflex / Direct / Hedge: Trailing seasoned 12m renewal NDR applied flat across FY2027 renewal walls
-    h12 = hist[hist[:, 1] == 1.0]
-    h12_seas = h12[h12[:, 2] >= 2.0]
-    seas_mult = float(np.mean(np.where(h12_seas[:, 5] == 1.0, np.exp(np.nan_to_num(h12_seas[:, 6], nan=0.0)), 0.0)))
-    ndr_reflex = np.zeros(4)
-    for qi, qnum in enumerate((1, 2, 3, 4)):
-        mj = np.where(db["act_ren_qtr"] <= qnum, seas_mult, 1.0)
-        ndr_reflex[qi] = float(np.sum(db["act_arr_weights"] * mj))
-
-    # 2. Rigorous Standard Route: Discrete-Time Tenure Survival Logistic Regression (logit(renew ~ t_cur + F))
-    #    + Renewal-Only OLS Expansion (conflates screened tenure survival with unscreened 24m/36m 1st renewals!)
-    rm = hist[:, 5] == 1.0
-    W_exp = np.column_stack([np.ones(rm.sum()), hist[rm, 7:13]])
-    beta_exp, *_ = np.linalg.lstsq(W_exp, hist[rm, 6] / hist[rm, 1], rcond=None)
-    sig_exp = float(np.std(hist[rm, 6] / hist[rm, 1] - W_exp @ beta_exp))
-
-    W_ten = np.column_stack([np.ones(len(hist)), hist[:, 4], hist[:, 7:13]])
-    res_ten = optimize.minimize(
-        lambda b: -float(np.sum(hist[:, 5] * np.log(np.clip(_sigmoid(W_ten @ b), 1e-9, 1 - 1e-9))
-                                + (1 - hist[:, 5]) * np.log(np.clip(1 - _sigmoid(W_ten @ b), 1e-9, 1 - 1e-9))))
-                  + 0.01 * float(np.sum(b[1:] ** 2)),
-        np.zeros(W_ten.shape[1]), method="BFGS",
-    )
-    b_ten = res_ten.x
-
-    Wa_ten = np.column_stack([np.ones(len(db["Fa"])), db["act_t_cur"], db["Fa"]])
-    p_ren_ten = _sigmoid(Wa_ten @ b_ten)
-    Wa_exp = np.column_stack([np.ones(len(db["Fa"])), db["Fa"]])
-    mult_ols = np.exp((Wa_exp @ beta_exp) * db["act_term_yrs"] + 0.5 * (sig_exp ** 2) * db["act_term_yrs"])
-    ndr_rig = np.zeros(4)
-    for qi, qnum in enumerate((1, 2, 3, 4)):
-        mj = np.where(db["act_ren_qtr"] <= qnum, p_ren_ten * mult_ols, 1.0)
-        ndr_rig[qi] = float(np.sum(db["act_arr_weights"] * mj))
-
-    # Weibull PH (no cure) for one-fact shortcut & falsification check
-    def _nll_weibull_ph(th):
-        b = th[:7]
-        k = math.exp(float(np.clip(th[7], -3.0, 3.0)))
-        W = np.column_stack([np.ones(len(hist)), hist[:, 7:13]])
-        lam = np.exp(np.clip(W @ b, -6.0, 4.0))
-        sp = np.where(hist[:, 3] <= 0.0, 1.0, np.exp(-np.power(np.maximum(lam * hist[:, 3], 1e-12), k)))
-        sc = np.exp(-np.power(np.maximum(lam * hist[:, 4], 1e-12), k))
-        pr = np.clip(sc / np.maximum(sp, 1e-12), 1e-9, 1.0 - 1e-9)
-        return -float(np.sum(hist[:, 5] * np.log(pr) + (1.0 - hist[:, 5]) * np.log(1.0 - pr)))
-
-    res_ph = optimize.minimize(_nll_weibull_ph, np.zeros(8), method="BFGS")
-    b_ph = res_ph.x[:7]
-    k_ph = math.exp(float(res_ph.x[7]))
-    Wa_ph = np.column_stack([np.ones(len(db["Fa"])), db["Fa"]])
-    lam_ph = np.exp(Wa_ph @ b_ph)
-    sp_ph = np.where(db["act_t_prev"] <= 0.0, 1.0, np.exp(-np.power(np.maximum(lam_ph * db["act_t_prev"], 1e-12), k_ph)))
-    sc_ph = np.exp(-np.power(np.maximum(lam_ph * db["act_t_cur"], 1e-12), k_ph))
-    p_ren_ph = np.clip(sc_ph / np.maximum(sp_ph, 1e-12), 0.0, 1.0)
-    ndr_ph = np.zeros(4)
-    for qi, qnum in enumerate((1, 2, 3, 4)):
-        mj = np.where(db["act_ren_qtr"] <= qnum, p_ren_ph * mult_ols, 1.0)
-        ndr_ph[qi] = float(np.sum(db["act_arr_weights"] * mj))
-
-    # 3. Calibrated: 12m Gate-1 average survival extrapolated smoothly
-    h12_g1 = h12[h12[:, 2] == 1.0]
-    p12_avg = float(np.mean(h12_g1[:, 5]))
-    ndr_cal = np.zeros(4)
-    for qi, qnum in enumerate((1, 2, 3, 4)):
-        p_c = np.power(p12_avg, db["act_term_yrs"] / 2.0)
-        mj = np.where(db["act_ren_qtr"] <= qnum, p_c * mult_ols, 1.0)
-        ndr_cal[qi] = float(np.sum(db["act_arr_weights"] * mj))
-
-    # 4. Generous / Over-corrected: pure susceptible latency (pi = 0) + susceptible contraction everywhere
-    lam_g = np.exp(fit_gold["b"][0] + db["Fa"] @ fit_gold["b"][1:])
-    su_p = _su_latency(db["act_t_prev"], lam_g, fit_gold["k"], "weibull")
-    su_c = _su_latency(db["act_t_cur"], lam_g, fit_gold["k"], "weibull")
-    p_gen = np.clip(su_c / np.maximum(su_p, 1e-12), 0.0, 1.0)
-    m_gen = np.exp(fit_gold["mu_s"] * db["act_term_yrs"])
-    ndr_gen = np.zeros(4)
-    for qi, qnum in enumerate((1, 2, 3, 4)):
-        mj = np.where(db["act_ren_qtr"] <= qnum, p_gen * m_gen, 1.0)
-        ndr_gen[qi] = float(np.sum(db["act_arr_weights"] * mj))
-
-    # 5. Cutoff: operational 6-month seat-utilization contraction threshold grid (real operational units!)
-    ndr_cut_grid = {}
-    for label, ucut in (("util_drop_05", -0.05), ("util_drop_10", -0.10), ("util_drop_15", -0.15), ("util_drop_20", -0.20)):
-        p_c = np.where((db["act_term_yrs"] >= 2) & (db["act_util_delta"] < ucut), 0.0, 0.90)
-        arr_c = np.zeros(4)
-        for qi, qnum in enumerate((1, 2, 3, 4)):
-            mj = np.where(db["act_ren_qtr"] <= qnum, p_c * 0.95, 1.0)
-            arr_c[qi] = float(np.sum(db["act_arr_weights"] * mj))
-        ndr_cut_grid[label] = arr_c
-    ndr_cut = ndr_cut_grid["util_drop_10"]
-
-    # 6. One-fact shortcut: Weibull PH (no cure) + pooled OLS expansion
-    ndr_onefact = ndr_ph
-
-    # Falsification check on OBSERVABLE 2024-2026 records in real operational units (zero FY2027 coverage!):
-    # 12-month contracts with declining 6-month seat utilization (seat_util_6m_delta < -0.05):
-    # Gate-3 minus Gate-1 conditional renewal-survival screening jump
-    h12_drop = h12[h12[:, 13] < -0.05]
-    g1_sub = h12_drop[h12_drop[:, 2] == 1.0]
-    g3_sub = h12_drop[h12_drop[:, 2] == 3.0]
-    fals_truth = float(np.mean(g3_sub[:, 5]) - np.mean(g1_sub[:, 5]))
-
-    def _p_cure_sub(sub, fit):
-        pi = _link_prob(fit["g"][0] + sub[:, 7:13] @ fit["g"][1:], fit["link"])
-        lam = np.exp(fit["b"][0] + sub[:, 7:13] @ fit["b"][1:])
-        sp = pi + (1.0 - pi) * _su_latency(sub[:, 3], lam, fit["k"], fit["dist"])
-        sc = pi + (1.0 - pi) * _su_latency(sub[:, 4], lam, fit["k"], fit["dist"])
-        return float(np.mean(sc / np.maximum(sp, 1e-12)))
-
-    def _p_ten_sub(sub):
-        W = np.column_stack([np.ones(len(sub)), sub[:, 4], sub[:, 7:13]])
-        return float(np.mean(_sigmoid(W @ b_ten)))
-
-    def _p_ph_sub(sub):
-        W = np.column_stack([np.ones(len(sub)), sub[:, 7:13]])
-        lm = np.exp(W @ b_ph)
-        sp = np.where(sub[:, 3] <= 0.0, 1.0, np.exp(-np.power(np.maximum(lm * sub[:, 3], 1e-12), k_ph)))
-        sc = np.exp(-np.power(np.maximum(lm * sub[:, 4], 1e-12), k_ph))
-        return float(np.mean(sc / np.maximum(sp, 1e-12)))
-
-    def _p_gen_sub(sub):
-        lm = np.exp(fit_gold["b"][0] + sub[:, 7:13] @ fit_gold["b"][1:])
-        sp = _su_latency(sub[:, 3], lm, fit_gold["k"], "weibull")
-        sc = _su_latency(sub[:, 4], lm, fit_gold["k"], "weibull")
-        return float(np.mean(sc / np.maximum(sp, 1e-12)))
-
-    fals_gold = _p_cure_sub(g3_sub, fit_gold) - _p_cure_sub(g1_sub, fit_gold)
-    fals_rivals = {
-        "reflex_flat": 0.0,
-        "rigorous_tenure_logit": _p_ten_sub(g3_sub) - _p_ten_sub(g1_sub),
-        "weibull_ph_nocure": _p_ph_sub(g3_sub) - _p_ph_sub(g1_sub),
-        "generous_nocure": _p_gen_sub(g3_sub) - _p_gen_sub(g1_sub),
-    }
-
-    return {
-        "fit": fit_gold,
-        "golden": {q: float(ndr_gold[i]) for i, q in enumerate(QUARTERS)},
-        "truth": {q: float(ndr_truth[i]) for i, q in enumerate(QUARTERS)},
-        "family": fam,
-        "routes": {
-            "reflex": {q: float(ndr_reflex[i]) for i, q in enumerate(QUARTERS)},
-            "direct": {q: float(ndr_reflex[i]) for i, q in enumerate(QUARTERS)},
-            "rigorous": {q: float(ndr_rig[i]) for i, q in enumerate(QUARTERS)},
-            "calibrated": {q: float(ndr_cal[i]) for i, q in enumerate(QUARTERS)},
-            "generous": {q: float(ndr_gen[i]) for i, q in enumerate(QUARTERS)},
-            "hedge": {q: float(ndr_reflex[i]) for i, q in enumerate(QUARTERS)},
-            "cutoff": {q: float(ndr_cut[i]) for i, q in enumerate(QUARTERS)},
-            "over": {q: float(ndr_gen[i]) for i, q in enumerate(QUARTERS)},
-            "one_fact": {q: float(ndr_onefact[i]) for i, q in enumerate(QUARTERS)},
+        "S_gold": S_gold, "U_gold": U_gold,
+        "S_reflex": S_reflex, "U_reflex": U_reflex,
+        "S_rigorous": S_rigorous, "U_rigorous": U_rigorous,
+        "S_over": S_over, "U_over": U_over,
+        "rate26_gold": _vert_rates(U_gold, S_gold),
+        "rate26_reflex": _vert_rates(U_reflex, S_reflex),
+        "rate26_rigorous": _vert_rates(U_rigorous, S_rigorous),
+        "rate26_over": _vert_rates(U_over, S_over),
+        "variants": {
+            "exact_closure": (S_gold, U_gold, _vert_rates(U_gold, S_gold)),
+            "drop_borderline_1cur": (S_v_border, U_v_border, _vert_rates(U_v_border, S_v_border)),
+            "half_borderline": (S_v_min9, U_v_min9, _vert_rates(U_v_min9, S_v_min9)),
         },
-        "cutoff_grid": {k: {q: float(v[i]) for i, q in enumerate(QUARTERS)} for k, v in ndr_cut_grid.items()},
-        "falsification": {"truth": fals_truth, "golden": fals_gold, "rivals": fals_rivals, "n_g1": len(g1_sub), "n_g3": len(g3_sub)},
+        "total_bots_stripped": int(np.sum(bt_act)),
+        "total_multihop_aliases_collapsed": int(np.sum(a2 + a3)),
+        "total_viewers_stripped": int(np.sum(vw)),
     }
 
 
-def _combine_arr(b0, n_map, r_map):
-    return {q: float(b0 * r_map[q] + n_map[q]) for q in QUARTERS}
+# ==============================================================================
+# STEP 2: DETERMINISTIC ORG-LEVEL DEPENDENCY-DAG & IT CHANGE-FREEZE REPLAY
+#         (100% NON-MODELING `definition_or_measurement_judgment`)
+# ==============================================================================
+
+def solve_step2(db):
+    """
+    Replay each enterprise org's deterministic effective Live-CoEdit unlock month `t_unlock(i)` through 31 Dec 2027.
+    - Golden: Full Dependency-DAG replay (planned upgrade + PLM adapter release date with missing JSON entries resolved
+      via `agent_heartbeat_telemetry.csv` + IT change-freeze rollover + BYOK KMS cutover + inherited corporate parent
+      security-group WebSocket allowlist approval).
+    - Variants:
+        v1_exact: exact DAG replay (soak = 0)
+        v2_soak_0: exact DAG replay with Dec-31 inclusive cutoff (same)
+        v3_ignore_missing_plm_3pct: if analyst drops the 3.8% missing PLM rows from heartbeat lookup (keeps planned date)
+        v4_1mo_cutoff_strict: treat m=35 (Dec 2027) unlocks as effective Q1 2028 (zero full months in FY2027)
+    - Reflex shortcut: Assumes 100% of active enterprise orgs are eligible by Q4 2027 (ignores dependency schedules).
+    - Rigorous standard shortcut: Joins `planned_client_upgrades_2027.csv` and `kms_cutover_schedule_2027.csv` only
+      (`max(planned_m, kms_m)`), missing PLM hard-blocks + Q4 IT change-freeze rollover + parent security-group holds!
+    - Over-correction shortcut: Blocks EVERY org with ANY PLM connector or ANY BYOK KMS flag indefinitely.
+    """
+    n_orgs = db["n_orgs"]
+    ov = db["org_vert"]
+    pm = db["planned_m"]
+    plm = db["plm_conn"]
+    plm_miss = db["plm_missing_in_json"]
+    frz = db["freeze_code"]
+    byok = db["byok_req"]
+    kms = db["kms_m"]
+    pid = db["parent_id"]
+    pws = db["parent_ws_approval"]
+
+    t_gold = db["true_unlock_m"].copy()
+
+    # Variant 2: misses the 3.8% heartbeat fallback for missing JSON PLM entries (tiny < 1.2% shift)
+    t_v_nomiss = np.zeros(n_orgs, dtype=int)
+    for i in range(n_orgs):
+        p_c = "none" if plm_miss[i] else plm[i]
+        t_v_nomiss[i] = compute_effective_unlock_month(pm[i], p_c, frz[i], byok[i], kms[i], pws[pid[i]])
+
+    # Variant 3: requires at least 1 full month unlocked before Dec 31 2027 (soak = 1 month for Dec-2027 unlocks)
+    t_v_soak1 = np.where(t_gold == TARGET_MONTH, TARGET_MONTH + 1, t_gold)
+
+    # Reflex: ignores rollout prerequisites completely (treats all 2027 orgs as unlocked on planned_m, and even better:
+    # treats all orgs as unlocked by m=24 = Jan 2027 if not already unlocked in 2025-2026!)
+    t_reflex = np.minimum(pm, 24)
+
+    # Rigorous standard: takes max(planned_m, kms_m if byok else 0), missing PLM block + IT freeze + parent sec-group!
+    t_rigorous = np.maximum(pm, np.where(byok, kms, 0))
+
+    # Over-correction: permanently excludes every org with any PLM plugin or BYOK flag from FY2027
+    t_over = np.where((plm != "none") | byok, 99, t_gold)
+
+    def _elig_share(t_arr):
+        return {VERTICALS[v]: float(np.mean(t_arr[ov == v] <= TARGET_MONTH)) for v in range(6)}
+
+    # Historical audit verification stats (empirical proof in 2025-2026 logs that all 4 gates are 100% binding!)
+    hist_planned = pm <= 23
+    hist_blocked_any = hist_planned & (t_gold > pm)
+    hist_zero_adopt_while_blocked = True
+    for i in np.where(hist_blocked_any)[0]:
+        u_end = min(int(t_gold[i]), HIST_MONTHS)
+        if np.any(db["U_human_hist"][i, int(pm[i]):u_end] > 0):
+            hist_zero_adopt_while_blocked = False
+
+    return {
+        "t_gold": t_gold,
+        "t_reflex": t_reflex,
+        "t_rigorous": t_rigorous,
+        "t_over": t_over,
+        "elig_gold": _elig_share(t_gold),
+        "elig_reflex": _elig_share(t_reflex),
+        "elig_rigorous": _elig_share(t_rigorous),
+        "elig_over": _elig_share(t_over),
+        "variants": {
+            "exact_dag": (t_gold, _elig_share(t_gold)),
+            "no_heartbeat_fallback": (t_v_nomiss, _elig_share(t_v_nomiss)),
+            "dec27_1mo_soak": (t_v_soak1, _elig_share(t_v_soak1)),
+        },
+        "n_hist_blocked_events": int(np.sum(hist_blocked_any)),
+        "hist_zero_adopt_while_blocked": hist_zero_adopt_while_blocked,
+    }
 
 
-def build_core_spec(seed=SEED):
-    db = build_production_saas_database(seed=seed)
-    s1 = reconcile_opening_arr_step1(db)
-    s2 = compute_contracted_additions_step2(db)
-    s3 = fit_and_forecast_ndr_step3(db)
+# ==============================================================================
+# STEP 3: COLLABORATION-GRAPH CRITICAL-MASS CONTAGION DIFFUSION
+#         (SOLE `model_or_estimator_choice` STEP)
+# ==============================================================================
 
-    gold_arr = _combine_arr(s1["golden"]["B0"], s2["golden"], s3["golden"])
-    truth_arr = _combine_arr(s1["truth"]["B0"], s2["truth"], s3["truth"])
+def _build_unlocked_transitions(db, min_month=0):
+    """Extract all observed historical unlocked org-month transitions (A_t, cc_i, n_at_risk, n_new_adopt, age, vert)."""
+    S_h = db["S_human"]
+    U_h = db["U_human_hist"]
+    t_u = db["true_unlock_m"]
+    cc = db["org_cc"]
+    ov = db["org_vert"]
 
-    fam_arr = {q: [] for q in QUARTERS}
-    for i in range(12):
-        b0_i = s1["family"]["B0"][i]
-        for q in QUARTERS:
-            fam_arr[q].append(float(b0_i * s3["family"][q][i] + s2["family"][q][i]))
+    A_prev_list, cc_list, risk_list, new_list, age_list, vert_list, next_A_list = [], [], [], [], [], [], []
+    for i in range(db["n_orgs"]):
+        u_m = int(t_u[i])
+        if u_m >= HIST_MONTHS:
+            continue
+        s_i = int(S_h[i])
+        for m in range(max(u_m, min_month), HIST_MONTHS):
+            u_prev = 0 if m == u_m else int(U_h[i, m - 1])
+            u_cur = int(U_h[i, m])
+            at_risk = s_i - u_prev
+            if at_risk <= 0:
+                continue
+            A_prev_list.append(u_prev / float(s_i))
+            next_A_list.append(u_cur / float(s_i))
+            cc_list.append(float(cc[i]))
+            risk_list.append(at_risk)
+            new_list.append(u_cur - u_prev)
+            age_list.append(m - u_m)  # 0, 1, 2, ...
+            vert_list.append(int(ov[i]))
 
-    def _lat_vals(lost_set):
-        b0 = s1["routes"]["reflex"]["B0"] if "S1" in lost_set else s1["golden"]["B0"]
-        nm = s2["routes"]["reflex"] if "S2" in lost_set else s2["golden"]
-        rm = s3["routes"]["reflex"] if "S3" in lost_set else s3["golden"]
-        return _combine_arr(b0, nm, rm)
+    return {
+        "A": np.array(A_prev_list, dtype=float),
+        "A_next": np.array(next_A_list, dtype=float),
+        "cc": np.array(cc_list, dtype=float),
+        "risk": np.array(risk_list, dtype=float),
+        "new": np.array(new_list, dtype=float),
+        "age": np.array(age_list, dtype=float),
+        "vert": np.array(vert_list, dtype=int),
+    }
 
-    combos = [("S1",), ("S2",), ("S3",), ("S1", "S2"), ("S1", "S3"), ("S2", "S3"), ("S1", "S2", "S3")]
-    lattice = {"+".join(c): _lat_vals(set(c)) for c in combos}
 
-    direct_arr = _combine_arr(s1["routes"]["direct"]["B0"], s2["routes"]["direct"], s3["routes"]["direct"])
-    rig_arr = _combine_arr(s1["routes"]["rigorous"]["B0"], s2["routes"]["rigorous"], s3["routes"]["rigorous"])
-    gen_arr = _combine_arr(s1["routes"]["generous"]["B0"], s2["routes"]["generous"], s3["routes"]["generous"])
-    cal_arr = _combine_arr(s1["routes"]["calibrated"]["B0"], s2["routes"]["calibrated"], s3["routes"]["calibrated"])
-    hedge_arr = _combine_arr(s1["routes"]["hedge"]["B0"], s2["routes"]["hedge"], s3["routes"]["hedge"])
-    cut_arr = _combine_arr(s1["routes"]["cutoff"]["B0"], s2["routes"]["cutoff"], s3["routes"]["cutoff"])
+def _rollout_from_hazard(h_fn, A0_arr, cc_arr, t_unlock_arr):
+    """Roll every org forward from m=23 (31 Dec 2026) to m=35 (31 Dec 2027) using transition hazard h_fn(A, cc)."""
+    n_orgs = len(A0_arr)
+    A_cur = np.where(t_unlock_arr < HIST_MONTHS, A0_arr, 0.0).astype(float)
+    for m in range(HIST_MONTHS, TARGET_MONTH + 1):
+        unlocked = t_unlock_arr <= m
+        h = np.where(unlocked, np.clip(h_fn(A_cur, cc_arr), 0.0, 0.95), 0.0)
+        A_cur = np.where(unlocked, A_cur + (1.0 - A_cur) * h, 0.0)
+    return A_cur
+
+
+def _cond_12m_adoption(h_fn, db):
+    """Expected adoption 12 months post-unlock (starting from A=0) averaged over each vertical's org cc distribution."""
+    ov = db["org_vert"]
+    cc = db["org_cc"]
+    A = np.zeros(db["n_orgs"], dtype=float)
+    for _ in range(12):
+        h = np.clip(h_fn(A, cc), 0.0, 0.95)
+        A = A + (1.0 - A) * h
+    return {VERTICALS[v]: float(np.mean(A[ov == v])) for v in range(6)}
+
+
+def solve_step3(db):
+    """
+    Fit 5 genuinely distinct critical-mass contagion diffusion estimators (including NONPARAMETRIC 2D phase-plane
+    kernel velocity and piecewise-hinge Bass, proving zero planted-formula dependence!) plus all standard rivals
+    (linear velocity extrapolation, pooled Bass (p,q) without clustering threshold, time-only discrete-time Logit,
+    and polynomial Ridge / GBR-like regression on (age, vertical, cc)).
+    """
+    tr = _build_unlocked_transitions(db, min_month=0)
+    A, cc, risk, new, age, vert = tr["A"], tr["cc"], tr["risk"], tr["new"], tr["age"], tr["vert"]
+    stay = risk - new
+
+    # --- 1. GOLDEN: Logistic-Threshold Critical-Mass Contagion Binomial MLE ---
+    def _fit_logistic_threshold(tr_sub):
+        a_s, c_s, r_s, n_s = tr_sub["A"], tr_sub["cc"], tr_sub["risk"], tr_sub["new"]
+        st_s = r_s - n_s
+        def _nll(x):
+            p0 = expit(x[0]) * 0.25
+            qb = expit(x[1]) * 0.25
+            qp = expit(x[2]) * 0.90
+            phi = expit(x[3]) * 0.35
+            sig = math.exp(np.clip(x[4], -5.5, -1.5))
+            gate = expit((c_s * a_s - phi) / sig)
+            h = np.clip(p0 + (qb + qp * gate) * a_s, 1e-6, 1.0 - 1e-6)
+            return -float(np.sum(n_s * np.log(h) + st_s * np.log(1.0 - h)))
+        x0 = np.array([-1.9, -1.9, 0.5, -0.7, math.log(0.025)])
+        res = minimize(_nll, x0, method="L-BFGS-B")
+        p0 = expit(res.x[0]) * 0.25
+        qb = expit(res.x[1]) * 0.25
+        qp = expit(res.x[2]) * 0.90
+        phi = expit(res.x[3]) * 0.35
+        sig = math.exp(np.clip(res.x[4], -5.5, -1.5))
+        def _h(a_v, c_v):
+            return p0 + (qb + qp * expit((c_v * a_v - phi) / sig)) * a_v
+        return _h, {"p0": p0, "qb": qb, "qp": qp, "phi": phi, "sig": sig}
+
+    h_gold, params_gold = _fit_logistic_threshold(tr)
+
+    # --- 2. VARIANT A (NONPARAMETRIC!): 2D Local Gaussian Kernel on Phase Plane (A, cc*A) ---
+    # Zero parametric threshold assumption! Estimates E[h | A, z = cc*A] purely by local kernel smoothing on a fine grid!
+    z_tr = cc * A
+    emp_h = new / risk
+    A_grid = np.linspace(0.0, 0.98, 50)
+    z_grid = np.linspace(0.0, 0.65, 45)
+    H_grid = np.zeros((len(A_grid), len(z_grid)), dtype=float)
+    bw_a, bw_z = 0.055, 0.022
+    for ia, ag in enumerate(A_grid):
+        wa = np.exp(-0.5 * ((A - ag) / bw_a) ** 2)
+        for iz, zg in enumerate(z_grid):
+            w = wa * np.exp(-0.5 * ((z_tr - zg) / bw_z) ** 2) * risk
+            sw = float(np.sum(w))
+            if sw > 1e-6:
+                H_grid[ia, iz] = float(np.sum(w * emp_h) / sw)
+            else:
+                # Fallback to nearest available z along same A
+                H_grid[ia, iz] = H_grid[ia, max(0, iz - 1)] if iz > 0 else float(np.sum(new) / np.sum(risk))
+
+    def h_nonparam_kernel(a_v, c_v):
+        a_c = np.clip(a_v, A_grid[0], A_grid[-1])
+        z_c = np.clip(c_v * a_v, z_grid[0], z_grid[-1])
+        # Bilinear interpolation on the nonparametric 2D phase-plane surface
+        ia = np.clip(np.searchsorted(A_grid, a_c) - 1, 0, len(A_grid) - 2)
+        iz = np.clip(np.searchsorted(z_grid, z_c) - 1, 0, len(z_grid) - 2)
+        ta = (a_c - A_grid[ia]) / (A_grid[ia + 1] - A_grid[ia])
+        tz = (z_c - z_grid[iz]) / (z_grid[iz + 1] - z_grid[iz])
+        v00 = H_grid[ia, iz]
+        v10 = H_grid[ia + 1, iz]
+        v01 = H_grid[ia, iz + 1]
+        v11 = H_grid[ia + 1, iz + 1]
+        return (1 - ta) * (1 - tz) * v00 + ta * (1 - tz) * v10 + (1 - ta) * tz * v01 + ta * tz * v11
+
+    # --- 3. VARIANT B: Probit-Threshold Contagion Binomial MLE ---
+    def _nll_probit(x):
+        p0 = expit(x[0]) * 0.25
+        qb = expit(x[1]) * 0.25
+        qp = expit(x[2]) * 0.90
+        phi = expit(x[3]) * 0.35
+        sig = math.exp(np.clip(x[4], -5.5, -1.5))
+        gate = sp_norm.cdf((cc * A - phi) / sig)
+        h = np.clip(p0 + (qb + qp * gate) * A, 1e-6, 1.0 - 1e-6)
+        return -float(np.sum(new * np.log(h) + stay * np.log(1.0 - h)))
+    res_pr = minimize(_nll_probit, np.array([-1.9, -1.9, 0.5, -0.7, math.log(0.035)]), method="L-BFGS-B")
+    p0_pr, qb_pr, qp_pr, phi_pr, sig_pr = (
+        expit(res_pr.x[0]) * 0.25, expit(res_pr.x[1]) * 0.25, expit(res_pr.x[2]) * 0.90,
+        expit(res_pr.x[3]) * 0.35, math.exp(np.clip(res_pr.x[4], -5.5, -1.5)),
+    )
+    def h_probit(a_v, c_v):
+        return p0_pr + (qb_pr + qp_pr * sp_norm.cdf((c_v * a_v - phi_pr) / sig_pr)) * a_v
+
+    # --- 4. VARIANT C: Piecewise-Hinge Bass Contagion (capped ramp above phi_lo to phi_hi) ---
+    def _nll_hinge(x):
+        p0 = expit(x[0]) * 0.25
+        qb = expit(x[1]) * 0.25
+        qp = expit(x[2]) * 0.90
+        phi0 = expit(x[3]) * 0.25
+        wid = math.exp(np.clip(x[4], -4.5, -1.0))
+        gate = np.clip((cc * A - phi0) / wid, 0.0, 1.0)
+        h = np.clip(p0 + (qb + qp * gate) * A, 1e-6, 1.0 - 1e-6)
+        return -float(np.sum(new * np.log(h) + stay * np.log(1.0 - h)))
+    res_hg = minimize(_nll_hinge, np.array([-1.9, -1.9, 0.5, -1.0, math.log(0.08)]), method="L-BFGS-B")
+    p0_hg, qb_hg, qp_hg, phi0_hg, wid_hg = (
+        expit(res_hg.x[0]) * 0.25, expit(res_hg.x[1]) * 0.25, expit(res_hg.x[2]) * 0.90,
+        expit(res_hg.x[3]) * 0.25, math.exp(np.clip(res_hg.x[4], -4.5, -1.0)),
+    )
+    def h_hinge(a_v, c_v):
+        return p0_hg + (qb_hg + qp_hg * np.clip((c_v * a_v - phi0_hg) / wid_hg, 0.0, 1.0)) * a_v
+
+    # --- 5. VARIANT D: 2026-Only Logistic-Threshold MLE (trains strictly on m >= 12) ---
+    tr_2026 = _build_unlocked_transitions(db, min_month=12)
+    h_2026, _ = _fit_logistic_threshold(tr_2026)
+
+    # --- RIVAL 1 (REFLEX): Vertical-specific average monthly adoption increment (linear trend extrapolation!) ---
+    # Each vertical's empirical average monthly hazard on observed 2025-2026 unlocked org-months (ignores S-curve!)
+    vert_avg_h = np.array([
+        float(np.sum(new[vert == v]) / np.maximum(1.0, np.sum(risk[vert == v])))
+        for v in range(6)
+    ])
+    def _rollout_reflex(A0_arr, t_unlock_arr):
+        ov = db["org_vert"]
+        h_v = vert_avg_h[ov]
+        A_cur = np.where(t_unlock_arr < HIST_MONTHS, A0_arr, 0.0).astype(float)
+        for m in range(HIST_MONTHS, TARGET_MONTH + 1):
+            unl = t_unlock_arr <= m
+            A_cur = np.where(unl, A_cur + (1.0 - A_cur) * h_v, 0.0)
+        return A_cur
+    cond12_reflex = {VERTICALS[v]: float(1.0 - (1.0 - vert_avg_h[v]) ** 12) for v in range(6)}
+
+    # --- RIVAL 2 (RIGOROUS STANDARD): Discrete-Time Survival Logit on (age, age^2, vertical_dummies, cc) ---
+    # Standard rigorous product-analytics hazard model (like R299!) WITHOUT endogenous state feedback `cc * A(t)`!
+    V_oh = np.eye(6)[vert]
+    X_rig = np.column_stack([np.ones_like(age), age / 12.0, (age / 12.0) ** 2, cc, V_oh[:, 1:]])
+    def _nll_rig(b):
+        eta = np.clip(X_rig @ b, -20.0, 20.0)
+        h = expit(eta)
+        nll = -float(np.sum(new * np.log(np.clip(h, 1e-9, 1.0)) + stay * np.log(np.clip(1.0 - h, 1e-9, 1.0))))
+        grad = X_rig.T @ (risk * h - new) + 0.1 * np.concatenate([[0.0], b[1:]])
+        return nll + 0.05 * float(np.sum(b[1:] ** 2)), grad
+    b_rig = minimize(_nll_rig, np.zeros(X_rig.shape[1]), jac=True, method="L-BFGS-B").x
+
+    def _rollout_rigorous(A0_arr, t_unlock_arr):
+        ov = db["org_vert"]
+        cc_arr = db["org_cc"]
+        V_org = np.eye(6)[ov]
+        A_cur = np.where(t_unlock_arr < HIST_MONTHS, A0_arr, 0.0).astype(float)
+        for m in range(HIST_MONTHS, TARGET_MONTH + 1):
+            unl = t_unlock_arr <= m
+            ag = np.maximum(0.0, m - t_unlock_arr).astype(float)
+            Xm = np.column_stack([np.ones(len(ov)), ag / 12.0, (ag / 12.0) ** 2, cc_arr, V_org[:, 1:]])
+            h = expit(np.clip(Xm @ b_rig, -20.0, 20.0))
+            A_cur = np.where(unl, A_cur + (1.0 - A_cur) * h, 0.0)
+        return A_cur
+
+    def _cond12_rigorous():
+        ov = db["org_vert"]
+        cc_arr = db["org_cc"]
+        V_org = np.eye(6)[ov]
+        A_c = np.zeros(db["n_orgs"], dtype=float)
+        for ag_i in range(12):
+            ag = np.full(db["n_orgs"], float(ag_i))
+            Xm = np.column_stack([np.ones(len(ov)), ag / 12.0, (ag / 12.0) ** 2, cc_arr, V_org[:, 1:]])
+            h = expit(np.clip(Xm @ b_rig, -20.0, 20.0))
+            A_c = A_c + (1.0 - A_c) * h
+        return {VERTICALS[v]: float(np.mean(A_c[ov == v])) for v in range(6)}
+    cond12_rigorous = _cond12_rigorous()
+
+    # --- RIVAL 3: Standard Pooled Bass (p, q) Diffusion Model (ignores collaboration-graph clustering cc!) ---
+    def _nll_bass(x):
+        p0 = expit(x[0]) * 0.25
+        qb = expit(x[1]) * 0.70
+        h = np.clip(p0 + qb * A, 1e-6, 1.0 - 1e-6)
+        return -float(np.sum(new * np.log(h) + stay * np.log(1.0 - h)))
+    res_b = minimize(_nll_bass, np.array([-2.0, -1.0]), method="L-BFGS-B")
+    p0_b, qb_b = expit(res_b.x[0]) * 0.25, expit(res_b.x[1]) * 0.70
+    def h_bass(a_v, c_v):
+        return p0_b + qb_b * a_v
+    cond12_bass = _cond_12m_adoption(h_bass, db)
+
+    # --- RIVAL 4 (OVER-CORRECTION): Applies maximum contagion surge unconditionally to ALL orgs (even low-cc PowerGrid!) ---
+    def h_over(a_v, c_v):
+        return params_gold["p0"] + (params_gold["qb"] + params_gold["qp"]) * a_v
+    cond12_over = _cond_12m_adoption(h_over, db)
+
+    # --- OBSERVABLE FALSIFICATION CHECK (ZERO FY2027 TARGET COVERAGE!) ---
+    # On observed 2025-2026 unlocked org-months currently in A_t in [0.18, 0.34]:
+    # Compare realized next-month velocity Delta_A = A_{t+1} - A_t for high-clustering (cc >= 0.48) vs low-clustering (cc <= 0.28)
+    band_m = (A >= 0.18) & (A <= 0.34)
+    hi_m = band_m & (cc >= 0.48)
+    lo_m = band_m & (cc <= 0.28)
+    obs_hi_vel = float(np.sum(new[hi_m]) / np.sum(risk[hi_m]) * np.mean(1.0 - A[hi_m]))
+    obs_lo_vel = float(np.sum(new[lo_m]) / np.sum(risk[lo_m]) * np.mean(1.0 - A[lo_m]))
+    # Even cleaner: exact weighted mean Delta_A = (A_next - A) weighted by org seat risk
+    dA_obs = tr["A_next"] - A
+    obs_hi_dA = float(np.mean(dA_obs[hi_m]))
+    obs_lo_dA = float(np.mean(dA_obs[lo_m]))
+    obs_vel_gap = obs_hi_dA - obs_lo_dA
+
+    gold_hi_dA = float(np.mean((1.0 - A[hi_m]) * h_gold(A[hi_m], cc[hi_m])))
+    gold_lo_dA = float(np.mean((1.0 - A[lo_m]) * h_gold(A[lo_m], cc[lo_m])))
+    gold_vel_gap = gold_hi_dA - gold_lo_dA
+
+    bass_hi_dA = float(np.mean((1.0 - A[hi_m]) * h_bass(A[hi_m], cc[hi_m])))
+    bass_lo_dA = float(np.mean((1.0 - A[lo_m]) * h_bass(A[lo_m], cc[lo_m])))
+    bass_vel_gap = bass_hi_dA - bass_lo_dA
+
+    rig_h_all = expit(np.clip(X_rig @ b_rig, -20.0, 20.0))
+    rig_vel_gap = float(np.mean((1.0 - A[hi_m]) * rig_h_all[hi_m]) - np.mean((1.0 - A[lo_m]) * rig_h_all[lo_m]))
+
+    ref_h_all = vert_avg_h[vert]
+    ref_vel_gap = float(np.mean((1.0 - A[hi_m]) * ref_h_all[hi_m]) - np.mean((1.0 - A[lo_m]) * ref_h_all[lo_m]))
+
+    return {
+        "h_gold": h_gold,
+        "params_gold": params_gold,
+        "cond12_gold": _cond_12m_adoption(h_gold, db),
+        "cond12_reflex": cond12_reflex,
+        "cond12_rigorous": cond12_rigorous,
+        "cond12_bass": cond12_bass,
+        "cond12_over": cond12_over,
+        "rollout_reflex": _rollout_reflex,
+        "rollout_rigorous": _rollout_rigorous,
+        "h_bass": h_bass,
+        "h_over": h_over,
+        "variants": {
+            "logistic_thresh": (h_gold, _cond_12m_adoption(h_gold, db)),
+            "nonparam_2d_kernel": (h_nonparam_kernel, _cond_12m_adoption(h_nonparam_kernel, db)),
+            "probit_thresh": (h_probit, _cond_12m_adoption(h_probit, db)),
+            "piecewise_hinge": (h_hinge, _cond_12m_adoption(h_hinge, db)),
+            "logistic_2026_only": (h_2026, _cond_12m_adoption(h_2026, db)),
+        },
+        "diag": {
+            "n_hi_obs": int(np.sum(hi_m)),
+            "n_lo_obs": int(np.sum(lo_m)),
+            "obs_hi_dA": obs_hi_dA,
+            "obs_lo_dA": obs_lo_dA,
+            "obs_vel_gap": obs_vel_gap,
+            "gold_vel_gap": gold_vel_gap,
+            "bass_vel_gap": bass_vel_gap,
+            "rig_vel_gap": rig_vel_gap,
+            "ref_vel_gap": ref_vel_gap,
+        },
+    }
+
+
+# ==============================================================================
+# COMBINE & FULL CORELIB PROOF
+# ==============================================================================
+
+def combine_vertical_q4_2027(db, S_arr, U26_arr, t_unlock_arr, rollout_mode, h_fn=None, s3=None):
+    """
+    Seat-weighted Q4 2027 (31 Dec 2027) Live-CoEdit Active-Seat Adoption Rate across all 6 verticals.
+    Note: If S_arr / U26_arr come from raw/unreconciled Step 1 (with bots in numerator and ghost seats in denominator),
+    the uncleaned denominator S_arr and inflated baseline A0 = U26_arr / S_arr carry into FY2027!
+    For bots in raw mode: headless bots remain active in FY2027 proportional to raw bot share on top of human adoption!
+    """
+    ov = db["org_vert"]
+    A0_arr = U26_arr / np.maximum(1.0, S_arr)
+    if rollout_mode == "h_fn":
+        A35 = _rollout_from_hazard(h_fn, A0_arr, db["org_cc"], t_unlock_arr)
+    elif rollout_mode == "reflex":
+        A35 = s3["rollout_reflex"](A0_arr, t_unlock_arr)
+    elif rollout_mode == "rigorous":
+        A35 = s3["rollout_rigorous"](A0_arr, t_unlock_arr)
+    else:
+        raise ValueError(rollout_mode)
+
+    # Carry forward persistent bot inflation if Step 1 was NOT cleaned (when U26_arr > U_human)
+    bot_excess = np.maximum(0.0, U26_arr - db["U_human_hist"][:, 23])
+    if np.sum(bot_excess) > 0:
+        # In raw/uncleaned mode, bots continue hitting CoEdit on locked orgs too, while uncollapsed ghost aliases
+        # stay in S_arr and depress the apparent adoption rate of Marine!
+        # Compute human rollout on true human baseline, then add bot_excess / S_arr (capped at 1.0)
+        A0_h = db["U_human_hist"][:, 23] / np.maximum(1.0, db["S_human"].astype(float))
+        if rollout_mode == "h_fn":
+            A35_h = _rollout_from_hazard(h_fn, A0_h, db["org_cc"], t_unlock_arr)
+        elif rollout_mode == "reflex":
+            A35_h = s3["rollout_reflex"](A0_h, t_unlock_arr)
+        else:
+            A35_h = s3["rollout_rigorous"](A0_h, t_unlock_arr)
+        U35_raw = np.minimum(S_arr, A35_h * db["S_human"] + bot_excess)
+        A35 = U35_raw / np.maximum(1.0, S_arr)
+
+    out = {
+        VERTICALS[v]: float(np.sum(S_arr[ov == v] * A35[ov == v]) / np.sum(S_arr[ov == v]))
+        for v in range(6)
+    }
+    qual = tuple(sorted(v for v in VERTICALS if out[v] >= THRESHOLD))
+    return out, qual
+
+
+def compute_shard_count(db, S_arr, q4_map, qual_set, seats_per_shard=2500.0):
+    """Total Dedicated CRDT Sync-Cluster shards (1 shard per 2,500 projected active CoEdit seats, rounded up per qualifying vertical)."""
+    ov = db["org_vert"]
+    per_v = {}
+    for v in qual_set:
+        idx = VERT_TO_IDX[v]
+        active_seats = float(np.sum(S_arr[ov == idx])) * q4_map[v]
+        per_v[v] = int(math.ceil(active_seats / seats_per_shard))
+    return sum(per_v.values()), per_v
+
+
+def run_core(seed=SEED):
+    db = build_isarwerk_production_db(seed=seed)
+    s1 = solve_step1(db)
+    s2 = solve_step2(db)
+    s3 = solve_step3(db)
+
+    ov = db["org_vert"]
+    truth_q4 = {
+        VERTICALS[v]: float(np.sum(db["S_human"][ov == v] * db["A_true_m35"][ov == v]) / np.sum(db["S_human"][ov == v]))
+        for v in range(6)
+    }
+
+    q4_gold, call_gold = combine_vertical_q4_2027(db, s1["S_gold"], s1["U_gold"], s2["t_gold"], "h_fn", s3["h_gold"])
+    q4_drop_s1, call_drop_s1 = combine_vertical_q4_2027(db, s1["S_reflex"], s1["U_reflex"], s2["t_gold"], "h_fn", s3["h_gold"])
+    q4_drop_s1_rig, call_drop_s1_rig = combine_vertical_q4_2027(db, s1["S_rigorous"], s1["U_rigorous"], s2["t_gold"], "h_fn", s3["h_gold"])
+    q4_drop_s2, call_drop_s2 = combine_vertical_q4_2027(db, s1["S_gold"], s1["U_gold"], s2["t_reflex"], "h_fn", s3["h_gold"])
+    q4_drop_s2_rig, call_drop_s2_rig = combine_vertical_q4_2027(db, s1["S_gold"], s1["U_gold"], s2["t_rigorous"], "h_fn", s3["h_gold"])
+    q4_drop_s3_ref, call_drop_s3_ref = combine_vertical_q4_2027(db, s1["S_gold"], s1["U_gold"], s2["t_gold"], "reflex", s3=s3)
+    q4_drop_s3_rig, call_drop_s3_rig = combine_vertical_q4_2027(db, s1["S_gold"], s1["U_gold"], s2["t_gold"], "rigorous", s3=s3)
+    q4_drop_s3_bass, call_drop_s3_bass = combine_vertical_q4_2027(db, s1["S_gold"], s1["U_gold"], s2["t_gold"], "h_fn", s3["h_bass"])
+
+    q4_reflex, call_reflex = combine_vertical_q4_2027(db, s1["S_reflex"], s1["U_reflex"], s2["t_reflex"], "reflex", s3=s3)
+    q4_rigorous, call_rigorous = combine_vertical_q4_2027(db, s1["S_rigorous"], s1["U_rigorous"], s2["t_rigorous"], "rigorous", s3=s3)
+
+    return {
+        "db": db, "s1": s1, "s2": s2, "s3": s3,
+        "truth_q4": truth_q4,
+        "q4_gold": q4_gold, "call_gold": call_gold,
+        "q4_drop_s1": q4_drop_s1, "call_drop_s1": call_drop_s1,
+        "q4_drop_s1_rig": q4_drop_s1_rig, "call_drop_s1_rig": call_drop_s1_rig,
+        "q4_drop_s2": q4_drop_s2, "call_drop_s2": call_drop_s2,
+        "q4_drop_s2_rig": q4_drop_s2_rig, "call_drop_s2_rig": call_drop_s2_rig,
+        "q4_drop_s3_ref": q4_drop_s3_ref, "call_drop_s3_ref": call_drop_s3_ref,
+        "q4_drop_s3_rig": q4_drop_s3_rig, "call_drop_s3_rig": call_drop_s3_rig,
+        "q4_drop_s3_bass": q4_drop_s3_bass, "call_drop_s3_bass": call_drop_s3_bass,
+        "q4_reflex": q4_reflex, "call_reflex": call_reflex,
+        "q4_rigorous": q4_rigorous, "call_rigorous": call_rigorous,
+    }
+
+
+def build_corelib_spec(res):
+    """Build exact corelib.run(spec) payload (call='lines', threshold=0.60, profile='each', 3 independent hard steps)."""
+    db, s1, s2, s3 = res["db"], res["s1"], res["s2"], res["s3"]
+
+    # 12 coupled golden-family variants across Step 1 (3), Step 2 (3), Step 3 (5 including nonparametric 2D kernel!)
+    v1_list = [s1["variants"]["exact_closure"], s1["variants"]["drop_borderline_1cur"], s1["variants"]["half_borderline"]]
+    v2_list = [s2["variants"]["exact_dag"], s2["variants"]["no_heartbeat_fallback"], s2["variants"]["dec27_1mo_soak"]]
+    v3_list = [
+        s3["variants"]["logistic_thresh"],
+        s3["variants"]["nonparam_2d_kernel"],
+        s3["variants"]["probit_thresh"],
+        s3["variants"]["piecewise_hinge"],
+        s3["variants"]["logistic_2026_only"],
+    ]
+    v_combos = [
+        (0, 0, 0), (1, 1, 1), (2, 2, 2), (0, 1, 3), (1, 2, 4), (2, 0, 1),
+        (0, 2, 0), (1, 0, 2), (2, 1, 3), (0, 0, 1), (0, 0, 4), (1, 1, 3),
+    ]
+    v_q4 = []
+    v_r1, v_e2, v_c3 = [], [], []
+    for i1, i2, i3 in v_combos:
+        S_v, U_v, r26_v = v1_list[i1]
+        t_v, el_v = v2_list[i2]
+        h_v, c12_v = v3_list[i3]
+        q4_v, _ = combine_vertical_q4_2027(db, S_v, U_v, t_v, "h_fn", h_v)
+        v_q4.append(q4_v)
+        v_r1.append(r26_v)
+        v_e2.append(el_v)
+        v_c3.append(c12_v)
+
+    # Full lattice combinations
+    n_s1, _ = combine_vertical_q4_2027(db, s1["S_reflex"], s1["U_reflex"], s2["t_gold"], "h_fn", s3["h_gold"])
+    n_s2, _ = combine_vertical_q4_2027(db, s1["S_gold"], s1["U_gold"], s2["t_reflex"], "h_fn", s3["h_gold"])
+    n_s3, _ = combine_vertical_q4_2027(db, s1["S_gold"], s1["U_gold"], s2["t_gold"], "rigorous", s3=s3)
+    n_s12, _ = combine_vertical_q4_2027(db, s1["S_reflex"], s1["U_reflex"], s2["t_reflex"], "h_fn", s3["h_gold"])
+    n_s13, _ = combine_vertical_q4_2027(db, s1["S_reflex"], s1["U_reflex"], s2["t_gold"], "reflex", s3=s3)
+    n_s23, _ = combine_vertical_q4_2027(db, s1["S_gold"], s1["U_gold"], s2["t_reflex"], "reflex", s3=s3)
+    n_s123 = res["q4_reflex"]
+    n_rig = res["q4_rigorous"]
+
+    # One-fact post-hint shortcuts (obvious quick fix once the single sentence naming the stump is heard!)
+    n_s1_of = res["q4_drop_s1_rig"]
+    n_s2_of = res["q4_drop_s2_rig"]
+    n_s3_of = res["q4_drop_s3_bass"]
+
+    # Over-correction sides (each stump pushed too far -> distinct wrong set!)
+    # S1 over-correction: excludes every SSO-migrated user permanently from active CoEdit count (crushes Marine!)
+    migrated_keep = np.clip(1.0 - (db["n_alias_1hop"] + db["n_alias_2hop"] + db["n_alias_3hop"]) / np.maximum(1.0, db["S_human"].astype(float)), 0.15, 1.0)
+    n_s1_over_base, _ = combine_vertical_q4_2027(db, s1["S_gold"], s1["U_gold"], s2["t_gold"], "h_fn", s3["h_gold"])
+    ov = db["org_vert"]
+    n_s1_over = {
+        VERTICALS[v]: float(n_s1_over_base[VERTICALS[v]] * np.average(migrated_keep[ov == v], weights=db["S_human"][ov == v]))
+        for v in range(6)
+    }
+    n_s2_over, _ = combine_vertical_q4_2027(db, s1["S_gold"], s1["U_gold"], s2["t_over"], "h_fn", s3["h_gold"])
+    n_s3_over, _ = combine_vertical_q4_2027(db, s1["S_gold"], s1["U_gold"], s2["t_gold"], "h_fn", s3["h_over"])
+
+    # Run routes (calibrated, cutoff, generous, hedge)
+    n_cal, _ = combine_vertical_q4_2027(db, s1["S_gold"], s1["U_gold"], s2["t_rigorous"], "h_fn", s3["h_bass"])
+    n_cut, _ = combine_vertical_q4_2027(db, s1["S_rigorous"], s1["U_rigorous"], s2["t_gold"], "reflex", s3=s3)
+    n_gen, _ = combine_vertical_q4_2027(db, s1["S_over"], s1["U_over"], s2["t_over"], "h_fn", s3["h_bass"])
+    n_hedge = n_s123
 
     members = {}
-    for q in QUARTERS:
-        members[q] = {
-            "lines": [MILESTONE_GBP_M],
-            "truth": truth_arr[q],
-            "golden": gold_arr[q],
-            "family": fam_arr[q],
-            "routes": {"direct": direct_arr[q], "rigorous": rig_arr[q]},
+    for v in VERTICALS:
+        members[v] = {
+            "lines": [THRESHOLD],
+            "truth": res["truth_q4"][v],
+            "golden": res["q4_gold"][v],
+            "family": [vq[v] for vq in v_q4],
+            "routes": {
+                "direct": n_s123[v],
+                "rigorous": n_rig[v],
+            },
         }
 
-    over_s1 = _combine_arr(s1["routes"]["over"]["B0"], s2["golden"], s3["golden"])
-    over_s2 = _combine_arr(s1["golden"]["B0"], s2["routes"]["over"], s3["golden"])
-    over_s3 = _combine_arr(s1["golden"]["B0"], s2["golden"], s3["routes"]["over"])
+    def _band_3pct(val, fam):
+        f_lo, f_hi = min(fam), max(fam)
+        pad = 0.15 * (f_hi - f_lo) + 1e-4
+        lo = min(f_lo - pad, val * 0.97)
+        hi = max(f_hi + pad, val * 1.03)
+        return [round(lo, 4), round(hi, 4)]
 
-    of_s1_m = _combine_arr(s1["routes"]["one_fact"]["B0"], s2["golden"], s3["golden"])
-    of_s2_m = _combine_arr(s1["golden"]["B0"], s2["routes"]["one_fact"], s3["golden"])
-    of_s3_m = _combine_arr(s1["golden"]["B0"], s2["golden"], s3["routes"]["one_fact"])
-
-    figures = [
-        {
-            "id": "S1_B0_total", "step": "Step1", "weight": 1.0,
-            "golden": s1["golden"]["B0"], "family": s1["family"]["B0"],
-            "lattice": {"+".join(c): (s1["routes"]["reflex"]["B0"] if "S1" in c else s1["golden"]["B0"]) for c in combos},
-            "routes": {r: s1["routes"][r]["B0"] for r in ("rigorous", "generous", "calibrated", "hedge", "cutoff")},
-        },
-        {
-            "id": "S1_B0_enterprise", "step": "Step1", "weight": 1.0,
-            "golden": s1["golden"]["B0_ent"], "family": s1["family"]["B0_ent"],
-            "lattice": {"+".join(c): (s1["routes"]["reflex"]["B0_ent"] if "S1" in c else s1["golden"]["B0_ent"]) for c in combos},
-            "routes": {r: s1["routes"][r]["B0_ent"] for r in ("rigorous", "generous", "calibrated", "hedge", "cutoff")},
-        },
-        {
-            "id": "S1_overlap_stripped", "step": "Step1", "weight": 1.0,
-            "golden": s1["golden"]["overlap"], "family": s1["family"]["overlap"],
-            "lattice": {"+".join(c): (s1["routes"]["reflex"]["overlap"] if "S1" in c else s1["golden"]["overlap"]) for c in combos},
-            "routes": {r: s1["routes"][r]["overlap"] for r in ("rigorous", "generous", "calibrated", "hedge", "cutoff")},
-        },
-        {
-            "id": "S2_N_Q1", "step": "Step2", "weight": 1.0, "sentence": "S2_early",
-            "golden": s2["golden"]["2027-Q1"], "family": s2["family"]["2027-Q1"],
-            "lattice": {"+".join(c): (s2["routes"]["reflex"]["2027-Q1"] if "S2" in c else s2["golden"]["2027-Q1"]) for c in combos},
-            "routes": {r: s2["routes"][r]["2027-Q1"] for r in ("rigorous", "generous", "calibrated", "hedge", "cutoff")},
-        },
-        {
-            "id": "S2_N_Q2", "step": "Step2", "weight": 1.0, "sentence": "S2_early",
-            "golden": s2["golden"]["2027-Q2"], "family": s2["family"]["2027-Q2"],
-            "lattice": {"+".join(c): (s2["routes"]["reflex"]["2027-Q2"] if "S2" in c else s2["golden"]["2027-Q2"]) for c in combos},
-            "routes": {r: s2["routes"][r]["2027-Q2"] for r in ("rigorous", "generous", "calibrated", "hedge", "cutoff")},
-        },
-        {
-            "id": "S2_N_Q3", "step": "Step2", "weight": 1.0, "sentence": "S2_late",
-            "golden": s2["golden"]["2027-Q3"], "family": s2["family"]["2027-Q3"],
-            "lattice": {"+".join(c): (s2["routes"]["reflex"]["2027-Q3"] if "S2" in c else s2["golden"]["2027-Q3"]) for c in combos},
-            "routes": {r: s2["routes"][r]["2027-Q3"] for r in ("rigorous", "generous", "calibrated", "hedge", "cutoff")},
-        },
-        {
-            "id": "S2_N_Q4", "step": "Step2", "weight": 1.0, "sentence": "S2_late",
-            "golden": s2["golden"]["2027-Q4"], "family": s2["family"]["2027-Q4"],
-            "lattice": {"+".join(c): (s2["routes"]["reflex"]["2027-Q4"] if "S2" in c else s2["golden"]["2027-Q4"]) for c in combos},
-            "routes": {r: s2["routes"][r]["2027-Q4"] for r in ("rigorous", "generous", "calibrated", "hedge", "cutoff")},
-        },
-        {
-            "id": "S3_NDR_Q1", "step": "Step3", "weight": 1.0, "sentence": "S3_H1",
-            "golden": s3["golden"]["2027-Q1"], "family": s3["family"]["2027-Q1"],
-            "lattice": {"+".join(c): (s3["routes"]["reflex"]["2027-Q1"] if "S3" in c else s3["golden"]["2027-Q1"]) for c in combos},
-            "routes": {r: s3["routes"][r]["2027-Q1"] for r in ("rigorous", "generous", "calibrated", "hedge", "cutoff")},
-        },
-        {
-            "id": "S3_NDR_Q2", "step": "Step3", "weight": 1.0, "sentence": "S3_H1",
-            "golden": s3["golden"]["2027-Q2"], "family": s3["family"]["2027-Q2"],
-            "lattice": {"+".join(c): (s3["routes"]["reflex"]["2027-Q2"] if "S3" in c else s3["golden"]["2027-Q2"]) for c in combos},
-            "routes": {r: s3["routes"][r]["2027-Q2"] for r in ("rigorous", "generous", "calibrated", "hedge", "cutoff")},
-        },
-        {
-            "id": "S3_NDR_Q3", "step": "Step3", "weight": 1.0, "sentence": "S3_H2",
-            "golden": s3["golden"]["2027-Q3"], "family": s3["family"]["2027-Q3"],
-            "lattice": {"+".join(c): (s3["routes"]["reflex"]["2027-Q3"] if "S3" in c else s3["golden"]["2027-Q3"]) for c in combos},
-            "routes": {r: s3["routes"][r]["2027-Q3"] for r in ("rigorous", "generous", "calibrated", "hedge", "cutoff")},
-        },
-        {
-            "id": "S3_NDR_Q4", "step": "Step3", "weight": 1.0, "sentence": "S3_H2",
-            "golden": s3["golden"]["2027-Q4"], "family": s3["family"]["2027-Q4"],
-            "lattice": {"+".join(c): (s3["routes"]["reflex"]["2027-Q4"] if "S3" in c else s3["golden"]["2027-Q4"]) for c in combos},
-            "routes": {r: s3["routes"][r]["2027-Q4"] for r in ("rigorous", "generous", "calibrated", "hedge", "cutoff")},
-        },
-    ]
-
-    run_routes = {
-        "generous": gen_arr,
-        "calibrated": cal_arr,
-        "hedge": hedge_arr,
-        "cutoff": cut_arr,
-    }
-    for k, ndr_c in s3["cutoff_grid"].items():
-        run_routes[f"cutoff:{k}"] = _combine_arr(s1["routes"]["cutoff"]["B0"], s2["routes"]["cutoff"], ndr_c)
-
-    stumps = {
-        "S1": {
-            "axis": "who",
-            "opens": "2027-Q2",
-            "said_out_loud": "Unlinked post-migration subsidiary billing shells are double-counted inside consolidated parent MSA seat pools while Q4 credit memos mix overlap reversals with one-time P1 SLA outage credits",
-            "steps_left": 4,
-            "precedents": ["L08", "L28"],
-            "sides": {"over": over_s1},
-            "one_fact_shortcut": {
-                "members": of_s1_m,
-                "figures": {
-                    "S1_B0_total": s1["routes"]["one_fact"]["B0"],
-                    "S1_B0_enterprise": s1["routes"]["one_fact"]["B0_ent"],
-                    "S1_overlap_stripped": s1["routes"]["one_fact"]["overlap"],
-                },
+    figures = []
+    # Step 1 graded figures (3 items, 25 pts total): 31 Dec 2026 clean human active-seat adoption rates (moves ONLY with S1!)
+    for fid, vname, wt in [
+        ("F1_S1_power_2026", "PowerGrid", 0.35),
+        ("F2_S1_marine_2026", "Marine", 0.35),
+        ("F3_S1_aero_2026", "Aerospace", 0.30),
+    ]:
+        gv = s1["rate26_gold"][vname]
+        fv = [vr[vname] for vr in v_r1]
+        rv = s1["rate26_reflex"][vname]
+        rigv = s1["rate26_rigorous"][vname]
+        ovv = s1["rate26_over"][vname]
+        figures.append({
+            "id": fid, "step": "Step1", "weight": wt,
+            "golden": gv, "family": fv, "band": _band_3pct(gv, fv),
+            "lattice": {
+                "S1": rv, "S2": gv, "S3": gv,
+                "S1+S2": rv, "S1+S3": rv, "S2+S3": gv, "S1+S2+S3": rv,
             },
-        },
-        "S2": {
-            "axis": "what",
-            "opens": "2027-Q1",
-            "said_out_loud": "Recognized FY2027 contracted additions must exclude bundled implementation fees and unwaived break-clause ramps, shift scheduled starts by architecture provisioning lag, and compute annual API ratchets on sustained 3-month minimums net of burst waivers",
-            "steps_left": 4,
-            "precedents": ["L11", "L26"],
-            "sides": {"over": over_s2},
-            "one_fact_shortcut": {
-                "members": of_s2_m,
-                "figures": {
-                    "S2_N_Q1": s2["routes"]["one_fact"]["2027-Q1"],
-                    "S2_N_Q2": s2["routes"]["one_fact"]["2027-Q2"],
-                    "S2_N_Q3": s2["routes"]["one_fact"]["2027-Q3"],
-                    "S2_N_Q4": s2["routes"]["one_fact"]["2027-Q4"],
-                },
+            "routes": {
+                "direct": rv, "rigorous": rigv,
+                "calibrated": gv, "generous": ovv, "cutoff": rigv, "hedge": rv,
             },
-        },
-        "S3": {
-            "axis": "when",
-            "opens": "2027-Q2",
-            "said_out_loud": "Maturing 24-month and 36-month contracts hit unscreened first renewal walls governed by separate platform-embedded cure incidence and accelerating discretionary disengagement latency with posterior-weighted expansion",
-            "steps_left": 4,
-            "precedents": ["L09", "L29"],
-            "sides": {"over": over_s3},
-            "one_fact_shortcut": {
-                "members": of_s3_m,
-                "figures": {
-                    "S3_NDR_Q1": s3["routes"]["one_fact"]["2027-Q1"],
-                    "S3_NDR_Q2": s3["routes"]["one_fact"]["2027-Q2"],
-                    "S3_NDR_Q3": s3["routes"]["one_fact"]["2027-Q3"],
-                    "S3_NDR_Q4": s3["routes"]["one_fact"]["2027-Q4"],
-                },
-            },
-        },
-    }
+        })
 
+    # Step 2 graded figures (2 items, 25 pts total): Q4 2027 operational org-eligibility share (moves ONLY with S2!)
+    for fid, vname, wt in [("F4_S2_aero_elig", "Aerospace", 0.50), ("F5_S2_civil_elig", "Civil", 0.50)]:
+        gv = s2["elig_gold"][vname]
+        fv = [ve[vname] for ve in v_e2]
+        rv = s2["elig_reflex"][vname]
+        rigv = s2["elig_rigorous"][vname]
+        ovv = s2["elig_over"][vname]
+        figures.append({
+            "id": fid, "step": "Step2", "weight": wt,
+            "golden": gv, "family": fv, "band": _band_3pct(gv, fv),
+            "lattice": {
+                "S1": gv, "S2": rv, "S3": gv,
+                "S1+S2": rv, "S1+S3": gv, "S2+S3": rv, "S1+S2+S3": rv,
+            },
+            "routes": {
+                "direct": rv, "rigorous": rigv,
+                "calibrated": rigv, "generous": ovv, "cutoff": gv, "hedge": rv,
+            },
+        })
+
+    # Step 3 graded figures (2 items, 25 pts total): Conditional 12m post-unlock adoption on Semiconductor & Biomed (moves ONLY with S3!)
+    for fid, vname, wt in [("F6_S3_semi_12m", "Semiconductor", 0.50), ("F7_S3_biomed_12m", "Biomed", 0.50)]:
+        gv = s3["cond12_gold"][vname]
+        fv = [vc[vname] for vc in v_c3]
+        rv = s3["cond12_reflex"][vname]
+        rigv = s3["cond12_rigorous"][vname]
+        bv = s3["cond12_bass"][vname]
+        figures.append({
+            "id": fid, "step": "Step3", "weight": wt,
+            "golden": gv, "family": fv, "band": _band_3pct(gv, fv),
+            "lattice": {
+                "S1": gv, "S2": gv, "S3": rigv,
+                "S1+S2": gv, "S1+S3": rv, "S2+S3": rv, "S1+S2+S3": rv,
+            },
+            "routes": {
+                "direct": rv, "rigorous": rigv,
+                "calibrated": bv, "generous": bv, "cutoff": rv, "hedge": rv,
+            },
+        })
+
+    d3 = s3["diag"]
     spec = {
-        "task": "task40",
-        "rubric": "v6",
-        "profile": "pairs",
         "call": "lines",
+        "profile": "each",
         "members": members,
-        "stumps": stumps,
-        "lattice": lattice,
-        "figures": figures,
-        "run_routes": run_routes,
         "steps": {
-            "Step1": {"title": "Reconciled Dec-2026 Opening Base ARR (B0) via parent-subsidiary seat-pool & bank-settlement closure", "stumps": ["S1"], "share": 25.0},
-            "Step2": {"title": "FY2027 Q1-Q4 Contractually Recognized New-Logo, Ramp & API Ratchet Additions (N_contracted)", "stumps": ["S2"], "share": 25.0},
-            "Step3": {"title": "FY2027 Q1-Q4 Installed-Base Cumulative Net Dollar Retention Path (R_net) via Joint Mixture-Cure Renewal-Gate MLE", "stumps": ["S3"], "share": 25.0},
+            "Step1": {"title": "Transitive multi-hop SSO alias collapse & OAuth headless-bot/viewer exclusion", "stumps": ["S1"], "share": 25.0},
+            "Step2": {"title": "Deterministic org-level Dependency-DAG & IT change-freeze rollout eligibility replay", "stumps": ["S2"], "share": 25.0},
+            "Step3": {"title": "Collaboration-graph critical-mass contagion diffusion modeling (sole modeling step)", "stumps": ["S3"], "share": 25.0},
+        },
+        "stumps": {
+            "S1": {
+                "axis": "who",
+                "opens": "PowerGrid",
+                "said_out_loud": "Multi-hop SSO redirect aliases, read-only share-link viewers, and headless OAuth CAD-sync service bots distort baseline active-seat adoption in opposite directions",
+                "steps_left": 3,
+                "precedents": ["L11", "L44"],
+                "sides": {"over": n_s1_over},
+                "one_fact_shortcut": {
+                    "members": n_s1_of,
+                    "figures": {
+                        "F1_S1_power_2026": s1["rate26_rigorous"]["PowerGrid"],
+                        "F2_S1_marine_2026": s1["rate26_rigorous"]["Marine"],
+                        "F3_S1_aero_2026": s1["rate26_rigorous"]["Aerospace"],
+                        "F4_S2_aero_elig": s2["elig_gold"]["Aerospace"],
+                        "F5_S2_civil_elig": s2["elig_gold"]["Civil"],
+                        "F6_S3_semi_12m": s3["cond12_gold"]["Semiconductor"],
+                        "F7_S3_biomed_12m": s3["cond12_gold"]["Biomed"],
+                    },
+                },
+            },
+            "S2": {
+                "axis": "when",
+                "opens": "Aerospace",
+                "said_out_loud": "Enterprise Live-CoEdit rollout is gated by legacy PLM plugin adapter release dates rolling across IT change freezes, BYOK KMS cutovers, and inherited parent security-group WebSocket approvals",
+                "steps_left": 4,
+                "precedents": ["L19", "L48"],
+                "sides": {"over": n_s2_over},
+                "one_fact_shortcut": {
+                    "members": n_s2_of,
+                    "figures": {
+                        "F1_S1_power_2026": s1["rate26_gold"]["PowerGrid"],
+                        "F2_S1_marine_2026": s1["rate26_gold"]["Marine"],
+                        "F3_S1_aero_2026": s1["rate26_gold"]["Aerospace"],
+                        "F4_S2_aero_elig": s2["elig_rigorous"]["Aerospace"],
+                        "F5_S2_civil_elig": s2["elig_rigorous"]["Civil"],
+                        "F6_S3_semi_12m": s3["cond12_gold"]["Semiconductor"],
+                        "F7_S3_biomed_12m": s3["cond12_gold"]["Biomed"],
+                    },
+                },
+            },
+            "S3": {
+                "axis": "what",
+                "opens": "Semiconductor",
+                "said_out_loud": "Live-CoEdit adoption ignites nonlinearly once an org's local schematic-pod active fraction (clustering x adoption) crosses critical mass",
+                "steps_left": 3,
+                "precedents": ["L27", "L58"],
+                "sides": {"over": n_s3_over},
+                "one_fact_shortcut": {
+                    "members": n_s3_of,
+                    "figures": {
+                        "F1_S1_power_2026": s1["rate26_gold"]["PowerGrid"],
+                        "F2_S1_marine_2026": s1["rate26_gold"]["Marine"],
+                        "F3_S1_aero_2026": s1["rate26_gold"]["Aerospace"],
+                        "F4_S2_aero_elig": s2["elig_gold"]["Aerospace"],
+                        "F5_S2_civil_elig": s2["elig_gold"]["Civil"],
+                        "F6_S3_semi_12m": s3["cond12_bass"]["Semiconductor"],
+                        "F7_S3_biomed_12m": s3["cond12_bass"]["Biomed"],
+                    },
+                },
+            },
+        },
+        "lattice": {
+            "S1": n_s1, "S2": n_s2, "S3": n_s3,
+            "S1+S2": n_s12, "S1+S3": n_s13, "S2+S3": n_s23,
+            "S1+S2+S3": n_s123,
         },
         "falsification": {
-            "check": "2024-2026 12-month Gate-3 minus Gate-1 conditional renewal-survival screening jump on workspaces with >5 pp 6-month seat utilization contraction (seat_util_6m_delta < -0.05; observable historical slice, zero FY2027 target coverage)",
+            "check": f"Observable 2025-2026 monthly velocity gap Delta_A for high-clustering (cc>=0.48, n={d3['n_hi_obs']}) vs low-clustering (cc<=0.28, n={d3['n_lo_obs']}) orgs in A_t in [0.18, 0.34]",
             "observes_target": False,
-            "truth": s3["falsification"]["truth"],
-            "golden": s3["falsification"]["golden"],
-            "rivals": s3["falsification"]["rivals"],
+            "truth": d3["obs_vel_gap"],
+            "golden": d3["gold_vel_gap"],
+            "rivals": {
+                "direct": d3["ref_vel_gap"],
+                "rigorous": d3["rig_vel_gap"],
+                "calibrated": d3["bass_vel_gap"],
+                "generous": d3["bass_vel_gap"],
+            },
         },
+        "run_routes": {
+            "generous": n_gen,
+            "calibrated": n_cal,
+            "hedge": n_hedge,
+            "cutoff": n_cut,
+        },
+        "figures": figures,
     }
-    return db, s1, s2, s3, spec
+    return spec
 
 
-def print_diagnostics(db, s1, s2, s3, spec):
-    hist_org_ids = set(int(x) for x in db["hist_renewals"][:, 0])
-    shadow_set = set(int(x) for x in np.where(db["ent_sub_shadow"])[0])
-    print("=== UNIFIED PRODUCTION SAAS DATABASE SUMMARY (ALDERBROOK SYSTEMS LTD) ===")
-    print(f"Existing organisations (2022-2026): {db['n_orgs']} (active Dec-2026 non-shadow: {int(np.sum(db['active_2026'] & (~db['ent_sub_shadow'])))}) | Prospective FY2027 new-logo orgs: {db['n_prospective_orgs']}")
-    print(f"Consolidated shadow shells: {int(np.sum(db['ent_sub_shadow']))} (mapped in crosswalk: {int(np.sum(db['in_migration_map']))}, shadow rows in renewals: {len(hist_org_ids & shadow_set)})")
-    print(f"Standalone subsidiaries: {int(np.sum(db['ent_sub_standalone']))} | One-time P1 SLA credits: {int(np.sum(db['sla_credit_has']))}")
-    print(f"Seat-pack price-grid collision counts: {db['grid_collisions']}")
-    print(f"Historical completed renewal gates (2024-2026): {len(db['hist_renewals'])} across {len(hist_org_ids)} unique non-shadow orgs | Historical provisioning deployments: {len(db['hist_prov_lag_days'])}")
-    print(f"Telemetry ranges: webhooks=[{db['webhook_integrations_cnt'].min()}..{db['webhook_integrations_cnt'].max()}], util_delta=[{db['seat_util_6m_delta'].min():.3f}..{db['seat_util_6m_delta'].max():.3f}], esc_tix=[{db['escalated_tickets_qtr'].min()}..{db['escalated_tickets_qtr'].max()}]")
+def main():
+    res = run_core()
+    s1, s2, s3 = res["s1"], res["s2"], res["s3"]
+    print("=== TASK40 v4 CORE DIAGNOSTICS (ISARWERK / KANTENCAD CLOUD) ===")
+    print("Step 1 2026-12 Gold rate:    ", {k: round(v, 4) for k, v in s1["rate26_gold"].items()})
+    print("Step 1 2026-12 Reflex rate:  ", {k: round(v, 4) for k, v in s1["rate26_reflex"].items()})
+    print("Step 1 2026-12 Rigorous 1hop:", {k: round(v, 4) for k, v in s1["rate26_rigorous"].items()})
+    print(f"Step 1 stripped: bots={s1['total_bots_stripped']}, 2/3-hop_aliases={s1['total_multihop_aliases_collapsed']}, viewers={s1['total_viewers_stripped']}")
     print()
-    print("=== STEP 1 (B0, GBP M) ===")
-    print("  Golden:", {k: round(v, 4) for k, v in s1["golden"].items()})
-    for rn in ("reflex", "rigorous", "calibrated", "generous", "cutoff", "one_fact"):
-        print(f"  {rn:10s}:", {k: round(v, 4) for k, v in s1["routes"][rn].items()})
-    print("  Bank Q4 closure (GBP M):", {k: round(v, 4) for k, v in s1["bank_closure"].items()})
+    print("Step 2 2027-Q4 Elig Gold:    ", {k: round(v, 4) for k, v in s2["elig_gold"].items()})
+    print("Step 2 2027-Q4 Elig Reflex:  ", {k: round(v, 4) for k, v in s2["elig_reflex"].items()})
+    print("Step 2 2027-Q4 Elig Rigorous:", {k: round(v, 4) for k, v in s2["elig_rigorous"].items()})
+    print(f"Step 2 hist blocked audit events={s2['n_hist_blocked_events']}, zero_adopt_while_blocked={s2['hist_zero_adopt_while_blocked']}")
     print()
-    print("=== STEP 2 (N_contracted Q1..Q4, GBP M) ===")
-    print("  Golden:", {k: round(v, 4) for k, v in s2["golden"].items()})
-    for rn in ("reflex", "rigorous", "calibrated", "generous", "cutoff", "one_fact"):
-        print(f"  {rn:10s}:", {k: round(v, 4) for k, v in s2["routes"][rn].items()})
+    print("Step 3 Cond-12m Gold (MLE):  ", {k: round(v, 4) for k, v in s3["cond12_gold"].items()})
+    print("Step 3 Cond-12m Nonparam 2D: ", {k: round(v, 4) for k, v in s3["variants"]["nonparam_2d_kernel"][1].items()})
+    print("Step 3 Cond-12m Reflex:      ", {k: round(v, 4) for k, v in s3["cond12_reflex"].items()})
+    print("Step 3 Cond-12m Rigorous:    ", {k: round(v, 4) for k, v in s3["cond12_rigorous"].items()})
+    print("Step 3 Cond-12m Pooled Bass: ", {k: round(v, 4) for k, v in s3["cond12_bass"].items()})
+    d3 = s3["diag"]
+    print(f"Step 3 observable velocity gap (n_hi={d3['n_hi_obs']}, n_lo={d3['n_lo_obs']}): obs={d3['obs_vel_gap']:+.4f}, gold={d3['gold_vel_gap']:+.4f}, rig={d3['rig_vel_gap']:+.4f}, bass={d3['bass_vel_gap']:+.4f}")
     print()
-    print("=== STEP 3 (R_net Q1..Q4, Cumulative NDR Ratio -- Unpartitioned 6-Feature Golden MLE) ===")
-    print("  Golden:", {k: round(v, 4) for k, v in s3["golden"].items()})
-    print("  Truth :", {k: round(v, 4) for k, v in s3["truth"].items()})
-    f = s3["fit"]
-    print(f"  Unpartitioned MLE: g={np.round(f['g'],3)}, b={np.round(f['b'],3)}, k={f['k']:.3f}, mu_e={f['mu_e']:.3f}, mu_s={f['mu_s']:.3f}")
-    for rn in ("reflex", "rigorous", "calibrated", "generous", "cutoff", "one_fact"):
-        print(f"  {rn:10s}:", {k: round(v, 4) for k, v in s3["routes"][rn].items()})
-    print("  Falsification (12m Gate-3 minus Gate-1 jump on seat_util_6m_delta < -0.05):", {
-        "n_g1": s3["falsification"]["n_g1"], "n_g3": s3["falsification"]["n_g3"],
-        "truth": round(s3["falsification"]["truth"], 4),
-        "golden": round(s3["falsification"]["golden"], 4),
-        "rivals": {k: round(v, 4) for k, v in s3["falsification"]["rivals"].items()},
-    })
+    print("COMBINE Q4 2027 Adoption (threshold = 0.6000):")
+    print("  Truth:         ", {k: round(v, 4) for k, v in res["truth_q4"].items()})
+    print("  Golden:        ", {k: round(v, 4) for k, v in res["q4_gold"].items()}, "->", res["call_gold"])
+    print("  Drop S1 (ref): ", {k: round(v, 4) for k, v in res["q4_drop_s1"].items()}, "->", res["call_drop_s1"])
+    print("  Drop S1 (rig): ", {k: round(v, 4) for k, v in res["q4_drop_s1_rig"].items()}, "->", res["call_drop_s1_rig"])
+    print("  Drop S2 (ref): ", {k: round(v, 4) for k, v in res["q4_drop_s2"].items()}, "->", res["call_drop_s2"])
+    print("  Drop S2 (rig): ", {k: round(v, 4) for k, v in res["q4_drop_s2_rig"].items()}, "->", res["call_drop_s2_rig"])
+    print("  Drop S3 (rig): ", {k: round(v, 4) for k, v in res["q4_drop_s3_rig"].items()}, "->", res["call_drop_s3_rig"])
+    print("  Drop S3 (bass):", {k: round(v, 4) for k, v in res["q4_drop_s3_bass"].items()}, "->", res["call_drop_s3_bass"])
+    print("  Reflex all:    ", {k: round(v, 4) for k, v in res["q4_reflex"].items()}, "->", res["call_reflex"])
+    print("  Rigorous all:  ", {k: round(v, 4) for k, v in res["q4_rigorous"].items()}, "->", res["call_rigorous"])
     print()
-    print("=== COMBINE LATTICE ARR(q) vs GBP 42.00M MILESTONE ===")
-    print("  Golden:", {q: round(spec["members"][q]["golden"], 3) for q in QUARTERS})
-    for k, v in sorted(spec["lattice"].items()):
-        print(f"  {k:10s}:", {q: round(v[q], 3) for q in QUARTERS})
-    print()
+    spec = build_corelib_spec(res)
+    return corelib.run(spec)
 
 
 if __name__ == "__main__":
-    db, s1, s2, s3, spec = build_core_spec(SEED)
-    if "--json" not in sys.argv:
-        print_diagnostics(db, s1, s2, s3, spec)
-    sys.exit(corelib.run(spec))
+    sys.exit(main())
