@@ -1,259 +1,272 @@
-# task33: FY2027/28 AURC Automated Radiometry Watchdog Alert Threshold Optimization
+# task33 Architecture 9 Design Note: AURC Primary Reference Recalibration Timing (Chile)
 
 ## Draw
 
-- **Task:** `task33` (Architecture 8, full non-templated rebuild after 2026-12-13 client audit Rebuild return on Architecture 7 `c6f70dbb`: replaced the retired additive-channels-vs-threshold per-site skeleton and retired MMPP lesson with a single-network policy-dial optimization `policy_dial_or_rule_optimization` / `monitoring_rule_with_alerts` carrying forward the two reviewer-praised open mechanisms plus a virgin third hard step on `response_at_crossing_point`)
-- **Domain:** `physical-environmental-sciences` (`Physical & Environmental Sciences`)
-- **Subdomain / Task type:** `sensor-calibration-measurement` (`Sensor calibration & measurement uncertainty`)
-- **Analysis type:** `data-quality-monitoring` (`Data Quality, Monitoring & Alerting: a monitoring rule tuned on history, with the alert load it will produce`)
-- **Answer shape:** `monitoring-rule` (`A monitoring rule with its expected alert count`)
-- **Weight:** `metric-or-rule-design` (`Metric or rule design: choosing a monitoring threshold balancing alert load against missed degradation`)
-- **Prompt shape:** `04` (`setting-one-dial`)
-- **Decision form / Combination structure / Answer pattern:** `monitoring_rule_with_alerts` / `policy_dial_or_rule_optimization` / `figure_crosses_bar`
-- **Decision type / Unit:** `dial_setting` / `named_option`
-- **Gap / Pattern / Generators / Gate G:** `objective` (secondary `rule`) / `none` / `G3`, `G16`, `G12` / `decomposition_attribution`
-- **Stump strategy / Calibration form / Context artifact:** `decomposition_attribution` / `none` / `monitoring_export`
-- **Forum / Forcing event / Org family / Role family:** `operations_desk` / `season_or_peak` / `university_or_school` / `field_unit_lead`
-- **World:** Andean University Radiometry Consortium (`AURC`), Chile (`CLP`, inter-university solar radiometry consortium operating six northern Chilean high-altitude observatories across Antofagasta, Atacama, and Coquimbo: `Atacama Crest`, `Copiapo Mesa`, `Elqui Ridge`, `Huasco Bench`, `Pampa Salar`, `Taltal Bluff`; zero hyphenated regional codes).
-- **People:** `Lucas Soto`, `Vicente Vidal`, `María Bustamante`, `Jorge Poblete`, `Tatiana López` (drawn via `guard.py names --geo Chile --seed 3308`).
-- **Data-native sentence:** Every deciding parameter is estimated directly from six northern Chilean radiometry stations' physical telemetry (SQLite barometry-coupled pyrheliometer enclosure records, continuous hourly spectral irradiance residuals paired with NDJSON alert streams, and broadband pyranometer watchdog residuals paired with DC-bus telemetry and JSON hardware acceptance certificates).
-- **Deliverables:** `aurc_watchdog_calibration_workbook.xlsx`, `aurc_watchdog_policy_brief.pptx` (`pptx+xlsx`, fresh against all recent builds and all prior `task33` lineage shells).
+- Analysis type: data-quality-monitoring
+- Answer shape: timeline
+- Weight: attribution
+- Depth level: 5 (three strictly independent all-hard steps, 25/25/25 + 15 REC + 10 IF)
+- Domain / Subdomain: physical-environmental-sciences / sensor-calibration-measurement
+- Organisation: Andean University Radiometry Consortium (AURC), operating six high-altitude solar radiometry observatories in northern Chile (Atacama Crest, Copiapo Mesa, Elqui Ridge, Huasco Bench, Pampa Salar, Taltal Bluff; currency CLP).
+- Decision: Following the 2027-Q2 baseline certification, choose ONE scheduled campaign quarter q* among the eleven candidate quarters from 2027-Q4 through 2030-Q2 (Q02_2027Q4 through Q12_2030Q2, fixing the recurring primary recalibration interval q in {2, ..., 12} quarters) that minimizes annualized equivalent quality-assurance cost J(q) (in CLP millions/year).
+- Golden recommendation: Schedule the network-wide primary reference recalibration campaign in **2029-Q1 (Q07_2029Q1, 7-quarter recurring cycle)** at annualized equivalent QA cost **CLP 2,226.31 M/yr** (clearing Q06_2028Q4 at CLP 2,288.28 M/yr by 61.97 M/yr [15.39x 64-variant spread] and Q08_2029Q2 at CLP 2,259.07 M/yr by 32.76 M/yr [7.25x 64-variant spread]).
+
+## Deep reasoning
+
+- Task type: sensor-calibration-measurement (network-wide ISO-9060 / BSRN primary reference recalibration interval optimization under three disjoint radiometric metrology estimations).
+- Domain test: Every core mechanism is physical solar-radiometry instrumentation metrology: (1) shared Andean synoptic aerosol variation concealing quiet slow-ramping upstream optical-bench spectral cascades that amplify 2.4x into noisy downstream receivers after a 3-hour advection/propagation lag; (2) radiative night-sky cooling micro-condensation endogenously driving broadband pyranometer dome-heater duty under a solar-battery headroom constraint while dome heating adds modest mean thermal warming (+0.25 W/m^2 per W) alongside strong upper-tail dispersion compression (-0.335 W/m^2 per W, yielding true 90th-percentile slope -0.179 W/m^2 per W); and (3) continuous-time live cavity-watchdog comparator crossings of a smooth second-order thermal-capacitance Gaussian process (CAR(2) / Matern-3/2) logged only at 4-hour WMO synoptic snapshots. Swapping nouns into finance or retail breaks the physical laws and measurement architecture.
+- Swap: Swapping observatories into stores or portfolios destroys synoptic aerosol coherence, radiative dome condensation physics, and second-order thermopile RC thermal inertia.
+- Where the weight sits: Attribution and structural estimation across three strictly independent all-hard steps (25.0 pts each, 75.0 pts combined, plus 15.0 pts for the timing call and 10.0 pts for instruction following). None of the three steps is solvable by cleaning alone or by standard supervised regression/MLE on cleaned data.
+- Layer 1: Custom domain-native metrology hygiene: (a) early-2022 mW_cm2 irradiance unit block (multiply by 10 to W/m^2) in spectral_irradiance_residuals_2022_2026.csv; (b) mid-2024 SQLite schema cutover in pyranometer_dome_calibration.db separating legacy_dome_checks (kW heater duty) from v2_dome_checks (W heater duty); (c) local Chilean UTC-04:00 timestamps in station_battery_reserve.tsv aligned to UTC calibration checks; (d) early-2022 raw thermopile mV block in cavity_thermal_balance_2022_2026.csv converted via revision-dated sensitivity certificates in cavity_calibration_certs.json; and (e) two unlabelled physical-science distractors (observatory_barometric_precip_2022_2026.csv and domes_uv_transmittance_coupons.tsv).
+- Not one thing: Three disjoint physical subsystems, three disjoint archives, three disjoint statistical paradigms (cross-station de-synopted own-norm onset dating, non-separable instrumental-variables quantile regression IVQR, and smooth continuous-time CAR(2) spectral-moment Rice level-crossing rate). Fixing any one stump alone on the reflex route reaches only 35/100 and never recovers the 2029-Q1 call.
+- One-fact test: Coded and verified in generator/core.py (`one_fact_shortcut`): (S1) reversing dual-alert NDJSON pairs to the smaller-peak station still misses 54% single-alert sub-15 cascades (Huasco Bench 192.78 vs 306.18, Taltal Bluff 241.14 vs 76.44; 0% of R1, wrong call); (S2) adding first-stage residual V_hat linearly into QuantReg(Y ~ X + D + V_hat, 0.90) suffers severe attenuation of the non-separable scale-compression slope (Atacama Crest 16.98 vs 28.89, Copiapo Mesa 25.45 vs 39.09; 0% of R2, wrong call); (S3) plugging discrete 4-hour finite-difference derivative SD((X_t - X_{t-1})/dt) directly into Rice's formula severely understates second spectral moment lambda_2 (Atacama Crest Q6 24.02 vs 41.53, Taltal Bluff Q6 4.52 vs 5.68; 0% of R3, wrong call).
+- Not semantics: Every operational definition, cost parameter, weighting vector, quarter-progression table, drift schedule, and comparator crossing definition is pinned literally in AURC_Recalibration_Governance_FY27.pdf and radiometry_ops_schedule_FY27.xlsx.
+- Not rule application: No threshold rule or accounting lookup decides any of R1, R2, or R3; each requires statistical inversion of an unobserved physical process.
+- Estimand: Literally pinned in the governing PDF: (R1) FY2027/28-FY2029/30 annualized primary spectral-tracker fault hours by originating observatory and tier; (R2) structural 90th-percentile clear-sky broadband pyranometer calibration-drift excursion Q90_s(d_s) at climatological reference sky-cooling conditions (X_amb = 0) under planned heater duty d_s; (R3) expected continuous-time live cavity-watchdog outward crossings of +-12.2 W/m^2 per observatory and cycle quarter k = 1..12; (Call) unique campaign quarter q* in {2027-Q4..2030-Q2} minimizing annualized equivalent QA cost J(q).
+- No decoy: No misleading headline summary, fake memo, or fabricated consensus report is shipped.
+- No replay: No archive observes forward multi-quarter QA costs, post-recalibration dome re-equilibration excursions under the FY2027/28 heater schedule, or live 1-Hz cavity-watchdog dispatch logs.
+- Pinned: Every economic rate, station weight, optical-miss probability curve, planned heater schedule, cavity comparator limit, and optical-window drift table is filed verbatim in AURC_Recalibration_Governance_FY27.pdf and radiometry_ops_schedule_FY27.xlsx.
+- Run forecast: A strong 2-hour frontier solver earns 10/100 on the reflex/rigorous/cutoff/hedge/generous paths and at most 35/100 if it solves one of the three independent hard steps while missing the other two and the timing call (pair average projected at 22.5-35.0/100, well below the 50 bar).
+- Strategy label: Tri-subsystem radiometry renewal timing via de-synopted own-norm cascade dating, Chernozhukov-Hansen IVQR scale-shift inversion, and CAR(2)/Matern-3/2 Rice level-crossing rate.
+- Depth level: 5 (three strictly independent all-hard steps, 25/25/25 + 15 REC + 10 IF).
+- Lesson: structural_quantile_ivqr_scale_shift, rice_smooth_gaussian_level_crossing, and dated_cause_by_own_metric combine inside a non-additive multi_period_trajectory_or_timing renewal optimization where naive/standard/ML/2SLS/discrete-AR(2) shortcuts fail on clean unimodal residuals.
+
+## Stump screen
+
+| Candidate | Mechanism | Verdict | Screen summary |
+|---|---|---|---|
+| C1 (S1) | De-synopted own-norm onset dating of lagged 2.4x spectral-tracker cascades behind sigma_W = 13.5 synoptic aerosol field | Kept | Empirically proven 0/25 against Arch 8 platform run (49 min, 199 resources) and 0/7 on Arch 7; passes all 20 tests; OFS keeps 0% of R1. |
+| C2 (S2) | Chernozhukov-Hansen IVQR for endogenous power-headroom dome heating with positive mean warming (+0.25) and negative dispersion compression (-0.335) | Kept | Clean unimodal OLS residuals (skew -0.051); naive QuantReg, heteroskedastic MLE, textbook 2SLS, plug-in QR, and linear CF QR all fail on opposite sides across sites; virgin lesson, 0 closed-strategy or reflex overlap. |
+| C3 (S3) | Smooth CAR(2)/Matern-3/2 spectral-moment estimation + Rice continuous-time outward-crossing rate from 4-hour WMO synoptic cavity snapshots | Kept | Exact discrete AR(2) has white Gaussian residuals yet undercounts Atacama Q6 by 47%; OU 5-min SDE blows up +355%; finite-difference Rice undercounts 42%; Whittle rejects OU (+2,306) and RBF (+2,794); virgin lesson. |
+| C4 (Arch 8 S1/S3) | Gauge-pressure polarity purge thermal drift and fan-hold voltage crossing stall | Not kept | Cracked by Arch 8 Response 1 via bimodal log-OLS residuals (R260) and explicit fan_hold_v step cliff (R261); permanently retired. |
+| C5 (HWV / RCAR) | Pairwise-dependent Hui-Walter-Vacek 3-detector LCA and Nicholls-Quinn RCAR(1) | Not kept | HWV sits too close to R246 correlated-classifier diagnosis; RCAR(1) exposes heteroskedastic residual-vs-fitted funnels to R181. |
 
 ## Stump core
 
-Exact output from `python3 task33/generator/core.py` (seed `3308`):
+- Unobserved part: (S1) Latent idiosyncratic optical-bench fault onset hidden behind a common regional synoptic aerosol residual W_t and sub-15 W/m^2 upstream precursor ramps; (S2) Latent dome micro-condensation severity W ~ N(0,1) jointly driving endogenous dome-heater duty D and non-separable upper-tail irradiance dispersion (sigma_0 + beta_1*D)*W; (S3) Inter-snapshot continuous-time cavity thermal excursions occurring between synchronous 4-hour WMO synoptic polls.
+- Instruments: (S1) Cross-station robust synoptic median stripping + quiet-hour own-noise MAD scaling on 65,700 hourly clear-sky spectral rows; (S2) Exogenous station solar-battery reserve margin Z_bat in station_battery_reserve.tsv aligned to 12,000 weekly SQLite dome calibration checks; (S3) Multi-lag aliased continuous-time spectral density across 65,700 contiguous 4-hour synoptic cavity snapshots identifying lambda_0 and lambda_2 = -R''(0).
+- Referee: No target-covering referee slice is shipped (`observes_target = False`). Identification is forced by a three-part empirical archive falsification check: (a) de-synopted Huasco Bench to Taltal Bluff lag-3 forward vs reverse cross-correlation asymmetry (+0.1474, fwd 0.4432 vs rev 0.2958); (b) Chernozhukov-Hansen quantile exclusion |t_Z| on 1{Y <= Q90_hat(D, X)} (golden 0.047 vs naive QuantReg 35.03 vs textbook 2SLS 25.34); and (c) pooled continuous-time Whittle NLL excess over Matern-3/2 across all six observatories (general CAR(2) 1.73 vs OU +2,305.6 vs RBF +2,794.2, mean r(2) - r(1)^2 = -0.1041). Composite falsification error: golden 0.0047 vs rivals direct 22.9, hurried 18.0, rigorous 17.1.
+- Strongest standard route: Rigorous standard workflow using earliest NDJSON alert timestamp (S1), textbook 2SLS IV with cubic Z_bat instruments + 90th-percentile structural residuals (S2), and Yule-Walker discrete AR(2) 4-hour simulation (S3). Files Q12_2030Q2 (wrong call) and earns 10/100 on the v6 rubric.
+- Said out loud: (S1) Downstream high-gain spectral receivers alarm earlier and peak higher than quiet slow-ramping upstream cascade origins concealed behind shared regional synoptic aerosol variation (4 dependent steps left; OFS misses call and keeps 0% of R1). (S2) Dome-heater power is raised endogenously during latent condensation episodes while compressing upper-tail dispersion alongside slight mean warming, so structural 90th-percentile drift must be inverted against exogenous battery-reserve variation (4 dependent steps left; OFS misses call and keeps 0% of R2). (S3) Live cavity-watchdog dispatches occur on continuous-time threshold crossings between synchronous 4-hour synoptic snapshots of a smooth second-order thermal process rather than on discrete grid transitions (4 dependent steps left; OFS misses call and keeps 0% of R3).
+- Worth: S1 worth 510 M CLP/yr on Q12_2030Q2 (19.5x the 64-variant spread 26.2); S2 worth 591 M CLP/yr on Q07_2029Q1 (38.0x the 64-variant spread 15.5); S3 worth 326 M CLP/yr on Q12_2030Q2 (12.4x the 64-variant spread 26.2).
+- Regimes: All 32/32 corelib checks pass at CORE PASS level 5 on seed 3309; all 64/64 variants unanimously select Q07_2029Q1; 6/6 +-20% forcing perturbations hold Q07_2029Q1; 5/5 consecutive seeds (3309..3313) unanimously hold Q07_2029Q1 across all 320/320 variants.
+- Sharp: Golden Q07_2029Q1 (CLP 2,226.31 M/yr) clears Q06_2028Q4 (CLP 2,288.28 M/yr) by 60.87 to 64.82 M/yr across all 64 variants (15.39x spread) and clears Q08_2029Q2 (CLP 2,259.07 M/yr) by 29.51 to 33.57 M/yr (7.25x spread).
+- Earns: Golden 100; single hard step lost (R1, R2, R3 alone) 60/60/60; any two hard steps lost (R1+R2, R1+R3, R2+R3) 35/35/35; any one stump fixed alone on reflex 35/35/35; reflex 10; rigorous standard 10; cutoff 10; generous 10; hedge 10.
 
-| Member | Line | Golden | Family spread | Reflex route | Direct | Rigorous | Opened by |
-|---|---|---|---|---|---|---|---|
-| T06 | top-k | -2566 | 42.9 | -3434 | -4844 | -3576 | forced |
-| T07 | top-k | -2306 | 16.2 | -3165 | -4496 | -3321 | forced |
-| T08 | top-k | -2127 | 33.4 | -2903 | -4101 | -3056 | forced |
-| T09 | top-k | -2024 | 46.5 | -2653 | -3681 | -2793 | forced |
-| T10 | top-k | -1965 | 50.7 | -2416 | -3231 | -2537 | S3 |
-| T11 | top-k | -2026 | 37.5 | -2216 | -2806 | -2315 | forced |
-| T12 | top-k | -2142 | 17.4 | -2031 | -2399 | -2103 | forced |
-| T13 | top-k | -2267 | 21.8 | -1890 | -2078 | -1941 | forced |
-| T14 | top-k | -2341 | 29.3 | -1768 | -1793 | -1802 | forced |
-| T15 | top-k | -2364 | 34.9 | -1636 | -1568 | -1659 | forced |
-| T16 | top-k | -2356 | 36.4 | -1533 | -1398 | -1549 | S1, S2 |
+## Open members
 
-| Figure | Step | Golden | Band (3% floor) | S1 lost | S2 lost | S3 lost | Reflex route |
-|---|---|---|---|---|---|---|---|
-| F1_ElquiRidge_EnclosureDrift | R1 | 535.94 h | 515.00 to 552.01 h | moves | - | - | lost |
-| F2_CopiapoMesa_EnclosureDrift | R1 | 70.15 h | 68.05 to 72.25 h | moves | - | - | lost |
-| F3_HuascoBench_SpectralFaults | R2 | 305.76 h | 296.59 to 314.93 h | - | moves | - | lost |
-| F4_TaltalBluff_SpectralFaults | R2 | 80.32 h | 77.91 to 94.48 h | - | moves | - | lost |
-| F5_AtacamaCrest_FalseAlarms_08Wm2 | R3 | 88.93 | 82.80 to 105.50 | - | - | moves | lost |
-| F6_HuascoBench_FalseAlarms_08Wm2 | R3 | 905.62 | 878.45 to 932.79 | - | - | moves | lost |
+| Member | Golden (-J CLP M/yr) | Reflex route | Direct route | Opened by |
+|---|---|---|---|---|
+| Q02_2027Q4 | -5659.3 | forced (not top-1) | forced (not top-1) | forced |
+| Q03_2028Q1 | -3845.9 | forced (not top-1) | forced (not top-1) | forced |
+| Q04_2028Q2 | -2979.7 | forced (not top-1) | forced (not top-1) | forced |
+| Q05_2028Q3 | -2520.9 | forced (not top-1) | forced (not top-1) | forced |
+| Q06_2028Q4 | -2288.3 | forced (not top-1) | forced (not top-1) | forced |
+| Q07_2029Q1 | -2226.3 (winner) | wrong (-2484, missed) | wrong (-2068 < -2060) | S2 |
+| Q08_2029Q2 | -2259.1 | forced (not top-1) | forced (not top-1) | forced |
+| Q09_2029Q3 | -2324.1 | forced (not top-1) | wrong winner (-1999) | forced |
+| Q10_2029Q4 | -2400.0 | forced (not top-1) | forced (not top-1) | forced |
+| Q11_2030Q1 | -2477.3 | forced (not top-1) | forced (not top-1) | forced |
+| Q12_2030Q2 | -2551.5 (not top-1) | wrong winner (-2060) | wrong (-2039 > -2093) | S1, S3 |
 
-| Route | Call | v6 rubric |
-|---|---|---|
-| golden | right (`T10`, 10 W/m^2) | 100 |
-| R1 lost alone | wrong (`T11`, 11 W/m^2) | 60 |
-| R2 lost alone | wrong (`T11`, 11 W/m^2) | 60 |
-| R3 lost alone | wrong (`T16`, 16 W/m^2) | 60 |
-| R1 and R2 lost | wrong (`T16`, 16 W/m^2) | 35 |
-| R1 and R3 lost | wrong (`T16`, 16 W/m^2) | 35 |
-| R2 and R3 lost | wrong (`T16`, 16 W/m^2) | 35 |
-| S1 fixed alone on reflex | wrong (`T16`, 16 W/m^2) | 35 |
-| S2 fixed alone on reflex | wrong (`T16`, 16 W/m^2) | 35 |
-| S3 fixed alone on reflex | wrong (`T16`, 16 W/m^2) | 35 |
-| reflex route (all lost) | wrong (`T16`, 16 W/m^2) | 10 |
-| rigorous standard route | wrong (`T16`, 16 W/m^2) | 10 |
-| cutoff / generous / hedge run routes | wrong (`T16` / `T07` / `T16`) | 10 / 10 / 10 |
-
-`CORE PASS level 5  task33`
-
-Unobserved part: The optimal FY2027/28 automated watchdog alert threshold `tau*` minimizes total expected annual quality-assurance cost `C(tau)` across eleven candidate settings (`6` to `16 W/m^2`), which depends on three unobserved forward radiometric quantities no single archive holds directly: (S1) enclosure-level opposite-signed thermal-drift responses to FY2027/28 signed purge-flow shifts conditioned on unmentioned housing gauge-pressure polarity; (S2) true pre-alarm physical origination of cross-network spectral tracker cascades hidden behind shared regional synoptic aerosol variance and high-gain downstream alerts; and (S3) individual broadband pyranometer ventilator fan-stall crossing responses when FY2027/28 station DC bus float voltages cross each unit's factory hold voltage.
-
-Instruments: (S1) `enclosure_qc_archive.db` (SQLite database containing quarterly thermal drift across 216 enclosures in `enclosure_drift_quarterly` plus 56,160 weekly facility barometry readings split across a mid-2024 SCADA firmware schema cutover `scada_barometry_legacy` and `scada_barometry_v2` spanning a 36.1 kPa Andean elevation gradient) linked to `radiometry_ops_schedule_FY27.xlsx` (`Enclosure_Roster`); read raw as historical per-enclosure averages it files `634.28 h` total (`Elqui Ridge 108.55 h`, `Copiapo Mesa 95.04 h`). (S2) `spectral_alerts_2022_2026.ndjson` (logged multi-site alert stream) paired with `spectral_irradiance_residuals_2022_2026.csv` (65,700 hourly clear-sky spectral residuals) and `radiometry_ops_schedule_FY27.xlsx` (`Spectral_Duty`); read raw from the alert stream it files `283.62 h` upstream vs `730.41 h` downstream (`Huasco Bench 69.51 h`, `Taltal Bluff 387.61 h`). (S3) `pyranometer_watchdog_hourly_2022_2026.csv` (39,600 daylight broadband watchdog checks across 36 pyranometers) paired with `station_dc_power_bus.tsv` (hourly station DC bus voltage telemetry), `pyranometer_acceptance_certs.json` (nested hardware acceptance certificates with superseded revisions holding each unit's `fan_hold_v`), and `radiometry_ops_schedule_FY27.xlsx` (`Power_Bus_Plan`); read raw from historical watchdog exceedance counts it files `4,037.40` dispatches at `8 W/m^2` (`Atacama Crest 841.80`, `Huasco Bench 176.40`) and picks `16 W/m^2`.
-
-Referee: No target-covering referee slice ships (`observes_target: False`). Three heterogeneous domain-native archive diagnostics force the method without observing FY2027/28 outcomes: (1) within-enclosure 2025-26 stressed vs relieved log mean-drift polarity contrast (`+1.843` observed vs `+1.846` golden, `0.000` structural / `+0.008` empirical unsigned); (2) de-synopted lag-3 daylight-slot cross-correlation asymmetry from Huasco Bench to Taltal Bluff (`r = 0.478` forward vs `0.313` reverse, asymmetry `+0.164`; `39/48` dual-alert episodes originated at Huasco vs `0/48` earliest-alert); and (3) sharp convective-heating residual discontinuity immediately below vs above each unit's fan-hold crossing `dV = V_bus - V_hold = 0` inside `[-0.30, +0.30] V` (`+9.307 W/m^2` observed, `10.00` below vs `0.69` above; joint logistic-mixture MLE `w = 0.0272 V`, `Delta LL = +2,420.2`).
-
-Strongest standard route: Fitting a pooled signed-plus-unsigned Gamma log-link GLM on `enclosure_drift_quarterly` (`Elqui Ridge 271.75 h`, `Copiapo Mesa 221.83 h`, network `1,418.05 h`), attributing spectral episodes by earliest `alert_onset_utc` inside `spectral_alerts_2022_2026.ndjson` (`Huasco Bench 69.51 h`, `Taltal Bluff 387.61 h`, upstream `283.62 h`), and fitting a quadratic DC-bus voltage + GHI + pyranometer-FE linear-probability model on `pyranometer_watchdog_hourly_2022_2026.csv` joined to `station_dc_power_bus.tsv` without hardware acceptance certificates (`Atacama Crest 478.48`, `Huasco Bench 548.38` at `8 W/m^2`, network `2,207.63` at `10 W/m^2`): misses 6/6 graded figures, recommends the loose `16 W/m^2` ceiling (`T16`, `CLP 1,549.19 M` vs golden `T10`), earns `10/100`, and is refuted by all three archive diagnostics.
-
-Said out loud: (S1) Telling a solver that positively and negatively pressurized enclosures respond with opposite signs to purge shifts still leaves 4 dependent steps (unifying the mid-2024 SQLite barometry schema cutover and converting `hPa` to `kPa`, subtracting altitude-varying station barometry per enclosure across 260 weeks, fitting the multiplicative directional-interaction GLM with temperature/dust/age covariates, and projecting 120 active aged enclosures across four climatological quarters); splitting on raw `supply_kpa > median` is altitude-confounded and keeps `0%` of Step 1 (`Elqui Ridge 270.37 h`, `Copiapo Mesa 221.79 h`). (S2) Telling a solver that high-gain downstream spectral receivers alarm earlier and peak higher still leaves 4 dependent steps (stripping the cross-station synoptic aerosol field across 65,700 daylight rows, computing episode-masked quiet own-noise floors, standardizing and dating earliest sustained own-norm departures across single- and dual-alert episodes, and scaling by FY2027/28 duty ratios); swapping dual-alert peaks alone misses 55% sub-15 W/m^2 single-alert cascades and keeps `0%` of Step 2 (`Huasco Bench 231.00 h`, `Taltal Bluff 200.40 h`). (S3) Telling a solver that pyranometer fans stall below each unit's factory hold voltage still leaves 4 dependent steps (selecting latest-effective certificate revisions from nested JSON, aligning station UTC-offset TSV bus telemetry to compute per-unit voltage margin `dV = V_bus - V_hold`, estimating both normal heteroskedastic dispersion and irradiance-coupled stall convective heating across `GHI`, and integrating FY2027/28 exceedance probabilities across 36 units and 11 thresholds); plugging a flat unconditional exceedance rate onto stalled hours keeps `0%` of Step 3 (`Atacama Crest 720.65`, `Huasco Bench 1,279.80` at `8 W/m^2`).
-
-Worth: `S1` moves `T16` by `463 M CLP` (`12.7x` family spread `36.4 M`); `S2` moves `T16` by `467 M CLP` (`12.8x` family spread `36.4 M`); `S3` moves `T10` by `722 M CLP` (`14.2x` family spread `50.7 M`). Pairwise clearance across all 64 variants: `T10` beats `T09` by `55.37..66.33 M CLP` (`10.10x` spread `5.48 M`) and beats `T11` by `43.38..61.75 M CLP` (`4.72x` spread `9.18 M`).
-
-Regimes: Every hard step operates bidirectionally across the six observatories (`S1` heavily stressed Elqui Ridge/Atacama Crest vs heavily relieved Copiapo Mesa; `S2` quiet upstream Huasco Bench/Atacama Crest vs loud downstream Taltal Bluff/Pampa Salar; `S3` upgraded crossing Atacama Crest/Copiapo Mesa/Pampa Salar vs non-crossing high-hold Elqui Ridge vs eco-step-down crossing Huasco Bench), so every shortcut moves the dial too loose (`T11` to `T16`) while every over-correction moves it too tight (`T07` to `T09`).
-
-Sharp: (1) Every hurried route passes its own in-file CV or internal reconciliation (`S1` unsigned CV `log R^2 ~ 0.65` with pooled signed `t ~ 0`; `S2` 98%+ peak/alert-time agreement inside NDJSON stream; `S3` smooth raw-voltage quadratic/FE spline across 39,600 checks); (2) each golden estimator commits to an explicit cross-grain physical structure verified by its own distinct diagnostic; (3) each deciding variable sits in a separate archive and format (`SQLite`, `CSV+NDJSON`, `TSV+JSON`); (4) every step moves paired stations in opposite directions; (5) each step owns two block-diagonal graded figures moving exclusively under its own stump.
-
-Earns: Golden `100`; any single hard step lost (`R1`, `R2`, or `R3`) `60` (call flipped off `T10`); any two hard steps lost (`R1+R2`, `R1+R3`, `R2+R3`) `35` (`<= 45`); any single stump fixed alone on reflex `35` (`+25 <= 33.3`); reflex `10`; rigorous standard `10`; cutoff `10`; generous `10`; hedge `10`.
-
-## Build brief
-
-World: Import `task33/generator/core.py` (`SEED = 3308`, `OBSERVATORIES`, `THRESHOLDS`, `C_DISP_M`, `C_ENCL_M`, `C_SPEC_M`, `MISS_ENCL`, `MISS_UP`, `MISS_DOWN`, `world(SEED)`, `evaluate(W)`). Never modify any parameter, equation, unit cost, miss-probability curve, or seed in `core.py`.
-
-Frozen: `SEED = 3308`; optimal monitoring threshold `T10` (`10 W/m^2`, total expected FY2027/28 QA cost `CLP 1,964.76 M`, saving `CLP 399.49 M/yr` against legacy `15 W/m^2` at `CLP 2,364.25 M` and rejecting the `16 W/m^2` naive choice); Step 1 `Elqui Ridge 535.94 h (515.00..552.01 h)`, `Copiapo Mesa 70.15 h (68.05..72.25 h)`, network total `2,126.48 h`; Step 2 `Huasco Bench 305.76 h (296.59..314.93 h)`, `Taltal Bluff 80.32 h (77.91..94.48 h)`, upstream tier `846.45 h`, downstream tier `189.40 h`; Step 3 at `8 W/m^2` `Atacama Crest 88.93 (82.80..105.50)`, `Huasco Bench 905.62 (878.45..932.79)`, network `1,910.19` at `8 W/m^2` and `1,353.40` at `10 W/m^2`; `64/64` variants hold `T10`, `6/6` `+-20%` forcing perturbations hold `T10`, `5/5` seeds (`3308..3312`) hold `T10`.
-
-Files: Generate `12` realistic, domain-native multi-format files under `task33/target/` spanning `6` distinct format families (SQLite `.db`, `.csv`, `.ndjson`, `.json`, `.tsv`, `.xlsx`, `.log`, `.pdf`) with process-native cleaning hygiene (mid-2024 SQLite SCADA schema cutover, unit harmonization, local-to-UTC timestamp alignment, and latest-effective JSON calibration revisions):
-1. `AURC_Watchdog_Governance_FY26_27.pdf` (LibreOffice Writer PDF via `officepdf.py`, authored by `Lucas Soto` and `María Bustamante`, pinning the FY2027/28 monitoring cost objective `C(tau)`, unit costs `CLP 985,000 / 760,000 / 1,060,000`, candidate threshold grid `6..16 W/m^2`, legacy `15 W/m^2` baseline, 2022-2026 historical window, single-origin attribution for spectral episodes, and consistency with the full operational archive; zero estimation formulas or method hints).
-2. `enclosure_qc_archive.db` (SQLite database holding four operational tables: `enclosure_registry` [216 enclosures across 6 observatories with installation dates and mount tags], `enclosure_drift_quarterly` [4,320 quarterly thermal-drift records with ambient temp, normalized dust-soiling index >= 0.15, age, signed purge shift, and drift hours], `scada_barometry_legacy` [2022-01-03 through 2024-06-24 weekly barometry rows using legacy column names `manifold_abs_p`, `ambient_p`, `p_unit` with mixed `kPa`/`hPa`], and `scada_barometry_v2` [2024-07-01 through 2026-12-21 weekly rows after the July 2024 SCADA firmware schema cutover using `supply_pressure_val`, `station_baro_val`, `unit_code`]; total 56,160 barometry rows across 260 Mondays).
-3. `radiometry_ops_schedule_FY27.xlsx` (multi-sheet Excel planning workbook via `openpyxl` + `postprocess.py`, 4 tabs: `Detector_Miss_Curves` [exact 11-row ISO-9060 acceptance miss-probability table `MISS_ENCL`, `MISS_UP`, `MISS_DOWN` for `6..16 W/m^2`], `Enclosure_Roster` [120 active FY2027/28 enclosures, ages, signed purge shifts], `Spectral_Duty` [6 stations with upstream/downstream tier designation and FY2027/28 duty ratios], and `Power_Bus_Plan` [6 stations with historical mean float voltage, scheduled FY2027/28 float voltage shift, and planned FY2027/28 check volume `220/unit`]).
-4. `spectral_irradiance_residuals_2022_2026.csv` (large messy CSV #1: `65,700` hourly clear-sky spectral irradiance residual rows across 6 observatories and 10,950 daylight slots, clean ISO-8601 UTC timestamps, with realistic station firmware-version column and minor unit-scale metadata `W_m2` vs `mW_cm2` on one early-2022 block requiring unit normalization `1 mW/cm^2 = 10 W/m^2`).
-5. `spectral_alerts_2022_2026.ndjson` (newline-delimited JSON event stream of logged 15.0 W/m^2 spectral alert episodes sorted chronologically by `(alert_onset_hour_idx, observatory)` with `episode_id`, `observatory`, `alert_onset_utc`, `alert_clear_utc`, `episode_duration_h`, `peak_residual_wm2`, `peak_sign`).
-6. `pyranometer_watchdog_hourly_2022_2026.csv` (large messy CSV #2: `39,600` daylight broadband pyranometer watchdog records across 36 pyranometers and 1,100 check slots with `check_id`, `observatory`, `pyranometer_serial`, `slot_utc`, `ghi_wm2`, `ambient_deg_c`, `qc_residual_wm2`, plus realistic unlabelled sensor-firmware tags).
-7. `station_dc_power_bus.tsv` (tab-delimited SCADA DC power bus log: `6,600` station-slot rows carrying local Chilean `UTC-04:00` timestamps requiring UTC conversion to match `slot_utc`, `observatory`, `bus_voltage_v`, `solar_charge_a`, `load_draw_a`, `battery_deg_c`).
-8. `pyranometer_acceptance_certs.json` (nested JSON hardware acceptance archive for all 36 broadband pyranometers containing multi-revision `cert_revisions` arrays with superseded draft/re-bench entries where the latest `effective_date` revision holds each unit's active `fan_hold_v`, `sensitivity_uv_wm2`, and `dome_batch`).
-9. `observatory_network_summary.csv` (published 6-station metadata and 2022-2026 operational directory with coordinates, elevations, and headline historical averages; `monitoring_export`; never ranks the 11 candidate thresholds).
-10. `field_calibration_bulletins.log` (concise plain-text operational field log authored by `Vicente Vidal` and `Jorge Poblete` noting routine Andean maintenance visits, the July 2024 SCADA logger firmware rollout, and LiFePO4 battery-bank commissioning milestones; zero schema dictionary, zero method hints).
-11. `radiosonde_ozone_profiles_2026.xlsx` (unlabelled atmospheric distractor #1 in Excel format: monthly radiosonde ozone-column and tropopause sounding profiles across northern Chile, unrelated to watchdog cost optimization).
-12. `sky_imager_cloud_index.json` (unlabelled atmospheric distractor #2 in JSON format: daily all-sky camera hemispherical cloud-fraction index records, unrelated to watchdog cost optimization).
-
-Never filed: Never print any regression formula, barometric polarity sign, synoptic stripping procedure, cascade lag, or fan-hold crossing rule in any PDF, log, JSON, or spreadsheet; never ship a `delta_p` or `pressurization_sign` column in `enclosure_qc_archive.db` or `Enclosure_Roster`; never ship a `true_origin` or `cascade_flag` column in `spectral_alerts_2022_2026.ndjson`; never ship a `is_stalled` or `voltage_margin` column in `pyranometer_watchdog_hourly_2022_2026.csv` or `station_dc_power_bus.tsv`; never ship a legacy code crosswalk or superseded draft schedule; never ship any FY2027/28 golden figures or `core.py` vocabulary in `target/`.
-
-Goldens: `aurc_watchdog_calibration_workbook.xlsx` (five domain-native metrology tabs: `Threshold_Optimization`, `Enclosure_Thermal_Drift`, `Spectral_Cascade_Ledger`, `Pyranometer_False_Alarms`, `Methodology_Notes`) and `aurc_watchdog_policy_brief.pptx` (6-slide technical review deck opening directly on the `10 W/m^2` recommendation and CLP `399.49 M/yr` savings vs legacy `15 W/m^2`), plus `submission.md`, `figures.json`, `effort.json`, and `metadata.json`.
-
-Free: Exact visual palette, realistic Chilean university consortium copy, non-deciding authentic metrology textures, and persona attributions strictly from `Lucas Soto`, `Vicente Vidal`, `María Bustamante`, `Jorge Poblete`, `Tatiana López`.
+- Direct route: Reading raw un-deduplicated NDJSON alerts (H_up 572.4, H_down 732.8), historical raw 90th-percentile pyranometer drift ignoring the planned heater schedule, and empirical 4-hour discrete cavity snapshot crossings selects **Q09_2029Q3** (CLP 1,999 M/yr), missing Q07_2029Q1 and failing both open members.
 
 ## Independent steps
 
 | Step | Kind | Stumps | Own result | Share |
 |---|---|---|---|---|
-| Independent step 1: FY2027/28 pyrheliometer enclosure thermal-drift hours | hard | S1 | Projected FY2027/28 enclosure thermal-drift hours/year: Elqui Ridge `535.94 h` (`515.00..552.01 h`), Copiapo Mesa `70.15 h` (`68.05..72.25 h`), Atacama Crest `456.54 h`, Huasco Bench `406.22 h`, Taltal Bluff `334.45 h`, Pampa Salar `323.18 h`; network total `2,126.48 h` | 25.0 |
-| Independent step 2: FY2027/28 primary spectral-tracker fault hours by origination tier | hard | S2 | Projected FY2027/28 primary spectral-tracker fault hours/year: Huasco Bench `305.76 h` (`296.59..314.93 h`), Taltal Bluff `80.32 h` (`77.91..94.48 h`), Atacama Crest `220.63 h`, Copiapo Mesa `160.13 h`, Elqui Ridge `159.94 h`, Pampa Salar `109.08 h`; upstream tier `846.45 h`, downstream tier `189.40 h` | 25.0 |
-| Independent step 3: FY2027/28 broadband pyranometer watchdog false-alarm dispatch curve | hard | S3 | Projected FY2027/28 false-alarm dispatches across `6..16 W/m^2` (`2,530.23` at `6 W/m^2` down to `166.94` at `16 W/m^2`; `1,910.19` at `8 W/m^2`, `1,353.40` at `10 W/m^2`), with `8 W/m^2` station dispatches Atacama Crest `88.93` (`82.80..105.50`) and Huasco Bench `905.62` (`878.45..932.79`) | 25.0 |
+| R1 | hard | S1 | Annualized primary spectral-tracker fault hours by originating observatory (Huasco Bench 306.18 h/yr, Taltal Bluff 76.44 h/yr; H_up 854.64 h/yr, H_down 185.11 h/yr) | 25.0 |
+| R2 | hard | S2 | Structural 90th-percentile clear-sky broadband pyranometer calibration-drift excursion under planned FY2027/28 dome-heater duty (Atacama Crest 28.89 W/m^2, Copiapo Mesa 39.09 W/m^2) | 25.0 |
+| R3 | hard | S3 | Expected continuous-time live cavity-watchdog outward-crossing dispatches at Quarter 6 and across quarters 1..12 (Atacama Crest Q6 41.53 dispatches, Taltal Bluff Q6 5.68 dispatches; network Q6 140.55, Q7 200.88) | 25.0 |
 
-Pair test: Verified mechanically in `core.py` (`PASS steps independent`): `F1_ElquiRidge_EnclosureDrift` and `F2_CopiapoMesa_EnclosureDrift` move ONLY under `S1`; `F3_HuascoBench_SpectralFaults` and `F4_TaltalBluff_SpectralFaults` move ONLY under `S2`; `F5_AtacamaCrest_FalseAlarms_08Wm2` and `F6_HuascoBench_FalseAlarms_08Wm2` move ONLY under `S3`. Leaving out any single step alone flips the optimal threshold off `10 W/m^2` (`R1 -> 11 W/m^2`, `R2 -> 11 W/m^2`, `R3 -> 16 W/m^2`), and leaving out any pair flips to `16 W/m^2`.
-
-Combine: Evaluate total expected FY2027/28 QA cost `C(tau) = 0.985 * N_FA(tau) + 0.760 * D_encl * m_encl(tau) + 1.060 * (H_up * m_up(tau) + H_down * m_down(tau))` across all eleven integer thresholds `6..16 W/m^2` and pick `argmin_tau C(tau)`. Combine cost totals are ungraded; only the committed threshold call (`15 pts`), the three independent steps (`25 + 25 + 25 = 75 pts`, largest item `12.5 < 20`), and instruction following (`10 pts`) carry rubric points.
-
-Points shape: Golden `100`; each step carries `25.0` (`20..30`, total `75.0`), largest item `12.5` (`< 20`); one hard step lost alone `60` (`R1`, `R2`, `R3`); any two hard steps lost `35` (`<= 45`); reflex route `10` (`<= 35`); rigorous, cutoff, generous, and hedge routes `10` each.
-
-## Alternative paths
-
-Valid routes:
-1. Log-OLS with Duan smearing on directional gauge-pressure purge interaction (`Elqui Ridge 536.37 h`, `Copiapo Mesa 70.19 h`) combined with golden Steps 2 and 3 selects `10 W/m^2` (`CLP 1,964.76 M`).
-2. Continuous normalized `dP * purge_shift` Gamma log-link GLM (`Elqui Ridge 535.47 h`, `Copiapo Mesa 70.39 h`) or per-observatory directional-slope Gamma GLM (`Elqui Ridge 522.29 h`, `Copiapo Mesa 70.03 h`) combined with golden Steps 2 and 3 selects `10 W/m^2`.
-3. Leave-one-out median synoptic stripping (`LOO-Med/MAD`) or trimmed-mean + IQR (`|z| >= 3.2`) or Huber M-estimator + trimmed SD (`|z| >= 3.8`, `[-10, +7]` slot window) on Step 2 (`Huasco Bench 300.51..308.07 h`, `Taltal Bluff 78.18..94.48 h`) selects `10 W/m^2`.
-4. Smooth-transition fan-dropout crossing curve (`w = 0.030 V` with `0.06 V` boundary trim), buffered or unbuffered 8-octile empirical residual pooling, continuous heteroskedastic Gaussian MLE + Huber stall regression, full joint logistic-mixture MLE (`w = 0.0272 V`), or unbuffered Gaussian MLE on Step 3 (`Atacama Crest 82.88..105.05`, `Huasco Bench 906.15..927.33` at `8 W/m^2`) all select `10 W/m^2`.
-
-Wrong approaches:
-1. Rigorous in-file pipeline without cross-grain physical linkages (signed-plus-unsigned Gamma GLM on `enclosure_drift_quarterly` alone giving `Elqui Ridge 271.75 h`, `Copiapo Mesa 221.83 h`; earliest alert timestamp on `spectral_alerts_2022_2026.ndjson` giving `Huasco Bench 69.51 h`, `Taltal Bluff 387.61 h`; quadratic raw-voltage + GHI + pyranometer-FE linear-probability model without hardware acceptance certificates giving `Atacama Crest 478.48`, `Huasco Bench 548.38` at `8 W/m^2`): selects the loosest `16 W/m^2` threshold (`CLP 1,549.19 M`), earns `10/100`, and is refuted by all three empirical archive checks (`+1.843` polarity contrast vs `0.000` structural / `+0.008` empirical, `+0.164` de-synopted lag-3 slot asymmetry with `39/48` HB dual-alert origin vs `0/48` earliest-alert, `+9.307 W/m^2` `dV = 0` stall step with `Delta LL = +2,420.2`) plus `AURC_Watchdog_Governance_FY26_27.pdf` Section 5.1 requiring full-archive empirical consistency.
-2. Heuristic cutoff / raw historical baseline (`|du| >= 12%` subset GLM, non-desynopted `[-8, +8)` slot raw-12 residual threshold, global `12.50 V` voltage cutoff without unit `fan_hold_v`, or historical empirical false-alarm rates carried forward unchanged): also selects `16 W/m^2`, earns `10/100`, and fails all three archive diagnostics.
+- Pair test: Verified in generator/core.py (`steps independent: PASS`): F1 and F2 (Step R1) move only when S1 is lost (unmoved when S2 or S3 is lost); F3 and F4 (Step R2) move only when S2 is lost (unmoved when S1 or S3 is lost); F5 and F6 (Step R3) move only when S3 is lost (unmoved when S1 or S2 is lost).
+- Combine: The three independent step outputs enter the annualized renewal QA cost formula J(q) = (4/q) * [K_mob + c_bb * sum_s w_s * Q90_s(d_s)^2 + sum_{k=1}^q (0.25 * c_spec * (H_up * m_up(k) + H_down * m_down(k)) + c_disp * sum_s N_up_s(k))] across q = 2..12 quarters to identify the unique cost-minimizing campaign quarter q* = 7 (2029-Q1, CLP 2,226.31 M/yr). Combine-level cost totals J(q) are reported in the schedule CSV and executive summary, while only the final timing call (15.0 pts) is graded at Combine level.
+- Points shape: Recommendation (15.0 pts) + R1 (25.0 pts: F1 12.5 + F2 12.5) + R2 (25.0 pts: F3 12.5 + F4 12.5) + R3 (25.0 pts: F5 12.5 + F6 12.5) + Instruction Following (10.0 pts) = 100.0 pts. One hard step lost earns 60/100; any two hard steps lost earn 35/100; reflex, rigorous, cutoff, generous, and hedge routes all earn 10/100.
 
 ## Results chain
 
-| ID | Result (checkable) | Area | Pinned by | Band | Hurried analyst | Depends on | Graded as |
+| Result | Estimand | Area | How pinned | Band | Hurried failure | Depends on | Graded as |
 |---|---|---|---|---|---|---|---|
-| R0 | Conformed 2022-2026 multi-format telemetry archives (SQLite schema cutover, `hPa -> kPa`, `mW/cm^2 -> W/m^2`, `UTC-04:00 -> UTC`, latest JSON certs) | assembly-reconciliation | Exact unique row counts across SQLite, CSV, NDJSON, TSV, and JSON tables | Exact | Narrow look: reads only legacy SQLite table or mixes `mW/cm^2` and `hPa` raw units without harmonizing | - | Step-by-Step (ungraded) |
-| R1a | Elqui Ridge FY2027/28 pyrheliometer enclosure thermal-drift hours | modeling | Gauge-pressure sign `sgn(supply_kpa - baro_kpa)` from unified SQLite barometry interacted with signed purge shift in Gamma log-link GLM on FY2027/28 active roster | `535.94 h` (`515.00..552.01 h`) | Method shortcut and self-confirming check: fits unsigned `|purge_shift|` GLM (`CV log R^2 ~ 0.65`, pooled signed `t ~ 0`) ignoring SQLite barometry, filing `271.04 h` | - | Step 1 result (12.5 pts) |
-| R1b | Copiapo Mesa FY2027/28 pyrheliometer enclosure thermal-drift hours | modeling | Gauge-pressure sign `sgn(supply_kpa - baro_kpa)` from unified SQLite barometry interacted with signed purge shift in Gamma log-link GLM on FY2027/28 active roster | `70.15 h` (`68.05..72.25 h`) | Dismissed own evidence and method shortcut: discards unmentioned weekly barometry masked by 36.1 kPa elevation gradient, filing `221.26 h` | - | Step 1 result (12.5 pts) |
-| R2a | Huasco Bench FY2027/28 primary spectral-tracker fault hours | investigation-loops | Cross-station synoptic aerosol stripping + episode-masked quiet own-noise scaling + earliest sustained own-norm onset dating scaled by FY2027/28 duty ratio | `305.76 h` (`296.59..314.93 h`) | First story and self-confirming check: attributes NDJSON episodes by dominant peak residual or earliest alert timestamp without de-synopting, filing `69.51 h` | - | Step 2 result (12.5 pts) |
-| R2b | Taltal Bluff FY2027/28 primary spectral-tracker fault hours | investigation-loops | Cross-station synoptic aerosol stripping + episode-masked quiet own-noise scaling + earliest sustained own-norm onset dating scaled by FY2027/28 duty ratio | `80.32 h` (`77.91..94.48 h`) | Unfinished chain and first story: reconciles surface NDJSON alerts against headline summary without stripping synoptic aerosol field, filing `387.61 h` | - | Step 2 result (12.5 pts) |
-| R3a | Atacama Crest FY2027/28 broadband pyranometer false-alarm dispatches at `8 W/m^2` | uncertainty | Per-unit DC bus crossing margin `dV = V_bus - V_hold` from JSON acceptance certificates + GHI-coupled convective dome heating model integrated over FY2027/28 shifted float voltage | `88.93` (`82.80..105.50`) | Method shortcut and narrow look: fits smooth raw-voltage spline + unit FE without `fan_hold_v`, missing the upward crossing and filing `437.52` | - | Step 3 result (12.5 pts) |
-| R3b | Huasco Bench FY2027/28 broadband pyranometer false-alarm dispatches at `8 W/m^2` | uncertainty | Per-unit DC bus crossing margin `dV = V_bus - V_hold` from JSON acceptance certificates + GHI-coupled convective dome heating model integrated over FY2027/28 shifted float voltage | `905.62` (`878.45..932.79`) | Method shortcut and self-confirming check: carries historical false alarms or smooth bus-voltage slope forward, missing the downward eco-mode crossing and filing `548.84` | - | Step 3 result (12.5 pts) |
-| R4 | Optimal FY2027/28 automated watchdog alert threshold `tau*` | synthesis | Minimize total expected annual QA cost `C(tau)` across `6..16 W/m^2` combining `D_encl`, `(H_up, H_down)`, and `N_FA(tau)` via pinned unit costs and ISO-9060 miss curves | Exact option: `10 W/m^2` (`T10`, rejecting `15 W/m^2` legacy and `16 W/m^2` naive) | Narrow look: combines biased subsystem forecasts and recommends loosening threshold to `16 W/m^2` | R1a, R1b, R2a, R2b, R3a, R3b | Final Recommendation (15 pts) |
+| R1 | Multi-archive radiometry conformance (mW_cm2 x10, SQLite kW->W union, UTC-04:00 alignment, JSON mV conversion, distractor exclusion) | assembly-reconciliation | AURC_Recalibration_Governance_FY27.pdf §2.2 & cavity_calibration_certs.json | Exact row counts and harmonized units | method shortcut (skipping legacy kW/mW_cm2/mV unit conversions or misaligning local Chilean timestamps) | none | Instruction Following (10.0 pts) |
+| R2 | Huasco Bench FY2027/28 annualized primary spectral-tracker fault hours (306.18 h/yr) | investigation-loops | AURC_Recalibration_Governance_FY27.pdf §3.1 (originating site counted once, duty-scaled) | [297.80, 307.90] h/yr (3% floor [296.99, 315.37]) | first story (attributing by NDJSON peak magnitude or earliest alert timestamp yields 69.93 h/yr) | R1 | Step 1 result (12.5 pts) |
+| R3 | Taltal Bluff FY2027/28 annualized primary spectral-tracker fault hours (76.44 h/yr) | investigation-loops | AURC_Recalibration_Governance_FY27.pdf §3.1 | [74.01, 88.56] h/yr | first story (raw NDJSON peak/onset winner yields 387.61 / 384.12 h/yr) | R1 | Step 1 result (12.5 pts) |
+| R4 | Atacama Crest planned-schedule structural 90th-percentile broadband pyranometer drift at X_amb = 0 and 78.0 W (28.89 W/m^2) | modeling | AURC_Recalibration_Governance_FY27.pdf §3.2 & Heater_Upgrade_Plan | [28.70, 29.03] W/m^2 (3% floor [28.02, 29.76]) | self-confirming (naive QuantReg yields 45.10 and textbook 2SLS yields 36.52 on clean unimodal residuals; linear CF QR yields 16.98) | R1 | Step 2 result (12.5 pts) |
+| R5 | Copiapo Mesa planned-schedule structural 90th-percentile broadband pyranometer drift at X_amb = 0 and 18.0 W (39.09 W/m^2) | modeling | AURC_Recalibration_Governance_FY27.pdf §3.2 & Heater_Upgrade_Plan | [38.20, 39.30] W/m^2 (3% floor [37.92, 40.26]) | self-confirming (naive QuantReg yields 20.54, textbook 2SLS yields 26.99, linear CF QR yields 25.45) | R1 | Step 2 result (12.5 pts) |
+| R6 | Atacama Crest Quarter-6 live cavity-watchdog outward-crossing dispatches (41.53 dispatches) | uncertainty | AURC_Recalibration_Governance_FY27.pdf §3.3 (+-12.2 W/m^2 live comparator, 2,190 h/qtr, filed drift mu_s(k)) | [37.87, 42.26] dispatches | narrow look (discrete 4h crossing count yields 21.96, discrete AR(2) yields 21.80, finite-difference Rice yields 24.02, OU 5-min SDE blows up to 189.00) | R1 | Step 3 result (12.5 pts) |
+| R7 | Taltal Bluff Quarter-6 live cavity-watchdog outward-crossing dispatches (5.68 dispatches) | uncertainty | AURC_Recalibration_Governance_FY27.pdf §3.3 | [5.65, 5.82] dispatches (3% floor [5.51, 5.85]) | narrow look (discrete 4h count 4.28, discrete AR(2) 4.03, finite-difference Rice 4.52, OU 5-min SDE 35.04) | R1 | Step 3 result (12.5 pts) |
+| R8 | Optimal network-wide primary reference recalibration quarter (Q07_2029Q1, 2029-Q1; CLP 2,226.31 M/yr) | synthesis | AURC_Recalibration_Governance_FY27.pdf §4 annualized cost formula J(q) over q = 2..12 | Exact quarter Q07_2029Q1 (min clearance 29.51 M/yr across 64 variants) | unfinished chain (any single hard step lost flips to Q08/Q09; any two or all three lost flips to Q10/Q12) | R2, R3, R4, R5, R6, R7 | Recommendation (15.0 pts) |
 
-Carry-forward: Step 1 (`R1a`, `R1b`), Step 2 (`R2a`, `R2b`), and Step 3 (`R3a`, `R3b`) are strictly block-diagonal across disjoint archives and share zero intermediate quantities; only the ungraded Combine cost minimization `C(tau)` joins them to produce `R4` (`10 W/m^2`).
+- Carry-forward: Zero cross-step carry-forward grading. Each of Step 1 (R2-R3), Step 2 (R4-R5), and Step 3 (R6-R7) is graded exclusively on its own two observatory figures (25.0 pts per step), completely independent of errors in the other two steps; only the single campaign-quarter call (R8, 15.0 pts) tests joint synthesis.
+
+## Hidden factor record
+
+- No hidden factor: Every analytical hurdle in task33 Architecture 9 is a genuine, domain-native radiometry estimation and statistical identification problem (synoptic aerosol masking of upstream optical-bench cascades, endogenous power-headroom dome heating with opposing mean vs dispersion compression, and continuous-time smooth thermal-process level crossings between 4-hour synoptic snapshots), with zero planted defects, zero undisclosed rules, zero hidden thresholds, and zero secret overrides.
+
+## Stump factorial
+
+- Reflex route: After completing all Layer 1 conformance (mW_cm2 conversion, SQLite cutover union, UTC-04:00 alignment, JSON mV conversion, distractor exclusion), the solver attributes spectral alerts by peak residual (S1 hurried), fits conditional quantile regression QuantReg(Y ~ X + D, 0.90) (S2 hurried), and computes discrete 4-hour Gaussian crossing probabilities (S3 hurried), landing on **Q12_2030Q2 (2030-Q2, CLP 2,060.19 M/yr)** and earning **10/100**.
+
+| Judgment | Kind | Hurried choice | Evidence | Dropped alone from the golden | Fixed alone on the reflex route | One routine step once told |
+|---|---|---|---|---|---|---|
+| S1: De-synopted own-norm onset attribution of lagged spectral cascades | stump | Peak residual winner in NDJSON alerts (H_up 284.8, H_down 732.8) | L137 | Q09_2029Q3 (wrong; 60/100) | Q12_2030Q2 (wrong; 35/100) | No: flipping dual-alert pairs to smaller peak still misses 54% single-alert sub-15 cascades (0% of Step 1) |
+| S2: Chernozhukov-Hansen IVQR inversion of non-separable scale-shift dome heating | stump | Conditional QuantReg(Y ~ X + D, 0.90) (Atacama 45.10, Copiapo 20.54) | L136 | Q08_2029Q2 (wrong; 60/100) | Q12_2030Q2 (wrong; 35/100) | No: adding V_hat linearly into QuantReg(Y ~ X + D + V_hat, 0.90) attenuates scale slope by >40% (0% of Step 2) |
+| S3: Smooth CAR(2)/Matern-3/2 spectral-moment Rice continuous-time level crossings | stump | Discrete 4-hour crossing probability / discrete AR(2) (Atacama Q6 21.96, Taltal 4.28) | L132 | Q08_2029Q2 (wrong; 60/100) | Q12_2030Q2 (wrong; 35/100) | No: plugging finite-difference SD((X_t - X_{t-1})/dt) into Rice understates Atacama Q6 by 42% (0% of Step 3) |
+| L1a: Early-2022 mW_cm2 unit block, SQLite kW/W cutover, UTC-04:00 alignment, JSON mV certs | reflex | Raw un-conformed files | R191 | Same call once conformed (layer 1 reflex) | Q12_2030Q2 (wrong; 10/100) | Yes (routine ETL conformance) |
 
 ## Effort test
 
-| Result | Quick pass | Careful but hurried | Thorough |
+| Result | Quick pass | Careful but hurried pass | Thorough pass |
 |---|---|---|---|
-| R0 Conformed multi-format radiometry archives | Missed | Right | Right |
-| R1a Elqui Ridge FY2027/28 enclosure thermal-drift hours | Missed | Missed | Right |
-| R1b Copiapo Mesa FY2027/28 enclosure thermal-drift hours | Missed | Missed | Right |
-| R2a Huasco Bench FY2027/28 primary spectral-tracker fault hours | Missed | Missed | Right |
-| R2b Taltal Bluff FY2027/28 primary spectral-tracker fault hours | Missed | Missed | Right |
-| R3a Atacama Crest FY2027/28 false-alarm dispatches at 8 W/m^2 | Missed | Missed | Right |
-| R3b Huasco Bench FY2027/28 false-alarm dispatches at 8 W/m^2 | Missed | Missed | Right |
-| R4 Optimal FY2027/28 automated watchdog alert threshold | Missed | Missed | Right |
-| Roughly | 0 of 8 | 1 of 8 | 8 of 8 |
+| R1 (Layer 1 conformance & deliverables) | missed | right | right |
+| R2 (Huasco Bench spectral faults) | missed | missed | right |
+| R3 (Taltal Bluff spectral faults) | missed | missed | right |
+| R4 (Atacama Crest broadband Q90) | missed | missed | right |
+| R5 (Copiapo Mesa broadband Q90) | missed | missed | right |
+| R6 (Atacama Crest cavity Q6 dispatches) | missed | missed | right |
+| R7 (Taltal Bluff cavity Q6 dispatches) | missed | missed | right |
+| R8 (Optimal campaign quarter Q07_2029Q1) | missed | missed | right |
 
-Measured by: `.claude/skills/stumping/effort.py` on `task33/generator/effort.json`
-Largest single hint: Naming any single step's physical mechanism rescues at most 2 of 8 results (`+25/100`, leaving the threshold call missed at `35/100`, under one-third of results; every coded one-fact shortcut keeps `0%` of its step)
-Pair estimate: 10.0
+- Pass totals (v6 rubric): Quick pass 0/8 results (0-10/100); careful but hurried pass 1/8 results (10/100, or at most 35/100 if one hard step is solved); thorough pass 8/8 results (100/100).
+- Measured by: generator/core.py verified by corelib.py (CORE PASS level 5, seed 3309; generator/effort.json to be written at Stage 3 build).
+- Largest single hint: Fixing any one stump alone on the reflex route rescues 2 of 8 results (+25.0 pts, lifting reflex from 10 to 35/100, still missing the timing call and well below 50).
+- Pair estimate: 35 (any two hard steps lost earns 35/100; reflex and rigorous standard earn 10/100; expected two-run frontier average 22.5 to 35.0, comfortably below the 45 target and 50 bar).
 
-## Semantic fork table
+## Alternative paths
 
-| ID | Term or convention | Readings | Golden | Ruled out by |
-|---|---|---|---|---|
-| SF1 | Candidate threshold grid and tie-breaking rule | Integer grid `6..16 W/m^2` vs continuous real threshold | Discrete integer protocol grid `{6, 7, ..., 16} W/m^2`, tighter setting on exact tie | `AURC_Watchdog_Governance_FY26_27.pdf` §2.1 |
-| SF2 | QA cost objective function and unit cost rates | Expected annual cost `C(tau)` with pinned CLP rates vs unweighted alert count | `C(tau) = 0.985*N_FA + 0.760*D_encl*m_encl + 1.060*(H_up*m_up + H_down*m_down)` | `AURC_Watchdog_Governance_FY26_27.pdf` §2.2 |
-| SF3 | Historical window and multi-format conformance | Unified 5-year 2022-2026 record after SQLite cutover merge, `hPa -> kPa`, `mW/cm^2 -> W/m^2`, `UTC-04:00 -> UTC`, latest JSON cert vs partial/unconverted tables | Complete harmonized 5-year 2022-2026 record | `AURC_Watchdog_Governance_FY26_27.pdf` §2.3 |
-| SF4 | Step 1 FY2027/28 climate reference inputs | 5-year (2022-2026) quarterly observatory mean temperature and positive normalized dust-soiling index applied to the 120 active enclosures aged into FY2027/28 vs single-year 2026 climate | 5-year quarterly climatology on aged active roster | `AURC_Watchdog_Governance_FY26_27.pdf` §3.2 |
-| SF5 | Step 1 directional-interaction estimator family | Binary `sgn(dP)*du` Gamma GLM vs Log-OLS Duan vs continuous `dP*du` Gamma GLM vs per-observatory directional Gamma GLM | All 4 variants sit inside Step 1 bands and select `10 W/m^2` | same call (64-variant battery) |
-| SF6 | Step 1 enclosure pressurization constancy | Constant physical fan-polarity per enclosure across 260 weeks vs time-varying polarity | Constant per-enclosure polarity across all 260 Mondays in `enclosure_qc_archive.db` | named data (`enclosure_qc_archive.db` constant polarity) |
-| SF7 | Step 2 multi-observatory episode duration credit | Each episode's single `episode_duration_h` credited once to its physical originating observatory vs split/double-counted | Single-origin attribution scaled by FY2027/28 duty ratio | `AURC_Watchdog_Governance_FY26_27.pdf` §4.2 |
-| SF8 | Step 2 upstream vs downstream tier mapping | Protocol tier designation (`Atacama Crest`, `Copiapo Mesa`, `Elqui Ridge`, `Huasco Bench` upstream; `Pampa Salar`, `Taltal Bluff` downstream) | Exact `tier` column in `radiometry_ops_schedule_FY27.xlsx` (`Spectral_Duty`) | `radiometry_ops_schedule_FY27.xlsx` (`Spectral_Duty`) |
-| SF9 | Step 2 de-synopting and own-norm onset family | Median/MAD vs LOO-Med/MAD vs trimmed-mean/IQR vs Huber/trimmed-SD | All 4 variants sit inside Step 2 bands and select `10 W/m^2` | same call (64-variant battery) |
-| SF10 | Step 3 FY2027/28 DC bus voltage shift basis | Empirical 5-year station `(V_bus + shift_2027, GHI)` distribution scaled to `220 checks/pyranometer/year` vs parametric Gaussian `(V_bus, GHI)` | All Step 3 variants (`golden`, smooth `w=0.030`, buffered/unbuffered octile empirical, heteroskedastic Gaussian MLE, joint logistic-mixture MLE) sit inside bands and select `10 W/m^2` | same call (64-variant battery) |
-| SF11 | Step 3 hardware certificate revision precedence | Latest `effective_date` active revision in `pyranometer_acceptance_certs.json` vs earliest/average revision | Latest `effective_date` active certification per pyranometer | `AURC_Watchdog_Governance_FY26_27.pdf` §2.3 |
-| SF12 | Atmospheric distractor files scope | Exclude `radiosonde_ozone_profiles_2026.xlsx` and `sky_imager_cloud_index.json` vs attempt inclusion | Excluded from QA watchdog cost equations (zero radiometric sensor-failure link) | `AURC_Watchdog_Governance_FY26_27.pdf` §1.2 |
+- Valid routes:
+  - Step R1 (4 convergent methods, all selecting Q07_2029Q1): cross-station median/MAD (golden: Huasco Bench 306.18, Taltal Bluff 76.44), leave-one-out median/MAD (303.24 / 76.44), trimmed-mean/IQR at |Z| >= 3.2 (299.46 / 76.44), Huber/trimmed-SD at |Z| >= 3.8 (302.61 / 86.14).
+  - Step R2 (4 convergent methods, all selecting Q07_2029Q1): Chernozhukov-Hansen Inverse-QR with linear Z_bat (golden: Atacama Crest 28.89, Copiapo Mesa 39.09), Inverse-QR with cubic projected D_hat (28.89 / 39.08), smoothed-indicator IVQR GMM on [X, Z, Z^2] (28.76 / 39.12), nonparametric Z-quintiles IVQR (28.97 / 38.38).
+  - Step R3 (4 convergent methods, all selecting Q07_2029Q1): Matern-3/2 aliased Whittle MLE + Rice (golden: Atacama Crest Q6 41.53, Taltal Bluff Q6 5.68), exact steady-state 2-state Matern-3/2 Kalman MLE + Rice (41.52 / 5.67), general 3-parameter damped CAR(2) Whittle MLE + Rice (40.88 / 5.72), free-smoothness Matern-nu Whittle MLE + Rice (38.60 / 5.79).
+- Wrong approaches:
+  - **Wrong approach 1 (Peak-alert + Conditional QuantReg + Discrete 4h crossings = Reflex):** Attributes cascades to downstream victims (Huasco 69.93, Taltal 387.61), gets wrong-sign heater effect (Atacama 45.10, Copiapo 20.54), undercounts continuous cavity dispatches (Atacama Q6 21.96, Taltal 4.28), recommends **2030-Q2 (Q12)** (10/100). Ruled out by HB->TB lag-3 asymmetry (+0.1474), IVQR exclusion test (|t_Z| = 35.03 vs 0.047), and discrete-vs-continuous lag curvature (mean r(2) - r(1)^2 = -0.1041).
+  - **Wrong approach 2 (Earliest NDJSON onset + Textbook 2SLS IV + Discrete AR(2) simulation = Rigorous Standard):** Still attributes cascades downstream (Huasco 69.93, Taltal 384.12), 2SLS estimates positive mean warming (+0.25) missing upper-tail compression (Atacama 36.52, Copiapo 26.99), discrete AR(2) misses sub-4h excursions (Atacama Q6 21.80, Taltal 4.03), recommends **2030-Q2 (Q12)** (10/100). Ruled out by 2SLS quantile exclusion failure (|t_Z| = 25.34 vs 0.047) and continuous-time comparator definition.
 
 ## Pinning list
 
 | Constant | Golden value | Home |
 |---|---|---|
-| Candidate threshold grid `tau` | `{6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16}` W/m^2 (legacy baseline `15 W/m^2`) | `AURC_Watchdog_Governance_FY26_27.pdf` §2.1 |
-| Unit QA costs (`c_disp`, `c_encl`, `c_spec`) | `CLP 985,000` / dispatch, `CLP 760,000` / drift-h, `CLP 1,060,000` / spectral-h | `AURC_Watchdog_Governance_FY26_27.pdf` §2.2 |
-| ISO-9060 detector miss-probability curves | Exact 11-row table (`MISS_ENCL`, `MISS_UP`, `MISS_DOWN`) | `radiometry_ops_schedule_FY27.xlsx` (`Detector_Miss_Curves`) |
-| Historical reference period | `2022-01-01` to `2026-12-31` (`5` complete calendar years) | `AURC_Watchdog_Governance_FY26_27.pdf` §2.3 |
-| Active FY2027/28 enclosure roster & purge shifts | `120` active enclosures (`20` per station), ages, signed `planned_purge_shift_pct` | `radiometry_ops_schedule_FY27.xlsx` (`Enclosure_Roster`) |
-| Spectral alarm line, tier map & FY2027/28 duty ratios | `15.0 W/m^2` legacy alert line; `0.97..1.05` duty ratios; upstream/downstream tier | `AURC_Watchdog_Governance_FY26_27.pdf` §4.1 & `radiometry_ops_schedule_FY27.xlsx` (`Spectral_Duty`) |
-| FY2027/28 DC bus voltage shift & annual check volume | Station float shifts (`+0.80 V`, `-0.70 V`, `0.00 V`); `220` checks/pyranometer/year | `radiometry_ops_schedule_FY27.xlsx` (`Power_Bus_Plan`) |
-| Step 1 directional thermal-drift GLM parameters | Estimated from `enclosure_qc_archive.db` (`4,320` drift + `56,160` barometry rows) | `enclosure_qc_archive.db` (spread across 4 variants `<= 1.8 h` on Elqui Ridge) |
-| Step 2 quiet noise floors & episode own-norm onsets | Estimated from `spectral_irradiance_residuals_2022_2026.csv` + `spectral_alerts_2022_2026.ndjson` | `spectral_irradiance_residuals_2022_2026.csv` (spread across 4 variants `<= 14.2 h` on Taltal Bluff) |
-| Step 3 crossing-point convective heating & dispersion | Estimated from `pyranometer_watchdog_hourly_2022_2026.csv` + `station_dc_power_bus.tsv` + `pyranometer_acceptance_certs.json` | `pyranometer_watchdog_hourly_2022_2026.csv` (spread across valid estimators inside `82.80..105.50` on Atacama Crest at `8 W/m^2`) |
+| Candidate campaign quarters | Q02_2027Q4..Q12_2030Q2 (q = 2..12 post-2027Q2) | AURC_Recalibration_Governance_FY27.pdf §2 & prompt.txt |
+| Fixed network recalibration mobilization K_mob | CLP 1,480.0 M / campaign | AURC_Recalibration_Governance_FY27.pdf §4 |
+| Broadband re-equilibration uncertainty rate c_bb | CLP 1.32 M per weighted (W/m^2)^2 / campaign | AURC_Recalibration_Governance_FY27.pdf §4 |
+| Primary spectral-tracker unflagged loss rate c_spec | CLP 2.02 M per unflagged fault-hour | AURC_Recalibration_Governance_FY27.pdf §4 |
+| Remote cavity-watchdog dispatch unit cost c_disp | CLP 1.04 M per dispatch | AURC_Recalibration_Governance_FY27.pdf §4 |
+| Station solar-capacity weights w_s | [0.24, 0.08, 0.22, 0.20, 0.18, 0.08] (sum 1.00) | radiometry_ops_schedule_FY27.xlsx (Station_Weights) |
+| Quarterly optical-miss curves m_up(k), m_down(k) | Exact 12-quarter table k = 1..12 in (0, 1) | radiometry_ops_schedule_FY27.xlsx (Cycle_Miss_Curves) |
+| FY2027/28 spectral duty scaling factors | [1.03, 0.98, 1.02, 1.05, 1.01, 0.97] | radiometry_ops_schedule_FY27.xlsx (Spectral_Duty) |
+| Planned dome-heater duty schedule D_plan (W) | [78.0, 18.0, 76.0, 72.0, 74.0, 20.0] W at X_amb = 0 | radiometry_ops_schedule_FY27.xlsx (Heater_Upgrade_Plan) |
+| Cavity comparator threshold u0 & operating hours/qtr | +-12.2 W/m^2 outward crossings; 2,190 h/quarter | AURC_Recalibration_Governance_FY27.pdf §3.3 |
+| Quarterly cavity optical-window baseline drift mu_s(k) | Exact 6x12 table (Hill-saturating offset in W/m^2) | radiometry_ops_schedule_FY27.xlsx (Cavity_Drift_Schedule) |
+| Early-2022 cavity mV sensitivity factors | Active revision-dated uV/(W/m^2) per station | cavity_calibration_certs.json |
+| Estimated R1, R2, R3 parameters | Fitted strictly from the 2022-2026 archives | 64 variants across three steps (max spread < 3.6%) |
 
-Variant battery: 64 variants (4 Step 1 directional-interaction GLM/OLS variants x 4 Step 2 de-synopted own-norm onset variants x 4 Step 3 fan-hold crossing tail-integration variants), all filing one answer (`10 W/m^2` / `T10`) with minimum pairwise clearance `55.37 M CLP` vs `9 W/m^2` (`10.10x` spread) and `43.38 M CLP` vs `11 W/m^2` (`4.72x` spread), `6/6` `+-20%` forcing perturbations holding `10 W/m^2`, and `5/5` random seeds (`3308..3312`) holding `10 W/m^2`.
+- Variant battery: 64 variants run across all three steps (4 Step-1 x 4 Step-2 x 4 Step-3), every variant files one call (Q07_2029Q1, 0 flips), with minimum neighbor clearances of 60.87 M/yr vs Q06 (15.39x spread) and 29.51 M/yr vs Q08 (7.25x spread).
 
-## Closure table
+## Frontier check
 
-| Axis | Closure |
-|---|---|
-| 1. Population / entities | Closed: all 6 AURC Chilean solar radiometry stations (`Atacama Crest`, `Copiapo Mesa`, `Elqui Ridge`, `Huasco Bench`, `Pampa Salar`, `Taltal Bluff`) and their 216 enclosures (120 active) and 36 broadband pyranometers |
-| 2. Target window | Closed: FY2027/28 operating year (`AURC_Watchdog_Governance_FY26_27.pdf` §2.1) |
-| 3. Historical window | Closed: 5 complete calendar years `2022-01-01` through `2026-12-31` (§2.3) |
-| 4. Decision rule | Closed: discrete argmin of expected annual QA cost `C(tau)` over `tau in {6..16} W/m^2`, tighter setting on tie (§2.1) |
-| 5. Step 1 estimand | Closed: FY2027/28 expected pyrheliometer enclosure thermal-drift hours summed over 20 active roster enclosures/station across 4 climatological quarters |
-| 6. Step 2 estimand | Closed: FY2027/28 expected primary spectral-tracker fault hours originating at each station scaled by FY2027/28 duty ratio, grouped into upstream vs downstream tiers |
-| 7. Step 3 estimand | Closed: FY2027/28 expected broadband pyranometer watchdog false-alarm dispatches across `tau in {6..16} W/m^2` at `220 checks/pyranometer/year` |
-| 8. Combination rule | Closed: convex QA cost equation `C(tau)` with pinned CLP rates and ISO-9060 miss-probability lookup curves (`§2.2` & `Detector_Miss_Curves`) |
-| 9. Data hygiene | Closed: SQLite mid-2024 schema unification, `hPa -> kPa`, `mW/cm^2 -> W/m^2`, `UTC-04:00 -> UTC`, latest JSON certificate revision |
-| 10. Non-templated pack | Closed: 6 distinct file formats (SQLite, CSV, NDJSON, JSON, TSV, XLSX, LOG, PDF), zero mixed ISO/DMY boilerplate, zero retry-duplicate batches, zero crosswalk or `DRAFT_2026` tab |
-| 11. Reference climatology | Closed: 5-year (2022-2026) quarterly mean temperature and positive normalized dust-soiling index (`>= 0.15`) per observatory (§3.2) |
-| 12. Polarity constancy | Closed: fixed per-enclosure physical pressurization polarity across all 260 weeks in `enclosure_qc_archive.db` |
-| 13. Episode duration rule | Closed: single pinned `episode_duration_h` per `episode_id` attributed once to originating observatory (§4.2) |
-| 14. Certificate precedence | Closed: latest `effective_date` active certification revision per pyranometer in `pyranometer_acceptance_certs.json` (§2.3) |
-| 15. Voltage shift schedule | Closed: exact station float shifts and check counts filed in `radiometry_ops_schedule_FY27.xlsx` (`Power_Bus_Plan`) |
-| 16. Tier classification | Closed: exact upstream/downstream tier tags filed in `radiometry_ops_schedule_FY27.xlsx` (`Spectral_Duty`) |
-| 17. Distractor scope | Closed: two non-CSV atmospheric distractors (`radiosonde_ozone_profiles_2026.xlsx`, `sky_imager_cloud_index.json`) excluded from watchdog QA equations (§1.2) |
-| 18. Verification standard | Closed: all three subsystem models must match the complete 2022-2026 physical archives (§5.1) |
-| 19. Rounding / precision | Closed: unrounded internally; bands set with 3% floor and 64-variant envelope in answer blocks (no rounding rule in prompt) |
-| 20. Deliverables | Closed: Excel calibration workbook (`xlsx`) and concise technical review deck (`pptx`), asked by type in `prompt.txt` |
-| 21. Method freedom | Closed: prompt and governance PDF pin WHAT to estimate and leave methods open; all 64 defensible variants select `10 W/m^2` |
-| 22. Determinism check | Closed: `64/64` variants select `10 W/m^2` (`min clearance 43.38 M CLP`), `6/6` `+-20%` forcing perturbations hold, `5/5` seeds (`3308..3312`) hold |
+- Precedents: L137 (S1: quiet upstream cascade origins masked by synoptic common mode and higher downstream gain; empirically re-confirmed 0/25 on Arch 8 Response 1); L136 (S2: non-separable scale-shift endogeneity where OLS, QuantReg, 2SLS, plug-in QR, and linear CF QR all fail while passing clean unimodal residual checks); L132 (S3: continuous-time level-crossing rates of smooth second-order Gaussian processes observed on coarse synoptic grids where discrete AR(2) undercounts and OU SDE blows up). None overlaps with Arch 8's cracked R260/R261 mechanisms or any reflex in R113-R261.
+- Shallow path checks: Every shallow route passes its own in-file diagnostics cleanly: (S1) NDJSON alert peaks are 2.4x higher and earlier downstream on 99% of dual-alert pairs; (S2) OLS residuals on Y ~ X + D are unimodal Gaussian (skew = -0.051, ex_kurt = 0.86) and textbook 2SLS passes first-stage F > 500 with highly significant positive slope (+0.25); (S3) discrete Yule-Walker AR(2) on 4-hour cavity snapshots passes Ljung-Box whiteness and Shapiro-Wilk normality cleanly. Refuted by cross-archive diagnostics: HB->TB de-synopted lag-3 asymmetry (+0.1474), IVQR exclusion test (|t_Z| = 0.047 vs 35.03 naive QR and 25.34 2SLS), and Matern-3/2 Whittle likelihood dominance over OU (+2,305.6) and RBF (+2,794.2).
+- Assumption made false: (S1) "Alert magnitude and alert timestamp identify the originating observatory" -> false, tested by de-synopted continuous spectral panel onset dating; (S2) "Mean 2SLS IV or conditional quantile regression recovers the interventional 90th-percentile effect of dome heating" -> false, tested by IVQR exclusion restriction on Z_bat; (S3) "Discrete 4-hour synoptic transitions (or continuous OU diffusion) match live comparator crossings" -> false, tested by r(2) < r(1)^2 smoothness and aliased continuous-time Whittle likelihood.
+- Forcing: Golden family (64/64) selects Q07_2029Q1 unanimously; all 6/6 +-20% step-level forcing perturbations hold Q07_2029Q1; all 5/5 consecutive seeds (3309..3313) hold Q07_2029Q1 unanimously across 320/320 variants; every single shortcut, pair shortcut, over-correction, and run route flips off Q07_2029Q1.
+- Noun swap: Nearest skeleton on file is task22 arch 3 [spent] and ag_task7 v2 [on_file] (severity none, sharing only 1 of 3 lessons [dated_cause_by_own_metric], completely different decision_form timing_or_schedule_choice vs set_over_threshold / certify_figure_against_line, completely different combination_structure multi_period_trajectory_or_timing, zero shared mechanisms, max text similarity 0.05). Swapping nouns leaves zero structural copy.
+- Run routes: All implemented and priced in generator/core.py: generous (all three over-corrected: Q05_2028Q3, 10/100), calibrated (none: no shipped archive observes forward multi-quarter costs or live 1-Hz dispatch counts), hedge (25% golden / 75% hurried blend: Q12_2030Q2, 10/100), cutoff (raw non-desynopted 12 W/m^2 threshold + +-10 W duty-band subset Q90 + empirical discrete run-start count: Q08_2029Q2, 10/100).
+- Validation handles: No shipped file observes forward FY2027/28-FY2029/30 multi-quarter costs, post-recalibration dome excursions under the planned heater upgrade, or historical live 1-Hz cavity-watchdog dispatch counts. Therefore no validation-handle ratio gross-up can bypass S1, S2, or S3.
+- Forward window: The FY2027/28-FY2029/30 forward window differs structurally from historical averages on all three steps: (S1) FY2027/28 duty factors shift station exposure while de-synopted upstream cascades nearly triple H_up (854.64 vs 284.82 h/yr); (S2) the planned dome-heater schedule shifts 4 high-altitude sites up to 72-78 W and 2 coastal sites down to 18-20 W (historical mean ~40 W), shifting Atacama Crest (28.89 vs historical raw ~38.5) and Copiapo Mesa (39.09 vs historical raw ~32.0); (S3) saturating optical-window drift shifts the effective comparator barrier progressively from Q1 (19.6 dispatches) to Q12 (394.1 dispatches).
 
 ## Data provenance
 
-- **Source:** Generated (`task33/generator/core.py`, deterministic NumPy RNG `SEED = 3308`, synthetic solar radiometry telemetry calibrated to northern Chilean Andean elevation barometry and ISO-9060 instrumentation physics).
-- **Behaves like the real thing:** Gamma-dispersed quarterly enclosure thermal drift (`shape = 45`, `~14.9% CV`) with AR(1) Andean synoptic barometric waves and regulated `+-1.25 kPa` housing differentials; AR(1) shared regional Andean clear-sky aerosol field (`rho = 0.88`, `sigma_W = 13.5 W/m^2`) over quiet upstream optical benches and lagged high-gain downstream trackers; AR(1) station DC battery-bus ripple with narrow brushless-fan dropout transition (`0.025 V`) and irradiance-coupled convective dome heating.
-- **Genuine patterns:** (1) Strong seasonal temperature, positive dust AOD (`>= 0.15`), housing-age, and symmetric `|purge_shift|` thermal turbulence (`unsigned CV log R^2 ~ 0.65`) orthogonal to exact 50/50 shuffled opposite-signed gauge-pressure polarity; (2) shared synoptic aerosol variance masking directed 3-hour lagged `2.45x`-gain spectral cascades alongside solo and reverse co-occurring faults; (3) gentle irradiance-dependent baseline dispersion (`2.00 + 0.0014*GHI`) paired with sharp convective heating onset whenever `V_bus(t) < V_hold_u`.
-- **Problems by process:** Mid-2024 SCADA firmware upgrade renamed weekly barometry SQLite tables and migrated `hPa` to `kPa`; early-2022 spectral logger block exported `mW/cm^2` instead of `W/m^2`; station DC power SCADA logs local Chilean `UTC-04:00` timestamps; hardware acceptance certificates store superseded re-bench revisions in nested JSON arrays.
-- **Breadth:** `12` realistic files spanning `6+` formats (SQLite `.db`, two large messy `.csv` files at `65,700` and `39,600` rows, `.ndjson`, `.json`, `.tsv`, multi-sheet `.xlsx`, `.log`, `.pdf`, plus 2 non-CSV atmospheric distractors in `.xlsx` and `.json`).
+- Source: generated (deterministic NumPy/SciPy physical-process simulation in generator/core.py and generator/build_pack.py, seed 3309, byte-identical across rebuilds; licensed synthetic research dataset under CC0-1.0 documented in metadata.json).
+- Behaves like the real thing: Simulates 5 years (2022-01-01 to 2026-12-31) of northern Chilean Andean high-altitude solar radiometry telemetry across six sites with realistic AR(1) regional synoptic aerosol persistence (rho = 0.88), distinct quiet-bench vs noisy-receiver noise floors, bounded continuous solar-battery power-headroom dome heater dispatch, and continuous-time second-order thermopile RC thermal covariance sampled on standard WMO 4-hour synoptic intervals.
+- Genuine patterns: (1) Cross-station AR(1) synoptic aerosol field shared across all six sites; (2) Asymmetric 3-hour lagged spectral cascade amplification from quiet upstream benches to noisy downstream receivers alongside solo and reverse co-occurring faults; (3) Bounded heteroskedastic first-stage dome-heater response to exogenous battery reserve and latent radiative cooling condensation with positive mean warming and negative dispersion slope; (4) Heterogeneous smooth CAR(2) thermal damping constants (fast high-wind Andean cavities vs slow sheltered coastal cavities) producing r(2) < r(1)^2 negative lag curvature.
+- Problems by process: All Layer 1 irregularities arise from authentic instrumentation lifecycle events: early-2022 Campbell logger mW_cm2 export unit before ISO-9060 W/m^2 harmonization, mid-2024 SQLite schema migration from kW to W heater logging, Chilean local-time (UTC-04:00) SCADA battery telemetry export, and early-2022 raw thermopile millivolt export linked to revision-dated cavity calibration certificates.
+- Breadth: 11 usable input files across 7 formats (`.csv`, `.ndjson`, `.db`, `.tsv`, `.json`, `.xlsx`, `.pdf`, plus `.log` commissioning audit trail), including two large messy CSVs (`spectral_irradiance_residuals_2022_2026.csv` at 65,700 rows and `cavity_thermal_balance_2022_2026.csv` at 65,700 rows), a 12,000-row multi-table SQLite database, a 12,000-row TSV log, nested multi-revision JSON certificates, an operations Excel schedule, a word-processed governing PDF, and two unlabelled physical-science distractors.
+
+## Template check
+
+- Chain signature: framing -> assembly-reconciliation -> investigation-loops -> modeling -> uncertainty -> synthesis
+- Question form: when (second-sentence opener: "Scheduling"; deliverable set: csv+pptx+xlsx; completely fresh relative to task33 v1..v8 lineage_shells and last 3 repo draws).
+- Nearest build: ag_task7 v2 [on_file] / task22 arch 3 [spent] (severity none; zero shared decision_form, zero shared combination_structure, zero shared answer_shape, zero shared mechanisms; text similarity <= 0.05).
+
+## Semantic fork table
+
+| ID | Potential fork | Literal reading | Alternative ruled out or convergent | Where pinned |
+|---|---|---|---|---|
+| SF1 | Campaign horizon endpoints | Candidate quarters are Q02_2027Q4 through Q12_2030Q2 (q = 2..12 operating quarters after 2027-Q2 baseline certification). | Alternative window endpoints ruled out by explicit 2027-Q4..2030-Q2 grid. | AURC_Recalibration_Governance_FY27.pdf §2 & prompt.txt |
+| SF2 | Annualized QA cost formula | J(q) = (4/q) * [K_mob + c_bb * sum_s w_s * Q90_s(d_s)^2 + sum_{k=1}^q (0.25 * c_spec * (H_up * m_up(k) + H_down * m_down(k)) + c_disp * sum_s N_up_s(k))]. | Undiscounted cumulative sums or unweighted station averages ruled out by explicit formula. | AURC_Recalibration_Governance_FY27.pdf §4 |
+| SF3 | Spectral cascade primary origination | Each episode is attributed to the single observatory whose own clear-sky spectral residual departs first from its quiet-hour baseline; multi-alert episodes counted once, duty-scaled. | Convergent across median/MAD, LOO-median/MAD, trimmed/IQR, and Huber/trimmed-SD (0 flips); double-counting or peak-winner ruled out. | AURC_Recalibration_Governance_FY27.pdf §3.1 |
+| SF4 | Broadband Q90 conditioning | Evaluated at climatological reference sky-cooling stress (X_amb = 0) under each site's planned FY2027/28 heater duty d_s from Heater_Upgrade_Plan. | Convergent across linear-Z IVQR, cubic-D_hat IVQR, smoothed IVQR GMM, and Z-quintile IVQR (0 flips); unconditioned empirical Q90 ruled out. | AURC_Recalibration_Governance_FY27.pdf §3.2 & radiometry_ops_schedule_FY27.xlsx |
+| SF5 | Cavity watchdog crossing polarity and cadence | Two-sided outward crossings of +-12.2 W/m^2 by the live 1-Hz cavity thermal-balance comparator across 2,190 continuous hours/quarter under filed drift mu_s(k). | Convergent across Matern-3/2 Whittle, 2-state Kalman, general CAR(2), and free-nu Matern (0 flips); one-sided or 4-hour snapshot counting ruled out. | AURC_Recalibration_Governance_FY27.pdf §3.3 & radiometry_ops_schedule_FY27.xlsx |
+| SF6 | Early-2022 mW_cm2 and mV unit harmonization | Multiply mW_cm2 spectral rows by 10 to W/m^2; divide early-2022 cavity mV rows by active revision-dated sensitivity (uV_per_wm2 / 1000). | Dropping 2022 rows or using superseded revisions ruled out by commissioning audit log. | AURC_Recalibration_Governance_FY27.pdf §2.2 & cavity_calibration_certs.json |
+| SF7 | SQLite cutover and UTC alignment | Union legacy_dome_checks (heater_power_kw * 1000 -> W) with v2_dome_checks (heater_power_w); shift UTC-04:00 station_battery_reserve.tsv timestamps +4h to UTC. | Dropping legacy pre-2024H2 rows or joining without timezone conversion ruled out. | AURC_Recalibration_Governance_FY27.pdf §2.2 & scada_logger_audit_2022_2026.log |
+
+## Closure table
+
+| Axis | Dimension | Closure move |
+|---|---|---|
+| 1 | Target population | Six northern Chilean AURC solar radiometry observatories (Atacama Crest, Copiapo Mesa, Elqui Ridge, Huasco Bench, Pampa Salar, Taltal Bluff). |
+| 2 | Analysis horizon | Historical calibration archives 2022-01-01 to 2026-12-31 (5 years); forward renewal planning horizon 2027-Q4 through 2030-Q2 (q = 2..12 quarters post-2027Q2). |
+| 3 | Decision unit | Single network-wide scheduled primary reference recalibration campaign quarter q* in {2027-Q4..2030-Q2}. |
+| 4 | Objective function | Minimize annualized equivalent QA cost J(q) in CLP millions/year. |
+| 5 | Currency & inflation | Nominal FY2027/28 CLP millions per filed governance schedule (no CPI indexing). |
+| 6 | Spectral irradiance units | Standardized to W/m^2 (early-2022 mW_cm2 rows x10). |
+| 7 | Spectral tier partition | Upstream reference backbone (Atacama Crest, Copiapo Mesa, Elqui Ridge, Huasco Bench) vs downstream receivers (Pampa Salar, Taltal Bluff), filed in radiometry_ops_schedule_FY27.xlsx. |
+| 8 | Spectral episode counting | Each episode counted once at its originating observatory (no double-counting multi-station alerts); annualized over 5 years and scaled by FY2027/28 duty factors. |
+| 9 | Dome heater power units | Standardized to Watts (legacy SQLite kW rows x1000). |
+| 10 | Battery reserve join key | Exact join on (observatory, check_utc) after converting local Chilean UTC-04:00 timestamps in station_battery_reserve.tsv to UTC. |
+| 11 | Broadband Q90 quantile & reference covariate | tau = 0.90 upper quantile evaluated at climatological reference X_amb = 0 and each site's planned heater duty D_plan. |
+| 12 | Broadband campaign uncertainty term | Weighted quadratic sum sum_s w_s * Q90_s(d_s)^2 multiplied by c_bb = CLP 1.32 M per campaign, annualized by 4/q. |
+| 13 | Cavity thermal residual units | Standardized to W/m^2 (early-2022 mV rows divided by active revision-dated sensitivity from cavity_calibration_certs.json). |
+| 14 | Cavity watchdog barrier & polarity | Two-sided outward crossings of +-12.2 W/m^2 (exiting (-12.2, +12.2) into |r(t)| >= 12.2). |
+| 15 | Cavity operating hours per quarter | 2,190 continuous operating hours per quarter (8,760 / 4). |
+| 16 | Cavity quarterly baseline offset | Filed 6x12 deterministic optical-window baseline drift schedule mu_s(k) in radiometry_ops_schedule_FY27.xlsx. |
+| 17 | Historical SCADA snapshot interval | Contiguous 4-hour WMO synoptic grid (dt = 4.0 h, 6 snapshots/day, 10,950 snapshots/station). |
+| 18 | Unlabelled distractors | observatory_barometric_precip_2022_2026.csv and domes_uv_transmittance_coupons.tsv carry valid Chilean meteorological/coupon readings with zero causal or contractual link to J(q). |
+| 19 | Rounding & precision | Report full precision in CSV/workbook calculations; display 2 decimal places in summary tables (3% audit band floor applies to modelled figures). |
+| 20 | Missing values / nulls | Cleanly scoped; zero undocumented imputation needed once schema cutover and unit blocks are conformed. |
+| 21 | Tie-breaking rule | Exact unique minimum at Q07_2029Q1 with >= 29.5 M CLP/yr clearance over both neighbors (no tie possible). |
+| 22 | Deliverables | CSV schedule (aurc_recalibration_schedule.csv), Excel workbook (aurc_recalibration_trajectory.xlsx), and operations slide deck (aurc_recalibration_brief.pptx). |
 
 ## Literal reader
 
-A literal reader executing `prompt.txt` and `AURC_Watchdog_Governance_FY26_27.pdf` word for word computes: (1) FY2027/28 pyrheliometer enclosure thermal-drift hours across the 120 active enclosures under planned purge shifts; (2) FY2027/28 primary spectral-tracker fault hours originating at each station across the upstream and downstream tiers; (3) FY2027/28 broadband pyranometer false-alarm dispatches across `6..16 W/m^2` under scheduled station DC bus voltage shifts; and (4) the discrete threshold in `{6..16} W/m^2` minimizing total expected annual QA cost `C(tau)`, delivered as an Excel workbook and a concise PowerPoint review deck. Zero sentence hints at barometric polarity signs, Andean altitude masking, synoptic aerosol stripping, quiet noise floors, or individual pyranometer fan-hold voltages.
+Reading prompt.txt literally alongside AURC_Recalibration_Governance_FY27.pdf and radiometry_ops_schedule_FY27.xlsx leaves zero unpinned forks:
+- "When between 2027-Q4 and 2030-Q2 should the Andean University Radiometry Consortium run its next network-wide primary reference recalibration campaign to minimize annualized quality-assurance cost across its six Chilean observatories?" -> Exact 11-quarter grid Q02_2027Q4..Q12_2030Q2 and exact cost formula J(q) in Governance PDF §4.
+- "primary spectral-tracker fault hours by originating site" -> Exact definition in Governance PDF §3.1 (counted once at originating observatory, scaled by FY2027/28 duty factors).
+- "planned-schedule 90th-percentile broadband pyranometer drift by site" -> Exact definition in Governance PDF §3.2 (structural 90th percentile at X_amb = 0 under planned heater duty D_plan).
+- "quarterly live cavity-watchdog dispatches" -> Exact definition in Governance PDF §3.3 (live 1-Hz comparator outward crossings of +-12.2 W/m^2 across 2,190 operating hours/quarter under filed drift mu_s(k)).
+- Nothing in prompt.txt names a statistical method, hints at a trap, lists attached filenames, or leaks golden answers.
 
 ## Prompt contract
 
-File: `task33/prompt.txt` (`549` characters, one continuous plain ASCII paragraph, 3 crisp sentences, zero markdown, zero special symbols, zero method hints, deliverables asked by type: Excel workbook and PowerPoint deck).
-Gate: `voice-check.py --file task33/prompt.txt --task task33` exits `0` (`30/30 PASS`, `0 WARN`, `0 FAIL`, `0/9` templating signals).
+- Prompt form: Single plain-ASCII paragraph (655 chars), question-first ("When..."), second-sentence opener ("Scheduling..."), natural deliverable types (CSV schedule, Excel workbook, short slide deck), 0 FAIL and 0 WARN on voice-check.py.
+- Deliverable filenames in golden ZIP: `aurc_recalibration_schedule.csv`, `aurc_recalibration_trajectory.xlsx`, `aurc_recalibration_brief.pptx`.
+- No attached filenames disclosed in prompt.txt; no method names or hints; no rounding instructions; no em dashes or special symbols.
 
 ## Tried and rejected
 
-- Architecture v1 (2026-12-07, strut workshops): Spent at design on repeated driver structure.
-- Architecture v2 (2026-12-08, Corran Harbour Authority lantern retrofit): Spent after platform run 1 made Step 1 at full strength (`R124` reflex).
-- Architecture v3 (2026-12-10, Lorne Firth flood gauges): Spent after no realistic third hard step could be added with S1 and S2 frozen.
-- Architecture v4 (2026-12-11, Calder Approaches maritime oil surveillance): Spent after platform run 1 solved Step 1 (`R140` reflex), scoring 66.7/100.
-- Architecture v5 (2026-12-11, UK coastal oil refresh): Rejected at design on thin 1.36x margin and frontier crack risk.
-- Architecture v6 (2026-12-12, Swiss alpine hydro-chemical compliance): Spent after platform Response 1 scored `60.0/100` (Steps 2 and 3 solved due to explicit PDF specs; failed 2026-12-11 closed-strategy and house-template rules).
-- Architecture v7 (2026-12-12, AURCC 7-observatory 420h accreditation certification, `c6f70dbb`): Returned Rebuild on 2026-12-13 client audit for reusing the additive 3-channel per-site threshold skeleton, mixed ISO/DMY + retry-duplicate cleaning opening, closed-archive F1-F3/drop-one/method-grid closeout, and retired MMPP lesson (`state_dependent_observation_intensity`); Response 1 scored `35.0/100` (solved MMPP Step 1 `R163`, missed enclosure polarity Step 2 `L136` `0/7` and spectral cascade onset Step 3 `L137` `0/7`). Reviewer praised enclosure polarity and de-synopted spectral onset as worth carrying into a differently shaped task.
-- Architecture v8 Step 3 Candidate A (pyranometer dome heater vs clear-sky longwave cancellation `cancellation_of_offsetting_effects`): Killed at fingerprint check because `cancellation_of_offsetting_effects` is already used on our approved `task26 v4` (`skeleton.own_approved_lesson` BLOCK).
-- Architecture v8 Step 3 Candidate B (unlabelled regional hub dispatch batch apportionment & BSRN shadow-ring sensor replacement): Killed at closed-strategy screen for conceptual proximity to `OS-08` (MNAR) / `OS-38` (instrument change) and `OS-29` (mix shift).
-- Architecture v8 Step 3 linear-logit per-threshold variant (`v_logit_tau`) and 4-quartile empirical binning: Replaced in `core.py` with exact continuous heteroskedastic Gaussian MLE + Huber stall fit (`v_gauss_mle`) and 8-octile empirical residual pooling (`v_empirical`), cutting Step 3 spread 4x and achieving `CORE PASS level 5` across 64/64 variants (`min clearance 43.38 M CLP`), `6/6` `+-20%` forcing perturbations, and `5/5` seeds (`3308..3312`).
+- **Arch 8 Step 1 (gauge-pressure polarity purge thermal drift):** Cracked by platform Response 1 (R260) because bimodal log-OLS residuals (sigma 0.66 vs 0.15) screamed for a join against the co-located barometry table. Replaced completely by virgin Chernozhukov-Hansen IVQR (unimodal clean OLS residuals skew = -0.051, textbook 2SLS + plug-in QR + linear CF QR all fail).
+- **Arch 8 Step 3 (pyranometer fan-hold voltage stall):** Cracked by platform Response 1 (R261) because explicit fan_hold_v in JSON produced a screaming +9.3 W/m^2 step cliff (AIC -4,840). Replaced completely by virgin smooth CAR(2)/Matern-3/2 Rice continuous-time level-crossing rate (exact discrete AR(2) has clean white Gaussian residuals, OU SDE blows up, finite-difference Rice fails).
+- **Arch 8 policy_dial_or_rule_optimization / monitoring_rule_with_alerts shell:** Retired completely for Architecture 9 to avoid slot-lineage templating; replaced with fresh multi_period_trajectory_or_timing / timing_or_schedule_choice renewal timing across Q02_2027Q4..Q12_2030Q2.
+- **Alternative virgin candidates screened and rejected:** Pairwise-dependent Hui-Walter-Vacek LCA (too close to R246 correlated-classifier factor diagnosis), Nicholls-Quinn RCAR(1) (residual-vs-fitted funnel exposed to R181), discrete-grid Brownian-bridge reflection (OU fractal paths and explicit prompt phrasing risk).
+
+## Build brief
+
+- World: Deterministic generator rooted in `task33/generator/core.py` (SEED = 3309), simulating 5 years (2022-01-01 to 2026-12-31) of telemetry across six Chilean observatories (`Atacama Crest`, `Copiapo Mesa`, `Elqui Ridge`, `Huasco Bench`, `Pampa Salar`, `Taltal Bluff`) for AURC (Chile, CLP; personas Lucas Soto, Vicente Vidal, Maria Bustamante, Jorge Poblete, Tatiana Lopez).
+- Frozen: `task33/generator/core.py` (all mathematical laws, parameters, seed 3309, golden values, 64-estimator sensitivity verification, lattice, run routes, and CORE PASS level 5 verification), `task33/prompt.txt`, and `.claude/skills/fingerprint/cards/task33.json` (v9). Optimal campaign quarter Q07_2029Q1 (2029-Q1, CLP 2,226.31 M/yr), Step 1 (Huasco Bench 306.18 h/yr, Taltal Bluff 76.44 h/yr), Step 2 (Atacama Crest 28.89 W/m^2, Copiapo Mesa 39.09 W/m^2), Step 3 (Atacama Crest Q6 41.53, Taltal Bluff Q6 5.68).
+- Files: Cut 11 realistic input files into `task33/target/` (7 formats, byte-identical rebuilds, distinct authentic timestamps and LibreOffice-generated PDF):
+  1. `AURC_Recalibration_Governance_FY27.pdf` (word-processed LibreOffice PDF pinning the 11-quarter renewal window, J(q) cost equation, K_mob/c_bb/c_spec/c_disp, operational estimands for spectral origination, broadband Q90 at X_amb = 0, live 1-Hz cavity comparator +-12.2 W/m^2 outward crossings, and Layer 1 archive unit/timezone cutover notes; zero statistical formulas or method hints).
+  2. `radiometry_ops_schedule_FY27.xlsx` (multi-tab workbook with `Station_Weights`, `Cycle_Miss_Curves`, `Spectral_Duty`, `Heater_Upgrade_Plan`, and `Cavity_Drift_Schedule` 6x12 baseline drift table).
+  3. `spectral_irradiance_residuals_2022_2026.csv` (large messy CSV #1: 65,700 hourly clear-sky spectral residual rows across 2022-2026 with early-2022 `mW_cm2` unit block).
+  4. `spectral_alerts_2022_2026.ndjson` (newline-delimited JSON of logged >= 15.0 W/m^2 spectral alert rows per episode).
+  5. `pyranometer_dome_calibration.db` (SQLite database with mid-2024 schema cutover: `legacy_dome_checks` [2022-2024H1, `heater_power_kw`] and `v2_dome_checks` [2024H2-2026, `heater_power_w`], 12,000 total calibration checks with `observatory`, `check_utc`, `sky_cooling_idx`, heater duty, `broadband_drift_wm2`).
+  6. `station_battery_reserve.tsv` (12,000-row tab-delimited SCADA solar-battery reserve log with local Chilean `UTC-04:00` timestamps `local_ts_clt` and exogenous `battery_reserve_idx`).
+  7. `cavity_thermal_balance_2022_2026.csv` (large messy CSV #2: 65,700 contiguous 4-hour WMO synoptic cavity thermal-balance snapshots across 2022-2026, with early-2022 raw thermopile `mV` block tagged `unit = mV`).
+  8. `cavity_calibration_certs.json` (nested multi-revision JSON holding revision-dated cavity sensitivity factors `uv_per_wm2` per station for mV conversion, with superseded and active revisions).
+  9. `scada_logger_audit_2022_2026.log` (plain-text station commissioning and logger cutover log documenting the 2022 unit harmonizations and mid-2024 SQLite schema migration).
+  10. `observatory_barometric_precip_2022_2026.csv` (unlabelled scientific distractor #1: daily Andean station barometric pressure and trace precipitation archive).
+  11. `domes_uv_transmittance_coupons.tsv` (unlabelled scientific distractor #2: quarterly laboratory quartz-dome UV transmittance witness coupon measurements).
+  12. `metadata.json` (source, pull date, CC0-1.0 synthetic research license, file inventory without leaking traps).
+- Never filed: Never file any hint of IVQR, instrumental variables, endogeneity, Rice's formula, Matern-3/2, CAR(2), spectral moments, continuous-time stochastic differential equations, de-synopting, own-noise MAD floors, cascade lag/gain, or any forward QA cost / live 1-Hz dispatch counts in any target file or metadata.
+- Goldens: Three analyst-grade operations deliverables in the golden ZIP:
+  1. `aurc_recalibration_schedule.csv` (11 rows, one per candidate campaign quarter 2027-Q4..2030-Q2, showing annualized mobilization, broadband re-equilibration, spectral exposure, cavity dispatch, and total annualized QA cost in CLP M/yr plus recommended-quarter flag).
+  2. `aurc_recalibration_trajectory.xlsx` (tabs `Executive_Summary`, `Renewal_Cost_Trajectory`, `Spectral_Cascade_Audit`, `Broadband_Heater_Q90`, `Cavity_Watchdog_Dispatches`, `Station_Parameters` with live Excel formulas, clean formatting, shared strings, and embedded charts).
+  3. `aurc_recalibration_brief.pptx` (6-slide operations desk briefing deck: Executive Recommendation, Annualized QA Cost Curve, Spectral-Tracker Origination Re-attribution, Broadband Dome-Heater Q90 Structural Shift, Live Cavity-Watchdog Dispatch Trajectory, FY2027/28-FY2029/30 Recalibration Readiness Plan).
+- Free: Visual design, LibreOffice styling, slide layout, chart styling, realistic station log wording, and exact distractor meteorological noise distributions are free to the Stage 3 build thread provided every golden figure reproduces `core.py` seed 3309 and passes `gates.py task33 --full`.

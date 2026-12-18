@@ -1,15 +1,15 @@
 {
   "task": "task33",
-  "status": "DESIGN",
+  "status": "DRAWN",
   "domain": "physical-environmental-sciences",
   "subdomain": "sensor-calibration-measurement",
   "objective": "data-quality-monitoring",
-  "stage": 1,
-  "stage_name": "design",
+  "stage": 2,
+  "stage_name": "drawn",
   "updated": "2026-12-17",
   "doctrine": "independent-steps-2026-12-07",
   "architecture": 9,
-  "resume": "stump-architect designing Architecture 9 (keep proven Step 2 de-synopted spectral onset, replace cracked R260 & R261 with 2 frontier-hard stumps + fresh non-colliding combination_structure)",
+  "resume": "Architecture 9 drawn and verified (CORE PASS level 5 on seed 3309; 32/32 corelib checks PASS; 64/64 variants unanimous on Q07_2029Q1; 6/6 +-20% forcing holds; 5/5 consecutive seeds 3309..3313 unanimous on Q07_2029Q1; precut exit 0; template_check 0 BLOCK; guard heart PASS; voice-check PASS); ready for Stage 3 /build execution from Build brief",
   "history": [
     {
       "date": "2026-12-07",
@@ -246,6 +246,10 @@
     {
       "date": "2026-12-17",
       "event": "Stage 6 triage & Holistic Audit v6 (architecture 8, runs/arch8/run1.md, 49m, 199 resources): unanimous REDESIGN (run-triage 60.0/100 counterfactual / 47.5 raw; Holistic Audit v6 failed score 2/5, Run 1 0.60, too easy). Response 1 missed the call (11 W/m^2 vs 10 W/m^2) strictly by missing Step 2 (de-synopted own-norm spectral onset, H_up 283.62 vs 846.45, H_down 730.41 vs 189.40, unfinished_or_dismissed), while cracking Step 1 (enclosure gauge polarity -> logged R260) and Step 3 (fan_hold_v logistic-mixture MLE -> logged R261) unprompted. Archived arch8 runs to runs/arch8/, transitioning to Architecture 9 DESIGN to retain proven Step 2, replace R260 & R261 with two frontier-hard stumps, and switch to a fresh non-colliding combination_structure."
+    },
+    {
+      "date": "2026-12-17",
+      "event": "architecture 9 drawn (stump-architect stages 0-2): fresh multi_period_trajectory_or_timing / timing_or_schedule_choice renewal timing over Q02_2027Q4..Q12_2030Q2 (optimal 2029-Q1 Q07_2029Q1, CLP 2,226.31 M/yr); retains proven de-synopted own-norm spectral cascades (S1, Huasco Bench 306.18, Taltal Bluff 76.44) and introduces two virgin mathematical-statistics stumps: Chernozhukov-Hansen IVQR scale-shift endogeneity (S2, Atacama Crest 28.89, Copiapo Mesa 39.09) and smooth CAR(2)/Matern-3/2 Rice continuous-time level-crossing dispatches (S3, Atacama Crest Q6 41.53, Taltal Bluff Q6 5.68); core.py seed 3309 CORE PASS level 5, card v9 registered (0 BLOCK), precut exit 0, template_check 0 BLOCK, voice-check 30/30 PASS"
     }
   ],
   "analysis_type": "Data Quality, Monitoring & Alerting",
@@ -872,5 +876,24 @@
         "non-blocking: confirm prompt_rewritten and pin two-sided |r|>=tau explicitly"
       ]
     }
+  },
+  "architecture_9_core": {
+    "seed": 3309,
+    "level": 5,
+    "call": "2029-Q1 (Q07_2029Q1, 7-quarter recurring primary recalibration interval; CLP 2,226.31 M/yr vs Q06 2,288.28 and Q08 2,259.07)",
+    "combination_structure": "multi_period_trajectory_or_timing",
+    "decision_form": "timing_or_schedule_choice",
+    "lessons": [
+      "structural_quantile_ivqr_scale_shift",
+      "rice_smooth_gaussian_level_crossing",
+      "dated_cause_by_own_metric"
+    ],
+    "steps": {
+      "R1": "hard (S1, 25 pts): Huasco Bench 306.18 h/yr [297.80..307.90], Taltal Bluff 76.44 h/yr [74.01..88.56] (H_up 854.64, H_down 185.11)",
+      "R2": "hard (S2, 25 pts): Atacama Crest 28.89 W/m^2 [28.70..29.03], Copiapo Mesa 39.09 W/m^2 [38.20..39.30]",
+      "R3": "hard (S3, 25 pts): Atacama Crest Q6 41.53 [37.87..42.26], Taltal Bluff Q6 5.68 [5.65..5.82] (network Q6 140.55, Q7 200.88)"
+    },
+    "v6_prices": "golden 100; single hard step lost 60/60/60; any two lost 35/35/35; single fixed on reflex 35/35/35; reflex 10; rigorous 10; cutoff 10; generous 10; hedge 10",
+    "robustness": "64/64 variants unanimous Q07_2029Q1 (min clearance 60.87 M vs Q06 [15.39x], 29.51 M vs Q08 [7.25x]); 6/6 +-20% forcing holds; 5/5 consecutive seeds 3309..3313 unanimous Q07_2029Q1"
   }
 }
