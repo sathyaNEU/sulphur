@@ -266,6 +266,10 @@
     {
       "date": "2026-12-17",
       "event": "prompt.txt tightened to 515 chars on second prompt-checker scan (adopted revised opener with natural AURC/QA/P90 shorthand, removed slide-deck rationale clause, removed 'track spend against the cycle', wove CSV + slide deck into S2 and closed S3 on operational crew booking rather than a trailing document list; voice-check 30/30 PASS draft & --rewrite 0 WARN, leak.py Sweep 4 clean on prompt.txt, precut 120/0/0, checks 174/174; prompt.txt md5 8839316e7c0b04ecd386b4efded2f1a9; target.zip, task33_golden.zip, and submission.md untouched)."
+    },
+    {
+      "date": "2026-12-17",
+      "event": "prompt.txt trimmed to 425 chars (removed explicit 3-subsystem Excel enumeration per checker Signal 4/7 feedback and guide-to-prompt Sec 3; all 3 subsystem estimands remain literally pinned in AURC_Recalibration_Governance_FY27.pdf Sec 1.2 & 3.1-3.3; voice-check 30/30 PASS draft & --rewrite 0 WARN, leak.py Sweep 4 clean on prompt.txt, precut 120/0/0, checks 174/174; prompt.txt md5 cd726f47e78864dcbb7fd74745e5c863; target.zip, task33_golden.zip, and submission.md 100% unchanged)."
     }
   ],
   "analysis_type": "Data Quality, Monitoring & Alerting",
@@ -564,7 +568,7 @@
   "voice_check": {
     "date": "2026-12-17",
     "exit": 0,
-    "prompt": "architecture 9 natural rewrite, 515 characters, longest sentence 30 words, plain ASCII, 30/30 PASS draft & --rewrite, 0 WARN, 0 FAIL, 0/9 templating signals"
+    "prompt": "architecture 9 concise rewrite, 425 characters, 67 words, longest sentence 30 words, plain ASCII, 30/30 PASS draft & --rewrite, 0 WARN, 0 FAIL, 0/9 templating signals"
   },
   "precut": {
     "date": "2026-12-17",
@@ -578,7 +582,7 @@
       "precut": "PASS (120 checks, 0 FAIL, 0 WARN)",
       "effort": "PASS (64/64 variants agree, 6/6 perturbations hold; quick 10.0, careful 10.0, thorough 100.0; one lost 60, two lost 35)",
       "tells": "PASS (0 construction tells)",
-      "voice": "PASS (30/30 PASS draft & --rewrite, 0 WARN, 0 FAIL; 515 chars)",
+      "voice": "PASS (30/30 PASS draft & --rewrite, 0 WARN, 0 FAIL; 425 chars)",
       "leak": "WARN (REVIEW, 0 LEAK; Sweeps 1-3, 5, 7-13 clean; Pass 3 isolated leak-reader PASS, 11/11 Sweep-6 harmless)",
       "figures": "PASS (274 figures in graded blocks, 0 absent from generator/figures.json)",
       "stump": "PASS",
@@ -599,7 +603,7 @@
       "aurc_recalibration_brief.pptx"
     ],
     "md5": {
-      "prompt.txt": "8839316e7c0b04ecd386b4efded2f1a9",
+      "prompt.txt": "cd726f47e78864dcbb7fd74745e5c863",
       "target.zip": "2d574f4120b319890b591d6a220f7d62",
       "task33_golden.zip": "74a0fbca472b3b81d268fb68e0a7553c",
       "submission.md": "236a02d61f0285af7b24507f3f468d21"
