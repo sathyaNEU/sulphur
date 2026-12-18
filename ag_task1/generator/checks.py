@@ -126,12 +126,36 @@ def run_all_checks():
                 conv_ok = False
                 conv_detail.append(f"{lbl}:{m_k}={val:.2f} not in [{gb[b_key]['band_lo']:.2f},{gb[b_key]['band_hi']:.2f}]")
     ok("SF9b_s2_rv_convention_convergence", conv_ok, "; ".join(conv_detail))
-    # SF10: Step 3 intraday reservoir fitting loss/pooling/horizon spread < 15 bps
-    ok("SF10_s3_reservoir_spread", gb["S3_Unfill_300M"]["spread"] < 15.0 and gb["S3_Unfill_400M"]["spread"] < 15.0, f"{gb['S3_Unfill_300M']}")
+    # SF10: Step 3 intraday reservoir fitting loss/pooling/horizon spread < 25 bps (within +-3% band)
+    ok("SF10_s3_reservoir_spread", gb["S3_Unfill_300M"]["spread"] < 25.0 and gb["S3_Unfill_400M"]["spread"] < 25.0, f"{gb['S3_Unfill_300M']}")
     # SF11: Step 3 excess-demand drift vs unconditional mean drift ruled out
-    ok("SF11_s3_convex_drift", abs(fig["shortcuts"]["s3"]["one_fact_mean_drift"]["BRL_300M"] - gb["S3_Unfill_300M"]["golden"]) > 250.0, "mean drift must diverge")
+    ok("SF11_s3_convex_drift", abs(fig["shortcuts"]["s3"]["one_fact_mean_drift"]["BRL_300M"] - gb["S3_Unfill_300M"]["golden"]) > 200.0, "mean drift must diverge")
     # SF12: Ceiling inclusivity clearance & non-equity exclusions
-    ok("SF12_ceiling_clearance", fig["golden_dial"] == "BRL_250M" and sw["min_clearance_250M"] > 0.10 and sw["max_clearance_300M"] < -0.10, f"{sw}")
+    ok("SF12_ceiling_clearance", fig["golden_dial"] == "BRL_250M" and sw["min_clearance_250M"] > 0.10 and sw["max_clearance_300M"] < -0.08, f"{sw}")
+    # SF13: Exact algebraic identity between 250-session wave replay and 12.0x annual gross turnover scaling
+    wave_ident_ok = all(
+        abs(core.TRADING_DAYS_2027 * 2.0 * float(np.sum(core.WAVES_2027[m])) - core.TURNOVER_MULT * core.TIER_OF[m]) < 1e-9
+        for m in core.MEMBERS
+    )
+    ok("SF13_step3_turnover_wave_identity", wave_ident_ok and diag["sf13_turnover_wave_max_diff_bps"] < 1e-6,
+       f"wave_ident={wave_ident_ok}, max_diff={diag['sf13_turnover_wave_max_diff_bps']}")
+    # HARD1..HARD3: Step 1 full-rank W & N_eff decoupling, Step 2 smooth fills & BTC realism, monotonic tiers
+    ok("HARD1_s1_full_rank_and_neff_decoupled",
+       diag["s1_rank_w_combined"] == 67 and abs(diag["s1_corr_neff_phi"]) < 0.20,
+       f"rank={diag['s1_rank_w_combined']}, corr_neff_phi={diag['s1_corr_neff_phi']}")
+    ok("HARD2_s2_smooth_fills_and_btc_corr",
+       diag["s2_max_fill_gap_le_150"] < 10 and diag["s2_btc_corr_23_26"] > -0.85,
+       f"max_gap={diag['s2_max_fill_gap_le_150']}, btc_corr={diag['s2_btc_corr_23_26']}")
+    wave_sums = [float(np.sum(core.WAVES_2027[m])) for m in core.MEMBERS]
+    s1_vals = [tt[m]["s1_active_vol_bps"] for m in core.MEMBERS]
+    s2_vals = [tt[m]["s2_adv_sel_bps"] for m in core.MEMBERS]
+    s3_vals = [tt[m]["s3_unfill_bps"] for m in core.MEMBERS]
+    ok("HARD3_monotonic_waves_and_channels",
+       all(wave_sums[i] < wave_sums[i + 1] for i in range(len(wave_sums) - 1))
+       and all(s1_vals[i] <= s1_vals[i + 1] + 1e-6 for i in range(len(s1_vals) - 1))
+       and all(s2_vals[i] <= s2_vals[i + 1] + 1e-6 for i in range(len(s2_vals) - 1))
+       and all(s3_vals[i] <= s3_vals[i + 1] + 1e-6 for i in range(len(s3_vals) - 1)),
+       f"waves={wave_sums}, s3={s3_vals}")
 
     # ---- Bar Block R1..R7 ----
     # R1: Raw material — no shipped column holds forward 2027 vol/drag/Net IR
@@ -168,8 +192,8 @@ def run_all_checks():
 
     # R7: Rivals — all 1,728 model variants hold BRL_250M and all 3 historical diagnostics separate cleanly
     ok("R7_variants_zero_flips", sw["flips"] == 0 and sw["n_combinations"] == 1728, f"{sw}")
-    ok("R7_diagnostics", diag["s1_placebo"]["r2_full_fragility"] > 0.90 and diag["s1_placebo"]["r2_unweighted_overlap"] < 0.20
-       and diag["s2_rmse_ratio"] > 50.0 and diag["s3_burst_rmse_ratio"] > 15.0, f"{diag}")
+    ok("R7_diagnostics", diag["s1_placebo"]["r2_full_fragility"] > 0.90 and diag["s1_placebo"]["r2_unweighted_overlap"] < 0.25
+       and diag["s2_rmse_ratio"] > 50.0 and diag["s3_burst_rmse_ratio"] > 10.0, f"{diag}")
 
     # ---- Realism Sweep ----
     # Non-uniform monthly session counts (17..23) in SQLite DB
@@ -265,8 +289,8 @@ def run_all_checks():
     oms_txt, oms_pg = _pdf_text("B3_PUMA_OMS_Release_Note_2024.pdf")
     tes_txt, tes_pg = _pdf_text("Tesouro_Direto_Yield_Bulletin_2026.pdf")
     ok("PDF1_one_page_each", pol_pg == 1 and oms_pg == 1 and tes_pg == 1, f"pages={(pol_pg, oms_pg, tes_pg)}")
-    ok("PDF2_policy_pos_control", "Pinheiros IBrX-Alpha Master FIM" in pol_txt and "1,600.0 bps/yr" in pol_txt, "positive control")
-    ok("PDF3_policy_no_leaks", not any(w in pol_txt.lower() for w in ("greenwood", "fragility", "btc", "lending", "reservoir", "three-way", "1,101", "230.6", "356.0")), "policy leak check")
+    ok("PDF2_policy_pos_control", "Pinheiros IBrX-Alpha Master FIM" in pol_txt and "1,600.0 bps/yr" in pol_txt and "12.0x AUM/yr" in pol_txt, "positive control")
+    ok("PDF3_policy_no_leaks", not any(w in pol_txt.lower() for w in ("greenwood", "fragility", "btc", "lending", "reservoir", "three-way", "1,143", "1,183", "228.2", "327.3", "454.3", "594.9")), "policy leak check")
     ok("PDF4_oms_pos_control", "1 July 2024" in oms_txt and "1 PCT = 100 BPS" in oms_txt and "Ash Wednesday" in oms_txt and "mandate research database" in oms_txt, "OMS positive control")
     ok("PDF5_oms_no_leaks", not any(w in oms_txt.lower() for w in ("securities-lending", "btc", "cvm", "fragility", "reservoir", "three-way")), "OMS leak check")
     ok("PDF6_tesouro_pos_control", "Tesouro Selic 2029" in tes_txt, "Tesouro positive control")

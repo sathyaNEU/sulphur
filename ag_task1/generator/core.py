@@ -57,7 +57,7 @@ MEM_IDX = {m: i for i, m in enumerate(MEMBERS)}
 # Mandate policy constants (filed in Mandate_Capacity_Policy_2027.pdf & capacity schedule XLSX)
 GROSS_ALPHA_CHARTER_BPS = 1600.0   # 16.00%/yr validated pre-cost signal research alpha target
 FIXED_PLATFORM_FEE_BRL_M = 2.00    # BRL 2.00M/yr fixed B3 DMA, colocation & clearing fee
-TURNOVER_MULT = 6.0                # 6.0x planned annual gross two-way equity turnover per BRL AUM
+TURNOVER_MULT = 12.0               # 12.0x planned annual gross two-way equity turnover (6.0x/side === 250*sum(Q)/K)
 TRADING_DAYS_2027 = 250            # Official 2027 B3 trading sessions
 IR_FLOOR = 1.00                    # Inclusive minimum projected 2027 Net Information Ratio (1.00)
 
@@ -118,24 +118,24 @@ N_MONTHS_S1 = 60           # 2022-01 .. 2026-12 (5 years)
 N_DAYS_S1 = len(_REGS_22_26)  # 1,243 regular B3 trading sessions across 2022-2026
 N_FUNDS_PENSION = 45       # Low flow-vol EFPC pension/endowment funds (dominate unweighted Core overlap)
 N_FUNDS_FIA = 15           # Medium flow-vol institutional FIA equity funds
-N_FUNDS_FIM = 20           # High flow-vol daily-liquidity multi-strategy FIMs (dominate flow-weighted fragility)
+N_FUNDS_FIM = 20           # High flow-vol daily-liquidity multi-strategy FIMs (rotate A -> B -> C across 2022-2026)
 N_FUNDS_TOTAL = N_FUNDS_PENSION + N_FUNDS_FIA + N_FUNDS_FIM  # 80 funds
 
 # Conditional annualized active variance (in pct^2/yr, vol in bps = 100 * sqrt(var_pct2)):
 # Var_ann_pct2(m) = S1_SIG0_SQ + S1_GAMMA_MKT * RV_IBOV_m^2 + S1_GAMMA_FRAG * Phi_m
 S1_SIG0_SQ = 34.0          # Base idiosyncratic annualized variance (pct^2/yr)
 S1_GAMMA_MKT = 0.032       # Coefficient on RV_IBOV_pct^2 (at RV=22%, 0.032*484 = 15.49 pct^2)
-S1_GAMMA_FRAG = 104.0      # Coefficient on Greenwood-Thesmar flow-fragility Phi_m (pct^2 per unit Phi)
+S1_GAMMA_FRAG = 235.0      # Coefficient on Greenwood-Thesmar flow-fragility Phi_m (pct^2 per unit Phi)
 S1_RV_IBOV_2027 = 22.0     # 30 Dec 2026 close forward implied B3 Ibovespa volatility (%)
 
-# ---------------- Step 2 True Structural Parameters (B3 BTC 3-Way Parity) ----------------
+# ---------------- Step 2 True Structural Parameters (B3 BTC 3-Way Parity at 12.0x Turnover) ----------------
 S2_N_STOCKS = 500          # EQ001..EQ500
 S2_N_MONTHS = 48           # 2023-01 .. 2026-12
-S2_ALPHA0 = 4.50           # Intercept (bps per fill)
-S2_GAMMA_RV = 2.65         # Slope on 20d realized volatility (%)
-S2_GAMMA_ABSSLP = 0.140    # Slope on |DI1_2Y - SELIC| curve slope (bps)
-S2_BETA_3WAY = 1.65        # Zero-marginal three-way parity slope on m * side * slope
-S2_SIGMA = 14.5            # Fill-level idiosyncratic markout noise (bps)
+S2_ALPHA0 = 2.25           # Intercept (bps per fill)
+S2_GAMMA_RV = 1.325        # Slope on 20d realized volatility (%)
+S2_GAMMA_ABSSLP = 0.070    # Slope on |DI1_2Y - SELIC| curve slope (bps)
+S2_BETA_3WAY = 0.83        # Zero-marginal three-way parity slope on m * side * slope
+S2_SIGMA = 7.25            # Fill-level idiosyncratic markout noise (bps)
 SLOPE_2027_FWD = -110.0    # 30 Dec 2026 close forward DI1_2Y - SELIC curve slope (bps)
 RV_2027_PLAN = 22.0        # 30 Dec 2026 close forward 20d volatility benchmark (%)
 
@@ -144,23 +144,26 @@ S3_N_DAYS = len(_REGS_22_26)  # 1,243 regular B3 sessions (2022-2026)
 S3_N_BARS = 8              # 8 intraday 30-min bars (10:00..17:00 BRT)
 S3_SIDES = ("BUY", "SELL")
 S3_RES_TRUE = {
-    "BUY":  (6.25, 0.45, 0.054),   # (R_max BRL M, kappa opening factor, rho refill factor)
-    "SELL": (6.15, 0.44, 0.053),
+    "BUY":  (3.68, 0.44, 0.054),   # (R_max BRL M, kappa opening factor, rho refill factor)
+    "SELL": (3.54, 0.42, 0.050),   # Realistic ~4-8% thinner resting bid depth on B3 small/mid-caps
 }
-S3_DRIFT_TRUE = (1.60, 0.060, 560.0)  # d0 + d1*vol + d2*(U/V)
-S3_DRIFT_NOISE = 2.2
-S3_CAP_NOISE = 0.015
+S3_DRIFT_TRUE = (1.50, 0.065, 960.0)  # d0 + d1*vol + d2*(U/V)
+S3_DRIFT_NOISE = 2.6
+S3_CAP_NOISE = 0.038
 
-# Planned 2027 per-side daily 8-bar child-order wave schedules (BRL M per bar per side)
+# Planned 2027 per-side daily 8-bar child-order wave schedules (BRL M per bar per side).
+# Exact accounting identity on every tier: 250 sessions * 2 sides * sum(WAVES_2027[K]) === 12.0 * K === planned_gross_turnover!
 WAVES_2027 = {
-    "BRL_100M": np.array([1.20, 0.0, 0.0, 1.20, 0.0, 0.0, 1.20, 0.0]),
-    "BRL_150M": np.array([1.80, 0.0, 0.0, 1.80, 0.0, 0.0, 1.80, 0.0]),
-    "BRL_200M": np.array([2.35, 0.0, 0.0, 2.35, 0.0, 0.0, 2.35, 0.0]),
-    "BRL_250M": np.array([2.50, 2.50, 0.0, 0.0, 2.50, 2.50, 0.0, 0.0]),
-    "BRL_300M": np.array([0.0, 0.0, 0.0, 2.46, 2.46, 2.46, 2.46, 2.46]),
-    "BRL_350M": np.array([0.0, 0.0, 0.0, 2.48, 2.48, 2.48, 2.48, 2.48]),
-    "BRL_400M": np.array([0.0, 0.0, 2.46, 2.46, 2.46, 2.46, 2.46, 2.46]),
+    "BRL_100M": np.array([0.80, 0.00, 0.00, 0.80, 0.00, 0.00, 0.80, 0.00]),  # 2.40/side -> 1,200.0 BRL M/yr (12.0x)
+    "BRL_150M": np.array([1.20, 0.00, 0.00, 1.20, 0.00, 0.00, 1.20, 0.00]),  # 3.60/side -> 1,800.0 BRL M/yr (12.0x)
+    "BRL_200M": np.array([1.60, 0.00, 0.00, 1.60, 0.00, 0.00, 1.60, 0.00]),  # 4.80/side -> 2,400.0 BRL M/yr (12.0x)
+    "BRL_250M": np.array([1.48, 1.48, 0.00, 0.00, 1.52, 1.52, 0.00, 0.00]),  # 6.00/side -> 3,000.0 BRL M/yr (12.0x)
+    "BRL_300M": np.array([0.00, 0.00, 0.00, 1.52, 1.48, 1.44, 1.40, 1.36]),  # 7.20/side -> 3,600.0 BRL M/yr (12.0x)
+    "BRL_350M": np.array([0.00, 0.00, 1.46, 1.42, 1.40, 1.38, 1.38, 1.36]),  # 8.40/side -> 4,200.0 BRL M/yr (12.0x)
+    "BRL_400M": np.array([0.00, 1.44, 1.40, 1.38, 1.36, 1.36, 1.34, 1.32]),  # 9.60/side -> 4,800.0 BRL M/yr (12.0x)
 }
+for _m in MEMBERS:
+    assert abs(TRADING_DAYS_2027 * 2.0 * float(np.sum(WAVES_2027[_m])) - TURNOVER_MULT * TIER_OF[_m]) < 1e-9, _m
 
 
 def net_ir_formula(sig_bps, c_adv_bps, c_unfill_bps, member):
@@ -187,13 +190,26 @@ def _compute_phi_est(W_mat, Theta_arr, omega_vec):
     return np.sum(omega_vec[:, None] * ((100.0 * ov) ** 2), axis=0) / 10.0
 
 
+def _orth_gaussian_basis(rng, dim, k_vecs):
+    """Draw k_vecs orthonormal zero-mean isotropic Gaussian vectors (matched L1/L2 effective breadth)."""
+    vecs = []
+    for _ in range(k_vecs):
+        v = rng.normal(0.0, 1.0, dim)
+        v -= v.mean()
+        for u in vecs:
+            v -= np.dot(v, u) * u
+        v /= np.linalg.norm(v)
+        vecs.append(v)
+    return vecs
+
+
 # =====================================================================
 # WORLD SIMULATION (single seed -> all 3 disjoint processes)
 # =====================================================================
 def simulate_world(seed=SEED):
     rng = np.random.default_rng(seed)
 
-    # ---------- Process 1: CVM Peer-Fund Flow-Fragility & Mandate Daily Active Returns (2022-2026) ----------
+    # ---------- Process 1: Rotating 3-Subspace CVM Peer-Fund Flow-Fragility & Active Returns (2022-2026) ----------
     fund_classes = (
         ["PENSION_EFPC"] * N_FUNDS_PENSION
         + ["FIA_INST"] * N_FUNDS_FIA
@@ -218,93 +234,123 @@ def simulate_world(seed=SEED):
         )
     fund_flow_brl = fund_aum * (flow_pct / 100.0)
 
-    # Orthogonal unit-norm factor templates on 200 B3 equities (0..99 Core, 100..199 SMLL)
-    v_p = rng.choice([-1.0, 1.0], 100)
-    v_p -= v_p.mean()
-    u_pension = np.zeros(N_STOCKS_S1)
-    u_pension[:100] = v_p / np.linalg.norm(v_p)
+    # Matched isotropic Gaussian orthonormal templates across Core (0..99) and SMLL (100..199):
+    # eliminates Rademacher-vs-Gaussian N_eff leak; rotating FIM subspaces A (2022-23) -> B (2024-25) -> C (2026)
+    # plus full-rank orthogonal weight noise eliminates PCA/SVD/Ridge/kernel-on-W bypasses!
+    c_pen_v, c_clean_v = _orth_gaussian_basis(rng, 100, 2)
+    s_fim_A, s_fim_B, s_fim_C, s_clean_v = _orth_gaussian_basis(rng, 100, 4)
 
-    v_cc = rng.normal(0.0, 1.0, 100)
-    v_cc -= v_cc.mean()
-    v_cc -= np.dot(v_cc, u_pension[:100]) * u_pension[:100]
-    u_core_clean = np.zeros(N_STOCKS_S1)
-    u_core_clean[:100] = v_cc / np.linalg.norm(v_cc)
+    def _embed_core(v):
+        z = np.zeros(N_STOCKS_S1)
+        z[:100] = v
+        return z
 
-    v_f = rng.choice([-1.0, 1.0], 100)
-    v_f -= v_f.mean()
-    u_fim = np.zeros(N_STOCKS_S1)
-    u_fim[100:] = v_f / np.linalg.norm(v_f)
+    def _embed_smll(v):
+        z = np.zeros(N_STOCKS_S1)
+        z[100:] = v
+        return z
 
-    v_sc = rng.normal(0.0, 1.0, 100)
-    v_sc -= v_sc.mean()
-    v_sc -= np.dot(v_sc, u_fim[100:]) * u_fim[100:]
-    u_smll_clean = np.zeros(N_STOCKS_S1)
-    u_smll_clean[100:] = v_sc / np.linalg.norm(v_sc)
+    u_pension = _embed_core(c_pen_v)
+    u_fim_A = _embed_smll(s_fim_A)
+    u_fim_B = _embed_smll(s_fim_B)
+    u_fim_C = _embed_smll(s_fim_C)
 
-    # All 80 CVM peer funds are long-only equity-book portfolios (sum_i theta_{f,i} = 1.0, theta > 0)
-    # with balanced +/- signs across funds so aggregate peer ownership cancels identically!
-    # Pensions (45 funds, 0.0044 tilt) dominate unweighted overlap U_m by ~12:1 over FIMs (20 funds, 0.0024 tilt),
-    # while FIMs (~350x higher flow variance Omega_f) dominate flow-weighted fragility Phi_m by ~28:1!
-    theta_base = np.zeros((N_FUNDS_TOTAL, N_STOCKS_S1))
-    for f in range(N_FUNDS_TOTAL):
-        sgn = 1.0 if (f % 2 == 0) else -1.0
-        if f < N_FUNDS_PENSION:
-            raw = sgn * 0.96 * u_pension + 0.08 * rng.normal(0.0, 1.0 / math.sqrt(100), N_STOCKS_S1)
-            raw[100:] *= 0.06
-            amp = 0.0044
-        elif f < N_FUNDS_PENSION + N_FUNDS_FIA:
-            raw = sgn * 0.20 * u_pension + sgn * 0.16 * u_fim + 0.45 * rng.normal(0.0, 1.0 / math.sqrt(200), N_STOCKS_S1)
-            amp = 0.0030
-        else:
-            raw = sgn * 0.85 * u_fim + 0.15 * rng.normal(0.0, 1.0 / math.sqrt(100), N_STOCKS_S1)
-            raw[:100] *= 0.06
-            amp = 0.0024
-        raw = raw - raw.mean()
-        raw = raw * (amp / max(abs(raw.min()), abs(raw.max())))
-        pos = (1.0 / N_STOCKS_S1) + raw
-        pos = pos / pos.sum()
-        theta_base[f] = pos
+    def _fim_dir_for_mo(mo):
+        if mo <= 21:
+            return u_fim_A
+        elif mo == 22:
+            return math.cos(math.pi / 6.0) * u_fim_A + math.sin(math.pi / 6.0) * u_fim_B
+        elif mo == 23:
+            return math.cos(math.pi / 3.0) * u_fim_A + math.sin(math.pi / 3.0) * u_fim_B
+        elif mo <= 45:
+            return u_fim_B
+        elif mo == 46:
+            return math.cos(math.pi / 6.0) * u_fim_B + math.sin(math.pi / 6.0) * u_fim_C
+        elif mo == 47:
+            return math.cos(math.pi / 3.0) * u_fim_B + math.sin(math.pi / 3.0) * u_fim_C
+        return u_fim_C  # Stationary throughout all 12 months of FY 2026
 
+    fund_idio = rng.normal(0.0, 1.0 / math.sqrt(100), (N_FUNDS_TOTAL, N_STOCKS_S1))
     theta_panel = np.zeros((N_FUNDS_TOTAL, N_MONTHS_S1, N_STOCKS_S1))
     for mo in range(N_MONTHS_S1):
-        noise_scale = 0.00012 if mo < 48 else 0.00003
-        pert = rng.normal(0.0, noise_scale, (N_FUNDS_TOTAL, N_STOCKS_S1))
-        th = np.clip(theta_base + pert, 0.0001, None)
-        th /= th.sum(axis=1, keepdims=True)
-        theta_panel[:, mo, :] = th
+        u_fim_mo = _fim_dir_for_mo(mo)
+        noise_scale = 0.00010 if mo < 48 else 0.00003
+        for f in range(N_FUNDS_TOTAL):
+            sgn = 1.0 if (f % 2 == 0) else -1.0
+            if f < N_FUNDS_PENSION:
+                raw = sgn * 0.96 * u_pension + 0.08 * fund_idio[f]
+                raw[100:] *= 0.06
+                amp = 0.0044
+            elif f < N_FUNDS_PENSION + N_FUNDS_FIA:
+                raw = sgn * 0.20 * u_pension + sgn * 0.16 * u_fim_mo + 0.45 * fund_idio[f] / math.sqrt(2.0)
+                amp = 0.0030
+            else:
+                raw = sgn * 0.88 * u_fim_mo + 0.14 * fund_idio[f]
+                raw[:100] *= 0.06
+                amp = 0.0032
+            raw = raw - raw.mean()
+            raw = raw * (amp / max(abs(raw.min()), abs(raw.max())))
+            pos = np.clip((1.0 / N_STOCKS_S1) + raw + rng.normal(0.0, noise_scale, N_STOCKS_S1), 0.0001, None)
+            theta_panel[f, mo] = pos / pos.sum()
 
-    def _make_portfolio_w(c_pen, c_cc, c_fim, c_sc, smll_target=0.50):
-        w_core = c_pen * u_pension[:100] + c_cc * u_core_clean[:100]
+    theta_base = np.mean(theta_panel[:, 48:60, :], axis=1)
+
+    def _make_portfolio_w(c_pen, c_cc, c_A, c_B, c_C, c_sc, smll_target=0.50, idio_sig=0.25):
+        eps_c = rng.normal(0.0, 1.0, 100)
+        eps_c -= eps_c.mean()
+        for u in (c_pen_v, c_clean_v):
+            eps_c -= np.dot(eps_c, u) * u
+        eps_c /= np.linalg.norm(eps_c)
+
+        eps_s = rng.normal(0.0, 1.0, 100)
+        eps_s -= eps_s.mean()
+        for u in (s_fim_A, s_fim_B, s_fim_C, s_clean_v):
+            eps_s -= np.dot(eps_s, u) * u
+        eps_s /= np.linalg.norm(eps_s)
+
+        w_core = c_pen * c_pen_v + c_cc * c_clean_v + idio_sig * eps_c
         w_core -= w_core.mean()
         w_core = w_core / np.sum(np.abs(w_core)) * (1.0 - smll_target)
-        w_smll = c_fim * u_fim[100:] + c_sc * u_smll_clean[100:]
+
+        w_smll = c_A * s_fim_A + c_B * s_fim_B + c_C * s_fim_C + c_sc * s_clean_v + idio_sig * eps_s
         w_smll -= w_smll.mean()
         w_smll = w_smll / np.sum(np.abs(w_smll)) * smll_target
         return np.concatenate([w_core, w_smll])
 
-    fim_wave = np.zeros(N_MONTHS_S1)
-    for mo in range(48):
-        w1 = 1.50 * math.exp(-0.5 * ((mo - 14.0) / 2.6) ** 2)
-        w2 = 1.70 * math.exp(-0.5 * ((mo - 35.0) / 2.6) ** 2)
-        fim_wave[mo] = np.clip(0.10 + w1 + w2 + rng.normal(0.0, 0.03), 0.06, 1.85)
-    for mo in range(48, 60):
-        fim_wave[mo] = np.clip(0.12 + 0.03 * math.sin(mo * 0.6) + rng.normal(0.0, 0.02), 0.06, 0.20)
-
-    # Randomize historical sign of c_fim across months: leaves quadratic Phi_m invariant while
-    # guaranteeing exact zero correlation between Phi_m and any linear portfolio/ownership projection!
-    fim_sign_hist = rng.choice([-1.0, 1.0], N_MONTHS_S1)
     pen_wave = np.clip(0.95 + 0.62 * np.sin(np.arange(N_MONTHS_S1) * 0.82 + 0.7) + rng.normal(0.0, 0.14, N_MONTHS_S1), 0.15, 1.65)
-    smll_wave = np.clip(0.50 + 0.05 * np.cos(np.arange(N_MONTHS_S1) * 0.91 + 0.4) + rng.normal(0.0, 0.015, N_MONTHS_S1), 0.40, 0.60)
+    smll_wave = np.clip(0.50 + 0.04 * np.cos(np.arange(N_MONTHS_S1) * 0.91 + 0.4) + rng.normal(0.0, 0.015, N_MONTHS_S1), 0.42, 0.58)
+    s_signs = rng.choice([-1.0, 1.0], (N_MONTHS_S1, 4))
 
     w_hist = np.zeros((N_MONTHS_S1, N_STOCKS_S1))
     smll_share_hist = np.zeros(N_MONTHS_S1)
     for mo in range(N_MONTHS_S1):
-        c_fim_mag = fim_wave[mo]
-        c_fim = fim_sign_hist[mo] * c_fim_mag
-        c_sc = max(0.12, 1.55 - 0.78 * c_fim_mag)
-        c_pen = pen_wave[mo]
-        c_cc = max(0.12, math.sqrt(max(2.90 - c_pen * c_pen, 0.04)))
-        w = _make_portfolio_w(c_pen, c_cc, c_fim, c_sc, smll_target=smll_wave[mo])
+        w1 = 1.45 * math.exp(-0.5 * ((mo - 14.0) / 2.7) ** 2)
+        w2 = 1.52 * math.exp(-0.5 * ((mo - 35.0) / 2.7) ** 2)
+        if mo <= 21:
+            mag_A = float(np.clip(0.12 + w1 + rng.normal(0.0, 0.03), 0.06, 1.68))
+            mag_C = float(np.clip(1.25 - 0.65 * mag_A + rng.normal(0.0, 0.08), 0.10, 1.45))
+            mag_B = float(np.clip(0.35 + rng.normal(0.0, 0.10), 0.05, 0.70))
+        elif mo <= 23:
+            mag_A, mag_B, mag_C = 0.25, 0.25, 0.85
+        elif mo <= 45:
+            mag_B = float(np.clip(0.12 + w2 + rng.normal(0.0, 0.03), 0.06, 1.72))
+            mag_C = float(np.clip(1.20 - 0.60 * mag_B + rng.normal(0.0, 0.08), 0.10, 1.45))
+            mag_A = float(np.clip(0.45 + rng.normal(0.0, 0.12), 0.08, 0.85))
+        elif mo <= 47:
+            mag_A, mag_B, mag_C = 0.55, 0.30, 0.20
+        else:
+            mag_C = float(np.clip(0.12 + 0.03 * math.sin(mo * 0.6) + rng.normal(0.0, 0.02), 0.06, 0.22))
+            mag_A = float(np.clip(0.75 + rng.normal(0.0, 0.12), 0.30, 1.15))
+            mag_B = float(np.clip(0.75 + rng.normal(0.0, 0.12), 0.30, 1.15))
+
+        mag_sc = math.sqrt(max(3.05 - (mag_A ** 2 + mag_B ** 2 + mag_C ** 2), 0.08))
+        c_pen = float(pen_wave[mo])
+        c_cc = math.sqrt(max(2.90 - c_pen * c_pen, 0.08))
+        w = _make_portfolio_w(
+            c_pen, c_cc,
+            s_signs[mo, 0] * mag_A, s_signs[mo, 1] * mag_B, s_signs[mo, 2] * mag_C, s_signs[mo, 3] * mag_sc,
+            smll_target=float(smll_wave[mo]), idio_sig=0.25,
+        )
         w_hist[mo] = w
         smll_share_hist[mo] = float(np.sum(np.abs(w[100:])))
 
@@ -320,19 +366,21 @@ def simulate_world(seed=SEED):
     r_active_daily_bps = 6.0 + rng.normal(0.0, daily_sd_bps_true)
 
     # 2027 Target Portfolio Weights per AUM capacity tier (7 x 200):
-    # (c_pen, c_cc, c_fim, c_sc, smll_target)
+    # (c_pen, c_cc, c_A, c_B, c_C, smll_target)
     tier_loadings_s1 = {
-        "BRL_100M": (1.02, 0.72, 0.14, 1.40, 0.45),
-        "BRL_150M": (1.02, 0.72, 0.24, 1.32, 0.46),
-        "BRL_200M": (1.02, 0.72, 0.38, 1.20, 0.47),
-        "BRL_250M": (1.02, 0.72, 0.88, 0.55, 0.48),
-        "BRL_300M": (1.04, 0.70, 0.90, 0.54, 0.49),
-        "BRL_350M": (1.06, 0.68, 1.25, 0.30, 0.50),
-        "BRL_400M": (1.08, 0.66, 1.75, 0.08, 0.51),
+        "BRL_100M": (1.02, 0.72, 0.90, 0.80, 0.16, 0.46),
+        "BRL_150M": (1.02, 0.72, 0.80, 0.75, 0.30, 0.47),
+        "BRL_200M": (1.02, 0.72, 0.65, 0.65, 0.50, 0.48),
+        "BRL_250M": (1.02, 0.72, 0.28, 0.28, 1.40, 0.48),
+        "BRL_300M": (1.04, 0.70, 0.24, 0.24, 1.44, 0.49),
+        "BRL_350M": (1.06, 0.68, 0.18, 0.18, 1.54, 0.49),
+        "BRL_400M": (1.08, 0.66, 0.10, 0.10, 1.66, 0.50),
     }
     w_2027_s1 = np.zeros((len(MEMBERS), N_STOCKS_S1))
     for i, m in enumerate(MEMBERS):
-        w_2027_s1[i] = _make_portfolio_w(*tier_loadings_s1[m])
+        c_pen, c_cc, c_A, c_B, c_C, sm_t = tier_loadings_s1[m]
+        c_sc = math.sqrt(max(3.05 - (c_A ** 2 + c_B ** 2 + c_C ** 2), 0.08))
+        w_2027_s1[i] = _make_portfolio_w(c_pen, c_cc, c_A, c_B, c_C, c_sc, smll_target=sm_t, idio_sig=0.25)
 
     phi_2027_true = _compute_phi_est(w_2027_s1, theta_base, true_omega)
     s1_truth = {}
@@ -362,15 +410,30 @@ def simulate_world(seed=SEED):
     # ---------- Process 2: B3 BTC Lending Balances + Institutional Fills (2023-2026) ----------
     n_stocks = S2_N_STOCKS
     n_months = S2_N_MONTHS
-    base_mag = rng.uniform(0.19, 0.33, n_stocks)
+    base_mag_26 = rng.uniform(0.19, 0.34, n_stocks)
     sign_2026 = np.array([1.0] * (n_stocks // 2) + [-1.0] * (n_stocks // 2))
     rng.shuffle(sign_2026)
-    flip_month = rng.choice([18, 22, 26, 30], n_stocks)
+    m_target_26 = sign_2026 * base_mag_26
+
+    # Smooth stock-specific rotations (no exact -0.9997 4-month cohort grid; realistic corr(2023, 2026) ~ -0.72)
+    flip_mask = rng.random(n_stocks) < 0.85
+    early_mag = rng.uniform(0.19, 0.34, n_stocks)
+    m_early = np.where(flip_mask, -sign_2026 * early_mag, sign_2026 * early_mag)
+    t_center = rng.uniform(15.0, 30.5, n_stocks)
+    t_width = rng.uniform(0.45, 0.85, n_stocks)
+
     m_panel = np.zeros((n_stocks, n_months))
     for k in range(n_stocks):
+        ar_err = 0.0
         for mo in range(n_months):
-            sgn = sign_2026[k] if mo >= flip_month[k] else -sign_2026[k]
-            m_panel[k, mo] = np.clip(sgn * base_mag[k] + rng.normal(0.0, 0.014), -0.48, 0.48)
+            if mo >= 36:
+                mean_m = m_target_26[k]
+                ar_err = 0.35 * ar_err + rng.normal(0.0, 0.015)
+            else:
+                alpha_tr = 1.0 / (1.0 + math.exp(-(mo - t_center[k]) / t_width[k]))
+                mean_m = (1.0 - alpha_tr) * m_early[k] + alpha_tr * m_target_26[k]
+                ar_err = 0.40 * ar_err + rng.normal(0.0, 0.018)
+            m_panel[k, mo] = np.clip(mean_m + ar_err, -0.48, 0.48)
 
     pool_shares = np.clip(rng.lognormal(np.log(18e6), 1.85, n_stocks), 1.5e5, 4.5e9)
     tot_margin = pool_shares[:, None] * rng.uniform(0.26, 0.36, (n_stocks, n_months))
@@ -385,24 +448,30 @@ def simulate_world(seed=SEED):
     ])
     slope_mo -= slope_mo.mean()
 
-    # True ticker-date 20-day realized volatility anchored to monthly Ibovespa RV (mean ~22.0%)
     regs_23_26 = [d for d in _REGS_22_26 if d.year >= 2023]
     day_mo_23_26 = np.array([(d.year - 2023) * 12 + (d.month - 1) for d in regs_23_26], dtype=int)
     stock_vol_beta = rng.uniform(0.84, 1.16, n_stocks)
-    stock_vol_beta = stock_vol_beta / np.mean(stock_vol_beta)
+    stock_vol_beta[:360] = 1.004 * stock_vol_beta[:360] / np.mean(stock_vol_beta[:360])
+    stock_vol_beta[360:] = 1.004 * stock_vol_beta[360:] / np.mean(stock_vol_beta[360:])
     base_ibov_day = rv_ibov_mo[12 + day_mo_23_26]
-    # Center cross-sectional average onto 22.0% benchmark so macro-aligned & empirical means converge
     rv_stk_day = np.clip(
         base_ibov_day[:, None] * stock_vol_beta[None, :]
         + rng.normal(0.0, 4.8, (len(regs_23_26), n_stocks)),
         10.0, 46.0,
     )
 
+    # Smooth unbroken power-law fill-count distribution across all 500 equities (0 to ~240 fills, ZERO 11..60 gap!):
+    # Stocks 0..359 decay smoothly from ~240 down to ~8 fills; 140 expansion candidates (360..499) carry 0..8 fills
+    # across 4 years (~0..2 in FY 2026), preventing per-ticker 2026 regression from bypassing B3 BTC lending!
+    ranks_core = np.linspace(0.0, 1.0, 360)
+    w_core_act = np.exp(np.log(240.0) * (1.0 - ranks_core) + np.log(8.5) * ranks_core)
+    w_exp_act = rng.uniform(0.5, 7.5, 140)
+    raw_act = np.concatenate([w_core_act, w_exp_act])
+    p_stock = raw_act / raw_act.sum()
     n_fills = 32000
     f_day = rng.integers(0, len(regs_23_26), n_fills)
     f_mo = day_mo_23_26[f_day]
     f_date_iso = [regs_23_26[i].isoformat() for i in f_day]
-    p_stock = np.where(np.arange(n_stocks) < 340, 0.985 / 340.0, 0.015 / 160.0)
     f_stk = rng.choice(n_stocks, size=n_fills, p=p_stock)
     f_side = rng.choice([-1.0, 1.0], size=n_fills)
     f_rv = rv_stk_day[f_day, f_stk]
@@ -417,26 +486,21 @@ def simulate_world(seed=SEED):
         + rng.normal(0.0, S2_SIGMA, n_fills)
     )
 
-    # Monotonically increasing adverse-selection cost across tiers:
-    #   100M..250M: strongly contrarian core (~205-235 bps/yr vs flat naive ~475 bps/yr)
-    #   300M:       contrarian transition (~265 bps/yr -> S3 drop & S2_over lift 300M > 1.00!)
-    #   350M:       near-neutral transition (~433 bps/yr -> allows S1 alone to lift 350M > 1.00!)
-    #   400M:       heavily crowded mid-cap expansion (~595 bps/yr -> graded S2_AdvSel_400M!)
     tier_adv_share = {
         "BRL_100M": 0.04,
         "BRL_150M": 0.05,
         "BRL_200M": 0.06,
-        "BRL_250M": 0.08,   # 92% contrarian -> ~233 bps/yr (graded S2_AdvSel_250M!)
-        "BRL_300M": 0.14,   # 86% contrarian -> ~265 bps/yr (S3 drop & S2_over lift 300M > 1.05!)
-        "BRL_350M": 0.44,   # 56% contrarian -> ~433 bps/yr
-        "BRL_400M": 0.72,   # 72% adverse    -> ~595 bps/yr (graded S2_AdvSel_400M!)
+        "BRL_250M": 0.08,   # 92% contrarian -> ~230 bps/yr (graded S2_AdvSel_250M)
+        "BRL_300M": 0.12,   # 88% contrarian -> ~253 bps/yr
+        "BRL_350M": 0.38,   # 62% contrarian -> ~402 bps/yr (Drop S1 -> 350M, Drop S3 -> 300M!)
+        "BRL_400M": 0.72,   # 72% adverse    -> ~594 bps/yr (graded S2_AdvSel_400M)
     }
     baskets_2027 = {}
     s2_truth = {}
     for m in MEMBERS:
         stks = np.concatenate([
-            rng.choice(np.arange(0, 340), 20, replace=False),
-            rng.choice(np.arange(340, 500), 140, replace=False),
+            rng.choice(np.arange(0, 360), 20, replace=False),
+            rng.choice(np.arange(360, 500), 140, replace=False),
         ])
         n_adv = int(round(tier_adv_share[m] * len(stks)))
         sides = sign_2026[stks].copy()
@@ -444,12 +508,11 @@ def simulate_world(seed=SEED):
         sides[adv_idx] *= -1.0
         wts = np.full(len(stks), 1.0 / len(stks))
         baskets_2027[m] = (stks, sides, wts)
-        m_true_27 = sign_2026[stks] * base_mag[stks]
         bps_fill = (
             S2_ALPHA0
             + S2_GAMMA_RV * RV_2027_PLAN
             + S2_GAMMA_ABSSLP * abs(SLOPE_2027_FWD)
-            + S2_BETA_3WAY * (m_true_27 * sides * SLOPE_2027_FWD)
+            + S2_BETA_3WAY * (m_target_26[stks] * sides * SLOPE_2027_FWD)
         )
         s2_truth[m] = float(TURNOVER_MULT * np.sum(wts * bps_fill))
 
@@ -463,28 +526,33 @@ def simulate_world(seed=SEED):
         "baskets_2027": baskets_2027,
     }
 
-    # ---------- Process 3: Intraday 8-bar BUY/SELL Resting-Book Reservoir (2022-2026, 1,250 days) ----------
+    # ---------- Process 3: Intraday 8-bar BUY/SELL Resting-Book Reservoir (2022-2026, 1,243 regular days) ----------
     n_days, n_bars = S3_N_DAYS, S3_N_BARS
     disp_patterns = [[0, 3, 6], [1, 4, 7], [0, 2, 5], [1, 3, 6], [0, 4, 7], [2, 5, 7]]
+    gap_patterns = [[0, 1, 3, 4], [1, 2, 4, 5], [2, 3, 5, 6], [0, 1, 4, 5], [1, 2, 5, 6]]
     s3_data = {}
     d0, d1, d2 = S3_DRIFT_TRUE
     for side in S3_SIDES:
         rm, kp, rh = S3_RES_TRUE[side]
-        V = rng.lognormal(np.log(14.0), 0.22, (n_days, n_bars))
+        V = rng.lognormal(np.log(8.5), 0.22, (n_days, n_bars))
         vol = rng.lognormal(np.log(22.0), 0.22, (n_days, n_bars))
         Q = np.zeros((n_days, n_bars))
         for d in range(n_days):
             u = rng.random()
-            if u < 0.52:
+            if u < 0.50:
                 pat = disp_patterns[rng.integers(0, len(disp_patterns))]
                 for b in pat:
-                    Q[d, b] = rng.uniform(1.85, 2.75)
-            elif u < 0.92:
+                    Q[d, b] = rng.uniform(0.95, 1.48)
+            elif u < 0.82:
                 st = rng.integers(0, 7)
-                Q[d, st:st + 2] = rng.uniform(1.85, 2.75, 2)
+                Q[d, st:st + 2] = rng.uniform(1.00, 1.46, 2)
+            elif u < 0.90:
+                pat = gap_patterns[rng.integers(0, len(gap_patterns))]
+                for b in pat:
+                    Q[d, b] = rng.uniform(1.00, 1.44)
             else:
                 st = rng.integers(0, 5)
-                Q[d, st:st + 4] = rng.uniform(1.85, 2.75, 4)
+                Q[d, st:st + 4] = rng.uniform(1.06, 1.48, 4)
         F, U = replay_reservoir(Q, V, rm, kp, rh, noise_sig=S3_CAP_NOISE, rng=rng)
         drift = d0 + d1 * vol + d2 * (U / V) + rng.normal(0.0, S3_DRIFT_NOISE, (n_days, n_bars))
         s3_data[side] = {"V": V, "vol": vol, "Q": Q, "F": F, "U": U, "drift": drift}
@@ -908,10 +976,10 @@ def fit_s3_reservoir(s3, day_start=0, loss="l2", pooled_res=False, drift_mode="p
             elif loss == "l1":
                 return float(np.mean(np.abs(r)))
             elif loss == "huber":
-                dl = 0.08
+                dl = 0.05
                 return float(np.mean(np.where(np.abs(r) <= dl, 0.5 * r * r, dl * (np.abs(r) - 0.5 * dl))))
             raise ValueError(loss)
-        res = minimize(obj, np.log([6.0, 0.42, 0.055]), method="Nelder-Mead", options={"maxiter": 800})
+        res = minimize(obj, np.log([3.3, 0.42, 0.052]), method="Nelder-Mead", options={"maxiter": 800})
         return tuple(np.exp(res.x))
 
     res_params = {}
@@ -1040,7 +1108,7 @@ def s3_shortcuts(s3):
         gb_tr = HistGradientBoostingRegressor(max_iter=200, max_depth=5, random_state=42)
         gb_tr.fit(np.column_stack([Q_tr.ravel(), Q_tr_lag.ravel(), V_tr.ravel(), vol_tr.ravel(), bg_tr.ravel()]),
                   (U_tr * dr_tr / 1e4).ravel())
-        burst_mk = (np.sum(Q_te > 0.0, axis=1) == 4)
+        burst_mk = (np.sum(Q_te > 0.0, axis=1) >= 4)
         act_cost = np.sum(U_te[burst_mk] * dr_te[burst_mk] / 1e4, axis=1)
         rm, kp, rh = g_tr["res_params"][sd]
         b0, b1, b2 = g_tr["drift_params"][sd]

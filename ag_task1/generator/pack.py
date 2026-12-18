@@ -421,7 +421,7 @@ def _build_resting_book_csv(target_dir, s3, regs_22_26, ashes_22_26, rng_pack):
         pre_cut = iso < PUMA_CUTOVER
         for side in core.S3_SIDES:
             for b in range(4, 8):  # bar_idx 5..8
-                V_h = float(rng_pack.lognormal(np.log(11.5), 0.22))
+                V_h = float(rng_pack.lognormal(np.log(7.0), 0.22))
                 vol_h = float(rng_pack.lognormal(np.log(23.5), 0.22))
                 dr_bps = d0 + d1 * vol_h + float(rng_pack.normal(0.0, core.S3_DRIFT_NOISE))
                 if pre_cut:

@@ -14,7 +14,7 @@
   "decision_type": "dial_setting",
   "answer_unit": "currency",
   "scoring_unit": "other",
-  "answer": "Set the CY 2027 AUM deployment ceiling for the Pinheiros IBrX-Alpha Master FIM mandate at BRL 250 million (BRL 250M projected Net Information Ratio 1.156 vs 1.00 inclusive floor; BRL 100M 1.614, BRL 150M 1.662, BRL 200M 1.617 all clear 1.00, whereas BRL 300M drops to 0.853, BRL 350M to 0.715, and BRL 400M to 0.474).",
+  "answer": "Set the CY 2027 AUM deployment ceiling for the Pinheiros IBrX-Alpha Master FIM mandate at BRL 250 million (BRL 250M projected Net Information Ratio 1.146 vs 1.00 inclusive floor; BRL 100M 1.652, BRL 150M 1.703, BRL 200M 1.666 all clear 1.00, whereas BRL 300M drops to 0.877, BRL 350M to 0.653, and BRL 400M to 0.423).",
   "answer_source": "ag_task1/generator/figures.json",
   "gap": [
     "time",
@@ -34,9 +34,9 @@
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "published_series",
+  "context_artifact": "capacity_report",
   "stump_class": "analytical",
-  "analyst_test": "After reconciling CVM CDA audited restatement vintages, the mid-2024 B3 PUMA markout unit transition, Ash Wednesday half-sessions, and 12 B3 ticker migrations, a careful analyst in a hurry forecasts 2027 active volatility with rolling 2026 volatility, GARCH(1,1), macro-volatility OLS, unweighted CVM overlap, or an aggregate-ownership GBDT (missing Greenwood-Thesmar flow-weighted peer-fund co-ownership fragility, raising the ceiling to BRL 350M), forecasts 2027 adverse-selection drag with main-effects OLS, all-2-way OLS, or raw-BTC GBDT (missing the zero-marginal three-way B3 BTC lending parity interaction across rotated tickers, tightening the ceiling to BRL 200M), and forecasts 2027 unfilled-order drag with static unfill rates, marginal per-bar averages, or 1-lag GBDT (missing multi-bar resting-book reservoir depletion and convex excess-demand drift, raising the ceiling to BRL 300M).",
+  "analyst_test": "After reconciling CVM CDA audited restatement vintages, the mid-2024 B3 PUMA markout unit transition, Ash Wednesday half-sessions, and 12 B3 ticker migrations, a careful analyst in a hurry forecasts 2027 active volatility with rolling 2026 volatility, GARCH(1,1), macro-volatility OLS, unweighted CVM overlap, SMLL breadth split, or an aggregate-ownership GBDT (missing Greenwood-Thesmar flow-weighted peer-fund co-ownership fragility under rotating peer regimes, raising the ceiling to BRL 350M), forecasts 2027 adverse-selection drag with main-effects OLS, all-2-way OLS, 2026 per-ticker Ridge, or raw-BTC GBDT (missing the zero-marginal three-way B3 BTC lending parity interaction across rotated tickers, tightening the ceiling to BRL 200M), and forecasts 2027 unfilled-order drag with static unfill rates, marginal per-bar averages, linear/exp burst-position Tobits, or 1-lag/2-lag GBDT (missing multi-bar resting-book reservoir depletion and convex excess-demand drift, raising the ceiling to BRL 300M).",
   "domain_test": "Every decisive quantity is native Brazilian institutional systematic equity portfolio capacity sizing in BRL and annualized bps: Greenwood-Thesmar / Cont-Wagalath CVM peer-fund redemption-flow-weighted co-ownership fragility variance on 80 Brazilian EFPC/FIA/FIM institutional portfolios across 200 IBrX/SMLL equities; five-minute post-fill adverse-selection markout driven by B3 BTC securities-lending margin imbalance interacting with order side and COPOM DI1-to-Selic curve slope across 500 Brazilian equities; and intraday eight-bar resting-book liquidity replenishment reservoir depletion across 1,243 regular B3 sessions under tiered 2027 child-order wave schedules.",
   "layer2_family": "field_method",
   "layer2_pattern": "own:cvm_flow_fragility_variance_b3_btc_three_way_parity_reservoir_net_ir_dial",
@@ -91,7 +91,7 @@
     "deliverable set": "pptx+xlsx"
   },
   "driver": "Sizing the 2027 AUM ceiling for Pinheiros IBrX-Alpha Master FIM against its 1.00 Net Information Ratio floor hinges on three separate structural forces entering a non-additive risk-adjusted ratio: annualized active volatility in the denominator scales with Greenwood-Thesmar redemption-flow-weighted co-ownership fragility across 80 CVM peer funds where aggregate ownership cancels and pension funds dominate unweighted overlap; five-minute markout drag in the numerator follows a zero-marginal three-way lending-imbalance interaction stored only in a separate exchange archive; and multi-bar parent-order schedules drain a daily-reset resting-book depth reservoir.",
-  "driver_concrete": "Pinheiros Asset Management S.A. sets the 2027 ceiling for Pinheiros IBrX-Alpha Master FIM at BRL 250M (Net IR 1.156 vs 1.00 floor; BRL 300M falls to 0.853, BRL 350M to 0.715, BRL 400M to 0.474) by pairing CVM flow-weighted fragility QMLE active volatility (BRL 350M 1,104.9 bps and BRL 400M 1,116.2 bps vs 709.8 bps rolling 2026 vol), B3 BTC three-way parity adverse selection (BRL 250M 231.9 bps and BRL 400M 593.9 bps vs 473.1 bps flat OLS), and daily-reset resting-book reservoir replay unfilled drag (BRL 300M 350.8 bps and BRL 400M 427.0 bps vs 16.5 bps marginal per-bar average).",
+  "driver_concrete": "Pinheiros Asset Management S.A. sets the 2027 ceiling for Pinheiros IBrX-Alpha Master FIM at BRL 250M (Net IR 1.146 vs 1.00 floor; BRL 300M falls to 0.877, BRL 350M to 0.653, BRL 400M to 0.423) by pairing CVM flow-weighted fragility QMLE active volatility (BRL 350M 1,143.5 bps and BRL 400M 1,183.4 bps vs 696.7 bps rolling 2026 vol), B3 BTC three-way parity adverse selection (BRL 250M 228.2 bps and BRL 400M 595.0 bps vs 473.4 bps flat OLS), and daily-reset resting-book reservoir replay unfilled drag (BRL 300M 327.3 bps and BRL 400M 454.3 bps vs 8.2 bps marginal per-bar average).",
   "stump": "Careful analysts and gradient-boosted baselines fail all three independent steps and score 10/100 on v6: forecasting active volatility from rolling 2026 returns, GARCH(1,1), macro-vol OLS, unweighted CVM overlap, or an aggregate-ownership GBDT misses peer-fund flow-weighted fragility and over-allocates to BRL 350M; forecasting adverse selection from OLS, all-2-way OLS, or raw-BTC GBDT misses zero-marginal three-way BTC parity and cuts the ceiling to BRL 200M; and forecasting unfilled drag from static rates, marginal bar averages, or 1-lag GBDT misses multi-bar reservoir depletion and over-allocates to BRL 300M.",
   "chain_signature": [
     "assembly-reconciliation",
@@ -340,7 +340,7 @@
     "ag_task1": "Replaces v5's 6-strategy additive-channel slate and retired state_dependent_observation_intensity CTMC step with a single-mandate non-additive Net Information Ratio AUM ceiling dial driven by Greenwood-Thesmar CVM peer-fund flow-weighted co-ownership fragility variance."
   },
   "skeleton": {
-    "combination_structure": "multiplicative_or_ratio_composition",
+    "combination_structure": "policy_dial_or_rule_optimization",
     "decision_form": "dial_or_cap_setting",
     "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
     "lessons": [
@@ -375,11 +375,11 @@
       "unused_distractor"
     ]
   },
-  "one_fact_test": "Naming any single mechanism rescues at most one-third of results and still fails the ceiling dial: computing unweighted CVM peer-fund overlap misses the 363x flow-variance spread between EFPC pensions and daily-liquidity FIMs (0% of Step 1, raises ceiling to BRL 300M); linking B3 BTC balances with 4-year average positioning misses mid-sample positioning sign reversals (0% of Step 2, lowers ceiling to BRL 200M); and replaying reservoir unfilled volumes at unconditional mean drift misses convex excess-demand drift coupling (0% of Step 3, raises ceiling to BRL 300M).",
+  "one_fact_test": "Naming any single mechanism rescues at most one-third of results and still fails the ceiling dial: computing unweighted CVM peer-fund overlap misses the 350x+ flow-variance spread between EFPC pensions and daily-liquidity FIMs (0% of Step 1, raises ceiling to BRL 300M); linking B3 BTC balances with 4-year average positioning misses mid-sample positioning sign reversals (0% of Step 2, lowers ceiling to BRL 200M); and replaying reservoir unfilled volumes at unconditional mean drift misses convex excess-demand drift coupling (0% of Step 3, raises ceiling to BRL 300M).",
   "strategy_label": "UNTESTED",
   "doctrine": "independent-steps-2026-12-07",
   "depth_level": 5,
   "mechanism_source": "design_note",
-  "notes": "v6 complete structural rebuild after 2026-12-13 duplicate/template return of v5: single flagship Brazilian systematic equity mandate (Pinheiros IBrX-Alpha Master FIM) setting ONE CY 2027 AUM ceiling dial (BRL 250M) via non-additive Net Information Ratio floor (>= 1.00) with combination_structure=multiplicative_or_ratio_composition, decision_form=dial_or_cap_setting, pptx+xlsx deliverables, 6-format pack (csv+db+ndjson+pdf+tsv+xlsx), 0/4 boilerplate cleaning tells, 0 closeout boilerplate, and brand-new Step 1 open lesson cvm_coownership_flow_fragility_variance paired with empirically undefeated unique v5 Steps 2 & 3 (exposure_seen_only_in_linked_record, device_setting_replay). CORE PASS level 5 (35/35) on SEED=6109 with 0/1,728 Cartesian flips and 10/100 on reflex/rigorous/cutoff/generous/hedge routes.",
+  "notes": "v6.1 hardened rebuild (after v6 Run 1 triage flagged Step 3 6.0x vs 250-session wave-turnover conflict and Step 1 rank-4 N_eff backdoor R265): single flagship Brazilian systematic equity mandate (Pinheiros IBrX-Alpha Master FIM) setting ONE CY 2027 AUM ceiling dial (BRL 250M) via non-additive Net Information Ratio floor (>= 1.00) with combination_structure=policy_dial_or_rule_optimization, decision_form=dial_or_cap_setting, pptx+xlsx deliverables, 6-format pack (csv+db+ndjson+pdf+tsv+xlsx), exact 12.0x turnover === 250-session daily wave accounting identity, rotating 3-subspace full-rank Step 1 CVM flow-fragility (rank 67/67, |corr(N_eff, Phi)| < 0.10), unbroken smooth Step 2 fill counts & realistic mid-sample BTC rotation, and 5/6/7-bar Step 3 reservoir replay. CORE PASS level 5 (35/35) on SEED=6109 with 0/1,728 Cartesian flips and 10/100 on reflex/rigorous/cutoff/generous/hedge routes.",
   "registered": "2026-12-17T19:43:41Z"
 }

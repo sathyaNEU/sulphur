@@ -59,7 +59,8 @@ def compute_all():
         "ir_floor": 1.00,
         "gross_alpha_bps": 1600.0,
         "fixed_fee_brl_m": 2.00,
-        "turnover_mult": 6.0,
+        "turnover_mult": core.TURNOVER_MULT,
+        "turnover_per_side": core.TURNOVER_MULT / 2.0,
         "trading_days_2027": 250,
         "tiers": {
             row["tier"]: {
@@ -97,12 +98,25 @@ def compute_all():
                 diag["s1_fund_classes"]["MULTIMERCADO_D1"]["mean_flow_var_pct2"]
                 / max(diag["s1_fund_classes"]["PENSION_EFPC"]["mean_flow_var_pct2"], 1e-9)
             ),
+            "s1_unwt_pen_fim_ratio": _r1(diag["s1_unwt_pen_fim_ratio"]),
+            "s1_rank_w_combined": int(diag["s1_rank_w_combined"]),
+            "s1_corr_neff_phi": _r3(diag["s1_corr_neff_phi"]),
             "s2_rmse_main_bps": _r2(diag["s2_rmse_main_bps"]),
             "s2_rmse_3way_bps": _r2(diag["s2_rmse_3way_bps"]),
             "s2_rmse_ratio": _r1(diag["s2_rmse_ratio"]),
+            "s2_btc_corr_23_26": _r3(diag["s2_btc_corr_23_26"]),
+            "s2_250m_contrarian_pct": _r1(diag["s2_250m_contrarian_pct"]),
+            "s2_400m_crowded_pct": _r1(diag["s2_400m_crowded_pct"]),
             "s3_rmse_gbdt_brl_m": round(diag["s3_burst_rmse_gbdt_brl_m"], 5),
             "s3_rmse_res_brl_m": round(diag["s3_burst_rmse_res_brl_m"], 5),
             "s3_rmse_ratio": _r1(diag["s3_burst_rmse_ratio"]),
+            "s3_n_burst_2026_side_sessions": int(diag["s3_n_burst_2026_side_sessions"]),
+            "sf13_turnover_wave_max_diff_bps": _r3(diag["sf13_turnover_wave_max_diff_bps"]),
+            "s3_det_250M": _r1(diag["s3_det_mean_v"]["BRL_250M"]),
+            "s3_det_300M": _r1(diag["s3_det_mean_v"]["BRL_300M"]),
+            "s3_det_400M": _r1(diag["s3_det_mean_v"]["BRL_400M"]),
+            "s3_det_ir_250M": _r3(diag["s3_det_ir"]["BRL_250M"]),
+            "s3_det_ir_300M": _r3(diag["s3_det_ir"]["BRL_300M"]),
         },
         "shortcuts_1dp": {
             "s1_rolling_2026": _r1(res["shortcuts"]["s1"]["rolling_2026"]["BRL_350M"]),
@@ -111,6 +125,8 @@ def compute_all():
             "s1_macro": _r1(res["shortcuts"]["s1"]["macro"]["BRL_350M"]),
             "s1_unweighted_350M": _r1(res["shortcuts"]["s1"]["unweighted"]["BRL_350M"]),
             "s1_unweighted_400M": _r1(res["shortcuts"]["s1"]["unweighted"]["BRL_400M"]),
+            "s1_5yr_cvm_350M": _r1(diag["s1_5yr_cvm_vols"]["BRL_350M"]),
+            "s1_5yr_cvm_400M": _r1(diag["s1_5yr_cvm_vols"]["BRL_400M"]),
             "s1_gbdt_350M": _r1(res["shortcuts"]["s1"]["gbdt"]["BRL_350M"]),
             "s1_gbdt_400M": _r1(res["shortcuts"]["s1"]["gbdt"]["BRL_400M"]),
             "s2_main_ols_250M": _r1(res["shortcuts"]["s2"]["main_ols"]["BRL_250M"]),
@@ -190,8 +206,7 @@ def compute_all():
     d3_ans = _dial_label(rt["drop_S3"]["dial"])
     a1_ans = _dial_label(rt["drop_S2_S3"]["dial"])   # S1 fixed alone on reflex
     a2_ans = _dial_label(rt["drop_S1_S3"]["dial"])   # S2 fixed alone on reflex
-    # S3 fixed alone on reflex: S1+S2 dropped -> misclassifies 350M >= 1.00 while 300M < 1.00
-    a3_ans = f"BRL 250M (non-monotonic 350M={rt['drop_S1_S2']['ir']['BRL_350M']:.3f})"
+    a3_ans = _dial_label(rt["drop_S1_S2"]["dial"])   # S3 fixed alone on reflex
 
     gf_list = [{"name": vr["label"], "answer": _dial_label(vr["dial"])} for vr in res["valid_routes"]]
     perturbs = []

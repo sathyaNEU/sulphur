@@ -216,25 +216,37 @@ def verify_independent():
                 V[i, b], vol[i, b], Q[i, b], F[i, b], U[i, b], dr[i, b] = reg_by_side[sd][(td, b)]
         mats[sd] = (V, vol)
         mk = Q > 0.0
-        r_opt = minimize(
-            lambda th: float(np.mean((_sim_res(Q, V, *np.exp(th))[0][mk] - F[mk]) ** 2)),
-            np.log([6.0, 0.42, 0.055]), method="Nelder-Mead", options={"maxiter": 800},
-        )
-        res_p[sd] = tuple(np.exp(r_opt.x))
+        best_r = None
+        for init_p in ([2.5, 0.45, 0.050], [3.3, 0.42, 0.052], [4.2, 0.40, 0.055]):
+            cand = minimize(
+                lambda th: float(np.mean((_sim_res(Q, V, *np.exp(th))[0][mk] - F[mk]) ** 2)),
+                np.log(init_p), method="Nelder-Mead", options={"maxiter": 1000},
+            )
+            if best_r is None or cand.fun < best_r.fun:
+                best_r = cand
+        res_p[sd] = tuple(np.exp(best_r.x))
         dr_X.append(np.column_stack([np.ones(V.size), vol.ravel(), (U / V).ravel()]))
         dr_y.append(dr.ravel())
     bd = np.linalg.lstsq(np.vstack(dr_X), np.concatenate(dr_y), rcond=None)[0]
 
     s3_unf = {}
     for m in tiers:
+        # Exact accounting identity: 250 sessions * (BUY + SELL waves) === planned annual gross turnover
+        assert abs(tdays_27 * (float(np.sum(waves[m]["BUY"])) + float(np.sum(waves[m]["SELL"]))) - turn * tier_aum[m]) < 1e-6, f"Wave-turnover mismatch on {m}"
         cost_m = 0.0
+        num_bps = 0.0
+        den_q = 0.0
         for sd in ("BUY", "SELL"):
             V, vol = mats[sd]
             Q27 = np.tile(waves[m][sd], (nd, 1))
             _, U27 = _sim_res(Q27, V, *res_p[sd])
             dr27 = bd[0] + bd[1] * vol + bd[2] * (U27 / V)
             cost_m += float(np.sum(U27 * dr27 / 1e4) * (tdays_27 / nd))
+            num_bps += float(np.sum(U27 * dr27))
+            den_q += float(np.sum(Q27))
         s3_unf[m] = 10000.0 * cost_m / tier_aum[m]
+        c_turn_norm = turn * (num_bps / den_q)
+        assert abs(s3_unf[m] - c_turn_norm) < 1e-6, f"250d vs turnover-scaled mismatch on {m}: {s3_unf[m]} vs {c_turn_norm}"
 
     # 8. Combine & compare every single figure against figures.json
     max_diff_bps = 0.0

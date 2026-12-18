@@ -95,7 +95,7 @@ def build_policy_pdf(target_dir):
                     [_P("Parameter", s["th"]), _P("Policy Value", s["th"]), _P("Basis and Operational Definition", s["th"])],
                     [_P("Gross Alpha Charter Target", s["td"]), _P("1,600.0 bps/yr", s["td"]), _P("Validated pre-cost systematic signal research alpha (16.00%/yr)", s["td"])],
                     [_P("Fixed Equity Platform Fee", s["td"]), _P("BRL 2.00M/yr", s["td"]), _P("B3 DMA, colocation, and clearing overhead (20,000 / K bps/yr)", s["td"])],
-                    [_P("Planned Annual Gross Turnover", s["td"]), _P("6.0x AUM/yr", s["td"]), _P("Two-way equity rebalancing volume across each tier's target basket", s["td"])],
+                    [_P("Planned Annual Gross Turnover", s["td"]), _P("12.0x AUM/yr", s["td"]), _P("Two-way equity rebalancing volume across each tier's target basket (6.0x per side, matching the 250-session daily wave schedule)", s["td"])],
                     [_P("CY 2027 Trading Sessions", s["td"]), _P("250 sessions", s["td"]), _P("Official B3 annualization convention for calendar year 2027", s["td"])],
                     [_P("Inclusive Minimum Net IR Floor", s["td"]), _P("1.00", s["td"]), _P("Must hold at K* and every lower authorized tier K <= K*", s["td"])],
                 ],
@@ -107,9 +107,11 @@ def build_policy_pdf(target_dir):
             "Each tier's CY 2027 capacity assessment must quantify three forward components in annualized bps/yr of AUM "
             "consistent with the target portfolio allocations, execution baskets, and intraday trading schedules filed in "
             "the CY 2027 capacity plan: (i) projected 2027 annualized active return volatility sigma_active_2027(K); "
-            "(ii) projected 2027 post-fill five-minute adverse-selection markout drag c_adv(K) at 6.0x annual gross turnover; "
+            "(ii) projected 2027 post-fill five-minute adverse-selection markout drag c_adv(K) at 12.0x annual gross turnover; "
             "and (iii) projected 2027 intraday unfilled-order opportunity drag c_unfill(K) across the tier's scheduled "
-            "buy and sell execution waves. Fixed platform overhead scales inversely with AUM as 20,000 / K bps/yr. "
+            "buy and sell execution waves. Each tier's filed daily BUY and SELL wave schedule in pinheiros_2027_capacity_plan.xlsx "
+            "executes across all 250 CY 2027 B3 trading sessions, aggregating identically to 12.0x planned annual gross two-way "
+            "turnover (6.0x per side). Fixed platform overhead scales inversely with AUM as 20,000 / K bps/yr. "
             "CY 2027 forward active-risk and execution-cost projections evaluate equity volatility and rate-curve slope at "
             "the year-end forward benchmarks filed in pinheiros_2027_capacity_plan.xlsx.",
             s["body"],

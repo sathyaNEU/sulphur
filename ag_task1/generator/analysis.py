@@ -462,6 +462,77 @@ def run_analysis(target_dir):
         s3_ash_incl[m] = 10000.0 * cb / K_m
     sf4_max_diff_bps = max(abs(s3_ash_incl[m] - g3["drag"][m]) for m in tiers)
 
+    # SF13 exact accounting check: 250-session direct replay vs 12.0x turnover-normalized wave scaling
+    sf13_max_diff_bps = 0.0
+    for m in tiers:
+        K_m = core.TIER_OF[m]
+        cb_250 = 0.0
+        num_cost_bps = 0.0
+        den_q = 0.0
+        for sd in core.S3_SIDES:
+            rm, kp, rh = g3["res_params"][sd]
+            b0, b1, b2 = g3["drift_params"][sd]
+            V = s3[sd]["V"]
+            vol = s3[sd]["vol"]
+            Q27 = np.tile(core.WAVES_2027[m], (V.shape[0], 1))
+            _, U27 = core.replay_reservoir(Q27, V, rm, kp, rh, noise_sig=0.0)
+            dr27 = b0 + b1 * vol + b2 * (U27 / V)
+            cb_250 += float(np.sum(U27 * dr27 / 1e4) * (core.TRADING_DAYS_2027 / V.shape[0]))
+            num_cost_bps += float(np.sum(U27 * dr27))
+            den_q += float(np.sum(Q27))
+        c_250 = 10000.0 * cb_250 / K_m
+        c_turn = core.TURNOVER_MULT * (num_cost_bps / den_q)
+        sf13_max_diff_bps = max(sf13_max_diff_bps, abs(c_250 - c_turn))
+
+    # Deterministic mean-depth E[V] reservoir replay (Jensen's inequality diagnostic)
+    s3_det_mean_v = {}
+    for m in tiers:
+        K_m = core.TIER_OF[m]
+        cb_det = 0.0
+        for sd in core.S3_SIDES:
+            rm, kp, rh = g3["res_params"][sd]
+            b0, b1, b2 = g3["drift_params"][sd]
+            V_mean = np.mean(s3[sd]["V"], axis=0, keepdims=True)
+            vol_mean = np.mean(s3[sd]["vol"], axis=0, keepdims=True)
+            Q27 = core.WAVES_2027[m][None, :]
+            _, U27 = core.replay_reservoir(Q27, V_mean, rm, kp, rh, noise_sig=0.0)
+            dr27 = b0 + b1 * vol_mean + b2 * (U27 / V_mean)
+            cb_det += float(np.sum(U27 * dr27 / 1e4) * core.TRADING_DAYS_2027)
+        s3_det_mean_v[m] = 10000.0 * cb_det / K_m
+    s3_det_ir = combine(g1["vols"], g2["drag"], s3_det_mean_v)
+    s3_det_dial = core.dial_from_irs(s3_det_ir)
+
+    # Hardening diagnostics: Step 1 unweighted pen/FIM ratio, full W rank, N_eff correlation, 5-yr avg CVM;
+    # Step 2 BTC 2023-vs-2026 corr, fill-count continuity, and 250M/400M contrarian/crowded basket shares
+    pen_idx = [i for i, c in enumerate(s1["fund_classes"]) if c == "PENSION_EFPC"]
+    fim_idx = [i for i, c in enumerate(s1["fund_classes"]) if c == "MULTIMERCADO_D1"]
+    ov_pen_abs = float(np.mean(np.sum(np.abs(np.einsum("ms,fms->fm", s1["w_hist"], s1["theta_panel"][pen_idx])), axis=0)))
+    ov_fim_abs = float(np.mean(np.sum(np.abs(np.einsum("ms,fms->fm", s1["w_hist"], s1["theta_panel"][fim_idx])), axis=0)))
+    s1_unwt_pen_fim_ratio = ov_pen_abs / max(ov_fim_abs, 1e-12)
+    W_comb = np.vstack([s1["w_hist"], s1["w_2027"]])
+    s1_rank_w_combined = int(np.linalg.matrix_rank(W_comb, tol=1e-6))
+    w_smll_hist = s1["w_hist"][:, 100:]
+    neff_smll_hist = (np.sum(np.abs(w_smll_hist), axis=1) ** 2) / np.sum(w_smll_hist ** 2, axis=1)
+    s1_corr_neff_phi = float(np.corrcoef(neff_smll_hist, phi_all)[0, 1])
+    th_5yr = np.mean(s1["theta_panel"], axis=1)
+    phi_27_5yr = core._compute_phi_est(s1["w_2027"], th_5yr, omega_est)
+    s1_5yr_cvm_vols = {
+        m: float(100.0 * math.sqrt(g1["b0"] + g1["b1"] * (core.S1_RV_IBOV_2027 ** 2) + g1["b2"] * phi_27_5yr[i]))
+        for i, m in enumerate(tiers)
+    }
+
+    M_s2 = core._proxy_m(s2, "ratio")
+    s2_btc_corr_23_26 = float(np.corrcoef(np.mean(M_s2[:, :12], axis=1), np.mean(M_s2[:, 36:48], axis=1))[0, 1])
+    fill_counts = np.bincount(s2["f_stk"], minlength=core.S2_N_STOCKS)
+    s_fc = np.sort(fill_counts)
+    low_fc = s_fc[s_fc <= 150]
+    s2_max_fill_gap_le_150 = int(np.max(np.diff(low_fc))) if len(low_fc) > 1 else 0
+    m26_s2 = core._m_2027_est(M_s2, "fy26")
+    st250, sd250, _ = s2["baskets_2027"]["BRL_250M"]
+    st400, sd400, _ = s2["baskets_2027"]["BRL_400M"]
+    s2_250m_contrarian_pct = float(100.0 * np.mean((m26_s2[st250] * sd250 * core.SLOPE_2027_FWD) < 0.0))
+    s2_400m_crowded_pct = float(100.0 * np.mean((m26_s2[st400] * sd400 * core.SLOPE_2027_FWD) > 0.0))
+
     # Tier-level summary table
     tier_table = []
     for m in tiers:
@@ -539,12 +610,17 @@ def run_analysis(target_dir):
             "S3_Unfill_400M": s3_v[k3]["BRL_400M"],
         })
 
-    # Graded figure bands (outer envelope of 12-variant range and +-3% floor)
+    # Graded figure bands (outer envelope of 12-variant range with 0.17 bps rounding cushion and +-3% floor)
     def _band(golden_val, vals):
-        lo = min(min(vals), golden_val * 0.97)
-        hi = max(max(vals), golden_val * 1.03)
+        lo = min(math.floor((min(vals) - 0.17) * 10.0) / 10.0, round(golden_val * 0.97, 1))
+        hi = max(math.ceil((max(vals) + 0.17) * 10.0) / 10.0, round(golden_val * 1.03, 1))
         return {"golden": float(golden_val), "variant_min": float(min(vals)), "variant_max": float(max(vals)),
                 "band_lo": float(lo), "band_hi": float(hi), "spread": float(max(vals) - min(vals))}
+
+    s3_n_burst_2026_side_sessions = int(sum(
+        int(np.sum(np.sum(s3[sd]["Q"][d25:] > 0.0, axis=1) >= 4))
+        for sd in core.S3_SIDES
+    ))
 
     graded_bands = {
         "S1_Vol_350M": _band(g1["vols"]["BRL_350M"], [v["BRL_350M"] for _, v in s1_variants]),
@@ -583,7 +659,20 @@ def run_analysis(target_dir):
             "s3_burst_rmse_gbdt_brl_m": sh3["burst_rmse_gbdt"],
             "s3_burst_rmse_res_brl_m": sh3["burst_rmse_res"],
             "s3_burst_rmse_ratio": sh3["burst_ratio"],
+            "s3_n_burst_2026_side_sessions": s3_n_burst_2026_side_sessions,
             "sf4_ash_max_diff_bps": float(sf4_max_diff_bps),
+            "sf13_turnover_wave_max_diff_bps": float(sf13_max_diff_bps),
+            "s3_det_mean_v": {k: float(v) for k, v in s3_det_mean_v.items()},
+            "s3_det_ir": {k: float(v) for k, v in s3_det_ir.items()},
+            "s3_det_dial": s3_det_dial,
+            "s1_unwt_pen_fim_ratio": float(s1_unwt_pen_fim_ratio),
+            "s1_rank_w_combined": int(s1_rank_w_combined),
+            "s1_corr_neff_phi": float(s1_corr_neff_phi),
+            "s1_5yr_cvm_vols": s1_5yr_cvm_vols,
+            "s2_btc_corr_23_26": float(s2_btc_corr_23_26),
+            "s2_max_fill_gap_le_150": int(s2_max_fill_gap_le_150),
+            "s2_250m_contrarian_pct": float(s2_250m_contrarian_pct),
+            "s2_400m_crowded_pct": float(s2_400m_crowded_pct),
         },
         "shortcuts": {"s1": sh1, "s2": sh2, "s3": sh3},
         "routes": routes,

@@ -441,7 +441,7 @@ def build_golden_xlsx(fig, out_path):
         for ci in range(1, 4):
             ws3.cell(row=r, column=ci).border = st["border"]
 
-    ws3["A15"] = "3. Projected CY 2027 Adverse-Selection Markout Drag by Capacity Tier (6.0x Annual Turnover)"
+    ws3["A15"] = f"3. Projected CY 2027 Adverse-Selection Markout Drag by Capacity Tier ({core.TURNOVER_MULT:.1f}x Annual Turnover)"
     ws3["A15"].font = st["sec"]
     _set_header_row(ws3, 16, [
         "Authorized Tier", "Three-Way BTC Parity (bps/yr)", "Per-Fill Avg Markout (bps)",
@@ -553,7 +553,7 @@ def build_golden_xlsx(fig, out_path):
     pol_rows = [
         ("Gross Alpha Charter Target", core.GROSS_ALPHA_CHARTER_BPS, "bps/yr"),
         ("Fixed Equity Platform Fee", core.FIXED_PLATFORM_FEE_BRL_M, "BRL M/yr"),
-        ("Planned Annual Gross Turnover", core.TURNOVER_MULT, "x AUM/yr"),
+        ("Planned Annual Gross Turnover", core.TURNOVER_MULT, "x AUM/yr (6.0x per side)"),
         ("CY 2027 Trading Sessions", core.TRADING_DAYS_2027, "sessions/yr"),
         ("Inclusive Minimum Net IR Floor", core.IR_FLOOR, "ratio"),
         ("Forward DI1-SELIC Curve Slope", core.SLOPE_2027_FWD, "bps (30 Dec 2026 close)"),
@@ -571,7 +571,7 @@ def build_golden_xlsx(fig, out_path):
 
     ws5["A12"] = "Authorized Capacity Tiers and Planned 2027 Per-Side 8-Bar Wave Schedules (BRL M/bar)"
     ws5["A12"].font = st["sec"]
-    _set_header_row(ws5, 13, ["Tier", "AUM (BRL M)", "B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8", "Daily/Side (BRL M)"], st)
+    _set_header_row(ws5, 13, ["Tier", "AUM (BRL M)", "B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8", "Daily/Side (BRL M)", "Annual 2-Way (BRL M)"], st)
     for idx, row in enumerate(tiers):
         r = 14 + idx
         m = row["tier"]
@@ -584,7 +584,10 @@ def build_golden_xlsx(fig, out_path):
         tot_c = ws5.cell(row=r, column=11, value=f"=SUM(C{r}:J{r})")
         tot_c.font = st["bold"]
         tot_c.number_format = "0.00"
-        for ci in range(1, 12):
+        ann_c = ws5.cell(row=r, column=12, value=f"=2*$B$7*K{r}")
+        ann_c.font = st["bold"]
+        ann_c.number_format = "#,##0.0"
+        for ci in range(1, 13):
             ws5.cell(row=r, column=ci).border = st["border"]
 
     ws5["A23"] = "B3 Corporate-Action Ticker Migrations Resolved (from pinheiros_mandate_backtest_2022_2026.db)"
@@ -608,7 +611,7 @@ def build_golden_xlsx(fig, out_path):
         ws5.cell(row=39 + idx, column=1, value=txt).font = st["note"]
 
     ws5.freeze_panes = "A4"
-    for ci, w in enumerate([32, 16, 12, 12, 12, 12, 12, 12, 12, 12, 18], start=1):
+    for ci, w in enumerate([32, 16, 12, 12, 12, 12, 12, 12, 12, 12, 18, 22], start=1):
         ws5.column_dimensions[get_column_letter(ci)].width = w
 
     wb.save(out_path)
@@ -653,7 +656,7 @@ def _make_chart_net_ir(fig):
                 ha="center", va="bottom", fontsize=8.8,
                 fontweight="bold" if row["tier"] in ("BRL_250M", "BRL_300M") else "normal",
                 color="#0F6B7A" if row["tier"] == "BRL_250M" else ("#C53030" if val < 1.0 else "#1A202C"))
-    ax.set_ylim(0, 1.95)
+    ax.set_ylim(0, 1.98)
     ax.set_ylabel("Projected CY 2027 Net Information Ratio", fontsize=9.5, fontweight="bold", color="#1B365D")
     ax.set_xlabel("Authorized AUM Capacity Tier (BRL)", fontsize=9.5, fontweight="bold", color="#1B365D")
     ax.spines["top"].set_visible(False)
@@ -686,7 +689,7 @@ def _make_chart_s1_placebo(fig):
         ax.text(xi - 0.18, rv - 22, f"{rv:,.0f}", ha="center", va="top", fontsize=8.3, color="white", fontweight="bold")
     ax.set_xticks(x)
     ax.set_xticklabels([f"{lb}\n(12 mo)" for lb in labels], fontsize=8.8)
-    ax.set_ylim(500, 1450)
+    ax.set_ylim(500, max(1450, int(max(real_v + frag_v) // 100 + 2) * 100))
     ax.set_ylabel("Annualized Active Volatility (bps/yr)", fontsize=9.5, fontweight="bold", color="#1B365D")
     ax.set_xlabel("Historical CVM Flow-Fragility Quintile (2022-2026)", fontsize=9.5, fontweight="bold", color="#1B365D")
     ax.spines["top"].set_visible(False)
@@ -743,7 +746,7 @@ def _make_chart_s3_reservoir(fig):
             ax.text(xi - w, gv + 8, f"{gv:.0f}", ha="center", va="bottom", fontsize=8.2, fontweight="bold", color="#C53030")
     ax.set_xticks(x)
     ax.set_xticklabels(labels, fontsize=8.8)
-    ax.set_ylim(0, 520)
+    ax.set_ylim(0, 540)
     ax.set_ylabel("Projected CY 2027 Unfilled-Order Drag (bps/yr)", fontsize=9.2, fontweight="bold", color="#1B365D")
     ax.set_xlabel("Authorized AUM Capacity Tier (BRL)", fontsize=9.2, fontweight="bold", color="#1B365D")
     ax.spines["top"].set_visible(False)
@@ -944,7 +947,7 @@ def build_golden_pptx(fig, out_path):
     # Binding Recommendation Callout Box
     _add_card(s1, 0.65, 4.78, 12.02, 1.85, "BINDING RECOMMENDATION FOR TRUSTEE RESOLUTION", [
         "Approve a CY 2027 AUM deployment ceiling of BRL 250 million for Pinheiros IBrX-Alpha Master FIM and decline the BRL 300M, BRL 350M, and BRL 400M tiers.",
-        f"Across BRL 100M-250M, net post-cost alpha ({tt['BRL_250M']['net_alpha_bps']:,.1f} bps/yr at 250M) comfortably exceeds annualized active volatility ({tt['BRL_250M']['s1_active_vol_bps']:,.1f} bps/yr). Beyond BRL 250M, consecutive 5-bar and 6-bar afternoon waves lift unfilled opportunity drag to {tt['BRL_300M']['s3_unfill_bps']:,.1f}-{tt['BRL_400M']['s3_unfill_bps']:,.1f} bps/yr, peer-fund FIM co-ownership raises active volatility to {tt['BRL_350M']['s1_active_vol_bps']:,.1f}-{tt['BRL_400M']['s1_active_vol_bps']:,.1f} bps/yr, and crowded rotated tickers push adverse selection to {tt['BRL_400M']['s2_adv_sel_bps']:,.1f} bps/yr.",
+        f"Across BRL 100M-250M, net post-cost alpha ({tt['BRL_250M']['net_alpha_bps']:,.1f} bps/yr at 250M) comfortably exceeds annualized active volatility ({tt['BRL_250M']['s1_active_vol_bps']:,.1f} bps/yr). Beyond BRL 250M, consecutive 5-bar, 6-bar, and 7-bar waves lift unfilled opportunity drag to {tt['BRL_300M']['s3_unfill_bps']:,.1f}-{tt['BRL_400M']['s3_unfill_bps']:,.1f} bps/yr, peer-fund FIM co-ownership raises active volatility to {tt['BRL_350M']['s1_active_vol_bps']:,.1f}-{tt['BRL_400M']['s1_active_vol_bps']:,.1f} bps/yr, and crowded rotated tickers push adverse selection to {tt['BRL_400M']['s2_adv_sel_bps']:,.1f} bps/yr.",
     ], accent=RGB_NAVY, bg=RGB_WHITE)
 
     tb_f1 = s1.shapes.add_textbox(Inches(0.65), Inches(7.05), Inches(12.0), Inches(0.28))
@@ -986,7 +989,7 @@ def build_golden_pptx(fig, out_path):
     s3.shapes.add_picture(_make_chart_s1_placebo(fig), Inches(0.50), Inches(1.25), width=Inches(7.35))
     _add_card(s3, 8.05, 1.30, 4.75, 2.55, "WHY STANDARD VOLATILITY MODELS FAIL", [
         f"Calm 2026 returns ({sc['s1_rolling_2026']:,.1f} bps) and GARCH(1,1) ({sc['s1_garch']:,.1f} bps) miss 2027 SMLL crowding.",
-        f"45 EFPC pension funds dominate unweighted overlap 12:1, yet 20 daily-liquidity FIMs carry {dr['s1_fim_vs_pension_var_ratio']:.0f}x higher flow variance.",
+        f"45 EFPC pension funds dominate unweighted overlap {dr['s1_unwt_pen_fim_ratio']:.1f}:1, yet 20 daily-liquidity FIMs carry {dr['s1_fim_vs_pension_var_ratio']:.0f}x higher flow variance.",
         f"Placebo quintile R^2 = {dr['s1_r2_full_pct']:.1f}% for flow-weighted fragility vs {dr['s1_r2_unweighted_pct']:.1f}% unweighted and {dr['s1_r2_macro_pct']:.1f}% macro-only.",
     ], accent=RGB_NAVY)
     _add_card(s3, 8.05, 4.05, 4.75, 2.80, "CY 2027 VOLATILITY & DECISION IMPACT", [
@@ -1010,9 +1013,9 @@ def build_golden_pptx(fig, out_path):
         f"Held-out 2026 directional high-|slope| RMSE falls {dr['s2_rmse_ratio']:.1f}x ({dr['s2_rmse_main_bps']:.2f} to {dr['s2_rmse_3way_bps']:.2f} bps).",
     ], accent=RGB_NAVY)
     _add_card(s4, 8.05, 4.10, 4.75, 2.75, "DECISION IMPACT ON BRL 250M & BRL 400M", [
-        f"At BRL 250M (92% contrarian against -110 bps DI1 slope), drag is {tt['BRL_250M']['s2_adv_sel_bps']:,.1f} bps/yr vs {sc['s2_main_ols_250M']:,.1f} bps flat OLS.",
+        f"At BRL 250M ({dr['s2_250m_contrarian_pct']:.1f}% contrarian against -110 bps DI1 slope), drag is {tt['BRL_250M']['s2_adv_sel_bps']:,.1f} bps/yr vs {sc['s2_main_ols_250M']:,.1f} bps flat OLS.",
         f"Ignoring BTC parity overstates 250M cost by {sc['s2_main_ols_250M']-tt['BRL_250M']['s2_adv_sel_bps']:,.1f} bps, cutting 250M Net IR to {fig['display']['route_irs_3dp']['drop_S2_250M']:.3f} (wrong BRL 200M ceiling).",
-        f"At BRL 400M (72% crowded), drag surges to {tt['BRL_400M']['s2_adv_sel_bps']:,.1f} bps/yr vs {sc['s2_main_ols_400M']:,.1f} bps flat OLS and {sc['s2_gbdt_400M']:,.1f} bps raw-BTC GBDT.",
+        f"At BRL 400M ({dr['s2_400m_crowded_pct']:.1f}% crowded), drag surges to {tt['BRL_400M']['s2_adv_sel_bps']:,.1f} bps/yr vs {sc['s2_main_ols_400M']:,.1f} bps flat OLS and {sc['s2_gbdt_400M']:,.1f} bps raw-BTC GBDT.",
     ], accent=RGB_TEAL)
 
     # ---- Slide 5: Step 3 — Intraday Resting-Book Reservoir Replay ----
@@ -1031,8 +1034,8 @@ def build_golden_pptx(fig, out_path):
         f"2026 4-bar burst-day RMSE drops {dr['s3_rmse_ratio']:.1f}x vs 1-lag GBDT ({dr['s3_rmse_res_brl_m']:.5f} vs {dr['s3_rmse_gbdt_brl_m']:.5f} BRL M/day).",
     ], accent=RGB_CORAL)
     _add_card(s5, 8.05, 4.10, 4.75, 2.75, "WHY BRL 300M BREACHES THE 1.00 FLOOR", [
-        f"BRL 100M-200M dispersed waves refill fully between bars (0.0 bps drag); BRL 250M split pairs cost only {tt['BRL_250M']['s3_unfill_bps']:,.1f} bps/yr.",
-        f"BRL 300M's 5-bar afternoon burst drains depth to {tt['BRL_300M']['s3_unfill_bps']:,.1f} bps/yr; BRL 400M's 6-bar burst hits {tt['BRL_400M']['s3_unfill_bps']:,.1f} bps/yr.",
+        f"BRL 100M-200M dispersed waves refill fully between bars (0.0-0.2 bps drag); BRL 250M split pairs cost {tt['BRL_250M']['s3_unfill_bps']:,.1f} bps/yr.",
+        f"BRL 300M's 5-bar burst drains depth to {tt['BRL_300M']['s3_unfill_bps']:,.1f} bps/yr; BRL 350M's 6-bar hits {tt['BRL_350M']['s3_unfill_bps']:,.1f} and BRL 400M's 7-bar hits {tt['BRL_400M']['s3_unfill_bps']:,.1f} bps/yr.",
         f"Marginal bar averages ({sc['s3_marginal_300M']:,.1f} bps) or 1-lag GBDT ({sc['s3_gbdt_1lag_300M']:,.1f} bps) lift 300M Net IR to {fig['display']['route_irs_3dp']['drop_S3_300M']:.3f} (wrong BRL 300M ceiling).",
     ], accent=RGB_NAVY)
 
@@ -1078,7 +1081,7 @@ def build_golden_pptx(fig, out_path):
     _add_card(s7, 6.83, 1.32, 5.95, 2.55, "2. QUARTERLY CVM FLOW-FRAGILITY SURVEILLANCE", [
         "Re-compute Greenwood-Thesmar flow-weighted fragility Phi monthly upon release of FINAL_AUDITED CVM CDA filings.",
         "Track daily-liquidity MULTIMERCADO_D1 net redemption variance separately from low-volatility EFPC pension ownership.",
-        "Escalate to CIRO if projected annualized active volatility exceeds 1,075 bps/yr at the BRL 250M book.",
+        "Escalate to CIRO if projected annualized active volatility exceeds 1,085 bps/yr at the BRL 250M book.",
     ], accent=RGB_NAVY, bg=RGB_ICE)
     _add_card(s7, 0.55, 4.14, 5.95, 2.68, "3. PRE-TRADE B3 BTC CROWDING AUDIT", [
         "Screen monthly B3 BTC securities-lending ratios (L-S)/(L+S) across newly rotated IBrX/SMLL constituents prior to rebalancing.",
@@ -1086,7 +1089,7 @@ def build_golden_pptx(fig, out_path):
         "Maintain canonical B3 ticker migration mapping inside pinheiros_mandate_backtest_2022_2026.db across corporate actions.",
     ], accent=RGB_NAVY, bg=RGB_ICE)
     _add_card(s7, 6.83, 4.14, 5.95, 2.68, "4. INTRADAY WAVE PACING DISCIPLINE", [
-        "Enforce the BRL 250M split-pair execution template ([2.50, 2.50, 0, 0, 2.50, 2.50, 0, 0] BRL M/side) to allow bars 3-4 depth recovery.",
+        "Enforce the BRL 250M split-pair execution template ([1.48, 1.48, 0, 0, 1.52, 1.52, 0, 0] BRL M/side; 12.0x annual gross turnover) to allow bars 3-4 depth recovery.",
         "Prohibit consecutive 5-bar or longer afternoon bursts without CIRO sign-off; suspend algorithmic waves on Ash Wednesday half-sessions.",
         "Audit PUMA OMS post-trade markouts and post-bar drifts strictly in standardized BPS units.",
     ], accent=RGB_CORAL, bg=RGB_WHITE)

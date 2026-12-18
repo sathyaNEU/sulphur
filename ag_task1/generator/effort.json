@@ -35,7 +35,7 @@
       ],
       "golden": {
         "cvm_final_audited_rows": 4800,
-        "fills_pct_harmonized": 11942,
+        "fills_pct_harmonized": 11954,
         "book_regular_rows": 19888,
         "ticker_migrations": 12
       },
@@ -45,8 +45,8 @@
           4800
         ],
         "fills_pct_harmonized": [
-          11942,
-          11942
+          11954,
+          11954
         ],
         "book_regular_rows": [
           19888,
@@ -66,13 +66,13 @@
         },
         "careful": {
           "cvm_final_audited_rows": 4800,
-          "fills_pct_harmonized": 11942,
+          "fills_pct_harmonized": 11954,
           "book_regular_rows": 19888,
           "ticker_migrations": 12
         },
         "thorough": {
           "cvm_final_audited_rows": 4800,
-          "fills_pct_harmonized": 11942,
+          "fills_pct_harmonized": 11954,
           "book_regular_rows": 19888,
           "ticker_migrations": 12
         }
@@ -92,31 +92,31 @@
         "L107"
       ],
       "golden": {
-        "BRL_350M": 1104.9,
-        "BRL_400M": 1116.2
+        "BRL_350M": 1143.5,
+        "BRL_400M": 1183.4
       },
       "bands": {
         "BRL_350M": [
-          1071.5,
-          1138.1
+          1109.2,
+          1177.8
         ],
         "BRL_400M": [
-          1082.0,
-          1149.7
+          1147.9,
+          1218.9
         ]
       },
       "passes": {
         "quick": {
-          "BRL_350M": 709.8,
-          "BRL_400M": 709.8
+          "BRL_350M": 696.7,
+          "BRL_400M": 696.7
         },
         "careful": {
-          "BRL_350M": 842.9,
-          "BRL_400M": 833.5
+          "BRL_350M": 670.0,
+          "BRL_400M": 680.0
         },
         "thorough": {
-          "BRL_350M": 1104.9,
-          "BRL_400M": 1116.2
+          "BRL_350M": 1143.5,
+          "BRL_400M": 1183.4
         }
       }
     },
@@ -134,31 +134,31 @@
         "L130"
       ],
       "golden": {
-        "BRL_250M": 231.9,
-        "BRL_400M": 593.9
+        "BRL_250M": 228.2,
+        "BRL_400M": 595.0
       },
       "bands": {
         "BRL_250M": [
-          224.9,
-          238.8
+          221.4,
+          235.1
         ],
         "BRL_400M": [
-          576.1,
-          611.7
+          577.1,
+          612.8
         ]
       },
       "passes": {
         "quick": {
-          "BRL_250M": 473.1,
-          "BRL_400M": 473.1
+          "BRL_250M": 473.4,
+          "BRL_400M": 474.3
         },
         "careful": {
-          "BRL_250M": 358.7,
-          "BRL_400M": 521.4
+          "BRL_250M": 359.0,
+          "BRL_400M": 525.7
         },
         "thorough": {
-          "BRL_250M": 231.9,
-          "BRL_400M": 593.9
+          "BRL_250M": 228.2,
+          "BRL_400M": 595.0
         }
       }
     },
@@ -176,31 +176,31 @@
         "L122"
       ],
       "golden": {
-        "BRL_300M": 350.8,
-        "BRL_400M": 427.0
+        "BRL_300M": 327.3,
+        "BRL_400M": 454.3
       },
       "bands": {
         "BRL_300M": [
-          340.2,
-          361.3
+          311.1,
+          337.1
         ],
         "BRL_400M": [
-          414.2,
-          439.8
+          438.0,
+          467.9
         ]
       },
       "passes": {
         "quick": {
-          "BRL_300M": 16.5,
-          "BRL_400M": 12.7
+          "BRL_300M": 8.2,
+          "BRL_400M": 5.9
         },
         "careful": {
-          "BRL_300M": 17.3,
-          "BRL_400M": 16.6
+          "BRL_300M": 42.0,
+          "BRL_400M": 44.7
         },
         "thorough": {
-          "BRL_300M": 350.8,
-          "BRL_400M": 427.0
+          "BRL_300M": 327.3,
+          "BRL_400M": 454.3
         }
       }
     },
@@ -406,7 +406,7 @@
           ]
         },
         "alone": {
-          "answer": "BRL 250M (non-monotonic 350M=1.060)",
+          "answer": "BRL 300M",
           "results_rescued": [
             "R4"
           ]
