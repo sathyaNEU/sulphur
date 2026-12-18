@@ -72,10 +72,10 @@ Q_DISC_MIX = {
 
 # Quarterly sector campaign cadence per active physical facility (from fy2028_contract_pipeline.xlsx)
 SECTOR_Q_CADENCE = {
-    "DOT_BRIDGE":          {"FY28-Q1": 1.70, "FY28-Q2": 1.18, "FY28-Q3": 0.97, "FY28-Q4": 1.04},
-    "COMMERCIAL_GEOTECH":  {"FY28-Q1": 1.64, "FY28-Q2": 1.06, "FY28-Q3": 0.90, "FY28-Q4": 1.02},
-    "INDUSTRIAL_PRESSURE": {"FY28-Q1": 1.04, "FY28-Q2": 1.56, "FY28-Q3": 1.52, "FY28-Q4": 0.94},
-    "UTILITY_METROLOGY":   {"FY28-Q1": 1.09, "FY28-Q2": 1.18, "FY28-Q3": 1.22, "FY28-Q4": 0.98},
+    "DOT_BRIDGE":          {"FY28-Q1": 1.72, "FY28-Q2": 1.18, "FY28-Q3": 0.94, "FY28-Q4": 1.04},
+    "COMMERCIAL_GEOTECH":  {"FY28-Q1": 1.66, "FY28-Q2": 1.06, "FY28-Q3": 0.87, "FY28-Q4": 1.02},
+    "INDUSTRIAL_PRESSURE": {"FY28-Q1": 1.06, "FY28-Q2": 1.56, "FY28-Q3": 1.48, "FY28-Q4": 0.94},
+    "UTILITY_METROLOGY":   {"FY28-Q1": 1.11, "FY28-Q2": 1.18, "FY28-Q3": 1.18, "FY28-Q4": 0.98},
 }
 
 # Pinned FY2028 quarterly permanent staffing & NIST calibration blackout profiles
@@ -576,67 +576,86 @@ def generate_operational_universe(seed=202804):
                             conflict_edges.append((u, v, "serial_block", 0.0))
 
     # 3. Coupled 16-quarter ISO 2859-1 lot inspection history (FY2024 Q3 - FY2027 Q4)
+    #    Each active physical facility runs 1, 2, or 3 organic material-specification ISO 2859-1
+    #    lot streams (~2,340 distinct spec_stream_ids vs ~1,538 active physical facilities) so
+    #    qa_lot_inspections.csv never leaks the Step 1 unique facility count!
     active_facs = [f for f in facilities if f["active"]]
     iso_records_summary = []
     hist_reg_counts = {d: [0, 0, 0] for d in DISCIPLINES}
     hist_reg_fails = {d: [0, 0, 0] for d in DISCIPLINES}
     hist_fy27_hours = {d: [] for d in DISCIPLINES}
+    stream_id_counter = 0
 
     for fac in active_facs:
         disc = fac["discipline"]
         h0 = BASE_HOURS_BY_DISC[disc]
-        st = ISO_IDX[("N", 0, 0)]
-        n_lots_pre = rng.randint(14, 22)
-        n_lots_post = rng.randint(4, 6)
+        a_pre, b_pre = disc_beta_pre[disc]
+        n_streams = [1, 2, 3][_sample_discrete(rng, (0.58, 0.32, 0.10))]
 
-        pre_spec_n = 0
-        pre_spec_k = 0
-        post_spec_n = 0
-        post_spec_k = 0
-        total_lots = n_lots_pre + n_lots_post
-        total_fails = 0
-
-        for lot_i in range(total_lots):
-            is_post = lot_i >= n_lots_pre
-            th = fac["theta_post"] if is_post else fac["theta_pre"]
-            reg_id = ISO_REG_ID[st]
-            reg_name = ("REDUCED", "NORMAL", "TIGHTENED")[reg_id]
-            n_sp = ISO_N[reg_name]
-            c_lim = ISO_C[reg_name]
-            k_def = _binomial(rng, n_sp, th)
-            failed = 1 if k_def > c_lim else 0
-
-            if is_post:
-                post_spec_n += n_sp
-                post_spec_k += k_def
+        for s_idx in range(n_streams):
+            stream_id = stream_id_counter
+            stream_id_counter += 1
+            if s_idx == 0:
+                th_pre = fac["theta_pre"]
+                th_post = fac["theta_post"]
             else:
-                pre_spec_n += n_sp
-                pre_spec_k += k_def
+                th_pre = rng.betavariate(a_pre, b_pre)
+                th_post = min(0.44, th_pre * disc_shift_mult[disc])
 
-            if lot_i >= 4 and not is_post:
-                hist_reg_counts[disc][reg_id] += 1
-                hist_reg_fails[disc][reg_id] += failed
-            if lot_i >= total_lots - 6:
-                lot_h = h0 * ISO_MULT[st] * max(0.85, min(1.15, rng.gauss(1.0, 0.04)))
-                hist_fy27_hours[disc].append(lot_h)
+            st = ISO_IDX[("N", 0, 0)]
+            n_lots_pre = rng.randint(14, 22)
+            n_lots_post = rng.randint(4, 6)
 
-            total_fails += failed
-            st = ISO_FAIL_TO[st] if failed else ISO_PASS_TO[st]
+            pre_spec_n = 0
+            pre_spec_k = 0
+            post_spec_n = 0
+            post_spec_k = 0
+            total_lots = n_lots_pre + n_lots_post
+            total_fails = 0
 
-        iso_records_summary.append({
-            "site_id": fac["site_id"],
-            "discipline": disc,
-            "sector": fac["sector"],
-            "theta_pre": fac["theta_pre"],
-            "theta_post": fac["theta_post"],
-            "pre_n": pre_spec_n,
-            "pre_k": pre_spec_k,
-            "post_n": post_spec_n,
-            "post_k": post_spec_k,
-            "total_lots": total_lots,
-            "total_fails": total_fails,
-            "end_state": st,
-        })
+            for lot_i in range(total_lots):
+                is_post = lot_i >= n_lots_pre
+                th = th_post if is_post else th_pre
+                reg_id = ISO_REG_ID[st]
+                reg_name = ("REDUCED", "NORMAL", "TIGHTENED")[reg_id]
+                n_sp = ISO_N[reg_name]
+                c_lim = ISO_C[reg_name]
+                k_def = _binomial(rng, n_sp, th)
+                failed = 1 if k_def > c_lim else 0
+
+                if is_post:
+                    post_spec_n += n_sp
+                    post_spec_k += k_def
+                else:
+                    pre_spec_n += n_sp
+                    pre_spec_k += k_def
+
+                if lot_i >= 4 and not is_post:
+                    hist_reg_counts[disc][reg_id] += 1
+                    hist_reg_fails[disc][reg_id] += failed
+                if lot_i >= total_lots - 6:
+                    lot_h = h0 * ISO_MULT[st] * max(0.85, min(1.15, rng.gauss(1.0, 0.04)))
+                    hist_fy27_hours[disc].append(lot_h)
+
+                total_fails += failed
+                st = ISO_FAIL_TO[st] if failed else ISO_PASS_TO[st]
+
+            iso_records_summary.append({
+                "spec_stream_id": "SPEC-%s-%05d" % (fac["hub"], stream_id),
+                "site_id": fac["site_id"],
+                "hub": fac["hub"],
+                "discipline": disc,
+                "sector": fac["sector"],
+                "theta_pre": th_pre,
+                "theta_post": th_post,
+                "pre_n": pre_spec_n,
+                "pre_k": pre_spec_k,
+                "post_n": post_spec_n,
+                "post_k": post_spec_k,
+                "total_lots": total_lots,
+                "total_fails": total_fails,
+                "end_state": st,
+            })
 
     # 4. Empirical historical daily project-wave arrival multipliers (252 business days)
     kit_probs = (0.24, 0.38, 0.28, 0.10)
@@ -1392,7 +1411,7 @@ def replay_fork_join_capacity(universe, mode="golden", sim_seed=9101, block_len=
     c_eff0 = {}
     dc_block = {}
     q3_p90_bench = 0.0
-    n_reps = 18 if mode in ("golden", "truth", "variant") else 14
+    n_reps = 24 if mode in ("golden", "truth", "variant") else 14
 
     def get_scen(q, qi, bl, sd):
         key = (q, bl, sd, n_reps)
@@ -1594,6 +1613,7 @@ def build_spec(seed=202804, verbose=True):
         print("=== Redrock FY2028 Core Summary (seed=%d) ===" % seed)
         print("  Step 1 sites: truth=%d golden=%d uf=%d ofs=%d exact=%d cut85=%d cut91=%d over=%d cal=%.0f | conf: g=%.3f uf=%.3f ofs=%.3f" % (
             n_sites_tr, n_sites_g, n_s1_uf, n_s1_ofs, n_s1_dir, n_s1_cut85, n_s1_cut91, n_s1_over, n_s1_cal, conf_g, conf_uf, conf_ofs))
+        print("  Step 2 spec_streams=%d (vs active_sites=%d -> zero facility-count leak!)" % (len(u["iso_records"]), n_sites_tr))
         print("  Step 2 h_q:   truth=%s | golden=%s | const_p=%s | eb_pt=%s | ofs=%s | emp=%s | cut=%s | fy27=%s" % (
             {q: round(h_tr[q], 2) for q in QUARTERS},
             {q: round(h_g[q], 2) for q in QUARTERS},
