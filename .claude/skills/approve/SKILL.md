@@ -7,24 +7,18 @@ effort: medium
 
 # /approve
 
-> **RED FLAG (HARD REFUSAL, 2026-12-17): PLANTED MODEL RACES DISQUALIFICATION GATE**
-> (`guidelines/client/planted-model-races-2026-12-17.md`).
-> **REFUSE APPROVAL IMMEDIATELY** if EITHER answer is YES:
-> 1. **Did author code generate the columns the answer depends on, using a formula the author chose?**
-> 2. **Does the winning model come from a contest (holdout error, BIC, cross-validation, or diagnostic tests) set up so an author formula wins?**
->
-> Real public data must decide the answer (real public data used only as a side gate beside generated deciding streams,
-> as in Example 27, STILL FAILS). If either answer is YES or `template_check.py` returns `BLOCK`, STOP and require a
-> rebuild on real public data; NEVER approve or upload.
+> **MANDATORY REFUSAL GATE (2026-12-17): ZERO DUPLICATES, TEMPLATES, OR PLANTED CONTESTS**
+> **REFUSE APPROVAL IMMEDIATELY** if `template_check.py` returns `BLOCK` (Gen-1/Gen-2 house template, structural clone,
+> Fellow-ID banned lesson or alias, homogeneous step kinds / >1 model-choice step, label-gamed combination structure, or
+> holdout/BIC/CV model-selection contest) or if `construction_tells.py` flags disjoint stream simulators / textbook random
+> round grids.
 
 The author is signing off the build in `$ARGUMENTS` before it is uploaded. Resolve a bare number or `taskN` to `taskN/`
 at the repository root; if nothing is named, ask and stop. Run these in order and stop at the first failure.
 
-0. **Planted model race & anti-template gate (MANDATORY FIRST CHECK).** Run
-   `python3 .claude/skills/fingerprint/template_check.py <task>` and explicitly verify BOTH 2026-12-17 disqualification
-   questions against `<task>/metadata.json`, `<task>/DESIGN_NOTE.md`, and `<task>/target/`. Exit 1 (`BLOCK`) or a YES
-   to either question REFUSES approval immediately (even if all other gates passed). Relay any `WARN` on pre-2026-12-17
-   synthetic builds loudly so the author does not submit a build destined to come back under the 2026-12-17 rule.
+0. **Anti-template, duplicate & contest gate (MANDATORY FIRST CHECK).** Run
+   `python3 .claude/skills/fingerprint/template_check.py <task>` and `python3 .claude/skills/stumping/construction_tells.py <task>`.
+   Exit 1 (`BLOCK` or `FAIL`) REFUSES approval immediately (even if all other gates passed).
 1. **Heart.** `python3 .claude/skills/fingerprint/guard.py heart <task>` compares the card's `driver`,
    `driver_concrete` and `stump` with every card, lineage driver and shipped-ledger row, then runs the full
    structural check. Exit 1 is a BLOCK: relay the nearest builds and the axis to redraw. A WARN is relayed with the

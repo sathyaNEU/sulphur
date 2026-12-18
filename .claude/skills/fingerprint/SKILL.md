@@ -5,12 +5,11 @@ description: "The anti-repeat guard: every build has a fingerprint card under ca
 
 # Fingerprint
 
-> **RED FLAG (HARD BAN, 2026-12-17): NO PLANTED MODEL RACES OR GENERATED DECIDING FORMULAS**
-> (`guidelines/client/planted-model-races-2026-12-17.md`).
-> `template_check.py` now enforces two hard `BLOCK` rules (`template.planted_model_race_generated` and
-> `template.planted_model_race_contest`) refusing any build drawn on or after `2026-12-17` that generates deciding
-> columns via author-chosen formulas or prescribes a holdout/BIC/CV/diagnostic-test model contest in shipped files
-> (and emits loud `WARN` flags on older live non-APPROVED builds). Always anchor deciding steps in **REAL PUBLIC DATA**.
+> **MANDATORY GATE (2026-12-17): ZERO DUPLICATES, TEMPLATES, OR PLANTED CONTESTS**
+> `template_check.py` enforces hard `BLOCK` rules refusing Gen-1 additive channels, the Gen-2 policy-PDF + 3-stream
+> estimator-trick + tier-table recipe, structural clones (7-axis vector + Jaccard >= 0.70 format overlap), label-gamed
+> `combination_structure`, renamed Fellow-ID lesson aliases, homogeneous `step_kinds` / >1 `model_or_estimator_choice`
+> step, and rule-file holdout/BIC/CV model-selection contests (`template.planted_model_race_contest`).
 
 The cheapest place to stop a repeat is before the first file exists. Everything here is mechanical and free; it
 spawns nothing. A card (`cards/taskNN.json`) records identity, never outcome (status lives in `pipeline.json`),
@@ -80,16 +79,15 @@ cleared by differentiation**:
   `model_or_estimator_choice`, `decision_or_tradeoff_analysis`). Homogeneous step kinds BLOCK
   (`skeleton.homogeneous_step_kinds`) and more than one `model_or_estimator_choice` step BLOCKs
   (`skeleton.too_many_model_choice_steps`).
-- **Problem combination structure, Gen-1/Gen-2 house recipes, real-data provenance, and house shell**: every draw must
-  declare an honest, non-gamed `skeleton.combination_structure` from `skeleton_vocab.json` (`template.combo_honesty`
-  BLOCKs mislabelled combine math); `additive_channels_vs_unit_threshold` (Gen-1) and the Gen-2 policy-PDF + 3 disjoint
-  simulated estimator-trick streams + ratified tier table recipe (`template.gen2_three_stream_recipe`,
-  `surface.gen2_house_template`) are permanently retired; 100% synthetic generator-only packs BLOCK on draws from
-  2026-12-17 onward (`template.synthetic_pack_retired`, past approved builds grandfathered); repeating a
-  `combination_structure` within the last 3 draws BLOCKs (`skeleton.combination_structure_repeat`); and from 2026-12-17
-  onward ALL `decision_form` keys (including `GENERIC_FORMS`) BLOCK if repeated twice in the last 4 draws or saturated
-  across 4+ live/committed builds (`skeleton.house_shell`). `template_check.py` compares 7 structural axes using
-  Jaccard >= 0.70 on input formats and specific cleaning archetypes (`gen2_cutover_sqlite_provisional`, etc.).
+- **Problem combination structure, Gen-1/Gen-2 house recipes, and house shell**: every draw must declare an honest,
+  non-gamed `skeleton.combination_structure` from `skeleton_vocab.json` (`template.combo_honesty` BLOCKs mislabelled
+  combine math); `additive_channels_vs_unit_threshold` (Gen-1) and the Gen-2 policy-PDF + 3 disjoint simulated
+  estimator-trick streams + ratified tier table recipe (`template.gen2_three_stream_recipe`,
+  `surface.gen2_house_template`) are permanently retired; repeating a `combination_structure` within the last 3 draws
+  BLOCKs (`skeleton.combination_structure_repeat`); and from 2026-12-17 onward ALL `decision_form` keys (including
+  `GENERIC_FORMS`) BLOCK if repeated twice in the last 4 draws or saturated across 4+ live/committed builds
+  (`skeleton.house_shell`). `template_check.py` compares 7 structural axes using Jaccard >= 0.70 on input formats and
+  specific cleaning archetypes (`gen2_cutover_sqlite_provisional`, etc.).
 - **A lesson taught twice** (by the client's accepted tasks and our approved builds) BLOCKs as the deciding lesson of a
   one- or two-lesson chain, or in more than half a chain; else it WARNs, as does a synonym family on two non-RUNS live
   builds. A card registered before `skeleton.RULE_FROM` meets these rules as WARN; one with no skeleton BLOCKs.

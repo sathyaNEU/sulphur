@@ -1269,7 +1269,7 @@ def cmd_new(args):
         "stakeholder_role": "<as the prompt will state it>", "role_family": "<vocab role_families key>",
         "scoring_unit": "<vocab scoring_units item>",
         "spine": {"file": "", "rows": 0, "entity": "<one row is one ...>", "grain": "<e.g. member x month>",
-                  "source": "real_public:<publisher / dataset name / URL or identifier>"},
+                  "source": "public:<publisher/dataset> or process_mirror:<empirical domain calibration>"},
         "forum": "<vocab forums key>", "forcing_event": "<vocab forcing_events key>",
         "org_family": "<vocab org_families key>",
         "world": {"geography": "<country, state or region>", "currency": "<ISO>", "org_type": "<short>",
@@ -1732,17 +1732,17 @@ def house_frame_audit(task_name, cand=None):
             lvl_g2 = "BLOCK" if (not drawn_str or drawn_str >= "2026-12-17") else "WARN"
             findings.append((
                 lvl_g2, "surface.gen2_house_template",
-                "pack matches the retired 2026-12-17 Gen-2 synthetic factory recipe (policy PDF + disjoint simulated estimator streams + cutover/SQLite + provisional/ratified tier workbook): %s"
+                "pack matches the retired 2026-12-17 Gen-2 factory recipe (policy PDF + disjoint simulated estimator streams + cutover/SQLite + provisional/ratified tier workbook): %s"
                 % "; ".join(signals),
-                "rebuild on real empirical/public data with genuinely different step kinds (at most 1 model-choice step) and a fresh decision frame (guidelines/client/anti-templating-audit-2026-12-17.md)"
+                "rebuild around public data or ONE unified real-world-mirroring operational system with genuinely different step kinds (at most 1 model-choice step) and a fresh decision frame (guidelines/client/anti-templating-audit-2026-12-17.md)"
             ))
         if len(signals) >= 3 or combo_block:
             findings.append((
                 "BLOCK", "surface.house_template",
                 "pack/deliverables match %d/10 tells of a client-banned house template "
-                "(Gen-1 additive channels or Gen-2 synthetic policy-PDF/3-stream factory): %s"
+                "(Gen-1 additive channels or Gen-2 policy-PDF/3-stream factory): %s"
                 % (len(signals), "; ".join(signals)),
-                "redesign at the root (client audits 2026-12-13 & 2026-12-17): start from real data with real mess, mix genuinely different step kinds (max 1 model-choice step), and use an authentic non-templated decision frame"
+                "redesign at the root (client audits 2026-12-13 & 2026-12-17): use public data or a unified real-world-mirroring operational system, mix genuinely different step kinds (max 1 model-choice step), and use an authentic non-templated decision frame"
             ))
         elif len(signals) == 2:
             findings.append((

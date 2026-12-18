@@ -5,18 +5,12 @@ description: Design where a Sulfur task is hard: analytical or methodological st
 
 # Stumping
 
-> **RED FLAG (HARD BAN, 2026-12-17): NO PLANTED MODEL RACES OR GENERATED DECIDING FORMULAS**
-> (`guidelines/client/planted-model-races-2026-12-17.md`).
-> STOP immediately if EITHER answer is YES:
-> 1. Did I write code that generates the columns the answer depends on, using a formula I chose?
-> 2. Does the winning model come from a contest (holdout error, BIC, CV, diagnostic tests) I set up so my formula wins?
->
-> **NO LOOPHOLES:** Multi-stream generated formulas picked by in-sample diagnostic tests (Example 17), pure
-> identification arguments (Example 27), graduate econometrics (Examples 6/8/10/15/19/26/27), or real public data used
-> only as a side check alongside generated deciding streams (Example 27) are ALL sent back. Anchor every deciding step
-> in **REAL PUBLIC DATA (mess included)** using **steps of genuinely different kinds** (definition forced by real data,
-> real cross-record reconciliation gap, at most ONE process-grounded model choice). Enforced as a hard `BLOCK` by
-> `template_check.py`.
+> **MANDATORY GATE (2026-12-17): ZERO DUPLICATES, ZERO TEMPLATES, ZERO PLANTED CONTESTS**
+> Every build MUST mix **steps of genuinely different kinds** (at most ONE `model_or_estimator_choice` step), NEVER
+> repeat Gen-1/Gen-2 house recipes or retired/approved Fellow-ID lessons (including renamed aliases), NEVER embed
+> holdout/BIC/CV model-selection contests (`template.planted_model_race_contest`), and build on **real public data OR
+> ONE unified real-world-mirroring operational system** (never disjoint `simulate_world1/2/3` toys or textbook
+> `N(0,1)` round grids). Enforced as hard `BLOCK`s by `template_check.py` and `construction_tells.py`.
 
 Where a task is hard, proved on paper before any pack exists. The bar, the banned family and the standing rules are
 in `CLAUDE.md`; the spec is `guidelines/client/guidelines-2026-12-07.md` with its in-task check
@@ -27,14 +21,14 @@ in `CLAUDE.md`; the spec is `guidelines/client/guidelines-2026-12-07.md` with it
 `references/shipped-ledger.md` and `references/sulfur-record.md` (approvals baseline to stay clear of). No solver runs
 on any build: the platform's run measures, and `core.py`, `corelib.py`, `effort.py` are arithmetic.
 
-## 1. A stump is multi-layered analytical or methodological judgment (not a generator puzzle)
+## 1. A stump is multi-layered analytical or methodological judgment (not a toy simulator puzzle)
 
-Every hard step is a genuine analytical, methodological, or empirical-judgment step on real data, never reverse-engineering a built-in simulator formula.
-- **Steps of genuinely different kinds (2026-12-17 binding rule):** declare `skeleton.step_kinds` (one per independent step: `definition_or_measurement_judgment`, `reconciliation_or_entity_linkage`, `attribution_or_causal_analysis`, `model_or_estimator_choice`, `decision_or_tradeoff_analysis`). Mix at least **two distinct step kinds** (three preferred), and include **AT MOST ONE `model_or_estimator_choice` step** (only where the model choice follows from how the real process works, never a planted synthetic equation).
-- **Multi-layered real-data stumping:** build tasks where a hurried or textbook workflow slips into a plausible-looking wrong methodology or analytical path and self-confirms it, while real empirical evidence in the pack refutes it: a flawed universe/boundary or vintage definition, a broken cross-source entity linkage or denominator, a naive attribution/causal comparison confounded by real mix or regime shifts, a static rule where an operational trade-off belongs, or (at most once) a process-grounded model choice.
-- **Naming it does not solve it.** Said out loud, the step still requires real multi-file reconciliation, empirical attribution, or fitted estimation across real records, so one sentence of help leaves the work. A trivial one-line filter, join, or lookup is never hard.
-- **Never a planted thing or synthetic simulator puzzle:** no decoy, hidden subgroup, constructed confounder, rule read one way, or disjoint `simulate_world1/2/3` math-trick archives. Start from real public/empirical datasets with their real mess where cleaning, linking, and definition choices are defensible judgments (pinned cleanly on the WHAT so zero unpinned forks survive).
-- **Go beyond the box (strict cross-task isolation).** Invent every hard step freshly from this domain's own real records and operational decision. **NEVER read, inspect, borrow from, or imitate any other task's `DESIGN_NOTE.md`, `core.py`, `submission.md`, `runs/`, `triage.md`, or winning `L###` stumps** (even when another task just passed `SUBMIT`). Treat `client-examples-2026-12-08.md` as depth calibration only, never a catalog to copy: `skeleton.py check` and `template_check.py` refuse copied lessons, renamed aliases, and Gen-1/Gen-2 templates.
+Every hard step is a genuine analytical, methodological, or empirical-judgment step on public data or a real-world-mirroring operational system, never reverse-engineering a random toy simulator.
+- **Steps of genuinely different kinds (2026-12-17 binding rule):** declare `skeleton.step_kinds` (one per independent step: `definition_or_measurement_judgment`, `reconciliation_or_entity_linkage`, `attribution_or_causal_analysis`, `model_or_estimator_choice`, `decision_or_tradeoff_analysis`). Mix at least **two distinct step kinds** (three preferred), and include **AT MOST ONE `model_or_estimator_choice` step** (only where the model choice follows from how the operational process works, never a rule-file holdout/BIC/CV contest).
+- **Multi-layered analytical stumping:** build tasks where a hurried or textbook workflow slips into a plausible-looking wrong methodology or analytical path and self-confirms it, while cross-table evidence in the pack refutes it: a flawed universe/boundary or vintage definition, a broken cross-source entity linkage or denominator, a naive attribution/causal comparison confounded by real mix or regime shifts, a static rule where an operational trade-off belongs, or (at most once) a process-grounded model choice.
+- **Naming it does not solve it.** Said out loud, the step still requires real multi-file reconciliation, empirical attribution, or fitted estimation across records, so one sentence of help leaves the work. A trivial one-line filter, join, or lookup is never hard.
+- **Never a planted thing or random simulator toy:** no decoy, hidden subgroup, constructed confounder, rule read one way, disjoint `simulate_world1/2/3` math-trick archives, or textbook `N(0,1)` round grids. Ground the pack in public data OR ONE coupled real-world-mirroring operational universe with organic mess where cleaning, linking, and definition choices are defensible judgments (pinned cleanly on the WHAT so zero unpinned forks survive).
+- **Go beyond the box (strict cross-task isolation).** Invent every hard step freshly from this domain's own records and operational decision. **NEVER read, inspect, borrow from, or imitate any other task's `DESIGN_NOTE.md`, `core.py`, `submission.md`, `runs/`, `triage.md`, or winning `L###` stumps** (even when another task just passed `SUBMIT`). Treat `client-examples-2026-12-08.md` as depth calibration only, never a catalog to copy: `skeleton.py check` and `template_check.py` refuse copied lessons, renamed aliases, and Gen-1/Gen-2 templates.
 - **Different axes.** The hard steps sit on different axes (who, what, when, against, unit: `core-method.md`) and different analytical kinds, so no single sentence names two of them.
 
 ## 2. The shape the client grades

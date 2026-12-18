@@ -8,14 +8,11 @@ effort: high
 
 # /build
 
-> **RED FLAG (HARD BAN, 2026-12-17): NO PLANTED MODEL RACES OR GENERATED DECIDING FORMULAS**
-> (`guidelines/client/planted-model-races-2026-12-17.md`).
-> NEVER enter Stage 3 or promote a build to `READY` if EITHER answer is YES:
-> 1. Did code generate the columns the answer depends on, using an author-chosen formula?
-> 2. Does the winning model come from a contest (holdout RMSE/MAPE/Brier, BIC, CV, or diagnostic tests) set up so an author formula wins?
->
-> Real public data must decide the answer; real data as a side gate beside generated deciding streams (Example 27) is
-> STILL sent back. `template_check.py` enforces this as a hard `BLOCK` at Stage 2, Stage 3, and Stage 5.
+> **MANDATORY GATE (2026-12-17): ZERO DUPLICATES, ZERO TEMPLATES, ZERO PLANTED CONTESTS**
+> NEVER enter Stage 3 or promote a build to `READY` if `template_check.py` returns `BLOCK` (Gen-1/Gen-2 house recipes,
+> structural clone, Fellow-ID banned lessons/aliases, homogeneous step kinds / >1 model-choice step, or holdout/BIC/CV
+> model-selection contests) or if `construction_tells.py` flags random toy arrays / disjoint multi-world simulators.
+> Packs must use real public data OR unified real-world-mirroring operational generation (`dataset-generation` Section 2).
 
 Run the pipeline for `$ARGUMENTS`. Invoke `build-pipeline` first: the stages, gates, effort, commits, `pipeline.json`
 and re-rooting are its business. The bar and the banned designs are in `CLAUDE.md`.

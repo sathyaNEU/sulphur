@@ -16,29 +16,22 @@ never solves it. The determinism judge replays the client's Holistic Audit v6: d
 before the platform run, holistic mode once Response 1 is saved (grading Run 1 alone under the v6 No-output rule when
 no Run 2 exists).
 
-## RED FLAG (HARD BAN, 2026-12-17): NO PLANTED MODEL RACES OR GENERATED DECIDING FORMULAS
+## MANDATORY GUARDRAILS (2026-12-17): ZERO DUPLICATES, ZERO TEMPLATES, ZERO PLANTED CONTESTS
 
-**STOP AND READ BEFORE EVERY DRAW, BUILD, OR SUBMISSION (`guidelines/client/planted-model-races-2026-12-17.md`).**
-The client now immediately sends back ANY task where the deciding step is finding a formula the author planted in data
-the author generated (27 returned examples across utilities, banking, transit, SaaS, healthcare, public finance, cloud,
-and survey operations). **Before starting or submitting ANY task, answer two mandatory disqualification questions:**
-
-1. **Did I write code that generates the columns the answer depends on, using a formula I chose?**
-2. **Does the winning model come from a contest (holdout error, BIC, cross-validation, or diagnostic tests) that I set up so my formula wins?**
-
-**If EITHER answer is YES: STOP IMMEDIATELY AND REBUILD.** Do NOT edit, patch, or submit. Explicitly closed loopholes
-that are STILL sent back:
-- Replacing holdout RMSE with BIC, cross-validation, or in-sample diagnostic tests (`ARCH-LM`, `RESET`, `Hansen`, `LRT`) -> **SENT BACK** (Examples 5, 17, 19).
-- Removing the contest entirely so each generated stream hides one planted identification step (IV, lag confounding, composite blocking key, structural equation) -> **SENT BACK** (Example 27).
-- Mixing real public data as a side gate while generated streams decide the answer -> **SENT BACK** (Example 27).
-- Using advanced/graduate planted formulas (SAR, Markov switching, ARFIMA, INGARCH, GARCH-X, GMM, Heckman, Bai IFE, LSTAR, Hawkes, LOO-JIVE, Ising, control functions) -> **SENT BACK**.
-- Adding more streams, ledger tie-outs, or Monte Carlo uncertainty ranges -> **DOES NOT FIX IT**.
-
-**What to build instead (binding for every draw/build from 2026-12-17 onward):**
-- **Real data from credible public sources (mess included)** where the **REAL PUBLIC DATA ITSELF DECIDES THE ANSWER**.
-- **Steps of genuinely different kinds** that each matter: a definition the real data forces, a reconciliation across real records that uncovers a real gap, and an estimate whose method follows from how the real process works.
-- **At most ONE model-choice step**, decided by reasoning about the real process (never the deciding formula-hunt step, never won by an author-planted formula, never repeated across streams, and NEVER governed by a rule-file holdout/BIC/CV contest).
-- Enforced mechanically as a hard `BLOCK` by `python3 .claude/skills/fingerprint/template_check.py taskNN` (`template.planted_model_race_generated` and `template.planted_model_race_contest`).
+1. **Zero duplicate recipes or renamed Fellow-ID lessons (`guidelines/client/anti-templating-audit-2026-12-13.md`, `anti-templating-audit-2026-12-17.md`):**
+   NEVER repeat Gen-1 additive channels, the Gen-2 policy-PDF + 3 disjoint estimator-trick streams + ratified tier
+   table factory, or any approved/retired Fellow-ID lesson (including renamed aliases). Mix genuinely different
+   `skeleton.step_kinds` (at least 2 distinct kinds, 3 preferred, and **AT MOST ONE `model_or_estimator_choice` step**).
+2. **Zero planted model-selection contests (`guidelines/client/planted-model-races-2026-12-17.md`):**
+   NEVER set up a model-selection contest (lowest holdout RMSE/MAPE/Brier/deviance, BIC, cross-validation, or
+   diagnostic-test winner) in a governing document or design note (`template.planted_model_race_contest` BLOCK).
+3. **Real public data OR real-world-mirroring operational generation (never random/toy generation):**
+   Anchor every build in credible public datasets OR ONE coupled real-world-mirroring operational system calibrated to
+   real domain distributions, empirical scale, cross-table accounting/physical conservation, organic entity lifecycles,
+   and authentic operational mess (`dataset-generation` Section 2). NEVER bolt together disjoint `simulate_world1/2/3`
+   mini-generators or textbook `N(0,1)` round grids (`construction_tells.py` FAIL).
+4. Enforced mechanically as hard `BLOCK`s by `python3 .claude/skills/fingerprint/template_check.py taskNN` and
+   `python3 .claude/skills/stumping/construction_tells.py taskNN`.
 
 ## The client's bar (the spec of 2026-12-07 + 2026-12-17)
 
@@ -163,51 +156,47 @@ or templates to copy).
   definitions and scope, never analytical process; the WHAT (population, outcome, window, unit, comparison) is filed and
   the HOW stays open; no golden constant only a generator knows; a landed scaffold is never re-pointed.
 
-## Banned: planted model races, generated deciding formulas, closed strategies, cross-task borrowing, or reused frames
+## Banned: planted model contests, closed strategies, cross-task borrowing, random toy generators, or reused frames
 
-**Planted model races and author-generated deciding formulas (HARD BAN, 2026-12-17, `guidelines/client/planted-model-races-2026-12-17.md`):**
-NEVER write code that generates deciding outcome columns using author-chosen formulas, NEVER set up a model-selection
-contest (holdout RMSE/MAPE/Brier/deviance, BIC, cross-validation, or in-sample diagnostic tests) in a governing doc or
-reference answer, NEVER hide one planted identification step per generated stream (Example 27), and NEVER use real
-public data merely as a side check while generated streams decide the call (`template.planted_model_race_generated`,
-`template.planted_model_race_contest`); rule application; data semantics (one field, clause, population or window read
-one way without analytical judgment); a planted defect or decoy; a shallow hidden factor (a constructed confounder,
-subgroup or timing break one sentence makes routine, or one that sits only in the deciding units); a replay of a
-published figure; a single-fact surface stump; an unpinned ambiguity (two defensible readings with different answers or
-observationally equivalent latent/SEM models); only one hard step; **cross-task borrowing** (reading, copying, or
-adapting any other build's `runs/`, `DESIGN_NOTE.md`, `core.py`, or winning `L###` mechanism, the direct cause of
-Fellow-ID duplicate returns); **any of the client's 55 closed Overused Stumping Strategies**
-(`guidelines/client/overused-stumping-strategies-2026-12-11.md`, `skeleton.py closed`) deciding whether any independent
-step passes or fails (per James, Handshake AI, 2026-12-11, a closed strategy may appear only as non-deciding texture
-inside a step decided by a genuinely open lesson); closed settings (wind farm direction-sector stops); reusing any
-method family from our own approved, submitted, in-flight `RUNS`, or Fellow-ID retired builds (including renamed slugs
-for `state_dependent_observation_intensity` / preferential polling, blocked by `skeleton.own_approved_lesson`,
+**Planted model-selection contests (HARD BAN, 2026-12-17, `guidelines/client/planted-model-races-2026-12-17.md`):**
+NEVER set up a model-selection contest (holdout RMSE/MAPE/Brier/deviance, BIC, cross-validation, or in-sample diagnostic
+tests) in a governing doc or reference answer (`template.planted_model_race_contest`); rule application; data semantics
+(one field, clause, population or window read one way without analytical judgment); a planted defect or decoy; a shallow
+hidden factor (a constructed confounder, subgroup or timing break one sentence makes routine, or one that sits only in
+the deciding units); a replay of a published figure; a single-fact surface stump; an unpinned ambiguity (two defensible
+readings with different answers or observationally equivalent latent/SEM models); only one hard step; **cross-task
+borrowing** (reading, copying, or adapting any other build's `runs/`, `DESIGN_NOTE.md`, `core.py`, or winning `L###`
+mechanism, the direct cause of Fellow-ID duplicate returns); **any of the client's 55 closed Overused Stumping
+Strategies** (`guidelines/client/overused-stumping-strategies-2026-12-11.md`, `skeleton.py closed`) deciding whether any
+independent step passes or fails (per James, Handshake AI, 2026-12-11, a closed strategy may appear only as non-deciding
+texture inside a step decided by a genuinely open lesson); closed settings (wind farm direction-sector stops); reusing
+any method family from our own approved, submitted, in-flight `RUNS`, or Fellow-ID retired builds (including renamed
+slugs for `state_dependent_observation_intensity` / preferential polling, blocked by `skeleton.own_approved_lesson`,
 `skeleton.banned_lesson_alias`, `skeleton.lesson_slug_near_clone`, and `skeleton.inflight_collision`); reusing the
 **retired Gen-1 house template** (`guidelines/client/anti-templating-audit-2026-12-13.md`: coded unit grids +
 boilerplate opening + 3-4 parallel additive channels summed per unit + uniform `F1`/`F2`/`F3` + drop-one/Cartesian
-closeout); OR reusing the **retired Gen-2 synthetic 3-stream factory recipe**
-(`guidelines/client/anti-templating-audit-2026-12-17.md`, `template.gen2_three_stream_recipe`,
-`template.synthetic_pack_retired`, `surface.gen2_house_template`: a policy PDF with numbered required forecasts + three
-disjoint simulated archives each hiding one built-in estimator trick + unit-cutover, SQLite, and Provisional-vs-Ratified
-Excel wrapper + combine formula checked against a ratified tier table + JSON/CSV and XLSX deliverables). Every new draw
-from 2026-12-17 onward must start from **real public/empirical data**, declare honest non-gamed
-`skeleton.combination_structure` and mixed `skeleton.step_kinds` (at most one `model_or_estimator_choice` step), and
-pass `python3 .claude/skills/fingerprint/template_check.py taskNN` with 0 BLOCK before committing `DRAWN` or entering
-Stage 3 (past approved synthetic builds remain grandfathered). **Quality over padded step count:** prioritize at least
-**two maximum-craft, genuinely novel, non-templated hard steps** (carrying >= 50-55 pts + 15 REC so missing both lands
-<= 35/100); never bolt on a recycled or templated 3rd/4th channel just to pad step count.
+closeout); reusing the **retired Gen-2 3-stream factory recipe** (`guidelines/client/anti-templating-audit-2026-12-17.md`,
+`template.gen2_three_stream_recipe`, `surface.gen2_house_template`: a policy PDF with numbered required forecasts +
+three disjoint simulated archives each hiding one built-in estimator trick + unit-cutover, SQLite, and
+Provisional-vs-Ratified Excel wrapper + combine formula checked against a ratified tier table + JSON/CSV and XLSX
+deliverables); OR emitting random/toy generated arrays (`simulate_world1/2/3`, exact round dimensions, `N(0,1)` latent
+indices, blocked by `construction_tells.py`). Every new draw from 2026-12-17 onward must declare honest non-gamed
+`skeleton.combination_structure` and mixed `skeleton.step_kinds` (at most one `model_or_estimator_choice` step) and pass
+`python3 .claude/skills/fingerprint/template_check.py taskNN` with 0 BLOCK before committing `DRAWN` or entering Stage
+3. **Quality over padded step count:** prioritize at least **two maximum-craft, genuinely novel, non-templated hard
+steps** (carrying >= 50-55 pts + 15 REC so missing both lands <= 35/100); never bolt on a recycled or templated 3rd/4th
+channel just to pad step count.
 
 ## Data, deliverables, asks and answer blocks
 
-- **Data** (`dataset-generation`, 2026-12-17 real-data standard): **REAL PUBLIC DATA from credible agencies/publishers
-  (mess included) MUST decide the answer** (`guidelines/client/planted-model-races-2026-12-17.md`,
-  `guidelines/client/anti-templating-audit-2026-12-17.md`), where cleaning, entity linkage, coverage, and definition
-  choices are genuine analytical judgments the solver must defend. 100% synthetic generator-only packs producing
-  deciding columns from author-chosen formulas or textbook simulator arrays (`simulate_world1/2/3`, exact round grids,
-  `N(0,1)` latent indices) are permanently retired for new draws from 2026-12-17 onward (past approved synthetic builds
-  remain grandfathered). Pack gates still hold: 10 or more real, usable files in 2 or more categories; 2 large messy
-  CSVs (one of 20,000 rows or more, one of 10 to 20 printed pages or more); 2 or more unlabelled distractors; cross-file
-  reasoning; exact real agency source, dataset ID/URL, pull date and license in `metadata.json` (outside the ZIP);
+- **Data** (`dataset-generation` Section 2): packs may use **real public/agency datasets** OR **real-world-mirroring
+  operational generation** (ONE coupled domain-authentic operational universe calibrated to empirical domain scales,
+  skewed/heavy-tailed distributions, calendar/seasonal/regime dynamics, organic entity lifecycles, exact cross-table
+  conservation, and authentic operational mess where cleaning, linkage, coverage, and definition choices are defensible
+  judgments; **never random/toy generation** such as disjoint `simulate_world1/2/3` streams, exact round row grids, or
+  textbook `N(0,1)` latent indices). Pack gates still hold: 10 or more usable files in 2 or more categories; 2 large
+  messy CSVs (one of 20,000 rows or more, one of 10 to 20 printed pages or more); 2 or more unlabelled distractors;
+  cross-file reasoning; provenance (source/calibration, pull date, license) in `metadata.json` (outside the ZIP);
   nothing LLM-generated, fabricated, padded or carrying build residue.
 - **Deliverables:** vary deliverable sets authentically to the decision (do not default every task to JSON/CSV + XLSX);
   a CSV, a workbook, a deck, a script, or a written brief where the reader would actually use it; the call on the

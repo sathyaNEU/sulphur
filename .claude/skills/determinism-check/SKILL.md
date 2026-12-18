@@ -8,10 +8,9 @@ description: "The determinism spec, result by result: each result's estimand fil
 > **RED FLAG (HARD BAN, 2026-12-17): NEVER FILE A MODEL-SELECTION CONTEST RULE TO FORCE DETERMINISM**
 > (`guidelines/client/planted-model-races-2026-12-17.md`).
 > NEVER write "select the specification with the lowest holdout RMSE/MAPE/Brier/deviance, BIC, cross-validation score,
-> or diagnostic test" into any governing document or reference answer, and NEVER generate deciding columns from
-> author-chosen formulas. That is the exact "planted model race" pattern the client immediately sends back (27 returned
-> examples). Determinism must come from pinned business WHAT definitions over **REAL PUBLIC DATA** and methods forced
-> by how the real process works, NOT from a rule-file accuracy contest.
+> or diagnostic test" into any governing document or reference answer (`template.planted_model_race_contest` BLOCK).
+> Determinism must come from pinned business WHAT definitions and methods forced by how the operational process and
+> shipped records work, NOT from a rule-file accuracy contest.
 
 A build is deterministic when a reader who follows the shipped sentences word for word, inferring nothing the files
 do not say, lands on the golden. The platform's audit reads that way. Builds fail it one way: the golden holds only
@@ -40,8 +39,8 @@ under a reading the author supplies while the literal text supports another. So 
   filed sentence at authority, stated once, never worded so the literal reading is the easy answer. The comparison
   (whose rates, which pool, which peer group) is WHAT, so a hard step that is a comparison choice cannot be saved.
   A source the golden completes says in its own documentation that it does not hold every member (never how many).
-- **The HOW** stays open and is forced ONLY by how the real process and real public data work (structural identity,
-  accounting closure, real cross-record reconciliation, domain standard, or physical/statistical law). NEVER file a
+- **The HOW** stays open and is forced ONLY by how the operational process and shipped records work (structural identity,
+  accounting closure, cross-record reconciliation, domain standard, or physical/statistical law). NEVER file a
   model-selection contest (lowest holdout RMSE/MAPE/Brier, BIC, cross-validation, or diagnostic test) in a governing
   document or reference answer (`planted-model-races-2026-12-17.md`; BLOCKed by `template_check.py`).
 - **Stumps are analytical or methodological**: a real analytical judgment decides each hard step, never a reading

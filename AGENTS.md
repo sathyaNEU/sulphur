@@ -5,27 +5,29 @@ subagents Antigravity shares with Claude Code. **There is one copy of them**, in
 `.claude/agents/`; `.agents/skills` and `.agents/agents` are links to it. Edit a skill or agent once, never mirrored.
 
 **`CLAUDE.md` is the rulebook for both tools**: read it before every draw. It holds the stop rule (no in-house
-solver), the **2026-12-17 Planted Model Races RED FLAG BAN** (`guidelines/client/planted-model-races-2026-12-17.md`),
-the client's bar of 2026-12-07, what a stump is (analytical or methodological, beyond the box, never a
-planted thing), **strict cross-task isolation** (NEVER read, imitate, or borrow from any other task's `DESIGN_NOTE.md`,
-`core.py`, `submission.md`, `runs/`, or winning `L###` mechanisms; consult `fingerprint` tools and `precedents.json`
-`R###` reflexes strictly as a negative blocklist of what NOT to repeat), the banned family, the data and answer-block
-rules, the workflow with its time boxes, git and the standing rules. The example sources are
-`guidelines/client/examples-and-prompts-2026-12-08.md` and the two accepted examples of
+solver), the **2026-12-17 Anti-Template & Planted-Contest Rules** (`guidelines/client/anti-templating-audit-2026-12-17.md`,
+`guidelines/client/planted-model-races-2026-12-17.md`), the client's bar of 2026-12-07, what a stump is (analytical or
+methodological, beyond the box, never a planted thing), **strict cross-task isolation** (NEVER read, imitate, or borrow
+from any other task's `DESIGN_NOTE.md`, `core.py`, `submission.md`, `runs/`, or winning `L###` mechanisms; consult
+`fingerprint` tools and `precedents.json` `R###` reflexes strictly as a negative blocklist of what NOT to repeat), the
+banned family, the data and answer-block rules, the workflow with its time boxes, git and the standing rules. The example
+sources are `guidelines/client/examples-and-prompts-2026-12-08.md` and the two accepted examples of
 `guidelines/client/review-guide-2026-12-08.md`, summarized in `.agents/skills/stumping/references/client-examples-2026-12-08.md`
 (depth calibration only, never a menu of moves to copy).
 
-## RED FLAG (HARD BAN, 2026-12-17): NO PLANTED MODEL RACES OR GENERATED DECIDING FORMULAS
+## MANDATORY GUARDRAILS (2026-12-17): ZERO DUPLICATES, ZERO TEMPLATES, ZERO PLANTED CONTESTS
 
-**STOP BEFORE EVERY DRAW, BUILD, OR UPLOAD (`guidelines/client/planted-model-races-2026-12-17.md`).** Ask two questions:
-1. **Did I write code that generates the columns the answer depends on, using a formula I chose?**
-2. **Does the winning model come from a contest (holdout error, BIC, cross-validation, diagnostic tests) I set up so my formula wins?**
-
-If EITHER answer is **YES**, STOP and **REBUILD on REAL PUBLIC DATA where the real public data decides the answer**,
-with steps of genuinely different kinds (definition forced by real data, real cross-record reconciliation gap, at most
-one process-grounded estimate). Removing holdout rules, using diagnostic tests/BIC/CV, using advanced formulas, or
-hiding identification steps in generated streams (Examples 17 and 27) is STILL sent back. Enforced mechanically as a
-hard `BLOCK` by `template_check.py`.
+Before every draw, build, or upload:
+1. **Zero duplicate recipes or renamed lessons:** NEVER repeat the Gen-1 additive-channels skeleton, the Gen-2
+   policy-PDF + 3-disjoint-estimator-stream + ratified-tier-table factory, or any Fellow-ID approved/retired lesson
+   (including renamed aliases). Mix genuinely different `skeleton.step_kinds` (at most ONE `model_or_estimator_choice`
+   step).
+2. **Zero planted model-selection contests:** NEVER put a holdout RMSE/MAPE/Brier, BIC, CV, or diagnostic-test contest
+   into a governing document or design note.
+3. **Real public data OR real-world-mirroring operational generation (never random generation):** packs must either use
+   real public data OR mirror a unified real-world operational system (calibrated empirical distributions, cross-table
+   conservation, organic entity lifecycles, domain-native mess; never disjoint `simulate_world1/2/3` toys or textbook
+   `N(0,1)` round grids). Enforced mechanically as a hard `BLOCK` by `template_check.py` and `construction_tells.py`.
 
 ## Skills (`.agents/skills/<name>/SKILL.md`)
 

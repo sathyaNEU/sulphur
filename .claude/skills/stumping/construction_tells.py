@@ -157,24 +157,24 @@ def scan_core_source(core_path, real_data_strict=False):
             "core.py has no coded one_fact_shortcut per stump (required on hardened v4 builds to prove no stump is a catch)",
         ))
 
-    # 4. Disjoint synthetic multi-world simulator tell (2026-12-17 client ruling on f8e700dc)
+    # 4. Disjoint multi-world simulator tell (2026-12-17 client ruling on f8e700dc)
     sim_defs = sorted(set(re.findall(r"\bdef\s+((?:simulate|gen|generate)_(?:world|stream|step|archive|pillar)\s*[1234])\b", src)))
     if len(sim_defs) >= 2:
         findings.append((
             "FAIL" if real_data_strict else "WARN",
-            "core.py defines %d disjoint synthetic world/stream simulators (%s): client ruling 2026-12-17 retires "
-            "multi-stream simulated generator-recovery puzzles on draws >= %s"
+            "core.py defines %d disjoint stream/world simulators (%s): build from real public data or ONE unified "
+            "real-world-mirroring operational system, never disjoint per-step simulator toys (draws >= %s)"
             % (len(sim_defs), ", ".join(sim_defs), REAL_DATA_FROM),
         ))
 
-    # 5. Textbook standard-normal latent simulator tell paired with exact round synthetic grid sizes
+    # 5. Textbook standard-normal random-toy tell paired with exact round synthetic grid sizes
     has_std_norm = bool(re.search(r"\bmu\s*=\s*0\.0\b", src) and re.search(r"\b(?:sd_stat|sigma_stat|sd)\s*=\s*1\.0\b", src))
     round_grids = sorted(set(re.findall(r"\b(?:N\d*\s*=\s*(?:1600|800|20000|40000|42000)|T\s*=\s*(?:20000|10000)|M_streams\s*=\s*(?:800|1000)|N1,\s*T1\s*=\s*1600,\s*60)\b", src)))
     if has_std_norm and round_grids:
         findings.append((
             "FAIL" if real_data_strict else "WARN",
             "core.py simulates a textbook N(0,1) latent index on exact round grid dimensions (%s): "
-            "reviewer feedback (f8e700dc) flags exact round simulated arrays + standard-normal latent indices as synthetic generator puzzles"
+            "random textbook N(0,1) arrays on round grids are flagged as toy generation; mirror real-world irregular entity/period scales and domain units"
             % ", ".join(round_grids[:4]),
         ))
     return findings

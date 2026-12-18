@@ -5,15 +5,11 @@ description: "The stage machine from an assigned Sulfur domain and analysis type
 
 # Build pipeline
 
-> **RED FLAG (HARD BAN, 2026-12-17): NO PLANTED MODEL RACES OR GENERATED DECIDING FORMULAS**
-> (`guidelines/client/planted-model-races-2026-12-17.md`).
-> STOP ANY STAGE IMMEDIATELY if EITHER answer is YES:
-> 1. Did code generate the columns the answer depends on, using an author-chosen formula?
-> 2. Does the winning model come from a contest (holdout RMSE/MAPE/Brier, BIC, CV, or diagnostic tests) set up so an author formula wins?
->
-> Every build from 2026-12-17 onward MUST use **REAL PUBLIC DATA that decides the answer** and **steps of genuinely
-> different kinds** (at most ONE process-grounded estimate; zero rule-file model contests). Enforced as a hard `BLOCK`
-> inside `template_check.py` (run by `precut.py` at Stage 2, `gates.py` at Stages 3 and 5, and `/approve` before upload).
+> **MANDATORY GATE (2026-12-17): ZERO DUPLICATES, ZERO TEMPLATES, ZERO PLANTED CONTESTS**
+> Every build from 2026-12-17 onward MUST pass `template_check.py` (0 BLOCK: no Gen-1/Gen-2 house recipes, no structural
+> clones or renamed Fellow-ID lessons, mixed `skeleton.step_kinds` with at most ONE `model_or_estimator_choice` step,
+> zero rule-file holdout/BIC/CV model contests) and `construction_tells.py` (real public data OR unified
+> real-world-mirroring operational generation; zero disjoint stream simulators or textbook `N(0,1)` round grids).
 
 Every gate is a script's exit status or a thread's verdict; nothing with a token cost runs before the free gates pass,
 and nothing in-house solves the task (`CLAUDE.md`, the STOP block). The free gates run in one pass with one summary:

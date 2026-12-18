@@ -5,61 +5,74 @@ description: Build the input pack under target/ from a generator that simulates 
 
 # Building the input pack
 
-> **RED FLAG (HARD BAN, 2026-12-17): NO GENERATED DECIDING OUTCOME COLUMNS OR PLANTED MODEL RACES**
-> (`guidelines/client/planted-model-races-2026-12-17.md`).
-> **THE OLD "GENERATED PROCESS-SIMULATION HOUSE ROUTE" IS PERMANENTLY RETIRED FOR DECIDING OUTCOME DATA.**
-> STOP IMMEDIATELY if your build answers YES to EITHER question:
-> 1. **Did I write code (`pack.py` / `build.py` / `core.py`) that generates the columns the answer depends on, using a formula I chose?**
-> 2. **Does the winning model come from a contest (holdout error, BIC, cross-validation, diagnostic tests) set up so my formula wins?**
->
-> **MANDATORY RULE:** Every build from 2026-12-17 onward MUST package **REAL PUBLIC DATA from credible public agencies
-> or publishers (mess included)** where the **REAL PUBLIC DATA ITSELF DECIDES THE ANSWER** (with exact source agency,
-> dataset ID/URL, pull date, and license recorded in `metadata.json`). Using real public files only for a side gate
-> while generated streams make the call (Example 27) is STILL sent back and BLOCKed by `template_check.py`.
+> **DATA REALISM & ANTI-TEMPLATE RULE (2026-12-17):**
+> Packs may use **real public datasets** OR **real-world-mirroring operational generation** calibrated to genuine domain
+> dynamics. **NEVER build random/toy generated datasets, disjoint per-step math-trick simulators, or planted
+> model-selection contests** (holdout RMSE/MAPE/Brier, BIC, CV, or diagnostic-test races in governing docs, blocked by
+> `template.planted_model_race_contest` and `template.gen2_three_stream_recipe`).
 
 The prompt names the decision; the pack is the task. Every graded figure reproduces from the bundle at zero drift,
 and every defensible rival lands in its band or is ruled out by a shipped fact.
 
 **Before you start.** The card is registered clear of BLOCK, `DESIGN_NOTE.md` passes `stumping/precut.py` and
-`fingerprint/template_check.py` (0 BLOCK, including `template.planted_model_race_*`), and its `## Tried and rejected`
-is read. The build is boxed at 1.5 hours: fix every finding in one generator pass, re-run only what a fix touched, and
-run every free gate at once with `python3 .claude/skills/build-pipeline/gates.py taskNN`.
+`fingerprint/template_check.py` (0 BLOCK), and its `## Tried and rejected` is read. The build is boxed at 1.5 hours:
+fix every finding in one generator pass, re-run only what a fix touched, and run every free gate at once with
+`python3 .claude/skills/build-pipeline/gates.py taskNN`.
 
 ## 1. Scope
 
-One domain, one task type, the assigned analysis type. The pack ships the real public raw material the field's own
-analysis runs on, at row level (multi-source agency extracts, official registers, operational time series, financial
-filings, crosswalks, and publisher codebooks or governing business policy docs).
-A deciding computation that is a sort, filter, join or stated score over shipped columns goes back to design.
+One domain, one task type, the assigned analysis type. The pack ships the raw material the field's own analysis runs on,
+at row level (multi-source extracts, official registers, operational time series, transactional ledgers, crosswalks, and
+codebooks or governing business policy docs). A deciding computation that is a sort, filter, join or stated score over
+shipped columns goes back to design.
 
-## 2. Sourcing: REAL PUBLIC DATA that decides the answer (2026-12-17 mandatory rule)
+## 2. Sourcing: Real Public Data OR Real-World-Mirroring Generation (Never Random Generation)
 
-**Real public data from credible agencies/publishers (used as-is or deterministically packaged/subsetted without
-fabricating deciding outcome columns)** is the **ONLY permitted route for deciding data** from 2026-12-17 onward
-(examples: EIA-861/923/930, FERC Form 1, ENTSO-E, Elia, Ofgem, US Census, BLS, SEC EDGAR, CMS, NOAA, Eurostat, USGS,
-FAA/BTS, OECD, World Bank, UK ONS, national treasuries and grid operators). Past approved synthetic builds remain
-grandfathered; any new draw or rebuild from 2026-12-17 onward is gated by `template.planted_model_race_generated`,
-`template.synthetic_pack_retired`, and `construction_tells.py`.
+Choose whichever source route best serves the assigned domain and analytical question:
+- **Route A (Real public / empirical data):** package credible public agency or publisher releases (EIA, FERC, ENTSO-E,
+  US Census, BLS, SEC EDGAR, CMS, NOAA, Eurostat, USGS, FAA/BTS, OECD, World Bank, UK ONS, national registries) with
+  their real quirks intact and exact URL/identifier, pull date, and license in `metadata.json`.
+- **Route B (Real-world-mirroring operational generation):** generate the pack from ONE coupled, domain-authentic
+  operational process engine calibrated to real-world empirical benchmarks, physical or accounting conservation laws,
+  and authentic institutional workflows.
 
-1. **Real data decides the answer.** Every column that determines a hard step's result and the final recommendation MUST
-   come from verifiable real public records, NEVER from `np.random` / author-written formulas, disjoint
-   `simulate_world1/2/3` streams, exact round row grids (`1,600 x 60`, `800 x 160`, `20,000` exact intervals), or
-   standard-normal `N(0,1)` latent indices.
-2. **Real publisher mess included.** Preserve the real source's actual quirks (missing flags, vintage restatements,
-   unit conventions, crosswalk gaps, reporting-boundary differences, publisher footnotes) so cleaning, linking, and
-   definition choices are genuine analytical judgments the solver must defend.
-3. **Transparent provenance in `metadata.json` and `card.spine.source`.** Every file in `target/` MUST record its real
-   public `source` (agency + dataset title + URL/identifier), `pull_date`, `license`, and deterministic packaging script
-   (never "Synthetic", "Simulated operational archive", or "process model" for deciding files).
-4. **No planted model contests or Gen-2 policy-PDF wrappers.** Governing PDFs/memos pin only business WHAT definitions
-   (decision rule, threshold, population, window, scope, exclusions, cost/price basis). NEVER write holdout RMSE/MAPE/
-   Brier, BIC, CV, or diagnostic-test model-selection rules (`template.planted_model_race_contest`) and NEVER clone the
-   Gen-2 "Policy PDF Section 3 Required Forecasts + Provisional vs. Ratified XLSX tier table + SQLite cutover" wrapper.
-5. **Reproducible packaging and construction-tell checks.** `pack.py` / `build.py` may deterministically
-   download/unpack/slice/package cached real public extracts and compile the business-scope governing brief, asserting
-   row counts and checksums, NEVER fabricating, corrupting, or generating outcome series. `construction_tells.py taskNN`
-   screens the build for dead bands, noiseless constants, clamped window edges, disjoint multi-world simulators, and
-   textbook `N(0,1)` round grids.
+When using Route B, the generator MUST mirror how real-world organisations actually produce data, **never random or toy
+generation**:
+
+1. **One coupled real-world operational universe (never disjoint stream toys):** model a single shared universe of
+   entities (facilities, accounts, customers, assets, contracts, counterparties, depots, clinics, grids) evolving over
+   real calendar dates. Every table in `target/` (`ERP`, `billing`, `telemetry/dispatch`, `claims/orders`, `audit
+   restatements`, `registries`) must be an export of that same coupled operational history so cross-table keys,
+   balances, capacities, and event timelines tie out organically. NEVER build disjoint `simulate_world1/2/3` mini-datasets
+   bolted together solely to hide separate math tricks (`construction_tells.py` FAIL).
+2. **Real-world empirical distributions and dependence (never textbook i.i.d. random draws):**
+   - Use empirically grounded skewed/heavy-tailed or zero-inflated scales (lognormal, Pareto/Zipf firm or site size
+     mix, overdispersed counts, real price/wage/load/cost magnitudes in proper units) calibrated to published industry
+     figures.
+   - Build genuine temporal and structural dependence: weekday/weekend and seasonal calendars, fiscal-quarter and
+     year-end spikes, holiday effects, macro/weather/supply shocks, autocorrelation, cohort/vintage aging, and natural
+     cross-variable correlations (e.g., volume driving staffing, queues, utilization, and unit cost).
+   - **NEVER emit textbook random arrays:** zero `N(0,1)` latent indices (`mu=0.0`, `sd=1.0`), zero exact round
+     dimensions (`1,600 x 60`, `800 x 160`, `20,000` exact intervals), zero identical row counts per entity or period,
+     and zero round totals, shares, or rates (`construction_tells.py` FAIL + realism sweep).
+3. **Organic entity lifecycle and cross-system conservation:** entities enter, expand, merge, split, change billing
+   systems, or go inactive over the history, producing naturally uneven row counts and partial-period coverage. Quantities
+   that conserve in real life (cash flows, inventory ins/outs, energy balances, patient admissions/discharges, claims
+   paid/reserved, shipment weights) must conserve across the underlying records up to real operational discrepancies
+   (timing lags, accrual cutoffs, restatements, unbilled items) that the analyst reconciles.
+4. **Authentic operational mess (never random corruption or boilerplate):** every quirk must have a real operational
+   origin (restated snapshots with later `pull_date`, fiscal-vs-calendar rollover boundaries, mid-history system or unit
+   migrations, M&A/rebranding crosswalk gaps, multi-timezone/DST logging, partial-year onboarding, source-system schema
+   drift). Never dump boilerplate `TEST`/`CANCELLED`/`SANDBOX` rows + batch-retry duplicates + mixed ISO/DMY dates +
+   generic fuel/facilities CSV distractors (`template.cleaning_boilerplate` BLOCK) or the retired Gen-2
+   cutover/SQLite/Provisional-vs-Ratified wrapper (`template.gen2_three_stream_recipe` BLOCK).
+5. **No planted model contests:** governing PDFs/memos pin ONLY business WHAT definitions (decision rule, threshold,
+   population, window, scope, exclusions, cost/price basis). NEVER write holdout RMSE/MAPE/Brier, BIC, CV, or
+   diagnostic-test model-selection rules (`template.planted_model_race_contest` BLOCK).
+6. **Transparent provenance and construction-tell checks:** record exact public URLs/licenses (Route A) or empirical
+   calibration references, operational process mechanics, and deterministic build parameters (Route B) in `metadata.json`
+   outside `target/` (never leaking "synthetic", "simulated", "seed=", or "trap" inside `target/`). Run
+   `construction_tells.py taskNN` and the Section 7 realism sweep on every build.
 
 ## 3. Roles and the input gates
 

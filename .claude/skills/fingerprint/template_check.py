@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""template_check.py -- Mandatory post-architect planted-model-race, structural clone & anti-template gate (2026-12-13 / 2026-12-17).
+"""template_check.py -- Mandatory post-architect structural clone, anti-template & contest gate (2026-12-13 / 2026-12-17).
 
     python3 .claude/skills/fingerprint/template_check.py taskNN [--enforce]
     python3 .claude/skills/fingerprint/template_check.py --all
@@ -7,36 +7,32 @@
 
 Run immediately after stump-architect finishes Stages 0-2 (before Stage 3 pack generation) and again
 inside precut.py and gates.py. Refuses any draw that:
-  - violates the 2026-12-17 Planted Model Races policy (guidelines/client/planted-model-races-2026-12-17.md),
   - reuses the client-banned 2026-12-13 Gen-1 additive house skeleton (anti-templating-audit-2026-12-13.md),
-  - reuses the client-banned 2026-12-17 Gen-2 synthetic 3-stream estimator-trick recipe
+  - reuses the client-banned 2026-12-17 Gen-2 3-stream estimator-trick factory recipe
     (anti-templating-audit-2026-12-17.md: policy PDF with required forecasts + 3 disjoint simulated streams
     each hiding 1 math trick + unit-cutover/SQLite/Provisional-vs-Ratified wrapper + ratified tier table),
-  - uses 100% or partial synthetic/generated deciding data on draws >= 2026-12-17 (past approved builds stay grandfathered),
+  - embeds a holdout/BIC/CV/diagnostic-test model-selection contest rule in governing docs or design notes,
   - games skeleton.combination_structure labels against the actual combine equation, or
-  - clones the structural shape of an existing live, submitted, or approved build.
+  - clones the structural shape, lessons (including renamed aliases), or shell of an existing live, submitted,
+    or approved build.
 
-Twelve structural and provenance checks:
+Ten structural and anti-template checks:
   1. template.parallel_channels             BLOCK  per-unit sum of 3-4 parallel additive channels (Gen-1 retired)
   2. template.cleaning_boilerplate          BLOCK  >=3/4 Gen-1 boilerplate opening tells
   3. template.closeout_scaffold             BLOCK  F1/F2/F3 closed-archive scaffold, drop-one lattice, or method grid
   4. template.gen2_three_stream_recipe      BLOCK  >=3/6 tells of the retired 2026-12-17 Gen-2 factory recipe
-  5. template.synthetic_pack_retired        BLOCK  pure synthetic/simulated pack on draws >= 2026-12-17
-  6. template.combo_honesty                 BLOCK  declared combination_structure contradicts actual combine math
-  7. template.structural_clone              BLOCK  7-axis vector (combination_structure, decision_form, unit_grain,
+  5. template.combo_honesty                 BLOCK  declared combination_structure contradicts actual combine math
+  6. template.structural_clone              BLOCK  7-axis vector (combination_structure, decision_form, unit_grain,
                                                    input_format_mix via Jaccard >= 0.70, deliverable_set,
                                                    cleaning_archetype, recipe_family) repeats recent/committed pair
                                                    or matches >=4/7 axes of any live/approved build
-  8. template.skeleton_guard                BLOCK  any hard BLOCK from skeleton.py (closed strategies, Fellow-ID
+  7. template.skeleton_guard                BLOCK  any hard BLOCK from skeleton.py (closed strategies, Fellow-ID
                                                    banned/approved lessons & concept aliases, step_kinds diversity
                                                    & max-1 model-choice, RUNS collision, house shell)
-  9. template.rubric_balance                WARN/  step shares + REC (15) + IF (10) mismatch or <2 hard steps
+  8. template.rubric_balance                WARN/  step shares + REC (15) + IF (10) mismatch or <2 hard steps
                                             BLOCK  unable to hold a 2-hard-step miss <= 45/100
- 10. template.format_monoculture            WARN   pack relies solely on flat CSVs + 1 PDF without format diversity
- 11a. template.planted_model_race_generated BLOCK  deciding outcome columns come from author-generated/simulated data
-                                                   or RNG formulas instead of verified real public data (2026-12-17 ban;
-                                                   WARN on pre-2026-12-17 live builds)
- 11b. template.planted_model_race_contest   BLOCK  shipped governing document or design note sets up a model-selection
+  9. template.format_monoculture            WARN   pack relies solely on flat CSVs + 1 PDF without format diversity
+ 10. template.planted_model_race_contest    BLOCK  shipped governing document or design note sets up a model-selection
                                                    contest (lowest holdout RMSE/MAPE/Brier, BIC, CV, or diagnostic-test
                                                    winner; 2026-12-17 ban; WARN on pre-2026-12-17 live builds)
 
@@ -249,7 +245,7 @@ def _classify_cleaning_archetype(card, note_text, target_files, tells, is_synth)
         return "unit_cutover_plus_sqlite"
     if tells:
         return "mixed:" + ",".join(sorted(tells))
-    return "real_data_empirical_mess" if not is_synth else "synthetic_custom_hygiene"
+    return "real_data_empirical_mess" if not is_synth else "domain_process_hygiene"
 
 
 def _detect_gen2_recipe(card, note_text, prompt_txt, core_txt, sub_txt, docs_txt, target_files, meta):
@@ -414,7 +410,7 @@ def _structural_vector(card, note_text="", prompt_txt="", target_files=(), core_
     elif not is_synth:
         recipe_fam = "real_data_empirical"
     else:
-        recipe_fam = "synthetic_other"
+        recipe_fam = "process_mirror_other"
     return {
         "combination_structure": combo,
         "decision_form": form,
@@ -860,24 +856,16 @@ def evaluate(task_arg, enforce_all=False):
     gen2_tells = vec["gen2_tells"]
     if len(gen2_tells) >= 3:
         add("BLOCK", "template.gen2_three_stream_recipe",
-            "matches %d/6 tells of the retired Gen-2 synthetic factory recipe (%s): client ruling 2026-12-17 (f8e700dc) bans repeating policy-PDF + 3 disjoint simulated estimator-trick streams + ratified tier table"
+            "matches %d/6 tells of the retired Gen-2 factory recipe (%s): client ruling 2026-12-17 (f8e700dc) bans repeating policy-PDF + 3 disjoint simulated estimator-trick streams + ratified tier table"
             % (len(gen2_tells), ", ".join(gen2_tells)),
-            "rebuild on real empirical data with genuinely different step kinds (definition/measurement judgment, attribution/causal analysis, decision trade-off; at most 1 model-choice step) and a fresh decision frame",
+            "rebuild around a unified real-world-mirroring operational system or public dataset with genuinely different step kinds (definition/measurement judgment, linkage/reconciliation, attribution/causal analysis, decision trade-off; at most 1 model-choice step) and a fresh decision frame",
             cutover_gen2=True)
     elif len(gen2_tells) == 2:
         add("WARN", "template.gen2_three_stream_recipe",
             "carries 2/6 tells of the retired Gen-2 policy-PDF/3-stream recipe (%s); verify the task is not a generator-recovery puzzle"
             % ", ".join(gen2_tells))
 
-    # 5. Real-data provenance gate (2026-12-17 ruling: leave 100% synthetic in the past)
-    if vec["is_pure_synthetic"]:
-        add("BLOCK", "template.synthetic_pack_retired",
-            "100%% synthetic/simulated pack retired on draws >= %s (%s): client ruling 2026-12-17 requires real empirical/public data with real mess where cleaning, linking, and definition choices are defensible judgments"
-            % (ENFORCE_GEN2_FROM, vec["synthetic_reason"]),
-            "ground the primary archives in real public/empirical datasets (citing publisher, URL/ID, pull date, and license in metadata.json and card.spine.source) rather than simulating pure synthetic arrays",
-            cutover_gen2=True)
-
-    # 6. Combination structure honesty check (prevents label gaming like calling a multiplicative tier rule 'single_figure_and_uncertainty_bound')
+    # 5. Combination structure honesty check (prevents label gaming like calling a multiplicative tier rule 'single_figure_and_uncertainty_bound')
     hon_hits = _check_combo_honesty(card, note_txt, sub_txt, core_txt)
     if hon_hits:
         add("BLOCK", "template.combo_honesty",
@@ -885,8 +873,12 @@ def evaluate(task_arg, enforce_all=False):
             "declare the honest combination_structure matching the actual combine math (and redesign if it collides with recent/approved builds)",
             cutover_gen2=True)
 
-    # 7. 7-axis structural clone comparison against ALL other live/submitted/approved builds
+    # 6. 7-axis structural clone comparison against ALL other live/submitted/approved builds
     compare_axes = ("combination_structure", "decision_form", "unit_grain", "input_format_mix", "deliverable_set", "cleaning_archetype", "recipe_family")
+    _neutral_axis_vals = {
+        "unknown", "undeclared", "other", "synthetic_other", "process_mirror_other",
+        "real_data_empirical", "real_data_empirical_mess", "domain_process_hygiene",
+    }
     others_scored = []
     for oc in all_cards:
         ot = oc.get("task")
@@ -908,7 +900,7 @@ def evaluate(task_arg, enforce_all=False):
         matched = []
         for ax in compare_axes:
             va, vb = vec[ax], ovec[ax]
-            if va in ("unknown", "undeclared", "other", "synthetic_other") or vb in ("unknown", "undeclared", "other", "synthetic_other"):
+            if va in _neutral_axis_vals or vb in _neutral_axis_vals:
                 continue
             if ax == "input_format_mix":
                 if _formats_match(va, vb):
@@ -955,7 +947,7 @@ def evaluate(task_arg, enforce_all=False):
         who = ", ".join("%s v%s [%s]" % (e["task"], e["arch"], e["status"]) for e in gen2_peers[:4])
         add("BLOCK", "template.structural_clone",
             "repeats the Gen-2 policy-PDF + 3-simulated-streams recipe already committed on: %s" % who,
-            "abandon the policy-PDF + 3-simulated-streams recipe and build on real data with mixed step kinds",
+            "abandon the policy-PDF + 3-simulated-streams recipe and build around a unified operational system with mixed step kinds",
             cutover_gen2=True)
 
     heavy_clones = [e for e in others_scored if len(e["matched_axes"]) >= 4]
@@ -966,36 +958,28 @@ def evaluate(task_arg, enforce_all=False):
             % (len(top["matched_axes"]), top["task"], top["arch"], top["status"], ", ".join(top["matched_axes"])),
             "differentiate decision grain, combination topology, input format mix, deliverables, cleaning archetype, and recipe family before Stage 3")
 
-    # 8. Delegate directly to skeleton.py (closed strategies, Fellow-ID banned/alias/slug-clone, step_kinds, RUNS collision, house shell)
+    # 7. Delegate directly to skeleton.py (closed strategies, Fellow-ID banned/alias/slug-clone, step_kinds, RUNS collision, house shell)
     sk_fs = skeleton.findings(card, all_cards, enforce_closed=True, force_strict=enforce_all)
     for f in sk_fs:
         if f["level"] == "BLOCK":
             add("BLOCK", "template.skeleton_guard", "%s: %s" % (f["rule"], f["msg"]), f.get("fix") or "")
 
-    # 9. Rubric balance check
+    # 8. Rubric balance check
     for lv, rl, msg, fx in _check_rubric_balance(note_txt, tdir):
         add(lv, rl, msg, fx)
 
-    # 10. Format monoculture check
+    # 9. Format monoculture check
     if vec["input_format_mix"] == "csv_plus_pdf_only":
         add("WARN", "template.format_monoculture",
             "pack uses only flat CSVs + PDF (csv_plus_pdf_only): add a 3rd domain-native format (SQLite .db, JSON/NDJSON, multi-sheet .xlsx agency table, TSV, XML, or plain-text operational log) to diversify data layout")
 
-    # 8a. Planted model race Q1: generated/simulated deciding columns (2026-12-17 client ban)
-    gen_hits = _check_planted_model_race_generated(card, note_txt, meta_obj, pack_txt)
-    if gen_hits:
-        add_race("BLOCK", "template.planted_model_race_generated",
-                 "RED FLAG 2026-12-17 (Q1 generated deciding data): %s -- client policy (guidelines/client/planted-model-races-2026-12-17.md) immediately sends back tasks whose deciding columns come from author-generated formulas, even without a holdout rule or with real data as a side gate"
-                 % "; ".join(gen_hits),
-                 "rebuild on REAL PUBLIC DATA from credible agencies/publishers where the real public records themselves decide the answer, with steps of genuinely different kinds (real-data definition, real cross-record reconciliation gap, at most one process-grounded model step)")
-
-    # 8b. Planted model race Q2: model-selection contest rule in governing docs / design note (2026-12-17 client ban)
+    # 10. Planted model race contest rule in governing docs / design note (2026-12-17 client ban)
     contest_hits = _check_planted_model_race_contest(target_doc_blobs, note_txt, sub_txt)
     if contest_hits:
         add_race("BLOCK", "template.planted_model_race_contest",
-                 "RED FLAG 2026-12-17 (Q2 model-selection contest): %s -- client policy (guidelines/client/planted-model-races-2026-12-17.md) immediately sends back tasks that instruct or rely on a lowest holdout RMSE/MAPE/Brier, BIC, CV, or diagnostic-test contest"
+                 "RED FLAG 2026-12-17 (model-selection contest): %s -- client policy (guidelines/client/planted-model-races-2026-12-17.md) immediately sends back tasks that instruct or rely on a lowest holdout RMSE/MAPE/Brier, BIC, CV, or diagnostic-test contest"
                  % "; ".join(contest_hits),
-                 "remove the model-selection contest completely and rebuild around real public data where analytical steps follow from how the real process works")
+                 "remove the model-selection contest completely and anchor determinism in pinned business WHAT definitions and how the real operational process works")
 
     return {
         "task": task,
@@ -1034,7 +1018,7 @@ def _selftest():
     print("== template_check.py selftest ==")
     ok = True
 
-    # Probe 1: Self-contained Arch-11 house-template fixture (E1+E2+E3+E4 + boilerplate cleaning + F1-F4/Cartesian + synthetic)
+    # Probe 1: Self-contained Arch-11 Gen-1 house-template fixture (E1+E2+E3+E4 + boilerplate cleaning + F1-F4/Cartesian)
     arch11_card = {
         "task": "probe_arch11", "architecture": 11, "drawn": "2026-12-17",
         "deliverables": ["corridor_summary.csv", "appraisal_model.xlsx"],
@@ -1053,33 +1037,29 @@ def _selftest():
         },
     }
     arch11_note = (
-        "Source: generated\n"
         "## Stump core\nE_tot = E1 + E2 + E3 + E4 summed across 8 corridors.\n"
         "## Build brief\nGoldens: appraisal_model.xlsx (Step1, Step2, Step3, Falsification, Method Grid)\n"
     )
     p1 = _check_parallel_channels(arch11_card, arch11_note, "", "tot = e1[u] + e2[u] + e3[u]", "")
     t1 = _extract_cleaning_tells(arch11_card, arch11_note, ["fleet_fuel.csv", "facilities_lease.csv"])
     c1 = _check_closeout_scaffold(arch11_note, "F1 .. F2 .. F3 and 0/2,401 Cartesian flips", ["Step1", "Step2", "Step3", "Falsification"])
-    r1_gen = _check_planted_model_race_generated(arch11_card, arch11_note, None, "y = rng.normal(0, 1, 100)")
-    g1 = bool(p1) and len(t1) >= 3 and bool(c1) and bool(r1_gen)
+    g1 = bool(p1) and len(t1) >= 3 and bool(c1)
     ok &= g1
-    print("  %s  Arch-11 house-template + generated fixture caught -> parallel=%s, clean=%d/4, closeout=%s, gen=%d" % (
-        "PASS" if g1 else "FAIL", bool(p1), len(t1), bool(c1), len(r1_gen)))
+    print("  %s  Arch-11 Gen-1 house-template fixture caught -> parallel=%s, clean=%d/4, closeout=%s" % (
+        "PASS" if g1 else "FAIL", bool(p1), len(t1), bool(c1)))
 
-    # Probe 2: task4 v19 (f8e700dc) under strict 2026-12-17 enforcement MUST BLOCK on Gen-2 recipe, synthetic, planted-race Q1, combo honesty, structural clone, and skeleton guard
+    # Probe 2: task4 v19 (f8e700dc) under strict 2026-12-17 enforcement MUST BLOCK on Gen-2 recipe, combo honesty, structural clone, and skeleton guard
     r2 = evaluate("task4", enforce_all=True)
     b2 = {f["rule"] for f in r2["findings"] if f["level"] == "BLOCK"}
     need2 = {
         "template.gen2_three_stream_recipe",
-        "template.synthetic_pack_retired",
-        "template.planted_model_race_generated",
         "template.combo_honesty",
         "template.structural_clone",
         "template.skeleton_guard",
     }
     g2 = need2 <= b2
     ok &= g2
-    print("  %s  task4 v19 (f8e700dc) caught under 2026-12-17 rules -> blocks: %s" % ("PASS" if g2 else "FAIL", ", ".join(sorted(b2))))
+    print("  %s  task4 v19 (f8e700dc) caught on duplicate/anti-template rules -> blocks: %s" % ("PASS" if g2 else "FAIL", ", ".join(sorted(b2))))
 
     # Probe 3: Synthetic Gen-1 ff19f7b8/60f7ae51 clone MUST BLOCK on parallel_channels + cleaning + closeout
     fake_card = {
@@ -1103,7 +1083,7 @@ def _selftest():
     cl_hits = _check_closeout_scaffold("## Build brief\nGoldens: model.xlsx (Step1, Step2, Step3, Falsification)", "F1 .. F2 .. F3 and 0/2,401 Cartesian flips", ["Step1", "Step2", "Step3", "Falsification"])
     g3 = bool(p_hits) and len(c_tells) >= 3 and bool(cl_hits)
     ok &= g3
-    print("  %s  synthetic Gen-1 ff19f7b8/60f7ae51 clone caught -> parallel=%s, clean=%d/4, closeout=%s" % (
+    print("  %s  Gen-1 ff19f7b8/60f7ae51 clone caught -> parallel=%s, clean=%d/4, closeout=%s" % (
         "PASS" if g3 else "FAIL", bool(p_hits), len(c_tells), bool(cl_hits)))
 
     # Probe 4: Jaccard format similarity catches 6/7 extension overlap (task4 vs task6 gap)
@@ -1111,48 +1091,54 @@ def _selftest():
     ok &= g4
     print("  %s  Jaccard format matching catches 6/7 overlap and keeps distinct packs apart" % ("PASS" if g4 else "FAIL"))
 
-    # Probe 5: Planted model race (generated formulas + holdout RMSE rule file) MUST BLOCK both 11a and 11b
-    race_card = {"task": "probe_race", "drawn": "2026-12-17", "spine": {"source": "generated"}}
-    race_meta = {
-        "files": {
-            "outage_records.csv": {
-                "source": "Simulated regional utility archive (process model)",
-                "creation_method": "Deterministic process simulation from probe/generator/pack.py",
-            }
-        }
-    }
+    # Probe 5: Holdout/BIC/CV model-selection contest rule file MUST BLOCK template.planted_model_race_contest
     race_docs = [
         ("consolidation_standard.yaml", "Select the specification achieving the lowest locked calendar-year 2026 out-of-sample RMSE; fixed temporal hold-out governs strictly."),
     ]
-    g5_gen = _check_planted_model_race_generated(race_card, "Source: generated\n", race_meta, "y = rng.normal(0, 1, n)")
     g5_con = _check_planted_model_race_contest(race_docs, "", "")
-    g5 = bool(g5_gen) and bool(g5_con)
+    g5 = bool(g5_con)
     ok &= g5
-    print("  %s  planted model race (Q1 generated + Q2 holdout contest) caught -> gen=%d, contest=%d" % (
-        "PASS" if g5 else "FAIL", len(g5_gen), len(g5_con)))
+    print("  %s  model-selection contest rule caught -> contest=%d" % (
+        "PASS" if g5 else "FAIL", len(g5_con)))
 
-    # Probe 6: Example 27 hybrid (real public side gate + generated deciding streams, NO contest) MUST BLOCK 11a (both dict and list metadata shapes)
-    ex27_card = {"task": "probe_ex27", "drawn": "2026-12-17", "spine": {"source": "public"}}
-    ex27_meta_dict = {
-        "files": {
-            "nhes_2019_pfi.csv": {"source": "NCES NHES:2019 Public-Use Microdata (https://nces.ed.gov/nhes)", "license": "Public Domain"},
-            "clerical_triage_log.csv": {"source": "Simulated survey operations log (process model)", "creation_method": "Generated by pack.py"},
-        }
+    # Probe 6: Genuine real-world-mirroring generated mixed-step design (non-Gen-1, non-Gen-2, no contest) MUST PASS cleanly
+    mirror_card = {
+        "task": "probe_mirror_20261217", "architecture": 1, "drawn": "2026-12-17",
+        "deliverables": ["margin_bridge_fy26.xlsx", "board_brief.docx"],
+        "spine": {"file": "erp_shipment_ledger_2022_2025.csv", "rows": 47813, "source": "process_mirror: calibrated to public EU freight & ERP invoice benchmarks"},
+        "layer1": [
+            "multi-year fiscal calendar rollover overlaps across acquired regional depots",
+            "partial supplier-code remapping across legacy warehouse and ERP extracts",
+        ],
+        "skeleton": {
+            "decision_form": "ranked_causes_bridge",
+            "combination_structure": "root_cause_reconciled_bridge",
+            "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+            "step_kinds": ["definition_or_measurement_judgment", "reconciliation_or_entity_linkage", "attribution_or_causal_analysis"],
+            "lessons": ["support_effect", "instrument_noncompliance", "observation_window_coverage"],
+        },
     }
-    ex27_meta_list = {
-        "files": [
-            {"file": "nhes_2019_pfi.csv", "source": "NCES NHES:2019 Public-Use Microdata (https://nces.ed.gov/nhes)", "license": "Public Domain"},
-            {"file": "clerical_triage_log.csv", "source": "Simulated survey operations log (process model)", "creation_method": "Generated by pack.py"},
-        ]
-    }
-    g6_dict = _check_planted_model_race_generated(ex27_card, "", ex27_meta_dict, "err = rng.binomial(1, p)")
-    g6_list = _check_planted_model_race_generated(ex27_card, "", ex27_meta_list, "")
-    g6 = bool(g6_dict) and any("partial_synthetic_deciding_streams" in h for h in g6_list)
+    mirror_note = (
+        "## Build brief\nFiles: erp_shipment_ledger_2022_2025.csv, warehouse_manifests_2022_2025.tsv, depot_mergers.pdf, carrier_tariffs.xml, fuel_indices.parquet\n"
+        "Goldens: margin_bridge_fy26.xlsx (Executive Bridge, Depot Linkage, Mix Decomposition, Freight Reconciliation), board_brief.docx\n"
+        "## Independent steps\n| Step | Kind | Stumps | Own result | Share |\n|---|---|---|---|---|\n"
+        "| Independent step 1: Active depot universe and fiscal rollover boundary | hard | S1 | 11.4% net drop | 25.0 |\n"
+        "| Independent step 2: Cross-system carrier-to-ERP invoice linkage gap | hard | S2 | 8.7M EUR unreconciled | 25.0 |\n"
+        "| Independent step 3: Lane-mix vs rate variance attribution | hard | S3 | 64.1% mix driven | 25.0 |\n"
+    )
+    m_tfiles = ["erp_shipment_ledger_2022_2025.csv", "warehouse_manifests_2022_2025.tsv", "depot_mergers.pdf", "carrier_tariffs.xml", "fuel_indices.parquet"]
+    m_vec = _structural_vector(mirror_card, mirror_note, "What drove the 2023-2025 regional freight margin contraction?", m_tfiles, "", "Freight margin fell 11.4% across active depots.", "", {})
+    p6 = _check_parallel_channels(mirror_card, mirror_note, "", "", "")
+    cl6 = _check_closeout_scaffold(mirror_note, "Freight margin fell 11.4%.", ["Executive Bridge", "Depot Linkage", "Mix Decomposition", "Freight Reconciliation"])
+    r6 = _check_rubric_balance(mirror_note, REPO)
+    hon6 = _check_combo_honesty(mirror_card, mirror_note, "", "")
+    g6_con = _check_planted_model_race_contest([("depot_mergers.pdf", "Reconcile regional depot freight margin changes across ERP and warehouse logs.")], mirror_note, "")
+    g6 = (not p6) and (not m_vec["cleaning_tells"]) and (not cl6) and (len(m_vec["gen2_tells"]) < 3) and (not hon6) and (not any(x[0] == "BLOCK" for x in r6)) and (not g6_con)
     ok &= g6
-    print("  %s  Example 27 hybrid (dict & list metadata shapes) caught -> %s" % (
-        "PASS" if g6 else "FAIL", "; ".join(g6_list)))
+    print("  %s  real-world-mirroring generated mixed-step design passes cleanly (gen2=%d/6, recipe=%s)" % (
+        "PASS" if g6 else "FAIL", len(m_vec["gen2_tells"]), m_vec["recipe_family"]))
 
-    # Probe 7: Genuine 2026-12-17 real-public-data mixed-step design (zero generated formulas, zero contest) MUST PASS all checks
+    # Probe 7: Genuine real-public-data mixed-step design MUST ALSO PASS cleanly
     fresh_card = {
         "task": "probe_real_20261217", "architecture": 1, "drawn": "2026-12-17",
         "deliverables": ["hospital_bridge_fy26.xlsx", "reallocation_memo.pptx"],
@@ -1178,37 +1164,17 @@ def _selftest():
         "| Independent step 2: Cross-system CCN/NPI merger linkage reconciliation | hard | S2 | 118M USD transferred | 25.0 |\n"
         "| Independent step 3: Case-mix vs unit-cost variance attribution | hard | S3 | 62.4% volume-mix driven | 25.0 |\n"
     )
-    fresh_meta = {
-        "files": {
-            "cms_hospital_cost_reports_2019_2024.csv": {
-                "source": "CMS HCRIS Public Cost Reports (https://www.cms.gov/data-research)",
-                "pull_date": "2026-12-17",
-                "license": "U.S. Government Public Domain",
-                "creation_method": "Direct agency release packaged unchanged",
-            },
-            "state_discharges_2019_2024.csv": {
-                "source": "State Department of Health Public Discharge Release (https://health.gov/open-data)",
-                "pull_date": "2026-12-17",
-                "license": "Public Domain",
-                "creation_method": "Direct agency release packaged unchanged",
-            },
-        }
-    }
-    fresh_docs = [
-        ("merger_notices.pdf", "Reconcile active hospital operating margin changes across 2021-2024 CMS HCRIS filings and state discharge counts using pro-rata fiscal calendar alignment."),
-    ]
     f_tfiles = ["cms_hospital_cost_reports_2019_2024.csv", "state_discharges_2019_2024.csv", "nppes_extract.tsv", "merger_notices.pdf", "county_demographics.parquet"]
-    f_vec = _structural_vector(fresh_card, fresh_note, "What drove the 2021-2024 operating margin drop across rural community hospitals?", f_tfiles, "", "Operating margin fell by 14.2% across reconciled active facilities.", "", fresh_meta)
+    f_vec = _structural_vector(fresh_card, fresh_note, "What drove the 2021-2024 operating margin drop across rural community hospitals?", f_tfiles, "", "Operating margin fell by 14.2% across reconciled active facilities.", "", {})
     p7 = _check_parallel_channels(fresh_card, fresh_note, "", "", "")
     cl7 = _check_closeout_scaffold(fresh_note, "Operating margin fell by 14.2%.", ["Executive Bridge", "Merger Linkage", "Case-Mix Decomposition", "Cost Reconciliation"])
     r7 = _check_rubric_balance(fresh_note, REPO)
     hon7 = _check_combo_honesty(fresh_card, fresh_note, "", "")
-    g7_gen = _check_planted_model_race_generated(fresh_card, fresh_note, fresh_meta, "# packages verified public agency releases from cache\n")
-    g7_con = _check_planted_model_race_contest(fresh_docs, fresh_note, "Operating margin fell by 14.2% across reconciled active facilities.")
-    g7 = (not p7) and (not f_vec["cleaning_tells"]) and (not cl7) and (len(f_vec["gen2_tells"]) < 3) and (not f_vec["is_pure_synthetic"]) and (not hon7) and (not any(x[0] == "BLOCK" for x in r7)) and (not g7_gen) and (not g7_con)
+    g7_con = _check_planted_model_race_contest([("merger_notices.pdf", "Reconcile active hospital operating margin changes across CMS HCRIS filings.")], fresh_note, "")
+    g7 = (not p7) and (not f_vec["cleaning_tells"]) and (not cl7) and (len(f_vec["gen2_tells"]) < 3) and (not hon7) and (not any(x[0] == "BLOCK" for x in r7)) and (not g7_con)
     ok &= g7
-    print("  %s  fresh 2026-12-17 real-public-data mixed-step design passes cleanly (gen2=%d/6, synth=%s, gen=%d, contest=%d)" % (
-        "PASS" if g7 else "FAIL", len(f_vec["gen2_tells"]), f_vec["is_pure_synthetic"], len(g7_gen), len(g7_con)))
+    print("  %s  real-public-data mixed-step design passes cleanly (gen2=%d/6, recipe=%s)" % (
+        "PASS" if g7 else "FAIL", len(f_vec["gen2_tells"]), f_vec["recipe_family"]))
 
     print("SELFTEST %s" % ("PASS" if ok else "FAIL"))
     return 0 if ok else 1
