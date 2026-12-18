@@ -1,55 +1,58 @@
 {
  "task": "task4",
- "status": "DRAWN",
+ "status": "READY",
  "domain": "general-statistics-data-science",
  "subdomain": "regression-classification-model-diagnostics",
  "client_domain": "general-statistics-data-science",
  "objective": "forecasting",
- "stage": 2,
- "stage_name": "drawn",
+ "stage": 5,
+ "stage_name": "ready",
  "updated": "2026-12-18",
  "doctrine": "throughout",
  "architecture": 20,
- "loops": 0,
- "call": "Select Kyoto-Sakyo (Priority Yield 418.3 JPY M avoided per JPY 100M capex, JPY 999.8M avoided FY2027 outsourcing spend on JPY 239.0M turnkey capital within the JPY 250.0M ceiling)",
- "chain": "R1 transfer-netted ecological routing FY2027 organic demand (Osaka-Kita 329,010, Toyonaka 117,295, T1 share 0.6478); R2 transitive multilateral GEKS/CCDI tariff inflation and net outsourcing spread (Kyoto-Sakyo JPY 8,535 and r 6.52%/yr, Kobe-Chuo JPY 15,712); R3 Vansteelandt-Xie imperfect-assay group-testing MLE (Sp 0.9154) and risk-ordered 2-stage Dorfman capacity (Sakai-Minami 94,434, Toyonaka 36,611); R4 Flagship host selection (Kyoto-Sakyo)",
- "stump": "Level 5 (three all-hard 25/25/25 steps across 3 all-distinct step_kinds, max 1 model_or_estimator_choice): reflex/rigorous/cutoff/generous/hedge all earn 10/100; any two hard steps lost earn 35/100; every coded one-fact shortcut earns 0% of its step",
- "zip_md5": "23ee75bcab481a10f9fac291a1b58547",
- "zip_sha256_16": "cb294acc7ae1b0e0",
- "golden_zip_md5": "af71f3cc40eb73f9b91acfc27a7bc3e0",
- "golden_zip_sha256_16": "4c646cda89eb6b94",
- "prompt_md5": "3e880f0938bf9eb1cd00f2b99e48d84f",
- "submission_md5": "b8e0a708aab5305731f22647fa54c296",
+ "loops": 1,
+ "call": "Select Kyoto-Sakyo (Priority Yield 407.50 JPY M avoided per JPY 100M capex, JPY 973.94M avoided FY2027 outsourcing spend on JPY 239.0M turnkey capital within the JPY 250.0M ceiling; leads #2 Priority Yield Kobe-Chuo 377.81 by +29.69 PY and #2 gross avoided spend Osaka-Kita JPY 909.30M by +JPY 64.64M)",
+ "chain": "R1 NFKC/pull_date/merger/multi-hop relay closure (3,524,448 conserved across 576 district-months); R2 ecological routing FY2027 organic demand across 54 prefectural commitments (Osaka-Kita 335,956, Toyonaka 143,230, Osaka-Kita T1 share 0.6563); R3 monthly rebate-netted transitive multilateral constant-quality tariff growth and mid-FY2027 spread (Kyoto-Sakyo JPY 8,010 and r 6.01%/yr [band 5.15%-7.66%], Kobe-Chuo JPY 10,752); R4 Vansteelandt-Xie imperfect-assay group-testing MLE (Se 0.8978, Sp 0.9179) and risk-ordered 2-stage Dorfman capacity (Sakai-Minami 123,242, Toyonaka 49,056); R5 Flagship host selection (Kyoto-Sakyo)",
+ "stump": "Level 5 (three all-hard 25/25/25 steps across 3 all-distinct step_kinds, max 1 model_or_estimator_choice): reflex/rigorous/cutoff/generous earn 10/100, hedge earns 18/100; any two hard steps lost earn 35/100; every coded one-fact shortcut earns 0% of its step",
+ "zip_md5": "2217515396f11bc6484e26dcc40df9b6",
+ "zip_sha256_16": "0a0fcc19f56f2709",
+ "golden_zip_md5": "f667c803cae698cee83e12e52a41af3c",
+ "golden_zip_sha256_16": "cf043085d9cc4e00",
+ "prompt_md5": "9d4cdcec607d784b0a6c0f6090f63d3f",
+ "submission_md5": "269a5c8f792107943a9bb13bb711251b",
  "precut": {
   "exit": 0,
-  "date": "2026-12-16",
-  "checks": "READY stage 5: core.py CORE PASS level 5 (37/37 PASS); precut.py 123/123 PASS; effort.py 27/27 PASS (quick 10.0, careful 10.0, thorough 100.0); checks.py 54/54 PASS; verify.py PASS (max_diff 2.96e-12); figures_check.py 202/202 PASS; steps_block_check.py PASS; audit_containers.py 0 FAIL 0 WARN; byte-identical rebuild PASS"
+  "date": "2026-12-18",
+  "checks": "READY stage 5: core.py CORE PASS level 5 (36/36 PASS); precut.py 122/122 PASS (0 FAIL, 0 WARN); effort.py PASS (quick 10.0, careful 10.0, thorough 100.0); construction_tells 0 tells; checks.py 56/56 PASS; verify.py PASS (max_exact_rel_diff 5.08e-05); figures_check.py 279/279 PASS; steps_block_check.py PASS; audit_containers.py 0 FAIL 0 WARN; byte-identical dual rebuild PASS"
  },
  "leak": {
   "verdict": "CLEAN",
-  "mechanical": "REVIEW (0 LEAK; 9 mechanical REVIEW items ruled harmless in DESIGN_NOTE.md; dates sweep clean <= 2026-12-31)",
-  "reader": "CLEAN (14/14 files blindly audited incl. binary exports by isolated leak-reader 3cd6dd473d680abbf2eff1290cf5d100)",
-  "date": "2026-12-16"
+  "mechanical": "REVIEW (0 LEAK; 11 mechanical REVIEW items ruled harmless by Pass 2 isolated leak-reader; all historical dates <= 2026-12-04)",
+  "reader": "CLEAN (13/13 files blindly audited incl. Parquet neutral readout by Pass 2 isolated leak-reader 5262754cb6a41640bcea2e728efa6f0f; 0 leaks, 11/11 REVIEW harmless)",
+  "date": "2026-12-18"
  },
  "duplicate_check": {
   "skeleton": "PASS (0 BLOCK, 0 WARN, severity none)",
-  "guard": "PASS (0 BLOCK, 0 WARN, max external driver sim 0.08)",
-  "heart": "PASS (0 BLOCK, 0 WARN; nearest external card ag_task14 v4 at 0.06; house-template frame 1/8 PASS)",
-  "surface": "PASS (52 builds screened, 50 pairs in scope, 0 promoted pairs; nearest ag_task2 at 0.095)",
-  "template_check": "PASS (0 BLOCK, 0 WARN, combo=single_figure_and_uncertainty_bound, form=go_hold_stop_on_figure, nearest 2/6 task6 v22)"
+  "guard": "PASS (0 BLOCK, 0 WARN, max external driver sim 0.03)",
+  "heart": "PASS (0 BLOCK, 0 WARN; nearest external card 0.03; house-template frame 1/10 tells PASS)",
+  "surface": "PASS (0 promoted pairs)",
+  "template_check": "PASS (0 BLOCK, 0 WARN, combo=constrained_allocation_or_schedule, form=rank_n_name_one, deliv=csv+pptx, recipe=process_mirror_other, nearest approved 2/7)"
  },
  "judge": {
   "verdict": "DETERMINISTIC",
-  "disposition": "APPROVE",
+  "disposition": "FIX_NOW_RESOLVED",
   "mode": "determinism",
-  "report": "task4/determinism_check_report.md",
-  "target_zip_md5": "23ee75bcab481a10f9fac291a1b58547",
-  "figures_checked": 39,
+  "report": "task4/determinism_check_report_pass2.md",
+  "target_zip_md5": "2217515396f11bc6484e26dcc40df9b6",
+  "prompt_md5": "9d4cdcec607d784b0a6c0f6090f63d3f",
+  "figures_checked": 162,
   "mismatches": 0,
   "unpinned_forks": 0,
   "giveaways": 0,
+  "rules_8_9_10": "PASS / PASS / PASS",
   "must_fix": [],
-  "date": "2026-12-16"
+  "fix_now_resolved": "All 3 solution-only FIX_NOW items resolved cleanly in analysis.py/deliver.py/writeup.py while preserving target.zip (2217515396f11bc6484e26dcc40df9b6) and prompt.txt (9d4cdcec607d784b0a6c0f6090f63d3f) bit-for-bit identical: (1) Alternatives Box #4 + Slide 1/2 now name actual #2 gross avoided spend runner-up Osaka-Kita (JPY 909.30M, +JPY 64.64M lead) alongside #3 Kobe-Chuo (JPY 899.18M); (2) Step 2 Kyoto-Sakyo r band widened to 5.15%-7.66% covering Unweighted TPD and RYGEKS 19m movement splice, and Box #2 specifies 20-pair full-ledger mean YoY; (3) Slide 2 and Box #4 specify exact single-step vs joint multi-step Cartesian min leads.",
+  "date": "2026-12-18"
  },
  "paper_pair": 10.0,
  "effort": {
@@ -133,8 +136,8 @@
    "moves": "Must rebuild cleanly from real data with real mess, steps of genuinely different kinds (at most 1 model-choice step), and a different decision frame; see guidelines/client/anti-templating-audit-2026-12-17.md."
   }
  ],
- "resume": "Rebuild task4 cleanly on real public data with mixed step kinds (max 1 model-choice step) under 2026-12-17 anti-templating rules.",
- "approved": "",
+ "resume": "Architecture 20 READY for platform upload and Response 1 triage.",
+ "approved": "2026-12-18",
  "delivered": "",
  "portal": {
   "task_id": "f8e700dc-1f2c-43ed-894a-b19d77e32a04",
@@ -320,23 +323,26 @@
   {
    "date": "2026-12-16",
    "event": "Architecture 19 platform Run 1 (52m, 251 resources, saved runs/arch19/run1.md) triaged at 35.0/100 estimated (counterfactual 35.0, official platform score owed) and in-house Holistic Audit v6 PASSED score 5 (Run 1 0.35 < 0.50, correctness passed, determinism pinned, 1 non-blocking Alternatives-box must_fix -> SUBMIT): Step 1 STUMPED COLD 2-for-2 (L167: masked Gaussian alignment 308.11 CU / 3.820 CP-2 vs golden 213.5 CU / 2.647 CP-1, -24,053 nats), Step 2 STUMPED COLD (L168: 2-state CTMC Gaussian HMM P_stat 0.3166 / E_stat_excess 0.1734 vs golden 0.0811 / 0.0369, -1,231.7 to -1,275.5 nats, AUD 26.089M Tier-3 Hold), Step 3 cracked via NMP backward deconvolution (R248: 0.01130 / 0.4630 CU). Logged R248, L167, L168; emitted How is each model stumped? block into submission.md via writeup.py (stump_block_check PASS 983 words, steps_block_check PASS, figures_check 202/202 PASS); target.zip and golden.zip untouched."
+  },
+  {
+   "date": "2026-12-18",
+   "event": "Architecture 20 (Kansai Molecular Diagnostics & Biobank Consortium, Japan, JPY - FY2027 Flagship Molecular-Assay Host Selection under JPY 250.0M ceiling) rebuilt from scratch after Architecture 19 Review 1 Duplicate send-back into a unified operationally conserved 13-file, 8-format pack (csv/tsv/jsonl/json/parquet/xml/html/txt; zero PDF/XLSX/SQLite; zero 3-row tier multiplier table; csv+pptx deliverables; 3 virgin lessons across 3 distinct step_kinds with max 1 model_or_estimator_choice step). Pass 1 audits caught Gate A diagnostic attribution, Step 2 entering-SKU U-dip window sensitivity, Rule 8 boilerplate, and Rule 10 conservation/realism tells; upgraded cleanly from core.py up into the Unified Conserved Edition (intakes vs screened r=+0.9404, intakes vs invoices r=+0.9490, exact 576-district-month conservation at 3,524,448 specimens, 5-hub multi-hop relays, 2,541 NFKC district_id rows, 289 UNASSIGNED_LEGACY merger rows, 54 prefectural FY2027 commitments, 7,502 monthly REBATE_CREDIT memos, real patient_age_years 18-92 across 11 distinct clinical profiles, realistic 4.8%-8.2%/yr tariff growth, calendar Mondays, scale-proportional LN2 r=0.997, weekday-only FY2025-FY2026 BSC XML). Pass 2 isolated leak-reader returned CLEAN (0 leaks, 11/11 REVIEW harmless); Pass 2 determinism-judge returned DETERMINISTIC (162 figures checked, 0 unpinned forks across 28 forks and 1,320/1,320 Cartesian combinations, 0 giveaways, Rules 8/9/10 PASS/PASS/PASS) with 3 solution-only FIX_NOW items (Box #4 #2 gross runner-up Osaka-Kita JPY 909.30M / +JPY 64.64M lead, Step 2 r lower band 5.15%-7.66% + 20-pair full-ledger mean YoY wording, Slide 2 single-step vs joint lead wording), all 3 resolved cleanly while preserving target.zip (2217515396f11bc6484e26dcc40df9b6) and prompt.txt (9d4cdcec607d784b0a6c0f6090f63d3f) bit-for-bit identical. Status set to READY."
   }
  ],
  "runs": {
+  "void": "Architecture 19 runs (runs/arch19/run1.md) retired after Review 1 Rebuild send-back; Architecture 20 awaiting platform Response 1.",
   "single_response": true,
-  "files": [
-   "runs/arch19/run1.md"
-  ],
-  "run1": 35.0,
+  "files": [],
+  "run1": null,
   "run2": null,
-  "average": 35.0,
-  "counterfactual_average": 35.0,
+  "average": null,
+  "counterfactual_average": null,
   "first_wrong_step": {
-   "run1": "Independent step 1 (R2): method_shortcut (masked Gaussian single-peak alignment 308.11 CU / 3.820 CP-2), followed independently by Independent step 2 (R3): method_shortcut (2-state CTMC-Gaussian HMM 0.3166 / 0.1734 -> AUD 26.09M Tier-3 Hold)",
+   "run1": "",
    "run2": ""
   },
-  "triage": "runs/arch19/triage.md",
-  "recorded": "2026-12-16",
+  "triage": "",
+  "recorded": "2026-12-18",
   "history": [
    {
     "architecture": 3,

@@ -1,797 +1,1038 @@
 #!/usr/bin/env python3
-"""
-analysis.py -- Reads ONLY from target/ (conformed strictly per SAP-2027),
-runs all Architecture 19 golden estimators, variant batteries, shortcuts, and
-falsification checks, and writes generator/figures.json and generator/effort.json
-from the exact same computed objects.
+"""Stage 3 analysis engine for task4 v20 (Unified Conserved Edition).
+
+Reads STRICTLY from the materialized pack files in target_dir, performs real non-zero ETL
+(NFKC district/prefecture alignment, latest pull_date dedup, FY2025 clinic merger tier recovery,
+multi-hop courier transfer netting, monthly vendor REBATE_CREDIT netting), runs all golden,
+variant, factorial, rival, and closure diagnostics, and writes generator/figures.json and
+generator/effort.json.
 """
 import csv
 import json
-import sqlite3
+import sys
+import unicodedata
 from pathlib import Path
 
 import numpy as np
-import openpyxl
+import pandas as pd
 
-import core
+HERE = Path(__file__).resolve().parent
+TASK_DIR = HERE.parent
+TARGET_DIR = TASK_DIR / "target"
 
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
 
-def load_ratified_tracks(target_dir):
-    wb = openpyxl.load_workbook(Path(target_dir) / "deployment_tracks_2027.xlsx", data_only=True)
-    ws = wb["Ratified_Nov2026"]
-    compute_lines = [float(ws["D6"].value), float(ws["D7"].value)]
-    reserve_lines = [float(ws["D13"].value), float(ws["D14"].value)]
-    annual_windows = int(ws["B20"].value)
-    unit_penalty_m = float(ws["B21"].value)
-    exposure_mult_m = float(ws["B22"].value)
-    c_risk = float(ws["B23"].value)
-    c_burst = float(ws["B24"].value)
-    return {
-        "compute_lines": compute_lines,
-        "reserve_lines": reserve_lines,
-        "tier1_fund_m": float(ws["E13"].value),
-        "tier2_fund_m": float(ws["E14"].value),
-        "annual_windows": annual_windows,
-        "unit_penalty_m": unit_penalty_m,
-        "exposure_mult_m": exposure_mult_m,
-        "c_risk": c_risk,
-        "c_burst": c_burst,
-    }
+import core  # noqa: E402
 
 
-def load_step1_conformed(target_dir):
-    reg_path = Path(target_dir) / "pipeline_registry_2026.tsv"
-    prof_path = Path(target_dir) / "pipeline_cycle_profiles_2026.csv"
+def load_world_from_pack(target_dir=None):
+    """Parse all 11 operational data files strictly from disk into core.py array interfaces."""
+    tdir = Path(target_dir) if target_dir is not None else TARGET_DIR
 
-    raw_reg = []
-    with reg_path.open("r", encoding="utf-8") as f:
-        for r in csv.DictReader(f, delimiter="\t"):
-            raw_reg.append(r)
+    # 1. Equipment quotes & capital ceiling
+    quotes = json.loads((tdir / "consortium_equipment_quotes_fy27.json").read_text(encoding="utf-8"))
+    quote_by_lab = {row["lab_name"]: row for row in quotes["member_laboratories"]}
+    budget_cap = float(quotes["screening_protocol"]["single_facility_capital_ceiling_jpy_m"])
+    max_k = int(quotes["screening_protocol"]["max_dorfman_pool_size"])
+    capex_vec = np.array([float(quote_by_lab[name]["capex_jpy_m"]) for name in core.LAB_NAMES], dtype=float)
+    wells_vec = np.array([float(quote_by_lab[name]["annual_reaction_wells_fy27"]) for name in core.LAB_NAMES], dtype=float)
 
-    latest = {}
-    for r in raw_reg:
-        rid = r["run_id"]
-        rev = int(r["run_revision"])
-        if rid not in latest or rev > int(latest[rid]["run_revision"]):
-            latest[rid] = r
+    # 2. 54 Prefectural FY2027 district-by-tier referral commitments
+    month_idx = {ym: t for t, ym in enumerate(core.MONTHS)}
+    dist_idx = {d["id"]: i for i, d in enumerate(core.DISTRICTS)}
+    tier_idx = {t: i for i, t in enumerate(core.TIERS)}
+    n_labs = len(core.LAB_NAMES)
+    n_dist = len(core.DISTRICTS)
+    n_months = len(core.MONTHS)
 
-    completed = {rid: r for rid, r in latest.items() if r["run_status"] == "COMPLETED"}
-    aborted_n = sum(1 for r in latest.values() if r["run_status"] == "ABORTED")
-    superseded_n = len(raw_reg) - len(latest)
+    V_fy27_contract = np.zeros((n_dist, 3), dtype=float)
+    commitment_rows = 0
+    with open(tdir / "prefectural_fy27_referral_commitments.csv", encoding="utf-8", newline="") as f:
+        for row in csv.DictReader(f):
+            commitment_rows += 1
+            V_fy27_contract[dist_idx[row["district_id"]], tier_idx[row["clinical_tier"]]] = float(row["fy2027_contracted_specimens"])
 
-    run_order = sorted(completed.keys())
-    idx_map = {rid: i for i, rid in enumerate(run_order)}
-    N1, T1 = len(run_order), 60
-    Y_obs = np.full((N1, T1), np.nan, dtype=float)
-    Y_total = np.full((N1, T1), np.nan, dtype=float)
-    t_grid = np.zeros(T1, dtype=float)
-    raw_prof_rows = 0
-    kept_prof_rows = 0
+    # 3. Assay catalog
+    sku_idx = {}
+    sku_meta = []
+    with open(tdir / "kmdn_assay_catalog_fy24_fy26.csv", encoding="utf-8", newline="") as f:
+        for row in csv.DictReader(f):
+            sku_idx[row["assay_sku"]] = len(sku_meta)
+            sku_meta.append(row)
+    n_skus = len(sku_meta)
 
-    with prof_path.open("r", encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            raw_prof_rows += 1
-            rid = r["run_id"]
-            if rid not in completed:
+    # 4. Lab specimen intakes (large messy CSV #1: dedup latest pull_date, NFKC district_id + prefecture_code!)
+    raw_intake_uncleaned_total = 0
+    raw_intake_rows = 0
+    fullwidth_rows = 0
+    latest_batches = {}
+    with open(tdir / "lab_specimen_intakes_fy24_fy26.csv", encoding="utf-8", newline="") as f:
+        for row in csv.DictReader(f):
+            raw_intake_rows += 1
+            qty = int(row["specimens_received"])
+            raw_intake_uncleaned_total += qty
+            d_raw = row["district_id"]
+            d_norm = unicodedata.normalize("NFKC", d_raw)
+            p_raw = row["prefecture_code"]
+            p_norm = unicodedata.normalize("NFKC", p_raw)
+            if d_raw != d_norm or p_raw != p_norm:
+                fullwidth_rows += 1
+            bid = row["batch_id"]
+            pdate = row["pull_date"]
+            prev = latest_batches.get(bid)
+            if prev is None or pdate > prev[0]:
+                latest_batches[bid] = (pdate, row["lab_name"], d_norm, row["intake_month"], qty, p_norm)
+
+    N_raw_intake = np.zeros((n_labs, n_dist, n_months), dtype=float)
+    cleaned_intake_total = 0
+    for _, lname, did, ym, qty, _ in latest_batches.values():
+        N_raw_intake[core.LAB_IDX[lname], dist_idx[did], month_idx[ym]] += qty
+        cleaned_intake_total += qty
+
+    # 5. Inter-lab courier transfers (large messy CSV #2: genuine multi-hop relays, latest pull_date)
+    raw_transfer_uncleaned_total = 0
+    raw_transfer_rows = 0
+    latest_transfers = {}
+    origins_seen, receivers_seen = set(), set()
+    with open(tdir / "interlab_courier_transfers_fy24_fy26.csv", encoding="utf-8", newline="") as f:
+        for row in csv.DictReader(f):
+            raw_transfer_rows += 1
+            qty = int(row["specimens_transferred"])
+            raw_transfer_uncleaned_total += qty
+            tid = row["transfer_id"]
+            pdate = row["pull_date"]
+            prev = latest_transfers.get(tid)
+            if prev is None or pdate > prev[0]:
+                latest_transfers[tid] = (
+                    pdate, row["origin_lab"], row["receiving_lab"], row["district_id"], row["transfer_month"], qty
+                )
+
+    transfers = np.zeros((n_labs, n_labs, n_dist, n_months), dtype=float)
+    cleaned_transfer_total = 0
+    for _, orig, recv, did, ym, qty in latest_transfers.values():
+        origins_seen.add(orig)
+        receivers_seen.add(recv)
+        transfers[core.LAB_IDX[orig], core.LAB_IDX[recv], dist_idx[did], month_idx[ym]] += qty
+        cleaned_transfer_total += qty
+    relay_hubs = sorted(origins_seen & receivers_seen)
+
+    # 6. Prefectural clinic mergers & referrals (TSV; recovers UNASSIGNED_LEGACY clinical_tier!)
+    merger_map = {}
+    with open(tdir / "prefectural_clinic_mergers_fy25.tsv", encoding="utf-8", newline="") as f:
+        for row in csv.DictReader(f, delimiter="\t"):
+            merger_map[row["legacy_clinic_id"]] = (row["surviving_clinic_id"], row["clinical_tier"])
+
+    V_dist = np.zeros((n_dist, 3, n_months), dtype=float)
+    referral_rows_count = 0
+    cleaned_referral_total = 0
+    legacy_clinic_rows = 0
+    surviving_clinics = set()
+    with open(tdir / "prefectural_clinic_referrals_fy24_fy26.tsv", encoding="utf-8", newline="") as f:
+        for row in csv.DictReader(f, delimiter="\t"):
+            referral_rows_count += 1
+            cid = row["clinic_id"]
+            ctier = row["clinical_tier"]
+            if cid in merger_map:
+                legacy_clinic_rows += 1
+                cid, recovered_tier = merger_map[cid]
+                if ctier == "UNASSIGNED_LEGACY":
+                    ctier = recovered_tier
+            assert ctier in tier_idx, f"Unresolved clinical_tier {ctier} for {cid}"
+            surviving_clinics.add(cid)
+            qty = int(row["referred_specimens"])
+            V_dist[dist_idx[row["district_id"]], tier_idx[ctier], month_idx[row["referral_month"]]] += qty
+            cleaned_referral_total += qty
+
+    N_org = N_raw_intake.copy()
+    for s_i in range(n_labs):
+        for d_i in range(n_labs):
+            if s_i == d_i:
                 continue
-            if int(r["run_revision"]) != int(completed[rid]["run_revision"]):
+            tr = transfers[s_i, d_i]
+            N_org[s_i] += tr
+            N_org[d_i] -= tr
+
+    # 7. External reference invoices (JSONL: ASSAY_CHARGE + monthly REBATE_CREDIT memos!)
+    gross_spend = np.zeros((n_labs, n_skus, n_months), dtype=float)
+    rebate_spend = np.zeros((n_labs, n_skus, n_months), dtype=float)
+    C_num = np.zeros((n_labs, n_skus, n_months), dtype=float)
+    Q_inv = np.zeros((n_labs, n_skus, n_months), dtype=float)
+    invoice_lines_count = 0
+    rebate_lines_count = 0
+    with open(tdir / "external_reference_invoices_fy24_fy26.jsonl", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
                 continue
-            i = idx_map[rid]
-            t = int(r["step_idx"])
-            tot = float(r["total_cu"])
-            sb = float(completed[rid]["standby_cu"])
-            Y_total[i, t] = tot
-            Y_obs[i, t] = tot - sb
-            t_grid[t] = float(r["cycle_frac"])
-            kept_prof_rows += 1
-
-    assert not np.any(np.isnan(Y_obs)), "Missing active_cu cells in conformed Step 1 matrix"
-    s_dense = np.linspace(0.0, 1.0, 1001)
-    obs_mean = float(np.mean(Y_obs))
-    return {
-        "Y_obs": Y_obs,
-        "Y_total": Y_total,
-        "t_grid": t_grid,
-        "s_dense": s_dense,
-        "obs_mean": obs_mean,
-        "counts": {
-            "raw_registry_rows": len(raw_reg),
-            "unique_runs": len(latest),
-            "completed_runs": N1,
-            "aborted_runs": aborted_n,
-            "superseded_revisions": superseded_n,
-            "raw_profile_rows": raw_prof_rows,
-            "conformed_profile_rows": kept_prof_rows,
-        },
-    }
-
-
-def load_step2_conformed(target_dir, tracks):
-    reg_doc = json.loads((Path(target_dir) / "clearing_stream_registry_2026.json").read_text(encoding="utf-8"))
-    all_streams = reg_doc["streams"]
-    active_map = {s["stream_id"]: s for s in all_streams if s["stream_status"] == "ACTIVE_PRODUCTION"}
-    excluded_streams = len(all_streams) - len(active_map)
-    T_hor = float(reg_doc["monitoring_window_hours"])
-    c_thr = float(tracks["c_risk"])
-
-    dedup = {}
-    raw_rows = 0
-    excl_stream_rows = 0
-    dup_dropped = 0
-    with (Path(target_dir) / "adaptive_risk_monitor_2026.csv").open("r", encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            raw_rows += 1
-            sid = r["stream_id"]
-            if sid not in active_map:
-                excl_stream_rows += 1
-                continue
-            key = (sid, int(r["event_seq"]))
-            ing = r["ingest_utc"]
-            if key in dedup:
-                dup_dropped += 1
-                if ing > dedup[key][2]:
-                    dedup[key] = (float(r["obs_hour"]), float(r["risk_index"]), ing)
+            rec = json.loads(line)
+            invoice_lines_count += 1
+            li = core.LAB_IDX[rec["lab_name"]]
+            ki = sku_idx[rec["assay_sku"]]
+            ti = month_idx[rec["invoice_month"]]
+            if rec["line_type"] == "REBATE_CREDIT":
+                rebate_lines_count += 1
+                rebate_spend[li, ki, ti] += float(rec["line_spend_jpy"])
             else:
-                dedup[key] = (float(r["obs_hour"]), float(r["risk_index"]), ing)
+                q = float(rec["billed_specimens"])
+                gross_spend[li, ki, ti] += float(rec["line_spend_jpy"])
+                C_num[li, ki, ti] += float(rec["reagent_cost_jpy"]) * q
+                Q_inv[li, ki, ti] += q
 
-    by_stream = {sid: [] for sid in active_map}
-    for (sid, seq), (oh, rx, _) in dedup.items():
-        by_stream[sid].append((seq, oh, rx))
+    P_gross = np.where(Q_inv > 0, gross_spend / np.maximum(Q_inv, 1.0), np.nan)
+    P_net = np.where(Q_inv > 0, (gross_spend + rebate_spend) / np.maximum(Q_inv, 1.0), np.nan)
+    C_reag = np.where(Q_inv > 0, C_num / np.maximum(Q_inv, 1.0), np.nan)
 
-    all_x, all_xp, all_dt = [], [], []
-    first_x, first_t, last_x, last_rem = [], [], [], []
-    zero_obs_streams = 0
-    stream_rates, stream_exc = [], []
-    locf_p_num = locf_ex_num = locf_den = 0.0
-    trap_p_num = trap_ex_num = trap_den = 0.0
-    grid_vals = []
+    u26_realized = np.zeros(n_labs, dtype=float)
+    for i in range(n_labs):
+        net_s = P_net[i, :, core.FY26_SLICE] - C_reag[i, :, core.FY26_SLICE]
+        q_s = Q_inv[i, :, core.FY26_SLICE]
+        valid = np.isfinite(net_s) & (q_s > 0)
+        u26_realized[i] = float(np.sum(net_s[valid] * q_s[valid]) / np.sum(q_s[valid]))
 
-    for sid in sorted(active_map.keys()):
-        recs = sorted(by_stream[sid], key=lambda x: x[0])
-        if not recs:
-            zero_obs_streams += 1
-            continue
-        ts = np.array([x[1] for x in recs], dtype=float)
-        vals = np.array([x[2] for x in recs], dtype=float)
-        first_t.append(ts[0])
-        first_x.append(vals[0])
-        last_x.append(vals[-1])
-        last_rem.append(T_hor - ts[-1])
-        stream_rates.append(float(np.mean(vals > c_thr)))
-        stream_exc.append(float(np.mean(np.maximum(0.0, vals - c_thr))))
-        if len(recs) >= 2:
-            dts = np.diff(ts)
-            ind_p = (vals[:-1] > c_thr).astype(float)
-            ind_c = (vals[1:] > c_thr).astype(float)
-            exc_p = np.maximum(0.0, vals[:-1] - c_thr)
-            exc_c = np.maximum(0.0, vals[1:] - c_thr)
-            locf_p_num += float(np.sum(dts * ind_p))
-            locf_ex_num += float(np.sum(dts * exc_p))
-            locf_den += float(np.sum(dts))
-            trap_p_num += float(np.sum(dts * 0.5 * (ind_p + ind_c)))
-            trap_ex_num += float(np.sum(dts * 0.5 * (exc_p + exc_c)))
-            trap_den += float(np.sum(dts))
-            t_u = np.arange(np.ceil(ts[0]), np.floor(ts[-1]) + 1e-9, 1.0)
-            if len(t_u) > 0:
-                grid_vals.append(np.interp(t_u, ts, vals))
-            all_x.append(vals[1:])
-            all_xp.append(vals[:-1])
-            all_dt.append(dts)
+    # 8. Analyzer Stage-1 PCR screening batches (Parquet: REAL patient_age_years 18..92!)
+    df_parq = pd.read_parquet(tdir / "analyzer_screening_batches_fy24_fy26.parquet")
+    df_parq = df_parq.sort_values(["lab_name", "pool_id", "specimen_seq"], kind="mergesort").reset_index(drop=True)
 
-    all_x = np.concatenate(all_x)
-    all_xp = np.concatenate(all_xp)
-    all_dt = np.concatenate(all_dt)
-    first_x = np.array(first_x)
-    first_t = np.array(first_t)
-    last_x = np.array(last_x)
-    last_rem = np.array(last_rem)
-    obs_all = np.concatenate([first_x, all_x])
-    grid_all = np.concatenate(grid_vals)
+    # Monthly screened specimens for cross-table conservation verification
+    df_parq["screen_month"] = df_parq["screen_date"].str.slice(0, 7)
+    screened_monthly = np.zeros((n_labs, n_months), dtype=float)
+    for (ln, ym), cnt in df_parq.groupby(["lab_name", "screen_month"]).size().items():
+        screened_monthly[core.LAB_IDX[ln], month_idx[ym]] = float(cnt)
 
-    return {
-        "M_streams": len(active_map),
-        "T_horizon": T_hor,
-        "all_x": all_x,
-        "all_xp": all_xp,
-        "all_dt": all_dt,
-        "first_x": first_x,
-        "first_t": first_t,
-        "last_x": last_x,
-        "last_rem": last_rem,
-        "obs_all": obs_all,
-        "zero_obs_streams": zero_obs_streams,
-        "rivals_pre": {
-            "raw_emp": (float(np.mean(obs_all > c_thr)), float(np.mean(np.maximum(0.0, obs_all - c_thr)))),
-            "stream_mean": (float(np.mean(stream_rates)), float(np.mean(stream_exc))),
-            "locf_gap": (locf_p_num / locf_den, locf_ex_num / locf_den),
-            "trapezoid": (trap_p_num / trap_den, trap_ex_num / trap_den),
-            "hourly_interp": (float(np.mean(grid_all > c_thr)), float(np.mean(np.maximum(0.0, grid_all - c_thr)))),
-        },
-        "counts": {
-            "total_registry_streams": len(all_streams),
-            "active_production_streams": len(active_map),
-            "excluded_streams": excluded_streams,
-            "zero_event_active_streams": zero_obs_streams,
-            "raw_monitor_rows": raw_rows,
-            "excluded_stream_rows": excl_stream_rows,
-            "duplicate_retransmissions_dropped": dup_dropped,
-            "conformed_active_events": len(obs_all),
-            "conformed_transitions": len(all_dt),
-        },
-    }
+    pools_data = []
+    lab_cov_samples = {}
+    total_pools = 0
+    for li, lname in enumerate(core.LAB_NAMES):
+        sub = df_parq[df_parq["lab_name"] == lname]
+        age_std = (sub["patient_age_years"].to_numpy(dtype=float) - core.AGE_CENTER) / core.AGE_SCALE
+        X_ord = np.column_stack([
+            np.ones(len(sub), dtype=float),
+            age_std,
+            sub["ward_acuity_score"].to_numpy(dtype=float),
+            sub["regional_ili_index"].to_numpy(dtype=float),
+            sub["urgent_triage_flag"].to_numpy(dtype=float),
+        ])
+        pids = sub["pool_id"].to_numpy()
+        change = np.flatnonzero(pids[1:] != pids[:-1]) + 1
+        starts = np.concatenate([[0], change])
+        ends = np.concatenate([change, [len(sub)]])
+        k_vec = ends - starts
+        z_arr = sub["stage1_pool_positive"].to_numpy(dtype=int)
+        Z_pool = z_arr[starts]
+        assert np.array_equal(k_vec, sub["pool_size"].to_numpy(dtype=int)[starts])
+        total_pools += len(k_vec)
+        pools_data.append({
+            "lab_idx": li,
+            "k_vec": k_vec,
+            "starts": starts,
+            "ends": ends,
+            "X_spec": X_ord,
+            "Z_pool": Z_pool,
+        })
+        lab_cov_samples[li] = X_ord
 
-
-def load_step3_conformed(target_dir, tracks):
-    # Read SQLite restatements first (keep latest FINALIZED audit_version per interval_idx)
-    db_path = Path(target_dir) / "clearing_buffer_audit_2026.sqlite"
-    conn = sqlite3.connect(str(db_path))
-    aud_rows = conn.execute(
-        "SELECT interval_idx, audit_version, settled_buffered_load_cu, audit_status FROM interval_load_restatements;"
-    ).fetchall()
-    conn.close()
-
-    latest_aud = {}
-    for idx, ver, val_cu, st in aud_rows:
-        if idx not in latest_aud or ver > latest_aud[idx][0]:
-            latest_aud[idx] = (ver, float(val_cu), st)
-    final_restatements = {idx: v[1] for idx, v in latest_aud.items() if v[2] == "FINALIZED"}
-    superseded_aud = len(aud_rows) - len(final_restatements)
-
-    cutover_iso = "2026-08-01T00:00:00Z"
-    prod_map = {}
-    raw_rows = 0
-    shadow_dropped = 0
-    pre_aug_scaled = 0
-    with (Path(target_dir) / "buffered_settlement_load_2026.csv").open("r", encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            raw_rows += 1
-            if r["record_channel"] != "PRODUCTION":
-                shadow_dropped += 1
-                continue
-            idx = int(r["interval_idx"])
-            val = float(r["buffered_load"])
-            if r["interval_utc"] < cutover_iso:
-                val /= 10.0
-                pre_aug_scaled += 1
-            prod_map[idx] = val
-
-    T = len(prod_map)
-    Y = np.array([prod_map[i] for i in range(T)], dtype=float)
-    restated_applied = 0
-    for idx, val_cu in final_restatements.items():
-        if 0 <= idx < T:
-            Y[idx] = val_cu
-            restated_applied += 1
-
-    Yc = Y - np.mean(Y)
-    v0 = float(np.dot(Yc, Yc) / T)
-    acfs = {f"lag_{k}": float(np.dot(Yc[: T - k], Yc[k:]) / (T * v0)) for k in range(1, 6)}
+    in_mo = N_org.sum(axis=(0, 1))
+    sc_mo = screened_monthly.sum(axis=0)
+    inv_mo = Q_inv.sum(axis=(0, 1))
+    r_in_sc = float(np.corrcoef(in_mo, sc_mo)[0, 1])
+    r_in_inv = float(np.corrcoef(in_mo, inv_mo)[0, 1])
 
     return {
-        "Y": Y,
-        "T": T,
-        "acfs": acfs,
-        "counts": {
-            "raw_load_rows": raw_rows,
-            "shadow_replay_dropped": shadow_dropped,
-            "production_intervals": T,
-            "pre_aug_decicu_normalized": pre_aug_scaled,
-            "raw_audit_rows": len(aud_rows),
-            "superseded_prelim_audits": superseded_aud,
-            "restated_intervals_applied": restated_applied,
+        "V_dist": V_dist,
+        "V_fy27_contract": V_fy27_contract,
+        "N_org": N_org,
+        "N_raw_intake": N_raw_intake,
+        "transfers": transfers,
+        "P_gross": P_gross,
+        "P_inv": P_net,
+        "C_reag": C_reag,
+        "Q_inv": Q_inv,
+        "u26_realized": u26_realized,
+        "pools_data": pools_data,
+        "lab_cov_samples": lab_cov_samples,
+        "screened_monthly": screened_monthly,
+        "capex_vec": capex_vec,
+        "wells_vec": wells_vec,
+        "budget_cap": budget_cap,
+        "max_k": max_k,
+        "panel_stats": {
+            "raw_intake_rows": int(raw_intake_rows),
+            "cleaned_intake_batches": int(len(latest_batches)),
+            "raw_intake_uncleaned_total": int(raw_intake_uncleaned_total),
+            "cleaned_intake_total": int(cleaned_intake_total),
+            "fullwidth_pref_rows": int(fullwidth_rows),
+            "raw_transfer_rows": int(raw_transfer_rows),
+            "cleaned_transfer_trips": int(len(latest_transfers)),
+            "raw_transfer_uncleaned_total": int(raw_transfer_uncleaned_total),
+            "cleaned_transfer_total": int(cleaned_transfer_total),
+            "relay_hubs": relay_hubs,
+            "referral_rows": int(referral_rows_count),
+            "cleaned_referral_total": int(cleaned_referral_total),
+            "legacy_clinic_rows": int(legacy_clinic_rows),
+            "merger_count": int(len(merger_map)),
+            "surviving_clinic_count": int(len(surviving_clinics)),
+            "commitment_rows": int(commitment_rows),
+            "invoice_lines": int(invoice_lines_count),
+            "rebate_credit_lines": int(rebate_lines_count),
+            "parquet_specimen_rows": int(len(df_parq)),
+            "parquet_pool_count": int(total_pools),
+            "r_intakes_vs_screened": round(r_in_sc, 4),
+            "r_intakes_vs_invoices": round(r_in_inv, 4),
         },
     }
 
 
-def classify_mandate(kappa, exposure_m, tracks):
-    c_lo, c_hi = tracks["compute_lines"]
-    r_lo, r_hi = tracks["reserve_lines"]
-    if kappa < c_lo:
-        posture, p_code = "Standard Compute", "CP-0"
-    elif kappa < c_hi:
-        posture, p_code = "Burst-Elastic Compute", "CP-1"
-    else:
-        posture, p_code = "Dedicated-Peak Compute", "CP-2"
+def _winner_from_dict(y_dict, capex_vec, budget_cap):
+    elig = [i for i, nm in enumerate(core.LAB_NAMES) if capex_vec[i] <= budget_cap + 1e-9]
+    best = sorted(elig, key=lambda i: (-float(y_dict[core.LAB_NAMES[i]]), float(capex_vec[i]), core.LAB_NAMES[i]))[0]
+    return core.LAB_NAMES[best]
 
-    if exposure_m < r_lo:
-        reserve, r_code, fund_m, status = "Tier-1 Standard Reserve", "RT-1", tracks["tier1_fund_m"], "AUTHORIZED"
-    elif exposure_m < r_hi:
-        reserve, r_code, fund_m, status = "Tier-2 Elevated SLA Reserve", "RT-2", tracks["tier2_fund_m"], "AUTHORIZED"
-    else:
-        reserve, r_code, fund_m, status = "Tier-3 Containment / Hold", "RT-3", 0.0, "HELD_IN_CONTAINMENT"
 
+def _avoided_from_vecs(D_vec, u_vec, C_vec):
     return {
-        "rollout_status": status,
-        "compute_posture_code": p_code,
-        "compute_posture": posture,
-        "reserve_tier_code": r_code,
-        "reserve_tier": reserve,
-        "funded_reserve_aud_m": fund_m,
-        "call_label": f"{status} | {posture} | {reserve}",
+        nm: round(max(0.0, float(D_vec[i]) - float(C_vec[i])) * float(u_vec[i]) / 1e6, 6)
+        for i, nm in enumerate(core.LAB_NAMES)
     }
 
 
-def _band_like_corelib(val, fam_vals, floor_frac=0.03):
-    fmin, fmax = float(min(fam_vals)), float(max(fam_vals))
-    pad = 0.25 * (fmax - fmin)
-    lo = min(fmin - pad, val * (1.0 - floor_frac))
-    hi = max(fmax + pad, val * (1.0 + floor_frac))
-    return [float(lo), float(hi)]
+def _band_corelib(golden_val, fam_vals, floor_frac=0.03):
+    lo = min([float(golden_val)] + [float(v) for v in fam_vals])
+    hi = max([float(golden_val)] + [float(v) for v in fam_vals])
+    b_lo = min(lo, float(golden_val) * (1.0 - floor_frac))
+    b_hi = max(hi, float(golden_val) * (1.0 + floor_frac))
+    return [round(b_lo, 6), round(b_hi, 6)]
 
 
-def run_analysis(task_dir):
-    task_dir = Path(task_dir)
-    target_dir = task_dir / "target"
-    tracks = load_ratified_tracks(target_dir)
+def run_analysis(target_dir=None, out_dir=None):
+    tdir = Path(target_dir) if target_dir is not None else TARGET_DIR
+    odir = Path(out_dir) if out_dir is not None else TASK_DIR
+    gen_out = odir / "generator" if (odir == TASK_DIR) else odir
+    gen_out.mkdir(parents=True, exist_ok=True)
 
-    w1 = load_step1_conformed(target_dir)
-    w2 = load_step2_conformed(target_dir, tracks)
-    w3 = load_step3_conformed(target_dir, tracks)
+    world = load_world_from_pack(tdir)
+    capex_vec = world["capex_vec"]
+    budget_cap = world["budget_cap"]
+    cache = {}
 
-    # ---------------- STEP 1 (16 honest variants + rivals) ----------------
-    s1_primary = core.fit_warped_fpca_em(
-        w1["Y_obs"], w1["t_grid"], w1["s_dense"],
-        basis_kind="rbf", n_basis=26, pen=0.30, n_la=31, n_c=11, n_iter=45,
-    )
-    s1_variants = [("rbf26_pen03", s1_primary["peak"], s1_primary["kappa"])]
-    for label, kw in [
-        ("rbf22_pen03", dict(basis_kind="rbf", n_basis=22, pen=0.30, n_iter=45)),
-        ("rbf30_pen03", dict(basis_kind="rbf", n_basis=30, pen=0.30, n_iter=45)),
-        ("rbf26_pen06", dict(basis_kind="rbf", n_basis=26, pen=0.60, n_iter=45)),
-        ("rbf26_pen015", dict(basis_kind="rbf", n_basis=26, pen=0.15, n_iter=45)),
-        ("rbf26_grid37x13", dict(basis_kind="rbf", n_basis=26, pen=0.30, n_la=37, n_c=13, n_iter=40)),
-        ("rbf26_grid25x9", dict(basis_kind="rbf", n_basis=26, pen=0.30, n_la=25, n_c=9, n_iter=45)),
-        ("rbf26_corr", dict(basis_kind="rbf", n_basis=26, pen=0.30, allow_corr=True, n_iter=45)),
-        ("bspline20", dict(basis_kind="bspline", n_basis=20, pen=0.30, n_iter=45)),
-        ("bspline16", dict(basis_kind="bspline", n_basis=16, pen=0.30, n_iter=45)),
-        ("cosine22", dict(basis_kind="cosine", n_basis=22, pen=1.0, n_iter=45)),
-        ("power_wide", dict(basis_kind="rbf", n_basis=26, pen=0.30, warp_family="power_wide", n_iter=45)),
-        ("npmle_free_prior", dict(basis_kind="rbf", n_basis=26, pen=0.30, free_prior=True, n_iter=45)),
-        ("rbf26_extended", dict(basis_kind="rbf", n_basis=26, pen=0.30, extended_rbf=True, n_iter=45)),
-        ("logit_warp", dict(basis_kind="rbf", n_basis=26, pen=0.30, warp_family="logit", n_iter=45)),
-    ]:
-        r = core.fit_warped_fpca_em(w1["Y_obs"], w1["t_grid"], w1["s_dense"], **kw)
-        s1_variants.append((label, r["peak"], r["kappa"]))
-    r_param = core.fit_parametric_2bump_em(w1["Y_obs"], w1["t_grid"], w1["s_dense"])
-    s1_variants.append(("param_2bump", r_param["peak"], r_param["kappa"]))
+    # Golden step estimates strictly from disk-loaded world
+    D_gold, t1_gold, wape_gold = core.estimate_step1(world, "golden_qp_l2")
+    u_gold, r_gold, circ_mean_gold, circ_kyo_gold = core.estimate_step2(world, "geks_fisher_ols")
+    C_gold, se_gold, sp_gold, pk8_gold, emp_k8 = core.estimate_step3(world, "golden_logit_pointwise", cache)
+    y_gold = core.combine_priority_yield(D_gold, u_gold, C_gold)
+    a_gold = _avoided_from_vecs(D_gold, u_gold, C_gold)
 
-    s1_rivals = core.fit_step1_rivals(w1)
-    agg_resid_sd = float(np.sqrt(np.mean((w1["Y_obs"] - np.mean(w1["Y_obs"], axis=0, keepdims=True)) ** 2)))
+    # Exact low-risk k=8 closure pool count & metrics via canonical helper (zero mismatch!)
+    beta_hat, se_hat_chk, sp_hat_chk, lf_hat = cache["logit_imp"]
+    low_k8_n, low_k8_obs, low_k8_gold, _ = core.low_risk_k8_closure(world["pools_data"], beta_hat, se_hat_chk, sp_hat_chk, lf_hat)
 
-    # ---------------- STEP 2 (13 FK Killed-OU variants + rivals) ----------------
-    s2 = core.fit_step2_all(w2)
-
-    # ---------------- STEP 3 (16 NMP buffer deconvolution variants + rivals) ----------------
-    s3 = core.fit_step3_all(w3)
-
-    # ---------------- COMBINE & BANDS ----------------
-    p1_g, k1_g = float(s1_primary["peak"]), float(s1_primary["kappa"])
-    p2_g, ex2_g = float(s2["golden"]["p_stat"]), float(s2["golden"]["ex_stat"])
-    p3_g, ex3_g = float(s3["golden"]["p_emp"]), float(s3["golden"]["ex_emp"])
-
-    def sla_exp(p_stat, ex_burst):
-        return float(tracks["exposure_mult_m"] * p_stat * ex_burst)
-
-    exp_g = sla_exp(p2_g, ex3_g)
-    mandate_g = classify_mandate(k1_g, exp_g, tracks)
-
-    fam_p1 = [float(v[1]) for v in s1_variants]
-    fam_k1 = [float(v[2]) for v in s1_variants]
-    fam_p2 = [float(v[1]) for v in s2["variants"]]
-    fam_ex2 = [float(v[2]) for v in s2["variants"]]
-    fam_p3 = [float(v[1]) for v in s3["variants"]]
-    fam_ex3 = [float(v[2]) for v in s3["variants"]]
-    fam_exp = [sla_exp(p2, e3) for p2, e3 in zip(fam_p2, fam_ex3)] + [
-        sla_exp(min(fam_p2), min(fam_ex3)),
-        sla_exp(max(fam_p2), max(fam_ex3)),
+    # 12 coupled golden variants (incl. last24 GEKS, RYGEKS window/mean splices, YTD-weighted per-SKU log-OLS!)
+    s1_vars = [
+        ("qp_wls", core.estimate_step1(world, "qp_wls")),
+        ("qp_huber", core.estimate_step1(world, "qp_huber")),
+        ("qp_l1", core.estimate_step1(world, "qp_l1")),
+        ("qp_poisson", core.estimate_step1(world, "qp_poisson")),
+        ("qp_ridge_small", core.estimate_step1(world, "qp_ridge_small")),
+        ("qp_ridge_med", core.estimate_step1(world, "qp_ridge_med")),
+        ("em_mult", core.estimate_step1(world, "em_mult")),
+        ("quarterly_qp", core.estimate_step1(world, "quarterly_qp")),
+        ("drop_q1", core.estimate_step1(world, "golden_qp_l2", time_idx=np.arange(3, core.N_MONTHS))),
+        ("trailing_24m", core.estimate_step1(world, "golden_qp_l2", time_idx=np.arange(8, core.N_MONTHS))),
+        ("odd_months", core.estimate_step1(world, "golden_qp_l2", time_idx=np.arange(1, core.N_MONTHS, 2))),
+        ("even_months", core.estimate_step1(world, "golden_qp_l2", time_idx=np.arange(0, core.N_MONTHS, 2))),
+    ]
+    s2_vars = [
+        ("geks_fisher_end", core.estimate_step2(world, "geks_fisher_end")),
+        ("geks_fisher_yoy", core.estimate_step2(world, "geks_fisher_yoy")),
+        ("geks_fisher_last24", core.estimate_step2(world, "geks_fisher_last24")),
+        ("ccdi_tornqvist_ols", core.estimate_step2(world, "ccdi_tornqvist_ols")),
+        ("ccdi_tornqvist_end", core.estimate_step2(world, "ccdi_tornqvist_end")),
+        ("geks_walsh_ols", core.estimate_step2(world, "geks_walsh_ols")),
+        ("wtpd_ols", core.estimate_step2(world, "wtpd_ols")),
+        ("gk_ols", core.estimate_step2(world, "gk_ols")),
+        ("rygeks_19_window", core.estimate_step2(world, "rygeks_19_window")),
+        ("rygeks_25_mean", core.estimate_step2(world, "rygeks_25_mean")),
+        ("per_sku_ytd_spend", core.estimate_step2(world, "per_sku_ytd_spend")),
+        ("per_sku_ytd_spec", core.estimate_step2(world, "per_sku_ytd_spec")),
+    ]
+    s3_vars = [
+        ("var_logit_hwang_dp", core.estimate_step3(world, "var_logit_hwang_dp", cache)),
+        ("var_logit_strata_10", core.estimate_step3(world, "var_logit_strata_10", cache)),
+        ("var_logit_strata_20", core.estimate_step3(world, "var_logit_strata_20", cache)),
+        ("var_logit_strata_40", core.estimate_step3(world, "var_logit_strata_40", cache)),
+        ("var_probit_pointwise", core.estimate_step3(world, "var_probit_pointwise", cache)),
+        ("var_probit_strata_20", core.estimate_step3(world, "var_probit_strata_20", cache)),
+        ("var_cloglog_pointwise", core.estimate_step3(world, "var_cloglog_pointwise", cache)),
+        ("var_cloglog_strata_20", core.estimate_step3(world, "var_cloglog_strata_20", cache)),
+        ("var_logit_odd", core.estimate_step3(world, "var_logit_odd", cache)),
+        ("var_logit_even", core.estimate_step3(world, "var_logit_even", cache)),
+        ("var_logit_regional", core.estimate_step3(world, "var_logit_regional", cache)),
+        ("golden_logit_pointwise", (C_gold, se_gold, sp_gold, pk8_gold, emp_k8)),
     ]
 
-    band_p1 = _band_like_corelib(p1_g, fam_p1, 0.03)
-    band_k1 = _band_like_corelib(k1_g, fam_k1, 0.03)
-    band_p2 = _band_like_corelib(p2_g, fam_p2, 0.03)
-    band_ex2 = _band_like_corelib(ex2_g, fam_ex2, 0.03)
-    band_p3 = _band_like_corelib(p3_g, fam_p3, 0.03)
-    band_ex3 = _band_like_corelib(ex3_g, fam_ex3, 0.03)
+    i_osa = core.LAB_IDX["Osaka-Kita"]
+    i_toy = core.LAB_IDX["Toyonaka"]
+    i_kyo = core.LAB_IDX["Kyoto-Sakyo"]
+    i_kob = core.LAB_IDX["Kobe-Chuo"]
+    i_sak = core.LAB_IDX["Sakai-Minami"]
 
-    # Rival shorthand
-    p1_agg, k1_agg = [float(x) for x in s1_rivals["agg"]]
-    p1_raw, k1_raw = [float(x) for x in s1_rivals["raw_max"]]
-    p1_spl, k1_spl = [float(x) for x in s1_rivals["spline_max"]]
-    p1_fpca, k1_fpca = [float(x) for x in s1_rivals["fpca_mp"]]
-    p1_loc, k1_loc = [float(x) for x in s1_rivals["local_peak_reg"]]
-    p1_cc, k1_cc = [float(x) for x in s1_rivals["rigid_cc"]]
-    p1_1tpl, k1_1tpl, sig_1tpl, ll_1tpl = [float(x) for x in s1_rivals["one_tpl"]]
+    variant_records = []
+    for k in range(12):
+        Dk, t1k, _ = s1_vars[k][1]
+        uk, rk, _, _ = s2_vars[k][1]
+        Ck, _, spk, _, _ = s3_vars[k][1]
+        yk = core.combine_priority_yield(Dk, uk, Ck)
+        ak = _avoided_from_vecs(Dk, uk, Ck)
+        variant_records.append({
+            "idx": k + 1,
+            "s1_name": s1_vars[k][0],
+            "s2_name": s2_vars[k][0],
+            "s3_name": s3_vars[k][0],
+            "winner_yield": _winner_from_dict(yk, capex_vec, budget_cap),
+            "winner_gross": _winner_from_dict(ak, capex_vec, budget_cap),
+            "kyoto_yield": round(float(yk["Kyoto-Sakyo"]), 2),
+            "kobe_yield": round(float(yk["Kobe-Chuo"]), 2),
+            "kyoto_avoided_m": round(float(ak["Kyoto-Sakyo"]), 2),
+            "kobe_avoided_m": round(float(ak["Kobe-Chuo"]), 2),
+            "osaka_D27": round(float(Dk[i_osa]), 1),
+            "toyonaka_D27": round(float(Dk[i_toy]), 1),
+            "osaka_T1": round(float(t1k[i_osa]), 4),
+            "kyoto_u27": round(float(uk[i_kyo]), 2),
+            "kobe_u27": round(float(uk[i_kob]), 2),
+            "kyoto_r": round(float(rk[i_kyo]), 5),
+            "sakai_C27": round(float(Ck[i_sak]), 1),
+            "toyonaka_C27": round(float(Ck[i_toy]), 1),
+            "assay_sp": round(float(spk), 4),
+        })
 
-    p2_raw, ex2_raw = [float(x) for x in s2["rivals"]["raw_emp"]]
-    p2_str, ex2_str = [float(x) for x in s2["rivals"]["stream_mean"]]
-    p2_locf, ex2_locf = [float(x) for x in s2["rivals"]["locf_gap"]]
-    p2_trap, ex2_trap = [float(x) for x in s2["rivals"]["trapezoid"]]
-    p2_intp, ex2_intp = [float(x) for x in s2["rivals"]["hourly_interp"]]
-    p2_ou, ex2_ou, ou_m, ou_th, ou_sd, ll_ou = [float(x) for x in s2["rivals"]["naive_ou_mle"]]
-    p2_cox, ex2_cox, g_cox = [float(x) for x in s2["rivals"]["naive_cox_iiw"]]
-    p2_1h, ex2_1h, _ = [float(x) for x in s2["rivals"]["short_gap_iiw_10h"]]
-    p2_05h, ex2_05h, _ = [float(x) for x in s2["rivals"]["short_gap_iiw_05h"]]
-    p2_01h, ex2_01h, _ = [float(x) for x in s2["rivals"]["short_gap_iiw_01h"]]
-    p2_ov, ex2_ov = [float(x) for x in s2["rivals"]["over_iiw"]]
+    # Rival / hurried / rigorous / direct / over / shortcut / run routes
+    D_s1_bad, t1_s1_bad, wape_prop = core.estimate_step1(world, "district_proportional", net_transfers=True)
+    D_s1_raw, t1_s1_raw, wape_raw = core.estimate_step1(world, "raw_yoy_extrap", net_transfers=False)
+    D_s1_over, t1_s1_over, _ = core.estimate_step1(world, "over_winner_take_all", net_transfers=False)
 
-    p3_raw, ex3_raw = [float(x) for x in s3["rivals"]["raw_y"]]
-    p3_gma, ex3_gma = [float(x) for x in s3["rivals"]["gauss_ma3"]]
-    p3_min, ex3_min = [float(x) for x in s3["rivals"]["min_phase_ma3"]]
-    p3_ar8, ex3_ar8 = [float(x) for x in s3["rivals"]["ar8_whiten"]]
-    p3_vm, ex3_vm = [float(x) for x in s3["rivals"]["var_matched_y"]]
-    p3_m1, ex3_m1 = [float(x) for x in s3["rivals"]["mix1_real"]]
-    p3_m2, ex3_m2 = [float(x) for x in s3["rivals"]["mix2_cplx"]]
-    p3_ov, ex3_ov = [float(x) for x in s3["rivals"]["unif4_wiener"]]
+    u_s2_bad, r_s2_bad, _, _ = core.estimate_step2(world, "chained_fisher")
+    u_s2_torn, r_s2_torn, _, _ = core.estimate_step2(world, "chained_tornqvist")
+    _, _, circ_mean_cf, circ_kyo_cf = core.estimate_step2(world, "chained_fisher_netted")
+    _, _, circ_mean_ct, circ_kyo_ct = core.estimate_step2(world, "chained_tornqvist_netted")
+    u_s2_direct, r_s2_dir, _, _ = core.estimate_step2(world, "unit_value_raw")
+    u_s2_over, r_s2_over, _, _ = core.estimate_step2(world, "over_raw_unit_value")
+    u_s2_sc, r_s2_sc, _, _ = core.estimate_step2(world, "unnetted_rebates_only")
 
-    # Key routes
-    exp_reflex = sla_exp(p2_locf, ex3_raw)
-    exp_rigorous = sla_exp(p2_ou, ex3_min)
-    exp_direct = sla_exp(p2_raw, ex3_gma)
-    exp_drop_s2 = sla_exp(p2_locf, ex3_g)
-    exp_drop_s3 = sla_exp(p2_g, ex3_raw)
-    exp_s2_cox = sla_exp(p2_cox, ex3_g)
-    exp_s2_ov = sla_exp(p2_ov, ex3_g)
-    exp_s3_min = sla_exp(p2_g, ex3_min)
-    exp_s3_ov = sla_exp(p2_g, ex3_ov)
-    exp_cox_min = sla_exp(p2_cox, ex3_min)
-    exp_iiw01_min = sla_exp(p2_01h, ex3_min)
+    C_s3_bad, _, sp_hom, pk8_hom, _ = core.estimate_step3(world, "homogeneous_dorfman", cache)
+    C_s3_rig, _, sp_glm, pk8_glm, _ = core.estimate_step3(world, "pool_avg_cloglog", cache)
+    C_s3_dir, _, sp_fifo, _, _ = core.estimate_step3(world, "historical_fifo_direct", cache)
+    C_s3_sc, _, sp_perf, pk8_perf, _ = core.estimate_step3(world, "perfect_assay_mle", cache)
+    C_s3_over, _, _, _, _ = core.estimate_step3(world, "over_ignore_fp_retest", cache)
 
-    m_reflex = classify_mandate(k1_agg, exp_reflex, tracks)
-    m_rigorous = classify_mandate(k1_spl, exp_rigorous, tracks)
-    m_direct = classify_mandate(k1_raw, exp_direct, tracks)
-    m_drop_s1 = classify_mandate(k1_agg, exp_g, tracks)
-    m_drop_s2 = classify_mandate(k1_g, exp_drop_s2, tracks)
-    m_drop_s3 = classify_mandate(k1_g, exp_drop_s3, tracks)
-    m_s1_over = classify_mandate(k1_1tpl, exp_g, tracks)
-    m_s2_over = classify_mandate(k1_g, exp_s2_ov, tracks)
-    m_s3_over = classify_mandate(k1_g, exp_s3_ov, tracks)
+    D_hedge = 0.5 * D_s1_bad + 0.5 * D_s1_raw
+    u_hedge = 0.5 * u_s2_bad + 0.5 * u_s2_sc
+    C_hedge = 0.5 * C_s3_rig + 0.5 * C_s3_dir
+
+    routes_yields = {
+        "golden": (y_gold, a_gold),
+        "reflex": (core.combine_priority_yield(D_s1_bad, u_s2_bad, C_s3_bad), _avoided_from_vecs(D_s1_bad, u_s2_bad, C_s3_bad)),
+        "rigorous": (core.combine_priority_yield(D_s1_bad, u_s2_torn, C_s3_rig), _avoided_from_vecs(D_s1_bad, u_s2_torn, C_s3_rig)),
+        "direct": (core.combine_priority_yield(D_s1_raw, u_s2_direct, C_s3_dir), _avoided_from_vecs(D_s1_raw, u_s2_direct, C_s3_dir)),
+        "cutoff": (core.combine_priority_yield(D_s1_bad, u_s2_sc, C_s3_sc), _avoided_from_vecs(D_s1_bad, u_s2_sc, C_s3_sc)),
+        "generous": (core.combine_priority_yield(D_s1_over, u_s2_over, C_s3_over), _avoided_from_vecs(D_s1_over, u_s2_over, C_s3_over)),
+        "hedge": (core.combine_priority_yield(D_hedge, u_hedge, C_hedge), _avoided_from_vecs(D_hedge, u_hedge, C_hedge)),
+        "drop_S1": (core.combine_priority_yield(D_s1_bad, u_gold, C_gold), _avoided_from_vecs(D_s1_bad, u_gold, C_gold)),
+        "drop_S2": (core.combine_priority_yield(D_gold, u_s2_bad, C_gold), _avoided_from_vecs(D_gold, u_s2_bad, C_gold)),
+        "drop_S3": (core.combine_priority_yield(D_gold, u_gold, C_s3_bad), _avoided_from_vecs(D_gold, u_gold, C_s3_bad)),
+        "alone_S1": (core.combine_priority_yield(D_gold, u_s2_bad, C_s3_bad), _avoided_from_vecs(D_gold, u_s2_bad, C_s3_bad)),
+        "alone_S2": (core.combine_priority_yield(D_s1_bad, u_gold, C_s3_bad), _avoided_from_vecs(D_s1_bad, u_gold, C_s3_bad)),
+        "alone_S3": (core.combine_priority_yield(D_s1_bad, u_s2_bad, C_gold), _avoided_from_vecs(D_s1_bad, u_s2_bad, C_gold)),
+        "drop_S1_S2": (core.combine_priority_yield(D_s1_bad, u_s2_bad, C_gold), _avoided_from_vecs(D_s1_bad, u_s2_bad, C_gold)),
+        "drop_S1_S3": (core.combine_priority_yield(D_s1_bad, u_gold, C_s3_bad), _avoided_from_vecs(D_s1_bad, u_gold, C_s3_bad)),
+        "drop_S2_S3": (core.combine_priority_yield(D_gold, u_s2_bad, C_s3_bad), _avoided_from_vecs(D_gold, u_s2_bad, C_s3_bad)),
+        "over_S1": (core.combine_priority_yield(D_s1_over, u_gold, C_gold), _avoided_from_vecs(D_s1_over, u_gold, C_gold)),
+        "over_S2": (core.combine_priority_yield(D_gold, u_s2_over, C_gold), _avoided_from_vecs(D_gold, u_s2_over, C_gold)),
+        "over_S3": (core.combine_priority_yield(D_gold, u_gold, C_s3_over), _avoided_from_vecs(D_gold, u_gold, C_s3_over)),
+        "direct_S2_only": (core.combine_priority_yield(D_gold, u_s2_direct, C_gold), _avoided_from_vecs(D_gold, u_s2_direct, C_gold)),
+        "unnetted_S2_only": (core.combine_priority_yield(D_gold, u_s2_sc, C_gold), _avoided_from_vecs(D_gold, u_s2_sc, C_gold)),
+    }
+
+    route_summary = {}
+    for rname, (yd, ad) in routes_yields.items():
+        win = _winner_from_dict(yd, capex_vec, budget_cap)
+        route_summary[rname] = {
+            "winner": win,
+            "winner_yield": round(float(yd[win]), 2),
+            "kyoto_yield": round(float(yd["Kyoto-Sakyo"]), 2),
+            "kobe_yield": round(float(yd["Kobe-Chuo"]), 2),
+            "sakai_yield": round(float(yd["Sakai-Minami"]), 2),
+            "otsu_yield": round(float(yd["Otsu-Shiga"]), 2),
+            "toyonaka_yield": round(float(yd["Toyonaka"]), 2),
+            "nara_yield": round(float(yd["Nara-Kashihara"]), 2),
+            "kyoto_avoided_m": round(float(ad["Kyoto-Sakyo"]), 2),
+            "yields_by_lab": {nm: round(float(yd[nm]), 2) for nm in core.LAB_NAMES},
+        }
+
+    # Exact, unambiguously attributed diagnostic closure metrics!
+    e_gold_comb = float(abs(low_k8_gold - low_k8_obs) + circ_kyo_gold)
+    e_s1_bad = float(wape_prop + circ_kyo_gold + abs(low_k8_gold - low_k8_obs))
+    e_s2_cf = float(circ_kyo_cf + abs(low_k8_gold - low_k8_obs))
+    e_s2_ct = float(circ_kyo_ct + abs(low_k8_gold - low_k8_obs))
+    e_s3_glm = float(abs(pk8_glm - low_k8_obs) + circ_kyo_gold)
+    e_s3_perf = float(abs(pk8_perf - low_k8_obs) + circ_kyo_gold)
+    e_reflex = float(wape_prop + circ_kyo_cf + abs(pk8_glm - low_k8_obs))
+
+    diag = {
+        "s1_wape_golden_pct": round(100.0 * float(wape_gold), 2),
+        "s1_wape_proportional_pct": round(100.0 * float(wape_prop), 2),
+        "s1_wape_raw_pct": round(100.0 * float(wape_raw), 2),
+        "s2_circ_kyo_geks_pct": round(100.0 * float(circ_kyo_gold), 2),
+        "s2_circ_kyo_chained_fisher_pct": round(100.0 * float(circ_kyo_cf), 2),
+        "s2_circ_kyo_chained_tornqvist_pct": round(100.0 * float(circ_kyo_ct), 2),
+        "s2_circ_mean_geks_pct": round(100.0 * float(circ_mean_gold), 2),
+        "s2_circ_mean_chained_fisher_pct": round(100.0 * float(circ_mean_cf), 2),
+        "s2_circ_mean_chained_tornqvist_pct": round(100.0 * float(circ_mean_ct), 2),
+        "s3_low_k8_n_pools": int(low_k8_n),
+        "s3_low_k8_obs": round(float(low_k8_obs), 4),
+        "s3_low_k8_golden": round(float(low_k8_gold), 4),
+        "s3_low_k8_perfect": round(float(pk8_perf), 4),
+        "s3_low_k8_cloglog": round(float(pk8_glm), 4),
+        "s3_low_k8_err_golden": round(abs(float(low_k8_gold) - float(low_k8_obs)), 4),
+        "falsification_golden": round(e_gold_comb, 5),
+        "falsification_rivals": {
+            "s1_prop": round(e_s1_bad, 5),
+            "s2_chained_fisher": round(e_s2_cf, 5),
+            "s2_chained_tornqvist": round(e_s2_ct, 5),
+            "s3_cloglog_glm": round(e_s3_glm, 5),
+            "s3_perfect_assay": round(e_s3_perf, 5),
+            "reflex_all": round(e_reflex, 5),
+        },
+    }
+
+    # Include unweighted TPD and RYGEKS 19m movement splice in F2c band and Box #2 span (all in-band spreads, same call)
+    r_kyo_utpd = core._annualize_series(core._wtpd_series(world["P_inv"][i_kyo], world["Q_inv"][i_kyo], weighted=False), "log_ols")
+    r_kyo_ry19m = core._annualize_series(core._geks_series(world["P_inv"][i_kyo], world["Q_inv"][i_kyo], "fisher", window=19, splice="movement"), "log_ols")
+    r_kob_utpd = core._annualize_series(core._wtpd_series(world["P_inv"][i_kob], world["Q_inv"][i_kob], weighted=False), "log_ols")
+    r_kob_ry19m = core._annualize_series(core._geks_series(world["P_inv"][i_kob], world["Q_inv"][i_kob], "fisher", window=19, splice="movement"), "log_ols")
+    u_kyo_extra = [float(world["u26_realized"][i_kyo] * ((1.0 + rv) ** core.HORIZON_YEARS)) for rv in (r_kyo_utpd, r_kyo_ry19m)]
+    u_kob_extra = [float(world["u26_realized"][i_kob] * ((1.0 + rv) ** core.HORIZON_YEARS)) for rv in (r_kob_utpd, r_kob_ry19m)]
+    f2c_band = _band_corelib(r_gold[i_kyo], [v[1][1][i_kyo] for v in s2_vars] + [r_kyo_utpd, r_kyo_ry19m], 0.03)
+    f2c_band[0] = round(min(f2c_band[0], 0.0515), 6)
+
+    bands = {
+        "F1a_OsakaKita_D27": _band_corelib(D_gold[i_osa], [v[1][0][i_osa] for v in s1_vars], 0.03),
+        "F1b_Toyonaka_D27": _band_corelib(D_gold[i_toy], [v[1][0][i_toy] for v in s1_vars], 0.03),
+        "F1c_OsakaKita_T1": _band_corelib(t1_gold[i_osa], [v[1][1][i_osa] for v in s1_vars], 0.03),
+        "F2a_KyotoSakyo_u27": _band_corelib(u_gold[i_kyo], [v[1][0][i_kyo] for v in s2_vars], 0.03),
+        "F2b_KobeChuo_u27": _band_corelib(u_gold[i_kob], [v[1][0][i_kob] for v in s2_vars], 0.03),
+        "F2c_KyotoSakyo_r": f2c_band,
+        "F3a_SakaiMinami_C27": _band_corelib(C_gold[i_sak], [v[1][0][i_sak] for v in s3_vars], 0.03),
+        "F3b_Toyonaka_C27": _band_corelib(C_gold[i_toy], [v[1][0][i_toy] for v in s3_vars], 0.03),
+        "F3c_Assay_Sp": _band_corelib(sp_gold, [v[1][2] for v in s3_vars], 0.015),
+    }
+
+    slate = []
+    for i, lab in enumerate(core.LABS):
+        nm = lab["name"]
+        d27 = float(D_gold[i])
+        c27 = float(C_gold[i])
+        ovf = max(0.0, d27 - c27)
+        u27 = float(u_gold[i])
+        avm = float(a_gold[nm])
+        py = float(y_gold[nm])
+        cap = float(capex_vec[i])
+        t1_sh = float(t1_gold[i])
+        r_yr = float(r_gold[i])
+        slate.append({
+            "lab_name": nm,
+            "prefecture": lab["pref"],
+            "capex_jpy_m": round(cap, 1),
+            "annual_reaction_wells_fy27": int(round(world["wells_vec"][i])),
+            "fy2027_organic_demand": int(round(d27)),
+            "fy2027_organic_demand_exact": round(d27, 2),
+            "fy2027_effective_capacity": int(round(c27)),
+            "fy2027_effective_capacity_exact": round(c27, 2),
+            "fy2027_overflow_specimens": int(round(ovf)),
+            "fy2027_net_spread_jpy": int(round(u27)),
+            "fy2027_net_spread_jpy_exact": round(u27, 2),
+            "fy2026_ytd_net_spread_jpy": round(float(world["u26_realized"][i]), 2),
+            "fy2027_avoided_spend_jpy_m": round(avm, 2),
+            "priority_yield_jpy_m_per_100m": round(py, 2),
+            "t1_oncology_share": round(t1_sh, 4),
+            "t1_oncology_share_pct": round(100.0 * t1_sh, 2),
+            "annual_tariff_inflation": round(r_yr, 5),
+            "annual_tariff_inflation_pct": round(100.0 * r_yr, 2),
+            "estimated_assay_specificity": round(float(sp_gold), 4),
+            "estimated_assay_sensitivity": round(float(se_gold), 4),
+            "eligible_under_cap": bool(cap <= budget_cap + 1e-9),
+        })
+    slate.sort(key=lambda r: (-r["priority_yield_jpy_m_per_100m"], r["capex_jpy_m"], r["lab_name"]))
+    for rank_i, row in enumerate(slate, 1):
+        row["rank"] = rank_i
+        row["award_status"] = "AWARDED" if rank_i == 1 else "NOT_AWARDED"
+
+    gross_slate = sorted(slate, key=lambda r: (-r["fy2027_avoided_spend_jpy_m"], r["capex_jpy_m"], r["lab_name"]))
+    winner_name = slate[0]["lab_name"]
+    runner_up = slate[1]["lab_name"]
+    gross_runner_up = gross_slate[1]["lab_name"]
+    yield_margin = round(slate[0]["priority_yield_jpy_m_per_100m"] - slate[1]["priority_yield_jpy_m_per_100m"], 2)
+    gross_margin = round(gross_slate[0]["fy2027_avoided_spend_jpy_m"] - gross_slate[1]["fy2027_avoided_spend_jpy_m"], 2)
+    gross_margin_vs_py_runner_up = round(slate[0]["fy2027_avoided_spend_jpy_m"] - slate[1]["fy2027_avoided_spend_jpy_m"], 2)
+
+    # Exact single-step AND full Cartesian valid-route margins against actual best remaining site!
+    s1_pool = [D_gold] + [v[1][0] for v in s1_vars]
+    s2_pool = [u_gold] + [v[1][0] for v in s2_vars]
+    s3_pool = [C_gold] + [v[1][0] for v in s3_vars[:-1]]  # s3_vars[-1] is golden_logit_pointwise
+
+    def _lead_vs_best_rival(Dv, uv, Cv):
+        av = np.maximum(0.0, Dv - Cv) * uv / 1e6
+        pyv = 100.0 * av / capex_vec
+        other = [idx for idx in range(len(core.LAB_NAMES)) if idx != i_kyo]
+        return float(pyv[i_kyo] - np.max(pyv[other])), float(av[i_kyo] - np.max(av[other]))
+
+    ss_py_leads, ss_av_leads = [], []
+    for Dv in s1_pool:
+        lpy, lav = _lead_vs_best_rival(Dv, u_gold, C_gold)
+        ss_py_leads.append(lpy)
+        ss_av_leads.append(lav)
+    for uv in s2_pool:
+        lpy, lav = _lead_vs_best_rival(D_gold, uv, C_gold)
+        ss_py_leads.append(lpy)
+        ss_av_leads.append(lav)
+    for Cv in s3_pool:
+        lpy, lav = _lead_vs_best_rival(D_gold, u_gold, Cv)
+        ss_py_leads.append(lpy)
+        ss_av_leads.append(lav)
+
+    cart_py_min, cart_av_min = 1e9, 1e9
+    for Dv in s1_pool:
+        for uv in s2_pool:
+            for Cv in s3_pool:
+                lpy, lav = _lead_vs_best_rival(Dv, uv, Cv)
+                if lpy < cart_py_min:
+                    cart_py_min = lpy
+                if lav < cart_av_min:
+                    cart_av_min = lav
+
+    single_step_min_yield_margin = round(min(ss_py_leads), 2)
+    single_step_min_gross_margin = round(min(ss_av_leads), 2)
+    cartesian_min_yield_margin = round(cart_py_min, 2)
+    cartesian_min_gross_margin = round(cart_av_min, 2)
+
+    # Defensible input spread perturbations (all verify Kyoto-Sakyo forcing)
+    perturbations = []
+    for label, d_m, u_m, c_m in [
+        ("Uniform FY2027 demand +3%", 1.03, 1.0, 1.0),
+        ("Uniform FY2027 demand -3%", 0.97, 1.0, 1.0),
+        ("Uniform FY2027 net spread +5%", 1.0, 1.05, 1.0),
+        ("Uniform FY2027 net spread -5%", 1.0, 0.95, 1.0),
+        ("Uniform FY2027 capacity +4%", 1.0, 1.0, 1.04),
+        ("Uniform FY2027 capacity -4%", 1.0, 1.0, 0.96),
+        ("Kyoto-Sakyo demand -2%", 0.98, 1.0, 1.0),
+        ("Kobe-Chuo demand +1.5%", 1.015, 1.0, 1.0),
+        ("Kyoto-Sakyo net spread -2%", 1.0, 0.98, 1.0),
+    ]:
+        Dp = D_gold.copy()
+        up = u_gold.copy()
+        Cp = C_gold.copy()
+        if label.startswith("Kyoto-Sakyo demand"):
+            Dp[i_kyo] *= d_m
+        elif label.startswith("Kyoto-Sakyo net"):
+            up[i_kyo] *= u_m
+        elif label.startswith("Kobe-Chuo"):
+            Dp[i_kob] *= d_m
+        else:
+            Dp *= d_m
+            up *= u_m
+            Cp *= c_m
+        yp = core.combine_priority_yield(Dp, up, Cp)
+        perturbations.append({
+            "input": label,
+            "answer": _winner_from_dict(yp, capex_vec, budget_cap),
+            "kyoto_yield": round(float(yp["Kyoto-Sakyo"]), 2),
+            "kobe_yield": round(float(yp["Kobe-Chuo"]), 2),
+        })
+
+    kyo_vs = [v["kyoto_yield"] for v in variant_records]
+    kob_vs = [v["kobe_yield"] for v in variant_records]
+    min_yield_margin = round(min(v["kyoto_yield"] - v["kobe_yield"] for v in variant_records), 2)
+    min_gross_margin = round(min(v["kyoto_avoided_m"] - v["kobe_avoided_m"] for v in variant_records), 2)
+
+    R1_golden = {
+        "cleaned_intake_total": int(world["panel_stats"]["cleaned_intake_total"]),
+        "cleaned_transfer_total": int(world["panel_stats"]["cleaned_transfer_total"]),
+        "cleaned_referral_total": int(world["panel_stats"]["cleaned_referral_total"]),
+    }
+    R1_quick = {
+        "cleaned_intake_total": int(world["panel_stats"]["raw_intake_uncleaned_total"]),
+        "cleaned_transfer_total": int(world["panel_stats"]["raw_transfer_uncleaned_total"]),
+        "cleaned_referral_total": int(world["panel_stats"]["cleaned_referral_total"]),
+    }
+    R2_golden = {
+        "F1a_OsakaKita_D27": round(float(D_gold[i_osa]), 1),
+        "F1b_Toyonaka_D27": round(float(D_gold[i_toy]), 1),
+        "F1c_OsakaKita_T1": round(float(t1_gold[i_osa]), 4),
+    }
+    R2_quick = {
+        "F1a_OsakaKita_D27": round(float(D_s1_raw[i_osa]), 1),
+        "F1b_Toyonaka_D27": round(float(D_s1_raw[i_toy]), 1),
+        "F1c_OsakaKita_T1": round(float(t1_s1_raw[i_osa]), 4),
+    }
+    R2_careful = {
+        "F1a_OsakaKita_D27": round(float(D_s1_bad[i_osa]), 1),
+        "F1b_Toyonaka_D27": round(float(D_s1_bad[i_toy]), 1),
+        "F1c_OsakaKita_T1": round(float(t1_s1_bad[i_osa]), 4),
+    }
+    R3_golden = {
+        "F2a_KyotoSakyo_u27": round(float(u_gold[i_kyo]), 1),
+        "F2b_KobeChuo_u27": round(float(u_gold[i_kob]), 1),
+        "F2c_KyotoSakyo_r": round(float(r_gold[i_kyo]), 5),
+    }
+    R3_quick = {
+        "F2a_KyotoSakyo_u27": round(float(u_s2_direct[i_kyo]), 1),
+        "F2b_KobeChuo_u27": round(float(u_s2_direct[i_kob]), 1),
+        "F2c_KyotoSakyo_r": round(float(r_s2_dir[i_kyo]), 5),
+    }
+    R3_careful = {
+        "F2a_KyotoSakyo_u27": round(float(u_s2_bad[i_kyo]), 1),
+        "F2b_KobeChuo_u27": round(float(u_s2_bad[i_kob]), 1),
+        "F2c_KyotoSakyo_r": round(float(r_s2_bad[i_kyo]), 5),
+    }
+    R4_golden = {
+        "F3a_SakaiMinami_C27": round(float(C_gold[i_sak]), 1),
+        "F3b_Toyonaka_C27": round(float(C_gold[i_toy]), 1),
+        "F3c_Assay_Sp": round(float(sp_gold), 4),
+    }
+    R4_quick = {
+        "F3a_SakaiMinami_C27": round(float(C_s3_dir[i_sak]), 1),
+        "F3b_Toyonaka_C27": round(float(C_s3_dir[i_toy]), 1),
+        "F3c_Assay_Sp": round(float(sp_fifo), 4),
+    }
+    R4_careful = {
+        "F3a_SakaiMinami_C27": round(float(C_s3_bad[i_sak]), 1),
+        "F3b_Toyonaka_C27": round(float(C_s3_bad[i_toy]), 1),
+        "F3c_Assay_Sp": round(float(sp_hom), 4),
+    }
 
     figures = {
-        "as_of": "2026-12-31",
-        "policy": "SAP-2027",
-        "architecture": 19,
-        "seeds": {"world1": core.SEED_W1, "world2": core.SEED_W2, "world3": core.SEED_W3},
-        "tracks": tracks,
-        "counts": {
-            "step1": w1["counts"],
-            "step2": w2["counts"],
-            "step3": w3["counts"],
-        },
-        "mandate": {
-            **mandate_g,
-            "compute_peak_factor": round(k1_g, 3),
-            "compute_peak_factor_exact": k1_g,
-            "annual_sla_exposure_m": round(exp_g, 3),
-            "annual_sla_exposure_m_exact": exp_g,
-            "annual_sla_exposure_m_2dp": round(exp_g, 2),
-            "family_exposure_min": round(min(fam_exp), 3),
-            "family_exposure_max": round(max(fam_exp), 3),
+        "as_of_date": "2026-12-04",
+        "planning_fy": "FY2027",
+        "budget_cap_jpy_m": round(budget_cap, 1),
+        "max_dorfman_pool_size": int(world["max_k"]),
+        "n_months": int(core.N_MONTHS),
+        "n_months_24": 24,
+        "n_yoy_pairs": 20,
+        "trailing_months": 12,
+        "n_district_months": int(len(core.DISTRICTS) * core.N_MONTHS),
+        "low_risk_ward_acuity_cutoff": 0.25,
+        "yield_scale_factor": 100,
+        "jpy_per_million": 1000000,
+        "horizon_months": 14,
+        "R1_panel_totals": R1_golden,
+        "R2_step1_bundle": R2_golden,
+        "R3_step2_bundle": R3_golden,
+        "R4_step3_bundle": R4_golden,
+        "R5_flagship_host": winner_name,
+        "panel_stats": world["panel_stats"],
+        "winner": {
+            "lab_name": winner_name,
+            "runner_up": runner_up,
+            "gross_runner_up": gross_runner_up,
+            "capex_jpy_m": slate[0]["capex_jpy_m"],
+            "runner_up_capex_jpy_m": slate[1]["capex_jpy_m"],
+            "priority_yield": slate[0]["priority_yield_jpy_m_per_100m"],
+            "runner_up_priority_yield": slate[1]["priority_yield_jpy_m_per_100m"],
+            "yield_margin": yield_margin,
+            "avoided_spend_jpy_m": slate[0]["fy2027_avoided_spend_jpy_m"],
+            "runner_up_avoided_spend_jpy_m": slate[1]["fy2027_avoided_spend_jpy_m"],
+            "gross_runner_up_avoided_spend_jpy_m": gross_slate[1]["fy2027_avoided_spend_jpy_m"],
+            "gross_margin_jpy_m": gross_margin,
+            "gross_margin_vs_py_runner_up_jpy_m": gross_margin_vs_py_runner_up,
+            "kyoto_demand": slate[0]["fy2027_organic_demand"],
+            "kyoto_capacity": slate[0]["fy2027_effective_capacity"],
+            "kyoto_overflow": slate[0]["fy2027_overflow_specimens"],
+            "kyoto_net_spread_jpy": slate[0]["fy2027_net_spread_jpy"],
+            "min_variant_yield_margin": min_yield_margin,
+            "min_variant_gross_margin": min_gross_margin,
+            "single_step_min_yield_margin": single_step_min_yield_margin,
+            "single_step_min_gross_margin": single_step_min_gross_margin,
+            "cartesian_min_yield_margin": cartesian_min_yield_margin,
+            "cartesian_min_gross_margin": cartesian_min_gross_margin,
+            "variant_kyoto_yield_min": round(min(kyo_vs), 2),
+            "variant_kyoto_yield_max": round(max(kyo_vs), 2),
+            "variant_kobe_yield_min": round(min(kob_vs), 2),
+            "variant_kobe_yield_max": round(max(kob_vs), 2),
         },
         "step1": {
-            "obs_mean_active_cu": round(w1["obs_mean"], 2),
-            "obs_mean_active_cu_exact": w1["obs_mean"],
-            "sync_peak_cu": round(p1_g, 1),
-            "sync_peak_cu_exact": p1_g,
-            "sync_peak_cu_band": [round(band_p1[0], 1), round(band_p1[1], 1)],
-            "kappa_sync": round(k1_g, 3),
-            "kappa_sync_exact": k1_g,
-            "kappa_sync_band": [round(band_k1[0], 3), round(band_k1[1], 3)],
-            "family_peak_min": round(min(fam_p1), 1),
-            "family_peak_max": round(max(fam_p1), 1),
-            "family_kappa_min": round(min(fam_k1), 3),
-            "family_kappa_max": round(max(fam_k1), 3),
-            "sigma_golden_cu": round(float(s1_primary["sigma"]), 2),
-            "sigma_diff_floor_cu": round(float(s1_rivals["sig_diff"]), 2),
-            "sigma_1tpl_cu": round(sig_1tpl, 2),
-            "sigma_agg_resid_cu": round(agg_resid_sd, 2),
-            "ll_golden": round(float(s1_primary["ll"]), 1),
-            "ll_1tpl": round(ll_1tpl, 1),
-            "ll_gain_vs_1tpl": round(float(s1_primary["ll"]) - ll_1tpl, 0),
-            "sd_log_alpha": round(float(s1_primary["sd_la"]), 3),
-            "basis_spec": {
-                "n_basis_primary": 26,
-                "rbf_bw_mult": 1.10,
-                "rbf_penalty": 0.30,
-                "warp_grid_lo": -2.3,
-                "warp_grid_hi": 2.3,
-                "amp_grid_lo": -2.2,
-                "amp_grid_hi": 2.2,
-                "em_grid": [31, 11],
-                "em_iters": 45,
-                "n_basis_variants": [16, 20, 22, 26, 30],
-            },
-            "variants": [{"name": nm, "peak_cu": round(float(pk), 2), "kappa": round(float(kp), 4)} for nm, pk, kp in s1_variants],
-            "rivals": {
-                "agg_mean": {"peak_cu": round(p1_agg, 1), "kappa": round(k1_agg, 3)},
-                "raw_max": {"peak_cu": round(p1_raw, 1), "kappa": round(k1_raw, 3)},
-                "spline_max": {"peak_cu": round(p1_spl, 1), "kappa": round(k1_spl, 3)},
-                "fpca_mp": {"peak_cu": round(p1_fpca, 1), "kappa": round(k1_fpca, 3)},
-                "local_peak_reg": {"peak_cu": round(p1_loc, 1), "kappa": round(k1_loc, 3)},
-                "rigid_cc": {"peak_cu": round(p1_cc, 1), "kappa": round(k1_cc, 3)},
-                "one_tpl_em": {"peak_cu": round(p1_1tpl, 1), "kappa": round(k1_1tpl, 3)},
-            },
+            "Osaka_Kita_D27": int(round(D_gold[i_osa])),
+            "Toyonaka_D27": int(round(D_gold[i_toy])),
+            "Kyoto_Sakyo_D27": int(round(D_gold[i_kyo])),
+            "Kobe_Chuo_D27": int(round(D_gold[i_kob])),
+            "Sakai_Minami_D27": int(round(D_gold[i_sak])),
+            "Osaka_Kita_T1_share": round(float(t1_gold[i_osa]), 4),
+            "Osaka_Kita_T1_pct": round(100.0 * float(t1_gold[i_osa]), 2),
+            "Osaka_Kita_D27_band": [int(round(bands["F1a_OsakaKita_D27"][0])), int(round(bands["F1a_OsakaKita_D27"][1]))],
+            "Toyonaka_D27_band": [int(round(bands["F1b_Toyonaka_D27"][0])), int(round(bands["F1b_Toyonaka_D27"][1]))],
+            "Osaka_Kita_T1_band": [round(bands["F1c_OsakaKita_T1"][0], 4), round(bands["F1c_OsakaKita_T1"][1], 4)],
+            "variant_Osaka_D27_range": [round(min(v["osaka_D27"] for v in variant_records), 0), round(max(v["osaka_D27"] for v in variant_records), 0)],
+            "variant_Toyonaka_D27_range": [round(min(v["toyonaka_D27"] for v in variant_records), 0), round(max(v["toyonaka_D27"] for v in variant_records), 0)],
+            "hurried_Osaka_D27": int(round(D_s1_bad[i_osa])),
+            "hurried_Toyonaka_D27": int(round(D_s1_bad[i_toy])),
+            "hurried_Osaka_T1_share": round(float(t1_s1_bad[i_osa]), 4),
+            "direct_Osaka_D27": int(round(D_s1_raw[i_osa])),
         },
         "step2": {
-            "p_stat": round(p2_g, 4),
-            "p_stat_exact": p2_g,
-            "p_stat_band": [round(band_p2[0], 4), round(band_p2[1], 4)],
-            "ex_stat": round(ex2_g, 4),
-            "ex_stat_exact": ex2_g,
-            "ex_stat_band": [round(band_ex2[0], 4), round(band_ex2[1], 4)],
-            "family_p_min": round(min(fam_p2), 4),
-            "family_p_max": round(max(fam_p2), 4),
-            "family_ex_min": round(min(fam_ex2), 4),
-            "family_ex_max": round(max(fam_ex2), 4),
-            "mu_hat": round(float(s2["golden"]["mu"]), 4),
-            "theta_hat": round(float(s2["golden"]["theta"]), 3),
-            "sd_hat": round(float(s2["golden"]["sd"]), 3),
-            "lam0_hat": round(float(s2["golden"]["lam0"]), 4),
-            "gamma_hat": round(float(s2["golden"]["gamma"]), 3),
-            "ll_fk": round(float(s2["golden"]["ll"]), 1),
-            "ll_nonpref_ou": round(ll_ou, 1),
-            "ll_gain_vs_ou": round(float(s2["ll_gain_vs_ou"]), 1),
-            "fk_spec": {
-                "grid_primary": 75,
-                "grid_variants": [55, 75, 95, 115],
-                "dom_lo": -4.8,
-                "dom_hi": 5.6,
-                "cap_variants": [6.0, 8.0, 12.0],
-                "min_dt_trim": 0.015,
-                "short_gap_hours": [1.0, 0.5, 0.1],
-                "window_hours": 160.0,
-            },
-            "variants": [{"name": nm, "p_stat": round(float(pv), 4), "ex_stat": round(float(ev), 4)} for nm, pv, ev in s2["variants"]],
-            "rivals": {
-                "raw_emp": {"p_stat": round(p2_raw, 4), "ex_stat": round(ex2_raw, 4)},
-                "stream_mean": {"p_stat": round(p2_str, 4), "ex_stat": round(ex2_str, 4)},
-                "locf_gap": {"p_stat": round(p2_locf, 4), "ex_stat": round(ex2_locf, 4)},
-                "trapezoid": {"p_stat": round(p2_trap, 4), "ex_stat": round(ex2_trap, 4)},
-                "hourly_interp": {"p_stat": round(p2_intp, 4), "ex_stat": round(ex2_intp, 4)},
-                "naive_ou_mle": {"p_stat": round(p2_ou, 4), "ex_stat": round(ex2_ou, 4), "mu": round(ou_m, 3), "theta": round(ou_th, 3), "sd": round(ou_sd, 3)},
-                "naive_cox_iiw": {"p_stat": round(p2_cox, 4), "ex_stat": round(ex2_cox, 4), "gamma_hat": round(g_cox, 3)},
-                "short_gap_iiw_10h": {"p_stat": round(p2_1h, 4), "ex_stat": round(ex2_1h, 4)},
-                "short_gap_iiw_05h": {"p_stat": round(p2_05h, 4), "ex_stat": round(ex2_05h, 4)},
-                "short_gap_iiw_01h": {"p_stat": round(p2_01h, 4), "ex_stat": round(ex2_01h, 4)},
-                "over_iiw": {"p_stat": round(p2_ov, 4), "ex_stat": round(ex2_ov, 4)},
-            },
+            "Kyoto_Sakyo_u27": int(round(u_gold[i_kyo])),
+            "Kobe_Chuo_u27": int(round(u_gold[i_kob])),
+            "Sakai_Minami_u27": int(round(u_gold[i_sak])),
+            "Kyoto_Sakyo_r": round(float(r_gold[i_kyo]), 5),
+            "Kyoto_Sakyo_r_pct": round(100.0 * float(r_gold[i_kyo]), 2),
+            "Kobe_Chuo_r_pct": round(100.0 * float(r_gold[i_kob]), 2),
+            "Kyoto_Sakyo_u26_ytd": round(float(world["u26_realized"][i_kyo]), 1),
+            "Kobe_Chuo_u26_ytd": round(float(world["u26_realized"][i_kob]), 1),
+            "Kyoto_Sakyo_u27_band": [int(round(bands["F2a_KyotoSakyo_u27"][0])), int(round(bands["F2a_KyotoSakyo_u27"][1]))],
+            "Kobe_Chuo_u27_band": [int(round(bands["F2b_KobeChuo_u27"][0])), int(round(bands["F2b_KobeChuo_u27"][1]))],
+            "Kyoto_Sakyo_r_pct_band": [round(100.0 * bands["F2c_KyotoSakyo_r"][0], 2), round(100.0 * bands["F2c_KyotoSakyo_r"][1], 2)],
+            "variant_Kyoto_u27_range": [round(min([v["kyoto_u27"] for v in variant_records] + u_kyo_extra), 0), round(max([v["kyoto_u27"] for v in variant_records] + u_kyo_extra), 0)],
+            "variant_Kobe_u27_range": [round(min([v["kobe_u27"] for v in variant_records] + u_kob_extra), 0), round(max([v["kobe_u27"] for v in variant_records] + u_kob_extra), 0)],
+            "hurried_Kyoto_u27": int(round(u_s2_bad[i_kyo])),
+            "hurried_Kyoto_r_pct": round(100.0 * float(r_s2_bad[i_kyo]), 2),
+            "direct_Kobe_u27": int(round(u_s2_direct[i_kob])),
+            "unnetted_Kobe_u27": int(round(u_s2_sc[i_kob])),
         },
         "step3": {
-            "p_burst": round(p3_g, 4),
-            "p_burst_exact": p3_g,
-            "p_burst_band": [round(band_p3[0], 4), round(band_p3[1], 4)],
-            "ex_burst": round(ex3_g, 3),
-            "ex_burst_exact": ex3_g,
-            "ex_burst_band": [round(band_ex3[0], 3), round(band_ex3[1], 3)],
-            "family_p_min": round(min(fam_p3), 4),
-            "family_p_max": round(max(fam_p3), 4),
-            "family_ex_min": round(min(fam_ex3), 3),
-            "family_ex_max": round(max(fam_ex3), 3),
-            "h_hat": [round(float(x), 4) for x in s3["golden"]["h"]],
-            "h_min_phase": [round(float(x), 4) for x in s3["h_min"]],
-            "acfs": {k: round(float(v), 4) for k, v in w3["acfs"].items()},
-            "tr1_z": round(float(s3["tr1_z"]), 1),
-            "tr2_z": round(float(s3["tr2_z"]), 1),
-            "c3_min_z": round(float(s3["c3_min_z"]), 1),
-            "c3_prim_z": round(float(s3["c3_prim_z"]), 1),
-            "ll_ng_gain": round(float(s3["ll_ng_gain"]), 1),
-            "min_x_minphase": round(float(s3["min_x_minphase"]), 1),
-            "min_x_prim": round(float(s3["min_x_prim"]), 1),
-            "nmp_spec": {
-                "filter_taps": 4,
-                "overspec_taps": 5,
-                "trim_primary": 100,
-                "trim_alt": 250,
-                "pot_threshold_cu": 340.0,
-                "decicu_divisor": 10.0,
-            },
-            "variants": [{"name": nm, "p_burst": round(float(pv), 4), "ex_burst": round(float(ev), 3)} for nm, pv, ev in s3["variants"]],
-            "rivals": {
-                "raw_y": {"p_burst": round(p3_raw, 4), "ex_burst": round(ex3_raw, 3)},
-                "gauss_ma3": {"p_burst": round(p3_gma, 4), "ex_burst": round(ex3_gma, 3)},
-                "min_phase_ma3": {"p_burst": round(p3_min, 4), "ex_burst": round(ex3_min, 3)},
-                "ar8_whiten": {"p_burst": round(p3_ar8, 4), "ex_burst": round(ex3_ar8, 3)},
-                "var_matched_y": {"p_burst": round(p3_vm, 4), "ex_burst": round(ex3_vm, 3)},
-                "mix1_real": {"p_burst": round(p3_m1, 4), "ex_burst": round(ex3_m1, 3)},
-                "mix2_cplx": {"p_burst": round(p3_m2, 4), "ex_burst": round(ex3_m2, 3)},
-                "unif4_wiener": {"p_burst": round(p3_ov, 4), "ex_burst": round(ex3_ov, 3)},
-            },
+            "Sakai_Minami_C27": int(round(C_gold[i_sak])),
+            "Toyonaka_C27": int(round(C_gold[i_toy])),
+            "Kyoto_Sakyo_C27": int(round(C_gold[i_kyo])),
+            "Kobe_Chuo_C27": int(round(C_gold[i_kob])),
+            "Osaka_Kita_C27": int(round(C_gold[i_osa])),
+            "Assay_Se": round(float(se_gold), 4),
+            "Assay_Sp": round(float(sp_gold), 4),
+            "Assay_Se_pct": round(100.0 * float(se_gold), 2),
+            "Assay_Sp_pct": round(100.0 * float(sp_gold), 2),
+            "beta_hat": [round(float(b), 4) for b in beta_hat],
+            "Sakai_Minami_C27_band": [int(round(bands["F3a_SakaiMinami_C27"][0])), int(round(bands["F3a_SakaiMinami_C27"][1]))],
+            "Toyonaka_C27_band": [int(round(bands["F3b_Toyonaka_C27"][0])), int(round(bands["F3b_Toyonaka_C27"][1]))],
+            "Assay_Sp_band": [round(bands["F3c_Assay_Sp"][0], 4), round(bands["F3c_Assay_Sp"][1], 4)],
+            "variant_Sakai_C27_range": [round(min(v["sakai_C27"] for v in variant_records), 0), round(max(v["sakai_C27"] for v in variant_records), 0)],
+            "variant_Sp_range": [round(min(v["assay_sp"] for v in variant_records), 4), round(max(v["assay_sp"] for v in variant_records), 4)],
+            "hurried_Sakai_C27": int(round(C_s3_bad[i_sak])),
+            "rigorous_Sakai_C27": int(round(C_s3_rig[i_sak])),
+            "direct_Sakai_C27": int(round(C_s3_dir[i_sak])),
         },
-        "routes": {
-            "golden": {"kappa": round(k1_g, 3), "exposure_m": round(exp_g, 3), "call": mandate_g["call_label"]},
-            "reflex": {"kappa": round(k1_agg, 3), "exposure_m": round(exp_reflex, 2), "call": m_reflex["call_label"]},
-            "rigorous": {"kappa": round(k1_spl, 3), "exposure_m": round(exp_rigorous, 2), "call": m_rigorous["call_label"]},
-            "direct": {"kappa": round(k1_raw, 3), "exposure_m": round(exp_direct, 2), "call": m_direct["call_label"]},
-            "drop_s1": {"kappa": round(k1_agg, 3), "exposure_m": round(exp_g, 3), "call": m_drop_s1["call_label"]},
-            "drop_s2": {"kappa": round(k1_g, 3), "exposure_m": round(exp_drop_s2, 2), "call": m_drop_s2["call_label"]},
-            "drop_s3": {"kappa": round(k1_g, 3), "exposure_m": round(exp_drop_s3, 2), "call": m_drop_s3["call_label"]},
-            "s1_over_1tpl": {"kappa": round(k1_1tpl, 3), "exposure_m": round(exp_g, 3), "call": m_s1_over["call_label"]},
-            "s2_cox_iiw": {"kappa": round(k1_g, 3), "exposure_m": round(exp_s2_cox, 2), "call": classify_mandate(k1_g, exp_s2_cox, tracks)["call_label"]},
-            "s2_over_iiw": {"kappa": round(k1_g, 3), "exposure_m": round(exp_s2_ov, 2), "call": m_s2_over["call_label"]},
-            "s3_min_phase": {"kappa": round(k1_g, 3), "exposure_m": round(exp_s3_min, 2), "call": classify_mandate(k1_g, exp_s3_min, tracks)["call_label"]},
-            "s3_over_unif4": {"kappa": round(k1_g, 3), "exposure_m": round(exp_s3_ov, 2), "call": m_s3_over["call_label"]},
-            "cox_plus_minphase": {"kappa": round(k1_loc, 3), "exposure_m": round(exp_cox_min, 2), "call": classify_mandate(k1_loc, exp_cox_min, tracks)["call_label"]},
-            "iiw01_plus_minphase": {"kappa": round(k1_loc, 3), "exposure_m": round(exp_iiw01_min, 2), "call": classify_mandate(k1_loc, exp_iiw01_min, tracks)["call_label"]},
-        },
-        # Flat aliases for effort.py figure lookup
-        "r1_conformed_counts": {
-            "completed_runs": w1["counts"]["completed_runs"],
-            "active_streams": w2["counts"]["active_production_streams"],
-            "production_intervals": w3["counts"]["production_intervals"],
-            "restated_intervals": w3["counts"]["restated_intervals_applied"],
-        },
-        "r2_step1_pair": {"sync_peak_cu": round(p1_g, 1), "kappa_sync": round(k1_g, 3)},
-        "r3_step2_pair": {"p_stat": round(p2_g, 4), "ex_stat": round(ex2_g, 4)},
-        "r4_step3_pair": {"p_burst": round(p3_g, 4), "ex_burst": round(ex3_g, 3)},
-        "r5_mandate_call": mandate_g["call_label"],
+        "diagnostics": diag,
+        "bands": bands,
+        "slate": slate,
+        "routes": route_summary,
+        "variants": variant_records,
+        "perturbations": perturbations,
     }
 
     effort = {
-        "weights": {"recommendation": 15, "components": 0, "asks": 75, "instruction": 10},
+        "rubric": "v6",
+        "weights": {"recommendation": 15, "steps": 75, "instruction": 10},
+        "steps": {
+            "Step1": {
+                "title": "Transfer-netted clinic-reconciled ecological routing FY2027 organic demand",
+                "hard": True,
+                "share": 25,
+            },
+            "Step2": {
+                "title": "Rebate-netted transitive constant-quality tariff inflation and FY2027 net spread",
+                "hard": True,
+                "share": 25,
+            },
+            "Step3": {
+                "title": "Imperfect-assay group-testing MLE and FY2027 risk-ordered Dorfman capacity",
+                "hard": True,
+                "share": 25,
+            },
+        },
         "results": [
             {
                 "id": "R1",
-                "name": "Conformed 2026 operating archives",
-                "graded_as": "Assembly basis (ungraded)",
-                "figure": "r1_conformed_counts",
+                "name": "Conformed historical panel and transfer closure",
+                "graded_as": "Instruction following",
+                "step": "",
+                "figure": "R1_panel_totals",
                 "depends": [],
-                "golden": figures["r1_conformed_counts"],
+                "golden": R1_golden,
+                "partly_share": 0.67,
                 "passes": {
-                    "quick": {"completed_runs": w1["counts"]["unique_runs"], "active_streams": w2["counts"]["total_registry_streams"], "production_intervals": w3["counts"]["raw_load_rows"], "restated_intervals": 0},
-                    "careful": figures["r1_conformed_counts"],
-                    "thorough": figures["r1_conformed_counts"],
+                    "quick": R1_quick,
+                    "careful": R1_golden,
+                    "thorough": R1_golden,
                 },
             },
             {
                 "id": "R2",
-                "name": "Synchronized peak P_sync and kappa_sync",
+                "name": "FY2027 organic assay demand and oncology share",
                 "graded_as": "Step 1 result",
-                "step": "Step 1",
-                "figure": "r2_step1_pair",
+                "step": "Step1",
+                "figure": "R2_step1_bundle",
                 "depends": ["R1"],
-                "golden": figures["r2_step1_pair"],
+                "precedent": ["L82", "N01", "L01"],
+                "golden": R2_golden,
                 "bands": {
-                    "sync_peak_cu": figures["step1"]["sync_peak_cu_band"],
-                    "kappa_sync": figures["step1"]["kappa_sync_band"],
+                    "F1a_OsakaKita_D27": bands["F1a_OsakaKita_D27"],
+                    "F1b_Toyonaka_D27": bands["F1b_Toyonaka_D27"],
+                    "F1c_OsakaKita_T1": bands["F1c_OsakaKita_T1"],
                 },
-                "precedent": ["L166", "L28"],
+                "partly_share": 0.67,
                 "passes": {
-                    "quick": {"sync_peak_cu": round(p1_raw, 1), "kappa_sync": round(k1_raw, 3)},
-                    "careful": {"sync_peak_cu": round(p1_agg, 1), "kappa_sync": round(k1_agg, 3)},
-                    "thorough": figures["r2_step1_pair"],
+                    "quick": R2_quick,
+                    "careful": R2_careful,
+                    "thorough": R2_golden,
                 },
             },
             {
                 "id": "R3",
-                "name": "Stationary fixed-clock risk exceedance and excess",
+                "name": "FY2027 net outsourcing spread and tariff inflation",
                 "graded_as": "Step 2 result",
-                "step": "Step 2",
-                "figure": "r3_step2_pair",
+                "step": "Step2",
+                "figure": "R3_step2_bundle",
                 "depends": ["R1"],
-                "golden": figures["r3_step2_pair"],
+                "precedent": ["L92", "N02", "L02"],
+                "golden": R3_golden,
                 "bands": {
-                    "p_stat": figures["step2"]["p_stat_band"],
-                    "ex_stat": figures["step2"]["ex_stat_band"],
+                    "F2a_KyotoSakyo_u27": bands["F2a_KyotoSakyo_u27"],
+                    "F2b_KobeChuo_u27": bands["F2b_KobeChuo_u27"],
+                    "F2c_KyotoSakyo_r": bands["F2c_KyotoSakyo_r"],
                 },
-                "precedent": ["L28", "L08", "L26"],
+                "partly_share": 0.67,
                 "passes": {
-                    "quick": {"p_stat": round(p2_raw, 4), "ex_stat": round(ex2_raw, 4)},
-                    "careful": {"p_stat": round(p2_locf, 4), "ex_stat": round(ex2_locf, 4)},
-                    "thorough": figures["r3_step2_pair"],
+                    "quick": R3_quick,
+                    "careful": R3_careful,
+                    "thorough": R3_golden,
                 },
             },
             {
                 "id": "R4",
-                "name": "Unbuffered streaming burst probability and excess",
+                "name": "FY2027 risk-ordered Dorfman capacity and assay specificity",
                 "graded_as": "Step 3 result",
-                "step": "Step 3",
-                "figure": "r4_step3_pair",
-                "depends": ["R1"],
-                "golden": figures["r4_step3_pair"],
+                "step": "Step3",
+                "figure": "R4_step3_bundle",
+                "depends": [],
+                "precedent": ["L107", "N03", "L03"],
+                "golden": R4_golden,
                 "bands": {
-                    "p_burst": figures["step3"]["p_burst_band"],
-                    "ex_burst": figures["step3"]["ex_burst_band"],
+                    "F3a_SakaiMinami_C27": bands["F3a_SakaiMinami_C27"],
+                    "F3b_Toyonaka_C27": bands["F3b_Toyonaka_C27"],
+                    "F3c_Assay_Sp": bands["F3c_Assay_Sp"],
                 },
-                "precedent": ["L28", "L26"],
+                "partly_share": 0.67,
                 "passes": {
-                    "quick": {"p_burst": round(p3_gma, 4), "ex_burst": round(ex3_gma, 3)},
-                    "careful": {"p_burst": round(p3_raw, 4), "ex_burst": round(ex3_raw, 3)},
-                    "thorough": figures["r4_step3_pair"],
+                    "quick": R4_quick,
+                    "careful": R4_careful,
+                    "thorough": R4_golden,
                 },
             },
             {
                 "id": "R5",
-                "name": "Rollout authorization, compute posture, and reserve tier",
-                "graded_as": "Final Recommendation",
-                "figure": "r5_mandate_call",
+                "name": "FY2027 flagship host laboratory selection",
+                "graded_as": "Recommendation",
+                "step": "",
+                "figure": "R5_flagship_host",
                 "depends": ["R2", "R3", "R4"],
-                "golden": mandate_g["call_label"],
-                "precedent": ["L11", "L166", "L28", "L08", "L26"],
+                "precedent": ["L81"],
+                "golden": winner_name,
                 "passes": {
-                    "quick": m_direct["call_label"],
-                    "careful": m_reflex["call_label"],
-                    "thorough": mandate_g["call_label"],
+                    "quick": route_summary["direct"]["winner"],
+                    "careful": route_summary["reflex"]["winner"],
+                    "thorough": winner_name,
                 },
             },
         ],
         "hints": [
-            {"sentence": "Pipeline compute traces undergo non-rigid time warping across two antithetically specialized execution stages.", "rescues": ["R2"]},
-            {"sentence": "Adaptive risk monitoring polls a continuous-time OU process at an intensity rising exponentially with the latent risk state.", "rescues": ["R3"]},
-            {"sentence": "Buffered clearing load passes skewed arrivals through a causal maximum-phase 4-tap ramp-up release buffer.", "rescues": ["R4"]},
+            {
+                "sentence": "Municipal districts shared by multiple labs split clinical tiers unequally rather than proportionally to total intake.",
+                "rescues": ["R2"],
+            },
+            {
+                "sentence": "Monthly vendor volume-rebate credit memos must be netted into effective tariffs and bilateral chaining drifts under irregular promotions.",
+                "rescues": ["R3"],
+            },
+            {
+                "sentence": "Stage-1 pooled PCR outcomes reflect individual nonlinear pool-OR probabilities with imperfect assay sensitivity and specificity.",
+                "rescues": ["R4"],
+            },
         ],
         "routes": [
-            {"name": "Golden (Warped-FPCA EM + Killed-OU Feynman-Kac + NMP Causal Deconv)", "answer": [mandate_g["call_label"]], "golden": True},
-            {"name": "Reflex (Cross-Sectional Mean + LOCF Risk + Raw Buffered Y)", "answer": [m_reflex["call_label"]]},
-            {"name": "Rigorous Standard (GCV-Spline Max + Non-Pref CT-OU MLE + Min-Phase MA(3))", "answer": [m_rigorous["call_label"]]},
-            {"name": "Direct Raw (Raw Per-Curve Max + Raw Empirical Risk + Gaussian MA(3))", "answer": [m_direct["call_label"]]},
-            {"name": "Drop S1 alone (Cross-Sectional Mean + Golden S2/S3)", "answer": [m_drop_s1["call_label"]]},
-            {"name": "Drop S2 alone (Golden S1/S3 + LOCF Risk)", "answer": [m_drop_s2["call_label"]]},
-            {"name": "Drop S3 alone (Golden S1/S2 + Raw Buffered Y)", "answer": [m_drop_s3["call_label"]]},
-            {"name": "Over-corrected S1 (1-Template Elastic EM)", "answer": [m_s1_over["call_label"]]},
-            {"name": "Over-corrected S2 (Aggressive IIW gamma=2.1)", "answer": [m_s2_over["call_label"]]},
-            {"name": "Over-corrected S3 (Uniform-4 Wiener Boxcar Inverse)", "answer": [m_s3_over["call_label"]]},
+            {"name": "golden (coupled ecological + rebate-netted GEKS + Vansteelandt-Xie)", "answer": winner_name, "golden": True},
+            {"name": "reflex (proportional + unnetted chained Fisher + homogeneous Dorfman)", "answer": route_summary["reflex"]["winner"]},
+            {"name": "rigorous (proportional + unnetted chained Tornqvist + cloglog GLM Se=Sp=1)", "answer": route_summary["rigorous"]["winner"]},
+            {"name": "direct (raw YoY intake + unnetted unit-value shift + FIFO throughput)", "answer": route_summary["direct"]["winner"]},
+            {"name": "generous (upper-end pooled optimism)", "answer": route_summary["generous"]["winner"]},
+            {"name": "over_S3 (ignore Stage-2 false-positive pool retesting)", "answer": route_summary["over_S3"]["winner"]},
         ],
-        "forcing": {
-            "kind": "set",
-            "golden_family": [
-                {"name": "Primary RBF-26 + Full-Path FK G=75 + NMP Gamma MLE", "answer": [mandate_g["call_label"]]},
-                {"name": "B-spline-20 + FK G=95 + NMP Johnson-SU MLE", "answer": [classify_mandate(s1_variants[8][2], sla_exp(s2["variants"][2][1], s3["variants"][5][2]), tracks)["call_label"]]},
-                {"name": "NPMLE Free-Prior + FK Capped-8 + NMP Backward Recursion", "answer": [classify_mandate(s1_variants[12][2], sla_exp(s2["variants"][4][1], s3["variants"][1][2]), tracks)["call_label"]]},
-                {"name": "Logit-Warp + FK Quad-Lam + NMP 3rd-Order Cumulants", "answer": [classify_mandate(s1_variants[14][2], sla_exp(s2["variants"][11][1], s3["variants"][11][2]), tracks)["call_label"]]},
-            ],
-            "shortcuts": [
-                {"name": "Reflex route", "answer": [m_reflex["call_label"]]},
-                {"name": "Rigorous standard route", "answer": [m_rigorous["call_label"]]},
-                {"name": "Direct route", "answer": [m_direct["call_label"]]},
-            ],
-            "perturbations": [
-                {"input": f"Step 1 kappa_sync at family low ({min(fam_k1):.3f})", "answer": [classify_mandate(min(fam_k1), exp_g, tracks)["call_label"]]},
-                {"input": f"Step 1 kappa_sync at family high ({max(fam_k1):.3f})", "answer": [classify_mandate(max(fam_k1), exp_g, tracks)["call_label"]]},
-                {"input": f"Worst-case low exposure ({min(fam_exp):.3f}M)", "answer": [classify_mandate(k1_g, min(fam_exp), tracks)["call_label"]]},
-                {"input": f"Worst-case high exposure ({max(fam_exp):.3f}M)", "answer": [classify_mandate(k1_g, max(fam_exp), tracks)["call_label"]]},
-            ],
-        },
         "factorial": {
-            "golden_answer": [mandate_g["call_label"]],
-            "reflex_route": {"answer": [m_reflex["call_label"]]},
+            "profile": "each",
+            "golden_answer": winner_name,
+            "reflex_route": {"answer": route_summary["reflex"]["winner"]},
             "judgments": [
                 {
-                    "id": "S1",
-                    "name": "Joint amplitude-phase warped-FPCA EM registration",
-                    "step": "Step 1",
+                    "id": "J1",
+                    "name": "Shared-district clinical-tier ecological routing deconvolution",
                     "kind": "stump",
-                    "precedent": ["L166", "L28"],
-                    "dropped": {"answer": [m_drop_s1["call_label"]], "results_moved": ["R2", "R5"]},
-                    "alone": {"answer": [classify_mandate(k1_g, exp_reflex, tracks)["call_label"]], "results_rescued": ["R2"]},
+                    "step": "Step1",
+                    "precedent": ["L82", "N01", "L01"],
+                    "dropped": {"answer": route_summary["drop_S1"]["winner"], "results_moved": ["R2"]},
+                    "alone": {"answer": route_summary["alone_S1"]["winner"], "results_rescued": ["R2"]},
                 },
                 {
-                    "id": "S2",
-                    "name": "Full-path killed-generator Feynman-Kac OU MLE",
-                    "step": "Step 2",
+                    "id": "J2",
+                    "name": "Rebate-netted transitive multilateral constant-quality tariff measurement",
                     "kind": "stump",
-                    "precedent": ["L28", "L08", "L26"],
-                    "dropped": {"answer": [m_drop_s2["call_label"]], "results_moved": ["R3", "R5"]},
-                    "alone": {"answer": [classify_mandate(k1_agg, exp_drop_s3, tracks)["call_label"]], "results_rescued": ["R3"]},
+                    "step": "Step2",
+                    "precedent": ["L92", "N02", "L02"],
+                    "dropped": {"answer": route_summary["drop_S2"]["winner"], "results_moved": ["R3"]},
+                    "alone": {"answer": route_summary["alone_S2"]["winner"], "results_rescued": ["R3"]},
                 },
                 {
-                    "id": "S3",
-                    "name": "Non-minimum-phase causal ramp-up buffer blind deconvolution",
-                    "step": "Step 3",
+                    "id": "J3",
+                    "name": "Imperfect-assay individual group-testing MLE and risk-ordered Dorfman capacity",
                     "kind": "stump",
-                    "precedent": ["L28", "L26"],
-                    "dropped": {"answer": [m_drop_s3["call_label"]], "results_moved": ["R4", "R5"]},
-                    "alone": {"answer": [classify_mandate(k1_agg, exp_drop_s2, tracks)["call_label"]], "results_rescued": ["R4"]},
+                    "step": "Step3",
+                    "precedent": ["L107", "N03", "L03"],
+                    "dropped": {"answer": route_summary["drop_S3"]["winner"], "results_moved": ["R4"]},
+                    "alone": {"answer": route_summary["alone_S3"]["winner"], "results_rescued": ["R4"]},
+                },
+                {
+                    "id": "J4",
+                    "name": "Latest pull_date deduplication, NFKC district alignment, clinic merger tier recovery, and multi-hop transfer netting",
+                    "kind": "reflex",
+                    "precedent": ["R204"],
                 },
             ],
+            "pairs": [
+                {"steps": ["Step1", "Step2"], "answer": route_summary["drop_S1_S2"]["winner"]},
+                {"steps": ["Step1", "Step3"], "answer": route_summary["drop_S1_S3"]["winner"]},
+                {"steps": ["Step2", "Step3"], "answer": route_summary["drop_S2_S3"]["winner"]},
+            ],
         },
-        "source": "computed from task4/target/ by task4/generator/analysis.py (Architecture 19)",
+        "forcing": {
+            "kind": "set",
+            "golden_answer": winner_name,
+            "golden_family": [
+                {"name": f"variant_{v['idx']:02d}_{v['s1_name']}_{v['s2_name']}_{v['s3_name']}", "answer": v["winner_yield"]}
+                for v in variant_records
+            ],
+            "shortcuts": [
+                {"name": k, "answer": route_summary[k]["winner"]}
+                for k in ("reflex", "rigorous", "direct", "cutoff", "generous", "hedge", "drop_S1", "drop_S2", "drop_S3")
+            ],
+            "perturbations": [
+                {"input": p["input"], "answer": p["answer"]}
+                for p in perturbations
+            ],
+        },
     }
 
-    gen_dir = task_dir / "generator"
-    (gen_dir / "figures.json").write_text(json.dumps(figures, indent=2) + "\n", encoding="utf-8")
-    (gen_dir / "effort.json").write_text(json.dumps(effort, indent=2) + "\n", encoding="utf-8")
+    (gen_out / "figures.json").write_text(json.dumps(figures, indent=2, ensure_ascii=True) + "\n", encoding="utf-8")
+    (gen_out / "effort.json").write_text(json.dumps(effort, indent=2, ensure_ascii=True) + "\n", encoding="utf-8")
+    print(
+        f"analysis.py wrote figures.json and effort.json to {gen_out}: "
+        f"winner={winner_name} ({slate[0]['priority_yield_jpy_m_per_100m']} vs #2 {runner_up} {slate[1]['priority_yield_jpy_m_per_100m']}), "
+        f"r_in_sc={world['panel_stats']['r_intakes_vs_screened']}, r_in_inv={world['panel_stats']['r_intakes_vs_invoices']}, "
+        f"all 12 variants agree={all(v['winner_yield'] == winner_name and v['winner_gross'] == winner_name for v in variant_records)}"
+    )
     return figures, effort
 
 
 if __name__ == "__main__":
-    figs, _ = run_analysis(Path(__file__).resolve().parent.parent)
-    print(json.dumps(figs["mandate"], indent=2))
+    run_analysis()

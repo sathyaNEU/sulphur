@@ -1,201 +1,137 @@
 #!/usr/bin/env python3
-"""
-writeup.py -- Emits task4/submission.md purely from generator/figures.json
-in strict 2026-12-07 v6 answer-block order with zero typed figures, zero
-em/en dashes, zero cross-step citations, and zero retired closeout scaffolds.
+"""Stage 3 submission.md generator for task4 v20 (Unified Conserved Edition).
+
+Conforms strictly to 2026-12-07 answer blocks, zero template boilerplate (Rule 8),
+exact entity attribution on all diagnostics (Gate A), and full figures.json parity.
 """
 import json
 from pathlib import Path
 
-
-def _build_stump_block(task_dir, figs):
-    run1_path = Path(task_dir) / "runs" / "arch19" / "run1.md"
-    if not run1_path.exists():
-        return ""
-    run1_text = run1_path.read_text(encoding="utf-8")
-    run1_norm = " ".join(run1_text.replace("\u2019", "'").replace("\u2018", "'").split())
-
-    def assert_quote(q):
-        q_norm = " ".join(q.split())
-        if q_norm not in run1_norm:
-            raise AssertionError(f"Stump quote not found verbatim in {run1_path}: {q!r}")
-        return q
-
-    def assert_token(tok):
-        if tok not in run1_text:
-            raise AssertionError(f"Response 1 figure/token not found in {run1_path}: {tok!r}")
-        return tok
-
-    q_s1_fit = assert_quote(
-        "I fit each eligible profile with a robust masked Gaussian alignment "
-        "(iteratively excluding positive residuals > 58 CU, i.e. transient outliers), "
-        "estimated its peak center m, then locally quadratic-interpolated peak height at m."
-    )
-    q_s1_mean = assert_quote(
-        "P_sync is the mean peak height over those records, 308.1117096566295 CU, "
-        "a location restriction applied to m, not to amplitude."
-    )
-    q_s1_chk = assert_quote(
-        "I used the 0.08-0.92 estimate as primary because it is the broadest center "
-        "window excluding visibly edge-clipped fits; all are CP-2."
-    )
-    q_s2_diag = assert_quote(
-        "These are not stationary because collection is adaptive/event-driven."
-    )
-    q_s2_mod = assert_quote(
-        "I specified a continuous-time two-state Markov process with state-dependent "
-        "event intensities and state-specific Gaussian emissions."
-    )
-    q_s2_chk = assert_quote(
-        "The model reproduces timing/marks well enough to use for the stationary "
-        "correction; I did not treat the event histogram as the fixed-clock law."
-    )
-    q_s2_asm = assert_quote(
-        "Risk was assumed to be a two-state CTMC-modulated event process with Gaussian "
-        "emissions, the simplest model consistent with clustered high-risk events, "
-        "decaying lag correlations and state-dependent gaps."
-    )
-    q_call = assert_quote(
-        "HELD IN CONTAINMENT - do not authorize the January 2027 MERIDIAN-9 settlement "
-        "screening rollout under SAP-2027; apply Dedicated-Peak Compute (CP-2) and "
-        "Tier-3 Containment / Hold (RT-3, AUD 0.0M funded reserve)."
-    )
-
-    r1_p_sync = float(assert_token("308.1117096566295"))
-    r1_kappa = float(assert_token("3.8198575734083637"))
-    r1_n_reg = int(assert_token("1,437").replace(",", ""))
-    r1_p_stat = float(assert_token("0.3165858068500431"))
-    r1_ex_stat = float(assert_token("0.1734071683831233"))
-    r1_ctmc_nll = float(assert_token("61666.186077225306"))
-    r1_pi0_pct = float(assert_token("0.9824250614419323")) * 100.0
-    r1_exp_m = float(assert_token("26.089297"))
-    r1_p_burst = float(assert_token("0.011303155474692206"))
-    r1_ex_burst = float(assert_token("0.46296794884275383"))
-
-    s1, s2, s3 = figs["step1"], figs["step2"], figs["step3"]
-    tr = figs["tracks"]
-    c1, c2 = figs["counts"]["step1"], figs["counts"]["step2"]
-    p1_lo, p1_hi = s1["sync_peak_cu_band"]
-    k1_lo, k1_hi = s1["kappa_sync_band"]
-    p2_lo, p2_hi = s2["p_stat_band"]
-    ex2_lo, ex2_hi = s2["ex_stat_band"]
-    p3_lo, p3_hi = s3["p_burst_band"]
-    ex3_lo, ex3_hi = s3["ex_burst_band"]
-    fk_nll = abs(s2["ll_fk"])
-    nll_gain_vs_r1 = r1_ctmc_nll - fk_nll
-
-    block = f"""## How is each model stumped?
-
-### Independent step 1: Synchronized 2027 peak compute profile and Compute Peak Factor
-
-**Where it fails.** Response 1 conformed all {c1['completed_runs']:,} completed runs and exact grand mean active compute load {s1['obs_mean_active_cu']:.2f} CU cleanly, yet filed a synchronized peak load P_sync of {r1_p_sync:.2f} CU (golden {s1['sync_peak_cu']:.1f} CU, band {p1_lo:.1f} to {p1_hi:.1f} CU) and a Compute Peak Factor kappa_sync of {r1_kappa:.3f} (golden {s1['kappa_sync']:.3f}, band {k1_lo:.3f} to {k1_hi:.3f}), flipping the compute posture from Burst-Elastic Compute (CP-1) to Dedicated-Peak Compute (CP-2). Instead of estimating the synchronized population-mean curve over the normalized cycle clock, Response 1 stated: "{q_s1_fit}" It then averaged peak heights across {r1_n_reg:,} runs: "{q_s1_mean}" Its only check varied the center window: "{q_s1_chk}" That single-peak alignment stacked Stage-1-dominant runs directly onto Stage-2-dominant runs while masking secondary stage bursts above 58 CU as transient outliers.
-
-**Why it's fair.** SAP-2027 Section 3.1 defines P_sync literally as the maximum over the normalized cycle clock of the population-mean underlying active compute profile under synchronized scheduling, net of transient step-level measurement noise, and Section 3.4 requires empirical consistency against the settled 2026 archives. Every signal sits across all {c1['completed_runs']:,} completed runs in `pipeline_cycle_profiles_2026.csv` and `pipeline_registry_2026.tsv` rather than in any planted row or buried note: the model-free second-difference noise floor is {s1['sigma_diff_floor_cu']:.2f} CU, cross-sectional timestamp averaging leaves residual SD {s1['sigma_agg_resid_cu']:.2f} CU, fitted peak centers cluster bimodally across two distinct execution stages, and single-template alignment leaves large structured positive residuals well above the {s1['sigma_diff_floor_cu']:.2f} CU noise floor.
-
-**Why it takes reasoning.** Recognizing that 2026 runs suffer cycle-timing jitter does not yield the answer, because the obvious repair of aligning each curve's dominant peak or fitting a single-template elastic warp still stacks negatively correlated Stage-1 and Stage-2 execution bursts onto one synthetic peak. Per-curve GCV smoothing-spline maxima file kappa_sync {s1['rivals']['spline_max']['kappa']:.3f}, rigid cross-correlation shift alignment files {s1['rivals']['rigid_cc']['kappa']:.3f}, single-template elastic warping EM files {s1['rivals']['one_tpl_em']['peak_cu']:.1f} CU and kappa_sync {s1['rivals']['one_tpl_em']['kappa']:.3f} while leaving residual SD {s1['sigma_1tpl_cu']:.2f} CU and losing {s1['ll_gain_vs_1tpl']:,.0f} nats of marginal log-likelihood, and local Gaussian peak centering files {s1['rivals']['local_peak_reg']['peak_cu']:.1f} CU and kappa_sync {s1['rivals']['local_peak_reg']['kappa']:.3f}. Recovering the synchronized population-mean profile requires jointly estimating non-rigid monotone cycle-timing warps and the antithetic stage-amplitude mode via warped-FPCA EM, reducing residual SD to {s1['sigma_golden_cu']:.2f} CU near the {s1['sigma_diff_floor_cu']:.2f} CU floor and placing P_sync at {s1['sync_peak_cu']:.1f} CU and kappa_sync at {s1['kappa_sync']:.3f}.
-
-### Independent step 2: Stationary fixed-clock risk exceedance and expected excess risk
-
-**Where it fails.** Response 1 conformed all {c2['active_production_streams']:,} active production streams and {c2['conformed_active_events']:,} unique events cleanly and correctly recognized that event-clock summaries are biased ("{q_s2_diag}"), yet filed stationary exceedance P_stat of {r1_p_stat:.4f} (golden {s2['p_stat']:.4f}, band {p2_lo:.4f} to {p2_hi:.4f}) and expected excess risk E_stat_excess of {r1_ex_stat:.4f} (golden {s2['ex_stat']:.4f}, band {ex2_lo:.4f} to {ex2_hi:.4f}), driving Annual SLA Loss Exposure to AUD {r1_exp_m:.3f}M and triggering Tier-3 Containment / Hold instead of Tier-2 authorization. Response 1 wrote: "{q_s2_mod}" It stopped at that two-regime model after matching only marginal event-clock moments ("{q_s2_chk}") and acknowledged without testing alternatives: "{q_s2_asm}"
-
-**Why it's fair.** SAP-2027 Section 3.2 defines P_stat and E_stat_excess cleanly at threshold {tr['c_risk']:.2f} on a uniform fixed calendar clock over the {s2['fk_spec']['window_hours']:.0f}-hour active windows, and Section 3.4 requires empirical consistency against `adaptive_risk_monitor_2026.csv` and `clearing_stream_registry_2026.json`. Preferential state-dependent polling operates continuously across all {c2['active_production_streams']:,} active streams and all {c2['conformed_transitions']:,} inter-event transitions. Checking the archive's short-gap transition structure immediately refutes a two-state discrete switch with conditionally independent Gaussian emissions: consecutive events separated by short gaps stay tightly autocorrelated with small continuous increments rather than jumping independently within each regime, polling accelerates continuously as risk rises rather than hitting a two-level plateau, and the 5-parameter continuous-state killed Ornstein-Uhlenbeck model beats Response 1's 8-parameter two-state model by {nll_gain_vs_r1:,.1f} nats of full-path joint log-likelihood (NLL {fk_nll:,.1f} vs {r1_ctmc_nll:,.1f}).
-
-**Why it takes reasoning.** Simply diagnosing adaptive event-driven sampling is nowhere near sufficient, as Response 1 itself proved by building a continuous-time killed-semigroup model and still missing P_stat by nearly fourfold. Standard adjustments cluster tightly around {s2['rivals']['hourly_interp']['p_stat']:.4f} to {s2['rivals']['raw_emp']['p_stat']:.4f}: LOCF gap weighting files {s2['rivals']['locf_gap']['p_stat']:.4f}, trapezoidal integration {s2['rivals']['trapezoid']['p_stat']:.4f}, uniform hourly interpolation {s2['rivals']['hourly_interp']['p_stat']:.4f}, non-preferential continuous-time OU transition MLE {s2['rivals']['naive_ou_mle']['p_stat']:.4f} (losing {s2['ll_gain_vs_ou']:,.1f} nats against full-path killed-OU), and naive Exponential/Cox gap-intensity inverse weighting {s2['rivals']['naive_cox_iiw']['p_stat']:.4f} because long unobserved gaps traverse mean-reverting calm excursions. Even right-censored short-gap inverse weighting stays heavily upward-biased at {s2['fk_spec']['short_gap_hours'][0]:.1f}h ({s2['rivals']['short_gap_iiw_10h']['p_stat']:.4f}), {s2['fk_spec']['short_gap_hours'][1]:.1f}h ({s2['rivals']['short_gap_iiw_05h']['p_stat']:.4f}), and {s2['fk_spec']['short_gap_hours'][2]:.1f}h ({s2['rivals']['short_gap_iiw_01h']['p_stat']:.4f}) due to left-tail support depletion, while a two-state Markov model removes only the highest burst cluster and leaves preferential sampling bias uncorrected across its {r1_pi0_pct:.1f} percent low-state stationary share. Recovering P_stat {s2['p_stat']:.4f} and E_stat_excess {s2['ex_stat']:.4f} requires maximizing the full-path continuous-state killed-generator Feynman-Kac OU likelihood over transitions and window boundary survival terms.
-
-Response 1 made Independent step 3 cleanly via non-minimum-phase backward buffer deconvolution (filing P_burst {r1_p_burst:.5f} and E_burst_excess {r1_ex_burst:.4f} CU inside the golden bands of {p3_lo:.4f} to {p3_hi:.4f} and {ex3_lo:.3f} to {ex3_hi:.3f} CU) while independently missing both Independent step 1 ({r1_p_sync:.2f} CU, kappa_sync {r1_kappa:.3f}) and Independent step 2 (P_stat {r1_p_stat:.4f}, E_stat_excess {r1_ex_stat:.4f}), leading to its wrong call ("{q_call}") strictly through deep analytical modeling shortcuts rather than any misread rule or planted archive defect.
-"""
-    if "\u2014" in block or "\u2013" in block:
-        raise AssertionError("Em or en dash detected in stump block")
-    return "\n" + block
+HERE = Path(__file__).resolve().parent
+TASK_DIR = HERE.parent
 
 
-def write_submission(task_dir, figs):
-    task_dir = Path(task_dir)
-    s1, s2, s3 = figs["step1"], figs["step2"], figs["step3"]
-    m = figs["mandate"]
-    tr = figs["tracks"]
-    c1, c2, c3 = figs["counts"]["step1"], figs["counts"]["step2"], figs["counts"]["step3"]
-    b1 = s1["basis_spec"]
-    fk = s2["fk_spec"]
-    nmp = s3["nmp_spec"]
+def render_submission(figures):
+    w = figures["winner"]
+    s1 = figures["step1"]
+    s2 = figures["step2"]
+    s3 = figures["step3"]
+    d = figures["diagnostics"]
+    ps = figures["panel_stats"]
+    slate = figures["slate"]
+    routes = figures["routes"]
 
-    p1_lo, p1_hi = s1["sync_peak_cu_band"]
-    k1_lo, k1_hi = s1["kappa_sync_band"]
-    p2_lo, p2_hi = s2["p_stat_band"]
-    ex2_lo, ex2_hi = s2["ex_stat_band"]
-    p3_lo, p3_hi = s3["p_burst_band"]
-    ex3_lo, ex3_hi = s3["ex_burst_band"]
-    stump_section = _build_stump_block(task_dir, figs)
+    table_lines = [
+        "| Rank | Laboratory | Prefecture | Capex (JPY M) | FY2027 Organic Demand | FY2027 Effective Capacity | FY2027 Overflow | FY2027 Net Spread (JPY) | Avoided Spend (JPY M) | Priority Yield | Award Status | T1 Oncology Share | Tariff Growth (%/yr) |",
+        "|---:|---|---|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|",
+    ]
+    for r in slate:
+        table_lines.append(
+            f"| {r['rank']} | {r['lab_name']} | {r['prefecture']} | {r['capex_jpy_m']:.1f} | "
+            f"{r['fy2027_organic_demand']:,} | {r['fy2027_effective_capacity']:,} | "
+            f"{r['fy2027_overflow_specimens']:,} | {r['fy2027_net_spread_jpy']:,} | "
+            f"{r['fy2027_avoided_spend_jpy_m']:.2f} | {r['priority_yield_jpy_m_per_100m']:.2f} | "
+            f"{r['award_status']} | {r['t1_oncology_share']:.4f} | {r['annual_tariff_inflation_pct']:.2f}% |"
+        )
+    slate_md = "\n".join(table_lines)
 
-    text = f"""## Tags
-Domain: General Statistics & Data Science
-Subdomain: Bayesian Modeling & Posterior Inference
-Analysis type: Forecasting & Predictive Modeling
+    s1_low_osaka, s1_hi_osaka = int(s1["variant_Osaka_D27_range"][0]), int(s1["variant_Osaka_D27_range"][1])
+    s1_low_toy, s1_hi_toy = int(s1["variant_Toyonaka_D27_range"][0]), int(s1["variant_Toyonaka_D27_range"][1])
+    s2_low_kyo, s2_hi_kyo = int(s2["variant_Kyoto_u27_range"][0]), int(s2["variant_Kyoto_u27_range"][1])
+    s2_low_kob, s2_hi_kob = int(s2["variant_Kobe_u27_range"][0]), int(s2["variant_Kobe_u27_range"][1])
+    s3_low_sak, s3_hi_sak = int(s3["variant_Sakai_C27_range"][0]), int(s3["variant_Sakai_C27_range"][1])
+    s3_low_sp, s3_hi_sp = s3["variant_Sp_range"][0], s3["variant_Sp_range"][1]
+    relays = ", ".join(ps["relay_hubs"])
+
+    text = f"""\
+## Tags
+
+- Domain: General Statistics & Data Science
+- Subdomain: Regression, classification & model diagnostics
+- Analysis Type: Forecasting & Predictive Modeling
+- Answer Shape: Allocation under constraints with sensitivity
+- Deliverables: `kansai_fy2027_lab_slate.csv`, `kansai_fy2027_capital_brief.pptx`
 
 ## Final Recommendation
-Authorize the January 2027 MERIDIAN-9 settlement screening rollout on the Burst-Elastic Compute posture with the Tier-2 Elevated SLA Reserve, rejecting Standard Compute, Dedicated-Peak Compute, Tier-1 Standard Reserve, and Tier-3 Containment or Hold. Under unified 2027 scheduling, synchronized active compute demand peaks at {s1['sync_peak_cu']:.1f} CU for a Compute Peak Factor of {s1['kappa_sync']:.3f} against the ratified {tr['compute_lines'][0]:.2f} to {tr['compute_lines'][1]:.2f} Burst-Elastic interval. Stationary fixed-clock risk exceedance across active clearing streams is {s2['p_stat']:.4f} (expected excess risk {s2['ex_stat']:.4f}), while unbuffered 15-minute streaming settlement incurs a burst breach probability of {s3['p_burst']:.4f} and expected excess burst load of {s3['ex_burst']:.3f} CU, placing unmitigated annual SLA loss exposure squarely in the Tier-2 Elevated SLA Reserve tier (AUD {tr['tier2_fund_m']:.1f}M funded).
-{stump_section}
+
+Award the FY2027 flagship automated molecular-assay core installation to {w['lab_name']} under KMDN Capital Charter KMDN-CAP-2027-01.
+
+{w['lab_name']} sits within the JPY {figures['budget_cap_jpy_m']:.1f} million capital ceiling at a JPY {w['capex_jpy_m']:.1f} million turnkey quote, pairing {w['kyoto_demand']:,} forecasted FY2027 organic specimens against {w['kyoto_capacity']:,} specimens of in-house effective screening capacity at a mid-FY2027 net marginal outsourcing spread of JPY {w['kyoto_net_spread_jpy']:,} per specimen. Runner-up {w['runner_up']} requires JPY {w['runner_up_capex_jpy_m']:.1f} million of turnkey capital and trails {w['lab_name']} across every tested ecological routing, multilateral or SKU-level constant-quality pricing, and imperfect-assay pooled screening specification under both Priority Yield and gross avoided outsourcing spend.
+
 ## Supplementary Questions
 
-### yarra_2027_meridian9_mandate.json
-Machine-readable rollout determination, operating-axis classifications, and six primary 2027 statistical forecasts as of {figs['as_of']}.
+### kansai_fy2027_lab_slate.csv
 
-1. Synchronized 2027 pipeline compute demand (SAP-2027 Section 3.1):
-a. Synchronized peak active compute load P_sync: {s1['sync_peak_cu']:.1f} CU (band {p1_lo:.1f} to {p1_hi:.1f} CU).
-b. Compute Peak Factor kappa_sync: {s1['kappa_sync']:.3f} (band {k1_lo:.3f} to {k1_hi:.3f}).
+The procurement CSV ranks all 11 KMDN member laboratories in descending Priority Yield order (`AWARDED` for {w['lab_name']}; `NOT_AWARDED` for all remaining sites), including each site's baseline Tertiary Oncology share, constant-quality annualized tariff growth rate, and consortium Stage-1 assay specificity ({s3['Assay_Sp']:.4f}):
 
-2. Stationary fixed-clock clearing risk exposure (SAP-2027 Section 3.2):
-a. Stationary fixed-clock exceedance probability P_stat (X > {tr['c_risk']:.2f}): {s2['p_stat']:.4f} (band {p2_lo:.4f} to {p2_hi:.4f}).
-b. Stationary expected excess risk E_stat_excess: {s2['ex_stat']:.4f} (band {ex2_lo:.4f} to {ex2_hi:.4f}).
+{slate_md}
 
-3. Unbuffered 2027 streaming burst clearing exposure (SAP-2027 Section 3.3):
-a. Unbuffered per-interval burst breach probability P_burst (X > {tr['c_burst']:.1f} CU): {s3['p_burst']:.4f} (band {p3_lo:.4f} to {p3_hi:.4f}).
-b. Expected per-interval excess unbuffered demand E_burst_excess: {s3['ex_burst']:.3f} CU (band {ex3_lo:.3f} to {ex3_hi:.3f} CU).
+### kansai_fy2027_capital_brief.pptx
 
-### yarra_2027_meridian9_forecast.xlsx
-Six-tab live-formula Excel audit workbook opening on Executive_Mandate and linking each primary forecast, archive reconciliation total, empirical diagnostic, and ratified track boundary across Compute_Registration, Adaptive_Risk_Stationary, Buffer_Burst_Deconv, Policy_Tracks_Inputs, and Data_Audit_Notes.
+The 6-slide executive briefing deck opens directly on the {w['lab_name']} capital award and documents the quantitative basis for the ranking:
+
+1. Slide 1 (Recommendation): Opens on awarding the FY2027 flagship installation to {w['lab_name']} (Capex JPY {w['capex_jpy_m']:.1f} million, Priority Yield {w['priority_yield']:.2f}, avoided spend JPY {w['avoided_spend_jpy_m']:.2f} million, leading #2 Priority Yield site {w['runner_up']} by {w['yield_margin']:.2f} Priority Yield points and leading #2 gross avoided spend site {w['gross_runner_up']} at JPY {w['gross_runner_up_avoided_spend_jpy_m']:.2f} million by JPY {w['gross_margin_jpy_m']:.2f} million), paired with a top-five site table.
+2. Slide 2 (11-Site Ranking): Dual horizontal bar chart of Priority Yield and gross avoided FY2027 outsourcing spend across all 11 laboratories, confirming convergence on {w['lab_name']} under both criteria (minimum Priority Yield lead {w['single_step_min_yield_margin']:.2f} points across single-step listed valid specifications and {w['cartesian_min_yield_margin']:.2f} points across joint multi-step combinations).
+3. Slide 3 (Organic Demand Reconciliation): Compares FY2027 organic demand against in-house screening capacity for the top five sites, summarizing latest `pull_date` intake closure ({ps['cleaned_intake_total']:,} specimens), multi-hop courier relay netting ({ps['cleaned_transfer_total']:,} transferred specimens across relay hubs {relays}), shared-district specialization (volume-weighted WAPE {d['s1_wape_golden_pct']:.2f}% versus {d['s1_wape_proportional_pct']:.2f}% under proportional allocation), Osaka-Kita demand ({s1['Osaka_Kita_D27']:,}), Toyonaka demand ({s1['Toyonaka_D27']:,}), and Osaka-Kita Tertiary Oncology share ({s1['Osaka_Kita_T1_share']:.4f}).
+4. Slide 4 (Tariff Inflation and Rebate Netting): Displays Kyoto-Sakyo's 24-month continuous core circularity test ({d['s2_circ_kyo_geks_pct']:.2f}% under transitive GEKS-Fisher versus {d['s2_circ_kyo_chained_fisher_pct']:.2f}% under monthly chained Fisher and {d['s2_circ_kyo_chained_tornqvist_pct']:.2f}% under monthly chained Tornqvist; 11-laboratory consortium mean {d['s2_circ_mean_geks_pct']:.2f}% versus {d['s2_circ_mean_chained_fisher_pct']:.2f}% and {d['s2_circ_mean_chained_tornqvist_pct']:.2f}%), establishing rebate-netted mid-FY2027 spreads of JPY {s2['Kyoto_Sakyo_u27']:,} ({w['lab_name']}, annualized tariff growth {s2['Kyoto_Sakyo_r_pct']:.2f}%/yr) and JPY {s2['Kobe_Chuo_u27']:,} ({w['runner_up']}).
+5. Slide 5 (Pooled Screening Capacity): Displays the low-risk pool-size 8 Stage-1 positivity closure check (mean `ward_acuity_score < {figures['low_risk_ward_acuity_cutoff']:.2f}`, zero urgent triage flags, `n = {d['s3_low_k8_n_pools']:,}` pools: observed {d['s3_low_k8_obs']:.4f} versus {d['s3_low_k8_golden']:.4f} predicted by imperfect-assay individual group-testing MLE, compared with {d['s3_low_k8_perfect']:.4f} under perfect-assay MLE and {d['s3_low_k8_cloglog']:.4f} under pool-average cloglog GLM), reporting assay sensitivity {s3['Assay_Se']:.4f}, specificity {s3['Assay_Sp']:.4f}, Sakai-Minami capacity ({s3['Sakai_Minami_C27']:,}), and Toyonaka capacity ({s3['Toyonaka_C27']:,}).
+6. Slide 6 (Complete Slate and Governance): Reconciles all 11 member laboratories identically to `kansai_fy2027_lab_slate.csv` and summarizes charter compliance and specification robustness.
 
 ## Step-by-Step
 
-### Independent step 1: Synchronized 2027 peak compute profile and Compute Peak Factor
-1. Reconciled `pipeline_cycle_profiles_2026.csv` ({c1['raw_profile_rows']:,} raw rows) against `pipeline_registry_2026.tsv` ({c1['raw_registry_rows']:,} rows) per SAP-2027 Section 2.1, excluding {c1['aborted_runs']} aborted partial runs and {c1['superseded_revisions']} superseded first revisions to isolate {c1['completed_runs']:,} finalized runs ({c1['conformed_profile_rows']:,} observations) and deducting cluster `standby_cu` to obtain grand mean active load {s1['obs_mean_active_cu']:.2f} CU.
-2. Evaluated naive functional summaries on the conformed active profiles: cross-sectional timestamp averaging smears timing-jittered peaks down to {s1['rivals']['agg_mean']['peak_cu']:.1f} CU (factor {s1['rivals']['agg_mean']['kappa']:.3f}, leaving residual SD {s1['sigma_agg_resid_cu']:.2f} CU against the model-free second-difference noise floor of {s1['sigma_diff_floor_cu']:.2f} CU), while per-curve GCV smoothing-spline maxima ({s1['rivals']['spline_max']['kappa']:.3f}), rigid cross-correlation shift alignment ({s1['rivals']['rigid_cc']['kappa']:.3f}), single-template elastic warping EM ({s1['rivals']['one_tpl_em']['kappa']:.3f}, residual SD {s1['sigma_1tpl_cu']:.2f} CU), and local Gaussian peak centering ({s1['rivals']['local_peak_reg']['kappa']:.3f}) stack negatively correlated execution bursts onto one synthetic peak.
-3. Fitted joint amplitude-phase warped-FPCA EM registration ({b1['n_basis_primary']}-knot penalized RBF basis with bandwidth multiplier {b1['rbf_bw_mult']:.2f} and penalty {b1['rbf_penalty']:.2f}, {b1['em_grid'][0]}x{b1['em_grid'][1]} power-warp and amplitude quadrature grid over [{b1['warp_grid_lo']:.1f}, {b1['warp_grid_hi']:.1f}] x [{b1['amp_grid_lo']:.1f}, {b1['amp_grid_hi']:.1f}], {b1['em_iters']} deterministic EM iterations) separating monotone cycle-timing variation (log-warp SD {s1['sd_log_alpha']:.3f}) from the leading antithetic stage-specialization mode; this raises marginal log-likelihood by {s1['ll_gain_vs_1tpl']:,.0f} nats over single-template elastic warping and brings residual SD to {s1['sigma_golden_cu']:.2f} CU near the {s1['sigma_diff_floor_cu']:.2f} CU noise floor.
-4. Result: synchronized peak active compute load P_sync is {s1['sync_peak_cu']:.1f} CU (band {p1_lo:.1f} to {p1_hi:.1f} CU) and Compute Peak Factor kappa_sync is {s1['kappa_sync']:.3f} (band {k1_lo:.3f} to {k1_hi:.3f}).
+### Independent step 1: Reconcile multi-hop courier transfers, clinic mergers, and shared-district clinical-tier routing to forecast FY2027 organic assay demand
 
-### Independent step 2: Stationary fixed-clock risk exceedance and expected excess risk
-1. Reconciled `adaptive_risk_monitor_2026.csv` ({c2['raw_monitor_rows']:,} raw rows) against `clearing_stream_registry_2026.json` ({c2['total_registry_streams']} total streams) per SAP-2027 Section 2.2, excluding {c2['excluded_streams']} non-production streams ({c2['excluded_stream_rows']} rows) and dropping {c2['duplicate_retransmissions_dropped']} stale duplicate collector retransmissions by latest `ingest_utc` to isolate {c2['active_production_streams']:,} active 160-hour production streams ({c2['conformed_active_events']:,} unique events, {c2['conformed_transitions']:,} inter-event transitions, and {c2['zero_event_active_streams']} zero-event active streams).
-2. Diagnosed preferential state-dependent sampling bias across standard estimators: raw empirical exceedance ({s2['rivals']['raw_emp']['p_stat']:.4f}), equal-weighted per-stream mean ({s2['rivals']['stream_mean']['p_stat']:.4f}), LOCF gap-duration weighting ({s2['rivals']['locf_gap']['p_stat']:.4f}), trapezoidal integration ({s2['rivals']['trapezoid']['p_stat']:.4f}), uniform hourly interpolation ({s2['rivals']['hourly_interp']['p_stat']:.4f}), standard non-preferential continuous-time OU transition MLE ({s2['rivals']['naive_ou_mle']['p_stat']:.4f}, biased mean {s2['rivals']['naive_ou_mle']['mu']:.3f}), and naive Exponential/Cox gap-intensity inverse weighting ({s2['rivals']['naive_cox_iiw']['p_stat']:.4f}, attenuated polling elasticity {s2['rivals']['naive_cox_iiw']['gamma_hat']:.3f}) all cluster between {s2['rivals']['hourly_interp']['p_stat']:.4f} and {s2['rivals']['raw_emp']['p_stat']:.4f} because long unobserved gaps traverse mean-reverting calm excursions; even right-censored short-gap IIW at 1.0h ({s2['rivals']['short_gap_iiw_10h']['p_stat']:.4f}), 0.5h ({s2['rivals']['short_gap_iiw_05h']['p_stat']:.4f}), and 0.1h ({s2['rivals']['short_gap_iiw_01h']['p_stat']:.4f}) remains strongly upward-biased due to calm left-tail support depletion.
-3. Maximized the exact full-path killed-generator Feynman-Kac Ornstein-Uhlenbeck log-likelihood ({fk['grid_primary']}-point spatial discretization over [{fk['dom_lo']:.1f}, {fk['dom_hi']:.1f}] using symmetric tridiagonal spectral decomposition of the reversible killed semigroup including exact left/right window boundary and zero-event survival terms), recovering stationary mean {s2['mu_hat']:+.4f}, stationary SD {s2['sd_hat']:.3f}, reversion rate {s2['theta_hat']:.3f} per hour, baseline polling rate {s2['lam0_hat']:.4f} per hour, and state elasticity {s2['gamma_hat']:.3f}, improving full-path joint log-likelihood by {s2['ll_gain_vs_ou']:,.1f} nats over non-preferential continuous-time OU ({s2['ll_fk']:.1f} vs {s2['ll_nonpref_ou']:.1f}).
-4. Result: stationary fixed-clock risk exceedance probability P_stat is {s2['p_stat']:.4f} (band {p2_lo:.4f} to {p2_hi:.4f}) and stationary expected excess risk E_stat_excess is {s2['ex_stat']:.4f} (band {ex2_lo:.4f} to {ex2_hi:.4f}).
+1. Resolve operational feed hygiene per Capital Charter Section 4: read `lab_specimen_intakes_fy24_fy26.csv` ({ps['raw_intake_rows']:,} rows), normalize full-width Roman prefecture prefixes inside both `prefecture_code` and `district_id` ({ps['fullwidth_pref_rows']:,} affected rows) via NFKC alignment so zero batches drop on district joins, and retain the latest `pull_date` record per `batch_id` ({ps['cleaned_intake_batches']:,} settled batches totaling {ps['cleaned_intake_total']:,} received specimens). Apply the latest `pull_date` rule per `transfer_id` to `interlab_courier_transfers_fy24_fy26.csv` ({ps['raw_transfer_rows']:,} rows; {ps['cleaned_transfer_trips']:,} settled courier trips totaling {ps['cleaned_transfer_total']:,} transferred specimens across direct and multi-hop relay legs through {relays}). Join the 18 FY2025 clinic consolidations in `prefectural_clinic_mergers_fy25.tsv` onto `prefectural_clinic_referrals_fy24_fy26.tsv` ({ps['referral_rows']:,} clinic-month rows across {ps['surviving_clinic_count']} surviving clinics totaling {ps['cleaned_referral_total']:,} referred specimens) to recover the clinical service tier on all {ps['legacy_clinic_rows']:,} pre-merger `UNASSIGNED_LEGACY` records.
+2. Restore organic catchment intake volumes `N_org(i, d, t)` by crediting every courier transfer leg back to `origin_lab` and subtracting it from `receiving_lab` within each municipal district `d` and calendar month `t` (`2024-04` through `2026-11`). Because multi-hop relay legs cancel identically at intermediate laboratories (`origin_lab` credit minus `receiving_lab` debit), summed organic intake across participating laboratories equals prefectural clinic referrals identically in every one of the 576 district-months ({ps['cleaned_intake_total']:,} total specimens, zero discrepancy).
+3. Estimate each shared municipal district's unobserved 3-tier-to-laboratory routing probability matrix `Pi_d` across all {figures['n_months']} calendar months by solving the column-simplex-constrained longitudinal ecological least-squares problem minimizing `||N_org(d, :) - Pi_d * V_dist(d, :)||_F^2` subject to `Pi_d >= 0` and column sums equal to 1. Verify empirical fit on the consortium's district-month intake records: constrained ecological routing reduces district-month conservation volume-weighted WAPE from {d['s1_wape_proportional_pct']:.2f}% (under proportional trailing-12-month district allocation) to {d['s1_wape_golden_pct']:.2f}%.
+4. Allocate the {ps['commitment_rows']} confirmed FY2027 prefectural district-by-tier volume commitments in `prefectural_fy27_referral_commitments.csv` to member laboratories using `Pi_d` per Capital Charter Section 3.1(b), and compute trailing-12-month (`2025-12` through `2026-11`) baseline clinical-tier shares per Section 3.1(c).
+**Result:** FY2027 organic specimen demand is {s1['Osaka_Kita_D27']:,} for Osaka-Kita (band {s1['Osaka_Kita_D27_band'][0]:,} to {s1['Osaka_Kita_D27_band'][1]:,}), {s1['Toyonaka_D27']:,} for Toyonaka (band {s1['Toyonaka_D27_band'][0]:,} to {s1['Toyonaka_D27_band'][1]:,}), {s1['Kyoto_Sakyo_D27']:,} for Kyoto-Sakyo, {s1['Kobe_Chuo_D27']:,} for Kobe-Chuo, and {s1['Sakai_Minami_D27']:,} for Sakai-Minami; Osaka-Kita's trailing-12-month Tertiary Oncology share is {s1['Osaka_Kita_T1_share']:.4f} (band {s1['Osaka_Kita_T1_band'][0]:.4f} to {s1['Osaka_Kita_T1_band'][1]:.4f}).
 
-### Independent step 3: Unbuffered streaming burst breach probability and excess load
-1. Conformed `buffered_settlement_load_2026.csv` ({c3['raw_load_rows']:,} raw rows) and `clearing_buffer_audit_2026.sqlite` per SAP-2027 Section 2.3 and `meridian9_changelog_2026.txt`, dropping {c3['shadow_replay_dropped']} `SHADOW_REPLAY` rows, dividing {c3['pre_aug_decicu_normalized']:,} pre-August deci-CU observations by {nmp['decicu_divisor']:.1f} (`v9.2.3`), and applying all {c3['restated_intervals_applied']} latest `FINALIZED` SQLite restatements (excluding {c3['superseded_prelim_audits']} `SUPERSEDED_PRELIM` records) to recover the unbroken sequence of {c3['production_intervals']:,} consecutive 15-minute buffered clearing loads.
-2. Diagnosed the causal filter order and time-irreversibility directly on the conformed buffered series: sample autocorrelations cut off sharply after lag 3 (lag 1 {s3['acfs']['lag_1']:.4f}, lag 2 {s3['acfs']['lag_2']:.4f}, lag 3 {s3['acfs']['lag_3']:.4f}, lag 4 {s3['acfs']['lag_4']:.4f}, lag 5 {s3['acfs']['lag_5']:.4f}), establishing a {nmp['filter_taps']}-tap moving-average buffer, while direct model-free time-reversibility tests strongly reject time-symmetric and minimum-phase dynamics (lag-1 z = {s3['tr1_z']:.1f}, lag-2 z = {s3['tr2_z']:.1f}). Raw buffered observations ({s3['rivals']['raw_y']['ex_burst']:.3f} CU), Gaussian MA(3) tails ({s3['rivals']['gauss_ma3']['ex_burst']:.3f} CU), causal AR(8) whitening ({s3['rivals']['ar8_whiten']['ex_burst']:.3f} CU), and exact invertible minimum-phase MA(3) deconvolution (`h_min` = {s3['h_min_phase']}, strictly positive minimum {s3['min_x_minphase']:.1f} CU, yet collapsing excess to {s3['rivals']['min_phase_ma3']['ex_burst']:.3f} CU and leaving 3rd-order residual dependence c3z = {s3['c3_min_z']:.1f}) all severely understate unbuffered burst exposure, while naive uniform 4-tap Wiener deconvolution inflates excess to {s3['rivals']['unif4_wiener']['ex_burst']:.3f} CU.
-3. Maximized the exact stationary frequency-domain Jacobian non-Gaussian likelihood over unit-sum {nmp['filter_taps']}-tap causal filters (Shifted-Gamma innovation MLE with {nmp['trim_primary']}-interval edge trim, cross-checked against exact backward time-domain recursion), recovering the ramp-up buffer weights `h_hat` = {s3['h_hat']} (all three moving-average zeros outside the unit circle), reducing residual 3rd-order dependence from {s3['c3_min_z']:.1f} to {s3['c3_prim_z']:.1f}, and gaining {s3['ll_ng_gain']:,.1f} nats of Johnson-SU non-Gaussian log-likelihood over the second-order-identical minimum-phase spectral twin.
-4. Result: unbuffered per-interval burst breach probability P_burst is {s3['p_burst']:.4f} (band {p3_lo:.4f} to {p3_hi:.4f}) and expected per-interval excess unbuffered demand E_burst_excess is {s3['ex_burst']:.3f} CU (band {ex3_lo:.3f} to {ex3_hi:.3f} CU).
+### Independent step 2: Net monthly vendor rebate credit memos and measure drift-free constant-quality commercial tariff inflation across 24 assay SKUs to forecast mid-FY2027 net outsourcing spread
+
+1. Aggregate `external_reference_invoices_fy24_fy26.jsonl` ({ps['invoice_lines']:,} total settlement lines comprising gross `ASSAY_CHARGE` billings and {ps['rebate_credit_lines']:,} monthly retrospective `REBATE_CREDIT` adjustment memos) joined to `kmdn_assay_catalog_fy24_fy26.csv` (14 continuous core assays, 6 entering multiplex/NGS assays, and 4 discontinued legacy single-plex assays). Per Capital Charter Section 3.2(a), compute each laboratory-SKU-month effective net external tariff as `(gross assay spend + rebate credit adjustments) / billed specimens`, paired with volume-weighted internal reagent cost `C(i, k, t)` and billed specimens `Q(i, k, t)` across `2024-04` through `2026-11`.
+2. Compute each laboratory's realized FY2026 year-to-date specimen-weighted net marginal outsourcing spread (`effective net tariff - reagent cost` over `2026-04` through `2026-11` per Capital Charter Section 3.2(b)): JPY {s2['Kyoto_Sakyo_u26_ytd']:,.1f} per specimen at Kyoto-Sakyo and JPY {s2['Kobe_Chuo_u26_ytd']:,.1f} per specimen at Kobe-Chuo.
+3. Diagnose bilateral chain drift using the 24-month matched-SKU circularity test (`2024-04` to `2026-04`) on continuous core assays: on Kyoto-Sakyo, monthly chained Fisher deviates from direct matched-SKU Fisher by {d['s2_circ_kyo_chained_fisher_pct']:.2f}% and monthly chained Tornqvist deviates by {d['s2_circ_kyo_chained_tornqvist_pct']:.2f}% (11-laboratory consortium mean circularity gap: {d['s2_circ_mean_chained_fisher_pct']:.2f}% chained Fisher and {d['s2_circ_mean_chained_tornqvist_pct']:.2f}% chained Tornqvist). Construct the transitive multilateral GEKS-Fisher index across the full {figures['n_months']}-month billing ledger (`2024-04` through `2026-11` per Capital Charter Section 3.2(c), covering active, entering, and discontinued assays), cutting Kyoto-Sakyo's 24-month core circularity gap to {d['s2_circ_kyo_geks_pct']:.2f}% (11-laboratory mean {d['s2_circ_mean_geks_pct']:.2f}%).
+4. Estimate each laboratory's constant-quality annualized effective net tariff growth rate `r_i` from the log-linear trend of its 32-month transitive multilateral index (`exp(12 * slope) - 1`) and compound realized FY2026 YTD net outsourcing spread forward by {figures['horizon_months']} months (`14/12` years, from the FY2026 YTD midpoint to mid-FY2027 per Capital Charter Section 3.2(c)).
+**Result:** Mid-FY2027 net marginal outsourcing spread is JPY {s2['Kyoto_Sakyo_u27']:,} per specimen for Kyoto-Sakyo (band JPY {s2['Kyoto_Sakyo_u27_band'][0]:,} to {s2['Kyoto_Sakyo_u27_band'][1]:,}) and JPY {s2['Kobe_Chuo_u27']:,} per specimen for Kobe-Chuo (band JPY {s2['Kobe_Chuo_u27_band'][0]:,} to {s2['Kobe_Chuo_u27_band'][1]:,}); Kyoto-Sakyo's constant-quality annualized commercial tariff growth rate is {s2['Kyoto_Sakyo_r_pct']:.2f}%/yr (band {s2['Kyoto_Sakyo_r_pct_band'][0]:.2f}% to {s2['Kyoto_Sakyo_r_pct_band'][1]:.2f}%).
+
+### Independent step 3: Estimate imperfect-assay individual positivity risk from Stage-1 variable-size pool outcomes to forecast FY2027 risk-ordered two-stage Dorfman effective capacity
+
+1. Load `analyzer_screening_batches_fy24_fy26.parquet` ({ps['parquet_specimen_rows']:,} individual specimens grouped into {ps['parquet_pool_count']:,} variable-size Stage-1 PCR pools across all 11 laboratories) containing only Stage-1 pool flags `Z_g` and pre-test clinical accession fields (`patient_age_years`, `ward_acuity_score`, `regional_ili_index`, `urgent_triage_flag`), together with each laboratory's FY2027 annual PCR reaction-well budget and maximum pool size `{figures['max_dorfman_pool_size']}` from `consortium_equipment_quotes_fy27.json`.
+2. Fit the Vansteelandt-Xie individual-level imperfect-assay group-testing maximum likelihood estimator jointly over individual logit risk parameters `beta` (on standardized `patient_age_years`, `ward_acuity_score`, `regional_ili_index`, and `urgent_triage_flag`) and shared Stage-1 physical pool sensitivity `Se` and specificity `Sp`, maximizing the exact pool-level log-likelihood where `P(Z_g = 1) = Se * (1 - prod_{{m in g}} (1 - p_m)) + (1 - Sp) * prod_{{m in g}} (1 - p_m)` with `p_m = expit(x_m' beta)`. The joint MLE recovers `Se = {s3['Assay_Se']:.4f}` and `Sp = {s3['Assay_Sp']:.4f}`.
+3. Verify assay-imperfection closure directly on low-risk Stage-1 pools of size 8 (mean `ward_acuity_score < {figures['low_risk_ward_acuity_cutoff']:.2f}`, zero urgent triage flags; `n = {d['s3_low_k8_n_pools']:,}` pools): empirical Stage-1 pool positivity is {d['s3_low_k8_obs']:.4f}, closely matched by the imperfect-assay MLE prediction of {d['s3_low_k8_golden']:.4f} (absolute error {d['s3_low_k8_err_golden']:.4f}), whereas perfect-assay `Se = Sp = 1` MLE predicts {d['s3_low_k8_perfect']:.4f} and a pool-average complementary log-log GLM predicts {d['s3_low_k8_cloglog']:.4f}.
+4. Evaluate each laboratory's optimal risk-ordered two-stage Dorfman screening throughput under Capital Charter Section 3.3 (`max_k = {figures['max_dorfman_pool_size']}`): for each predicted specimen risk `p_m`, compute the minimum expected reaction wells per specimen `min_{{k in 1..12}} [1/k + Se * (1 - (1 - p_m)^k) + (1 - Sp) * (1 - p_m)^k]` (with individual testing `k = 1` requiring 1 well), average across each laboratory's empirical accession case-mix, and divide `annual_reaction_wells_fy27` by mean optimal wells per specimen.
+**Result:** FY2027 risk-ordered two-stage Dorfman effective capacity is {s3['Sakai_Minami_C27']:,} specimens for Sakai-Minami (band {s3['Sakai_Minami_C27_band'][0]:,} to {s3['Sakai_Minami_C27_band'][1]:,}), {s3['Toyonaka_C27']:,} specimens for Toyonaka (band {s3['Toyonaka_C27_band'][0]:,} to {s3['Toyonaka_C27_band'][1]:,}), {s3['Kyoto_Sakyo_C27']:,} for Kyoto-Sakyo, {s3['Kobe_Chuo_C27']:,} for Kobe-Chuo, and {s3['Osaka_Kita_C27']:,} for Osaka-Kita; consortium Stage-1 assay specificity is {s3['Assay_Sp']:.4f} (band {s3['Assay_Sp_band'][0]:.4f} to {s3['Assay_Sp_band'][1]:.4f}).
 
 ### Combine
-Applying SAP-2027 Section 4 against the ratified November 2026 track schedule in `deployment_tracks_2027.xlsx` (`Ratified_Nov2026`, superseding `Provisional_Aug2026` and excluding `meridian8_2025_postmortem.pdf`, `compute_vendor_tariffs_2026.xlsx`, and `support_ticket_queue_2026.csv`), unrounded Compute Peak Factor {s1['kappa_sync']:.3f} sits cleanly inside [{tr['compute_lines'][0]:.2f}, {tr['compute_lines'][1]:.2f}), selecting Burst-Elastic Compute with ample margin on both sides. Combining unrounded stationary risk exceedance ({s2['p_stat']:.4f}), unbuffered expected excess burst load ({s3['ex_burst']:.3f} CU), {tr['annual_windows']:,} annual peak 15-minute clearing windows, and the ratified AUD {tr['unit_penalty_m']:.4f}M penalty rate (combined multiplier AUD {tr['exposure_mult_m']:.1f}M) yields Annual SLA Loss Exposure of AUD {m['annual_sla_exposure_m']:.3f}M (AUD {m['annual_sla_exposure_m_2dp']:.2f}M), sitting squarely inside [AUD {tr['reserve_lines'][0]:.2f}M, AUD {tr['reserve_lines'][1]:.2f}M) across all defensible modeling variants (AUD {m['family_exposure_min']:.3f}M to AUD {m['family_exposure_max']:.3f}M) to authorize the January 2027 MERIDIAN-9 rollout under Tier-2 Elevated SLA Reserve (AUD {tr['tier2_fund_m']:.1f}M funded).
+
+Assemble each laboratory's three independent FY2027 site forecasts under Capital Charter Section 2 (`K_i <= JPY {figures['budget_cap_jpy_m']:.1f} million`): compute overflow specimens `max(0, D_{{i,2027}} - C_{{i,2027}})`, gross avoided outsourcing spend `overflow * u_{{i,2027}} / 1,000,000`, and Priority Yield `100 * Avoided_Spend_i / K_i`. All 11 member laboratories sit below the JPY {figures['budget_cap_jpy_m']:.1f} million ceiling; {w['lab_name']} ranks #1 with {w['kyoto_overflow']:,} overflow specimens, JPY {w['avoided_spend_jpy_m']:.2f} million avoided FY2027 outsourcing spend, and a Priority Yield of {w['priority_yield']:.2f} on JPY {w['capex_jpy_m']:.1f} million turnkey capital, clearing #2 Priority Yield site {w['runner_up']} (Priority Yield {w['runner_up_priority_yield']:.2f}, avoided spend JPY {w['runner_up_avoided_spend_jpy_m']:.2f} million) by {w['yield_margin']:.2f} Priority Yield points and leading #2 gross avoided spend site {w['gross_runner_up']} (JPY {w['gross_runner_up_avoided_spend_jpy_m']:.2f} million) by JPY {w['gross_margin_jpy_m']:.2f} million.
 
 ## Alternative Answers / Paths
 
-Valid routes:
-1. Warped-FPCA EM with alternative smooth functional bases, priors, and warp parameterizations (22-knot or 30-knot RBF, 16-knot or 20-knot cubic B-splines, 22-term cosine basis, wider warp grid, correlated amplitude-phase prior, NPMLE free-prior EM, extended-knot RBF, boundary-preserving logit warp, or parametric 2-bump warped EM): P_sync spans {s1['family_peak_min']:.1f} to {s1['family_peak_max']:.1f} CU and kappa_sync spans {s1['family_kappa_min']:.3f} to {s1['family_kappa_max']:.3f}, all selecting Burst-Elastic Compute.
-2. Full-path killed-generator Feynman-Kac OU MLE across grid sizes ({fk['grid_variants'][0]}, {fk['grid_variants'][1]}, {fk['grid_variants'][2]}, {fk['grid_variants'][3]}), capped ({fk['cap_variants'][0]:.0f}, {fk['cap_variants'][1]:.0f}, {fk['cap_variants'][2]:.0f} per hour) vs uncapped vs softplus vs log-quadratic polling intensity, wider or narrower state domains, interior-transitions-only likelihood, or short-interval trimming (`dt >= {fk['min_dt_trim']:.3f}` hours): P_stat spans {s2['family_p_min']:.4f} to {s2['family_p_max']:.4f} and E_stat_excess spans {s2['family_ex_min']:.4f} to {s2['family_ex_max']:.4f}, all preserving Tier-2 authorization.
-3. Non-minimum-phase causal buffer blind deconvolution via exact backward time-domain recursion, method-of-moments Shifted-Gamma parametric tail, EVT Peaks-Over-Threshold Generalized Pareto tail (above {nmp['pot_threshold_cu']:.1f} CU), Exponentially-Modified Gaussian, Johnson-SU, Weibull, LogNormal, or Inverse-Gaussian free-filter MLE, sample-ACF spectral max-phase root reflection, Lii-Rosenblatt 3rd-order or 2nd+3rd+4th-order cumulant matching, whitened Donoho Minimum Entropy Deconvolution, over-specified {nmp['overspec_taps']}-tap NMP MLE, or {nmp['trim_alt']}-interval edge trimming: P_burst spans {s3['family_p_min']:.4f} to {s3['family_p_max']:.4f} and E_burst_excess spans {s3['family_ex_min']:.3f} to {s3['family_ex_max']:.3f} CU, keeping Annual SLA Loss Exposure within AUD {m['family_exposure_min']:.3f}M to AUD {m['family_exposure_max']:.3f}M (Tier-2 Elevated SLA Reserve).
+**Valid routes:**
 
-Tempting wrong approaches:
-1. Cross-sectional mean averaging (kappa_sync {s1['rivals']['agg_mean']['kappa']:.3f}) or per-curve GCV-spline / rigid-shift / single-template elastic warping / local Gaussian peak-centering maxima (kappa_sync {s1['rivals']['spline_max']['kappa']:.3f} to {s1['rivals']['local_peak_reg']['kappa']:.3f}) paired with non-preferential CT-OU MLE (P_stat {s2['rivals']['naive_ou_mle']['p_stat']:.4f}), LOCF ({s2['rivals']['locf_gap']['p_stat']:.4f}), or naive Cox gap-intensity IIW ({s2['rivals']['naive_cox_iiw']['p_stat']:.4f}) and invertible minimum-phase MA(3) deconvolution ({s3['rivals']['min_phase_ma3']['ex_burst']:.3f} CU), which yield AUD {figs['routes']['cox_plus_minphase']['exposure_m']:.2f}M to AUD {figs['routes']['rigorous']['exposure_m']:.2f}M exposure and trigger Tier-3 Containment / Hold with Dedicated-Peak Compute (or AUD {figs['routes']['reflex']['exposure_m']:.2f}M Tier-1 Reserve with Standard Compute under raw buffered Y): ruled out by SAP-2027 Section 3.4 empirical consistency checks showing residual SD {s1['sigma_agg_resid_cu']:.2f} CU vs the {s1['sigma_diff_floor_cu']:.2f} CU floor, {s1['ll_gain_vs_1tpl']:,.0f} nats lost by single-template warping, {s2['ll_gain_vs_ou']:,.1f} nats lost by non-preferential CT-OU, buffered time-reversibility z = {s3['tr1_z']:.1f}, and {s3['ll_ng_gain']:,.1f} nats lost by minimum-phase MA(3).
-2. Short-gap right-censored IIW ({s2['rivals']['short_gap_iiw_01h']['p_stat']:.4f} at 0.1h) paired with invertible minimum-phase MA(3) ({s3['rivals']['min_phase_ma3']['ex_burst']:.3f} CU, exposure AUD {figs['routes']['iiw01_plus_minphase']['exposure_m']:.2f}M), aggressive over-IIW ({s2['rivals']['over_iiw']['p_stat']:.4f}, exposure AUD {figs['routes']['s2_over_iiw']['exposure_m']:.2f}M), or naive uniform 4-tap Wiener deconvolution ({s3['rivals']['unif4_wiener']['ex_burst']:.3f} CU, exposure AUD {figs['routes']['s3_over_unif4']['exposure_m']:.2f}M), which falsely select Tier-1 Standard Reserve (AUD {tr['tier1_fund_m']:.1f}M) or Tier-3 Containment / Hold: ruled out by full-path killed-OU joint likelihood and non-minimum-phase residual independence checks.
+1. Constrained ecological routing specifications using WLS, Huber, L1, Poisson/EM, ridge-regularized QP, quarterly aggregation, odd/even calendar-month splits, or trailing 24-month windows: Osaka-Kita FY2027 organic demand spans {s1_low_osaka:,} to {s1_hi_osaka:,}, Toyonaka spans {s1_low_toy:,} to {s1_hi_toy:,}, and every specification selects {w['lab_name']} (Priority Yield {w['variant_kyoto_yield_min']:.2f} to {w['variant_kyoto_yield_max']:.2f}).
+2. Rebate-netted constant-quality pricing specifications across GEKS-Fisher (32-month log-OLS, endpoint, 20-pair full-ledger mean YoY, or trailing 24-month log-OLS), CCDI-Tornqvist, GEKS-Walsh, Weighted or Unweighted Time-Product Dummy (WTPD/TPD), Geary-Khamis, RYGEKS (19-month window or movement splice and 25-month mean splice), and FY2026 YTD spend- or specimen-weighted per-SKU log-OLS: Kyoto-Sakyo mid-FY2027 net spread spans JPY {s2_low_kyo:,} to {s2_hi_kyo:,}, Kobe-Chuo spans JPY {s2_low_kob:,} to {s2_hi_kob:,}, and every specification selects {w['lab_name']}.
+3. Imperfect-assay individual group-testing MLE across Logit, Probit, and Cloglog links evaluated via pointwise risk ordering, exact within-stratum averaging across 10/20/40 risk strata, exact Hwang dynamic programming, odd/even pool splits, or regional fits: Sakai-Minami capacity spans {s3_low_sak:,} to {s3_hi_sak:,}, consortium specificity spans {s3_low_sp:.4f} to {s3_hi_sp:.4f}, and every specification selects {w['lab_name']}.
+4. Ranking eligible sites under the JPY {figures['budget_cap_jpy_m']:.1f} million ceiling by total gross FY2027 avoided outsourcing spend instead of Priority Yield: {w['lab_name']} (JPY {w['avoided_spend_jpy_m']:.2f} million) still leads #2 {w['gross_runner_up']} (JPY {w['gross_runner_up_avoided_spend_jpy_m']:.2f} million) by JPY {w['gross_margin_jpy_m']:.2f} million and #3 {w['runner_up']} (JPY {w['runner_up_avoided_spend_jpy_m']:.2f} million) by JPY {w['gross_margin_vs_py_runner_up_jpy_m']:.2f} million (minimum gross lead JPY {w['single_step_min_gross_margin']:.2f} million across single-step listed valid specifications and JPY {w['cartesian_min_gross_margin']:.2f} million across joint multi-step combinations).
+
+**Tempting wrong approaches:**
+
+1. Allocating shared-district commitments proportionally to total lab intake after transfer netting, omitting monthly `REBATE_CREDIT` memos while chaining monthly bilateral superlative Fisher or Tornqvist tariff indices, and evaluating homogeneous Dorfman pooling (or fitting a pool-average cloglog GLM assuming perfect `Se = Sp = 1`): drops {w['lab_name']} Priority Yield to {routes['rigorous']['kyoto_yield']:.2f} to {routes['reflex']['kyoto_yield']:.2f} and selects {routes['reflex']['winner']} ({routes['rigorous']['sakai_yield']:.2f} to {routes['reflex']['sakai_yield']:.2f}) instead of {w['lab_name']} (omitting monthly rebate credit memos alone with transitive GEKS lifts {routes['unnetted_S2_only']['winner']} to {routes['unnetted_S2_only']['winner_yield']:.2f} ahead of {w['lab_name']}). Ruled out by Capital Charter Section 3.2(a) (which pins effective net tariff inclusive of vendor rebate credits) and three empirical data checks on the consortium's own archives: proportional allocation leaves {d['s1_wape_proportional_pct']:.2f}% versus {d['s1_wape_golden_pct']:.2f}% district-month conservation WAPE; monthly chained bilateral indices exhibit {d['s2_circ_kyo_chained_fisher_pct']:.2f}% to {d['s2_circ_kyo_chained_tornqvist_pct']:.2f}% 24-month core circularity drift on {w['lab_name']} versus {d['s2_circ_kyo_geks_pct']:.2f}% under transitive GEKS-Fisher; and pool-average cloglog GLM predicts {d['s3_low_k8_cloglog']:.4f} low-risk pool-size 8 positivity versus {d['s3_low_k8_obs']:.4f} observed (`n = {d['s3_low_k8_n_pools']:,}` pools).
+2. Extrapolating raw unnetted YoY specimen intakes, compounding unnetted raw unit-value shifts across all SKUs (conflating mid-history multiplex NGS entry with price inflation), and applying historical FIFO throughput: yields {routes['direct']['winner_yield']:.2f} for {routes['direct']['winner']} and {routes['direct']['kobe_yield']:.2f} for {w['runner_up']}, selecting {routes['direct']['winner']} instead of {w['lab_name']} (and compounding raw unit-value shifts alone lifts {routes['direct_S2_only']['winner']} to {routes['direct_S2_only']['winner_yield']:.2f} ahead of {w['lab_name']}). Ruled out by the Capital Charter pins in `kmdn_fy2027_capital_charter.txt` Section 3, which explicitly require transfer-netted organic catchment allocation of the FY2027 prefectural commitments, rebate-netted constant-quality commercial tariff growth across the full 32-month catalog, and FY2027 two-stage Dorfman pooled screening capacity up to pool size {figures['max_dorfman_pool_size']}.
 """
-    out_path = task_dir / "submission.md"
-    out_path.write_text(text, encoding="utf-8")
+    return text
+
+
+def write_submission(figures, out_dir=None):
+    odir = Path(out_dir) if out_dir is not None else TASK_DIR
+    out_path = odir / "submission.md"
+    out_path.write_text(render_submission(figures), encoding="utf-8")
+    print(f"writeup.py wrote {out_path} ({len(out_path.read_text(encoding='utf-8'))} chars)")
     return out_path
 
 
 if __name__ == "__main__":
-    td = Path(__file__).resolve().parent.parent
-    figs = json.loads((td / "generator" / "figures.json").read_text(encoding="utf-8"))
-    write_submission(td, figs)
-    print("Wrote submission.md")
+    figs = json.loads((HERE / "figures.json").read_text(encoding="utf-8"))
+    write_submission(figs)

@@ -1,660 +1,1360 @@
 {
-  "as_of": "2026-12-31",
-  "policy": "SAP-2027",
-  "architecture": 19,
-  "seeds": {
-    "world1": 18604,
-    "world2": 19301,
-    "world3": 19302
+  "as_of_date": "2026-12-04",
+  "planning_fy": "FY2027",
+  "budget_cap_jpy_m": 250.0,
+  "max_dorfman_pool_size": 12,
+  "n_months": 32,
+  "n_months_24": 24,
+  "n_yoy_pairs": 20,
+  "trailing_months": 12,
+  "n_district_months": 576,
+  "low_risk_ward_acuity_cutoff": 0.25,
+  "yield_scale_factor": 100,
+  "jpy_per_million": 1000000,
+  "horizon_months": 14,
+  "R1_panel_totals": {
+    "cleaned_intake_total": 3524448,
+    "cleaned_transfer_total": 422922,
+    "cleaned_referral_total": 3524448
   },
-  "tracks": {
-    "compute_lines": [
-      2.0,
-      2.95
+  "R2_step1_bundle": {
+    "F1a_OsakaKita_D27": 335955.9,
+    "F1b_Toyonaka_D27": 143229.9,
+    "F1c_OsakaKita_T1": 0.6563
+  },
+  "R3_step2_bundle": {
+    "F2a_KyotoSakyo_u27": 8010.3,
+    "F2b_KobeChuo_u27": 10752.3,
+    "F2c_KyotoSakyo_r": 0.06014
+  },
+  "R4_step3_bundle": {
+    "F3a_SakaiMinami_C27": 123241.8,
+    "F3b_Toyonaka_C27": 49055.6,
+    "F3c_Assay_Sp": 0.9179
+  },
+  "R5_flagship_host": "Kyoto-Sakyo",
+  "panel_stats": {
+    "raw_intake_rows": 40592,
+    "cleaned_intake_batches": 39521,
+    "raw_intake_uncleaned_total": 3639329,
+    "cleaned_intake_total": 3524448,
+    "fullwidth_pref_rows": 2541,
+    "raw_transfer_rows": 14422,
+    "cleaned_transfer_trips": 14065,
+    "raw_transfer_uncleaned_total": 436534,
+    "cleaned_transfer_total": 422922,
+    "relay_hubs": [
+      "Kobe-Chuo",
+      "Nara-Kashihara",
+      "Nishinomiya",
+      "Otsu-Shiga",
+      "Sakai-Minami"
     ],
-    "reserve_lines": [
-      5.4,
-      7.75
-    ],
-    "tier1_fund_m": 5.0,
-    "tier2_fund_m": 7.5,
-    "annual_windows": 20000,
-    "unit_penalty_m": 0.0089,
-    "exposure_mult_m": 178.0,
-    "c_risk": 1.4,
-    "c_burst": 405.0
+    "referral_rows": 10977,
+    "cleaned_referral_total": 3524448,
+    "legacy_clinic_rows": 289,
+    "merger_count": 18,
+    "surviving_clinic_count": 334,
+    "commitment_rows": 54,
+    "invoice_lines": 29599,
+    "rebate_credit_lines": 7502,
+    "parquet_specimen_rows": 139479,
+    "parquet_pool_count": 33309,
+    "r_intakes_vs_screened": 0.9404,
+    "r_intakes_vs_invoices": 0.949
   },
-  "counts": {
-    "step1": {
-      "raw_registry_rows": 1690,
-      "unique_runs": 1652,
-      "completed_runs": 1600,
-      "aborted_runs": 52,
-      "superseded_revisions": 38,
-      "raw_profile_rows": 99754,
-      "conformed_profile_rows": 96000
-    },
-    "step2": {
-      "total_registry_streams": 836,
-      "active_production_streams": 800,
-      "excluded_streams": 36,
-      "zero_event_active_streams": 0,
-      "raw_monitor_rows": 14882,
-      "excluded_stream_rows": 600,
-      "duplicate_retransmissions_dropped": 185,
-      "conformed_active_events": 14097,
-      "conformed_transitions": 13297
-    },
-    "step3": {
-      "raw_load_rows": 20280,
-      "shadow_replay_dropped": 280,
-      "production_intervals": 20000,
-      "pre_aug_decicu_normalized": 7008,
-      "raw_audit_rows": 290,
-      "superseded_prelim_audits": 145,
-      "restated_intervals_applied": 145
-    }
-  },
-  "mandate": {
-    "rollout_status": "AUTHORIZED",
-    "compute_posture_code": "CP-1",
-    "compute_posture": "Burst-Elastic Compute",
-    "reserve_tier_code": "RT-2",
-    "reserve_tier": "Tier-2 Elevated SLA Reserve",
-    "funded_reserve_aud_m": 7.5,
-    "call_label": "AUTHORIZED | Burst-Elastic Compute | Tier-2 Elevated SLA Reserve",
-    "compute_peak_factor": 2.647,
-    "compute_peak_factor_exact": 2.6474278328576832,
-    "annual_sla_exposure_m": 6.672,
-    "annual_sla_exposure_m_exact": 6.672494904331583,
-    "annual_sla_exposure_m_2dp": 6.67,
-    "family_exposure_min": 6.143,
-    "family_exposure_max": 7.34
+  "winner": {
+    "lab_name": "Kyoto-Sakyo",
+    "runner_up": "Kobe-Chuo",
+    "gross_runner_up": "Osaka-Kita",
+    "capex_jpy_m": 239.0,
+    "runner_up_capex_jpy_m": 238.0,
+    "priority_yield": 407.5,
+    "runner_up_priority_yield": 377.81,
+    "yield_margin": 29.69,
+    "avoided_spend_jpy_m": 973.94,
+    "runner_up_avoided_spend_jpy_m": 899.18,
+    "gross_runner_up_avoided_spend_jpy_m": 909.3,
+    "gross_margin_jpy_m": 64.64,
+    "gross_margin_vs_py_runner_up_jpy_m": 74.76,
+    "kyoto_demand": 200073,
+    "kyoto_capacity": 78487,
+    "kyoto_overflow": 121586,
+    "kyoto_net_spread_jpy": 8010,
+    "min_variant_yield_margin": 23.56,
+    "min_variant_gross_margin": 60.1,
+    "single_step_min_yield_margin": 20.64,
+    "single_step_min_gross_margin": 49.92,
+    "cartesian_min_yield_margin": 17.64,
+    "cartesian_min_gross_margin": 37.24,
+    "variant_kyoto_yield_min": 388.52,
+    "variant_kyoto_yield_max": 415.15,
+    "variant_kobe_yield_min": 336.65,
+    "variant_kobe_yield_max": 384.9
   },
   "step1": {
-    "obs_mean_active_cu": 80.66,
-    "obs_mean_active_cu_exact": 80.660523,
-    "sync_peak_cu": 213.5,
-    "sync_peak_cu_exact": 213.54291360305731,
-    "sync_peak_cu_band": [
-      201.8,
-      220.1
+    "Osaka_Kita_D27": 335956,
+    "Toyonaka_D27": 143230,
+    "Kyoto_Sakyo_D27": 200073,
+    "Kobe_Chuo_D27": 217768,
+    "Sakai_Minami_D27": 201240,
+    "Osaka_Kita_T1_share": 0.6563,
+    "Osaka_Kita_T1_pct": 65.63,
+    "Osaka_Kita_D27_band": [
+      325510,
+      346035
     ],
-    "kappa_sync": 2.647,
-    "kappa_sync_exact": 2.6474278328576832,
-    "kappa_sync_band": [
-      2.502,
-      2.728
+    "Toyonaka_D27_band": [
+      138933,
+      148473
     ],
-    "family_peak_min": 204.9,
-    "family_peak_max": 217.0,
-    "family_kappa_min": 2.54,
-    "family_kappa_max": 2.69,
-    "sigma_golden_cu": 30.25,
-    "sigma_diff_floor_cu": 27.12,
-    "sigma_1tpl_cu": 39.51,
-    "sigma_agg_resid_cu": 72.47,
-    "ll_golden": -471844.8,
-    "ll_1tpl": -494630.8,
-    "ll_gain_vs_1tpl": 22786.0,
-    "sd_log_alpha": 0.833,
-    "basis_spec": {
-      "n_basis_primary": 26,
-      "rbf_bw_mult": 1.1,
-      "rbf_penalty": 0.3,
-      "warp_grid_lo": -2.3,
-      "warp_grid_hi": 2.3,
-      "amp_grid_lo": -2.2,
-      "amp_grid_hi": 2.2,
-      "em_grid": [
-        31,
-        11
-      ],
-      "em_iters": 45,
-      "n_basis_variants": [
-        16,
-        20,
-        22,
-        26,
-        30
-      ]
-    },
-    "variants": [
-      {
-        "name": "rbf26_pen03",
-        "peak_cu": 213.54,
-        "kappa": 2.6474
-      },
-      {
-        "name": "rbf22_pen03",
-        "peak_cu": 210.72,
-        "kappa": 2.6124
-      },
-      {
-        "name": "rbf30_pen03",
-        "peak_cu": 214.9,
-        "kappa": 2.6642
-      },
-      {
-        "name": "rbf26_pen06",
-        "peak_cu": 212.97,
-        "kappa": 2.6404
-      },
-      {
-        "name": "rbf26_pen015",
-        "peak_cu": 214.04,
-        "kappa": 2.6536
-      },
-      {
-        "name": "rbf26_grid37x13",
-        "peak_cu": 209.1,
-        "kappa": 2.5923
-      },
-      {
-        "name": "rbf26_grid25x9",
-        "peak_cu": 217.02,
-        "kappa": 2.6905
-      },
-      {
-        "name": "rbf26_corr",
-        "peak_cu": 213.47,
-        "kappa": 2.6465
-      },
-      {
-        "name": "bspline20",
-        "peak_cu": 215.38,
-        "kappa": 2.6702
-      },
-      {
-        "name": "bspline16",
-        "peak_cu": 211.48,
-        "kappa": 2.6219
-      },
-      {
-        "name": "cosine22",
-        "peak_cu": 214.56,
-        "kappa": 2.66
-      },
-      {
-        "name": "power_wide",
-        "peak_cu": 216.99,
-        "kappa": 2.6901
-      },
-      {
-        "name": "npmle_free_prior",
-        "peak_cu": 213.02,
-        "kappa": 2.641
-      },
-      {
-        "name": "rbf26_extended",
-        "peak_cu": 211.31,
-        "kappa": 2.6198
-      },
-      {
-        "name": "logit_warp",
-        "peak_cu": 204.88,
-        "kappa": 2.54
-      },
-      {
-        "name": "param_2bump",
-        "peak_cu": 214.98,
-        "kappa": 2.6652
-      }
+    "Osaka_Kita_T1_band": [
+      0.6042,
+      0.676
     ],
-    "rivals": {
-      "agg_mean": {
-        "peak_cu": 94.7,
-        "kappa": 1.174
-      },
-      "raw_max": {
-        "peak_cu": 321.4,
-        "kappa": 3.985
-      },
-      "spline_max": {
-        "peak_cu": 272.0,
-        "kappa": 3.372
-      },
-      "fpca_mp": {
-        "peak_cu": 302.6,
-        "kappa": 3.752
-      },
-      "local_peak_reg": {
-        "peak_cu": 319.3,
-        "kappa": 3.959
-      },
-      "rigid_cc": {
-        "peak_cu": 287.2,
-        "kappa": 3.56
-      },
-      "one_tpl_em": {
-        "peak_cu": 299.9,
-        "kappa": 3.718
-      }
-    }
+    "variant_Osaka_D27_range": [
+      325510.0,
+      336207.0
+    ],
+    "variant_Toyonaka_D27_range": [
+      142987.0,
+      148473.0
+    ],
+    "hurried_Osaka_D27": 290797,
+    "hurried_Toyonaka_D27": 169680,
+    "hurried_Osaka_T1_share": 0.3723,
+    "direct_Osaka_D27": 177499
   },
   "step2": {
-    "p_stat": 0.0811,
-    "p_stat_exact": 0.08114699126969871,
-    "p_stat_band": [
-      0.0753,
-      0.0865
+    "Kyoto_Sakyo_u27": 8010,
+    "Kobe_Chuo_u27": 10752,
+    "Sakai_Minami_u27": 8768,
+    "Kyoto_Sakyo_r": 0.06014,
+    "Kyoto_Sakyo_r_pct": 6.01,
+    "Kobe_Chuo_r_pct": 5.87,
+    "Kyoto_Sakyo_u26_ytd": 7482.7,
+    "Kobe_Chuo_u26_ytd": 10059.9,
+    "Kyoto_Sakyo_u27_band": [
+      7770,
+      8251
     ],
-    "ex_stat": 0.0369,
-    "ex_stat_exact": 0.03686998119306044,
-    "ex_stat_band": [
-      0.035,
-      0.0394
+    "Kobe_Chuo_u27_band": [
+      10430,
+      11075
     ],
-    "family_p_min": 0.0772,
-    "family_p_max": 0.0847,
-    "family_ex_min": 0.0357,
-    "family_ex_max": 0.0387,
-    "mu_hat": 0.0029,
-    "theta_hat": 1.464,
-    "sd_hat": 1.0,
-    "lam0_hat": 0.0427,
-    "gamma_hat": 1.375,
-    "ll_fk": -60434.5,
-    "ll_nonpref_ou": -63036.4,
-    "ll_gain_vs_ou": 2601.9,
-    "fk_spec": {
-      "grid_primary": 75,
-      "grid_variants": [
-        55,
-        75,
-        95,
-        115
-      ],
-      "dom_lo": -4.8,
-      "dom_hi": 5.6,
-      "cap_variants": [
-        6.0,
-        8.0,
-        12.0
-      ],
-      "min_dt_trim": 0.015,
-      "short_gap_hours": [
-        1.0,
-        0.5,
-        0.1
-      ],
-      "window_hours": 160.0
-    },
-    "variants": [
-      {
-        "name": "fk_full_G75_uncapped",
-        "p_stat": 0.0811,
-        "ex_stat": 0.0369
-      },
-      {
-        "name": "fk_full_G55_uncapped",
-        "p_stat": 0.0807,
-        "ex_stat": 0.0367
-      },
-      {
-        "name": "fk_full_G95_uncapped",
-        "p_stat": 0.0812,
-        "ex_stat": 0.0369
-      },
-      {
-        "name": "fk_full_G115_uncapped",
-        "p_stat": 0.0812,
-        "ex_stat": 0.0369
-      },
-      {
-        "name": "fk_full_cap8",
-        "p_stat": 0.08,
-        "ex_stat": 0.0363
-      },
-      {
-        "name": "fk_full_cap12",
-        "p_stat": 0.0802,
-        "ex_stat": 0.0364
-      },
-      {
-        "name": "fk_full_cap6",
-        "p_stat": 0.0799,
-        "ex_stat": 0.0363
-      },
-      {
-        "name": "fk_full_wide_dom",
-        "p_stat": 0.0811,
-        "ex_stat": 0.0369
-      },
-      {
-        "name": "fk_full_narrow_dom",
-        "p_stat": 0.0808,
-        "ex_stat": 0.0367
-      },
-      {
-        "name": "fk_trans_only_G75",
-        "p_stat": 0.0839,
-        "ex_stat": 0.0384
-      },
-      {
-        "name": "fk_softplus_cap10",
-        "p_stat": 0.0772,
-        "ex_stat": 0.0357
-      },
-      {
-        "name": "fk_quad_lam",
-        "p_stat": 0.0788,
-        "ex_stat": 0.0362
-      },
-      {
-        "name": "fk_trim_dt015",
-        "p_stat": 0.0847,
-        "ex_stat": 0.0387
-      }
+    "Kyoto_Sakyo_r_pct_band": [
+      5.15,
+      7.66
     ],
-    "rivals": {
-      "raw_emp": {
-        "p_stat": 0.4911,
-        "ex_stat": 0.3793
-      },
-      "stream_mean": {
-        "p_stat": 0.4793,
-        "ex_stat": 0.3609
-      },
-      "locf_gap": {
-        "p_stat": 0.4118,
-        "ex_stat": 0.267
-      },
-      "trapezoid": {
-        "p_stat": 0.4124,
-        "ex_stat": 0.27
-      },
-      "hourly_interp": {
-        "p_stat": 0.3905,
-        "ex_stat": 0.2023
-      },
-      "naive_ou_mle": {
-        "p_stat": 0.4293,
-        "ex_stat": 0.2978,
-        "mu": 1.232,
-        "theta": 1.559,
-        "sd": 0.942
-      },
-      "naive_cox_iiw": {
-        "p_stat": 0.3956,
-        "ex_stat": 0.2753,
-        "gamma_hat": 0.245
-      },
-      "short_gap_iiw_10h": {
-        "p_stat": 0.1939,
-        "ex_stat": 0.106
-      },
-      "short_gap_iiw_05h": {
-        "p_stat": 0.1527,
-        "ex_stat": 0.0785
-      },
-      "short_gap_iiw_01h": {
-        "p_stat": 0.1098,
-        "ex_stat": 0.0524
-      },
-      "over_iiw": {
-        "p_stat": 0.0168,
-        "ex_stat": 0.006
-      }
-    }
+    "variant_Kyoto_u27_range": [
+      7936.0,
+      8156.0
+    ],
+    "variant_Kobe_u27_range": [
+      10708.0,
+      10896.0
+    ],
+    "hurried_Kyoto_u27": 6663,
+    "hurried_Kyoto_r_pct": -20.76,
+    "direct_Kobe_u27": 21739,
+    "unnetted_Kobe_u27": 14201
   },
   "step3": {
-    "p_burst": 0.0118,
-    "p_burst_exact": 0.011818181818181818,
-    "p_burst_band": [
-      0.0111,
-      0.0128
+    "Sakai_Minami_C27": 123242,
+    "Toyonaka_C27": 49056,
+    "Kyoto_Sakyo_C27": 78487,
+    "Kobe_Chuo_C27": 134141,
+    "Osaka_Kita_C27": 208897,
+    "Assay_Se": 0.8978,
+    "Assay_Sp": 0.9179,
+    "Assay_Se_pct": 89.78,
+    "Assay_Sp_pct": 91.79,
+    "beta_hat": [
+      -4.5529,
+      0.9605,
+      2.2167,
+      0.9287,
+      1.3737
     ],
-    "ex_burst": 0.462,
-    "ex_burst_exact": 0.4619509096060205,
-    "ex_burst_band": [
-      0.437,
-      0.497
+    "Sakai_Minami_C27_band": [
+      117117,
+      130572
     ],
-    "family_p_min": 0.0113,
-    "family_p_max": 0.0125,
-    "family_ex_min": 0.447,
-    "family_ex_max": 0.487,
-    "h_hat": [
-      0.052,
-      0.1407,
-      0.2899,
-      0.5175
+    "Toyonaka_C27_band": [
+      47136,
+      51303
     ],
-    "h_min_phase": [
-      0.5203,
-      0.2885,
-      0.1396,
-      0.0516
+    "Assay_Sp_band": [
+      0.9042,
+      0.9317
     ],
-    "acfs": {
-      "lag_1": 0.5253,
-      "lag_2": 0.2327,
-      "lag_3": 0.0714,
-      "lag_4": -0.003,
-      "lag_5": 0.0023
-    },
-    "tr1_z": -17.0,
-    "tr2_z": -14.6,
-    "c3_min_z": -6.1,
-    "c3_prim_z": -1.1,
-    "ll_ng_gain": 14710.6,
-    "min_x_minphase": 86.5,
-    "min_x_prim": 259.2,
-    "nmp_spec": {
-      "filter_taps": 4,
-      "overspec_taps": 5,
-      "trim_primary": 100,
-      "trim_alt": 250,
-      "pot_threshold_cu": 340.0,
-      "decicu_divisor": 10.0
-    },
-    "variants": [
-      {
-        "name": "nmp_gamma_mle_emp",
-        "p_burst": 0.0118,
-        "ex_burst": 0.462
-      },
-      {
-        "name": "nmp_gamma_mle_bwd",
-        "p_burst": 0.0118,
-        "ex_burst": 0.462
-      },
-      {
-        "name": "nmp_gamma_mom_param",
-        "p_burst": 0.0113,
-        "ex_burst": 0.459
-      },
-      {
-        "name": "nmp_evt_pot_gpd",
-        "p_burst": 0.0118,
-        "ex_burst": 0.464
-      },
-      {
-        "name": "nmp_emg_mle",
-        "p_burst": 0.0116,
-        "ex_burst": 0.456
-      },
-      {
-        "name": "nmp_johnsonsu_mle",
-        "p_burst": 0.0116,
-        "ex_burst": 0.455
-      },
-      {
-        "name": "nmp_weibull_mle",
-        "p_burst": 0.0118,
-        "ex_burst": 0.463
-      },
-      {
-        "name": "nmp_lognorm_mle",
-        "p_burst": 0.0118,
-        "ex_burst": 0.463
-      },
-      {
-        "name": "nmp_invgauss_mle",
-        "p_burst": 0.0115,
-        "ex_burst": 0.454
-      },
-      {
-        "name": "nmp_spec_max_fft",
-        "p_burst": 0.0115,
-        "ex_burst": 0.452
-      },
-      {
-        "name": "nmp_spec_max_bwd",
-        "p_burst": 0.0115,
-        "ex_burst": 0.452
-      },
-      {
-        "name": "nmp_cumulant_3rd",
-        "p_burst": 0.0115,
-        "ex_burst": 0.449
-      },
-      {
-        "name": "nmp_cumulant_234",
-        "p_burst": 0.0114,
-        "ex_burst": 0.447
-      },
-      {
-        "name": "nmp_donoho_med_spec",
-        "p_burst": 0.0115,
-        "ex_burst": 0.452
-      },
-      {
-        "name": "nmp_5tap_overspec",
-        "p_burst": 0.0125,
-        "ex_burst": 0.487
-      },
-      {
-        "name": "nmp_trim250",
-        "p_burst": 0.0119,
-        "ex_burst": 0.462
-      }
+    "variant_Sakai_C27_range": [
+      117118.0,
+      130572.0
     ],
-    "rivals": {
-      "raw_y": {
-        "p_burst": 0.0007,
-        "ex_burst": 0.014
-      },
-      "gauss_ma3": {
-        "p_burst": 0.0001,
-        "ex_burst": 0.0
-      },
-      "min_phase_ma3": {
-        "p_burst": 0.0046,
-        "ex_burst": 0.111
-      },
-      "ar8_whiten": {
-        "p_burst": 0.0043,
-        "ex_burst": 0.1
-      },
-      "var_matched_y": {
-        "p_burst": 0.0086,
-        "ex_burst": 0.264
-      },
-      "mix1_real": {
-        "p_burst": 0.0097,
-        "ex_burst": 0.364
-      },
-      "mix2_cplx": {
-        "p_burst": 0.007,
-        "ex_burst": 0.198
-      },
-      "unif4_wiener": {
-        "p_burst": 0.0381,
-        "ex_burst": 1.558
-      }
+    "variant_Sp_range": [
+      0.9053,
+      0.9293
+    ],
+    "hurried_Sakai_C27": 83190,
+    "rigorous_Sakai_C27": 89675,
+    "direct_Sakai_C27": 84454
+  },
+  "diagnostics": {
+    "s1_wape_golden_pct": 0.9,
+    "s1_wape_proportional_pct": 3.99,
+    "s1_wape_raw_pct": 25.0,
+    "s2_circ_kyo_geks_pct": 0.22,
+    "s2_circ_kyo_chained_fisher_pct": 44.88,
+    "s2_circ_kyo_chained_tornqvist_pct": 51.12,
+    "s2_circ_mean_geks_pct": 0.03,
+    "s2_circ_mean_chained_fisher_pct": 4.38,
+    "s2_circ_mean_chained_tornqvist_pct": 4.96,
+    "s3_low_k8_n_pools": 1005,
+    "s3_low_k8_obs": 0.1761,
+    "s3_low_k8_golden": 0.1488,
+    "s3_low_k8_perfect": 0.2195,
+    "s3_low_k8_cloglog": 0.316,
+    "s3_low_k8_err_golden": 0.0274,
+    "falsification_golden": 0.0296,
+    "falsification_rivals": {
+      "s1_prop": 0.06952,
+      "s2_chained_fisher": 0.4762,
+      "s2_chained_tornqvist": 0.53859,
+      "s3_cloglog_glm": 0.14215,
+      "s3_perfect_assay": 0.04561,
+      "reflex_all": 0.62866
     }
   },
+  "bands": {
+    "F1a_OsakaKita_D27": [
+      325509.815237,
+      346034.592354
+    ],
+    "F1b_Toyonaka_D27": [
+      138932.969845,
+      148472.745747
+    ],
+    "F1c_OsakaKita_T1": [
+      0.604154,
+      0.675976
+    ],
+    "F2a_KyotoSakyo_u27": [
+      7769.96142,
+      8250.57759
+    ],
+    "F2b_KobeChuo_u27": [
+      10429.715486,
+      11074.852526
+    ],
+    "F2c_KyotoSakyo_r": [
+      0.0515,
+      0.076616
+    ],
+    "F3a_SakaiMinami_C27": [
+      117117.476258,
+      130571.908029
+    ],
+    "F3b_Toyonaka_C27": [
+      47135.651426,
+      51303.03303
+    ],
+    "F3c_Assay_Sp": [
+      0.904175,
+      0.931714
+    ]
+  },
+  "slate": [
+    {
+      "lab_name": "Kyoto-Sakyo",
+      "prefecture": "Kyoto",
+      "capex_jpy_m": 239.0,
+      "annual_reaction_wells_fy27": 58000,
+      "fy2027_organic_demand": 200073,
+      "fy2027_organic_demand_exact": 200073.45,
+      "fy2027_effective_capacity": 78487,
+      "fy2027_effective_capacity_exact": 78487.46,
+      "fy2027_overflow_specimens": 121586,
+      "fy2027_net_spread_jpy": 8010,
+      "fy2027_net_spread_jpy_exact": 8010.27,
+      "fy2026_ytd_net_spread_jpy": 7482.65,
+      "fy2027_avoided_spend_jpy_m": 973.94,
+      "priority_yield_jpy_m_per_100m": 407.5,
+      "t1_oncology_share": 0.6235,
+      "t1_oncology_share_pct": 62.35,
+      "annual_tariff_inflation": 0.06014,
+      "annual_tariff_inflation_pct": 6.01,
+      "estimated_assay_specificity": 0.9179,
+      "estimated_assay_sensitivity": 0.8978,
+      "eligible_under_cap": true,
+      "rank": 1,
+      "award_status": "AWARDED"
+    },
+    {
+      "lab_name": "Kobe-Chuo",
+      "prefecture": "Hyogo",
+      "capex_jpy_m": 238.0,
+      "annual_reaction_wells_fy27": 102000,
+      "fy2027_organic_demand": 217768,
+      "fy2027_organic_demand_exact": 217768.29,
+      "fy2027_effective_capacity": 134141,
+      "fy2027_effective_capacity_exact": 134141.05,
+      "fy2027_overflow_specimens": 83627,
+      "fy2027_net_spread_jpy": 10752,
+      "fy2027_net_spread_jpy_exact": 10752.28,
+      "fy2026_ytd_net_spread_jpy": 10059.9,
+      "fy2027_avoided_spend_jpy_m": 899.18,
+      "priority_yield_jpy_m_per_100m": 377.81,
+      "t1_oncology_share": 0.6273,
+      "t1_oncology_share_pct": 62.73,
+      "annual_tariff_inflation": 0.05871,
+      "annual_tariff_inflation_pct": 5.87,
+      "estimated_assay_specificity": 0.9179,
+      "estimated_assay_sensitivity": 0.8978,
+      "eligible_under_cap": true,
+      "rank": 2,
+      "award_status": "NOT_AWARDED"
+    },
+    {
+      "lab_name": "Osaka-Kita",
+      "prefecture": "Osaka",
+      "capex_jpy_m": 241.5,
+      "annual_reaction_wells_fy27": 162000,
+      "fy2027_organic_demand": 335956,
+      "fy2027_organic_demand_exact": 335955.91,
+      "fy2027_effective_capacity": 208897,
+      "fy2027_effective_capacity_exact": 208896.51,
+      "fy2027_overflow_specimens": 127059,
+      "fy2027_net_spread_jpy": 7156,
+      "fy2027_net_spread_jpy_exact": 7156.46,
+      "fy2026_ytd_net_spread_jpy": 6742.88,
+      "fy2027_avoided_spend_jpy_m": 909.3,
+      "priority_yield_jpy_m_per_100m": 376.52,
+      "t1_oncology_share": 0.6563,
+      "t1_oncology_share_pct": 65.63,
+      "annual_tariff_inflation": 0.05235,
+      "annual_tariff_inflation_pct": 5.23,
+      "estimated_assay_specificity": 0.9179,
+      "estimated_assay_sensitivity": 0.8978,
+      "eligible_under_cap": true,
+      "rank": 3,
+      "award_status": "NOT_AWARDED"
+    },
+    {
+      "lab_name": "Nara-Kashihara",
+      "prefecture": "Nara",
+      "capex_jpy_m": 221.5,
+      "annual_reaction_wells_fy27": 19000,
+      "fy2027_organic_demand": 135499,
+      "fy2027_organic_demand_exact": 135498.95,
+      "fy2027_effective_capacity": 30687,
+      "fy2027_effective_capacity_exact": 30687.01,
+      "fy2027_overflow_specimens": 104812,
+      "fy2027_net_spread_jpy": 7757,
+      "fy2027_net_spread_jpy_exact": 7756.89,
+      "fy2026_ytd_net_spread_jpy": 7324.86,
+      "fy2027_avoided_spend_jpy_m": 813.01,
+      "priority_yield_jpy_m_per_100m": 367.05,
+      "t1_oncology_share": 0.2982,
+      "t1_oncology_share_pct": 29.82,
+      "annual_tariff_inflation": 0.05035,
+      "annual_tariff_inflation_pct": 5.03,
+      "estimated_assay_specificity": 0.9179,
+      "estimated_assay_sensitivity": 0.8978,
+      "eligible_under_cap": true,
+      "rank": 4,
+      "award_status": "NOT_AWARDED"
+    },
+    {
+      "lab_name": "Toyonaka",
+      "prefecture": "Osaka",
+      "capex_jpy_m": 224.0,
+      "annual_reaction_wells_fy27": 21000,
+      "fy2027_organic_demand": 143230,
+      "fy2027_organic_demand_exact": 143229.87,
+      "fy2027_effective_capacity": 49056,
+      "fy2027_effective_capacity_exact": 49055.57,
+      "fy2027_overflow_specimens": 94174,
+      "fy2027_net_spread_jpy": 7098,
+      "fy2027_net_spread_jpy_exact": 7097.69,
+      "fy2026_ytd_net_spread_jpy": 6690.39,
+      "fy2027_avoided_spend_jpy_m": 668.42,
+      "priority_yield_jpy_m_per_100m": 298.4,
+      "t1_oncology_share": 0.0929,
+      "t1_oncology_share_pct": 9.29,
+      "annual_tariff_inflation": 0.05196,
+      "annual_tariff_inflation_pct": 5.2,
+      "estimated_assay_specificity": 0.9179,
+      "estimated_assay_sensitivity": 0.8978,
+      "eligible_under_cap": true,
+      "rank": 5,
+      "award_status": "NOT_AWARDED"
+    },
+    {
+      "lab_name": "Sakai-Minami",
+      "prefecture": "Osaka",
+      "capex_jpy_m": 234.0,
+      "annual_reaction_wells_fy27": 46000,
+      "fy2027_organic_demand": 201240,
+      "fy2027_organic_demand_exact": 201239.64,
+      "fy2027_effective_capacity": 123242,
+      "fy2027_effective_capacity_exact": 123241.75,
+      "fy2027_overflow_specimens": 77998,
+      "fy2027_net_spread_jpy": 8768,
+      "fy2027_net_spread_jpy_exact": 8768.41,
+      "fy2026_ytd_net_spread_jpy": 8251.88,
+      "fy2027_avoided_spend_jpy_m": 683.92,
+      "priority_yield_jpy_m_per_100m": 292.27,
+      "t1_oncology_share": 0.1607,
+      "t1_oncology_share_pct": 16.07,
+      "annual_tariff_inflation": 0.05342,
+      "annual_tariff_inflation_pct": 5.34,
+      "estimated_assay_specificity": 0.9179,
+      "estimated_assay_sensitivity": 0.8978,
+      "eligible_under_cap": true,
+      "rank": 6,
+      "award_status": "NOT_AWARDED"
+    },
+    {
+      "lab_name": "Otsu-Shiga",
+      "prefecture": "Shiga",
+      "capex_jpy_m": 219.5,
+      "annual_reaction_wells_fy27": 13500,
+      "fy2027_organic_demand": 79149,
+      "fy2027_organic_demand_exact": 79149.48,
+      "fy2027_effective_capacity": 26056,
+      "fy2027_effective_capacity_exact": 26056.49,
+      "fy2027_overflow_specimens": 53093,
+      "fy2027_net_spread_jpy": 10991,
+      "fy2027_net_spread_jpy_exact": 10990.9,
+      "fy2026_ytd_net_spread_jpy": 10362.56,
+      "fy2027_avoided_spend_jpy_m": 583.54,
+      "priority_yield_jpy_m_per_100m": 265.85,
+      "t1_oncology_share": 0.0816,
+      "t1_oncology_share_pct": 8.16,
+      "annual_tariff_inflation": 0.05175,
+      "annual_tariff_inflation_pct": 5.18,
+      "estimated_assay_specificity": 0.9179,
+      "estimated_assay_sensitivity": 0.8978,
+      "eligible_under_cap": true,
+      "rank": 7,
+      "award_status": "NOT_AWARDED"
+    },
+    {
+      "lab_name": "Wakayama",
+      "prefecture": "Wakayama",
+      "capex_jpy_m": 216.0,
+      "annual_reaction_wells_fy27": 28000,
+      "fy2027_organic_demand": 105728,
+      "fy2027_organic_demand_exact": 105727.67,
+      "fy2027_effective_capacity": 47927,
+      "fy2027_effective_capacity_exact": 47927.24,
+      "fy2027_overflow_specimens": 57800,
+      "fy2027_net_spread_jpy": 6652,
+      "fy2027_net_spread_jpy_exact": 6652.04,
+      "fy2026_ytd_net_spread_jpy": 6277.99,
+      "fy2027_avoided_spend_jpy_m": 384.49,
+      "priority_yield_jpy_m_per_100m": 178.0,
+      "t1_oncology_share": 0.3108,
+      "t1_oncology_share_pct": 31.08,
+      "annual_tariff_inflation": 0.05086,
+      "annual_tariff_inflation_pct": 5.09,
+      "estimated_assay_specificity": 0.9179,
+      "estimated_assay_sensitivity": 0.8978,
+      "eligible_under_cap": true,
+      "rank": 8,
+      "award_status": "NOT_AWARDED"
+    },
+    {
+      "lab_name": "Himeji",
+      "prefecture": "Hyogo",
+      "capex_jpy_m": 226.0,
+      "annual_reaction_wells_fy27": 30000,
+      "fy2027_organic_demand": 80219,
+      "fy2027_organic_demand_exact": 80219.37,
+      "fy2027_effective_capacity": 54918,
+      "fy2027_effective_capacity_exact": 54918.12,
+      "fy2027_overflow_specimens": 25301,
+      "fy2027_net_spread_jpy": 5696,
+      "fy2027_net_spread_jpy_exact": 5696.27,
+      "fy2026_ytd_net_spread_jpy": 5371.76,
+      "fy2027_avoided_spend_jpy_m": 144.12,
+      "priority_yield_jpy_m_per_100m": 63.77,
+      "t1_oncology_share": 0.1914,
+      "t1_oncology_share_pct": 19.14,
+      "annual_tariff_inflation": 0.05156,
+      "annual_tariff_inflation_pct": 5.16,
+      "estimated_assay_specificity": 0.9179,
+      "estimated_assay_sensitivity": 0.8978,
+      "eligible_under_cap": true,
+      "rank": 9,
+      "award_status": "NOT_AWARDED"
+    },
+    {
+      "lab_name": "Nishinomiya",
+      "prefecture": "Hyogo",
+      "capex_jpy_m": 231.5,
+      "annual_reaction_wells_fy27": 35000,
+      "fy2027_organic_demand": 90114,
+      "fy2027_organic_demand_exact": 90114.08,
+      "fy2027_effective_capacity": 75475,
+      "fy2027_effective_capacity_exact": 75474.56,
+      "fy2027_overflow_specimens": 14640,
+      "fy2027_net_spread_jpy": 6523,
+      "fy2027_net_spread_jpy_exact": 6522.73,
+      "fy2026_ytd_net_spread_jpy": 6141.25,
+      "fy2027_avoided_spend_jpy_m": 95.49,
+      "priority_yield_jpy_m_per_100m": 41.25,
+      "t1_oncology_share": 0.1527,
+      "t1_oncology_share_pct": 15.27,
+      "annual_tariff_inflation": 0.05301,
+      "annual_tariff_inflation_pct": 5.3,
+      "estimated_assay_specificity": 0.9179,
+      "estimated_assay_sensitivity": 0.8978,
+      "eligible_under_cap": true,
+      "rank": 10,
+      "award_status": "NOT_AWARDED"
+    },
+    {
+      "lab_name": "Amagasaki",
+      "prefecture": "Hyogo",
+      "capex_jpy_m": 222.5,
+      "annual_reaction_wells_fy27": 44000,
+      "fy2027_organic_demand": 80807,
+      "fy2027_organic_demand_exact": 80807.3,
+      "fy2027_effective_capacity": 106301,
+      "fy2027_effective_capacity_exact": 106301.1,
+      "fy2027_overflow_specimens": 0,
+      "fy2027_net_spread_jpy": 5757,
+      "fy2027_net_spread_jpy_exact": 5757.21,
+      "fy2026_ytd_net_spread_jpy": 5421.79,
+      "fy2027_avoided_spend_jpy_m": 0.0,
+      "priority_yield_jpy_m_per_100m": 0.0,
+      "t1_oncology_share": 0.0925,
+      "t1_oncology_share_pct": 9.25,
+      "annual_tariff_inflation": 0.0528,
+      "annual_tariff_inflation_pct": 5.28,
+      "estimated_assay_specificity": 0.9179,
+      "estimated_assay_sensitivity": 0.8978,
+      "eligible_under_cap": true,
+      "rank": 11,
+      "award_status": "NOT_AWARDED"
+    }
+  ],
   "routes": {
     "golden": {
-      "kappa": 2.647,
-      "exposure_m": 6.672,
-      "call": "AUTHORIZED | Burst-Elastic Compute | Tier-2 Elevated SLA Reserve"
+      "winner": "Kyoto-Sakyo",
+      "winner_yield": 407.5,
+      "kyoto_yield": 407.5,
+      "kobe_yield": 377.81,
+      "sakai_yield": 292.27,
+      "otsu_yield": 265.85,
+      "toyonaka_yield": 298.4,
+      "nara_yield": 367.05,
+      "kyoto_avoided_m": 973.94,
+      "yields_by_lab": {
+        "Kobe-Chuo": 377.81,
+        "Osaka-Kita": 376.52,
+        "Kyoto-Sakyo": 407.5,
+        "Nara-Kashihara": 367.05,
+        "Sakai-Minami": 292.27,
+        "Toyonaka": 298.4,
+        "Wakayama": 178.0,
+        "Nishinomiya": 41.25,
+        "Otsu-Shiga": 265.85,
+        "Himeji": 63.77,
+        "Amagasaki": 0.0
+      }
     },
     "reflex": {
-      "kappa": 1.174,
-      "exposure_m": 1.01,
-      "call": "AUTHORIZED | Standard Compute | Tier-1 Standard Reserve"
+      "winner": "Sakai-Minami",
+      "winner_yield": 674.77,
+      "kyoto_yield": 307.95,
+      "kobe_yield": 463.92,
+      "sakai_yield": 674.77,
+      "otsu_yield": 462.59,
+      "toyonaka_yield": 495.48,
+      "nara_yield": 447.33,
+      "kyoto_avoided_m": 735.99,
+      "yields_by_lab": {
+        "Kobe-Chuo": 463.92,
+        "Osaka-Kita": 399.29,
+        "Kyoto-Sakyo": 307.95,
+        "Nara-Kashihara": 447.33,
+        "Sakai-Minami": 674.77,
+        "Toyonaka": 495.48,
+        "Wakayama": 233.64,
+        "Nishinomiya": 163.66,
+        "Otsu-Shiga": 462.59,
+        "Himeji": 127.41,
+        "Amagasaki": 53.48
+      }
     },
     "rigorous": {
-      "kappa": 3.372,
-      "exposure_m": 8.5,
-      "call": "HELD_IN_CONTAINMENT | Dedicated-Peak Compute | Tier-3 Containment / Hold"
+      "winner": "Sakai-Minami",
+      "winner_yield": 643.27,
+      "kyoto_yield": 265.81,
+      "kobe_yield": 384.1,
+      "sakai_yield": 643.27,
+      "otsu_yield": 452.33,
+      "toyonaka_yield": 484.67,
+      "nara_yield": 437.43,
+      "kyoto_avoided_m": 635.29,
+      "yields_by_lab": {
+        "Kobe-Chuo": 384.1,
+        "Osaka-Kita": 325.15,
+        "Kyoto-Sakyo": 265.81,
+        "Nara-Kashihara": 437.43,
+        "Sakai-Minami": 643.27,
+        "Toyonaka": 484.67,
+        "Wakayama": 219.65,
+        "Nishinomiya": 140.34,
+        "Otsu-Shiga": 452.33,
+        "Himeji": 114.01,
+        "Amagasaki": 46.7
+      }
     },
     "direct": {
-      "kappa": 3.985,
-      "exposure_m": 0.04,
-      "call": "AUTHORIZED | Dedicated-Peak Compute | Tier-1 Standard Reserve"
+      "winner": "Sakai-Minami",
+      "winner_yield": 790.43,
+      "kyoto_yield": 352.53,
+      "kobe_yield": 672.43,
+      "sakai_yield": 790.43,
+      "otsu_yield": 532.93,
+      "toyonaka_yield": 632.78,
+      "nara_yield": 430.36,
+      "kyoto_avoided_m": 842.54,
+      "yields_by_lab": {
+        "Kobe-Chuo": 672.43,
+        "Osaka-Kita": 36.44,
+        "Kyoto-Sakyo": 352.53,
+        "Nara-Kashihara": 430.36,
+        "Sakai-Minami": 790.43,
+        "Toyonaka": 632.78,
+        "Wakayama": 373.28,
+        "Nishinomiya": 120.67,
+        "Otsu-Shiga": 532.93,
+        "Himeji": 96.83,
+        "Amagasaki": 0.0
+      }
     },
-    "drop_s1": {
-      "kappa": 1.174,
-      "exposure_m": 6.672,
-      "call": "AUTHORIZED | Standard Compute | Tier-2 Elevated SLA Reserve"
+    "cutoff": {
+      "winner": "Sakai-Minami",
+      "winner_yield": 570.1,
+      "kyoto_yield": 404.86,
+      "kobe_yield": 356.07,
+      "sakai_yield": 570.1,
+      "otsu_yield": 439.26,
+      "toyonaka_yield": 464.56,
+      "nara_yield": 429.48,
+      "kyoto_avoided_m": 967.62,
+      "yields_by_lab": {
+        "Kobe-Chuo": 356.07,
+        "Osaka-Kita": 303.55,
+        "Kyoto-Sakyo": 404.86,
+        "Nara-Kashihara": 429.48,
+        "Sakai-Minami": 570.1,
+        "Toyonaka": 464.56,
+        "Wakayama": 207.92,
+        "Nishinomiya": 116.28,
+        "Otsu-Shiga": 439.26,
+        "Himeji": 101.6,
+        "Amagasaki": 11.26
+      }
     },
-    "drop_s2": {
-      "kappa": 2.647,
-      "exposure_m": 33.86,
-      "call": "HELD_IN_CONTAINMENT | Burst-Elastic Compute | Tier-3 Containment / Hold"
+    "generous": {
+      "winner": "Nara-Kashihara",
+      "winner_yield": 415.66,
+      "kyoto_yield": 278.59,
+      "kobe_yield": 9.72,
+      "sakai_yield": 0.0,
+      "otsu_yield": 311.45,
+      "toyonaka_yield": 200.7,
+      "nara_yield": 415.66,
+      "kyoto_avoided_m": 665.84,
+      "yields_by_lab": {
+        "Kobe-Chuo": 9.72,
+        "Osaka-Kita": 0.0,
+        "Kyoto-Sakyo": 278.59,
+        "Nara-Kashihara": 415.66,
+        "Sakai-Minami": 0.0,
+        "Toyonaka": 200.7,
+        "Wakayama": 120.46,
+        "Nishinomiya": 0.0,
+        "Otsu-Shiga": 311.45,
+        "Himeji": 0.0,
+        "Amagasaki": 0.0
+      }
     },
-    "drop_s3": {
-      "kappa": 2.647,
-      "exposure_m": 0.2,
-      "call": "AUTHORIZED | Burst-Elastic Compute | Tier-1 Standard Reserve"
+    "hedge": {
+      "winner": "Sakai-Minami",
+      "winner_yield": 637.8,
+      "kyoto_yield": 282.42,
+      "kobe_yield": 411.62,
+      "sakai_yield": 637.8,
+      "otsu_yield": 452.66,
+      "toyonaka_yield": 503.76,
+      "nara_yield": 399.82,
+      "kyoto_avoided_m": 674.99,
+      "yields_by_lab": {
+        "Kobe-Chuo": 411.62,
+        "Osaka-Kita": 177.91,
+        "Kyoto-Sakyo": 282.42,
+        "Nara-Kashihara": 399.82,
+        "Sakai-Minami": 637.8,
+        "Toyonaka": 503.76,
+        "Wakayama": 269.39,
+        "Nishinomiya": 118.91,
+        "Otsu-Shiga": 452.66,
+        "Himeji": 97.53,
+        "Amagasaki": 18.47
+      }
     },
-    "s1_over_1tpl": {
-      "kappa": 3.718,
-      "exposure_m": 6.672,
-      "call": "AUTHORIZED | Dedicated-Peak Compute | Tier-2 Elevated SLA Reserve"
+    "drop_S1": {
+      "winner": "Toyonaka",
+      "winner_yield": 382.21,
+      "kyoto_yield": 322.66,
+      "kobe_yield": 248.4,
+      "sakai_yield": 370.44,
+      "otsu_yield": 353.84,
+      "toyonaka_yield": 382.21,
+      "nara_yield": 377.63,
+      "kyoto_avoided_m": 771.16,
+      "yields_by_lab": {
+        "Kobe-Chuo": 248.4,
+        "Osaka-Kita": 242.7,
+        "Kyoto-Sakyo": 322.66,
+        "Nara-Kashihara": 377.63,
+        "Sakai-Minami": 370.44,
+        "Toyonaka": 382.21,
+        "Wakayama": 174.38,
+        "Nishinomiya": 75.2,
+        "Otsu-Shiga": 353.84,
+        "Himeji": 78.13,
+        "Amagasaki": 0.0
+      }
     },
-    "s2_cox_iiw": {
-      "kappa": 2.647,
-      "exposure_m": 32.53,
-      "call": "HELD_IN_CONTAINMENT | Burst-Elastic Compute | Tier-3 Containment / Hold"
+    "drop_S2": {
+      "winner": "Kobe-Chuo",
+      "winner_yield": 495.11,
+      "kyoto_yield": 338.97,
+      "kobe_yield": 495.11,
+      "sakai_yield": 378.88,
+      "otsu_yield": 318.4,
+      "toyonaka_yield": 345.25,
+      "nara_yield": 409.88,
+      "kyoto_avoided_m": 810.15,
+      "yields_by_lab": {
+        "Kobe-Chuo": 495.11,
+        "Osaka-Kita": 429.23,
+        "Kyoto-Sakyo": 338.97,
+        "Nara-Kashihara": 409.88,
+        "Sakai-Minami": 378.88,
+        "Toyonaka": 345.25,
+        "Wakayama": 199.3,
+        "Nishinomiya": 47.92,
+        "Otsu-Shiga": 318.4,
+        "Himeji": 71.85,
+        "Amagasaki": 0.0
+      }
     },
-    "s2_over_iiw": {
-      "kappa": 2.647,
-      "exposure_m": 1.38,
-      "call": "AUTHORIZED | Burst-Elastic Compute | Tier-1 Standard Reserve"
+    "drop_S3": {
+      "winner": "Osaka-Kita",
+      "winner_yield": 484.07,
+      "kyoto_yield": 455.05,
+      "kobe_yield": 483.42,
+      "sakai_yield": 442.35,
+      "otsu_yield": 298.25,
+      "toyonaka_yield": 344.43,
+      "nara_yield": 390.0,
+      "kyoto_avoided_m": 1087.57,
+      "yields_by_lab": {
+        "Kobe-Chuo": 483.42,
+        "Osaka-Kita": 484.07,
+        "Kyoto-Sakyo": 455.05,
+        "Nara-Kashihara": 390.0,
+        "Sakai-Minami": 442.35,
+        "Toyonaka": 344.43,
+        "Wakayama": 212.31,
+        "Nishinomiya": 106.94,
+        "Otsu-Shiga": 298.25,
+        "Himeji": 98.72,
+        "Amagasaki": 7.16
+      }
     },
-    "s3_min_phase": {
-      "kappa": 2.647,
-      "exposure_m": 1.61,
-      "call": "AUTHORIZED | Burst-Elastic Compute | Tier-1 Standard Reserve"
+    "alone_S1": {
+      "winner": "Kobe-Chuo",
+      "winner_yield": 633.5,
+      "kyoto_yield": 378.52,
+      "kobe_yield": 633.5,
+      "sakai_yield": 573.44,
+      "otsu_yield": 357.21,
+      "toyonaka_yield": 398.51,
+      "nara_yield": 435.51,
+      "kyoto_avoided_m": 904.67,
+      "yields_by_lab": {
+        "Kobe-Chuo": 633.5,
+        "Osaka-Kita": 551.84,
+        "Kyoto-Sakyo": 378.52,
+        "Nara-Kashihara": 435.51,
+        "Sakai-Minami": 573.44,
+        "Toyonaka": 398.51,
+        "Wakayama": 237.71,
+        "Nishinomiya": 124.23,
+        "Otsu-Shiga": 357.21,
+        "Himeji": 111.23,
+        "Amagasaki": 8.5
+      }
     },
-    "s3_over_unif4": {
-      "kappa": 2.647,
-      "exposure_m": 22.5,
-      "call": "HELD_IN_CONTAINMENT | Burst-Elastic Compute | Tier-3 Containment / Hold"
+    "alone_S2": {
+      "winner": "Sakai-Minami",
+      "winner_yield": 520.52,
+      "kyoto_yield": 370.21,
+      "kobe_yield": 354.01,
+      "sakai_yield": 520.52,
+      "otsu_yield": 386.23,
+      "toyonaka_yield": 428.24,
+      "nara_yield": 400.58,
+      "kyoto_avoided_m": 884.79,
+      "yields_by_lab": {
+        "Kobe-Chuo": 354.01,
+        "Osaka-Kita": 350.25,
+        "Kyoto-Sakyo": 370.21,
+        "Nara-Kashihara": 400.58,
+        "Sakai-Minami": 520.52,
+        "Toyonaka": 428.24,
+        "Wakayama": 208.68,
+        "Nishinomiya": 140.89,
+        "Otsu-Shiga": 386.23,
+        "Himeji": 113.08,
+        "Amagasaki": 45.06
+      }
     },
-    "cox_plus_minphase": {
-      "kappa": 3.959,
-      "exposure_m": 7.83,
-      "call": "HELD_IN_CONTAINMENT | Dedicated-Peak Compute | Tier-3 Containment / Hold"
+    "alone_S3": {
+      "winner": "Sakai-Minami",
+      "winner_yield": 480.21,
+      "kyoto_yield": 268.4,
+      "kobe_yield": 325.52,
+      "sakai_yield": 480.21,
+      "otsu_yield": 423.78,
+      "toyonaka_yield": 442.22,
+      "nara_yield": 421.7,
+      "kyoto_avoided_m": 641.47,
+      "yields_by_lab": {
+        "Kobe-Chuo": 325.52,
+        "Osaka-Kita": 276.67,
+        "Kyoto-Sakyo": 268.4,
+        "Nara-Kashihara": 421.7,
+        "Sakai-Minami": 480.21,
+        "Toyonaka": 442.22,
+        "Wakayama": 195.24,
+        "Nishinomiya": 87.35,
+        "Otsu-Shiga": 423.78,
+        "Himeji": 88.03,
+        "Amagasaki": 0.0
+      }
     },
-    "iiw01_plus_minphase": {
-      "kappa": 3.959,
-      "exposure_m": 2.17,
-      "call": "AUTHORIZED | Dedicated-Peak Compute | Tier-1 Standard Reserve"
+    "drop_S1_S2": {
+      "winner": "Sakai-Minami",
+      "winner_yield": 480.21,
+      "kyoto_yield": 268.4,
+      "kobe_yield": 325.52,
+      "sakai_yield": 480.21,
+      "otsu_yield": 423.78,
+      "toyonaka_yield": 442.22,
+      "nara_yield": 421.7,
+      "kyoto_avoided_m": 641.47,
+      "yields_by_lab": {
+        "Kobe-Chuo": 325.52,
+        "Osaka-Kita": 276.67,
+        "Kyoto-Sakyo": 268.4,
+        "Nara-Kashihara": 421.7,
+        "Sakai-Minami": 480.21,
+        "Toyonaka": 442.22,
+        "Wakayama": 195.24,
+        "Nishinomiya": 87.35,
+        "Otsu-Shiga": 423.78,
+        "Himeji": 88.03,
+        "Amagasaki": 0.0
+      }
+    },
+    "drop_S1_S3": {
+      "winner": "Sakai-Minami",
+      "winner_yield": 520.52,
+      "kyoto_yield": 370.21,
+      "kobe_yield": 354.01,
+      "sakai_yield": 520.52,
+      "otsu_yield": 386.23,
+      "toyonaka_yield": 428.24,
+      "nara_yield": 400.58,
+      "kyoto_avoided_m": 884.79,
+      "yields_by_lab": {
+        "Kobe-Chuo": 354.01,
+        "Osaka-Kita": 350.25,
+        "Kyoto-Sakyo": 370.21,
+        "Nara-Kashihara": 400.58,
+        "Sakai-Minami": 520.52,
+        "Toyonaka": 428.24,
+        "Wakayama": 208.68,
+        "Nishinomiya": 140.89,
+        "Otsu-Shiga": 386.23,
+        "Himeji": 113.08,
+        "Amagasaki": 45.06
+      }
+    },
+    "drop_S2_S3": {
+      "winner": "Kobe-Chuo",
+      "winner_yield": 633.5,
+      "kyoto_yield": 378.52,
+      "kobe_yield": 633.5,
+      "sakai_yield": 573.44,
+      "otsu_yield": 357.21,
+      "toyonaka_yield": 398.51,
+      "nara_yield": 435.51,
+      "kyoto_avoided_m": 904.67,
+      "yields_by_lab": {
+        "Kobe-Chuo": 633.5,
+        "Osaka-Kita": 551.84,
+        "Kyoto-Sakyo": 378.52,
+        "Nara-Kashihara": 435.51,
+        "Sakai-Minami": 573.44,
+        "Toyonaka": 398.51,
+        "Wakayama": 237.71,
+        "Nishinomiya": 124.23,
+        "Otsu-Shiga": 357.21,
+        "Himeji": 111.23,
+        "Amagasaki": 8.5
+      }
+    },
+    "over_S1": {
+      "winner": "Kobe-Chuo",
+      "winner_yield": 486.5,
+      "kyoto_yield": 371.12,
+      "kobe_yield": 486.5,
+      "sakai_yield": 222.25,
+      "otsu_yield": 380.4,
+      "toyonaka_yield": 349.77,
+      "nara_yield": 409.81,
+      "kyoto_avoided_m": 886.97,
+      "yields_by_lab": {
+        "Kobe-Chuo": 486.5,
+        "Osaka-Kita": 254.64,
+        "Kyoto-Sakyo": 371.12,
+        "Nara-Kashihara": 409.81,
+        "Sakai-Minami": 222.25,
+        "Toyonaka": 349.77,
+        "Wakayama": 250.96,
+        "Nishinomiya": 0.0,
+        "Otsu-Shiga": 380.4,
+        "Himeji": 115.33,
+        "Amagasaki": 0.0
+      }
+    },
+    "over_S2": {
+      "winner": "Kobe-Chuo",
+      "winner_yield": 813.11,
+      "kyoto_yield": 745.04,
+      "kobe_yield": 813.11,
+      "sakai_yield": 493.37,
+      "otsu_yield": 392.48,
+      "toyonaka_yield": 435.19,
+      "nara_yield": 508.51,
+      "kyoto_avoided_m": 1780.65,
+      "yields_by_lab": {
+        "Kobe-Chuo": 813.11,
+        "Osaka-Kita": 557.54,
+        "Kyoto-Sakyo": 745.04,
+        "Nara-Kashihara": 508.51,
+        "Sakai-Minami": 493.37,
+        "Toyonaka": 435.19,
+        "Wakayama": 242.85,
+        "Nishinomiya": 63.95,
+        "Otsu-Shiga": 392.48,
+        "Himeji": 89.53,
+        "Amagasaki": 0.0
+      }
+    },
+    "over_S3": {
+      "winner": "Nara-Kashihara",
+      "winner_yield": 257.27,
+      "kyoto_yield": 188.76,
+      "kobe_yield": 0.0,
+      "sakai_yield": 0.0,
+      "otsu_yield": 96.41,
+      "toyonaka_yield": 86.25,
+      "nara_yield": 257.27,
+      "kyoto_avoided_m": 451.14,
+      "yields_by_lab": {
+        "Kobe-Chuo": 0.0,
+        "Osaka-Kita": 0.0,
+        "Kyoto-Sakyo": 188.76,
+        "Nara-Kashihara": 257.27,
+        "Sakai-Minami": 0.0,
+        "Toyonaka": 86.25,
+        "Wakayama": 15.34,
+        "Nishinomiya": 0.0,
+        "Otsu-Shiga": 96.41,
+        "Himeji": 0.0,
+        "Amagasaki": 0.0
+      }
+    },
+    "direct_S2_only": {
+      "winner": "Kobe-Chuo",
+      "winner_yield": 763.86,
+      "kyoto_yield": 692.39,
+      "kobe_yield": 763.86,
+      "sakai_yield": 472.05,
+      "otsu_yield": 374.77,
+      "toyonaka_yield": 416.84,
+      "nara_yield": 486.61,
+      "kyoto_avoided_m": 1654.82,
+      "yields_by_lab": {
+        "Kobe-Chuo": 763.86,
+        "Osaka-Kita": 551.62,
+        "Kyoto-Sakyo": 692.39,
+        "Nara-Kashihara": 486.61,
+        "Sakai-Minami": 472.05,
+        "Toyonaka": 416.84,
+        "Wakayama": 233.09,
+        "Nishinomiya": 59.2,
+        "Otsu-Shiga": 374.77,
+        "Himeji": 85.69,
+        "Amagasaki": 0.0
+      }
+    },
+    "unnetted_S2_only": {
+      "winner": "Kobe-Chuo",
+      "winner_yield": 498.97,
+      "kyoto_yield": 495.11,
+      "kobe_yield": 498.97,
+      "sakai_yield": 377.63,
+      "otsu_yield": 318.55,
+      "toyonaka_yield": 344.39,
+      "nara_yield": 409.59,
+      "kyoto_avoided_m": 1183.32,
+      "yields_by_lab": {
+        "Kobe-Chuo": 498.97,
+        "Osaka-Kita": 434.7,
+        "Kyoto-Sakyo": 495.11,
+        "Nara-Kashihara": 409.59,
+        "Sakai-Minami": 377.63,
+        "Toyonaka": 344.39,
+        "Wakayama": 199.28,
+        "Nishinomiya": 47.84,
+        "Otsu-Shiga": 318.55,
+        "Himeji": 71.74,
+        "Amagasaki": 0.0
+      }
     }
   },
-  "r1_conformed_counts": {
-    "completed_runs": 1600,
-    "active_streams": 800,
-    "production_intervals": 20000,
-    "restated_intervals": 145
-  },
-  "r2_step1_pair": {
-    "sync_peak_cu": 213.5,
-    "kappa_sync": 2.647
-  },
-  "r3_step2_pair": {
-    "p_stat": 0.0811,
-    "ex_stat": 0.0369
-  },
-  "r4_step3_pair": {
-    "p_burst": 0.0118,
-    "ex_burst": 0.462
-  },
-  "r5_mandate_call": "AUTHORIZED | Burst-Elastic Compute | Tier-2 Elevated SLA Reserve"
+  "variants": [
+    {
+      "idx": 1,
+      "s1_name": "qp_wls",
+      "s2_name": "geks_fisher_end",
+      "s3_name": "var_logit_hwang_dp",
+      "winner_yield": "Kyoto-Sakyo",
+      "winner_gross": "Kyoto-Sakyo",
+      "kyoto_yield": 406.46,
+      "kobe_yield": 377.87,
+      "kyoto_avoided_m": 971.44,
+      "kobe_avoided_m": 899.34,
+      "osaka_D27": 335966.2,
+      "toyonaka_D27": 143207.2,
+      "osaka_T1": 0.6559,
+      "kyoto_u27": 7987.09,
+      "kobe_u27": 10753.87,
+      "kyoto_r": 0.05751,
+      "sakai_C27": 123209.6,
+      "toyonaka_C27": 49041.5,
+      "assay_sp": 0.9179
+    },
+    {
+      "idx": 2,
+      "s1_name": "qp_huber",
+      "s2_name": "geks_fisher_yoy",
+      "s3_name": "var_logit_strata_10",
+      "winner_yield": "Kyoto-Sakyo",
+      "winner_gross": "Kyoto-Sakyo",
+      "kyoto_yield": 407.99,
+      "kobe_yield": 379.33,
+      "kyoto_avoided_m": 975.1,
+      "kobe_avoided_m": 902.79,
+      "osaka_D27": 335955.9,
+      "toyonaka_D27": 143229.9,
+      "osaka_T1": 0.6563,
+      "kyoto_u27": 8013.32,
+      "kobe_u27": 10751.45,
+      "kyoto_r": 0.06049,
+      "sakai_C27": 123049.5,
+      "toyonaka_C27": 48984.0,
+      "assay_sp": 0.9179
+    },
+    {
+      "idx": 3,
+      "s1_name": "qp_l1",
+      "s2_name": "geks_fisher_last24",
+      "s3_name": "var_logit_strata_20",
+      "winner_yield": "Kyoto-Sakyo",
+      "winner_gross": "Kyoto-Sakyo",
+      "kyoto_yield": 415.15,
+      "kobe_yield": 382.91,
+      "kyoto_avoided_m": 992.2,
+      "kobe_avoided_m": 911.33,
+      "osaka_D27": 336206.8,
+      "toyonaka_D27": 143380.5,
+      "osaka_T1": 0.6554,
+      "kyoto_u27": 8155.67,
+      "kobe_u27": 10824.68,
+      "kyoto_r": 0.07662,
+      "sakai_C27": 123139.8,
+      "toyonaka_C27": 49026.7,
+      "assay_sp": 0.9179
+    },
+    {
+      "idx": 4,
+      "s1_name": "qp_poisson",
+      "s2_name": "ccdi_tornqvist_ols",
+      "s3_name": "var_logit_strata_40",
+      "winner_yield": "Kyoto-Sakyo",
+      "winner_gross": "Kyoto-Sakyo",
+      "kyoto_yield": 407.3,
+      "kobe_yield": 377.73,
+      "kyoto_avoided_m": 973.44,
+      "kobe_avoided_m": 899.0,
+      "osaka_D27": 335970.1,
+      "toyonaka_D27": 143215.0,
+      "osaka_T1": 0.6559,
+      "kyoto_u27": 8004.54,
+      "kobe_u27": 10752.18,
+      "kyoto_r": 0.05949,
+      "sakai_C27": 123209.3,
+      "toyonaka_C27": 49029.9,
+      "assay_sp": 0.9179
+    },
+    {
+      "idx": 5,
+      "s1_name": "qp_ridge_small",
+      "s2_name": "ccdi_tornqvist_end",
+      "s3_name": "var_probit_pointwise",
+      "winner_yield": "Kyoto-Sakyo",
+      "winner_gross": "Kyoto-Sakyo",
+      "kyoto_yield": 404.58,
+      "kobe_yield": 374.73,
+      "kyoto_avoided_m": 966.95,
+      "kobe_avoided_m": 891.87,
+      "osaka_D27": 335587.5,
+      "toyonaka_D27": 143413.6,
+      "osaka_T1": 0.6546,
+      "kyoto_u27": 7986.02,
+      "kobe_u27": 10753.83,
+      "kyoto_r": 0.05739,
+      "sakai_C27": 130571.9,
+      "toyonaka_C27": 51303.0,
+      "assay_sp": 0.9053
+    },
+    {
+      "idx": 6,
+      "s1_name": "qp_ridge_med",
+      "s2_name": "geks_walsh_ols",
+      "s3_name": "var_probit_strata_20",
+      "winner_yield": "Kyoto-Sakyo",
+      "winner_gross": "Kyoto-Sakyo",
+      "kyoto_yield": 403.44,
+      "kobe_yield": 370.87,
+      "kyoto_avoided_m": 964.22,
+      "kobe_avoided_m": 882.67,
+      "osaka_D27": 334519.7,
+      "toyonaka_D27": 143949.3,
+      "osaka_T1": 0.6496,
+      "kyoto_u27": 7993.94,
+      "kobe_u27": 10752.98,
+      "kyoto_r": 0.05829,
+      "sakai_C27": 130462.9,
+      "toyonaka_C27": 51252.8,
+      "assay_sp": 0.9053
+    },
+    {
+      "idx": 7,
+      "s1_name": "em_mult",
+      "s2_name": "wtpd_ols",
+      "s3_name": "var_cloglog_pointwise",
+      "winner_yield": "Kyoto-Sakyo",
+      "winner_gross": "Kyoto-Sakyo",
+      "kyoto_yield": 388.52,
+      "kobe_yield": 336.65,
+      "kyoto_avoided_m": 928.57,
+      "kobe_avoided_m": 801.22,
+      "osaka_D27": 325509.8,
+      "toyonaka_D27": 148472.7,
+      "osaka_T1": 0.6042,
+      "kyoto_u27": 7984.76,
+      "kobe_u27": 10771.25,
+      "kyoto_r": 0.05725,
+      "sakai_C27": 117240.0,
+      "toyonaka_C27": 47143.9,
+      "assay_sp": 0.9293
+    },
+    {
+      "idx": 8,
+      "s1_name": "quarterly_qp",
+      "s2_name": "gk_ols",
+      "s3_name": "var_cloglog_strata_20",
+      "winner_yield": "Kyoto-Sakyo",
+      "winner_gross": "Kyoto-Sakyo",
+      "kyoto_yield": 409.68,
+      "kobe_yield": 375.01,
+      "kyoto_avoided_m": 979.14,
+      "kobe_avoided_m": 892.52,
+      "osaka_D27": 335670.6,
+      "toyonaka_D27": 143620.1,
+      "osaka_T1": 0.654,
+      "kyoto_u27": 8030.03,
+      "kobe_u27": 10748.91,
+      "kyoto_r": 0.06238,
+      "sakai_C27": 117117.5,
+      "toyonaka_C27": 47135.7,
+      "assay_sp": 0.9293
+    },
+    {
+      "idx": 9,
+      "s1_name": "drop_q1",
+      "s2_name": "rygeks_19_window",
+      "s3_name": "var_logit_odd",
+      "winner_yield": "Kyoto-Sakyo",
+      "winner_gross": "Kyoto-Sakyo",
+      "kyoto_yield": 405.3,
+      "kobe_yield": 371.98,
+      "kyoto_avoided_m": 968.66,
+      "kobe_avoided_m": 885.3,
+      "osaka_D27": 335904.2,
+      "toyonaka_D27": 143268.6,
+      "osaka_T1": 0.6552,
+      "kyoto_u27": 8038.37,
+      "kobe_u27": 10791.29,
+      "kyoto_r": 0.06333,
+      "sakai_C27": 126087.1,
+      "toyonaka_C27": 50218.3,
+      "assay_sp": 0.9107
+    },
+    {
+      "idx": 10,
+      "s1_name": "trailing_24m",
+      "s2_name": "rygeks_25_mean",
+      "s3_name": "var_logit_even",
+      "winner_yield": "Kyoto-Sakyo",
+      "winner_gross": "Kyoto-Sakyo",
+      "kyoto_yield": 410.8,
+      "kobe_yield": 384.9,
+      "kyoto_avoided_m": 981.82,
+      "kobe_avoided_m": 916.07,
+      "osaka_D27": 336157.7,
+      "toyonaka_D27": 143393.2,
+      "osaka_T1": 0.6593,
+      "kyoto_u27": 8022.94,
+      "kobe_u27": 10770.98,
+      "kyoto_r": 0.06158,
+      "sakai_C27": 120329.9,
+      "toyonaka_C27": 47913.6,
+      "assay_sp": 0.9256
+    },
+    {
+      "idx": 11,
+      "s1_name": "odd_months",
+      "s2_name": "per_sku_ytd_spend",
+      "s3_name": "var_logit_regional",
+      "winner_yield": "Kyoto-Sakyo",
+      "winner_gross": "Kyoto-Sakyo",
+      "kyoto_yield": 403.72,
+      "kobe_yield": 380.16,
+      "kyoto_avoided_m": 964.88,
+      "kobe_avoided_m": 904.78,
+      "osaka_D27": 336182.2,
+      "toyonaka_D27": 142987.1,
+      "osaka_T1": 0.6595,
+      "kyoto_u27": 8037.44,
+      "kobe_u27": 10895.53,
+      "kyoto_r": 0.06322,
+      "sakai_C27": 122352.9,
+      "toyonaka_C27": 48734.2,
+      "assay_sp": 0.919
+    },
+    {
+      "idx": 12,
+      "s1_name": "even_months",
+      "s2_name": "per_sku_ytd_spec",
+      "s3_name": "golden_logit_pointwise",
+      "winner_yield": "Kyoto-Sakyo",
+      "winner_gross": "Kyoto-Sakyo",
+      "kyoto_yield": 412.07,
+      "kobe_yield": 382.41,
+      "kyoto_avoided_m": 984.85,
+      "kobe_avoided_m": 910.14,
+      "osaka_D27": 335565.6,
+      "toyonaka_D27": 143524.8,
+      "osaka_T1": 0.6505,
+      "kyoto_u27": 8000.03,
+      "kobe_u27": 10811.09,
+      "kyoto_r": 0.05898,
+      "sakai_C27": 123241.8,
+      "toyonaka_C27": 49055.6,
+      "assay_sp": 0.9179
+    }
+  ],
+  "perturbations": [
+    {
+      "input": "Uniform FY2027 demand +3%",
+      "answer": "Kyoto-Sakyo",
+      "kyoto_yield": 427.62,
+      "kobe_yield": 407.32
+    },
+    {
+      "input": "Uniform FY2027 demand -3%",
+      "answer": "Kyoto-Sakyo",
+      "kyoto_yield": 387.39,
+      "kobe_yield": 348.29
+    },
+    {
+      "input": "Uniform FY2027 net spread +5%",
+      "answer": "Kyoto-Sakyo",
+      "kyoto_yield": 427.88,
+      "kobe_yield": 396.7
+    },
+    {
+      "input": "Uniform FY2027 net spread -5%",
+      "answer": "Kyoto-Sakyo",
+      "kyoto_yield": 387.13,
+      "kobe_yield": 358.92
+    },
+    {
+      "input": "Uniform FY2027 capacity +4%",
+      "answer": "Kyoto-Sakyo",
+      "kyoto_yield": 396.98,
+      "kobe_yield": 353.57
+    },
+    {
+      "input": "Uniform FY2027 capacity -4%",
+      "answer": "Kyoto-Sakyo",
+      "kyoto_yield": 418.03,
+      "kobe_yield": 402.05
+    },
+    {
+      "input": "Kyoto-Sakyo demand -2%",
+      "answer": "Kyoto-Sakyo",
+      "kyoto_yield": 394.09,
+      "kobe_yield": 377.81
+    },
+    {
+      "input": "Kobe-Chuo demand +1.5%",
+      "answer": "Kyoto-Sakyo",
+      "kyoto_yield": 407.5,
+      "kobe_yield": 392.57
+    },
+    {
+      "input": "Kyoto-Sakyo net spread -2%",
+      "answer": "Kyoto-Sakyo",
+      "kyoto_yield": 399.35,
+      "kobe_yield": 377.81
+    }
+  ]
 }

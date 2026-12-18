@@ -1,211 +1,250 @@
 {
+  "rubric": "v6",
   "weights": {
     "recommendation": 15,
-    "components": 0,
-    "asks": 75,
+    "steps": 75,
     "instruction": 10
+  },
+  "steps": {
+    "Step1": {
+      "title": "Transfer-netted clinic-reconciled ecological routing FY2027 organic demand",
+      "hard": true,
+      "share": 25
+    },
+    "Step2": {
+      "title": "Rebate-netted transitive constant-quality tariff inflation and FY2027 net spread",
+      "hard": true,
+      "share": 25
+    },
+    "Step3": {
+      "title": "Imperfect-assay group-testing MLE and FY2027 risk-ordered Dorfman capacity",
+      "hard": true,
+      "share": 25
+    }
   },
   "results": [
     {
       "id": "R1",
-      "name": "Conformed 2026 operating archives",
-      "graded_as": "Assembly basis (ungraded)",
-      "figure": "r1_conformed_counts",
+      "name": "Conformed historical panel and transfer closure",
+      "graded_as": "Instruction following",
+      "step": "",
+      "figure": "R1_panel_totals",
       "depends": [],
       "golden": {
-        "completed_runs": 1600,
-        "active_streams": 800,
-        "production_intervals": 20000,
-        "restated_intervals": 145
+        "cleaned_intake_total": 3524448,
+        "cleaned_transfer_total": 422922,
+        "cleaned_referral_total": 3524448
       },
+      "partly_share": 0.67,
       "passes": {
         "quick": {
-          "completed_runs": 1652,
-          "active_streams": 836,
-          "production_intervals": 20280,
-          "restated_intervals": 0
+          "cleaned_intake_total": 3639329,
+          "cleaned_transfer_total": 436534,
+          "cleaned_referral_total": 3524448
         },
         "careful": {
-          "completed_runs": 1600,
-          "active_streams": 800,
-          "production_intervals": 20000,
-          "restated_intervals": 145
+          "cleaned_intake_total": 3524448,
+          "cleaned_transfer_total": 422922,
+          "cleaned_referral_total": 3524448
         },
         "thorough": {
-          "completed_runs": 1600,
-          "active_streams": 800,
-          "production_intervals": 20000,
-          "restated_intervals": 145
+          "cleaned_intake_total": 3524448,
+          "cleaned_transfer_total": 422922,
+          "cleaned_referral_total": 3524448
         }
       }
     },
     {
       "id": "R2",
-      "name": "Synchronized peak P_sync and kappa_sync",
+      "name": "FY2027 organic assay demand and oncology share",
       "graded_as": "Step 1 result",
-      "step": "Step 1",
-      "figure": "r2_step1_pair",
+      "step": "Step1",
+      "figure": "R2_step1_bundle",
       "depends": [
         "R1"
       ],
+      "precedent": [
+        "L82",
+        "N01",
+        "L01"
+      ],
       "golden": {
-        "sync_peak_cu": 213.5,
-        "kappa_sync": 2.647
+        "F1a_OsakaKita_D27": 335955.9,
+        "F1b_Toyonaka_D27": 143229.9,
+        "F1c_OsakaKita_T1": 0.6563
       },
       "bands": {
-        "sync_peak_cu": [
-          201.8,
-          220.1
+        "F1a_OsakaKita_D27": [
+          325509.815237,
+          346034.592354
         ],
-        "kappa_sync": [
-          2.502,
-          2.728
+        "F1b_Toyonaka_D27": [
+          138932.969845,
+          148472.745747
+        ],
+        "F1c_OsakaKita_T1": [
+          0.604154,
+          0.675976
         ]
       },
-      "precedent": [
-        "L166",
-        "L28"
-      ],
+      "partly_share": 0.67,
       "passes": {
         "quick": {
-          "sync_peak_cu": 321.4,
-          "kappa_sync": 3.985
+          "F1a_OsakaKita_D27": 177499.2,
+          "F1b_Toyonaka_D27": 177828.0,
+          "F1c_OsakaKita_T1": 0.3
         },
         "careful": {
-          "sync_peak_cu": 94.7,
-          "kappa_sync": 1.174
+          "F1a_OsakaKita_D27": 290796.7,
+          "F1b_Toyonaka_D27": 169680.1,
+          "F1c_OsakaKita_T1": 0.3723
         },
         "thorough": {
-          "sync_peak_cu": 213.5,
-          "kappa_sync": 2.647
+          "F1a_OsakaKita_D27": 335955.9,
+          "F1b_Toyonaka_D27": 143229.9,
+          "F1c_OsakaKita_T1": 0.6563
         }
       }
     },
     {
       "id": "R3",
-      "name": "Stationary fixed-clock risk exceedance and excess",
+      "name": "FY2027 net outsourcing spread and tariff inflation",
       "graded_as": "Step 2 result",
-      "step": "Step 2",
-      "figure": "r3_step2_pair",
+      "step": "Step2",
+      "figure": "R3_step2_bundle",
       "depends": [
         "R1"
       ],
+      "precedent": [
+        "L92",
+        "N02",
+        "L02"
+      ],
       "golden": {
-        "p_stat": 0.0811,
-        "ex_stat": 0.0369
+        "F2a_KyotoSakyo_u27": 8010.3,
+        "F2b_KobeChuo_u27": 10752.3,
+        "F2c_KyotoSakyo_r": 0.06014
       },
       "bands": {
-        "p_stat": [
-          0.0753,
-          0.0865
+        "F2a_KyotoSakyo_u27": [
+          7769.96142,
+          8250.57759
         ],
-        "ex_stat": [
-          0.035,
-          0.0394
+        "F2b_KobeChuo_u27": [
+          10429.715486,
+          11074.852526
+        ],
+        "F2c_KyotoSakyo_r": [
+          0.0515,
+          0.076616
         ]
       },
-      "precedent": [
-        "L28",
-        "L08",
-        "L26"
-      ],
+      "partly_share": 0.67,
       "passes": {
         "quick": {
-          "p_stat": 0.4911,
-          "ex_stat": 0.3793
+          "F2a_KyotoSakyo_u27": 13610.3,
+          "F2b_KobeChuo_u27": 21739.1,
+          "F2c_KyotoSakyo_r": 0.46161
         },
         "careful": {
-          "p_stat": 0.4118,
-          "ex_stat": 0.267
+          "F2a_KyotoSakyo_u27": 6663.2,
+          "F2b_KobeChuo_u27": 14090.5,
+          "F2c_KyotoSakyo_r": -0.20758
         },
         "thorough": {
-          "p_stat": 0.0811,
-          "ex_stat": 0.0369
+          "F2a_KyotoSakyo_u27": 8010.3,
+          "F2b_KobeChuo_u27": 10752.3,
+          "F2c_KyotoSakyo_r": 0.06014
         }
       }
     },
     {
       "id": "R4",
-      "name": "Unbuffered streaming burst probability and excess",
+      "name": "FY2027 risk-ordered Dorfman capacity and assay specificity",
       "graded_as": "Step 3 result",
-      "step": "Step 3",
-      "figure": "r4_step3_pair",
-      "depends": [
-        "R1"
+      "step": "Step3",
+      "figure": "R4_step3_bundle",
+      "depends": [],
+      "precedent": [
+        "L107",
+        "N03",
+        "L03"
       ],
       "golden": {
-        "p_burst": 0.0118,
-        "ex_burst": 0.462
+        "F3a_SakaiMinami_C27": 123241.8,
+        "F3b_Toyonaka_C27": 49055.6,
+        "F3c_Assay_Sp": 0.9179
       },
       "bands": {
-        "p_burst": [
-          0.0111,
-          0.0128
+        "F3a_SakaiMinami_C27": [
+          117117.476258,
+          130571.908029
         ],
-        "ex_burst": [
-          0.437,
-          0.497
+        "F3b_Toyonaka_C27": [
+          47135.651426,
+          51303.03303
+        ],
+        "F3c_Assay_Sp": [
+          0.904175,
+          0.931714
         ]
       },
-      "precedent": [
-        "L28",
-        "L26"
-      ],
+      "partly_share": 0.67,
       "passes": {
         "quick": {
-          "p_burst": 0.0001,
-          "ex_burst": 0.0
+          "F3a_SakaiMinami_C27": 84454.2,
+          "F3b_Toyonaka_C27": 34867.2,
+          "F3c_Assay_Sp": 1.0
         },
         "careful": {
-          "p_burst": 0.0007,
-          "ex_burst": 0.014
+          "F3a_SakaiMinami_C27": 83190.2,
+          "F3b_Toyonaka_C27": 34528.6,
+          "F3c_Assay_Sp": 1.0
         },
         "thorough": {
-          "p_burst": 0.0118,
-          "ex_burst": 0.462
+          "F3a_SakaiMinami_C27": 123241.8,
+          "F3b_Toyonaka_C27": 49055.6,
+          "F3c_Assay_Sp": 0.9179
         }
       }
     },
     {
       "id": "R5",
-      "name": "Rollout authorization, compute posture, and reserve tier",
-      "graded_as": "Final Recommendation",
-      "figure": "r5_mandate_call",
+      "name": "FY2027 flagship host laboratory selection",
+      "graded_as": "Recommendation",
+      "step": "",
+      "figure": "R5_flagship_host",
       "depends": [
         "R2",
         "R3",
         "R4"
       ],
-      "golden": "AUTHORIZED | Burst-Elastic Compute | Tier-2 Elevated SLA Reserve",
       "precedent": [
-        "L11",
-        "L166",
-        "L28",
-        "L08",
-        "L26"
+        "L81"
       ],
+      "golden": "Kyoto-Sakyo",
       "passes": {
-        "quick": "AUTHORIZED | Dedicated-Peak Compute | Tier-1 Standard Reserve",
-        "careful": "AUTHORIZED | Standard Compute | Tier-1 Standard Reserve",
-        "thorough": "AUTHORIZED | Burst-Elastic Compute | Tier-2 Elevated SLA Reserve"
+        "quick": "Sakai-Minami",
+        "careful": "Sakai-Minami",
+        "thorough": "Kyoto-Sakyo"
       }
     }
   ],
   "hints": [
     {
-      "sentence": "Pipeline compute traces undergo non-rigid time warping across two antithetically specialized execution stages.",
+      "sentence": "Municipal districts shared by multiple labs split clinical tiers unequally rather than proportionally to total intake.",
       "rescues": [
         "R2"
       ]
     },
     {
-      "sentence": "Adaptive risk monitoring polls a continuous-time OU process at an intensity rising exponentially with the latent risk state.",
+      "sentence": "Monthly vendor volume-rebate credit memos must be netted into effective tariffs and bilateral chaining drifts under irregular promotions.",
       "rescues": [
         "R3"
       ]
     },
     {
-      "sentence": "Buffered clearing load passes skewed arrivals through a causal maximum-phase 4-tap ramp-up release buffer.",
+      "sentence": "Stage-1 pooled PCR outcomes reflect individual nonlinear pool-OR probabilities with imperfect assay sensitivity and specificity.",
       "rescues": [
         "R4"
       ]
@@ -213,235 +252,268 @@
   ],
   "routes": [
     {
-      "name": "Golden (Warped-FPCA EM + Killed-OU Feynman-Kac + NMP Causal Deconv)",
-      "answer": [
-        "AUTHORIZED | Burst-Elastic Compute | Tier-2 Elevated SLA Reserve"
-      ],
+      "name": "golden (coupled ecological + rebate-netted GEKS + Vansteelandt-Xie)",
+      "answer": "Kyoto-Sakyo",
       "golden": true
     },
     {
-      "name": "Reflex (Cross-Sectional Mean + LOCF Risk + Raw Buffered Y)",
-      "answer": [
-        "AUTHORIZED | Standard Compute | Tier-1 Standard Reserve"
-      ]
+      "name": "reflex (proportional + unnetted chained Fisher + homogeneous Dorfman)",
+      "answer": "Sakai-Minami"
     },
     {
-      "name": "Rigorous Standard (GCV-Spline Max + Non-Pref CT-OU MLE + Min-Phase MA(3))",
-      "answer": [
-        "HELD_IN_CONTAINMENT | Dedicated-Peak Compute | Tier-3 Containment / Hold"
-      ]
+      "name": "rigorous (proportional + unnetted chained Tornqvist + cloglog GLM Se=Sp=1)",
+      "answer": "Sakai-Minami"
     },
     {
-      "name": "Direct Raw (Raw Per-Curve Max + Raw Empirical Risk + Gaussian MA(3))",
-      "answer": [
-        "AUTHORIZED | Dedicated-Peak Compute | Tier-1 Standard Reserve"
-      ]
+      "name": "direct (raw YoY intake + unnetted unit-value shift + FIFO throughput)",
+      "answer": "Sakai-Minami"
     },
     {
-      "name": "Drop S1 alone (Cross-Sectional Mean + Golden S2/S3)",
-      "answer": [
-        "AUTHORIZED | Standard Compute | Tier-2 Elevated SLA Reserve"
-      ]
+      "name": "generous (upper-end pooled optimism)",
+      "answer": "Nara-Kashihara"
     },
     {
-      "name": "Drop S2 alone (Golden S1/S3 + LOCF Risk)",
-      "answer": [
-        "HELD_IN_CONTAINMENT | Burst-Elastic Compute | Tier-3 Containment / Hold"
-      ]
-    },
-    {
-      "name": "Drop S3 alone (Golden S1/S2 + Raw Buffered Y)",
-      "answer": [
-        "AUTHORIZED | Burst-Elastic Compute | Tier-1 Standard Reserve"
-      ]
-    },
-    {
-      "name": "Over-corrected S1 (1-Template Elastic EM)",
-      "answer": [
-        "AUTHORIZED | Dedicated-Peak Compute | Tier-2 Elevated SLA Reserve"
-      ]
-    },
-    {
-      "name": "Over-corrected S2 (Aggressive IIW gamma=2.1)",
-      "answer": [
-        "AUTHORIZED | Burst-Elastic Compute | Tier-1 Standard Reserve"
-      ]
-    },
-    {
-      "name": "Over-corrected S3 (Uniform-4 Wiener Boxcar Inverse)",
-      "answer": [
-        "HELD_IN_CONTAINMENT | Burst-Elastic Compute | Tier-3 Containment / Hold"
-      ]
+      "name": "over_S3 (ignore Stage-2 false-positive pool retesting)",
+      "answer": "Nara-Kashihara"
     }
   ],
-  "forcing": {
-    "kind": "set",
-    "golden_family": [
-      {
-        "name": "Primary RBF-26 + Full-Path FK G=75 + NMP Gamma MLE",
-        "answer": [
-          "AUTHORIZED | Burst-Elastic Compute | Tier-2 Elevated SLA Reserve"
-        ]
-      },
-      {
-        "name": "B-spline-20 + FK G=95 + NMP Johnson-SU MLE",
-        "answer": [
-          "AUTHORIZED | Burst-Elastic Compute | Tier-2 Elevated SLA Reserve"
-        ]
-      },
-      {
-        "name": "NPMLE Free-Prior + FK Capped-8 + NMP Backward Recursion",
-        "answer": [
-          "AUTHORIZED | Burst-Elastic Compute | Tier-2 Elevated SLA Reserve"
-        ]
-      },
-      {
-        "name": "Logit-Warp + FK Quad-Lam + NMP 3rd-Order Cumulants",
-        "answer": [
-          "AUTHORIZED | Burst-Elastic Compute | Tier-2 Elevated SLA Reserve"
-        ]
-      }
-    ],
-    "shortcuts": [
-      {
-        "name": "Reflex route",
-        "answer": [
-          "AUTHORIZED | Standard Compute | Tier-1 Standard Reserve"
-        ]
-      },
-      {
-        "name": "Rigorous standard route",
-        "answer": [
-          "HELD_IN_CONTAINMENT | Dedicated-Peak Compute | Tier-3 Containment / Hold"
-        ]
-      },
-      {
-        "name": "Direct route",
-        "answer": [
-          "AUTHORIZED | Dedicated-Peak Compute | Tier-1 Standard Reserve"
-        ]
-      }
-    ],
-    "perturbations": [
-      {
-        "input": "Step 1 kappa_sync at family low (2.540)",
-        "answer": [
-          "AUTHORIZED | Burst-Elastic Compute | Tier-2 Elevated SLA Reserve"
-        ]
-      },
-      {
-        "input": "Step 1 kappa_sync at family high (2.690)",
-        "answer": [
-          "AUTHORIZED | Burst-Elastic Compute | Tier-2 Elevated SLA Reserve"
-        ]
-      },
-      {
-        "input": "Worst-case low exposure (6.143M)",
-        "answer": [
-          "AUTHORIZED | Burst-Elastic Compute | Tier-2 Elevated SLA Reserve"
-        ]
-      },
-      {
-        "input": "Worst-case high exposure (7.340M)",
-        "answer": [
-          "AUTHORIZED | Burst-Elastic Compute | Tier-2 Elevated SLA Reserve"
-        ]
-      }
-    ]
-  },
   "factorial": {
-    "golden_answer": [
-      "AUTHORIZED | Burst-Elastic Compute | Tier-2 Elevated SLA Reserve"
-    ],
+    "profile": "each",
+    "golden_answer": "Kyoto-Sakyo",
     "reflex_route": {
-      "answer": [
-        "AUTHORIZED | Standard Compute | Tier-1 Standard Reserve"
-      ]
+      "answer": "Sakai-Minami"
     },
     "judgments": [
       {
-        "id": "S1",
-        "name": "Joint amplitude-phase warped-FPCA EM registration",
-        "step": "Step 1",
+        "id": "J1",
+        "name": "Shared-district clinical-tier ecological routing deconvolution",
         "kind": "stump",
+        "step": "Step1",
         "precedent": [
-          "L166",
-          "L28"
+          "L82",
+          "N01",
+          "L01"
         ],
         "dropped": {
-          "answer": [
-            "AUTHORIZED | Standard Compute | Tier-2 Elevated SLA Reserve"
-          ],
+          "answer": "Toyonaka",
           "results_moved": [
-            "R2",
-            "R5"
+            "R2"
           ]
         },
         "alone": {
-          "answer": [
-            "AUTHORIZED | Burst-Elastic Compute | Tier-1 Standard Reserve"
-          ],
+          "answer": "Kobe-Chuo",
           "results_rescued": [
             "R2"
           ]
         }
       },
       {
-        "id": "S2",
-        "name": "Full-path killed-generator Feynman-Kac OU MLE",
-        "step": "Step 2",
+        "id": "J2",
+        "name": "Rebate-netted transitive multilateral constant-quality tariff measurement",
         "kind": "stump",
+        "step": "Step2",
         "precedent": [
-          "L28",
-          "L08",
-          "L26"
+          "L92",
+          "N02",
+          "L02"
         ],
         "dropped": {
-          "answer": [
-            "HELD_IN_CONTAINMENT | Burst-Elastic Compute | Tier-3 Containment / Hold"
-          ],
+          "answer": "Kobe-Chuo",
           "results_moved": [
-            "R3",
-            "R5"
+            "R3"
           ]
         },
         "alone": {
-          "answer": [
-            "AUTHORIZED | Standard Compute | Tier-1 Standard Reserve"
-          ],
+          "answer": "Sakai-Minami",
           "results_rescued": [
             "R3"
           ]
         }
       },
       {
-        "id": "S3",
-        "name": "Non-minimum-phase causal ramp-up buffer blind deconvolution",
-        "step": "Step 3",
+        "id": "J3",
+        "name": "Imperfect-assay individual group-testing MLE and risk-ordered Dorfman capacity",
         "kind": "stump",
+        "step": "Step3",
         "precedent": [
-          "L28",
-          "L26"
+          "L107",
+          "N03",
+          "L03"
         ],
         "dropped": {
-          "answer": [
-            "AUTHORIZED | Burst-Elastic Compute | Tier-1 Standard Reserve"
-          ],
+          "answer": "Osaka-Kita",
           "results_moved": [
-            "R4",
-            "R5"
+            "R4"
           ]
         },
         "alone": {
-          "answer": [
-            "HELD_IN_CONTAINMENT | Standard Compute | Tier-3 Containment / Hold"
-          ],
+          "answer": "Sakai-Minami",
           "results_rescued": [
             "R4"
           ]
         }
+      },
+      {
+        "id": "J4",
+        "name": "Latest pull_date deduplication, NFKC district alignment, clinic merger tier recovery, and multi-hop transfer netting",
+        "kind": "reflex",
+        "precedent": [
+          "R204"
+        ]
+      }
+    ],
+    "pairs": [
+      {
+        "steps": [
+          "Step1",
+          "Step2"
+        ],
+        "answer": "Sakai-Minami"
+      },
+      {
+        "steps": [
+          "Step1",
+          "Step3"
+        ],
+        "answer": "Sakai-Minami"
+      },
+      {
+        "steps": [
+          "Step2",
+          "Step3"
+        ],
+        "answer": "Kobe-Chuo"
       }
     ]
   },
-  "source": "computed from task4/target/ by task4/generator/analysis.py (Architecture 19)"
+  "forcing": {
+    "kind": "set",
+    "golden_answer": "Kyoto-Sakyo",
+    "golden_family": [
+      {
+        "name": "variant_01_qp_wls_geks_fisher_end_var_logit_hwang_dp",
+        "answer": "Kyoto-Sakyo"
+      },
+      {
+        "name": "variant_02_qp_huber_geks_fisher_yoy_var_logit_strata_10",
+        "answer": "Kyoto-Sakyo"
+      },
+      {
+        "name": "variant_03_qp_l1_geks_fisher_last24_var_logit_strata_20",
+        "answer": "Kyoto-Sakyo"
+      },
+      {
+        "name": "variant_04_qp_poisson_ccdi_tornqvist_ols_var_logit_strata_40",
+        "answer": "Kyoto-Sakyo"
+      },
+      {
+        "name": "variant_05_qp_ridge_small_ccdi_tornqvist_end_var_probit_pointwise",
+        "answer": "Kyoto-Sakyo"
+      },
+      {
+        "name": "variant_06_qp_ridge_med_geks_walsh_ols_var_probit_strata_20",
+        "answer": "Kyoto-Sakyo"
+      },
+      {
+        "name": "variant_07_em_mult_wtpd_ols_var_cloglog_pointwise",
+        "answer": "Kyoto-Sakyo"
+      },
+      {
+        "name": "variant_08_quarterly_qp_gk_ols_var_cloglog_strata_20",
+        "answer": "Kyoto-Sakyo"
+      },
+      {
+        "name": "variant_09_drop_q1_rygeks_19_window_var_logit_odd",
+        "answer": "Kyoto-Sakyo"
+      },
+      {
+        "name": "variant_10_trailing_24m_rygeks_25_mean_var_logit_even",
+        "answer": "Kyoto-Sakyo"
+      },
+      {
+        "name": "variant_11_odd_months_per_sku_ytd_spend_var_logit_regional",
+        "answer": "Kyoto-Sakyo"
+      },
+      {
+        "name": "variant_12_even_months_per_sku_ytd_spec_golden_logit_pointwise",
+        "answer": "Kyoto-Sakyo"
+      }
+    ],
+    "shortcuts": [
+      {
+        "name": "reflex",
+        "answer": "Sakai-Minami"
+      },
+      {
+        "name": "rigorous",
+        "answer": "Sakai-Minami"
+      },
+      {
+        "name": "direct",
+        "answer": "Sakai-Minami"
+      },
+      {
+        "name": "cutoff",
+        "answer": "Sakai-Minami"
+      },
+      {
+        "name": "generous",
+        "answer": "Nara-Kashihara"
+      },
+      {
+        "name": "hedge",
+        "answer": "Sakai-Minami"
+      },
+      {
+        "name": "drop_S1",
+        "answer": "Toyonaka"
+      },
+      {
+        "name": "drop_S2",
+        "answer": "Kobe-Chuo"
+      },
+      {
+        "name": "drop_S3",
+        "answer": "Osaka-Kita"
+      }
+    ],
+    "perturbations": [
+      {
+        "input": "Uniform FY2027 demand +3%",
+        "answer": "Kyoto-Sakyo"
+      },
+      {
+        "input": "Uniform FY2027 demand -3%",
+        "answer": "Kyoto-Sakyo"
+      },
+      {
+        "input": "Uniform FY2027 net spread +5%",
+        "answer": "Kyoto-Sakyo"
+      },
+      {
+        "input": "Uniform FY2027 net spread -5%",
+        "answer": "Kyoto-Sakyo"
+      },
+      {
+        "input": "Uniform FY2027 capacity +4%",
+        "answer": "Kyoto-Sakyo"
+      },
+      {
+        "input": "Uniform FY2027 capacity -4%",
+        "answer": "Kyoto-Sakyo"
+      },
+      {
+        "input": "Kyoto-Sakyo demand -2%",
+        "answer": "Kyoto-Sakyo"
+      },
+      {
+        "input": "Kobe-Chuo demand +1.5%",
+        "answer": "Kyoto-Sakyo"
+      },
+      {
+        "input": "Kyoto-Sakyo net spread -2%",
+        "answer": "Kyoto-Sakyo"
+      }
+    ]
+  }
 }

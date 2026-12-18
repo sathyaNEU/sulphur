@@ -1,83 +1,75 @@
 #!/usr/bin/env python3
-"""
-build.py -- Full deterministic orchestrator for task4 (Architecture 18:
-Yarra Predictive Systems Pty Ltd, MERIDIAN-9 / SAP-2027).
+"""Master deterministic build pipeline for task4 v20 (KMDN FY2027 Flagship Host Selection).
 
-Supports:
-  python3 task4/generator/build.py             # full build in task4/
-  python3 task4/generator/build.py --out DIR   # pack-only build into DIR/target
-                                               # (used by gates.py byte-identical rebuild)
+Usage:
+    python3 task4/generator/build.py                 # full build into task4/ + checks + verify
+    python3 task4/generator/build.py --out <dir>     # isolated deterministic build into <dir> (for gates.py rebuild_twice)
 """
 import argparse
-import os
 import shutil
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 TASK_DIR = HERE.parent
+
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
-import analysis
-import checks
-import deliver
-import docs
-import metadata
-import pack
-import postprocess
-import verify
-import writeup
+import analysis  # noqa: E402
+import checks  # noqa: E402
+import deliver  # noqa: E402
+import docs  # noqa: E402
+import metadata  # noqa: E402
+import pack  # noqa: E402
+import verify  # noqa: E402
+import writeup  # noqa: E402
 
 
-def build_pack_only(out_root):
-    out_root = Path(out_root)
-    tdir = out_root / "target"
+def build(out_dir=None, run_qa=True):
+    odir = Path(out_dir).resolve() if out_dir is not None else TASK_DIR
+    tdir = odir / "target"
+    gdir = odir / "golden"
+
+    # Clean output target/ and golden/ directories before cutting fresh files
     if tdir.exists():
         shutil.rmtree(tdir)
+    if gdir.exists():
+        shutil.rmtree(gdir)
     tdir.mkdir(parents=True, exist_ok=True)
-    pack.build_pack(tdir)
-    docs.build_docs(tdir)
-    postprocess.own_mtimes(str(tdir), pack.PACK_TIMESTAMPS)
-    postprocess.zip_folder(str(tdir), str(out_root / "target.zip"), zone="Australia/Melbourne")
-    return tdir
+    gdir.mkdir(parents=True, exist_ok=True)
+
+    # 1. Cut data pack + governing documents
+    pack.build_pack(target_dir=tdir)
+    docs.build_docs(target_dir=tdir)
+
+    # 2. Run strict disk-only analysis -> figures.json & effort.json
+    figures, _ = analysis.run_analysis(target_dir=tdir, out_dir=odir)
+
+    # 3. Build golden deliverables (CSV + normalized PPTX) and zip archives with distinct stamps
+    deliver.build_deliverables_and_zips(figures, target_dir=tdir, out_dir=odir)
+
+    # 4. Emit submission.md & metadata.json
+    writeup.write_submission(figures, out_dir=odir)
+    metadata.build_metadata(out_dir=odir)
+
+    # 5. Run checks.py & verify.py when building into TASK_DIR
+    if run_qa and odir == TASK_DIR:
+        rc1 = checks.run_checks()
+        if rc1 != 0:
+            return rc1
+        rc2 = verify.verify()
+        if rc2 != 0:
+            return rc2
+    return 0
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", help="Optional output root for isolated byte-identical pack rebuilds")
-    ap.add_argument("--skip-verify", action="store_true", help="Skip independent verify.py at the end")
+    ap.add_argument("--out", help="Optional output folder for isolated deterministic rebuild verification")
+    ap.add_argument("--no-qa", action="store_true", help="Skip checks.py and verify.py")
     args = ap.parse_args()
-
-    if args.out:
-        build_pack_only(args.out)
-        print("Built isolated target/ and target.zip under", args.out)
-        return 0
-
-    print("[1/6] Building target/ pack, governing docs, distractors, and target.zip ...")
-    build_pack_only(TASK_DIR)
-
-    print("[2/6] Writing metadata.json ...")
-    metadata.write_metadata(TASK_DIR)
-
-    print("[3/6] Running forward statistical analysis from target/ (figures.json & effort.json) ...")
-    figs, _ = analysis.run_analysis(TASK_DIR)
-
-    print("[4/6] Building golden deliverables (JSON + live-formula XLSX) and golden.zip ...")
-    deliver.build_goldens(TASK_DIR, figs)
-
-    print("[5/6] Writing submission.md from figures.json ...")
-    writeup.write_submission(TASK_DIR, figs)
-
-    print("[6/6] Running checks.py and independent verify.py ...")
-    ok = checks.run_checks(TASK_DIR)
-    if not ok:
-        print("BUILD FAILED in checks.py")
-        return 1
-    if not args.skip_verify:
-        verify.main()
-    print("BUILD COMPLETE: task4 Architecture 19")
-    return 0
+    return build(out_dir=args.out, run_qa=not args.no_qa)
 
 
 if __name__ == "__main__":

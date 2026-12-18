@@ -1,313 +1,328 @@
 #!/usr/bin/env python3
-"""
-verify.py -- Completely independent verifier for task4 (Architecture 19).
-Reads ONLY target/ and golden/ (sharing zero functions with core.py, pack.py,
-or analysis.py), recomputes all six graded 2027 forecasts and the rollout
-determination from raw files, and asserts zero drift against both goldens.
+"""Completely independent forward verifier for task4 v20 (Unified Conserved Edition).
+
+Imports ZERO code from core.py, pack.py, analysis.py, deliver.py, or writeup.py.
+Unzips ONLY task4/target.zip and task4/golden.zip into an isolated scratch folder,
+performs independent NFKC normalization, clinic merger tier recovery, multi-hop
+courier transfer netting, monthly vendor rebate credit netting, simplex ecological QP,
+transitive GEKS-Fisher indexing, and Vansteelandt-Xie imperfect-assay group-testing MLE
+on raw patient_age_years (sample-standardized independently), and verifies exact
+agreement against golden.zip's CSV, PPTX, and generator/figures.json.
 """
 import csv
 import json
-import sqlite3
-import subprocess
+import math
+import shutil
 import sys
+import tempfile
+import unicodedata
+import zipfile
 from pathlib import Path
 
 import numpy as np
-import openpyxl
-from scipy import linalg, optimize, special, stats
+import pandas as pd
+from pptx import Presentation
+from scipy.optimize import minimize
+from scipy.special import expit
+
+HERE = Path(__file__).resolve().parent
+TASK_DIR = HERE.parent
 
 
-def _verify_step1(tdir):
-    latest = {}
-    with (tdir / "pipeline_registry_2026.tsv").open("r", encoding="utf-8") as f:
-        for row in csv.DictReader(f, delimiter="\t"):
-            rid = row["run_id"]
-            rev = int(row["run_revision"])
-            if rid not in latest or rev > int(latest[rid]["run_revision"]):
-                latest[rid] = row
-    comp = {k: v for k, v in latest.items() if v["run_status"] == "COMPLETED"}
-    assert len(comp) == 1600, f"Expected 1600 completed runs, got {len(comp)}"
-
-    rids = sorted(comp.keys())
-    rmap = {r: i for i, r in enumerate(rids)}
-    Y = np.empty((1600, 60), dtype=float)
-    t_grid = np.empty(60, dtype=float)
-    with (tdir / "pipeline_cycle_profiles_2026.csv").open("r", encoding="utf-8") as f:
-        for row in csv.DictReader(f):
-            rid = row["run_id"]
-            if rid in comp and int(row["run_revision"]) == int(comp[rid]["run_revision"]):
-                idx = rmap[rid]
-                t = int(row["step_idx"])
-                Y[idx, t] = float(row["total_cu"]) - float(comp[rid]["standby_cu"])
-                t_grid[t] = float(row["cycle_frac"])
-
-    s_dense = np.linspace(0.0, 1.0, 1001)
-    nb = 26
-    knots = np.linspace(0.0, 1.0, nb)
-    bw = (1.0 / (nb - 1)) * 1.10
-    D2 = np.diff(np.eye(nb), n=2, axis=0)
-    P_mat = D2.T @ D2
-    la_g = np.linspace(-2.3, 2.3, 31)
-    c_g = np.linspace(-2.2, 2.2, 11)
-    LA, CC = np.meshgrid(la_g, c_g, indexing="ij")
-    la_f, c_f = LA.ravel(), CC.ravel()
-    S_grid = np.power(t_grid[None, :], np.exp(la_f)[:, None])
-    Phi = np.exp(-0.5 * ((S_grid[..., None] - knots) / bw) ** 2)
-    B_d = np.exp(-0.5 * ((s_dense[..., None] - knots) / bw) ** 2)
-
-    d2 = Y[:, 2:] - 2.0 * Y[:, 1:-1] + Y[:, :-2]
-    sig2 = float(np.mean(d2 ** 2) / 6.0)
-    BtB = B_d.T @ B_d + 1e-3 * np.eye(nb)
-    init_mu = 55.0 + 145.0 * np.exp(-0.5 * ((s_dense - 0.25) / 0.06) ** 2) + 155.0 * np.exp(-0.5 * ((s_dense - 0.75) / 0.06) ** 2)
-    init_psi = 105.0 * np.exp(-0.5 * ((s_dense - 0.25) / 0.06) ** 2) - 105.0 * np.exp(-0.5 * ((s_dense - 0.75) / 0.06) ** 2)
-    th_mu = np.linalg.solve(BtB, B_d.T @ init_mu)
-    th_psi = np.linalg.solve(BtB, B_d.T @ init_psi)
-    sd_la2 = 0.75 ** 2
-    yn = np.sum(Y ** 2, axis=1, keepdims=True)
-
-    for _ in range(45):
-        Gp = np.einsum("mtb,b->mt", Phi, th_mu) + c_f[:, None] * np.einsum("mtb,b->mt", Phi, th_psi)
-        ll = -0.5 * (yn + np.sum(Gp ** 2, axis=1)[None, :] - 2.0 * (Y @ Gp.T)) / sig2
-        lp = -0.5 * (la_f ** 2 / sd_la2 + c_f ** 2)
-        lp -= special.logsumexp(lp)
-        lpo = ll + lp[None, :]
-        lpo -= special.logsumexp(lpo, axis=1, keepdims=True)
-        W = np.exp(lpo)
-        wm = np.mean(W, axis=0)
-        sd_la2 = float(np.sum(wm * la_f ** 2) + 1e-4)
-        Ws = np.sum(W, axis=0)
-        WY = W.T @ Y
-        H00 = np.einsum("m,mtb,mtc->bc", Ws, Phi, Phi) + 0.30 * P_mat
-        H01 = np.einsum("m,mtb,mtc->bc", Ws * c_f, Phi, Phi)
-        H11 = np.einsum("m,mtb,mtc->bc", Ws * (c_f ** 2), Phi, Phi) + 0.30 * P_mat
-        r0 = np.einsum("mt,mtb->b", WY, Phi)
-        r1 = np.einsum("mt,mtb->b", WY * c_f[:, None], Phi)
-        sol = np.linalg.solve(np.block([[H00, H01], [H01.T, H11]]), np.concatenate([r0, r1]))
-        th_mu, th_psi = sol[:nb], sol[nb:]
-        Gp2 = np.einsum("mtb,b->mt", Phi, th_mu) + c_f[:, None] * np.einsum("mtb,b->mt", Phi, th_psi)
-        sig2 = float(np.sum(W * (yn + np.sum(Gp2 ** 2, axis=1)[None, :] - 2.0 * (Y @ Gp2.T))) / Y.size)
-
-    p_sync = float(np.max(B_d @ (th_mu + float(wm @ c_f) * th_psi)))
-    p_bar = float(np.mean(Y))
-    return p_sync, p_sync / p_bar
+def _extract_zips(work):
+    tdir = work / "t_extract"
+    gdir = work / "g_extract"
+    with zipfile.ZipFile(TASK_DIR / "target.zip") as zf:
+        zf.extractall(tdir)
+    if (tdir / "target").is_dir():
+        tdir = tdir / "target"
+    with zipfile.ZipFile(TASK_DIR / "golden.zip") as zf:
+        zf.extractall(gdir)
+    return tdir, gdir
 
 
-def _verify_step2(tdir, c_risk):
-    reg = json.loads((tdir / "clearing_stream_registry_2026.json").read_text(encoding="utf-8"))
-    active = {s["stream_id"] for s in reg["streams"] if s["stream_status"] == "ACTIVE_PRODUCTION"}
-    assert len(active) == 800, f"Expected 800 active streams, got {len(active)}"
-    T_hor = float(reg["monitoring_window_hours"])
+def _solve_simplex_qp_independent(N_mat, V_mat):
+    """Independent SLSQP column-simplex solver minimizing ||N - Pi @ V||_F^2."""
+    L, T = N_mat.shape
+    G = V_mat.shape[0]
+    if L == 1:
+        return np.ones((1, G), dtype=float)
+    sc = max(1.0, float(np.mean(V_mat)))
+    Ns, Vs = N_mat / sc, V_mat / sc
 
-    dedup = {}
-    with (tdir / "adaptive_risk_monitor_2026.csv").open("r", encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            sid = r["stream_id"]
-            if sid not in active:
+    def obj(x):
+        Pi = x.reshape(L, G)
+        r = Pi @ Vs - Ns
+        return 0.5 * float(np.sum(r * r))
+
+    def grad(x):
+        Pi = x.reshape(L, G)
+        r = Pi @ Vs - Ns
+        return (r @ Vs.T).ravel()
+
+    x0 = np.full(L * G, 1.0 / L, dtype=float)
+    cons = [{"type": "eq", "fun": lambda x, g=g: float(np.sum(x.reshape(L, G)[:, g]) - 1.0)} for g in range(G)]
+    bounds = [(0.0, 1.0)] * (L * G)
+    res = minimize(obj, x0, jac=grad, method="SLSQP", bounds=bounds, constraints=cons, options={"ftol": 1e-12, "maxiter": 600})
+    Pi = np.clip(res.x.reshape(L, G), 0.0, 1.0)
+    Pi /= Pi.sum(axis=0, keepdims=True)
+    return Pi
+
+
+def _geks_fisher_independent(P_mat, Q_mat):
+    """Independent 32-month transitive GEKS-Fisher index series."""
+    K, T = P_mat.shape
+    log_F = np.zeros((T, T), dtype=float)
+    for s in range(T):
+        ps, qs = P_mat[:, s], Q_mat[:, s]
+        for t in range(T):
+            if s == t:
                 continue
-            key = (sid, int(r["event_seq"]))
-            ing = r["ingest_utc"]
-            if key not in dedup or ing > dedup[key][2]:
-                dedup[key] = (float(r["obs_hour"]), float(r["risk_index"]), ing)
-
-    by_s = {sid: [] for sid in active}
-    for (sid, seq), (oh, rx, _) in dedup.items():
-        by_s[sid].append((seq, oh, rx))
-
-    all_x, all_xp, all_dt = [], [], []
-    first_x, first_t, last_x, last_rem = [], [], [], []
-    zero_n = 0
-    for sid in sorted(active):
-        recs = sorted(by_s[sid], key=lambda x: x[0])
-        if not recs:
-            zero_n += 1
-            continue
-        ts = np.array([x[1] for x in recs])
-        vs = np.array([x[2] for x in recs])
-        first_t.append(ts[0])
-        first_x.append(vs[0])
-        last_x.append(vs[-1])
-        last_rem.append(T_hor - ts[-1])
-        if len(recs) >= 2:
-            all_dt.append(np.diff(ts))
-            all_xp.append(vs[:-1])
-            all_x.append(vs[1:])
-
-    all_x = np.concatenate(all_x)
-    all_xp = np.concatenate(all_xp)
-    all_dt = np.concatenate(all_dt)
-    first_x = np.array(first_x)
-    first_t = np.array(first_t)
-    last_x = np.array(last_x)
-    last_rem = np.array(last_rem)
-
-    G = 75
-    grid = np.linspace(-4.8, 5.6, G)
-    h = grid[1] - grid[0]
-    ip = np.clip(np.round((all_xp - grid[0]) / h).astype(int), 0, G - 1)
-    ic = np.clip(np.round((all_x - grid[0]) / h).astype(int), 0, G - 1)
-    if0 = np.clip(np.round((first_x - grid[0]) / h).astype(int), 0, G - 1)
-    ilast = np.clip(np.round((last_x - grid[0]) / h).astype(int), 0, G - 1)
-
-    def nll(p):
-        m_, lt, ls, ll0, g_ = p
-        if abs(m_) > 4.0 or lt < -4.0 or lt > 4.0 or ls < -2.5 or ls > 2.5:
-            return 1e12
-        th, sd, l0 = np.exp(lt), np.exp(ls), np.exp(ll0)
-        lpi = -0.5 * ((grid - m_) / sd) ** 2
-        lpi -= np.max(lpi)
-        pi = np.exp(lpi)
-        pi /= pi.sum()
-        spi = np.sqrt(pi)
-        Dr = th * (sd ** 2) / (h ** 2)
-        rup = np.exp(0.5 * (lpi[1:] - lpi[:-1]))
-        dq = np.zeros(G)
-        dq[:-1] -= Dr * rup
-        dq[1:] -= Dr / rup
-        lam_g = l0 * np.exp(np.clip(g_ * grid, -20.0, 20.0))
-        ev, evec = linalg.eigh_tridiagonal(dq - lam_g, np.full(G - 1, Dr))
-        tot = 0.0
-        for st in range(0, len(all_dt), 5000):
-            ed = min(len(all_dt), st + 5000)
-            ex = np.exp(all_dt[st:ed, None] * ev[None, :])
-            kern = np.sum(evec[ip[st:ed]] * evec[ic[st:ed]] * ex, axis=1)
-            dens = (spi[ic[st:ed]] / np.maximum(1e-300, spi[ip[st:ed]])) * kern * (lam_g[ic[st:ed]] / h)
-            tot -= float(np.sum(np.log(np.maximum(1e-300, dens))))
-        c_pi = spi @ evec
-        k0 = np.sum((c_pi[None, :] * evec[if0]) * np.exp(first_t[:, None] * ev[None, :]), axis=1)
-        tot -= float(np.sum(np.log(np.maximum(1e-300, spi[if0] * k0 * (lam_g[if0] / h)))))
-        kr = np.sum((evec[ilast] * c_pi[None, :]) * np.exp(last_rem[:, None] * ev[None, :]), axis=1)
-        tot -= float(np.sum(np.log(np.maximum(1e-300, kr / np.maximum(1e-300, spi[ilast])))))
-        if zero_n > 0:
-            tot -= zero_n * np.log(max(1e-300, float(np.sum((c_pi ** 2) * np.exp(ev * T_hor)))))
-        return tot
-
-    res = optimize.minimize(nll, np.array([0.02, 0.35, 0.0, -3.15, 1.38]), method="L-BFGS-B", options={"ftol": 1e-9, "gtol": 1e-3, "maxiter": 40})
-    mf, sdf = float(res.x[0]), float(np.exp(res.x[2]))
-    z = (c_risk - mf) / sdf
-    p_stat = float(stats.norm.sf(z))
-    ex_stat = float(sdf * (stats.norm.pdf(z) - z * p_stat))
-    return p_stat, ex_stat
+            pt, qt = P_mat[:, t], Q_mat[:, t]
+            ok = np.isfinite(ps) & np.isfinite(pt) & (qs > 0) & (qt > 0)
+            num_l = float(np.sum(pt[ok] * qs[ok]))
+            den_l = float(np.sum(ps[ok] * qs[ok]))
+            num_p = float(np.sum(pt[ok] * qt[ok]))
+            den_p = float(np.sum(ps[ok] * qt[ok]))
+            f_st = math.sqrt((num_l / den_l) * (num_p / den_p))
+            log_F[s, t] = math.log(f_st)
+    log_I = np.mean(log_F, axis=0)
+    log_I -= log_I[0]
+    return np.exp(log_I)
 
 
-def _verify_step3(tdir, c_burst):
-    conn = sqlite3.connect(str(tdir / "clearing_buffer_audit_2026.sqlite"))
-    rows = conn.execute("SELECT interval_idx, audit_version, settled_buffered_load_cu, audit_status FROM interval_load_restatements").fetchall()
-    conn.close()
-    latest = {}
-    for idx, ver, val, st in rows:
-        if idx not in latest or ver > latest[idx][0]:
-            latest[idx] = (ver, float(val), st)
-    restated = {idx: v[1] for idx, v in latest.items() if v[2] == "FINALIZED"}
-    assert len(restated) == 145
+def _fit_imperfect_gt_mle_independent(df_pq):
+    """Independent BFGS Vansteelandt-Xie imperfect-assay group-testing MLE using sample-standardized patient_age_years."""
+    df_pq = df_pq.sort_values(["lab_name", "pool_id", "specimen_seq"], kind="mergesort").reset_index(drop=True)
+    ages = df_pq["patient_age_years"].to_numpy(dtype=float)
+    age_mu, age_sd = float(np.mean(ages)), float(np.std(ages))
+    age_std = (ages - age_mu) / age_sd
 
-    prod = {}
-    with (tdir / "buffered_settlement_load_2026.csv").open("r", encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            if r["record_channel"] != "PRODUCTION":
-                continue
-            val = float(r["buffered_load"])
-            if r["interval_utc"] < "2026-08-01T00:00:00Z":
-                val /= 10.0
-            prod[int(r["interval_idx"])] = val
-    T = len(prod)
-    assert T == 20000
-    Y = np.array([restated.get(i, prod[i]) for i in range(T)], dtype=float)
+    X = np.column_stack([
+        np.ones(len(df_pq), dtype=float),
+        age_std,
+        df_pq["ward_acuity_score"].to_numpy(dtype=float),
+        df_pq["regional_ili_index"].to_numpy(dtype=float),
+        df_pq["urgent_triage_flag"].to_numpy(dtype=float),
+    ])
+    pids = df_pq["pool_id"].to_numpy()
+    ch = np.flatnonzero(pids[1:] != pids[:-1]) + 1
+    starts = np.concatenate([[0], ch])
+    ends = np.concatenate([ch, [len(df_pq)]])
+    Z = df_pq["stage1_pool_positive"].to_numpy(dtype=float)[starts]
 
-    # Independent sample-ACF spectral factorization -> max-kurtosis initialization -> Shifted-Gamma MLE
-    Yc = Y - np.mean(Y)
-    acov = np.array([float(np.dot(Yc[: T - k], Yc[k:]) / T) for k in range(4)])
-    poly = np.concatenate([acov[:0:-1], acov])
-    inside = [r for r in np.roots(poly) if abs(r) < 1.0]
-    rr = [r.real for r in inside if abs(r.imag) < 1e-6]
-    rc = [r for r in inside if abs(r.imag) >= 1e-6]
-    cp = [rc[0], np.conj(rc[0])]
-    h_max = np.real(np.poly([1.0 / r for r in rr] + [1.0 / r for r in cp]))
-    h_max /= h_max.sum()
+    def nll(theta):
+        beta = theta[:5]
+        se = float(expit(theta[5]))
+        sp = float(expit(theta[6]))
+        p = np.clip(expit(X @ beta), 1e-12, 1.0 - 1e-12)
+        csum = np.concatenate([[0.0], np.cumsum(np.log(1.0 - p))])
+        p_neg = np.exp(csum[ends] - csum[starts])
+        q = np.clip(se * (1.0 - p_neg) + (1.0 - sp) * p_neg, 1e-12, 1.0 - 1e-12)
+        return -float(np.sum(Z * np.log(q) + (1.0 - Z) * np.log(1.0 - q)))
 
-    Y_fft = np.fft.rfft(Y)
-    trim = 100
-    T_eff = T - 2 * trim
-
-    def unpack(u_r):
-        u = np.concatenate([[0.0], u_r])
-        u -= np.max(u)
-        h = np.exp(u)
-        return h / np.sum(h)
-
-    def nll(par):
-        h = unpack(par[:3])
-        Hf = np.fft.rfft(h, n=T)
-        if np.min(np.abs(Hf)) < 1e-4:
-            return 1e12
-        X = np.fft.irfft(Y_fft / Hf, n=T)[trim:-trim]
-        loc = par[3]
-        k = np.exp(np.clip(par[4], -4.0, 4.0))
-        sc = np.exp(np.clip(par[5], -4.0, 6.0))
-        z = X - loc
-        zm = float(np.min(z))
-        if zm <= 1e-4:
-            return 1e12 + 1e5 * (1e-4 - zm)
-        la = np.log(np.maximum(np.abs(Hf), 1e-12))
-        ml = (la[0] + la[-1] + 2.0 * np.sum(la[1:-1])) / T
-        ll = float(np.sum((k - 1.0) * np.log(z) - z / sc) - T_eff * (k * np.log(sc) + special.gammaln(k)) - T_eff * ml)
-        return -ll
-
-    X0 = np.fft.irfft(Y_fft / np.fft.rfft(h_max, n=T), n=T)[trim:-trim]
-    p0 = np.concatenate([np.log(h_max[1:] / h_max[0]), [float(np.min(X0)) - 2.0, np.log(0.55), np.log(42.0)]])
-    r = optimize.minimize(nll, p0, method="Nelder-Mead", options={"maxiter": 600, "xatol": 1e-4, "fatol": 1e-3})
-    r = optimize.minimize(nll, r.x, method="L-BFGS-B", options={"ftol": 1e-10, "gtol": 1e-3, "maxiter": 40})
-    h_hat = unpack(r.x[:3])
-    X_hat = np.fft.irfft(Y_fft / np.fft.rfft(h_hat, n=T), n=T)[trim:-trim]
-    return float(np.mean(X_hat > c_burst)), float(np.mean(np.maximum(0.0, X_hat - c_burst)))
+    x0 = np.array([-3.0, 0.7, 1.8, 0.7, 1.2, 2.0, 2.2], dtype=float)
+    res = minimize(nll, x0, method="BFGS", options={"gtol": 1e-7, "maxiter": 500})
+    beta = res.x[:5]
+    se = float(expit(res.x[5]))
+    sp = float(expit(res.x[6]))
+    return beta, se, sp, age_mu, age_sd
 
 
-def main():
-    td = Path(__file__).resolve().parent.parent
-    tdir = td / "target"
-    gdir = td / "golden"
+def verify():
+    work = Path(tempfile.mkdtemp(prefix="verify-task4-"))
+    try:
+        tdir, gdir = _extract_zips(work)
 
-    pdf_txt = subprocess.run(["pdftotext", "-layout", str(tdir / "SAP-2027_statistical_assurance_policy.pdf"), "-"], capture_output=True, text=True, check=True).stdout
-    assert "31 December 2026" in pdf_txt and "Burst-Elastic Compute" in pdf_txt and "178.0" in pdf_txt
-    wb_tr = openpyxl.load_workbook(tdir / "deployment_tracks_2027.xlsx", data_only=True)["Ratified_Nov2026"]
-    c_lo, c_hi = float(wb_tr["D6"].value), float(wb_tr["D7"].value)
-    r_lo, r_hi = float(wb_tr["D13"].value), float(wb_tr["D14"].value)
-    exp_mult = float(wb_tr["B22"].value)
-    c_risk = float(wb_tr["B23"].value)
-    c_burst = float(wb_tr["B24"].value)
+        # Read quotes & protocol rules
+        quotes = json.loads((tdir / "consortium_equipment_quotes_fy27.json").read_text(encoding="utf-8"))
+        cap_ceiling = float(quotes["screening_protocol"]["single_facility_capital_ceiling_jpy_m"])
+        max_k = int(quotes["screening_protocol"]["max_dorfman_pool_size"])
+        capex_by = {r["lab_name"]: float(r["capex_jpy_m"]) for r in quotes["member_laboratories"]}
+        wells_by = {r["lab_name"]: float(r["annual_reaction_wells_fy27"]) for r in quotes["member_laboratories"]}
+        labs = sorted(capex_by.keys())
+        tiers = ["Tertiary_Oncology_Transplant", "Regional_Acute_Inpatient", "Community_Outpatient"]
+        l_idx = {l: i for i, l in enumerate(labs)}
+        t_idx = {t: i for i, t in enumerate(tiers)}
 
-    p_sync, kappa = _verify_step1(tdir)
-    p_stat, ex_stat = _verify_step2(tdir, c_risk)
-    p_burst, ex_burst = _verify_step3(tdir, c_burst)
-    exp_m = exp_mult * p_stat * ex_burst
+        # Step 1: Intakes (NFKC district_id + latest pull_date) + Multi-hop Transfers + Clinic Mergers + Referrals + 54 FY27 Commitments
+        latest_in = {}
+        with open(tdir / "lab_specimen_intakes_fy24_fy26.csv", encoding="utf-8") as f:
+            for row in csv.DictReader(f):
+                bid = row["batch_id"]
+                pd_str = row["pull_date"]
+                d_norm = unicodedata.normalize("NFKC", row["district_id"])
+                if bid not in latest_in or pd_str > latest_in[bid][0]:
+                    latest_in[bid] = (pd_str, row["lab_name"], d_norm, row["intake_month"], int(row["specimens_received"]))
 
-    g_json = json.loads((gdir / "yarra_2027_meridian9_mandate.json").read_text(encoding="utf-8"))
-    wb_g = openpyxl.load_workbook(gdir / "yarra_2027_meridian9_forecast.xlsx", data_only=True)
-    ws_e = wb_g["Executive_Mandate"]
+        latest_tr = {}
+        with open(tdir / "interlab_courier_transfers_fy24_fy26.csv", encoding="utf-8") as f:
+            for row in csv.DictReader(f):
+                tid = row["transfer_id"]
+                pd_str = row["pull_date"]
+                if tid not in latest_tr or pd_str > latest_tr[tid][0]:
+                    latest_tr[tid] = (pd_str, row["origin_lab"], row["receiving_lab"], row["district_id"], row["transfer_month"], int(row["specimens_transferred"]))
 
-    diffs = {
-        "P_sync": abs(p_sync - g_json["primary_2027_forecasts"]["synchronized_peak_compute_cu"]["unrounded"]),
-        "kappa_sync": abs(kappa - g_json["primary_2027_forecasts"]["compute_peak_factor_kappa_sync"]["unrounded"]),
-        "P_stat": abs(p_stat - g_json["primary_2027_forecasts"]["stationary_risk_exceedance_p_stat"]["unrounded"]),
-        "E_stat": abs(ex_stat - g_json["primary_2027_forecasts"]["stationary_expected_excess_risk_e_stat"]["unrounded"]),
-        "P_burst": abs(p_burst - g_json["primary_2027_forecasts"]["unbuffered_burst_breach_prob_p_burst"]["unrounded"]),
-        "E_burst": abs(ex_burst - g_json["primary_2027_forecasts"]["unbuffered_expected_excess_load_cu"]["unrounded"]),
-        "Exposure_M": abs(exp_m - g_json["operating_axes"]["annual_sla_loss_exposure_aud_m"]["unrounded"]),
-        "XLSX_kappa": abs(kappa - float(ws_e["B8"].value)),
-        "XLSX_exp": abs(exp_m - float(ws_e["B9"].value)),
-    }
-    max_diff = max(diffs.values())
-    assert max_diff < 1e-4, f"Verifier drift too large: {diffs}"
-    assert c_lo <= kappa < c_hi, f"kappa {kappa} outside [{c_lo}, {c_hi})"
-    assert r_lo <= exp_m < r_hi, f"exposure {exp_m} outside [{r_lo}, {r_hi})"
-    assert g_json["rollout_determination"]["status"] == "AUTHORIZED"
-    assert ws_e["B10"].value == "AUTHORIZED"
+        months = sorted({v[3] for v in latest_in.values()})
+        m_idx = {m: i for i, m in enumerate(months)}
+        dists = sorted({v[2] for v in latest_in.values()})
+        d_idx = {d: i for i, d in enumerate(dists)}
 
-    print(
-        f"VERIFY PASS (independent recompute): P_sync={p_sync:.2f}, kappa={kappa:.4f}, "
-        f"P_stat={p_stat:.5f}, E_stat={ex_stat:.5f}, P_burst={p_burst:.5f}, E_burst={ex_burst:.4f}, "
-        f"exp={exp_m:.4f}M | max_diff={max_diff:.2e}"
-    )
+        N_org = np.zeros((len(labs), len(dists), len(months)), dtype=float)
+        for _, ln, dn, ym, q in latest_in.values():
+            N_org[l_idx[ln], d_idx[dn], m_idx[ym]] += q
+        for _, orig, recv, dn, ym, q in latest_tr.values():
+            N_org[l_idx[orig], d_idx[dn], m_idx[ym]] += q
+            N_org[l_idx[recv], d_idx[dn], m_idx[ym]] -= q
+
+        merger_tier = {}
+        with open(tdir / "prefectural_clinic_mergers_fy25.tsv", encoding="utf-8") as f:
+            for row in csv.DictReader(f, delimiter="\t"):
+                merger_tier[row["legacy_clinic_id"]] = row["clinical_tier"]
+
+        V_dist = np.zeros((len(dists), 3, len(months)), dtype=float)
+        with open(tdir / "prefectural_clinic_referrals_fy24_fy26.tsv", encoding="utf-8") as f:
+            for row in csv.DictReader(f, delimiter="\t"):
+                ct = row["clinical_tier"]
+                if ct == "UNASSIGNED_LEGACY":
+                    ct = merger_tier[row["clinic_id"]]
+                V_dist[d_idx[row["district_id"]], t_idx[ct], m_idx[row["referral_month"]]] += int(row["referred_specimens"])
+
+        assert np.max(np.abs(N_org.sum(axis=0) - V_dist.sum(axis=1))) == 0.0, "Catchment conservation broken"
+
+        V_fy27 = np.zeros((len(dists), 3), dtype=float)
+        with open(tdir / "prefectural_fy27_referral_commitments.csv", encoding="utf-8") as f:
+            for row in csv.DictReader(f):
+                V_fy27[d_idx[row["district_id"]], t_idx[row["clinical_tier"]]] = float(row["fy2027_contracted_specimens"])
+
+        base_months = [m_idx[m] for m in months if "2025-12" <= m <= "2026-11"]
+        D_27_arr = np.zeros(len(labs), dtype=float)
+        tier_base = np.zeros((len(labs), 3), dtype=float)
+        for di in range(len(dists)):
+            active_l = [li for li in range(len(labs)) if N_org[li, di, :].sum() > 0]
+            Pi_d = _solve_simplex_qp_independent(N_org[active_l, di, :], V_dist[di, :, :])
+            v_b = V_dist[di, :, :][:, base_months].sum(axis=1)
+            v_27 = V_fy27[di, :]
+            for j, li in enumerate(active_l):
+                tier_base[li] += Pi_d[j] * v_b
+                D_27_arr[li] += float(Pi_d[j] @ v_27)
+        D_27 = {labs[i]: float(D_27_arr[i]) for i in range(len(labs))}
+        t1_osaka = float(tier_base[l_idx["Osaka-Kita"], 0] / tier_base[l_idx["Osaka-Kita"]].sum())
+
+        # Step 2: Invoices (ASSAY_CHARGE + monthly REBATE_CREDIT netting) + GEKS-Fisher over full 32 months
+        skus = [r["assay_sku"] for r in csv.DictReader(open(tdir / "kmdn_assay_catalog_fy24_fy26.csv", encoding="utf-8"))]
+        s_idx = {s: i for i, s in enumerate(skus)}
+        net_spend = np.zeros((len(labs), len(skus), len(months)), dtype=float)
+        C_num = np.zeros((len(labs), len(skus), len(months)), dtype=float)
+        Q_inv = np.zeros((len(labs), len(skus), len(months)), dtype=float)
+        with open(tdir / "external_reference_invoices_fy24_fy26.jsonl", encoding="utf-8") as f:
+            for line in f:
+                rec = json.loads(line)
+                li, ki, ti = l_idx[rec["lab_name"]], s_idx[rec["assay_sku"]], m_idx[rec["invoice_month"]]
+                net_spend[li, ki, ti] += float(rec["line_spend_jpy"])
+                if rec["line_type"] != "REBATE_CREDIT":
+                    q = float(rec["billed_specimens"])
+                    C_num[li, ki, ti] += float(rec["reagent_cost_jpy"]) * q
+                    Q_inv[li, ki, ti] += q
+        P_net = np.where(Q_inv > 0, net_spend / np.maximum(Q_inv, 1.0), np.nan)
+        C_reag = np.where(Q_inv > 0, C_num / np.maximum(Q_inv, 1.0), np.nan)
+        fy26_m = [m_idx[m] for m in months if "2026-04" <= m <= "2026-11"]
+
+        u_27 = {}
+        r_yr = {}
+        t_arr = np.arange(len(months), dtype=float)
+        for i, ln in enumerate(labs):
+            I_geks = _geks_fisher_independent(P_net[i], Q_inv[i])
+            slope = float(np.polyfit(t_arr, np.log(I_geks), 1)[0])
+            r_val = math.exp(12.0 * slope) - 1.0
+            r_yr[ln] = r_val
+            ns = P_net[i, :, :][:, fy26_m] - C_reag[i, :, :][:, fy26_m]
+            qs = Q_inv[i, :, :][:, fy26_m]
+            ok = np.isfinite(ns) & (qs > 0)
+            u26 = float(np.sum(ns[ok] * qs[ok]) / np.sum(qs[ok]))
+            u_27[ln] = u26 * ((1.0 + r_val) ** (14.0 / 12.0))
+
+        # Step 3: Imperfect-assay group-testing MLE on patient_age_years + optimal risk-ordered Dorfman capacity
+        df_pq = pd.read_parquet(tdir / "analyzer_screening_batches_fy24_fy26.parquet")
+        beta, se_hat, sp_hat, age_mu, age_sd = _fit_imperfect_gt_mle_independent(df_pq)
+        ks = np.arange(2, max_k + 1, dtype=float)[:, None]
+        C_27 = {}
+        for ln in labs:
+            sub = df_pq[df_pq["lab_name"] == ln]
+            Xl = np.column_stack([
+                np.ones(len(sub), dtype=float),
+                (sub["patient_age_years"].to_numpy(dtype=float) - age_mu) / age_sd,
+                sub["ward_acuity_score"].to_numpy(dtype=float),
+                sub["regional_ili_index"].to_numpy(dtype=float),
+                sub["urgent_triage_flag"].to_numpy(dtype=float),
+            ])
+            p_m = np.clip(expit(Xl @ beta), 1e-12, 1.0 - 1e-12)[None, :]
+            p_neg_k = (1.0 - p_m) ** ks
+            w_k = (1.0 / ks) + se_hat * (1.0 - p_neg_k) + (1.0 - sp_hat) * p_neg_k
+            w_opt = np.minimum(1.0, np.min(w_k, axis=0))
+            C_27[ln] = wells_by[ln] / float(np.mean(w_opt))
+
+        # Combine & compare against golden CSV, golden PPTX, and figures.json
+        py = {}
+        av = {}
+        for ln in labs:
+            assert capex_by[ln] <= cap_ceiling + 1e-9
+            ov = max(0.0, D_27[ln] - C_27[ln])
+            av[ln] = ov * u_27[ln] / 1e6
+            py[ln] = 100.0 * av[ln] / capex_by[ln]
+        ranked = sorted(labs, key=lambda n: (-py[n], capex_by[n], n))
+        assert ranked[0] == "Kyoto-Sakyo", f"Independent winner {ranked[0]} != Kyoto-Sakyo"
+
+        # Verify against golden.zip CSV
+        csv_rows = list(csv.DictReader(open(gdir / "kansai_fy2027_lab_slate.csv", encoding="utf-8")))
+        assert len(csv_rows) == 11
+        max_rel_err = 0.0
+        for rank_i, row in enumerate(csv_rows):
+            ln = row["lab_name"]
+            assert ln == ranked[rank_i], f"Rank {rank_i+1} mismatch: {ln} vs {ranked[rank_i]}"
+            for got, ref in [
+                (D_27[ln], float(row["fy2027_organic_demand"])),
+                (C_27[ln], float(row["fy2027_effective_capacity"])),
+                (u_27[ln], float(row["fy2027_net_spread_jpy"])),
+                (av[ln], float(row["fy2027_avoided_spend_jpy_m"])),
+                (py[ln], float(row["priority_yield_jpy_m_per_100m"])),
+            ]:
+                rel = abs(got - ref) / max(1.0, abs(ref))
+                max_rel_err = max(max_rel_err, rel)
+                assert rel < 1e-3, f"{ln}: independent {got} vs CSV {ref} (rel {rel})"
+
+        # Verify against figures.json exact precision (< 1e-4 relative)
+        figs = json.loads((HERE / "figures.json").read_text(encoding="utf-8"))
+        exact_diffs = []
+        for s in figs["slate"]:
+            ln = s["lab_name"]
+            exact_diffs.append(abs(D_27[ln] - s["fy2027_organic_demand_exact"]) / s["fy2027_organic_demand_exact"])
+            exact_diffs.append(abs(u_27[ln] - s["fy2027_net_spread_jpy_exact"]) / s["fy2027_net_spread_jpy_exact"])
+            exact_diffs.append(abs(C_27[ln] - s["fy2027_effective_capacity_exact"]) / s["fy2027_effective_capacity_exact"])
+        exact_diffs.append(abs(t1_osaka - figs["step1"]["Osaka_Kita_T1_share"]))
+        exact_diffs.append(abs(sp_hat - figs["step3"]["Assay_Sp"]))
+        exact_diffs.append(abs(r_yr["Kyoto-Sakyo"] - figs["step2"]["Kyoto_Sakyo_r"]))
+        max_exact = max(exact_diffs)
+        assert max_exact < 1e-4, f"Independent exact diff {max_exact} exceeds 1e-4"
+
+        # Verify against golden.zip PPTX text
+        prs = Presentation(str(gdir / "kansai_fy2027_capital_brief.pptx"))
+        txt = "\n".join(
+            sh.text_frame.text for sl in prs.slides for sh in sl.shapes if sh.has_text_frame
+        )
+        assert "Kyoto-Sakyo" in txt, "Kyoto-Sakyo missing from PPTX"
+        assert f"{figs['winner']['priority_yield']:.1f}" in txt and abs(py["Kyoto-Sakyo"] - figs["winner"]["priority_yield"]) < 0.05
+        assert f"{figs['step3']['Assay_Sp']:.4f}" in txt and abs(sp_hat - figs["step3"]["Assay_Sp"]) < 1e-4
+
+        print(
+            f"PASS  verify.py independent recomputation from target.zip & golden.zip: "
+            f"winner={ranked[0]} ({py[ranked[0]]:.2f} vs #2 {ranked[1]} {py[ranked[1]]:.2f}), "
+            f"Se={se_hat:.4f}, Sp={sp_hat:.4f}, max_exact_rel_diff={max_exact:.2e}"
+        )
+        return 0
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(verify())
