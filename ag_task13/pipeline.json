@@ -7,15 +7,15 @@
   "shape": "03",
   "answer_shape": "schedule-capacity",
   "depth_level": 5,
-  "status": "RUNS",
+  "status": "RETURNED",
   "stage": 6,
   "drawn": "2026-12-13",
-  "updated": "2026-12-17",
+  "updated": "2026-12-18",
   "approved": "2026-12-17",
   "core_pass": "CORE PASS level 5 (seed 132028; 5/5 seeds 132028..132032 PASS, 0/1152 Cartesian flips)",
   "precut_exit": 0,
   "template_check_exit": 0,
-  "resume": "/triage-runs ag_task13",
+  "resume": "RETURNED (2026-12-18 Duplicate Review 1): Full rebuild required using real data / genuinely mixed step kinds / non-Gen-2 frame.",
   "returned": [
     {
       "date": "2026-12-16",
@@ -25,6 +25,16 @@
       "review_stage": "Review 2",
       "reward": 36,
       "reason": "Two open estimator choices (row-level Bank C pilot calibration giving 122.20 MW vs module-mean 121.19 MW, and direct log-link MWh fit giving 57,895/78,360 MWh at T100/T120 with zero observed hours >= 33.3 MW per bank) combined to put T120 (CAD 81.17M) ahead of T100 (CAD 81.08M); C_flip was 122.16 MW (+0.97 MW above golden). Resolved in v4 (0/896 flips, +CAD 15.32M on Review 2 combo), then superseded by v5 to eliminate v4 platform-flagged Strategy #36 (Step 1) and solved Step 3 (R257 / near Strategy #29)."
+    },
+    {
+      "date": "2026-12-18",
+      "architecture": "v5",
+      "portal_task_id": "2d026b3c-65e4-403c-9a40-4bccaac5c1f0",
+      "review_stage": "Review 1",
+      "reward": 35,
+      "duplicate": "failed",
+      "verdict": "Rebuild the task",
+      "reason": "Review 1 Send-Back (Duplicate: failed; Stumped/Determinism/Solution/Task-type all passed). Repeats Gen-2 recipe of f8e700dc: schedule_bv_ffr_2028.pdf defines discrete bid tiers + value formula; 3 disjoint generated gap-free hourly streams each hide 1 planted identification trick (SOBI unmixing repeating prior unmixing tasks, intertie 2SLS, Ljung closed-loop gain switching) substituted into tier schedule. Rebuild from real records with mixed step kinds (linkage/reconciliation + stated rule changing how a quantity is counted + at most 1 process-grounded estimation step), dropping tier-table substitution."
     }
   ],
   "judge": {
@@ -75,7 +85,7 @@
       "verdict": "passed",
       "score": 5,
       "run1": 0.35,
-      "run1_strict_missing_files": 0.10,
+      "run1_strict_missing_files": 0.1,
       "run2": null,
       "mean": 0.35,
       "failed_checks": [],
@@ -148,7 +158,7 @@
         "single_response": true,
         "run1_call": "T080 (OFF_CALL vs golden T100)",
         "run1_score_projected": 35.0,
-        "run1_holistic_v6": 0.40,
+        "run1_holistic_v6": 0.4,
         "counterfactual": 35.0,
         "hard_steps_missed": "2 of 3 (Step 1 and Step 2)",
         "spread": "lost 3 results (R2, R3, R5) across 2 deep v6 classes (unfinished_or_dismissed, method_shortcut); 0 catches",
@@ -187,7 +197,7 @@
         "run1_call": "T125 (OFF_CALL vs golden T100)",
         "run1_score_projected": 35.0,
         "run1_holistic_v6": 0.35,
-        "run1_holistic_v6_strict": 0.10,
+        "run1_holistic_v6_strict": 0.1,
         "holistic_v6_verdict": "passed",
         "holistic_v6_score": 5,
         "counterfactual": 35.0,
@@ -203,5 +213,6 @@
       }
     ]
   },
-  "notes": "v5 RUNS triaged -> SUBMIT (2026-12-17): Holistic Audit v6 passed (score 5, Run 1 0.35 substantive / 0.10 strict, 0 failed checks, 0/55 closed strategies); run-triage SUBMIT (35.0 projected / 35.0 counterfactual, OFF_CALL T125 vs T100, 2 of 3 unbanned hard steps missed). Logged R262 reflex for Step 1, emitted quote-asserted '## How is each model stumped?' block in submission.md (stump_block_check PASS 1,294 words, figures_check PASS 228/228). Ready for platform submission confirmation."
+  "notes": "v5 RUNS triaged -> SUBMIT (2026-12-17): Holistic Audit v6 passed (score 5, Run 1 0.35 substantive / 0.10 strict, 0 failed checks, 0/55 closed strategies); run-triage SUBMIT (35.0 projected / 35.0 counterfactual, OFF_CALL T125 vs T100, 2 of 3 unbanned hard steps missed). Logged R262 reflex for Step 1, emitted quote-asserted '## How is each model stumped?' block in submission.md (stump_block_check PASS 1,294 words, figures_check PASS 228/228). Ready for platform submission confirmation.",
+  "portal_id": "2d026b3c-65e4-403c-9a40-4bccaac5c1f0"
 }

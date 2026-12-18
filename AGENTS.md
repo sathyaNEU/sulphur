@@ -43,22 +43,32 @@ Register each from `.agents/agents/<name>.md` with `define_subagent` and launch 
 
 | Subagent | `enable_write_tools` | Role |
 |---|---|---|
-| `stump-architect` | `true` | stages 0 to 2: the core proved in `generator/core.py`, the card, the note, the prompt |
+| `stump-architect` | `true` | stages 0 to 2: reads `portfolio_audit.py brief` first, proves core in `generator/core.py`, card, note, prompt |
+| `duplicate-auditor` | `true` | stage 2 (design mode) and stage 4 / `/approve` (pack mode): cold Fellow-portfolio duplicate & Gen-N recipe audit (`UNIQUE` required) |
 | `determinism-judge` | `true` | the client's Holistic Audit v6: determinism mode at stage 4, holistic mode on the runs |
 | `leak-reader` | `false` | stage 4 and `/leak-check`: reads only a scratch copy of `prompt.txt` and `target/` |
 | `run-triage` | `true` | stage 6: maps both runs' losses, drafts the Valid Stump? answer, routes the build |
 
 ## Mandatory gates (run in every session)
 
-Immediately after `stump-architect` finishes Stage 2 (before committing `DRAWN` or entering Stage 3), run the
-planted-model-race, structural clone, and anti-template gate (`guidelines/client/planted-model-races-2026-12-17.md` and
-`guidelines/client/anti-templating-audit-2026-12-13.md`); stop and redesign if it returns `BLOCK`:
+Before drawing any task (Stage 0 Intake), read the Fellow Portfolio Closure Brief so closed recipes, saturated combine
+archetypes, and spent concept families are avoided up front:
 
 ```bash
+python3 .agents/skills/fingerprint/portfolio_audit.py brief taskNN
+```
+
+Immediately after `stump-architect` finishes Stage 2 (before committing `DRAWN` or entering Stage 3), run the
+universal artifact-truth portfolio duplicate, emergent Gen-N cap, planted-model-race, and anti-template gates AND
+invoke `duplicate-auditor` (`design` mode, requiring `Verdict: UNIQUE` in `duplicate_audit_report.md`); stop and
+redesign on any `BLOCK` or `DUPLICATE_BLOCK`:
+
+```bash
+python3 .agents/skills/fingerprint/portfolio_audit.py check taskNN --enforce
 python3 .agents/skills/fingerprint/template_check.py taskNN
 ```
 
-One command for every free gate (includes `template`, `precut`, `heart`, `surface`, `containers`, etc.):
+One command for every free gate (includes `portfolio`, `template`, `precut`, `heart`, `surface`, `containers`, etc.):
 
 ```bash
 python3 .agents/skills/build-pipeline/gates.py taskNN --full

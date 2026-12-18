@@ -1,0 +1,162 @@
+{
+  "_about": "Permanent Fellow-ID negative corpus of every task returned for Duplicate or Template repetition. Never skipped by portfolio_audit.py or template_check.py; any new draw or rebuild whose behavioral solving signature or returned lesson/concept family repeats an entry here is HARD BLOCKED.",
+  "as_of": "2026-12-18",
+  "fellow_id": "d1b48eec-a3bc-463b-8b68-12075d238b7f",
+  "returned_builds": [
+    {
+      "portal_id": "eb2d6d23",
+      "task": "gen1_audit_eb2d6d23",
+      "architecture": "legacy",
+      "date": "2026-12-13",
+      "return_type": "duplicate_template",
+      "recipe_generation": "gen1_additive_channels",
+      "signature": {
+        "doc_frame": "policy_pdf_plus_param_file",
+        "step_work_multiset": ["estimator_recovery", "estimator_recovery", "estimator_recovery"],
+        "data_topology": "synthetic_disjoint_streams",
+        "combine_archetype": "additive_channel_threshold",
+        "deliverable_archetype": "tabular_plus_xlsx"
+      },
+      "returned_lessons": ["state_dependent_observation_intensity"],
+      "concept_families": ["preferential_state_dependent_sampling"],
+      "reviewer_summary": "Gen-1 house template (coded units + boilerplate cleaning + 3-4 parallel additive channels vs threshold + F1/F2/F3 closeout) plus repeated state-dependent observation intensity lesson."
+    },
+    {
+      "portal_id": "c6f70dbb",
+      "task": "gen1_audit_c6f70dbb",
+      "architecture": "legacy",
+      "date": "2026-12-13",
+      "return_type": "duplicate_template",
+      "recipe_generation": "gen1_additive_channels",
+      "signature": {
+        "doc_frame": "policy_pdf_plus_param_file",
+        "step_work_multiset": ["estimator_recovery", "estimator_recovery", "estimator_recovery"],
+        "data_topology": "synthetic_disjoint_streams",
+        "combine_archetype": "additive_channel_threshold",
+        "deliverable_archetype": "tabular_plus_xlsx"
+      },
+      "returned_lessons": ["state_dependent_observation_intensity"],
+      "concept_families": ["preferential_state_dependent_sampling"],
+      "reviewer_summary": "Gen-1 house template plus repeated state-dependent observation intensity lesson."
+    },
+    {
+      "portal_id": "f8e700dc-1f2c-43ed-894a-b19d77e32a04",
+      "task": "task4",
+      "architecture": "19",
+      "date": "2026-12-17",
+      "return_type": "duplicate_template",
+      "recipe_generation": "gen2_policy_3stream_estimator_factory",
+      "signature": {
+        "doc_frame": "policy_pdf_plus_param_file",
+        "step_work_multiset": ["estimator_recovery", "estimator_recovery", "estimator_recovery"],
+        "data_topology": "synthetic_disjoint_streams",
+        "combine_archetype": "tier_or_dial_substitution",
+        "deliverable_archetype": "tabular_plus_xlsx"
+      },
+      "returned_lessons": [
+        "joint_warped_fpca_amplitude_phase_registration",
+        "preferential_continuous_time_killed_ou_feynman_kac",
+        "non_minimum_phase_causal_buffer_blind_deconvolution"
+      ],
+      "concept_families": [
+        "warped_fpca_registration",
+        "preferential_state_dependent_sampling",
+        "blind_source_unmixing_or_deconvolution"
+      ],
+      "compared_against": [
+        "4b456953-2f2b-421b-96c8-ea3ec25c3a32 (task6 v22)",
+        "2b769a92-a02b-4eb0-aa4a-34423553d9e7 (task23 v2)",
+        "18327116-b08b-4cd9-a922-49bee882e26a (task22 v19)"
+      ],
+      "reviewer_summary": "Policy PDF with required forecasts + 3 disjoint simulated archives (1,600x60, 800x160, 20,000 intervals, N(0,1) risk index) each hiding 1 planted identification trick + tier table + JSON/XLSX."
+    },
+    {
+      "portal_id": "2d026b3c-65e4-403c-9a40-4bccaac5c1f0",
+      "task": "ag_task13",
+      "architecture": "5",
+      "date": "2026-12-18",
+      "return_type": "duplicate_template",
+      "recipe_generation": "gen2_policy_3stream_estimator_factory",
+      "signature": {
+        "doc_frame": "policy_pdf_plus_param_file",
+        "step_work_multiset": ["estimator_recovery", "estimator_recovery", "estimator_recovery"],
+        "data_topology": "synthetic_disjoint_streams",
+        "combine_archetype": "tier_or_dial_substitution",
+        "deliverable_archetype": "tabular_plus_xlsx"
+      },
+      "returned_lessons": [
+        "gaussian_temporal_sobi_unmixing",
+        "endogenous_supply_instrument",
+        "closed_loop_controller_gain_switching"
+      ],
+      "concept_families": [
+        "blind_source_unmixing_or_deconvolution",
+        "supply_endogeneity_2sls_iv",
+        "closed_loop_feedback_control"
+      ],
+      "compared_against": [
+        "f8e700dc-1f2c-43ed-894a-b19d77e32a04 (task4 v19)",
+        "ag_task2 v8 / task23 v2 (unmixing repeat)"
+      ],
+      "reviewer_summary": "Schedule PDF defines discrete bid tiers and value formula; 3 disjoint generated gap-free hourly streams (26,280 hrs each) each hide 1 identification trick (SOBI unmixing repeating prior unmixing tasks, intertie 2SLS, Ljung closed-loop gain switching) substituted into the tier schedule."
+    },
+    {
+      "portal_id": "5f7affd1-e483-4af5-b47c-1263d3a6f585",
+      "task": "ag_task4",
+      "architecture": "5",
+      "date": "2026-12-18",
+      "return_type": "duplicate_template",
+      "recipe_generation": "gen2_policy_3stream_estimator_factory",
+      "signature": {
+        "doc_frame": "policy_pdf_plus_param_file",
+        "step_work_multiset": ["estimator_recovery", "estimator_recovery", "estimator_recovery"],
+        "data_topology": "synthetic_disjoint_streams",
+        "combine_archetype": "tier_or_dial_substitution",
+        "deliverable_archetype": "tabular_plus_xlsx"
+      },
+      "returned_lessons": [
+        "predetermined_regressor_feedback_strict_exogeneity_bias",
+        "proximal_negative_control_bridge_confounding",
+        "rational_expectations_storage_euler"
+      ],
+      "concept_families": [
+        "dynamic_panel_predetermined_gmm",
+        "proximal_negative_control_bridge",
+        "rational_expectations_storage_euler"
+      ],
+      "compared_against": [
+        "f8e700dc-1f2c-43ed-894a-b19d77e32a04 (task4 v19)"
+      ],
+      "reviewer_summary": "Charter PDF + parameter JSON define 8 statutory tiers and a welfare formula; 3 disjoint generated panels (24,000 rows, 22,000 parcels, 24x240 months) each fail usual estimators and recover 1 planted parameter via named GMM, substituted into the charter formula to pick CZK 30."
+    },
+    {
+      "portal_id": "e10c0e38-bbd8-4a03-92f1-6afb6ad24915",
+      "task": "ag_task15",
+      "architecture": "2",
+      "date": "2026-12-18",
+      "return_type": "duplicate_template",
+      "recipe_generation": "gen2_policy_3stream_estimator_factory",
+      "signature": {
+        "doc_frame": "policy_pdf_plus_param_file",
+        "step_work_multiset": ["estimator_recovery", "estimator_recovery", "estimator_recovery"],
+        "data_topology": "synthetic_disjoint_streams",
+        "combine_archetype": "gate_band_go_hold_stop",
+        "deliverable_archetype": "tabular_plus_xlsx"
+      },
+      "returned_lessons": [
+        "default_specific_consideration_slutsky_asymmetry",
+        "notch_bunching_dominated_region_friction",
+        "choo_siow_transferable_utility_matching"
+      ],
+      "concept_families": [
+        "default_attention_slutsky_choice",
+        "notch_or_kink_bunching_friction",
+        "two_sided_matching_equilibrium"
+      ],
+      "compared_against": [
+        "f8e700dc-1f2c-43ed-894a-b19d77e32a04 (task4 v19)"
+      ],
+      "reviewer_summary": "Charter PDF + parameter workbook define 3 gates and GO/HOLD/STOP; 3 disjoint generated exports (64,000 sessions, 120,000 baskets, 5,184 matches with 0.4965/0.4952 elasticities vs exact 0.5/0.5) each hide 1 planted structural method (DSC, notch bunching, Choo-Siow), substituted into gates."
+    }
+  ]
+}

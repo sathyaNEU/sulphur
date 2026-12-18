@@ -5,11 +5,15 @@ description: "The anti-repeat guard: every build has a fingerprint card under ca
 
 # Fingerprint
 
-> **MANDATORY GATE (2026-12-17): ZERO DUPLICATES, TEMPLATES, OR PLANTED CONTESTS**
-> `template_check.py` enforces hard `BLOCK` rules refusing Gen-1 additive channels, the Gen-2 policy-PDF + 3-stream
-> estimator-trick + tier-table recipe, structural clones (7-axis vector + Jaccard >= 0.70 format overlap), label-gamed
-> `combination_structure`, renamed Fellow-ID lesson aliases, homogeneous `step_kinds` / >1 `model_or_estimator_choice`
-> step, and rule-file holdout/BIC/CV model-selection contests (`template.planted_model_race_contest`).
+> **MANDATORY GATE (2026-12-18): UNIVERSAL PORTFOLIO DUPLICATE, EMERGENT GEN-N CAP & COLD AUDITOR**
+> 1. Run `python3 .claude/skills/fingerprint/portfolio_audit.py brief <taskNN>` BEFORE drawing so closed recipes,
+>    saturated combine archetypes, returned builds, and closed concept families are avoided upfront.
+> 2. `portfolio_audit.py check <taskNN> --enforce` and `template_check.py <taskNN>` enforce hard `BLOCK` rules refusing
+>    multi-estimator recipes, step-kind label dishonesty, disjoint stream generators, sterile synthetic grids, returned-
+>    recipe clones, the universal 2-copy Gen-N emergent template cap, broad concept-family repeats, Gen-1/Gen-2 house
+>    recipes, structural clones, and holdout/BIC/CV model-selection contests (`template.planted_model_race_contest`).
+> 3. The cold `duplicate-auditor` subagent audits Stage 2 (`design` mode) and Stage 4 / `/approve` (`pack` mode) against
+>    `corpus/portfolio_digest.md` and requires `Verdict: UNIQUE` in `<taskNN>/duplicate_audit_report.md`.
 
 The cheapest place to stop a repeat is before the first file exists. Everything here is mechanical and free; it
 spawns nothing. A card (`cards/taskNN.json`) records identity, never outcome (status lives in `pipeline.json`),

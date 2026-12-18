@@ -1,6 +1,6 @@
 {
   "task": "ag_task15",
-  "status": "RUNS",
+  "status": "RETURNED",
   "stage": 6,
   "architecture": "v2",
   "doctrine": "throughout",
@@ -154,5 +154,19 @@
   "prompt_rewritten": false,
   "approved": "2026-12-17",
   "loops": 1,
-  "resume": "Route is SUBMIT (Holistic Audit v6 passed, score 5, Run 1 0.36, determinism pinned; triage SUBMIT est. 22-35/100). Paste the five updated blocks from ag_task15/submission.md in order (Final Recommendation, How is each model stumped?, Supplementary Questions, Step-by-Step, Alternative Answers / Paths), upload hearthline_fy2027_relaunch_golden.zip, and confirm platform score to mark SUBMITTED."
+  "resume": "RETURNED (2026-12-18 Duplicate Review 1): Full rebuild required using real data / genuinely mixed step kinds / non-Gen-2 frame.",
+  "portal_id": "e10c0e38-bbd8-4a03-92f1-6afb6ad24915",
+  "updated": "2026-12-18",
+  "returned": [
+    {
+      "date": "2026-12-18",
+      "architecture": "v2",
+      "portal_task_id": "e10c0e38-bbd8-4a03-92f1-6afb6ad24915",
+      "review_stage": "Review 1",
+      "reward": 16,
+      "duplicate": "failed",
+      "verdict": "Rebuild the task",
+      "reason": "Review 1 Send-Back (Duplicate: failed; Stumped/Determinism/Solution/Task-type all passed). Repeats Gen-2 recipe of f8e700dc: hearthline_fy2027_relaunch_charter.pdf + parameter workbook define 3 gates and GO/HOLD/STOP; 3 disjoint generated exports (64,000 sessions, 120,000 baskets, 5,184 matches with 0.4965/0.4952 elasticities vs exact 0.5/0.5) each hide 1 named structural method (DSC, notch bunching, Choo-Siow) substituted into gates for HOLD. Rebuild from real messy commerce/subscription records with mixed step kinds (reconciliation + definition/derivation + at most 1 process-grounded step)."
+    }
+  ]
 }

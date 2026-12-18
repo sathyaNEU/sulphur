@@ -56,6 +56,7 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
 import skeleton  # noqa: E402
+import portfolio_audit  # noqa: E402
 
 
 def _task_dir(arg):
@@ -255,14 +256,16 @@ def _detect_gen2_recipe(card, note_text, prompt_txt, core_txt, sub_txt, docs_txt
     tells = []
     sk = (card or {}).get("skeleton") or {}
     fn_low = [f.lower() for f in target_files]
-    blob = (
+    blob = re.sub(r"[_-]+", " ", (
         str((card or {}).get("driver") or "") + "\n"
         + str((card or {}).get("stump") or "") + "\n"
+        + " ".join(sk.get("lessons") or []) + "\n"
+        + " ".join(sk.get("mechanisms") or []) + "\n"
         + _section(note_text, "Independent steps") + "\n"
         + _section(note_text, "Build brief") + "\n"
-        + sub_txt[:4500] + "\n"
-        + docs_txt[:6000]
-    ).lower()
+        + (sub_txt[:20000] if sub_txt else "") + "\n"
+        + (docs_txt[:12000] if docs_txt else "")
+    )).lower()
 
     # Tell 1: Synthetic policy/governance PDF enumerating 3 target forecasts/quantities
     has_policy_pdf = any(
@@ -270,8 +273,7 @@ def _detect_gen2_recipe(card, note_text, prompt_txt, core_txt, sub_txt, docs_txt
         for f in fn_low
     )
     has_numbered_3_targets = bool(re.search(
-        r"(?:section\s+3\.1.{0,500}section\s+3\.2.{0,500}section\s+3\.3|"
-        r"section\s+2\.1.{0,500}section\s+2\.2.{0,500}section\s+2\.3|"
+        r"(?:section\s+[23]\.1.{0,600}section\s+[23]\.2.{0,600}section\s+[23]\.3|"
         r"4\.\s+[\w\s-]{4,50}.{0,400}5\.\s+[\w\s-]{4,50}.{0,400}6\.\s+[\w\s-]{4,50}|"
         r"required\s+forecasts|target\s+202\d\s+\w+\s+quantities|workstream\s+reliability\s+targets|statutory\s+ranking\s+criterion)",
         blob, re.S,
@@ -282,16 +284,17 @@ def _detect_gen2_recipe(card, note_text, prompt_txt, core_txt, sub_txt, docs_txt
     # Tell 2: 3 disjoint streams each decided by an estimator/identification trick (>=2 model-choice steps)
     skinds = sk.get("step_kinds") or []
     trick_terms = re.findall(
-        r"\b(?:blind\s+deconvolution|non-minimum-phase|warped-fpca|feynman-kac|killed-generator|killed-ou|"
-        r"invariant\s+causal\s+prediction|latent-regime\s+prior-shift|tail[- ]copula|shared-volatility|"
-        r"minimum-volume\s+(?:enclosing\s+)?simplex|power-law\s+(?:network|karst)\s+tomography|directlingam|"
-        r"non-gaussian\s+pml|cumulant\s+gmm|heckman.{0,15}wooldridge|robins\s+(?:longitudinal\s+)?g-(?:formula|method)|"
-        r"proximal\s+negative[- ]control|slutsky\s+asymmetry|choo-siow|notch\s+bunching|storage\s+euler|"
-        r"sobi\s+unmixing|operator-level\s+statistical|inverse\s+problem|spectral\s+factorization)\b",
+        r"\b(?:blind\s+deconvolution|non\s+minimum\s+phase|warped\s+fpca|feynman\s+kac|killed\s+generator|killed\s+ou|"
+        r"invariant\s+causal\s+prediction|latent\s+regime\s+prior\s+shift|tail\s+copula|shared\s+volatility|"
+        r"minimum\s+volume\s+(?:enclosing\s+)?simplex|power\s+law\s+(?:network|karst)\s+tomography|directlingam|"
+        r"non\s+gaussian\s+pml|cumulant\s+gmm|heckman.{0,15}wooldridge|robins\s+(?:longitudinal\s+)?g\s+(?:formula|method)|"
+        r"proximal\s+negative\s+control|slutsky\s+asymmetry|choo\s+siow|notch\s+bunching|storage\s+euler|"
+        r"sobi\s+unmixing|fod\s+gmm|arellano\s+bover|ljung.{0,20}fiml|closed\s+loop.{0,20}gain\s+switching|"
+        r"operator\s+level\s+statistical|inverse\s+problem|spectral\s+factorization|2sls)\b",
         blob,
     )
     has_3_disjoint_streams = bool(re.search(
-        r"(?:three|3)\s+(?:completely\s+)?(?:disjoint|independent)\s+(?:operator-level\s+|environmental\s+|simulated\s+|operational\s+|statistical\s+)?(?:archives?|streams?|pillars?|workstreams?)",
+        r"(?:three|3)\s+(?:completely\s+)?(?:disjoint|independent)\s+(?:operator\s+level\s+|environmental\s+|simulated\s+|operational\s+|statistical\s+)?(?:archives?|streams?|pillars?|workstreams?|panels?|exports?)",
         blob,
     ))
     if (skinds.count("model_or_estimator_choice") >= 2) or (len(set(trick_terms)) >= 3) or (has_3_disjoint_streams and len(set(trick_terms)) >= 2):
@@ -305,23 +308,25 @@ def _detect_gen2_recipe(card, note_text, prompt_txt, core_txt, sub_txt, docs_txt
     if sum([has_cutover, has_sqlite, has_prov_rat]) >= 3:
         tells.append("gen2_layer1_cutover_sqlite_provisional")
 
-    # Tell 4: Ratified tier/band/ceiling table in auxiliary XLSX workbook
-    has_param_xlsx = any(
-        f.endswith(".xlsx") and any(w in f for w in ("parameter", "track", "schedule", "tariff", "envelope", "tier"))
+    # Tell 4: Ratified tier/band/ceiling table in auxiliary XLSX/JSON workbook
+    has_param_file = any(
+        (f.endswith((".xlsx", ".json")) and any(w in f for w in ("parameter", "track", "schedule", "tariff", "envelope", "tier")))
         for f in fn_low
     )
     has_tier_table = bool(re.search(
-        r"(?:tier-?1.{0,120}tier-?2.{0,120}tier-?3|"
+        r"(?:tier\s*1.{0,120}tier\s*2.{0,120}tier\s*3|"
+        r"t025.{0,120}t100.{0,120}t125|"
+        r"eight\s+statutory\s+tiers|go.{0,30}hold.{0,30}stop.{0,80}gate|"
         r"ratified\s+(?:november|october|december|202\d)\s+\w*\s*(?:track|tier|schedule|parameter)|"
-        r"base\s+tranche.{0,100}expansion|cp-0.{0,80}cp-1.{0,80}cp-2|"
+        r"base\s+tranche.{0,100}expansion|cp\s*0.{0,80}cp\s*1.{0,80}cp\s*2|"
         r"annual\s+sla\s+(?:risk|loss)\s+(?:ceiling|exposure))",
         blob, re.S,
     ))
-    if has_param_xlsx and has_tier_table:
+    if has_param_file and has_tier_table:
         tells.append("ratified_tier_table_combine")
 
-    # Tell 5: Multi-world synthetic simulator architecture in core.py (simulate_world1/2/3 or round grid + N(0,1))
-    world_sim_defs = re.findall(r"\bdef\s+(?:simulate|gen|generate)_(?:world|stream|step|archive|pillar)\s*[123]\b", core_txt or "")
+    # Tell 5: Multi-world synthetic simulator architecture in core.py (simulate/build/gen_world/step/stream1/2/3 or round grid + N(0,1))
+    world_sim_defs = re.findall(r"\bdef\s+(?:simulate|build|gen|generate|make|create)_(?:world|stream|step|archive|pillar|panel)\s*_?[1234]\b", core_txt or "")
     is_synth, _ = _is_pure_synthetic(card, note_text, meta)
     has_std_norm_grid = bool(core_txt and re.search(r"\b(?:mu\s*=\s*0\.0|sd_stat\s*=\s*1\.0)\b", core_txt) and re.search(r"\b(?:20000|1600|40000|42000)\b", core_txt))
     if len(set(world_sim_defs)) >= 2 or (is_synth and has_std_norm_grid):
@@ -916,6 +921,14 @@ def evaluate(task_arg, enforce_all=False):
                  % "; ".join(contest_hits),
                  "remove the model-selection contest completely and anchor determinism in pinned business WHAT definitions and how the real operational process works")
 
+    # 11. Universal artifact-truth portfolio duplicate & emergent Gen-N recipe audit (2026-12-18 core upgrade)
+    pa_res = portfolio_audit.evaluate(task, enforce_all=enforce_all)
+    for pf in pa_res["findings"]:
+        if pf["level"] == "BLOCK":
+            add("BLOCK", "template." + pf["rule"], pf["msg"], pf.get("fix") or "", cutover_gen2=True)
+        elif pf["level"] == "WARN":
+            findings.append({"level": "WARN", "rule": "template." + pf["rule"], "msg": pf["msg"], "fix": pf.get("fix") or ""})
+
     return {
         "task": task,
         "arch": skeleton.arch_num(card.get("architecture")),
@@ -983,18 +996,39 @@ def _selftest():
     print("  %s  Arch-11 Gen-1 house-template fixture caught -> parallel=%s, clean=%d/4, closeout=%s" % (
         "PASS" if g1 else "FAIL", bool(p1), len(t1), bool(c1)))
 
-    # Probe 2: task4 v19 (f8e700dc) under strict 2026-12-17 enforcement MUST BLOCK on Gen-2 recipe, combo honesty, structural clone, and skeleton guard
-    r2 = evaluate("task4", enforce_all=True)
-    b2 = {f["rule"] for f in r2["findings"] if f["level"] == "BLOCK"}
-    need2 = {
-        "template.gen2_three_stream_recipe",
-        "template.combo_honesty",
-        "template.structural_clone",
-        "template.skeleton_guard",
+    # Probe 2: Self-contained Gen-2 (f8e700dc / task4 v19) fixture + all 3 returned Gen-2 builds (ag_task13, ag_task4, ag_task15) MUST BLOCK
+    v19_card = {
+        "task": "probe_task4_v19", "architecture": 19, "drawn": "2026-12-17",
+        "deliverables": ["yarra_2027_meridian9_mandate.json", "yarra_2027_meridian9_forecast.xlsx"],
+        "spine": {"source": "generated"},
+        "layer1": ["unit cutover", "sqlite asset register", "PROVISIONAL vs RATIFIED parameter sheet"],
+        "skeleton": {
+            "combination_structure": "single_figure_and_uncertainty_bound",
+            "decision_form": "go_hold_stop_on_figure",
+            "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+            "lessons": ["joint_warped_fpca_amplitude_phase_registration", "preferential_continuous_time_killed_ou_feynman_kac", "non_minimum_phase_causal_buffer_blind_deconvolution"],
+        },
     }
-    g2 = need2 <= b2
+    v19_tfiles = ["sap_2027_policy_standard.pdf", "meridian_tier_parameters.xlsx", "pipeline_registry.sqlite"]
+    v19_note = "## Independent steps\nThree disjoint simulated archives: warped-FPCA registration, Feynman-Kac killed-OU polling, non-minimum-phase blind deconvolution. Section 3.1 .. Section 3.2 .. Section 3.3 Tier-1 .. Tier-2 .. Tier-3."
+    v19_gen2 = _detect_gen2_recipe(v19_card, v19_note, "", "def simulate_world1(): pass\ndef simulate_world2(): pass", "Tier-1 Tier-2 Tier-3", "", v19_tfiles, {})
+    v19_hon = _check_combo_honesty(v19_card, v19_note, "Tier-1 .. Tier-2 annual_sla_exposure = 6.67", "")
+    g2_b_card = {
+        "task": "probe_gen2_v5", "architecture": 5, "drawn": "2026-12-17",
+        "deliverables": ["schedule.csv", "appraisal.xlsx"],
+        "spine": {"source": "generated"},
+        "skeleton": {"lessons": ["predetermined_regressor_feedback_strict_exogeneity_bias", "proximal_negative_control_bridge_confounding", "rational_expectations_storage_euler"]},
+    }
+    g2_b_tells = _detect_gen2_recipe(
+        g2_b_card,
+        "## Independent steps\nSection 2.1 FOD-GMM Arellano-Bover .. Section 2.2 proximal negative control .. Section 2.3 storage euler across eight statutory tiers.",
+        "", "def build_step1(): pass\ndef build_step2(): pass\ndef build_step3(): pass",
+        "Eight statutory tiers", "", ["water_charter.pdf", "tariff_parameters.json"], {},
+    )
+    g2 = len(v19_gen2) >= 4 and bool(v19_hon) and len(g2_b_tells) >= 4
     ok &= g2
-    print("  %s  task4 v19 (f8e700dc) caught on duplicate/anti-template rules -> blocks: %s" % ("PASS" if g2 else "FAIL", ", ".join(sorted(b2))))
+    print("  %s  Gen-2 self-contained fixtures caught (v19=%d/6, hon=%s, v5=%d/6)" % (
+        "PASS" if g2 else "FAIL", len(v19_gen2), bool(v19_hon), len(g2_b_tells)))
 
     # Probe 3: Synthetic Gen-1 ff19f7b8/60f7ae51 clone MUST BLOCK on parallel_channels + cleaning + closeout
     fake_card = {

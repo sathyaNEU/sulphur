@@ -2,10 +2,10 @@
   "task": "ag_task4",
   "architecture": "v5",
   "doctrine": "throughout",
-  "status": "SUBMITTED",
+  "status": "RETURNED",
   "stage": 7,
   "stage_name": "submit",
-  "updated": "2026-12-17",
+  "updated": "2026-12-18",
   "ready_at": "2026-12-17",
   "prompt_rewritten": false,
   "domain": "urban-regional-science",
@@ -105,6 +105,16 @@
       "repair": "reroot",
       "fork": "Wide middle-band (1,1,1) call tolerance + stated-institution textbook parametric MLE (R258) + accidental macro-correlation proxy on heterogeneous sectoral volatility",
       "move": "Retired Rijn-Schie Deltalijn world and re-rooted ag_task4 cleanly to Architecture v5 in a fresh Urban & Regional Science world (Prague & Central Bohemia VLMURA, CZK), fresh subdomain (municipal-service-demand-resource-allocation), fresh non-additive discrete policy-dial optimization (multiplicative_or_ratio_composition / pick_one_of_few_options), and three genuinely open asymptotic econometric identification traps (predetermined_regressor_feedback_strict_exogeneity_bias, proximal_negative_control_bridge_confounding, rational_expectations_storage_euler) with zero prose hints and 0/2,744 Cartesian flips."
+    },
+    {
+      "date": "2026-12-18",
+      "architecture": "v5",
+      "portal_task_id": "5f7affd1-e483-4af5-b47c-1263d3a6f585",
+      "review_stage": "Review 1",
+      "reward": 35,
+      "duplicate": "failed",
+      "verdict": "Rebuild the task",
+      "reason": "Review 1 Send-Back (Duplicate: failed; Stumped/Determinism/Solution/Task-type all passed). Repeats Gen-2 recipe of f8e700dc: charter PDF + parameter JSON define 8 statutory tiers + welfare formula; 3 disjoint generated panels (24,000 rows, 22,000 parcels, 24x240 months) each fail usual estimators and recover 1 planted parameter via named GMM (1.695, 2.869, 5.361) substituted into charter formula for CZK 30. Rebuild from real/realistic messy records with mixed step kinds (policy/contract rule applied to messy records + cross-source reconciliation + projection/allocation step)."
     }
   ],
   "runs": {
@@ -198,6 +208,7 @@
       "report": "runs/holistic_check_v6.md"
     }
   ],
-  "resume": "SUBMITTED (Architecture v5, 2026-12-17): Submitted CZK 30 per cubic meter (run 1 projected 35.0/100, Holistic Audit v6 PASSED 5/5, 0 must_fix, 2 of 3 hard steps missed for empirically refuted reasons). Awaiting platform review verdict (APPROVED or RETURNED).",
-  "submitted": "2026-12-17"
+  "resume": "RETURNED (2026-12-18 Duplicate Review 1): Full rebuild required using real data / genuinely mixed step kinds / non-Gen-2 frame.",
+  "submitted": "2026-12-17",
+  "portal_id": "5f7affd1-e483-4af5-b47c-1263d3a6f585"
 }

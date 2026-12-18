@@ -30,8 +30,17 @@ no Run 2 exists).
    real domain distributions, empirical scale, cross-table accounting/physical conservation, organic entity lifecycles,
    and authentic operational mess (`dataset-generation` Section 2). NEVER bolt together disjoint `simulate_world1/2/3`
    mini-generators or textbook `N(0,1)` round grids (`construction_tells.py` FAIL).
-4. Enforced mechanically as hard `BLOCK`s by `python3 .claude/skills/fingerprint/template_check.py taskNN` and
-   `python3 .claude/skills/stumping/construction_tells.py taskNN`.
+4. **Universal portfolio & emergent-recipe enforcement (2026-12-18 core upgrade):**
+   - At Stage 0 Intake (before choosing any idea), run `python3 .claude/skills/fingerprint/portfolio_audit.py brief taskNN`
+     so every closed solving recipe, saturated combine archetype, returned duplicate build, and closed broad concept
+     family across our Fellow ID is known upfront.
+   - Mechanically enforced as hard `BLOCK`s by `python3 .claude/skills/fingerprint/portfolio_audit.py check taskNN --enforce`
+     (actual per-step work classification, step-kind honesty, disjoint-generator ban, sterile-synthetic-grid ban,
+     returned-recipe blocklist, universal Gen-N 2-copy emergent-recipe cap, and broad concept-family closure),
+     `python3 .claude/skills/fingerprint/template_check.py taskNN`, and `python3 .claude/skills/stumping/construction_tells.py taskNN`.
+   - Independently audited by the cold `duplicate-auditor` subagent at **Stage 2** (`design` mode, before building any
+     pack) AND **Stage 4 / `/approve`** (`pack` mode, before upload), requiring `Verdict: UNIQUE` in
+     `<task>/duplicate_audit_report.md`.
 
 ## The client's bar (the spec of 2026-12-07 + 2026-12-17)
 

@@ -7,18 +7,23 @@ effort: medium
 
 # /approve
 
-> **MANDATORY REFUSAL GATE (2026-12-17): ZERO DUPLICATES, TEMPLATES, OR PLANTED CONTESTS**
-> **REFUSE APPROVAL IMMEDIATELY** if `template_check.py` returns `BLOCK` (Gen-1/Gen-2 house template, structural clone,
-> Fellow-ID banned lesson or alias, homogeneous step kinds / >1 model-choice step, label-gamed combination structure, or
-> holdout/BIC/CV model-selection contest) or if `construction_tells.py` flags disjoint stream simulators / textbook random
-> round grids.
+> **MANDATORY REFUSAL GATE (2026-12-18): UNIVERSAL PORTFOLIO DUPLICATE & EMERGENT-RECIPE REFUSAL**
+> **REFUSE APPROVAL IMMEDIATELY** if `portfolio_audit.py check <task> --enforce` returns `BLOCK` (multi-estimator
+> recipe, step-kind dishonesty, disjoint stream generators, sterile synthetic grids, returned-recipe clone, universal
+> Gen-N emergent template cap, or closed concept family), OR if `template_check.py <task>` returns `BLOCK`, OR if
+> `construction_tells.py <task>` returns `FAIL`, OR if `<task>/duplicate_audit_report.md` (pack mode from
+> `duplicate-auditor`) is missing or does NOT carry `Verdict: UNIQUE`.
 
 The author is signing off the build in `$ARGUMENTS` before it is uploaded. Resolve a bare number or `taskN` to `taskN/`
 at the repository root; if nothing is named, ask and stop. Run these in order and stop at the first failure.
 
-0. **Anti-template, duplicate & contest gate (MANDATORY FIRST CHECK).** Run
-   `python3 .claude/skills/fingerprint/template_check.py <task>` and `python3 .claude/skills/stumping/construction_tells.py <task>`.
-   Exit 1 (`BLOCK` or `FAIL`) REFUSES approval immediately (even if all other gates passed).
+0. **Universal portfolio duplicate, anti-template, contest & cold audit gate (MANDATORY FIRST CHECK).** Run:
+   `python3 .claude/skills/fingerprint/portfolio_audit.py check <task> --enforce`,
+   `python3 .claude/skills/fingerprint/template_check.py <task>`, and
+   `python3 .claude/skills/stumping/construction_tells.py <task>`.
+   Verify `<task>/duplicate_audit_report.md` exists (Mode: `pack`) with `Verdict: UNIQUE` (if absent or stale, spawn
+   `duplicate-auditor` in `pack` mode first). Exit 1 (`BLOCK`/`FAIL`) or any non-`UNIQUE` verdict REFUSES approval
+   immediately (even if all other gates passed).
 1. **Heart.** `python3 .claude/skills/fingerprint/guard.py heart <task>` compares the card's `driver`,
    `driver_concrete` and `stump` with every card, lineage driver and shipped-ledger row, then runs the full
    structural check. Exit 1 is a BLOCK: relay the nearest builds and the axis to redraw. A WARN is relayed with the
