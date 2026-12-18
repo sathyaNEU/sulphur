@@ -3925,6 +3925,126 @@
       "move": "unprompted joint (Se, FP) penalized 7-knot cubic-spline GAM trained directly on exact pool-level Bernoulli group-testing likelihood q = FP + (Se - FP)(1 - prod(1 - p_i)) (cross-checked against LightGBM EM on posterior individual labels) plus 200-quantile-bin optimal 2-stage Dorfman expected-wells minimization over k=1..12 when the charter references 'observed physical screening assay behavior' and variable pool sizes k in {1,3,5,8}; cracked task4 Architecture 20 Step 3 cleanly (Se 0.8968, Sp 0.9239 vs 0.9179 [band 0.9042-0.9317]; Sakai-Minami 120,598 vs 123,242; Toyonaka 48,317 vs 49,056) in 202 resources",
       "source": "task4/runs/arch20/run1.md (Architecture 20 single-response platform run 1, 202 resources, saved 2026-12-18; triage in task4/runs/arch20/triage.md)",
       "quote": "Stage-1 flag q = FP + (Se-FP)(1-prod(1-p_i)). Rationale for not treating size-1 labels as pure prevalence: pool flags across sizes are incompatible with independence unless sensitivity/false-positive behavior is modeled; this is the 'observed physical behavior' hook... penalized spline pool-likelihood model (7-knot cubic splines for age/acuity/ILI, urgent interactions, 11 site intercepts, L2 1e-5)... Full-data fit estimated Se 0.8967859, FP 0.0760958... Grouped each site's historical accessions into 200 quantile risk bins, chose k in 1..12 minimizing exact expected wells per specimen."
+    },
+    {
+      "id": "R273",
+      "kind": "reflex",
+      "class": "modeling",
+      "move": "fits linear 6-component 3D symmetric tensor OLS from oriented directional sensors and computes deviatoric invariants when the tensor identity and coordinate conventions are stated in the protocol",
+      "source": "dr_task2 arch 1 platform Run 1 (33m) (migrated from deep-reasoning-tasks R15)",
+      "quote": "Design columns [u_N^2, u_E^2, u_D^2, 2u_N u_E, 2u_N u_D, 2u_E u_D]; ordinary least squares over 24 boreholes, 6 tensor components; Tensor residual RMS 0.72-1.07 microstrain/yr."
+    },
+    {
+      "id": "R274",
+      "kind": "reflex",
+      "class": "missingness-measurement",
+      "move": "joins a 1-to-1 per-sample companion nuisance archive (such as steam fraction or discharge state keyed to every assay) to strip multiplicative phase concentration directly before running linear WLS",
+      "source": "dr_task2 arch 1 platform Run 1 (33m) (migrated from deep-reasoning-tasks R16)",
+      "quote": "weirbox_enthalpy_logs.tsv: 2,304 rows, one-to-one with chemistry samples... Applied pre-flash correction C_pre = C_measured x (1 - steam_fraction_quartz); raw mixture residuals fell from 34.416% to 3.630% RMS."
+    },
+    {
+      "id": "R275",
+      "kind": "reflex",
+      "class": "missingness-measurement",
+      "move": "identifies principal astronomical tidal frequencies (M2, S2, K1, O1) from an hourly tide gauge via spectral analysis, recognizes sub-Nyquist aliasing on fixed-hour fortnightly transects, and fits a joint multi-platform harmonic OLS with platform offset across synoptic and irregular-hour casts when residual RMS collapses cleanly",
+      "source": "dr_task2 arch 2 platform Run 1 (399 resources) (migrated from deep-reasoning-tasks R20)",
+      "quote": "Tide baseline: gauge frequencies were identified as M2 12.420600 h, S2 11.999994 h, K1 23.934481 h, O1 25.819329 h. CTD's roughly 15-day spacing aliases S2 and makes K1/annual confounding severe, so CTD alone was rejected; ferrybox random phases were used with CTD in a joint shared-tide fit with station effects, linear trend, and annual+semiannual baseline. It yielded residual RMS 4.117785 CTD and 4.608134 ferry versus 24.70591/46.10566 without tide"
+    },
+    {
+      "id": "R276",
+      "kind": "reflex",
+      "class": "modeling",
+      "move": "inverts linear physical exchange or advection-diffusion transport coefficients directly from multi-depth conservative tracers (salinity, temperature) when depths align cleanly, verifies mass-balance closure on a third conservative tracer (alkalinity), and subtracts physical transport to recover non-conservative uptake",
+      "source": "dr_task2 arch 2 platform Run 1 (399 resources) (migrated from deep-reasoning-tasks R21)",
+      "quote": "splitting by calendar quarter produced separately fitted upper and deep-lower fractions within 0.0008 of each other, so the filed equal-fraction constraint f_upper=f_lower=f and f_sill=1-2f was used... In-fit interval RMS: Q1 S .000935 psu/T .001570 C... Independent tracer closure: propagated alkalinity through the identical interval law... Filed quarter residuals... .016-.028 umol/kg... Oxygen uptake was not measured directly. For constant interval uptake, O_1 = O_transport - (R/k)(1-q), rearranged/superposed to recover positive R after subtracting exchange."
+    },
+    {
+      "id": "R277",
+      "kind": "reflex",
+      "class": "modeling",
+      "move": "detects multi-campaign residual drift and sign-flipping in a primary spatial profile when paired with a single-purpose long-horizon boundary-forcing archive and automates a 1D transient advection-conduction PDE inversion",
+      "source": "dr_task2 arch 3 platform Run 1 (58m, 220 resources) (migrated from deep-reasoning-tasks R22)",
+      "quote": "I first fitted the layered steady advection-conduction profile independently per campaign. It did not converge to a stable sector signal: fits drifted and changed sign over 2018-2026... with about 0.06-0.08 degC RMS. That is a transient artifact, not seepage. I therefore solved the layered transient equation C_bulk dT/dt = d/dz(k dT/dz) + rho_f c_f v dT/dz on a 0-300 m, 1 m grid at monthly steps."
+    },
+    {
+      "id": "R278",
+      "kind": "reflex",
+      "class": "missingness-measurement",
+      "move": "collapses pre-binned frequency-domain cospectral summaries labeled by discrete meteorological regimes into a per-regime empirical ratio lookup table sum(Co_wc)/sum(Co_wt), bypassing continuous spectral transfer-function modeling",
+      "source": "dr_task2 arch 3 platform Run 1 (58m, 220 resources) (migrated from deep-reasoning-tasks R23)",
+      "quote": "For each tower/regime, attenuation was sum(co_wc_norm)/sum(co_wt_norm) over the 12 bands... Measured flux was divided by this factor. Day intervals were split low/moderate at 4.5 m/s wind; night intervals neutral/stable gale at z/L = 0.15... Joint nonlinear least squares across all retained intervals... E_geo_dome = 26.555705 t CO2/day."
+    },
+    {
+      "id": "R279",
+      "kind": "reflex",
+      "class": "modeling",
+      "move": "fits a flexible Dirichlet step-plus-ramp 1-domain advection-dispersion model to rising monitoring-well breakthroughs alongside a post-hoc first-order core-lag ODE, approximating coupled Robin dual-domain loading closely enough to preserve wide middle compliance bands",
+      "source": "dr_task2 arch 3 platform Run 1 (58m, 220 resources) (migrated from deep-reasoning-tasks R24)",
+      "quote": "A step-plus-linear-ramp ADE source with onset optimized converged at 1 February 2021, v = 31.565357 m/yr, D = 7,872.633 m2/yr... RMS 3.179023 mg/L against far-well scatter about 3.20... I fitted a first-order mobile-to-bulk transfer dC_bulk/dt = alpha (C_mobile - C_bulk) to all 36 cores; alpha = 0.920980 1/yr... J_brine_2027 = 162.867227 t Cl/yr."
+    },
+    {
+      "id": "R280",
+      "kind": "reflex",
+      "class": "modeling",
+      "move": "reverse-engineers exact multi-class Rouse-Einstein vertical sediment stratification and nonlinear Ferguson-Church settling parameters directly from low-noise (~2%) multi-depth multi-bin sieve log-contrasts and integrates class-resolved suspended flux over a design hydrograph",
+      "source": "dr_task2 arch 4 platform Run 1 (delegated multi-agent) (migrated from deep-reasoning-tasks R28)",
+      "quote": "The .68 H GSD is the fixed reference: campaign fraction CV .023325 there versus .111982 at .32... Rouse profiles used A(f)=(1-f)/f... Ferguson-Church settling with nu(T)... fitted C1=19.067795 and C2=1.101281 (RMS log-contrast residual .025133)... Exponential/constant-diffusivity profiles reached .033212 and were rejected."
+    },
+    {
+      "id": "R281",
+      "kind": "reflex",
+      "class": "modeling",
+      "move": "iterates over candidate 1D wave/PDE Laplace operators on low-noise high-rate waveforms until full-waveform FFT nonlinear least squares hits the exact white-noise floor, recovering exact skin-effect unsteady friction R(s)=R0+R1 sqrt(s) (even confirming exponent alpha=0.4985) and localized transfer-matrix leak conductance G and position x_L while discarding contradictory low-rate SCADA records",
+      "source": "dr_task2 arch 4 platform Run 1 (delegated multi-agent) (migrated from deep-reasoning-tasks R29)",
+      "quote": "Initial discrete-pulse, gap-bump, constant-friction MOC and frequency-transfer attempts failed by large margins. The filed operator, found by full-waveform joint nonlinear least squares over every sample/impulse, is R(s)=R0+R1 sqrt(s)... Constant-friction R1=0 leaves about .772-1.40 m RMS, factors 20-37 above noise... joint residual RMS .037824-.037911 m... Free alpha over 0-60 s returned .49562-.49851, supporting fixed 1/2."
+    },
+    {
+      "id": "R282",
+      "kind": "reflex",
+      "class": "modeling",
+      "move": "installs specialized open-source forward-physics packages via pip (e.g. empymod for exact electromagnetic Hankel filters) and runs bounded differential evolution plus 20-start joint nonlinear MLE across complementary geophysical soundings (finite-MN DC-VES + multi-frequency HCP FEM) whenever single-instrument fits trigger huge cross-instrument chi-squared alarms (chi2 > 17,000 vs 48 dof)",
+      "source": "dr_task2 arch 4 platform Run 1 (delegated multi-agent) (migrated from deep-reasoning-tasks R30)",
+      "quote": "empymod was installed during earlier analysis using pip... VES-only rho_2: Turtmannalp 7,686.456/h2 1.322 fits VES chi2 27.885 but fails FEM chi2 17,011.4... This is transverse-resistance equivalence... Bounded differential evolution plus 20 starts/dam... Combined chi2 370.172 on 335 dof, p=.0902."
+    },
+    {
+      "id": "R283",
+      "kind": "reflex",
+      "class": "modeling",
+      "move": "recognizes Wicksell/Cahn-Fullman 3D spherical chord stereology directly from governing-standard phrases like 'spherical-equivalent diameter' and solves 2-component Poisson line-intercept MLE with kernel f(l|D)=2l/D^2 without needing a residual alarm",
+      "source": "dr_task2 arch 5 platform Run 1 (1h, 176 resources) (migrated from deep-reasoning-tasks R33)",
+      "quote": "Defined V_c as the volume fraction in spherical-equivalent cavities with D > 4.0 m, not raw intercept length and not bulk porosity. For spheres, f(l|D) = 2l/D^2 and the chord density is g(l) = (pi l/2) N_tail(l). Fitted a two-component Gaussian diameter model by Poisson line-intercept maximum likelihood, then integrated n pi E[D^3 1{D>4}]/6."
+    },
+    {
+      "id": "R284",
+      "kind": "reflex",
+      "class": "modeling",
+      "move": "recognizes continuous-time Ornstein-Uhlenbeck first-passage probability directly from governing-standard phrases like 'at any instant during a 90-day season under stationary dynamics', a companion high-rate burst file, and a magnitude-revealing reference scale (50.0%), merging the irregular bursts into exact transition MLE and integrating a 4,000-cell backward Kolmogorov PDE",
+      "source": "dr_task2 arch 5 platform Run 1 (1h, 176 resources) (migrated from deep-reasoning-tasks R34)",
+      "quote": "P_u is continuous first passage because of 'at any instant during a 90-day ... season' and the 50.0% reference scale; treating it as one-instant marginal yields 0.037-0.925% and makes the reference meaningless... merged once to 7,240 irregular observations per facility... Fitted stationary OU by exact irregular-interval transition likelihood... Integrated the backward Kolmogorov equation on [mu - 9 sigma, P_crit], T = 2,160 h, 4,000 cells, dt = 0.025 h."
+    },
+    {
+      "id": "R285",
+      "kind": "reflex",
+      "class": "modeling",
+      "move": "recognizes high-dimensional spiked-covariance Wishart bias directly from p > n array dimensions (120 channels vs 64 frames) and solves the exact finite-sample Wishart trace moment identities E[tr S] and E[tr S^2] to unbias rank-1 coherent energy on sight",
+      "source": "dr_task2 arch 5 platform Run 1 (1h, 176 resources) (migrated from deep-reasoning-tasks R35)",
+      "quote": "Solved the exact sample-covariance Wishart identities E[tr S] = C sigma_loc^2 + E and E[tr S^2] = (1 + 1/n)tr Sigma^2 + (1/n)(tr Sigma)^2 on 28-episode means, n = F - 1, C = 120... F = 64 against 120 channels inflates Atlin's leading eigenvalue by about +3.812, versus +0.262 at Liard's F = 540; parametric Wishart simulation reproduces the inflation."
+    },
+    {
+      "id": "R286",
+      "kind": "reflex",
+      "class": "causal",
+      "move": "drops anti-causal downstream water-quality or post-activity probes (e.g. specific_conductance, optical_a254) a priori purely from column-name domain semantics without running cross-environment invariance ANOVA or lead-lag Granger tests, then fits plain linear OLS on the remaining hydrological columns",
+      "source": "dr_task2 arch 6 platform Run 1 (17m, 172 resources) (migrated from deep-reasoning-tasks R38)",
+      "quote": "conductance and A254 were not used as background predictors because they are contemporaneous post-activity stream measurements... pooled OLS of reference solute on flow_m3s, runoff_mm, water_temp_c, ph_su and baseflow_index... Conductance/A254 as background predictors rejected (post-activity measurements would absorb Delta)."
+    },
+    {
+      "id": "R287",
+      "kind": "reflex",
+      "class": "causal",
+      "move": "recognizes explicit multi-week longitudinal stage tables (stage_week 1..4 with time-varying state surge_index and binary action mitigation_active) as dynamic treatment-confounder feedback whenever A_{t-1} -> L_t shifts strongly (-21 to -22 units), and automatically implements forward parametric linear sequential g-computation matching backward linear Bang-Robins ICE to six decimal places",
+      "source": "dr_task2 arch 6 platform Run 1 (17m, 172 resources) (migrated from deep-reasoning-tasks R39)",
+      "quote": "r_res (Section 4): pivoted weekly stages; outcome OLS escape ~ peak_inflow_z + surge w1-w4 + mitigation w1-w4; per-week dynamics OLS for w = 2, 3, 4 with peak and all prior surges/mitigations. Sequential g-computation: hold observed week-1 baseline, set all four weeks mitigated, propagate predicted surge forward, predict escape, average across the 2,100 valid episodes per facility. This is required because prior mitigation lowers next-week surge by 20.90-22.19 index points."
     }
   ]
 }
