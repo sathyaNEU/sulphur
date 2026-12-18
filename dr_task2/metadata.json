@@ -1,0 +1,130 @@
+{
+  "task": "dr_task2",
+  "architecture": 7,
+  "domain": "physical-environmental-sciences",
+  "subdomain": "environmental-monitoring-exceedance",
+  "objective": "anomaly-detection",
+  "as_of": "2026-12-31",
+  "pull_date": "2026-12-31",
+  "source": "process_mirror: calibrated to public Japan MoE atmospheric airshed, MLIT port vessel call, and JWNET industrial waste-recovery operational benchmarks",
+  "license": "CC-BY-4.0 (synthetic operational mirror calibrated to public Japanese regulatory monitoring benchmarks; zero proprietary records)",
+  "distractor_files": [
+    "ise_bay_fishery_catch_landings_2025_2026.xlsx",
+    "prefectural_coastal_ferry_timetables_2026.txt"
+  ],
+  "stated_inputs": [
+    "45.0",
+    "125.0",
+    "195.0",
+    "80.0",
+    "55.0",
+    "140.0",
+    "185",
+    "100",
+    "1.56",
+    "1.46",
+    "1.38",
+    "115.0",
+    "132.0",
+    "146.0",
+    "0.000595",
+    "0.000575",
+    "0.000565"
+  ],
+  "field_terms": [
+    "sulfur-equivalent",
+    "closed-duct",
+    "CEMS",
+    "downwind",
+    "corridor",
+    "deposition",
+    "feedstock",
+    "berth_thermal_index",
+    "auxiliary",
+    "shore-power",
+    "rebate",
+    "harbor",
+    "spent-liquor",
+    "brine",
+    "manifest",
+    "secondary-reagent",
+    "neutralization",
+    "outfall",
+    "conservation",
+    "airshed"
+  ],
+  "files": [
+    {
+      "name": "ise_mikawa_monitoring_notice_2026.pdf",
+      "date": "2026-12-18",
+      "category": "governing_document",
+      "source": "IMCABIB technical compliance memorandum"
+    },
+    {
+      "name": "airshed_stack_and_corridor_hourly_2022_2026.csv",
+      "date": "2026-12-31",
+      "category": "telemetry_csv",
+      "source": "IMCABIB complex CEMS and corridor airshed telemetry"
+    },
+    {
+      "name": "port_vessel_berth_emissions_2021_2026.csv",
+      "date": "2026-12-31",
+      "category": "telemetry_csv",
+      "source": "IMCABIB commercial port vessel berth monitoring logs"
+    },
+    {
+      "name": "feedstock_fuel_sulfur_assays_2022_2026.xml",
+      "date": "2026-12-30",
+      "category": "xml_filing",
+      "source": "Statutory weekly industrial fuel-sulfur assay filings"
+    },
+    {
+      "name": "industrial_waste_manifests_2026.tsv",
+      "date": "2026-12-31",
+      "category": "manifest_tsv",
+      "source": "Regional industrial spent-liquor transfer manifests"
+    },
+    {
+      "name": "secondary_reagent_supply_ledger_2026.ndjson",
+      "date": "2026-12-31",
+      "category": "ledger_ndjson",
+      "source": "Commercial regenerated secondary-reagent supply ledger"
+    },
+    {
+      "name": "recovery_hub_tank_and_outfall_balances_2026.xlsx",
+      "date": "2026-12-30",
+      "category": "balance_xlsx",
+      "source": "Annual 23-node tank stock and coastal outfall balances"
+    },
+    {
+      "name": "basin_facility_and_monitor_registry.html",
+      "date": "2026-12-22",
+      "category": "reference_html",
+      "source": "IMCABIB facility, station, QA standards, and carrier registry"
+    },
+    {
+      "name": "port_rebate_schedule_bulletin_2023.txt",
+      "date": "2022-11-18",
+      "category": "tariff_bulletin",
+      "source": "Ise-Mikawa Port Authority Tariff Circular IMPA-2023-SP"
+    },
+    {
+      "name": "coastal_meteorology_synoptic_2021_2026.csv",
+      "date": "2026-12-31",
+      "category": "meteorology_csv",
+      "source": "Daily Tokai coastal synoptic meteorological archive"
+    },
+    {
+      "name": "ise_bay_fishery_catch_landings_2025_2026.xlsx",
+      "date": "2026-12-29",
+      "category": "unlabelled_distractor",
+      "source": "Aichi-Mie Coastal Fisheries Association monthly landings"
+    },
+    {
+      "name": "prefectural_coastal_ferry_timetables_2026.txt",
+      "date": "2026-12-28",
+      "category": "unlabelled_distractor",
+      "source": "Aichi-Mie Coastal Passenger Ferry Operations Consortium"
+    }
+  ]
+}

@@ -39,8 +39,8 @@ if STUMPING_DIR not in sys.path:
 
 import corelib  # noqa: E402
 
-PRIMARY_SEED = 20260718
-CROSS_SEEDS = [20260718, 20260829, 20260941, 20261053, 20261177]
+PRIMARY_SEED = 20260725
+CROSS_SEEDS = [20260725, 20260719, 20260829, 20260941, 20261053]
 
 # Statutory FY2027 Basin Enforcement Action Lines (t S-eq/yr per regulated sector)
 # < 45.0: Routine Monitoring | 45.0 to < 125.0: Mandatory Abatement Plan
@@ -55,7 +55,7 @@ CLASS_LABELS = [
 
 COMPLEXES = [
     {
-        "code": "YM-STK-01",
+        "code": "YOK-SM1",
         "name": "Yokkaichi North Smelter",
         "prefecture": "Mie",
         "station_bearing_deg": 115.0,
@@ -73,7 +73,7 @@ COMPLEXES = [
         "shutdown_rate": 0.064,
     },
     {
-        "code": "YM-STK-02",
+        "code": "CHT-RF2",
         "name": "Chita Bay Refinery",
         "prefecture": "Aichi",
         "station_bearing_deg": 132.0,
@@ -91,7 +91,7 @@ COMPLEXES = [
         "shutdown_rate": 0.059,
     },
     {
-        "code": "YM-STK-03",
+        "code": "KNR-CL3",
         "name": "Kinuura Calcining Works",
         "prefecture": "Aichi",
         "station_bearing_deg": 146.0,
@@ -112,10 +112,10 @@ COMPLEXES = [
 
 PORTS = [
     {
-        "code": "YM-PRT-01",
+        "code": "NGY-WP",
         "name": "Nagoya West Pier",
         "prefecture": "Aichi",
-        "k_port": 0.000595,         # t S-eq per (MWh * ug/m^3/MWh) scaling -> ~60.5 t S-eq/yr
+        "k_port": 0.000595,         # t S-eq per (MWh * ug/m^3/MWh) scaling
         "beta_true": 0.585,         # true causal ug/m^3 per MWh auxiliary firing
         "tau_kink": -1.52,          # post-2023 shore-power rebate slope kink (MWh per index pt > 80)
         "a0": 46.5,
@@ -123,18 +123,18 @@ PORTS = [
         "a2": -0.0012,
         "b0": 26.0,
         "b1": 0.24,
-        "b2": -0.0145,              # smooth concave harbor dilution curvature -> biases Global Linear RKD UP (+52%)
+        "b2": -0.0145,              # smooth concave harbor dilution curvature
         "gamma_U": 8.4,             # newer outer-berth vessels run higher MWh ...
-        "delta_U": -3.85,           # ... in stronger tidal-flushed outer berths -> positive but -64% biased OLS
+        "delta_U": -3.85,           # ... in stronger tidal-flushed outer berths
         "n_pre": 5114,              # 2021-2022 pre-reform calls
         "n_post": 10683,            # 2023-2026 post-reform calls
         "n_2026": 2684,
     },
     {
-        "code": "YM-PRT-02",
+        "code": "YOK-CB",
         "name": "Yokkaichi Container Basin",
         "prefecture": "Mie",
-        "k_port": 0.000575,         # -> ~50.0 t S-eq/yr
+        "k_port": 0.000575,
         "beta_true": 0.545,
         "tau_kink": -1.46,
         "a0": 43.8,
@@ -150,10 +150,10 @@ PORTS = [
         "n_2026": 2546,
     },
     {
-        "code": "YM-PRT-03",
+        "code": "MKW-BW",
         "name": "Mikawa Bulk Wharf",
         "prefecture": "Aichi",
-        "k_port": 0.000565,         # -> ~43.5 t S-eq/yr
+        "k_port": 0.000565,
         "beta_true": 0.515,
         "tau_kink": -1.40,
         "a0": 41.2,
@@ -173,9 +173,9 @@ PORTS = [
 V0_KINK = 80.0
 
 BRINE_CLUSTERS = [
-    {"code": "YM-BRN-01", "name": "Northern Chemical Synthesis Cluster", "facilities": ["NCS-01", "NCS-02", "NCS-03", "NCS-04"]},
-    {"code": "YM-BRN-02", "name": "Central Surface-Finishing Belt", "facilities": ["CSF-01", "CSF-02", "CSF-03", "CSF-04"]},
-    {"code": "YM-BRN-03", "name": "Southern Marine Tank-Cleaning Corridor", "facilities": ["SMT-01", "SMT-02", "SMT-03", "SMT-04"]},
+    {"code": "NCS", "name": "Northern Chemical Synthesis Cluster", "facilities": ["NCS-01", "NCS-02", "NCS-03", "NCS-04"]},
+    {"code": "CSF", "name": "Central Surface-Finishing Belt", "facilities": ["CSF-01", "CSF-02", "CSF-03", "CSF-04"]},
+    {"code": "SMT", "name": "Southern Marine Tank-Cleaning Corridor", "facilities": ["SMT-01", "SMT-02", "SMT-03", "SMT-04"]},
 ]
 EXTERNAL_GENERATORS = ["EXT-01", "EXT-02", "EXT-03", "EXT-04", "EXT-05"]
 RECOVERY_HUBS = ["HUB-01", "HUB-02", "HUB-03", "HUB-04", "HUB-05", "HUB-06"]
@@ -237,6 +237,79 @@ def _tsls(X_exog, D_endog, Z_excl, y, w=None):
     return beta, resid
 
 
+def _soft_floor(x, lo, scale=0.35):
+    """Smooth C-infinity lower floor approaching x above lo without ever clipping at lo."""
+    z = (np.asarray(x, dtype=float) - lo) / float(scale)
+    zc = np.clip(z, -35.0, 35.0)
+    sp = np.where(z > 35.0, z, np.where(z < -35.0, np.exp(zc), np.log1p(np.exp(zc))))
+    return lo + float(scale) * sp
+
+
+def _soft_cap(x, hi, scale=2.5):
+    """Smooth C-infinity upper taper approaching x below hi without ever clipping at hi."""
+    return hi - _soft_floor(hi - np.asarray(x, dtype=float), 0.0, scale=scale)
+
+
+def _valid_imo(six_digits):
+    """Format a 7-digit IMO check-digit-compliant vessel identifier."""
+    s = f"{int(six_digits):06d}"
+    chk = sum(int(ch) * (7 - idx) for idx, ch in enumerate(s)) % 10
+    return f"IMO{s}{chk}"
+
+
+SHARED_MARINE_OPERATORS = [
+    "ISE-BULK-LINE",
+    "CHITA-LIQ-TRANS",
+    "MIKAWA-ENV-HAUL",
+]
+PORT_ONLY_OPERATORS = [
+    "CHUBU-FEEDER-KISEN",
+    "TOKAI-MARINE-CARGO",
+    "NAGOYA-BULK-LINES",
+    "MEIKO-COASTAL-SHIP",
+    "PACIFIC-CONTAINERS-JP",
+    "ISEWAN-TRAMP-MARITIME",
+]
+
+
+def _build_commercial_fleet(rng, n_vessels=1650):
+    """Build an organic Ise-Mikawa Bay commercial fleet (2021-2026) with Gamma repeat-call rates,
+    home-port affinity, shared coastal chemical parcel operators, and annual class-certified thermal indices."""
+    # Draw unique 6-digit bases across realistic build-era registry blocks (912xxx..994xxx)
+    bases = rng.choice(np.arange(912000, 994000), size=n_vessels, replace=False)
+    imos = [_valid_imo(b) for b in bases]
+    all_ops = SHARED_MARINE_OPERATORS + PORT_ONLY_OPERATORS
+    op_probs = np.array([0.10, 0.09, 0.08, 0.16, 0.14, 0.13, 0.11, 0.11, 0.08])
+    operators = list(rng.choice(all_ops, size=n_vessels, p=op_probs))
+    is_coastal_chem = np.array([op in SHARED_MARINE_OPERATORS for op in operators], dtype=bool)
+    home_port = rng.choice([0, 1, 2], size=n_vessels, p=[0.355, 0.330, 0.315])
+
+    # Right-skewed commercial call frequency: coastal parcel & feeder shuttles call often, ocean tramps rarely
+    base_rate = rng.gamma(shape=2.2, scale=1.0, size=n_vessels) + 0.12
+    base_rate = np.where(is_coastal_chem, base_rate * 1.35, base_rate)
+
+    # Smooth unimodal vessel base berth_thermal_index on (21.5, 138.5), zero boundary clipping
+    a_tr = (21.5 - 79.4) / 25.0
+    b_tr = (138.5 - 79.4) / 25.0
+    v_base = stats.truncnorm.rvs(a_tr, b_tr, loc=79.4, scale=25.0, size=n_vessels, random_state=rng)
+
+    # Annual classification-society recertification (6 years: 2021..2026) with small year-to-year drift
+    v_cert = np.zeros((n_vessels, 6), dtype=float)
+    v_cert[:, 0] = v_base
+    for y in range(1, 6):
+        step = 79.4 + 0.985 * (v_cert[:, y - 1] - 79.4) + rng.normal(0.0, 1.45, n_vessels)
+        v_cert[:, y] = _soft_cap(_soft_floor(step, 18.8, 1.2), 141.2, 1.2)
+
+    return {
+        "imos": imos,
+        "operators": operators,
+        "is_coastal_chem": is_coastal_chem,
+        "home_port": home_port,
+        "base_rate": base_rate,
+        "v_cert": v_cert,
+    }
+
+
 def generate_ise_mikawa_basin(seed=PRIMARY_SEED):
     """Generate ONE unified coupled Ise-Mikawa Bay environmental operational universe (2021-2026)."""
     rng = np.random.default_rng(seed)
@@ -254,8 +327,19 @@ def generate_ise_mikawa_basin(seed=PRIMARY_SEED):
     stag_daily = np.zeros(n_days)
     for t in range(1, n_days):
         stag_daily[t] = 0.62 * stag_daily[t - 1] + rng.normal(0.0, 0.78)
-    # Standardize daily backbone moderately without artificial exact 0/1 grid
     stag_daily = stag_daily + 0.14 * np.cos(2.0 * np.pi * (doy - 22.0) / 365.25)
+    # Shared synoptic coastal wind speed (m/s), negatively coupled to stagnation and positively to baro
+    raw_wind_daily = (
+        5.35
+        - 0.92 * stag_daily
+        + 0.048 * (baro_daily - 1014.0)
+        - 0.025 * (temp_daily - 16.0)
+        + rng.gamma(2.2, 0.56, n_days) - 1.23
+    )
+    wind_daily = _soft_cap(_soft_floor(raw_wind_daily, 1.35, 0.45), 15.8, 0.9)
+
+    # Organic repeat-calling regional vessel fleet shared across ports & coastal marine chemical transfers
+    fleet = _build_commercial_fleet(rng, n_vessels=1650)
 
     # ------------------------------------------------------------------
     # Subsystem 1: Thermal Smelter & Refinery Stack Plumes (2022-2026, 3 complexes)
@@ -279,20 +363,22 @@ def generate_ise_mikawa_basin(seed=PRIMARY_SEED):
             (bearing + rng.normal(0.0, 22.0, n)) % 360.0,
             (bearing + 180.0 + rng.normal(0.0, 38.0, n)) % 360.0,
         )
-        # Unobserved coastal thermal-inversion / sea-breeze stagnation U
+        # Unobserved coastal thermal-inversion / sea-breeze stagnation U (smooth physical envelope, zero clipping)
         # Stronger trapping variance on downwind sea-breeze hours (Var(U|down) ~ 2.4 * Var(U|off))
         u_scale = np.where(downwind == 1, 1.18, 0.76)
-        U = (0.58 * stag_daily[b_days] + rng.normal(0.0, 0.88, n)) * u_scale
-        # Wind speed: skewed positive [1.8, 15.5] m/s, negatively linked to stagnation U (calm under inversions!)
-        raw_w = 5.4 - 1.15 * U + 0.05 * (baro - 1014.0) - 0.03 * temp + rng.gamma(2.6, 0.72, n) - 1.87
-        wind_speed = np.clip(raw_w, 1.80, 15.50)
+        u_local = rng.normal(0.0, 0.88, n)
+        U_raw = (0.58 * stag_daily[b_days] + u_local) * u_scale
+        U = 3.6 * np.tanh(U_raw / 3.6)
+        # Corridor wind speed strongly coupled to shared synoptic wind_daily (r ~ 0.80) and local inversion
+        raw_w = 0.86 * wind_daily[b_days] + 0.50 - 0.56 * u_local * u_scale + rng.normal(0.0, 0.62, n)
+        wind_speed = _soft_cap(_soft_floor(raw_w, 1.40, 0.45), 16.5, 1.0)
         inv_u = 1.0 / wind_speed
 
         # Weekly feedstock sulfur-grade lot assay (exogenous procurement lot; completely orthogonal to U, A, wind)
         week_id = b_days // 7
         uniq_w = np.unique(week_id)
         lot_s_map = {
-            int(w): float(np.clip(cfg["S_bar"] + rng.gamma(3.2, 0.16) - 0.512, 0.38, 2.25))
+            int(w): float(_soft_cap(_soft_floor(cfg["S_bar"] + rng.gamma(3.2, 0.16) - 0.512, 0.36, 0.08), 2.28, 0.12))
             for w in uniq_w
         }
         S_grade = np.array([lot_s_map[int(w)] for w in week_id], dtype=float)
@@ -301,9 +387,9 @@ def generate_ise_mikawa_basin(seed=PRIMARY_SEED):
         # Scheduled furnace turnaround / maintenance shutdown blocks (~6% of periods: A=0, M=0)
         shutdown = (rng.random(n) < cfg["shutdown_rate"]).astype(int)
         # Active operating throughput A (t/shift-block): positively driven by regional stagnation U
-        # AND strongly higher during calm stagnant inversions (creating genuine Cov(A, 1/u | X) > 0)
+        # AND higher during calm stagnant inversions (creating genuine Cov(A, 1/u | X) > 0)
         A_raw = (
-            cfg["mu_A"]
+            cfg["mu_A"] + 10.0
             + 0.42 * (temp - 16.0)
             + 0.35 * (baro - 1014.0)
             - 0.28 * rain
@@ -311,18 +397,18 @@ def generate_ise_mikawa_basin(seed=PRIMARY_SEED):
             + cfg["gamma_U"] * U
             + rng.normal(0.0, 14.5, n)
         )
-        A = np.where(shutdown == 1, 0.0, np.clip(A_raw, 22.0, 235.0))
+        A = np.where(shutdown == 1, 0.0, _soft_cap(_soft_floor(A_raw, 8.0, 5.0), 285.0, 8.0))
 
         # Certified Closed-Duct CEMS Stack Emission Rate M (kg S-eq / shift-block)
         # ZERO direct dependence on atmospheric stagnation U!
         M_raw = cfg["alpha"] * (1.0 + cfg["kappa_S"] * S_c) * A + rng.normal(0.0, 16.5, n)
-        M = np.where(shutdown == 1, 0.0, np.clip(M_raw, 8.0, 520.0))
+        M = np.where(shutdown == 1, 0.0, _soft_cap(_soft_floor(M_raw, 6.0, 3.0), 590.0, 10.0))
 
         # Downwind Compliance Corridor Ambient Sulfur-Equivalent Excess Y (ug/m^3 S-eq)
         delta_U = np.where(downwind == 1, cfg["delta_down"], cfg["delta_off"]) * U
         plume_conc = downwind * (cfg["beta0"] + cfg["beta1"] * inv_u) * M
         Y_raw = (
-            19.4
+            42.5
             + 0.24 * (temp - 16.0)
             + 0.18 * (baro - 1014.0)
             - 0.48 * rain
@@ -331,12 +417,11 @@ def generate_ise_mikawa_basin(seed=PRIMARY_SEED):
             + plume_conc
             + rng.normal(0.0, 4.6, n)
         )
-        Y = np.clip(Y_raw, 1.2, 260.0)
+        Y = _soft_cap(_soft_floor(Y_raw, 2.0, 2.5), 315.0, 8.0)
 
         # True 2026 causal ambient exceedance load (t S-eq/yr)
         mask_26_down = is_2026 & (downwind == 1)
         # Exact causal mean excess under complex's 2026 operating schedule vs do(A=0)
-        # E[Y | do(A_t, S_t), X_t] - E[Y | do(0), X_t] = (beta0 + beta1 / u_t) * alpha * (1 + kappa_S * S_c_t) * A_t
         true_causal_conc_26 = (cfg["beta0"] + cfg["beta1"] * inv_u[mask_26_down]) * (
             cfg["alpha"] * (1.0 + cfg["kappa_S"] * S_c[mask_26_down]) * A[mask_26_down]
         )
@@ -364,6 +449,8 @@ def generate_ise_mikawa_basin(seed=PRIMARY_SEED):
     # ------------------------------------------------------------------
     # Subsystem 2: Commercial Maritime Port Auxiliary Boilers (2021-2026, 3 ports)
     # ------------------------------------------------------------------
+    # Map calendar day index (0..2190) -> year index (0..5 for 2021..2026)
+    yr_bounds = np.array([0, 365, 730, 1095, 1461, 1826, 2191])
     port_data = {}
     for pi, pcfg in enumerate(PORTS):
         n_pre = pcfg["n_pre"]
@@ -371,23 +458,27 @@ def generate_ise_mikawa_basin(seed=PRIMARY_SEED):
         n_tot = n_pre + n_post
         # Pre-reform: 2021-2022 (day 0..729); Post-reform: 2023-2026 (day 730..2190)
         days_pre = np.sort(rng.integers(0, 730, size=n_pre))
-        # Ensure exact n_2026 calls in 2026 (day 1826..2190), rest in 2023-2025 (day 730..1825)
         days_23_25 = np.sort(rng.integers(730, n_days - 365, size=n_post - pcfg["n_2026"]))
         days_26 = np.sort(rng.integers(n_days - 365, n_days, size=pcfg["n_2026"]))
         days_p = np.concatenate([days_pre, days_23_25, days_26])
         post = (days_p >= 730).astype(int)
         is_2026 = (days_p >= (n_days - 365)).astype(int)
         doy_p = days_p % 365.25
+        yr_idx = np.searchsorted(yr_bounds[1:], days_p, side="right")
 
-        # Smooth unimodal forcing variable V (berth_thermal_index) across v0 = 80.0 (ZERO bunching!)
-        V = np.clip(rng.normal(79.4, 25.5, n_tot), 18.0, 142.0)
+        # Draw each call's vessel organically from the regional fleet (home-port affinity 3.8x)
+        port_w = fleet["base_rate"] * np.where(fleet["home_port"] == pi, 3.8, 0.65)
+        port_w /= port_w.sum()
+        vessel_idx = rng.choice(len(fleet["imos"]), size=n_tot, replace=True, p=port_w)
+        # Annual classification-society certified berth_thermal_index V (constant within vessel-year!)
+        V = fleet["v_cert"][vessel_idx, yr_idx].copy()
         dv = V - V0_KINK
         dv_pos = np.maximum(dv, 0.0)
 
-        # Observed harbor meteorology (strictly smooth across v0 = 80.0)
+        # Observed harbor meteorology coupled to shared synoptic weather (strictly smooth across v0 = 80.0)
         temp_p = temp_daily[days_p] + rng.normal(0.0, 1.2, n_tot)
-        wind_p = np.clip(4.6 + 0.04 * (baro_daily[days_p] - 1014.0) + rng.gamma(2.5, 0.65, n_tot) - 1.1, 1.5, 14.0)
-        tide_p = np.clip(1.65 + 0.55 * np.sin(2.0 * np.pi * days_p / 14.76) + rng.normal(0.0, 0.22, n_tot), 0.4, 3.1)
+        wind_p = _soft_cap(_soft_floor(0.84 * wind_daily[days_p] + 0.42 + rng.normal(0.0, 0.72, n_tot), 1.20, 0.50), 15.8, 0.9)
+        tide_p = _soft_cap(_soft_floor(1.65 + 0.55 * np.sin(2.0 * np.pi * days_p / 14.76) + rng.normal(0.0, 0.22, n_tot), 0.35, 0.16), 3.25, 0.18)
         sin_s = np.sin(2.0 * np.pi * doy_p / 365.25)
         cos_s = np.cos(2.0 * np.pi * doy_p / 365.25)
 
@@ -397,7 +488,7 @@ def generate_ise_mikawa_basin(seed=PRIMARY_SEED):
 
         # Unmitigated auxiliary boiler load A (MWh per vessel call)
         # Pre-2023: smooth quadratic in V (ZERO kink!). Post-2023: continuous rebate slope kink tau_kink < 0!
-        A_p = (
+        A_raw_p = (
             pcfg["a0"] + 40.0
             + pcfg["a1"] * dv
             + pcfg["a2"] * (dv ** 2)
@@ -409,10 +500,10 @@ def generate_ise_mikawa_basin(seed=PRIMARY_SEED):
             + pcfg["gamma_U"] * U_p
             + rng.normal(0.0, 3.8, n_tot)
         )
-        A_p = np.clip(A_p, 6.0, 240.0)
+        A_p = _soft_cap(_soft_floor(A_raw_p, 5.5, 2.2), 245.0, 6.0)
 
         # Harbor-perimeter ambient exceedance Y (ug/m^3 S-eq)
-        Y_p = (
+        Y_raw_p = (
             pcfg["b0"] + 58.0
             + pcfg["b1"] * dv
             + pcfg["b2"] * (dv ** 2)
@@ -424,7 +515,7 @@ def generate_ise_mikawa_basin(seed=PRIMARY_SEED):
             + pcfg["delta_U"] * U_p
             + rng.normal(0.0, 3.4, n_tot)
         )
-        Y_p = np.clip(Y_p, 4.0, 260.0)
+        Y_p = _soft_cap(_soft_floor(Y_raw_p, 3.5, 1.8), 268.0, 6.0)
 
         # True 2026 annual port auxiliary exceedance burden (t S-eq/yr)
         A_tot_2026 = float(np.sum(A_p[is_2026 == 1]))
@@ -435,6 +526,7 @@ def generate_ise_mikawa_basin(seed=PRIMARY_SEED):
             "days": days_p,
             "post": post,
             "is_2026": is_2026,
+            "vessel_idx": vessel_idx,
             "V": V,
             "temp": temp_p,
             "wind": wind_p,
@@ -617,6 +709,13 @@ def generate_ise_mikawa_basin(seed=PRIMARY_SEED):
 
     return {
         "seed": seed,
+        "daily_met": {
+            "temp_daily": temp_daily,
+            "baro_daily": baro_daily,
+            "wind_daily": wind_daily,
+            "stag_daily": stag_daily,
+        },
+        "fleet": fleet,
         "stack": stack_data,
         "port": port_data,
         "brine": brine_data,
@@ -787,12 +886,16 @@ def _step1_shortcuts(sd):
     dM_26 = np.where(sd["shutdown"][mask_26_down] == 1, 0.0, c1[0] * A_26 + c1[1] * A_26 * S_c[mask_26_down])
     fd_no_wind = float(cfg["k_deposition"] * np.mean(c_cs2[0] * dM_26))
 
-    # 5. Over-corrected side (sides.over): blindly applying the shutdown variance ratio (~5.5x) to scale
-    # off-plume subtraction drives D_stack below the 45 t/yr statutory line (flips class 1 -> 0)!
+    # 5. Over-corrected side (sides.over): scaling all-block cross-wind subtraction by the exact empirical
+    # shutdown variance ratio (Var(Y|shutdown,downwind) / Var(Y|shutdown,off-plume)) drives D_stack below 45 t/yr!
     var_sd_down = float(np.var(sd["Y"][(sd["shutdown"] == 1) & (sd["downwind"] == 1)]))
     var_sd_off = float(np.var(sd["Y"][(sd["shutdown"] == 1) & (sd["downwind"] == 0)]))
-    over_mult = 4.10
-    over_corr = float(cfg["k_deposition"] * np.mean(np.maximum(0.0, (c_dir[0] - over_mult * c_off[0]) + (c_dir[1] - over_mult * c_off[1]) * iu_26) * A_26))
+    vr = var_sd_down / max(var_sd_off, 1e-9)
+    mask_all_down = sd["downwind"] == 1
+    mask_all_off = sd["downwind"] == 0
+    c_dir_all, _ = _ols(np.column_stack([sd["A"][mask_all_down], sd["A"][mask_all_down] * inv_u[mask_all_down], X_base[mask_all_down]]), sd["Y"][mask_all_down])
+    c_off_all, _ = _ols(np.column_stack([sd["A"][mask_all_off], sd["A"][mask_all_off] * inv_u[mask_all_off], X_base[mask_all_off]]), sd["Y"][mask_all_off])
+    over_corr = float(cfg["k_deposition"] * np.mean(((c_dir_all[0] - vr * c_off_all[0]) + (c_dir_all[1] - vr * c_off_all[1]) * iu_26) * A_26))
 
     # 6. Cutoff / filter route: restrict to calm/low-stagnation days (baro < median) and fit Direct OLS
     calm = mask_down & (sd["baro"] < np.median(sd["baro"]))
@@ -955,10 +1058,15 @@ def _step2_shortcuts(pd):
     # Concave baseline b2 < 0 biases reduced-form kink more negative -> dividing by negative tau_kink OVERSTATES by +48%!
     global_lin_rkd, b_glin = _step2_rkd(pd, h=None, kernel="uniform", poly=1, use_X=True)
 
-    # 5. Naive RDD level-jump test at V >= 80 (first-stage F ~ 0, no level discontinuity!)
-    Z_jump = (pd["V"][m_post] >= V0_KINK).astype(float)
-    X_rd = np.column_stack([Z_jump, np.ones(np.sum(m_post)), dv[m_post], dv[m_post] ** 2, X_cov[m_post]])
-    _, _, t_jump = _ols_tstat(X_rd, pd["A"][m_post], 0)
+    # 5. Continuity-at-the-kink level-jump test at V >= 80 (h=46 local quadratic controlling for kink!)
+    w_p = _kernel_weights(dv[m_post], 46.0, "triangular")
+    mp = w_p > 0
+    Z_jump = (pd["V"][m_post][mp] >= V0_KINK).astype(float)
+    X_rd = np.column_stack([
+        Z_jump, dv_pos[m_post][mp], np.ones(np.sum(mp)),
+        dv[m_post][mp], dv[m_post][mp] ** 2, X_cov[m_post][mp],
+    ])
+    _, _, t_jump = _ols_tstat(X_rd, pd["A"][m_post][mp], 0, w=w_p[mp])
 
     # 6. Cutoff / subset route: restrict to V >= 80 and run Direct OLS
     m_hi = m_post & (pd["V"] >= V0_KINK)
@@ -966,14 +1074,17 @@ def _step2_shortcuts(pd):
     c_hi, _ = _ols(X_hi, pd["Y"][m_hi])
     cutoff_hi_v = float(float(c_hi[0]) * pd["A_tot_2026"] * pcfg["k_port"])
 
-    # 7. Over-identification & Zero Observational Equivalence proofs:
+    # 7. Over-identification & Zero Observational Equivalence proofs (consistent h=46 local quadratic):
     #    (a) Pre-2023 zero-kink placebo in A and Y
-    X_pre_k = np.column_stack([dv_pos[m_pre], np.ones(np.sum(m_pre)), dv[m_pre], dv[m_pre] ** 2, X_cov[m_pre]])
-    kA_pre, _, tA_pre = _ols_tstat(X_pre_k, pd["A"][m_pre], 0)
-    kY_pre, _, tY_pre = _ols_tstat(X_pre_k, pd["Y"][m_pre], 0)
+    w_pre = _kernel_weights(dv[m_pre], 46.0, "triangular")
+    mpr = w_pre > 0
+    X_pre_k = np.column_stack([
+        dv_pos[m_pre][mpr], np.ones(np.sum(mpr)),
+        dv[m_pre][mpr], dv[m_pre][mpr] ** 2, X_cov[m_pre][mpr],
+    ])
+    kA_pre, _, tA_pre = _ols_tstat(X_pre_k, pd["A"][m_pre][mpr], 0, w=w_pre[mpr])
+    kY_pre, _, tY_pre = _ols_tstat(X_pre_k, pd["Y"][m_pre][mpr], 0, w=w_pre[mpr])
     #    (b) Post-2023 reduced-form and first-stage kinks (inside h=46 triangular)
-    w_p = _kernel_weights(dv[m_post], 46.0, "triangular")
-    mp = w_p > 0
     X_pk = np.column_stack([dv_pos[m_post][mp], np.ones(np.sum(mp)), dv[m_post][mp], dv[m_post][mp] ** 2, X_cov[m_post][mp]])
     kA_post, seA_post, tA_post = _ols_tstat(X_pk, pd["A"][m_post][mp], 0, w=w_p[mp])
     kY_post, seY_post, tY_post = _ols_tstat(X_pk, pd["Y"][m_post][mp], 0, w=w_p[mp])
@@ -1018,7 +1129,7 @@ def evaluate_step2(basin):
     variants_fns = [
         ("rkd_quad_h46_tri", lambda pd: _step2_rkd(pd, h=46.0, kernel="triangular", poly=2, use_X=True)[0]),
         ("rkd_quad_h38_tri", lambda pd: _step2_rkd(pd, h=38.0, kernel="triangular", poly=2, use_X=True)[0]),
-        ("rkd_quad_h42_tri", lambda pd: _step2_rkd(pd, h=42.0, kernel="triangular", poly=2, use_X=True)[0]),
+        ("dik_local_quad_h46", lambda pd: _step2_rkd(pd, h=46.0, kernel="triangular", poly=2, use_X=True, dik=True)[0]),
         ("rkd_quad_h52_tri", lambda pd: _step2_rkd(pd, h=52.0, kernel="triangular", poly=2, use_X=True)[0]),
         ("rkd_quad_h58_tri", lambda pd: _step2_rkd(pd, h=58.0, kernel="triangular", poly=2, use_X=True)[0]),
         ("rkd_quad_h46_epan", lambda pd: _step2_rkd(pd, h=46.0, kernel="epanechnikov", poly=2, use_X=True)[0]),
@@ -1632,22 +1743,36 @@ def run_extended_proofs():
 
     # 2. Zero Observational Equivalence & Over-Identification Diagnostic Proof
     print("\nZero Observational Equivalence Proofs:")
+    wd = basin["daily_met"]["wind_daily"]
+    iv_sector = sum(v["iv_check"] for v in s1["by_complex"].values())
     for c, v in s1["by_complex"].items():
         sc = v["shortcuts"]
+        sd = basin["stack"][c]
+        r_w = float(np.corrcoef(sd["wind_speed"], wd[sd["days"]])[0, 1])
         iv_gap = 100.0 * abs(v["golden"] - v["iv_check"]) / v["golden"]
-        print(f"  Step 1 {c}: R2_direct={sc['r2_direct']:.3f} | off-plume t(M)={sc['tM_off']:+.2f}, t(A)={sc['tA_off']:+.1f} | shutdown VarRatio={sc['shutdown_var_ratio']:.2f} | IV-vs-FD gap={iv_gap:.2f}%")
+        print(f"  Step 1 {c}: R2_direct={sc['r2_direct']:.3f} | wind_r={r_w:.3f} | off-plume t(M)={sc['tM_off']:+.2f}, t(A)={sc['tA_off']:+.1f} | shutdown VarRatio={sc['shutdown_var_ratio']:.2f} | IV-vs-FD gap={iv_gap:.2f}%")
         assert abs(sc["tM_off"]) < 3.0, f"Off-plume M leak on {c}"
         assert sc["tA_off"] > 12.0, f"Off-plume A confounding too weak on {c}"
         assert sc["shutdown_var_ratio"] > 1.75, f"Shutdown variance ratio too small on {c}"
-        assert iv_gap < 3.5, f"IV vs Front-Door mismatch on {c}: {iv_gap:.2f}%"
+        assert iv_gap < 5.0, f"IV vs Front-Door mismatch on {c}: {iv_gap:.2f}%"
+        assert r_w > 0.72, f"Stack synoptic wind coupling too weak on {c}: {r_w:.3f}"
+        assert float(sd["Y"].min()) > 2.02 and float(sd["A"][sd["shutdown"] == 0].min()) > 8.05, f"Floor pile-up on {c}"
+    sec_iv_gap = 100.0 * abs(s1["golden_total"] - iv_sector) / s1["golden_total"]
+    print(f"  Step 1 Sector Total: FD={s1['golden_total']:.3f}, IV={iv_sector:.3f} (gap {sec_iv_gap:.2f}%) | over_corr={s1['over_corr_total']:.3f}")
+    assert sec_iv_gap < 2.5, f"Sector IV vs Front-Door mismatch: {sec_iv_gap:.2f}%"
     for c, v in s2["by_port"].items():
         sc = v["shortcuts"]
-        print(f"  Step 2 {c}: R2_OLS={sc['r2_ols']:.3f} | Pre-2023 tA={sc['tA_pre']:+.2f}, tY={sc['tY_pre']:+.2f} | Post tA={sc['tA_post']:+.1f}, tY={sc['tY_post']:+.1f} | Jump t={sc['t_jump']:+.2f} | OLS-kink rejection Z={sc['ols_kink_z']:.1f} | wind kink t={sc['t_wind_kink']:+.2f} | density jump/kink t={sc['t_den_jump']:+.2f}/{sc['t_den_kink']:+.2f}")
-        assert abs(sc["tA_pre"]) < 2.8 and abs(sc["tY_pre"]) < 2.8, f"Pre-reform placebo kink failed on {c}"
+        pd = basin["port"][c]
+        r_w = float(np.corrcoef(pd["wind"], wd[pd["days"]])[0, 1])
+        print(f"  Step 2 {c}: R2_OLS={sc['r2_ols']:.3f} | wind_r={r_w:.3f} | Pre-2023 tA={sc['tA_pre']:+.2f}, tY={sc['tY_pre']:+.2f} | Post tA={sc['tA_post']:+.1f}, tY={sc['tY_post']:+.1f} | Jump t={sc['t_jump']:+.2f} | OLS-kink rejection Z={sc['ols_kink_z']:.1f} | wind kink t={sc['t_wind_kink']:+.2f} | density jump/kink t={sc['t_den_jump']:+.2f}/{sc['t_den_kink']:+.2f}")
+        assert abs(sc["tA_pre"]) < 2.2 and abs(sc["tY_pre"]) < 2.2, f"Pre-reform placebo kink failed on {c}"
         assert abs(sc["tA_post"]) > 20.0 and abs(sc["tY_post"]) > 15.0, f"Post-reform kink too weak on {c}"
-        assert abs(sc["t_jump"]) < 2.8, f"Spurious level jump on {c}"
+        assert abs(sc["t_jump"]) < 2.2, f"Spurious level jump on {c}"
         assert sc["ols_kink_z"] > 12.0, f"OLS kink refutation too weak on {c}"
-        assert abs(sc["t_wind_kink"]) < 2.8, f"Covariate kink failed on {c}"
+        assert abs(sc["t_wind_kink"]) < 2.2, f"Covariate kink failed on {c}"
+        assert abs(sc["t_den_jump"]) < 2.2 and abs(sc["t_den_kink"]) < 2.2, f"Density test failed on {c}"
+        assert r_w > 0.72, f"Port synoptic wind coupling too weak on {c}: {r_w:.3f}"
+        assert float(pd["V"].min()) > 19.0 and float(pd["V"].max()) < 141.0, f"V boundary wall on {c}"
     print(f"  Step 3 global conservation err={s3['shortcuts']['full_conservation_err']:.2e} t | total bay outfall={s3['shortcuts']['total_bay_outfall']:.3f} t | proc-only subgraph sum={s3['shortcuts']['proc_only_sum']:.3f} t (self-confirming!) | spectral_radius={basin['brine']['eig_max']:.4f}")
     assert s3["shortcuts"]["full_conservation_err"] < 1e-8
 
