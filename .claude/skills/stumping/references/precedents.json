@@ -4045,6 +4045,30 @@
       "move": "recognizes explicit multi-week longitudinal stage tables (stage_week 1..4 with time-varying state surge_index and binary action mitigation_active) as dynamic treatment-confounder feedback whenever A_{t-1} -> L_t shifts strongly (-21 to -22 units), and automatically implements forward parametric linear sequential g-computation matching backward linear Bang-Robins ICE to six decimal places",
       "source": "dr_task2 arch 6 platform Run 1 (17m, 172 resources) (migrated from deep-reasoning-tasks R39)",
       "quote": "r_res (Section 4): pivoted weekly stages; outcome OLS escape ~ peak_inflow_z + surge w1-w4 + mitigation w1-w4; per-week dynamics OLS for w = 2, 3, 4 with peak and all prior surges/mitigations. Sequential g-computation: hold observed week-1 baseline, set all four weeks mitigated, propagate predicted surge forward, predict escape, average across the 2,100 valid episodes per facility. This is required because prior mitigation lowers next-week surge by 20.90-22.19 index points."
+    },
+    {
+      "id": "R288",
+      "kind": "reflex",
+      "class": "investigation-loops",
+      "move": "full 334/334 exact physical-origin attribution of lagged cross-station spectral cascades (dated_cause_by_own_metric, including 100% of sub-15 W/m^2 single-alert silent precursors) on a 509-resource run via lag-3 propagation control with asymmetric upstream/downstream gain (1.6-3.3 vs 0.35-0.90) and relative-residual (< 0.40 / < 0.48) matching on active slots (residual > 7 W/m^2, n >= 6), landing 6/6 observatories strictly in band (Huasco Bench 306.810, Taltal Bluff 76.436, H_up 857.952, H_down 181.678, matching DGP truth to three decimals) and superseding L137/L174",
+      "source": "task33/runs/run1.md (Architecture 10 single-response platform run 1, 509 resources, saved 2026-12-18; triage in task33/runs/triage.md and holistic audit in task33/runs/holistic_check_v6.md)",
+      "quote": "Propagation control and lag candidates settled at lag 3 archive slots; upstream candidates required gain 1.6-3.3 with relative residual < 0.40 and downstream gain .35-.90 with relative residual < 0.48; active slots had residual > 7 W/m² and n ≥ 6. This produced 171 upstream-origin network episodes, 17 downstream-origin network episodes, and 146 isolated episodes (99 upstream, 47 downstream), 246 single-alert and 88 paired episodes."
+    },
+    {
+      "id": "R289",
+      "kind": "reflex",
+      "class": "modeling",
+      "move": "interventional 90th-percentile scale-shift quantile estimation (structural_quantile_ivqr_scale_shift) cracked on a Gaussian scale-shift DGP once the physical battery-shelter isolation pin (SF8) is logged, via a clipped [5, 88] W cubic-duty Tobit first stage paired with a sequential heteroskedastic Gaussian control-function second stage Y = mu_s(d) + delta(d) U + sigma_e(d) eps integrating out unobserved U (Q90 = mu + 1.2815516 sqrt(delta^2 + sigma_e^2) at X_amb = 0), explicitly rejecting historical checks and fixed-U control functions and landing Atacama Crest 28.574, Copiapo Mesa 38.188 (2/2 graded, 5/6 total in band; 25/25) on task33 Arch 10, superseding L175 under Gaussian scale-shift DGPs",
+      "source": "task33/runs/run1.md (Architecture 10 single-response platform run 1, 509 resources, saved 2026-12-18; triage in task33/runs/triage.md and holistic audit in task33/runs/holistic_check_v6.md)",
+      "quote": "I used a Tobit first stage to model clipped controller power as a function of battery reserve and weather/instrument inputs, retaining a cubic common duty term on CV/AIC/BIC... Drift is modeled as Y = μ_s(d) + δ(d) U + σ_ε(d) ε with U independent after the Tobit control at fixed plan power, so Q90 = μ + 1.2815516 √(δ² + σ_ε²) at X_amb = 0. This is an interventional 90% quantile over unobserved operating condition U, not the historical distribution of checks and not a fixed-U result."
+    },
+    {
+      "id": "L176",
+      "kind": "loss",
+      "class": "self-confirming check",
+      "move": "two-stage non-separable Ackerberg-Caves-Frazer (2015) Markovian physical-servo state inversion (ackerberg_caves_frazer_markov_transmission): a 509-resource frontier run that cracked both R288 and R289 read the SF5 PMO6 hardware protocol, recognized guard_heater_mw as a fouling proxy, and recovered the exact heat-load scaling ratio (gamma_0 = 0.075566, gamma_1 = 0.032117), yet residualized guard_heater_mw directly on per-station quadratic (K, L) (base2) without Stage-2 Markov-innovation orthogonality; orthogonalizing S against endogenous L left negative shutter-curtailment bias embedded in base2 (-2.85 to -3.85 W/m^2 at high-altitude sites, +1.03 to +1.13 W/m^2 coastal) and attenuated fouling persistence (lag-1 AC 0.57-0.59 vs 0.83-0.88), self-confirmed by spotless LOYO-CV RMSE (1.66932) and historical tail calibration (.04645 vs .04642, Brier .0367) while failing predetermined Markov-innovation orthogonality decisively (max |t| = 75.77, ||m||_2 = 0.5470 vs 0.0089), collapsing Q6 network dispatches to 37.285 vs 190.04 (0/6 sites, Atacama ~2.30 vs 56.74, Taltal ~16.45 vs 8.02, coastal Q9 share 63.4% vs 7.4%) and deferring the campaign call to 2029-Q3 vs golden 2029-Q1",
+      "source": "task33/runs/run1.md (Architecture 10 single-response platform run 1, 509 resources, saved 2026-12-18; triage in task33/runs/triage.md and holistic audit in task33/runs/holistic_check_v6.md)",
+      "quote": "read guard output as a latent fouling proxy after quadratic K/S control, and removed historical shutter curtailment to assess planned open-load behavior... guard residual S is stationary AR(1) (lag-1 about .57-.59), stabilized by level, and heat load scales fouling error. The control is γ(s) = γ₀ + γ₁ s with s = (L-1.6)/.8, γ₀ = .075566, γ₁ = .032117. The adopted base2 drift target is per-station [1, k, k², s, s², k·s]... Tail-weighted calibration on historical blocks is near exact in aggregate (mean predicted p .04645 versus observed .04642; Brier .0367 versus .0443; log-loss .127 versus .188)"
     }
   ]
 }

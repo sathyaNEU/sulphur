@@ -1,15 +1,15 @@
 {
   "task": "task33",
-  "status": "READY",
+  "status": "RUNS",
   "domain": "physical-environmental-sciences",
   "subdomain": "sensor-calibration-measurement",
   "objective": "data-quality-monitoring",
-  "stage": 5,
-  "stage_name": "ready",
+  "stage": 6,
+  "stage_name": "runs",
   "updated": "2026-12-18",
   "doctrine": "independent-steps-2026-12-07",
   "architecture": 10,
-  "resume": "READY (architecture 10, uploaded/platform-run ready): 11 multi-format target files (target.zip d259f6168654c72786ccd5f11b596fbd), 3 visually verified golden deliverables (task33_golden.zip 3cfa1cd4a8815e21907759a56fba62c7), frozen prompt.txt (cd726f47e78864dcbb7fd74745e5c863, 425 chars, voice-check 30/30 PASS), and submission.md (7ad98207774368a976fe86d3723a517f). All 16 gates PASS (0 FAIL, 1 WARN leak REVIEW), checks 224/224 PASS, independent verify PASS, audit_containers 0 FAIL / 0 WARN, template_check PASS, guard heart & surface PASS, byte-identical rebuild PASS. Stage 4 Pass 2 isolated leak-reader PASS and Holistic Audit v6 Pass 4 determinism-judge DETERMINISTIC / APPROVE (0 unpinned forks across 24 forks, 0 must_fix). Next: run on platform and triage.",
+  "resume": "RUNS (architecture 10, Stage 6 triage + Holistic Audit v6 complete -> unanimous REDESIGN): Response 1 (509 resources, cut fd9b8df) missed the call (2029-Q3 q=9 CLP 2,109.335 M/yr vs golden 2029-Q1 q=7 CLP 2,587.38 M/yr) and scored 60.0/100 substantive (0.10 strict without archived deliverable files): Step 1 cracked 334/334 exact (25/25, R288), Step 2 cracked via clipped Tobit + sequential heteroskedastic Gaussian CF once SF8 was logged (25/25, R289), while our virgin v10 Step 3 ACF stump (L176) completely crushed Response 1 (0/25, 0/6 sites, Q6 37.285 vs 190.04, inverted coastal share 63.4% vs 7.4%, max |t| = 75.77). Holistic Audit v6: correctness passed, determinism pinned, score 2/5, verdict failed (too easy, 0.60 >= 0.50). Awaiting author approval to enter Architecture 11 REDESIGN (/build task33 from 2), preserving Step 3 (L176) and replacing retired Steps 1 (R288) and 2 (R289) with two virgin frontier-hard non-estimator steps.",
   "history": [
     {
       "date": "2026-12-07",
@@ -290,15 +290,42 @@
     {
       "date": "2026-12-18",
       "event": "READY (architecture 10): built complete v10 generator suite (11 multi-format target files, 3 visually verified golden deliverables, submission.md, metadata.json, figures.json, effort.json), passed Visual QA on PDF Pages 1-2 and PPTX Slides 1-6 (fixed Slide 5 legend spacing, PDF Sec 2.2/3.2 wording, metadata Sweep 13). Stage 4 Pass 1 returned determinism-judge DETERMINISTIC/FIX_NOW (determinism_check_report_pass3.md: 3 submission.md band/detail polishes) and leak-reader LEAK solely on dense SCADA log wording; resolved all items in one clean pass (natural engineering split across 2021-12-28 POWER, 2021-12-29 COMMISSIONING, 2023-06-09 AUDIT; exact deterministic independent convolution variants & Step-3 bands TB 7.63-8.26 / HB 26.69-29.07; explicit Step-3 alpha_s/instruments/sd_tot_s and 2-df/3-df F). Rebuilt cleanly: 16/16 gates PASS (0 FAIL, 1 WARN leak REVIEW), checks 224/224 PASS, independent verify PASS, audit_containers 0 FAIL / 0 WARN, template_check PASS, heart & surface PASS, byte-identical rebuild PASS. Stage 4 Pass 2 fresh isolated leak-reader returned PASS (appended verbatim to leak_check_report.md) and fresh Holistic Audit v6 Pass 4 determinism-judge returned DETERMINISTIC / APPROVE (determinism_check_report_pass4.md: 0 unpinned forks across 24 forks, 0 must_fix, Gates A-E PASS). prompt.txt cd726f47e78864dcbb7fd74745e5c863 (untouched), target.zip d259f6168654c72786ccd5f11b596fbd, task33_golden.zip 3cfa1cd4a8815e21907759a56fba62c7, submission.md 7ad98207774368a976fe86d3723a517f."
+    },
+    {
+      "date": "2026-12-18",
+      "event": "RUNS (architecture 10 Response 1 saved verbatim to runs/run1.md, md5 4a6b189cdc97e7cb07d9bfb9473906b1, cut fd9b8df, single-response mode, 509 resources): call missed (2029-Q3 q=9 CLP 2,109.335 M/yr vs golden 2029-Q1 q=7 CLP 2,587.38 M/yr); launching run-triage and Holistic Audit v6 in parallel."
+    },
+    {
+      "date": "2026-12-18",
+      "event": "Stage 6 triage & Holistic Audit v6 (architecture 10, single-response mode, runs/run1.md, 509 resources): unanimous REDESIGN. Both run-triage and Holistic Audit v6 scored Response 1 at 60.0/100 substantive (0.10 strict without archived deliverable files): correctness passed, determinism pinned (0 unpinned forks; Step 2 HetTobit CF is a valid variant, Step 3 base2 guard-heater residual proxy decisively ruled out at max |t| = 75.77), verdict failed (2/5, too easy, 0.60 >= 0.50). Step 1 cracked 334/334 exact (25/25, R288), Step 2 cracked via clipped Tobit + sequential heteroskedastic Gaussian CF once SF8 was logged (25/25, R289), while virgin v10 Step 3 ACF stump completely stumped Response 1 (0/25, 0/6 sites, Q6 37.285 vs 190.04, coastal share inverted 63.4% vs 7.4%, moving call to 2029-Q3 vs 2029-Q1; L176). Logged R288, R289, L176 in precedents.json; emitted mandatory ## How is each model stumped? into submission.md via writeup.py (md5 9444859ef63e18dc50dba4d0e9ddece0; stump_block_check, figures_check 307/0, steps_block_check all PASS; prompt.txt, target.zip, and task33_golden.zip untouched). Awaiting author approval for Architecture 11 REDESIGN preserving Step 3 (L176)."
     }
   ],
   "analysis_type": "Data Quality, Monitoring & Alerting",
   "level": 5,
   "call": "2029-Q1 (Q07_2029Q1, 7-quarter recurring primary recalibration interval; annualized equivalent QA cost CLP 2,587.38 M/yr vs 2028-Q4 CLP 2,648.34 M/yr [+60.96 M/yr] and 2029-Q2 CLP 2,629.71 M/yr [+42.33 M/yr])",
   "runs": {
-    "files": [],
+    "files": [
+      "runs/run1.md"
+    ],
     "single_response": true,
-    "run1": null,
+    "run1": {
+      "file": "runs/run1.md",
+      "saved": "2026-12-18",
+      "cut": "fd9b8df",
+      "md5": "4a6b189cdc97e7cb07d9bfb9473906b1",
+      "score": null,
+      "score_triage_substantive_v6": 60.0,
+      "score_triage_strict_no_files_v6": 10.0,
+      "counterfactual": 60.0,
+      "score_holistic_v6_substantive": 0.6,
+      "score_holistic_v6_strict": 0.1,
+      "call": "2029-Q3 (q=9, CLP 2,109.335 M/yr; OFF_CALL vs golden 2029-Q1 q=7 CLP 2,587.38 M/yr)",
+      "steps": {
+        "1": "made (hard, 25/25, 6/6 in band, NEW REFLEX R288): Huasco Bench 306.810, Taltal Bluff 76.436, H_up 857.952, H_down 181.678; cracked 334/334 exact DGP origins via lag-3 propagation control + asymmetric gain (1.6-3.3 / 0.35-0.90) & relative-residual matching",
+        "2": "made (hard, 25/25, 2/2 graded & 5/6 total in band, NEW REFLEX R289): Atacama Crest 28.574, Copiapo Mesa 38.188 (Elqui 28.862, Huasco 29.737, Pampa 29.730; ungraded Taltal 38.266 vs [38.53, 40.92]); cracked once SF8 battery-shelter isolation was logged via clipped [5, 88] W cubic Tobit first stage + sequential heteroskedastic Gaussian control function integrating out U",
+        "3": "missed (hard, 0/25, 0/6 in band, NEW KEPT LOSS L176): Network Q6 37.285 vs golden 190.04 (rebuilt Atacama ~2.30 vs 56.74, Taltal ~16.45 vs 8.02; Q9 85.054 with coastal Taltal+Copiapo 53.929 = 63.4% inverted vs 7.4%); residualized guard_heater_mw on per-station quadratic (K, L) (base2) without Stage-2 Markov-innovation ACF, self-confirmed by LOYO-CV RMSE 1.66932 and historical tail calibration (.04645 vs .04642) while failing predetermined Markov orthogonality 61x (max |t| = 75.77, ||m||_2 = 0.5470 vs 0.0089)"
+      }
+    },
     "architecture_2": {
       "run1": {
         "file": "runs/arch2/run1.md",
@@ -347,9 +374,9 @@
       },
       "single_response": true
     },
-    "triage": null,
-    "holistic": null,
-    "verdict": null,
+    "triage": "runs/triage.md",
+    "holistic": "runs/holistic_check_v6.md",
+    "verdict": "REDESIGN",
     "history": [
       {
         "date": "2026-12-17",
@@ -367,6 +394,24 @@
           "L175"
         ],
         "route": "SUBMIT"
+      },
+      {
+        "date": "2026-12-18",
+        "architecture": 10,
+        "single_response": true,
+        "run1_score": null,
+        "run1_counterfactual": 60.0,
+        "holistic_v6_score": 2,
+        "holistic_v6_verdict": "failed",
+        "holistic_v6_run1": 0.6,
+        "holistic_v6_run1_strict_no_files": 0.1,
+        "spread": "3 of 7 graded results lost (R6, R7, R8) to 1 deep class (self_confirming_check / method_shortcut) concentrated on Step 3 (1 of 3 independent hard steps missed; 0 catches; 0.0 substantive surface loss)",
+        "precedents": [
+          "R288",
+          "R289",
+          "L176"
+        ],
+        "route": "REDESIGN"
       }
     ],
     "architecture_7": {
@@ -651,7 +696,7 @@
       "prompt.txt": "cd726f47e78864dcbb7fd74745e5c863",
       "target.zip": "d259f6168654c72786ccd5f11b596fbd",
       "task33_golden.zip": "3cfa1cd4a8815e21907759a56fba62c7",
-      "submission.md": "7ad98207774368a976fe86d3723a517f"
+      "submission.md": "9444859ef63e18dc50dba4d0e9ddece0"
     }
   },
   "leak": {
@@ -764,7 +809,23 @@
       "pass1_fixes": "upgraded Ch2 to exact unbiased normalized deconvolution (ALP-BIN 279.60, ALP-KLO 98.40, 0.00 h match to judge); widened Ch3 bands to admit joint_w2/joint_free/pb_only/5-7 across all 7 stations (70/70 cells); added Rule 6 equations and total-flow ratio wrong approach; polished PDF Sec 4.1/5.2 and Cover_Notice unit definition"
     }
   },
-  "holistic": null,
+  "holistic": {
+    "date": "2026-12-18",
+    "mode": "holistic",
+    "report": "runs/holistic_check_v6.md",
+    "correctness": "passed",
+    "determinism": "pinned",
+    "gate": "Run 1 0.60 substantive (0.10 strict without files), failed (0.50 or above; single-run thin evidence)",
+    "steps": "3 independent steps (3 hard), labels present, heaviest step share 25%, largest item 15%",
+    "verdict": "failed",
+    "score": "2/5",
+    "must_fix": [
+      "(blocking) Task is too easy on substantive grading (0.60 >= 0.50): Run 1 cracked Steps 1 and 2, missing only Step 3 and REC; harden/replace Step 1 and Step 2 while preserving Step 3 (non-separable ACF) and re-verify.",
+      "(required, not blocking) Add heteroskedastic Tobit CF / joint Tobit-drift MLE to Valid Routes (if Step 2 were retained) and add Run 1 base2 guard-heater residual proxy regression to Tempting Wrong Approaches (max |t| = 75.77).",
+      "(required, not blocking) Archive actual .csv/.pptx/.xlsx deliverable files in runs/ alongside run markdown."
+    ],
+    "routes": "REDESIGN"
+  },
   "approved": null,
   "submitted": null,
   "judge": null,

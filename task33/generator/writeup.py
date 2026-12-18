@@ -29,8 +29,114 @@ def _load_figures():
 
 def _build_stump_block(f, opt_row):
     """Emit mandatory ## How is each model stumped? block once Architecture 10 platform runs are triaged."""
-    # Populated during Stage 6 (/triage-runs) after platform Response 1 (and Response 2 if supplied) is saved.
-    return []
+    run1_path = os.path.join(WD.TASK_DIR, "runs", "run1.md")
+    if not os.path.exists(run1_path):
+        return []
+    run1_txt = open(run1_path, "r", encoding="utf-8").read()
+    quotes = [
+        "expected k = 9 dispatches 85.054 blocks network-wide, Taltal and Copiapo 53.929 of them, 63.4%",
+        "read guard output as a latent fouling proxy after quadratic K/S control, and removed historical shutter curtailment to assess planned open-load behavior",
+        "The adopted base2 drift target is per-station [1, k, k\u00b2, s, s\u00b2, k\u00b7s]",
+        "guard residual S is stationary AR(1) (lag-1 about .57-.59), stabilized by level, and heat load scales fouling error",
+        "leave-one-calendar-year-out RMSE is 1.66932",
+        "Tail-weighted calibration on historical blocks is near exact in aggregate (mean predicted p .04645 versus observed .04642; Brier .0367 versus .0443; log-loss .127 versus .188)",
+    ]
+    for q in quotes:
+        assert q in run1_txt, f"Missing verbatim Response 1 quote: {q!r}"
+
+    s3 = f["step3"]
+    s3d = s3["diagnostics"]
+    ac3_g = s3["golden_q6_by_obs"]["Atacama Crest"]
+    ac3_b = s3["bands_q6_by_obs"]["Atacama Crest"]
+    tb3_g = s3["golden_q6_by_obs"]["Taltal Bluff"]
+    tb3_b = s3["bands_q6_by_obs"]["Taltal Bluff"]
+    net_q9_g = s3["network_by_quarter_golden"][8]
+    tb_q9_g = s3["golden_q_matrix"]["Taltal Bluff"][8]
+    cm_q9_g = s3["golden_q_matrix"]["Copiapo Mesa"][8]
+    coastal_q9_pct = 100.0 * (tb_q9_g + cm_q9_g) / net_q9_g
+
+    return [
+        "## How is each model stumped?",
+        "",
+        "### Independent step 3: Quarterly BSRN continuous-duty cavity-watchdog dispatches by observatory",
+        "",
+        (
+            f"**Where it fails.** Response 1 misses Independent step 3 completely (0 of 6 observatories in band), "
+            f"projecting network-wide Quarter-6 dispatches of only 37.285 against the golden {s3['network_q6_golden']:.2f} "
+            f"(with rebuilt Quarter-6 site figures of roughly 2.30 at Atacama Crest against golden {ac3_g:.2f}, "
+            f"band {ac3_b[0]:.2f} to {ac3_b[1]:.2f}, and roughly 16.45 at Taltal Bluff against golden {tb3_g:.2f}, "
+            f"band {tb3_b[0]:.2f} to {tb3_b[1]:.2f}) and inverting the high-altitude versus coastal dispatch regimes "
+            f"at Quarter 9 (\"{quotes[0]}\", against golden {net_q9_g:.2f} network-wide with Taltal Bluff {tb_q9_g:.2f} "
+            f"and Copiapo Mesa {cm_q9_g:.2f} accounting for {coastal_q9_pct:.1f}%). After converting early-2022 "
+            f"millivolt blocks cleanly, Response 1 wrote that it \"{quotes[1]}\", forming a residual S from regressing "
+            f"guard-heater power on a per-station quadratic in exposure and shutter hours (\"{quotes[2]}\"), noting "
+            f"\"{quotes[3]}\", and trusting the model because \"{quotes[4]}\" and \"{quotes[5]}\". Because residualizing "
+            f"guard-heater power on endogenous shutter duration forces S to be orthogonal to shutter hours, the "
+            f"reduced-form quadratic polynomial absorbs the negative historical shutter-curtailment correlation, pulling "
+            f"projected mean drift down by 2.85 to 3.85 W/m^2 at high-altitude continuous-duty sites and pushing it up "
+            f"by 1.03 to 1.13 W/m^2 at coastal sites while shrinking stationary fouling dispersion from 2.15 to 2.42 "
+            f"W/m^2 down to 1.62 to 1.75 W/m^2. That single step error understates later-quarter dispatch costs by more "
+            f"than fourfold and moves Response 1's timing call two quarters late to 2029-Q3 (J = 2,109.335 CLP million "
+            f"per year) instead of golden {f['recommended_quarter']} (CLP {opt_row['total_cost_m']:,.2f} million per year)."
+        ),
+        "",
+        (
+            f"**Why it's fair.** Every operational definition and physical relationship is pinned across the shipped "
+            f"records with zero planted defects or hidden cutoffs. Section 3.3 of `AURC_Recalibration_Governance_FY27.pdf` "
+            f"states that AURC's BSRN Continuous-Duty Protocol removes automated historical shutter curtailment and holds "
+            f"each PMO6 cavity at its fixed planned shutter load L_plan_s in `radiometry_ops_schedule_FY27.xlsx` across "
+            f"365 sunlit blocks per quarter under stationary optical-window fouling, triggering a dispatch whenever drift "
+            f"exits (-12.2, +12.2) W/m^2. Two commissioning and audit entries in `scada_logger_audit_2022_2026.log` "
+            f"(2021-12-29 and 2023-06-09) document across all six observatories that controllers trimmed aperture-open "
+            f"shutter hours automatically as dust or frost accumulated, that the closed-loop electrical-substitution bridge "
+            f"steps up guard-heater milliwatts directly with current window fouling, and that window fouling carries over "
+            f"across consecutive sunlit blocks with fresh deposition governed by passing weather and wind while higher "
+            f"aperture heat load magnifies fouling thermal error. Response 1 read these records accurately and worked "
+            f"across all 43,800 daytime blocks in `cavity_thermal_balance_2022_2026.csv`, where the curtailment selection "
+            f"bias and Markov-innovation persistence run continuously through all six observatories over all five years. "
+            f"A careful analyst checking predetermined Markov-innovation orthogonality on the proxy residual S sees "
+            f"immediately that its AR(1) innovations remain strongly correlated with prior-block shutter duration "
+            f"(r = -0.3636, moment norm 0.5470 against {s3d['m_norm_golden']:.4f} under non-separable structural "
+            f"inversion), refuting the residualized proxy model directly from the telemetry."
+        ),
+        "",
+        (
+            f"**Why it takes reasoning.** Knowing that guard-heater power proxies persistent fouling and that aperture "
+            f"heat load magnifies fouling error still does not solve the estimate. Fitting Panel OLS without guard-heater "
+            f"power recovers a wrong-signed shutter slope ({s3d['ols_bL']:.4f} W/m^2 per hour; Atacama Crest Q6 "
+            f"{s3['shortcuts_q6']['hurried']['Atacama Crest']:.2f}, Taltal Bluff Q6 "
+            f"{s3['shortcuts_q6']['hurried']['Taltal Bluff']:.2f}); controlling directly for guard-heater power in a "
+            f"cubic polynomial lifts R^2 to {s3d['s1_r2']:.4f} with white residuals (lag-1 autocorrelation "
+            f"{s3d['s1_resid_ac1']:.4f}) yet absorbs shutter load completely (Atacama Crest Q6 "
+            f"{s3['shortcuts_q6']['poly3_m']['Atacama Crest']:.2f}, Taltal Bluff Q6 "
+            f"{s3['shortcuts_q6']['poly3_m']['Taltal Bluff']:.2f}); residualizing guard-heater power on quadratic (K, L) "
+            f"as Response 1 did recovers the exact load-scaling slope (0.075566 and 0.032117) and passes historical "
+            f"cross-validation and tail calibration cleanly while still leaving endogenous curtailment embedded in the "
+            f"mean function and attenuating fouling persistence from 0.83 to 0.88 down to 0.57 to 0.59; and even "
+            f"executing a full two-stage additive Ackerberg-Caves-Frazer inversion imposing zero load-fouling compounding "
+            f"still fails both graded sites in opposite directions (Atacama Crest Q6 "
+            f"{s3['shortcuts_q6']['ofs']['Atacama Crest']:.2f}, Taltal Bluff Q6 "
+            f"{s3['shortcuts_q6']['ofs']['Taltal Bluff']:.2f}; moment norm {s3d['m_norm_add_acf']:.4f} and "
+            f"fouling-load variance correlation {s3d['corr_w2_L_add']:.4f} against {s3d['corr_w2_L_gold']:.4f}). "
+            f"Recovering the interventional BSRN continuous-duty dispatch curve requires two-stage non-separable "
+            f"Ackerberg-Caves-Frazer Markovian state inversion: stripping white readout noise in Stage 1 on (K, L, M), "
+            f"then jointly estimating structural drift slopes ({s3d['acf_bK']:.4f}, {s3d['acf_bL']:.4f}, "
+            f"{s3d['acf_bKL']:.4f}) and multiplicative load-fouling amplification ({s3d['acf_gWL']:.4f}) in Stage 2 via "
+            f"predetermined Markov-innovation orthogonality before evaluating stationary two-sided Gaussian or "
+            f"empirical-convolution tails at L_plan_s."
+        ),
+        "",
+        (
+            f"Response 1 made Independent step 1 (Huasco Bench 306.810 and Taltal Bluff 76.436 hours per year, 6 of 6 "
+            f"sites in band) and made Independent step 2 (Atacama Crest 28.574 and Copiapo Mesa 38.188 W/m^2, 2 of 2 "
+            f"graded headline sites and 5 of 6 total sites in band), while missing Independent step 3 (network Quarter-6 "
+            f"dispatches 37.285 against golden {s3['network_q6_golden']:.2f}) and the campaign timing call (2029-Q3 "
+            f"against golden {f['recommended_quarter']}) strictly for an analytical modeling reason rather than a "
+            f"misread or planted detail; because Response 1 missed only 1 of 3 independent hard steps and earned 60.0 "
+            f"of 100 substantively, the task requires redesigning two replacement hard steps alongside Independent step 3."
+        ),
+        "",
+    ]
 
 
 def build_submission():
