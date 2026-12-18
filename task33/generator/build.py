@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""task33/generator/build.py: Deterministic end-to-end Stage 3 build orchestrator for task33 Architecture 8.
+"""task33/generator/build.py: Deterministic end-to-end Stage 3 build orchestrator for task33 Architecture 9.
 
 Usage:
   python3 task33/generator/build.py --out <dir>   # Pack-only build for gates.py byte-identical rebuild check
@@ -38,7 +38,9 @@ def build_target_pack(out_dir=None):
     docs.build_docs(out_dir=out_dir)
     postprocess.own_mtimes(out_dir, WD.TARGET_MTIMES)
     files = sorted(os.listdir(out_dir))
-    assert set(files) == set(WD.TARGET_FILES.values()), f"Target manifest mismatch: {set(files) ^ set(WD.TARGET_FILES.values())}"
+    assert set(files) == set(WD.TARGET_FILES.values()), (
+        f"Target manifest mismatch: {set(files) ^ set(WD.TARGET_FILES.values())}"
+    )
     print(f"Built {len(files)} target files cleanly under {out_dir}")
     return meta
 
@@ -47,6 +49,9 @@ def build_full():
     meta = build_target_pack(out_dir=WD.TARGET_DIR)
     figs, _ = results.compute_all(target_dir=WD.TARGET_DIR, write_files=True)
     metadata.build_metadata(archive_meta=meta)
+    if os.path.isdir(WD.GOLDEN_DIR):
+        shutil.rmtree(WD.GOLDEN_DIR)
+    os.makedirs(WD.GOLDEN_DIR, exist_ok=True)
     deliver.main()
     writeup.main()
 
@@ -59,8 +64,8 @@ def build_full():
     print(f"Cut {WD.TARGET_ZIP} ({os.path.getsize(WD.TARGET_ZIP):,} bytes)")
     print(f"Cut {WD.GOLDEN_ZIP} ({os.path.getsize(WD.GOLDEN_ZIP):,} bytes)")
     print(
-        f"Call: {figs['recommended_threshold_label']} (CLP {figs['cost_optimal_m']:,.2f} M vs legacy 15 W/m^2 "
-        f"CLP {figs['cost_legacy_15_m']:,.2f} M; saves CLP {figs['cost_saving_vs_legacy_m']:,.2f} M/yr)"
+        f"Call: {figs['recommended_quarter']} (q={figs['recommended_cycle_q']}, CLP {figs['cost_optimal_m']:,.2f} M/yr; "
+        f"clears 2028-Q4 by {figs['clearance_vs_q6_m']:.2f} M/yr, 2029-Q2 by {figs['clearance_vs_q8_m']:.2f} M/yr)"
     )
     checks.main()
     verify.main()

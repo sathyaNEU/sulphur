@@ -1,0 +1,1290 @@
+{
+  "task": "task33",
+  "architecture": 9,
+  "seed": 3309,
+  "as_of": "2027-01-15",
+  "recommended_quarter": "2029-Q1",
+  "recommended_cycle_q": 7,
+  "recommended_member_id": "Q07_2029Q1",
+  "cost_optimal_m": 2226.24,
+  "cost_prev_q6_m": 2288.19,
+  "cost_next_q8_m": 2259.0,
+  "clearance_vs_q6_m": 61.94,
+  "clearance_vs_q8_m": 32.76,
+  "clearance_q6_min_64v_m": 61.18,
+  "clearance_q6_max_64v_m": 64.81,
+  "clearance_q6_spread_64v_m": 3.63,
+  "clearance_q8_min_64v_m": 29.51,
+  "clearance_q8_max_64v_m": 33.33,
+  "clearance_q8_spread_64v_m": 3.82,
+  "cost_opt_min_64v_m": 2212.7,
+  "cost_opt_max_64v_m": 2226.28,
+  "n_variants_battery": 64,
+  "n_variants_unanimous": 64,
+  "conformed_archive_rows": 155822,
+  "archive_counts": {
+    "spectral_csv_rows": 65700,
+    "spectral_mw_cm2_rows": 4320,
+    "spectral_episodes": 334,
+    "spectral_alert_rows": 422,
+    "spectral_single_alert_episodes": 246,
+    "spectral_multi_alert_episodes": 88,
+    "spectral_exact_onset_ties": 13,
+    "dome_legacy_rows": 5991,
+    "dome_v2_rows": 6009,
+    "dome_total_rows": 12000,
+    "battery_tsv_rows": 12000,
+    "cavity_csv_rows": 65700,
+    "cavity_mv_rows": 4320
+  },
+  "s1_huasco_bench_h": 306.18,
+  "s1_taltal_bluff_h": 76.44,
+  "s2_atacama_crest_q90": 28.89,
+  "s2_copiapo_mesa_q90": 39.08,
+  "s3_atacama_crest_q6": 41.52,
+  "s3_taltal_bluff_q6": 5.68,
+  "step1": {
+    "golden_by_obs": {
+      "Atacama Crest": 225.98,
+      "Copiapo Mesa": 161.11,
+      "Elqui Ridge": 161.36,
+      "Huasco Bench": 306.18,
+      "Pampa Salar": 108.68,
+      "Taltal Bluff": 76.44
+    },
+    "bands_by_obs": {
+      "Atacama Crest": [
+        219.2,
+        232.77
+      ],
+      "Copiapo Mesa": [
+        156.27,
+        165.95
+      ],
+      "Elqui Ridge": [
+        149.12,
+        166.21
+      ],
+      "Huasco Bench": [
+        296.99,
+        315.37
+      ],
+      "Pampa Salar": [
+        105.24,
+        111.94
+      ],
+      "Taltal Bluff": [
+        74.14,
+        86.14
+      ]
+    },
+    "H_up_golden": 854.64,
+    "H_down_golden": 185.11,
+    "H_total_golden": 1039.75,
+    "quiet_mad_wm2": {
+      "Atacama Crest": 0.9,
+      "Copiapo Mesa": 0.93,
+      "Elqui Ridge": 0.85,
+      "Huasco Bench": 0.78,
+      "Pampa Salar": 3.4,
+      "Taltal Bluff": 3.34
+    },
+    "hb_tb_lag3_fwd": 0.4432,
+    "hb_tb_lag3_rev": 0.2958,
+    "hb_tb_lag3_asym": 0.1474,
+    "variants": {
+      "golden": {
+        "by_obs": {
+          "Atacama Crest": 225.98,
+          "Copiapo Mesa": 161.11,
+          "Elqui Ridge": 161.36,
+          "Huasco Bench": 306.18,
+          "Pampa Salar": 108.68,
+          "Taltal Bluff": 76.44
+        },
+        "H_up": 854.64,
+        "H_down": 185.11
+      },
+      "v_loo": {
+        "by_obs": {
+          "Atacama Crest": 224.75,
+          "Copiapo Mesa": 165.03,
+          "Elqui Ridge": 161.36,
+          "Huasco Bench": 303.24,
+          "Pampa Salar": 108.68,
+          "Taltal Bluff": 76.44
+        },
+        "H_up": 854.38,
+        "H_down": 185.11
+      },
+      "v_trim": {
+        "by_obs": {
+          "Atacama Crest": 228.45,
+          "Copiapo Mesa": 165.03,
+          "Elqui Ridge": 161.36,
+          "Huasco Bench": 299.46,
+          "Pampa Salar": 108.68,
+          "Taltal Bluff": 76.44
+        },
+        "H_up": 854.31,
+        "H_down": 185.11
+      },
+      "v_huber": {
+        "by_obs": {
+          "Atacama Crest": 224.75,
+          "Copiapo Mesa": 165.03,
+          "Elqui Ridge": 149.12,
+          "Huasco Bench": 302.61,
+          "Pampa Salar": 111.3,
+          "Taltal Bluff": 86.14
+        },
+        "H_up": 841.51,
+        "H_down": 197.44
+      },
+      "v_loo_signed": {
+        "by_obs": {
+          "Atacama Crest": 224.75,
+          "Copiapo Mesa": 165.03,
+          "Elqui Ridge": 161.36,
+          "Huasco Bench": 306.81,
+          "Pampa Salar": 105.24,
+          "Taltal Bluff": 76.44
+        },
+        "H_up": 857.95,
+        "H_down": 181.68
+      }
+    },
+    "shortcuts": {
+      "direct": {
+        "by_obs": {
+          "Atacama Crest": 141.52,
+          "Copiapo Mesa": 139.16,
+          "Elqui Ridge": 98.94,
+          "Huasco Bench": 192.78,
+          "Pampa Salar": 345.22,
+          "Taltal Bluff": 387.61
+        },
+        "H_up": 572.4,
+        "H_down": 732.83
+      },
+      "hurried": {
+        "by_obs": {
+          "Atacama Crest": 94.97,
+          "Copiapo Mesa": 55.66,
+          "Elqui Ridge": 64.26,
+          "Huasco Bench": 69.93,
+          "Pampa Salar": 345.22,
+          "Taltal Bluff": 387.61
+        },
+        "H_up": 284.82,
+        "H_down": 732.83
+      },
+      "rigorous": {
+        "by_obs": {
+          "Atacama Crest": 94.97,
+          "Copiapo Mesa": 58.21,
+          "Elqui Ridge": 67.93,
+          "Huasco Bench": 69.93,
+          "Pampa Salar": 342.59,
+          "Taltal Bluff": 384.12
+        },
+        "H_up": 291.04,
+        "H_down": 726.71
+      },
+      "ofs": {
+        "by_obs": {
+          "Atacama Crest": 141.52,
+          "Copiapo Mesa": 139.16,
+          "Elqui Ridge": 98.94,
+          "Huasco Bench": 192.78,
+          "Pampa Salar": 213.51,
+          "Taltal Bluff": 241.14
+        },
+        "H_up": 572.4,
+        "H_down": 454.66
+      },
+      "cutoff": {
+        "by_obs": {
+          "Atacama Crest": 634.69,
+          "Copiapo Mesa": 54.49,
+          "Elqui Ridge": 50.59,
+          "Huasco Bench": 17.64,
+          "Pampa Salar": 146.65,
+          "Taltal Bluff": 132.5
+        },
+        "H_up": 757.41,
+        "H_down": 279.15
+      },
+      "over": {
+        "by_obs": {
+          "Atacama Crest": 667.34,
+          "Copiapo Mesa": 110.58,
+          "Elqui Ridge": 122.05,
+          "Huasco Bench": 735.63,
+          "Pampa Salar": 0.0,
+          "Taltal Bluff": 0.0
+        },
+        "H_up": 1635.6,
+        "H_down": 0.0
+      }
+    }
+  },
+  "step2": {
+    "golden_by_obs": {
+      "Atacama Crest": 28.89,
+      "Copiapo Mesa": 39.08,
+      "Elqui Ridge": 28.81,
+      "Huasco Bench": 30.4,
+      "Pampa Salar": 29.34,
+      "Taltal Bluff": 39.72
+    },
+    "bands_by_obs": {
+      "Atacama Crest": [
+        28.02,
+        29.76
+      ],
+      "Copiapo Mesa": [
+        37.9,
+        40.25
+      ],
+      "Elqui Ridge": [
+        27.94,
+        29.68
+      ],
+      "Huasco Bench": [
+        29.48,
+        31.32
+      ],
+      "Pampa Salar": [
+        28.46,
+        30.23
+      ],
+      "Taltal Bluff": [
+        38.53,
+        40.92
+      ]
+    },
+    "planned_duty_w": {
+      "Atacama Crest": 78.0,
+      "Copiapo Mesa": 18.0,
+      "Elqui Ridge": 76.0,
+      "Huasco Bench": 72.0,
+      "Pampa Salar": 74.0,
+      "Taltal Bluff": 20.0
+    },
+    "historical_mean_duty_w": {
+      "Atacama Crest": 37.16,
+      "Copiapo Mesa": 36.9,
+      "Elqui Ridge": 37.02,
+      "Huasco Bench": 37.75,
+      "Pampa Salar": 36.53,
+      "Taltal Bluff": 36.93
+    },
+    "weighted_q90_sq_golden": 971.07,
+    "bb_campaign_cost_m": 1281.81,
+    "diagnostics": {
+      "ols_beta_d": 0.9055,
+      "ols_r2": 0.4556,
+      "ols_resid_skew": -0.0511,
+      "ols_resid_ex_kurt": 0.8605,
+      "first_stage_f": 7630.1,
+      "first_stage_f_cubic": 2566.0,
+      "first_stage_z_slope": 12.0419,
+      "ivqr_beta_d": -0.1882,
+      "ivqr_gamma_x": 2.5054,
+      "ivqr_alpha_obs": {
+        "Atacama Crest": 43.568,
+        "Copiapo Mesa": 42.463,
+        "Elqui Ridge": 43.112,
+        "Huasco Bench": 43.952,
+        "Pampa Salar": 43.273,
+        "Taltal Bluff": 43.488
+      },
+      "naive_qr_beta_d": 0.4009,
+      "twosls_beta_d": 0.1519,
+      "twosls_q90_resid": 23.723,
+      "cf_qr_beta_d": -0.1683,
+      "plugin_qr_beta_d": -0.2862,
+      "excl_t_golden": 0.0474,
+      "excl_t_naive_qr": 35.03,
+      "excl_t_2sls": 25.34,
+      "excl_t_cf_qr": 13.25
+    },
+    "variants": {
+      "golden": {
+        "Atacama Crest": 28.89,
+        "Copiapo Mesa": 39.08,
+        "Elqui Ridge": 28.81,
+        "Huasco Bench": 30.4,
+        "Pampa Salar": 29.34,
+        "Taltal Bluff": 39.72
+      },
+      "v_dhat": {
+        "Atacama Crest": 28.89,
+        "Copiapo Mesa": 39.08,
+        "Elqui Ridge": 28.81,
+        "Huasco Bench": 30.4,
+        "Pampa Salar": 29.34,
+        "Taltal Bluff": 39.72
+      },
+      "v_gmm": {
+        "Atacama Crest": 28.76,
+        "Copiapo Mesa": 39.08,
+        "Elqui Ridge": 28.69,
+        "Huasco Bench": 30.28,
+        "Pampa Salar": 29.23,
+        "Taltal Bluff": 39.69
+      },
+      "v_zbins": {
+        "Atacama Crest": 29.08,
+        "Copiapo Mesa": 38.33,
+        "Elqui Ridge": 28.92,
+        "Huasco Bench": 30.44,
+        "Pampa Salar": 29.33,
+        "Taltal Bluff": 39.05
+      }
+    },
+    "shortcuts": {
+      "direct": {
+        "Atacama Crest": 32.3,
+        "Copiapo Mesa": 31.51,
+        "Elqui Ridge": 32.78,
+        "Huasco Bench": 33.35,
+        "Pampa Salar": 32.09,
+        "Taltal Bluff": 32.64
+      },
+      "hurried": {
+        "Atacama Crest": 45.1,
+        "Copiapo Mesa": 20.54,
+        "Elqui Ridge": 45.56,
+        "Huasco Bench": 43.49,
+        "Pampa Salar": 44.59,
+        "Taltal Bluff": 22.16
+      },
+      "rigorous": {
+        "Atacama Crest": 36.52,
+        "Copiapo Mesa": 26.99,
+        "Elqui Ridge": 35.99,
+        "Huasco Bench": 36.48,
+        "Pampa Salar": 35.9,
+        "Taltal Bluff": 27.43
+      },
+      "ofs": {
+        "Atacama Crest": 16.98,
+        "Copiapo Mesa": 25.45,
+        "Elqui Ridge": 16.79,
+        "Huasco Bench": 18.32,
+        "Pampa Salar": 16.35,
+        "Taltal Bluff": 25.97
+      },
+      "plugin": {
+        "Atacama Crest": 21.62,
+        "Copiapo Mesa": 37.98,
+        "Elqui Ridge": 22.05,
+        "Huasco Bench": 23.79,
+        "Pampa Salar": 22.49,
+        "Taltal Bluff": 38.15
+      },
+      "cutoff": {
+        "Atacama Crest": 34.06,
+        "Copiapo Mesa": 16.43,
+        "Elqui Ridge": 35.32,
+        "Huasco Bench": 37.14,
+        "Pampa Salar": 36.1,
+        "Taltal Bluff": 20.07
+      },
+      "over": {
+        "Atacama Crest": 19.34,
+        "Copiapo Mesa": 18.28,
+        "Elqui Ridge": 18.89,
+        "Huasco Bench": 19.73,
+        "Pampa Salar": 19.05,
+        "Taltal Bluff": 19.27
+      }
+    }
+  },
+  "step3": {
+    "golden_q6_by_obs": {
+      "Atacama Crest": 41.52,
+      "Copiapo Mesa": 5.19,
+      "Elqui Ridge": 33.02,
+      "Huasco Bench": 25.1,
+      "Pampa Salar": 29.99,
+      "Taltal Bluff": 5.68
+    },
+    "bands_q6_by_obs": {
+      "Atacama Crest": [
+        38.59,
+        42.77
+      ],
+      "Copiapo Mesa": [
+        5.03,
+        5.36
+      ],
+      "Elqui Ridge": [
+        32.03,
+        35.33
+      ],
+      "Huasco Bench": [
+        24.34,
+        25.86
+      ],
+      "Pampa Salar": [
+        28.86,
+        30.9
+      ],
+      "Taltal Bluff": [
+        5.5,
+        5.85
+      ]
+    },
+    "golden_q_matrix": {
+      "Atacama Crest": [
+        6.39,
+        6.58,
+        8.37,
+        14.38,
+        25.96,
+        41.52,
+        57.85,
+        72.36,
+        84.19,
+        93.35,
+        100.37,
+        105.71
+      ],
+      "Copiapo Mesa": [
+        1.02,
+        1.04,
+        1.25,
+        1.93,
+        3.28,
+        5.19,
+        7.38,
+        9.52,
+        11.43,
+        13.06,
+        14.4,
+        15.49
+      ],
+      "Elqui Ridge": [
+        4.29,
+        4.43,
+        5.79,
+        10.47,
+        19.84,
+        33.02,
+        47.45,
+        60.8,
+        71.97,
+        80.89,
+        87.84,
+        93.21
+      ],
+      "Huasco Bench": [
+        3.18,
+        3.29,
+        4.3,
+        7.8,
+        14.91,
+        25.1,
+        36.49,
+        47.24,
+        56.42,
+        63.86,
+        69.74,
+        74.36
+      ],
+      "Pampa Salar": [
+        3.63,
+        3.75,
+        4.97,
+        9.16,
+        17.71,
+        29.99,
+        43.7,
+        56.58,
+        67.54,
+        76.36,
+        83.31,
+        88.73
+      ],
+      "Taltal Bluff": [
+        1.13,
+        1.16,
+        1.38,
+        2.13,
+        3.6,
+        5.68,
+        8.02,
+        10.3,
+        12.32,
+        14.03,
+        15.43,
+        16.56
+      ]
+    },
+    "network_by_quarter_golden": [
+      19.65,
+      20.25,
+      26.06,
+      45.87,
+      85.3,
+      140.52,
+      200.89,
+      256.8,
+      303.87,
+      341.54,
+      371.09,
+      394.07
+    ],
+    "network_by_quarter_hurried": [
+      8.88,
+      9.19,
+      12.18,
+      22.63,
+      44.35,
+      76.22,
+      112.47,
+      147.04,
+      176.78,
+      200.95,
+      220.11,
+      235.14
+    ],
+    "network_by_quarter_rigorous": [
+      8.68,
+      9.17,
+      12.13,
+      22.23,
+      43.62,
+      75.67,
+      111.71,
+      146.64,
+      175.84,
+      199.46,
+      218.62,
+      234.24
+    ],
+    "network_q6_golden": 140.52,
+    "network_q7_golden": 200.89,
+    "network_q1_golden": 19.65,
+    "network_q12_golden": 394.07,
+    "diagnostics": {
+      "per_obs": {
+        "Atacama Crest": {
+          "sample_sd_wm2": 4.373,
+          "r1": 0.4643,
+          "r2": 0.1198,
+          "r2_minus_r1sq": -0.0958,
+          "whittle_sigma_wm2": 4.377,
+          "whittle_alpha_hinv": 0.4464,
+          "kalman_sigma_wm2": 4.376,
+          "kalman_alpha_hinv": 0.4464,
+          "delta_nll_ou": 83.3,
+          "delta_nll_rbf": 51.2
+        },
+        "Copiapo Mesa": {
+          "sample_sd_wm2": 3.924,
+          "r1": 0.827,
+          "r2": 0.5629,
+          "r2_minus_r1sq": -0.121,
+          "whittle_sigma_wm2": 3.913,
+          "whittle_alpha_hinv": 0.1892,
+          "kalman_sigma_wm2": 3.912,
+          "kalman_alpha_hinv": 0.1893,
+          "delta_nll_ou": 913.9,
+          "delta_nll_rbf": 1160.9
+        },
+        "Elqui Ridge": {
+          "sample_sd_wm2": 4.171,
+          "r1": 0.4718,
+          "r2": 0.1354,
+          "r2_minus_r1sq": -0.0872,
+          "whittle_sigma_wm2": 4.17,
+          "whittle_alpha_hinv": 0.4441,
+          "kalman_sigma_wm2": 4.169,
+          "kalman_alpha_hinv": 0.444,
+          "delta_nll_ou": 68.3,
+          "delta_nll_rbf": 65.3
+        },
+        "Huasco Bench": {
+          "sample_sd_wm2": 4.079,
+          "r1": 0.5268,
+          "r2": 0.1681,
+          "r2_minus_r1sq": -0.1094,
+          "whittle_sigma_wm2": 4.082,
+          "whittle_alpha_hinv": 0.3973,
+          "kalman_sigma_wm2": 4.081,
+          "kalman_alpha_hinv": 0.3974,
+          "delta_nll_ou": 126.5,
+          "delta_nll_rbf": 101.7
+        },
+        "Pampa Salar": {
+          "sample_sd_wm2": 4.081,
+          "r1": 0.4591,
+          "r2": 0.1209,
+          "r2_minus_r1sq": -0.0898,
+          "whittle_sigma_wm2": 4.083,
+          "whittle_alpha_hinv": 0.4521,
+          "kalman_sigma_wm2": 4.083,
+          "kalman_alpha_hinv": 0.4521,
+          "delta_nll_ou": 73.0,
+          "delta_nll_rbf": 51.4
+        },
+        "Taltal Bluff": {
+          "sample_sd_wm2": 3.984,
+          "r1": 0.8393,
+          "r2": 0.5833,
+          "r2_minus_r1sq": -0.1212,
+          "whittle_sigma_wm2": 3.978,
+          "whittle_alpha_hinv": 0.1795,
+          "kalman_sigma_wm2": 3.978,
+          "kalman_alpha_hinv": 0.1794,
+          "delta_nll_ou": 1040.7,
+          "delta_nll_rbf": 1363.7
+        }
+      },
+      "pooled_delta_nll_ou": 2305.6,
+      "pooled_delta_nll_rbf": 2794.2,
+      "pooled_delta_nll_car2": 1.73,
+      "mean_r2_minus_r1sq": -0.1041
+    },
+    "variants_q6": {
+      "golden": {
+        "Atacama Crest": 41.52,
+        "Copiapo Mesa": 5.19,
+        "Elqui Ridge": 33.02,
+        "Huasco Bench": 25.1,
+        "Pampa Salar": 29.99,
+        "Taltal Bluff": 5.68
+      },
+      "v_kalman": {
+        "Atacama Crest": 41.51,
+        "Copiapo Mesa": 5.19,
+        "Elqui Ridge": 33.01,
+        "Huasco Bench": 25.09,
+        "Pampa Salar": 29.99,
+        "Taltal Bluff": 5.67
+      },
+      "v_car2": {
+        "Atacama Crest": 40.88,
+        "Copiapo Mesa": 5.26,
+        "Elqui Ridge": 33.39,
+        "Huasco Bench": 24.95,
+        "Pampa Salar": 29.78,
+        "Taltal Bluff": 5.72
+      },
+      "v_matern_free": {
+        "Atacama Crest": 38.6,
+        "Copiapo Mesa": 5.27,
+        "Elqui Ridge": 35.33,
+        "Huasco Bench": 24.6,
+        "Pampa Salar": 28.87,
+        "Taltal Bluff": 5.79
+      }
+    },
+    "shortcuts_q6": {
+      "direct": {
+        "Atacama Crest": 23.05,
+        "Copiapo Mesa": 4.05,
+        "Elqui Ridge": 16.9,
+        "Huasco Bench": 14.15,
+        "Pampa Salar": 15.8,
+        "Taltal Bluff": 3.85
+      },
+      "hurried": {
+        "Atacama Crest": 21.96,
+        "Copiapo Mesa": 3.85,
+        "Elqui Ridge": 17.15,
+        "Huasco Bench": 13.74,
+        "Pampa Salar": 15.23,
+        "Taltal Bluff": 4.28
+      },
+      "rigorous": {
+        "Atacama Crest": 21.8,
+        "Copiapo Mesa": 3.99,
+        "Elqui Ridge": 17.06,
+        "Huasco Bench": 13.78,
+        "Pampa Salar": 15.0,
+        "Taltal Bluff": 4.03
+      },
+      "ofs": {
+        "Atacama Crest": 24.02,
+        "Copiapo Mesa": 4.1,
+        "Elqui Ridge": 19.13,
+        "Huasco Bench": 15.34,
+        "Pampa Salar": 17.23,
+        "Taltal Bluff": 4.52
+      },
+      "cutoff": {
+        "Atacama Crest": 23.05,
+        "Copiapo Mesa": 4.05,
+        "Elqui Ridge": 16.9,
+        "Huasco Bench": 14.15,
+        "Pampa Salar": 15.8,
+        "Taltal Bluff": 3.85
+      },
+      "over": {
+        "Atacama Crest": 189.22,
+        "Copiapo Mesa": 38.11,
+        "Elqui Ridge": 150.67,
+        "Huasco Bench": 111.47,
+        "Pampa Salar": 127.68,
+        "Taltal Bluff": 35.26
+      }
+    }
+  },
+  "cost_trajectory": [
+    {
+      "q": 2,
+      "quarter": "2027-Q4",
+      "member_id": "Q02_2027Q4",
+      "ann_mob_m": 2960.0,
+      "ann_bb_m": 2563.62,
+      "ann_spec_m": 52.52,
+      "ann_disp_m": 82.97,
+      "total_cost_m": 5659.12,
+      "total_cost_exact_m": 5659.115490566198,
+      "cum_spec_m": 26.26,
+      "cum_disp_m": 41.49,
+      "delta_vs_opt_m": 3432.87,
+      "recommended": false
+    },
+    {
+      "q": 3,
+      "quarter": "2028-Q1",
+      "member_id": "Q03_2028Q1",
+      "ann_mob_m": 1973.33,
+      "ann_bb_m": 1709.08,
+      "ann_spec_m": 71.91,
+      "ann_disp_m": 91.46,
+      "total_cost_m": 3845.78,
+      "total_cost_exact_m": 3845.7825461261164,
+      "cum_spec_m": 53.93,
+      "cum_disp_m": 68.59,
+      "delta_vs_opt_m": 1619.54,
+      "recommended": false
+    },
+    {
+      "q": 4,
+      "quarter": "2028-Q2",
+      "member_id": "Q04_2028Q2",
+      "ann_mob_m": 1480.0,
+      "ann_bb_m": 1281.81,
+      "ann_spec_m": 101.49,
+      "ann_disp_m": 116.3,
+      "total_cost_m": 2979.6,
+      "total_cost_exact_m": 2979.6012960190133,
+      "cum_spec_m": 101.49,
+      "cum_disp_m": 116.3,
+      "delta_vs_opt_m": 753.36,
+      "recommended": false
+    },
+    {
+      "q": 5,
+      "quarter": "2028-Q3",
+      "member_id": "Q05_2028Q3",
+      "ann_mob_m": 1184.0,
+      "ann_bb_m": 1025.45,
+      "ann_spec_m": 147.31,
+      "ann_disp_m": 164.0,
+      "total_cost_m": 2520.77,
+      "total_cost_exact_m": 2520.766360878834,
+      "cum_spec_m": 184.14,
+      "cum_disp_m": 205.01,
+      "delta_vs_opt_m": 294.52,
+      "recommended": false
+    },
+    {
+      "q": 6,
+      "quarter": "2028-Q4",
+      "member_id": "Q06_2028Q4",
+      "ann_mob_m": 986.67,
+      "ann_bb_m": 854.54,
+      "ann_spec_m": 212.89,
+      "ann_disp_m": 234.1,
+      "total_cost_m": 2288.19,
+      "total_cost_exact_m": 2288.1889463308,
+      "cum_spec_m": 319.33,
+      "cum_disp_m": 351.14,
+      "delta_vs_opt_m": 61.94,
+      "recommended": false
+    },
+    {
+      "q": 7,
+      "quarter": "2029-Q1",
+      "member_id": "Q07_2029Q1",
+      "ann_mob_m": 845.71,
+      "ann_bb_m": 732.46,
+      "ann_spec_m": 328.03,
+      "ann_disp_m": 320.04,
+      "total_cost_m": 2226.24,
+      "total_cost_exact_m": 2226.244871500574,
+      "cum_spec_m": 574.05,
+      "cum_disp_m": 560.07,
+      "delta_vs_opt_m": 0.0,
+      "recommended": true
+    },
+    {
+      "q": 8,
+      "quarter": "2029-Q2",
+      "member_id": "Q08_2029Q2",
+      "ann_mob_m": 740.0,
+      "ann_bb_m": 640.9,
+      "ann_spec_m": 464.53,
+      "ann_disp_m": 413.57,
+      "total_cost_m": 2259.0,
+      "total_cost_exact_m": 2259.0045279359992,
+      "cum_spec_m": 929.06,
+      "cum_disp_m": 827.14,
+      "delta_vs_opt_m": 32.76,
+      "recommended": false
+    },
+    {
+      "q": 9,
+      "quarter": "2029-Q3",
+      "member_id": "Q09_2029Q3",
+      "ann_mob_m": 657.78,
+      "ann_bb_m": 569.69,
+      "ann_spec_m": 588.46,
+      "ann_disp_m": 508.07,
+      "total_cost_m": 2324.0,
+      "total_cost_exact_m": 2324.0027428867656,
+      "cum_spec_m": 1324.04,
+      "cum_disp_m": 1143.16,
+      "delta_vs_opt_m": 97.76,
+      "recommended": false
+    },
+    {
+      "q": 10,
+      "quarter": "2029-Q4",
+      "member_id": "Q10_2029Q4",
+      "ann_mob_m": 592.0,
+      "ann_bb_m": 512.72,
+      "ann_spec_m": 695.82,
+      "ann_disp_m": 599.35,
+      "total_cost_m": 2399.89,
+      "total_cost_exact_m": 2399.891274695019,
+      "cum_spec_m": 1739.56,
+      "cum_disp_m": 1498.36,
+      "delta_vs_opt_m": 173.65,
+      "recommended": false
+    },
+    {
+      "q": 11,
+      "quarter": "2030-Q1",
+      "member_id": "Q11_2030Q1",
+      "ann_mob_m": 538.18,
+      "ann_bb_m": 466.11,
+      "ann_spec_m": 787.72,
+      "ann_disp_m": 685.2,
+      "total_cost_m": 2477.21,
+      "total_cost_exact_m": 2477.2070920627107,
+      "cum_spec_m": 2166.22,
+      "cum_disp_m": 1884.29,
+      "delta_vs_opt_m": 250.96,
+      "recommended": false
+    },
+    {
+      "q": 12,
+      "quarter": "2030-Q2",
+      "member_id": "Q12_2030Q2",
+      "ann_mob_m": 493.33,
+      "ann_bb_m": 427.27,
+      "ann_spec_m": 866.14,
+      "ann_disp_m": 764.71,
+      "total_cost_m": 2551.45,
+      "total_cost_exact_m": 2551.448064087754,
+      "cum_spec_m": 2598.41,
+      "cum_disp_m": 2294.12,
+      "delta_vs_opt_m": 325.2,
+      "recommended": false
+    }
+  ],
+  "routes_summary": {
+    "golden": {
+      "quarter": "2029-Q1",
+      "cost_m": 2226.24
+    },
+    "reflex": {
+      "quarter": "2030-Q2",
+      "cost_m": 2060.17
+    },
+    "rigorous": {
+      "quarter": "2030-Q2",
+      "cost_m": 1828.71
+    },
+    "direct": {
+      "quarter": "2029-Q3",
+      "cost_m": 1999.21
+    },
+    "cutoff": {
+      "quarter": "2029-Q2",
+      "cost_m": 2123.3
+    },
+    "generous": {
+      "quarter": "2028-Q3",
+      "cost_m": 2602.83
+    },
+    "hedge": {
+      "quarter": "2030-Q2",
+      "cost_m": 2162.11
+    },
+    "drop_s1": {
+      "quarter": "2029-Q3",
+      "cost_m": 1978.8
+    },
+    "drop_s2": {
+      "quarter": "2029-Q2",
+      "cost_m": 2775.74
+    },
+    "drop_s3": {
+      "quarter": "2029-Q2",
+      "cost_m": 2070.58
+    },
+    "drop_s12": {
+      "quarter": "2030-Q2",
+      "cost_m": 2386.01
+    },
+    "drop_s13": {
+      "quarter": "2030-Q2",
+      "cost_m": 1715.68
+    },
+    "drop_s23": {
+      "quarter": "2029-Q4",
+      "cost_m": 2551.19
+    },
+    "ofs_s1": {
+      "quarter": "2029-Q2",
+      "cost_m": 2125.89
+    },
+    "ofs_s2": {
+      "quarter": "2028-Q4",
+      "cost_m": 1743.58
+    },
+    "ofs_s3": {
+      "quarter": "2029-Q2",
+      "cost_m": 2093.88
+    }
+  },
+  "forcing_perturbations": [
+    {
+      "input": "Step 1 spectral faults +20%",
+      "answer": "2029-Q1",
+      "cost_opt_m": 2291.85
+    },
+    {
+      "input": "Step 1 spectral faults -20%",
+      "answer": "2029-Q1",
+      "cost_opt_m": 2160.64
+    },
+    {
+      "input": "Step 2 broadband Q90^2 +20%",
+      "answer": "2029-Q1",
+      "cost_opt_m": 2372.74
+    },
+    {
+      "input": "Step 2 broadband Q90^2 -20%",
+      "answer": "2029-Q1",
+      "cost_opt_m": 2079.75
+    },
+    {
+      "input": "Step 3 cavity dispatches +20%",
+      "answer": "2029-Q1",
+      "cost_opt_m": 2290.25
+    },
+    {
+      "input": "Step 3 cavity dispatches -20%",
+      "answer": "2029-Q1",
+      "cost_opt_m": 2162.24
+    }
+  ],
+  "stated_constants": [
+    -12.2,
+    -12,
+    -10,
+    -9,
+    -0.45,
+    0,
+    0.012,
+    0.015,
+    0.018,
+    0.019,
+    0.02,
+    0.024,
+    0.025,
+    0.026,
+    0.027,
+    0.03,
+    0.035,
+    0.038,
+    0.047,
+    0.058,
+    0.06,
+    0.07,
+    0.08,
+    0.082,
+    0.09,
+    0.095,
+    0.105,
+    0.108,
+    0.11,
+    0.12,
+    0.13,
+    0.14,
+    0.15,
+    0.17,
+    0.18,
+    0.185,
+    0.19,
+    0.2,
+    0.21,
+    0.22,
+    0.24,
+    0.25,
+    0.27,
+    0.278,
+    0.28,
+    0.305,
+    0.37,
+    0.372,
+    0.38,
+    0.381,
+    0.389,
+    0.39,
+    0.406,
+    0.41,
+    0.58,
+    0.81,
+    0.87,
+    0.898,
+    0.9,
+    0.945,
+    0.968,
+    0.97,
+    0.978,
+    0.98,
+    1,
+    1.01,
+    1.02,
+    1.03,
+    1.04,
+    1.05,
+    1.15,
+    1.2,
+    1.202,
+    1.229,
+    1.23,
+    1.257,
+    1.26,
+    1.2816,
+    1.31,
+    1.312,
+    1.32,
+    1.34898,
+    1.4826,
+    1.707,
+    1.71,
+    1.76,
+    1.761,
+    2,
+    2.02,
+    2.357,
+    2.36,
+    2.41,
+    2.412,
+    2.466,
+    2.47,
+    2.57,
+    2.574,
+    2.587,
+    2.59,
+    2.669,
+    2.67,
+    3,
+    3.2,
+    3.37,
+    3.477,
+    3.48,
+    3.5,
+    3.57,
+    3.572,
+    3.65,
+    3.654,
+    3.737,
+    3.74,
+    3.8,
+    3.9,
+    3.901,
+    4,
+    4.007,
+    4.01,
+    4.13,
+    4.134,
+    4.499,
+    4.5,
+    4.64,
+    4.642,
+    4.65,
+    4.654,
+    4.76,
+    4.761,
+    4.868,
+    4.87,
+    4.873,
+    5,
+    5.028,
+    5.03,
+    5.08,
+    5.082,
+    5.157,
+    5.16,
+    5.32,
+    5.321,
+    5.37,
+    5.373,
+    5.53,
+    5.533,
+    5.539,
+    5.54,
+    5.543,
+    5.66,
+    5.71,
+    5.714,
+    5.787,
+    5.79,
+    6,
+    6.04,
+    6.042,
+    6.21,
+    6.213,
+    6.356,
+    6.36,
+    6.499,
+    6.5,
+    6.73,
+    6.78,
+    6.784,
+    6.88,
+    6.885,
+    7,
+    7.039,
+    7.04,
+    7.12,
+    7.121,
+    7.285,
+    7.29,
+    7.349,
+    7.35,
+    7.419,
+    7.42,
+    7.449,
+    7.45,
+    7.59,
+    7.648,
+    7.65,
+    7.76,
+    7.761,
+    7.776,
+    7.78,
+    7.82,
+    7.824,
+    8,
+    8.1,
+    8.102,
+    8.35,
+    8.352,
+    9,
+    10,
+    11,
+    12,
+    12.2,
+    12.31,
+    12.69,
+    12.84,
+    12.95,
+    13,
+    13.18,
+    13.42,
+    13.78,
+    13.86,
+    13.91,
+    14.11,
+    14.29,
+    14.36,
+    14.42,
+    14.68,
+    14.88,
+    15,
+    15.05,
+    15.24,
+    15.61,
+    16,
+    18,
+    20,
+    22,
+    24,
+    25,
+    30,
+    35,
+    36.5,
+    36.53,
+    36.9,
+    36.93,
+    37.0,
+    37.02,
+    37.16,
+    37.2,
+    37.75,
+    37.8,
+    45,
+    50,
+    60,
+    64,
+    72,
+    74,
+    75,
+    76,
+    78,
+    90,
+    100,
+    120,
+    320,
+    365,
+    500,
+    1000,
+    1480,
+    1825,
+    1920,
+    2000,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026,
+    2027,
+    2028,
+    2029,
+    2030,
+    2190,
+    2680,
+    3309,
+    3840,
+    4120,
+    4320,
+    7703,
+    7709,
+    8760,
+    9060,
+    10950,
+    12000,
+    60000,
+    65700,
+    120000,
+    155822
+  ]
+}

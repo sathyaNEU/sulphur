@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
-"""task33/generator/reader.py: Parse the shipped multi-format pack under task33/target/ back into exact core arrays.
+"""task33/generator/reader.py: Parse task33/target/ files strictly from disk into analysis arrays.
 
-Proves complete round-trip fidelity from SQLite, XLSX, CSV, NDJSON, TSV, and JSON files
-without reading any generator-internal state.
+Reads ONLY the shipped pack under target_dir (never imports core.world() or latent ground truth).
+Performs all Layer 1 conformance steps pinned in AURC_Recalibration_Governance_FY27.pdf §2.2:
+  - early-2022 mW_cm2 spectral residuals x 10 -> W/m^2
+  - mid-2024 SQLite cutover union: legacy_dome_checks (heater_power_kw x 1000) + v2_dome_checks (heater_power_w)
+  - fixed Chilean Standard Time (UTC-04:00) + 4h -> UTC join on station_battery_reserve.tsv
+  - early-2022 raw cavity thermopile mV / (active latest effective_date uv_per_wm2 / 1000) -> W/m^2
 """
 import csv
 import datetime as dt
@@ -20,323 +24,287 @@ import core  # noqa: E402
 import world as WD  # noqa: E402
 
 
-def _parse_utc(ts_str):
-    s = ts_str.strip()
-    if s.endswith("Z"):
-        s = s[:-1] + "+00:00"
-    return dt.datetime.fromisoformat(s).astimezone(dt.timezone.utc)
+def _read_ops_schedule(target_dir):
+    path = os.path.join(target_dir, WD.TARGET_FILES["ops_schedule"])
+    wb = openpyxl.load_workbook(path, data_only=True)
 
-
-def read_pack(target_dir=None):
-    """Read all 10 data/schedule files from target_dir and return a dict compatible with core.py estimators."""
-    tdir = os.path.abspath(target_dir) if target_dir else WD.TARGET_DIR
-
-    # ------------------------------------------------------------------
-    # 1. Read radiometry_ops_schedule_FY27.xlsx
-    # ------------------------------------------------------------------
-    ops_path = os.path.join(tdir, WD.TARGET_FILES["ops_schedule"])
-    wb = openpyxl.load_workbook(ops_path, data_only=True)
-
-    ws_miss = wb["Detector_Miss_Curves"]
-    miss_encl, miss_up, miss_down = {}, {}, {}
-    for row in ws_miss.iter_rows(min_row=2, values_only=True):
-        if row[0] is None:
-            continue
-        tau = int(row[0])
-        miss_encl[tau] = float(row[1])
-        miss_up[tau] = float(row[2])
-        miss_down[tau] = float(row[3])
-
-    ws_roster = wb["Enclosure_Roster"]
-    roster_rows = [row for row in ws_roster.iter_rows(min_row=2, values_only=True) if row[0] is not None]
-
-    ws_duty = wb["Spectral_Duty"]
-    duty_2027 = np.zeros(core.N_OBS)
+    # Station_Weights
+    ws1 = wb["Station_Weights"]
+    weights = {}
     tiers = {}
-    for row in ws_duty.iter_rows(min_row=2, values_only=True):
+    elevations = {}
+    for row in ws1.iter_rows(min_row=2, values_only=True):
         if row[0] is None:
             continue
         obs = str(row[0]).strip()
-        oi = core.OBS_IDX[obs]
-        tiers[obs] = str(row[1]).strip()
-        duty_2027[oi] = float(row[2])
+        elevations[obs] = int(row[2])
+        tiers[obs] = str(row[3]).strip()
+        weights[obs] = float(row[4])
 
-    ws_bus = wb["Power_Bus_Plan"]
-    vbus_shift_by_obs = np.zeros(core.N_OBS)
-    checks_fy27 = None
-    for row in ws_bus.iter_rows(min_row=2, values_only=True):
+    # Cycle_Miss_Curves
+    ws2 = wb["Cycle_Miss_Curves"]
+    m_up, m_down, q_cal = {}, {}, {}
+    for row in ws2.iter_rows(min_row=2, values_only=True):
+        if row[0] is None:
+            continue
+        k = int(row[0])
+        q_cal[k] = str(row[1]).strip()
+        m_up[k] = float(row[2])
+        m_down[k] = float(row[3])
+
+    # Spectral_Duty
+    ws3 = wb["Spectral_Duty"]
+    duty = {}
+    for row in ws3.iter_rows(min_row=2, values_only=True):
+        if row[0] is None:
+            continue
+        duty[str(row[0]).strip()] = float(row[2])
+
+    # Heater_Upgrade_Plan
+    ws4 = wb["Heater_Upgrade_Plan"]
+    hist_mean_w, d_plan = {}, {}
+    for row in ws4.iter_rows(min_row=2, values_only=True):
         if row[0] is None:
             continue
         obs = str(row[0]).strip()
-        oi = core.OBS_IDX[obs]
-        vbus_shift_by_obs[oi] = float(row[3])
-        checks_fy27 = int(row[4])
+        hist_mean_w[obs] = float(row[1])
+        d_plan[obs] = float(row[2])
+
+    # Cavity_Drift_Schedule
+    ws5 = wb["Cavity_Drift_Schedule"]
+    max_q = max(core.QUARTERS)
+    mu_map = {}
+    for row in ws5.iter_rows(min_row=2, values_only=True):
+        if row[0] is None:
+            continue
+        obs = str(row[0]).strip()
+        mu_map[obs] = [float(row[k]) for k in range(1, max_q + 1)]
+
     wb.close()
 
-    # ------------------------------------------------------------------
-    # 2. Read enclosure_qc_archive.db (Step 1)
-    # ------------------------------------------------------------------
-    db_path = os.path.join(tdir, WD.TARGET_FILES["enclosure_db"])
-    conn = sqlite3.connect(db_path)
-    cur = conn.cursor()
+    weights_arr = np.array([weights[o] for o in core.OBSERVATORIES], dtype=float)
+    duty_arr = np.array([duty[o] for o in core.OBSERVATORIES], dtype=float)
+    d_plan_arr = np.array([d_plan[o] for o in core.OBSERVATORIES], dtype=float)
+    mu_table = np.array([mu_map[o] for o in core.OBSERVATORIES], dtype=float)
 
-    reg = cur.execute(
-        "SELECT enclosure_id, observatory, installed_date FROM enclosure_registry ORDER BY enclosure_id"
-    ).fetchall()
-    enc_ids = [r[0] for r in reg]
-    enc_id_to_idx = {eid: idx for idx, eid in enumerate(enc_ids)}
-    enc_obs = np.array([core.OBS_IDX[r[1]] for r in reg], dtype=int)
-    n_enc = len(enc_ids)
-
-    # Unify scada_barometry_legacy (convert hPa -> kPa) and scada_barometry_v2
-    leg = cur.execute(
-        "SELECT sample_week, enclosure_id, manifold_abs_p, ambient_p, p_unit FROM scada_barometry_legacy"
-    ).fetchall()
-    v2 = cur.execute(
-        "SELECT week_commencing, enclosure_id, supply_pressure_val, station_baro_val, unit_code FROM scada_barometry_v2"
-    ).fetchall()
-
-    weeks_set = sorted({r[0] for r in leg} | {r[0] for r in v2})
-    wk_to_idx = {w: idx for idx, w in enumerate(weeks_set)}
-    n_weeks = len(weeks_set)
-    supply_wk = np.full((n_enc, n_weeks), np.nan)
-    baro_wk = np.full((n_enc, n_weeks), np.nan)
-
-    for w_str, eid, sup, baro, unit in leg:
-        scale = 0.1 if unit.strip() == "hPa" else 1.0
-        ei, wi = enc_id_to_idx[eid], wk_to_idx[w_str]
-        supply_wk[ei, wi] = float(sup) * scale
-        baro_wk[ei, wi] = float(baro) * scale
-    for w_str, eid, sup, baro, unit in v2:
-        scale = 0.1 if unit.strip() == "hPa" else 1.0
-        ei, wi = enc_id_to_idx[eid], wk_to_idx[w_str]
-        supply_wk[ei, wi] = float(sup) * scale
-        baro_wk[ei, wi] = float(baro) * scale
-
-    assert not np.isnan(supply_wk).any(), "Missing supply_wk values after SQLite union"
-    assert not np.isnan(baro_wk).any(), "Missing baro_wk values after SQLite union"
-
-    drift_recs = cur.execute(
-        """SELECT quarter_label, enclosure_id, observatory, ambient_temp_c, dust_soiling_index,
-                  enclosure_age_yr, purge_shift_pct, thermal_drift_h
-           FROM enclosure_drift_quarterly
-           ORDER BY record_id"""
-    ).fetchall()
-    conn.close()
-
-    q_labels = sorted({r[0] for r in drift_recs})
-    q_to_idx = {ql: idx for idx, ql in enumerate(q_labels)}
-    n_dr = len(drift_recs)
-    rows_obs = np.zeros(n_dr, dtype=int)
-    rows_enc = np.zeros(n_dr, dtype=int)
-    rows_q = np.zeros(n_dr, dtype=int)
-    rows_T = np.zeros(n_dr)
-    rows_D = np.zeros(n_dr)
-    rows_age = np.zeros(n_dr)
-    rows_du = np.zeros(n_dr)
-    drift_h = np.zeros(n_dr)
-
-    for idx, (ql, eid, obs, t_c, d_aod, age, du, dr_h) in enumerate(drift_recs):
-        rows_q[idx] = q_to_idx[ql]
-        rows_enc[idx] = enc_id_to_idx[eid]
-        rows_obs[idx] = core.OBS_IDX[obs]
-        rows_T[idx] = float(t_c)
-        rows_D[idx] = float(d_aod)
-        rows_age[idx] = float(age)
-        rows_du[idx] = float(du)
-        drift_h[idx] = float(dr_h)
-
-    # 5-year quarterly climatology directly from enclosure_drift_quarterly
-    T_clim_2027 = np.zeros((core.N_OBS, 4))
-    D_clim_2027 = np.zeros((core.N_OBS, 4))
-    for i in range(core.N_OBS):
-        for q4 in range(4):
-            sel = (rows_obs == i) & ((rows_q % 4) == q4)
-            T_clim_2027[i, q4] = float(np.mean(rows_T[sel]))
-            D_clim_2027[i, q4] = float(np.mean(rows_D[sel]))
-
-    manifest_enc = np.array([enc_id_to_idx[str(r[0]).strip()] for r in roster_rows], dtype=int)
-    manifest_obs = np.array([core.OBS_IDX[str(r[1]).strip()] for r in roster_rows], dtype=int)
-    manifest_age27 = np.array([float(r[2]) for r in roster_rows], dtype=float)
-    manifest_du = np.array([float(r[3]) for r in roster_rows], dtype=float)
-
-    s1 = {
-        "enc_obs": enc_obs,
-        "baro_wk": baro_wk,
-        "supply_wk": supply_wk,
-        "rows_obs": rows_obs,
-        "rows_enc": rows_enc,
-        "rows_q": rows_q,
-        "rows_T": rows_T,
-        "rows_D": rows_D,
-        "rows_age": rows_age,
-        "rows_du": rows_du,
-        "drift_h": drift_h,
-        "T_clim_2027": T_clim_2027,
-        "D_clim_2027": D_clim_2027,
-        "manifest_enc": manifest_enc,
-        "manifest_obs": manifest_obs,
-        "manifest_du": manifest_du,
-        "manifest_age27": manifest_age27,
-        "n_baro_legacy": len(leg),
-        "n_baro_v2": len(v2),
+    return {
+        "weights": weights_arr,
+        "tiers": tiers,
+        "elevations": elevations,
+        "m_up": m_up,
+        "m_down": m_down,
+        "q_cal": q_cal,
+        "duty_2027": duty_arr,
+        "hist_mean_w": hist_mean_w,
+        "D_plan": d_plan_arr,
+        "mu_table": mu_table,
     }
 
-    # ------------------------------------------------------------------
-    # 3. Read spectral_irradiance_residuals_2022_2026.csv + spectral_alerts_2022_2026.ndjson (Step 2)
-    # ------------------------------------------------------------------
-    spec_csv = os.path.join(tdir, WD.TARGET_FILES["spectral_resid"])
-    ts_list = []
-    ts_to_idx = {}
-    spec_rows_raw = []
-    mw_converted = 0
-    with open(spec_csv, "r", encoding="utf-8", newline="") as fh:
-        rd = csv.DictReader(fh)
-        for row in rd:
-            ts = row["timestamp_utc"].strip()
-            if ts not in ts_to_idx:
-                ts_to_idx[ts] = len(ts_list)
-                ts_list.append(ts)
+
+def _read_spectral(target_dir, ops):
+    csv_path = os.path.join(target_dir, WD.TARGET_FILES["spectral_resid"])
+    slot_set = set()
+    raw_rows = []
+    n_mw = 0
+    with open(csv_path, "r", encoding="utf-8") as fh:
+        rdr = csv.DictReader(fh)
+        for row in rdr:
+            obs = row["observatory"].strip()
+            ts = row["slot_utc"].strip()
             val = float(row["residual_val"])
             unit = row["unit"].strip()
             if unit == "mW_cm2":
                 val *= 10.0
-                mw_converted += 1
-            spec_rows_raw.append((core.OBS_IDX[row["observatory"].strip()], ts_to_idx[ts], val))
+                n_mw += 1
+            elif unit != "W_m2":
+                raise ValueError(f"Unexpected spectral unit: {unit}")
+            slot_set.add(ts)
+            raw_rows.append((core.OBS_IDX[obs], ts, val))
 
-    R_obs = np.full((core.N_OBS, len(ts_list)), np.nan)
-    for oi, ti, val in spec_rows_raw:
-        R_obs[oi, ti] = val
-    assert not np.isnan(R_obs).any(), "Missing R_obs values"
+    slots = sorted(slot_set)
+    slot_to_idx = {ts: idx for idx, ts in enumerate(slots)}
+    R_obs = np.full((core.N_OBS, len(slots)), np.nan, dtype=float)
+    for obs_i, ts, val in raw_rows:
+        R_obs[obs_i, slot_to_idx[ts]] = val
+    assert not np.isnan(R_obs).any(), "Missing cells in spectral_irradiance_residuals_2022_2026.csv"
 
-    alerts_path = os.path.join(tdir, WD.TARGET_FILES["spectral_alerts"])
+    ndjson_path = os.path.join(target_dir, WD.TARGET_FILES["spectral_alerts"])
     ep_map = {}
     n_alert_rows = 0
-    with open(alerts_path, "r", encoding="utf-8") as fh:
+    with open(ndjson_path, "r", encoding="utf-8") as fh:
         for line in fh:
             line = line.strip()
             if not line:
                 continue
-            n_alert_rows += 1
             rec = json.loads(line)
-            eid = rec["episode_id"]
-            if eid not in ep_map:
-                ep_map[eid] = {"ep_id": eid, "dur_h": int(rec["episode_duration_h"]), "alert_rows": []}
-            ep_map[eid]["alert_rows"].append({
-                "obs": core.OBS_IDX[rec["observatory"]],
-                "alert_onset_h": ts_to_idx[rec["alert_onset_utc"]],
-                "peak_wm2": float(rec["peak_residual_wm2"]),
-                "peak_sign": 1 if rec["peak_sign"] == "positive" else -1,
+            n_alert_rows += 1
+            ep_id = rec["episode_id"]
+            obs_i = core.OBS_IDX[rec["observatory"]]
+            onset_idx = slot_to_idx[rec["alert_onset_utc"]]
+            dur_h = int(rec["episode_duration_h"])
+            peak = float(rec["peak_residual_wm2"])
+            sgn = 1 if rec["residual_polarity"] == "positive" else -1
+            if ep_id not in ep_map:
+                ep_map[ep_id] = {"ep_id": ep_id, "dur_h": dur_h, "alert_rows": []}
+            else:
+                assert ep_map[ep_id]["dur_h"] == dur_h, f"Episode duration mismatch on {ep_id}"
+            ep_map[ep_id]["alert_rows"].append({
+                "obs": obs_i,
+                "alert_onset_h": onset_idx,
+                "peak_wm2": peak,
+                "peak_sign": sgn,
             })
-    episodes = [ep_map[k] for k in sorted(ep_map.keys())]
 
-    s2 = {
-        "R_obs": R_obs,
-        "episodes": episodes,
-        "duty_2027": duty_2027,
-        "n_residual_rows": len(spec_rows_raw),
-        "n_mw_converted": mw_converted,
-        "n_alert_rows": n_alert_rows,
-    }
-
-    # ------------------------------------------------------------------
-    # 4. Read pyranometer_acceptance_certs.json, station_dc_power_bus.tsv, pyranometer_watchdog_hourly_2022_2026.csv (Step 3)
-    # ------------------------------------------------------------------
-    cert_path = os.path.join(tdir, WD.TARGET_FILES["pyr_certs"])
-    cert_doc = json.load(open(cert_path, encoding="utf-8"))
-    instruments = sorted(cert_doc["instruments"], key=lambda x: x["pyranometer_serial"])
-    pyr_serials = [inst["pyranometer_serial"] for inst in instruments]
-    pyr_id_to_idx = {ser: idx for idx, ser in enumerate(pyr_serials)}
-    pyr_obs = np.array([core.OBS_IDX[inst["observatory"]] for inst in instruments], dtype=int)
-    pyr_vhold = np.zeros(len(instruments))
-    for u, inst in enumerate(instruments):
-        latest = max(inst["cert_revisions"], key=lambda r: r["effective_date"])
-        pyr_vhold[u] = float(latest["fan_hold_v"])
-
-    tsv_path = os.path.join(tdir, WD.TARGET_FILES["dc_bus_tsv"])
-    bus_lookup = {}
-    slot_dt_set = set()
-    n_bus_rows = 0
-    with open(tsv_path, "r", encoding="utf-8", newline="") as fh:
-        rd = csv.DictReader(fh, delimiter="\t")
-        for row in rd:
-            n_bus_rows += 1
-            utc_dt = _parse_utc(row["local_clt_time"])
-            utc_key = utc_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
-            slot_dt_set.add(utc_key)
-            oi = core.OBS_IDX[row["observatory"].strip()]
-            bus_lookup[(oi, utc_key)] = float(row["bus_voltage_v"])
-
-    slots_sorted = sorted(slot_dt_set)
-    slot_to_idx = {s: idx for idx, s in enumerate(slots_sorted)}
-    n_slots = len(slots_sorted)
-    vbus_station_logged = np.full((core.N_OBS, n_slots), np.nan)
-    for (oi, utc_key), vb in bus_lookup.items():
-        vbus_station_logged[oi, slot_to_idx[utc_key]] = vb
-    assert not np.isnan(vbus_station_logged).any(), "Missing DC bus voltage values"
-
-    pyr_csv = os.path.join(tdir, WD.TARGET_FILES["pyr_watchdog"])
-    n_pyr = len(pyr_serials)
-    ghi_station = np.full((core.N_OBS, n_slots), np.nan)
-    temp_station = np.full((core.N_OBS, n_slots), np.nan)
-    resid_grid = np.full((n_pyr, n_slots), np.nan)
-    n_pyr_rows = 0
-    with open(pyr_csv, "r", encoding="utf-8", newline="") as fh:
-        rd = csv.DictReader(fh)
-        for row in rd:
-            n_pyr_rows += 1
-            u = pyr_id_to_idx[row["pyranometer_serial"].strip()]
-            oi = core.OBS_IDX[row["observatory"].strip()]
-            si = slot_to_idx[row["slot_utc"].strip()]
-            ghi_station[oi, si] = float(row["ghi_wm2"])
-            temp_station[oi, si] = float(row["ambient_deg_c"])
-            resid_grid[u, si] = float(row["qc_residual_wm2"])
-    assert not np.isnan(resid_grid).any(), "Missing pyranometer watchdog residuals"
-
-    rows_pyr = np.repeat(np.arange(n_pyr), n_slots)
-    rows_obs = pyr_obs[rows_pyr]
-    rows_slot = np.tile(np.arange(n_slots), n_pyr)
-    rows_vbus_log = vbus_station_logged[rows_obs, rows_slot]
-    rows_ghi = ghi_station[rows_obs, rows_slot]
-    rows_temp = temp_station[rows_obs, rows_slot]
-    resid = resid_grid.reshape(-1)
-
-    s3 = {
-        "pyr_obs": pyr_obs,
-        "pyr_vhold": pyr_vhold,
-        "vbus_station_logged": vbus_station_logged,
-        "ghi_station": ghi_station,
-        "temp_station": temp_station,
-        "rows_pyr": rows_pyr,
-        "rows_obs": rows_obs,
-        "rows_slot": rows_slot,
-        "rows_vbus_log": rows_vbus_log,
-        "rows_ghi": rows_ghi,
-        "rows_temp": rows_temp,
-        "resid": resid,
-        "vbus_shift_by_obs": vbus_shift_by_obs,
-        "checks_fy27": checks_fy27,
-        "n_pyr_rows": n_pyr_rows,
-        "n_bus_rows": n_bus_rows,
-        "n_cert_units": n_pyr,
-    }
-
-    conformed_total_rows = (
-        len(leg) + len(v2) + n_dr + len(spec_rows_raw) + n_alert_rows + n_pyr_rows + n_bus_rows
-    )
+    episodes = []
+    for ep_id in sorted(ep_map.keys()):
+        ep = ep_map[ep_id]
+        ep["alert_rows"].sort(key=lambda r: (r["alert_onset_h"], r["obs"]))
+        episodes.append(ep)
 
     return {
+        "R_obs": R_obs,
+        "episodes": episodes,
+        "duty_2027": ops["duty_2027"].copy(),
+        "n_mw_cm2": n_mw,
+        "n_csv_rows": len(raw_rows),
+        "n_alert_rows": n_alert_rows,
+        "n_episodes": len(episodes),
+        "slots": slots,
+    }
+
+
+def _read_dome_and_battery(target_dir, ops):
+    # Parse station_battery_reserve.tsv (fixed CLT = UTC-04:00 -> +4h = UTC)
+    tsv_path = os.path.join(target_dir, WD.TARGET_FILES["battery_tsv"])
+    bat_map = {}
+    with open(tsv_path, "r", encoding="utf-8") as fh:
+        rdr = csv.DictReader(fh, delimiter="\t")
+        for row in rdr:
+            obs = row["observatory"].strip()
+            clt_dt = dt.datetime.strptime(row["local_ts_clt"].strip(), "%Y-%m-%d %H:%M:%S")
+            utc_str = (clt_dt + dt.timedelta(hours=4)).strftime("%Y-%m-%dT%H:%M:%SZ")
+            key = (obs, utc_str)
+            assert key not in bat_map, f"Duplicate battery key {key}"
+            bat_map[key] = float(row["battery_reserve_idx"])
+
+    db_path = os.path.join(target_dir, WD.TARGET_FILES["dome_db"])
+    conn = sqlite3.connect(db_path)
+    cur = conn.cursor()
+    leg = cur.execute(
+        "SELECT observatory, check_utc, sky_cooling_idx, heater_power_kw * 1000.0, broadband_drift_wm2 "
+        "FROM legacy_dome_checks"
+    ).fetchall()
+    v2 = cur.execute(
+        "SELECT observatory, check_utc, sky_cooling_idx, heater_power_w, broadband_drift_wm2 "
+        "FROM v2_dome_checks"
+    ).fetchall()
+    conn.close()
+
+    combined = [(core.OBS_IDX[r[0]], r[1], r[0], float(r[2]), float(r[3]), float(r[4])) for r in (leg + v2)]
+    combined.sort(key=lambda t: (t[0], t[1]))
+
+    n = len(combined)
+    obs_arr = np.zeros(n, dtype=int)
+    X_amb = np.zeros(n, dtype=float)
+    Z_bat = np.zeros(n, dtype=float)
+    D = np.zeros(n, dtype=float)
+    Y = np.zeros(n, dtype=float)
+
+    for idx, (obs_i, ts_utc, obs_name, x_val, d_val, y_val) in enumerate(combined):
+        key = (obs_name, ts_utc)
+        assert key in bat_map, f"Missing battery reserve record for {key}"
+        obs_arr[idx] = obs_i
+        X_amb[idx] = x_val
+        Z_bat[idx] = bat_map[key]
+        D[idx] = d_val
+        Y[idx] = y_val
+
+    return {
+        "obs": obs_arr,
+        "X_amb": X_amb,
+        "Z_bat": Z_bat,
+        "D": D,
+        "Y": Y,
+        "D_plan": ops["D_plan"].copy(),
+        "n_legacy": len(leg),
+        "n_v2": len(v2),
+        "n_battery": len(bat_map),
+    }
+
+
+def _read_cavity(target_dir, ops):
+    certs_path = os.path.join(target_dir, WD.TARGET_FILES["cavity_certs"])
+    with open(certs_path, "r", encoding="utf-8") as fh:
+        certs = json.load(fh)
+    active_uv = {}
+    for entry in certs["cavity_instruments"]:
+        obs = entry["observatory"]
+        # Select latest effective_date strictly prior to 2022-01-01
+        revs = [r for r in entry["calibration_revisions"] if r["effective_date"] < "2022-01-01"]
+        latest = max(revs, key=lambda r: r["effective_date"])
+        active_uv[obs] = float(latest["uv_per_wm2"])
+
+    csv_path = os.path.join(target_dir, WD.TARGET_FILES["cavity_csv"])
+    slot_set = set()
+    raw_rows = []
+    n_mv = 0
+    with open(csv_path, "r", encoding="utf-8") as fh:
+        rdr = csv.DictReader(fh)
+        for row in rdr:
+            obs = row["observatory"].strip()
+            ts = row["synoptic_utc"].strip()
+            val = float(row["cavity_balance"])
+            unit = row["unit"].strip()
+            if unit == "mV":
+                val = val / (active_uv[obs] / 1000.0)
+                n_mv += 1
+            elif unit != "W_m2":
+                raise ValueError(f"Unexpected cavity unit: {unit}")
+            slot_set.add(ts)
+            raw_rows.append((core.OBS_IDX[obs], ts, val))
+
+    slots = sorted(slot_set)
+    slot_to_idx = {ts: idx for idx, ts in enumerate(slots)}
+    X_mat = np.full((core.N_OBS, len(slots)), np.nan, dtype=float)
+    for obs_i, ts, val in raw_rows:
+        X_mat[obs_i, slot_to_idx[ts]] = val
+    assert not np.isnan(X_mat).any(), "Missing cells in cavity_thermal_balance_2022_2026.csv"
+
+    # Compute sampling step dt_h directly from consecutive timestamps
+    t0 = dt.datetime.strptime(slots[0], "%Y-%m-%dT%H:%M:%SZ")
+    t1 = dt.datetime.strptime(slots[1], "%Y-%m-%dT%H:%M:%SZ")
+    dt_h = (t1 - t0).total_seconds() / 3600.0
+
+    return {
+        "X_mat": X_mat,
+        "dt_h": dt_h,
+        "mu_table": ops["mu_table"].copy(),
+        "active_uv": active_uv,
+        "n_mv": n_mv,
+        "n_csv_rows": len(raw_rows),
+        "slots": slots,
+    }
+
+
+def read_pack(target_dir=None):
+    target_dir = os.path.abspath(target_dir) if target_dir else WD.TARGET_DIR
+    ops = _read_ops_schedule(target_dir)
+    s1 = _read_spectral(target_dir, ops)
+    s2 = _read_dome_and_battery(target_dir, ops)
+    s3 = _read_cavity(target_dir, ops)
+    return {
+        "ops": ops,
         "s1": s1,
         "s2": s2,
         "s3": s3,
-        "miss_encl": miss_encl,
-        "miss_up": miss_up,
-        "miss_down": miss_down,
-        "tiers": tiers,
-        "conformed_total_rows": conformed_total_rows,
     }
 
 
 if __name__ == "__main__":
-    P = read_pack()
-    print("Read pack cleanly. Conformed telemetry rows:", P["conformed_total_rows"])
+    pack = read_pack()
+    print(
+        f"Read pack cleanly: s1={pack['s1']['R_obs'].shape} ({pack['s1']['n_episodes']} eps, "
+        f"{pack['s1']['n_alert_rows']} alerts), s2={len(pack['s2']['Y'])} checks "
+        f"({pack['s2']['n_legacy']} legacy + {pack['s2']['n_v2']} v2), "
+        f"s3={pack['s3']['X_mat'].shape} dt={pack['s3']['dt_h']}h"
+    )

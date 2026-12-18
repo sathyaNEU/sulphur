@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""task33/generator/metadata.py: Emit clean, leak-free task33/metadata.json for Architecture 8.
+"""task33/generator/metadata.py: Emit clean, leak-free task33/metadata.json for Architecture 9.
 
 Names the decision, deliverables, distractors, provenance, and stated inputs only.
 Zero author vocabulary, zero golden figures, zero method descriptions.
@@ -17,20 +17,28 @@ import world as WD  # noqa: E402
 
 def build_metadata(archive_meta=None):
     archive_meta = archive_meta or {}
-    # Stated numeric inputs present in governance PDF or operations schedule (never graded outputs)
+    # Stated numeric inputs present in governance PDF, operations schedule, or calibration certificates
+    # (never graded golden figures)
     stated_inputs = [
-        "2022", "2023", "2024", "2025", "2026", "2027", "28",
-        "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16",
-        "15.0", "20", "36", "52", "120", "216", "220", "260", "365", "1825", "1,825",
-        "0.15", "0.25", "0.70", "0.80", "12.05", "12.15", "12.85",
-        "9060", "320", "1920", "1,920", "2190", "2,190", "2680", "2,680",
+        "2019", "2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027", "2028", "2029", "2030",
+        "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "15", "15.0",
+        "-12.2", "12.2", "18.0", "20.0", "72.0", "74.0", "76.0", "78.0",
+        "0.08", "0.18", "0.20", "0.22", "0.24", "0.25", "1.00",
+        "0.97", "0.98", "1.01", "1.02", "1.03", "1.05",
+        "1.04", "1.32", "2.02", "1480", "1480.0", "1,480", "1,480.0",
+        "365", "1825", "1,825", "2190", "2,190", "8760", "8,760",
+        "1000", "1,000", "9060", "320", "1920", "1,920", "2680", "2,680",
         "3840", "3,840", "4120", "4,120",
-        "985000", "985,000", "760000", "760,000", "1060000", "1,060,000",
-        "0.985", "0.760", "1.060",
+        "2000", "2,000", "10950", "10,950", "12000", "12,000", "65700", "65,700",
+        "90", "0.90", "0.0", "1", "4.0",
     ]
-    for d in (core.MISS_ENCL, core.MISS_UP, core.MISS_DOWN):
+    for d in (core.M_UP_K, core.M_DOWN_K):
         for v in d.values():
-            stated_inputs.append(f"{v:.4f}")
+            stated_inputs.append(f"{v:.3f}")
+    for entry in WD.CAVITY_CERT_HISTORY:
+        for rev in entry["calibration_revisions"]:
+            stated_inputs.append(f"{rev['uv_per_wm2']:.3f}")
+            stated_inputs.append(f"{rev['zero_offset_uv']:.2f}")
     stated_inputs = sorted(set(stated_inputs))
 
     files_meta = [
@@ -39,17 +47,8 @@ def build_metadata(archive_meta=None):
             "category": "document",
             "date": "2027-01-08",
             "author": WD.PERSONAS["director"],
-            "description": "FY2027/28 automated radiometry watchdog calibration governance and annual cost objective.",
-            "source": "Synthetic institutional operations document calibrated to Andean University Radiometry Consortium workflow.",
-            "license": "CC0-1.0 (synthetic task bundle)",
-        },
-        {
-            "file": WD.TARGET_FILES["enclosure_db"],
-            "category": "database",
-            "date": "2027-01-13",
-            "author": WD.PERSONAS["lead_metrologist"],
-            "description": "Operational database holding station pyrheliometer housing records across six observatories.",
-            "source": "Synthetic telemetry generated from northern Chilean Andean elevation barometry and radiometer thermal-drift physics.",
+            "description": "Primary reference campaign schedule policy, candidate horizon, and annualized quality-assurance cost objective.",
+            "source": "Synthetic institutional operations policy document for Andean University Radiometry Consortium.",
             "license": "CC0-1.0 (synthetic task bundle)",
         },
         {
@@ -57,8 +56,8 @@ def build_metadata(archive_meta=None):
             "category": "spreadsheet",
             "date": "2027-01-12",
             "author": WD.PERSONAS["ops_planner"],
-            "description": "Multi-sheet FY2027/28 operations workbook with ISO-9060 miss-probability curves, active enclosure roster, spectral duty ratios, and station DC power bus plan.",
-            "source": "Synthetic operational planning workbook for FY2027/28.",
+            "description": "Multi-sheet FY2027/28-FY2029/30 operations schedule workbook with station weights, optical-miss curves, duty ratios, planned dome power levels, and quarterly window offsets.",
+            "source": "Synthetic multi-quarter radiometry operational planning workbook.",
             "license": "CC0-1.0 (synthetic task bundle)",
         },
         {
@@ -66,8 +65,8 @@ def build_metadata(archive_meta=None):
             "category": "spreadsheet",
             "date": "2027-01-13",
             "author": WD.PERSONAS["lead_metrologist"],
-            "description": "Five-year hourly clear-sky spectral irradiance residual telemetry across six northern Chilean observatories.",
-            "source": "Synthetic hourly clear-sky spectral irradiance residual series.",
+            "description": "Five-year hourly clear-sky irradiance residual telemetry across six northern Chilean observatories.",
+            "source": "Synthetic hourly clear-sky irradiance residual series.",
             "license": "CC0-1.0 (synthetic task bundle)",
         },
         {
@@ -75,71 +74,71 @@ def build_metadata(archive_meta=None):
             "category": "structured",
             "date": "2027-01-14",
             "author": WD.PERSONAS["lead_metrologist"],
-            "description": "Chronological newline-delimited JSON stream of logged spectral tracker alert episodes.",
-            "source": "Synthetic spectral alert event stream.",
+            "description": "Chronological newline-delimited JSON stream of logged tracker excursion alerts across 2022-2026.",
+            "source": "Synthetic tracker alert event stream.",
             "license": "CC0-1.0 (synthetic task bundle)",
         },
         {
-            "file": WD.TARGET_FILES["pyr_watchdog"],
-            "category": "spreadsheet",
-            "date": "2027-01-14",
+            "file": WD.TARGET_FILES["dome_db"],
+            "category": "database",
+            "date": "2027-01-13",
             "author": WD.PERSONAS["lead_metrologist"],
-            "description": "Five-year clear-sky broadband pyranometer automated watchdog check telemetry across 36 deployed instruments.",
-            "source": "Synthetic broadband pyranometer watchdog telemetry.",
+            "description": "Operational relational database storing five years of clear-sky broadband pyranometer dome checks across six observatories.",
+            "source": "Synthetic broadband pyranometer check archive.",
             "license": "CC0-1.0 (synthetic task bundle)",
         },
         {
-            "file": WD.TARGET_FILES["dc_bus_tsv"],
+            "file": WD.TARGET_FILES["battery_tsv"],
             "category": "spreadsheet",
             "date": "2027-01-14",
             "author": WD.PERSONAS["field_engineer"],
-            "description": "Tab-delimited station DC battery and power-bus telemetry logged in Chilean Standard Time.",
-            "source": "Synthetic station power-bus SCADA log.",
+            "description": "Tab-delimited station solar-battery reserve SCADA log recorded in Chilean Standard Time.",
+            "source": "Synthetic observatory power-system SCADA reserve log.",
             "license": "CC0-1.0 (synthetic task bundle)",
         },
         {
-            "file": WD.TARGET_FILES["pyr_certs"],
+            "file": WD.TARGET_FILES["cavity_csv"],
+            "category": "spreadsheet",
+            "date": "2027-01-14",
+            "author": WD.PERSONAS["lead_metrologist"],
+            "description": "Five-year four-hour WMO radiometer balance residual series across six northern Chilean observatories.",
+            "source": "Synthetic absolute radiometer balance series.",
+            "license": "CC0-1.0 (synthetic task bundle)",
+        },
+        {
+            "file": WD.TARGET_FILES["cavity_certs"],
             "category": "structured",
             "date": "2027-01-09",
             "author": WD.PERSONAS["lead_metrologist"],
-            "description": "Nested JSON archive of ISO-9060 broadband pyranometer factory acceptance and bench re-certification records.",
-            "source": "Synthetic instrument bench acceptance catalog.",
+            "description": "Nested JSON catalog of revision-dated absolute cavity radiometer thermopile sensitivity certificates.",
+            "source": "Synthetic cavity radiometer calibration certificate archive.",
             "license": "CC0-1.0 (synthetic task bundle)",
         },
         {
-            "file": WD.TARGET_FILES["network_summary"],
-            "category": "spreadsheet",
-            "date": "2027-01-15",
-            "author": WD.PERSONAS["ops_planner"],
-            "description": "Six-station observatory directory with coordinates, elevations, and 2022-2026 headline operational summaries.",
-            "source": "Synthetic station network summary export.",
-            "license": "CC0-1.0 (synthetic task bundle)",
-        },
-        {
-            "file": WD.TARGET_FILES["field_log"],
+            "file": WD.TARGET_FILES["audit_log"],
             "category": "document",
             "date": "2027-01-12",
             "author": WD.PERSONAS["field_engineer"],
-            "description": "Chronological operational field maintenance and firmware rollout log covering 2022-2026.",
-            "source": "Synthetic field engineering bulletin log.",
+            "description": "Chronological SCADA commissioning, firmware upgrade, schema migration, and maintenance audit log for 2022-2026.",
+            "source": "Synthetic station engineering and logger audit log.",
             "license": "CC0-1.0 (synthetic task bundle)",
         },
         {
-            "file": WD.TARGET_FILES["dist_ozone"],
+            "file": WD.TARGET_FILES["dist_baro"],
             "category": "spreadsheet",
             "date": "2027-01-06",
             "author": WD.PERSONAS["atmos_scientist"],
-            "description": "Monthly northern Chile radiosonde total-column ozone and tropopause profiles (unlabelled distractor).",
-            "source": "Synthetic atmospheric upper-air archive.",
+            "description": "Daily northern Chilean station barometric pressure and trace precipitation meteorology archive.",
+            "source": "Synthetic Andean surface meteorology archive.",
             "license": "CC0-1.0 (synthetic task bundle)",
         },
         {
-            "file": WD.TARGET_FILES["dist_sky"],
-            "category": "structured",
+            "file": WD.TARGET_FILES["dist_coupons"],
+            "category": "spreadsheet",
             "date": "2027-01-07",
             "author": WD.PERSONAS["atmos_scientist"],
-            "description": "Monthly hemispherical all-sky camera cloud-fraction and clear-sky index quicklook archive (unlabelled distractor).",
-            "source": "Synthetic all-sky camera climatology export.",
+            "description": "Quarterly laboratory quartz-dome ultraviolet transmittance and optical haze witness coupon measurements.",
+            "source": "Synthetic optical witness coupon laboratory log.",
             "license": "CC0-1.0 (synthetic task bundle)",
         },
     ]
@@ -153,17 +152,18 @@ def build_metadata(archive_meta=None):
         "subdomain": "Sensor calibration & measurement uncertainty",
         "analysis_type": "Data Quality, Monitoring & Alerting",
         "decision": (
-            "Select the single network-wide FY2027/28 automated quality-control watchdog irradiance residual "
-            "threshold minimizing total expected annual quality-assurance cost across six northern Chilean "
-            "solar radiometry observatories."
+            "Select the single scheduled network-wide primary reference recalibration campaign quarter "
+            "between 2027-Q4 and 2030-Q2 minimizing annualized equivalent quality-assurance cost across "
+            "six northern Chilean solar radiometry observatories."
         ),
         "deliverables": [
+            WD.GOLDEN_FILES["schedule_csv"],
             WD.GOLDEN_FILES["workbook"],
             WD.GOLDEN_FILES["briefing"],
         ],
         "distractor_files": [
-            WD.TARGET_FILES["dist_ozone"],
-            WD.TARGET_FILES["dist_sky"],
+            WD.TARGET_FILES["dist_baro"],
+            WD.TARGET_FILES["dist_coupons"],
         ],
         "stated_inputs": stated_inputs,
         "provenance": {

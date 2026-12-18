@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""task33/generator/world.py: Deterministic world wrapper, calendars, personas, and file stamps for Architecture 8.
+"""task33/generator/world.py: Deterministic world wrapper, calendars, personas, and file stamps for Architecture 9.
 
-Imports frozen task33/generator/core.py without altering any parameter, equation, threshold,
-unit cost, miss-probability curve, or seed (SEED = 3308).
+Imports frozen task33/generator/core.py without altering any parameter, equation, quarter grid,
+unit cost, optical-miss curve, planned heater schedule, cavity drift curve, or seed (SEED = 3309).
 """
 import datetime as dt
 import os
@@ -23,13 +23,13 @@ AS_OF_DATE = "2027-01-15"
 ORG_NAME = "Andean University Radiometry Consortium"
 ORG_SHORT = "AURC"
 
-# Fresh Chilean personas drawn via guard.py names --geo Chile --seed 3308 --n 5
+# Chilean personas (guard.py names --geo Chile --seed 3308 --n 5)
 PERSONAS = {
     "director": "Lucas Soto",
     "lead_metrologist": "Vicente Vidal",
-    "ops_planner": "María Bustamante",
+    "ops_planner": "Maria Bustamante",
     "field_engineer": "Jorge Poblete",
-    "atmos_scientist": "Tatiana López",
+    "atmos_scientist": "Tatiana Lopez",
 }
 
 TARGET_DIR = os.path.join(TASK_DIR, "target")
@@ -42,52 +42,54 @@ METADATA_JSON = os.path.join(TASK_DIR, "metadata.json")
 SUBMISSION_MD = os.path.join(TASK_DIR, "submission.md")
 PROMPT_TXT = os.path.join(TASK_DIR, "prompt.txt")
 
-# 12 multi-format files under task33/target/ (6+ format families, zero boilerplate opening tells)
+# 11 multi-format files under task33/target/ (7+ format families: pdf, xlsx, csv, ndjson, db, tsv, json, log)
 TARGET_FILES = {
-    "governance_pdf": "AURC_Watchdog_Governance_FY26_27.pdf",
-    "enclosure_db": "enclosure_qc_archive.db",
+    "governance_pdf": "AURC_Recalibration_Governance_FY27.pdf",
     "ops_schedule": "radiometry_ops_schedule_FY27.xlsx",
     "spectral_resid": "spectral_irradiance_residuals_2022_2026.csv",
     "spectral_alerts": "spectral_alerts_2022_2026.ndjson",
-    "pyr_watchdog": "pyranometer_watchdog_hourly_2022_2026.csv",
-    "dc_bus_tsv": "station_dc_power_bus.tsv",
-    "pyr_certs": "pyranometer_acceptance_certs.json",
-    "network_summary": "observatory_network_summary.csv",
-    "field_log": "field_calibration_bulletins.log",
-    "dist_ozone": "radiosonde_ozone_profiles_2026.xlsx",
-    "dist_sky": "sky_imager_cloud_index.json",
+    "dome_db": "pyranometer_dome_calibration.db",
+    "battery_tsv": "station_battery_reserve.tsv",
+    "cavity_csv": "cavity_thermal_balance_2022_2026.csv",
+    "cavity_certs": "cavity_calibration_certs.json",
+    "audit_log": "scada_logger_audit_2022_2026.log",
+    "dist_baro": "observatory_barometric_precip_2022_2026.csv",
+    "dist_coupons": "domes_uv_transmittance_coupons.tsv",
 }
 
+# 3 analyst-grade golden deliverables matching prompt.txt and DESIGN_NOTE.md
 GOLDEN_FILES = {
-    "workbook": "aurc_watchdog_calibration_workbook.xlsx",
-    "briefing": "aurc_watchdog_policy_brief.pptx",
+    "schedule_csv": "aurc_recalibration_schedule.csv",
+    "workbook": "aurc_recalibration_trajectory.xlsx",
+    "briefing": "aurc_recalibration_brief.pptx",
 }
 
-# Distinct UTC container creation/modification stamps (all pack stamps <= as_of 2027-01-15)
+# Distinct UTC container creation/modification stamps (pack <= as_of 2027-01-15; goldens > as_of)
 CONTAINER_STAMPS = {
     "governance_pdf": (
-        dt.datetime(2027, 1, 8, 13, 14, 22, tzinfo=dt.timezone.utc),
-        dt.datetime(2027, 1, 8, 16, 42, 11, tzinfo=dt.timezone.utc),
+        dt.datetime(2027, 1, 8, 12, 18, 14, tzinfo=dt.timezone.utc),
+        dt.datetime(2027, 1, 8, 16, 47, 29, tzinfo=dt.timezone.utc),
     ),
-    "ops_schedule": ("2027-01-11T14:22:08Z", "2027-01-12T18:05:34Z"),
-    "dist_ozone": ("2027-01-05T11:36:19Z", "2027-01-06T15:18:47Z"),
-    # Golden deliverables authored after as_of 2027-01-15
-    "golden_xlsx": ("2027-01-18T13:11:42Z", "2027-01-19T17:28:15Z"),
-    "golden_pptx": ("2027-01-19T14:04:19Z", "2027-01-20T16:47:53Z"),
+    "ops_schedule": ("2027-01-11T13:19:41Z", "2027-01-12T17:42:06Z"),
+    "golden_xlsx": ("2027-01-18T11:24:17Z", "2027-01-19T16:51:38Z"),
+    "golden_pptx": ("2027-01-19T14:15:26Z", "2027-01-20T18:09:44Z"),
 }
 
-# Distinct per-file UTC mtimes for target/ (non-container files use exact values here;
-# container files use their own modified stamp via postprocess.own_mtimes)
+# Distinct UTC mtimes for non-container pack files (all <= 2027-01-15, none shared)
 TARGET_MTIMES = {
-    "enclosure_qc_archive.db": dt.datetime(2027, 1, 13, 19, 12, 44, tzinfo=dt.timezone.utc),
-    "spectral_irradiance_residuals_2022_2026.csv": dt.datetime(2027, 1, 13, 21, 34, 18, tzinfo=dt.timezone.utc),
-    "spectral_alerts_2022_2026.ndjson": dt.datetime(2027, 1, 14, 10, 48, 29, tzinfo=dt.timezone.utc),
-    "pyranometer_watchdog_hourly_2022_2026.csv": dt.datetime(2027, 1, 14, 14, 23, 51, tzinfo=dt.timezone.utc),
-    "station_dc_power_bus.tsv": dt.datetime(2027, 1, 14, 16, 15, 7, tzinfo=dt.timezone.utc),
-    "pyranometer_acceptance_certs.json": dt.datetime(2027, 1, 9, 17, 52, 33, tzinfo=dt.timezone.utc),
-    "observatory_network_summary.csv": dt.datetime(2027, 1, 15, 11, 27, 14, tzinfo=dt.timezone.utc),
-    "field_calibration_bulletins.log": dt.datetime(2027, 1, 12, 20, 41, 6, tzinfo=dt.timezone.utc),
-    "sky_imager_cloud_index.json": dt.datetime(2027, 1, 7, 16, 9, 38, tzinfo=dt.timezone.utc),
+    "spectral_irradiance_residuals_2022_2026.csv": dt.datetime(2027, 1, 13, 19, 21, 14, tzinfo=dt.timezone.utc),
+    "spectral_alerts_2022_2026.ndjson": dt.datetime(2027, 1, 14, 9, 44, 52, tzinfo=dt.timezone.utc),
+    "pyranometer_dome_calibration.db": dt.datetime(2027, 1, 13, 16, 8, 37, tzinfo=dt.timezone.utc),
+    "station_battery_reserve.tsv": dt.datetime(2027, 1, 14, 13, 17, 9, tzinfo=dt.timezone.utc),
+    "cavity_thermal_balance_2022_2026.csv": dt.datetime(2027, 1, 14, 15, 52, 41, tzinfo=dt.timezone.utc),
+    "cavity_calibration_certs.json": dt.datetime(2027, 1, 9, 15, 33, 18, tzinfo=dt.timezone.utc),
+    "scada_logger_audit_2022_2026.log": dt.datetime(2027, 1, 12, 19, 4, 27, tzinfo=dt.timezone.utc),
+    "observatory_barometric_precip_2022_2026.csv": dt.datetime(2027, 1, 6, 14, 29, 53, tzinfo=dt.timezone.utc),
+    "domes_uv_transmittance_coupons.tsv": dt.datetime(2027, 1, 7, 16, 48, 11, tzinfo=dt.timezone.utc),
+}
+
+GOLDEN_MTIMES = {
+    "aurc_recalibration_schedule.csv": dt.datetime(2027, 1, 18, 15, 39, 22, tzinfo=dt.timezone.utc),
 }
 
 # Station geography across Antofagasta, Atacama, and Coquimbo (northern Chile)
@@ -98,9 +100,11 @@ STATION_META = {
         "lon": -67.812,
         "elevation_m": 4120,
         "tier": "Upstream",
-        "ref_band_nm": "415-870 nm",
-        "bus_program": "LiFePO4 48V-to-12.85V converter retrofit",
-        "maint_window": "Q1/Q3 Austral Dry",
+        "pyranometer_model": "CMP22-S",
+        "ventilation_unit": "CVF4-HT",
+        "heater_program": "High-altitude anti-frost heater upgrade (78 W)",
+        "daq_channel": "CAV-CH01",
+        "baro_mean_hpa": 619.4,
     },
     "Copiapo Mesa": {
         "region": "Atacama",
@@ -108,9 +112,11 @@ STATION_META = {
         "lon": -70.045,
         "elevation_m": 2190,
         "tier": "Upstream",
-        "ref_band_nm": "415-870 nm",
-        "bus_program": "LiFePO4 48V-to-12.85V converter retrofit",
-        "maint_window": "Q2/Q4 Shoulder",
+        "pyranometer_model": "SR30-D1",
+        "ventilation_unit": "VSU-200",
+        "heater_program": "Mid-altitude eco-duty power conservation (18 W)",
+        "daq_channel": "CAV-CH02",
+        "baro_mean_hpa": 782.1,
     },
     "Elqui Ridge": {
         "region": "Coquimbo",
@@ -118,9 +124,11 @@ STATION_META = {
         "lon": -70.614,
         "elevation_m": 2680,
         "tier": "Upstream",
-        "ref_band_nm": "415-870 nm",
-        "bus_program": "LiFePO4 48V-to-12.85V converter retrofit",
-        "maint_window": "Q1/Q3 Austral Dry",
+        "pyranometer_model": "CMP22-S",
+        "ventilation_unit": "CVF4-HT",
+        "heater_program": "High-altitude anti-frost heater upgrade (76 W)",
+        "daq_channel": "CAV-CH03",
+        "baro_mean_hpa": 737.6,
     },
     "Huasco Bench": {
         "region": "Atacama",
@@ -128,9 +136,11 @@ STATION_META = {
         "lon": -70.488,
         "elevation_m": 1920,
         "tier": "Upstream",
-        "ref_band_nm": "415-870 nm",
-        "bus_program": "AGM eco-float life-extension step-down",
-        "maint_window": "Q2/Q4 Shoulder",
+        "pyranometer_model": "SR30-D1",
+        "ventilation_unit": "CVF4-HT",
+        "heater_program": "Valley radiative-cooling heater upgrade (72 W)",
+        "daq_channel": "CAV-CH04",
+        "baro_mean_hpa": 808.3,
     },
     "Pampa Salar": {
         "region": "Antofagasta",
@@ -138,9 +148,11 @@ STATION_META = {
         "lon": -68.419,
         "elevation_m": 3840,
         "tier": "Downstream",
-        "ref_band_nm": "415-1020 nm",
-        "bus_program": "LiFePO4 48V-to-12.85V converter retrofit",
-        "maint_window": "Q1/Q3 Austral Dry",
+        "pyranometer_model": "CMP22-S",
+        "ventilation_unit": "CVF4-HT",
+        "heater_program": "High-altitude anti-frost heater upgrade (74 W)",
+        "daq_channel": "CAV-CH05",
+        "baro_mean_hpa": 642.8,
     },
     "Taltal Bluff": {
         "region": "Antofagasta",
@@ -148,160 +160,288 @@ STATION_META = {
         "lon": -70.456,
         "elevation_m": 320,
         "tier": "Downstream",
-        "ref_band_nm": "415-1020 nm",
-        "bus_program": "Existing regulated 12.85V bus retained",
-        "maint_window": "Q2/Q4 Coastal",
+        "pyranometer_model": "SR30-D1",
+        "ventilation_unit": "VSU-200",
+        "heater_program": "Coastal marine-layer eco-duty schedule (20 W)",
+        "daq_channel": "CAV-CH06",
+        "baro_mean_hpa": 976.5,
     },
 }
+
+# Revision-dated cavity radiometer thermopile calibration certificates (uV per W/m^2).
+# Stored in varied non-chronological revision order per observatory so latest effective_date
+# selection prior to 2022-01-01 governs early-2022 raw mV conversion.
+# Every cert_id year aligns cleanly to its effective_date year.
+CAVITY_CERT_HISTORY = [
+    {
+        "observatory": "Atacama Crest",
+        "cavity_serial": "PMO6-CL-104",
+        "window_type": "Suprasil-300 Quartz",
+        "calibration_revisions": [
+            {
+                "cert_id": "AURC-CAV-2020-118",
+                "effective_date": "2020-08-19",
+                "cal_lab": "AURC Primary Optical Bench",
+                "uv_per_wm2": 13.420,
+                "zero_offset_uv": 0.14,
+            },
+            {
+                "cert_id": "AURC-CAV-2021-207",
+                "effective_date": "2021-10-14",
+                "cal_lab": "PMOD/WRC Davos Intercomparison",
+                "uv_per_wm2": 14.680,
+                "zero_offset_uv": 0.08,
+            },
+            {
+                "cert_id": "AURC-CAV-2019-041",
+                "effective_date": "2019-06-11",
+                "cal_lab": "INM-CL Radiometry",
+                "uv_per_wm2": 12.950,
+                "zero_offset_uv": 0.19,
+            },
+        ],
+    },
+    {
+        "observatory": "Copiapo Mesa",
+        "cavity_serial": "PMO6-CL-119",
+        "window_type": "Suprasil-300 Quartz",
+        "calibration_revisions": [
+            {
+                "cert_id": "AURC-CAV-2019-053",
+                "effective_date": "2019-07-03",
+                "cal_lab": "INM-CL Radiometry",
+                "uv_per_wm2": 14.110,
+                "zero_offset_uv": 0.17,
+            },
+            {
+                "cert_id": "AURC-CAV-2020-131",
+                "effective_date": "2020-09-22",
+                "cal_lab": "AURC Primary Optical Bench",
+                "uv_per_wm2": 13.780,
+                "zero_offset_uv": 0.12,
+            },
+            {
+                "cert_id": "AURC-CAV-2021-214",
+                "effective_date": "2021-09-28",
+                "cal_lab": "PMOD/WRC Davos Intercomparison",
+                "uv_per_wm2": 12.840,
+                "zero_offset_uv": 0.07,
+            },
+        ],
+    },
+    {
+        "observatory": "Elqui Ridge",
+        "cavity_serial": "PMO6-CL-137",
+        "window_type": "Suprasil-300 Quartz",
+        "calibration_revisions": [
+            {
+                "cert_id": "AURC-CAV-2021-229",
+                "effective_date": "2021-11-04",
+                "cal_lab": "PMOD/WRC Davos Intercomparison",
+                "uv_per_wm2": 15.240,
+                "zero_offset_uv": 0.09,
+            },
+            {
+                "cert_id": "AURC-CAV-2019-068",
+                "effective_date": "2019-05-29",
+                "cal_lab": "INM-CL Radiometry",
+                "uv_per_wm2": 13.860,
+                "zero_offset_uv": 0.21,
+            },
+            {
+                "cert_id": "AURC-CAV-2020-144",
+                "effective_date": "2020-08-05",
+                "cal_lab": "AURC Primary Optical Bench",
+                "uv_per_wm2": 14.290,
+                "zero_offset_uv": 0.13,
+            },
+        ],
+    },
+    {
+        "observatory": "Huasco Bench",
+        "cavity_serial": "PMO6-CL-152",
+        "window_type": "Suprasil-300 Quartz",
+        "calibration_revisions": [
+            {
+                "cert_id": "AURC-CAV-2020-152",
+                "effective_date": "2020-07-17",
+                "cal_lab": "AURC Primary Optical Bench",
+                "uv_per_wm2": 12.690,
+                "zero_offset_uv": 0.15,
+            },
+            {
+                "cert_id": "AURC-CAV-2019-079",
+                "effective_date": "2019-06-24",
+                "cal_lab": "INM-CL Radiometry",
+                "uv_per_wm2": 12.310,
+                "zero_offset_uv": 0.20,
+            },
+            {
+                "cert_id": "AURC-CAV-2021-236",
+                "effective_date": "2021-10-19",
+                "cal_lab": "PMOD/WRC Davos Intercomparison",
+                "uv_per_wm2": 13.910,
+                "zero_offset_uv": 0.06,
+            },
+        ],
+    },
+    {
+        "observatory": "Pampa Salar",
+        "cavity_serial": "PMO6-CL-168",
+        "window_type": "Suprasil-300 Quartz",
+        "calibration_revisions": [
+            {
+                "cert_id": "AURC-CAV-2019-084",
+                "effective_date": "2019-08-08",
+                "cal_lab": "INM-CL Radiometry",
+                "uv_per_wm2": 15.610,
+                "zero_offset_uv": 0.18,
+            },
+            {
+                "cert_id": "AURC-CAV-2021-243",
+                "effective_date": "2021-11-12",
+                "cal_lab": "PMOD/WRC Davos Intercomparison",
+                "uv_per_wm2": 14.360,
+                "zero_offset_uv": 0.08,
+            },
+            {
+                "cert_id": "AURC-CAV-2020-169",
+                "effective_date": "2020-09-09",
+                "cal_lab": "AURC Primary Optical Bench",
+                "uv_per_wm2": 15.050,
+                "zero_offset_uv": 0.14,
+            },
+        ],
+    },
+    {
+        "observatory": "Taltal Bluff",
+        "cavity_serial": "PMO6-CL-183",
+        "window_type": "Suprasil-300 Quartz",
+        "calibration_revisions": [
+            {
+                "cert_id": "AURC-CAV-2021-251",
+                "effective_date": "2021-10-27",
+                "cal_lab": "PMOD/WRC Davos Intercomparison",
+                "uv_per_wm2": 13.180,
+                "zero_offset_uv": 0.07,
+            },
+            {
+                "cert_id": "AURC-CAV-2020-177",
+                "effective_date": "2020-08-26",
+                "cal_lab": "AURC Primary Optical Bench",
+                "uv_per_wm2": 14.420,
+                "zero_offset_uv": 0.11,
+            },
+            {
+                "cert_id": "AURC-CAV-2019-096",
+                "effective_date": "2019-07-15",
+                "cal_lab": "INM-CL Radiometry",
+                "uv_per_wm2": 14.880,
+                "zero_offset_uv": 0.22,
+            },
+        ],
+    },
+]
+
+
+def active_cavity_uv_map():
+    """Return dict observatory -> latest effective_date uv_per_wm2 prior to 2022-01-01."""
+    out = {}
+    for entry in CAVITY_CERT_HISTORY:
+        latest = max(entry["calibration_revisions"], key=lambda r: r["effective_date"])
+        out[entry["observatory"]] = float(latest["uv_per_wm2"])
+    return out
 
 
 def non_leap_dates():
     """Return exact 1,825 calendar dates spanning 2022-01-01..2026-12-31 excluding 2024-02-29."""
     dates = []
-    for yr in range(2022, 2027):
-        d = dt.date(yr, 1, 1)
-        end = dt.date(yr, 12, 31)
-        while d <= end:
-            if not (d.month == 2 and d.day == 29):
-                dates.append(d)
-            d += dt.timedelta(days=1)
-    assert len(dates) == core.N_DAYS
+    cur = dt.date(2022, 1, 1)
+    end = dt.date(2026, 12, 31)
+    while cur <= end:
+        if not (cur.year == 2024 and cur.month == 2 and cur.day == 29):
+            dates.append(cur)
+        cur += dt.timedelta(days=1)
+    assert len(dates) == core.N_DAYS, f"Expected {core.N_DAYS} dates, got {len(dates)}"
     return dates
 
 
-def s2_hour_timestamps():
-    """Return 10,950 clean ISO-8601 UTC timestamps (6 daylight solar hours/day, 14:00..19:00Z)."""
+def s1_daylight_slots():
+    """Return list of 10,950 UTC ISO timestamps (14:00..19:00 UTC across 1,825 non-leap days)."""
     dates = non_leap_dates()
-    stamps = []
+    slots = []
     for d in dates:
         for hr in (14, 15, 16, 17, 18, 19):
-            stamps.append(dt.datetime(d.year, d.month, d.day, hr, 0, 0, tzinfo=dt.timezone.utc))
-    assert len(stamps) == core.N_HOURS_S2
-    return stamps
+            slots.append(f"{d.isoformat()}T{hr:02d}:00:00Z")
+    assert len(slots) == core.N_HOURS_S1
+    return slots
 
 
-def s1_monday_dates():
-    """Return 260 consecutive Mondays from 2022-01-03 through 2026-12-21 (week 130 == 2024-07-01)."""
-    d0 = dt.date(2022, 1, 3)
-    mondays = [d0 + dt.timedelta(days=7 * w) for w in range(core.N_WEEKS)]
-    assert mondays[0] == dt.date(2022, 1, 3)
-    assert mondays[129] == dt.date(2024, 6, 24)
-    assert mondays[130] == dt.date(2024, 7, 1)
-    assert mondays[-1] == dt.date(2026, 12, 21)
-    return mondays
-
-
-def s1_quarter_labels():
-    """Return 20 quarter labels 2022-Q1 .. 2026-Q4."""
-    return [f"{2022 + q // 4}-Q{(q % 4) + 1}" for q in range(core.N_QUARTERS)]
-
-
-def s3_check_slot_timestamps(rng):
-    """Return 1,100 monotonic clear-sky check UTC timestamps across 2022-2026 (220/year)."""
+def s3_synoptic_slots():
+    """Return list of 10,950 contiguous 4-hour WMO synoptic UTC timestamps (00..20 UTC)."""
     dates = non_leap_dates()
-    stamps = []
-    for yr_idx in range(core.N_YEARS):
-        yr_dates = dates[yr_idx * 365 : (yr_idx + 1) * 365]
-        # Deterministically choose 220 distinct days in the year
-        chosen = np.sort(rng.choice(365, size=core.CHECKS_PER_PYR_YR, replace=False))
-        hours = rng.integers(14, 20, size=core.CHECKS_PER_PYR_YR)
-        mins = rng.choice([0, 15, 30, 45], size=core.CHECKS_PER_PYR_YR)
-        for day_i, hr, mn in zip(chosen, hours, mins):
-            d = yr_dates[int(day_i)]
-            stamps.append(dt.datetime(d.year, d.month, d.day, int(hr), int(mn), 0, tzinfo=dt.timezone.utc))
-    assert len(stamps) == core.N_CHECKS_HIST
-    assert len(set(stamps)) == len(stamps)
-    return stamps
+    slots = []
+    for d in dates:
+        for hr in (0, 4, 8, 12, 16, 20):
+            slots.append(f"{d.isoformat()}T{hr:02d}:00:00Z")
+    assert len(slots) == core.S3_N_SNAPS
+    return slots
 
 
-def build_world():
-    """Run frozen core.world(SEED) and attach deterministic serials, calendars, and non-deciding metadata."""
-    W = core.world(SEED)
-    aux_rng = np.random.default_rng(np.random.SeedSequence(SEED + 9001))
+def s2_check_schedule(seed=SEED):
+    """Generate deterministic non-uniform calibration check UTC timestamps and IDs for 6 x 2,000 checks.
 
-    # Non-hyphenated enclosure serials ENC1001..ENC1216 (order shuffled within observatories in IDs)
-    n_enc = core.N_OBS * core.N_ENC_HIST
-    enc_ids = [f"ENC{1001 + i:04d}" for i in range(n_enc)]
-
-    # Reconciled installation dates from 2022-Q1 age (age in rows_q==0 equals enc_age_base)
-    s1 = W["s1"]
-    q0_mask = s1["rows_q"] == 0
-    enc_age_2022q1 = np.zeros(n_enc)
-    enc_age_2022q1[s1["rows_enc"][q0_mask]] = s1["rows_age"][q0_mask]
-    enc_installed = []
-    ref_2022 = dt.date(2022, 1, 1)
-    for e_i in range(n_enc):
-        days_old = int(round(float(enc_age_2022q1[e_i]) * 365.25))
-        enc_installed.append((ref_2022 - dt.timedelta(days=days_old)).isoformat())
-
-    mount_types = ["Dual-Axis Sun Tracker Mk-IV", "Equatorial Tracker ET-32", "Azimuth-Elevation Pedestal AE-18"]
-    enc_mounts = [mount_types[int(aux_rng.integers(0, len(mount_types)))] for _ in range(n_enc)]
-    technicians = ["Vicente Vidal", "Jorge Poblete", "station maintenance crew"]
-    enc_techs = [technicians[int(aux_rng.integers(0, len(technicians)))] for _ in range(n_enc)]
-
-    # Non-hyphenated pyranometer serials SMP2001..SMP2036
-    n_pyr = core.N_PYR_TOT
-    pyr_serials = [f"SMP{2001 + u:04d}" for u in range(n_pyr)]
-    pyr_models = ["CMP21-V", "SMP22-V", "CMP11-V"]
-    pyr_dome_batches = ["DB2019A", "DB2020B", "DB2021C"]
-    pyr_meta = []
-    for u in range(n_pyr):
-        oi = int(W["s3"]["pyr_obs"][u])
-        vh_active = float(W["s3"]["pyr_vhold"][u])
-        sens = round(float(aux_rng.uniform(8.20, 10.65)), 3)
-        n_revs = int(aux_rng.choice([2, 3]))
-        revs = []
-        # Earlier superseded revisions (2018-2020) before 2021 factory fan-controller benching
-        rev_dates = sorted([
-            dt.date(2018 + k, int(aux_rng.integers(2, 11)), int(aux_rng.integers(3, 26)))
-            for k in range(n_revs - 1)
-        ])
-        # Final active revision in late 2021 (effective across all of 2022-2026)
-        final_date = dt.date(2021, int(aux_rng.integers(6, 12)), int(aux_rng.integers(2, 24)))
-        rev_dates.append(final_date)
-        labs = ["Antofagasta Optical Bench", "Santiago Metrology Lab", "La Serena Radiometry Bench"]
-        for r_idx, rdate in enumerate(rev_dates):
-            if r_idx < len(rev_dates) - 1:
-                delta_v = float(aux_rng.choice([-1.0, 1.0]) * aux_rng.uniform(0.32, 0.48))
-                vh_rev = round(vh_active + delta_v, 2)
-                sens_rev = round(sens + float(aux_rng.uniform(-0.18, 0.18)), 3)
-                note = "Pre-overhaul factory acceptance bench" if r_idx == 0 else "Interim ventilator housing re-bench"
-            else:
-                vh_rev = round(vh_active, 2)
-                sens_rev = sens
-                note = "Post-overhaul ISO-9060 acceptance certification"
-            revs.append({
-                "cert_id": f"CERT{rdate.year}{u + 1:03d}R{r_idx + 1}",
-                "effective_date": rdate.isoformat(),
-                "lab_site": labs[int(aux_rng.integers(0, len(labs)))],
-                "fan_hold_v": vh_rev,
-                "sensitivity_uv_wm2": sens_rev,
-                "bench_summary": note,
+    - Spans 2022-01-01..2026-12-31 across the 1,825 non-leap observing days (never 2024-02-29).
+    - Non-uniform spacing (no constant step per H37), strictly increasing per observatory.
+    - Cleanly splits across the 2024-07-01T00:00:00Z SQLite schema cutover (~1,000 legacy, ~1,000 v2 per site).
+    - Returns list of per-observatory lists of dicts: {check_id, check_utc_dt, check_utc, local_ts_clt, is_v2}.
+    """
+    rng = np.random.default_rng(seed + 9102)
+    dates = non_leap_dates()
+    n_days = len(dates)  # 1825
+    cutover_dt = dt.datetime(2024, 7, 1, 0, 0, 0, tzinfo=dt.timezone.utc)
+    # Build 2,000 unique timestamps per station by drawing jittered slots over [0, 1825*24*60) non-leap minutes
+    total_mins = n_days * 1440
+    n_per = core.N_CHECKS_S2_PER_OBS
+    schedule = {}
+    for obs_i, obs_name in enumerate(core.OBSERVATORIES):
+        # Stratified jittered grid across total_mins so checks cover all 5 years evenly with irregular intervals
+        base = np.linspace(180, total_mins - 240, n_per)
+        jitter = rng.integers(-420, 421, size=n_per)
+        mins = np.clip(np.round(base).astype(int) + jitter, 30, total_mins - 30)
+        mins.sort()
+        # Enforce strictly increasing spacing >= 45 minutes with zero collisions
+        for k in range(1, n_per):
+            if mins[k] <= mins[k - 1] + 44:
+                mins[k] = mins[k - 1] + int(rng.integers(47, 93))
+        if mins[-1] >= total_mins:
+            # Shift back proportionally if tail bumped
+            overflow = mins[-1] - (total_mins - 30)
+            mins = mins - overflow
+            mins = np.maximum(mins, np.arange(n_per) * 15 + 15)
+        rows = []
+        cid_num = 1040 + obs_i * 731
+        for k in range(n_per):
+            m_val = int(mins[k])
+            day_idx = m_val // 1440
+            rem_min = m_val % 1440
+            d = dates[day_idx]
+            hr = rem_min // 60
+            mn = rem_min % 60
+            sec = int(rng.integers(0, 60))
+            ts_utc = dt.datetime(d.year, d.month, d.day, hr, mn, sec, tzinfo=dt.timezone.utc)
+            ts_clt = ts_utc - dt.timedelta(hours=4)
+            cid_num += int(rng.integers(2, 9))
+            rows.append({
+                "check_id": f"DC-{obs_i + 1}-{d.year}-{cid_num:05d}",
+                "check_utc_dt": ts_utc,
+                "check_utc": ts_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "local_ts_clt": ts_clt.strftime("%Y-%m-%d %H:%M:%S"),
+                "is_v2": ts_utc >= cutover_dt,
             })
-        # Deliberately mix revision list order across units so callers must sort by effective_date
-        if u % 2 == 1:
-            revs = list(reversed(revs))
-        elif len(revs) == 3 and u % 4 == 2:
-            revs = [revs[1], revs[2], revs[0]]
-        pyr_meta.append({
-            "pyranometer_serial": pyr_serials[u],
-            "observatory": core.OBSERVATORIES[oi],
-            "model": pyr_models[u % len(pyr_models)],
-            "dome_batch": pyr_dome_batches[(u // 2) % len(pyr_dome_batches)],
-            "cert_revisions": revs,
-        })
+        schedule[obs_name] = rows
+    return schedule
 
-    return {
-        "core": W,
-        "enc_ids": enc_ids,
-        "enc_installed": enc_installed,
-        "enc_mounts": enc_mounts,
-        "enc_techs": enc_techs,
-        "mondays": s1_monday_dates(),
-        "quarters": s1_quarter_labels(),
-        "s2_timestamps": s2_hour_timestamps(),
-        "s3_timestamps": s3_check_slot_timestamps(aux_rng),
-        "pyr_serials": pyr_serials,
-        "pyr_meta": pyr_meta,
-        "aux_rng": aux_rng,
-    }
+
+def load_core_world():
+    return core.world(SEED)

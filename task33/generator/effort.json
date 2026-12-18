@@ -1,0 +1,752 @@
+{
+  "rubric": "v6",
+  "steps": {
+    "R1": {
+      "title": "Annualized primary spectral-tracker fault hours by originating site",
+      "hard": true,
+      "share": 25.0
+    },
+    "R2": {
+      "title": "Planned-schedule structural 90th-percentile broadband pyranometer drift by site",
+      "hard": true,
+      "share": 25.0
+    },
+    "R3": {
+      "title": "Quarterly live continuous-time cavity-watchdog dispatches by site",
+      "hard": true,
+      "share": 25.0
+    }
+  },
+  "results": [
+    {
+      "id": "R1",
+      "name": "Multi-archive radiometry conformance",
+      "graded_as": "Step-by-Step (ungraded)",
+      "figure": "conformed_archive_rows",
+      "depends": [],
+      "golden": 155822,
+      "passes": {
+        "quick": 65700,
+        "careful": 155822,
+        "thorough": 155822
+      }
+    },
+    {
+      "id": "R2",
+      "name": "Huasco Bench annualized primary spectral-tracker fault hours",
+      "step": "R1",
+      "graded_as": "Step 1 result",
+      "figure": "s1_huasco_bench_h",
+      "depends": [
+        "R1"
+      ],
+      "golden": 306.18,
+      "band": [
+        296.99,
+        315.37
+      ],
+      "precedent": [
+        "L137"
+      ],
+      "passes": {
+        "quick": 192.78,
+        "careful": 69.93,
+        "thorough": 306.18
+      }
+    },
+    {
+      "id": "R3",
+      "name": "Taltal Bluff annualized primary spectral-tracker fault hours",
+      "step": "R1",
+      "graded_as": "Step 1 result",
+      "figure": "s1_taltal_bluff_h",
+      "depends": [
+        "R1"
+      ],
+      "golden": 76.44,
+      "band": [
+        74.14,
+        86.14
+      ],
+      "precedent": [
+        "L137"
+      ],
+      "passes": {
+        "quick": 387.61,
+        "careful": 387.61,
+        "thorough": 76.44
+      }
+    },
+    {
+      "id": "R4",
+      "name": "Atacama Crest planned-schedule 90th-percentile broadband pyranometer drift",
+      "step": "R2",
+      "graded_as": "Step 2 result",
+      "figure": "s2_atacama_crest_q90",
+      "depends": [
+        "R1"
+      ],
+      "golden": 28.89,
+      "band": [
+        28.02,
+        29.76
+      ],
+      "precedent": [
+        "L136"
+      ],
+      "passes": {
+        "quick": 32.3,
+        "careful": 45.1,
+        "thorough": 28.89
+      }
+    },
+    {
+      "id": "R5",
+      "name": "Copiapo Mesa planned-schedule 90th-percentile broadband pyranometer drift",
+      "step": "R2",
+      "graded_as": "Step 2 result",
+      "figure": "s2_copiapo_mesa_q90",
+      "depends": [
+        "R1"
+      ],
+      "golden": 39.08,
+      "band": [
+        37.9,
+        40.25
+      ],
+      "precedent": [
+        "L136"
+      ],
+      "passes": {
+        "quick": 31.51,
+        "careful": 20.54,
+        "thorough": 39.08
+      }
+    },
+    {
+      "id": "R6",
+      "name": "Atacama Crest Quarter-6 live cavity-watchdog dispatches",
+      "step": "R3",
+      "graded_as": "Step 3 result",
+      "figure": "s3_atacama_crest_q6",
+      "depends": [
+        "R1"
+      ],
+      "golden": 41.52,
+      "band": [
+        38.59,
+        42.77
+      ],
+      "precedent": [
+        "L132",
+        "L58"
+      ],
+      "passes": {
+        "quick": 23.05,
+        "careful": 21.96,
+        "thorough": 41.52
+      }
+    },
+    {
+      "id": "R7",
+      "name": "Taltal Bluff Quarter-6 live cavity-watchdog dispatches",
+      "step": "R3",
+      "graded_as": "Step 3 result",
+      "figure": "s3_taltal_bluff_q6",
+      "depends": [
+        "R1"
+      ],
+      "golden": 5.68,
+      "band": [
+        5.5,
+        5.85
+      ],
+      "precedent": [
+        "L132",
+        "L58"
+      ],
+      "passes": {
+        "quick": 3.85,
+        "careful": 4.28,
+        "thorough": 5.68
+      }
+    },
+    {
+      "id": "R8",
+      "name": "Optimal network-wide primary reference recalibration campaign quarter",
+      "graded_as": "Recommendation",
+      "figure": "recommended_quarter",
+      "depends": [
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7"
+      ],
+      "golden": "2029-Q1",
+      "precedent": [
+        "L137",
+        "L136",
+        "L132",
+        "N24"
+      ],
+      "passes": {
+        "quick": "2029-Q3",
+        "careful": "2030-Q2",
+        "thorough": "2029-Q1"
+      }
+    }
+  ],
+  "hints": [
+    {
+      "sentence": "Downstream high-gain spectral receivers alarm earlier and peak higher than quiet slow-ramping upstream cascade origins concealed behind shared synoptic aerosol variation.",
+      "rescues": [
+        "R2",
+        "R3"
+      ]
+    },
+    {
+      "sentence": "Dome-heater power is raised endogenously during latent condensation episodes while compressing upper-tail dispersion alongside slight mean warming, so structural 90th-percentile drift must be inverted against exogenous battery-reserve variation.",
+      "rescues": [
+        "R4",
+        "R5"
+      ]
+    },
+    {
+      "sentence": "Live cavity-watchdog dispatches occur on continuous-time threshold crossings between synchronous 4-hour synoptic snapshots of a smooth second-order thermal process rather than on discrete grid transitions.",
+      "rescues": [
+        "R6",
+        "R7"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "name": "golden (all 3 steps resolved)",
+      "answer": "2029-Q1",
+      "golden": true
+    },
+    {
+      "name": "reflex route (NDJSON peak + conditional QuantReg + discrete 4h crossings)",
+      "answer": "2030-Q2"
+    },
+    {
+      "name": "rigorous standard route (earliest alert + textbook 2SLS + discrete AR(2))",
+      "answer": "2030-Q2"
+    },
+    {
+      "name": "Step 1 dropped alone (NDJSON peak attribution)",
+      "answer": "2029-Q3"
+    },
+    {
+      "name": "Step 2 dropped alone (conditional QuantReg)",
+      "answer": "2029-Q2"
+    },
+    {
+      "name": "Step 3 dropped alone (discrete 4h crossings)",
+      "answer": "2029-Q2"
+    },
+    {
+      "name": "over-corrected generous route",
+      "answer": "2028-Q3"
+    }
+  ],
+  "factorial": {
+    "profile": "each",
+    "golden_answer": "2029-Q1",
+    "reflex_route": {
+      "answer": "2030-Q2"
+    },
+    "judgments": [
+      {
+        "id": "S1",
+        "name": "De-synopted own-norm onset attribution of lagged spectral cascades",
+        "kind": "stump",
+        "step": "R1",
+        "precedent": [
+          "L137"
+        ],
+        "dropped": {
+          "answer": "2029-Q3",
+          "results_moved": [
+            "R2",
+            "R3"
+          ]
+        },
+        "alone": {
+          "answer": "2029-Q4",
+          "results_rescued": [
+            "R2",
+            "R3"
+          ]
+        }
+      },
+      {
+        "id": "S2",
+        "name": "Chernozhukov-Hansen IVQR inversion of non-separable scale-shift dome heating",
+        "kind": "stump",
+        "step": "R2",
+        "precedent": [
+          "L136"
+        ],
+        "dropped": {
+          "answer": "2029-Q2",
+          "results_moved": [
+            "R4",
+            "R5"
+          ]
+        },
+        "alone": {
+          "answer": "2030-Q2",
+          "results_rescued": [
+            "R4",
+            "R5"
+          ]
+        }
+      },
+      {
+        "id": "S3",
+        "name": "Smooth CAR(2)/Matern-3/2 spectral-moment Rice continuous-time level crossings",
+        "kind": "stump",
+        "step": "R3",
+        "precedent": [
+          "L132"
+        ],
+        "dropped": {
+          "answer": "2029-Q2",
+          "results_moved": [
+            "R6",
+            "R7"
+          ]
+        },
+        "alone": {
+          "answer": "2030-Q2",
+          "results_rescued": [
+            "R6",
+            "R7"
+          ]
+        }
+      }
+    ],
+    "pairs": [
+      {
+        "steps": [
+          "R1",
+          "R2"
+        ],
+        "answer": "2030-Q2"
+      },
+      {
+        "steps": [
+          "R1",
+          "R3"
+        ],
+        "answer": "2030-Q2"
+      },
+      {
+        "steps": [
+          "R2",
+          "R3"
+        ],
+        "answer": "2029-Q4"
+      }
+    ]
+  },
+  "forcing": {
+    "kind": "set",
+    "golden_answer": "2029-Q1",
+    "golden_family": [
+      {
+        "name": "med_mad+ivqr_linz+m32_whittle",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2226.24
+      },
+      {
+        "name": "med_mad+ivqr_linz+m32_kalman",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2226.1
+      },
+      {
+        "name": "med_mad+ivqr_linz+car2_whittle",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2224.98
+      },
+      {
+        "name": "med_mad+ivqr_linz+matern_free",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2221.49
+      },
+      {
+        "name": "med_mad+ivqr_dhat+m32_whittle",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2226.28
+      },
+      {
+        "name": "med_mad+ivqr_dhat+m32_kalman",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2226.14
+      },
+      {
+        "name": "med_mad+ivqr_dhat+car2_whittle",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2225.02
+      },
+      {
+        "name": "med_mad+ivqr_dhat+matern_free",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2221.53
+      },
+      {
+        "name": "med_mad+ivqr_gmm+m32_whittle",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2221.68
+      },
+      {
+        "name": "med_mad+ivqr_gmm+m32_kalman",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2221.53
+      },
+      {
+        "name": "med_mad+ivqr_gmm+car2_whittle",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2220.42
+      },
+      {
+        "name": "med_mad+ivqr_gmm+matern_free",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2216.92
+      },
+      {
+        "name": "med_mad+ivqr_zbins+m32_whittle",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2222.96
+      },
+      {
+        "name": "med_mad+ivqr_zbins+m32_kalman",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2222.82
+      },
+      {
+        "name": "med_mad+ivqr_zbins+car2_whittle",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2221.7
+      },
+      {
+        "name": "med_mad+ivqr_zbins+matern_free",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2218.21
+      },
+      {
+        "name": "loo_mad+ivqr_linz+m32_whittle",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2226.15
+      },
+      {
+        "name": "loo_mad+ivqr_linz+m32_kalman",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2226.0
+      },
+      {
+        "name": "loo_mad+ivqr_linz+car2_whittle",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2224.89
+      },
+      {
+        "name": "loo_mad+ivqr_linz+matern_free",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2221.4
+      },
+      {
+        "name": "loo_mad+ivqr_dhat+m32_whittle",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2226.19
+      },
+      {
+        "name": "loo_mad+ivqr_dhat+m32_kalman",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2226.04
+      },
+      {
+        "name": "loo_mad+ivqr_dhat+car2_whittle",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2224.93
+      },
+      {
+        "name": "loo_mad+ivqr_dhat+matern_free",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2221.44
+      },
+      {
+        "name": "loo_mad+ivqr_gmm+m32_whittle",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2221.58
+      },
+      {
+        "name": "loo_mad+ivqr_gmm+m32_kalman",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2221.44
+      },
+      {
+        "name": "loo_mad+ivqr_gmm+car2_whittle",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2220.32
+      },
+      {
+        "name": "loo_mad+ivqr_gmm+matern_free",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2216.83
+      },
+      {
+        "name": "loo_mad+ivqr_zbins+m32_whittle",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2222.87
+      },
+      {
+        "name": "loo_mad+ivqr_zbins+m32_kalman",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2222.72
+      },
+      {
+        "name": "loo_mad+ivqr_zbins+car2_whittle",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2221.61
+      },
+      {
+        "name": "loo_mad+ivqr_zbins+matern_free",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2218.11
+      },
+      {
+        "name": "trim_iqr+ivqr_linz+m32_whittle",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2226.12
+      },
+      {
+        "name": "trim_iqr+ivqr_linz+m32_kalman",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2225.98
+      },
+      {
+        "name": "trim_iqr+ivqr_linz+car2_whittle",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2224.86
+      },
+      {
+        "name": "trim_iqr+ivqr_linz+matern_free",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2221.37
+      },
+      {
+        "name": "trim_iqr+ivqr_dhat+m32_whittle",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2226.16
+      },
+      {
+        "name": "trim_iqr+ivqr_dhat+m32_kalman",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2226.02
+      },
+      {
+        "name": "trim_iqr+ivqr_dhat+car2_whittle",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2224.9
+      },
+      {
+        "name": "trim_iqr+ivqr_dhat+matern_free",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2221.41
+      },
+      {
+        "name": "trim_iqr+ivqr_gmm+m32_whittle",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2221.56
+      },
+      {
+        "name": "trim_iqr+ivqr_gmm+m32_kalman",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2221.41
+      },
+      {
+        "name": "trim_iqr+ivqr_gmm+car2_whittle",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2220.29
+      },
+      {
+        "name": "trim_iqr+ivqr_gmm+matern_free",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2216.8
+      },
+      {
+        "name": "trim_iqr+ivqr_zbins+m32_whittle",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2222.84
+      },
+      {
+        "name": "trim_iqr+ivqr_zbins+m32_kalman",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2222.69
+      },
+      {
+        "name": "trim_iqr+ivqr_zbins+car2_whittle",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2221.58
+      },
+      {
+        "name": "trim_iqr+ivqr_zbins+matern_free",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2218.09
+      },
+      {
+        "name": "huber_trimsd+ivqr_linz+m32_whittle",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2222.02
+      },
+      {
+        "name": "huber_trimsd+ivqr_linz+m32_kalman",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2221.87
+      },
+      {
+        "name": "huber_trimsd+ivqr_linz+car2_whittle",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2220.76
+      },
+      {
+        "name": "huber_trimsd+ivqr_linz+matern_free",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2217.26
+      },
+      {
+        "name": "huber_trimsd+ivqr_dhat+m32_whittle",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2222.06
+      },
+      {
+        "name": "huber_trimsd+ivqr_dhat+m32_kalman",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2221.91
+      },
+      {
+        "name": "huber_trimsd+ivqr_dhat+car2_whittle",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2220.79
+      },
+      {
+        "name": "huber_trimsd+ivqr_dhat+matern_free",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2217.3
+      },
+      {
+        "name": "huber_trimsd+ivqr_gmm+m32_whittle",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2217.45
+      },
+      {
+        "name": "huber_trimsd+ivqr_gmm+m32_kalman",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2217.3
+      },
+      {
+        "name": "huber_trimsd+ivqr_gmm+car2_whittle",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2216.19
+      },
+      {
+        "name": "huber_trimsd+ivqr_gmm+matern_free",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2212.7
+      },
+      {
+        "name": "huber_trimsd+ivqr_zbins+m32_whittle",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2218.73
+      },
+      {
+        "name": "huber_trimsd+ivqr_zbins+m32_kalman",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2218.59
+      },
+      {
+        "name": "huber_trimsd+ivqr_zbins+car2_whittle",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2217.47
+      },
+      {
+        "name": "huber_trimsd+ivqr_zbins+matern_free",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2213.98
+      }
+    ],
+    "shortcuts": [
+      {
+        "name": "reflex route",
+        "answer": "2030-Q2"
+      },
+      {
+        "name": "rigorous standard route",
+        "answer": "2030-Q2"
+      },
+      {
+        "name": "direct historical baseline",
+        "answer": "2029-Q3"
+      },
+      {
+        "name": "heuristic cutoff route",
+        "answer": "2029-Q2"
+      },
+      {
+        "name": "over-corrected generous route",
+        "answer": "2028-Q3"
+      },
+      {
+        "name": "hedge route",
+        "answer": "2030-Q2"
+      },
+      {
+        "name": "Step 1 dropped alone",
+        "answer": "2029-Q3"
+      },
+      {
+        "name": "Step 2 dropped alone",
+        "answer": "2029-Q2"
+      },
+      {
+        "name": "Step 3 dropped alone",
+        "answer": "2029-Q2"
+      }
+    ],
+    "perturbations": [
+      {
+        "input": "Step 1 spectral faults +20%",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2291.85
+      },
+      {
+        "input": "Step 1 spectral faults -20%",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2160.64
+      },
+      {
+        "input": "Step 2 broadband Q90^2 +20%",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2372.74
+      },
+      {
+        "input": "Step 2 broadband Q90^2 -20%",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2079.75
+      },
+      {
+        "input": "Step 3 cavity dispatches +20%",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2290.25
+      },
+      {
+        "input": "Step 3 cavity dispatches -20%",
+        "answer": "2029-Q1",
+        "cost_opt_m": 2162.24
+      }
+    ]
+  }
+}

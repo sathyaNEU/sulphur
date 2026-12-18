@@ -1,346 +1,281 @@
 #!/usr/bin/env python3
-"""task33/generator/verify.py: Completely independent end-to-end verifier reading ONLY target.zip, task33_golden.zip, and submission.md.
+"""task33/generator/verify.py: Independent end-to-end verification reading ONLY target.zip, task33_golden.zip, and submission.md.
 
-Shares ZERO code or imports with core.py, world.py, pack.py, reader.py, or results.py.
-Recomputes every independent step and the optimal threshold directly from the shipped zip archives
-and verifies exact agreement against the golden workbook, PowerPoint brief, and submission.md.
+ZERO imports from generator/core.py, generator/reader.py, or generator/world.py!
+Re-implements all three metrology estimations and the 11-quarter renewal cost minimization
+from scratch directly on a fresh unzip of target.zip, then verifies every golden deliverable
+and submission.md against the independent recomputation.
 """
 import csv
 import datetime as dt
 import json
 import math
 import os
-import shutil
 import sqlite3
-import subprocess
 import sys
 import tempfile
 import zipfile
 import numpy as np
 import openpyxl
+from pypdf import PdfReader
 from pptx import Presentation
+from scipy.optimize import minimize, minimize_scalar
+from scipy.stats import norm
 
-TASK_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+HERE = os.path.dirname(os.path.abspath(__file__))
+TASK_DIR = os.path.dirname(HERE)
 TARGET_ZIP = os.path.join(TASK_DIR, "target.zip")
 GOLDEN_ZIP = os.path.join(TASK_DIR, "task33_golden.zip")
 SUBMISSION_MD = os.path.join(TASK_DIR, "submission.md")
 
-OBS = ["Atacama Crest", "Copiapo Mesa", "Elqui Ridge", "Huasco Bench", "Pampa Salar", "Taltal Bluff"]
-O_IDX = {o: i for i, o in enumerate(OBS)}
+OBS_ORDER = [
+    "Atacama Crest",
+    "Copiapo Mesa",
+    "Elqui Ridge",
+    "Huasco Bench",
+    "Pampa Salar",
+    "Taltal Bluff",
+]
+OBS_MAP = {n: i for i, n in enumerate(OBS_ORDER)}
+UP_SET = {"Atacama Crest", "Copiapo Mesa", "Elqui Ridge", "Huasco Bench"}
+DOWN_SET = {"Pampa Salar", "Taltal Bluff"}
 
 
-def _erfc_vec(x):
-    return np.vectorize(math.erfc)(x)
+def _indep_fit_qr(X, y, tau=0.90):
+    b0 = np.linalg.lstsq(X, y, rcond=None)[0]
+    b0[:6] += float(norm.ppf(tau) * np.std(y - X @ b0))
+    eps = 1e-3
+    n = float(len(y))
+    def fg(b):
+        u = y - X @ b
+        s = np.sqrt(u * u + eps * eps)
+        val = float(np.mean((tau - 0.5) * u + 0.5 * s))
+        grad = -(X.T @ ((tau - 0.5) + 0.5 * u / s)) / n
+        return val, grad
+    return minimize(fg, b0, jac=True, method="BFGS", options={"gtol": 1e-7}).x
 
 
-def _norm_abs_tail(mu, sd, tau):
-    s = np.maximum(sd, 1e-6)
-    return 0.5 * _erfc_vec((tau - mu) / (s * math.sqrt(2.0))) + 0.5 * _erfc_vec((tau + mu) / (s * math.sqrt(2.0)))
-
-
-def _gamma_irls(X, y):
-    y_s = np.maximum(y, 1e-5)
-    b = np.linalg.lstsq(X, np.log(y_s), rcond=None)[0]
-    for _ in range(30):
-        eta = np.clip(X @ b, -10.0, 10.0)
-        mu = np.exp(eta)
-        b_new = np.linalg.lstsq(X, eta + (y_s - mu) / mu, rcond=None)[0]
-        if np.max(np.abs(b_new - b)) < 1e-10:
-            return b_new
-        b = b_new
-    return b
-
-
-def verify_step1(tdir):
-    conn = sqlite3.connect(os.path.join(tdir, "enclosure_qc_archive.db"))
-    cur = conn.cursor()
-    # Recover per-enclosure gauge-pressure polarity by unifying legacy + v2 tables
-    dp_sum = {}
-    dp_cnt = {}
-    for eid, sup, amb, u in cur.execute("SELECT enclosure_id, manifold_abs_p, ambient_p, p_unit FROM scada_barometry_legacy"):
-        sc = 0.1 if u == "hPa" else 1.0
-        dp_sum[eid] = dp_sum.get(eid, 0.0) + (sup - amb) * sc
-        dp_cnt[eid] = dp_cnt.get(eid, 0) + 1
-    for eid, sup, amb, u in cur.execute("SELECT enclosure_id, supply_pressure_val, station_baro_val, unit_code FROM scada_barometry_v2"):
-        sc = 0.1 if u == "hPa" else 1.0
-        dp_sum[eid] = dp_sum.get(eid, 0.0) + (sup - amb) * sc
-        dp_cnt[eid] = dp_cnt.get(eid, 0) + 1
-    sgn_map = {eid: (1.0 if dp_sum[eid] / dp_cnt[eid] >= 0 else -1.0) for eid in dp_sum}
-
-    rows = cur.execute(
-        "SELECT quarter_label, enclosure_id, observatory, ambient_temp_c, dust_soiling_index, enclosure_age_yr, purge_shift_pct, thermal_drift_h FROM enclosure_drift_quarterly"
-    ).fetchall()
-    conn.close()
-
-    n = len(rows)
-    X = np.zeros((n, 11))
-    y = np.zeros(n)
-    clim_T = {(o, q4): [] for o in OBS for q4 in range(4)}
-    clim_D = {(o, q4): [] for o in OBS for q4 in range(4)}
-    for k, (ql, eid, obs, tc, da, ag, du, dr) in enumerate(rows):
-        oi = O_IDX[obs]
-        q4 = int(ql.split("-Q")[1]) - 1
-        clim_T[(obs, q4)].append(tc)
-        clim_D[(obs, q4)].append(da)
-        X[k, 0] = 1.0
-        if oi > 0:
-            X[k, oi] = 1.0
-        X[k, 6] = tc - 8.5
-        X[k, 7] = da - 1.6
-        X[k, 8] = ag - 6.0
-        X[k, 9] = abs(du)
-        X[k, 10] = sgn_map[eid] * du
-        y[k] = dr
-
-    beta = _gamma_irls(X, y)
-
-    wb = openpyxl.load_workbook(os.path.join(tdir, "radiometry_ops_schedule_FY27.xlsx"), data_only=True)
-    ws = wb["Enclosure_Roster"]
-    out = {o: 0.0 for o in OBS}
-    for eid, obs, age27, du27, _ in ws.iter_rows(min_row=2, values_only=True):
-        if eid is None:
-            continue
-        oi = O_IDX[obs]
-        sg = sgn_map[eid]
-        for q4 in range(4):
-            vec = np.zeros(11)
-            vec[0] = 1.0
-            if oi > 0:
-                vec[oi] = 1.0
-            vec[6] = float(np.mean(clim_T[(obs, q4)])) - 8.5
-            vec[7] = float(np.mean(clim_D[(obs, q4)])) - 1.6
-            vec[8] = float(age27) + 0.25 * q4 - 6.0
-            vec[9] = abs(float(du27))
-            vec[10] = sg * float(du27)
-            out[obs] += math.exp(float(vec @ beta))
-    wb.close()
-    return out
-
-
-def verify_step2(tdir):
-    ts_idx = {}
-    raw_by_obs = [[] for _ in OBS]
-    with open(os.path.join(tdir, "spectral_irradiance_residuals_2022_2026.csv"), encoding="utf-8") as fh:
-        for row in csv.DictReader(fh):
-            ts = row["timestamp_utc"]
-            if ts not in ts_idx:
-                ts_idx[ts] = len(ts_idx)
-            v = float(row["residual_val"]) * (10.0 if row["unit"] == "mW_cm2" else 1.0)
-            raw_by_obs[O_IDX[row["observatory"]]].append((ts_idx[ts], v))
-
-    T = len(ts_idx)
-    R = np.zeros((len(OBS), T))
-    for i in range(len(OBS)):
-        for t, v in raw_by_obs[i]:
-            R[i, t] = v
-
-    R0 = R - np.median(R, axis=1, keepdims=True)
-    U = R0 - np.median(R0, axis=0, keepdims=True)
-
-    eps = {}
-    with open(os.path.join(tdir, "spectral_alerts_2022_2026.ndjson"), encoding="utf-8") as fh:
-        for ln in fh:
-            rec = json.loads(ln)
-            eid = rec["episode_id"]
-            eps.setdefault(eid, {"dur": int(rec["episode_duration_h"]), "rows": []})
-            eps[eid]["rows"].append((O_IDX[rec["observatory"]], ts_idx[rec["alert_onset_utc"]], float(rec["peak_residual_wm2"])))
-
-    quiet = np.ones(T, dtype=bool)
-    for ep in eps.values():
-        t0 = min(r[1] for r in ep["rows"])
-        quiet[max(0, t0 - 10):min(T, t0 + 22)] = False
-
-    sig = np.array([1.4826 * float(np.median(np.abs(U[i, quiet] - np.median(U[i, quiet])))) for i in range(len(OBS))])
-    Z = U / np.maximum(sig[:, None], 0.1)
-
-    h5 = np.zeros(len(OBS))
-    for ep in eps.values():
-        t_ref = min(r[1] for r in ep["rows"])
-        lo, hi = max(0, t_ref - 9), min(T, t_ref + 10)
-        best_o, best_t, best_z = None, 10**9, -1.0
-        for i in range(len(OBS)):
-            az = np.abs(Z[i, lo:hi])
-            for k in range(len(az) - 1):
-                if az[k] >= 3.5 and az[k + 1] >= 3.5:
-                    th = lo + k
-                    pz = float(np.max(az))
-                    if th < best_t or (th == best_t and pz > best_z):
-                        best_t, best_o, best_z = th, i, pz
-                    break
-        if best_o is None:
-            best_o = min(ep["rows"], key=lambda r: (r[1], -r[2]))[0]
-        h5[best_o] += ep["dur"]
-
-    wb = openpyxl.load_workbook(os.path.join(tdir, "radiometry_ops_schedule_FY27.xlsx"), data_only=True)
-    ws = wb["Spectral_Duty"]
-    out = {}
-    tiers = {}
-    for obs, tier, duty, _ in ws.iter_rows(min_row=2, values_only=True):
-        if obs is None:
-            continue
-        tiers[obs] = tier
-        out[obs] = float(h5[O_IDX[obs]] / 5.0 * float(duty))
-    wb.close()
-    return out, tiers
-
-
-def verify_step3(tdir):
-    certs = json.load(open(os.path.join(tdir, "pyranometer_acceptance_certs.json"), encoding="utf-8"))
-    vhold = {}
-    pyr_obs = {}
-    for inst in certs["instruments"]:
-        ser = inst["pyranometer_serial"]
-        pyr_obs[ser] = inst["observatory"]
-        latest = max(inst["cert_revisions"], key=lambda r: r["effective_date"])
-        vhold[ser] = float(latest["fan_hold_v"])
-
-    bus = {}
-    bus_by_obs = {o: [] for o in OBS}
-    with open(os.path.join(tdir, "station_dc_power_bus.tsv"), encoding="utf-8") as fh:
-        for row in csv.DictReader(fh, delimiter="\t"):
-            utc_k = dt.datetime.fromisoformat(row["local_clt_time"]).astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-            vb = float(row["bus_voltage_v"])
-            bus[(row["observatory"], utc_k)] = vb
-            bus_by_obs[row["observatory"]].append((utc_k, vb))
-
-    dv_list, ghi_list, res_list = [], [], []
-    ghi_by_obs_slot = {o: {} for o in OBS}
-    with open(os.path.join(tdir, "pyranometer_watchdog_hourly_2022_2026.csv"), encoding="utf-8") as fh:
-        for row in csv.DictReader(fh):
-            o = row["observatory"]
-            ser = row["pyranometer_serial"]
-            sl = row["slot_utc"]
-            g = float(row["ghi_wm2"])
-            r = float(row["qc_residual_wm2"])
-            vb = bus[(o, sl)]
-            dv_list.append(vb - vhold[ser])
-            ghi_list.append(g)
-            res_list.append(r)
-            ghi_by_obs_slot[o][sl] = g
-
-    dv = np.array(dv_list)
-    ghi = np.array(ghi_list)
-    res = np.array(res_list)
-
-    mn = dv >= 0.0
-    ms = dv < 0.0
-    Xn = np.column_stack([np.ones(int(mn.sum())), ghi[mn]])
-    s0, s1 = np.linalg.lstsq(Xn, np.abs(res[mn]) * math.sqrt(math.pi / 2.0), rcond=None)[0]
-    Xs = np.column_stack([np.ones(int(ms.sum())), ghi[ms] / 1000.0])
-    g0, g1 = np.linalg.lstsq(Xs, res[ms], rcond=None)[0]
-    st_sd = float(np.std(res[ms] - Xs @ np.array([g0, g1]), ddof=2))
-
-    wb = openpyxl.load_workbook(os.path.join(tdir, "radiometry_ops_schedule_FY27.xlsx"), data_only=True)
-    shifts = {}
-    checks_yr = 220
-    for obs, _, _, sh, chk, _ in wb["Power_Bus_Plan"].iter_rows(min_row=2, values_only=True):
-        if obs is not None:
-            shifts[obs] = float(sh)
-            checks_yr = int(chk)
-    wb.close()
-
-    fa_by_tau = {}
-    fa_obs_8 = {o: 0.0 for o in OBS}
-    for tau in range(6, 17):
-        tot = 0.0
-        for ser, o in pyr_obs.items():
-            pairs = sorted(bus_by_obs[o])
-            vbs = np.array([v for _, v in pairs]) + shifts[o]
-            gs = np.array([ghi_by_obs_slot[o][sl] for sl, _ in pairs])
-            st = (vbs < vhold[ser]).astype(float)
-            pn = _norm_abs_tail(0.0, s0 + s1 * gs, tau)
-            ps = _norm_abs_tail(g0 + g1 * (gs / 1000.0), st_sd, tau)
-            ex = float(np.sum((1.0 - st) * pn + st * ps)) * (checks_yr / float(len(pairs)))
-            tot += ex
-            if tau == 8:
-                fa_obs_8[o] += ex
-        fa_by_tau[tau] = tot
-    return fa_by_tau, fa_obs_8
+def _indep_whittle_m32(x, dt_h=4.0):
+    xc = x - float(np.mean(x))
+    n = len(xc)
+    freqs = np.fft.rfftfreq(n, d=dt_h)[1:-1] * 2.0 * math.pi
+    I_per = (np.abs(np.fft.rfft(xc)[1:-1]) ** 2) / n * dt_h
+    k_alias = np.arange(-12, 13)[:, None]
+    w = freqs[None, :] + (2.0 * math.pi / dt_h) * k_alias
+    s0 = math.log(max(float(np.std(xc)), 0.1))
+    def nll(p):
+        sig2 = math.exp(2.0 * p[0])
+        a = math.exp(p[1])
+        S_c = 4.0 * sig2 * (a ** 3) / ((a * a + w * w) ** 2)
+        S_d = np.maximum(np.sum(S_c, axis=0), 1e-18)
+        return float(np.sum(np.log(S_d) + I_per / S_d))
+    res = minimize(nll, [s0, math.log(0.35)], method="BFGS")
+    return math.exp(res.x[0]), math.exp(res.x[1])
 
 
 def main():
-    tmp = tempfile.mkdtemp(prefix="verify-task33-")
-    try:
-        tdir = os.path.join(tmp, "target")
-        gdir = os.path.join(tmp, "golden")
-        with zipfile.ZipFile(TARGET_ZIP) as z:
-            z.extractall(tdir)
-        if os.path.isdir(os.path.join(tdir, "target")):
-            tdir = os.path.join(tdir, "target")
-        with zipfile.ZipFile(GOLDEN_ZIP) as z:
-            z.extractall(gdir)
+    assert os.path.exists(TARGET_ZIP), f"Missing {TARGET_ZIP}"
+    assert os.path.exists(GOLDEN_ZIP), f"Missing {GOLDEN_ZIP}"
+    assert os.path.exists(SUBMISSION_MD), f"Missing {SUBMISSION_MD}"
 
-        s1 = verify_step1(tdir)
-        s2, tiers = verify_step2(tdir)
-        fa_tau, fa_obs_8 = verify_step3(tdir)
+    with tempfile.TemporaryDirectory() as td:
+        tdir = os.path.join(td, "target")
+        gdir = os.path.join(td, "golden")
+        with zipfile.ZipFile(TARGET_ZIP, "r") as zf:
+            zf.extractall(tdir)
+        with zipfile.ZipFile(GOLDEN_ZIP, "r") as zf:
+            zf.extractall(gdir)
 
-        # Read miss curves from schedule workbook
+        # 1. Verify Governance PDF text contains pinned cost rates and horizon
+        pdf_path = os.path.join(tdir, "AURC_Recalibration_Governance_FY27.pdf")
+        pdf_txt = "\n".join(pg.extract_text() or "" for pg in PdfReader(pdf_path).pages)
+        for token in ("1,480.0", "1.32", "2.02", "1.04", "12.2", "2,190", "2027-Q4", "2030-Q2"):
+            assert token in pdf_txt, f"Pinned token {token!r} missing from governance PDF"
+        K_mob, c_bb, c_spec, c_disp = 1480.0, 1.32, 2.02, 1.04
+        u0, hours_q = 12.2, 2190.0
+
+        # 2. Read operations schedule workbook independently
         wb_ops = openpyxl.load_workbook(os.path.join(tdir, "radiometry_ops_schedule_FY27.xlsx"), data_only=True)
-        m_encl, m_up, m_down = {}, {}, {}
-        for tau, me, mu, md in wb_ops["Detector_Miss_Curves"].iter_rows(min_row=2, values_only=True):
-            if tau is not None:
-                m_encl[int(tau)] = float(me)
-                m_up[int(tau)] = float(mu)
-                m_down[int(tau)] = float(md)
+        weights = {r[0]: float(r[4]) for r in wb_ops["Station_Weights"].iter_rows(min_row=2, values_only=True) if r[0]}
+        m_up, m_down, q_cal = {}, {}, {}
+        for r in wb_ops["Cycle_Miss_Curves"].iter_rows(min_row=2, values_only=True):
+            if r[0] is not None:
+                k = int(r[0])
+                q_cal[k] = str(r[1])
+                m_up[k] = float(r[2])
+                m_down[k] = float(r[3])
+        duty = {r[0]: float(r[2]) for r in wb_ops["Spectral_Duty"].iter_rows(min_row=2, values_only=True) if r[0]}
+        d_plan = {r[0]: float(r[2]) for r in wb_ops["Heater_Upgrade_Plan"].iter_rows(min_row=2, values_only=True) if r[0]}
+        mu_map = {}
+        for r in wb_ops["Cavity_Drift_Schedule"].iter_rows(min_row=2, values_only=True):
+            if r[0]:
+                mu_map[r[0]] = [float(r[k]) for k in range(1, 13)]
         wb_ops.close()
 
-        # Verify unit cost rates from governance PDF text
-        pdf_txt = subprocess.run(
-            ["pdftotext", "-layout", os.path.join(tdir, "AURC_Watchdog_Governance_FY26_27.pdf"), "-"],
-            capture_output=True, text=True, check=True,
-        ).stdout
-        assert "985,000" in pdf_txt and "760,000" in pdf_txt and "1,060,000" in pdf_txt
+        # 3. Independent Step 1: De-synopted own-norm onset attribution
+        slots_set = set()
+        s1_raw = []
+        with open(os.path.join(tdir, "spectral_irradiance_residuals_2022_2026.csv"), "r", encoding="utf-8") as fh:
+            for row in csv.DictReader(fh):
+                val = float(row["residual_val"]) * (10.0 if row["unit"] == "mW_cm2" else 1.0)
+                slots_set.add(row["slot_utc"])
+                s1_raw.append((OBS_MAP[row["observatory"]], row["slot_utc"], val))
+        s1_slots = sorted(slots_set)
+        s1_idx = {ts: idx for idx, ts in enumerate(s1_slots)}
+        R = np.zeros((6, len(s1_slots)), dtype=float)
+        for oi, ts, val in s1_raw:
+            R[oi, s1_idx[ts]] = val
 
-        d_encl = sum(s1.values())
-        h_up = sum(s2[o] for o in OBS if tiers[o] == "Upstream")
-        h_down = sum(s2[o] for o in OBS if tiers[o] == "Downstream")
+        ep_map = {}
+        with open(os.path.join(tdir, "spectral_alerts_2022_2026.ndjson"), "r", encoding="utf-8") as fh:
+            for line in fh:
+                if not line.strip():
+                    continue
+                rec = json.loads(line)
+                eid = rec["episode_id"]
+                ep_map.setdefault(eid, {"dur": int(rec["episode_duration_h"]), "rows": []})["rows"].append(
+                    (s1_idx[rec["alert_onset_utc"]], OBS_MAP[rec["observatory"]], float(rec["peak_residual_wm2"]))
+                )
 
-        costs = {}
-        for tau in range(6, 17):
-            costs[tau] = 0.985 * fa_tau[tau] + 0.760 * d_encl * m_encl[tau] + 1.060 * (h_up * m_up[tau] + h_down * m_down[tau])
-        best_tau = min(costs, key=lambda t: (costs[t], t))
-        assert best_tau == 10, f"Independent verifier got tau={best_tau}, expected 10"
+        R0 = R - np.median(R, axis=1, keepdims=True)
+        U = R0 - np.median(R0, axis=0, keepdims=True)
+        quiet = np.ones(R.shape[1], dtype=bool)
+        for ep in ep_map.values():
+            tf = min(r[0] for r in ep["rows"])
+            quiet[max(0, tf - 10):min(R.shape[1], tf + 22)] = False
+        sig_mad = np.array([1.4826 * float(np.median(np.abs(U[i, quiet] - np.median(U[i, quiet])))) for i in range(6)])
+        Z = U / np.maximum(sig_mad[:, None], 0.1)
 
-        # Compare against golden XLSX values & submission.md
-        wb_g = openpyxl.load_workbook(os.path.join(gdir, "aurc_watchdog_calibration_workbook.xlsx"), data_only=True)
-        ws2 = wb_g["Enclosure_Thermal_Drift"]
-        g_s1 = {ws2.cell(row=5 + i, column=1).value: float(ws2.cell(row=5 + i, column=5).value) for i in range(6)}
-        ws3 = wb_g["Spectral_Cascade_Ledger"]
-        g_s2 = {ws3.cell(row=5 + i, column=1).value: float(ws3.cell(row=5 + i, column=5).value) for i in range(6)}
-        ws4 = wb_g["Pyranometer_False_Alarms"]
-        g_s3_8 = {ws4.cell(row=5 + i, column=1).value: float(ws4.cell(row=5 + i, column=7).value) for i in range(6)}
-        wb_g.close()
+        h5 = np.zeros(6)
+        for ep in ep_map.values():
+            tf = min(r[0] for r in ep["rows"])
+            lo, hi = max(0, tf - 9), min(R.shape[1], tf + 10)
+            best_o, best_t, best_z = None, 10**9, -1.0
+            for i in range(6):
+                az = np.abs(Z[i, lo:hi])
+                for k in range(len(az) - 1):
+                    if az[k] >= 3.5 and az[k + 1] >= 3.5:
+                        th, pz = lo + k, float(np.max(az))
+                        if th < best_t or (th == best_t and pz > best_z):
+                            best_o, best_t, best_z = i, th, pz
+                        break
+            if best_o is None:
+                best_o = min(ep["rows"], key=lambda r: (r[0], -r[2]))[1]
+            h5[best_o] += ep["dur"]
+        s1_ann = {OBS_ORDER[i]: float(h5[i] / 5.0 * duty[OBS_ORDER[i]]) for i in range(6)}
+        H_up = sum(s1_ann[o] for o in UP_SET)
+        H_down = sum(s1_ann[o] for o in DOWN_SET)
 
-        for o in OBS:
-            assert abs(s1[o] - g_s1[o]) < 0.05, f"Step 1 mismatch {o}: {s1[o]:.2f} vs {g_s1[o]:.2f}"
-            assert abs(s2[o] - g_s2[o]) < 0.05, f"Step 2 mismatch {o}: {s2[o]:.2f} vs {g_s2[o]:.2f}"
-            assert abs(fa_obs_8[o] - g_s3_8[o]) < 0.05, f"Step 3@8 mismatch {o}: {fa_obs_8[o]:.2f} vs {g_s3_8[o]:.2f}"
+        # 4. Independent Step 2: Chernozhukov-Hansen IVQR on SQLite + UTC-04:00 TSV
+        bat = {}
+        with open(os.path.join(tdir, "station_battery_reserve.tsv"), "r", encoding="utf-8") as fh:
+            for row in csv.DictReader(fh, delimiter="\t"):
+                ts_utc = (dt.datetime.strptime(row["local_ts_clt"], "%Y-%m-%d %H:%M:%S") + dt.timedelta(hours=4)).strftime("%Y-%m-%dT%H:%M:%SZ")
+                bat[(row["observatory"], ts_utc)] = float(row["battery_reserve_idx"])
 
-        sub = open(SUBMISSION_MD, encoding="utf-8").read()
-        for tok in (
-            "10 W/m^2",
-            f"{s1['Elqui Ridge']:.2f}",
-            f"{s1['Copiapo Mesa']:.2f}",
-            f"{s2['Huasco Bench']:.2f}",
-            f"{s2['Taltal Bluff']:.2f}",
-            f"{fa_obs_8['Atacama Crest']:.2f}",
-            f"{fa_obs_8['Huasco Bench']:.2f}",
-            f"{costs[10]:,.2f}",
+        conn = sqlite3.connect(os.path.join(tdir, "pyranometer_dome_calibration.db"))
+        rows_db = (
+            conn.execute("SELECT observatory, check_utc, sky_cooling_idx, heater_power_kw * 1000.0, broadband_drift_wm2 FROM legacy_dome_checks").fetchall()
+            + conn.execute("SELECT observatory, check_utc, sky_cooling_idx, heater_power_w, broadband_drift_wm2 FROM v2_dome_checks").fetchall()
+        )
+        conn.close()
+        rows_db.sort(key=lambda r: (OBS_MAP[r[0]], r[1]))
+        assert len(rows_db) == 12000
+        obs2 = np.array([OBS_MAP[r[0]] for r in rows_db])
+        X_amb = np.array([float(r[2]) for r in rows_db])
+        D_arr = np.array([float(r[3]) for r in rows_db])
+        Y_arr = np.array([float(r[4]) for r in rows_db])
+        Z_bat = np.array([bat[(r[0], r[1])] for r in rows_db])
+
+        X_m = np.column_stack([np.eye(6)[obs2], X_amb])
+        XZ = np.column_stack([X_m, Z_bat])
+        res_iv = minimize_scalar(lambda bc: abs(_indep_fit_qr(XZ, Y_arr - bc * D_arr, 0.90)[-1]),
+                                 bounds=(-0.45, 0.20), method="bounded", options={"xatol": 1e-5})
+        b_iv = float(res_iv.x)
+        g_iv = _indep_fit_qr(XZ, Y_arr - b_iv * D_arr, 0.90)
+        s2_q90 = {OBS_ORDER[i]: float(g_iv[i] + b_iv * d_plan[OBS_ORDER[i]]) for i in range(6)}
+
+        # 5. Independent Step 3: Active cavity cert mV conversion + Whittle Matern-3/2 + Rice
+        with open(os.path.join(tdir, "cavity_calibration_certs.json"), "r", encoding="utf-8") as fh:
+            certs = json.load(fh)
+        uv_act = {}
+        for ent in certs["cavity_instruments"]:
+            revs = [r for r in ent["calibration_revisions"] if r["effective_date"] < "2022-01-01"]
+            uv_act[ent["observatory"]] = float(max(revs, key=lambda r: r["effective_date"])["uv_per_wm2"])
+
+        s3_slots_set = set()
+        s3_raw = []
+        with open(os.path.join(tdir, "cavity_thermal_balance_2022_2026.csv"), "r", encoding="utf-8") as fh:
+            for row in csv.DictReader(fh):
+                obs = row["observatory"]
+                v = float(row["cavity_balance"])
+                if row["unit"] == "mV":
+                    v = v / (uv_act[obs] / 1000.0)
+                s3_slots_set.add(row["synoptic_utc"])
+                s3_raw.append((OBS_MAP[obs], row["synoptic_utc"], v))
+        s3_slots = sorted(s3_slots_set)
+        s3_idx = {ts: idx for idx, ts in enumerate(s3_slots)}
+        X3 = np.zeros((6, len(s3_slots)), dtype=float)
+        for oi, ts, v in s3_raw:
+            X3[oi, s3_idx[ts]] = v
+
+        N_mat = np.zeros((6, 12), dtype=float)
+        for i, obs in enumerate(OBS_ORDER):
+            sig_h, alp_h = _indep_whittle_m32(X3[i], dt_h=4.0)
+            for k in range(1, 13):
+                mu_k = mu_map[obs][k - 1]
+                rate = (alp_h / (2.0 * math.pi)) * (
+                    math.exp(-((u0 - mu_k) ** 2) / (2.0 * sig_h * sig_h))
+                    + math.exp(-((u0 + mu_k) ** 2) / (2.0 * sig_h * sig_h))
+                )
+                N_mat[i, k - 1] = hours_q * rate
+        s3_q6 = {OBS_ORDER[i]: float(N_mat[i, 5]) for i in range(6)}
+
+        # 6. Independent Combine J(q) across q = 2..12
+        w_q90_sq = sum(weights[o] * (s2_q90[o] ** 2) for o in OBS_ORDER)
+        camp_fixed = K_mob + c_bb * w_q90_sq
+        cost_q = {}
+        for q in range(2, 13):
+            spec_c = sum(0.25 * c_spec * (H_up * m_up[k] + H_down * m_down[k]) for k in range(1, q + 1))
+            disp_c = sum(c_disp * float(np.sum(N_mat[:, k - 1])) for k in range(1, q + 1))
+            cost_q[q] = (4.0 / float(q)) * (camp_fixed + spec_c + disp_c)
+        opt_q = min(range(2, 13), key=lambda q: (cost_q[q], q))
+        opt_label = q_cal[opt_q]
+
+        # 7. Verify golden CSV, golden PPTX, and submission.md against independent computation
+        with open(os.path.join(gdir, "aurc_recalibration_schedule.csv"), "r", encoding="utf-8") as fh:
+            g_csv = list(csv.DictReader(fh))
+        assert len(g_csv) == 11
+        for row in g_csv:
+            q = int(row["cycle_quarters"])
+            got = float(row["total_annualized_qa_cost_clp_m"])
+            assert abs(got - cost_q[q]) < 0.05, f"CSV mismatch Q{q}: {got} vs {cost_q[q]:.2f}"
+            assert (row["recommended_schedule"] == "YES") == (q == opt_q)
+
+        prs = Presentation(os.path.join(gdir, "aurc_recalibration_brief.pptx"))
+        pptx_txt = "\n".join(sh.text for sl in prs.slides for sh in sl.shapes if sh.has_text_frame)
+        assert opt_label in pptx_txt, f"Call {opt_label} missing in PPTX"
+        assert f"{cost_q[opt_q]:,.2f}" in pptx_txt, f"Cost {cost_q[opt_q]:,.2f} missing in PPTX"
+
+        sub_txt = open(SUBMISSION_MD, "r", encoding="utf-8").read()
+        for expected in (
+            opt_label,
+            f"{s1_ann['Huasco Bench']:.2f}",
+            f"{s1_ann['Taltal Bluff']:.2f}",
+            f"{s2_q90['Atacama Crest']:.2f}",
+            f"{s2_q90['Copiapo Mesa']:.2f}",
+            f"{s3_q6['Atacama Crest']:.2f}",
+            f"{s3_q6['Taltal Bluff']:.2f}",
+            f"{cost_q[opt_q]:,.2f}",
         ):
-            assert tok in sub, f"Missing verified figure {tok!r} in submission.md"
-
-        prs = Presentation(os.path.join(gdir, "aurc_watchdog_policy_brief.pptx"))
-        ptxt = "\n".join(sh.text_frame.text for sl in prs.slides for sh in sl.shapes if sh.has_text_frame)
-        assert "10 W/m^2" in ptxt and f"{costs[10]:,.2f}" in ptxt
+            assert expected in sub_txt, f"Expected independent figure {expected!r} missing in submission.md"
 
         print(
-            f"PASS  verify.py (independent): call={best_tau} W/m^2 (CLP {costs[10]:,.2f} M), "
-            f"S1(Elqui={s1['Elqui Ridge']:.2f}, Copiapo={s1['Copiapo Mesa']:.2f}), "
-            f"S2(Huasco={s2['Huasco Bench']:.2f}, Taltal={s2['Taltal Bluff']:.2f}), "
-            f"S3@8(Atacama={fa_obs_8['Atacama Crest']:.2f}, Huasco={fa_obs_8['Huasco Bench']:.2f}); 18/18 station checks + goldens + submission.md exact match"
+            f"VERIFY PASS (independent unzip): Call={opt_label} (CLP {cost_q[opt_q]:,.2f} M/yr) | "
+            f"S1 HB={s1_ann['Huasco Bench']:.2f} TB={s1_ann['Taltal Bluff']:.2f} | "
+            f"S2 AC={s2_q90['Atacama Crest']:.2f} CM={s2_q90['Copiapo Mesa']:.2f} | "
+            f"S3 Q6 AC={s3_q6['Atacama Crest']:.2f} TB={s3_q6['Taltal Bluff']:.2f}"
         )
-    finally:
-        shutil.rmtree(tmp, ignore_errors=True)
 
 
 if __name__ == "__main__":

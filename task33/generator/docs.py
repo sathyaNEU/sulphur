@@ -1,10 +1,16 @@
 #!/usr/bin/env python3
-"""task33/generator/docs.py: Build AURC_Watchdog_Governance_FY26_27.pdf via LibreOffice Writer (officepdf.py).
+"""task33/generator/docs.py: Build AURC_Recalibration_Governance_FY27.pdf via LibreOffice Writer (officepdf.py).
 
-Pins WHAT to estimate, the discrete threshold grid, cost objective, CLP rates, 5-year historical
-baseline conformance, active roster climatology, single-origin spectral attribution, latest
-effective-date certificate precedence, distractor scope, and archive consistency.
-Contains ZERO estimation formulas, ZERO column names verbatim, and ZERO method hints.
+Pins WHAT to estimate (SF1-SF7):
+  - Candidate 11-quarter campaign grid 2027-Q4..2030-Q2 (q = 2..12 post-2027Q2) and tie-break
+  - Exact annualized equivalent QA cost objective J(q) and CLP unit rates
+  - Five-year 2022-2026 baseline conformance (mW/cm^2 -> W/m^2, kW -> W, UTC-04:00 -> UTC, mV via latest cert)
+  - Operational estimands for primary spectral origination, fixed-schedule broadband Q90 at X_amb = 0,
+    and continuous-time two-sided +-12.2 W/m^2 live cavity-watchdog outward crossings across 2,190 h/qtr
+  - Generic exclusion of non-cost-scope meteorology and optical-coupon archives
+  - Full-archive empirical consistency requirement
+
+Contains ZERO estimation formulas, ZERO snake_case column names, and ZERO statistical method hints.
 """
 import os
 import sys
@@ -23,7 +29,6 @@ if WD.WRITERS_DIR not in sys.path:
     sys.path.insert(0, WD.WRITERS_DIR)
 import officepdf  # noqa: E402
 
-
 NAVY = colors.HexColor("#1B365D")
 SLATE = colors.HexColor("#334155")
 MUTED = colors.HexColor("#475569")
@@ -33,10 +38,10 @@ DARK = colors.HexColor("#0F172A")
 def _styles():
     return {
         "kicker": ParagraphStyle("kicker", fontName="Helvetica-Bold", fontSize=8.0, textColor=MUTED, spaceAfter=2),
-        "title": ParagraphStyle("title", fontName="Helvetica-Bold", fontSize=14.5, textColor=NAVY, spaceAfter=4),
-        "subtitle": ParagraphStyle("subtitle", fontName="Helvetica", fontSize=9.5, textColor=SLATE, spaceAfter=8),
-        "h1": ParagraphStyle("h1", fontName="Helvetica-Bold", fontSize=10.5, textColor=NAVY, spaceBefore=9, spaceAfter=3),
-        "body": ParagraphStyle("body", fontName="Helvetica", fontSize=9.0, leading=12.2, textColor=DARK, spaceAfter=4.5),
+        "title": ParagraphStyle("title", fontName="Helvetica-Bold", fontSize=14.0, textColor=NAVY, spaceAfter=4),
+        "subtitle": ParagraphStyle("subtitle", fontName="Helvetica", fontSize=9.0, textColor=SLATE, spaceAfter=7),
+        "h1": ParagraphStyle("h1", fontName="Helvetica-Bold", fontSize=10.5, textColor=NAVY, spaceBefore=8, spaceAfter=3),
+        "body": ParagraphStyle("body", fontName="Helvetica", fontSize=9.0, leading=12.0, textColor=DARK, spaceAfter=4.5),
         "th": ParagraphStyle("th", fontName="Helvetica-Bold", fontSize=8.0, textColor=NAVY),
         "td": ParagraphStyle("td", fontName="Helvetica", fontSize=8.0, textColor=DARK),
     }
@@ -54,9 +59,9 @@ def build_docs(out_dir=None):
 
     story = [
         _p("ANDEAN UNIVERSITY RADIOMETRY CONSORTIUM (AURC) | CALIBRATION OPERATIONS DESK", st["kicker"]),
-        _p("FY2027/28 Automated Radiometry Watchdog Calibration Governance", st["title"]),
+        _p("Primary Reference Recalibration Timing and Quality-Assurance Governance", st["title"]),
         _p(
-            f"Document Ref: AURC-CAL-2027-04 | Issued: 2027-01-08 | Authors: {WD.PERSONAS['director']} "
+            f"Document Ref: AURC-CAL-2027-09 | Issued: 2027-01-08 | Authors: {WD.PERSONAS['director']} "
             f"(Calibration Operations Lead) and {WD.PERSONAS['ops_planner']} (Operations Planning)",
             st["subtitle"],
         ),
@@ -65,131 +70,133 @@ def build_docs(out_dir=None):
         _p(
             "<b>1.1 Operating Mandate.</b> The Andean University Radiometry Consortium operates six northern Chilean "
             "high-altitude solar radiometry observatories: Atacama Crest, Copiapo Mesa, Elqui Ridge, Huasco Bench, "
-            "Pampa Salar, and Taltal Bluff. Ahead of the FY2027/28 observing season, Calibration Operations sets a "
-            "single network-wide automated quality-control watchdog residual alert threshold governing automated "
-            "field verification dispatches and unflagged sensor degradation screening across all six stations.",
+            "Pampa Salar, and Taltal Bluff. Following the scheduled 2027-Q2 network baseline certification, Calibration "
+            "Operations selects one network-wide primary reference recalibration campaign quarter across the "
+            "FY2027/28 through FY2029/30 planning window. Selecting that campaign quarter fixes the recurring "
+            "network recalibration cycle length in operating quarters.",
             st["body"],
         ),
         _p(
-            "<b>1.2 In-Scope Radiometric Channels and Excluded Archives.</b> Annual watchdog cost accounting covers "
-            "three radiometric instrument channels: ventilated pyrheliometer enclosure thermal drift, primary "
-            "spectral-tracker fault exposure, and broadband pyranometer watchdog false-alarm dispatches. Routine "
-            "upper-air atmospheric sounding and hemispherical sky-camera climatology records are maintained separately "
-            "for regional atmospheric reporting and are outside automated watchdog cost accounting.",
+            "<b>1.2 In-Scope Radiometric Subsystems.</b> Annualized quality-assurance cost accounting covers "
+            "three radiometric subsystems: primary spectral-tracker fault exposure, post-recalibration broadband "
+            "pyranometer dome thermal stability, and live cavity-radiometer thermal-balance watchdog dispatches.",
             st["body"],
         ),
-        _p("2. Candidate Threshold Grid, Cost Objective, and Historical Basis", st["h1"]),
+        _p("2. Candidate Campaign Horizon and Five-Year Archive Conformance", st["h1"]),
         _p(
-            "<b>2.1 Discrete Threshold Grid and Tie-Breaking.</b> Automated watchdog firmware accepts eleven integer "
-            "residual threshold settings spanning 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, and 16 W/m^2. The legacy "
-            "operating threshold in service through 2026 is 15 W/m^2. The adopted FY2027/28 threshold is the single "
-            "integer setting in this eleven-point grid minimizing total expected annual quality-assurance cost; in "
-            "the event of an exact cost tie between adjacent integer thresholds, the tighter (lower) W/m^2 setting "
-            "governs.",
-            st["body"],
-        ),
-        _p(
-            "<b>2.2 Annual Quality-Assurance Cost Objective.</b> For each candidate integer threshold tau in "
-            "{6, ..., 16} W/m^2, total expected FY2027/28 annual quality-assurance cost C(tau) combines expected "
-            "broadband pyranometer false-alarm field dispatches N_FA(tau), expected network pyrheliometer enclosure "
-            "thermal-drift hours D_encl, and expected primary spectral-tracker fault hours split into upstream "
-            "(H_up) and downstream (H_down) network tiers:",
+            "<b>2.1 Eleven-Quarter Campaign Grid and Tie-Breaking.</b> Network logistics permit scheduling the next "
+            "primary reference recalibration campaign in any single calendar quarter from 2027-Q4 through 2030-Q2, "
+            "corresponding to recurring cycle intervals q = 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, or 12 operating quarters "
+            "after the 2027-Q2 baseline certification (cycle quarter k = 1 is 2027-Q3, k = 2 is 2027-Q4, through "
+            "k = 12 in 2030-Q2). The adopted schedule is the single campaign quarter minimizing annualized equivalent "
+            "quality-assurance cost J(q) in nominal FY2027/28 Chilean Pesos (CLP millions per year, with no consumer "
+            "price indexing). In the event of an exact cost tie between candidate quarters, the earlier campaign "
+            "quarter governs.",
             st["body"],
         ),
         _p(
-            "<b>C(tau) = 985,000 * N_FA(tau) + 760,000 * D_encl * m_encl(tau) + "
-            "1,060,000 * [H_up * m_up(tau) + H_down * m_down(tau)]</b>  (expressed in Chilean Pesos, CLP).",
+            "<b>2.2 Multi-Archive Historical Conformance (2022-2026).</b> All forward parameters rest on the complete "
+            "five-year historical baseline spanning 2022-01-01 through 2026-12-31 (1,825 observing days; 2024-02-29 "
+            "was a scheduled 24-hour leap-day telemetry maintenance outage across all stations). Radiometric records "
+            "must be harmonized to consistent SI units and Coordinated Universal Time (UTC): early-2022 spectral "
+            "irradiance residuals logged in milliwatts per square centimeter convert to W/m^2 by multiplying by 10; "
+            "pre-July-2024 pyranometer dome calibration checks recorded in kilowatts combine with post-July-2024 "
+            "checks in watts (1 kW equals 1,000 W); and early-2022 raw cavity thermopile millivolt snapshots convert "
+            "to W/m^2 using each observatory's latest effective calibration certificate revision prior to 2022 "
+            "(dividing millivolts by sensitivity in microvolts per W/m^2 divided by 1,000).",
+            st["body"],
+        ),
+        _p("3. Operational Subsystem Estimands", st["h1"]),
+        _p(
+            "<b>3.1 Primary Spectral-Tracker Fault Exposure (H_up, H_down).</b> The six observatories are partitioned "
+            "into an upstream reference backbone (Atacama Crest, Copiapo Mesa, Elqui Ridge, Huasco Bench) and a "
+            "downstream receiver tier (Pampa Salar, Taltal Bluff). Automated spectral alerts in the 2022-2026 archive "
+            "triggered at 15.0 W/m^2. Each logged spectral fault episode carries one fixed episode duration in hours "
+            "that must be credited once to the single observatory where the primary optical-bench fault physically "
+            "originated, never split or double-counted across multiple responding stations. Each observatory's "
+            "projected annual exposure equals its five-year attributed primary fault hours divided by 5, multiplied "
+            "by its FY2027/28 operating duty ratio in the operations schedule workbook. Tier totals H_up and H_down "
+            "sum the projected annual primary fault hours across upstream and downstream observatories respectively.",
+            st["body"],
+        ),
+        _p(
+            "<b>3.2 Broadband Pyranometer Post-Recalibration Drift (Q90_s).</b> Each observatory's broadband "
+            "pyranometer stability metric Q90_s(d_s) (in W/m^2) is the 90th-percentile clear-sky broadband "
+            "calibration-drift excursion expected when dome-heater power is fixed to that observatory's planned "
+            "FY2027/28 operating duty level d_s (in Watts, filed in the operations schedule workbook) evaluated at "
+            "climatological reference sky-cooling conditions (zero sky-cooling index, X_amb = 0).",
+            st["body"],
+        ),
+        _p(
+            "<b>3.3 Live Cavity-Radiometer Watchdog Dispatches (N_up_s).</b> During each operating quarter "
+            "k = 1, ..., 12 following a network recalibration, each observatory's live 1-Hz cavity thermal-balance "
+            "hardware comparator continuously monitors r_s(t) = mu_s(k) + X_s(t) across 2,190 continuous operating "
+            "hours per quarter (8,760 / 4), where mu_s(k) is the observatory's filed quarterly optical-window "
+            "baseline offset (W/m^2) in the operations schedule workbook and X_s(t) is its stationary zero-mean "
+            "cavity thermal-balance residual process. One field-verification dispatch is triggered each time the "
+            "live continuous-time 1-Hz comparator signal exits the safe band (-12.2, +12.2) W/m^2 across either the "
+            "+12.2 W/m^2 or -12.2 W/m^2 limit (two-sided continuous-time outward crossings into |r_s(t)| >= 12.2 W/m^2); "
+            "central SCADA archives synchronous 4-hour WMO synoptic snapshots of the balance residual. N_up_s(k) "
+            "denotes the expected count of live continuous-time outward-crossing dispatches at observatory s during "
+            "cycle quarter k.",
             st["body"],
         ),
         KeepTogether([
-            _p("Table 1. Approved FY2027/28 Unit Quality-Assurance Cost Schedule", st["h1"]),
-            Table(
-                [
-                    [_p("Cost Component", st["th"]), _p("Unit Rate (CLP)", st["th"]), _p("Exposure Basis", st["th"])],
-                    [
-                        _p("Watchdog false-alarm field dispatch", st["td"]),
-                        _p("CLP 985,000 / dispatch", st["td"]),
-                        _p("Expected annual broadband pyranometer exceedances across 36 units", st["td"]),
-                    ],
-                    [
-                        _p("Unflagged enclosure thermal drift", st["td"]),
-                        _p("CLP 760,000 / drift-hour", st["td"]),
-                        _p("Expected network enclosure drift-hours weighted by ISO-9060 miss rate", st["td"]),
-                    ],
-                    [
-                        _p("Unflagged primary spectral fault", st["td"]),
-                        _p("CLP 1,060,000 / fault-hour", st["td"]),
-                        _p("Expected upstream and downstream fault-hours weighted by tier miss rates", st["td"]),
-                    ],
-                ],
-                colWidths=[54 * mm, 42 * mm, 78 * mm],
-            ),
-        ]),
-        _p(
-            "ISO-9060 step-response bench acceptance miss probabilities m_encl(tau), m_up(tau), and m_down(tau) for "
-            "each integer setting 6 through 16 W/m^2 are published in the FY2027/28 radiometry operations schedule "
-            "workbook alongside station operating plans.",
-            st["body"],
-        ),
-        _p(
-            "<b>2.3 Five-Year Historical Reference Window and Archive Conformance.</b> All forward projections rest "
-            "on the complete five-year observational baseline spanning 2022-01-01 through 2026-12-31. Historical "
-            "facility and telemetry records are harmonized across the July 2024 SCADA pressure schema transition, "
-            "standardized to kilopascals (kPa) for pressure and watts per square metre (W/m^2) for irradiance "
-            "residuals (1 mW/cm^2 equals 10 W/m^2), and aligned on Coordinated Universal Time (UTC; station DC power "
-            "bus records are logged in Chilean Standard Time, UTC-04:00). Where an instrument's bench or calibration "
-            "record contains multiple historical revisions, the certification carrying the latest effective date "
-            "governs.",
-            st["body"],
-        ),
-        _p("3. Pyrheliometer Enclosure Thermal-Drift Forecast Basis", st["h1"]),
-        _p(
-            "<b>3.1 Active FY2027/28 Roster.</b> Forward thermal-drift exposure D_encl aggregates expected annual "
-            "out-of-tolerance thermal-drift hours over the 120 active ventilated pyrheliometer enclosures (20 active "
-            "enclosures per observatory) scheduled for FY2027/28 under their planned seasonal purge-flow adjustments.",
-            st["body"],
-        ),
-        _p(
-            "<b>3.2 Reference Climatology and Aging.</b> Forward quarterly thermal-drift projections evaluate each "
-            "active enclosure at its FY2027/28 operating age (advancing by 0.25 years per quarter across four "
-            "quarters) using each observatory's five-year (2022-2026) quarterly mean ambient temperature and positive "
-            "normalized dust-soiling index.",
-            st["body"],
-        ),
-        KeepTogether([
-            _p("4. Primary Spectral-Tracker Fault Exposure Basis", st["h1"]),
+            _p("4. Annualized Equivalent Quality-Assurance Cost Objective", st["h1"]),
             _p(
-                "<b>4.1 Network Tiers and Operating Duty.</b> The consortium partitions its six observatories into an "
-                "upstream reference tier (Atacama Crest, Copiapo Mesa, Elqui Ridge, Huasco Bench) and a downstream "
-                "receiver tier (Pampa Salar, Taltal Bluff). Automated spectral alerts in the 2022-2026 archive triggered "
-                "at the legacy 15.0 W/m^2 residual line; station FY2027/28 operating duty ratios are issued in the "
-                "operations schedule workbook.",
+                "For any candidate campaign cycle length q in {2, ..., 12} operating quarters (corresponding to "
+                "campaign quarters 2027-Q4 through 2030-Q2), total annualized equivalent quality-assurance cost "
+                "J(q) in CLP millions per year is defined as:",
                 st["body"],
             ),
+            _p(
+                "<b>J(q) = (4 / q) * [ K_mob + c_bb * sum_s(w_s * Q90_s(d_s)^2) + "
+                "sum_{k=1..q}( 0.25 * c_spec * (H_up * m_up(k) + H_down * m_down(k)) + "
+                "c_disp * sum_s(N_up_s(k)) ) ]</b>",
+                st["body"],
+            ),
+            Table(
+                [
+                    [_p("Cost Parameter", st["th"]), _p("Approved Rate (CLP M)", st["th"]), _p("Accounting Basis", st["th"])],
+                    [
+                        _p("Fixed network campaign mobilization (K_mob)", st["td"]),
+                        _p("CLP 1,480.0 M per campaign", st["td"]),
+                        _p("Full-network mobile standard transfer and primary recalibration logistics", st["td"]),
+                    ],
+                    [
+                        _p("Broadband re-equilibration uncertainty (c_bb)", st["td"]),
+                        _p("CLP 1.32 M per weighted (W/m^2)^2", st["td"]),
+                        _p("Applied per campaign to solar-capacity-weighted sum_s(w_s * Q90_s(d_s)^2)", st["td"]),
+                    ],
+                    [
+                        _p("Unflagged primary spectral fault loss (c_spec)", st["td"]),
+                        _p("CLP 2.02 M per unflagged fault-hour", st["td"]),
+                        _p("Quarterly tier exposure (0.25 * H) weighted by ISO-9060 miss curves m_up(k), m_down(k)", st["td"]),
+                    ],
+                    [
+                        _p("Live cavity-watchdog field dispatch (c_disp)", st["td"]),
+                        _p("CLP 1.04 M per dispatch", st["td"]),
+                        _p("Expected continuous-time outward-crossing dispatches summed across six observatories", st["td"]),
+                    ],
+                ],
+                colWidths=[54 * mm, 44 * mm, 76 * mm],
+            ),
         ]),
         _p(
-            "<b>4.2 Single-Origin Episode Accounting.</b> Each logged spectral fault episode carries a single fixed "
-            "episode duration. That duration is credited once to the single physical originating observatory rather "
-            "than split or double-counted across multiple responding stations, annualized over the five-year "
-            "historical window, and scaled by the originating observatory's FY2027/28 duty ratio.",
-            st["body"],
-        ),
-        _p("5. Broadband Pyranometer False-Alarm Load and Archive Verification", st["h1"]),
-        _p(
-            "<b>5.1 Empirical Consistency Across Complete Operational Archives.</b> Forward projections for every "
-            "radiometric channel are required to agree with the full set of 2022-2026 operational instrument, "
-            "facility, and station records maintained by the consortium.",
-            st["body"],
-        ),
-        _p(
-            "<b>5.2 Pyranometer Check Volume and Operating Schedule.</b> Expected annual broadband pyranometer "
-            "false-alarm dispatches N_FA(tau) are projected across all 36 deployed pyranometers (6 per observatory) "
-            "at 220 scheduled daylight watchdog checks per pyranometer per year under the FY2027/28 station DC power "
-            "bus float-voltage schedule.",
+            "Station solar-capacity weights w_s (summing to 1.00), quarterly optical-miss probability curves "
+            "m_up(k) and m_down(k) for k = 1..12, FY2027/28 spectral duty ratios, planned dome-heater duty levels "
+            "d_s, and quarterly cavity optical-window baseline offsets mu_s(k) are issued in the FY2027/28 "
+            "radiometry operations schedule workbook.",
             st["body"],
         ),
         KeepTogether([
-            _p("Table 2. Observatory Directory and FY2027/28 Operating Scope", st["h1"]),
+            _p("5. Empirical Consistency and Observatory Scope", st["h1"]),
+            _p(
+                "<b>5.1 Empirical Verification Standard.</b> Every fitted subsystem quantity entering J(q) must be "
+                "estimated strictly from the complete 2022-2026 operational archives and verified for empirical "
+                "consistency against the consortium's telemetry records.",
+                st["body"],
+            ),
             Table(
                 [
                     [
@@ -197,7 +204,8 @@ def build_docs(out_dir=None):
                         _p("Region", st["th"]),
                         _p("Elevation (m)", st["th"]),
                         _p("Spectral Tier", st["th"]),
-                        _p("Active Encl. / Pyran.", st["th"]),
+                        _p("Capacity Weight", st["th"]),
+                        _p("Planned Heater (W)", st["th"]),
                     ],
                 ] + [
                     [
@@ -205,16 +213,18 @@ def build_docs(out_dir=None):
                         _p(WD.STATION_META[obs]["region"], st["td"]),
                         _p(f"{WD.STATION_META[obs]['elevation_m']:,}", st["td"]),
                         _p(WD.STATION_META[obs]["tier"], st["td"]),
-                        _p(f"{core.N_ENC_ACTIVE} / {core.N_PYR_PER_OBS}", st["td"]),
+                        _p(f"{float(core.STATION_WEIGHTS[i]):.2f}", st["td"]),
+                        _p(f"{float(core.S2_D_PLAN_2027[i]):.1f}", st["td"]),
                     ]
-                    for obs in core.OBSERVATORIES
+                    for i, obs in enumerate(core.OBSERVATORIES)
                 ],
-                colWidths=[36 * mm, 30 * mm, 28 * mm, 32 * mm, 48 * mm],
+                colWidths=[33 * mm, 26 * mm, 24 * mm, 26 * mm, 30 * mm, 35 * mm],
             ),
         ]),
+        Spacer(1, 2 * mm),
         _p(
-            "Approved for FY2027/28 technical calibration review: Calibration Operations Desk, Andean University "
-            "Radiometry Consortium, Antofagasta / Santiago, Chile.",
+            "Approved for FY2027/28-FY2029/30 primary recalibration planning: Calibration Operations Desk, "
+            "Andean University Radiometry Consortium, Antofagasta / Santiago, Chile.",
             st["subtitle"],
         ),
     ]
@@ -223,10 +233,10 @@ def build_docs(out_dir=None):
     officepdf.build(
         pdf_path,
         story,
-        title="FY2027/28 Automated Radiometry Watchdog Calibration Governance",
+        title="Primary Reference Recalibration Timing and Quality-Assurance Governance",
         author=WD.PERSONAS["director"],
-        subject="FY2027/28 Automated Watchdog Threshold Calibration Governance",
-        footer="AURC-CAL-2027-04 | Andean University Radiometry Consortium",
+        subject="FY2027/28-FY2029/30 Primary Radiometer Recalibration Timing Governance",
+        footer="AURC-CAL-2027-09 | Andean University Radiometry Consortium",
         created=created,
         modified=modified,
         header="Andean University Radiometry Consortium | Calibration Operations",

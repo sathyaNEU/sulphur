@@ -127,9 +127,9 @@
 | R8 (Optimal campaign quarter Q07_2029Q1) | missed | missed | right |
 
 - Pass totals (v6 rubric): Quick pass 0/8 results (0-10/100); careful but hurried pass 1/8 results (10/100, or at most 35/100 if one hard step is solved); thorough pass 8/8 results (100/100).
-- Measured by: generator/core.py verified by corelib.py (CORE PASS level 5, seed 3309; generator/effort.json to be written at Stage 3 build).
+- Measured by: generator/effort.json (measured strictly on the cut pack under task33/target/, seed 3309; generator/core.py CORE PASS level 5).
 - Largest single hint: Fixing any one stump alone on the reflex route rescues 2 of 8 results (+25.0 pts, lifting reflex from 10 to 35/100, still missing the timing call and well below 50).
-- Pair estimate: 35 (any two hard steps lost earns 35/100; reflex and rigorous standard earn 10/100; expected two-run frontier average 22.5 to 35.0, comfortably below the 45 target and 50 bar).
+- Pair estimate: 10 (measured careful-but-hurried pass on the cut pack; any two hard steps lost earns 35/100; reflex and rigorous standard earn 10/100, comfortably below the 45 target and 50 bar).
 
 ## Alternative paths
 
@@ -270,3 +270,10 @@ Reading prompt.txt literally alongside AURC_Recalibration_Governance_FY27.pdf an
   2. `aurc_recalibration_trajectory.xlsx` (tabs `Executive_Summary`, `Renewal_Cost_Trajectory`, `Spectral_Cascade_Audit`, `Broadband_Heater_Q90`, `Cavity_Watchdog_Dispatches`, `Station_Parameters` with live Excel formulas, clean formatting, shared strings, and embedded charts).
   3. `aurc_recalibration_brief.pptx` (6-slide operations desk briefing deck: Executive Recommendation, Annualized QA Cost Curve, Spectral-Tracker Origination Re-attribution, Broadband Dome-Heater Q90 Structural Shift, Live Cavity-Watchdog Dispatch Trajectory, FY2027/28-FY2029/30 Recalibration Readiness Plan).
 - Free: Visual design, LibreOffice styling, slide layout, chart styling, realistic station log wording, and exact distractor meteorological noise distributions are free to the Stage 3 build thread provided every golden figure reproduces `core.py` seed 3309 and passes `gates.py task33 --full`.
+
+## Leak review
+
+- Mechanical sweep (`leak.py --asof 2027-01-15`): `REVIEW` (0 `LEAK`; Sweeps 1, 2, 3, 5, 7, 8, 9, 10, 11, 12, and 13 clean).
+- Sweep 4 (2 REVIEW lines on `AURC_Recalibration_Governance_FY27.pdf` and `prompt.txt`): **harmless** - only generic physical/domain vocabulary (`synoptic`, `spectral`, `governance`, `continuous-time`, `atacama`, `cavity`, `heater`, `calibration`) naming the physical objects and estimands; zero statistical methods, IV/control-function hints, Rice/Matern-3/2/CAR(2) terms, or de-synopting procedures appear anywhere.
+- Sweep 6 (11 REVIEW lines across all 11 files in `target/`): **harmless** - each file lists the six observatories alongside static site metadata, exogenous schedule parameters, or raw historical telemetry; no file computes, scores, or ranks the 11 candidate campaign quarters (`2027-Q4`..`2030-Q2`) or the observatories on `J(q)`.
+- Isolated solver's-eye reader (Pass 3 on fresh scratch copy of `prompt.txt` and `target.zip`): **`PASS`** (zero answer leaks, zero method announcements, zero helper-only artifacts, 11/11 Sweep-6 REVIEW lines ruled harmless, dates and cutovers consistent; full report appended under `## Solver's-eye read` in `task33/leak_check_report.md`).
