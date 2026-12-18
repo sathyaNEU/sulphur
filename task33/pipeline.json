@@ -258,6 +258,10 @@
     {
       "date": "2026-12-17",
       "event": "READY (architecture 9): Pass 2 determinism-judge returned DETERMINISTIC / APPROVE (determinism_check_report_pass2.md: 196/196 simultaneous multi-subsystem combinations unanimous on 2029-Q1 [CLP 2,226.24 M/yr], worst-case clearances +60.60 M vs 2028-Q4 and +30.56 M vs 2029-Q2, 0 unpinned forks, 0 giveaways, Fix: None); final 3 micro-polish trims applied to PDF Sec 1.2/2.2/5.1 and distractor lab_analyst keeping prompt.txt (3ffc26969715f25a57b1960c0836d0ff), submission.md (236a02d61f0285af7b24507f3f468d21), and task33_golden.zip (74a0fbca472b3b81d268fb68e0a7553c) 100% byte-identical to Pass 2 APPROVE build (target.zip 2d574f4120b319890b591d6a220f7d62); Pass 3 isolated leak-reader returned PASS (0 leaks, 11/11 Sweep-6 harmless, appended verbatim to leak_check_report.md); 16/16 gates PASS (0 FAIL, 1 WARN leak REVIEW), checks 174/174 PASS, audit_containers 0 FAIL / 0 WARN, template_check 0 BLOCK / 0 WARN, guard heart PASS."
+    },
+    {
+      "date": "2026-12-17",
+      "event": "prompt.txt rewritten on platform prompt-checker feedback (NATURAL 2 of 9 signals: cut Signal 4 redundant restatement sentence and attached concrete operational purpose clauses to all three deliverables to eliminate Signal 7 while preserving all estimands and pins; 656 chars, plain ASCII, voice-check 30/30 PASS draft & --rewrite with 0 WARN, leak.py Sweep 4 now clean on prompt.txt, precut 120/0/0, checks 174/174; prompt.txt md5 f27b9338d98375f9441e241d869d5184; target.zip, task33_golden.zip, and submission.md 100% byte-identical)."
     }
   ],
   "analysis_type": "Data Quality, Monitoring & Alerting",
@@ -426,7 +430,7 @@
       "reason": "Reused additive 3-channel per-site threshold template, mixed ISO/DMY + retry-duplicate cleaning opening, F1-F3/drop-one/method-grid closeout, and retired MMPP lesson (state_dependent_observation_intensity); reviewer praised enclosure polarity and de-synopted spectral onset as worth carrying into a differently shaped task."
     }
   ],
-  "prompt_rewritten": false,
+  "prompt_rewritten": true,
   "architecture_4_record": {
     "core": {
       "file": "generator/core.py",
@@ -556,7 +560,7 @@
   "voice_check": {
     "date": "2026-12-17",
     "exit": 0,
-    "prompt": "architecture 9 draft, 668 characters, plain ASCII, 30/30 PASS, 0 WARN, 0 FAIL, 0/9 templating signals"
+    "prompt": "architecture 9 rewrite, 656 characters, plain ASCII, 30/30 PASS draft & --rewrite, 0 WARN, 0 FAIL, 0/9 templating signals"
   },
   "precut": {
     "date": "2026-12-17",
@@ -570,7 +574,7 @@
       "precut": "PASS (120 checks, 0 FAIL, 0 WARN)",
       "effort": "PASS (64/64 variants agree, 6/6 perturbations hold; quick 10.0, careful 10.0, thorough 100.0; one lost 60, two lost 35)",
       "tells": "PASS (0 construction tells)",
-      "voice": "PASS (30/30 PASS, 0 WARN, 0 FAIL; 668 chars)",
+      "voice": "PASS (30/30 PASS draft & --rewrite, 0 WARN, 0 FAIL; 656 chars)",
       "leak": "WARN (REVIEW, 0 LEAK; Sweeps 1-3, 5, 7-13 clean; Pass 3 isolated leak-reader PASS, 11/11 Sweep-6 harmless)",
       "figures": "PASS (274 figures in graded blocks, 0 absent from generator/figures.json)",
       "stump": "PASS",
@@ -591,7 +595,7 @@
       "aurc_recalibration_brief.pptx"
     ],
     "md5": {
-      "prompt.txt": "3ffc26969715f25a57b1960c0836d0ff",
+      "prompt.txt": "f27b9338d98375f9441e241d869d5184",
       "target.zip": "2d574f4120b319890b591d6a220f7d62",
       "task33_golden.zip": "74a0fbca472b3b81d268fb68e0a7553c",
       "submission.md": "236a02d61f0285af7b24507f3f468d21"
@@ -599,7 +603,7 @@
   },
   "leak": {
     "date": "2026-12-17",
-    "sweep": "REVIEW (0 LEAK; 2 Sweep-4 generic-noun REVIEW lines and 11 Sweep-6 harmless REVIEW lines; Sweeps 1-3, 5, 7-13 clean)",
+    "sweep": "REVIEW (0 LEAK; 1 Sweep-4 generic-noun REVIEW line on PDF [prompt.txt clean] and 11 Sweep-6 harmless REVIEW lines; Sweeps 1-3, 5, 7-13 clean)",
     "reader": "PASS (Pass 3 isolated leak-reader PASS on fresh scratch copy of prompt.txt and target.zip; 0 answer leaks, 0 method announcements, 0 helper-only artifacts, 11/11 Sweep-6 harmless, appended verbatim to leak_check_report.md)",
     "report": "leak_check_report.md"
   },
