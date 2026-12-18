@@ -72,6 +72,7 @@ def gates(d, full):
         ("surface", [PY, os.path.join(SK, "fingerprint", "guard.py"), "surface", t]),
         ("template", [PY, os.path.join(SK, "fingerprint", "template_check.py"), t]),
         ("portfolio", [PY, os.path.join(SK, "fingerprint", "portfolio_audit.py"), "check", t]),
+        ("dup_audit", [PY, os.path.join(SK, "fingerprint", "portfolio_audit.py"), "dup-gate", t]),
     ]
     if os.path.exists(os.path.join(d, "generator", "effort.json")):
         g.insert(1, ("effort", [PY, os.path.join(SK, "stumping", "effort.py"), d, "--check-note"]))
