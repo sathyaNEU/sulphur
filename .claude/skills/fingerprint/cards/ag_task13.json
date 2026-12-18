@@ -40,7 +40,7 @@
   "forcing_event": "period_close",
   "org_family": "utility_or_infrastructure",
   "opening_move": "question-first",
-  "question_form": "what",
+  "question_form": "which",
   "scoring_unit": "per certified output",
   "stump_class": "analytical",
   "stump_strategy": "other",
@@ -52,9 +52,9 @@
     "wbmpa_h2_2027_rate_audit.xlsx"
   ],
   "shell": {
-    "question form": "what",
-    "second-sentence opener": "the",
-    "deliverable set": "xlsx"
+    "question form": "which",
+    "second-sentence opener": "model",
+    "deliverable set": "csv+py+xlsx"
   },
   "lineage_shells": [
     {

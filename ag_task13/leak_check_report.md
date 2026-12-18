@@ -4,14 +4,14 @@
 
 LEAK stops the ship. REVIEW is a reader's call and the /leak-check command's solver's-eye pass reads every REVIEW line. INFO is a sweep that ran and found nothing or was skipped.
 
-Stump terms swept: distinct, hurried, missed, settlement, reflex, golden, losses, rate-class, calendarization, uniform, spread, single, retail, export, result, independent, composition, rigorous, incremental, scalar, telemetry, accounts, inversion, closed, proration
+Stump terms swept: filing, distinct, hurried, missed, settlement, reflex, statutory, golden, rate-class, calendarization, uniform, spread, single, retail, export, billing, determinations, result, independent, tariff, composition, rigorous, incremental, scalar, telemetry
 
 ## 1 file names (REVIEW 1)
 - **REVIEW** `wbmpa_metering_operations_memo.txt`: a text file in the pack: confirm it is the organisation's own record (a thread, a log, a letter) and does not describe the data
 
 ## 4 design-note vocabulary (REVIEW 2)
-- **REVIEW** `iurc_cause_46182_filing_order.pdf`: 8 of 25 stump-paragraph terms appear (settlement, losses, single, retail, export, incremental); read whether the document names the move
-- **REVIEW** `wbmpa_metering_operations_memo.txt`: 4 of 25 stump-paragraph terms appear (settlement, export, result, telemetry); read whether the document names the move
+- **REVIEW** `iurc_cause_46182_filing_order.pdf`: 10 of 25 stump-paragraph terms appear (filing, settlement, statutory, single, retail, export); read whether the document names the move
+- **REVIEW** `wbmpa_metering_operations_memo.txt`: 6 of 25 stump-paragraph terms appear (filing, settlement, export, billing, result, telemetry); read whether the document names the move
 
 ## 6 ranking artifacts (REVIEW 1)
 - **REVIEW** `iurc_cause_46182_filing_order.pdf`: names 6 of 8 answer-set candidates beside numbers; confirm it does not rank them on the decision question
@@ -26,6 +26,9 @@ Stump terms swept: distinct, hurried, missed, settlement, reflex, golden, losses
 - **INFO** `-`: 20 usable files (10 or more required)
 - **INFO** `-`: 3 file categories: document, spreadsheet, structured (2 or more required)
 
+## 13 task metadata (REVIEW 1)
+- **REVIEW** `metadata.json`: files[0].how_made shares the design note's stump vocabulary (filing, statutory, tariff): say what the task decides, not how
+
 ## 2 author vocabulary (clean)
 
 ## 3 answer figures in the pack (clean)
@@ -37,6 +40,7 @@ Stump terms swept: distinct, hurried, missed, settlement, reflex, golden, losses
 ## 9 dates after the setting (clean)
 
 ## 11 prompt gate (clean)
+
 
 ## Solver's-eye read
 
@@ -73,3 +77,23 @@ Stump terms swept: distinct, hurried, missed, settlement, reflex, golden, losses
 - **Sweep 4 (`wbmpa_metering_operations_memo.txt`)**: `harmless` — routine operational IT/compliance language confirming uploaded archive contents; none announce an analytical move.
 - **Sweep 6 (`iurc_cause_46182_filing_order.pdf`)**: `harmless` — Section 3.1 lists all mutually exclusive FY2028 regulatory actions symmetrically beside pre-established statutory threshold bands with no realized H2 2027 figures or candidate rankings.
 - **Sweep 8 (`substation_69kv_bus_loads_2027.csv`)**: `harmless` — routine utility SCADA/PI historian substation ambient temperature telemetry logged alongside hourly bus MW/MVAR; leaks nothing about the analysis or answer.
+
+## Solver's-eye read
+
+*(Cold isolated `leak-reader` Pass 2 on `/tmp/leak-ag_task13/` — 2026-12-18; verdict: **CLEAR**, 0 leaks. Shipped `target.zip` unchanged; `prompt.txt` rewritten for Energy Systems & Utilities Domains Fit with `## 11 prompt gate (clean)`. Sweep 13 REVIEW on non-shipped `metadata.json` reflects ordinary regulatory nouns `filing, statutory, tariff` outside `target.zip`.)*
+
+### Questions 1 to 6
+1. **A method or step announced.** `iurc_cause_46182_filing_order.pdf` states binding reporting window, tariff definitions, counterfactual estimand, and ratio formulas without prescribing analytical methods. `wbmpa_metering_operations_memo.txt` records only PI historian timestamp/gap conventions.
+2. **Candidates already ranked.** `none`
+3. **A helper-only artifact.** `none`
+4. **An answer leak.** `none`
+5. **A filed sentence read literally.** Sections 1.1, 1.3, 2.2(a)–(d), 2.3, and 3.1 of `iurc_cause_46182_filing_order.pdf` fix the 4,416-hour EST window, S105 vintage precedence, SEA 309 forfeiture predicates, PURPA QF exclusion, EDG/NEM formulas, 3.42% 12.47 kV loss factor, FERC without-co-op counterfactual, and statutory trigger bands.
+6. **One thing.** `none` — each of the three steps requires genuine domain analysis (weather-driven load profiling, DER tariff/rider deconvolution, 7-bus 69 kV AC power-flow loss modeling).
+
+### REVIEW verdicts
+- **Sweep 1 (`wbmpa_metering_operations_memo.txt`)**: `harmless` — authentic internal handover email thread; does not describe schemas, formulas, or analytical steps.
+- **Sweep 4 (`iurc_cause_46182_filing_order.pdf`)**: `harmless` — standard regulatory/utility estimand terms; does not name analytical methods.
+- **Sweep 4 (`wbmpa_metering_operations_memo.txt`)**: `harmless` — routine departmental export terminology.
+- **Sweep 6 (`iurc_cause_46182_filing_order.pdf`)**: `harmless` — symmetric pre-established FY2028 threshold bands with no H2 2027 actuals or rankings.
+- **Sweep 8 (`substation_69kv_bus_loads_2027.csv`)**: `harmless` — routine SCADA substation ambient temperature telemetry.
+- **Sweep 13 (`metadata.json`)**: `harmless` — non-shipped authoring metadata referencing `iurc_cause_46182_filing_order.pdf` with plain regulatory nouns (`filing, statutory, tariff`).

@@ -243,7 +243,7 @@ Covers EVERY Approved, Submitted, Returned, RUNS, and active READY build so NO r
 
 ### ag_task13 v6 [READY] — `energy-systems-utilities` / `etl`
 - **Decision & Combine:** form=`go_hold_stop_on_figure` | combo=`multigate_banded_rule_profile` | actual_combine=`gate_band_go_hold_stop` | deliv=`wbmpa_h2_2027_filing_conformance.csv, wbmpa_h2_2027_conformance_etl.py, wbmpa_h2_2027_rate_audit.xlsx`
-- **Question:** What are Wabash Basin Municipal Power Agency's reconciled H2 2027 distribution energy balance, power-cost and wheeling true-up rates, and resulting FY2028 regulatory filing determinations? The semi-annual Indiana Utility
+- **Question:** Which FY2028 power-cost, DER pricing, wheeling-surcharge, and grid-loss actions should Wabash Basin Municipal Power Agency adopt for its H2 2027 operations? Model customer-class load across weather shifts, evaluate behin
 - **Abstract driver:** One integrated municipal utility energy-balance and rate true-up filing clears non-additive statutory ratios only when staggered billing routes are calendarized by rate-class AMI daily shapes, behind-the-meter DER accounts are reclassified for tariff grandfath
 - **Pack & Hygiene:** doc=`contract_and_operational_memos` | data=`production_mirror_coupled` | roles=`primary_record, governing_standard, notes_file_or_email, second_grain_source, panel_or_survey_sample, reference_register, event_timeline, unused_distractor` | layer1=MISO S7/S55/S105 settlement restatement vintages reconciled ; EST/EDT daylight-saving alignment and organic 2.3-3.2% SCADA; utility engineering distractors (wbmpa_pole_attachment_joint
 - **Skeleton lessons / moves / detection:** lessons=`staggered_billing_cycle_class_load_calendarization, tariff_grandfathering_forfeiture_and_edg_rider_inversion, ac_loop_flow_superposition_wheeling_loss_replay` | moves=`class_profile_billing_cycle_calendarization, forfeiture_classification_and_unbundled_edg_inversion, hourly_ac_newton_raphson_outage_loop_replay` | det=`record_time_against_event_time, document_defines_estimand, measurement_at_another_network_point`
@@ -301,6 +301,16 @@ Covers EVERY Approved, Submitted, Returned, RUNS, and active READY build so NO r
   - **Step 2** (`declared=model_or_estimator_choice`, `actual=estimator_recovery`): Independent step 2: Commercial maritime port auxiliary boiler exceedance burden
   - **Step 3** (`declared=reconciliation_or_entity_linkage`, `actual=reconciliation_linkage`): Independent step 3: Off-site brine recovery network closed-loop coastal outfall attribution
 
+### task40 v2 [READY] — `product-analytics` / `forecasting`
+- **Decision & Combine:** form=`forecast_figure_with_range` | combo=`multiplicative_or_ratio_composition` | actual_combine=`multi_period_forecast` | deliv=`alderbrook_fy2027_arr_forecast_memo.docx, alderbrook_fy2027_arr_model.xlsx`
+- **Question:** When in FY2027 will Alderbrook Systems first reach GBP 42.00 million in recognized contracted net ARR across its RelayOps subscription book as of December 31, 2026? Our lender covenant filing needs a short written memo o
+- **Abstract driver:** Pinpointing the first forward fiscal quarter in which recognized contracted net recurring revenue crosses a binding lender covenant line multiplies a reconciled year-end opening recurring base by a forecast cumulative installed-base net dollar retention path a
+- **Pack & Hygiene:** doc=`contract_and_operational_memos` | data=`production_mirror_coupled` | roles=`primary_record, second_grain_source, reference_register, crosswalk_or_migration_map, changeover_note, event_timeline, notes_file_or_email, unused_distractor` | layer1=post-migration billing ledger mixing legacy v1 quarterly sea; partial 32 percent automated billing migration crosswalk pai; CRM order-form CSV linked to side-letter enterprise amendmen
+- **Skeleton lessons / moves / detection:** lessons=`parent_subsidiary_seat_pool_and_credit_closure, contractual_milestone_and_ratchet_recognition_boundary, mixture_cure_embeddedness_renewal_gate_forecast` | moves=`multi_ledger_remittance_and_seat_pool_closure, contract_amendment_provisioning_and_ratchet_replay, joint_mixture_cure_renewal_gate_expansion_mle` | det=`control_total_gap, document_defines_estimand, residual_by_subgroup`
+  - **Step 1** (`declared=reconciliation_or_entity_linkage`, `actual=reconciliation_linkage`): Independent step 1: Reconciled 31 December 2026 Installed-Base Opening Base ARR (B0)
+  - **Step 2** (`declared=definition_or_measurement_judgment`, `actual=rule_definition_judgment`): Independent step 2: FY2027 Contractually Recognized New-Logo, Ramp, and API Ratchet Additions (N_contracted)
+  - **Step 3** (`declared=model_or_estimator_choice`, `actual=other_analytical`): Independent step 3: FY2027 Cumulative Installed-Base Net Dollar Retention Path (R_net)
+
 ### dr_task1 v1 [READY] — `quantitative-finance` / `opportunity-sizing-decision`
 - **Decision & Combine:** form=`max_tier_clearing_floor` | combo=`constrained_allocation_or_schedule` | actual_combine=`tier_or_dial_substitution` | deliv=`alpine_capacity_analysis.xlsx, fy2027_mandate_sizing_deck.pptx`
 - **Question:** Should the Limmat Foundation expand its Alpine Systematic Equity mandate to CHF 140 million, CHF 235 million, CHF 285 million, or CHF 340 million for FY2027, or hold at CHF 84 million? Authorization goes to the largest t
@@ -310,17 +320,6 @@ Covers EVERY Approved, Submitted, Returned, RUNS, and active READY build so NO r
   - **Step 1** (`declared=reconciliation_or_entity_linkage`, `actual=reconciliation_linkage`): Independent step 1: Standalone pilot gross active return and stripped omnibus cross-subsidy
   - **Step 2** (`declared=attribution_or_causal_analysis`, `actual=other_analytical`): Independent step 2: Causal FY2027 scale-up execution and cross-stock market impact drag
   - **Step 3** (`declared=model_or_estimator_choice`, `actual=other_analytical`): Independent step 3: Forward FY2027 physical cross-sectional dispersion and 95% active-return half-width
-
-### ag_task15 v2 [RETURNED] — `product-analytics` / `opportunity-sizing-decision`
-- **Decision & Combine:** form=`go_hold_stop_on_figure` | combo=`counterfactual_or_program_verdict` | actual_combine=`gate_band_go_hold_stop` | deliv=`hearthline_fy2027_relaunch_model.xlsx, hearthline_fy2027_metro_equilibrium.csv`
-- **Question:** What authorization verdict (full national launch, staged regional pilot, or cancel) should Hearthline Market issue for the FY2027 Hearthline Plus relaunch? Commercial finance needs a spreadsheet opening on the verdict al
-- **Abstract driver:** Issuing a Go/Hold/Stop program verdict under coupled financial authorization gates requires separating passive default-tier inattention from active menu preferences via price-dependent Default-Specific Consideration Slutsky-asymmetry MLE, recovering structural
-- **Pack & Hygiene:** doc=`policy_pdf_plus_param_file` | data=`synthetic_disjoint_streams` | roles=`governing_standard, primary_record, panel_or_survey_sample, reference_register, event_timeline, unused_distractor` | layer1=checkout currency formatting and tax-exclusive pre-shipping ; multi-system Canadian metro slug normalization across JSONL ; SQLite fulfillment tariff schedule join and monthly-to-annua
-- **Skeleton lessons / moves / detection:** lessons=`default_specific_consideration_slutsky_asymmetry, notch_bunching_dominated_region_friction, choo_siow_transferable_utility_matching` | moves=`default_consideration_slutsky_mle, dominated_region_notch_bunching_inversion, choo_siow_surplus_fixed_point_equilibrium` | det=`naive_depends_on_what_it_should_not, layout_or_physics, second_source_at_other_grain`
-  - **Step 1** (`declared=None`, `actual=estimator_recovery`): Independent step 1: Active-choice FY2027 membership enrollment and subscription fee revenue
-  - **Step 2** (`declared=None`, `actual=estimator_recovery`): Independent step 2: Checkout basket optimization friction, structural elasticity, and member-discount margin offset
-  - **Step 3** (`declared=None`, `actual=estimator_recovery`): Independent step 3: Equilibrium incremental matched orders across the twelve target Canadian launch metros
-- **Concept families:** `default_attention_slutsky_choice`, `notch_or_kink_bunching_friction`, `two_sided_matching_equilibrium`
 
 ### ag_task4 v5 [RETURNED] — `urban-regional-science` / `opportunity-sizing-decision`
 - **Decision & Combine:** form=`pick_one_of_few_options` | combo=`multiplicative_or_ratio_composition` | actual_combine=`tier_or_dial_substitution` | deliv=`vltava_tariff_schedule.csv, vltava_resilience_appraisal.xlsx`
