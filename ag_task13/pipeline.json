@@ -1,21 +1,20 @@
 {
   "task": "ag_task13",
-  "architecture": "v5",
+  "architecture": "v6",
   "domain": "energy-systems-utilities",
-  "subdomain": "grid-reliability-outage-analysis",
+  "subdomain": "distribution-losses-energy-balance",
   "objective": "etl",
-  "shape": "03",
-  "answer_shape": "schedule-capacity",
+  "shape": "07",
+  "answer_shape": "reconciled-table",
   "depth_level": 5,
-  "status": "RETURNED",
-  "stage": 6,
-  "drawn": "2026-12-13",
+  "status": "DRAWN",
+  "stage": 2,
+  "drawn": "2026-12-18",
   "updated": "2026-12-18",
-  "approved": "2026-12-17",
-  "core_pass": "CORE PASS level 5 (seed 132028; 5/5 seeds 132028..132032 PASS, 0/1152 Cartesian flips)",
+  "core_pass": "CORE PASS level 5 (seed 136001; 5/5 seeds 136001..136005 PASS, 0/2197 Cartesian flips, min margins 0.497-0.897, V=[0.890,1.025] pu)",
   "precut_exit": 0,
   "template_check_exit": 0,
-  "resume": "RETURNED (2026-12-18 Duplicate Review 1): Full rebuild required using real data / genuinely mixed step kinds / non-Gen-2 frame.",
+  "resume": "DRAWN (v6 single-agency 7-bus asymmetric redesign, 2026-12-18): Cold duplicate-auditor (design mode) = UNIQUE (7/7 PASS); ready for Stage 3 /build.",
   "returned": [
     {
       "date": "2026-12-16",
@@ -37,46 +36,23 @@
       "reason": "Review 1 Send-Back (Duplicate: failed; Stumped/Determinism/Solution/Task-type all passed). Repeats Gen-2 recipe of f8e700dc: schedule_bv_ffr_2028.pdf defines discrete bid tiers + value formula; 3 disjoint generated gap-free hourly streams each hide 1 planted identification trick (SOBI unmixing repeating prior unmixing tasks, intertie 2SLS, Ljung closed-loop gain switching) substituted into tier schedule. Rebuild from real records with mixed step kinds (linkage/reconciliation + stated rule changing how a quantity is counted + at most 1 process-grounded estimation step), dropping tier-table substitution."
     }
   ],
-  "judge": {
-    "verdict": "DETERMINISTIC",
-    "disposition": "FIX_NOW_APPLIED",
-    "report": "determinism_check_report_pass5.md",
-    "date": "2026-12-17",
-    "forks_tested": 22,
-    "unpinned_forks": 0,
-    "notes": "Gates A to E all PASS; 0 deciding-figure mismatches; 0 unpinned forks across 22 tested forks; both minor submission.md wording FIX_NOW items (enumerating all 12 Step 1 SOBI variants and separating pooled linear OLS from spline in Step 3) applied and re-verified with figures_check.py and verify.py."
-  },
+  "judge": null,
   "duplicate_check": {
-    "heart": "WARN (exit 0, 0 BLOCK, nearest 0.04)",
-    "surface": "PASS (exit 0)",
-    "template": "PASS (exit 0, 0 BLOCK, 0 WARN)"
+    "portfolio_audit": "PASS (exit 0, 0 BLOCK, 0 WARN, combine=gate_band_go_hold_stop, max sim 0.19 vs task26)",
+    "template_check": "PASS (exit 0, 0 BLOCK, 0 WARN, combo=multiplicative_or_ratio_composition, form=go_hold_stop_on_figure, cleaning=domain_process_hygiene, max 2/7 axes)",
+    "skeleton": "PASS (exit 0, severity none vs all builds, 0/55 closed strategies)",
+    "duplicate_auditor_design": "UNIQUE (7/7 tests PASS, 2026-12-18, prompt.txt md5=24ec31f1191636d38ef081071f8fe2d5)"
   },
   "audits": {
-    "corelib": "CORE PASS level 5 (5/5 seeds 132028..132032, 0/1152 Cartesian flips, min T100-T075 +CAD 8.14M, min T100-T125 +CAD 3.34M)",
-    "precut": "PASS (exit 0, 118 checks, 0 FAIL, 0 WARN)",
-    "effort": "PASS (exit 0, quick=10.0, careful=10.0, thorough=100.0, 2-step-lost=35.0, level 5)",
-    "template_check": "PASS (0 BLOCK, 0 WARN, formats=csv+db+json+jsonl+pdf+xlsx, cleaning=custom_domain_hygiene)",
-    "skeleton": "WARN (exit 0, 0 BLOCK, severity none vs all builds on file, 0/55 closed strategies)",
-    "heart": "WARN (exit 0, 0 BLOCK, nearest 0.04)",
-    "surface": "PASS (exit 0)",
-    "voice_check": "PASS (0 FAIL, 0 WARN, 409 chars)",
-    "figures_check": "PASS (228/228 figures verified, 0 absent)",
-    "steps_block_check": "PASS (3 independent steps + Combine, 6 valid routes, 2 wrong approaches)",
-    "containers": "PASS (exit 0, 0 FAIL, 0 WARN)",
-    "checks": "PASS (2,053 assertions, SF1-SF10, R1-R7, 0/1,152 flips, 4/4 silent ETL guard failures)",
-    "verify": "PASS (bundle-only independent SOBI + 2SLS + Ljung 4-mode FIML + Newsvendor recomputation)",
-    "rebuild": "PASS (byte-for-byte identical target.zip and golden.zip rebuild)",
-    "leak_check": "NO LEAK (isolated v5 leak-reader ruled all 10 REVIEW items harmless in leak_check_report.md)",
-    "determinism_judge": "DETERMINISTIC (determinism_check_report_pass5.md, Gates A-E PASS, 0/22 unpinned forks, both FIX_NOW wording cleanups applied to submission.md)",
-    "stump_block_check": "PASS (1,294 words, Response 1 by name, 3 hard steps named, 10/10 verbatim quotes verified)",
-    "triage": "SUBMIT (runs/v5_triage.md; run 1 projected 35.0, counterfactual 35.0, OFF_CALL T125 vs T100, 2 of 3 unbanned hard steps missed, R262 logged for Step 1)"
+    "corelib": "CORE PASS level 5 (5/5 seeds 136001..136005, 0/2,197 Cartesian flips, 7/7 distinct wrong lattice calls, 0%/0%/0% one-fact shortcuts, reflex=10, rigorous=18, 2-lost=35)",
+    "voice_check": "PASS (0 FAIL, 0 WARN, 564 chars, 0/9 templating signals)",
+    "precut": "PASS (exit 0, 123 checks, 0 FAIL, 2 expected pre-Stage-3 WARNs)",
+    "portfolio_audit": "PASS (exit 0, doc=contract_and_operational_memos, steps=reconciliation_linkage+rule_definition_judgment+other_analytical, combine=gate_band_go_hold_stop, max sim=0.19)",
+    "template_check": "PASS (exit 0, 0 BLOCK, 0 WARN, cleaning=domain_process_hygiene, recipe=process_mirror_other, max 2/7 axes)",
+    "guard": "PASS (1 card, 0 invalid, max driver sim 0.04)",
+    "skeleton": "PASS (severity none vs all builds, 3 brand-new open lessons, honest step_kinds with 1 model_or_estimator_choice)"
   },
-  "md5": {
-    "prompt.txt": "3eefd8fe417e28cabc8697a436e5fcd2",
-    "target.zip": "5e357e2bbd9d8ca754ef8a5d3b6d25bb",
-    "golden.zip": "9104e7d95bc06613d0169dc865ecaf65",
-    "submission.md": "0628a228946843ccc10a7f3c75928183"
-  },
+  "md5": {},
   "holistic": [
     {
       "date": "2026-12-17",
@@ -98,9 +74,7 @@
   ],
   "runs": {
     "single_response": true,
-    "files": [
-      "runs/v5_run1.md"
-    ],
+    "files": [],
     "scores": null,
     "void": [
       {
@@ -132,87 +106,20 @@
         ],
         "date": "2026-12-17",
         "reason": "v4 passed platform automated gate (0.08 strict / 0.47 credited, OFF_CALL T075 vs T100, fixed Review 2 determinism with 0/896 flips), but platform audit disqualified Step 1 (Bank C PMU calibration) as hard-banned Strategy #36 and flagged Step 3 (shared-bus 3-bank curtailment) as solved by Response 1 (R257, 24/24 pts) and near Strategy #29; targeted rebuild to v5 keeping unbanned Step 2 (2SLS) + ETL and replacing Steps 1 and 3"
-      }
-    ],
-    "history": [
-      {
-        "date": "2026-12-13",
-        "architecture": "v2",
-        "single_response": true,
-        "run1_call": "T140 (OFF_CALL vs golden T100)",
-        "run1_score_projected": 60.0,
-        "run1_holistic_v6": 0.57,
-        "counterfactual": 60.0,
-        "hard_steps_missed": "1 of 3 (Step 1 only)",
-        "first_wrong_step": "R2 (Independent step 1): dismissed_own_evidence / unfinished_or_dismissed",
-        "reflexes_logged": [
-          "R194",
-          "R195"
-        ],
-        "route": "REDESIGN",
-        "lesson": "Step 1 (HMI anchoring L143) held cleanly and flipped call to T140 (+22.65 MW); Step 2 (clean 450 MW gap, R^2=0.995) and Step 3 (bimodal 1.80 bar gap cued by Sec 2.3 and w_highP lookup) collapsed into unprompted reflexes, yielding 0.57 holistic / 60.0 triage (>= 0.50 bar, Level 3)."
       },
       {
-        "date": "2026-12-13",
-        "architecture": "v3",
-        "single_response": true,
-        "run1_call": "T080 (OFF_CALL vs golden T100)",
-        "run1_score_projected": 35.0,
-        "run1_holistic_v6": 0.4,
-        "counterfactual": 35.0,
-        "hard_steps_missed": "2 of 3 (Step 1 and Step 2)",
-        "spread": "lost 3 results (R2, R3, R5) across 2 deep v6 classes (unfinished_or_dismissed, method_shortcut); 0 catches",
-        "first_wrong_step": "R2 (Independent step 1): dismissed_own_evidence / unfinished_or_dismissed",
-        "second_wrong_step": "R3 (Independent step 2): method_shortcut / method_shortcut",
-        "reflexes_logged": [
-          "R196"
-        ],
-        "route": "RETURNED_REVIEW2",
-        "lesson": "Passed Review 1 (Reward 36) with Steps 1 (L143) and 2 (L147) both stumping Response 1 cleanly, then returned at Review 2 because noisy Bank C PMU (0.12 MW) plus zero high-load 3-bank support plus narrow T100-T120 spacing allowed row-level S1 + direct log-link MWh S3 to flip T100 to T120 by CAD 0.09M. Rebuilt to v4."
-      },
-      {
-        "date": "2026-12-17",
-        "architecture": "v4",
-        "single_response": true,
-        "run1_call": "T075 (OFF_CALL vs golden T100)",
-        "run1_score_projected": 28.8,
-        "run1_holistic_v6": 0.38,
-        "platform_audit_strict": 0.08,
-        "platform_audit_credited": 0.47,
-        "counterfactual": 35.0,
-        "hard_steps_missed": "2 of 3 (Step 1 and Step 2; Step 3 solved for 24/24 pts on platform rubric)",
-        "spread": "lost 3 results (R2, R3, R5) across 2 deep v6 classes; platform rubric credited 0.47 (7 free pts on standalone Bank C PMU ask 1c, 24 pts on solved Step 3, 8 pts Other, 8 pts IF)",
-        "first_wrong_step": "R2 (Independent step 1): dismissed_own_evidence / method_shortcut (disqualified by platform as hard-banned Strategy #36)",
-        "second_wrong_step": "R3 (Independent step 2): method_shortcut / method_shortcut (unbanned, 0/19 pts)",
-        "reflexes_logged": [
-          "R257"
-        ],
-        "route": "TARGETED_REBUILD_V5",
-        "lesson": "v4 fixed Review 2 determinism completely (0/896 flips, +CAD 15.32M on Review 2 combo) and passed the automated gate (0.08 strict / 0.47 credited), with Step 2 (HVDC intertie 2SLS) unbanned and stumping cleanly (0/19). However, platform audit disqualified Step 1 (Bank C PMU calibration) as hard-banned Strategy #36, noted Step 3 (shared-bus 3-bank curtailment) did not stump (24/24 credited, R257) and sat near Strategy #29, and awarded 7 free points to standalone Bank C ask 1c. Rebuilding to v5 keeping Step 2 + ETL + Bow Valley world + V(K) dial and replacing Steps 1 and 3 with brand-new open non-closed mechanisms and zero free standalone sub-asks."
-      },
-      {
-        "date": "2026-12-17",
         "architecture": "v5",
-        "single_response": true,
-        "run1_call": "T125 (OFF_CALL vs golden T100)",
-        "run1_score_projected": 35.0,
-        "run1_holistic_v6": 0.35,
-        "run1_holistic_v6_strict": 0.1,
-        "holistic_v6_verdict": "passed",
-        "holistic_v6_score": 5,
-        "counterfactual": 35.0,
-        "hard_steps_missed": "2 of 3 (Step 2 and Step 3, both 0/55 unbanned; Step 1 solved cleanly via 0-96h AR(1) covariance NLS -> R262)",
-        "spread": "lost 3 results (R3, R4, R5) across 2 deep v6 classes (method_shortcut, unfinished_or_dismissed); 0 catches; 0 free-point sub-asks",
-        "first_wrong_step": "R3 (Independent step 2): method_shortcut (OLS with planned HVDC derate as a control instead of 2SLS instrument -> R_net 2,235.9 vs 1,307.1) / method_shortcut",
-        "second_wrong_step": "R4 (Independent step 3): dismissed_own_evidence (misspecified non-feedback factor equation C = C0 + delta*Y, D = D0 - gamma*Y with delta_G2=1 and unphysical negative back-off gamma_G1=-6.04, gamma_G2=-1.87 -> a=0.003581, E_trip(T125)=82,868 vs 124,040; enforcing gamma>=0 blows LRT to 2,031.5 and Ljung profile LRT is 6,990.3 vs 2.32) / unfinished_or_dismissed",
-        "reflexes_logged": [
-          "R262"
+        "files": [
+          "runs/v5_run1.md",
+          "runs/v5_triage.md",
+          "runs/v5_holistic_check_v6.md"
         ],
-        "route": "SUBMIT",
-        "lesson": "Targeted v5 rebuild hit SUBMIT cleanly (Holistic Audit v6 passed score 5, 0.35 substantive / 0.10 strict missing-files, counterfactual 35.0, OFF_CALL T125 vs T100, 0/55 closed strategies, 0 construction tells, 0 free points). Response 1 cracked Step 1 via unprompted 0-96h AR(1) auto/cross-covariance NLS (logged as R262), proving Step 1 uniquely identified, while both unbanned hard Steps 2 (HVDC 2SLS) and 3 (Ljung 1974 4-mode closed-loop FIML) stumped cleanly and remain necessary and insufficient."
+        "date": "2026-12-18",
+        "reason": "Review 1 Duplicate Send-Back (2d026b3c): repeated Gen-2 policy-PDF + 3 disjoint simulated estimator-trick streams (SOBI/2SLS/Ljung) + tier-table substitution recipe; permanently retired and superseded by Architecture v6 full rebuild."
       }
     ]
   },
   "notes": "v5 RUNS triaged -> SUBMIT (2026-12-17): Holistic Audit v6 passed (score 5, Run 1 0.35 substantive / 0.10 strict, 0 failed checks, 0/55 closed strategies); run-triage SUBMIT (35.0 projected / 35.0 counterfactual, OFF_CALL T125 vs T100, 2 of 3 unbanned hard steps missed). Logged R262 reflex for Step 1, emitted quote-asserted '## How is each model stumped?' block in submission.md (stump_block_check PASS 1,294 words, figures_check PASS 228/228). Ready for platform submission confirmation.",
-  "portal_id": "2d026b3c-65e4-403c-9a40-4bccaac5c1f0"
+  "portal_id": "2d026b3c-65e4-403c-9a40-4bccaac5c1f0",
+  "portfolio_audit_exit": 0
 }

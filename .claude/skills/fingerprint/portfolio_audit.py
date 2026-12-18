@@ -1060,6 +1060,40 @@ def evaluate(task_arg, enforce_all=False, peers=None):
                 "replace this step with a genuinely different analytical mechanism outside all closed Fellow-ID concept families",
             )
 
+    # 8. Disguised Gen-1 coded-unit x 3-parallel-same-unit-additive-tracks detector (independent of card label!)
+    note_txt_cur = _read_text(_task_dir(task_arg) / "DESIGN_NOTE.md")
+    sc_sec = _section(note_txt_cur, "Stump core")
+    ind_sec = _section(note_txt_cur, "Independent steps")
+    coded_members = sorted(set(re.findall(r"^\|\s*([A-Z]{2,5}(?:[-_][A-Z0-9]{1,4})?)\s*\|", sc_sec, re.M)))
+    coded_members = [m for m in coded_members if m not in ("STEP", "ROUTE", "CALL", "LINE", "PASS", "FAIL", "TOTAL")]
+    if 4 <= len(coded_members) <= 10 and ind_sec:
+        step_rows = [
+            l for l in ind_sec.splitlines()
+            if l.strip().startswith("|") and re.search(r"independent\s+step\s*\d+", l, re.I)
+        ]
+        # Count how many independent steps repeat >=4 of the same coded members across parallel rows
+        parallel_coded_steps = [
+            l for l in step_rows
+            if sum(1 for cm in coded_members if re.search(r"\b" + re.escape(cm) + r"\b", l)) >= min(4, len(coded_members))
+        ]
+        comb_line = ""
+        m_c = re.search(r"Combine:(.{0,400})", ind_sec + "\n" + sc_sec, re.I | re.S)
+        if m_c:
+            comb_line = m_c.group(1)
+        has_additive_per_unit = bool(re.search(
+            r"(?:\b[A-Za-z_]\w*_[ui]\s*[\+\-]\s*[A-Za-z_]\w*_[ui]\s*[\+\-]\s*[A-Za-z_]\w*_[ui]|"
+            r"\(\s*[A-Za-z_]\w*\s*\+\s*[A-Za-z_]\w*\s*\+\s*[A-Za-z_]\w*\s*\)|"
+            r"\bS1[_u]*\s*\+\s*S2[_u]*\s*\+\s*S3[_u]*\b)",
+            comb_line,
+        ))
+        if len(parallel_coded_steps) >= 3 and has_additive_per_unit:
+            add(
+                "BLOCK", "portfolio.coded_unit_parallel_additive_grid",
+                "disguised Gen-1 coded-unit additive grid: %d coded units (%s) scored across %d parallel per-unit additive tracks (%s)"
+                % (len(coded_members), ", ".join(coded_members[:5]), len(parallel_coded_steps), prof["signature"]["combine_archetype"]),
+                "replace the coded-unit x 3-parallel-additive-tracks grid with ONE integrated asymmetric system and heterogeneous non-additive step outputs",
+            )
+
     return {
         "profile": prof,
         "nearest": [

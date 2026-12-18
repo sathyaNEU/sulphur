@@ -1,117 +1,73 @@
 {
   "task": "ag_task13",
-  "project": "sulfur",
-  "architecture": "v5",
-  "doctrine": "v6-2026-12-07",
-  "depth_level": 5,
-  "drawn": "2026-12-13",
-  "updated": "2026-12-17",
+  "architecture": 6,
+  "drawn": "2026-12-18",
   "domain": "energy-systems-utilities",
-  "subdomain": "grid-reliability-outage-analysis",
-  "client_domain": "energy-systems-utilities",
-  "client_subdomain": "grid-reliability-outage-analysis",
-  "niche": "Bow Valley Hydrogen and Storage Corp. single-facility 2028 AESO Firm Fast Frequency Response discrete MW contract dial sizing from multi-lag Gaussian SOBI unmixing of net feeder export and glycol cooling-manifold heat rejection, 2025-2027 AESO clearing feeds with scheduled HVDC intertie maintenance outages, and 4-mode EMS proportional governor gain-switching closed-loop forced curtailment conformed through a 1,650-line production SCADA ETL pipeline",
+  "subdomain": "distribution-losses-energy-balance",
   "objective": "etl",
-  "shape": "03",
-  "answer_shape": "schedule-capacity",
-  "weight": "modeling",
+  "analysis_type": "etl",
+  "shape": "07",
+  "answer_shape": "reconciled-table",
+  "weight": "assembly",
   "chain_signature": [
     "assembly-reconciliation",
     "missingness-measurement",
-    "causal-reasoning",
-    "modeling",
+    "framing",
+    "decomposition-attribution",
+    "validation",
     "synthesis"
   ],
-  "results": [
-    "R1: Conformed 2025-2027 Bow Valley net bank power metering, AESO hourly clearing exports, DCS hourly curtailment logs, and plant dispatch telemetry via the 1,650-line staging ETL pipeline (10 pts IF)",
-    "R2: Effective continuous fast-ramp headroom via multi-lag Gaussian SOBI temporal unmixing of net bank export and glycol cooling-manifold heat rejection: Bank A 40.76 MW, Bank B 43.44 MW, Bank C 39.87 MW, Facility C_eff 124.07 MW (Step 1 hard, S1, 25 pts)",
-    "R3: Projected 2028 annual net AESO FFR clearing margin under +240 MW merchant BESS additions via 2SLS instrumented by scheduled HVDC intertie maintenance derates: Low-Wind 187.2 CAD/MWh, Moderate-Wind 148.1 CAD/MWh, High-Wind 115.4 CAD/MWh, R_net 1,307.1 CAD k/MW-yr (Step 2 hard, S2, 25 pts)",
-    "R4: Open-loop annual forced curtailment exposure via Ljung (1974) 4-mode EMS proportional governor gain-switching closed-loop Gaussian FIML: E_trip(T025) 29,115 MWh/yr, E_trip(T100) 100,309 MWh/yr, E_trip(T125) 124,040 MWh/yr (Step 3 hard, S3, 25 pts)",
-    "R5: Three distinct non-backtest structural diagnostics: multi-lag SOBI thermal-export eigenvector ratios with cold-standby zero-offset verification, first-stage/reduced-form intertie derate IV vs Wu-Hausman endogeneity test, and 4-mode Ljung closed-loop overidentification LRT vs zero-mean-shift 2SLS and Rigobon/varying-slope LRT rejection (support)",
-    "R6: Commit to the 100 MW 2028 Firm FFR bid tier (T100, CAD 31.81M expected net annual value), rejecting 25, 50, 75, 125, and 150 MW (REC, 15 pts)"
-  ],
-  "decision_type": "dial_setting",
-  "answer_unit": "named_option",
-  "scoring_unit": "other",
-  "answer": "Commit Bow Valley Hydrogen and Storage Corp. to the 100 MW 2028 Firm Fast Frequency Response bid tier (T100) with AESO, rejecting the 25, 50, 75, 125, and 150 MW bid blocks.",
-  "answer_source": "ag_task13/generator/core.py seed 132028 (confirmed Level 5 PASS across 5/5 seeds, 0/1,152 internal Cartesian flips across 12 S1 x 8 S2 x 12 S3 defensible estimators)",
   "gap": [
-    "population",
-    "time"
+    "time",
+    "rule"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
-    "G9",
-    "G6",
-    "G10"
+    "G2",
+    "G19",
+    "G7"
   ],
-  "gate_g": "forecasting",
-  "calibration_form": "none",
-  "context_artifact": "filed_model",
-  "stump_strategy": "other",
-  "decisive_rule_filed": false,
-  "official_decoy": false,
-  "validated_decoy": false,
-  "stump_class": "analytical",
-  "analyst_test": "After conforming all Bow Valley SCADA, AESO clearing, DCS curtailment, and plant dispatch telemetry cleanly through the staging ETL, a careful analyst reads net bank feeder export at face value (80.46 MW) or applies orthogonal PCA to (P_net, H_cool) (83.72 MW) without multi-lag Gaussian SOBI temporal unmixing (flipping T100 down to T075), fits OLS/GAM on competing FFR supply without instrumenting supply endogeneity via scheduled HVDC intertie maintenance derates (attenuating the merit-order slope 5x while retaining a plausible negative sign and R^2=0.560, overstating 2028 R_net at 2,240.7 CAD k/MW-yr and flipping T100 up to T125), and fits pooled or per-mode OLS/spline on hourly curtailment vs plant dispatch (passing clean Gaussian residual and CV checks with R^2=0.502 while missing 4-mode closed-loop proportional governor feedback, understating E_trip(T125) at 90,499 MWh/yr and flipping T100 up to T125), landing on T075 and scoring 10/100.",
-  "domain_test": "Every step is native Alberta green-hydrogen and grid-forming BESS Fast Frequency Response engineering: multi-lag SOBI temporal unmixing of net bidirectional feeder export and shared glycol cooling-manifold heat rejection behind a 240 kV revenue meter, 2SLS merit-order estimation of AESO FFR clearing prices using scheduled multi-day BC/MATL/Sask HVDC intertie maintenance derates ahead of +240 MW of 2028 merchant BESS entry, and Ljung (1974) closed-loop proportional load-governor gain-switching identification across four scheduled EMS firmware damping modes to recover open-loop firm-commitment curtailment.",
-  "layer2_family": "allocation_constraints",
-  "layer2_pattern": "own:alberta_hydrogen_ffr_dial_sobi_iv_ljung_closed_loop",
-  "layer1": [
-    "16-bit Modbus sequence rollover across Alberta America/Edmonton DST transitions guarded by a load-bearing 1-line staging ETL sequence-clock realignment",
-    "mixed Canadian YYYY/MM/DD and ISO-8601 timestamps plus mixed kW/MW bank power readings",
-    "non-operational pre-commissioning DRY_RUN_ABORT and BENCH_DIAG rows excluded per AESO Bilateral Schedule BV-FFR-2028",
-    "five-format industrial pack (CSV, NDJSON glycol calorimeter logs, SQLite EMS governor schedule, XLSX bid envelope, PDF tariff) plus three unlabelled plant engineering distractors"
-  ],
-  "stakeholder_role": "Commercial Power Market and Dispatch Lead",
-  "role_family": "procurement_lead",
-  "forum": "committee_or_panel",
-  "forcing_event": "purchase_order_or_contract",
-  "org_family": "other",
+  "gate_g": "etl_conformance",
+  "decision_type": "conformed_dataset",
+  "answer_unit": "dataset",
+  "calibration_form": "physical_verification",
+  "context_artifact": "operations_log",
+  "role_family": "finance_controller",
+  "stakeholder_role": "Director of Regulatory Energy Accounting, Wabash Basin Municipal Power Agency",
+  "forum": "regulator_or_inspector",
+  "forcing_event": "statutory_or_regulatory_filing",
+  "org_family": "cooperative_or_member_body",
   "opening_move": "question-first",
-  "question_form": "which",
+  "question_form": "what",
+  "scoring_unit": "per certified output",
+  "stump_class": "analytical",
+  "stump_strategy": "other",
+  "layer2_family": "field_method",
+  "layer2_pattern": "own:energy-balance-conformance-triple",
   "deliverables": [
-    "bow_valley_2028_ffr_bid.json",
-    "bow_valley_2028_ffr_sizing.xlsx",
-    "bow_valley_2028_ffr_pipeline.py"
+    "wbmpa_h2_2027_filing_conformance.csv",
+    "wbmpa_h2_2027_conformance_etl.py",
+    "wbmpa_h2_2027_rate_audit.xlsx"
   ],
-  "world": {
-    "organisation": "Bow Valley Hydrogen and Storage Corp.",
-    "geography": "Alberta, Canada (Strathmore corridor, AESO market)",
-    "currency": "CAD",
-    "org_type": "grid-coupled green hydrogen electrolysis and LFP battery storage facility",
-    "as_of": "2028-01-12",
-    "invented_names": [
-      "Bow Valley Hydrogen and Storage Corp.",
-      "Schedule BV-FFR-2028"
-    ],
-    "people": [
-      "Mary Martinez",
-      "William McDonald",
-      "Patricia Young",
-      "Donna Rodriguez",
-      "Krystal Robbins",
-      "Jessica Simmons",
-      "Richard Bentley",
-      "Andrew Castillo",
-      "Trevor Patel",
-      "Hannah Brooks",
-      "Colin Fraser",
-      "Nadia Kowalski"
-    ]
+  "shell": {
+    "question form": "what",
+    "second-sentence opener": "the",
+    "deliverable set": "xlsx"
   },
-  "spine": {
-    "file": "aeso_ffr_clearing_hourly_2025_2027.csv",
-    "rows": 26280,
-    "entity": "one hourly AESO Fast Frequency Response clearing observation",
-    "grain": "settlement_hour_utc",
-    "source": "synthetic"
-  },
-  "driver": "Selecting one optimal discrete capacity-commitment dial for a single industrial flexibility plant under a nonlinear shortfall-penalty Newsvendor objective turns on three heterogeneous estimation steps in distinct units: multi-lag Gaussian SOBI temporal unmixing of net feeder export and glycol cooling heat rejection across all three banks (MW), instrumenting endogenous merchant power-market supply with scheduled HVDC intertie maintenance derates via 2SLS before pricing 2028 battery additions (CAD per MW-year), and Ljung (1974) multi-mode closed-loop controller-gain-switching identification across four scheduled EMS firmware damping modes to recover open-loop forced curtailment energy (MWh per year).",
-  "driver_concrete": "Bow Valley Hydrogen and Storage commits to the 100 MW 2028 AESO Firm FFR bid tier (CAD 31.81M net annual value) rather than 25, 50, 75, 125, or 150 MW.",
-  "stump": "Careful solvers understate gross fast-ramp headroom via face-value net feeder export or orthogonal PCA ignoring behind-the-meter liquefaction draw in shared cooling heat rejection (S1, flipping to T075), overstate 2028 clearing margin via endogenous OLS on competing FFR supply ignoring scheduled HVDC intertie maintenance instruments (S2, flipping to T125), and understate open-loop forced curtailment via pooled or per-mode OLS/spline ignoring 4-mode closed-loop proportional governor feedback where 2SLS and Rigobon/Lewbel IV both fail (S3, flipping to T125), landing on T075 and scoring 10/100.",
+  "lineage_shells": [
+    {
+      "question form": "which",
+      "second-sentence opener": "settlement",
+      "deliverable set": "csv+py+xlsx"
+    },
+    {
+      "question form": "which",
+      "second-sentence opener": "commercial",
+      "deliverable set": "json+py+xlsx"
+    }
+  ],
   "lineage": [
     {
       "architecture": "v1",
@@ -226,61 +182,101 @@
           "unused_distractor"
         ]
       }
-    }
-  ],
-  "lineage_shells": [
+    },
     {
-      "question form": "which",
-      "second-sentence opener": "settlement",
-      "deliverable set": "csv+py+xlsx"
+      "architecture": 5,
+      "retired": "2026-12-18",
+      "why": "Portal review 1 return (2d026b3c): repeated Gen-2 policy-PDF + 3 disjoint simulated estimator-trick streams (SOBI/2SLS/Ljung) + tier-table factory recipe; retired permanently and rebuilt from scratch as v6.",
+      "domain": "energy-systems-utilities",
+      "objective": "etl",
+      "driver": "Selecting one optimal discrete capacity-commitment dial for a single industrial flexibility plant under a nonlinear shortfall-penalty Newsvendor objective turns on three heterogeneous estimation steps in distinct units: multi-lag Gaussian SOBI temporal unmixing of net feeder export and glycol cooling heat rejection across all three banks (MW), instrumenting endogenous merchant power-market supply with scheduled HVDC intertie maintenance derates via 2SLS before pricing 2028 battery additions (CAD per MW-year), and Ljung (1974) multi-mode closed-loop controller-gain-switching identification across four scheduled EMS firmware damping modes to recover open-loop forced curtailment energy (MWh per year).",
+      "mechanisms": [
+        "net_feeder_export_vs_glycol_heat_rejection_gaussian_sobi_unmixing",
+        "aeso_bess_supply_endogeneity_instrumented_by_scheduled_intertie_derates",
+        "ems_proportional_governor_firmware_gain_switching_closed_loop_curtailment"
+      ],
+      "lessons": [
+        "gaussian_temporal_sobi_unmixing",
+        "endogenous_supply_instrument",
+        "closed_loop_controller_gain_switching"
+      ]
     }
   ],
-  "differentiation": {
-    "task10": "Task 10 projects a nine-site paid moderation pool from volunteer community survival by tenure; ag_task13 v5 sets a single-plant discrete 2028 AESO FFR commitment dial combining Gaussian temporal SOBI unmixing, 2SLS HVDC intertie supply IV, and 4-mode Ljung closed-loop governor gain-switching.",
-    "task29": "Task 29 sizes multi-region service allocations under additive volume channels; ag_task13 v5 optimizes one industrial green-hydrogen/BESS plant's discrete 2028 power-market FFR bid tier using heterogeneous MW, CAD k/MW-yr, and MWh/yr steps.",
-    "task13": "Task 13 diagnoses regional 69 kV overhead feeder faults across geographic sections; ag_task13 v5 sizes one industrial hydrogen-and-BESS facility's discrete AESO FFR contract dial via a nonlinear Newsvendor objective combining Gaussian SOBI thermal-power unmixing, 2SLS intertie-derate supply IV, and 4-mode closed-loop governor gain-switching.",
-    "task28": "Task 28 schedules multiple desalination trains for membrane overhaul; ag_task13 v5 optimizes a single facility's discrete power-market reserve bid tier under heterogeneous MW, CAD/MW-yr, and closed-loop curtailment steps.",
-    "ag_task12": "ag_task12 v9 bids on six regional SME credit lots by summing credit losses against lot hurdles; ag_task13 v5 sets a single-plant 2028 AESO FFR commitment dial using non-additive Newsvendor shortfall valuation, Gaussian SOBI unmixing, 2SLS merchant-supply IV, and Ljung closed-loop governor gain-switching.",
-    "ag_task14": "ag_task14 v2 selects two of five FY2028 DER remediation programs in New Zealand under a NZD 1.40M cap; ag_task13 v5 sets a single-facility Alberta 2028 AESO FFR capacity dial via Gaussian SOBI unmixing, 2SLS intertie-derate supply IV, and Ljung closed-loop governor gain-switching."
+  "niche": "Single integrated Indiana municipal electric power agency semi-annual distribution energy-balance, power-cost tracker, DER tariff settlement, and FERC wheeling-loss conformance filing",
+  "driver": "One integrated municipal utility energy-balance and rate true-up filing clears non-additive statutory ratios only when staggered billing routes are calendarized by rate-class AMI daily shapes, behind-the-meter DER accounts are reclassified for tariff grandfathering forfeiture with unbundled wholesale export inversion and credit-bank rollovers, and asymmetric 69 kV subtransmission losses are solved via hourly AC power flow across signed co-flow/counter-flow wheeling and autumn outages.",
+  "driver_concrete": "WBMPA conforms H2 2027 wholesale supply, 67 staggered CIS retail routes, 318 DER tariff accounts, and one asymmetric 7-bus, 9-branch 69 kV regional loop (Lafayette North through Meadow Lake) to certify four heterogeneous statutory filing determinations: PCA_Tracker_Rate (+$0.06/MWh inside [-$1.00, +$1.00]), DER_Cost_Shift_Ratio (2.77% >= 2.25%), Coop_Wheeling_Loss_Surcharge ($2.97/MWh >= $2.35/MWh), and Agency_Native_UFE_Rate (2.19% inside [1.00%, 3.00%]).",
+  "analyst_test": "A careful analyst who resolves MISO S105 restatements and EST clocks, prorates 67 staggered CIS routes uniformly by calendar days, classifies 318 DER accounts by original pre-2022 interconnection date while dividing bundled rider credits by flat average LMP, and adds separate base-plus-wheeling 69 kV losses misclassifies DER Cost-Shift (0.73% vs 2.77%), Co-op Wheeling Surcharge ($0.81 vs $2.97), and Native UFE (8.06% vs 2.19%), earning 10/100 (and 18/100 under the rigorous standard route).",
+  "domain_test": "Every step turns on real North American electric utility engineering and state commission rate-case accounting: rate-class AMI load-shape calendarization of staggered CIS cycles across winter heating vs industrial retooling transitions, Indiana SEA 309 / IURC EDG instantaneous hourly export vs Legacy NEM grandfathering forfeiture, and 7-bus 69 kV AC Newton-Raphson co-flow/counter-flow wheeling power flow across autumn line outages; swapping utility nouns breaks every physical equation and tariff ratio.",
+  "spine": {
+    "entity": "billing_route_cycle_and_subtransmission_bus_hour",
+    "grain": "rate_class_route_cycle_and_7bus_hourly_scada",
+    "file": "cis_standard_billing_2026_2028.csv",
+    "rows": 19412,
+    "source": "process_mirror: unified single-agency Indiana municipal electric utility operational database calibrated to MISO Zone 6 LMP, IEEE 69 kV ACSR impedances, and Indiana SEA 309 EDG/NEM tariffs"
   },
-  "skeleton": {
-    "decision_form": "dial_or_cap_setting",
-    "answer_pattern": "each_correction_alone_flips",
-    "combination_structure": "stochastic_newsvendor_contract_sizing",
-    "lessons": [
-      "gaussian_temporal_sobi_unmixing",
-      "endogenous_supply_instrument",
-      "closed_loop_controller_gain_switching"
-    ],
-    "mechanisms": [
-      "net_feeder_export_vs_glycol_heat_rejection_gaussian_sobi_unmixing",
-      "aeso_bess_supply_endogeneity_instrumented_by_scheduled_intertie_derates",
-      "ems_proportional_governor_firmware_gain_switching_closed_loop_curtailment"
-    ],
-    "detection": [
-      "second_source_at_other_grain",
-      "layout_or_physics",
-      "natural_experiment_in_record"
-    ],
-    "moves": [
-      "sobi_lagged_covariance_unmixing",
-      "instrument_outside_shock",
-      "ljung_gain_switching_closed_loop_mle"
-    ],
-    "file_roles": [
-      "governing_standard",
-      "primary_record",
-      "second_grain_source",
-      "schedule_or_plan",
-      "reference_register",
-      "unused_distractor"
+  "layer1": [
+    "MISO S7/S55/S105 settlement restatement vintages reconciled to canonical S105 wholesale statements",
+    "EST/EDT daylight-saving alignment and organic 2.3-3.2% SCADA/AMI telemetry dropout handling across 19-month extracts",
+    "utility engineering distractors (wbmpa_pole_attachment_joint_use_2027.tsv, miso_zone6_ancillary_regulation_clearing_2027.json, wbmpa_substation_oil_dga_lab_tests_2027.xlsx) excluded by scope"
+  ],
+  "world": {
+    "organisation": "Wabash Basin Municipal Power Agency (WBMPA)",
+    "geography": "Central and Northern Indiana, USA (MISO Zone 6)",
+    "currency": "USD",
+    "period": "H2 2027 (2027-07-01 to 2027-12-31 EST) inside 19-month operational archive (2026-07-01 to 2028-01-31 EST)",
+    "people": [
+      "Curtis Halvorsen",
+      "Diane Whitaker",
+      "Gerald Paddock",
+      "Valerie Ostrowski",
+      "Marilyn Novak",
+      "Wayne Taggart"
     ]
   },
-  "notes": "v5 targeted rebuild (2026-12-17): keeps Bow Valley world, 1,650-line SCADA ETL pipeline, T025..T150 Newsvendor valuation curve V(K), and live-proven unbanned Step 2 (HVDC intertie maintenance 2SLS), while replacing v4 Step 1 (Bank C PMU calibration banned as Strategy #36) with gaussian_temporal_sobi_unmixing (all 3 banks affected, zero free-point sub-asks, 12 SOBI variants tightly agreeing) and v4 Step 3 (shared-bus 3-bank curtailment solved as R257 / near Strategy #29) with closed_loop_controller_gain_switching (Ljung 1974 4-mode closed-loop Gaussian FIML rejecting Rigobon by 49.0 LRT and varying-slope dual model by 6,015 LRT, 0/1,152 Cartesian flips, 5/5 seeds Level 5 PASS).",
-  "registered": "2026-12-13T15:36:00Z",
-  "shell": {
-    "question form": "which",
-    "second-sentence opener": "commercial",
-    "deliverable set": "json+py+xlsx"
-  }
+  "skeleton": {
+    "decision_form": "go_hold_stop_on_figure",
+    "combination_structure": "multiplicative_or_ratio_composition",
+    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+    "step_kinds": [
+      "reconciliation_or_entity_linkage",
+      "definition_or_measurement_judgment",
+      "model_or_estimator_choice"
+    ],
+    "lessons": [
+      "staggered_billing_cycle_class_load_calendarization",
+      "tariff_grandfathering_forfeiture_and_edg_rider_inversion",
+      "ac_loop_flow_superposition_wheeling_loss_replay"
+    ],
+    "mechanisms": [
+      "rate_class_ami_daily_profile_calendarization_of_67_staggered_cis_routes",
+      "iurc_cause_46182_forfeiture_and_dr_unbundled_edg_credit_inversion_on_318_ders",
+      "seven_bus_asymmetric_69kv_ac_power_flow_incremental_wheeling_outage_model"
+    ],
+    "moves": [
+      "class_profile_billing_cycle_calendarization",
+      "forfeiture_classification_and_unbundled_edg_inversion",
+      "hourly_ac_newton_raphson_outage_loop_replay"
+    ],
+    "file_roles": [
+      "primary_record",
+      "governing_standard",
+      "notes_file_or_email",
+      "second_grain_source",
+      "panel_or_survey_sample",
+      "reference_register",
+      "event_timeline",
+      "unused_distractor"
+    ],
+    "detection": [
+      "record_time_against_event_time",
+      "document_defines_estimand",
+      "measurement_at_another_network_point"
+    ]
+  },
+  "decisive_rule_filed": false,
+  "official_decoy": false,
+  "validated_decoy": false,
+  "notes": "Single integrated asymmetric 7-bus Indiana municipal power agency (zero coded-unit grid, zero additive MWh channel sums): Step 1 reconciliation_or_entity_linkage (MWh retail calendarization), Step 2 definition_or_measurement_judgment (USD/MWh Cause 46182 DER accounting), Step 3 model_or_estimator_choice (honestly declared ONLY modeling step: 7-bus 69 kV AC Newton-Raphson wheeling loss model) combined non-additively into four heterogeneous statutory filing determinations.",
+  "stump": "Reflex route files PCA +$0.88/MWh (Rollover), DER Cost-Shift 0.73% (Standard Recovery vs Re-Pricing), Co-op Wheeling Surcharge $0.81/MWh (Base Schedule vs FERC Reopener), and Agency Native UFE 8.06% (Mandatory Audit vs Conformed), misclassifying three of four statutory determinations and earning 10/100 on the v6 rubric.",
+  "registered": "2026-12-18T16:55:01Z"
 }

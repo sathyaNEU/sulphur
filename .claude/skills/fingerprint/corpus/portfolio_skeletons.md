@@ -211,28 +211,6 @@ Covers EVERY Approved, Submitted, Returned, RUNS, and active READY build so NO r
   - **Step 2** (`declared=None`, `actual=other_analytical`): e patient identity policy caps automatic false merges at one per 2,000
   - **Step 3** (`declared=None`, `actual=other_analytical`): the reviewer's own account of what the runs did (they reproduced
 
-### task33 v10 [RUNS] — `physical-environmental-sciences` / `data-quality-monitoring`
-- **Decision & Combine:** form=`timing_or_schedule_choice` | combo=`multi_period_trajectory_or_timing` | actual_combine=`budget_allocation_or_schedule` | deliv=`aurc_recalibration_trajectory.xlsx, aurc_recalibration_schedule.csv, aurc_recalibration_brief.pptx`
-- **Question:** When between 2027-Q4 and 2030-Q2 should the Andean University Radiometry Consortium (AURC) run its next network-wide recalibration to minimize annualized QA cost across its six Chilean sites? AURC's budget system loads t
-- **Abstract driver:** Pinning AURC's 2029-Q1 primary radiometer recalibration quarter turns on jointly resolving multi-layer cavity-window fouling transmission under automated shutter curtailment and closed-loop guard-heater servo feedback (two-stage non-separable Ackerberg-Caves-F
-- **Pack & Hygiene:** doc=`policy_pdf_plus_param_file` | data=`synthetic_disjoint_streams` | roles=`governing_standard, primary_record, second_grain_source, event_timeline, schedule_or_plan, unused_distractor` | layer1=early-2022 mW_cm2 unit block in spectral_irradiance_residual; mid-2024 SQLite schema cutover in pyranometer_dome_calibrati; local Chilean UTC-04:00 timestamps in station_battery_reserv
-- **Skeleton lessons / moves / detection:** lessons=`ackerberg_caves_frazer_markov_transmission, structural_quantile_ivqr_scale_shift, dated_cause_by_own_metric` | moves=`nonseparable_acf_markov_inversion, chernozhukov_hansen_ivqr_inversion, changepoint_on_own_metric, variant_sweep_holds_call` | det=`naive_depends_on_what_it_should_not, second_source_at_other_grain, onset_order_against_own_norm`
-  - **Step 1** (`declared=reconciliation_or_entity_linkage`, `actual=reconciliation_linkage`): Independent step 1: Annualized primary spectral-tracker fault hours by originating observatory
-  - **Step 2** (`declared=attribution_or_causal_analysis`, `actual=estimator_recovery`): Independent step 2: Planned-schedule structural 90th-percentile broadband pyranometer drift by observatory
-  - **Step 3** (`declared=model_or_estimator_choice`, `actual=estimator_recovery`): Independent step 3: Quarterly BSRN continuous-duty cavity-watchdog dispatches by observatory
-- **Concept families:** `acf_production_function_ivqr`
-
-### task40 v1 [RUNS] — `product-analytics` / `forecasting`
-- **Decision & Combine:** form=`rank_n_name_one` | combo=`policy_dial_or_rule_optimization` | actual_combine=`tier_or_dial_substitution` | deliv=`fy2027_allowance_dial_forecast.csv, fy2027_canvas_automate_rollout_model.xlsx`
-- **Question:** What monthly Product Ops free-tier run allowance should Vervain Collaborative Cloud set for the FY2027 Canvas Automate rollout to maximize forecasted FY2027 net incremental recurring margin across eligible multi-departme
-- **Abstract driver:** Ranking four candidate FY2027 commercial allowance packages on multiplicative net recurring margin fails whenever two or more of cross-department strategic spillover attribution, two-error smeared-kink tariff surplus estimation, and two-sided inaction-band pai
-- **Pack & Hygiene:** doc=`policy_pdf_plus_param_file` | data=`synthetic_disjoint_streams` | roles=`primary_record, second_grain_source, governing_standard, quotes_or_costs, panel_or_survey_sample, unused_distractor` | layer1=multi-sheet enterprise rate-card workbook mixing monthly and; tab-delimited analytics warehouse rollout history joined to ; quarterly revenue-operations amendment ledger and onboarding
-- **Skeleton lessons / moves / detection:** lessons=`simultaneous_binary_game_complementarity_equilibrium, two_error_smeared_kink_tariff_surplus_inversion, two_sided_ss_band_first_passage_renewal` | moves=`tamer_four_region_bvn_equilibrium_mle, burtless_hausman_two_error_kink_mle, two_sided_ss_peclet_inversion_renewal_pde` | det=`naive_ignores_what_it_should_depend_on, second_source_at_other_grain, layout_or_physics`
-  - **Step 1** (`declared=attribution_or_causal_analysis`, `actual=estimator_recovery`): Independent step 1: FY2027 active dual-team adopting workspaces under decoupled Product Ops allowance caps
-  - **Step 2** (`declared=model_or_estimator_choice`, `actual=estimator_recovery`): Independent step 2: FY2027 paid Unlimited Automation Pack upgrade conversion rates
-  - **Step 3** (`declared=decision_or_tradeoff_analysis`, `actual=estimator_recovery`): Independent step 3: FY2027 paid-year billed-seat expansion multipliers
-- **Concept families:** `first_passage_ss_renewal`, `notch_or_kink_bunching_friction`, `simultaneous_binary_game_equilibrium`
-
 ### ag_task1 v6 [RUNS] — `quantitative-finance` / `forecasting`
 - **Decision & Combine:** form=`dial_or_cap_setting` | combo=`policy_dial_or_rule_optimization` | actual_combine=`tier_or_dial_substitution` | deliv=`pinheiros_2027_capacity_model.xlsx, pinheiros_2027_capacity_committee_deck.pptx`
 - **Question:** How much 2027 assets under management should Pinheiros Asset Management commit as the capacity ceiling for Pinheiros IBrX-Alpha Master FIM? Size the mandate's projected 2027 net risk-adjusted return across its authorized
@@ -322,17 +300,6 @@ Covers EVERY Approved, Submitted, Returned, RUNS, and active READY build so NO r
   - **Step 1** (`declared=reconciliation_or_entity_linkage`, `actual=reconciliation_linkage`): Independent step 1: Standalone pilot gross active return and stripped omnibus cross-subsidy
   - **Step 2** (`declared=attribution_or_causal_analysis`, `actual=other_analytical`): Independent step 2: Causal FY2027 scale-up execution and cross-stock market impact drag
   - **Step 3** (`declared=model_or_estimator_choice`, `actual=other_analytical`): Independent step 3: Forward FY2027 physical cross-sectional dispersion and 95% active-return half-width
-
-### ag_task13 v5 [RETURNED] — `energy-systems-utilities` / `etl`
-- **Decision & Combine:** form=`dial_or_cap_setting` | combo=`stochastic_newsvendor_contract_sizing` | actual_combine=`tier_or_dial_substitution` | deliv=`bow_valley_2028_ffr_bid.json, bow_valley_2028_ffr_sizing.xlsx, bow_valley_2028_ffr_pipeline.py`
-- **Question:** Which 2028 firm Fast Frequency Response commitment tier should Bow Valley Hydrogen and Storage lock in with AESO? Commercial dispatch needs a JSON bid summary to file the chosen block and supporting plant and market econ
-- **Abstract driver:** Selecting one optimal discrete capacity-commitment dial for a single industrial flexibility plant under a nonlinear shortfall-penalty Newsvendor objective turns on three heterogeneous estimation steps in distinct units: multi-lag Gaussian SOBI temporal unmixin
-- **Pack & Hygiene:** doc=`policy_pdf_plus_param_file` | data=`production_mirror_coupled` | roles=`governing_standard, primary_record, second_grain_source, schedule_or_plan, reference_register, unused_distractor` | layer1=16-bit Modbus sequence rollover across Alberta America/Edmon; mixed Canadian YYYY/MM/DD and ISO-8601 timestamps plus mixed; non-operational pre-commissioning DRY_RUN_ABORT and BENCH_DI
-- **Skeleton lessons / moves / detection:** lessons=`gaussian_temporal_sobi_unmixing, endogenous_supply_instrument, closed_loop_controller_gain_switching` | moves=`sobi_lagged_covariance_unmixing, instrument_outside_shock, ljung_gain_switching_closed_loop_mle` | det=`second_source_at_other_grain, layout_or_physics, natural_experiment_in_record`
-  - **Step 1** (`declared=None`, `actual=estimator_recovery`): Independent step 1: Effective continuous fast-ramp headroom (MW)
-  - **Step 2** (`declared=None`, `actual=other_analytical`): Independent step 2: Projected 2028 annual net AESO FFR clearing margin (CAD k/MW-yr)
-  - **Step 3** (`declared=None`, `actual=estimator_recovery`): Independent step 3: Open-loop annual forced curtailment exposure (MWh/yr)
-- **Concept families:** `blind_source_unmixing_or_deconvolution`, `closed_loop_feedback_control`, `supply_endogeneity_2sls_iv`
 
 ### ag_task15 v2 [RETURNED] — `product-analytics` / `opportunity-sizing-decision`
 - **Decision & Combine:** form=`go_hold_stop_on_figure` | combo=`counterfactual_or_program_verdict` | actual_combine=`gate_band_go_hold_stop` | deliv=`hearthline_fy2027_relaunch_model.xlsx, hearthline_fy2027_metro_equilibrium.csv`
