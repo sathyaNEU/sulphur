@@ -1,0 +1,132 @@
+{
+  "task": "dr_task1",
+  "architecture": "v1",
+  "drawn": "2026-12-18",
+  "registered": "2026-12-18T07:40:00Z",
+  "domain": "quantitative-finance",
+  "subdomain": "portfolio-construction-risk",
+  "objective": "opportunity-sizing-decision",
+  "shape": "13",
+  "answer_shape": "scenarios-flip",
+  "weight": "synthesis",
+  "chain_signature": [
+    "assembly-reconciliation",
+    "causal-reasoning",
+    "modeling",
+    "uncertainty",
+    "synthesis"
+  ],
+  "gap": [
+    "objective",
+    "time",
+    "population"
+  ],
+  "pattern": [
+    "none"
+  ],
+  "generators": [
+    "G3",
+    "G1",
+    "G13"
+  ],
+  "gate_g": "signal_vs_noise_or_hold",
+  "decision_type": "dial_setting",
+  "answer_unit": "currency",
+  "calibration_form": "settled_transaction_ledger",
+  "context_artifact": "planning_thread",
+  "role_family": "research_desk",
+  "stakeholder_role": "Head of Quantitative Portfolio Research, Limmat Education and Heritage Foundation",
+  "org_family": "nonprofit_or_charity",
+  "forum": "executive_team",
+  "forcing_event": "period_close",
+  "scoring_unit": "other",
+  "opening_move": "question-first",
+  "question_form": "whether",
+  "stump_strategy": "other",
+  "stump_class": "analytical",
+  "layer2_family": "estimation_fit",
+  "layer2_pattern": "own:omnibus_cross_impact_asymmetric_vrp_capacity_sizing",
+  "layer1": [
+    "multi-sleeve prime-broker omnibus execution slice linkage with split-adjusted ISIN/SEDOL corporate-action remapping across 2022-2026",
+    "T+2 settlement-lag position reconstruction bridging daily trade blotters to 60 month-end custodian holdings snapshots",
+    "strike-grid OTM put/call boundary alignment and put-call parity forward extraction across Eurex 3m/6m/12m option chains"
+  ],
+  "decisive_rule_filed": true,
+  "official_decoy": false,
+  "validated_decoy": false,
+  "deliverables": [
+    "alpine_capacity_analysis.xlsx",
+    "fy2027_mandate_sizing_deck.pptx"
+  ],
+  "niche": "Institutional Swiss endowment capacity sizing for a live 130/30 systematic Swiss/DACH mid-cap active-extension equity mandate across candidate FY2027 CHF commitment tiers under a 95% lower-confidence-bound return floor",
+  "driver": "Sizing a capital expansion across candidate tiers against a 95% lower-confidence-bound floor fails when analysts take omnibus-booked sleeve returns at face value (embedding pre-arrival average-price fill subsidies and cross-sleeve internal short-locate boxing), fit single-stock slippage curves that omit causally identified peer cross-impact from exogenous sibling-sleeve cash flows, and extrapolate trailing active volatility or flat index implied volatility while missing an asymmetric index-versus-constituent variance-risk-premium surge in forward cross-sectional dispersion.",
+  "stump": "A careful solver reconciles month-end holdings, fits a nonlinear single-stock Almgren-Chriss curve, and scales trailing active SE by flat December 2026 index implied volatility, landing on Authorize CHF 340M (LCB +536.8 bps) instead of the golden Authorize CHF 140M (LCB +270.4 bps; CHF 235M fails at +139.0 bps despite a +470.7 bps point estimate).",
+  "analyst_test": "After cleaning corporate actions, verifying month-end custodian NAV tie-out, fitting multi-factor single-stock nonlinear market impact, and checking flat index implied volatility alongside block-bootstrap active SE, a competent quantitative analyst still authorizes CHF 340M (+536.8 bps LCB) rather than CHF 140M (+270.4 bps LCB).",
+  "domain_test": "Only quantitative portfolio construction and market microstructure couple omnibus prime-broker average-price fill re-attribution, cross-sleeve internal short-locate boxing, Benzaquen-Bouchaud cross-impact identified via exogenous sibling-sleeve cash-flow orders, and Driessen-Maenhout-Vilkov asymmetric index-versus-constituent VRP dispersion deconvolution; swapping nouns outside institutional equity portfolio construction breaks every accounting, execution, and option-pricing identity.",
+  "spine": {
+    "file": "pb_omnibus_executions_2022_2026.csv",
+    "rows": 36400,
+    "entity": "intraday prime-broker execution fill slice across four endowment equity sleeves",
+    "grain": "omnibus fill slice per ticker, trading day, intraday time bucket, and participating sleeve",
+    "source": "process_mirror: unified 2022-2026 Swiss/DACH multi-sleeve endowment trading, custody, stock-loan, and Eurex option operational universe calibrated to empirical SIX/DACH mid-cap turnover, borrow, and dispersion benchmarks"
+  },
+  "world": {
+    "geography": "Switzerland (Zurich; SIX Swiss Exchange, Xetra, Wiener Boerse, Eurex; CHF)",
+    "organisation": "Limmat Education and Heritage Foundation",
+    "people": [
+      "Regula Zbinden",
+      "Kaspar Widmer",
+      "Silvia Hurni",
+      "Beatrice Egger",
+      "Pirmin Bumann"
+    ],
+    "invented_names": [
+      "Limmat Education and Heritage Foundation",
+      "Zuerichsee Custody AG",
+      "Helvetia Prime Services",
+      "Rheinland Clearing Bank",
+      "Alpine Systematic Equity"
+    ]
+  },
+  "skeleton": {
+    "decision_form": "act_if_interval_clears_line",
+    "combination_structure": "single_figure_and_uncertainty_bound",
+    "answer_pattern": "point_says_act_interval_says_no",
+    "step_kinds": [
+      "reconciliation_or_entity_linkage",
+      "attribution_or_causal_analysis",
+      "model_or_estimator_choice"
+    ],
+    "lessons": [
+      "omnibus_fill_and_boxed_borrow_reattribution",
+      "exogenous_flow_cross_impact_attribution",
+      "asymmetric_vrp_implied_dispersion_risk"
+    ],
+    "mechanisms": [
+      "chronological_omnibus_fill_slice_and_internal_short_boxing_subsidy",
+      "exogenous_sibling_sleeve_cashflow_cross_impact_propagator",
+      "driessen_maenhout_vilkov_asymmetric_index_constituent_vrp_dispersion"
+    ],
+    "detection": [
+      "control_total_gap",
+      "natural_experiment_in_record",
+      "second_source_at_other_grain"
+    ],
+    "moves": [
+      "chronological_post_release_fill_and_daily_borrow_replay",
+      "exogenous_peer_flow_cross_impact_tensor_estimation",
+      "asymmetric_index_constituent_vrp_mfiv_dispersion_deconvolution"
+    ],
+    "file_roles": [
+      "primary_record",
+      "second_grain_source",
+      "crosswalk_or_migration_map",
+      "schedule_or_plan",
+      "quotes_or_costs",
+      "notes_file_or_email",
+      "unused_distractor"
+    ]
+  },
+  "differentiation": {},
+  "notes": "Clean-sheet quantitative-finance capacity sizing build (Level 5, 3 independent hard steps of 3 distinct kinds: reconciliation_or_entity_linkage, attribution_or_causal_analysis, model_or_estimator_choice). Zero policy PDF, zero SQLite, zero Gen-1/Gen-2 factory recipe, zero planted model-selection contest."
+}

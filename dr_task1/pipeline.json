@@ -1,0 +1,13 @@
+{
+  "task": "dr_task1",
+  "status": "DESIGN",
+  "doctrine": "throughout",
+  "v4_hardened": true,
+  "architecture": 1,
+  "domain": "quantitative-finance",
+  "subdomain": "portfolio-construction-risk",
+  "objective": "opportunity-sizing-decision",
+  "call": "Authorize the CHF 140 million FY2027 commitment tier (reject CHF 235M, CHF 285M, CHF 340M, and Hold at CHF 84M); 95% LCB +270.4 bps clears the +200 bps floor while CHF 235M (+139.0 bps), CHF 285M (+58.9 bps), and CHF 340M (-37.0 bps) fall below +200 bps despite positive point estimates.",
+  "drawn": "2026-12-18",
+  "resume": "Stage 2 complete; ready for Stage 3 pack generation around generator/core.py"
+}
