@@ -1,7 +1,7 @@
 {
   "task": "ag_task14",
   "architecture": "v14",
-  "status": "READY",
+  "status": "RUNS",
   "doctrine": "throughout",
   "domain": "energy-systems-utilities",
   "subdomain": "grid-reliability-outage-analysis",
@@ -11,8 +11,8 @@
   "core_level": 5,
   "prompt_rewritten": false,
   "leak_verdict": "CLEAN",
-  "determinism_verdict": "DETERMINISTIC",
-  "determinism_disposition": "APPROVE",
+  "determinism_verdict": "NOT_PINNED_POST_RUN",
+  "determinism_disposition": "REDESIGN",
   "containers_gate": "PASS",
   "digests": {
     "prompt_md5": "574339eb7af9dfd2f0892d15a9426dfb",
@@ -20,11 +20,49 @@
     "golden_zip_md5": "024a789cfd5a0afcf3a40936adf21cd6",
     "submission_md5": "153d6b76f8dce6300be3065febc42fc0"
   },
+  "runs": {
+    "single_response": true,
+    "files": [
+      "runs/v14_run1.md"
+    ],
+    "scores": {
+      "run1": null,
+      "triage_estimated": 30.83,
+      "triage_counterfactual": 45.42,
+      "holistic_v6_provisional": 100.0,
+      "holistic_v6_counterfactual": 68.0
+    },
+    "void": [
+      "runs/v12_run1.md"
+    ],
+    "history": [
+      "2026-12-18 v14 Run 1: OFF_CALL MODERATE_DEFICIT / TARGETED_RFP (PRM +9.014%, SF +4.581 GW vs golden +3.23%, +10.39 GW); triage provisional SUBMIT (30.83/45.42) vs Holistic Audit v6 FAILED (determinism: not_pinned on Step 1 face-value queue; gate: 1.00 provisional / 0.68 counterfactual even if pinned; reflexes R267-R269 solved BTF+storage exemption, evening net-load+observed storage dispatch, and 31-yr weather replay P90=96,740 MW); Routes: REDESIGN"
+    ]
+  },
+  "holistic": {
+    "date": "2026-12-18",
+    "mode": "holistic",
+    "report": "runs/holistic_check_v6.md",
+    "correctness": "passed",
+    "determinism": "not_pinned",
+    "gate_run1_provisional": 1.0,
+    "gate_run1_counterfactual": 0.68,
+    "verdict": "failed",
+    "score": 1,
+    "route": "REDESIGN",
+    "must_fix": [
+      "Pin planned interconnection queue accounting in TOR Section 2 (clarifying empirical realization from 2024 vintage vs face-value developer queue)",
+      "Redesign at least two independent analytical steps that genuinely stump frontier models (< 0.50); Run 1 solved BTF+battery exemption (R267), evening net-load+observed storage dispatch (R268), and 31-yr weather replay (R269) for 0.68 counterfactual even if Step 1 queue were pinned",
+      "Expand Alternatives Box with Run 1 alternatives (observed Top-5% dispatch, hourly Tavg CDD65 replay, 2025-only cohort)",
+      "Verify prompt_rewritten metadata and minor secondary prose alignments"
+    ]
+  },
   "history": [
     "v2-v11 retired after platform runs",
     "v12 tested 2026-12-17 on platform Response 1 (ON_CALL DIAL_220MW; R259/R260/L173); retired",
     "v13 retired prior to upload under 2026-12-17 planted model race ban; re-rooted to v14",
     "v14 READY 2026-12-18: 16/16 gates PASS (0 FAIL), leak-reader CLEAN, determinism-judge Pass 2 APPROVE (DETERMINISTIC, 0 must_fix), containers PASS (0 FAIL, 0 WARN)",
-    "v14 prompt polish 2026-12-18: cut methodology-enumerating third sentence per prompt voice scan (415 chars, 31/31 voice-check PASS, 0 WARN; target.zip/golden.zip/submission.md unchanged)"
+    "v14 prompt polish 2026-12-18: cut methodology-enumerating third sentence per prompt voice scan (415 chars, 31/31 voice-check PASS, 0 WARN; target.zip/golden.zip/submission.md unchanged)",
+    "v14 RUNS 2026-12-18: Response 1 saved verbatim at runs/v14_run1.md; triage.md vs holistic_check_v6.md recorded (Holistic v6 FAILED, Routes: REDESIGN; awaiting author decision)"
   ]
 }

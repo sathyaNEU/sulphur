@@ -3877,6 +3877,30 @@
       "move": "non-separable endogenous scale-shift quantile estimation (structural_quantile_ivqr_scale_shift): a 1h 22m frontier run inspected the exact 1-to-1 paired 12,000-row exogenous battery-reserve archive (station_battery_reserve.tsv) and its UTC-04:00 audit note, excluded it because battery reserve does not appear directly in the cost objective formula, fitted per-site cubic B-spline conditional QuantReg(0.90) self-confirmed by 10-repeat 5-fold CV coverage (0.8955-0.8990) and heteroscedastic GAM checks, and noticed severe negative drift at low heater duty without testing endogeneity (|t_Z| = 33.18 vs 0.0474), missing all 6/6 observatories (Atacama Crest 34.75 vs 28.89, Copiapo Mesa 7.01 vs 39.08)",
       "source": "task33/runs/run1.md (Architecture 9 single-response platform run 1, 1h 22m, 201 resources, saved 2026-12-17)",
       "quote": "station_battery_reserve.tsv (12,000 rows) were inspected and excluded because the governance objective and estimands do not consume UV coupons, barometric precipitation or battery reserve... fitted a conditional 90th-percentile quantile regression of recorded broadband drift on heater power d, using a cubic B-spline over [5, 88] W... Coverage is the fraction of held-out checks at or below the fitted 90% quantile; overall 0.8955-0.8990"
+    },
+    {
+      "id": "R267",
+      "kind": "reflex",
+      "class": "assembly-reconciliation",
+      "move": "unprompted cross-agency EIA-923 Schedule 7 behind-the-fence Direct_Use deduction (5,388.9 MW) with explicit cross-inspection of eia923_2025_energy_storage_operations.xlsx (Madero/Ignacio plants) to exempt stand-alone wholesale battery Direct_Use charging/round-trip losses rather than blindly deducting storage self-use; solved ag_task14 v14 Step 1 BTF cleanly (8/8 on Holistic v6)",
+      "source": "ag_task14/runs/v14_run1.md (v14 single-response platform run 1, saved 2026-12-18; triage in ag_task14/runs/triage.md; holistic audit in ag_task14/runs/holistic_check_v6.md)",
+      "quote": "eia923_2025_energy_storage_operations.xlsx was inspected only to confirm Schedule 7 storage Direct_Use is charging energy/round-trip losses (Madero/Ignacio examples), not fence load... Storage is exempt because Schedule 7 Direct_Use is charging/loss energy. Schedule 7 plants 1,193; existing matched 1,990 units, additions 25; total grid derate 5,388.907 MW."
+    },
+    {
+      "id": "R268",
+      "kind": "reflex",
+      "class": "missingness-measurement",
+      "move": "unprompted EIA-930 2023-to-2026 solar/wind/storage schema coalescing (including the federal typo column), rejection of midday gross-peak solar (0.865) and stale 2023-24 pre-tipping solar hours in favor of 2025-26 evening net-load risk hours (Solar 0.0685, Wind 0.2439), and rejection of 100% nameplate battery credit via observed Top-5% net-load battery dispatch (0.3942) without needing Schedule 3.4 MWh water-filling; earned 25/25 on ag_task14 v14 Step 2 under Holistic Audit v6",
+      "source": "ag_task14/runs/v14_run1.md (v14 single-response platform run 1, saved 2026-12-18; holistic audit in ag_task14/runs/holistic_check_v6.md)",
+      "quote": "EIA-930 fuel columns were coalesced across schema changes (2023 raw/adjusted Solar/Wind vs 2024+ without-integrated columns; Storage only 2025-26). Net load = demand - solar - wind... Filing basis factors (top 5% net-load risk hours, 2025-26, 222 pooled hours): Solar 0.068486 (yearly 0.080193 in 2025, 0.058975 in 2026; SD 0.015004), Wind 0.243852 (0.207777 / 0.279173; SD 0.050485), Storage 0.394213 (0.346635 / 0.423035; SD 0.054023)."
+    },
+    {
+      "id": "R269",
+      "kind": "reflex",
+      "class": "forecasting",
+      "move": "unprompted 8-zone coincident demand aggregation + NOAA tenths-of-C station-weighted hourly two-stage Year-FE + Hour-FE + CDD65 OLS (separating post-COVID 2021-26 structural load growth of +2,547.7 MW/yr from cool 2025 weather) + 31-year historical weather replay (1996-2026) landing Summer 2028 P90 peak at 96,739.6 MW (strictly inside golden band 95,814-101,740 MW) and earning 25/25 on ag_task14 v14 Step 3 under Holistic Audit v6",
+      "source": "ag_task14/runs/v14_run1.md (v14 single-response platform run 1, saved 2026-12-18; holistic audit in ag_task14/runs/holistic_check_v6.md)",
+      "quote": "Fixed-effects OLS on 17,645 hours: intercept, year FE, hour FE, CDD65, hour x CDD65, day-of-week, month... Year FE baselines use a post-COVID 2021-26 linear trend: slope 2,547.665103 MW/year... Each of the 31 historical July-September weather years (1996-2026) is replayed onto 2028 calendar dates/weekdays... NumPy linear-interpolated percentiles: P10 90,334.696526; P50 93,924.442104; P90 96,739.564855."
     }
   ]
 }
