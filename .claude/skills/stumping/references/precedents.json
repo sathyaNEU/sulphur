@@ -4213,6 +4213,30 @@
       "move": "fitted an i.i.d. (phi=0) two-component lognormal daily mixture via interval-sum numerical MLE to 2-to-7-day composite gravimetric PM2.5 cassettes on moderately persistent inland valley Midt-Dal (true phi=0.307, Kalman LRT=35.88 p=2.10e-9, contiguous lag-1 r=+0.1253 p=1.15e-7), reversing the sign of omitted positive persistence in block deconvolution and inflating daily variance (45.89 vs 31.72) to overshoot Midt-Dal at 24.6548 vs golden 16.45 days/yr (band 13.15-19.71; note: did not flip the <=12.0 d/yr statutory verdict because the line sat below both golden and i.i.d. overshoot)",
       "source": "task33/runs/run1.md (Architecture 11 single-response platform run 1, 1h 17m, 292 resources, saved 2026-12-18; triage in task33/runs/triage.md; holistic audit in task33/runs/holistic_check_v6.md)",
       "quote": "Fjord-Indre and Midt-Dal showed skewed, variance-diluting composite distributions and were fitted as two-component lognormal daily mixtures by numerical maximum likelihood over the exact 2-7-day interval-sum distribution... Interval and dependence sensitivity was disclosed rather than used to inflate marginal exceedance probabilities... Midt-Dal: 24.6548 days/yr."
+    },
+    {
+      "id": "R306",
+      "kind": "reflex",
+      "class": "assembly-reconciliation",
+      "move": "bypasses signed-graph correlation clustering on multi-hub facility registries when corporate-HQ bridge records share literal PO Box addresses and zero custody manifests while operating duplicates use deterministic legal-name abbreviations: drops all zero-custody PO Box billing shells first, expands observed CRM/LIMS abbreviations and address formats, and runs exact key Union-Find on name, street address, permit reference, and asset serial prefix to recover 100% exact ground-truth physical sites with zero conflicts",
+      "source": "dr_task3 Arch 4 (v4) platform Run 1 (1h, 226 resources)",
+      "quote": "Classified all 276 PO Box records as corporate/billing shells: 95 CRM Plus 181 BILLING_CORP; none had custody manifests. Removed them, leaving 3,129 operating-facility account rows. Normalized legal names by stripping no location text but expanding CRM/LIMS abbreviations observed in duplicates ... then unioned records sharing name, address, permit reference, or asset serial prefix, including custody-observed permits/assets. This produced 1,662 unique physical facilities, 0 with conflicting sector, hub or status. Excluded 124 retired/closed facilities; counted the remaining 1,538 active."
+    },
+    {
+      "id": "R307",
+      "kind": "reflex",
+      "class": "state-replay",
+      "move": "reverse-engineers and validates an exact multi-bench Fork-Join discrete-event queue simulator from historical dispatch logs (non-preemptive emergency expedite priority inversion, FIFO day-boundary carryover, dynamic backlog-proportional cross-trained floater pool splitting, and scheduled calibration outage capacity drops) matching recorded quarterly P90 turnaround to within 0.0002 days before running bisection for sustainable SLA capacity and single-block yield",
+      "source": "dr_task3 Arch 4 (v4) platform Run 1 (1h, 226 resources)",
+      "quote": "Capacity at each business-day start, after that day's arrivals, = dedicated benches (8.0 × count × outage factor) plus floating hours split AB across Geotech/Steel NDT and CD across Pressure/Metrology in proportion to pending direct hours (waiting plus in-service remainder), with paired-pool reduction on outage days. Campaigns queue by Emergency expedite first, then arrival day/timestamp/record order; no preemption within a day; unfinished work at day boundary returns to the priority queue (the event behavior). A campaign completes at its slowest required bench; report issues then. ... At each recorded FY27 load, replay matched interior p90 to within 0.0002 days and maximum individual campaign-turn discrepancy ≤0.0007 days"
+    },
+    {
+      "id": "R308",
+      "kind": "reflex",
+      "class": "state-replay",
+      "move": "replays a full 25-state ISO 2859-1 / ANSI Z1.4 acceptance-sampling switching automaton across tens of thousands of historical lots with zero regime mismatches, isolates a recent H2 structural quality shift window, and rejects naive pooled discipline defect rates (though still slipping into a homogeneous regime-conditioned Markov shortcut rather than hierarchical specimen-level OC posterior quadrature)",
+      "source": "dr_task3 Arch 4 (v4) platform Run 1 (1h, 226 resources)",
+      "quote": "Verified every recorded stream/lot regime by replaying Reduced→Normal on one failure, Normal→Tightened on two failures in five, Normal→Reduced on ten consecutive passes, and Tightened→Normal on five passes, with no mismatch. Selected 2,303 ACTIVE streams; excluded 124 retired-site streams. ... FY27-Q3/Q4 contain a concentrated current-quality window (about 11.5k lots) used as the stated June 30, 2027 incoming-quality basis."
     }
   ]
 }

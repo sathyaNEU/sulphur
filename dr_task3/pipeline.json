@@ -1,8 +1,8 @@
 {
   "task": "dr_task3",
   "architecture": "v4",
-  "status": "READY",
-  "stage": 5,
+  "status": "RUNS",
+  "stage": 6,
   "domain": "general-statistics-data-science",
   "subdomain": "resampling-simulation-monte-carlo-methods",
   "objective": "forecasting",
@@ -49,6 +49,10 @@
     "determinism_judge": "Verdict: DETERMINISTIC (Pass 2 determinism_check_report.md: decision_reproduces=yes across 22 forks, all strongest rivals, and 6/6 CRN seeds; all Pass-2 submission-only FIX_NOW edits applied cleanly with zero graded-figure drift)"
   },
   "runs": {
+    "single_response": true,
+    "files": [
+      "runs/arch4_run1.md"
+    ],
     "void": [
       "runs/arch1_run1.md",
       "runs/arch2_run1.md",
@@ -83,10 +87,79 @@
           "unfinished_or_dismissed"
         ],
         "notes": "Stumped 10/100 in deep-reasoning-tasks but retired in sulphur under 2026-12-17 anti-template audit (DUPLICATE_BLOCK: Gen-2 3-of-3 estimator factory, disjoint stream generators, SQLite + policy-PDF shell)."
+      },
+      {
+        "architecture": "v4",
+        "date": "2026-12-18",
+        "single_response": true,
+        "score_owed": true,
+        "estimated_score": 62.5,
+        "holistic_score": 72.0,
+        "counterfactual": 62.5,
+        "route": "REDESIGN",
+        "classes": [
+          "method_shortcut",
+          "narrow_look",
+          "dismissed_own_evidence"
+        ],
+        "reflexes_added": [
+          "R306",
+          "R307",
+          "R308"
+        ],
+        "notes": "Not stumped on Arch 4 Response 1 (1h, 226 resources): landed exact recommendation (1, 1, 1, 0) = 3 blocks ($469,300) across all 8 Golden x Run 1 crossings; cracked Step 1 to exact ground truth (1,538 facilities, 0 conflicts) via PO-Box shell filtering + 11 CRM abbreviations (R306); cracked Step 3 coupled 4-bench Fork-Join + anti-SPT + AB/CD floater + NIST blackout simulator to 0.0002d validation (R307); missed Step 2 via homogeneous H2 regime-conditioned Markov shortcut (34.20% stream / 38.63% mix Q2 Tightened; 6.0467h Q3 slipped inside stretched 6.08h band; 5.2018h Q4 missed). Holistic Audit v6 failed (score 1, determinism: not_pinned on Step 3 Discipline Mix scope & FY27 cohort replay, provisional Run 1 0.72). Routed to REDESIGN (/build dr_task3 from 2)."
       }
     ]
   },
+  "holistic": [
+    {
+      "date": "2026-12-18",
+      "mode": "holistic",
+      "report": "runs/holistic_check_v6.md",
+      "verdict": "failed",
+      "score": 1,
+      "failed_checks": [
+        "decision not robust: unpinned FY2028 discipline-mix workload basis in Step 3 queue capacity (flips call from 3 to 4 or 5 blocks) and unpinned arrival-wave forecasting basis in Step 3 (FY27 cohort replay moves Q3 capacity/P90 outside band and flips 8,600h pass/fail)",
+        "too easy (provisional, gate rests on one run): Run 1 scored 0.72 (above 0.50 cutoff)"
+      ],
+      "rubric": {
+        "run1": 0.72,
+        "run2": null,
+        "mean": 0.72,
+        "stumped": false
+      },
+      "correctness": "passed",
+      "determinism": "not_pinned",
+      "steps": {
+        "independent": 3,
+        "hard": 2,
+        "labels": "present",
+        "heaviest_share": 28,
+        "largest_item": 15
+      },
+      "first_break": {
+        "run1": "method_shortcut",
+        "run2": null
+      },
+      "must_fix": [
+        "(blocking) Pin the discipline-mix scope for Step 3 turnaround capacity in fy2028_contract_pipeline.xlsx and fy2028_staffing_committee_memo.pdf, or re-solve under literal FY2028 workload-share rebalancing (4 or 5 blocks).",
+        "(blocking) Pin the arrival-wave and multi-year benchmark basis for Step 3 in fy2028_staffing_committee_memo.pdf (resampled multi-year variability vs deterministic FY27 cohort replay).",
+        "(blocking) Increase real analytical difficulty so strong models score below 0.50 (harden Step 1 so PO Box removal + 11 CRM abbreviations do not recover exact 1,538 facilities and fix author's 60 cross-city merges / 53 false splits).",
+        "(required, not blocking) Update submission.md Alternatives Box to cover literal FY2028 Discipline Mix capacity, deterministic FY27 cohort replay, and exact CRM-abbreviation facility reconciliation (1,538 / 2,256)."
+      ],
+      "md5s": {
+        "prompt": "3e27d3652bbe6b3e207e0d71b93c7765",
+        "target_zip": "fa3f13537f8f9aaa274bfd7622cf819a",
+        "submission": "e99ced3784ff230bc69abc3ea2e02731"
+      },
+      "disagreements_with_triage": [
+        "Step 3 FY27 cohort replay: run-triage classed n=1 FY27-Q3 replay as a deep narrow_look/dismissed_own_evidence miss (0/25, est. 62.5), whereas Holistic Audit v6 ruled Step 3 not_pinned (both FY27 replay and literal Discipline Mix workload shares) and credited Step 3 provisionally (27/27, Run 1 0.72).",
+        "Step 2 hours-per-campaign grading: run-triage credited R4 (6.0467h Q3) inside the stretched 6.08h band (12.5/25), whereas Holistic Audit v6 graded all four requested quarters Q1-Q4 together and failed Item 5 on Q4 (5.2018h vs 4.80-5.10h, 0/28).",
+        "Step 1 golden cluster accuracy: Holistic Audit v6 further found that the author's 1,530 signed-graph clusters made 60 cross-city false merges (up to 340.3 mi) and 53 false address splits, whereas Run 1's 1,538 exact reconciliation had 0 conflicts."
+      ]
+    }
+  ],
   "notes": "Arch 4 (v4) ground-up redesign under 2026-12-17/18 rules: ONE unified operational universe (Redrock), 3 distinct step kinds (reconciliation_or_entity_linkage, max-1 model_or_estimator_choice, decision_or_tradeoff_analysis), zero planted model-selection contests, multi_period_forecast combine archetype, contract_and_operational_memos doc frame, py+xlsx deliverables, 12 files across 7 formats.",
   "migrated_from": "deep-reasoning-tasks/task3 (copied without retiring source for sulphur uniqueness/anti-template audit)",
-  "resume": "Stage 5 READY complete: author voice rewrite (voice-check.py dr_task3 --rewrite), /approve sign-off, and platform upload for Arch 4 Response 1."
+  "resume": "Stage 6 RUNS triage complete for Arch 4 (v4): Verdict REDESIGN (est. 62.5/100; Holistic Audit v6 failed, score 1, determinism not_pinned, provisional Run 1 0.72; platform score owed). Awaiting author confirmation to transition to status DESIGN and execute /build dr_task3 from 2 (Arch 5 / v5)."
 }
