@@ -216,7 +216,8 @@ def _build_trajectory_xlsx(figs, P, out_dir):
         ("Spectral unflagged fault rate (c_spec)", float(core.C_SPEC_M), "CLP M per unflagged fault-hour"),
         ("Cavity watchdog dispatch cost (c_disp)", float(core.C_DISP_M), "CLP M per dispatch"),
         ("Cavity comparator limit (u0)", float(core.S3_BARRIER_U0), "W/m^2 (two-sided +-12.2)"),
-        ("Operating hours per quarter", float(core.S3_HOURS_PER_Q), "hours (8,760 / 4)"),
+        ("Sunlit 3-hour blocks per quarter", float(core.S3_BLOCKS_PER_Q), "blocks (4/day x 91.25 days)"),
+        ("Reference aperture shutter load (L_ref)", float(core.S3_L_REF), "hours per 3-hour sunlit block"),
         ("Historical baseline years", float(core.N_YEARS), "years (2022-2026, 1,825 days)"),
         ("Conformed multi-archive rows", int(figs["conformed_archive_rows"]), "rows across 5 telemetry tables"),
     ]
@@ -224,40 +225,44 @@ def _build_trajectory_xlsx(figs, P, out_dir):
         ws_par.cell(row=idx, column=1, value=lbl)
         ws_par.cell(row=idx, column=2, value=val)
         ws_par.cell(row=idx, column=3, value=unit)
-    _style_table_range(ws_par, 4, 12, 1, 3, st, num_fmts={2: "#,##0.00"})
+    _style_table_range(ws_par, 4, 13, 1, 3, st, num_fmts={2: "#,##0.00"})
     ws_par["B10"].number_format = "#,##0"
-    ws_par["B11"].number_format = "0"
-    ws_par["B12"].number_format = "#,##0"
+    ws_par["B11"].number_format = "0.00"
+    ws_par["B12"].number_format = "0"
+    ws_par["B13"].number_format = "#,##0"
 
-    # Filed optical-miss curves (rows 15..27)
-    ws_par["A14"] = "ISO-9060 Quarterly Optical-Miss Probability Curves (Cycle Quarters k = 1..12)"
-    ws_par["A14"].font = st["sec_font"]
-    ws_par.append([])
+    # Filed optical-miss curves (rows 16..28)
+    ws_par["A15"] = "ISO-9060 Quarterly Optical-Miss Probability Curves (Cycle Quarters k = 1..12)"
+    ws_par["A15"].font = st["sec_font"]
     for c, h in enumerate(["Cycle_Quarter", "Calendar_Quarter", "m_up", "m_down"], start=1):
-        ws_par.cell(row=15, column=c, value=h)
+        ws_par.cell(row=16, column=c, value=h)
     for k in range(1, max_q + 1):
-        r = 15 + k
+        r = 16 + k
         ws_par.cell(row=r, column=1, value=int(k))
         ws_par.cell(row=r, column=2, value=ops["q_cal"][k])
         ws_par.cell(row=r, column=3, value=float(ops["m_up"][k]))
         ws_par.cell(row=r, column=4, value=float(ops["m_down"][k]))
-    _style_table_range(ws_par, 15, 27, 1, 4, st, num_fmts={1: "0", 3: "0.000", 4: "0.000"})
+    _style_table_range(ws_par, 16, 28, 1, 4, st, num_fmts={1: "0", 3: "0.000", 4: "0.000"})
 
-    # Filed Cavity_Drift_Schedule mu_s(k) (rows 30..36)
-    ws_par["A29"] = "Filed Quarterly Cavity Optical-Window Baseline Offsets mu_s(k) (W/m^2)"
-    ws_par["A29"].font = st["sec_font"]
-    ws_par.cell(row=30, column=1, value="Observatory")
+    # Filed Cavity_Exposure_Schedule: L_plan_s and K_s(k) (rows 31..37)
+    ws_par["A30"] = "Filed BSRN Planned Shutter Load L_plan (h/block) and Cumulative Window Exposure K_s(k) (Eq. Qtrs)"
+    ws_par["A30"].font = st["sec_font"]
+    ws_par.cell(row=31, column=1, value="Observatory")
+    ws_par.cell(row=31, column=2, value="Planned_Shutter_hr")
     for k in range(1, max_q + 1):
-        ws_par.cell(row=30, column=1 + k, value=f"Q{k:02d}")
+        ws_par.cell(row=31, column=2 + k, value=f"Q{k:02d}")
     for i, obs in enumerate(core.OBSERVATORIES):
-        r = 31 + i
+        r = 32 + i
         ws_par.cell(row=r, column=1, value=obs)
+        ws_par.cell(row=r, column=2, value=float(ops["l_plan"][i]))
         for k in range(1, max_q + 1):
-            ws_par.cell(row=r, column=1 + k, value=float(ops["mu_table"][i, k - 1]))
-    _style_table_range(ws_par, 30, 36, 1, 1 + max_q, st, num_fmts={c: "0.000" for c in range(2, 2 + max_q)})
+            ws_par.cell(row=r, column=2 + k, value=float(ops["k_sched"][i, k - 1]))
+    exp_fmts = {2: "0.00"}
+    exp_fmts.update({c: "0.0000" for c in range(3, 3 + max_q)})
+    _style_table_range(ws_par, 31, 37, 1, 2 + max_q, st, num_fmts=exp_fmts)
 
     ws_par.freeze_panes = "A5"
-    for c, w in enumerate([36, 18, 42] + [11] * 10, start=1):
+    for c, w in enumerate([38, 19, 42] + [11] * 11, start=1):
         ws_par.column_dimensions[get_column_letter(c)].width = w
 
     # ------------------------------------------------------------------
@@ -425,104 +430,121 @@ def _build_trajectory_xlsx(figs, P, out_dir):
         ws_bb.column_dimensions[get_column_letter(c)].width = w
 
     # ------------------------------------------------------------------
-    # Tab 5: Cavity_Watchdog_Dispatches (Step 3, live Rice formula 6x12 matrix)
+    # Tab 5: Cavity_Watchdog_Dispatches (Step 3, live ACF NORMSDIST 6x12 matrix)
     # ------------------------------------------------------------------
-    ws_cav["A1"] = "Live Continuous-Time Cavity-Watchdog Outward-Crossing Dispatches (Q1-Q12)"
+    ws_cav["A1"] = "BSRN Continuous-Duty Cavity-Watchdog Field-Verification Dispatches (Q1-Q12)"
     ws_cav["A1"].font = st["title_font"]
-    ws_cav["A2"] = "Aliased Whittle Matern-3/2 / CAR(2) spectral-moment estimation + Rice (1944) two-sided +-12.2 W/m^2 crossing rate (2,190 h/qtr)"
+    ws_cav["A2"] = "Two-stage non-separable Ackerberg-Caves-Frazer Markovian servo inversion + two-sided +-12.2 W/m^2 excursion expectation (365 sunlit blocks/qtr)"
     ws_cav["A2"].font = st["sub_font"]
 
-    # Recompute exact full-precision Whittle Matern-3/2 (sigma, alpha) on P["s3"] so live Excel Rice matches 0.00
-    from scipy.optimize import minimize
-    exact_whittle = {}
-    for i, obs in enumerate(core.OBSERVATORIES):
-        xc, I_per, w_grid = core._s3_whittle_setup(P["s3"]["X_mat"][i], float(P["s3"]["dt_h"]))
-        s0 = math.log(max(float(np.std(xc)), 0.1))
-        res_m = minimize(lambda p: core._whittle_nll(core._S_m32, p, I_per, w_grid), [s0, math.log(0.35)], method="BFGS")
-        exact_whittle[obs] = (float(math.exp(res_m.x[0])), float(math.exp(res_m.x[1])))
+    # Recompute exact full-precision ACF parameters on P["s3"] so live Excel NORMSDIST reproduces to 0.00
+    fit_g = core._s3_fit_acf_core(P["s3"], "poly3", False, False, fix_gwl=None)
+    sig_w_exact = np.std(fit_g["w_all"], axis=1)
+    sig_e_exact = np.std(fit_g["eps_hat"], axis=1)
 
-    # Table A: Fitted continuous-time kernel parameters & Q6 comparisons (rows 4..10)
+    ws_cav["A4"] = "Shared Structural ACF Parameters:"
+    ws_cav["A4"].font = st["bold_font"]
+    for col_lbl, col_val, lbl, val in [
+        (2, 3, "beta_K", float(fit_g["bK"])),
+        (4, 5, "beta_L", float(fit_g["bL"])),
+        (6, 7, "beta_KL", float(fit_g["bKL"])),
+        (8, 9, "gamma_wL", float(fit_g["gWL"])),
+    ]:
+        cl = ws_cav.cell(row=4, column=col_lbl, value=lbl)
+        cl.font = st["bold_font"]
+        cl.alignment = Alignment(horizontal="right", vertical="center")
+        cv = ws_cav.cell(row=4, column=col_val, value=val)
+        cv.font = st["hl_font"]
+        cv.fill = st["hl_fill"]
+        cv.number_format = "0.0000"
+
+    # Table A: Fitted per-observatory parameters, planned shutter load, and Q6 comparisons (rows 6..13)
     cav_p_hdr = [
-        "Observatory", "Whittle sigma (W/m^2)", "Whittle alpha (h^-1)",
-        "Sample r(1)", "Sample r(2)", "r(2) - r(1)^2",
-        "Golden Q6 Dispatches", "Audit Band Low", "Audit Band High",
-        "Discrete 4h Q6", "Discrete AR(2) Q6", "Delta NLL (OU vs M3/2)",
+        "Observatory", "alpha_s (W/m^2)", "sigma_w (W/m^2)", "sigma_eps (W/m^2)",
+        "Planned L_plan (h)", "Planned SD (W/m^2)", "Golden Q6 Dispatches",
+        "Audit Band Low", "Audit Band High", "Panel OLS Q6",
+        "Poly-3+M Collider Q6", "Additive ACF Q6",
     ]
     for c, h in enumerate(cav_p_hdr, start=1):
-        ws_cav.cell(row=4, column=c, value=h)
+        ws_cav.cell(row=6, column=c, value=h)
 
     s3 = figs["step3"]
     s3d = s3["diagnostics"]
     for i, obs in enumerate(core.OBSERVATORIES):
-        r = 5 + i
-        sig_e, alp_e = exact_whittle[obs]
-        po = s3d["per_obs"][obs]
+        r = 7 + i
+        exp_row = 32 + i
         ws_cav.cell(row=r, column=1, value=obs)
-        ws_cav.cell(row=r, column=2, value=sig_e)
-        ws_cav.cell(row=r, column=3, value=alp_e)
-        ws_cav.cell(row=r, column=4, value=float(po["r1"]))
-        ws_cav.cell(row=r, column=5, value=float(po["r2"]))
-        ws_cav.cell(row=r, column=6, value=f"=E{r}-D{r}*D{r}")
-        ws_cav.cell(row=r, column=7, value=f"=G{14 + i}")  # live link to Q6 in Matrix Table B below!
+        ws_cav.cell(row=r, column=2, value=float(fit_g["alpha_s"][i]))
+        ws_cav.cell(row=r, column=3, value=float(sig_w_exact[i]))
+        ws_cav.cell(row=r, column=4, value=float(sig_e_exact[i]))
+        ws_cav.cell(row=r, column=5, value=f"=Station_Parameters!B{exp_row}")
+        ws_cav.cell(
+            row=r, column=6,
+            value=f"=SQRT((MAX(1+$I$4*(E{r}-Station_Parameters!$B$11),0.1)*C{r})^2+D{r}^2)",
+        )
+        ws_cav.cell(row=r, column=7, value=f"=G{16 + i}")  # live link to Q6 in Matrix Table B below
         ws_cav.cell(row=r, column=8, value=float(s3["bands_q6_by_obs"][obs][0]))
         ws_cav.cell(row=r, column=9, value=float(s3["bands_q6_by_obs"][obs][1]))
         ws_cav.cell(row=r, column=10, value=float(s3["shortcuts_q6"]["hurried"][obs]))
-        ws_cav.cell(row=r, column=11, value=float(s3["shortcuts_q6"]["rigorous"][obs]))
-        ws_cav.cell(row=r, column=12, value=float(po["delta_nll_ou"]))
+        ws_cav.cell(row=r, column=11, value=float(s3["shortcuts_q6"]["poly3_m"][obs]))
+        ws_cav.cell(row=r, column=12, value=float(s3["shortcuts_q6"]["ofs"][obs]))
 
-    ws_cav.cell(row=11, column=1, value="Network / Pooled Summary")
-    ws_cav.cell(row=11, column=6, value="=AVERAGE(F5:F10)")
-    ws_cav.cell(row=11, column=7, value="=SUM(G5:G10)")
-    ws_cav.cell(row=11, column=10, value="=SUM(J5:J10)")
-    ws_cav.cell(row=11, column=11, value="=SUM(K5:K10)")
-    ws_cav.cell(row=11, column=12, value="=SUM(L5:L10)")
+    ws_cav.cell(row=13, column=1, value="Network / Pooled Summary")
+    ws_cav.cell(row=13, column=7, value="=SUM(G7:G12)")
+    ws_cav.cell(row=13, column=10, value="=SUM(J7:J12)")
+    ws_cav.cell(row=13, column=11, value="=SUM(K7:K12)")
+    ws_cav.cell(row=13, column=12, value="=SUM(L7:L12)")
 
     _style_table_range(
-        ws_cav, 4, 11, 1, 12, st,
+        ws_cav, 6, 13, 1, 12, st,
         num_fmts={
-            2: "0.000", 3: "0.0000", 4: "0.0000", 5: "0.0000", 6: "0.0000",
-            7: "0.00", 8: "0.00", 9: "0.00", 10: "0.00", 11: "0.00", 12: "#,##0.0",
+            2: "0.000", 3: "0.000", 4: "0.000", 5: "0.00", 6: "0.000",
+            7: "0.00", 8: "0.00", 9: "0.00", 10: "0.00", 11: "0.00", 12: "0.00",
         },
-        tot_rows=[11],
+        tot_rows=[13],
     )
 
-    # Table B: Full 6 x 12 Live Rice Formula Matrix (rows 13..20)
-    ws_cav["A13"] = "Observatory"
+    # Table B: Full 6 x 12 Live NORMSDIST Formula Matrix (rows 15..22)
+    ws_cav["A15"] = "Observatory"
     for k in range(1, max_q + 1):
-        ws_cav.cell(row=13, column=1 + k, value=f"Q{k:02d}")
+        ws_cav.cell(row=15, column=1 + k, value=f"Q{k:02d}")
     for i, obs in enumerate(core.OBSERVATORIES):
-        r = 14 + i
-        p_row = 5 + i
-        drift_row = 31 + i
+        r = 16 + i
+        p_row = 7 + i
+        exp_row = 32 + i
         ws_cav.cell(row=r, column=1, value=obs)
         for k in range(1, max_q + 1):
-            col_l = get_column_letter(1 + k)
-            # Live exact Rice formula referencing fitted (sigma, alpha), Station_Parameters!B9 (u0), B10 (2190), and mu_s(k)
+            exp_col = get_column_letter(2 + k)
+            mu_expr = (
+                f"($B{p_row}+$C$4*Station_Parameters!{exp_col}{exp_row}"
+                f"+$E$4*$E{p_row}+$G$4*Station_Parameters!{exp_col}{exp_row}*$E{p_row})"
+            )
             formula = (
-                f"=Station_Parameters!$B$10*($C{p_row}/(2*PI()))*"
-                f"(EXP(-((Station_Parameters!$B$9-Station_Parameters!{col_l}{drift_row})^2)/(2*$B{p_row}^2))"
-                f"+EXP(-((Station_Parameters!$B$9+Station_Parameters!{col_l}{drift_row})^2)/(2*$B{p_row}^2)))"
+                f"=Station_Parameters!$B$10*((1-NORMSDIST((Station_Parameters!$B$9-{mu_expr})/$F{p_row}))"
+                f"+NORMSDIST((-Station_Parameters!$B$9-{mu_expr})/$F{p_row}))"
             )
             ws_cav.cell(row=r, column=1 + k, value=formula)
 
-    ws_cav.cell(row=20, column=1, value="Network Total Dispatches")
+    ws_cav.cell(row=22, column=1, value="Network Total Dispatches")
     for k in range(1, max_q + 1):
         col_l = get_column_letter(1 + k)
-        ws_cav.cell(row=20, column=1 + k, value=f"=SUM({col_l}14:{col_l}19)")
+        ws_cav.cell(row=22, column=1 + k, value=f"=SUM({col_l}16:{col_l}21)")
 
     _style_table_range(
-        ws_cav, 13, 20, 1, 1 + max_q, st,
+        ws_cav, 15, 22, 1, 1 + max_q, st,
         num_fmts={c: "0.00" for c in range(2, 2 + max_q)},
-        tot_rows=[20],
+        tot_rows=[22],
     )
 
-    ws_cav["A22"] = (
-        f"Pooled Whittle NLL excess vs Matern-3/2: general CAR(2) {s3d['pooled_delta_nll_car2']:.2f} | "
-        f"OU +{s3d['pooled_delta_nll_ou']:,.1f} | Squared-Exponential (RBF) +{s3d['pooled_delta_nll_rbf']:,.1f}."
+    ws_cav["A24"] = (
+        f"Archive identification: Stage-1 Poly-3 R^2 = {s3d['s1_r2']:.4f} (resid ac1 = {s3d['s1_resid_ac1']:.4f}) vs "
+        f"OLS R^2 = {s3d['ols_r2']:.4f} (ac1 = {s3d['ols_resid_ac1']:.4f}); Markov moment norm ||m||_2 = "
+        f"{s3d['m_norm_golden']:.4f} (golden) vs {s3d['m_norm_add_acf']:.4f} (additive ACF) vs {s3d['m_norm_ols']:.4f} (OLS); "
+        f"corr(w^2, L) = {s3d['corr_w2_L_gold']:.4f} vs {s3d['corr_w2_L_add']:.4f}."
     )
-    ws_cav["A22"].font = st["note_font"]
-    ws_cav.freeze_panes = "B5"
-    for c, w in enumerate([24, 16, 16, 12, 12, 13, 16, 13, 13, 13, 14, 16, 11], start=1):
+    ws_cav["A24"].font = st["note_font"]
+    ws_cav.freeze_panes = "B7"
+    for c, w in enumerate([24, 15, 15, 16, 16, 16, 18, 13, 13, 13, 18, 16, 11], start=1):
         ws_cav.column_dimensions[get_column_letter(c)].width = w
 
     # ------------------------------------------------------------------
@@ -543,10 +565,10 @@ def _build_trajectory_xlsx(figs, P, out_dir):
         r = 18 + k
         cav_col = get_column_letter(1 + k)
         ws_traj.cell(row=r, column=1, value=int(k))
-        ws_traj.cell(row=r, column=2, value=f"=Station_Parameters!B{15 + k}")
-        ws_traj.cell(row=r, column=3, value=f"=Station_Parameters!C{15 + k}")
-        ws_traj.cell(row=r, column=4, value=f"=Station_Parameters!D{15 + k}")
-        ws_traj.cell(row=r, column=5, value=f"=Cavity_Watchdog_Dispatches!{cav_col}20")
+        ws_traj.cell(row=r, column=2, value=f"=Station_Parameters!B{16 + k}")
+        ws_traj.cell(row=r, column=3, value=f"=Station_Parameters!C{16 + k}")
+        ws_traj.cell(row=r, column=4, value=f"=Station_Parameters!D{16 + k}")
+        ws_traj.cell(row=r, column=5, value=f"=Cavity_Watchdog_Dispatches!{cav_col}22")
         ws_traj.cell(
             row=r, column=6,
             value=f"=0.25*Station_Parameters!$B$7*(Spectral_Cascade_Audit!$E$11*C{r}+Spectral_Cascade_Audit!$E$12*D{r})",
@@ -640,7 +662,7 @@ def _build_trajectory_xlsx(figs, P, out_dir):
         ("Upstream Primary Spectral Faults (H_up)", "=Spectral_Cascade_Audit!E11", "fault-h / year", f"Huasco Bench {s1['golden_by_obs']['Huasco Bench']:.2f} h/yr; Taltal Bluff {s1['golden_by_obs']['Taltal Bluff']:.2f} h/yr"),
         ("Downstream Primary Spectral Faults (H_down)", "=Spectral_Cascade_Audit!E12", "fault-h / year", "Single-origin accounting after synoptic removal"),
         ("Broadband Re-equilibration Cost per Campaign", "=Broadband_Heater_Q90!I14", "CLP M / campaign", f"Atacama Crest {s2['golden_by_obs']['Atacama Crest']:.2f} W/m^2; Copiapo Mesa {s2['golden_by_obs']['Copiapo Mesa']:.2f} W/m^2"),
-        ("Quarter-6 Live Cavity-Watchdog Dispatches", "=Cavity_Watchdog_Dispatches!G11", "dispatches / qtr", f"Atacama Crest {s3['golden_q6_by_obs']['Atacama Crest']:.2f}; Taltal Bluff {s3['golden_q6_by_obs']['Taltal Bluff']:.2f} (Q7: {s3['network_q7_golden']:.2f})"),
+        ("Quarter-6 BSRN Cavity-Watchdog Dispatches", "=Cavity_Watchdog_Dispatches!G13", "dispatches / qtr", f"Atacama Crest {s3['golden_q6_by_obs']['Atacama Crest']:.2f}; Taltal Bluff {s3['golden_q6_by_obs']['Taltal Bluff']:.2f} (Q7: {s3['network_q7_golden']:.2f})"),
     ]
     for idx, (m_lbl, formula, unit, note) in enumerate(exec_kpis, start=8):
         ws_exec.cell(row=idx, column=1, value=m_lbl)
@@ -654,7 +676,7 @@ def _build_trajectory_xlsx(figs, P, out_dir):
     ws_exec["A17"].font = st["sec_font"]
     notes = [
         f"1. Historical baseline covers 2022-01-01 through 2026-12-31 (1,825 observing days; 2024-02-29 excluded for scheduled leap-day maintenance), totaling {figs['conformed_archive_rows']:,} conformed rows.",
-        "2. Layer 1 conformance harmonizes early-2022 mW_cm2 spectral logs (x10 to W/m^2), pre-July-2024 SQLite kW heater checks (x1,000 to W), fixed UTC-04:00 battery reserve timestamps (+4h to UTC), and early-2022 cavity mV snapshots via latest pre-2022 calibration certificates.",
+        "2. Layer 1 conformance harmonizes early-2022 mW_cm2 spectral logs (x10 to W/m^2), pre-July-2024 SQLite kW heater checks (x1,000 to W), fixed UTC-04:00 battery reserve timestamps (+4h to UTC), and early-2022 cavity mV block readings via latest pre-2022 calibration certificates.",
         "3. Ancillary meteorological and optical witness coupon records outside the three in-scope radiometric subsystems do not enter J(q) under AURC-CAL-2027-09 section 1.2.",
         "4. All currency figures are nominal FY2027/28 CLP millions; rounded display values tie to unrounded underlying sheet formulas.",
     ]
@@ -808,7 +830,7 @@ def _chart_cost_curve(figs):
     ax.bar(x, mob, width=w, label="Mobilization (K_mob)", color="#1B365D", alpha=0.88)
     ax.bar(x, bb, width=w, bottom=mob, label="Broadband Re-equilibration (Q90^2)", color="#2B6CB0", alpha=0.88)
     ax.bar(x, spec, width=w, bottom=mob + bb, label="Unflagged Spectral Exposure", color="#0F766E", alpha=0.88)
-    ax.bar(x, disp, width=w, bottom=mob + bb + spec, label="Live Cavity Watchdog Dispatches", color="#C05621", alpha=0.88)
+    ax.bar(x, disp, width=w, bottom=mob + bb + spec, label="BSRN Cavity Watchdog Dispatches", color="#C05621", alpha=0.88)
 
     ax.plot(x, tot, color="#0F172A", marker="o", linewidth=2.2, markersize=5.5, label="Total Annualized Cost J(q)", zorder=5)
     ax.scatter([opt_i], [tot[opt_i]], color="#16A34A", s=110, zorder=6, edgecolor="white", linewidth=1.5)
@@ -895,24 +917,27 @@ def _chart_step3_cavity(figs):
     s3 = figs["step3"]
     q_idx = np.arange(1, 13)
     g_net = s3["network_by_quarter_golden"]
+    ofs_net = s3["network_by_quarter_ofs"]
     h_net = s3["network_by_quarter_hurried"]
-    r_net = s3["network_by_quarter_rigorous"]
+    p3_net = s3["network_by_quarter_poly3m"]
 
     obs = core.OBSERVATORIES
     g_q6 = [s3["golden_q6_by_obs"][o] for o in obs]
+    ofs_q6 = [s3["shortcuts_q6"]["ofs"][o] for o in obs]
     h_q6 = [s3["shortcuts_q6"]["hurried"][o] for o in obs]
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.8, 4.45), facecolor="white")
 
     # Left: 12-quarter network trajectory
-    ax1.plot(q_idx, g_net, color="#1B365D", marker="o", linewidth=2.2, label="Matern-3/2 Rice (Live 1-Hz)")
-    ax1.plot(q_idx, h_net, color="#C05621", marker="s", linestyle="--", linewidth=1.8, label="Discrete 4h Crossings")
-    ax1.plot(q_idx, r_net, color="#94A3B8", marker="^", linestyle=":", linewidth=1.7, label="Discrete AR(2) Simulation")
+    ax1.plot(q_idx, g_net, color="#1B365D", marker="o", linewidth=2.2, label="Non-Separable ACF (Golden)")
+    ax1.plot(q_idx, ofs_net, color="#0F766E", marker="D", linestyle="-.", linewidth=1.7, label="Additive ACF (gWL = 0)")
+    ax1.plot(q_idx, h_net, color="#C05621", marker="s", linestyle="--", linewidth=1.7, label="Panel OLS (Curtailment Bias)")
+    ax1.plot(q_idx, p3_net, color="#94A3B8", marker="^", linestyle=":", linewidth=1.7, label="Poly-3+M Collider (R^2=0.82)")
     ax1.axvline(7, color="#16A34A", linestyle="--", linewidth=1.3, alpha=0.8)
     ax1.annotate(
         "Optimal Cycle\nq = 7 (2029-Q1)",
         xy=(7, g_net[6]),
-        xytext=(3.2, 235),
+        xytext=(2.6, max(g_net) * 0.56),
         fontsize=8.5, fontweight="bold", color="#14532D",
         bbox=dict(boxstyle="round,pad=0.3", facecolor="#DCFCE7", edgecolor="#16A34A", lw=1.0),
         arrowprops=dict(arrowstyle="->", color="#16A34A", lw=1.3),
@@ -921,30 +946,30 @@ def _chart_step3_cavity(figs):
     ax1.set_xticklabels([f"Q{k}" for k in q_idx], fontsize=8.5)
     ax1.set_xlabel("Quarters Since Baseline Certification", fontsize=9, fontweight="bold", color="#1B365D")
     ax1.set_ylabel("Network Dispatches / Quarter", fontsize=9, fontweight="bold", color="#1B365D")
-    ax1.set_title("Network Watchdog Trajectory (Q1-Q12)", fontsize=10, fontweight="bold", color="#1B365D")
+    ax1.set_title("BSRN Network Watchdog Trajectory (Q1-Q12)", fontsize=10, fontweight="bold", color="#1B365D")
     ax1.grid(axis="y", linestyle="--", alpha=0.35)
     ax1.spines["top"].set_visible(False)
     ax1.spines["right"].set_visible(False)
-    ax1.legend(loc="upper left", frameon=True, facecolor="white", edgecolor="#CBD5E1", fontsize=8.0)
+    ax1.legend(loc="upper left", frameon=True, facecolor="white", edgecolor="#CBD5E1", fontsize=7.6)
 
-    # Right: Quarter 6 by station
+    # Right: Quarter 6 by station (showing opposite-direction inversion across regimes)
     y = np.arange(len(obs))
-    h = 0.35
-    ax2.barh(y + h / 2, g_q6, height=h, label="Live Matern-3/2 Rice (Golden)", color="#1B365D")
-    ax2.barh(y - h / 2, h_q6, height=h, label="Discrete 4h Crossings", color="#C05621", alpha=0.8)
-    for idx, (gv, hv) in enumerate(zip(g_q6, h_q6)):
-        ax2.text(gv + 0.8, idx + h / 2, f"{gv:.2f}", va="center", fontsize=8.2, fontweight="bold", color="#1B365D")
-        ax2.text(hv + 0.8, idx - h / 2, f"{hv:.2f}", va="center", fontsize=8.0, color="#9A3412")
+    h = 0.27
+    ax2.barh(y + h, g_q6, height=h, label="Non-Separable ACF (Golden)", color="#1B365D")
+    ax2.barh(y, ofs_q6, height=h, label="Additive ACF (gWL = 0)", color="#0F766E", alpha=0.85)
+    ax2.barh(y - h, h_q6, height=h, label="Panel OLS (Wrong Sign)", color="#C05621", alpha=0.82)
+    for idx, gv in enumerate(g_q6):
+        ax2.text(gv + 0.9, idx + h, f"{gv:.2f}", va="center", fontsize=8.0, fontweight="bold", color="#1B365D")
     ax2.set_yticks(y)
-    ax2.set_yticklabels(obs, fontsize=8.8)
-    ax2.invert_yaxis()
-    ax2.set_xlabel("Expected Quarter-6 Dispatches", fontsize=9, fontweight="bold", color="#1B365D")
-    ax2.set_title("Quarter-6 Dispatches by Observatory", fontsize=10, fontweight="bold", color="#1B365D")
-    ax2.set_xlim(0, max(g_q6) * 1.24)
+    ax2.set_yticklabels([f"{o}\n({s3['planned_shutter_hr'][o]:.2f}h)" for o in obs], fontsize=8.3)
+    ax2.set_ylim(6.75, -0.55)
+    ax2.set_xlabel("Expected Quarter-6 Dispatches (365 Blocks)", fontsize=9, fontweight="bold", color="#1B365D")
+    ax2.set_title("Quarter-6 Dispatches by Observatory (L_plan)", fontsize=10, fontweight="bold", color="#1B365D")
+    ax2.set_xlim(0, max(max(g_q6), max(h_q6)) * 1.24)
     ax2.grid(axis="x", linestyle="--", alpha=0.35)
     ax2.spines["top"].set_visible(False)
     ax2.spines["right"].set_visible(False)
-    ax2.legend(loc="lower right", frameon=True, facecolor="white", edgecolor="#CBD5E1", fontsize=8.0)
+    ax2.legend(loc="lower right", frameon=True, facecolor="white", edgecolor="#CBD5E1", fontsize=7.6)
 
     fig.tight_layout(w_pad=2.5)
     return _save_clean_png(fig)
@@ -1063,7 +1088,7 @@ def _build_brief_pptx(figs, out_dir):
         [
             f"1. Upstream spectral origination (H_up = {s1['H_up_golden']:.2f} h/yr, H_down = {s1['H_down_golden']:.2f} h/yr): De-synopting regional synoptic aerosol variation restores Huasco Bench ({s1['golden_by_obs']['Huasco Bench']:.2f} h/yr) as the primary cascade origin, raising late-cycle unflagged exposure sharply after Quarter 6.",
             f"2. Planned-schedule broadband stability (CLP {s2['bb_campaign_cost_m']:,.2f} M/campaign): High-altitude dome-heater upgrades (72-78 W) compress 90th-percentile calibration drift (Atacama Crest {s2['golden_by_obs']['Atacama Crest']:.2f} W/m^2), while mid-altitude eco-duty lifts Copiapo Mesa to {s2['golden_by_obs']['Copiapo Mesa']:.2f} W/m^2.",
-            f"3. Live cavity-watchdog dispatch surge (Q6 {s3['network_q6_golden']:.2f}, Q7 {s3['network_q7_golden']:.2f}, Q12 {s3['network_q12_golden']:.2f} dispatches): Continuous-time crossings of +-12.2 W/m^2 rise steeply past Quarter 7, making deferral to 2029-Q2 or 2030-Q2 costlier than mobilizing in 2029-Q1.",
+            f"3. BSRN continuous-duty cavity dispatches (Q6 {s3['network_q6_golden']:.2f}, Q7 {s3['network_q7_golden']:.2f}, Q12 {s3['network_q12_golden']:.2f} dispatches): Removing shutter curtailment on high-altitude sites (2.40-2.55 h/block) compounds window-fouling drift past Quarter 7, making deferral to 2029-Q2 or 2030-Q2 costlier than mobilizing in 2029-Q1.",
         ],
     )
 
@@ -1082,7 +1107,7 @@ def _build_brief_pptx(figs, out_dir):
         [
             f"Short cycles (2027-Q4 to 2028-Q4): Amortizing CLP {core.K_MOB_M:,.1f} M mobilization plus CLP {s2['bb_campaign_cost_m']:,.2f} M broadband re-equilibration over 2-6 quarters lowers J(q) from CLP {figs['cost_trajectory'][0]['total_cost_m']:,.2f} M/yr to CLP {figs['cost_prev_q6_m']:,.2f} M/yr.",
             f"Optimal turn at 2029-Q1 (q = 7): Total J(7) hits CLP {figs['cost_optimal_m']:,.2f} M/yr, clearing 2028-Q4 by CLP {figs['clearance_vs_q6_m']:.2f} M/yr and 2029-Q2 by CLP {figs['clearance_vs_q8_m']:.2f} M/yr.",
-            f"Late deferrals (2029-Q2 to 2030-Q2): Upstream optical-miss curve m_up(k) climbs from 0.580 (Q7) to 0.978 (Q12) alongside accelerating cavity dispatches, lifting J(12) to CLP {figs['cost_trajectory'][-1]['total_cost_m']:,.2f} M/yr.",
+            f"Late deferrals (2029-Q2 to 2030-Q2): Upstream optical-miss curve m_up(k) climbs from 0.580 (Q7) to 0.978 (Q12) alongside accelerating BSRN cavity dispatches, lifting J(12) to CLP {figs['cost_trajectory'][-1]['total_cost_m']:,.2f} M/yr.",
             f"Schedule stability: Alternative estimation specifications and +/-20% cost-component stress tests (or Q90 +/-15%) all hold {figs['recommended_quarter']} with at least CLP {figs['clearance_q8_min_64v_m']:.2f} M/yr neighbor clearance.",
         ],
     )
@@ -1132,17 +1157,17 @@ def _build_brief_pptx(figs, out_dir):
     sl5 = prs.slides.add_slide(blank)
     _add_slide_chrome(
         sl5,
-        "Continuous-Time Cavity Watchdog Dispatches Double 4-Hour Snapshot Counts",
-        f"Smooth Matern-3/2 Rice rate projects {s3['network_q6_golden']:.2f} Q6 and {s3['network_q7_golden']:.2f} Q7 dispatches vs {s3['network_by_quarter_hurried'][5]:.2f} discrete",
+        "Removing Shutter Curtailment Accelerates High-Altitude Cavity Dispatches",
+        f"Non-separable ACF inversion projects {s3['network_q6_golden']:.2f} Q6 and {s3['network_q7_golden']:.2f} Q7 dispatches vs {s3['network_by_quarter_hurried'][5]:.2f} under Panel OLS",
         5, src,
     )
     sl5.shapes.add_picture(_chart_step3_cavity(figs), Inches(0.75), Inches(1.22), width=Inches(11.83))
     s3d = s3["diagnostics"]
     _add_prose_box(
         sl5, 0.75, 5.75, 11.83, 1.18,
-        "Continuous-Time Thermal-Process Identification (65,700 4-Hour Synoptic Snapshots)",
+        "Non-Separable Markovian Servo Identification (43,800 Sunlit 3-Hour Daytime Blocks)",
         [
-            f"Fast high-altitude cavities (Atacama Crest Q6 {s3['golden_q6_by_obs']['Atacama Crest']:.2f}, band {s3['bands_q6_by_obs']['Atacama Crest'][0]:.2f}-{s3['bands_q6_by_obs']['Atacama Crest'][1]:.2f}) cross +-12.2 W/m^2 far more often between 4-hour polls than sheltered coastal cavities (Taltal Bluff Q6 {s3['golden_q6_by_obs']['Taltal Bluff']:.2f}). Empirical lag curvature r(2)-r(1)^2 averages {s3d['mean_r2_minus_r1sq']:.4f}, and pooled Whittle NLL decisively favors smooth Matern-3/2 over OU (+{s3d['pooled_delta_nll_ou']:,.1f}) and RBF (+{s3d['pooled_delta_nll_rbf']:,.1f}) while matching general CAR(2) ({s3d['pooled_delta_nll_car2']:.2f}).",
+            f"Atacama Crest (2.55 h/block) reaches Q6 {s3['golden_q6_by_obs']['Atacama Crest']:.2f} dispatches (band {s3['bands_q6_by_obs']['Atacama Crest'][0]:.2f}-{s3['bands_q6_by_obs']['Atacama Crest'][1]:.2f}) vs Taltal Bluff (0.68 h/block) at {s3['golden_q6_by_obs']['Taltal Bluff']:.2f}. Direct guard-heater control (Poly-3+M, R^2={s3d['s1_r2']:.3f}, ac1={s3d['s1_resid_ac1']:.4f}) collapses Atacama to {s3['shortcuts_q6']['poly3_m']['Atacama Crest']:.2f}; Markov moment norm ||m||_2 is {s3d['m_norm_golden']:.4f} (golden, gWL={s3d['acf_gWL']:.3f}) vs {s3d['m_norm_add_acf']:.4f} (additive ACF) and {s3d['m_norm_ols']:.4f} (OLS).",
         ],
     )
 
@@ -1158,8 +1183,8 @@ def _build_brief_pptx(figs, out_dir):
         sl6, 0.55, 1.28, 5.90, 5.55,
         "Multi-Quarter Implementation Timeline",
         [
-            "2027-Q2 (Baseline Certification): Complete network-wide baseline calibration and lock in planned dome-heater schedules (78/76/72/74 W high-altitude upgrades; 18/20 W eco-duty at Copiapo Mesa and Taltal Bluff).",
-            "2027-Q3 through 2028-Q3 (Quarters 1-5): Early-cycle optical-miss rates remain low (m_up 0.020 to 0.185) and quarterly live cavity dispatches stay below 90/qtr; execute routine desiccant and intake maintenance.",
+            "2027-Q2 (Baseline Certification): Complete network-wide baseline calibration and lock in planned dome-heater schedules (78/76/72/74 W upgrades; 18/20 W eco-duty) and BSRN continuous-duty shutter targets (2.40-2.55 h high-altitude; 0.68-0.72 h coastal).",
+            f"2027-Q3 through 2028-Q3 (Quarters 1-5): Early-cycle optical-miss rates remain low (m_up 0.020 to 0.185) and quarterly cavity dispatches climb from {s3['network_q1_golden']:.1f} (Q1) to {s3['network_by_quarter_golden'][4]:.1f} (Q5); execute routine desiccant and window checks.",
             f"2028-Q4 (Quarter 6, Pre-Mobilization): Reserve mobile reference standard logistics as network cavity dispatches reach {s3['network_q6_golden']:.2f}/qtr (Atacama Crest {s3['golden_q6_by_obs']['Atacama Crest']:.2f}, Taltal Bluff {s3['golden_q6_by_obs']['Taltal Bluff']:.2f}).",
             f"2029-Q1 (Quarter 7, Primary Recalibration Campaign): Execute full-network primary recalibration (CLP {core.K_MOB_M:,.1f} M mobilization) before Q8 m_up jumps to 0.810 and cavity dispatches exceed {s3['network_by_quarter_golden'][7]:.1f}/qtr.",
         ],
@@ -1169,8 +1194,8 @@ def _build_brief_pptx(figs, out_dir):
         sl6, 6.75, 1.28, 6.03, 5.55,
         "Sensitivity Guardrails and Shortcut Avoidance",
         [
-            f"Cost of mis-timing: Attributing spectral alerts by peak residual or earliest timestamp, fitting conditional QuantReg or 2SLS to heater drift, and counting discrete 4-hour cavity crossings all defer recalibration to {figs['routes_summary']['reflex']['quarter']}, incurring an avoidable CLP {figs['cost_trajectory'][-1]['delta_vs_opt_m']:.2f} M/yr true cost penalty.",
-            f"Single-subsystem sensitivity: Replacing any one structural model with its standard shortcut shifts the apparent schedule to {figs['routes_summary']['drop_s1']['quarter']} or {figs['routes_summary']['drop_s2']['quarter']}, confirming all three subsystems jointly anchor {figs['recommended_quarter']}.",
+            f"Cost of mis-timing: Attributing spectral alerts by peak residual, fitting conditional QuantReg to heater drift, and using Panel OLS or Poly-3+M collider models for cavity dispatches defer recalibration to {figs['routes_summary']['reflex']['quarter']}, incurring an avoidable CLP {figs['cost_trajectory'][-1]['delta_vs_opt_m']:.2f} M/yr true cost penalty.",
+            f"Single-subsystem sensitivity: Replacing any one structural model with its standard shortcut shifts the apparent schedule to {figs['routes_summary']['drop_s1']['quarter']} or {figs['routes_summary']['drop_s3']['quarter']}, confirming all three subsystems jointly anchor {figs['recommended_quarter']}.",
             f"Stress-test clearance: Perturbing any single subsystem cost component +/-20% (or Q90 +/-15%) leaves {figs['recommended_quarter']} optimal (6/6 holds), and alternative estimation specifications agree unanimously with at least CLP {figs['clearance_q8_min_64v_m']:.2f} M/yr margin over 2029-Q2.",
             "Deliverable tie-out: All figures trace dynamically across aurc_recalibration_schedule.csv and aurc_recalibration_trajectory.xlsx.",
         ],

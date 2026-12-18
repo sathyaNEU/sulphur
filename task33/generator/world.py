@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""task33/generator/world.py: Deterministic world wrapper, calendars, personas, and file stamps for Architecture 9.
+"""task33/generator/world.py: Deterministic world wrapper, calendars, personas, and file stamps for Architecture 10.
 
 Imports frozen task33/generator/core.py without altering any parameter, equation, quarter grid,
-unit cost, optical-miss curve, planned heater schedule, cavity drift curve, or seed (SEED = 3309).
+unit cost, optical-miss curve, planned heater schedule, cavity exposure/shutter schedule, or seed (SEED = 3309).
 """
 import datetime as dt
 import os
@@ -377,14 +377,14 @@ def s1_daylight_slots():
     return slots
 
 
-def s3_synoptic_slots():
-    """Return list of 10,950 contiguous 4-hour WMO synoptic UTC timestamps (00..20 UTC)."""
+def s3_sunlit_block_slots():
+    """Return list of 7,300 contiguous sunlit 3-hour daytime block UTC timestamps (12, 15, 18, 21 UTC)."""
     dates = non_leap_dates()
     slots = []
     for d in dates:
-        for hr in (0, 4, 8, 12, 16, 20):
+        for hr in (12, 15, 18, 21):
             slots.append(f"{d.isoformat()}T{hr:02d}:00:00Z")
-    assert len(slots) == core.S3_N_SNAPS
+    assert len(slots) == core.S3_T_BLOCKS
     return slots
 
 

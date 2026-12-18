@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""task33/generator/metadata.py: Emit clean, leak-free task33/metadata.json for Architecture 9.
+"""task33/generator/metadata.py: Emit clean, leak-free task33/metadata.json for Architecture 10.
 
 Names the decision, deliverables, distractors, provenance, and stated inputs only.
 Zero author vocabulary, zero golden figures, zero method descriptions.
@@ -25,16 +25,20 @@ def build_metadata(archive_meta=None):
         "-12.2", "12.2", "18.0", "20.0", "72.0", "74.0", "76.0", "78.0",
         "0.08", "0.18", "0.20", "0.22", "0.24", "0.25", "1.00",
         "0.97", "0.98", "1.01", "1.02", "1.03", "1.05",
-        "1.04", "1.32", "2.02", "1480", "1480.0", "1,480", "1,480.0",
-        "365", "1825", "1,825", "2190", "2,190", "8760", "8,760",
+        "1.16", "1.32", "2.02", "1820", "1820.0", "1,820", "1,820.0",
+        "1.50", "0.68", "0.72", "2.40", "2.48", "2.50", "2.55",
+        "91.25", "365", "1825", "1,825", "2880", "2,880", "7300", "7,300", "43800", "43,800",
         "1000", "1,000", "9060", "320", "1920", "1,920", "2680", "2,680",
         "3840", "3,840", "4120", "4,120",
         "2000", "2,000", "10950", "10,950", "12000", "12,000", "65700", "65,700",
-        "90", "0.90", "0.0", "1", "4.0",
+        "90", "0.90", "0.0", "1", "3.0", "4.0",
     ]
     for d in (core.M_UP_K, core.M_DOWN_K):
         for v in d.values():
             stated_inputs.append(f"{v:.3f}")
+    for i in range(core.N_OBS):
+        for k in range(1, max(core.QUARTERS) + 1):
+            stated_inputs.append(f"{core.s3_k_exposure_quarter(i, k):.4f}")
     for entry in WD.CAVITY_CERT_HISTORY:
         for rev in entry["calibration_revisions"]:
             stated_inputs.append(f"{rev['uv_per_wm2']:.3f}")
@@ -56,7 +60,7 @@ def build_metadata(archive_meta=None):
             "category": "spreadsheet",
             "date": "2027-01-12",
             "author": WD.PERSONAS["ops_planner"],
-            "description": "Multi-sheet FY2027/28-FY2029/30 operations schedule workbook with station weights, optical-miss curves, duty ratios, planned dome power levels, and quarterly window offsets.",
+            "description": "Multi-sheet FY2027/28-FY2029/30 operations schedule workbook with station weights, optical-miss curves, duty ratios, planned dome power levels, and cavity exposure schedules.",
             "source": "Synthetic multi-quarter radiometry operational planning workbook.",
             "license": "CC0-1.0 (synthetic task bundle)",
         },
@@ -101,8 +105,8 @@ def build_metadata(archive_meta=None):
             "category": "spreadsheet",
             "date": "2027-01-14",
             "author": WD.PERSONAS["lead_metrologist"],
-            "description": "Five-year four-hour WMO radiometer balance residual series across six northern Chilean observatories.",
-            "source": "Synthetic absolute radiometer balance series.",
+            "description": "Five-year sunlit daytime observing-block absolute radiometer telemetry archive across six northern Chilean observatories.",
+            "source": "Synthetic absolute radiometer observing-block series.",
             "license": "CC0-1.0 (synthetic task bundle)",
         },
         {

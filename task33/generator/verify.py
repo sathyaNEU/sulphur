@@ -55,22 +55,71 @@ def _indep_fit_qr(X, y, tau=0.90):
     return minimize(fg, b0, jac=True, method="BFGS", options={"gtol": 1e-7}).x
 
 
-def _indep_whittle_m32(x, dt_h=4.0):
-    xc = x - float(np.mean(x))
-    n = len(xc)
-    freqs = np.fft.rfftfreq(n, d=dt_h)[1:-1] * 2.0 * math.pi
-    I_per = (np.abs(np.fft.rfft(xc)[1:-1]) ** 2) / n * dt_h
-    k_alias = np.arange(-12, 13)[:, None]
-    w = freqs[None, :] + (2.0 * math.pi / dt_h) * k_alias
-    s0 = math.log(max(float(np.std(xc)), 0.1))
-    def nll(p):
-        sig2 = math.exp(2.0 * p[0])
-        a = math.exp(p[1])
-        S_c = 4.0 * sig2 * (a ** 3) / ((a * a + w * w) ** 2)
-        S_d = np.maximum(np.sum(S_c, axis=0), 1e-18)
-        return float(np.sum(np.log(S_d) + I_per / S_d))
-    res = minimize(nll, [s0, math.log(0.35)], method="BFGS")
-    return math.exp(res.x[0]), math.exp(res.x[1])
+def _indep_acf_cavity(K, L, M, Y, k_sched, l_plan, u0=12.2, blocks_q=365.0, l_ref=1.50):
+    n_obs, T_len = K.shape
+    Phi = np.zeros_like(Y)
+    for s in range(n_obs):
+        ks = (K[s] - K[s].mean()) / K[s].std()
+        ls = (L[s] - L[s].mean()) / L[s].std()
+        ms = (M[s] - M[s].mean()) / M[s].std()
+        v3 = [ks, ls, ms]
+        cols = [np.ones(T_len)]
+        for a in range(3):
+            cols.append(v3[a])
+            for b in range(a, 3):
+                cols.append(v3[a] * v3[b])
+                for c in range(b, 3):
+                    cols.append(v3[a] * v3[b] * v3[c])
+        P = np.column_stack(cols)
+        Phi[s] = P @ np.linalg.lstsq(P, Y[s], rcond=None)[0]
+    eps_hat = Y - Phi
+
+    Kt, Ll, Ml = K[:, 2:], L[:, 1:-1], M[:, 1:-1]
+    Kc, L1c, M1c = Kt - Kt.mean(), Ll - Ll.mean(), Ml - Ml.mean()
+    z_cols = []
+    for C in (Kc, L1c, Kc * L1c, M1c, L1c * M1c, L1c ** 2, M1c ** 2):
+        Cd = C - C.mean(axis=1, keepdims=True)
+        z_cols.append((Cd / np.maximum(Cd.std(), 1e-9)).ravel())
+    Z = np.column_stack(z_cols)
+
+    def get_eta(th):
+        bK, bL, bKL, gWL = float(th[0]), float(th[1]), float(th[2]), float(th[3])
+        sc = np.maximum(1.0 + gWL * (L - l_ref), 0.15)
+        num = Phi - (bK * K + bL * L + bKL * K * L)
+        inv_sc = 1.0 / sc
+        alpha = np.sum(num * inv_sc, axis=1) / np.sum(inv_sc, axis=1)
+        w = (num - alpha[:, None]) * inv_sc
+        wt, wl = w[:, 2:], w[:, 1:-1]
+        eta = np.zeros_like(wt)
+        for s in range(n_obs):
+            wls = wl[s] - wl[s].mean()
+            wts = wt[s]
+            rho = float(np.dot(wls, wts - wts.mean()) / max(np.dot(wls, wls), 1e-9))
+            eta[s] = (wts - wts.mean()) - rho * wls
+        return eta.ravel(), alpha, w
+
+    def obj(th):
+        e, _, _ = get_eta(th)
+        m = (Z.T @ e) / float(len(e))
+        return float(m @ m)
+
+    res = minimize(obj, [0.0, 0.0, 0.0, 0.0], method="BFGS")
+    _, alpha, w = get_eta(res.x)
+    bK, bL, bKL, gWL = [float(x) for x in res.x]
+    sig_w = np.std(w, axis=1)
+    sig_e = np.std(eps_hat, axis=1)
+
+    N_mat = np.zeros((n_obs, 12), dtype=float)
+    for s in range(n_obs):
+        sc_p = max(1.0 + gWL * (float(l_plan[s]) - l_ref), 0.10)
+        sd_tot = math.sqrt((sc_p * float(sig_w[s])) ** 2 + float(sig_e[s]) ** 2)
+        for k in range(12):
+            kv = float(k_sched[s, k])
+            lv = float(l_plan[s])
+            mu = float(alpha[s]) + bK * kv + bL * lv + bKL * kv * lv
+            p = float((1.0 - norm.cdf((u0 - mu) / sd_tot)) + norm.cdf((-u0 - mu) / sd_tot))
+            N_mat[s, k] = blocks_q * p
+    return N_mat
 
 
 def main():
@@ -86,13 +135,16 @@ def main():
         with zipfile.ZipFile(GOLDEN_ZIP, "r") as zf:
             zf.extractall(gdir)
 
-        # 1. Verify Governance PDF text contains pinned cost rates and horizon
+        # 1. Verify Governance PDF text and SCADA log operational pins
         pdf_path = os.path.join(tdir, "AURC_Recalibration_Governance_FY27.pdf")
         pdf_txt = "\n".join(pg.extract_text() or "" for pg in PdfReader(pdf_path).pages)
-        for token in ("1,480.0", "1.32", "2.02", "1.04", "12.2", "2,190", "2027-Q4", "2030-Q2"):
+        for token in ("1,820.0", "1.32", "2.02", "1.16", "12.2", "365", "2027-Q4", "2030-Q2"):
             assert token in pdf_txt, f"Pinned token {token!r} missing from governance PDF"
-        K_mob, c_bb, c_spec, c_disp = 1480.0, 1.32, 2.02, 1.04
-        u0, hours_q = 12.2, 2190.0
+        log_txt = open(os.path.join(tdir, "scada_logger_audit_2022_2026.log"), "r", encoding="utf-8").read()
+        assert "2021-12-28" in log_txt and "battery reserve" in log_txt, "SF8 pin missing from SCADA log"
+        assert "2021-12-29" in log_txt and "2023-06-09" in log_txt and "Suprasil-300" in log_txt, "SF5 pin missing from SCADA log"
+        K_mob, c_bb, c_spec, c_disp = 1820.0, 1.32, 2.02, 1.16
+        u0, blocks_q = 12.2, 365.0
 
         # 2. Read operations schedule workbook independently
         wb_ops = openpyxl.load_workbook(os.path.join(tdir, "radiometry_ops_schedule_FY27.xlsx"), data_only=True)
@@ -106,11 +158,14 @@ def main():
                 m_down[k] = float(r[3])
         duty = {r[0]: float(r[2]) for r in wb_ops["Spectral_Duty"].iter_rows(min_row=2, values_only=True) if r[0]}
         d_plan = {r[0]: float(r[2]) for r in wb_ops["Heater_Upgrade_Plan"].iter_rows(min_row=2, values_only=True) if r[0]}
-        mu_map = {}
-        for r in wb_ops["Cavity_Drift_Schedule"].iter_rows(min_row=2, values_only=True):
+        l_plan_map, k_sched_map = {}, {}
+        for r in wb_ops["Cavity_Exposure_Schedule"].iter_rows(min_row=2, values_only=True):
             if r[0]:
-                mu_map[r[0]] = [float(r[k]) for k in range(1, 13)]
+                l_plan_map[r[0]] = float(r[1])
+                k_sched_map[r[0]] = [float(r[1 + k]) for k in range(1, 13)]
         wb_ops.close()
+        l_plan_arr = np.array([l_plan_map[o] for o in OBS_ORDER], dtype=float)
+        k_sched_arr = np.array([k_sched_map[o] for o in OBS_ORDER], dtype=float)
 
         # 3. Independent Step 1: De-synopted own-norm onset attribution
         slots_set = set()
@@ -195,7 +250,7 @@ def main():
         g_iv = _indep_fit_qr(XZ, Y_arr - b_iv * D_arr, 0.90)
         s2_q90 = {OBS_ORDER[i]: float(g_iv[i] + b_iv * d_plan[OBS_ORDER[i]]) for i in range(6)}
 
-        # 5. Independent Step 3: Active cavity cert mV conversion + Whittle Matern-3/2 + Rice
+        # 5. Independent Step 3: Active cavity cert mV conversion + two-stage non-separable ACF inversion
         with open(os.path.join(tdir, "cavity_calibration_certs.json"), "r", encoding="utf-8") as fh:
             certs = json.load(fh)
         uv_act = {}
@@ -208,27 +263,33 @@ def main():
         with open(os.path.join(tdir, "cavity_thermal_balance_2022_2026.csv"), "r", encoding="utf-8") as fh:
             for row in csv.DictReader(fh):
                 obs = row["observatory"]
-                v = float(row["cavity_balance"])
+                yv = float(row["cavity_drift_val"])
                 if row["unit"] == "mV":
-                    v = v / (uv_act[obs] / 1000.0)
-                s3_slots_set.add(row["synoptic_utc"])
-                s3_raw.append((OBS_MAP[obs], row["synoptic_utc"], v))
+                    yv = yv / (uv_act[obs] / 1000.0)
+                s3_slots_set.add(row["block_utc"])
+                s3_raw.append((
+                    OBS_MAP[obs], row["block_utc"],
+                    float(row["window_exposure_qtr"]),
+                    float(row["shutter_open_hr"]),
+                    float(row["guard_heater_mw"]),
+                    yv,
+                ))
         s3_slots = sorted(s3_slots_set)
         s3_idx = {ts: idx for idx, ts in enumerate(s3_slots)}
-        X3 = np.zeros((6, len(s3_slots)), dtype=float)
-        for oi, ts, v in s3_raw:
-            X3[oi, s3_idx[ts]] = v
+        n_blk = len(s3_slots)
+        assert n_blk == 7300 and len(s3_raw) == 43800
+        K3 = np.zeros((6, n_blk), dtype=float)
+        L3 = np.zeros((6, n_blk), dtype=float)
+        M3 = np.zeros((6, n_blk), dtype=float)
+        Y3 = np.zeros((6, n_blk), dtype=float)
+        for oi, ts, kv, lv, mv, yv in s3_raw:
+            t = s3_idx[ts]
+            K3[oi, t] = kv
+            L3[oi, t] = lv
+            M3[oi, t] = mv
+            Y3[oi, t] = yv
 
-        N_mat = np.zeros((6, 12), dtype=float)
-        for i, obs in enumerate(OBS_ORDER):
-            sig_h, alp_h = _indep_whittle_m32(X3[i], dt_h=4.0)
-            for k in range(1, 13):
-                mu_k = mu_map[obs][k - 1]
-                rate = (alp_h / (2.0 * math.pi)) * (
-                    math.exp(-((u0 - mu_k) ** 2) / (2.0 * sig_h * sig_h))
-                    + math.exp(-((u0 + mu_k) ** 2) / (2.0 * sig_h * sig_h))
-                )
-                N_mat[i, k - 1] = hours_q * rate
+        N_mat = _indep_acf_cavity(K3, L3, M3, Y3, k_sched_arr, l_plan_arr, u0=u0, blocks_q=blocks_q)
         s3_q6 = {OBS_ORDER[i]: float(N_mat[i, 5]) for i in range(6)}
 
         # 6. Independent Combine J(q) across q = 2..12

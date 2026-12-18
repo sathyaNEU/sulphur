@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""task33/generator/pack.py: Cut the 10 non-PDF multi-format input files under task33/target/ for Architecture 9.
+"""task33/generator/pack.py: Cut the 10 non-PDF multi-format input files under task33/target/ for Architecture 10.
 
 Generates strictly from frozen core.py (SEED = 3309):
   1. radiometry_ops_schedule_FY27.xlsx (5-sheet operational schedule via postprocess.normalize_ooxml)
@@ -7,9 +7,9 @@ Generates strictly from frozen core.py (SEED = 3309):
   3. spectral_alerts_2022_2026.ndjson (chronologically ordered >= 15.0 W/m^2 spectral alert stream)
   4. pyranometer_dome_calibration.db (SQLite mid-2024 schema cutover: legacy_dome_checks kW + v2_dome_checks W)
   5. station_battery_reserve.tsv (12,000-row fixed UTC-04:00 solar-battery reserve SCADA log)
-  6. cavity_thermal_balance_2022_2026.csv (65,700 contiguous 4-hour WMO synoptic rows, early-2022 mV block)
+  6. cavity_thermal_balance_2022_2026.csv (43,800 contiguous 3-hour sunlit daytime blocks, early-2022 mV block)
   7. cavity_calibration_certs.json (nested multi-revision cavity thermopile calibration certificates)
-  8. scada_logger_audit_2022_2026.log (plain-text commissioning and SCADA cutover log)
+  8. scada_logger_audit_2022_2026.log (plain-text commissioning, hardware protocol SF5/SF8, and SCADA cutover log)
   9. observatory_barometric_precip_2022_2026.csv (unlabelled distractor #1: daily pressure & precip)
  10. domes_uv_transmittance_coupons.tsv (unlabelled distractor #2: quarterly UV transmittance coupons)
 """
@@ -114,15 +114,18 @@ def _write_ops_schedule_xlsx(out_dir, W):
         ])
     _style_ops_sheet(ws4, [18, 22, 16, 46], {2: "0.00", 3: "0.0"})
 
-    # Tab 5: Cavity_Drift_Schedule (6 x 12 optical-window offsets rounded to 3-decimal engineering precision)
-    ws5 = wb.create_sheet("Cavity_Drift_Schedule")
+    # Tab 5: Cavity_Exposure_Schedule (planned BSRN shutter load L_plan_s + 6x12 cumulative window exposure K_s(k))
+    ws5 = wb.create_sheet("Cavity_Exposure_Schedule")
     max_q = max(core.QUARTERS)
-    ws5.append(["observatory"] + [f"Q{k:02d}_offset_wm2" for k in range(1, max_q + 1)])
+    ws5.append(["observatory", "planned_shutter_hr"] + [f"Q{k:02d}_exposure_qtr" for k in range(1, max_q + 1)])
     for i, obs in enumerate(core.OBSERVATORIES):
-        row = [obs] + [round(float(core.s3_mu_quarter(i, k)), 3) for k in range(1, max_q + 1)]
+        row = [obs, round(float(core.S3_L_PLAN_2027[i]), 2)] + [
+            round(float(core.s3_k_exposure_quarter(i, k)), 4) for k in range(1, max_q + 1)
+        ]
         ws5.append(row)
-    drift_fmts = {c: "0.000" for c in range(2, max_q + 2)}
-    _style_ops_sheet(ws5, [18] + [14] * max_q, drift_fmts)
+    exp_fmts = {2: "0.00"}
+    exp_fmts.update({c: "0.0000" for c in range(3, max_q + 3)})
+    _style_ops_sheet(ws5, [18, 18] + [16] * max_q, exp_fmts)
 
     wb.save(path)
     created, modified = WD.CONTAINER_STAMPS["ops_schedule"]
@@ -354,9 +357,9 @@ def _write_dome_and_battery_files(out_dir, W):
 
 def _write_cavity_files(out_dir, W):
     s3 = W["s3"]
-    X_mat = s3["X_mat"]
-    slots = WD.s3_synoptic_slots()
-    n_snaps = len(slots)
+    K, L, M, Y = s3["K"], s3["L"], s3["M"], s3["Y"]
+    slots = WD.s3_sunlit_block_slots()
+    n_blocks = len(slots)
     uv_map = WD.active_cavity_uv_map()
 
     # 1. cavity_calibration_certs.json
@@ -372,29 +375,39 @@ def _write_cavity_files(out_dir, W):
         json.dump(certs_doc, fh, indent=2)
         fh.write("\n")
 
-    # 2. cavity_thermal_balance_2022_2026.csv (65,700 rows, early-2022 raw mV block)
+    # 2. cavity_thermal_balance_2022_2026.csv (43,800 sunlit 3-hour daytime block rows, early-2022 raw mV block)
     csv_path = os.path.join(out_dir, WD.TARGET_FILES["cavity_csv"])
     mv_cut = "2022-05-01T00:00:00Z"
     mv_count = 0
     with open(csv_path, "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)
-        w.writerow(["observatory", "synoptic_utc", "cavity_balance", "unit", "daq_channel"])
-        for t in range(n_snaps):
+        w.writerow([
+            "observatory",
+            "block_utc",
+            "window_exposure_qtr",
+            "shutter_open_hr",
+            "guard_heater_mw",
+            "cavity_drift_val",
+            "unit",
+        ])
+        for t in range(n_blocks):
             ts = slots[t]
             is_mv = ts < mv_cut
             unit = "mV" if is_mv else "W_m2"
             for i, obs in enumerate(core.OBSERVATORIES):
-                val = float(X_mat[i, t])
-                ch = WD.STATION_META[obs]["daq_channel"]
+                kv = float(K[i, t])
+                lv = float(L[i, t])
+                mv = float(M[i, t])
+                yv = float(Y[i, t])
                 if is_mv:
                     mv_count += 1
-                    mv_val = val * (uv_map[obs] / 1000.0)
-                    w.writerow([obs, ts, f"{mv_val:.8f}", unit, ch])
+                    mv_val = yv * (uv_map[obs] / 1000.0)
+                    w.writerow([obs, ts, f"{kv:.6f}", f"{lv:.6f}", f"{mv:.5f}", f"{mv_val:.8f}", unit])
                 else:
-                    w.writerow([obs, ts, f"{val:.6f}", unit, ch])
+                    w.writerow([obs, ts, f"{kv:.6f}", f"{lv:.6f}", f"{mv:.5f}", f"{yv:.6f}", unit])
 
     return {
-        "cavity_csv_rows": n_snaps * core.N_OBS,
+        "cavity_csv_rows": n_blocks * core.N_OBS,
         "cavity_mv_rows": mv_count,
     }
 
@@ -404,6 +417,10 @@ def _write_audit_log(out_dir):
     lines = [
         f"2021-12-20T14:10:00Z | {WD.PERSONAS['lead_metrologist']} | COMMISSIONING | "
         "Filed post-intercomparison absolute cavity calibration certificates across all six Andean observatories ahead of the 2022 observing year.",
+        f"2021-12-28T16:20:00Z | {WD.PERSONAS['field_engineer']} | POWER | "
+        "Verified off-grid MPPT charge-controller dome-heater setup across all six observatories ahead of the 2022 observing year: battery banks are housed in ground-level inverter shelters separate from the rooftop radiometer platforms and feed only the DC power bus; the controller throttles pyranometer dome-heater power from available battery reserve, and field technicians also raise heater power by hand on mornings with dew or frost on the quartz dome.",
+        f"2021-12-29T15:30:00Z | {WD.PERSONAS['lead_metrologist']} | COMMISSIONING | "
+        "Commissioned identical PMO6 Suprasil-300 active cavity control firmware for daytime sunlit observing blocks (12, 15, 18, and 21 UTC) across all six observatories: station controllers trim aperture-open shutter duration automatically when optical-window dust or frost builds up while otherwise following clear-sky campaign demand, and the closed-loop electrical-substitution bridge steps up guard-heater milliwatts directly with current window fouling across operating shutter durations and window ages.",
         f"2022-02-14T15:05:00Z | {WD.PERSONAS['field_engineer']} | MAINTENANCE | "
         "Inspected quartz-dome O-ring seals and ventilator blower bearings at Atacama Crest and Pampa Salar following high-altitude dust gusts.",
         f"2022-04-28T16:40:00Z | {WD.PERSONAS['field_engineer']} | FIRMWARE | "
@@ -415,7 +432,7 @@ def _write_audit_log(out_dir):
         f"2023-03-19T11:42:00Z | {WD.PERSONAS['field_engineer']} | POWER | "
         "Performed quarterly solar array wash and string current balance check at Copiapo Mesa and Taltal Bluff.",
         f"2023-06-09T13:05:00Z | {WD.PERSONAS['lead_metrologist']} | AUDIT | "
-        "Annual dark-zero bench verification completed across all six PMO6 absolute cavity channels; existing thermopile sensitivities retained.",
+        "Annual PMO6 absolute cavity bench verification completed across all six observatories; existing thermopile sensitivities retained. Bench inspection confirmed optical-window dust and frost film carries over across consecutive sunlit blocks with fresh deposition governed by passing Andean weather and wind; under higher solar aperture heat load, window fouling magnifies cavity thermal error across all six Suprasil-300 units.",
         f"2023-09-24T17:15:00Z | {WD.PERSONAS['field_engineer']} | MAINTENANCE | "
         "Cleared salt-mist optical film on coastal pyranometer domes at Taltal Bluff and replaced worn ventilator intake mesh.",
         f"2023-12-11T15:30:00Z | {WD.PERSONAS['field_engineer']} | POWER | "

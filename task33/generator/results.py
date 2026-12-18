@@ -223,50 +223,128 @@ def _s2_param_diagnostics(s2):
 
 
 def _s3_param_diagnostics(s3):
-    X_mat = s3["X_mat"]
-    dt_h = float(s3["dt_h"])
+    K, L, M, Y = s3["K"], s3["L"], s3["M"], s3["Y"]
+    T_len = K.shape[1]
+
+    fit_g = core._s3_fit_acf_core(s3, "poly3", False, False, fix_gwl=None)
+    fit_add = core._s3_fit_acf_core(s3, "poly3", False, False, fix_gwl=0.0)
+
+    r_s1 = fit_g["eps_hat"]
+    s1_r2 = float(1.0 - np.var(r_s1) / np.var(Y))
+    s1_ac1_list = [float(np.corrcoef(r_s1[s, :-1], r_s1[s, 1:])[0, 1]) for s in range(core.N_OBS)]
+    s1_resid_ac1 = float(np.mean(s1_ac1_list))
+
+    # Panel OLS Y ~ obs + K + L + K*L (hurried route)
+    idx_s = np.repeat(np.arange(core.N_OBS), T_len)
+    X_ols = np.column_stack([np.eye(core.N_OBS)[idx_s], K.ravel(), L.ravel(), (K * L).ravel()])
+    b_ols = np.linalg.lstsq(X_ols, Y.ravel(), rcond=None)[0]
+    r_ols = (Y.ravel() - X_ols @ b_ols).reshape(core.N_OBS, T_len)
+    ols_r2 = float(1.0 - np.var(r_ols) / np.var(Y))
+    ols_ac1_list = [float(np.corrcoef(r_ols[s, :-1], r_ols[s, 1:])[0, 1]) for s in range(core.N_OBS)]
+    ols_resid_ac1 = float(np.mean(ols_ac1_list))
+
+    # Predetermined Markov-innovation moment norm evaluated at OLS slopes
+    K_t, L_l, M_l = K[:, 2:], L[:, 1:-1], M[:, 1:-1]
+    Kc, L1c, M1c = K_t - K_t.mean(), L_l - L_l.mean(), M_l - M_l.mean()
+    Z3 = core._s3_make_Z([Kc, L1c, Kc * L1c, M1c, L1c * M1c, L1c ** 2, M1c ** 2])
+    w_ols_imp = fit_g["Phi"] - (
+        b_ols[:core.N_OBS, None]
+        + b_ols[core.N_OBS] * K
+        + b_ols[core.N_OBS + 1] * L
+        + b_ols[core.N_OBS + 2] * K * L
+    )
+    eta_ols = np.zeros_like(w_ols_imp[:, 2:])
+    for s in range(core.N_OBS):
+        wls = w_ols_imp[s, 1:-1] - w_ols_imp[s, 1:-1].mean()
+        wts = w_ols_imp[s, 2:]
+        rho_o = float(np.dot(wls, wts - wts.mean()) / max(np.dot(wls, wls), 1e-9))
+        eta_ols[s] = (wts - wts.mean()) - rho_o * wls
+    m_norm_ols = float(np.linalg.norm((Z3.T @ eta_ols.ravel()) / float(eta_ols.size)))
+
+    # Lagged-level 2SLS first-stage F-statistics: 2-df (L_{t-1}, M_{t-1}) and 3-df (L_{t-1}, K_t*L_{t-1}, M_{t-1})
+    Obs1 = np.eye(core.N_OBS)[np.repeat(np.arange(core.N_OBS), T_len - 1)]
+    K1, L1 = K[:, 1:].ravel(), L[:, 1:].ravel()
+    L_l1, M_l1 = L[:, :-1].ravel(), M[:, :-1].ravel()
+    X_fs_red = np.column_stack([Obs1, K1])
+    X_fs_2df = np.column_stack([Obs1, K1, L_l1, M_l1])
+    X_fs_3df = np.column_stack([Obs1, K1, L_l1, K1 * L_l1, M_l1])
+    rss_red = float(np.sum((L1 - X_fs_red @ np.linalg.lstsq(X_fs_red, L1, rcond=None)[0]) ** 2))
+    rss_2df = float(np.sum((L1 - X_fs_2df @ np.linalg.lstsq(X_fs_2df, L1, rcond=None)[0]) ** 2))
+    rss_3df = float(np.sum((L1 - X_fs_3df @ np.linalg.lstsq(X_fs_3df, L1, rcond=None)[0]) ** 2))
+    twosls_fs_f_2df = float(((rss_red - rss_2df) / 2.0) / (rss_2df / float(len(L1) - X_fs_2df.shape[1])))
+    twosls_fs_f_3df = float(((rss_red - rss_3df) / 3.0) / (rss_3df / float(len(L1) - X_fs_3df.shape[1])))
+
+    # Fouling-load variance correlation: additive ACF (gWL=0) vs golden non-separable ACF
+    w_add = fit_add["w_all"]
+    w_gold = fit_g["w_all"]
+    corr_w2_L_add = float(np.corrcoef((w_add[:, 2:] ** 2).ravel(), L[:, 2:].ravel())[0, 1])
+    corr_w2_L_gold = float(np.corrcoef((w_gold[:, 2:] ** 2).ravel(), L[:, 2:].ravel())[0, 1])
+
     per_obs = {}
-    d_nll_ou, d_nll_rbf, d_nll_car2 = 0.0, 0.0, 0.0
-    r2_curv = []
-    for i, obs in enumerate(core.OBSERVATORIES):
-        x = X_mat[i]
-        xc, I_per, w_grid = core._s3_whittle_setup(x, dt_h)
-        s0 = math.log(max(float(np.std(xc)), 0.1))
-        r1 = float(np.mean(xc[:-1] * xc[1:]) / np.var(xc))
-        r2 = float(np.mean(xc[:-2] * xc[2:]) / np.var(xc))
-        curv = r2 - r1 * r1
-        r2_curv.append(curv)
-
-        res_m32 = minimize(lambda p: core._whittle_nll(core._S_m32, p, I_per, w_grid), [s0, math.log(0.35)], method="BFGS")
-        res_ou = minimize(lambda p: core._whittle_nll(core._S_ou, p, I_per, w_grid), [s0, math.log(0.35)], method="BFGS")
-        res_rbf = minimize(lambda p: core._whittle_nll(core._S_rbf, p, I_per, w_grid), [s0, math.log(1.5)], method="BFGS")
-        res_car2 = minimize(lambda p: core._whittle_nll(core._S_car2, p, I_per, w_grid), [s0, 0.0, math.log(0.35)], method="BFGS")
-
-        d_nll_ou += float(res_ou.fun - res_m32.fun)
-        d_nll_rbf += float(res_rbf.fun - res_m32.fun)
-        d_nll_car2 += abs(float(res_car2.fun - res_m32.fun))
-
-        sig_k, a_k = core._fit_m32_kalman(x, dt_h)
+    for s, obs in enumerate(core.OBSERVATORIES):
+        ws = w_gold[s]
+        wls = ws[:-1] - float(np.mean(ws[:-1]))
+        wts = ws[1:] - float(np.mean(ws[1:]))
+        rho_w = float(np.dot(wls, wts) / max(np.dot(wls, wls), 1e-9))
+        sig_w = float(np.std(ws))
+        sig_e = float(np.std(r_s1[s]))
+        sc_plan = max(1.0 + fit_g["gWL"] * (float(s3["l_plan"][s]) - core.S3_L_REF), 0.10)
+        sd_tot_plan = math.sqrt((sc_plan * sig_w) ** 2 + sig_e ** 2)
         per_obs[obs] = {
-            "sample_sd_wm2": round(float(np.std(xc)), 3),
-            "r1": round(r1, 4),
-            "r2": round(r2, 4),
-            "r2_minus_r1sq": round(curv, 4),
-            "whittle_sigma_wm2": round(float(math.exp(res_m32.x[0])), 3),
-            "whittle_alpha_hinv": round(float(math.exp(res_m32.x[1])), 4),
-            "kalman_sigma_wm2": round(float(sig_k), 3),
-            "kalman_alpha_hinv": round(float(a_k), 4),
-            "delta_nll_ou": round(float(res_ou.fun - res_m32.fun), 1),
-            "delta_nll_rbf": round(float(res_rbf.fun - res_m32.fun), 1),
+            "alpha_wm2": round(float(fit_g["alpha_s"][s]), 4),
+            "sig_w_wm2": round(sig_w, 4),
+            "sig_eps_wm2": round(sig_e, 4),
+            "rho_w": round(rho_w, 4),
+            "sd_tot_plan_wm2": round(sd_tot_plan, 4),
+            "hist_mean_l_hr": round(float(np.mean(L[s])), 3),
+            "l_plan_hr": round(float(s3["l_plan"][s]), 2),
+            "s1_r2": round(float(1.0 - np.var(r_s1[s]) / np.var(Y[s])), 4),
+            "s1_ac1": round(s1_ac1_list[s], 4),
+            "ols_ac1": round(ols_ac1_list[s], 4),
         }
 
     return {
         "per_obs": per_obs,
-        "pooled_delta_nll_ou": round(d_nll_ou, 1),
-        "pooled_delta_nll_rbf": round(d_nll_rbf, 1),
-        "pooled_delta_nll_car2": round(d_nll_car2, 2),
-        "mean_r2_minus_r1sq": round(float(np.mean(r2_curv)), 4),
+        "s1_r2": round(s1_r2, 4),
+        "s1_resid_ac1": round(s1_resid_ac1, 4),
+        "ols_r2": round(ols_r2, 4),
+        "ols_resid_ac1": round(ols_resid_ac1, 4),
+        "ols_bK": round(float(b_ols[core.N_OBS]), 4),
+        "ols_bL": round(float(b_ols[core.N_OBS + 1]), 4),
+        "ols_bKL": round(float(b_ols[core.N_OBS + 2]), 4),
+        "acf_bK": round(float(fit_g["bK"]), 4),
+        "acf_bL": round(float(fit_g["bL"]), 4),
+        "acf_bKL": round(float(fit_g["bKL"]), 4),
+        "acf_gWL": round(float(fit_g["gWL"]), 4),
+        "add_acf_bK": round(float(fit_add["bK"]), 4),
+        "add_acf_bL": round(float(fit_add["bL"]), 4),
+        "add_acf_bKL": round(float(fit_add["bKL"]), 4),
+        "m_norm_golden": round(float(fit_g["m_norm"]), 4),
+        "m_norm_add_acf": round(float(fit_add["m_norm"]), 4),
+        "m_norm_ols": round(m_norm_ols, 4),
+        "corr_w2_L_gold": round(corr_w2_L_gold, 4),
+        "corr_w2_L_add": round(corr_w2_L_add, 4),
+        "twosls_fs_f": round(twosls_fs_f_2df, 1),
+        "twosls_fs_f_3df": round(twosls_fs_f_3df, 1),
     }
+
+
+def _s3_exact_independent_conv_q6(s3, s1_mode="poly3", use_lag2=False, two_step=False):
+    """Exact deterministic independent empirical convolution mean_{i,j} 1{|mu + sc*w_i + eps_j| >= 12.2}."""
+    fit = core._s3_fit_acf_core(s3, s1_mode=s1_mode, use_lag2=use_lag2, two_step=two_step, fix_gwl=None)
+    out = {}
+    for s, obs in enumerate(core.OBSERVATORIES):
+        sc = max(1.0 + fit["gWL"] * (float(s3["l_plan"][s]) - core.S3_L_REF), 0.10)
+        kv = float(s3["k_sched"][s, 5])
+        lv = float(s3["l_plan"][s])
+        mu = float(fit["alpha_s"][s]) + fit["bK"] * kv + fit["bL"] * lv + fit["bKL"] * kv * lv
+        sw = sc * fit["w_all"][s]
+        e_sorted = np.sort(fit["eps_hat"][s])
+        n = float(len(e_sorted))
+        p_hi = (n - np.searchsorted(e_sorted, core.S3_BARRIER_U0 - mu - sw, side="left")) / n
+        p_lo = np.searchsorted(e_sorted, -core.S3_BARRIER_U0 - mu - sw, side="right") / n
+        out[obs] = float(core.S3_BLOCKS_PER_Q * np.mean(p_hi + p_lo))
+    return out
 
 
 def compute_all(target_dir=None, write_files=True):
@@ -297,11 +375,18 @@ def compute_all(target_dir=None, write_files=True):
     S2 = {m: core.estimate_step2(P["s2"], m) for m in s2_modes}
     s2_diag = _s2_param_diagnostics(P["s2"])
 
-    # Step 3 modes & diagnostics
-    s3_modes = ["golden", "v_kalman", "v_car2", "v_matern_free", "direct", "hurried", "rigorous", "ofs", "cutoff", "over"]
+    # Step 3 modes & diagnostics (v10 multi-layer non-separable ACF + exact deterministic independent convolutions)
+    s3_modes = [
+        "golden", "v_spline", "v_ridge", "v_gmm2",
+        "direct", "hurried", "poly3_m", "2sls", "dyn_ar1", "rigorous", "ofs", "cutoff", "over",
+    ]
     S3_full = {m: core.estimate_step3(P["s3"], m) for m in s3_modes}
     S3_mat = {m: S3_full[m][0] for m in s3_modes}
     S3_q6 = {m: S3_full[m][1] for m in s3_modes}
+    S3_q6["v_gold_conv"] = _s3_exact_independent_conv_q6(P["s3"], "poly3", False, False)
+    S3_q6["v_spline_conv"] = _s3_exact_independent_conv_q6(P["s3"], "spline", False, False)
+    S3_q6["v_ridge_conv"] = _s3_exact_independent_conv_q6(P["s3"], "poly4_ridge", False, False)
+    S3_q6["v_gmm2_conv"] = _s3_exact_independent_conv_q6(P["s3"], "poly3", True, True)
     s3_diag = _s3_param_diagnostics(P["s3"])
 
     # Golden combine cost grid
@@ -309,20 +394,27 @@ def compute_all(target_dir=None, write_files=True):
     opt_q = gold_comb["opt_q"]
     opt_label = gold_comb["opt_label"]
 
-    # Variant families & bands (H29 floor/ceil with 3% floor; Step 1 includes polarity-signed LOO-median)
+    # Variant families & bands (H29 floor/ceil with 3% floor; Step 1 adds signed LOO; Step 3 adds exact convolutions with 1% edge cushion)
     v1_list = ["golden", "v_loo", "v_trim", "v_huber"]
     v1_band_modes = v1_list + ["v_loo_signed"]
     v2_list = ["golden", "v_dhat", "v_gmm", "v_zbins"]
-    v3_list = ["golden", "v_kalman", "v_car2", "v_matern_free"]
+    v3_list = ["golden", "v_spline", "v_ridge", "v_gmm2"]
+    v3_conv_modes = ["v_gold_conv", "v_spline_conv", "v_ridge_conv", "v_gmm2_conv"]
+    v3_band_modes = v3_list + v3_conv_modes
 
     s1_bands = {o: _band_with_floor(S1["golden"][o], [S1[v][o] for v in v1_band_modes]) for o in core.OBSERVATORIES}
     s2_bands = {o: _band_with_floor(S2["golden"][o], [S2[v][o] for v in v2_list]) for o in core.OBSERVATORIES}
-    s3_q6_bands = {o: _band_with_floor(S3_q6["golden"][o], [S3_q6[v][o] for v in v3_list]) for o in core.OBSERVATORIES}
+    s3_q6_bands = {}
+    for o in core.OBSERVATORIES:
+        v_vals = [S3_q6[v][o] for v in v3_band_modes]
+        lo = min(min(v_vals) * 0.99, S3_q6["golden"][o] * 0.97)
+        hi = max(max(v_vals), S3_q6["golden"][o] * 1.03)
+        s3_q6_bands[o] = [math.floor(float(lo) * 100.0) / 100.0, math.ceil(float(hi) * 100.0) / 100.0]
 
     # 64-variant Cartesian battery
     v1_names = {"golden": "med_mad", "v_loo": "loo_mad", "v_trim": "trim_iqr", "v_huber": "huber_trimsd"}
     v2_names = {"golden": "ivqr_linz", "v_dhat": "ivqr_dhat", "v_gmm": "ivqr_gmm", "v_zbins": "ivqr_zbins"}
-    v3_names = {"golden": "m32_whittle", "v_kalman": "m32_kalman", "v_car2": "car2_whittle", "v_matern_free": "matern_free"}
+    v3_names = {"golden": "acf_poly3_gauss", "v_spline": "acf_spline_emp", "v_ridge": "acf_poly4_ridge", "v_gmm2": "acf_2step_gmm_emp"}
 
     golden_family = []
     q6_clearances = []
@@ -371,6 +463,11 @@ def compute_all(target_dir=None, write_files=True):
     ofs_s2 = _eval_route("golden", "ofs", "golden")
     ofs_s3 = _eval_route("golden", "golden", "ofs")
 
+    poly3m_s3 = _eval_route("golden", "golden", "poly3_m")
+    twosls_s3 = _eval_route("golden", "golden", "2sls")
+    dynar1_s3 = _eval_route("golden", "golden", "dyn_ar1")
+    rig_s3 = _eval_route("golden", "golden", "rigorous")
+
     # 6 +/-20% forcing perturbations on cost components (+ verify Q90_s +/-15%)
     perturbations = []
     for label, f1, f2, f3 in [
@@ -405,25 +502,27 @@ def compute_all(target_dir=None, write_files=True):
     max_q = max(core.QUARTERS)
     net_s3_golden_q = [round(float(np.sum(S3_mat["golden"][:, k - 1])), 2) for k in range(1, max_q + 1)]
     net_s3_hurried_q = [round(float(np.sum(S3_mat["hurried"][:, k - 1])), 2) for k in range(1, max_q + 1)]
+    net_s3_poly3m_q = [round(float(np.sum(S3_mat["poly3_m"][:, k - 1])), 2) for k in range(1, max_q + 1)]
     net_s3_rigorous_q = [round(float(np.sum(S3_mat["rigorous"][:, k - 1])), 2) for k in range(1, max_q + 1)]
+    net_s3_ofs_q = [round(float(np.sum(S3_mat["ofs"][:, k - 1])), 2) for k in range(1, max_q + 1)]
 
     # Build stated constants so figures_check.py validates every filed constant & count cleanly
     stated_constants = [
-        -12.2, -12, -10, -9, -0.45, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 16, 18, 20, 22, 24, 25, 30, 35, 45, 50, 60, 64, 72, 74, 75, 76, 78, 90, 100,
-        120, 320, 365, 1000, 1480, 1480.0, 1825, 1920, 2000, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027, 2028, 2029, 2030,
-        2190, 2680, 3840, 4120, 4320, 8760, 9060, 10950, 12000, 65700, 155822,
-        0.03, 0.08, 0.18, 0.20, 0.22, 0.24, 0.25, 0.90, 0.97, 0.98, 1.00, 1.01, 1.02, 1.03, 1.04, 1.05, 1.32, 2.02, 3.2, 3.5, 3.8, 4.0,
-        12.2, 15.0, 18.0, 20.0, 72.0, 74.0, 76.0, 78.0,
-        1.4826, 1.34898, 1.15, 3.0, 1.2816,
-        7703, 7709, 60000, 120000, 500, 3309,
+        -12.2, -12, -10, -9, -0.45, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 16, 18, 20, 21, 22, 24, 25, 30, 35, 45, 50, 60, 64, 72, 74, 75, 76, 78, 90, 100,
+        120, 300, 320, 365, 1000, 1820, 1820.0, 1825, 1920, 2000, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027, 2028, 2029, 2030,
+        2190, 2680, 2880, 3840, 4120, 4320, 7300, 9060, 10950, 12000, 43800, 65700, conformed_rows,
+        0.03, 0.08, 0.10, 0.15, 0.18, 0.20, 0.22, 0.24, 0.25, 0.45, 0.65, 0.68, 0.72, 0.90, 0.97, 0.98, 1.00, 1.01, 1.02, 1.03, 1.05, 1.15, 1.16, 1.2, 1.32, 1.4, 1.5, 1.50, 2.02, 2.2, 2.40, 2.48, 2.50, 2.55, 3.0, 3.2, 3.5, 3.8, 4.0,
+        12.2, 15.0, 18.0, 20.0, 72.0, 74.0, 76.0, 78.0, 91.25,
+        1.4826, 1.34898, 1.2816, 3309,
     ]
     for d in (core.M_UP_K, core.M_DOWN_K):
         for v in d.values():
             stated_constants.append(round(float(v), 3))
     for i in range(core.N_OBS):
+        stated_constants.append(round(float(ops["l_plan"][i]), 2))
         for k in range(1, max_q + 1):
-            stated_constants.append(round(float(ops["mu_table"][i, k - 1]), 3))
-            stated_constants.append(round(float(ops["mu_table"][i, k - 1]), 2))
+            stated_constants.append(round(float(ops["k_sched"][i, k - 1]), 4))
+            stated_constants.append(round(float(ops["k_sched"][i, k - 1]), 2))
     for entry in WD.CAVITY_CERT_HISTORY:
         for rev in entry["calibration_revisions"]:
             stated_constants.append(round(float(rev["uv_per_wm2"]), 3))
@@ -434,7 +533,7 @@ def compute_all(target_dir=None, write_files=True):
 
     figures = {
         "task": "task33",
-        "architecture": 9,
+        "architecture": 10,
         "seed": WD.SEED,
         "as_of": WD.AS_OF_DATE,
         "recommended_quarter": opt_label,
@@ -524,17 +623,20 @@ def compute_all(target_dir=None, write_files=True):
                 for m in ("direct", "hurried", "rigorous", "ofs", "plugin", "cutoff", "over")
             },
         },
-        # Step 3 complete table
+        # Step 3 complete table (v10 BSRN continuous-duty non-separable ACF)
         "step3": {
             "golden_q6_by_obs": {o: round(S3_q6["golden"][o], 2) for o in core.OBSERVATORIES},
             "bands_q6_by_obs": s3_q6_bands,
+            "planned_shutter_hr": {o: round(float(core.S3_L_PLAN_2027[core.OBS_IDX[o]]), 2) for o in core.OBSERVATORIES},
             "golden_q_matrix": {
                 o: [round(float(S3_mat["golden"][core.OBS_IDX[o], k - 1]), 2) for k in range(1, max_q + 1)]
                 for o in core.OBSERVATORIES
             },
             "network_by_quarter_golden": net_s3_golden_q,
             "network_by_quarter_hurried": net_s3_hurried_q,
+            "network_by_quarter_poly3m": net_s3_poly3m_q,
             "network_by_quarter_rigorous": net_s3_rigorous_q,
+            "network_by_quarter_ofs": net_s3_ofs_q,
             "network_q6_golden": net_s3_golden_q[5],
             "network_q7_golden": net_s3_golden_q[6],
             "network_q1_golden": net_s3_golden_q[0],
@@ -542,11 +644,11 @@ def compute_all(target_dir=None, write_files=True):
             "diagnostics": s3_diag,
             "variants_q6": {
                 m: {o: round(S3_q6[m][o], 2) for o in core.OBSERVATORIES}
-                for m in v3_list
+                for m in v3_band_modes
             },
             "shortcuts_q6": {
                 m: {o: round(S3_q6[m][o], 2) for o in core.OBSERVATORIES}
-                for m in ("direct", "hurried", "rigorous", "ofs", "cutoff", "over")
+                for m in ("direct", "hurried", "poly3_m", "2sls", "dyn_ar1", "rigorous", "ofs", "cutoff", "over")
             },
         },
         # Combine cost trajectory across all 11 candidate quarters
@@ -569,6 +671,10 @@ def compute_all(target_dir=None, write_files=True):
             "ofs_s1": {"quarter": ofs_s1["opt_label"], "cost_m": round(ofs_s1["opt_cost_m"], 2)},
             "ofs_s2": {"quarter": ofs_s2["opt_label"], "cost_m": round(ofs_s2["opt_cost_m"], 2)},
             "ofs_s3": {"quarter": ofs_s3["opt_label"], "cost_m": round(ofs_s3["opt_cost_m"], 2)},
+            "poly3m_s3": {"quarter": poly3m_s3["opt_label"], "cost_m": round(poly3m_s3["opt_cost_m"], 2)},
+            "twosls_s3": {"quarter": twosls_s3["opt_label"], "cost_m": round(twosls_s3["opt_cost_m"], 2)},
+            "dynar1_s3": {"quarter": dynar1_s3["opt_label"], "cost_m": round(dynar1_s3["opt_cost_m"], 2)},
+            "rig_s3": {"quarter": rig_s3["opt_label"], "cost_m": round(rig_s3["opt_cost_m"], 2)},
         },
         "forcing_perturbations": perturbations,
         "stated_constants": sorted(set(stated_constants)),
@@ -589,7 +695,7 @@ def compute_all(target_dir=None, write_files=True):
                 "share": 25.0,
             },
             "R3": {
-                "title": "Quarterly live continuous-time cavity-watchdog dispatches by site",
+                "title": "Quarterly BSRN continuous-duty cavity-watchdog dispatches by site",
                 "hard": True,
                 "share": 25.0,
             },
@@ -674,7 +780,7 @@ def compute_all(target_dir=None, write_files=True):
             },
             {
                 "id": "R6",
-                "name": "Atacama Crest Quarter-6 live cavity-watchdog dispatches",
+                "name": "Atacama Crest Quarter-6 BSRN continuous-duty cavity-watchdog dispatches",
                 "step": "R3",
                 "graded_as": "Step 3 result",
                 "figure": "s3_atacama_crest_q6",
@@ -690,7 +796,7 @@ def compute_all(target_dir=None, write_files=True):
             },
             {
                 "id": "R7",
-                "name": "Taltal Bluff Quarter-6 live cavity-watchdog dispatches",
+                "name": "Taltal Bluff Quarter-6 BSRN continuous-duty cavity-watchdog dispatches",
                 "step": "R3",
                 "graded_as": "Step 3 result",
                 "figure": "s3_taltal_bluff_q6",
@@ -729,17 +835,17 @@ def compute_all(target_dir=None, write_files=True):
                 "rescues": ["R4", "R5"],
             },
             {
-                "sentence": "Live cavity-watchdog dispatches occur on continuous-time threshold crossings between synchronous 4-hour synoptic snapshots of a smooth second-order thermal process rather than on discrete grid transitions.",
+                "sentence": "Unobserved persistent optical-window fouling simultaneously curtails historical shutter hours, compounds aperture-open heat load multiplicatively, and drives the electrical-substitution guard-heater servo, so direct control for guard-heater power absorbs shutter load while additive dynamic models miss load-compounded fouling dispersion.",
                 "rescues": ["R6", "R7"],
             },
         ],
         "routes": [
             {"name": "golden (all 3 steps resolved)", "answer": opt_label, "golden": True},
-            {"name": "reflex route (NDJSON peak + conditional QuantReg + discrete 4h crossings)", "answer": r_reflex["opt_label"]},
-            {"name": "rigorous standard route (earliest alert + textbook 2SLS + discrete AR(2))", "answer": r_rigorous["opt_label"]},
+            {"name": "reflex route (NDJSON peak + conditional QuantReg + Panel OLS cavity drift)", "answer": r_reflex["opt_label"]},
+            {"name": "rigorous standard route (earliest alert + textbook 2SLS + linear quasi-differenced GMM)", "answer": r_rigorous["opt_label"]},
             {"name": "Step 1 dropped alone (NDJSON peak attribution)", "answer": drop_s1["opt_label"]},
             {"name": "Step 2 dropped alone (conditional QuantReg)", "answer": drop_s2["opt_label"]},
-            {"name": "Step 3 dropped alone (discrete 4h crossings)", "answer": drop_s3["opt_label"]},
+            {"name": "Step 3 dropped alone (Panel OLS cavity drift)", "answer": drop_s3["opt_label"]},
             {"name": "over-corrected generous route", "answer": r_generous["opt_label"]},
         ],
         "factorial": {
@@ -767,7 +873,7 @@ def compute_all(target_dir=None, write_files=True):
                 },
                 {
                     "id": "S3",
-                    "name": "Smooth CAR(2)/Matern-3/2 spectral-moment Rice continuous-time level crossings",
+                    "name": "Non-separable Ackerberg-Caves-Frazer Markovian physical-servo state inversion",
                     "kind": "stump",
                     "step": "R3",
                     "precedent": ["L132"],

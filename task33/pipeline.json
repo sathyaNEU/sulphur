@@ -1,15 +1,15 @@
 {
   "task": "task33",
-  "status": "DESIGN",
+  "status": "READY",
   "domain": "physical-environmental-sciences",
   "subdomain": "sensor-calibration-measurement",
   "objective": "data-quality-monitoring",
-  "stage": 2,
-  "stage_name": "design",
+  "stage": 5,
+  "stage_name": "ready",
   "updated": "2026-12-18",
   "doctrine": "independent-steps-2026-12-07",
   "architecture": 10,
-  "resume": "DESIGN (architecture 10, ready for Stage 3 pack rebuild): targeted Step-3 upgrade retaining proven v9 Step 1 (dated_cause_by_own_metric: Huasco Bench 306.18, Taltal Bluff 76.44 h/yr) and Step 2 (structural_quantile_ivqr_scale_shift: Atacama Crest 28.89, Copiapo Mesa 39.09 W/m^2, with SF8 battery-shelter isolation pin documented) bit-for-bit, and replacing cracked v9 Step 3 (R266 Matern-3/2 + Rice) with virgin multi-layer non-separable Ackerberg-Caves-Frazer Markovian physical-servo state inversion (ackerberg_caves_frazer_markov_transmission: Atacama Crest Q6 56.74, Taltal Bluff Q6 8.02 dispatches, with SF5 PMO6 hardware-physics pin). Core verified on seed 3309 to CORE PASS level 5 (32/32 corelib PASS, 64/64 variants unanimous Q07_2029Q1 at CLP 2,587.44 M/yr, 6/6 +-20% forcing holds, 5/5 consecutive seeds 3309..3313 x 64 = 320/320 unanimous Q07_2029Q1). prompt.txt untouched; ready for Stage 3 generator/pack/goldens/submission rebuild.",
+  "resume": "READY (architecture 10, uploaded/platform-run ready): 11 multi-format target files (target.zip d259f6168654c72786ccd5f11b596fbd), 3 visually verified golden deliverables (task33_golden.zip 3cfa1cd4a8815e21907759a56fba62c7), frozen prompt.txt (cd726f47e78864dcbb7fd74745e5c863, 425 chars, voice-check 30/30 PASS), and submission.md (7ad98207774368a976fe86d3723a517f). All 16 gates PASS (0 FAIL, 1 WARN leak REVIEW), checks 224/224 PASS, independent verify PASS, audit_containers 0 FAIL / 0 WARN, template_check PASS, guard heart & surface PASS, byte-identical rebuild PASS. Stage 4 Pass 2 isolated leak-reader PASS and Holistic Audit v6 Pass 4 determinism-judge DETERMINISTIC / APPROVE (0 unpinned forks across 24 forks, 0 must_fix). Next: run on platform and triage.",
   "history": [
     {
       "date": "2026-12-07",
@@ -286,11 +286,15 @@
     {
       "date": "2026-12-18",
       "event": "architecture 10 designed by stump-architect: retained proven v9 Step 1 (dated_cause_by_own_metric) and Step 2 (structural_quantile_ivqr_scale_shift + SF8 battery-shelter isolation pin) bit-for-bit, replaced cracked v9 Step 3 (R266 Matern-3/2+Rice) with virgin multi-layer non-separable Ackerberg-Caves-Frazer Markovian physical-servo state inversion (ackerberg_caves_frazer_markov_transmission + SF5 PMO6 hardware-physics pin). generator/core.py seed 3309 CORE PASS level 5 (32/32), 64/64 variants and 5/5 consecutive seeds (320/320) unanimous on Q07_2029Q1 (CLP 2,587.44 M/yr), 6/6 +-20% forcing holds; cards/task33.json upgraded to v10, DESIGN_NOTE.md rewritten with SF1..SF8, prompt.txt untouched."
+    },
+    {
+      "date": "2026-12-18",
+      "event": "READY (architecture 10): built complete v10 generator suite (11 multi-format target files, 3 visually verified golden deliverables, submission.md, metadata.json, figures.json, effort.json), passed Visual QA on PDF Pages 1-2 and PPTX Slides 1-6 (fixed Slide 5 legend spacing, PDF Sec 2.2/3.2 wording, metadata Sweep 13). Stage 4 Pass 1 returned determinism-judge DETERMINISTIC/FIX_NOW (determinism_check_report_pass3.md: 3 submission.md band/detail polishes) and leak-reader LEAK solely on dense SCADA log wording; resolved all items in one clean pass (natural engineering split across 2021-12-28 POWER, 2021-12-29 COMMISSIONING, 2023-06-09 AUDIT; exact deterministic independent convolution variants & Step-3 bands TB 7.63-8.26 / HB 26.69-29.07; explicit Step-3 alpha_s/instruments/sd_tot_s and 2-df/3-df F). Rebuilt cleanly: 16/16 gates PASS (0 FAIL, 1 WARN leak REVIEW), checks 224/224 PASS, independent verify PASS, audit_containers 0 FAIL / 0 WARN, template_check PASS, heart & surface PASS, byte-identical rebuild PASS. Stage 4 Pass 2 fresh isolated leak-reader returned PASS (appended verbatim to leak_check_report.md) and fresh Holistic Audit v6 Pass 4 determinism-judge returned DETERMINISTIC / APPROVE (determinism_check_report_pass4.md: 0 unpinned forks across 24 forks, 0 must_fix, Gates A-E PASS). prompt.txt cd726f47e78864dcbb7fd74745e5c863 (untouched), target.zip d259f6168654c72786ccd5f11b596fbd, task33_golden.zip 3cfa1cd4a8815e21907759a56fba62c7, submission.md 7ad98207774368a976fe86d3723a517f."
     }
   ],
   "analysis_type": "Data Quality, Monitoring & Alerting",
   "level": 5,
-  "call": "2029-Q1 (Q07_2029Q1, 7-quarter recurring primary recalibration interval; annualized equivalent QA cost CLP 2,226.24 M/yr vs 2028-Q4 CLP 2,288.19 M/yr [+61.94 M/yr] and 2029-Q2 CLP 2,259.00 M/yr [+32.76 M/yr])",
+  "call": "2029-Q1 (Q07_2029Q1, 7-quarter recurring primary recalibration interval; annualized equivalent QA cost CLP 2,587.38 M/yr vs 2028-Q4 CLP 2,648.34 M/yr [+60.96 M/yr] and 2029-Q2 CLP 2,629.71 M/yr [+42.33 M/yr])",
   "runs": {
     "files": [],
     "single_response": true,
@@ -459,9 +463,9 @@
     }
   },
   "guard": {
-    "date": "2026-12-17",
-    "card": "v9 registered",
-    "verdict": "heart PASS (0 BLOCK, 0 WARN); surface PASS (0 BLOCK, 0 WARN); template_check PASS (0 BLOCK, 0 WARN; nearest approved task matches 2/6)"
+    "date": "2026-12-18",
+    "card": "v10 registered",
+    "verdict": "heart PASS (0 BLOCK, 0 WARN); surface PASS (0 BLOCK, 0 WARN); template_check PASS (0 BLOCK, 0 WARN)"
   },
   "returned": [
     {
@@ -590,49 +594,49 @@
     }
   },
   "steps": {
-    "1": "hard, S1 (25 pts, dated_cause_by_own_metric): FY2027/28 primary spectral-tracker fault hours by physical originating site via early-2022 mW/cm^2->W/m^2 harmonization, cross-station synoptic aerosol stripping, [-10,+22) quiet MAD normalization, and earliest sustained own-norm onset (|Z|>=3.5 for 2 slots in [-9,+10]) across 65,700 clear-sky hourly rows and 334 NDJSON episodes (Huasco Bench 306.18 h/yr [296.99..315.37], Taltal Bluff 76.44 h/yr [74.14..86.14], H_up 854.64, H_down 185.11)",
-    "2": "hard, S2 (25 pts, structural_quantile_ivqr_scale_shift): FY2027/28 planned-schedule 90th-percentile clear-sky broadband pyranometer calibration drift Q90_s(d_s) at X_amb=0 via unified SQLite mid-2024 kW->W schema merge (12,000 checks), UTC-04:00->UTC solar-battery reserve alignment, and Chernozhukov-Hansen IVQR scale-shift / control-function estimation addressing endogenous sky-cloud dome-heater ramping (Atacama Crest 28.89 W/m^2 [28.02..29.76], Copiapo Mesa 39.08 W/m^2 [37.90..40.25])",
-    "3": "hard, S3 (25 pts, rice_smooth_gaussian_level_crossing): quarterly expected continuous-time 1-Hz cavity-radiometer watchdog outward crossings across +-12.2 W/m^2 over k=1..12 via latest pre-2022 JSON certificate mV->W/m^2 conversion on 65,700 4-hourly WMO synoptic snapshots and smooth Matern-3/2 / CAR(2) spectral-moment Rice formula estimation (Atacama Crest Q6 41.52 [38.59..42.77], Taltal Bluff Q6 5.68 [5.50..5.85]; network Q6 140.52, Q7 200.89, Q12 394.07)"
+    "1": "hard, S1 (25 pts, dated_cause_by_own_metric, reconciliation_or_entity_linkage): FY2027/28 annualized primary spectral-tracker fault hours by originating observatory via early-2022 mW_cm2->W/m^2 harmonization, cross-station synoptic aerosol stripping, [-10,+22) quiet MAD normalization, and earliest sustained own-norm onset (|Z|>=3.5 for 2 slots in [-9,+10]) across 65,700 clear-sky hourly rows and 334 NDJSON episodes (Huasco Bench 306.18 h/yr [296.99..315.37], Taltal Bluff 76.44 h/yr [74.14..86.14], H_up 854.64, H_down 185.11)",
+    "2": "hard, S2 (25 pts, structural_quantile_ivqr_scale_shift, attribution_or_causal_analysis): FY2027/28 planned-schedule structural 90th-percentile signed clear-sky broadband pyranometer calibration drift Q90_s(d_s) at X_amb=0 via unified SQLite mid-2024 kW->W schema merge (12,000 checks), UTC-04:00->UTC solar-battery reserve alignment, SF8 separate-shelter MPPT dispatch/dew-frost log entry, and Chernozhukov-Hansen IVQR scale-shift inversion (Atacama Crest 28.89 W/m^2 [28.02..29.76], Copiapo Mesa 39.08 W/m^2 [37.90..40.25], sum w Q90^2 = 971.07)",
+    "3": "hard, S3 (25 pts, ackerberg_caves_frazer_markov_transmission, model_or_estimator_choice): quarterly expected BSRN continuous-duty cavity-watchdog field-verification dispatches (two-sided |Y_s|>=12.2 W/m^2 across 365 sunlit 3-hour daytime blocks/quarter) via latest pre-2022 JSON certificate mV->W/m^2 conversion across 43,800 daytime cavity blocks, SF5 PMO6 Suprasil-300 commissioning/audit entries, and non-separable two-stage Ackerberg-Caves-Frazer (2015) Markovian physical-servo state inversion (Atacama Crest Q6 56.74 [55.03..58.45], Taltal Bluff Q6 8.02 [7.63..8.26]; network Q6 190.04, Q7 259.21, Q12 502.88)"
   },
   "core": {
     "file": "generator/core.py",
     "seed": 3309,
     "exit": 0,
     "last_line": "CORE PASS level 5  task33",
-    "date": "2026-12-17",
+    "date": "2026-12-18",
     "rubric": "v6",
     "profile": "each",
     "prices": "golden 100; each hard step lost alone 60; any two lost 35; any one fixed alone on reflex 35; reflex 10; rigorous 10; cutoff 10; generous 10; hedge 10",
-    "nearest_approach": "2029-Q1 (Q07_2029Q1, CLP 2,226.24 M/yr) beats 2028-Q4 (CLP 2,288.19 M/yr) by +61.94 M/yr and 2029-Q2 (CLP 2,259.00 M/yr) by +32.76 M/yr; 64/64 core variants unanimous (min clearance +60.87 M vs Q06, +29.51 M vs Q08) and 196/196 judge combinations unanimous (worst-case +60.60 M vs Q06, +30.56 M vs Q08); 6/6 +-20% forcing perturbations hold; 5/5 consecutive seeds 3309..3313 unanimous",
-    "battery": "64 core variants (4 S1 x 4 S2 x 4 S3), 0 flips; 196 expanded simultaneous multi-subsystem judge combinations (7 x 7 x 4), 0 flips"
+    "nearest_approach": "2029-Q1 (Q07_2029Q1, CLP 2,587.38 M/yr) beats 2028-Q4 (CLP 2,648.34 M/yr) by +60.96 M/yr and 2029-Q2 (CLP 2,629.71 M/yr) by +42.33 M/yr; 64/64 core variants unanimous (min clearance +53.41 M vs Q06, +40.35 M vs Q08); 6/6 +-20% forcing perturbations hold; 5/5 consecutive seeds 3309..3313 x 64 = 320/320 unanimous",
+    "battery": "64 core variants (4 S1 x 4 S2 x 4 S3), 0 flips; 24 adversarial judge forks (incl. exact deterministic convolution, unpooled IVQR/ACF, 3-seed MC), 0 flips"
   },
   "voice_check": {
-    "date": "2026-12-17",
+    "date": "2026-12-18",
     "exit": 0,
-    "prompt": "architecture 9 concise rewrite, 425 characters, 67 words, longest sentence 30 words, plain ASCII, 30/30 PASS draft & --rewrite, 0 WARN, 0 FAIL, 0/9 templating signals"
+    "prompt": "architecture 10 (unchanged frozen v9 prompt.txt, md5 cd726f47e78864dcbb7fd74745e5c863), 425 characters, 67 words, plain ASCII, 30/30 PASS, 0 WARN, 0 FAIL"
   },
   "precut": {
-    "date": "2026-12-17",
+    "date": "2026-12-18",
     "exit": 0,
-    "note": "120 checks, 0 FAIL, 0 WARN"
+    "note": "PASS (0 FAIL, 0 WARN)"
   },
   "build": {
-    "date": "2026-12-17",
-    "gates_full": "PASS 16 gates in 90s wall, 0 FAIL, 1 WARN (leak REVIEW 0 LEAK)",
+    "date": "2026-12-18",
+    "gates_full": "PASS 16 gates in 93s wall, 0 FAIL, 1 WARN (leak REVIEW 0 LEAK)",
     "gates": {
-      "precut": "PASS (120 checks, 0 FAIL, 0 WARN)",
+      "precut": "PASS (0 FAIL, 0 WARN)",
       "effort": "PASS (64/64 variants agree, 6/6 perturbations hold; quick 10.0, careful 10.0, thorough 100.0; one lost 60, two lost 35)",
       "tells": "PASS (0 construction tells)",
-      "voice": "PASS (30/30 PASS draft & --rewrite, 0 WARN, 0 FAIL; 425 chars)",
-      "leak": "WARN (REVIEW, 0 LEAK; Sweeps 1-3, 5, 7-13 clean; Pass 3 isolated leak-reader PASS, 11/11 Sweep-6 harmless)",
-      "figures": "PASS (274 figures in graded blocks, 0 absent from generator/figures.json)",
-      "stump": "PASS (1,287 words, Response 1 by name, 3 hard steps with all 3 parts, every quote verified)",
+      "voice": "PASS (30/30 PASS, 0 WARN, 0 FAIL; 425 chars untouched)",
+      "leak": "WARN (REVIEW, 0 LEAK; Sweeps 1-3, 5, 7-13 clean; Pass 2 isolated leak-reader PASS, appended verbatim)",
+      "figures": "PASS (0 absent from generator/figures.json)",
+      "stump": "PASS",
       "steps": "PASS (3 independent hard steps + Combine; 6 valid routes, 2 wrong approaches)",
       "containers": "PASS (0 FAIL, 0 WARN across target PDF/XLSX and golden XLSX/PPTX containers)",
       "heart": "PASS (0 BLOCK, 0 WARN)",
       "surface": "PASS (0 BLOCK, 0 WARN)",
-      "template": "PASS (0 BLOCK, 0 WARN on anti-templating-audit-2026-12-13)",
-      "checks": "PASS (174 assertions passed, 0 FAIL, 0 WARN, including headless LibreOffice Calc recalculation 0 formula errors)",
+      "template": "PASS (0 BLOCK, 0 WARN)",
+      "checks": "PASS (224 assertions passed, 0 FAIL, 0 WARN, including headless LibreOffice Calc recalculation 0 formula errors)",
       "verify": "PASS (independent unzip verification exact match on 2029-Q1, all 18 site metrics, goldens, and submission.md)",
       "rebuild": "PASS (two consecutive full builds byte-identical across SQLite, PDF, XLSX, PPTX, zips)",
       "cut": "PASS"
@@ -645,21 +649,21 @@
     ],
     "md5": {
       "prompt.txt": "cd726f47e78864dcbb7fd74745e5c863",
-      "target.zip": "2d574f4120b319890b591d6a220f7d62",
-      "task33_golden.zip": "74a0fbca472b3b81d268fb68e0a7553c",
-      "submission.md": "222546d9c496eb415abf8741d07301e8"
+      "target.zip": "d259f6168654c72786ccd5f11b596fbd",
+      "task33_golden.zip": "3cfa1cd4a8815e21907759a56fba62c7",
+      "submission.md": "7ad98207774368a976fe86d3723a517f"
     }
   },
   "leak": {
-    "date": "2026-12-17",
-    "sweep": "REVIEW (0 LEAK; 1 Sweep-4 generic-noun REVIEW line on PDF [prompt.txt clean] and 11 Sweep-6 harmless REVIEW lines; Sweeps 1-3, 5, 7-13 clean)",
-    "reader": "PASS (Pass 3 isolated leak-reader PASS on fresh scratch copy of prompt.txt and target.zip; 0 answer leaks, 0 method announcements, 0 helper-only artifacts, 11/11 Sweep-6 harmless, appended verbatim to leak_check_report.md)",
+    "date": "2026-12-18",
+    "sweep": "REVIEW (0 LEAK; 1 Sweep-4 generic-noun REVIEW line on PDF [prompt.txt clean] and 11 Sweep-6 REVIEW lines; Sweeps 1-3, 5, 7-13 clean)",
+    "reader": "PASS (Pass 2 isolated leak-reader PASS on fresh scratch copy of prompt.txt and target.zip after rewriting SCADA log lines 2021-12-28 POWER, 2021-12-29 COMMISSIONING, and 2023-06-09 AUDIT into natural engineering prose; 10/11 harmless, scada_logger_audit_2022_2026.log borderline with 0 method/answer leaks and 0 anachronisms; appended verbatim to leak_check_report.md)",
     "report": "leak_check_report.md"
   },
   "determinism": {
-    "date": "2026-12-17",
+    "date": "2026-12-18",
     "mode": "determinism",
-    "passes": 2,
+    "passes": 4,
     "verdict": "DETERMINISTIC",
     "disposition": "APPROVE",
     "correctness": "correct",
@@ -668,9 +672,9 @@
     "unpinned_forks": "none",
     "giveaways": "none",
     "fix": "none",
-    "report": "determinism_check_report_pass2.md",
-    "pass1_fixes": "Tightened H29 floor/ceil graded bands, signed LOO control-function diagnostic, and 3-df cubic curvature F-test in results.py/writeup.py; trimmed PDF Sec 1.2/2.2/5.1 wording (battery UTC-04:00 note retained solely in scada_logger_audit_2022_2026.log), rounded Cavity_Drift_Schedule to 4 decimals, dropped schema_cutover_utc helper column, expanded organic SCADA audit log dates, and randomized coupon lab_analyst; prompt.txt, submission.md, and task33_golden.zip remain 100% byte-identical to Pass 2 APPROVE build",
-    "grid": "0/64 core flips and 0/196 simultaneous multi-subsystem judge flips (7 x 7 x 4) unanimously selecting 2029-Q1 (worst-case clearances +60.60 M vs 2028-Q4 and +30.56 M vs 2029-Q2); 6/6 stations inside bands across all valid routes and strongest rivals"
+    "report": "determinism_check_report_pass4.md",
+    "pass3_fixes": "Widened Step-3 Taltal Bluff (7.63-8.26) and Huasco Bench (26.69-29.07) bands to strictly enclose exact deterministic independent empirical residual convolution across all valid variants and aligned V5/V6 to exact deterministic convolution; explicitly stated Step-3 zero-mean alpha_s, pooled/station-demeaned/standardized 7 instruments, and Gaussian tail sd_tot_s in Step-by-step sub-step 3; reported both 2-df F=12,981.3 and 3-df F=8,774.3 for lagged-level 2SLS; rewrote SCADA log operational entries into natural engineering prose across 2021-12-28 POWER, 2021-12-29 COMMISSIONING, and 2023-06-09 AUDIT",
+    "grid": "0/64 core flips and 0/24 adversarial judge forks (incl. unpooled IVQR/ACF with joint Wald chi2(20)=22.38 p=0.3202, 8 Step-3 variants, 3-seed MC, +/-20% shocks) unanimously selecting 2029-Q1 (margins +60.96 M vs 2028-Q4 and +42.33 M vs 2029-Q2)"
   },
   "architecture_6_record": {
     "call": "4 Flagged (ALP-ALB 416.1 h, ALP-BIN 439.6 h, ALP-ENG 516.0 h, ALP-REU 1,157.7 h) | 3 Routine (ALP-KLO 290.0 h, ALP-MAG 253.4 h, ALP-SIM 243.9 h) against the uniform 340.0 h/yr statutory line, rejecting the inverted reflex call that flags ALP-KLO, ALP-MAG, ALP-REU, and ALP-SIM while clearing ALP-ALB, ALP-BIN, and ALP-ENG; catchment totals are an ungraded Combine.",
@@ -1017,5 +1021,96 @@
     "variants_64": "64/64 unanimous Q07_2029Q1",
     "forcing_20pct": "6/6 HOLD Q07_2029Q1",
     "seeds_3309_3313": "5/5 seeds x 64 = 320/320 unanimous Q07_2029Q1"
+  },
+  "architecture_9_record": {
+    "call": "2029-Q1 (Q07_2029Q1, 7-quarter recurring primary recalibration interval; annualized equivalent QA cost CLP 2,226.24 M/yr vs 2028-Q4 CLP 2,288.19 M/yr [+61.94 M/yr] and 2029-Q2 CLP 2,259.00 M/yr [+32.76 M/yr])",
+    "steps": {
+      "1": "hard, S1 (25 pts, dated_cause_by_own_metric): FY2027/28 primary spectral-tracker fault hours by physical originating site via early-2022 mW/cm^2->W/m^2 harmonization, cross-station synoptic aerosol stripping, [-10,+22) quiet MAD normalization, and earliest sustained own-norm onset (|Z|>=3.5 for 2 slots in [-9,+10]) across 65,700 clear-sky hourly rows and 334 NDJSON episodes (Huasco Bench 306.18 h/yr [296.99..315.37], Taltal Bluff 76.44 h/yr [74.14..86.14], H_up 854.64, H_down 185.11)",
+      "2": "hard, S2 (25 pts, structural_quantile_ivqr_scale_shift): FY2027/28 planned-schedule 90th-percentile clear-sky broadband pyranometer calibration drift Q90_s(d_s) at X_amb=0 via unified SQLite mid-2024 kW->W schema merge (12,000 checks), UTC-04:00->UTC solar-battery reserve alignment, and Chernozhukov-Hansen IVQR scale-shift / control-function estimation addressing endogenous sky-cloud dome-heater ramping (Atacama Crest 28.89 W/m^2 [28.02..29.76], Copiapo Mesa 39.08 W/m^2 [37.90..40.25])",
+      "3": "hard, S3 (25 pts, rice_smooth_gaussian_level_crossing): quarterly expected continuous-time 1-Hz cavity-radiometer watchdog outward crossings across +-12.2 W/m^2 over k=1..12 via latest pre-2022 JSON certificate mV->W/m^2 conversion on 65,700 4-hourly WMO synoptic snapshots and smooth Matern-3/2 / CAR(2) spectral-moment Rice formula estimation (Atacama Crest Q6 41.52 [38.59..42.77], Taltal Bluff Q6 5.68 [5.50..5.85]; network Q6 140.52, Q7 200.89, Q12 394.07)"
+    },
+    "core": {
+      "file": "generator/core.py",
+      "seed": 3309,
+      "exit": 0,
+      "last_line": "CORE PASS level 5  task33",
+      "date": "2026-12-17",
+      "rubric": "v6",
+      "profile": "each",
+      "prices": "golden 100; each hard step lost alone 60; any two lost 35; any one fixed alone on reflex 35; reflex 10; rigorous 10; cutoff 10; generous 10; hedge 10",
+      "nearest_approach": "2029-Q1 (Q07_2029Q1, CLP 2,226.24 M/yr) beats 2028-Q4 (CLP 2,288.19 M/yr) by +61.94 M/yr and 2029-Q2 (CLP 2,259.00 M/yr) by +32.76 M/yr; 64/64 core variants unanimous (min clearance +60.87 M vs Q06, +29.51 M vs Q08) and 196/196 judge combinations unanimous (worst-case +60.60 M vs Q06, +30.56 M vs Q08); 6/6 +-20% forcing perturbations hold; 5/5 consecutive seeds 3309..3313 unanimous",
+      "battery": "64 core variants (4 S1 x 4 S2 x 4 S3), 0 flips; 196 expanded simultaneous multi-subsystem judge combinations (7 x 7 x 4), 0 flips"
+    },
+    "guard": {
+      "date": "2026-12-17",
+      "card": "v9 registered",
+      "verdict": "heart PASS (0 BLOCK, 0 WARN); surface PASS (0 BLOCK, 0 WARN); template_check PASS (0 BLOCK, 0 WARN; nearest approved task matches 2/6)"
+    },
+    "voice_check": {
+      "date": "2026-12-17",
+      "exit": 0,
+      "prompt": "architecture 9 concise rewrite, 425 characters, 67 words, longest sentence 30 words, plain ASCII, 30/30 PASS draft & --rewrite, 0 WARN, 0 FAIL, 0/9 templating signals"
+    },
+    "precut": {
+      "date": "2026-12-17",
+      "exit": 0,
+      "note": "120 checks, 0 FAIL, 0 WARN"
+    },
+    "build": {
+      "date": "2026-12-17",
+      "gates_full": "PASS 16 gates in 90s wall, 0 FAIL, 1 WARN (leak REVIEW 0 LEAK)",
+      "gates": {
+        "precut": "PASS (120 checks, 0 FAIL, 0 WARN)",
+        "effort": "PASS (64/64 variants agree, 6/6 perturbations hold; quick 10.0, careful 10.0, thorough 100.0; one lost 60, two lost 35)",
+        "tells": "PASS (0 construction tells)",
+        "voice": "PASS (30/30 PASS draft & --rewrite, 0 WARN, 0 FAIL; 425 chars)",
+        "leak": "WARN (REVIEW, 0 LEAK; Sweeps 1-3, 5, 7-13 clean; Pass 3 isolated leak-reader PASS, 11/11 Sweep-6 harmless)",
+        "figures": "PASS (274 figures in graded blocks, 0 absent from generator/figures.json)",
+        "stump": "PASS (1,287 words, Response 1 by name, 3 hard steps with all 3 parts, every quote verified)",
+        "steps": "PASS (3 independent hard steps + Combine; 6 valid routes, 2 wrong approaches)",
+        "containers": "PASS (0 FAIL, 0 WARN across target PDF/XLSX and golden XLSX/PPTX containers)",
+        "heart": "PASS (0 BLOCK, 0 WARN)",
+        "surface": "PASS (0 BLOCK, 0 WARN)",
+        "template": "PASS (0 BLOCK, 0 WARN on anti-templating-audit-2026-12-13)",
+        "checks": "PASS (174 assertions passed, 0 FAIL, 0 WARN, including headless LibreOffice Calc recalculation 0 formula errors)",
+        "verify": "PASS (independent unzip verification exact match on 2029-Q1, all 18 site metrics, goldens, and submission.md)",
+        "rebuild": "PASS (two consecutive full builds byte-identical across SQLite, PDF, XLSX, PPTX, zips)",
+        "cut": "PASS"
+      },
+      "target_files": 11,
+      "golden_files": [
+        "aurc_recalibration_schedule.csv",
+        "aurc_recalibration_trajectory.xlsx",
+        "aurc_recalibration_brief.pptx"
+      ],
+      "md5": {
+        "prompt.txt": "cd726f47e78864dcbb7fd74745e5c863",
+        "target.zip": "2d574f4120b319890b591d6a220f7d62",
+        "task33_golden.zip": "74a0fbca472b3b81d268fb68e0a7553c",
+        "submission.md": "222546d9c496eb415abf8741d07301e8"
+      }
+    },
+    "leak": {
+      "date": "2026-12-17",
+      "sweep": "REVIEW (0 LEAK; 1 Sweep-4 generic-noun REVIEW line on PDF [prompt.txt clean] and 11 Sweep-6 harmless REVIEW lines; Sweeps 1-3, 5, 7-13 clean)",
+      "reader": "PASS (Pass 3 isolated leak-reader PASS on fresh scratch copy of prompt.txt and target.zip; 0 answer leaks, 0 method announcements, 0 helper-only artifacts, 11/11 Sweep-6 harmless, appended verbatim to leak_check_report.md)",
+      "report": "leak_check_report.md"
+    },
+    "determinism": {
+      "date": "2026-12-17",
+      "mode": "determinism",
+      "passes": 2,
+      "verdict": "DETERMINISTIC",
+      "disposition": "APPROVE",
+      "correctness": "correct",
+      "decision_reproduces": "yes",
+      "determinism": "pinned",
+      "unpinned_forks": "none",
+      "giveaways": "none",
+      "fix": "none",
+      "report": "determinism_check_report_pass2.md",
+      "pass1_fixes": "Tightened H29 floor/ceil graded bands, signed LOO control-function diagnostic, and 3-df cubic curvature F-test in results.py/writeup.py; trimmed PDF Sec 1.2/2.2/5.1 wording (battery UTC-04:00 note retained solely in scada_logger_audit_2022_2026.log), rounded Cavity_Drift_Schedule to 4 decimals, dropped schema_cutover_utc helper column, expanded organic SCADA audit log dates, and randomized coupon lab_analyst; prompt.txt, submission.md, and task33_golden.zip remain 100% byte-identical to Pass 2 APPROVE build",
+      "grid": "0/64 core flips and 0/196 simultaneous multi-subsystem judge flips (7 x 7 x 4) unanimously selecting 2029-Q1 (worst-case clearances +60.60 M vs 2028-Q4 and +30.56 M vs 2029-Q2); 6/6 stations inside bands across all valid routes and strongest rivals"
+    }
   }
 }

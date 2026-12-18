@@ -70,22 +70,24 @@ def _read_ops_schedule(target_dir):
         hist_mean_w[obs] = float(row[1])
         d_plan[obs] = float(row[2])
 
-    # Cavity_Drift_Schedule
-    ws5 = wb["Cavity_Drift_Schedule"]
+    # Cavity_Exposure_Schedule (planned_shutter_hr + Q01..Q12 exposure_qtr)
+    ws5 = wb["Cavity_Exposure_Schedule"]
     max_q = max(core.QUARTERS)
-    mu_map = {}
+    l_plan_map, k_sched_map = {}, {}
     for row in ws5.iter_rows(min_row=2, values_only=True):
         if row[0] is None:
             continue
         obs = str(row[0]).strip()
-        mu_map[obs] = [float(row[k]) for k in range(1, max_q + 1)]
+        l_plan_map[obs] = float(row[1])
+        k_sched_map[obs] = [float(row[1 + k]) for k in range(1, max_q + 1)]
 
     wb.close()
 
     weights_arr = np.array([weights[o] for o in core.OBSERVATORIES], dtype=float)
     duty_arr = np.array([duty[o] for o in core.OBSERVATORIES], dtype=float)
     d_plan_arr = np.array([d_plan[o] for o in core.OBSERVATORIES], dtype=float)
-    mu_table = np.array([mu_map[o] for o in core.OBSERVATORIES], dtype=float)
+    l_plan_arr = np.array([l_plan_map[o] for o in core.OBSERVATORIES], dtype=float)
+    k_sched_arr = np.array([k_sched_map[o] for o in core.OBSERVATORIES], dtype=float)
 
     return {
         "weights": weights_arr,
@@ -97,7 +99,8 @@ def _read_ops_schedule(target_dir):
         "duty_2027": duty_arr,
         "hist_mean_w": hist_mean_w,
         "D_plan": d_plan_arr,
-        "mu_table": mu_table,
+        "l_plan": l_plan_arr,
+        "k_sched": k_sched_arr,
     }
 
 
@@ -252,33 +255,43 @@ def _read_cavity(target_dir, ops):
         rdr = csv.DictReader(fh)
         for row in rdr:
             obs = row["observatory"].strip()
-            ts = row["synoptic_utc"].strip()
-            val = float(row["cavity_balance"])
+            ts = row["block_utc"].strip()
+            kv = float(row["window_exposure_qtr"])
+            lv = float(row["shutter_open_hr"])
+            mv = float(row["guard_heater_mw"])
+            yv = float(row["cavity_drift_val"])
             unit = row["unit"].strip()
             if unit == "mV":
-                val = val / (active_uv[obs] / 1000.0)
+                yv = yv / (active_uv[obs] / 1000.0)
                 n_mv += 1
             elif unit != "W_m2":
                 raise ValueError(f"Unexpected cavity unit: {unit}")
             slot_set.add(ts)
-            raw_rows.append((core.OBS_IDX[obs], ts, val))
+            raw_rows.append((core.OBS_IDX[obs], ts, kv, lv, mv, yv))
 
     slots = sorted(slot_set)
     slot_to_idx = {ts: idx for idx, ts in enumerate(slots)}
-    X_mat = np.full((core.N_OBS, len(slots)), np.nan, dtype=float)
-    for obs_i, ts, val in raw_rows:
-        X_mat[obs_i, slot_to_idx[ts]] = val
-    assert not np.isnan(X_mat).any(), "Missing cells in cavity_thermal_balance_2022_2026.csv"
-
-    # Compute sampling step dt_h directly from consecutive timestamps
-    t0 = dt.datetime.strptime(slots[0], "%Y-%m-%dT%H:%M:%SZ")
-    t1 = dt.datetime.strptime(slots[1], "%Y-%m-%dT%H:%M:%SZ")
-    dt_h = (t1 - t0).total_seconds() / 3600.0
+    n_blocks = len(slots)
+    K = np.full((core.N_OBS, n_blocks), np.nan, dtype=float)
+    L = np.full((core.N_OBS, n_blocks), np.nan, dtype=float)
+    M = np.full((core.N_OBS, n_blocks), np.nan, dtype=float)
+    Y = np.full((core.N_OBS, n_blocks), np.nan, dtype=float)
+    for obs_i, ts, kv, lv, mv, yv in raw_rows:
+        t = slot_to_idx[ts]
+        K[obs_i, t] = kv
+        L[obs_i, t] = lv
+        M[obs_i, t] = mv
+        Y[obs_i, t] = yv
+    for name, arr in (("K", K), ("L", L), ("M", M), ("Y", Y)):
+        assert not np.isnan(arr).any(), f"Missing {name} cells in cavity_thermal_balance_2022_2026.csv"
 
     return {
-        "X_mat": X_mat,
-        "dt_h": dt_h,
-        "mu_table": ops["mu_table"].copy(),
+        "K": K,
+        "L": L,
+        "M": M,
+        "Y": Y,
+        "k_sched": ops["k_sched"].copy(),
+        "l_plan": ops["l_plan"].copy(),
         "active_uv": active_uv,
         "n_mv": n_mv,
         "n_csv_rows": len(raw_rows),
@@ -306,5 +319,5 @@ if __name__ == "__main__":
         f"Read pack cleanly: s1={pack['s1']['R_obs'].shape} ({pack['s1']['n_episodes']} eps, "
         f"{pack['s1']['n_alert_rows']} alerts), s2={len(pack['s2']['Y'])} checks "
         f"({pack['s2']['n_legacy']} legacy + {pack['s2']['n_v2']} v2), "
-        f"s3={pack['s3']['X_mat'].shape} dt={pack['s3']['dt_h']}h"
+        f"s3={pack['s3']['Y'].shape} ({pack['s3']['n_mv']} mV rows)"
     )

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""task33/generator/checks.py: Comprehensive Stage 3 & Stage 5 verification suite for Architecture 9.
+"""task33/generator/checks.py: Comprehensive Stage 3 & Stage 5 verification suite for Architecture 10.
 
 Asserts:
   - Bar block R1..R7 (raw material, neutral mess, hurried failures, no plants, no one thing, one-fact test, rivals)
-  - All semantic fork rows SF1..SF7
+  - All semantic fork rows SF1..SF8
   - Positive-control absence checks on AURC_Recalibration_Governance_FY27.pdf and scada_logger_audit_2022_2026.log
   - Distractor deletion invariance test
   - Input gates, realism sweep, H37 non-constant ID/timestamp checks, zero em dashes, zero leak columns
@@ -104,14 +104,18 @@ def main():
     ck.ok("RT4_s2_Z_bat", float(np.max(np.abs(W["s2"]["Z_bat"] - P["s2"]["Z_bat"]))) < 1e-5, "Z_bat drift")
     ck.ok("RT5_s2_D", float(np.max(np.abs(W["s2"]["D"] - P["s2"]["D"]))) < 1e-4, "D drift")
     ck.ok("RT6_s2_Y", float(np.max(np.abs(W["s2"]["Y"] - P["s2"]["Y"]))) < 1e-5, "Y drift")
-    ck.ok("RT7_s3_X_mat", float(np.max(np.abs(W["s3"]["X_mat"] - P["s3"]["X_mat"]))) < 1e-5, "X_mat drift")
-    ck.ok("RT8_s3_mu_table", float(np.max(np.abs(W["s3"]["mu_table"] - P["s3"]["mu_table"]))) < 0.001, "mu_table drift")
+    ck.ok("RT7_s3_K", float(np.max(np.abs(W["s3"]["K"] - P["s3"]["K"]))) < 1e-5, "K drift")
+    ck.ok("RT7_s3_L", float(np.max(np.abs(W["s3"]["L"] - P["s3"]["L"]))) < 1e-5, "L drift")
+    ck.ok("RT7_s3_M", float(np.max(np.abs(W["s3"]["M"] - P["s3"]["M"]))) < 1e-4, "M drift")
+    ck.ok("RT7_s3_Y", float(np.max(np.abs(W["s3"]["Y"] - P["s3"]["Y"]))) < 1e-5, "Y drift")
+    ck.ok("RT8_s3_k_sched", float(np.max(np.abs(W["s3"]["k_sched"] - P["s3"]["k_sched"]))) < 1e-3, "k_sched drift")
+    ck.ok("RT8_s3_l_plan", float(np.max(np.abs(W["s3"]["l_plan"] - P["s3"]["l_plan"]))) < 1e-5, "l_plan drift")
 
     # ------------------------------------------------------------------
     # 3. Bar Block R1..R7
     # ------------------------------------------------------------------
     # R1: Raw material (no shipped column holds any graded result)
-    leak_cols = {"true_origin", "victim", "cascade_flag", "is_cascade", "w_latent", "v_endog", "q90_hat", "alpha_s", "lambda_2", "is_correct"}
+    leak_cols = {"true_origin", "victim", "cascade_flag", "is_cascade", "w_latent", "v_endog", "q90_hat", "alpha_s", "lambda_2", "is_correct", "omega", "fouling_w", "eta_markov"}
     for fname in ("spectral_resid", "cavity_csv", "dist_baro"):
         with open(os.path.join(WD.TARGET_DIR, WD.TARGET_FILES[fname]), "r", encoding="utf-8") as fh:
             hdr = [h.lower() for h in next(csv.reader(fh))]
@@ -129,7 +133,7 @@ def main():
     ck.ok("R2_sqlite_union", P["s2"]["n_legacy"] + P["s2"]["n_v2"] == 12000 and P["s2"]["n_legacy"] > 5000 and P["s2"]["n_v2"] > 5000,
           f"legacy={P['s2']['n_legacy']} v2={P['s2']['n_v2']}")
     ck.ok("R2_battery_join", P["s2"]["n_battery"] == 12000, str(P["s2"]["n_battery"]))
-    ck.ok("R2_cavity_mv_rows", P["s3"]["n_mv"] == 4320, str(P["s3"]["n_mv"]))
+    ck.ok("R2_cavity_mv_rows", P["s3"]["n_mv"] == 2880, str(P["s3"]["n_mv"]))
 
     # R3: Hurried figures outside every graded band by wide margin
     for r_item in eff["results"]:
@@ -141,7 +145,7 @@ def main():
         ck.ok(f"R3_golden_in_band_{r_item['id']}", lo <= g <= hi, f"g={g} band=[{lo},{hi}]")
         ck.ok(f"R3_hurried_out_band_{r_item['id']}", (h < lo - 0.5) or (h > hi + 0.5), f"h={h} band=[{lo},{hi}]")
 
-    # R4: No plant / no swapped series / non-zero footprint outside deciding observatories
+    # R4: No plant / no swapped series / opposite-direction multi-site footprint
     s1 = figs["step1"]
     s2 = figs["step2"]
     s3 = figs["step3"]
@@ -149,7 +153,9 @@ def main():
           str(s1["golden_by_obs"]))
     ck.ok("R4_s2_footprint_all_upgraded", all(s2["golden_by_obs"][o] < s2["shortcuts"]["hurried"][o] - 10.0 for o in ("Atacama Crest", "Elqui Ridge", "Huasco Bench", "Pampa Salar")),
           str(s2["golden_by_obs"]))
-    ck.ok("R4_s3_footprint_all_fast", all(s3["golden_q6_by_obs"][o] > s3["shortcuts_q6"]["hurried"][o] + 10.0 for o in ("Atacama Crest", "Elqui Ridge", "Huasco Bench", "Pampa Salar")),
+    ck.ok("R4_s3_footprint_high_alt", all(s3["golden_q6_by_obs"][o] > s3["shortcuts_q6"]["hurried"][o] + 25.0 for o in ("Atacama Crest", "Elqui Ridge", "Huasco Bench", "Pampa Salar")),
+          str(s3["golden_q6_by_obs"]))
+    ck.ok("R4_s3_footprint_coastal", all(s3["golden_q6_by_obs"][o] < s3["shortcuts_q6"]["hurried"][o] - 25.0 for o in ("Copiapo Mesa", "Taltal Bluff")),
           str(s3["golden_q6_by_obs"]))
 
     # R5: No one thing (each single stump fixed alone on reflex stays wrong call & <= 35/100)
@@ -157,12 +163,16 @@ def main():
         ck.ok(f"R5_necessary_{j['id']}", j["dropped"]["answer"] != eff["factorial"]["golden_answer"], str(j["dropped"]))
         ck.ok(f"R5_not_sufficient_{j['id']}", j["alone"]["answer"] != eff["factorial"]["golden_answer"] and len(j["alone"]["results_rescued"]) <= 2, str(j["alone"]))
 
-    # R6: One-fact shortcuts (OFS) fail call and miss 100% of own step
-    for sid, r_key in (("S1", "ofs_s1"), ("S2", "ofs_s2"), ("S3", "ofs_s3")):
-        ck.ok(f"R6_ofs_call_{sid}", figs["routes_summary"][r_key]["quarter"] != figs["recommended_quarter"], str(figs["routes_summary"][r_key]))
+    # R6: One-fact shortcuts (OFS) miss 100% of own step (and S1/S2 + S3 Poly3+M/2SLS/Dyn-AR1/OLS flip call)
+    for sid, r_key in (("S1", "ofs_s1"), ("S2", "ofs_s2"), ("S3_poly3m", "poly3m_s3"), ("S3_2sls", "twosls_s3"), ("S3_dynar1", "dynar1_s3")):
+        ck.ok(f"R6_shortcut_call_{sid}", figs["routes_summary"][r_key]["quarter"] != figs["recommended_quarter"], str(figs["routes_summary"][r_key]))
     ck.ok("R6_ofs_s1_miss", not (s1["bands_by_obs"]["Huasco Bench"][0] <= s1["shortcuts"]["ofs"]["by_obs"]["Huasco Bench"] <= s1["bands_by_obs"]["Huasco Bench"][1]), "S1 OFS in band")
     ck.ok("R6_ofs_s2_miss", not (s2["bands_by_obs"]["Atacama Crest"][0] <= s2["shortcuts"]["ofs"]["Atacama Crest"] <= s2["bands_by_obs"]["Atacama Crest"][1]), "S2 OFS in band")
-    ck.ok("R6_ofs_s3_miss", not (s3["bands_q6_by_obs"]["Atacama Crest"][0] <= s3["shortcuts_q6"]["ofs"]["Atacama Crest"] <= s3["bands_q6_by_obs"]["Atacama Crest"][1]), "S3 OFS in band")
+    ck.ok(
+        "R6_ofs_s3_miss_all6",
+        all(not (s3["bands_q6_by_obs"][o][0] <= s3["shortcuts_q6"]["ofs"][o] <= s3["bands_q6_by_obs"][o][1]) for o in core.OBSERVATORIES),
+        f"S3 OFS in band: {s3['shortcuts_q6']['ofs']}",
+    )
 
     # R7: All 64 defensible rivals unanimous on 2029-Q1, all 6 +/-20% perturbations hold, archive diagnostics strong
     ck.ok("R7_64_variants_unanimous", figs["n_variants_battery"] == 64 and figs["n_variants_unanimous"] == 64,
@@ -172,33 +182,79 @@ def main():
     ck.ok("R7_diag_s1_asym", s1["hb_tb_lag3_asym"] > 0.10, str(s1["hb_tb_lag3_asym"]))
     ck.ok("R7_diag_s2_excl", s2["diagnostics"]["excl_t_golden"] < 0.5 and s2["diagnostics"]["excl_t_naive_qr"] > 20.0 and s2["diagnostics"]["excl_t_2sls"] > 15.0,
           str(s2["diagnostics"]))
-    ck.ok("R7_diag_s3_whittle", s3["diagnostics"]["pooled_delta_nll_ou"] > 1500.0 and s3["diagnostics"]["pooled_delta_nll_rbf"] > 2000.0 and s3["diagnostics"]["mean_r2_minus_r1sq"] < -0.05,
-          str(s3["diagnostics"]))
+    s3d = s3["diagnostics"]
+    ck.ok(
+        "R7_diag_s3_acf",
+        (
+            s3d["s1_r2"] > 0.75
+            and abs(s3d["s1_resid_ac1"]) < 0.05
+            and s3d["ols_resid_ac1"] > 0.25
+            and s3d["m_norm_golden"] < 0.03
+            and s3d["m_norm_add_acf"] > 0.15
+            and s3d["m_norm_ols"] > 0.40
+            and s3d["corr_w2_L_add"] > 0.25
+            and s3d["corr_w2_L_gold"] < 0.15
+            and s3d["twosls_fs_f"] > 1000.0
+        ),
+        str(s3d),
+    )
 
     # ------------------------------------------------------------------
-    # 4. Semantic Fork assertions SF1..SF7 & Positive-Control Absence Checks
+    # 4. Semantic Fork assertions SF1..SF8 & Positive-Control Absence Checks
     # ------------------------------------------------------------------
     pdf_pypdf, pdf_layout = _pdf_text(os.path.join(WD.TARGET_DIR, WD.TARGET_FILES["governance_pdf"]))
     for label, raw_txt in (("pypdf", pdf_pypdf), ("pdftotext", pdf_layout)):
         txt = re.sub(r"\s+", " ", raw_txt)
-        # Positive controls first (SF1, SF2, SF3, SF4, SF5, SF6, SF7)
+        # Positive controls first (SF1..SF7)
         ck.ok(f"SF1_pos_horizon_{label}", "2027-Q4" in txt and "2030-Q2" in txt, "missing SF1 horizon")
-        ck.ok(f"SF2_pos_rates_{label}", "1,480.0" in txt and "1.32" in txt and "2.02" in txt and "1.04" in txt, "missing SF2 rates")
+        ck.ok(f"SF2_pos_rates_{label}", "1,820.0" in txt and "1.32" in txt and "2.02" in txt and "1.16" in txt, "missing SF2 rates")
         ck.ok(f"SF3_pos_single_origin_{label}", "physically originated" in txt and "double-counted" in txt, "missing SF3")
         ck.ok(f"SF4_pos_xamb0_{label}", "X_amb = 0" in txt and "90th-percentile" in txt, "missing SF4")
-        ck.ok(f"SF5_pos_twosided_{label}", "(-12.2, +12.2)" in txt and "2,190" in txt and "two-sided" in txt, "missing SF5")
+        ck.ok(f"SF5_pos_bsrn_{label}", "(-12.2, +12.2)" in txt and "365" in txt and "two-sided" in txt and "BSRN Continuous-Duty Protocol" in txt, "missing SF5")
         ck.ok(f"SF6_pos_units_{label}", "milliwatts per square centimeter" in txt and "millivolt" in txt, "missing SF6")
         ck.ok(f"SF7_pos_kw_{label}", "kilowatts" in txt and "Coordinated Universal Time" in txt, "missing SF7")
         # Absence checks (after positive control confirmed)
-        for bad in ("IVQR", "Matern", "Rice", "Whittle", "CAR(2)", "de-synopt", "endogenous", "instrumental",
-                    "distractor", "observatory_barometric_precip", "domes_uv_transmittance_coupons",
-                    "heater_power_kw", "battery_reserve_idx", "sky_cooling_idx", "broadband_drift_wm2"):
+        for bad in (
+            "IVQR", "Matern", "Rice", "Whittle", "CAR(2)", "de-synopt", "endogenous", "instrumental",
+            "Ackerberg", "Caves", "Frazer", "Markov", "proxy", "GMM", "collider", "non-separable",
+            "distractor", "observatory_barometric_precip", "domes_uv_transmittance_coupons",
+            "heater_power_kw", "battery_reserve_idx", "sky_cooling_idx", "broadband_drift_wm2",
+            "guard_heater_mw", "shutter_open_hr", "window_exposure_qtr",
+        ):
             pat = r"\b" + re.escape(bad) + r"\b" if bad == "Rice" else re.escape(bad)
             ck.ok(f"ABS_pdf_{label}_{bad}", re.search(pat, txt, re.I) is None, f"found {bad} in PDF")
 
     log_txt = open(os.path.join(WD.TARGET_DIR, WD.TARGET_FILES["audit_log"]), "r", encoding="utf-8").read()
     ck.ok("SF7_log_pos_control", "2024-07-01" in log_txt and "UTC-04:00" in log_txt, "log missing SF7 cutover/timezone")
-    for bad in ("IVQR", "Matern", "Rice", "Whittle", "endogenous", "instrumental", "heater_power_kw", "battery_reserve_idx"):
+    ck.ok(
+        "SF8_log_heater_dispatch",
+        (
+            "throttles pyranometer dome-heater power from available battery reserve" in log_txt
+            and "ground-level inverter shelters separate from the rooftop radiometer platforms" in log_txt
+            and "feed only the DC power bus" in log_txt
+            and "dew or frost" in log_txt
+        ),
+        "log missing SF8 heater-dispatch and isolation operational pin",
+    )
+    ck.ok(
+        "SF5_log_cavity_protocol",
+        (
+            "2021-12-29T15:30:00Z" in log_txt
+            and "2023-06-09T13:05:00Z" in log_txt
+            and "trim aperture-open shutter duration automatically when optical-window dust or frost builds up" in log_txt
+            and "steps up guard-heater milliwatts directly with current window fouling" in log_txt
+            and "carries over across consecutive sunlit blocks with fresh deposition governed by passing Andean weather and wind" in log_txt
+            and "window fouling magnifies cavity thermal error across all six Suprasil-300 units" in log_txt
+        ),
+        "log missing SF5 PMO6 hardware protocol pin",
+    )
+    for bad in (
+        "IVQR", "Matern", "Rice", "Whittle", "endogenous", "instrumental", "instrument", "2SLS",
+        "quantile", "confound", "Ackerberg", "Caves", "Frazer", "Markov", "proxy", "GMM", "collider",
+        "non-separable", "monoton", "independently of", "uniquely and strictly", "rather than earlier",
+        "heater_power_kw", "battery_reserve_idx",
+        "guard_heater_mw", "shutter_open_hr", "window_exposure_qtr",
+    ):
         ck.ok(f"ABS_log_{bad}", bad.lower() not in log_txt.lower(), f"found {bad} in log")
 
     # ------------------------------------------------------------------
@@ -322,7 +378,7 @@ def main():
 
         ws_cv = wb_calc["Cavity_Watchdog_Dispatches"]
         for i, obs in enumerate(core.OBSERVATORIES):
-            val = float(ws_cv.cell(row=5 + i, column=7).value)
+            val = float(ws_cv.cell(row=7 + i, column=7).value)
             ck.ok(f"GOLD2_cav_calc_{obs}", abs(val - s3["golden_q6_by_obs"][obs]) < 0.02, f"calc={val:.3f} fig={s3['golden_q6_by_obs'][obs]:.2f}")
         wb_calc.close()
 

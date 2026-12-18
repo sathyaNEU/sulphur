@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""task33/generator/build.py: Deterministic end-to-end Stage 3 build orchestrator for task33 Architecture 9.
+"""task33/generator/build.py: Deterministic end-to-end Stage 3 build orchestrator for task33 Architecture 10.
 
 Usage:
   python3 task33/generator/build.py --out <dir>   # Pack-only build for gates.py byte-identical rebuild check

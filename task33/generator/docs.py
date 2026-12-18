@@ -6,7 +6,7 @@ Pins WHAT to estimate (SF1-SF7):
   - Exact annualized equivalent QA cost objective J(q) and CLP unit rates
   - Five-year 2022-2026 baseline conformance (mW/cm^2 -> W/m^2, kW -> W, UTC-04:00 -> UTC, mV via latest cert)
   - Operational estimands for primary spectral origination, fixed-schedule broadband Q90 at X_amb = 0,
-    and continuous-time two-sided +-12.2 W/m^2 live cavity-watchdog outward crossings across 2,190 h/qtr
+    and BSRN continuous-duty two-sided +-12.2 W/m^2 cavity-watchdog dispatches across 365 sunlit blocks/qtr
   - Generic exclusion of non-cost-scope meteorology and optical-coupon archives
   - Full-archive empirical consistency requirement
 
@@ -79,7 +79,7 @@ def build_docs(out_dir=None):
         _p(
             "<b>1.2 In-Scope Radiometric Subsystems.</b> Annualized quality-assurance cost accounting covers "
             "three radiometric subsystems: primary spectral-tracker fault exposure, post-recalibration broadband "
-            "pyranometer dome thermal stability, and live cavity-radiometer thermal-balance watchdog dispatches.",
+            "pyranometer dome thermal stability, and cavity-radiometer thermal-balance watchdog dispatches.",
             st["body"],
         ),
         _p("2. Candidate Campaign Horizon and Five-Year Archive Conformance", st["h1"]),
@@ -101,9 +101,10 @@ def build_docs(out_dir=None):
             "must be harmonized to consistent SI units and Coordinated Universal Time (UTC): early-2022 spectral "
             "irradiance residuals logged in milliwatts per square centimeter convert to W/m^2 by multiplying by 10; "
             "pre-July-2024 pyranometer dome calibration checks recorded in kilowatts combine with post-July-2024 "
-            "checks in watts (1 kW equals 1,000 W); and early-2022 raw cavity thermopile millivolt snapshots convert "
-            "to W/m^2 using each observatory's latest effective calibration certificate revision prior to 2022 "
-            "(dividing millivolts by sensitivity in microvolts per W/m^2 divided by 1,000).",
+            "checks in watts (1 kW equals 1,000 W); and early-2022 raw cavity thermopile millivolt block readings "
+            "convert to W/m^2 using each observatory's latest effective calibration certificate revision prior to 2022 "
+            "(dividing millivolts by the sensitivity expressed in millivolts per W/m^2, i.e., microvolts per W/m^2 "
+            "divided by 1,000).",
             st["body"],
         ),
         _p("3. Operational Subsystem Estimands", st["h1"]),
@@ -121,24 +122,24 @@ def build_docs(out_dir=None):
         ),
         _p(
             "<b>3.2 Broadband Pyranometer Post-Recalibration Drift (Q90_s).</b> Each observatory's broadband "
-            "pyranometer stability metric Q90_s(d_s) (in W/m^2) is the 90th-percentile clear-sky broadband "
-            "calibration-drift excursion expected when dome-heater power is fixed to that observatory's planned "
+            "pyranometer stability metric Q90_s(d_s) (in W/m^2) is the 90th-percentile signed clear-sky broadband "
+            "calibration drift expected when dome-heater power is fixed to that observatory's planned "
             "FY2027/28 operating duty level d_s (in Watts, filed in the operations schedule workbook) evaluated at "
             "climatological reference sky-cooling conditions (zero sky-cooling index, X_amb = 0).",
             st["body"],
         ),
         _p(
-            "<b>3.3 Live Cavity-Radiometer Watchdog Dispatches (N_up_s).</b> During each operating quarter "
-            "k = 1, ..., 12 following a network recalibration, each observatory's live 1-Hz cavity thermal-balance "
-            "hardware comparator continuously monitors r_s(t) = mu_s(k) + X_s(t) across 2,190 continuous operating "
-            "hours per quarter (8,760 / 4), where mu_s(k) is the observatory's filed quarterly optical-window "
-            "baseline offset (W/m^2) in the operations schedule workbook and X_s(t) is its stationary zero-mean "
-            "cavity thermal-balance residual process. One field-verification dispatch is triggered each time the "
-            "live continuous-time 1-Hz comparator signal exits the safe band (-12.2, +12.2) W/m^2 across either the "
-            "+12.2 W/m^2 or -12.2 W/m^2 limit (two-sided continuous-time outward crossings into |r_s(t)| >= 12.2 W/m^2); "
-            "central SCADA archives synchronous 4-hour WMO synoptic snapshots of the balance residual. N_up_s(k) "
-            "denotes the expected count of live continuous-time outward-crossing dispatches at observatory s during "
-            "cycle quarter k.",
+            "<b>3.3 BSRN Continuous-Duty Cavity-Watchdog Dispatches (N_cav_s).</b> Beginning after the 2027-Q2 "
+            "baseline certification, AURC adopts its BSRN Continuous-Duty Protocol, removing automated historical "
+            "shutter curtailment and holding each observatory's PMO6 active cavity radiometer at its fixed planned "
+            "daytime aperture-open shutter load L_plan_s (hours per 3-hour sunlit observing block, filed in the "
+            "operations schedule workbook) across 365 sunlit 3-hour daytime blocks per operating quarter (4 blocks "
+            "per day times 91.25 days per quarter) as cumulative optical-window exposure K_s(k) advances over cycle "
+            "quarters k = 1, ..., 12. One field-verification dispatch is triggered on any sunlit block whose cavity "
+            "thermal-balance drift exits the safe band (-12.2, +12.2) W/m^2 across either the +12.2 W/m^2 or "
+            "-12.2 W/m^2 limit (two-sided excursions |Y_s| >= 12.2 W/m^2). N_cav_s(k) denotes the expected count of "
+            "cavity-watchdog field-verification dispatches at observatory s during cycle quarter k under stationary "
+            "optical-window fouling conditions.",
             st["body"],
         ),
         KeepTogether([
@@ -152,7 +153,7 @@ def build_docs(out_dir=None):
             _p(
                 "<b>J(q) = (4 / q) * [ K_mob + c_bb * sum_s(w_s * Q90_s(d_s)^2) + "
                 "sum_{k=1..q}( 0.25 * c_spec * (H_up * m_up(k) + H_down * m_down(k)) + "
-                "c_disp * sum_s(N_up_s(k)) ) ]</b>",
+                "c_disp * sum_s(N_cav_s(k)) ) ]</b>",
                 st["body"],
             ),
             Table(
@@ -160,7 +161,7 @@ def build_docs(out_dir=None):
                     [_p("Cost Parameter", st["th"]), _p("Approved Rate (CLP M)", st["th"]), _p("Accounting Basis", st["th"])],
                     [
                         _p("Fixed network campaign mobilization (K_mob)", st["td"]),
-                        _p("CLP 1,480.0 M per campaign", st["td"]),
+                        _p("CLP 1,820.0 M per campaign", st["td"]),
                         _p("Full-network mobile standard transfer and primary recalibration logistics", st["td"]),
                     ],
                     [
@@ -174,9 +175,9 @@ def build_docs(out_dir=None):
                         _p("Quarterly tier exposure (0.25 * H) weighted by ISO-9060 miss curves m_up(k), m_down(k)", st["td"]),
                     ],
                     [
-                        _p("Live cavity-watchdog field dispatch (c_disp)", st["td"]),
-                        _p("CLP 1.04 M per dispatch", st["td"]),
-                        _p("Expected continuous-time outward-crossing dispatches summed across six observatories", st["td"]),
+                        _p("Cavity-watchdog field dispatch (c_disp)", st["td"]),
+                        _p("CLP 1.16 M per dispatch", st["td"]),
+                        _p("Expected sunlit-block excursion dispatches summed across six observatories", st["td"]),
                     ],
                 ],
                 colWidths=[54 * mm, 44 * mm, 76 * mm],
@@ -185,8 +186,8 @@ def build_docs(out_dir=None):
         _p(
             "Station solar-capacity weights w_s (summing to 1.00), quarterly optical-miss probability curves "
             "m_up(k) and m_down(k) for k = 1..12, FY2027/28 spectral duty ratios, planned dome-heater duty levels "
-            "d_s, and quarterly cavity optical-window baseline offsets mu_s(k) are issued in the FY2027/28 "
-            "radiometry operations schedule workbook.",
+            "d_s, planned BSRN continuous-duty shutter targets L_plan_s, and quarterly cumulative optical-window "
+            "exposure schedules K_s(k) are issued in the FY2027/28 radiometry operations schedule workbook.",
             st["body"],
         ),
         KeepTogether([
@@ -202,10 +203,11 @@ def build_docs(out_dir=None):
                     [
                         _p("Observatory", st["th"]),
                         _p("Region", st["th"]),
-                        _p("Elevation (m)", st["th"]),
-                        _p("Spectral Tier", st["th"]),
-                        _p("Capacity Weight", st["th"]),
-                        _p("Planned Heater (W)", st["th"]),
+                        _p("Elev. (m)", st["th"]),
+                        _p("Tier", st["th"]),
+                        _p("Weight", st["th"]),
+                        _p("Heater (W)", st["th"]),
+                        _p("Shutter (h)", st["th"]),
                     ],
                 ] + [
                     [
@@ -215,10 +217,11 @@ def build_docs(out_dir=None):
                         _p(WD.STATION_META[obs]["tier"], st["td"]),
                         _p(f"{float(core.STATION_WEIGHTS[i]):.2f}", st["td"]),
                         _p(f"{float(core.S2_D_PLAN_2027[i]):.1f}", st["td"]),
+                        _p(f"{float(core.S3_L_PLAN_2027[i]):.2f}", st["td"]),
                     ]
                     for i, obs in enumerate(core.OBSERVATORIES)
                 ],
-                colWidths=[33 * mm, 26 * mm, 24 * mm, 26 * mm, 30 * mm, 35 * mm],
+                colWidths=[31 * mm, 24 * mm, 20 * mm, 24 * mm, 21 * mm, 27 * mm, 27 * mm],
             ),
         ]),
         Spacer(1, 2 * mm),
