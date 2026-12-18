@@ -9,7 +9,7 @@
   "updated": "2026-12-18",
   "doctrine": "independent-steps-2026-12-07",
   "architecture": 11,
-  "resume": "READY (architecture 11, VMAMC Norway FY2027 Automated Telemetry Accreditation Audit): 18/18 gates PASS (0 FAIL, 3 expected WARNs), cold leak-reader PASS (0 leaks), cold duplicate-auditor UNIQUE (dup-gate exit 0), and Holistic Audit v6 Pass 7 DETERMINISTIC / APPROVE (0 unpinned forks, 0 giveaways, 0 MUST FIX). Ready for platform upload and Response 1 run.",
+  "resume": "READY (architecture 11, VMAMC Norway FY2027 Automated Telemetry Accreditation Audit, Domains Fit prompt rewrite): reframed prompt.txt (a3930028d05d1c07291673db51b07129, 538 chars, 0 templating signals) leads directly with Physical & Environmental Sciences estimates (calibrated NO2 exceedances & capture, modeled 2027 O3 watchdog depot costs, estimated daily PM2.5 exceedance rates); target.zip (760ff60a137d0042b47015af20a99a79), task33_golden.zip (3e7af73884c6ed0795a9b145cea2a81c), and submission.md (1b0873ff6d075cedf880f1a34a39cd8d) untouched; fresh cold leak-reader v3 PASS, cold duplicate-auditor UNIQUE (dup-gate exit 0), and Holistic Audit v6 Pass 8 DETERMINISTIC / APPROVE. Ready for platform upload.",
   "history": [
     {
       "date": "2026-12-07",
@@ -314,6 +314,10 @@
     {
       "date": "2026-12-18",
       "event": "READY (architecture 11, VMAMC Norway FY2027 Automated Telemetry Accreditation Audit): built complete modular generator suite around frozen core.py (seed 3311) emitting 13 multi-format unified operational target files (csv, docx, eml, json, ndjson, tsv, txt; 652,824 hourly NO2 rows, 27,201 O3 rows, 8,976 span checks, 7,530 PM2.5 cassettes, 605 work orders, 2 unlabelled distractors) and 3 visually verified golden deliverables (vmamc_auto_qa_determination_2027.docx, vmamc_conformed_network_qa_2026.csv, vmamc_qa_conformance_audit_2026.xlsx). Stage 4 Pass 1 leak-reader + Pass 5 determinism-judge remediation closed all 5 prose signposts, 6 data realism seams, station_id ascending FIFO tie-breaking, and literal check_utc>=logged_utc custody collisions (0 collisions). Stage 4 Pass 2 cold isolated leak-reader returned Reader verdict: PASS (0 leaks); cold duplicate-auditor (pack mode) returned Verdict: UNIQUE (dup-gate exit 0); Holistic Audit v6 Pass 6 returned DETERMINISTIC / FIX_NOW (3 submission.md-only precision edits, 0 unpinned forks, 0 giveaways), applied cleanly with 100% byte-identical prompt.txt (c639a64dc0b62f7e7fb19613c91464da) and target.zip (760ff60a137d0042b47015af20a99a79); Pass 7 determinism-judge verified all 3 fixes and returned DETERMINISTIC / APPROVE (determinism_check_report_pass7.md, 0 MUST FIX); duplicate-auditor refreshed submission.md (1b0873ff6d075cedf880f1a34a39cd8d) and task33_golden.zip (3e7af73884c6ed0795a9b145cea2a81c) MD5 stamps in duplicate_audit_report.md (Verdict: UNIQUE). gates.py task33 --full PASS 18/18 gates (0 FAIL, 3 expected WARNs; checks 142/142 PASS, verify PASS, audit_containers 0 FAIL/0 WARN, figures 209/0 absent, byte-identical rebuild PASS)."
+    },
+    {
+      "date": "2026-12-18",
+      "event": "prompt.txt rewritten on platform Domains Fit feedback (removed administrative compliance-gate/accreditation/Inspectorate framing and led directly with Physical & Environmental Sciences estimates: calibrated 2026 NO2 exceedance hours & valid capture, modeled 2027 ozone watchdog depot costs, and estimated daily 24-hour PM2.5 exceedance rates across Norwegian airsheds; 538 chars, 79 words, 3 sentences, plain ASCII; voice-check 30/31 PASS draft & --rewrite with 0 templating signals and 0 run-on warnings). Synced cards/task33.json shell (what/build) and DESIGN_NOTE.md Question form. Fresh cold audits all passed on prompt.txt md5 a3930028d05d1c07291673db51b07129 with target.zip (760ff60a137d0042b47015af20a99a79), task33_golden.zip (3e7af73884c6ed0795a9b145cea2a81c), and submission.md (1b0873ff6d075cedf880f1a34a39cd8d) 100% untouched: duplicate-auditor Verdict: UNIQUE (dup-gate exit 0), leak-reader v3 Reader verdict: PASS (every REVIEW line harmless), determinism-judge Pass 8 DETERMINISTIC / APPROVE (determinism_check_report_pass8.md, 0 unpinned forks, 0 giveaways, Gate B & E PASS)."
     }
   ],
   "analysis_type": "Data Quality, Monitoring & Alerting",
@@ -525,7 +529,7 @@
       "repair": "redesign_step3_and_pin_step2"
     }
   ],
-  "prompt_rewritten": false,
+  "prompt_rewritten": true,
   "architecture_4_record": {
     "core": {
       "file": "generator/core.py",
@@ -655,7 +659,7 @@
   "voice_check": {
     "date": "2026-12-18",
     "exit": 0,
-    "prompt": "architecture 11 (prompt.txt md5 c639a64dc0b62f7e7fb19613c91464da), plain ASCII, 0 FAIL, 1 expected WARN (Word report docx deliverable)"
+    "prompt": "architecture 11 Domains Fit rewrite (prompt.txt md5 a3930028d05d1c07291673db51b07129), 538 chars, 79 words, 3 sentences, plain ASCII, 30/31 PASS both draft and --rewrite (0 FAIL, 0 templating signals, 0 run-on warnings, 1 expected docx deliverable WARN)"
   },
   "precut": {
     "date": "2026-12-18",
@@ -679,7 +683,7 @@
       "surface": "PASS (0 BLOCK, 0 WARN)",
       "template": "PASS (0 BLOCK, 0 WARN)",
       "portfolio": "PASS (0 BLOCK, 0 WARN)",
-      "dup_audit": "PASS (Verdict: UNIQUE, prompt.txt c639a64d and target.zip 760ff60a verified)",
+      "dup_audit": "PASS (Verdict: UNIQUE, prompt.txt a3930028 and target.zip 760ff60a verified)",
       "checks": "PASS (142/142 assertions passed, 0 FAIL, 0 WARN, incl. LibreOffice Calc recalc 0 formula errors and 8 deep realism guards)",
       "verify": "PASS (independent unzip verification < 1e-4 on all 10 regional figures tying CSV, DOCX, XLSX, and submission.md)",
       "rebuild": "PASS (two consecutive full builds byte-identical)",
@@ -692,7 +696,7 @@
       "vmamc_qa_conformance_audit_2026.xlsx"
     ],
     "md5": {
-      "prompt.txt": "c639a64dc0b62f7e7fb19613c91464da",
+      "prompt.txt": "a3930028d05d1c07291673db51b07129",
       "target.zip": "760ff60a137d0042b47015af20a99a79",
       "task33_golden.zip": "3e7af73884c6ed0795a9b145cea2a81c",
       "submission.md": "1b0873ff6d075cedf880f1a34a39cd8d"
@@ -701,13 +705,13 @@
   "leak": {
     "date": "2026-12-18",
     "sweep": "REVIEW (0 LEAK; 2 Sweep-1 txt checks, 3 Sweep-4 domain vocab checks, 1 Sweep-11 docx format check; Sweeps 2-3, 5-10, 12 clean)",
-    "reader": "PASS (Pass 2 cold isolated leak-reader 309dd4a6 returned Reader verdict: PASS after closing all 5 prose hints and 6 data realism seams; appended to leak_check_report.md)",
+    "reader": "PASS (Pass 3 cold isolated leak-reader 2a1ee5a2 returned Reader verdict: PASS on reframed prompt.txt a3930028 and unchanged 13 target files, ruling every REVIEW line harmless; appended to leak_check_report.md)",
     "report": "leak_check_report.md"
   },
   "determinism": {
     "date": "2026-12-18",
     "mode": "determinism",
-    "passes": 7,
+    "passes": 8,
     "verdict": "DETERMINISTIC",
     "disposition": "APPROVE",
     "correctness": "pass",
@@ -716,9 +720,10 @@
     "unpinned_forks": 0,
     "giveaways": 0,
     "fix": "none",
-    "report": "determinism_check_report_pass7.md",
+    "report": "determinism_check_report_pass8.md",
     "pass6_fixes": "Scoped stale logger cylinder count explicitly to 1,258 stale 2026 logger strings; documented all-24 firmware scoring (16 decay-exposed 6/10 + 8 passivated-only 5/3) and 143 non-fault-audit 2026 portable-reference visits (95 valid audits + 48 swaps) for the 2.79% vs 22.81%/27.61% RMS; replaced combined PM2.5 closure RMS with apples-to-apples 20-cell block-skewness RMS (0.283 vs 1.238 AR(1)-Gaussian) and relative block-variance RMS (0.105 vs 0.242 i.i.d. Gamma) in submission.md and golden Word report while keeping prompt.txt and target.zip 100% byte-identical",
-    "grid": "0/64 core flips and 0/22 adversarial judge forks (incl. non-linear Gaussian-Copula AR(1) strongest rival, adjacent-block moment WLS, and 3-seed Gamma-AR(1) MC) unanimously certifying the exact 5 PASS / 5 FAIL 10-gate determination"
+    "grid": "0/64 core flips and 0/22 adversarial judge forks (incl. non-linear Gaussian-Copula AR(1) strongest rival, adjacent-block moment WLS, and 3-seed Gamma-AR(1) MC) unanimously certifying the exact 5 PASS / 5 FAIL 10-gate determination",
+    "pass8_prompt_check": "Verified Domains Fit prompt.txt (a3930028d05d1c07291673db51b07129) in fresh isolated workspace: Gate B & Gate E PASS, 0 unpinned forks across 19 forks & rivals, 0 giveaways, Fix: None, DETERMINISTIC / APPROVE"
   },
   "architecture_6_record": {
     "call": "4 Flagged (ALP-ALB 416.1 h, ALP-BIN 439.6 h, ALP-ENG 516.0 h, ALP-REU 1,157.7 h) | 3 Routine (ALP-KLO 290.0 h, ALP-MAG 253.4 h, ALP-SIM 243.9 h) against the uniform 340.0 h/yr statutory line, rejecting the inverted reflex call that flags ALP-KLO, ALP-MAG, ALP-REU, and ALP-SIM while clearing ALP-ALB, ALP-BIN, and ALP-ENG; catchment totals are an ungraded Combine.",
@@ -818,7 +823,7 @@
     "verdict": "UNIQUE",
     "tests_passed": "7/7 holistic tests PASS",
     "report": "duplicate_audit_report.md",
-    "prompt_md5": "c639a64dc0b62f7e7fb19613c91464da",
+    "prompt_md5": "a3930028d05d1c07291673db51b07129",
     "target_zip_md5": "760ff60a137d0042b47015af20a99a79",
     "submission_md5": "1b0873ff6d075cedf880f1a34a39cd8d",
     "golden_zip_md5": "3e7af73884c6ed0795a9b145cea2a81c"

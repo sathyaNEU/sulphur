@@ -186,7 +186,7 @@ Breadth: 11 usable files (plus 2 unlabelled operational distractors) across 7 fo
 ## Template check
 
 Chain signature: `assembly-reconciliation -> validation -> modeling -> synthesis` with `reconciled-table` answer shape and `entity_or_schema_conformance_audit` + `reconciled_record_or_table` skeleton.
-Question form: `where` ("Where do the Vest-Midt Airshed Monitoring Cooperative's regional airshed compliance gates and service depots clear the 2027 automated telemetry accreditation standards, and where is corrective remediation required?"), with `docx + csv + xlsx` deliverables (`written_brief_pack`) and `contract_and_operational_memos` doc frame.
+Question form: `what` ("What are Vest-Midt Airshed Monitoring Cooperative's calibrated 2026 NO2 exceedance hours and valid capture, modeled 2027 ozone watchdog depot costs, and estimated daily 24-hour PM2.5 exceedance rates across its Norwegian airsheds?"), with `docx + csv + xlsx` deliverables (`written_brief_pack`) and `contract_and_operational_memos` doc frame.
 Nearest build: `guard.py check` nearest driver similarity is `0.04`; `skeleton.py check --enforce` returns `PASS` with `severity none` against every live, approved, submitted, and client-library skeleton; zero collision with Gen-1 additive channels, Gen-2 policy-PDF/3-estimator factory, or any parallel `physical-environmental-sciences` build (`task23` uses `tabular_plus_xlsx` + `rank_n_name_one`; `dr_task2` uses `deck_pack` + `ranked_causes_bridge`).
 
 ## Stump screen

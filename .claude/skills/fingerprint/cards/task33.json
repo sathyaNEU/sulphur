@@ -107,10 +107,10 @@
     "vmamc_qa_conformance_audit_2026.xlsx"
   ],
   "opening_move": "question-first",
-  "question_form": "where",
+  "question_form": "what",
   "shell": {
-    "question form": "where",
-    "second-sentence opener": "inspectorate",
+    "question form": "what",
+    "second-sentence opener": "build",
     "deliverable set": "csv+docx+xlsx"
   },
   "lineage_shells": [
