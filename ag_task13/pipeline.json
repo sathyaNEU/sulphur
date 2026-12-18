@@ -4,17 +4,18 @@
   "domain": "energy-systems-utilities",
   "subdomain": "distribution-losses-energy-balance",
   "objective": "etl",
-  "shape": "07",
-  "answer_shape": "reconciled-table",
+  "shape": "15",
+  "answer_shape": "bridge",
   "depth_level": 5,
-  "status": "DRAWN",
-  "stage": 2,
+  "status": "READY",
+  "stage": 5,
   "drawn": "2026-12-18",
+  "ready_at": "2026-12-18",
   "updated": "2026-12-18",
   "core_pass": "CORE PASS level 5 (seed 136001; 5/5 seeds 136001..136005 PASS, 0/2197 Cartesian flips, min margins 0.497-0.897, V=[0.890,1.025] pu)",
   "precut_exit": 0,
   "template_check_exit": 0,
-  "resume": "DRAWN (v6 single-agency 7-bus asymmetric redesign, 2026-12-18): Cold duplicate-auditor (design mode) = UNIQUE (7/7 PASS); ready for Stage 3 /build.",
+  "resume": "READY (v6 single-agency 7-bus asymmetric WBMPA rebuild, 2026-12-18): 18/18 gates PASS (0 FAIL), Determinism Judge Pass 2 = DETERMINISTIC / APPROVE (0 mismatches, 0 unpinned forks), Leak Reader Pass 2 = CLEAR (0 leaks, 5/5 REVIEW harmless), Cold Duplicate Auditor (pack mode) = UNIQUE (7/7 PASS, dup-gate verified). Ready for platform upload.",
   "returned": [
     {
       "date": "2026-12-16",
@@ -36,23 +37,56 @@
       "reason": "Review 1 Send-Back (Duplicate: failed; Stumped/Determinism/Solution/Task-type all passed). Repeats Gen-2 recipe of f8e700dc: schedule_bv_ffr_2028.pdf defines discrete bid tiers + value formula; 3 disjoint generated gap-free hourly streams each hide 1 planted identification trick (SOBI unmixing repeating prior unmixing tasks, intertie 2SLS, Ljung closed-loop gain switching) substituted into tier schedule. Rebuild from real records with mixed step kinds (linkage/reconciliation + stated rule changing how a quantity is counted + at most 1 process-grounded estimation step), dropping tier-table substitution."
     }
   ],
-  "judge": null,
+  "judge": {
+    "mode": "determinism",
+    "pass": 2,
+    "verdict": "DETERMINISTIC",
+    "disposition": "APPROVE",
+    "figures_checked": 21,
+    "mismatches": 0,
+    "unpinned_forks": 0,
+    "forks_tested": 24,
+    "valid_routes_verified": 6,
+    "giveaways": "none",
+    "report": "ag_task13/determinism_check_report_pass2.md"
+  },
+  "leak": {
+    "mechanical": "REVIEW (0 LEAK, 5 REVIEW)",
+    "reader_pass2": "CLEAR (0 leaks, 5/5 REVIEW harmless, Q2/Q3/Q4/Q6=none)",
+    "report": "ag_task13/leak_check_report.md"
+  },
   "duplicate_check": {
     "portfolio_audit": "PASS (exit 0, 0 BLOCK, 0 WARN, combine=gate_band_go_hold_stop, max sim 0.19 vs task26)",
-    "template_check": "PASS (exit 0, 0 BLOCK, 0 WARN, combo=multiplicative_or_ratio_composition, form=go_hold_stop_on_figure, cleaning=domain_process_hygiene, max 2/7 axes)",
+    "template_check": "PASS (exit 0, 0 BLOCK, 0 WARN, recipe=process_mirror_other, max 2/7 axes)",
     "skeleton": "PASS (exit 0, severity none vs all builds, 0/55 closed strategies)",
-    "duplicate_auditor_design": "UNIQUE (7/7 tests PASS, 2026-12-18, prompt.txt md5=24ec31f1191636d38ef081071f8fe2d5)"
+    "duplicate_auditor_design": "UNIQUE (7/7 tests PASS, 2026-12-18)",
+    "duplicate_auditor_pack": "UNIQUE (7/7 tests PASS, 2026-12-18, prompt.txt md5=24ec31f1191636d38ef081071f8fe2d5, target.zip md5=9bf64ad7e214fbb8bc772d050f18b9b7, submission.md md5=8a863c2d8925b781040c8db436b8b94f)",
+    "dup_audit_gate": "PASS (exit 0)"
   },
   "audits": {
+    "gates_full": "PASS (18/18 gates, 0 FAIL, 2 WARN)",
     "corelib": "CORE PASS level 5 (5/5 seeds 136001..136005, 0/2,197 Cartesian flips, 7/7 distinct wrong lattice calls, 0%/0%/0% one-fact shortcuts, reflex=10, rigorous=18, 2-lost=35)",
-    "voice_check": "PASS (0 FAIL, 0 WARN, 564 chars, 0/9 templating signals)",
-    "precut": "PASS (exit 0, 123 checks, 0 FAIL, 2 expected pre-Stage-3 WARNs)",
-    "portfolio_audit": "PASS (exit 0, doc=contract_and_operational_memos, steps=reconciliation_linkage+rule_definition_judgment+other_analytical, combine=gate_band_go_hold_stop, max sim=0.19)",
-    "template_check": "PASS (exit 0, 0 BLOCK, 0 WARN, cleaning=domain_process_hygiene, recipe=process_mirror_other, max 2/7 axes)",
-    "guard": "PASS (1 card, 0 invalid, max driver sim 0.04)",
-    "skeleton": "PASS (severity none vs all builds, 3 brand-new open lessons, honest step_kinds with 1 model_or_estimator_choice)"
+    "voice_check": "PASS (0 FAIL, 0 WARN, 565 chars, 0/9 templating signals)",
+    "precut": "PASS (exit 0)",
+    "effort": "PASS (exit 0, careful=10.0, thorough=100.0)",
+    "tells": "PASS (exit 0)",
+    "figures": "PASS (exit 0)",
+    "stump": "PASS (exit 0)",
+    "steps": "PASS (exit 0)",
+    "containers": "PASS (0 FAIL, 0 WARN)",
+    "surface": "PASS (exit 0)",
+    "heart": "WARN (0 BLOCK)",
+    "checks": "PASS (90 assertions)",
+    "verify": "PASS (independent Z-bus + standalone recomputation exact)",
+    "rebuild": "PASS (byte-identical double rebuild)",
+    "cut": "PASS (exit 0)"
   },
-  "md5": {},
+  "md5": {
+    "prompt.txt": "24ec31f1191636d38ef081071f8fe2d5",
+    "target.zip": "9bf64ad7e214fbb8bc772d050f18b9b7",
+    "submission.md": "8a863c2d8925b781040c8db436b8b94f",
+    "golden.zip": "3b3c053a0872b562e886e252dada0cc5"
+  },
   "holistic": [
     {
       "date": "2026-12-17",

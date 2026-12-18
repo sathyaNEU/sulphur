@@ -432,9 +432,16 @@ def generate_wbmpa_utility_database(seed=DEFAULT_SEED):
                     true_h2 = float(
                         route_w[r_idx] * np.sum(true_class_daily[c][max(c0, H2_2027_D0):min(c1, H2_2027_D1)])
                     ) if (c1 > H2_2027_D0 and c0 < H2_2027_D1) else 0.0
+                    cls_code = {
+                        "Res_ElecHeat": "REH",
+                        "Res_GasHeat": "RGH",
+                        "Comm_General": "COM",
+                        "Ind_ThreeShift": "IND",
+                        "Muni_Ag_Water": "MUN",
+                    }[c]
                     cycles.append({
                         "rate_class": c,
-                        "route_id": "WBMPA-%s-R%02d" % (c[:3].upper(), r_idx + 1),
+                        "route_id": "WBMPA-%s-R%02d" % (cls_code, r_idx + 1),
                         "start_day": c0,
                         "end_day": c1,
                         "billed_mwh": mwh_billed,

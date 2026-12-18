@@ -1,0 +1,392 @@
+{
+  "call": [
+    "PCA:Rollover",
+    "DER:RePricing",
+    "Coop:FERCAddendum",
+    "UFE:Conformed"
+  ],
+  "R1_net_native_supply_mwh": 1074179.6,
+  "control_totals": {
+    "net_native_supply_mwh": 1074179.6,
+    "net_wholesale_cost_usd": 43933252.26,
+    "net_wholesale_cost_m": 43.93,
+    "cert_12kv_loss_mwh": 36736.9,
+    "coop_wheeling_mwh": 334542.6,
+    "embedded_base_pca_rate": 53.65,
+    "cert_12kv_pct": 3.42
+  },
+  "step1_results": {
+    "S1_RES_HEAT_BND": 182542.0,
+    "S1_IND_SHIFT_BND": 37742.0,
+    "S1_TOTAL_BND": 300860.0
+  },
+  "step1_context": {
+    "total_retail_mwh": 847764.2,
+    "total_retail_rev_usd": 93603509.84,
+    "total_retail_rev_m": 93.6,
+    "hurried_res_heat_bnd": 147405.0,
+    "hurried_ind_shift_bnd": 41054.0,
+    "hurried_total_bnd": 265784.0,
+    "rigorous_res_heat_bnd": 163995.0,
+    "rigorous_ind_shift_bnd": 44476.0,
+    "rigorous_total_bnd": 292088.0
+  },
+  "step2_results": {
+    "S2_EDG_EXPORT_MWH": 14472.0,
+    "S2_NEM_BANK_ADJ_MWH": 15382.0,
+    "S2_DER_SETTLEMENT_USD": 2.591
+  },
+  "step2_context": {
+    "der_net_mwh": 127953.5,
+    "edg_credit_usd_m": 0.831,
+    "nem_bank_usd_m": 1.76,
+    "dr_pf_stripped_usd_m": 0.89,
+    "regime_counts": {
+      "PURPA_QF": 19,
+      "Post2022_EDG": 68,
+      "Forfeited_EDG": 153,
+      "Legacy_NEM": 78
+    },
+    "forfeit_counts": {
+      "expansion": 75,
+      "storage": 28,
+      "transfer": 50
+    },
+    "hurried_edg_export_mwh": 10704.0,
+    "hurried_nem_bank_adj_mwh": 0.0,
+    "hurried_settlement_usd_m": 0.652,
+    "rigorous_edg_export_mwh": 3520.0,
+    "rigorous_settlement_usd_m": 0.204
+  },
+  "step3_results": {
+    "S3_TOTAL_69KV_LOSS_MWH": 38185.0,
+    "S3_COOP_INC_LOSS_MWH": 19256.0,
+    "S3_COOP_INC_COST_USD": 0.993
+  },
+  "step3_context": {
+    "no_coop_69kv_loss_mwh": 18929.2,
+    "vmin_pu": 0.89,
+    "vmax_pu": 1.025,
+    "hurried_total_69kv_loss_mwh": 21872.0,
+    "hurried_coop_inc_loss_mwh": 4912.0,
+    "hurried_coop_inc_cost_usd_m": 0.27,
+    "rigorous_total_69kv_loss_mwh": 15785.0,
+    "rigorous_coop_inc_loss_mwh": 11124.0,
+    "rigorous_coop_inc_cost_usd_m": 0.627
+  },
+  "bands": {
+    "S1_RES_HEAT_BND": [
+      177066.0,
+      188019.0
+    ],
+    "S1_IND_SHIFT_BND": [
+      36610.0,
+      38875.0
+    ],
+    "S1_TOTAL_BND": [
+      291835.0,
+      309886.0
+    ],
+    "S2_EDG_EXPORT_MWH": [
+      14038.0,
+      14906.0
+    ],
+    "S2_NEM_BANK_ADJ_MWH": [
+      14921.0,
+      15844.0
+    ],
+    "S2_DER_SETTLEMENT_USD": [
+      2.514,
+      2.669
+    ],
+    "S3_TOTAL_69KV_LOSS_MWH": [
+      37040.0,
+      39331.0
+    ],
+    "S3_COOP_INC_LOSS_MWH": [
+      18678.0,
+      19834.0
+    ],
+    "S3_COOP_INC_COST_USD": [
+      0.963,
+      1.023
+    ]
+  },
+  "combine_ratios": {
+    "PCA_Tracker_Rate": 0.06,
+    "DER_Cost_Shift_Ratio": 2.77,
+    "Coop_Wheeling_Loss_Surcharge": 2.97,
+    "Agency_Native_UFE_Rate": 2.19,
+    "ufe_mwh": 23539.6,
+    "thresholds": {
+      "pca_lo": -1.0,
+      "pca_hi": 1.0,
+      "der_cap": 2.25,
+      "coop_reopener": 2.35,
+      "ufe_lo": 1.0,
+      "ufe_hi": 3.0
+    },
+    "point_margins": {
+      "PCA_Tracker_Rate": 0.942,
+      "DER_Cost_Shift_Ratio": 0.518,
+      "Coop_Wheeling_Loss_Surcharge": 0.618,
+      "Agency_Native_UFE_Rate": 0.809
+    },
+    "min_variant_margins": {
+      "PCA_Tracker_Rate": 0.897,
+      "DER_Cost_Shift_Ratio": 0.497,
+      "Coop_Wheeling_Loss_Surcharge": 0.584,
+      "Agency_Native_UFE_Rate": 0.722
+    }
+  },
+  "verification": {
+    "billing_nov_golden_pct": 0.01,
+    "billing_nov_uniform_pct": 7.94,
+    "billing_nov_pooled_pct": 2.4,
+    "der_41site_golden_pct": 0.01,
+    "der_41site_hurried_pct": 11.3,
+    "der_41site_rigorous_pct": 65.9,
+    "scada_mae_golden_pct": 0.24,
+    "scada_mae_direct_pct": 42.5,
+    "scada_mae_rigorous_pct": 33.1,
+    "scada_mae_dc_pct": 33.0
+  },
+  "wrong_approaches": {
+    "reflex": {
+      "PCA_Tracker_Rate": 0.88,
+      "DER_Cost_Shift_Ratio": 0.73,
+      "Coop_Wheeling_Loss_Surcharge": 0.81,
+      "Agency_Native_UFE_Rate": 8.06,
+      "call": [
+        "PCA:Rollover",
+        "DER:Standard",
+        "Coop:BaseOATT",
+        "UFE:MandatoryAudit"
+      ]
+    },
+    "rigorous": {
+      "PCA_Tracker_Rate": -1.79,
+      "DER_Cost_Shift_Ratio": 0.22,
+      "Coop_Wheeling_Loss_Surcharge": 1.87,
+      "Agency_Native_UFE_Rate": 5.51,
+      "call": [
+        "PCA:Refund",
+        "DER:Standard",
+        "Coop:BaseOATT",
+        "UFE:MandatoryAudit"
+      ]
+    }
+  },
+  "valid_routes": [
+    {
+      "name": "Meter-normalized AMI daily class mean + Cause 46182 exact monthly 1.25x CPNode LMP inversion + 7-bus AC Newton-Raphson",
+      "modes": [
+        "golden",
+        "golden",
+        "golden"
+      ],
+      "S1_RES_HEAT_BND": 182542.5,
+      "S1_IND_SHIFT_BND": 37742.3,
+      "S1_TOTAL_BND": 300860.5,
+      "S2_EDG_EXPORT_MWH": 14471.8,
+      "S2_NEM_BANK_ADJ_MWH": 15382.2,
+      "S2_DER_SETTLEMENT_USD": 2.591,
+      "S3_TOTAL_69KV_LOSS_MWH": 38185.3,
+      "S3_COOP_INC_LOSS_MWH": 19256.1,
+      "S3_COOP_INC_COST_USD": 0.993,
+      "PCA_Tracker_Rate": 0.06,
+      "DER_Cost_Shift_Ratio": 2.77,
+      "Coop_Wheeling_Loss_Surcharge": 2.97,
+      "Agency_Native_UFE_Rate": 2.19,
+      "call": [
+        "PCA:Rollover",
+        "DER:RePricing",
+        "Coop:FERCAddendum",
+        "UFE:Conformed"
+      ]
+    },
+    {
+      "name": "10%-trimmed AMI daily class mean + 41-site inverter telemetry override + Z-bus complex iterative AC power flow",
+      "modes": [
+        "trimmed10",
+        "telemetry_override",
+        "zbus_ac"
+      ],
+      "S1_RES_HEAT_BND": 182551.4,
+      "S1_IND_SHIFT_BND": 37737.2,
+      "S1_TOTAL_BND": 300867.7,
+      "S2_EDG_EXPORT_MWH": 14471.7,
+      "S2_NEM_BANK_ADJ_MWH": 15382.2,
+      "S2_DER_SETTLEMENT_USD": 2.591,
+      "S3_TOTAL_69KV_LOSS_MWH": 38185.3,
+      "S3_COOP_INC_LOSS_MWH": 19256.1,
+      "S3_COOP_INC_COST_USD": 0.993,
+      "PCA_Tracker_Rate": 0.06,
+      "DER_Cost_Shift_Ratio": 2.77,
+      "Coop_Wheeling_Loss_Surcharge": 2.97,
+      "Agency_Native_UFE_Rate": 2.19,
+      "call": [
+        "PCA:Rollover",
+        "DER:RePricing",
+        "Coop:FERCAddendum",
+        "UFE:Conformed"
+      ]
+    },
+    {
+      "name": "Linearly interpolated AMI dropouts + 6% solar-weighted LMP blend + Fast-Decoupled BX AC power flow",
+      "modes": [
+        "complete_fill_interp",
+        "solar_wt_lmp_5pct",
+        "fdlf_ac"
+      ],
+      "S1_RES_HEAT_BND": 182451.4,
+      "S1_IND_SHIFT_BND": 37739.9,
+      "S1_TOTAL_BND": 300759.5,
+      "S2_EDG_EXPORT_MWH": 14372.8,
+      "S2_NEM_BANK_ADJ_MWH": 15382.2,
+      "S2_DER_SETTLEMENT_USD": 2.591,
+      "S3_TOTAL_69KV_LOSS_MWH": 38185.3,
+      "S3_COOP_INC_LOSS_MWH": 19256.1,
+      "S3_COOP_INC_COST_USD": 0.993,
+      "PCA_Tracker_Rate": 0.06,
+      "DER_Cost_Shift_Ratio": 2.77,
+      "Coop_Wheeling_Loss_Surcharge": 2.97,
+      "Agency_Native_UFE_Rate": 2.19,
+      "call": [
+        "PCA:Rollover",
+        "DER:RePricing",
+        "Coop:FERCAddendum",
+        "UFE:Conformed"
+      ]
+    },
+    {
+      "name": "85/15 AMI-weather-holiday smooth blend + cent-rounded EDG rates + shunt pi-model AC Newton-Raphson",
+      "modes": [
+        "weather_smooth_blend",
+        "lmp_round_cent",
+        "shunt_pi_model"
+      ],
+      "S1_RES_HEAT_BND": 182295.6,
+      "S1_IND_SHIFT_BND": 37739.1,
+      "S1_TOTAL_BND": 300611.0,
+      "S2_EDG_EXPORT_MWH": 14471.7,
+      "S2_NEM_BANK_ADJ_MWH": 15382.2,
+      "S2_DER_SETTLEMENT_USD": 2.591,
+      "S3_TOTAL_69KV_LOSS_MWH": 38144.9,
+      "S3_COOP_INC_LOSS_MWH": 19240.5,
+      "S3_COOP_INC_COST_USD": 0.992,
+      "PCA_Tracker_Rate": 0.07,
+      "DER_Cost_Shift_Ratio": 2.77,
+      "Coop_Wheeling_Loss_Surcharge": 2.97,
+      "Agency_Native_UFE_Rate": 2.22,
+      "call": [
+        "PCA:Rollover",
+        "DER:RePricing",
+        "Coop:FERCAddendum",
+        "UFE:Conformed"
+      ]
+    },
+    {
+      "name": "kWh-weighted AMI daily class profiles + 1.5% DR credit tolerance + previous-day SCADA dropout imputation",
+      "modes": [
+        "kwh_weighted",
+        "dr_1pct_tol_hi",
+        "impute_prev_day"
+      ],
+      "S1_RES_HEAT_BND": 182552.4,
+      "S1_IND_SHIFT_BND": 37735.9,
+      "S1_TOTAL_BND": 300863.4,
+      "S2_EDG_EXPORT_MWH": 14248.8,
+      "S2_NEM_BANK_ADJ_MWH": 15382.2,
+      "S2_DER_SETTLEMENT_USD": 2.578,
+      "S3_TOTAL_69KV_LOSS_MWH": 38167.0,
+      "S3_COOP_INC_LOSS_MWH": 19242.5,
+      "S3_COOP_INC_COST_USD": 0.992,
+      "PCA_Tracker_Rate": 0.04,
+      "DER_Cost_Shift_Ratio": 2.75,
+      "Coop_Wheeling_Loss_Surcharge": 2.97,
+      "Agency_Native_UFE_Rate": 2.17,
+      "call": [
+        "PCA:Rollover",
+        "DER:RePricing",
+        "Coop:FERCAddendum",
+        "UFE:Conformed"
+      ]
+    },
+    {
+      "name": "Inverse-variance weighted AMI class profiles + -1.5% DR credit audit tolerance + complete-hours scaled AC power flow",
+      "modes": [
+        "inv_var_wt",
+        "dr_1pct_tol_lo",
+        "complete_hours_scaled"
+      ],
+      "S1_RES_HEAT_BND": 182540.8,
+      "S1_IND_SHIFT_BND": 37742.8,
+      "S1_TOTAL_BND": 300857.9,
+      "S2_EDG_EXPORT_MWH": 14694.9,
+      "S2_NEM_BANK_ADJ_MWH": 15382.2,
+      "S2_DER_SETTLEMENT_USD": 2.605,
+      "S3_TOTAL_69KV_LOSS_MWH": 38133.2,
+      "S3_COOP_INC_LOSS_MWH": 19231.4,
+      "S3_COOP_INC_COST_USD": 0.99,
+      "PCA_Tracker_Rate": 0.08,
+      "DER_Cost_Shift_Ratio": 2.78,
+      "Coop_Wheeling_Loss_Surcharge": 2.96,
+      "Agency_Native_UFE_Rate": 2.22,
+      "call": [
+        "PCA:Rollover",
+        "DER:RePricing",
+        "Coop:FERCAddendum",
+        "UFE:Conformed"
+      ]
+    }
+  ],
+  "pins": {
+    "n_routes": 67,
+    "n_ami_meters": 268,
+    "n_der_accounts": 318,
+    "n_telemetry_sites": 41,
+    "n_buses": 7,
+    "n_branches": 9,
+    "h2_days": 184,
+    "h2_hours": 4416,
+    "archive_days": 580,
+    "archive_hours": 13920,
+    "v_base_kv": 69.0,
+    "v_slack_pu": 1.025,
+    "edg_mult": 1.25,
+    "forfeit_exp_pct": 10.0,
+    "dr_base_rate": 8.4,
+    "dr_mult_hi": 1.45,
+    "dr_mult_lo": 0.55,
+    "cycle_lengths": [
+      60,
+      45,
+      36
+    ],
+    "class_rates": [
+      124.5,
+      128.0,
+      114.2,
+      82.6,
+      96.4
+    ],
+    "iurc_cause": 46182,
+    "ferc_order": 888,
+    "sea_bill": 309,
+    "dist_kv": 12.47,
+    "bulk_kv": 138,
+    "s105_code": 105,
+    "s55_code": 55,
+    "s7_code": 7,
+    "blend_85": 85,
+    "blend_15": 15,
+    "trim_10": 10,
+    "solar_6": 6,
+    "dr_tol_15": 1.5,
+    "band_floor_pct": 3,
+    "dropout_pct_lo": 2.3,
+    "dropout_pct_hi": 3.3,
+    "dropout_pct_scada": 2.2
+  }
+}

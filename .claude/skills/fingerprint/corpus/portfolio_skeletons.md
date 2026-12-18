@@ -241,6 +241,16 @@ Covers EVERY Approved, Submitted, Returned, RUNS, and active READY build so NO r
   - **Step 2** (`declared=None`, `actual=reconciliation_linkage`): Independent step 2: Projected 2027 distress stabilization credit causal value-added
   - **Step 3** (`declared=None`, `actual=causal_attribution_empirical`): Independent step 3: Projected 2027 net catchment export-voucher regional value-added
 
+### ag_task13 v6 [READY] — `energy-systems-utilities` / `etl`
+- **Decision & Combine:** form=`go_hold_stop_on_figure` | combo=`multigate_banded_rule_profile` | actual_combine=`gate_band_go_hold_stop` | deliv=`wbmpa_h2_2027_filing_conformance.csv, wbmpa_h2_2027_conformance_etl.py, wbmpa_h2_2027_rate_audit.xlsx`
+- **Question:** What are Wabash Basin Municipal Power Agency's reconciled H2 2027 distribution energy balance, power-cost and wheeling true-up rates, and resulting FY2028 regulatory filing determinations? The semi-annual Indiana Utility
+- **Abstract driver:** One integrated municipal utility energy-balance and rate true-up filing clears non-additive statutory ratios only when staggered billing routes are calendarized by rate-class AMI daily shapes, behind-the-meter DER accounts are reclassified for tariff grandfath
+- **Pack & Hygiene:** doc=`contract_and_operational_memos` | data=`production_mirror_coupled` | roles=`primary_record, governing_standard, notes_file_or_email, second_grain_source, panel_or_survey_sample, reference_register, event_timeline, unused_distractor` | layer1=MISO S7/S55/S105 settlement restatement vintages reconciled ; EST/EDT daylight-saving alignment and organic 2.3-3.2% SCADA; utility engineering distractors (wbmpa_pole_attachment_joint
+- **Skeleton lessons / moves / detection:** lessons=`staggered_billing_cycle_class_load_calendarization, tariff_grandfathering_forfeiture_and_edg_rider_inversion, ac_loop_flow_superposition_wheeling_loss_replay` | moves=`class_profile_billing_cycle_calendarization, forfeiture_classification_and_unbundled_edg_inversion, hourly_ac_newton_raphson_outage_loop_replay` | det=`record_time_against_event_time, document_defines_estimand, measurement_at_another_network_point`
+  - **Step 1** (`declared=reconciliation_or_entity_linkage`, `actual=reconciliation_linkage`): Independent step 1: H2 2027 boundary-cycle standard retail energy accrual by rate class
+  - **Step 2** (`declared=definition_or_measurement_judgment`, `actual=rule_definition_judgment`): Independent step 2: H2 2027 DER gross EDG exports, Legacy NEM credit-bank redemptions, and settlement liability
+  - **Step 3** (`declared=model_or_estimator_choice`, `actual=other_analytical`): Independent step 3: H2 2027 69 kV subtransmission AC losses and FERC incremental co-op wheeling loss cost
+
 ### ag_task3 v2 [READY] — `epidemiology-public-health` / `anomaly-detection`
 - **Decision & Combine:** form=`monitoring_rule_with_alerts` | combo=`None` | actual_combine=`monitoring_rule_with_alerts` | deliv=`irvep_2027_surveillance_triage_model.xlsx, irvep_2027_outbreak_alert_deck.pptx`
 - **Question:** Where does the Instituto Regional de Vigilancia Epidemiologica de Portugal need to activate Stage 2 Outbreak Response for the 2027 winter-spring cycle? Activation covers any district reaching at least 90 excess episodes 

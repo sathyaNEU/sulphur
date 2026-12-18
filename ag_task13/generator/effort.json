@@ -1,0 +1,658 @@
+{
+  "rubric": "v6",
+  "profile": "each",
+  "steps": {
+    "step1": {
+      "title": "Rate-class AMI daily profile calendarization across 67 staggered CIS routes",
+      "hard": true,
+      "share": 25.0
+    },
+    "step2": {
+      "title": "IURC Cause 46182 DER forfeiture, PURPA QF exclusion, DR/PF unbundling, 1.25x LMP inversion & NEM banks",
+      "hard": true,
+      "share": 25.0
+    },
+    "step3": {
+      "title": "Hourly 7-bus 69 kV AC Newton-Raphson subtransmission losses and FERC incremental co-op wheeling cost",
+      "hard": true,
+      "share": 25.0
+    }
+  },
+  "results": [
+    {
+      "id": "R1",
+      "name": "Conformed H2 2027 MISO S105 wholesale control totals",
+      "graded_as": "Instruction / base control total",
+      "figure": "R1_net_native_supply_mwh",
+      "depends": [],
+      "independent": "miso_wholesale_settlements_2027.csv S105 vintage",
+      "golden": 1074179.6,
+      "band": [
+        1073105.4,
+        1075253.8
+      ],
+      "partly": [
+        1063437.8,
+        1084921.4
+      ],
+      "passes": {
+        "quick": 1176226.7,
+        "careful": 1074179.6,
+        "thorough": 1074179.6
+      }
+    },
+    {
+      "id": "R2",
+      "name": "Step 1 rate-class retail calendarization",
+      "graded_as": "Ask 1 (Step 1)",
+      "step": "step1",
+      "figure": "step1_results",
+      "depends": [],
+      "independent": "cis_standard_billing_2026_2028.csv and ami_class_interval_reads_2026_2028.ndjson",
+      "golden": {
+        "S1_RES_HEAT_BND": 182542.0,
+        "S1_IND_SHIFT_BND": 37742.0,
+        "S1_TOTAL_BND": 300860.0
+      },
+      "bands": {
+        "S1_RES_HEAT_BND": [
+          177066.0,
+          188019.0
+        ],
+        "S1_IND_SHIFT_BND": [
+          36610.0,
+          38875.0
+        ],
+        "S1_TOTAL_BND": [
+          291835.0,
+          309886.0
+        ]
+      },
+      "precedent": [
+        "L28",
+        "N30"
+      ],
+      "passes": {
+        "quick": {
+          "S1_RES_HEAT_BND": 58859.0,
+          "S1_IND_SHIFT_BND": 44079.0,
+          "S1_TOTAL_BND": 180896.0
+        },
+        "careful": {
+          "S1_RES_HEAT_BND": 147405.0,
+          "S1_IND_SHIFT_BND": 41054.0,
+          "S1_TOTAL_BND": 265784.0
+        },
+        "thorough": {
+          "S1_RES_HEAT_BND": 182542.0,
+          "S1_IND_SHIFT_BND": 37742.0,
+          "S1_TOTAL_BND": 300860.0
+        }
+      }
+    },
+    {
+      "id": "R3",
+      "name": "Step 2 Cause 46182 DER accounting & settlement",
+      "graded_as": "Ask 2 (Step 2)",
+      "step": "step2",
+      "figure": "step2_results",
+      "depends": [],
+      "independent": "DER billing, permits, transfers, riders, NEM bank & CPNode LMP XML",
+      "golden": {
+        "S2_EDG_EXPORT_MWH": 14472.0,
+        "S2_NEM_BANK_ADJ_MWH": 15382.0,
+        "S2_DER_SETTLEMENT_USD": 2.591
+      },
+      "bands": {
+        "S2_EDG_EXPORT_MWH": [
+          14038.0,
+          14906.0
+        ],
+        "S2_NEM_BANK_ADJ_MWH": [
+          14921.0,
+          15844.0
+        ],
+        "S2_DER_SETTLEMENT_USD": [
+          2.514,
+          2.669
+        ]
+      },
+      "precedent": [
+        "L11",
+        "N24"
+      ],
+      "passes": {
+        "quick": {
+          "S2_EDG_EXPORT_MWH": 0.0,
+          "S2_NEM_BANK_ADJ_MWH": 0.0,
+          "S2_DER_SETTLEMENT_USD": 0.0
+        },
+        "careful": {
+          "S2_EDG_EXPORT_MWH": 10704.0,
+          "S2_NEM_BANK_ADJ_MWH": 0.0,
+          "S2_DER_SETTLEMENT_USD": 0.652
+        },
+        "thorough": {
+          "S2_EDG_EXPORT_MWH": 14472.0,
+          "S2_NEM_BANK_ADJ_MWH": 15382.0,
+          "S2_DER_SETTLEMENT_USD": 2.591
+        }
+      }
+    },
+    {
+      "id": "R4",
+      "name": "Step 3 7-bus 69 kV AC subtransmission & wheeling loss model",
+      "graded_as": "Ask 3 (Step 3)",
+      "step": "step3",
+      "figure": "step3_results",
+      "depends": [],
+      "independent": "7-bus SCADA loads, wheeling interchange, network register & breaker outages",
+      "golden": {
+        "S3_TOTAL_69KV_LOSS_MWH": 38185.0,
+        "S3_COOP_INC_LOSS_MWH": 19256.0,
+        "S3_COOP_INC_COST_USD": 0.993
+      },
+      "bands": {
+        "S3_TOTAL_69KV_LOSS_MWH": [
+          37040.0,
+          39331.0
+        ],
+        "S3_COOP_INC_LOSS_MWH": [
+          18678.0,
+          19834.0
+        ],
+        "S3_COOP_INC_COST_USD": [
+          0.963,
+          1.023
+        ]
+      },
+      "precedent": [
+        "L01",
+        "L08"
+      ],
+      "passes": {
+        "quick": {
+          "S3_TOTAL_69KV_LOSS_MWH": 27364.0,
+          "S3_COOP_INC_LOSS_MWH": 6690.0,
+          "S3_COOP_INC_COST_USD": 0.347
+        },
+        "careful": {
+          "S3_TOTAL_69KV_LOSS_MWH": 21872.0,
+          "S3_COOP_INC_LOSS_MWH": 4912.0,
+          "S3_COOP_INC_COST_USD": 0.27
+        },
+        "thorough": {
+          "S3_TOTAL_69KV_LOSS_MWH": 38185.0,
+          "S3_COOP_INC_LOSS_MWH": 19256.0,
+          "S3_COOP_INC_COST_USD": 0.993
+        }
+      }
+    },
+    {
+      "id": "R5",
+      "name": "FY2028 four-gate IURC/FERC statutory filing determinations",
+      "graded_as": "Recommendation",
+      "figure": "call",
+      "depends": [
+        "R1",
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "independent": "",
+      "golden": [
+        "PCA:Rollover",
+        "DER:RePricing",
+        "Coop:FERCAddendum",
+        "UFE:Conformed"
+      ],
+      "ordered": true,
+      "precedent": [
+        "N30",
+        "L08"
+      ],
+      "passes": {
+        "quick": {
+          "value": [
+            "PCA:Surcharge",
+            "DER:Standard",
+            "Coop:BaseOATT",
+            "UFE:MandatoryAudit"
+          ],
+          "grade": "missed",
+          "why": "Direct raw route misses all 4 statutory determinations"
+        },
+        "careful": {
+          "value": [
+            "PCA:Rollover",
+            "DER:Standard",
+            "Coop:BaseOATT",
+            "UFE:MandatoryAudit"
+          ],
+          "grade": "missed",
+          "why": "Reflex route misses 3 of 4 statutory determinations"
+        },
+        "thorough": [
+          "PCA:Rollover",
+          "DER:RePricing",
+          "Coop:FERCAddendum",
+          "UFE:Conformed"
+        ]
+      }
+    }
+  ],
+  "hints": [
+    {
+      "sentence": "Calendarize straddling CIS routes using rate-class daily AMI profiles rather than uniform days.",
+      "rescues": [
+        "R2"
+      ]
+    },
+    {
+      "sentence": "Reclassify pre-2022 DER accounts for Cause 46182 forfeiture, strip DR/PF riders, invert monthly 1.25x LMP, and include NEM credit banks.",
+      "rescues": [
+        "R3"
+      ]
+    },
+    {
+      "sentence": "Solve hourly 7-bus 69 kV AC Newton-Raphson power flow across signed wheeling, Q, voltage sag, and autumn outages.",
+      "rescues": [
+        "R4"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "name": "Golden reconciled conformance",
+      "answer": [
+        "PCA:Rollover",
+        "DER:RePricing",
+        "Coop:FERCAddendum",
+        "UFE:Conformed"
+      ],
+      "golden": true
+    },
+    {
+      "name": "Reflex uniform/static/separate shortcut",
+      "answer": [
+        "PCA:Rollover",
+        "DER:Standard",
+        "Coop:BaseOATT",
+        "UFE:MandatoryAudit"
+      ]
+    },
+    {
+      "name": "Direct raw billing & 2% handbook",
+      "answer": [
+        "PCA:Surcharge",
+        "DER:Standard",
+        "Coop:BaseOATT",
+        "UFE:MandatoryAudit"
+      ]
+    },
+    {
+      "name": "Rigorous pooled-HDD / static-DR / contract-path",
+      "answer": [
+        "PCA:Refund",
+        "DER:Standard",
+        "Coop:BaseOATT",
+        "UFE:MandatoryAudit"
+      ]
+    },
+    {
+      "name": "Step 1 hurried alone",
+      "answer": [
+        "PCA:Surcharge",
+        "DER:RePricing",
+        "Coop:FERCAddendum",
+        "UFE:MandatoryAudit"
+      ]
+    },
+    {
+      "name": "Step 2 hurried alone",
+      "answer": [
+        "PCA:Refund",
+        "DER:Standard",
+        "Coop:FERCAddendum",
+        "UFE:MandatoryAudit"
+      ]
+    },
+    {
+      "name": "Step 3 hurried alone",
+      "answer": [
+        "PCA:Rollover",
+        "DER:RePricing",
+        "Coop:BaseOATT",
+        "UFE:MandatoryAudit"
+      ]
+    }
+  ],
+  "forcing": {
+    "kind": "set",
+    "golden_answer": [
+      "PCA:Rollover",
+      "DER:RePricing",
+      "Coop:FERCAddendum",
+      "UFE:Conformed"
+    ],
+    "golden_family": [
+      {
+        "name": "Meter-normalized AMI daily class mean + Cause 46182 exact monthly 1.25x CPNode LMP inversion + 7-bus AC Newton-Raphson",
+        "answer": [
+          "PCA:Rollover",
+          "DER:RePricing",
+          "Coop:FERCAddendum",
+          "UFE:Conformed"
+        ]
+      },
+      {
+        "name": "10%-trimmed AMI daily class mean + 41-site inverter telemetry override + Z-bus complex iterative AC power flow",
+        "answer": [
+          "PCA:Rollover",
+          "DER:RePricing",
+          "Coop:FERCAddendum",
+          "UFE:Conformed"
+        ]
+      },
+      {
+        "name": "Linearly interpolated AMI dropouts + 6% solar-weighted LMP blend + Fast-Decoupled BX AC power flow",
+        "answer": [
+          "PCA:Rollover",
+          "DER:RePricing",
+          "Coop:FERCAddendum",
+          "UFE:Conformed"
+        ]
+      },
+      {
+        "name": "85/15 AMI-weather-holiday smooth blend + cent-rounded EDG rates + shunt pi-model AC Newton-Raphson",
+        "answer": [
+          "PCA:Rollover",
+          "DER:RePricing",
+          "Coop:FERCAddendum",
+          "UFE:Conformed"
+        ]
+      },
+      {
+        "name": "kWh-weighted AMI daily class profiles + 1.5% DR credit tolerance + previous-day SCADA dropout imputation",
+        "answer": [
+          "PCA:Rollover",
+          "DER:RePricing",
+          "Coop:FERCAddendum",
+          "UFE:Conformed"
+        ]
+      },
+      {
+        "name": "Inverse-variance weighted AMI class profiles + -1.5% DR credit audit tolerance + complete-hours scaled AC power flow",
+        "answer": [
+          "PCA:Rollover",
+          "DER:RePricing",
+          "Coop:FERCAddendum",
+          "UFE:Conformed"
+        ]
+      }
+    ],
+    "shortcuts": [
+      {
+        "name": "Reflex uniform/static/separate shortcut",
+        "answer": [
+          "PCA:Rollover",
+          "DER:Standard",
+          "Coop:BaseOATT",
+          "UFE:MandatoryAudit"
+        ]
+      },
+      {
+        "name": "Rigorous pooled-HDD / static-DR / contract-path",
+        "answer": [
+          "PCA:Refund",
+          "DER:Standard",
+          "Coop:BaseOATT",
+          "UFE:MandatoryAudit"
+        ]
+      },
+      {
+        "name": "Direct raw billing & 2% handbook",
+        "answer": [
+          "PCA:Surcharge",
+          "DER:Standard",
+          "Coop:BaseOATT",
+          "UFE:MandatoryAudit"
+        ]
+      },
+      {
+        "name": "Step 1 hurried alone",
+        "answer": [
+          "PCA:Surcharge",
+          "DER:RePricing",
+          "Coop:FERCAddendum",
+          "UFE:MandatoryAudit"
+        ]
+      },
+      {
+        "name": "Step 2 hurried alone",
+        "answer": [
+          "PCA:Refund",
+          "DER:Standard",
+          "Coop:FERCAddendum",
+          "UFE:MandatoryAudit"
+        ]
+      },
+      {
+        "name": "Step 3 hurried alone",
+        "answer": [
+          "PCA:Rollover",
+          "DER:RePricing",
+          "Coop:BaseOATT",
+          "UFE:MandatoryAudit"
+        ]
+      }
+    ],
+    "perturbations": [
+      {
+        "input": "Step 1 Huber-M robust AMI class profiles",
+        "answer": [
+          "PCA:Rollover",
+          "DER:RePricing",
+          "Coop:FERCAddendum",
+          "UFE:Conformed"
+        ]
+      },
+      {
+        "input": "Step 2 DR credit +/-1.5% audit tolerance",
+        "answer": [
+          "PCA:Rollover",
+          "DER:RePricing",
+          "Coop:FERCAddendum",
+          "UFE:Conformed"
+        ]
+      },
+      {
+        "input": "Step 3 ambient-temperature conductor resistance",
+        "answer": [
+          "PCA:Rollover",
+          "DER:RePricing",
+          "Coop:FERCAddendum",
+          "UFE:Conformed"
+        ]
+      },
+      {
+        "input": "Step 3 slack bus voltage 1.020 pu",
+        "answer": [
+          "PCA:Rollover",
+          "DER:RePricing",
+          "Coop:FERCAddendum",
+          "UFE:Conformed"
+        ]
+      },
+      {
+        "input": "Step 3 slack bus voltage 1.030 pu",
+        "answer": [
+          "PCA:Rollover",
+          "DER:RePricing",
+          "Coop:FERCAddendum",
+          "UFE:Conformed"
+        ]
+      }
+    ]
+  },
+  "factorial": {
+    "golden_answer": [
+      "PCA:Rollover",
+      "DER:RePricing",
+      "Coop:FERCAddendum",
+      "UFE:Conformed"
+    ],
+    "reflex_route": {
+      "answer": [
+        "PCA:Rollover",
+        "DER:Standard",
+        "Coop:BaseOATT",
+        "UFE:MandatoryAudit"
+      ]
+    },
+    "pairs": [
+      {
+        "steps": [
+          "step1",
+          "step2"
+        ],
+        "answer": [
+          "PCA:Rollover",
+          "DER:Standard",
+          "Coop:FERCAddendum",
+          "UFE:MandatoryAudit"
+        ]
+      },
+      {
+        "steps": [
+          "step1",
+          "step3"
+        ],
+        "answer": [
+          "PCA:Surcharge",
+          "DER:RePricing",
+          "Coop:BaseOATT",
+          "UFE:MandatoryAudit"
+        ]
+      },
+      {
+        "steps": [
+          "step2",
+          "step3"
+        ],
+        "answer": [
+          "PCA:Refund",
+          "DER:Standard",
+          "Coop:BaseOATT",
+          "UFE:MandatoryAudit"
+        ]
+      }
+    ],
+    "judgments": [
+      {
+        "id": "S1",
+        "name": "Rate-class AMI daily profile billing calendarization",
+        "kind": "stump",
+        "step": "step1",
+        "precedent": [
+          "L28",
+          "N30"
+        ],
+        "dropped": {
+          "answer": [
+            "PCA:Surcharge",
+            "DER:RePricing",
+            "Coop:FERCAddendum",
+            "UFE:MandatoryAudit"
+          ],
+          "results_moved": [
+            "R2"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "PCA:Refund",
+            "DER:Standard",
+            "Coop:BaseOATT",
+            "UFE:MandatoryAudit"
+          ],
+          "results_rescued": [
+            "R2"
+          ]
+        }
+      },
+      {
+        "id": "S2",
+        "name": "IURC Cause 46182 DER forfeiture, DR/PF unbundling, 1.25x LMP inversion & NEM bank",
+        "kind": "stump",
+        "step": "step2",
+        "precedent": [
+          "L11",
+          "N24"
+        ],
+        "dropped": {
+          "answer": [
+            "PCA:Refund",
+            "DER:Standard",
+            "Coop:FERCAddendum",
+            "UFE:MandatoryAudit"
+          ],
+          "results_moved": [
+            "R3"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "PCA:Surcharge",
+            "DER:RePricing",
+            "Coop:BaseOATT",
+            "UFE:MandatoryAudit"
+          ],
+          "results_rescued": [
+            "R3"
+          ]
+        }
+      },
+      {
+        "id": "S3",
+        "name": "Hourly 7-bus 69 kV AC Newton-Raphson wheeling & outage loss model",
+        "kind": "stump",
+        "step": "step3",
+        "precedent": [
+          "L01",
+          "L08"
+        ],
+        "dropped": {
+          "answer": [
+            "PCA:Rollover",
+            "DER:RePricing",
+            "Coop:BaseOATT",
+            "UFE:MandatoryAudit"
+          ],
+          "results_moved": [
+            "R4"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "PCA:Rollover",
+            "DER:Standard",
+            "Coop:FERCAddendum",
+            "UFE:MandatoryAudit"
+          ],
+          "results_rescued": [
+            "R4"
+          ]
+        }
+      },
+      {
+        "id": "L1",
+        "name": "MISO S105 vintage selection and fixed EST alignment",
+        "kind": "reflex",
+        "precedent": [
+          "R01"
+        ]
+      }
+    ]
+  }
+}
