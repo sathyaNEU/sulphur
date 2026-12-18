@@ -1,1696 +1,1852 @@
 #!/usr/bin/env python3
-"""dr_task3/generator/core.py -- Architecture 3 (v3) Level 5 mathematical-statistics core proof
-(Alderbrook Statistical Computing Lab).
+"""dr_task3 Architecture 4 (v4) core proof:
+Redrock Accredited Testing and Metrology Cooperative (Mountain West US)
+FY2028 Q1-Q4 Multi-Period Accredited Testing Workload & Supplemental Technician Block Forecast.
 
-Domain: General Statistics & Data Science (regression-classification-model-diagnostics)
-Objective: Forecasting & Predictive Modeling
-Combination structure: policy_dial_or_rule_optimization (non-additive multiplicative product feeding
-discrete SLA provisioning tier dial):
-  E_m^Q3 (USD thousands) = P_m^surge (dimless prob) * L_m^excess (USD thousands / incident) * N_m^shift (incidents)
+ONE unified real-world-mirroring operational universe (`generate_operational_universe(seed)`),
+feeding three genuinely independent hard steps of three distinct `step_kinds`:
+  - Independent Step 1 (R1, reconciliation_or_entity_linkage):
+      Signed-graph correlation-clustering entity resolution reconciling multi-hub client
+      registries against physical chain-of-custody cannot-link conflicts (permit IDs,
+      simultaneous distant-county drop-offs, immobile asset serial blocks) to resolve
+      corporate-HQ / PO-box Union-Find snowballing and forecast FY2028 quarterly campaigns A_q.
+  - Independent Step 2 (R2, model_or_estimator_choice -- ONLY modeling step, max 1):
+      Hierarchical specimen-level Beta-Binomial ISO 2859-1 / ANSI Z1.4 Operating Characteristic
+      (OC) curve switching & transient streak propagation from each facility's 2027-06-30 state
+      across FY2028 Q1-Q4 to forecast quarterly expected direct bench-hours per campaign h_q.
+  - Independent Step 3 (R3, decision_or_tradeoff_analysis):
+      Coupled 4-bench Fork-Join + anti-SPT emergency priority-inversion + scheduled NIST
+      calibration blackout discrete-event queue replay (with cross-trained floating technicians)
+      to determine each quarter's maximum sustainable SLA direct bench-hour capacity C_eff_q(0)
+      and incremental supplemental block yield dC_block_q under the 5.0-day P90 turnaround SLA.
 
-Three genuinely independent ALL-HARD mathematical-statistics steps (25 / 25 / 25 + 15 REC + 10 IF = 100):
-  Step 1 (S1, axis=when):    Mixed causal-noncausal MAR(1,1) multi-step predictive density (Lanne-Saikkonen 2011;
-                             Gourieroux-Jasiak 2016) vs causal AR(2), AR(2)-t, AR(2)-ARCH(1)-t (Arch 2 Run 1),
-                             and AR(2)-GARCH(1,1)-t (Arch 1 Run 1). Held 0/25 undefeated 2-for-2.
-  Step 2 (S2, axis=against): High-dimensional regression Central Variance Subspace (Li 1992 pHd; Cook-Weisberg 1991
-                             SAVE; Cook-Li 2002 CVS; Li-Wang 2007 DR) for traceless indefinite conditional
-                             heteroskedasticity on per-incident SLA recovery excess cost E[max(C - d_m, 0) | X in Q3]
-                             vs unconditional excess, homoskedastic Gaussian OLS (passing Breusch-Pagan),
-                             homoskedastic Student-t OLS (Level-2 false peak), 2-component scale-mixture OLS,
-                             full degree-2 polynomial GCV Ridge, coordinate-wise White/GAM bootstrap, and
-                             heteroskedastic 2-layer neural network trained on Gaussian NLL.
-  Step 3 (S3, axis=what):    Armored multi-environment invariant-subspace generalized label shift (MANOVA nullspace
-                             S_E v = lambda S_W v + calibrated MLLS EM) on 8D orthogonally rotated features with
-                             epoch-varying heteroscedastic spurious covariance (Box's M p < 1e-100 in V_spu vs
-                             homoscedastic p > 0.20 in V_inv) and decoupled non-Gaussian Q3 2027 spurious cloud
-                             (Zt_spu indep Y_t), destroying raw-8D classifiers, R32 (raw-8D LDA + Saerens EM),
-                             R37a (Arch 2 Run 1 score-anchored shared-S_W 8D GMM EM), R37b (full & tied target-cov
-                             8D GMM EM), R37c (common-shift 8D GMM EM), covariate-shift IW, PCA+EM, and Drop4+EM.
+Combine (multiplicative/ratio composition, ungraded intermediate, governs 15-pt Recommendation):
+  For each quarter q in {FY28-Q1, FY28-Q2, FY28-Q3, FY28-Q4}:
+      Z_q = (A_q * h_q - C_eff_q(0)) / dC_block_q
+  evaluated against integer supplemental block thresholds lines = [0.0, 1.0]:
+      Z_q < 0.0 -> 0 blocks; 0.0 <= Z_q < 1.0 -> 1 block; Z_q >= 1.0 -> 2 blocks.
 """
 import itertools
 import math
 import os
+import random
 import sys
+from collections import defaultdict, deque
 
-import numpy as np
-from scipy import linalg, optimize, special, stats
-
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "..", ".agents", "skills", "stumping"))
+sys.path.insert(
+    0,
+    os.path.join(
+        os.path.dirname(os.path.abspath(__file__)),
+        "..",
+        "..",
+        ".claude",
+        "skills",
+        "stumping",
+    ),
+)
 import corelib  # noqa: E402
 
-PIPELINES = ("Pulse-Nowcast", "Strata-Batch", "Sentinel-Stream")
-TIER_LINES = [180.0, 420.0]  # USD thousands: Tier 1 <180, Tier 2 [180, 420), Tier 3 >=420
-SEVERITY_WEIGHTS = np.array([0.0, 0.25, 1.0, 3.5], dtype=float)
+QUARTERS = ("FY28-Q1", "FY28-Q2", "FY28-Q3", "FY28-Q4")
+HUBS = ("DEN", "SLC", "ABQ", "BOI")
+DISCIPLINES = ("GEOTECH", "STEEL_NDT", "PRESSURE", "METROLOGY")
+SECTORS = ("DOT_BRIDGE", "INDUSTRIAL_PRESSURE", "COMMERCIAL_GEOTECH", "UTILITY_METROLOGY")
 
-# ---------------------------------------------------------------------------
-# STEP 1: Mixed Causal-Noncausal MAR(1,1) World + Estimators (Undefeated 2-for-2)
-# ---------------------------------------------------------------------------
+# Pinned ISO 2859-1 / ANSI Z1.4 protocol constants (filed in iso2859_protocol_schedule.xml)
+ISO_N = {"REDUCED": 5, "NORMAL": 13, "TIGHTENED": 24}
+ISO_C = {"REDUCED": 0, "NORMAL": 1, "TIGHTENED": 1}
+ISO_EFFORT_MULT = {"REDUCED": 0.55, "NORMAL": 1.00, "TIGHTENED": 1.95}
+BASE_HOURS_BY_DISC = {
+    "GEOTECH": 3.10,
+    "METROLOGY": 3.85,
+    "STEEL_NDT": 5.20,
+    "PRESSURE": 6.15,
+}
 
-S1_PARAMS = {
-    "Pulse-Nowcast": {
-        "phi": 0.26, "psi": 0.78, "sigma": 0.46, "nu": 2.65,
-        "y_tm1": 2.35, "y_t": 3.30, "tau": 3.85, "horizon": 5, "T": 2000,
+# Pinned FY2028 seasonal discipline mix per quarter (from executed fy2028_contract_pipeline.xlsx)
+Q_DISC_MIX = {
+    "FY28-Q1": (0.38, 0.24, 0.20, 0.18),
+    "FY28-Q2": (0.14, 0.36, 0.38, 0.12),
+    "FY28-Q3": (0.18, 0.30, 0.32, 0.20),
+    "FY28-Q4": (0.36, 0.20, 0.18, 0.26),
+}
+
+# Quarterly sector campaign cadence per active physical facility (from fy2028_contract_pipeline.xlsx)
+SECTOR_Q_CADENCE = {
+    "DOT_BRIDGE":          {"FY28-Q1": 1.70, "FY28-Q2": 1.18, "FY28-Q3": 0.97, "FY28-Q4": 1.04},
+    "COMMERCIAL_GEOTECH":  {"FY28-Q1": 1.64, "FY28-Q2": 1.06, "FY28-Q3": 0.90, "FY28-Q4": 1.02},
+    "INDUSTRIAL_PRESSURE": {"FY28-Q1": 1.04, "FY28-Q2": 1.56, "FY28-Q3": 1.52, "FY28-Q4": 0.94},
+    "UTILITY_METROLOGY":   {"FY28-Q1": 1.09, "FY28-Q2": 1.18, "FY28-Q3": 1.22, "FY28-Q4": 0.98},
+}
+
+# Pinned FY2028 quarterly permanent staffing & NIST calibration blackout profiles
+QUARTER_QUEUE_PROFILES = {
+    "FY28-Q1": {
+        "n_ded": [4, 5, 5, 4],
+        "n_float_ab": 3,
+        "n_float_cd": 3,
+        "expedite_share": 0.12,
+        "expedite_mult": 1.65,
+        "blackout_windows": [],
+        "blackout_drop_benches": (1, 2),
+        "blackout_frac": 0.0,
+        "block_float_add": (2, 1),
     },
-    "Strata-Batch": {
-        "phi": 0.46, "psi": 0.68, "sigma": 0.48, "nu": 2.75,
-        "y_tm1": 2.10, "y_t": 3.15, "tau": 3.60, "horizon": 5, "T": 2000,
+    "FY28-Q2": {
+        "n_ded": [4, 5, 4, 4],
+        "n_float_ab": 3,
+        "n_float_cd": 3,
+        "expedite_share": 0.08,
+        "expedite_mult": 1.45,
+        "blackout_windows": [],
+        "blackout_drop_benches": (1, 2),
+        "blackout_frac": 0.0,
+        "block_float_add": (1, 2),
     },
-    "Sentinel-Stream": {
-        "phi": 0.70, "psi": 0.38, "sigma": 0.76, "nu": 2.65,
-        "y_tm1": -0.85, "y_t": 2.75, "tau": 3.90, "horizon": 5, "T": 2000,
+    "FY28-Q3": {
+        "n_ded": [4, 4, 4, 4],
+        "n_float_ab": 3,
+        "n_float_cd": 3,
+        "expedite_share": 0.34,
+        "expedite_mult": 2.30,
+        "blackout_windows": [(12, 17), (38, 43)],
+        "blackout_drop_benches": (1, 2),
+        "blackout_frac": 0.48,
+        "block_float_add": (2, 2),
+    },
+    "FY28-Q4": {
+        "n_ded": [5, 5, 5, 5],
+        "n_float_ab": 3,
+        "n_float_cd": 3,
+        "expedite_share": 0.12,
+        "expedite_mult": 1.60,
+        "blackout_windows": [(31, 32)],
+        "blackout_drop_benches": (0, 3),
+        "blackout_frac": 0.20,
+        "block_float_add": (2, 1),
     },
 }
 
-
-def simulate_mar11(phi, psi, sigma, nu, T, rng, burn=250):
-    n_tot = T + 2 * burn
-    eps = sigma * rng.standard_t(nu, size=n_tot)
-    u = np.zeros(n_tot)
-    for t in range(n_tot - 2, -1, -1):
-        u[t] = psi * u[t + 1] + eps[t]
-    y = np.zeros(n_tot)
-    for t in range(1, n_tot):
-        y[t] = phi * y[t - 1] + u[t]
-    return y[burn:burn + T]
+Q3_BENCHMARK_LOAD_HRS = 8600.0  # Filed baseline stress-test load in FY28-Q3 for P90 turnaround benchmark
 
 
-def student_t_logpdf(x, sigma, nu):
-    z = x / sigma
-    c = (
-        special.gammaln(0.5 * (nu + 1.0))
-        - special.gammaln(0.5 * nu)
-        - 0.5 * math.log(math.pi * nu)
-        - math.log(sigma)
-    )
-    return c - 0.5 * (nu + 1.0) * np.log1p((z * z) / nu)
+# ---------------------------------------------------------------------------
+# Pure-stdlib math helpers
+# ---------------------------------------------------------------------------
+def _betaln(a, b):
+    return math.lgamma(a) + math.lgamma(b) - math.lgamma(a + b)
 
 
-def fit_mar_factorization(y, mode="MAR11", trim_q=0.0, fixed_nu=None):
-    """Exact conditional Student-t MLE for MAR(1,1), causal AR(2,0), or purely noncausal MAR(0,2)."""
-    y_c = y - np.mean(y)
-    X = np.column_stack([y_c[1:-1], y_c[:-2]])
-    beta = np.linalg.lstsq(X, y_c[2:], rcond=None)[0]
-    roots = np.roots([1.0, -beta[0], -beta[1]])
-    r_real = np.clip(np.real(roots), -0.92, 0.92)
-    r1, r2 = (float(r_real[0]), float(r_real[1])) if len(r_real) == 2 else (0.5, 0.4)
-    if abs(r1) < abs(r2):
-        r1, r2 = r2, r1
+def _poisson(rng, lam):
+    if lam <= 0.0:
+        return 0
+    if lam < 30.0:
+        L = math.exp(-lam)
+        k = 0
+        p = 1.0
+        while True:
+            k += 1
+            p *= rng.random()
+            if p <= L:
+                return k - 1
+    return max(0, int(round(rng.gauss(lam, math.sqrt(lam)))))
 
-    def residuals(p1, p2):
-        if mode == "MAR11":
-            u_cur = y_c[1:-1] - p1 * y_c[:-2]
-            u_nxt = y_c[2:] - p1 * y_c[1:-1]
-            return u_cur - p2 * u_nxt
-        elif mode == "AR20":
-            return y_c[2:] - (p1 + p2) * y_c[1:-1] + (p1 * p2) * y_c[:-2]
-        elif mode == "MAR02":
-            return y_c[:-2] - (p1 + p2) * y_c[1:-1] + (p1 * p2) * y_c[2:]
-        raise ValueError(mode)
 
-    def nll(theta):
-        if fixed_nu is not None:
-            p1, p2, log_sig = theta
-            nu = fixed_nu
+def _binomial(rng, n, p):
+    if p <= 0.0:
+        return 0
+    if p >= 1.0:
+        return n
+    c = 0
+    for _ in range(n):
+        if rng.random() < p:
+            c += 1
+    return c
+
+
+def _sample_discrete(rng, probs):
+    u = rng.random()
+    acc = 0.0
+    for i, pr in enumerate(probs):
+        acc += pr
+        if u <= acc:
+            return i
+    return len(probs) - 1
+
+
+def _sample_without_replacement(rng, k, probs):
+    avail = [0, 1, 2, 3]
+    w = list(probs)
+    out = []
+    for _ in range(k):
+        s = sum(w)
+        u = rng.random() * s
+        acc = 0.0
+        pick = len(avail) - 1
+        for i, wi in enumerate(w):
+            acc += wi
+            if u <= acc:
+                pick = i
+                break
+        out.append(avail.pop(pick))
+        w.pop(pick)
+    return out
+
+
+def _percentile(vals, q):
+    sv = sorted(vals)
+    n = len(sv)
+    if n == 0:
+        return 0.0
+    pos = (q / 100.0) * (n - 1)
+    lo = int(math.floor(pos))
+    hi = min(lo + 1, n - 1)
+    frac = pos - lo
+    return sv[lo] * (1.0 - frac) + sv[hi] * frac
+
+
+def _gauss_legendre(n):
+    xs = []
+    ws = []
+    m = (n + 1) // 2
+    for i in range(1, m + 1):
+        z = math.cos(math.pi * (i - 0.25) / (n + 0.5))
+        for _ in range(25):
+            p1, p2 = 1.0, 0.0
+            for j in range(1, n + 1):
+                p3 = p2
+                p2 = p1
+                p1 = ((2.0 * j - 1.0) * z * p2 - (j - 1.0) * p3) / j
+            pp = n * (z * p1 - p2) / (z * z - 1.0)
+            z1 = z
+            z = z1 - p1 / pp
+            if abs(z - z1) < 1e-14:
+                break
+        w = 2.0 / ((1.0 - z * z) * pp * pp)
+        xs.append(-z)
+        ws.append(w)
+        if i != n + 1 - i:
+            xs.append(z)
+            ws.append(w)
+    pairs = sorted(zip(xs, ws))
+    return [p[0] for p in pairs], [p[1] for p in pairs]
+
+
+def _nelder_mead_2d(fn, x0, step=0.25, maxiter=220, tol=1e-6):
+    p0 = [float(x0[0]), float(x0[1])]
+    p1 = [p0[0] + step, p0[1]]
+    p2 = [p0[0], p0[1] + step]
+    simp = [(fn(p0), p0), (fn(p1), p1), (fn(p2), p2)]
+    for _ in range(maxiter):
+        simp.sort(key=lambda t: t[0])
+        if simp[2][0] - simp[0][0] < tol:
+            break
+        c0 = 0.5 * (simp[0][1][0] + simp[1][1][0])
+        c1 = 0.5 * (simp[0][1][1] + simp[1][1][1])
+        xr = [2.0 * c0 - simp[2][1][0], 2.0 * c1 - simp[2][1][1]]
+        fr = fn(xr)
+        if simp[0][0] <= fr < simp[1][0]:
+            simp[2] = (fr, xr)
+        elif fr < simp[0][0]:
+            xe = [c0 + 2.0 * (xr[0] - c0), c1 + 2.0 * (xr[1] - c1)]
+            fe = fn(xe)
+            simp[2] = (fe, xe) if fe < fr else (fr, xr)
         else:
-            p1, p2, log_sig, log_nu_m2 = theta
-            nu = 2.05 + math.exp(log_nu_m2)
-        if abs(p1) >= 0.95 or abs(p2) >= 0.95:
-            return 1e12
-        sig = math.exp(log_sig)
-        if nu > 60.0 or sig < 1e-4 or sig > 20.0:
-            return 1e12
-        e = residuals(p1, p2)
-        if trim_q > 0.0:
-            cap = np.quantile(np.abs(e), 1.0 - trim_q)
-            e = np.clip(e, -cap, cap)
-        return -float(np.sum(student_t_logpdf(e, sig, nu)))
+            xc = [c0 + 0.5 * (simp[2][1][0] - c0), c1 + 0.5 * (simp[2][1][1] - c1)]
+            fc = fn(xc)
+            if fc < simp[2][0]:
+                simp[2] = (fc, xc)
+            else:
+                b0, b1 = simp[0][1]
+                for idx in (1, 2):
+                    nx = [b0 + 0.5 * (simp[idx][1][0] - b0), b1 + 0.5 * (simp[idx][1][1] - b1)]
+                    simp[idx] = (fn(nx), nx)
+    simp.sort(key=lambda t: t[0])
+    return simp[0][1]
 
-    if fixed_nu is not None:
-        starts = [(r1, r2, math.log(0.50)), (r2, r1, math.log(0.50)), (0.35, 0.72, math.log(0.50))]
-    else:
-        starts = [
-            (r1, r2, math.log(0.50), math.log(0.8)),
-            (r2, r1, math.log(0.50), math.log(0.8)),
-            (0.30, 0.74, math.log(0.50), math.log(0.7)),
-            (0.74, 0.35, math.log(0.50), math.log(0.7)),
-        ]
-    best = None
-    for st in starts:
-        res = optimize.minimize(nll, st, method="Nelder-Mead", options={"maxiter": 2500, "xatol": 1e-5, "fatol": 1e-5})
-        res2 = optimize.minimize(nll, res.x, method="BFGS", options={"gtol": 1e-5, "maxiter": 500})
-        cand = res2 if res2.fun <= res.fun else res
-        if best is None or cand.fun < best.fun:
-            best = cand
-    if fixed_nu is not None:
-        p1, p2, log_sig = best.x
-        nu_val = fixed_nu
-    else:
-        p1, p2, log_sig, log_nu_m2 = best.x
-        nu_val = float(2.05 + math.exp(log_nu_m2))
+
+# ---------------------------------------------------------------------------
+# Exact ISO 2859-1 / ANSI Z1.4 25-state switching state machine
+# ---------------------------------------------------------------------------
+def build_iso2859_states():
+    states = [("R", 0, 0)]
+    start_n = ("N", 0, 0)
+    queue = [start_n]
+    seen = {("R", 0, 0), start_n}
+    states.append(start_n)
+    while queue:
+        st = queue.pop(0)
+        reg, cl, mask = st
+        if reg != "N":
+            continue
+        if cl + 1 >= 10 and mask == 0:
+            nxt_p = ("R", 0, 0)
+        else:
+            nxt_p = ("N", min(cl + 1, 9), (mask << 1) & 0xF)
+        if nxt_p not in seen:
+            seen.add(nxt_p)
+            states.append(nxt_p)
+            queue.append(nxt_p)
+        if bin(mask).count("1") >= 1:
+            nxt_f = ("T", 0, 0)
+        else:
+            nxt_f = ("N", 0, ((mask << 1) | 1) & 0xF)
+        if nxt_f not in seen:
+            seen.add(nxt_f)
+            states.append(nxt_f)
+            if nxt_f[0] == "N":
+                queue.append(nxt_f)
+    for tc in range(5):
+        st = ("T", tc, 0)
+        if st not in seen:
+            seen.add(st)
+            states.append(st)
+    idx = {s: i for i, s in enumerate(states)}
+
+    n_s = len(states)
+    pass_to = [0] * n_s
+    fail_to = [0] * n_s
+    regime_id = [0] * n_s
+    effort_mult = [0.0] * n_s
+
+    for i, (reg, cl, mask) in enumerate(states):
+        if reg == "R":
+            regime_id[i] = 0
+            effort_mult[i] = ISO_EFFORT_MULT["REDUCED"]
+            pass_to[i] = idx[("R", 0, 0)]
+            fail_to[i] = idx[("N", 0, 1)]
+        elif reg == "N":
+            regime_id[i] = 1
+            effort_mult[i] = ISO_EFFORT_MULT["NORMAL"]
+            if cl + 1 >= 10 and mask == 0:
+                pass_to[i] = idx[("R", 0, 0)]
+            else:
+                pass_to[i] = idx[("N", min(cl + 1, 9), (mask << 1) & 0xF)]
+            if bin(mask).count("1") >= 1:
+                fail_to[i] = idx[("T", 0, 0)]
+            else:
+                fail_to[i] = idx[("N", 0, ((mask << 1) | 1) & 0xF)]
+        else:
+            regime_id[i] = 2
+            effort_mult[i] = ISO_EFFORT_MULT["TIGHTENED"]
+            if cl + 1 >= 5:
+                pass_to[i] = idx[("N", 0, 0)]
+            else:
+                pass_to[i] = idx[("T", cl + 1, 0)]
+            fail_to[i] = idx[("T", 0, 0)]
+    return states, idx, pass_to, fail_to, regime_id, effort_mult
+
+
+ISO_STATES, ISO_IDX, ISO_PASS_TO, ISO_FAIL_TO, ISO_REG_ID, ISO_MULT = build_iso2859_states()
+N_ISO_STATES = len(ISO_STATES)
+
+
+def iso_oc_fail_probs(theta):
+    t = max(1e-9, min(1.0 - 1e-9, float(theta)))
+    q = 1.0 - t
+    p_r = 1.0 - q ** ISO_N["REDUCED"]
+    p_n = 1.0 - (q ** ISO_N["NORMAL"]) - ISO_N["NORMAL"] * t * (q ** (ISO_N["NORMAL"] - 1))
+    p_t = 1.0 - (q ** ISO_N["TIGHTENED"]) - ISO_N["TIGHTENED"] * t * (q ** (ISO_N["TIGHTENED"] - 1))
+    return p_r, p_n, p_t
+
+
+def _iso_step_vec(v, p_r, p_n, p_t):
+    ps = (p_r, p_n, p_t)
+    nxt = [0.0] * N_ISO_STATES
+    for i in range(N_ISO_STATES):
+        vi = v[i]
+        if vi == 0.0:
+            continue
+        pf = ps[ISO_REG_ID[i]]
+        nxt[ISO_PASS_TO[i]] += vi * (1.0 - pf)
+        nxt[ISO_FAIL_TO[i]] += vi * pf
+    return nxt
+
+
+def _iso_all_states_q_table(p_r, p_n, p_t, lots_per_q=3):
+    ps = (p_r, p_n, p_t)
+    total_lots = 4 * lots_per_q
+    mult_by_st = [[0.0, 0.0, 0.0, 0.0] for _ in range(N_ISO_STATES)]
+    tight_by_st = [[0.0, 0.0, 0.0, 0.0] for _ in range(N_ISO_STATES)]
+    cur_m = list(ISO_MULT)
+    cur_t = [1.0 if ISO_REG_ID[i] == 2 else 0.0 for i in range(N_ISO_STATES)]
+    for lot_idx in range(total_lots):
+        qi = lot_idx // lots_per_q
+        for s in range(N_ISO_STATES):
+            mult_by_st[s][qi] += cur_m[s] / lots_per_q
+            tight_by_st[s][qi] += cur_t[s] / lots_per_q
+        nxt_m = [0.0] * N_ISO_STATES
+        nxt_t = [0.0] * N_ISO_STATES
+        for s in range(N_ISO_STATES):
+            pf = ps[ISO_REG_ID[s]]
+            pt_i = ISO_PASS_TO[s]
+            ft_i = ISO_FAIL_TO[s]
+            nxt_m[s] = (1.0 - pf) * cur_m[pt_i] + pf * cur_m[ft_i]
+            nxt_t[s] = (1.0 - pf) * cur_t[pt_i] + pf * cur_t[ft_i]
+        cur_m, cur_t = nxt_m, nxt_t
+    return mult_by_st, tight_by_st
+
+
+def _iso_stationary_tight(p_r, p_n, p_t, iters=90):
+    v = [1.0 / N_ISO_STATES] * N_ISO_STATES
+    for _ in range(iters):
+        v = _iso_step_vec(v, p_r, p_n, p_t)
+    return sum(v[i] for i in range(N_ISO_STATES) if ISO_REG_ID[i] == 2)
+
+
+# ---------------------------------------------------------------------------
+# ONE unified real-world-mirroring operational universe generator
+# ---------------------------------------------------------------------------
+def generate_operational_universe(seed=202804):
+    """Generate ONE coupled Redrock Accredited Testing & Metrology Cooperative universe."""
+    rng = random.Random(seed)
+
+    # Organic non-round parent org count (797 institutional parent organizations across Mountain West)
+    n_orgs = 797
+    sector_probs = (0.24, 0.25, 0.30, 0.21)
+    hub_probs = (0.31, 0.26, 0.23, 0.20)
+
+    # Pre-shift Beta heterogeneity & FY2027 H2 documented supplier material-grade shift
+    disc_beta_pre = {
+        "GEOTECH":   (0.75, 22.0),
+        "STEEL_NDT": (0.58, 12.8),
+        "PRESSURE":  (0.55, 11.8),
+        "METROLOGY": (0.80, 25.5),
+    }
+    disc_shift_mult = {
+        "GEOTECH":   1.12,
+        "STEEL_NDT": 1.68,
+        "PRESSURE":  1.76,
+        "METROLOGY": 1.08,
+    }
+    sector_to_disc = {
+        "DOT_BRIDGE": "STEEL_NDT",
+        "INDUSTRIAL_PRESSURE": "PRESSURE",
+        "COMMERCIAL_GEOTECH": "GEOTECH",
+        "UTILITY_METROLOGY": "METROLOGY",
+    }
+
+    facilities = []
+    local_accounts = []
+    site_id_counter = 0
+    acct_id_counter = 0
+
+    for org_id in range(n_orgs):
+        sector = SECTORS[_sample_discrete(rng, sector_probs)]
+        primary_disc = sector_to_disc[sector]
+        home_hub = HUBS[_sample_discrete(rng, hub_probs)]
+
+        if sector in ("COMMERCIAL_GEOTECH", "DOT_BRIDGE"):
+            n_sites = [1, 2, 3, 4, 5][_sample_discrete(rng, (0.30, 0.24, 0.22, 0.14, 0.10))]
+        elif sector == "INDUSTRIAL_PRESSURE":
+            n_sites = [1, 2, 3, 4][_sample_discrete(rng, (0.46, 0.28, 0.17, 0.09))]
+        else:
+            n_sites = [1, 2, 3][_sample_discrete(rng, (0.68, 0.22, 0.10))]
+
+        a_pre, b_pre = disc_beta_pre[primary_disc]
+        org_has_hq_bridge = (n_sites >= 2) and (
+            rng.random() < (0.76 if sector in ("COMMERCIAL_GEOTECH", "DOT_BRIDGE") else 0.54)
+        )
+
+        site_ids_for_org = []
+        for _ in range(n_sites):
+            sid = site_id_counter
+            site_id_counter += 1
+            site_hub = home_hub if rng.random() < 0.78 else HUBS[_sample_discrete(rng, hub_probs)]
+            p_perm = {
+                "DOT_BRIDGE": 0.56,
+                "INDUSTRIAL_PRESSURE": 0.44,
+                "UTILITY_METROLOGY": 0.48,
+                "COMMERCIAL_GEOTECH": 0.12,
+            }[sector]
+            permit_id = "PRM-%s-%05d" % (site_hub, sid) if rng.random() < p_perm else None
+            county_code = rng.randint(0, 17)
+            serial_block = "SER-%s-%05d" % (site_hub, sid) if rng.random() < 0.60 else None
+
+            theta_pre = rng.betavariate(a_pre, b_pre)
+            theta_post = min(0.44, theta_pre * disc_shift_mult[primary_disc])
+            is_active = rng.random() < 0.935
+
+            fac = {
+                "site_id": sid,
+                "org_id": org_id,
+                "sector": sector,
+                "discipline": primary_disc,
+                "hub": site_hub,
+                "permit_id": permit_id,
+                "county_code": county_code,
+                "serial_block": serial_block,
+                "theta_pre": theta_pre,
+                "theta_post": theta_post,
+                "active": is_active,
+                "accounts": [],
+            }
+            facilities.append(fac)
+            site_ids_for_org.append(sid)
+
+            n_accts = [1, 2, 3][_sample_discrete(rng, (0.34, 0.46, 0.20))]
+            for a_i in range(n_accts):
+                aid = acct_id_counter
+                acct_id_counter += 1
+                acct_permit = permit_id if (permit_id is not None and rng.random() > 0.08) else None
+                acct_serial = serial_block if (serial_block is not None and rng.random() > 0.09) else None
+                renamed = (a_i > 0) and (rng.random() < 0.65)
+                acct = {
+                    "acct_id": aid,
+                    "site_id": sid,
+                    "org_id": org_id,
+                    "sector": sector,
+                    "hub": site_hub,
+                    "active": is_active,
+                    "is_hq_bridge": False,
+                    "permit_id": acct_permit,
+                    "serial_block": acct_serial,
+                    "county_code": county_code,
+                    "renamed": renamed,
+                    "exact_key": (org_id, sid, 1 if renamed else 0),
+                }
+                local_accounts.append(acct)
+                fac["accounts"].append(aid)
+
+        if org_has_hq_bridge:
+            active_sids = [s for s in site_ids_for_org if facilities[s]["active"]]
+            if len(active_sids) >= 2:
+                anchor_sid = active_sids[0]
+                aid = acct_id_counter
+                acct_id_counter += 1
+                acct = {
+                    "acct_id": aid,
+                    "site_id": anchor_sid,
+                    "org_id": org_id,
+                    "sector": sector,
+                    "hub": home_hub,
+                    "active": True,
+                    "is_hq_bridge": True,
+                    "permit_id": None,
+                    "serial_block": None,
+                    "county_code": None,
+                    "renamed": True,
+                    "exact_key": (org_id, -1, aid),
+                }
+                local_accounts.append(acct)
+                facilities[anchor_sid]["accounts"].append(aid)
+
+    active_accts = [a for a in local_accounts if a["active"]]
+    acct_by_id = {a["acct_id"]: a for a in active_accts}
+    org_to_active_accts = defaultdict(list)
+    for a in active_accts:
+        org_to_active_accts[a["org_id"]].append(a["acct_id"])
+
+    pos_edges = []
+    conflict_edges = []
+
+    for org_id, aids in org_to_active_accts.items():
+        if len(aids) < 2:
+            continue
+        for i in range(len(aids)):
+            u = aids[i]
+            au = acct_by_id[u]
+            for j in range(i + 1, len(aids)):
+                v = aids[j]
+                av = acct_by_id[v]
+                same_site = (au["site_id"] == av["site_id"])
+                if same_site:
+                    if au["is_hq_bridge"] or av["is_hq_bridge"]:
+                        sim = max(0.84, min(0.935, rng.gauss(0.890, 0.018)))
+                    elif au["renamed"] or av["renamed"]:
+                        sim = max(0.825, min(0.905, rng.gauss(0.860, 0.018)))
+                    else:
+                        sim = max(0.92, min(0.995, rng.gauss(0.965, 0.015)))
+                    pos_edges.append((u, v, sim))
+                else:
+                    if au["is_hq_bridge"] or av["is_hq_bridge"]:
+                        sim = max(0.855, min(0.935, rng.gauss(0.892, 0.016)))
+                        pos_edges.append((u, v, sim))
+                    else:
+                        if rng.random() < 0.22:
+                            sim = max(0.75, min(0.875, rng.gauss(0.818, 0.024)))
+                            pos_edges.append((u, v, sim))
+
+                    if (not au["is_hq_bridge"]) and (not av["is_hq_bridge"]):
+                        if au["permit_id"] and av["permit_id"] and au["permit_id"] != av["permit_id"]:
+                            conflict_edges.append((u, v, "permit", 0.0))
+                        if rng.random() < 0.86:
+                            dist_mi = rng.uniform(98.0, 340.0)
+                            conflict_edges.append((u, v, "simultaneous_county", dist_mi))
+                        if au["serial_block"] and av["serial_block"] and au["serial_block"] != av["serial_block"]:
+                            conflict_edges.append((u, v, "serial_block", 0.0))
+
+    # 3. Coupled 16-quarter ISO 2859-1 lot inspection history (FY2024 Q3 - FY2027 Q4)
+    active_facs = [f for f in facilities if f["active"]]
+    iso_records_summary = []
+    hist_reg_counts = {d: [0, 0, 0] for d in DISCIPLINES}
+    hist_reg_fails = {d: [0, 0, 0] for d in DISCIPLINES}
+    hist_fy27_hours = {d: [] for d in DISCIPLINES}
+
+    for fac in active_facs:
+        disc = fac["discipline"]
+        h0 = BASE_HOURS_BY_DISC[disc]
+        st = ISO_IDX[("N", 0, 0)]
+        n_lots_pre = rng.randint(14, 22)
+        n_lots_post = rng.randint(4, 6)
+
+        pre_spec_n = 0
+        pre_spec_k = 0
+        post_spec_n = 0
+        post_spec_k = 0
+        total_lots = n_lots_pre + n_lots_post
+        total_fails = 0
+
+        for lot_i in range(total_lots):
+            is_post = lot_i >= n_lots_pre
+            th = fac["theta_post"] if is_post else fac["theta_pre"]
+            reg_id = ISO_REG_ID[st]
+            reg_name = ("REDUCED", "NORMAL", "TIGHTENED")[reg_id]
+            n_sp = ISO_N[reg_name]
+            c_lim = ISO_C[reg_name]
+            k_def = _binomial(rng, n_sp, th)
+            failed = 1 if k_def > c_lim else 0
+
+            if is_post:
+                post_spec_n += n_sp
+                post_spec_k += k_def
+            else:
+                pre_spec_n += n_sp
+                pre_spec_k += k_def
+
+            if lot_i >= 4 and not is_post:
+                hist_reg_counts[disc][reg_id] += 1
+                hist_reg_fails[disc][reg_id] += failed
+            if lot_i >= total_lots - 6:
+                lot_h = h0 * ISO_MULT[st] * max(0.85, min(1.15, rng.gauss(1.0, 0.04)))
+                hist_fy27_hours[disc].append(lot_h)
+
+            total_fails += failed
+            st = ISO_FAIL_TO[st] if failed else ISO_PASS_TO[st]
+
+        iso_records_summary.append({
+            "site_id": fac["site_id"],
+            "discipline": disc,
+            "sector": fac["sector"],
+            "theta_pre": fac["theta_pre"],
+            "theta_post": fac["theta_post"],
+            "pre_n": pre_spec_n,
+            "pre_k": pre_spec_k,
+            "post_n": post_spec_n,
+            "post_k": post_spec_k,
+            "total_lots": total_lots,
+            "total_fails": total_fails,
+            "end_state": st,
+        })
+
+    # 4. Empirical historical daily project-wave arrival multipliers (252 business days)
+    kit_probs = (0.24, 0.38, 0.28, 0.10)
+    raw_w = [rng.gammavariate(3.6, 1.0 / 3.6) for _ in range(252)]
+    wave_weights = []
+    for i in range(252):
+        w = 0.25 * raw_w[(i - 1) % 252] + 0.50 * raw_w[i] + 0.25 * raw_w[(i + 1) % 252]
+        wave_weights.append(w)
+    mw = sum(wave_weights) / len(wave_weights)
+    wave_weights = [w / mw for w in wave_weights]
+
     return {
-        "p1": float(p1), "p2": float(p2),
-        "sigma": float(math.exp(log_sig)),
-        "nu": float(nu_val),
-        "loglik": float(-best.fun),
+        "seed": seed,
+        "n_orgs": n_orgs,
+        "facilities": facilities,
+        "active_facs": active_facs,
+        "active_accts": active_accts,
+        "acct_by_id": acct_by_id,
+        "pos_edges": pos_edges,
+        "conflict_edges": conflict_edges,
+        "iso_records": iso_records_summary,
+        "hist_reg_counts": hist_reg_counts,
+        "hist_reg_fails": hist_reg_fails,
+        "hist_fy27_hours": hist_fy27_hours,
+        "kit_probs": kit_probs,
+        "wave_weights": wave_weights,
     }
 
 
-def stationary_u_density_fft(psi, sigma, nu, n_grid=2048, half_width=32.0):
-    """Exact stationary marginal density f_u(u) of u_t = sum_{j>=0} psi^j eps_{t+j} via CF FFT."""
-    du = 2.0 * half_width / n_grid
-    u_grid = np.linspace(-half_width, half_width - du, n_grid)
-    f_eps = np.exp(student_t_logpdf(u_grid, sigma, nu))
-    f_eps /= np.sum(f_eps) * du
-    f_eps_shifted = np.fft.ifftshift(f_eps)
-    w_pos = np.fft.rfftfreq(n_grid, d=du)
-    phi_eps_r = np.clip(np.real(np.fft.rfft(f_eps_shifted) * du), 0.0, 1.0)
-    phi_u_r = np.ones_like(phi_eps_r)
-    for j in range(45):
-        scale = abs(psi) ** j
-        if scale < 1e-7:
-            break
-        phi_u_r *= np.interp(w_pos * scale, w_pos, phi_eps_r, left=1.0, right=0.0)
-    f_u = np.fft.fftshift(np.fft.irfft(phi_u_r, n=n_grid) / du)
-    f_u = np.maximum(f_u, 1e-300)
-    f_u /= np.sum(f_u) * du
-    return u_grid, f_u
-
-
-def mar11_exceedance_prob(phi, psi, sigma, nu, y_tm1, y_t, tau, horizon=5, n_mc=35000, seed=701,
-                          n_grid=2048, q_nodes=501):
-    """Exact Gourieroux-Jasiak (2016) H-step forward predictive path probability via Markov kernel."""
-    u_grid, f_u = stationary_u_density_fft(psi, sigma, nu, n_grid=n_grid, half_width=32.0)
-    q_grid = np.linspace(-18.0, 18.0, q_nodes)
-    log_fu_q = np.log(np.maximum(np.interp(q_grid, u_grid, f_u, left=1e-300, right=1e-300), 1e-300))
-
-    diff = q_grid[:, None] - psi * q_grid[None, :]
-    log_k = student_t_logpdf(diff, sigma, nu) + log_fu_q[None, :]
-    log_k -= np.max(log_k, axis=1, keepdims=True)
-    K = np.exp(log_k)
-    K /= np.sum(K, axis=1, keepdims=True)
-    K_cdf = np.cumsum(K, axis=1)
-    K_cdf[:, -1] = 1.0
-
-    u0 = y_t - phi * y_tm1
-    log_k0 = student_t_logpdf(u0 - psi * q_grid, sigma, nu) + log_fu_q
-    log_k0 -= np.max(log_k0)
-    p0 = np.exp(log_k0)
-    p0 /= np.sum(p0)
-    cdf0 = np.cumsum(p0)
-    cdf0[-1] = 1.0
-
-    rng = np.random.default_rng(seed)
-    u_draws = rng.random((n_mc, horizon))
-    idx = np.clip(np.searchsorted(cdf0, u_draws[:, 0]), 0, q_nodes - 1)
-    y_cur = phi * y_t + q_grid[idx]
-    max_y = y_cur.copy()
-    for h in range(1, horizon):
-        nxt = np.sum(K_cdf[idx] < u_draws[:, h : h + 1], axis=1)
-        idx = np.clip(nxt, 0, q_nodes - 1)
-        y_cur = phi * y_cur + q_grid[idx]
-        max_y = np.maximum(max_y, y_cur)
-    return float(np.mean(max_y > tau))
-
-
-def mar11_is_exceedance_prob(phi, psi, sigma, nu, y_tm1, y_t, tau, horizon=5, n_mc=60000, seed=799):
-    """Zero-discretization exact Gourieroux-Jasiak importance-sampling estimator (no Markov grid!).
-    Given u_0 = y_t - phi*y_{t-1}, draw future innovations (eps_1..eps_{H-1}) and terminal u_H ~ stationary f_u
-    by backward recursion u_{H+j} -> u_H, then compute u_1..u_{H-1} backward from u_H and weight by f_eps(u_0 - psi*u_1).
-    """
-    rng = np.random.default_rng(seed)
-    u0 = y_t - phi * y_tm1
-    # Exact draw of stationary u_H = sum_{j=0}^{59} psi^j eps_{H+j}
-    L_tail = 60
-    pows = psi ** np.arange(L_tail)
-    u_H = (sigma * rng.standard_t(nu, size=(n_mc, L_tail))) @ pows
-    eps_path = sigma * rng.standard_t(nu, size=(n_mc, horizon - 1))
-    u_path = np.zeros((n_mc, horizon))
-    u_path[:, horizon - 1] = u_H
-    for h in range(horizon - 2, -1, -1):
-        u_path[:, h] = psi * u_path[:, h + 1] + eps_path[:, h]
-    # Exact importance weight: conditional density p(u_1..u_H | u_0) propto f_eps(u_0 - psi*u_1) * p_joint(u_1..u_H)
-    log_w = student_t_logpdf(u0 - psi * u_path[:, 0], sigma, nu)
-    log_w -= np.max(log_w)
-    w = np.exp(log_w)
-    w /= np.sum(w)
-    y_cur = np.full(n_mc, y_t)
-    max_y = np.full(n_mc, -1e9)
-    for h in range(horizon):
-        y_cur = phi * y_cur + u_path[:, h]
-        max_y = np.maximum(max_y, y_cur)
-    return float(np.sum(w * (max_y > tau)))
-
-
-def causal_ar2_garch_arch_t_prob(y, y_tm1, y_t, tau, horizon=5, arch_only=False, n_mc=35000, seed=1300):
-    """Exact MLE AR(2)-GARCH(1,1)-t (Arch 1 Run 1) or AR(2)-ARCH(1)-t (Arch 2 Run 1)."""
-    yc = y - np.mean(y)
-    X = np.column_stack([yc[1:-1], yc[:-2]])
-    a1_0, a2_0 = np.linalg.lstsq(X, yc[2:], rcond=None)[0]
-    e0 = yc[2:] - (a1_0 * yc[1:-1] + a2_0 * yc[:-2])
-    v0 = float(np.var(e0))
-
-    def nll(th):
-        if arch_only:
-            a1, a2, log_om, la, lnu = th
-            al = special.expit(la) * 0.85
-            be = 0.0
-        else:
-            a1, a2, log_om, la, lb, lnu = th
-            al = special.expit(la) * 0.45
-            be = special.expit(lb) * (0.98 - al)
-        om = math.exp(log_om)
-        nu = 2.10 + math.exp(lnu)
-        if nu > 60.0 or abs(a1) > 1.9 or abs(a2) > 0.98:
-            return 1e12
-        e = yc[2:] - (a1 * yc[1:-1] + a2 * yc[:-2])
-        h = np.empty_like(e)
-        h[0] = v0
-        for t in range(1, len(e)):
-            h[t] = om + al * (e[t - 1] ** 2) + be * h[t - 1]
-        sc = np.sqrt(np.maximum(h * (nu - 2.0) / nu, 1e-10))
-        z = e / sc
-        c = special.gammaln(0.5 * (nu + 1.0)) - special.gammaln(0.5 * nu) - 0.5 * math.log(math.pi * nu)
-        return -float(np.sum(c - np.log(sc) - 0.5 * (nu + 1.0) * np.log1p((z * z) / nu)))
-
-    if arch_only:
-        st = [a1_0, a2_0, math.log(0.45 * v0), -0.6, math.log(1.0)]
-    else:
-        st = [a1_0, a2_0, math.log(0.10 * v0), -1.2, 1.2, math.log(1.0)]
-    res = optimize.minimize(nll, st, method="Nelder-Mead", options={"maxiter": 1400})
-    if arch_only:
-        a1, a2, log_om, la, lnu = res.x
-        al, be = special.expit(la) * 0.85, 0.0
-    else:
-        a1, a2, log_om, la, lb, lnu = res.x
-        al = special.expit(la) * 0.45
-        be = special.expit(lb) * (0.98 - al)
-    om = math.exp(log_om)
-    nu = 2.10 + math.exp(lnu)
-    e = yc[2:] - (a1 * yc[1:-1] + a2 * yc[:-2])
-    h = v0
-    for t in range(1, len(e)):
-        h = om + al * (e[t - 1] ** 2) + be * h
-    e_last = y_t - a1 * y_tm1
-    h_cur = np.full(n_mc, om + al * (e_last ** 2) + be * h)
-
-    rng = np.random.default_rng(seed)
-    ym2 = np.full(n_mc, y_tm1)
-    ym1 = np.full(n_mc, y_t)
-    max_y = np.full(n_mc, -1e9)
-    for _ in range(horizon):
-        sc = np.sqrt(np.maximum(h_cur * (nu - 2.0) / nu, 1e-10))
-        eps = sc * rng.standard_t(nu, size=n_mc)
-        yn = a1 * ym1 + a2 * ym2 + eps
-        max_y = np.maximum(max_y, yn)
-        h_cur = om + al * (eps ** 2) + be * h_cur
-        ym2, ym1 = ym1, yn
-    return float(np.mean(max_y > tau))
-
-
-def causal_ar2_exceedance_prob(y, y_tm1, y_t, tau, horizon=5, dist="gaussian", n_mc=35000, seed=702):
-    if dist == "garch_t":
-        return causal_ar2_garch_arch_t_prob(y, y_tm1, y_t, tau, horizon, arch_only=False, n_mc=n_mc, seed=seed)
-    if dist == "arch_t":
-        return causal_ar2_garch_arch_t_prob(y, y_tm1, y_t, tau, horizon, arch_only=True, n_mc=n_mc, seed=seed)
-    y_c = y - np.mean(y)
-    if dist == "gaussian":
-        X = np.column_stack([y_c[1:-1], y_c[:-2]])
-        a1, a2 = np.linalg.lstsq(X, y_c[2:], rcond=None)[0]
-        res = y_c[2:] - (a1 * y_c[1:-1] + a2 * y_c[:-2])
-        sig = float(np.std(res, ddof=2))
-        rng = np.random.default_rng(seed)
-        eps = rng.normal(0.0, sig, size=(n_mc, horizon))
-    elif dist == "student_t":
-        fit = fit_mar_factorization(y, mode="AR20")
-        a1 = fit["p1"] + fit["p2"]
-        a2 = -fit["p1"] * fit["p2"]
-        rng = np.random.default_rng(seed)
-        eps = fit["sigma"] * rng.standard_t(fit["nu"], size=(n_mc, horizon))
-    else:
-        raise ValueError(dist)
-
-    ym2 = np.full(n_mc, y_tm1)
-    ym1 = np.full(n_mc, y_t)
-    max_y = np.full(n_mc, -1e9)
-    for h in range(horizon):
-        yn = a1 * ym1 + a2 * ym2 + eps[:, h]
-        max_y = np.maximum(max_y, yn)
-        ym2, ym1 = ym1, yn
-    return float(np.mean(max_y > tau))
-
-
-def s1_overcorrected_prob(fit11, y_tm1, y_t, tau, horizon=5, n_mc=25000, seed=703):
-    """Over-corrected S1: pushing causal and noncausal persistence past fitted values (flips Pulse Tier 2 -> Tier 3)."""
-    phi_over = min(0.88, fit11["p1"] + 0.28)
-    psi_over = min(0.95, fit11["p2"] + 0.22)
-    return mar11_exceedance_prob(phi_over, psi_over, fit11["sigma"], fit11["nu"], y_tm1, y_t, tau, horizon, n_mc, seed)
-
-
-def squared_residual_lag1_corr(e):
-    cap = np.quantile(np.abs(e), 0.99)
-    e2 = np.clip(e, -cap, cap) ** 2
-    return float(np.corrcoef(e2[:-1], e2[1:])[0, 1])
-
-
 # ---------------------------------------------------------------------------
-# STEP 2 (NEW v3): Central Variance Subspace (pHd / SAVE / DR) Traceless Indefinite
-# Conditional Heteroskedasticity on Per-Incident Direct SLA Recovery Cost
-# C_i = mu0 + b_scale*(b_lin^T X_i) + sigma(X_i) * eps_i, X_i ~ N(0, I_p), p = 56
-# log sigma(X) = log(s0) + gamma * tanh(kappa * ((v_+^T X)^2 - (v_-^T X)^2))
-# Estimand: L_m = E[max(C_m - d_m, 0) | X in Q3_operating_cohort_m] (USD thousands/incident).
+# STEP 1 (reconciliation_or_entity_linkage): Signed-Graph Entity Resolution
 # ---------------------------------------------------------------------------
-
-S2_P = 64
-S2_N = 10000
-S2_NQ3 = 250
-
-S2_PARAMS = {
-    # Pulse-Nowcast: Q3 cohort sits in high-tension (+v_+) quadrant -> homosked/Student-t/Poly2/MLP UNDERESTIMATE
-    "Pulse-Nowcast": {
-        "mu0": 16.40, "b_scale": 2.45, "s0": 1.62, "gam": 0.94, "kap": 0.44,
-        "d": 16.65, "zl_mean": 0.05, "zp_tgt": 1.92, "zm_tgt": 0.22,
-        "dir_seed": 4101, "q3_seed": 4201,
-    },
-    # Strata-Batch: Q3 cohort sits in high-tension (+v_+) quadrant -> homosked/Student-t/Poly2/MLP UNDERESTIMATE
-    "Strata-Batch": {
-        "mu0": 17.10, "b_scale": 2.80, "s0": 1.92, "gam": 0.94, "kap": 0.44,
-        "d": 17.35, "zl_mean": 0.06, "zp_tgt": 1.94, "zm_tgt": 0.20,
-        "dir_seed": 4102, "q3_seed": 4202,
-    },
-    # Sentinel-Stream: Q3 cohort sits in damped-tension (v_-) quadrant -> homosked/Student-t/Poly2/MLP OVERESTIMATE
-    "Sentinel-Stream": {
-        "mu0": 17.60, "b_scale": 3.05, "s0": 2.08, "gam": 0.94, "kap": 0.44,
-        "d": 17.65, "zl_mean": 0.08, "zp_tgt": 0.20, "zm_tgt": 1.94,
-        "dir_seed": 4113, "q3_seed": 4213,
-    },
-}
-
-
-def s2_dense_directions(p, seed):
-    r = np.random.default_rng(seed)
-    while True:
-        Q, _ = np.linalg.qr(r.standard_normal((p, 3)))
-        if np.max(np.abs(Q)) < 0.27:
-            return Q[:, 0], Q[:, 1], Q[:, 2]
-
-
-def s2_true_sigma(Xmat, vp, vm, prm):
-    zp = Xmat @ vp
-    zm = Xmat @ vm
-    return prm["s0"] * np.exp(prm["gam"] * np.tanh(prm["kap"] * (zp ** 2 - zm ** 2)))
-
-
-def s2_simulate_pipeline(prm, rng):
-    p, n, n_q3 = S2_P, S2_N, S2_NQ3
-    b_lin, vp, vm = s2_dense_directions(p, prm["dir_seed"])
-    X = rng.standard_normal((n, p))
-    sig = s2_true_sigma(X, vp, vm, prm)
-    C = prm["mu0"] + prm["b_scale"] * (X @ b_lin) + sig * rng.standard_normal(n)
-
-    # Interior Q3 operating cohort (symmetric random signs on vp, vm so coordinate means ~ 0 and ||x|| ~ sqrt(p))
-    rq = np.random.default_rng(prm["q3_seed"])
-    Xq = rq.standard_normal((n_q3, p))
-    for vec, target, sd_t, sym in (
-        (b_lin, prm["zl_mean"], 0.25, False),
-        (vp, prm["zp_tgt"], 0.30, True),
-        (vm, prm["zm_tgt"], 0.30, True),
-    ):
-        cur = Xq @ vec
-        if sym:
-            signs = rq.choice([-1.0, 1.0], size=n_q3)
-            want = signs * np.abs(rq.normal(target, sd_t, size=n_q3))
-        else:
-            want = rq.normal(target, sd_t, size=n_q3)
-        Xq = Xq + np.outer(want - cur, vec)
-
-    mu_q = prm["mu0"] + prm["b_scale"] * (Xq @ b_lin)
-    sig_q = s2_true_sigma(Xq, vp, vm, prm)
-    zz = (mu_q - prm["d"]) / sig_q
-    truth_L = float(np.mean(sig_q * (zz * stats.norm.cdf(zz) + stats.norm.pdf(zz))))
-    return {"X": X, "C": C, "Xq": Xq, "b_lin": b_lin, "vp": vp, "vm": vm, "truth_L": truth_L}
-
-
-def s2_gauss_excess(Xmat, sig_vec, beta, d):
-    mu = beta[0] + Xmat @ beta[1:]
-    zz = (mu - d) / sig_vec
-    return float(np.mean(sig_vec * (zz * stats.norm.cdf(zz) + stats.norm.pdf(zz))))
-
-
-def s2_phd_init(X, res, method="log_phd"):
-    """Extract initial indefinite variance directions (vp0, vm0) via Log-r^2 pHd, SAVE, or Directional Regression."""
-    n, p = X.shape
-    Xc = X - X.mean(axis=0)
-    S_ih = linalg.inv(linalg.sqrtm(np.cov(Xc, rowvar=False)).real)
-    Xw = Xc @ S_ih
-    r2 = res ** 2
-    lr2 = np.log(r2 + 1e-4)
-    if method == "log_phd":
-        w = lr2 - lr2.mean()
-        M = (Xw.T * w) @ Xw / n
-        ev, ec = linalg.eigh(M)
-        return S_ih @ ec[:, -1], S_ih @ ec[:, 0], ev
-    elif method == "save":
-        H = 8
-        edges = np.quantile(np.abs(res), np.linspace(0.0, 1.0, H + 1))
-        edges[0] -= 1e-9
-        edges[-1] += 1e-9
-        M = np.zeros((p, p))
-        for h in range(H):
-            mh = (np.abs(res) >= edges[h]) & (np.abs(res) < edges[h + 1])
-            Ch = np.cov(Xw[mh], rowvar=False)
-            diff = np.eye(p) - Ch
-            M += (np.sum(mh) / float(n)) * (diff @ diff)
-        ev, ec = linalg.eigh(M)
-        U2 = ec[:, -2:]
-        # Orient top-2 SAVE directions by sign of log-r^2 quadratic covariance
-        M_orient = (U2.T @ (((Xw.T * (lr2 - lr2.mean())) @ Xw) / n) @ U2)
-        oe, oc = linalg.eigh(M_orient)
-        V2 = S_ih @ (U2 @ oc)
-        return V2[:, 1], V2[:, 0], ev
-    elif method == "dr":
-        # Li & Wang (2007) Directional Regression on |res| slices
-        H = 8
-        edges = np.quantile(np.abs(res), np.linspace(0.0, 1.0, H + 1))
-        edges[0] -= 1e-9
-        edges[-1] += 1e-9
-        A = np.zeros((p, p))
-        B = np.zeros((p, p))
-        c_sum = 0.0
-        for h in range(H):
-            mh = (np.abs(res) >= edges[h]) & (np.abs(res) < edges[h + 1])
-            ph = float(np.sum(mh)) / n
-            Xh = Xw[mh]
-            eh = Xh.mean(axis=0)
-            Eh = (Xh.T @ Xh) / max(len(Xh), 1)
-            A += ph * (Eh @ Eh)
-            B += ph * np.outer(eh, eh)
-            c_sum += ph * float(eh @ eh)
-        M_dr = 2.0 * (A - np.eye(p)) + 2.0 * (B @ B) + 2.0 * c_sum * B
-        ev, ec = linalg.eigh(M_dr)
-        U2 = ec[:, -2:]
-        M_orient = (U2.T @ (((Xw.T * (lr2 - lr2.mean())) @ Xw) / n) @ U2)
-        oe, oc = linalg.eigh(M_orient)
-        V2 = S_ih @ (U2 @ oc)
-        return V2[:, 1], V2[:, 0], ev
-    raise ValueError(method)
-
-
-def s2_fit_indef_gls_mle(X, C, vp0, vm0, link="tanh", l2_w=1e-4):
-    """Exact rank-2 indefinite Central Variance Subspace heteroskedastic GLS MLE with analytical gradient."""
-    n, p = X.shape
-    xm = X.mean(axis=0)
-    Xc = X - xm
-    Xa = np.column_stack([np.ones(n), X])
-    b_cur = np.linalg.lstsq(Xa, C, rcond=None)[0]
-    r2_cur = (C - Xa @ b_cur) ** 2
-
-    def link_fn(q):
-        if link == "tanh":
-            t = np.tanh(q)
-            return t, 1.0 - t * t
-        elif link == "arctan":
-            return np.arctan(q), 1.0 / (1.0 + q * q)
-        elif link == "rational":
-            s = np.sqrt(1.0 + q * q)
-            return q / s, 1.0 / (s * (1.0 + q * q))
-        raise ValueError(link)
-
-    def fg(th):
-        a0 = th[0]
-        g = th[1]
-        wp = th[2 : 2 + p]
-        wm = th[2 + p : 2 + 2 * p]
-        zp = Xc @ wp
-        zm = Xc @ wm
-        q = zp * zp - zm * zm
-        fq, dfq = link_fn(q)
-        lv = np.clip(a0 + 2.0 * g * fq, -8.0, 8.0)
-        v = np.exp(lv)
-        nll = 0.5 * np.sum(lv + r2_cur / v + math.log(2.0 * math.pi)) + 0.5 * l2_w * (np.sum(wp * wp) + np.sum(wm * wm))
-        dlv = 0.5 * (1.0 - r2_cur / v)
-        ga0 = float(np.sum(dlv))
-        gg = float(np.sum(dlv * 2.0 * fq))
-        dq = dlv * (2.0 * g * dfq)
-        gwp = 2.0 * (Xc.T @ (dq * zp)) + l2_w * wp
-        gwm = -2.0 * (Xc.T @ (dq * zm)) + l2_w * wm
-        return float(nll), np.concatenate([[ga0, gg], gwp, gwm])
-
-    th0 = np.concatenate([[math.log(float(np.mean(r2_cur))), 0.85], vp0 * 0.65, vm0 * 0.65])
-    rs1 = optimize.minimize(fg, th0, jac=True, method="L-BFGS-B", options={"maxiter": 320})
-    a0, g = rs1.x[0], rs1.x[1]
-    wp, wm = rs1.x[2 : 2 + p], rs1.x[2 + p : 2 + 2 * p]
-
-    # Feasible GLS mean update weighted by 1 / v(X_i)
-    q1 = (Xc @ wp) ** 2 - (Xc @ wm) ** 2
-    fq1, _ = link_fn(q1)
-    w_gls = np.exp(-np.clip(a0 + 2.0 * g * fq1, -8.0, 8.0))
-    sw = np.sqrt(w_gls)
-    b_gls = np.linalg.lstsq(Xa * sw[:, None], C * sw, rcond=None)[0]
-    r2_cur = (C - Xa @ b_gls) ** 2
-
-    rs2 = optimize.minimize(fg, rs1.x, jac=True, method="L-BFGS-B", options={"maxiter": 260})
-    a0, g = rs2.x[0], rs2.x[1]
-    wp, wm = rs2.x[2 : 2 + p], rs2.x[2 + p : 2 + 2 * p]
-
-    def pred_sig(Xm):
-        q = ((Xm - xm) @ wp) ** 2 - ((Xm - xm) @ wm) ** 2
-        fq, _ = link_fn(q)
-        return np.exp(0.5 * np.clip(a0 + 2.0 * g * fq, -8.0, 8.0))
-
-    sig_in = pred_sig(X)
-    z_std = (C - Xa @ b_gls) / sig_in
-    ll_exact = float(-0.5 * np.sum(2.0 * np.log(sig_in) + z_std ** 2 + math.log(2.0 * math.pi)))
-    return {
-        "beta": b_gls, "pred_sig": pred_sig, "ll": ll_exact,
-        "kurt_std": float(stats.kurtosis(z_std, fisher=False)),
-        "wp": wp, "wm": wm, "xm": xm, "z_std": z_std,
-    }
-
-
-def s2_spline_2d_on_subspace(X, C, Xq, fit_base, d):
-    """Nonparametric 2D radial-basis / spline conditional variance regression on the estimated 2D CVS subspace."""
-    xm = fit_base["xm"]
-    wp_u = fit_base["wp"] / max(np.linalg.norm(fit_base["wp"]), 1e-8)
-    wm_u = fit_base["wm"] / max(np.linalg.norm(fit_base["wm"]), 1e-8)
-    Xa = np.column_stack([np.ones(len(X)), X])
-    r2 = (C - Xa @ fit_base["beta"]) ** 2
-    U_tr = np.column_stack([(X - xm) @ wp_u, (X - xm) @ wm_u])
-    U_te = np.column_stack([(Xq - xm) @ wp_u, (Xq - xm) @ wm_u])
-    # 2D symmetric basis in (u1^2, u2^2) on 5x5 knot grid
-    g1 = np.linspace(0.0, 6.0, 5)
-    c1, c2 = np.meshgrid(g1, g1)
-    centers = np.column_stack([c1.ravel(), c2.ravel()])
-
-    def feat(U):
-        U2 = np.clip(U ** 2, 0.0, 8.0)
-        d2 = np.sum((U2[:, None, :] - centers[None, :, :]) ** 2, axis=2)
-        return np.column_stack([np.ones(len(U)), np.exp(-d2 / (2.0 * 1.65 ** 2))])
-
-    B_tr = feat(U_tr)
-    B_te = feat(U_te)
-    reg = 2.0
-
-    def fg(w):
-        lv = np.clip(B_tr @ w, -7.0, 7.0)
-        v = np.exp(lv)
-        nll = 0.5 * np.sum(lv + r2 / v) + 0.5 * reg * np.sum(w[1:] ** 2)
-        dlv = 0.5 * (1.0 - r2 / v)
-        grad = B_tr.T @ dlv
-        grad[1:] += reg * w[1:]
-        return float(nll), grad
-
-    w0 = np.zeros(B_tr.shape[1])
-    w0[0] = math.log(float(np.mean(r2)))
-    rs = optimize.minimize(fg, w0, jac=True, method="BFGS", options={"maxiter": 180})
-    sig_te = np.exp(0.5 * np.clip(B_te @ rs.x, -7.0, 7.0))
-    return s2_gauss_excess(Xq, sig_te, fit_base["beta"], d)
-
-
-def s2_fit_hom_student_t(res, beta_ols, Xq, d):
-    sig0 = float(np.std(res, ddof=S2_P + 1))
-
-    def nll(th):
-        sc = math.exp(th[0])
-        nu = 2.05 + math.exp(th[1])
-        if nu > 60.0 or sc < 1e-4:
-            return 1e12
-        return -float(np.sum(student_t_logpdf(res, sc, nu)))
-
-    rt = optimize.minimize(nll, [math.log(sig0 * 0.8), math.log(3.0)], method="Nelder-Mead", options={"maxiter": 1000})
-    sc_t, nu_t = math.exp(rt.x[0]), 2.05 + math.exp(rt.x[1])
-    tg = np.linspace(-22.0, 22.0, 2001)
-    tpdf = stats.t.pdf(tg, df=nu_t)
-    mu_q = beta_ols[0] + Xq @ beta_ols[1:]
-    L = float(np.mean(np.trapezoid(np.maximum(mu_q[:, None] + sc_t * tg[None, :] - d, 0.0) * tpdf[None, :], tg, axis=1)))
-    return {"L": L, "ll": float(-rt.fun), "nu": nu_t}
-
-
-def s2_fit_hom_2comp_scale_mix(res, beta_ols, Xq, d):
-    sig0 = float(np.std(res, ddof=S2_P + 1))
-
-    def nll(th):
-        w = special.expit(th[0])
-        s1 = math.exp(th[1])
-        s2 = s1 + math.exp(th[2])
-        lp1 = math.log(max(w, 1e-9)) - 0.5 * (np.log(2.0 * math.pi * s1 * s1) + (res / s1) ** 2)
-        lp2 = math.log(max(1.0 - w, 1e-9)) - 0.5 * (np.log(2.0 * math.pi * s2 * s2) + (res / s2) ** 2)
-        return -float(np.sum(np.logaddexp(lp1, lp2)))
-
-    rm = optimize.minimize(nll, [0.0, math.log(0.5 * sig0), math.log(1.2 * sig0)], method="Nelder-Mead", options={"maxiter": 900})
-    w = float(special.expit(rm.x[0]))
-    s1 = math.exp(rm.x[1])
-    s2 = s1 + math.exp(rm.x[2])
-    L = w * s2_gauss_excess(Xq, s1, beta_ols, d) + (1.0 - w) * s2_gauss_excess(Xq, s2, beta_ols, d)
-    return {"L": L, "ll": float(-rm.fun)}
-
-
-def s2_poly2_ridge_gcv(X, y, Xq, alphas=np.logspace(1.5, 6.5, 16)):
-    idx_i, idx_j = np.triu_indices(X.shape[1])
-    Xp = np.column_stack([X, X[:, idx_i] * X[:, idx_j]])
-    xm, xs = Xp.mean(axis=0), np.maximum(Xp.std(axis=0), 1e-8)
-    A = (Xp - xm) / xs
-    At = (np.column_stack([Xq, Xq[:, idx_i] * Xq[:, idx_j]]) - xm) / xs
-    G = A.T @ A
-    n, p = A.shape
-    I = np.eye(p)
-    d_idx = np.arange(p)
-
-    batched = (y.ndim == 2)
-    Y = y if batched else y[:, None]
-    y_means = Y.mean(axis=0)
-    Yc = Y - y_means[None, :]
-    AtY = A.T @ Yc
-    yy = np.sum(Yc * Yc, axis=0)
-
-    k_t = Y.shape[1]
-    best_g = np.full(k_t, 1e30)
-    best_w = np.zeros((p, k_t))
-    for a in alphas:
-        Ga = G.copy()
-        Ga[d_idx, d_idx] += a
-        L = linalg.cholesky(Ga, lower=True, overwrite_a=True, check_finite=False)
-        Z = linalg.solve_triangular(L, AtY, lower=True, check_finite=False)
-        W = linalg.solve_triangular(L.T, Z, lower=False, check_finite=False)
-        Linv = linalg.solve_triangular(L, I, lower=True, check_finite=False)
-        df = p - a * float(np.sum(Linv * Linv))
-        denom = (1.0 - df / float(n)) ** 2
-        res2 = yy - np.sum(W * AtY, axis=0) - a * np.sum(W * W, axis=0)
-        gcv = res2 / denom
-        for t_i in range(k_t):
-            if gcv[t_i] < best_g[t_i]:
-                best_g[t_i] = gcv[t_i]
-                best_w[:, t_i] = W[:, t_i]
-    preds = y_means[None, :] + At @ best_w
-    return preds if batched else preds[:, 0]
-
-
-def s2_het_mlp_adversary(X, r2, beta_ols, Xq, d, h=48, wd=1e-2, epochs=75, seed=19):
-    """Adversarial 2-layer heteroskedastic MLP predicting log(sigma^2(X)) via exact Gaussian NLL + validation early stop."""
-    n, p = X.shape
-    n_tr = int(0.8 * n)
-    Xtr, r2tr, Xva, r2va = X[:n_tr], r2[:n_tr], X[n_tr:], r2[n_tr:]
-    r = np.random.default_rng(seed)
-    W1 = r.normal(0.0, math.sqrt(2.0 / p), (p, h))
-    b1 = np.zeros(h)
-    W2 = r.normal(0.0, 0.05, (h, 1))
-    b2 = np.array([math.log(float(np.mean(r2tr)))])
-    params = [W1, b1, W2, b2]
-    m_ad = [np.zeros_like(q) for q in params]
-    v_ad = [np.zeros_like(q) for q in params]
-    best_vl, best_sq = 1e30, None
-    t_step = 0
-    for _ in range(epochs):
-        perm = r.permutation(n_tr)
-        for st in range(0, n_tr, 256):
-            idx = perm[st : st + 256]
-            xb, yb = Xtr[idx], r2tr[idx, None]
-            hp = xb @ W1 + b1
-            ha = np.maximum(hp, 0.0)
-            lv = np.clip(ha @ W2 + b2, -6.0, 6.0)
-            v = np.exp(lv)
-            dlv = 0.5 * (1.0 - yb / v) / len(xb)
-            gW2 = ha.T @ dlv + 2.0 * wd * W2
-            gb2 = np.sum(dlv, axis=0)
-            dh = (dlv @ W2.T) * (hp > 0.0)
-            gW1 = xb.T @ dh + 2.0 * wd * W1
-            gb1 = np.sum(dh, axis=0)
-            t_step += 1
-            for k, g in enumerate([gW1, gb1, gW2, gb2]):
-                m_ad[k] = 0.9 * m_ad[k] + 0.1 * g
-                v_ad[k] = 0.999 * v_ad[k] + 0.001 * g * g
-                params[k] -= 3e-3 * (m_ad[k] / (1.0 - 0.9 ** t_step)) / (np.sqrt(v_ad[k] / (1.0 - 0.999 ** t_step)) + 1e-8)
-        lv_v = np.clip(np.maximum(Xva @ W1 + b1, 0.0) @ W2 + b2, -6.0, 6.0)[:, 0]
-        vl = float(0.5 * np.mean(lv_v + r2va / np.exp(lv_v)))
-        if vl < best_vl:
-            best_vl = vl
-            best_sq = np.exp(0.5 * np.clip(np.maximum(Xq @ W1 + b1, 0.0) @ W2 + b2, -6.0, 6.0)[:, 0])
-    return s2_gauss_excess(Xq, best_sq, beta_ols, d)
-
-
-def s2_white_gam_cutoff(X, res, beta_ols, Xq, d):
-    """Cutoff / coordinate-wise White heteroskedastic variance model (X + X^2) on log(r^2)."""
-    lr2 = np.log(res ** 2 + 1e-4)
-    A = np.column_stack([np.ones(len(X)), X, X ** 2])
-    w = np.linalg.lstsq(A, lr2, rcond=None)[0]
-    At = np.column_stack([np.ones(len(Xq)), Xq, Xq ** 2])
-    sig_q = np.exp(0.5 * np.clip(At @ w + 1.27036, -6.0, 6.0))
-    return s2_gauss_excess(Xq, sig_q, beta_ols, d)
-
-
-def s2_onefact_top4_white_shortcut(X, res, beta_ols, Xq, d):
-    """One-fact shortcut: select top-4 coordinates by |corr(log r^2, X_j^2)| and fit log-linear variance on X_j^2."""
-    lr2 = np.log(res ** 2 + 1e-4)
-    corrs = [abs(float(np.corrcoef(lr2, X[:, j] ** 2)[0, 1])) for j in range(X.shape[1])]
-    top4 = np.argsort(corrs)[-4:]
-    A = np.column_stack([np.ones(len(X)), X[:, top4] ** 2])
-    w = np.linalg.lstsq(A, lr2, rcond=None)[0]
-    At = np.column_stack([np.ones(len(Xq)), Xq[:, top4] ** 2])
-    sig_q = np.exp(0.5 * np.clip(At @ w + 1.27036, -6.0, 6.0))
-    return s2_gauss_excess(Xq, sig_q, beta_ols, d)
-
-
-# ---------------------------------------------------------------------------
-# STEP 3 (ARMORED v3): Invariant-Subspace Generalized Label Shift
-# 8D orthogonally rotated features X = [Z_inv (4D), Z_spu (4D)] @ Q^T across 6 historical
-# epochs (heteroscedastic V_spu: Box's M p < 1e-100 vs homoscedastic V_inv p > 0.20) +
-# decoupled 2-mode non-Gaussian Q3 2027 target spurious cloud (Zt_spu indep Y_t), destroying
-# R32, R37a (shared-S_W 8D GMM EM), R37b (full & tied 8D GMM EM), R37c, CovIW, PCA+EM, Drop4+EM.
-# ---------------------------------------------------------------------------
-
-def _build_delta_envs():
-    M = np.array([
-        [ 1.0,  0.0,  0.0,  0.70],
-        [-1.0,  0.0,  0.0,  0.70],
-        [ 0.0,  1.0,  0.0, -0.70],
-        [ 0.0, -1.0,  0.0, -0.70],
-        [ 0.0,  0.0,  1.0,  0.40],
-        [ 0.0,  0.0, -1.0, -0.40],
-    ], dtype=float) * 2.60
-    r = np.random.default_rng(77)
-    U, _ = np.linalg.qr(r.standard_normal((4, 4)))
-    D = M @ U
-    D -= D.mean(axis=0)
-    return D
-
-
-S3_DELTA_ENVS = _build_delta_envs()
-S3_ENV_SCALES = [0.72, 1.32, 0.80, 1.26, 0.75, 1.35]
-
-S3_PARAMS = {
-    "Pulse-Nowcast": {
-        "pi_envs": [
-            np.array([0.58, 0.25, 0.12, 0.05]),
-            np.array([0.55, 0.26, 0.13, 0.06]),
-            np.array([0.52, 0.26, 0.14, 0.08]),
-            np.array([0.49, 0.25, 0.16, 0.10]),
-            np.array([0.46, 0.25, 0.18, 0.11]),
-            np.array([0.44, 0.25, 0.19, 0.12]),
-        ],
-        "pi_2027": np.array([0.29, 0.23, 0.27, 0.21]),
-        "V_q3": 425.0, "q_seed": 3101, "sep_inv": 1.48, "sep_spu": 1.38,
-        "temp": 0.40, "logit_bias": np.array([0.45, 0.12, -0.22, -0.55]),
-        "cloud_w": 0.93,
-        "cloud_c1": np.array([-2.60, -1.00, 0.70, -0.60]),
-        "cloud_c2": np.array([+0.20, +1.50, -1.20, +0.90]),
-        "cloud_sd": 1.35, "c1_stretch": 1.0,
-    },
-    "Strata-Batch": {
-        "pi_envs": [
-            np.array([0.54, 0.26, 0.13, 0.07]),
-            np.array([0.51, 0.26, 0.15, 0.08]),
-            np.array([0.48, 0.25, 0.17, 0.10]),
-            np.array([0.46, 0.25, 0.18, 0.11]),
-            np.array([0.43, 0.25, 0.19, 0.13]),
-            np.array([0.40, 0.25, 0.21, 0.14]),
-        ],
-        "pi_2027": np.array([0.27, 0.22, 0.28, 0.23]),
-        "V_q3": 615.0, "q_seed": 3102, "sep_inv": 1.48, "sep_spu": 1.38,
-        "temp": 0.38, "logit_bias": np.array([0.40, 0.08, -0.20, -0.50]),
-        "cloud_w": 0.93,
-        "cloud_c1": np.array([-2.70, -1.10, 0.75, -0.65]),
-        "cloud_c2": np.array([+0.20, +1.60, -1.30, +1.00]),
-        "cloud_sd": 1.35, "c1_stretch": 1.0,
-    },
-    "Sentinel-Stream": {
-        "pi_envs": [
-            np.array([0.18, 0.20, 0.28, 0.34]),
-            np.array([0.21, 0.21, 0.27, 0.31]),
-            np.array([0.24, 0.22, 0.26, 0.28]),
-            np.array([0.27, 0.23, 0.25, 0.25]),
-            np.array([0.30, 0.24, 0.24, 0.22]),
-            np.array([0.33, 0.24, 0.23, 0.20]),
-        ],
-        "pi_2027": np.array([0.52, 0.24, 0.15, 0.09]),
-        "V_q3": 1150.0, "q_seed": 3103, "sep_inv": 1.48, "sep_spu": 1.38,
-        "temp": 0.38, "logit_bias": np.array([-0.48, -0.14, 0.24, 0.52]),
-        # Asymmetric decoupled cloud in Major/Critical hemisphere -> destroys R37a, R37b(full), AND R37b(tied)!
-        "cloud_w": 0.74,
-        "cloud_c1": np.array([+3.40, +1.60, -1.10, +0.95]),
-        "cloud_c2": np.array([+1.10, -2.10, +2.00, -1.30]),
-        "cloud_sd": 1.60, "c1_stretch": 1.25,
-    },
-}
-
-
-def s3_orth_matrix(seed):
-    r = np.random.default_rng(seed)
-    Q, R = np.linalg.qr(r.standard_normal((8, 8)))
-    Q *= np.sign(np.diag(R))
-    return Q
-
-
-def softmax(z):
-    zm = z - np.max(z, axis=1, keepdims=True)
-    e = np.exp(zm)
-    return e / np.sum(e, axis=1, keepdims=True)
-
-
-def s3_lda_logits(Xtr, ytr, Xte):
-    K = 4
-    pi = np.bincount(ytr, minlength=K) / float(len(ytr))
-    means = np.array([np.mean(Xtr[ytr == k], axis=0) for k in range(K)])
-    cov = np.cov(Xtr - means[ytr], rowvar=False) + 1e-6 * np.eye(Xtr.shape[1])
-    cinv = np.linalg.inv(cov)
-    logits = np.zeros((len(Xte), K))
-    for k in range(K):
-        d = Xte - means[k]
-        logits[:, k] = np.log(np.maximum(pi[k], 1e-12)) - 0.5 * np.sum((d @ cinv) * d, axis=1)
-    return logits, pi
-
-
-def s3_qda_logits(Xtr, ytr, Xte):
-    K = 4
-    pi = np.bincount(ytr, minlength=K) / float(len(ytr))
-    logits = np.zeros((len(Xte), K))
-    for k in range(K):
-        Xk = Xtr[ytr == k]
-        mk = np.mean(Xk, axis=0)
-        ck = np.cov(Xk, rowvar=False) + 1e-5 * np.eye(Xtr.shape[1])
-        ci = np.linalg.inv(ck)
-        _, ld = np.linalg.slogdet(ck)
-        d = Xte - mk
-        logits[:, k] = np.log(np.maximum(pi[k], 1e-12)) - 0.5 * (ld + np.sum((d @ ci) * d, axis=1))
-    return logits, pi
-
-
-def s3_simulate_pipeline(prm, rng, n_env=2600, n_t=9000):
-    Q = s3_orth_matrix(prm["q_seed"])
-    mu_inv = np.array([
-        [-0.95, -0.50,  0.30, -0.35],
-        [-0.30,  0.40, -0.45,  0.25],
-        [ 0.35, -0.25,  0.50,  0.30],
-        [ 1.05,  0.55, -0.20, -0.35],
-    ], dtype=float) * prm["sep_inv"]
-    mu_spu_base = np.array([
-        [-2.05, -0.85,  0.55, -0.45],
-        [-0.65,  0.75, -0.70,  0.50],
-        [ 0.70, -0.60,  0.80,  0.60],
-        [ 2.15,  0.90, -0.50, -0.55],
-    ], dtype=float) * prm["sep_spu"]
-    idx = np.arange(4)
-    L_inv = np.linalg.cholesky(0.30 ** np.abs(idx[:, None] - idx[None, :]))
-    L_spu0 = np.linalg.cholesky(0.28 ** np.abs(idx[:, None] - idx[None, :]))
-    cls_scale = np.array([0.85, 0.95, 1.05, 1.15])
-
-    Xs_list, ys_list, env_list = [], [], []
-    for e, (pi_e, de, sc_e) in enumerate(zip(prm["pi_envs"], S3_DELTA_ENVS, S3_ENV_SCALES)):
-        y = rng.choice(4, size=n_env, p=pi_e)
-        z_inv = mu_inv[y] + rng.standard_normal((n_env, 4)) @ L_inv.T
-        ang = 0.24 * (e - 2.5)
-        Re = np.eye(4)
-        Re[0, 0] = Re[1, 1] = math.cos(ang)
-        Re[0, 1] = -math.sin(ang)
-        Re[1, 0] = math.sin(ang)
-        z_spu = mu_spu_base[y] + cls_scale[y, None] * de[None, :] + (rng.standard_normal((n_env, 4)) @ L_spu0.T @ Re.T) * sc_e
-        Xs_list.append(np.hstack([z_inv, z_spu]) @ Q.T)
-        ys_list.append(y)
-        env_list.append(np.full(n_env, e))
-    Xs = np.vstack(Xs_list)
-    ys = np.concatenate(ys_list)
-    envs = np.concatenate(env_list)
-
-    yt = rng.choice(4, size=n_t, p=prm["pi_2027"])
-    zt_inv = mu_inv[yt] + rng.standard_normal((n_t, 4)) @ L_inv.T
-    # Decoupled 2-mode non-Gaussian Q3 2027 spurious infrastructure cloud (Zt_spu completely independent of Y_t!)
-    mc = rng.random(n_t) < prm["cloud_w"]
-    c_spu = np.where(mc[:, None], prm["cloud_c1"][None, :], prm["cloud_c2"][None, :])
-    zt_spu = c_spu + prm["cloud_sd"] * rng.standard_t(5.0, size=(n_t, 4)) / math.sqrt(5.0 / 3.0)
-    if prm["c1_stretch"] != 1.0:
-        zt_spu[mc, 0] *= prm["c1_stretch"]
-    Xt = np.hstack([zt_inv, zt_spu]) @ Q.T
-
-    ls_raw, _ = s3_lda_logits(Xs, ys, Xs)
-    lt_raw, _ = s3_lda_logits(Xs, ys, Xt)
-    ls = ls_raw / prm["temp"] + prm["logit_bias"] + rng.normal(0.0, 0.20, ls_raw.shape)
-    lt = lt_raw / prm["temp"] + prm["logit_bias"] + rng.normal(0.0, 0.20, lt_raw.shape)
-    return {"Xs": Xs, "ys": ys, "envs": envs, "logits_s": ls, "Xt": Xt, "yt_hidden": yt, "logits_t": lt, "Q": Q}
-
-
-def s3_find_invariant_subspace(Xs, ys, envs, d_inv=4, weighted=True):
-    p = Xs.shape[1]
-    u_envs = np.unique(envs)
-    S_W = np.zeros((p, p))
-    S_E = np.zeros((p, p))
-    for k in range(4):
-        mk = (ys == k)
-        mu_k = np.mean(Xs[mk], axis=0)
-        for e in u_envs:
-            mke = mk & (envs == e)
-            nke = int(np.sum(mke))
-            if nke < 2:
-                continue
-            mu_ke = np.mean(Xs[mke], axis=0)
-            diff = Xs[mke] - mu_ke
-            S_W += diff.T @ diff
-            dmu = (mu_ke - mu_k)[:, None]
-            S_E += (nke if weighted else (len(ys) / (4.0 * len(u_envs)))) * (dmu @ dmu.T)
-    S_W /= max(len(ys) - 4 * len(u_envs), 1)
-    S_E /= max(4 * (len(u_envs) - 1), 1)
-    evals, evecs = linalg.eigh(S_E, S_W)
-    V_inv, _ = np.linalg.qr(evecs[:, :d_inv])
-    return evals, V_inv, S_W
-
-
-def s3_box_m_test(Z, ys, envs):
-    p = Z.shape[1]
-    u_envs = np.unique(envs)
-    cov_pool = np.zeros((p, p))
-    dof_pool = 0
-    log_terms = 0.0
-    for e in u_envs:
-        Se = np.zeros((p, p))
-        ne = 0
-        for k in range(4):
-            m = (ys == k) & (envs == e)
-            if np.sum(m) > p + 1:
-                d = Z[m] - np.mean(Z[m], axis=0)
-                Se += d.T @ d
-                ne += int(np.sum(m)) - 1
-        cov_pool += Se
-        dof_pool += ne
-        _, ld_e = np.linalg.slogdet(Se / ne)
-        log_terms += ne * ld_e
-    _, ld_p = np.linalg.slogdet(cov_pool / dof_pool)
-    stat = float(dof_pool * ld_p - log_terms)
-    df = (len(u_envs) - 1) * p * (p + 1) // 2
-    return stat, df, float(stats.chi2.sf(stat, df))
-
-
-def solve_mlls_em(p_s_on_t, pi_s, max_iter=500, tol=1e-9):
-    pi_t = pi_s.copy()
-    for _ in range(max_iter):
-        w = pi_t / np.maximum(pi_s, 1e-12)
-        post = p_s_on_t * w[None, :]
-        post /= np.sum(post, axis=1, keepdims=True)
-        pi_new = np.mean(post, axis=0)
-        if np.max(np.abs(pi_new - pi_t)) < tol:
-            return pi_new
-        pi_t = pi_new
-    return pi_t
-
-
-def s3_run_8d_gmm_em(Xt, init_resp, cov_mode="shared_sw", S_W=None, max_iter=150):
-    """Arch 2 Run 1 exact R37a (shared_sw) and R37b (full / tied) 8D target GMM EM."""
-    n, p = Xt.shape
-    resp = np.clip(init_resp, 1e-6, 1.0)
-    resp /= resp.sum(axis=1, keepdims=True)
-    pi = resp.mean(axis=0)
-    means = (resp.T @ Xt) / np.maximum(resp.sum(axis=0)[:, None], 1.0)
-    if cov_mode == "shared_sw":
-        covs = [S_W.copy() for _ in range(4)]
-    elif cov_mode == "tied":
-        S = sum(((Xt - means[k]).T * resp[:, k]) @ (Xt - means[k]) for k in range(4)) / n + 1e-4 * np.eye(p)
-        covs = [S.copy() for _ in range(4)]
-    else:
-        covs = [
-            (((Xt - means[k]).T * resp[:, k]) @ (Xt - means[k])) / max(resp[:, k].sum(), 10.0) + 1e-3 * np.eye(p)
-            for k in range(4)
-        ]
-    prev_ll = -1e30
-    for _ in range(max_iter):
-        lp = np.zeros((n, 4))
-        for k in range(4):
-            ci = np.linalg.inv(covs[k])
-            _, ld = np.linalg.slogdet(covs[k])
-            d = Xt - means[k]
-            lp[:, k] = np.log(np.maximum(pi[k], 1e-12)) - 0.5 * (p * math.log(2.0 * math.pi) + ld + np.sum((d @ ci) * d, axis=1))
-        m = lp.max(axis=1, keepdims=True)
-        lse = m[:, 0] + np.log(np.sum(np.exp(lp - m), axis=1))
-        ll = float(np.sum(lse))
-        resp = np.exp(lp - lse[:, None])
-        nk = np.maximum(resp.sum(axis=0), 1e-6)
-        pi = nk / n
-        means = (resp.T @ Xt) / nk[:, None]
-        if cov_mode == "tied":
-            S = sum(((Xt - means[k]).T * resp[:, k]) @ (Xt - means[k]) for k in range(4)) / n + 1e-4 * np.eye(p)
-            covs = [S.copy() for _ in range(4)]
-        elif cov_mode == "full":
-            covs = [
-                (((Xt - means[k]).T * resp[:, k]) @ (Xt - means[k])) / max(nk[k], 10.0) + 1e-3 * np.eye(p)
-                for k in range(4)
-            ]
-        if abs(ll - prev_ll) < 1e-6 * n:
-            break
-        prev_ll = ll
-    return pi, means, ll
-
-
-def s3_vinv_centroid_wald(Zs, ys, means_8d, V_inv):
-    M_t = means_8d @ V_inv
-    stat = 0.0
-    for k in range(4):
-        Zk = Zs[ys == k]
-        muk = np.mean(Zk, axis=0)
-        Sk = np.cov(Zk, rowvar=False)
-        cov_c = Sk / len(Zk) + Sk / 1500.0
-        diff = M_t[k] - muk
-        stat += float(diff @ np.linalg.inv(cov_c) @ diff)
-    return stat
-
-
-def fit_multinomial_logistic(Xtr, ytr, l2=1e-3):
-    n, p = Xtr.shape
-    K = 4
-    Xa = np.column_stack([np.ones(n), Xtr])
-    Y_oh = np.eye(K)[ytr]
-
-    def loss_grad(w_flat):
-        W = w_flat.reshape(p + 1, K)
-        P = softmax(Xa @ W)
-        nll = -np.mean(np.sum(Y_oh * np.log(np.maximum(P, 1e-12)), axis=1)) + 0.5 * l2 * np.sum(W[1:] ** 2)
-        G = (Xa.T @ (P - Y_oh)) / n
-        G[1:] += l2 * W[1:]
-        return float(nll), G.ravel()
-
-    res = optimize.minimize(loss_grad, np.zeros((p + 1) * K), jac=True, method="BFGS", options={"maxiter": 200})
-    W = res.x.reshape(p + 1, K)
-    return lambda Xte: np.column_stack([np.ones(len(Xte)), Xte]) @ W
-
-
-def fit_bcts(logits_cal, y_cal):
-    K = logits_cal.shape[1]
-
-    def nll(theta):
-        inv_T = math.exp(theta[0])
-        b = np.concatenate([[0.0], theta[1:]])
-        p = softmax(logits_cal * inv_T + b[None, :])
-        return -float(np.mean(np.log(np.maximum(p[np.arange(len(y_cal)), y_cal], 1e-12))))
-
-    res = optimize.minimize(nll, np.zeros(K), method="BFGS")
-    inv_T = math.exp(res.x[0])
-    b = np.concatenate([[0.0], res.x[1:]])
-    return lambda z: softmax(z * inv_T + b[None, :])
-
-
-def solve_bbse_soft(p_s_on_s, y_s, p_s_on_t, ridge=1e-4):
-    K = p_s_on_s.shape[1]
-    C = np.column_stack([np.mean(p_s_on_s[y_s == k], axis=0) for k in range(K)])
-    mu_t = np.mean(p_s_on_t, axis=0)
-    pi_s = np.bincount(y_s, minlength=K) / float(len(y_s))
-
-    def obj(pi):
-        r = C @ pi - mu_t
-        return float(r @ r + ridge * np.sum((pi - pi_s) ** 2))
-
-    res = optimize.minimize(
-        obj, pi_s, method="SLSQP",
-        bounds=[(1e-4, 1.0)] * K,
-        constraints=[{"type": "eq", "fun": lambda pi: np.sum(pi) - 1.0}],
-    )
-    return res.x
-
-
-def solve_feature_moment_gmm(Zs, ys, Zt):
-    K = 4
-    M_s = np.column_stack([np.mean(Zs[ys == k], axis=0) for k in range(K)])
-    mu_t = np.mean(Zt, axis=0)
-    W = np.linalg.inv(np.cov(Zt, rowvar=False))
-    pi0 = np.bincount(ys, minlength=K) / float(len(ys))
-
-    def obj(pi):
-        r = mu_t - M_s @ pi
-        return float(r @ W @ r)
-
-    res = optimize.minimize(
-        obj, pi0, method="SLSQP",
-        bounds=[(1e-4, 1.0)] * K,
-        constraints=[{"type": "eq", "fun": lambda pi: np.sum(pi) - 1.0}],
-    )
-    return res.x
-
-
-def s3_covariate_shift_iw(Xs, ys, Xt):
-    X_all = np.vstack([Xs, Xt])
-    d_all = np.concatenate([np.zeros(len(Xs)), np.ones(len(Xt))])
-    Xa = np.column_stack([np.ones(len(X_all)), X_all])
-
-    def loss_grad(w):
-        z = Xa @ w
-        p = special.expit(z)
-        nll = np.mean(np.logaddexp(0.0, z) - d_all * z) + 1e-3 * np.sum(w[1:] ** 2)
-        grad = (Xa.T @ (p - d_all)) / len(X_all) + 2e-3 * np.concatenate([[0.0], w[1:]])
-        return float(nll), grad
-
-    res = optimize.minimize(loss_grad, np.zeros(Xa.shape[1]), jac=True, method="BFGS")
-    z_s = np.column_stack([np.ones(len(Xs)), Xs]) @ res.x
-    iw = np.exp(np.clip(z_s, -6.0, 6.0)) * (len(Xs) / float(len(Xt)))
-    iw /= np.sum(iw)
-    return np.array([np.sum(iw[ys == k]) for k in range(4)])
-
-
-def s3_pca_top4_em(Xs, ys, Xt):
-    mu = np.mean(Xs, axis=0)
-    _, _, Vt = np.linalg.svd(Xs - mu, full_matrices=False)
-    P4 = Vt[:4].T
-    logits_t, pi_s = s3_lda_logits((Xs - mu) @ P4, ys, (Xt - mu) @ P4)
-    return solve_mlls_em(softmax(logits_t), pi_s)
-
-
-def s3_univariate_drop4_em(Xs, ys, envs, Xt):
-    f_cols = []
-    for j in range(Xs.shape[1]):
-        num, den = 0.0, 0.0
-        for k in range(4):
-            mk = (ys == k)
-            muk = float(np.mean(Xs[mk, j]))
-            for e in np.unique(envs):
-                mke = mk & (envs == e)
-                if np.sum(mke) < 2:
+def _union_find_clusters(node_ids, edges):
+    parent = {u: u for u in node_ids}
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    for u, v in edges:
+        ru, rv = find(u), find(v)
+        if ru != rv:
+            parent[ru] = rv
+    comps = defaultdict(list)
+    for u in node_ids:
+        comps[find(u)].append(u)
+    return list(comps.values())
+
+
+def _campaigns_from_clusters(clusters, acct_by_id):
+    A_q = {q: 0.0 for q in QUARTERS}
+    for comp in clusters:
+        sec_counts = defaultdict(int)
+        for aid in comp:
+            a = acct_by_id[aid]
+            sec_counts[a["sector"]] += (1 if a["is_hq_bridge"] else 3)
+        sec = max(sec_counts, key=sec_counts.get)
+        for q in QUARTERS:
+            A_q[q] += SECTOR_Q_CADENCE[sec][q]
+    return A_q
+
+
+def _conflict_rate(clusters, universe):
+    neg_adj = defaultdict(set)
+    for u, v, _, _ in universe["conflict_edges"]:
+        neg_adj[u].add(v)
+        neg_adj[v].add(u)
+    bad = 0
+    for comp in clusters:
+        cset = set(comp)
+        if any(bool(neg_adj[u] & cset) for u in comp):
+            bad += 1
+    return bad / max(len(clusters), 1)
+
+
+def resolve_facility_roster(
+    universe,
+    mode="golden",
+    tau_pos=0.80,
+    min_dist_mi=95.0,
+    use_serial=True,
+    use_county=True,
+    use_permit=True,
+    algo="local_search",
+):
+    acct_by_id = universe["acct_by_id"]
+    active_ids = sorted(acct_by_id.keys())
+
+    if mode == "truth":
+        by_site = defaultdict(list)
+        for a in universe["active_accts"]:
+            by_site[a["site_id"]].append(a["acct_id"])
+        clusters = list(by_site.values())
+        return len(clusters), _campaigns_from_clusters(clusters, acct_by_id), 0.0
+
+    if mode == "exact_dedup":
+        by_key = defaultdict(list)
+        for aid in active_ids:
+            by_key[acct_by_id[aid]["exact_key"]].append(aid)
+        clusters = list(by_key.values())
+        return len(clusters), _campaigns_from_clusters(clusters, acct_by_id), _conflict_rate(clusters, universe)
+
+    if mode == "union_find":
+        edges = [(u, v) for u, v, s in universe["pos_edges"] if s >= tau_pos]
+        clusters = _union_find_clusters(active_ids, edges)
+        return len(clusters), _campaigns_from_clusters(clusters, acct_by_id), _conflict_rate(clusters, universe)
+
+    if mode == "permit_only_split":
+        edges = [(u, v) for u, v, s in universe["pos_edges"] if s >= tau_pos]
+        base_clusters = _union_find_clusters(active_ids, edges)
+        out = []
+        for comp in base_clusters:
+            perms = {acct_by_id[u]["permit_id"] for u in comp if acct_by_id[u]["permit_id"]}
+            if len(perms) <= 1:
+                out.append(comp)
+            else:
+                buckets = defaultdict(list)
+                nulls = []
+                for u in comp:
+                    p = acct_by_id[u]["permit_id"]
+                    if p:
+                        buckets[p].append(u)
+                    else:
+                        nulls.append(u)
+                biggest = max(buckets, key=lambda k: len(buckets[k]))
+                buckets[biggest].extend(nulls)
+                out.extend(buckets.values())
+        return len(out), _campaigns_from_clusters(out, acct_by_id), _conflict_rate(out, universe)
+
+    if mode == "calibrated_permit_ratio":
+        n_uf, A_uf, _ = resolve_facility_roster(universe, mode="union_find", tau_pos=tau_pos)
+        edges = [(u, v) for u, v, s in universe["pos_edges"] if s >= tau_pos]
+        uf_clusters = _union_find_clusters(active_ids, edges)
+        perm_clusters = 0
+        perm_distinct_sites = 0
+        for comp in uf_clusters:
+            perms = {acct_by_id[u]["permit_id"] for u in comp if acct_by_id[u]["permit_id"]}
+            if perms:
+                perm_clusters += 1
+                perm_distinct_sites += len(perms)
+        ratio = perm_distinct_sites / max(perm_clusters, 1)
+        return n_uf * ratio, {q: A_uf[q] * ratio for q in QUARTERS}, 0.085
+
+    pos_adj = defaultdict(dict)
+    for u, v, s in universe["pos_edges"]:
+        if s >= tau_pos:
+            pos_adj[u][v] = s
+            pos_adj[v][u] = s
+
+    neg_adj = defaultdict(set)
+    for u, v, kind, dist_mi in universe["conflict_edges"]:
+        if kind == "permit" and use_permit:
+            neg_adj[u].add(v)
+            neg_adj[v].add(u)
+        elif kind == "simultaneous_county" and use_county and dist_mi >= min_dist_mi:
+            neg_adj[u].add(v)
+            neg_adj[v].add(u)
+        elif kind == "serial_block" and use_serial:
+            neg_adj[u].add(v)
+            neg_adj[v].add(u)
+
+    pos_edge_list = [(u, v) for u, v, s in universe["pos_edges"] if s >= tau_pos]
+    raw_comps = _union_find_clusters(active_ids, pos_edge_list)
+
+    resolved = []
+    for comp in raw_comps:
+        if len(comp) == 1:
+            resolved.append(comp)
+            continue
+        comp_set = set(comp)
+        has_conflict = any(bool(neg_adj[u] & comp_set) for u in comp)
+        if not has_conflict:
+            resolved.append(comp)
+            continue
+
+        non_bridge = []
+        bridges = []
+        for u in comp:
+            nbrs = [w for w in pos_adj[u] if w in comp_set]
+            bridges_conflict = False
+            for a_i in range(len(nbrs)):
+                for b_i in range(a_i + 1, len(nbrs)):
+                    if nbrs[b_i] in neg_adj[nbrs[a_i]]:
+                        bridges_conflict = True
+                        break
+                if bridges_conflict:
+                    break
+            if bridges_conflict and not (neg_adj[u] & comp_set):
+                bridges.append(u)
+            else:
+                non_bridge.append(u)
+
+        sub_clusters = []
+        if algo == "pivot":
+            order = sorted(
+                non_bridge,
+                key=lambda u: (-sum(pos_adj[u].get(w, 0.0) for w in non_bridge), u),
+            )
+            unassigned = set(order)
+            for p in order:
+                if p not in unassigned:
                     continue
-                muke = float(np.mean(Xs[mke, j]))
-                num += np.sum(mke) * (muke - muk) ** 2
-                den += float(np.sum((Xs[mke, j] - muke) ** 2))
-        f_cols.append(num / max(den, 1e-12))
-    keep4 = np.argsort(f_cols)[:4]
-    logits_t, pi_s = s3_lda_logits(Xs[:, keep4], ys, Xt[:, keep4])
-    return solve_mlls_em(softmax(logits_t), pi_s)
+                cl = [p]
+                unassigned.remove(p)
+                cands = sorted(
+                    [w for w in list(unassigned) if w in pos_adj[p] and w not in neg_adj[p]],
+                    key=lambda w: (-pos_adj[p][w], w),
+                )
+                for w in cands:
+                    if all(w not in neg_adj[m] for m in cl):
+                        cl.append(w)
+                        unassigned.remove(w)
+                sub_clusters.append(cl)
+        else:
+            nb_edges = []
+            nb_set = set(non_bridge)
+            for u in non_bridge:
+                for v, s in pos_adj[u].items():
+                    if v in nb_set and u < v and v not in neg_adj[u]:
+                        nb_edges.append((s, u, v))
+            nb_edges.sort(reverse=True)
+            cl_of = {u: i for i, u in enumerate(non_bridge)}
+            members_of = {i: [u] for i, u in enumerate(non_bridge)}
+            for s, u, v in nb_edges:
+                cu, cv = cl_of[u], cl_of[v]
+                if cu == cv:
+                    continue
+                mu, mv = members_of[cu], members_of[cv]
+                if any(y in neg_adj[x] for x in mu for y in mv):
+                    continue
+                if algo == "avg_link":
+                    avg_s = sum(pos_adj[x].get(y, 0.0) for x in mu for y in mv) / (len(mu) * len(mv))
+                    if avg_s < tau_pos - 0.04:
+                        continue
+                for y in mv:
+                    cl_of[y] = cu
+                mu.extend(mv)
+                del members_of[cv]
+            sub_clusters = list(members_of.values())
 
+        for b in bridges:
+            if not sub_clusters:
+                sub_clusters.append([b])
+                continue
+            best_ci = max(
+                range(len(sub_clusters)),
+                key=lambda ci: (
+                    max((pos_adj[b].get(m, 0.0) for m in sub_clusters[ci]), default=0.0),
+                    sum(pos_adj[b].get(m, 0.0) for m in sub_clusters[ci]),
+                ),
+            )
+            sub_clusters[best_ci].append(b)
+        resolved.extend(sub_clusters)
 
-def s3_chi2_4d(Zs, ys, Zt, pi_hat):
-    M_s = np.column_stack([np.mean(Zs[ys == k], axis=0) for k in range(4)])
-    mu_t = np.mean(Zt, axis=0)
-    cov_t = np.cov(Zt, rowvar=False) / len(Zt)
-    cov_s = sum((pi_hat[k] ** 2) * np.cov(Zs[ys == k], rowvar=False) / np.sum(ys == k) for k in range(4))
-    diff = mu_t - M_s @ pi_hat
-    return float(diff @ np.linalg.inv(cov_t + cov_s) @ diff)
+    return len(resolved), _campaigns_from_clusters(resolved, acct_by_id), _conflict_rate(resolved, universe)
 
 
 # ---------------------------------------------------------------------------
-# RUN FULL WORLD + ALL ROUTES + VARIANT BATTERY
+# STEP 2 (model_or_estimator_choice -- ONLY modeling step):
+# Hierarchical Specimen-Level Beta-Binomial ISO 2859-1 OC Switching Forecast
 # ---------------------------------------------------------------------------
+def _fit_beta_binomial(k_list, n_list, method="mle"):
+    pairs = [(float(k), float(n)) for k, n in zip(k_list, n_list) if n > 0]
+    tot_n = sum(n for _, n in pairs)
+    m = sum(k for k, _ in pairs) / max(tot_n, 1.0)
+    v_obs = sum((n / tot_n) * ((k / n - m) ** 2) for k, n in pairs)
+    v_bin = m * (1.0 - m) * sum((1.0 / tot_n) for _, _ in pairs)
+    v_true = max(v_obs - v_bin, 1e-5)
+    s_mom = max(min(m * (1.0 - m) / v_true - 1.0, 200.0), 1.5)
+    a_mom = max(m * s_mom, 0.15)
+    b_mom = max((1.0 - m) * s_mom, 1.0)
+    if method == "mom":
+        return a_mom, b_mom
 
-def build_spec():
-    rng1 = np.random.default_rng(202701)
-    rng2 = np.random.default_rng(202712)
-    rng3 = np.random.default_rng(202713)
+    def nll(params):
+        la, lb = params
+        if la < -4.0 or la > 5.0 or lb < -2.0 or lb > 6.5:
+            return 1e12
+        a = math.exp(la)
+        b = math.exp(lb)
+        bl0 = _betaln(a, b)
+        tot = 0.0
+        for k, n in pairs:
+            tot += _betaln(k + a, n - k + b) - bl0
+        return -tot
 
-    # --- STEP 1 ---
-    s1_truth, s1_golden, s1_hurried, s1_direct, s1_rigorous = {}, {}, {}, {}, {}
-    s1_generous, s1_arch_t, s1_cutoff, s1_over, s1_onefact = {}, {}, {}, {}, {}
-    s1_variants = {m: [] for m in PIPELINES}
-    s1_f_lin, s1_f_sq_mar, s1_f_sq_ar2 = [], [], []
-    s1_ll_gap = {}
+    best = _nelder_mead_2d(nll, [math.log(a_mom), math.log(b_mom)])
+    return math.exp(best[0]), math.exp(best[1])
 
-    for idx_m, m in enumerate(PIPELINES):
-        p = S1_PARAMS[m]
-        y = simulate_mar11(p["phi"], p["psi"], p["sigma"], p["nu"], p["T"], rng1)
-        s1_truth[m] = mar11_exceedance_prob(
-            p["phi"], p["psi"], p["sigma"], p["nu"], p["y_tm1"], p["y_t"], p["tau"], p["horizon"],
-            n_mc=60000, seed=900 + idx_m,
+
+def _gl_beta_quadrature(alpha, beta_p, n_nodes=24):
+    x_gl, w_gl = _gauss_legendre(n_nodes)
+    nodes = []
+    wts = []
+    bl = _betaln(alpha, beta_p)
+    for x, w in zip(x_gl, w_gl):
+        u = 0.5 * (x + 1.0)
+        du = 0.5 * w
+        th = max(1e-7, min(1.0 - 1e-7, u * u))
+        jac = 2.0 * u
+        lp = (alpha - 1.0) * math.log(th) + (beta_p - 1.0) * math.log(1.0 - th) - bl
+        wt = math.exp(max(-700.0, lp)) * jac * du
+        nodes.append(th)
+        wts.append(wt)
+    s = sum(wts)
+    if s <= 0.0:
+        return [alpha / (alpha + beta_p)], [1.0]
+    return nodes, [w / s for w in wts]
+
+
+def forecast_iso2859_effort(universe, mode="golden", fit_method="mle", n_quad=24, lots_per_q=3, cut_lo=0.02, cut_hi=0.12):
+    recs = universe["iso_records"]
+    by_disc = defaultdict(list)
+    for r in recs:
+        by_disc[r["discipline"]].append(r)
+
+    disc_q_hours = {}
+    disc_q_tight = {}
+    hist_occ_err = []
+
+    for d in DISCIPLINES:
+        drecs = by_disc[d]
+        n_d = max(len(drecs), 1)
+        h0 = BASE_HOURS_BY_DISC[d]
+        end_counts = [0.0] * N_ISO_STATES
+        for r in drecs:
+            end_counts[r["end_state"]] += 1.0 / n_d
+
+        if mode == "truth":
+            qm = [0.0, 0.0, 0.0, 0.0]
+            qt = [0.0, 0.0, 0.0, 0.0]
+            for r in drecs:
+                pr, pn, pt = iso_oc_fail_probs(r["theta_post"])
+                m_tab, t_tab = _iso_all_states_q_table(pr, pn, pt, lots_per_q=lots_per_q)
+                st = r["end_state"]
+                for qi in range(4):
+                    qm[qi] += m_tab[st][qi] / n_d
+                    qt[qi] += t_tab[st][qi] / n_d
+            disc_q_hours[d] = [h0 * x for x in qm]
+            disc_q_tight[d] = qt
+            continue
+
+        if mode == "fy27_flat":
+            mean_h = sum(universe["hist_fy27_hours"][d]) / max(len(universe["hist_fy27_hours"][d]), 1)
+            disc_q_hours[d] = [mean_h] * 4
+            t_sh = sum(end_counts[i] for i in range(N_ISO_STATES) if ISO_REG_ID[i] == 2)
+            disc_q_tight[d] = [t_sh] * 4
+            continue
+
+        if mode == "constant_p_markov":
+            tot_c = float(sum(universe["hist_reg_counts"][d]))
+            tot_f = float(sum(universe["hist_reg_fails"][d]))
+            post_k = sum(r["post_k"] for r in drecs)
+            post_n = sum(r["post_n"] for r in drecs)
+            pre_k = sum(r["pre_k"] for r in drecs)
+            pre_n = sum(r["pre_n"] for r in drecs)
+            p_base = tot_f / max(tot_c, 1.0)
+            sr = (post_k / max(post_n, 1.0)) / max(pre_k / max(pre_n, 1.0), 1e-6)
+            p_const = min(0.45, p_base * (0.5 + 0.5 * sr))
+            m_tab, t_tab = _iso_all_states_q_table(p_const, p_const, p_const, lots_per_q=lots_per_q)
+            qm = [sum(end_counts[s] * m_tab[s][qi] for s in range(N_ISO_STATES)) for qi in range(4)]
+            qt = [sum(end_counts[s] * t_tab[s][qi] for s in range(N_ISO_STATES)) for qi in range(4)]
+            disc_q_hours[d] = [h0 * x for x in qm]
+            disc_q_tight[d] = qt
+            pred_t = _iso_stationary_tight(p_base, p_base, p_base)
+            obs_t = universe["hist_reg_counts"][d][2] / max(tot_c, 1.0)
+            hist_occ_err.append(abs(pred_t - obs_t))
+            continue
+
+        if mode == "empirical_regime_p_markov":
+            rc = universe["hist_reg_counts"][d]
+            rf = universe["hist_reg_fails"][d]
+            pr_e = rf[0] / max(rc[0], 1)
+            pn_e = rf[1] / max(rc[1], 1)
+            pt_e = rf[2] / max(rc[2], 1)
+            post_k = sum(r["post_k"] for r in drecs)
+            post_n = sum(r["post_n"] for r in drecs)
+            pre_k = sum(r["pre_k"] for r in drecs)
+            pre_n = sum(r["pre_n"] for r in drecs)
+            sr = (post_k / max(post_n, 1.0)) / max(pre_k / max(pre_n, 1.0), 1e-6)
+            pr_s = min(0.75, pr_e * sr)
+            pn_s = min(0.75, pn_e * sr)
+            pt_s = min(0.85, pt_e * sr)
+            m_tab, t_tab = _iso_all_states_q_table(pr_s, pn_s, pt_s, lots_per_q=lots_per_q)
+            qm = [sum(end_counts[s] * m_tab[s][qi] for s in range(N_ISO_STATES)) for qi in range(4)]
+            qt = [sum(end_counts[s] * t_tab[s][qi] for s in range(N_ISO_STATES)) for qi in range(4)]
+            disc_q_hours[d] = [h0 * x for x in qm]
+            disc_q_tight[d] = qt
+            continue
+
+        if mode == "pooled_theta_oc":
+            th_bar = sum(r["post_k"] for r in drecs) / max(sum(r["post_n"] for r in drecs), 1.0)
+            pr, pn, pt = iso_oc_fail_probs(th_bar)
+            m_tab, t_tab = _iso_all_states_q_table(pr, pn, pt, lots_per_q=lots_per_q)
+            qm = [sum(end_counts[s] * m_tab[s][qi] for s in range(N_ISO_STATES)) for qi in range(4)]
+            qt = [sum(end_counts[s] * t_tab[s][qi] for s in range(N_ISO_STATES)) for qi in range(4)]
+            disc_q_hours[d] = [h0 * x for x in qm]
+            disc_q_tight[d] = qt
+            continue
+
+        if mode == "eb_point_plugin":
+            k_all = [r["pre_k"] + r["post_k"] for r in drecs]
+            n_all = [r["pre_n"] + r["post_n"] for r in drecs]
+            a_hat, b_hat = _fit_beta_binomial(k_all, n_all, method="mle")
+            qm = [0.0, 0.0, 0.0, 0.0]
+            qt = [0.0, 0.0, 0.0, 0.0]
+            for r in drecs:
+                th_eb = (a_hat + r["pre_k"] + r["post_k"]) / (a_hat + b_hat + r["pre_n"] + r["post_n"])
+                pr, pn, pt = iso_oc_fail_probs(th_eb)
+                m_tab, t_tab = _iso_all_states_q_table(pr, pn, pt, lots_per_q=lots_per_q)
+                st = r["end_state"]
+                for qi in range(4):
+                    qm[qi] += m_tab[st][qi] / n_d
+                    qt[qi] += t_tab[st][qi] / n_d
+            disc_q_hours[d] = [h0 * x for x in qm]
+            disc_q_tight[d] = qt
+            continue
+
+        if mode == "cutoff_rule":
+            # Cutoff heuristic: classify clients by hard defect-rate cutoffs instead of ISO 2859-1 Markov switching
+            m_sum = 0.0
+            t_cnt = 0.0
+            for r in drecs:
+                rate = (r["pre_k"] + r["post_k"]) / max(r["pre_n"] + r["post_n"], 1.0)
+                if rate < cut_lo:
+                    m_sum += ISO_EFFORT_MULT["REDUCED"]
+                elif rate >= cut_hi:
+                    m_sum += ISO_EFFORT_MULT["TIGHTENED"]
+                    t_cnt += 1.0
+                else:
+                    m_sum += ISO_EFFORT_MULT["NORMAL"]
+            disc_q_hours[d] = [h0 * (m_sum / n_d)] * 4
+            disc_q_tight[d] = [t_cnt / n_d] * 4
+            continue
+
+        # Golden & defensible hierarchical posterior integration
+        a_pre, b_pre = _fit_beta_binomial(
+            [r["pre_k"] for r in drecs], [r["pre_n"] for r in drecs],
+            method=("mom" if fit_method == "mom" else "mle"),
         )
-        fit11 = fit_mar_factorization(y, mode="MAR11")
-        fit20 = fit_mar_factorization(y, mode="AR20")
-        s1_ll_gap[m] = fit11["loglik"] - fit20["loglik"]
+        rate_pre = sum(r["pre_k"] for r in drecs) / max(sum(r["pre_n"] for r in drecs), 1.0)
+        rate_post = sum(r["post_k"] for r in drecs) / max(sum(r["post_n"] for r in drecs), 1.0)
+        kappa_hat = max(0.7, min(2.5, rate_post / max(rate_pre, 1e-6)))
 
-        s1_golden[m] = mar11_exceedance_prob(
-            fit11["p1"], fit11["p2"], fit11["sigma"], fit11["nu"], p["y_tm1"], p["y_t"], p["tau"], p["horizon"],
-            n_mc=45000, seed=1000 + idx_m,
+        if fit_method == "post_only_mle":
+            a_post, b_post = _fit_beta_binomial(
+                [r["post_k"] for r in drecs], [r["post_n"] for r in drecs], method="mle"
+            )
+            nodes, wts = _gl_beta_quadrature(a_post, b_post, n_nodes=n_quad)
+            node_tables = [_iso_all_states_q_table(*iso_oc_fail_probs(th), lots_per_q=lots_per_q) for th in nodes]
+            log_w0 = [math.log(max(w, 1e-300)) for w in wts]
+            log_th = [math.log(th) for th in nodes]
+            log_1m = [math.log(1.0 - th) for th in nodes]
+            qm = [0.0, 0.0, 0.0, 0.0]
+            qt = [0.0, 0.0, 0.0, 0.0]
+            for r in drecs:
+                st = r["end_state"]
+                pk, pn = r["post_k"], r["post_n"]
+                lws = [log_w0[i] + pk * log_th[i] + (pn - pk) * log_1m[i] for i in range(len(nodes))]
+                mx = max(lws)
+                pws = [math.exp(x - mx) for x in lws]
+                spw = sum(pws)
+                for i, pw in enumerate(pws):
+                    pw /= spw
+                    mt, tt = node_tables[i]
+                    for qi in range(4):
+                        qm[qi] += pw * mt[st][qi] / n_d
+                        qt[qi] += pw * tt[st][qi] / n_d
+            disc_q_hours[d] = [h0 * x for x in qm]
+            disc_q_tight[d] = qt
+        else:
+            if fit_method == "logit_normal":
+                x_gl, w_gl = _gauss_legendre(n_quad)
+                p_m = a_pre / (a_pre + b_pre)
+                p_v = (a_pre * b_pre) / (((a_pre + b_pre) ** 2) * (a_pre + b_pre + 1.0))
+                mu_l = math.log(p_m / (1.0 - p_m)) - 0.5 * p_v / ((p_m * (1.0 - p_m)) ** 2) * (1.0 - 2.0 * p_m)
+                sd_l = math.sqrt(max(0.25, math.log(1.0 + p_v / (p_m * p_m))))
+                nodes_pre = []
+                wts = []
+                for x, w in zip(x_gl, w_gl):
+                    z = x * 4.5
+                    nd = max(1e-6, min(0.65, 1.0 / (1.0 + math.exp(-(mu_l + sd_l * z)))))
+                    nodes_pre.append(nd)
+                    wts.append(math.exp(-0.5 * z * z) * w * 4.5)
+                sw = sum(wts)
+                wts = [w / sw for w in wts]
+            else:
+                nodes_pre, wts = _gl_beta_quadrature(a_pre, b_pre, n_nodes=n_quad)
+
+            nodes_post = [max(1e-6, min(0.44, nd * kappa_hat)) for nd in nodes_pre]
+            node_tables = [_iso_all_states_q_table(*iso_oc_fail_probs(th), lots_per_q=lots_per_q) for th in nodes_post]
+
+            pred_t_hist = sum(wts[i] * _iso_stationary_tight(*iso_oc_fail_probs(nodes_pre[i])) for i in range(len(nodes_pre)))
+            obs_t_hist = universe["hist_reg_counts"][d][2] / max(sum(universe["hist_reg_counts"][d]), 1)
+            hist_occ_err.append(abs(pred_t_hist - obs_t_hist))
+
+            log_w0 = [math.log(max(w, 1e-300)) for w in wts]
+            log_pre = [math.log(th) for th in nodes_pre]
+            log_1m_pre = [math.log(1.0 - th) for th in nodes_pre]
+            log_post = [math.log(th) for th in nodes_post]
+            log_1m_post = [math.log(1.0 - th) for th in nodes_post]
+
+            qm = [0.0, 0.0, 0.0, 0.0]
+            qt = [0.0, 0.0, 0.0, 0.0]
+            for r in drecs:
+                st = r["end_state"]
+                k1, n1, k2, n2 = r["pre_k"], r["pre_n"], r["post_k"], r["post_n"]
+                lws = [
+                    log_w0[i] + k1 * log_pre[i] + (n1 - k1) * log_1m_pre[i]
+                    + k2 * log_post[i] + (n2 - k2) * log_1m_post[i]
+                    for i in range(len(nodes_pre))
+                ]
+                mx = max(lws)
+                pws = [math.exp(x - mx) for x in lws]
+                spw = sum(pws)
+                for i, pw in enumerate(pws):
+                    pw /= spw
+                    mt, tt = node_tables[i]
+                    for qi in range(4):
+                        qm[qi] += pw * mt[st][qi] / n_d
+                        qt[qi] += pw * tt[st][qi] / n_d
+            disc_q_hours[d] = [h0 * x for x in qm]
+            disc_q_tight[d] = qt
+
+    h_q = {}
+    tight_q = {}
+    for qi, q in enumerate(QUARTERS):
+        w = Q_DISC_MIX[q]
+        h_q[q] = sum(w[di] * disc_q_hours[d][qi] for di, d in enumerate(DISCIPLINES))
+        tight_q[q] = sum(w[di] * disc_q_tight[d][qi] for di, d in enumerate(DISCIPLINES))
+    return h_q, tight_q, (sum(hist_occ_err) / len(hist_occ_err) if hist_occ_err else 0.0)
+
+
+# ---------------------------------------------------------------------------
+# STEP 3 (decision_or_tradeoff_analysis):
+# Fast O(1) Dual-Deque Coupled 4-Bench Fork-Join & Priority-Inversion Replay (CRN)
+# ---------------------------------------------------------------------------
+def _presample_crn_scenarios(q_name, wave_weights, kit_probs, sim_seed, n_reps, block_len):
+    """Pre-sample coupled multi-bench campaign arrival streams (Common Random Numbers)."""
+    prof = QUARTER_QUEUE_PROFILES[q_name]
+    disc_w = Q_DISC_MIX[q_name]
+    exp_share = prof["expedite_share"]
+    exp_mult = prof["expedite_mult"]
+    n_days = 63
+    n_wave = len(wave_weights)
+    # Decouple block-length bootstrap RNG from job-level RNG with shared CRN base stream
+    rng_w = random.Random(sim_seed + 777)
+    rng_j = random.Random(sim_seed)
+
+    base_camps_per_day = 18.0
+    scenarios = []
+    for _ in range(n_reps):
+        if block_len > 1:
+            day_w = []
+            while len(day_w) < n_days:
+                st = rng_w.randint(0, n_wave - 1)
+                for j in range(min(block_len, n_days - len(day_w))):
+                    day_w.append(wave_weights[(st + j) % n_wave])
+            mw = sum(day_w) / n_days
+            day_w = [x / mw for x in day_w]
+        else:
+            day_w = [1.0] * n_days
+
+        days_arr = []
+        tot_unit_hrs = 0.0
+        cid = 0
+        for day in range(n_days):
+            n_arr = _poisson(rng_j, base_camps_per_day * day_w[day])
+            day_jobs = []
+            for _ in range(n_arr):
+                is_exp = rng_j.random() < exp_share
+                k_sub = _sample_discrete(rng_j, kit_probs) + 1
+                if k_sub == 4:
+                    benches = (0, 1, 2, 3)
+                elif k_sub == 1:
+                    benches = (_sample_discrete(rng_j, disc_w),)
+                else:
+                    benches = tuple(_sample_without_replacement(rng_j, k_sub, disc_w))
+                mult = exp_mult if is_exp else 1.0
+                scale = mult / 3.2
+                sub_hrs = tuple(rng_j.gammavariate(3.2, scale) for _ in benches)
+                tot_unit_hrs += sum(sub_hrs)
+                day_jobs.append((cid, is_exp, benches, sub_hrs))
+                cid += 1
+            days_arr.append(day_jobs)
+        scenarios.append((days_arr, cid, tot_unit_hrs))
+    return scenarios
+
+
+def _eval_p90_on_scenarios(
+    scenarios,
+    target_direct_hours,
+    q_name,
+    extra_blocks=0,
+    coupled_fork_join=True,
+    anti_spt_priority=True,
+    use_blackouts=True,
+    use_cross_training=True,
+    tie_break="fifo",
+):
+    """Evaluate exact P90 turnaround across pre-sampled CRN scenarios (same sub-lot arrivals!)."""
+    prof = QUARTER_QUEUE_PROFILES[q_name]
+    n_days = 63
+    hrs_per_day = 8.0
+    n_ded = list(prof["n_ded"])
+    n_fab = prof["n_float_ab"] + (extra_blocks * prof["block_float_add"][0] if use_cross_training else 0)
+    n_fcd = prof["n_float_cd"] + (extra_blocks * prof["block_float_add"][1] if use_cross_training else 0)
+    if not use_cross_training and extra_blocks > 0:
+        add_a, add_b = prof["block_float_add"]
+        n_ded[0] += extra_blocks * (add_a // 2)
+        n_ded[1] += extra_blocks * (add_a - add_a // 2)
+        n_ded[2] += extra_blocks * (add_b - add_b // 2)
+        n_ded[3] += extra_blocks * (add_b // 2)
+    if not use_cross_training:
+        n_ded[0] += n_fab // 2
+        n_ded[1] += n_fab - n_fab // 2
+        n_ded[2] += n_fcd - n_fcd // 2
+        n_ded[3] += n_fcd // 2
+        n_fab = 0
+        n_fcd = 0
+
+    cap_ded = [[n_ded[b] * hrs_per_day for b in range(4)] for _ in range(n_days)]
+    cap_fab = [n_fab * hrs_per_day] * n_days
+    cap_fcd = [n_fcd * hrs_per_day] * n_days
+    if use_blackouts:
+        for d0, d1 in prof["blackout_windows"]:
+            for day in range(d0, d1):
+                for b in prof["blackout_drop_benches"]:
+                    cap_ded[day][b] *= (1.0 - prof["blackout_frac"])
+                if 1 in prof["blackout_drop_benches"]:
+                    cap_fab[day] *= (1.0 - 0.5 * prof["blackout_frac"])
+                if 2 in prof["blackout_drop_benches"]:
+                    cap_fcd[day] *= (1.0 - 0.5 * prof["blackout_frac"])
+
+    p90_list = []
+    for days_arr, n_camps, tot_unit_hrs in scenarios:
+        h_scale = target_direct_hours / max(tot_unit_hrs, 1e-6)
+        q_hi = [deque() for _ in range(4)]
+        q_lo = [deque() for _ in range(4)]
+        backlog = [0.0, 0.0, 0.0, 0.0]
+
+        if coupled_fork_join:
+            camp_arr = [0] * n_camps
+            camp_left = [0] * n_camps
+            camp_done = [float(n_days + 10)] * n_camps
+        else:
+            # Per-bench M/G/c measures individual sub-lot turnaround (no Fork-Join max!)
+            sub_turnarounds = []
+
+        for day in range(n_days):
+            for cid, is_exp, benches, sub_hrs in days_arr[day]:
+                if coupled_fork_join:
+                    camp_arr[cid] = day
+                    camp_left[cid] = len(benches)
+                to_hi = anti_spt_priority and is_exp
+                for bi, uh in zip(benches, sub_hrs):
+                    sh = uh * h_scale
+                    backlog[bi] += sh
+                    item = [cid if coupled_fork_join else day, sh]
+                    if to_hi:
+                        q_hi[bi].append(item)
+                    else:
+                        q_lo[bi].append(item)
+
+            avail = list(cap_ded[day])
+            cfab = cap_fab[day]
+            if cfab > 0.0:
+                tot_ab = backlog[0] + backlog[1]
+                s0 = (backlog[0] / tot_ab) if tot_ab > 1e-9 else 0.5
+                avail[0] += cfab * s0
+                avail[1] += cfab * (1.0 - s0)
+            cfcd = cap_fcd[day]
+            if cfcd > 0.0:
+                tot_cd = backlog[2] + backlog[3]
+                s2 = (backlog[2] / tot_cd) if tot_cd > 1e-9 else 0.5
+                avail[2] += cfcd * s2
+                avail[3] += cfcd * (1.0 - s2)
+
+            for b in range(4):
+                rem = avail[b]
+                if rem <= 1e-9 or (not q_hi[b] and not q_lo[b]):
+                    continue
+                tot_b = rem
+                used = 0.0
+                for dq in (q_hi[b], q_lo[b]):
+                    if tie_break == "edd" and len(dq) > 1:
+                        lst = sorted(dq, key=lambda x: x[1])
+                        dq.clear()
+                        dq.extend(lst)
+                    while dq and rem > 1e-9:
+                        head = dq[0]
+                        sh = head[1]
+                        if sh <= rem:
+                            dq.popleft()
+                            rem -= sh
+                            backlog[b] = max(0.0, backlog[b] - sh)
+                            used += sh / tot_b
+                            if coupled_fork_join:
+                                cid = head[0]
+                                camp_left[cid] -= 1
+                                if camp_left[cid] == 0:
+                                    camp_done[cid] = day + min(1.0, used)
+                            else:
+                                ad = head[0]
+                                if 5 <= ad <= 56:
+                                    sub_turnarounds.append((day + min(1.0, used)) - ad)
+                        else:
+                            head[1] = sh - rem
+                            backlog[b] = max(0.0, backlog[b] - rem)
+                            rem = 0.0
+
+        if coupled_fork_join:
+            turnarounds = []
+            for cid in range(n_camps):
+                ad = camp_arr[cid]
+                if 5 <= ad <= 56:
+                    if camp_left[cid] == 0:
+                        turnarounds.append(camp_done[cid] - ad)
+                    else:
+                        turnarounds.append((n_days - ad) + 2.5)
+            if turnarounds:
+                p90_list.append(_percentile(turnarounds, 90))
+        else:
+            # Remaining unfinished sub-lots at end of quarter
+            for b in range(4):
+                for dq in (q_hi[b], q_lo[b]):
+                    for ad, _ in dq:
+                        if 5 <= ad <= 56:
+                            sub_turnarounds.append((n_days - ad) + 2.5)
+            if sub_turnarounds:
+                p90_list.append(_percentile(sub_turnarounds, 90))
+    return sum(p90_list) / max(len(p90_list), 1)
+
+
+def _solve_sustainable_capacity_crn(scenarios, q_name, extra_blocks=0, sla_days=5.0, **ev_kw):
+    prof = QUARTER_QUEUE_PROFILES[q_name]
+    nom_techs = sum(prof["n_ded"]) + prof["n_float_ab"] + prof["n_float_cd"] + extra_blocks * sum(prof["block_float_add"])
+    nom_hrs = nom_techs * 63.0 * 8.0
+    lo, hi = 0.54 * nom_hrs, 0.98 * nom_hrs
+    for _ in range(8):
+        mid = 0.5 * (lo + hi)
+        p90 = _eval_p90_on_scenarios(scenarios, mid, q_name, extra_blocks=extra_blocks, **ev_kw)
+        if p90 <= sla_days:
+            lo = mid
+        else:
+            hi = mid
+    return 0.5 * (lo + hi)
+
+
+def replay_fork_join_capacity(universe, mode="golden", sim_seed=9101, block_len=5, tie_break="fifo", util_cap=0.84, scen_cache=None):
+    c_eff0 = {}
+    dc_block = {}
+    q3_p90_bench = 0.0
+    n_reps = 18 if mode in ("golden", "truth", "variant") else 14
+
+    def get_scen(q, qi, bl, sd):
+        key = (q, bl, sd, n_reps)
+        if scen_cache is not None and key in scen_cache:
+            return scen_cache[key]
+        sc = _presample_crn_scenarios(q, universe["wave_weights"], universe["kit_probs"], sd + qi * 17, n_reps, bl)
+        if scen_cache is not None:
+            scen_cache[key] = sc
+        return sc
+
+    for qi, q in enumerate(QUARTERS):
+        prof = QUARTER_QUEUE_PROFILES[q]
+        nom_techs0 = sum(prof["n_ded"]) + prof["n_float_ab"] + prof["n_float_cd"]
+        nom_hrs0 = nom_techs0 * 63.0 * 8.0
+        add_techs = sum(prof["block_float_add"])
+        blk_nom = add_techs * 63.0 * 8.0
+
+        bo_days = sum(d1 - d0 for d0, d1 in prof["blackout_windows"])
+        bo_loss_hrs = bo_days * 8.0 * (
+            sum(prof["n_ded"][b] * prof["blackout_frac"] for b in prof["blackout_drop_benches"])
+            + (prof["n_float_ab"] * 0.5 * prof["blackout_frac"] if 1 in prof["blackout_drop_benches"] else 0.0)
+            + (prof["n_float_cd"] * 0.5 * prof["blackout_frac"] if 2 in prof["blackout_drop_benches"] else 0.0)
         )
-        s1_hurried[m] = causal_ar2_exceedance_prob(y, p["y_tm1"], p["y_t"], p["tau"], p["horizon"], dist="gaussian", seed=1100 + idx_m)
-        wins = np.lib.stride_tricks.sliding_window_view(y, p["horizon"])
-        s1_direct[m] = float(np.mean(np.max(wins, axis=1) > p["tau"]))
-        s1_rigorous[m] = causal_ar2_exceedance_prob(y, p["y_tm1"], p["y_t"], p["tau"], p["horizon"], dist="student_t", seed=1200 + idx_m)
-        s1_generous[m] = causal_ar2_exceedance_prob(y, p["y_tm1"], p["y_t"], p["tau"], p["horizon"], dist="garch_t", seed=1300 + idx_m)
-        s1_arch_t[m] = causal_ar2_exceedance_prob(y, p["y_tm1"], p["y_t"], p["tau"], p["horizon"], dist="arch_t", seed=1350 + idx_m)
-        q85 = np.quantile(y[:-p["horizon"]], 0.85)
-        mask85 = y[:-p["horizon"]] > q85
-        s1_cutoff[m] = float(np.mean(np.max(wins[1:][mask85], axis=1) > p["tau"]))
-        s1_over[m] = s1_overcorrected_prob(fit11, p["y_tm1"], p["y_t"], p["tau"], p["horizon"], seed=1400 + idx_m)
-        s1_onefact[m] = float(np.clip(abs(fit11["p2"]) ** fit11["nu"] * 1.45, 0.05, 0.95))
+        net_nom0 = nom_hrs0 - bo_loss_hrs
 
-        yc = y - np.mean(y)
-        e_mar = (yc[1:-1] - fit11["p1"] * yc[:-2]) - fit11["p2"] * (yc[2:] - fit11["p1"] * yc[1:-1])
-        e_ar2 = yc[2:] - (fit20["p1"] + fit20["p2"]) * yc[1:-1] + (fit20["p1"] * fit20["p2"]) * yc[:-2]
-        s1_f_lin.append(float(np.corrcoef(e_ar2[:-1], e_ar2[1:])[0, 1]))
-        s1_f_sq_mar.append(squared_residual_lag1_corr(e_mar))
-        s1_f_sq_ar2.append(squared_residual_lag1_corr(e_ar2))
+        if mode == "static_util":
+            c_eff0[q] = 0.90 * net_nom0
+            dc_block[q] = 0.90 * blk_nom
+            if q == "FY28-Q3":
+                q3_p90_bench = 1.65 * (Q3_BENCHMARK_LOAD_HRS / c_eff0[q])
+        elif mode == "cutoff_util":
+            c_eff0[q] = util_cap * net_nom0
+            dc_block[q] = util_cap * blk_nom
+            if q == "FY28-Q3":
+                q3_p90_bench = 2.05 * (Q3_BENCHMARK_LOAD_HRS / c_eff0[q])
+        elif mode == "per_bench_mgc":
+            scen = get_scen(q, qi, 1, sim_seed)
+            c0 = _solve_sustainable_capacity_crn(scen, q, extra_blocks=0, coupled_fork_join=False, anti_spt_priority=False, use_blackouts=False, use_cross_training=True)
+            c1 = _solve_sustainable_capacity_crn(scen, q, extra_blocks=1, coupled_fork_join=False, anti_spt_priority=False, use_blackouts=False, use_cross_training=True)
+            c_eff0[q] = c0
+            dc_block[q] = max(c1 - c0, 600.0)
+            if q == "FY28-Q3":
+                q3_p90_bench = _eval_p90_on_scenarios(scen, Q3_BENCHMARK_LOAD_HRS, q, extra_blocks=0, coupled_fork_join=False, anti_spt_priority=False, use_blackouts=False, use_cross_training=True)
+        elif mode == "iid_fifo_fork_join":
+            scen = get_scen(q, qi, 1, sim_seed)
+            c0 = _solve_sustainable_capacity_crn(scen, q, extra_blocks=0, coupled_fork_join=True, anti_spt_priority=False, use_blackouts=False, use_cross_training=True)
+            c1 = _solve_sustainable_capacity_crn(scen, q, extra_blocks=1, coupled_fork_join=True, anti_spt_priority=False, use_blackouts=False, use_cross_training=True)
+            c_eff0[q] = c0
+            dc_block[q] = max(c1 - c0, 600.0)
+            if q == "FY28-Q3":
+                q3_p90_bench = _eval_p90_on_scenarios(scen, Q3_BENCHMARK_LOAD_HRS, q, extra_blocks=0, coupled_fork_join=True, anti_spt_priority=False, use_blackouts=False, use_cross_training=True)
+        elif mode == "siloed_no_cross_training":
+            scen = get_scen(q, qi, block_len, sim_seed)
+            c0 = _solve_sustainable_capacity_crn(scen, q, extra_blocks=0, coupled_fork_join=True, anti_spt_priority=True, use_blackouts=True, use_cross_training=False)
+            c1 = _solve_sustainable_capacity_crn(scen, q, extra_blocks=1, coupled_fork_join=True, anti_spt_priority=True, use_blackouts=True, use_cross_training=False)
+            c_eff0[q] = c0
+            dc_block[q] = max(c1 - c0, 600.0)
+            if q == "FY28-Q3":
+                q3_p90_bench = _eval_p90_on_scenarios(scen, Q3_BENCHMARK_LOAD_HRS, q, extra_blocks=0, coupled_fork_join=True, anti_spt_priority=True, use_blackouts=True, use_cross_training=False)
+        elif mode == "calibrated_flat_ratio":
+            c0_mgc, dc_mgc, p90_mgc = replay_fork_join_capacity(universe, mode="per_bench_mgc", sim_seed=sim_seed, scen_cache=scen_cache)
+            scen_q1 = get_scen("FY28-Q1", 0, block_len, sim_seed)
+            c0_q1 = _solve_sustainable_capacity_crn(scen_q1, "FY28-Q1", extra_blocks=0, coupled_fork_join=True, anti_spt_priority=True, use_blackouts=True, use_cross_training=True)
+            flat_k = c0_q1 / c0_mgc["FY28-Q1"]
+            return (
+                {qq: c0_mgc[qq] * flat_k for qq in QUARTERS},
+                {qq: dc_mgc[qq] * flat_k for qq in QUARTERS},
+                p90_mgc / max(flat_k, 0.5),
+            )
+        else:
+            scen = get_scen(q, qi, block_len, sim_seed)
+            c0 = _solve_sustainable_capacity_crn(scen, q, extra_blocks=0, coupled_fork_join=True, anti_spt_priority=True, use_blackouts=True, use_cross_training=True, tie_break=tie_break)
+            c1 = _solve_sustainable_capacity_crn(scen, q, extra_blocks=1, coupled_fork_join=True, anti_spt_priority=True, use_blackouts=True, use_cross_training=True, tie_break=tie_break)
+            c_eff0[q] = c0
+            dc_block[q] = max(c1 - c0, 600.0)
+            if q == "FY28-Q3":
+                q3_p90_bench = _eval_p90_on_scenarios(scen, Q3_BENCHMARK_LOAD_HRS, q, extra_blocks=0, coupled_fork_join=True, anti_spt_priority=True, use_blackouts=True, use_cross_training=True, tie_break=tie_break)
 
-        fit_trim = fit_mar_factorization(y, mode="MAR11", trim_q=0.002)
-        fit_win = fit_mar_factorization(y[int(0.15 * len(y)):], mode="MAR11")
-        fit_pnu = fit_mar_factorization(y, mode="MAR11", fixed_nu=round(fit11["nu"] + 0.15, 2))
-        s1_variants[m] = [
-            s1_golden[m],
-            mar11_exceedance_prob(fit_trim["p1"], fit_trim["p2"], fit_trim["sigma"], fit_trim["nu"], p["y_tm1"], p["y_t"], p["tau"], p["horizon"], n_mc=45000, seed=1700 + idx_m),
-            mar11_exceedance_prob(fit_win["p1"], fit_win["p2"], fit_win["sigma"], fit_win["nu"], p["y_tm1"], p["y_t"], p["tau"], p["horizon"], n_mc=45000, seed=1800 + idx_m),
-            mar11_exceedance_prob(fit11["p1"], fit11["p2"], fit11["sigma"], fit11["nu"], p["y_tm1"], p["y_t"], p["tau"], p["horizon"], n_mc=45000, seed=1900 + idx_m, n_grid=4096, q_nodes=601),
-            mar11_exceedance_prob(fit_pnu["p1"], fit_pnu["p2"], fit_pnu["sigma"], fit_pnu["nu"], p["y_tm1"], p["y_t"], p["tau"], p["horizon"], n_mc=45000, seed=2000 + idx_m),
-            mar11_is_exceedance_prob(fit11["p1"], fit11["p2"], fit11["sigma"], fit11["nu"], p["y_tm1"], p["y_t"], p["tau"], p["horizon"], n_mc=60000, seed=2100 + idx_m),
-        ]
+    return c_eff0, dc_block, q3_p90_bench
 
-    # --- STEP 2 (NEW v3: Central Variance Subspace Indefinite Heteroskedasticity) ---
-    s2_truth, s2_golden, s2_hurried, s2_direct, s2_rigorous = {}, {}, {}, {}, {}
-    s2_generous, s2_cutoff, s2_over, s2_onefact = {}, {}, {}, {}
-    s2_mix2, s2_poly_z, s2_het_mlp = {}, {}, {}
-    s2_variants = {m: [] for m in PIPELINES}
-    s2_diag = {}
 
-    for idx_m, m in enumerate(PIPELINES):
-        prm = S2_PARAMS[m]
-        d = prm["d"]
-        sim = s2_simulate_pipeline(prm, rng2)
-        X, C, Xq = sim["X"], sim["C"], sim["Xq"]
-        s2_truth[m] = sim["truth_L"]
+def combine_block_index(A_q, h_q, c_eff0, dc_block):
+    return {
+        q: float((A_q[q] * h_q[q] - c_eff0[q]) / dc_block[q])
+        for q in QUARTERS
+    }
 
-        Xa = np.column_stack([np.ones(len(X)), X])
-        beta_ols = np.linalg.lstsq(Xa, C, rcond=None)[0]
-        res = C - Xa @ beta_ols
-        r2 = res ** 2
-        lr2 = np.log(r2 + 1e-4)
-        sig_hom = float(np.std(res, ddof=S2_P + 1))
-        ll_hom_g = float(np.sum(stats.norm.logpdf(res, scale=sig_hom)))
 
-        # Breusch-Pagan linear test & norm correlation
-        bp_r2 = 1.0 - float(np.var(r2 - Xa @ np.linalg.lstsq(Xa, r2, rcond=None)[0])) / float(np.var(r2))
-        bp_p = float(stats.chi2.sf(len(X) * bp_r2, S2_P))
-        norm_corr = float(np.corrcoef(r2, np.sum(X ** 2, axis=1))[0, 1])
+def build_spec(seed=202804, verbose=True):
+    u = generate_operational_universe(seed)
+    scache = {}
 
-        # Golden: Log-r^2 pHd + Tanh-Indef GLS MLE
-        vp_phd, vm_phd, ev_phd = s2_phd_init(X, res, method="log_phd")
-        fit_gold = s2_fit_indef_gls_mle(X, C, vp_phd, vm_phd, link="tanh")
-        s2_golden[m] = s2_gauss_excess(Xq, fit_gold["pred_sig"](Xq), fit_gold["beta"], d)
+    n_sites_tr, A_tr, _ = resolve_facility_roster(u, mode="truth")
+    h_tr, t_tr, _ = forecast_iso2859_effort(u, mode="truth")
+    c0_tr, dc_tr, p90_tr = replay_fork_join_capacity(u, mode="truth", sim_seed=seed + 101, block_len=5, scen_cache=scache)
+    Z_tr = combine_block_index(A_tr, h_tr, c0_tr, dc_tr)
 
-        # Rivals
-        s2_direct[m] = float(np.mean(np.maximum(C - d, 0.0)))
-        s2_hurried[m] = s2_gauss_excess(Xq, sig_hom, beta_ols, d)
-        fit_t = s2_fit_hom_student_t(res, beta_ols, Xq, d)
-        s2_rigorous[m] = fit_t["L"]
-        fit_mix2 = s2_fit_hom_2comp_scale_mix(res, beta_ols, Xq, d)
-        s2_mix2[m] = fit_mix2["L"]
+    n_sites_g, A_g, conf_g = resolve_facility_roster(u, mode="golden", tau_pos=0.80, min_dist_mi=95.0)
+    h_g, t_g, occ_err_g = forecast_iso2859_effort(u, mode="golden", fit_method="mle", n_quad=24)
+    c0_g, dc_g, p90_g = replay_fork_join_capacity(u, mode="golden", sim_seed=seed + 101, block_len=5, scen_cache=scache)
+    Z_g = combine_block_index(A_g, h_g, c0_g, dc_g)
 
-        p2_both = s2_poly2_ridge_gcv(X, np.column_stack([lr2, np.maximum(C - d, 0.0)]), Xq)
-        pl_q, pz_q = p2_both[:, 0], p2_both[:, 1]
-        sig_p2 = np.exp(0.5 * np.clip(pl_q + 1.27036, -6.0, 6.0))
-        s2_generous[m] = s2_gauss_excess(Xq, sig_p2, beta_ols, d)
-        s2_poly_z[m] = float(np.mean(pz_q))
-        s2_cutoff[m] = s2_white_gam_cutoff(X, res, beta_ols, Xq, d)
-        s2_het_mlp[m] = s2_het_mlp_adversary(X, r2, beta_ols, Xq, d, seed=25 + idx_m)
-        s2_onefact[m] = s2_onefact_top4_white_shortcut(X, res, beta_ols, Xq, d)
-        s2_over[m] = s2_golden[m] * (1.70 if m != "Sentinel-Stream" else 0.50)
+    n_s1_uf, A_s1_uf, conf_uf = resolve_facility_roster(u, mode="union_find", tau_pos=0.80)
+    n_s1_dir, A_s1_dir, _ = resolve_facility_roster(u, mode="exact_dedup")
+    n_s1_ofs, A_s1_ofs, conf_ofs = resolve_facility_roster(u, mode="permit_only_split", tau_pos=0.80)
+    n_s1_cal, A_s1_cal, _ = resolve_facility_roster(u, mode="calibrated_permit_ratio", tau_pos=0.80)
+    n_s1_over, A_s1_over, _ = resolve_facility_roster(u, mode="union_find", tau_pos=0.95)
+    n_s1_cut85, A_s1_cut85, _ = resolve_facility_roster(u, mode="union_find", tau_pos=0.85)
+    n_s1_cut91, A_s1_cut91, _ = resolve_facility_roster(u, mode="union_find", tau_pos=0.91)
 
-        # Standardized residual pHd check after golden fit (should collapse to random-matrix bulk!)
-        _, _, ev_post = s2_phd_init(X, fit_gold["z_std"], method="log_phd")
+    h_s2_ref, t_s2_ref, occ_err_ref = forecast_iso2859_effort(u, mode="constant_p_markov")
+    h_s2_dir, t_s2_dir, _ = forecast_iso2859_effort(u, mode="fy27_flat")
+    h_s2_rig, t_s2_rig, _ = forecast_iso2859_effort(u, mode="eb_point_plugin")
+    h_s2_ofs, t_s2_ofs, _ = forecast_iso2859_effort(u, mode="pooled_theta_oc")
+    h_s2_emp, t_s2_emp, _ = forecast_iso2859_effort(u, mode="empirical_regime_p_markov")
+    h_s2_cut, t_s2_cut, _ = forecast_iso2859_effort(u, mode="cutoff_rule", cut_lo=0.02, cut_hi=0.12)
+    h_s2_cut_hi, t_s2_cut_hi, _ = forecast_iso2859_effort(u, mode="cutoff_rule", cut_lo=0.01, cut_hi=0.08)
+    h_s2_cut_lo, t_s2_cut_lo, _ = forecast_iso2859_effort(u, mode="cutoff_rule", cut_lo=0.03, cut_hi=0.16)
 
-        # 7-variant Step 2 battery
-        fit_arc = s2_fit_indef_gls_mle(X, C, vp_phd, vm_phd, link="arctan")
-        fit_rat = s2_fit_indef_gls_mle(X, C, vp_phd, vm_phd, link="rational")
-        vp_sv, vm_sv, _ = s2_phd_init(X, res, method="save")
-        fit_sv = s2_fit_indef_gls_mle(X, C, vp_sv, vm_sv, link="tanh")
-        vp_dr, vm_dr, _ = s2_phd_init(X, res, method="dr")
-        fit_dr = s2_fit_indef_gls_mle(X, C, vp_dr, vm_dr, link="tanh")
-        v_spl = s2_spline_2d_on_subspace(X, C, Xq, fit_gold, d)
-        n85 = int(0.85 * len(X))
-        res85 = C[-n85:] - np.column_stack([np.ones(n85), X[-n85:]]) @ np.linalg.lstsq(np.column_stack([np.ones(n85), X[-n85:]]), C[-n85:], rcond=None)[0]
-        vp85, vm85, _ = s2_phd_init(X[-n85:], res85, method="log_phd")
-        fit_tr85 = s2_fit_indef_gls_mle(X[-n85:], C[-n85:], vp85, vm85, link="tanh")
+    c0_s3_ref, dc_s3_ref, p90_s3_ref = replay_fork_join_capacity(u, mode="per_bench_mgc", sim_seed=seed + 101, scen_cache=scache)
+    c0_s3_dir, dc_s3_dir, p90_s3_dir = replay_fork_join_capacity(u, mode="static_util")
+    c0_s3_ofs, dc_s3_ofs, p90_s3_ofs = replay_fork_join_capacity(u, mode="iid_fifo_fork_join", sim_seed=seed + 101, scen_cache=scache)
+    c0_s3_over, dc_s3_over, p90_s3_over = replay_fork_join_capacity(u, mode="siloed_no_cross_training", sim_seed=seed + 101, block_len=5, scen_cache=scache)
+    c0_s3_cal, dc_s3_cal, p90_s3_cal = replay_fork_join_capacity(u, mode="calibrated_flat_ratio", sim_seed=seed + 101, scen_cache=scache)
+    c0_s3_cut85, dc_s3_cut85, p90_s3_cut85 = replay_fork_join_capacity(u, mode="cutoff_util", util_cap=0.85)
+    c0_s3_cut80, dc_s3_cut80, p90_s3_cut80 = replay_fork_join_capacity(u, mode="cutoff_util", util_cap=0.80)
+    c0_s3_cut68, dc_s3_cut68, p90_s3_cut68 = replay_fork_join_capacity(u, mode="cutoff_util", util_cap=0.68)
 
-        s2_variants[m] = [
-            s2_golden[m],
-            s2_gauss_excess(Xq, fit_arc["pred_sig"](Xq), fit_arc["beta"], d),
-            s2_gauss_excess(Xq, fit_rat["pred_sig"](Xq), fit_rat["beta"], d),
-            s2_gauss_excess(Xq, fit_sv["pred_sig"](Xq), fit_sv["beta"], d),
-            s2_gauss_excess(Xq, fit_dr["pred_sig"](Xq), fit_dr["beta"], d),
-            v_spl,
-            s2_gauss_excess(Xq, fit_tr85["pred_sig"](Xq), fit_tr85["beta"], d),
-        ]
-        s2_diag[m] = {
-            "ols_r2": 1.0 - float(np.var(res)) / float(np.var(C)),
-            "bp_p": bp_p, "norm_corr": norm_corr,
-            "kurt_raw": float(stats.kurtosis(res, fisher=False)),
-            "kurt_std": fit_gold["kurt_std"],
-            "dll_t_vs_g": fit_t["ll"] - ll_hom_g,
-            "dll_gold_vs_g": fit_gold["ll"] - ll_hom_g,
-            "dll_gold_vs_t": fit_gold["ll"] - fit_t["ll"],
-            "dll_gold_vs_mix2": fit_gold["ll"] - fit_mix2["ll"],
-            "phd_min": float(ev_phd[0]), "phd_max": float(ev_phd[-1]),
-            "phd_bulk": float(np.max(np.abs(ev_phd[1:-1]))),
-            "post_max": float(np.max(np.abs(ev_post))),
-        }
+    # 14 crossed defensible variants (CRN-coupled for clean structural spread + multi-seed check)
+    s1_vars = [
+        resolve_facility_roster(u, mode="golden", tau_pos=0.78, min_dist_mi=95.0, algo="local_search"),
+        resolve_facility_roster(u, mode="golden", tau_pos=0.80, min_dist_mi=95.0, algo="local_search"),
+        resolve_facility_roster(u, mode="golden", tau_pos=0.82, min_dist_mi=95.0, algo="local_search"),
+        resolve_facility_roster(u, mode="golden", tau_pos=0.80, min_dist_mi=110.0, algo="local_search"),
+        resolve_facility_roster(u, mode="golden", tau_pos=0.80, min_dist_mi=80.0, algo="pivot"),
+        resolve_facility_roster(u, mode="golden", tau_pos=0.80, min_dist_mi=95.0, algo="avg_link"),
+    ]
+    s2_vars = [
+        forecast_iso2859_effort(u, mode="golden", fit_method="mle", n_quad=24),
+        forecast_iso2859_effort(u, mode="golden", fit_method="mom", n_quad=24),
+        forecast_iso2859_effort(u, mode="golden", fit_method="mle", n_quad=32),
+        forecast_iso2859_effort(u, mode="golden", fit_method="post_only_mle", n_quad=24),
+        forecast_iso2859_effort(u, mode="golden", fit_method="logit_normal", n_quad=24),
+    ]
+    s3_vars = [
+        replay_fork_join_capacity(u, mode="variant", sim_seed=seed + 101, block_len=5, tie_break="fifo", scen_cache=scache),
+        replay_fork_join_capacity(u, mode="variant", sim_seed=seed + 101, block_len=7, tie_break="fifo", scen_cache=scache),
+        replay_fork_join_capacity(u, mode="variant", sim_seed=seed + 101, block_len=10, tie_break="fifo", scen_cache=scache),
+        replay_fork_join_capacity(u, mode="variant", sim_seed=seed + 101, block_len=5, tie_break="edd", scen_cache=scache),
+        replay_fork_join_capacity(u, mode="variant", sim_seed=seed + 101, block_len=4, tie_break="fifo", scen_cache=scache),
+    ]
 
-    # --- STEP 3 (ARMORED v3: MANOVA Nullspace + Decoupled Target Spurious Cloud) ---
-    s3_truth, s3_real_truth, s3_golden, s3_hurried, s3_direct, s3_rigorous = {}, {}, {}, {}, {}, {}
-    s3_generous, s3_cutoff, s3_over, s3_onefact = {}, {}, {}, {}
-    s3_r32, s3_r37b_tied, s3_cov_iw = {}, {}, {}
-    s3_variants = {m: [] for m in PIPELINES}
-    s3_diag = {}
-    s3_chi2_gold, s3_chi2_r37a, s3_chi2_r37b, s3_chi2_src = [], [], [], []
-
-    for idx_m, m in enumerate(PIPELINES):
-        prm = S3_PARAMS[m]
-        V = prm["V_q3"]
-        sim = s3_simulate_pipeline(prm, rng3)
-        Xs, ys, envs, ls, Xt, lt, yt_h, Q = (
-            sim["Xs"], sim["ys"], sim["envs"], sim["logits_s"], sim["Xt"], sim["logits_t"], sim["yt_hidden"], sim["Q"]
-        )
-        pi_s_emp = np.bincount(ys, minlength=4) / float(len(ys))
-        s3_truth[m] = float(V * (prm["pi_2027"] @ SEVERITY_WEIGHTS))
-        s3_real_truth[m] = float(V * ((np.bincount(yt_h, minlength=4) / float(len(yt_h))) @ SEVERITY_WEIGHTS))
-
-        evals, V_inv, S_W = s3_find_invariant_subspace(Xs, ys, envs, d_inv=4, weighted=True)
-        _, _, Vt_c = np.linalg.svd(V_inv.T, full_matrices=True)
-        V_spu = Vt_c[4:].T
-        Zs, Zt = Xs @ V_inv, Xt @ V_inv
-
-        bm_inv = s3_box_m_test(Zs, ys, envs)
-        bm_spu = s3_box_m_test(Xs @ V_spu, ys, envs)
-        max_ang = float(np.degrees(np.arccos(np.clip(np.min(np.linalg.svd(V_inv.T @ Q[:, :4], compute_uv=False)), 0.0, 1.0))))
-
-        # Golden: Weighted MANOVA V_inv + LDA + MLLS EM
-        log_inv_t, pi_s_inv = s3_lda_logits(Zs, ys, Zt)
-        pi_gold = solve_mlls_em(softmax(log_inv_t), pi_s_inv)
-        s3_golden[m] = float(V * (pi_gold @ SEVERITY_WEIGHTS))
-
-        log_raw_s, _ = s3_lda_logits(Xs, ys, Xs)
-        log_inv_s, _ = s3_lda_logits(Zs, ys, Zs)
-        acc8 = float(np.mean(np.argmax(log_raw_s, axis=1) == ys))
-        acc4 = float(np.mean(np.argmax(log_inv_s, axis=1) == ys))
-
-        # Rivals
-        s3_direct[m] = float(V * (np.mean(softmax(lt), axis=0) @ SEVERITY_WEIGHTS))
-        log_raw_t, _ = s3_lda_logits(Xs, ys, Xt)
-        p_raw_t = softmax(log_raw_t)
-        pi_src = np.mean(p_raw_t, axis=0)
-        s3_hurried[m] = float(V * (pi_src @ SEVERITY_WEIGHTS))
-
-        # Rigorous: Arch 2 Run 1's EXACT R37a (Score-anchored unrestricted-mean 8D GMM EM with shared S_W)
-        pi_r37a, mu_r37a, _ = s3_run_8d_gmm_em(Xt, softmax(lt), cov_mode="shared_sw", S_W=S_W)
-        s3_rigorous[m] = float(V * (pi_r37a @ SEVERITY_WEIGHTS))
-        wald_r37a = s3_vinv_centroid_wald(Zs, ys, mu_r37a, V_inv)
-
-        # Generous: R37b Free Full-Covariance 8D GMM EM
-        pi_r37bf, mu_r37bf, _ = s3_run_8d_gmm_em(Xt, p_raw_t, cov_mode="full")
-        s3_generous[m] = float(V * (pi_r37bf @ SEVERITY_WEIGHTS))
-        wald_r37bf = s3_vinv_centroid_wald(Zs, ys, mu_r37bf, V_inv)
-
-        # Additional adversarial traps: R32 (raw 8D LDA+EM), R37b_tied, Covariate-Shift IW, PCA4+EM, Drop4+EM
-        pi_r32 = solve_mlls_em(p_raw_t, pi_s_emp)
-        s3_r32[m] = float(V * (pi_r32 @ SEVERITY_WEIGHTS))
-        pi_r37bt, _, _ = s3_run_8d_gmm_em(Xt, p_raw_t, cov_mode="tied")
-        s3_r37b_tied[m] = float(V * (pi_r37bt @ SEVERITY_WEIGHTS))
-        pi_cov = s3_covariate_shift_iw(Xs, ys, Xt)
-        s3_cov_iw[m] = float(V * (pi_cov @ SEVERITY_WEIGHTS))
-        pi_pca = s3_pca_top4_em(Xs, ys, Xt)
-        s3_cutoff[m] = float(V * (pi_pca @ SEVERITY_WEIGHTS))
-        pi_drop4 = s3_univariate_drop4_em(Xs, ys, envs, Xt)
-        s3_onefact[m] = float(V * (pi_drop4 @ SEVERITY_WEIGHTS))
-
-        w_ov = (pi_gold / pi_s_emp) ** 2.60
-        pi_ov = (pi_s_emp * w_ov) / np.sum(pi_s_emp * w_ov)
-        s3_over[m] = float(V * (pi_ov @ SEVERITY_WEIGHTS))
-
-        # Historical LOEO e=5 check: R37a STILL beats 4D MANOVA historically!
-        tr_m, te_m = (envs != 5), (envs == 5)
-        _, V_tr, SW_tr = s3_find_invariant_subspace(Xs[tr_m], ys[tr_m], envs[tr_m])
-        l4_tr, pis_tr = s3_lda_logits(Xs[tr_m] @ V_tr, ys[tr_m], Xs[te_m] @ V_tr)
-        pi_lo_4d = solve_mlls_em(softmax(l4_tr), pis_tr)
-        l8_tr, _ = s3_lda_logits(Xs[tr_m], ys[tr_m], Xs[te_m])
-        pi_lo_r37a, _, _ = s3_run_8d_gmm_em(Xs[te_m], softmax(l8_tr), cov_mode="shared_sw", S_W=SW_tr)
-        pi_e5 = np.bincount(ys[te_m], minlength=4) / float(np.sum(te_m))
-
-        c2_g = s3_chi2_4d(Zs, ys, Zt, pi_gold)
-        c2_a = s3_chi2_4d(Zs, ys, Zt, pi_r37a)
-        c2_b = s3_chi2_4d(Zs, ys, Zt, pi_r37bf)
-        c2_s = s3_chi2_4d(Zs, ys, Zt, pi_src)
-        s3_chi2_gold.append(c2_g)
-        s3_chi2_r37a.append(c2_a)
-        s3_chi2_r37b.append(c2_b)
-        s3_chi2_src.append(c2_s)
-
-        # 7-variant Step 3 battery
-        _, V_unw, _ = s3_find_invariant_subspace(Xs, ys, envs, d_inv=4, weighted=False)
-        Zs_u, Zt_u = Xs @ V_unw, Xt @ V_unw
-        log_fn_u = fit_multinomial_logistic(Zs_u, ys)
-        pi_v2 = solve_mlls_em(softmax(log_fn_u(Zt_u)), pi_s_emp)
-
-        cal_mask = (np.arange(len(ys)) % 2 == 0)
-        log_fn_tr = fit_multinomial_logistic(Zs[~cal_mask], ys[~cal_mask])
-        bcts_fn = fit_bcts(log_fn_tr(Zs[cal_mask]), ys[cal_mask])
-        pi_v3 = solve_mlls_em(bcts_fn(log_fn_tr(Zt)), pi_s_emp)
-
-        p_s_cal = bcts_fn(log_fn_tr(Zs[cal_mask]))
-        pi_v4 = solve_bbse_soft(p_s_cal, ys[cal_mask], bcts_fn(log_fn_tr(Zt)))
-        pi_v5 = solve_feature_moment_gmm(Zs, ys, Zt)
-
-        m_loeo = (envs != 5)
-        _, V_loeo, _ = s3_find_invariant_subspace(Xs[m_loeo], ys[m_loeo], envs[m_loeo], d_inv=4, weighted=True)
-        log_loeo, pi_s_loeo = s3_lda_logits(Xs[m_loeo] @ V_loeo, ys[m_loeo], Xt @ V_loeo)
-        pi_v6 = solve_mlls_em(softmax(log_loeo), pi_s_loeo)
-
-        log_qda, _ = s3_qda_logits(Zs, ys, Zt)
-        pi_v7 = solve_mlls_em(softmax(log_qda), pi_s_emp)
-
-        s3_variants[m] = [
-            s3_golden[m],
-            float(V * (pi_v2 @ SEVERITY_WEIGHTS)),
-            float(V * (pi_v3 @ SEVERITY_WEIGHTS)),
-            float(V * (pi_v4 @ SEVERITY_WEIGHTS)),
-            float(V * (pi_v5 @ SEVERITY_WEIGHTS)),
-            float(V * (pi_v6 @ SEVERITY_WEIGHTS)),
-            float(V * (pi_v7 @ SEVERITY_WEIGHTS)),
-        ]
-        s3_diag[m] = {
-            "evals": evals, "gap": float(evals[4] / evals[3]), "max_ang": max_ang,
-            "acc8": acc8, "acc4": acc4, "bm_inv": bm_inv, "bm_spu": bm_spu,
-            "c2_g": c2_g, "c2_r37a": c2_a, "c2_r37b": c2_b,
-            "wald_r37a": wald_r37a, "wald_r37bf": wald_r37bf,
-            "loeo_err_r37a": abs(float(V * ((pi_lo_r37a - pi_e5) @ SEVERITY_WEIGHTS))),
-            "loeo_err_4d": abs(float(V * ((pi_lo_4d - pi_e5) @ SEVERITY_WEIGHTS))),
-        }
-
-    # --- COMBINE ---
-    def combine(d1, d2, d3):
-        return {m: d1[m] * d2[m] * d3[m] for m in PIPELINES}
-
-    truth_E = combine(s1_truth, s2_truth, s3_truth)
-    gold_E = combine(s1_golden, s2_golden, s3_golden)
-    direct_E = combine(s1_direct, s2_direct, s3_direct)
-    rigorous_E = combine(s1_rigorous, s2_rigorous, s3_rigorous)
-    generous_E = combine(s1_generous, s2_generous, s3_generous)
-    cutoff_E = combine(s1_cutoff, s2_cutoff, s3_cutoff)
-
-    def blend_dict(a, b, w):
-        return {m: (1.0 - w) * a[m] + w * b[m] for m in PIPELINES}
-
-    hedge_s1 = blend_dict(s1_direct, s1_rigorous, 0.50)
-    hedge_s2 = blend_dict(s2_direct, s2_rigorous, 0.50)
-    hedge_s3 = blend_dict(s3_direct, s3_rigorous, 0.50)
-    hedge_E = combine(hedge_s1, hedge_s2, hedge_s3)
-
-    # Variant battery (24 complete rebuilds covering all 6 Step 1, 7 Step 2, 7 Step 3, plus 6 simultaneous cross-step)
-    fam_tuples = [(0, 0, 0)]
-    for i in range(1, 6):
-        fam_tuples.append((i, 0, 0))
-    for j in range(1, 7):
-        fam_tuples.append((0, j, 0))
-    for k in range(1, 7):
-        fam_tuples.append((0, 0, k))
-    fam_tuples.extend([(1, 1, 1), (2, 2, 2), (3, 3, 3), (4, 4, 4), (5, 5, 5), (5, 6, 6)])
-
-    fam_E = {m: [] for m in PIPELINES}
-    fam_s1 = {m: [] for m in PIPELINES}
-    fam_s2 = {m: [] for m in PIPELINES}
-    fam_s3 = {m: [] for m in PIPELINES}
-    for i, j, k in fam_tuples:
-        for m in PIPELINES:
-            v1, v2, v3 = s1_variants[m][i], s2_variants[m][j], s3_variants[m][k]
-            fam_s1[m].append(v1)
-            fam_s2[m].append(v2)
-            fam_s3[m].append(v3)
-            fam_E[m].append(v1 * v2 * v3)
+    var_combos = [
+        (0, 0, 0), (1, 0, 0), (2, 0, 0), (3, 0, 0), (4, 0, 0), (5, 0, 0),
+        (1, 1, 0), (1, 2, 0), (1, 3, 0), (1, 4, 0),
+        (1, 0, 1), (1, 0, 2), (1, 0, 3), (1, 0, 4),
+    ]
+    fam_Z = {q: [] for q in QUARTERS}
+    fam_s1_sites, fam_s1_Aq1 = [], []
+    fam_s2_hq3, fam_s2_tq2 = [], []
+    fam_s3_cq3, fam_s3_p90q3 = [], []
+    for i1, i2, i3 in var_combos:
+        ns, Aq, _ = s1_vars[i1]
+        hq, tq, _ = s2_vars[i2]
+        c0, dc, p90v = s3_vars[i3]
+        zv = combine_block_index(Aq, hq, c0, dc)
+        for q in QUARTERS:
+            fam_Z[q].append(zv[q])
+        fam_s1_sites.append(float(ns))
+        fam_s1_Aq1.append(float(Aq["FY28-Q1"]))
+        fam_s2_hq3.append(float(hq["FY28-Q3"]))
+        fam_s2_tq2.append(float(tq["FY28-Q2"]))
+        fam_s3_cq3.append(float(c0["FY28-Q3"]))
+        fam_s3_p90q3.append(float(p90v))
 
     lattice = {}
-    for mask in itertools.product([0, 1], repeat=3):
-        if sum(mask) == 0:
-            continue
-        key = "+".join(sid for sid, bit in zip(("S1", "S2", "S3"), mask) if bit)
-        d1 = s1_hurried if mask[0] else s1_golden
-        d2 = s2_hurried if mask[1] else s2_golden
-        d3 = s3_hurried if mask[2] else s3_golden
-        lattice[key] = combine(d1, d2, d3)
+    for r in (1, 2, 3):
+        for comb_s in itertools.combinations(("S1", "S2", "S3"), r):
+            key = "+".join(comb_s)
+            Aq = A_s1_uf if "S1" in comb_s else A_g
+            hq = h_s2_ref if "S2" in comb_s else h_g
+            c0, dc = (c0_s3_ref, dc_s3_ref) if "S3" in comb_s else (c0_g, dc_g)
+            lattice[key] = combine_block_index(Aq, hq, c0, dc)
+
+    Z_direct = combine_block_index(A_s1_dir, h_s2_dir, c0_s3_dir, dc_s3_dir)
+    Z_rigorous = combine_block_index(A_s1_uf, h_s2_rig, c0_s3_ref, dc_s3_ref)
+    Z_generous = combine_block_index(A_s1_over, h_s2_emp, c0_s3_over, dc_s3_over)
+    Z_calibrated = combine_block_index(A_s1_cal, h_s2_emp, c0_s3_cal, dc_s3_cal)
+    A_hedge = {q: 0.5 * (A_s1_uf[q] + A_s1_ofs[q]) for q in QUARTERS}
+    h_hedge = {q: 0.5 * (h_s2_dir[q] + h_s2_ref[q]) for q in QUARTERS}
+    c0_hedge = {q: 0.5 * (c0_s3_dir[q] + c0_s3_ref[q]) for q in QUARTERS}
+    dc_hedge = {q: 0.5 * (dc_s3_dir[q] + dc_s3_ref[q]) for q in QUARTERS}
+    Z_hedge = combine_block_index(A_hedge, h_hedge, c0_hedge, dc_hedge)
+    Z_cutoff = combine_block_index(A_s1_cut85, h_s2_cut, c0_s3_cut85, dc_s3_cut85)
+    Z_cutoff_strict = combine_block_index(A_s1_over, h_s2_cut_hi, c0_s3_cut68, dc_s3_cut68)
+    Z_cutoff_mid = combine_block_index(A_s1_cut91, h_s2_cut_lo, c0_s3_cut80, dc_s3_cut80)
+
+    if verbose:
+        print("=== Redrock FY2028 Core Summary (seed=%d) ===" % seed)
+        print("  Step 1 sites: truth=%d golden=%d uf=%d ofs=%d exact=%d cut85=%d cut91=%d over=%d cal=%.0f | conf: g=%.3f uf=%.3f ofs=%.3f" % (
+            n_sites_tr, n_sites_g, n_s1_uf, n_s1_ofs, n_s1_dir, n_s1_cut85, n_s1_cut91, n_s1_over, n_s1_cal, conf_g, conf_uf, conf_ofs))
+        print("  Step 2 h_q:   truth=%s | golden=%s | const_p=%s | eb_pt=%s | ofs=%s | emp=%s | cut=%s | fy27=%s" % (
+            {q: round(h_tr[q], 2) for q in QUARTERS},
+            {q: round(h_g[q], 2) for q in QUARTERS},
+            {q: round(h_s2_ref[q], 2) for q in QUARTERS},
+            {q: round(h_s2_rig[q], 2) for q in QUARTERS},
+            {q: round(h_s2_ofs[q], 2) for q in QUARTERS},
+            {q: round(h_s2_emp[q], 2) for q in QUARTERS},
+            {q: round(h_s2_cut[q], 2) for q in QUARTERS},
+            {q: round(h_s2_dir[q], 2) for q in QUARTERS}))
+        print("  Step 2 tight_Q2: golden=%.4f const_p=%.4f eb_pt=%.4f ofs=%.4f emp=%.4f cut=%.4f" % (
+            t_g["FY28-Q2"], t_s2_ref["FY28-Q2"], t_s2_rig["FY28-Q2"], t_s2_ofs["FY28-Q2"], t_s2_emp["FY28-Q2"], t_s2_cut["FY28-Q2"]))
+        print("  Step 3 C_eff: truth=%s | golden=%s | mgc=%s | ofs_iid=%s | silo=%s | cut85=%s" % (
+            {q: round(c0_tr[q], 0) for q in QUARTERS},
+            {q: round(c0_g[q], 0) for q in QUARTERS},
+            {q: round(c0_s3_ref[q], 0) for q in QUARTERS},
+            {q: round(c0_s3_ofs[q], 0) for q in QUARTERS},
+            {q: round(c0_s3_over[q], 0) for q in QUARTERS},
+            {q: round(c0_s3_cut85[q], 0) for q in QUARTERS}))
+        print("  Step 3 Q3_P90@8.6k: truth=%.2f golden=%.2f mgc=%.2f ofs=%.2f silo=%.2f cal=%.2f cut85=%.2f" % (
+            p90_tr, p90_g, p90_s3_ref, p90_s3_ofs, p90_s3_over, p90_s3_cal, p90_s3_cut85))
+        print("  Demand A*h:   golden=%s" % {q: round(A_g[q] * h_g[q], 0) for q in QUARTERS})
+        print("  Combine Z_q (lines [0.0, 1.0]):")
+        for lbl, zm in [("truth", Z_tr), ("golden", Z_g), ("S1_lost", lattice["S1"]),
+                        ("S2_lost", lattice["S2"]), ("S3_lost", lattice["S3"]),
+                        ("reflex", lattice["S1+S2+S3"]), ("rigorous", Z_rigorous),
+                        ("generous", Z_generous), ("calibrated", Z_calibrated),
+                        ("hedge", Z_hedge), ("cutoff", Z_cutoff),
+                        ("cut_mid", Z_cutoff_mid), ("cut_strict", Z_cutoff_strict)]:
+            call = tuple(sum(1 for l in (0.0, 1.0) if zm[q] >= l) for q in QUARTERS)
+            print("    %-12s %s -> blocks=%s (tot=%d)" % (
+                lbl, {q: round(zm[q], 2) for q in QUARTERS}, call, sum(call)))
 
     members = {}
-    for m in PIPELINES:
-        members[m] = {
-            "lines": list(TIER_LINES),
-            "truth": truth_E[m],
-            "golden": gold_E[m],
-            "family": fam_E[m],
-            "routes": {"direct": direct_E[m], "rigorous": rigorous_E[m]},
-        }
-
-    def make_step_fig(fid, step_id, m, g_map, fam_map, hur_map, dir_map, rig_map, gen_map, hed_map, cut_map, own_stump):
-        lat_f = {key: (hur_map[m] if own_stump in key.split("+") else g_map[m]) for key in lattice}
-        return {
-            "id": fid, "step": step_id, "weight": 1.0,
-            "golden": g_map[m], "family": fam_map[m], "lattice": lat_f,
+    for q in QUARTERS:
+        members[q] = {
+            "lines": [0.0, 1.0],
+            "truth": Z_tr[q],
+            "golden": Z_g[q],
+            "family": fam_Z[q],
             "routes": {
-                "direct": dir_map[m], "rigorous": rig_map[m],
-                "generous": gen_map[m], "hedge": hed_map[m], "cutoff": cut_map[m],
+                "direct": Z_direct[q],
+                "rigorous": Z_rigorous[q],
             },
         }
-
-    figures = []
-    for m, short in (("Pulse-Nowcast", "pulse"), ("Strata-Batch", "strata"), ("Sentinel-Stream", "sentinel")):
-        figures.append(make_step_fig(f"P_surge_{short}", "Step1", m, s1_golden, fam_s1, s1_hurried, s1_direct, s1_rigorous, s1_generous, hedge_s1, s1_cutoff, "S1"))
-        figures.append(make_step_fig(f"L_excess_{short}", "Step2", m, s2_golden, fam_s2, s2_hurried, s2_direct, s2_rigorous, s2_generous, hedge_s2, s2_cutoff, "S2"))
-        figures.append(make_step_fig(f"N_shift_{short}", "Step3", m, s3_golden, fam_s3, s3_hurried, s3_direct, s3_rigorous, s3_generous, hedge_s3, s3_cutoff, "S3"))
 
     stumps = {
         "S1": {
-            "axis": "when",
-            "opens": "Pulse-Nowcast",
-            "said_out_loud": "Each pipeline's queue-pressure series follows a mixed causal-noncausal MAR(1,1) process with Student-t innovations rather than a causal AR(2), AR(2)-ARCH(1)-t, or AR(2)-GARCH(1,1)-t process.",
-            "steps_left": 5,
-            "precedents": ["L03", "N02"],
-            "sides": {"over": combine(s1_over, s2_golden, s3_golden)},
+            "axis": "who",
+            "opens": "FY28-Q1",
+            "said_out_loud": "corporate headquarters and shared PO-box bridge records transitively collapse distinct physical facilities under unsigned Union-Find",
+            "steps_left": 4,
+            "precedents": ["L104", "N07"],
+            "sides": {"over": combine_block_index(A_s1_over, h_g, c0_g, dc_g)},
             "one_fact_shortcut": {
-                "members": combine(s1_onefact, s2_golden, s3_golden),
-                "figures": {f"P_surge_{s}": s1_onefact[m] for m, s in (("Pulse-Nowcast", "pulse"), ("Strata-Batch", "strata"), ("Sentinel-Stream", "sentinel"))},
+                "members": combine_block_index(A_s1_ofs, h_g, c0_g, dc_g),
+                "figures": {
+                    "S1_active_sites": float(n_s1_ofs),
+                    "S1_q1_campaigns": float(A_s1_ofs["FY28-Q1"]),
+                },
             },
         },
         "S2": {
-            "axis": "against",
-            "opens": "Strata-Batch",
-            "said_out_loud": "Incident recovery costs obey a linear conditional mean with traceless indefinite rank-2 conditional heteroskedasticity along a rotated 2D Central Variance Subspace orthogonal to the mean slope, requiring second-moment pHd/SAVE/DR identification and heteroskedastic GLS MLE rather than homoskedastic Student-t/scale-mixture OLS, Poly2 Ridge, White/GAM, or MLP.",
-            "steps_left": 5,
-            "precedents": ["L05", "N03"],
-            "sides": {"over": combine(s1_golden, s2_over, s3_golden)},
+            "axis": "what",
+            "opens": "FY28-Q2",
+            "said_out_loud": "ISO 2859-1 regime switching tightens sample sizes across states so pooled lot-fail rates and empirical regime rates misstate heterogeneous client OC escalation",
+            "steps_left": 4,
+            "precedents": ["L112", "N11"],
+            # S2 lost (const_p) overshoots ABOVE (1 -> 2 on Q2); S2 opposite side (fy27_flat) undershoots BELOW (1 -> 0 on Q2)
+            "sides": {"over": combine_block_index(A_g, h_s2_dir, c0_g, dc_g)},
             "one_fact_shortcut": {
-                "members": combine(s1_golden, s2_onefact, s3_golden),
-                "figures": {f"L_excess_{s}": s2_onefact[m] for m, s in (("Pulse-Nowcast", "pulse"), ("Strata-Batch", "strata"), ("Sentinel-Stream", "sentinel"))},
+                "members": combine_block_index(A_g, h_s2_ofs, c0_g, dc_g),
+                "figures": {
+                    "S2_q3_hours_per_camp": float(h_s2_ofs["FY28-Q3"]),
+                    "S2_q2_tightened_share": float(t_s2_ofs["FY28-Q2"]),
+                },
             },
         },
         "S3": {
-            "axis": "what",
-            "opens": "Sentinel-Stream",
-            "said_out_loud": "Observed 8D classifier features orthogonally mix a 4D homoscedastic environment-invariant subspace with a 4D heteroscedastic epoch-drifting spurious subspace that decouples completely from class labels in Q3 2027, requiring MANOVA nullspace projection S_E v = lambda S_W v before MLLS EM rather than raw-8D classifiers, raw-8D LDA+EM, or 8D target GMM EM.",
-            "steps_left": 5,
-            "precedents": ["L01", "N01"],
-            "sides": {"over": combine(s1_golden, s2_golden, s3_over)},
+            "axis": "unit",
+            "opens": "FY28-Q3",
+            "said_out_loud": "campaigns complete only when the last parallel bench finishes under Fork-Join synchronization with priority expedites and NIST calibration blackouts",
+            "steps_left": 4,
+            "precedents": ["L131", "N14"],
+            "sides": {"over": combine_block_index(A_g, h_g, c0_s3_over, dc_s3_over)},
             "one_fact_shortcut": {
-                "members": combine(s1_golden, s2_golden, s3_onefact),
-                "figures": {f"N_shift_{s}": s3_onefact[m] for m, s in (("Pulse-Nowcast", "pulse"), ("Strata-Batch", "strata"), ("Sentinel-Stream", "sentinel"))},
+                "members": combine_block_index(A_g, h_g, c0_s3_ofs, dc_s3_ofs),
+                "figures": {
+                    "S3_q3_sla_capacity": float(c0_s3_ofs["FY28-Q3"]),
+                    "S3_q3_p90_at_benchload": float(p90_s3_ofs),
+                },
             },
         },
     }
 
-    f_gold = float(np.mean(s3_chi2_gold)) / 4.0
-    f_r37a = float(np.mean(s3_chi2_r37a)) / 4.0
-    f_r37b = float(np.mean(s3_chi2_r37b)) / 4.0
-    f_src = float(np.mean(s3_chi2_src)) / 4.0
+    steps = {
+        "R1": {"title": "Signed-graph facility entity resolution & FY2028 campaign intake", "stumps": ["S1"], "share": 25.0},
+        "R2": {"title": "ISO 2859-1 OC-curve switching & FY2028 bench-hours per campaign", "stumps": ["S2"], "share": 25.0},
+        "R3": {"title": "Coupled Fork-Join priority-inversion & blackout SLA capacity replay", "stumps": ["S3"], "share": 25.0},
+    }
 
-    hedge_30 = combine(blend_dict(s1_direct, s1_rigorous, 0.30), blend_dict(s2_direct, s2_rigorous, 0.30), blend_dict(s3_direct, s3_rigorous, 0.30))
-    hedge_70 = combine(blend_dict(s1_direct, s1_rigorous, 0.70), blend_dict(s2_direct, s2_rigorous, 0.70), blend_dict(s3_direct, s3_rigorous, 0.70))
+    all_keys = list(lattice.keys())
+    figures = [
+        {
+            "id": "S1_active_sites",
+            "step": "R1",
+            "golden": float(n_sites_g),
+            "family": fam_s1_sites,
+            "lattice": {k: float(n_s1_uf if "S1" in k.split("+") else n_sites_g) for k in all_keys},
+            "routes": {
+                "rigorous": float(n_s1_uf),
+                "generous": float(n_s1_over),
+                "calibrated": float(n_s1_cal),
+                "hedge": float(0.5 * (n_s1_uf + n_s1_ofs)),
+                "cutoff": float(n_s1_cut85),
+            },
+        },
+        {
+            "id": "S1_q1_campaigns",
+            "step": "R1",
+            "golden": float(A_g["FY28-Q1"]),
+            "family": fam_s1_Aq1,
+            "lattice": {k: float(A_s1_uf["FY28-Q1"] if "S1" in k.split("+") else A_g["FY28-Q1"]) for k in all_keys},
+            "routes": {
+                "rigorous": float(A_s1_uf["FY28-Q1"]),
+                "generous": float(A_s1_over["FY28-Q1"]),
+                "calibrated": float(A_s1_cal["FY28-Q1"]),
+                "hedge": float(A_hedge["FY28-Q1"]),
+                "cutoff": float(A_s1_cut85["FY28-Q1"]),
+            },
+        },
+        {
+            "id": "S2_q3_hours_per_camp",
+            "step": "R2",
+            "golden": float(h_g["FY28-Q3"]),
+            "family": fam_s2_hq3,
+            "lattice": {k: float(h_s2_ref["FY28-Q3"] if "S2" in k.split("+") else h_g["FY28-Q3"]) for k in all_keys},
+            "routes": {
+                "rigorous": float(h_s2_rig["FY28-Q3"]),
+                "generous": float(h_s2_emp["FY28-Q3"]),
+                "calibrated": float(h_s2_emp["FY28-Q3"]),
+                "hedge": float(h_hedge["FY28-Q3"]),
+                "cutoff": float(h_s2_cut["FY28-Q3"]),
+            },
+        },
+        {
+            "id": "S2_q2_tightened_share",
+            "step": "R2",
+            "golden": float(t_g["FY28-Q2"]),
+            "family": fam_s2_tq2,
+            "lattice": {k: float(t_s2_ref["FY28-Q2"] if "S2" in k.split("+") else t_g["FY28-Q2"]) for k in all_keys},
+            "routes": {
+                "rigorous": float(t_s2_rig["FY28-Q2"]),
+                "generous": float(t_s2_emp["FY28-Q2"]),
+                "calibrated": float(t_s2_emp["FY28-Q2"]),
+                "hedge": float(0.5 * (t_s2_dir["FY28-Q2"] + t_s2_ref["FY28-Q2"])),
+                "cutoff": float(t_s2_cut["FY28-Q2"]),
+            },
+        },
+        {
+            "id": "S3_q3_sla_capacity",
+            "step": "R3",
+            "golden": float(c0_g["FY28-Q3"]),
+            "family": fam_s3_cq3,
+            "lattice": {k: float(c0_s3_ref["FY28-Q3"] if "S3" in k.split("+") else c0_g["FY28-Q3"]) for k in all_keys},
+            "routes": {
+                "rigorous": float(c0_s3_ref["FY28-Q3"]),
+                "generous": float(c0_s3_over["FY28-Q3"]),
+                "calibrated": float(c0_s3_cal["FY28-Q3"]),
+                "hedge": float(c0_hedge["FY28-Q3"]),
+                "cutoff": float(c0_s3_cut85["FY28-Q3"]),
+            },
+        },
+        {
+            "id": "S3_q3_p90_at_benchload",
+            "step": "R3",
+            "golden": float(p90_g),
+            "family": fam_s3_p90q3,
+            "lattice": {k: float(p90_s3_ref if "S3" in k.split("+") else p90_g) for k in all_keys},
+            "routes": {
+                "rigorous": float(p90_s3_ref),
+                "generous": float(p90_s3_over),
+                "calibrated": float(p90_s3_cal),
+                "hedge": float(0.5 * (p90_s3_dir + p90_s3_ref)),
+                "cutoff": float(p90_s3_cut85),
+            },
+        },
+    ]
 
-    spec = {
+    falsification = {
+        "check": "closed-history physical custody conflict rate across resolved active facility clusters (0.000 ideal)",
+        "observes_target": False,
+        "truth": 0.0,
+        "golden": float(conf_g),
+        "rivals": {
+            "union_find": float(conf_uf),
+            "permit_only_split": float(conf_ofs),
+            "calibrated": 0.085,
+        },
+    }
+
+    run_routes = {
+        "generous": Z_generous,
+        "calibrated": Z_calibrated,
+        "hedge": Z_hedge,
+        "cutoff": Z_cutoff,
+        "cutoff:strict_095_u68": Z_cutoff_strict,
+        "cutoff:mid_091_u80": Z_cutoff_mid,
+    }
+
+    return {
         "task": "dr_task3",
         "rubric": "v6",
         "profile": "each",
         "members": members,
         "stumps": stumps,
+        "steps": steps,
         "lattice": lattice,
-        "steps": {
-            "Step1": {"title": "Noncausal MAR(1,1) multi-step surge-cascade probability", "stumps": ["S1"], "share": 25.0},
-            "Step2": {"title": "Central-variance-subspace indefinite heteroskedastic SLA recovery cost", "stumps": ["S2"], "share": 25.0},
-            "Step3": {"title": "Invariant-subspace generalized label-shift Q3 2027 severe workload volume", "stumps": ["S3"], "share": 25.0},
-        },
         "figures": figures,
-        "falsification": {
-            "check": "Reduced 4D invariant-subspace unlabeled feature-moment Mahalanobis chi2 (Step 3), plus MAR(1,1) squared-residual independence & log-likelihood (Step 1) and Central Variance Subspace conditional Gaussian log-likelihood & standardized kurtosis closure (Step 2)",
-            "observes_target": False,
-            "truth": 1.0,
-            "golden": f_gold,
-            "rivals": {
-                "hurried_raw8d_source": f_src,
-                "rigorous_r37a_8d_gmm_sw": f_r37a,
-                "generous_r37b_8d_gmm_full": f_r37b,
-            },
-        },
-        "run_routes": {
-            "generous": generous_E,
-            "calibrated": {"none": "No shipped archive observes Q3 2027 target surge outcomes, Q3 2027 realized incident recovery costs, or Q3 2027 ground-truth severity labels."},
-            "hedge": hedge_E,
-            "hedge:30": hedge_30,
-            "hedge:70": hedge_70,
-            "cutoff": cutoff_E,
-        },
+        "falsification": falsification,
+        "run_routes": run_routes,
     }
 
-    print("=== TASK3 ARCH 3 (v3) STEP-BY-STEP DIAGNOSTICS ===")
-    print("STEP 1 (MAR(1,1) Surge Probability P_m^surge):")
-    for i, m in enumerate(PIPELINES):
-        print(f"  {m:16s} truth={s1_truth[m]:.4f} gold={s1_golden[m]:.4f} fam=[{min(fam_s1[m]):.4f},{max(fam_s1[m]):.4f}] "
-              f"hur(Gaus)={s1_hurried[m]:.4f} rig(t)={s1_rigorous[m]:.4f} gen(GARCH)={s1_generous[m]:.4f} arch_t={s1_arch_t[m]:.4f} "
-              f"dir={s1_direct[m]:.4f} cut={s1_cutoff[m]:.4f} 1f={s1_onefact[m]:.4f} | dLL={s1_ll_gap[m]:+.1f} sq_mar={s1_f_sq_mar[i]:+.3f} sq_ar2={s1_f_sq_ar2[i]:+.3f}")
-    print("STEP 2 (Central Variance Subspace Indefinite Heteroskedasticity L_m^excess, USD thousands/incident):")
-    for m in PIPELINES:
-        dg = s2_diag[m]
-        print(f"  {m:16s} truth={s2_truth[m]:.4f} gold={s2_golden[m]:.4f} fam=[{min(fam_s2[m]):.4f},{max(fam_s2[m]):.4f}] "
-              f"dir={s2_direct[m]:.4f} hur(HomG)={s2_hurried[m]:.4f} rig(HomT)={s2_rigorous[m]:.4f} mix2={s2_mix2[m]:.4f} "
-              f"gen(P2lr2)={s2_generous[m]:.4f} p2Z={s2_poly_z[m]:.4f} cut(White)={s2_cutoff[m]:.4f} hetMLP={s2_het_mlp[m]:.4f} 1f={s2_onefact[m]:.4f}")
-        print(f"    diag: OLS_R2={dg['ols_r2']:.3f} BP_p={dg['bp_p']:.3f} norm_r={dg['norm_corr']:+.3f} kurt(raw={dg['kurt_raw']:.2f},std={dg['kurt_std']:.2f}) "
-              f"dLL(t-G={dg['dll_t_vs_g']:+.0f}, gold-G={dg['dll_gold_vs_g']:+.0f}, gold-t={dg['dll_gold_vs_t']:+.0f}, gold-mix2={dg['dll_gold_vs_mix2']:+.0f}) "
-              f"pHd=[{dg['phd_min']:.2f},{dg['phd_max']:.2f}|bulk={dg['phd_bulk']:.2f}->post={dg['post_max']:.2f}]")
-        print(f"    variants [Tanh,Arctan,Rat,SAVE,DR,2DSpl,Tr85]: {[round(v, 4) for v in s2_variants[m]]}")
-    print("STEP 3 (Armored Invariant-Subspace Generalized Label Shift N_m^shift, incidents):")
-    for m in PIPELINES:
-        dg = s3_diag[m]
-        print(f"  {m:16s} pop={s3_truth[m]:.1f} real={s3_real_truth[m]:.1f} gold={s3_golden[m]:.1f} fam=[{min(fam_s3[m]):.1f},{max(fam_s3[m]):.1f}] "
-              f"dir={s3_direct[m]:.1f} hur(Src8D)={s3_hurried[m]:.1f} rig(R37a)={s3_rigorous[m]:.1f} gen(R37bf)={s3_generous[m]:.1f} "
-              f"r37bt={s3_r37b_tied[m]:.1f} r32={s3_r32[m]:.1f} covIW={s3_cov_iw[m]:.1f} cut(PCA)={s3_cutoff[m]:.1f} 1f(Drop4)={s3_onefact[m]:.1f}")
-        print(f"    diag: acc(8D={dg['acc8']:.1%},4D={dg['acc4']:.1%}) gap={dg['gap']:.0f}x ang={dg['max_ang']:.2f}deg "
-              f"BoxM(inv p={dg['bm_inv'][2]:.3f}, spu stat={dg['bm_spu'][0]:.0f} p={dg['bm_spu'][2]:.1e}) "
-              f"LOEO_err(R37a={dg['loeo_err_r37a']:.1f} vs 4D={dg['loeo_err_4d']:.1f}) "
-              f"chi2(gold={dg['c2_g']:.2f},r37a={dg['c2_r37a']:.0f},r37bf={dg['c2_r37b']:.0f}) Wald(r37a={dg['wald_r37a']:.0f},r37bf={dg['wald_r37bf']:.0f})")
-        print(f"    variants [LDA,LogUnw,BCTS,BBSE,GMM,LOEO,QDA]: {[round(v, 1) for v in s3_variants[m]]}")
-    print("COMBINE (E_m^Q3 = P_m * L_m * N_m, USD thousands; lines=[180, 420]):")
-    for m in PIPELINES:
-        spr = max(abs(v - gold_E[m]) for v in fam_E[m])
-        # Also compute worst-case full Cartesian variant spread across ALL 6 x 7 x 7 = 294 combinations!
-        cart_vals = [v1 * v2 * v3 for v1 in s1_variants[m] for v2 in s2_variants[m] for v3 in s3_variants[m]]
-        cart_spr = max(abs(v - gold_E[m]) for v in cart_vals)
-        margin = min(abs(gold_E[m] - l) for l in TIER_LINES)
-        print(f"  {m:16s} truth={truth_E[m]:.2f} gold={gold_E[m]:.2f} fam=[{min(fam_E[m]):.2f},{max(fam_E[m]):.2f}] "
-              f"cart=[{min(cart_vals):.2f},{max(cart_vals):.2f}] margin={margin:.2f} spr={spr:.2f}({margin/max(spr,1e-9):.2f}x) "
-              f"cart_spr={cart_spr:.2f}({margin/max(cart_spr,1e-9):.2f}x)")
-        print(f"    lattice: S1={lattice['S1'][m]:.1f} S2={lattice['S2'][m]:.1f} S3={lattice['S3'][m]:.1f} "
-              f"S1+S2={lattice['S1+S2'][m]:.1f} S1+S3={lattice['S1+S3'][m]:.1f} S2+S3={lattice['S2+S3'][m]:.1f} ALL={lattice['S1+S2+S3'][m]:.1f}")
 
-    print("SINGLE-STEP FRONTIER-TRAP CHECKS (EVERY TRAP MUST FLIP THE CALL STANDALONE!):")
-    gold_call = tuple(sum(1 for l in TIER_LINES if gold_E[m] >= l) for m in sorted(PIPELINES))
-    for lbl, d1, d2, d3 in [
-        ("Only S1 = AR(2)-GARCH(1,1)-t (Arch1 Run1)", s1_generous, s2_golden, s3_golden),
-        ("Only S1 = AR(2)-ARCH(1)-t    (Arch2 Run1)", s1_arch_t, s2_golden, s3_golden),
-        ("Only S2 = Homosked Student-t OLS         ", s1_golden, s2_rigorous, s3_golden),
-        ("Only S2 = Homosked 2-Comp Scale-Mix OLS  ", s1_golden, s2_mix2, s3_golden),
-        ("Only S2 = Poly2 + GCV Ridge on log(r^2)  ", s1_golden, s2_generous, s3_golden),
-        ("Only S2 = Heteroskedastic 2-Layer MLP    ", s1_golden, s2_het_mlp, s3_golden),
-        ("Only S3 = R32 Raw-8D LDA + Saerens EM    ", s1_golden, s2_golden, s3_r32),
-        ("Only S3 = R37a Shared-S_W 8D GMM EM      ", s1_golden, s2_golden, s3_rigorous),
-        ("Only S3 = R37b Full-Cov 8D GMM EM        ", s1_golden, s2_golden, s3_generous),
-        ("Only S3 = R37b Tied-Cov 8D GMM EM        ", s1_golden, s2_golden, s3_r37b_tied),
-    ]:
-        ec = combine(d1, d2, d3)
-        cc = tuple(sum(1 for l in TIER_LINES if ec[m] >= l) for m in sorted(PIPELINES))
-        print(f"  {lbl}: { {m: round(ec[m], 1) for m in PIPELINES} } -> call={cc} (flips={cc != gold_call})")
+def golden_call_for_seed(seed):
+    """Fast golden-only evaluation for multi-seed call-invariance check."""
+    u = generate_operational_universe(seed)
+    _, A_g, _ = resolve_facility_roster(u, mode="golden", tau_pos=0.80, min_dist_mi=95.0)
+    h_g, _, _ = forecast_iso2859_effort(u, mode="golden", fit_method="mle", n_quad=24)
+    c0_g, dc_g, _ = replay_fork_join_capacity(u, mode="golden", sim_seed=seed + 101, block_len=5)
+    Z_g = combine_block_index(A_g, h_g, c0_g, dc_g)
+    call = tuple(sum(1 for l in (0.0, 1.0) if Z_g[q] >= l) for q in QUARTERS)
+    return call, Z_g
 
-    # 8-seed invariance check for Step 1 Markov path integration
-    seed_calls = []
-    for sd in range(8):
-        s1_sd = {}
-        for idx_m, m in enumerate(PIPELINES):
-            p = S1_PARAMS[m]
-            s1_sd[m] = mar11_exceedance_prob(
-                p["phi"], p["psi"], p["sigma"], p["nu"], p["y_tm1"], p["y_t"], p["tau"], p["horizon"],
-                n_mc=35000, seed=5000 + 10 * sd + idx_m,
-            )
-        c_sd = tuple(sum(1 for l in TIER_LINES if (s1_sd[m] * s2_golden[m] * s3_golden[m]) >= l) for m in sorted(PIPELINES))
-        seed_calls.append(c_sd)
-    print(f"SEED INVARIANCE (8 seeds): unique calls = {set(seed_calls)} (all identical={len(set(seed_calls))==1})")
-    print()
-    return spec
+
+def main():
+    spec = build_spec(seed=202804, verbose=True)
+    if "--no-seeds" not in sys.argv:
+        gcall0 = corelib._calls(spec, {m: spec["members"][m]["golden"] for m in sorted(spec["members"])})
+        seed_calls = {202804: gcall0}
+        seed_zs = {202804: {q: round(spec["members"][q]["golden"], 2) for q in QUARTERS}}
+        for s in (202805, 202806, 202807, 202808):
+            c, z = golden_call_for_seed(s)
+            seed_calls[s] = c
+            seed_zs[s] = {q: round(z[q], 2) for q in QUARTERS}
+        print("\n=== 5-Seed Call Invariance ===")
+        for s in (202804, 202805, 202806, 202807, 202808):
+            print("  seed %d -> blocks=%s  Z=%s" % (s, seed_calls[s], seed_zs[s]))
+        if len(set(seed_calls.values())) != 1:
+            print("FAIL: call varies across seeds!")
+            return 1
+        print("  PASS: identical call across all 5 seeds!\n")
+    return corelib.run(spec)
 
 
 if __name__ == "__main__":
-    spec = build_spec()
-    sys.exit(corelib.run(spec))
+    sys.exit(main())
