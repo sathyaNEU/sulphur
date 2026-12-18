@@ -261,16 +261,6 @@ Covers EVERY Approved, Submitted, Returned, RUNS, and active READY build so NO r
   - **Step 2** (`declared=model_or_estimator_choice`, `actual=other_analytical`): Independent step 2: ISO 2859-1 OC-curve switching trajectory and FY2028 direct bench-hours per campaign
   - **Step 3** (`declared=decision_or_tradeoff_analysis`, `actual=other_analytical`): Independent step 3: Coupled four-bench Fork-Join SLA capacity and FY28-Q3 turnaround benchmark
 
-### task4 v21 [READY] — `general-statistics-data-science` / `forecasting`
-- **Decision & Combine:** form=`act_if_interval_clears_line` | combo=`counterfactual_or_program_verdict` | actual_combine=`uncertainty_interval_certification` | deliv=`alouette_fy2027_scaling_forecast.xlsx, alouette_fy2027_deployment_brief.pptx`
-- **Question:** Should Alouette Geospatial AI deploy or hold GeoFormer-v5 for each contracted Earth-observation vertical in FY2027 under the release charter? Forecast each vertical's FY2027 segmentation error rate and 90 percent predict
-- **Abstract driver:** A forward deployment decision evaluates whether each product segment's multiplicative forecast upper predictive bound clears its contractual error ceiling; three independent analytical steps of distinct kinds govern the factors: reconciling overlapping trainin
-- **Pack & Hygiene:** doc=`contract_and_operational_memos` | data=`production_mirror_coupled` | roles=`primary_record, second_grain_source, crosswalk_or_migration_map, reference_register, panel_or_survey_sample, schedule_or_plan, governing_standard, changeover_note, unused_distractor` | layer1=34,663 orbital satellite swath ingest ledger CSV rows across; 220,419 evaluated client parcel parquet rows across 2,304 ca; 48,522 SpecFuse-v2 shadow pipeline telemetry CSV rows (47,11
-- **Skeleton lessons / moves / detection:** lessons=`coincidental_occupancy_linkage_deconvolution, prefusion_radiometry_post_treatment_mediator_attribution, correlated_rater_noise_scaling_law_inversion` | moves=`occupancy_probability_linkage_mle, prefusion_l1b_causal_aipw_iv_attribution, three_block_kruskal_scaling_law_inversion, variant_sweep_holds_call` | det=`second_source_at_other_grain, naive_depends_on_what_it_should_not, residual_by_subgroup`
-  - **Step 1** (`declared=reconciliation_or_entity_linkage`, `actual=estimator_recovery`): Independent step 1: Unseen-parcel GeoFormer-v4 baseline error across cadastral parcel strata
-  - **Step 2** (`declared=attribution_or_causal_analysis`, `actual=estimator_recovery`): Independent step 2: Causal SpecFuse-v2 preprocessing error multipliers from pre-fusion downlink radiometry
-  - **Step 3** (`declared=model_or_estimator_choice`, `actual=estimator_recovery`): Independent step 3: Cross-modality latent-class anchor error and 12B/1.8B scaling ratios
-
 ### ag_task11 v3 [READY] — `marketing-consumer-research` / `experiment-causal`
 - **Decision & Combine:** form=`go_hold_stop_on_figure` | combo=`None` | actual_combine=`additive_channel_threshold` | deliv=`solterra_2027_campaign_eval_model.xlsx, solterra_2027_brand_board_deck.pptx`
 - **Question:** Should Solterra Iberica de Bebidas authorize or hold the 2027 regional brand campaign rollout for each active Spanish commercial region against the EUR 180 thousand net incremental contribution threshold? The executive t

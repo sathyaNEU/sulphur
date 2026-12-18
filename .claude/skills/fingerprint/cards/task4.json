@@ -1,94 +1,97 @@
 {
   "task": "task4",
   "project": "sulfur",
-  "architecture": 21,
+  "architecture": 23,
   "drawn": "2026-12-18",
-  "slot_note": "Architecture 21 in General Statistics & Data Science (scaling-laws / forecasting) re-rooted from scratch after Architecture 20 platform Response 1 scored 100.0/100. Brand-new domain world (Alouette Geospatial AI Inc., Montreal, Canada, CAD), fresh decision structure (counterfactual_or_program_verdict + act_if_interval_clears_line, pptx+xlsx deliverables, csv+tsv+parquet+json+jsonl+xml+html+txt pack with zero PDF/SQLite/PROVISIONAL XLSX), ONE unified coupled operational universe across 4 contracted Canadian EO verticals over 32 calendar months (2024-04 to 2026-11), and 3 all-distinct step kinds with at most ONE model_or_estimator_choice step: (1) reconciliation_or_entity_linkage via occupancy-probability coincidental-collision entity linkage; (2) attribution_or_causal_analysis via pre-fusion L1B radiometry confounder vs post-fusion collider-mediator attribution verified by exogenous FPGA-slot 2SLS IV; and (3) model_or_estimator_choice via nonparametrically identified 3-block Kruskal latent-class deconvolution inverting correlated optical-cirrus tagger errors before Chinchilla scaling extrapolation.",
+  "slot_note": "Architecture 23b in General Statistics & Data Science (regression-classification-model-diagnostics / forecasting), re-rooted onto 100% unoccupied portfolio axes and 100% open non-closed mechanisms: stochastic_newsvendor_contract_sizing + discrete_lot_sizing_under_uncertainty, operational_records_only doc frame (zero PDF/XLSX/SQLite inputs, zero charter/policy/memo/schedule filenames), csv+png+xlsx deliverables, ONE unified coupled 16,510-unit Finnish commercial heat-pump fleet (Pohjola Lampo Oy, Tampere/Oulu/Turku/Jyvaskyla, EUR), and 3 genuinely mixed step kinds with strictly ONE statistical modeling step: Step 1 definition_or_measurement_judgment (Tampere ECN-2026-14 v4.3 rework & 24-month elastomer BOM usability audit), Step 2 model_or_estimator_choice (Miyakawa/Usher-Hodgson asymmetric pair-masked 3-component series-system reliability forecast across 100%-complete service logs and 10 FMI winters ,  zero OS-01..OS-55 or BP-01..BP-20 overlap), Step 3 decision_or_tradeoff_analysis (Oulu reman core-scrap/shared-stand bottleneck & >48h temporary-boiler shortage cascade fully coupled to the 156-week failure ledger).",
   "domain": "general-statistics-data-science",
   "client_domain": "general-statistics-data-science",
-  "subdomain": "scaling-laws",
-  "client_subdomain": "scaling-laws",
-  "niche": "FY2027 production rollout qualification of GeoFormer-v5 (12.0B parameters, 96.0B satellite tokens) across four contracted Canadian Earth-observation verticals for Alouette Geospatial AI Inc. (Montreal, Quebec, Canada, CAD): forecasting each vertical's FY2027 segmentation error rate and 90% predictive upper bound against SLA ceilings through occupancy-deconvolved swath-to-cadastral entity linkage, pre-fusion L1B downlink radiometry causal pipeline attribution, and 3-block Kruskal latent-class scaling-law inversion",
+  "subdomain": "regression-classification-model-diagnostics",
+  "client_subdomain": "regression-classification-model-diagnostics",
+  "niche": "Winter 2026/27 pre-season 120-kit container reserve sizing for Pohjola Lampo Oy (Tampere, Finland, EUR) across three commercial heat-pump inverter-compressor platforms (VFD-COMP-50, VFD-COMP-80, VFD-COMP-120) from KallioKomp Oy: establishing usable opening stock under ECN-2026-14 v4.3 rework and 24-month elastomer BOM kitting, forecasting true VFD-COMP winter demand and predictive uncertainty via asymmetric pair-masked 3-component series reliability across 16,510 units and 10 FMI winters, and pricing a coupled 3-path emergency shortage cascade including Oulu reman core-scrap/soak-stand bottlenecks and >48h temporary-boiler dispatches",
   "objective": "forecasting",
-  "shape": "13",
-  "decision_type": "designation_set",
-  "answer_unit": "set_of_items",
-  "answer": "DEPLOY GeoFormer-v5 for Laurentian-Flood (U_90 5.70% <= 6.20% ceiling) and Coastal-Delta (6.18% <= 6.85% ceiling); HOLD Prairie-Wheat (7.95% > 5.40% ceiling) and Boreal-Timber (8.77% > 7.50% ceiling).",
+  "shape": "14",
+  "decision_type": "quantity_figure",
+  "answer_unit": "count",
+  "answer": "Commit 18 total 120-kit container lots (2,160 kits) from KallioKomp Oy for Winter 2026/27: 5 containers (600 kits) of VFD-COMP-50, 8 containers (960 kits) of VFD-COMP-80, and 5 containers (600 kits) of VFD-COMP-120 (total expected winter overage plus emergency-shortage cost EUR 587.9k).",
   "answer_source": "submission.md (Final Recommendation) and generator/figures.json",
   "gap": [
-    "population",
     "objective",
+    "population",
     "time"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
-    "G10",
-    "G15",
-    "G17"
+    "G12",
+    "G16",
+    "G7"
   ],
-  "gate_g": "signal_vs_noise_or_hold",
-  "calibration_form": "parallel_run_overlap",
-  "stump_strategy": "classification_error",
+  "gate_g": "decomposition_attribution",
+  "calibration_form": "existing_book_actuals",
+  "stump_strategy": "other",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "planning_thread",
+  "context_artifact": "capacity_report",
   "stump_class": "analytical",
-  "analyst_test": "A rigorous data scientist who cleans restated swath timestamps, cloud-aborted passes, and 2025 municipal amalgamations yet reads raw evaluated parcel error rates (or drops coarse-key collisions outright), adjusts SpecFuse-v2 shadow runs for all telemetry quality columns (achieving R^2 = 0.902 while inverting the causal sign via mediator blocking and Berkson collider bias), and fits Chinchilla scaling laws directly on automated tagger disagreement or standard 4-rater conditional-independence Dawid-Skene EM (ignoring shared optical-cirrus errors) flips all four verticals (DEPLOY Prairie-Wheat and Boreal-Timber; HOLD Laurentian-Flood and Coastal-Delta), earning 10/100.",
-  "domain_test": "Every deciding step turns on a distinct statistical inference, causal identification, and ML scaling-law principle: occupancy-probability entity linkage deconvolution separating true training memorization from coincidental coarse-key collisions across cadastral parcel densities; pre-treatment radiometry confounding vs post-treatment collider-mediator separation verified by exogenous FPGA-slot 2SLS IV; and 3-block Kruskal nonparametric latent-class identification separating shared optical-cirrus failure modes from independent tagger noise before 12B/1.8B Chinchilla scaling extrapolation. Replacing ML scaling-law and remote-sensing nouns breaks all three identification equations.",
-  "layer2_family": "forecast_uncertainty",
-  "layer2_pattern": "own:occupancy-linkage-deconvolution-plus-prefusion-collider-attribution-plus-kruskal-scaling-inversion",
+  "analyst_test": "A rigorous data scientist who cleans duplicate bin moves and open tickets yet counts un-reworked ECN-2026-14 lots and expired-elastomer bare chassis into opening stock (997 kits), trains a full age-and-cold-stratified multinomial exact-ticket classifier to split masked dual-component service tickets and integrates over 10 FMI winters (missing the 20% vs 50%/60% asymmetric circuit-pair isolation rates -> 1,512.2 kits vs 1,934.2 true), and prices emergency shortfalls from broker catalog/freight invoices while crediting gross Oulu stand hours (458 reman kits, EUR 2,715 Path B on VFD-COMP-120) commits only 6 containers (1, 3, 2) instead of 18 (5, 8, 5), earning 10/100.",
+  "domain_test": "Every deciding step turns on a distinct operational or statistical mechanism: Step 1 establishes physically deployable cold-weather reserve stock across serial-level ECN-2026-14 v4.3 firmware rework and 24-month elastomer cure-date BOM kitting; Step 2 solves asymmetric pair-masked 3-component series-system reliability (Miyakawa/Usher-Hodgson MLE/EM identifying q_12=0.45 HV DC bus, q_13=0.35 thermal-overload loop, q_23=0.05 auxiliary rail on 100%-complete 16,510-unit service tickets, verified by the observed masked-pair odds ratio 23.96 vs 23.92 golden vs 1.00-3.04 for all wrong routes); Step 3 prices a coupled 3-path physical emergency shortage cascade through Oulu reman core-scrap/shared-stand bottlenecks and >48h mobile temporary-boiler rentals feeding a strictly convex discrete Newsvendor lot-sizing integral.",
+  "layer2_family": "estimation_fit",
+  "layer2_pattern": "own:ecn-bom-usability-plus-asymmetric-pair-masked-series-reliability-plus-reman-boiler-newsvendor",
   "layer1": [
-    "34,663 orbital satellite swath ingest ledger CSV rows across 32 calendar months with restated ingest_timestamp pulls, ABORTED_CLOUD telemetry passes, and MGRS tile whitespace/hyphen formatting drift",
-    "220,419 evaluated client parcel parquet rows across 2,304 cadastral strata reconciled against 14 FY2025 municipal amalgamation legacy codes",
-    "48,522 SpecFuse-v2 shadow pipeline telemetry CSV rows (47,110 active scenes) paired across strictly earlier downlink_utc timestamps with 49,547 raw pre-fusion L1B downlink radiometry TSV rows and ground-station FPGA slot JSON schedules",
-    "318 multi-scale GeoFormer training benchmark runs (0.006B to 2.4B parameters) linked via NDJSON compute registry records to 64,000 four-rater cross-modality QA tile evaluations in Parquet"
+    "16,510-unit installed Finnish commercial heat-pump fleet register (2016-2026 cohorts across Tampere, Oulu, Turku, and Jyvaskyla depots and 4 facility sectors) with decommissioned legacy rows and 100% complete failure event coverage",
+    "Tampere warehouse bin-stock transfer log with multi-scan duplicate serial moves, scanner whitespace/hyphen drift, customer consignment buffers, OEM factory rings, serial-lot ECN-2026-14 traceability, stale v4.1 vs current v4.3 bench-flash logs, and 24-month shelf-life elastomer gasket subassemblies",
+    "36-month complete 3-component field service ticket archive (VFD-COMP, CTRL-BUS, HYD-VALVE) recording exact single-cause tickets alongside rapid-swap masked suspect pairs (VFD-COMP|CTRL-BUS, VFD-COMP|HYD-VALVE, CTRL-BUS|HYD-VALVE) across 156 weeks and 10 historical FMI Finnish winters (2016/17-2025/26)",
+    "Coupled 3-year Oulu remanufacturing core-return workshop logs (576 returned VFD-COMP cores linked to historical winter tickets, core-megger scrap, and internal shared-stand occupancy calendar), 369 linked cold-snap European broker air-freight expedite logs, and >48h mobile temporary-boiler rental logs"
   ],
-  "stakeholder_role": "VP of Geospatial Machine Learning presenting the FY2027 GeoFormer-v5 production release qualification forecast to Alouette's Model Release Committee",
-  "role_family": "research_desk",
+  "stakeholder_role": "Procurement Lead (Pekka Laine) finalizing the Monday pre-season 120-kit container order with KallioKomp Oy for Pohjola Lampo Oy operations leadership",
+  "role_family": "procurement_lead",
   "scoring_unit": "other",
   "spine": {
-    "file": "v4_swath_ingest_ledger_2024_2026.csv",
-    "rows": 34663,
-    "entity": "one orbital satellite swath ingest batch record",
-    "grain": "event",
-    "source": "process_mirror: Alouette Geospatial AI Inc. unified coupled FY2024-FY2026 EO model operations simulation (monthly swath vs shadow telemetry r=+0.8559) calibrated to Sentinel-2/Landsat/Radarsat satellite segmentation and neural scaling benchmarks"
+    "file": "installed_fleet_register_2023_2026.csv",
+    "rows": 16510,
+    "entity": "one installed Finnish commercial heat-pump unit",
+    "grain": "unit",
+    "source": "process_mirror: Pohjola Lampo Oy unified coupled 2023-2026 Finnish commercial heat-pump fleet, warehouse, 3-component masked service ticket, and emergency fulfillment operational simulation calibrated to FMI winter temperature distributions and industrial VFD spare-parts operations"
   },
-  "forum": "board_of_directors",
-  "forcing_event": "cutover_or_migration",
-  "org_family": "professional_services",
+  "forum": "line_manager_or_team",
+  "forcing_event": "season_or_peak",
+  "org_family": "manufacturer",
   "world": {
-    "geography": "Canada (Quebec, Saskatchewan, Northwest Territories, Ontario, Manitoba, British Columbia)",
-    "currency": "CAD",
-    "org_type": "a Montreal geospatial artificial intelligence company operating commercial multi-sensor satellite segmentation models under contracted SLA accuracy ceilings",
+    "geography": "Finland (Tampere, Oulu, Turku, Jyvaskyla)",
+    "currency": "EUR",
+    "org_type": "a Finnish commercial heat-pump manufacturer operating national spare-parts reserves, multi-depot field service, and an Oulu remanufacturing workshop",
     "invented_names": [
-      "Alouette Geospatial AI Inc.",
-      "GeoFormer-v5",
-      "SpecFuse-v2"
+      "Pohjola Lampo Oy",
+      "KallioKomp Oy",
+      "VFD-COMP-50",
+      "VFD-COMP-80",
+      "VFD-COMP-120"
     ],
     "people": [
-      "Benoit Gagnon",
-      "Celine Tremblay",
-      "Etienne Bouchard",
-      "Sylvie Desjardins",
-      "Pascal Fortin",
-      "Chantal Ouellet"
+      "Pekka Laine",
+      "Sanna Koskinen",
+      "Jari Maki",
+      "Tiina Rantanen",
+      "Antti Heikkinen",
+      "Leena Salminen"
     ]
   },
   "deliverables": [
-    "alouette_fy2027_scaling_forecast.xlsx",
-    "alouette_fy2027_deployment_brief.pptx"
+    "pohjola_winter2627_reserve_schedule.csv",
+    "pohjola_winter2627_sizing_model.xlsx",
+    "pohjola_winter2627_cost_frontier.png"
   ],
   "opening_move": "question-first",
-  "question_form": "whether",
-  "driver": "A forward deployment decision evaluates whether each product segment's multiplicative forecast upper predictive bound clears its contractual error ceiling; three independent analytical steps of distinct kinds govern the factors: reconciling overlapping training records against entity-stratum counts via exact occupancy probabilities separates true memorization leakage from coincidental coarse-key collisions where both raw averages and naive collision deletion fail in opposite directions; separating pre-execution raw upstream sensor confounders from post-execution telemetry quality metrics prevents mediator blocking and collider sign-inversion verified by an exogenous hardware-slot instrument; and nonparametrically deconvolving correlated optical failure modes across three independent sensory reviewer blocks before power-law scaling extrapolation defeats both observed-tagger fits and conditional-independence latent-class EM.",
-  "driver_concrete": "Alouette Geospatial AI Inc. qualifies four Canadian EO verticals for FY2027 GeoFormer-v5 rollout (12.0B/96.0B vs v4 1.8B/16.0B) by testing U_90 = 100 * e_base * rho_pipe * phi_scale * exp(1.28155 * SE_log) <= SLA ceiling: (1) reconciling swath hit counts K_z against amalgamated cadastral parcel counts M_z via p_ov = 1 - (1 - 1/M_z)^K_z binomial MLE recovers unseen-parcel v4 baseline error (Prairie-Wheat 0.1072 vs 0.0565 raw and 0.2561 dropping K_z>=1; Boreal-Timber 0.1113; Coastal-Delta 0.1173); (2) joining pre-fusion L1B downlink radiometry and excluding post-fusion telemetry SNR/cloud collider-mediators (verified by exogenous FPGA-slot 2SLS IV and Berkson r=-0.466) recovers causal SpecFuse-v2 multipliers (Laurentian-Flood 0.6790 vs 1.2988 kitchen-sink AIPW and 0.8457 unadjusted; Coastal-Delta 0.7217; Boreal-Timber 0.8334); (3) fitting 3-block Kruskal latent-class MLE across {(heuristic_tagger, model_pred), sar_reviewer, lidar_thermal_reviewer} on 64,000 anchor tiles (Boreal-Timber G^2=17.8 vs 1,158.2 4-rater Dawid-Skene) and inverting the 318-run Chinchilla ladder recovers true scaling ratios (Boreal-Timber phi 0.9043 vs 0.7016 observed and 0.6578 Dawid-Skene; Boreal-Timber v4 true error 0.2525; Prairie-Wheat v4 true error 0.1863); deploying Laurentian-Flood (U_90 5.70% <= 6.20%) and Coastal-Delta (6.17% <= 6.85%) while holding Prairie-Wheat (7.95% > 5.40%) and Boreal-Timber (8.77% > 7.50%).",
-  "stump": "Careful hurried or standard statistical pipelines (raw evaluation error or dropping key-matched rows + kitchen-sink AIPW/OLS controlling for post-fusion telemetry SNR/cloud + direct observed-tagger Chinchilla NLS or 4-rater Dawid-Skene EM) miss all three independent steps and invert the entire deployment slate (DEPLOY Prairie-Wheat and Boreal-Timber; HOLD Laurentian-Flood and Coastal-Delta), earning 10/100.",
-  "deep_chain": "(1) deduplicate restated swath ingests, exclude cloud-aborted passes, map 14 municipal amalgamations, and fit occupancy-probability binomial linkage deconvolution over (K_z, M_z) to recover unseen-parcel v4 baseline error e_base; (2) join strictly pre-fusion L1B downlink radiometry while omitting post-fusion collider-mediator SNR and cloud indices (cross-checked via exogenous FPGA-slot 2SLS IV) to estimate causal SpecFuse-v2 deployment multipliers rho_pipe; (3) fit 3-block Kruskal latent-class deconvolution across the 4-rater cross-modality QA panel to remove correlated optical-cirrus tagger errors and invert the 318-run Chinchilla 12B/1.8B scaling ratio phi_scale; (4) propagate log-scale estimation uncertainty into 90% upper predictive bounds U_90 against contracted SLA ceilings.",
-  "judgment": "occupancy-probability coincidental-collision entity linkage deconvolution across cadastral densities; pre-fusion L1B radiometry confounder vs post-fusion collider-mediator causal attribution verified by FPGA-slot IV; nonparametrically identified 3-block Kruskal latent-class deconvolution of correlated optical-cirrus tagger bias before Chinchilla scaling extrapolation",
-  "one_fact_test": "Naming any single step leaves the other two hard steps and the deployment slate wrong; even on the named step, the obvious single-step shortcut (marginal stratum reweighting of K_z==0 unmatched rows on Step 1, dropping post-fusion SNR while keeping post-fusion cloud on Step 2, or running standard 4-rater conditional-independence Dawid-Skene EM on Step 3) earns 0% of its step's graded figures and misses the deployment slate.",
+  "question_form": "how-many",
+  "driver": "A seasonal spare-parts pre-season lot-sizing decision minimizes discrete convex Newsvendor expected overage plus piecewise emergency-shortage cost across three hardware platforms; three independent steps of genuinely distinct kinds govern the commitment: auditing physical warehouse and subassembly usability under engineering change restrictions, stale firmware logs, and elastomer shelf-life kitting rules fixes usable opening stock without modeling; forecasting component winter demand and multi-winter predictive uncertainty resolves asymmetric pair-masked three-component series-system field tickets where shared electrical and thermal trip circuits create unequal exact-isolation rates across components (defeating complete-case, covariate-stratified exact-ticket classification, 50-50 splits, and all-suspect counts while 17 masked-series estimator families converge tightly and match the observed masked-pair odds diagnostic); and pricing coupled physical emergency shortfall fulfillment across remanufacturing core-scrap and test-stand soak limits plus broker air-freight transit lags that trigger mandatory >48-hour temporary-boiler rentals sets the convex shortage curve.",
+  "driver_concrete": "Pohjola Lampo Oy commits 18 120-kit container lots (2,160 kits; VFD-COMP-50: 5, VFD-COMP-80: 8, VFD-COMP-120: 5; expected winter cost EUR 587.9k) from KallioKomp Oy for Winter 2026/27: (1) deduplicating Tampere bin transfers, excluding consignment/OEM/2027 stock, blocking 319 ECN-2026-14 IGB-24Q4/IGB-25Q1 units lacking v4.3 bench-flash passes (rejecting stale v4.1 passes), capping bare chassis at unexpired 24-month GSKT elastomers, and subtracting open pending-pick tickets yields 442 usable opening kits (130 / 224 / 88 vs 997 careful-hurried and 1,323 raw); (2) fitting joint asymmetric pair-masked 3-component series reliability (q_12=0.457 HV DC bus, q_13=0.343 thermal-overload loop, q_23=0.051 aux rail -> exact isolation 20%/50%/60%) across 16,510 active units and 10 FMI winters yields true Winter 2026/27 VFD-COMP demand mean 1,934.2 kits (VFD-COMP-80 mean 887.6, SD 227.2, P90 1,178.6; observed masked-pair odds 23.96 vs 23.92 golden vs 1.00-3.04 for all wrong routes, all 17 diverse estimators filing 5/8/5); (3) deriving Oulu reman winter capacity from 576 coupled core returns and internal net shared stand-days (114 kits total: 43 / 47 / 24 vs 458 gross) and pricing 369 coupled cold-snap European broker expedites plus mandatory >48h temporary-boiler mobilization and daily rental (Path B net outage EUR 3,984 / 5,691 / 12,370 per kit vs 1,533 / 1,975 / 2,715 freight-only) fixes the 3-path piecewise shortage curve feeding discrete Newsvendor lot-sizing.",
+  "stump": "Careful hurried or standard pipelines that ignore ECN-2026-14 v4.3 rework and expired-elastomer kitting (997 opening kits), fit covariate-stratified exact-ticket multinomial classifiers or 50/50 splits on masked dual-component tickets (1,431-1,512 demand kits vs 1,934 true), and price emergency shortfalls from broker invoice/freight averages while over-crediting gross Oulu stand hours (458 reman kits, Path B EUR 2,715 on VFD-COMP-120) commit only 0 to 6 containers instead of 18 (earning 10/100 across reflex, rigorous, cutoff, generous, and hedge routes), while every single-step drop and coded one-fact shortcut still misses the container call.",
+  "deep_chain": "(1) audit Tampere warehouse bin-move snapshots, exclude consignment/OEM/2027 stock, screen ECN-2026-14 lots against v4.3 bench-flash passes (excluding stale v4.1), cap bare chassis at non-expired GSKT elastomers, and subtract pending-pick tickets to obtain usable opening stock S_avail; (2) fit asymmetric pair-masked 3-component series-system reliability across all six exact and masked-pair service ticket classes and integrate VFD-COMP hazards across all 16,510 active units and 10 historical FMI winters; (3) compute net Oulu reman capacity (core-megger yield and net shared soak-stand days from internal workshop calendar) and coupled broker expedite plus >48h temporary-boiler outage costs across the 3-path emergency fulfillment cascade; (4) minimize exact convex discrete Newsvendor expected winter overage plus shortage cost over 120-kit container counts per platform.",
+  "judgment": "physical ECN-2026-14 firmware-revision and elastomer shelf-life BOM usability audit; asymmetric pair-masked 3-component series-system reliability forecasting with masked-pair odds diagnostics (Miyakawa/Usher-Hodgson MLE/EM); coupled Oulu reman core-scrap/soak-stand capacity and >48h mobile temporary-boiler emergency shortage cascade economics",
+  "one_fact_test": "Naming any single step leaves the other two hard steps and the container order wrong; even on the named step, the obvious single-step shortcut (blocking only unflashed ECN units while accepting stale v4.1 passes and un-kitted chassis on Step 1 -> 15 containers, 0% of Step 1; training a full covariate-stratified exact-ticket classifier to split masked pairs on Step 2 -> 14 containers, 0% of Step 2; adding only fixed boiler mobilization without daily >48h rental or reman scrap/soak limits on Step 3 -> 15 containers, 0% of Step 3) earns 0% of its step's graded figures and misses the order.",
   "strategy_label": "own",
   "mechanism_source": "design_note",
   "lineage": [
@@ -1318,140 +1321,125 @@
         ]
       },
       "fate": "spent 2026-12-18 on the platform (Response 1, 202 resources, runs/arch20/run1.md, 100.0/100, REDESIGN): landed exact Kyoto-Sakyo call and cracked all 3 hard steps via 32x3 no-intercept OLS (R270), 24-SKU FE + BIC Gaussian mixture log-tariff regression (R271), and joint (Se, FP) 7-knot spline GAM pool-likelihood MLE + 200-bin Dorfman (R272); re-rooted to Architecture 21 in a brand-new world and decision structure."
+    },
+    {
+      "architecture": "v21",
+      "domain": "general-statistics-data-science",
+      "subdomain": "scaling-laws",
+      "objective": "forecasting",
+      "driver": "A forward deployment decision evaluates whether each product segment's multiplicative forecast upper predictive bound clears its contractual error ceiling; three independent analytical steps of distinct kinds govern the factors: reconciling overlapping training records against entity-stratum counts via exact occupancy probabilities separates true memorization leakage from coincidental coarse-key collisions where both raw averages and naive collision deletion fail in opposite directions; separating pre-execution raw upstream sensor confounders from post-execution telemetry quality metrics prevents mediator blocking and collider sign-inversion verified by an exogenous hardware-slot instrument; and nonparametrically deconvolving correlated optical failure modes across three independent sensory reviewer blocks before power-law scaling extrapolation defeats both observed-tagger fits and conditional-independence latent-class EM.",
+      "skeleton": {
+        "combination_structure": "counterfactual_or_program_verdict",
+        "decision_form": "act_if_interval_clears_line",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "step_kinds": [
+          "reconciliation_or_entity_linkage",
+          "attribution_or_causal_analysis",
+          "model_or_estimator_choice"
+        ],
+        "lessons": [
+          "coincidental_occupancy_linkage_deconvolution",
+          "prefusion_radiometry_post_treatment_mediator_attribution",
+          "correlated_rater_noise_scaling_law_inversion"
+        ],
+        "mechanisms": [
+          "cadastral_parcel_density_swath_occupancy_linkage_mle",
+          "prefusion_l1b_downlink_vs_postfusion_berkson_collider_attribution",
+          "three_block_kruskal_cirrus_rater_chinchilla_scaling_inversion"
+        ],
+        "detection": [
+          "second_source_at_other_grain",
+          "naive_depends_on_what_it_should_not",
+          "residual_by_subgroup"
+        ],
+        "moves": [
+          "occupancy_probability_linkage_mle",
+          "prefusion_l1b_causal_aipw_iv_attribution",
+          "three_block_kruskal_scaling_law_inversion",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "primary_record",
+          "second_grain_source",
+          "crosswalk_or_migration_map",
+          "reference_register",
+          "panel_or_survey_sample",
+          "schedule_or_plan",
+          "governing_standard",
+          "changeover_note",
+          "unused_distractor"
+        ]
+      },
+      "fate": "held pre-upload 2026-12-18 after upgraded portfolio_audit.py flagged 3-estimator release-gate similarity to task6 (4b456953); Architecture 22 (CIRM SAS) also held pre-push after rebase against parallel 2026-12-18 builds task40 v2 and dr_task3 v4; re-rooted cleanly to Architecture 23 (Nordvarme Industri AB, Sweden, SEK) on 100% unoccupied axes."
     }
   ],
-  "lineage_shells": [
-    {
-      "question form": "which",
-      "second-sentence opener": "i'd",
-      "rounding opener": "van",
-      "deliverable set": "png+xlsx"
-    },
-    {
-      "question form": "how-many",
-      "second-sentence opener": "for",
-      "rounding opener": "energies",
-      "deliverable set": "docx+xlsx"
-    },
-    {
-      "question form": "which",
-      "second-sentence opener": "each",
-      "rounding opener": "energies",
-      "deliverable set": "docx+xlsx"
-    },
-    {
-      "question form": "how-many",
-      "second-sentence opener": "for",
-      "rounding opener": "diesel",
-      "deliverable set": "pptx+xlsx"
-    },
-    {
-      "question form": "how-many",
-      "second-sentence opener": "week",
-      "deliverable set": "docx+xlsx"
-    },
-    {
-      "question form": "how-many",
-      "second-sentence opener": "which",
-      "deliverable set": "pptx+xlsx"
-    },
-    {
-      "question form": "how-many",
-      "second-sentence opener": "for",
-      "deliverable set": "pdf+xlsx"
-    },
-    {
-      "question form": "how-many",
-      "second-sentence opener": "nobody",
-      "deliverable set": "pptx+xlsx"
-    },
-    {
-      "question form": "when",
-      "second-sentence opener": "prepare",
-      "deliverable set": "pptx+xlsx"
-    },
-    {
-      "question form": "what",
-      "second-sentence opener": "estimate",
-      "deliverable set": "json+xlsx"
-    },
-    {
-      "question form": "what",
-      "second-sentence opener": "present",
-      "deliverable set": "pptx+xlsx"
-    },
+  "past_shells": [
     {
       "question form": "whether",
-      "second-sentence opener": "base",
-      "deliverable set": "json+xlsx"
-    },
-    {
-      "question form": "where",
-      "second-sentence opener": "estimate",
-      "deliverable set": "csv+pptx"
+      "second-sentence opener": "forecast",
+      "deliverable set": "pptx+xlsx"
     }
   ],
-  "answer_shape": "scenarios-flip",
-  "weight": "measurement",
+  "answer_shape": "distribution-cut",
+  "weight": "modeling",
   "chain_signature": [
-    "assembly-reconciliation",
-    "causal-reasoning",
+    "data-discovery",
     "missingness-measurement",
+    "modeling",
+    "validation",
     "forecasting",
     "uncertainty",
     "synthesis"
   ],
   "depth_level": 5,
   "doctrine": "throughout",
-  "results": "R1 occupancy-deconvolved unseen-parcel GeoFormer-v4 baseline error (Prairie-Wheat 0.1072, Boreal-Timber 0.1113, Coastal-Delta 0.1173); R2 causal SpecFuse-v2 error multipliers from pre-fusion L1B radiometry (Laurentian-Flood 0.6790, Coastal-Delta 0.7217, Boreal-Timber 0.8334); R3 3-block Kruskal deconvolved v4 true error and Chinchilla 12B/1.8B scaling ratio (Boreal-Timber phi 0.9043, Boreal-Timber v4 true error 0.2525, Prairie-Wheat v4 true error 0.1863); R4 FY2027 GeoFormer-v5 deployment slate (DEPLOY Laurentian-Flood 5.70% and Coastal-Delta 6.17%; HOLD Prairie-Wheat 7.95% and Boreal-Timber 8.77%).",
+  "results": "R1 usable opening reserve stock as of 2026-10-16 under ECN-2026-14 v4.3 screening and elastomer BOM kitting (319 ECN-blocked units, VFD-COMP-50 130 kits, total usable 442 kits); R2 asymmetric pair-masked VFD-COMP Winter 2026/27 demand forecast and 90th-percentile predictive upper bound across 16,510 units and 10 FMI winters (VFD-COMP-80 mean 887.6 kits, P90 1,178.6 kits, total fleet mean 1,934.2 kits, masked-pair odds 23.92 vs 23.96 observed); R3 coupled 3-path physical emergency shortfall capacity and outage cost (total Oulu reman capacity 114 kits, Path B net outage EUR 12,370/kit on VFD-COMP-120 and EUR 5,691/kit on VFD-COMP-80); R4 optimal Winter 2026/27 KallioKomp Oy pre-season commitment (18 total 120-kit containers: 5 VFD-COMP-50, 8 VFD-COMP-80, 5 VFD-COMP-120; expected winter cost EUR 587.9k).",
   "architecture_spent": false,
   "skeleton": {
-    "combination_structure": "counterfactual_or_program_verdict",
-    "decision_form": "act_if_interval_clears_line",
+    "combination_structure": "stochastic_newsvendor_contract_sizing",
+    "decision_form": "discrete_lot_sizing_under_uncertainty",
     "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
     "step_kinds": [
-      "reconciliation_or_entity_linkage",
-      "attribution_or_causal_analysis",
-      "model_or_estimator_choice"
+      "definition_or_measurement_judgment",
+      "model_or_estimator_choice",
+      "decision_or_tradeoff_analysis"
     ],
     "lessons": [
-      "coincidental_occupancy_linkage_deconvolution",
-      "prefusion_radiometry_post_treatment_mediator_attribution",
-      "correlated_rater_noise_scaling_law_inversion"
+      "ecn_lot_rework_and_elastomer_bom_usability",
+      "asymmetric_pair_masked_series_reliability_forecast",
+      "reman_bottleneck_and_boiler_shortage_cascade"
     ],
     "mechanisms": [
-      "cadastral_parcel_density_swath_occupancy_linkage_mle",
-      "prefusion_l1b_downlink_vs_postfusion_berkson_collider_attribution",
-      "three_block_kruskal_cirrus_rater_chinchilla_scaling_inversion"
+      "ecn2026_14_v43_flash_and_24m_gskt_elastomer_kitting_audit",
+      "miyakawa_usher_hodgson_asymmetric_pair_masked_series_reliability",
+      "oulu_megger_soak_reman_cap_and_48h_temp_boiler_shortage_cascade"
     ],
     "detection": [
       "second_source_at_other_grain",
-      "naive_depends_on_what_it_should_not",
-      "residual_by_subgroup"
+      "residual_by_subgroup",
+      "record_time_against_event_time"
     ],
     "moves": [
-      "occupancy_probability_linkage_mle",
-      "prefusion_l1b_causal_aipw_iv_attribution",
-      "three_block_kruskal_scaling_law_inversion",
+      "ecn_rework_and_kitting_usability_audit",
+      "asymmetric_pair_masked_series_mle_and_em",
+      "piecewise_reman_expedite_and_boiler_shortage_curve",
       "variant_sweep_holds_call"
     ],
     "file_roles": [
       "primary_record",
       "second_grain_source",
-      "crosswalk_or_migration_map",
       "reference_register",
-      "panel_or_survey_sample",
-      "schedule_or_plan",
-      "governing_standard",
-      "changeover_note",
+      "exogenous_long_record",
+      "quotes_or_costs",
+      "event_timeline",
       "unused_distractor"
     ]
   },
   "differentiation": {},
   "shell": {
-    "question form": "whether",
-    "second-sentence opener": "forecast",
-    "deliverable set": "pptx+xlsx"
+    "question form": "how-many",
+    "second-sentence opener": "before",
+    "deliverable set": "csv+png+xlsx"
   },
-  "registered": "2026-12-18T08:11:30Z"
+  "registered": "2026-12-18T22:45:00Z"
 }

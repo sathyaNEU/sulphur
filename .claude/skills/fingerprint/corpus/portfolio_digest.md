@@ -61,7 +61,6 @@ Quick index of all portfolio builds. For complete end-to-end solving skeletons, 
 | task37 v1 | READY | criminology-justice | `policy_pdf_only` | `other_analytical+other_analytical+other_analytical` | 0 | `set_over_threshold` | `tabular_plus_xlsx` | - |
 | task38 v5 | APPROVED | banking-credit-financial-r | `policy_pdf_plus_param_file` | `other_analytical+other_analytical+other_analytical` | 0 | `set_over_threshold` | `written_brief_pack` | - |
 | task39 v1 | APPROVED | banking-credit-financial-r | `policy_pdf_plus_param_file` | `reconciliation_linkage+reconciliation_linkage+reconciliation_linkage` | 0 | `count_to_standard` | `deck_pack` | - |
-| task4 v21 | READY | general-statistics-data-sc | `contract_and_operational_memos` | `estimator_recovery+estimator_recovery+estimator_recovery` | 3 | `uncertainty_interval_certification` | `deck_pack` | - |
 | task40 v2 | READY | product-analytics | `contract_and_operational_memos` | `other_analytical+reconciliation_linkage+rule_definition_judgment` | 0 | `multi_period_forecast` | `written_brief_pack` | - |
 | task457 v1 | APPROVED | survey-research-official-s | `operational_records_only` | `other_analytical+other_analytical+other_analytical` | 0 | `ranked_shortlist_score` | `written_brief_pack` | - |
 | task5 v5 | READY | survey-research-official-s | `operational_records_only` | `other_analytical+other_analytical+reconciliation_linkage` | 0 | `count_to_standard` | `tabular_plus_xlsx` | - |
