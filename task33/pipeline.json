@@ -1,15 +1,15 @@
 {
   "task": "task33",
-  "status": "READY",
+  "status": "RUNS",
   "domain": "physical-environmental-sciences",
   "subdomain": "sensor-calibration-measurement",
   "objective": "data-quality-monitoring",
-  "stage": 5,
-  "stage_name": "ready",
+  "stage": 6,
+  "stage_name": "runs",
   "updated": "2026-12-17",
   "doctrine": "independent-steps-2026-12-07",
   "architecture": 9,
-  "resume": "READY (architecture 9): Pass 2 determinism-judge DETERMINISTIC / APPROVE (196/196 multi-subsystem combinations unanimous on 2029-Q1, 0 unpinned forks, Fix: None) and Pass 3 isolated leak-reader PASS (0 leaks, 11/11 Sweep-6 harmless); 16/16 gates PASS (0 FAIL, 1 WARN leak REVIEW), audit_containers 0 FAIL / 0 WARN, template_check 0 BLOCK / 0 WARN, guard heart PASS; awaiting platform upload and Response 1 run.",
+  "resume": "RUNS (architecture 9, SUBMIT): Response 1 (1h 22m, 201 resources) missed call (2029-Q2 vs 2029-Q1), Step 1 (0/25, paired-only ofs), and Step 2 (0/25, observational B-spline CQR after dropping battery IV) while making Step 3 (25/25, Matern-3/2 Kalman MLE + Rice -> logged R266); triage SUBMIT (35.0/100 exact and counterfactual) and Holistic Audit v6 PASSED score 5/5 (0.10 strict / 0.35 substantive < 0.50, must_fix: none, Routes: SUBMIT); mandatory ## How is each model stumped? emitted into submission.md (stump_block_check PASS 1,287 words); ready for author confirmation and SUBMITTED commit.",
   "history": [
     {
       "date": "2026-12-07",
@@ -270,15 +270,40 @@
     {
       "date": "2026-12-17",
       "event": "prompt.txt trimmed to 425 chars (removed explicit 3-subsystem Excel enumeration per checker Signal 4/7 feedback and guide-to-prompt Sec 3; all 3 subsystem estimands remain literally pinned in AURC_Recalibration_Governance_FY27.pdf Sec 1.2 & 3.1-3.3; voice-check 30/30 PASS draft & --rewrite 0 WARN, leak.py Sweep 4 clean on prompt.txt, precut 120/0/0, checks 174/174; prompt.txt md5 cd726f47e78864dcbb7fd74745e5c863; target.zip, task33_golden.zip, and submission.md 100% unchanged)."
+    },
+    {
+      "date": "2026-12-17",
+      "event": "RUNS (architecture 9 Response 1 saved verbatim to runs/run1.md, md5 ba36327eb1275064436d3960327661af, cut da4ffd8, single-response mode, 1h 22m, 201 resources): call missed (2029-Q2 q=8 CLP 2,185.19 M/yr vs golden 2029-Q1 q=7 CLP 2,226.24 M/yr); launching run-triage and Holistic Audit v6 in parallel."
+    },
+    {
+      "date": "2026-12-17",
+      "event": "Stage 6 triage & Holistic Audit v6 (architecture 9, single-response mode, runs/run1.md): unanimous SUBMIT. run-triage exact counterfactual 35.0/100 (call missed 2029-Q2 vs 2029-Q1; Step 1 missed 0/25 paired-only ofs Huasco 192.78 vs 306.18 / Taltal 241.14 vs 76.44 [L174]; Step 2 missed 0/25 observational cubic B-spline CQR after discarding battery IV, Atacama 34.75 vs 28.89 / Copiapo 7.01 vs 39.08, |t_Z|=33.18 [L175]; Step 3 made 25/25 exact Matern-3/2 Kalman MLE + Rice [R266]; IF 10/10; 0 catches; 0.0 surface loss). Holistic Audit v6 PASSED score 5/5 (Run 1 0.10 strict without saved workbook files / 0.35 substantive upper bound < 0.50; 0 failed checks; correctness passed; determinism pinned; 3 independent hard steps; heaviest 25%, largest item 15%; must_fix: none; Routes: SUBMIT). Emitted mandatory ## How is each model stumped? directly after ## Final Recommendation in submission.md via generator/writeup.py (md5 222546d9c496eb415abf8741d07301e8; stump_block_check PASS 1,287 words, figures_check PASS 274/0 absent, steps_block_check PASS, checks 174/174 PASS; target.zip, task33_golden.zip, and prompt.txt untouched)."
     }
   ],
   "analysis_type": "Data Quality, Monitoring & Alerting",
   "level": 5,
   "call": "2029-Q1 (Q07_2029Q1, 7-quarter recurring primary recalibration interval; annualized equivalent QA cost CLP 2,226.24 M/yr vs 2028-Q4 CLP 2,288.19 M/yr [+61.94 M/yr] and 2029-Q2 CLP 2,259.00 M/yr [+32.76 M/yr])",
   "runs": {
-    "files": [],
+    "files": [
+      "runs/run1.md"
+    ],
     "single_response": true,
-    "run1": null,
+    "run1": {
+      "file": "runs/run1.md",
+      "md5": "ba36327eb1275064436d3960327661af",
+      "saved": "2026-12-17",
+      "cut": "da4ffd8",
+      "duration": "1h 22m",
+      "resources": 201,
+      "score": null,
+      "call": "2029-Q2 (q = 8, CLP 2,185.19 M/yr; MISSED vs golden 2029-Q1 q = 7, CLP 2,226.24 M/yr)",
+      "counterfactual": 35.0,
+      "steps": {
+        "1": "missed (hard, 0/25, 0/6 sites in band; Huasco Bench 192.78 vs 306.18, Taltal Bluff 241.14 vs 76.44; exact 0.000 match to core.py one_fact_shortcut reversing 88 pairs upstream and dismissing 147 single-station downstream alerts; unfinished_or_dismissed; logged L174)",
+        "2": "missed (hard, 0/25, 0/6 sites in band; Atacama Crest 34.75 vs 28.89, Copiapo Mesa 7.01 vs 39.08; discarded 12,000-row 1-to-1 station_battery_reserve.tsv and fitted observational cubic B-spline QuantReg(0.90) self-confirmed by 10x5 CV, failing quantile exclusion at |t_Z|=33.18; method_shortcut; logged L175)",
+        "3": "made (hard, 25/25 substantive, 6/6 sites implied in band from exact state-space Matern-3/2 Kalman MLE + 28h leap-day transition + Rice formula; Atacama Q6 41.50 vs 41.52, Taltal Q6 5.67 vs 5.68; logged R266)"
+      }
+    },
     "architecture_2": {
       "run1": {
         "file": "runs/arch2/run1.md",
@@ -327,10 +352,49 @@
       },
       "single_response": true
     },
-    "triage": null,
-    "holistic": null,
-    "verdict": null,
-    "history": [],
+    "triage": {
+      "date": "2026-12-17",
+      "report": "runs/triage.md",
+      "verdict": "SUBMIT",
+      "single_response": true,
+      "run1_score": null,
+      "run1_counterfactual": 35.0,
+      "run2_score": null,
+      "hard_steps_missed": 2,
+      "classes": [
+        "unfinished_or_dismissed",
+        "method_shortcut"
+      ],
+      "catches": 0,
+      "surface_loss": 0.0,
+      "precedents_logged": [
+        "R266",
+        "L174",
+        "L175"
+      ],
+      "route": "SUBMIT"
+    },
+    "holistic": "runs/holistic_check_v6.md",
+    "verdict": "SUBMIT",
+    "history": [
+      {
+        "date": "2026-12-17",
+        "architecture": 9,
+        "single_response": true,
+        "run1_score": null,
+        "run1_counterfactual": 35.0,
+        "holistic_v6_score": 5,
+        "holistic_v6_verdict": "passed",
+        "holistic_v6_run1": 0.1,
+        "spread": "5 of 7 graded results lost across 2 distinct deep classes (unfinished_or_dismissed, method_shortcut) and 2 independent hard steps (Step 1 and Step 2); 0 catches; 0.0 surface loss",
+        "precedents": [
+          "R266",
+          "L174",
+          "L175"
+        ],
+        "route": "SUBMIT"
+      }
+    ],
     "architecture_7": {
       "run1": {
         "file": "runs/run1.md",
@@ -585,7 +649,7 @@
       "voice": "PASS (30/30 PASS draft & --rewrite, 0 WARN, 0 FAIL; 425 chars)",
       "leak": "WARN (REVIEW, 0 LEAK; Sweeps 1-3, 5, 7-13 clean; Pass 3 isolated leak-reader PASS, 11/11 Sweep-6 harmless)",
       "figures": "PASS (274 figures in graded blocks, 0 absent from generator/figures.json)",
-      "stump": "PASS",
+      "stump": "PASS (1,287 words, Response 1 by name, 3 hard steps with all 3 parts, every quote verified)",
       "steps": "PASS (3 independent hard steps + Combine; 6 valid routes, 2 wrong approaches)",
       "containers": "PASS (0 FAIL, 0 WARN across target PDF/XLSX and golden XLSX/PPTX containers)",
       "heart": "PASS (0 BLOCK, 0 WARN)",
@@ -606,7 +670,7 @@
       "prompt.txt": "cd726f47e78864dcbb7fd74745e5c863",
       "target.zip": "2d574f4120b319890b591d6a220f7d62",
       "task33_golden.zip": "74a0fbca472b3b81d268fb68e0a7553c",
-      "submission.md": "236a02d61f0285af7b24507f3f468d21"
+      "submission.md": "222546d9c496eb415abf8741d07301e8"
     }
   },
   "leak": {
@@ -719,7 +783,44 @@
       "pass1_fixes": "upgraded Ch2 to exact unbiased normalized deconvolution (ALP-BIN 279.60, ALP-KLO 98.40, 0.00 h match to judge); widened Ch3 bands to admit joint_w2/joint_free/pb_only/5-7 across all 7 stations (70/70 cells); added Rule 6 equations and total-flow ratio wrong approach; polished PDF Sec 4.1/5.2 and Cover_Notice unit definition"
     }
   },
-  "holistic": null,
+  "holistic": {
+    "date": "2026-12-17",
+    "mode": "holistic",
+    "single_response": true,
+    "report": "runs/holistic_check_v6.md",
+    "verdict": "passed",
+    "score": 5,
+    "failed_checks": [],
+    "rubric": {
+      "run1": 0.1,
+      "run1_substantive_upper_bound": 0.35,
+      "run2": null,
+      "mean": 0.1,
+      "stumped": true
+    },
+    "correctness": "passed",
+    "determinism": "pinned",
+    "steps": {
+      "independent": 3,
+      "hard": 3,
+      "labels": true,
+      "heaviest_share": 25,
+      "largest_item": 15
+    },
+    "first_break": {
+      "run1": "method_shortcut",
+      "run2": null
+    },
+    "must_fix": [],
+    "routes": "SUBMIT",
+    "md5": {
+      "prompt.txt": "cd726f47e78864dcbb7fd74745e5c863",
+      "target.zip": "2d574f4120b319890b591d6a220f7d62",
+      "submission.md_audited": "236a02d61f0285af7b24507f3f468d21",
+      "submission.md_with_stump_block": "222546d9c496eb415abf8741d07301e8",
+      "runs/run1.md": "ba36327eb1275064436d3960327661af"
+    }
+  },
   "approved": null,
   "submitted": null,
   "judge": null,

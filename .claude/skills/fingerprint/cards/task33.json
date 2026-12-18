@@ -610,6 +610,11 @@
       "event_timeline",
       "schedule_or_plan",
       "unused_distractor"
+    ],
+    "step_kinds": [
+      "reconciliation_or_entity_linkage",
+      "attribution_or_causal_analysis",
+      "model_or_estimator_choice"
     ]
   },
   "registered": "2026-12-18T00:00:44Z"

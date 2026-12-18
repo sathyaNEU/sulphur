@@ -27,6 +27,196 @@ def _load_figures():
         return json.load(fh)
 
 
+def _build_stump_block(f, opt_row):
+    """Emit mandatory ## How is each model stumped? block when runs/run1.md is saved."""
+    run1_path = os.path.join(WD.TASK_DIR, "runs", "run1.md")
+    if not os.path.exists(run1_path):
+        return []
+    with open(run1_path, "r", encoding="utf-8") as fh:
+        run1_raw = fh.read()
+    run1_norm = " ".join(run1_raw.replace("\u2019", "'").replace("\u2018", "'").split())
+
+    s1 = f["step1"]
+    s2 = f["step2"]
+    s3 = f["step3"]
+    s2d = s2["diagnostics"]
+    ac = f["archive_counts"]
+
+    hb_g = s1["golden_by_obs"]["Huasco Bench"]
+    hb_b = s1["bands_by_obs"]["Huasco Bench"]
+    tb_g = s1["golden_by_obs"]["Taltal Bluff"]
+    tb_b = s1["bands_by_obs"]["Taltal Bluff"]
+
+    ac2_g = s2["golden_by_obs"]["Atacama Crest"]
+    ac2_b = s2["bands_by_obs"]["Atacama Crest"]
+    cm2_g = s2["golden_by_obs"]["Copiapo Mesa"]
+    cm2_b = s2["bands_by_obs"]["Copiapo Mesa"]
+
+    ac3_g = s3["golden_q6_by_obs"]["Atacama Crest"]
+    tb3_g = s3["golden_q6_by_obs"]["Taltal Bluff"]
+
+    q1_a = "downstream peaks average 2.374\u00d7 the upstream peak (range 1.558-2.849)"
+    q1_b = (
+        "Each paired episode duration is credited once to the upstream station; "
+        "downstream respondents are neither split, apportioned nor counted again; "
+        "single-station episodes remain at their station."
+    )
+    q1_c = (
+        "Single-station downstream alerts, after residualizing on the other stations, "
+        "show no comparable leading upstream fault pulse."
+    )
+    q2_a = (
+        "station_battery_reserve.tsv (12,000 rows) were inspected and excluded because "
+        "the governance objective and estimands do not consume UV coupons, barometric "
+        "precipitation or battery reserve"
+    )
+    q2_b = (
+        "For each site separately, fitted a conditional 90th-percentile quantile regression "
+        "of recorded broadband drift on heater power d, using a cubic B-spline over [5, 88] W "
+        "with internal knots at 25, 45 and 65 W (seven basis columns) plus an additive "
+        "sky-cooling index X."
+    )
+    q2_c = (
+        "Coverage is the fraction of held-out checks at or below the fitted 90% quantile; "
+        "overall 0.8955-0.8990 and near-zero reference conditions (|X| < 1) 0.8974-0.9092, "
+        "close to nominal"
+    )
+    q2_d = (
+        "This means low-duty eco-sites can have much smaller upper-tail quantiles "
+        "despite large negative drift"
+    )
+    q3_a = "matches a stationary Gaussian Mat\u00e9rn-3/2 process"
+
+    for q in (q1_a, q1_b, q1_c, q2_a, q2_b, q2_c, q2_d, q3_a):
+        assert " ".join(q.split()) in run1_norm, f"Quote missing from runs/run1.md: {q}"
+
+    return [
+        "## How is each model stumped?",
+        "",
+        "### Independent step 1: Annualized primary spectral-tracker fault hours by originating observatory",
+        "",
+        (
+            f"**Where it fails.** Response 1 misses the network recalibration call, recommending 2029-Q2 "
+            f"(q = 8, CLP 2,185.19 M/yr) instead of {f['recommended_quarter']} (q = 7, CLP "
+            f"{opt_row['total_cost_m']:,.2f} M/yr), and misses every observatory on primary spectral-tracker "
+            f"fault exposure (0 of 6 sites inside audit bands). Response 1 reports Huasco Bench at 192.78 hours "
+            f"per year against the golden {hb_g:.2f} hours per year (band {hb_b[0]:.2f} to {hb_b[1]:.2f}) and "
+            f"Taltal Bluff at 241.14 hours per year against the golden {tb_g:.2f} hours per year (band "
+            f"{tb_b[0]:.2f} to {tb_b[1]:.2f}), placing upstream exposure at 572.40 hours per year (golden "
+            f"{s1['H_up_golden']:.2f}) and downstream exposure at 454.66 hours per year (golden "
+            f"{s1['H_down_golden']:.2f}). Although Response 1 correctly diagnoses upstream-to-downstream cascade "
+            f'amplification on the 88 paired alerts ("{q1_a}"), it stops at a blanket pair-reversal rule: '
+            f'"{q1_b}" It explicitly sets aside the 147 single-station downstream alerts, writing that '
+            f'"{q1_c}" (No Response 2 was produced on the platform; single-response mode evaluates Response 1 alone.)'
+        ),
+        "",
+        (
+            f"**Why it's fair.** The governing policy (`AURC_Recalibration_Governance_FY27.pdf`, section 3.1) "
+            f"states that each spectral fault episode carries one fixed duration that must be credited once to "
+            f"the single observatory where the primary optical-bench fault physically originated. The evidence "
+            f"sits across the full five-year continuous panel (`spectral_irradiance_residuals_2022_2026.csv`, "
+            f"{ac['spectral_csv_rows']:,} hourly clear-sky rows) paired with all {ac['spectral_episodes']} "
+            f"episodes in `spectral_alerts_2022_2026.ndjson`, not in a single planted row. Because the automated "
+            f"alert stream triggers only at 15.0 W/m^2, quiet upstream optical benches (quiet-hour MAD "
+            f"{s1['quiet_mad_wm2']['Huasco Bench']:.2f} to {s1['quiet_mad_wm2']['Copiapo Mesa']:.2f} W/m^2) "
+            f"generate slow-ramping 11.8 to 13.8 W/m^2 primary faults that stay below 15.0 W/m^2 while amplifying "
+            f"2.4x three hours later into noisy downstream receivers (quiet-hour MAD "
+            f"{s1['quiet_mad_wm2']['Taltal Bluff']:.2f} to {s1['quiet_mad_wm2']['Pampa Salar']:.2f} W/m^2). "
+            f"Once the shared regional synoptic aerosol signal is stripped and each observatory is scaled by its "
+            f"own quiet-hour dispersion, 100 of the 147 single-station downstream alerts (68.0 percent: 60 of 79 "
+            f"at Taltal Bluff and 40 of 68 at Pampa Salar) exhibit a clear leading upstream precursor (median "
+            f"peak 16.0 sigma, 13.55 W/m^2) beginning a median of 5.0 observing slots earlier, while 17 of the 88 "
+            f"paired alerts actually originate downstream and propagate upstream four hours later."
+        ),
+        "",
+        (
+            f"**Why it takes reasoning.** The obvious repair after noticing downstream amplification on paired "
+            f"alerts is to reverse all multi-station alerts to the upstream station while keeping single-station "
+            f"alerts local, which is the exact shortcut Response 1 implemented. That partial fix still misses all "
+            f"six observatories (Huasco Bench 192.78 vs {hb_g:.2f}, Taltal Bluff 241.14 vs {tb_g:.2f}) and still "
+            f"pushes the schedule off {f['recommended_quarter']} to 2029-Q2 even if Steps 2 and 3 are exact. "
+            f"Furthermore, checking single-station downstream alerts by pooling traces across episodes without "
+            f"polarity alignment cancels positive and negative faults (32 positive vs 47 negative at Taltal Bluff), "
+            f"and pooling across all single-alert Taltal Bluff episodes dilutes two separate upstream sources "
+            f"(41 Huasco Bench, 19 Elqui Ridge) with 19 genuine Taltal Bluff solo faults. Recovering true "
+            f"origination requires stripping the shared hourly synoptic aerosol field robustly, estimating each "
+            f"station's quiet-hour noise floor outside episode windows, and running episode-by-episode sustained "
+            f"own-norm onset detection across all {ac['spectral_episodes']} episodes regardless of whether one or "
+            f"two stations crossed the 15.0 W/m^2 alert threshold."
+        ),
+        "",
+        "### Independent step 2: Planned-schedule structural 90th-percentile broadband pyranometer drift by observatory",
+        "",
+        (
+            f"**Where it fails.** Response 1 misses every observatory on planned-schedule structural "
+            f"90th-percentile broadband pyranometer drift (0 of 6 sites inside audit bands), predicting the wrong "
+            f"causal direction of dome heating across the entire network. At Atacama Crest (78.0 W planned upgrade), "
+            f"Response 1 projects 34.75 W/m^2 against the golden {ac2_g:.2f} W/m^2 (band {ac2_b[0]:.2f} to "
+            f"{ac2_b[1]:.2f}); at Copiapo Mesa (18.0 W planned eco duty), it projects 7.01 W/m^2 against the "
+            f"golden {cm2_g:.2f} W/m^2 (band {cm2_b[0]:.2f} to {cm2_b[1]:.2f}), missing by -32.07 W/m^2 (-82.1 "
+            f"percent), and similarly inverts Taltal Bluff (12.88 vs {s2['golden_by_obs']['Taltal Bluff']:.2f} "
+            f"W/m^2) while overstating Elqui Ridge (35.05 vs {s2['golden_by_obs']['Elqui Ridge']:.2f}), Huasco "
+            f"Bench (36.03 vs {s2['golden_by_obs']['Huasco Bench']:.2f}), and Pampa Salar (35.31 vs "
+            f"{s2['golden_by_obs']['Pampa Salar']:.2f}). Response 1 explicitly discards the "
+            f"{ac['battery_tsv_rows']:,}-row battery-reserve archive during scoping (\"{q2_a}\") and fits purely "
+            f'observational per-site quantile splines: "{q2_b}" It then treats held-out observational prediction '
+            f'metrics ("{q2_c}") as confirmation even after observing severe negative drift at low heater power '
+            f'("{q2_d}").'
+        ),
+        "",
+        (
+            f"**Why it's fair.** The governing document (`AURC_Recalibration_Governance_FY27.pdf`, section 3.2) "
+            f"defines an interventional quantity: the 90th-percentile broadband calibration-drift excursion expected "
+            f"when dome-heater power is fixed to each observatory's planned FY2027/28 operating duty level at "
+            f"reference sky cooling (X_amb = 0). The complete evidence sits in the exact 1-to-1 alignment between "
+            f"all {ac['dome_total_rows']:,} calibration checks in `pyranometer_dome_calibration.db` "
+            f"(`legacy_dome_checks` and `v2_dome_checks`) and all {ac['battery_tsv_rows']:,} rows of "
+            f"`station_battery_reserve.tsv` once the fixed Chilean Standard Time (UTC-04:00) timestamps logged in "
+            f"`scada_logger_audit_2022_2026.log` are converted to UTC. Joining those two archives reveals strong "
+            f"exogenous power-headroom variation in heater duty (first-stage F = {s2d['first_stage_f']:,.1f}, "
+            f"correlation +0.6189), a sharp collider correlation of -0.7429 between battery reserve and drift "
+            f"within narrow observed duty bands (35 to 45 W), and a monotonic decline in the reduced-form 90th "
+            f"percentile of drift from 37.28 to 29.30 W/m^2 as higher battery reserve raises heater duty from 22.0 "
+            f"to 52.0 W. Evaluated against the quantile exclusion restriction, Response 1's cubic B-spline "
+            f"conditional quantile fails decisively at |t_Z| = 33.18 (empirical coverage swinging from 73.8 percent "
+            f"in the lowest reserve quintile to 99.2 percent in the highest), versus |t_Z| = "
+            f"{s2d['excl_t_golden']:.4f} under structural IVQR."
+        ),
+        "",
+        (
+            f"**Why it takes reasoning.** Recognizing endogenous heater dispatch and aligning "
+            f"`station_battery_reserve.tsv` as an exogenous instrument is only the beginning; standard causal "
+            f"repairs still fail because dome heating acts with opposing signs on the mean (+0.25 W/m^2 per W) "
+            f"and the upper-tail dispersion (-0.335 W/m^2 per W). Textbook two-stage least squares using cubic "
+            f"battery-reserve instruments recovers only positive mean warming (+0.1519 W/m^2 per W) plus a "
+            f"homoscedastic 90th-percentile residual, projecting Atacama Crest "
+            f"{s2['shortcuts']['rigorous']['Atacama Crest']:.2f} and Copiapo Mesa "
+            f"{s2['shortcuts']['rigorous']['Copiapo Mesa']:.2f} W/m^2 (still 0 of 6 sites in band, quantile "
+            f"exclusion |t_Z| = {s2d['excl_t_2sls']:.2f}). Replacing heater duty with first-stage predicted values "
+            f"inside quantile regression misses Atacama Crest at "
+            f"{s2['shortcuts']['plugin']['Atacama Crest']:.2f} W/m^2, and adding first-stage residuals "
+            f"linearly into a control-function quantile regression attenuates the non-separable scale shift down "
+            f"to {s2['shortcuts']['ofs']['Atacama Crest']:.2f} W/m^2 at Atacama Crest and "
+            f"{s2['shortcuts']['ofs']['Copiapo Mesa']:.2f} W/m^2 at Copiapo Mesa (0 of 6 sites in band, |t_Z| = "
+            f"{s2d['excl_t_cf_qr']:.2f}). Only inverting the structural quantile exclusion condition directly through "
+            f"Chernozhukov-Hansen inverse quantile regression (or a heteroskedasticity-normalized marginalized "
+            f"control-function quantile structural function) separates endogenous condensation selection from "
+            f"structural dispersion compression to recover Atacama Crest {ac2_g:.2f} and Copiapo Mesa "
+            f"{cm2_g:.2f} W/m^2."
+        ),
+        "",
+        (
+            f"Response 1 made **Independent step 3: Quarterly live continuous-time cavity-watchdog dispatches by "
+            f'observatory** cleanly, diagnosing the non-exponential autocorrelation structure ("{q3_a}"), fitting '
+            f"exact state-space maximum likelihood with the 28-hour leap-day gap, and applying Rice's "
+            f"continuous-time two-sided crossing rate to land all six observatories inside their Quarter-6 audit "
+            f"bands (Atacama Crest 41.50 vs {ac3_g:.2f} and Taltal Bluff 5.67 vs {tb3_g:.2f}), earning 25 of 25 "
+            f"on Step 3 and 10 of 10 on instruction following for a total v6 score of 35 of 100."
+        ),
+        "",
+    ]
+
+
 def build_submission():
     f = _load_figures()
     s1 = f["step1"]
@@ -77,6 +267,7 @@ def build_submission():
             f"dispatches at Atacama Crest and {tb3_g:.2f} dispatches at Taltal Bluff."
         ),
         "",
+        *_build_stump_block(f, opt_row),
         "## Supplementary Questions",
         "",
         f"### {WD.GOLDEN_FILES['schedule_csv']}",
