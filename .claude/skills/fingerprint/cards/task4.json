@@ -45,8 +45,8 @@
     "29,599 line-item whole-JPY external reference-lab billing NDJSON (JSONL) rows across 24 assay SKUs combining gross ASSAY_CHARGE billings and 7,502 monthly retrospective REBATE_CREDIT adjustment memos with mid-history multiplex SKU launches and legacy retirements",
     "139,479 specimen Stage-1 pooled PCR screening parquet rows across 33,309 variable pools k in {1, 3, 5, 8} with real patient_age_years (18-92) and 11 distinct clinical profiles linked to JSON capital buildout quotes, 54 prefectural FY2027 commitments, and a plain-text capital allocation charter"
   ],
-  "stakeholder_role": "consortium clinical capacity and biobank capital planner presenting the FY2027 flagship molecular-assay host selection to the KMDN Board of Governors",
-  "role_family": "capacity_planner",
+  "stakeholder_role": "consortium capital procurement lead presenting the FY2027 flagship molecular-assay host appropriation to the KMDN Board of Governors",
+  "role_family": "procurement_lead",
   "scoring_unit": "other",
   "spine": {
     "file": "lab_specimen_intakes_fy24_fy26.csv",
@@ -56,7 +56,7 @@
     "source": "process_mirror: Kansai Molecular Diagnostics and Biobank Consortium unified conserved FY2024-FY2026 operational simulation (intakes vs screened r=+0.9404, intakes vs invoices r=+0.9490) calibrated to Japanese hospital molecular-diagnostics and biobank benchmarks"
   },
   "forum": "trustees_or_governors",
-  "forcing_event": "purchase_order_or_contract",
+  "forcing_event": "budget_or_appropriation",
   "org_family": "hospital_or_health_provider",
   "world": {
     "geography": "Japan (Kansai region: Osaka, Kyoto, Hyogo, Nara, Shiga, Wakayama)",
