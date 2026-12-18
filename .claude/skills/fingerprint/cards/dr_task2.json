@@ -83,7 +83,7 @@
     "imcabib_fy2027_enforcement_memorandum.docx"
   ],
   "opening_move": "question-first",
-  "question_form": "which",
+  "question_form": "how-much",
   "driver": "Bridging one coastal basin's anomalous sulfur-equivalent exceedance burden across three heterogeneous regulated source sectors fails under every standard attribution, aggregate bunker reconciliation, and single-ledger mass-balance route: direct industrial throughput regressions and cross-wind differences ignore sealed-stack front-door mediation under coastal stagnation confounding, declared berth fuel sulfur and annual pro-rata fleet bunker splits mask acute Q2-Q3 vessel distillate stockouts backed up from seasonal high-sulfur heavy-fuel tanks during peak congestion (and single-tank chronological MGO replay still misses seasonal heavy-fuel composition), and processor-only waste-manifest absorbing chains close every recovery hub to zero residual while misattributing recirculated commercial secondary reagent back to receiving plants, inverting the #1 statutory enforcement lead and misclassifying every sector.",
   "driver_concrete": "The Ise-Mikawa Coastal Airshed and Bay Integrity Bureau must rank Maritime Port Auxiliary Operations (four terminals), Off-Site Brine Recovery Network (three clusters), and Thermal Smelter and Refinery Stack Plumes (three complexes) and assign FY2027 statutory enforcement bands across 45, 125, and 195 t S-eq/yr lines; direct stack OLS/DiD, declared berth MGO or annual pro-rata fleet bunker splits, and processor-only waste-manifest inversions all pass high-R-squared, annual fuel-surplus, or hub-conservation checks while ranking Brine Recovery or Stack Plumes #1 instead of Maritime Port Auxiliary Operations (165.4 > 97.6 > 63.7 t S-eq/yr) and scoring 10/100.",
   "stump": "Every standard regression, aggregate bunker audit, and processor-only mass-balance route misses all three independent steps and scores 10/100 by designating Off-Site Brine Recovery or Thermal Stack Plumes as FY2027 lead instead of Maritime Port Auxiliary Operations: direct stack OLS (dropping CEMS mediator M) inflates stack burden from 63.7 to 217.5 t/yr (+242%) and cross-wind DiD still hits 165.4 t/yr (+160%), declared MGO sulfur passes an aggregate 2.80-times net annual MGO-draw-to-berth check while filing 49.4 t/yr (-70%) and annual vessel pro-rata splits violate non-negativity by over 1.0 t on 336 ships while filing 78.1 t/yr (-53%, whereas single-tank chronological replay at annual-mean heavy-fuel sulfur still stalls at 118.3 t/yr below 125.0 and attributing all deficits to berth at max HSFO overshoots to 198.2 t/yr), and processor-only waste-manifest inversion closes every hub to 0.000 t while inflating brine recovery burden from 97.6 to 244.0 t/yr (+150%, whereas naive reagent subtraction crashes to 42.4 t/yr).",
@@ -474,8 +474,8 @@
   },
   "registered": "2026-12-18T20:30:00Z",
   "shell": {
-    "question form": "which",
-    "second-sentence opener": "technical",
+    "question form": "how-much",
+    "second-sentence opener": "use",
     "deliverable set": "docx+xlsx"
   }
 }
