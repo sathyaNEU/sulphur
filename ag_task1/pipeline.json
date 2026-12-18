@@ -1,7 +1,7 @@
 {
   "task": "ag_task1",
-  "status": "READY",
-  "stage": 5,
+  "status": "RUNS",
+  "stage": 6,
   "architecture": "v6",
   "doctrine": "independent-steps-2026-12-07",
   "domain": "quantitative-finance",
@@ -19,7 +19,7 @@
     "prompt.txt": "dfd8bf778f1a08dab88007ed20dacef7",
     "target.zip": "e4ba3ed93a222884fc7a3085e2e05796",
     "golden.zip": "01063cfead755ed2ffc317635a48ffcf",
-    "submission.md": "fd56059e5934070e4c66083101b2df69"
+    "submission.md": "ca267444d622bf85e644b85bfd138bc1"
   },
   "returned": [
     {
@@ -61,7 +61,9 @@
   },
   "runs": {
     "single_response": true,
-    "files": [],
+    "files": [
+      "runs/v61_response1.md"
+    ],
     "scores": [],
     "void": [
       "runs/v2_response1.txt",
@@ -113,6 +115,30 @@
         "reflex_added": "R265",
         "route": "FIX_DETERMINISM",
         "notes": "Unpinned Step 3 turnover conflict (Authorized_Tiers 6.0x AUM/yr vs 250d Intraday_Wave_Schedules_2027 17.6x-20.5x AUM/yr): applying Run 1's 6.0x*sum(U*drift)/sum(q) scaling to golden reservoir flips ceiling BRL 250M -> BRL 300M (Net IR 1.082). Resolved algebraically and hardened across Steps 1-3 in v6.1."
+      },
+      {
+        "at": "2026-12-18T14:15:00Z",
+        "architecture": "v6.1",
+        "single_response": true,
+        "run_file": "runs/v61_response1.md",
+        "triage_report": "runs/triage_pass2.md",
+        "platform_score": "owed",
+        "triage_score_estimated": 10.0,
+        "counterfactual_score": 10.0,
+        "holistic_score_substantive": 10.0,
+        "hard_steps_missed": "3 of 3 (Step 1, Step 2, Step 3)",
+        "call_status": "OFF_CALL (BRL 400M vs golden BRL 250M; BRL 400M Net IR 1.3393)",
+        "classes": [
+          "unfinished_or_dismissed",
+          "method_shortcut"
+        ],
+        "first_wrong_step": "Independent step 1 (R2): excluded cvm_peer_fund_disclosures_2022_2026.ndjson and fit 6-param Normal MLE on (RV, slope, SMLL) despite observing real monthly volatility regimes (z^2 0.35-2.73) and blocked-CV failure",
+        "catches": 0,
+        "construction_tells": 0,
+        "determinism_forks": 0,
+        "reflex_added": null,
+        "route": "SUBMIT",
+        "notes": "Response 1 (1h 4m, 199 resources) reconciled exact 12.0x===250d turnover and all baseline archive hygiene (10/10 IF), then missed all 3/3 hard analytical steps (S1: 809.81/811.25 vs 1,143.5/1,183.4; S2: 457.20/458.06 vs 228.2/595.0; S3: 8.88/5.47 vs 327.3/454.3 bps/yr) and committed BRL 400M. Every counterfactual single-step drop flips the ceiling independently (S1 -> 300M, S2 -> 200M, S3 -> 300M). Valid Stump? block (1,695 words, 13/13 quotes verified) emitted in submission.md."
       }
     ]
   },
@@ -158,6 +184,50 @@
         "prompt.txt": "dfd8bf778f1a08dab88007ed20dacef7",
         "target.zip": "9e483a0839588b67e5801ea397c893a9",
         "submission.md": "bdf47e73612775450d3f864672b5d4f5"
+      }
+    },
+    {
+      "date": "2026-12-18",
+      "mode": "holistic",
+      "report": "runs/holistic_check_v6_pass2.md",
+      "verdict": "passed",
+      "score": 5,
+      "failed_checks": [],
+      "rubric": {
+        "run1": 0.10,
+        "run2": null,
+        "mean": 0.10,
+        "stumped": true,
+        "note": "single usable run (Run 2 omitted per v6 No output rule), graded substantively from Response 1 text (run1_files not supplied)"
+      },
+      "correctness": "passed",
+      "determinism": "pinned",
+      "steps": {
+        "independent": 3,
+        "hard": 3,
+        "labels": true,
+        "heaviest_share": 25,
+        "largest_item": 15
+      },
+      "first_break": {
+        "run1": "unfinished_or_dismissed",
+        "run2": null
+      },
+      "must_fix": [
+        "(required, not blocking, RESOLVED in submission.md) Correct Step 3 parenthetical sample count for 2026 four-bar burst side-sessions from (n = 181) to (n = 82).",
+        "(required, not blocking, RESOLVED in submission.md) Widen BRL 400M active volatility lower bound slightly from 1147.9 to 1146.0 bps/yr so the linear-variance specification with macro slope and SMLL controls alongside Phi_m (1146.6 bps/yr, BRL 250M ceiling) sits cleanly inside band.",
+        "(required, not blocking) Confirm prompt.txt reflects the final uploaded prompt text (prompt_rewritten metadata) and archive solver deliverables alongside Response 1 when available."
+      ],
+      "routes": [
+        "submission-writeup",
+        "pipeline-metadata"
+      ],
+      "md5s": {
+        "prompt.txt": "dfd8bf778f1a08dab88007ed20dacef7",
+        "target.zip": "e4ba3ed93a222884fc7a3085e2e05796",
+        "submission.md_audited": "fd56059e5934070e4c66083101b2df69",
+        "submission.md_polished": "ca267444d622bf85e644b85bfd138bc1",
+        "runs/v61_response1.md": "09c0428b7c5940d6a834460e0bec1727"
       }
     }
   ],
@@ -231,6 +301,11 @@
       "stage": "READY",
       "at": "2026-12-18T03:11:00Z",
       "note": "v6.1 hardened determinism & Step 1-3 hole-closure READY cut (prompt.txt unchanged): algebraically eliminated Step 3 turnover fork (12.0x === 250 * 2 * sum(WAVES_2027[K]) / K, 0.000000000000 bps diff, Policy Sec 3-4 pinned); closed Step 1 N_eff/rank-4 bypass via 3 rotating orthogonal isotropic Gaussian FIM subspaces + full-rank W (rank 67/67, corr(N_eff, Phi)=-0.091); closed Step 2 fill-count gap & -0.9997 BTC cohort tell; crushed all 30 adversarial attacks; 16/16 gates PASS (0 FAIL, 0 BLOCK), 71/71 checks.py PASS, 125 Calc-cached formulas, verify.py PASS, leak-reader Pass 3 CLEAR, determinism-judge Pass 3 DETERMINISTIC (0 unpinned forks across 46 forks, Gates A-E PASS; 3 minor Rule 3/Rule 6 submission.md polishes applied & verified 256/256). Ready for fresh platform runs."
+    },
+    {
+      "stage": "RUNS",
+      "at": "2026-12-18T14:17:00Z",
+      "note": "v6.1 single-response triage & Holistic Audit v6 on runs/v61_response1.md: run-triage SUBMIT (10.0/100 estimated & counterfactual, OFF_CALL BRL 400M vs golden BRL 250M, 3/3 hard steps missed, 0 catches, 0 construction tells, 0 determinism forks, 0 new reflexes); Holistic Audit v6 passed score 5/5 (0 failed checks, correctness passed, determinism pinned, gate 0.10 passed, 3 independent hard steps). Emitted quote-verified Valid Stump? block (1,695 words) and resolved both non-blocking submission.md polishes (n = 82, S1_Vol_400M lower edge 1146.0) without modifying prompt.txt, target.zip, or golden.zip. POLICY HOLD: post-rebase template_check.py (enforcing 2026-12-17 planted-model-races & Gen-2 synthetic ruling) returns 7 hard BLOCKs (template.planted_model_race_generated, template.synthetic_pack_retired, template.structural_clone vs task40, skeleton.step_kinds_missing); flagged prominently to author before any upload."
     }
   ]
 }

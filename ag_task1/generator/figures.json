@@ -219,7 +219,7 @@
       "golden": 1183.4390277092484,
       "variant_min": 1159.3617934605809,
       "variant_max": 1186.0846141872157,
-      "band_lo": 1147.9,
+      "band_lo": 1146.0,
       "band_hi": 1218.9,
       "spread": 26.722820726634836
     },
@@ -379,7 +379,7 @@
     "s3_burst_rmse_gbdt_brl_m": 0.0024207671092574203,
     "s3_burst_rmse_res_brl_m": 0.00019300981510426998,
     "s3_burst_rmse_ratio": 12.542196923766005,
-    "s3_n_burst_2026_side_sessions": 181,
+    "s3_n_burst_2026_side_sessions": 82,
     "sf4_ash_max_diff_bps": 0.00025194689766294687,
     "sf13_turnover_wave_max_diff_bps": 1.1368683772161603e-13,
     "s3_det_mean_v": {
@@ -1060,7 +1060,7 @@
       },
       "S1_Vol_400M": {
         "golden": 1183.4,
-        "lo": 1147.9,
+        "lo": 1146.0,
         "hi": 1218.9,
         "v_min": 1159.4,
         "v_max": 1186.1,
@@ -1119,7 +1119,7 @@
       "s3_rmse_gbdt_brl_m": 0.00242,
       "s3_rmse_res_brl_m": 0.00019,
       "s3_rmse_ratio": 12.5,
-      "s3_n_burst_2026_side_sessions": 181,
+      "s3_n_burst_2026_side_sessions": 82,
       "sf13_turnover_wave_max_diff_bps": 0.0,
       "s3_det_250M": 9.9,
       "s3_det_300M": 299.1,

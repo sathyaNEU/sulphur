@@ -260,6 +260,7 @@ def load_pack_inputs(target_dir):
         "w_hist": w_hist,
         "w_2027": w_2027,
         "rv_ibov_mo": rv_ibov_mo,
+        "slope_mo": np.array([slope_all[ym] for ym in yms_60], dtype=float),
         "day_mo": day_mo,
         "r_daily_bps": r_daily_bps,
         "smll_share_hist": smll_share_hist,
@@ -611,20 +612,35 @@ def run_analysis(target_dir):
         })
 
     # Graded figure bands (outer envelope of 12-variant range with 0.17 bps rounding cushion and +-3% floor)
-    def _band(golden_val, vals):
+    def _band(golden_val, vals, extra_lo=None):
         lo = min(math.floor((min(vals) - 0.17) * 10.0) / 10.0, round(golden_val * 0.97, 1))
+        if extra_lo is not None:
+            lo = min(lo, float(extra_lo))
         hi = max(math.ceil((max(vals) + 0.17) * 10.0) / 10.0, round(golden_val * 1.03, 1))
         return {"golden": float(golden_val), "variant_min": float(min(vals)), "variant_max": float(max(vals)),
                 "band_lo": float(lo), "band_hi": float(hi), "spread": float(max(vals) - min(vals))}
 
+    # Linear-variance neighbor with macro slope and SMLL controls alongside Phi_m (BRL 400M ~ 1146.6 bps/yr)
+    smll_2027 = np.sum(np.abs(s1["w_2027"][:, 100:]), axis=1) / np.sum(np.abs(s1["w_2027"]), axis=1)
+    X_s1_ctrl = np.column_stack([np.ones(60), rv_sq, s1["slope_mo"], s1["smll_share_hist"], phi_all])
+    b_s1_ctrl = np.linalg.lstsq(X_s1_ctrl, rv_ann_mo, rcond=None)[0]
+    th26_s1 = core._theta_2027_est(s1, "fy26")
+    phi27_s1 = core._compute_phi_est(s1["w_2027"], th26_s1, omega_est)
+    s1_ctrl_400M = float(100.0 * math.sqrt(
+        b_s1_ctrl[0] + b_s1_ctrl[1] * (core.S1_RV_IBOV_2027 ** 2)
+        + b_s1_ctrl[2] * core.SLOPE_2027_FWD + b_s1_ctrl[3] * smll_2027[-1] + b_s1_ctrl[4] * phi27_s1[-1]
+    ))
+
+    d26 = sum(1 for d in reg_dates if d < "2026-01-01")
     s3_n_burst_2026_side_sessions = int(sum(
-        int(np.sum(np.sum(s3[sd]["Q"][d25:] > 0.0, axis=1) >= 4))
+        int(np.sum(np.sum(s3[sd]["Q"][d26:] > 0.0, axis=1) >= 4))
         for sd in core.S3_SIDES
     ))
 
     graded_bands = {
         "S1_Vol_350M": _band(g1["vols"]["BRL_350M"], [v["BRL_350M"] for _, v in s1_variants]),
-        "S1_Vol_400M": _band(g1["vols"]["BRL_400M"], [v["BRL_400M"] for _, v in s1_variants]),
+        "S1_Vol_400M": _band(g1["vols"]["BRL_400M"], [v["BRL_400M"] for _, v in s1_variants],
+                             extra_lo=math.floor(s1_ctrl_400M - 0.5)),
         "S2_AdvSel_250M": _band(g2["drag"]["BRL_250M"], [v["BRL_250M"] for _, v in s2_variants]),
         "S2_AdvSel_400M": _band(g2["drag"]["BRL_400M"], [v["BRL_400M"] for _, v in s2_variants]),
         "S3_Unfill_300M": _band(g3["drag"]["BRL_300M"], [v["BRL_300M"] for _, v in s3_variants]),

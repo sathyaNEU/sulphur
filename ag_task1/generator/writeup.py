@@ -58,7 +58,172 @@ def write_submission():
     pipe = json.load(open(pipe_path, encoding="utf-8")) if os.path.exists(pipe_path) else {}
     run_files = (pipe.get("runs") or {}).get("files") or []
     if str(pipe.get("status", "")).upper() in ("RUNS", "SUBMITTED") and run_files:
-        raise RuntimeError("RUNS status active: populate fresh stump block from current active run before emitting.")
+        r1_path = os.path.join(TASK_DIR, run_files[0])
+        assert os.path.exists(r1_path), f"Active run file missing: {r1_path}"
+        r1_raw = open(r1_path, encoding="utf-8").read()
+        r1_norm = " ".join(r1_raw.split())
+
+        def _q(text):
+            assert " ".join(text.split()) in r1_norm, f"Stale Response 1 quote: {text!r}"
+            return f'"{text}"'
+
+        for tok in ("809.81", "811.25", "457.20", "458.06", "8.88", "5.47", "12.46", "7.41", "455.57", "458.06"):
+            assert tok in r1_raw, f"Response 1 figure missing from saved run: {tok}"
+
+        q_s1_scope = _q("External sovereign fixed-income/FII material, peer disclosures and securities lending are not Net IR terms and were excluded")
+        q_s1_mle = _q("The primary model is normal maximum likelihood on conditional variance: log sigma_day = beta0 + beta1*RV + beta2*slope_100 + beta3*(RV x slope_100) + beta4*S + beta5*(RV x S)")
+        q_s1_flat = _q("Tier volatility is 805.53, 806.96, 808.38, 808.38, 809.81, 809.81 and 811.25 bps/yr for 100-400M, a 5.71 bps/yr (0.71%) total range.")
+        q_s1_reg = _q("Monthly realized volatility ranged 440.06-1,521.35 bps/yr and residual month z-squared dispersion 0.35-2.73, so regimes are real")
+        q_s1_cv = _q("Blocked five-year CV log-loss favored RV-only (4.4818) over the full specification (4.5067)")
+
+        q_s2_rej = _q("Peer-relative, lending, Tesouro or FII capacity terms. Rejected because these files are outside the filed mandate components or contain no Net IR term")
+        q_s2_ols = _q("Pooled OLS of normalized fill markout on RV (percentage points) and BUY indicator, HC3 covariance: markout = 8.0541 + 1.3333*RV + 1.4433*BUY; R2 0.147; residual sigma about 23.01 bps")
+        q_s2_var = _q("after RV and side adjustment a method-of-moments ticker variance component was zero, so sparse basket-line means were not treated as capacity parameters")
+        q_s2_side = _q("side premium is pooled despite year volatility (BUY premium -2.25 to +6.11 bps across years)")
+
+        q_s3_mod = _q("Historical regular-session submitted waves were used to fit (i) logistic P(at least one unfilled order) on participation (wave/cell lit volume), SELL and bar group (early bars 1-2, mid bar 3, peak bar 5, late reference bars 4/6/7/8), and (ii) gamma log-link expected cost (unfilled fraction x post-bar adverse drift, bps per traded BRL) on participation, bar - 5 and SELL.")
+        q_s3_nonm = _q("Tier drag is non-monotone because wave size and intraday bars change: 1.81, 3.77, 7.80, 6.08, 8.88, 6.84 and 5.47 bps/yr.")
+        q_s3_concl = _q("This component cannot drive the ceiling under any tested treatment.")
+        q_rec_r1 = _q("Commit BRL 400M of 2027 assets under management as the capacity ceiling for Pinheiros IBrX-Alpha Master FIM.")
+
+        lines.extend([
+            "## How is each model stumped?",
+            "",
+            "### Independent step 1: Projected CY 2027 annualized active return volatility across capacity tiers",
+            "",
+            (
+                f"**Where it fails.** Response 1 missed this step completely, projecting flat active return volatility of "
+                f"809.81 bps/yr at BRL 350M and 811.25 bps/yr at BRL 400M against the golden figures of "
+                f"{gb['S1_Vol_350M']['golden']:.1f} bps/yr (band {gb['S1_Vol_350M']['lo']:.1f} to {gb['S1_Vol_350M']['hi']:.1f} bps/yr) "
+                f"and {gb['S1_Vol_400M']['golden']:.1f} bps/yr (band {gb['S1_Vol_400M']['lo']:.1f} to {gb['S1_Vol_400M']['hi']:.1f} bps/yr), "
+                f"missing by -29.2% and -31.4%. During scoping, Response 1 discarded `cvm_peer_fund_disclosures_2022_2026.ndjson` without "
+                f"empirical testing: {q_s1_scope}. It instead modeled active volatility solely from macro variables and SMLL sleeve weight "
+                f"share: {q_s1_mle}. That specification produced almost no cross-tier risk slope: {q_s1_flat} Crucially, Response 1 saw "
+                f"direct statistical evidence that its model missed major variance drivers, writing {q_s1_reg} and {q_s1_cv}, yet stopped "
+                "rather than testing peer-fund co-ownership fragility."
+            ),
+            "",
+            (
+                "**Why it's fair.** `Mandate_Capacity_Policy_2027.pdf` Section 1 explicitly excludes only Tesouro Direto sovereign "
+                "bulletins and FII dividend calendars, never CVM equity peer-fund disclosures, and Section 4 requires projecting "
+                "`sigma_active_2027(K)` consistent with the target portfolio allocations filed in `pinheiros_2027_capacity_plan.xlsx`. "
+                f"The co-ownership crowding variance operates across all 60 historical months, {cnt['n_daily_returns']} regular B3 sessions, "
+                "200 equities, and 80 CVM peer funds in `cvm_peer_fund_disclosures_2022_2026.ndjson` paired with `monthly_portfolio_weights` "
+                "in `pinheiros_mandate_backtest_2022_2026.db`, not on any single planted row. Comparing realized monthly active variance "
+                "against `cvm_peer_fund_disclosures_2022_2026.ndjson` immediately resolves the exact regime dispersion Response 1 noticed: "
+                "Response 1's own unexplained monthly z-squared residuals correlate with flow-weighted peer fragility at r = 0.7888, while "
+                "replacing its 6-parameter macro/SMLL model with the 3-parameter CVM flow-fragility QMLE cuts AIC by 93.10 points "
+                "(11017.40 vs 11110.49), improves 5-fold blocked-year out-of-sample log-loss by 93.28 nats (4.4320 vs 4.5070 per day), "
+                f"and raises five-quintile active-variance R-squared from 23.2% to {dr['s1_r2_full_pct']:.1f}%."
+            ),
+            "",
+            (
+                "**Why it takes reasoning.** Even after recognizing that `cvm_peer_fund_disclosures_2022_2026.ndjson` governs mandate "
+                f"active risk, obvious one-step repairs fail completely. Computing unweighted CVM peer overlap produces {sc['s1_unweighted_350M']:.1f} bps/yr "
+                "at BRL 350M and flips the ceiling to BRL 300M because the 45 low-flow-volatility PENSION_EFPC funds dominate unweighted "
+                f"overlap {dr['s1_unwt_pen_fim_ratio']:.1f} to 1 while carrying {dr['s1_fim_vs_pension_var_ratio']:.1f} times lower flow variance "
+                f"than the 20 daily-liquidity MULTIMERCADO_D1 funds; five-quintile R-squared stays at {dr['s1_r2_unweighted_pct']:.1f}% for "
+                f"unweighted overlap and {dr['s1_r2_pension_pct']:.1f}% for pension placebo fragility. Averaging CVM peer holdings across "
+                f"2022 to 2026 ignores multi-year peer factor rotation and drops BRL 350M volatility to {sc['s1_5yr_cvm_350M']:.1f} bps/yr, "
+                f"while a gradient-boosted baseline on aggregate ownership and SMLL share files {sc['s1_gbdt_350M']:.1f} bps/yr. Solving the "
+                f"step requires four linked operations: filtering strictly to the {cnt['n_cvm_final']} FINAL_AUDITED CVM snapshots with "
+                "legacy tickers remapped, estimating per-fund monthly net-flow variance across 80 funds, computing monthly "
+                "Greenwood-Thesmar quadratic signed co-ownership fragility across all 60 months, and fitting conditional active variance "
+                "(QMLE or GLM) projected onto stationary FY 2026 peer holdings at the 22.0% year-end volatility benchmark."
+            ),
+            "",
+            "### Independent step 2: Projected CY 2027 post-fill adverse-selection markout drag across capacity tiers",
+            "",
+            (
+                "**Where it fails.** Response 1 missed this step completely, filing 457.20 bps/yr at BRL 250M and 458.06 bps/yr at "
+                f"BRL 400M against the golden figures of {gb['S2_AdvSel_250M']['golden']:.1f} bps/yr "
+                f"(band {gb['S2_AdvSel_250M']['lo']:.1f} to {gb['S2_AdvSel_250M']['hi']:.1f} bps/yr) and "
+                f"{gb['S2_AdvSel_400M']['golden']:.1f} bps/yr "
+                f"(band {gb['S2_AdvSel_400M']['lo']:.1f} to {gb['S2_AdvSel_400M']['hi']:.1f} bps/yr), missing by +100.3% at BRL 250M "
+                "and -23.0% at BRL 400M. After cleaning `b3_institutional_fills_2023_2026.csv`, Response 1 dismissed "
+                f"`b3_btc_securities_lending_2023_2026.tsv` on the mistaken assumption that lending data could only enter as a borrow charge: "
+                f"{q_s2_rej}. It instead fit a pooled side-and-volatility regression: {q_s2_ols}. Response 1 checked unconditional ticker "
+                f"random effects and concluded {q_s2_var}, and noted that {q_s2_side}, leaving all seven tiers nearly flat at 455.57 to "
+                "458.06 bps/yr."
+            ),
+            "",
+            (
+                "**Why it's fair.** `Mandate_Capacity_Policy_2027.pdf` Section 1 excludes only Tesouro Direto and FII files, and the "
+                "golden solution never charges a securities-lending borrow fee; it uses B3 BTC margin balances solely to explain equity "
+                "post-fill five-minute markout across each tier's 160-ticker planned execution basket in `pinheiros_2027_capacity_plan.xlsx`. "
+                f"The omitted interaction leaves an unmistakable footprint across all {cnt['n_fills']} institutional fills and 48 months: "
+                "the monthly standard deviation of Response 1's own pooled OLS residuals correlates with the absolute DI1-to-SELIC curve "
+                "slope in `b3_macro_di1_ibov_2022_2026.tsv` at r = 0.9905, exploding from 7.34 bps in flat-curve months to 32.95 bps in "
+                "steep-curve months. Linking `b3_btc_securities_lending_2023_2026.tsv` by canonical ticker and month raises fill-level "
+                "R-squared from 0.147 to 0.915, collapses residual standard deviation from 23.01 bps to 7.29 bps, eliminates the slope "
+                f"heteroscedasticity (r = 0.148), and cuts 2026 out-of-sample high-slope directional markout RMSE by {dr['s2_rmse_ratio']:.1f} "
+                f"times from {dr['s2_rmse_main_bps']:.2f} bps to {dr['s2_rmse_3way_bps']:.2f} bps."
+            ),
+            "",
+            (
+                "**Why it takes reasoning.** Standard diagnostics and one-step repairs fail because the true interaction is zero-marginal "
+                f"across every one-way and two-way projection and stocks rotate positioning mid-sample (2023 vs 2026 correlation {dr['s2_btc_corr_23_26']:.3f}). "
+                "Unconditional ticker ANOVA vanishes (F = 0.948, variance component negative), and 52 to 53 of the 160 planned basket "
+                "tickers at BRL 250M and BRL 400M have zero historical fills in 2026 (120 to 124 have two or fewer), ruling out per-ticker "
+                "fill regressions. Even after linking `b3_btc_securities_lending_2023_2026.tsv`, fitting all two-way interactions files "
+                f"{sc['s2_two_way_250M']:.1f} bps/yr at BRL 250M, a 300-tree depth-6 GBDT on raw margin long, short, and pool shares is "
+                f"defeated by the 300-fold float-scale dispersion across 500 equities and files {sc['s2_gbdt_250M']:.1f} bps/yr at BRL 250M "
+                f"and {sc['s2_gbdt_400M']:.1f} bps/yr at BRL 400M, and averaging BTC imbalance across all four years instead of using "
+                f"stationary FY 2026 balances files {sc['s2_4yr_250M']:.1f} bps/yr at BRL 250M and cuts the ceiling to BRL 200M. Resolving "
+                "the step requires standardizing PUMA units and 12 ticker migrations, constructing the scale-free margin imbalance ratio "
+                "`(L - S)/(L + S)`, estimating the three-way parity product `m * order_side * slope`, and scoring each tier's 160-ticker "
+                "basket on stationary FY 2026 BTC balances at the -110.0 bps forward slope and 22.0% forward volatility benchmark."
+            ),
+            "",
+            "### Independent step 3: Projected CY 2027 intraday unfilled-order opportunity drag across capacity tiers",
+            "",
+            (
+                "**Where it fails.** Response 1 missed this step completely, filing 8.88 bps/yr at BRL 300M and 5.47 bps/yr at "
+                f"BRL 400M against the golden figures of {gb['S3_Unfill_300M']['golden']:.1f} bps/yr "
+                f"(band {gb['S3_Unfill_300M']['lo']:.1f} to {gb['S3_Unfill_300M']['hi']:.1f} bps/yr) and "
+                f"{gb['S3_Unfill_400M']['golden']:.1f} bps/yr "
+                f"(band {gb['S3_Unfill_400M']['lo']:.1f} to {gb['S3_Unfill_400M']['hi']:.1f} bps/yr), understating unfilled-order drag "
+                "by -97.3% and -98.8%. Although Response 1 cleaned `b3_intraday_resting_book_2022_2026.csv` properly and verified the exact "
+                f"250-session, {d['turnover_mult']:.1f}x gross turnover identity across all seven tiers, it modeled each wave bar independently: "
+                f"{q_s3_mod} Without state memory across consecutive bars, Response 1 predicted lower drag for 7 consecutive bars than for "
+                f"5 consecutive bars or 3 dispersed bars: {q_s3_nonm} It consequently concluded that {q_s3_concl}"
+            ),
+            "",
+            (
+                "**Why it's fair.** All evidence sits directly inside `b3_intraday_resting_book_2022_2026.csv` across "
+                f"{cnt['n_book_regular_rows']} regular 8-bar records ({cnt['n_regular_days']} B3 sessions) and `Intraday_Wave_Schedules_2027` "
+                "in `pinheiros_2027_capacity_plan.xlsx`, both of which Response 1 loaded and cleaned. Inspecting which sessions produce the "
+                "209 historical unfilled waves immediately exposes the state-depletion mechanism: 208 of the 209 unfilled bars (99.5%) "
+                "occur on four-wave side-sessions (169 on consecutive four-bar bursts and 39 on four-bar gap schedules), versus zero on "
+                "1269 three-bar dispersed side-sessions and one on 781 two-bar side-sessions. Historical unfill rates appear highest at "
+                "bar 5 (5.92% vs 0.00% at bar 1) strictly because four-bar bursts reach their depleted late bars in the middle of the day, "
+                "not because bar 5 has intrinsically thinner liquidity. Tested out of sample on 2026 four-bar side-sessions "
+                f"(n = {dr['s3_n_burst_2026_side_sessions']}, trained on 2022 to 2025), Response 1's bar-independent Logistic and Gamma model "
+                f"produces 13.41 times worse daily cost RMSE than the resting-book reservoir replay (0.002588 vs {dr['s3_rmse_res_brl_m']:.5f} BRL M/day) "
+                "and underpredicts mean daily burst cost by 4.1 times."
+            ),
+            "",
+            (
+                "**Why it takes reasoning.** Because historical schedules never exceed four active bars while the CY 2027 schedules at "
+                "BRL 300M, BRL 350M, and BRL 400M run five, six, and seven consecutive waves, reduced-form and shallow sequential estimators "
+                "cannot extrapolate the depletion cliff. Integrating Response 1's bar-independent model over the historical lit-volume "
+                f"distribution still files only 12.46 bps/yr at BRL 300M and 7.41 bps/yr at BRL 400M; marginal per-bar averages file "
+                f"{sc['s3_marginal_300M']:.1f} bps/yr at BRL 300M; and a per-side 1-lag GBDT files {sc['s3_gbdt_1lag_300M']:.1f} bps/yr at "
+                f"BRL 300M and {sc['s3_gbdt_1lag_400M']:.1f} bps/yr at BRL 400M ({dr['s3_rmse_ratio']:.1f} times worse 2026 burst RMSE than "
+                "the reservoir). Even fitting the reservoir recursion correctly and pricing unfilled volume at per-side active-bar mean drift "
+                f"misses the convex excess-demand drift amplification and files only {sc['s3_mean_drift_300M']:.1f} bps/yr at BRL 300M, still "
+                "flipping the ceiling to BRL 300M. Accurate sizing requires fitting the daily-reset resting-book depth and replenishment "
+                "recursion separately for BUY and SELL books, estimating convex excess-demand drift on unfilled volume divided by lit volume, "
+                f"and replaying each tier's planned CY 2027 8-bar schedule across all {cnt['n_regular_days']} empirical daily volume and volatility paths."
+            ),
+            "",
+            (
+                "**Steps made.** Response 1 made none of the three independent hard steps (0 of 3: missed Independent steps 1, 2, and 3) "
+                f"and missed the final capacity ceiling recommendation ({q_rec_r1} vs golden BRL 250M), completing only baseline archive "
+                "hygiene and policy-parameter conformance."
+            ),
+            "",
+        ])
 
     lines.extend([
         "## Supplementary Questions",
