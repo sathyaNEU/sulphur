@@ -2,17 +2,17 @@
   "rubric": "v6",
   "steps": {
     "Step1": {
-      "title": "Thermal smelter and refinery stack plume causal exceedance burden",
+      "title": "Thermal smelter and refinery stack plume causal exceedance estimation",
       "hard": true,
       "share": 25.0
     },
     "Step2": {
-      "title": "Commercial maritime port auxiliary boiler exceedance burden",
+      "title": "Maritime port auxiliary chronological two-tank bunker reserve adequacy replay",
       "hard": true,
       "share": 25.0
     },
     "Step3": {
-      "title": "Off-site brine recovery network closed-loop coastal outfall attribution",
+      "title": "Off-site brine recovery network closed-loop multi-ledger mass reconciliation",
       "hard": true,
       "share": 25.0
     }
@@ -26,28 +26,36 @@
       "depends": [],
       "golden": {
         "stack_valid_rows": 33266,
-        "port_valid_calls": 45505,
-        "waste_completed_manifests": 17039,
-        "reagent_accepted_deliveries": 3858
+        "port_cy2026_completed_calls": 16782,
+        "bdn_cy2026_completed": 11952,
+        "voyage_cy2026_completed_legs": 16782,
+        "waste_completed_manifests": 17240,
+        "reagent_accepted_deliveries": 3924
       },
       "passes": {
         "quick": {
           "stack_valid_rows": 33905,
-          "port_valid_calls": 46150,
-          "waste_completed_manifests": 17219,
+          "port_cy2026_completed_calls": 34057,
+          "bdn_cy2026_completed": 0,
+          "voyage_cy2026_completed_legs": 0,
+          "waste_completed_manifests": 17420,
           "reagent_accepted_deliveries": 0
         },
         "careful": {
           "stack_valid_rows": 33266,
-          "port_valid_calls": 45505,
-          "waste_completed_manifests": 17039,
-          "reagent_accepted_deliveries": 3858
+          "port_cy2026_completed_calls": 16782,
+          "bdn_cy2026_completed": 11952,
+          "voyage_cy2026_completed_legs": 16782,
+          "waste_completed_manifests": 17240,
+          "reagent_accepted_deliveries": 3924
         },
         "thorough": {
           "stack_valid_rows": 33266,
-          "port_valid_calls": 45505,
-          "waste_completed_manifests": 17039,
-          "reagent_accepted_deliveries": 3858
+          "port_cy2026_completed_calls": 16782,
+          "bdn_cy2026_completed": 11952,
+          "voyage_cy2026_completed_legs": 16782,
+          "waste_completed_manifests": 17240,
+          "reagent_accepted_deliveries": 3924
         }
       }
     },
@@ -61,22 +69,22 @@
         "R1"
       ],
       "golden": {
-        "YOK-SM1": 24.06,
-        "CHT-RF2": 19.83,
-        "KNR-CL3": 17.82
+        "YOK-SM1": 26.14,
+        "CHT-RF2": 20.1,
+        "KNR-CL3": 17.43
       },
       "bands": {
         "YOK-SM1": [
-          23.0,
-          24.84
+          25.18,
+          26.99
         ],
         "CHT-RF2": [
-          19.19,
-          20.47
+          19.45,
+          20.74
         ],
         "KNR-CL3": [
-          17.24,
-          18.39
+          16.86,
+          17.99
         ]
       },
       "precedent": [
@@ -85,25 +93,25 @@
       ],
       "passes": {
         "quick": {
-          "YOK-SM1": 70.93,
-          "CHT-RF2": 62.36,
-          "KNR-CL3": 53.61
+          "YOK-SM1": 72.2,
+          "CHT-RF2": 62.37,
+          "KNR-CL3": 52.44
         },
         "careful": {
-          "YOK-SM1": 83.4,
-          "CHT-RF2": 71.77,
-          "KNR-CL3": 61.17
+          "YOK-SM1": 85.0,
+          "CHT-RF2": 71.93,
+          "KNR-CL3": 60.56
         },
         "thorough": {
-          "YOK-SM1": 24.06,
-          "CHT-RF2": 19.83,
-          "KNR-CL3": 17.82
+          "YOK-SM1": 26.14,
+          "CHT-RF2": 20.1,
+          "KNR-CL3": 17.43
         }
       }
     },
     {
       "id": "R3",
-      "name": "Port auxiliary boiler exceedance burdens (Step 2)",
+      "name": "Port auxiliary two-tank bunker reserve replay burdens (Step 2)",
       "graded_as": "Step 2 result",
       "step": "Step2",
       "figure": "step2_port_burdens",
@@ -111,43 +119,51 @@
         "R1"
       ],
       "golden": {
-        "NGY-WP": 65.81,
-        "YOK-CB": 57.48,
-        "MKW-BW": 49.39
+        "NGY-WP": 63.2,
+        "YOK-CB": 45.77,
+        "MKW-BW": 33.87,
+        "TSU-MQ": 22.55
       },
       "bands": {
         "NGY-WP": [
-          62.32,
-          67.92
+          60.53,
+          65.23
         ],
         "YOK-CB": [
-          54.59,
-          59.67
+          43.83,
+          47.23
         ],
         "MKW-BW": [
-          47.81,
-          56.11
+          31.81,
+          34.96
+        ],
+        "TSU-MQ": [
+          21.36,
+          23.28
         ]
       },
       "precedent": [
-        "L26",
-        "N29"
+        "L11",
+        "L26"
       ],
       "passes": {
         "quick": {
-          "NGY-WP": 77.79,
-          "YOK-CB": 61.94,
-          "MKW-BW": 58.02
+          "NGY-WP": 18.3,
+          "YOK-CB": 14.04,
+          "MKW-BW": 10.39,
+          "TSU-MQ": 7.06
         },
         "careful": {
-          "NGY-WP": 23.8,
-          "YOK-CB": 18.97,
-          "MKW-BW": 15.63
+          "NGY-WP": 28.92,
+          "YOK-CB": 21.86,
+          "MKW-BW": 16.38,
+          "TSU-MQ": 10.94
         },
         "thorough": {
-          "NGY-WP": 65.81,
-          "YOK-CB": 57.48,
-          "MKW-BW": 49.39
+          "NGY-WP": 63.2,
+          "YOK-CB": 45.77,
+          "MKW-BW": 33.87,
+          "TSU-MQ": 22.55
         }
       }
     },
@@ -161,22 +177,22 @@
         "R1"
       ],
       "golden": {
-        "NCS": 37.42,
-        "CSF": 32.62,
-        "SMT": 29.35
+        "NCS": 36.66,
+        "CSF": 31.64,
+        "SMT": 29.32
       },
       "bands": {
         "NCS": [
-          36.22,
-          38.74
+          35.48,
+          37.97
         ],
         "CSF": [
-          31.57,
-          33.77
+          30.62,
+          32.76
         ],
         "SMT": [
-          28.4,
-          30.34
+          28.38,
+          30.3
         ]
       },
       "precedent": [
@@ -185,19 +201,19 @@
       ],
       "passes": {
         "quick": {
-          "NCS": 57.72,
-          "CSF": 53.07,
-          "SMT": 52.77
+          "NCS": 55.51,
+          "CSF": 53.98,
+          "SMT": 51.88
         },
         "careful": {
-          "NCS": 85.6,
-          "CSF": 79.82,
-          "SMT": 81.16
+          "NCS": 82.81,
+          "CSF": 80.25,
+          "SMT": 80.95
         },
         "thorough": {
-          "NCS": 37.42,
-          "CSF": 32.62,
-          "SMT": 29.35
+          "NCS": 36.66,
+          "CSF": 31.64,
+          "SMT": 29.32
         }
       }
     },
@@ -223,9 +239,9 @@
       ],
       "passes": {
         "quick": [
-          "1:port_aux:Emergency_Operational_Cap",
-          "2:stack_plumes:Primary_Enforcement_Order",
-          "3:brine_recovery:Primary_Enforcement_Order"
+          "1:stack_plumes:Primary_Enforcement_Order",
+          "2:brine_recovery:Primary_Enforcement_Order",
+          "3:port_aux:Mandatory_Abatement_Plan"
         ],
         "careful": [
           "1:brine_recovery:Emergency_Operational_Cap",
@@ -248,93 +264,58 @@
       ]
     },
     {
-      "sentence": "Identify marginal harbor boiler emission intensity from the continuous post-2023 slope bend at berth_thermal_index = 80.0 rather than smooth spline controls.",
+      "sentence": "Track each vessel's MGO and heavy-fuel tanks chronologically across bunker deliveries, coastal ECA transits, and port berth stays rather than using declared berth grades or annual pro-rata splits.",
       "rescues": [
         "R3"
       ]
     },
     {
-      "sentence": "Couple the commercial secondary-reagent supply ledger with waste manifests and tank balances across all 23 basin nodes.",
+      "sentence": "Couple commercial regenerated secondary-reagent return deliveries from recovery hubs back to regulated facilities inside the 23-node mass balance.",
       "rescues": [
         "R4"
       ]
     }
   ],
-  "routes": [
-    {
-      "name": "golden (front-door + local-quad RKD + coupled 23-node closed-loop)",
-      "answer": [
-        "1:port_aux:Primary_Enforcement_Order",
-        "2:brine_recovery:Mandatory_Abatement_Plan",
-        "3:stack_plumes:Mandatory_Abatement_Plan"
-      ],
-      "golden": true
-    },
-    {
-      "name": "reflex careful route (direct OLS + spline GAM + processor-only chain)",
-      "answer": [
-        "1:brine_recovery:Emergency_Operational_Cap",
-        "2:stack_plumes:Emergency_Operational_Cap",
-        "3:port_aux:Mandatory_Abatement_Plan"
-      ]
-    },
-    {
-      "name": "rigorous standard route (cross-wind DiD + spline GAM + processor-only chain)",
-      "answer": [
-        "1:brine_recovery:Emergency_Operational_Cap",
-        "2:stack_plumes:Primary_Enforcement_Order",
-        "3:port_aux:Mandatory_Abatement_Plan"
-      ]
-    },
-    {
-      "name": "generous over-corrected route (scaled off-plume + global linear RKD + naive reagent subtraction)",
-      "answer": [
-        "1:port_aux:Emergency_Operational_Cap",
-        "2:brine_recovery:Routine_Monitoring",
-        "3:stack_plumes:Routine_Monitoring"
-      ]
-    },
-    {
-      "name": "hedge route (backdoor M omitting A + pooled OLS + 1-hop hub split)",
-      "answer": [
-        "1:brine_recovery:Emergency_Operational_Cap",
-        "2:stack_plumes:Primary_Enforcement_Order",
-        "3:port_aux:Mandatory_Abatement_Plan"
-      ]
-    },
-    {
-      "name": "cutoff route (low-baro OLS + high-V OLS + high-outfall hubs)",
-      "answer": [
-        "1:brine_recovery:Emergency_Operational_Cap",
-        "2:stack_plumes:Emergency_Operational_Cap",
-        "3:port_aux:Mandatory_Abatement_Plan"
-      ]
-    },
-    {
-      "name": "drop Step 1 only",
-      "answer": [
-        "1:stack_plumes:Emergency_Operational_Cap",
-        "2:port_aux:Primary_Enforcement_Order",
-        "3:brine_recovery:Mandatory_Abatement_Plan"
-      ]
-    },
-    {
-      "name": "drop Step 2 only",
-      "answer": [
-        "1:brine_recovery:Mandatory_Abatement_Plan",
-        "2:stack_plumes:Mandatory_Abatement_Plan",
-        "3:port_aux:Mandatory_Abatement_Plan"
-      ]
-    },
-    {
-      "name": "drop Step 3 only",
-      "answer": [
-        "1:brine_recovery:Emergency_Operational_Cap",
-        "2:port_aux:Primary_Enforcement_Order",
-        "3:stack_plumes:Mandatory_Abatement_Plan"
-      ]
-    }
-  ],
+  "judgments": {
+    "total": 4,
+    "items": [
+      {
+        "id": "J1",
+        "name": "Closed-duct stack front-door dispersion estimation verified by fuel-sulfur assay IV",
+        "kind": "deep",
+        "precedent": [
+          "L28",
+          "L08"
+        ]
+      },
+      {
+        "id": "J2",
+        "name": "Vessel-by-vessel chronological two-tank bunker reserve adequacy and fuel-switchover replay across four terminals",
+        "kind": "deep",
+        "precedent": [
+          "L11",
+          "L26"
+        ]
+      },
+      {
+        "id": "J3",
+        "name": "Coupled 23-node facility-processor closed-loop brine and secondary-reagent mass balance reconciliation",
+        "kind": "deep",
+        "precedent": [
+          "L58",
+          "N25"
+        ]
+      },
+      {
+        "id": "J4",
+        "name": "Layer-1 QA exclusions, JST/UTC alignment, and unit harmonization across 13 archive files",
+        "kind": "reflex",
+        "precedent": [
+          "R01"
+        ]
+      }
+    ]
+  },
   "factorial": {
     "profile": "each",
     "golden_answer": [
@@ -382,18 +363,18 @@
       },
       {
         "id": "J2",
-        "name": "Localized quadratic fuzzy regression kink identification at v0 = 80.0",
+        "name": "Vessel-by-vessel chronological two-tank bunker reserve adequacy and switchover replay",
         "kind": "stump",
         "step": "Step2",
         "precedent": [
-          "L26",
-          "N29"
+          "L11",
+          "L26"
         ],
         "dropped": {
           "answer": [
             "1:brine_recovery:Mandatory_Abatement_Plan",
-            "2:stack_plumes:Mandatory_Abatement_Plan",
-            "3:port_aux:Mandatory_Abatement_Plan"
+            "2:port_aux:Mandatory_Abatement_Plan",
+            "3:stack_plumes:Mandatory_Abatement_Plan"
           ],
           "results_moved": [
             "R3"
@@ -459,7 +440,7 @@
     ],
     "golden_family": [
       {
-        "name": "fd_inv_u_primary + rkd_quad_h46_tri + coupled_pool_primary",
+        "name": "fd_inv_u_primary + replay_well_mixed_primary + coupled_pool_primary",
         "answer": [
           "1:port_aux:Primary_Enforcement_Order",
           "2:brine_recovery:Mandatory_Abatement_Plan",
@@ -467,7 +448,7 @@
         ]
       },
       {
-        "name": "fd_feedstock_iv + rkd_quad_h38_tri + coupled_net_outflow",
+        "name": "fd_feedstock_iv + replay_fifo_hf + coupled_net_outflow",
         "answer": [
           "1:port_aux:Primary_Enforcement_Order",
           "2:brine_recovery:Mandatory_Abatement_Plan",
@@ -475,7 +456,7 @@
         ]
       },
       {
-        "name": "fd_inv_u_shift03 + dik_local_quad_h46 + coupled_inflow_basis",
+        "name": "fd_inv_u_shift03 + replay_lifo_hf + coupled_inflow_basis",
         "answer": [
           "1:port_aux:Primary_Enforcement_Order",
           "2:brine_recovery:Mandatory_Abatement_Plan",
@@ -483,7 +464,7 @@
         ]
       },
       {
-        "name": "fd_power_085 + rkd_quad_h52_tri + coupled_hops_40",
+        "name": "fd_power_085 + replay_latest_bdn_hf + coupled_hops_40",
         "answer": [
           "1:port_aux:Primary_Enforcement_Order",
           "2:brine_recovery:Mandatory_Abatement_Plan",
@@ -491,7 +472,7 @@
         ]
       },
       {
-        "name": "fd_power_115 + rkd_quad_h58_tri + coupled_hops_80",
+        "name": "fd_power_115 + replay_half_split_berth + coupled_hops_80",
         "answer": [
           "1:port_aux:Primary_Enforcement_Order",
           "2:brine_recovery:Mandatory_Abatement_Plan",
@@ -499,7 +480,7 @@
         ]
       },
       {
-        "name": "fd_log_u + rkd_quad_h46_epan + coupled_open_stock_50",
+        "name": "fd_log_u + replay_arrival_ts_berth + coupled_open_stock_50",
         "answer": [
           "1:port_aux:Primary_Enforcement_Order",
           "2:brine_recovery:Mandatory_Abatement_Plan",
@@ -507,7 +488,7 @@
         ]
       },
       {
-        "name": "fd_wind_3bin + rkd_quad_h46_unif + coupled_open_stock_100",
+        "name": "fd_wind_3bin + replay_4hr_sliced_berth + coupled_open_stock_100",
         "answer": [
           "1:port_aux:Primary_Enforcement_Order",
           "2:brine_recovery:Mandatory_Abatement_Plan",
@@ -515,7 +496,7 @@
         ]
       },
       {
-        "name": "fd_wind_4bin + rkd_quad_h46_noX + coupled_cluster_14x14",
+        "name": "fd_wind_4bin + replay_heel_03pct + coupled_cluster_14x14",
         "answer": [
           "1:port_aux:Primary_Enforcement_Order",
           "2:brine_recovery:Mandatory_Abatement_Plan",
@@ -523,7 +504,7 @@
         ]
       },
       {
-        "name": "fd_spline_wind + rkd_quad_global + coupled_drop_micro05",
+        "name": "fd_spline_wind + replay_heel_06pct + coupled_drop_micro05",
         "answer": [
           "1:port_aux:Primary_Enforcement_Order",
           "2:brine_recovery:Mandatory_Abatement_Plan",
@@ -531,7 +512,7 @@
         ]
       },
       {
-        "name": "fd_ridge_10 + rkd_cubic_global + coupled_semi_annual",
+        "name": "fd_ridge_10 + replay_port_mean_mgo_s + coupled_semi_annual",
         "answer": [
           "1:port_aux:Primary_Enforcement_Order",
           "2:brine_recovery:Mandatory_Abatement_Plan",
@@ -539,7 +520,7 @@
         ]
       },
       {
-        "name": "fd_huber + dik_global_quad + coupled_quarterly",
+        "name": "fd_huber + replay_drop_rare_vessels + coupled_quarterly",
         "answer": [
           "1:port_aux:Primary_Enforcement_Order",
           "2:brine_recovery:Mandatory_Abatement_Plan",
@@ -547,7 +528,7 @@
         ]
       },
       {
-        "name": "fd_2023_2026 + rkd_2024_2026_h46 + coupled_mc_60k",
+        "name": "fd_2023_2026 + replay_same_day_bdn_last + coupled_mc_60k",
         "answer": [
           "1:port_aux:Primary_Enforcement_Order",
           "2:brine_recovery:Mandatory_Abatement_Plan",
@@ -557,7 +538,7 @@
     ],
     "shortcuts": [
       {
-        "name": "reflex_direct_gam_proc",
+        "name": "reflex_direct_decl_proc",
         "answer": [
           "1:brine_recovery:Emergency_Operational_Cap",
           "2:stack_plumes:Emergency_Operational_Cap",
@@ -565,7 +546,7 @@
         ]
       },
       {
-        "name": "rigorous_did_gam_proc",
+        "name": "rigorous_did_prorata_proc",
         "answer": [
           "1:brine_recovery:Emergency_Operational_Cap",
           "2:stack_plumes:Primary_Enforcement_Order",
@@ -573,7 +554,7 @@
         ]
       },
       {
-        "name": "generous_over_glin_net",
+        "name": "generous_over_alldef_net",
         "answer": [
           "1:port_aux:Emergency_Operational_Cap",
           "2:brine_recovery:Routine_Monitoring",
@@ -581,7 +562,7 @@
         ]
       },
       {
-        "name": "hedge_backdoor_pool_1hop",
+        "name": "hedge_backdoor_pm_1hop",
         "answer": [
           "1:brine_recovery:Emergency_Operational_Cap",
           "2:stack_plumes:Primary_Enforcement_Order",
@@ -591,7 +572,7 @@
     ],
     "perturbations": [
       {
-        "input": "Step 1 stack total +1.04 t/yr (full 12-variant spread)",
+        "input": "Step 1 stack total +1.62 t/yr (full 12-variant spread)",
         "answer": [
           "1:port_aux:Primary_Enforcement_Order",
           "2:brine_recovery:Mandatory_Abatement_Plan",
@@ -599,7 +580,7 @@
         ]
       },
       {
-        "input": "Step 1 stack total -1.04 t/yr (full 12-variant spread)",
+        "input": "Step 1 stack total -1.62 t/yr (full 12-variant spread)",
         "answer": [
           "1:port_aux:Primary_Enforcement_Order",
           "2:brine_recovery:Mandatory_Abatement_Plan",
@@ -607,7 +588,7 @@
         ]
       },
       {
-        "input": "Step 2 port total +5.62 t/yr (full 12-variant spread)",
+        "input": "Step 2 port total +11.13 t/yr (full 12-variant spread)",
         "answer": [
           "1:port_aux:Primary_Enforcement_Order",
           "2:brine_recovery:Mandatory_Abatement_Plan",
@@ -615,7 +596,7 @@
         ]
       },
       {
-        "input": "Step 2 port total -5.62 t/yr (full 12-variant spread)",
+        "input": "Step 2 port total -11.13 t/yr (full 12-variant spread)",
         "answer": [
           "1:port_aux:Primary_Enforcement_Order",
           "2:brine_recovery:Mandatory_Abatement_Plan",

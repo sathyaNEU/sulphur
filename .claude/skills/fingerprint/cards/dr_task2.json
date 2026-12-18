@@ -4,16 +4,16 @@
   "architecture": "v7",
   "architecture_spent": false,
   "drawn": "2026-12-18",
-  "slot_note": "Ise-Mikawa Coastal Airshed and Bay Integrity Bureau (IMCABIB, Aichi and Mie Prefectures, Japan) FY2027 sulfur-equivalent exceedance root-cause bridge and statutory action designation across three regulated source sectors (Maritime Port Auxiliary Operations, Off-Site Brine Recovery Network, Thermal Smelter and Refinery Stack Plumes): ranked_causes_bridge via root_cause_reconciled_bridge combining nonlinear-dispersion Pearl front-door causal mediation, fuzzy regression kink abatement identification, and coupled facility-processor closed-loop secondary-reagent recycling reconciliation.",
+  "slot_note": "Ise-Mikawa Coastal Airshed and Bay Integrity Bureau (IMCABIB, Aichi and Mie Prefectures, Japan) FY2027 sulfur-equivalent exceedance root-cause bridge and statutory action designation across three regulated source sectors (Maritime Port Auxiliary Operations across four commercial terminals, Off-Site Brine Recovery Network across three industrial clusters, and Thermal Smelter and Refinery Stack Plumes across three coastal complexes): ranked_causes_bridge via root_cause_reconciled_bridge combining closed-duct nonlinear-dispersion front-door estimation (sole estimator step), vessel-by-vessel chronological two-tank bunker reserve adequacy and fuel-switchover shortfall dispatch replay, and coupled facility-processor closed-loop secondary-reagent recycling reconciliation.",
   "domain": "physical-environmental-sciences",
   "subdomain": "environmental-monitoring-exceedance",
-  "niche": "coastal industrial bay sulfur-equivalent exceedance root-cause bridge combining nonlinear-dispersion front-door causal mediation across sealed flue stacks, fuzzy regression kink identification at a continuous tiered port shore-power rebate threshold, and closed-loop facility-processor material-flow origin attribution across commercial secondary-reagent recycling loops",
+  "niche": "coastal industrial bay sulfur-equivalent exceedance root-cause bridge combining closed-duct nonlinear-dispersion front-door estimation across coastal smelter stacks, vessel-by-vessel chronological two-tank marine distillate and heavy-fuel bunker reserve adequacy replay across four port terminals, and coupled 23-node facility-processor closed-loop material-flow origin reconciliation across commercial secondary-reagent recycling loops",
   "objective": "anomaly-detection",
   "shape": "03",
   "decision_type": "root_cause_named",
   "answer_unit": "named_option",
   "answer": "Designate Maritime Port Auxiliary Operations as the FY2027 Primary Enforcement Lead (Primary Enforcement Order, Rank 1), ahead of Off-Site Brine Recovery Network (Mandatory Abatement Plan, Rank 2) and Thermal Smelter and Refinery Stack Plumes (Mandatory Abatement Plan, Rank 3), rejecting Thermal Stack Plumes and Off-Site Brine Recovery as lead.",
-  "answer_source": "generator/core.py (CORE PASS level 5, 5/5 cross-seed invariance, 0/5,184 Cartesian flips across 3 seeds)",
+  "answer_source": "submission.md + generator/figures.json (cut pack target.zip 63e58ad2, 18/18 gates PASS, duplicate-auditor UNIQUE, determinism-judge Pass 3 DETERMINISTIC)",
   "gap": [
     "rule",
     "population"
@@ -23,10 +23,10 @@
   ],
   "generators": [
     "G11",
-    "G3",
+    "G14",
     "G18"
   ],
-  "gate_g": "method_or_model_selection",
+  "gate_g": "decomposition_attribution",
   "calibration_form": "none",
   "stump_strategy": "other",
   "decisive_rule_filed": true,
@@ -34,13 +34,13 @@
   "validated_decoy": false,
   "context_artifact": "register",
   "stump_class": "analytical",
-  "analyst_test": "A careful analyst who harmonizes JST/UTC timestamps, wet-to-dry flue units, calibration-zero flags, and cross-file keys across all twelve basin records still drops sealed-stack CEMS readings as a post-activity mediator (inflating thermal stack burden from 61.7 to 216.3 t S-eq/yr under direct OLS or 163.9 under downwind-offplume DiD), fits spline/GAM or tree regressions that absorb the 2023 port rebate slope kink into smooth controls (crushing port auxiliary burden from 172.7 to 58.4 t S-eq/yr), and solves a processor-only waste-manifest absorbing chain that closes every recovery hub to 0.000 t while omitting commercial secondary-reagent return deliveries (inflating brine recovery burden from 99.4 to 246.6 t S-eq/yr), inverting the lead enforcement target and scoring 10/100.",
-  "domain_test": "Only nonlinear-dispersion front-door integration through sealed CEMS stacks verified by off-plume zero-plume checks and exogenous feedstock sulfur-grade batches, local-polynomial fuzzy regression kink estimation at the continuous port shore-power rebate threshold verified against pre-2023 zero-kink call logs, and coupled facility-processor closed-loop mass-balance inversion linking hazardous waste manifests with commercial regenerated-reagent supply ledgers recover the true coastal exceedance ranking; replacing atmospheric dispersion, port shore-power tariff kinks, and recirculated neutralization brine with generic corporate metrics breaks the physical conservation and causal identification structure.",
+  "analyst_test": "A careful analyst who harmonizes JST/UTC timestamps, wet-to-dry flue units, calibration-zero and void-BDN flags, and cross-file keys across all thirteen basin records still drops sealed-stack CEMS readings as a post-activity mediator (inflating thermal stack burden from 63.7 to 217.5 t S-eq/yr under direct OLS or 165.4 under downwind-offplume DiD), trusts declared MGO berth sulfur after verifying inventory-adjusted net annual MGO draw exceeds berth burn by 2.80 times or applies annual pro-rata deficit splits at mean heavy-fuel sulfur (crushing port auxiliary burden from 165.4 to 49.4 or 78.1 t S-eq/yr, and still falling short at 118.3 t/yr if replaying only MGO chronologically without tracking the second heavy-fuel tank), and solves a processor-only waste-manifest absorbing chain that closes every recovery hub to 0.000 t while omitting commercial secondary-reagent return deliveries (inflating brine recovery burden from 97.6 to 244.0 t S-eq/yr), inverting the lead enforcement target and scoring 10/100.",
+  "domain_test": "Only closed-duct nonlinear-dispersion front-door integration verified by off-plume zero-plume checks and exogenous feedstock sulfur-grade batches, vessel-by-vessel chronological two-tank bunker reserve adequacy replay across marine gas oil and seasonal heavy-fuel bunkers verified by Dec 31 vessel tank soundings and independent harbor ambient encompassing checks, and coupled 23-node facility-processor closed-loop mass-balance reconciliation linking hazardous waste manifests with commercial regenerated-reagent supply ledgers recover the true coastal exceedance ranking; replacing atmospheric dispersion, maritime two-tank ECA bunker logistics, and recirculated neutralization brine with generic corporate metrics breaks the physical conservation and operational replay structure.",
   "layer2_family": "estimand_identification",
-  "layer2_pattern": "own:front_door_rkd_closed_loop_reagent_bridge",
+  "layer2_pattern": "own:front_door_two_tank_bunker_closed_loop_reagent_bridge",
   "layer1": [
     "JST (UTC+9) to UTC alignment, CAL_ZERO and SPAN_CHECK analyzer flag exclusion, and mg/Nm3-to-kg/block CEMS mass conversion on hourly smelter and corridor telemetry",
-    "pre-2023 vs 2023-2026 port call vintage alignment, berth-zone unit standardization, and MAINTENANCE_HOLD call exclusion on commercial maritime berth logs",
+    "vessel IMO linkage across berth calls, multi-port bunker delivery notes, coastal voyage transits, and Jan 1/Dec 31 tank soundings with MAINTENANCE_HOLD and VOID_BDN exclusions",
     "m3-by-concentration mass conversion across tab-separated waste manifests and NDJSON commercial secondary-reagent deliveries reconciled against annual opening and closing tank gauges",
     "domain-native unlabelled non-CSV distractors (ise_bay_fishery_catch_landings_2025_2026.xlsx and prefectural_coastal_ferry_timetables_2026.txt)"
   ],
@@ -52,7 +52,7 @@
     "rows": 33266,
     "entity": "one row is one 4-hour industrial complex furnace, sealed-stack CEMS, meteorology, and downwind corridor compliance monitoring block across three coastal Ise-Mikawa complexes",
     "grain": "complex_code x block_utc",
-    "source": "process_mirror: calibrated to public Japan MoE atmospheric airshed, MLIT port vessel call, and JWNET industrial waste-recovery operational benchmarks"
+    "source": "process_mirror: calibrated to public Japan MoE atmospheric airshed, MLIT port vessel call and IMO bunker delivery, and JWNET industrial waste-recovery operational benchmarks"
   },
   "forum": "minister_or_cabinet",
   "forcing_event": "vote_or_meeting",
@@ -68,7 +68,8 @@
       "Kinuura Calcining Works",
       "Nagoya West Pier",
       "Yokkaichi Container Basin",
-      "Mikawa Bulk Wharf"
+      "Mikawa Bulk Wharf",
+      "Tsu-Matsusaka Coastal Quay"
     ],
     "people": [
       "Satoshi Kobayashi",
@@ -79,13 +80,13 @@
   },
   "deliverables": [
     "imcabib_fy2027_exceedance_bridge.xlsx",
-    "imcabib_fy2027_enforcement_brief.pptx"
+    "imcabib_fy2027_enforcement_memorandum.docx"
   ],
   "opening_move": "question-first",
   "question_form": "which",
-  "driver": "Bridging one coastal basin's anomalous sulfur-equivalent exceedance burden across three heterogeneous operational source sectors fails under every standard attribution, flexible curve-fitting, and single-ledger mass-balance route: direct industrial throughput regressions and cross-wind differences ignore sealed-stack front-door mediation under coastal stagnation confounding, smooth spline and tree regressions absorb a continuous tiered port shore-power rebate slope kink into flexible controls while leaving fleet-efficiency confounding intact, and processor-only waste-manifest absorbing chains close every recovery hub to zero residual while misattributing recirculated commercial secondary reagent back to receiving plants, inverting the #1 statutory enforcement lead and misclassifying every sector.",
-  "driver_concrete": "The Ise-Mikawa Coastal Airshed and Bay Integrity Bureau must rank Maritime Port Auxiliary Operations, Off-Site Brine Recovery Network, and Thermal Smelter Stack Plumes and assign FY2027 statutory enforcement bands across 45, 125, and 195 t S-eq/yr lines; direct stack OLS/DiD, spline-GAM/HistGBT port models, and processor-only waste-manifest Markov inversions all pass high-R-squared or hub-conservation checks while ranking Brine Recovery or Stack Plumes #1 instead of Maritime Port Auxiliary Operations (172.7 > 99.4 > 61.7 t S-eq/yr) and scoring 10/100.",
-  "stump": "Every standard regression, spline/tree ML, and processor-only mass-balance route misses all three independent steps and scores 10/100 by designating Off-Site Brine Recovery or Thermal Stack Plumes as FY2027 lead instead of Maritime Port Auxiliary Operations: direct stack OLS/HistGBT (dropping CEMS mediator M) inflates stack burden from 61.7 to 216.3 t/yr (+251%) and cross-wind DiD still hits 163.9 t/yr (+166%), spline-GAM/OLS port regressions hit R-squared 0.94-0.95 while crushing port burden from 172.7 to 58.4 t/yr (-66%, whereas unlocalized global linear RKD overshoots to 420.6 t/yr), and processor-only waste-manifest Markov inversion closes every hub to 0.000 t while inflating brine recovery burden from 99.4 to 246.6 t/yr (+148%, whereas naive reagent subtraction without coupled inversion crashes to 43.1 t/yr).",
+  "driver": "Bridging one coastal basin's anomalous sulfur-equivalent exceedance burden across three heterogeneous regulated source sectors fails under every standard attribution, aggregate bunker reconciliation, and single-ledger mass-balance route: direct industrial throughput regressions and cross-wind differences ignore sealed-stack front-door mediation under coastal stagnation confounding, declared berth fuel sulfur and annual pro-rata fleet bunker splits mask acute Q2-Q3 vessel distillate stockouts backed up from seasonal high-sulfur heavy-fuel tanks during peak congestion (and single-tank chronological MGO replay still misses seasonal heavy-fuel composition), and processor-only waste-manifest absorbing chains close every recovery hub to zero residual while misattributing recirculated commercial secondary reagent back to receiving plants, inverting the #1 statutory enforcement lead and misclassifying every sector.",
+  "driver_concrete": "The Ise-Mikawa Coastal Airshed and Bay Integrity Bureau must rank Maritime Port Auxiliary Operations (four terminals), Off-Site Brine Recovery Network (three clusters), and Thermal Smelter and Refinery Stack Plumes (three complexes) and assign FY2027 statutory enforcement bands across 45, 125, and 195 t S-eq/yr lines; direct stack OLS/DiD, declared berth MGO or annual pro-rata fleet bunker splits, and processor-only waste-manifest inversions all pass high-R-squared, annual fuel-surplus, or hub-conservation checks while ranking Brine Recovery or Stack Plumes #1 instead of Maritime Port Auxiliary Operations (165.4 > 97.6 > 63.7 t S-eq/yr) and scoring 10/100.",
+  "stump": "Every standard regression, aggregate bunker audit, and processor-only mass-balance route misses all three independent steps and scores 10/100 by designating Off-Site Brine Recovery or Thermal Stack Plumes as FY2027 lead instead of Maritime Port Auxiliary Operations: direct stack OLS (dropping CEMS mediator M) inflates stack burden from 63.7 to 217.5 t/yr (+242%) and cross-wind DiD still hits 165.4 t/yr (+160%), declared MGO sulfur passes an aggregate 2.80-times net annual MGO-draw-to-berth check while filing 49.4 t/yr (-70%) and annual vessel pro-rata splits violate non-negativity by over 1.0 t on 336 ships while filing 78.1 t/yr (-53%, whereas single-tank chronological replay at annual-mean heavy-fuel sulfur still stalls at 118.3 t/yr below 125.0 and attributing all deficits to berth at max HSFO overshoots to 198.2 t/yr), and processor-only waste-manifest inversion closes every hub to 0.000 t while inflating brine recovery burden from 97.6 to 244.0 t/yr (+150%, whereas naive reagent subtraction crashes to 42.4 t/yr).",
   "answer_shape": "ranked-causes",
   "weight": "investigation",
   "chain_signature": [
@@ -95,8 +96,8 @@
     "investigation-loops",
     "synthesis"
   ],
-  "results": "R1 conformed coastal stack telemetry, port berth logs, and brine transfer ledgers, R2 front-door causal stack plume exceedance burdens across three complexes (61.71 t S-eq/yr total), R3 fuzzy regression kink port auxiliary exceedance burdens across three port basins (172.69 t S-eq/yr total), R4 closed-loop facility-processor brine recovery coastal outfall burdens across three industrial clusters (99.39 t S-eq/yr total), R5 FY2027 priority rank order and statutory action designation (Port Auxiliary #1 Primary Enforcement Order > Brine Recovery #2 Mandatory Abatement Plan > Stack Plumes #3 Mandatory Abatement Plan).",
-  "one_fact_test": "Naming any single mechanism leaves the obvious one-step fix (regressing ambient sulfur on stack CEMS without controlling for throughput A, running global linear RKD without quadratic localization, or subtracting commercial reagent deliveries from facility waste manifests without coupled facility-processor inversion) missing both the FY2027 statutory designation and 100% of its step graded figures, with four multi-record analytical steps still required.",
+  "results": "R1 conformed coastal stack telemetry, maritime berth/bunker/voyage logs, feedstock XML assays, and 23-node brine transfer ledgers, R2 front-door causal stack plume exceedance burdens across three coastal complexes (63.67 t S-eq/yr total), R3 chronological two-tank fleet bunker reserve adequacy and fuel-switchover shortfall dispatch replay across four commercial port terminals (165.39 t S-eq/yr total), R4 closed-loop 23-node facility-processor brine recovery coastal outfall reconciliation across three industrial clusters (97.62 t S-eq/yr total), R5 FY2027 priority rank order and statutory action designation (Maritime Port Auxiliary Operations #1 Primary Enforcement Order > Off-Site Brine Recovery Network #2 Mandatory Abatement Plan > Thermal Smelter and Refinery Stack Plumes #3 Mandatory Abatement Plan).",
+  "one_fact_test": "Naming any single mechanism leaves the obvious one-step fix (regressing ambient sulfur on stack CEMS without controlling for throughput A at 156.0 t/yr, running chronological MGO replay while pricing shortfalls at vessel annual-mean heavy-fuel sulfur at 118.3 t/yr, or subtracting commercial reagent deliveries from facility waste manifests without coupled facility-processor inversion at 42.4 t/yr) missing both the FY2027 statutory designation and 100% of its step graded figures, with four multi-record analytical steps still required.",
   "strategy_label": "UNTESTED",
   "mechanism_source": "design_note",
   "differentiation": {},
@@ -432,34 +433,34 @@
       "deliverable set": "csv+pptx+xlsx"
     }
   ],
-  "notes": "Architecture 7 for dr_task2 (2026-12-18) designed under full sulphur 2026-12-17 Anti-Template & Planted-Model-Race rulings after Arch 6 Run 1 cracked Steps 1 and 3 (R286/R287) and Holistic Audit v6 flagged linear-Gaussian observational equivalence on Step 2. Built around one coupled Ise-Mikawa Bay (Japan) operational monitoring universe with three genuinely distinct skeleton.step_kinds (attribution_or_causal_analysis, model_or_estimator_choice [max 1], reconciliation_or_entity_linkage), ranked_causes_bridge + root_cause_reconciled_bridge topology, zero planted model contests, explicit non-tautological over-identification proofs on all three steps, Level 5 CORE PASS, 5/5 cross-seed invariance, and 0/5,184 Cartesian flips.",
+  "notes": "Architecture 7b for dr_task2 (2026-12-18) built under full 2026-12-17/18 Anti-Template, Fellow-Portfolio Duplicate, and Planted-Model-Race rules. Replaces the prior RKD Step 2 completely with a non-estimator vessel-by-vessel chronological two-tank marine distillate and heavy-fuel bunker reserve adequacy replay across four asymmetric Ise-Mikawa commercial terminals, leaving strictly ONE estimator step (Step 1 closed-duct front-door dispersion, honestly declared model_or_estimator_choice) alongside ONE operational dispatch/reserve replay step (Step 2, decision_or_tradeoff_analysis) and ONE closed-loop multi-ledger mass reconciliation step (Step 3, reconciliation_or_entity_linkage), asymmetric 3+4+3=10 sub-basin graded figures, docx+xlsx written brief deliverables, Level 5 CORE PASS, 5/5 cross-seed invariance, and 0/5,184 Cartesian flips.",
   "skeleton": {
     "decision_form": "ranked_causes_bridge",
     "combination_structure": "root_cause_reconciled_bridge",
     "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
     "step_kinds": [
-      "attribution_or_causal_analysis",
       "model_or_estimator_choice",
+      "decision_or_tradeoff_analysis",
       "reconciliation_or_entity_linkage"
     ],
     "lessons": [
       "front_door_dispersion_causal_mediation",
-      "fuzzy_regression_kink_abatement_identification",
+      "two_tank_bunker_reserve_adequacy_replay",
       "closed_loop_reagent_recycling_origin_attribution"
     ],
     "mechanisms": [
       "sealed_stack_nonlinear_dispersion_front_door",
-      "port_shore_power_rebate_fuzzy_rkd",
+      "chronological_mgo_heavy_fuel_reserve_adequacy_replay",
       "coupled_waste_manifest_secondary_reagent_closed_loop"
     ],
     "detection": [
       "naive_depends_on_what_it_should_not",
-      "natural_experiment_in_record",
+      "second_source_at_other_grain",
       "conservation_residual_sign"
     ],
     "moves": [
       "front_door_dispersion_g_integration",
-      "local_polynomial_regression_kink_iv",
+      "chronological_two_tank_bunker_shortfall_dispatch_replay",
       "coupled_facility_processor_closed_loop_inversion"
     ],
     "file_roles": [
@@ -471,10 +472,10 @@
       "unused_distractor"
     ]
   },
-  "registered": "2026-12-18T08:17:26Z",
+  "registered": "2026-12-18T20:30:00Z",
   "shell": {
     "question form": "which",
     "second-sentence opener": "technical",
-    "deliverable set": "pptx+xlsx"
+    "deliverable set": "docx+xlsx"
   }
 }
