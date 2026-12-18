@@ -1,13 +1,29 @@
 {
   "task": "dr_task1",
-  "status": "DESIGN",
+  "status": "READY",
   "doctrine": "throughout",
   "v4_hardened": true,
   "architecture": 1,
   "domain": "quantitative-finance",
   "subdomain": "portfolio-construction-risk",
   "objective": "opportunity-sizing-decision",
-  "call": "Authorize the CHF 140 million FY2027 commitment tier (reject CHF 235M, CHF 285M, CHF 340M, and Hold at CHF 84M); 95% LCB +269.8 bps clears the +200 bps floor while CHF 235M (+135.9 bps), CHF 285M (+53.7 bps), and CHF 340M (-45.2 bps) fall below +200 bps despite positive point estimates.",
+  "call": "Authorize the CHF 140 million FY2027 commitment tier for Alpine Systematic Equity (reject CHF 235M, CHF 285M, CHF 340M, and Hold at CHF 84M); 95% LCB +275.17 bps/yr clears the +200.0 bps/yr floor while CHF 235M (+135.66 bps/yr), CHF 285M (+60.95 bps/yr), and CHF 340M (-45.10 bps/yr) fall below +200.0 bps/yr despite positive point net active returns.",
   "drawn": "2026-12-18",
-  "resume": "Stage 2 complete; ready for Stage 3 pack generation around generator/core.py"
+  "ready": "2026-12-18",
+  "leak_verdict": "CLEAN_WITH_RULINGS",
+  "determinism_verdict": "DETERMINISTIC",
+  "determinism_report": "dr_task1/determinism_check_report_pass2.md",
+  "md5": {
+    "prompt.txt": "33285bbcd128048eddefaec2a6543463",
+    "target.zip": "35616373be7600739305a3bc4888e4f2",
+    "golden.zip": "99a0f3d14e0189e80346437d71d78287",
+    "submission.md": "0fe8609eb35135d1a3ca80df99fe3384"
+  },
+  "gates": {
+    "gates_full": "PASS (16/16 gates, 0 FAIL, 1 WARN leak REVIEW)",
+    "containers": "PASS (0 FAIL, 0 WARN)",
+    "effort_pair_estimate": 16.25,
+    "core_level": 5
+  },
+  "resume": "READY for author voice review on prompt.txt and platform upload; save Response 1 and run /triage-runs once the platform run finishes."
 }

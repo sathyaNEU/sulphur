@@ -1,0 +1,187 @@
+{
+  "task": "dr_task1",
+  "organisation": "Limmat Education and Heritage Foundation",
+  "domain": "quantitative-finance",
+  "subdomain": "portfolio-construction-risk",
+  "analysis_type": "opportunity-sizing-decision",
+  "as_of": "2026-12-31",
+  "decision": "Determine the largest FY2027 CHF commitment tier (CHF 140M, 235M, 285M, or 340M, or Hold at CHF 84M) for Alpine Systematic Equity whose 95% one-sided lower confidence bound on annualized net active return clears +200 bps/yr.",
+  "deliverables": [
+    "alpine_capacity_analysis.xlsx",
+    "fy2027_mandate_sizing_deck.pptx"
+  ],
+  "distractor_files": [
+    "endowment_grant_disbursements_2022_2026.csv",
+    "swiss_sovereign_bond_coupons.tsv",
+    "cantonal_scholarship_stipends.json"
+  ],
+  "stated_inputs": [
+    "84",
+    "84.0",
+    "140",
+    "235",
+    "285",
+    "340",
+    "200",
+    "200.0",
+    "95",
+    "15",
+    "15.0",
+    "1.15",
+    "5.20",
+    "5.2",
+    "5.0",
+    "5",
+    "252",
+    "360",
+    "1.6449",
+    "1.6448536",
+    "1255",
+    "1,255",
+    "60",
+    "238",
+    "1200",
+    "1,200",
+    "130",
+    "30",
+    "2027"
+  ],
+  "field_terms": [
+    "active return",
+    "lower confidence bound",
+    "prime-broker",
+    "omnibus",
+    "stock-loan",
+    "implementation shortfall",
+    "rebalance",
+    "turnover",
+    "dispersion",
+    "implied volatility",
+    "corporate actions",
+    "settlement",
+    "custodian",
+    "eurex",
+    "basis points"
+  ],
+  "files": [
+    {
+      "name": "ic_mandate_review_fy2027.docx",
+      "source": "Limmat Education and Heritage Foundation Investment Office",
+      "pull_date": "2026-12-30",
+      "license": "Process-mirror operational archive (dr_task1)",
+      "how_made": "Institutional Word review memorandum normalized via postprocess.normalize_docx"
+    },
+    {
+      "name": "pb_master_fee_schedule.txt",
+      "source": "Helvetia Prime Services AG",
+      "pull_date": "2026-12-22",
+      "license": "Process-mirror operational archive (dr_task1)",
+      "how_made": "Prime-broker master account PB_MASTER_CH04 operating notice"
+    },
+    {
+      "name": "custodian_daily_nav_2022_2026.csv",
+      "source": "Zuerichsee Custody AG",
+      "pull_date": "2026-12-30",
+      "license": "Process-mirror operational archive (dr_task1)",
+      "how_made": "Daily audited sleeve NAV and active return extract (1,255 SIX trading days)"
+    },
+    {
+      "name": "pb_omnibus_executions_2022_2026.csv",
+      "source": "Helvetia Prime Services AG",
+      "pull_date": "2026-12-30",
+      "license": "Process-mirror operational archive (dr_task1)",
+      "how_made": "Intraday execution slice ledger (56124 rows)"
+    },
+    {
+      "name": "oms_order_staging_2022_2026.csv",
+      "source": "Limmat Foundation Order Management System",
+      "pull_date": "2026-12-30",
+      "license": "Process-mirror operational archive (dr_task1)",
+      "how_made": "Order-management release and booking blotter (34900 rows)"
+    },
+    {
+      "name": "endowment_sleeve_cashflows.csv",
+      "source": "Limmat Foundation Treasury Operations",
+      "pull_date": "2026-12-30",
+      "license": "Process-mirror operational archive (dr_task1)",
+      "how_made": "Donor-gift and grant-payout sleeve trading schedule (2864 rows)"
+    },
+    {
+      "name": "custodian_holdings_monthend.parquet",
+      "source": "Zuerichsee Custody AG",
+      "pull_date": "2026-12-30",
+      "license": "Process-mirror operational archive (dr_task1)",
+      "how_made": "61 period-close settled whole-share position records (2021-12-30 through 2026-12-30)"
+    },
+    {
+      "name": "custodian_settled_trades_2022_2026.parquet",
+      "source": "Zuerichsee Custody AG",
+      "pull_date": "2026-12-30",
+      "license": "Process-mirror operational archive (dr_task1)",
+      "how_made": "Daily T+2 settled whole-share transaction blotter across all four equity sleeves"
+    },
+    {
+      "name": "market_daily_bars_2022_2026.parquet",
+      "source": "SIX Swiss Exchange / Xetra / Wiener Boerse Consolidated Feed",
+      "pull_date": "2026-12-30",
+      "license": "Process-mirror operational archive (dr_task1)",
+      "how_made": "Daily active-listed equity close prices, returns, weights, ADV, spreads, and volatility"
+    },
+    {
+      "name": "six_slb_market_rates_2022_2026.parquet",
+      "source": "SIX / DataLend Securities Lending Benchmark Feed",
+      "pull_date": "2026-12-30",
+      "license": "Process-mirror operational archive (dr_task1)",
+      "how_made": "Daily external street stock-loan rates (ACT/360) across active listed equities"
+    },
+    {
+      "name": "eurex_option_surface_2022_2026.parquet",
+      "source": "Eurex Derivatives Market Data Feed",
+      "pull_date": "2026-12-30",
+      "license": "Process-mirror operational archive (dr_task1)",
+      "how_made": "Period-close 3m/6m/12m 5-point listed strike OTM option quotes with SNB/SARON rates"
+    },
+    {
+      "name": "pb_omnibus_borrow_billing.tsv",
+      "source": "Helvetia Prime Services AG",
+      "pull_date": "2026-12-30",
+      "license": "Process-mirror operational archive (dr_task1)",
+      "how_made": "Daily aggregate PB_MASTER_CH04 stock-loan billing statement (1,255 lines)"
+    },
+    {
+      "name": "fy2027_target_rebalance_blueprint.xlsx",
+      "source": "Limmat Foundation Portfolio Management Desk",
+      "pull_date": "2026-12-29",
+      "license": "Process-mirror operational archive (dr_task1)",
+      "how_made": "FY2027 target tier parameters and 1,200 planned active-listed rebalance basket orders"
+    },
+    {
+      "name": "corporate_actions_registry.xml",
+      "source": "SIX Financial Information Zurich",
+      "pull_date": "2026-12-30",
+      "license": "Process-mirror operational archive (dr_task1)",
+      "how_made": "Corporate action registry covering splits, IPO listings, and acquisitions (2022-2026)"
+    },
+    {
+      "name": "endowment_grant_disbursements_2022_2026.csv",
+      "source": "Limmat Foundation Grant Administration",
+      "pull_date": "2026-12-23",
+      "license": "Process-mirror operational archive (dr_task1)",
+      "how_made": "Philanthropic grant disbursement ledger (non-equity operational record)"
+    },
+    {
+      "name": "swiss_sovereign_bond_coupons.tsv",
+      "source": "Zuerichsee Custody AG Fixed Income Desk",
+      "pull_date": "2026-12-21",
+      "license": "Process-mirror operational archive (dr_task1)",
+      "how_made": "Swiss Confederation fixed-income bond portfolio coupon payment history"
+    },
+    {
+      "name": "cantonal_scholarship_stipends.json",
+      "source": "Limmat Foundation Fellowship Committee",
+      "pull_date": "2026-12-18",
+      "license": "Process-mirror operational archive (dr_task1)",
+      "how_made": "Cantonal heritage fellowship stipend disbursements"
+    }
+  ]
+}

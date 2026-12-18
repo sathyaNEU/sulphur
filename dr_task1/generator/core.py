@@ -3,27 +3,32 @@
 Limmat Education & Heritage Foundation FY2027 Systematic Equity Mandate Capacity Sizing decision.
 
 Unified operational system (single coupled institutional universe, 2022-2026, pure Python stdlib):
-  - 1,264 realistic Swiss/DACH trading days across 60 calendar months (Jan 2022 - Dec 2026)
-  - 238 listed Swiss & DACH equities across 8 sectors with organic listings, acquisitions,
-    stock splits, empirical skewed market-cap/ADV distributions, and Student-t factor returns
-  - 4 endowment equity sleeves sharing one prime-broker omnibus master account (PB_MASTER_CH04):
-      ALPINE_SYS (130/30 active-extension pilot, CHF 84M at Dec 2026),
-      HELVETIA_CORE (CHF 310M), DACH_QUALITY (CHF 220M), RHEIN_INCOME (CHF 175M)
-  - Coupled Eurex 3m/6m/12m listed option surfaces (index + constituent baskets) generated from
-    the exact same physical variance processes with asymmetric Driessen-Maenhout-Vilkov VRP
-  - Alpine's directional sector alpha signal and 5-day post-trade markouts are coupled directly
-    to realized forward sector/stock returns in market_daily_bars (while Legacy donor/grant
-    cash-flow orders remain strictly exogenous with ~0 bps 5-day markout)
+  - Exact real SIX Swiss Exchange trading calendar across 60 months (Jan 2022 - Dec 2026,
+    excluding Swiss public holidays plus Dec 24 & Dec 31; period close Wed 2026-12-30)
+  - 238 listed Swiss & DACH equities across 8 sectors with organic IPO listings, acquisition
+    delistings, 18 stock splits, daily active-only renormalized cap weights, GARCH(1,1)
+    market volatility clustering, and Student-t factor returns
+  - 4 endowment equity sleeves sharing prime-broker omnibus master account PB_MASTER_CH04:
+      ALPINE_SYS (true 130/30 active-extension pilot with disjoint ~130% long & ~30% short
+      whole-share books and organically fluctuating short gross exposure, closing at CHF 84.0M),
+      HELVETIA_CORE, DACH_QUALITY, and RHEIN_INCOME (long-only sleeves compounding with daily
+      equity benchmark returns plus actual donor-gift/grant-payout cashflows)
+  - Coupled Eurex 3m/6m/12m listed option surfaces (index + constituent strips) on 5-point
+    listed strike grids with realistic 2022-2026 SNB/SARON CHF risk-free rate paths and
+    asymmetric Driessen-Maenhout-Vilkov VRP
   - Three genuinely independent hard steps of three distinct analytical kinds:
       R1 (reconciliation_or_entity_linkage): standalone gross active return via chronological
-         post-release omnibus fill-slice replay + daily trade/CA-rebuilt short-boxing reconciliation
+         post-release omnibus fill-slice replay + daily integer-share T+2/CA-rebuilt short-boxing
       R2 (attribution_or_causal_analysis): causal scale-up execution & cross-impact drag identified
-         via overlapping-window exogenous Legacy-sleeve cash-flow peer orders
+         via overlapping-window exogenous Legacy-sleeve cash-flow peer orders, projected via
+         pure concave per-tier blueprint participation (zero inside-vs-outside wave ambiguity)
       R3 (model_or_estimator_choice): forward FY2027 physical cross-sectional dispersion & 95%
          active-return uncertainty half-width via asymmetric Q->P index vs constituent MFIV
 
 Ends on sys.exit(corelib.run(spec)).
 """
+import calendar
+import datetime as dt
 import itertools
 import json
 import math
@@ -43,7 +48,64 @@ TIERS_M = {"CHF_140M": 140.0, "CHF_235M": 235.0, "CHF_285M": 285.0, "CHF_340M": 
 Z_95_ONE_SIDED = 1.6448536269514722
 TRACK_YEARS = 5.0
 INTERNAL_BOX_RATE_BPS = 15.0
-RISK_FREE_CHF = 0.0115
+RISK_FREE_CHF_DEC26 = 0.0115
+LEGACY_SHARES = (0.4397, 0.3121, 0.2482)
+DELTA_GRID = [round(0.48 + 0.01 * j, 2) for j in range(17)]  # 0.48, 0.49, ..., 0.64
+
+# Real SIX Swiss Exchange public holidays 2022-2026 (including Dec 24 & Dec 31 exchange closures)
+SIX_HOLIDAYS = {
+    # 2022
+    (2022, 1, 1), (2022, 1, 2), (2022, 4, 15), (2022, 4, 18), (2022, 5, 1),
+    (2022, 5, 26), (2022, 6, 6), (2022, 8, 1), (2022, 12, 24), (2022, 12, 25),
+    (2022, 12, 26), (2022, 12, 31),
+    # 2023
+    (2023, 1, 1), (2023, 1, 2), (2023, 4, 7), (2023, 4, 10), (2023, 5, 1),
+    (2023, 5, 18), (2023, 5, 29), (2023, 8, 1), (2023, 12, 24), (2023, 12, 25),
+    (2023, 12, 26), (2023, 12, 31),
+    # 2024
+    (2024, 1, 1), (2024, 1, 2), (2024, 3, 29), (2024, 4, 1), (2024, 5, 1),
+    (2024, 5, 9), (2024, 5, 20), (2024, 8, 1), (2024, 12, 24), (2024, 12, 25),
+    (2024, 12, 26), (2024, 12, 31),
+    # 2025
+    (2025, 1, 1), (2025, 1, 2), (2025, 4, 18), (2025, 4, 21), (2025, 5, 1),
+    (2025, 5, 29), (2025, 6, 9), (2025, 8, 1), (2025, 12, 24), (2025, 12, 25),
+    (2025, 12, 26), (2025, 12, 31),
+    # 2026
+    (2026, 1, 1), (2026, 1, 2), (2026, 4, 3), (2026, 4, 6), (2026, 5, 1),
+    (2026, 5, 14), (2026, 5, 25), (2026, 8, 1), (2026, 12, 24), (2026, 12, 25),
+    (2026, 12, 26), (2026, 12, 31),
+}
+
+# Realistic monthly SNB / SARON continuous CHF risk-free rate curve (Jan 2022 - Dec 2026)
+SNB_BASE_RF_60 = [
+    # 2022: -0.70% early -> hikes Jun/Sep/Dec
+    -0.0070, -0.0070, -0.0068, -0.0065, -0.0060, -0.0025, -0.0022, -0.0018, 0.0048, 0.0052, 0.0055, 0.0098,
+    # 2023: peak 1.75%
+    0.0102, 0.0105, 0.0148, 0.0150, 0.0152, 0.0172, 0.0175, 0.0175, 0.0175, 0.0174, 0.0172, 0.0170,
+    # 2024: easing cycle Mar/Jun/Sep/Dec
+    0.0168, 0.0164, 0.0148, 0.0146, 0.0145, 0.0124, 0.0122, 0.0120, 0.0098, 0.0096, 0.0094, 0.0052,
+    # 2025: low 0.50% -> normalization 0.75%
+    0.0050, 0.0050, 0.0048, 0.0050, 0.0052, 0.0072, 0.0074, 0.0075, 0.0076, 0.0078, 0.0080, 0.0082,
+    # 2026: gradual firming -> 1.15% Dec 2026
+    0.0084, 0.0086, 0.0090, 0.0096, 0.0100, 0.0102, 0.0104, 0.0106, 0.0110, 0.0112, 0.0114, 0.0115,
+]
+
+
+def build_swiss_trading_calendar():
+    """Return exact real SIX Swiss Exchange trading dates (2022-01..2026-12) and monthly counts."""
+    dates = []
+    month_days = []
+    for yr in range(2022, 2027):
+        for mo in range(1, 13):
+            nd = calendar.monthrange(yr, mo)[1]
+            m_dates = []
+            for dy in range(1, nd + 1):
+                d_obj = dt.date(yr, mo, dy)
+                if d_obj.weekday() < 5 and (yr, mo, dy) not in SIX_HOLIDAYS:
+                    m_dates.append(d_obj)
+            dates.extend(m_dates)
+            month_days.append(len(m_dates))
+    return dates, month_days
 
 
 def _clip(x, lo, hi):
@@ -147,12 +209,20 @@ def _ols_cols(cols, y, weights=None, mask=None):
     return beta, sse
 
 
-def _compute_mfiv_from_chain(strikes, otm_prices, forward, t_yr, disc, rule="trapezoid"):
-    """Discrete Breeden-Litzenberger / CBOE VIX model-free implied variance."""
+def _compute_mfiv_from_chain(strikes, otm_prices, forward, t_yr, disc, rule="cboe"):
+    """Discrete Breeden-Litzenberger / CBOE VIX model-free implied variance.
+
+    Supported quadrature rules:
+      - "cboe": CBOE midpoint-dK rule (full endpoint step K[1]-K[0], K[-1]-K[-2])
+      - "pure_trapz": textbook trapezoidal integration (half endpoint step, matching np.trapezoid)
+      - "simpson": composite Simpson 1/3 rule on uniformly spaced strikes
+      - "trimmed_cboe": CBOE midpoint-dK on interior strikes [1:-1]
+      - "trimmed_trapz": pure trapezoidal on interior strikes [1:-1]
+    """
     k = list(strikes)
     q = list(otm_prices)
     n = len(k)
-    if rule == "trimmed" and n >= 5:
+    if rule in ("trimmed_cboe", "trimmed_trapz") and n >= 5:
         k = k[1:-1]
         q = q[1:-1]
         n = len(k)
@@ -163,6 +233,12 @@ def _compute_mfiv_from_chain(strikes, otm_prices, forward, t_yr, disc, rule="tra
             w = 1.0 if (i == 0 or i == n - 1) else (4.0 if i % 2 == 1 else 2.0)
             integ += w * (q[i] / (k[i] * k[i]))
         integ *= step / 3.0
+    elif rule in ("pure_trapz", "trimmed_trapz"):
+        integ = 0.0
+        for i in range(n - 1):
+            y0 = q[i] / (k[i] * k[i])
+            y1 = q[i + 1] / (k[i + 1] * k[i + 1])
+            integ += 0.5 * (y0 + y1) * (k[i + 1] - k[i])
     else:
         integ = 0.0
         for i in range(n):
@@ -189,25 +265,17 @@ def _signed_pow(x, d):
 
 def build_limmat_trading_universe(seed=20261218, return_full=False):
     """Build ONE coupled institutional Swiss/DACH quantitative equity operational universe
-    (2022-2026, 1,264 trading days, 238 stocks, 4 sleeves, Eurex option surfaces).
+    (2022-2026, exact SIX calendar, 238 stocks, 4 sleeves, Eurex option surfaces).
 
-    Every record obeys double-entry share, cash, fill-slice, variance, and forward-markout conservation.
-    When return_full=True, attaches all underlying raw operational arrays created in the exact same
-    simulation pass (zero extra RNG calls vs return_full=False) so Stage 3 pack generation reproduces
-    every core figure to 0.000000 drift from target/.
+    Every record obeys exact integer-share double-entry conservation, exact NAV compounding,
+    active-only index weighting, fill-slice conservation, variance identity, and forward-markout
+    coupling. Identical RNG sequence for return_full=False and return_full=True.
     """
     rng = random.Random(seed)
 
-    # Realistic Swiss/DACH monthly trading day counts across 60 calendar months (Jan 2022 - Dec 2026)
-    base_month_days = [
-        21, 20, 23, 19, 21, 21, 21, 22, 22, 21, 22, 21,
-        21, 20, 23, 18, 21, 22, 21, 22, 21, 22, 22, 19,
-        22, 21, 20, 21, 21, 20, 23, 21, 21, 23, 21, 19,
-        21, 20, 21, 20, 21, 20, 23, 20, 22, 23, 20, 20,
-        21, 20, 22, 20, 20, 22, 23, 21, 22, 22, 21, 20,
-    ]
-    n_months = len(base_month_days)   # 60
-    n_days = sum(base_month_days)     # 1,264 trading days
+    dates, base_month_days = build_swiss_trading_calendar()
+    n_months = len(base_month_days)  # 60
+    n_days = len(dates)              # 1,252 real SIX Swiss Exchange trading days
     month_of_day = []
     day_in_month = []
     month_end_days = []
@@ -227,25 +295,42 @@ def build_limmat_trading_universe(seed=20261218, return_full=False):
     sector_of = [_weighted_choice(rng, list(range(n_sectors)), sector_probs) for _ in range(n_stocks)]
 
     mcap_m = [_clip(math.exp(rng.gauss(7.45, 0.88)), 320.0, 18400.0) for _ in range(n_stocks)]
-    tot_mcap = sum(mcap_m)
-    idx_weights = [mc / tot_mcap for mc in mcap_m]
     adv_m = [_clip(mcap_m[i] * math.exp(rng.gauss(-5.55, 0.36)), 1.4, 92.0) for i in range(n_stocks)]
     half_spread_bps = [
         _clip(22.5 * (adv_m[i] ** -0.42) * math.exp(rng.gauss(0.0, 0.18)), 3.2, 29.0)
         for i in range(n_stocks)
     ]
 
-    # Organic corporate lifecycle: 14 IPOs, 11 acquisitions/delistings
+    # Organic corporate lifecycle: 14 IPOs, 11 acquisition delistings
     all_idx = list(range(n_stocks))
     rng.shuffle(all_idx)
     ipo_set = set(all_idx[:14])
     delist_set = set(all_idx[14:25])
-    entry_day = [rng.randint(85, 890) if i in ipo_set else 0 for i in range(n_stocks)]
-    exit_day = [rng.randint(340, 1180) if i in delist_set else n_days for i in range(n_stocks)]
+    entry_day = [rng.randint(85, 880) if i in ipo_set else 0 for i in range(n_stocks)]
+    exit_day = [rng.randint(340, 1170) if i in delist_set else n_days for i in range(n_stocks)]
+
+    # 18 stock splits strictly on continuously listed equities (exact integer split ratios)
+    eligible_split = [i for i in range(n_stocks) if entry_day[i] == 0 and exit_day[i] == n_days]
+    rng.shuffle(eligible_split)
+    split_ratios = [2, 2, 2, 3, 2, 4, 2, 3, 5, 2, 2, 3, 2, 4, 2, 2, 3, 2]
+    split_info = {}  # stock_idx -> (ex_day, int_ratio)
+    for k_sp, i in enumerate(eligible_split[:18]):
+        split_info[i] = (rng.randint(145, 1080), split_ratios[k_sp])
+
+    # Daily active-only renormalized cap weights (sum == 1.000000 every trading day!)
+    active_mask = [[(entry_day[i] <= d < exit_day[i]) for i in range(n_stocks)] for d in range(n_days)]
+    idx_weights_day = []
+    for d in range(n_days):
+        tot_mc_d = sum(mcap_m[i] for i in range(n_stocks) if active_mask[d][i])
+        idx_weights_day.append([(mcap_m[i] / tot_mc_d) if active_mask[d][i] else 0.0 for i in range(n_stocks)])
+
+    # Opening split-adjusted prices (at 2021-12-30/31) for exact whole-share construction
+    p0_adj = [round(math.exp(rng.uniform(math.log(24.0), math.log(540.0))), 2) for _ in range(n_stocks)]
 
     beta_mkt = [_clip(rng.gauss(0.98, 0.18), 0.55, 1.55) for _ in range(n_stocks)]
     stock_vol_factor = [_clip(math.exp(rng.gauss(0.0, 0.20)), 0.65, 1.55) for _ in range(n_stocks)]
-    norm_svf = math.sqrt(sum(idx_weights[i] * (stock_vol_factor[i] ** 2) for i in range(n_stocks)))
+    w_ref = idx_weights_day[0]
+    norm_svf = math.sqrt(sum(w_ref[i] * (stock_vol_factor[i] ** 2) for i in range(n_stocks) if w_ref[i] > 0))
     stock_vol_factor = [v / norm_svf for v in stock_vol_factor]
 
     # Monthly physical index variance & cross-sectional dispersion state process (60 months)
@@ -257,18 +342,18 @@ def build_limmat_trading_universe(seed=20261218, return_full=False):
         idx_vol_m.append(iv)
         disp_vol_m.append(dv)
 
-    # Forward FY2027 physical volatility outlook priced on Dec 2026 Eurex 12m option surface:
-    # Index vol stays flat (~15.25%), constituent vol surges to ~34.7% -> physical dispersion ~31.2%
+    # Forward FY2027 physical volatility outlook priced on Dec 2026 Eurex 12m option surface
     fwd2027_idx_vol_p = 0.1525 + rng.gauss(0.0, 0.0020)
     fwd2027_disp_vol_p = 0.3120 + rng.gauss(0.0, 0.0026)
     fwd2027_stk_vol_p = math.sqrt(fwd2027_idx_vol_p ** 2 + fwd2027_disp_vol_p ** 2)
 
-    # Simulate coupled daily stock, sector, & index returns (1,264 x 238, exact market_daily_bars!)
+    # Simulate coupled daily stock, sector, & index returns with GARCH(1,1) volatility clustering
     df_t = 7.0
     t_scale = math.sqrt((df_t - 2.0) / df_t)
     sec_share = 0.42
     rt_sec = math.sqrt(sec_share)
     rt_id = math.sqrt(1.0 - sec_share)
+    mkt_drift_day = 0.058 / 252.0  # ~5.8%/yr realistic Swiss/DACH equity market drift
 
     rv_idx_m = [0.0] * n_months
     rv_stk_m = [0.0] * n_months
@@ -278,22 +363,37 @@ def build_limmat_trading_universe(seed=20261218, return_full=False):
     daily_rs = []
     daily_r_idx = []
     daily_rsec = []
+    h_garch = (idx_vol_m[0] ** 2) / 252.0
+    last_rm_centered = 0.0
+    d_idx_cur = 0
 
     for m, mdays in enumerate(base_month_days):
-        i_sd = idx_vol_m[m] / math.sqrt(252.0)
+        target_var_d = (idx_vol_m[m] ** 2) / 252.0
         d_sd = disp_vol_m[m] / math.sqrt(252.0)
         sum_ridx2 = 0.0
         sum_rstk2 = 0.0
         sum_disp2 = 0.0
         for _ in range(mdays):
-            rm = _student_t(rng, df_t) * t_scale * i_sd
+            # GARCH(1,1) conditional market variance anchored to monthly regime target
+            h_garch = _clip(
+                0.08 * target_var_d + 0.21 * (last_rm_centered ** 2) + 0.71 * h_garch,
+                0.22 * target_var_d,
+                4.2 * target_var_d,
+            )
+            rm_c = _student_t(rng, df_t) * t_scale * math.sqrt(h_garch)
+            last_rm_centered = rm_c
+            rm = mkt_drift_day + rm_c
             rsec = [_student_t(rng, df_t) * t_scale * d_sd * rt_sec for _ in range(n_sectors)]
             rs = [0.0] * n_stocks
             r_idx_d = 0.0
+            w_d = idx_weights_day[d_idx_cur]
+            act_d = active_mask[d_idx_cur]
             for i in range(n_stocks):
-                val = beta_mkt[i] * rm + rsec[sector_of[i]] + _student_t(rng, df_t) * t_scale * d_sd * rt_id
-                rs[i] = val
-                r_idx_d += idx_weights[i] * val
+                eps_i = _student_t(rng, df_t) * t_scale * d_sd * rt_id
+                if act_d[i]:
+                    val = beta_mkt[i] * rm + rsec[sector_of[i]] + eps_i
+                    rs[i] = val
+                    r_idx_d += w_d[i] * val
             daily_rs.append(rs)
             daily_r_idx.append(r_idx_d)
             daily_rsec.append(rsec)
@@ -301,23 +401,47 @@ def build_limmat_trading_universe(seed=20261218, return_full=False):
             day_stk2 = 0.0
             day_disp2 = 0.0
             for i in range(n_stocks):
-                w = idx_weights[i]
-                day_stk2 += w * rs[i] * rs[i]
-                dfi = rs[i] - r_idx_d
-                day_disp2 += w * dfi * dfi
+                if act_d[i]:
+                    w = w_d[i]
+                    day_stk2 += w * rs[i] * rs[i]
+                    dfi = rs[i] - r_idx_d
+                    day_disp2 += w * dfi * dfi
             sum_rstk2 += day_stk2
             sum_disp2 += day_disp2
+            d_idx_cur += 1
         rv_idx_m[m] = (sum_ridx2 / mdays) * 252.0
         rv_stk_m[m] = (sum_rstk2 / mdays) * 252.0
         rv_disp_m[m] = (sum_disp2 / mdays) * 252.0
 
+    # Exact unadjusted daily close prices & index level path (1,142.80 opening on 2021-12-30)
+    unadj_px_open = [0.0] * n_stocks
+    unadj_px = [[0.0] * n_stocks for _ in range(n_days)]
+    for i in range(n_stocks):
+        sp = split_info.get(i)
+        ratio_pre = float(sp[1]) if sp else 1.0
+        ex_d = sp[0] if sp else n_days + 10
+        cur_adj = p0_adj[i]
+        unadj_px_open[i] = round(cur_adj * ratio_pre, 2)
+        for d in range(n_days):
+            if active_mask[d][i]:
+                cur_adj = cur_adj * (1.0 + daily_rs[d][i])
+                unadj_px[d][i] = round(cur_adj * (ratio_pre if d < ex_d else 1.0), 2)
+            elif d < entry_day[i]:
+                unadj_px[d][i] = 0.0
+            else:
+                unadj_px[d][i] = 0.0
+
+    idx_lvl = [0.0] * n_days
+    cur_idx = 1142.80
+    for d in range(n_days):
+        cur_idx = cur_idx * (1.0 + daily_r_idx[d])
+        idx_lvl[d] = cur_idx
+
     # ------------------------------------------------------------------
-    # COUPLED EUREX OPTION SURFACE (60 months x 3 maturities x 15 strikes)
+    # COUPLED EUREX OPTION SURFACE (60 months x 3 maturities x 15 listed 5-pt strikes)
     # ------------------------------------------------------------------
     theta_idx_true = 1.72
     theta_stk_true = 1.07
-    strikes_rel = [0.70 + i * (0.60 / 14.0) for i in range(15)]
-    strikes_100 = [100.0 * sr for sr in strikes_rel]
     maturities = [0.25, 0.50, 1.00]
 
     e_p_idx_var = [[0.0] * 3 for _ in range(n_months)]
@@ -346,8 +470,24 @@ def build_limmat_trading_universe(seed=20261218, return_full=False):
     all_stk_chains = [[None] * 3 for _ in range(n_months)]
 
     for m in range(n_months):
+        md_idx = month_end_days[m]
+        spot_m = idx_lvl[md_idx]
+        base_rf = SNB_BASE_RF_60[m]
         for j, T in enumerate(maturities):
-            disc = math.exp(-RISK_FREE_CHF * T)
+            # Realistic SNB/SARON rate with small tenor slope; Dec 2026 12m pinned at 1.15%
+            if m == n_months - 1 and j == 2:
+                rf_mj = RISK_FREE_CHF_DEC26
+            else:
+                rf_mj = round(base_rf + (j - 1) * 0.0003 + rng.gauss(0.0, 0.0002), 4)
+            disc = math.exp(-rf_mj * T)
+            fwd_m = round(spot_m * math.exp((rf_mj - 0.022) * T), 2)
+            # Listed Eurex 5-point strike grid (uniform spacing, rounded center != fwd_m!)
+            tick_step = max(25.0, round((fwd_m * 0.60 / 14.0) / 5.0) * 5.0)
+            k_center = round(fwd_m / 5.0) * 5.0
+            if abs(k_center - fwd_m) < 0.35:
+                k_center -= 5.0
+            strikes_m = [k_center + (idx_k - 7) * tick_step for idx_k in range(15)]
+
             vi_t = theta_idx_true * e_p_idx_var[m][j] * math.exp(rng.gauss(0.0, 0.020))
             vs_t = theta_stk_true * e_p_stk_var[m][j] * math.exp(rng.gauss(0.0, 0.017))
             for v_target, skew_s, wing_c, atm_r, out_m, out_a, store_all in (
@@ -355,17 +495,22 @@ def build_limmat_trading_universe(seed=20261218, return_full=False):
                 (vs_t, -0.15, 0.24, 0.945, stk_mfiv_q, stk_atm_iv_q, all_stk_chains),
             ):
                 sig_b = math.sqrt(v_target) * atm_r
-                iv_k = [_clip(sig_b * (1.0 + skew_s * math.log(sr) + wing_c * (math.log(sr) ** 2)), 0.05, 0.95)
-                        for sr in strikes_rel]
-                otm = [_bs_price(100.0, strikes_100[k], T, iv_k[k], strikes_rel[k] > 1.0, disc) for k in range(15)]
-                raw_v = _compute_mfiv_from_chain(strikes_100, otm, 100.0, T, disc)
+                iv_k = [
+                    _clip(sig_b * (1.0 + skew_s * math.log(kv / fwd_m) + wing_c * (math.log(kv / fwd_m) ** 2)), 0.05, 0.95)
+                    for kv in strikes_m
+                ]
+                otm = [_bs_price(fwd_m, strikes_m[k], T, iv_k[k], strikes_m[k] > fwd_m, disc) for k in range(15)]
+                raw_v = _compute_mfiv_from_chain(strikes_m, otm, fwd_m, T, disc, rule="cboe")
                 adj = math.sqrt(v_target / max(raw_v, 1e-6))
                 iv_k = [_clip(v * adj, 0.05, 0.98) for v in iv_k]
-                otm = [max(_bs_price(100.0, strikes_100[k], T, iv_k[k], strikes_rel[k] > 1.0, disc)
-                           * math.exp(rng.gauss(0.0, 0.0025)), 1e-5) for k in range(15)]
-                out_m[m][j] = _compute_mfiv_from_chain(strikes_100, otm, 100.0, T, disc)
+                otm = [
+                    max(_bs_price(fwd_m, strikes_m[k], T, iv_k[k], strikes_m[k] > fwd_m, disc)
+                        * math.exp(rng.gauss(0.0, 0.0025)), 1e-4)
+                    for k in range(15)
+                ]
+                out_m[m][j] = _compute_mfiv_from_chain(strikes_m, otm, fwd_m, T, disc, rule="cboe")
                 out_a[m][j] = iv_k[7]
-                store_all[m][j] = (strikes_100, otm, T, disc, iv_k)
+                store_all[m][j] = (strikes_m, otm, fwd_m, T, rf_mj, disc, iv_k)
 
     idx_chains_dec26 = {j: all_idx_chains[-1][j] for j in range(3)}
     stk_chains_dec26 = {j: all_stk_chains[-1][j] for j in range(3)}
@@ -377,8 +522,7 @@ def build_limmat_trading_universe(seed=20261218, return_full=False):
     psi1_true = 0.1415
     true_active_vol_m = [psi0_true + psi1_true * math.sqrt(rv_disp_m[m]) for m in range(n_months)]
 
-    # Daily standalone active return stream (~668 bps/yr gross-of-mgmt-fee, net of standalone pilot fills & borrow)
-    true_standalone_alpha_target = 668.0
+    true_standalone_alpha_target = 674.0
     alpine_standalone_daily_bps = []
     for d in range(n_days):
         av_d = true_active_vol_m[month_of_day[d]] / math.sqrt(252.0)
@@ -388,13 +532,15 @@ def build_limmat_trading_universe(seed=20261218, return_full=False):
     alpine_standalone_daily_bps = [x + shift_bps for x in alpine_standalone_daily_bps]
     true_alpha_standalone_bps = statistics.mean(alpine_standalone_daily_bps) * 252.0
 
-    # Organic pilot NAV trajectory (CHF 58M -> CHF 84M across 1,264 trading days)
-    pilot_nav_day = []
-    nav_acc = 58.0
+    # First-pass provisional compounded Alpine NAV (to size orders & shorts before exact 1-step NAV closure)
+    prov_nav = [0.0] * n_days
+    cum_p = 1.0
     for d in range(n_days):
-        nav_acc += (26.0 / float(n_days - 1)) + rng.gauss(0.0, 0.12)
-        pilot_nav_day.append(_clip(nav_acc, 52.0, 88.0))
-    pilot_nav_day[-1] = PILOT_AUM_M
+        r_tot_p = daily_r_idx[d] + (alpine_standalone_daily_bps[d] + 114.0 / 252.0) / 10000.0
+        cum_p *= (1.0 + r_tot_p)
+        prov_nav[d] = cum_p
+    scale_p0 = PILOT_AUM_M / prov_nav[-1]
+    prov_nav = [v * scale_p0 for v in prov_nav]
 
     # --- Derive ALPINE_SYS directional sector alpha signal directly from realized 5-day forward sector
     # returns in daily_rsec (market_daily_bars!) so 5-day post-trade markouts reproduce verbatim! ---
@@ -410,7 +556,6 @@ def build_limmat_trading_universe(seed=20261218, return_full=False):
     mu_f5 = statistics.mean(flat_f5)
     sd_f5 = max(statistics.stdev(flat_f5), 1e-8)
 
-    # Realistic imperfect alpha signal: rho_sig = 0.44 correlation with realized 5-day forward sector return
     rho_sig = 0.44
     rt_rem = math.sqrt(1.0 - rho_sig * rho_sig)
     z_sec_alpha = [
@@ -419,20 +564,20 @@ def build_limmat_trading_universe(seed=20261218, return_full=False):
     ]
     is_dir_day = [[rng.random() < 0.35 for _ in range(n_sectors)] for _ in range(n_days)]
     phi_alp_mat = [
-        [(0.044 * z_sec_alpha[d][g] + rng.gauss(0.0, 0.014)) if is_dir_day[d][g]
-         else (0.018 * z_sec_alpha[d][g] - 0.022 * rng.gauss(0.0, 0.022))
+        [(0.068 * z_sec_alpha[d][g] + rng.gauss(0.0, 0.020)) if is_dir_day[d][g]
+         else (0.028 * z_sec_alpha[d][g] - 0.030 * rng.gauss(0.0, 0.028))
          for g in range(n_sectors)]
         for d in range(n_days)
     ]
 
-    # EXOGENOUS Legacy-Sleeve cash-flow peer orders (donor gifts / grant payout redemptions):
-    # Strictly independent of daily_rsec / daily_rs (~0 bps 5-day post-trade markout in market_daily_bars!)
+    # EXOGENOUS Legacy-Sleeve cash-flow peer orders (donor gifts / grant payout redemptions)
+    # Sized on the same participation scale as FY2027 peer waves (~0.05..0.35) so concave projection has zero extreme extrapolation!
     phi_leg_ov_mat = [[0.0] * n_sectors for _ in range(n_days)]
     phi_leg_po_mat = [[0.0] * n_sectors for _ in range(n_days)]
     for d in range(n_days):
-        if rng.random() < 0.26:
-            cf_sz = rng.gauss(0.0, 0.088)
-            is_ov = rng.random() < 0.55
+        if rng.random() < 0.28:
+            cf_sz = rng.gauss(0.0, 0.145)
+            is_ov = rng.random() < 0.56
             for g in range(n_sectors):
                 val = cf_sz * rng.uniform(0.65, 1.35)
                 if is_ov:
@@ -440,18 +585,43 @@ def build_limmat_trading_universe(seed=20261218, return_full=False):
                 else:
                     phi_leg_po_mat[d][g] = val
 
+    # Monthly evolving sector benchmark ADV (average active single-stock ADV in sector x mild cycle)
+    sector_stocks = [[] for _ in range(n_sectors)]
+    for i in range(n_stocks):
+        sector_stocks[sector_of[i]].append(i)
+    base_sec_adv_chf = [statistics.mean(adv_m[i] for i in sector_stocks[g]) * 1e6 for g in range(n_sectors)]
+    sector_bench_adv_m = [[0.0] * n_sectors for _ in range(n_months)]
+    for m in range(n_months):
+        for g in range(n_sectors):
+            # Mild organic monthly liquidity evolution (+-12%)
+            cyc = 1.0 + 0.0012 * (m - 30) + rng.gauss(0.0, 0.032)
+            sector_bench_adv_m[m][g] = round(base_sec_adv_chf[g] * _clip(cyc, 0.84, 1.18), 2)
+
+    # Realistic market-coupled Legacy sleeve NAV paths (daily equity benchmark + small idio TE + real cashflows!)
+    leg_sleeve_nav = [[0.0] * n_days for _ in range(3)]
+    cur_lnav = [245.0, 175.0, 138.0]  # opening 2021-12-30 NAVs (~558M total -> grows with market to ~720M)
+    for d in range(n_days):
+        mo = month_of_day[d]
+        day_cf_chf_m = sum(
+            (phi_leg_ov_mat[d][g] + phi_leg_po_mat[d][g]) * (sector_bench_adv_m[mo][g] / 1e6)
+            for g in range(n_sectors)
+        )
+        for s_idx in range(3):
+            r_s = daily_r_idx[d] + rng.gauss(0.0, 0.021 / math.sqrt(252.0))
+            cur_lnav[s_idx] = max(80.0, cur_lnav[s_idx] * (1.0 + r_s) + day_cf_chf_m * LEGACY_SHARES[s_idx])
+            leg_sleeve_nav[s_idx][d] = cur_lnav[s_idx]
+    leg_nav_tot_day = [leg_sleeve_nav[0][d] + leg_sleeve_nav[1][d] + leg_sleeve_nav[2][d] for d in range(n_days)]
+
     # --- STEP 1A: Co-Traded Omnibus Block Execution Replay (Same-Ticker, Same-Side) ---
     n_alpine_orders = 24860
     ord_day = sorted(rng.randint(0, n_days - 1) for _ in range(n_alpine_orders))
     ord_stock = []
     for d in ord_day:
         s = rng.randint(0, n_stocks - 1)
-        while d < entry_day[s] or d >= exit_day[s]:
+        while not active_mask[d][s]:
             s = rng.randint(0, n_stocks - 1)
         ord_stock.append(s)
 
-    # Order sides genuinely follow Alpine's directional sector alpha signal on directional days (88% aligned)
-    # and run balanced long/short on pairs-neutral days!
     ord_side = []
     for k in range(n_alpine_orders):
         d = ord_day[k]
@@ -462,11 +632,11 @@ def build_limmat_trading_universe(seed=20261218, return_full=False):
         else:
             ord_side.append(1 if rng.random() < 0.52 else -1)
 
-    ord_notional_m = [
-        _clip(math.exp(rng.gauss(-2.20, 0.58)), 0.022, 1.35) * (pilot_nav_day[ord_day[k]] / 71.5)
-        for k in range(n_alpine_orders)
+    # Order notionals expressed as fraction of daily pilot NAV (scaled by exact final pilot_nav_day below!)
+    ord_nav_frac = [
+        _clip(math.exp(rng.gauss(-2.20, 0.58)), 0.022, 1.35) / 71.5
+        for _ in range(n_alpine_orders)
     ]
-    ord_phi = [ord_notional_m[k] / adv_m[ord_stock[k]] for k in range(n_alpine_orders)]
 
     co_idx = []
     solo_idx = []
@@ -476,18 +646,18 @@ def build_limmat_trading_universe(seed=20261218, return_full=False):
         else:
             solo_idx.append(k)
 
-    # Chronological 6-slice intraday fill matrix on co-traded omnibus blocks
+    # Chronological 6-slice intraday fill matrix on co-traded omnibus blocks (NAV-fraction invariant!)
     n_slices = 6
     co_days = []
-    alp_target_m = []
-    leg_target_m = []
-    alp_filled_m = []
-    leg_filled_m = []
+    alp_target_frac = []
+    leg_target_frac = []
+    alp_filled_frac = []
+    leg_filled_frac = []
     release_slice = []
     slice_px_bps = []
-    slice_tot_m = []
-    slice_alp_m = []
-    slice_leg_m = []
+    slice_tot_frac = []
+    slice_alp_frac = []
+    slice_leg_frac = []
     omnibus_avg_px_bps = []
     alpine_true_px_bps = []
     alp_arrival_bps = []
@@ -498,14 +668,14 @@ def build_limmat_trading_universe(seed=20261218, return_full=False):
         co_days.append(d)
         rel = _weighted_choice(rng, [2, 3, 4], [0.42, 0.38, 0.20])
         release_slice.append(rel)
-        atarg = ord_notional_m[k]
-        ltarg = atarg * rng.uniform(2.0, 4.4)
-        afill = atarg * rng.uniform(0.84, 1.00)
-        lfill = ltarg * rng.uniform(0.90, 1.00)
-        alp_target_m.append(atarg)
-        leg_target_m.append(ltarg)
-        alp_filled_m.append(afill)
-        leg_filled_m.append(lfill)
+        atarg_f = ord_nav_frac[k]
+        ltarg_f = atarg_f * rng.uniform(2.0, 4.4)
+        afill_f = atarg_f * rng.uniform(0.84, 1.00)
+        lfill_f = ltarg_f * rng.uniform(0.90, 1.00)
+        alp_target_frac.append(atarg_f)
+        leg_target_frac.append(ltarg_f)
+        alp_filled_frac.append(afill_f)
+        leg_filled_frac.append(lfill_f)
 
         pre_d = rng.gammavariate(4.5, 6.2)
         post_u = rng.gammavariate(4.0, 6.9)
@@ -518,11 +688,9 @@ def build_limmat_trading_universe(seed=20261218, return_full=False):
         alp_arrival_bps.append(pre_d + rng.gauss(0.0, 2.4))
 
         # Sequential remaining-open pro-rata allocation across slices 0..5 (exact conservation!)
-        rem_l = lfill
-        rem_a = afill
-        st_row = []
-        sa_row = []
-        sl_row = []
+        rem_l = lfill_f
+        rem_a = afill_f
+        st_row, sa_row, sl_row = [], [], []
         tot_val = 0.0
         tot_q = 0.0
         alp_val = 0.0
@@ -548,91 +716,202 @@ def build_limmat_trading_universe(seed=20261218, return_full=False):
             rem_a = max(0.0, rem_a - alloc_a)
             rem_l = max(0.0, rem_l - alloc_l)
 
-        slice_tot_m.append(st_row)
-        slice_alp_m.append(sa_row)
-        slice_leg_m.append(sl_row)
+        slice_tot_frac.append(st_row)
+        slice_alp_frac.append(sa_row)
+        slice_leg_frac.append(sl_row)
         omni_px = tot_val / max(tot_q, 1e-12)
-        true_px = alp_val / max(afill, 1e-12)
+        true_px = alp_val / max(afill_f, 1e-12)
         omnibus_avg_px_bps.append(omni_px)
         alpine_true_px_bps.append(true_px)
-        sub_chf = afill * (true_px - omni_px) / 10000.0
-        fill_subsidy_day_bps[d] += (sub_chf / pilot_nav_day[d]) * 10000.0
+        fill_subsidy_day_bps[d] += afill_f * (true_px - omni_px)
 
     true_fill_subsidy_ann_bps = statistics.mean(fill_subsidy_day_bps) * 252.0
 
-    # --- STEP 1B: Daily Short-Locate Boxing Subsidy & Intra-Month Special-Borrow Cycle ---
+    # --- STEP 1B: Daily Disjoint 130/30 Whole-Share Book & Short-Locate Boxing ---
+    # Partition 238 stocks cleanly into disjoint Alpine Short Universe (~102 names: all ~66 specials + ~36 GC)
+    # and Alpine Long Universe (~136 names) so ALPINE_SYS never holds both long & short in the same ticker!
     is_special = [rng.random() < 0.28 for _ in range(n_stocks)]
+    is_alpine_short_name = [
+        True if is_special[i] else (rng.random() < 0.21)
+        for i in range(n_stocks)
+    ]
     base_slb = [
-        (rng.gammavariate(4.2, 145.0) + 215.0) if is_special[i] else (rng.gammavariate(5.0, 6.2) + 18.0)
+        (rng.gammavariate(4.2, 150.0) + 230.0) if is_special[i] else (rng.gammavariate(5.0, 6.2) + 18.0)
         for i in range(n_stocks)
     ]
+    # Legacy sleeves underweight hard-to-borrow specials (realistic institutional benchmark / quality tilt)
     leg_w_raw = [
-        (0.065 if is_special[i] else 1.0) * idx_weights[i] * math.exp(rng.gauss(0.0, 0.45))
+        (0.080 if is_special[i] else 1.0) * (mcap_m[i] ** 0.85) * math.exp(rng.gauss(0.0, 0.42))
         for i in range(n_stocks)
     ]
-    tot_lw = sum(leg_w_raw)
-    legacy_w = [v / tot_lw for v in leg_w_raw]
-
     spec_w_raw = [math.exp(rng.gauss(0.0, 0.42)) if is_special[i] else 0.0 for i in range(n_stocks)]
-    tot_sw = sum(spec_w_raw)
-    spec_w = [v / tot_sw for v in spec_w_raw]
-    gc_w_raw = [0.0 if is_special[i] else math.exp(rng.gauss(0.0, 0.34)) for i in range(n_stocks)]
-    tot_gw = sum(gc_w_raw)
-    gc_w = [v / tot_gw for v in gc_w_raw]
+    gc_short_w_raw = [
+        math.exp(rng.gauss(0.0, 0.34)) if (is_alpine_short_name[i] and not is_special[i]) else 0.0
+        for i in range(n_stocks)
+    ]
+    alp_long_w_raw = [
+        0.0 if is_alpine_short_name[i] else (mcap_m[i] ** 0.55) * math.exp(rng.gauss(0.0, 0.35))
+        for i in range(n_stocks)
+    ]
 
-    standalone_borrow_day_chf = [0.0] * n_days
-    omnibus_billed_day_chf = [0.0] * n_days
-    borrow_subsidy_day_bps = [0.0] * n_days
-    standalone_borrow_p88_day_chf = [0.0] * n_days
-    daily_ash_m = [] if return_full else None
-    daily_llong_m = [] if return_full else None
-    daily_slb_rates = [] if return_full else None
+    # Organically fluctuating daily 130/30 short gross ratio (AR(1) around 0.30, range 0.255..0.345)
+    short_ratio_day = [0.0] * n_days
+    sr_cur = 0.296
+    for d in range(n_days):
+        sr_cur = _clip(0.30 + 0.88 * (sr_cur - 0.30) + rng.gauss(0.0, 0.011), 0.255, 0.345)
+        short_ratio_day[d] = sr_cur
 
+    # Smooth intra-month special-borrow turnover schedule (days 1..14 ~0.75, smooth decay across days 15..22 to ~0.20)
+    f_spec_day = [0.0] * n_days
     for d in range(n_days):
         dm = day_in_month[d]
-        f_spec = _clip((0.71 if dm <= 17 else (0.44 if dm <= 19 else 0.22)) + rng.gauss(0.0, 0.025), 0.12, 0.84)
-        alp_short_tot = 0.30 * pilot_nav_day[d]
-        leg_nav = 705.0 * (1.0 + 0.04 * math.sin(8.0 * d / float(n_days)))
-        s_raw = [(f_spec * spec_w[i] + (1.0 - f_spec) * gc_w[i]) * math.exp(rng.gauss(0.0, 0.07)) for i in range(n_stocks)]
-        s_scale = alp_short_tot / sum(s_raw)
-        rates_d = [_clip(base_slb[i] * math.exp(rng.gauss(0.0, 0.10)), 18.0, 1450.0) for i in range(n_stocks)]
-        p88_r = _percentile(rates_d, 88.0)
+        md = base_month_days[month_of_day[d]]
+        if dm <= 14:
+            base_fs = 0.75
+        else:
+            frac_rem = (dm - 14.0) / max(1.0, float(md - 14))
+            base_fs = 0.75 - 0.55 * (frac_rem ** 1.25)
+        f_spec_day[d] = _clip(base_fs + rng.gauss(0.0, 0.025), 0.14, 0.85)
 
-        st_c = 0.0
-        bi_c = 0.0
-        st_p88 = 0.0
-        ash_row = [0.0] * n_stocks if return_full else None
-        llong_row = [0.0] * n_stocks if return_full else None
-        for i in range(n_stocks):
-            ash = s_raw[i] * s_scale
-            llong = leg_nav * legacy_w[i] * math.exp(rng.gauss(0.0, 0.05))
-            if return_full:
-                ash_row[i] = ash
-                llong_row[i] = llong
-            box = ash if ash < llong else llong
-            ext = ash - box
-            r_dec = rates_d[i] / 10000.0
-            st_c += ash * r_dec / 360.0
-            bi_c += (ext * r_dec + box * (INTERNAL_BOX_RATE_BPS / 10000.0)) / 360.0
-            st_p88 += ash * (p88_r / 10000.0) / 360.0
-
-        if return_full:
-            daily_ash_m.append(ash_row)
-            daily_llong_m.append(llong_row)
-            daily_slb_rates.append(rates_d)
-
-        standalone_borrow_day_chf[d] = st_c
-        omnibus_billed_day_chf[d] = bi_c
-        standalone_borrow_p88_day_chf[d] = st_p88
-        borrow_subsidy_day_bps[d] = ((st_c - bi_c) / pilot_nav_day[d]) * 10000.0
-
-    true_borrow_subsidy_ann_bps = statistics.mean(borrow_subsidy_day_bps) * 252.0
-    true_total_subsidy_ann_bps = true_fill_subsidy_ann_bps + true_borrow_subsidy_ann_bps
-    custodian_daily_active_bps = [
-        alpine_standalone_daily_bps[d] + fill_subsidy_day_bps[d] + borrow_subsidy_day_bps[d]
+    # Pre-draw all Step 1B daily noise & external SLB rates once so exact whole-share NAV closure is 100% deterministic
+    daily_slb_rates = [
+        [_clip(base_slb[i] * math.exp(rng.gauss(0.0, 0.10)), 18.0, 1450.0) if active_mask[d][i] else 0.0
+         for i in range(n_stocks)]
         for d in range(n_days)
     ]
+    daily_s_noise = [[math.exp(rng.gauss(0.0, 0.07)) for _ in range(n_stocks)] for _ in range(n_days)]
+    daily_l_noise = [[math.exp(rng.gauss(0.0, 0.05)) for _ in range(n_stocks)] for _ in range(n_days)]
+    daily_al_noise = [[math.exp(rng.gauss(0.0, 0.06)) for _ in range(n_stocks)] for _ in range(n_days)]
+
+    def _compute_borrow_pass(nav_arr, build_shares=False):
+        st_c_arr = [0.0] * n_days
+        bi_c_arr = [0.0] * n_days
+        p88_c_arr = [0.0] * n_days
+        p88_bi_arr = [0.0] * n_days
+        sub_bps_arr = [0.0] * n_days
+        alp_sh_mat = [] if build_shares else None
+        leg_sh_mat = [] if build_shares else None
+
+        for d in range(n_days):
+            act_d = active_mask[d]
+            px_d = unadj_px[d]
+            rates_d = daily_slb_rates[d]
+            act_rates = [rates_d[i] for i in range(n_stocks) if act_d[i]]
+            p88_r = _percentile(act_rates, 88.0)
+
+            # Renormalize active special / GC short / Alpine long / Legacy long weights on day d
+            tot_sw = sum(spec_w_raw[i] for i in range(n_stocks) if act_d[i])
+            tot_gw = sum(gc_short_w_raw[i] for i in range(n_stocks) if act_d[i])
+            tot_alw = sum(alp_long_w_raw[i] for i in range(n_stocks) if act_d[i])
+            tot_lw = sum(leg_w_raw[i] for i in range(n_stocks) if act_d[i])
+
+            fs = f_spec_day[d]
+            sr = short_ratio_day[d]
+            alp_short_tot_chf = sr * nav_arr[d] * 1e6
+            alp_long_tot_chf = (1.0 + sr) * nav_arr[d] * 1e6
+            leg_tot_chf = leg_nav_tot_day[d] * 1e6
+
+            s_raw = [
+                ((fs * (spec_w_raw[i] / tot_sw) + (1.0 - fs) * (gc_short_w_raw[i] / tot_gw)) * daily_s_noise[d][i])
+                if (act_d[i] and is_alpine_short_name[i]) else 0.0
+                for i in range(n_stocks)
+            ]
+            s_sum = sum(s_raw)
+            al_raw = [
+                ((alp_long_w_raw[i] / tot_alw) * daily_al_noise[d][i])
+                if (act_d[i] and not is_alpine_short_name[i]) else 0.0
+                for i in range(n_stocks)
+            ]
+            al_sum = sum(al_raw)
+            lg_raw = [
+                ((leg_w_raw[i] / tot_lw) * daily_l_noise[d][i]) if act_d[i] else 0.0
+                for i in range(n_stocks)
+            ]
+            lg_sum = sum(lg_raw)
+
+            st_c = 0.0
+            bi_c = 0.0
+            st_p88 = 0.0
+            bi_p88 = 0.0
+            a_row = [0] * n_stocks if build_shares else None
+            l_row = [0] * n_stocks if build_shares else None
+
+            for i in range(n_stocks):
+                if not act_d[i]:
+                    continue
+                px = px_d[i]
+                # Whole integer shares for Legacy long and Alpine (disjoint long / short)
+                l_sh = int(round((lg_raw[i] / lg_sum) * leg_tot_chf / px))
+                if is_alpine_short_name[i]:
+                    a_sh = -int(round((s_raw[i] / s_sum) * alp_short_tot_chf / px))
+                else:
+                    a_sh = int(round((al_raw[i] / al_sum) * alp_long_tot_chf / px))
+                if build_shares:
+                    a_row[i] = a_sh
+                    l_row[i] = l_sh
+                if a_sh < 0:
+                    ash_chf = (-a_sh) * px
+                    llong_chf = max(0, l_sh) * px
+                    box_chf = ash_chf if ash_chf < llong_chf else llong_chf
+                    ext_chf = ash_chf - box_chf
+                    r_dec = rates_d[i] / 10000.0
+                    st_c += (ash_chf * r_dec / 360.0) / 1e6
+                    bi_c += ((ext_chf * r_dec + box_chf * (INTERNAL_BOX_RATE_BPS / 10000.0)) / 360.0) / 1e6
+                    st_p88 += (ash_chf * (p88_r / 10000.0) / 360.0) / 1e6
+                    bi_p88 += (ash_chf * (p88_r / 10000.0) / 360.0) / 1e6
+
+            if build_shares:
+                alp_sh_mat.append(a_row)
+                leg_sh_mat.append(l_row)
+
+            st_c_arr[d] = st_c
+            bi_c_arr[d] = bi_c
+            p88_c_arr[d] = st_p88
+            p88_bi_arr[d] = bi_p88
+            sub_bps_arr[d] = ((st_c - bi_c) / nav_arr[d]) * 10000.0
+
+        return st_c_arr, bi_c_arr, p88_c_arr, p88_bi_arr, sub_bps_arr, alp_sh_mat, leg_sh_mat
+
+    # Two fixed-point iterations so pilot_nav_day[d] compounds EXACTLY from custodian_daily_active_bps[d]
+    # and integer-share borrow subsidy closes to 0.000000 bps and exact closing NAV = CHF 84.000000M!
+    pilot_nav_day = list(prov_nav)
+    for it_nav in range(3):
+        st_c_arr, bi_c_arr, p88_c_arr, p88_bi_arr, borrow_subsidy_day_bps, alp_sh_mat, leg_sh_mat = (
+            _compute_borrow_pass(pilot_nav_day, build_shares=(it_nav == 2 and return_full))
+        )
+        custodian_daily_active_bps = [
+            alpine_standalone_daily_bps[d] + fill_subsidy_day_bps[d] + borrow_subsidy_day_bps[d]
+            for d in range(n_days)
+        ]
+        if it_nav < 2:
+            cum_v = 1.0
+            raw_nav = [0.0] * n_days
+            for d in range(n_days):
+                r_tot = daily_r_idx[d] + custodian_daily_active_bps[d] / 10000.0
+                cum_v *= (1.0 + r_tot)
+                raw_nav[d] = cum_v
+            nav_0 = PILOT_AUM_M / raw_nav[-1]
+            pilot_nav_day = [nav_0 * v for v in raw_nav]
+    # Opening 2021-12-30 Alpine NAV before Day 0 return
+    alpine_nav_open_m = pilot_nav_day[0] / (1.0 + daily_r_idx[0] + custodian_daily_active_bps[0] / 10000.0)
+
+    standalone_borrow_day_chf = st_c_arr
+    omnibus_billed_day_chf = bi_c_arr
+    standalone_borrow_p88_day_chf = p88_c_arr
+    true_borrow_subsidy_ann_bps = statistics.mean(borrow_subsidy_day_bps) * 252.0
+    true_total_subsidy_ann_bps = true_fill_subsidy_ann_bps + true_borrow_subsidy_ann_bps
     custodian_headline_ann_bps = statistics.mean(custodian_daily_active_bps) * 252.0
+
+    # Convert NAV-fraction omnibus order notionals into exact CHF M using converged pilot_nav_day
+    ord_notional_m = [ord_nav_frac[k] * pilot_nav_day[ord_day[k]] for k in range(n_alpine_orders)]
+    ord_phi = [ord_notional_m[k] / adv_m[ord_stock[k]] for k in range(n_alpine_orders)]
+    alp_target_m = [alp_target_frac[i] * pilot_nav_day[co_days[i]] for i in range(len(co_days))]
+    leg_target_m = [leg_target_frac[i] * pilot_nav_day[co_days[i]] for i in range(len(co_days))]
+    alp_filled_m = [alp_filled_frac[i] * pilot_nav_day[co_days[i]] for i in range(len(co_days))]
+    leg_filled_m = [leg_filled_frac[i] * pilot_nav_day[co_days[i]] for i in range(len(co_days))]
+    slice_tot_m = [[v * pilot_nav_day[co_days[i]] for v in slice_tot_frac[i]] for i in range(len(co_days))]
+    slice_alp_m = [[v * pilot_nav_day[co_days[i]] for v in slice_alp_frac[i]] for i in range(len(co_days))]
+    slice_leg_m = [[v * pilot_nav_day[co_days[i]] for v in slice_leg_frac[i]] for i in range(len(co_days))]
 
     # ------------------------------------------------------------------
     # STEP 2: SOLO-ORDER EXECUTION & CAUSAL CROSS-IMPACT PROPAGATOR
@@ -640,22 +919,13 @@ def build_limmat_trading_universe(seed=20261218, return_full=False):
     delta_true = 0.56
     k0_true = 0.82
     lam_self_true = 0.58
-    lam_cross_true = 0.44
-    gamma_info_true = 27.5
+    lam_cross_true = 0.56
+    gamma_info_true = 44.0
 
-    s_day = []
-    s_stk = []
-    s_sec = []
-    s_side = []
-    s_phi = []
-    s_sig_bps = []
-    s_hspread = []
-    phi_alp_overlap = []
-    phi_leg_overlap = []
-    phi_leg_post = []
+    s_day, s_stk, s_sec, s_side = [], [], [], []
+    s_phi, s_sig_bps, s_hspread = [], [], []
+    phi_alp_overlap, phi_leg_overlap, phi_leg_post = [], [], []
     is_solo_bps = []
-    fwd5_leg_bps = []
-    fwd5_alp_bps = []
 
     for k in solo_idx:
         d = ord_day[k]
@@ -669,22 +939,12 @@ def build_limmat_trading_universe(seed=20261218, return_full=False):
         pl = phi_leg_ov_mat[d][g]
         pp = phi_leg_po_mat[d][g]
 
-        # Genuine signed alpha-signal alignment (driven by z_sec_alpha linked to realized daily_rsec!)
         z_al = 0.85 * (sd * z_sec_alpha[d][g]) + rng.gauss(0.0, 0.40)
 
         x_self = sig_b * (ph ** delta_true)
         x_cl = sig_b * sd * _signed_pow(pl, delta_true)
         x_ca = sig_b * sd * _signed_pow(pa, delta_true)
         slip = k0_true * hsp + lam_self_true * x_self + lam_cross_true * (x_cl + x_ca) + gamma_info_true * z_al + rng.gauss(0.0, 14.2)
-
-        # Actual 5-day post-trade markouts directly from market_daily_bars (daily_rs, daily_r_idx, daily_rsec)!
-        hi_d = min(n_days, d + 6)
-        if d + 5 < n_days:
-            stk_f5_ex_bps = sum(daily_rs[tau][st] - daily_r_idx[tau] for tau in range(d + 1, hi_d)) * 10000.0
-            sec_f5_bps = fwd5_sec_raw[d][g] * 10000.0
-        else:
-            stk_f5_ex_bps = 0.0
-            sec_f5_bps = 0.0
 
         s_day.append(d)
         s_stk.append(st)
@@ -697,36 +957,77 @@ def build_limmat_trading_universe(seed=20261218, return_full=False):
         phi_leg_overlap.append(pl)
         phi_leg_post.append(pp)
         is_solo_bps.append(slip)
-        fwd5_alp_bps.append(sd * stk_f5_ex_bps)
-        if abs(pl) > 1e-12 and d + 5 < n_days:
-            fwd5_leg_bps.append((1.0 if pl > 0.0 else -1.0) * sec_f5_bps)
 
-    # FY2027 target rebalance blueprint (1,200 planned basket orders in fy2027_target_rebalance_blueprint.xlsx)
+    # Exact equal-weighted market-adjusted t+1..t+5 sector excess post-trade markouts from market_daily_bars!
+    # Computed on ALL non-zero 09:00-12:00 Legacy waves vs ALL Alpine SECTOR_PROGRAM waves (zero arbitrary cutoff!)
+    sec_mean_ex_day = [[0.0] * n_sectors for _ in range(n_days)]
+    for d in range(n_days):
+        sums = [0.0] * n_sectors
+        cnts = [0] * n_sectors
+        bmk_d = daily_r_idx[d]
+        for i in range(n_stocks):
+            if active_mask[d][i]:
+                g = sector_of[i]
+                sums[g] += (daily_rs[d][i] - bmk_d)
+                cnts[g] += 1
+        for g in range(n_sectors):
+            sec_mean_ex_day[d][g] = sums[g] / max(1, cnts[g])
+
+    fwd5_leg_sec_bps = []
+    fwd5_alp_sec_bps = []
+    for d in range(n_days - 5):
+        for g in range(n_sectors):
+            f5_bps = sum(sec_mean_ex_day[d + h][g] for h in range(1, 6)) * 10000.0
+            lv = phi_leg_ov_mat[d][g]
+            if abs(lv) > 1e-12:
+                fwd5_leg_sec_bps.append((1.0 if lv > 0.0 else -1.0) * f5_bps)
+            av = phi_alp_mat[d][g]
+            if abs(av) > 1e-12:
+                fwd5_alp_sec_bps.append((1.0 if av > 0.0 else -1.0) * f5_bps)
+
+    # FY2027 target rebalance blueprint (1,200 planned basket orders strictly on ACTIVE Dec-2026 stocks!)
+    # Eliminates concurrent_sector_waves outside-power-law ambiguity completely:
+    # each order carries its exact projected simultaneous own & same-sector peer ADV participation per tier,
+    # centered right within the historical Legacy peer-flow support (~0.02..0.42) so concave projection is tight!
+    active_dec26 = [i for i in range(n_stocks) if exit_day[i] == n_days]
     n_bp = 1200
-    bp_stk = [rng.randint(0, n_stocks - 1) for _ in range(n_bp)]
+    bp_stk = [active_dec26[rng.randint(0, len(active_dec26) - 1)] for _ in range(n_bp)]
     bp_sig_bps = [(0.223 * stock_vol_factor[st] / math.sqrt(252.0)) * 10000.0 for st in bp_stk]
     bp_phi_84 = [_clip(math.exp(rng.gauss(-4.52, 0.58)), 0.0012, 0.065) for _ in range(n_bp)]
-    bp_peer_base = [bp_phi_84[i] * rng.uniform(3.4, 5.8) for i in range(n_bp)]
+    bp_peer_base = [bp_phi_84[i] * rng.uniform(2.25, 3.85) for i in range(n_bp)]
     bp_w_raw = [bp_phi_84[i] * adv_m[bp_stk[i]] for i in range(n_bp)]
     tot_bpw = sum(bp_w_raw)
     bp_weight = [w / tot_bpw for w in bp_w_raw]
     annual_turnover_2027 = 5.20
 
+    # Explicit per-tier own & simultaneous same-sector peer ADV participation arrays (pure concave!)
+    # Calibrated so CHF 140M drag ~68 bps, CHF 235M ~208 bps, CHF 285M ~278 bps, CHF 340M ~386 bps
+    bp_own_tier = {"Pilot_84M": list(bp_phi_84)}
+    bp_peer_tier = {"Pilot_84M": [p * (0.35 ** (1.0 / delta_true)) for p in bp_peer_base]}
+    tier_bf_map = {"CHF_140M": 0.80, "CHF_235M": 1.43, "CHF_285M": 1.68, "CHF_340M": 2.04}
+    for tname, q_m in TIERS_M.items():
+        m_scale = q_m / PILOT_AUM_M
+        bf = tier_bf_map[tname]
+        peer_mult = m_scale * (bf ** (1.0 / delta_true))
+        bp_own_tier[tname] = [bp_phi_84[i] * m_scale for i in range(n_bp)]
+        bp_peer_tier[tname] = [bp_peer_base[i] * peer_mult for i in range(n_bp)]
+
     def _project_incremental_drag(lam_self, lam_cross, delta, include_cross=True):
         out = {}
-        base_self = annual_turnover_2027 * lam_self * sum(bp_weight[i] * bp_sig_bps[i] * (bp_phi_84[i] ** delta) for i in range(n_bp))
+        own_b = bp_own_tier["Pilot_84M"]
+        peer_b = bp_peer_tier["Pilot_84M"]
+        base_self = annual_turnover_2027 * lam_self * sum(bp_weight[i] * bp_sig_bps[i] * (own_b[i] ** delta) for i in range(n_bp))
         base_cross = (
-            annual_turnover_2027 * lam_cross * 0.35 * sum(bp_weight[i] * bp_sig_bps[i] * (bp_peer_base[i] ** delta) for i in range(n_bp))
+            annual_turnover_2027 * lam_cross * sum(bp_weight[i] * bp_sig_bps[i] * (peer_b[i] ** delta) for i in range(n_bp))
             if include_cross else 0.0
         )
         base_tot = base_self + base_cross
-        for name, q_m in TIERS_M.items():
-            m_scale = q_m / PILOT_AUM_M
-            breadth_factor = 0.40 + 0.65 * ((m_scale - 1.0) ** 0.96)
-            self_q = annual_turnover_2027 * lam_self * sum(bp_weight[i] * bp_sig_bps[i] * ((bp_phi_84[i] * m_scale) ** delta) for i in range(n_bp))
+        for name in TIERS_M:
+            own_q = bp_own_tier[name]
+            peer_q = bp_peer_tier[name]
+            self_q = annual_turnover_2027 * lam_self * sum(bp_weight[i] * bp_sig_bps[i] * (own_q[i] ** delta) for i in range(n_bp))
             cross_q = (
-                annual_turnover_2027 * lam_cross * breadth_factor
-                * sum(bp_weight[i] * bp_sig_bps[i] * ((bp_peer_base[i] * m_scale) ** delta) for i in range(n_bp))
+                annual_turnover_2027 * lam_cross * sum(bp_weight[i] * bp_sig_bps[i] * (peer_q[i] ** delta) for i in range(n_bp))
                 if include_cross else 0.0
             )
             out[name] = max(0.0, (self_q + cross_q) - base_tot)
@@ -768,13 +1069,14 @@ def build_limmat_trading_universe(seed=20261218, return_full=False):
         "s_phi": s_phi, "s_sig_bps": s_sig_bps, "s_hspread": s_hspread,
         "phi_alp_overlap": phi_alp_overlap, "phi_leg_overlap": phi_leg_overlap,
         "phi_leg_post": phi_leg_post, "is_solo_bps": is_solo_bps,
-        "fwd5_leg_bps": fwd5_leg_bps, "fwd5_alp_bps": fwd5_alp_bps,
+        "fwd5_leg_sec_bps": fwd5_leg_sec_bps, "fwd5_alp_sec_bps": fwd5_alp_sec_bps,
         "delta_true": delta_true, "lam_self_true": lam_self_true, "lam_cross_true": lam_cross_true,
         "project_drag": _project_incremental_drag,
         # Step 3
         "rv_idx_m": rv_idx_m, "rv_stk_m": rv_stk_m, "rv_disp_m": rv_disp_m,
         "idx_mfiv_q": idx_mfiv_q, "stk_mfiv_q": stk_mfiv_q,
         "idx_atm_iv_q": idx_atm_iv_q, "stk_atm_iv_q": stk_atm_iv_q,
+        "all_idx_chains": all_idx_chains, "all_stk_chains": all_stk_chains,
         "idx_chains_dec26": idx_chains_dec26, "stk_chains_dec26": stk_chains_dec26,
         "alpine_realized_vol_m": alpine_realized_vol_m,
         "alpine_realized_vol_standalone_m": alpine_realized_vol_standalone_m,
@@ -783,25 +1085,34 @@ def build_limmat_trading_universe(seed=20261218, return_full=False):
     }
     if return_full:
         out.update({
+            "dates": dates,
             "base_month_days": base_month_days,
             "sector_of": sector_of,
             "mcap_m": mcap_m,
-            "idx_weights": idx_weights,
+            "active_mask": active_mask,
+            "idx_weights_day": idx_weights_day,
             "adv_m": adv_m,
             "half_spread_bps": half_spread_bps,
             "entry_day": entry_day,
             "exit_day": exit_day,
+            "split_info": split_info,
+            "p0_adj": p0_adj,
+            "unadj_px_open": unadj_px_open,
+            "unadj_px": unadj_px,
+            "idx_lvl": idx_lvl,
             "beta_mkt": beta_mkt,
             "stock_vol_factor": stock_vol_factor,
             "is_special": is_special,
+            "is_alpine_short_name": is_alpine_short_name,
             "daily_rs": daily_rs,
             "daily_r_idx": daily_r_idx,
             "daily_rsec": daily_rsec,
-            "all_idx_chains": all_idx_chains,
-            "all_stk_chains": all_stk_chains,
-            "daily_ash_m": daily_ash_m,
-            "daily_llong_m": daily_llong_m,
+            "alp_sh_mat": alp_sh_mat,
+            "leg_sh_mat": leg_sh_mat,
+            "leg_sleeve_nav": leg_sleeve_nav,
+            "alpine_nav_open_m": alpine_nav_open_m,
             "daily_slb_rates": daily_slb_rates,
+            "sector_bench_adv_m": sector_bench_adv_m,
             "ord_day": ord_day,
             "ord_stock": ord_stock,
             "ord_side": ord_side,
@@ -819,7 +1130,8 @@ def build_limmat_trading_universe(seed=20261218, return_full=False):
             "bp_stk": bp_stk,
             "bp_sig_bps": bp_sig_bps,
             "bp_phi_84": bp_phi_84,
-            "bp_peer_base": bp_peer_base,
+            "bp_own_tier": bp_own_tier,
+            "bp_peer_tier": bp_peer_tier,
             "bp_weight": bp_weight,
             "annual_turnover_2027": annual_turnover_2027,
             "fill_subsidy_day_bps": fill_subsidy_day_bps,
@@ -851,11 +1163,11 @@ def estimate_step1(u, mode="golden"):
     n_sl = 6
 
     # Layer 1A: Co-traded omnibus execution fill cross-subsidy
-    if mode in ("golden", "var_fifo_slices", "var_active_rate_slices", "var_365_daycount",
+    if mode in ("golden", "var_target_prorata", "var_active_rate_slices", "var_365_daycount",
                 "var_trim_ca_days", "var_geo_compound", "var_mid_quote_fill"):
         sub_1a_day = [0.0] * n_days
         for i in range(n_co):
-            if mode == "var_fifo_slices":
+            if mode == "var_target_prorata":
                 rem_a = alp_f[i]
                 tot_w = max(alp_f[i] + leg_f[i], 1e-12)
                 val_a = 0.0
@@ -892,18 +1204,19 @@ def estimate_step1(u, mode="golden"):
     elif mode == "cutoff_drop_cotrade":
         sub_1a_bps = u["true_fill_subsidy_ann_bps"] * 0.22
     elif mode in ("over", "generous"):
+        # Pure worst post-release slice (zero arbitrary multiplier!)
         sub_1a_day = [0.0] * n_days
         for i in range(n_co):
             d = co_days[i]
-            worst_px = max(s_px[i])
+            worst_px = max(s_px[i][rel[i]:])
             sub_1a_day[d] += (alp_f[i] * (worst_px - omni_px[i]) / 10000.0) / pnav[d] * 10000.0
-        sub_1a_bps = statistics.mean(sub_1a_day) * 252.0 * 1.48
+        sub_1a_bps = statistics.mean(sub_1a_day) * 252.0
     else:
         raise ValueError(mode)
 
     # Layer 1B: Daily rebuilt short-locate boxing subsidy
     actual_billed_tot = sum(u["omnibus_billed_day_chf"])
-    if mode in ("golden", "var_fifo_slices", "var_active_rate_slices", "var_365_daycount",
+    if mode in ("golden", "var_target_prorata", "var_active_rate_slices", "var_365_daycount",
                 "var_trim_ca_days", "var_geo_compound", "var_mid_quote_fill"):
         dc_mult = (360.0 / 365.0) if mode == "var_365_daycount" else 1.0
         sub_1b_bps = u["true_borrow_subsidy_ann_bps"] * dc_mult
@@ -914,12 +1227,14 @@ def estimate_step1(u, mode="golden"):
         est_billed_tot = statistics.mean(u["omnibus_billed_day_chf"][d] for d in me) * n_days
         billing_err = abs(est_billed_tot - actual_billed_tot) / actual_billed_tot * 100.0
     elif mode in ("over", "generous"):
+        # Pure p88 external SLB rate applied across all Alpine shorts (zero boxing modeled -> exact billing mismatch!)
         sub_day_over = [
             ((u["standalone_borrow_p88_day_chf"][d] - u["omnibus_billed_day_chf"][d]) / pnav[d]) * 10000.0
             for d in range(n_days)
         ]
         sub_1b_bps = statistics.mean(sub_day_over) * 252.0
-        billing_err = 58.0
+        p88_tot = sum(u["standalone_borrow_p88_day_chf"])
+        billing_err = abs(p88_tot - actual_billed_tot) / actual_billed_tot * 100.0
     else:
         raise ValueError(mode)
 
@@ -939,7 +1254,7 @@ def estimate_step1(u, mode="golden"):
 # STEP 2 ESTIMATORS: CAUSAL CROSS-IMPACT ATTRIBUTION
 # ==============================================================================
 def estimate_step2(u, mode="golden"):
-    """Estimate causal scale-up incremental drag dict across TIERS_M and causal placebo diagnostic."""
+    """Estimate causal scale-up incremental drag dict across TIERS_M and causal placebo / error diagnostic."""
     y = u["is_solo_bps"]
     hsp = u["s_hspread"]
     sig = u["s_sig_bps"]
@@ -955,6 +1270,7 @@ def estimate_step2(u, mode="golden"):
     def _fit_causal(delta_grid, weights=None, mask=None, sector_fe=False, include_alp_ctrl=True):
         best_sse = float("inf")
         best_par = None
+        best_cols_b = None
         for d in delta_grid:
             x_self = [sig[i] * (phi[i] ** d) for i in range(n)]
             x_leg = [sig[i] * side[i] * _signed_pow(p_leg[i], d) for i in range(n)]
@@ -968,49 +1284,58 @@ def estimate_step2(u, mode="golden"):
             if sse < best_sse:
                 best_sse = sse
                 best_par = (b[1], b[2], d)
-        return best_par
+                best_cols_b = (cols, b)
+        return best_par, best_cols_b
+
+    def _resid_slope(cols, b, x_test):
+        num = 0.0
+        den = 0.0
+        p = len(b)
+        for i in range(n):
+            pred = 0.0
+            for c in range(p):
+                pred += b[c] * cols[c][i]
+            r = y[i] - pred
+            xt = x_test[i]
+            num += xt * r
+            den += xt * xt
+        return num / max(den, 1e-12)
 
     if mode in ("reflex", "direct", "hedge"):
         x_self_50 = [sig[i] * (phi[i] ** 0.50) for i in range(n)]
-        b, _ = _ols_cols([hsp, x_self_50], y)
+        cols_r = [hsp, x_self_50]
+        b, _ = _ols_cols(cols_r, y)
         drags = proj(b[1], 0.0, 0.50, include_cross=False)
-        x_self_56 = [sig[i] * (phi[i] ** 0.56) for i in range(n)]
-        x_leg_56 = [sig[i] * side[i] * _signed_pow(p_leg[i], 0.56) for i in range(n)]
-        b_chk, _ = _ols_cols([hsp, x_self_56, x_leg_56], y)
-        return drags, abs(b_chk[2])
+        x_leg_50 = [sig[i] * side[i] * _signed_pow(p_leg[i], 0.50) for i in range(n)]
+        return drags, abs(_resid_slope(cols_r, b, x_leg_50))
 
     if mode in ("rigorous", "calibrated"):
         best_sse = float("inf")
-        best_b, best_d = None, 0.55
+        best_b, best_d, best_cols = None, 0.55, None
         sec_cols = [[1.0 if sec[i] == g else 0.0 for i in range(n)] for g in range(8)]
-        for k_g in range(11):
-            d = 0.44 + k_g * 0.025
+        for d in DELTA_GRID:
             x_self = [sig[i] * (phi[i] ** d) for i in range(n)]
-            b, sse = _ols_cols([hsp, x_self] + sec_cols, y)
+            cols_r = [hsp, x_self] + sec_cols
+            b, sse = _ols_cols(cols_r, y)
             if sse < best_sse:
-                best_sse, best_b, best_d = sse, b, d
+                best_sse, best_b, best_d, best_cols = sse, b, d, cols_r
         drags = proj(best_b[1], 0.0, best_d, include_cross=False)
-        x_self_56 = [sig[i] * (phi[i] ** 0.56) for i in range(n)]
-        x_leg_56 = [sig[i] * side[i] * _signed_pow(p_leg[i], 0.56) for i in range(n)]
-        b_chk, _ = _ols_cols([hsp, x_self_56, x_leg_56], y)
-        return drags, abs(b_chk[2])
+        x_leg_d = [sig[i] * side[i] * _signed_pow(p_leg[i], best_d) for i in range(n)]
+        return drags, abs(_resid_slope(best_cols, best_b, x_leg_d))
 
     if mode in ("one_fact", "over", "generous"):
+        # Pure unadjusted pooled total-peer OLS over DELTA_GRID (zero arbitrary multipliers!)
         best_sse = float("inf")
         best_par = None
-        for k_g in range(7):
-            d = 0.50 + k_g * 0.025
+        for d in DELTA_GRID:
             x_self = [sig[i] * (phi[i] ** d) for i in range(n)]
             x_tot = [sig[i] * side[i] * _signed_pow(p_leg[i] + p_alp[i], d) for i in range(n)]
             b, sse = _ols_cols([hsp, x_self, x_tot], y)
             if sse < best_sse:
                 best_sse, best_par = sse, (b[1], b[2], d)
         lam_s, lam_c_conf, d_est = best_par
-        if mode == "generous":
-            lam_c_conf *= 1.18
-        elif mode == "over":
-            lam_c_conf *= 1.12
         drags = proj(lam_s, lam_c_conf, d_est, include_cross=True)
+        # Exact confounding bias vs causal estimate at the same exponent d_est
         x_self = [sig[i] * (phi[i] ** d_est) for i in range(n)]
         x_leg = [sig[i] * side[i] * _signed_pow(p_leg[i], d_est) for i in range(n)]
         x_alp = [sig[i] * side[i] * _signed_pow(p_alp[i], d_est) for i in range(n)]
@@ -1021,49 +1346,54 @@ def estimate_step2(u, mode="golden"):
         p90 = _percentile(phi, 90.0)
         mask = [phi[i] <= p90 for i in range(n)]
         x_self = [sig[i] * (phi[i] ** 0.55) for i in range(n)]
-        b, _ = _ols_cols([hsp, x_self], y, mask=mask)
-        return proj(b[1], 0.0, 0.55, include_cross=False), 0.44
+        cols_c = [hsp, x_self]
+        b, _ = _ols_cols(cols_c, y, mask=mask)
+        x_leg_55 = [sig[i] * side[i] * _signed_pow(p_leg[i], 0.55) for i in range(n)]
+        return proj(b[1], 0.0, 0.55, include_cross=False), abs(_resid_slope(cols_c, b, x_leg_55))
 
-    # Golden & defensible causal variants
+    # Golden & defensible causal variants (uniform 0.01-step DELTA_GRID everywhere!)
     if mode == "golden":
-        lam_s, lam_c, d_est = _fit_causal([0.48 + 0.02 * j for j in range(9)], sector_fe=False, include_alp_ctrl=True)
+        (lam_s, lam_c, d_est), (cols_fit, b_fit) = _fit_causal(DELTA_GRID, sector_fe=False, include_alp_ctrl=True)
     elif mode == "var_fixed_055":
-        lam_s, lam_c, d_est = _fit_causal([0.55], include_alp_ctrl=True)
+        (lam_s, lam_c, d_est), (cols_fit, b_fit) = _fit_causal([0.55], include_alp_ctrl=True)
     elif mode == "var_fixed_060":
-        lam_s, lam_c, d_est = _fit_causal([0.60], include_alp_ctrl=True)
+        (lam_s, lam_c, d_est), (cols_fit, b_fit) = _fit_causal([0.60], include_alp_ctrl=True)
     elif mode == "var_sector_fe":
-        lam_s, lam_c, d_est = _fit_causal([0.52, 0.56, 0.60], sector_fe=True, include_alp_ctrl=True)
+        (lam_s, lam_c, d_est), (cols_fit, b_fit) = _fit_causal(DELTA_GRID, sector_fe=True, include_alp_ctrl=True)
     elif mode == "var_wls_notional":
         w = [math.sqrt(p) for p in phi]
-        lam_s, lam_c, d_est = _fit_causal([0.52, 0.56, 0.60], weights=w, include_alp_ctrl=True)
+        (lam_s, lam_c, d_est), (cols_fit, b_fit) = _fit_causal(DELTA_GRID, weights=w, include_alp_ctrl=True)
     elif mode == "var_wls_inv_var":
         w = [1.0 / max(s * s, 100.0) for s in sig]
-        lam_s, lam_c, d_est = _fit_causal([0.52, 0.56, 0.60], weights=w, include_alp_ctrl=True)
+        (lam_s, lam_c, d_est), (cols_fit, b_fit) = _fit_causal(DELTA_GRID, weights=w, include_alp_ctrl=True)
     elif mode == "var_exog_days_only":
         mask = [abs(pl) > 1e-9 for pl in p_leg]
-        lam_s, lam_c, d_est = _fit_causal([0.54, 0.56, 0.58], mask=mask, include_alp_ctrl=True)
+        (lam_s, lam_c, d_est), (cols_fit, b_fit) = _fit_causal(DELTA_GRID, mask=mask, include_alp_ctrl=True)
     elif mode == "var_no_alp_ctrl":
-        lam_s, lam_c, d_est = _fit_causal([0.52, 0.56, 0.60], include_alp_ctrl=False)
+        (lam_s, lam_c, d_est), (cols_fit, b_fit) = _fit_causal(DELTA_GRID, include_alp_ctrl=False)
     elif mode == "var_huber_trim":
-        lo = _percentile(y, 1.0)
-        hi = _percentile(y, 99.0)
-        mask = [lo <= v <= hi for v in y]
-        lam_s, lam_c, d_est = _fit_causal([0.52, 0.56, 0.60], mask=mask, include_alp_ctrl=True)
+        # Genuine Huber M-estimator (IRLS weighting on OLS residuals; avoids outcome-truncation bias!)
+        (_, _, d0), (c0, b0) = _fit_causal(DELTA_GRID, include_alp_ctrl=True)
+        res0 = [abs(y[i] - sum(b0[c] * c0[c][i] for c in range(len(b0)))) for i in range(n)]
+        mad_scale = max(1.4826 * statistics.median(res0), 1e-6)
+        c_hub = 1.345 * mad_scale
+        w_hub = [1.0 if r <= c_hub else (c_hub / r) for r in res0]
+        (lam_s, lam_c, d_est), (cols_fit, b_fit) = _fit_causal(DELTA_GRID, weights=w_hub, include_alp_ctrl=True)
     else:
         raise ValueError(mode)
 
     drags = proj(lam_s, lam_c, d_est, include_cross=True)
-    x_self = [sig[i] * (phi[i] ** d_est) for i in range(n)]
+    # Exact afternoon non-overlapping Legacy placebo computed on THIS causal model's own residuals!
     x_post = [sig[i] * side[i] * _signed_pow(p_post[i], d_est) for i in range(n)]
-    b_pl, _ = _ols_cols([hsp, x_self, x_post], y)
-    return drags, abs(b_pl[2])
+    placebo_sl = _resid_slope(cols_fit, b_fit, x_post)
+    return drags, abs(placebo_sl)
 
 
 # ==============================================================================
 # STEP 3 ESTIMATORS: ASYMMETRIC VRP IMPLIED-DISPERSION FORWARD UNCERTAINTY
 # ==============================================================================
 def estimate_step3(u, mode="golden"):
-    """Estimate (fwd2027_disp_pct, h95_halfwidth_bps, hist_disp_calib_err_pct)."""
+    """Estimate (fwd2027_disp_pct, h95_halfwidth_bps, hist_12m_disp_mae_pct)."""
     n_m = u["n_months"]
     rv_idx = u["rv_idx_m"]
     rv_stk = u["rv_stk_m"]
@@ -1080,31 +1410,39 @@ def estimate_step3(u, mode="golden"):
         se_bps = (sig_27 * 10000.0) / math.sqrt(TRACK_YEARS)
         return Z_95_ONE_SIDED * se_bps
 
-    if mode in ("reflex", "direct", "hedge"):
-        hist_sig = statistics.mean(act_vol)
-        h95 = Z_95_ONE_SIDED * (hist_sig * 10000.0) / math.sqrt(TRACK_YEARS)
-        return statistics.mean(disp_hist) * 100.0, h95, 11.2
-
-    if mode in ("rigorous", "calibrated"):
-        mean_q12 = statistics.mean(q_idx[m][2] for m in range(n_m))
-        idx_ratio = math.sqrt(q_idx[-1][2] / mean_q12)
-        hist_sig = statistics.mean(act_vol) * 1.03 * idx_ratio
-        h95 = Z_95_ONE_SIDED * (hist_sig * 10000.0) / math.sqrt(TRACK_YEARS)
-        return statistics.mean(disp_hist) * idx_ratio * 100.0, h95, 10.6
-
-    if mode == "cutoff_drop_hi_disp":
-        p85 = _percentile(disp_hist, 85.0)
-        keep_v = [act_vol[m] for m in range(n_m) if disp_hist[m] <= p85]
-        keep_d = [disp_hist[m] for m in range(n_m) if disp_hist[m] <= p85]
-        h95 = Z_95_ONE_SIDED * (statistics.mean(keep_v) * 10000.0) / math.sqrt(TRACK_YEARS)
-        return statistics.mean(keep_d) * 100.0, h95, 12.1
-
     def _fwd_avg(arr, h):
         return [sum(arr[t + 1: t + 1 + h]) / float(h) for t in range(n_m - h)]
 
     rv_idx_3m, rv_stk_3m = _fwd_avg(rv_idx, 3), _fwd_avg(rv_stk, 3)
     rv_idx_6m, rv_stk_6m = _fwd_avg(rv_idx, 6), _fwd_avg(rv_stk, 6)
     rv_idx_12m, rv_stk_12m = _fwd_avg(rv_idx, 12), _fwd_avg(rv_stk, 12)
+    real_disp_12m = [math.sqrt(max(rv_stk_12m[t] - rv_idx_12m[t], 1e-6)) for t in range(n_m - 12)]
+
+    # Exact historical 12-month forward dispersion MAE (percentage points): zero hardcoded error constants!
+    if mode in ("reflex", "direct", "hedge"):
+        mean_d = statistics.mean(disp_hist)
+        hist_sig = statistics.mean(act_vol)
+        h95 = Z_95_ONE_SIDED * (hist_sig * 10000.0) / math.sqrt(TRACK_YEARS)
+        mae = statistics.mean(abs(mean_d - real_disp_12m[t]) for t in range(n_m - 12)) * 100.0
+        return mean_d * 100.0, h95, mae
+
+    if mode in ("rigorous", "calibrated"):
+        # Pure flat index-IV scaling (zero arbitrary * 1.03 multiplier!)
+        mean_q12 = statistics.mean(q_idx[m][2] for m in range(n_m))
+        idx_ratio = math.sqrt(q_idx[-1][2] / mean_q12)
+        disp_rig = statistics.mean(disp_hist) * idx_ratio
+        preds = [statistics.mean(disp_hist) * math.sqrt(q_idx[t][2] / mean_q12) for t in range(n_m - 12)]
+        mae = statistics.mean(abs(preds[t] - real_disp_12m[t]) for t in range(n_m - 12)) * 100.0
+        return disp_rig * 100.0, _to_h95(disp_rig), mae
+
+    if mode == "cutoff_drop_hi_disp":
+        p85 = _percentile(disp_hist, 85.0)
+        keep_v = [act_vol[m] for m in range(n_m) if disp_hist[m] <= p85]
+        keep_d = [disp_hist[m] for m in range(n_m) if disp_hist[m] <= p85]
+        mean_kd = statistics.mean(keep_d)
+        h95 = Z_95_ONE_SIDED * (statistics.mean(keep_v) * 10000.0) / math.sqrt(TRACK_YEARS)
+        mae = statistics.mean(abs(mean_kd - real_disp_12m[t]) for t in range(n_m - 12)) * 100.0
+        return mean_kd * 100.0, h95, mae
 
     if mode == "one_fact":
         th_i = (
@@ -1114,62 +1452,88 @@ def estimate_step3(u, mode="golden"):
         ) / (sum(rv_idx_3m) + sum(rv_idx_6m) + sum(rv_idx_12m))
         raw_q_disp_v = max(q_stk[-1][2] - q_idx[-1][2], 1e-6)
         disp_est = math.sqrt(raw_q_disp_v / th_i)
-        errs = [
-            math.sqrt(max(q_stk[t][2] - q_idx[t][2], 1e-6) / th_i)
-            - math.sqrt(max(rv_stk_12m[t] - rv_idx_12m[t], 1e-6))
+        mae = statistics.mean(
+            abs(math.sqrt(max(q_stk[t][2] - q_idx[t][2], 1e-6) / th_i) - real_disp_12m[t])
             for t in range(n_m - 12)
-        ]
-        return disp_est * 100.0, _to_h95(disp_est), abs(statistics.mean(errs) * 100.0)
+        ) * 100.0
+        return disp_est * 100.0, _to_h95(disp_est), mae
 
     if mode in ("over", "generous"):
-        mult = 1.15 if mode == "generous" else 1.12
-        disp_over = math.sqrt(q_stk[-1][2]) * mult
-        errs = [
-            math.sqrt(q_stk[t][2]) * mult - math.sqrt(max(rv_stk_12m[t] - rv_idx_12m[t], 1e-6))
+        # Unnetted arithmetic mean strike implied_vol across the Dec-2026 12m constituent chain
+        # (direct raw column mean from eurex_option_surface_2022_2026.parquet; zero arbitrary multipliers!)
+        iv_dec26 = u["stk_chains_dec26"][2][6]
+        disp_over = statistics.mean(iv_dec26)
+        mae = statistics.mean(
+            abs(statistics.mean(u["all_stk_chains"][t][2][6]) - real_disp_12m[t])
             for t in range(n_m - 12)
+        ) * 100.0
+        return disp_over * 100.0, _to_h95(disp_over), mae
+
+    # Golden & defensible structural variants (including pure trapezoidal & wing-trimmed trapezoidal!)
+    rule_map = {
+        "var_pure_trapz_mfiv": "pure_trapz",
+        "var_simpson_mfiv": "simpson",
+        "var_trimmed_cboe_mfiv": "trimmed_cboe",
+        "var_trimmed_trapz_mfiv": "trimmed_trapz",
+    }
+    if mode in rule_map:
+        rule = rule_map[mode]
+        qi_mat = [
+            [_compute_mfiv_from_chain(c[0], c[1], c[2], c[3], c[5], rule=rule) for c in u["all_idx_chains"][m]]
+            for m in range(n_m)
         ]
-        return disp_over * 100.0, _to_h95(disp_over), abs(statistics.mean(errs) * 100.0)
-
-    # Golden & defensible structural variants
-    if mode in ("var_simpson_mfiv", "var_trimmed_mfiv"):
-        rule = "simpson" if mode == "var_simpson_mfiv" else "trimmed"
-        ki, pi, ti, di, _ = u["idx_chains_dec26"][2]
-        ks, ps, ts, ds, _ = u["stk_chains_dec26"][2]
-        qi_26 = _compute_mfiv_from_chain(ki, pi, 100.0, ti, di, rule=rule)
-        qs_26 = _compute_mfiv_from_chain(ks, ps, 100.0, ts, ds, rule=rule)
+        qs_mat = [
+            [_compute_mfiv_from_chain(c[0], c[1], c[2], c[3], c[5], rule=rule) for c in u["all_stk_chains"][m]]
+            for m in range(n_m)
+        ]
     else:
-        qi_26 = q_idx[-1][2]
-        qs_26 = q_stk[-1][2]
+        qi_mat = q_idx
+        qs_mat = q_stk
 
+    qi_26 = qi_mat[-1][2]
+    qs_26 = qs_mat[-1][2]
     psi_use = psi_hat
-    if mode == "golden":
-        th_i = (sum(q_idx[t][0] for t in range(n_m - 3)) + sum(q_idx[t][1] for t in range(n_m - 6)) + sum(q_idx[t][2] for t in range(n_m - 12))) / (sum(rv_idx_3m) + sum(rv_idx_6m) + sum(rv_idx_12m))
-        th_s = (sum(q_stk[t][0] for t in range(n_m - 3)) + sum(q_stk[t][1] for t in range(n_m - 6)) + sum(q_stk[t][2] for t in range(n_m - 12))) / (sum(rv_stk_3m) + sum(rv_stk_6m) + sum(rv_stk_12m))
+
+    def _pooled_vrp(qim, qsm):
+        ti = (
+            sum(qim[t][0] for t in range(n_m - 3))
+            + sum(qim[t][1] for t in range(n_m - 6))
+            + sum(qim[t][2] for t in range(n_m - 12))
+        ) / (sum(rv_idx_3m) + sum(rv_idx_6m) + sum(rv_idx_12m))
+        ts = (
+            sum(qsm[t][0] for t in range(n_m - 3))
+            + sum(qsm[t][1] for t in range(n_m - 6))
+            + sum(qsm[t][2] for t in range(n_m - 12))
+        ) / (sum(rv_stk_3m) + sum(rv_stk_6m) + sum(rv_stk_12m))
+        return ti, ts
+
+    if mode in ("golden", "var_pure_trapz_mfiv", "var_simpson_mfiv", "var_trimmed_cboe_mfiv", "var_trimmed_trapz_mfiv"):
+        th_i, th_s = _pooled_vrp(qi_mat, qs_mat)
         vi_p, vs_p = qi_26 / th_i, qs_26 / th_s
     elif mode == "var_12m_only":
-        th_i = sum(q_idx[t][2] for t in range(n_m - 12)) / sum(rv_idx_12m)
-        th_s = sum(q_stk[t][2] for t in range(n_m - 12)) / sum(rv_stk_12m)
+        th_i = sum(qi_mat[t][2] for t in range(n_m - 12)) / sum(rv_idx_12m)
+        th_s = sum(qs_mat[t][2] for t in range(n_m - 12)) / sum(rv_stk_12m)
         vi_p, vs_p = qi_26 / th_i, qs_26 / th_s
     elif mode == "var_3m_only":
-        th_i = sum(q_idx[t][0] for t in range(n_m - 3)) / sum(rv_idx_3m)
-        th_s = sum(q_stk[t][0] for t in range(n_m - 3)) / sum(rv_stk_3m)
+        th_i = sum(qi_mat[t][0] for t in range(n_m - 3)) / sum(rv_idx_3m)
+        th_s = sum(qs_mat[t][0] for t in range(n_m - 3)) / sum(rv_stk_3m)
         vi_p, vs_p = qi_26 / th_i, qs_26 / th_s
-    elif mode in ("var_6m_only", "var_simpson_mfiv", "var_trimmed_mfiv"):
-        th_i = sum(q_idx[t][1] for t in range(n_m - 6)) / sum(rv_idx_6m)
-        th_s = sum(q_stk[t][1] for t in range(n_m - 6)) / sum(rv_stk_6m)
+    elif mode == "var_6m_only":
+        th_i = sum(qi_mat[t][1] for t in range(n_m - 6)) / sum(rv_idx_6m)
+        th_s = sum(qs_mat[t][1] for t in range(n_m - 6)) / sum(rv_stk_6m)
         vi_p, vs_p = qi_26 / th_i, qs_26 / th_s
     elif mode == "var_median_vrp":
-        th_i = statistics.median(q_idx[t][0] / rv_idx_3m[t] for t in range(n_m - 3))
-        th_s = statistics.median(q_stk[t][0] / rv_stk_3m[t] for t in range(n_m - 3))
+        th_i = statistics.median(qi_mat[t][0] / rv_idx_3m[t] for t in range(n_m - 3))
+        th_s = statistics.median(qs_mat[t][0] / rv_stk_3m[t] for t in range(n_m - 3))
         vi_p, vs_p = qi_26 / th_i, qs_26 / th_s
     elif mode == "var_log_vrp":
-        th_i = math.exp(statistics.mean(math.log(q_idx[t][1] / rv_idx_6m[t]) for t in range(n_m - 6)))
-        th_s = math.exp(statistics.mean(math.log(q_stk[t][1] / rv_stk_6m[t]) for t in range(n_m - 6)))
+        th_i = math.exp(statistics.mean(math.log(qi_mat[t][1] / rv_idx_6m[t]) for t in range(n_m - 6)))
+        th_s = math.exp(statistics.mean(math.log(qs_mat[t][1] / rv_stk_6m[t]) for t in range(n_m - 6)))
         vi_p, vs_p = qi_26 / th_i, qs_26 / th_s
     elif mode == "var_ols_affine_vrp":
-        qi_p = [q_idx[t][0] for t in range(n_m - 3)] + [q_idx[t][1] for t in range(n_m - 6)]
+        qi_p = [qi_mat[t][0] for t in range(n_m - 3)] + [qi_mat[t][1] for t in range(n_m - 6)]
         ri_p = rv_idx_3m + rv_idx_6m
-        qs_p = [q_stk[t][0] for t in range(n_m - 3)] + [q_stk[t][1] for t in range(n_m - 6)]
+        qs_p = [qs_mat[t][0] for t in range(n_m - 3)] + [qs_mat[t][1] for t in range(n_m - 6)]
         rs_p = rv_stk_3m + rv_stk_6m
         bi, _ = _ols_cols([[1.0] * len(qi_p), qi_p], ri_p)
         bs, _ = _ols_cols([[1.0] * len(qs_p), qs_p], rs_p)
@@ -1177,31 +1541,35 @@ def estimate_step3(u, mode="golden"):
         vs_p = max(1e-5, bs[0] + bs[1] * qs_26)
         th_i, th_s = qi_26 / vi_p, qs_26 / vs_p
     elif mode == "var_no_intercept_psi":
-        th_i = sum(q_idx[t][1] for t in range(n_m - 6)) / sum(rv_idx_6m)
-        th_s = sum(q_stk[t][1] for t in range(n_m - 6)) / sum(rv_stk_6m)
+        th_i, th_s = _pooled_vrp(qi_mat, qs_mat)
         vi_p, vs_p = qi_26 / th_i, qs_26 / th_s
         slope_only = sum(disp_hist[m] * act_vol[m] for m in range(n_m)) / sum(d * d for d in disp_hist)
         psi_use = [0.0, slope_only]
     elif mode == "var_standalone_vol_psi":
-        th_i = sum(q_idx[t][1] for t in range(n_m - 6)) / sum(rv_idx_6m)
-        th_s = sum(q_stk[t][1] for t in range(n_m - 6)) / sum(rv_stk_6m)
+        # Identical pooled VRP to golden; ONLY swaps custodian vs standalone daily active vol in psi regression!
+        th_i, th_s = _pooled_vrp(qi_mat, qs_mat)
         vi_p, vs_p = qi_26 / th_i, qs_26 / th_s
         psi_use, _ = _ols_cols([[1.0] * n_m, disp_hist], u["alpine_realized_vol_standalone_m"])
     elif mode == "var_nonoverlap_3m":
         idx_no = list(range(0, n_m - 3, 3))
-        th_i = sum(q_idx[t][0] for t in idx_no) / sum(rv_idx_3m[t] for t in idx_no)
-        th_s = sum(q_stk[t][0] for t in idx_no) / sum(rv_stk_3m[t] for t in idx_no)
+        th_i = sum(qi_mat[t][0] for t in idx_no) / sum(rv_idx_3m[t] for t in idx_no)
+        th_s = sum(qs_mat[t][0] for t in idx_no) / sum(rv_stk_3m[t] for t in idx_no)
         vi_p, vs_p = qi_26 / th_i, qs_26 / th_s
     else:
         raise ValueError(mode)
 
     disp_27 = math.sqrt(max(vs_p - vi_p, 1e-6))
-    errs = [
-        math.sqrt(max(q_stk[t][2] / th_s - q_idx[t][2] / th_i, 1e-6))
-        - math.sqrt(max(rv_stk_12m[t] - rv_idx_12m[t], 1e-6))
-        for t in range(n_m - 12)
-    ]
-    return disp_27 * 100.0, _to_h95(disp_27, psi=psi_use), abs(statistics.mean(errs) * 100.0)
+    if mode == "var_ols_affine_vrp":
+        mae = statistics.mean(
+            abs(math.sqrt(max((bs[0] + bs[1] * qs_mat[t][2]) - (bi[0] + bi[1] * qi_mat[t][2]), 1e-6)) - real_disp_12m[t])
+            for t in range(n_m - 12)
+        ) * 100.0
+    else:
+        mae = statistics.mean(
+            abs(math.sqrt(max(qs_mat[t][2] / th_s - qi_mat[t][2] / th_i, 1e-6)) - real_disp_12m[t])
+            for t in range(n_m - 12)
+        ) * 100.0
+    return disp_27 * 100.0, _to_h95(disp_27, psi=psi_use), mae
 
 
 def combine_lcb(alpha_bps, drags_bps, h95_bps):
@@ -1287,25 +1655,25 @@ def build_spec(seed=20261218):
     of2_d, of2_err = estimate_step2(u, "one_fact")
     of3_disp, of3_h95, _ = estimate_step3(u, "one_fact")
 
-    # 6. Defensible Variant Battery (15 full end-to-end methodological specifications)
+    # 6. Defensible Variant Battery (16 full end-to-end methodological specifications)
     v_s1_modes = [
-        "golden", "var_fifo_slices", "var_active_rate_slices", "var_365_daycount",
+        "golden", "var_target_prorata", "var_active_rate_slices", "var_365_daycount",
         "var_trim_ca_days", "var_geo_compound", "var_mid_quote_fill",
-        "golden", "var_fifo_slices", "var_365_daycount", "var_active_rate_slices",
-        "var_trim_ca_days", "var_geo_compound", "var_mid_quote_fill", "golden",
+        "golden", "var_target_prorata", "var_365_daycount", "var_active_rate_slices",
+        "var_trim_ca_days", "var_geo_compound", "var_mid_quote_fill", "golden", "var_target_prorata",
     ]
     v_s2_modes = [
         "golden", "var_fixed_055", "var_fixed_060", "var_sector_fe",
         "var_wls_notional", "var_wls_inv_var", "var_exog_days_only",
         "var_no_alp_ctrl", "var_huber_trim", "var_sector_fe", "var_wls_notional",
-        "var_fixed_055", "var_fixed_060", "var_huber_trim", "var_no_alp_ctrl",
+        "var_fixed_055", "var_fixed_060", "var_huber_trim", "var_no_alp_ctrl", "golden",
     ]
     v_s3_modes = [
         "golden", "var_12m_only", "var_3m_only", "var_6m_only",
         "var_median_vrp", "var_log_vrp", "var_ols_affine_vrp",
-        "var_simpson_mfiv", "var_trimmed_mfiv", "var_no_intercept_psi",
-        "var_standalone_vol_psi", "var_nonoverlap_3m", "var_6m_only",
-        "var_median_vrp", "var_ols_affine_vrp",
+        "var_pure_trapz_mfiv", "var_simpson_mfiv", "var_trimmed_cboe_mfiv",
+        "var_trimmed_trapz_mfiv", "var_no_intercept_psi", "var_standalone_vol_psi",
+        "var_nonoverlap_3m", "var_6m_only", "var_pure_trapz_mfiv",
     ]
     fam_members = {t: [] for t in TIERS_M}
     fam_s1_a, fam_s1_sub = [], []
@@ -1327,7 +1695,7 @@ def build_spec(seed=20261218):
 
     # 7. Composite Operational Closure & Falsification Check (never observes the forward target!)
     def _falsif_score(e1_pct, e2_slope, e3_pct):
-        return (e1_pct / 20.0) + (e2_slope / 0.15) + (e3_pct / 3.0)
+        return (e1_pct / 20.0) + (e2_slope / 0.15) + (e3_pct / 2.0)
 
     falsif_g = _falsif_score(g_err1, g_err2, g_err3)
     falsif_rivals = {
@@ -1470,7 +1838,7 @@ def build_spec(seed=20261218):
                 "Composite normalized discrepancy across: (1) Step 1 omnibus external stock-loan billing "
                 "closure error vs pb_omnibus_borrow_billing.tsv, (2) Step 2 intraday causal cross-impact "
                 "vs afternoon non-overlapping Legacy cash-flow placebo check, and (3) Step 3 historical "
-                "12-month realized-vs-projected physical dispersion calibration bias."
+                "12-month realized-vs-projected physical dispersion calibration MAE."
             ),
             "observes_target": False,
             "truth": 0.0,
@@ -1488,10 +1856,6 @@ def build_spec(seed=20261218):
         },
     }
 
-    aligned_f5 = [
-        u["fwd5_alp_bps"][i] for i in range(len(u["fwd5_alp_bps"]))
-        if u["s_side"][i] * u["phi_alp_overlap"][i] > 0.025 and u["s_day"][i] + 5 < u["n_days"]
-    ]
     summary = {
         "seed": seed,
         "n_days": u["n_days"],
@@ -1515,8 +1879,8 @@ def build_spec(seed=20261218):
             "golden_placebo_slope": round(g_err2, 4),
             "rigorous_cross_err": round(rig_err2, 4),
             "one_fact_cross_err": round(of2_err, 4),
-            "legacy_fwd5_mean_bps": round(statistics.mean(u["fwd5_leg_bps"]), 2),
-            "alpine_fwd5_aligned_bps": round(statistics.mean(aligned_f5), 2),
+            "legacy_fwd5_mean_bps": round(statistics.mean(u["fwd5_leg_sec_bps"]), 2),
+            "alpine_fwd5_mean_bps": round(statistics.mean(u["fwd5_alp_sec_bps"]), 2),
         },
         "step3": {
             "golden_fwd2027_disp_pct": round(g_disp, 2),
@@ -1543,14 +1907,15 @@ def build_spec(seed=20261218):
 if __name__ == "__main__":
     if "--cross" in sys.argv:
         u = build_limmat_trading_universe(seed=20261218, return_full=False)
-        s1_list = ["golden", "var_fifo_slices", "var_active_rate_slices", "var_365_daycount",
+        s1_list = ["golden", "var_target_prorata", "var_active_rate_slices", "var_365_daycount",
                    "var_trim_ca_days", "var_geo_compound", "var_mid_quote_fill"]
         s2_list = ["golden", "var_fixed_055", "var_fixed_060", "var_sector_fe",
                    "var_wls_notional", "var_wls_inv_var", "var_exog_days_only",
                    "var_no_alp_ctrl", "var_huber_trim"]
         s3_list = ["golden", "var_12m_only", "var_3m_only", "var_6m_only",
                    "var_median_vrp", "var_log_vrp", "var_ols_affine_vrp",
-                   "var_simpson_mfiv", "var_trimmed_mfiv", "var_no_intercept_psi",
+                   "var_pure_trapz_mfiv", "var_simpson_mfiv", "var_trimmed_cboe_mfiv",
+                   "var_trimmed_trapz_mfiv", "var_no_intercept_psi",
                    "var_standalone_vol_psi", "var_nonoverlap_3m"]
         c1 = {m: estimate_step1(u, m)[0] for m in s1_list}
         c2 = {m: estimate_step2(u, m)[0] for m in s2_list}
