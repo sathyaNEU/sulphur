@@ -1,38 +1,38 @@
 {
   "task": "ag_task14",
   "project": "sulfur",
-  "architecture": "v13",
+  "architecture": "v14",
   "doctrine": "v6-2026-12-07",
   "depth_level": 5,
   "drawn": "2026-12-17",
   "domain": "energy-systems-utilities",
-  "subdomain": "distribution-losses-energy-balance",
+  "subdomain": "grid-reliability-outage-analysis",
   "client_domain": "energy-systems-utilities",
-  "client_subdomain": "distribution-losses-energy-balance",
-  "niche": "Reseau Sambre-Meuse S.A. Wallonia Belgium FY2028/29 Distribution Energy-Balance Loss Forecast and Modular 20 MVA Primary Substation Reinforcement Bay Sizing built by updating a pure-stdlib operational conformation ETL across three virgin convergent-illusion structural inference streams: Darmois-Skitovich non-Gaussian simultaneous load-voltage elasticity ICA/MLE, Imbens-Newey non-separable triangular control-function bay-yield ASF, and exact 256-state partition-function Ising-Gibbs MRF winter overload cascade susceptibility with shared-shock Gauss-Hermite deconvolution",
+  "client_subdomain": "grid-reliability-outage-analysis",
+  "niche": "ERCOT (ERCO) Summer 2028 Bulk-System Resource Adequacy Assessment and NERC 13.75% Reference Margin Level Shortfall Appraisal built on 12 lossless federal U.S. EIA (860M, 860, 923, 930, 861), NOAA GHCN-Daily, and EPA eGRID public datasets via repeatable multi-agency Python ETL",
   "objective": "etl",
-  "shape": "02",
-  "answer_shape": "forecast-bands-drivers",
-  "weight": "attribution",
+  "shape": "14",
+  "answer_shape": "distribution-cut",
+  "weight": "assembly",
   "chain_signature": [
     "assembly-reconciliation",
-    "causal-reasoning",
+    "missingness-measurement",
     "modeling",
     "forecasting",
-    "synthesis"
+    "uncertainty"
   ],
   "results": [
-    "R1: Conformed multi-format Wallonian SCADA (43,800 h), work orders (10,000), winter overload panel (72,000), and 96-feeder 12-zone 3-regular SQLite topology via upgraded pure-stdlib Python ETL with active revision/DST latch (10 pts IF)",
-    "R2: Structural AC load-voltage elasticity beta_PV = 1.7247 (beta_VP = -0.482) and FY2028/29 voltage-adjusted base technical copper loss E_tech_2028 = 215.80 GWh recovered via Darmois-Skitovich fourth-order cross-cumulant GMM / non-Gaussian simultaneous MLE, defeating OLS (175.76, R^2 = 0.9929), cubic spline (171.17), Deming 1-fact (336.88), and Lewbel IV (Step 1 hard, 25 pts)",
-    "R3: Fleet-average annual distribution loss-reduction yield G_pkg = 35.97 GWh/pkg (0.7195 GWh/MVA) per standardized 50 MVA package recovered via Imbens-Newey scale-invariant control-function ASF integration, defeating OLS (105.43), overidentified 2SLS/LIML/GMM (47.45, F = 749, Hansen J p = 0.249), and naive additive CF (41.64) (Step 2 hard, 25 pts)",
-    "R4: FY2028/29 winter equilibrium thermal-overload cascade rate R_2028 = 0.2525 and emergency-rerouting loss multiplier kappa_winter = 1.5555 (J = 1.181, sigma_u = 0.804) recovered via exact 256-state partition-function Ising-Gibbs MRF + shared-shock Gauss-Hermite MLE, defeating marginal logit (1.3344), shared-day-shock GLMM (1.3096, 2*dLL = 1,083.3), static-neighbor plug-in (1.2826), and naive Besag PL (2.1297) (Step 3 hard, 25 pts)",
-    "R5: Authoritative FY2028/29 reinforcement call: energize 4 modular 50 MVA primary substation reinforcement packages (X* = 3.577 against 4.50% / 207.0 GWh ceiling) delivered via upgraded Python script, capital-budget CSV, and engineering workbook (REC, 15 pts)"
+    "R1: Cleaned 8-zone ERCOT hourly subregion demand feed establishing Summer 2026 coincident peak load of 91,088 MW after removing single-hour telemetry spikes and real missing intervals across 141,312 records (10 pts IF)",
+    "R2: Summer 2028 grid-deliverable ERCOT supply inventory: 76,279.3 MW net dispatchable capacity, 5,334.6 MW non-storage behind-the-fence Direct_Use deduction (excluding wholesale battery charging losses), 21,971.2 MW empirical status-weighted queue additions from 2024-to-2026 vintage tracking, and 26,125.0 MW projected battery nameplate (Step 1 hard, 25 pts)",
+    "R3: Evening net-load risk-hour intermittent coincidence and energy-limited storage peak-shaving: 1,606.3 MW 2026 Top-20 net-peak solar (5.54% of midday gross-peak solar), 82.74% BA/MWH battery fleet round-trip efficiency (excluding hybrid rows), and 51.57% chronological water-filling battery peak-shaving effectiveness (Step 2 hard, 25 pts)",
+    "R4: Multi-zone weather-normalized Summer 2028 peak load distribution across 31 NOAA weather years (1996-2026): 98,925 MW 90/10 peak demand, +3,863 MW P90-minus-P50 weather-tail uplift, and +3,567 MW 2024-to-2025 structural load growth (opposite sign to raw -1,682 MW drop) (Step 3 hard, 25 pts)",
+    "R5: Authoritative Summer 2028 ERCOT bulk-system adequacy posture: SEVERE_DEFICIT (+3.08% PRM in [0.0%, 7.5%), P10-P90 weather range [+3.08%, +10.97%] against the 13.75% NERC RML) and EMERGENCY_PROCUREMENT (+10.56 GW firm capacity shortfall in [6.0, 14.0) GW) delivered via Python ETL, CSV schedule, and Excel appraisal workbook (REC, 15 pts)"
   ],
-  "decision_type": "quantity_figure",
-  "answer_unit": "count",
+  "decision_type": "structural_verdict",
+  "answer_unit": "named_option",
   "scoring_unit": "per certified output",
-  "answer": "Energize 4 modular 50 MVA primary substation reinforcement packages for FY2028/29 across Hainaut and Namur (beta_PV = 1.7247, E_tech_2028 = 215.80 GWh; fleet-average bay yield G_pkg = 35.97 GWh/pkg; winter cascade rate R_2028 = 0.2525, kappa_winter = 1.5555; continuous requirement X* = 3.577 against 4.50% / 207.0 GWh ceiling).",
-  "answer_source": "ag_task14/generator/core.py (v13 seed 141328)",
+  "answer": "ERCOT fails the 13.75% NERC Reference Margin Level for Summer 2028 under a 1-in-10 peak year: SEVERE_DEFICIT (+3.08% planning reserve margin, 101,971 MW effective supply vs 98,925 MW 90/10 peak demand; P10-P90 weather PRM band +3.08% to +10.97%) requiring EMERGENCY_PROCUREMENT of 10.56 GW firm peaking capacity.",
+  "answer_source": "ag_task14/generator/core.py (v14 real federal EIA+NOAA public datasets)",
   "gap": [
     "population",
     "time"
@@ -47,70 +47,67 @@
   ],
   "gate_g": "etl_conformance",
   "calibration_form": "none",
-  "context_artifact": "filed_model",
+  "context_artifact": "filed_standard",
   "stump_strategy": "other",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
   "stump_class": "analytical",
-  "analyst_test": "Careful analysts upgrade the Wallonian energy-balance ETL with clean high-R-squared textbook estimators that pass every routine diagnostic yet miss every physical driver and under-size the bay count: feeder OLS/spline/XGBoost/Lewbel-IV land on an attenuated textbook-plausible load-voltage elasticity (+0.55 vs +1.72) that reverses the sign of copper-loss voltage sensitivity; 2SLS/LIML/GMM passes F > 400 and Hansen J-tests while converging to an exp(eta)-weighted local slope (+40 percent above fleet-average bay yield) and additive control functions still overstate yield; and shared-day-shock Gauss-Hermite GLMM matches historical day-total variance while missing Ising tie-switch cascade amplification (whereas naive Besag pseudo-likelihood without shared shock explodes past the true cascade).",
-  "domain_test": "Every step rests on native 50 Hz Wallonian MV/LV electrical distribution loss engineering: simultaneous AC resistive-heating load-voltage elasticity and Ohm's-law impedance voltage droop scaling copper losses as V^{2(beta_PV - 1)}; non-separable 20 MVA primary substation bay reinforcement energy-loss yield; and 3-regular 8-feeder 20 kV tie-switch ring emergency-backfeed thermal overload cascades. Swapping distribution-grid physics for retail or healthcare destroys every Ohm's-law, copper-loss, and tie-switch ring-backfeed identity.",
+  "analyst_test": "A careful analyst building the ERCOT ETL takes standard shortcuts on all three real federal feeds and lands on ADEQUATE / NO_PROCUREMENT: summing face-value EIA-860M planned queues without empirical 2024-to-2026 vintage completion rates and omitting non-storage EIA-923 Schedule 7 behind-the-fence Direct_Use inflates supply by over 14 pp; evaluating solar at midday gross peak (29,000 MW vs 1,606 MW post-sunset net-load peak) and crediting utility batteries at 100% nameplate MW instead of chronological energy-limited water-filling peak-shaving inflates effective supply by 48 pp; and taking flat Summer 2026 peak or a raw unadjusted annual trend misses the +3,567 MW structural growth masked by cool 2025 weather and the +3,863 MW 1-in-10 weather-tail uplift.",
+  "domain_test": "Every step turns on bulk electric power system resource adequacy physics and U.S. federal power-sector reporting conventions: behind-the-fence industrial self-generation versus wholesale battery charging losses in EIA-923 Schedule 7 and interconnection queue attrition in EIA-860M/EIA-860; evening duck-curve net-load risk shifting solar coincidence by 18x and imposing energy-duration limits on short-duration BESS peak-shaving in EIA-930/860/923; and coincident multi-zone cooling-degree load normalization replayed over 31 Texas NOAA summer weather years against the 13.75% NERC Reference Margin Level. Swapping energy-systems nouns into another industry breaks every electric-grid adequacy identity.",
   "layer2_family": "field_method",
-  "layer2_pattern": "own:sambre_meuse_nongaussian_ica_imbens_newey_ising_mrf",
+  "layer2_pattern": "own:ercot_multiagency_btf_queue_netload_waterfill_weather_replay",
   "layer1": [
-    "Multi-format Belgian Wallonia distribution archive: 43,000+ row hourly MV feeder SCADA voltage/load CSV (mixed kW/MW units, CET/CEST DST transitions, heartbeat rows), SQLite 96-feeder 12-zone 3-regular 20 kV tie-switch topology & asset database, 8,200+ row European semicolon/comma-decimal historical bay reinforcement work-order CSV with revision supersession, 86,400+ row winter feeder overload event JSONL/CSV, and FY2028/29 Distribution Loss & Capital Plan XLSX",
-    "Pre-built pure-stdlib legacy Python ETL (sambre_meuse_energy_balance_etl.py v2.1.0) carrying an active 1-line revision-cutover and DST-epoch latch",
-    "Three unlabelled non-administrative Belgian energy distractors (Meuse river hydro lock-generation CSV, Zeebrugge LNG sendout XLSX, Antwerp refinery cogeneration TSV)"
+    "12 official U.S. federal EIA (860M, 860, 923, 930 Balance, 930 Subregion, 861), NOAA GHCN-Daily, and EPA eGRID public files preserving genuine publisher schema evolution (2023-to-2024 EIA-930 solar column rename plus real federal typo 'Solar witho Integrated Battery Storage (Adjusted)'), mixed BA/MWH and hybrid GT/WT/PV storage rows in EIA-923, 21 real missing subregion intervals and a real 4,800 MW East-zone telemetry spike on 2021-07-12 HE14, and tenths-of-degree-C NOAA integer temperatures",
+    "Cross-agency plant-code and multi-vintage (2024 vs Oct 2026) EIA generator reconciliation with ERCOT vs non-ERCOT Texas BA boundaries (ERCO vs SWPP/EPE)",
+    "Three unlabelled real federal Texas energy distractors (EIA-861 distribution reliability IEEE metrics, EIA-861 retail average bills and dynamic pricing, EPA eGRID2023 emissions summary)"
   ],
-  "stakeholder_role": "Director of Distribution Network Planning",
-  "role_family": "operations_director",
-  "forum": "executive_team",
-  "forcing_event": "budget_or_appropriation",
+  "stakeholder_role": "Director of Resource Adequacy Planning",
+  "role_family": "capacity_planner",
+  "forum": "council_or_assembly",
+  "forcing_event": "purchase_order_or_contract",
   "org_family": "utility_or_infrastructure",
   "opening_move": "question-first",
-  "question_form": "how-many",
+  "question_form": "whether",
   "deliverables": [
-    "sambre_meuse_energy_balance_etl.py",
-    "sambre_meuse_fy2028_bay_sizing_summary.csv",
-    "sambre_meuse_fy2028_loss_balance_workbook.xlsx"
+    "ercot_summer2028_adequacy_etl.py",
+    "ercot_summer2028_adequacy_schedule.csv",
+    "ercot_summer2028_adequacy_appraisal.xlsx"
   ],
   "shell": {
-    "question form": "how-many",
-    "second-sentence opener": "capital",
+    "question form": "whether",
+    "second-sentence opener": "resource",
     "deliverable set": "csv+py+xlsx"
   },
   "world": {
-    "organisation": "Reseau Sambre-Meuse S.A.",
-    "geography": "Belgium (Wallonia: Hainaut and Namur regional distribution area, Europe/Brussels)",
-    "currency": "EUR",
-    "org_type": "regional electricity distribution system operator",
-    "as_of": "2028-04-18",
+    "organisation": "Texas Bulk Reliability Planning Council",
+    "geography": "United States (Texas ERCOT interconnection: 8 ERCOT weather zones, America/Chicago)",
+    "currency": "USD",
+    "org_type": "regional bulk electric reliability planning authority",
+    "as_of": "2026-12-15",
     "invented_names": [
-      "Reseau Sambre-Meuse S.A.",
-      "Standard RSM-EB-2028",
-      "Hainaut-Namur 20 kV Distribution Area"
+      "Texas Bulk Reliability Planning Council",
+      "TBRPC-RA-2028 Terms of Reference"
     ],
     "people": [
-      "Hanna Callens",
-      "Jozef Janssens",
-      "Paul Hendrickx",
-      "Carmen Staelens",
-      "Rosa Denys",
-      "Sandra Vermeulen",
-      "Thibaut Broeckx",
-      "Patricia Verheyden"
+      "Colton Herrera",
+      "Alejandro Simpson",
+      "David Scott",
+      "Christine Davis",
+      "Maria Taylor",
+      "Christopher Smith"
     ]
   },
   "spine": {
-    "file": "winter_feeder_overload_events_2022_2027.csv",
-    "rows": 72000,
-    "entity": "one winter peak-day feeder thermal-overload event record across 96 feeders in 12 isolated 3-regular 8-feeder 20 kV tie-switch zones",
-    "grain": "feeder_winter_day_record",
-    "source": "synthetic"
+    "file": "eia930_subregion_jul_sep_2019_2026.csv",
+    "rows": 141312,
+    "entity": "one hourly weather-zone electricity demand observation across the 8 ERCOT subregions during July-September 2019-2026",
+    "grain": "weather_zone_x_hour_utc",
+    "source": "U.S. Energy Information Administration (EIA-930 Hourly Electric Grid Monitor Subregion Demand, 2019-2026, Public Domain)"
   },
-  "driver": "Sizing how many modular 20 MVA primary substation reinforcement bays a Wallonian distribution operator must energize for FY2028/29 to keep regional energy losses within a 5.00 percent ceiling combines three disjoint non-additive structural inferences: recovering true simultaneous AC load-voltage elasticity and voltage-adjusted copper loss via Darmois-Skitovich fourth-order cross-cumulant GMM and non-Gaussian simultaneous MLE instead of high-R-squared OLS, splines, XGBoost, or dead lagged/Lewbel IVs; recovering fleet-average bay loss-reduction yield via Imbens-Newey scale-invariant non-separable control-function ASF integration instead of OLS, overidentified 2SLS/LIML/GMM passing strong F and Hansen J-tests, or naive additive control functions; and recovering winter peak thermal-overload rerouting loss amplification via exact 256-state partition-function Ising-Gibbs MRF MLE with shared-shock Gauss-Hermite integration instead of marginal logit/XGBoost, shared-day-shock GLMM, static-neighbor plug-in, or naive Besag pseudo-likelihood.",
-  "driver_concrete": "Reseau Sambre-Meuse S.A. sizes 4 modular 50 MVA primary substation reinforcement packages for FY2028/29 from voltage-adjusted copper loss (215.80 GWh), fleet-average package yield (35.97 GWh/pkg), and Ising-Gibbs winter overload cascade amplification (1.5555).",
-  "stump": "Textbook high-R-squared estimators pass every routine check yet under-size reinforcement bays: simultaneous voltage-load OLS/XGBoost/Lewbel-IV attenuate load-voltage elasticity and invert copper-loss voltage sensitivity; overidentified 2SLS/LIML/GMM passes F and Hansen J-tests yet overstates fleet-average bay yield by weighting toward degraded civil-works overruns; and shared-day-shock GLMM matches historical day-total variance yet misses tie-switch Ising cascade susceptibility while naive Besag pseudo-likelihood overshoots.",
+  "driver": "Evaluating whether a regional bulk electric grid meets its reference reserve margin under a 1-in-10 summer peak combines three genuinely distinct empirical analyses on public federal archives: cross-agency entity and vintage reconciliation separating non-storage behind-the-fence self-use from wholesale storage charging losses and empirically discounting interconnection queues by realized multi-vintage completion rates; evening net-load peak definition and chronological energy-limited water-filling dispatch for short-duration battery peak-shaving constrained by empirical fleet duration and BA/MWH round-trip efficiency; and coincident multi-zone weather-normalized load growth modeling replayed across three decades of historical weather years to quantify the 90/10 peak demand distribution.",
+  "driver_concrete": "ERCOT faces a Summer 2028 SEVERE_DEFICIT (+3.08% PRM, P10-P90 weather band +3.08% to +10.97%) and EMERGENCY_PROCUREMENT (+10.56 GW firm shortfall vs 13.75% RML) after reconciling 5,334.6 MW non-storage BTF and 21,971.2 MW empirical queue additions, 5.54% evening net-load solar ratio and 51.57% energy-limited BESS peak-shaving, and 98,925 MW 31-year weather-replay 90/10 peak demand.",
+  "stump": "Standard planning workflows miss all three real federal pitfalls and report a comfortable reserve surplus (ADEQUATE / NO_PROCUREMENT): counting raw operating/standby units and face-value queues without Schedule 7 non-storage BTF or vintage completion rates; crediting solar at midday gross peak and batteries at 100% nameplate MW instead of post-sunset net-load water-filling; and taking flat 2026 or unadjusted raw peak trends that miss weather-masked 2024-to-2025 structural growth and the 1-in-10 weather tail.",
   "lineage": [
     {
       "architecture": "v2",
@@ -595,74 +592,91 @@
         "deliverable set": "json+py+xlsx"
       },
       "fate": "tested 2026-12-17 on platform Response 1 (43m, 216 resources, ag_task14/runs/v12_run1.md): ON_CALL DIAL_220MW (Gate A cracked via interior-pair Pontryagin KKT OLS R259 at 180.16 vs 180.80; Gate B cracked via 4,000-draw MC Borusyak-Hull 2SLS R260 at 160.65 vs 153.95; Gate C estimator stumped via flat high-wind base-shift shortcut L173 at 352.93 vs 333.52 (+19.4 PLN/MWh, outside band) yet rescued on call by overly wide +-40 Tier-2 bucket [295, 375)); retired completely and re-rooted fresh to v13 (Reseau Sambre-Meuse S.A., Wallonia Belgium, EUR, single_figure_and_uncertainty_bound / forecast_figure_with_range / how-many)."
+    },
+    {
+      "architecture": "v13",
+      "drawn": "2026-12-17",
+      "driver": "Sizing how many modular 20 MVA primary substation reinforcement bays a Wallonian distribution operator must energize for FY2028/29 to keep regional energy losses within a 5.00 percent ceiling combines three disjoint non-additive structural inferences: recovering true simultaneous AC load-voltage elasticity and voltage-adjusted copper loss via Darmois-Skitovich fourth-order cross-cumulant GMM and non-Gaussian simultaneous MLE instead of high-R-squared OLS, splines, XGBoost, or dead lagged/Lewbel IVs; recovering fleet-average bay loss-reduction yield via Imbens-Newey scale-invariant non-separable control-function ASF integration instead of OLS, overidentified 2SLS/LIML/GMM passing strong F and Hansen J-tests, or naive additive control functions; and recovering winter peak thermal-overload rerouting loss amplification via exact 256-state partition-function Ising-Gibbs MRF MLE with shared-shock Gauss-Hermite integration instead of marginal logit/XGBoost, shared-day-shock GLMM, static-neighbor plug-in, or naive Besag pseudo-likelihood.",
+      "skeleton": {
+        "combination_structure": "single_figure_and_uncertainty_bound",
+        "decision_form": "forecast_figure_with_range",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "nongaussian_simultaneous_voltage_load_ica",
+          "nonseparable_triangular_control_function_asf",
+          "ising_gibbs_mrf_cascade_susceptibility"
+        ],
+        "mechanisms": [
+          "sambre_meuse_nongaussian_simultaneous_voltage_load_cumulant_ica_mle",
+          "wallonia_20mva_bay_imbens_newey_nonseparable_control_function_asf",
+          "hainaut_namur_3regular_8node_ising_gibbs_mrf_shared_shock_cascade"
+        ],
+        "detection": [
+          "layout_or_physics",
+          "residual_by_subgroup",
+          "units_move_together"
+        ],
+        "moves": [
+          "nongaussian_simultaneous_cumulant_ica_mle",
+          "imbens_newey_control_function_asf",
+          "exact_partition_ising_gibbs_gh_mle"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "event_timeline",
+          "reference_register",
+          "schedule_or_plan",
+          "unused_distractor"
+        ]
+      },
+      "shell": {
+        "question form": "how-many",
+        "second-sentence opener": "capital",
+        "deliverable set": "csv+py+xlsx"
+      },
+      "fate": "retired prior to upload on 2026-12-17 under the planted model race ban; re-rooted cleanly to v14 on real public EIA+NOAA federal energy datasets."
     }
   ],
-  "lineage_shells": [
-    {
-      "question form": "how-much",
-      "second-sentence opener": "capacity",
-      "deliverable set": "csv+py+xlsx"
-    },
-    {
-      "question form": "when",
-      "second-sentence opener": "statutory",
-      "deliverable set": "pptx+py+xlsx"
-    },
-    {
-      "question form": "which",
-      "second-sentence opener": "trading",
-      "deliverable set": "json+py+xlsx"
-    },
-    {
-      "question form": "what",
-      "second-sentence opener": "dispatch",
-      "deliverable set": "csv+py+xlsx"
-    },
-    {
-      "question form": "which",
-      "second-sentence opener": "engineering",
-      "deliverable set": "csv+py+xlsx"
-    },
-    {
-      "question form": "what",
-      "second-sentence opener": "planners",
-      "deliverable set": "json+py+xlsx"
-    }
-  ],
+  "differentiation": {},
+  "architecture_spent": false,
   "skeleton": {
-    "combination_structure": "single_figure_and_uncertainty_bound",
     "decision_form": "forecast_figure_with_range",
+    "combination_structure": "single_figure_and_uncertainty_bound",
     "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+    "step_kinds": [
+      "reconciliation_or_entity_linkage",
+      "definition_or_measurement_judgment",
+      "model_or_estimator_choice"
+    ],
     "lessons": [
-      "nongaussian_simultaneous_voltage_load_ica",
-      "nonseparable_triangular_control_function_asf",
-      "ising_gibbs_mrf_cascade_susceptibility"
+      "behind_the_fence_disposition_and_queue_realization",
+      "net_load_coincidence_and_storage_duration_shaving",
+      "coincident_multizone_weather_tail_replay"
     ],
     "mechanisms": [
-      "sambre_meuse_nongaussian_simultaneous_voltage_load_cumulant_ica_mle",
-      "wallonia_20mva_bay_imbens_newey_nonseparable_control_function_asf",
-      "hainaut_namur_3regular_8node_ising_gibbs_mrf_shared_shock_cascade"
+      "eia_schedule7_nonstorage_btf_and_vintage_queue_rates",
+      "eia930_evening_net_load_solar_and_waterfill_bess",
+      "eia930_8zone_noaa_31yr_weather_normalized_peak"
     ],
     "detection": [
-      "layout_or_physics",
-      "residual_by_subgroup",
-      "units_move_together"
+      "second_source_at_other_grain",
+      "naive_ignores_what_it_should_depend_on",
+      "residual_by_subgroup"
     ],
     "moves": [
-      "nongaussian_simultaneous_cumulant_ica_mle",
-      "imbens_newey_control_function_asf",
-      "exact_partition_ising_gibbs_gh_mle"
+      "cross_agency_disposition_and_vintage_queue_reconciliation",
+      "net_load_peak_coincidence_and_waterfilling_storage_dispatch",
+      "multizone_weather_normalization_and_empirical_replay"
     ],
     "file_roles": [
       "governing_standard",
       "primary_record",
-      "event_timeline",
+      "second_grain_source",
       "reference_register",
-      "schedule_or_plan",
+      "exogenous_long_record",
       "unused_distractor"
     ]
   },
-  "notes": "Fresh v13 re-root of ag_task14 replacing v12 (Warta-Baltyk) with Reseau Sambre-Meuse S.A. (Wallonia Belgium, EUR, single_figure_and_uncertainty_bound / forecast_figure_with_range / how-many, Level 5) built around three convergent-illusion HLE mathematical identifications.",
-  "differentiation": {},
-  "registered": "2026-12-18T00:06:31Z"
+  "registered": "2026-12-18T03:32:46Z"
 }

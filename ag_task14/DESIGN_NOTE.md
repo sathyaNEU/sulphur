@@ -1,165 +1,237 @@
-# ag_task14: Reseau Sambre-Meuse S.A. FY2028/29 Regional Distribution Loss Balance and 50 MVA Substation Reinforcement Package Sizing
+# ag_task14: ERCOT Summer 2028 Bulk-System Resource Adequacy and NERC 13.75% Reference Margin Level Appraisal
 
 ## Stump core
 
+```
+GOLDEN SUMMARY: Disp=76279.3 MW, BTF=5334.6 MW, QueueAdd=21971.2 MW, Bat=26125.0 MW | NetPeakSol=1606.3 MW (ratio=5.54%), RTE=82.74%, BESS_Eff=51.57% | Peak90_10=98925 MW (Uplift=3863 MW, d24_25=+3567 MW) | EffSup=101971 MW -> PRM=+3.08%, Shortfall=+10.56 GW
 | Member | Line | Golden | Family spread | Reflex route | Direct | Rigorous | Opened by |
 |---|---|---|---|---|---|---|---|
-| BAY_YIELD_G2028 | 32.1675/42.89 | 35.97 | 1.25 | 47.45 | 105.4 | 47.45 | S2 |
-| TECH_LOSS_E2028 | 202.46/225.587 | 215.8 | 1.5 | 175.8 | 175.8 | 171.2 | S1 |
-| WINTER_CASCADE_K2028 | 1.4593/1.626 | 1.555 | 0.0293 | 1.31 | 1.334 | 1.31 | S3 |
+| PRM_2028_PCT | 0/7.5/13.75 | 3.08 | 2.36 | 96.67 | 106.3 | 26.79 | S1, S2 |
+| SHORTFALL_VS_RML_GW | 0/6/14 | 10.56 | 2.44 | -75.53 | -80.37 | -12.33 | S3 |
+
+| Run route | Call | PRM_2028_PCT | SHORTFALL_VS_RML_GW |
+|---|---|---|---|
+| cutoff | wrong | 56.36 | -38.82 |
+| generous | wrong | -29.34 | 45.31 |
+| hedge | wrong | 31.42 | -16.1 |
 
 | Figure | Step | Golden | Band (3% floor) | S1 lost | S2 lost | S3 lost | Reflex route |
 |---|---|---|---|---|---|---|---|
-| F1_BETA_PV | step1 | 1.725 | 1.713 to 1.773 | moves | - | - | lost |
-| F1_E_TECH | step1 | 215.8 | 215.3 to 217.7 | flips | - | - | lost |
-| F2_G_PKG | step2 | 35.97 | 34.36 to 36.52 | - | flips | - | lost |
-| F2_PER_MVA | step2 | 0.7195 | 0.6872 to 0.7304 | - | moves | - | lost |
-| F3_KAPPA | step3 | 1.555 | 1.519 to 1.563 | - | - | flips | lost |
-| F3_RATE_2028 | step3 | 0.2525 | 0.2359 to 0.2558 | - | - | moves | lost |
+| F1 | Step1 | 7.628e+04 | 7.529e+04 to 7.666e+04 | moves | - | - | lost |
+| F2 | Step1 | 5335 | 5154 to 5501 | moves | - | - | lost |
+| F3 | Step1 | 2.197e+04 | 1.319e+04 to 2.796e+04 | moves | - | - | lost |
+| F4 | Step1 | 2.612e+04 | 2.311e+04 to 2.69e+04 | moves | - | - | lost |
+| F5 | Step2 | 1606 | 1427 to 2355 | - | moves | - | lost |
+| F6 | Step2 | 5.54 | 4.877 to 8.133 | - | moves | - | lost |
+| F7 | Step2 | 82.74 | 82.55 to 83.7 | - | moves | - | lost |
+| F8 | Step2 | 51.57 | 46.61 to 58.12 | - | moves | - | lost |
+| F9 | Step3 | 9.892e+04 | 9.664e+04 to 1.005e+05 | - | - | moves | lost |
+| F10 | Step3 | 3863 | 3444 to 4310 | - | - | moves | lost |
+| F11 | Step3 | 3567 | 3268 to 3627 | - | - | moves | lost |
+| F12 | other | 9.109e+04 | exact | - | - | - | earned |
+
+| Step | Stumps | Share |
+|---|---|---|
+| Step1 | S1 | 25.0 |
+| Step2 | S2 | 25.0 |
+| Step3 | S3 | 25.0 |
 
 | Route | Call | v6 rubric |
 |---|---|---|
-| golden | right (4 packages) | 100 |
-| step1 lost alone | wrong (2 packages) | 60 |
-| step2 lost alone | wrong (3 packages) | 60 |
-| step3 lost alone | wrong (2 packages) | 60 |
-| step1 and step2 lost | wrong (2 packages) | 35 |
-| step1 and step3 lost | wrong (1 package) | 35 |
-| step2 and step3 lost | wrong (2 packages) | 35 |
-| S1 fixed alone | wrong (1 package) | 35 |
-| S2 fixed alone | wrong (1 package) | 35 |
-| S3 fixed alone | wrong (2 packages) | 35 |
-| reflex route (every stump lost) | wrong (1 package) | 10 |
-| rigorous standard route | wrong (1 package) | 10 |
-| cutoff run route | wrong (1 package) | 10 |
-| generous run route | wrong (22 packages) | 10 |
-| hedge run route | wrong (1 package) | 10 |
+| golden | right | 100 |
+| Step1 lost alone | wrong | 60 |
+| Step2 lost alone | wrong | 60 |
+| Step3 lost alone | wrong | 60 |
+| Step1 and Step2 lost | wrong | 35 |
+| Step1 and Step3 lost | wrong | 35 |
+| Step2 and Step3 lost | wrong | 35 |
+| S1 fixed alone | wrong | 35 |
+| S2 fixed alone | wrong | 35 |
+| S3 fixed alone | wrong | 35 |
+| reflex route (every stump lost) | wrong | 10 |
+| rigorous standard route | wrong | 35 |
+| cutoff run route | wrong | 29 |
+| generous run route | wrong | 29 |
+| hedge run route | wrong | 35 |
 
-CORE PASS level 5  ag_task14 v13
+CORE PASS level 5  ag_task14 v14 (ERCOT Summer 2028 Bulk Resource Adequacy on Real Public EIA+NOAA Data)
+```
 
-Unobserved part: Sizing the integer number of standardized 50 MVA primary substation reinforcement packages (`N_pkg = ceil(max(0, E_tech_2028 * kappa_winter - L_cap) / G_pkg) = 4` packages, continuous `X* = 3.577` against `L_cap = 207.0 GWh = 4.50%` of `4,600 GWh`) turns on three physical structural quantities no single raw archive directly observes: (1) true structural AC load-voltage elasticity `beta_PV` separated from simultaneous Ohm's-law feeder voltage droop `beta_VP` without excluded instruments or variance shifters; (2) the unweighted regional fleet-average Average Structural Function (ASF) annual distribution loss-reduction yield `G_pkg` per 50 MVA package net of correlated random-coefficient civil-works scaling; and (3) FY2028/29 winter equilibrium feeder thermal-overload cascade rate `R_2028` across 3-regular 8-feeder 20 kV tie-switch zones separating local electrical tie-switch coupling `J` from shared regional cold-front shocks `u_t`.
-Instruments: (1) `scada_feeder_voltage_load_2027.csv` (43,800 conformed hourly feeder records) observes reduced-form `(ln P, ln V, x)`, whose direct OLS (`beta_PV = 0.545`, `E_tech = 175.76 GWh`, `R^2 = 0.9929`) and cubic spline (`171.17 GWh`) mix load response with voltage droop; (2) `bay_reinforcement_work_orders_2022_2027.csv` (10,000 conformed work orders) observes realized capacity `D`, procurement shifters `(Z1, Z2)`, feeder length `W`, and loss reduction `Y`, whose direct OLS (`105.43 GWh/pkg`) and overidentified 2SLS (`47.45 GWh/pkg`, `F = 749`, Hansen `J = 5.40`, `p = 0.249`) overstate fleet-average yield via `exp(eta)` weighting; (3) `winter_feeder_overload_events_2022_2027.csv` (72,000 conformed feeder-winter-day records) plus `sambre_meuse_grid_topology.sqlite` (12 isolated 3-regular 8-feeder zones) observes daily binary overloads, whose marginal logit (`kappa = 1.3344`) and shared-day-shock GLMM (`1.3096`) omit tie-switch cascade feedback while naive Besag pseudo-likelihood (`2.1297`) omits shared cold-front shock `u_t`.
-Referee: Joint non-target structural falsification check combining Step 1 standardized fourth-order cross-cumulant `|k22|` (`0.00` truth), Step 2 Imbens-Newey residual interaction slope on `D * eta_hat` (`0.00` truth), and Step 3 adjacent-vs-non-adjacent same-zone pair co-overload mismatch (`x100`): golden total error is `0.0203` against direct `2.35`, rigorous `3.12`, cutoff `2.24`, and one-fact `1.39` (`68x` to `154x` cleaner without observing any target quantity).
-Strongest standard route: Step 1 cubic-spline / OLS with full weather and feeder controls (`171.17` to `175.76 GWh`, `R^2 = 0.9929`, Lewbel `r = 0.0000`, refuted by fourth-order cross-cumulants and Laplace LRT `2*dLL = 9,221.5`); Step 2 overidentified 2SLS / LIML / GMM on `(Z1, Z2, Z1^2, Z2^2, Z1*Z2)` (`47.45 GWh/pkg`, `F = 749`, Hansen `J p = 0.249`, `Z1-IV = 47.25`, `Z2-IV = 47.70`, refuted by Imbens-Newey `D * eta_hat` interaction `t = 107.6`); Step 3 shared-day-shock Gauss-Hermite GLMM (`kappa = 1.3096`, reproducing historical day-total variance, refuted by exact 256-state Ising-Gibbs LRT `2*dLL = 1,083.3` and adjacent-vs-non-adjacent pair excess).
-Said out loud: (S1) "Hourly feeder load and bus voltage satisfy simultaneous resistive load elasticity and Ohm's-law voltage droop under independent non-Gaussian shocks" still leaves 4 dependent steps (ETL conformation, control partial-out, non-Gaussian cumulant/ICA/MLE joint estimation pinned by physical signs `beta_PV > 0, beta_VP < 0`, and Ohm's-law copper-loss voltage transport `V^{2(beta_PV - 1)}`); (S2) "Historical bay loss reductions follow a random-coefficient outcome with a multiplicative capacity first stage" still leaves 4 dependent steps (ETL revision conformation, scale-invariant log/conditional-CDF control-function extraction, interacted outcome estimation, and marginal integration over `V` to obtain fleet-average ASF `G_pkg`); (S3) "Winter overloads propagate through 3-regular 8-feeder tie-switch couplings alongside shared regional cold-front shocks" still leaves 4 dependent steps (ETL + SQLite topology assembly, exact 256-state partition-function + Gauss-Hermite joint MLE for `(a, b, J, sigma_u)`, forward FY2028/29 equilibrium Gibbs expectation under `Delta_x`, and emergency-backfeed loss scaling).
-Worth: S1 worth `40.04 GWh` (`26.6x` honest family spread `1.50 GWh`, band `[215.3, 217.7]` stretched to Rule 15 `>= 3%`); S2 worth `11.48 GWh/pkg` (`9.2x` spread `1.25 GWh/pkg`, band `[34.36, 36.52]` stretched to `>= 3%`); S3 worth `0.246` (`8.4x` spread `0.0293`, band `[1.519, 1.563]` stretched to `>= 3%`).
-Regimes: Second stump on disjoint systems and records; all three physical mechanisms operate uniformly across every Hainaut-Namur feeder, work order, and tie-switch zone rather than sitting in any deciding subset.
-Sharp: (S1) Missing structural identification parameter: `beta_VP` simultaneous voltage droop; Default: `beta_VP = 0` (OLS/spline); Refuted by: 4th-order cross-cumulant `|k22|` and Laplace LRT `9,221.5`; Golden vs shortcut: `215.80` vs `175.76 GWh`; One-fact shortcut: orthogonal Deming regression (`336.88 GWh`, 0% of Step 1). (S2) Missing structural parameter: non-separable `D * eta` slope heterogeneity in ASF; Default: additive constant-slope 2SLS; Refuted by: `D * eta_hat` interaction `t = 107.6`; Golden vs shortcut: `35.97` vs `47.45 GWh/pkg`; One-fact shortcut: naive additive control function `D - D_hat_OLS` (`41.64 GWh/pkg`, 0% of Step 2). (S3) Missing structural parameters: joint `(J, sigma_u)` Ising-Gibbs equilibrium cascade; Default: `J = 0` shared-shock GLMM or `sigma_u = 0` Besag PL; Refuted by: `2*dLL = 1,083.3` vs GLMM and cross-zone day correlation `0.380` vs Besag PL; Golden vs shortcut: `1.5555` vs `1.3096` (GLMM) and `2.1297` (Besag PL); One-fact shortcut: static-neighbor plug-in (`1.2826`, 0% of Step 3).
-Earns: Each hard step lost alone earns `60`; any two hard steps lost + call earns `35` (`<= 45` bar, `< 40` house target); reflex, rigorous, cutoff, generous, and hedge routes all earn `10`; fixing any one stump alone on the reflex route earns `35` (`<= 33.3%` added above IF).
+Unobserved part: Summer 2028 ERCOT bulk-system planning reserve margin (`PRM_2028_PCT = +3.08%`, P10-P90 weather uncertainty range `+3.08%` to `+10.97%`, 50/50 normal weather `+7.27%`) and firm capacity shortfall against the 13.75% NERC Reference Margin Level (`SHORTFALL_VS_RML_GW = +10.56 GW`, P10-P90 weather uncertainty range `+2.56 GW` to `+10.56 GW`, 50/50 shortfall `+6.16 GW`), which no file observes because Summer 2028 has not occurred and combines three real unrecorded quantities: (a) how much existing and queued EIA-860M Texas capacity is truly grid-deliverable into ERCOT by June 2028 after non-storage behind-the-fence self-use and empirical interconnection attrition; (b) what fraction of ERCOT solar, wind, and short-duration utility-scale battery capacity actually delivers during post-sunset net-load peak risk hours; and (c) what Summer 2028 50/50 and 90/10 coincident peak load distribution emerges when structural load growth is separated from weather variability and replayed over 31 historical Texas summer weather years.
+
+Instruments:
+- Step 1 (`eia860m_oct2026_texas_region_generators.xlsx`, `eia923_2025_schedule7_source_disposition.xlsx`, `eia860_2024_proposed_generators_vintage.xlsx`): sees generator status, nameplate/net summer capacity, plant-level `Direct_Use` disposition, and the 2024 planned vintage. Blind spot if read raw: includes standby `(SB)` units and non-ERCOT Texas plants (`SWPP`/`EPE`), omits `5,334.6 MW` of non-storage behind-the-fence self-use across Industrial, Commercial, and IPP cogeneration facilities (while a blind Schedule 7 join mistakenly deducts wholesale battery charging losses recorded in `Direct_Use`), and counts `47,185 MW` of face-value planned queues that realize empirically at only `21,971.2 MW`. Read raw (`S1` dropped alone): `PRM = +17.28%` (`ADEQUATE / NO_PROCUREMENT`).
+- Step 2 (`eia930_balance_jul_sep_2023_2026.csv`, `eia860_2025_schedule34_energy_storage.xlsx`, `eia923_2025_energy_storage_operations.xlsx`): sees 26,496 hourly balance rows across 2023-2026 (including the 2023-to-2024 EIA solar column rename and real federal typo `Solar witho Integrated Battery Storage (Adjusted)`), utility battery MWh/MW duration (`1.5512 hr` operable, `2.2575 hr` proposed, `1.7259 hr` blended), and storage charge/discharge operations (including mixed `BA/MWH` and hybrid `GT/WT/PV` rows). Blind spot if read raw: evaluating solar at midday gross demand peak (`HE 17.4`) yields `29,000 MW` (`86.1%` CF) instead of the `1,606.3 MW` (`5.54%` ratio) delivered at post-sunset net-load peak (`HE 20.9`), and crediting short-duration batteries at `100%` nameplate MW ignores chronological evening plateau energy exhaustion (`51.57%` peak-shaving effectiveness). Read raw (`S2` dropped alone): `PRM = +51.08%` (`ADEQUATE / NO_PROCUREMENT`).
+- Step 3 (`eia930_subregion_jul_sep_2019_2026.csv`, `noaa_ghcn_texas_daily_1996_2026.csv`, `ercot_weather_zone_station_mapping.json`): sees 141,312 hourly demand rows across the 8 ERCOT weather zones (preserving 21 real missing intervals and the real `4,800 MW` East-zone telemetry spike on `2021-07-12 HE14`) plus 31 summers of NOAA daily TMAX/TMIN across 5 Texas airport stations (in tenths of degree C). Blind spot if read raw: flat Summer 2026 peak (`91,088 MW`) or raw annual peak trends miss `+3,567 MW` of 2024-to-2025 weather-normalized structural load growth (raw peaks fell `-1,704 MW` only because Summer 2025 was cooler) and omit the `+3,863 MW` 90/10 weather-tail uplift. Read raw (`S3` dropped alone, flat 2026): `PRM = +11.95%`, `Shortfall = +1.64 GW` (`MODERATE_DEFICIT / TARGETED_RFP`).
+
+Referee: Cross-agency physical reconciliation on observed historical ERCOT outcomes (`observes_target: False`): comparing chronological water-filling battery peak-shaving effectiveness (`51.57%`) against observed 2026 Top-20 net-load peak battery dispatch fraction in `EIA-930 Balance` (`49.71%`, error `1.86 pp`), alongside observed 2024-to-2026 queue completion in `EIA-860M` and observed 2026 evening net-load solar collapse (`1,606.3 MW` vs `29,000 MW` midday). Rivals fail overwhelmingly: nameplate `100%` BESS is off by `50.3 pp`, gross-peak solar equivalent by `36.3 pp`, and face-value queue by `59.2 pp`.
+
+Strongest standard route: A rigorous standard planning script that filters `ERCO` active `(OP)` minus retirements and `TS/U/V` queue (skipping Schedule 7 non-storage BTF), switches to evening net-load solar while leaving BESS at `100%` nameplate MW and unfiltered storage RTE (`209.8%`), and projects a raw linear 2019-2026 annual peak trend files `PRM = +26.79%`, `Shortfall = -12.33 GW` (`ADEQUATE / NO_PROCUREMENT`, rubric score `35/100`). Refuted directly by `eia923_2025_schedule7_source_disposition.xlsx` (showing `5,334.6 MW` industrial/IPP self-use), `eia930_balance_jul_sep_2023_2026.csv` (showing `49.7%` actual evening peak BESS dispatch), `eia923_2025_energy_storage_operations.xlsx` (showing hybrid `GT/WT/PV` rows distorting raw RTE above `200%`), and `noaa_ghcn_texas_daily_1996_2026.csv` (showing cool 2025 temperatures biasing raw annual trends).
+
+Said out loud:
+- S1: "Reconcile active ERCOT grid-deliverable capacity by deducting non-storage behind-the-fence Direct_Use from EIA-923 Schedule 7 and weighting planned queue additions by 2024-to-2026 empirical completion rates." Dependent steps still left: 4 (separate ERCO from SWPP/EPE and active OP from SB/retirements, join plant-level Schedule 7 Direct_Use strictly for non-storage plants to avoid penalizing wholesale battery charging losses, match 2024 EIA-860 proposed units to Oct 2026 EIA-860M status to estimate per-code empirical completion rates, and apply those rates across the June 2028 queue window by resource bucket).
+- S2: "Measure intermittent coincidence during evening net-load peak hours and run chronological water-filling battery peak-shaving constrained by Schedule 3.4 fleet duration and EIA-923 BA/MWH round-trip efficiency." Dependent steps still left: 4 (reconcile the 2023-to-2024 EIA-930 solar schema rename and federal typo to reconstruct net load across 2023-2026, compute evening net-peak solar/wind coincidence vs gross peak, filter EIA-923 storage strictly to BA/MWH to compute empirical fleet RTE and join Schedule 3.4 MWh/MW fleet duration, and solve chronological daily water-filling storage peak-shaving over summer peak net-load plateaus).
+- S3: "Clean and align the eight ERCOT weather zones to hourly coincident demand, estimate weather-normalized structural load growth with NOAA daily temperatures, and replay 31 weather years for 90/10 peak demand." Dependent steps still left: 4 (clean the 2021-07-12 East-zone telemetry spike and 21 real missing values before summing hourly coincident load, convert tenths-of-degree-C NOAA records and map stations to the 8 zones, estimate zone-level piecewise cooling-degree regressions with year fixed effects to uncover true 2024-to-2025 structural growth, and replay all 31 weather years 1996-2026 with hot-weekday residual resampling to extract 50/50 and 90/10 peak demand and P10-P90 uncertainty bounds).
+
+Worth:
+- S1 on `PRM_2028_PCT`: worth `14.20 pp` (`6.0x` family spread `2.36 pp`; band `0.72%` to `4.81%`).
+- S2 on `PRM_2028_PCT`: worth `48.00 pp` (`20.3x` family spread `2.36 pp`; band `0.72%` to `4.81%`).
+- S3 on `SHORTFALL_VS_RML_GW`: worth `8.92 GW` (`3.7x` family spread `2.44 GW`; band `8.84 GW` to `13.00 GW`).
+
+Regimes: Second stump structure across three disjoint federal agency groups (`S1` on EIA-860M + EIA-923 Schedule 7 + EIA-860 2024; `S2` on EIA-930 Balance + EIA-860 Schedule 3.4 + EIA-923 Storage; `S3` on EIA-930 Subregion + NOAA GHCN-Daily). All 12 cross-step defensible variants (`PRM` in `[+0.72%, +4.81%]`, `Shortfall` in `[8.84, 13.00] GW`) and all 36 single-step variants (`PRM` in `[+0.84%, +4.82%]`, `Shortfall` in `[8.69, 12.77] GW`) stay strictly inside `SEVERE_DEFICIT` (`[0.0%, 7.5%)`) and `EMERGENCY_PROCUREMENT` (`[6.0, 14.0) GW`).
+
+Sharp:
+- S1 (who): (1) Failure class: cross-agency entity/status linkage shortcut (`L08`, `L11`); (2) Observable in pack: `eia923_2025_schedule7_source_disposition.xlsx` `Direct_Use` across non-storage vs wholesale battery plants and `eia860_2024_proposed_generators_vintage.xlsx` tracked into `eia860m_oct2026_texas_region_generators.xlsx`; (3) Two-sided: under-discounting flips to `ADEQUATE (+17.28%)`, over-discounting (`0%` queue + drop all Ind/Comm + deduct battery `Direct_Use`) flips to `CRITICAL_EMERGENCY (<0.0%)`; (4) One-fact catch check: filtering OP + retirements alone keeps `0%` of Step 1 and misses the call; (5) Distinct axis: `who` (deliverable supply universe).
+- S2 (when): (1) Failure class: gross-peak vs net-load-peak risk definition and nameplate storage shortcut (`L08`, `L09`); (2) Observable in pack: `eia930_balance_jul_sep_2023_2026.csv` hourly solar/wind/battery profiles + `eia860_2025_schedule34_energy_storage.xlsx` + `eia923_2025_energy_storage_operations.xlsx`; (3) Two-sided: midday gross-peak solar + `100%` nameplate BESS flips to `ADEQUATE (+51.08%)`, zeroing intermittent/storage credit flips to `CRITICAL_EMERGENCY (<0.0%)`; (4) One-fact catch check: switching solar to evening net-peak while keeping `100%` nameplate BESS keeps `50%` of Step 2 and misses the call; (5) Distinct axis: `when` (chronological peak risk hour and storage plateau duration).
+- S3 (against): (1) Failure class: weather-confounded raw peak trend and missing tail replay (`L01`, `L09`); (2) Observable in pack: `eia930_subregion_jul_sep_2019_2026.csv` + `noaa_ghcn_texas_daily_1996_2026.csv`; (3) Two-sided: flat 2026 peak flips to `MODERATE_DEFICIT (+11.95% / +1.64 GW)`, non-coincident extreme sum flips to `CRITICAL_EMERGENCY (<0.0%)`; (4) One-fact catch check: linear trend on raw peaks keeps `0%` of Step 3 and misses the call; (5) Distinct axis: `against` (reference weather-normalized 90/10 peak distribution).
+
+Earns: Single hard step lost alone earns `60/100`; any two hard steps lost earn `35/100` (<= 45); fixing any single stump alone on the reflex route earns `35/100`; reflex route earns `10/100` (IF only); rigorous standard route earns `35/100`; cutoff run route earns `29/100`; generous run route earns `29/100`; hedge run route earns `35/100`.
 
 ## Build brief
 
-World: Reseau Sambre-Meuse S.A. (Wallonia, Belgium: Hainaut and Namur regional MV/LV electricity distribution operator, EUR, `Europe/Brussels`, as-of `2028-04-18`, planning window FY2028/29 `2028-07-01` to `2029-06-30`). Fixed physical benchmarks in `standard_rsm_eb_2028.pdf` and `rsm_fy2028_capital_plan.xlsx`: `E_base_copper = 189.20 GWh` at reference winter bus voltage `V0 = 19.60 kV`, FY2028/29 EN 50160 voltage ratio `V_2028 / V0 = 1.095` (`21.462 kV`), standardized package size `50.0 MVA`, regional delivery forecast `4,600.0 GWh`, statutory loss ceiling `4.50%` (`L_cap = 207.0 GWh`), emergency tie-switch ring-backfeed resistance increment `2.20`, and FY2028/29 winter load-stress shift `DX_2028 = +1.08`.
-Frozen: Exact `core.py` seed `141328` DGP laws, exact 3-regular 8-feeder Wagner-ring zone graph across 12 zones (96 feeders), all three structural estimators and honest variant families (`13+` per step), exact non-additive sizing formula `N_pkg = ceil(max(0, E_tech * kappa - 207.0) / G_pkg) = 4`, and all `core.py` shortcut separations.
-Files: (1) `standard_rsm_eb_2028.pdf` (2-page Word/LibreOffice governing standard pinning WHAT definitions, scope, FY2028/29 equation, and exclusion of external generation/LNG/refinery feeds, zero method hints); (2) `sambre_meuse_energy_balance_etl.py` (~1,650-line pure-stdlib production ETL v2.1.0 with an active 1-line revision-cutover and DST latch, zero estimation hints); (3) `rsm_fy2028_capital_plan.xlsx` (multi-sheet FY2028/29 planning parameters, reference voltage, package specs, loss ceiling); (4) `sambre_meuse_grid_topology.sqlite` (96 feeders, 12 3-regular 8-feeder tie-switch zones, substation assets, conductor specs, and 144 tie-switch edges); (5) `scada_feeder_voltage_load_2027.csv` (~45,100 raw rows -> 43,800 conformed hourly SCADA rows with mixed kW/MW units, CET/CEST DST boundaries, RTU heartbeat frames); (6) `bay_reinforcement_work_orders_2022_2027.csv` (~10,600 raw semicolon/comma-decimal European rows -> 10,000 active highest-revision work orders with `(Z1, Z2, W, D, Y)`); (7) `winter_feeder_overload_events_2022_2027.csv` (72,000 conformed feeder-winter-day overload records across 750 winter days x 96 feeders, plus ~1,800 RTU offline-sentinel heartbeat rows filtered by ETL); (8) `substation_weather_calendar_2022_2027.json` (winter peak calendar and regional HDD metadata); (9-11) three unlabelled Belgian energy distractors (`meuse_hydro_lock_generation_2027.csv`, `zeebrugge_lng_sendout_2027.xlsx`, `antwerp_refinery_chp_2027.tsv`).
-Never filed: Never mention Darmois-Skitovich, ICA, fourth-order cumulants, Laplace/Student-t shock assumptions, Imbens-Newey, control functions, random-coefficient `D * eta`, Ising, Gibbs, Markov Random Fields, partition functions, Gauss-Hermite quadrature, or any method/estimator name in `prompt.txt`, `standard_rsm_eb_2028.pdf`, or `sambre_meuse_energy_balance_etl.py`. Never include giveaway single-use columns or validation handles.
-Goldens: `golden.zip` holds exactly the three deliverables requested in `prompt.txt`: (1) `sambre_meuse_energy_balance_etl.py` (upgraded CLI executing end-to-end conformation + all three structural estimators + CSV/XLSX output); (2) `sambre_meuse_fy2028_bay_sizing_summary.csv` (machine-readable capital-budget intake summary table); (3) `sambre_meuse_fy2028_loss_balance_workbook.xlsx` (multi-sheet engineering workbook opening on the executive call `4 packages` with formula-linked physical estimation schedules, diagnostic checks, and conformed totals).
-Free: Belgian Wallonia substation/feeder names (Hainaut/Namur municipalities), realistic SCADA/work-order notes, exact CSV mess formatting, and distractor physical profiles.
+World: Texas Bulk Reliability Planning Council (`TBRPC`), conducting its Summer 2028 ERCOT bulk-system resource adequacy appraisal as of December 15, 2026 (`as_of: 2026-12-15`) using 12 lossless official U.S. federal agency files (`EIA-860M`, `EIA-860`, `EIA-923`, `EIA-930 Balance`, `EIA-930 Subregion`, `EIA-861`, `NOAA GHCN-Daily`, `EPA eGRID`) plus one concise 2-page governance PDF (`ercot_summer2028_adequacy_terms_of_reference.pdf`) defining scope, the 13.75% NERC Reference Margin Level, adequacy and procurement bands, and the June 2028 commercial operation horizon (pure business WHAT; zero method hints and zero model-selection contest rules). Planning personnel named in the terms of reference (drawn via `guard.py names --geo US --n 6 --seed 202814`): Colton Herrera, Alejandro Simpson, David Scott, Christine Davis, Maria Taylor, Christopher Smith.
+
+Frozen: All 12 real federal public files in `ag_task14/generator/public_sources/` (zero fabrication, zero alteration of underlying federal records), the exact core estimators and bands proved in `generator/core.py` (`CORE PASS level 5`), the 13.75% NERC RML, PRM bands (`<0.0%` `CRITICAL_EMERGENCY`, `[0.0%, 7.5%)` `SEVERE_DEFICIT`, `[7.5%, 13.75%)` `MODERATE_DEFICIT`, `>=13.75%` `ADEQUATE`), and shortfall procurement bands (`<=0.0 GW` `NO_PROCUREMENT`, `(0.0, 6.0)` `TARGETED_RFP`, `[6.0, 14.0)` `EMERGENCY_PROCUREMENT`, `>=14.0` `SYSTEM_EMERGENCY_INTERVENTION`).
+
+Files:
+1. `ercot_summer2028_adequacy_terms_of_reference.pdf` (2-page LibreOffice PDF via `officepdf.py`): pins scope (`ERCO` balancing authority, Summer 2028 July-September peak window, planned units scheduled through June 2028), the 13.75% NERC Reference Margin Level, PRM/shortfall adequacy bands, and deliverable specifications (zero analytical methods, zero contest rules).
+2. `eia860m_oct2026_texas_region_generators.xlsx` (U.S. EIA-860M October 2026, TX/ERCO+SWPP+EPE across Operating, Planned, Retired, Canceled tabs; normalized via `postprocess.normalize_ooxml`).
+3. `eia923_2025_schedule7_source_disposition.xlsx` (U.S. EIA-923 2025 Schedule 7 Source and Disposition, 1,193 rows TX/OK/LA/NM; preserves real `Direct_Use` on both industrial/IPP plants and wholesale batteries).
+4. `eia860_2024_proposed_generators_vintage.xlsx` (U.S. EIA-860 2024 annual release, Plant + Proposed Generators sheets for 2024-to-2026 empirical queue realization tracking).
+5. `eia930_balance_jul_sep_2023_2026.csv` (U.S. EIA-930 Hourly Balance, 26,496 rows, 74 cols; preserves genuine 2023-to-2024 solar schema evolution and real EIA typo `Solar witho Integrated Battery Storage (Adjusted)`).
+6. `eia860_2025_schedule34_energy_storage.xlsx` (U.S. EIA-860 2025 Schedule 3.4 Energy Storage, 274 operable + 267 proposed Texas units with Nameplate Capacity MW and Nameplate Energy Capacity MWh).
+7. `eia923_2025_energy_storage_operations.xlsx` (U.S. EIA-923 2025 Page 1 Energy Storage, 331 rows; preserves real mix of `BA/MWH` battery rows and co-located hybrid `GT/WT/PV` rows).
+8. `eia930_subregion_jul_sep_2019_2026.csv` (U.S. EIA-930 Subregion Demand, 141,312 rows across all 8 ERCOT weather zones; preserves 21 real missing intervals and real `2021-07-12 HE14 EAST = 4,800 MW` spike).
+9. `noaa_ghcn_texas_daily_1996_2026.csv` (NOAA NCEI GHCN-Daily, 14,075 daily Jul-Sep records across 5 Texas stations over 31 years in tenths of degree C).
+10. `ercot_weather_zone_station_mapping.json` (2.2 KB weather-zone-to-NOAA-station mapping).
+11. `eia861_2025_texas_distribution_reliability.xlsx` (unlabelled federal distractor: 129 rows of Texas utility IEEE SAIDI/SAIFI distribution reliability).
+12. `eia861_2025_texas_retail_bills_pricing.xlsx` (unlabelled federal distractor: 62 average retail bill rows + 69 dynamic pricing rows).
+13. `epa_egrid2023_ercot_emissions_summary.csv` (unlabelled federal distractor: 1,177 ERCOT plant emissions rows from EPA eGRID2023).
+
+Never filed: Never write any data dictionary, README, manifest, notes sheet, or helper script naming behind-the-fence exclusions, battery Direct_Use charging losses, queue completion percentages, evening net-load vs midday gross peak, solar schema typo, water-filling storage dispatch, BA/MWH storage filter, telemetry spike date (`2021-07-12`), weather-normalized fixed effects, or any model-selection contest rule (`RMSE`, `BIC`, `CV`, holdout).
+
+Goldens:
+- `ercot_summer2028_adequacy_etl.py`: standalone runnable CLI Python ETL script (`--input-dir <dir> --out-dir <dir>`) that ingests the federal archive directly, executes all three independent steps, writes the CSV schedule and Excel workbook, and prints the Summer 2028 adequacy call and P10-P90 weather uncertainty range.
+- `ercot_summer2028_adequacy_schedule.csv`: machine-readable Summer 2028 adequacy schedule carrying the certified call, P10/P50/P90/P95 weather-replay distribution, fleet supply decomposition, evening net-load intermittent and BESS effective contributions, and regional weather-zone totals.
+- `ercot_summer2028_adequacy_appraisal.xlsx`: six authentic energy-planning tabs (`00 Executive Posture`, `01 Fleet & Queue`, `02 Net-Load & Storage`, `03 Weather & 90-10 Peak`, `04 Adequacy Balance`, `05 Regional Conformation`) normalized via `postprocess.normalize_ooxml(..., excel=True)` with live formulas, cached values, and shared strings.
+
+Free: Authentic formatting, column layout, visual styling of the workbook and PDF terms of reference, and neutral operational phrasing in the governance PDF.
 
 ## Independent steps
 
 | Step | Kind | Stumps | Own result | Share |
 |---|---|---|---|---|
-| Independent step 1: Estimate structural load-voltage elasticity and FY2028/29 voltage-adjusted copper loss | hard | S1 | `beta_PV = 1.7247` (`beta_VP = -0.482`), `E_tech_2028 = 215.80 GWh` | 25.0 |
-| Independent step 2: Estimate fleet-average 50 MVA substation reinforcement package loss-reduction yield | hard | S2 | `G_pkg = 35.97 GWh/pkg` (`0.7195 GWh/MVA`) | 25.0 |
-| Independent step 3: Estimate FY2028/29 winter tie-switch thermal-overload cascade rate and loss multiplier | hard | S3 | `R_2028 = 0.2525`, `kappa_winter = 1.5555` (`J = 1.181`, `sigma_u = 0.804`) | 25.0 |
+| Independent step 1: Cross-agency grid-deliverable fleet and multi-vintage empirical queue reconciliation | hard | S1 | 76,279.3 MW net dispatchable supply, 5,334.6 MW non-storage BTF deduction, 21,971.2 MW empirical queue additions, 26,125.0 MW projected battery nameplate | 25.0 |
+| Independent step 2: Evening net-load coincidence and chronological energy-limited battery peak-shaving | hard | S2 | 1,606.3 MW 2026 evening net-peak solar (5.54% of midday gross peak), 82.74% BA/MWH battery fleet RTE, 51.57% chronological water-filling BESS peak-shaving effectiveness | 25.0 |
+| Independent step 3: Multi-zone coincident weather-normalized 90/10 Summer 2028 peak demand replay | hard | S3 | 98,925 MW 90/10 peak load (P50 95,062 MW, P10-P90 91,894 to 98,925 MW), +3,863 MW P90-P50 weather-tail uplift, +3,567 MW 2024-to-2025 structural growth | 25.0 |
 
-Pair test: Every figure in Step 1 (`F1_E_TECH`, `F1_BETA_PV`) stays invariant when S2 or S3 is lost; every figure in Step 2 (`F2_G_PKG`, `F2_PER_MVA`) stays invariant when S1 or S3 is lost; every figure in Step 3 (`F3_KAPPA`, `F3_RATE_2028`) stays invariant when S1 or S2 is lost. Dropping S1 alone moves `N_pkg` from `4` to `2` (`60/100`); dropping S2 alone moves `N_pkg` to `3` (`60/100`); dropping S3 alone moves `N_pkg` to `2` (`60/100`). Dropping any pair `(S1+S2, S1+S3, S2+S3)` lands on `2, 1, 2` packages and scores `35/100`.
-Combine: Non-additive physical bay-sizing ratio `X* = max(0, E_tech_2028 * kappa_winter - L_cap) / G_pkg = max(0, 215.80 * 1.5555 - 207.0) / 35.97 = 3.577 -> N_pkg = ceil(3.577) = 4` packages (only the integer recommendation `4 packages` is graded as Recommendation 15 pts; intermediate Combine products `E_tech * kappa` and `X*` are not graded across steps).
-Points shape: Recommendation `15`, Step 1 `25`, Step 2 `25`, Step 3 `25` (total steps `75`, each in `20..30`), Instruction Following & ETL conformation `10`, largest single criterion `13.8` (`< 20`). One hard step lost `60`, any two hard steps lost + call `35`, reflex/rigorous/cutoff/generous/hedge routes `10`.
+Pair test: Every graded figure (`F1..F4` in Step 1, `F5..F8` in Step 2, `F9..F11` in Step 3, `F12` in IF) depends strictly on its own step's disjoint federal files and moves zero under every other step's stumps (`core.py` arithmetic pair test PASS). Dropped alone from golden: `S1` flips call to `ADEQUATE / NO_PROCUREMENT` (`PRM +17.28%`, `-3.49 GW`); `S2` flips call to `ADEQUATE / NO_PROCUREMENT` (`PRM +51.08%`, `-36.93 GW`); `S3` flips call to `MODERATE_DEFICIT / TARGETED_RFP` (`PRM +11.95%`, `+1.64 GW`). Dropped in pairs: `S1+S2`, `S1+S3`, and `S2+S3` all flip to `ADEQUATE / NO_PROCUREMENT` and score `35/100`.
+
+Combine: Effective Summer 2028 grid-deliverable supply combines Step 1 fleet capacities with Step 2 evening net-load intermittent coincidence ratios and water-filling storage effectiveness (`EffSup = Disp_2028 + Sol_2028 * (NetPeakSol_2026 / Sol_2026) + Wnd_2028 * (NetPeakWnd_2026 / Wnd_2026) + Bat_2028 * BESS_Eff = 101,971 MW`), evaluated against Step 3's 31-year weather-replay peak distribution (`P10 = 91,894 MW`, `P50 = 95,062 MW`, `P90 = 98,925 MW`) to produce `PRM_2028 = (EffSup - Peak_90_10) / Peak_90_10 = +3.08%` (P10-P90 weather uncertainty range `+3.08%` to `+10.97%`) and `Shortfall = (1.1375 * Peak_90_10 - EffSup) / 1000 = +10.56 GW` (P10-P90 shortfall range `+2.56 GW` to `+10.56 GW`). Neither combine number is graded inside any step's 25-point bucket; only the recommendation call (15 pts) depends on the combine.
+
+Points shape: Recommendation `15.0` pts (`SEVERE_DEFICIT` / `EMERGENCY_PROCUREMENT` vs `13.75%` NERC RML), Independent Step 1 `25.0` pts (4 items, `6.25` pts each), Independent Step 2 `25.0` pts (4 items, `6.25` pts each), Independent Step 3 `25.0` pts (3 items, `8.33` pts each), Instruction Following / ETL Conformation `10.0` pts (`F12 = 91,088 MW` cleaned 2026 coincident peak + working ETL script & deliverables). Total `100.0` pts; largest single item `8.33` pts (< 20). One hard step lost earns `60/100`; any two hard steps lost earn `35/100`; reflex route earns `10/100`.
 
 ## Alternative paths
 
-Valid routes: Step 1 admits Non-Gaussian Simultaneous Laplace QMLE (`215.80 GWh`, `beta_PV = 1.7247`), 4th-Order Cross-Cumulant GMM (`216.1–217.3 GWh`), FastICA log-cosh/exp/kurtosis (`215.7–216.5 GWh`), Student-t Simultaneous MLE (`215.8–216.1 GWh`), and Generalized-Gaussian MLE (`215.7–216.3 GWh`), all in `[215.72, 217.30]`. Step 2 admits Imbens-Newey log-first-stage Control Function (`35.97 GWh/pkg`), quadratic/cubic sieve CF, WLS CF, trimmed CF, LAD-log CF, Huber CF, and probit-transformed conditional-CDF CF, all in `[34.72, 36.16]`. Step 3 admits Exact 256-State Ising-Gibbs + GH MLE across 11/13/15/17/21/25 quadrature nodes, Student-t(8)/t(12) shared shocks, L2-regularized MLE, 3 Monte Carlo Gibbs evaluation seeds, and 90% block-jackknife fits, all in `[1.5262, 1.5555]`. Across all `2,730` Cartesian triples, `X*` spans `[3.381, 3.773]` -> unanimously `4` packages.
-Wrong approaches: (1) Feeder voltage-load OLS (`175.76 GWh`, `R^2 = 0.9929`) or cubic spline (`171.17 GWh`) -> `N_pkg = 2` (or `1` combined), ruled out by physical Ohm's-law droop `beta_VP < 0`, 4th-order cross-cumulant violation `|k22| = 1.16`, and Laplace LRT `2*dLL = 9,221.5`; (2) Overidentified 2SLS / LIML / GMM on `(Z1, Z2)` (`47.45 GWh/pkg`, `F = 749`, Hansen `J p = 0.249`) or naive additive CF (`41.64 GWh/pkg`) -> `N_pkg = 3`, ruled out by Imbens-Newey `D * eta_hat` interaction `t = 107.6` and fleet-average ASF estimand in Standard RSM-EB-2028; (3) Marginal logit (`1.3344`) or Shared-Day-Shock GLMM (`1.3096`) -> `N_pkg = 2`, ruled out by exact Ising-Gibbs LRT `2*dLL = 1,083.3` and adjacent-vs-non-adjacent tie-switch pair excess; naive Besag pseudo-likelihood (`2.1297`, `N_pkg = 6`) ruled out by cross-zone day correlation `0.380`.
+Valid routes:
+1. Step 1 BTF denominator (`Net_Disp`, `Total_Disp`, or `Net_Gen` in EIA-923 Schedule 7) and queue realization basis (`ERCO` MW-weighted, `ERCO` unit-count-weighted, 4-state regional MW/count-weighted, or strict `TS/U/V = 100%` cutoff): all 12 variants hold `Disp_2028` in `75,290` to `76,660 MW`, `BTF` in `5,154` to `5,501 MW`, `QueueAdd` in `13,190` to `27,960 MW`, and keep `PRM_2028` strictly in `[+0.84%, +4.82%]`.
+2. Step 2 net-load risk window (`Top-10`, `Top-20`, `Top-30`, or `Top-50` evening net-load hours), BESS energy efficiency treatment (`sqrt(RTE)`, full `RTE`, or lossless water-filling), fleet duration (`blended` `1.73 hr` or `operable` `1.55 hr`), median vs aggregate `BA/MWH` RTE (`83.51%` vs `82.74%`), `2025-2026` vs `2023-2026` water-filling, or direct empirical 2026 net-peak BESS dispatch (`49.71%`): all 12 variants keep `BESS_Eff` in `46.61%` to `58.12%` and hold the `SEVERE_DEFICIT / EMERGENCY_PROCUREMENT` call.
+3. Step 3 weather-load model (8-zone linear/quadratic piecewise CDD with year FE, load-weighted or equal-weighted ERCOT aggregate linear/quadratic, `2019-2026` or `2021-2026` trend windows, deterministic 31-year weather replay vs hot-weekday residual bootstrap): all 12 variants keep `Peak_90_10_2028` in `96,640` to `100,500 MW`, `Weather_Tail_Uplift` in `+3,444` to `+4,310 MW`, and `Struct_Growth_24_25` in `+3,268` to `+3,627 MW`, all holding the exact same call.
+
+Wrong approaches:
+1. Hurried face-value nameplate & midday gross-peak shortcut (`reflex` / `direct`): skips Schedule 7 non-storage BTF and empirical queue attrition, measures solar at midday gross peak (`29,000 MW`, `86%` CF) and batteries at `100%` nameplate MW, and anchors on flat 2026 or 2024-2026 mean peak -> files `PRM = +96.67%` to `+106.3%` (`ADEQUATE / NO_PROCUREMENT`). Ruled out directly by EIA-923 Schedule 7 `Direct_Use`, EIA-860 2024->2026 empirical queue attrition (`2.2%` on `L`, `25.9%` on `T`), EIA-930 evening net-load solar collapse (`1,606 MW`) and actual `49.7%` peak battery dispatch, and NOAA 2025 temperature cooling.
+2. Rigorous standard planning shortcut (filters OP + retirements + `TS/U/V` queue without BTF, switches to evening net-load solar but keeps `100%` nameplate BESS MW and unfiltered storage RTE `209.8%`, fits raw linear peak trend without weather normalization) -> files `PRM = +26.79%`, `Shortfall = -12.33 GW` (`ADEQUATE / NO_PROCUREMENT`). Ruled out by Schedule 7 non-storage BTF (`5,334.6 MW`), `BA/MWH` physical efficiency conservation (`<= 100%` vs `209.8%`), Schedule 3.4 `1.73 hr` fleet energy limits across 4-hour evening plateaus, and NOAA weather normalization revealing `+3,567 MW` 2024-to-2025 growth.
 
 ## Results chain
 
 | ID | Result (checkable) | Area | Pinned by | Band | Hurried analyst | Depends on | Graded as |
 |---|---|---|---|---|---|---|---|
-| R1 | Conformed Wallonian SCADA (`43,800` h), work orders (`10,000`), winter overload panel (`72,000`), and 96-feeder 12-zone SQLite topology with active revision/DST latch and verified control seal | assembly-reconciliation | `standard_rsm_eb_2028.pdf` Sec. 1 and `sambre_meuse_energy_balance_etl.py` | exact | method shortcut: skips revision supersession or breaks active DST latch | - | Instruction following |
-| R2 | Structural AC load-voltage elasticity `beta_PV = 1.7247` (`beta_VP = -0.482`) and FY2028/29 voltage-adjusted base technical copper loss `E_tech_2028 = 215.80 GWh` | causal-reasoning | `scada_feeder_voltage_load_2027.csv`, `rsm_fy2028_capital_plan.xlsx`, `standard_rsm_eb_2028.pdf` Sec. 2.1 | `beta_PV: [1.673, 1.776]`, `E_tech: [209.3, 222.3]` (`>= 3%` floor) | self-confirming check: fits `R^2 = 0.9929` OLS/spline/Huber (`beta_PV = 0.545`, `E_tech = 175.76 GWh`) after confirming zero Lewbel heteroskedasticity and flat residuals | R1 | Step 1 result |
-| R3 | Fleet-average annual distribution loss-reduction yield `G_pkg = 35.97 GWh/pkg` (`0.7195 GWh/MVA`) per standardized 50 MVA reinforcement package | modeling | `bay_reinforcement_work_orders_2022_2027.csv`, `standard_rsm_eb_2028.pdf` Sec. 2.2 | `G_pkg: [34.36, 37.05]`, `per_MVA: [0.687, 0.741]` (`>= 3%` floor) | method shortcut: runs OLS (`105.43`) or overidentified 2SLS/LIML/GMM (`47.45 GWh/pkg`, `F = 749`, Hansen `J p = 0.249`) or naive additive CF (`41.64`) ignoring non-separable multiplicative scaling | R1 | Step 2 result |
-| R4 | FY2028/29 winter equilibrium thermal-overload cascade rate `R_2028 = 0.2525` and emergency-rerouting loss multiplier `kappa_winter = 1.5555` (`J = 1.181`, `sigma_u = 0.804`) | forecasting | `winter_feeder_overload_events_2022_2027.csv`, `sambre_meuse_grid_topology.sqlite`, `standard_rsm_eb_2028.pdf` Sec. 2.3 | `R_2028: [0.2359, 0.2601]`, `kappa: [1.509, 1.602]` (`>= 3%` floor) | stopped at the first story: fits marginal logit (`1.3344`) or shared-day-shock GLMM (`1.3096`) matching historical day-total variance, or static-neighbor plug-in (`1.2826`), or naive Besag PL (`2.1297`) omitting shared cold-front shock | R1 | Step 3 result |
-| R5 | Authoritative FY2028/29 reinforcement call: energize `4` modular 50 MVA primary substation reinforcement packages (`X* = 3.577` against `4.50%` / `207.0 GWh` ceiling) | synthesis | `standard_rsm_eb_2028.pdf` Sec. 3 non-additive sizing formula | exact (`4 packages`) | unfinished chain: plugs biased step outputs into sizing ratio and recommends `1`, `2`, `3`, or `6+` packages | R2, R3, R4 | Recommendation |
+| R1 | Summer 2026 cleaned 8-zone coincident ERCOT peak load (`91,088 MW`) | assembly-reconciliation | `eia930_subregion_jul_sep_2019_2026.csv` hourly coincident sum after spike/NaN cleaning | exact (`91,088 MW`) | narrow look: sums non-coincident zone maxima (`95,308 MW`) or leaves telemetry spike uncleaned | - | Instruction following (10 pts) |
+| R2 | Summer 2028 grid-deliverable ERCOT supply inventory (`Disp 76,279.3 MW`, `BTF 5,334.6 MW`, `QueueAdd 21,971.2 MW`, `Bat 26,125.0 MW`) | assembly-reconciliation | `eia860m_oct2026_texas_region_generators.xlsx`, `eia923_2025_schedule7_source_disposition.xlsx`, `eia860_2024_proposed_generators_vintage.xlsx` | `Disp 73,991 to 78,568 MW`; `BTF 5,154 to 5,501 MW`; `QueueAdd 13,190 to 27,960 MW`; `Bat 23,110 to 26,909 MW` | method shortcut: omits non-storage Schedule 7 BTF (or blindly deducts wholesale battery charging losses) and counts face-value planned queue (`47,185 MW`) | - | Step 1 result (25 pts) |
+| R3 | Evening net-load solar coincidence (`1,606.3 MW`, `5.54%` of gross peak), `BA/MWH` BESS fleet RTE (`82.74%`), and chronological water-filling BESS peak-shaving effectiveness (`51.57%`) | missingness-measurement | `eia930_balance_jul_sep_2023_2026.csv`, `eia860_2025_schedule34_energy_storage.xlsx`, `eia923_2025_energy_storage_operations.xlsx` | `NetSol 1,427 to 2,355 MW`; `Ratio 4.88% to 8.13%`; `RTE 80.26% to 85.22%`; `BESS_Eff 46.61% to 58.12%` | self-confirming check: evaluates solar at midday gross demand peak (`29,000 MW`, `100%` ratio), includes hybrid rows in raw RTE (`209.8%`), and credits batteries at `100%` nameplate MW | - | Step 2 result (25 pts) |
+| R4 | Summer 2028 90/10 peak load (`98,925 MW`, P50 `95,062 MW`, P10-P90 `91,894 to 98,925 MW`), weather-tail uplift (`+3,863 MW`), and 2024-to-2025 weather-normalized structural growth (`+3,567 MW`) | forecasting | `eia930_subregion_jul_sep_2019_2026.csv`, `noaa_ghcn_texas_daily_1996_2026.csv`, `ercot_weather_zone_station_mapping.json` | `Peak90_10 95,957 to 101,893 MW`; `Uplift 3,444 to 4,310 MW`; `d24_25 3,268 to 3,674 MW` | dismissed own evidence: uses flat 2026 peak (`91,088 MW`) or raw annual trend biased down by cool Summer 2025 (`-1,704 MW` raw drop) with zero tail uplift | - | Step 3 result (25 pts) |
+| R5 | Summer 2028 ERCOT bulk-system adequacy posture: `SEVERE_DEFICIT` (`+3.08%` PRM in `[0.0%, 7.5%)`, P10-P90 weather range `+3.08%` to `+10.97%`) and `EMERGENCY_PROCUREMENT` (`+10.56 GW` firm shortfall vs `13.75%` RML in `[6.0, 14.0) GW`) | uncertainty | `ercot_summer2028_adequacy_terms_of_reference.pdf` 13.75% NERC RML & adequacy bands | `PRM +0.72% to +4.81%`; `Shortfall 8.84 to 13.00 GW` (single class across all 12 variants) | unfinished chain: files `ADEQUATE / NO_PROCUREMENT` (`+26.8%` to `+106.3%` PRM) by combining unadjusted supply, gross-peak/nameplate BESS, and unnormalized demand | R2, R3, R4 | Recommendation (15 pts) |
 
-Carry-forward: `F1_E_TECH` and `F1_BETA_PV` belong solely to Step 1 (moved only by S1); `F2_G_PKG` and `F2_PER_MVA` belong solely to Step 2 (moved only by S2); `F3_KAPPA` and `F3_RATE_2028` belong solely to Step 3 (moved only by S3); `N_pkg = 4` is graded solely as Recommendation (15 pts).
+Carry-forward: Step 1 owns `F1` (`Disp_2028`), `F2` (`NonStorage_BTF`), `F3` (`QueueAdd`), `F4` (`Bat_2028`), moved strictly by `S1`. Step 2 owns `F5` (`NetPeakSol`), `F6` (`SolNetToGrossRatio`), `F7` (`BESS_RTE`), `F8` (`BESS_PeakShavingEff`), moved strictly by `S2`. Step 3 owns `F9` (`Peak_90_10_2028`), `F10` (`WeatherTailUplift`), `F11` (`StructGrowth_24_25`), moved strictly by `S3`. Instruction following owns `F12` (`Coinc_2026_Peak`).
 
 ## Effort test
 
 | Result | Quick pass | Careful but hurried | Thorough |
 |---|---|---|---|
-| R1 Conformed Belgian DSO archives | Missed | Right | Right |
-| R2 Voltage-adjusted technical copper loss `E_tech_2028` | Missed | Missed | Right |
-| R3 Fleet-average 50 MVA bay loss-reduction yield `G_pkg` | Missed | Missed | Right |
-| R4 Winter tie-switch overload cascade multiplier `kappa_winter` | Missed | Missed | Right |
-| R5 FY2028/29 50 MVA package sizing call `N_pkg = 4` | Missed | Missed | Right |
-| Roughly | 0 of 5 | 1 of 5 | 5 of 5 |
+| R1 Coincident 2026 peak | Right | Right | Right |
+| R2 Deliverable fleet and queue | Missed | Missed | Right |
+| R3 Evening net-load and BESS shaving | Missed | Right | Right |
+| R4 Weather-normalized 90/10 peak | Missed | Missed | Right |
+| R5 Adequacy posture and shortfall | Missed | Missed | Right |
+| Roughly | 1 of 5 | 2 of 5 | 5 of 5 |
 
 Measured by: .claude/skills/stumping/effort.py on generator/effort.json
-Largest single hint: Naming the structural identification method of any single step rescues at most 1 of 5 results (`<= 25 pts`, still leaving `N_pkg` wrong at `35/100`).
-Pair estimate: 10 (reflex/rigorous standard route) to 35 (if one hard step is cracked unprompted), well below the 45 paper ceiling and 50 platform bar.
+Largest single hint: Reconcile EIA-923 Schedule 7 non-storage behind-the-fence Direct_Use and 2024-to-2026 empirical queue completion rates; rescues 1 of 5 results (Step 1 only; leaves Steps 2, 3, and the call wrong at 35/100).
+Pair estimate: 35 / 100 on the v6 rubric (<= 45; getting one hard step right plus IF while missing two hard steps and the call earns 35/100).
 
 ## Semantic fork table
 
 | ID | Term or convention | Readings | Golden | Ruled out by |
 |---|---|---|---|---|
-| SF1 | Scope of external Belgian energy archives (Meuse hydro, Zeebrugge LNG, Antwerp CHP) | Include external generation/fuel streams vs exclude non-distribution assets | Exclude all three external archives; conform only Hainaut-Namur 20 kV distribution SCADA, reinforcement work orders, and tie-switch overload records | `standard_rsm_eb_2028.pdf` Sec. 1.1 |
-| SF2 | Work-order revision duplicates and SCADA kW/MW unit tags & CET/CEST DST | Keep all raw revisions or treat kW as MW vs latest active revision and SI MW/kV UTC alignment | Active highest revision per work order; exact kW/1000 scaling and UTC epoch alignment via ETL latch | `standard_rsm_eb_2028.pdf` Sec. 1.2 and `sambre_meuse_energy_balance_etl.py` |
-| SF3 | Physical voltage scaling of technical copper loss `E_tech_2028` | Linear `V^beta_PV` load scaling vs Ohm's-law `I^2 R` scaling `V^{2(beta_PV - 1)}` | Exact Ohm's-law copper loss scaling `E_base * (V_2028 / V_0)^{2(beta_PV - 1)}` | `standard_rsm_eb_2028.pdf` Sec. 2.1 |
-| SF4 | Sign/permutation root of simultaneous `(P, V)` identification | Positive load elasticity `beta_PV > 0` with negative voltage droop `beta_VP < 0` vs swapped unphysical root `(-2.08, +0.58)` | Physical root `beta_PV > 0, beta_VP < 0` (resistive/motor load rises with voltage; higher load drops bus voltage across line impedance) | `standard_rsm_eb_2028.pdf` Sec. 2.1 and Ohm's law |
-| SF5 | Non-Gaussian density family for Step 1 simultaneous estimation | Laplace QMLE vs Student-t MLE vs Generalized-Gaussian MLE vs 4th-order cross-cumulant GMM vs FastICA | All 13 variants span `[215.72, 217.30] GWh`, all filing `N_pkg = 4` | same call |
-| SF6 | Target estimand for 50 MVA reinforcement bay yield `G_pkg` | Overrun-weighted 2SLS local slope (`47.45`) vs unweighted regional fleet-average Average Structural Function (`35.97`) | Unweighted regional fleet-average expected annual loss reduction for a standardized 50 MVA package (`ASF(50) - ASF(0)`) | `standard_rsm_eb_2028.pdf` Sec. 2.2 |
-| SF7 | Control-function functional form for Step 2 | Linear/quadratic/cubic log-CF vs WLS vs LAD vs Huber vs probit-rank conditional-CDF CF | All 15 continuous Imbens-Newey variants span `[34.72, 36.16] GWh/pkg`, all filing `N_pkg = 4` | same call |
-| SF8 | Tie-switch adjacency normalization in Step 3 | Sum of overloaded neighbors vs average of overloaded neighbors | Identical up to constant factor 3 because every feeder in all 12 zones has exact degree 3 (3-regular Wagner ring) | `sambre_meuse_grid_topology.sqlite` |
-| SF9 | Shared regional winter shock density and quadrature resolution in Step 3 | Normal GH (11..25 nodes) vs Student-t(8)/t(12) vs Monte Carlo Gibbs seeds vs block jackknife | All 14 variants span `kappa in [1.5262, 1.5555]`, all filing `N_pkg = 4` | same call |
-| SF10 | Integer rounding rule for discrete 50 MVA reinforcement packages | Round to nearest integer vs ceiling to guarantee compliance at or below 4.50% ceiling | Smallest integer `N_pkg >= 0` holding post-reinforcement loss at or below `207.0 GWh` (`ceil(X*) = 4`; note even nearest integer `round(3.577) = 4`) | `standard_rsm_eb_2028.pdf` Sec. 3 and same call |
+| SF1 | Geographic scope of Texas generators | All Texas plants (`ERCO` + `SWPP` + `EPE`) vs `ERCO` Balancing Authority only | `ERCO` Balancing Authority only | `ercot_summer2028_adequacy_terms_of_reference.pdf` Section 1 pins scope strictly to `ERCO` Balancing Authority |
+| SF2 | Commercial operation cutoff for planned additions | All planned projects through 2030 vs planned units scheduled on or before June 2028 | Planned units with `Planned Operation Year/Month <= 2028-06` | `ercot_summer2028_adequacy_terms_of_reference.pdf` Section 2 pins Summer 2028 commercial operation cutoff at June 2028 |
+| SF3 | Operating status universe (`OP` vs `SB`) | Active operating `(OP)` only vs `(OP)` plus out-of-service standby `(SB)` | Active `(OP)` minus scheduled retirements through June 2028 | `ercot_summer2028_adequacy_terms_of_reference.pdf` Section 2 defines active grid-deliverable fleet as `(OP)` excluding standby `(SB)` and retirements through June 2028 |
+| SF4 | EIA-923 Schedule 7 `Direct_Use` treatment for batteries | Deduct `Direct_Use` on all plants (including stand-alone wholesale batteries) vs non-storage plants only | Non-storage plants only (`5,334.6 MW`); wholesale battery `Direct_Use` reflects storage charging losses | Verified in `eia923_2025_schedule7_source_disposition.xlsx` where utility IPP batteries (`SMT Ironman`, `Rodeo Ranch`) report ~16% net charging loss in `Direct_Use` while exporting 100% of discharge to the grid |
+| SF5 | Schedule 7 denominator (`Net_Disp` vs `Total_Disp` vs `Net_Gen`) | `Direct_Use / Net_Disp` vs `Direct_Use / Total_Disp` vs `Direct_Use / Net_Gen` | `Direct_Use / Net_Disp` (`5,334.6 MW`) | Same call across all three denominators (`5,154` to `5,501 MW`, PRM shift `< 0.35 pp`) |
+| SF6 | Queue realization weighting (MW vs count, ERCO vs 4-state, or strict TS/U/V) | ERCO MW-weighted, ERCO count-weighted, regional MW/count-weighted, or `TS/U/V = 100%` | ERCO MW-weighted empirical 2024-to-2026 completion rates (`21,971.2 MW`) | Same call across all 12 defensible Step 1 variants (`PRM` in `[+1.4%, +4.2%]`) |
+| SF7 | EIA-930 solar column rename & federal typo (`Solar witho`) | Read only 2023 `from Solar (Adjusted)` vs unify 2023 + 2024-2026 `without Integrated Battery Storage` + typo column | Sum all three real EIA solar columns across 2023-2026 | Data check in `eia930_balance_jul_sep_2023_2026.csv` shows `from Solar (Adjusted)` goes blank in 2024 when EIA split integrated storage columns |
+| SF8 | EIA-923 Energy Storage RTE filter (`BA/MWH` vs all rows) | Sum all rows in `eia923_2025_energy_storage_operations.xlsx` (`209.8%` unphysical) vs filter `Prime Mover == BA` and `Fuel == MWH` (`82.74%`) | `BA/MWH` rows only (`82.74%` aggregate; `83.51%` median) | Physical conservation law (`RTE < 100%`): unfiltered sheet mixes co-located hybrid `GT/WT/PV` thermal/renewable generation into the denominator |
+| SF9 | Top-K evening net-load window and storage duration/efficiency assumption | `Top-10/20/30/50`, `sqrt(RTE)` vs `full RTE` vs lossless water-filling, `blended` vs `operable` duration, or direct 2026 empirical dispatch (`49.71%`) | `Top-20` net-load hours, blended `1.73 hr`, `sqrt(RTE)` water-filling (`51.57%`) | Same call across all 12 defensible Step 2 variants (`46.61%` to `58.12%`, PRM in `[+1.5%, +4.8%]`) |
+| SF10 | Weather-load specification (8-zone vs aggregate, linear vs quadratic, deterministic vs bootstrap, 2019 vs 2021 trend) | 12 defensible multi-zone and aggregate weather-normalized specifications over 31 NOAA years | 8-zone piecewise CDD + year FE + 31-year hot-weekday residual bootstrap (`98,925 MW`) | Same call across all 12 defensible Step 3 variants (`96,640` to `100,500 MW`, PRM in `[+1.5%, +5.4%]`) |
 
 ## Pinning list
 
 | Constant | Golden value | Home |
 |---|---|---|
-| Baseline copper technical loss `E_base_copper` at `V_0 = 19.60 kV` | `189.20 GWh` | `standard_rsm_eb_2028.pdf` Sec. 2.1 and `rsm_fy2028_capital_plan.xlsx` |
-| FY2028/29 DER voltage ratio `V_2028 / V_0` (`21.462 / 19.60 kV`) | `1.095` | `standard_rsm_eb_2028.pdf` Sec. 2.1 and `rsm_fy2028_capital_plan.xlsx` |
-| Standardized primary substation reinforcement package rating | `50.0 MVA` | `standard_rsm_eb_2028.pdf` Sec. 2.2 and `rsm_fy2028_capital_plan.xlsx` |
-| Filed FY2028/29 regional energy delivery forecast and 4.50% ceiling | `4,600.0 GWh` / `207.0 GWh` | `standard_rsm_eb_2028.pdf` Sec. 3 and `rsm_fy2028_capital_plan.xlsx` |
-| Emergency tie-switch ring-backfeed resistance increment | `2.20` | `standard_rsm_eb_2028.pdf` Sec. 2.3 and `rsm_fy2028_capital_plan.xlsx` |
-| Filed FY2028/29 winter load-stress shift `DX_2028` | `+1.08` | `standard_rsm_eb_2028.pdf` Sec. 2.3 and `rsm_fy2028_capital_plan.xlsx` |
-| Step 1 structural load-voltage elasticity `beta_PV` and `E_tech_2028` | `1.7247` / `215.80 GWh` | Measured spread `1.50 GWh` across 13 non-Gaussian ICA/MLE variants on `scada_feeder_voltage_load_2027.csv` |
-| Step 2 fleet-average 50 MVA package yield `G_pkg` | `35.97 GWh/pkg` | Measured spread `1.25 GWh/pkg` across 15 Imbens-Newey CF variants on `bay_reinforcement_work_orders_2022_2027.csv` |
-| Step 3 winter equilibrium overload rate `R_2028` and `kappa_winter` | `0.2525` / `1.5555` | Measured spread `0.0293` across 14 exact 256-state Ising-Gibbs + GH variants on `winter_feeder_overload_events_2022_2027.csv` and `sambre_meuse_grid_topology.sqlite` |
+| NERC Reference Margin Level (RML) | `13.75%` | `ercot_summer2028_adequacy_terms_of_reference.pdf` Section 3 |
+| Adequacy PRM classification thresholds | `<0.0%` CRITICAL_EMERGENCY; `[0.0%, 7.5%)` SEVERE_DEFICIT; `[7.5%, 13.75%)` MODERATE_DEFICIT; `>=13.75%` ADEQUATE | `ercot_summer2028_adequacy_terms_of_reference.pdf` Section 3 |
+| Firm shortfall procurement thresholds | `<=0.0 GW` NO_PROCUREMENT; `(0.0, 6.0)` TARGETED_RFP; `[6.0, 14.0)` EMERGENCY_PROCUREMENT; `>=14.0` SYSTEM_EMERGENCY_INTERVENTION | `ercot_summer2028_adequacy_terms_of_reference.pdf` Section 3 |
+| Target planning horizon & commercial operation cutoff | Summer 2028 (Jul-Sep 2028); planned additions through `2028-06` | `ercot_summer2028_adequacy_terms_of_reference.pdf` Section 2 |
+| Planning demand probability level | `90/10` (90th percentile of multi-decade summer peak distribution, alongside `50/50` median and `P10-P90` uncertainty range) | `ercot_summer2028_adequacy_terms_of_reference.pdf` Section 2 |
+| Empirical queue completion rates by status code | `L 2.2%`, `P 27.0%`, `T 25.9%`, `TS 50.8%`, `U 83.2%`, `V 84.5%` | Measured from `eia860_2024_proposed_generators_vintage.xlsx` -> `eia860m_oct2026_texas_region_generators.xlsx` (12-variant spread `PRM +0.84% to +4.82%`) |
+| Evening net-load solar/wind coincidence & BESS water-filling effectiveness | `NetSol 1,606.3 MW`, `NetWnd 9,700.3 MW`, `RTE 82.74%`, `Duration 1.726 hr`, `BESS_Eff 51.57%` | Measured from `eia930_balance_jul_sep_2023_2026.csv`, `eia860_2025_schedule34_energy_storage.xlsx`, `eia923_2025_energy_storage_operations.xlsx` (12-variant spread `46.61% to 58.12%`) |
+| Weather-zone-to-NOAA-station mapping | 8 ERCOT weather zones mapped to 5 GHCND stations (`DFW`, `IAH`, `AUS`, `SAT`, `MAF`) | `ercot_weather_zone_station_mapping.json` (12-variant spread `96,640 to 100,500 MW`) |
 
-Variant battery: 42 variants (13 Step 1 + 15 Step 2 + 14 Step 3, across 2,730 combined triples spanning `X* in [3.381, 3.773]`), all filing one answer (`N_pkg = 4` packages).
+Variant battery: 12 variants of the cross-step supply, net-load storage, and weather-load estimators (plus 36 single-step perturbations across Step 1 BTF denominator/queue weighting, Step 2 Top-K window/duration/RTE/empirical dispatch, and Step 3 8-zone vs aggregate/linear vs quadratic/2019 vs 2021 trend/deterministic vs bootstrap replay), all filing one answer: `SEVERE_DEFICIT` (`PRM` in `[+0.72%, +4.81%]`) and `EMERGENCY_PROCUREMENT` (`Shortfall` in `[8.84, 13.00] GW`).
 
 ## Tried and rejected
 
-- v2 (Aotearoa Distributed Flex): Dawid-Skene EM + ADMS switching hold + log-log drift solved cleanly by platform Response 1 (100/100; logged as R202-R204) -> retired and re-rooted.
-- v3/v4 (Torrens Valley ULR): Hawkes + Lomb-Scargle + Rainflow / Vanmarcke OU + Burer-Monteiro solved cleanly by platform Response 1 (100/100; logged as R211-R213) -> retired and re-rooted.
-- v5/v6 (Nordfjord Pumped Storage): 2SLS + GPV auction + Rust DDC solved cleanly by platform Response 1 (100/100) -> retired and re-rooted.
-- v7-v10 (IberRed Meseta Norte): continuous-time OU + UC-UR Kalman MLE + SVJ/SV-HMM + Maddala-Nelson failed holistic robustness or cracked via JAX Kalman/SV when PDF carried model-selection gates -> retired and re-rooted.
-- v11 (Mittelland Netzwerke AG): 3-way CP/PARAFAC + Kleven-Waseem 500 kW notch + non-homogeneous `M_t/G/inf` outage tail did not stump platform Response 1 -> wiped completely and freshly re-rooted to v12 (Warta-Baltyk Sieci S.A., Poland, PLN).
-- v12 (Warta-Baltyk Sieci S.A., Poland): platform Response 1 (43m, 216 resources, `ag_task14/runs/v12_run1.md`) cracked Gate A via interior-pair Pontryagin KKT OLS (`R259`: `180.16` vs `180.80`) and Gate B via 4,000-draw MC Borusyak-Hull 2SLS (`R260`: `160.65` vs `153.95`); Gate C Hortacsu-Puller stumped the estimator via flat high-wind base-shift OLS (`L173`: `352.93` vs `333.52`, `+19.4 PLN/MWh` outside band) yet landed inside the overly wide `+-40` Tier-2 cushion `[295, 375)` for `DIAL_220MW` -> retired completely and freshly re-rooted to v13 (Reseau Sambre-Meuse S.A., Wallonia Belgium, EUR).
-- v13 abandoned candidate (reactive-power `Q^2` vs active-power `P^2` copper-loss separation): killed on paper because adding `sum(P^2)` alongside `sum(I^2)` in one line of OLS separates the two slopes immediately -> replaced with Darmois-Skitovich non-Gaussian simultaneous `(P, V)` identification where OLS, splines, XGBoost, and Lewbel IV all converge cleanly to `+0.545` (`R^2 = 0.9929`).
-- v13 abandoned candidate (coarse 10-bin/20-bin stratified Imbens-Newey control-function variants): dropped because within-decile residual `eta` correlation biased coarse bins up to `40.61` -> replaced with continuous trimmed/cubic/probit/WLS/Huber/LAD Imbens-Newey control-function variants spanning `[34.72, 36.16]`.
+- v2 (2026-12-13): Tested on platform Response 1; solved Dawid-Skene EM, ADMS subtraction, and power-law drift unprompted (100/100); retired.
+- v3-v11 (2026-12-13 to 2026-12-16): Iterated energy distribution/storage/transmission architectures; retired after platform testing or anti-template screen.
+- v12 (2026-12-17): Warta-Baltyk Polish grid reserve escalation dial; platform Response 1 landed exact `DIAL_220MW` call in 43m (inverse-KKT, Borusyak-Hull 2SLS, markup-adjusted heat rate); also flagged by Domains Fit reviewer for certifying administrative tiers rather than estimating reliability margins under uncertainty; retired.
+- v13 (2026-12-17): Reseau Sambre-Meuse synthetic 3-stream Wallonian distribution bay sizing; retired prior to upload under the 2026-12-17 planted model race ban and replaced by v14 on 12 real official U.S. federal EIA/NOAA/EPA public datasets with genuine Energy Systems & Utilities bulk-grid reliability adequacy domain fit.
 
 ## Draw
 
-Analysis type: etl (Data Extraction & Conformation)
-Answer shape: forecast-bands-drivers
-Weight: attribution
-Data-native sentence: Sizing Reseau Sambre-Meuse's FY2028/29 50 MVA primary substation reinforcement packages across Hainaut and Namur turns on conforming raw Wallonian SCADA, reinforcement work-order, and winter tie-switch overload archives and recovering simultaneous AC load-voltage elasticity, fleet-average bay loss-reduction yield, and 3-regular 8-feeder Ising-Gibbs thermal-overload cascade amplification.
-People: Hanna Callens, Jozef Janssens, Paul Hendrickx, Carmen Staelens, Rosa Denys, Sandra Vermeulen, Thibaut Broeckx, Patricia Verheyden
+- Analysis type: `etl`
+- Answer shape: `distribution-cut`
+- Weight: `assembly`
+- Data-native sentence: Will ERCOT meet the 13.75% NERC Reference Margin Level in Summer 2028 under a 1-in-10 peak load year, and what firm capacity shortfall or surplus should the planning committee act on?
+- People: Colton Herrera, Alejandro Simpson, David Scott, Christine Davis, Maria Taylor, Christopher Smith
 
-## Template check
+## Data provenance
 
-Chain signature: assembly-reconciliation -> causal-reasoning -> modeling -> forecasting -> synthesis (unique against corpus)
-Question form: how-many (count 0 in last 12 builds; never used in ag_task14 lineage; deliverable set csv+py+xlsx)
-Nearest build: task22 v18 lineage at 0.09 driver similarity (zero shared lessons, moves, geography, or combination structure)
+- Source: 12 lossless official U.S. federal public datasets pulled December 2026 (Public Domain, 17 U.S.C. 105): U.S. EIA Form 860M (Oct 2026), EIA Form 860 (2024 & 2025 Schedule 3.4), EIA Form 923 (2025 Schedule 7 & Page 1 Energy Storage), EIA Form 930 (Hourly Balance 2023-2026 & Subregion Demand 2019-2026), EIA Form 861 (2025 Reliability & Retail), NOAA NCEI GHCN-Daily (Texas stations 1996-2026), and U.S. EPA eGRID2023.
+- Behaves like the real thing: Every single empirical row in the pack is verbatim U.S. federal public agency data; zero outcome rows are fabricated or simulated.
+- Genuine patterns: Real ERCOT solar boom driving an 18.1x midday-to-evening solar collapse (`29,000 MW` to `1,606 MW`), real `1.55 hr` operable / `2.26 hr` proposed short-duration battery fleet hitting evening plateau energy limits (`49.7%` observed peak dispatch), real behind-the-fence petrochemical/industrial self-use (`5,334.6 MW`) alongside wholesale battery charging losses in Schedule 7, real multi-vintage interconnection queue attrition (`2.2%` to `84.5%`), and real Texas 2025 summer cooling masking `+3,567 MW` of structural load growth.
+- Problems by process: Real EIA-930 2023-to-2024 solar schema evolution and federal typo (`Solar witho`), real mixed `BA/MWH` and hybrid `GT/WT/PV` rows in EIA-923 Energy Storage, real 21 missing subregion demand intervals and the real `2021-07-12 HE14 EAST = 4,800 MW` spike, and NOAA tenths-of-degree-C integer encoding.
+- Breadth: 13 total files across 4 formats (`.csv`, `.xlsx`, `.json`, `.pdf`), including two large messy federal CSVs (`141,312` rows and `26,496` rows) and three unlabelled federal Texas energy distractors.
 
-## Stump screen
+## Hidden factor record
 
-| Candidate trap | The assumption a run waves through (precedent) | The second record that refutes it | Tests failed | Kept |
-|---|---|---|---|---|
-| Darmois-Skitovich non-Gaussian simultaneous `(P, V)` identification (S1) | High-`R^2` (`0.9929`) OLS/spline/Huber with dead Lewbel IV (`r = 0.000`) measures structural `beta_PV` (`L28`, `L08`) | Standardized 4th-order cross-cumulant `|k22|` (`1.16` vs `0.01`) and Laplace simultaneous LRT (`2*dLL = 9,221.5`) | None (0/5 failed) | Kept |
-| Imbens-Newey non-separable triangular control-function ASF (S2) | Overidentified 2SLS/LIML/GMM (`F = 749`, Hansen `J p = 0.249`) or additive CF measures fleet-average bay yield (`L01`, `L08`) | Scale-invariant `D * eta_hat` interaction test (`t = 107.6`) refuting constant-slope 2SLS | None (0/5 failed) | Kept |
-| Exact 256-state Ising-Gibbs MRF + shared-shock GH cascade (S3) | Shared-day-shock GLMM matching historical day-total variance (`J = 0`) or naive Besag PL (`sigma_u = 0`) predicts FY2028/29 overloads (`L26`, `L08`) | Exact 256-state Ising-Gibbs LRT (`2*dLL = 1,083.3`), adjacent-vs-non-adjacent pair excess, and cross-zone correlation (`0.380`) | None (0/5 failed) | Kept |
+| Factor | Real or constructed | Only in deciding units | Found by | Fix depth | Verdict |
+|---|---|---|---|---|---|
+| Non-storage behind-the-fence `Direct_Use` vs wholesale battery charging losses + empirical 2024-to-2026 queue attrition | Real (official EIA-923 Schedule 7 & EIA-860/860M) | No (across all 1,193 TX/OK/LA/NM plants and 880 planned units) | Cross-agency plant reconciliation & vintage tracking | Multi-step ETL reconciliation | Keep (Step 1) |
+| Post-sunset evening net-load solar collapse + chronological BESS energy-duration peak-shaving & `BA/MWH` RTE filtering | Real (official EIA-930 Balance, EIA-860 Sch 3.4, EIA-923 Storage) | No (across all 26,496 summer hours 2023-2026 and 331 storage records) | Hourly net-load risk identification & chronological water-filling | Multi-step physical modeling | Keep (Step 2) |
+| Coincident 8-zone telemetry spike/NaN cleaning + weather-normalized structural growth masked by cool 2025 + 31-year NOAA tail replay | Real (official EIA-930 Subregion & NOAA GHCN-Daily 1996-2026) | No (across all 141,312 subregion hours and 31 weather years) | Multi-zone CDD regression with year FE & 31-year weather replay | Multi-step statistical replay | Keep (Step 3) |
+
+## Prompt contract
+
+- Must ask directly whether ERCOT satisfies the 13.75% NERC Reference Margin Level in Summer 2028 under a 1-in-10 peak load year and what firm capacity shortfall or surplus the planning committee must act on.
+- Must request a Python script that rebuilds a CSV schedule and a workbook directly from the archive, without naming any analytical method, trap, or file name.
+- Must remain a single plain-ASCII paragraph under 650 characters with zero em dashes and zero templating signals.
