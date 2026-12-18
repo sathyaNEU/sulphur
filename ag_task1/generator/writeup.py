@@ -50,6 +50,138 @@ def write_submission():
             "exhaust resting order-book depth."
         ),
         "",
+    ]
+
+    # Emit mandatory `## How is each model stumped?` block directly after `## Final Recommendation`
+    # whenever Response 1 is active on disk under RUNS / SUBMITTED (triage-runs step 5).
+    pipe_path = os.path.join(TASK_DIR, "pipeline.json")
+    pipe = json.load(open(pipe_path, encoding="utf-8")) if os.path.exists(pipe_path) else {}
+    run_files = (pipe.get("runs") or {}).get("files") or []
+    if str(pipe.get("status", "")).upper() in ("RUNS", "SUBMITTED") and run_files:
+        r1_path = os.path.join(TASK_DIR, run_files[0])
+        assert os.path.exists(r1_path), f"Active run file missing: {r1_path}"
+        r1_norm = " ".join(open(r1_path, encoding="utf-8").read().replace("\u2019", "'").replace("\u2018", "'").split())
+
+        stump_quotes = [
+            "Commit BRL 200 million as the CY 2027 AUM deployment ceiling for Pinheiros IBrX-Alpha Master FIM.",
+            "Tier 250 fails at 0.946\u00d7, so none of 250m/300m/350m/400m is admissible under the cited-rule contiguous ceiling.",
+            "monthly residual \u03c3 \u22487.832 + 0.378 \u00d7 |DI1 slope|, R\u00b2 \u22480.995.",
+            "Heteroscedastic WLS therefore estimated mark-out \u2248 4.283 + 2.677 \u00d7 RV + 0.1384 \u00d7 |slope| (weighted R\u00b2 \u22480.265).",
+            "B3 lending/BTC balances were not charged because borrow is outside the specified metric",
+            "All tiers pay the same modelled mark-out drag: 470.39 bps/yr (78.40 bps per BRL traded \u00d7 6.0\u00d7 two-way turnover).",
+            "5,862 burst-waves entered a censored position-capacity Tobit, 172 binding: \u03bc = 0.5244 \u2212 0.1413 k + 0.0331 (bar \u2212 4.5)/4 \u2212 0.0784 first\u2081 + 0.0227 k\u00b7first\u2081",
+            "Target cost rent = 6.0 \u00d7 \u03a3(U_w \u00d7 drift_w) / \u03a3(q_w) per side, annualized to bps of AUM/yr.",
+            "300m 128.573; 350m 129.992; 400m 208.498.",
+            "Only up to four consecutive waves were directly observed binding",
+            "peer fund holdings/flows were not used because no return/factor model was supplied and policy does not place peers in Net IR",
+        ]
+        for q in stump_quotes:
+            q_norm = " ".join(q.replace("\u2019", "'").replace("\u2018", "'").split())
+            assert q_norm in r1_norm, f"Stump quote not found verbatim in {r1_path}: {q!r}"
+
+        lines.extend([
+            "## How is each model stumped?",
+            "",
+            "### Independent step 2: Projected CY 2027 post-fill adverse-selection markout drag across capacity tiers",
+            "",
+            (
+                "**Where it fails.** Response 1 missed the tier-varying adverse-selection structure and committed to the wrong "
+                "CY 2027 capacity ceiling (BRL 200M instead of BRL 250M), stating "
+                f"\"{stump_quotes[0]}\" and \"{stump_quotes[1]}\" "
+                f"Across the {cnt['n_fills']:,} institutional fills, Response 1 correctly converted pre-July-2024 PCT records and resolved "
+                f"the {cnt['n_ticker_migrations']} ticker migrations, and its own diagnostics uncovered the exact footprint of the omitted "
+                f"three-way interaction: \"{stump_quotes[2]}\" Rather than testing what stock-level positioning variable caused residual "
+                "dispersion to explode linearly with |DI1 slope| at 45.25 bps overall, Response 1 treated that signal as irreducible "
+                f"heteroscedasticity and stopped at pooled main-effects WLS: \"{stump_quotes[3]}\" It dismissed the securities-lending "
+                f"archive without testing it (\"{stump_quotes[4]}\") and filed a flat drag across every tier: \"{stump_quotes[5]}\" "
+                f"That misses the golden {gb['S2_AdvSel_250M']['golden']:.1f} bps/yr at BRL 250M "
+                f"(band {gb['S2_AdvSel_250M']['lo']:.1f} to {gb['S2_AdvSel_250M']['hi']:.1f} bps/yr) by +102.9%, pulling BRL 250M Net IR "
+                f"to 0.946 below the 1.00 floor, and misses the golden {gb['S2_AdvSel_400M']['golden']:.1f} bps/yr at BRL 400M "
+                f"(band {gb['S2_AdvSel_400M']['lo']:.1f} to {gb['S2_AdvSel_400M']['hi']:.1f} bps/yr) by -20.8%."
+            ),
+            "",
+            (
+                "**Why it's fair.** `Mandate_Capacity_Policy_2027.pdf` Section 1 excludes only Tesouro Direto sovereign bulletins and "
+                "FII dividend schedules, keeping `b3_btc_securities_lending_2023_2026.tsv` inside the B3 equity research pack under "
+                "the definitions as written. The securities-lending table covers all 500 equities across all 48 months (2023 to 2026) "
+                "and joins directly to `b3_institutional_fills_2023_2026.csv` and `Target_Execution_Baskets_2027` after applying "
+                "`b3_ticker_migrations`. It is not a planted defect or one buried sentence: once Response 1's own pooled model showed "
+                "a 0.995 R^2 linear explosion of monthly residual volatility against |DI1 slope| while side, notional, and ticker main "
+                "effects were insignificant, a careful analyst checks the remaining linked B3 equity positioning archive to test whether "
+                "directional flow interacts with crowded securities-lending balances during inverted rate curves, without charging borrow fees."
+            ),
+            "",
+            (
+                "**Why it takes reasoning.** Merely joining `b3_btc_securities_lending_2023_2026.tsv` does not recover the markout curve. "
+                f"Every one-way and two-way marginal correlation vanishes by symmetry (all-two-way OLS still files {sc['s2_two_way_250M']:.1f} bps/yr "
+                "at BRL 250M), raw share counts span a 300x float range across B3 tickers (a 300-tree depth-6 GBDT on raw margin shares still files "
+                f"{sc['s2_gbdt_250M']:.1f} bps/yr at BRL 250M and {sc['s2_gbdt_400M']:.1f} bps/yr at BRL 400M), and stocks undergo mid-sample "
+                f"positioning reversals (averaging lending imbalance over 2023 to 2026 files {sc['s2_4yr_250M']:.1f} bps/yr at BRL 250M and "
+                f"still flips the call to BRL 200M). Recovering {gb['S2_AdvSel_250M']['golden']:.1f} bps/yr at BRL 250M and "
+                f"{gb['S2_AdvSel_400M']['golden']:.1f} bps/yr at BRL 400M requires constructing the scale-free ratio m = (L - S) / (L + S), "
+                "estimating the zero-marginal three-way parity interaction m * order_side * slope (raising fill R^2 from 0.265 to 0.913, "
+                f"eliminating the |slope| residual heteroscedasticity, and cutting 2026 high-slope directional RMSE {dr['s2_rmse_ratio']:.1f}x "
+                f"from {dr['s2_rmse_main_bps']:.2f} to {dr['s2_rmse_3way_bps']:.2f} bps), and pricing the 160-ticker target baskets on stationary "
+                "FY 2026 balances at the -110.0 bps forward slope and 22.0% volatility benchmark."
+            ),
+            "",
+            "### Independent step 3: Projected CY 2027 intraday unfilled-order opportunity drag across capacity tiers",
+            "",
+            (
+                "**Where it fails.** Response 1 spotted multi-bar depletion and accurately fitted the convex post-bar drift slope on the "
+                "193 unfilled bars, but replaced the stateful daily-reset resting-book reservoir with a reduced-form linear burst-position "
+                f"Tobit evaluated at deterministic mean bar depth: \"{stump_quotes[6]}\". It also scaled daily wave cost to 6.0x gross "
+                f"turnover instead of 250 sessions (\"{stump_quotes[7]}\"), filing 0.00 bps/yr through 250m and \"{stump_quotes[8]}\" "
+                f"versus the golden {t['BRL_250M']['s3_unfill_bps']:.1f} bps/yr at BRL 250M, {gb['S3_Unfill_300M']['golden']:.1f} bps/yr "
+                f"at BRL 300M (band {gb['S3_Unfill_300M']['lo']:.1f} to {gb['S3_Unfill_300M']['hi']:.1f} bps/yr), "
+                f"{t['BRL_350M']['s3_unfill_bps']:.1f} bps/yr at BRL 350M, and {gb['S3_Unfill_400M']['golden']:.1f} bps/yr at BRL 400M "
+                f"(band {gb['S3_Unfill_400M']['lo']:.1f} to {gb['S3_Unfill_400M']['hi']:.1f} bps/yr). Critically, Response 1's Tobit fails "
+                "analytically under either annualization basis: under 250-session replay it overshoots BRL 300M at 439.3 bps/yr (+25.2% "
+                "above golden) and BRL 400M at 641.1 bps/yr (+50.2% above golden), and under its own 6.0x turnover scaling it overshoots the "
+                "exact golden reservoir (102.7 and 138.9 bps/yr) by the exact same +25.2% and +50.2% while missing BRL 250M (0.00 vs 57.2 "
+                "or 17.2 bps/yr). Separately, applying Response 1's 6.0x turnover scaling to the golden reservoir lifts BRL 300M Net IR to "
+                "1.082 and flips the ceiling to BRL 300M, flagging an unpinned wave-annualization fork for `/fix-determinism` before submission."
+            ),
+            "",
+            (
+                "**Why it's fair.** `b3_intraday_resting_book_2022_2026.csv` records all "
+                f"{cnt['n_regular_days']:,} regular B3 sessions ({cnt['n_book_regular_rows']:,} BUY and SELL 8-bar records) with submitted "
+                "quantity, executed fill, unfilled volume, lit volume, intraday volatility, and post-bar adverse drift across 2-bar, 3-bar, "
+                "and 4-bar waves. Inspecting fills across consecutive active bars within the same day and side shows that available depth "
+                "depletes by prior executed volume and refills proportionally to each bar's lit volume, leaving a positive replenishment "
+                "floor (rho * V_b around 0.77 BRL M) rather than decaying linearly to zero."
+            ),
+            "",
+            (
+                "**Why it takes reasoning.** Response 1 explicitly noted the horizon boundary (\"{stump_quotes[9]}\") yet extrapolated its "
+                "linear position slope -0.1413 k to bars 5 and 6 (k = 4 and k = 5), driving predicted capacity negative (-0.012 and -0.153) "
+                "and clipping bar capacity to 0.000 BRL M (100% unfilled) instead of converging to the rho * V replenishment floor. Because "
+                "post-bar drift is convex in U / V, overstating unfilled volume by 45% nearly doubles bar-level unfilled cost. Simpler routes "
+                f"fail even harder: marginal per-bar averages file {sc['s3_marginal_300M']:.1f} bps/yr at BRL 300M, a 1-lag GBDT files "
+                f"{sc['s3_gbdt_1lag_300M']:.1f} bps/yr, pricing reservoir unfilled volume at unconditional mean drift files "
+                f"{sc['s3_mean_drift_300M']:.1f} bps/yr, and on 2026 four-bar burst sessions Response 1's Tobit has 12.91x higher daily cost "
+                "RMSE than the fitted reservoir (0.003110 vs 0.000241 BRL M/day). Projecting five-bar and six-bar 2027 waves accurately "
+                "requires estimating the nonlinear BUY/SELL replenishment recursion (R_max, kappa, rho) with convex U / V drift and replaying "
+                "each tier's schedule across the empirical (V, vol) distribution."
+            ),
+            "",
+            (
+                "Independence summary: Response 1 missed Independent step 2 (flat 470.39 bps/yr vs golden "
+                f"{gb['S2_AdvSel_250M']['golden']:.1f} at BRL 250M and {gb['S2_AdvSel_400M']['golden']:.1f} at BRL 400M), missed "
+                f"Independent step 3 (128.57 and 208.50 bps/yr vs golden {gb['S3_Unfill_300M']['golden']:.1f} and "
+                f"{gb['S3_Unfill_400M']['golden']:.1f} bps/yr, off +25.2% and +50.2% from the reservoir even under its own 6.0x basis), "
+                "and missed the BRL 250M recommendation by committing to BRL 200M (BRL 250M Net IR 0.946) for analytical reasons "
+                "(dismissing linked BTC lending positioning and substituting a linear burst-position Tobit), not a misread or planted detail. "
+                "Response 1 made Independent step 1's graded bands (1,109.68 bps/yr vs golden "
+                f"{gb['S1_Vol_350M']['golden']:.1f} at BRL 350M and {gb['S1_Vol_400M']['golden']:.1f} at BRL 400M) without using CVM "
+                f"peer disclosures (\"{stump_quotes[10]}\") via a 2-regime SMLL effective-breadth split enabled by an unintended factor-weight "
+                "correlation, so Independent step 1 carries no missed-step section on this run; closing Step 3's unpinned 6.0x versus "
+                "250-session annualization fork routes this build to `/fix-determinism` before any submission."
+            ),
+            "",
+        ])
+
+    lines.extend([
         "## Supplementary Questions",
         "",
         "### pinheiros_2027_capacity_model.xlsx",
@@ -219,7 +351,7 @@ def write_submission():
         "## Alternative Answers / Paths",
         "",
         "Valid routes:",
-    ]
+    ])
 
     for idx, r in enumerate(vr, start=1):
         lines.append(

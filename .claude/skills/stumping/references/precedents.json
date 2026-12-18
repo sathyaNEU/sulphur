@@ -3845,6 +3845,14 @@
       "move": "explicitly considering and rejecting structural residual-demand slope inversion in favor of a tight, low-RMS (11.15 PLN/MWh), tiny-SE (1.32) high-wind base-shift OLS shortcut (wind >= 0.70, offer = HR_phys*F + lambda_w*base) whose cutoff sensitivities stayed rock-solid flat (352.93 / 351.75 / 350.71 across 0.70 / 0.80 / 0.90) and operator-consistent (355.26 / 352.21), missing golden c_res by +19.4 PLN/MWh (352.93 vs 333.52, outside 318.90-343.50 band) and HR_phys by +0.307 (2.259 vs 1.952) and only rescued on the tier call by an overly wide +-40 middle bucket [295, 375)",
       "source": "ag_task14/runs/v12_run1.md (v12 single-response platform run 1, 43m, 216 resources, saved 2026-12-17)",
       "quote": "Within .05 wind strata, offer = HR_phys F + lambda_w base + error... c_res = 352.9316889472651 PLN/MWh, SE 1.3179677477608494... HR_phys = 2.258907379334774... Cutoff sensitivities: wind >= 0.80 c_res 351.75; wind >= 0.90 c_res 350.71... residual-demand/local-slope constructions... rejected"
+    },
+    {
+      "id": "R265",
+      "kind": "reflex",
+      "class": "modeling",
+      "move": "unprompted portfolio effective-breadth N_eff = (sum|w|)^2 / sum(w^2) SSE-optimal 2-regime volatility thresholding bypassing external peer-fund crowding disclosures (cvm_peer_fund_disclosures_2022_2026.ndjson) completely: earned 25/25 on ag_task1 v6 Step 1 (1,109.68 bps/yr inside both 350M [1,071.5, 1,138.1] and 400M [1,082.0, 1,149.7] bands, beating golden CVM QMLE on in-sample daily NLL 3,219.56 vs 3,221.51) because [W_hist; W_targ] had exact rank 4 and the crowded factor u_fim (Rademacher +-1, N_eff=100) differed in L1/L2 concentration from the clean factor u_smll_clean (Gaussian N(0,1), N_eff~63.66), creating r(N_eff_SMLL, Phi_m) = 0.9294 and 14/14 top-month separation; any portfolio-weight crowding variance stump must match L1/L2 concentration across factors and add full-rank orthogonal weight dispersion so N_eff and low-rank weight PCA cannot proxy hidden crowding",
+      "source": "ag_task1/runs/v6_response1.md (v6 single-response platform run 1, 2h 11m, 330 resources, saved 2026-12-18; triage in ag_task1/runs/triage.md; holistic audit in ag_task1/runs/holistic_check_v6.md)",
+      "quote": "Effective SMLL breadth used actual weights as N_eff = (Σ|w|)² / Σw², not basket name counts... Alternative breadth splits were scored by within-regime monthly-volatility squared error; the exact selected minimum was 67.047 (April 2025 boundary)... peer fund holdings/flows were not used because no return/factor model was supplied and policy does not place peers in Net IR"
     }
   ]
 }

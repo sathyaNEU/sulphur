@@ -1,7 +1,7 @@
 {
   "task": "ag_task1",
-  "status": "READY",
-  "stage": 5,
+  "status": "RUNS",
+  "stage": 6,
   "architecture": "v6",
   "doctrine": "independent-steps-2026-12-07",
   "domain": "quantitative-finance",
@@ -19,7 +19,7 @@
     "prompt.txt": "dfd8bf778f1a08dab88007ed20dacef7",
     "target.zip": "9e483a0839588b67e5801ea397c893a9",
     "golden.zip": "f757d2d95ef3d0b29aba88cd6013092a",
-    "submission.md": "bdf47e73612775450d3f864672b5d4f5"
+    "submission.md": "052421caeedc4767fd57b6451ee281ae"
   },
   "returned": [
     {
@@ -59,7 +59,9 @@
   },
   "runs": {
     "single_response": true,
-    "files": [],
+    "files": [
+      "runs/v6_response1.md"
+    ],
     "scores": [],
     "void": [
       "runs/v2_response1.txt",
@@ -85,9 +87,79 @@
         "catches": 0,
         "determinism_forks": 0,
         "route": "REDESIGN_V6"
+      },
+      {
+        "at": "2026-12-18T02:02:00Z",
+        "architecture": "v6",
+        "single_response": true,
+        "run_file": "runs/v6_response1.md",
+        "triage_report": "runs/triage.md",
+        "platform_score": "owed",
+        "triage_score_estimated": 35.0,
+        "counterfactual_score": 35.0,
+        "holistic_score_substantive": 35.0,
+        "holistic_score_strict_missing_files": 7.0,
+        "hard_steps_missed": "2 of 3 (Step 2, Step 3; Step 1 made via SMLL N_eff backdoor)",
+        "call_status": "OFF_CALL (BRL 200M vs golden BRL 250M; BRL 250M Net IR 0.946 < 1.00)",
+        "classes": [
+          "unfinished_or_dismissed",
+          "method_shortcut",
+          "defensible_alternative"
+        ],
+        "first_wrong_step": "Independent step 2 (R3): dismissed B3 BTC lending after finding R^2=0.995 slope-variance dispersion; filed flat 470.39 bps/yr WLS",
+        "catches": 0,
+        "determinism_forks": 1,
+        "reflex_added": "R265",
+        "route": "FIX_DETERMINISM",
+        "notes": "Unpinned Step 3 turnover conflict (Authorized_Tiers 6.0x AUM/yr vs 250d Intraday_Wave_Schedules_2027 17.6x-20.5x AUM/yr): applying Run 1's 6.0x*sum(U*drift)/sum(q) scaling to golden reservoir flips ceiling BRL 250M -> BRL 300M (Net IR 1.082). Recommend co-fixing Step 1 rank-4 Rademacher-vs-Gaussian N_eff leak (r=0.9294 with Phi_m) in core.py on the same re-cut."
       }
     ]
   },
+  "holistic": [
+    {
+      "date": "2026-12-18",
+      "mode": "holistic",
+      "report": "runs/holistic_check_v6.md",
+      "verdict": "failed",
+      "score": 2,
+      "failed_checks": [
+        "decision not robust: Step 3 intraday wave annualization vs 6.0x annual gross turnover"
+      ],
+      "rubric": {
+        "run1": 0.35,
+        "run2": null,
+        "mean": 0.35,
+        "stumped": true,
+        "note": "provisional until Part B determinism is fixed; single usable run, graded substantively from response text (run1_files not supplied)"
+      },
+      "correctness": "passed",
+      "determinism": "not_pinned",
+      "steps": {
+        "independent": 3,
+        "hard": 3,
+        "labels": true,
+        "heaviest_share": 25,
+        "largest_item": 15
+      },
+      "first_break": {
+        "run1": "method_shortcut (also defensible_alternative on Step 3 turnover scaling)",
+        "run2": null
+      },
+      "must_fix": [
+        "(blocking) Reconcile the Step 3 annualization and turnover conflict between Authorized_Tiers (planned_gross_turnover_brl_m = 6.0 * K, 600 to 2,400 BRL M/yr) and Intraday_Wave_Schedules_2027 (250-session two-way sum 1,800 to 7,380 BRL M/yr, 17.7x to 20.5x AUM/yr); state explicitly in Mandate_Capacity_Policy_2027.pdf Sec 3-4 and Intraday_Wave_Schedules_2027 whether daily wave schedules run on all 250 sessions independent of 6.0x target-basket turnover or scale to 6.0x, then collect fresh solver runs.",
+        "(required, not blocking) Add the 6.0x-turnover wave-normalization alternative (BRL 300M unfilled drag 102.7 bps/yr, Net IR 1.082, flipping call to BRL 300M before pinning) and its quoted policy pin, plus the Jensen's-inequality deterministic-replay note, to ## Alternative Answers / Paths."
+      ],
+      "routes": [
+        "/fix-determinism",
+        "submission-writeup"
+      ],
+      "md5s": {
+        "prompt.txt": "dfd8bf778f1a08dab88007ed20dacef7",
+        "target.zip": "9e483a0839588b67e5801ea397c893a9",
+        "submission.md": "bdf47e73612775450d3f864672b5d4f5"
+      }
+    }
+  ],
   "history": [
     {
       "stage": "INTAKE",
@@ -148,6 +220,11 @@
       "stage": "READY",
       "at": "2026-12-17T21:30:00Z",
       "note": "v6 READY: 16/16 gates PASS (0 FAIL, 0 BLOCK), byte-identical rebuild, 67/67 checks, verify.py PASS, audit_containers.py 0 FAIL/0 WARN, leak-reader Pass 2 CLEAR (5/5 REVIEW harmless), determinism-judge Pass 2 DETERMINISTIC (0 unpinned forks across 36 fork groups / 40+ specs; 2 minor Rule 6 submission.md wording fixes applied and verified 233/233)."
+    },
+    {
+      "stage": "RUNS",
+      "at": "2026-12-18T02:02:00Z",
+      "note": "v6 single-response triage & Holistic Audit v6 on runs/v6_response1.md (2h 11m, 330 resources; platform score owed): both independently scored Run 1 at 35/100 (counterfactual 35/100; OFF_CALL BRL 200M vs BRL 250M; missed Step 2 and Step 3 on deep analytical grounds, earned Step 1 via SMLL N_eff backdoor -> recorded R265) and both independently flagged blocking FIX_DETERMINISM (Holistic Audit v6 failed, score 2, determinism not_pinned) on Step 3 250-session vs 6.0x turnover annualization fork (flips golden ceiling BRL 250M -> BRL 300M at Net IR 1.082). Mandatory stump block emitted into submission.md (stump_block_check PASS, figures_check 233/233 PASS); nothing fixed yet pending author direction."
     }
   ]
 }
