@@ -1,129 +1,247 @@
 #!/usr/bin/env python3
-"""Write ag_task1/metadata.json documenting provenance, pull date, license, distractor files,
-stated inputs, field terms, and SHA256 for every shipped file in target/."""
-import hashlib
+"""metadata.py: Emit ag_task1/metadata.json (outside target/) with full provenance & field terms."""
 import json
 import os
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-TASK_DIR = os.path.dirname(HERE)
 
-FILE_INFO = {
-    "Mandate_Capacity_Policy_2027.pdf": (
-        "text", "governing_standard",
-        "Pinheiros Asset Management S.A. CY 2027 mandate capacity ceiling policy, authorized AUM tiers, Net Information Ratio standard, and direct equity scope",
-    ),
-    "B3_PUMA_OMS_Release_Note_2024.pdf": (
-        "text", "changeover_note",
-        "July 2024 B3 PUMA OMS post-trade export unit transition (PCT to BPS), Ash Wednesday afternoon half-session schedule, and B3 corporate-action ticker register reference",
-    ),
-    "Tesouro_Direto_Yield_Bulletin_2026.pdf": (
-        "text", "unused_distractor",
-        "Q4 2026 Brazilian federal sovereign bond (Tesouro Direto) indicative yield curve and retail custody reference bulletin",
-    ),
-    "pinheiros_mandate_backtest_2022_2026.db": (
-        "database", "primary_record",
-        "SQLite mandate research warehouse holding 2022-2026 daily active returns, monthly dollar-neutral equity weights, and 12 B3 corporate-action ticker migrations",
-    ),
-    "cvm_peer_fund_disclosures_2022_2026.ndjson": (
-        "database", "second_grain_source",
-        "Monthly CVM CDA institutional peer-fund holdings and net-flow disclosures (2022-2026) including provisional and final audited filing vintages",
-    ),
-    "b3_institutional_fills_2023_2026.csv": (
-        "spreadsheet", "primary_record",
-        "Institutional B3 PUMA equity execution fills (2023-2026) with five-minute post-fill markouts, 20-day realized volatility, and pre/post-cutover unit tags",
-    ),
-    "b3_intraday_resting_book_2022_2026.csv": (
-        "spreadsheet", "primary_record",
-        "Eight-bar BUY/SELL intraday resting-book execution logs (2022-2026) across regular and Ash Wednesday half-sessions with post-bar drift unit tags",
-    ),
-    "b3_btc_securities_lending_2023_2026.tsv": (
-        "spreadsheet", "second_grain_source",
-        "Monthly B3 BTC exchange securities-lending pool, margin long/short share balances, and average borrow fees across 500 Brazilian equities (2023-2026)",
-    ),
-    "b3_macro_di1_ibov_2022_2026.tsv": (
-        "spreadsheet", "exogenous_long_record",
-        "Monthly Brazilian SELIC target, DI1 2-year yield, DI1-SELIC curve slope, Ibovespa 20-day realized volatility, and USD/BRL PTAX rates (2022-2026)",
-    ),
-    "pinheiros_2027_capacity_plan.xlsx": (
-        "spreadsheet", "schedule_or_plan",
-        "CY 2027 mandate capacity schedule workbook holding charter economic terms, 30 Dec 2026 close market curve benchmarks, seven authorized AUM tiers, target portfolio allocations, execution baskets, and bar-level child-order wave schedules",
-    ),
-    "b3_trading_calendar_2022_2027.csv": (
-        "spreadsheet", "calendar_or_closures",
-        "Official B3 equity trading session calendar (2022-2027) distinguishing regular 8-bar sessions and Ash Wednesday 4-bar half-sessions",
-    ),
-    "b3_fii_dividend_calendar_2026.xlsx": (
-        "spreadsheet", "unused_distractor",
-        "Monthly 2026 B3 listed real-estate investment fund (FII) ex-dividend dates, payment dates, and quota distributions",
-    ),
-}
-
-
-def _sha256(path):
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for ch in iter(lambda: f.read(65536), b""):
-            h.update(ch)
-    return h.hexdigest()
-
-
-def write_metadata():
-    tdir = os.path.join(TASK_DIR, "target")
-    files_meta = []
-    for fn in sorted(os.listdir(tdir)):
-        fpath = os.path.join(tdir, fn)
-        cat, role, desc = FILE_INFO[fn]
-        files_meta.append({
-            "filename": fn,
-            "category": cat,
-            "role": role,
-            "bytes": os.path.getsize(fpath),
-            "sha256": _sha256(fpath),
-            "source": "Deterministic simulation of Pinheiros Asset Management S.A. B3 equity operations (ag_task1/generator/pack.py)",
+def write_metadata(task_dir, counts):
+    """Write metadata.json at task_dir/metadata.json (never inside target/)."""
+    files_meta = [
+        {
+            "filename": "asx_broker_fills_2022_2026.csv",
+            "category": "tabular_operational_extract",
+            "format": "csv",
+            "rows": counts.get("asx_broker_fills_2022_2026.csv", 0),
+            "source": "Synthetic production mirror of ASX Trade / IRESS institutional OMS execution fills for Bennelong ASX Market-Neutral Fund (2022-2026)",
             "pull_date": "2026-12-31",
-            "license": "CC0-1.0",
-            "description": desc,
-        })
+            "license": "Synthetic institutional operational dataset generated for evaluation (CC0-1.0)",
+            "role": "primary_record",
+        },
+        {
+            "filename": "asx_daily_holdings_2022_2026.parquet",
+            "category": "tabular_operational_extract",
+            "format": "parquet",
+            "rows": counts.get("asx_daily_holdings_2022_2026.parquet", 0),
+            "source": "Synthetic production mirror of Perpetual Institutional Custody end-of-day equity holdings (2022-2026)",
+            "pull_date": "2026-12-31",
+            "license": "Synthetic institutional operational dataset generated for evaluation (CC0-1.0)",
+            "role": "second_grain_source",
+        },
+        {
+            "filename": "asx_daily_prices_2022_2026.parquet",
+            "category": "tabular_operational_extract",
+            "format": "parquet",
+            "rows": counts.get("asx_daily_prices_2022_2026.parquet", 0),
+            "source": "Synthetic production mirror of ASX, NYSE, LSE, and NZX official primary-exchange daily closing prices (2022-2026)",
+            "pull_date": "2026-12-31",
+            "license": "Synthetic institutional operational dataset generated for evaluation (CC0-1.0)",
+            "role": "exogenous_long_record",
+        },
+        {
+            "filename": "rba_fx_rates_daily_2022_2026.csv",
+            "category": "tabular_operational_extract",
+            "format": "csv",
+            "rows": counts.get("rba_fx_rates_daily_2022_2026.csv", 0),
+            "source": "Synthetic production mirror calibrated to Reserve Bank of Australia F11 16:00 AEST FX rates, RBA cash rate, and S&P/ASX 200 daily returns (2022-2026)",
+            "pull_date": "2026-12-31",
+            "license": "Synthetic institutional operational dataset generated for evaluation (CC0-1.0)",
+            "role": "reference_register",
+        },
+        {
+            "filename": "asx_security_master_and_actions_2022_2026.jsonl",
+            "category": "semi_structured_log",
+            "format": "jsonl",
+            "rows": counts.get("asx_security_master_and_actions_2022_2026.jsonl", 0),
+            "source": "Synthetic production mirror of CHESS / ASX security master, CDI ratios, splits, cash takeovers, and market-wide dividend declarations (2022-2026)",
+            "pull_date": "2026-12-31",
+            "license": "Synthetic institutional operational dataset generated for evaluation (CC0-1.0)",
+            "role": "reference_register",
+        },
+        {
+            "filename": "fund_admin_monthly_nav_2022_2026.csv",
+            "category": "tabular_operational_extract",
+            "format": "csv",
+            "rows": counts.get("fund_admin_monthly_nav_2022_2026.csv", 0),
+            "source": "Synthetic production mirror of Link Fund Solutions Australia audited monthly Fund NAV statements (2022-2026)",
+            "pull_date": "2026-12-31",
+            "license": "Synthetic institutional operational dataset generated for evaluation (CC0-1.0)",
+            "role": "second_grain_source",
+        },
+        {
+            "filename": "bennelong_fy2027_target_weights.csv",
+            "category": "tabular_operational_extract",
+            "format": "csv",
+            "rows": counts.get("bennelong_fy2027_target_weights.csv", 0),
+            "source": "Synthetic production mirror of Bennelong Investment Committee ratified FY2027 quarterly target equity portfolios",
+            "pull_date": "2026-12-31",
+            "license": "Synthetic institutional operational dataset generated for evaluation (CC0-1.0)",
+            "role": "schedule_or_plan",
+        },
+        {
+            "filename": "asx_sector_hedge_windows_2022_2026.csv",
+            "category": "tabular_operational_extract",
+            "format": "csv",
+            "rows": counts.get("asx_sector_hedge_windows_2022_2026.csv", 0),
+            "source": "Synthetic production mirror of Bennelong Portfolio Risk GICS sector-ETF delta-hedge windows (2022-2026)",
+            "pull_date": "2026-12-31",
+            "license": "Synthetic institutional operational dataset generated for evaluation (CC0-1.0)",
+            "role": "reference_register",
+        },
+        {
+            "filename": "ato_fifo_tax_lots_2022_2026.csv",
+            "category": "tabular_operational_extract",
+            "format": "csv",
+            "rows": counts.get("ato_fifo_tax_lots_2022_2026.csv", 0),
+            "source": "Synthetic production mirror of Bennelong split-aware cum-dividend FIFO tax-lot compliance sub-ledger (2022-2026)",
+            "pull_date": "2026-12-31",
+            "license": "Synthetic institutional operational dataset generated for evaluation (CC0-1.0)",
+            "role": "second_grain_source",
+        },
+        {
+            "filename": "prime_broker_stock_loan_2022_2026.csv",
+            "category": "tabular_operational_extract",
+            "format": "csv",
+            "rows": counts.get("prime_broker_stock_loan_2022_2026.csv", 0),
+            "source": "Synthetic production mirror of Macquarie Prime Services Australia stock-loan borrow balances and ex-dividend lender allocations (2022-2026)",
+            "pull_date": "2026-12-31",
+            "license": "Synthetic institutional operational dataset generated for evaluation (CC0-1.0)",
+            "role": "primary_record",
+        },
+        {
+            "filename": "strategy_signal_archive_2022_2026.jsonl",
+            "category": "semi_structured_log",
+            "format": "jsonl",
+            "rows": counts.get("strategy_signal_archive_2022_2026.jsonl", 0),
+            "source": "Synthetic production mirror of Bennelong Research daily pre-cost paper backtest return archive (2022-2026)",
+            "pull_date": "2026-12-31",
+            "license": "Synthetic institutional operational dataset generated for evaluation (CC0-1.0)",
+            "role": "second_grain_source",
+        },
+        {
+            "filename": "ima_fee_addendum_2026.pdf",
+            "category": "governing_document",
+            "format": "pdf",
+            "rows": None,
+            "source": "Bennelong Systematic Equities Pty Ltd IMA Fee & Mandate Addendum BSE-IMA-2026-04",
+            "pull_date": "2026-12-14",
+            "license": "Synthetic institutional operational document generated for evaluation (CC0-1.0)",
+            "role": "decision_minute",
+        },
+        {
+            "filename": "prime_broker_financing_agreement_2026.pdf",
+            "category": "governing_document",
+            "format": "pdf",
+            "rows": None,
+            "source": "Macquarie Prime Services Australia Financing & Manufactured-Dividend Schedule MQP-BSE-2026-09",
+            "pull_date": "2026-12-16",
+            "license": "Synthetic institutional operational document generated for evaluation (CC0-1.0)",
+            "role": "decision_minute",
+        },
+        {
+            "filename": "fund_admin_accounting_operations_memo_2026.docx",
+            "category": "governing_document",
+            "format": "docx",
+            "rows": None,
+            "source": "Link Fund Solutions Australia Accounting Valuation & Franking Compliance Operations Memo LFS-OPS-2026-118",
+            "pull_date": "2026-12-18",
+            "license": "Synthetic institutional operational document generated for evaluation (CC0-1.0)",
+            "role": "decision_minute",
+        },
+        {
+            "filename": "ic_year_end_minutes_2026_12.txt",
+            "category": "governing_document",
+            "format": "txt",
+            "rows": None,
+            "source": "Bennelong Systematic Equities Pty Ltd Investment Committee Year-End Minutes IC-MIN-2026-12-31",
+            "pull_date": "2026-12-31",
+            "license": "Synthetic institutional operational document generated for evaluation (CC0-1.0)",
+            "role": "decision_minute",
+        },
+        {
+            "filename": "asx_austraclear_fixed_income_roll_2026.csv",
+            "category": "tabular_operational_extract",
+            "format": "csv",
+            "rows": counts.get("asx_austraclear_fixed_income_roll_2026.csv", 0),
+            "source": "Synthetic Australian sovereign bond repo roll market extract (unlabelled non-equity distractor)",
+            "pull_date": "2026-12-31",
+            "license": "Synthetic institutional operational dataset generated for evaluation (CC0-1.0)",
+            "role": "unused_distractor",
+        },
+        {
+            "filename": "apra_superannuation_benchmark_notice_2026.pdf",
+            "category": "governing_document",
+            "format": "pdf",
+            "rows": None,
+            "source": "Synthetic APRA quarterly MySuper performance test benchmark bulletin (unlabelled non-equity distractor)",
+            "pull_date": "2026-12-10",
+            "license": "Synthetic institutional operational document generated for evaluation (CC0-1.0)",
+            "role": "unused_distractor",
+        },
+        {
+            "filename": "sydney_fx_hedging_forward_points_2026.csv",
+            "category": "tabular_operational_extract",
+            "format": "csv",
+            "rows": counts.get("sydney_fx_hedging_forward_points_2026.csv", 0),
+            "source": "Synthetic Sydney AUD/USD & AUD/JPY FX forward points extract (unlabelled non-equity distractor)",
+            "pull_date": "2026-12-31",
+            "license": "Synthetic institutional operational dataset generated for evaluation (CC0-1.0)",
+            "role": "unused_distractor",
+        },
+    ]
+
     meta = {
         "task": "ag_task1",
-        "architecture": "v6",
-        "organization": "Pinheiros Asset Management S.A. (Sao Paulo, Brazil)",
-        "currency": "BRL",
+        "architecture": "v7.5",
         "as_of": "2026-12-31",
-        "as_of_date": "2026-12-31",
-        "pull_date": "2026-12-31",
-        "source": "Deterministic institutional market simulation (ag_task1/generator/core.py + pack.py)",
-        "license": "CC0-1.0",
-        "deliverables": [
-            "pinheiros_2027_capacity_model.xlsx",
-            "pinheiros_2027_capacity_committee_deck.pptx",
-        ],
-        "distractor_files": [
-            "Tesouro_Direto_Yield_Bulletin_2026.pdf",
-            "b3_fii_dividend_calendar_2026.xlsx",
-        ],
-        "stated_inputs": [
-            "1600", "1600.0", "1,600.0", "16.00", "2.00", "20000", "20,000",
-            "12.0", "6.0", "250", "1.00", "100", "150", "200", "250", "300", "350", "400",
-            "-110", "-110.0", "22.0", "2026-12-31", "2024-07-01", "8", "4", "12",
-        ],
-        "field_terms": [
-            "B3", "PUMA", "OMS", "CVM", "CDA", "IBrX", "SMLL", "FIM", "EFPC", "FIA",
-            "SELIC", "DI1", "PTAX", "BTC", "FII", "Tesouro Direto", "markout", "bps",
-            "volatility", "turnover", "Net Information Ratio", "Ash Wednesday",
-        ],
+        "currency": "AUD",
+        "organization": "Bennelong Systematic Equities Pty Ltd",
+        "fund": "Bennelong ASX Market-Neutral Fund",
+        "provenance_class": "synthetic_production_mirror",
+        "seed": 7136,
         "file_count": len(files_meta),
-        "categories": sorted({f["category"] for f in files_meta}),
+        "distractor_files": [
+            "asx_austraclear_fixed_income_roll_2026.csv",
+            "apra_superannuation_benchmark_notice_2026.pdf",
+            "sydney_fx_hedging_forward_points_2026.csv",
+        ],
+        "stated_inputs": {
+            "mandate_base_capital_aud_m": 250.0,
+            "vol_target_ann_pct": 8.0,
+            "vol_target_qtr_bps": 400.0,
+            "max_gross_leverage": 1.25,
+            "fixed_mgmt_fee_qtr_bps": 37.5,
+            "hurdle_qtr_bps": 195.0,
+            "perf_fee_rate": 0.20,
+            "qtr_trading_days": 63,
+            "ato_clear_days": 45,
+            "au_corp_tax_rate": 0.30,
+            "brokerage_ex_gst_bps": 4.20,
+            "gst_rate": 0.10,
+            "ritc_recovery": 0.75,
+            "stock_loan_fee_ann_bps": 42.0,
+            "short_rebate_spread_pct": 1.50,
+        },
+        "field_terms": [
+            "CHESS Depositary Interest",
+            "CDI",
+            "RITC",
+            "MIT",
+            "AMMA",
+            "ITAA 1997 s.207-145",
+            "s.160APHO",
+            "franking credit",
+            "manufactured dividend",
+            "FIFO",
+            "GICS",
+            "RBA",
+            "ASX",
+            "BPS",
+            "NAV",
+        ],
         "files": files_meta,
     }
-    out = os.path.join(TASK_DIR, "metadata.json")
-    with open(out, "w", encoding="utf-8") as f:
-        json.dump(meta, f, indent=2)
-        f.write("\n")
-    print(f"Wrote metadata.json ({len(files_meta)} files, categories={meta['categories']}).")
-    return meta
-
-
-if __name__ == "__main__":
-    write_metadata()
+    out_path = os.path.join(task_dir, "metadata.json")
+    with open(out_path, "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(meta, fh, indent=2)
+        fh.write("\n")
+    return out_path

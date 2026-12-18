@@ -1,68 +1,80 @@
 #!/usr/bin/env python3
-"""Build complete target/ pack (12 files across 6 formats: 3 PDF, 1 SQLite DB, 1 NDJSON, 3 CSV, 2 TSV, 2 XLSX)
-and deterministic target.zip for ag_task1 v6."""
+"""build.py: Cut the complete byte-deterministic 18-file ag_task1 v7.5 input pack.
+
+Usage:
+    python3 ag_task1/generator/build.py                # cuts ag_task1/target/, metadata.json, and target.zip
+    python3 ag_task1/generator/build.py --out <dir>    # cuts into <dir> only (used by gates.py rebuild_twice)
+"""
+import argparse
 import datetime as dt
 import os
 import shutil
 import sys
-from zoneinfo import ZoneInfo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.dirname(HERE)
-REPO = os.path.dirname(TASK_DIR)
-sys.path.insert(0, HERE)
-sys.path.insert(0, os.path.join(REPO, ".claude", "skills", "reduce-house-fixes", "scripts", "writers"))
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
 
 import docs  # noqa: E402
+import metadata  # noqa: E402
 import pack  # noqa: E402
 import postprocess  # noqa: E402
 
-BRT = ZoneInfo("America/Sao_Paulo")
-
-# Distinct deterministic pre-as-of file modification stamps (America/Sao_Paulo, all <= 2026-12-31)
-FILE_STAMPS = {
-    "B3_PUMA_OMS_Release_Note_2024.pdf": dt.datetime(2024, 6, 14, 11, 5, 0, tzinfo=BRT),
-    "Tesouro_Direto_Yield_Bulletin_2026.pdf": dt.datetime(2026, 12, 15, 15, 3, 0, tzinfo=BRT),
-    "b3_fii_dividend_calendar_2026.xlsx": dt.datetime(2026, 12, 17, 12, 36, 0, tzinfo=BRT),
-    "Mandate_Capacity_Policy_2027.pdf": dt.datetime(2026, 12, 18, 16, 44, 0, tzinfo=BRT),
-    "pinheiros_2027_capacity_plan.xlsx": dt.datetime(2026, 12, 30, 19, 22, 0, tzinfo=BRT),
-    "b3_trading_calendar_2022_2027.csv": dt.datetime(2026, 12, 28, 16, 12, 0, tzinfo=BRT),
-    "b3_macro_di1_ibov_2022_2026.tsv": dt.datetime(2026, 12, 30, 17, 42, 0, tzinfo=BRT),
-    "b3_btc_securities_lending_2023_2026.tsv": dt.datetime(2026, 12, 30, 18, 5, 0, tzinfo=BRT),
-    "b3_institutional_fills_2023_2026.csv": dt.datetime(2026, 12, 30, 18, 19, 0, tzinfo=BRT),
-    "b3_intraday_resting_book_2022_2026.csv": dt.datetime(2026, 12, 30, 18, 34, 0, tzinfo=BRT),
-    "pinheiros_mandate_backtest_2022_2026.db": dt.datetime(2026, 12, 30, 18, 52, 0, tzinfo=BRT),
-    "cvm_peer_fund_disclosures_2022_2026.ndjson": dt.datetime(2026, 12, 30, 19, 14, 0, tzinfo=BRT),
-}
+SYD_TZ = dt.timezone(dt.timedelta(hours=11))  # AEDT (UTC+11)
 
 
-def build_pack(target_dir, zip_path=None):
-    if os.path.isdir(target_dir):
-        shutil.rmtree(target_dir)
-    os.makedirs(target_dir, exist_ok=True)
-    docs.build_all_docs(target_dir)
-    pack.build_data_files(target_dir)
-    actual = sorted(os.listdir(target_dir))
-    expected = sorted(FILE_STAMPS.keys())
-    assert actual == expected, f"Pack file mismatch: actual={actual} vs expected={expected}"
-    postprocess.own_mtimes(target_dir, FILE_STAMPS)
-    if zip_path:
-        if os.path.exists(zip_path):
-            os.remove(zip_path)
-        postprocess.zip_folder(target_dir, zip_path, zone="America/Sao_Paulo")
-    return actual
+def _export_stamps():
+    """Distinct in-fiction Sydney export timestamps (all <= 2026-12-31 18:00 AEDT)."""
+    return {
+        "asx_austraclear_fixed_income_roll_2026.csv":      dt.datetime(2026, 12, 30, 17, 14, 22, tzinfo=SYD_TZ),
+        "sydney_fx_hedging_forward_points_2026.csv":       dt.datetime(2026, 12, 30, 17, 29, 10, tzinfo=SYD_TZ),
+        "rba_fx_rates_daily_2022_2026.csv":                dt.datetime(2026, 12, 30, 17, 48, 36, tzinfo=SYD_TZ),
+        "asx_daily_prices_2022_2026.parquet":              dt.datetime(2026, 12, 30, 18, 12, 44, tzinfo=SYD_TZ),
+        "asx_daily_holdings_2022_2026.parquet":            dt.datetime(2026, 12, 30, 18, 27, 18, tzinfo=SYD_TZ),
+        "asx_broker_fills_2022_2026.csv":                  dt.datetime(2026, 12, 30, 18, 41, 52, tzinfo=SYD_TZ),
+        "asx_security_master_and_actions_2022_2026.jsonl": dt.datetime(2026, 12, 30, 18, 55, 8, tzinfo=SYD_TZ),
+        "prime_broker_stock_loan_2022_2026.csv":           dt.datetime(2026, 12, 30, 19, 16, 30, tzinfo=SYD_TZ),
+        "asx_sector_hedge_windows_2022_2026.csv":          dt.datetime(2026, 12, 30, 19, 34, 12, tzinfo=SYD_TZ),
+        "ato_fifo_tax_lots_2022_2026.csv":                 dt.datetime(2026, 12, 31, 8, 22, 40, tzinfo=SYD_TZ),
+        "fund_admin_monthly_nav_2022_2026.csv":            dt.datetime(2026, 12, 31, 9, 10, 16, tzinfo=SYD_TZ),
+        "strategy_signal_archive_2022_2026.jsonl":         dt.datetime(2026, 12, 31, 9, 44, 54, tzinfo=SYD_TZ),
+        "bennelong_fy2027_target_weights.csv":             dt.datetime(2026, 12, 31, 10, 52, 26, tzinfo=SYD_TZ),
+        "ic_year_end_minutes_2026_12.txt":                 dt.datetime(2026, 12, 31, 11, 35, 0, tzinfo=SYD_TZ),
+    }
+
+
+def build_pack(out_dir, write_zip_and_meta=True):
+    if os.path.isdir(out_dir):
+        shutil.rmtree(out_dir)
+    os.makedirs(out_dir, exist_ok=True)
+    counts, w = pack.write_pack(out_dir)
+    doc_stamps = docs.write_docs(out_dir)
+    fallback = _export_stamps()
+    # own_mtimes reads internal timestamps for PDFs/DOCX and uses fallback for CSV/Parquet/JSONL/TXT
+    postprocess.own_mtimes(out_dir, fallback)
+
+    if write_zip_and_meta:
+        metadata.write_metadata(TASK_DIR, counts)
+        zip_path = os.path.join(TASK_DIR, "target.zip")
+        postprocess.zip_folder(out_dir, zip_path, zone="Australia/Sydney")
+    return counts, doc_stamps
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default=None, help="Output folder (default: ag_task1/target)")
+    args = ap.parse_args()
+    if args.out:
+        counts, _ = build_pack(os.path.abspath(args.out), write_zip_and_meta=False)
+        print(f"Built {len(os.listdir(args.out))} files into {args.out}")
+    else:
+        target_dir = os.path.join(TASK_DIR, "target")
+        counts, _ = build_pack(target_dir, write_zip_and_meta=True)
+        print(f"Built {len(os.listdir(target_dir))} files into {target_dir}, metadata.json, and target.zip")
+        for k, v in sorted(counts.items()):
+            print(f"  {k:52s} {v:>8,d} rows")
 
 
 if __name__ == "__main__":
-    import argparse
-    ap = argparse.ArgumentParser(description="Build ag_task1 v6 input pack")
-    ap.add_argument("--out", default=None, help="Output directory (if given, writes pack files there without touching target/ or target.zip)")
-    args = ap.parse_args()
-    if args.out:
-        files = build_pack(args.out, zip_path=None)
-        print(f"Built {len(files)} pack files in {args.out}")
-    else:
-        tdir = os.path.join(TASK_DIR, "target")
-        zpath = os.path.join(TASK_DIR, "target.zip")
-        files = build_pack(tdir, zpath)
-        print(f"Built {len(files)} pack files in {tdir} and {zpath} ({os.path.getsize(zpath):,} bytes)")
+    main()

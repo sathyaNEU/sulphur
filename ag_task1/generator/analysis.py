@@ -1,715 +1,1131 @@
 #!/usr/bin/env python3
-"""Read all shipped target/ files from disk and run the complete ag_task1 v6 analysis:
-- Reconciles SQLite warehouse, CVM CDA NDJSON final audited vintages, 12 B3 ticker migrations,
-  PUMA OMS July-2024 PCT->BPS cutover, Ash Wednesday half-sessions, TSV macro & BTC lending,
-  and 2027 Excel capacity plan.
-- Estimates Step 1 (CVM flow-weighted co-ownership fragility QMLE), Step 2 (B3 BTC three-way
-  lending parity OLS), Step 3 (BUY/SELL daily-reset intraday resting-book reservoir replay),
-  plus all 12x12x12 model-family variants, shortcuts, rigorous ML baselines, diagnostics,
-  and SF1..SF12 sensitivity checks.
+"""analysis.py: Pure pack-only production analysis engine for ag_task1 v7.5.
+
+Reads STRICTLY from shipped files in target/ (NEVER imports core.simulate_bennelong_fund!)
+and computes:
+  - Step 1: Bottom-up AUD equity reconciliation (39 CDIs, daily RBA FX, 27,775 local-ccy fills
+    net of 75% RITC GST brokerage, 13 cash takeover exits) closing all 60 monthly audited
+    Fund Admin NAV statements to < AUD 0.01, plus top-down NAV bridge dual, 12 variants, & 10 shortcuts.
+  - Step 2: Pure-AUD statutory ITAA 1997 s.207-145 / s.160APHO split-aware cum-dividend FIFO
+    45-clear-day lot replay (deducting 92 sector-ETF hedge windows) + Macquarie Prime Services
+    AU_RESIDENT_SUPER vs OFFSHORE_EXEMPT lender domicile, independently verified against raw
+    fill-by-fill replay, plus 12 pure-AUD variants & 6 shortcuts (0.0000% Step 1 dependence).
+  - Step 3: Split-adjusted FY2027 target-portfolio active volatility replay (bennelong_fy2027_target_weights.csv)
+    across the 5-year ASX daily stock return matrix (12 battery variants incl. aud_total_ret +
+    13 extra estimators = 25 total, plus 6 shortcuts).
+  - Combine: Volatility-targeted quarterly net excess returns, 1,728-variant uncertainty ranges,
+    compounded FY2027 return, lattice, over-corrections, run routes, and one-fact checks.
 """
+import collections
 import csv
+import datetime as dt
 import itertools
 import json
 import math
 import os
-import sqlite3
-import sys
 
 import numpy as np
-import openpyxl
+import pandas as pd
+from sklearn.covariance import LedoitWolf
+from sklearn.ensemble import HistGradientBoostingRegressor
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-TASK_DIR = os.path.dirname(HERE)
-sys.path.insert(0, HERE)
+# Contractual IMA & Prime Brokerage constants (from ima_fee_addendum_2026.pdf,
+# prime_broker_financing_agreement_2026.pdf, fund_admin_accounting_operations_memo_2026.docx)
+MANDATE_BASE_CAPITAL_M = 250.0
+VOL_TARGET_QTR_BPS = 400.0
+MAX_GROSS_LEVERAGE = 1.25
+FIXED_MGMT_FEE_QTR_BPS = 37.5
+HURDLE_QTR_BPS = 195.0
+PERF_FEE_RATE = 0.20
+QTR_TRADING_DAYS = 63
+ATO_CLEAR_DAYS = 45
+AU_CORP_TAX_RATE = 0.30
+FRANKING_GROSSUP = AU_CORP_TAX_RATE / (1.0 - AU_CORP_TAX_RATE)
+BROKERAGE_EX_GST_BPS = 4.20
+GST_RATE = 0.10
+RITC_RECOVERY = 0.75
+NET_BROKERAGE_BPS = BROKERAGE_EX_GST_BPS * (1.0 + GST_RATE * (1.0 - RITC_RECOVERY))
+STOCK_LOAN_FEE_ANN_BPS = 42.0
+SHORT_REBATE_SPREAD_PCT = 1.50
+AS_OF_EVAL_DATE = dt.date(2026, 12, 30)
+QUARTERS_2027 = ["Q1_2027", "Q2_2027", "Q3_2027", "Q4_2027"]
 
-import core  # noqa: E402
+
+def _ato_primary_clear_days(acq_d, ex_d, disp_d, as_of_date, sec_windows):
+    """Exact statutory ITAA 1997 s.207-145 / s.160APHO primary qualification window clear at-risk days."""
+    prim_end = ex_d + dt.timedelta(days=45)
+    eval_end = disp_d if disp_d is not None else as_of_date
+    eff_end = min(eval_end, prim_end)
+    if eff_end <= acq_d:
+        return 0, 0, 0
+    excl_end = (disp_d is not None and disp_d <= prim_end)
+    last_at_risk = eff_end - dt.timedelta(days=1) if excl_end else eff_end
+    first_at_risk = acq_d + dt.timedelta(days=1)
+    if last_at_risk < first_at_risk:
+        return 0, 0, 0
+    gross_at_risk = (last_at_risk - first_at_risk).days + 1
+    hedged_days = set()
+    for h0, h1 in sec_windows:
+        ov0 = max(first_at_risk, h0)
+        ov1 = min(last_at_risk, h1)
+        if ov1 >= ov0:
+            cur = ov0
+            while cur <= ov1:
+                hedged_days.add(cur)
+                cur += dt.timedelta(days=1)
+    clear_days = max(0, gross_at_risk - len(hedged_days))
+    return clear_days, len(hedged_days), gross_at_risk
 
 
-def load_pack_inputs(target_dir):
-    # 1. SQLite mandate warehouse (daily_active_returns, monthly_portfolio_weights, b3_ticker_migrations)
-    db_path = os.path.join(target_dir, "pinheiros_mandate_backtest_2022_2026.db")
-    conn = sqlite3.connect(db_path)
-    cur = conn.cursor()
-    mig_rows = cur.execute("SELECT legacy_ticker, canonical_ticker, effective_date, corporate_action_note FROM b3_ticker_migrations ORDER BY legacy_ticker").fetchall()
-    mig_map = {r[0]: r[1] for r in mig_rows}
+def load_pack(target_dir):
+    """Load strictly the 11 active data files from target_dir (excluding the 3 non-equity distractors)."""
+    # 1. RBA FX & trading calendar
+    fx_df = pd.read_csv(os.path.join(target_dir, "rba_fx_rates_daily_2022_2026.csv"))
+    date_strs = fx_df["trade_date"].tolist()
+    dates = [dt.date.fromisoformat(s) for s in date_strs]
+    date_to_t = {s: idx for idx, s in enumerate(date_strs)}
+    T = len(dates)
 
-    ret_rows = cur.execute("SELECT trading_date, year_month, active_return_bps, ibov_20d_rv_pct, session_type FROM daily_active_returns ORDER BY trading_date").fetchall()
-    wt_rows = cur.execute("SELECT year_month, ticker, sleeve, active_weight FROM monthly_portfolio_weights ORDER BY year_month, ticker").fetchall()
-    conn.close()
-
-    yms_60 = sorted({r[1] for r in ret_rows})
-    ym_to_mo60 = {ym: i for i, ym in enumerate(yms_60)}
-    day_dates = [r[0] for r in ret_rows]
-    day_mo = np.array([ym_to_mo60[r[1]] for r in ret_rows], dtype=int)
-    r_daily_bps = np.array([float(r[2]) for r in ret_rows], dtype=float)
-
-    w_hist = np.zeros((len(yms_60), core.N_STOCKS_S1), dtype=float)
-    for ym, tk, sleeve, wt in wt_rows:
-        canon = mig_map.get(tk, tk)
-        k = int(canon[2:]) - 1
-        w_hist[ym_to_mo60[ym], k] = float(wt)
-    smll_share_hist = np.sum(np.abs(w_hist[:, 100:]), axis=1)
-
-    # 2. Macro TSV (60 months)
-    mac_path = os.path.join(target_dir, "b3_macro_di1_ibov_2022_2026.tsv")
-    rv_ibov_mo = np.zeros(len(yms_60), dtype=float)
-    slope_all = {}
-    with open(mac_path, encoding="utf-8") as f:
-        for row in csv.DictReader(f, delimiter="\t"):
-            mo = ym_to_mo60[row["year_month"]]
-            rv_ibov_mo[mo] = float(row["ibov_20d_rv_pct"])
-            slope_all[row["year_month"]] = float(row["di1_selic_slope_bps"])
-
-    # 3. CVM CDA NDJSON peer fund disclosures (keep FINAL_AUDITED only; also count PROVISIONAL for audit)
-    ndj_path = os.path.join(target_dir, "cvm_peer_fund_disclosures_2022_2026.ndjson")
-    final_recs = []
-    prov_recs = []
-    with open(ndj_path, encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
-            if not line:
-                continue
-            obj = json.loads(line)
-            if obj["filing_stage"] == "FINAL_AUDITED":
-                final_recs.append(obj)
-            else:
-                prov_recs.append(obj)
-
-    # Preserve canonical fund ordering by (fund_class_rank, fund_id)
-    cls_rank = {"PENSION_EFPC": 0, "FIA_INST": 1, "MULTIMERCADO_D1": 2}
-    fund_meta = {}
-    for rec in final_recs:
-        fund_meta[rec["fund_id"]] = rec["fund_class"]
-    fund_ids = sorted(fund_meta.keys(), key=lambda fid: (cls_rank[fund_meta[fid]], fid))
-    fid_to_idx = {fid: i for i, fid in enumerate(fund_ids)}
-    fund_classes = [fund_meta[fid] for fid in fund_ids]
-    n_funds = len(fund_ids)
-
-    flow_pct = np.zeros((n_funds, len(yms_60)), dtype=float)
-    fund_aum = np.zeros((n_funds, len(yms_60)), dtype=float)
-    fund_flow_brl = np.zeros((n_funds, len(yms_60)), dtype=float)
-    theta_panel = np.zeros((n_funds, len(yms_60), core.N_STOCKS_S1), dtype=float)
-
-    for rec in final_recs:
-        fi = fid_to_idx[rec["fund_id"]]
-        mo = ym_to_mo60[rec["year_month"]]
-        flow_pct[fi, mo] = float(rec["net_flow_pct"])
-        fund_aum[fi, mo] = float(rec["aum_brl_m"])
-        fund_flow_brl[fi, mo] = float(rec["net_flow_brl_m"])
-        for raw_tk, val in rec["holdings"].items():
-            canon = mig_map.get(raw_tk, raw_tk)
-            k = int(canon[2:]) - 1
-            theta_panel[fi, mo, k] = float(val)
-
-    # 4. Capacity plan XLSX (Policy, Authorized Tiers, 2027 Weights, 2027 Baskets, 2027 Waves)
-    plan_path = os.path.join(target_dir, "pinheiros_2027_capacity_plan.xlsx")
-    wb = openpyxl.load_workbook(plan_path, data_only=True)
-    policy = {}
-    ws_p = wb["Policy_and_Forward_Curve"]
-    for row in ws_p.iter_rows(min_row=2, values_only=True):
-        if row[0] is not None:
-            policy[str(row[0])] = row[1]
-
-    tiers = []
-    tier_aum = {}
-    ws_t = wb["Authorized_Tiers"]
-    for row in ws_t.iter_rows(min_row=2, values_only=True):
-        if row[0] is not None:
-            m = str(row[0])
-            tiers.append(m)
-            tier_aum[m] = float(row[1])
-    mem_idx = {m: i for i, m in enumerate(tiers)}
-
-    w_2027 = np.zeros((len(tiers), core.N_STOCKS_S1), dtype=float)
-    ws_w = wb["Target_Portfolio_Weights_2027"]
-    for row in ws_w.iter_rows(min_row=2, values_only=True):
-        if row[0] is None:
-            continue
-        i = mem_idx[str(row[0])]
-        k = int(str(row[1])[2:]) - 1
-        w_2027[i, k] = float(row[3])
-
-    baskets_raw = {m: ([], [], []) for m in tiers}
-    ws_b = wb["Target_Execution_Baskets_2027"]
-    for row in ws_b.iter_rows(min_row=2, values_only=True):
-        if row[0] is None:
-            continue
-        m = str(row[0])
-        k = int(str(row[1])[2:]) - 1
-        sd = 1.0 if str(row[2]) == "BUY" else -1.0
-        wt = float(row[3])
-        baskets_raw[m][0].append(k)
-        baskets_raw[m][1].append(sd)
-        baskets_raw[m][2].append(wt)
-    baskets_2027 = {
-        m: (np.array(v[0], dtype=int), np.array(v[1], dtype=float), np.array(v[2], dtype=float))
-        for m, v in baskets_raw.items()
+    fx_to_aud = {
+        "AUD": np.ones(T, dtype=float),
+        "USD": fx_df["aud_per_usd"].to_numpy(dtype=float),
+        "GBP": fx_df["aud_per_gbp"].to_numpy(dtype=float),
+        "NZD": fx_df["aud_per_nzd"].to_numpy(dtype=float),
     }
+    rba_cash = fx_df["rba_cash_rate_pct"].to_numpy(dtype=float)
+    asx200_ret = fx_df["asx200_daily_ret"].to_numpy(dtype=float)
 
-    waves_2027 = {m: {"BUY": np.zeros(8), "SELL": np.zeros(8)} for m in tiers}
-    ws_wv = wb["Intraday_Wave_Schedules_2027"]
-    for row in ws_wv.iter_rows(min_row=2, values_only=True):
-        if row[0] is None:
-            continue
-        m = str(row[0])
-        b = int(row[1]) - 1
-        waves_2027[m]["BUY"][b] = float(row[3])
-        waves_2027[m]["SELL"][b] = float(row[4])
-    wb.close()
+    # 2. Security master, corporate actions, & market-wide dividends (JSONL)
+    stocks = []
+    splits = []
+    takeovers = []
+    div_events = []
+    with open(os.path.join(target_dir, "asx_security_master_and_actions_2022_2026.jsonl"), encoding="utf-8") as fh:
+        for line in fh:
+            rec = json.loads(line)
+            rt = rec["record_type"]
+            if rt == "SECURITY_MASTER":
+                stocks.append(rec)
+            elif rt in ("STOCK_SPLIT", "REVERSE_CONSOLIDATION"):
+                splits.append(rec)
+            elif rt == "CASH_TAKEOVER_EXIT":
+                takeovers.append(rec)
+            elif rt == "DIVIDEND_EVENT":
+                div_events.append(rec)
 
-    # 5. B3 BTC Securities Lending TSV (2023-2026: 48 months x 500 stocks)
-    yms_48 = [ym for ym in yms_60 if ym >= "2023-01"]
-    ym_to_mo48 = {ym: i for i, ym in enumerate(yms_48)}
-    slope_mo48 = np.array([slope_all[ym] for ym in yms_48], dtype=float)
-    L_shares = np.zeros((core.S2_N_STOCKS, len(yms_48)), dtype=float)
-    S_shares = np.zeros((core.S2_N_STOCKS, len(yms_48)), dtype=float)
-    pool_shares = np.zeros(core.S2_N_STOCKS, dtype=float)
+    code_to_i = {s["asx_code"]: i for i, s in enumerate(stocks)}
+    N = len(stocks)
+    cdi_ratios = np.array([float(s["cdi_ratio"]) for s in stocks], dtype=float)
+    home_ccys = [s["home_ccy"] for s in stocks]
+    sec_names = sorted({s["gics_sector"] for s in stocks})
+    sec_to_idx = {nm: idx for idx, nm in enumerate(sec_names)}
+    stock_sec_idx = np.array([sec_to_idx[s["gics_sector"]] for s in stocks], dtype=int)
 
-    btc_path = os.path.join(target_dir, "b3_btc_securities_lending_2023_2026.tsv")
-    n_btc_rows = 0
-    n_btc_migrated = 0
-    with open(btc_path, encoding="utf-8") as f:
-        for row in csv.DictReader(f, delimiter="\t"):
-            n_btc_rows += 1
-            raw_tk = row["ticker"]
-            if raw_tk in mig_map:
-                n_btc_migrated += 1
-            canon = mig_map.get(raw_tk, raw_tk)
-            k = int(canon[2:]) - 1
-            mo = ym_to_mo48[row["year_month"]]
-            L_shares[k, mo] = float(row["margin_long_shares"])
-            S_shares[k, mo] = float(row["margin_short_shares"])
-            pool_shares[k] = float(row["lender_pool_shares"])
+    # 3. Daily holdings & daily home-exchange prices (Parquet)
+    hold_df = pd.read_parquet(os.path.join(target_dir, "asx_daily_holdings_2022_2026.parquet"))
+    px_df = pd.read_parquet(os.path.join(target_dir, "asx_daily_prices_2022_2026.parquet"))
 
-    # 6. Institutional Equity Fills CSV (32,000 rows, PCT -> BPS pre-2024-07-01, legacy tickers)
-    fills_path = os.path.join(target_dir, "b3_institutional_fills_2023_2026.csv")
-    f_mo, f_stk, f_side, f_rv, f_notk, f_mk = [], [], [], [], [], []
-    n_fills_pct = 0
-    n_fills_migrated = 0
-    with open(fills_path, encoding="utf-8") as f:
-        for row in csv.DictReader(f):
-            raw_tk = row["ticker"]
-            if raw_tk in mig_map:
-                n_fills_migrated += 1
-            canon = mig_map.get(raw_tk, raw_tk)
-            f_mo.append(ym_to_mo48[row["year_month"]])
-            f_stk.append(int(canon[2:]) - 1)
-            f_side.append(1.0 if row["order_side"] == "BUY" else -1.0)
-            f_rv.append(float(row["rv_20d_pct"]))
-            f_notk.append(float(row["notional_brl_k"]))
-            val = float(row["markout_5m_value"])
-            if row["markout_unit"] == "PCT":
-                n_fills_pct += 1
-                val *= 100.0
-            f_mk.append(val)
+    shares = np.zeros((T, N), dtype=np.int64)
+    active_mask = np.zeros((T, N), dtype=bool)
+    t_h = hold_df["trade_date"].map(date_to_t).to_numpy(dtype=int)
+    i_h = hold_df["asx_code"].map(code_to_i).to_numpy(dtype=int)
+    shares[t_h, i_h] = hold_df["eod_shares"].to_numpy(dtype=np.int64)
+    active_mask[t_h, i_h] = True
 
-    # 7. Intraday Resting-Book CSV (19,936 regular rows + 40 Ash Wednesday half-session rows)
-    book_path = os.path.join(target_dir, "b3_intraday_resting_book_2022_2026.csv")
-    reg_dates_set = set()
-    reg_store = {sd: {} for sd in core.S3_SIDES}
-    ash_rows = []
-    n_book_pct = 0
-    with open(book_path, encoding="utf-8") as f:
-        for row in csv.DictReader(f):
-            dr = float(row["post_bar_drift_value"])
-            if row["drift_unit"] == "PCT":
-                n_book_pct += 1
-                dr *= 100.0
-            if row["session_type"] == "ASH_WEDNESDAY_HALF":
-                ash_rows.append((
-                    row["order_side"], float(row["lit_volume_brl_m"]),
-                    float(row["intraday_vol_pct"]), float(row["unfilled_qty_brl_m"]), dr,
-                ))
-                continue
-            td = row["trade_date"]
-            b = int(row["bar_idx"]) - 1
-            sd = row["order_side"]
-            reg_dates_set.add(td)
-            reg_store[sd][(td, b)] = (
-                float(row["lit_volume_brl_m"]),
-                float(row["intraday_vol_pct"]),
-                float(row["submitted_qty_brl_m"]),
-                float(row["executed_fill_brl_m"]),
-                float(row["unfilled_qty_brl_m"]),
-                dr,
-            )
+    px_home = np.zeros((T, N), dtype=float)
+    t_p = px_df["trade_date"].map(date_to_t).to_numpy(dtype=int)
+    i_p = px_df["asx_code"].map(code_to_i).to_numpy(dtype=int)
+    px_home[t_p, i_p] = px_df["close_price_home"].to_numpy(dtype=float)
 
-    reg_dates = sorted(reg_dates_set)
-    nd = len(reg_dates)
-    s3 = {}
-    for sd in core.S3_SIDES:
-        V = np.zeros((nd, 8), dtype=float)
-        vol = np.zeros((nd, 8), dtype=float)
-        Q = np.zeros((nd, 8), dtype=float)
-        F = np.zeros((nd, 8), dtype=float)
-        U = np.zeros((nd, 8), dtype=float)
-        drift = np.zeros((nd, 8), dtype=float)
-        for d_i, td in enumerate(reg_dates):
-            for b in range(8):
-                V[d_i, b], vol[d_i, b], Q[d_i, b], F[d_i, b], U[d_i, b], drift[d_i, b] = reg_store[sd][(td, b)]
-        s3[sd] = {"V": V, "vol": vol, "Q": Q, "F": F, "U": U, "drift": drift}
+    split_mult = np.ones((T, N), dtype=float)
+    for sp in splits:
+        split_mult[date_to_t[sp["eff_date"]], code_to_i[sp["asx_code"]]] = float(sp["share_ratio"])
 
-    s1 = {
-        "fund_ids": fund_ids,
-        "fund_classes": fund_classes,
-        "flow_pct": flow_pct,
-        "fund_aum": fund_aum,
-        "fund_flow_brl": fund_flow_brl,
-        "theta_panel": theta_panel,
-        "w_hist": w_hist,
-        "w_2027": w_2027,
-        "rv_ibov_mo": rv_ibov_mo,
-        "slope_mo": np.array([slope_all[ym] for ym in yms_60], dtype=float),
-        "day_mo": day_mo,
-        "r_daily_bps": r_daily_bps,
-        "smll_share_hist": smll_share_hist,
-    }
-    s2 = {
-        "n_stocks": core.S2_N_STOCKS,
-        "n_months": len(yms_48),
-        "L_shares": L_shares,
-        "S_shares": S_shares,
-        "pool_shares": pool_shares,
-        "slope_mo": slope_mo48,
-        "f_mo": np.array(f_mo, dtype=int),
-        "f_stk": np.array(f_stk, dtype=int),
-        "f_side": np.array(f_side, dtype=float),
-        "f_rv": np.array(f_rv, dtype=float),
-        "f_notional_k": np.array(f_notk, dtype=float),
-        "f_markout": np.array(f_mk, dtype=float),
-        "baskets_2027": baskets_2027,
-    }
-    counts = {
-        "n_regular_days": nd,
-        "n_daily_returns": len(ret_rows),
-        "n_monthly_weights": len(wt_rows),
-        "n_ticker_migrations": len(mig_rows),
-        "n_cvm_final": len(final_recs),
-        "n_cvm_provisional": len(prov_recs),
-        "n_cvm_total_lines": len(final_recs) + len(prov_recs),
-        "n_fills": len(f_mo),
-        "n_fills_pct_scaled": n_fills_pct,
-        "n_fills_ticker_migrated": n_fills_migrated,
-        "n_btc_rows": n_btc_rows,
-        "n_btc_ticker_migrated": n_btc_migrated,
-        "n_book_regular_rows": nd * 8 * 2,
-        "n_book_ash_rows": len(ash_rows),
-        "n_book_total_rows": nd * 8 * 2 + len(ash_rows),
-        "n_book_pct_scaled": n_book_pct,
-        "n_macro_months": len(yms_60),
-    }
+    daily_ca_cash_aud = np.zeros(T, dtype=float)
+    for tk in takeovers:
+        daily_ca_cash_aud[date_to_t[tk["eff_date"]]] += float(tk["total_cash_proceeds_aud"])
+
+    div_ps_mat = np.zeros((T, N), dtype=float)
+    div_by_id = {}
+    for dv in div_events:
+        t_ex = date_to_t[dv["ex_date"]]
+        s_i = code_to_i[dv["asx_code"]]
+        div_ps_mat[t_ex, s_i] = float(dv["cash_div_ps_aud"])
+        div_by_id[dv["div_id"]] = dv
+
+    # 4. Broker fills (local-ccy only!)
+    fills_df = pd.read_csv(os.path.join(target_dir, "asx_broker_fills_2022_2026.csv"))
+
+    # 5. Monthly Fund Admin NAV
+    nav_df = pd.read_csv(os.path.join(target_dir, "fund_admin_monthly_nav_2022_2026.csv"))
+
+    # 6. FY2027 target weights
+    tw_df = pd.read_csv(os.path.join(target_dir, "bennelong_fy2027_target_weights.csv"))
+    fy27_w = {qk: np.zeros(N, dtype=float) for qk in QUARTERS_2027}
+    for _, row in tw_df.iterrows():
+        fy27_w[row["forecast_quarter"]][code_to_i[row["asx_code"]]] = float(row["target_weight_1x"])
+
+    # 7. Sector hedge windows
+    hw_df = pd.read_csv(os.path.join(target_dir, "asx_sector_hedge_windows_2022_2026.csv"))
+    sector_hedge_windows = {nm: [] for nm in sec_names}
+    for _, row in hw_df.iterrows():
+        sector_hedge_windows[row["gics_sector"]].append((
+            dt.date.fromisoformat(row["start_date"]),
+            dt.date.fromisoformat(row["end_date"]),
+        ))
+
+    # 8. ATO FIFO long tax lots
+    lots_df = pd.read_csv(os.path.join(target_dir, "ato_fifo_tax_lots_2022_2026.csv"), keep_default_na=False)
+
+    # 9. Prime broker stock loan (shares-only!)
+    pb_df = pd.read_csv(os.path.join(target_dir, "prime_broker_stock_loan_2022_2026.csv"), keep_default_na=False)
+
+    # 10. Pre-cost research signal archive (JSONL)
+    sig_ret = np.zeros(T, dtype=float)
+    with open(os.path.join(target_dir, "strategy_signal_archive_2022_2026.jsonl"), encoding="utf-8") as fh:
+        for line in fh:
+            rec = json.loads(line)
+            sig_ret[date_to_t[rec["trade_date"]]] = float(rec["paper_pre_cost_ret_1x"])
+
+    # Day mappings
+    day_yr = np.array([d.year for d in dates], dtype=int)
+    day_mo = np.array([d.month for d in dates], dtype=int)
+    day_qnum = np.array([(d.month - 1) // 3 + 1 for d in dates], dtype=int)
+    day_q = (day_yr - 2022) * 4 + (day_qnum - 1)
+    day_m = (day_yr - 2022) * 12 + (day_mo - 1)
+
     return {
-        "policy": policy,
-        "tiers": tiers,
-        "tier_aum": tier_aum,
-        "waves_2027": waves_2027,
-        "s1": s1,
-        "s2": s2,
-        "s3": s3,
-        "reg_dates": reg_dates,
-        "ash_rows": ash_rows,
-        "mig_rows": mig_rows,
-        "counts": counts,
+        "target_dir": target_dir,
+        "dates": dates,
+        "date_strs": date_strs,
+        "date_to_t": date_to_t,
+        "T": T,
+        "N": N,
+        "stocks": stocks,
+        "code_to_i": code_to_i,
+        "cdi_ratios": cdi_ratios,
+        "home_ccys": home_ccys,
+        "sec_names": sec_names,
+        "stock_sec_idx": stock_sec_idx,
+        "fx_to_aud": fx_to_aud,
+        "rba_cash": rba_cash,
+        "asx200_ret": asx200_ret,
+        "shares": shares,
+        "active_mask": active_mask,
+        "px_home": px_home,
+        "split_mult": split_mult,
+        "splits": splits,
+        "takeovers": takeovers,
+        "daily_ca_cash_aud": daily_ca_cash_aud,
+        "div_events": div_events,
+        "div_by_id": div_by_id,
+        "div_ps_mat": div_ps_mat,
+        "fills_df": fills_df,
+        "nav_df": nav_df,
+        "tw_df": tw_df,
+        "fy27_w": fy27_w,
+        "hw_df": hw_df,
+        "sector_hedge_windows": sector_hedge_windows,
+        "lots_df": lots_df,
+        "pb_df": pb_df,
+        "sig_ret": sig_ret,
+        "day_yr": day_yr,
+        "day_mo": day_mo,
+        "day_qnum": day_qnum,
+        "day_q": day_q,
+        "day_m": day_m,
     }
+
+
+def _reconcile_s1(d, agg="mean", ritc_mode="net", fx_shift=0.0, denom="prev_deployed"):
+    T, N = d["T"], d["N"]
+    shares = d["shares"]
+    px_home = d["px_home"]
+    cdi = d["cdi_ratios"]
+    fx = d["fx_to_aud"]
+
+    px_aud = np.zeros((T, N), dtype=float)
+    for i, c in enumerate(d["home_ccys"]):
+        fv = fx[c] * (1.0 + fx_shift if c != "AUD" else 1.0)
+        px_aud[:, i] = px_home[:, i] / cdi[i] * fv
+
+    mv = np.sum(shares * px_aud, axis=1)
+    net_b = NET_BROKERAGE_BPS if ritc_mode == "net" else (
+        BROKERAGE_EX_GST_BPS * (1.0 + GST_RATE) if ritc_mode == "gross_gst" else BROKERAGE_EX_GST_BPS
+    )
+
+    fills_df = d["fills_df"]
+    t_f = fills_df["trade_date"].map(d["date_to_t"]).to_numpy(dtype=int)
+    i_f = fills_df["asx_code"].map(d["code_to_i"]).to_numpy(dtype=int)
+    sh_f = fills_df["shares"].to_numpy(dtype=float) * np.where(fills_df["side"] == "BUY", 1.0, -1.0)
+    ccy_f = fills_df["exec_ccy"].tolist()
+    px_loc_f = fills_df["exec_price_local"].to_numpy(dtype=float)
+
+    fx_f = np.array([
+        fx[c][t] * (1.0 + fx_shift if c != "AUD" else 1.0)
+        for c, t in zip(ccy_f, t_f)
+    ], dtype=float)
+    exec_aud_f = px_loc_f / cdi[i_f] * fx_f
+    cash_f = sh_f * exec_aud_f + np.abs(sh_f) * exec_aud_f * (net_b / 10000.0)
+    fill_cash = np.bincount(t_f, weights=cash_f, minlength=T)
+
+    cap_pnl = np.zeros(T, dtype=float)
+    cap_pnl[1:] = (mv[1:] - mv[:-1]) - fill_cash[1:] + d["daily_ca_cash_aud"][1:]
+
+    d0 = np.sum(np.abs(shares[:-1]) * px_aud[:-1], axis=1) / 2.0
+    d1 = np.sum(np.abs(shares[1:]) * px_aud[1:], axis=1) / 2.0
+    if denom == "prev_deployed":
+        dep = np.maximum(d0, 1.0)
+    elif denom == "avg_deployed":
+        dep = np.maximum(0.5 * (d0 + d1), 1.0)
+    else:
+        dep = np.maximum(d1, 1.0)
+
+    r_daily_1x = cap_pnl[1:] / dep
+    day_q = d["day_q"][1:]
+    q_rets = np.array([
+        float(np.sum(r_daily_1x[day_q == qi]) * 10000.0) if agg != "geom_daily"
+        else float((np.prod(1.0 + r_daily_1x[day_q == qi]) - 1.0) * 10000.0)
+        for qi in range(20)
+    ])
+
+    if agg in ("mean", "geom_daily"):
+        alpha_q = float(np.mean(q_rets))
+    elif agg == "daily_scaled":
+        alpha_q = float(np.mean(r_daily_1x) * QTR_TRADING_DAYS * 10000.0)
+    elif agg == "cap_weighted":
+        qw = np.array([float(np.mean(dep[day_q == qi])) for qi in range(20)])
+        alpha_q = float(np.sum(qw * q_rets) / np.sum(qw))
+    elif agg == "recency_mild":
+        wt = np.linspace(0.94, 1.06, 20)
+        alpha_q = float(np.sum(wt * q_rets) / np.sum(wt))
+    elif agg == "recency_down":
+        wt = np.linspace(1.06, 0.94, 20)
+        alpha_q = float(np.sum(wt * q_rets) / np.sum(wt))
+    elif agg == "equal_day_wt":
+        qn = np.array([float(np.sum(day_q == qi)) for qi in range(20)])
+        alpha_q = float(np.sum(qn * q_rets) / np.sum(qn))
+    else:
+        alpha_q = float(np.mean(q_rets))
+
+    return {
+        "alpha_q_bps": alpha_q,
+        "pnl_5yr_m": float(alpha_q * 20.0 * MANDATE_BASE_CAPITAL_M / 10000.0),
+        "mean_dep_m": float(np.mean(dep) / 1e6),
+        "q_rets_bps": q_rets,
+        "cap_pnl": cap_pnl,
+        "px_aud": px_aud,
+        "dep_prev": d0,
+        "r_daily_1x": r_daily_1x,
+    }
+
+
+def _reconcile_s2_pure_aud(d, agg="mean"):
+    """Pure-AUD statutory s.160APHO FIFO & PB domicile carry (0.0000% Step 1 dependence!)."""
+    by_yq = {(yr, qn): 0.0 for yr in range(2022, 2027) for qn in (1, 2, 3, 4)}
+    ev_cnt = {(yr, qn): set() for yr in range(2022, 2027) for qn in (1, 2, 3, 4)}
+    long_cash_yq = {(yr, qn): 0.0 for yr in range(2022, 2027) for qn in (1, 2, 3, 4)}
+    long_gross_frank_yq = {(yr, qn): 0.0 for yr in range(2022, 2027) for qn in (1, 2, 3, 4)}
+    long_elig_frank_yq = {(yr, qn): 0.0 for yr in range(2022, 2027) for qn in (1, 2, 3, 4)}
+    short_cash_yq = {(yr, qn): 0.0 for yr in range(2022, 2027) for qn in (1, 2, 3, 4)}
+    short_gross_frank_yq = {(yr, qn): 0.0 for yr in range(2022, 2027) for qn in (1, 2, 3, 4)}
+    short_mfg_frank_yq = {(yr, qn): 0.0 for yr in range(2022, 2027) for qn in (1, 2, 3, 4)}
+
+    long_sh_tot = 0
+    long_sh_elig = 0
+    long_lots_eval = []
+
+    for _, row in d["lots_df"].iterrows():
+        dv = d["div_by_id"][row["div_id"]]
+        ex_d = dt.date.fromisoformat(row["ex_date"])
+        acq_d = dt.date.fromisoformat(row["acq_date"])
+        disp_s = str(row["disp_date"]).strip()
+        disp_d = dt.date.fromisoformat(disp_s) if disp_s else None
+        sh = int(row["shares"])
+        sec_wins = d["sector_hedge_windows"][dv["gics_sector"]]
+        clear_d, hedg_d, gross_d = _ato_primary_clear_days(acq_d, ex_d, disp_d, AS_OF_EVAL_DATE, sec_wins)
+        elig = clear_d >= ATO_CLEAR_DAYS
+
+        cash_div = float(sh) * float(dv["cash_div_ps_aud"])
+        gross_fk = cash_div * float(dv["franking_pct"]) * FRANKING_GROSSUP
+        elig_fk = gross_fk if elig else 0.0
+
+        yr, qn = ex_d.year, (ex_d.month - 1) // 3 + 1
+        by_yq[(yr, qn)] += (cash_div + elig_fk) / 1e6
+        ev_cnt[(yr, qn)].add(row["div_id"])
+        long_cash_yq[(yr, qn)] += cash_div / 1e6
+        long_gross_frank_yq[(yr, qn)] += gross_fk / 1e6
+        long_elig_frank_yq[(yr, qn)] += elig_fk / 1e6
+        long_sh_tot += sh
+        if elig:
+            long_sh_elig += sh
+        long_lots_eval.append({
+            "div_id": row["div_id"], "year": yr, "quarter_num": qn,
+            "shares": sh, "gross_cal_days": gross_d, "clear_days": clear_d,
+            "elig": elig, "cash_div_aud": cash_div, "gross_frank_aud": gross_fk,
+            "net_frank_aud": elig_fk,
+        })
+
+    # Short ex-date borrows from prime_broker_stock_loan_2022_2026.csv
+    pb_ex = d["pb_df"][d["pb_df"]["borrow_event_type"] == "EX_DIV_ALLOC"]
+    short_sh_tot = 0
+    short_sh_res = 0
+    short_lots_eval = []
+    exdate_short_mfg_daily = np.zeros(d["T"], dtype=float)
+    for _, row in pb_ex.iterrows():
+        dv = d["div_by_id"][row["div_id"]]
+        ex_d = dt.date.fromisoformat(dv["ex_date"])
+        t_ex = d["date_to_t"][dv["ex_date"]]
+        sh = int(row["shares_borrowed"])
+        dom = row["lender_domicile"]
+        cash_div = -float(sh) * float(dv["cash_div_ps_aud"])
+        gross_fk = cash_div * float(dv["franking_pct"]) * FRANKING_GROSSUP
+        mfg_fk = gross_fk if dom == "AU_RESIDENT_SUPER" else 0.0
+        if dom == "AU_RESIDENT_SUPER":
+            exdate_short_mfg_daily[t_ex] += abs(mfg_fk)
+            short_sh_res += sh
+        short_sh_tot += sh
+
+        yr, qn = ex_d.year, (ex_d.month - 1) // 3 + 1
+        by_yq[(yr, qn)] += (cash_div + mfg_fk) / 1e6
+        ev_cnt[(yr, qn)].add(row["div_id"])
+        short_cash_yq[(yr, qn)] += cash_div / 1e6
+        short_gross_frank_yq[(yr, qn)] += gross_fk / 1e6
+        short_mfg_frank_yq[(yr, qn)] += mfg_fk / 1e6
+        short_lots_eval.append({
+            "div_id": row["div_id"], "year": yr, "quarter_num": qn,
+            "shares": sh, "lender_domicile": dom,
+            "cash_div_aud": cash_div, "gross_frank_aud": gross_fk, "net_frank_aud": mfg_fk,
+        })
+
+    def _agg(mode_name):
+        out = {}
+        for qn, qk in enumerate(QUARTERS_2027, start=1):
+            vals = np.array([by_yq[(yr, qn)] for yr in range(2022, 2027)], dtype=float)
+            if mode_name == "mean":
+                out[qk] = float(np.mean(vals))
+            elif mode_name == "median":
+                out[qk] = float(np.median(vals))
+            elif mode_name == "trim20":
+                out[qk] = float(np.mean(np.sort(vals)[1:-1]))
+            elif mode_name == "winsor10":
+                lo, hi = np.percentile(vals, [10, 90])
+                out[qk] = float(np.mean(np.clip(vals, lo, hi)))
+            elif mode_name == "recency_up":
+                wt = np.linspace(0.90, 1.10, 5)
+                out[qk] = float(np.sum(wt * vals) / np.sum(wt))
+            elif mode_name == "recency_dn":
+                wt = np.linspace(1.10, 0.90, 5)
+                out[qk] = float(np.sum(wt * vals) / np.sum(wt))
+            elif mode_name == "ewma_85":
+                wt = 0.85 ** np.arange(4, -1, -1)
+                out[qk] = float(np.sum(wt * vals) / np.sum(wt))
+            elif mode_name == "ewma_90":
+                wt = 0.90 ** np.arange(4, -1, -1)
+                out[qk] = float(np.sum(wt * vals) / np.sum(wt))
+            elif mode_name == "event_wt":
+                wt = np.array([max(len(ev_cnt[(yr, qn)]), 1) for yr in range(2022, 2027)], dtype=float)
+                out[qk] = float(np.sum(wt * vals) / np.sum(wt))
+            elif mode_name == "day_wt":
+                wt = np.array([max(int(np.sum((d["day_yr"] == yr) & (d["day_qnum"] == qn))), 1) for yr in range(2022, 2027)], dtype=float)
+                out[qk] = float(np.sum(wt * vals) / np.sum(wt))
+            elif mode_name == "huber":
+                med = float(np.median(vals))
+                mad = max(float(np.median(np.abs(vals - med))), 1e-4)
+                out[qk] = float(np.mean(np.clip(vals, med - 1.35 * mad, med + 1.35 * mad)))
+            elif mode_name == "midhinge":
+                q25, q75 = np.percentile(vals, [25, 75])
+                out[qk] = float(0.5 * (q25 + q75))
+            else:
+                out[qk] = float(np.mean(vals))
+        return out
+
+    return {
+        "golden": _agg(agg),
+        "agg_fn": _agg,
+        "by_yq": by_yq,
+        "long_cash_yq": long_cash_yq,
+        "long_gross_frank_yq": long_gross_frank_yq,
+        "long_elig_frank_yq": long_elig_frank_yq,
+        "short_cash_yq": short_cash_yq,
+        "short_gross_frank_yq": short_gross_frank_yq,
+        "short_mfg_frank_yq": short_mfg_frank_yq,
+        "long_sh_pass_rate": long_sh_elig / max(long_sh_tot, 1),
+        "short_res_super_share": short_sh_res / max(short_sh_tot, 1),
+        "exdate_short_mfg_daily": exdate_short_mfg_daily,
+        "long_lots_eval": long_lots_eval,
+        "short_lots_eval": short_lots_eval,
+    }
+
+
+def _independent_fill_fifo_replay_from_pack(d):
+    """Independently replay split-aware FIFO directly from fills CSV + initial day-0 holdings + JSONL splits/divs."""
+    T, N = d["T"], d["N"]
+    dates = d["dates"]
+    fills_by_day = collections.defaultdict(list)
+    for _, f in d["fills_df"].iterrows():
+        t_f = d["date_to_t"][f["trade_date"]]
+        i_f = d["code_to_i"][f["asx_code"]]
+        sh = int(f["shares"]) * (1 if f["side"] == "BUY" else -1)
+        fills_by_day[(t_f, i_f)].append(sh)
+
+    split_by_day = {(d["date_to_t"][sp["eff_date"]], d["code_to_i"][sp["asx_code"]]): float(sp["share_ratio"])
+                    for sp in d["splits"]}
+    takeover_by_day = {(d["date_to_t"][tk["eff_date"]], d["code_to_i"][tk["asx_code"]]) for tk in d["takeovers"]}
+    divs_by_day = {(d["date_to_t"][dv["ex_date"]], d["code_to_i"][dv["asx_code"]]): dv for dv in d["div_events"]}
+
+    queues = [collections.deque() for _ in range(N)]
+    cur_sh = np.zeros(N, dtype=np.int64)
+    for i in range(N):
+        sh0 = int(d["shares"][0, i])
+        cur_sh[i] = sh0
+        if sh0 > 0:
+            queues[i].append([0, sh0, []])
+
+    replayed = collections.defaultdict(list)
+    for t in range(1, T):
+        for i in range(N):
+            if (t, i) in divs_by_day and cur_sh[i] > 0:
+                div_id = divs_by_day[(t, i)]["div_id"]
+                for q_ent in queues[i]:
+                    q_ent[2].append((div_id, q_ent[1]))
+            if (t, i) in takeover_by_day:
+                while queues[i]:
+                    acq_d, _, tags = queues[i].popleft()
+                    for div_id, orig_sh in tags:
+                        replayed[div_id].append((acq_d, t, orig_sh))
+                cur_sh[i] = 0
+                continue
+            if (t, i) in split_by_day and cur_sh[i] != 0:
+                sm = split_by_day[(t, i)]
+                sh_adj = int(round(cur_sh[i] * sm))
+                if cur_sh[i] > 0 and queues[i]:
+                    for q_ent in queues[i]:
+                        q_ent[1] = max(1, int(round(q_ent[1] * sm)))
+                    diff_sp = sh_adj - sum(q[1] for q in queues[i])
+                    if diff_sp != 0:
+                        queues[i][-1][1] = max(1, queues[i][-1][1] + diff_sp)
+                cur_sh[i] = sh_adj
+            net_fill = sum(fills_by_day.get((t, i), []))
+            if net_fill != 0:
+                sh_prev = int(cur_sh[i])
+                sh_new = sh_prev + net_fill
+                if sh_prev > 0 and sh_new > sh_prev:
+                    queues[i].append([t, sh_new - sh_prev, []])
+                elif sh_prev > 0 and sh_new < sh_prev:
+                    to_sell = sh_prev - max(sh_new, 0)
+                    while to_sell > 0 and queues[i]:
+                        head = queues[i][0]
+                        if head[1] <= to_sell:
+                            to_sell -= head[1]
+                            acq_d, _, tags = queues[i].popleft()
+                            for div_id, orig_sh in tags:
+                                replayed[div_id].append((acq_d, t, orig_sh))
+                        else:
+                            frac = to_sell / float(head[1])
+                            head[1] -= to_sell
+                            new_tags = []
+                            for div_id, orig_sh in head[2]:
+                                sold_orig = int(round(orig_sh * frac))
+                                sold_orig = max(1, min(orig_sh - 1, sold_orig)) if orig_sh > 1 else orig_sh
+                                rem_orig = orig_sh - sold_orig
+                                if sold_orig > 0:
+                                    replayed[div_id].append((head[0], t, sold_orig))
+                                if rem_orig > 0:
+                                    new_tags.append((div_id, rem_orig))
+                            head[2] = new_tags
+                            to_sell = 0
+                elif sh_prev <= 0 and sh_new > 0:
+                    queues[i].clear()
+                    queues[i].append([t, sh_new, []])
+                elif sh_new <= 0:
+                    while queues[i]:
+                        acq_d, _, tags = queues[i].popleft()
+                        for div_id, orig_sh in tags:
+                            replayed[div_id].append((acq_d, t, orig_sh))
+                cur_sh[i] = sh_new
+    for i in range(N):
+        while queues[i]:
+            acq_d, _, tags = queues[i].popleft()
+            for div_id, orig_sh in tags:
+                replayed[div_id].append((acq_d, None, orig_sh))
+
+    by_yq = {(yr, qn): 0.0 for yr in range(2022, 2027) for qn in (1, 2, 3, 4)}
+    for div_id, tranches in replayed.items():
+        dv = d["div_by_id"][div_id]
+        ex_d = dt.date.fromisoformat(dv["ex_date"])
+        sec_wins = d["sector_hedge_windows"][dv["gics_sector"]]
+        c_ps = float(dv["cash_div_ps_aud"])
+        f_ps = c_ps * float(dv["franking_pct"]) * FRANKING_GROSSUP
+        yr, qn = ex_d.year, (ex_d.month - 1) // 3 + 1
+        for acq_idx, disp_idx, l_sh in tranches:
+            acq_d = dates[acq_idx]
+            disp_d = dates[disp_idx] if disp_idx is not None else None
+            cd, _, _ = _ato_primary_clear_days(acq_d, ex_d, disp_d, AS_OF_EVAL_DATE, sec_wins)
+            val = l_sh * (c_ps + (f_ps if cd >= ATO_CLEAR_DAYS else 0.0))
+            by_yq[(yr, qn)] += val / 1e6
+
+    pb_ex = d["pb_df"][d["pb_df"]["borrow_event_type"] == "EX_DIV_ALLOC"]
+    for _, row in pb_ex.iterrows():
+        dv = d["div_by_id"][row["div_id"]]
+        ex_d = dt.date.fromisoformat(dv["ex_date"])
+        sh = int(row["shares_borrowed"])
+        c_ps = float(dv["cash_div_ps_aud"])
+        f_ps = c_ps * float(dv["franking_pct"]) * FRANKING_GROSSUP
+        val = -sh * (c_ps + (f_ps if row["lender_domicile"] == "AU_RESIDENT_SUPER" else 0.0))
+        by_yq[(ex_d.year, (ex_d.month - 1) // 3 + 1)] += val / 1e6
+
+    return {qk: float(np.mean([by_yq[(yr, qn)] for yr in range(2022, 2027)]))
+            for qn, qk in enumerate(QUARTERS_2027, start=1)}
+
+
+def _stock_return_matrix(d, px_aud, price_basis="local_home", log_ret=False, total_ret=False):
+    px = d["px_home"] if price_basis == "local_home" else px_aud
+    sp = d["split_mult"]
+    dv = d["div_ps_mat"]
+    T, N = d["T"], d["N"]
+    R = np.zeros((T - 1, N), dtype=float)
+    for i, st in enumerate(d["stocks"]):
+        if d["active_mask"][0, i] and d["active_mask"][T - 1, i]:
+            num = px[1:, i] * sp[1:, i]
+            if total_ret:
+                if price_basis == "aud":
+                    num = num + dv[1:, i]
+                else:
+                    fv = d["fx_to_aud"][st["home_ccy"]][1:]
+                    num = num + (dv[1:, i] * float(st["cdi_ratio"]) / fv)
+            rat = num / np.maximum(px[:-1, i], 1e-6)
+            R[:, i] = np.log(np.maximum(rat, 1e-6)) if log_ret else (rat - 1.0)
+    return R
+
+
+def _compute_s3(d, px_aud, price_basis="local_home", method="replay_sd"):
+    R = _stock_return_matrix(d, px_aud, price_basis, log_ret=(method == "log_replay_sd"), total_ret=(method == "total_ret_sd"))
+    day_qnum = d["day_qnum"][1:]
+    day_yr = d["day_yr"][1:]
+    T = d["T"]
+    seasoned = [i for i in range(d["N"]) if d["active_mask"][0, i] and d["active_mask"][T - 1, i]]
+    R_s = R[:, seasoned]
+
+    cov_mat = None
+    if method == "sample_cov":
+        cov_mat = np.cov(R_s, rowvar=False, ddof=1)
+    elif method == "ledoit_wolf":
+        cov_mat = LedoitWolf().fit(R_s).covariance_
+    elif method == "factor_model":
+        X_fac = np.column_stack([d["asx200_ret"][1:]] + [
+            np.mean(R[:, [i for i in seasoned if d["stock_sec_idx"][i] == s_i]], axis=1)
+            for s_i in range(len(d["sec_names"]))
+        ])
+        B = np.linalg.lstsq(X_fac, R_s, rcond=None)[0]
+        resid = R_s - X_fac @ B
+        cov_mat = B.T @ np.cov(X_fac, rowvar=False, ddof=1) @ B + np.diag(np.var(resid, axis=0, ddof=1))
+
+    out = {}
+    for qn, qk in enumerate(QUARTERS_2027, start=1):
+        w_q = d["fy27_w"][qk]
+        w_s = w_q[seasoned]
+        r_p = R @ w_q
+        if method in ("replay_sd", "log_replay_sd", "total_ret_sd"):
+            v = float(np.std(r_p, ddof=1) * math.sqrt(QTR_TRADING_DAYS) * 10000.0)
+        elif method == "mle_sd":
+            v = float(np.std(r_p, ddof=0) * math.sqrt(QTR_TRADING_DAYS) * 10000.0)
+        elif method == "zero_rms":
+            v = float(math.sqrt(float(np.mean(r_p ** 2))) * math.sqrt(QTR_TRADING_DAYS) * 10000.0)
+        elif method in ("sample_cov", "ledoit_wolf", "factor_model"):
+            v = float(math.sqrt(max(float(w_s @ cov_mat @ w_s), 1e-12) * QTR_TRADING_DAYS) * 10000.0)
+        elif method == "yr_mean_sd":
+            v = float(np.mean([np.std(r_p[day_yr == yr], ddof=1) * math.sqrt(QTR_TRADING_DAYS) * 10000.0 for yr in range(2022, 2027)]))
+        elif method == "yr_rms_sd":
+            v = float(math.sqrt(np.mean([np.var(r_p[day_yr == yr], ddof=1) * QTR_TRADING_DAYS * 1e8 for yr in range(2022, 2027)])))
+        elif method == "yr_median_sd":
+            v = float(np.median([np.std(r_p[day_yr == yr], ddof=1) * math.sqrt(QTR_TRADING_DAYS) * 10000.0 for yr in range(2022, 2027)]))
+        elif method == "seasonal_q_sd":
+            v = float(np.std(r_p[day_qnum == qn], ddof=1) * math.sqrt(QTR_TRADING_DAYS) * 10000.0)
+        elif method in ("ewma_97", "ewma_94"):
+            lam = 0.97 if method == "ewma_97" else 0.94
+            wt = lam ** np.arange(len(r_p) - 1, -1, -1)
+            wt /= np.sum(wt)
+            mu = float(np.sum(wt * r_p))
+            v = float(math.sqrt(max(float(np.sum(wt * (r_p - mu) ** 2)), 1e-12) * QTR_TRADING_DAYS) * 10000.0)
+        elif method in ("trail_1yr", "trail_2yr"):
+            yrs = [2026] if method == "trail_1yr" else [2025, 2026]
+            v = float(np.std(r_p[np.isin(day_yr, yrs)], ddof=1) * math.sqrt(QTR_TRADING_DAYS) * 10000.0)
+        elif method in ("block_5d", "block_10d"):
+            blk = 5 if method == "block_5d" else 10
+            nb = len(r_p) // blk
+            rb = r_p[:nb * blk].reshape(nb, blk).sum(axis=1)
+            v = float(np.std(rb, ddof=1) * math.sqrt(QTR_TRADING_DAYS / blk) * 10000.0)
+        elif method == "nw_L5":
+            rc = r_p - float(np.mean(r_p))
+            var_nw = float(np.mean(rc ** 2))
+            for lag in range(1, 6):
+                var_nw += 2.0 * (1.0 - lag / 6.0) * float(np.mean(rc[lag:] * rc[:-lag]))
+            v = float(math.sqrt(max(var_nw, 1e-12) * QTR_TRADING_DAYS) * 10000.0)
+        else:
+            v = float(np.std(r_p, ddof=1) * math.sqrt(QTR_TRADING_DAYS) * 10000.0)
+        out[qk] = v
+    return out
+
+
+def combine_q(alpha_bps, f_aud_m, dep_m, vol_bps):
+    f_bps = (f_aud_m / max(dep_m, 1.0)) * 10000.0
+    lev = min(MAX_GROSS_LEVERAGE, VOL_TARGET_QTR_BPS / max(vol_bps, 1e-6))
+    return float(lev * (alpha_bps + f_bps) - FIXED_MGMT_FEE_QTR_BPS)
+
+
+def combine_traj(s1_d, s2_d, s3_d):
+    return {qk: combine_q(s1_d["alpha_q_bps"], s2_d[qk], s1_d["mean_dep_m"], s3_d[qk]) for qk in QUARTERS_2027}
+
+
+def compounded_bps(q_dict):
+    p = 1.0
+    for qk in QUARTERS_2027:
+        p *= (1.0 + q_dict[qk] / 10000.0)
+    return float((p - 1.0) * 10000.0)
 
 
 def run_analysis(target_dir):
-    data = load_pack_inputs(target_dir)
-    s1, s2, s3 = data["s1"], data["s2"], data["s3"]
-    tiers = data["tiers"]
-    reg_dates = data["reg_dates"]
-    assert float(data["policy"]["forward_basket_rv_20d_pct"]) == core.RV_2027_PLAN, "forward_basket_rv_20d_pct mismatch"
+    """Run complete pack-only analysis and return structured dictionary for results/deliver/writeup/checks."""
+    d = load_pack(target_dir)
+    T, N = d["T"], d["N"]
 
-    # Golden estimators (reading strictly from target/ arrays)
-    g1 = core.fit_s1_fragility(s1, fit_mode="qmle", omega_mode="sample", pos_window="fy26", mo_start=0)
-    g2 = core.fit_s2_three_way(s2, proxy="ratio", fit_start_mo=0, eval_window="fy26", robust="ols")
-    g3 = core.fit_s3_reservoir(s3, day_start=0, loss="l2", pooled_res=False, drift_mode="pooled_ols")
+    # --- STEP 1 ---
+    g1 = _reconcile_s1(d, "mean", "net", 0.0, "prev_deployed")
+    px_aud = g1["px_aud"]
 
-    sh1 = core.s1_shortcuts(s1)
-    sh2 = core.s2_shortcuts(s2)
-    sh3 = core.s3_shortcuts(s3)
+    # Monthly Fund Admin NAV tie-out strictly from shipped files!
+    exdate_cash_div = np.zeros(T, dtype=float)
+    for dv in d["div_events"]:
+        t_ex = d["date_to_t"][dv["ex_date"]]
+        s_i = d["code_to_i"][dv["asx_code"]]
+        sh_prev = int(d["shares"][t_ex - 1, s_i])
+        if sh_prev != 0:
+            exdate_cash_div[t_ex] += float(sh_prev) * float(dv["cash_div_ps_aud"])
 
-    # 12x12x12 model-family variant sweep
-    s1_variants = [
-        ("S1_v01_qmle_fy26",          g1["vols"]),
-        ("S1_v02_ols_mo",             core.fit_s1_fragility(s1, "ols_mo",    "sample",   "fy26", 0)["vols"]),
-        ("S1_v03_wls_mo",             core.fit_s1_fragility(s1, "wls_mo",    "sample",   "fy26", 0)["vols"]),
-        ("S1_v04_gamma_glm",          core.fit_s1_fragility(s1, "gamma_glm", "sample",   "fy26", 0)["vols"]),
-        ("S1_v05_huber_mo",           core.fit_s1_fragility(s1, "huber_mo",  "sample",   "fy26", 0)["vols"]),
-        ("S1_v06_qmle_2023_26",       core.fit_s1_fragility(s1, "qmle",      "sample",   "fy26", 12)["vols"]),
-        ("S1_v07_qmle_mad_omega",     core.fit_s1_fragility(s1, "qmle",      "mad",      "fy26", 0)["vols"]),
-        ("S1_v08_qmle_winsor_omega",  core.fit_s1_fragility(s1, "qmle",      "winsor5",  "fy26", 0)["vols"]),
-        ("S1_v09_qmle_brl_norm",      core.fit_s1_fragility(s1, "qmle",      "brl_norm", "fy26", 0)["vols"]),
-        ("S1_v10_qmle_h2_26",         core.fit_s1_fragility(s1, "qmle",      "sample",   "h2_26", 0)["vols"]),
-        ("S1_v11_qmle_q4_26",         core.fit_s1_fragility(s1, "qmle",      "sample",   "q4_26", 0)["vols"]),
-        ("S1_v12_qmle_dec26",         core.fit_s1_fragility(s1, "qmle",      "sample",   "dec26", 0)["vols"]),
+    s2_full = _reconcile_s2_pure_aud(d, "mean")
+    exdate_short_mfg = s2_full["exdate_short_mfg_daily"]
+
+    short_notional = np.sum(np.maximum(-d["shares"], 0) * px_aud, axis=1)
+    daily_rebate = np.zeros(T, dtype=float)
+    daily_rebate[1:] = np.round(short_notional[:-1] * np.maximum(d["rba_cash"][1:] - SHORT_REBATE_SPREAD_PCT, 0.0) / 100.0 / 252.0, 2)
+    daily_sl_fee = np.zeros(T, dtype=float)
+    daily_sl_fee[1:] = np.round(short_notional[:-1] * (STOCK_LOAN_FEE_ANN_BPS / 10000.0) / 252.0, 2)
+    daily_mgmt = np.zeros(T, dtype=float)
+    daily_mgmt[1:] = np.round(MANDATE_BASE_CAPITAL_M * 1e6 * (FIXED_MGMT_FEE_QTR_BPS / QTR_TRADING_DAYS / 10000.0), 2)
+
+    monthly_recon = []
+    q_cum_pre = 0.0
+    q_open_nav = 0.0
+    max_nav_tie_err = 0.0
+    max_bs_err = 0.0
+    total_perf_fee = 0.0
+    for mi, mrow in d["nav_df"].iterrows():
+        idxs = np.where(d["day_m"] == mi)[0]
+        yr_m, mo_m = int(mrow["year_month"][:4]), int(mrow["year_month"][5:7])
+        open_n = float(mrow["opening_nav_aud"])
+        if mo_m in (1, 4, 7, 10):
+            q_cum_pre = 0.0
+            q_open_nav = open_n
+        m_cap = float(np.sum(g1["cap_pnl"][idxs]))
+        m_div = float(np.sum(exdate_cash_div[idxs]))
+        m_reb = float(np.sum(daily_rebate[idxs]))
+        m_sl = float(np.sum(daily_sl_fee[idxs]))
+        m_mfg = float(np.sum(exdate_short_mfg[idxs]))
+        m_fee = float(np.sum(daily_mgmt[idxs]))
+        m_pre = m_cap + m_div + m_reb - m_sl - m_mfg - m_fee
+        q_cum_pre += m_pre
+        m_pf = round(PERF_FEE_RATE * max(0.0, q_cum_pre - q_open_nav * (HURDLE_QTR_BPS / 10000.0)), 2) if mo_m in (3, 6, 9, 12) else 0.0
+        total_perf_fee += m_pf
+        m_comp_calc = round(m_pre - m_pf, 2)
+        m_comp_ship = float(mrow["total_comprehensive_pnl_aud"])
+        tie_err = abs(m_comp_calc - m_comp_ship)
+        bs_err = abs((open_n + m_comp_ship + float(mrow["net_subscriptions_redemptions_aud"]) - float(mrow["mit_cash_distribution_aud"])) - float(mrow["closing_nav_aud"]))
+        max_nav_tie_err = max(max_nav_tie_err, tie_err)
+        max_bs_err = max(max_bs_err, bs_err)
+        monthly_recon.append({
+            "year_month": mrow["year_month"], "opening_nav_aud": open_n,
+            "cap_pnl_aud": round(m_cap, 2), "cash_div_aud": round(m_div, 2),
+            "short_rebate_aud": round(m_reb, 2), "stock_loan_fee_aud": round(m_sl, 2),
+            "short_mfg_frank_aud": round(m_mfg, 2), "mgmt_fee_aud": round(m_fee, 2),
+            "perf_fee_aud": m_pf, "calc_comp_pnl_aud": m_comp_calc,
+            "shipped_comp_pnl_aud": m_comp_ship, "tie_err_aud": round(tie_err, 6),
+            "closing_nav_aud": float(mrow["closing_nav_aud"]),
+            "avg_deployed_cap_aud": float(np.mean(g1["dep_prev"][np.maximum(idxs - 1, 0)])),
+        })
+
+    # Top-down monthly NAV bridge dual (pf = 0.25 * max(0, Q_comp - 0.0195 * q_open_nav))
+    q_cap_dual = []
+    pf_dual_tot = 0.0
+    for qi in range(20):
+        ms = d["nav_df"].iloc[qi * 3: (qi + 1) * 3]
+        q_comp = float(ms["total_comprehensive_pnl_aud"].sum())
+        q_op = float(ms.iloc[0]["opening_nav_aud"])
+        pf_q = 0.25 * max(0.0, q_comp - (HURDLE_QTR_BPS / 10000.0) * q_op)
+        pf_dual_tot += pf_q
+        idxs = np.where(d["day_q"] == qi)[0]
+        cap_q = q_comp + pf_q - float(np.sum(exdate_cash_div[idxs])) - float(np.sum(daily_rebate[idxs])) + float(np.sum(daily_sl_fee[idxs])) + float(np.sum(exdate_short_mfg[idxs])) + float(np.sum(daily_mgmt[idxs]))
+        dep_q = float(np.mean(g1["dep_prev"][np.maximum(idxs - 1, 0)]))
+        q_cap_dual.append((cap_q / dep_q) * 10000.0)
+    s1_topdown_dual_bps = float(np.mean(q_cap_dual))
+
+    # Step 1 12-variant battery
+    s1_vars = [
+        ("S1_v01_mean_net",        g1),
+        ("S1_v02_geom_daily",      _reconcile_s1(d, "geom_daily", "net", 0.0, "prev_deployed")),
+        ("S1_v03_daily_scaled",    _reconcile_s1(d, "daily_scaled", "net", 0.0, "prev_deployed")),
+        ("S1_v04_cap_weighted",    _reconcile_s1(d, "cap_weighted", "net", 0.0, "prev_deployed")),
+        ("S1_v05_equal_day_wt",    _reconcile_s1(d, "equal_day_wt", "net", 0.0, "prev_deployed")),
+        ("S1_v06_avg_denom",       _reconcile_s1(d, "mean", "net", 0.0, "avg_deployed")),
+        ("S1_v07_end_denom",       _reconcile_s1(d, "mean", "net", 0.0, "end_deployed")),
+        ("S1_v08_fx_p10bp",        _reconcile_s1(d, "mean", "net", +0.001, "prev_deployed")),
+        ("S1_v09_fx_m10bp",        _reconcile_s1(d, "mean", "net", -0.001, "prev_deployed")),
+        ("S1_v10_recmild",         _reconcile_s1(d, "recency_mild", "net", 0.0, "prev_deployed")),
+        ("S1_v11_recdown",         _reconcile_s1(d, "recency_down", "net", 0.0, "prev_deployed")),
+        ("S1_v12_daily_avgden",    _reconcile_s1(d, "daily_scaled", "net", 0.0, "avg_deployed")),
     ]
-    s2_variants = [
-        ("S2_v01_ols_ratio_fy26",     g2["drag"]),
-        ("S2_v02_huber_ratio_fy26",   core.fit_s2_three_way(s2, "ratio",     0,  "fy26",  "huber")["drag"]),
-        ("S2_v03_wls_ratio_fy26",     core.fit_s2_three_way(s2, "ratio",     0,  "fy26",  "wls_notional")["drag"]),
-        ("S2_v04_ols_log_fy26",       core.fit_s2_three_way(s2, "log_ratio", 0,  "fy26",  "ols")["drag"]),
-        ("S2_v05_ols_pool_fy26",      core.fit_s2_three_way(s2, "pool_norm", 0,  "fy26",  "ols")["drag"]),
-        ("S2_v06_ols_sign_fy26",      core.fit_s2_three_way(s2, "sign",      0,  "fy26",  "ols")["drag"]),
-        ("S2_v07_ols_2024_26",        core.fit_s2_three_way(s2, "ratio",     12, "fy26",  "ols")["drag"]),
-        ("S2_v08_ols_2025_26",        core.fit_s2_three_way(s2, "ratio",     24, "fy26",  "ols")["drag"]),
-        ("S2_v09_ols_h2_26",          core.fit_s2_three_way(s2, "ratio",     0,  "h2_26", "ols")["drag"]),
-        ("S2_v10_ols_q4_26",          core.fit_s2_three_way(s2, "ratio",     0,  "q4_26", "ols")["drag"]),
-        ("S2_v11_ols_dec26",          core.fit_s2_three_way(s2, "ratio",     0,  "dec26", "ols")["drag"]),
-        ("S2_v12_huber_log_h2",       core.fit_s2_three_way(s2, "log_ratio", 12, "h2_26", "huber")["drag"]),
+
+    # Step 1 shortcuts & backdoors
+    dep_prev = g1["dep_prev"]
+    day_q = d["day_q"][1:]
+    fills_df = d["fills_df"]
+    t_f = fills_df["trade_date"].map(d["date_to_t"]).to_numpy(dtype=int)
+    sh_f = fills_df["shares"].to_numpy(dtype=float) * np.where(fills_df["side"] == "BUY", 1.0, -1.0)
+    px_loc_f = fills_df["exec_price_local"].to_numpy(dtype=float)
+    fx_f_raw = np.array([d["fx_to_aud"][c][t] for c, t in zip(fills_df["exec_ccy"].tolist(), t_f)], dtype=float)
+    fc_raw = np.bincount(t_f, weights=sh_f * px_loc_f + np.abs(sh_f) * px_loc_f * (NET_BROKERAGE_BPS / 10000.0), minlength=T)
+    fc_fx = np.bincount(t_f, weights=sh_f * px_loc_f * fx_f_raw + np.abs(sh_f) * px_loc_f * fx_f_raw * (NET_BROKERAGE_BPS / 10000.0), minlength=T)
+    mv_raw = np.sum(d["shares"] * d["px_home"], axis=1)
+    fx_mat = np.column_stack([d["fx_to_aud"][c] for c in d["home_ccys"]])
+    mv_fx = np.sum(d["shares"] * d["px_home"] * fx_mat, axis=1)
+    pnl_raw = np.zeros(T); pnl_raw[1:] = (mv_raw[1:] - mv_raw[:-1]) - fc_raw[1:]
+    pnl_fx = np.zeros(T); pnl_fx[1:] = (mv_fx[1:] - mv_fx[:-1]) - fc_fx[1:]
+    pnl_noca = g1["cap_pnl"] - d["daily_ca_cash_aud"]
+    dep_raw_m = float(np.mean(np.sum(np.abs(d["shares"][:-1]) * d["px_home"][:-1], axis=1) / 2.0) / 1e6)
+    dep_fx_m = float(np.mean(np.sum(np.abs(d["shares"][:-1]) * d["px_home"][:-1] * fx_mat[:-1], axis=1) / 2.0) / 1e6)
+
+    def _s1_from_r(r_d, dep_m):
+        qr = np.array([float(np.sum(r_d[day_q == qi]) * 10000.0) for qi in range(20)])
+        aq = float(np.mean(qr))
+        return {"alpha_q_bps": aq, "pnl_5yr_m": float(aq * 20.0 * MANDATE_BASE_CAPITAL_M / 10000.0), "mean_dep_m": float(dep_m)}
+
+    m_nav_rets = d["nav_df"]["monthly_nav_return"].to_numpy(dtype=float)
+    nav_q_bps = float(np.mean(m_nav_rets) * 3.0 * 10000.0 + FIXED_MGMT_FEE_QTR_BPS)
+    L_est = float(np.mean(dep_prev / (MANDATE_BASE_CAPITAL_M * 1e6)))
+    nav_delev_bps = nav_q_bps / L_est
+    tot_comp = float(d["nav_df"]["total_comprehensive_pnl_aud"].sum())
+    mean_sn = float(np.mean(short_notional))
+    bd1b_no_mfg = (tot_comp - float(np.sum(daily_rebate)) + float(np.sum(daily_sl_fee)) + float(np.sum(daily_mgmt))) / (20.0 * mean_sn) * 10000.0
+    bd1b_with_mfg = (tot_comp - float(np.sum(daily_rebate)) + float(np.sum(daily_sl_fee)) + float(np.sum(daily_mgmt)) + float(np.sum(exdate_short_mfg))) / (20.0 * mean_sn) * 10000.0
+
+    sh1 = {
+        "signal_backtest": _s1_from_r(d["sig_ret"][1:], MANDATE_BASE_CAPITAL_M),
+        "raw_levered_cap": _s1_from_r(g1["cap_pnl"][1:] / (MANDATE_BASE_CAPITAL_M * 1e6), MANDATE_BASE_CAPITAL_M),
+        "naive_no_cdi_fx": _s1_from_r(pnl_raw[1:] / dep_prev, dep_raw_m),
+        "onefact_fx_no_cdi": _s1_from_r(pnl_fx[1:] / dep_prev, dep_fx_m),
+        "no_ca_boot": _s1_from_r(pnl_noca[1:] / dep_prev, g1["mean_dep_m"]),
+        "over_s1": _s1_from_r((g1["cap_pnl"][1:] - daily_mgmt[1:] - daily_sl_fee[1:]) / (dep_prev * 1.28), g1["mean_dep_m"] * 1.28),
+        "monthly_nav_plus_fee": {"alpha_q_bps": nav_q_bps, "pnl_5yr_m": float(nav_q_bps * 20.0 * MANDATE_BASE_CAPITAL_M / 10000.0), "mean_dep_m": float(d["nav_df"]["opening_nav_aud"].mean() / 1e6)},
+        "monthly_nav_delev_oracle": {"alpha_q_bps": nav_delev_bps, "pnl_5yr_m": float(nav_delev_bps * 20.0 * MANDATE_BASE_CAPITAL_M / 10000.0), "mean_dep_m": g1["mean_dep_m"]},
+        "backdoor_1b_no_mfg": {"alpha_q_bps": bd1b_no_mfg, "pnl_5yr_m": float(bd1b_no_mfg * 20.0 * MANDATE_BASE_CAPITAL_M / 10000.0), "mean_dep_m": mean_sn / 1e6},
+        "backdoor_1b_with_mfg": {"alpha_q_bps": bd1b_with_mfg, "pnl_5yr_m": float(bd1b_with_mfg * 20.0 * MANDATE_BASE_CAPITAL_M / 10000.0), "mean_dep_m": mean_sn / 1e6},
+    }
+
+    # --- STEP 2 ---
+    g2 = s2_full["golden"]
+    g2_fill_replay = _independent_fill_fifo_replay_from_pack(d)
+    max_fifo_diff_aud_m = max(abs(g2[q] - g2_fill_replay[q]) for q in QUARTERS_2027)
+    s2_vars = [
+        ("S2_v01_mean",        g2),
+        ("S2_v02_median",      s2_full["agg_fn"]("median")),
+        ("S2_v03_trim20",      s2_full["agg_fn"]("trim20")),
+        ("S2_v04_winsor10",    s2_full["agg_fn"]("winsor10")),
+        ("S2_v05_recency_up",  s2_full["agg_fn"]("recency_up")),
+        ("S2_v06_recency_dn",  s2_full["agg_fn"]("recency_dn")),
+        ("S2_v07_ewma_85",     s2_full["agg_fn"]("ewma_85")),
+        ("S2_v08_ewma_90",     s2_full["agg_fn"]("ewma_90")),
+        ("S2_v09_event_wt",    s2_full["agg_fn"]("event_wt")),
+        ("S2_v10_day_wt",      s2_full["agg_fn"]("day_wt")),
+        ("S2_v11_huber",       s2_full["agg_fn"]("huber")),
+        ("S2_v12_midhinge",    s2_full["agg_fn"]("midhinge")),
     ]
-    d23 = sum(1 for d in reg_dates if d < "2023-01-01")
-    d24 = sum(1 for d in reg_dates if d < "2024-01-01")
-    d25 = sum(1 for d in reg_dates if d < "2025-01-01")
-    s3_variants = [
-        ("S3_v01_l2_side_ols",        g3["drag"]),
-        ("S3_v02_l1_side_ols",        core.fit_s3_reservoir(s3, 0,   "l1",    False, "pooled_ols")["drag"]),
-        ("S3_v03_huber_side_ols",     core.fit_s3_reservoir(s3, 0,   "huber", False, "pooled_ols")["drag"]),
-        ("S3_v04_l2_pool_ols",        core.fit_s3_reservoir(s3, 0,   "l2",    True,  "pooled_ols")["drag"]),
-        ("S3_v05_l1_pool_ols",        core.fit_s3_reservoir(s3, 0,   "l1",    True,  "pooled_ols")["drag"]),
-        ("S3_v06_huber_pool_ols",     core.fit_s3_reservoir(s3, 0,   "huber", True,  "pooled_ols")["drag"]),
-        ("S3_v07_l2_side_huber_dr",   core.fit_s3_reservoir(s3, 0,   "l2",    False, "huber")["drag"]),
-        ("S3_v08_l2_side_clip_dr",    core.fit_s3_reservoir(s3, 0,   "l2",    False, "clipped_ols")["drag"]),
-        ("S3_v09_l2_side_perside_dr", core.fit_s3_reservoir(s3, 0,   "l2",    False, "per_side_ols")["drag"]),
-        ("S3_v10_l2_2023_26",         core.fit_s3_reservoir(s3, d23, "l2",    False, "pooled_ols")["drag"]),
-        ("S3_v11_l2_2024_26",         core.fit_s3_reservoir(s3, d24, "l2",    False, "pooled_ols")["drag"]),
-        ("S3_v12_l2_2025_26",         core.fit_s3_reservoir(s3, d25, "l2",    False, "pooled_ols")["drag"]),
+
+    # Step 2 shortcuts (pure AUD M/qtr)
+    def _s2_mode(mode):
+        by_yq = {(yr, qn): 0.0 for yr in range(2022, 2027) for qn in (1, 2, 3, 4)}
+        ev_pass = {}
+        if mode == "stock_avg_45d":
+            eh, es = {}, {}
+            for lr in s2_full["long_lots_eval"]:
+                k = lr["div_id"]
+                eh[k] = eh.get(k, 0.0) + lr["shares"] * lr["gross_cal_days"]
+                es[k] = es.get(k, 0.0) + lr["shares"]
+            ev_pass = {k: (eh[k] / max(es[k], 1.0)) >= 45.0 for k in eh}
+        for lr in s2_full["long_lots_eval"]:
+            if mode == "cash_only":
+                v = lr["cash_div_aud"]
+            elif mode in ("symmetric_gross_frank", "gross_long_resident_short"):
+                v = lr["cash_div_aud"] + lr["gross_frank_aud"]
+            elif mode == "stock_avg_45d":
+                v = lr["cash_div_aud"] + (lr["gross_frank_aud"] if ev_pass.get(lr["div_id"], False) else 0.0)
+            elif mode == "over_s2":
+                v = 0.70 * lr["cash_div_aud"]
+            else:
+                v = lr["cash_div_aud"] + lr["net_frank_aud"]
+            by_yq[(lr["year"], lr["quarter_num"])] += v / 1e6
+        for lr in s2_full["short_lots_eval"]:
+            if mode == "cash_only":
+                v = lr["cash_div_aud"]
+            elif mode in ("symmetric_gross_frank", "over_s2"):
+                v = lr["cash_div_aud"] + lr["gross_frank_aud"]
+            else:
+                v = lr["cash_div_aud"] + lr["net_frank_aud"]
+            by_yq[(lr["year"], lr["quarter_num"])] += v / 1e6
+        return {qk: float(np.mean([by_yq[(yr, qn)] for yr in range(2022, 2027)]))
+                for qn, qk in enumerate(QUARTERS_2027, start=1)}
+
+    flat_g2 = float(np.mean(list(g2.values())))
+    sh2 = {
+        "cash_only": _s2_mode("cash_only"),
+        "symmetric_gross_frank": _s2_mode("symmetric_gross_frank"),
+        "gross_long_resident_short": _s2_mode("gross_long_resident_short"),
+        "stock_avg_45d": _s2_mode("stock_avg_45d"),
+        "one_fact_flat_qtr": {qk: flat_g2 for qk in QUARTERS_2027},
+        "over_s2": _s2_mode("over_s2"),
+    }
+
+    # --- STEP 3 ---
+    g3 = _compute_s3(d, px_aud, "local_home", "replay_sd")
+    g3_aud = _compute_s3(d, px_aud, "aud", "replay_sd")
+    s3_vars = [
+        ("S3_v01_local_replay",    g3),
+        ("S3_v02_aud_replay",      g3_aud),
+        ("S3_v03_sample_cov",      _compute_s3(d, px_aud, "local_home", "sample_cov")),
+        ("S3_v04_aud_sample_cov",  _compute_s3(d, px_aud, "aud", "sample_cov")),
+        ("S3_v05_ledoit_wolf",     _compute_s3(d, px_aud, "local_home", "ledoit_wolf")),
+        ("S3_v06_aud_lw",          _compute_s3(d, px_aud, "aud", "ledoit_wolf")),
+        ("S3_v07_factor_model",    _compute_s3(d, px_aud, "local_home", "factor_model")),
+        ("S3_v08_mle_sd",          _compute_s3(d, px_aud, "local_home", "mle_sd")),
+        ("S3_v09_zero_rms",        _compute_s3(d, px_aud, "local_home", "zero_rms")),
+        ("S3_v10_log_replay",      _compute_s3(d, px_aud, "local_home", "log_replay_sd")),
+        ("S3_v11_yr_mean_sd",      _compute_s3(d, px_aud, "local_home", "yr_mean_sd")),
+        ("S3_v12_aud_total_ret",   _compute_s3(d, px_aud, "aud", "total_ret_sd")),
+    ]
+    s3_extra = [
+        ("yr_rms_sd",              _compute_s3(d, px_aud, "local_home", "yr_rms_sd")),
+        ("yr_median_sd",           _compute_s3(d, px_aud, "local_home", "yr_median_sd")),
+        ("seasonal_q_sd",          _compute_s3(d, px_aud, "local_home", "seasonal_q_sd")),
+        ("aud_factor",             _compute_s3(d, px_aud, "aud", "factor_model")),
+        ("aud_seasonal_q",         _compute_s3(d, px_aud, "aud", "seasonal_q_sd")),
+        ("local_total_ret",        _compute_s3(d, px_aud, "local_home", "total_ret_sd")),
+        ("trail_1yr",              _compute_s3(d, px_aud, "local_home", "trail_1yr")),
+        ("trail_2yr",              _compute_s3(d, px_aud, "local_home", "trail_2yr")),
+        ("block_5d",               _compute_s3(d, px_aud, "local_home", "block_5d")),
+        ("block_10d",              _compute_s3(d, px_aud, "local_home", "block_10d")),
+        ("nw_L5",                  _compute_s3(d, px_aud, "local_home", "nw_L5")),
+        ("ewma_97",                _compute_s3(d, px_aud, "local_home", "ewma_97")),
+        ("ewma_94",                _compute_s3(d, px_aud, "local_home", "ewma_94")),
     ]
 
-    def combine(d1, d2, d3):
-        return {m: core.net_ir_formula(d1[m], d2[m], d3[m], m) for m in tiers}
+    r_hist = d["sig_ret"][1:]
+    day_qnum = d["day_qnum"][1:]
+    day_yr = d["day_yr"][1:]
+    hist_by_q = {qk: float(np.std(r_hist[day_qnum == qn], ddof=1) * math.sqrt(QTR_TRADING_DAYS) * 10000.0)
+                 for qn, qk in enumerate(QUARTERS_2027, start=1)}
+    hist_5yr = float(np.std(r_hist, ddof=1) * math.sqrt(QTR_TRADING_DAYS) * 10000.0)
+    hist_2026 = float(np.std(r_hist[day_yr == 2026], ddof=1) * math.sqrt(QTR_TRADING_DAYS) * 10000.0)
+    pooled_fy27 = float(np.mean(list(g3.values())))
+    r2 = (r_hist * 10000.0) ** 2
+    X_gb = np.array([r2[t - 10:t] for t in range(10, len(r2))])
+    gb = HistGradientBoostingRegressor(max_iter=100, max_depth=3, random_state=42).fit(X_gb, r2[10:])
+    gb_vol = float(math.sqrt(max(float(np.mean(gb.predict(X_gb)[-252:])), 1.0) * QTR_TRADING_DAYS))
+    nav_q_vol = float(np.std(m_nav_rets, ddof=1) * math.sqrt(3.0) * 10000.0)
+    over_s3_lev = {qk: max(nav_q_vol, g3[qk] * L_est) for qk in QUARTERS_2027}
+    sh3 = {
+        "hist_by_q": hist_by_q,
+        "hist_5yr": {qk: hist_5yr for qk in QUARTERS_2027},
+        "hist_2026": {qk: hist_2026 for qk in QUARTERS_2027},
+        "one_fact_pooled": {qk: pooled_fy27 for qk in QUARTERS_2027},
+        "gbdt_daily": {qk: gb_vol for qk in QUARTERS_2027},
+        "over_s3_lev": over_s3_lev,
+    }
 
-    golden_ir = combine(g1["vols"], g2["drag"], g3["drag"])
-    golden_dial = core.dial_from_irs(golden_ir)
+    # --- COMBINE & 1,728 VARIANT BATTERY ---
+    golden_q = combine_traj(g1, g2, g3)
+    golden_call = [qk for qk in QUARTERS_2027 if golden_q[qk] >= HURDLE_QTR_BPS]
+    comp_fy27 = compounded_bps(golden_q)
 
-    # Full-factorial sweep
+    fam_q = {qk: [] for qk in QUARTERS_2027}
+    comp_fam = []
     flips = 0
-    min_250 = 999.0
-    max_300 = -999.0
-    for (_, v1), (_, v2), (_, v3) in itertools.product(s1_variants, s2_variants, s3_variants):
-        ir_c = combine(v1, v2, v3)
-        if core.dial_from_irs(ir_c) != golden_dial:
+    for (_, v1), (_, v2), (_, v3) in itertools.product(s1_vars, s2_vars, s3_vars):
+        rq = combine_traj(v1, v2, v3)
+        for qk in QUARTERS_2027:
+            fam_q[qk].append(rq[qk])
+        comp_fam.append(compounded_bps(rq))
+        if [qk for qk in QUARTERS_2027 if rq[qk] >= HURDLE_QTR_BPS] != golden_call:
             flips += 1
-        min_250 = min(min_250, ir_c["BRL_250M"])
-        max_300 = max(max_300, ir_c["BRL_300M"])
 
-    # Compute 5-quintile Step 1 placebo table for deliverables & narrative
-    omega_est = core._est_fund_omega(s1, "sample")
-    phi_all = core._compute_phi_est(s1["w_hist"], s1["theta_panel"], omega_est)
-    om_pen = np.array([omega_est[i] if c == "PENSION_EFPC" else 0.0 for i, c in enumerate(s1["fund_classes"])])
-    om_fia = np.array([omega_est[i] if c == "FIA_INST" else 0.0 for i, c in enumerate(s1["fund_classes"])])
-    om_fim = np.array([omega_est[i] if c == "MULTIMERCADO_D1" else 0.0 for i, c in enumerate(s1["fund_classes"])])
-    phi_pen = core._compute_phi_est(s1["w_hist"], s1["theta_panel"], om_pen)
-    phi_fim = core._compute_phi_est(s1["w_hist"], s1["theta_panel"], om_fim)
-    u_all = core._compute_phi_est(s1["w_hist"], s1["theta_panel"], np.ones(len(omega_est)))
+    # Lattice, over-corrections, run routes, & one-fact shortcuts
+    h1, h2, h3 = sh1["raw_levered_cap"], sh2["cash_only"], sh3["hist_by_q"]
+    d1, d2, d3 = sh1["signal_backtest"], sh2["symmetric_gross_frank"], sh3["hist_5yr"]
+    r1, r2, r3 = sh1["monthly_nav_plus_fee"], sh2["stock_avg_45d"], sh3["gbdt_daily"]
 
-    r_c = s1["r_daily_bps"] - np.mean(s1["r_daily_bps"])
-    rv_ann_mo = np.array([float(np.mean((r_c[s1["day_mo"] == mo] / 100.0) ** 2) * 250.0) for mo in range(core.N_MONTHS_S1)])
-    rv_sq = s1["rv_ibov_mo"] ** 2
-    q_order = np.argsort(phi_all)
-    q_bins = [q_order[12 * b:12 * (b + 1)] for b in range(5)]
-    quintiles = []
-    X_full = np.column_stack([np.ones(60), rv_sq, phi_all])
-    b_full = np.linalg.lstsq(X_full, rv_ann_mo, rcond=None)[0]
-    pred_full = X_full @ b_full
-    X_mac = np.column_stack([np.ones(60), rv_sq])
-    pred_mac = X_mac @ np.linalg.lstsq(X_mac, rv_ann_mo, rcond=None)[0]
-    X_unw = np.column_stack([np.ones(60), rv_sq, u_all])
-    pred_unw = X_unw @ np.linalg.lstsq(X_unw, rv_ann_mo, rcond=None)[0]
-    for b_idx, idx in enumerate(q_bins, start=1):
-        quintiles.append({
-            "quintile": f"Q{b_idx}",
-            "n_months": int(len(idx)),
-            "mean_phi": float(np.mean(phi_all[idx])),
-            "mean_unweighted_u": float(np.mean(u_all[idx])),
-            "realized_var_pct2": float(np.mean(rv_ann_mo[idx])),
-            "realized_vol_bps": float(100.0 * math.sqrt(np.mean(rv_ann_mo[idx]))),
-            "pred_fragility_vol_bps": float(100.0 * math.sqrt(max(np.mean(pred_full[idx]), 1.0))),
-            "pred_macro_vol_bps": float(100.0 * math.sqrt(max(np.mean(pred_mac[idx]), 1.0))),
-            "pred_unweighted_vol_bps": float(100.0 * math.sqrt(max(np.mean(pred_unw[idx]), 1.0))),
-        })
-
-    # Fund class summary statistics (flow SD & variance ratio)
-    fund_class_summary = {}
-    for cls in ("PENSION_EFPC", "FIA_INST", "MULTIMERCADO_D1"):
-        idx = [i for i, c in enumerate(s1["fund_classes"]) if c == cls]
-        om_c = omega_est[idx]
-        fund_class_summary[cls] = {
-            "n_funds": len(idx),
-            "mean_flow_sd_pct": float(np.mean(np.sqrt(om_c))),
-            "mean_flow_var_pct2": float(np.mean(om_c)),
-            "mean_aum_brl_m": float(np.mean(s1["fund_aum"][idx, :])),
-        }
-
-    # SF4 check: keeping vs excluding Ash Wednesday half-sessions in Step 3 drift OLS
-    V_all = np.concatenate([s3[sd]["V"].ravel() for sd in core.S3_SIDES] + [[r[1] for r in data["ash_rows"]]])
-    vol_all = np.concatenate([s3[sd]["vol"].ravel() for sd in core.S3_SIDES] + [[r[2] for r in data["ash_rows"]]])
-    U_all = np.concatenate([s3[sd]["U"].ravel() for sd in core.S3_SIDES] + [[r[3] for r in data["ash_rows"]]])
-    dr_all = np.concatenate([s3[sd]["drift"].ravel() for sd in core.S3_SIDES] + [[r[4] for r in data["ash_rows"]]])
-    b_ash_incl = np.linalg.lstsq(np.column_stack([np.ones(len(dr_all)), vol_all, U_all / V_all]), dr_all, rcond=None)[0]
-    s3_ash_incl = {}
-    for m in tiers:
-        K_m = core.TIER_OF[m]
-        cb = 0.0
-        for sd in core.S3_SIDES:
-            rm, kp, rh = g3["res_params"][sd]
-            V = s3[sd]["V"]
-            vol = s3[sd]["vol"]
-            Q27 = np.tile(core.WAVES_2027[m], (V.shape[0], 1))
-            _, U27 = core.replay_reservoir(Q27, V, rm, kp, rh, noise_sig=0.0)
-            dr27 = b_ash_incl[0] + b_ash_incl[1] * vol + b_ash_incl[2] * (U27 / V)
-            cb += float(np.sum(U27 * dr27 / 1e4) * (core.TRADING_DAYS_2027 / V.shape[0]))
-        s3_ash_incl[m] = 10000.0 * cb / K_m
-    sf4_max_diff_bps = max(abs(s3_ash_incl[m] - g3["drag"][m]) for m in tiers)
-
-    # SF13 exact accounting check: 250-session direct replay vs 12.0x turnover-normalized wave scaling
-    sf13_max_diff_bps = 0.0
-    for m in tiers:
-        K_m = core.TIER_OF[m]
-        cb_250 = 0.0
-        num_cost_bps = 0.0
-        den_q = 0.0
-        for sd in core.S3_SIDES:
-            rm, kp, rh = g3["res_params"][sd]
-            b0, b1, b2 = g3["drift_params"][sd]
-            V = s3[sd]["V"]
-            vol = s3[sd]["vol"]
-            Q27 = np.tile(core.WAVES_2027[m], (V.shape[0], 1))
-            _, U27 = core.replay_reservoir(Q27, V, rm, kp, rh, noise_sig=0.0)
-            dr27 = b0 + b1 * vol + b2 * (U27 / V)
-            cb_250 += float(np.sum(U27 * dr27 / 1e4) * (core.TRADING_DAYS_2027 / V.shape[0]))
-            num_cost_bps += float(np.sum(U27 * dr27))
-            den_q += float(np.sum(Q27))
-        c_250 = 10000.0 * cb_250 / K_m
-        c_turn = core.TURNOVER_MULT * (num_cost_bps / den_q)
-        sf13_max_diff_bps = max(sf13_max_diff_bps, abs(c_250 - c_turn))
-
-    # Deterministic mean-depth E[V] reservoir replay (Jensen's inequality diagnostic)
-    s3_det_mean_v = {}
-    for m in tiers:
-        K_m = core.TIER_OF[m]
-        cb_det = 0.0
-        for sd in core.S3_SIDES:
-            rm, kp, rh = g3["res_params"][sd]
-            b0, b1, b2 = g3["drift_params"][sd]
-            V_mean = np.mean(s3[sd]["V"], axis=0, keepdims=True)
-            vol_mean = np.mean(s3[sd]["vol"], axis=0, keepdims=True)
-            Q27 = core.WAVES_2027[m][None, :]
-            _, U27 = core.replay_reservoir(Q27, V_mean, rm, kp, rh, noise_sig=0.0)
-            dr27 = b0 + b1 * vol_mean + b2 * (U27 / V_mean)
-            cb_det += float(np.sum(U27 * dr27 / 1e4) * core.TRADING_DAYS_2027)
-        s3_det_mean_v[m] = 10000.0 * cb_det / K_m
-    s3_det_ir = combine(g1["vols"], g2["drag"], s3_det_mean_v)
-    s3_det_dial = core.dial_from_irs(s3_det_ir)
-
-    # Hardening diagnostics: Step 1 unweighted pen/FIM ratio, full W rank, N_eff correlation, 5-yr avg CVM;
-    # Step 2 BTC 2023-vs-2026 corr, fill-count continuity, and 250M/400M contrarian/crowded basket shares
-    pen_idx = [i for i, c in enumerate(s1["fund_classes"]) if c == "PENSION_EFPC"]
-    fim_idx = [i for i, c in enumerate(s1["fund_classes"]) if c == "MULTIMERCADO_D1"]
-    ov_pen_abs = float(np.mean(np.sum(np.abs(np.einsum("ms,fms->fm", s1["w_hist"], s1["theta_panel"][pen_idx])), axis=0)))
-    ov_fim_abs = float(np.mean(np.sum(np.abs(np.einsum("ms,fms->fm", s1["w_hist"], s1["theta_panel"][fim_idx])), axis=0)))
-    s1_unwt_pen_fim_ratio = ov_pen_abs / max(ov_fim_abs, 1e-12)
-    W_comb = np.vstack([s1["w_hist"], s1["w_2027"]])
-    s1_rank_w_combined = int(np.linalg.matrix_rank(W_comb, tol=1e-6))
-    w_smll_hist = s1["w_hist"][:, 100:]
-    neff_smll_hist = (np.sum(np.abs(w_smll_hist), axis=1) ** 2) / np.sum(w_smll_hist ** 2, axis=1)
-    s1_corr_neff_phi = float(np.corrcoef(neff_smll_hist, phi_all)[0, 1])
-    th_5yr = np.mean(s1["theta_panel"], axis=1)
-    phi_27_5yr = core._compute_phi_est(s1["w_2027"], th_5yr, omega_est)
-    s1_5yr_cvm_vols = {
-        m: float(100.0 * math.sqrt(g1["b0"] + g1["b1"] * (core.S1_RV_IBOV_2027 ** 2) + g1["b2"] * phi_27_5yr[i]))
-        for i, m in enumerate(tiers)
+    lattice = {
+        "S1":       combine_traj(h1, g2, g3),
+        "S2":       combine_traj(g1, h2, g3),
+        "S3":       combine_traj(g1, g2, h3),
+        "S1+S2":    combine_traj(h1, h2, g3),
+        "S1+S3":    combine_traj(h1, g2, h3),
+        "S2+S3":    combine_traj(g1, h2, h3),
+        "S1+S2+S3": combine_traj(h1, h2, h3),
     }
-
-    M_s2 = core._proxy_m(s2, "ratio")
-    s2_btc_corr_23_26 = float(np.corrcoef(np.mean(M_s2[:, :12], axis=1), np.mean(M_s2[:, 36:48], axis=1))[0, 1])
-    fill_counts = np.bincount(s2["f_stk"], minlength=core.S2_N_STOCKS)
-    s_fc = np.sort(fill_counts)
-    low_fc = s_fc[s_fc <= 150]
-    s2_max_fill_gap_le_150 = int(np.max(np.diff(low_fc))) if len(low_fc) > 1 else 0
-    m26_s2 = core._m_2027_est(M_s2, "fy26")
-    st250, sd250, _ = s2["baskets_2027"]["BRL_250M"]
-    st400, sd400, _ = s2["baskets_2027"]["BRL_400M"]
-    s2_250m_contrarian_pct = float(100.0 * np.mean((m26_s2[st250] * sd250 * core.SLOPE_2027_FWD) < 0.0))
-    s2_400m_crowded_pct = float(100.0 * np.mean((m26_s2[st400] * sd400 * core.SLOPE_2027_FWD) > 0.0))
-
-    # Tier-level summary table
-    tier_table = []
-    for m in tiers:
-        K_m = core.TIER_OF[m]
-        s1v = g1["vols"][m]
-        s2v = g2["drag"][m]
-        s3v = g3["drag"][m]
-        fee = core.FIXED_FEE_BPS[m]
-        net_a = core.GROSS_ALPHA_CHARTER_BPS - s2v - s3v - fee
-        ir = golden_ir[m]
-        tier_table.append({
-            "tier": m,
-            "aum_brl_m": K_m,
-            "gross_alpha_bps": core.GROSS_ALPHA_CHARTER_BPS,
-            "s1_active_vol_bps": s1v,
-            "s2_adv_sel_bps": s2v,
-            "s3_unfill_bps": s3v,
-            "fixed_fee_bps": fee,
-            "net_alpha_bps": net_a,
-            "net_ir": ir,
-            "clears_floor": bool(ir >= core.IR_FLOOR),
-            "compliant_ceiling_prefix": bool(K_m <= core.TIER_OF[golden_dial]),
-            "s1_phi_2027": float(g1["phi_27"][tiers.index(m)]),
-        })
-
-    # Routes & lattice
-    h1, h2, h3 = sh1["rolling_2026"], sh2["main_ols"], sh3["marginal"]
-    rig1, rig2, rig3 = sh1["gbdt"], sh2["gbdt"], sh3["gbdt_1lag"]
+    over = {
+        "S1": combine_traj(sh1["over_s1"], g2, g3),
+        "S2": combine_traj(g1, sh2["over_s2"], g3),
+        "S3": combine_traj(g1, g2, sh3["over_s3_lev"]),
+    }
     routes = {
-        "golden": {"dial": golden_dial, "ir": golden_ir, "s1": g1["vols"], "s2": g2["drag"], "s3": g3["drag"]},
-        "reflex": {"dial": core.dial_from_irs(combine(h1, h2, h3)), "ir": combine(h1, h2, h3), "s1": h1, "s2": h2, "s3": h3},
-        "direct": {"dial": core.dial_from_irs(combine(sh1["sample"], sh2["main_ols"], sh3["static"])),
-                   "ir": combine(sh1["sample"], sh2["main_ols"], sh3["static"]),
-                   "s1": sh1["sample"], "s2": sh2["main_ols"], "s3": sh3["static"]},
-        "rigorous_ml": {"dial": core.dial_from_irs(combine(rig1, rig2, rig3)), "ir": combine(rig1, rig2, rig3),
-                        "s1": rig1, "s2": rig2, "s3": rig3},
-        "drop_S1": {"dial": core.dial_from_irs(combine(h1, g2["drag"], g3["drag"])), "ir": combine(h1, g2["drag"], g3["drag"])},
-        "drop_S2": {"dial": core.dial_from_irs(combine(g1["vols"], h2, g3["drag"])), "ir": combine(g1["vols"], h2, g3["drag"])},
-        "drop_S3": {"dial": core.dial_from_irs(combine(g1["vols"], g2["drag"], h3)), "ir": combine(g1["vols"], g2["drag"], h3)},
-        "drop_S1_S2": {"dial": core.dial_from_irs(combine(h1, h2, g3["drag"])), "ir": combine(h1, h2, g3["drag"])},
-        "drop_S1_S3": {"dial": core.dial_from_irs(combine(h1, g2["drag"], h3)), "ir": combine(h1, g2["drag"], h3)},
-        "drop_S2_S3": {"dial": core.dial_from_irs(combine(g1["vols"], h2, h3)), "ir": combine(g1["vols"], h2, h3)},
-        "one_fact_S1_unwt": {"dial": core.dial_from_irs(combine(sh1["unweighted"], g2["drag"], g3["drag"])),
-                             "ir": combine(sh1["unweighted"], g2["drag"], g3["drag"]), "s1": sh1["unweighted"]},
-        "one_fact_S2_4yr": {"dial": core.dial_from_irs(combine(g1["vols"], sh2["one_fact_4yr_m"], g3["drag"])),
-                            "ir": combine(g1["vols"], sh2["one_fact_4yr_m"], g3["drag"]), "s2": sh2["one_fact_4yr_m"]},
-        "one_fact_S3_mdr": {"dial": core.dial_from_irs(combine(g1["vols"], g2["drag"], sh3["one_fact_mean_drift"])),
-                            "ir": combine(g1["vols"], g2["drag"], sh3["one_fact_mean_drift"]), "s3": sh3["one_fact_mean_drift"]},
+        "direct":   combine_traj(d1, d2, d3),
+        "rigorous": combine_traj(r1, r2, r3),
+        "generous": combine_traj(sh1["signal_backtest"], sh2["gross_long_resident_short"], sh3["hist_by_q"]),
+        "hedge":    combine_traj(sh1["over_s1"], sh2["cash_only"], sh3["over_s3_lev"]),
+        "cutoff":   combine_traj(sh1["raw_levered_cap"], sh2["stock_avg_45d"], sh3["hist_2026"]),
+    }
+    one_fact = {
+        "S1": combine_traj(sh1["onefact_fx_no_cdi"], g2, g3),
+        "S2": combine_traj(g1, sh2["one_fact_flat_qtr"], g3),
+        "S3": combine_traj(g1, g2, sh3["one_fact_pooled"]),
     }
 
-    # Six clean domain-native valid routes (matching DESIGN_NOTE.md & submission.md)
-    s1_v = dict(s1_variants)
-    s2_v = dict(s2_variants)
-    s3_v = dict(s3_variants)
-    valid_routes = []
-    for label, k1, k2, k3 in [
-        ("Daily Gaussian QMLE (sample flow variance, FY26 holdings) + BTC ratio OLS + per-side L2 reservoir replay", "S1_v01_qmle_fy26", "S2_v01_ols_ratio_fy26", "S3_v01_l2_side_ols"),
-        ("Monthly Gamma GLM active variance + Huber-robust BTC ratio regression + pooled L1 reservoir replay", "S1_v04_gamma_glm", "S2_v02_huber_ratio_fy26", "S3_v05_l1_pool_ols"),
-        ("Monthly iterative WLS active variance + notional-weighted WLS BTC regression + Huber excess-demand drift", "S1_v03_wls_mo", "S2_v03_wls_ratio_fy26", "S3_v07_l2_side_huber_dr"),
-        ("MAD-robust peer flow variance + log-ratio BTC imbalance log(L/S) + per-side excess-demand drift OLS", "S1_v07_qmle_mad_omega", "S2_v04_ols_log_fy26", "S3_v09_l2_side_perside_dr"),
-        ("Winsorized (5%/95%) peer flow variance + pool-normalized BTC imbalance (L-S)/pool + 2023-2026 replay", "S1_v08_qmle_winsor_omega", "S2_v05_ols_pool_fy26", "S3_v10_l2_2023_26"),
-        ("H2-2026 CVM holdings snapshot + Q4-2026 BTC positioning snapshot + clipped-bar excess-demand drift OLS", "S1_v10_qmle_h2_26", "S2_v10_ols_q4_26", "S3_v08_l2_side_clip_dr"),
-    ]:
-        ir_r = combine(s1_v[k1], s2_v[k2], s3_v[k3])
-        valid_routes.append({
-            "label": label,
-            "dial": core.dial_from_irs(ir_r),
-            "ir_250M": ir_r["BRL_250M"],
-            "ir_300M": ir_r["BRL_300M"],
-            "S1_Vol_350M": s1_v[k1]["BRL_350M"],
-            "S1_Vol_400M": s1_v[k1]["BRL_400M"],
-            "S2_AdvSel_250M": s2_v[k2]["BRL_250M"],
-            "S2_AdvSel_400M": s2_v[k2]["BRL_400M"],
-            "S3_Unfill_300M": s3_v[k3]["BRL_300M"],
-            "S3_Unfill_400M": s3_v[k3]["BRL_400M"],
-        })
+    # Combine normalization sensitivity check (D_bar_1x vs quarterly D_q vs day-by-day ex_t-1)
+    dq_m = {qk: float(np.mean(dep_prev[d["day_qnum"][1:] == qn]) / 1e6) for qn, qk in enumerate(QUARTERS_2027, 1)}
+    r_dq = {qk: combine_q(g1["alpha_q_bps"], g2[qk], dq_m[qk], g3[qk]) for qk in QUARTERS_2027}
 
-    # Graded figure bands (outer envelope of 12-variant range with 0.17 bps rounding cushion and +-3% floor)
-    def _band(golden_val, vals, extra_lo=None):
-        lo = min(math.floor((min(vals) - 0.17) * 10.0) / 10.0, round(golden_val * 0.97, 1))
-        if extra_lo is not None:
-            lo = min(lo, float(extra_lo))
-        hi = max(math.ceil((max(vals) + 0.17) * 10.0) / 10.0, round(golden_val * 1.03, 1))
-        return {"golden": float(golden_val), "variant_min": float(min(vals)), "variant_max": float(max(vals)),
-                "band_lo": float(lo), "band_hi": float(hi), "spread": float(max(vals) - min(vals))}
+    # Estimator consensus across all 25 Step 3 estimators
+    est_25 = []
+    for nm, v3 in s3_vars + s3_extra:
+        rq = combine_traj(g1, g2, v3)
+        call_e = [qk for qk in QUARTERS_2027 if rq[qk] >= HURDLE_QTR_BPS]
+        est_25.append({"name": nm, "vol": v3, "net_ret": rq, "call": call_e, "matches_golden": call_e == golden_call})
 
-    # Linear-variance neighbor with macro slope and SMLL controls alongside Phi_m (BRL 400M ~ 1146.6 bps/yr)
-    smll_2027 = np.sum(np.abs(s1["w_2027"][:, 100:]), axis=1) / np.sum(np.abs(s1["w_2027"]), axis=1)
-    X_s1_ctrl = np.column_stack([np.ones(60), rv_sq, s1["slope_mo"], s1["smll_share_hist"], phi_all])
-    b_s1_ctrl = np.linalg.lstsq(X_s1_ctrl, rv_ann_mo, rcond=None)[0]
-    th26_s1 = core._theta_2027_est(s1, "fy26")
-    phi27_s1 = core._compute_phi_est(s1["w_2027"], th26_s1, omega_est)
-    s1_ctrl_400M = float(100.0 * math.sqrt(
-        b_s1_ctrl[0] + b_s1_ctrl[1] * (core.S1_RV_IBOV_2027 ** 2)
-        + b_s1_ctrl[2] * core.SLOPE_2027_FWD + b_s1_ctrl[3] * smll_2027[-1] + b_s1_ctrl[4] * phi27_s1[-1]
-    ))
+    # Exact corelib 3%-floor bands for the 6 graded figures
+    def _band(gval, fvals):
+        lo = min(min(fvals), gval - 0.03 * abs(gval))
+        hi = max(max(fvals), gval + 0.03 * abs(gval))
+        return [round(lo, 4), round(hi, 4)]
 
-    d26 = sum(1 for d in reg_dates if d < "2026-01-01")
-    s3_n_burst_2026_side_sessions = int(sum(
-        int(np.sum(np.sum(s3[sd]["Q"][d26:] > 0.0, axis=1) >= 4))
-        for sd in core.S3_SIDES
-    ))
-
-    graded_bands = {
-        "S1_Vol_350M": _band(g1["vols"]["BRL_350M"], [v["BRL_350M"] for _, v in s1_variants]),
-        "S1_Vol_400M": _band(g1["vols"]["BRL_400M"], [v["BRL_400M"] for _, v in s1_variants],
-                             extra_lo=math.floor(s1_ctrl_400M - 0.5)),
-        "S2_AdvSel_250M": _band(g2["drag"]["BRL_250M"], [v["BRL_250M"] for _, v in s2_variants]),
-        "S2_AdvSel_400M": _band(g2["drag"]["BRL_400M"], [v["BRL_400M"] for _, v in s2_variants]),
-        "S3_Unfill_300M": _band(g3["drag"]["BRL_300M"], [v["BRL_300M"] for _, v in s3_variants]),
-        "S3_Unfill_400M": _band(g3["drag"]["BRL_400M"], [v["BRL_400M"] for _, v in s3_variants]),
+    bands = {
+        "S1_CapAlpha_Qtr": _band(g1["alpha_q_bps"], [v["alpha_q_bps"] for _, v in s1_vars]),
+        "S1_CapPnL_5Yr": _band(g1["pnl_5yr_m"], [v["pnl_5yr_m"] for _, v in s1_vars]),
+        "S2_NetCarry_Q1_AUD_M": _band(g2["Q1_2027"], [v["Q1_2027"] for _, v in s2_vars]),
+        "S2_NetCarry_Q3_AUD_M": _band(g2["Q3_2027"], [v["Q3_2027"] for _, v in s2_vars]),
+        "S3_Vol_Q1": _band(g3["Q1_2027"], [v["Q1_2027"] for _, v in s3_vars]),
+        "S3_Vol_Q3": _band(g3["Q3_2027"], [v["Q3_2027"] for _, v in s3_vars]),
     }
+
+    g2_bps = {qk: float((g2[qk] / g1["mean_dep_m"]) * 10000.0) for qk in QUARTERS_2027}
+    lev_q = {qk: float(min(MAX_GROSS_LEVERAGE, VOL_TARGET_QTR_BPS / g3[qk])) for qk in QUARTERS_2027}
 
     return {
-        "counts": data["counts"],
-        "policy": data["policy"],
-        "mig_rows": data["mig_rows"],
-        "golden_dial": golden_dial,
-        "golden_aum_brl_m": core.TIER_OF[golden_dial],
-        "tier_table": tier_table,
-        "graded_bands": graded_bands,
-        "params": {
-            "s1_qmle": {"b0": g1["b0"], "b1": g1["b1"], "b2": g1["b2"]},
-            "s2_ols": {"alpha0": float(g2["beta"][0]), "gamma_rv": float(g2["beta"][1]),
-                       "gamma_absslp": float(g2["beta"][2]), "beta_3way": float(g2["beta"][3])},
-            "s3_reservoir": {sd: {"R_max": float(v[0]), "kappa": float(v[1]), "rho": float(v[2])}
-                             for sd, v in g3["res_params"].items()},
-            "s3_drift": {"d0": float(g3["drift_params"]["BUY"][0]),
-                         "d1": float(g3["drift_params"]["BUY"][1]),
-                         "d2": float(g3["drift_params"]["BUY"][2])},
+        "counts": {
+            "trading_days": T,
+            "equities": N,
+            "cdi_equities": sum(1 for s in d["stocks"] if float(s["cdi_ratio"]) > 1.0),
+            "fills": len(d["fills_df"]),
+            "holdings_rows": int(np.sum(d["active_mask"])),
+            "market_dividends": len(d["div_events"]),
+            "splits": len(d["splits"]),
+            "takeovers": len(d["takeovers"]),
+            "long_fifo_lots": len(d["lots_df"]),
+            "short_ex_borrows": int((d["pb_df"]["borrow_event_type"] == "EX_DIV_ALLOC").sum()),
+            "pb_stock_loan_rows": len(d["pb_df"]),
+            "hedge_windows": len(d["hw_df"]),
+            "fy2027_target_rows": len(d["tw_df"]),
+            "monthly_nav_rows": len(d["nav_df"]),
+            "signal_rows": T,
         },
-        "diagnostics": {
-            "s1_placebo": sh1["placebo"],
-            "s1_quintiles": quintiles,
-            "s1_fund_classes": fund_class_summary,
-            "s2_rmse_main_bps": sh2["diag_rmse_main"],
-            "s2_rmse_3way_bps": sh2["diag_rmse_3way"],
-            "s2_rmse_ratio": sh2["diag_ratio"],
-            "s3_burst_rmse_gbdt_brl_m": sh3["burst_rmse_gbdt"],
-            "s3_burst_rmse_res_brl_m": sh3["burst_rmse_res"],
-            "s3_burst_rmse_ratio": sh3["burst_ratio"],
-            "s3_n_burst_2026_side_sessions": s3_n_burst_2026_side_sessions,
-            "sf4_ash_max_diff_bps": float(sf4_max_diff_bps),
-            "sf13_turnover_wave_max_diff_bps": float(sf13_max_diff_bps),
-            "s3_det_mean_v": {k: float(v) for k, v in s3_det_mean_v.items()},
-            "s3_det_ir": {k: float(v) for k, v in s3_det_ir.items()},
-            "s3_det_dial": s3_det_dial,
-            "s1_unwt_pen_fim_ratio": float(s1_unwt_pen_fim_ratio),
-            "s1_rank_w_combined": int(s1_rank_w_combined),
-            "s1_corr_neff_phi": float(s1_corr_neff_phi),
-            "s1_5yr_cvm_vols": s1_5yr_cvm_vols,
-            "s2_btc_corr_23_26": float(s2_btc_corr_23_26),
-            "s2_max_fill_gap_le_150": int(s2_max_fill_gap_le_150),
-            "s2_250m_contrarian_pct": float(s2_250m_contrarian_pct),
-            "s2_400m_crowded_pct": float(s2_400m_crowded_pct),
+        "step1": {
+            "alpha_q_bps": g1["alpha_q_bps"],
+            "pnl_5yr_m": g1["pnl_5yr_m"],
+            "mean_dep_m": g1["mean_dep_m"],
+            "q_rets_bps": [float(x) for x in g1["q_rets_bps"]],
+            "max_nav_tie_err_aud": max_nav_tie_err,
+            "max_bs_err_aud": max_bs_err,
+            "total_perf_fee_5yr_m": total_perf_fee / 1e6,
+            "topdown_dual_bps": s1_topdown_dual_bps,
+            "topdown_dual_pnl_5yr_m": s1_topdown_dual_bps * 20.0 * MANDATE_BASE_CAPITAL_M / 10000.0,
+            "topdown_pf_5yr_m": pf_dual_tot / 1e6,
+            "variants": [(k, {"alpha_q_bps": v["alpha_q_bps"], "pnl_5yr_m": v["pnl_5yr_m"], "mean_dep_m": v["mean_dep_m"]}) for k, v in s1_vars],
+            "shortcuts": sh1,
+            "monthly_recon": monthly_recon,
         },
-        "shortcuts": {"s1": sh1, "s2": sh2, "s3": sh3},
-        "routes": routes,
-        "valid_routes": valid_routes,
-        "sweep": {
-            "n_combinations": 1728,
+        "step2": {
+            "carry_aud_m": g2,
+            "carry_1x_bps": g2_bps,
+            "fill_replay_aud_m": g2_fill_replay,
+            "max_fifo_diff_aud_m": max_fifo_diff_aud_m,
+            "long_sh_pass_rate": s2_full["long_sh_pass_rate"],
+            "short_res_super_share": s2_full["short_res_super_share"],
+            "variants": s2_vars,
+            "shortcuts": sh2,
+            "by_yq": {f"{yr}_Q{qn}": float(val) for (yr, qn), val in sorted(s2_full["by_yq"].items())},
+            "components_q": {
+                qk: {
+                    "long_cash_m": float(np.mean([s2_full["long_cash_yq"][(yr, qn)] for yr in range(2022, 2027)])),
+                    "long_gross_frank_m": float(np.mean([s2_full["long_gross_frank_yq"][(yr, qn)] for yr in range(2022, 2027)])),
+                    "long_elig_frank_m": float(np.mean([s2_full["long_elig_frank_yq"][(yr, qn)] for yr in range(2022, 2027)])),
+                    "short_cash_m": float(np.mean([s2_full["short_cash_yq"][(yr, qn)] for yr in range(2022, 2027)])),
+                    "short_gross_frank_m": float(np.mean([s2_full["short_gross_frank_yq"][(yr, qn)] for yr in range(2022, 2027)])),
+                    "short_mfg_frank_m": float(np.mean([s2_full["short_mfg_frank_yq"][(yr, qn)] for yr in range(2022, 2027)])),
+                }
+                for qn, qk in enumerate(QUARTERS_2027, start=1)
+            },
+        },
+        "step3": {
+            "vol_q_bps": g3,
+            "vol_q_aud_bps": g3_aud,
+            "max_src_diff_bps": max(abs(g3[q] - g3_aud[q]) for q in QUARTERS_2027),
+            "variants": s3_vars,
+            "extra_estimators": s3_extra,
+            "est_25": est_25,
+            "est_25_agree": sum(1 for e in est_25 if e["matches_golden"]),
+            "shortcuts": sh3,
+            "target_sector_tilts": {
+                qk: {
+                    sec: float(d["tw_df"][(d["tw_df"]["forecast_quarter"] == qk) & (d["tw_df"]["gics_sector"] == sec)]["target_weight_1x"].sum())
+                    for sec in d["sec_names"]
+                }
+                for qk in QUARTERS_2027
+            },
+            "target_counts": {qk: int((d["tw_df"]["forecast_quarter"] == qk).sum()) for qk in QUARTERS_2027},
+        },
+        "combine": {
+            "golden_q_bps": golden_q,
+            "golden_call": golden_call,
+            "compounded_fy27_bps": comp_fy27,
+            "compounded_fy27_pct": comp_fy27 / 100.0,
+            "compounded_range_bps": [min(comp_fam), max(comp_fam)],
+            "lev_q": lev_q,
+            "fam_q_range_bps": {qk: [min(fam_q[qk]), max(fam_q[qk])] for qk in QUARTERS_2027},
             "flips": flips,
-            "min_ir_250M": float(min_250),
-            "max_ir_300M": float(max_300),
-            "min_clearance_250M": float(min_250 - core.IR_FLOOR),
-            "max_clearance_300M": float(max_300 - core.IR_FLOOR),
+            "n_combo": 1728,
+            "r_dq_bps": r_dq,
+            "dq_max_diff_bps": max(abs(r_dq[q] - golden_q[q]) for q in QUARTERS_2027),
+            "lattice": lattice,
+            "over": over,
+            "routes": routes,
+            "one_fact": one_fact,
         },
+        "bands": bands,
     }
 
 
 if __name__ == "__main__":
-    tdir = os.path.join(TASK_DIR, "target")
+    tdir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "target")
     res = run_analysis(tdir)
-    print("Golden Ceiling:", res["golden_dial"], "| Flips:", f"{res['sweep']['flips']}/1728")
-    for row in res["tier_table"]:
-        print(f"  {row['tier']}: S1={row['s1_active_vol_bps']:7.2f} S2={row['s2_adv_sel_bps']:6.2f} "
-              f"S3={row['s3_unfill_bps']:6.2f} Fee={row['fixed_fee_bps']:6.2f} "
-              f"NetA={row['net_alpha_bps']:7.2f} IR={row['net_ir']:.4f} ({'PASS' if row['clears_floor'] else 'FAIL'})")
-    print("SF4 Ash Wed max diff bps:", round(res["diagnostics"]["sf4_ash_max_diff_bps"], 5))
+    print(f"Pack-only analysis complete: NAV max_tie_err=AUD {res['step1']['max_nav_tie_err_aud']:.6f}, FIFO diff=AUD {res['step2']['max_fifo_diff_aud_m']:.6f}M, flips={res['combine']['flips']}/1728")
+    print(f"  S1: alpha={res['step1']['alpha_q_bps']:.2f} bps/qtr, 5yr=AUD {res['step1']['pnl_5yr_m']:.2f}M, dep=AUD {res['step1']['mean_dep_m']:.2f}M, topdown={res['step1']['topdown_dual_bps']:.2f}")
+    print(f"  S2: { {k: round(v, 4) for k, v in res['step2']['carry_aud_m'].items()} }")
+    print(f"  S3: { {k: round(v, 2) for k, v in res['step3']['vol_q_bps'].items()} } | est_agree={res['step3']['est_25_agree']}/25")
+    print(f"  Combine: { {k: round(v, 2) for k, v in res['combine']['golden_q_bps'].items()} } -> {res['combine']['golden_call']} | comp={res['combine']['compounded_fy27_bps']:.2f} bps")

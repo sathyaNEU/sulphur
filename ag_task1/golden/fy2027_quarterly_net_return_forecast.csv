@@ -1,0 +1,6 @@
+period,projected_net_return_bps,projected_net_return_pct,uncertainty_low_bps,uncertainty_high_bps,hurdle_bps,margin_vs_hurdle_bps,hurdle_status,reconciled_1x_capital_alpha_bps,mean_deployed_1x_capital_aud_m,net_franking_carry_aud_m,net_franking_carry_1x_bps,target_portfolio_vol_1x_bps,gross_exposure_multiple,fixed_mgmt_fee_bps
+Q1_2027,145.46,1.4546,139.28,149.78,195.00,-49.54,FAIL,247.87,358.73,-1.0435,-29.09,478.31,0.8363,37.50
+Q2_2027,219.47,2.1947,212.10,232.62,195.00,24.47,CLEAR,247.87,358.73,-0.8293,-23.12,349.84,1.1434,37.50
+Q3_2027,151.15,1.5115,142.25,157.02,195.00,-43.85,FAIL,247.87,358.73,-1.7419,-48.56,422.60,0.9465,37.50
+Q4_2027,175.54,1.7554,168.65,182.61,195.00,-19.46,FAIL,247.87,358.73,-0.2807,-7.83,450.70,0.8875,37.50
+FY2027_COMPOUNDED,709.59,7.0959,683.10,739.95,,,SOLE_CLEAR_Q2_2027,247.87,358.73,-3.8955,-108.59,,,150.00

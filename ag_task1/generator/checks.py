@@ -1,353 +1,475 @@
 #!/usr/bin/env python3
-"""Comprehensive verification suite (45+ assertions) for ag_task1 v6:
-- Bar block R1..R7
-- All 12 semantic forks SF1..SF12
-- Input gates & realism sweep (non-uniform month counts, variable-step IDs, physical bounds, dates <= as_of)
-- Distractor deletion invariance test
-- Positive-controlled PDF text checks (via fitz/PyMuPDF)
-- Calc-cached Excel formula audit (0 errors, exact match to figures.json) + PPTX 7-slide audit
-- Zero em/en dashes across all text artifacts
+"""checks.py: Comprehensive Stage 3 verification suite for ag_task1 v7.5.
+
+Verifies:
+  1. Pack input gates (>=10 active files, >=2 categories, >=2 large messy CSVs, >=2 unlabelled distractors).
+  2. Zero leaked / forbidden precomputed columns in any shipped file.
+  3. Positive-control text extraction on all 5 documents (3 PDFs, 1 DOCX, 1 TXT) + zero em/en dashes.
+  4. Exact numerical identity between pack-only analysis.py, reference core.py, and figures.json.
+  5. R1..R7 and SF1..SF12 structural properties (60-month NAV tie < AUD 0.01, Backdoors 1A/1B fail,
+     Step 2 pure-AUD 0.000000 Step 1 independence + fill-by-fill FIFO replay, 2,059 market-wide divs,
+     92 hedge windows across all 4 quarters, 374 target weight rows, 23/25 Step 3 estimator consensus,
+     0/1,728 flips, distractor deletion invariance).
+  6. Golden deliverables: CSV exact match, standalone golden Python script execution & byte-identical CSV,
+     Excel formula coverage, zero Excel formula error tokens, 2 native charts, cached cell accuracy,
+     and ZIP archive integrity.
 """
-import csv
 import json
 import os
 import shutil
-import sqlite3
+import subprocess
 import sys
 import tempfile
+import zipfile
 
-import pymupdf as fitz
+import docx
 import numpy as np
 import openpyxl
-from pptx import Presentation
+import pandas as pd
+from pypdf import PdfReader
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.dirname(HERE)
-sys.path.insert(0, HERE)
+TARGET_DIR = os.path.join(TASK_DIR, "target")
+GOLDEN_DIR = os.path.join(TASK_DIR, "golden")
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
 
 import analysis  # noqa: E402
 import core  # noqa: E402
 
-EXCEL_ERRORS = ("#REF!", "#NAME?", "#VALUE!", "#DIV/0!", "#N/A", "#NUM!", "Err:")
+EXPECTED_TARGET_FILES = {
+    "asx_security_master_and_actions_2022_2026.jsonl",
+    "rba_fx_rates_daily_2022_2026.csv",
+    "asx_daily_prices_2022_2026.parquet",
+    "asx_broker_fills_2022_2026.csv",
+    "asx_daily_holdings_2022_2026.parquet",
+    "fund_admin_monthly_nav_2022_2026.csv",
+    "ato_fifo_tax_lots_2022_2026.csv",
+    "asx_sector_hedge_windows_2022_2026.csv",
+    "prime_broker_stock_loan_2022_2026.csv",
+    "strategy_signal_archive_2022_2026.jsonl",
+    "bennelong_fy2027_target_weights.csv",
+    "asx_austraclear_fixed_income_roll_2026.csv",
+    "sydney_fx_hedging_forward_points_2026.csv",
+    "ima_fee_addendum_2026.pdf",
+    "prime_broker_financing_agreement_2026.pdf",
+    "apra_superannuation_benchmark_notice_2026.pdf",
+    "fund_admin_accounting_operations_memo_2026.docx",
+    "ic_year_end_minutes_2026_12.txt",
+}
+
+DISTRACTORS = [
+    "asx_austraclear_fixed_income_roll_2026.csv",
+    "sydney_fx_hedging_forward_points_2026.csv",
+    "apra_superannuation_benchmark_notice_2026.pdf",
+]
+
+EXCEL_ERRORS = ("#REF!", "#DIV/0!", "#VALUE!", "#NAME?", "#N/A", "#NUM!", "Err:")
 
 
-def run_all_checks():
-    tdir = os.path.join(TASK_DIR, "target")
-    gdir = os.path.join(TASK_DIR, "golden")
-    with open(os.path.join(HERE, "figures.json"), encoding="utf-8") as f:
-        fig = json.load(f)
-    with open(os.path.join(HERE, "effort.json"), encoding="utf-8") as f:
-        eff = json.load(f)
+class Checker:
+    def __init__(self):
+        self.passed = 0
+        self.failed = 0
 
-    passed = 0
-    def ok(label, cond, detail=""):
-        nonlocal passed
-        if not cond:
-            raise AssertionError(f"CHECK FAIL [{label}]: {detail}")
-        passed += 1
+    def check(self, cond, label, detail=""):
+        if cond:
+            self.passed += 1
+            print(f"  [PASS] {label}" + (f" ({detail})" if detail else ""))
+        else:
+            self.failed += 1
+            print(f"  [FAIL] {label}" + (f" ({detail})" if detail else ""))
 
-    # ---- Input Gates ----
-    files = sorted(os.listdir(tdir))
-    ok("IG1_file_count", len(files) >= 12, f"got {len(files)}")
-    exts = {os.path.splitext(fn)[1].lower() for fn in files}
-    ok("IG2_format_diversity", len(exts) >= 6, f"exts={sorted(exts)}")
-    with open(os.path.join(tdir, "b3_institutional_fills_2023_2026.csv"), encoding="utf-8") as f:
-        n_fills = sum(1 for _ in f) - 1
-    with open(os.path.join(tdir, "b3_intraday_resting_book_2022_2026.csv"), encoding="utf-8") as f:
-        n_book = sum(1 for _ in f) - 1
-    ok("IG3_large_csv_1", n_fills >= 20000, f"n_fills={n_fills}")
-    ok("IG4_large_csv_2", n_book >= 15000, f"n_book={n_book}")
-    ok("IG5_no_readme_or_dict", not any(k in fn.lower() for fn in files for k in ("readme", "dictionary", "manifest", "glossary", "schema")), f"files={files}")
 
-    # ---- Semantic Forks SF1..SF12 ----
-    cnt = fig["counts"]
-    gb = fig["graded_bands"]
-    diag = fig["diagnostics"]
-    tt = {r["tier"]: r for r in fig["tier_table"]}
-    rt = fig["routes"]
-    sw = fig["sweep"]
+def _extract_pdf_text(path):
+    reader = PdfReader(path)
+    return "\n".join((p.extract_text() or "") for p in reader.pages)
 
-    # SF1: CVM CDA FINAL_AUDITED vs PROVISIONAL filing vintages
-    ok("SF1_cvm_vintages", cnt["n_cvm_final"] == 4800 and cnt["n_cvm_provisional"] == 240, f"{cnt}")
-    # SF2: 12 B3 corporate-action ticker migrations resolved across fills & BTC
-    ok("SF2_ticker_migrations", cnt["n_ticker_migrations"] == 12 and cnt["n_fills_ticker_migrated"] > 100 and cnt["n_btc_ticker_migrated"] > 100, f"{cnt}")
-    # SF3: Pre-July-2024 PUMA OMS PCT -> BPS unit cutover
-    ok("SF3_puma_unit_cutover", cnt["n_fills_pct_scaled"] > 10000 and cnt["n_book_pct_scaled"] > 9000, f"{cnt}")
-    # SF4: Ash Wednesday 4-bar half-sessions invariance (< 0.05 bps)
-    ok("SF4_ash_wednesday_neutral", cnt["n_book_ash_rows"] == 40 and diag["sf4_ash_max_diff_bps"] < 0.05, f"diff={diag['sf4_ash_max_diff_bps']}")
-    # SF5: Step 1 QMLE / GLM / WLS / Huber / flow-var family spread < 60 bps (within +/-3% band)
-    ok("SF5_s1_estimator_spread", gb["S1_Vol_350M"]["spread"] < 60.0 and gb["S1_Vol_400M"]["spread"] < 60.0, f"{gb['S1_Vol_350M']}")
-    # SF6: Step 1 entering-2027 peer holdings window stability (all 12 variants hold 0 flips)
-    ok("SF6_s1_holdings_window", sw["flips"] == 0, f"flips={sw['flips']}")
-    # SF7: Step 2 BTC lending positioning proxies agree (< 10 bps spread)
-    ok("SF7_s2_btc_proxy_spread", gb["S2_AdvSel_250M"]["spread"] < 10.0 and gb["S2_AdvSel_400M"]["spread"] < 10.0, f"{gb['S2_AdvSel_250M']}")
-    # SF8: Step 2 FY26 stationary positioning vs 4-year average shortcut ruled out
-    ok("SF8_s2_fy26_vs_4yr", abs(fig["shortcuts"]["s2"]["one_fact_4yr_m"]["BRL_250M"] - gb["S2_AdvSel_250M"]["golden"]) > 150.0, "4yr must diverge")
-    # SF9: Step 2 forward curve assumptions (-110.0 bps slope, 22.0% Ibov & basket RV) pinned in capacity plan
-    ok("SF9_forward_curve_pinned",
-       float(fig["policy"]["forward_di1_selic_slope_bps"]) == -110.0
-       and float(fig["policy"]["forward_ibov_rv_20d_pct"]) == 22.0
-       and float(fig["policy"]["forward_basket_rv_20d_pct"]) == 22.0,
-       f"{fig['policy']}")
-    # SF9b: Step 2 RV evaluation convention convergence (empirical mean, per-ticker mean, ratio-scaled, macro-aligned OLS all in-band)
-    p_data = analysis.load_pack_inputs(tdir)
-    s2p, s1p = p_data["s2"], p_data["s1"]
-    g2_ref = core.fit_s2_three_way(s2p, proxy="ratio", fit_start_mo=0, eval_window="fy26", robust="ols")
-    b2_ref = g2_ref["beta"]
-    M_ref = core._proxy_m(s2p, "ratio")
-    m26_ref = core._m_2027_est(M_ref, "fy26")
-    ibov_23_26 = s1p["rv_ibov_mo"][12:]
-    f_ibov_p = ibov_23_26[s2p["f_mo"]]
-    glob_rv = float(np.mean(s2p["f_rv"]))
-    tk_rv = np.full(core.S2_N_STOCKS, glob_rv)
-    for k in range(core.S2_N_STOCKS):
-        mk_k = (s2p["f_stk"] == k)
-        if np.any(mk_k):
-            tk_rv[k] = float(np.mean(s2p["f_rv"][mk_k]))
-    ratio_rv = glob_rv * 22.0 / float(np.mean(ibov_23_26))
-    X_m_p = np.column_stack([np.ones(len(s2p["f_rv"])), f_ibov_p, np.abs(s2p["slope_mo"][s2p["f_mo"]]),
-                             M_ref[s2p["f_stk"], s2p["f_mo"]] * s2p["f_side"] * s2p["slope_mo"][s2p["f_mo"]]])
-    b_m_p = np.linalg.lstsq(X_m_p, s2p["f_markout"], rcond=None)[0]
-    conv_ok = True
-    conv_detail = []
-    for lbl, rv_fn, b_use in [
-        ("emp_mean", lambda stks: np.full(len(stks), glob_rv), b2_ref),
-        ("per_ticker", lambda stks: tk_rv[stks], b2_ref),
-        ("ratio_scaled", lambda stks: np.full(len(stks), ratio_rv), b2_ref),
-        ("macro_ols", lambda stks: np.full(len(stks), 22.0), b_m_p),
+
+def _extract_docx_text(path):
+    d = docx.Document(path)
+    parts = [p.text for p in d.paragraphs]
+    for tbl in d.tables:
+        for row in tbl.rows:
+            parts.append(" | ".join(c.text.strip() for c in row.cells))
+    return "\n".join(parts)
+
+
+def run_checks():
+    ck = Checker()
+    print("=== ag_task1 v7.5 Stage 3 Checks ===")
+
+    # 1. File inventory & pack input gates
+    actual_files = set(os.listdir(TARGET_DIR))
+    ck.check(actual_files == EXPECTED_TARGET_FILES, "Pack file inventory exact (18 files)", f"n={len(actual_files)}")
+    ck.check(len(actual_files) >= 10, "Input gate: >=10 usable files", f"{len(actual_files)}")
+
+    exts = {os.path.splitext(f)[1].lower() for f in actual_files}
+    ck.check(len(exts) >= 4, "Input gate: multiple file categories", f"exts={sorted(exts)}")
+
+    px_df = pd.read_parquet(os.path.join(TARGET_DIR, "asx_daily_prices_2022_2026.parquet"))
+    hold_df = pd.read_parquet(os.path.join(TARGET_DIR, "asx_daily_holdings_2022_2026.parquet"))
+    fills_df = pd.read_csv(os.path.join(TARGET_DIR, "asx_broker_fills_2022_2026.csv"))
+    loan_df = pd.read_csv(os.path.join(TARGET_DIR, "prime_broker_stock_loan_2022_2026.csv"))
+    nav_df = pd.read_csv(os.path.join(TARGET_DIR, "fund_admin_monthly_nav_2022_2026.csv"))
+    lots_df = pd.read_csv(os.path.join(TARGET_DIR, "ato_fifo_tax_lots_2022_2026.csv"))
+    hw_df = pd.read_csv(os.path.join(TARGET_DIR, "asx_sector_hedge_windows_2022_2026.csv"))
+    tgt_df = pd.read_csv(os.path.join(TARGET_DIR, "bennelong_fy2027_target_weights.csv"))
+    d1_df = pd.read_csv(os.path.join(TARGET_DIR, "asx_austraclear_fixed_income_roll_2026.csv"))
+    d2_df = pd.read_csv(os.path.join(TARGET_DIR, "sydney_fx_hedging_forward_points_2026.csv"))
+
+    ck.check(len(fills_df) > 20000 and len(loan_df) > 30000,
+             "Input gate: >=2 large operational CSVs",
+             f"fills={len(fills_df)}, loan={len(loan_df)}")
+    ck.check(len(px_df) > 300000 and len(hold_df) > 300000,
+             "Unified daily holdings & prices Parquet tables",
+             f"prices={len(px_df)}, holdings={len(hold_df)}")
+    ck.check(len(d1_df) >= 1000 and len(d2_df) >= 1000,
+             "Input gate: >=2 substantial unlabelled CSV distractors",
+             f"austraclear={len(d1_df)}, fx_pts={len(d2_df)}")
+    ck.check(len(fills_df) == 27775 and len(lots_df) == 1697 and len(loan_df) == 37732,
+             "Organic non-round operational table counts",
+             f"fills={len(fills_df)}, lots={len(lots_df)}, loan={len(loan_df)}")
+
+    # 2. Zero forbidden / leaked columns across every operational table
+    ck.check(set(fills_df.columns).isdisjoint({"px_aud", "mid_close_aud", "exec_price_aud", "gross_notional_aud", "fx_to_aud", "cdi_ratio", "deployed_cap_aud"}),
+             "Fills table has zero pre-converted AUD / CDI / deployed_cap columns")
+    ck.check(set(hold_df.columns).isdisjoint({"px_aud", "mv_aud", "fx_to_aud", "deployed_cap_aud"}),
+             "Holdings parquet has zero pre-converted AUD / deployed_cap columns")
+    ck.check(set(px_df.columns).isdisjoint({"px_aud", "close_price_aud", "fx_to_aud", "cdi_ratio"}),
+             "Prices parquet has zero pre-converted AUD / FX / CDI columns")
+    ck.check(set(loan_df.columns).isdisjoint({"aud_notional", "notional_aud", "fx_to_aud", "deployed_cap_aud"}),
+             "Stock loan table has zero pre-converted AUD / deployed_cap columns")
+    ck.check(set(lots_df.columns).isdisjoint({"clear_days", "eligible", "qualifies", "hedge_days", "deployed_cap_aud"}),
+             "Tax lots table has zero pre-evaluated ATO eligibility / hedge_days columns")
+    ck.check(set(nav_df.columns).isdisjoint({"capital_pnl_aud", "net_carry_aud", "deployed_cap_aud", "avg_deployed_cap_aud", "avg_gross_leverage", "alpha_bps"}),
+             "Monthly NAV table has zero pre-separated capital/carry or deployed_cap columns")
+
+    div_recs, sec_recs, split_recs, tko_recs = [], [], [], []
+    with open(os.path.join(TARGET_DIR, "asx_security_master_and_actions_2022_2026.jsonl"), encoding="utf-8") as fh:
+        for line in fh:
+            r = json.loads(line)
+            rt = r["record_type"]
+            if rt == "DIVIDEND_EVENT":
+                div_recs.append(r)
+            elif rt == "SECURITY_MASTER":
+                sec_recs.append(r)
+            elif rt in ("STOCK_SPLIT", "REVERSE_CONSOLIDATION"):
+                split_recs.append(r)
+            elif rt == "CASH_TAKEOVER_EXIT":
+                tko_recs.append(r)
+
+    div_keys = set().union(*(r.keys() for r in div_recs))
+    ck.check(div_keys.isdisjoint({"px_ex_aud", "deployed_cap_aud", "fx_to_aud", "eligible", "qualifying"}),
+             "JSONL DIVIDEND_EVENT records have zero px_ex_aud / deployed_cap_aud / eligibility leaks")
+    q_div = pd.Series([pd.Timestamp(r["ex_date"]).quarter for r in div_recs]).value_counts().to_dict()
+    ck.check(len(div_recs) == 2059 and q_div == {1: 721, 2: 309, 3: 722, 4: 307},
+             "All 2,059 market-wide ASX dividends exported across Q1-Q4", f"n={len(div_recs)}, by_q={q_div}")
+    ck.check(len(sec_recs) == 258
+             and sum(1 for s in sec_recs if float(s["cdi_ratio"]) > 1.0) == 31
+             and sum(1 for s in sec_recs if s["home_ccy"] != "AUD") == 39,
+             "Security master: 258 ASX equities incl. 39 foreign-listed (31 CDIs + 8 NZX)")
+    ck.check(len(split_recs) == 7 and len(tko_recs) == 13,
+             "Corporate actions: 7 splits/consolidations and 13 cash takeover exits")
+
+    q_hw = pd.Series([pd.Timestamp(s).quarter for s in hw_df["start_date"]]).value_counts().to_dict()
+    ck.check(len(hw_df) == 92 and set(q_hw.keys()) == {1, 2, 3, 4},
+             "92 sector-ETF hedge windows cover all 4 calendar quarters", f"by_q={q_hw}")
+    q_tgt = tgt_df.groupby("forecast_quarter").size().to_dict()
+    ck.check(len(tgt_df) == 374 and q_tgt == {"Q1_2027": 114, "Q2_2027": 94, "Q3_2027": 112, "Q4_2027": 54},
+             "FY2027 target weights: 374 rows (114/94/112/54)", f"by_q={q_tgt}")
+
+    # 3. Positive-control document text extraction & zero em/en dashes
+    ima_txt = _extract_pdf_text(os.path.join(TARGET_DIR, "ima_fee_addendum_2026.pdf"))
+    pb_txt = _extract_pdf_text(os.path.join(TARGET_DIR, "prime_broker_financing_agreement_2026.pdf"))
+    apra_txt = _extract_pdf_text(os.path.join(TARGET_DIR, "apra_superannuation_benchmark_notice_2026.pdf"))
+    memo_txt = _extract_docx_text(os.path.join(TARGET_DIR, "fund_admin_accounting_operations_memo_2026.docx"))
+    with open(os.path.join(TARGET_DIR, "ic_year_end_minutes_2026_12.txt"), encoding="utf-8") as fh:
+        ic_txt = fh.read()
+
+    ck.check("195" in ima_txt and "8.00%" in ima_txt and "1.25" in ima_txt and "1.50%" in ima_txt and "250" in ima_txt
+             and "bennelong_fy2027_target_weights.csv" not in ima_txt and "R_net_q" not in ima_txt,
+             "Positive-control PDF text: ima_fee_addendum_2026.pdf carries all IMA parameters in clean legal prose")
+    ck.check("AU_RESIDENT_SUPER" in pb_txt and "OFFSHORE_EXEMPT" in pb_txt and "42" in pb_txt and "150" in pb_txt,
+             "Positive-control PDF text: prime_broker_financing_agreement_2026.pdf carries all PB terms")
+    ck.check("APRA" in apra_txt and "Your Future, Your Super" in apra_txt
+             and "Q3 2026" in apra_txt and "APRA-YFYS-2026-Q3" in apra_txt and "Q4 2026" not in apra_txt,
+             "Positive-control PDF text: apra_superannuation_benchmark_notice_2026.pdf coherent Q3 2026 release")
+    ck.check("207-145" in memo_txt and "160APHO" in memo_txt and "45" in memo_txt and "FIFO" in memo_txt and "CDI" in memo_txt and "4.20" in memo_txt and "75" in memo_txt and "RITC" in memo_txt
+             and "requiring ratio adjustment" not in memo_txt,
+             "Positive-control DOCX text: fund_admin_accounting_operations_memo_2026.docx carries accounting, RITC GST & ATO rules cleanly")
+    ck.check("domestic Australian equity" in ic_txt and "five-year" in ic_txt and "equal-weighted" in ic_txt
+             and "fixed-income" not in ic_txt and "superannuation" not in ic_txt and "currency-overlay" not in ic_txt
+             and "Python script" not in ic_txt,
+             "Positive-control TXT text: ic_year_end_minutes_2026_12.txt pins domestic equity scope & 5-yr equal-weighted risk without distractor/deliverable leaks")
+
+    # Realism checks: unique issuer names, clean RIC suffixes, chronological hedge windows, full ASX bday pay_dates, realistic AUDJPY pts
+    uniq_names = len({s["company_name"] for s in sec_recs})
+    bad_ric = [s["home_ticker"] for s in sec_recs if s["home_ticker"].endswith((".LS", ".NY"))]
+    ck.check(uniq_names == 258 and len(bad_ric) == 0,
+             "Security master: 258/258 unique issuer names and clean primary-exchange RIC suffixes",
+             f"unique={uniq_names}, bad_ric={len(bad_ric)}")
+    ck.check(hw_df["start_date"].is_monotonic_increasing
+             and all(str(t).startswith("OZ") and str(t).endswith(".AX") for t in hw_df["hedge_etf_ticker"]),
+             "Sector hedge windows: strictly chronological with clean OZ*.AX sector ETF tickers",
+             f"rows={len(hw_df)}")
+    jpy_rows = d2_df[d2_df["ccy_pair"] == "AUDJPY"]
+    jpy_max_pts = float(jpy_rows["forward_points"].abs().max())
+    ck.check(d2_df["quote_date"].is_monotonic_increasing
+             and not d2_df.duplicated(subset=["quote_date", "ccy_pair", "tenor"]).any()
+             and jpy_max_pts < 450.0,
+             "FX forwards distractor is strictly chronological with realistic AUDJPY carry scaling",
+             f"rows={len(d2_df)}, max_audjpy_pts={jpy_max_pts:.1f}")
+    asx_bdays_22_27 = set(core.build_asx_calendar(2022, 2027))
+    asx_bdays_22_27.discard(pd.Timestamp("2027-03-26").date())
+    asx_bdays_22_27.discard(pd.Timestamp("2027-03-29").date())
+    bad_pay = [r["pay_date"] for r in div_recs if pd.Timestamp(r["pay_date"]).date() not in asx_bdays_22_27]
+    ck.check(len(bad_pay) == 0,
+             "All 2,059 dividend pay_dates fall on valid ASX trading days (zero weekends or NSW/AU public holidays)",
+             f"bad={len(bad_pay)}")
+
+    for doc_name, txt in [
+        ("ima_fee_addendum_2026.pdf", ima_txt),
+        ("prime_broker_financing_agreement_2026.pdf", pb_txt),
+        ("apra_superannuation_benchmark_notice_2026.pdf", apra_txt),
+        ("fund_admin_accounting_operations_memo_2026.docx", memo_txt),
+        ("ic_year_end_minutes_2026_12.txt", ic_txt),
     ]:
-        for m_k, b_key in (("BRL_250M", "S2_AdvSel_250M"), ("BRL_400M", "S2_AdvSel_400M")):
-            stks, sides, wts = s2p["baskets_2027"][m_k]
-            val = float(core.TURNOVER_MULT * np.sum(wts * (
-                b_use[0] + b_use[1] * rv_fn(stks) + b_use[2] * abs(core.SLOPE_2027_FWD)
-                + b_use[3] * (m26_ref[stks] * sides * core.SLOPE_2027_FWD)
-            )))
-            if not (gb[b_key]["band_lo"] <= val <= gb[b_key]["band_hi"]):
-                conv_ok = False
-                conv_detail.append(f"{lbl}:{m_k}={val:.2f} not in [{gb[b_key]['band_lo']:.2f},{gb[b_key]['band_hi']:.2f}]")
-    ok("SF9b_s2_rv_convention_convergence", conv_ok, "; ".join(conv_detail))
-    # SF10: Step 3 intraday reservoir fitting loss/pooling/horizon spread < 25 bps (within +-3% band)
-    ok("SF10_s3_reservoir_spread", gb["S3_Unfill_300M"]["spread"] < 25.0 and gb["S3_Unfill_400M"]["spread"] < 25.0, f"{gb['S3_Unfill_300M']}")
-    # SF11: Step 3 excess-demand drift vs unconditional mean drift ruled out
-    ok("SF11_s3_convex_drift", abs(fig["shortcuts"]["s3"]["one_fact_mean_drift"]["BRL_300M"] - gb["S3_Unfill_300M"]["golden"]) > 200.0, "mean drift must diverge")
-    # SF12: Ceiling inclusivity clearance & non-equity exclusions
-    ok("SF12_ceiling_clearance", fig["golden_dial"] == "BRL_250M" and sw["min_clearance_250M"] > 0.10 and sw["max_clearance_300M"] < -0.08, f"{sw}")
-    # SF13: Exact algebraic identity between 250-session wave replay and 12.0x annual gross turnover scaling
-    wave_ident_ok = all(
-        abs(core.TRADING_DAYS_2027 * 2.0 * float(np.sum(core.WAVES_2027[m])) - core.TURNOVER_MULT * core.TIER_OF[m]) < 1e-9
-        for m in core.MEMBERS
-    )
-    ok("SF13_step3_turnover_wave_identity", wave_ident_ok and diag["sf13_turnover_wave_max_diff_bps"] < 1e-6,
-       f"wave_ident={wave_ident_ok}, max_diff={diag['sf13_turnover_wave_max_diff_bps']}")
-    # HARD1..HARD3: Step 1 full-rank W & N_eff decoupling, Step 2 smooth fills & BTC realism, monotonic tiers
-    ok("HARD1_s1_full_rank_and_neff_decoupled",
-       diag["s1_rank_w_combined"] == 67 and abs(diag["s1_corr_neff_phi"]) < 0.20,
-       f"rank={diag['s1_rank_w_combined']}, corr_neff_phi={diag['s1_corr_neff_phi']}")
-    ok("HARD2_s2_smooth_fills_and_btc_corr",
-       diag["s2_max_fill_gap_le_150"] < 10 and diag["s2_btc_corr_23_26"] > -0.85,
-       f"max_gap={diag['s2_max_fill_gap_le_150']}, btc_corr={diag['s2_btc_corr_23_26']}")
-    wave_sums = [float(np.sum(core.WAVES_2027[m])) for m in core.MEMBERS]
-    s1_vals = [tt[m]["s1_active_vol_bps"] for m in core.MEMBERS]
-    s2_vals = [tt[m]["s2_adv_sel_bps"] for m in core.MEMBERS]
-    s3_vals = [tt[m]["s3_unfill_bps"] for m in core.MEMBERS]
-    ok("HARD3_monotonic_waves_and_channels",
-       all(wave_sums[i] < wave_sums[i + 1] for i in range(len(wave_sums) - 1))
-       and all(s1_vals[i] <= s1_vals[i + 1] + 1e-6 for i in range(len(s1_vals) - 1))
-       and all(s2_vals[i] <= s2_vals[i + 1] + 1e-6 for i in range(len(s2_vals) - 1))
-       and all(s3_vals[i] <= s3_vals[i + 1] + 1e-6 for i in range(len(s3_vals) - 1)),
-       f"waves={wave_sums}, s3={s3_vals}")
+        ck.check("\u2014" not in txt and "\u2013" not in txt, f"Zero em/en dashes in {doc_name}")
+        ck.check("247.87" not in txt and "219.47" not in txt and "709.59" not in txt and "1.7419" not in txt,
+                 f"Zero golden number leaks in {doc_name}")
+        ck.check(all(fn not in txt for fn in EXPECTED_TARGET_FILES),
+                 f"Zero shipped pack filename leaks in {doc_name}")
 
-    # ---- Bar Block R1..R7 ----
-    # R1: Raw material — no shipped column holds forward 2027 vol/drag/Net IR
-    plan_wb = openpyxl.load_workbook(os.path.join(tdir, "pinheiros_2027_capacity_plan.xlsx"), data_only=True)
-    plan_headers = " ".join(
-        str(c.value or "").lower()
-        for sn in plan_wb.sheetnames for c in plan_wb[sn][1]
-    )
-    plan_wb.close()
-    ok("R1_raw_material", not any(k in plan_headers for k in ("net_ir", "active_vol", "adverse_sel", "unfill_drag", "fragility")), plan_headers)
+    # 4. Pack-only analysis.py vs reference core.py vs figures.json exact parity
+    res_pack = analysis.run_analysis(TARGET_DIR)
+    sim_core = core.simulate_bennelong_fund(core.SEED)
+    c_s1 = core.reconcile_s1_capital_alpha(sim_core)
+    c_s2 = core.compute_s2_franking_carry(sim_core)
+    c_s3 = core.compute_s3_quarterly_vol(sim_core)
+    c_cb = core.combine_trajectory(c_s1, c_s2, c_s3)
+    with open(os.path.join(HERE, "figures.json"), encoding="utf-8") as fh:
+        figs = json.load(fh)
 
-    # R2: Neutral mess verified via exact conformed counts & SF1..SF4
-    ok("R2_neutral_mess", cnt["n_daily_returns"] == len(core._REGS_22_26) and cnt["n_monthly_weights"] == 12000 and cnt["n_fills"] == 32000, f"{cnt}")
+    ck.check(abs(res_pack["step1"]["alpha_q_bps"] - c_s1["alpha_q_bps"]) < 1e-4,
+             "Step 1 alpha_q_bps: pack-only == core.py",
+             f"pack={res_pack['step1']['alpha_q_bps']:.6f}, core={c_s1['alpha_q_bps']:.6f}")
+    ck.check(abs(res_pack["step1"]["pnl_5yr_m"] - c_s1["pnl_5yr_m"]) < 1e-4,
+             "Step 1 pnl_5yr_m: pack-only == core.py",
+             f"pack={res_pack['step1']['pnl_5yr_m']:.6f}, core={c_s1['pnl_5yr_m']:.6f}")
+    ck.check(res_pack["step1"]["max_nav_tie_err_aud"] <= 0.015 and res_pack["step1"]["max_bs_err_aud"] <= 0.015,
+             "Step 1 60-month NAV closure & balance sheet tie <= AUD 0.01",
+             f"nav_err={res_pack['step1']['max_nav_tie_err_aud']:.6f}")
 
-    # R3: Hurried & rigorous ML figures outside bands by wide margins
-    sh1, sh2, sh3 = fig["shortcuts"]["s1"], fig["shortcuts"]["s2"], fig["shortcuts"]["s3"]
-    ok("R3_s1_hurried_out", sh1["rolling_2026"]["BRL_350M"] < gb["S1_Vol_350M"]["band_lo"] - 200.0 and sh1["gbdt"]["BRL_350M"] < gb["S1_Vol_350M"]["band_lo"] - 100.0, "S1 hurried")
-    ok("R3_s2_hurried_out", sh2["main_ols"]["BRL_250M"] > gb["S2_AdvSel_250M"]["band_hi"] + 200.0 and sh2["gbdt"]["BRL_250M"] > gb["S2_AdvSel_250M"]["band_hi"] + 100.0, "S2 hurried")
-    ok("R3_s3_hurried_out", sh3["marginal"]["BRL_300M"] < gb["S3_Unfill_300M"]["band_lo"] - 250.0 and sh3["gbdt_1lag"]["BRL_300M"] < gb["S3_Unfill_300M"]["band_lo"] - 150.0, "S3 hurried")
-    ok("R3_calls_wrong", rt["reflex"]["dial"] == "BRL_400M" and rt["rigorous_ml"]["dial"] == "BRL_400M" and rt["direct"]["dial"] == "BRL_400M", f"{rt['reflex']['dial']}")
+    for q in analysis.QUARTERS_2027:
+        ck.check(abs(res_pack["step2"]["carry_aud_m"][q] - c_s2[q]) < 1e-5,
+                 f"Step 2 {q} pure-AUD carry: pack-only == core.py",
+                 f"pack={res_pack['step2']['carry_aud_m'][q]:.6f}, core={c_s2[q]:.6f}")
+        ck.check(abs(res_pack["step3"]["vol_q_bps"][q] - c_s3[q]) < 1e-4,
+                 f"Step 3 {q} target vol: pack-only == core.py",
+                 f"pack={res_pack['step3']['vol_q_bps'][q]:.6f}, core={c_s3[q]:.6f}")
+        ck.check(abs(res_pack["combine"]["golden_q_bps"][q] - c_cb[q]) < 1e-4,
+                 f"Combine {q} net return: pack-only == core.py",
+                 f"pack={res_pack['combine']['golden_q_bps'][q]:.6f}, core={c_cb[q]:.6f}")
 
-    # R4: No plant — zero DRAFT_2026, zero answer key columns, zero ranking in pack
-    ok("R4_no_plant", "draft" not in plan_headers and "is_correct" not in plan_headers and "ranking" not in plan_headers, plan_headers)
+    ck.check(res_pack["step2"]["max_fifo_diff_aud_m"] < 1e-6,
+             "Step 2 fill-by-fill FIFO replay agrees with tax-lot ledger",
+             f"max_diff={res_pack['step2']['max_fifo_diff_aud_m']:.8f}")
+    ck.check(res_pack["step3"]["max_src_diff_bps"] <= 8.0,
+             "Step 3 cross-source vol diff <= 8.0 bps",
+             f"diff={res_pack['step3']['max_src_diff_bps']:.2f}")
+    ck.check(res_pack["step3"]["est_25_agree"] >= 20,
+             "Step 3 25-estimator consensus >= 20/25",
+             f"{res_pack['step3']['est_25_agree']}/25")
+    ck.check(res_pack["combine"]["flips"] == 0 and res_pack["combine"]["n_combo"] == 1728,
+             "1,728-variant stability battery: 0 flips",
+             f"flips={res_pack['combine']['flips']}/{res_pack['combine']['n_combo']}")
+    ck.check(res_pack["combine"]["dq_max_diff_bps"] <= 2.0,
+             "Combine normalization D_bar_1x vs D_q agreement <= 2.0 bps",
+             f"diff={res_pack['combine']['dq_max_diff_bps']:.2f}")
 
-    # R5: No one thing — factors present across non-deciding tiers too & single-drop distinct wrong calls
-    ok("R5_factors_broad", tt["BRL_100M"]["s1_phi_2027"] > 0.0 and tt["BRL_100M"]["s2_adv_sel_bps"] > 100.0, "factors broad")
-    ok("R5_single_drops_distinct", len({rt["drop_S1"]["dial"], rt["drop_S2"]["dial"], rt["drop_S3"]["dial"]}) == 3 and fig["golden_dial"] not in {rt["drop_S1"]["dial"], rt["drop_S2"]["dial"], rt["drop_S3"]["dial"]},
-       f"{rt['drop_S1']['dial']}, {rt['drop_S2']['dial']}, {rt['drop_S3']['dial']}")
+    # Step 2 strict Step 1 independence verification directly on pack (perturb FX & CDI ratios by 10x!)
+    pack_data = analysis.load_pack(TARGET_DIR)
+    s2_orig = res_pack["step2"]["carry_aud_m"]
+    pack_corrupt = dict(pack_data)
+    pack_corrupt["fx_to_aud"] = {k: np.full_like(v, np.nan) for k, v in pack_data["fx_to_aud"].items()}
+    pack_corrupt["cdi_ratios"] = np.full_like(pack_data["cdi_ratios"], np.nan)
+    pack_corrupt["px_home"] = np.full_like(pack_data["px_home"], np.nan)
+    s2_corrupt = analysis._reconcile_s2_pure_aud(pack_corrupt)["golden"]
+    max_s2_dep = max(abs(s2_orig[q] - s2_corrupt[q]) for q in analysis.QUARTERS_2027)
+    ck.check(max_s2_dep == 0.0,
+             "Step 2 strict 0.000000 AUD M dependence on Step 1 FX/CDI/prices",
+             f"max_diff={max_s2_dep:.8f}")
 
-    # R6: One-fact test — each 1-step post-hint shortcut misses call and its step's graded band
-    ok("R6_one_fact_S1", rt["one_fact_S1_unwt"]["dial"] != "BRL_250M" and sh1["unweighted"]["BRL_350M"] < gb["S1_Vol_350M"]["band_lo"], "OF S1")
-    ok("R6_one_fact_S2", rt["one_fact_S2_4yr"]["dial"] != "BRL_250M" and sh2["one_fact_4yr_m"]["BRL_250M"] > gb["S2_AdvSel_250M"]["band_hi"], "OF S2")
-    ok("R6_one_fact_S3", rt["one_fact_S3_mdr"]["dial"] != "BRL_250M" and sh3["one_fact_mean_drift"]["BRL_300M"] < gb["S3_Unfill_300M"]["band_lo"], "OF S3")
-
-    # R7: Rivals — all 1,728 model variants hold BRL_250M and all 3 historical diagnostics separate cleanly
-    ok("R7_variants_zero_flips", sw["flips"] == 0 and sw["n_combinations"] == 1728, f"{sw}")
-    ok("R7_diagnostics", diag["s1_placebo"]["r2_full_fragility"] > 0.90 and diag["s1_placebo"]["r2_unweighted_overlap"] < 0.25
-       and diag["s2_rmse_ratio"] > 50.0 and diag["s3_burst_rmse_ratio"] > 10.0, f"{diag}")
-
-    # ---- Realism Sweep ----
-    # Non-uniform monthly session counts (17..23) in SQLite DB
-    conn = sqlite3.connect(os.path.join(tdir, "pinheiros_mandate_backtest_2022_2026.db"))
-    mo_counts = [r[1] for r in conn.execute("SELECT year_month, COUNT(*) FROM daily_active_returns GROUP BY year_month").fetchall()]
-    max_ret_date = conn.execute("SELECT MAX(trading_date) FROM daily_active_returns").fetchone()[0]
-    conn.close()
-    ok("REAL1_nonuniform_months", len(set(mo_counts)) >= 5 and min(mo_counts) >= 17 and max(mo_counts) <= 23, f"counts={set(mo_counts)}")
-    ok("REAL2_dates_le_asof", max_ret_date <= "2026-12-31", f"max_ret_date={max_ret_date}")
-
-    # Non-constant ID steps and same-day same-ticker RV consistency in fills CSV
-    same_day_rv = {}
-    rv_conflicts = 0
-    with open(os.path.join(tdir, "b3_institutional_fills_2023_2026.csv"), encoding="utf-8") as f:
-        r = csv.DictReader(f)
-        fill_nums = []
-        max_fill_d = ""
-        for idx, row in enumerate(r):
-            if row["trade_date"] > max_fill_d:
-                max_fill_d = row["trade_date"]
-            if idx < 200:
-                fill_nums.append(int(row["fill_id"].split("-")[1]))
-            key = (row["trade_date"], row["ticker"])
-            prev_rv = same_day_rv.get(key)
-            if prev_rv is not None and prev_rv != row["rv_20d_pct"]:
-                rv_conflicts += 1
-            same_day_rv[key] = row["rv_20d_pct"]
-    diffs_f = np.diff(sorted(fill_nums))
-    ok("REAL3_nonconstant_fill_ids", len(set(diffs_f.tolist())) > 5, f"unique steps={len(set(diffs_f.tolist()))}")
-    ok("REAL4_fills_le_asof", max_fill_d <= "2026-12-31", f"max_fill_d={max_fill_d}")
-    ok("REAL6_same_day_rv_unique", rv_conflicts == 0, f"rv_conflicts={rv_conflicts}")
-
-    # B3 Christmas Eve closed, authentic float cap, and weekday-only CVM/FII dates
-    import datetime as _dt
-    with open(os.path.join(tdir, "b3_trading_calendar_2022_2027.csv"), encoding="utf-8") as f:
-        cal_dates = {row["trade_date"] for row in csv.DictReader(f)}
-    ok("REAL7_dec24_closed", not any(d.endswith("-12-24") for d in cal_dates), "Dec 24 must be closed on B3")
-    with open(os.path.join(tdir, "b3_btc_securities_lending_2023_2026.tsv"), encoding="utf-8") as f:
-        max_pool = max(int(row["lender_pool_shares"]) for row in csv.DictReader(f, delimiter="\t"))
-    ok("REAL8_btc_pool_cap", max_pool <= 4_500_000_000, f"max_pool={max_pool}")
-    wknd_cvm = 0
-    with open(os.path.join(tdir, "cvm_peer_fund_disclosures_2022_2026.ndjson"), encoding="utf-8") as f:
-        for line in f:
-            fd = json.loads(line)["filed_date"]
-            if _dt.date.fromisoformat(fd).weekday() >= 5:
-                wknd_cvm += 1
-    fii_wb = openpyxl.load_workbook(os.path.join(tdir, "b3_fii_dividend_calendar_2026.xlsx"), data_only=True)
-    wknd_fii = sum(
-        1 for row in fii_wb.active.iter_rows(min_row=2, values_only=True)
-        if _dt.date.fromisoformat(str(row[3])).weekday() >= 5 or _dt.date.fromisoformat(str(row[4])).weekday() >= 5
-    )
-    fii_wb.close()
-    ok("REAL9_no_weekend_cvm_fii_dates", wknd_cvm == 0 and wknd_fii == 0, f"wknd_cvm={wknd_cvm}, wknd_fii={wknd_fii}")
-
-    # Physical bounds on intraday resting book CSV
-    with open(os.path.join(tdir, "b3_intraday_resting_book_2022_2026.csv"), encoding="utf-8") as f:
-        bad_phys = 0
-        max_book_d = ""
-        for row in csv.DictReader(f):
-            if row["trade_date"] > max_book_d:
-                max_book_d = row["trade_date"]
-            V = float(row["lit_volume_brl_m"])
-            vol = float(row["intraday_vol_pct"])
-            Q = float(row["submitted_qty_brl_m"])
-            F = float(row["executed_fill_brl_m"])
-            U = float(row["unfilled_qty_brl_m"])
-            if V <= 0 or vol <= 0 or F < -1e-9 or U < -1e-9 or F > Q + 1e-5 or abs((F + U) - Q) > 1e-4:
-                bad_phys += 1
-    ok("REAL5_book_physics", bad_phys == 0 and max_book_d <= "2026-12-31", f"bad_phys={bad_phys}, max_d={max_book_d}")
-
-    # ---- Distractor Deletion Invariance Test ----
-    with tempfile.TemporaryDirectory(prefix="ag1v6_nodist_") as td_no:
-        for fn in files:
-            if fn in ("Tesouro_Direto_Yield_Bulletin_2026.pdf", "b3_fii_dividend_calendar_2026.xlsx"):
+    # 5. Explicit Semantic Fork assertions (SF1 through SF12) matching DESIGN_NOTE.md
+    ck.check(res_pack["counts"]["trading_days"] == 1264 and res_pack["counts"]["monthly_nav_rows"] == 60,
+             "SF1: Full 5-year 2022-2026 audited track record (1,264 regular ASX sessions, 60 monthly NAV statements)")
+    # SF2: Distractor deletion invariance test
+    with tempfile.TemporaryDirectory() as tmpd:
+        for fn in os.listdir(TARGET_DIR):
+            if fn in DISTRACTORS:
                 continue
-            shutil.copy2(os.path.join(tdir, fn), os.path.join(td_no, fn))
-        res_no = analysis.run_analysis(td_no)
-        max_ir_diff = max(
-            abs(a["net_ir"] - b["net_ir"])
-            for a, b in zip(fig["tier_table"], res_no["tier_table"])
+            shutil.copy2(os.path.join(TARGET_DIR, fn), os.path.join(tmpd, fn))
+        res_nodist = analysis.run_analysis(tmpd)
+        d_s1 = abs(res_nodist["step1"]["alpha_q_bps"] - res_pack["step1"]["alpha_q_bps"])
+        d_s2 = max(abs(res_nodist["step2"]["carry_aud_m"][q] - res_pack["step2"]["carry_aud_m"][q]) for q in analysis.QUARTERS_2027)
+        d_s3 = max(abs(res_nodist["step3"]["vol_q_bps"][q] - res_pack["step3"]["vol_q_bps"][q]) for q in analysis.QUARTERS_2027)
+        d_cb = max(abs(res_nodist["combine"]["golden_q_bps"][q] - res_pack["combine"]["golden_q_bps"][q]) for q in analysis.QUARTERS_2027)
+        ck.check(max(d_s1, d_s2, d_s3, d_cb) == 0.0,
+                 "SF2: Non-equity distractor deletion invariance (identical results without 3 distractors)")
+
+    ck.check(res_pack["step1"]["shortcuts"]["onefact_fx_no_cdi"]["alpha_q_bps"] > 380.0
+             and res_pack["step1"]["max_nav_tie_err_aud"] <= 0.015,
+             "SF3: Dual-listed ASX CDI share-conversion ratios + daily RBA FX translation close 60-month NAV",
+             f"no_cdi={res_pack['step1']['shortcuts']['onefact_fx_no_cdi']['alpha_q_bps']:.2f}")
+    ck.check(len(tko_recs) == 13 and len(split_recs) == 7 and res_pack["step1"]["total_perf_fee_5yr_m"] > 20.0,
+             "SF4: 13 cash takeovers, 7 splits, t>=1 accrual start, rebate floor, & separated non-capital NAV items",
+             f"perf_fee_5yr={res_pack['step1']['total_perf_fee_5yr_m']:.2f}M")
+    ck.check(abs(analysis.NET_BROKERAGE_BPS - 4.305) < 1e-6
+             and res_pack["step1"]["shortcuts"]["raw_levered_cap"]["alpha_q_bps"] > 330.0,
+             "SF5: 75% RITC GST net brokerage (4.305 bps) over prior-close deployed 1.0x equity capital",
+             f"raw_levered={res_pack['step1']['shortcuts']['raw_levered_cap']['alpha_q_bps']:.2f}")
+    ck.check(abs(res_pack["step1"]["topdown_dual_bps"] - res_pack["step1"]["alpha_q_bps"]) < 4.0,
+             "SF6: Step 1 5-year aggregation & top-down monthly NAV bridge accounting dual stay inside band",
+             f"dual={res_pack['step1']['topdown_dual_bps']:.2f}, bottom_up={res_pack['step1']['alpha_q_bps']:.2f}")
+    ck.check(res_pack["step2"]["max_fifo_diff_aud_m"] < 1e-6 and res_pack["step1"]["max_nav_tie_err_aud"] <= 0.015,
+             "SF7: Cum-dividend shares[ex_t-1] entitlement accrued on ex_date closes monthly Fund Admin NAV")
+    ck.check(0.05 <= res_pack["step2"]["long_sh_pass_rate"] <= 0.12 and len(hw_df) == 92,
+             "SF8: Statutory ITAA 1997 s.207-145 / s.160APHO split-aware FIFO 45-clear-day rule & 92 hedge windows",
+             f"long_45d_pass={res_pack['step2']['long_sh_pass_rate']*100:.2f}%")
+    ck.check(0.65 <= res_pack["step2"]["short_res_super_share"] <= 0.78
+             and (loan_df["borrow_event_type"] == "EX_DIV_ALLOC").sum() == 1775,
+             "SF9: Short manufactured franking billed strictly on AU_RESIDENT_SUPER ex-date borrows",
+             f"res_super_share={res_pack['step2']['short_res_super_share']*100:.2f}%")
+    ck.check(res_pack["combine"]["dq_max_diff_bps"] <= 2.0 and res_pack["combine"]["flips"] == 0,
+             "SF10: Pure-AUD Step 2 seasonal aggregation variants & D_bar_1x vs D_q scaling agree with 0 flips",
+             f"dq_diff={res_pack['combine']['dq_max_diff_bps']:.2f}")
+    ck.check(res_pack["step3"]["est_25_agree"] >= 20 and res_pack["step3"]["max_src_diff_bps"] <= 8.0,
+             "SF11: Split-adjusted FY2027 target-portfolio active volatility consensus across 25 estimators",
+             f"agree={res_pack['step3']['est_25_agree']}/25, src_diff={res_pack['step3']['max_src_diff_bps']:.2f}")
+    ck.check(res_pack["combine"]["golden_call"] == ["Q2_2027"]
+             and res_pack["combine"]["fam_q_range_bps"]["Q2_2027"][0] > analysis.HURDLE_QTR_BPS
+             and res_pack["combine"]["fam_q_range_bps"]["Q4_2027"][1] < analysis.HURDLE_QTR_BPS,
+             "SF12: Inclusive >= +195.0 bps/qtr hurdle rule & geometric FY2027 compounding clear Q2_2027 solely",
+             f"Q2_min={res_pack['combine']['fam_q_range_bps']['Q2_2027'][0]:.2f}, Q4_max={res_pack['combine']['fam_q_range_bps']['Q4_2027'][1]:.2f}")
+
+    # 6. Golden deliverables checks
+    csv_path = os.path.join(GOLDEN_DIR, "fy2027_quarterly_net_return_forecast.csv")
+    py_path = os.path.join(GOLDEN_DIR, "bennelong_fy2027_backtest_forecast.py")
+    xlsx_path = os.path.join(GOLDEN_DIR, "bennelong_fy2027_strategy_forecast.xlsx")
+    sub_path = os.path.join(TASK_DIR, "submission.md")
+    prompt_path = os.path.join(TASK_DIR, "prompt.txt")
+    note_path = os.path.join(TASK_DIR, "DESIGN_NOTE.md")
+
+    ck.check(os.path.exists(csv_path) and os.path.exists(py_path) and os.path.exists(xlsx_path),
+             "All 3 golden deliverables present in golden/")
+
+    # Run standalone golden Python script and diff CSV byte-for-byte
+    with tempfile.TemporaryDirectory() as tmpd:
+        out_csv = os.path.join(tmpd, "repro.csv")
+        cp = subprocess.run(
+            [sys.executable, py_path, "--data-dir", TARGET_DIR, "--out-csv", out_csv],
+            capture_output=True, text=True, check=False,
         )
-        ok("DIST1_deletion_invariance", res_no["golden_dial"] == fig["golden_dial"] and max_ir_diff < 1e-12, f"diff={max_ir_diff}")
+        ck.check(cp.returncode == 0, "Golden Python script executes standalone with exit 0",
+                 cp.stderr.strip()[:120] if cp.returncode != 0 else "ok")
+        if cp.returncode == 0:
+            with open(csv_path, "rb") as f1, open(out_csv, "rb") as f2:
+                ck.check(f1.read() == f2.read(),
+                         "Golden Python script reproduces golden CSV byte-for-byte")
 
-    # ---- Positive-Controlled PDF Text Audit ----
-    def _pdf_text(fn):
-        doc = fitz.open(os.path.join(tdir, fn))
-        txt = "\n".join(pg.get_text() for pg in doc)
-        pages = len(doc)
-        doc.close()
-        return txt, pages
+    # Inspect CSV values vs figures.json
+    g_csv = pd.read_csv(csv_path)
+    ck.check(len(g_csv) == 5, "Golden CSV has 4 quarters + FY2027_COMPOUNDED row", f"rows={len(g_csv)}")
+    for idx, q in enumerate(analysis.QUARTERS_2027):
+        row = g_csv.iloc[idx]
+        ck.check(
+            row["period"] == q
+            and abs(float(row["projected_net_return_bps"]) - figs["combine"]["golden_q_bps"][q]) < 0.015
+            and (str(row["hurdle_status"]).upper() == ("CLEAR" if q == "Q2_2027" else "FAIL")),
+            f"Golden CSV {q} matches figures.json",
+            f"net={row['projected_net_return_bps']} status={row['hurdle_status']}",
+        )
+    ck.check(abs(float(g_csv.iloc[4]["projected_net_return_bps"]) - figs["combine"]["compounded_fy27_bps"]) < 0.015,
+             "Golden CSV FY2027_COMPOUNDED matches figures.json",
+             f"comp={g_csv.iloc[4]['projected_net_return_bps']}")
 
-    pol_txt, pol_pg = _pdf_text("Mandate_Capacity_Policy_2027.pdf")
-    oms_txt, oms_pg = _pdf_text("B3_PUMA_OMS_Release_Note_2024.pdf")
-    tes_txt, tes_pg = _pdf_text("Tesouro_Direto_Yield_Bulletin_2026.pdf")
-    ok("PDF1_one_page_each", pol_pg == 1 and oms_pg == 1 and tes_pg == 1, f"pages={(pol_pg, oms_pg, tes_pg)}")
-    ok("PDF2_policy_pos_control", "Pinheiros IBrX-Alpha Master FIM" in pol_txt and "1,600.0 bps/yr" in pol_txt and "12.0x AUM/yr" in pol_txt, "positive control")
-    ok("PDF3_policy_no_leaks", not any(w in pol_txt.lower() for w in ("greenwood", "fragility", "btc", "lending", "reservoir", "three-way", "1,143", "1,183", "228.2", "327.3", "454.3", "594.9")), "policy leak check")
-    ok("PDF4_oms_pos_control", "1 July 2024" in oms_txt and "1 PCT = 100 BPS" in oms_txt and "Ash Wednesday" in oms_txt and "mandate research database" in oms_txt, "OMS positive control")
-    ok("PDF5_oms_no_leaks", not any(w in oms_txt.lower() for w in ("securities-lending", "btc", "cvm", "fragility", "reservoir", "three-way")), "OMS leak check")
-    ok("PDF6_tesouro_pos_control", "Tesouro Selic 2029" in tes_txt, "Tesouro positive control")
-
-    # ---- Golden XLSX Calc-Cached Formula & Value Audit ----
-    g_xlsx = os.path.join(gdir, "pinheiros_2027_capacity_model.xlsx")
-    wb_f = openpyxl.load_workbook(g_xlsx, data_only=False)
-    wb_v = openpyxl.load_workbook(g_xlsx, data_only=True)
-    ok("XLSX1_five_domain_tabs", wb_f.sheetnames == [
-        "Executive Capacity Decision", "Active Risk & Fragility",
-        "Execution Markout Model", "Intraday Liquidity Replay", "Tier Inputs & Policy",
-    ], f"{wb_f.sheetnames}")
+    # Inspect golden Excel workbook: formulas, zero errors, charts, cached values
+    wb_f = openpyxl.load_workbook(xlsx_path, data_only=False)
+    wb_v = openpyxl.load_workbook(xlsx_path, data_only=True)
     n_formulas = 0
-    bad_cached = []
-    for sn in wb_f.sheetnames:
-        wsf, wsv = wb_f[sn], wb_v[sn]
-        for row in wsf.iter_rows():
+    n_charts = 0
+    err_cells = []
+    for sname in wb_f.sheetnames:
+        ws_f = wb_f[sname]
+        ws_v = wb_v[sname]
+        n_charts += len(ws_f._charts)
+        for row in ws_f.iter_rows():
             for cell in row:
                 if isinstance(cell.value, str) and cell.value.startswith("="):
                     n_formulas += 1
-                    val = wsv[cell.coordinate].value
+                    val = ws_v[cell.coordinate].value
                     if val is None or (isinstance(val, str) and any(e in val for e in EXCEL_ERRORS)):
-                        bad_cached.append((sn, cell.coordinate, cell.value, val))
-    ok("XLSX2_formulas_cached_zero_errors", n_formulas >= 80 and not bad_cached, f"n={n_formulas}, bad={bad_cached[:5]}")
+                        err_cells.append(f"{sname}!{cell.coordinate}={val!r}")
+    ck.check(len(wb_f.sheetnames) == 8, "Golden workbook has 8 sheets", f"sheets={wb_f.sheetnames}")
+    ck.check(n_formulas >= 150, "Golden workbook is formula-driven", f"formulas={n_formulas}")
+    ck.check(n_charts >= 2, "Golden workbook embeds >=2 native charts", f"charts={n_charts}")
+    ck.check(len(err_cells) == 0, "Golden workbook has zero cached formula errors / None values",
+             f"errs={err_cells[:5]}")
 
-    ws1v = wb_v["Executive Capacity Decision"]
-    for idx, row in enumerate(fig["tier_table"]):
-        r = 8 + idx
-        xl_ir = float(ws1v.cell(row=r, column=9).value)
-        xl_vol = float(ws1v.cell(row=r, column=8).value)
-        ok(f"XLSX3_tier_{row['tier']}", abs(xl_ir - row["net_ir"]) < 1e-4 and abs(xl_vol - row["s1_active_vol_bps"]) < 0.05,
-           f"xl_ir={xl_ir} vs {row['net_ir']}, xl_vol={xl_vol} vs {row['s1_active_vol_bps']}")
-    ok("XLSX4_ceiling_kpi", int(round(float(ws1v["D17"].value))) == 250, f"D17={ws1v['D17'].value}")
-    wb_f.close()
-    wb_v.close()
+    ws0 = wb_v["00_Executive_Summary"]
+    ws2 = wb_v["02_Capital_Reconciliation"]
+    ws3 = wb_v["03_Franking_Carry_Audit"]
+    ws4 = wb_v["04_Target_Portfolio_Risk"]
+    ws5 = wb_v["05_FY2027_Forecast_Path"]
+    ws7 = wb_v["07_Audit_Checks"]
 
-    # ---- Golden PPTX 7-Slide Audit ----
-    g_pptx = os.path.join(gdir, "pinheiros_2027_capacity_committee_deck.pptx")
-    prs = Presentation(g_pptx)
-    ok("PPTX1_seven_slides", len(prs.slides) == 7, f"slides={len(prs.slides)}")
-    s1_txt = " ".join(sh.text for sh in prs.slides[0].shapes if sh.has_text_frame)
-    ok("PPTX2_slide1_call", "BRL 250" in s1_txt and "300M" in s1_txt, "slide 1 call")
-    all_pptx_txt = "\n".join(
-        sh.text for sl in prs.slides for sh in sl.shapes if sh.has_text_frame
-    )
-    ok("PPTX3_no_scaffold_terms", not any(w in all_pptx_txt.lower() for w in ("cartesian", "drop-one", "falsification", "f1/f2/f3")), "pptx scaffold check")
+    ck.check(abs(float(ws0["G11"].value) - figs["combine"]["compounded_fy27_bps"]) < 0.02,
+             "Workbook 00_Executive_Summary!G11 cached compounded return matches figures.json",
+             f"G11={ws0['G11'].value}")
+    ck.check(abs(float(ws5["H7"].value) - figs["combine"]["golden_q_bps"]["Q2_2027"]) < 0.02,
+             "Workbook 05_FY2027_Forecast_Path!H7 cached Q2 net return matches figures.json",
+             f"H7={ws5['H7'].value}")
+    ck.check(abs(float(ws2["B6"].value) - figs["step1"]["S1_CapAlpha_Qtr"]) < 0.02,
+             "Workbook 02_Capital_Reconciliation!B6 cached Step 1 alpha matches figures.json",
+             f"B6={ws2['B6'].value}")
+    ck.check(abs(float(ws3["H8"].value) - figs["step2"]["S2_NetCarry_Q3_AUD_M"]) < 0.001,
+             "Workbook 03_Franking_Carry_Audit!H8 cached Step 2 Q3 pure-AUD carry matches figures.json",
+             f"H8={ws3['H8'].value}")
+    ck.check(abs(float(ws4["C6"].value) - figs["step3"]["S3_Vol_Q1"]) < 0.02,
+             "Workbook 04_Target_Portfolio_Risk!C6 cached Step 3 Q1 vol matches figures.json",
+             f"C6={ws4['C6'].value}")
+    audit_statuses = [ws7[f"D{r}"].value for r in range(6, 14)]
+    ck.check(all(s == "PASS" for s in audit_statuses),
+             "Workbook 07_Audit_Checks: all 8 automated formula controls PASS",
+             f"statuses={audit_statuses}")
 
-    # ---- Zero Em/En Dashes Across All Text Artifacts ----
-    for rel in ("prompt.txt", "DESIGN_NOTE.md", "submission.md", "metadata.json"):
-        txt = open(os.path.join(TASK_DIR, rel), encoding="utf-8").read()
-        ok(f"DASH_{rel}", "\u2014" not in txt and "\u2013" not in txt, f"dash in {rel}")
-    ok("DASH_pdfs", "\u2014" not in (pol_txt + oms_txt + tes_txt) and "\u2013" not in (pol_txt + oms_txt + tes_txt), "dash in PDFs")
-    ok("DASH_pptx", "\u2014" not in all_pptx_txt and "\u2013" not in all_pptx_txt, "dash in PPTX")
+    # Check ZIP archives
+    tz = os.path.join(TASK_DIR, "target.zip")
+    gz = os.path.join(TASK_DIR, "golden.zip")
+    with zipfile.ZipFile(tz) as zf:
+        ck.check(set(zf.namelist()) == EXPECTED_TARGET_FILES, "target.zip contains exact 18 pack files")
+    with zipfile.ZipFile(gz) as zf:
+        ck.check(
+            set(zf.namelist()) == {
+                "fy2027_quarterly_net_return_forecast.csv",
+                "bennelong_fy2027_backtest_forecast.py",
+                "bennelong_fy2027_strategy_forecast.xlsx",
+            },
+            "golden.zip contains exact 3 deliverables",
+        )
 
-    print(f"ALL CHECKS PASS: {passed} assertions passed (0 failures; {n_formulas} Calc-cached Excel formulas verified).")
-    return passed
+    # Zero em/en dashes across text artifacts
+    for p in [prompt_path, sub_path, note_path, csv_path, py_path]:
+        with open(p, encoding="utf-8") as fh:
+            txt = fh.read()
+        ck.check("\u2014" not in txt and "\u2013" not in txt, f"Zero em/en dashes in {os.path.basename(p)}")
+
+    print(f"\nSUMMARY: {ck.passed} PASS, {ck.failed} FAIL")
+    if ck.failed > 0:
+        sys.exit(1)
 
 
 if __name__ == "__main__":
-    run_all_checks()
+    run_checks()

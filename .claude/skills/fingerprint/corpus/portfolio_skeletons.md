@@ -221,16 +221,6 @@ Covers EVERY Approved, Submitted, Returned, RUNS, and active READY build so NO r
   - **Step 2** (`declared=None`, `actual=other_analytical`): e patient identity policy caps automatic false merges at one per 2,000
   - **Step 3** (`declared=None`, `actual=other_analytical`): the reviewer's own account of what the runs did (they reproduced
 
-### ag_task1 v6 [RUNS] — `quantitative-finance` / `forecasting`
-- **Decision & Combine:** form=`dial_or_cap_setting` | combo=`policy_dial_or_rule_optimization` | actual_combine=`tier_or_dial_substitution` | deliv=`pinheiros_2027_capacity_model.xlsx, pinheiros_2027_capacity_committee_deck.pptx`
-- **Question:** How much 2027 assets under management should Pinheiros Asset Management commit as the capacity ceiling for Pinheiros IBrX-Alpha Master FIM? Size the mandate's projected 2027 net risk-adjusted return across its authorized
-- **Abstract driver:** Sizing the 2027 AUM ceiling for Pinheiros IBrX-Alpha Master FIM against its 1.00 Net Information Ratio floor hinges on three separate structural forces entering a non-additive risk-adjusted ratio: annualized active volatility in the denominator scales with Gre
-- **Pack & Hygiene:** doc=`policy_pdf_plus_param_file` | data=`production_mirror_coupled` | roles=`governing_standard, primary_record, second_grain_source, exogenous_long_record, schedule_or_plan, changeover_note, unused_distractor` | layer1=filing_vintage_restatements; oms_unit_cutover_transition; corporate_action_ticker_migrations
-- **Skeleton lessons / moves / detection:** lessons=`cvm_coownership_flow_fragility_variance, exposure_seen_only_in_linked_record, device_setting_replay` | moves=`flow_weighted_coownership_fragility_qmle, link_records_by_parsed_key, replay_event_by_event, variant_sweep_holds_call` | det=`second_source_at_other_grain, residual_by_subgroup, naive_ignores_what_it_should_depend_on, layout_or_physics`
-  - **Step 1** (`declared=None`, `actual=estimator_recovery`): Independent step 1: Projected CY 2027 annualized active return volatility across capacity tiers
-  - **Step 2** (`declared=None`, `actual=other_analytical`): Independent step 2: Projected CY 2027 post-fill adverse-selection markout drag across capacity tiers
-  - **Step 3** (`declared=None`, `actual=operational_tradeoff`): Independent step 3: Projected CY 2027 intraday unfilled-order opportunity drag across capacity tiers
-
 ### ag_task12 v9 [READY] — `banking-credit-financial-risk` / `opportunity-sizing-decision`
 - **Decision & Combine:** form=`set_over_threshold` | combo=`None` | actual_combine=`set_over_threshold` | deliv=`Coralhaven_Nordbrandt_SME_Bid_FY2028.xlsx`
 - **Question:** Which Nordbrandt SME lots should Coralhaven Business Finance Corporation bid for, given that a lot is worth bidding for only when its FY2028 expected credit loss stays below its Schedule A contribution? For each lot, rep
@@ -260,6 +250,16 @@ Covers EVERY Approved, Submitted, Returned, RUNS, and active READY build so NO r
   - **Step 1** (`declared=None`, `actual=reconciliation_linkage`): Independent step 1: Local-origin transmission anomaly (A1)
   - **Step 2** (`declared=None`, `actual=reconciliation_linkage`): Independent step 2: 36-month washout incident episode excess (A2)
   - **Step 3** (`declared=None`, `actual=estimator_recovery`): Independent step 3: Environmental-sentinel excess incidence (A3)
+
+### dr_task3 v4 [READY] — `general-statistics-data-science` / `forecasting`
+- **Decision & Combine:** form=`forecast_figure_with_range` | combo=`multi_period_trajectory_or_timing` | actual_combine=`multi_period_forecast` | deliv=`redrock_fy2028_forecast.py, redrock_fy2028_workload_plan.xlsx`
+- **Question:** How many supplemental certified technician blocks should Redrock Accredited Testing and Metrology Cooperative pre-commit across FY2028 to keep quarterly complete-campaign turnaround within the five-business-day 90th-perc
+- **Abstract driver:** Forecasting Redrock FY2028 Q1-Q4 supplemental certified technician blocks requires three independent statistical and operational judgments on one coupled four-hub laboratory universe: (1) signed-graph correlation clustering against physical chain-of-custody ca
+- **Pack & Hygiene:** doc=`contract_and_operational_memos` | data=`production_mirror_coupled` | roles=`decision_minute, primary_record, frame_or_roster, event_timeline, calendar_or_closures, schedule_or_plan, unused_distractor` | layer1=four regional hub client registries (DEN, SLC, ABQ, BOI) plu; chain_of_custody_manifests.tsv mixes mobile field-crew GPS d; qa_lot_inspections.csv spans 16 historical quarters (FY2024 
+- **Skeleton lessons / moves / detection:** lessons=`signed_graph_conflict_entity_resolution, iso2859_oc_streak_inspection_escalation, fork_join_priority_inversion_blackout_throughput` | moves=`correlation_clustering_cannot_link_bridge_cut, hierarchical_beta_binomial_oc_switching_quadrature, coupled_fork_join_priority_blackout_replay` | det=`conflict_marker_in_linked_pairs, conservation_residual_sign, layout_or_physics`
+  - **Step 1** (`declared=reconciliation_or_entity_linkage`, `actual=reconciliation_linkage`): Independent step 1: Reconciled active physical facility roster and FY2028 quarterly campaign intake
+  - **Step 2** (`declared=model_or_estimator_choice`, `actual=other_analytical`): Independent step 2: ISO 2859-1 OC-curve switching trajectory and FY2028 direct bench-hours per campaign
+  - **Step 3** (`declared=decision_or_tradeoff_analysis`, `actual=other_analytical`): Independent step 3: Coupled four-bench Fork-Join SLA capacity and FY28-Q3 turnaround benchmark
 
 ### task4 v21 [READY] — `general-statistics-data-science` / `forecasting`
 - **Decision & Combine:** form=`act_if_interval_clears_line` | combo=`counterfactual_or_program_verdict` | actual_combine=`uncertainty_interval_certification` | deliv=`alouette_fy2027_scaling_forecast.xlsx, alouette_fy2027_deployment_brief.pptx`
@@ -303,17 +303,7 @@ Covers EVERY Approved, Submitted, Returned, RUNS, and active READY build so NO r
 
 ### task33 v11 [READY] — `physical-environmental-sciences` / `data-quality-monitoring`
 - **Decision & Combine:** form=`reconciled_record_or_table` | combo=`entity_or_schema_conformance_audit` | actual_combine=`conformed_audit_or_diagnosis` | deliv=`vmamc_auto_qa_determination_2027.docx, vmamc_conformed_network_qa_2026.csv, vmamc_qa_conformance_audit_2026.xlsx`
-- **Question:** Where do Vest-Midt Airshed Monitoring Cooperative's airshed compliance gates and service depots clear the 2027 automated telemetry accreditation standards, and where is remediation needed? Inspectorate reviewers need a s
-- **Abstract driver:** Certifying VMAMC FY2027 automated telemetry accreditation across 10 independent non-additive regional conformance gates turns on three distinct operational mechanisms: (1) cross-system NO2 span-gas cylinder custody lineage, unpassivated batch decay reconciliat
-- **Pack & Hygiene:** doc=`contract_and_operational_memos` | data=`production_mirror_coupled` | roles=`primary_record, event_timeline, reference_register, second_grain_source, notes_file_or_email, unused_distractor` | layer1=organic station lifecycle across 26 station IDs (2 retired m; authentic 2.2-3.5% operational cellular/power outages in hou; lagged SCADA logger cached reported_cylinder_serial fields i
-- **Skeleton lessons / moves / detection:** lessons=`span_cylinder_batch_decay_dual_firmware_reconciliation, watchdog_baseline_lockin_and_depot_queue_replay, persistent_composite_block_cumulant_exceedance_inversion` | moves=`custody_lineage_batch_decay_and_firmware_reconciliation, recursive_baseline_exclusion_and_depot_queue_replay, ar1_composite_block_cumulant_deconvolution, variant_sweep_holds_call` | det=`control_total_gap, second_source_at_other_grain, record_time_against_event_time, residual_by_subgroup`
-  - **Step 1** (`declared=reconciliation_or_entity_linkage`, `actual=reconciliation_linkage`): Independent step 1: Reconciled 2026 nitrogen dioxide statutory exceedances and valid calendar capture
-  - **Step 2** (`declared=decision_or_tradeoff_analysis`, `actual=reconciliation_linkage`): Independent step 2: Replayed 2027 ozone watchdog regional depot operating costs
-  - **Step 3** (`declared=model_or_estimator_choice`, `actual=other_analytical`): Independent step 3: Deconvolved daily 24-hour particulate matter exceedance days
-
-### task33 v11 [READY] — `physical-environmental-sciences` / `data-quality-monitoring`
-- **Decision & Combine:** form=`reconciled_record_or_table` | combo=`entity_or_schema_conformance_audit` | actual_combine=`conformed_audit_or_diagnosis` | deliv=`vmamc_auto_qa_determination_2027.docx, vmamc_conformed_network_qa_2026.csv, vmamc_qa_conformance_audit_2026.xlsx`
-- **Question:** Where do Vest-Midt Airshed Monitoring Cooperative's airshed compliance gates and service depots clear the 2027 automated telemetry accreditation standards, and where is remediation needed? Inspectorate reviewers need a s
+- **Question:** What are Vest-Midt Airshed Monitoring Cooperative's calibrated 2026 NO2 exceedance hours and valid capture, modeled 2027 ozone watchdog depot costs, and estimated daily 24-hour PM2.5 exceedance rates across its Norwegian
 - **Abstract driver:** Certifying VMAMC FY2027 automated telemetry accreditation across 10 independent non-additive regional conformance gates turns on three distinct operational mechanisms: (1) cross-system NO2 span-gas cylinder custody lineage, unpassivated batch decay reconciliat
 - **Pack & Hygiene:** doc=`contract_and_operational_memos` | data=`production_mirror_coupled` | roles=`primary_record, event_timeline, reference_register, second_grain_source, notes_file_or_email, unused_distractor` | layer1=organic station lifecycle across 26 station IDs (2 retired m; authentic 2.2-3.5% operational cellular/power outages in hou; lagged SCADA logger cached reported_cylinder_serial fields i
 - **Skeleton lessons / moves / detection:** lessons=`span_cylinder_batch_decay_dual_firmware_reconciliation, watchdog_baseline_lockin_and_depot_queue_replay, persistent_composite_block_cumulant_exceedance_inversion` | moves=`custody_lineage_batch_decay_and_firmware_reconciliation, recursive_baseline_exclusion_and_depot_queue_replay, ar1_composite_block_cumulant_deconvolution, variant_sweep_holds_call` | det=`control_total_gap, second_source_at_other_grain, record_time_against_event_time, residual_by_subgroup`
@@ -331,6 +321,16 @@ Covers EVERY Approved, Submitted, Returned, RUNS, and active READY build so NO r
   - **Step 2** (`declared=definition_or_measurement_judgment`, `actual=rule_definition_judgment`): Independent step 2: FY2027 Contractually Recognized New-Logo, Ramp, and API Ratchet Additions (N_contracted)
   - **Step 3** (`declared=model_or_estimator_choice`, `actual=other_analytical`): Independent step 3: FY2027 Cumulative Installed-Base Net Dollar Retention Path (R_net)
 
+### ag_task1 v7 [READY] — `quantitative-finance` / `forecasting`
+- **Decision & Combine:** form=`timing_or_schedule_choice` | combo=`multi_period_trajectory_or_timing` | actual_combine=`budget_allocation_or_schedule` | deliv=`fy2027_quarterly_net_return_forecast.csv, bennelong_fy2027_backtest_forecast.py, bennelong_fy2027_strategy_forecast.xlsx`
+- **Question:** What quarterly volatility-targeted net excess returns should Bennelong Systematic Equities project across FY2027 for its flagship ASX market-neutral mandate, and which quarters will clear the contractual performance-fee 
+- **Abstract driver:** Forecasting Bennelong ASX Market-Neutral Fund's four quarterly FY2027 volatility-targeted net excess returns against its contractual +195.0 bps/qtr performance-fee hurdle requires three genuinely distinct, pair-test-independent analytical disciplines on one co
+- **Pack & Hygiene:** doc=`contract_and_operational_memos` | data=`production_mirror_coupled` | roles=`decision_minute, primary_record, second_grain_source, schedule_or_plan, reference_register, exogenous_long_record, unused_distractor` | layer1=asx_cdi_home_currency_valuation_basis; asx_corporate_action_splits_and_takeovers; asx_public_holiday_calendar
+- **Skeleton lessons / moves / detection:** lessons=`unmetered_component, turnover_not_stock_driver, forward_window_structure_change` | moves=`weighted_balance_reconciliation, replay_event_by_event, compute_on_joint_path, variant_sweep_holds_call` | det=`control_total_gap, document_defines_estimand, layout_or_physics`
+  - **Step 1** (`declared=reconciliation_or_entity_linkage`, `actual=reconciliation_linkage`): Independent step 1: Reconciled 5-year 1.0x AUD capital-trading alpha and average daily deployed 1.0x equity capital
+  - **Step 2** (`declared=definition_or_measurement_judgment`, `actual=rule_definition_judgment`): Independent step 2: Contractual quarterly seasonal net dividend and franking-credit carry in AUD
+  - **Step 3** (`declared=attribution_or_causal_analysis`, `actual=other_analytical`): Independent step 3: Approved FY2027 target-portfolio quarterly 1.0x active strategy volatility
+
 ### dr_task1 v1 [READY] — `quantitative-finance` / `opportunity-sizing-decision`
 - **Decision & Combine:** form=`max_tier_clearing_floor` | combo=`constrained_allocation_or_schedule` | actual_combine=`tier_or_dial_substitution` | deliv=`alpine_capacity_analysis.xlsx, fy2027_mandate_sizing_deck.pptx`
 - **Question:** Should the Limmat Foundation expand its Alpine Systematic Equity mandate to CHF 140 million, CHF 235 million, CHF 285 million, or CHF 340 million for FY2027, or hold at CHF 84 million? Authorization goes to the largest t
@@ -340,17 +340,6 @@ Covers EVERY Approved, Submitted, Returned, RUNS, and active READY build so NO r
   - **Step 1** (`declared=reconciliation_or_entity_linkage`, `actual=reconciliation_linkage`): Independent step 1: Standalone pilot gross active return and stripped omnibus cross-subsidy
   - **Step 2** (`declared=attribution_or_causal_analysis`, `actual=other_analytical`): Independent step 2: Causal FY2027 scale-up execution and cross-stock market impact drag
   - **Step 3** (`declared=model_or_estimator_choice`, `actual=other_analytical`): Independent step 3: Forward FY2027 physical cross-sectional dispersion and 95% active-return half-width
-
-### ag_task15 v2 [RETURNED] — `product-analytics` / `opportunity-sizing-decision`
-- **Decision & Combine:** form=`go_hold_stop_on_figure` | combo=`counterfactual_or_program_verdict` | actual_combine=`gate_band_go_hold_stop` | deliv=`hearthline_fy2027_relaunch_model.xlsx, hearthline_fy2027_metro_equilibrium.csv`
-- **Question:** What authorization verdict (full national launch, staged regional pilot, or cancel) should Hearthline Market issue for the FY2027 Hearthline Plus relaunch? Commercial finance needs a spreadsheet opening on the verdict al
-- **Abstract driver:** Issuing a Go/Hold/Stop program verdict under coupled financial authorization gates requires separating passive default-tier inattention from active menu preferences via price-dependent Default-Specific Consideration Slutsky-asymmetry MLE, recovering structural
-- **Pack & Hygiene:** doc=`policy_pdf_plus_param_file` | data=`synthetic_disjoint_streams` | roles=`governing_standard, primary_record, panel_or_survey_sample, reference_register, event_timeline, unused_distractor` | layer1=checkout currency formatting and tax-exclusive pre-shipping ; multi-system Canadian metro slug normalization across JSONL ; SQLite fulfillment tariff schedule join and monthly-to-annua
-- **Skeleton lessons / moves / detection:** lessons=`default_specific_consideration_slutsky_asymmetry, notch_bunching_dominated_region_friction, choo_siow_transferable_utility_matching` | moves=`default_consideration_slutsky_mle, dominated_region_notch_bunching_inversion, choo_siow_surplus_fixed_point_equilibrium` | det=`naive_depends_on_what_it_should_not, layout_or_physics, second_source_at_other_grain`
-  - **Step 1** (`declared=None`, `actual=estimator_recovery`): Independent step 1: Active-choice FY2027 membership enrollment and subscription fee revenue
-  - **Step 2** (`declared=None`, `actual=estimator_recovery`): Independent step 2: Checkout basket optimization friction, structural elasticity, and member-discount margin offset
-  - **Step 3** (`declared=None`, `actual=estimator_recovery`): Independent step 3: Equilibrium incremental matched orders across the twelve target Canadian launch metros
-- **Concept families:** `default_attention_slutsky_choice`, `notch_or_kink_bunching_friction`, `two_sided_matching_equilibrium`
 
 ### ag_task4 v5 [RETURNED] — `urban-regional-science` / `opportunity-sizing-decision`
 - **Decision & Combine:** form=`pick_one_of_few_options` | combo=`multiplicative_or_ratio_composition` | actual_combine=`tier_or_dial_substitution` | deliv=`vltava_tariff_schedule.csv, vltava_resilience_appraisal.xlsx`

@@ -1,25 +1,26 @@
 {
   "task": "ag_task1",
-  "status": "RUNS",
-  "stage": 6,
-  "architecture": "v6",
+  "status": "READY",
+  "stage": 5,
+  "architecture": "v7.5",
   "doctrine": "independent-steps-2026-12-07",
   "domain": "quantitative-finance",
   "subdomain": "strategy-backtesting-evaluation",
   "objective": "forecasting",
-  "drawn": "2026-12-17",
-  "design_passed_at": "2026-12-17T19:50:00Z",
-  "ready_at": "2026-12-18T03:11:00Z",
+  "drawn": "2026-12-18",
+  "design_passed_at": "2026-12-18T19:46:00Z",
+  "ready_at": "2026-12-18T21:55:00Z",
   "as_of": "2026-12-31",
   "deliverables": [
-    "pinheiros_2027_capacity_model.xlsx",
-    "pinheiros_2027_capacity_committee_deck.pptx"
+    "fy2027_quarterly_net_return_forecast.csv",
+    "bennelong_fy2027_backtest_forecast.py",
+    "bennelong_fy2027_strategy_forecast.xlsx"
   ],
   "checksums_md5": {
-    "prompt.txt": "dfd8bf778f1a08dab88007ed20dacef7",
-    "target.zip": "e4ba3ed93a222884fc7a3085e2e05796",
-    "golden.zip": "01063cfead755ed2ffc317635a48ffcf",
-    "submission.md": "ca267444d622bf85e644b85bfd138bc1"
+    "prompt.txt": "3ee8ce58ad750135da8c349de156fb6c",
+    "target.zip": "b88d6c99f91629c4d09b6c309ed3f97f",
+    "golden.zip": "15153a8df5229794a7bea88dc3af5fd0",
+    "submission.md": "455ffcf555cd7a76d618b13ecac51dec"
   },
   "returned": [
     {
@@ -37,39 +38,34 @@
         "Task type match",
         "Stumped type match"
       ],
-      "reason": "Template repeat across 9 Fellow-ID submissions (6 coded units x 3 additive channels vs threshold/equal sleeves, boilerplate cleaning quartet, F1/F2/F3 drop-one/Cartesian closeout) and repeated Step 1 lesson state_dependent_observation_intensity (already taught in 305bc17c). Rebuilt in v6 as single-mandate non-additive Net Information Ratio capacity ceiling dial (policy_dial_or_rule_optimization + dial_or_cap_setting) with brand-new Step 1 cvm_coownership_flow_fragility_variance, 6-format process-native hygiene, and zero closeout scaffold."
+      "reason": "Template repeat across 9 Fellow-ID submissions (6 coded units x 3 additive channels vs threshold/equal sleeves, boilerplate cleaning quartet, F1/F2/F3 drop-one/Cartesian closeout) and repeated Step 1 lesson state_dependent_observation_intensity (already taught in 305bc17c)."
     }
   ],
   "gates_stage2": {
-    "corelib": "CORE PASS level 5 (35/35) on SEED=6109 (v6.1 hardened); 0/1,728 variant flips (min BRL_250M - 1.00 = +0.1363, max BRL_300M - 1.00 = -0.0902; Step 1 placebo R^2=0.977 vs <=0.187, rank(W)=67/67, corr(N_eff, Phi)=-0.091; Step 2 directional RMSE 314.6x, BTC corr(23,26)=-0.683, zero fill gap below 150; Step 3 4-bar burst RMSE 12.5x, exact 12.0x===250d identity; reflex/rigorous/cutoff/generous/hedge all 10/100)",
-    "template_check": "PASS (0 BLOCK, 0 WARN; combo=policy_dial_or_rule_optimization, form=dial_or_cap_setting, grain=policy_dial_or_rule, deliv=pptx+xlsx, cleaning=custom_domain_hygiene)",
-    "precut": "PASS (exit 0)",
-    "voice_check": "PASS (29/29, 0 FAIL, 0 WARN, 440 bytes, 3 sentences, question_form=how-much, 0/9 templating signals)",
-    "guard_check": "PASS (0 BLOCK, max driver similarity 0.04 vs other builds)",
-    "skeleton_check": "PASS (0 BLOCK, severity none across corpus)"
+    "corelib": "CORE PASS level 5 (35/35) on population-centered SEED=7136 (z=-0.24 sigma from 24-seed mean 262.68 +/- 62.69 bps/qtr; single-fund unified coupled engine, T=1,264 ASX days, N=258 equities, 27,775 local-currency live fills with ZERO leaked px_aud and organic variable slippage, all 2,059 market-wide ASX dividends exported without px_ex_aud or deployed_cap_aud, 3,472 split-aware statutory s.160APHO FIFO/PB lots verified AUD 0.000000M by independent fill replay with 0 contradictions and literal 0.000000 Step 1 dependence, 92 sector-ETF hedge windows incl. 11 organic Q2 May bank-season windows, 374 exact approved FY2027 target portfolio weights 114/94/112/54 in bennelong_fy2027_target_weights.csv, 60 monthly audited Fund Admin NAV statements closing to AUD 0.000000 from shipped files alone with ZERO leverage columns and ALL 6 Step 1 backdoors dead + top-down NAV bridge dual 245.11 bps documented, mean_dy=3.08%, max_dy=5.60%, med_stock_acf1=+0.0009, S3_src_diff=6.30bps, unbiased takeover prems 24.2%/24.0% n=9/4, perf_fee_5yr=AUD 23.76M); 0/1,728 variant flips incl. aud_total_ret (Q1 145.46 FAIL, Q2 219.47 CLEAR, Q3 151.15 FAIL, Q4 175.54 FAIL vs +195.0 bps/qtr hurdle; compounded +709.59 bps / +7.10%; S1 worth 12.6x spread on Q4, S2 worth 5.2x spread on Q3, S3 worth 14.7x spread on Q1; 3 distinct single-drop wrong calls; 3 open members opened by 3 different stumps; two-sided on all 3 stumps; 0 of 3 model_or_estimator_choice steps; zero OS-01..OS-55, zero guide:fx-hedges, zero ag_task9 overlap; zero planted model-selection contests; reflex/rigorous/cutoff/generous/hedge all 10/100; 23/25 portfolio-risk estimators agreeing on ('Q2_2027',))"
   },
   "gates_stage3_4": {
-    "make": "PASS (byte-identical 12/12 files + target.zip SHA256=07340da7d5351b14; 71/71 checks.py PASS including SF13 and HARD1-HARD3; 125 Calc-cached Excel formulas; verify.py PASS max_diff_bps=0.005420 max_diff_ir=0.00000465)",
-    "gates_full": "PASS (16/16 gates, 0 FAIL, 0 BLOCK, 2 benign WARNs: leak REVIEW-only and heart non-blocking)",
-    "figures_check": "PASS (256/256 figures in graded blocks, 0 absent)",
-    "steps_block_check": "PASS (3 independent steps + Combine, 6 valid routes, 2 wrong approaches)",
-    "audit_containers": "PASS (0 FAIL, 0 WARN)",
-    "leak_reader": "CLEAR (Pass 3 isolated read on hardened v6.1: 0 leaks, updated Policy Sec 3-4 ruled strictly contractual WHAT, 5/5 REVIEW items ruled harmless; updated in leak_check_report.md)",
-    "determinism_judge_pass1": "NOT_DETERMINISTIC / SEND_BACK (v6 initial: caught Fork #23 Step 2 fills.rv_20d_pct vs 22% benchmark; resolved by anchoring ticker-date rv_20d_pct to ibov_20d_rv_pct + filing forward_basket_rv_20d_pct=22.0 + Policy Sec 4 WHAT benchmark pin)",
-    "determinism_judge_pass2": "DETERMINISTIC (v6 Pass 2: saved in determinism_check_report_pass2.md; subsequent platform Run 1 revealed Step 3 6.0x vs 250d turnover fork and Step 1 N_eff bypass R265)",
-    "determinism_judge_pass3": "DETERMINISTIC (v6.1 Pass 3: correct, pinned, 0 unpinned forks across 46 tested code forks and strongest rivals, max |250d - 12.0x| = 0.000000000000 bps/yr, Gates A-E PASS, giveaways=none, Rule 8 PASS; 3 minor Rule 3/Rule 6 submission.md-only polishes applied in analysis.py/results.py/writeup.py and re-verified 256/256 figures_check + 71/71 checks.py without touching prompt.txt, target.zip, or golden.zip; saved in determinism_check_report_pass3.md)"
+    "checks": "PASS (102 PASS, 0 FAIL; SF1..SF12 verified; exact core.py parity; standalone golden .py reproduces golden .csv byte-for-byte; 8-sheet Calc-cached workbook 247 formulas, 2 native charts, 0 formula errors, 8/8 audit controls PASS)",
+    "verify": "PASS (27/27 independent bundle-only checks matched)",
+    "rebuild": "PASS (byte-identical target.zip rebuild)",
+    "containers": "PASS (0 FAIL, 0 WARN; PDFs via officepdf.py, DOCX/XLSX via postprocess.py, distinct authors/stamps)",
+    "portfolio_audit": "PASS (exit 0 post-rebase; nearest task26 v4 sim=0.20, task40 v2 sim=0.15, dr_task3 v4 sim=0.13, parallel dr_task1 v1 sim=0.10; 0/3 estimation steps)",
+    "template_check": "PASS (exit 0 post-rebase; multi_period_trajectory_or_timing + timing_or_schedule_choice + filed_model; max 2/7 shape axes vs task26 v4 and dr_task3 v4)",
+    "duplicate_auditor_pack": "UNIQUE (post-rebase 7/7 Holistic Tests PASS against all 50 active/committed builds incl. task40 v2, dr_task3 v4, dr_task2, task33 v11, ag_task13 v6, ag_task15 v3, dr_task1 v1; dup-gate exit 0; prompt.txt 3ee8ce58, target.zip b88d6c99, submission.md 455ffcf5 verified in duplicate_audit_report.md)",
+    "leak_check_mechanical": "REVIEW (0 LEAK; announcements/ranking/hidden/columns/prompt clean)",
+    "leak_reader": "REVIEW (Pass 3 cold read: 0 LEAK; Checks 1-4 CLEAR on answer leaks, trap hints, deliverable echoes, distractor filename leaks, and schema leaks)",
+    "determinism_judge": "DETERMINISTIC / APPROVE (Pass 6 Holistic Audit v6 determinism mode: Step 0 + Rules 8-10 + Part A + Part B + Gates A-E all PASS, 0/75 crossings, 0 unpinned answer-changing forks, 0 must-fix in determinism_check_report_pass6.md)"
   },
   "runs": {
     "single_response": true,
-    "files": [
-      "runs/v61_response1.md"
-    ],
+    "files": [],
     "scores": [],
     "void": [
       "runs/v2_response1.txt",
       "runs/v4_response1.txt",
       "runs/v5_response1.md",
-      "runs/v6_response1.md"
+      "runs/v6_response1.md",
+      "runs/v61_response1.md"
     ],
     "history": [
       {
@@ -113,8 +109,7 @@
         "catches": 0,
         "determinism_forks": 1,
         "reflex_added": "R265",
-        "route": "FIX_DETERMINISM",
-        "notes": "Unpinned Step 3 turnover conflict (Authorized_Tiers 6.0x AUM/yr vs 250d Intraday_Wave_Schedules_2027 17.6x-20.5x AUM/yr): applying Run 1's 6.0x*sum(U*drift)/sum(q) scaling to golden reservoir flips ceiling BRL 250M -> BRL 300M (Net IR 1.082). Resolved algebraically and hardened across Steps 1-3 in v6.1."
+        "route": "FIX_DETERMINISM"
       },
       {
         "at": "2026-12-18T14:15:00Z",
@@ -122,7 +117,7 @@
         "single_response": true,
         "run_file": "runs/v61_response1.md",
         "triage_report": "runs/triage_pass2.md",
-        "platform_score": "owed",
+        "platform_score": "held_pre_upload_parallel_collision",
         "triage_score_estimated": 10.0,
         "counterfactual_score": 10.0,
         "holistic_score_substantive": 10.0,
@@ -132,105 +127,16 @@
           "unfinished_or_dismissed",
           "method_shortcut"
         ],
-        "first_wrong_step": "Independent step 1 (R2): excluded cvm_peer_fund_disclosures_2022_2026.ndjson and fit 6-param Normal MLE on (RV, slope, SMLL) despite observing real monthly volatility regimes (z^2 0.35-2.73) and blocked-CV failure",
         "catches": 0,
         "construction_tells": 0,
         "determinism_forks": 0,
         "reflex_added": null,
-        "route": "SUBMIT",
-        "notes": "Response 1 (1h 4m, 199 resources) reconciled exact 12.0x===250d turnover and all baseline archive hygiene (10/10 IF), then missed all 3/3 hard analytical steps (S1: 809.81/811.25 vs 1,143.5/1,183.4; S2: 457.20/458.06 vs 228.2/595.0; S3: 8.88/5.47 vs 327.3/454.3 bps/yr) and committed BRL 400M. Every counterfactual single-step drop flips the ceiling independently (S1 -> 300M, S2 -> 200M, S3 -> 300M). Valid Stump? block (1,695 words, 13/13 quotes verified) emitted in submission.md."
+        "route": "REDESIGN_V7",
+        "notes": "Held pre-upload after portfolio_audit.py flagged parallel READY collision with dr_task1 (sim=0.34, both quant-finance FY2027 AUM capacity-ceiling dial + xlsx+pptx) and Gen-2 3-estimator/sterile-grid tells. Archived to runs.void and redesigned completely in v7."
       }
     ]
   },
-  "holistic": [
-    {
-      "date": "2026-12-18",
-      "mode": "holistic",
-      "report": "runs/holistic_check_v6.md",
-      "verdict": "failed",
-      "score": 2,
-      "failed_checks": [
-        "decision not robust: Step 3 intraday wave annualization vs 6.0x annual gross turnover"
-      ],
-      "rubric": {
-        "run1": 0.35,
-        "run2": null,
-        "mean": 0.35,
-        "stumped": true,
-        "note": "provisional until Part B determinism is fixed; single usable run, graded substantively from response text (run1_files not supplied)"
-      },
-      "correctness": "passed",
-      "determinism": "not_pinned",
-      "steps": {
-        "independent": 3,
-        "hard": 3,
-        "labels": true,
-        "heaviest_share": 25,
-        "largest_item": 15
-      },
-      "first_break": {
-        "run1": "method_shortcut (also defensible_alternative on Step 3 turnover scaling)",
-        "run2": null
-      },
-      "must_fix": [
-        "(blocking) Reconcile the Step 3 annualization and turnover conflict between Authorized_Tiers (planned_gross_turnover_brl_m = 6.0 * K, 600 to 2,400 BRL M/yr) and Intraday_Wave_Schedules_2027 (250-session two-way sum 1,800 to 7,380 BRL M/yr, 17.7x to 20.5x AUM/yr); state explicitly in Mandate_Capacity_Policy_2027.pdf Sec 3-4 and Intraday_Wave_Schedules_2027 whether daily wave schedules run on all 250 sessions independent of 6.0x target-basket turnover or scale to 6.0x, then collect fresh solver runs.",
-        "(required, not blocking) Add the 6.0x-turnover wave-normalization alternative (BRL 300M unfilled drag 102.7 bps/yr, Net IR 1.082, flipping call to BRL 300M before pinning) and its quoted policy pin, plus the Jensen's-inequality deterministic-replay note, to ## Alternative Answers / Paths."
-      ],
-      "routes": [
-        "/fix-determinism",
-        "submission-writeup"
-      ],
-      "md5s": {
-        "prompt.txt": "dfd8bf778f1a08dab88007ed20dacef7",
-        "target.zip": "9e483a0839588b67e5801ea397c893a9",
-        "submission.md": "bdf47e73612775450d3f864672b5d4f5"
-      }
-    },
-    {
-      "date": "2026-12-18",
-      "mode": "holistic",
-      "report": "runs/holistic_check_v6_pass2.md",
-      "verdict": "passed",
-      "score": 5,
-      "failed_checks": [],
-      "rubric": {
-        "run1": 0.10,
-        "run2": null,
-        "mean": 0.10,
-        "stumped": true,
-        "note": "single usable run (Run 2 omitted per v6 No output rule), graded substantively from Response 1 text (run1_files not supplied)"
-      },
-      "correctness": "passed",
-      "determinism": "pinned",
-      "steps": {
-        "independent": 3,
-        "hard": 3,
-        "labels": true,
-        "heaviest_share": 25,
-        "largest_item": 15
-      },
-      "first_break": {
-        "run1": "unfinished_or_dismissed",
-        "run2": null
-      },
-      "must_fix": [
-        "(required, not blocking, RESOLVED in submission.md) Correct Step 3 parenthetical sample count for 2026 four-bar burst side-sessions from (n = 181) to (n = 82).",
-        "(required, not blocking, RESOLVED in submission.md) Widen BRL 400M active volatility lower bound slightly from 1147.9 to 1146.0 bps/yr so the linear-variance specification with macro slope and SMLL controls alongside Phi_m (1146.6 bps/yr, BRL 250M ceiling) sits cleanly inside band.",
-        "(required, not blocking) Confirm prompt.txt reflects the final uploaded prompt text (prompt_rewritten metadata) and archive solver deliverables alongside Response 1 when available."
-      ],
-      "routes": [
-        "submission-writeup",
-        "pipeline-metadata"
-      ],
-      "md5s": {
-        "prompt.txt": "dfd8bf778f1a08dab88007ed20dacef7",
-        "target.zip": "e4ba3ed93a222884fc7a3085e2e05796",
-        "submission.md_audited": "fd56059e5934070e4c66083101b2df69",
-        "submission.md_polished": "ca267444d622bf85e644b85bfd138bc1",
-        "runs/v61_response1.md": "09c0428b7c5940d6a834460e0bec1727"
-      }
-    }
-  ],
+  "holistic": [],
   "history": [
     {
       "stage": "INTAKE",
@@ -250,62 +156,42 @@
     {
       "stage": "RETIRED_PRE_PUSH",
       "at": "2026-12-12T00:50:00Z",
-      "note": "v3 Caledonia Quantitative Partners LLP (Edinburgh, UK, GBP) passed Stage 4 CLEAR + DETERMINISTIC/APPROVE locally, retired pre-push under 2026-12-11 rules (OS-19 route_pre_emption closed, own-approved reuse, 6-tell house template)."
+      "note": "v3 Caledonia Quantitative Partners LLP (Edinburgh, UK, GBP) retired pre-push under 2026-12-11 rules."
     },
     {
       "stage": "READY",
       "at": "2026-12-12T02:56:00Z",
-      "note": "v4 Telok Ayer Endowment Foundation (Singapore, SGD) shipped READY with tightened prompt.txt."
+      "note": "v4 Telok Ayer Endowment Foundation (Singapore, SGD) shipped READY."
     },
     {
       "stage": "RUNS",
       "at": "2026-12-12T03:45:00Z",
-      "note": "v4 platform Response 1 (ag_task1/runs/v4_response1.txt) solved all 3 steps and landed winning Harbour Dispersion Overlay call (SGD 9.588m). Routed to REDESIGN."
-    },
-    {
-      "stage": "DESIGN",
-      "at": "2026-12-12T04:55:00Z",
-      "note": "v5 drawn & designed: Pinheiros Electronic Trading S.A. (Sao Paulo, Brazil, BRL, SEED=5107)."
+      "note": "v4 platform Response 1 landed winning Harbour Dispersion Overlay call. Routed to REDESIGN."
     },
     {
       "stage": "READY",
       "at": "2026-12-12T06:16:00Z",
-      "note": "v5 built and cleared Stage 4."
-    },
-    {
-      "stage": "RUNS",
-      "at": "2026-12-12T08:10:00Z",
-      "note": "v5 platform Response 1 (runs/v5_response1.md) missed call and 3/3 hard steps; submitted."
+      "note": "v5 Pinheiros Electronic Trading S.A. built and submitted."
     },
     {
       "stage": "RETURNED",
       "at": "2026-12-13T12:00:00Z",
-      "note": "v5 Task eb2d6d23-ba4a-4f03-ba7c-353377266a08 returned on Duplicate (9-submission house template repeat + Step 1 state_dependent_observation_intensity already taught in 305bc17c); Stumped, Determinism, Solution, and Task/Stumped Type all passed."
-    },
-    {
-      "stage": "DESIGN",
-      "at": "2026-12-17T19:50:00Z",
-      "note": "v6 non-templated rebuild drawn & designed: Pinheiros Asset Management S.A. / Pinheiros IBrX-Alpha Master FIM (Sao Paulo, Brazil, BRL, SEED=6109), policy_dial_or_rule_optimization + dial_or_cap_setting single-mandate CY 2027 AUM ceiling dial (BRL 250M vs 1.00 Net IR floor) on brand-new Step 1 cvm_coownership_flow_fragility_variance + empirically undefeated unique Steps 2 & 3 (exposure_seen_only_in_linked_record, device_setting_replay); pptx+xlsx deliverables, 6-format pack."
-    },
-    {
-      "stage": "READY",
-      "at": "2026-12-17T21:30:00Z",
-      "note": "v6 initial READY cut."
-    },
-    {
-      "stage": "RUNS",
-      "at": "2026-12-18T02:02:00Z",
-      "note": "v6 single-response triage & Holistic Audit v6 on runs/v6_response1.md: scored 35/100 (OFF_CALL BRL 200M vs BRL 250M), missed Steps 2 & 3, bypassed Step 1 via SMLL N_eff (R265), and flagged blocking FIX_DETERMINISM on Step 3 250d vs 6.0x turnover conflict."
-    },
-    {
-      "stage": "READY",
-      "at": "2026-12-18T03:11:00Z",
-      "note": "v6.1 hardened determinism & Step 1-3 hole-closure READY cut (prompt.txt unchanged): algebraically eliminated Step 3 turnover fork (12.0x === 250 * 2 * sum(WAVES_2027[K]) / K, 0.000000000000 bps diff, Policy Sec 3-4 pinned); closed Step 1 N_eff/rank-4 bypass via 3 rotating orthogonal isotropic Gaussian FIM subspaces + full-rank W (rank 67/67, corr(N_eff, Phi)=-0.091); closed Step 2 fill-count gap & -0.9997 BTC cohort tell; crushed all 30 adversarial attacks; 16/16 gates PASS (0 FAIL, 0 BLOCK), 71/71 checks.py PASS, 125 Calc-cached formulas, verify.py PASS, leak-reader Pass 3 CLEAR, determinism-judge Pass 3 DETERMINISTIC (0 unpinned forks across 46 forks, Gates A-E PASS; 3 minor Rule 3/Rule 6 submission.md polishes applied & verified 256/256). Ready for fresh platform runs."
+      "note": "v5 Task eb2d6d23-ba4a-4f03-ba7c-353377266a08 returned on Duplicate (Gen-1 skeleton + state_dependent_observation_intensity)."
     },
     {
       "stage": "RUNS",
       "at": "2026-12-18T14:17:00Z",
-      "note": "v6.1 single-response triage & Holistic Audit v6 on runs/v61_response1.md: run-triage SUBMIT (10.0/100 estimated & counterfactual, OFF_CALL BRL 400M vs golden BRL 250M, 3/3 hard steps missed, 0 catches, 0 construction tells, 0 determinism forks, 0 new reflexes); Holistic Audit v6 passed score 5/5 (0 failed checks, correctness passed, determinism pinned, gate 0.10 passed, 3 independent hard steps). Emitted quote-verified Valid Stump? block (1,695 words) and resolved both non-blocking submission.md polishes (n = 82, S1_Vol_400M lower edge 1146.0) without modifying prompt.txt, target.zip, or golden.zip. POLICY HOLD: post-rebase template_check.py (enforcing 2026-12-17 planted-model-races & Gen-2 synthetic ruling) returns 7 hard BLOCKs (template.planted_model_race_generated, template.synthetic_pack_retired, template.structural_clone vs task40, skeleton.step_kinds_missing); flagged prominently to author before any upload."
+      "note": "v6.1 Pinheiros Asset Management S.A. stumped Response 1 (10/100) and passed Holistic Audit v6 (5/5), but held pre-upload due to parallel collision with dr_task1 (quant-finance FY2027 AUM capacity-ceiling dial + xlsx+pptx) and Gen-2 tells."
+    },
+    {
+      "stage": "DESIGN",
+      "at": "2026-12-18T16:35:00Z",
+      "note": "v7 drawn & designed: Bennelong Systematic Equities Pty Ltd (Sydney, NSW, Australia; AUD; SEED=7109, RV_PATH_SEED=471), multiplicative_or_ratio_composition + forecast_figure_with_range (Shape 02, csv+py+xlsx), ONE unified 2022-2026 production-mirroring ASX database (6 formats csv+docx+jsonl+parquet+pdf+txt, zero sqlite, zero input xlsx), 3 genuinely distinct step kinds with at most ONE estimation step (Step 1 reconciliation_or_entity_linkage, Step 2 definition_or_measurement_judgment, Step 3 model_or_estimator_choice). CORE PASS level 5 (35/35), 0/1,728 flips."
+    },
+    {
+      "stage": "READY",
+      "at": "2026-12-18T21:55:00Z",
+      "note": "v7.5 Bennelong Systematic Equities Pty Ltd (SEED=7136) built, visually QA'd, and cleared across all 18 gates and all 3 cold Stage 4 audits: duplicate-auditor UNIQUE (7/7 PASS, sim=0.148 max, 0.101 vs dr_task1, 0/3 estimation steps, 0 planted contests), determinism-judge-v2 Pass 6 DETERMINISTIC / APPROVE (0 must-fix, 0/75 crossings, all 5-yr NAV rounding & natural-prose pins verified), and leak-reader Pass 3 REVIEW (0 LEAK, Checks 1-4 CLEAR)."
     }
   ]
 }

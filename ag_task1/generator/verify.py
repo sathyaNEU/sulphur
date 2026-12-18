@@ -1,279 +1,262 @@
 #!/usr/bin/env python3
-"""Completely independent zero-shared-code verifier for ag_task1 v6.
-Imports NOTHING from core.py, pack.py, analysis.py, or results.py.
-Reads ONLY raw files inside ag_task1/target/ (SQLite, NDJSON, CSV, TSV, XLSX, PDF)
-and verifies every graded figure and the BRL 250M ceiling against figures.json.
+"""verify.py: Independent bundle-only verifier for ag_task1 v7.5.
+
+NEVER imports core.py, analysis.py, pack.py, docs.py, results.py, deliver.py, or writeup.py.
+Independently reads ONLY shipped files in ag_task1/target/, recomputes Step 1, Step 2, Step 3,
+and the FY2027 Combine forecast from scratch using basic numpy/pandas/stdlib logic, and asserts
+exact agreement against golden/fy2027_quarterly_net_return_forecast.csv,
+golden/bennelong_fy2027_strategy_forecast.xlsx (cached values), and generator/figures.json.
 """
-import csv
+import collections
+import datetime as dt
 import json
 import math
 import os
-import sqlite3
 import sys
 
-import pymupdf as fitz
 import numpy as np
 import openpyxl
-from scipy.optimize import minimize
+import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.dirname(HERE)
+TARGET_DIR = os.path.join(TASK_DIR, "target")
+GOLDEN_DIR = os.path.join(TASK_DIR, "golden")
+
+QUARTERS = ["Q1_2027", "Q2_2027", "Q3_2027", "Q4_2027"]
+VOL_TGT_BPS = 400.0
+MAX_LEV = 1.25
+MGMT_FEE_Q_BPS = 37.5
+HURDLE_BPS = 195.0
+Q_DAYS = 63
+NET_BROK_RATE = 4.20 * (1.0 + 0.10 * 0.25) / 10000.0
+FRANK_GROSS = 30.0 / 70.0
+AS_OF = dt.date(2026, 12, 30)
 
 
-def verify_independent():
-    tdir = os.path.join(TASK_DIR, "target")
-    with open(os.path.join(HERE, "figures.json"), encoding="utf-8") as f:
-        fig = json.load(f)
+def ato_clear_days(acq, exd, disp, windows):
+    end_lim = exd + dt.timedelta(days=45)
+    ev = disp if disp is not None else AS_OF
+    eff = min(ev, end_lim)
+    if eff <= acq:
+        return 0
+    last_d = eff - dt.timedelta(days=1) if (disp is not None and disp <= end_lim) else eff
+    first_d = acq + dt.timedelta(days=1)
+    if last_d < first_d:
+        return 0
+    gross = (last_d - first_d).days + 1
+    hedged = set()
+    for a, b in windows:
+        lo, hi = max(first_d, a), min(last_d, b)
+        cur = lo
+        while cur <= hi:
+            hedged.add(cur)
+            cur += dt.timedelta(days=1)
+    return max(0, gross - len(hedged))
 
-    # 1. Verify governing PDFs read back cleanly
-    p_doc = fitz.open(os.path.join(tdir, "Mandate_Capacity_Policy_2027.pdf"))
-    p_txt = "\n".join(pg.get_text() for pg in p_doc)
-    p_doc.close()
-    assert "Pinheiros IBrX-Alpha Master FIM" in p_txt
-    assert "1,600.0 bps/yr" in p_txt and "BRL 2.00M/yr" in p_txt and "1.00" in p_txt
 
-    o_doc = fitz.open(os.path.join(tdir, "B3_PUMA_OMS_Release_Note_2024.pdf"))
-    o_txt = "\n".join(pg.get_text() for pg in o_doc)
-    o_doc.close()
-    assert "1 July 2024" in o_txt and "1 PCT = 100 BPS" in o_txt and "Ash Wednesday" in o_txt
+def main():
+    # 1. Load RBA FX and trading calendar
+    fx = pd.read_csv(os.path.join(TARGET_DIR, "rba_fx_rates_daily_2022_2026.csv"))
+    dates = fx["trade_date"].tolist()
+    d2i = {d: i for i, d in enumerate(dates)}
+    T = len(dates)
+    fx_map = {
+        "AUD": np.ones(T),
+        "USD": fx["aud_per_usd"].to_numpy(float),
+        "GBP": fx["aud_per_gbp"].to_numpy(float),
+        "NZD": fx["aud_per_nzd"].to_numpy(float),
+    }
 
-    # 2. Load policy and 2027 capacity plan directly from XLSX
-    wb = openpyxl.load_workbook(os.path.join(tdir, "pinheiros_2027_capacity_plan.xlsx"), data_only=True)
-    pol = {str(r[0]): r[1] for r in wb["Policy_and_Forward_Curve"].iter_rows(min_row=2, values_only=True) if r[0]}
-    gross_alpha = float(pol["gross_alpha_charter_bps"])
-    fixed_fee_m = float(pol["fixed_platform_fee_brl_m"])
-    turn = float(pol["annual_turnover_mult"])
-    tdays_27 = int(pol["trading_days_2027"])
-    ir_floor = float(pol["min_net_ir_floor"])
-    fwd_slope = float(pol["forward_di1_selic_slope_bps"])
-    fwd_rv = float(pol["forward_ibov_rv_20d_pct"])
-    fwd_basket_rv = float(pol["forward_basket_rv_20d_pct"])
-    assert fwd_basket_rv == fwd_rv == 22.0, f"Forward RV benchmark mismatch: {fwd_basket_rv} vs {fwd_rv}"
+    # 2. Load JSONL master & corporate actions
+    secs = {}
+    splits = []
+    takeovers = []
+    divs = {}
+    with open(os.path.join(TARGET_DIR, "asx_security_master_and_actions_2022_2026.jsonl"), encoding="utf-8") as fh:
+        for line in fh:
+            rec = json.loads(line)
+            rt = rec["record_type"]
+            if rt == "SECURITY_MASTER":
+                secs[rec["asx_code"]] = rec
+            elif rt in ("STOCK_SPLIT", "REVERSE_CONSOLIDATION"):
+                splits.append(rec)
+            elif rt == "CASH_TAKEOVER_EXIT":
+                takeovers.append(rec)
+            elif rt == "DIVIDEND_EVENT":
+                divs[rec["div_id"]] = rec
 
-    tiers = []
-    tier_aum = {}
-    for r in wb["Authorized_Tiers"].iter_rows(min_row=2, values_only=True):
-        if r[0]:
-            tiers.append(str(r[0]))
-            tier_aum[str(r[0])] = float(r[1])
+    codes = list(secs.keys())
+    c2i = {c: i for i, c in enumerate(codes)}
+    N = len(codes)
 
-    w27 = {m: np.zeros(200) for m in tiers}
-    for r in wb["Target_Portfolio_Weights_2027"].iter_rows(min_row=2, values_only=True):
-        if r[0]:
-            w27[str(r[0])][int(str(r[1])[2:]) - 1] = float(r[3])
+    # 3. Load daily prices Parquet & convert to AUD
+    px_df = pd.read_parquet(os.path.join(TARGET_DIR, "asx_daily_prices_2022_2026.parquet"))
+    px_home = np.full((T, N), np.nan, dtype=float)
+    t_idx = px_df["trade_date"].map(d2i).to_numpy(int)
+    c_idx = px_df["asx_code"].map(c2i).to_numpy(int)
+    px_home[t_idx, c_idx] = px_df["close_price_home"].to_numpy(float)
+    px_aud = np.zeros((T, N), dtype=float)
+    for code, i in c2i.items():
+        s = secs[code]
+        col = np.nan_to_num(px_home[:, i], nan=0.0)
+        px_aud[:, i] = col * fx_map[s["home_ccy"]] / float(s["cdi_ratio"])
 
-    baskets = {m: [] for m in tiers}
-    for r in wb["Target_Execution_Baskets_2027"].iter_rows(min_row=2, values_only=True):
-        if r[0]:
-            baskets[str(r[0])].append((int(str(r[1])[2:]) - 1, 1.0 if str(r[2]) == "BUY" else -1.0, float(r[3])))
-
-    waves = {m: {"BUY": np.zeros(8), "SELL": np.zeros(8)} for m in tiers}
-    for r in wb["Intraday_Wave_Schedules_2027"].iter_rows(min_row=2, values_only=True):
-        if r[0]:
-            waves[str(r[0])]["BUY"][int(r[1]) - 1] = float(r[3])
-            waves[str(r[0])]["SELL"][int(r[1]) - 1] = float(r[4])
-    wb.close()
-
-    # 3. Load SQLite warehouse (returns, monthly weights, ticker migrations)
-    conn = sqlite3.connect(os.path.join(tdir, "pinheiros_mandate_backtest_2022_2026.db"))
-    mig = dict(conn.execute("SELECT legacy_ticker, canonical_ticker FROM b3_ticker_migrations").fetchall())
-    ret_rows = conn.execute("SELECT trading_date, year_month, active_return_bps FROM daily_active_returns ORDER BY trading_date").fetchall()
-    wt_rows = conn.execute("SELECT year_month, ticker, active_weight FROM monthly_portfolio_weights").fetchall()
-    conn.close()
-
-    yms = sorted({r[1] for r in ret_rows})
-    ym_idx = {ym: i for i, ym in enumerate(yms)}
-    d_mo = np.array([ym_idx[r[1]] for r in ret_rows], dtype=int)
-    r_d = np.array([float(r[2]) for r in ret_rows], dtype=float)
-    w_hist = np.zeros((60, 200))
-    for ym, tk, wt in wt_rows:
-        c = mig.get(tk, tk)
-        w_hist[ym_idx[ym], int(c[2:]) - 1] = float(wt)
-
-    # 4. Macro TSV
-    rv_mo = np.zeros(60)
-    slope_by_ym = {}
-    with open(os.path.join(tdir, "b3_macro_di1_ibov_2022_2026.tsv"), encoding="utf-8") as f:
-        for row in csv.DictReader(f, delimiter="\t"):
-            rv_mo[ym_idx[row["year_month"]]] = float(row["ibov_20d_rv_pct"])
-            slope_by_ym[row["year_month"]] = float(row["di1_selic_slope_bps"])
-
-    # 5. Independent Step 1: CVM CDA FINAL_AUDITED -> Omega_f -> Phi_m -> Daily Gaussian QMLE
-    by_fund = {}
-    with open(os.path.join(tdir, "cvm_peer_fund_disclosures_2022_2026.ndjson"), encoding="utf-8") as f:
-        for line in f:
-            obj = json.loads(line)
-            if obj["filing_stage"] != "FINAL_AUDITED":
-                continue
-            by_fund.setdefault(obj["fund_id"], []).append(obj)
-    fids = sorted(by_fund.keys())
-    n_f = len(fids)
-    flows = np.zeros((n_f, 60))
-    theta = np.zeros((n_f, 60, 200))
-    for fi, fid in enumerate(fids):
-        for obj in by_fund[fid]:
-            mo = ym_idx[obj["year_month"]]
-            flows[fi, mo] = float(obj["net_flow_pct"])
-            for tk, v in obj["holdings"].items():
-                c = mig.get(tk, tk)
-                theta[fi, mo, int(c[2:]) - 1] = float(v)
-
-    omega = np.var(flows, axis=1, ddof=1)
-    phi_h = np.sum(omega[:, None] * ((100.0 * np.einsum("ms,fms->fm", w_hist, theta)) ** 2), axis=0) / 10.0
-    th26 = np.mean(theta[:, 48:60, :], axis=1)
-    w27_mat = np.vstack([w27[m] for m in tiers])
-    phi_27 = np.sum(omega[:, None] * ((100.0 * np.einsum("ms,fs->fm", w27_mat, th26)) ** 2), axis=0) / 10.0
-
-    rc = r_d - np.mean(r_d)
-    y_d2 = ((rc / 100.0) ** 2) * 250.0
-    x_rv = (rv_mo ** 2)[d_mo]
-    x_ph = phi_h[d_mo]
-    res1 = minimize(
-        lambda th: float(0.5 * np.sum(np.log(np.exp(th[0]) + np.exp(th[1]) * x_rv + np.exp(th[2]) * x_ph)
-                                      + y_d2 / (np.exp(th[0]) + np.exp(th[1]) * x_rv + np.exp(th[2]) * x_ph))),
-        np.log([30.0, 0.03, 12.0]), method="BFGS",
+    # 4. Load daily holdings Parquet
+    hold = pd.read_parquet(os.path.join(TARGET_DIR, "asx_daily_holdings_2022_2026.parquet"))
+    sh_mat = np.zeros((T, N), dtype=float)
+    sh_mat[hold["trade_date"].map(d2i).to_numpy(int), hold["asx_code"].map(c2i).to_numpy(int)] = (
+        hold["eod_shares"].to_numpy(float)
     )
-    b0, b1, b2 = np.exp(res1.x)
-    s1_vol = {m: float(100.0 * math.sqrt(b0 + b1 * (fwd_rv ** 2) + b2 * phi_27[i])) for i, m in enumerate(tiers)}
 
-    # 6. Independent Step 2: B3 BTC Lending + Institutional Fills -> Three-Way Parity OLS
-    btc = {}
-    btc_26 = {}
-    with open(os.path.join(tdir, "b3_btc_securities_lending_2023_2026.tsv"), encoding="utf-8") as f:
-        for row in csv.DictReader(f, delimiter="\t"):
-            ym = row["year_month"]
-            c = mig.get(row["ticker"], row["ticker"])
-            k = int(c[2:]) - 1
-            L = float(row["margin_long_shares"])
-            S = float(row["margin_short_shares"])
-            m_val = (L - S) / (L + S)
-            btc[(k, ym)] = m_val
-            if ym >= "2026-01":
-                btc_26.setdefault(k, []).append(m_val)
-    m26 = {k: float(np.mean(vs)) for k, vs in btc_26.items()}
+    # 5. Load broker fills -> daily cash flow and net brokerage in AUD
+    fills = pd.read_csv(os.path.join(TARGET_DIR, "asx_broker_fills_2022_2026.csv"))
+    fill_cf = np.zeros(T, dtype=float)
+    brok_aud = np.zeros(T, dtype=float)
+    for r in fills.itertuples(index=False):
+        ti = d2i[r.trade_date]
+        s = secs[r.asx_code]
+        p_aud = float(r.exec_price_local) * fx_map[s["home_ccy"]][ti] / float(s["cdi_ratio"])
+        sgn = 1.0 if r.side == "BUY" else -1.0
+        notl = float(r.shares) * p_aud
+        fill_cf[ti] -= sgn * notl
+        brok_aud[ti] += notl * NET_BROK_RATE
 
-    X2, y2 = [], []
-    with open(os.path.join(tdir, "b3_institutional_fills_2023_2026.csv"), encoding="utf-8") as f:
-        for row in csv.DictReader(f):
-            c = mig.get(row["ticker"], row["ticker"])
-            k = int(c[2:]) - 1
-            ym = row["year_month"]
-            sd = 1.0 if row["order_side"] == "BUY" else -1.0
-            rv = float(row["rv_20d_pct"])
-            slp = slope_by_ym[ym]
-            mv = btc[(k, ym)]
-            mk = float(row["markout_5m_value"]) * (100.0 if row["markout_unit"] == "PCT" else 1.0)
-            X2.append((1.0, rv, abs(slp), mv * sd * slp))
-            y2.append(mk)
-    beta2 = np.linalg.lstsq(np.array(X2), np.array(y2), rcond=None)[0]
-    s2_adv = {}
-    for m in tiers:
-        drag_fill = sum(
-            wt * (beta2[0] + beta2[1] * fwd_basket_rv + beta2[2] * abs(fwd_slope) + beta2[3] * (m26[k] * sd * fwd_slope))
-            for k, sd, wt in baskets[m]
-        )
-        s2_adv[m] = float(turn * drag_fill)
+    # 6. Takeover cash proceeds & Step 1 capital P&L + deployed capital
+    tko_cf = np.zeros(T, dtype=float)
+    for tk in takeovers:
+        ti = d2i[tk["eff_date"]]
+        tko_cf[ti] += float(tk["total_cash_proceeds_aud"])
 
-    # 7. Independent Step 3: Intraday Resting-Book Reservoir Replay + Convex Excess-Demand Drift
-    reg_by_side = {"BUY": {}, "SELL": {}}
-    reg_dates = set()
-    with open(os.path.join(tdir, "b3_intraday_resting_book_2022_2026.csv"), encoding="utf-8") as f:
-        for row in csv.DictReader(f):
-            if row["session_type"] != "REGULAR":
-                continue
-            td = row["trade_date"]
-            b = int(row["bar_idx"]) - 1
-            sd = row["order_side"]
-            dr = float(row["post_bar_drift_value"]) * (100.0 if row["drift_unit"] == "PCT" else 1.0)
-            reg_dates.add(td)
-            reg_by_side[sd][(td, b)] = (
-                float(row["lit_volume_brl_m"]), float(row["intraday_vol_pct"]),
-                float(row["submitted_qty_brl_m"]), float(row["executed_fill_brl_m"]),
-                float(row["unfilled_qty_brl_m"]), dr,
-            )
-    s_dates = sorted(reg_dates)
-    nd = len(s_dates)
+    mv_t = np.sum(sh_mat * px_aud, axis=1)
+    cap_pnl_t = np.zeros(T, dtype=float)
+    cap_pnl_t[1:] = (mv_t[1:] - mv_t[:-1]) + fill_cf[1:] + tko_cf[1:] - brok_aud[1:]
+    dep_prev = 0.5 * np.sum(np.abs(sh_mat[:-1] * px_aud[:-1]), axis=1)
+    r_daily_1x = cap_pnl_t[1:] / dep_prev
 
-    def _sim_res(Q, V, rm, kp, rh):
-        F = np.zeros_like(Q)
-        U = np.zeros_like(Q)
-        R = np.minimum(rm, kp * V[:, 0])
-        for b in range(8):
-            if b > 0:
-                R = np.minimum(rm, np.maximum(0.0, R - F[:, b - 1]) + rh * V[:, b])
-            F[:, b] = np.minimum(Q[:, b], R)
-            U[:, b] = Q[:, b] - F[:, b]
-        return F, U
+    # Group into 20 historical quarters (days 1..T-1)
+    q_labels = [f"{d[:4]}Q{(int(d[5:7]) - 1)//3 + 1}" for d in dates[1:]]
+    q_ret_sum = collections.defaultdict(float)
+    for idx_d, ql in enumerate(q_labels):
+        q_ret_sum[ql] += r_daily_1x[idx_d]
 
-    mats = {}
-    res_p = {}
-    dr_X, dr_y = [], []
-    for sd in ("BUY", "SELL"):
-        V = np.zeros((nd, 8)); vol = np.zeros((nd, 8)); Q = np.zeros((nd, 8))
-        F = np.zeros((nd, 8)); U = np.zeros((nd, 8)); dr = np.zeros((nd, 8))
-        for i, td in enumerate(s_dates):
-            for b in range(8):
-                V[i, b], vol[i, b], Q[i, b], F[i, b], U[i, b], dr[i, b] = reg_by_side[sd][(td, b)]
-        mats[sd] = (V, vol)
-        mk = Q > 0.0
-        best_r = None
-        for init_p in ([2.5, 0.45, 0.050], [3.3, 0.42, 0.052], [4.2, 0.40, 0.055]):
-            cand = minimize(
-                lambda th: float(np.mean((_sim_res(Q, V, *np.exp(th))[0][mk] - F[mk]) ** 2)),
-                np.log(init_p), method="Nelder-Mead", options={"maxiter": 1000},
-            )
-            if best_r is None or cand.fun < best_r.fun:
-                best_r = cand
-        res_p[sd] = tuple(np.exp(best_r.x))
-        dr_X.append(np.column_stack([np.ones(V.size), vol.ravel(), (U / V).ravel()]))
-        dr_y.append(dr.ravel())
-    bd = np.linalg.lstsq(np.vstack(dr_X), np.concatenate(dr_y), rcond=None)[0]
+    q_alphas = [10000.0 * q_ret_sum[ql] for ql in sorted(q_ret_sum.keys())]
+    s1_alpha = float(np.mean(q_alphas))
+    s1_pnl_5yr_m = float(s1_alpha * 20.0 * 250.0 / 10000.0)
+    mean_dep_m = float(np.mean(dep_prev) / 1e6)
 
-    s3_unf = {}
-    for m in tiers:
-        # Exact accounting identity: 250 sessions * (BUY + SELL waves) === planned annual gross turnover
-        assert abs(tdays_27 * (float(np.sum(waves[m]["BUY"])) + float(np.sum(waves[m]["SELL"]))) - turn * tier_aum[m]) < 1e-6, f"Wave-turnover mismatch on {m}"
-        cost_m = 0.0
-        num_bps = 0.0
-        den_q = 0.0
-        for sd in ("BUY", "SELL"):
-            V, vol = mats[sd]
-            Q27 = np.tile(waves[m][sd], (nd, 1))
-            _, U27 = _sim_res(Q27, V, *res_p[sd])
-            dr27 = bd[0] + bd[1] * vol + bd[2] * (U27 / V)
-            cost_m += float(np.sum(U27 * dr27 / 1e4) * (tdays_27 / nd))
-            num_bps += float(np.sum(U27 * dr27))
-            den_q += float(np.sum(Q27))
-        s3_unf[m] = 10000.0 * cost_m / tier_aum[m]
-        c_turn_norm = turn * (num_bps / den_q)
-        assert abs(s3_unf[m] - c_turn_norm) < 1e-6, f"250d vs turnover-scaled mismatch on {m}: {s3_unf[m]} vs {c_turn_norm}"
+    # 7. Step 2: pure-AUD quarterly net carry (zero FX/CDI/prices)
+    hw = pd.read_csv(os.path.join(TARGET_DIR, "asx_sector_hedge_windows_2022_2026.csv"))
+    sec_wins = collections.defaultdict(list)
+    for r in hw.itertuples(index=False):
+        sec_wins[r.gics_sector].append((dt.date.fromisoformat(r.start_date), dt.date.fromisoformat(r.end_date)))
 
-    # 8. Combine & compare every single figure against figures.json
-    max_diff_bps = 0.0
-    max_diff_ir = 0.0
-    ver_dial = "BRL_0M"
-    broken = False
-    for row in fig["tier_table"]:
-        m = row["tier"]
-        fee = 10000.0 * fixed_fee_m / tier_aum[m]
-        ir = (gross_alpha - s2_adv[m] - s3_unf[m] - fee) / s1_vol[m]
-        if not broken and ir >= ir_floor:
-            ver_dial = m
-        else:
-            broken = True
-        max_diff_bps = max(
-            max_diff_bps,
-            abs(s1_vol[m] - row["s1_active_vol_bps"]),
-            abs(s2_adv[m] - row["s2_adv_sel_bps"]),
-            abs(s3_unf[m] - row["s3_unfill_bps"]),
-        )
-        max_diff_ir = max(max_diff_ir, abs(ir - row["net_ir"]))
+    q_carry_yr = collections.defaultdict(lambda: [0.0] * 5)
 
-    assert ver_dial == fig["golden_dial"] == "BRL_250M", f"Dial mismatch: {ver_dial} vs {fig['golden_dial']}"
-    assert max_diff_bps < 0.01, f"Component diff too large: {max_diff_bps}"
-    assert max_diff_ir < 1e-5, f"Net IR diff too large: {max_diff_ir}"
-    print(f"INDEPENDENT VERIFY PASS: ceiling={ver_dial}, max_diff_bps={max_diff_bps:.6f}, max_diff_ir={max_diff_ir:.8f}")
+    # Long FIFO tax lots
+    lots = pd.read_csv(os.path.join(TARGET_DIR, "ato_fifo_tax_lots_2022_2026.csv"))
+    for r in lots.itertuples(index=False):
+        dv = divs[r.div_id]
+        ex_d = dt.date.fromisoformat(str(r.ex_date))
+        acq_d = dt.date.fromisoformat(str(r.acq_date))
+        disp_d = None if pd.isna(r.disp_date) or str(r.disp_date).strip() == "" else dt.date.fromisoformat(str(r.disp_date))
+        ex_q = (ex_d.month - 1) // 3
+        yr_i = ex_d.year - 2022
+        cash_aud = float(r.cash_div_aud)
+        fp = float(dv["franking_pct"])
+        sec = secs[r.asx_code]["gics_sector"]
+        cd = ato_clear_days(acq_d, ex_d, disp_d, sec_wins[sec])
+        q_carry_yr[ex_q][yr_i] += cash_aud
+        if cd >= 45:
+            q_carry_yr[ex_q][yr_i] += cash_aud * fp * FRANK_GROSS
+
+    # Short prime-broker ex-date stock borrows
+    loan = pd.read_csv(os.path.join(TARGET_DIR, "prime_broker_stock_loan_2022_2026.csv"))
+    loan_ex = loan[loan["borrow_event_type"] == "EX_DIV_ALLOC"]
+    for r in loan_ex.itertuples(index=False):
+        dv = divs[r.div_id]
+        ex_d = dt.date.fromisoformat(str(r.borrow_date))
+        ex_q = (ex_d.month - 1) // 3
+        yr_i = ex_d.year - 2022
+        cash_aud = float(r.shares_borrowed) * float(dv["cash_div_ps_aud"])
+        fp = float(dv["franking_pct"])
+        q_carry_yr[ex_q][yr_i] -= cash_aud
+        if r.lender_domicile == "AU_RESIDENT_SUPER":
+            q_carry_yr[ex_q][yr_i] -= cash_aud * fp * FRANK_GROSS
+
+    s2_carry_m = {QUARTERS[q]: float(np.mean(q_carry_yr[q]) / 1e6) for q in range(4)}
+
+    # 8. Step 3: Split-adjusted 5-year ASX stock returns over FY2027 target weights
+    split_mat = np.ones((T, N), dtype=float)
+    for sp in splits:
+        split_mat[d2i[sp["eff_date"]], c2i[sp["asx_code"]]] *= float(sp["share_ratio"])
+    ret_mat = np.zeros((T - 1, N), dtype=float)
+    for t in range(1, T):
+        p0 = px_home[t - 1, :]
+        p1 = px_home[t, :]
+        ok = np.isfinite(p0) & np.isfinite(p1) & (p0 > 0)
+        r_vec = np.zeros(N, dtype=float)
+        r_vec[ok] = (p1[ok] * split_mat[t, ok]) / p0[ok] - 1.0
+        ret_mat[t - 1, :] = r_vec
+
+    tgt = pd.read_csv(os.path.join(TARGET_DIR, "bennelong_fy2027_target_weights.csv"))
+    s3_vol = {}
+    for q in QUARTERS:
+        sub = tgt[tgt["forecast_quarter"] == q]
+        w = np.zeros(N, dtype=float)
+        for r in sub.itertuples(index=False):
+            w[c2i[r.asx_code]] = float(r.target_weight_1x)
+        p_ret = ret_mat @ w
+        s3_vol[q] = float(np.std(p_ret, ddof=1) * math.sqrt(Q_DAYS) * 10000.0)
+
+    # 9. Combine
+    net_q = {}
+    for q in QUARTERS:
+        lev = min(MAX_LEV, VOL_TGT_BPS / s3_vol[q])
+        c_1x_bps = 10000.0 * s2_carry_m[q] / mean_dep_m
+        net_q[q] = lev * (s1_alpha + c_1x_bps) - MGMT_FEE_Q_BPS
+
+    comp_bps = (math.prod(1.0 + net_q[q] / 10000.0 for q in QUARTERS) - 1.0) * 10000.0
+    call = [q for q in QUARTERS if net_q[q] >= HURDLE_BPS]
+
+    # 10. Compare strictly against golden CSV, golden Excel, and figures.json
+    with open(os.path.join(HERE, "figures.json"), encoding="utf-8") as fh:
+        figs = json.load(fh)
+    g_csv = pd.read_csv(os.path.join(GOLDEN_DIR, "fy2027_quarterly_net_return_forecast.csv"))
+    wb = openpyxl.load_workbook(os.path.join(GOLDEN_DIR, "bennelong_fy2027_strategy_forecast.xlsx"), data_only=True)
+
+    checks = [
+        ("Step 1 alpha_q_bps vs figures.json", abs(s1_alpha - figs["step1"]["S1_CapAlpha_Qtr"]) < 0.015),
+        ("Step 1 pnl_5yr_m vs figures.json", abs(s1_pnl_5yr_m - figs["step1"]["S1_CapPnL_5Yr"]) < 0.015),
+        ("Step 1 mean_dep_m vs figures.json", abs(mean_dep_m - figs["step1"]["mean_deployed_cap_aud_m"]) < 0.015),
+        ("Combine call == ['Q2_2027']", call == ["Q2_2027"] and call == figs["combine"]["golden_call"]),
+        ("Combine compounded_fy27_bps vs figures.json", abs(comp_bps - figs["combine"]["compounded_fy27_bps"]) < 0.02),
+        ("Combine compounded_fy27_bps vs golden CSV", abs(comp_bps - float(g_csv.iloc[4]["projected_net_return_bps"])) < 0.02),
+        ("Combine compounded_fy27_bps vs golden Excel", abs(comp_bps - float(wb["00_Executive_Summary"]["G11"].value)) < 0.02),
+    ]
+    for idx, q in enumerate(QUARTERS):
+        checks.append((f"Step 2 {q} AUD M vs figures.json", abs(s2_carry_m[q] - figs["step2"]["carry_aud_m"][q]) < 0.0005))
+        checks.append((f"Step 3 {q} vol bps vs figures.json", abs(s3_vol[q] - figs["step3"]["vol_q_bps"][q]) < 0.02))
+        checks.append((f"Combine {q} net bps vs figures.json", abs(net_q[q] - figs["combine"]["golden_q_bps"][q]) < 0.02))
+        checks.append((f"Combine {q} net bps vs golden CSV", abs(net_q[q] - float(g_csv.iloc[idx]["projected_net_return_bps"])) < 0.02))
+        checks.append((f"Combine {q} net bps vs golden Excel", abs(net_q[q] - float(wb["05_FY2027_Forecast_Path"][f"H{6 + idx}"].value)) < 0.02))
+
+    print("=== Independent Bundle-Only Verifier (ag_task1 v7.5) ===")
+    print(f"  Step 1: {s1_alpha:.2f} bps/qtr | 5yr P&L AUD {s1_pnl_5yr_m:.2f}M | mean_dep AUD {mean_dep_m:.2f}M")
+    print(f"  Step 2 (AUD M/qtr): " + ", ".join(f"{q}={s2_carry_m[q]:+.4f}" for q in QUARTERS))
+    print(f"  Step 3 (bps/qtr):   " + ", ".join(f"{q}={s3_vol[q]:.2f}" for q in QUARTERS))
+    print(f"  Combine (bps/qtr):  " + ", ".join(f"{q}={net_q[q]:+.2f}" for q in QUARTERS))
+    print(f"  Compounded FY2027:  {comp_bps:+.2f} bps | Call: {call}")
+    failed = 0
+    for name, ok in checks:
+        print(f"  [{'PASS' if ok else 'FAIL'}] {name}")
+        if not ok:
+            failed += 1
+    if failed:
+        print(f"VERIFY FAILED: {failed} mismatches")
+        sys.exit(1)
+    print(f"VERIFY PASS: {len(checks)}/{len(checks)} independent checks matched.")
 
 
 if __name__ == "__main__":
-    verify_independent()
+    main()

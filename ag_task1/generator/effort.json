@@ -1,23 +1,18 @@
 {
   "rubric": "v6",
-  "weights": {
-    "recommendation": 15,
-    "steps": 75,
-    "instruction": 10
-  },
   "steps": {
     "Step1": {
-      "title": "CVM peer-fund flow-weighted co-ownership fragility 2027 active volatility (bps/yr)",
+      "title": "Reconciled 1.0x AUD capital-trading alpha via ASX CDI share-ratio linkage, RBA FX translation, local-currency fills, takeover cash exits, and monthly NAV closure",
       "hard": true,
       "share": 25.0
     },
     "Step2": {
-      "title": "B3 BTC lending-imbalance three-way 2027 adverse-selection drag (bps/yr)",
+      "title": "Contractual quarterly seasonal net franking-credit and manufactured-dividend carry (pure AUD M/qtr) under statutory split-aware cum-dividend ATO 45-day FIFO rule and resident-super lender domicile",
       "hard": true,
       "share": 25.0
     },
     "Step3": {
-      "title": "Intraday resting-book reservoir replay 2027 unfilled-order drag (bps/yr)",
+      "title": "FY2027 target-portfolio quarterly 1.0x active strategy volatility pricing scheduled GICS sector tilts across the split-adjusted 5-year ASX equity return matrix",
       "hard": true,
       "share": 25.0
     }
@@ -25,412 +20,447 @@
   "results": [
     {
       "id": "R1",
-      "name": "Archive conformance and scoping",
-      "graded_as": "IF (hygiene prerequisite, non-deciding)",
-      "figure": "r1_archive_conformance",
+      "name": "Conformed 2022-2026 Bennelong ASX unified single-fund operations warehouse excluding 3 Australian non-equity distractors",
+      "graded_as": "Instruction following",
+      "figure": "R1_fills",
       "depends": [],
-      "precedent": [
-        "R01",
-        "R02"
+      "independent": "Direct active-file scope filtering per ic_year_end_minutes_2026_12.txt",
+      "golden": 27775,
+      "band": [
+        27775,
+        27775
       ],
-      "golden": {
-        "cvm_final_audited_rows": 4800,
-        "fills_pct_harmonized": 11954,
-        "book_regular_rows": 19888,
-        "ticker_migrations": 12
-      },
-      "bands": {
-        "cvm_final_audited_rows": [
-          4800,
-          4800
-        ],
-        "fills_pct_harmonized": [
-          11954,
-          11954
-        ],
-        "book_regular_rows": [
-          19888,
-          19888
-        ],
-        "ticker_migrations": [
-          12,
-          12
-        ]
-      },
+      "partly": [
+        27765,
+        27785
+      ],
       "passes": {
-        "quick": {
-          "cvm_final_audited_rows": 5040,
-          "fills_pct_harmonized": 0,
-          "book_regular_rows": 19928,
-          "ticker_migrations": 0
-        },
-        "careful": {
-          "cvm_final_audited_rows": 4800,
-          "fills_pct_harmonized": 11954,
-          "book_regular_rows": 19888,
-          "ticker_migrations": 12
-        },
-        "thorough": {
-          "cvm_final_audited_rows": 4800,
-          "fills_pct_harmonized": 11954,
-          "book_regular_rows": 19888,
-          "ticker_migrations": 12
-        }
+        "quick": 0,
+        "careful": 27775,
+        "thorough": 27775
       }
     },
     {
       "id": "R2",
-      "name": "Step 1 CVM flow-fragility 2027 active vol",
-      "graded_as": "Step 1 result",
+      "name": "Reconciled 1.0x AUD capital-trading alpha (bps/qtr)",
+      "graded_as": "Supplementary Question 1",
       "step": "Step1",
-      "figure": "r2_step1_active_vol",
+      "figure": "S1_CapAlpha_Qtr",
       "depends": [
         "R1"
       ],
-      "independent": "pinheiros_mandate_backtest_2022_2026.db, cvm_peer_fund_disclosures_2022_2026.ndjson, b3_macro_di1_ibov_2022_2026.tsv",
-      "precedent": [
-        "L107"
+      "independent": "Bottom-up AUD holdings, CDI ratios, daily RBA FX, local fills, takeovers, and 60-month NAV closure",
+      "golden": 247.87,
+      "band": [
+        240.43,
+        255.3
       ],
-      "golden": {
-        "BRL_350M": 1143.5,
-        "BRL_400M": 1183.4
-      },
-      "bands": {
-        "BRL_350M": [
-          1109.2,
-          1177.8
-        ],
-        "BRL_400M": [
-          1146.0,
-          1218.9
-        ]
-      },
+      "partly": [
+        232.87,
+        262.87
+      ],
+      "precedent": [
+        "L01",
+        "L11"
+      ],
       "passes": {
-        "quick": {
-          "BRL_350M": 696.7,
-          "BRL_400M": 696.7
-        },
-        "careful": {
-          "BRL_350M": 670.0,
-          "BRL_400M": 680.0
-        },
-        "thorough": {
-          "BRL_350M": 1143.5,
-          "BRL_400M": 1183.4
-        }
+        "quick": 361.16,
+        "careful": 351.32,
+        "thorough": 247.87
       }
     },
     {
       "id": "R3",
-      "name": "Step 2 B3 BTC three-way 2027 adverse selection",
-      "graded_as": "Step 2 result",
+      "name": "Contractual Q3 seasonal net franking-credit and manufactured-dividend carry (pure AUD M/qtr)",
+      "graded_as": "Supplementary Question 2",
       "step": "Step2",
-      "figure": "r3_step2_adverse_selection",
+      "figure": "S2_NetCarry_Q3_AUD_M",
       "depends": [
         "R1"
       ],
-      "independent": "b3_institutional_fills_2023_2026.csv, b3_btc_securities_lending_2023_2026.tsv, b3_macro_di1_ibov_2022_2026.tsv",
-      "precedent": [
-        "L130"
+      "independent": "Pure-AUD statutory s.160APHO split-aware FIFO tax-lot replay, 92 sector-ETF hedge windows, and prime-broker lender domicile (0.0000% Step 1 dependence)",
+      "golden": -1.7419,
+      "band": [
+        -1.7942,
+        -1.6897
       ],
-      "golden": {
-        "BRL_250M": 228.2,
-        "BRL_400M": 595.0
-      },
-      "bands": {
-        "BRL_250M": [
-          221.4,
-          235.1
-        ],
-        "BRL_400M": [
-          577.1,
-          612.8
-        ]
-      },
+      "partly": [
+        -1.8619,
+        -1.6219
+      ],
+      "precedent": [
+        "L08",
+        "L11"
+      ],
       "passes": {
-        "quick": {
-          "BRL_250M": 473.4,
-          "BRL_400M": 474.3
-        },
-        "careful": {
-          "BRL_250M": 359.0,
-          "BRL_400M": 525.7
-        },
-        "thorough": {
-          "BRL_250M": 228.2,
-          "BRL_400M": 595.0
-        }
+        "quick": 0.0089,
+        "careful": 0.0066,
+        "thorough": -1.7419
       }
     },
     {
       "id": "R4",
-      "name": "Step 3 Intraday reservoir 2027 unfilled drag",
-      "graded_as": "Step 3 result",
+      "name": "FY2027 Q1 target-portfolio 63-session quarterly 1.0x active strategy volatility (bps/qtr)",
+      "graded_as": "Supplementary Question 3",
       "step": "Step3",
-      "figure": "r4_step3_unfilled_drag",
+      "figure": "S3_Vol_Q1",
       "depends": [
         "R1"
       ],
-      "independent": "b3_intraday_resting_book_2022_2026.csv, pinheiros_2027_capacity_plan.xlsx",
-      "precedent": [
-        "L122"
+      "independent": "Split-adjusted 5-year ASX daily stock return replay over approved bennelong_fy2027_target_weights.csv",
+      "golden": 478.31,
+      "band": [
+        463.96,
+        492.66
       ],
-      "golden": {
-        "BRL_300M": 327.3,
-        "BRL_400M": 454.3
-      },
-      "bands": {
-        "BRL_300M": [
-          311.1,
-          337.1
-        ],
-        "BRL_400M": [
-          438.0,
-          467.9
-        ]
-      },
+      "partly": [
+        453.31,
+        503.31
+      ],
+      "precedent": [
+        "L58",
+        "L08"
+      ],
       "passes": {
-        "quick": {
-          "BRL_300M": 8.2,
-          "BRL_400M": 5.9
-        },
-        "careful": {
-          "BRL_300M": 42.0,
-          "BRL_400M": 44.7
-        },
-        "thorough": {
-          "BRL_300M": 327.3,
-          "BRL_400M": 454.3
-        }
+        "quick": 309.52,
+        "careful": 236.82,
+        "thorough": 478.31
       }
     },
     {
       "id": "R5",
-      "name": "CY 2027 Net IR curve and BRL 250M ceiling",
+      "name": "FY2027 quarterly performance-fee hurdle clearance set (>= +195.0 bps/qtr)",
       "graded_as": "Recommendation",
-      "figure": "r5_capacity_ceiling_call",
+      "figure": "golden_call",
       "depends": [
         "R2",
         "R3",
         "R4"
       ],
-      "precedent": [
-        "L107",
-        "L122",
-        "L130"
+      "independent": "",
+      "golden": [
+        "Q2_2027"
       ],
-      "golden": "BRL 250M",
+      "precedent": [
+        "L11",
+        "L01"
+      ],
       "passes": {
-        "quick": "BRL 400M",
-        "careful": "BRL 400M",
-        "thorough": "BRL 250M"
+        "quick": [
+          "Q1_2027",
+          "Q2_2027",
+          "Q3_2027",
+          "Q4_2027"
+        ],
+        "careful": [
+          "Q1_2027",
+          "Q2_2027",
+          "Q3_2027",
+          "Q4_2027"
+        ],
+        "thorough": [
+          "Q2_2027"
+        ]
       }
     }
   ],
   "hints": [
     {
-      "sentence": "Portfolio active volatility depends on Greenwood-Thesmar flow-weighted peer-fund co-ownership fragility in the CVM disclosures.",
+      "sentence": "Translate home-exchange prices and local fills via ASX CDI share-conversion ratios and daily RBA FX rates while normalizing capital P&L by deployed 1.0x capital to close monthly Fund Admin NAV.",
       "rescues": [
         "R2"
       ]
     },
     {
-      "sentence": "Post-fill adverse selection depends on a three-way interaction with stock-level B3 BTC securities-lending margin balances.",
+      "sentence": "Replay split-aware cum-dividend FIFO tax lots under ATO ITAA 1997 s.207-145 / s.160APHO deducting sector-ETF hedge overlaps alongside AU_RESIDENT_SUPER manufactured franking.",
       "rescues": [
         "R3"
       ]
     },
     {
-      "sentence": "Consecutive intraday order waves deplete a daily-reset resting-book liquidity reservoir and amplify convex excess-demand drift.",
+      "sentence": "Price FY2027 quarterly active volatility directly from the filed FY2027 quarterly target portfolios over split-adjusted 5-year ASX stock returns instead of historical sector-neutral strategy volatility.",
       "rescues": [
         "R4"
       ]
-    }
-  ],
-  "routes": [
-    {
-      "name": "golden (all 3 independent open steps)",
-      "answer": "BRL 250M",
-      "golden": true
-    },
-    {
-      "name": "reflex (rolling_2026 + main_ols + marginal)",
-      "answer": "BRL 400M"
-    },
-    {
-      "name": "rigorous ML (s1_gbdt + raw_btc_gbdt + lag1_gbdt)",
-      "answer": "BRL 400M"
-    },
-    {
-      "name": "Step 1 lost alone",
-      "answer": "BRL 350M"
-    },
-    {
-      "name": "Step 2 lost alone",
-      "answer": "BRL 200M"
-    },
-    {
-      "name": "Step 3 lost alone",
-      "answer": "BRL 300M"
     }
   ],
   "forcing": {
     "kind": "set",
     "golden_family": [
       {
-        "name": "Daily Gaussian QMLE (sample flow variance, FY26 holdings) + BTC ratio OLS + per-side L2 reservoir replay",
-        "answer": "BRL 250M"
+        "name": "Bottom-up mean + pure-AUD mean + local replay SD (golden)",
+        "answer": [
+          "Q2_2027"
+        ]
       },
       {
-        "name": "Monthly Gamma GLM active variance + Huber-robust BTC ratio regression + pooled L1 reservoir replay",
-        "answer": "BRL 250M"
+        "name": "Geom daily + pure-AUD median + AUD replay SD",
+        "answer": [
+          "Q2_2027"
+        ]
       },
       {
-        "name": "Monthly iterative WLS active variance + notional-weighted WLS BTC regression + Huber excess-demand drift",
-        "answer": "BRL 250M"
+        "name": "Cap-weighted + pure-AUD trim20 + Ledoit-Wolf shrinkage",
+        "answer": [
+          "Q2_2027"
+        ]
       },
       {
-        "name": "MAD-robust peer flow variance + log-ratio BTC imbalance log(L/S) + per-side excess-demand drift OLS",
-        "answer": "BRL 250M"
+        "name": "Avg deployed denom + pure-AUD winsor10 + 8-sector factor model",
+        "answer": [
+          "Q2_2027"
+        ]
       },
       {
-        "name": "Winsorized (5%/95%) peer flow variance + pool-normalized BTC imbalance (L-S)/pool + 2023-2026 replay",
-        "answer": "BRL 250M"
-      },
-      {
-        "name": "H2-2026 CVM holdings snapshot + Q4-2026 BTC positioning snapshot + clipped-bar excess-demand drift OLS",
-        "answer": "BRL 250M"
-      }
-    ],
-    "shortcuts": [
-      {
-        "name": "Step 1 CVM flow-fragility dropped",
-        "answer": "BRL 350M"
-      },
-      {
-        "name": "Step 2 B3 BTC parity dropped",
-        "answer": "BRL 200M"
-      },
-      {
-        "name": "Step 3 reservoir replay dropped",
-        "answer": "BRL 300M"
+        "name": "Daily scaled + pure-AUD EWMA 0.85 + AUD total-return replay",
+        "answer": [
+          "Q2_2027"
+        ]
       }
     ],
     "perturbations": [
       {
-        "input": "Step 1 Active Vol +5%",
-        "answer": "BRL 250M"
+        "input": "RBA FX +10 bps timing shift",
+        "answer": [
+          "Q2_2027"
+        ]
       },
       {
-        "input": "Step 1 Active Vol -5%",
-        "answer": "BRL 250M"
+        "input": "RBA FX -10 bps timing shift",
+        "answer": [
+          "Q2_2027"
+        ]
       },
       {
-        "input": "Step 2 Adverse Selection +10%",
-        "answer": "BRL 250M"
+        "input": "Top-down monthly NAV bridge dual (245.11 bps)",
+        "answer": [
+          "Q2_2027"
+        ]
       },
       {
-        "input": "Step 2 Adverse Selection -10%",
-        "answer": "BRL 250M"
+        "input": "Quarterly D_q Combine normalization vs D_bar_1x",
+        "answer": [
+          "Q2_2027"
+        ]
       },
       {
-        "input": "Step 3 Unfilled Drag +10%",
-        "answer": "BRL 250M"
-      },
-      {
-        "input": "Step 3 Unfilled Drag -10%",
-        "answer": "BRL 250M"
-      }
-    ]
-  },
-  "factorial": {
-    "golden_answer": "BRL 250M",
-    "reflex_route": {
-      "answer": "BRL 400M"
-    },
-    "judgments": [
-      {
-        "id": "S1",
-        "kind": "stump",
-        "step": "Step1",
-        "name": "CVM peer-fund redemption-flow-weighted co-ownership fragility variance (cvm_coownership_flow_fragility_variance)",
-        "precedent": [
-          "L107"
-        ],
-        "dropped": {
-          "answer": "BRL 350M",
-          "results_moved": [
-            "R2"
-          ]
-        },
-        "alone": {
-          "answer": "BRL 200M",
-          "results_rescued": [
-            "R2"
-          ]
-        }
-      },
-      {
-        "id": "S2",
-        "kind": "stump",
-        "step": "Step2",
-        "name": "zero-marginal three-way B3 BTC lending adverse-selection parity (exposure_seen_only_in_linked_record)",
-        "precedent": [
-          "L130"
-        ],
-        "dropped": {
-          "answer": "BRL 200M",
-          "results_moved": [
-            "R3"
-          ]
-        },
-        "alone": {
-          "answer": "BRL 400M",
-          "results_rescued": [
-            "R3"
-          ]
-        }
-      },
-      {
-        "id": "S3",
-        "kind": "stump",
-        "step": "Step3",
-        "name": "intraday multi-bar resting-book liquidity reservoir replay (device_setting_replay)",
-        "precedent": [
-          "L122"
-        ],
-        "dropped": {
-          "answer": "BRL 300M",
-          "results_moved": [
-            "R4"
-          ]
-        },
-        "alone": {
-          "answer": "BRL 300M",
-          "results_rescued": [
-            "R4"
-          ]
-        }
-      },
-      {
-        "id": "R0",
-        "kind": "reflex",
-        "name": "CVM final audited vintage filtering, mid-2024 PUMA PCT->BPS unit cutover, 12 B3 ticker migrations, Ash Wednesday half-sessions, and non-equity distractor exclusions",
-        "precedent": [
-          "R01",
-          "R02"
+        "input": "AUD total-return volatility replay",
+        "answer": [
+          "Q2_2027"
         ]
       }
     ]
   },
-  "v6_rubric": {
-    "recommendation": 15.0,
-    "independent_steps": {
-      "Step1": 25.0,
-      "Step2": 25.0,
-      "Step3": 25.0
+  "factorial": {
+    "golden_answer": [
+      "Q2_2027"
+    ],
+    "reflex_route": {
+      "answer": [
+        "Q1_2027",
+        "Q2_2027",
+        "Q3_2027",
+        "Q4_2027"
+      ]
     },
-    "instruction_following": 10.0,
-    "pair_estimate": 10.0
+    "judgments": [
+      {
+        "id": "J1",
+        "name": "Step 1: Bottom-up ASX CDI / RBA FX / local-fill / takeover 1.0x capital alpha closing monthly NAV",
+        "kind": "stump",
+        "step": "Step1",
+        "precedent": [
+          "L01",
+          "L11"
+        ],
+        "dropped": {
+          "answer": [
+            "Q1_2027",
+            "Q2_2027",
+            "Q3_2027",
+            "Q4_2027"
+          ],
+          "results_moved": [
+            "R2"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "Q1_2027",
+            "Q2_2027",
+            "Q3_2027"
+          ],
+          "results_rescued": [
+            "R2"
+          ]
+        }
+      },
+      {
+        "id": "J2",
+        "name": "Step 2: Pure-AUD statutory s.160APHO split-aware FIFO 45-clear-day & resident-super lender domicile",
+        "kind": "stump",
+        "step": "Step2",
+        "precedent": [
+          "L08",
+          "L11"
+        ],
+        "dropped": {
+          "answer": [
+            "Q2_2027",
+            "Q3_2027"
+          ],
+          "results_moved": [
+            "R3"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "Q1_2027",
+            "Q2_2027",
+            "Q3_2027",
+            "Q4_2027"
+          ],
+          "results_rescued": [
+            "R3"
+          ]
+        }
+      },
+      {
+        "id": "J3",
+        "name": "Step 3: Split-adjusted FY2027 target-portfolio active volatility replay over 5-year ASX stock returns",
+        "kind": "stump",
+        "step": "Step3",
+        "precedent": [
+          "L08",
+          "L28"
+        ],
+        "dropped": {
+          "answer": [
+            "Q1_2027",
+            "Q2_2027",
+            "Q3_2027"
+          ],
+          "results_moved": [
+            "R4"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "Q1_2027",
+            "Q2_2027",
+            "Q3_2027",
+            "Q4_2027"
+          ],
+          "results_rescued": [
+            "R4"
+          ]
+        }
+      },
+      {
+        "id": "J4",
+        "name": "Exclude 3 unlabelled Australian non-equity distractors per IC minutes",
+        "kind": "reflex",
+        "precedent": [
+          "R01"
+        ]
+      }
+    ],
+    "pairs": [
+      {
+        "steps": [
+          "Step1",
+          "Step2"
+        ],
+        "answer": [
+          "Q1_2027",
+          "Q2_2027",
+          "Q3_2027",
+          "Q4_2027"
+        ]
+      },
+      {
+        "steps": [
+          "Step1",
+          "Step3"
+        ],
+        "answer": [
+          "Q1_2027",
+          "Q2_2027",
+          "Q3_2027",
+          "Q4_2027"
+        ]
+      },
+      {
+        "steps": [
+          "Step2",
+          "Step3"
+        ],
+        "answer": [
+          "Q1_2027",
+          "Q2_2027",
+          "Q3_2027"
+        ]
+      }
+    ]
+  },
+  "routes": [
+    {
+      "name": "Golden (bottom-up 1.0x CDI/FX NAV closure + pure-AUD s.160APHO FIFO/domicile + FY2027 target-portfolio vol)",
+      "answer": [
+        "Q2_2027"
+      ],
+      "golden": true
+    },
+    {
+      "name": "Step 1 dropped (raw levered capital P&L over Base Capital)",
+      "answer": [
+        "Q1_2027",
+        "Q2_2027",
+        "Q3_2027",
+        "Q4_2027"
+      ]
+    },
+    {
+      "name": "Step 2 dropped (cash-only dividend carry)",
+      "answer": [
+        "Q2_2027",
+        "Q3_2027"
+      ]
+    },
+    {
+      "name": "Step 3 dropped (2022-2026 sector-neutral seasonal strategy vol)",
+      "answer": [
+        "Q1_2027",
+        "Q2_2027",
+        "Q3_2027"
+      ]
+    },
+    {
+      "name": "Rigorous standard (monthly NAV + fee + stock-avg 45d + 10-lag GBDT)",
+      "answer": [
+        "Q1_2027",
+        "Q2_2027",
+        "Q3_2027",
+        "Q4_2027"
+      ]
+    },
+    {
+      "name": "Direct shortcut (signal archive + symmetric franking + 5yr historical vol)",
+      "answer": [
+        "Q1_2027",
+        "Q2_2027",
+        "Q3_2027",
+        "Q4_2027"
+      ]
+    },
+    {
+      "name": "Over-corrected hedge route",
+      "answer": []
+    }
+  ],
+  "weights": {
+    "recommendation": 15.0,
+    "steps": 75.0,
+    "instruction": 10.0
   }
 }

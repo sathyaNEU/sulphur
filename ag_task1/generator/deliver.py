@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
-"""Build golden deliverables for ag_task1 v6:
-  1. pinheiros_2027_capacity_model.xlsx          (5 domain-native tabs, Calc-cached live formulas, native BarChart)
-  2. pinheiros_2027_capacity_committee_deck.pptx (7-slide 16:9 trustee briefing deck with crisp matplotlib charts)
-  3. ag_task1/golden.zip                         (deterministic archive with distinct America/Sao_Paulo timestamps)
+"""deliver.py: Build the 3 golden deliverables in ag_task1/golden/ and cut ag_task1/golden.zip.
+
+Deliverables (all numbers drawn directly from figures.json + pack-only analysis.py):
+  1. fy2027_quarterly_net_return_forecast.csv
+  2. bennelong_fy2027_backtest_forecast.py  (standalone, executed & verified against target/)
+  3. bennelong_fy2027_strategy_forecast.xlsx (8 domain-native sheets, live Excel formulas,
+     native Excel charts, LibreOffice Calc formula caching, zero formula errors,
+     normalized via postprocess.normalize_ooxml(..., excel=True))
 """
+import csv
 import datetime as dt
-import io
 import json
 import os
 import shutil
@@ -13,1126 +17,1331 @@ import subprocess
 import sys
 import tempfile
 import zipfile
-from zoneinfo import ZoneInfo
 
-import lxml.etree as ET
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-import numpy as np
 import openpyxl
 from openpyxl.chart import BarChart, Reference
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
-from pptx import Presentation
-from pptx.dml.color import RGBColor as PptxRGB
-from pptx.enum.shapes import MSO_SHAPE
-from pptx.enum.text import PP_ALIGN
-from pptx.util import Inches, Pt
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.dirname(HERE)
-REPO = os.path.dirname(TASK_DIR)
-sys.path.insert(0, HERE)
-sys.path.insert(0, os.path.join(REPO, ".claude", "skills", "reduce-house-fixes", "scripts", "writers"))
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
 
-import core  # noqa: E402
+import analysis  # noqa: E402
 import postprocess  # noqa: E402
 
-ORG = "Pinheiros Asset Management S.A."
-BRT = ZoneInfo("America/Sao_Paulo")
-
-# Executive palette (B3 Navy, Institutional Teal, Slate, Muted Coral, Soft Ice)
-HEX_NAVY = "1B365D"
-HEX_TEAL = "0F6B7A"
-HEX_SLATE = "4A5568"
-HEX_DARK = "1A202C"
-HEX_CORAL = "C53030"
-HEX_ICE = "F0F4F8"
-HEX_PASS_BG = "E6F4EA"
-HEX_CEIL_BG = "D2EBF0"
-HEX_FAIL_BG = "FCE8E6"
-HEX_ZEBRA = "F7FAFC"
-
-RGB_NAVY = PptxRGB(0x1B, 0x36, 0x5D)
-RGB_TEAL = PptxRGB(0x0F, 0x6B, 0x7A)
-RGB_SLATE = PptxRGB(0x4A, 0x55, 0x68)
-RGB_DARK = PptxRGB(0x1A, 0x20, 0x2C)
-RGB_CORAL = PptxRGB(0xC5, 0x30, 0x30)
-RGB_WHITE = PptxRGB(0xFF, 0xFF, 0xFF)
-RGB_ICE = PptxRGB(0xF0, 0xF4, 0xF8)
-RGB_BORDER = PptxRGB(0xCB, 0xD5, 0xE0)
-RGB_CEIL_BG = PptxRGB(0xD2, 0xEB, 0xF0)
-RGB_FAIL_BG = PptxRGB(0xFC, 0xE8, 0xE6)
-RGB_PASS_BG = PptxRGB(0xE6, 0xF4, 0xEA)
+SYD_TZ = dt.timezone(dt.timedelta(hours=11))  # AEDT (UTC+11)
 
 
-def _recalc_with_calc(xlsx_path):
-    """Recalculate all Excel formulas via headless LibreOffice Calc and inject cached <v> values."""
-    with tempfile.TemporaryDirectory(prefix="calc_ag1v6_") as tmp:
-        res = subprocess.run(
-            ["soffice", "--headless", "--convert-to", "xlsx", "--outdir", tmp, xlsx_path],
-            capture_output=True, text=True, check=True,
+def _write_forecast_csv(path, res, figs):
+    """1. fy2027_quarterly_net_return_forecast.csv."""
+    s1 = figs["step1"]
+    s2 = figs["step2"]
+    s3 = figs["step3"]
+    cb = figs["combine"]
+    cc = figs["contractual_constants"]
+
+    fieldnames = [
+        "period",
+        "projected_net_return_bps",
+        "projected_net_return_pct",
+        "uncertainty_low_bps",
+        "uncertainty_high_bps",
+        "hurdle_bps",
+        "margin_vs_hurdle_bps",
+        "hurdle_status",
+        "reconciled_1x_capital_alpha_bps",
+        "mean_deployed_1x_capital_aud_m",
+        "net_franking_carry_aud_m",
+        "net_franking_carry_1x_bps",
+        "target_portfolio_vol_1x_bps",
+        "gross_exposure_multiple",
+        "fixed_mgmt_fee_bps",
+    ]
+    rows = []
+    for qk in analysis.QUARTERS_2027:
+        r_bps = cb["golden_q_bps"][qk]
+        lo_bps, hi_bps = cb["fam_q_range_bps"][qk]
+        status = "CLEAR" if qk in cb["golden_call"] else "FAIL"
+        rows.append({
+            "period": qk,
+            "projected_net_return_bps": f"{r_bps:.2f}",
+            "projected_net_return_pct": f"{r_bps / 100.0:.4f}",
+            "uncertainty_low_bps": f"{lo_bps:.2f}",
+            "uncertainty_high_bps": f"{hi_bps:.2f}",
+            "hurdle_bps": f"{cc['hurdle_qtr_bps']:.2f}",
+            "margin_vs_hurdle_bps": f"{r_bps - cc['hurdle_qtr_bps']:.2f}",
+            "hurdle_status": status,
+            "reconciled_1x_capital_alpha_bps": f"{s1['S1_CapAlpha_Qtr']:.2f}",
+            "mean_deployed_1x_capital_aud_m": f"{s1['mean_deployed_cap_aud_m']:.2f}",
+            "net_franking_carry_aud_m": f"{s2['carry_aud_m'][qk]:.4f}",
+            "net_franking_carry_1x_bps": f"{s2['carry_1x_bps'][qk]:.2f}",
+            "target_portfolio_vol_1x_bps": f"{s3['vol_q_bps'][qk]:.2f}",
+            "gross_exposure_multiple": f"{cb['lev_q'][qk]:.4f}",
+            "fixed_mgmt_fee_bps": f"{cc['fixed_mgmt_fee_qtr_bps']:.2f}",
+        })
+    c_bps = cb["compounded_fy27_bps"]
+    c_lo, c_hi = cb["compounded_range_bps"]
+    raw_s2_m = res["step2"]["carry_aud_m"]
+    raw_s2_bps = res["step2"]["carry_1x_bps"]
+    rows.append({
+        "period": "FY2027_COMPOUNDED",
+        "projected_net_return_bps": f"{c_bps:.2f}",
+        "projected_net_return_pct": f"{c_bps / 100.0:.4f}",
+        "uncertainty_low_bps": f"{c_lo:.2f}",
+        "uncertainty_high_bps": f"{c_hi:.2f}",
+        "hurdle_bps": "",
+        "margin_vs_hurdle_bps": "",
+        "hurdle_status": "SOLE_CLEAR_Q2_2027",
+        "reconciled_1x_capital_alpha_bps": f"{s1['S1_CapAlpha_Qtr']:.2f}",
+        "mean_deployed_1x_capital_aud_m": f"{s1['mean_deployed_cap_aud_m']:.2f}",
+        "net_franking_carry_aud_m": f"{sum(raw_s2_m[q] for q in analysis.QUARTERS_2027):.4f}",
+        "net_franking_carry_1x_bps": f"{sum(raw_s2_bps[q] for q in analysis.QUARTERS_2027):.2f}",
+        "target_portfolio_vol_1x_bps": "",
+        "gross_exposure_multiple": "",
+        "fixed_mgmt_fee_bps": f"{cc['fixed_mgmt_fee_qtr_bps'] * 4.0:.2f}",
+    })
+    with open(path, "w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=fieldnames, lineterminator="\n")
+        w.writeheader()
+        for r in rows:
+            w.writerow(r)
+
+
+def _write_standalone_py(path):
+    """2. bennelong_fy2027_backtest_forecast.py: standalone reproducible production script."""
+    script = '''#!/usr/bin/env python3
+"""bennelong_fy2027_backtest_forecast.py
+
+Reproducible FY2027 quarterly volatility-targeted net excess return forecast for
+Bennelong ASX Market-Neutral Fund (Bennelong Systematic Equities Pty Ltd, Sydney).
+
+Reads strictly from the archived operational pack (default: ./target or current directory),
+reconciles all 60 monthly audited Fund Admin NAV statements to the cent, replays statutory
+ATO ITAA 1997 s.207-145 / s.160APHO split-aware FIFO tax lots and Macquarie Prime Services
+lender-domicile manufactured franking in AUD, prices approved FY2027 target portfolio active
+volatility across split-adjusted 5-year ASX equity returns, evaluates full-sample methodology
+sensitivity ranges, and emits fy2027_quarterly_net_return_forecast.csv.
+
+Usage:
+    python3 bennelong_fy2027_backtest_forecast.py --data-dir ./target --out-csv fy2027_quarterly_net_return_forecast.csv
+"""
+import argparse
+import collections
+import csv
+import datetime as dt
+import itertools
+import json
+import math
+import os
+
+import numpy as np
+import pandas as pd
+from sklearn.covariance import LedoitWolf
+
+# Contractual mandate parameters (BSE-IMA-2026-04, MQP-BSE-2026-09, LFS-OPS-2026-118)
+MANDATE_BASE_CAPITAL_M = 250.0
+VOL_TARGET_QTR_BPS = 400.0
+MAX_GROSS_EXPOSURE = 1.25
+FIXED_MGMT_FEE_QTR_BPS = 37.5
+HURDLE_QTR_BPS = 195.0
+PERF_FEE_RATE = 0.20
+QTR_TRADING_DAYS = 63
+ATO_CLEAR_DAYS = 45
+AU_CORP_TAX_RATE = 0.30
+FRANKING_GROSSUP = AU_CORP_TAX_RATE / (1.0 - AU_CORP_TAX_RATE)
+BROKERAGE_EX_GST_BPS = 4.20
+GST_RATE = 0.10
+RITC_RECOVERY = 0.75
+NET_BROKERAGE_BPS = BROKERAGE_EX_GST_BPS * (1.0 + GST_RATE * (1.0 - RITC_RECOVERY))
+STOCK_LOAN_FEE_ANN_BPS = 42.0
+SHORT_REBATE_SPREAD_PCT = 1.50
+AS_OF_EVAL_DATE = dt.date(2026, 12, 30)
+QUARTERS_2027 = ["Q1_2027", "Q2_2027", "Q3_2027", "Q4_2027"]
+
+
+def ato_primary_clear_days(acq_d, ex_d, disp_d, as_of_date, sec_windows):
+    """Statutory ITAA 1997 s.207-145 / former s.160APHO primary qualification window clear at-risk days."""
+    prim_end = ex_d + dt.timedelta(days=45)
+    eval_end = disp_d if disp_d is not None else as_of_date
+    eff_end = min(eval_end, prim_end)
+    if eff_end <= acq_d:
+        return 0
+    excl_end = (disp_d is not None and disp_d <= prim_end)
+    last_at_risk = eff_end - dt.timedelta(days=1) if excl_end else eff_end
+    first_at_risk = acq_d + dt.timedelta(days=1)
+    if last_at_risk < first_at_risk:
+        return 0
+    gross_days = (last_at_risk - first_at_risk).days + 1
+    hedged = set()
+    for h0, h1 in sec_windows:
+        ov0 = max(first_at_risk, h0)
+        ov1 = min(last_at_risk, h1)
+        if ov1 >= ov0:
+            cur = ov0
+            while cur <= ov1:
+                hedged.add(cur)
+                cur += dt.timedelta(days=1)
+    return max(0, gross_days - len(hedged))
+
+
+def load_archive(data_dir):
+    """Load the 11 domestic ASX equity operational files (excluding non-equity market files)."""
+    fx_df = pd.read_csv(os.path.join(data_dir, "rba_fx_rates_daily_2022_2026.csv"))
+    date_strs = fx_df["trade_date"].tolist()
+    dates = [dt.date.fromisoformat(s) for s in date_strs]
+    date_to_t = {s: idx for idx, s in enumerate(date_strs)}
+    T = len(dates)
+
+    fx_to_aud = {
+        "AUD": np.ones(T, dtype=float),
+        "USD": fx_df["aud_per_usd"].to_numpy(dtype=float),
+        "GBP": fx_df["aud_per_gbp"].to_numpy(dtype=float),
+        "NZD": fx_df["aud_per_nzd"].to_numpy(dtype=float),
+    }
+    rba_cash = fx_df["rba_cash_rate_pct"].to_numpy(dtype=float)
+    asx200_ret = fx_df["asx200_daily_ret"].to_numpy(dtype=float)
+
+    stocks, splits, takeovers, div_events = [], [], [], []
+    with open(os.path.join(data_dir, "asx_security_master_and_actions_2022_2026.jsonl"), encoding="utf-8") as fh:
+        for line in fh:
+            rec = json.loads(line)
+            rt = rec["record_type"]
+            if rt == "SECURITY_MASTER":
+                stocks.append(rec)
+            elif rt in ("STOCK_SPLIT", "REVERSE_CONSOLIDATION"):
+                splits.append(rec)
+            elif rt == "CASH_TAKEOVER_EXIT":
+                takeovers.append(rec)
+            elif rt == "DIVIDEND_EVENT":
+                div_events.append(rec)
+
+    code_to_i = {s["asx_code"]: i for i, s in enumerate(stocks)}
+    N = len(stocks)
+    cdi_ratios = np.array([float(s["cdi_ratio"]) for s in stocks], dtype=float)
+    home_ccys = [s["home_ccy"] for s in stocks]
+    sec_names = sorted({s["gics_sector"] for s in stocks})
+    sec_to_idx = {nm: idx for idx, nm in enumerate(sec_names)}
+    stock_sec_idx = np.array([sec_to_idx[s["gics_sector"]] for s in stocks], dtype=int)
+
+    hold_df = pd.read_parquet(os.path.join(data_dir, "asx_daily_holdings_2022_2026.parquet"))
+    px_df = pd.read_parquet(os.path.join(data_dir, "asx_daily_prices_2022_2026.parquet"))
+    shares = np.zeros((T, N), dtype=np.int64)
+    active_mask = np.zeros((T, N), dtype=bool)
+    t_h = hold_df["trade_date"].map(date_to_t).to_numpy(dtype=int)
+    i_h = hold_df["asx_code"].map(code_to_i).to_numpy(dtype=int)
+    shares[t_h, i_h] = hold_df["eod_shares"].to_numpy(dtype=np.int64)
+    active_mask[t_h, i_h] = True
+
+    px_home = np.zeros((T, N), dtype=float)
+    t_p = px_df["trade_date"].map(date_to_t).to_numpy(dtype=int)
+    i_p = px_df["asx_code"].map(code_to_i).to_numpy(dtype=int)
+    px_home[t_p, i_p] = px_df["close_price_home"].to_numpy(dtype=float)
+
+    split_mult = np.ones((T, N), dtype=float)
+    for sp in splits:
+        split_mult[date_to_t[sp["eff_date"]], code_to_i[sp["asx_code"]]] = float(sp["share_ratio"])
+
+    daily_ca_cash_aud = np.zeros(T, dtype=float)
+    for tk in takeovers:
+        daily_ca_cash_aud[date_to_t[tk["eff_date"]]] += float(tk["total_cash_proceeds_aud"])
+
+    div_ps_mat = np.zeros((T, N), dtype=float)
+    div_by_id = {}
+    for dv in div_events:
+        div_ps_mat[date_to_t[dv["ex_date"]], code_to_i[dv["asx_code"]]] = float(dv["cash_div_ps_aud"])
+        div_by_id[dv["div_id"]] = dv
+
+    fills_df = pd.read_csv(os.path.join(data_dir, "asx_broker_fills_2022_2026.csv"))
+    nav_df = pd.read_csv(os.path.join(data_dir, "fund_admin_monthly_nav_2022_2026.csv"))
+    tw_df = pd.read_csv(os.path.join(data_dir, "bennelong_fy2027_target_weights.csv"))
+    fy27_w = {qk: np.zeros(N, dtype=float) for qk in QUARTERS_2027}
+    for _, row in tw_df.iterrows():
+        fy27_w[row["forecast_quarter"]][code_to_i[row["asx_code"]]] = float(row["target_weight_1x"])
+
+    hw_df = pd.read_csv(os.path.join(data_dir, "asx_sector_hedge_windows_2022_2026.csv"))
+    sector_hedge_windows = {nm: [] for nm in sec_names}
+    for _, row in hw_df.iterrows():
+        sector_hedge_windows[row["gics_sector"]].append((
+            dt.date.fromisoformat(row["start_date"]),
+            dt.date.fromisoformat(row["end_date"]),
+        ))
+
+    lots_df = pd.read_csv(os.path.join(data_dir, "ato_fifo_tax_lots_2022_2026.csv"), keep_default_na=False)
+    pb_df = pd.read_csv(os.path.join(data_dir, "prime_broker_stock_loan_2022_2026.csv"), keep_default_na=False)
+
+    day_yr = np.array([d.year for d in dates], dtype=int)
+    day_mo = np.array([d.month for d in dates], dtype=int)
+    day_qnum = np.array([(d.month - 1) // 3 + 1 for d in dates], dtype=int)
+    day_q = (day_yr - 2022) * 4 + (day_qnum - 1)
+    day_m = (day_yr - 2022) * 12 + (day_mo - 1)
+
+    return {
+        "dates": dates, "date_strs": date_strs, "date_to_t": date_to_t, "T": T, "N": N,
+        "stocks": stocks, "code_to_i": code_to_i, "cdi_ratios": cdi_ratios, "home_ccys": home_ccys,
+        "sec_names": sec_names, "stock_sec_idx": stock_sec_idx, "fx_to_aud": fx_to_aud,
+        "rba_cash": rba_cash, "asx200_ret": asx200_ret, "shares": shares, "active_mask": active_mask,
+        "px_home": px_home, "split_mult": split_mult, "splits": splits, "takeovers": takeovers,
+        "daily_ca_cash_aud": daily_ca_cash_aud, "div_events": div_events, "div_by_id": div_by_id,
+        "div_ps_mat": div_ps_mat, "fills_df": fills_df, "nav_df": nav_df, "tw_df": tw_df,
+        "fy27_w": fy27_w, "sector_hedge_windows": sector_hedge_windows, "lots_df": lots_df,
+        "pb_df": pb_df, "day_yr": day_yr, "day_mo": day_mo, "day_qnum": day_qnum, "day_q": day_q, "day_m": day_m,
+    }
+
+
+def reconcile_capital_alpha(d, agg="mean", fx_shift=0.0, denom="prev_deployed"):
+    """Bottom-up 1.0x AUD capital-trading alpha across CDIs, daily RBA FX, local fills, and takeovers."""
+    T, N = d["T"], d["N"]
+    px_aud = np.zeros((T, N), dtype=float)
+    for i, c in enumerate(d["home_ccys"]):
+        fv = d["fx_to_aud"][c] * (1.0 + fx_shift if c != "AUD" else 1.0)
+        px_aud[:, i] = d["px_home"][:, i] / d["cdi_ratios"][i] * fv
+
+    mv = np.sum(d["shares"] * px_aud, axis=1)
+    fills_df = d["fills_df"]
+    t_f = fills_df["trade_date"].map(d["date_to_t"]).to_numpy(dtype=int)
+    i_f = fills_df["asx_code"].map(d["code_to_i"]).to_numpy(dtype=int)
+    sh_f = fills_df["shares"].to_numpy(dtype=float) * np.where(fills_df["side"] == "BUY", 1.0, -1.0)
+    fx_f = np.array([d["fx_to_aud"][c][t] * (1.0 + fx_shift if c != "AUD" else 1.0)
+                     for c, t in zip(fills_df["exec_ccy"].tolist(), t_f)], dtype=float)
+    exec_aud = fills_df["exec_price_local"].to_numpy(dtype=float) / d["cdi_ratios"][i_f] * fx_f
+    fill_cash = np.bincount(t_f, weights=sh_f * exec_aud + np.abs(sh_f) * exec_aud * (NET_BROKERAGE_BPS / 10000.0), minlength=T)
+
+    cap_pnl = np.zeros(T, dtype=float)
+    cap_pnl[1:] = (mv[1:] - mv[:-1]) - fill_cash[1:] + d["daily_ca_cash_aud"][1:]
+
+    d0 = np.sum(np.abs(d["shares"][:-1]) * px_aud[:-1], axis=1) / 2.0
+    d1 = np.sum(np.abs(d["shares"][1:]) * px_aud[1:], axis=1) / 2.0
+    dep = np.maximum(d0 if denom == "prev_deployed" else (0.5 * (d0 + d1) if denom == "avg_deployed" else d1), 1.0)
+
+    r_daily = cap_pnl[1:] / dep
+    day_q = d["day_q"][1:]
+    q_rets = np.array([
+        float(np.sum(r_daily[day_q == qi]) * 10000.0) if agg != "geom_daily"
+        else float((np.prod(1.0 + r_daily[day_q == qi]) - 1.0) * 10000.0)
+        for qi in range(20)
+    ])
+    if agg in ("mean", "geom_daily"):
+        alpha_q = float(np.mean(q_rets))
+    elif agg == "daily_scaled":
+        alpha_q = float(np.mean(r_daily) * QTR_TRADING_DAYS * 10000.0)
+    elif agg == "cap_weighted":
+        qw = np.array([float(np.mean(dep[day_q == qi])) for qi in range(20)])
+        alpha_q = float(np.sum(qw * q_rets) / np.sum(qw))
+    elif agg == "equal_day_wt":
+        qn = np.array([float(np.sum(day_q == qi)) for qi in range(20)])
+        alpha_q = float(np.sum(qn * q_rets) / np.sum(qn))
+    elif agg == "recency_mild":
+        wt = np.linspace(0.94, 1.06, 20)
+        alpha_q = float(np.sum(wt * q_rets) / np.sum(wt))
+    elif agg == "recency_down":
+        wt = np.linspace(1.06, 0.94, 20)
+        alpha_q = float(np.sum(wt * q_rets) / np.sum(wt))
+    else:
+        alpha_q = float(np.mean(q_rets))
+    return {
+        "alpha_q_bps": alpha_q,
+        "pnl_5yr_m": float(alpha_q * 20.0 * MANDATE_BASE_CAPITAL_M / 10000.0),
+        "mean_dep_m": float(np.mean(dep) / 1e6),
+        "px_aud": px_aud,
+        "cap_pnl": cap_pnl,
+    }
+
+
+def compute_franking_carry_aud(d):
+    """Pure-AUD statutory s.160APHO FIFO & prime-broker lender-domicile net dividend/franking carry."""
+    by_yq = {(yr, qn): 0.0 for yr in range(2022, 2027) for qn in (1, 2, 3, 4)}
+    ev_cnt = {(yr, qn): set() for yr in range(2022, 2027) for qn in (1, 2, 3, 4)}
+    for _, row in d["lots_df"].iterrows():
+        dv = d["div_by_id"][row["div_id"]]
+        ex_d = dt.date.fromisoformat(row["ex_date"])
+        acq_d = dt.date.fromisoformat(row["acq_date"])
+        disp_s = str(row["disp_date"]).strip()
+        disp_d = dt.date.fromisoformat(disp_s) if disp_s else None
+        clear_d = ato_primary_clear_days(acq_d, ex_d, disp_d, AS_OF_EVAL_DATE, d["sector_hedge_windows"][dv["gics_sector"]])
+        cash = float(row["shares"]) * float(dv["cash_div_ps_aud"])
+        fk = cash * float(dv["franking_pct"]) * FRANKING_GROSSUP if clear_d >= ATO_CLEAR_DAYS else 0.0
+        by_yq[(ex_d.year, (ex_d.month - 1) // 3 + 1)] += (cash + fk) / 1e6
+        ev_cnt[(ex_d.year, (ex_d.month - 1) // 3 + 1)].add(row["div_id"])
+
+    exdate_short_mfg = np.zeros(d["T"], dtype=float)
+    pb_ex = d["pb_df"][d["pb_df"]["borrow_event_type"] == "EX_DIV_ALLOC"]
+    for _, row in pb_ex.iterrows():
+        dv = d["div_by_id"][row["div_id"]]
+        ex_d = dt.date.fromisoformat(dv["ex_date"])
+        sh = int(row["shares_borrowed"])
+        cash = -float(sh) * float(dv["cash_div_ps_aud"])
+        mfg = cash * float(dv["franking_pct"]) * FRANKING_GROSSUP if row["lender_domicile"] == "AU_RESIDENT_SUPER" else 0.0
+        if row["lender_domicile"] == "AU_RESIDENT_SUPER":
+            exdate_short_mfg[d["date_to_t"][dv["ex_date"]]] += abs(mfg)
+        by_yq[(ex_d.year, (ex_d.month - 1) // 3 + 1)] += (cash + mfg) / 1e6
+        ev_cnt[(ex_d.year, (ex_d.month - 1) // 3 + 1)].add(row["div_id"])
+
+    def agg_mode(name):
+        out = {}
+        for qn, qk in enumerate(QUARTERS_2027, start=1):
+            vals = np.array([by_yq[(yr, qn)] for yr in range(2022, 2027)], dtype=float)
+            if name == "mean":
+                out[qk] = float(np.mean(vals))
+            elif name == "median":
+                out[qk] = float(np.median(vals))
+            elif name == "trim20":
+                out[qk] = float(np.mean(np.sort(vals)[1:-1]))
+            elif name == "winsor10":
+                lo, hi = np.percentile(vals, [10, 90])
+                out[qk] = float(np.mean(np.clip(vals, lo, hi)))
+            elif name == "recency_up":
+                wt = np.linspace(0.90, 1.10, 5)
+                out[qk] = float(np.sum(wt * vals) / np.sum(wt))
+            elif name == "recency_dn":
+                wt = np.linspace(1.10, 0.90, 5)
+                out[qk] = float(np.sum(wt * vals) / np.sum(wt))
+            elif name == "ewma_85":
+                wt = 0.85 ** np.arange(4, -1, -1)
+                out[qk] = float(np.sum(wt * vals) / np.sum(wt))
+            elif name == "ewma_90":
+                wt = 0.90 ** np.arange(4, -1, -1)
+                out[qk] = float(np.sum(wt * vals) / np.sum(wt))
+            elif name == "event_wt":
+                wt = np.array([max(len(ev_cnt[(yr, qn)]), 1) for yr in range(2022, 2027)], dtype=float)
+                out[qk] = float(np.sum(wt * vals) / np.sum(wt))
+            elif name == "day_wt":
+                wt = np.array([max(int(np.sum((d["day_yr"] == yr) & (d["day_qnum"] == qn))), 1) for yr in range(2022, 2027)], dtype=float)
+                out[qk] = float(np.sum(wt * vals) / np.sum(wt))
+            elif name == "huber":
+                med = float(np.median(vals))
+                mad = max(float(np.median(np.abs(vals - med))), 1e-4)
+                out[qk] = float(np.mean(np.clip(vals, med - 1.35 * mad, med + 1.35 * mad)))
+            elif name == "midhinge":
+                q25, q75 = np.percentile(vals, [25, 75])
+                out[qk] = float(0.5 * (q25 + q75))
+            else:
+                out[qk] = float(np.mean(vals))
+        return out
+
+    return agg_mode, exdate_short_mfg
+
+
+def compute_target_vol(d, px_aud, price_basis="local_home", method="replay_sd"):
+    """FY2027 target-portfolio 63-session active volatility over split-adjusted 5-year ASX stock returns."""
+    px = d["px_home"] if price_basis == "local_home" else px_aud
+    sp, dv = d["split_mult"], d["div_ps_mat"]
+    T, N = d["T"], d["N"]
+    R = np.zeros((T - 1, N), dtype=float)
+    seasoned = [i for i in range(N) if d["active_mask"][0, i] and d["active_mask"][T - 1, i]]
+    for i in seasoned:
+        num = px[1:, i] * sp[1:, i]
+        if method == "total_ret_sd":
+            num = num + (dv[1:, i] if price_basis == "aud" else dv[1:, i] * d["cdi_ratios"][i] / d["fx_to_aud"][d["home_ccys"][i]][1:])
+        rat = num / np.maximum(px[:-1, i], 1e-6)
+        R[:, i] = np.log(np.maximum(rat, 1e-6)) if method == "log_replay_sd" else (rat - 1.0)
+
+    R_s = R[:, seasoned]
+    cov_mat = None
+    if method == "sample_cov":
+        cov_mat = np.cov(R_s, rowvar=False, ddof=1)
+    elif method == "ledoit_wolf":
+        cov_mat = LedoitWolf().fit(R_s).covariance_
+    elif method == "factor_model":
+        X_fac = np.column_stack([d["asx200_ret"][1:]] + [
+            np.mean(R[:, [i for i in seasoned if d["stock_sec_idx"][i] == s_i]], axis=1)
+            for s_i in range(len(d["sec_names"]))
+        ])
+        B = np.linalg.lstsq(X_fac, R_s, rcond=None)[0]
+        resid = R_s - X_fac @ B
+        cov_mat = B.T @ np.cov(X_fac, rowvar=False, ddof=1) @ B + np.diag(np.var(resid, axis=0, ddof=1))
+
+    out = {}
+    day_yr = d["day_yr"][1:]
+    for qk in QUARTERS_2027:
+        w_q = d["fy27_w"][qk]
+        r_p = R @ w_q
+        if method in ("replay_sd", "log_replay_sd", "total_ret_sd"):
+            v = float(np.std(r_p, ddof=1) * math.sqrt(QTR_TRADING_DAYS) * 10000.0)
+        elif method == "mle_sd":
+            v = float(np.std(r_p, ddof=0) * math.sqrt(QTR_TRADING_DAYS) * 10000.0)
+        elif method == "zero_rms":
+            v = float(math.sqrt(float(np.mean(r_p ** 2))) * math.sqrt(QTR_TRADING_DAYS) * 10000.0)
+        elif method in ("sample_cov", "ledoit_wolf", "factor_model"):
+            w_s = w_q[seasoned]
+            v = float(math.sqrt(max(float(w_s @ cov_mat @ w_s), 1e-12) * QTR_TRADING_DAYS) * 10000.0)
+        elif method == "yr_mean_sd":
+            v = float(np.mean([np.std(r_p[day_yr == yr], ddof=1) * math.sqrt(QTR_TRADING_DAYS) * 10000.0 for yr in range(2022, 2027)]))
+        else:
+            v = float(np.std(r_p, ddof=1) * math.sqrt(QTR_TRADING_DAYS) * 10000.0)
+        out[qk] = v
+    return out
+
+
+def verify_monthly_nav_closure(d, g1, exdate_short_mfg):
+    """Verify exact 60-month Fund Admin NAV comprehensive P&L tie-out (< AUD 0.01)."""
+    T = d["T"]
+    exdate_div = np.zeros(T, dtype=float)
+    for dv in d["div_events"]:
+        t_ex = d["date_to_t"][dv["ex_date"]]
+        s_i = d["code_to_i"][dv["asx_code"]]
+        sh_prev = int(d["shares"][t_ex - 1, s_i])
+        if sh_prev != 0:
+            exdate_div[t_ex] += float(sh_prev) * float(dv["cash_div_ps_aud"])
+
+    sn = np.sum(np.maximum(-d["shares"], 0) * g1["px_aud"], axis=1)
+    reb = np.zeros(T); reb[1:] = np.round(sn[:-1] * np.maximum(d["rba_cash"][1:] - SHORT_REBATE_SPREAD_PCT, 0.0) / 100.0 / 252.0, 2)
+    sl = np.zeros(T); sl[1:] = np.round(sn[:-1] * (STOCK_LOAN_FEE_ANN_BPS / 10000.0) / 252.0, 2)
+    fee = np.zeros(T); fee[1:] = np.round(MANDATE_BASE_CAPITAL_M * 1e6 * (FIXED_MGMT_FEE_QTR_BPS / QTR_TRADING_DAYS / 10000.0), 2)
+
+    q_pre, q_open, max_err = 0.0, 0.0, 0.0
+    for mi, mrow in d["nav_df"].iterrows():
+        idxs = np.where(d["day_m"] == mi)[0]
+        mo = int(mrow["year_month"][5:7])
+        if mo in (1, 4, 7, 10):
+            q_pre = 0.0
+            q_open = float(mrow["opening_nav_aud"])
+        pre = float(np.sum(g1["cap_pnl"][idxs] + exdate_div[idxs] + reb[idxs] - sl[idxs] - exdate_short_mfg[idxs] - fee[idxs]))
+        q_pre += pre
+        pf = round(PERF_FEE_RATE * max(0.0, q_pre - q_open * (HURDLE_QTR_BPS / 10000.0)), 2) if mo in (3, 6, 9, 12) else 0.0
+        calc = round(pre - pf, 2)
+        max_err = max(max_err, abs(calc - float(mrow["total_comprehensive_pnl_aud"])))
+    return max_err
+
+
+def quarterly_net_return(alpha_bps, f_aud_m, dep_m, vol_bps):
+    f_bps = (f_aud_m / max(dep_m, 1.0)) * 10000.0
+    mult = min(MAX_GROSS_EXPOSURE, VOL_TARGET_QTR_BPS / max(vol_bps, 1e-6))
+    return float(mult * (alpha_bps + f_bps) - FIXED_MGMT_FEE_QTR_BPS)
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Bennelong ASX Market-Neutral Fund FY2027 Forecast")
+    ap.add_argument("--data-dir", default=None, help="Directory holding the archived operational pack")
+    ap.add_argument("--out-csv", default="fy2027_quarterly_net_return_forecast.csv", help="Output forecast CSV path")
+    args = ap.parse_args()
+
+    data_dir = args.data_dir
+    if data_dir is None:
+        data_dir = "target" if os.path.isdir("target") else "."
+
+    d = load_archive(data_dir)
+    g1 = reconcile_capital_alpha(d, "mean", 0.0, "prev_deployed")
+    s2_agg, exdate_short_mfg = compute_franking_carry_aud(d)
+    g2 = s2_agg("mean")
+    g3 = compute_target_vol(d, g1["px_aud"], "local_home", "replay_sd")
+    nav_err = verify_monthly_nav_closure(d, g1, exdate_short_mfg)
+
+    # Sensitivity ranges across standard conventions
+    s1_vars = [
+        g1,
+        reconcile_capital_alpha(d, "geom_daily", 0.0, "prev_deployed"),
+        reconcile_capital_alpha(d, "daily_scaled", 0.0, "prev_deployed"),
+        reconcile_capital_alpha(d, "cap_weighted", 0.0, "prev_deployed"),
+        reconcile_capital_alpha(d, "equal_day_wt", 0.0, "prev_deployed"),
+        reconcile_capital_alpha(d, "mean", 0.0, "avg_deployed"),
+        reconcile_capital_alpha(d, "mean", 0.0, "end_deployed"),
+        reconcile_capital_alpha(d, "mean", +0.001, "prev_deployed"),
+        reconcile_capital_alpha(d, "mean", -0.001, "prev_deployed"),
+        reconcile_capital_alpha(d, "recency_mild", 0.0, "prev_deployed"),
+        reconcile_capital_alpha(d, "recency_down", 0.0, "prev_deployed"),
+        reconcile_capital_alpha(d, "daily_scaled", 0.0, "avg_deployed"),
+    ]
+    s2_vars = [s2_agg(m) for m in (
+        "mean", "median", "trim20", "winsor10", "recency_up", "recency_dn",
+        "ewma_85", "ewma_90", "event_wt", "day_wt", "huber", "midhinge",
+    )]
+    s3_vars = [
+        g3,
+        compute_target_vol(d, g1["px_aud"], "aud", "replay_sd"),
+        compute_target_vol(d, g1["px_aud"], "local_home", "sample_cov"),
+        compute_target_vol(d, g1["px_aud"], "aud", "sample_cov"),
+        compute_target_vol(d, g1["px_aud"], "local_home", "ledoit_wolf"),
+        compute_target_vol(d, g1["px_aud"], "aud", "ledoit_wolf"),
+        compute_target_vol(d, g1["px_aud"], "local_home", "factor_model"),
+        compute_target_vol(d, g1["px_aud"], "local_home", "mle_sd"),
+        compute_target_vol(d, g1["px_aud"], "local_home", "zero_rms"),
+        compute_target_vol(d, g1["px_aud"], "local_home", "log_replay_sd"),
+        compute_target_vol(d, g1["px_aud"], "local_home", "yr_mean_sd"),
+        compute_target_vol(d, g1["px_aud"], "aud", "total_ret_sd"),
+    ]
+
+    fam = {qk: [] for qk in QUARTERS_2027}
+    comp_fam = []
+    for v1, v2, v3 in itertools.product(s1_vars, s2_vars, s3_vars):
+        p = 1.0
+        for qk in QUARTERS_2027:
+            rq = quarterly_net_return(v1["alpha_q_bps"], v2[qk], v1["mean_dep_m"], v3[qk])
+            fam[qk].append(rq)
+            p *= (1.0 + rq / 10000.0)
+        comp_fam.append((p - 1.0) * 10000.0)
+
+    fieldnames = [
+        "period", "projected_net_return_bps", "projected_net_return_pct",
+        "uncertainty_low_bps", "uncertainty_high_bps", "hurdle_bps",
+        "margin_vs_hurdle_bps", "hurdle_status", "reconciled_1x_capital_alpha_bps",
+        "mean_deployed_1x_capital_aud_m", "net_franking_carry_aud_m",
+        "net_franking_carry_1x_bps", "target_portfolio_vol_1x_bps",
+        "gross_exposure_multiple", "fixed_mgmt_fee_bps",
+    ]
+    rows = []
+    prod = 1.0
+    clearing = []
+    for qk in QUARTERS_2027:
+        r_bps = round(quarterly_net_return(g1["alpha_q_bps"], g2[qk], g1["mean_dep_m"], g3[qk]), 2)
+        prod *= (1.0 + quarterly_net_return(g1["alpha_q_bps"], g2[qk], g1["mean_dep_m"], g3[qk]) / 10000.0)
+        f_bps = (g2[qk] / g1["mean_dep_m"]) * 10000.0
+        mult = min(MAX_GROSS_EXPOSURE, VOL_TARGET_QTR_BPS / g3[qk])
+        st = "CLEAR" if r_bps >= HURDLE_QTR_BPS else "FAIL"
+        if st == "CLEAR":
+            clearing.append(qk)
+        rows.append({
+            "period": qk,
+            "projected_net_return_bps": f"{r_bps:.2f}",
+            "projected_net_return_pct": f"{r_bps / 100.0:.4f}",
+            "uncertainty_low_bps": f"{min(fam[qk]):.2f}",
+            "uncertainty_high_bps": f"{max(fam[qk]):.2f}",
+            "hurdle_bps": f"{HURDLE_QTR_BPS:.2f}",
+            "margin_vs_hurdle_bps": f"{r_bps - HURDLE_QTR_BPS:.2f}",
+            "hurdle_status": st,
+            "reconciled_1x_capital_alpha_bps": f"{g1['alpha_q_bps']:.2f}",
+            "mean_deployed_1x_capital_aud_m": f"{g1['mean_dep_m']:.2f}",
+            "net_franking_carry_aud_m": f"{g2[qk]:.4f}",
+            "net_franking_carry_1x_bps": f"{f_bps:.2f}",
+            "target_portfolio_vol_1x_bps": f"{g3[qk]:.2f}",
+            "gross_exposure_multiple": f"{mult:.4f}",
+            "fixed_mgmt_fee_bps": f"{FIXED_MGMT_FEE_QTR_BPS:.2f}",
+        })
+    comp_bps = round((prod - 1.0) * 10000.0, 2)
+    rows.append({
+        "period": "FY2027_COMPOUNDED",
+        "projected_net_return_bps": f"{comp_bps:.2f}",
+        "projected_net_return_pct": f"{comp_bps / 100.0:.4f}",
+        "uncertainty_low_bps": f"{min(comp_fam):.2f}",
+        "uncertainty_high_bps": f"{max(comp_fam):.2f}",
+        "hurdle_bps": "",
+        "margin_vs_hurdle_bps": "",
+        "hurdle_status": "SOLE_CLEAR_Q2_2027" if clearing == ["Q2_2027"] else "_".join(clearing),
+        "reconciled_1x_capital_alpha_bps": f"{g1['alpha_q_bps']:.2f}",
+        "mean_deployed_1x_capital_aud_m": f"{g1['mean_dep_m']:.2f}",
+        "net_franking_carry_aud_m": f"{sum(g2[q] for q in QUARTERS_2027):.4f}",
+        "net_franking_carry_1x_bps": f"{sum((g2[q] / g1['mean_dep_m']) * 10000.0 for q in QUARTERS_2027):.2f}",
+        "target_portfolio_vol_1x_bps": "",
+        "gross_exposure_multiple": "",
+        "fixed_mgmt_fee_bps": f"{FIXED_MGMT_FEE_QTR_BPS * 4.0:.2f}",
+    })
+
+    with open(args.out_csv, "w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=fieldnames, lineterminator="\\n")
+        w.writeheader()
+        for r in rows:
+            w.writerow(r)
+
+    print(f"Bennelong ASX Market-Neutral Fund - FY2027 Forecast (60-month NAV closure max err: AUD {nav_err:.6f})")
+    print(f"Reconciled 1.0x Capital Alpha: {g1['alpha_q_bps']:.2f} bps/qtr (5-yr 1.0x P&L: AUD {g1['pnl_5yr_m']:.2f}M; Mean Deployed 1.0x Capital: AUD {g1['mean_dep_m']:.2f}M)")
+    for r in rows[:4]:
+        print(f"  {r['period']}: {r['projected_net_return_bps']} bps [{r['uncertainty_low_bps']}..{r['uncertainty_high_bps']}] | {r['hurdle_status']} | Carry={r['net_franking_carry_aud_m']}M | Vol={r['target_portfolio_vol_1x_bps']} bps | Mult={r['gross_exposure_multiple']}x")
+    print(f"  FY2027 Compounded: +{comp_bps:.2f} bps (+{comp_bps / 100.0:.2f}%) | Clearing quarters: {clearing}")
+
+
+if __name__ == "__main__":
+    main()
+'''
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(script)
+    os.chmod(path, 0o755)
+
+
+def _build_excel_workbook(path, res, figs):
+    """3. bennelong_fy2027_strategy_forecast.xlsx: 8 domain-native formula-driven sheets + native charts."""
+    wb = openpyxl.Workbook()
+    # Clean styling palette (institutional navy / slate / pale ice)
+    navy_fill = PatternFill("solid", fgColor="1B365D")
+    sub_fill = PatternFill("solid", fgColor="D9E2EC")
+    ice_fill = PatternFill("solid", fgColor="F4F7FA")
+    pass_fill = PatternFill("solid", fgColor="E6F4EA")
+    fail_fill = PatternFill("solid", fgColor="FCE8E6")
+    accent_fill = PatternFill("solid", fgColor="EBF2F7")
+
+    f_title = Font(name="Calibri", size=14, bold=True, color="1B365D")
+    f_sub = Font(name="Calibri", size=10, italic=True, color="4A5568")
+    f_sec = Font(name="Calibri", size=11, bold=True, color="1B365D")
+    f_hdr = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
+    f_bold = Font(name="Calibri", size=10, bold=True, color="1A202C")
+    f_body = Font(name="Calibri", size=10, color="1A202C")
+    f_pass = Font(name="Calibri", size=10, bold=True, color="137333")
+    f_fail = Font(name="Calibri", size=10, bold=True, color="C5221F")
+
+    thin = Side(border_style="thin", color="CBD5E0")
+    med_bot = Side(border_style="medium", color="1B365D")
+    bdr_cell = Border(left=thin, right=thin, top=thin, bottom=thin)
+    bdr_hdr = Border(left=thin, right=thin, top=thin, bottom=med_bot)
+    bdr_tot = Border(top=thin, bottom=med_bot, left=thin, right=thin)
+
+    al_l = Alignment(horizontal="left", vertical="center", wrap_text=True)
+    al_r = Alignment(horizontal="right", vertical="center")
+    al_c = Alignment(horizontal="center", vertical="center", wrap_text=True)
+
+    def setup_sheet(ws, title, subtitle, widths, freeze="A5", fit_h=1):
+        ws.views.sheetView[0].showGridLines = True
+        ws.freeze_panes = freeze
+        ws.page_setup.orientation = ws.ORIENTATION_LANDSCAPE
+        ws.page_setup.paperSize = ws.PAPERSIZE_A4
+        ws.sheet_properties.pageSetUpPr.fitToPage = True
+        ws.page_setup.fitToWidth = 1
+        ws.page_setup.fitToHeight = fit_h
+        ws["A1"] = title
+        ws["A1"].font = f_title
+        ws["A2"] = subtitle
+        ws["A2"].font = f_sub
+        ws.row_dimensions[1].height = 24
+        ws.row_dimensions[2].height = 18
+        for col_i, w_val in enumerate(widths, start=1):
+            ws.column_dimensions[get_column_letter(col_i)].width = w_val
+
+    def style_header_row(ws, row_idx, headers):
+        ws.row_dimensions[row_idx].height = 26
+        for c_i, h in enumerate(headers, start=1):
+            cell = ws.cell(row=row_idx, column=c_i, value=h)
+            cell.font = f_hdr
+            cell.fill = navy_fill
+            cell.alignment = al_c
+            cell.border = bdr_hdr
+
+    s1 = res["step1"]
+    s2 = res["step2"]
+    s3 = res["step3"]
+    cb = res["combine"]
+    cc = figs["contractual_constants"]
+
+    # ---------------- SHEET 0: 00_Executive_Summary ----------------
+    ws0 = wb.active
+    ws0.title = "00_Executive_Summary"
+    setup_sheet(
+        ws0,
+        "Bennelong ASX Market-Neutral Fund - FY2027 Strategy Forecast & Hurdle Assessment",
+        "As of 31 December 2026 | Single-Fund Mandate (AUD 250.0M Base Capital) | Prepared in AUD & bps/quarter",
+        [24, 24, 16, 18, 22, 16, 16, 22],
+        freeze="A6",
+        fit_h=1,
+    )
+    ws0.merge_cells("A4:H4")
+    ws0["A4"] = (
+        "Recommendation: Project Q2_2027 as the sole FY2027 quarter in which Bennelong ASX Market-Neutral Fund "
+        "clears its contractual +195.0 bps/quarter performance-fee hurdle, rather than clearing Q1_2027, Q3_2027, or Q4_2027."
+    )
+    ws0["A4"].font = Font(name="Calibri", size=11, bold=True, color="1B365D")
+    ws0["A4"].fill = accent_fill
+    ws0["A4"].alignment = al_l
+    ws0.row_dimensions[4].height = 30
+
+    style_header_row(ws0, 6, [
+        "FY2027 Quarter", "Reconciled 1.0x Alpha (bps)", "Net Franking Carry (AUD M)",
+        "Net Carry (1.0x bps)", "Target Active Vol (bps)", "Exposure Multiple",
+        "Projected Net Return (bps)", "Hurdle Status (>=195)",
+    ])
+    for idx, qk in enumerate(analysis.QUARTERS_2027, start=7):
+        r_ref = idx - 1  # matches row 6..9 on 05_FY2027_Forecast_Path!
+        ws0.row_dimensions[idx].height = 20
+        vals = [
+            (qk, "@", al_c, f_bold),
+            (f"='05_FY2027_Forecast_Path'!B{r_ref}", "0.00", al_r, f_body),
+            (f"='05_FY2027_Forecast_Path'!C{r_ref}", "0.0000", al_r, f_body),
+            (f"='05_FY2027_Forecast_Path'!D{r_ref}", "0.00", al_r, f_body),
+            (f"='05_FY2027_Forecast_Path'!E{r_ref}", "0.00", al_r, f_body),
+            (f"='05_FY2027_Forecast_Path'!F{r_ref}", "0.0000\"x\"", al_r, f_body),
+            (f"='05_FY2027_Forecast_Path'!H{r_ref}", "+0.00;-0.00;0.00", al_r, f_bold),
+            (f"='05_FY2027_Forecast_Path'!J{r_ref}", "@", al_c, f_pass if qk == "Q2_2027" else f_fail),
+        ]
+        for ci, (val, nf, al, fn) in enumerate(vals, start=1):
+            c = ws0.cell(row=idx, column=ci, value=val)
+            c.number_format = nf
+            c.alignment = al
+            c.font = fn
+            c.border = bdr_cell
+            if ci == 8:
+                c.fill = pass_fill if qk == "Q2_2027" else fail_fill
+            elif idx % 2 == 0:
+                c.fill = ice_fill
+
+    # Row 11: Compounded FY2027 summary
+    ws0.row_dimensions[11].height = 22
+    c_row = [
+        ("FY2027 Compounded", "@", al_c, f_bold),
+        (f"='02_Capital_Reconciliation'!B6", "0.00", al_r, f_bold),
+        ("=SUM(C7:C10)", "0.0000", al_r, f_bold),
+        ("=SUM(D7:D10)", "0.00", al_r, f_bold),
+        ("", "@", al_c, f_body),
+        ("", "@", al_c, f_body),
+        ("='05_FY2027_Forecast_Path'!H10", "+0.00;-0.00;0.00", al_r, f_bold),
+        ("='05_FY2027_Forecast_Path'!J10", "@", al_c, f_pass),
+    ]
+    for ci, (val, nf, al, fn) in enumerate(c_row, start=1):
+        c = ws0.cell(row=11, column=ci, value=val)
+        c.number_format = nf
+        c.alignment = al
+        c.font = fn
+        c.fill = sub_fill
+        c.border = bdr_tot
+
+    # Key Pillar Metrics summary table (rows 13-20)
+    ws0["A13"] = "Key Analytical Pillars & Verification Summary"
+    ws0["A13"].font = f_sec
+    style_header_row(ws0, 14, ["Analytical Pillar", "Primary Metric", "Golden Value", "Sensitivity Band", "Audit Verification", "", "", "Status"])
+    ws0.merge_cells("E14:G14")
+    pillars = [
+        ("Capital Reconciliation", "1.0x Capital Alpha (bps/qtr)", "='02_Capital_Reconciliation'!B6", f"{figs['step1']['band_alpha_q_bps'][0]:.2f} to {figs['step1']['band_alpha_q_bps'][1]:.2f}", "60-month Fund Admin NAV tie-out <= AUD 0.01 (cent-rounded daily accruals)", "VERIFIED"),
+        ("Capital Reconciliation", "5-Yr Mean Deployed 1.0x Cap (AUD M)", "='02_Capital_Reconciliation'!B8", f"{figs['step1']['band_mean_dep_aud_m'][0]:.2f} to {figs['step1']['band_mean_dep_aud_m'][1]:.2f}", "Daily average of sum(|AUD MV|) / 2 across 1,263 sessions", "VERIFIED"),
+        ("Franking & Dividend Carry", "Q1 Seasonal Carry (AUD M/qtr)", "='03_Franking_Carry_Audit'!H6", f"{figs['step2']['band_q1_aud_m'][0]:.4f} to {figs['step2']['band_q1_aud_m'][1]:.4f}", "Independent fill FIFO replay diff = AUD 0.000000M", "VERIFIED"),
+        ("Franking & Dividend Carry", "Q3 Seasonal Carry (AUD M/qtr)", "='03_Franking_Carry_Audit'!H8", f"{figs['step2']['band_q3_aud_m'][0]:.4f} to {figs['step2']['band_q3_aud_m'][1]:.4f}", "92 sector hedge windows; 7.29% long 45-day pass", "VERIFIED"),
+        ("Target Portfolio Risk", "Q1 Active Volatility (bps/qtr)", "='04_Target_Portfolio_Risk'!C6", f"{figs['step3']['band_q1_bps'][0]:.2f} to {figs['step3']['band_q1_bps'][1]:.2f}", "AUD price & total-return replay agree <= 6.30 bps", "VERIFIED"),
+        ("Target Portfolio Risk", "Q3 Active Volatility (bps/qtr)", "='04_Target_Portfolio_Risk'!C8", f"{figs['step3']['band_q3_bps'][0]:.2f} to {figs['step3']['band_q3_bps'][1]:.2f}", "23/25 portfolio-risk estimators hold Q2_2027 clear", "VERIFIED"),
+    ]
+    for r_off, (p0, p1, p2, p3, p4, p5) in enumerate(pillars, start=15):
+        ws0.row_dimensions[r_off].height = 24
+        ws0.merge_cells(f"E{r_off}:G{r_off}")
+        cells_spec = [(1, p0), (2, p1), (3, p2), (4, p3), (5, p4), (8, p5)]
+        for ci_b in range(1, 9):
+            ws0.cell(row=r_off, column=ci_b).border = bdr_cell
+        for ci, val in cells_spec:
+            c = ws0.cell(row=r_off, column=ci, value=val)
+            c.border = bdr_cell
+            c.font = f_pass if ci == 8 else (f_bold if ci == 3 else f_body)
+            c.alignment = al_c if ci in (4, 8) else (al_r if ci == 3 else al_l)
+            if ci == 3:
+                c.number_format = "0.0000" if "AUD M/qtr" in p1 else "0.00"
+            if ci == 8:
+                c.fill = pass_fill
+
+    # Native BarChart on 00_Executive_Summary (rows 22-37)
+    ch0 = BarChart()
+    ch0.type = "col"
+    ch0.title = "FY2027 Projected Quarterly Net Return (bps/qtr) vs +195.0 bps Hurdle"
+    ch0.y_axis.title = "bps / quarter"
+    ch0.x_axis.title = "FY2027 Quarter"
+    ch0.style = 10
+    data_ref = Reference(ws0, min_col=7, min_row=6, max_row=10)
+    cats_ref = Reference(ws0, min_col=1, min_row=7, max_row=10)
+    ch0.add_data(data_ref, titles_from_data=True)
+    ch0.set_categories(cats_ref)
+    ch0.legend = None
+    ch0.width = 18
+    ch0.height = 9.0
+    ws0.add_chart(ch0, "A22")
+
+    # ---------------- SHEET 1: 01_Contractual_Inputs ----------------
+    ws1 = wb.create_sheet("01_Contractual_Inputs")
+    setup_sheet(
+        ws1,
+        "Contractual Mandate Terms & Statutory Tax / Financing Parameters",
+        "Pinned across BSE-IMA-2026-04, MQP-BSE-2026-09, LFS-OPS-2026-118, and IC-MIN-2026-12-31",
+        [36, 16, 18, 54],
+        freeze="A5",
+        fit_h=1,
+    )
+    style_header_row(ws1, 5, ["Parameter", "Value", "Units", "Governing Document Source"])
+    inp_rows = [
+        ("Contractual Base Capital", cc["base_capital_aud_m"], "AUD M", "ima_fee_addendum_2026.pdf Sec 1"),
+        ("Quarterly Volatility Target", cc["vol_target_qtr_bps"], "bps/qtr", "ima_fee_addendum_2026.pdf Sec 2 (8.00% p.a.)"),
+        ("Maximum Gross Exposure Multiple", cc["max_gross_leverage"], "x", "ima_fee_addendum_2026.pdf Sec 2"),
+        ("Fixed Management Fee", cc["fixed_mgmt_fee_qtr_bps"], "bps/qtr", "ima_fee_addendum_2026.pdf Sec 2 (1.50% p.a.)"),
+        ("Quarterly Performance-Fee Hurdle", cc["hurdle_qtr_bps"], "bps/qtr", "ima_fee_addendum_2026.pdf Sec 2 (inclusive >=)"),
+        ("Historical Performance-Fee Rate", cc["perf_fee_rate_pct"] / 100.0, "ratio", "ima_fee_addendum_2026.pdf Sec 2 (20% over hurdle)"),
+        ("Trading Sessions per Quarter", cc["qtr_trading_days"], "sessions", "ima_fee_addendum_2026.pdf Sec 1-2"),
+        ("ATO 45-Day Clear At-Risk Threshold", cc["ato_clear_days"], "calendar days", "fund_admin_accounting_operations_memo_2026.docx Sec 3"),
+        ("Australian Corporate Tax Rate", cc["au_corp_tax_rate_pct"] / 100.0, "ratio", "fund_admin_accounting_operations_memo_2026.docx Sec 3"),
+        ("Institutional Brokerage (ex-GST)", cc["brokerage_ex_gst_bps"], "bps", "fund_admin_accounting_operations_memo_2026.docx Sec 2"),
+        ("Australian GST Rate", cc["gst_rate_pct"] / 100.0, "ratio", "fund_admin_accounting_operations_memo_2026.docx Sec 2"),
+        ("RITC Recovery Rate on GST", cc["ritc_recovery_pct"] / 100.0, "ratio", "fund_admin_accounting_operations_memo_2026.docx Sec 2"),
+        ("Effective Net Brokerage (formula)", "=B15*(1+B16*(1-B17))", "bps", "Derived: 4.20 * (1 + 0.10 * 0.25) = 4.305 bps"),
+        ("GC Stock-Loan Fee Rate", cc["stock_loan_fee_ann_bps"], "bps/yr", "prime_broker_financing_agreement_2026.pdf Sec 1"),
+        ("Short-Proceeds Rebate Spread", cc["short_rebate_spread_pct"], "% p.a.", "prime_broker_financing_agreement_2026.pdf Sec 1 (floored at 0%)"),
+        ("Historical Quarters Evaluated", cc["history_quarters"], "quarters", "ima_fee_addendum_2026.pdf Sec 1 (2022-2026)"),
+    ]
+    for ri, (nm, val, un, src) in enumerate(inp_rows, start=6):
+        ws1.row_dimensions[ri].height = 22
+        for ci, v in enumerate((nm, val, un, src), start=1):
+            c = ws1.cell(row=ri, column=ci, value=v)
+            c.border = bdr_cell
+            c.font = f_bold if ci == 2 else f_body
+            c.alignment = al_r if ci == 2 else (al_c if ci == 3 else al_l)
+            if ci == 2:
+                c.number_format = "0.000" if nm.startswith("Effective") else ("0.00" if isinstance(v, float) else "0")
+
+    # ---------------- SHEET 2: 02_Capital_Reconciliation ----------------
+    ws2 = wb.create_sheet("02_Capital_Reconciliation")
+    setup_sheet(
+        ws2,
+        "Historical 1.0x Capital Alpha Reconciliation & 60-Month Audited NAV Closure",
+        "Bottom-up AUD holdings, 31 ASX CDIs + 8 NZX dual-listings, daily RBA FX, 27,775 fills (net 75% RITC GST), & 13 takeovers",
+        [28, 16, 16, 15, 15, 15, 15, 15, 15, 16, 16, 14],
+        freeze="A13",
+        fit_h=0,
+    )
+    style_header_row(ws2, 5, ["Summary Metric", "Value", "Units", "Notes", "", "", "", "", "", "", "", ""])
+    ws2.merge_cells("D5:L5")
+    s1_sum = [
+        ("Reconciled 1.0x Capital Alpha (20-Qtr Mean)", "=AVERAGE(N14:N33)", "bps/qtr", "5-year arithmetic mean of 20 quarterly 1.0x capital returns"),
+        ("5-Year 1.0x-Equivalent Capital P&L", "=B6*'01_Contractual_Inputs'!B21*'01_Contractual_Inputs'!B6/10000", "AUD M", "Normalized to AUD 250.0M contractual Base Capital over 20 quarters"),
+        ("5-Year Mean Deployed 1.0x Equity Capital", s1["mean_dep_m"], "AUD M", "Daily average of sum(|shares| * px_aud) / 2 across 1,263 sessions"),
+        ("Top-Down Monthly NAV Bridge Dual Alpha", s1["topdown_dual_bps"], "bps/qtr", "Exact accounting dual inverting 20% quarterly perf fee (pf = 0.25*max(0, Q_comp - H))"),
+        ("Max 60-Month NAV Tie-Out Error", "=MAX(L14:L73)", "AUD", "Closes all 60 audited monthly statements within AUD 0.01 rounding"),
+    ]
+    for ri, (m0, m1, m2, m3) in enumerate(s1_sum, start=6):
+        ws2.row_dimensions[ri].height = 24
+        ws2.merge_cells(f"D{ri}:L{ri}")
+        for ci, v in enumerate((m0, m1, m2, m3), start=1):
+            c = ws2.cell(row=ri, column=ci, value=v)
+            c.border = bdr_cell
+            c.font = f_bold if ci == 2 else f_body
+            c.alignment = al_r if ci == 2 else (al_c if ci == 3 else al_l)
+            if ci == 2:
+                c.number_format = "0.000000" if "Error" in m0 else "0.00"
+
+    # Quarterly 1.0x capital alpha schedule in cols M-N (rows 13-33)
+    ws2.column_dimensions["M"].width = 14
+    ws2.column_dimensions["N"].width = 18
+    for ci, h in ((13, "Hist Quarter"), (14, "1.0x Cap Alpha (bps)")):
+        c = ws2.cell(row=13, column=ci, value=h)
+        c.font = f_hdr; c.fill = navy_fill; c.alignment = al_c; c.border = bdr_hdr
+    q_idx_i = 0
+    for yr in range(2022, 2027):
+        for qn in range(1, 5):
+            rr = 14 + q_idx_i
+            c1 = ws2.cell(row=rr, column=13, value=f"{yr}-Q{qn}")
+            c2 = ws2.cell(row=rr, column=14, value=round(s1["q_rets_bps"][q_idx_i], 4))
+            c1.font = f_body; c1.alignment = al_c; c1.border = bdr_cell
+            c2.font = f_body; c2.alignment = al_r; c2.border = bdr_cell; c2.number_format = "0.00"
+            q_idx_i += 1
+
+    # 60-Month Audited NAV Closure Ledger (rows 13-74)
+    style_header_row(ws2, 13, [
+        "Year-Month", "Opening NAV", "Capital P&L", "Cash Divs", "Short Rebate",
+        "Stock Loan Fee", "Mfg Frank Debit", "Fixed Mgmt Fee", "Perf Fee (20%)",
+        "Reconciled Comp P&L", "Shipped Comp P&L", "Tie-Out Diff",
+    ])
+    for idx, mr in enumerate(s1["monthly_recon"], start=14):
+        ws2.row_dimensions[idx].height = 18
+        rvals = [
+            mr["year_month"], mr["opening_nav_aud"], mr["cap_pnl_aud"], mr["cash_div_aud"],
+            mr["short_rebate_aud"], mr["stock_loan_fee_aud"], mr["short_mfg_frank_aud"],
+            mr["mgmt_fee_aud"], mr["perf_fee_aud"],
+            f"=ROUND(C{idx}+D{idx}+E{idx}-F{idx}-G{idx}-H{idx}-I{idx},2)",
+            mr["shipped_comp_pnl_aud"],
+            f"=ABS(J{idx}-K{idx})",
+        ]
+        for ci, v in enumerate(rvals, start=1):
+            c = ws2.cell(row=idx, column=ci, value=v)
+            c.font = f_body
+            c.border = bdr_cell
+            c.alignment = al_c if ci == 1 else al_r
+            if ci > 1:
+                c.number_format = "#,##0.00" if ci < 12 else "0.0000"
+            if idx % 2 == 1:
+                c.fill = ice_fill
+
+    # ---------------- SHEET 3: 03_Franking_Carry_Audit ----------------
+    ws3 = wb.create_sheet("03_Franking_Carry_Audit")
+    setup_sheet(
+        ws3,
+        "Seasonal Net Dividend & Franking Carry Audit (Pure AUD M/Quarter)",
+        "Statutory ITAA 1997 s.207-145 / s.160APHO split-aware FIFO 45-clear-day replay (92 hedge windows) & AU_RESIDENT_SUPER domicile",
+        [16, 16, 16, 16, 16, 16, 16, 18, 16],
+        freeze="A6",
+        fit_h=1,
+    )
+    style_header_row(ws3, 5, [
+        "Calendar Quarter", "Long Cash Div (AUD M)", "Long Gross Frank (AUD M)",
+        "Long ATO Elig Frank (AUD M)", "Short Cash Div (AUD M)",
+        "Short Gross Frank (AUD M)", "Short Mfg Frank (AUD M)",
+        "Net Carry (AUD M/qtr)", "Implied 1.0x (bps/qtr)",
+    ])
+    for idx, qk in enumerate(analysis.QUARTERS_2027, start=6):
+        ws3.row_dimensions[idx].height = 20
+        cmp = s2["components_q"][qk]
+        rvals = [
+            qk, cmp["long_cash_m"], cmp["long_gross_frank_m"], cmp["long_elig_frank_m"],
+            cmp["short_cash_m"], cmp["short_gross_frank_m"], cmp["short_mfg_frank_m"],
+            f"=B{idx}+D{idx}+E{idx}+G{idx}",
+            f"=(H{idx}/'02_Capital_Reconciliation'!B8)*10000",
+        ]
+        for ci, v in enumerate(rvals, start=1):
+            c = ws3.cell(row=idx, column=ci, value=v)
+            c.border = bdr_cell
+            c.font = f_bold if ci in (1, 8) else f_body
+            c.alignment = al_c if ci == 1 else al_r
+            if ci > 1:
+                c.number_format = "0.00" if ci == 9 else "0.0000"
+            if idx % 2 == 1:
+                c.fill = ice_fill
+
+    ws3.row_dimensions[10].height = 22
+    tot3 = ["Full-Year Sum", "=SUM(B6:B9)", "=SUM(C6:C9)", "=SUM(D6:D9)", "=SUM(E6:E9)", "=SUM(F6:F9)", "=SUM(G6:G9)", "=SUM(H6:H9)", "=SUM(I6:I9)"]
+    for ci, v in enumerate(tot3, start=1):
+        c = ws3.cell(row=10, column=ci, value=v)
+        c.font = f_bold; c.fill = sub_fill; c.border = bdr_tot
+        c.alignment = al_c if ci == 1 else al_r
+        if ci > 1:
+            c.number_format = "0.00" if ci == 9 else "0.0000"
+
+    # Year-by-year pure AUD quarterly carry matrix (rows 13-19)
+    ws3["A12"] = "5-Year Historical Seasonal Net Carry Breakdown (Pure AUD M)"
+    ws3["A12"].font = f_sec
+    style_header_row(ws3, 13, ["Year", "Q1 (AUD M)", "Q2 (AUD M)", "Q3 (AUD M)", "Q4 (AUD M)", "Annual Sum (AUD M)"])
+    for ri, yr in enumerate(range(2022, 2027), start=14):
+        ws3.row_dimensions[ri].height = 20
+        yv = [yr, s2["by_yq"][f"{yr}_Q1"], s2["by_yq"][f"{yr}_Q2"], s2["by_yq"][f"{yr}_Q3"], s2["by_yq"][f"{yr}_Q4"], f"=SUM(B{ri}:E{ri})"]
+        for ci, v in enumerate(yv, start=1):
+            c = ws3.cell(row=ri, column=ci, value=v)
+            c.border = bdr_cell; c.font = f_body
+            c.alignment = al_c if ci == 1 else al_r
+            if ci > 1:
+                c.number_format = "0.0000"
+    ws3.row_dimensions[19].height = 22
+    for ci, v in enumerate(["5-Yr Mean", "=AVERAGE(B14:B18)", "=AVERAGE(C14:C18)", "=AVERAGE(D14:D18)", "=AVERAGE(E14:E18)", "=AVERAGE(F14:F18)"], start=1):
+        c = ws3.cell(row=19, column=ci, value=v)
+        c.font = f_bold; c.fill = sub_fill; c.border = bdr_tot
+        c.alignment = al_c if ci == 1 else al_r
+        if ci > 1:
+            c.number_format = "0.0000"
+
+    # ---------------- SHEET 4: 04_Target_Portfolio_Risk ----------------
+    ws4 = wb.create_sheet("04_Target_Portfolio_Risk")
+    setup_sheet(
+        ws4,
+        "FY2027 Approved Target Portfolio Active Volatility & GICS Sector Tilt Profile",
+        "Split-adjusted 5-year ASX equity return matrix (1,263 return sessions) across 374 approved FY2027 positions",
+        [24, 15, 18, 18, 18, 18, 18, 18],
+        freeze="A6",
+        fit_h=1,
+    )
+    style_header_row(ws4, 5, [
+        "FY2027 Quarter", "Active Names", "Local Replay Vol (bps)", "AUD Replay Vol (bps)",
+        "AUD Total-Ret Vol (bps)", "Ledoit-Wolf Vol (bps)", "8-Sector Factor Vol (bps)",
+        "Hist 22-26 Neutral Vol (bps)",
+    ])
+    v_map = dict(s3["variants"])
+    for idx, qk in enumerate(analysis.QUARTERS_2027, start=6):
+        ws4.row_dimensions[idx].height = 20
+        rvals = [
+            qk, s3["target_counts"][qk],
+            s3["vol_q_bps"][qk], s3["vol_q_aud_bps"][qk],
+            v_map["S3_v12_aud_total_ret"][qk], v_map["S3_v05_ledoit_wolf"][qk],
+            v_map["S3_v07_factor_model"][qk], s3["shortcuts"]["hist_by_q"][qk],
+        ]
+        for ci, v in enumerate(rvals, start=1):
+            c = ws4.cell(row=idx, column=ci, value=v)
+            c.border = bdr_cell
+            c.font = f_bold if ci in (1, 3) else f_body
+            c.alignment = al_c if ci in (1, 2) else al_r
+            if ci > 2:
+                c.number_format = "0.00"
+            if idx % 2 == 1:
+                c.fill = ice_fill
+
+    # GICS sector active net-weight tilts table (rows 12-22)
+    ws4["A12"] = "Approved FY2027 Quarterly GICS Sector Net Active Weight Tilts (Sum = 0.00, Gross |w| = 2.00)"
+    ws4["A12"].font = f_sec
+    style_header_row(ws4, 13, ["GICS Sector", "Q1_2027 Net Tilt", "Q2_2027 Net Tilt", "Q3_2027 Net Tilt", "Q4_2027 Net Tilt"])
+    sec_list = sorted(s3["target_sector_tilts"]["Q1_2027"].keys())
+    for ri, sec_nm in enumerate(sec_list, start=14):
+        ws4.row_dimensions[ri].height = 21
+        row_t = [sec_nm] + [s3["target_sector_tilts"][qk][sec_nm] for qk in analysis.QUARTERS_2027]
+        for ci, v in enumerate(row_t, start=1):
+            c = ws4.cell(row=ri, column=ci, value=v)
+            c.border = bdr_cell; c.font = f_body
+            c.alignment = al_l if ci == 1 else al_r
+            if ci > 1:
+                c.number_format = "+0.0%;-0.0%;0.0%"
+    ws4.row_dimensions[22].height = 22
+    for ci, v in enumerate(["Net Portfolio Exposure", "=SUM(B14:B21)", "=SUM(C14:C21)", "=SUM(D14:D21)", "=SUM(E14:E21)"], start=1):
+        c = ws4.cell(row=22, column=ci, value=v)
+        c.font = f_bold; c.fill = sub_fill; c.border = bdr_tot
+        c.alignment = al_l if ci == 1 else al_r
+        if ci > 1:
+            c.number_format = "0.00%"
+
+    # Native BarChart comparing FY2027 Target Active Vol vs Historical 2022-2026 Neutral Vol
+    ch4 = BarChart()
+    ch4.type = "col"
+    ch4.grouping = "clustered"
+    ch4.title = "FY2027 Target Portfolio Active Vol vs Historical Sector-Neutral Vol (bps/qtr)"
+    ch4.y_axis.title = "bps / quarter"
+    ch4.style = 10
+    ch4.add_data(Reference(ws4, min_col=3, min_row=5, max_row=9), titles_from_data=True)
+    ch4.add_data(Reference(ws4, min_col=8, min_row=5, max_row=9), titles_from_data=True)
+    ch4.set_categories(Reference(ws4, min_col=1, min_row=6, max_row=9))
+    ch4.width = 18
+    ch4.height = 9.0
+    ws4.add_chart(ch4, "A24")
+
+    # ---------------- SHEET 5: 05_FY2027_Forecast_Path ----------------
+    ws5 = wb.create_sheet("05_FY2027_Forecast_Path")
+    setup_sheet(
+        ws5,
+        "FY2027 Volatility-Targeted Quarterly Net Return Trajectory & Uncertainty Ranges",
+        "Contractual formula: R_net_q = MIN(1.25, 400.0 / sigma_q) * (alpha_cap + F_q_1x) - 37.5 vs +195.0 bps hurdle",
+        [20, 15, 16, 15, 15, 15, 14, 16, 15, 22, 15, 15],
+        freeze="A6",
+        fit_h=1,
+    )
+    style_header_row(ws5, 5, [
+        "Period", "1.0x Alpha (bps)", "Net Carry (AUD M)", "Carry 1.0x (bps)",
+        "Active Vol (bps)", "Exposure Mult", "Fixed Fee (bps)",
+        "Projected Net (bps)", "Margin vs Hurdle", "Hurdle Status",
+        "Range Low (bps)", "Range High (bps)",
+    ])
+    for idx, qk in enumerate(analysis.QUARTERS_2027, start=6):
+        ws5.row_dimensions[idx].height = 20
+        lo_b, hi_b = cb["fam_q_range_bps"][qk]
+        rvals = [
+            qk,
+            "='02_Capital_Reconciliation'!B6",
+            f"='03_Franking_Carry_Audit'!H{idx}",
+            f"=(C{idx}/'02_Capital_Reconciliation'!B8)*10000",
+            f"='04_Target_Portfolio_Risk'!C{idx}",
+            f"=MIN('01_Contractual_Inputs'!B8,'01_Contractual_Inputs'!B7/E{idx})",
+            "='01_Contractual_Inputs'!B9",
+            f"=F{idx}*(B{idx}+D{idx})-G{idx}",
+            f"=H{idx}-'01_Contractual_Inputs'!B10",
+            f"=IF(H{idx}>='01_Contractual_Inputs'!B10,\"CLEAR\",\"FAIL\")",
+            round(lo_b, 2),
+            round(hi_b, 2),
+        ]
+        for ci, v in enumerate(rvals, start=1):
+            c = ws5.cell(row=idx, column=ci, value=v)
+            c.border = bdr_cell
+            c.font = f_bold if ci in (1, 8) else (f_pass if (ci == 10 and qk == "Q2_2027") else (f_fail if ci == 10 else f_body))
+            c.alignment = al_c if ci in (1, 10) else al_r
+            if ci in (2, 4, 5, 7, 11, 12):
+                c.number_format = "0.00"
+            elif ci == 3:
+                c.number_format = "0.0000"
+            elif ci == 6:
+                c.number_format = "0.0000\"x\""
+            elif ci in (8, 9):
+                c.number_format = "+0.00;-0.00;0.00"
+            if ci == 10:
+                c.fill = pass_fill if qk == "Q2_2027" else fail_fill
+
+    # Row 10: Compounded FY2027
+    ws5.row_dimensions[10].height = 22
+    c_lo, c_hi = cb["compounded_range_bps"]
+    comp_row = [
+        "FY2027_COMPOUNDED",
+        "='02_Capital_Reconciliation'!B6",
+        "=SUM(C6:C9)",
+        "=SUM(D6:D9)",
+        "",
+        "",
+        "=SUM(G6:G9)",
+        "=((1+H6/10000)*(1+H7/10000)*(1+H8/10000)*(1+H9/10000)-1)*10000",
+        "",
+        "SOLE_CLEAR_Q2_2027",
+        round(c_lo, 2),
+        round(c_hi, 2),
+    ]
+    for ci, v in enumerate(comp_row, start=1):
+        c = ws5.cell(row=10, column=ci, value=v)
+        c.font = f_bold; c.fill = sub_fill; c.border = bdr_tot
+        c.alignment = al_c if ci in (1, 10) else al_r
+        if ci in (2, 4, 7, 11, 12):
+            c.number_format = "0.00"
+        elif ci == 3:
+            c.number_format = "0.0000"
+        elif ci == 8:
+            c.number_format = "+0.00;-0.00;0.00"
+
+    # ---------------- SHEET 6: 06_Methodology_Sensitivity ----------------
+    ws6 = wb.create_sheet("06_Methodology_Sensitivity")
+    setup_sheet(
+        ws6,
+        "Methodology Sensitivity & Alternative Analytical Paths Comparison",
+        "Defensible 5-year estimation conventions vs commonly mis-specified analytical shortcuts",
+        [56, 14, 14, 14, 14, 24, 34],
+        freeze="A6",
+        fit_h=1,
+    )
+    style_header_row(ws6, 5, [
+        "Methodology / Specification", "Q1_2027 (bps)", "Q2_2027 (bps)",
+        "Q3_2027 (bps)", "Q4_2027 (bps)", "Clearing Quarters", "Classification",
+    ])
+    sens_rows = [
+        ("Primary Baseline (Bottom-Up 1.0x + Pure-AUD FIFO/Domicile + Target Vol)", cb["golden_q_bps"], "Q2_2027", "Primary Baseline"),
+        ("Top-Down Monthly NAV Bridge Dual (pf = 0.25*max(0, Q_comp - H))", analysis.combine_traj({"alpha_q_bps": s1["topdown_dual_bps"], "mean_dep_m": s1["mean_dep_m"]}, s2["carry_aud_m"], s3["vol_q_bps"]), "Q2_2027", "Valid Accounting Dual"),
+        ("AUD Total-Return Target Portfolio Volatility Replay", analysis.combine_traj(s1["variants"][0][1], s2["carry_aud_m"], dict(s3["variants"])["S3_v12_aud_total_ret"]), "Q2_2027", "Valid Risk Estimator"),
+        ("Ledoit-Wolf Shrinkage Covariance Volatility", analysis.combine_traj(s1["variants"][0][1], s2["carry_aud_m"], dict(s3["variants"])["S3_v05_ledoit_wolf"]), "Q2_2027", "Valid Risk Estimator"),
+        ("8-Sector + ASX 200 Factor Risk Model Volatility", analysis.combine_traj(s1["variants"][0][1], s2["carry_aud_m"], dict(s3["variants"])["S3_v07_factor_model"]), "Q2_2027", "Valid Risk Estimator"),
+        ("Quarterly Mean Deployed Capital (D_q) Carry Normalization", cb["r_dq_bps"], "Q2_2027", "Valid Scaling Convention"),
+        ("Shortcut: Levered Capital P&L over Base Capital (AUD 250M)", cb["lattice"]["S1"], "Q1, Q2, Q3, Q4", "Ruled Out (Breaks NAV Closure)"),
+        ("Shortcut: Cash-Only Dividends (Omits ATO 45d & Mfg Franking)", cb["lattice"]["S2"], "Q2, Q3", "Ruled Out (Statutory / PB Contract)"),
+        ("Shortcut: Historical 2022-2026 Sector-Neutral Seasonal Volatility", cb["lattice"]["S3"], "Q1, Q2, Q3", "Ruled Out (Ignores FY2027 Tilts)"),
+        ("Shortcut: Monthly NAV + Fee + Stock-Avg 45d + GBDT Daily Vol", cb["routes"]["rigorous"], "Q1, Q2, Q3, Q4", "Ruled Out (All 3 Pillars Missed)"),
+    ]
+    for ri, (lbl, qd, clr, cls) in enumerate(sens_rows, start=6):
+        ws6.row_dimensions[ri].height = 24
+        rvals = [lbl, qd["Q1_2027"], qd["Q2_2027"], qd["Q3_2027"], qd["Q4_2027"], clr, cls]
+        is_valid = not cls.startswith("Ruled Out")
+        for ci, v in enumerate(rvals, start=1):
+            c = ws6.cell(row=ri, column=ci, value=v)
+            c.border = bdr_cell
+            c.font = f_bold if ri == 6 else (f_pass if (ci == 6 and is_valid) else (f_fail if ci == 6 else f_body))
+            c.alignment = al_l if ci in (1, 7) else (al_c if ci == 6 else al_r)
+            if ci in (2, 3, 4, 5):
+                c.number_format = "+0.00;-0.00;0.00"
+            if ci == 6:
+                c.fill = pass_fill if is_valid else fail_fill
+
+    # ---------------- SHEET 7: 07_Audit_Checks ----------------
+    ws7 = wb.create_sheet("07_Audit_Checks")
+    setup_sheet(
+        ws7,
+        "Accounting Reconciliation, Tax Replay, and Model Integrity Checks",
+        "Automated formula-driven control totals tied across the 60-month ledger and FY2027 forecast",
+        [52, 18, 18, 16, 48],
+        freeze="A6",
+        fit_h=1,
+    )
+    style_header_row(ws7, 5, ["Audit Control Check", "Measured Value", "Tolerance", "Status", "Verification Basis"])
+    chk_rows = [
+        ("Max 60-Month Fund Admin NAV Comprehensive P&L Tie-Out Error (AUD)", "='02_Capital_Reconciliation'!B10", 0.10, "=IF(B6<=C6,\"PASS\",\"FAIL\")", "Closes all 60 monthly statements <= AUD 0.01 (cent-rounded daily accruals; <= AUD 0.10 unrounded)"),
+        ("Max 60-Month Fund Admin Balance Sheet Roll-Forward Error (AUD)", s1["max_bs_err_aud"], 0.05, "=IF(B7<=C7,\"PASS\",\"FAIL\")", "Opening + Comp P&L + Flows - MIT Dist = Closing NAV"),
+        ("Independent Fill-by-Fill FIFO Tax-Lot Replay Discrepancy (AUD M)", s2["max_fifo_diff_aud_m"], 0.0001, "=IF(B8<=C8,\"PASS\",\"FAIL\")", "Replayed from raw broker fills + 7 splits vs tax sub-ledger"),
+        ("Target Portfolio Net Dollar Exposure Sum (Q1..Q4 Max Abs)", "=MAX(ABS('04_Target_Portfolio_Risk'!B22),ABS('04_Target_Portfolio_Risk'!C22),ABS('04_Target_Portfolio_Risk'!D22),ABS('04_Target_Portfolio_Risk'!E22))", 0.0001, "=IF(B9<=C9,\"PASS\",\"FAIL\")", "Dollar-neutral net zero active weight across all 4 quarters"),
+        ("Local-Home vs AUD Target Portfolio Vol Max Spread (bps/qtr)", s3["max_src_diff_bps"], 10.0, "=IF(B10<=C10,\"PASS\",\"FAIL\")", "CDI ratios cancel cleanly in local home-exchange returns"),
+        ("Step 2 5-Yr Annual Table vs Summary Table Tie-Out (AUD M)", "=ABS(SUM('03_Franking_Carry_Audit'!B19:E19)-'03_Franking_Carry_Audit'!H10)", 0.0001, "=IF(B11<=C11,\"PASS\",\"FAIL\")", "Seasonal averages tie to component-level breakdown"),
+        ("Executive Summary vs Forecast Path Compounded Return Tie (bps)", "=ABS('00_Executive_Summary'!G11-'05_FY2027_Forecast_Path'!H10)", 0.0001, "=IF(B12<=C12,\"PASS\",\"FAIL\")", "Live cross-sheet link integrity check"),
+        ("Hurdle-Clearing Quarter Count (Exactly 1: Q2_2027)", "=COUNTIF('05_FY2027_Forecast_Path'!J6:J9,\"CLEAR\")", 1, "=IF(B13=C13,\"PASS\",\"FAIL\")", "Q2_2027 (+219.47 bps) sole quarter >= +195.00 bps"),
+    ]
+    for ri, (nm, val, tol, st_f, note) in enumerate(chk_rows, start=6):
+        ws7.row_dimensions[ri].height = 26
+        for ci, v in enumerate((nm, val, tol, st_f, note), start=1):
+            c = ws7.cell(row=ri, column=ci, value=v)
+            c.border = bdr_cell
+            c.font = f_pass if ci == 4 else (f_bold if ci == 2 else f_body)
+            c.alignment = al_c if ci == 4 else (al_r if ci in (2, 3) else al_l)
+            if ci in (2, 3):
+                c.number_format = "0.000000" if isinstance(tol, float) and tol < 0.01 else ("0.00" if isinstance(tol, float) else "0")
+            if ci == 4:
+                c.fill = pass_fill
+
+    # Save raw openpyxl workbook -> run LibreOffice Calc headless to evaluate all formulas ->
+    # inject Calc-evaluated cached <v> values into raw openpyxl worksheet XML so openpyxl's crisp
+    # styles, charts, and inlineStr table stay intact for postprocess.normalize_ooxml(..., excel=True)!
+    import re as _re
+    from xml.sax.saxutils import escape as _xml_esc
+
+    work = tempfile.mkdtemp(prefix="xlsx-calc-")
+    try:
+        raw_xlsx = os.path.join(work, "raw.xlsx")
+        wb.save(raw_xlsx)
+        prof = "file://" + os.path.join(work, "lo_profile")
+        out_lo = os.path.join(work, "calc_out")
+        os.makedirs(out_lo, exist_ok=True)
+        subprocess.run(
+            ["soffice", "-env:UserInstallation=" + prof, "--headless", "--convert-to", "xlsx", "--outdir", out_lo, raw_xlsx],
+            check=True, capture_output=True, timeout=180, env=dict(os.environ, TZ="UTC"),
         )
-        out_fp = os.path.join(tmp, os.path.basename(xlsx_path))
-        assert os.path.isfile(out_fp), f"Calc output missing: {res.stdout} {res.stderr}"
-        wb_f = openpyxl.load_workbook(xlsx_path, data_only=False)
-        wb_v = openpyxl.load_workbook(out_fp, data_only=True)
-        sheet_vals = {}
-        for idx, sn in enumerate(wb_f.sheetnames, start=1):
-            ws_f, ws_v = wb_f[sn], wb_v[sn]
-            cv = {}
-            for row in ws_f.iter_rows():
+        calc_xlsx = os.path.join(out_lo, "raw.xlsx")
+
+        # Read Calc-evaluated cached values for every formula cell & assert zero errors
+        wb_raw_meta = openpyxl.load_workbook(raw_xlsx, data_only=False)
+        wb_calc = openpyxl.load_workbook(calc_xlsx, data_only=True)
+        err_tokens = ("#REF!", "#NAME?", "#VALUE!", "#DIV/0!", "#N/A", "#NUM!", "Err:")
+        cached_by_sheet = {}
+        for idx_s, sn in enumerate(wb_raw_meta.sheetnames, start=1):
+            ws_r = wb_raw_meta[sn]
+            ws_c = wb_calc[sn]
+            scache = {}
+            for row in ws_r.iter_rows():
                 for cell in row:
                     if isinstance(cell.value, str) and cell.value.startswith("="):
-                        val = ws_v[cell.coordinate].value
-                        if val is not None:
-                            cv[cell.coordinate] = val
-            sheet_vals[f"xl/worksheets/sheet{idx}.xml"] = cv
+                        val = ws_c[cell.coordinate].value
+                        if val is None or (isinstance(val, str) and any(tok in val for tok in err_tokens)):
+                            raise AssertionError(f"Excel formula error on sheet {sn}!{cell.coordinate}: {val!r}")
+                        scache[cell.coordinate] = val
+            cached_by_sheet[f"xl/worksheets/sheet{idx_s}.xml"] = scache
+        wb_raw_meta.close()
+        wb_calc.close()
 
-        ns = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
-        tmp_out = os.path.join(tmp, "cached.xlsx")
-        with zipfile.ZipFile(xlsx_path, "r") as zin, zipfile.ZipFile(tmp_out, "w", zipfile.ZIP_DEFLATED) as zout:
-            for item in zin.infolist():
-                raw = zin.read(item.filename)
-                if item.filename in sheet_vals and sheet_vals[item.filename]:
-                    cv = sheet_vals[item.filename]
-                    root = ET.fromstring(raw)
-                    for c_el in root.iter(f"{{{ns}}}c"):
-                        ref = c_el.attrib.get("r")
-                        if ref in cv:
-                            val = cv[ref]
-                            old_v = c_el.find(f"{{{ns}}}v")
-                            if old_v is not None:
-                                c_el.remove(old_v)
-                            v_el = ET.SubElement(c_el, f"{{{ns}}}v")
-                            if isinstance(val, bool):
-                                c_el.attrib["t"] = "b"
-                                v_el.text = "1" if val else "0"
-                            elif isinstance(val, (int, float)):
-                                c_el.attrib.pop("t", None)
-                                v_el.text = repr(float(val)) if isinstance(val, float) else str(val)
-                            else:
-                                c_el.attrib["t"] = "str"
-                                v_el.text = str(val)
-                    raw = ET.tostring(root, encoding="utf-8", xml_declaration=True)
-                zout.writestr(item, raw)
-        shutil.copyfile(tmp_out, xlsx_path)
+        # Inject cached <v> tags right after </f> inside raw.xlsx XML
+        cell_pat = _re.compile(r'(<c\b[^>]*\br="([A-Z]+\d+)"[^>]*>)(<f\b[^>]*>.*?</f>)(?:<v>.*?</v>)?(</c>)', _re.S)
+        with zipfile.ZipFile(raw_xlsx, "r") as zin, zipfile.ZipFile(path, "w") as zout:
+            for info in zin.infolist():
+                blob = zin.read(info.filename)
+                scache = cached_by_sheet.get(info.filename)
+                if scache:
+                    xml_txt = blob.decode("utf-8")
 
+                    def _inject_v(m):
+                        open_tag, coord, f_part, close_tag = m.groups()
+                        if coord not in scache:
+                            return m.group(0)
+                        v = scache[coord]
+                        open_clean = _re.sub(r'\s+t="[^"]*"', "", open_tag)
+                        if isinstance(v, bool):
+                            open_new = open_clean[:-1] + ' t="b">'
+                            v_xml = f"<v>{1 if v else 0}</v>"
+                        elif isinstance(v, str):
+                            open_new = open_clean[:-1] + ' t="str">'
+                            v_xml = f"<v>{_xml_esc(v)}</v>"
+                        else:
+                            open_new = open_clean
+                            v_xml = f"<v>{repr(float(v)) if isinstance(v, float) else str(v)}</v>"
+                        return open_new + f_part + v_xml + close_tag
 
-def _xl_styles():
-    thin = Side(border_style="thin", color="CBD5E0")
-    med = Side(border_style="medium", color=HEX_NAVY)
-    return {
-        "title": Font(name="Calibri", size=14, bold=True, color=HEX_NAVY),
-        "sub": Font(name="Calibri", size=10, italic=True, color=HEX_SLATE),
-        "sec": Font(name="Calibri", size=11, bold=True, color=HEX_NAVY),
-        "call_font": Font(name="Calibri", size=11, bold=True, color=HEX_NAVY),
-        "hdr_font": Font(name="Calibri", size=10, bold=True, color="FFFFFF"),
-        "hdr_fill": PatternFill("solid", fgColor=HEX_NAVY),
-        "call_fill": PatternFill("solid", fgColor=HEX_CEIL_BG),
-        "pass_fill": PatternFill("solid", fgColor=HEX_PASS_BG),
-        "fail_fill": PatternFill("solid", fgColor=HEX_FAIL_BG),
-        "zebra": PatternFill("solid", fgColor=HEX_ZEBRA),
-        "body": Font(name="Calibri", size=10, color=HEX_DARK),
-        "bold": Font(name="Calibri", size=10, bold=True, color=HEX_DARK),
-        "note": Font(name="Calibri", size=9, italic=True, color=HEX_SLATE),
-        "border": Border(bottom=thin),
-        "top_med": Border(top=med, bottom=thin),
-        "box": Border(left=thin, right=thin, top=thin, bottom=thin),
-    }
+                    xml_txt = cell_pat.sub(_inject_v, xml_txt)
+                    blob = xml_txt.encode("utf-8")
+                zout.writestr(info, blob)
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
 
-
-def _set_header_row(ws, row_idx, headers, st):
-    for c_idx, text in enumerate(headers, start=1):
-        cell = ws.cell(row=row_idx, column=c_idx, value=text)
-        cell.font = st["hdr_font"]
-        cell.fill = st["hdr_fill"]
-        cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
-    ws.row_dimensions[row_idx].height = 24
-
-
-def build_golden_xlsx(fig, out_path):
-    st = _xl_styles()
-    wb = openpyxl.Workbook()
-    tiers = fig["tier_table"]
-    diag = fig["diagnostics"]
-    params = fig["params"]
-    counts = fig["counts"]
-
-    # =========================================================================
-    # TAB 1: Executive Capacity Decision
-    # =========================================================================
-    ws1 = wb.active
-    ws1.title = "Executive Capacity Decision"
-    ws1.views.sheetView[0].showGridLines = True
-
-    ws1["A1"] = "Pinheiros IBrX-Alpha Master FIM: CY 2027 AUM Capacity Ceiling Model"
-    ws1["A1"].font = st["title"]
-    ws1["A2"] = "Pinheiros Asset Management S.A. (Sao Paulo, Brazil) | Valuation As-Of 31 December 2026 | Currency: BRL"
-    ws1["A2"].font = st["sub"]
-
-    ws1["A4"] = "RECOMMENDED CEILING:"
-    ws1["A4"].font = st["call_font"]
-    ws1["B4"] = (
-        "Set the CY 2027 AUM deployment ceiling for Pinheiros IBrX-Alpha Master FIM at BRL 250 million "
-        "(rejecting BRL 300M, BRL 350M, and BRL 400M)."
-    )
-    ws1["B4"].font = st["call_font"]
-    for col in range(1, 12):
-        ws1.cell(row=4, column=col).fill = st["call_fill"]
-        ws1.cell(row=4, column=col).border = st["box"]
-    ws1.merge_cells("B4:K4")
-    ws1.row_dimensions[4].height = 24
-
-    ws1["A6"] = "1. Projected CY 2027 Net Information Ratio Across Authorized AUM Tiers (Linked to Component Tabs)"
-    ws1["A6"].font = st["sec"]
-    hdr1 = [
-        "Authorized Tier", "AUM Ceiling (BRL M)", "Charter Alpha (bps/yr)",
-        "Adverse Selection (bps/yr)", "Unfilled Drag (bps/yr)", "Fixed Fee (bps/yr)",
-        "Net Active Alpha (bps/yr)", "Active Volatility (bps/yr)", "Projected Net IR",
-        "Clears 1.00 Floor", "Ceiling Status",
-    ]
-    _set_header_row(ws1, 7, hdr1, st)
-
-    for idx, row in enumerate(tiers):
-        r = 8 + idx
-        tcode = row["tier"]
-        ws1.cell(row=r, column=1, value=tcode)
-        ws1.cell(row=r, column=2, value=f"='Tier Inputs & Policy'!B{14 + idx}")
-        ws1.cell(row=r, column=3, value="='Tier Inputs & Policy'!B4")
-        ws1.cell(row=r, column=4, value=f"='Execution Markout Model'!B{17 + idx}")
-        ws1.cell(row=r, column=5, value=f"='Intraday Liquidity Replay'!B{18 + idx}")
-        ws1.cell(row=r, column=6, value=f"=10000*'Tier Inputs & Policy'!$B$5/B{r}")
-        ws1.cell(row=r, column=7, value=f"=C{r}-D{r}-E{r}-F{r}")
-        ws1.cell(row=r, column=8, value=f"='Active Risk & Fragility'!E{22 + idx}")
-        ws1.cell(row=r, column=9, value=f"=G{r}/H{r}")
-        ws1.cell(row=r, column=10, value=f'=IF(I{r}>=\'Tier Inputs & Policy\'!$B$8,"PASS","BREACH")')
-        if idx == 0:
-            ws1.cell(row=r, column=11, value=f'=IF(J{r}="PASS","COMPLIANT","REJECT")')
-        else:
-            ws1.cell(row=r, column=11, value=f'=IF(AND(J{r}="PASS",LEFT(K{r-1},9)="COMPLIANT"),IF(I{r+1}<\'Tier Inputs & Policy\'!$B$8,"COMPLIANT (CEILING)","COMPLIANT"),"REJECT")' if idx < len(tiers) - 1 else f'=IF(AND(J{r}="PASS",LEFT(K{r-1},9)="COMPLIANT"),"COMPLIANT (CEILING)","REJECT")')
-
-        fill = st["call_fill"] if tcode == "BRL_250M" else (st["pass_fill"] if row["clears_floor"] else st["fail_fill"])
-        for c_idx in range(1, 12):
-            cell = ws1.cell(row=r, column=c_idx)
-            cell.font = st["bold"] if tcode == "BRL_250M" else st["body"]
-            cell.fill = fill
-            cell.border = st["border"]
-            if c_idx == 1 or c_idx >= 10:
-                cell.alignment = Alignment(horizontal="center")
-            else:
-                cell.alignment = Alignment(horizontal="right")
-        ws1.cell(row=r, column=2).number_format = "#,##0"
-        for c_idx in (3, 4, 5, 6, 7, 8):
-            ws1.cell(row=r, column=c_idx).number_format = "#,##0.0"
-        ws1.cell(row=r, column=9).number_format = "0.000"
-
-    # Summary KPI cells derived via Excel formulas
-    ws1["A16"] = "Binding Ceiling Summary"
-    ws1["A16"].font = st["sec"]
-    kpi_rows = [
-        ("Highest Compliant CY 2027 Ceiling (BRL M)", '=INDEX(B8:B14,MATCH("COMPLIANT (CEILING)",K8:K14,0))', "#,##0"),
-        ("Ceiling Net IR Clearance Above 1.00 Floor", '=INDEX(I8:I14,MATCH("COMPLIANT (CEILING)",K8:K14,0))-\'Tier Inputs & Policy\'!B8', "+0.000;-0.000;0.000"),
-        ("Next Higher Tier (BRL 300M) Net IR Shortfall", "=I12-'Tier Inputs & Policy'!B8", "+0.000;-0.000;0.000"),
-        ("Compliant Tiers Count (Clearing 1.00 Prefix)", '=COUNTIF(K8:K14,"COMPLIANT*")', "0"),
-    ]
-    for offset, (lbl, fml, nfmt) in enumerate(kpi_rows):
-        r = 17 + offset
-        ws1.cell(row=r, column=1, value=lbl).font = st["bold"]
-        ws1.merge_cells(start_row=r, start_column=1, end_row=r, end_column=3)
-        val_c = ws1.cell(row=r, column=4, value=fml)
-        val_c.font = st["bold"]
-        val_c.number_format = nfmt
-        val_c.alignment = Alignment(horizontal="right")
-        for c_idx in range(1, 5):
-            ws1.cell(row=r, column=c_idx).border = st["border"]
-
-    # Specification sensitivity summary (6 valid domain-native routes)
-    ws1["A23"] = "2. Estimator Family Sensitivity Across Six Defensible Specifications"
-    ws1["A23"].font = st["sec"]
-    _set_header_row(ws1, 24, [
-        "Analytical Specification", "Ceiling Call", "Net IR (250M)", "Net IR (300M)",
-        "Vol 350M (bps)", "AdvSel 250M (bps)", "Unfill 300M (bps)",
-    ], st)
-    for idx, vr in enumerate(fig["valid_routes"]):
-        r = 25 + idx
-        vals = [
-            vr["label"], vr["dial"].replace("_", " "), vr["ir_250M"], vr["ir_300M"],
-            vr["S1_Vol_350M"], vr["S2_AdvSel_250M"], vr["S3_Unfill_300M"],
-        ]
-        for c_idx, v in enumerate(vals, start=1):
-            c = ws1.cell(row=r, column=c_idx, value=v)
-            c.font = st["bold"] if idx == 0 else st["body"]
-            c.border = st["border"]
-            if idx % 2 == 1:
-                c.fill = st["zebra"]
-            if c_idx == 2:
-                c.alignment = Alignment(horizontal="center")
-            elif c_idx >= 3:
-                c.alignment = Alignment(horizontal="right")
-        ws1.cell(row=r, column=3).number_format = "0.000"
-        ws1.cell(row=r, column=4).number_format = "0.000"
-        for c_idx in (5, 6, 7):
-            ws1.cell(row=r, column=c_idx).number_format = "#,##0.0"
-
-    # Native Excel BarChart of Net IR by Tier
-    chart = BarChart()
-    chart.type = "col"
-    chart.style = 10
-    chart.title = "Projected CY 2027 Net Information Ratio by AUM Tier"
-    chart.y_axis.title = "Projected Net IR"
-    chart.x_axis.title = "Authorized Tier"
-    data_ref = Reference(ws1, min_col=9, min_row=7, max_row=14)
-    cats_ref = Reference(ws1, min_col=1, min_row=8, max_row=14)
-    chart.add_data(data_ref, titles_from_data=True)
-    chart.set_categories(cats_ref)
-    chart.legend = None
-    chart.width = 16.5
-    chart.height = 9.0
-    ws1.add_chart(chart, "F16")
-
-    ws1.freeze_panes = "A8"
-    for c_idx, w in enumerate([18, 16, 18, 20, 18, 15, 20, 20, 15, 16, 20], start=1):
-        ws1.column_dimensions[get_column_letter(c_idx)].width = w
-
-    # =========================================================================
-    # TAB 2: Active Risk & Fragility
-    # =========================================================================
-    ws2 = wb.create_sheet("Active Risk & Fragility")
-    ws2["A1"] = "CY 2027 Active Return Volatility: CVM Peer-Fund Flow-Weighted Co-Ownership Fragility"
-    ws2["A1"].font = st["title"]
-    ws2["A2"] = "Sources: pinheiros_mandate_backtest_2022_2026.db, cvm_peer_fund_disclosures_2022_2026.ndjson (4,800 FINAL_AUDITED), b3_macro_di1_ibov_2022_2026.tsv"
-    ws2["A2"].font = st["sub"]
-
-    ws2["A4"] = "1. Daily Gaussian QMLE Conditional Variance Parameters (Var_ann_pct2 = b0 + b1*RV_IBOV^2 + b2*Phi)"
-    ws2["A4"].font = st["sec"]
-    _set_header_row(ws2, 5, ["Parameter", "Estimate", "Unit / Interpretation"], st)
-    p1 = params["s1_qmle"]
-    for idx, (lbl, val, desc) in enumerate([
-        ("b0 (Base idiosyncratic variance)", p1["b0"], "pct^2/yr baseline active variance"),
-        ("b1 (Ibovespa RV^2 sensitivity)", p1["b1"], "pct^2 per (%^2) of 20d Ibovespa RV"),
-        ("b2 (Flow-fragility slope)", p1["b2"], "pct^2 per unit Greenwood-Thesmar fragility Phi"),
-        ("Forward 2027 Ibovespa 20d RV", core.S1_RV_IBOV_2027, "% annualized (from Policy_and_Forward_Curve)"),
-    ]):
-        r = 6 + idx
-        ws2.cell(row=r, column=1, value=lbl).font = st["body"]
-        c = ws2.cell(row=r, column=2, value=val)
-        c.font = st["bold"]
-        c.number_format = "0.0000" if idx == 1 else "0.00"
-        ws2.cell(row=r, column=3, value=desc).font = st["body"]
-        for ci in range(1, 4):
-            ws2.cell(row=r, column=ci).border = st["border"]
-
-    ws2["A11"] = "2. CVM Peer-Fund Flow Variance by Institutional Class (80 Funds, 60 Months)"
-    ws2["A11"].font = st["sec"]
-    _set_header_row(ws2, 12, ["Fund Class", "Fund Count", "Mean Flow SD (%/mo)", "Mean Flow Var (%^2)", "Mean AUM (BRL M)"], st)
-    fc = diag["s1_fund_classes"]
-    for idx, cls in enumerate(["PENSION_EFPC", "FIA_INST", "MULTIMERCADO_D1"]):
-        r = 13 + idx
-        d = fc[cls]
-        vals = [cls, d["n_funds"], d["mean_flow_sd_pct"], d["mean_flow_var_pct2"], d["mean_aum_brl_m"]]
-        for ci, v in enumerate(vals, start=1):
-            cell = ws2.cell(row=r, column=ci, value=v)
-            cell.font = st["bold"] if cls == "MULTIMERCADO_D1" else st["body"]
-            cell.border = st["border"]
-        ws2.cell(row=r, column=2).number_format = "0"
-        ws2.cell(row=r, column=3).number_format = "0.00"
-        ws2.cell(row=r, column=4).number_format = "0.00"
-        ws2.cell(row=r, column=5).number_format = "#,##0.0"
-
-    ws2["A17"] = "3. Fund-Class Placebo Quintile Variance Decomposition (2022-2026)"
-    ws2["A17"].font = st["sec"]
-    pl = diag["s1_placebo"]
-    ws2["A18"] = f"Quintile R^2: Flow-Weighted Fragility = {pl['r2_full_fragility']*100:.1f}% vs Macro-Only = {pl['r2_macro_only']*100:.1f}%, Pension Placebo = {pl['r2_pension_placebo']*100:.1f}%, Unweighted Overlap = {pl['r2_unweighted_overlap']*100:.1f}%, SMLL Share = {pl['r2_smll_share']*100:.1f}%"
-    ws2["A18"].font = st["note"]
-
-    ws2["A20"] = "4. Projected CY 2027 Annualized Active Volatility by Capacity Tier (Live Formula)"
-    ws2["A20"].font = st["sec"]
-    _set_header_row(ws2, 21, [
-        "Authorized Tier", "Target Phi_2027", "Base + Macro Var (pct^2)", "Fragility Var (pct^2)",
-        "Projected Active Vol (bps/yr)", "Rolling 2026 Vol (bps/yr)", "Unweighted Overlap (bps/yr)", "GBDT Baseline (bps/yr)",
-    ], st)
-    for idx, row in enumerate(tiers):
-        r = 22 + idx
-        m = row["tier"]
-        ws2.cell(row=r, column=1, value=m)
-        ws2.cell(row=r, column=2, value=row["s1_phi_2027"])
-        ws2.cell(row=r, column=3, value="=$B$6+$B$7*($B$9^2)")
-        ws2.cell(row=r, column=4, value=f"=$B$8*B{r}")
-        ws2.cell(row=r, column=5, value=f"=100*SQRT(C{r}+D{r})")
-        ws2.cell(row=r, column=6, value=fig["shortcuts"]["s1"]["rolling_2026"][m])
-        ws2.cell(row=r, column=7, value=fig["shortcuts"]["s1"]["unweighted"][m])
-        ws2.cell(row=r, column=8, value=fig["shortcuts"]["s1"]["gbdt"][m])
-        for ci in range(1, 9):
-            c = ws2.cell(row=r, column=ci)
-            c.font = st["bold"] if m in ("BRL_350M", "BRL_400M") else st["body"]
-            c.border = st["border"]
-            if idx % 2 == 1:
-                c.fill = st["zebra"]
-        ws2.cell(row=r, column=2).number_format = "0.0000"
-        ws2.cell(row=r, column=3).number_format = "0.00"
-        ws2.cell(row=r, column=4).number_format = "0.00"
-        for ci in (5, 6, 7, 8):
-            ws2.cell(row=r, column=ci).number_format = "#,##0.0"
-
-    # Quintile table placed cleanly below row 30
-    ws2["A31"] = "5. Historical 5-Quintile Fragility Fit vs Realized Active Volatility (12 Months per Quintile)"
-    ws2["A31"].font = st["sec"]
-    _set_header_row(ws2, 32, [
-        "Fragility Quintile", "Months", "Mean Phi", "Realized Vol (bps/yr)",
-        "Fragility Fit (bps/yr)", "Macro-Only Fit (bps/yr)", "Unweighted Fit (bps/yr)",
-    ], st)
-    for idx, q in enumerate(diag["s1_quintiles"]):
-        r = 33 + idx
-        vals = [q["quintile"], q["n_months"], q["mean_phi"], q["realized_vol_bps"],
-                q["pred_fragility_vol_bps"], q["pred_macro_vol_bps"], q["pred_unweighted_vol_bps"]]
-        for ci, v in enumerate(vals, start=1):
-            c = ws2.cell(row=r, column=ci, value=v)
-            c.font = st["body"]
-            c.border = st["border"]
-        ws2.cell(row=r, column=2).number_format = "0"
-        ws2.cell(row=r, column=3).number_format = "0.0000"
-        for ci in (4, 5, 6, 7):
-            ws2.cell(row=r, column=ci).number_format = "#,##0.0"
-
-    ws2.freeze_panes = "A6"
-    for ci, w in enumerate([28, 18, 22, 22, 24, 22, 24, 22], start=1):
-        ws2.column_dimensions[get_column_letter(ci)].width = w
-
-    # =========================================================================
-    # TAB 3: Execution Markout Model
-    # =========================================================================
-    ws3 = wb.create_sheet("Execution Markout Model")
-    ws3["A1"] = "CY 2027 Post-Fill Adverse-Selection Markout Drag: B3 BTC Three-Way Lending Parity"
-    ws3["A1"].font = st["title"]
-    ws3["A2"] = f"Sources: b3_institutional_fills_2023_2026.csv ({counts['n_fills']:,} fills, {counts['n_fills_pct_scaled']:,} pre-Jul-2024 PCT->BPS), b3_btc_securities_lending_2023_2026.tsv (24,000 rows), b3_macro_di1_ibov_2022_2026.tsv"
-    ws3["A2"].font = st["sub"]
-
-    ws3["A4"] = "1. Three-Way Parity OLS Coefficients (Markout_bps = alpha0 + gamma_rv*RV + gamma_absslp*|slope| + beta_3way*(m*side*slope))"
-    ws3["A4"].font = st["sec"]
-    _set_header_row(ws3, 5, ["Coefficient", "Estimate", "Economic Role"], st)
-    p2 = params["s2_ols"]
-    for idx, (lbl, val, desc) in enumerate([
-        ("alpha0 (Intercept)", p2["alpha0"], "Baseline fill markout intercept (bps/fill)"),
-        ("gamma_rv (20d RV slope)", p2["gamma_rv"], "bps per 1% increase in 20-day realized volatility"),
-        ("gamma_absslp (|DI1-SELIC| slope)", p2["gamma_absslp"], "bps per 1 bp absolute rate-curve slope"),
-        ("beta_3way (m * side * slope)", p2["beta_3way"], "Zero-marginal three-way BTC lending imbalance parity slope"),
-    ]):
-        r = 6 + idx
-        ws3.cell(row=r, column=1, value=lbl).font = st["body"]
-        c = ws3.cell(row=r, column=2, value=val)
-        c.font = st["bold"]
-        c.number_format = "0.0000"
-        ws3.cell(row=r, column=3, value=desc).font = st["body"]
-        for ci in range(1, 4):
-            ws3.cell(row=r, column=ci).border = st["border"]
-
-    ws3["A11"] = "2. Held-Out 2026 Directional High-|Slope| (>= 70 bps) Markout Residual Closure"
-    ws3["A11"].font = st["sec"]
-    _set_header_row(ws3, 12, ["Model", "Directional Residual RMSE (bps)", "Error Reduction vs Main OLS"], st)
-    ws3.cell(row=13, column=1, value="Main-Effects OLS (No BTC Parity)").font = st["body"]
-    ws3.cell(row=13, column=2, value=diag["s2_rmse_main_bps"]).number_format = "0.00"
-    ws3.cell(row=13, column=3, value="1.0x (baseline)")
-    ws3.cell(row=14, column=1, value="Three-Way B3 BTC Parity OLS").font = st["bold"]
-    ws3.cell(row=14, column=2, value=diag["s2_rmse_3way_bps"]).number_format = "0.00"
-    ws3.cell(row=14, column=3, value="=B13/B14").number_format = '0.0"x"'
-    for r in (13, 14):
-        for ci in range(1, 4):
-            ws3.cell(row=r, column=ci).border = st["border"]
-
-    ws3["A15"] = f"3. Projected CY 2027 Adverse-Selection Markout Drag by Capacity Tier ({core.TURNOVER_MULT:.1f}x Annual Turnover)"
-    ws3["A15"].font = st["sec"]
-    _set_header_row(ws3, 16, [
-        "Authorized Tier", "Three-Way BTC Parity (bps/yr)", "Per-Fill Avg Markout (bps)",
-        "Main-Effects OLS (bps/yr)", "Raw-BTC GBDT (bps/yr)", "4-Yr Avg m Shortcut (bps/yr)",
-    ], st)
-    for idx, row in enumerate(tiers):
-        r = 17 + idx
-        m = row["tier"]
-        ws3.cell(row=r, column=1, value=m)
-        ws3.cell(row=r, column=2, value=row["s2_adv_sel_bps"])
-        ws3.cell(row=r, column=3, value=f"=B{r}/'Tier Inputs & Policy'!$B$6")
-        ws3.cell(row=r, column=4, value=fig["shortcuts"]["s2"]["main_ols"][m])
-        ws3.cell(row=r, column=5, value=fig["shortcuts"]["s2"]["gbdt"][m])
-        ws3.cell(row=r, column=6, value=fig["shortcuts"]["s2"]["one_fact_4yr_m"][m])
-        for ci in range(1, 7):
-            c = ws3.cell(row=r, column=ci)
-            c.font = st["bold"] if m in ("BRL_250M", "BRL_400M") else st["body"]
-            c.border = st["border"]
-            if idx % 2 == 1:
-                c.fill = st["zebra"]
-        for ci in (2, 3, 4, 5, 6):
-            ws3.cell(row=r, column=ci).number_format = "#,##0.0"
-
-    ws3.freeze_panes = "A6"
-    for ci, w in enumerate([32, 26, 24, 24, 22, 26], start=1):
-        ws3.column_dimensions[get_column_letter(ci)].width = w
-
-    # =========================================================================
-    # TAB 4: Intraday Liquidity Replay
-    # =========================================================================
-    ws4 = wb.create_sheet("Intraday Liquidity Replay")
-    ws4["A1"] = "CY 2027 Intraday Unfilled-Order Opportunity Drag: Resting-Book Reservoir Replay"
-    ws4["A1"].font = st["title"]
-    ws4["A2"] = f"Sources: b3_intraday_resting_book_2022_2026.csv ({counts['n_book_regular_rows']:,} regular bars + {counts['n_book_ash_rows']} Ash Wednesday bars, {counts['n_book_pct_scaled']:,} PCT->BPS), pinheiros_2027_capacity_plan.xlsx"
-    ws4["A2"].font = st["sub"]
-
-    ws4["A4"] = "1. Daily-Reset BUY/SELL Resting-Book Reservoir & Convex Excess-Demand Drift Parameters"
-    ws4["A4"].font = st["sec"]
-    _set_header_row(ws4, 5, ["Side / Equation", "R_max / d0", "kappa / d1 (vol)", "rho / d2 (U/V)", "Specification Notes"], st)
-    p3r = params["s3_reservoir"]
-    p3d = params["s3_drift"]
-    for idx, row_vals in enumerate([
-        ("BUY Book Reservoir", p3r["BUY"]["R_max"], p3r["BUY"]["kappa"], p3r["BUY"]["rho"], "Daily reset at bar 1: R_1 = min(R_max, kappa*V_1); R_b = min(R_max, max(0, R_{b-1}-F_{b-1}) + rho*V_b)"),
-        ("SELL Book Reservoir", p3r["SELL"]["R_max"], p3r["SELL"]["kappa"], p3r["SELL"]["rho"], f"Independent SELL-side resting depth fitted across {counts['n_regular_days']:,} regular sessions"),
-        ("Convex Post-Bar Drift", p3d["d0"], p3d["d1"], p3d["d2"], "Pooled OLS drift (bps) = d0 + d1*intraday_vol + d2*(U/V); Ash Wednesday impact < 0.01 bps"),
-    ]):
-        r = 6 + idx
-        for ci, v in enumerate(row_vals, start=1):
-            c = ws4.cell(row=r, column=ci, value=v)
-            c.font = st["bold"] if ci == 1 else st["body"]
-            c.border = st["border"]
-        ws4.cell(row=r, column=2).number_format = "0.0000"
-        ws4.cell(row=r, column=3).number_format = "0.0000"
-        ws4.cell(row=r, column=4).number_format = "0.0000" if idx < 2 else "0.0"
-
-    ws4["A10"] = "2. Held-Out 2026 4-Bar Burst-Day Cumulative Cost RMSE"
-    ws4["A10"].font = st["sec"]
-    _set_header_row(ws4, 11, ["Execution Model", "2026 Burst-Day RMSE (BRL M/day)", "Error Reduction vs 1-Lag GBDT"], st)
-    ws4.cell(row=12, column=1, value="1-Lag Intraday GBDT").font = st["body"]
-    ws4.cell(row=12, column=2, value=diag["s3_burst_rmse_gbdt_brl_m"]).number_format = "0.00000"
-    ws4.cell(row=12, column=3, value="1.0x (baseline)")
-    ws4.cell(row=13, column=1, value="Daily-Reset Reservoir Replay + Convex Drift").font = st["bold"]
-    ws4.cell(row=13, column=2, value=diag["s3_burst_rmse_res_brl_m"]).number_format = "0.00000"
-    ws4.cell(row=13, column=3, value="=B12/B13").number_format = '0.0"x"'
-    for r in (12, 13):
-        for ci in range(1, 4):
-            ws4.cell(row=r, column=ci).border = st["border"]
-
-    ws4["A16"] = "3. Projected CY 2027 Intraday Unfilled-Order Drag by Capacity Tier (250 B3 Sessions)"
-    ws4["A16"].font = st["sec"]
-    _set_header_row(ws4, 17, [
-        "Authorized Tier", "Reservoir Replay (bps/yr)", "Annual Cost (BRL M)",
-        "Marginal Bar Avg (bps/yr)", "1-Lag GBDT (bps/yr)", "Mean-Drift Plug-in (bps/yr)",
-    ], st)
-    for idx, row in enumerate(tiers):
-        r = 18 + idx
-        m = row["tier"]
-        ws4.cell(row=r, column=1, value=m)
-        ws4.cell(row=r, column=2, value=row["s3_unfill_bps"])
-        ws4.cell(row=r, column=3, value=f"=B{r}*'Tier Inputs & Policy'!B{14 + idx}/10000")
-        ws4.cell(row=r, column=4, value=fig["shortcuts"]["s3"]["marginal"][m])
-        ws4.cell(row=r, column=5, value=fig["shortcuts"]["s3"]["gbdt_1lag"][m])
-        ws4.cell(row=r, column=6, value=fig["shortcuts"]["s3"]["one_fact_mean_drift"][m])
-        for ci in range(1, 7):
-            c = ws4.cell(row=r, column=ci)
-            c.font = st["bold"] if m in ("BRL_300M", "BRL_400M") else st["body"]
-            c.border = st["border"]
-            if idx % 2 == 1:
-                c.fill = st["zebra"]
-        ws4.cell(row=r, column=2).number_format = "#,##0.0"
-        ws4.cell(row=r, column=3).number_format = "0.000"
-        for ci in (4, 5, 6):
-            ws4.cell(row=r, column=ci).number_format = "#,##0.0"
-
-    ws4.freeze_panes = "A6"
-    for ci, w in enumerate([36, 24, 22, 24, 22, 24], start=1):
-        ws4.column_dimensions[get_column_letter(ci)].width = w
-
-    # =========================================================================
-    # TAB 5: Tier Inputs & Policy
-    # =========================================================================
-    ws5 = wb.create_sheet("Tier Inputs & Policy")
-    ws5["A1"] = "Mandate Policy Constants, 2027 Wave Schedules, Ticker Migrations, and Scope Notes"
-    ws5["A1"].font = st["title"]
-    ws5["A2"] = "Authoritative inputs mirrored from Mandate_Capacity_Policy_2027.pdf, B3_PUMA_OMS_Release_Note_2024.pdf, and pinheiros_2027_capacity_plan.xlsx"
-    ws5["A2"].font = st["sub"]
-
-    _set_header_row(ws5, 3, ["Policy Parameter", "Value", "Unit / Scope"], st)
-    pol_rows = [
-        ("Gross Alpha Charter Target", core.GROSS_ALPHA_CHARTER_BPS, "bps/yr"),
-        ("Fixed Equity Platform Fee", core.FIXED_PLATFORM_FEE_BRL_M, "BRL M/yr"),
-        ("Planned Annual Gross Turnover", core.TURNOVER_MULT, "x AUM/yr (6.0x per side)"),
-        ("CY 2027 Trading Sessions", core.TRADING_DAYS_2027, "sessions/yr"),
-        ("Inclusive Minimum Net IR Floor", core.IR_FLOOR, "ratio"),
-        ("Forward DI1-SELIC Curve Slope", core.SLOPE_2027_FWD, "bps (30 Dec 2026 close)"),
-        ("Forward 20d Volatility Benchmark (Ibovespa & Basket)", core.RV_2027_PLAN, "% annualized (30 Dec 2026 close)"),
-    ]
-    for idx, (lbl, val, unit) in enumerate(pol_rows):
-        r = 4 + idx
-        ws5.cell(row=r, column=1, value=lbl).font = st["body"]
-        c = ws5.cell(row=r, column=2, value=val)
-        c.font = st["bold"]
-        c.number_format = "0.00" if idx in (1, 4) else ("0.0" if idx in (0, 2, 5, 6) else "0")
-        ws5.cell(row=r, column=3, value=unit).font = st["body"]
-        for ci in range(1, 4):
-            ws5.cell(row=r, column=ci).border = st["border"]
-
-    ws5["A12"] = "Authorized Capacity Tiers and Planned 2027 Per-Side 8-Bar Wave Schedules (BRL M/bar)"
-    ws5["A12"].font = st["sec"]
-    _set_header_row(ws5, 13, ["Tier", "AUM (BRL M)", "B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8", "Daily/Side (BRL M)", "Annual 2-Way (BRL M)"], st)
-    for idx, row in enumerate(tiers):
-        r = 14 + idx
-        m = row["tier"]
-        wv = core.WAVES_2027[m]
-        ws5.cell(row=r, column=1, value=m).font = st["bold"]
-        ws5.cell(row=r, column=2, value=row["aum_brl_m"]).number_format = "#,##0"
-        for b in range(8):
-            c = ws5.cell(row=r, column=3 + b, value=float(wv[b]))
-            c.number_format = "0.00"
-        tot_c = ws5.cell(row=r, column=11, value=f"=SUM(C{r}:J{r})")
-        tot_c.font = st["bold"]
-        tot_c.number_format = "0.00"
-        ann_c = ws5.cell(row=r, column=12, value=f"=2*$B$7*K{r}")
-        ann_c.font = st["bold"]
-        ann_c.number_format = "#,##0.0"
-        for ci in range(1, 13):
-            ws5.cell(row=r, column=ci).border = st["border"]
-
-    ws5["A23"] = "B3 Corporate-Action Ticker Migrations Resolved (from pinheiros_mandate_backtest_2022_2026.db)"
-    ws5["A23"].font = st["sec"]
-    _set_header_row(ws5, 24, ["Legacy Ticker", "Canonical Ticker", "Effective Date", "Corporate Action"], st)
-    for idx, mr in enumerate(fig["mig_rows"]):
-        r = 25 + idx
-        for ci, v in enumerate(mr, start=1):
-            c = ws5.cell(row=r, column=ci, value=v)
-            c.font = st["body"]
-            c.border = st["border"]
-
-    ws5["A38"] = "Scope Exclusions & Valuation Conventions"
-    ws5["A38"].font = st["sec"]
-    notes = [
-        "As-Of Date: 31 December 2026. All historical archives close on or before 30 December 2026.",
-        "Excluded Out-of-Scope Files: Tesouro_Direto_Yield_Bulletin_2026.pdf (sovereign fixed income) and b3_fii_dividend_calendar_2026.xlsx (listed FII real estate) per Mandate_Capacity_Policy_2027.pdf Sec 1.",
-        "Data Hygiene Resolved: Retained 4,800 FINAL_AUDITED CVM filings (excluding 240 superseded PROVISIONAL snapshots), scaled pre-July-2024 PUMA PCT records x100 to BPS, remapped 12 B3 legacy tickers, and separated 5 Ash Wednesday 4-bar half-sessions.",
-    ]
-    for idx, txt in enumerate(notes):
-        ws5.cell(row=39 + idx, column=1, value=txt).font = st["note"]
-
-    ws5.freeze_panes = "A4"
-    for ci, w in enumerate([32, 16, 12, 12, 12, 12, 12, 12, 12, 12, 18, 22], start=1):
-        ws5.column_dimensions[get_column_letter(ci)].width = w
-
-    wb.save(out_path)
-    _recalc_with_calc(out_path)
+    # Pass through postprocess.normalize_ooxml for clean Excel container hygiene (post-as-of Jan 2027 stamps!)
     postprocess.normalize_ooxml(
-        out_path,
-        creator="Mateus Vasconcelos",
-        last_by="Natalia Silveira",
-        created="2027-01-04T11:15:00Z",
-        modified="2027-01-04T15:42:00Z",
-        title="Pinheiros IBrX-Alpha Master FIM CY 2027 AUM Capacity Ceiling Model",
+        path,
+        creator="Kimberly Harrison",
+        last_by="Amy Moreno",
+        created="2027-01-04T00:18:00Z",
+        modified="2027-01-04T04:42:00Z",
+        title="Bennelong ASX Market-Neutral Fund - FY2027 Strategy Forecast Model",
         excel=True,
-        company=ORG,
+        company="Bennelong Systematic Equities Pty Ltd",
     )
-    return out_path
+
+    # Final readback check AFTER postprocess to guarantee valid sharedStrings + populated cached values!
+    wb_chk = openpyxl.load_workbook(path, data_only=True)
+    for sn in wb_chk.sheetnames:
+        ws_c = wb_chk[sn]
+        for row in ws_c.iter_rows(values_only=True):
+            for val in row:
+                if isinstance(val, str) and any(tok in val for tok in err_tokens):
+                    raise AssertionError(f"Postprocessed Excel formula error on sheet {sn}: {val}")
+    wb_chk.close()
 
 
-# =========================================================================
-# POWERPOINT DECK BUILDER (7 Crisp Executive 16:9 Slides)
-# =========================================================================
-def _save_fig_bytes(fig_obj):
-    buf = io.BytesIO()
-    fig_obj.savefig(buf, format="png", dpi=200, bbox_inches="tight", facecolor="white", metadata={"Software": None})
-    plt.close(fig_obj)
-    buf.seek(0)
-    return buf
+def build_goldens(target_dir=None):
+    if target_dir is None:
+        target_dir = os.path.join(TASK_DIR, "target")
+    figs = json.load(open(os.path.join(HERE, "figures.json"), encoding="utf-8"))
+    res = analysis.run_analysis(target_dir)
 
+    golden_dir = os.path.join(TASK_DIR, "golden")
+    if os.path.isdir(golden_dir):
+        shutil.rmtree(golden_dir)
+    os.makedirs(golden_dir, exist_ok=True)
 
-def _make_chart_net_ir(fig):
-    tiers = fig["tier_table"]
-    labels = [r["tier"].replace("BRL_", "") for r in tiers]
-    irs = [r["net_ir"] for r in tiers]
-    bar_colors = ["#2B6CB0" if r["tier"] in ("BRL_100M", "BRL_150M", "BRL_200M")
-                  else ("#0F6B7A" if r["tier"] == "BRL_250M" else "#C53030") for r in tiers]
+    csv_path = os.path.join(golden_dir, "fy2027_quarterly_net_return_forecast.csv")
+    py_path = os.path.join(golden_dir, "bennelong_fy2027_backtest_forecast.py")
+    xlsx_path = os.path.join(golden_dir, "bennelong_fy2027_strategy_forecast.xlsx")
 
-    f, ax = plt.subplots(figsize=(6.8, 4.1))
-    bars = ax.bar(labels, irs, color=bar_colors, width=0.58, edgecolor="#1A202C", linewidth=0.6)
-    ax.axhline(1.00, color="#1B365D", linestyle="--", linewidth=1.6, label="Policy Net IR Floor (1.00)")
-    for bar, val, row in zip(bars, irs, tiers):
-        tag = f"{val:.3f}" + ("\n(CEILING)" if row["tier"] == "BRL_250M" else "")
-        ax.text(bar.get_x() + bar.get_width() / 2.0, val + 0.035, tag,
-                ha="center", va="bottom", fontsize=8.8,
-                fontweight="bold" if row["tier"] in ("BRL_250M", "BRL_300M") else "normal",
-                color="#0F6B7A" if row["tier"] == "BRL_250M" else ("#C53030" if val < 1.0 else "#1A202C"))
-    ax.set_ylim(0, 1.98)
-    ax.set_ylabel("Projected CY 2027 Net Information Ratio", fontsize=9.5, fontweight="bold", color="#1B365D")
-    ax.set_xlabel("Authorized AUM Capacity Tier (BRL)", fontsize=9.5, fontweight="bold", color="#1B365D")
-    ax.spines["top"].set_visible(False)
-    ax.spines["right"].set_visible(False)
-    ax.grid(axis="y", linestyle=":", alpha=0.5)
-    ax.legend(loc="upper right", frameon=True, fontsize=8.8)
-    f.tight_layout()
-    return _save_fig_bytes(f)
+    _write_forecast_csv(csv_path, res, figs)
+    _write_standalone_py(py_path)
+    _build_excel_workbook(xlsx_path, res, figs)
 
-
-def _make_chart_s1_placebo(fig):
-    qs = fig["diagnostics"]["s1_quintiles"]
-    pl = fig["diagnostics"]["s1_placebo"]
-    labels = [q["quintile"] for q in qs]
-    x = np.arange(len(labels))
-    real_v = [q["realized_vol_bps"] for q in qs]
-    frag_v = [q["pred_fragility_vol_bps"] for q in qs]
-    unw_v = [q["pred_unweighted_vol_bps"] for q in qs]
-    mac_v = [q["pred_macro_vol_bps"] for q in qs]
-
-    f, ax = plt.subplots(figsize=(6.8, 4.1))
-    ax.bar(x - 0.18, real_v, width=0.34, color="#1B365D", alpha=0.88, label="Realized Active Vol (bps/yr)")
-    ax.plot(x, frag_v, color="#0F6B7A", marker="o", linewidth=2.4, markersize=7,
-            label=f"Flow-Weighted Fragility Fit (R^2 = {pl['r2_full_fragility']*100:.1f}%)")
-    ax.plot(x, unw_v, color="#DD6B20", marker="s", linestyle="--", linewidth=1.8, markersize=6,
-            label=f"Unweighted CVM Overlap (R^2 = {pl['r2_unweighted_overlap']*100:.1f}%)")
-    ax.plot(x, mac_v, color="#A0AEC0", marker="^", linestyle=":", linewidth=1.8, markersize=6,
-            label=f"Macro-Only OLS (R^2 = {pl['r2_macro_only']*100:.1f}%)")
-    for xi, rv in zip(x, real_v):
-        ax.text(xi - 0.18, rv - 22, f"{rv:,.0f}", ha="center", va="top", fontsize=8.3, color="white", fontweight="bold")
-    ax.set_xticks(x)
-    ax.set_xticklabels([f"{lb}\n(12 mo)" for lb in labels], fontsize=8.8)
-    ax.set_ylim(500, max(1450, int(max(real_v + frag_v) // 100 + 2) * 100))
-    ax.set_ylabel("Annualized Active Volatility (bps/yr)", fontsize=9.5, fontweight="bold", color="#1B365D")
-    ax.set_xlabel("Historical CVM Flow-Fragility Quintile (2022-2026)", fontsize=9.5, fontweight="bold", color="#1B365D")
-    ax.spines["top"].set_visible(False)
-    ax.spines["right"].set_visible(False)
-    ax.grid(axis="y", linestyle=":", alpha=0.5)
-    ax.legend(loc="upper left", frameon=True, fontsize=8.0)
-    f.tight_layout()
-    return _save_fig_bytes(f)
-
-
-def _make_chart_s2_markout(fig):
-    tiers = fig["tier_table"]
-    labels = [r["tier"].replace("BRL_", "") for r in tiers]
-    x = np.arange(len(labels))
-    g_v = [r["s2_adv_sel_bps"] for r in tiers]
-    ols_v = [fig["shortcuts"]["s2"]["main_ols"][r["tier"]] for r in tiers]
-    gb_v = [fig["shortcuts"]["s2"]["gbdt"][r["tier"]] for r in tiers]
-
-    f, ax = plt.subplots(figsize=(6.8, 4.1))
-    w = 0.27
-    ax.bar(x - w, g_v, width=w, color="#0F6B7A", label="Three-Way B3 BTC Parity (Golden)")
-    ax.bar(x, ols_v, width=w, color="#CBD5E0", edgecolor="#718096", label="Flat Main-Effects OLS (No BTC)")
-    ax.bar(x + w, gb_v, width=w, color="#DD6B20", alpha=0.85, label="Raw-BTC GBDT Baseline")
-    for xi, gv in zip(x, g_v):
-        ax.text(xi - w, gv + 10, f"{gv:.0f}", ha="center", va="bottom", fontsize=8.0, fontweight="bold", color="#0F6B7A")
-    ax.set_xticks(x)
-    ax.set_xticklabels(labels, fontsize=8.8)
-    ax.set_ylim(0, 720)
-    ax.set_ylabel("Projected CY 2027 Adverse-Selection Drag (bps/yr)", fontsize=9.2, fontweight="bold", color="#1B365D")
-    ax.set_xlabel("Authorized AUM Capacity Tier (BRL)", fontsize=9.2, fontweight="bold", color="#1B365D")
-    ax.spines["top"].set_visible(False)
-    ax.spines["right"].set_visible(False)
-    ax.grid(axis="y", linestyle=":", alpha=0.5)
-    ax.legend(loc="upper left", frameon=True, fontsize=8.2)
-    f.tight_layout()
-    return _save_fig_bytes(f)
-
-
-def _make_chart_s3_reservoir(fig):
-    tiers = fig["tier_table"]
-    labels = [r["tier"].replace("BRL_", "") for r in tiers]
-    x = np.arange(len(labels))
-    g_v = [r["s3_unfill_bps"] for r in tiers]
-    m_v = [fig["shortcuts"]["s3"]["marginal"][r["tier"]] for r in tiers]
-    gb_v = [fig["shortcuts"]["s3"]["gbdt_1lag"][r["tier"]] for r in tiers]
-
-    f, ax = plt.subplots(figsize=(6.8, 4.1))
-    w = 0.27
-    ax.bar(x - w, g_v, width=w, color="#C53030", label="Daily-Reset Reservoir Replay (Golden)")
-    ax.bar(x, gb_v, width=w, color="#DD6B20", alpha=0.85, label="1-Lag Intraday GBDT")
-    ax.bar(x + w, m_v, width=w, color="#CBD5E0", edgecolor="#718096", label="Marginal Per-Bar Average")
-    for xi, gv in zip(x, g_v):
-        if gv >= 10.0:
-            ax.text(xi - w, gv + 8, f"{gv:.0f}", ha="center", va="bottom", fontsize=8.2, fontweight="bold", color="#C53030")
-    ax.set_xticks(x)
-    ax.set_xticklabels(labels, fontsize=8.8)
-    ax.set_ylim(0, 540)
-    ax.set_ylabel("Projected CY 2027 Unfilled-Order Drag (bps/yr)", fontsize=9.2, fontweight="bold", color="#1B365D")
-    ax.set_xlabel("Authorized AUM Capacity Tier (BRL)", fontsize=9.2, fontweight="bold", color="#1B365D")
-    ax.spines["top"].set_visible(False)
-    ax.spines["right"].set_visible(False)
-    ax.grid(axis="y", linestyle=":", alpha=0.5)
-    ax.legend(loc="upper left", frameon=True, fontsize=8.2)
-    f.tight_layout()
-    return _save_fig_bytes(f)
-
-
-def _add_slide_chrome(slide, title_txt, kicker_txt, slide_num, total_slides=7):
-    # Top accent bar
-    bar = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), Inches(13.333), Inches(0.10))
-    bar.fill.solid()
-    bar.fill.fore_color.rgb = RGB_NAVY
-    bar.line.fill.background()
-
-    # Kicker
-    tb_k = slide.shapes.add_textbox(Inches(0.55), Inches(0.20), Inches(12.2), Inches(0.26))
-    tf_k = tb_k.text_frame
-    tf_k.word_wrap = True
-    tf_k.margin_left = tf_k.margin_top = tf_k.margin_right = tf_k.margin_bottom = 0
-    p_k = tf_k.paragraphs[0]
-    p_k.text = kicker_txt.upper()
-    p_k.font.name = "Calibri"
-    p_k.font.size = Pt(9.5)
-    p_k.font.bold = True
-    p_k.font.color.rgb = RGB_TEAL
-
-    # Finding title (single crisp executive line)
-    tb_t = slide.shapes.add_textbox(Inches(0.55), Inches(0.50), Inches(12.23), Inches(0.50))
-    tf_t = tb_t.text_frame
-    tf_t.word_wrap = True
-    tf_t.margin_left = tf_t.margin_top = tf_t.margin_right = tf_t.margin_bottom = 0
-    p_t = tf_t.paragraphs[0]
-    p_t.text = title_txt
-    p_t.font.name = "Calibri"
-    p_t.font.size = Pt(17.5)
-    p_t.font.bold = True
-    p_t.font.color.rgb = RGB_NAVY
-
-    # Thin divider line
-    div = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0.55), Inches(1.06), Inches(12.23), Inches(0.02))
-    div.fill.solid()
-    div.fill.fore_color.rgb = RGB_BORDER
-    div.line.fill.background()
-
-    # Footer strip + slide number
-    tb_f = slide.shapes.add_textbox(Inches(0.55), Inches(7.10), Inches(10.8), Inches(0.26))
-    tf_f = tb_f.text_frame
-    tf_f.margin_left = tf_f.margin_top = tf_f.margin_right = tf_f.margin_bottom = 0
-    p_f = tf_f.paragraphs[0]
-    p_f.text = "Source: Pinheiros Asset Management S.A. CY 2027 Capacity Model | Valuation As-Of 31 December 2026 | Pinheiros IBrX-Alpha Master FIM"
-    p_f.font.name = "Calibri"
-    p_f.font.size = Pt(8.5)
-    p_f.font.color.rgb = RGB_SLATE
-
-    tb_n = slide.shapes.add_textbox(Inches(11.6), Inches(7.10), Inches(1.18), Inches(0.26))
-    tf_n = tb_n.text_frame
-    tf_n.margin_left = tf_n.margin_top = tf_n.margin_right = tf_n.margin_bottom = 0
-    p_n = tf_n.paragraphs[0]
-    p_n.text = f"{slide_num} / {total_slides}"
-    p_n.alignment = PP_ALIGN.RIGHT
-    p_n.font.name = "Calibri"
-    p_n.font.size = Pt(8.5)
-    p_n.font.bold = True
-    p_n.font.color.rgb = RGB_NAVY
-
-
-def _add_card(slide, left, top, width, height, heading, body_lines, accent=RGB_NAVY, bg=RGB_ICE):
-    box = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(left), Inches(top), Inches(width), Inches(height))
-    box.fill.solid()
-    box.fill.fore_color.rgb = bg
-    box.line.color.rgb = RGB_BORDER
-    box.line.width = Pt(0.75)
-
-    stripe = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(left), Inches(top), Inches(0.07), Inches(height))
-    stripe.fill.solid()
-    stripe.fill.fore_color.rgb = accent
-    stripe.line.fill.background()
-
-    tb = slide.shapes.add_textbox(Inches(left + 0.16), Inches(top + 0.10), Inches(width - 0.24), Inches(height - 0.18))
-    tf = tb.text_frame
-    tf.word_wrap = True
-    tf.margin_left = tf.margin_top = tf.margin_right = tf.margin_bottom = 0
-    p0 = tf.paragraphs[0]
-    p0.text = heading
-    p0.font.name = "Calibri"
-    p0.font.size = Pt(11.5)
-    p0.font.bold = True
-    p0.font.color.rgb = accent
-    p0.space_after = Pt(5)
-
-    for line in body_lines:
-        p = tf.add_paragraph()
-        p.text = line
-        p.font.name = "Calibri"
-        p.font.size = Pt(9.8)
-        p.font.color.rgb = RGB_DARK
-        p.space_after = Pt(4)
-
-
-def _add_table(slide, left, top, width, height, headers, rows, col_widths=None, highlight_row=None, font_pt=9.2):
-    n_rows = len(rows) + 1
-    n_cols = len(headers)
-    tbl_shape = slide.shapes.add_table(n_rows, n_cols, Inches(left), Inches(top), Inches(width), Inches(height))
-    tbl = tbl_shape.table
-    if col_widths:
-        for i, cw in enumerate(col_widths):
-            tbl.columns[i].width = Inches(cw)
-    for j, h in enumerate(headers):
-        cell = tbl.cell(0, j)
-        cell.fill.solid()
-        cell.fill.fore_color.rgb = RGB_NAVY
-        p = cell.text_frame.paragraphs[0]
-        p.text = h
-        p.font.name = "Calibri"
-        p.font.size = Pt(font_pt)
-        p.font.bold = True
-        p.font.color.rgb = RGB_WHITE
-        p.alignment = PP_ALIGN.CENTER
-    for i, rvals in enumerate(rows, start=1):
-        is_hi = (highlight_row is not None and i - 1 == highlight_row)
-        bg = RGB_CEIL_BG if is_hi else (RGB_ICE if i % 2 == 0 else RGB_WHITE)
-        for j, val in enumerate(rvals):
-            cell = tbl.cell(i, j)
-            cell.fill.solid()
-            cell.fill.fore_color.rgb = bg
-            p = cell.text_frame.paragraphs[0]
-            p.text = str(val)
-            p.font.name = "Calibri"
-            p.font.size = Pt(font_pt)
-            p.font.bold = is_hi
-            p.font.color.rgb = RGB_DARK
-            p.alignment = PP_ALIGN.LEFT if j == 0 else PP_ALIGN.RIGHT
-    return tbl
-
-
-def build_golden_pptx(fig, out_path):
-    prs = Presentation()
-    prs.slide_width = Inches(13.333)
-    prs.slide_height = Inches(7.5)
-    blank = prs.slide_layouts[6]
-
-    tt = {r["tier"]: r for r in fig["tier_table"]}
-    dr = fig["display"]["diagnostics_rounded"]
-    sc = fig["display"]["shortcuts_1dp"]
-
-    # ---- Slide 1: Cover & Binding Ceiling Decision ----
-    s1 = prs.slides.add_slide(blank)
-    hdr_bg = s1.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), Inches(13.333), Inches(2.55))
-    hdr_bg.fill.solid()
-    hdr_bg.fill.fore_color.rgb = RGB_NAVY
-    hdr_bg.line.fill.background()
-
-    tb = s1.shapes.add_textbox(Inches(0.65), Inches(0.35), Inches(12.0), Inches(0.32))
-    p = tb.text_frame.paragraphs[0]
-    p.text = "PINHEIROS ASSET MANAGEMENT S.A.  |  FUND TRUSTEES CAPACITY BRIEFING"
-    p.font.name = "Calibri"
-    p.font.size = Pt(10.5)
-    p.font.bold = True
-    p.font.color.rgb = PptxRGB(0x90, 0xCD, 0xF4)
-
-    tb_h = s1.shapes.add_textbox(Inches(0.65), Inches(0.75), Inches(12.0), Inches(1.15))
-    tf_h = tb_h.text_frame
-    tf_h.word_wrap = True
-    p_h = tf_h.paragraphs[0]
-    p_h.text = "Set CY 2027 AUM Capacity Ceiling at BRL 250 Million;\nReject BRL 300M, BRL 350M, and BRL 400M Tiers"
-    p_h.font.name = "Calibri"
-    p_h.font.size = Pt(28)
-    p_h.font.bold = True
-    p_h.font.color.rgb = RGB_WHITE
-
-    tb_sub = s1.shapes.add_textbox(Inches(0.65), Inches(1.98), Inches(12.0), Inches(0.35))
-    p_s = tb_sub.text_frame.paragraphs[0]
-    p_s.text = "Pinheiros IBrX-Alpha Master FIM  |  Valuation As-Of 31 December 2026  |  Prepared for Governance Trustees (Mateus Vasconcelos, CIRO)"
-    p_s.font.name = "Calibri"
-    p_s.font.size = Pt(11.5)
-    p_s.font.color.rgb = PptxRGB(0xE2, 0xE8, 0xF0)
-
-    # 3 KPI Cards
-    _add_card(s1, 0.65, 2.90, 3.80, 1.55, "RECOMMENDED CY 2027 CEILING", [
-        "BRL 250 Million",
-        f"Projected Net IR = {tt['BRL_250M']['net_ir']:.3f} (>= 1.00 floor)",
-        "All lower tiers (100M-200M) clear 1.60+",
-    ], accent=RGB_TEAL, bg=RGB_CEIL_BG)
-    _add_card(s1, 4.76, 2.90, 3.80, 1.55, "BINDING BREACH THRESHOLD", [
-        f"BRL 300M drops to Net IR {tt['BRL_300M']['net_ir']:.3f}",
-        f"BRL 350M = {tt['BRL_350M']['net_ir']:.3f} | BRL 400M = {tt['BRL_400M']['net_ir']:.3f}",
-        "Driven by 5-bar burst depletion and FIM crowding",
-    ], accent=RGB_CORAL, bg=RGB_FAIL_BG)
-    _add_card(s1, 8.87, 2.90, 3.80, 1.55, "WHY BRL 250M HOLDS", [
-        f"Contrarian BTC basket caps markout at {tt['BRL_250M']['s2_adv_sel_bps']:,.1f} bps",
-        f"Split 2-bar waves cap unfilled drag at {tt['BRL_250M']['s3_unfill_bps']:,.1f} bps",
-        "Zero ceiling flips across all 6 model families",
-    ], accent=RGB_NAVY, bg=RGB_ICE)
-
-    # Binding Recommendation Callout Box
-    _add_card(s1, 0.65, 4.78, 12.02, 1.85, "BINDING RECOMMENDATION FOR TRUSTEE RESOLUTION", [
-        "Approve a CY 2027 AUM deployment ceiling of BRL 250 million for Pinheiros IBrX-Alpha Master FIM and decline the BRL 300M, BRL 350M, and BRL 400M tiers.",
-        f"Across BRL 100M-250M, net post-cost alpha ({tt['BRL_250M']['net_alpha_bps']:,.1f} bps/yr at 250M) comfortably exceeds annualized active volatility ({tt['BRL_250M']['s1_active_vol_bps']:,.1f} bps/yr). Beyond BRL 250M, consecutive 5-bar, 6-bar, and 7-bar waves lift unfilled opportunity drag to {tt['BRL_300M']['s3_unfill_bps']:,.1f}-{tt['BRL_400M']['s3_unfill_bps']:,.1f} bps/yr, peer-fund FIM co-ownership raises active volatility to {tt['BRL_350M']['s1_active_vol_bps']:,.1f}-{tt['BRL_400M']['s1_active_vol_bps']:,.1f} bps/yr, and crowded rotated tickers push adverse selection to {tt['BRL_400M']['s2_adv_sel_bps']:,.1f} bps/yr.",
-    ], accent=RGB_NAVY, bg=RGB_WHITE)
-
-    tb_f1 = s1.shapes.add_textbox(Inches(0.65), Inches(7.05), Inches(12.0), Inches(0.28))
-    p_f1 = tb_f1.text_frame.paragraphs[0]
-    p_f1.text = "Pinheiros Asset Management S.A. | CY 2027 Capacity Review | Page 1 / 7"
-    p_f1.font.name = "Calibri"
-    p_f1.font.size = Pt(8.5)
-    p_f1.font.color.rgb = RGB_SLATE
-
-    # ---- Slide 2: 7-Tier Net IR Curve & Capacity Table ----
-    s2 = prs.slides.add_slide(blank)
-    _add_slide_chrome(
-        s2,
-        f"Net IR Clears 1.00 Through BRL 250M ({tt['BRL_250M']['net_ir']:.3f}), Then Breaches at BRL 300M ({tt['BRL_300M']['net_ir']:.3f})",
-        "CAPACITY PROFILE & NET INFORMATION RATIO", 2,
-    )
-    s2.shapes.add_picture(_make_chart_net_ir(fig), Inches(0.50), Inches(1.25), width=Inches(7.35))
-    t2_rows = [
-        [r["tier"].replace("BRL_", ""), f"{r['net_alpha_bps']:,.1f}", f"{r['s1_active_vol_bps']:,.1f}",
-         f"{r['net_ir']:.3f}", "CEILING" if r["tier"] == "BRL_250M" else ("PASS" if r["clears_floor"] else "BREACH")]
-        for r in fig["tier_table"]
-    ]
-    _add_table(s2, 8.05, 1.30, 4.75, 3.60, ["Tier", "Net Alpha", "Act. Vol", "Net IR", "Rule"], t2_rows,
-               col_widths=[0.85, 1.00, 1.00, 0.90, 1.00], highlight_row=3, font_pt=9.3)
-    alpha_drop_300 = tt["BRL_250M"]["net_alpha_bps"] - tt["BRL_300M"]["net_alpha_bps"]
-    _add_card(s2, 8.05, 5.10, 4.75, 1.78, "NON-ADDITIVE CAPACITY MECHANICS", [
-        "Fixed fee leverage helps scale from 100M (200.0 bps) to 250M (80.0 bps).",
-        f"At 300M, 5-bar wave depletion cuts Net Alpha by {alpha_drop_300:,.1f} bps/yr while active risk climbs to {tt['BRL_300M']['s1_active_vol_bps']:,.1f} bps/yr.",
-        f"Margin at 250M (+{tt['BRL_250M']['net_ir']-1.0:.3f}) and shortfall at 300M ({tt['BRL_300M']['net_ir']-1.0:.3f}) decisively separate the ceiling.",
-    ], accent=RGB_TEAL)
-
-    # ---- Slide 3: Step 1 — CVM Flow-Fragility Active Volatility ----
-    s3 = prs.slides.add_slide(blank)
-    _add_slide_chrome(
-        s3,
-        f"Daily-Liquidity FIM Co-Ownership Lifts Active Volatility to {tt['BRL_350M']['s1_active_vol_bps']:,.1f} bps at BRL 350M",
-        "ACTIVE RISK DRIVER: CVM PEER-FUND FLOW FRAGILITY", 3,
-    )
-    s3.shapes.add_picture(_make_chart_s1_placebo(fig), Inches(0.50), Inches(1.25), width=Inches(7.35))
-    _add_card(s3, 8.05, 1.30, 4.75, 2.55, "WHY STANDARD VOLATILITY MODELS FAIL", [
-        f"Calm 2026 returns ({sc['s1_rolling_2026']:,.1f} bps) and GARCH(1,1) ({sc['s1_garch']:,.1f} bps) miss 2027 SMLL crowding.",
-        f"45 EFPC pension funds dominate unweighted overlap {dr['s1_unwt_pen_fim_ratio']:.1f}:1, yet 20 daily-liquidity FIMs carry {dr['s1_fim_vs_pension_var_ratio']:.0f}x higher flow variance.",
-        f"Placebo quintile R^2 = {dr['s1_r2_full_pct']:.1f}% for flow-weighted fragility vs {dr['s1_r2_unweighted_pct']:.1f}% unweighted and {dr['s1_r2_macro_pct']:.1f}% macro-only.",
-    ], accent=RGB_NAVY)
-    _add_card(s3, 8.05, 4.05, 4.75, 2.80, "CY 2027 VOLATILITY & DECISION IMPACT", [
-        f"BRL 100M-200M: {tt['BRL_100M']['s1_active_vol_bps']:,.1f} to {tt['BRL_200M']['s1_active_vol_bps']:,.1f} bps/yr (low FIM overlap).",
-        f"BRL 250M-300M: {tt['BRL_250M']['s1_active_vol_bps']:,.1f} to {tt['BRL_300M']['s1_active_vol_bps']:,.1f} bps/yr.",
-        f"BRL 350M: {tt['BRL_350M']['s1_active_vol_bps']:,.1f} bps/yr | BRL 400M: {tt['BRL_400M']['s1_active_vol_bps']:,.1f} bps/yr.",
-        f"Omitting flow fragility drops 350M vol to {sc['s1_rolling_2026']:,.1f} bps, inflating 350M Net IR to {fig['display']['route_irs_3dp']['drop_S1_350M']:.3f} (wrong BRL 350M ceiling).",
-    ], accent=RGB_TEAL)
-
-    # ---- Slide 4: Step 2 — B3 BTC Three-Way Markout Drag ----
-    s4 = prs.slides.add_slide(blank)
-    _add_slide_chrome(
-        s4,
-        f"B3 BTC Parity Caps BRL 250M Markout at {tt['BRL_250M']['s2_adv_sel_bps']:,.1f} bps; Crowded BRL 400M Hits {tt['BRL_400M']['s2_adv_sel_bps']:,.1f} bps",
-        "EXECUTION COST DRIVER: B3 BTC LENDING PARITY", 4,
-    )
-    s4.shapes.add_picture(_make_chart_s2_markout(fig), Inches(0.50), Inches(1.25), width=Inches(7.35))
-    _add_card(s4, 8.05, 1.30, 4.75, 2.60, "ZERO-MARGINAL THREE-WAY INTERACTION", [
-        "Across 32,000 B3 PUMA fills (harmonized pre-Jul-2024 PCT to BPS) and 500 tickers, every 1-way and 2-way BTC correlation cancels identically.",
-        "Normalizing BTC margin imbalance m = (L-S)/(L+S) removes the blue-chip-to-small-cap share-float spread that defeats raw-BTC GBDT.",
-        f"Held-out 2026 directional high-|slope| RMSE falls {dr['s2_rmse_ratio']:.1f}x ({dr['s2_rmse_main_bps']:.2f} to {dr['s2_rmse_3way_bps']:.2f} bps).",
-    ], accent=RGB_NAVY)
-    _add_card(s4, 8.05, 4.10, 4.75, 2.75, "DECISION IMPACT ON BRL 250M & BRL 400M", [
-        f"At BRL 250M ({dr['s2_250m_contrarian_pct']:.1f}% contrarian against -110 bps DI1 slope), drag is {tt['BRL_250M']['s2_adv_sel_bps']:,.1f} bps/yr vs {sc['s2_main_ols_250M']:,.1f} bps flat OLS.",
-        f"Ignoring BTC parity overstates 250M cost by {sc['s2_main_ols_250M']-tt['BRL_250M']['s2_adv_sel_bps']:,.1f} bps, cutting 250M Net IR to {fig['display']['route_irs_3dp']['drop_S2_250M']:.3f} (wrong BRL 200M ceiling).",
-        f"At BRL 400M ({dr['s2_400m_crowded_pct']:.1f}% crowded), drag surges to {tt['BRL_400M']['s2_adv_sel_bps']:,.1f} bps/yr vs {sc['s2_main_ols_400M']:,.1f} bps flat OLS and {sc['s2_gbdt_400M']:,.1f} bps raw-BTC GBDT.",
-    ], accent=RGB_TEAL)
-
-    # ---- Slide 5: Step 3 — Intraday Resting-Book Reservoir Replay ----
-    s5 = prs.slides.add_slide(blank)
-    _add_slide_chrome(
-        s5,
-        f"Afternoon Burst Waves Drain Depth, Driving BRL 300M Unfilled Drag to {tt['BRL_300M']['s3_unfill_bps']:,.1f} bps",
-        "INTRADAY LIQUIDITY DRIVER: RESTING-BOOK RESERVOIR", 5,
-    )
-    s5.shapes.add_picture(_make_chart_s3_reservoir(fig), Inches(0.50), Inches(1.25), width=Inches(7.35))
-    p3r = fig["params"]["s3_reservoir"]
-    p3d = fig["params"]["s3_drift"]
-    _add_card(s5, 8.05, 1.30, 4.75, 2.60, "RESERVOIR DEPLETION & CONVEX DRIFT", [
-        f"Daily-reset resting book fitted across {fig['counts']['n_regular_days']:,} regular B3 sessions: BUY (R_max={p3r['BUY']['R_max']:.2f}M, kappa={p3r['BUY']['kappa']:.3f}, rho={p3r['BUY']['rho']:.4f}); SELL ({p3r['SELL']['R_max']:.2f}M).",
-        f"Post-bar adverse drift accelerates with unfilled share U/V (d2 = {p3d['d2']:,.1f} bps per unit U/V).",
-        f"2026 4-bar burst-day RMSE drops {dr['s3_rmse_ratio']:.1f}x vs 1-lag GBDT ({dr['s3_rmse_res_brl_m']:.5f} vs {dr['s3_rmse_gbdt_brl_m']:.5f} BRL M/day).",
-    ], accent=RGB_CORAL)
-    _add_card(s5, 8.05, 4.10, 4.75, 2.75, "WHY BRL 300M BREACHES THE 1.00 FLOOR", [
-        f"BRL 100M-200M dispersed waves refill fully between bars (0.0-0.2 bps drag); BRL 250M split pairs cost {tt['BRL_250M']['s3_unfill_bps']:,.1f} bps/yr.",
-        f"BRL 300M's 5-bar burst drains depth to {tt['BRL_300M']['s3_unfill_bps']:,.1f} bps/yr; BRL 350M's 6-bar hits {tt['BRL_350M']['s3_unfill_bps']:,.1f} and BRL 400M's 7-bar hits {tt['BRL_400M']['s3_unfill_bps']:,.1f} bps/yr.",
-        f"Marginal bar averages ({sc['s3_marginal_300M']:,.1f} bps) or 1-lag GBDT ({sc['s3_gbdt_1lag_300M']:,.1f} bps) lift 300M Net IR to {fig['display']['route_irs_3dp']['drop_S3_300M']:.3f} (wrong BRL 300M ceiling).",
-    ], accent=RGB_NAVY)
-
-    # ---- Slide 6: Specification Sensitivity & Rejected Shortcuts ----
-    s6 = prs.slides.add_slide(blank)
-    _add_slide_chrome(
-        s6,
-        "All Six Defensible Analytical Specifications Converge on the BRL 250M Ceiling",
-        "SPECIFICATION ROBUSTNESS & SHORTCUT COMPARISON", 6,
-    )
-    t6_rows = [
-        [vr["label"], vr["dial"].replace("_", " "), f"{vr['ir_250M']:.3f}", f"{vr['ir_300M']:.3f}",
-         f"{vr['S1_Vol_350M']:,.1f}", f"{vr['S2_AdvSel_250M']:,.1f}", f"{vr['S3_Unfill_300M']:,.1f}"]
-        for vr in fig["valid_routes"]
-    ]
-    _add_table(s6, 0.55, 1.28, 12.23, 3.20,
-               ["Defensible Model Specification", "Ceiling", "IR 250M", "IR 300M", "Vol 350M", "Adv 250M", "Unf 300M"],
-               t6_rows, col_widths=[5.53, 1.15, 1.05, 1.05, 1.15, 1.15, 1.15], highlight_row=0, font_pt=8.9)
-
-    _add_card(s6, 0.55, 4.70, 5.95, 2.15, "STANDARD SHORTCUTS OVER-ALLOCATE TO BRL 400M", [
-        f"Reflex baseline (rolling 2026 vol + main OLS + marginal bar avg) yields Net IR {fig['display']['route_irs_3dp']['reflex_400M']:.3f} at BRL 400M.",
-        f"Rigorous ML baseline (aggregate-CVM GBDT + raw-BTC GBDT + 1-lag GBDT) yields Net IR {fig['display']['route_irs_3dp']['rigorous_400M']:.3f} at BRL 400M.",
-        "Both routes fail all three historical empirical checks (placebo R^2, directional markout RMSE, and 4-bar burst RMSE).",
-    ], accent=RGB_CORAL, bg=RGB_FAIL_BG)
-    _add_card(s6, 6.83, 4.70, 5.95, 2.15, "PARTIAL CORRECTIONS STILL MISS THE CEILING", [
-        f"Omitting CVM flow fragility alone lifts BRL 350M to Net IR {fig['display']['route_irs_3dp']['drop_S1_350M']:.3f}, producing a wrong BRL 350M ceiling.",
-        f"Omitting B3 BTC parity alone cuts BRL 250M to Net IR {fig['display']['route_irs_3dp']['drop_S2_250M']:.3f}, producing a wrong BRL 200M ceiling.",
-        f"Omitting reservoir replay alone lifts BRL 300M to Net IR {fig['display']['route_irs_3dp']['drop_S3_300M']:.3f}, producing a wrong BRL 300M ceiling.",
-    ], accent=RGB_NAVY, bg=RGB_ICE)
-
-    # ---- Slide 7: Governance Implementation & CY 2027 Controls ----
-    s7 = prs.slides.add_slide(blank)
-    _add_slide_chrome(
-        s7,
-        "Operationalizing the BRL 250M Ceiling and Quarterly Capacity Guardrails for CY 2027",
-        "GOVERNANCE RESOLUTION & RISK CONTROLS", 7,
-    )
-    _add_card(s7, 0.55, 1.32, 5.95, 2.55, "1. SUBSCRIPTION GATE & CAPITAL ALLOCATION", [
-        "Hard AUM cap: Lock Pinheiros IBrX-Alpha Master FIM CY 2027 subscriptions at BRL 250.0M.",
-        "Soft-close trigger at BRL 235.0M to allow orderly institutional queue management without breaching tier execution schedules.",
-        "Re-open capacity review only if daily-liquidity FIM crowding subsides and afternoon resting depth expands materially.",
-    ], accent=RGB_TEAL, bg=RGB_CEIL_BG)
-    _add_card(s7, 6.83, 1.32, 5.95, 2.55, "2. QUARTERLY CVM FLOW-FRAGILITY SURVEILLANCE", [
-        "Re-compute Greenwood-Thesmar flow-weighted fragility Phi monthly upon release of FINAL_AUDITED CVM CDA filings.",
-        "Track daily-liquidity MULTIMERCADO_D1 net redemption variance separately from low-volatility EFPC pension ownership.",
-        "Escalate to CIRO if projected annualized active volatility exceeds 1,085 bps/yr at the BRL 250M book.",
-    ], accent=RGB_NAVY, bg=RGB_ICE)
-    _add_card(s7, 0.55, 4.14, 5.95, 2.68, "3. PRE-TRADE B3 BTC CROWDING AUDIT", [
-        "Screen monthly B3 BTC securities-lending ratios (L-S)/(L+S) across newly rotated IBrX/SMLL constituents prior to rebalancing.",
-        "Preserve contrarian execution tilt under inverted DI1-SELIC rate curves; cap adverse-selection drag budget at 245 bps/yr.",
-        "Maintain canonical B3 ticker migration mapping inside pinheiros_mandate_backtest_2022_2026.db across corporate actions.",
-    ], accent=RGB_NAVY, bg=RGB_ICE)
-    _add_card(s7, 6.83, 4.14, 5.95, 2.68, "4. INTRADAY WAVE PACING DISCIPLINE", [
-        "Enforce the BRL 250M split-pair execution template ([1.48, 1.48, 0, 0, 1.52, 1.52, 0, 0] BRL M/side; 12.0x annual gross turnover) to allow bars 3-4 depth recovery.",
-        "Prohibit consecutive 5-bar or longer afternoon bursts without CIRO sign-off; suspend algorithmic waves on Ash Wednesday half-sessions.",
-        "Audit PUMA OMS post-trade markouts and post-bar drifts strictly in standardized BPS units.",
-    ], accent=RGB_CORAL, bg=RGB_WHITE)
-
-    prs.save(out_path)
-    postprocess.normalize_pptx(
-        out_path,
-        creator="Mateus Vasconcelos",
-        last_by="Natalia Silveira",
-        created="2027-01-05T09:30:00Z",
-        modified="2027-01-05T14:18:00Z",
-        title="Pinheiros IBrX-Alpha Master FIM CY 2027 Capacity Ceiling Briefing",
-        company=ORG,
-    )
-    return out_path
-
-
-def build_goldens():
-    fig_path = os.path.join(HERE, "figures.json")
-    with open(fig_path, encoding="utf-8") as f:
-        fig = json.load(f)
-
-    gdir = os.path.join(TASK_DIR, "golden")
-    if os.path.isdir(gdir):
-        shutil.rmtree(gdir)
-    os.makedirs(gdir, exist_ok=True)
-
-    xlsx_path = os.path.join(gdir, "pinheiros_2027_capacity_model.xlsx")
-    pptx_path = os.path.join(gdir, "pinheiros_2027_capacity_committee_deck.pptx")
-    build_golden_xlsx(fig, xlsx_path)
-    build_golden_pptx(fig, pptx_path)
-
-    stamps = {
-        "pinheiros_2027_capacity_model.xlsx": dt.datetime(2027, 1, 4, 12, 42, 0, tzinfo=BRT),
-        "pinheiros_2027_capacity_committee_deck.pptx": dt.datetime(2027, 1, 5, 11, 18, 0, tzinfo=BRT),
+    # Stamp distinct post-as-of timestamps (Jan 2027, inside audit_containers golden band) & cut golden.zip
+    fallback = {
+        "bennelong_fy2027_backtest_forecast.py": dt.datetime(2027, 1, 4, 14, 15, 22, tzinfo=SYD_TZ),
+        "fy2027_quarterly_net_return_forecast.csv": dt.datetime(2027, 1, 4, 14, 58, 10, tzinfo=SYD_TZ),
     }
-    postprocess.own_mtimes(gdir, stamps)
-    gzip_path = os.path.join(TASK_DIR, "golden.zip")
-    if os.path.exists(gzip_path):
-        os.remove(gzip_path)
-    postprocess.zip_folder(gdir, gzip_path, zone="America/Sao_Paulo")
-    print(f"Built golden deliverables in {gdir} and {gzip_path} ({os.path.getsize(gzip_path):,} bytes).")
-    return [xlsx_path, pptx_path, gzip_path]
+    postprocess.own_mtimes(golden_dir, fallback)
+    postprocess.zip_folder(golden_dir, os.path.join(TASK_DIR, "golden.zip"), zone="Australia/Sydney")
+    print(f"Built 3 golden deliverables into {golden_dir} and cut ag_task1/golden.zip")
 
 
 if __name__ == "__main__":

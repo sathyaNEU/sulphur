@@ -17,13 +17,12 @@ Quick index of all portfolio builds. For complete end-to-end solving skeletons, 
 
 | Task | Status | Domain | Doc Frame | Actual Step Work | Est# | Combine | Deliv | Concepts |
 |---|---|---|---|---|---:|---|---|---|
-| ag_task1 v6 | RUNS | quantitative-finance | `policy_pdf_plus_param_file` | `estimator_recovery+operational_tradeoff+other_analytical` | 1 | `tier_or_dial_substitution` | `deck_pack` | - |
+| ag_task1 v7 | READY | quantitative-finance | `contract_and_operational_memos` | `other_analytical+reconciliation_linkage+rule_definition_judgment` | 0 | `budget_allocation_or_schedule` | `tabular_plus_xlsx` | - |
 | ag_task10 v4 | APPROVED | actuarial-science-insuranc | `policy_pdf_only` | `reconciliation_linkage+reconciliation_linkage+reconciliation_linkage` | 0 | `ranked_shortlist_score` | `xlsx` | - |
 | ag_task11 v3 | READY | marketing-consumer-researc | `policy_pdf_plus_param_file` | `estimator_recovery+reconciliation_linkage+reconciliation_linkage` | 1 | `additive_channel_threshold` | `deck_pack` | - |
 | ag_task12 v9 | READY | banking-credit-financial-r | `operational_records_only` | `other_analytical+other_analytical+other_analytical` | 0 | `set_over_threshold` | `xlsx` | - |
 | ag_task13 v6 | RUNS | energy-systems-utilities | `contract_and_operational_memos` | `other_analytical+reconciliation_linkage+rule_definition_judgment` | 0 | `gate_band_go_hold_stop` | `tabular_plus_xlsx` | - |
 | ag_task14 v15 | RUNS | energy-systems-utilities | `operational_records_only` | `other_analytical+other_analytical+other_analytical` | 0 | `uncertainty_interval_certification` | `deck_pack` | - |
-| ag_task15 v2 | RETURNED | product-analytics | `policy_pdf_plus_param_file` | `estimator_recovery+estimator_recovery+estimator_recovery` | 3 | `gate_band_go_hold_stop` | `tabular_plus_xlsx` | default_attention_slutsky_choice, notch_or_kink_bunching_friction, two_sided_matching_equilibrium |
 | ag_task2 v8 | APPROVED | survey-research-official-s | `operational_records_only` | `estimator_recovery+estimator_recovery+reconciliation_linkage` | 2 | `tier_or_dial_substitution` | `tabular_plus_xlsx` | blind_source_unmixing_or_deconvolution, twoway_fe_limited_mobility_akm |
 | ag_task3 v2 | READY | epidemiology-public-health | `policy_pdf_only` | `estimator_recovery+reconciliation_linkage+reconciliation_linkage` | 1 | `monitoring_rule_with_alerts` | `deck_pack` | - |
 | ag_task4 v5 | RETURNED | urban-regional-science | `policy_pdf_plus_param_file` | `estimator_recovery+estimator_recovery+estimator_recovery` | 3 | `tier_or_dial_substitution` | `tabular_plus_xlsx` | dynamic_panel_predetermined_gmm, proximal_negative_control_bridge, rational_expectations_storage_euler |
@@ -32,6 +31,7 @@ Quick index of all portfolio builds. For complete end-to-end solving skeletons, 
 | ag_task9 v3 | READY | physical-environmental-sci | `policy_pdf_only` | `other_analytical+other_analytical+reconciliation_linkage` | 0 | `set_over_threshold` | `tabular_plus_xlsx` | - |
 | dr_task1 v1 | READY | quantitative-finance | `operational_records_only` | `other_analytical+other_analytical+reconciliation_linkage` | 0 | `tier_or_dial_substitution` | `deck_pack` | - |
 | dr_task2 v7 | READY | physical-environmental-sci | `contract_and_operational_memos` | `estimator_recovery+operational_tradeoff+reconciliation_linkage` | 1 | `reconciled_bridge_or_audit` | `written_brief_pack` | - |
+| dr_task3 v4 | READY | general-statistics-data-sc | `contract_and_operational_memos` | `other_analytical+other_analytical+reconciliation_linkage` | 0 | `multi_period_forecast` | `py+xlsx` | - |
 | task1 v8 | READY | product-analytics | `operational_records_only` | `other_analytical+other_analytical+other_analytical` | 0 | `gate_band_go_hold_stop` | `tabular_plus_xlsx` | supply_endogeneity_2sls_iv |
 | task11 v1 | READY | physical-environmental-sci | `operational_records_only` | `other_analytical+other_analytical+reconciliation_linkage` | 0 | `ranked_shortlist_score` | `written_brief_pack` | - |
 | task12 v1 | READY | marketing-consumer-researc | `operational_records_only` | `other_analytical+other_analytical+other_analytical` | 0 | `tier_or_dial_substitution` | `written_brief_pack` | - |

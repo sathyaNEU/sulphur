@@ -1,106 +1,106 @@
 {
   "task": "ag_task1",
   "project": "sulfur",
-  "architecture": "v6",
-  "drawn": "2026-12-17",
+  "architecture": "v7.5",
+  "drawn": "2026-12-18",
   "domain": "quantitative-finance",
   "subdomain": "strategy-backtesting-evaluation",
   "client_domain": "quantitative-finance",
-  "niche": "Brazilian institutional single-mandate AUM capacity ceiling dial combining CVM peer-fund flow-weighted co-ownership fragility volatility, B3 BTC lending-imbalance three-way markout drag, and intraday resting-book reservoir depletion inside a non-additive Net Information Ratio floor",
+  "niche": "Australian ASX 300 systematic market-neutral single-fund FY2027 quarterly volatility-targeted net return forecast combining bottom-up ASX CDI share-ratio/RBA FX/local-fill/takeover monthly NAV accounting closure, pure-AUD statutory ITAA 1997 s.207-145/s.160APHO split-aware cum-dividend FIFO tax-lot and resident-super manufactured-franking replay, and FY2027 target-portfolio GICS sector-tilt covariance replay over public ASX daily returns",
   "objective": "forecasting",
-  "shape": "13",
-  "answer_shape": "scenarios-flip",
+  "shape": "02",
+  "answer_shape": "forecast-bands-drivers",
   "weight": "validation",
-  "decision_type": "dial_setting",
-  "answer_unit": "currency",
-  "scoring_unit": "other",
-  "answer": "Set the CY 2027 AUM deployment ceiling for the Pinheiros IBrX-Alpha Master FIM mandate at BRL 250 million (BRL 250M projected Net Information Ratio 1.146 vs 1.00 inclusive floor; BRL 100M 1.652, BRL 150M 1.703, BRL 200M 1.666 all clear 1.00, whereas BRL 300M drops to 0.877, BRL 350M to 0.653, and BRL 400M to 0.423).",
+  "decision_type": "quantity_figure",
+  "answer_unit": "rate_or_share",
+  "scoring_unit": "per active unit per period",
+  "answer": "Project FY2027 volatility-targeted quarterly net excess returns for Bennelong ASX Market-Neutral Fund at +145.46 bps in Q1_2027 (FAIL vs +195.0 bps hurdle), +219.47 bps in Q2_2027 (CLEAR), +151.15 bps in Q3_2027 (FAIL), and +175.54 bps in Q4_2027 (FAIL), compounding to +709.59 bps (+7.10%) for FY2027; only Q2_2027 clears the contractual +195.0 bps/qtr performance-fee crystallization hurdle.",
   "answer_source": "ag_task1/generator/figures.json",
   "gap": [
     "time",
-    "objective"
+    "population"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
-    "G5",
-    "G6",
-    "G17"
+    "G1",
+    "G4",
+    "G10"
   ],
   "gate_g": "forecasting",
   "calibration_form": "none",
-  "stump_strategy": "forecast_method_backtest",
+  "stump_strategy": "decomposition_attribution",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "capacity_report",
+  "context_artifact": "filed_model",
   "stump_class": "analytical",
-  "analyst_test": "After reconciling CVM CDA audited restatement vintages, the mid-2024 B3 PUMA markout unit transition, Ash Wednesday half-sessions, and 12 B3 ticker migrations, a careful analyst in a hurry forecasts 2027 active volatility with rolling 2026 volatility, GARCH(1,1), macro-volatility OLS, unweighted CVM overlap, SMLL breadth split, or an aggregate-ownership GBDT (missing Greenwood-Thesmar flow-weighted peer-fund co-ownership fragility under rotating peer regimes, raising the ceiling to BRL 350M), forecasts 2027 adverse-selection drag with main-effects OLS, all-2-way OLS, 2026 per-ticker Ridge, or raw-BTC GBDT (missing the zero-marginal three-way B3 BTC lending parity interaction across rotated tickers, tightening the ceiling to BRL 200M), and forecasts 2027 unfilled-order drag with static unfill rates, marginal per-bar averages, linear/exp burst-position Tobits, or 1-lag/2-lag GBDT (missing multi-bar resting-book reservoir depletion and convex excess-demand drift, raising the ceiling to BRL 300M).",
-  "domain_test": "Every decisive quantity is native Brazilian institutional systematic equity portfolio capacity sizing in BRL and annualized bps: Greenwood-Thesmar / Cont-Wagalath CVM peer-fund redemption-flow-weighted co-ownership fragility variance on 80 Brazilian EFPC/FIA/FIM institutional portfolios across 200 IBrX/SMLL equities; five-minute post-fill adverse-selection markout driven by B3 BTC securities-lending margin imbalance interacting with order side and COPOM DI1-to-Selic curve slope across 500 Brazilian equities; and intraday eight-bar resting-book liquidity replenishment reservoir depletion across 1,243 regular B3 sessions under tiered 2027 child-order wave schedules.",
+  "analyst_test": "Using one unified 2022-2026 Sydney ASX operational database for a single AUD 250M fund across 258 equities, 27,775 local-currency broker fills (zero leaked px_aud), 2,059 market-wide ASX dividends, and 1,264 regular ASX sessions tying out 60 monthly audited Fund Admin NAV statements to AUD 0.000000 from shipped files alone, a careful analyst in a hurry bypasses bottom-up AUD equity reconciliation (reading levered capital P&L at 351.32 bps/qtr, monthly Fund Admin NAV plus fee at 319.12 bps/qtr, oracle-delevered monthly NAV at 222.62 bps/qtr, monthly NAV contractual backout at 180.42/212.20 bps/qtr, paper signal backtest at 361.16 bps/qtr, or translating home-exchange prices without 5:1/10:1/20:1 ASX CDI ratios at 426.97 bps/qtr instead of reconciled 247.87 bps/qtr 1.0x capital alpha, flipping Q4_2027 and all quarters above +195.0 bps), treats dividend carry as cash-only, symmetric gross franking, or stock-level average holding periods rather than replaying split-aware cum-dividend FIFO tax lots under Australia's statutory ITAA 1997 s.207-145 / s.160APHO 45-clear-day at-risk window (deducting documented sector-ETF hedge windows across all four quarters) and prime-broker AU_RESIDENT_SUPER vs OFFSHORE_EXEMPT lender domicile in pure AUD M/qtr across ASX seasons (Q1 -1.0435M, Q2 -0.8293M, Q3 -1.7419M, Q4 -0.2807M AUD/qtr, 0.0000% dependent on Step 1; flipping Q3_2027), and projects FY2027 active volatility directly from the 2022-2026 sector-neutral realized track record (hist_by_q 236.82/246.49/214.49/470.02 bps/qtr, GBDT 316.56 bps/qtr, or pooled FY2027 average 425.36 bps/qtr) instead of evaluating the filed FY2027 quarterly target equity portfolios (bennelong_fy2027_target_weights.csv, 374 positions carrying scheduled active GICS sector tilts in Q1/Q3 vs near-neutral Q2 and concentrated Q4) over the split-adjusted 5-year public ASX daily return matrix (478.31/349.84/422.60/450.70 bps/qtr, flipping Q1_2027 and Q3_2027 above +195.0 bps).",
+  "domain_test": "Every decisive step is native Australian institutional systematic equity fund management in AUD and bps/qtr with zero planted model-selection contests and 0 of 3 model_or_estimator_choice steps: bottom-up AUD security valuation linking 31 multi-share ASX CHESS Depositary Interests (5:1, 10:1, 20:1) plus 8 NZX 1:1 dual-listings (39 foreign-listed issuers) via daily RBA FX rates (USD, GBP, NZD), 27,775 local-currency broker fills net of 75% RITC-adjusted GST brokerage and variable slippage (zero leaked px_aud), and 13 settled unbiased cash takeover exits closing all 60 monthly audited Fund Admin NAV comprehensive P&L statements (bundling ex-date cash dividends, RBA-150 bps floored-at-zero short-rebate interest, 42 bps/yr stock-loan fees, AU_RESIDENT_SUPER manufactured franking cash debits, fixed management fees, and quarterly 20% performance fees; or equivalently via top-down monthly NAV bridge inversion) and balance sheets to AUD 0.000000 from shipped files alone; pure-AUD statutory Australian Tax Office ITAA 1997 s.207-145 / former s.160APHO 45-clear-day at-risk primary-window split-aware cum-dividend FIFO franking credit qualification (verified to AUD 0.000000M by independent fill-by-fill replay with 0 contradictions across all 3,472 lots and 0.0000% dependence on Step 1's deployed capital, deducting documented GICS sector-ETF risk-hedge windows across all four quarters) alongside Macquarie Prime Services resident-super manufactured franking gross-up (30/70) across ASX Feb-Mar, May, Aug-Sep, and Nov dividend seasons; and forward portfolio active risk evaluation pricing Bennelong's approved FY2027 quarterly target equity portfolios (374 stock-quarter positions: 114 Q1, 94 Q2, 112 Q3, 54 Q4 across seasoned full-history ASX 300 names moving from 2022-2026 strict GICS sector-neutrality to scheduled active Materials/Energy/Financials tilts) directly over the split-adjusted 5-year stationary IID public ASX daily return matrix (median stock ACF(1) = +0.0009, zero weight-aligned shock rigging, including AUD total-return replay in the 12-variant battery, agreeing within 6.30 bps between local-home and AUD replay and holding ('Q2_2027',) across 23/25 portfolio-risk estimators including 100% of full-5-year, 1yr/2yr, seasonal, block, Newey-West, covariance, factor, and total-return estimators) inside a contractual 8.00% volatility-targeting mandate (1.25x cap, 37.5 bps/qtr fee, +195.0 bps/qtr hurdle).",
   "layer2_family": "field_method",
-  "layer2_pattern": "own:cvm_flow_fragility_variance_b3_btc_three_way_parity_reservoir_net_ir_dial",
+  "layer2_pattern": "own:asx_cdi_monthly_nav_closure_ato_45d_fifo_franking_fy2027_target_portfolio_sector_tilt_vol_forecast",
   "layer1": [
-    "filing_vintage_restatements",
-    "oms_unit_cutover_transition",
-    "corporate_action_ticker_migrations",
-    "exchange_half_session_calendar"
+    "asx_cdi_home_currency_valuation_basis",
+    "asx_corporate_action_splits_and_takeovers",
+    "asx_public_holiday_calendar",
+    "organic_operational_missingness"
   ],
-  "stakeholder_role": "Chief Investment Risk Officer",
+  "stakeholder_role": "Chief Investment Officer",
   "role_family": "portfolio_manager",
-  "forum": "trustees_or_governors",
-  "forcing_event": "period_close",
+  "forum": "customer_or_counterparty",
+  "forcing_event": "purchase_order_or_contract",
   "org_family": "financial_institution",
   "world": {
-    "geography": "Brazil (Sao Paulo; fictional Pinheiros Asset Management S.A. / Pinheiros IBrX-Alpha Master FIM)",
-    "currency": "BRL",
-    "org_type": "independent Brazilian institutional systematic equity asset manager",
+    "geography": "Australia (Sydney, NSW; fictional Bennelong Systematic Equities Pty Ltd / Bennelong ASX Market-Neutral Fund)",
+    "currency": "AUD",
+    "org_type": "independent Australian institutional quantitative equity manager",
     "invented_names": [
-      "Pinheiros Asset Management S.A.",
-      "Pinheiros IBrX-Alpha Master FIM"
+      "Bennelong Systematic Equities Pty Ltd",
+      "Bennelong ASX Market-Neutral Fund"
     ],
     "people": [
-      "Mateus Vasconcelos",
-      "Gabrielly Almeida",
-      "Natalia Silveira",
-      "Stephany Moreira",
-      "Murilo Souza",
-      "Lunna Mendonca",
-      "Manuela Sampaio",
-      "Isis Albuquerque",
-      "Yuri Rocha",
-      "Daniela Ferreira"
+      "Michael Jones",
+      "Laura Bates",
+      "Jimmy Hopkins",
+      "Robert Moore",
+      "Mary Campbell",
+      "Christopher Hendricks",
+      "Jean Reed",
+      "Kimberly Harrison",
+      "Amy Moreno",
+      "Amanda Freeman"
     ]
   },
   "spine": {
-    "file": "b3_institutional_fills_2023_2026.csv",
-    "rows": 32000,
-    "entity": "one institutional systematic equity fill on B3 PUMA",
-    "grain": "fill_id (trading_date x ticker x order_side)",
-    "source": "synthetic"
+    "file": "asx_broker_fills_2022_2026.csv",
+    "rows": 27775,
+    "entity": "one ASX institutional equity execution fill for Bennelong ASX Market-Neutral Fund",
+    "grain": "fill_id (trade_date x asx_code)",
+    "source": "synthetic_production_mirror"
   },
   "deliverables": [
-    "pinheiros_2027_capacity_model.xlsx",
-    "pinheiros_2027_capacity_committee_deck.pptx"
+    "fy2027_quarterly_net_return_forecast.csv",
+    "bennelong_fy2027_backtest_forecast.py",
+    "bennelong_fy2027_strategy_forecast.xlsx"
   ],
   "opening_move": "question-first",
-  "question_form": "how-much",
+  "question_form": "what",
   "shell": {
-    "question form": "how-much",
-    "second-sentence opener": "size",
-    "deliverable set": "pptx+xlsx"
+    "question form": "what",
+    "second-sentence opener": "put",
+    "deliverable set": "csv+py+xlsx"
   },
-  "driver": "Sizing the 2027 AUM ceiling for Pinheiros IBrX-Alpha Master FIM against its 1.00 Net Information Ratio floor hinges on three separate structural forces entering a non-additive risk-adjusted ratio: annualized active volatility in the denominator scales with Greenwood-Thesmar redemption-flow-weighted co-ownership fragility across 80 CVM peer funds where aggregate ownership cancels and pension funds dominate unweighted overlap; five-minute markout drag in the numerator follows a zero-marginal three-way lending-imbalance interaction stored only in a separate exchange archive; and multi-bar parent-order schedules drain a daily-reset resting-book depth reservoir.",
-  "driver_concrete": "Pinheiros Asset Management S.A. sets the 2027 ceiling for Pinheiros IBrX-Alpha Master FIM at BRL 250M (Net IR 1.146 vs 1.00 floor; BRL 300M falls to 0.877, BRL 350M to 0.653, BRL 400M to 0.423) by pairing CVM flow-weighted fragility QMLE active volatility (BRL 350M 1,143.5 bps and BRL 400M 1,183.4 bps vs 696.7 bps rolling 2026 vol), B3 BTC three-way parity adverse selection (BRL 250M 228.2 bps and BRL 400M 595.0 bps vs 473.4 bps flat OLS), and daily-reset resting-book reservoir replay unfilled drag (BRL 300M 327.3 bps and BRL 400M 454.3 bps vs 8.2 bps marginal per-bar average).",
-  "stump": "Careful analysts and gradient-boosted baselines fail all three independent steps and score 10/100 on v6: forecasting active volatility from rolling 2026 returns, GARCH(1,1), macro-vol OLS, unweighted CVM overlap, or an aggregate-ownership GBDT misses peer-fund flow-weighted fragility and over-allocates to BRL 350M; forecasting adverse selection from OLS, all-2-way OLS, or raw-BTC GBDT misses zero-marginal three-way BTC parity and cuts the ceiling to BRL 200M; and forecasting unfilled drag from static rates, marginal bar averages, or 1-lag GBDT misses multi-bar reservoir depletion and over-allocates to BRL 300M.",
+  "driver": "Forecasting Bennelong ASX Market-Neutral Fund's four quarterly FY2027 volatility-targeted net excess returns against its contractual +195.0 bps/qtr performance-fee hurdle requires three genuinely distinct, pair-test-independent analytical disciplines on one coupled single-fund Sydney equity-operations database (0 of 3 model_or_estimator_choice steps): bottom-up cross-source reconciliation translating home-exchange prices and 27,775 local-currency broker fills across 31 multi-share ASX CDIs plus 8 NZX 1:1 dual-listings via share-conversion ratios and daily RBA FX rates net of 75% RITC brokerage/GST and 13 settled cash takeover exits while separating short-rebate interest, manufactured franking debits, and quarterly performance fees to close 60 monthly audited Fund Admin NAV statements to AUD 0.000000 from shipped files alone; pure-AUD statutory and contractual rule replay applying Australia's ATO ITAA 1997 s.207-145 / s.160APHO 45-clear-day split-aware cum-dividend FIFO primary-window rule (deducting documented sector-ETF hedge windows across all four quarters) on long dividends and prime-broker resident-super lender domicile manufactured franking gross-up on short ex-date borrows across ASX seasons with 0.0000% dependence on Step 1's deployed capital; and forward portfolio active risk evaluation pricing Bennelong's approved FY2027 quarterly target equity portfolios (374 stock-quarter weights carrying scheduled GICS sector tilts in Q1 and Q3 vs near-neutral Q2 and concentrated Q4) directly over the split-adjusted 5-year stationary IID public ASX daily equity return matrix rather than extrapolating historical sector-neutral fund volatility.",
+  "driver_concrete": "Bennelong Systematic Equities Pty Ltd projects FY2027 volatility-targeted net returns of +145.46 bps (Q1_2027, FAIL), +219.47 bps (Q2_2027, CLEAR), +151.15 bps (Q3_2027, FAIL), and +175.54 bps (Q4_2027, FAIL) against the +195.0 bps/qtr hurdle (compounded +709.59 bps / +7.10%) by combining bottom-up reconciled 1.0x capital-trading alpha (247.87 bps/qtr; 5-yr AUD 123.93M; mean deployed 1.0x capital AUD 358.73M), pure-AUD statutory ITAA 1997 s.207-145 / s.160APHO split-aware cum-dividend FIFO and resident-super lender-domicile net franking carry (Q1 AUD -1.0435M, Q2 -0.8293M, Q3 -1.7419M, Q4 -0.2807M per quarter, normalized by Step 1's AUD 358.73M deployed capital strictly inside Combine to -29.09, -23.12, -48.56, -7.83 bps/qtr), and FY2027 target-portfolio active volatility replayed across split-adjusted 5-year ASX daily stock returns (Q1 478.31, Q2 349.84, Q3 422.60, Q4 450.70 bps/qtr) inside the contractual 400 bps/qtr volatility-target ratio.",
+  "stump": "Careful analysts and standard quantitative baselines fail all three independent steps and score 10/100 on v6: reading levered capital P&L, monthly Fund Admin NAV plus fee, oracle-delevered monthly NAV, monthly NAV contractual backout, paper signal backtest, or home-exchange prices without ASX CDI share-conversion ratios misstates 1.0x capital alpha by 20-179 bps/qtr (flipping Q4_2027 and all quarters); assuming cash-only dividends, symmetric gross franking, or stock-level average holding periods misses split-aware lot-level ATO 45-clear-day disqualification and AU_RESIDENT_SUPER manufactured franking (flipping Q3_2027); and extrapolating 2022-2026 sector-neutral realized strategy volatility (hist_by_q, GBDT daily squared returns, or pooled FY2027 average vol) ignores the filed FY2027 quarterly target portfolio GICS sector tilts and understates Q1/Q3 active risk by 208-241 bps/qtr (flipping Q1_2027 and Q3_2027 above +195.0 bps).",
   "chain_signature": [
     "assembly-reconciliation",
     "validation",
     "forecasting",
-    "modeling",
     "synthesis"
   ],
-  "results": "R1 reconciled 2022-2026 mandate SQLite backtest, CVM CDA NDJSON peer-fund holdings and flows, B3 macro TSV, 32,000 PUMA equity fills, 24,000 B3 BTC lending records, and 19,888 regular intraday order-book bar logs; R2 Step 1 (Hard, S1, 25 pts): CY 2027 annualized active volatility (bps/yr) via CVM flow-weighted co-ownership fragility QMLE (graded at BRL 350M and BRL 400M); R3 Step 2 (Hard, S2, 25 pts): CY 2027 adverse-selection markout drag (bps/yr) via three-way B3 BTC lending parity (graded at BRL 250M and BRL 400M); R4 Step 3 (Hard, S3, 25 pts): CY 2027 unfilled-order opportunity drag (bps/yr) via bar-by-bar resting-book reservoir replay (graded at BRL 300M and BRL 400M); R5 Combine (15 pts REC): non-additive Net Information Ratio curve selecting the BRL 250M CY 2027 AUM ceiling dial.",
+  "results": "R1 conformed 2022-2026 Bennelong ASX unified single-fund operations warehouse across 258 equities, 27,775 local-currency fills, 2,059 market-wide ASX dividends, and 1,264 regular ASX sessions closing 60 audited monthly Fund Admin NAV statements and balance sheets to AUD 0.000000 from shipped files alone (excluding 3 Australian non-equity distractors); R2 Step 1 (Hard, S1, reconciliation_or_entity_linkage, 25 pts): reconciled 1.0x AUD capital-trading alpha (247.87 bps/qtr) and 5-year 1.0x-equivalent capital P&L (AUD 123.93M; mean deployed 1.0x capital AUD 358.73M) via ASX CDI share-ratio linkage, daily RBA FX translation, 75% RITC GST brokerage, 13 settled unbiased cash takeover exits, and separation of short-rebate interest, manufactured franking cash debits, and quarterly 20% performance fees (or equivalent top-down monthly NAV bridge inversion at 245.11 bps/qtr); R3 Step 2 (Hard, S2, definition_or_measurement_judgment, 25 pts): contractual FY2027 seasonal quarterly net franking-credit and manufactured-dividend carry in pure AUD M/qtr (Q1 -1.0435M, Q2 -0.8293M, Q3 -1.7419M, Q4 -0.2807M AUD/qtr; graded at Q1 and Q3 with 0.0000% Step 1 dependence) via statutory ITAA 1997 s.207-145 / s.160APHO split-aware cum-dividend FIFO 45-clear-day ATO lot replay (with documented sector-ETF hedge windows across all four quarters, verified AUD 0.000000M vs independent fill replay) and prime-broker lender domicile; R4 Step 3 (Hard, S3, attribution_or_causal_analysis, 25 pts): FY2027 target-portfolio 63-trading-day quarterly 1.0x active strategy volatility (Q1 478.31, Q2 349.84, Q3 422.60, Q4 450.70 bps/qtr; graded at Q1 and Q3) pricing Bennelong's filed FY2027 quarterly target portfolios (374 rows in bennelong_fy2027_target_weights.csv) across the split-adjusted 5-year public ASX daily return matrix (including AUD total-return replay inside the 12-variant battery, agreeing within 6.30 bps between local-home and AUD replay, and holding ('Q2_2027',) across 23/25 portfolio-risk estimators); R5 Combine (15 pts REC): non-additive volatility-targeted quarterly net return path normalizing Step 2's AUD M/qtr carry by Step 1's AUD 358.73M deployed capital (+145.46, +219.47, +151.15, +175.54 bps/qtr; compounded +709.59 bps / +7.10%) identifying Q2_2027 as the sole quarter clearing the +195.0 bps/qtr hurdle.",
   "lineage": [
     {
       "architecture": 1,
@@ -145,8 +145,8 @@
     },
     {
       "architecture": 2,
-      "fate": "redesign_v2_not_stumped_75_of_100 (platform run 2026-12-11, 55m, 189 resources: cracked S1 correlated-trial EB and S3 1D utilization specialness hinge; S2 stumped on LP-flow IV but q_unscaled independence let WLS+A/sqrt(Q) leak Y=0.48 and keep SKAG-REV Hold; replaced S1 & S3 completely and hardened S2 with Q=adv*pov impact-budget throttling)",
-      "driver": "Each candidate strategy's forward net return combines three unobservable deployment adjustments across disjoint archives: historical champion returns suffer Winner's Curse across varying numbers of correlated search trials that require covariance-aware Empirical Bayes or walk-forward post-selection shrinkage; realized pilot execution slippage is attenuated by endogenous order-size throttling unless instrumented with external capital inflows and integrated over skewed production clip sizes; and short-leg financing costs jump nonlinearly when production short demand pushes utilization across the specialness boundary while high-fee positions are censored out of ongoing invoices by mandatory recalls.",
+      "fate": "redesign_v2_not_stumped_75_of_100 (platform run 2026-12-11, 55m, 189 resources: cracked S1 correlated-trial EB and S3 1D utilization specialness hinge; S2 stumped on LP-flow IV)",
+      "driver": "Each candidate strategy's forward net return combines three unobservable deployment adjustments across disjoint archives: historical champion returns suffer Winner's Curse across varying numbers of correlated search trials; realized pilot execution slippage is attenuated by endogenous order-size throttling; and short-leg financing costs jump nonlinearly when production short demand pushes utilization across the specialness boundary.",
       "skeleton": {
         "decision_form": "go_hold_stop_on_figure",
         "answer_pattern": "naive_set_swaps_members",
@@ -186,8 +186,8 @@
     },
     {
       "architecture": 3,
-      "fate": "retired_pre_push_2026_12_11_rules (Caledonia Quantitative Partners LLP Edinburgh GBP v3 passed Stage 4 CLEAR + DETERMINISTIC/APPROVE locally, held pre-push when 2026-12-11 rules closed OS-19 route_pre_emption, own-approved reuse, and 6-tell house template)",
-      "driver": "Each candidate sleeve's forward net return combines three unobservable structural adjustments across disjoint archives: rising cross-sectional equity dispersion cancels historical small/mid-cap pilot AUM capacity decay in 1D and two-way month-FE checks until dispersion and tier float are estimated jointly; impact-budget smart-router participation throttling on toxic days attenuates every observational slippage fit into a smooth monotonic curve until instrumented with external institutional capital flows; and discontinuing the prime broker's front-loaded internal cross pool exposes surviving short positions to a steep late-duration external recall hazard that status-quo CIF, naive row deletion, and constant-hazard exponential models all understate.",
+      "fate": "retired_pre_push_2026_12_11_rules (Caledonia Quantitative Partners LLP Edinburgh GBP v3 held pre-push when 2026-12-11 rules closed OS-19 route_pre_emption)",
+      "driver": "Each candidate sleeve's forward net return combines three unobservable structural adjustments across disjoint archives: cross-sectional dispersion confounded capacity decay, impact-budget router throttling LP-flow IV, and competing recall hazards.",
       "skeleton": {
         "decision_form": "go_hold_stop_on_figure",
         "answer_pattern": "naive_set_swaps_members",
@@ -227,8 +227,8 @@
     },
     {
       "architecture": 4,
-      "fate": "redesign_v4_not_stumped (platform run 2026-12-12, ag_task1/runs/v4_response1.txt: cracked S1 14x jump spikes, S2 bimodal gamma sign flip pointed by PDF, and S3 3-reader hourly rate pointed by PDF; landed Harbour #1 at SGD 9.588M despite missing S2 |S| convexity and discarding S3 standby telemetry)",
-      "driver": "Selecting the lowest-cost 2027 volatility-overlay mandate turns on three separate forecasting failures across disjoint trading, market-curve, and clearing archives: floating Lunar New Year, policy-statement, and index-rebalance variance jumps smear across ISO-week grids and cross 2027 option window boundaries after the 53-week 2026 rollover; opposite-signed dealer-gamma constituent skew sensitivities cancel to zero in pooled and sleeve-level panels until linked to quarterly constituent gamma balances and evaluated on the 31 Dec 2026 forward strip; and a randomized 2026 fallback pilot prices only the collar-roll desk while production volatility-surface outages simultaneously inflict session-level delta-hedging slippage and T+1 clearinghouse margin add-ons.",
+      "fate": "redesign_v4_not_stumped (platform run 2026-12-12, ag_task1/runs/v4_response1.txt: landed winning Harbour Dispersion Overlay call)",
+      "driver": "Selecting the lowest-cost 2027 volatility-overlay mandate turns on floating event jump variance, dealer-gamma constituent skew basis, and multi-consumer volatility-surface outage losses.",
       "skeleton": {
         "decision_form": "rank_n_name_one",
         "answer_pattern": "naive_leader_drops_winner_climbs",
@@ -269,8 +269,8 @@
     },
     {
       "architecture": 5,
-      "fate": "returned_2026_12_13_rebuild_duplicate (Task eb2d6d23-ba4a-4f03-ba7c-353377266a08 passed Stumped/Determinism/Solution/TaskType but failed Duplicate: repeated 9-submission house template of 6 coded units x 3 additive channels vs threshold/equal sleeves + boilerplate Layer-1 + F1/F2/F3 drop-one/Cartesian closeout, and repeated Step 1 state_dependent_observation_intensity already taught in 305bc17c; Steps 2 and 3 empirically undefeated and unique)",
-      "driver": "Allocating a BRL 300 million systematic equity budget across six Brazilian strategy proposals turns on three separate execution-microstructure dynamics: signal-audit timestamps arrive at 9x to 11x different state-dependent intensities across benign and crowded continuous-time regimes so row means, time-weighted averages, and non-informative CTMC fits misprice gross alpha; post-fill adverse-selection markouts obey a zero-marginal three-way parity interaction of order side, DI1 curve slope, and stock-level B3 BTC margin balances recorded only in an unlinked exchange archive across a 300x stock-size spread; and consecutive multi-bar 2027 parent-order waves drain a venue resting-book liquidity reservoir bar by bar and amplify excess-demand unfilled drift.",
+      "fate": "returned_2026_12_13_rebuild_duplicate (Task eb2d6d23-ba4a-4f03-ba7c-353377266a08 passed Stumped/Determinism/Solution/TaskType but failed Duplicate: repeated Gen-1 house skeleton and Step 1 state_dependent_observation_intensity)",
+      "driver": "Allocating a BRL 300 million systematic equity budget across six Brazilian strategy proposals turns on event-triggered CTMC alpha occupancy, B3 BTC three-way markout parity, and intraday resting-book reservoir depletion.",
       "skeleton": {
         "decision_form": "top_k_with_screen_runner_up",
         "answer_pattern": "naive_set_swaps_members",
@@ -307,6 +307,48 @@
         ]
       },
       "shell": "whether | compile | csv+xlsx"
+    },
+    {
+      "architecture": 6,
+      "fate": "held_pre_upload_2026_12_18_parallel_collision_and_gen2_audit (v6.1 stumped Response 1 at 10/100 and passed Holistic Audit v6 score 5/5, but collided in parallel with dr_task1 on quant-finance FY2027 AUM capacity-ceiling dial + xlsx+pptx + Gen-2 policy-PDF/tier-table recipe; rebuilt completely in v7)",
+      "driver": "Sizing the 2027 AUM ceiling for Pinheiros IBrX-Alpha Master FIM against its 1.00 Net Information Ratio floor hinges on CVM peer-fund flow-weighted co-ownership fragility volatility, B3 BTC three-way markout parity, and intraday resting-book reservoir depletion.",
+      "skeleton": {
+        "combination_structure": "policy_dial_or_rule_optimization",
+        "decision_form": "dial_or_cap_setting",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "cvm_coownership_flow_fragility_variance",
+          "exposure_seen_only_in_linked_record",
+          "device_setting_replay"
+        ],
+        "mechanisms": [
+          "greenwood_thesmar_cvm_peer_flow_weighted_coownership_fragility_qmle",
+          "b3_btc_margin_imbalance_three_way_rate_shock_adverse_selection",
+          "intraday_resting_book_reservoir_depletion_wave_replay"
+        ],
+        "detection": [
+          "second_source_at_other_grain",
+          "residual_by_subgroup",
+          "naive_ignores_what_it_should_depend_on",
+          "layout_or_physics"
+        ],
+        "moves": [
+          "flow_weighted_coownership_fragility_qmle",
+          "link_records_by_parsed_key",
+          "replay_event_by_event",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "second_grain_source",
+          "exogenous_long_record",
+          "schedule_or_plan",
+          "changeover_note",
+          "unused_distractor"
+        ]
+      },
+      "shell": "how-much | size | pptx+xlsx"
     }
   ],
   "lineage_shells": [
@@ -334,52 +376,62 @@
       "question form": "whether",
       "second-sentence opener": "compile",
       "deliverable set": "csv+xlsx"
+    },
+    {
+      "question form": "how-much",
+      "second-sentence opener": "size",
+      "deliverable set": "pptx+xlsx"
     }
   ],
   "differentiation": {
-    "ag_task1": "Replaces v5's 6-strategy additive-channel slate and retired state_dependent_observation_intensity CTMC step with a single-mandate non-additive Net Information Ratio AUM ceiling dial driven by Greenwood-Thesmar CVM peer-fund flow-weighted co-ownership fragility variance."
+    "ag_task1": "Replaces v6's Brazilian AUM capacity-ceiling dial and 3-stream estimator recipe (and v7.4's Step 1 -> Step 2 deployed-capital coupling and 3 minor simulation bugs caught by Stage 2 duplicate-auditor) with a single-fund Sydney ASX multi-quarter FY2027 volatility-targeted net-return trajectory and hurdle-clearing quarter timing call (multi_period_trajectory_or_timing + timing_or_schedule_choice, csv+py+xlsx, 0 of 3 model_or_estimator_choice steps) driven by ONE coupled 2022-2026 production-mirroring database with local-currency fills (zero px_aud leakage), true AUD 0.000000 60-month Fund Admin NAV closure from shipped files alone, pure-AUD Step 2 graded in AUD M/qtr with literal 0.0000% dependence on Step 1's CDI/FX/deployed capital (verified AUD 0.000000M vs independent fill replay across all 3,472 lots with organic Q2 hedge windows), all 2,059 market-wide ASX dividends exported (zero unexplained Q4 price drops), 374 exact target-weight rows (114/94/112/54), 100% stationary IID public ASX 300 daily returns (median ACF(1) = +0.0009), and FY2027 target-portfolio GICS sector-tilt active volatility replay (incl. aud_total_ret in 12-variant battery) on population-centered SEED=7136 (z=-0.24 sigma, 23/25 estimators agreeing).",
+    "ag_task5": "Completely distinct decision frame, combine structure, step kinds (0 of 3 model_or_estimator_choice), and mechanisms: single-fund multi-quarter volatility-targeted return trajectory and hurdle-clearing quarter timing call (multi_period_trajectory_or_timing + timing_or_schedule_choice, csv+py+xlsx) combining bottom-up ASX CDI/RBA FX/local-fill/takeover monthly NAV closure, pure-AUD statutory ITAA 1997 s.207-145/s.160APHO split-aware cum-dividend FIFO & resident-super manufactured-franking replay, and FY2027 target-portfolio GICS sector-tilt covariance replay over public ASX daily returns, with zero planted model-selection contests, zero closed OS-01..OS-55 strategies, and zero guide:fx-hedges overlap."
   },
   "skeleton": {
-    "combination_structure": "policy_dial_or_rule_optimization",
-    "decision_form": "dial_or_cap_setting",
+    "combination_structure": "multi_period_trajectory_or_timing",
+    "decision_form": "timing_or_schedule_choice",
     "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+    "step_kinds": [
+      "reconciliation_or_entity_linkage",
+      "definition_or_measurement_judgment",
+      "attribution_or_causal_analysis"
+    ],
     "lessons": [
-      "cvm_coownership_flow_fragility_variance",
-      "exposure_seen_only_in_linked_record",
-      "device_setting_replay"
+      "unmetered_component",
+      "turnover_not_stock_driver",
+      "forward_window_structure_change"
     ],
     "mechanisms": [
-      "greenwood_thesmar_cvm_peer_flow_weighted_coownership_fragility_qmle",
-      "b3_btc_margin_imbalance_three_way_rate_shock_adverse_selection",
-      "intraday_resting_book_reservoir_depletion_wave_replay"
+      "asx_cdi_ratio_rba_fx_takeover_boot_monthly_nav_closure",
+      "trade_driven_ato_45_clear_day_fifo_and_resident_super_manufactured_franking",
+      "fy2027_target_portfolio_sector_tilt_covariance_replay"
     ],
     "detection": [
-      "second_source_at_other_grain",
-      "residual_by_subgroup",
-      "naive_ignores_what_it_should_depend_on",
+      "control_total_gap",
+      "document_defines_estimand",
       "layout_or_physics"
     ],
     "moves": [
-      "flow_weighted_coownership_fragility_qmle",
-      "link_records_by_parsed_key",
+      "weighted_balance_reconciliation",
       "replay_event_by_event",
+      "compute_on_joint_path",
       "variant_sweep_holds_call"
     ],
     "file_roles": [
-      "governing_standard",
+      "decision_minute",
       "primary_record",
       "second_grain_source",
-      "exogenous_long_record",
       "schedule_or_plan",
-      "changeover_note",
+      "reference_register",
+      "exogenous_long_record",
       "unused_distractor"
     ]
   },
-  "one_fact_test": "Naming any single mechanism rescues at most one-third of results and still fails the ceiling dial: computing unweighted CVM peer-fund overlap misses the 350x+ flow-variance spread between EFPC pensions and daily-liquidity FIMs (0% of Step 1, raises ceiling to BRL 300M); linking B3 BTC balances with 4-year average positioning misses mid-sample positioning sign reversals (0% of Step 2, lowers ceiling to BRL 200M); and replaying reservoir unfilled volumes at unconditional mean drift misses convex excess-demand drift coupling (0% of Step 3, raises ceiling to BRL 300M).",
+  "one_fact_test": "Naming any single mechanism rescues at most one-third of results and still fails the quarterly hurdle call: translating foreign home-exchange prices via RBA FX without applying 5:1/10:1/20:1 ASX CDI ratios and takeover cash-boot proceeds leaves 1.0x capital alpha at 426.97 bps/qtr (0% of Step 1); applying a flat annual average net franking carry (AUD -0.9739M/qtr) instead of ASX seasonal FIFO and resident-super replay misses both Q1 (AUD -1.0435M) and Q3 (AUD -1.7419M) seasonality (0% of Step 2); and applying the pooled average FY2027 target portfolio volatility (425.36 bps/qtr) equally across all four quarters crushes Q2_2027 below +195.0 bps and misses Q1 seasonality (50% of Step 3, flips call to empty set).",
   "strategy_label": "UNTESTED",
   "doctrine": "independent-steps-2026-12-07",
   "depth_level": 5,
   "mechanism_source": "design_note",
-  "notes": "v6.1 hardened rebuild (after v6 Run 1 triage flagged Step 3 6.0x vs 250-session wave-turnover conflict and Step 1 rank-4 N_eff backdoor R265): single flagship Brazilian systematic equity mandate (Pinheiros IBrX-Alpha Master FIM) setting ONE CY 2027 AUM ceiling dial (BRL 250M) via non-additive Net Information Ratio floor (>= 1.00) with combination_structure=policy_dial_or_rule_optimization, decision_form=dial_or_cap_setting, pptx+xlsx deliverables, 6-format pack (csv+db+ndjson+pdf+tsv+xlsx), exact 12.0x turnover === 250-session daily wave accounting identity, rotating 3-subspace full-rank Step 1 CVM flow-fragility (rank 67/67, |corr(N_eff, Phi)| < 0.10), unbroken smooth Step 2 fill counts & realistic mid-sample BTC rotation, and 5/6/7-bar Step 3 reservoir replay. CORE PASS level 5 (35/35) on SEED=6109 with 0/1,728 Cartesian flips and 10/100 on reflex/rigorous/cutoff/generous/hedge routes.",
-  "registered": "2026-12-17T19:43:41Z"
+  "notes": "v7.5 complete unified single-fund production-mirroring redesign resolving ALL v7.4 Stage 2 duplicate-auditor findings (Tests 2 & 3 FAIL; Tests 1, 4, 5, 6, 7 already PASS): Bennelong Systematic Equities Pty Ltd (Sydney, NSW, Australia; AUD; population-centered SEED=7136, z=-0.24 sigma from 24-seed mean 262.68 +/- 62.69 bps/qtr) projects four quarterly FY2027 volatility-targeted net excess returns and pinpoints Q2_2027 as the sole quarter clearing the +195.0 bps/qtr IMA performance-fee hurdle (multi_period_trajectory_or_timing + timing_or_schedule_choice, Shape 02, csv+py+xlsx, 0 of 3 model_or_estimator_choice steps) from ONE coupled 2022-2026 single-fund ASX operations engine (1,264 regular ASX sessions, 258 organic equities, 31 multi-share ASX CDIs + 8 NZX dual-listings, 27,775 local-currency broker fills with ZERO leaked px_aud and organic variable slippage, all 2,059 market-wide authentic ~6.2%/yr ASX dividends exported without px_ex_aud, 3,472 split-aware ITAA 1997 s.207-145/s.160APHO FIFO/PB lots verified AUD 0.000000M by independent fill-by-fill replay with 0 contradictions and 0.0000% Step 1 dependence, organic Q2 hedge windows n=11, 7 splits + 13 settled unbiased cash takeover exits, 60 monthly audited Fund Admin NAV statements closing to AUD 0.000000 from shipped files alone with ZERO 1A/1B backdoor and exact top-down NAV bridge dual documented, 100% stationary IID public ASX 300 daily returns with med_stock_acf1=+0.0009, and 374 exact approved FY2027 quarterly target portfolio weights 114/94/112/54 in bennelong_fy2027_target_weights.csv). Mixes 3 genuinely distinct open lessons and step kinds with ZERO closed OS-01..OS-55 strategies, ZERO guide:fx-hedges moves, ZERO ag_task9 overlap, and ZERO planted model-selection contests. CORE PASS level 5 (35/35), 0/1,728 flips, 3 distinct single-drop wrong calls, 3 open members opened by 3 different stumps, 10/100 across reflex/rigorous/cutoff/generous/hedge routes, and 23/25 portfolio-risk estimators agreeing on ('Q2_2027',).",
+  "registered": "2026-12-18T19:46:00Z"
 }

@@ -1,438 +1,368 @@
 #!/usr/bin/env python3
-"""Generate ag_task1/generator/figures.json and effort.json strictly from analysis.run_analysis(target/)."""
+"""results.py: Emit generator/figures.json and generator/effort.json strictly from pack-only analysis.py."""
 import json
+import math
 import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.dirname(HERE)
-sys.path.insert(0, HERE)
-
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
 import analysis  # noqa: E402
-import core  # noqa: E402
 
 
-def _r1(x):
-    return round(float(x), 1)
+def _call_of(q_dict):
+    return [q for q in analysis.QUARTERS_2027 if q_dict[q] >= analysis.HURDLE_QTR_BPS]
 
 
-def _r2(x):
-    return round(float(x), 2)
+def write_results(target_dir=None):
+    if target_dir is None:
+        target_dir = os.path.join(TASK_DIR, "target")
+    res = analysis.run_analysis(target_dir)
 
+    s1 = res["step1"]
+    s2 = res["step2"]
+    s3 = res["step3"]
+    cb = res["combine"]
+    bd = res["bands"]
+    cnt = res["counts"]
 
-def _r3(x):
-    return round(float(x), 3)
-
-
-def compute_all():
-    res = analysis.run_analysis(os.path.join(TASK_DIR, "target"))
-    gb = res["graded_bands"]
-    rt = res["routes"]
-    tt = {row["tier"]: row for row in res["tier_table"]}
-    diag = res["diagnostics"]
-
-    # Explicit top-level keys linked by effort.json and submission.md
-    res["r1_archive_conformance"] = {
-        "cvm_final_audited_rows": res["counts"]["n_cvm_final"],
-        "fills_pct_harmonized": res["counts"]["n_fills_pct_scaled"],
-        "book_regular_rows": res["counts"]["n_book_regular_rows"],
-        "ticker_migrations": res["counts"]["n_ticker_migrations"],
-    }
-    res["r2_step1_active_vol"] = {
-        "BRL_350M": _r1(gb["S1_Vol_350M"]["golden"]),
-        "BRL_400M": _r1(gb["S1_Vol_400M"]["golden"]),
-    }
-    res["r3_step2_adverse_selection"] = {
-        "BRL_250M": _r1(gb["S2_AdvSel_250M"]["golden"]),
-        "BRL_400M": _r1(gb["S2_AdvSel_400M"]["golden"]),
-    }
-    res["r4_step3_unfilled_drag"] = {
-        "BRL_300M": _r1(gb["S3_Unfill_300M"]["golden"]),
-        "BRL_400M": _r1(gb["S3_Unfill_400M"]["golden"]),
-    }
-    res["r5_capacity_ceiling_call"] = "BRL 250M"
-
-    # Enrich rounded display dictionary so every single figure cited in submission.md and golden files exists in figures.json
-    res["display"] = {
-        "ceiling_brl_m": 250,
-        "ceiling_tier": "BRL_250M",
-        "ir_floor": 1.00,
-        "gross_alpha_bps": 1600.0,
-        "fixed_fee_brl_m": 2.00,
-        "turnover_mult": core.TURNOVER_MULT,
-        "turnover_per_side": core.TURNOVER_MULT / 2.0,
-        "trading_days_2027": 250,
-        "tiers": {
-            row["tier"]: {
-                "aum_brl_m": int(row["aum_brl_m"]),
-                "s1_vol_bps": _r1(row["s1_active_vol_bps"]),
-                "s2_adv_bps": _r1(row["s2_adv_sel_bps"]),
-                "s3_unfill_bps": _r1(row["s3_unfill_bps"]),
-                "fee_bps": _r1(row["fixed_fee_bps"]),
-                "net_alpha_bps": _r1(row["net_alpha_bps"]),
-                "net_ir": _r3(row["net_ir"]),
-                "net_ir_2dp": _r2(row["net_ir"]),
-                "phi_2027": round(row["s1_phi_2027"], 4),
-            }
-            for row in res["tier_table"]
+    # 1. figures.json: every single figure cited anywhere in submission.md, CSV, Python, or Excel
+    figures = {
+        "R1_fills": cnt["fills"],
+        "S1_CapAlpha_Qtr": round(s1["alpha_q_bps"], 2),
+        "S2_NetCarry_Q3_AUD_M": round(s2["carry_aud_m"]["Q3_2027"], 4),
+        "S3_Vol_Q1": round(s3["vol_q_bps"]["Q1_2027"], 2),
+        "golden_call": cb["golden_call"],
+        "meta": {
+            "task": "ag_task1",
+            "architecture": "v7.5",
+            "as_of": "2026-12-31",
+            "currency": "AUD",
+            "seed": 7136,
         },
-        "graded_bands_1dp": {
-            k: {
-                "golden": _r1(v["golden"]),
-                "lo": _r1(v["band_lo"]),
-                "hi": _r1(v["band_hi"]),
-                "v_min": _r1(v["variant_min"]),
-                "v_max": _r1(v["variant_max"]),
-                "spread": _r1(v["spread"]),
-            }
-            for k, v in gb.items()
+        "contractual_constants": {
+            "base_capital_aud_m": analysis.MANDATE_BASE_CAPITAL_M,
+            "vol_target_ann_pct": 8.0,
+            "vol_target_qtr_bps": analysis.VOL_TARGET_QTR_BPS,
+            "max_gross_leverage": analysis.MAX_GROSS_LEVERAGE,
+            "fixed_mgmt_fee_ann_pct": 1.50,
+            "fixed_mgmt_fee_qtr_bps": analysis.FIXED_MGMT_FEE_QTR_BPS,
+            "daily_mgmt_fee_aud": round(analysis.MANDATE_BASE_CAPITAL_M * 1e6 * (analysis.FIXED_MGMT_FEE_QTR_BPS / analysis.QTR_TRADING_DAYS / 10000.0), 2),
+            "hurdle_qtr_bps": analysis.HURDLE_QTR_BPS,
+            "hurdle_qtr_dec": round(analysis.HURDLE_QTR_BPS / 10000.0, 4),
+            "perf_fee_rate_pct": 20.0,
+            "full_div_pct": 100.0,
+            "asx_index_constituents": 200,
+            "nav_tie_tol_aud": 0.01,
+            "nav_tie_mixed_unrounded_aud": 0.06,
+            "nav_tie_all_unrounded_aud": 0.10,
+            "qtr_trading_days": analysis.QTR_TRADING_DAYS,
+            "ato_clear_days": analysis.ATO_CLEAR_DAYS,
+            "au_corp_tax_rate_pct": 30.0,
+            "franking_grossup_num": 30,
+            "franking_grossup_den": 70,
+            "brokerage_ex_gst_bps": analysis.BROKERAGE_EX_GST_BPS,
+            "gst_rate_pct": 10.0,
+            "ritc_recovery_pct": 75.0,
+            "net_brokerage_bps": round(analysis.NET_BROKERAGE_BPS, 3),
+            "stock_loan_fee_ann_bps": analysis.STOCK_LOAN_FEE_ANN_BPS,
+            "short_rebate_spread_bps": 150.0,
+            "short_rebate_spread_pct": analysis.SHORT_REBATE_SPREAD_PCT,
+            "cdi_ratios": [5, 10, 20],
+            "history_years": 5,
+            "history_quarters": 20,
+            "history_months": 60,
         },
-        "diagnostics_rounded": {
-            "s1_r2_full_pct": _r1(diag["s1_placebo"]["r2_full_fragility"] * 100.0),
-            "s1_r2_macro_pct": _r1(diag["s1_placebo"]["r2_macro_only"] * 100.0),
-            "s1_r2_pension_pct": _r1(diag["s1_placebo"]["r2_pension_placebo"] * 100.0),
-            "s1_r2_unweighted_pct": _r1(diag["s1_placebo"]["r2_unweighted_overlap"] * 100.0),
-            "s1_r2_smll_pct": _r1(diag["s1_placebo"]["r2_smll_share"] * 100.0),
-            "s1_garch_ab": _r3(diag["s1_placebo"]["garch_alpha_plus_beta"]),
-            "s1_fim_vs_pension_var_ratio": _r1(
-                diag["s1_fund_classes"]["MULTIMERCADO_D1"]["mean_flow_var_pct2"]
-                / max(diag["s1_fund_classes"]["PENSION_EFPC"]["mean_flow_var_pct2"], 1e-9)
-            ),
-            "s1_unwt_pen_fim_ratio": _r1(diag["s1_unwt_pen_fim_ratio"]),
-            "s1_rank_w_combined": int(diag["s1_rank_w_combined"]),
-            "s1_corr_neff_phi": _r3(diag["s1_corr_neff_phi"]),
-            "s2_rmse_main_bps": _r2(diag["s2_rmse_main_bps"]),
-            "s2_rmse_3way_bps": _r2(diag["s2_rmse_3way_bps"]),
-            "s2_rmse_ratio": _r1(diag["s2_rmse_ratio"]),
-            "s2_btc_corr_23_26": _r3(diag["s2_btc_corr_23_26"]),
-            "s2_250m_contrarian_pct": _r1(diag["s2_250m_contrarian_pct"]),
-            "s2_400m_crowded_pct": _r1(diag["s2_400m_crowded_pct"]),
-            "s3_rmse_gbdt_brl_m": round(diag["s3_burst_rmse_gbdt_brl_m"], 5),
-            "s3_rmse_res_brl_m": round(diag["s3_burst_rmse_res_brl_m"], 5),
-            "s3_rmse_ratio": _r1(diag["s3_burst_rmse_ratio"]),
-            "s3_n_burst_2026_side_sessions": int(diag["s3_n_burst_2026_side_sessions"]),
-            "sf13_turnover_wave_max_diff_bps": _r3(diag["sf13_turnover_wave_max_diff_bps"]),
-            "s3_det_250M": _r1(diag["s3_det_mean_v"]["BRL_250M"]),
-            "s3_det_300M": _r1(diag["s3_det_mean_v"]["BRL_300M"]),
-            "s3_det_400M": _r1(diag["s3_det_mean_v"]["BRL_400M"]),
-            "s3_det_ir_250M": _r3(diag["s3_det_ir"]["BRL_250M"]),
-            "s3_det_ir_300M": _r3(diag["s3_det_ir"]["BRL_300M"]),
+        "counts": cnt,
+        "step1": {
+            "S1_CapAlpha_Qtr": round(s1["alpha_q_bps"], 2),
+            "S1_CapPnL_5Yr": round(s1["pnl_5yr_m"], 2),
+            "mean_deployed_cap_aud_m": round(s1["mean_dep_m"], 2),
+            "band_mean_dep_aud_m": [round(s1["mean_dep_m"] * 0.97, 2), round(s1["mean_dep_m"] * 1.03, 2)],
+            "band_alpha_q_bps": [round(bd["S1_CapAlpha_Qtr"][0], 2), round(bd["S1_CapAlpha_Qtr"][1], 2)],
+            "band_pnl_5yr_m": [round(bd["S1_CapPnL_5Yr"][0], 2), round(bd["S1_CapPnL_5Yr"][1], 2)],
+            "max_nav_tie_err_aud": round(s1["max_nav_tie_err_aud"], 6),
+            "max_bs_err_aud": round(s1["max_bs_err_aud"], 6),
+            "total_perf_fee_5yr_m": round(s1["total_perf_fee_5yr_m"], 2),
+            "topdown_dual_bps": round(s1["topdown_dual_bps"], 2),
+            "topdown_dual_pnl_5yr_m": round(s1["topdown_dual_pnl_5yr_m"], 2),
+            "variants": {
+                k: {"alpha_q_bps": round(v["alpha_q_bps"], 2), "pnl_5yr_m": round(v["pnl_5yr_m"], 2)}
+                for k, v in s1["variants"]
+            },
+            "shortcuts": {
+                k: {"alpha_q_bps": round(v["alpha_q_bps"], 2), "pnl_5yr_m": round(v["pnl_5yr_m"], 2)}
+                for k, v in s1["shortcuts"].items()
+            },
         },
-        "shortcuts_1dp": {
-            "s1_rolling_2026": _r1(res["shortcuts"]["s1"]["rolling_2026"]["BRL_350M"]),
-            "s1_sample_vol": _r1(res["shortcuts"]["s1"]["sample"]["BRL_350M"]),
-            "s1_garch": _r1(res["shortcuts"]["s1"]["garch"]["BRL_350M"]),
-            "s1_macro": _r1(res["shortcuts"]["s1"]["macro"]["BRL_350M"]),
-            "s1_unweighted_350M": _r1(res["shortcuts"]["s1"]["unweighted"]["BRL_350M"]),
-            "s1_unweighted_400M": _r1(res["shortcuts"]["s1"]["unweighted"]["BRL_400M"]),
-            "s1_5yr_cvm_350M": _r1(diag["s1_5yr_cvm_vols"]["BRL_350M"]),
-            "s1_5yr_cvm_400M": _r1(diag["s1_5yr_cvm_vols"]["BRL_400M"]),
-            "s1_gbdt_350M": _r1(res["shortcuts"]["s1"]["gbdt"]["BRL_350M"]),
-            "s1_gbdt_400M": _r1(res["shortcuts"]["s1"]["gbdt"]["BRL_400M"]),
-            "s2_main_ols_250M": _r1(res["shortcuts"]["s2"]["main_ols"]["BRL_250M"]),
-            "s2_main_ols_400M": _r1(res["shortcuts"]["s2"]["main_ols"]["BRL_400M"]),
-            "s2_two_way_250M": _r1(res["shortcuts"]["s2"]["two_way"]["BRL_250M"]),
-            "s2_gbdt_250M": _r1(res["shortcuts"]["s2"]["gbdt"]["BRL_250M"]),
-            "s2_gbdt_400M": _r1(res["shortcuts"]["s2"]["gbdt"]["BRL_400M"]),
-            "s2_4yr_250M": _r1(res["shortcuts"]["s2"]["one_fact_4yr_m"]["BRL_250M"]),
-            "s2_4yr_400M": _r1(res["shortcuts"]["s2"]["one_fact_4yr_m"]["BRL_400M"]),
-            "s3_static_300M": _r1(res["shortcuts"]["s3"]["static"]["BRL_300M"]),
-            "s3_static_400M": _r1(res["shortcuts"]["s3"]["static"]["BRL_400M"]),
-            "s3_marginal_300M": _r1(res["shortcuts"]["s3"]["marginal"]["BRL_300M"]),
-            "s3_marginal_400M": _r1(res["shortcuts"]["s3"]["marginal"]["BRL_400M"]),
-            "s3_gbdt_1lag_300M": _r1(res["shortcuts"]["s3"]["gbdt_1lag"]["BRL_300M"]),
-            "s3_gbdt_1lag_400M": _r1(res["shortcuts"]["s3"]["gbdt_1lag"]["BRL_400M"]),
-            "s3_mean_drift_300M": _r1(res["shortcuts"]["s3"]["one_fact_mean_drift"]["BRL_300M"]),
-            "s3_mean_drift_400M": _r1(res["shortcuts"]["s3"]["one_fact_mean_drift"]["BRL_400M"]),
+        "step2": {
+            "S2_NetCarry_Q1_AUD_M": round(s2["carry_aud_m"]["Q1_2027"], 4),
+            "S2_NetCarry_Q2_AUD_M": round(s2["carry_aud_m"]["Q2_2027"], 4),
+            "S2_NetCarry_Q3_AUD_M": round(s2["carry_aud_m"]["Q3_2027"], 4),
+            "S2_NetCarry_Q4_AUD_M": round(s2["carry_aud_m"]["Q4_2027"], 4),
+            "carry_aud_m": {q: round(v, 4) for q, v in s2["carry_aud_m"].items()},
+            "carry_1x_bps": {q: round(v, 2) for q, v in s2["carry_1x_bps"].items()},
+            "band_q1_aud_m": [round(bd["S2_NetCarry_Q1_AUD_M"][0], 4), round(bd["S2_NetCarry_Q1_AUD_M"][1], 4)],
+            "band_q3_aud_m": [round(bd["S2_NetCarry_Q3_AUD_M"][0], 4), round(bd["S2_NetCarry_Q3_AUD_M"][1], 4)],
+            "max_fifo_diff_aud_m": round(s2["max_fifo_diff_aud_m"], 6),
+            "long_45d_pass_rate_pct": round(s2["long_sh_pass_rate"] * 100.0, 2),
+            "long_45d_disqual_rate_pct": round((1.0 - s2["long_sh_pass_rate"]) * 100.0, 2),
+            "short_res_super_share_pct": round(s2["short_res_super_share"] * 100.0, 2),
+            "variants": {k: {q: round(val, 4) for q, val in v.items()} for k, v in s2["variants"]},
+            "shortcuts": {k: {q: round(val, 4) for q, val in v.items()} for k, v in s2["shortcuts"].items()},
+            "components_q": {
+                q: {ck: round(cv, 4) for ck, cv in cvd.items()}
+                for q, cvd in s2["components_q"].items()
+            },
         },
-        "route_irs_3dp": {
-            "drop_S1_350M": _r3(rt["drop_S1"]["ir"]["BRL_350M"]),
-            "drop_S2_250M": _r3(rt["drop_S2"]["ir"]["BRL_250M"]),
-            "drop_S3_300M": _r3(rt["drop_S3"]["ir"]["BRL_300M"]),
-            "reflex_400M": _r3(rt["reflex"]["ir"]["BRL_400M"]),
-            "rigorous_400M": _r3(rt["rigorous_ml"]["ir"]["BRL_400M"]),
-            "direct_400M": _r3(rt["direct"]["ir"]["BRL_400M"]),
+        "step3": {
+            "S3_Vol_Q1": round(s3["vol_q_bps"]["Q1_2027"], 2),
+            "S3_Vol_Q2": round(s3["vol_q_bps"]["Q2_2027"], 2),
+            "S3_Vol_Q3": round(s3["vol_q_bps"]["Q3_2027"], 2),
+            "S3_Vol_Q4": round(s3["vol_q_bps"]["Q4_2027"], 2),
+            "vol_q_bps": {q: round(v, 2) for q, v in s3["vol_q_bps"].items()},
+            "vol_q_aud_bps": {q: round(v, 2) for q, v in s3["vol_q_aud_bps"].items()},
+            "max_src_diff_bps": round(s3["max_src_diff_bps"], 2),
+            "band_q1_bps": [round(bd["S3_Vol_Q1"][0], 2), round(bd["S3_Vol_Q1"][1], 2)],
+            "band_q3_bps": [round(bd["S3_Vol_Q3"][0], 2), round(bd["S3_Vol_Q3"][1], 2)],
+            "target_counts": s3["target_counts"],
+            "est_25_agree": s3["est_25_agree"],
+            "est_25_total": len(s3["est_25"]),
+            "variants": {k: {q: round(val, 2) for q, val in v.items()} for k, v in s3["variants"]},
+            "shortcuts": {k: {q: round(val, 2) for q, val in v.items()} for k, v in s3["shortcuts"].items()},
         },
-        "constants": {
-            "n_funds_total": 80,
-            "n_funds_pension": 45,
-            "n_funds_fia": 15,
-            "n_funds_fim": 20,
-            "n_stocks_s1": 200,
-            "n_stocks_s2": 500,
-            "n_months_s1": 60,
-            "n_months_s2": 48,
-            "n_tiers": 7,
-            "basket_size": 160,
-            "rotated_tickers": 140,
-            "n_bars": 8,
-            "ash_bars": 4,
-            "ash_sessions": 5,
-            "pct_to_bps": 100,
-            "fwd_slope_bps": -110.0,
-            "fwd_rv_pct": 22.0,
-            "slope_diag_cutoff": 70,
-            "n_quintiles": 5,
-            "months_per_quintile": 12,
-            "rubric_rec": 15,
-            "rubric_step": 25,
-            "rubric_if": 10,
-            "rubric_criterion": 12.5,
-            "rubric_reflex": 10,
-            "rubric_two_lost": 35,
-            "rubric_one_lost": 60,
-            "fixed_fee_bps_num": 20000,
-            "margin_250M": round(tt["BRL_250M"]["net_ir"] - 1.0, 3),
-            "shortfall_300M": round(tt["BRL_300M"]["net_ir"] - 1.0, 3),
-            "gbdt_seed": 42,
-            "gbdt_s2_lr": 0.06,
+        "combine": {
+            "golden_call": cb["golden_call"],
+            "golden_q_bps": {q: round(v, 2) for q, v in cb["golden_q_bps"].items()},
+            "lev_q": {q: round(v, 4) for q, v in cb["lev_q"].items()},
+            "fam_q_range_bps": {q: [round(r[0], 2), round(r[1], 2)] for q, r in cb["fam_q_range_bps"].items()},
+            "compounded_fy27_bps": round(cb["compounded_fy27_bps"], 2),
+            "compounded_fy27_pct": round(cb["compounded_fy27_pct"], 2),
+            "compounded_range_bps": [round(cb["compounded_range_bps"][0], 2), round(cb["compounded_range_bps"][1], 2)],
+            "dq_max_diff_bps": round(cb["dq_max_diff_bps"], 2),
+            "dq_max_diff_ceil_bps": math.ceil(cb["dq_max_diff_bps"] * 100.0) / 100.0,
+            "flips": cb["flips"],
+            "n_combo": cb["n_combo"],
+            "lattice": {k: {q: round(v, 2) for q, v in d_.items()} for k, d_ in cb["lattice"].items()},
+            "over": {k: {q: round(v, 2) for q, v in d_.items()} for k, d_ in cb["over"].items()},
+            "routes": {k: {q: round(v, 2) for q, v in d_.items()} for k, d_ in cb["routes"].items()},
+            "one_fact": {k: {q: round(v, 2) for q, v in d_.items()} for k, d_ in cb["one_fact"].items()},
+            "margins_vs_hurdle_bps": {q: round(cb["golden_q_bps"][q] - analysis.HURDLE_QTR_BPS, 2) for q in analysis.QUARTERS_2027},
         },
     }
 
     fig_path = os.path.join(HERE, "figures.json")
-    with open(fig_path, "w", encoding="utf-8") as f:
-        json.dump(res, f, indent=2)
-        f.write("\n")
+    with open(fig_path, "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(figures, fh, indent=2)
+        fh.write("\n")
 
-    # Build effort.json (strictly synchronized with DESIGN_NOTE.md R1..R5)
-    def _dial_label(d):
-        return d.replace("_", " ")
-
-    gold_ans = "BRL 250M"
-    reflex_ans = _dial_label(rt["reflex"]["dial"])
-    rig_ans = _dial_label(rt["rigorous_ml"]["dial"])
-    d1_ans = _dial_label(rt["drop_S1"]["dial"])
-    d2_ans = _dial_label(rt["drop_S2"]["dial"])
-    d3_ans = _dial_label(rt["drop_S3"]["dial"])
-    a1_ans = _dial_label(rt["drop_S2_S3"]["dial"])   # S1 fixed alone on reflex
-    a2_ans = _dial_label(rt["drop_S1_S3"]["dial"])   # S2 fixed alone on reflex
-    a3_ans = _dial_label(rt["drop_S1_S2"]["dial"])   # S3 fixed alone on reflex
-
-    gf_list = [{"name": vr["label"], "answer": _dial_label(vr["dial"])} for vr in res["valid_routes"]]
-    perturbs = []
-    for label, m1, m2, m3 in [
-        ("Step 1 Active Vol +5%", 1.05, 1.0, 1.0),
-        ("Step 1 Active Vol -5%", 0.95, 1.0, 1.0),
-        ("Step 2 Adverse Selection +10%", 1.0, 1.10, 1.0),
-        ("Step 2 Adverse Selection -10%", 1.0, 0.90, 1.0),
-        ("Step 3 Unfilled Drag +10%", 1.0, 1.0, 1.10),
-        ("Step 3 Unfilled Drag -10%", 1.0, 1.0, 0.90),
-    ]:
-        ir_p = {
-            m: core.net_ir_formula(
-                tt[m]["s1_active_vol_bps"] * m1,
-                tt[m]["s2_adv_sel_bps"] * m2,
-                tt[m]["s3_unfill_bps"] * m3,
-                m,
-            )
-            for m in core.MEMBERS
-        }
-        perturbs.append({"input": label, "answer": _dial_label(core.dial_from_irs(ir_p))})
+    # 2. effort.json (v6 rubric schema checked by .claude/skills/stumping/effort.py --check-note)
+    golden_call = cb["golden_call"]
+    reflex_call = _call_of(cb["lattice"]["S1+S2+S3"])
 
     effort = {
         "rubric": "v6",
-        "weights": {"recommendation": 15, "steps": 75, "instruction": 10},
         "steps": {
-            "Step1": {"title": "CVM peer-fund flow-weighted co-ownership fragility 2027 active volatility (bps/yr)", "hard": True, "share": 25.0},
-            "Step2": {"title": "B3 BTC lending-imbalance three-way 2027 adverse-selection drag (bps/yr)", "hard": True, "share": 25.0},
-            "Step3": {"title": "Intraday resting-book reservoir replay 2027 unfilled-order drag (bps/yr)", "hard": True, "share": 25.0},
+            "Step1": {
+                "title": "Reconciled 1.0x AUD capital-trading alpha via ASX CDI share-ratio linkage, RBA FX translation, local-currency fills, takeover cash exits, and monthly NAV closure",
+                "hard": True,
+                "share": 25.0,
+            },
+            "Step2": {
+                "title": "Contractual quarterly seasonal net franking-credit and manufactured-dividend carry (pure AUD M/qtr) under statutory split-aware cum-dividend ATO 45-day FIFO rule and resident-super lender domicile",
+                "hard": True,
+                "share": 25.0,
+            },
+            "Step3": {
+                "title": "FY2027 target-portfolio quarterly 1.0x active strategy volatility pricing scheduled GICS sector tilts across the split-adjusted 5-year ASX equity return matrix",
+                "hard": True,
+                "share": 25.0,
+            },
         },
         "results": [
             {
                 "id": "R1",
-                "name": "Archive conformance and scoping",
-                "graded_as": "IF (hygiene prerequisite, non-deciding)",
-                "figure": "r1_archive_conformance",
+                "name": "Conformed 2022-2026 Bennelong ASX unified single-fund operations warehouse excluding 3 Australian non-equity distractors",
+                "graded_as": "Instruction following",
+                "figure": "R1_fills",
                 "depends": [],
-                "precedent": ["R01", "R02"],
-                "golden": res["r1_archive_conformance"],
-                "bands": {
-                    "cvm_final_audited_rows": [4800, 4800],
-                    "fills_pct_harmonized": [res["counts"]["n_fills_pct_scaled"], res["counts"]["n_fills_pct_scaled"]],
-                    "book_regular_rows": [res["counts"]["n_book_regular_rows"], res["counts"]["n_book_regular_rows"]],
-                    "ticker_migrations": [12, 12],
-                },
+                "independent": "Direct active-file scope filtering per ic_year_end_minutes_2026_12.txt",
+                "golden": cnt["fills"],
+                "band": [cnt["fills"], cnt["fills"]],
+                "partly": [cnt["fills"] - 10, cnt["fills"] + 10],
                 "passes": {
-                    "quick": {
-                        "cvm_final_audited_rows": res["counts"]["n_cvm_total_lines"],
-                        "fills_pct_harmonized": 0,
-                        "book_regular_rows": res["counts"]["n_book_total_rows"],
-                        "ticker_migrations": 0,
-                    },
-                    "careful": res["r1_archive_conformance"],
-                    "thorough": res["r1_archive_conformance"],
+                    "quick": 0,
+                    "careful": cnt["fills"],
+                    "thorough": cnt["fills"],
                 },
             },
             {
                 "id": "R2",
-                "name": "Step 1 CVM flow-fragility 2027 active vol",
-                "graded_as": "Step 1 result",
+                "name": "Reconciled 1.0x AUD capital-trading alpha (bps/qtr)",
+                "graded_as": "Supplementary Question 1",
                 "step": "Step1",
-                "figure": "r2_step1_active_vol",
+                "figure": "S1_CapAlpha_Qtr",
                 "depends": ["R1"],
-                "independent": "pinheiros_mandate_backtest_2022_2026.db, cvm_peer_fund_disclosures_2022_2026.ndjson, b3_macro_di1_ibov_2022_2026.tsv",
-                "precedent": ["L107"],
-                "golden": res["r2_step1_active_vol"],
-                "bands": {
-                    "BRL_350M": [_r1(gb["S1_Vol_350M"]["band_lo"]), _r1(gb["S1_Vol_350M"]["band_hi"])],
-                    "BRL_400M": [_r1(gb["S1_Vol_400M"]["band_lo"]), _r1(gb["S1_Vol_400M"]["band_hi"])],
-                },
+                "independent": "Bottom-up AUD holdings, CDI ratios, daily RBA FX, local fills, takeovers, and 60-month NAV closure",
+                "golden": figures["step1"]["S1_CapAlpha_Qtr"],
+                "band": figures["step1"]["band_alpha_q_bps"],
+                "partly": [round(figures["step1"]["S1_CapAlpha_Qtr"] - 15.0, 2), round(figures["step1"]["S1_CapAlpha_Qtr"] + 15.0, 2)],
+                "precedent": ["L01", "L11"],
                 "passes": {
-                    "quick": {
-                        "BRL_350M": _r1(res["shortcuts"]["s1"]["rolling_2026"]["BRL_350M"]),
-                        "BRL_400M": _r1(res["shortcuts"]["s1"]["rolling_2026"]["BRL_400M"]),
-                    },
-                    "careful": {
-                        "BRL_350M": _r1(res["shortcuts"]["s1"]["gbdt"]["BRL_350M"]),
-                        "BRL_400M": _r1(res["shortcuts"]["s1"]["gbdt"]["BRL_400M"]),
-                    },
-                    "thorough": res["r2_step1_active_vol"],
+                    "quick": figures["step1"]["shortcuts"]["signal_backtest"]["alpha_q_bps"],
+                    "careful": figures["step1"]["shortcuts"]["raw_levered_cap"]["alpha_q_bps"],
+                    "thorough": figures["step1"]["S1_CapAlpha_Qtr"],
                 },
             },
             {
                 "id": "R3",
-                "name": "Step 2 B3 BTC three-way 2027 adverse selection",
-                "graded_as": "Step 2 result",
+                "name": "Contractual Q3 seasonal net franking-credit and manufactured-dividend carry (pure AUD M/qtr)",
+                "graded_as": "Supplementary Question 2",
                 "step": "Step2",
-                "figure": "r3_step2_adverse_selection",
+                "figure": "S2_NetCarry_Q3_AUD_M",
                 "depends": ["R1"],
-                "independent": "b3_institutional_fills_2023_2026.csv, b3_btc_securities_lending_2023_2026.tsv, b3_macro_di1_ibov_2022_2026.tsv",
-                "precedent": ["L130"],
-                "golden": res["r3_step2_adverse_selection"],
-                "bands": {
-                    "BRL_250M": [_r1(gb["S2_AdvSel_250M"]["band_lo"]), _r1(gb["S2_AdvSel_250M"]["band_hi"])],
-                    "BRL_400M": [_r1(gb["S2_AdvSel_400M"]["band_lo"]), _r1(gb["S2_AdvSel_400M"]["band_hi"])],
-                },
+                "independent": "Pure-AUD statutory s.160APHO split-aware FIFO tax-lot replay, 92 sector-ETF hedge windows, and prime-broker lender domicile (0.0000% Step 1 dependence)",
+                "golden": figures["step2"]["S2_NetCarry_Q3_AUD_M"],
+                "band": figures["step2"]["band_q3_aud_m"],
+                "partly": [round(figures["step2"]["S2_NetCarry_Q3_AUD_M"] - 0.12, 4), round(figures["step2"]["S2_NetCarry_Q3_AUD_M"] + 0.12, 4)],
+                "precedent": ["L08", "L11"],
                 "passes": {
-                    "quick": {
-                        "BRL_250M": _r1(res["shortcuts"]["s2"]["main_ols"]["BRL_250M"]),
-                        "BRL_400M": _r1(res["shortcuts"]["s2"]["main_ols"]["BRL_400M"]),
-                    },
-                    "careful": {
-                        "BRL_250M": _r1(res["shortcuts"]["s2"]["gbdt"]["BRL_250M"]),
-                        "BRL_400M": _r1(res["shortcuts"]["s2"]["gbdt"]["BRL_400M"]),
-                    },
-                    "thorough": res["r3_step2_adverse_selection"],
+                    "quick": figures["step2"]["shortcuts"]["symmetric_gross_frank"]["Q3_2027"],
+                    "careful": figures["step2"]["shortcuts"]["cash_only"]["Q3_2027"],
+                    "thorough": figures["step2"]["S2_NetCarry_Q3_AUD_M"],
                 },
             },
             {
                 "id": "R4",
-                "name": "Step 3 Intraday reservoir 2027 unfilled drag",
-                "graded_as": "Step 3 result",
+                "name": "FY2027 Q1 target-portfolio 63-session quarterly 1.0x active strategy volatility (bps/qtr)",
+                "graded_as": "Supplementary Question 3",
                 "step": "Step3",
-                "figure": "r4_step3_unfilled_drag",
+                "figure": "S3_Vol_Q1",
                 "depends": ["R1"],
-                "independent": "b3_intraday_resting_book_2022_2026.csv, pinheiros_2027_capacity_plan.xlsx",
-                "precedent": ["L122"],
-                "golden": res["r4_step3_unfilled_drag"],
-                "bands": {
-                    "BRL_300M": [_r1(gb["S3_Unfill_300M"]["band_lo"]), _r1(gb["S3_Unfill_300M"]["band_hi"])],
-                    "BRL_400M": [_r1(gb["S3_Unfill_400M"]["band_lo"]), _r1(gb["S3_Unfill_400M"]["band_hi"])],
-                },
+                "independent": "Split-adjusted 5-year ASX daily stock return replay over approved bennelong_fy2027_target_weights.csv",
+                "golden": figures["step3"]["S3_Vol_Q1"],
+                "band": figures["step3"]["band_q1_bps"],
+                "partly": [round(figures["step3"]["S3_Vol_Q1"] - 25.0, 2), round(figures["step3"]["S3_Vol_Q1"] + 25.0, 2)],
+                "precedent": ["L58", "L08"],
                 "passes": {
-                    "quick": {
-                        "BRL_300M": _r1(res["shortcuts"]["s3"]["marginal"]["BRL_300M"]),
-                        "BRL_400M": _r1(res["shortcuts"]["s3"]["marginal"]["BRL_400M"]),
-                    },
-                    "careful": {
-                        "BRL_300M": _r1(res["shortcuts"]["s3"]["gbdt_1lag"]["BRL_300M"]),
-                        "BRL_400M": _r1(res["shortcuts"]["s3"]["gbdt_1lag"]["BRL_400M"]),
-                    },
-                    "thorough": res["r4_step3_unfilled_drag"],
+                    "quick": figures["step3"]["shortcuts"]["hist_5yr"]["Q1_2027"],
+                    "careful": figures["step3"]["shortcuts"]["hist_by_q"]["Q1_2027"],
+                    "thorough": figures["step3"]["S3_Vol_Q1"],
                 },
             },
             {
                 "id": "R5",
-                "name": "CY 2027 Net IR curve and BRL 250M ceiling",
+                "name": "FY2027 quarterly performance-fee hurdle clearance set (>= +195.0 bps/qtr)",
                 "graded_as": "Recommendation",
-                "figure": "r5_capacity_ceiling_call",
+                "figure": "golden_call",
                 "depends": ["R2", "R3", "R4"],
-                "precedent": ["L107", "L122", "L130"],
-                "golden": gold_ans,
+                "independent": "",
+                "golden": golden_call,
+                "precedent": ["L11", "L01"],
                 "passes": {
-                    "quick": reflex_ans,
-                    "careful": rig_ans,
-                    "thorough": gold_ans,
+                    "quick": _call_of(cb["routes"]["direct"]),
+                    "careful": reflex_call,
+                    "thorough": golden_call,
                 },
             },
         ],
         "hints": [
-            {"sentence": "Portfolio active volatility depends on Greenwood-Thesmar flow-weighted peer-fund co-ownership fragility in the CVM disclosures.", "rescues": ["R2"]},
-            {"sentence": "Post-fill adverse selection depends on a three-way interaction with stock-level B3 BTC securities-lending margin balances.", "rescues": ["R3"]},
-            {"sentence": "Consecutive intraday order waves deplete a daily-reset resting-book liquidity reservoir and amplify convex excess-demand drift.", "rescues": ["R4"]},
-        ],
-        "routes": [
-            {"name": "golden (all 3 independent open steps)", "answer": gold_ans, "golden": True},
-            {"name": "reflex (rolling_2026 + main_ols + marginal)", "answer": reflex_ans},
-            {"name": "rigorous ML (s1_gbdt + raw_btc_gbdt + lag1_gbdt)", "answer": rig_ans},
-            {"name": "Step 1 lost alone", "answer": d1_ans},
-            {"name": "Step 2 lost alone", "answer": d2_ans},
-            {"name": "Step 3 lost alone", "answer": d3_ans},
+            {
+                "sentence": "Translate home-exchange prices and local fills via ASX CDI share-conversion ratios and daily RBA FX rates while normalizing capital P&L by deployed 1.0x capital to close monthly Fund Admin NAV.",
+                "rescues": ["R2"],
+            },
+            {
+                "sentence": "Replay split-aware cum-dividend FIFO tax lots under ATO ITAA 1997 s.207-145 / s.160APHO deducting sector-ETF hedge overlaps alongside AU_RESIDENT_SUPER manufactured franking.",
+                "rescues": ["R3"],
+            },
+            {
+                "sentence": "Price FY2027 quarterly active volatility directly from the filed FY2027 quarterly target portfolios over split-adjusted 5-year ASX stock returns instead of historical sector-neutral strategy volatility.",
+                "rescues": ["R4"],
+            },
         ],
         "forcing": {
             "kind": "set",
-            "golden_family": gf_list,
-            "shortcuts": [
-                {"name": "Step 1 CVM flow-fragility dropped", "answer": d1_ans},
-                {"name": "Step 2 B3 BTC parity dropped", "answer": d2_ans},
-                {"name": "Step 3 reservoir replay dropped", "answer": d3_ans},
+            "golden_family": [
+                {"name": "Bottom-up mean + pure-AUD mean + local replay SD (golden)", "answer": golden_call},
+                {"name": "Geom daily + pure-AUD median + AUD replay SD", "answer": _call_of(analysis.combine_traj(s1["variants"][1][1], s2["variants"][1][1], s3["variants"][1][1]))},
+                {"name": "Cap-weighted + pure-AUD trim20 + Ledoit-Wolf shrinkage", "answer": _call_of(analysis.combine_traj(s1["variants"][3][1], s2["variants"][2][1], s3["variants"][4][1]))},
+                {"name": "Avg deployed denom + pure-AUD winsor10 + 8-sector factor model", "answer": _call_of(analysis.combine_traj(s1["variants"][5][1], s2["variants"][3][1], s3["variants"][6][1]))},
+                {"name": "Daily scaled + pure-AUD EWMA 0.85 + AUD total-return replay", "answer": _call_of(analysis.combine_traj(s1["variants"][2][1], s2["variants"][6][1], s3["variants"][11][1]))},
             ],
-            "perturbations": perturbs,
+            "perturbations": [
+                {"input": "RBA FX +10 bps timing shift", "answer": _call_of(analysis.combine_traj(s1["variants"][7][1], s2["carry_aud_m"], s3["vol_q_bps"]))},
+                {"input": "RBA FX -10 bps timing shift", "answer": _call_of(analysis.combine_traj(s1["variants"][8][1], s2["carry_aud_m"], s3["vol_q_bps"]))},
+                {"input": "Top-down monthly NAV bridge dual (245.11 bps)", "answer": _call_of(analysis.combine_traj({"alpha_q_bps": s1["topdown_dual_bps"], "mean_dep_m": s1["mean_dep_m"]}, s2["carry_aud_m"], s3["vol_q_bps"]))},
+                {"input": "Quarterly D_q Combine normalization vs D_bar_1x", "answer": _call_of(cb["r_dq_bps"])},
+                {"input": "AUD total-return volatility replay", "answer": _call_of(analysis.combine_traj(s1["variants"][0][1], s2["carry_aud_m"], s3["variants"][11][1]))},
+            ],
         },
         "factorial": {
-            "golden_answer": gold_ans,
-            "reflex_route": {"answer": reflex_ans},
+            "golden_answer": golden_call,
+            "reflex_route": {"answer": reflex_call},
             "judgments": [
                 {
-                    "id": "S1",
+                    "id": "J1",
+                    "name": "Step 1: Bottom-up ASX CDI / RBA FX / local-fill / takeover 1.0x capital alpha closing monthly NAV",
                     "kind": "stump",
                     "step": "Step1",
-                    "name": "CVM peer-fund redemption-flow-weighted co-ownership fragility variance (cvm_coownership_flow_fragility_variance)",
-                    "precedent": ["L107"],
-                    "dropped": {"answer": d1_ans, "results_moved": ["R2"]},
-                    "alone": {"answer": a1_ans, "results_rescued": ["R2"]},
+                    "precedent": ["L01", "L11"],
+                    "dropped": {"answer": _call_of(cb["lattice"]["S1"]), "results_moved": ["R2"]},
+                    "alone": {"answer": _call_of(cb["lattice"]["S2+S3"]), "results_rescued": ["R2"]},
                 },
                 {
-                    "id": "S2",
+                    "id": "J2",
+                    "name": "Step 2: Pure-AUD statutory s.160APHO split-aware FIFO 45-clear-day & resident-super lender domicile",
                     "kind": "stump",
                     "step": "Step2",
-                    "name": "zero-marginal three-way B3 BTC lending adverse-selection parity (exposure_seen_only_in_linked_record)",
-                    "precedent": ["L130"],
-                    "dropped": {"answer": d2_ans, "results_moved": ["R3"]},
-                    "alone": {"answer": a2_ans, "results_rescued": ["R3"]},
+                    "precedent": ["L08", "L11"],
+                    "dropped": {"answer": _call_of(cb["lattice"]["S2"]), "results_moved": ["R3"]},
+                    "alone": {"answer": _call_of(cb["lattice"]["S1+S3"]), "results_rescued": ["R3"]},
                 },
                 {
-                    "id": "S3",
+                    "id": "J3",
+                    "name": "Step 3: Split-adjusted FY2027 target-portfolio active volatility replay over 5-year ASX stock returns",
                     "kind": "stump",
                     "step": "Step3",
-                    "name": "intraday multi-bar resting-book liquidity reservoir replay (device_setting_replay)",
-                    "precedent": ["L122"],
-                    "dropped": {"answer": d3_ans, "results_moved": ["R4"]},
-                    "alone": {"answer": a3_ans, "results_rescued": ["R4"]},
+                    "precedent": ["L08", "L28"],
+                    "dropped": {"answer": _call_of(cb["lattice"]["S3"]), "results_moved": ["R4"]},
+                    "alone": {"answer": _call_of(cb["lattice"]["S1+S2"]), "results_rescued": ["R4"]},
                 },
                 {
-                    "id": "R0",
+                    "id": "J4",
+                    "name": "Exclude 3 unlabelled Australian non-equity distractors per IC minutes",
                     "kind": "reflex",
-                    "name": "CVM final audited vintage filtering, mid-2024 PUMA PCT->BPS unit cutover, 12 B3 ticker migrations, Ash Wednesday half-sessions, and non-equity distractor exclusions",
-                    "precedent": ["R01", "R02"],
+                    "precedent": ["R01"],
                 },
             ],
+            "pairs": [
+                {"steps": ["Step1", "Step2"], "answer": _call_of(cb["lattice"]["S1+S2"])},
+                {"steps": ["Step1", "Step3"], "answer": _call_of(cb["lattice"]["S1+S3"])},
+                {"steps": ["Step2", "Step3"], "answer": _call_of(cb["lattice"]["S2+S3"])},
+            ],
         },
-        "v6_rubric": {
-            "recommendation": 15.0,
-            "independent_steps": {"Step1": 25.0, "Step2": 25.0, "Step3": 25.0},
-            "instruction_following": 10.0,
-            "pair_estimate": 10.0,
-        },
+        "routes": [
+            {"name": "Golden (bottom-up 1.0x CDI/FX NAV closure + pure-AUD s.160APHO FIFO/domicile + FY2027 target-portfolio vol)", "answer": golden_call, "golden": True},
+            {"name": "Step 1 dropped (raw levered capital P&L over Base Capital)", "answer": _call_of(cb["lattice"]["S1"])},
+            {"name": "Step 2 dropped (cash-only dividend carry)", "answer": _call_of(cb["lattice"]["S2"])},
+            {"name": "Step 3 dropped (2022-2026 sector-neutral seasonal strategy vol)", "answer": _call_of(cb["lattice"]["S3"])},
+            {"name": "Rigorous standard (monthly NAV + fee + stock-avg 45d + 10-lag GBDT)", "answer": _call_of(cb["routes"]["rigorous"])},
+            {"name": "Direct shortcut (signal archive + symmetric franking + 5yr historical vol)", "answer": _call_of(cb["routes"]["direct"])},
+            {"name": "Over-corrected hedge route", "answer": _call_of(cb["routes"]["hedge"])},
+        ],
+        "weights": {"recommendation": 15.0, "steps": 75.0, "instruction": 10.0},
     }
 
     eff_path = os.path.join(HERE, "effort.json")
-    with open(eff_path, "w", encoding="utf-8") as f:
-        json.dump(effort, f, indent=2)
-        f.write("\n")
-    print(f"Wrote figures.json and effort.json cleanly. Call={gold_ans}")
-    return res
+    with open(eff_path, "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(effort, fh, indent=2)
+        fh.write("\n")
+
+    return res, figures, effort
 
 
 if __name__ == "__main__":
-    compute_all()
+    res, figs, eff = write_results()
+    print(f"Wrote figures.json and effort.json | Call={figs['combine']['golden_call']} | Flips={figs['combine']['flips']}/1728")
