@@ -1,102 +1,102 @@
 {
   "task": "dr_task2",
   "project": "sulfur",
-  "architecture": "v6",
+  "architecture": "v7",
   "architecture_spent": false,
   "drawn": "2026-12-18",
-  "slot_note": "Murray-Murrumbidgee Basin Environmental Integrity Commission (MMBEIC, Australia) statutory 2027 facility throughput curtailment schedule across five industrial catchment facilities (Burrinjuck Reach, Wagga Alluvium, Lachlan Bend, Ovens Terrace, Goulburn Weir): per-facility dial_or_cap_setting via policy_dial_or_rule_optimization combining Invariant Causal Prediction (ICP) diffuse excess loads (t/yr), Proximal Double Negative-Control Bridge unmitigated operational loads (t/yr), and Robins Sequential G-Formula / IPTW MSM continuous surge-mitigation residual escape fractions (%).",
+  "slot_note": "Ise-Mikawa Coastal Airshed and Bay Integrity Bureau (IMCABIB, Aichi and Mie Prefectures, Japan) FY2027 sulfur-equivalent exceedance root-cause bridge and statutory action designation across three regulated source sectors (Maritime Port Auxiliary Operations, Off-Site Brine Recovery Network, Thermal Smelter and Refinery Stack Plumes): ranked_causes_bridge via root_cause_reconciled_bridge combining nonlinear-dispersion Pearl front-door causal mediation, fuzzy regression kink abatement identification, and coupled facility-processor closed-loop secondary-reagent recycling reconciliation.",
   "domain": "physical-environmental-sciences",
   "subdomain": "environmental-monitoring-exceedance",
-  "niche": "river-basin industrial catchment compliance curtailment cap setting combining invariant causal baseline pruning against anti-causal downstream sonde telemetry, proximal double negative-control causal bridging under unmeasured atmospheric stagnation, and Robins sequential g-identification under collider-mediated time-varying surge mitigation feedback",
+  "niche": "coastal industrial bay sulfur-equivalent exceedance root-cause bridge combining nonlinear-dispersion front-door causal mediation across sealed flue stacks, fuzzy regression kink identification at a continuous tiered port shore-power rebate threshold, and closed-loop facility-processor material-flow origin attribution across commercial secondary-reagent recycling loops",
   "objective": "anomaly-detection",
-  "shape": "06",
-  "decision_type": "schedule_or_sequence",
-  "answer_unit": "rate_or_share",
-  "answer": "Set 2027 statutory facility throughput curtailment caps under Compliance Order MMB-2027-11 at Burrinjuck Reach 30% Cap (break-even 25.66%), Wagga Alluvium 20% Cap (15.37%), Lachlan Bend 40% Cap (35.50%), Ovens Terrace 20% Cap (13.64%), and Goulburn Weir 30% Cap (25.13%).",
-  "answer_source": "generator/core.py (CORE PASS level 5, 5/5 seeds invariant; minimum discrete notch c*_i in {0%, 10%, 20%, 30%, 40%, 50%, Full Suspension} satisfying L_net_i(c_i) = (r_res_i / 100) * (D_amb_i + (1 - c_i / 100) * F_0_i) <= L_cap_i)",
+  "shape": "03",
+  "decision_type": "root_cause_named",
+  "answer_unit": "named_option",
+  "answer": "Designate Maritime Port Auxiliary Operations as the FY2027 Primary Enforcement Lead (Primary Enforcement Order, Rank 1), ahead of Off-Site Brine Recovery Network (Mandatory Abatement Plan, Rank 2) and Thermal Smelter and Refinery Stack Plumes (Mandatory Abatement Plan, Rank 3), rejecting Thermal Stack Plumes and Off-Site Brine Recovery as lead.",
+  "answer_source": "generator/core.py (CORE PASS level 5, 5/5 cross-seed invariance, 0/5,184 Cartesian flips across 3 seeds)",
   "gap": [
-    "time",
-    "objective"
+    "rule",
+    "population"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
+    "G11",
     "G3",
-    "G14",
-    "G15"
+    "G18"
   ],
-  "gate_g": "binding_constraint",
+  "gate_g": "method_or_model_selection",
   "calibration_form": "none",
-  "stump_strategy": "causal_design",
+  "stump_strategy": "other",
   "decisive_rule_filed": true,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "operations_log",
+  "context_artifact": "register",
   "stump_class": "analytical",
-  "analyst_test": "A careful data scientist who harmonizes units, timestamps, and QA flags across all twelve basin files still includes downstream conductivity and optical absorbance sondes that win both 5-fold CV and Leave-One-Station-Out GroupKFold CV on healthy reference catchments (erasing 60% of diffuse excess load), fits high-R-squared direct OLS/HistGBT regressions controlling for dissolved silica and regional NEM dispatch (or naive 2SLS using dispatch as an instrument, violating exclusion and overstating load by +295%), and conditions on intermediate weekly surge telemetry in R-squared 0.96 regressions or HistGBT models (inflating residual escape from 50% to 62% via collider bias), assigning 0% Cap across all five facilities and scoring 10/100.",
-  "domain_test": "Only invariant causal baseline feature pruning verified by cross-station residual invariance ANOVA and daily lead-lag Granger asymmetry, proximal double negative-control outcome/treatment bridging verified by dispatch-residual orthogonality, and Robins sequential g-formula / stabilized IPTW MSM / SNMM g-estimation under dynamic surge-mitigation feedback break the three CV-winning statistical illusions; replacing river-basin solute telemetry, stagnation-confounded facility seepage, and episodic multi-week mitigation archives with generic business series breaks the domain-specific causal structure.",
+  "analyst_test": "A careful analyst who harmonizes JST/UTC timestamps, wet-to-dry flue units, calibration-zero flags, and cross-file keys across all twelve basin records still drops sealed-stack CEMS readings as a post-activity mediator (inflating thermal stack burden from 61.3 to 185.8 t S-eq/yr under direct OLS or 144.1 under downwind-offplume DiD), fits spline/GAM or tree regressions that absorb the 2023 port rebate slope kink into smooth controls (crushing port auxiliary burden from 163.8 to 53.8 t S-eq/yr), and solves a processor-only waste-manifest absorbing chain that closes every recovery hub to 0.000 t while omitting commercial secondary-reagent return deliveries (inflating brine recovery burden from 94.6 to 231.3 t S-eq/yr), inverting the lead enforcement target and scoring 10/100.",
+  "domain_test": "Only nonlinear-dispersion front-door integration through sealed CEMS stacks verified by off-plume zero-plume checks and exogenous feedstock sulfur-grade batches, local-polynomial fuzzy regression kink estimation at the continuous port shore-power rebate threshold verified against pre-2023 zero-kink call logs, and coupled facility-processor closed-loop mass-balance inversion linking hazardous waste manifests with commercial regenerated-reagent supply ledgers recover the true coastal exceedance ranking; replacing atmospheric dispersion, port shore-power tariff kinks, and recirculated neutralization brine with generic corporate metrics breaks the physical conservation and causal identification structure.",
   "layer2_family": "estimand_identification",
-  "layer2_pattern": "own:icp_anticausal_proximal_bridge_robins_gformula",
+  "layer2_pattern": "own:front_door_rkd_closed_loop_reagent_bridge",
   "layer1": [
-    "mg/L-to-ug/L trace solute conversion, exact first-Sunday NSW/VIC AEST/AEDT-to-UTC timestamp alignment, and SENSOR_DRIFT QA flag removal on daily catchment telemetry",
-    "lbs-to-kg perimeter load conversion, natural (facility_code, utc_timestamp) multi-archive joins, and MAINT_BYPASS shift exclusion on 12-hour operational and perimeter seepage archives",
-    "decimal-fraction-to-percent escape normalization and SENSOR_FAULT episode exclusion in the multi-stage non-overlapping sub-cell surge mitigation SQLite database",
-    "domain-native unlabelled non-CSV distractors (basin_irrigation_allocations_2026.xlsx and river_lock_maintenance_log_2026.txt)"
+    "JST (UTC+9) to UTC alignment, CAL_ZERO and SPAN_CHECK analyzer flag exclusion, and mg/Nm3-to-kg/block CEMS mass conversion on hourly smelter and corridor telemetry",
+    "pre-2023 vs 2023-2026 port call vintage alignment, berth-zone unit standardization, and MAINTENANCE_HOLD call exclusion on commercial maritime berth logs",
+    "m3-by-concentration mass conversion across tab-separated waste manifests and NDJSON commercial secondary-reagent deliveries reconciled against annual opening and closing tank gauges",
+    "domain-native unlabelled non-CSV distractors (ise_bay_fishery_catch_landings_2025_2026.xlsx and prefectural_coastal_ferry_timetables_2026.txt)"
   ],
-  "stakeholder_role": "Chief Basin Compliance Commissioner",
-  "role_family": "compliance_or_audit",
-  "scoring_unit": "take-rate on flow",
+  "stakeholder_role": "Chief Environmental Attribution Scientist",
+  "role_family": "research_desk",
+  "scoring_unit": "per active unit per period",
   "spine": {
-    "file": "reference_catchment_daily_telemetry_2021_2026.csv",
-    "rows": 26692,
-    "entity": "one row is one daily hydrological, water-quality, and downstream sonde monitoring observation across twelve unimpacted Murray-Murrumbidgee reference catchments",
-    "grain": "station_id x obs_date_utc",
-    "source": "synthetic"
+    "file": "airshed_stack_and_corridor_hourly_2022_2026.csv",
+    "rows": 33266,
+    "entity": "one row is one 4-hour industrial complex furnace, sealed-stack CEMS, meteorology, and downwind corridor compliance monitoring block across three coastal Ise-Mikawa complexes",
+    "grain": "complex_code x block_utc",
+    "source": "process_mirror: calibrated to public Japan MoE atmospheric airshed, MLIT port vessel call, and JWNET industrial waste-recovery operational benchmarks"
   },
-  "forum": "council_or_assembly",
-  "forcing_event": "statutory_or_regulatory_filing",
-  "org_family": "government_agency",
+  "forum": "minister_or_cabinet",
+  "forcing_event": "vote_or_meeting",
+  "org_family": "local_government",
   "world": {
-    "geography": "Australia",
-    "currency": "AUD",
-    "org_type": "interstate river-basin environmental integrity and statutory compliance commission",
+    "geography": "Japan (Aichi and Mie Prefectures: Ise-Mikawa Bay)",
+    "currency": "JPY",
+    "org_type": "joint prefectural-municipal coastal airshed and bay environmental monitoring bureau",
     "invented_names": [
-      "Murray-Murrumbidgee Basin Environmental Integrity Commission",
-      "Burrinjuck Reach",
-      "Wagga Alluvium",
-      "Lachlan Bend",
-      "Ovens Terrace",
-      "Goulburn Weir"
+      "Ise-Mikawa Coastal Airshed and Bay Integrity Bureau",
+      "Yokkaichi North Smelter",
+      "Chita Bay Refinery",
+      "Kinuura Calcining Works",
+      "Nagoya West Pier",
+      "Yokkaichi Container Basin",
+      "Mikawa Bulk Wharf"
     ],
     "people": [
-      "Elizabeth Keller",
-      "Dennis Wells",
-      "Colton Price",
-      "Robert Benton"
+      "Satoshi Kobayashi",
+      "Yumi Morimoto",
+      "Keiko Sakamoto",
+      "Taro Nishimura"
     ]
   },
   "deliverables": [
-    "corridor_curtailment_schedule_2027.csv",
-    "corridor_anomaly_audit_2027.xlsx",
-    "corridor_commission_briefing_2027.pptx"
+    "imcabib_fy2027_exceedance_bridge.xlsx",
+    "imcabib_fy2027_enforcement_brief.pptx"
   ],
   "opening_move": "question-first",
-  "question_form": "what",
-  "driver": "Three orthogonal causal-inference and statistical-learning traps on disjoint river-basin monitoring networks (anti-causal downstream sonde contamination that beats causal predictors on both 5-fold random CV and Leave-One-Station-Out GroupKFold CV while absorbing 58% of ambient excess anomalies, unmeasured atmospheric stagnation confounding facility throughput and perimeter load where dual proxies fail both direct control and naive IV exclusion, and pure collider-mediated time-varying operational feedback during 4-week surge mitigation episodes where L_t-conditioned regressions hit R-squared 0.95 while inflating residual escape via collider stratification) combine nonlinearly in a per-facility statutory compliance cap equation with zero per-step baselines, causing standard ML, regression, and naive IV routes to assign 0% Cap across all five facilities instead of the governing 30/20/40/20/30% schedule.",
-  "driver_concrete": "Each Murray-Murrumbidgee industrial catchment facility requires its minimum discrete 2027 statutory throughput curtailment cap (0% to 50% or Full Suspension) so post-mitigation net corridor discharge stays at or below its facility license ceiling; full-feature CV-winning OLS/HistGBT ambient models, direct silica-and-dispatch OLS/HistGBT or naive 2SLS operational models, and L_t-conditioned OLS/HistGBT or baseline-IPW mitigation models all pass standard predictive CV and residual checks cleanly while misclassifying every facility and scoring 10/100.",
-  "stump": "Every standard regression, gradient-boosted ML, and naive IV route misses all three independent causal steps and scores 10/100 by assigning 0% Cap (or Full Suspension on naive unadjusted routes) instead of Burrinjuck 30%, Wagga 20%, Lachlan 40%, Ovens 20%, Goulburn 30%: full-feature sonde models crush causal models on both 5-fold CV and GroupKFold CV while cutting diffuse ambient excess by 58%, direct proxy OLS/HistGBT hits R-squared 0.85 while cutting unmitigated operational load by 48% (and naive 2SLS overshoots by +200%), and L_t-conditioned OLS/HistGBT hits R-squared 0.95 while inflating continuous-mitigation residual escape from 51% to 66%.",
-  "answer_shape": "schedule-capacity",
-  "weight": "hard-to-measure",
+  "question_form": "which",
+  "driver": "Bridging one coastal basin's anomalous sulfur-equivalent exceedance burden across three heterogeneous operational source sectors fails under every standard attribution, flexible curve-fitting, and single-ledger mass-balance route: direct industrial throughput regressions and cross-wind differences ignore sealed-stack front-door mediation under coastal stagnation confounding, smooth spline and tree regressions absorb a continuous tiered port shore-power rebate slope kink into flexible controls while leaving fleet-efficiency confounding intact, and processor-only waste-manifest absorbing chains close every recovery hub to zero residual while misattributing recirculated commercial secondary reagent back to receiving plants, inverting the #1 statutory enforcement lead and misclassifying every sector.",
+  "driver_concrete": "The Ise-Mikawa Coastal Airshed and Bay Integrity Bureau must rank Maritime Port Auxiliary Operations, Off-Site Brine Recovery Network, and Thermal Smelter Stack Plumes and assign FY2027 statutory enforcement bands across 45, 125, and 195 t S-eq/yr lines; direct stack OLS/DiD, spline-GAM/HistGBT port models, and processor-only waste-manifest Markov inversions all pass high-R-squared or hub-conservation checks while ranking Brine Recovery or Stack Plumes #1 instead of Maritime Port Auxiliary Operations (163.8 > 94.6 > 61.3 t S-eq/yr) and scoring 10/100.",
+  "stump": "Every standard regression, spline/tree ML, and processor-only mass-balance route misses all three independent steps and scores 10/100 by designating Off-Site Brine Recovery or Thermal Stack Plumes as FY2027 lead instead of Maritime Port Auxiliary Operations: direct stack OLS/HistGBT (dropping CEMS mediator M) inflates stack burden from 61.3 to 185.8 t/yr (+203%) and cross-wind DiD still hits 144.1 t/yr (+135%), spline-GAM/OLS port regressions hit R-squared 0.96 while crushing port burden from 163.8 to 53.8 t/yr (-67%, whereas unlocalized global linear RKD overshoots to 449.9 t/yr), and processor-only waste-manifest Markov inversion closes every hub to 0.000 t while inflating brine recovery burden from 94.6 to 231.3 t/yr (+144%, whereas naive reagent subtraction without coupled inversion crashes to 41.8 t/yr).",
+  "answer_shape": "ranked-causes",
+  "weight": "investigation",
   "chain_signature": [
     "assembly-reconciliation",
     "causal-reasoning",
     "modeling",
-    "validation",
+    "investigation-loops",
     "synthesis"
   ],
-  "results": "R1 conformed reference/corridor hydrology, operational shift seepage, and 4-week surge mitigation archives, R2 ICP-pruned diffuse ambient excess loads D_amb_i (t/yr), R3 proximal-bridge unmitigated operational loads F_0_i (t/yr), R4 Robins sequential g-identified continuous-mitigation residual escape fractions r_res_i (%), R5 per-facility statutory 2027 curtailment cap schedule (Burrinjuck 30%, Wagga 20%, Lachlan 40%, Ovens 20%, Goulburn 30%).",
-  "one_fact_test": "Naming any single causal trap leaves the obvious one-step fix (dropping only conductivity while keeping optical absorbance, running naive 2SLS with dispatch as an instrument, or applying baseline-only IPW) missing both the curtailment schedule call and 100% of its step graded figures, with four multi-record modeling steps still required.",
+  "results": "R1 conformed coastal stack telemetry, port berth logs, and brine transfer ledgers, R2 front-door causal stack plume exceedance burdens across three complexes (61.33 t S-eq/yr total), R3 fuzzy regression kink port auxiliary exceedance burdens across three port basins (163.80 t S-eq/yr total), R4 closed-loop facility-processor brine recovery coastal outfall burdens across three industrial clusters (94.63 t S-eq/yr total), R5 FY2027 priority rank order and statutory action designation (Port Auxiliary #1 Primary Enforcement Order > Brine Recovery #2 Mandatory Abatement Plan > Stack Plumes #3 Mandatory Abatement Plan).",
+  "one_fact_test": "Naming any single mechanism leaves the obvious one-step fix (regressing ambient sulfur on stack CEMS without controlling for throughput A, running global linear RKD without quadratic localization, or subtracting commercial reagent deliveries from facility waste manifests without coupled facility-processor inversion) missing both the FY2027 statutory designation and 100% of its step graded figures, with four multi-record analytical steps still required.",
   "strategy_label": "UNTESTED",
   "mechanism_source": "design_note",
   "differentiation": {},
@@ -349,6 +349,55 @@
           "unused_distractor"
         ]
       }
+    },
+    {
+      "architecture": "v6",
+      "fate": "RETIRED after Platform Run 1 (17m, 172 resources) scored 60/100 (0.57 intended pinned / 0.72 provisional): missed Step 2 (-76% to -84%) and call (0% Cap everywhere), but cracked Step 1 via a priori semantic column pruning (R286) and Step 3 via forward linear sequential g-computation (R287), while Holistic Audit v6 flagged linear-Gaussian observational equivalence on just-identified Step 2.",
+      "domain": "physical-environmental-sciences",
+      "objective": "anomaly-detection",
+      "gate_g": "binding_constraint",
+      "decision_type": "schedule_or_sequence",
+      "gap": [
+        "time",
+        "objective"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "driver": "Three orthogonal causal-inference and statistical-learning traps on disjoint river-basin monitoring networks (anti-causal downstream sonde contamination that beats causal predictors on both 5-fold random CV and Leave-One-Station-Out GroupKFold CV while absorbing 58% of ambient excess anomalies, unmeasured atmospheric stagnation confounding facility throughput and perimeter load where dual proxies fail both direct control and naive IV exclusion, and pure collider-mediated time-varying operational feedback during 4-week surge mitigation episodes where L_t-conditioned regressions hit R-squared 0.95 while inflating residual escape via collider stratification) combine nonlinearly in a per-facility statutory compliance cap equation with zero per-step baselines, causing standard ML, regression, and naive IV routes to assign 0% Cap across all five facilities instead of the governing 30/20/40/20/30% schedule.",
+      "stump": "Every standard regression, gradient-boosted ML, and naive IV route misses all three independent causal steps and scores 10/100 by assigning 0% Cap (or Full Suspension on naive unadjusted routes) instead of Burrinjuck 30%, Wagga 20%, Lachlan 40%, Ovens 20%, Goulburn 30%: full-feature sonde models crush causal models on both 5-fold CV and GroupKFold CV while cutting diffuse ambient excess by 58%, direct proxy OLS/HistGBT hits R-squared 0.85 while cutting unmitigated operational load by 48% (and naive 2SLS overshoots by +200%), and L_t-conditioned OLS/HistGBT hits R-squared 0.95 while inflating continuous-mitigation residual escape from 51% to 66%.",
+      "skeleton": {
+        "decision_form": "dial_or_cap_setting",
+        "combination_structure": "constrained_allocation_or_schedule",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "anticausal_effect_feature_contamination_icp",
+          "proximal_double_negative_control_bridge",
+          "time_varying_collider_confounder_gformula"
+        ],
+        "mechanisms": [
+          "anticausal_sonde_conductivity_absorbance_icp",
+          "proximal_silica_dispatch_bridge_seepage",
+          "robins_collider_feedback_surge_escape"
+        ],
+        "detection": [
+          "residual_by_subgroup",
+          "naive_depends_on_what_it_should_not",
+          "selection_rule_in_the_record"
+        ],
+        "moves": [
+          "invariant_causal_baseline_feature_pruning",
+          "proximal_outcome_bridge_2sls_gmm",
+          "robins_sequential_gformula_iptw_msm"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "reference_register",
+          "event_timeline",
+          "unused_distractor"
+        ]
+      }
     }
   ],
   "lineage_shells": [
@@ -376,45 +425,56 @@
       "question form": "which",
       "second-sentence opener": "issue",
       "deliverable set": "csv+xlsx"
+    },
+    {
+      "question form": "what",
+      "second-sentence opener": "the",
+      "deliverable set": "csv+pptx+xlsx"
     }
   ],
-  "notes": "Migrated 2026-12-18 from deep-reasoning-tasks/task2 (v1-v6 lineage preserved). Architecture 6 paradigm shift for task2 after v5 was cracked 100/100 on Platform Run 1 (R33-R35) via textbook physics keywords, magnitude-revealing per-step baselines, and single-purpose orphan clue files. Moves entirely from textbook physics to three orthogonal modern statistical/causal data-science traps (Invariant Causal Prediction against anti-causal downstream telemetry, Proximal Double Negative-Control Bridging under unmeasured confounding, and Robins Sequential G-Formula / IPTW MSM under pure collider-mediated feedback), eliminates all per-step baselines and all orphan clue files, and proves Level 5 CORE PASS with 5/5 cross-seed invariance.",
+  "notes": "Architecture 7 for dr_task2 (2026-12-18) designed under full sulphur 2026-12-17 Anti-Template & Planted-Model-Race rulings after Arch 6 Run 1 cracked Steps 1 and 3 (R286/R287) and Holistic Audit v6 flagged linear-Gaussian observational equivalence on Step 2. Built around one coupled Ise-Mikawa Bay (Japan) operational monitoring universe with three genuinely distinct skeleton.step_kinds (attribution_or_causal_analysis, model_or_estimator_choice [max 1], reconciliation_or_entity_linkage), ranked_causes_bridge + root_cause_reconciled_bridge topology, zero planted model contests, explicit non-tautological over-identification proofs on all three steps, Level 5 CORE PASS, 5/5 cross-seed invariance, and 0/5,184 Cartesian flips.",
   "skeleton": {
-    "decision_form": "dial_or_cap_setting",
-    "combination_structure": "constrained_allocation_or_schedule",
+    "decision_form": "ranked_causes_bridge",
+    "combination_structure": "root_cause_reconciled_bridge",
     "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+    "step_kinds": [
+      "attribution_or_causal_analysis",
+      "model_or_estimator_choice",
+      "reconciliation_or_entity_linkage"
+    ],
     "lessons": [
-      "anticausal_effect_feature_contamination_icp",
-      "proximal_double_negative_control_bridge",
-      "time_varying_collider_confounder_gformula"
+      "front_door_dispersion_causal_mediation",
+      "fuzzy_regression_kink_abatement_identification",
+      "closed_loop_reagent_recycling_origin_attribution"
     ],
     "mechanisms": [
-      "anticausal_sonde_conductivity_absorbance_icp",
-      "proximal_silica_dispatch_bridge_seepage",
-      "robins_collider_feedback_surge_escape"
+      "sealed_stack_nonlinear_dispersion_front_door",
+      "port_shore_power_rebate_fuzzy_rkd",
+      "coupled_waste_manifest_secondary_reagent_closed_loop"
     ],
     "detection": [
-      "residual_by_subgroup",
       "naive_depends_on_what_it_should_not",
-      "selection_rule_in_the_record"
+      "natural_experiment_in_record",
+      "conservation_residual_sign"
     ],
     "moves": [
-      "invariant_causal_baseline_feature_pruning",
-      "proximal_outcome_bridge_2sls_gmm",
-      "robins_sequential_gformula_iptw_msm"
+      "front_door_dispersion_g_integration",
+      "local_polynomial_regression_kink_iv",
+      "coupled_facility_processor_closed_loop_inversion"
     ],
     "file_roles": [
       "governing_standard",
       "primary_record",
       "reference_register",
+      "second_grain_source",
       "event_timeline",
       "unused_distractor"
     ]
   },
-  "registered": "2026-12-18T03:58:00Z",
+  "registered": "2026-12-18T08:17:26Z",
   "shell": {
-    "question form": "what",
-    "second-sentence opener": "the",
-    "deliverable set": "csv+pptx+xlsx"
+    "question form": "which",
+    "second-sentence opener": "technical",
+    "deliverable set": "pptx+xlsx"
   }
 }

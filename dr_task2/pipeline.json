@@ -1,53 +1,31 @@
 {
   "task": "dr_task2",
-  "status": "PAUSED",
-  "stage": 6,
+  "status": "DESIGN",
+  "stage": 2,
   "doctrine": "throughout",
   "v4_hardened": true,
   "domain": "physical-environmental-sciences",
   "subdomain": "environmental-monitoring-exceedance",
   "objective": "anomaly-detection",
-  "architecture": 6,
+  "architecture": 7,
   "loops": 0,
-  "call": "Burrinjuck Reach 30% Cap, Wagga Alluvium 20% Cap, Lachlan Bend 40% Cap, Ovens Terrace 20% Cap, Goulburn Weir 30% Cap",
+  "call": "Maritime Port Auxiliary Operations (#1 Primary Enforcement Order) > Off-Site Brine Recovery Network (#2 Mandatory Abatement Plan) > Thermal Smelter and Refinery Stack Plumes (#3 Mandatory Abatement Plan)",
   "chain": "R1 -> (R2, R3, R4) -> R5",
-  "precut": "PASS (0 FAIL)",
-  "template_check": "PASS (0 BLOCK, 0 WARN)",
-  "effort": "PASS (v6: golden 100, 1-step-lost 60, 2-steps-lost 35, reflex/rigorous/4-run-routes 10, 1-fact-catch 0%)",
-  "leak": "CLEAN (Pass 3 isolated leak-reader: Overall CLEAN; all 7 mechanical REVIEW lines ruled harmless; 0 method/answer/ranking/helper leaks)",
-  "duplicate_check": "PASS (surface PASS, skeleton PASS severity none, guard validate 0 invalid)",
-  "judge": "DETERMINISTIC (Pass 3 Holistic Audit v6 determinism mode: 0 unpinned forks, 0/150 box / 0/840 prompt-listed / 0/1020 expanded Cartesian flips across all 5 facilities and 3 seeds, Gates A-E PASS, Rule 8 PASS; 4 tiny submission.md wording FIX_NOW edits applied cleanly with byte-identical target.zip and prompt.txt)",
-  "holistic": {
-    "date": "2026-12-18",
-    "mode": "holistic",
-    "report": "runs/holistic_check_v6.md",
-    "verdict": "failed",
-    "score": 1,
-    "correctness": "passed",
-    "determinism": "not_pinned",
-    "run1_score_intended_pinned": 0.57,
-    "run1_score_provisional": 0.72,
-    "run1_score_equal_weight": 0.60,
-    "must_fix": [
-      "Break linear-Gaussian observational equivalence in Step 2 (F_0_i) between Proximal SEM and saturated direct OLS_WZ, explicitly scope companion geochemistry archive, and replace circular |t|<0.05 orthogonality claim with non-tautological over-identifying evidence.",
-      "Harden at least two of the three steps so frontier runs miss >= 2 hard steps plus the call and score strictly below 0.50 (Steps 1 and 3 were cracked via R38 semantic-name pruning and R39 automatic forward linear sequential g-computation).",
-      "Record prompt_rewritten status cleanly and document Step 1 functional-form sensitivity if retained."
-    ],
-    "routes": "REDESIGN"
-  },
-  "containers": "PASS (0 FAIL, 0 WARN)",
-  "gates": "PASS (16/16 gates in 54s wall, 0 FAIL, 2 byte-identical rebuilds)",
-  "md5": {
-    "prompt.txt": "2b765ba40ea581f6ecc85a4774c0c18a",
-    "target.zip": "66427371987eec85e1219963503410fb",
-    "mmbeic_curtailment_golden.zip": "45d6914ba99248f9e72df9acdab5693e",
-    "submission.md": "eba52f66df59d9e4d9f7bb176ac4c3a6"
-  },
+  "precut": "PASS (106 checks, 0 FAIL, 2 stage-2 WARNs; corelib level 5)",
+  "template_check": "PASS (0 BLOCK, 0 WARN; nearest 1/7 deliverable_set)",
+  "effort": "PENDING",
+  "leak": "PENDING",
+  "duplicate_check": "PASS (guard.py 0 BLOCK; skeleton.py PASS severity none, max driver sim 0.06)",
+  "judge": "PENDING",
+  "holistic": null,
+  "containers": "PENDING",
+  "gates": "PENDING",
+  "md5": {},
   "runs": {
     "single_response": true,
-    "files": ["runs/arch6_run1.md"],
-    "score_1": 60,
-    "verdict": "REDESIGN",
+    "files": [],
+    "score_1": null,
+    "verdict": null,
     "history": [
       {
         "architecture": 1,
@@ -108,5 +86,5 @@
   "prompt_rewritten": false,
   "approved": false,
   "submitted": false,
-  "resume": "Migrated from deep-reasoning-tasks/task2 to sulphur/dr_task2 before Architecture 7 re-root: read dr_task2/MIGRATION_HANDOFF.md (including sulphur 2026-12-17 Anti-Template & Planted-Model-Race rules, complete Arch 1-6 history, migrated reflexes R273-R287, and Stage 0->5 READY execution plan)."
+  "resume": "/build dr_task2 from 3"
 }
