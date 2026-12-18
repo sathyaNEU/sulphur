@@ -1,0 +1,143 @@
+{
+  "task": "ag_task15",
+  "architecture": "v3",
+  "organisation": "Klangwerk Audio GmbH",
+  "geography": "Austria (Vienna headquarters and Graz content-licensing operations)",
+  "currency": "EUR",
+  "as_of": "2026-09-30",
+  "decision": "Select one FY2027 product roadmap option for Klangwerk Audio GmbH maximizing 12-month net incremental contribution within its upfront cash cap and gross margin floor.",
+  "deliverables": [
+    "klangwerk_fy2027_option_sizing.xlsx",
+    "klangwerk_fy2027_unit_economics.csv",
+    "klangwerk_fy2027_roadmap_brief.html"
+  ],
+  "distractor_files": [
+    "voice_narrator_bookings_2026.tsv",
+    "app_store_reviews_2026.ndjson",
+    "podcast_ad_sponsorships_2026.json"
+  ],
+  "stated_inputs": [
+    "EUR 240,000 FY2027 upfront cash cap",
+    "42.0% binding incremental gross contribution margin floor",
+    "10.0% reduced Austrian audiobook VAT under Section 10(2) UStG",
+    "62.0% subscriber listening royalty pool share",
+    "EUR 0.52/hr Major_Frontlist and EUR 0.36/hr Major_Backlist contractual minimums",
+    "EUR 6.45 credit-redemption publisher settlement fee",
+    "900,000 projected FY2027 Home-Shelf sessions",
+    "EUR 3.40 net ex-VAT revenue per incremental shelf start",
+    "37,800 retained STANDARD_AT subscriber-months under Commuter_Audio_Companion"
+  ],
+  "field_terms": [
+    "STANDARD_AT",
+    "PLUS_AT",
+    "Major_Frontlist",
+    "Major_Backlist",
+    "Indie_Audio",
+    "Original_Studio",
+    "UStG",
+    "FIFO",
+    "imprint"
+  ],
+  "provenance": {
+    "route": "Route B (real-world-mirroring unified operational platform generation)",
+    "calibration_references": [
+      "Austrian VAT Act Section 10(2) UStG (10% reduced rate on books and audiobooks)",
+      "European streaming User-Centric Payment System (UCPS) vs Pro-Rata licensing structures (Centre National de la Musique 2021)",
+      "Public DACH audiobook subscription price points and monthly credit-wallet mechanics"
+    ],
+    "pull_date": "2026-09-30",
+    "license": "CC-BY-4.0 (original process-mirroring operational records generated for evaluation)",
+    "files": {
+      "publisher_licensing_agreement.pdf": {
+        "category": "document",
+        "source": "Graz Commercial Licensing master contract",
+        "pull_date": "2025-03-14",
+        "license": "CC-BY-4.0"
+      },
+      "fy2027_product_proposals_email.txt": {
+        "category": "text",
+        "source": "Vienna Product and Finance planning thread",
+        "pull_date": "2026-09-30",
+        "license": "CC-BY-4.0"
+      },
+      "wallet_rollover_addendum.txt": {
+        "category": "text",
+        "source": "Vienna Finance and Billing Operations notice",
+        "pull_date": "2026-09-24",
+        "license": "CC-BY-4.0"
+      },
+      "listening_sessions_2025_2026.csv": {
+        "category": "spreadsheet",
+        "source": "Media player playback telemetry export (FY2026)",
+        "pull_date": "2026-09-30",
+        "license": "CC-BY-4.0"
+      },
+      "home_shelf_slot_metrics_2026.csv": {
+        "category": "spreadsheet",
+        "source": "Weekly aggregated Home-Shelf slot impression export",
+        "pull_date": "2026-09-30",
+        "license": "CC-BY-4.0"
+      },
+      "credit_wallet_monthly_2024_2026.csv": {
+        "category": "spreadsheet",
+        "source": "Standard-plan monthly credit-lot ledger (24 closed months)",
+        "pull_date": "2026-09-30",
+        "license": "CC-BY-4.0"
+      },
+      "catalog_entitlement_log_2024_2026.csv": {
+        "category": "spreadsheet",
+        "source": "App DRM entitlement service monthly rollup (24 closed months)",
+        "pull_date": "2026-09-30",
+        "license": "CC-BY-4.0"
+      },
+      "subscribers_2025_2026.csv": {
+        "category": "spreadsheet",
+        "source": "Active Austrian consumer subscriber registry",
+        "pull_date": "2026-09-29",
+        "license": "CC-BY-4.0"
+      },
+      "catalog_titles.csv": {
+        "category": "spreadsheet",
+        "source": "Audiobook and narrated-podcast title catalog",
+        "pull_date": "2026-09-29",
+        "license": "CC-BY-4.0"
+      },
+      "imprint_transfers_2026.tsv": {
+        "category": "spreadsheet",
+        "source": "Q2 2026 commercial imprint acquisition schedule",
+        "pull_date": "2026-03-27",
+        "license": "CC-BY-4.0"
+      },
+      "publisher_royalty_statements_2025_2026.csv": {
+        "category": "spreadsheet",
+        "source": "Monthly publisher remittance ledger (18 months)",
+        "pull_date": "2026-09-30",
+        "license": "CC-BY-4.0"
+      },
+      "home_shelf_layouts_2026.tsv": {
+        "category": "spreadsheet",
+        "source": "Editorial 6-slot Home-Shelf template schedule",
+        "pull_date": "2026-09-29",
+        "license": "CC-BY-4.0"
+      },
+      "voice_narrator_bookings_2026.tsv": {
+        "category": "spreadsheet",
+        "source": "Graz and Vienna studio booth schedule (out of scope)",
+        "pull_date": "2026-09-29",
+        "license": "CC-BY-4.0"
+      },
+      "app_store_reviews_2026.ndjson": {
+        "category": "database",
+        "source": "iOS and Android Austrian store review feed (out of scope)",
+        "pull_date": "2026-09-30",
+        "license": "CC-BY-4.0"
+      },
+      "podcast_ad_sponsorships_2026.json": {
+        "category": "database",
+        "source": "Historical ad-supported podcast sponsor summary (out of scope)",
+        "pull_date": "2026-09-29",
+        "license": "CC-BY-4.0"
+      }
+    }
+  }
+}

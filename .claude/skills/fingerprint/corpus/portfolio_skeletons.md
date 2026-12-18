@@ -311,6 +311,16 @@ Covers EVERY Approved, Submitted, Returned, RUNS, and active READY build so NO r
   - **Step 2** (`declared=decision_or_tradeoff_analysis`, `actual=reconciliation_linkage`): Independent step 2: Replayed 2027 ozone watchdog regional depot operating costs
   - **Step 3** (`declared=model_or_estimator_choice`, `actual=other_analytical`): Independent step 3: Deconvolved daily 24-hour particulate matter exceedance days
 
+### ag_task15 v3 [READY] — `product-analytics` / `opportunity-sizing-decision`
+- **Decision & Combine:** form=`pick_one_of_few_options` | combo=`constrained_option_contribution_comparison` | actual_combine=`option_comparison` | deliv=`klangwerk_fy2027_roadmap_brief.html, klangwerk_fy2027_option_sizing.xlsx, klangwerk_fy2027_unit_economics.csv`
+- **Question:** What FY2027 product option should Klangwerk Audio fund to maximize 12-month net incremental contribution within its upfront cash cap and gross margin floor? Product planning needs an Excel workbook sizing every candidate
+- **Abstract driver:** Choosing one FY2027 product roadmap option maximizing net incremental contribution within a binding 42% gross margin floor and EUR 240k upfront cap requires three independent derivations on one unified subscriber and catalog universe: settling bipartite subscr
+- **Pack & Hygiene:** doc=`contract_and_operational_memos` | data=`production_mirror_coupled` | roles=`primary_record, second_grain_source, reference_register, quotes_or_costs, notes_file_or_email, unused_distractor` | layer1=Q2 2026 publisher imprint acquisition transferring 28 former; mobile offline-sync duplicate playback sessions and <30-seco; Austrian 10% reduced audiobook VAT (UStG) and cap=3 zero-bal
+- **Skeleton lessons / moves / detection:** lessons=`bipartite_user_centric_greater_of_royalty_settlement, cascading_shelf_examination_attribution, stateful_bursty_fifo_credit_wallet_breakage` | moves=`user_centric_bipartite_greater_of_settlement, aggregated_layout_slot_cascade_mle, stockout_reconstructed_bursty_fifo_wallet_replay` | det=`conservation_residual_sign, naive_depends_on_what_it_should_not, second_source_at_other_grain`
+  - **Step 1** (`declared=definition_or_measurement_judgment`, `actual=rule_definition_judgment`): Independent step 1: Bipartite User-Centric publisher royalty settlement and Greater-Of floor valuation
+  - **Step 2** (`declared=attribution_or_causal_analysis`, `actual=other_analytical`): Independent step 2: Cascading Home-Shelf examination and top-slot stopping attribution
+  - **Step 3** (`declared=decision_or_tradeoff_analysis`, `actual=reconciliation_linkage`): Independent step 3: Stateful bursty FIFO credit-wallet rollover inventory trade-off
+
 ### task40 v2 [READY] — `product-analytics` / `forecasting`
 - **Decision & Combine:** form=`forecast_figure_with_range` | combo=`multiplicative_or_ratio_composition` | actual_combine=`multi_period_forecast` | deliv=`alderbrook_fy2027_arr_forecast_memo.docx, alderbrook_fy2027_arr_model.xlsx`
 - **Question:** When in FY2027 will Alderbrook Systems first reach GBP 42.00 million in recognized contracted net ARR across its RelayOps subscription book as of December 31, 2026? Our lender covenant filing needs a short written memo o

@@ -24,7 +24,7 @@
   "layer1": [
     "Q2 2026 publisher imprint acquisition transferring 28 former Indie_Audio imprints into Major_Frontlist effective 2026-04-01",
     "mobile offline-sync duplicate playback sessions and <30-second non-royalty preview skips in raw listening telemetry",
-    "Austrian 10% reduced audiobook VAT (UStG) and cap=3 zero-balance wallet stockout truncation splitting desired unlocks across wallet and session logs"
+    "Austrian 10% reduced audiobook VAT (UStG) and cap=3 zero-balance wallet stockout truncation splitting desired unlocks across credit_wallet_monthly_2024_2026.csv and catalog_entitlement_log_2024_2026.csv"
   ],
   "stump_class": "analytical",
   "stump_strategy": "decomposition_attribution",
@@ -76,7 +76,7 @@
     "file": "listening_sessions_2025_2026.csv",
     "entity": "subscriber listening session and catalog playback event",
     "grain": "session by subscriber account, catalog title, and billing month",
-    "rows": 64812,
+    "rows": 1411332,
     "source": "process_mirror: unified Austrian audiobook platform subscriber, playback, home-shelf, and credit-wallet operations calibrated to public European streaming royalty and VAT rules"
   },
   "deliverables": [
@@ -84,10 +84,12 @@
     "klangwerk_fy2027_option_sizing.xlsx",
     "klangwerk_fy2027_unit_economics.csv"
   ],
-  "driver": "Choosing one FY2027 product roadmap option maximizing net incremental contribution within a binding 42% gross margin floor and EUR 240k upfront cap requires three independent derivations on one unified subscriber and catalog universe: settling bipartite subscriber-level User-Centric publisher pools with contractual Greater-Of per-hour minimums rather than platform-aggregate pro-rata shares; attributing multi-slot Home-Shelf starts via top-to-bottom cascading examination with click-stopping and scroll abandonment on aggregated layout-slot logs rather than fixed-position PBM; and replaying stateful 24-month FIFO credit-wallet rollover inventories across cap=3 to cap=9 after reconstructing cap-truncated zero-balance binge demand while preserving multi-month burst-and-drought clustering.",
-  "driver_concrete": "For Klangwerk Audio GmbH in FY2027, Commuter_Audio_Companion (+EUR 352.5k net incremental contribution, 75.3% gross margin, EUR 165k upfront) beats Podcast_AdFree_Club (+EUR 290.4k), Rollover_Credit_Plus (+EUR 238.4k), Frontlist_Spotlight_Shelf (+EUR 179.4k), and margin-disqualified Unlimited_Backlist_Pass (+EUR 220.8k at 40.5% < 42.0% floor), whereas missing User-Centric Greater-Of settlement picks Unlimited_Backlist_Pass, missing Cascading shelf examination picks Frontlist_Spotlight_Shelf, and missing bursty stockout-reconstructed FIFO wallet replay picks Rollover_Credit_Plus.",
-  "stump": "A rigorous analyst who applies platform-aggregate pro-rata royalty pooling, fits a fixed-position PBM (R^2 = 0.988 across all 84 layout-slot cells), and runs a stateful FIFO credit queue with stationary per-user Poisson(lambda_i) draws picks Frontlist_Spotlight_Shelf (+EUR 581.5k) or Unlimited_Backlist_Pass (+EUR 548.1k) or Rollover_Credit_Plus (+EUR 454.7k) instead of Commuter_Audio_Companion (+EUR 352.5k).",
-  "analyst_test": "After cleaning offline duplicates, stripping Austrian 10% audiobook VAT, fitting an EM fixed-position PBM at R^2 = 0.988 across all 84 shelf cells, and running a per-user stateful FIFO wallet simulation under stationary Poisson(lambda_i), a rigorous analyst misses the EUR 327k Major_Backlist Greater-Of surge that disqualifies Unlimited_Backlist_Pass below 42% margin, overstates Frontlist_Spotlight_Shelf by +EUR 402k from top-slot click-stopping, and understates Rollover_Credit_Plus royalty cost by EUR 216k from multi-month burst clustering.",
+  "answer": "Commuter_Audio_Companion",
+  "answer_source": "ag_task15/submission.md",
+  "driver": "Choosing one FY2027 product roadmap option maximizing net incremental contribution within a binding 42% gross margin floor and EUR 240k upfront cap requires three independent derivations on one unified subscriber and catalog universe: settling bipartite subscriber-level User-Centric publisher pools with contractual Greater-Of per-hour minimums rather than platform-aggregate pro-rata shares; attributing multi-slot Home-Shelf starts via top-to-bottom cascading examination with full-screen player stopping and scroll abandonment on aggregated layout-slot logs rather than fixed-position PBM; and replaying exact periodic steady-state stateful 24-month FIFO credit-wallet rollover inventories across cap=3 to cap=9 after reconstructing cap-truncated zero-balance binge demand while preserving multi-month burst-and-drought clustering.",
+  "driver_concrete": "For Klangwerk Audio GmbH in FY2027, Commuter_Audio_Companion (+EUR 341.9k net incremental contribution, 74.9% gross margin, EUR 165k upfront) beats Podcast_AdFree_Club (+EUR 290.4k), Rollover_Credit_Plus (+EUR 254.3k), Frontlist_Spotlight_Shelf (+EUR 164.1k), and margin-disqualified Unlimited_Backlist_Pass (+EUR 218.7k at 40.2% < 42.0% floor), whereas missing User-Centric Greater-Of settlement picks Unlimited_Backlist_Pass, missing Cascading shelf examination picks Frontlist_Spotlight_Shelf, and missing bursty stockout-reconstructed FIFO wallet replay picks Rollover_Credit_Plus.",
+  "stump": "A rigorous analyst who applies platform-aggregate pro-rata royalty pooling, fits a fixed-position PBM (R^2 = 0.9855 across all 84 layout-slot cells), and runs a stateful FIFO credit queue with stationary per-user Poisson(lambda_i) draws picks Frontlist_Spotlight_Shelf (+EUR 548.4k) or Unlimited_Backlist_Pass (+EUR 548.1k) or Rollover_Credit_Plus (+EUR 501.8k) instead of Commuter_Audio_Companion (+EUR 341.9k).",
+  "analyst_test": "After cleaning offline duplicates, stripping Austrian 10% audiobook VAT, fitting an EM fixed-position PBM at R^2 = 0.9855 across all 84 shelf cells, and running a per-user stateful FIFO wallet simulation under stationary Poisson(lambda_i), a rigorous analyst misses the EUR 329k Major_Backlist Greater-Of surge that disqualifies Unlimited_Backlist_Pass below 42% margin, overstates Frontlist_Spotlight_Shelf by +EUR 384k from top-slot click-stopping, and understates Rollover_Credit_Plus royalty cost by EUR 248k from multi-month burst clustering.",
   "domain_test": "Audiobook subscription roadmap sizing turns natively on User-Centric vs Pro-Rata publisher licensing pools with per-hour Greater-Of minimums, top-to-bottom cascading mobile Home-Shelf examination, and expiring monthly audiobook credit wallets; swapping nouns outside digital audio subscriptions breaks the commercial physics.",
   "skeleton": {
     "decision_form": "pick_one_of_few_options",

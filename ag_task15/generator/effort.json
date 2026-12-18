@@ -1,0 +1,424 @@
+{
+  "rubric": "v6",
+  "steps": {
+    "Step1": {
+      "title": "Bipartite User-Centric publisher royalty settlement and Greater-Of floor valuation",
+      "hard": true,
+      "share": 25.0
+    },
+    "Step2": {
+      "title": "Cascading Home-Shelf examination and top-slot stopping attribution",
+      "hard": true,
+      "share": 25.0
+    },
+    "Step3": {
+      "title": "Stateful bursty FIFO credit-wallet rollover inventory trade-off",
+      "hard": true,
+      "share": 25.0
+    }
+  },
+  "results": [
+    {
+      "id": "R1",
+      "name": "User-Centric + Greater-Of publisher royalty settlement",
+      "step": "Step1",
+      "graded_as": "Ask 1 (Step 1 result)",
+      "figure": "step1_bundle",
+      "depends": [],
+      "independent": "listening_sessions_2025_2026.csv, catalog_titles.csv, imprint_transfers_2026.tsv, subscribers_2025_2026.csv",
+      "golden": {
+        "F1a_fy26_major_frontlist_eur_k": 801.0,
+        "F1b_backlist_inc_royalty_eur_k": 547.8,
+        "F1c_backlist_gross_margin_pct": 40.23
+      },
+      "bands": {
+        "F1a_fy26_major_frontlist_eur_k": [
+          776.9,
+          825.0
+        ],
+        "F1b_backlist_inc_royalty_eur_k": [
+          531.4,
+          566.4
+        ],
+        "F1c_backlist_gross_margin_pct": [
+          38.65,
+          41.44
+        ]
+      },
+      "precedent": [
+        "L08",
+        "L58"
+      ],
+      "passes": {
+        "quick": {
+          "F1a_fy26_major_frontlist_eur_k": 490.7,
+          "F1b_backlist_inc_royalty_eur_k": 110.0,
+          "F1c_backlist_gross_margin_pct": 87.99
+        },
+        "careful": {
+          "F1a_fy26_major_frontlist_eur_k": 490.7,
+          "F1b_backlist_inc_royalty_eur_k": 218.4,
+          "F1c_backlist_gross_margin_pct": 76.17
+        },
+        "thorough": {
+          "F1a_fy26_major_frontlist_eur_k": 801.0,
+          "F1b_backlist_inc_royalty_eur_k": 547.8,
+          "F1c_backlist_gross_margin_pct": 40.23
+        }
+      }
+    },
+    {
+      "id": "R2",
+      "name": "Cascading Home-Shelf examination attribution",
+      "step": "Step2",
+      "graded_as": "Ask 2 (Step 2 result)",
+      "figure": "step2_bundle",
+      "depends": [],
+      "independent": "home_shelf_slot_metrics_2026.csv, home_shelf_layouts_2026.tsv",
+      "golden": {
+        "F2a_companion_inc_starts_pp": 8.64,
+        "F2b_spotlight_inc_starts_pp": 17.74,
+        "F2c_spotlight_frontlist_share_pct": 87.66
+      },
+      "bands": {
+        "F2a_companion_inc_starts_pp": [
+          8.38,
+          8.9
+        ],
+        "F2b_spotlight_inc_starts_pp": [
+          17.2,
+          18.28
+        ],
+        "F2c_spotlight_frontlist_share_pct": [
+          85.03,
+          90.29
+        ]
+      },
+      "precedent": [
+        "L28",
+        "L08"
+      ],
+      "passes": {
+        "quick": {
+          "F2a_companion_inc_starts_pp": 9.71,
+          "F2b_spotlight_inc_starts_pp": 40.33,
+          "F2c_spotlight_frontlist_share_pct": 69.64
+        },
+        "careful": {
+          "F2a_companion_inc_starts_pp": 13.63,
+          "F2b_spotlight_inc_starts_pp": 32.65,
+          "F2c_spotlight_frontlist_share_pct": 82.44
+        },
+        "thorough": {
+          "F2a_companion_inc_starts_pp": 8.64,
+          "F2b_spotlight_inc_starts_pp": 17.74,
+          "F2c_spotlight_frontlist_share_pct": 87.66
+        }
+      }
+    },
+    {
+      "id": "R3",
+      "name": "Stateful bursty FIFO credit-wallet rollover replay",
+      "step": "Step3",
+      "graded_as": "Ask 3 (Step 3 result)",
+      "figure": "step3_bundle",
+      "depends": [],
+      "independent": "credit_wallet_monthly_2024_2026.csv, catalog_entitlement_log_2024_2026.csv",
+      "golden": {
+        "F3a_cap9_expiry_rate_pct": 24.33,
+        "F3b_unlocked_credits_yr_k": 45.07,
+        "F3c_rollover_inc_royalty_eur_k": 290.7
+      },
+      "bands": {
+        "F3a_cap9_expiry_rate_pct": [
+          23.32,
+          27.39
+        ],
+        "F3b_unlocked_credits_yr_k": [
+          39.4,
+          46.43
+        ],
+        "F3c_rollover_inc_royalty_eur_k": [
+          254.2,
+          299.4
+        ]
+      },
+      "precedent": [
+        "L11",
+        "L08"
+      ],
+      "passes": {
+        "quick": {
+          "F3a_cap9_expiry_rate_pct": 49.81,
+          "F3b_unlocked_credits_yr_k": 0.67,
+          "F3c_rollover_inc_royalty_eur_k": 4.3
+        },
+        "careful": {
+          "F3a_cap9_expiry_rate_pct": 19.6,
+          "F3b_unlocked_credits_yr_k": 6.7,
+          "F3c_rollover_inc_royalty_eur_k": 43.2
+        },
+        "thorough": {
+          "F3a_cap9_expiry_rate_pct": 24.33,
+          "F3b_unlocked_credits_yr_k": 45.07,
+          "F3c_rollover_inc_royalty_eur_k": 290.7
+        }
+      }
+    },
+    {
+      "id": "R4",
+      "name": "Cross-file statement, Slot-2 drop and cap=3 diagnostics",
+      "step": null,
+      "graded_as": "Step-by-Step supporting diagnostic",
+      "figure": "diag_bundle",
+      "depends": [],
+      "independent": "publisher_royalty_statements_2025_2026.csv, home_shelf_slot_metrics_2026.csv, credit_wallet_monthly_2024_2026.csv",
+      "golden": {
+        "post_transfer_stmt_rmse_eur_k": 0.31,
+        "slot2_original_ratio": 0.807,
+        "cap3_observed_expiry_pct": 49.81
+      },
+      "bands": {
+        "post_transfer_stmt_rmse_eur_k": [
+          0.0,
+          1.5
+        ],
+        "slot2_original_ratio": [
+          0.72,
+          0.88
+        ],
+        "cap3_observed_expiry_pct": [
+          48.0,
+          52.0
+        ]
+      },
+      "partly_share": 0.33,
+      "precedent": [
+        "L28"
+      ],
+      "passes": {
+        "quick": {
+          "post_transfer_stmt_rmse_eur_k": 17.32,
+          "slot2_original_ratio": 1.0,
+          "cap3_observed_expiry_pct": 0.0
+        },
+        "careful": {
+          "post_transfer_stmt_rmse_eur_k": 17.32,
+          "slot2_original_ratio": 1.0,
+          "cap3_observed_expiry_pct": 49.81
+        },
+        "thorough": {
+          "post_transfer_stmt_rmse_eur_k": 0.31,
+          "slot2_original_ratio": 0.807,
+          "cap3_observed_expiry_pct": 49.81
+        }
+      }
+    },
+    {
+      "id": "R5",
+      "name": "Commuter_Audio_Companion FY2027 option recommendation",
+      "step": null,
+      "graded_as": "Recommendation",
+      "figure": "recommended_option",
+      "depends": [
+        "R1",
+        "R2",
+        "R3"
+      ],
+      "independent": "",
+      "golden": "Commuter_Audio_Companion",
+      "precedent": [
+        "L11",
+        "L08"
+      ],
+      "passes": {
+        "quick": "Frontlist_Spotlight_Shelf",
+        "careful": "Frontlist_Spotlight_Shelf",
+        "thorough": "Commuter_Audio_Companion"
+      }
+    }
+  ],
+  "hints": [
+    {
+      "sentence": "Settle subscriber-level User-Centric pools with publisher Greater-Of minimums on post-transfer imprints.",
+      "rescues": [
+        "R1"
+      ]
+    },
+    {
+      "sentence": "Model top-to-bottom Cascading Home-Shelf examination with click-stopping and scroll abandonment.",
+      "rescues": [
+        "R2"
+      ]
+    },
+    {
+      "sentence": "Reconstruct zero-balance unlock denials and run periodic steady-state bursty FIFO credit-wallet replay.",
+      "rescues": [
+        "R3"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "name": "Golden (UC+Greater-Of, Cascade MLE, Bursty FIFO)",
+      "answer": "Commuter_Audio_Companion",
+      "golden": true
+    },
+    {
+      "name": "Rigorous standard workflow (Pro-Rata, Fixed PBM, Stationary Poisson)",
+      "answer": "Frontlist_Spotlight_Shelf"
+    },
+    {
+      "name": "Pro-Rata royalty shortcut alone",
+      "answer": "Unlimited_Backlist_Pass"
+    },
+    {
+      "name": "Fixed-Position PBM shortcut alone",
+      "answer": "Frontlist_Spotlight_Shelf"
+    },
+    {
+      "name": "Stationary Poisson wallet shortcut alone",
+      "answer": "Rollover_Credit_Plus"
+    }
+  ],
+  "forcing": {
+    "kind": "set",
+    "golden_family": [
+      {
+        "name": "Golden primary (65/35 expected UC + Pure Cascade MLE + 72m burn FIFO)",
+        "answer": "Commuter_Audio_Companion"
+      },
+      {
+        "name": "Blended-user UC + WLS Cascade + 96m burn FIFO",
+        "answer": "Commuter_Audio_Companion"
+      },
+      {
+        "name": "99.5% winsorized UC + Full 9-param DBN MLE + 12m block-bootstrap FIFO",
+        "answer": "Commuter_Audio_Companion"
+      },
+      {
+        "name": "Drop <1 hr/mo UC + Poisson deviance Cascade + user-bootstrap FIFO",
+        "answer": "Commuter_Audio_Companion"
+      }
+    ],
+    "shortcuts": [
+      {
+        "name": "Rigorous standard route (Pro-Rata + Fixed PBM + Poisson FIFO)",
+        "answer": "Frontlist_Spotlight_Shelf"
+      },
+      {
+        "name": "Pro-Rata royalty pool alone",
+        "answer": "Unlimited_Backlist_Pass"
+      },
+      {
+        "name": "Fixed-Position PBM shelf alone",
+        "answer": "Frontlist_Spotlight_Shelf"
+      },
+      {
+        "name": "Stationary Poisson wallet alone",
+        "answer": "Rollover_Credit_Plus"
+      }
+    ],
+    "perturbations": [
+      {
+        "input": "Step 1 post-transfer seasonal scale -0.5%",
+        "answer": "Commuter_Audio_Companion"
+      },
+      {
+        "input": "Step 1 blended-user settlement",
+        "answer": "Commuter_Audio_Companion"
+      },
+      {
+        "input": "Step 2 first-half shelf split only",
+        "answer": "Commuter_Audio_Companion"
+      },
+      {
+        "input": "Step 3 half-sample user split",
+        "answer": "Commuter_Audio_Companion"
+      }
+    ]
+  },
+  "factorial": {
+    "profile": "each",
+    "golden_answer": "Commuter_Audio_Companion",
+    "reflex_route": {
+      "answer": "Frontlist_Spotlight_Shelf"
+    },
+    "judgments": [
+      {
+        "id": "J1",
+        "name": "Bipartite User-Centric + Greater-Of royalty settlement",
+        "kind": "stump",
+        "step": "Step1",
+        "precedent": [
+          "L08",
+          "L58"
+        ],
+        "dropped": {
+          "answer": "Unlimited_Backlist_Pass",
+          "results_moved": [
+            "R1"
+          ]
+        },
+        "alone": {
+          "answer": "Frontlist_Spotlight_Shelf",
+          "results_rescued": [
+            "R1"
+          ]
+        }
+      },
+      {
+        "id": "J2",
+        "name": "Cascading Home-Shelf examination and top-slot click-stopping",
+        "kind": "stump",
+        "step": "Step2",
+        "precedent": [
+          "L28",
+          "L08"
+        ],
+        "dropped": {
+          "answer": "Frontlist_Spotlight_Shelf",
+          "results_moved": [
+            "R2"
+          ]
+        },
+        "alone": {
+          "answer": "Unlimited_Backlist_Pass",
+          "results_rescued": [
+            "R2"
+          ]
+        }
+      },
+      {
+        "id": "J3",
+        "name": "Stockout-reconstructed bursty FIFO credit-wallet rollover replay",
+        "kind": "stump",
+        "step": "Step3",
+        "precedent": [
+          "L11",
+          "L08"
+        ],
+        "dropped": {
+          "answer": "Rollover_Credit_Plus",
+          "results_moved": [
+            "R3"
+          ]
+        },
+        "alone": {
+          "answer": "Frontlist_Spotlight_Shelf",
+          "results_rescued": [
+            "R3"
+          ]
+        }
+      },
+      {
+        "id": "J4",
+        "name": "Offline-sync deduplication, <30s skip removal, 10% Austrian VAT netting, imprint transfer join",
+        "kind": "reflex",
+        "precedent": [
+          "R01"
+        ]
+      }
+    ]
+  }
+}

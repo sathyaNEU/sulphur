@@ -1,0 +1,253 @@
+{
+  "recommended_option": "Commuter_Audio_Companion",
+  "step1_bundle": {
+    "F1a_fy26_major_frontlist_eur_k": 801.0,
+    "F1b_backlist_inc_royalty_eur_k": 547.8,
+    "F1c_backlist_gross_margin_pct": 40.23
+  },
+  "step2_bundle": {
+    "F2a_companion_inc_starts_pp": 8.64,
+    "F2b_spotlight_inc_starts_pp": 17.74,
+    "F2c_spotlight_frontlist_share_pct": 87.66
+  },
+  "step3_bundle": {
+    "F3a_cap9_expiry_rate_pct": 24.33,
+    "F3b_unlocked_credits_yr_k": 45.07,
+    "F3c_rollover_inc_royalty_eur_k": 290.7
+  },
+  "diag_bundle": {
+    "post_transfer_stmt_rmse_eur_k": 0.31,
+    "slot2_original_ratio": 0.807,
+    "cap3_observed_expiry_pct": 49.81
+  },
+  "graded": {
+    "F1a_fy26_major_frontlist_eur_k": 801.0,
+    "F1b_backlist_inc_royalty_eur_k": 547.8,
+    "F1c_backlist_gross_margin_pct": 40.23,
+    "F2a_companion_inc_starts_pp": 8.64,
+    "F2b_spotlight_inc_starts_pp": 17.74,
+    "F2c_spotlight_frontlist_share_pct": 87.66,
+    "F3a_cap9_expiry_rate_pct": 24.33,
+    "F3b_unlocked_credits_yr_k": 45.07,
+    "F3c_rollover_inc_royalty_eur_k": 290.7
+  },
+  "bands": {
+    "F1a": [
+      776.9,
+      825.0
+    ],
+    "F1b": [
+      531.4,
+      566.4
+    ],
+    "F1c": [
+      38.65,
+      41.44
+    ],
+    "F2a": [
+      8.38,
+      8.9
+    ],
+    "F2b": [
+      17.2,
+      18.28
+    ],
+    "F2c": [
+      85.03,
+      90.29
+    ],
+    "F3a": [
+      23.32,
+      27.39
+    ],
+    "F3b": [
+      39.4,
+      46.43
+    ],
+    "F3c": [
+      254.2,
+      299.4
+    ]
+  },
+  "options_net_contrib_eur_k": {
+    "Commuter_Audio_Companion": 341.9,
+    "Podcast_AdFree_Club": 290.4,
+    "Rollover_Credit_Plus": 254.3,
+    "Frontlist_Spotlight_Shelf": 164.1,
+    "Unlimited_Backlist_Pass": 218.7
+  },
+  "options_gross_rev_eur_k": {
+    "Commuter_Audio_Companion": 676.5,
+    "Podcast_AdFree_Club": 540.0,
+    "Rollover_Credit_Plus": 680.0,
+    "Frontlist_Spotlight_Shelf": 542.9,
+    "Unlimited_Backlist_Pass": 916.5
+  },
+  "options_inc_royalty_eur_k": {
+    "Commuter_Audio_Companion": 169.6,
+    "Podcast_AdFree_Club": 129.6,
+    "Rollover_Credit_Plus": 290.7,
+    "Frontlist_Spotlight_Shelf": 233.8,
+    "Unlimited_Backlist_Pass": 547.8
+  },
+  "options_gross_margin_pct": {
+    "Commuter_Audio_Companion": 74.9,
+    "Podcast_AdFree_Club": 76.0,
+    "Rollover_Credit_Plus": 57.2,
+    "Frontlist_Spotlight_Shelf": 56.9,
+    "Unlimited_Backlist_Pass": 40.2
+  },
+  "options_upfront_eur_k": {
+    "Commuter_Audio_Companion": 165.0,
+    "Podcast_AdFree_Club": 120.0,
+    "Rollover_Credit_Plus": 135.0,
+    "Frontlist_Spotlight_Shelf": 145.0,
+    "Unlimited_Backlist_Pass": 150.0
+  },
+  "companion_legs_eur_k": {
+    "shelf_rev_eur_k": 264.5,
+    "ret_rev_eur_k": 412.0,
+    "shelf_roy_eur_k": 46.7,
+    "ret_roy_eur_k": 122.9
+  },
+  "winning_lead_eur_k": 51.5,
+  "pinned_constants": {
+    "zero_val": 0.0,
+    "boost_cap_prob": 0.95,
+    "step_num_2": 2,
+    "burn_72": 72,
+    "burn_96": 96,
+    "winsor_pct_int": 99,
+    "winsor_pct": 99.5,
+    "upfront_cap_eur": 240000.0,
+    "upfront_cap_eur_k": 240.0,
+    "margin_floor_pct": 42.0,
+    "vat_pct": 10.0,
+    "std_gross_eur": 11.99,
+    "std_ex_vat_eur": 10.899999999999999,
+    "plus_gross_eur": 16.99,
+    "plus_ex_vat_eur": 15.4455,
+    "pool_share_pct": 62.0,
+    "floor_mf_eur_hr": 0.52,
+    "floor_mb_eur_hr": 0.36,
+    "credit_fee_eur": 6.45,
+    "fy27_shelf_sessions": 900000,
+    "fy27_shelf_sessions_k": 900,
+    "rev_per_start_eur": 3.4,
+    "roy_mf_start_eur": 0.9,
+    "roy_other_start_eur": 0.2,
+    "comp_retained_sub_months": 37800,
+    "backlist_addon_ex_vat_eur": 4.5,
+    "backlist_addon_gross_eur": 4.95,
+    "backlist_retained_rev_eur_k": 670.0,
+    "backlist_uptake_pct": 65.0,
+    "backlist_non_uptake_pct": 35.0,
+    "backlist_min_hrs_mo": 12.0,
+    "backlist_uplift_pct": 205.0,
+    "frontlist_shift_pct": 6.0,
+    "rollover_retained_rev_eur_k": 680.0,
+    "podcast_gross_rev_eur_k": 540.0,
+    "podcast_creator_share_pct": 24.0,
+    "podcast_creator_cost_eur_k": 129.6,
+    "imprints_transferred": 28,
+    "min_qualifying_sec": 30,
+    "seed": 20260930
+  },
+  "diagnostics": {
+    "n_subscribers": 18420,
+    "n_standard": 14857,
+    "n_titles": 2400,
+    "n_shelf_sessions": 58195,
+    "n_shelf_cells": 84,
+    "n_layouts": 14,
+    "ann_std_grants": 178284,
+    "stmt_rmse_golden_k": 0.31,
+    "stmt_rmse_prorata_k": 17.32,
+    "stmt_rmse_preimprint_k": 13.0,
+    "pbm_r2": 0.9855,
+    "cascade_q": 0.77,
+    "slot2_ratio": 0.807,
+    "slot2_drop_pct": 19.3,
+    "pbm_slot2_ratio": 1.0,
+    "cap3_obs_expiry_pct": 49.81,
+    "cap3_redemption_pct": 50.39,
+    "cap3_poisson_expiry_pct": 23.33,
+    "wallet_median_fano": 4.12,
+    "poisson_fano": 1.0,
+    "row_counts": {
+      "listening_sessions_2025_2026.csv": 1411332,
+      "listening_sessions_duplicates": 59315,
+      "listening_sessions_skips_lt30s": 18427,
+      "home_shelf_slot_metrics_2026.csv": 30437,
+      "credit_wallet_monthly_2024_2026.csv": 356568,
+      "catalog_entitlement_log_2024_2026.csv": 278728,
+      "subscribers_2025_2026.csv": 18420,
+      "catalog_titles.csv": 2400,
+      "imprint_transfers_2026.tsv": 28,
+      "publisher_royalty_statements_2025_2026.csv": 72,
+      "home_shelf_layouts_2026.tsv": 17,
+      "voice_narrator_bookings_2026.tsv": 347,
+      "app_store_reviews_2026.ndjson": 1483,
+      "podcast_ad_sponsorships_2026.json": 12
+    }
+  },
+  "valid_routes": {
+    "s1_blended_user": {
+      "F1a": 801.0,
+      "F1b": 545.7,
+      "F1c": 40.46
+    },
+    "s1_winsor_995": {
+      "F1a": 801.0,
+      "F1b": 545.9,
+      "F1c": 40.44
+    },
+    "s2_wls_cells": {
+      "F2a": 8.7,
+      "F2b": 17.82,
+      "F2c": 87.66
+    },
+    "s2_full_dbn_mle": {
+      "F2a": 8.78,
+      "F2b": 17.94,
+      "F2c": 87.6
+    },
+    "s3_burn96": {
+      "F3a": 24.33,
+      "F3b": 45.07,
+      "F3c": 290.7
+    },
+    "s3_block_boot_12m": {
+      "F3a": 26.71,
+      "F3b": 40.57,
+      "F3c": 261.7
+    }
+  },
+  "shortcuts": {
+    "rigorous_s1_F1a": 490.7,
+    "rigorous_s1_F1b": 218.4,
+    "rigorous_s1_F1c": 76.17,
+    "rigorous_s1_backlist_net_k": 548.1,
+    "rigorous_s2_F2a": 13.63,
+    "rigorous_s2_F2b": 32.65,
+    "rigorous_s2_F2c": 82.44,
+    "rigorous_s2_spot_net_k": 548.4,
+    "rigorous_s3_F3a": 19.6,
+    "rigorous_s3_F3b": 6.7,
+    "rigorous_s3_F3c": 43.2,
+    "rigorous_s3_rollover_net_k": 501.8,
+    "rigorous_comp_net_k": 421.0,
+    "direct_s1_F1b": 110.0,
+    "direct_s1_F1c": 87.99,
+    "direct_s2_F2b": 40.33,
+    "direct_s2_spot_net_k": 755.1,
+    "direct_s3_F3a": 49.81,
+    "direct_s3_F3b": 0.67,
+    "direct_s3_F3c": 4.3,
+    "direct_s3_rollover_net_k": 540.7,
+    "calibrated_nb_F3b": 26.03,
+    "one_fact_s1_F1a": 526.2,
+    "one_fact_s1_F1b": 512.1,
+    "one_fact_s1_F1c": 44.13
+  }
+}
