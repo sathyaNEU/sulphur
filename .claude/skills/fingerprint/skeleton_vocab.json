@@ -18,7 +18,8 @@
     "per_unit_diagnosis": "many units each diagnosed: which went wrong, when, why and how much",
     "monitoring_rule_with_alerts": "a rule and its alert count over a stated history",
     "reconciled_record_or_table": "a conformed table or record with its control totals",
-    "timing_or_schedule_choice": "which dates, block or schedule"
+    "timing_or_schedule_choice": "which dates, block or schedule",
+    "max_tier_clearing_floor": "select the largest discrete capacity, commitment, or scale tier along an ordered nonlinear degradation schedule whose uncertainty-adjusted lower bound clears a filed floor (or hold at baseline if none clears)"
   },
   "combination_structures": {
     "additive_channels_vs_unit_threshold": "RETIRED 2026-12-13 (HARD BLOCK): coded units scored by summing 3-4 parallel additive channels against a flat threshold with closed-archive checks and drop-one/method-grid closeout",

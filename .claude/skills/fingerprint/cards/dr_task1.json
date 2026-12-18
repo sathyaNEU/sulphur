@@ -89,8 +89,8 @@
     ]
   },
   "skeleton": {
-    "decision_form": "act_if_interval_clears_line",
-    "combination_structure": "single_figure_and_uncertainty_bound",
+    "decision_form": "max_tier_clearing_floor",
+    "combination_structure": "constrained_allocation_or_schedule",
     "answer_pattern": "point_says_act_interval_says_no",
     "step_kinds": [
       "reconciliation_or_entity_linkage",
