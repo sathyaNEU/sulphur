@@ -4133,6 +4133,30 @@
       "move": "bypasses multi-environment invariant-subspace discovery (MANOVA S_E v = lambda S_W v) when unlabeled target features remain a well-separated homoscedastic multivariate Gaussian mixture with shared within-(class, epoch) covariance: invalidates raw-score EM via leave-one-epoch-out L1 error, anchors component identities via scores/benchmarks, and fits unrestricted target-mean multivariate Gaussian Mixture EM with benchmark-derived shared covariance validated over common-shift restrictions via LOEO RMSE and held-out target CV log-likelihood",
       "source": "dr_task3 arch 2 platform Run 1 (1h 34m, 233 resources) (migrated from deep-reasoning-tasks R37)",
       "quote": "Naive score EM failed on benchmarks, with mean L1 errors around 0.14-0.16, so scores were not treated as calibrated likelihoods or posteriors. I used score information to anchor component identities, then fitted unrestricted class means by Gaussian mixture EM with benchmark-derived shared covariance on conformed target features, after discovering and correcting epoch/feature distribution drift."
+    },
+    {
+      "id": "R297",
+      "kind": "reflex",
+      "class": "etl",
+      "move": "calendarizes straddling utility billing cycles across reporting boundaries using daily mean kWh per reporting meter from an AMI class interval feed (avoiding raw panel sums when meter reporting counts vary and rejecting uniform calendar-day allocation)",
+      "source": "ag_task13 v6 platform Run 1 (30m, 167 resources)",
+      "quote": "For each class built daily mean kWh per reporting meter (not raw panel sum), prefix-summed over each bill's service interval, allocated billed MWh to the July 1-Dec 31 intersection, and applied approved tariffs. 8,807 bills overlap H2; 3,696 straddle July 1 or Dec 31 and were split rather than included/excluded wholesale."
+    },
+    {
+      "id": "R298",
+      "kind": "reflex",
+      "class": "definition",
+      "move": "implements an explicit statutory tariff state-machine (grandfathered NEM -> EDG forfeiture on ownership transfer, >10% inverter expansion, or grid-exporting storage) and strips separately enrolled DR/PF rider credits from commingled ledger totals before inverting export MWh from monthly statutory LMP formulas",
+      "source": "ag_task13 v6 platform Run 1 (30m, 167 resources)",
+      "quote": "Monthly status per Section 2.2: PURPA QF first ... otherwise Legacy NEM until a qualifying event month - any account-holder transfer, inverter expansion strictly >10.0%, or grid-exporting battery ... EDG export credit = ledger total credit - riders ... exports = credit / (1.25 x monthly XML LMP)."
+    },
+    {
+      "id": "R299",
+      "kind": "reflex",
+      "class": "physics",
+      "move": "builds a scratch stdlib full polar Newton-Raphson AC power-flow solver (numeric 12x12 Jacobian on Ybus with explicit r/x p.u. impedances, slack voltage, active/reactive bus loads, and topology outages), runs both full and counterfactual without-wheeling hourly solves across 4,416 hours, and validates against SCADA tie-line monitors",
+      "source": "ag_task13 v6 platform Run 1 (30m, 167 resources)",
+      "quote": "Newton-Raphson on polar voltages with numeric 12x12 Jacobian, solving Q and voltage rather than a DC approximation, because loss depends on reactive flow and magnitude. Ybus from register p.u. r/x ... Full and counterfactual solved for all 4,416 hours ... Produced 38,185.260 / 18,929.168 / 19,256.092 MWh / $993,011.308."
     }
   ]
 }

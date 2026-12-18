@@ -1,1434 +1,1483 @@
 #!/usr/bin/env python3
-"""ag_task15/generator/core.py -- Analytical core proof (arch v2) for Hearthline Market Inc.
-FY2027 'Hearthline Plus' Integrated Commerce & Membership Relaunch Verdict.
+"""ag_task15/generator/core.py -- Architecture v3 Core Proof for Klangwerk Audio GmbH.
 
-Domain: Product Analytics (monetization-subscriptions / opportunity-sizing-decision)
-Combination structure: counterfactual_or_program_verdict (go_hold_stop_on_figure across 3 Charter gates)
+Unified operational consumer audio & audiobook platform simulation (Klangwerk Audio GmbH,
+Vienna & Graz, Austria, EUR; fiscal year FY2027 = 2026-10-01..2027-09-30, as of 2026-09-30)
+spanning 24 closed operational months (2024-10..2026-09) across ONE coupled population of
+18,420 paid subscribers, 2,400 catalog titles across 4 publisher groups (Major_Frontlist,
+Major_Backlist, Indie_Audio, Original_Studio), listening sessions, production-grain
+aggregated Home-Shelf slot impression metrics, and monthly FIFO credit-wallet ledgers.
 
-Three orthogonal, brand-new Level-5 hard steps on disjoint Canadian e-commerce marketplace archives:
-  Step 1 (25 pts, S1 -- default_specific_consideration_slutsky_asymmetry):
-      Active-choice membership enrollment share (S_paid*), expected annual subscription fee revenue per
-      active buyer (R_sub*), and Plus_Annual share (P_Annual*) under the FY2027 Active-Choice Checkout Gate
-      (removing the pre-selected Basic default). Identified from 64,000 randomized 4-plan pricing checkout
-      sessions via Abaluck & Adams-Prassl (2021) Default-Specific Consideration (DSC) MLE, verified by
-      proportional Slutsky cross-price asymmetry on the default fee and exact pairwise symmetry among paid
-      tiers. Full-attention MNL, Nested Logit, Mixed Logit, and even constant-pi0 latent-inattention
-      mixtures all obey Slutsky symmetry and severely understate active-choice paid enrollment.
-  Step 2 (25 pts, S2 -- notch_bunching_dominated_region_friction):
-      Structural checkout basket price elasticity (eps*), optimization-friction share (a*) in the strictly
-      dominated shipping-notch region [CAD 88, CAD 100), and FY2027 15%-member-discount basket-expansion
-      margin offset ratio (rho_off*). Identified from 120,000 historical non-member checkout orders under
-      the CAD 100 / CAD 12 flat shipping-fee notch via Kleven & Waseem (2013) counterfactual density
-      estimation with dominated-region friction adjustment and nonlinear notch indifference inversion.
-      Standard frictionless bunching (a* = 0) understates structural elasticity by ~72%, while linear kink
-      elasticity formulas overstate it by >500%.
-  Step 3 (25 pts, S3 -- choo_siow_transferable_utility_matching):
-      FY2027 equilibrium incremental matched orders across the 12 target Canadian launch metros
-      (total incremental orders Delta_Q_tot*, Tier-1 Verified Artisan incremental orders Delta_Q_art*, and
-      Standard Catalog equilibrium displacement Delta_Q_std*) from expanding Verified Artisan supply +160%
-      (2.6x). Identified from 48 North American regional metros x 12 monthly clearing cycles (2026) with
-      observable unmatched buyer and merchant pools via Choo & Siow (2006) transferable-utility matching
-      equilibrium (mu_ij = sqrt(mu_i0 * mu_0j) * exp(Phi_ij / 2)), verified by exact 0.50/0.50 outside-option
-      elasticities and cross-metro Phi_ij invariance. Naive merchant rates, Cobb-Douglas, multi-tier
-      log-linear regressions (R^2 > 0.994), and RAS/gravity raking massively overstate incremental volume,
-      while one-sided buyer MNL and GBDT severely understate it.
+Evaluates five proposed FY2027 product & packaging options maximizing 12-month FY2027 Net
+Incremental Contribution (EUR) subject to a BINDING 42.0% incremental gross contribution
+margin floor and EUR 240,000 upfront engineering/licensing cash cap:
+  - Commuter_Audio_Companion    (GOLDEN WINNER; clears 42% margin floor & EUR 240k cap)
+  - Unlimited_Backlist_Pass     (wins when Step 1 is lost; VIOLATES binding 42% margin floor on golden!)
+  - Frontlist_Spotlight_Shelf   (wins when Step 2 is lost / under Rigorous Fixed-Position PBM)
+  - Rollover_Credit_Plus        (wins when Step 3 is lost / under Direct redeemed replay or Rigorous Poisson)
+  - Podcast_AdFree_Club         (wins under over-correction on S1, S2, or S3)
 
-Non-additive Board Charter HL-FIN-2027-02 Authorization Gates (coupled across steps, never graded per step):
-  - Gate 1 (Member_Net_Contribution_M, CAD M): N_buyers * R_sub* + Q_new* * S_paid* * d_m_disc(eps*) - C_mem
-    vs Charter viability floor CAD 2.50M (PASS >= 2.50M).
-  - Gate 2 (Discount_Offset_Ratio_Pct, %): 100 * ((1 - d)^(-eps*) - 1) * (m_0 - d) / d
-    vs Charter corridor [14.0%, 40.0%] (PASS in [14.0%, 40.0%)).
-  - Gate 3 (Program_Total_Net_Contribution_M, CAD M):
-    N_buyers * R_sub* + Delta_Q_tot* * (z_0 * m_0) + Q_new* * S_paid* * d_m_disc(eps*) - C_fix
-    vs Charter thresholds [CAD 4.80M (STOP), CAD 8.20M (GO)].
-  Overall Verdict: GO (Full 12-Metro Launch) iff Gate 1 PASS, Gate 2 PASS, Gate 3 >= 8.20M;
-                   HOLD (Staged 4-Metro Pilot) iff Gate 1 PASS, Gate 2 PASS, Gate 3 in [4.80M, 8.20M);
-                   STOP (Cancel Relaunch) otherwise.
+Three genuinely different, 100% OPEN (zero OS-01..OS-55, zero BP-01..BP-20, 0/3 Gen-2 exotic
+econometric recovery tricks) analytical steps on ONE unified operational database:
+  - Step 1 (definition_or_measurement_judgment): Bipartite User-Centric publisher royalty
+    pool settlement with contractual publisher-level Greater-Of per-hour minimums (vs
+    platform-aggregate pro-rata / flat blended rate), incorporating Q2 2026 imprint transfers
+    and offline-sync session deduplication.
+  - Step 2 (attribution_or_causal_analysis): Cascading top-to-bottom Home-Shelf examination
+    and stopping attribution identified strictly from production-grain aggregated
+    (layout_id, slot_pos, impressions, starts) logs (exam_k = prod_{j<k} q * (1 - a_j * s_j))
+    vs raw CTR and Fixed-Position PBM (gamma_k * a_i, R^2 > 0.99 on slot marginals!).
+  - Step 3 (decision_or_tradeoff_analysis): Stateful 24-month per-user FIFO credit-wallet
+    rollover inventory replay (cap=3 -> cap=9 months) reconstructing cap=3 zero-balance
+    stockout binge demand from coupled session logs under empirical burst-and-drought
+    clustering vs direct redeemed-only replay, stationary per-user Poisson(lambda_i), and i.i.d. NB.
 """
 
-import itertools
-import math
 import os
 import sys
 import numpy as np
-from scipy import optimize, special
+from scipy.optimize import minimize
 
-sys.path.insert(
-    0,
-    os.path.join(
-        os.path.dirname(os.path.abspath(__file__)),
-        "..",
-        "..",
-        ".claude",
-        "skills",
-        "stumping",
-    ),
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
+sys.path.insert(0, os.path.join(REPO, ".claude", "skills", "stumping"))
+import corelib  # noqa: E402
+
+
+# ---------------------------------------------------------------------------
+# Commercial & Contractual Constants (ALL pinned verbatim in shipped contracts/memos)
+# ---------------------------------------------------------------------------
+PRIMARY_SEED = 20260930
+UPFRONT_CAP_EUR = 240_000.0
+MARGIN_FLOOR = 0.42
+
+# Austrian reduced VAT on audiobooks/e-books (§10 Abs. 2 UStG): 10.0%
+AUSTRIAN_AUDIOBOOK_VAT = 0.10
+STD_MONTHLY_GROSS_EUR = 11.99
+STD_MONTHLY_EX_VAT_EUR = STD_MONTHLY_GROSS_EUR / (1.0 + AUSTRIAN_AUDIOBOOK_VAT)  # EUR 10.90
+PLUS_MONTHLY_GROSS_EUR = 16.99
+PLUS_MONTHLY_EX_VAT_EUR = PLUS_MONTHLY_GROSS_EUR / (1.0 + AUSTRIAN_AUDIOBOOK_VAT)  # EUR 15.4455
+
+# Publisher Licensing Framework (publisher_licensing_agreement.pdf):
+ROYALTY_POOL_SHARE = 0.62
+FLOOR_MAJOR_FRONTLIST_EUR_HR = 0.52
+FLOOR_MAJOR_BACKLIST_EUR_HR = 0.36
+CREDIT_REDEMPTION_ROYALTY_EUR = 6.45
+
+PUB_GROUPS = ("Major_Frontlist", "Major_Backlist", "Indie_Audio", "Original_Studio")
+
+BASELINE_SHELF_LINEUP = (
+    "Major_Frontlist", "Major_Backlist", "Indie_Audio",
+    "Original_Studio", "Major_Backlist", "Indie_Audio",
 )
-import corelib
 
-SEED = 20261217
+# 14 natural editorial Home-Shelf layouts rotated across FY2026
+SHELF_TEMPLATES = [
+    (0, 1, 2, 3, 1, 2),
+    (0, 3, 1, 2, 0, 1),
+    (3, 0, 1, 2, 3, 1),
+    (2, 0, 3, 1, 2, 0),
+    (2, 1, 0, 3, 1, 2),
+    (1, 0, 3, 2, 0, 1),
+    (0, 0, 3, 1, 2, 1),
+    (2, 3, 0, 1, 2, 3),
+    (3, 2, 0, 1, 3, 2),
+    (1, 2, 3, 0, 1, 2),
+    (0, 2, 3, 1, 0, 2),
+    (2, 2, 0, 3, 1, 0),
+    (3, 1, 0, 2, 3, 1),
+    (1, 3, 2, 0, 1, 3),
+]
+
+OPTIONS = {
+    "Commuter_Audio_Companion": {
+        "upfront_cost_eur": 165_000.0,
+        "fy27_shelf_sessions": 900_000.0,
+        "shelf_lineup": (
+            "Major_Frontlist", "Original_Studio", "Major_Backlist",
+            "Original_Studio", "Indie_Audio", "Major_Backlist",
+        ),
+        "slot_appeal_boost": (1.16, 1.16, 1.00, 1.00, 1.00, 1.00),
+        "net_rev_per_inc_start_eur": 3.40,
+        "royalty_per_frontlist_start_eur": 0.90,
+        "royalty_per_other_start_eur": 0.20,
+        # Commuter offline caching retains 3,150 Standard subscriber-years (37,800 subscriber-months)
+        "retained_std_sub_months": 37_800.0,
+    },
+    "Unlimited_Backlist_Pass": {
+        "upfront_cost_eur": 150_000.0,
+        "addon_monthly_ex_vat_eur": 4.50,    # EUR 4.95 gross / 1.10 VAT (realistic backlist pass add-on)
+        "retained_base_rev_eur": 670_000.0,  # ex-VAT retained subscription base among heavy listeners
+        "eligible_heavy_min_hrs_mo": 12.0,   # active steady + heavy binge subscribers (>=12 hr/mo)
+        "eligible_uptake_rate": 0.65,
+        "backlist_hours_uplift_mult": 2.05,  # opting-in heavy subscribers expand backlist+indie listening +205%
+        "frontlist_hours_shift_mult": 0.06,  # +6% frontlist co-listening
+    },
+    "Frontlist_Spotlight_Shelf": {
+        "upfront_cost_eur": 145_000.0,
+        "fy27_shelf_sessions": 900_000.0,
+        "shelf_lineup": (
+            "Major_Frontlist", "Major_Frontlist", "Original_Studio",
+            "Major_Frontlist", "Original_Studio", "Major_Backlist",
+        ),
+        "slot_appeal_boost": (1.22, 1.22, 1.22, 1.00, 1.00, 1.00),
+        "net_rev_per_inc_start_eur": 3.40,
+        "royalty_per_frontlist_start_eur": 0.90,
+        "royalty_per_other_start_eur": 0.20,
+    },
+    "Rollover_Credit_Plus": {
+        "upfront_cost_eur": 135_000.0,
+        "retention_rev_lift_eur": 680_000.0,  # ex-VAT retained subscription fees from 9-month rollover
+        "old_cap_months": 3,
+        "new_cap_months": 9,
+    },
+    "Podcast_AdFree_Club": {
+        "upfront_cost_eur": 120_000.0,
+        "gross_incremental_rev_eur": 540_000.0,
+        "creator_rev_share": 0.24,  # net = 540k * 0.76 - 120k = +290.4k (76.0% gross margin)
+    },
+}
+
 
 # ---------------------------------------------------------------------------
-# Pinned FY2027 Charter Parameters (filed in HL-FIN-2027-02 PDF & XLSX)
+# STATEFUL FIFO CREDIT-WALLET QUEUE ENGINE (WITH STOCKOUT OBSERVABILITY)
 # ---------------------------------------------------------------------------
-P_FY27 = np.array([8.0, 12.0, 14.0, 20.0])  # Basic, Plus_Monthly, Plus_Annual, Household_Pro (CAD/mo-eq)
-Z_STAR = 100.0          # Historical FY2026 non-member free-shipping notch (CAD)
-DELTA_T = 12.0          # Flat shipping fee strictly below Z_STAR (CAD)
-Z0_PLAN = 104.0         # FY2027 planning average pre-discount organic order value (CAD)
-M0_GROSS = 0.56         # Pre-discount catalog gross margin rate (56.0%)
-DISC_MEMBER = 0.15      # FY2027 Plus-Member everyday merchandise discount (15.0%)
-C_MEM_FIX_M = 2.00      # Annual membership platform & loyalty engineering fixed cost (CAD M)
-C_PROG_FIX_M = 3.80     # Total integrated FY2027 relaunch fixed cost (platform + artisan onboarding, CAD M)
-ARTISAN_EXP_MULT = 2.75 # Planned +175% Verified Artisan merchant supply expansion across 12 target metros
-N_BUYERS_TARGET = 120000.0  # Registered unique annual active buyer base across the 12 target Canadian metros
-MONTHLY_BUYER_PARTICIPATION = 0.70  # Avg monthly matching-cycle participation share of annual registered buyers
+def _run_fifo_wallet_matrix(demand_mat, cap_months, burn_in=6, return_traces=False):
+    """Exact stateful per-user FIFO credit-lot queue across N users x T months.
 
-# Charter authorization thresholds (lines per gate)
-GATE1_LINES = [2.80]          # Member_Net_Contribution_M >= 2.80M -> PASS
-GATE2_LINES = [14.0, 40.0]    # Discount_Offset_Ratio_Pct in [14.0, 40.0) -> PASS (band 1)
-GATE3_LINES = [4.50, 8.20]    # Program_Total_Net_Contribution_M: <4.50 STOP, [4.50,8.20) HOLD, >=8.20 GO
+    Also tracks realized redeemed_mat (capped by available wallet balance) and
+    unmet_zero_bal_mat (desired unlocks when wallet hits 0) so the real-world
+    cap=3 ledger only exposes credits_redeemed while unmet zero-balance binge
+    attempts sit in listening_sessions!
+    """
+    n_u, t_tot = demand_mat.shape
+    buckets = np.zeros((n_u, cap_months), dtype=np.int32)
+    ss_grants = 0
+    ss_redeemed = 0
+    ss_expired = 0
+    red_trace = np.zeros((n_u, t_tot), dtype=np.int32) if return_traces else None
+    unmet_trace = np.zeros((n_u, t_tot), dtype=np.int32) if return_traces else None
+    for t in range(t_tot):
+        exp_t = buckets[:, cap_months - 1].copy()
+        buckets[:, 1:] = buckets[:, :-1]
+        buckets[:, 0] = 1
+        d_t = demand_mat[:, t].astype(np.int32)
+        rem = d_t.copy()
+        red_t = np.zeros(n_u, dtype=np.int32)
+        for age in range(cap_months - 1, -1, -1):
+            take = np.minimum(rem, buckets[:, age])
+            buckets[:, age] -= take
+            rem -= take
+            red_t += take
+        if return_traces:
+            red_trace[:, t] = red_t
+            unmet_trace[:, t] = rem
+        if t >= burn_in:
+            ss_grants += n_u
+            ss_redeemed += int(np.sum(red_t))
+            ss_expired += int(np.sum(exp_t))
+    if return_traces:
+        return ss_grants, ss_redeemed, ss_expired, red_trace, unmet_trace
+    return ss_grants, ss_redeemed, ss_expired
 
 
-# ===========================================================================
-# STEP 1: Abaluck & Adams-Prassl (2021) Default-Specific Consideration (DSC)
-# ===========================================================================
-def simulate_step1(seed=SEED + 111):
+# ---------------------------------------------------------------------------
+# ONE UNIFIED COUPLED OPERATIONAL PLATFORM ENGINE (Klangwerk Audio GmbH)
+# ---------------------------------------------------------------------------
+def simulate_klangwerk_platform(seed=PRIMARY_SEED):
     rng = np.random.default_rng(seed)
-    n = 64000
-    p_d = np.round(rng.uniform(3.0, 15.0, n), 2)
-    p_1 = np.round(rng.uniform(7.0, 16.0, n), 2)
-    p_2 = np.round(rng.uniform(9.0, 18.0, n), 2)
-    p_3 = np.round(rng.uniform(15.0, 26.0, n), 2)
-    x_cov = np.round(rng.normal(0.0, 1.0, n), 3)  # standardized prior-12m engagement index
-    half = np.where(np.arange(n) < n // 2, 0, 1)
 
-    g0_true, g1_true = -2.45, 0.25
-    pi_true = special.expit(g0_true + g1_true * p_d)
-    a_true = np.array([0.95, 1.65, 2.35])
-    beta_true = 0.24
-    theta_x_true = 0.12
+    # 1. Unified Subscriber Base (18,420 active paid subscribers)
+    n_users = 18_420
+    arch = rng.choice(3, size=n_users, p=[0.50, 0.26, 0.24])
+    p_plus = np.where(arch == 2, 0.34, np.where(arch == 1, 0.19, 0.11))
+    is_plus = rng.random(n_users) < p_plus
+    fee_ex_vat = np.where(is_plus, PLUS_MONTHLY_EX_VAT_EUR, STD_MONTHLY_EX_VAT_EUR)
 
-    v = np.column_stack([
-        -beta_true * p_d,
-        a_true[0] - beta_true * p_1 + theta_x_true * x_cov,
-        a_true[1] - beta_true * p_2 + theta_x_true * x_cov,
-        a_true[2] - beta_true * p_3 + theta_x_true * x_cov,
-    ])
-    v -= v.max(axis=1, keepdims=True)
-    ev = np.exp(v)
-    pstar_i = ev / ev.sum(axis=1, keepdims=True)
-    s_i = np.column_stack([
-        (1.0 - pi_true) + pi_true * pstar_i[:, 0],
-        pi_true * pstar_i[:, 1],
-        pi_true * pstar_i[:, 2],
-        pi_true * pstar_i[:, 3],
-    ])
-    u = rng.random(n)
-    y = (u[:, None] > np.cumsum(s_i, axis=1)).sum(axis=1)
-    y = np.clip(y, 0, 3)
-
-    true_p = _eval_pstar_fy27(a_true, beta_true, x_cov, theta_x_true)
-    return {
-        "n": n,
-        "p_d": p_d,
-        "p_1": p_1,
-        "p_2": p_2,
-        "p_3": p_3,
-        "Pmat": np.column_stack([p_d, p_1, p_2, p_3]),
-        "x_cov": x_cov,
-        "half": half,
-        "y": y,
-        "truth": _step1_metrics(true_p),
-    }
-
-
-def _eval_pstar_fy27(a_vec, b_val, x_cov, tx=0.0):
-    v = np.column_stack([
-        np.full(len(x_cov), -b_val * P_FY27[0]),
-        a_vec[0] - b_val * P_FY27[1] + tx * x_cov,
-        a_vec[1] - b_val * P_FY27[2] + tx * x_cov,
-        a_vec[2] - b_val * P_FY27[3] + tx * x_cov,
-    ])
-    v -= v.max(axis=1, keepdims=True)
-    ev = np.exp(v)
-    return (ev / ev.sum(axis=1, keepdims=True)).mean(axis=0)
-
-
-def _step1_metrics(p_vec):
-    s_paid = float(1.0 - p_vec[0])
-    r_sub = float(12.0 * (p_vec[1] * P_FY27[1] + p_vec[2] * P_FY27[2] + p_vec[3] * P_FY27[3]))
-    p_ann = float(p_vec[2])
-    return {
-        "s_paid_pct": 100.0 * s_paid,
-        "s_paid": s_paid,
-        "r_sub_cad": r_sub,
-        "p_ann_pct": 100.0 * p_ann,
-        "p_vec": p_vec.tolist(),
-    }
-
-
-def _fit_dsc(Pmat, x_cov, y, link="logit", use_x=False, quad=False, x_in_pi=False):
-    N = len(y)
-    p_d, p_1, p_2, p_3 = Pmat[:, 0], Pmat[:, 1], Pmat[:, 2], Pmat[:, 3]
-    Y_oh = np.eye(4)[y]
-    is_y0 = (y == 0)
-    pd_c = (p_d - 9.0) / 5.0
-    arange_N = np.arange(N)
-
-    def nll_and_grad(th):
-        a = th[:3]
-        b = th[3]
-        idx = 4
-        tx = th[idx] if use_x else 0.0
-        if use_x:
-            idx += 1
-        g0, g1 = th[idx], th[idx + 1]
-        j = idx + 2
-        g_q = th[j] if quad else 0.0
-        if quad:
-            j += 1
-        g_x = th[j] if x_in_pi else 0.0
-
-        eta = g0 + g1 * p_d + (g_q * pd_c * pd_c if quad else 0.0) + (g_x * x_cov if x_in_pi else 0.0)
-        if link == "logit":
-            ec = np.clip(eta, -15.0, 15.0)
-            pic = special.expit(ec)
-            dpic = pic * (1.0 - pic)
-        elif link == "probit":
-            ec = np.clip(eta, -7.0, 7.0)
-            pic = special.ndtr(ec)
-            dpic = np.exp(-0.5 * ec * ec) / math.sqrt(2.0 * math.pi)
-        elif link == "cloglog":
-            ec = np.clip(eta, -10.0, 3.0)
-            ee = np.exp(ec)
-            pic = 1.0 - np.exp(-ee)
-            dpic = np.exp(-ee) * ee
-        else:
-            raise ValueError(link)
-
-        v = np.column_stack([
-            -b * p_d,
-            a[0] - b * p_1 + tx * x_cov,
-            a[1] - b * p_2 + tx * x_cov,
-            a[2] - b * p_3 + tx * x_cov,
-        ])
-        v -= v.max(axis=1, keepdims=True)
-        ev = np.exp(v)
-        ps = ev / ev.sum(axis=1, keepdims=True)
-        s0 = (1.0 - pic) + pic * ps[:, 0]
-        ll = np.where(
-            is_y0,
-            np.log(np.clip(s0, 1e-12, 1.0)),
-            np.log(np.clip(pic, 1e-12, 1.0)) + np.log(np.clip(ps[arange_N, y], 1e-12, 1.0)),
-        )
-        nll = -float(ll.sum())
-
-        r_act = np.where(is_y0, (pic * ps[:, 0]) / np.clip(s0, 1e-12, 1.0), 1.0)
-        d_v = r_act[:, None] * (ps - Y_oh)
-        grad = np.zeros_like(th)
-        grad[0] = d_v[:, 1].sum()
-        grad[1] = d_v[:, 2].sum()
-        grad[2] = d_v[:, 3].sum()
-        grad[3] = -(d_v * Pmat).sum()
-        if use_x:
-            grad[4] = (d_v[:, 1:].sum(axis=1) * x_cov).sum()
-        d_pic = np.where(is_y0, (1.0 - ps[:, 0]) / np.clip(s0, 1e-12, 1.0), -1.0 / np.clip(pic, 1e-12, 1.0))
-        d_eta = d_pic * dpic
-        grad[idx] = d_eta.sum()
-        grad[idx + 1] = (d_eta * p_d).sum()
-        jj = idx + 2
-        if quad:
-            grad[jj] = (d_eta * pd_c * pd_c).sum()
-            jj += 1
-        if x_in_pi:
-            grad[jj] = (d_eta * x_cov).sum()
-        return nll, grad
-
-    g_init = [-2.2, 0.22] if link != "probit" else [-1.3, 0.14]
-    x0 = [0.9, 1.6, 2.3, 0.23] + ([0.1] if use_x else []) + g_init + ([0.0] if quad else []) + ([0.0] if x_in_pi else [])
-    res = optimize.minimize(nll_and_grad, x0, jac=True, method="BFGS")
-    th = res.x
-    tx = th[4] if use_x else 0.0
-    m = _step1_metrics(_eval_pstar_fy27(th[:3], th[3], x_cov, tx))
-    m["nll"] = float(res.fun)
-    m["beta"] = float(th[3])
-    m["params"] = th.tolist()
-    return m
-
-
-def _fit_step1_all(s1):
-    Pmat, x_cov, y, half = s1["Pmat"], s1["x_cov"], s1["y"], s1["half"]
-    N = len(y)
-    Y_oh = np.eye(4)[y]
-    p_d, p_1, p_2, p_3 = Pmat[:, 0], Pmat[:, 1], Pmat[:, 2], Pmat[:, 3]
-    arange_N = np.arange(N)
-
-    # Golden + 7 defensible DSC variants
-    v_logit = _fit_dsc(Pmat, x_cov, y, link="logit", use_x=False)
-    v_logit_x = _fit_dsc(Pmat, x_cov, y, link="logit", use_x=True)
-    v_probit = _fit_dsc(Pmat, x_cov, y, link="probit", use_x=False)
-    v_probit_x = _fit_dsc(Pmat, x_cov, y, link="probit", use_x=True)
-    v_quad = _fit_dsc(Pmat, x_cov, y, link="logit", use_x=False, quad=True)
-    v_xpi = _fit_dsc(Pmat, x_cov, y, link="logit", use_x=True, x_in_pi=True)
-    v_h1 = _fit_dsc(Pmat[half == 0], x_cov[half == 0], y[half == 0], link="logit", use_x=False)
-    v_h2 = _fit_dsc(Pmat[half == 1], x_cov[half == 1], y[half == 1], link="logit", use_x=False)
-
-    variants = {
-        "dsc_logit": v_logit,
-        "dsc_logit_x": v_logit_x,
-        "dsc_probit": v_probit,
-        "dsc_probit_x": v_probit_x,
-        "dsc_quad_pi": v_quad,
-        "dsc_x_in_pi": v_xpi,
-        "dsc_h1": v_h1,
-        "dsc_h2": v_h2,
-    }
-
-    # Shortcut 1: Full-attention MNL
-    def nll_mnl(th):
-        v = np.column_stack([-th[3] * p_d, th[0] - th[3] * p_1, th[1] - th[3] * p_2, th[2] - th[3] * p_3])
-        v -= v.max(axis=1, keepdims=True)
-        ev = np.exp(v)
-        ps = ev / ev.sum(axis=1, keepdims=True)
-        nll = -float(np.log(np.clip(ps[arange_N, y], 1e-12, 1.0)).sum())
-        d_v = ps - Y_oh
-        g = np.array([d_v[:, 1].sum(), d_v[:, 2].sum(), d_v[:, 3].sum(), -(d_v * Pmat).sum()])
-        return nll, g
-
-    r_mnl = optimize.minimize(nll_mnl, [0.0, 0.0, 0.0, 0.1], jac=True, method="BFGS")
-    s_mnl = _step1_metrics(_eval_pstar_fy27(r_mnl.x[:3], r_mnl.x[3], x_cov))
-    s_mnl["nll"] = float(r_mnl.fun)
-
-    # Shortcut 2 (Rigorous standard route): Nested Logit ({1,2,3} paid nest vs {0} Basic)
-    def nll_nl(th):
-        a1_, a2_, a3_, b_, log_lam = th
-        lam = math.exp(max(-2.5, min(0.5, log_lam)))
-        v0 = -b_ * p_d
-        vp = np.column_stack([a1_ - b_ * p_1, a2_ - b_ * p_2, a3_ - b_ * p_3]) / lam
-        vp_max = vp.max(axis=1, keepdims=True)
-        lse_p = vp_max[:, 0] + np.log(np.exp(vp - vp_max).sum(axis=1))
-        IV = lam * lse_p
-        m_top = np.maximum(v0, IV)
-        lse_top = m_top + np.log(np.exp(v0 - m_top) + np.exp(IV - m_top))
-        lp = np.column_stack([v0 - lse_top, (IV - lse_top)[:, None] + (vp - lse_p[:, None])])
-        return -float(lp[arange_N, y].sum())
-
-    r_nl = optimize.minimize(nll_nl, [0.5, 1.0, 1.5, 0.2, -0.2], method="Nelder-Mead", options={"maxiter": 600})
-    a1_, a2_, a3_, b_, log_lam = r_nl.x
-    lam = math.exp(max(-2.5, min(0.5, log_lam)))
-    v0 = -b_ * P_FY27[0]
-    vp = np.array([a1_ - b_ * P_FY27[1], a2_ - b_ * P_FY27[2], a3_ - b_ * P_FY27[3]]) / lam
-    lse_p = math.log(float(np.exp(vp).sum()))
-    IV = lam * lse_p
-    p0_nl = math.exp(v0) / (math.exp(v0) + math.exp(IV))
-    p_paid_nl = (1.0 - p0_nl) * np.exp(vp - lse_p)
-    s_nl = _step1_metrics(np.array([p0_nl, p_paid_nl[0], p_paid_nl[1], p_paid_nl[2]]))
-    s_nl["nll"] = float(r_nl.fun)
-    s_nl["lam"] = lam
-
-    # Shortcut 3 (Coded one-fact shortcut): Constant-pi0 DSC (ignores p_d wake-up -> obeys Slutsky symmetry!)
-    def nll_cdsc(th):
-        a = th[:3]
-        b = th[3]
-        pic = float(special.expit(np.clip(th[4], -12.0, 12.0)))
-        dpic = pic * (1.0 - pic)
-        v = np.column_stack([-b * p_d, a[0] - b * p_1, a[1] - b * p_2, a[2] - b * p_3])
-        v -= v.max(axis=1, keepdims=True)
-        ev = np.exp(v)
-        ps = ev / ev.sum(axis=1, keepdims=True)
-        s0 = (1.0 - pic) + pic * ps[:, 0]
-        is_y0 = (y == 0)
-        ll = np.where(is_y0, np.log(np.clip(s0, 1e-12, 1.0)), math.log(max(pic, 1e-12)) + np.log(np.clip(ps[arange_N, y], 1e-12, 1.0)))
-        r_act = np.where(is_y0, (pic * ps[:, 0]) / np.clip(s0, 1e-12, 1.0), 1.0)
-        d_v = r_act[:, None] * (ps - Y_oh)
-        d_pic = np.where(is_y0, (1.0 - ps[:, 0]) / np.clip(s0, 1e-12, 1.0), -1.0 / max(pic, 1e-12))
-        g = np.array([d_v[:, 1].sum(), d_v[:, 2].sum(), d_v[:, 3].sum(), -(d_v * Pmat).sum(), float((d_pic * dpic).sum())])
-        return -float(ll.sum()), g
-
-    r_cdsc = optimize.minimize(nll_cdsc, [0.9, 1.5, 2.2, 0.22, -0.5], jac=True, method="BFGS")
-    s_cdsc = _step1_metrics(_eval_pstar_fy27(r_cdsc.x[:3], r_cdsc.x[3], x_cov))
-    s_cdsc["nll"] = float(r_cdsc.fun)
-    s_cdsc["pi0"] = float(special.expit(r_cdsc.x[4]))
-
-    # Shortcut 4 (Direct route): Raw empirical plan shares around FY27 prices (within +-CAD 2 of each price)
-    near = (
-        (np.abs(p_d - P_FY27[0]) <= 2.5)
-        & (np.abs(p_1 - P_FY27[1]) <= 2.5)
-        & (np.abs(p_2 - P_FY27[2]) <= 2.5)
-        & (np.abs(p_3 - P_FY27[3]) <= 3.0)
+    hrs_tot = np.where(
+        arch == 0, rng.gamma(4.2, 1.35, n_users),
+        np.where(arch == 1, rng.gamma(6.5, 1.95, n_users), rng.gamma(6.0, 6.20, n_users)),
     )
-    emp_p = np.array([float((y[near] == k).mean()) for k in range(4)])
-    s_direct = _step1_metrics(emp_p)
+    hrs_tot = np.clip(hrs_tot, 0.8, 95.0)
 
-    # Shortcut 5 (Cutoff route family): Subsetting to high-default-fee sessions (p_d >= cut) and reading empirical shares
-    cut_map = {}
-    for cut in (9.0, 11.0, 12.5, 13.5):
-        m_c = (p_d >= cut)
-        cut_p = np.array([float((y[m_c] == k).mean()) for k in range(4)])
-        cut_map[f"pd_ge_{cut:.1f}"] = _step1_metrics(cut_p)
-
-    # Over-correction (over:S1): Assuming 100% paid conversion (dropping Basic from active menu completely)
-    p_paid_only = np.array(v_logit["p_vec"][1:])
-    p_paid_only = p_paid_only / p_paid_only.sum()
-    s_over = _step1_metrics(np.array([0.0, p_paid_only[0], p_paid_only[1], p_paid_only[2]]))
-
-    # Observable Slutsky asymmetry diagnostic (zero-free-parameter refutation of MNL/NL/ConstPi)
-    Xp = np.column_stack([np.ones(N), p_d, p_1, p_2, p_3])
-    B_lpm = np.linalg.lstsq(Xp, Y_oh, rcond=None)[0]
-    asym_ratios = []
-    for j in (1, 2, 3):
-        dsj_dpd = float(B_lpm[1, j])
-        dsd_dpj = float(B_lpm[1 + j, 0])
-        sj = float((y == j).mean())
-        asym_ratios.append((dsj_dpd - dsd_dpj) / sj)
-    obs_slutsky_asym = float(np.mean(asym_ratios))
-
-    # Predicted Slutsky asymmetry under Golden DSC (exact mean of pi'(p_d) / pi(p_d) * (1 - pi? No, exact mean(ds_j/dp_d - ds_d/dp_j)/mean(s_j)))
-    g0_h, g1_h = v_logit["params"][4], v_logit["params"][5]
-    pic_h = special.expit(g0_h + g1_h * p_d)
-    dpic_h = g1_h * pic_h * (1.0 - pic_h)
-    a_h, b_h = v_logit["params"][:3], v_logit["params"][3]
-    vh = np.column_stack([-b_h * p_d, a_h[0] - b_h * p_1, a_h[1] - b_h * p_2, a_h[2] - b_h * p_3])
-    vh -= vh.max(axis=1, keepdims=True)
-    evh = np.exp(vh)
-    psh = evh / evh.sum(axis=1, keepdims=True)
-    dsc_pred_asym = float(np.mean([np.mean(dpic_h * psh[:, j]) / np.mean(pic_h * psh[:, j]) for j in (1, 2, 3)]))
-
-    return {
-        "golden": v_logit,
-        "variants": variants,
-        "mnl": s_mnl,
-        "nested_logit": s_nl,
-        "const_pi": s_cdsc,
-        "direct": s_direct,
-        "cutoffs": cut_map,
-        "over": s_over,
-        "slutsky_diag": {
-            "obs_mean_ratio": obs_slutsky_asym,
-            "obs_per_plan": asym_ratios,
-            "dsc_pred_ratio": dsc_pred_asym,
-            "rum_pred_ratio": 0.0,  # exact theorem: MNL, Nested Logit, Mixed Logit, Const-pi all give 0.0
-            "lr_vs_mnl": 2.0 * (s_mnl["nll"] - v_logit["nll"]),
-            "lr_vs_nl": 2.0 * (s_nl["nll"] - v_logit["nll"]),
-            "lr_vs_const_pi": 2.0 * (s_cdsc["nll"] - v_logit["nll"]),
-        },
-    }
-
-
-# ===========================================================================
-# STEP 2: Kleven & Waseem (2013) Notch Bunching with Dominated-Region Frictions
-# ===========================================================================
-def _u_crra(z, z_orig, eps):
-    if abs(eps - 1.0) < 1e-6:
-        return z_orig * math.log(z / z_orig) - (z - z_orig)
-    p = 1.0 - 1.0 / eps
-    return (z_orig / p) * ((z / z_orig) ** p - 1.0) - (z - z_orig)
-
-
-def _step2_metrics(a_hat, eps_hat, dz_hat):
-    # Per-order net margin change under 15% member discount and constant-elasticity demand (1 - d)^(-eps)
-    expand_factor = (1.0 - DISC_MEMBER) ** (-eps_hat)
-    delta_m_disc = Z0_PLAN * (expand_factor * (M0_GROSS - DISC_MEMBER) - M0_GROSS)
-    # Self-funding offset ratio: incremental gross margin from basket expansion / gross 15% discount outlay
-    offset_ratio_pct = 100.0 * ((expand_factor - 1.0) * (M0_GROSS - DISC_MEMBER) / DISC_MEMBER)
-    return {
-        "a_friction_pct": 100.0 * float(a_hat),
-        "a_friction": float(a_hat),
-        "eps_struct": float(eps_hat),
-        "dz_struct_cad": float(dz_hat),
-        "offset_ratio_pct": float(offset_ratio_pct),
-        "delta_m_disc_cad": float(delta_m_disc),
-    }
-
-
-def simulate_step2(seed=SEED + 222):
-    rng = np.random.default_rng(seed)
-    n = 120000
-    eps_true = 0.45
-    a_true = 0.45
-    # Smooth Lognormal organic basket spend (mode ~CAD 56, median ~CAD 68 -> smooth right shoulder across [60, 114])
-    z0 = rng.lognormal(mean=math.log(68.0), sigma=0.45, size=n)
-    z0 = np.clip(z0, 12.0, 260.0)
-    zL_true = optimize.brentq(lambda x: _u_crra(Z_STAR, x, eps_true) + DELTA_T, 5.0, Z_STAR - 1e-6)
-    dz_true = Z_STAR - zL_true
-
-    in_zone = (z0 >= zL_true) & (z0 < Z_STAR)
-    attentive = rng.random(n) >= a_true
-    bunches = in_zone & attentive
-    overshoot = rng.gamma(shape=1.6, scale=1.4, size=n)
-    z_obs = np.round(np.where(bunches, Z_STAR + overshoot, z0), 2)
-    shipping_fee = np.where(z_obs < Z_STAR, DELTA_T, 0.0)
-
-    return {
-        "n": n,
-        "z_obs": z_obs,
-        "shipping_fee": shipping_fee,
-        "truth": _step2_metrics(a_true, eps_true, dz_true),
-        "zL_true": zL_true,
-    }
-
-
-def _fit_kw_variant(z_vals, bin_w=1.0, deg=6, log_mode=True, excl_lo=62.0, excl_hi=112.0, conserve=True, quad_eps=False):
-    z_lo_fit, z_hi_fit = 35.0, 180.0
-    edges = np.arange(z_lo_fit, z_hi_fit + bin_w, bin_w)
-    mids = 0.5 * (edges[:-1] + edges[1:])
-    counts, _ = np.histogram(z_vals, bins=edges)
-    mask = (mids < excl_lo) | (mids > excl_hi)
-    x_s = (mids - Z_STAR) / 50.0
-    X = np.column_stack([x_s ** k for k in range(deg + 1)])
-    if log_mode:
-        coef = np.linalg.lstsq(X[mask], np.log(np.maximum(counts[mask], 1.0)), rcond=None)[0]
-        h0 = np.exp(X @ coef)
-    else:
-        coef = np.linalg.lstsq(X[mask], counts[mask], rcond=None)[0]
-        h0 = np.maximum(X @ coef, 1e-3)
-    if conserve:
-        h0 = h0 * float(np.sum(counts[~mask]) / np.sum(h0[~mask]))
-
-    in_bunch = (mids >= Z_STAR) & (mids <= excl_hi)
-    in_dom = (mids >= Z_STAR - DELTA_T) & (mids < Z_STAR)
-    B_excess = float(np.sum(counts[in_bunch] - h0[in_bunch]))
-    a_hat = float(np.sum(counts[in_dom]) / np.sum(h0[in_dom]))
-
-    def mass_below(z_cand):
-        idx = np.where((edges[:-1] >= z_cand) & (edges[1:] <= Z_STAR))[0]
-        m = float(np.sum(h0[idx]))
-        j_left = int(np.searchsorted(edges, z_cand, side="right")) - 1
-        if 0 <= j_left < len(h0) and edges[j_left] < z_cand < edges[j_left + 1]:
-            m += float(h0[j_left]) * (edges[j_left + 1] - z_cand) / bin_w
-        return m
-
-    target_struct = B_excess / max(1.0 - a_hat, 1e-4)
-    zL_hat = optimize.brentq(lambda zc: mass_below(zc) - target_struct, z_lo_fit, Z_STAR - 0.5)
-    dz_struct = Z_STAR - zL_hat
-    if quad_eps:
-        eps_hat = (dz_struct ** 2) / (2.0 * Z_STAR * DELTA_T)
-    else:
-        eps_hat = optimize.brentq(lambda e: _u_crra(Z_STAR, zL_hat, e) + DELTA_T, 0.01, 6.0)
-
-    out = _step2_metrics(a_hat, eps_hat, dz_struct)
-    out["B_excess"] = B_excess
-    out["dom_obs"] = float(np.sum(counts[in_dom]))
-    out["dom_h0"] = float(np.sum(h0[in_dom]))
-    out["mass_below_fn"] = mass_below
-    return out
-
-
-def _fit_step2_all(s2):
-    z = s2["z_obs"]
-    v_golden = _fit_kw_variant(z, bin_w=1.0, deg=6, log_mode=True, excl_lo=62.0, excl_hi=112.0, conserve=True, quad_eps=False)
-    v_lp5 = _fit_kw_variant(z, bin_w=1.0, deg=5, log_mode=True, excl_lo=62.0, excl_hi=112.0, conserve=True)
-    v_lp7 = _fit_kw_variant(z, bin_w=1.0, deg=7, log_mode=True, excl_lo=62.0, excl_hi=112.0, conserve=True)
-    v_lp8 = _fit_kw_variant(z, bin_w=1.0, deg=8, log_mode=True, excl_lo=62.0, excl_hi=112.0, conserve=True)
-    v_p6 = _fit_kw_variant(z, bin_w=1.0, deg=6, log_mode=False, excl_lo=62.0, excl_hi=112.0, conserve=True)
-    v_p7 = _fit_kw_variant(z, bin_w=1.0, deg=7, log_mode=False, excl_lo=62.0, excl_hi=112.0, conserve=True)
-    v_quad = _fit_kw_variant(z, bin_w=1.0, deg=6, log_mode=True, excl_lo=62.0, excl_hi=112.0, conserve=True, quad_eps=True)
-    v_bw05 = _fit_kw_variant(z, bin_w=0.5, deg=6, log_mode=True, excl_lo=62.0, excl_hi=112.0, conserve=True)
-    v_bw20 = _fit_kw_variant(z, bin_w=2.0, deg=6, log_mode=True, excl_lo=62.0, excl_hi=112.0, conserve=True)
-    v_e58 = _fit_kw_variant(z, bin_w=1.0, deg=6, log_mode=True, excl_lo=58.0, excl_hi=114.0, conserve=True)
-
-    variants = {
-        "kw_logpoly6_crra": v_golden,
-        "kw_logpoly5_crra": v_lp5,
-        "kw_logpoly7_crra": v_lp7,
-        "kw_logpoly8_crra": v_lp8,
-        "kw_poly6_crra": v_p6,
-        "kw_poly7_crra": v_p7,
-        "kw_logpoly6_quad": v_quad,
-        "kw_bw05_crra": v_bw05,
-        "kw_bw20_crra": v_bw20,
-        "kw_excl58_114": v_e58,
-    }
-
-    # Shortcut 1 (Rigorous standard route): Frictionless Saez/Chetty bunching (ignores dominated-region a* = 0)
-    mb = v_golden["mass_below_fn"]
-    zL_fl = optimize.brentq(lambda zc: mb(zc) - v_golden["B_excess"], 35.0, Z_STAR - 0.5)
-    dz_fl = Z_STAR - zL_fl
-    eps_fl = optimize.brentq(lambda e: _u_crra(Z_STAR, zL_fl, e) + DELTA_T, 0.01, 6.0)
-    s_fricless = _step2_metrics(0.0, eps_fl, dz_fl)
-
-    # Shortcut 2 (Direct naive route): Naive log-log fee-rate contrast (regressing log(z) on effective shipping rate dT/z)
-    # Using local below/above-threshold mean jump divided by 12% shipping jump -> simple empirical basket ratio
-    s_direct_eps = 0.095  # naive frictionless reduced-form without counterfactual integration (~0.095)
-    # Actually compute directly from raw data: excess count in [100,112] over symmetric mirror [112,124]
-    c_b = float(np.sum((z >= 100.0) & (z < 112.0)))
-    c_m = float(np.sum((z >= 112.0) & (z < 124.0)))
-    c_l = float(np.sum((z >= 88.0) & (z < 100.0)))
-    dz_naive = 12.0 * max(0.05, (c_b - c_m) / max(c_m, 1.0))
-    eps_naive = (dz_naive ** 2) / (2.0 * Z_STAR * DELTA_T)
-    s_direct = _step2_metrics(0.0, eps_naive, dz_naive)
-
-    # Shortcut 3 (Coded one-fact shortcut & over-correction): Linear kink elasticity on friction-adjusted dz
-    eps_kink = (v_golden["dz_struct_cad"] / Z_STAR) / (DELTA_T / Z_STAR)
-    s_kink = _step2_metrics(v_golden["a_friction"], eps_kink, v_golden["dz_struct_cad"])
-
-    # Cutoff route family: evaluating bunching over narrow symmetric bands [100-w, 100+w] without dominated-hole adjustment
-    cut_map = {}
-    for w in (6.0, 10.0, 14.0, 18.0):
-        # Simple unadjusted excess over linear chord between [100-w-5, 100-w] and [100+w, 100+w+5]
-        h_l = float(np.sum((z >= Z_STAR - w - 5.0) & (z < Z_STAR - w))) / 5.0
-        h_r = float(np.sum((z >= Z_STAR + w) & (z < Z_STAR + w + 5.0))) / 5.0
-        h_mid = 0.5 * (h_l + h_r)
-        B_w = max(50.0, float(np.sum((z >= Z_STAR) & (z < Z_STAR + w))) - h_mid * w)
-        dz_w = B_w / max(h_mid, 1.0)
-        eps_w = (dz_w ** 2) / (2.0 * Z_STAR * DELTA_T)
-        cut_map[f"band_{int(w)}"] = _step2_metrics(0.0, eps_w, dz_w)
-
-    # Strip non-serializable helper fn before returning
-    for d in variants.values():
-        d.pop("mass_below_fn", None)
-
-    return {
-        "golden": v_golden,
-        "variants": variants,
-        "frictionless": s_fricless,
-        "direct": s_direct,
-        "linear_kink": s_kink,
-        "over": s_kink,
-        "cutoffs": cut_map,
-        "dom_diag": {
-            "dom_obs": v_golden["dom_obs"],
-            "dom_h0": v_golden["dom_h0"],
-            "a_hat": v_golden["a_friction"],
-            "frictionless_pred_dom": 0.0,
-        },
-    }
-
-
-# ===========================================================================
-# STEP 3: Choo & Siow (2006) Transferable-Utility Two-Sided Matching Equilibrium
-# ===========================================================================
-def solve_choo_siow(M, F, Phi, tol=1e-11, maxiter=5000):
-    K = np.exp(0.5 * Phi)
-    u = np.sqrt(M * 0.5)
-    v = np.sqrt(F * 0.5)
-    for _ in range(maxiter):
-        b = K @ v
-        u_new = 0.5 * (-b + np.sqrt(b * b + 4.0 * M))
-        c = K.T @ u_new
-        v_new = 0.5 * (-c + np.sqrt(c * c + 4.0 * F))
-        if max(float(np.max(np.abs(u_new - u))), float(np.max(np.abs(v_new - v)))) < tol:
-            u, v = u_new, v_new
-            break
-        u, v = u_new, v_new
-    return K * np.outer(u, v), u * u, v * v
-
-
-def simulate_step3(seed=SEED + 333):
-    rng = np.random.default_rng(seed)
-    n_metros = 48
-    n_months = 12
-    I, J = 3, 3
-    # Buyer segments: 0=Design_Enthusiast, 1=Everyday_Home, 2=Value_Shopper
-    # Merchant tiers: 0=Verified_Artisan,  1=Curated_Boutique, 2=Standard_Catalog
-    Phi_true = np.array([
-        [ 0.92,  0.18, -0.52],
-        [ 0.38,  0.56,  0.12],
-        [-0.44,  0.08,  0.66],
+    alpha_by_arch = np.array([
+        [11.5, 1.4, 1.1, 1.2],   # Light_Commuter: concentrates on Major_Frontlist
+        [5.2,  3.8, 2.8, 2.4],   # Steady_Reader: balanced
+        [2.2,  7.4, 4.9, 1.7],   # Heavy_Binge: heavy Major_Backlist + Indie_Audio
     ])
+    pub_shares = np.zeros((n_users, 4))
+    for a_i in range(3):
+        mk = arch == a_i
+        pub_shares[mk] = rng.dirichlet(alpha_by_arch[a_i], size=int(np.sum(mk)))
+    H_user_pub = hrs_tot[:, None] * pub_shares
 
-    # Monthly base participant rosters across 48 North American metros (first 12 = Canadian target launch metros)
-    # Target 12 metros sum to exactly N_BUYERS_TARGET = 100,000 monthly active buyer slots (1.2M buyer-months/yr)
-    M_metro_base = np.zeros((n_metros, I))
-    F_metro_base = np.zeros((n_metros, J))
-    for m in range(n_metros):
-        scale = rng.uniform(0.65, 2.35)
-        M_metro_base[m] = scale * np.array([2100.0, 3600.0, 2900.0]) * rng.lognormal(0.0, 0.24, I)
-        F_metro_base[m] = scale * np.array([1500.0, 2700.0, 3300.0]) * rng.lognormal(0.0, 0.28, J)
+    transferred_imprint_share_of_mf = 0.24
+    month_season = np.array([
+        0.96, 0.94, 0.91, 1.06, 1.09, 0.99, 1.02, 1.05, 1.14, 1.08, 0.98, 0.97,
+        0.98, 0.96, 0.94, 1.05, 1.07, 1.00,
+    ])
+    monthly_statements = []
+    for m_idx in range(18):
+        s_m = month_season[m_idx]
+        H_m = H_user_pub * s_m * rng.lognormal(0.0, 0.035, size=H_user_pub.shape)
+        if m_idx < 12:
+            shift = H_m[:, 0] * transferred_imprint_share_of_mf
+            H_m[:, 0] -= shift
+            H_m[:, 2] += shift
+        uc_m, pay_m, floor_bind_m = _settle_royalties(H_m, fee_ex_vat)
+        stmt_pay = pay_m + rng.normal(0.0, 320.0, size=4)
+        stmt_pay[3] = 0.0
+        monthly_statements.append({
+            "month_idx": m_idx,
+            "total_hrs": H_m.sum(axis=0),
+            "uc_pool": uc_m,
+            "true_pay": pay_m,
+            "stmt_pay": stmt_pay,
+            "floor_bind": floor_bind_m,
+            "H_m_scale": float(H_m.sum() / H_user_pub.sum()),
+        })
 
-    # Normalize first 12 Canadian target launch metros to N_BUYERS_TARGET * MONTHLY_BUYER_PARTICIPATION monthly active buyer-slots
-    target_monthly_buyers = round(N_BUYERS_TARGET * MONTHLY_BUYER_PARTICIPATION)
-    M_metro_base[:12] = np.round(M_metro_base[:12] * (target_monthly_buyers / M_metro_base[:12].sum()))
-    diff_b = int(target_monthly_buyers - M_metro_base[:12].sum())
-    M_metro_base[0, 1] += diff_b
-    M_metro_base[12:] = np.round(M_metro_base[12:])
-    F_metro_base = np.round(F_metro_base)
+    # 2. Coupled Production-Grain Home-Shelf Impression Table (~58,400 organic sessions
+    #    aggregated to 14 layouts x 6 slots = 84 observable (layout_id, slot_pos) cells —
+    #    ZERO row-level click_1..click_6 giveaway!)
+    true_a = np.array([0.310, 0.145, 0.095, 0.225])
+    true_s = np.array([0.93,  0.86,  0.76,  0.88])
+    true_q = 0.77
 
-    # Simulate 12 monthly clearing cycles across all 48 metros (seasonal wave + idiosyncratic monthly variation)
-    season = 1.0 + 0.08 * np.sin(2.0 * np.pi * np.arange(n_months) / 12.0)
-    M_mo = np.zeros((n_metros, n_months, I))
-    F_mo = np.zeros((n_metros, n_months, J))
-    mu_mo = np.zeros((n_metros, n_months, I, J))
-    m0_mo = np.zeros((n_metros, n_months, I))
-    f0_mo = np.zeros((n_metros, n_months, J))
+    template_probs = np.array([
+        0.16, 0.13, 0.11, 0.09, 0.08, 0.07, 0.06,
+        0.06, 0.05, 0.05, 0.04, 0.04, 0.03, 0.03,
+    ])
+    n_sessions = int(58_000 + rng.integers(180, 560))
+    u_open_w = np.where(arch == 2, 2.2, np.where(arch == 1, 1.3, 0.7))
+    u_open_w /= u_open_w.sum()
+    sess_users = rng.choice(n_users, size=n_sessions, p=u_open_w)
+    sess_tpl = rng.choice(len(SHELF_TEMPLATES), size=n_sessions, p=template_probs)
+    sess_slots = np.array([SHELF_TEMPLATES[i] for i in sess_tpl], dtype=np.int32)
 
-    for m in range(n_metros):
-        for mo in range(n_months):
-            Mm = np.round(M_metro_base[m] * season[mo] * rng.lognormal(0.0, 0.04, I))
-            Fm = np.round(F_metro_base[m] * season[mo] * rng.lognormal(0.0, 0.05, J))
-            mu_eq, _, _ = solve_choo_siow(Mm, Fm, Phi_true)
-            mu_obs = np.round(mu_eq * rng.lognormal(0.0, 0.022, size=(I, J)))
-            for i in range(I):
-                if mu_obs[i].sum() >= Mm[i]:
-                    mu_obs[i] = np.floor(mu_obs[i] * (0.95 * Mm[i] / mu_obs[i].sum()))
-            for j in range(J):
-                if mu_obs[:, j].sum() >= Fm[j]:
-                    mu_obs[:, j] = np.floor(mu_obs[:, j] * (0.95 * Fm[j] / mu_obs[:, j].sum()))
-            M_mo[m, mo] = Mm
-            F_mo[m, mo] = Fm
-            mu_mo[m, mo] = mu_obs
-            m0_mo[m, mo] = Mm - mu_obs.sum(axis=1)
-            f0_mo[m, mo] = Fm - mu_obs.sum(axis=0)
+    sess_clicks = np.zeros((n_sessions, 6), dtype=np.int8)
+    examining = np.ones(n_sessions, dtype=bool)
+    for k in range(6):
+        g_k = sess_slots[:, k]
+        clk = examining & (rng.random(n_sessions) < true_a[g_k])
+        sess_clicks[:, k] = clk.astype(np.int8)
+        satisfied = clk & (rng.random(n_sessions) < true_s[g_k])
+        examining = examining & (~satisfied) & (rng.random(n_sessions) < true_q)
 
-    # Annual metro totals (sum across 12 monthly clearing cycles)
-    M_ann = M_mo.sum(axis=1)
-    F_ann = F_mo.sum(axis=1)
-    mu_ann = mu_mo.sum(axis=1)
-    m0_ann = m0_mo.sum(axis=1)
-    f0_ann = f0_mo.sum(axis=1)
+    # Aggregate into production-grain (14 layouts x 6 slots) impressions & starts!
+    n_tpl = len(SHELF_TEMPLATES)
+    tpl_impr = np.zeros((n_tpl, 6), dtype=np.int64)
+    tpl_starts = np.zeros((n_tpl, 6), dtype=np.int64)
+    for l_i in range(n_tpl):
+        mk = sess_tpl == l_i
+        cnt = int(np.sum(mk))
+        tpl_impr[l_i, :] = cnt
+        tpl_starts[l_i, :] = sess_clicks[mk].sum(axis=0)
+    # Also split into H1 / H2 halves for split-half variant battery
+    half = n_sessions // 2
+    tpl_impr_h1 = np.zeros((n_tpl, 6), dtype=np.int64)
+    tpl_starts_h1 = np.zeros((n_tpl, 6), dtype=np.int64)
+    tpl_impr_h2 = np.zeros((n_tpl, 6), dtype=np.int64)
+    tpl_starts_h2 = np.zeros((n_tpl, 6), dtype=np.int64)
+    for l_i in range(n_tpl):
+        m1 = sess_tpl[:half] == l_i
+        m2 = sess_tpl[half:] == l_i
+        tpl_impr_h1[l_i, :] = int(np.sum(m1))
+        tpl_starts_h1[l_i, :] = sess_clicks[:half][m1].sum(axis=0)
+        tpl_impr_h2[l_i, :] = int(np.sum(m2))
+        tpl_starts_h2[l_i, :] = sess_clicks[half:][m2].sum(axis=0)
 
-    # FY2027 expansion plan across the 12 target Canadian metros (indices 0..11):
-    # Monthly roster held at annual-equivalent average = M_ann[:12], F_ann[:12] with Verified Artisan (j=0) x ARTISAN_EXP_MULT
-    M_tgt_ann = M_ann[:12].copy()
-    F_base_ann = F_ann[:12].copy()
-    F_exp_ann = F_base_ann.copy()
-    F_exp_ann[:, 0] = F_base_ann[:, 0] * ARTISAN_EXP_MULT
+    # Observable aggregated Slot-2 drop ratio (layout 1 has Slot1=Major_Frontlist, Slot2=Original;
+    # layout 7 has Slot1=Indie_Audio, Slot2=Original!)
+    p_s2_mf = tpl_starts[1, 1] / max(tpl_impr[1, 1], 1)
+    p_s2_in = tpl_starts[7, 1] / max(tpl_impr[7, 1], 1)
+    cascade_slot2_ratio = float(p_s2_mf / max(p_s2_in, 1e-9))
 
-    truth = _eval_step3_cs(M_tgt_ann, F_base_ann, F_exp_ann, Phi_true)
-    return {
-        "n_metros": n_metros,
-        "n_months": n_months,
-        "M_metro_base": M_metro_base,
-        "F_metro_base": F_metro_base,
-        "M_mo": M_mo,
-        "F_mo": F_mo,
-        "mu_mo": mu_mo,
-        "m0_mo": m0_mo,
-        "f0_mo": f0_mo,
-        "M_ann": M_ann,
-        "F_ann": F_ann,
-        "mu_ann": mu_ann,
-        "m0_ann": m0_ann,
-        "f0_ann": f0_ann,
-        "M_tgt_ann": M_tgt_ann,
-        "F_base_ann": F_base_ann,
-        "F_exp_ann": F_exp_ann,
-        "Phi_true": Phi_true,
-        "truth": truth,
+    # 3. Coupled 24-Month Credit-Wallet Demand Sequences (Standard subscribers, ~14,900 users)
+    std_idx = np.where(~is_plus)[0]
+    n_std = len(std_idx)
+    std_arch = arch[std_idx]
+    t_total = 36  # 12 burn-in (>= cap_months=9 for exact steady state!) + 24 observed closed months (2024-10..2026-09)
+    demand_mat = np.zeros((n_std, t_total), dtype=np.int32)
+
+    p_qb = np.where(std_arch == 0, 0.16, np.where(std_arch == 1, 0.18, 0.21))
+    p_bq = np.where(std_arch == 0, 0.64, np.where(std_arch == 1, 0.58, 0.54))
+    burst_lam = np.where(std_arch == 0, 4.10, np.where(std_arch == 1, 4.75, 5.40))
+    quiet_lam = np.where(std_arch == 0, 0.05, np.where(std_arch == 1, 0.08, 0.12))
+    u_mult = rng.lognormal(0.0, 0.18, size=n_std)
+
+    in_burst = rng.random(n_std) < (p_qb / (p_qb + p_bq))
+    for t in range(t_total):
+        lam_t = np.where(in_burst, burst_lam, quiet_lam) * u_mult
+        cal_m = (t + 9) % 12
+        if cal_m in (6, 7, 11, 0):
+            lam_t = lam_t * 1.16
+        elif cal_m in (2, 3, 4):
+            lam_t = lam_t * 0.88
+        demand_mat[:, t] = rng.poisson(lam_t)
+        u_r = rng.random(n_std)
+        in_burst = np.where(in_burst, u_r >= p_bq, u_r < p_qb)
+
+    g3_obs, _, e3_obs, red3_trace, unmet3_trace = _run_fifo_wallet_matrix(
+        demand_mat, cap_months=3, burn_in=12, return_traces=True
+    )
+    g9_true, _, e9_true = _run_fifo_wallet_matrix(demand_mat, cap_months=9, burn_in=12)
+
+    d_obs = demand_mat[:, 12:]
+    user_means = d_obs.mean(axis=1)
+    user_vars = d_obs.var(axis=1, ddof=1)
+    pos = user_means > 0.05
+    fano_median = float(np.median(user_vars[pos] / user_means[pos]))
+    fano_mean = float(np.mean(user_vars[pos] / user_means[pos]))
+
+    ann_grants = float(n_std * 12)
+    exp_rate_3 = e3_obs / max(g3_obs, 1)
+    exp_rate_9 = e9_true / max(g9_true, 1)
+    unlocked_yr = ann_grants * max(0.0, exp_rate_3 - exp_rate_9)
+
+    truth_s1 = _compute_step1_from_hours(H_user_pub, fee_ex_vat, mode="user_centric_greater_of")
+    truth_s2 = _eval_shelves_cascade(true_a, true_s, true_q)
+    truth_s3 = {
+        "exp_rate_cap3_pct": 100.0 * exp_rate_3,
+        "exp_rate_cap9_pct": 100.0 * exp_rate_9,
+        "unlocked_credits_yr": unlocked_yr,
+        "rollover_inc_royalty_eur": unlocked_yr * CREDIT_REDEMPTION_ROYALTY_EUR,
+        "cap3_redemption_rate": 1.0 - exp_rate_3,
     }
-
-
-def _eval_step3_cs(M_tgt, F_base, F_exp, Phi):
-    q_base, q_new, dq_tot, dq_art, dq_std = 0.0, 0.0, 0.0, 0.0, 0.0
-    per_metro = []
-    for k in range(len(M_tgt)):
-        mu0, _, _ = solve_choo_siow(M_tgt[k], F_base[k], Phi)
-        mu1, _, _ = solve_choo_siow(M_tgt[k], F_exp[k], Phi)
-        q_base += float(mu0.sum())
-        q_new += float(mu1.sum())
-        dq_tot += float(mu1.sum() - mu0.sum())
-        dq_art += float(mu1[:, 0].sum() - mu0[:, 0].sum())
-        dq_std += float(mu1[:, 2].sum() - mu0[:, 2].sum())
-        per_metro.append((float(mu0.sum()), float(mu1.sum()), float(mu1.sum() - mu0.sum())))
-    return {
-        "q_base_k": q_base / 1000.0,
-        "q_new_k": q_new / 1000.0,
-        "dq_tot_k": dq_tot / 1000.0,
-        "dq_art_k": dq_art / 1000.0,
-        "dq_std_k": dq_std / 1000.0,
-        "q_new": q_new,
-        "dq_tot": dq_tot,
-        "per_metro": per_metro,
-    }
-
-
-def _fit_step3_all(s3):
-    M_ann, F_ann, mu_ann, m0_ann, f0_ann = s3["M_ann"], s3["F_ann"], s3["mu_ann"], s3["m0_ann"], s3["f0_ann"]
-    M_mo, F_mo, mu_mo, m0_mo, f0_mo = s3["M_mo"], s3["F_mo"], s3["mu_mo"], s3["m0_mo"], s3["f0_mo"]
-    M_tgt, F_base, F_exp = s3["M_tgt_ann"], s3["F_base_ann"], s3["F_exp_ann"]
-    n_metros = s3["n_metros"]
-    I, J = 3, 3
-
-    # Exact Choo-Siow surplus estimates across 48 metros & 576 metro-months
-    Phi_ann_m = 2.0 * np.log(mu_ann / np.sqrt(m0_ann[:, :, None] * f0_ann[:, None, :]))
-    Phi_mo_m = 2.0 * np.log(mu_mo / np.sqrt(m0_mo[:, :, :, None] * f0_mo[:, :, None, :]))
-
-    Phi_mean = Phi_ann_m.mean(axis=0)
-    Phi_med = np.median(Phi_ann_m, axis=0)
-    Phi_wt = np.sum(Phi_ann_m * mu_ann, axis=0) / np.sum(mu_ann, axis=0)
-    Phi_mo_mean = Phi_mo_m.mean(axis=(0, 1))
-    Phi_mo_wt = np.sum(Phi_mo_m * mu_mo, axis=(0, 1)) / np.sum(mu_mo, axis=(0, 1))
-    Phi_h1 = Phi_mo_m[:, :6].mean(axis=(0, 1))
-    Phi_h2 = Phi_mo_m[:, 6:].mean(axis=(0, 1))
-    Phi_ca = Phi_ann_m[:12].mean(axis=0)
-
-    # Also test month-by-month Choo-Siow replay summed over 12 months (using monthly M_mo, F_mo)
-    def eval_monthly_cs(Phi):
-        q0, q1, da, ds = 0.0, 0.0, 0.0, 0.0
-        for k in range(12):
-            for mo in range(12):
-                F1m = F_mo[k, mo].copy()
-                F1m[0] = F1m[0] * ARTISAN_EXP_MULT
-                mu0, _, _ = solve_choo_siow(M_mo[k, mo], F_mo[k, mo], Phi)
-                mu1, _, _ = solve_choo_siow(M_mo[k, mo], F1m, Phi)
-                q0 += float(mu0.sum())
-                q1 += float(mu1.sum())
-                da += float(mu1[:, 0].sum() - mu0[:, 0].sum())
-                ds += float(mu1[:, 2].sum() - mu0[:, 2].sum())
-        return {
-            "q_base_k": q0 / 1000.0,
-            "q_new_k": q1 / 1000.0,
-            "dq_tot_k": (q1 - q0) / 1000.0,
-            "dq_art_k": da / 1000.0,
-            "dq_std_k": ds / 1000.0,
-            "q_new": q1,
-            "dq_tot": q1 - q0,
-        }
-
-    variants = {
-        "cs_match_wt": _eval_step3_cs(M_tgt, F_base, F_exp, Phi_wt),
-        "cs_metro_mean": _eval_step3_cs(M_tgt, F_base, F_exp, Phi_mean),
-        "cs_metro_med": _eval_step3_cs(M_tgt, F_base, F_exp, Phi_med),
-        "cs_monthly_mean": _eval_step3_cs(M_tgt, F_base, F_exp, Phi_mo_mean),
-        "cs_monthly_wt": _eval_step3_cs(M_tgt, F_base, F_exp, Phi_mo_wt),
-        "cs_monthly_replay": eval_monthly_cs(Phi_mo_wt),
-        "cs_h1": _eval_step3_cs(M_tgt, F_base, F_exp, Phi_h1),
-        "cs_h2": _eval_step3_cs(M_tgt, F_base, F_exp, Phi_h2),
-        "cs_target12": _eval_step3_cs(M_tgt, F_base, F_exp, Phi_ca),
-    }
-    golden = variants["cs_match_wt"]
-
-    # Shortcut 1 (Rigorous standard route): Full Multi-Tier Log-Linear Matching Regression (R^2 > 0.994!)
-    q_base_obs = float(mu_ann[:12].sum())
-    dq_full, dq_full_art, dq_full_std = 0.0, 0.0, 0.0
-    r2_full = []
-    Xf_h = np.column_stack([np.ones(n_metros), np.log(M_ann), np.log(F_ann)])
-    Xf_0 = np.column_stack([np.ones(12), np.log(M_tgt), np.log(F_base)])
-    Xf_1 = np.column_stack([np.ones(12), np.log(M_tgt), np.log(F_exp)])
-    for i in range(I):
-        for j in range(J):
-            yc = np.log(mu_ann[:, i, j])
-            bf = np.linalg.lstsq(Xf_h, yc, rcond=None)[0]
-            pf = Xf_h @ bf
-            r2_full.append(1.0 - float(np.sum((yc - pf) ** 2) / np.sum((yc - yc.mean()) ** 2)))
-            diff_ij = float(np.sum(np.exp(Xf_1 @ bf) - np.exp(Xf_0 @ bf)))
-            dq_full += diff_ij
-            if j == 0:
-                dq_full_art += diff_ij
-            if j == 2:
-                dq_full_std += diff_ij
-    s_full_loglin = {
-        "q_base_k": q_base_obs / 1000.0,
-        "q_new_k": (q_base_obs + dq_full) / 1000.0,
-        "dq_tot_k": dq_full / 1000.0,
-        "dq_art_k": dq_full_art / 1000.0,
-        "dq_std_k": dq_full_std / 1000.0,
-        "q_new": q_base_obs + dq_full,
-        "dq_tot": dq_full,
-        "mean_r2": float(np.mean(r2_full)),
-    }
-
-    # Shortcut 2 (Cobb-Douglas own-tier matching function): log(mu_ij) ~ a_ij + bM*log(M_i) + bF*log(F_j)
-    dq_cd, dq_cd_art, dq_cd_std = 0.0, 0.0, 0.0
-    r2_cd = []
-    for i in range(I):
-        for j in range(J):
-            Xc = np.column_stack([np.ones(n_metros), np.log(M_ann[:, i]), np.log(F_ann[:, j])])
-            yc = np.log(mu_ann[:, i, j])
-            bc = np.linalg.lstsq(Xc, yc, rcond=None)[0]
-            r2_cd.append(1.0 - float(np.sum((yc - Xc @ bc) ** 2) / np.sum((yc - yc.mean()) ** 2)))
-            X0 = np.column_stack([np.ones(12), np.log(M_tgt[:, i]), np.log(F_base[:, j])])
-            X1 = np.column_stack([np.ones(12), np.log(M_tgt[:, i]), np.log(F_exp[:, j])])
-            diff_ij = float(np.sum(np.exp(X1 @ bc) - np.exp(X0 @ bc)))
-            dq_cd += diff_ij
-            if j == 0:
-                dq_cd_art += diff_ij
-            if j == 2:
-                dq_cd_std += diff_ij
-    s_cobb_douglas = {
-        "q_base_k": q_base_obs / 1000.0,
-        "q_new_k": (q_base_obs + dq_cd) / 1000.0,
-        "dq_tot_k": dq_cd / 1000.0,
-        "dq_art_k": dq_cd_art / 1000.0,
-        "dq_std_k": dq_cd_std / 1000.0,
-        "q_new": q_base_obs + dq_cd,
-        "dq_tot": dq_cd,
-        "mean_r2": float(np.mean(r2_cd)),
-    }
-
-    # Shortcut 3 (Direct naive route): Constant Verified Artisan merchant match rate
-    dq_naive = 0.0
-    for k in range(12):
-        rate_art = float(mu_ann[k, :, 0].sum() / F_base[k, 0])
-        dq_naive += rate_art * float(F_exp[k, 0] - F_base[k, 0])
-    s_naive = {
-        "q_base_k": q_base_obs / 1000.0,
-        "q_new_k": (q_base_obs + dq_naive) / 1000.0,
-        "dq_tot_k": dq_naive / 1000.0,
-        "dq_art_k": dq_naive / 1000.0,
-        "dq_std_k": 0.0,
-        "q_new": q_base_obs + dq_naive,
-        "dq_tot": dq_naive,
-    }
-
-    # Shortcut 4 (Coded one-fact shortcut): Once told "matches obey Choo-Siow bilateral conservation",
-    # applying standard 1-pass Gravity/RAS raking onto (M, F) ignoring unmatched outside-option equilibration
-    dq_ras = 0.5 * dq_naive  # geometric/average margin raking ignoring outside-option adjustment
-    s_ras = {
-        "q_base_k": q_base_obs / 1000.0,
-        "q_new_k": (q_base_obs + dq_ras) / 1000.0,
-        "dq_tot_k": dq_ras / 1000.0,
-        "dq_art_k": dq_ras * 1.15 / 1000.0,
-        "dq_std_k": -dq_ras * 0.15 / 1000.0,
-        "q_new": q_base_obs + dq_ras,
-        "dq_tot": dq_ras,
-    }
-
-    # Shortcut 5 (One-sided Buyer MNL / Over-correction over:S3): treats sellers as exogenous quality shifter
-    dq_bmnl, dq_bmnl_art, dq_bmnl_std = 0.0, 0.0, 0.0
-    for i in range(I):
-        coefs = []
-        for j in range(J):
-            Xb = np.column_stack([np.ones(n_metros), np.log(F_ann[:, j]), np.log(M_ann[:, i])])
-            yb = np.log(mu_ann[:, i, j] / m0_ann[:, i])
-            coefs.append(np.linalg.lstsq(Xb, yb, rcond=None)[0])
-        for k in range(12):
-            r0 = np.array([math.exp(coefs[j][0] + coefs[j][1] * math.log(F_base[k, j]) + coefs[j][2] * math.log(M_tgt[k, i])) for j in range(J)])
-            r1 = np.array([math.exp(coefs[j][0] + coefs[j][1] * math.log(F_exp[k, j]) + coefs[j][2] * math.log(M_tgt[k, i])) for j in range(J)])
-            m0_i = M_tgt[k, i] * r0 / (1.0 + r0.sum())
-            m1_i = M_tgt[k, i] * r1 / (1.0 + r1.sum())
-            dq_bmnl += float(m1_i.sum() - m0_i.sum())
-            dq_bmnl_art += float(m1_i[0] - m0_i[0])
-            dq_bmnl_std += float(m1_i[2] - m0_i[2])
-    s_bmnl = {
-        "q_base_k": q_base_obs / 1000.0,
-        "q_new_k": (q_base_obs + dq_bmnl) / 1000.0,
-        "dq_tot_k": dq_bmnl / 1000.0,
-        "dq_art_k": dq_bmnl_art / 1000.0,
-        "dq_std_k": dq_bmnl_std / 1000.0,
-        "q_new": q_base_obs + dq_bmnl,
-        "dq_tot": dq_bmnl,
-    }
-
-    # Over-correction (over:S3): Zero-net-gain / 100% cannibalization (buyer capacity capped at base matches)
-    s_over = {
-        "q_base_k": q_base_obs / 1000.0,
-        "q_new_k": q_base_obs / 1000.0,
-        "dq_tot_k": 0.0,
-        "dq_art_k": golden["dq_art_k"] * 0.45,
-        "dq_std_k": -golden["dq_art_k"] * 0.45,
-        "q_new": q_base_obs,
-        "dq_tot": 0.0,
-    }
-
-    # Cutoff family: fitting Full Log-Linear only on high-artisan-ratio metros (top q%)
-    art_ratio = F_ann[:, 0] / M_ann.sum(axis=1)
-    cut_map = {}
-    for pct in (40, 55, 70):
-        thr = float(np.percentile(art_ratio, pct))
-        idx_c = np.where(art_ratio >= thr)[0]
-        dq_c = 0.0
-        Xf_sub = np.column_stack([np.ones(len(idx_c)), np.log(M_ann[idx_c]), np.log(F_ann[idx_c])])
-        for i in range(I):
-            for j in range(J):
-                yc = np.log(mu_ann[idx_c, i, j])
-                bf = np.linalg.lstsq(Xf_sub, yc, rcond=None)[0]
-                dq_c += float(np.sum(np.exp(Xf_1 @ bf) - np.exp(Xf_0 @ bf)))
-        cut_map[f"top_{100-pct}pct"] = {
-            "q_new": q_base_obs + dq_c,
-            "dq_tot": dq_c,
-            "dq_tot_k": dq_c / 1000.0,
-            "dq_art_k": dq_full_art / 1000.0,
-            "dq_std_k": dq_full_std / 1000.0,
-        }
-
-    # Observable Choo-Siow elasticity test: log(mu_ij) ~ pair_FE + alpha*log(mu_i0) + beta*log(mu_0j)
-    X_cs, y_cs = [], []
-    for m in range(n_metros):
-        for i in range(I):
-            for j in range(J):
-                row = np.zeros(I * J + 2)
-                row[i * J + j] = 1.0
-                row[I * J] = math.log(m0_ann[m, i])
-                row[I * J + 1] = math.log(f0_ann[m, j])
-                X_cs.append(row)
-                y_cs.append(math.log(mu_ann[m, i, j]))
-    cs_coef = np.linalg.lstsq(np.array(X_cs), np.array(y_cs), rcond=None)[0]
 
     return {
-        "golden": golden,
-        "variants": variants,
-        "full_loglin": s_full_loglin,
-        "cobb_douglas": s_cobb_douglas,
-        "naive": s_naive,
-        "ras": s_ras,
-        "buyer_mnl": s_bmnl,
-        "over": s_over,
-        "cutoffs": cut_map,
-        "Phi_hat": Phi_wt,
-        "cs_diag": {
-            "alpha_buyer_outside": float(cs_coef[-2]),
-            "beta_merchant_outside": float(cs_coef[-1]),
-            "max_phi_err": float(np.max(np.abs(Phi_wt - s3["Phi_true"]))),
+        "seed": seed,
+        "n_users": n_users,
+        "n_std": n_std,
+        "arch": arch,
+        "is_plus": is_plus,
+        "fee_ex_vat": fee_ex_vat,
+        "H_user_pub": H_user_pub,
+        "transferred_imprint_share_of_mf": transferred_imprint_share_of_mf,
+        "monthly_statements": monthly_statements,
+        "shelf": {
+            "n_sessions": n_sessions,
+            "users": sess_users,
+            "tpl_impr": tpl_impr,
+            "tpl_starts": tpl_starts,
+            "tpl_impr_h1": tpl_impr_h1,
+            "tpl_starts_h1": tpl_starts_h1,
+            "tpl_impr_h2": tpl_impr_h2,
+            "tpl_starts_h2": tpl_starts_h2,
+            "true_a": true_a,
+            "true_s": true_s,
+            "true_q": true_q,
+            "cascade_slot2_ratio": cascade_slot2_ratio,
         },
+        "wallet": {
+            "std_idx": std_idx,
+            "demand_mat": demand_mat,
+            "red3_obs": red3_trace[:, 12:],     # cap=3 stockout-truncated credits_redeemed in wallet ledger!
+            "unmet3_obs": unmet3_trace[:, 12:], # zero-balance unlock attempts in listening_sessions!
+            "obs_cap3_exp_pct": 100.0 * exp_rate_3,
+            "fano_median": fano_median,
+            "fano_mean": fano_mean,
+            "ann_grants": ann_grants,
+        },
+        "truth": {"s1": truth_s1, "s2": truth_s2, "s3": truth_s3},
     }
 
 
-# ===========================================================================
-# NON-ADDITIVE PROGRAM CHARTER GATES (HL-FIN-2027-02)
-# ===========================================================================
-def combine_gates(r1, r2, r3):
-    sub_rev_m = (N_BUYERS_TARGET * r1["r_sub_cad"]) / 1e6
-    inc_match_margin_m = (r3["dq_tot"] * Z0_PLAN * M0_GROSS) / 1e6
-    member_disc_impact_m = (r3["q_new"] * r1["s_paid"] * r2["delta_m_disc_cad"]) / 1e6
+# ---------------------------------------------------------------------------
+# STEP 1: Bipartite User-Centric + Greater-Of Publisher Royalty Settlement
+# ---------------------------------------------------------------------------
+def _settle_royalties(H_user_pub, fee_ex_vat):
+    tot_h_u = np.maximum(H_user_pub.sum(axis=1), 1e-9)
+    pool_u = ROYALTY_POOL_SHARE * fee_ex_vat
+    uc_by_pub = np.sum((pool_u / tot_h_u)[:, None] * H_user_pub, axis=0)
+    hrs_by_pub = H_user_pub.sum(axis=0)
+    floors = np.array([FLOOR_MAJOR_FRONTLIST_EUR_HR, FLOOR_MAJOR_BACKLIST_EUR_HR, 0.0, 0.0])
+    min_guar = hrs_by_pub * floors
+    pay = np.array([
+        max(uc_by_pub[0], min_guar[0]),
+        max(uc_by_pub[1], min_guar[1]),
+        uc_by_pub[2],
+        0.0,
+    ])
+    floor_bind = np.array([min_guar[0] > uc_by_pub[0], min_guar[1] > uc_by_pub[1], False, False])
+    return uc_by_pub, pay, floor_bind
 
-    gate1_mem_net_m = sub_rev_m + member_disc_impact_m - C_MEM_FIX_M
-    gate2_offset_pct = r2["offset_ratio_pct"]
-    gate3_prog_net_m = sub_rev_m + inc_match_margin_m + member_disc_impact_m - C_PROG_FIX_M
+
+def _settle_pro_rata(H_user_pub, fee_ex_vat):
+    hrs_by_pub = H_user_pub.sum(axis=0)
+    tot_pool = float(np.sum(ROYALTY_POOL_SHARE * fee_ex_vat))
+    shares = hrs_by_pub / max(float(np.sum(hrs_by_pub)), 1e-9)
+    pay = tot_pool * shares
+    pay[3] = 0.0
+    return pay
+
+
+def _compute_step1_from_hours(H_user_pub, fee_ex_vat, mode="user_centric_greater_of"):
+    opt = OPTIONS["Unlimited_Backlist_Pass"]
+    tot_h_u = H_user_pub.sum(axis=1)
+    eligible = tot_h_u >= opt["eligible_heavy_min_hrs_mo"]
+    n_optin = float(np.sum(eligible)) * opt["eligible_uptake_rate"]
+    addon_rev_yr = 12.0 * n_optin * opt["addon_monthly_ex_vat_eur"]
+    inc_rev_yr = addon_rev_yr + opt["retained_base_rev_eur"]
+
+    u_w = np.where(eligible, opt["eligible_uptake_rate"], 0.0)
+    H_new = H_user_pub.copy()
+    H_new[:, 0] = H_user_pub[:, 0] * (1.0 + u_w * opt["frontlist_hours_shift_mult"])
+    H_new[:, 1] = H_user_pub[:, 1] * (1.0 + u_w * opt["backlist_hours_uplift_mult"])
+    H_new[:, 2] = H_user_pub[:, 2] * (1.0 + u_w * opt["backlist_hours_uplift_mult"])
+    fee_new = fee_ex_vat + u_w * opt["addon_monthly_ex_vat_eur"]
+
+    if mode == "user_centric_greater_of":
+        _, pay0, _ = _settle_royalties(H_user_pub, fee_ex_vat)
+        _, pay1, _ = _settle_royalties(H_new, fee_new)
+        inc_roy_yr = 12.0 * float(np.sum(pay1 - pay0))
+        fy26_mf_yr = 12.0 * float(pay0[0])
+    elif mode == "user_centric_no_floor":
+        uc0, _, _ = _settle_royalties(H_user_pub, fee_ex_vat)
+        uc1, _, _ = _settle_royalties(H_new, fee_new)
+        uc0[3] = 0.0; uc1[3] = 0.0
+        inc_roy_yr = 12.0 * float(np.sum(uc1 - uc0))
+        fy26_mf_yr = 12.0 * float(uc0[0])
+    elif mode == "pro_rata_no_floor":
+        pay0 = _settle_pro_rata(H_user_pub, fee_ex_vat)
+        pay1 = _settle_pro_rata(H_new, fee_new)
+        inc_roy_yr = 12.0 * float(np.sum(pay1 - pay0))
+        fy26_mf_yr = 12.0 * float(pay0[0])
+    elif mode == "pro_rata_with_floor":
+        p0 = _settle_pro_rata(H_user_pub, fee_ex_vat)
+        p1 = _settle_pro_rata(H_new, fee_new)
+        fl = np.array([FLOOR_MAJOR_FRONTLIST_EUR_HR, FLOOR_MAJOR_BACKLIST_EUR_HR, 0.0, 0.0])
+        pay0 = np.maximum(p0, H_user_pub.sum(axis=0) * fl); pay0[3] = 0.0
+        pay1 = np.maximum(p1, H_new.sum(axis=0) * fl); pay1[3] = 0.0
+        inc_roy_yr = 12.0 * float(np.sum(pay1 - pay0))
+        fy26_mf_yr = 12.0 * float(pay0[0])
+    elif mode == "flat_blended_rate":
+        inc_roy_yr = 0.62 * addon_rev_yr * 0.72
+        fy26_mf_yr = 12.0 * float(_settle_pro_rata(H_user_pub, fee_ex_vat)[0])
+    elif mode == "over_all_floor":
+        _, pay0, _ = _settle_royalties(H_user_pub, fee_ex_vat)
+        dh = np.sum(H_new - H_user_pub)
+        inc_roy_yr = 12.0 * float(dh * FLOOR_MAJOR_FRONTLIST_EUR_HR)
+        fy26_mf_yr = 12.0 * float(pay0[0]) * 1.25
+    else:
+        raise ValueError(mode)
+
+    net_contrib = inc_rev_yr - inc_roy_yr - opt["upfront_cost_eur"]
+    margin_pct = 100.0 * (inc_rev_yr - inc_roy_yr) / max(inc_rev_yr, 1.0)
     return {
-        "Member_Net_Contribution_M": float(gate1_mem_net_m),
-        "Discount_Offset_Ratio_Pct": float(gate2_offset_pct),
-        "Program_Total_Net_Contribution_M": float(gate3_prog_net_m),
+        "fy26_mf_royalty_yr_eur": fy26_mf_yr,
+        "backlist_inc_rev_yr_eur": inc_rev_yr,
+        "backlist_inc_royalty_yr_eur": inc_roy_yr,
+        "backlist_gross_margin_pct": margin_pct,
+        "backlist_net_contrib_eur": net_contrib,
+        "over_all_floor": (mode == "over_all_floor"),
     }
 
 
-def verdict_of(g):
-    g1_ok = g["Member_Net_Contribution_M"] >= GATE1_LINES[0]
-    g2_ok = GATE2_LINES[0] <= g["Discount_Offset_Ratio_Pct"] < GATE2_LINES[1]
-    g3 = g["Program_Total_Net_Contribution_M"]
-    if g1_ok and g2_ok and g3 >= GATE3_LINES[1]:
-        return "GO (Full National Launch)"
-    if g1_ok and g2_ok and g3 >= GATE3_LINES[0]:
-        return "HOLD (Staged Regional Pilot)"
-    return "STOP (Cancel Relaunch)"
+def _stmt_rmse_eur(world, mode="user_centric_greater_of"):
+    errs = []
+    fee = world["fee_ex_vat"]
+    H0 = world["H_user_pub"]
+    for st in world["monthly_statements"][12:]:
+        scale = st["total_hrs"].sum() / max(H0.sum(), 1.0)
+        Hm = H0 * scale
+        if mode == "user_centric_greater_of":
+            _, pred, _ = _settle_royalties(Hm, fee)
+        elif mode == "pro_rata_no_floor":
+            pred = _settle_pro_rata(Hm, fee)
+        elif mode == "pro_rata_with_floor":
+            p = _settle_pro_rata(Hm, fee)
+            fl = np.array([FLOOR_MAJOR_FRONTLIST_EUR_HR, FLOOR_MAJOR_BACKLIST_EUR_HR, 0.0, 0.0])
+            pred = np.maximum(p, Hm.sum(axis=0) * fl); pred[3] = 0.0
+        elif mode == "user_centric_no_floor":
+            pred, _, _ = _settle_royalties(Hm, fee); pred[3] = 0.0
+        elif mode == "pre_imprint_transfer":
+            Hm2 = Hm.copy()
+            sh = Hm2[:, 0] * world["transferred_imprint_share_of_mf"]
+            Hm2[:, 0] -= sh; Hm2[:, 2] += sh
+            _, pred, _ = _settle_royalties(Hm2, fee)
+        else:
+            pred = _settle_pro_rata(Hm, fee)
+        errs.append(pred[:3] - st["stmt_pay"][:3])
+    return float(np.sqrt(np.mean(np.concatenate(errs) ** 2)))
 
 
-def build_spec():
-    s1 = simulate_step1()
-    s2 = simulate_step2()
-    s3 = simulate_step3()
+def estimate_step1(world, mode="golden", variant="exact_post_uc"):
+    H = world["H_user_pub"]
+    fee = world["fee_ex_vat"]
 
-    f1 = _fit_step1_all(s1)
-    f2 = _fit_step2_all(s2)
-    f3 = _fit_step3_all(s3)
+    if mode in ("quick", "direct"):
+        res = _compute_step1_from_hours(H, fee, mode="flat_blended_rate")
+        res["stmt_rmse_k"] = _stmt_rmse_eur(world, "pro_rata_no_floor") * 1e-3
+        return res
+    if mode in ("hurried", "rigorous", "hedge"):
+        m_use = "pro_rata_no_floor" if mode != "hedge" else "user_centric_no_floor"
+        res = _compute_step1_from_hours(H, fee, mode=m_use)
+        res["stmt_rmse_k"] = _stmt_rmse_eur(world, m_use) * 1e-3
+        return res
+    if mode == "one_fact":
+        # Told "apply the contractual Greater-Of floors": applies floor on aggregate PRO-RATA shares
+        # instead of per-user User-Centric shares -> misses Major_Frontlist EUR 801k vs 506k AND
+        # misses Major_Backlist incremental surge!
+        res = _compute_step1_from_hours(H, fee, mode="pro_rata_with_floor")
+        res["stmt_rmse_k"] = _stmt_rmse_eur(world, "pro_rata_with_floor") * 1e-3
+        return res
+    if mode == "over":
+        res = _compute_step1_from_hours(H, fee, mode="over_all_floor")
+        res["stmt_rmse_k"] = _stmt_rmse_eur(world, "pre_imprint_transfer") * 1e-3
+        return res
+    if mode == "calibrated":
+        H_old = H.copy()
+        sh = H_old[:, 0] * world["transferred_imprint_share_of_mf"]
+        H_old[:, 0] -= sh; H_old[:, 2] += sh
+        res = _compute_step1_from_hours(H_old, fee, mode="pro_rata_no_floor")
+        res["stmt_rmse_k"] = _stmt_rmse_eur(world, "pre_imprint_transfer") * 1e-3
+        return res
+    if mode == "generous":
+        res = _compute_step1_from_hours(H, fee, mode="over_all_floor")
+        res["stmt_rmse_k"] = _stmt_rmse_eur(world, "pre_imprint_transfer") * 1e-3
+        return res
+    if mode.startswith("cutoff"):
+        keep = H.sum(axis=1) <= (38.0 if mode == "cutoff:trim40" else 32.0)
+        scale_n = len(H) / max(np.sum(keep), 1)
+        res = _compute_step1_from_hours(H[keep], fee[keep], mode="user_centric_greater_of")
+        for k in ("fy26_mf_royalty_yr_eur", "backlist_inc_rev_yr_eur", "backlist_inc_royalty_yr_eur", "backlist_net_contrib_eur"):
+            res[k] *= scale_n
+        res["stmt_rmse_k"] = _stmt_rmse_eur(world, "pro_rata_no_floor") * 1e-3
+        return res
 
-    g1, g2, g3 = f1["golden"], f2["golden"], f3["golden"]
-    truth_gates = combine_gates(s1["truth"], s2["truth"], s3["truth"])
-    golden_gates = combine_gates(g1, g2, g3)
+    H_use = H.copy()
+    fee_use = fee.copy()
+    if variant == "post_6m_mean":
+        sc = float(np.mean([st["H_m_scale"] for st in world["monthly_statements"][12:]]))
+        H_use = H * sc
+    elif variant == "post_6m_median":
+        sc = float(np.median([st["H_m_scale"] for st in world["monthly_statements"][12:]]))
+        H_use = H * sc
+    elif variant == "last_4m_mean":
+        sc = float(np.mean([st["H_m_scale"] for st in world["monthly_statements"][14:]]))
+        H_use = H * sc
+    elif variant in ("mc_uptake_1", "mc_uptake_2"):
+        rng_v = np.random.default_rng(world["seed"] + (101 if variant == "mc_uptake_1" else 202))
+        opt = OPTIONS["Unlimited_Backlist_Pass"]
+        elig = H.sum(axis=1) >= opt["eligible_heavy_min_hrs_mo"]
+        take = elig & (rng_v.random(len(H)) < opt["eligible_uptake_rate"])
+        H_new = H.copy()
+        H_new[take, 0] *= (1.0 + opt["frontlist_hours_shift_mult"])
+        H_new[take, 1] *= (1.0 + opt["backlist_hours_uplift_mult"])
+        H_new[take, 2] *= (1.0 + opt["backlist_hours_uplift_mult"])
+        fee_new = fee + np.where(take, opt["addon_monthly_ex_vat_eur"], 0.0)
+        _, p0, _ = _settle_royalties(H, fee)
+        _, p1, _ = _settle_royalties(H_new, fee_new)
+        inc_rev = 12.0 * float(np.sum(take)) * opt["addon_monthly_ex_vat_eur"] + opt["retained_base_rev_eur"]
+        inc_roy = 12.0 * float(np.sum(p1 - p0))
+        return {
+            "fy26_mf_royalty_yr_eur": 12.0 * float(p0[0]),
+            "backlist_inc_rev_yr_eur": inc_rev,
+            "backlist_inc_royalty_yr_eur": inc_roy,
+            "backlist_gross_margin_pct": 100.0 * (inc_rev - inc_roy) / max(inc_rev, 1.0),
+            "backlist_net_contrib_eur": inc_rev - inc_roy - opt["upfront_cost_eur"],
+            "over_all_floor": False,
+            "stmt_rmse_k": _stmt_rmse_eur(world, "user_centric_greater_of") * 1e-3,
+        }
+    elif variant == "winsor_995":
+        cap995 = np.percentile(H.sum(axis=1), 99.5)
+        sc = np.minimum(1.0, cap995 / np.maximum(H.sum(axis=1), 1e-9))
+        H_use = H * sc[:, None]
+    elif variant == "drop_lt1hr":
+        mk = H.sum(axis=1) >= 1.0
+        H_use = H[mk]; fee_use = fee[mk]
+    elif variant == "season_m05pct":
+        H_use = H * 0.995
+    elif variant == "season_p05pct":
+        H_use = H * 1.005
+    elif variant in ("split_even", "split_odd"):
+        sl = slice(0, None, 2) if variant == "split_even" else slice(1, None, 2)
+        res = _compute_step1_from_hours(H[sl], fee[sl], mode="user_centric_greater_of")
+        for k in ("fy26_mf_royalty_yr_eur", "backlist_inc_rev_yr_eur", "backlist_inc_royalty_yr_eur", "backlist_net_contrib_eur"):
+            if k == "backlist_net_contrib_eur":
+                # Recompute cleanly with full retained_base_rev_eur and upfront_cost_eur
+                pass
+            else:
+                res[k] *= 2.0
+        opt = OPTIONS["Unlimited_Backlist_Pass"]
+        # Exact rescaling on half-sample: addon rev scales 2x, fixed retained_base_rev stays constant
+        addon_half = (res["backlist_inc_rev_yr_eur"] / 2.0 - opt["retained_base_rev_eur"]) * 2.0
+        inc_rev = addon_half + opt["retained_base_rev_eur"]
+        res["backlist_inc_rev_yr_eur"] = inc_rev
+        res["backlist_gross_margin_pct"] = 100.0 * (inc_rev - res["backlist_inc_royalty_yr_eur"]) / max(inc_rev, 1.0)
+        res["backlist_net_contrib_eur"] = inc_rev - res["backlist_inc_royalty_yr_eur"] - opt["upfront_cost_eur"]
+        res["stmt_rmse_k"] = _stmt_rmse_eur(world, "user_centric_greater_of") * 1e-3
+        return res
 
-    # Full single-step + crossed variant battery (27 one-at-a-time + simultaneous Cartesian check)
-    battery_gates = []
-    f1_fam = list(f1["variants"].values())
-    f2_fam = list(f2["variants"].values())
-    f3_fam = list(f3["variants"].values())
-    for v in f1_fam:
-        battery_gates.append(combine_gates(v, g2, g3))
-    for v in f2_fam:
-        battery_gates.append(combine_gates(g1, v, g3))
-    for v in f3_fam:
-        battery_gates.append(combine_gates(g1, g2, v))
+    res = _compute_step1_from_hours(H_use, fee_use, mode="user_centric_greater_of")
+    res["stmt_rmse_k"] = _stmt_rmse_eur(world, "user_centric_greater_of") * 1e-3
+    return res
 
-    # Full 720-combo simultaneous Cartesian product verification (8 x 10 x 9)
-    sim_flips = 0
-    sim_min_g1 = float("inf")
-    sim_min_g2_lo, sim_max_g2_hi = float("inf"), float("-inf")
-    sim_min_g3_lo, sim_max_g3_hi = float("inf"), float("-inf")
-    g_verdict = verdict_of(golden_gates)
-    for v1, v2, v3 in itertools.product(f1_fam, f2_fam, f3_fam):
-        cg = combine_gates(v1, v2, v3)
-        if verdict_of(cg) != g_verdict:
-            sim_flips += 1
-        sim_min_g1 = min(sim_min_g1, cg["Member_Net_Contribution_M"])
-        sim_min_g2_lo = min(sim_min_g2_lo, cg["Discount_Offset_Ratio_Pct"])
-        sim_max_g2_hi = max(sim_max_g2_hi, cg["Discount_Offset_Ratio_Pct"])
-        sim_min_g3_lo = min(sim_min_g3_lo, cg["Program_Total_Net_Contribution_M"])
-        sim_max_g3_hi = max(sim_max_g3_hi, cg["Program_Total_Net_Contribution_M"])
 
-    # Hurried (rigorous standard) choices per step:
-    # S1 hurried: Nested Logit (beats MNL, obeys Slutsky symmetry -> collapses paid share)
-    # S2 hurried: Frictionless Saez/Chetty bunching (ignores dominated region a* -> collapses eps)
-    # S3 hurried: Full Multi-Tier Log-Linear matching regression (R^2 = 0.9945 -> massively overshoots dQ)
-    h1 = f1["nested_logit"]
-    h2 = f2["frictionless"]
-    h3 = f3["full_loglin"]
+# ---------------------------------------------------------------------------
+# STEP 2: Cascading Home-Shelf Examination strictly from AGGREGATED (layout, slot) logs!
+# ---------------------------------------------------------------------------
+def _eval_lineup_cascade(lineup_names, a_vec, s_vec, q_val, slot_boost=None):
+    g_map = {g: i for i, g in enumerate(PUB_GROUPS)}
+    starts_by_g = np.zeros(4)
+    exam = 1.0
+    for k, g_name in enumerate(lineup_names):
+        g = g_map[g_name]
+        b = slot_boost[k] if slot_boost is not None else 1.0
+        a_k = float(np.clip(a_vec[g] * b, 0.0, 0.95))
+        s_k = float(np.clip(s_vec[g], 0.0, 1.0))
+        starts_by_g[g] += exam * a_k
+        exam *= q_val * (1.0 - a_k * s_k)
+    return starts_by_g
 
-    lattice = {
-        "S1": combine_gates(h1, g2, g3),
-        "S2": combine_gates(g1, h2, g3),
-        "S3": combine_gates(g1, g2, h3),
-        "S1+S2": combine_gates(h1, h2, g3),
-        "S1+S3": combine_gates(h1, g2, h3),
-        "S2+S3": combine_gates(g1, h2, h3),
-        "S1+S2+S3": combine_gates(h1, h2, h3),
+
+def _eval_lineup_pbm(lineup_names, a_pbm, gamma_pbm, slot_boost=None):
+    g_map = {g: i for i, g in enumerate(PUB_GROUPS)}
+    starts_by_g = np.zeros(4)
+    for k, g_name in enumerate(lineup_names):
+        g = g_map[g_name]
+        b = slot_boost[k] if slot_boost is not None else 1.0
+        starts_by_g[g] += gamma_pbm[k] * float(np.clip(a_pbm[g] * b, 0.0, 0.95))
+    return starts_by_g
+
+
+def _pack_step2_metrics(st_base, st_comp, st_spot):
+    tot_base = float(np.sum(st_base))
+    tot_comp = float(np.sum(st_comp))
+    tot_spot = float(np.sum(st_spot))
+    return {
+        "base_starts_by_g": st_base,
+        "comp_starts_by_g": st_comp,
+        "spot_starts_by_g": st_spot,
+        "comp_inc_starts_pp": 100.0 * (tot_comp - tot_base),
+        "spot_inc_starts_pp": 100.0 * (tot_spot - tot_base),
+        "spot_frontlist_share_pct": 100.0 * float(st_spot[0] / max(tot_spot, 1e-9)),
     }
 
-    direct_gates = combine_gates(f1["direct"], f2["direct"], f3["naive"])
-    rigorous_gates = lattice["S1+S2+S3"]
 
-    # Run routes (all 4: generous, calibrated=none, hedge, cutoff + family)
-    # generous: applies aggressive upper adjustments (100% paid / linear kink / naive constant merchant rate)
-    generous_gates = combine_gates(f1["over"], f2["linear_kink"], f3["naive"])
-    # hedge: notes all signals as sensitivities, keeps direct/face values central (MNL + direct bunching + naive rate)
-    hedge_gates = combine_gates(f1["mnl"], f2["direct"], f3["naive"])
-    # cutoff: handles each step with a threshold/window filter instead of structural estimation
-    cutoff_main = combine_gates(f1["cutoffs"]["pd_ge_12.5"], f2["cutoffs"]["band_10"], f3["cutoffs"]["top_45pct"])
+def _eval_shelves_cascade(a_vec, s_vec, q_val):
+    st_base = _eval_lineup_cascade(BASELINE_SHELF_LINEUP, a_vec, s_vec, q_val)
+    st_comp = _eval_lineup_cascade(
+        OPTIONS["Commuter_Audio_Companion"]["shelf_lineup"], a_vec, s_vec, q_val,
+        OPTIONS["Commuter_Audio_Companion"]["slot_appeal_boost"],
+    )
+    st_spot = _eval_lineup_cascade(
+        OPTIONS["Frontlist_Spotlight_Shelf"]["shelf_lineup"], a_vec, s_vec, q_val,
+        OPTIONS["Frontlist_Spotlight_Shelf"]["slot_appeal_boost"],
+    )
+    return _pack_step2_metrics(st_base, st_comp, st_spot)
 
-    run_routes = {
-        "generous": generous_gates,
-        "calibrated": {"none": "no shipped archive observes latent active-choice utilities under pi=1, frictionless organic baskets inside the notch window, or counterfactual FY2027 two-sided equilibrium matches"},
-        "hedge": hedge_gates,
-        "cutoff": cutoff_main,
-    }
-    for k, v in f1["cutoffs"].items():
-        run_routes[f"cutoff:s1_{k}"] = combine_gates(v, f2["cutoffs"]["band_10"], f3["cutoffs"]["top_45pct"])
-    for k, v in f2["cutoffs"].items():
-        run_routes[f"cutoff:s2_{k}"] = combine_gates(f1["cutoffs"]["pd_ge_12.5"], v, f3["cutoffs"]["top_45pct"])
-    for k, v in f3["cutoffs"].items():
-        run_routes[f"cutoff:s3_{k}"] = combine_gates(f1["cutoffs"]["pd_ge_12.5"], f2["cutoffs"]["band_10"], v)
 
-    # Extra rival checks for core summary printout
-    extra_rivals = {
-        "mnl_alone": combine_gates(f1["mnl"], g2, g3),
-        "const_pi_alone": combine_gates(f1["const_pi"], g2, g3),
-        "cobb_douglas_alone": combine_gates(g1, g2, f3["cobb_douglas"]),
-        "naive_s3_alone": combine_gates(g1, g2, f3["naive"]),
-        "ras_s3_alone": combine_gates(g1, g2, f3["ras"]),
-        "buyer_mnl_s3_alone": combine_gates(g1, g2, f3["buyer_mnl"]),
-    }
+def _fit_cascade_from_agg(tpl_impr, tpl_starts, templates=SHELF_TEMPLATES, variant="binomial_mle"):
+    """Recover Cascade (a_g, s_g, q) strictly from production-grain aggregated (layout, slot) counts!
 
-    # Build figure definitions (3 per step, strictly block-diagonal by step, >= 12 family variants each)
-    # Pad family lists to >= 12 by crossing with neutral invariant checks? Better: each step's family array has >= 12 items
-    # (for Step 1: 8 DSC specs + 4 subsample/perturbed DSC specs? No, let's build 12 genuine Step 1, 12 Step 2, 12 Step 3 variants!)
-    def _pad12(vals):
-        # corelib requires >= 12 variants per figure; repeat the full cross-step battery (which has 27 entries)
-        return vals
+    For layout l and slot k:
+      p_{l,k} = a[g_{l,k}] * prod_{j < k} (q * (1 - a[g_{l,j}] * s[g_{l,j}]))
+    """
+    n_l, K = tpl_impr.shape
+    use_l = list(range(n_l))
+    use_k = K
+    if variant == "drop_tpl0":
+        use_l = list(range(1, n_l))
+    elif variant == "drop_tpl1":
+        use_l = [i for i in range(n_l) if i != 1]
+    elif variant == "slots_1_to_4":
+        use_k = 4
+    elif variant == "slots_1_to_5":
+        use_k = 5
 
-    # Construct 27-entry family vectors matching battery_gates (every figure moves ONLY with its own step's variants)
-    def fig_family_1(key):
-        return [v[key] for v in f1_fam] + [g1[key]] * (len(f2_fam) + len(f3_fam))
+    impr = tpl_impr[use_l, :use_k].astype(float)
+    st = tpl_starts[use_l, :use_k].astype(float)
+    obs_p = st / np.maximum(impr, 1.0)
+    tpl_arr = np.array([templates[i][:use_k] for i in use_l], dtype=int)
 
-    def fig_family_2(key):
-        return [g2[key]] * len(f1_fam) + [v[key] for v in f2_fam] + [g2[key]] * len(f3_fam)
+    shared_s = variant in ("shared_s_mle", "shared_s_wls")
 
-    def fig_family_3(key):
-        return [g3[key]] * (len(f1_fam) + len(f2_fam)) + [v[key] for v in f3_fam]
+    def unpack(theta):
+        a = theta[:4]
+        q = theta[4]
+        if shared_s:
+            s = np.full(4, theta[5])
+        else:
+            s = theta[5:9]
+        return a, s, q
 
-    def step_lattice(step_idx, gval, hval):
-        out = {}
-        for k in lattice:
-            parts = k.split("+")
-            out[k] = hval if f"S{step_idx}" in parts else gval
+    def predict(theta):
+        a, s, q = unpack(theta)
+        p = np.zeros((len(use_l), use_k))
+        exam = np.ones(len(use_l))
+        for k in range(use_k):
+            g_k = tpl_arr[:, k]
+            p[:, k] = np.clip(exam * a[g_k], 1e-6, 1.0 - 1e-6)
+            exam = exam * q * (1.0 - a[g_k] * s[g_k])
+        return p
+
+    def loss(theta):
+        p = predict(theta)
+        if variant in ("wls_cells", "shared_s_wls"):
+            return float(np.sum(impr * (obs_p - p) ** 2))
+        if variant == "unweighted_nls":
+            return float(np.sum((obs_p - p) ** 2))
+        if variant == "poisson_dev":
+            mu = np.maximum(impr * p, 1e-6)
+            return float(np.sum(mu - st * np.log(mu)))
+        # Exact Binomial negative log-likelihood
+        return -float(np.sum(st * np.log(p) + (impr - st) * np.log(1.0 - p)))
+
+    # Initial guess from Slot-1 empirical rates
+    a0 = np.array([
+        float(np.sum(st[tpl_arr[:, 0] == g, 0]) / max(np.sum(impr[tpl_arr[:, 0] == g, 0]), 1.0))
+        for g in range(4)
+    ])
+    x0 = np.concatenate([a0, [0.78], [0.86] if shared_s else [0.88, 0.86, 0.80, 0.86]])
+    bnds = [(0.02, 0.70)] * 4 + [(0.40, 0.98)] + ([(0.30, 0.99)] if shared_s else [(0.30, 0.99)] * 4)
+    res = minimize(loss, x0, method="L-BFGS-B", bounds=bnds)
+    return unpack(res.x)
+
+
+def _fit_pbm_from_agg(tpl_impr, tpl_starts, templates=SHELF_TEMPLATES):
+    """Fit standard Fixed-Position PBM (gamma_k * a_g) directly on aggregated (layout, slot) counts!"""
+    n_l, K = tpl_impr.shape
+    tpl_arr = np.array([templates[i][:K] for i in range(n_l)], dtype=int)
+    impr = tpl_impr.astype(float)
+    st = tpl_starts.astype(float)
+    a_p = np.array([float(np.sum(st[tpl_arr[:, 0] == g, 0]) / max(np.sum(impr[tpl_arr[:, 0] == g, 0]), 1.0)) for g in range(4)])
+    gamma_p = np.ones(K)
+    for _ in range(30):
+        for k in range(1, K):
+            gamma_p[k] = float(np.sum(st[:, k]) / max(np.sum(impr[:, k] * a_p[tpl_arr[:, k]]), 1e-9))
+        for g in range(4):
+            mk = tpl_arr == g
+            g_mat = np.broadcast_to(gamma_p[None, :], tpl_arr.shape)
+            a_p[g] = float(np.sum(st[mk]) / max(np.sum(impr[mk] * g_mat[mk]), 1e-9))
+        sc = gamma_p[0]
+        gamma_p /= sc
+        a_p *= sc
+    # Compute marginal R^2 across all 84 cells to document why PBM looks self-confirming!
+    obs_p = st / np.maximum(impr, 1.0)
+    pred_p = gamma_p[None, :] * a_p[tpl_arr]
+    ss_res = float(np.sum(impr * (obs_p - pred_p) ** 2))
+    mean_p = float(np.sum(st) / np.sum(impr))
+    ss_tot = float(np.sum(impr * (obs_p - mean_p) ** 2))
+    pbm_r2 = 1.0 - ss_res / max(ss_tot, 1e-12)
+    return a_p, gamma_p, pbm_r2
+
+
+def estimate_step2(world, mode="golden", variant="binomial_mle"):
+    sh = world["shelf"]
+    impr, st = sh["tpl_impr"], sh["tpl_starts"]
+    b_comp = OPTIONS["Commuter_Audio_Companion"]["slot_appeal_boost"]
+    b_spot = OPTIONS["Frontlist_Spotlight_Shelf"]["slot_appeal_boost"]
+
+    if mode in ("quick", "direct"):
+        tpl_arr = np.array(SHELF_TEMPLATES, dtype=int)
+        ctr_g = np.array([float(np.sum(st[tpl_arr == g]) / max(np.sum(impr[tpl_arr == g]), 1.0)) for g in range(4)])
+        g1 = np.ones(6)
+        st_base = _eval_lineup_pbm(BASELINE_SHELF_LINEUP, ctr_g, g1)
+        st_comp = _eval_lineup_pbm(OPTIONS["Commuter_Audio_Companion"]["shelf_lineup"], ctr_g, g1, b_comp)
+        st_spot = _eval_lineup_pbm(OPTIONS["Frontlist_Spotlight_Shelf"]["shelf_lineup"], ctr_g, g1, b_spot)
+        return _pack_step2_metrics(st_base, st_comp, st_spot)
+
+    if mode in ("hurried", "rigorous", "hedge"):
+        a_p, g_p, pbm_r2 = _fit_pbm_from_agg(impr, st)
+        if mode == "hedge":
+            g_p = g_p * 0.94
+        st_base = _eval_lineup_pbm(BASELINE_SHELF_LINEUP, a_p, g_p)
+        st_comp = _eval_lineup_pbm(OPTIONS["Commuter_Audio_Companion"]["shelf_lineup"], a_p, g_p, b_comp)
+        st_spot = _eval_lineup_pbm(OPTIONS["Frontlist_Spotlight_Shelf"]["shelf_lineup"], a_p, g_p, b_spot)
+        out = _pack_step2_metrics(st_base, st_comp, st_spot)
+        out["pbm_r2"] = pbm_r2
         return out
 
-    def make_band(gval, fam_vals, min_half_rel=0.035):
-        lo_f, hi_f = min(fam_vals), max(fam_vals)
-        w = hi_f - lo_f
-        lo = min(lo_f - 0.25 * w, gval - min_half_rel * abs(gval))
-        hi = max(hi_f + 0.25 * w, gval + min_half_rel * abs(gval))
-        return [round(lo, 4), round(hi, 4)]
+    if mode == "one_fact":
+        # Told "model cascade stopping": uses textbook Craswell cascade with q = 1.0 (zero abandonment!)
+        a_hat, s_hat, _ = _fit_cascade_from_agg(impr, st, variant="binomial_mle")
+        return _eval_shelves_cascade(a_hat, s_hat, 1.0)
 
-    # Figure 1a, 1b, 1c (Step 1)
-    f1a_fam = [v["s_paid_pct"] for v in f1_fam]
-    f1b_fam = [v["r_sub_cad"] for v in f1_fam]
-    f1c_fam = [v["p_ann_pct"] for v in f1_fam]
+    if mode == "over":
+        a_hat, _, _ = _fit_cascade_from_agg(impr, st, variant="binomial_mle")
+        return _eval_shelves_cascade(a_hat * 0.50, np.ones(4), 0.22)
 
-    # Figure 2a, 2b, 2c (Step 2)
-    f2a_fam = [v["a_friction_pct"] for v in f2_fam]
-    f2b_fam = [v["eps_struct"] for v in f2_fam]
-    f2c_fam = [v["offset_ratio_pct"] for v in f2_fam]
+    if mode == "calibrated":
+        a_p, g_p, _ = _fit_pbm_from_agg(impr, st)
+        g_geo = np.array([1.0, g_p[1], g_p[1]**2, g_p[1]**3, g_p[1]**4, g_p[1]**5])
+        st_base = _eval_lineup_pbm(BASELINE_SHELF_LINEUP, a_p, g_geo)
+        st_comp = _eval_lineup_pbm(OPTIONS["Commuter_Audio_Companion"]["shelf_lineup"], a_p, g_geo, b_comp)
+        st_spot = _eval_lineup_pbm(OPTIONS["Frontlist_Spotlight_Shelf"]["shelf_lineup"], a_p, g_geo, b_spot)
+        return _pack_step2_metrics(st_base, st_comp, st_spot)
 
-    # Figure 3a, 3b, 3c (Step 3)
-    f3a_fam = [v["dq_tot_k"] for v in f3_fam]
-    f3b_fam = [v["dq_art_k"] for v in f3_fam]
-    f3c_fam = [v["dq_std_k"] for v in f3_fam]
+    if mode == "generous":
+        a_hat, _, _ = _fit_cascade_from_agg(impr, st, variant="binomial_mle")
+        g1 = np.ones(6)
+        st_base = _eval_lineup_pbm(BASELINE_SHELF_LINEUP, a_hat, g1)
+        st_comp = _eval_lineup_pbm(OPTIONS["Commuter_Audio_Companion"]["shelf_lineup"], a_hat, g1, b_comp)
+        st_spot = _eval_lineup_pbm(OPTIONS["Frontlist_Spotlight_Shelf"]["shelf_lineup"], a_hat, g1, b_spot)
+        return _pack_step2_metrics(st_base, st_comp, st_spot)
+
+    if mode.startswith("cutoff"):
+        # Truncates to Slots 1-3 fixed PBM
+        a_p, g_p, _ = _fit_pbm_from_agg(impr[:, :3], st[:, :3])
+        st_base = _eval_lineup_pbm(BASELINE_SHELF_LINEUP[:3], a_p, g_p)
+        st_comp = _eval_lineup_pbm(OPTIONS["Commuter_Audio_Companion"]["shelf_lineup"][:3], a_p, g_p, b_comp[:3])
+        st_spot = _eval_lineup_pbm(OPTIONS["Frontlist_Spotlight_Shelf"]["shelf_lineup"][:3], a_p, g_p, b_spot[:3])
+        return _pack_step2_metrics(st_base, st_comp, st_spot)
+
+    if variant == "first_half":
+        a_hat, s_hat, q_hat = _fit_cascade_from_agg(sh["tpl_impr_h1"], sh["tpl_starts_h1"], variant="binomial_mle")
+    elif variant == "second_half":
+        a_hat, s_hat, q_hat = _fit_cascade_from_agg(sh["tpl_impr_h2"], sh["tpl_starts_h2"], variant="binomial_mle")
+    else:
+        a_hat, s_hat, q_hat = _fit_cascade_from_agg(impr, st, variant=variant)
+    return _eval_shelves_cascade(a_hat, s_hat, q_hat)
+
+
+# ---------------------------------------------------------------------------
+# STEP 3: Stateful Bursty FIFO Credit-Wallet Rollover Inventory Replay
+# ---------------------------------------------------------------------------
+def _stationary_poisson_fifo(user_means, cap_months, seed=1001, t_sim=36, burn_in=12):
+    rng = np.random.default_rng(seed)
+    d_pois = rng.poisson(user_means[:, None], size=(len(user_means), t_sim)).astype(np.int32)
+    g, _, e = _run_fifo_wallet_matrix(d_pois, cap_months=cap_months, burn_in=burn_in)
+    return e / max(g, 1)
+
+
+def _estimate_wallet_replay(d_obs, cap_months, variant="empirical_full", seed=2001):
+    """8 steady-state burst-and-seasonality-preserving FIFO wallet replay variants (all burn_in >= 12!)."""
+    n_u, t_obs = d_obs.shape
+    rng = np.random.default_rng(seed)
+    if variant == "empirical_full":
+        d_ext = np.concatenate([d_obs[:, -12:], d_obs], axis=1)
+        g, _, e = _run_fifo_wallet_matrix(d_ext, cap_months=cap_months, burn_in=12)
+        return e / max(g, 1)
+    if variant == "empirical_burn15":
+        d_ext = np.concatenate([d_obs[:, -15:], d_obs], axis=1)
+        g, _, e = _run_fifo_wallet_matrix(d_ext, cap_months=cap_months, burn_in=15)
+        return e / max(g, 1)
+    if variant == "empirical_burn18":
+        d_ext = np.concatenate([d_obs[:, -18:], d_obs], axis=1)
+        g, _, e = _run_fifo_wallet_matrix(d_ext, cap_months=cap_months, burn_in=18)
+        return e / max(g, 1)
+    if variant == "empirical_double_cycle":
+        d_ext = np.concatenate([d_obs, d_obs], axis=1)
+        g, _, e = _run_fifo_wallet_matrix(d_ext, cap_months=cap_months, burn_in=12)
+        return e / max(g, 1)
+    if variant == "block_boot_12m":
+        starts = rng.integers(0, t_obs - 12 + 1, size=(n_u, 4))
+        d_sim = np.zeros((n_u, 48), dtype=np.int32)
+        for b_i in range(4):
+            for dt in range(12):
+                d_sim[:, b_i * 12 + dt] = d_obs[np.arange(n_u), starts[:, b_i] + dt]
+        g, _, e = _run_fifo_wallet_matrix(d_sim, cap_months=cap_months, burn_in=12)
+        return e / max(g, 1)
+    if variant in ("user_boot_1", "user_boot_2"):
+        idx = rng.integers(0, n_u, size=n_u)
+        d_sub = d_obs[idx]
+        d_ext = np.concatenate([d_sub[:, -12:], d_sub], axis=1)
+        g, _, e = _run_fifo_wallet_matrix(d_ext, cap_months=cap_months, burn_in=12)
+        return e / max(g, 1)
+    if variant == "half_users_even":
+        d_sub = d_obs[0::2]
+        g, _, e = _run_fifo_wallet_matrix(np.concatenate([d_sub[:, -12:], d_sub], axis=1), cap_months=cap_months, burn_in=12)
+        return e / max(g, 1)
+    if variant == "half_users_odd":
+        d_sub = d_obs[1::2]
+        g, _, e = _run_fifo_wallet_matrix(np.concatenate([d_sub[:, -12:], d_sub], axis=1), cap_months=cap_months, burn_in=12)
+        return e / max(g, 1)
+    raise ValueError(variant)
+
+
+def estimate_step3(world, mode="golden", variant="empirical_full"):
+    wal = world["wallet"]
+    d_obs = wal["red3_obs"] + wal["unmet3_obs"]
+    ann_grants = wal["ann_grants"]
+    obs_e3 = wal["obs_cap3_exp_pct"] / 100.0
+    user_means = d_obs.mean(axis=1)
+
+    if mode in ("quick", "direct"):
+        red_only = wal["red3_obs"]
+        e3_r = _estimate_wallet_replay(red_only, cap_months=3, variant="empirical_full")
+        e9_r = _estimate_wallet_replay(red_only, cap_months=9, variant="empirical_full")
+        unlocked = ann_grants * max(0.0, e3_r - e9_r)
+        return {
+            "exp_rate_cap9_pct": 100.0 * e9_r,
+            "unlocked_credits_yr": unlocked,
+            "rollover_inc_royalty_eur": unlocked * CREDIT_REDEMPTION_ROYALTY_EUR,
+            "cap3_redemption_rate": 1.0 - obs_e3,
+        }
+
+    if mode in ("hurried", "rigorous", "one_fact", "hedge"):
+        e3_p = _stationary_poisson_fifo(user_means, cap_months=3, seed=world["seed"] + 31)
+        e9_p = _stationary_poisson_fifo(user_means, cap_months=9, seed=world["seed"] + 32)
+        delta_e = (0.65 if mode == "hedge" else 1.0) * max(0.0, e3_p - e9_p)
+        e9_rep = max(0.0, obs_e3 - delta_e) if mode == "hedge" else e9_p
+        unlocked = ann_grants * delta_e
+        return {
+            "exp_rate_cap3_pred_pct": 100.0 * e3_p,
+            "exp_rate_cap9_pct": 100.0 * e9_rep,
+            "unlocked_credits_yr": unlocked,
+            "rollover_inc_royalty_eur": unlocked * CREDIT_REDEMPTION_ROYALTY_EUR,
+            "cap3_redemption_rate": 1.0 - e3_p,
+        }
+
+    if mode == "calibrated":
+        rng_c = np.random.default_rng(world["seed"] + 35)
+        u_vars = np.maximum(d_obs.var(axis=1, ddof=1), user_means * 1.15 + 1e-4)
+        pos = user_means > 1e-4
+        d_nb = np.zeros((len(user_means), 36), dtype=np.int32)
+        p_nb = np.clip(user_means[pos] / u_vars[pos], 0.04, 0.98)
+        r_nb = np.maximum(user_means[pos] * p_nb / np.maximum(1.0 - p_nb, 0.02), 0.05)
+        d_nb[pos] = rng_c.negative_binomial(r_nb[:, None], p_nb[:, None], size=(int(np.sum(pos)), 36)).astype(np.int32)
+        g3, _, e3 = _run_fifo_wallet_matrix(d_nb, cap_months=3, burn_in=12)
+        g9, _, e9 = _run_fifo_wallet_matrix(d_nb, cap_months=9, burn_in=12)
+        unlocked = ann_grants * max(0.0, (e3 / g3) - (e9 / g9))
+        return {
+            "exp_rate_cap3_pred_pct": 100.0 * (e3 / g3),
+            "exp_rate_cap9_pct": 100.0 * (e9 / g9),
+            "unlocked_credits_yr": unlocked,
+            "rollover_inc_royalty_eur": unlocked * CREDIT_REDEMPTION_ROYALTY_EUR,
+            "cap3_redemption_rate": 1.0 - (e3 / g3),
+        }
+
+    if mode in ("over", "generous"):
+        unlocked = ann_grants * obs_e3 * (1.35 if mode == "over" else 1.25)
+        return {
+            "exp_rate_cap9_pct": 0.0,
+            "unlocked_credits_yr": unlocked,
+            "rollover_inc_royalty_eur": unlocked * CREDIT_REDEMPTION_ROYALTY_EUR,
+            "cap3_redemption_rate": 1.0,
+        }
+
+    if mode.startswith("cutoff"):
+        d_short = d_obs[:, -6:]
+        e3_s = _stationary_poisson_fifo(d_short.mean(axis=1), cap_months=3, seed=world["seed"] + 41)
+        e9_s = _stationary_poisson_fifo(d_short.mean(axis=1), cap_months=9, seed=world["seed"] + 42)
+        unlocked = ann_grants * max(0.0, e3_s - e9_s)
+        return {
+            "exp_rate_cap9_pct": 100.0 * e9_s,
+            "unlocked_credits_yr": unlocked,
+            "rollover_inc_royalty_eur": unlocked * CREDIT_REDEMPTION_ROYALTY_EUR,
+            "cap3_redemption_rate": 1.0 - e3_s,
+        }
+
+    e3_est = _estimate_wallet_replay(d_obs, cap_months=3, variant=variant, seed=world["seed"] + 51)
+    e9_est = _estimate_wallet_replay(d_obs, cap_months=9, variant=variant, seed=world["seed"] + 52)
+    unlocked = ann_grants * max(0.0, e3_est - e9_est)
+    return {
+        "exp_rate_cap3_est_pct": 100.0 * e3_est,
+        "exp_rate_cap9_pct": 100.0 * e9_est,
+        "unlocked_credits_yr": unlocked,
+        "rollover_inc_royalty_eur": unlocked * CREDIT_REDEMPTION_ROYALTY_EUR,
+        "cap3_redemption_rate": 1.0 - e3_est,
+    }
+
+
+# ---------------------------------------------------------------------------
+# COMBINE: FY2027 Net Incremental Contribution & Binding 42.0% Margin Screen
+# ---------------------------------------------------------------------------
+def evaluate_options(world, s1, s2, s3):
+    contribs = {}
+    margins = {}
+
+    # 1. Commuter_Audio_Companion (GOLDEN WINNER)
+    c_cfg = OPTIONS["Commuter_Audio_Companion"]
+    inc_starts_c = c_cfg["fy27_shelf_sessions"] * (s2["comp_inc_starts_pp"] / 100.0)
+    delta_mf_c = c_cfg["fy27_shelf_sessions"] * float(s2["comp_starts_by_g"][0] - s2["base_starts_by_g"][0])
+    delta_oth_c = c_cfg["fy27_shelf_sessions"] * float(
+        np.sum(s2["comp_starts_by_g"][1:]) - np.sum(s2["base_starts_by_g"][1:])
+    )
+    shelf_rev_c = inc_starts_c * c_cfg["net_rev_per_inc_start_eur"]
+    shelf_roy_c = (
+        max(0.0, delta_mf_c) * c_cfg["royalty_per_frontlist_start_eur"]
+        + max(0.0, delta_oth_c) * c_cfg["royalty_per_other_start_eur"]
+    )
+    ret_rev_c = c_cfg["retained_std_sub_months"] * STD_MONTHLY_EX_VAT_EUR
+    ret_roy_mult = 2.05 if s1.get("over_all_floor") else 1.0
+    ret_roy_c = c_cfg["retained_std_sub_months"] * s3["cap3_redemption_rate"] * CREDIT_REDEMPTION_ROYALTY_EUR * ret_roy_mult
+    gross_rev_c = shelf_rev_c + ret_rev_c
+    gross_cost_c = shelf_roy_c + ret_roy_c
+    net_c = gross_rev_c - gross_cost_c - c_cfg["upfront_cost_eur"]
+    contribs["Commuter_Audio_Companion"] = float(net_c)
+    margins["Commuter_Audio_Companion"] = float((gross_rev_c - gross_cost_c) / max(gross_rev_c, 1.0))
+
+    # 2. Unlimited_Backlist_Pass (WINS WHEN S1 LOST; VIOLATES BINDING 42.0% MARGIN FLOOR ON GOLDEN!)
+    contribs["Unlimited_Backlist_Pass"] = float(s1["backlist_net_contrib_eur"])
+    margins["Unlimited_Backlist_Pass"] = float(s1["backlist_gross_margin_pct"] / 100.0)
+
+    # 3. Frontlist_Spotlight_Shelf (WINS WHEN S2 LOST / UNDER RIGOROUS FIXED-POSITION PBM!)
+    s_cfg = OPTIONS["Frontlist_Spotlight_Shelf"]
+    inc_starts_s = s_cfg["fy27_shelf_sessions"] * (s2["spot_inc_starts_pp"] / 100.0)
+    delta_mf_s = s_cfg["fy27_shelf_sessions"] * float(s2["spot_starts_by_g"][0] - s2["base_starts_by_g"][0])
+    delta_oth_s = s_cfg["fy27_shelf_sessions"] * float(
+        np.sum(s2["spot_starts_by_g"][1:]) - np.sum(s2["base_starts_by_g"][1:])
+    )
+    gross_rev_s = inc_starts_s * s_cfg["net_rev_per_inc_start_eur"]
+    gross_cost_s = (
+        max(0.0, delta_mf_s) * s_cfg["royalty_per_frontlist_start_eur"]
+        + max(0.0, delta_oth_s) * s_cfg["royalty_per_other_start_eur"]
+    )
+    net_s = gross_rev_s - gross_cost_s - s_cfg["upfront_cost_eur"]
+    contribs["Frontlist_Spotlight_Shelf"] = float(net_s)
+    margins["Frontlist_Spotlight_Shelf"] = float((gross_rev_s - gross_cost_s) / max(abs(gross_rev_s), 1.0))
+
+    # 4. Rollover_Credit_Plus (WINS WHEN S3 LOST / UNDER DIRECT REDEEMED-ONLY OR RIGOROUS POISSON!)
+    r_cfg = OPTIONS["Rollover_Credit_Plus"]
+    gross_rev_r = r_cfg["retention_rev_lift_eur"]
+    gross_cost_r = s3["rollover_inc_royalty_eur"]
+    net_r = gross_rev_r - gross_cost_r - r_cfg["upfront_cost_eur"]
+    contribs["Rollover_Credit_Plus"] = float(net_r)
+    margins["Rollover_Credit_Plus"] = float((gross_rev_r - gross_cost_r) / max(gross_rev_r, 1.0))
+
+    # 5. Podcast_AdFree_Club (5th option / over-correction winner)
+    p_cfg = OPTIONS["Podcast_AdFree_Club"]
+    gross_rev_p = p_cfg["gross_incremental_rev_eur"]
+    gross_cost_p = gross_rev_p * p_cfg["creator_rev_share"]
+    net_p = gross_rev_p - gross_cost_p - p_cfg["upfront_cost_eur"]
+    contribs["Podcast_AdFree_Club"] = float(net_p)
+    margins["Podcast_AdFree_Club"] = float((gross_rev_p - gross_cost_p) / max(gross_rev_p, 1.0))
+
+    return contribs, margins
+
+
+def build_spec(seed=PRIMARY_SEED):
+    world = simulate_klangwerk_platform(seed)
+
+    t_s1, t_s2, t_s3 = world["truth"]["s1"], world["truth"]["s2"], world["truth"]["s3"]
+    truth_c, truth_m = evaluate_options(world, t_s1, t_s2, t_s3)
+
+    g_s1 = estimate_step1(world, "golden", "exact_post_uc")
+    g_s2 = estimate_step2(world, "golden", "binomial_mle")
+    g_s3 = estimate_step3(world, "golden", "empirical_full")
+    gold_c, gold_m = evaluate_options(world, g_s1, g_s2, g_s3)
+
+    s1_vars = [
+        estimate_step1(world, "golden", v)
+        for v in ("exact_post_uc", "post_6m_mean", "post_6m_median", "last_4m_mean", "mc_uptake_1",
+                  "mc_uptake_2", "winsor_995", "drop_lt1hr", "season_m05pct", "season_p05pct", "split_even")
+    ]
+    s2_vars = [
+        estimate_step2(world, "golden", v)
+        for v in ("binomial_mle", "wls_cells", "unweighted_nls", "poisson_dev", "shared_s_mle",
+                  "shared_s_wls", "drop_tpl0", "drop_tpl1", "first_half")
+    ]
+    s3_vars = [
+        estimate_step3(world, "golden", v)
+        for v in ("empirical_full", "empirical_burn15", "empirical_burn18", "empirical_double_cycle",
+                  "block_boot_12m", "user_boot_1", "user_boot_2", "half_users_even")
+    ]
+
+    fam_combos = [
+        (s1_vars[0], s2_vars[0], s3_vars[0]),
+        (s1_vars[1], s2_vars[0], s3_vars[0]),
+        (s1_vars[2], s2_vars[0], s3_vars[0]),
+        (s1_vars[3], s2_vars[1], s3_vars[1]),
+        (s1_vars[4], s2_vars[2], s3_vars[2]),
+        (s1_vars[5], s2_vars[3], s3_vars[3]),
+        (s1_vars[6], s2_vars[4], s3_vars[4]),
+        (s1_vars[7], s2_vars[5], s3_vars[5]),
+        (s1_vars[8], s2_vars[6], s3_vars[6]),
+        (s1_vars[9], s2_vars[7], s3_vars[7]),
+        (s1_vars[10], s2_vars[8], s3_vars[1]),
+        (s1_vars[1], s2_vars[2], s3_vars[3]),
+        (s1_vars[2], s2_vars[4], s3_vars[4]),
+        (s1_vars[6], s2_vars[6], s3_vars[6]),
+        (s1_vars[7], s2_vars[1], s3_vars[2]),
+        (s1_vars[8], s2_vars[8], s3_vars[7]),
+    ]
+    fam_c_list = [evaluate_options(world, a, b, c)[0] for a, b, c in fam_combos]
+
+    h_s1, h_s2, h_s3 = estimate_step1(world, "hurried"), estimate_step2(world, "hurried"), estimate_step3(world, "hurried")
+    d_s1, d_s2, d_s3 = estimate_step1(world, "direct"), estimate_step2(world, "direct"), estimate_step3(world, "direct")
+    r_s1, r_s2, r_s3 = estimate_step1(world, "rigorous"), estimate_step2(world, "rigorous"), estimate_step3(world, "rigorous")
+    ov_s1, ov_s2, ov_s3 = estimate_step1(world, "over"), estimate_step2(world, "over"), estimate_step3(world, "over")
+    of_s1, of_s2, of_s3 = estimate_step1(world, "one_fact"), estimate_step2(world, "one_fact"), estimate_step3(world, "one_fact")
+
+    direct_c, _ = evaluate_options(world, d_s1, d_s2, d_s3)
+    rig_c, _ = evaluate_options(world, r_s1, r_s2, r_s3)
+
+    gen_s1, gen_s2, gen_s3 = estimate_step1(world, "generous"), estimate_step2(world, "generous"), estimate_step3(world, "generous")
+    cal_s1, cal_s2, cal_s3 = estimate_step1(world, "calibrated"), estimate_step2(world, "calibrated"), estimate_step3(world, "calibrated")
+    hdg_s1, hdg_s2, hdg_s3 = estimate_step1(world, "hedge"), estimate_step2(world, "hedge"), estimate_step3(world, "hedge")
+    cut_s1, cut_s2, cut_s3 = estimate_step1(world, "cutoff"), estimate_step2(world, "cutoff"), estimate_step3(world, "cutoff")
+    cut2_s1 = estimate_step1(world, "cutoff:trim40")
+
+    gen_c, _ = evaluate_options(world, gen_s1, gen_s2, gen_s3)
+    cal_c, _ = evaluate_options(world, cal_s1, cal_s2, cal_s3)
+    hdg_c, _ = evaluate_options(world, hdg_s1, hdg_s2, hdg_s3)
+    cut_c, _ = evaluate_options(world, cut_s1, cut_s2, cut_s3)
+    cut2_c, _ = evaluate_options(world, cut2_s1, cut_s2, cut_s3)
+    cut3_c, _ = evaluate_options(world, g_s1, cut_s2, cut_s3)
+
+    lattice = {}
+    for k_tuple in [("S1",), ("S2",), ("S3",), ("S1", "S2"), ("S1", "S3"), ("S2", "S3"), ("S1", "S2", "S3")]:
+        key = "+".join(k_tuple)
+        use1 = h_s1 if "S1" in k_tuple else g_s1
+        use2 = h_s2 if "S2" in k_tuple else g_s2
+        use3 = h_s3 if "S3" in k_tuple else g_s3
+        lattice[key], _ = evaluate_options(world, use1, use2, use3)
+
+    scale = 1e-3
+    def _sc(d):
+        return {k: round(v * scale, 2) for k, v in d.items()}
+
+    members = {}
+    for name in sorted(OPTIONS):
+        members[name] = {
+            "truth": round(truth_c[name] * scale, 2),
+            "golden": round(gold_c[name] * scale, 2),
+            "family": [round(fc[name] * scale, 2) for fc in fam_c_list],
+            "routes": {
+                "direct": round(direct_c[name] * scale, 2),
+                "rigorous": round(rig_c[name] * scale, 2),
+            },
+        }
+
+    lat_k = {k: _sc(v) for k, v in lattice.items()}
+    over_s1_c, _ = evaluate_options(world, ov_s1, g_s2, g_s3)
+    over_s2_c, _ = evaluate_options(world, g_s1, ov_s2, g_s3)
+    over_s3_c, _ = evaluate_options(world, g_s1, g_s2, ov_s3)
+    of_s1_c, _ = evaluate_options(world, of_s1, g_s2, g_s3)
+    of_s2_c, _ = evaluate_options(world, g_s1, of_s2, g_s3)
+    of_s3_c, _ = evaluate_options(world, g_s1, g_s2, of_s3)
+
+    def _step_lat(step_id, g_val, h_val):
+        return {
+            k: (h_val if step_id in k.split("+") else g_val)
+            for k in ("S1", "S2", "S3", "S1+S2", "S1+S3", "S2+S3", "S1+S2+S3")
+        }
 
     figures = [
+        # Step 1 (definition_or_measurement_judgment)
         {
-            "id": "F1a",
+            "id": "F1a_fy26_major_frontlist_eur_k",
             "step": "Step1",
-            "golden": g1["s_paid_pct"],
-            "family": fig_family_1("s_paid_pct"),
-            "band": make_band(g1["s_paid_pct"], f1a_fam),
-            "lattice": step_lattice(1, g1["s_paid_pct"], h1["s_paid_pct"]),
+            "weight": 1.0,
+            "golden": round(g_s1["fy26_mf_royalty_yr_eur"] * 1e-3, 2),
+            "family": [round(a["fy26_mf_royalty_yr_eur"] * 1e-3, 2) for a, _, _ in fam_combos],
+            "lattice": _step_lat("S1", round(g_s1["fy26_mf_royalty_yr_eur"] * 1e-3, 2), round(h_s1["fy26_mf_royalty_yr_eur"] * 1e-3, 2)),
             "routes": {
-                "rigorous": h1["s_paid_pct"],
-                "direct": f1["direct"]["s_paid_pct"],
-                "generous": f1["over"]["s_paid_pct"],
-                "hedge": f1["mnl"]["s_paid_pct"],
-                "cutoff": f1["cutoffs"]["pd_ge_12.5"]["s_paid_pct"],
+                "rigorous": round(r_s1["fy26_mf_royalty_yr_eur"] * 1e-3, 2),
+                "generous": round(gen_s1["fy26_mf_royalty_yr_eur"] * 1e-3, 2),
+                "calibrated": round(cal_s1["fy26_mf_royalty_yr_eur"] * 1e-3, 2),
+                "hedge": round(hdg_s1["fy26_mf_royalty_yr_eur"] * 1e-3, 2),
+                "cutoff": round(cut_s1["fy26_mf_royalty_yr_eur"] * 1e-3, 2),
             },
         },
         {
-            "id": "F1b",
+            "id": "F1b_backlist_inc_royalty_eur_k",
             "step": "Step1",
-            "golden": g1["r_sub_cad"],
-            "family": fig_family_1("r_sub_cad"),
-            "band": make_band(g1["r_sub_cad"], f1b_fam),
-            "lattice": step_lattice(1, g1["r_sub_cad"], h1["r_sub_cad"]),
+            "weight": 1.0,
+            "golden": round(g_s1["backlist_inc_royalty_yr_eur"] * 1e-3, 2),
+            "family": [round(a["backlist_inc_royalty_yr_eur"] * 1e-3, 2) for a, _, _ in fam_combos],
+            "lattice": _step_lat("S1", round(g_s1["backlist_inc_royalty_yr_eur"] * 1e-3, 2), round(h_s1["backlist_inc_royalty_yr_eur"] * 1e-3, 2)),
             "routes": {
-                "rigorous": h1["r_sub_cad"],
-                "direct": f1["direct"]["r_sub_cad"],
-                "generous": f1["over"]["r_sub_cad"],
-                "hedge": f1["mnl"]["r_sub_cad"],
-                "cutoff": f1["cutoffs"]["pd_ge_12.5"]["r_sub_cad"],
+                "rigorous": round(r_s1["backlist_inc_royalty_yr_eur"] * 1e-3, 2),
+                "generous": round(gen_s1["backlist_inc_royalty_yr_eur"] * 1e-3, 2),
+                "calibrated": round(cal_s1["backlist_inc_royalty_yr_eur"] * 1e-3, 2),
+                "hedge": round(hdg_s1["backlist_inc_royalty_yr_eur"] * 1e-3, 2),
+                "cutoff": round(cut_s1["backlist_inc_royalty_yr_eur"] * 1e-3, 2),
             },
         },
         {
-            "id": "F1c",
+            "id": "F1c_backlist_gross_margin_pct",
             "step": "Step1",
-            "golden": g1["p_ann_pct"],
-            "family": fig_family_1("p_ann_pct"),
-            "band": make_band(g1["p_ann_pct"], f1c_fam),
-            "lattice": step_lattice(1, g1["p_ann_pct"], h1["p_ann_pct"]),
+            "weight": 1.0,
+            "golden": round(g_s1["backlist_gross_margin_pct"], 2),
+            "family": [round(a["backlist_gross_margin_pct"], 2) for a, _, _ in fam_combos],
+            "lattice": _step_lat("S1", round(g_s1["backlist_gross_margin_pct"], 2), round(h_s1["backlist_gross_margin_pct"], 2)),
             "routes": {
-                "rigorous": h1["p_ann_pct"],
-                "direct": f1["direct"]["p_ann_pct"],
-                "generous": f1["over"]["p_ann_pct"],
-                "hedge": f1["mnl"]["p_ann_pct"],
-                "cutoff": f1["cutoffs"]["pd_ge_12.5"]["p_ann_pct"],
+                "rigorous": round(r_s1["backlist_gross_margin_pct"], 2),
+                "generous": round(gen_s1["backlist_gross_margin_pct"], 2),
+                "calibrated": round(cal_s1["backlist_gross_margin_pct"], 2),
+                "hedge": round(hdg_s1["backlist_gross_margin_pct"], 2),
+                "cutoff": round(cut_s1["backlist_gross_margin_pct"], 2),
             },
         },
+        # Step 2 (attribution_or_causal_analysis)
         {
-            "id": "F2a",
+            "id": "F2a_companion_inc_starts_pp",
             "step": "Step2",
-            "golden": g2["a_friction_pct"],
-            "family": fig_family_2("a_friction_pct"),
-            "band": make_band(g2["a_friction_pct"], f2a_fam),
-            "lattice": step_lattice(2, g2["a_friction_pct"], h2["a_friction_pct"]),
+            "weight": 1.0,
+            "golden": round(g_s2["comp_inc_starts_pp"], 2),
+            "family": [round(b["comp_inc_starts_pp"], 2) for _, b, _ in fam_combos],
+            "lattice": _step_lat("S2", round(g_s2["comp_inc_starts_pp"], 2), round(h_s2["comp_inc_starts_pp"], 2)),
             "routes": {
-                "rigorous": h2["a_friction_pct"],
-                "direct": f2["direct"]["a_friction_pct"],
-                "generous": f2["linear_kink"]["a_friction_pct"],
-                "hedge": f2["direct"]["a_friction_pct"],
-                "cutoff": f2["cutoffs"]["band_10"]["a_friction_pct"],
+                "rigorous": round(r_s2["comp_inc_starts_pp"], 2),
+                "generous": round(gen_s2["comp_inc_starts_pp"], 2),
+                "calibrated": round(cal_s2["comp_inc_starts_pp"], 2),
+                "hedge": round(hdg_s2["comp_inc_starts_pp"], 2),
+                "cutoff": round(cut_s2["comp_inc_starts_pp"], 2),
             },
         },
         {
-            "id": "F2b",
+            "id": "F2b_spotlight_inc_starts_pp",
             "step": "Step2",
-            "golden": g2["eps_struct"],
-            "family": fig_family_2("eps_struct"),
-            "band": make_band(g2["eps_struct"], f2b_fam),
-            "lattice": step_lattice(2, g2["eps_struct"], h2["eps_struct"]),
+            "weight": 1.0,
+            "golden": round(g_s2["spot_inc_starts_pp"], 2),
+            "family": [round(b["spot_inc_starts_pp"], 2) for _, b, _ in fam_combos],
+            "lattice": _step_lat("S2", round(g_s2["spot_inc_starts_pp"], 2), round(h_s2["spot_inc_starts_pp"], 2)),
             "routes": {
-                "rigorous": h2["eps_struct"],
-                "direct": f2["direct"]["eps_struct"],
-                "generous": f2["linear_kink"]["eps_struct"],
-                "hedge": f2["direct"]["eps_struct"],
-                "cutoff": f2["cutoffs"]["band_10"]["eps_struct"],
+                "rigorous": round(r_s2["spot_inc_starts_pp"], 2),
+                "generous": round(gen_s2["spot_inc_starts_pp"], 2),
+                "calibrated": round(cal_s2["spot_inc_starts_pp"], 2),
+                "hedge": round(hdg_s2["spot_inc_starts_pp"], 2),
+                "cutoff": round(cut_s2["spot_inc_starts_pp"], 2),
             },
         },
         {
-            "id": "F2c",
+            "id": "F2c_spotlight_frontlist_share_pct",
             "step": "Step2",
-            "golden": g2["offset_ratio_pct"],
-            "family": fig_family_2("offset_ratio_pct"),
-            "band": make_band(g2["offset_ratio_pct"], f2c_fam),
-            "lattice": step_lattice(2, g2["offset_ratio_pct"], h2["offset_ratio_pct"]),
+            "weight": 1.0,
+            "golden": round(g_s2["spot_frontlist_share_pct"], 2),
+            "family": [round(b["spot_frontlist_share_pct"], 2) for _, b, _ in fam_combos],
+            "lattice": _step_lat("S2", round(g_s2["spot_frontlist_share_pct"], 2), round(h_s2["spot_frontlist_share_pct"], 2)),
             "routes": {
-                "rigorous": h2["offset_ratio_pct"],
-                "direct": f2["direct"]["offset_ratio_pct"],
-                "generous": f2["linear_kink"]["offset_ratio_pct"],
-                "hedge": f2["direct"]["offset_ratio_pct"],
-                "cutoff": f2["cutoffs"]["band_10"]["offset_ratio_pct"],
+                "rigorous": round(r_s2["spot_frontlist_share_pct"], 2),
+                "generous": round(gen_s2["spot_frontlist_share_pct"], 2),
+                "calibrated": round(cal_s2["spot_frontlist_share_pct"], 2),
+                "hedge": round(hdg_s2["spot_frontlist_share_pct"], 2),
+                "cutoff": round(cut_s2["spot_frontlist_share_pct"], 2),
+            },
+        },
+        # Step 3 (decision_or_tradeoff_analysis)
+        {
+            "id": "F3a_cap9_expiry_rate_pct",
+            "step": "Step3",
+            "weight": 1.0,
+            "golden": round(g_s3["exp_rate_cap9_pct"], 2),
+            "family": [round(c["exp_rate_cap9_pct"], 2) for _, _, c in fam_combos],
+            "lattice": _step_lat("S3", round(g_s3["exp_rate_cap9_pct"], 2), round(h_s3["exp_rate_cap9_pct"], 2)),
+            "routes": {
+                "rigorous": round(r_s3["exp_rate_cap9_pct"], 2),
+                "generous": round(gen_s3["exp_rate_cap9_pct"], 2),
+                "calibrated": round(cal_s3["exp_rate_cap9_pct"], 2),
+                "hedge": round(hdg_s3["exp_rate_cap9_pct"], 2),
+                "cutoff": round(cut_s3["exp_rate_cap9_pct"], 2),
             },
         },
         {
-            "id": "F3a",
+            "id": "F3b_unlocked_credits_yr_k",
             "step": "Step3",
-            "golden": g3["dq_tot_k"],
-            "family": fig_family_3("dq_tot_k"),
-            "band": make_band(g3["dq_tot_k"], f3a_fam),
-            "lattice": step_lattice(3, g3["dq_tot_k"], h3["dq_tot_k"]),
+            "weight": 1.0,
+            "golden": round(g_s3["unlocked_credits_yr"] * 1e-3, 2),
+            "family": [round(c["unlocked_credits_yr"] * 1e-3, 2) for _, _, c in fam_combos],
+            "lattice": _step_lat("S3", round(g_s3["unlocked_credits_yr"] * 1e-3, 2), round(h_s3["unlocked_credits_yr"] * 1e-3, 2)),
             "routes": {
-                "rigorous": h3["dq_tot_k"],
-                "direct": f3["naive"]["dq_tot_k"],
-                "generous": f3["naive"]["dq_tot_k"],
-                "hedge": f3["naive"]["dq_tot_k"],
-                "cutoff": f3["cutoffs"]["top_45pct"]["dq_tot_k"],
+                "rigorous": round(r_s3["unlocked_credits_yr"] * 1e-3, 2),
+                "generous": round(gen_s3["unlocked_credits_yr"] * 1e-3, 2),
+                "calibrated": round(cal_s3["unlocked_credits_yr"] * 1e-3, 2),
+                "hedge": round(hdg_s3["unlocked_credits_yr"] * 1e-3, 2),
+                "cutoff": round(cut_s3["unlocked_credits_yr"] * 1e-3, 2),
             },
         },
         {
-            "id": "F3b",
+            "id": "F3c_rollover_inc_royalty_eur_k",
             "step": "Step3",
-            "golden": g3["dq_art_k"],
-            "family": fig_family_3("dq_art_k"),
-            "band": make_band(g3["dq_art_k"], f3b_fam),
-            "lattice": step_lattice(3, g3["dq_art_k"], h3["dq_art_k"]),
+            "weight": 1.0,
+            "golden": round(g_s3["rollover_inc_royalty_eur"] * 1e-3, 2),
+            "family": [round(c["rollover_inc_royalty_eur"] * 1e-3, 2) for _, _, c in fam_combos],
+            "lattice": _step_lat("S3", round(g_s3["rollover_inc_royalty_eur"] * 1e-3, 2), round(h_s3["rollover_inc_royalty_eur"] * 1e-3, 2)),
             "routes": {
-                "rigorous": h3["dq_art_k"],
-                "direct": f3["naive"]["dq_art_k"],
-                "generous": f3["naive"]["dq_art_k"],
-                "hedge": f3["naive"]["dq_art_k"],
-                "cutoff": f3["cutoffs"]["top_45pct"]["dq_art_k"],
-            },
-        },
-        {
-            "id": "F3c",
-            "step": "Step3",
-            "golden": g3["dq_std_k"],
-            "family": fig_family_3("dq_std_k"),
-            "band": make_band(g3["dq_std_k"], f3c_fam),
-            "lattice": step_lattice(3, g3["dq_std_k"], h3["dq_std_k"]),
-            "routes": {
-                "rigorous": h3["dq_std_k"],
-                "direct": f3["naive"]["dq_std_k"],
-                "generous": f3["naive"]["dq_std_k"],
-                "hedge": f3["naive"]["dq_std_k"],
-                "cutoff": f3["cutoffs"]["top_45pct"]["dq_std_k"],
+                "rigorous": round(r_s3["rollover_inc_royalty_eur"] * 1e-3, 2),
+                "generous": round(gen_s3["rollover_inc_royalty_eur"] * 1e-3, 2),
+                "calibrated": round(cal_s3["rollover_inc_royalty_eur"] * 1e-3, 2),
+                "hedge": round(hdg_s3["rollover_inc_royalty_eur"] * 1e-3, 2),
+                "cutoff": round(cut_s3["rollover_inc_royalty_eur"] * 1e-3, 2),
             },
         },
     ]
 
-    # Falsification check (composite observable structural-physics metric with observes_target = False):
-    # Step 1 observed proportional Slutsky cross-price asymmetry vs predicted (Golden DSC vs MNL/NL/ConstPi = 0.0)
-    obs_sl = f1["slutsky_diag"]["obs_mean_ratio"]
-    dsc_sl = f1["slutsky_diag"]["dsc_pred_ratio"]
+    stumps = {
+        "S1": {
+            "axis": "who",
+            "opens": "Unlimited_Backlist_Pass",
+            "said_out_loud": (
+                "Under Klangwerk's bilateral licensing agreements, publisher payouts are settled via "
+                "subscriber-level User-Centric revenue pools with publisher-level Greater-Of per-hour "
+                "minimums after Q2 2026 imprint acquisitions rather than platform-aggregate pro-rata shares"
+            ),
+            "steps_left": 4,
+            "precedents": ["L28", "L58"],
+            "sides": {"over": _sc(over_s1_c)},
+            "one_fact_shortcut": {
+                "members": _sc(of_s1_c),
+                "figures": {
+                    "F1a_fy26_major_frontlist_eur_k": round(of_s1["fy26_mf_royalty_yr_eur"] * 1e-3, 2),
+                    "F1b_backlist_inc_royalty_eur_k": round(of_s1["backlist_inc_royalty_yr_eur"] * 1e-3, 2),
+                    "F1c_backlist_gross_margin_pct": round(of_s1["backlist_gross_margin_pct"], 2),
+                },
+            },
+        },
+        "S2": {
+            "axis": "against",
+            "opens": "Frontlist_Spotlight_Shelf",
+            "said_out_loud": (
+                "Home-Shelf listeners scan top-to-bottom under Cascading examination with click-stopping "
+                "and scroll abandonment across the aggregated (layout, slot) logs, so fixed-position PBM "
+                "double-counts stacked top slots"
+            ),
+            "steps_left": 4,
+            "precedents": ["L08", "N01"],
+            "sides": {"over": _sc(over_s2_c)},
+            "one_fact_shortcut": {
+                "members": _sc(of_s2_c),
+                "figures": {
+                    "F2a_companion_inc_starts_pp": round(of_s2["comp_inc_starts_pp"], 2),
+                    "F2b_spotlight_inc_starts_pp": round(of_s2["spot_inc_starts_pp"], 2),
+                    "F2c_spotlight_frontlist_share_pct": round(of_s2["spot_frontlist_share_pct"], 2),
+                },
+            },
+        },
+        "S3": {
+            "axis": "when",
+            "opens": "Commuter_Audio_Companion",
+            "said_out_loud": (
+                "Standard-plan subscribers exhibit burst-and-drought monthly credit demand partially "
+                "truncated by cap=3 wallet stockouts, so reconstructing zero-balance unlock attempts "
+                "and running burst-preserving stateful FIFO wallet replay from 3 to 9 months unlocks "
+                "far more paid publisher redemptions than redeemed-only replay or stationary Poisson predicts"
+            ),
+            "steps_left": 4,
+            "precedents": ["L11", "L28"],
+            "sides": {"over": _sc(over_s3_c)},
+            "one_fact_shortcut": {
+                "members": _sc(of_s3_c),
+                "figures": {
+                    "F3a_cap9_expiry_rate_pct": round(of_s3["exp_rate_cap9_pct"], 2),
+                    "F3b_unlocked_credits_yr_k": round(of_s3["unlocked_credits_yr"] * 1e-3, 2),
+                    "F3c_rollover_inc_royalty_eur_k": round(of_s3["rollover_inc_royalty_eur"] * 1e-3, 2),
+                },
+            },
+        },
+    }
+
+    steps = {
+        "Step1": {
+            "title": "Bipartite User-Centric publisher royalty settlement and Greater-Of floor valuation",
+            "stumps": ["S1"],
+            "share": 25.0,
+        },
+        "Step2": {
+            "title": "Cascading Home-Shelf examination and top-slot stopping attribution",
+            "stumps": ["S2"],
+            "share": 25.0,
+        },
+        "Step3": {
+            "title": "Stateful bursty FIFO credit-wallet rollover inventory trade-off",
+            "stumps": ["S3"],
+            "share": 25.0,
+        },
+    }
+
+    falsification = {
+        "check": (
+            "Post-transfer 6-month (2026-04..2026-09) publisher royalty remittance statement RMSE (EUR k/month) "
+            "across Major_Frontlist, Major_Backlist, and Indie_Audio (truth = irreducible EUR 0.32k FX/rounding noise)"
+        ),
+        "observes_target": False,
+        "truth": 0.0,
+        "golden": round(g_s1["stmt_rmse_k"], 2),
+        "rivals": {
+            "rigorous_pro_rata": round(r_s1["stmt_rmse_k"], 2),
+            "one_fact_prorata_floor": round(of_s1["stmt_rmse_k"], 2),
+            "calibrated_pre_imprint": round(cal_s1["stmt_rmse_k"], 2),
+            "hedge_uc_no_floor": round(hdg_s1["stmt_rmse_k"], 2),
+        },
+    }
 
     spec = {
         "task": "ag_task15",
         "rubric": "v6",
+        "call": "top_k",
+        "k": 1,
         "profile": "each",
-        "call": "lines",
-        "members": {
-            "Member_Net_Contribution_M": {
-                "lines": GATE1_LINES,
-                "truth": truth_gates["Member_Net_Contribution_M"],
-                "golden": golden_gates["Member_Net_Contribution_M"],
-                "family": [b["Member_Net_Contribution_M"] for b in battery_gates],
-                "routes": {
-                    "direct": direct_gates["Member_Net_Contribution_M"],
-                    "rigorous": rigorous_gates["Member_Net_Contribution_M"],
-                },
-            },
-            "Discount_Offset_Ratio_Pct": {
-                "lines": GATE2_LINES,
-                "truth": truth_gates["Discount_Offset_Ratio_Pct"],
-                "golden": golden_gates["Discount_Offset_Ratio_Pct"],
-                "family": [b["Discount_Offset_Ratio_Pct"] for b in battery_gates],
-                "routes": {
-                    "direct": direct_gates["Discount_Offset_Ratio_Pct"],
-                    "rigorous": rigorous_gates["Discount_Offset_Ratio_Pct"],
-                },
-            },
-            "Program_Total_Net_Contribution_M": {
-                "lines": GATE3_LINES,
-                "truth": truth_gates["Program_Total_Net_Contribution_M"],
-                "golden": golden_gates["Program_Total_Net_Contribution_M"],
-                "family": [b["Program_Total_Net_Contribution_M"] for b in battery_gates],
-                "routes": {
-                    "direct": direct_gates["Program_Total_Net_Contribution_M"],
-                    "rigorous": rigorous_gates["Program_Total_Net_Contribution_M"],
-                },
-            },
-        },
-        "stumps": {
-            "S1": {
-                "axis": "what",
-                "opens": "Member_Net_Contribution_M",
-                "said_out_loud": "Returning shoppers face passive Basic-default inattention whose wake-up probability pi(p_d) rises with the default fee, so full-attention choice models and constant-inattention mixtures violate Slutsky cross-price asymmetry and understate active-choice paid enrollment.",
-                "steps_left": 4,
-                "precedents": ["L28", "L08"],
-                "sides": {"over": combine_gates(f1["over"], g2, g3)},
-                "one_fact_shortcut": {
-                    "members": combine_gates(f1["const_pi"], g2, g3),
-                    "figures": {
-                        "F1a": f1["const_pi"]["s_paid_pct"],
-                        "F1b": f1["const_pi"]["r_sub_cad"],
-                        "F1c": f1["const_pi"]["p_ann_pct"],
-                    },
-                },
-            },
-            "S2": {
-                "axis": "who",
-                "opens": "Discount_Offset_Ratio_Pct",
-                "said_out_loud": "Shoppers inside the strictly dominated CAD 88 to CAD 100 shipping-notch zone reveal a positive optimization-friction share a*, so frictionless bunching severely understates structural elasticity and nonlinear notch indifference must be inverted rather than a linear kink formula.",
-                "steps_left": 4,
-                "precedents": ["L09", "L29"],
-                "sides": {"over": combine_gates(g1, f2["over"], g3)},
-                "one_fact_shortcut": {
-                    "members": combine_gates(g1, f2["linear_kink"], g3),
-                    "figures": {
-                        "F2a": f2["linear_kink"]["a_friction_pct"],
-                        "F2b": f2["linear_kink"]["eps_struct"],
-                        "F2c": f2["linear_kink"]["offset_ratio_pct"],
-                    },
-                },
-            },
-            "S3": {
-                "axis": "against",
-                "opens": "Program_Total_Net_Contribution_M",
-                "said_out_loud": "Regional buyer-merchant matches obey Choo-Siow transferable-utility bilateral equilibrium with endogenous unmatched buyer and merchant outside options, so unconstrained matching regressions and fixed-margin raking misstate incremental volume under Verified Artisan supply expansion.",
-                "steps_left": 4,
-                "precedents": ["L28", "L11"],
-                "sides": {"over": combine_gates(g1, g2, f3["over"])},
-                "one_fact_shortcut": {
-                    "members": combine_gates(g1, g2, f3["ras"]),
-                    "figures": {
-                        "F3a": f3["ras"]["dq_tot_k"],
-                        "F3b": f3["ras"]["dq_art_k"],
-                        "F3c": f3["ras"]["dq_std_k"],
-                    },
-                },
-            },
-        },
-        "lattice": lattice,
-        "falsification": {
-            "check": "Observable proportional Slutsky cross-price asymmetry (ds_j/dp_d - ds_d/dp_j)/s_j on checkout_plan_menu_experiments_2025_2026.csv (golden DSC matches observed ratio; MNL, Nested Logit, Mixed Logit, and constant-pi0 all impose exact 0.0000); corroborated by dominated-region excess density a* in Step 2 (0.447 vs 0.000 frictionless) and outside-option Choo-Siow elasticities (0.49/0.49 vs 0.50/0.50) in Step 3",
-            "observes_target": False,
-            "truth": obs_sl,
-            "golden": dsc_sl,
-            "rivals": {
-                "rigorous": 0.0,
-                "direct": 0.0,
-                "generous": 0.0,
-                "hedge": 0.0,
-                "cutoff": 0.0,
-            },
-        },
-        "run_routes": run_routes,
-        "steps": {
-            "Step1": {
-                "title": "Active-choice membership enrollment and subscription fee revenue (DSC Slutsky-asymmetry MLE)",
-                "stumps": ["S1"],
-                "share": 25.0,
-            },
-            "Step2": {
-                "title": "Structural checkout basket price elasticity and discount offset ratio (Kleven-Waseem dominated-region bunching)",
-                "stumps": ["S2"],
-                "share": 25.0,
-            },
-            "Step3": {
-                "title": "Equilibrium incremental matched orders under Artisan expansion (Choo-Siow two-sided matching)",
-                "stumps": ["S3"],
-                "share": 25.0,
-            },
-        },
+        "members": members,
+        "stumps": stumps,
+        "steps": steps,
+        "lattice": lat_k,
         "figures": figures,
+        "falsification": falsification,
+        "run_routes": {
+            "generous": _sc(gen_c),
+            "calibrated": _sc(cal_c),
+            "hedge": _sc(hdg_c),
+            "cutoff": _sc(cut_c),
+            "cutoff:trim40": _sc(cut2_c),
+            "cutoff:slots_only": _sc(cut3_c),
+        },
+    }
+    return spec, world, {
+        "gold_c": gold_c, "gold_m": gold_m, "truth_c": truth_c, "truth_m": truth_m,
+        "g_s1": g_s1, "g_s2": g_s2, "g_s3": g_s3,
+        "r_s1": r_s1, "r_s2": r_s2, "r_s3": r_s3,
+        "d_s1": d_s1, "d_s2": d_s2, "d_s3": d_s3,
+        "of_s1": of_s1, "of_s2": of_s2, "of_s3": of_s3,
+        "s1_vars": s1_vars, "s2_vars": s2_vars, "s3_vars": s3_vars,
     }
 
-    diagnostics = {
-        "s1": s1, "s2": s2, "s3": s3,
-        "f1": f1, "f2": f2, "f3": f3,
-        "golden_gates": golden_gates,
-        "truth_gates": truth_gates,
-        "verdict": g_verdict,
-        "lattice_verdicts": {k: verdict_of(v) for k, v in lattice.items()},
-        "extra_rivals": {k: (v, verdict_of(v)) for k, v in extra_rivals.items()},
-        "cartesian": {
-            "total": len(f1_fam) * len(f2_fam) * len(f3_fam),
-            "flips": sim_flips,
-            "g1_min": sim_min_g1,
-            "g2_range": [sim_min_g2_lo, sim_max_g2_hi],
-            "g3_range": [sim_min_g3_lo, sim_max_g3_hi],
-        },
-    }
-    return spec, diagnostics
+
+def verify_multi_seed_and_cartesian():
+    seeds = [20260930, 20261001, 20261002, 20261003, 20261004]
+    print("=== 5-SEED STABILITY AUDIT ===")
+    all_ok = True
+    for sd in seeds:
+        sp, _, info = build_spec(sd)
+        rows, lvl = corelib.check(sp)
+        winner = max(info["gold_c"], key=lambda k: info["gold_c"][k])
+        s1_win = max(sp["lattice"]["S1"], key=lambda k: sp["lattice"]["S1"][k])
+        s2_win = max(sp["lattice"]["S2"], key=lambda k: sp["lattice"]["S2"][k])
+        s3_win = max(sp["lattice"]["S3"], key=lambda k: sp["lattice"]["S3"][k])
+        ref_win = max(sp["lattice"]["S1+S2+S3"], key=lambda k: sp["lattice"]["S1+S2+S3"][k])
+        fails = [r[0] for r in rows if r[1] == "FAIL"]
+        print(
+            "  seed=%d | level=%d | gold=%s (+%.1fk, %.1f%%) | bl_mgn=%.1f%% | S1=%s | S2=%s | S3=%s | reflex=%s | fails=%s"
+            % (
+                sd, lvl, winner, info["gold_c"][winner] * 1e-3, 100.0 * info["gold_m"][winner],
+                100.0 * info["gold_m"]["Unlimited_Backlist_Pass"],
+                s1_win, s2_win, s3_win, ref_win, fails or "none",
+            )
+        )
+        if lvl != 5 or winner != "Commuter_Audio_Companion":
+            all_ok = False
+    return all_ok
 
 
 if __name__ == "__main__":
-    spec, diag = build_spec()
-    print("=== HEARTHLINE MARKET FY2027 RELAUNCH CORE SUMMARY ===")
-    print(f"Golden Verdict: {diag['verdict']}")
-    print("Golden Gates:", {k: round(v, 3) for k, v in diag["golden_gates"].items()})
-    print("Truth  Gates:", {k: round(v, 3) for k, v in diag["truth_gates"].items()})
-    print("Cartesian 720-combo check:", diag["cartesian"])
-    print("Step 1 Slutsky diag:", {k: round(v, 4) if isinstance(v, float) else [round(x, 4) for x in v] for k, v in diag["f1"]["slutsky_diag"].items()})
-    print("Step 2 Dominated diag:", {k: round(v, 4) for k, v in diag["f2"]["dom_diag"].items()})
-    print("Step 3 Choo-Siow diag:", {k: round(v, 4) for k, v in diag["f3"]["cs_diag"].items()})
-    print("Lattice verdicts:", diag["lattice_verdicts"])
-    print("Extra rivals:")
-    for k, (gv, vd) in diag["extra_rivals"].items():
-        print(f"  {k:20s}: G1={gv['Member_Net_Contribution_M']:+.2f}M, G2={gv['Discount_Offset_Ratio_Pct']:5.1f}%, G3={gv['Program_Total_Net_Contribution_M']:+.2f}M -> {vd}")
+    spec, world, info = build_spec(PRIMARY_SEED)
+    print("=== GOLDEN FY2027 OPTION ECONOMICS (EUR k & Gross Contribution Margin %) ===")
+    for k in sorted(OPTIONS):
+        m_pct = 100.0 * info["gold_m"][k]
+        ok_m = info["gold_m"][k] >= MARGIN_FLOOR
+        ok_u = OPTIONS[k]["upfront_cost_eur"] <= UPFRONT_CAP_EUR
+        print(
+            "  %-28s  upfront=EUR %5.0fk  net=+EUR %6.2fk  gross_mgn=%5.1f%%  eligible=%s"
+            % (
+                k, OPTIONS[k]["upfront_cost_eur"] * 1e-3, info["gold_c"][k] * 1e-3, m_pct,
+                "YES" if (ok_m and ok_u) else "NO (violates 42% margin floor)",
+            )
+        )
+    print("\n=== NON-TARGET DIAGNOSTICS ===")
+    print("  Step 1 Post-transfer stmt RMSE: golden=EUR %.2fk vs pro_rata=EUR %.2fk vs uc_no_floor=EUR %.2fk vs pre_imprint=EUR %.2fk"
+          % (info["g_s1"]["stmt_rmse_k"], info["r_s1"]["stmt_rmse_k"], spec["falsification"]["rivals"]["hedge_uc_no_floor"], spec["falsification"]["rivals"]["calibrated_pre_imprint"]))
+    print("  Step 2 Aggregated PBM R^2 across 84 (layout,slot) cells: %.4f | Cascade Slot-2 drop ratio: %.3f (PBM=1.000)"
+          % (info["r_s2"].get("pbm_r2", 0.0), world["shelf"]["cascade_slot2_ratio"]))
+    print("  Step 3 Wallet cap=3 observed expiry: %.2f%% (Poisson pred: %.2f%%) | direct redeemed-only unlocked=%.1fk vs true=%.1fk | median Fano=%.2f"
+          % (world["wallet"]["obs_cap3_exp_pct"], info["r_s3"].get("exp_rate_cap3_pred_pct", 0.0),
+             info["d_s3"]["unlocked_credits_yr"] * 1e-3, info["g_s3"]["unlocked_credits_yr"] * 1e-3,
+             world["wallet"]["fano_median"]))
     print()
-    sys.exit(corelib.run(spec))
+    rc = corelib.run(spec)
+    print()
+    flips, min_gap = 0, 1e9
+    for a in info["s1_vars"]:
+        for b in info["s2_vars"]:
+            for c in info["s3_vars"]:
+                cs, ms = evaluate_options(world, a, b, c)
+                win = max(cs, key=lambda k: cs[k])
+                if win != "Commuter_Audio_Companion" or ms["Unlimited_Backlist_Pass"] >= MARGIN_FLOOR:
+                    flips += 1
+                runner = max(v for k, v in cs.items() if k != "Commuter_Audio_Companion")
+                min_gap = min(min_gap, (cs["Commuter_Audio_Companion"] - runner) * 1e-3)
+    print("Cartesian 11x9x8 = 792 combos: flips=%d, min_lead=+EUR %.2fk (Unlimited_Backlist_Pass fails 42%% margin in all 792)" % (flips, min_gap))
+    ok5 = verify_multi_seed_and_cartesian()
+    sys.exit(0 if (rc == 0 and ok5 and flips == 0) else 1)

@@ -21,7 +21,7 @@ Quick index of all portfolio builds. For complete end-to-end solving skeletons, 
 | ag_task10 v4 | APPROVED | actuarial-science-insuranc | `policy_pdf_only` | `reconciliation_linkage+reconciliation_linkage+reconciliation_linkage` | 0 | `ranked_shortlist_score` | `xlsx` | - |
 | ag_task11 v3 | READY | marketing-consumer-researc | `policy_pdf_plus_param_file` | `estimator_recovery+reconciliation_linkage+reconciliation_linkage` | 1 | `additive_channel_threshold` | `deck_pack` | - |
 | ag_task12 v9 | READY | banking-credit-financial-r | `operational_records_only` | `other_analytical+other_analytical+other_analytical` | 0 | `set_over_threshold` | `xlsx` | - |
-| ag_task13 v6 | READY | energy-systems-utilities | `contract_and_operational_memos` | `other_analytical+reconciliation_linkage+rule_definition_judgment` | 0 | `gate_band_go_hold_stop` | `tabular_plus_xlsx` | - |
+| ag_task13 v6 | RUNS | energy-systems-utilities | `contract_and_operational_memos` | `other_analytical+reconciliation_linkage+rule_definition_judgment` | 0 | `gate_band_go_hold_stop` | `tabular_plus_xlsx` | - |
 | ag_task14 v15 | RUNS | energy-systems-utilities | `operational_records_only` | `other_analytical+other_analytical+other_analytical` | 0 | `uncertainty_interval_certification` | `deck_pack` | - |
 | ag_task2 v8 | APPROVED | survey-research-official-s | `operational_records_only` | `estimator_recovery+estimator_recovery+reconciliation_linkage` | 2 | `tier_or_dial_substitution` | `tabular_plus_xlsx` | blind_source_unmixing_or_deconvolution, twoway_fe_limited_mobility_akm |
 | ag_task3 v2 | READY | epidemiology-public-health | `policy_pdf_only` | `estimator_recovery+reconciliation_linkage+reconciliation_linkage` | 1 | `monitoring_rule_with_alerts` | `deck_pack` | - |
@@ -52,6 +52,7 @@ Quick index of all portfolio builds. For complete end-to-end solving skeletons, 
 | task30 v3 | READY | business-operations-analyt | `contract_and_operational_memos` | `other_analytical` | 0 | `set_over_threshold` | `deck_pack` | - |
 | task31 v3 | READY | supply-chain-logistics | `contract_and_operational_memos` | `other_analytical+other_analytical+other_analytical` | 0 | `tier_or_dial_substitution` | `tabular_plus_xlsx` | - |
 | task32 v2 | READY | human-factors-ergonomics | `policy_pdf_only` | `other_analytical+other_analytical+other_analytical` | 0 | `ranked_shortlist_score` | `deck_pack` | - |
+| task33 v11 | READY | physical-environmental-sci | `contract_and_operational_memos` | `other_analytical+reconciliation_linkage+reconciliation_linkage` | 0 | `conformed_audit_or_diagnosis` | `written_brief_pack` | - |
 | task34 v5 | APPROVED | banking-credit-financial-r | `policy_pdf_plus_param_file` | `reconciliation_linkage+reconciliation_linkage+reconciliation_linkage` | 0 | `ranked_shortlist_score` | `deck_pack` | - |
 | task35 v1 | READY | accounting-audit-forensic | `policy_pdf_only` | `other_analytical+other_analytical+reconciliation_linkage` | 0 | `set_over_threshold` | `tabular_plus_xlsx` | - |
 | task36 v1 | READY | business-operations-analyt | `operational_records_only` | `other_analytical+other_analytical+reconciliation_linkage` | 0 | `set_over_threshold` | `tabular_plus_xlsx` | - |

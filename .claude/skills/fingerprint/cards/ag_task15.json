@@ -1,102 +1,132 @@
 {
   "task": "ag_task15",
-  "project": "sulfur",
-  "architecture": "v2",
-  "drawn": "2026-12-17",
-  "slot_note": "Product Analytics Canadian home-goods and curated local-artisan marketplace (Hearthline Market) FY2027 integrated membership and commerce relaunch Go/Hold/Stop verdict across three Board authorization gates using three virgin mechanisms: Abaluck-Adams-Prassl Default-Specific Consideration Slutsky-asymmetry MLE, Kleven-Waseem dominated-region notch bunching with optimization frictions, and Choo-Siow transferable-utility two-sided matching equilibrium.",
+  "architecture": "v3",
+  "architecture_spent": false,
+  "drawn": "2026-12-18",
   "domain": "product-analytics",
-  "client_domain": "product-analytics",
   "subdomain": "churn-propensity-uplift-modeling",
-  "niche": "Online specialty home-goods and local-artisan marketplace FY2027 integrated membership and merchant-supply relaunch Go/Hold/Stop authorization sizing active-choice subscription conversion, shipping-notch structural basket elasticity, and two-sided equilibrium matched order growth",
   "objective": "opportunity-sizing-decision",
-  "shape": "11",
-  "decision_type": "go_hold_or_stop",
+  "shape": "05",
+  "decision_type": "pick_one_of_n",
   "answer_unit": "named_option",
-  "answer": "HOLD (Staged Regional Pilot): authorize a staged regional pilot rather than Full National Launch (GO) or Cancellation (STOP), as active-choice membership economics (CAD 4.92M vs CAD 2.80M floor) and structural member-discount basket offset (19.71% vs 14.0% floor) both pass while integrated FY2027 net incremental contribution lands at CAD 6.40M inside the [CAD 4.50M, CAD 8.20M) pilot corridor.",
-  "answer_source": "ag_task15/submission.md",
+  "answer_shape": "scenarios-flip",
+  "weight": "allocation",
+  "chain_signature": [
+    "assembly-reconciliation",
+    "missingness-measurement",
+    "causal-reasoning",
+    "decomposition-attribution",
+    "modeling",
+    "synthesis"
+  ],
+  "layer2_family": "allocation_constraints",
+  "layer2_pattern": "bipartite_royalty_pool_cascade_shelf_and_bursty_fifo_wallet",
+  "layer1": [
+    "Q2 2026 publisher imprint acquisition transferring 28 former Indie_Audio imprints into Major_Frontlist effective 2026-04-01",
+    "mobile offline-sync duplicate playback sessions and <30-second non-royalty preview skips in raw listening telemetry",
+    "Austrian 10% reduced audiobook VAT (UStG) and cap=3 zero-balance wallet stockout truncation splitting desired unlocks across wallet and session logs"
+  ],
+  "stump_class": "analytical",
+  "stump_strategy": "decomposition_attribution",
+  "decisive_rule_filed": true,
+  "official_decoy": false,
+  "validated_decoy": false,
   "gap": [
     "rule",
-    "objective",
-    "population"
+    "objective"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
-    "G17",
-    "G18",
-    "G12"
+    "G8",
+    "G6",
+    "G9"
   ],
-  "gate_g": "signal_vs_noise_or_hold",
-  "calibration_form": "none",
-  "stump_strategy": "causal_design",
-  "decisive_rule_filed": true,
-  "official_decoy": false,
-  "validated_decoy": false,
-  "context_artifact": "filed_standard",
-  "stump_class": "analytical",
-  "analyst_test": "A careful analyst who cleans the pricing experiment, checkout basket ledger, and metro matching archives and applies the filed Board Charter accounting equations still calls STOP or GO by fitting full-attention Nested Logit or constant-attention mixtures (violating Slutsky cross-price asymmetry and collapsing active-choice paid share to 26.2% vs 74.8%), running frictionless Saez/Chetty bunching ignoring dominated-region optimization frictions (collapsing structural elasticity to 0.126 vs 0.429 and offset ratio to 5.65% vs 19.71%), and fitting unconstrained multi-tier log-linear matching regressions (R^2 = 0.989 yet overshooting equilibrium incremental matches at +258.5k vs +56.25k Choo-Siow bilateral equilibrium).",
-  "domain_test": "Authorizing an online home-goods marketplace membership and merchant-supply relaunch couples checkout default-inertia plan selection, free-shipping threshold cart-padding elasticity, and two-sided buyer-artisan matching equilibrium across Canadian metros; swapping nouns outside consumer e-commerce monetization breaks the link between passive checkout default fees, flat-fee free-shipping basket notches, and bilateral buyer-merchant matching surplus.",
-  "layer2_family": "estimand_identification",
-  "layer2_pattern": "own:dsc_slutsky_kw_notch_choo_siow_verdict",
-  "layer1": [
-    "checkout currency formatting and tax-exclusive pre-shipping subtotal reconciliation across web and mobile POS extracts",
-    "multi-system Canadian metro slug normalization across JSONL participant rosters and CSV match feeds",
-    "SQLite fulfillment tariff schedule join and monthly-to-annual clearing-cycle rollup",
-    "historical fiscal-quarter timestamp alignment across randomized pricing experiment logs"
-  ],
-  "stakeholder_role": "VP of Finance and Commercial Strategy",
-  "role_family": "finance_controller",
-  "scoring_unit": "per covered member",
-  "spine": {
-    "file": "nonmember_checkout_baskets_2026.csv",
-    "rows": 120000,
-    "entity": "one non-member e-commerce checkout basket transaction under the FY2026 CAD 100 free-shipping threshold",
-    "grain": "order transaction",
-    "source": "synthetic"
-  },
+  "gate_g": "binding_constraint",
+  "calibration_form": "settled_transaction_ledger",
+  "context_artifact": "planning_thread",
+  "role_family": "product_manager",
+  "question_form": "what",
+  "opening_move": "question-first",
   "forum": "executive_team",
-  "forcing_event": "vote_or_meeting",
-  "org_family": "retailer_or_ecommerce",
+  "forcing_event": "launch_or_rollout",
+  "org_family": "media_or_publishing",
+  "niche": "Austrian consumer audiobook and podcast subscription platform choosing one FY2027 product roadmap option under a binding 42% gross margin floor and EUR 240k upfront cash cap",
   "world": {
-    "geography": "Canada (Toronto, Ontario)",
-    "currency": "CAD",
-    "org_type": "Online home-goods and curated local-artisan e-commerce marketplace",
+    "geography": "Austria (Vienna headquarters and Graz content-licensing operations)",
+    "currency": "EUR",
+    "organisation": "Klangwerk Audio GmbH",
     "invented_names": [
-      "Hearthline Market Inc.",
-      "Hearthline Plus",
-      "Hearthline Verified Artisan"
+      "Klangwerk Audio GmbH",
+      "Commuter_Audio_Companion",
+      "Unlimited_Backlist_Pass",
+      "Frontlist_Spotlight_Shelf",
+      "Rollover_Credit_Plus",
+      "Podcast_AdFree_Club"
     ],
     "people": [
-      "Marcus Dorsey",
-      "Krista Richardson",
-      "Travis Wagner",
-      "Joseph Flynn"
+      "Katharina Hofer",
+      "Lukas Berger",
+      "Hannah Gruber",
+      "Tobias Brenner"
     ]
   },
+  "spine": {
+    "file": "listening_sessions_2025_2026.csv",
+    "entity": "subscriber listening session and catalog playback event",
+    "grain": "session by subscriber account, catalog title, and billing month",
+    "rows": 64812,
+    "source": "process_mirror: unified Austrian audiobook platform subscriber, playback, home-shelf, and credit-wallet operations calibrated to public European streaming royalty and VAT rules"
+  },
   "deliverables": [
-    "hearthline_fy2027_relaunch_model.xlsx",
-    "hearthline_fy2027_metro_equilibrium.csv"
+    "klangwerk_fy2027_roadmap_brief.html",
+    "klangwerk_fy2027_option_sizing.xlsx",
+    "klangwerk_fy2027_unit_economics.csv"
   ],
-  "opening_move": "question-first",
-  "question_form": "what",
-  "driver": "Issuing a Go/Hold/Stop program verdict under coupled financial authorization gates requires separating passive default-tier inattention from active menu preferences via price-dependent Default-Specific Consideration Slutsky-asymmetry MLE, recovering structural spending elasticity from a discrete fee notch by adjusting counterfactual bunching for dominated-region optimization frictions under nonlinear notch indifference, and projecting two-sided supply-expansion order growth via Choo-Siow transferable-utility bilateral matching equilibrium with endogenous unmatched outside options.",
-  "driver_concrete": "Calling HOLD (Staged Regional Pilot) rather than STOP or GO on Hearthline Market's FY2027 Hearthline Plus relaunch requires Abaluck-Adams-Prassl DSC MLE recovering 74.82% active-choice paid enrollment (vs 26.21% Nested Logit), Kleven-Waseem dominated-region notch bunching recovering 43.80% friction share and 0.4285 structural basket elasticity for 19.71% discount offset (vs 5.65% frictionless bunching), and Choo-Siow bilateral equilibrium recovering +56.25k incremental matched orders (vs +258.53k multi-tier log-linear regression).",
-  "stump": "A rigorous standard workflow fits Nested Logit on randomized plan pricing (26.21% paid share, collapsing membership net contribution to -CAD 0.89M), runs frictionless Saez/Chetty bunching on the shipping notch (0.1259 elasticity, 5.65% offset ratio), and fits multi-tier log-linear matching regressions at R^2=0.989 (+258.53k matches, inflating integrated contribution to +CAD 12.37M), wrongly calling STOP on the membership and discount gates while falsely calling GO on the total surplus gate instead of HOLD.",
-  "answer_shape": "bridge",
-  "weight": "synthesis",
-  "chain_signature": [
-    "causal-reasoning",
-    "modeling",
-    "forecasting",
-    "validation",
-    "synthesis"
-  ],
-  "results": "R1 active-choice paid membership share 74.82%, annual fee revenue CAD 130.77/buyer, Plus_Annual share 32.78% via DSC Slutsky-asymmetry MLE; R2 dominated-region optimization friction 43.80%, structural basket elasticity 0.4285, 15%-discount margin offset ratio 19.71% via Kleven-Waseem notch bunching; R3 equilibrium incremental matched orders +56.25k total, +156.45k Verified Artisan, -55.52k Standard Catalog displacement via Choo-Siow matching equilibrium; R4 orthogonal structural verification (proportional Slutsky asymmetry 0.1225 vs 0.0000 RUM, dominated-hole density 43.80% vs 0.0% frictionless, outside-option elasticities 0.4965/0.4952 vs 0.5000/0.5000); R5 Board Charter verdict HOLD (Staged Regional Pilot: Gate 1 +CAD 4.92M PASS, Gate 2 19.71% PASS, Gate 3 +CAD 6.40M inside [4.50M, 8.20M) pilot corridor).",
-  "one_fact_test": "Naming any single structural mechanism rescues at most 1 of 3 independent hard steps (25/100 points, under one-third) and still misses the remaining steps and overall program verdict.",
-  "strategy_label": "UNTESTED",
-  "mechanism_source": "design_note",
-  "differentiation": {},
+  "driver": "Choosing one FY2027 product roadmap option maximizing net incremental contribution within a binding 42% gross margin floor and EUR 240k upfront cap requires three independent derivations on one unified subscriber and catalog universe: settling bipartite subscriber-level User-Centric publisher pools with contractual Greater-Of per-hour minimums rather than platform-aggregate pro-rata shares; attributing multi-slot Home-Shelf starts via top-to-bottom cascading examination with click-stopping and scroll abandonment on aggregated layout-slot logs rather than fixed-position PBM; and replaying stateful 24-month FIFO credit-wallet rollover inventories across cap=3 to cap=9 after reconstructing cap-truncated zero-balance binge demand while preserving multi-month burst-and-drought clustering.",
+  "driver_concrete": "For Klangwerk Audio GmbH in FY2027, Commuter_Audio_Companion (+EUR 352.5k net incremental contribution, 75.3% gross margin, EUR 165k upfront) beats Podcast_AdFree_Club (+EUR 290.4k), Rollover_Credit_Plus (+EUR 238.4k), Frontlist_Spotlight_Shelf (+EUR 179.4k), and margin-disqualified Unlimited_Backlist_Pass (+EUR 220.8k at 40.5% < 42.0% floor), whereas missing User-Centric Greater-Of settlement picks Unlimited_Backlist_Pass, missing Cascading shelf examination picks Frontlist_Spotlight_Shelf, and missing bursty stockout-reconstructed FIFO wallet replay picks Rollover_Credit_Plus.",
+  "stump": "A rigorous analyst who applies platform-aggregate pro-rata royalty pooling, fits a fixed-position PBM (R^2 = 0.988 across all 84 layout-slot cells), and runs a stateful FIFO credit queue with stationary per-user Poisson(lambda_i) draws picks Frontlist_Spotlight_Shelf (+EUR 581.5k) or Unlimited_Backlist_Pass (+EUR 548.1k) or Rollover_Credit_Plus (+EUR 454.7k) instead of Commuter_Audio_Companion (+EUR 352.5k).",
+  "analyst_test": "After cleaning offline duplicates, stripping Austrian 10% audiobook VAT, fitting an EM fixed-position PBM at R^2 = 0.988 across all 84 shelf cells, and running a per-user stateful FIFO wallet simulation under stationary Poisson(lambda_i), a rigorous analyst misses the EUR 327k Major_Backlist Greater-Of surge that disqualifies Unlimited_Backlist_Pass below 42% margin, overstates Frontlist_Spotlight_Shelf by +EUR 402k from top-slot click-stopping, and understates Rollover_Credit_Plus royalty cost by EUR 216k from multi-month burst clustering.",
+  "domain_test": "Audiobook subscription roadmap sizing turns natively on User-Centric vs Pro-Rata publisher licensing pools with per-hour Greater-Of minimums, top-to-bottom cascading mobile Home-Shelf examination, and expiring monthly audiobook credit wallets; swapping nouns outside digital audio subscriptions breaks the commercial physics.",
+  "skeleton": {
+    "decision_form": "pick_one_of_few_options",
+    "combination_structure": "constrained_option_contribution_comparison",
+    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+    "step_kinds": [
+      "definition_or_measurement_judgment",
+      "attribution_or_causal_analysis",
+      "decision_or_tradeoff_analysis"
+    ],
+    "lessons": [
+      "bipartite_user_centric_greater_of_royalty_settlement",
+      "cascading_shelf_examination_attribution",
+      "stateful_bursty_fifo_credit_wallet_breakage"
+    ],
+    "mechanisms": [
+      "subscriber_publisher_user_centric_greater_of_floor",
+      "aggregated_layout_slot_cascade_click_stopping",
+      "cap_truncated_bursty_fifo_credit_wallet_replay"
+    ],
+    "detection": [
+      "conservation_residual_sign",
+      "naive_depends_on_what_it_should_not",
+      "second_source_at_other_grain"
+    ],
+    "moves": [
+      "user_centric_bipartite_greater_of_settlement",
+      "aggregated_layout_slot_cascade_mle",
+      "stockout_reconstructed_bursty_fifo_wallet_replay"
+    ],
+    "file_roles": [
+      "primary_record",
+      "second_grain_source",
+      "reference_register",
+      "quotes_or_costs",
+      "notes_file_or_email",
+      "unused_distractor"
+    ]
+  },
   "lineage": [
     {
       "architecture": "v1",
@@ -148,47 +178,76 @@
           "unused_distractor"
         ]
       }
+    },
+    {
+      "architecture": "v2",
+      "drawn": "2026-12-17",
+      "fate": "RETURNED on 2026-12-18 (portal e10c0e38) for Gen-2 policy-PDF + 3-disjoint-estimator-stream template repetition; retired and re-rooted to Architecture v3",
+      "domain": "product-analytics",
+      "objective": "opportunity-sizing-decision",
+      "gap": [
+        "rule",
+        "objective",
+        "population"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "generators": [
+        "G17",
+        "G18",
+        "G12"
+      ],
+      "gate_g": "signal_vs_noise_or_hold",
+      "decision_type": "go_hold_or_stop",
+      "driver": "Issuing a Go/Hold/Stop program verdict under coupled financial authorization gates requires separating passive default-tier inattention from active menu preferences via price-dependent Default-Specific Consideration Slutsky-asymmetry MLE, recovering structural spending elasticity from a discrete fee notch by adjusting counterfactual bunching for dominated-region optimization frictions under nonlinear notch indifference, and projecting two-sided supply-expansion order growth via Choo-Siow transferable-utility bilateral matching equilibrium with endogenous unmatched outside options.",
+      "skeleton": {
+        "combination_structure": "counterfactual_or_program_verdict",
+        "decision_form": "go_hold_stop_on_figure",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "default_specific_consideration_slutsky_asymmetry",
+          "notch_bunching_dominated_region_friction",
+          "choo_siow_transferable_utility_matching"
+        ],
+        "mechanisms": [
+          "checkout_default_fee_slutsky_asymmetry_dsc",
+          "free_shipping_notch_dominated_region_friction",
+          "metro_buyer_artisan_choo_siow_equilibrium"
+        ],
+        "detection": [
+          "naive_depends_on_what_it_should_not",
+          "layout_or_physics",
+          "second_source_at_other_grain"
+        ],
+        "moves": [
+          "default_consideration_slutsky_mle",
+          "dominated_region_notch_bunching_inversion",
+          "choo_siow_surplus_fixed_point_equilibrium"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "panel_or_survey_sample",
+          "reference_register",
+          "event_timeline",
+          "unused_distractor"
+        ]
+      }
     }
   ],
-  "lineage_shells": [],
-  "notes": "Architecture v2 re-root after v1 was cracked on platform Response 1 (28m). All three v2 steps introduce brand-new virgin open lessons outside the 55 closed strategies and all approved/submitted/RUNS builds.",
-  "skeleton": {
-    "combination_structure": "counterfactual_or_program_verdict",
-    "decision_form": "go_hold_stop_on_figure",
-    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
-    "lessons": [
-      "default_specific_consideration_slutsky_asymmetry",
-      "notch_bunching_dominated_region_friction",
-      "choo_siow_transferable_utility_matching"
-    ],
-    "mechanisms": [
-      "checkout_default_fee_slutsky_asymmetry_dsc",
-      "free_shipping_notch_dominated_region_friction",
-      "metro_buyer_artisan_choo_siow_equilibrium"
-    ],
-    "detection": [
-      "naive_depends_on_what_it_should_not",
-      "layout_or_physics",
-      "second_source_at_other_grain"
-    ],
-    "moves": [
-      "default_consideration_slutsky_mle",
-      "dominated_region_notch_bunching_inversion",
-      "choo_siow_surplus_fixed_point_equilibrium"
-    ],
-    "file_roles": [
-      "governing_standard",
-      "primary_record",
-      "panel_or_survey_sample",
-      "reference_register",
-      "event_timeline",
-      "unused_distractor"
-    ]
-  },
-  "registered": "2026-12-17T14:48:33Z",
+  "lineage_shells": [
+    {
+      "question form": "what",
+      "second-sentence opener": "commercial",
+      "deliverable set": "csv+xlsx"
+    }
+  ],
+  "client_domain": "product-analytics",
+  "registered": "2026-12-18T21:10:00Z",
   "shell": {
     "question form": "what",
-    "second-sentence opener": "commercial",
-    "deliverable set": "csv+xlsx"
+    "second-sentence opener": "product",
+    "deliverable set": "csv+html+xlsx"
   }
 }

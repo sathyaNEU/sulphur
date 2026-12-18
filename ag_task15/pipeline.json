@@ -1,162 +1,45 @@
 {
   "task": "ag_task15",
-  "status": "RETURNED",
-  "stage": 6,
-  "architecture": "v2",
+  "status": "DESIGN",
+  "stage": 2,
+  "architecture": "v3",
   "doctrine": "throughout",
   "domain": "product-analytics",
   "subdomain": "churn-propensity-uplift-modeling",
   "objective": "opportunity-sizing-decision",
-  "drawn": "2026-12-17",
-  "ready_at": "2026-12-17T16:12:00Z",
-  "call": "HOLD (Staged Regional Pilot) for the FY2027 Hearthline Plus relaunch: active-choice membership economics (+CAD 4.92M vs CAD 2.80M floor) and member-discount basket offset (19.71% vs 14.0%-40.0% corridor) pass while integrated FY2027 net incremental contribution lands at +CAD 6.40M inside the [CAD 4.50M, CAD 8.20M) pilot corridor.",
+  "drawn": "2026-12-18",
+  "updated": "2026-12-18",
+  "call": "Fund Commuter_Audio_Companion (+EUR 352.5k FY2027 net incremental contribution, 75.3% gross margin, EUR 165k upfront <= EUR 240k cap), ahead of Podcast_AdFree_Club (+EUR 290.4k), Rollover_Credit_Plus (+EUR 238.4k), Frontlist_Spotlight_Shelf (+EUR 179.4k), and margin-disqualified Unlimited_Backlist_Pass (+EUR 220.8k at 40.5% < 42.0% binding floor).",
   "chain": [
+    "assembly-reconciliation",
+    "missingness-measurement",
     "causal-reasoning",
+    "decomposition-attribution",
     "modeling",
-    "forecasting",
-    "validation",
     "synthesis"
   ],
-  "digests": {
-    "prompt.txt": {
-      "md5": "d0c5a1badb35c13cc0bd932171683f9b",
-      "bytes": 514
-    },
-    "target.zip": {
-      "md5": "37aafd0636f81d8282fea271cdc27d03",
-      "bytes": 3592950,
-      "entries": 13
-    },
-    "submission.md": {
-      "md5": "b9f6a0f1f8a94607bc1a19dcb2af8460",
-      "bytes": 27060
-    },
-    "hearthline_fy2027_relaunch_golden.zip": {
-      "md5": "cb61bbc7b43497a6945ebffb4fd0cbac",
-      "bytes": 17973,
-      "entries": 2
-    }
-  },
-  "precut": "PASS (106 checks, 0 FAIL, 0 WARN)",
-  "effort": {
-    "verdict": "PASS",
-    "level": 5,
-    "rubric": "v6",
-    "quick": 10.0,
-    "careful_pair_estimate": 10.0,
-    "thorough": 100.0
-  },
-  "leak": {
-    "verdict": "CLEAR",
-    "leaks": 0,
-    "review_lines_ruled_harmless": 8,
-    "report": "ag_task15/leak_check_report.md"
-  },
-  "duplicate_check": {
-    "template_check": "PASS (0 BLOCK, 0 WARN)",
-    "heart": "PASS (0 BLOCK, 2 WARN)",
-    "surface": "PASS (0 BLOCK)"
-  },
-  "containers": "PASS (0 FAIL, 0 WARN)",
-  "rebuild": "PASS (byte-identical)",
-  "judge": {
-    "mode": "determinism",
-    "pass": 2,
-    "verdict": "DETERMINISTIC",
-    "disposition": "APPROVE",
-    "figures_checked": 116,
-    "mismatches": 0,
-    "unpinned_forks": 0,
-    "report": "ag_task15/determinism_check_report_pass2.md"
-  },
-  "holistic": [
-    {
-      "date": "2026-12-17",
-      "mode": "holistic",
-      "report": "ag_task15/runs/holistic_check_v6.md",
-      "verdict": "passed",
-      "score": 5,
-      "failed_checks": [],
-      "rubric": {
-        "run1": 0.36,
-        "run2": null,
-        "mean": 0.36,
-        "stumped": true
-      },
-      "correctness": "passed",
-      "determinism": "pinned",
-      "steps": {
-        "independent": 3,
-        "hard": 3,
-        "labels": true,
-        "heaviest_share": 25,
-        "largest_item": 15
-      },
-      "first_break": {
-        "run1": "method_shortcut",
-        "run2": null
-      },
-      "must_fix": [
-        "(required, not blocking; addressed in submission.md Alternative Answers / Paths) Add the plan-specific-slope Mixed Logit with constant default inertia (31.90% paid share, CAD 55.72 fee revenue per buyer -> Gate 1 +CAD 1.54M, STOP) and its Slutsky/common-slope/BIC pin to the tempting wrong approaches in the alternatives box."
-      ],
-      "md5": {
-        "prompt.txt": "d0c5a1badb35c13cc0bd932171683f9b",
-        "target.zip": "37aafd0636f81d8282fea271cdc27d03",
-        "submission.md": "f686205ae561dae09f3df73db5b64552"
-      }
-    }
-  ],
+  "prompt_rewritten": false,
+  "loops": 2,
+  "resume": "Stage 2 complete on Klangwerk Audio GmbH v3 (Level 5 across 5 seeds, 792/792 Cartesian combos, 0 OS-01..55, 0-copy step-kind triad); running Stage-2 gates and fresh cold duplicate-auditor design audit.",
+  "portal_id": "e10c0e38-bbd8-4a03-92f1-6afb6ad24915",
   "runs": {
     "single_response": true,
-    "files": [
-      "runs/run1.md"
-    ],
-    "triage_report": "ag_task15/runs/triage.md",
-    "route": "SUBMIT",
-    "scores": {
-      "platform_score": "owed",
-      "holistic_v6_run1": 36.0,
-      "triage_est_central": 22.0,
-      "triage_est_range": [
-        22.0,
-        35.0
-      ],
-      "counterfactual_est": [
-        22.0,
-        36.0
-      ]
-    },
     "void": [
       {
         "architecture": "v1",
         "date": "2026-12-17",
         "file": "ag_task15/runs/arch1_run1.md",
         "outcome": "REDESIGN (frontier solver cracked all 3 Blueprint-1 steps in 28m, logged as R254-R256; re-rooted to v2)"
-      }
-    ],
-    "history": [
+      },
       {
-        "date": "2026-12-17",
         "architecture": "v2",
-        "files": [
-          "runs/run1.md"
-        ],
-        "duration": "2h 11m (308 resources)",
-        "committed_call": "STOP (Cancel Relaunch) [OFF_CALL; golden HOLD (Staged Regional Pilot)]",
-        "platform_score": "owed",
-        "holistic_v6_score": 0.36,
-        "triage_est_score": "22-35 (counterfactual 22-35, 0 surface pts returned)",
-        "spread": "Run 1 lost 4 results (R1, R2, R3, R5) across 2 deep classes (unfinished_or_dismissed, method_shortcut); missed 3 of 3 hard steps (Step 1 outright 0/3 via 9-param plan-specific-slope Mixed Logit; Step 2 elasticity/offset via 2nd-order Taylor truncation at z*=66.6916; Step 3 primary net +59.31k and 10/12 launch metros via one-shot CES contraction); 0 catches, 0 surface losses.",
-        "route": "SUBMIT"
+        "date": "2026-12-18",
+        "file": "ag_task15/runs/run1.md",
+        "portal_id": "e10c0e38-bbd8-4a03-92f1-6afb6ad24915",
+        "outcome": "RETURNED Review 1 (Duplicate: failed; Gen-2 recipe repetition); re-rooted to Architecture v3 (Klangwerk Audio GmbH, Austria/EUR)"
       }
     ]
   },
-  "prompt_rewritten": false,
-  "approved": "2026-12-17",
-  "loops": 1,
-  "resume": "RETURNED (2026-12-18 Duplicate Review 1): Full rebuild required using real data / genuinely mixed step kinds / non-Gen-2 frame.",
-  "portal_id": "e10c0e38-bbd8-4a03-92f1-6afb6ad24915",
-  "updated": "2026-12-18",
   "returned": [
     {
       "date": "2026-12-18",

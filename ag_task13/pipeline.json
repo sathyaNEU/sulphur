@@ -7,15 +7,15 @@
   "shape": "15",
   "answer_shape": "bridge",
   "depth_level": 5,
-  "status": "READY",
-  "stage": 5,
+  "status": "RUNS",
+  "stage": 6,
   "drawn": "2026-12-18",
   "ready_at": "2026-12-18",
   "updated": "2026-12-18",
   "core_pass": "CORE PASS level 5 (seed 136001; 5/5 seeds 136001..136005 PASS, 0/2197 Cartesian flips, min margins 0.497-0.897, V=[0.890,1.025] pu)",
   "precut_exit": 0,
   "template_check_exit": 0,
-  "resume": "READY (v6 single-agency 7-bus asymmetric WBMPA rebuild + Energy Systems Domains Fit & anti-templating prompt fix, 2026-12-18): 18/18 gates PASS (0 FAIL), Determinism Judge Pass 2 = DETERMINISTIC / APPROVE (0 mismatches, 0 unpinned forks), Leak Reader Pass 2 = CLEAR (0 leaks), Cold Duplicate Auditor (pack mode) = UNIQUE (7/7 PASS, prompt.txt 5fe17efd & target.zip 9bf64ad7 verified). Ready for platform upload.",
+  "resume": "RUNS triage complete on v6 Response 1 (30m, 167 resources): frontier model scored 100/100 (cracked AMI calendarization R297, DER tariff state machine + rider subtraction R298, and 7-bus Newton-Raphson AC power flow R299 to 6 decimal places). Route = REDESIGN (re-root to v7 with genuine unobserved analytical stumps beyond deterministic PDF rule application).",
   "returned": [
     {
       "date": "2026-12-16",
@@ -151,7 +151,16 @@
         "date": "2026-12-18",
         "reason": "Review 1 Duplicate Send-Back (2d026b3c): repeated Gen-2 policy-PDF + 3 disjoint simulated estimator-trick streams (SOBI/2SLS/Ljung) + tier-table substitution recipe; permanently retired and superseded by Architecture v6 full rebuild."
       }
-    ]
+    ],
+    "v6_run1": {
+      "date": "2026-12-18",
+      "file": "ag_task13/runs/v6_run1.md",
+      "duration_min": 30,
+      "resources": 167,
+      "score": 100,
+      "route": "REDESIGN",
+      "note": "Cracked all 3 steps + all 4 calls to 6 decimal places (PCA +0.063976, DER 2.768689%, Wheeling $2.968266, UFE 2.200544%). Logged reflexes R297-R299 in precedents.json."
+    }
   },
   "notes": "v5 RUNS triaged -> SUBMIT (2026-12-17): Holistic Audit v6 passed (score 5, Run 1 0.35 substantive / 0.10 strict, 0 failed checks, 0/55 closed strategies); run-triage SUBMIT (35.0 projected / 35.0 counterfactual, OFF_CALL T125 vs T100, 2 of 3 unbanned hard steps missed). Logged R262 reflex for Step 1, emitted quote-asserted '## How is each model stumped?' block in submission.md (stump_block_check PASS 1,294 words, figures_check PASS 228/228). Ready for platform submission confirmation.",
   "portal_id": "2d026b3c-65e4-403c-9a40-4bccaac5c1f0",

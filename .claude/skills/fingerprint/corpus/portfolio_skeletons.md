@@ -191,6 +191,16 @@ Covers EVERY Approved, Submitted, Returned, RUNS, and active READY build so NO r
   - **Step 2** (`declared=None`, `actual=other_analytical`): rt validated against an administrative register on the years both cover, each reporter's error measured there and carried to the y
   - **Step 3** (`declared=None`, `actual=other_analytical`): 026, every submitted version) and submission history, the human resources roster, the register's covered-recipient profiles, the c
 
+### ag_task13 v6 [RUNS] — `energy-systems-utilities` / `etl`
+- **Decision & Combine:** form=`go_hold_stop_on_figure` | combo=`multigate_banded_rule_profile` | actual_combine=`gate_band_go_hold_stop` | deliv=`wbmpa_h2_2027_filing_conformance.csv, wbmpa_h2_2027_conformance_etl.py, wbmpa_h2_2027_rate_audit.xlsx`
+- **Question:** Which FY2028 power-cost, DER, wheeling, and grid-loss actions should Wabash Basin Municipal Power Agency take based on H2 2027 customer loads, solar and demand-response impacts, and 69 kV network losses? Grid ops reruns 
+- **Abstract driver:** One integrated municipal utility energy-balance and rate true-up filing clears non-additive statutory ratios only when staggered billing routes are calendarized by rate-class AMI daily shapes, behind-the-meter DER accounts are reclassified for tariff grandfath
+- **Pack & Hygiene:** doc=`contract_and_operational_memos` | data=`production_mirror_coupled` | roles=`primary_record, governing_standard, notes_file_or_email, second_grain_source, panel_or_survey_sample, reference_register, event_timeline, unused_distractor` | layer1=MISO S7/S55/S105 settlement restatement vintages reconciled ; EST/EDT daylight-saving alignment and organic 2.3-3.2% SCADA; utility engineering distractors (wbmpa_pole_attachment_joint
+- **Skeleton lessons / moves / detection:** lessons=`staggered_billing_cycle_class_load_calendarization, tariff_grandfathering_forfeiture_and_edg_rider_inversion, ac_loop_flow_superposition_wheeling_loss_replay` | moves=`class_profile_billing_cycle_calendarization, forfeiture_classification_and_unbundled_edg_inversion, hourly_ac_newton_raphson_outage_loop_replay` | det=`record_time_against_event_time, document_defines_estimand, measurement_at_another_network_point`
+  - **Step 1** (`declared=reconciliation_or_entity_linkage`, `actual=reconciliation_linkage`): Independent step 1: H2 2027 boundary-cycle standard retail energy accrual by rate class
+  - **Step 2** (`declared=definition_or_measurement_judgment`, `actual=rule_definition_judgment`): Independent step 2: H2 2027 DER gross EDG exports, Legacy NEM credit-bank redemptions, and settlement liability
+  - **Step 3** (`declared=model_or_estimator_choice`, `actual=other_analytical`): Independent step 3: H2 2027 69 kV subtransmission AC losses and FERC incremental co-op wheeling loss cost
+
 ### ag_task14 v15 [RUNS] — `energy-systems-utilities` / `etl`
 - **Decision & Combine:** form=`act_if_interval_clears_line` | combo=`single_figure_and_uncertainty_bound` | actual_combine=`uncertainty_interval_certification` | deliv=`ni_winter2028_reliability_etl.py, ni_winter2028_reliability_brief.pptx, ni_winter2028_reliability_model.xlsx`
 - **Question:** Does the budgeted 600 MW peaking program keep New Zealand's North Island grid within the 0.10 days per year Winter 2028/29 loss-of-load expectation bound across its 90 percent uncertainty interval? Specify the minimum fi
@@ -241,16 +251,6 @@ Covers EVERY Approved, Submitted, Returned, RUNS, and active READY build so NO r
   - **Step 2** (`declared=None`, `actual=reconciliation_linkage`): Independent step 2: Projected 2027 distress stabilization credit causal value-added
   - **Step 3** (`declared=None`, `actual=causal_attribution_empirical`): Independent step 3: Projected 2027 net catchment export-voucher regional value-added
 
-### ag_task13 v6 [READY] — `energy-systems-utilities` / `etl`
-- **Decision & Combine:** form=`go_hold_stop_on_figure` | combo=`multigate_banded_rule_profile` | actual_combine=`gate_band_go_hold_stop` | deliv=`wbmpa_h2_2027_filing_conformance.csv, wbmpa_h2_2027_conformance_etl.py, wbmpa_h2_2027_rate_audit.xlsx`
-- **Question:** Which FY2028 power-cost, DER, wheeling, and grid-loss actions should Wabash Basin Municipal Power Agency take based on H2 2027 customer loads, solar and demand-response impacts, and 69 kV network losses? Grid ops reruns 
-- **Abstract driver:** One integrated municipal utility energy-balance and rate true-up filing clears non-additive statutory ratios only when staggered billing routes are calendarized by rate-class AMI daily shapes, behind-the-meter DER accounts are reclassified for tariff grandfath
-- **Pack & Hygiene:** doc=`contract_and_operational_memos` | data=`production_mirror_coupled` | roles=`primary_record, governing_standard, notes_file_or_email, second_grain_source, panel_or_survey_sample, reference_register, event_timeline, unused_distractor` | layer1=MISO S7/S55/S105 settlement restatement vintages reconciled ; EST/EDT daylight-saving alignment and organic 2.3-3.2% SCADA; utility engineering distractors (wbmpa_pole_attachment_joint
-- **Skeleton lessons / moves / detection:** lessons=`staggered_billing_cycle_class_load_calendarization, tariff_grandfathering_forfeiture_and_edg_rider_inversion, ac_loop_flow_superposition_wheeling_loss_replay` | moves=`class_profile_billing_cycle_calendarization, forfeiture_classification_and_unbundled_edg_inversion, hourly_ac_newton_raphson_outage_loop_replay` | det=`record_time_against_event_time, document_defines_estimand, measurement_at_another_network_point`
-  - **Step 1** (`declared=reconciliation_or_entity_linkage`, `actual=reconciliation_linkage`): Independent step 1: H2 2027 boundary-cycle standard retail energy accrual by rate class
-  - **Step 2** (`declared=definition_or_measurement_judgment`, `actual=rule_definition_judgment`): Independent step 2: H2 2027 DER gross EDG exports, Legacy NEM credit-bank redemptions, and settlement liability
-  - **Step 3** (`declared=model_or_estimator_choice`, `actual=other_analytical`): Independent step 3: H2 2027 69 kV subtransmission AC losses and FERC incremental co-op wheeling loss cost
-
 ### ag_task3 v2 [READY] — `epidemiology-public-health` / `anomaly-detection`
 - **Decision & Combine:** form=`monitoring_rule_with_alerts` | combo=`None` | actual_combine=`monitoring_rule_with_alerts` | deliv=`irvep_2027_surveillance_triage_model.xlsx, irvep_2027_outbreak_alert_deck.pptx`
 - **Question:** Where does the Instituto Regional de Vigilancia Epidemiologica de Portugal need to activate Stage 2 Outbreak Response for the 2027 winter-spring cycle? Activation covers any district reaching at least 90 excess episodes 
@@ -300,6 +300,16 @@ Covers EVERY Approved, Submitted, Returned, RUNS, and active READY build so NO r
   - **Step 1** (`declared=attribution_or_causal_analysis`, `actual=estimator_recovery`): Independent step 1: Thermal smelter and refinery stack plume causal exceedance burden
   - **Step 2** (`declared=model_or_estimator_choice`, `actual=estimator_recovery`): Independent step 2: Commercial maritime port auxiliary boiler exceedance burden
   - **Step 3** (`declared=reconciliation_or_entity_linkage`, `actual=reconciliation_linkage`): Independent step 3: Off-site brine recovery network closed-loop coastal outfall attribution
+
+### task33 v11 [READY] — `physical-environmental-sciences` / `data-quality-monitoring`
+- **Decision & Combine:** form=`reconciled_record_or_table` | combo=`entity_or_schema_conformance_audit` | actual_combine=`conformed_audit_or_diagnosis` | deliv=`vmamc_auto_qa_determination_2027.docx, vmamc_conformed_network_qa_2026.csv, vmamc_qa_conformance_audit_2026.xlsx`
+- **Question:** Where do Vest-Midt Airshed Monitoring Cooperative's airshed compliance gates and service depots clear the 2027 automated telemetry accreditation standards, and where is remediation needed? Inspectorate reviewers need a s
+- **Abstract driver:** Certifying VMAMC FY2027 automated telemetry accreditation across 10 independent non-additive regional conformance gates turns on three distinct operational mechanisms: (1) cross-system NO2 span-gas cylinder custody lineage, unpassivated batch decay reconciliat
+- **Pack & Hygiene:** doc=`contract_and_operational_memos` | data=`production_mirror_coupled` | roles=`primary_record, event_timeline, reference_register, second_grain_source, notes_file_or_email, unused_distractor` | layer1=organic station lifecycle across 26 station IDs (2 retired m; authentic 2.2-3.5% operational cellular/power outages in hou; lagged SCADA logger cached reported_cylinder_serial fields i
+- **Skeleton lessons / moves / detection:** lessons=`span_cylinder_batch_decay_dual_firmware_reconciliation, watchdog_baseline_lockin_and_depot_queue_replay, persistent_composite_block_cumulant_exceedance_inversion` | moves=`custody_lineage_batch_decay_and_firmware_reconciliation, recursive_baseline_exclusion_and_depot_queue_replay, ar1_composite_block_cumulant_deconvolution, variant_sweep_holds_call` | det=`control_total_gap, second_source_at_other_grain, record_time_against_event_time, residual_by_subgroup`
+  - **Step 1** (`declared=reconciliation_or_entity_linkage`, `actual=reconciliation_linkage`): Independent step 1: Reconciled 2026 nitrogen dioxide statutory exceedances and valid calendar capture
+  - **Step 2** (`declared=decision_or_tradeoff_analysis`, `actual=reconciliation_linkage`): Independent step 2: Replayed 2027 ozone watchdog regional depot operating costs
+  - **Step 3** (`declared=model_or_estimator_choice`, `actual=other_analytical`): Independent step 3: Deconvolved daily 24-hour particulate matter exceedance days
 
 ### task40 v2 [READY] — `product-analytics` / `forecasting`
 - **Decision & Combine:** form=`forecast_figure_with_range` | combo=`multiplicative_or_ratio_composition` | actual_combine=`multi_period_forecast` | deliv=`alderbrook_fy2027_arr_forecast_memo.docx, alderbrook_fy2027_arr_model.xlsx`
