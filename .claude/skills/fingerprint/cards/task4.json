@@ -1,93 +1,92 @@
 {
   "task": "task4",
   "project": "sulfur",
-  "architecture": 19,
-  "drawn": "2026-12-16",
-  "slot_note": "Architecture 19 in General Statistics & Data Science (bayesian-modeling-posterior-inference / forecasting) after Architecture 18 scored 60.0/100 on Response 1 (Step 1 stumped cold L166 -> OFF_CALL; Steps 2 & 3 cracked R246-R247). Preserves live-proven Step 1 (L166: joint amplitude-phase warped-FPCA EM registration across 1,600 non-rigidly warped two-stage compute profiles, widened band covering NPMLE free-prior, extended RBF, and logit-warp) and replaces Steps 2 & 3 with two virgin operator-level statistical pillars with zero textbook equations or method caveats in SAP-2027: (2) preferential continuous-time sampling deconvolution via exact full-path killed-generator Feynman-Kac OU MLE across 800 adaptive event-driven risk streams (defeating raw empirical, stream-mean, LOCF, trapezoid, hourly interpolation, standard CT-OU MLE, naive Cox/Exp IIW, and even right-censored short-gap IIW); and (3) non-minimum-phase causal ramp-up buffer blind deconvolution across 20,000 consecutive 15-minute buffered clearing intervals (defeating raw buffered load, Gaussian MA(3), standard invertible minimum-phase MA(3) / ARIMA(0,0,3), AR(8) whitening, variance-matched rescaling, partial root-flipped mixed-phase factors, rolling block maxima, and uniform-boxcar Wiener deconvolution).",
+  "architecture": 20,
+  "drawn": "2026-12-18",
+  "slot_note": "Architecture 20 in General Statistics & Data Science (regression-classification-model-diagnostics / forecasting) rebuilt from scratch after Architecture 19 Review 1 Duplicate send-back. Completely fresh frame (constrained_allocation_or_schedule + rank_n_name_one, csv+pptx deliverables, csv+html+jsonl+parquet+tsv+xml pack with zero PDF/SQLite/PROVISIONAL XLSX), ONE unified coupled operational universe (Kansai Molecular Diagnostics & Biobank Consortium across 11 Kansai laboratories, 18 shared municipal districts, 24 assay SKUs, 32 Japanese calendar months 2024-04 to 2026-11), and 3 all-distinct step kinds with at most ONE model_or_estimator_choice step: (1) reconciliation_or_entity_linkage via multi-hop inter-lab courier transfer closure plus simplex-constrained longitudinal ecological catchment-to-tier routing deconvolution; (2) definition_or_measurement_judgment via transitive multilateral GEKS/CCDI/WTPD/GK constant-quality tariff inflation across entering/exiting SKUs; and (3) model_or_estimator_choice via Vansteelandt-Xie imperfect-assay individual-level group-testing MLE jointly estimating (beta, Se, Sp) across varying pool sizes plus Hwang risk-ordered optimal 2-stage Dorfman effective capacity.",
   "domain": "general-statistics-data-science",
   "client_domain": "general-statistics-data-science",
-  "subdomain": "bayesian-modeling-posterior-inference",
-  "client_subdomain": "bayesian-modeling-posterior-inference",
-  "niche": "statistical compute-posture and SLA-reserve mandate forecasting for Yarra Predictive Systems Pty Ltd's 2027 MERIDIAN-9 automated settlement screening rollout (Melbourne, AUD) under SAP-2027: deciding the 2027 compute posture from synchronized pipeline peak factor kappa_sync and the annual SLA reserve tier from non-additive exposure 178.0 * P_stat * E_burst_excess across joint amplitude-phase functional registration, preferential continuous-time killed-OU Feynman-Kac deconvolution, and non-minimum-phase causal ramp-up buffer blind deconvolution",
+  "subdomain": "regression-classification-model-diagnostics",
+  "client_subdomain": "regression-classification-model-diagnostics",
+  "niche": "FY2027 flagship automated molecular-assay core installation host selection under a JPY 250.0M single-facility capital ceiling for the Kansai Molecular Diagnostics and Biobank Consortium (Osaka/Kyoto/Hyogo/Nara/Shiga/Wakayama, Japan, JPY): ranking 11 member laboratories by expected FY2027 avoided external outsourcing spend per JPY 100M capex through longitudinal ecological catchment-to-tier reconciliation, transitive multilateral GEKS/CCDI commercial tariff inflation measurement, and imperfect-assay individual-level group-testing MLE with risk-ordered two-stage Dorfman capacity",
   "objective": "forecasting",
-  "shape": "14",
-  "decision_type": "go_hold_or_stop",
-  "answer_unit": "currency",
-  "answer": "Authorize the January 2027 MERIDIAN-9 rollout on Burst-Elastic Compute (kappa_sync = 2.647 in [2.00, 2.95)) with Tier-2 Elevated SLA Reserve (AUD 7.5M funded; Annual_SLA_Exposure_M = AUD 6.673M in [5.40, 7.75)), rejecting Standard and Dedicated-Peak Compute as well as Tier-1 Standard Reserve (AUD 5.0M) and Tier-3 Containment / Hold",
+  "shape": "other",
+  "decision_type": "pick_one_of_n",
+  "answer_unit": "named_option",
+  "answer": "Select Kyoto-Sakyo (turnkey capital quote JPY 239.0M within the JPY 250.0M ceiling; Priority Yield 418.3 JPY M avoided per JPY 100M capital, gross avoided FY2027 outsourcing spend JPY 999.8M) as the FY2027 flagship automated molecular-assay host laboratory, ahead of Kobe-Chuo (383.2), Osaka-Kita (361.0), Sakai-Minami (349.5), Nara-Kashihara (340.0), Otsu-Shiga (337.2), Wakayama (282.6), Toyonaka (251.1), Nishinomiya (111.1), Himeji (105.1), and Amagasaki (23.0).",
   "answer_source": "submission.md (Final Recommendation) and generator/figures.json",
   "gap": [
-    "objective",
-    "population"
+    "population",
+    "time"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
     "G2",
-    "G17",
+    "G6",
     "G14"
   ],
-  "gate_g": "forecasting",
+  "gate_g": "binding_constraint",
   "calibration_form": "none",
   "stump_strategy": "other",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "planning_thread",
+  "context_artifact": "register",
   "stump_class": "analytical",
-  "analyst_test": "A rigorous frontier statistician averaging warped compute traces or taking GCV-spline / FPCA-MP / local peak-centering / 1-template elastic maxima (getting Standard <2.00 or Dedicated-Peak >=2.95 instead of Burst-Elastic), fitting LOCF, trapezoidal integration, standard non-preferential CT-OU MLE, or Cox/Exp gap-intensity IIW on the adaptive risk monitor (getting P_stat 0.396 to 0.491 instead of 0.0811), and applying raw buffered peaks, Gaussian MA(3), or standard invertible minimum-phase MA(3) / ARIMA(0,0,3) deconvolution on the 4-tap ramp-up buffered clearing stream (getting E_burst_excess 0.014 to 0.111 CU instead of 0.462 CU) selects the wrong compute posture and triggers Tier-3 Containment/Hold or Tier-1 Standard Reserve instead of Burst-Elastic + Tier-2 Elevated Reserve (AUD 7.5M), earning 10/100.",
-  "domain_test": "Every deciding step turns on a coupled operator-level mathematical-statistics theorem: joint amplitude-phase warped-FPCA EM registration separating non-rigid timing jitter from antithetic two-stage amplitude specialization; continuous-time killed-generator Feynman-Kac semigroup inversion separating preferential state-dependent Poisson polling from stationary Ornstein-Uhlenbeck risk occupation; and higher-order / non-Gaussian blind deconvolution separating a causal maximum-phase ramp-up release filter from its second-order-identical invertible minimum-phase twin. Swapping statistical nouns breaks every estimator and the mandate decision.",
-  "layer2_family": "estimation_fit",
-  "layer2_pattern": "own:warped-fpca-em-plus-killed-ou-feynman-kac-plus-nmp-buffer-deconv",
+  "analyst_test": "A rigorous statistician who cleans the operational feeds and nets inter-lab courier transfers yet allocates shared municipal district referrals proportionally to total district intake (ecological homogeneity fallacy, pushing Kyoto-Sakyo down from 418.3 to 371.8 and lifting Otsu-Shiga to 411.2), measures commercial reference-lab inflation via bilateral monthly chained Fisher or Tornqvist indices (accumulating -17.9% Szulc circularity drift that collapses Kyoto-Sakyo from 418.3 to 126.9), and forecasts FY2027 Dorfman capacity from homogeneous pooling or pool-average cloglog GLM with Se=Sp=1 (understating bimodal Sakai-Minami throughput and inflating Sakai-Minami from 349.5 to 459.0-495.7) awards the flagship installation to Sakai-Minami (or Otsu-Shiga on direct extrapolation) instead of Kyoto-Sakyo, earning 10/100.",
+  "domain_test": "Every deciding step turns on a distinct statistical identification and diagnostic principle: constrained ecological regression deconvolution across shared catchment zones with multi-hop flow conservation; multilateral price-index transitivity diagnostics eliminating non-transitive bilateral chain drift across entering and exiting items; and individual-level imperfect-assay binary classification MLE from variable-size pooled group-testing responses evaluated via optimal two-stage Dorfman throughput. Swapping statistical diagnostics for domain arithmetic breaks all three estimates and the capital ranking.",
+  "layer2_family": "allocation_constraints",
+  "layer2_pattern": "own:ecological-routing-qp-plus-multilateral-geks-plus-imperfect-group-testing-dorfman",
   "layer1": [
-    "99,754-row pipeline execution profile CSV containing aborted mid-cycle runs and superseded run revisions resolved by latest run_revision with status COMPLETED",
-    "14,882-row adaptive event-driven risk telemetry CSV paired with a JSON stream registry containing retired/test streams (excluded per ACTIVE_PRODUCTION) and duplicate collector retransmissions resolved by latest ingest_utc",
-    "20,280-row consecutive 15-minute buffered clearing load CSV undergoing an August v9.2.3 deci-CU to native-CU scale cutover, shadow replay exclusions, and 145 interval load restatements resolved by latest FINALIZED audit_version in SQLite",
-    "multi-sheet Excel 2027 deployment track register holding an archived August 2026 provisional schedule beside the ratified November 2026 SAP-2027 track boundaries"
+    "32,000+ weekly lab-by-district specimen intake extract CSV carrying Japanese fiscal-year rollover codes, full-width prefecture code drift, and restated monthly snapshots resolved by latest pull_date",
+    "12,000+ multi-hop inter-lab courier overflow transfer manifest CSV reconciled to district conservation totals and clinic merger crosswalks",
+    "24,000+ line-item external reference-lab billing NDJSON (JSONL) across 24 assay SKUs with mid-history multiplex SKU launches, legacy SKU retirements, and vendor tariff rebate cycles",
+    "130,000+ specimen Stage-1 pooled PCR screening parquet archive across variable pool sizes k in {1, 3, 5, 8} linked to JSON capital buildout quotes and a plain-text capital allocation charter"
   ],
-  "stakeholder_role": "chief risk and statistical assurance officer presenting the 2027 MERIDIAN-9 compute posture and SLA reserve authorization to the board of directors",
-  "role_family": "compliance_or_audit",
+  "stakeholder_role": "consortium clinical capacity and biobank capital planner presenting the FY2027 flagship molecular-assay host selection to the KMDN Board of Governors",
+  "role_family": "capacity_planner",
   "scoring_unit": "other",
   "spine": {
-    "file": "pipeline_cycle_profiles_2026.csv",
-    "rows": 99754,
-    "entity": "one pipeline run timestamp compute-load measurement",
+    "file": "lab_specimen_intakes_fy24_fy26.csv",
+    "rows": 33800,
+    "entity": "one laboratory-district-week specimen intake batch record",
     "grain": "unit_period",
-    "source": "synthetic"
+    "source": "process_mirror: Kansai Molecular Diagnostics and Biobank Consortium unified FY2024-FY2026 operational simulation calibrated to Japanese clinical reference-laboratory and molecular screening benchmarks"
   },
-  "forum": "auditor",
-  "forcing_event": "launch_or_rollout",
-  "org_family": "professional_services",
+  "forum": "trustees_or_governors",
+  "forcing_event": "purchase_order_or_contract",
+  "org_family": "hospital_or_health_provider",
   "world": {
-    "geography": "Australia (Melbourne, Victoria)",
-    "currency": "AUD",
-    "org_type": "an independent Melbourne quantitative assurance and settlement-analytics company operating the MERIDIAN-9 screening engine",
+    "geography": "Japan (Kansai region: Osaka, Kyoto, Hyogo, Nara, Shiga, Wakayama)",
+    "currency": "JPY",
+    "org_type": "a regional consortium of eleven Japanese hospital molecular diagnostics and biobank laboratories pooling specimen overflow, reference-lab outsourcing, and capital investment",
     "invented_names": [
-      "Yarra Predictive Systems Pty Ltd",
-      "MERIDIAN-9 Settlement Screening Platform",
-      "Statistical Assurance Policy SAP-2027"
+      "Kansai Molecular Diagnostics and Biobank Consortium",
+      "KMDN FY2027 Capital Allocation Charter"
     ],
     "people": [
-      "Cynthia Roth",
-      "Patrick Tate",
-      "Joshua Nguyen",
-      "Teresa Foster",
-      "Edgar Clark",
-      "Peggy Martin"
+      "Kenji Takahashi",
+      "Haruka Fujimoto",
+      "Daichi Morita",
+      "Naoko Watanabe",
+      "Shinji Kuroda",
+      "Mayumi Hasegawa"
     ]
   },
   "deliverables": [
-    "yarra_2027_meridian9_forecast.xlsx",
-    "yarra_2027_meridian9_mandate.json"
+    "kansai_fy2027_lab_slate.csv",
+    "kansai_fy2027_capital_brief.pptx"
   ],
   "opening_move": "question-first",
-  "question_form": "whether",
-  "driver": "A 2027 platform rollout mandate evaluates two non-additive operating axes (synchronized compute peak ratio and unmitigated annual SLA loss exposure = annual windows times stationary risk exceedance probability times expected unbuffered excess load times unit penalty) from three independent operator-level statistical inverse problems; each pillar defeats standard diagnostics on both sides via a distinct theorem: non-rigid boundary-preserving time warping across two antithetically specialized execution stages makes cross-sectional averaging smear the peak downward while per-curve maxima, local peak centering, rigid shift alignment, and single-template elastic warping EM stack both stages upward; preferential state-dependent Poisson polling of a continuous-time Ornstein-Uhlenbeck risk process makes raw empirical rates, time-weighted interpolation, standard CT-OU transition MLE, and even exponential/Cox and short-gap censored inverse-intensity weighting severely overstate stationary fixed-clock risk while overly steep inverse weighting collapses it downward; and a causal maximum-phase ramp-up release buffer applied to skewed unbuffered arrivals makes raw buffered load, Gaussian MA(3), AR(8) whitening, and exact invertible minimum-phase MA(3) deconvolution collapse tail excess downward (with strictly positive residuals and identical white-noise ACF/Gaussian likelihood) while naive equal-weight boxcar Wiener deconvolution inflates it upward.",
-  "driver_concrete": "Yarra Predictive Systems Pty Ltd evaluates the 2027 MERIDIAN-9 rollout mandate under SAP-2027: joint amplitude-phase warped-FPCA EM recovers synchronized peak P_sync = 213.5 CU and kappa_sync = 2.647 (Burst-Elastic in [2.00, 2.95)) where cross-sectional mean gives 1.174 (Standard) and GCV-spline max (3.372), rigid shift (3.560), 1-template elastic EM (3.718), FPCA-MP max (3.752), and local peak centering (3.959) exceed 2.95 (Dedicated-Peak); exact full-path killed-generator Feynman-Kac OU MLE across 800 adaptive 160-hour risk streams recovers stationary fixed-clock P_stat = 0.0811 and E_stat_excess = 0.0369 (+2,601.9 nats over non-preferential OU) where raw empirical (0.4911), LOCF (0.4118), trapezoid (0.4124), hourly interpolation (0.3905), standard CT-OU MLE (0.4293), naive Cox IIW (0.3956), and even 0.1h short-gap censored IIW (0.1095) overstate while aggressive over-IIW (0.0168) collapses; non-minimum-phase causal buffer blind deconvolution across 20,000 consecutive 15-minute intervals recovers h = [0.052, 0.141, 0.290, 0.518], P_burst = 0.0118, and E_burst_excess = 0.462 CU (time-reversibility z = -17.0, Johnson-SU LL gain +14,710.6 nats) where raw buffered Y (0.014), Gaussian MA(3) (0.000), invertible minimum-phase MA(3) (0.111, minX = +86.5 > 0), and AR(8) whitening (0.100) collapse while uniform 4-tap Wiener deconvolution (1.558) explodes; together yielding Annual SLA Exposure = AUD 6.673M in [5.40, 7.75) and authorizing Burst-Elastic compute with Tier-2 Elevated SLA Reserve (AUD 7.5M).",
-  "stump": "Rigorous standard workflows (local peak centering / GCV-spline max or cross-sectional mean + non-preferential CT-OU MLE / LOCF / Cox IIW + invertible minimum-phase MA(3) / ARIMA(0,0,3) or raw buffered peaks) miss all three independent SAP-2027 estimates and authorize the wrong compute posture and Tier-3 Containment/Hold (AUD 7.83M to 9.72M) or Tier-1 Standard Reserve (AUD 1.01M to 3.84M) instead of Burst-Elastic + Tier-2 Elevated SLA Reserve (AUD 7.5M), earning 10/100.",
-  "deep_chain": "(1) conform the 1,600 completed 60-step pipeline compute profiles and recover synchronized peak P_sync and kappa_sync via joint amplitude-phase warped-FPCA EM registration; (2) conform the 800 active adaptive 160-hour risk streams and recover stationary fixed-clock exceedance P_stat and E_stat_excess via full-path killed-generator Feynman-Kac OU MLE; (3) conform the 20,000 consecutive 15-minute buffered clearing intervals (normalizing pre-August deci-CU and applying SQLite finalized restatements) and recover unbuffered burst probability P_burst and excess E_burst_excess via non-minimum-phase causal buffer blind deconvolution; (4) evaluate Compute_Peak_Factor and Annual_SLA_Exposure_M = 178.0 * P_stat * E_burst_excess against ratified SAP-2027 boundaries.",
-  "judgment": "joint amplitude-phase warped-FPCA EM functional registration; preferential continuous-time killed-generator Feynman-Kac OU deconvolution; non-minimum-phase causal ramp-up buffer blind deconvolution via higher-order cumulants and non-Gaussian spectral factorization",
-  "one_fact_test": "Naming any single statistical phenomenon leaves the other two hard steps and the rollout mandate wrong; even on the named step, a one-step shortcut (1-template elastic warping EM on Step 1, naive Cox/Exp gap-intensity IIW on Step 2, or invertible minimum-phase MA(3) deconvolution on Step 3) earns 0% of its step and flips its operating axis.",
+  "question_form": "where",
+  "driver": "A constrained capital allocator ranks competing operating sites under a binding multi-site budget cap by expected forward avoided outsourcing spend per unit of capital, computed non-additively as excess forward demand over forward effective capacity times forward unit outsourcing spread divided by capital quote; three independent analytical steps of distinct kinds govern the ranking: netting multi-hop inter-site overflow transfers and deconvolving unobserved site-by-tier catchment routing across shared zones defeats proportional district allocation; measuring constant-quality commercial tariff inflation across rotating seasonal discounts and entering/exiting SKUs via transitive multilateral indices defeats non-transitive monthly bilateral chained superlative indices and raw unit values; and jointly estimating individual-level positivity risk and imperfect assay sensitivity and specificity from variable-size pooled screening outcomes to optimize risk-ordered two-stage Dorfman throughput defeats homogeneous pooling, pool-average GLMs, and perfect-assay likelihoods.",
+  "driver_concrete": "Kansai Molecular Diagnostics and Biobank Consortium ranks 11 member laboratories under a JPY 250.0M single-facility flagship ceiling by Priority Yield = 100 * max(0, D_27 - C_27) * u_27 / (1e6 * K_i): (1) multi-hop transfer closure plus simplex-constrained ecological routing QP across 18 shared municipal districts x 32 months recovers Osaka-Kita D_27 = 329,010 (Tertiary Oncology share 64.8%), Toyonaka D_27 = 117,295, and Kyoto-Sakyo D_27 = 199,540 (in-sample MAPE 2.21% vs 6.56% proportional allocation, which drops Kyoto-Sakyo from 418.3 to 371.8 and lifts Otsu-Shiga to 411.2); (2) transitive multilateral GEKS-Fisher/CCDI/WTPD/GK inflation across 24 SKUs recovers Kyoto-Sakyo r = +6.52%/yr and u_27 = JPY 8,535 and Kobe-Chuo u_27 = JPY 15,712 (circularity gap 0.06% vs 17.89% monthly chained Fisher, which collapses Kyoto-Sakyo from 418.3 to 126.9 while raw unit-value compounding inflates Kobe-Chuo above Kyoto-Sakyo); (3) Vansteelandt-Xie imperfect-assay individual group-testing MLE recovers Se = 0.9054, Sp = 0.9154, Sakai-Minami C_27 = 94,434, and Toyonaka C_27 = 36,611 (low-risk k=8 Stage-1 positivity 0.1403 vs 0.1482 observed, vs 0.1779 perfect-assay and 0.2957 pool-average cloglog GLM, where homogeneous pooling inflates Sakai-Minami from 349.5 to 473.2); selecting Kyoto-Sakyo (418.3 Priority Yield; JPY 999.8M avoided spend on JPY 239.0M capex) on both Priority Yield and gross avoided spend across all 12/12 variants.",
+  "stump": "Careful hurried or standard pipelines (proportional district-tier allocation + monthly chained Fisher/Tornqvist inflation + homogeneous Dorfman or pool-average cloglog GLM) miss all three independent steps and select Sakai-Minami (459.0 to 495.7) or Otsu-Shiga (645.8 direct) instead of Kyoto-Sakyo (418.3), earning 10/100.",
+  "deep_chain": "(1) conform weekly intakes, apply clinic merger crosswalks, close multi-hop inter-lab courier transfers, and deconvolve shared-district tier-to-lab routing via simplex-constrained longitudinal ecological QP to forecast FY2027 organic demand D_27; (2) construct transitive multilateral GEKS-Fisher/CCDI/WTPD/GK commercial tariff indices across 24 entering/exiting assay SKUs to forecast FY2027 net outsourcing spread u_27; (3) fit individual-level imperfect-assay group-testing MLE across variable Stage-1 pool sizes k in {1, 3, 5, 8} to jointly identify (beta, Se, Sp) and evaluate risk-ordered optimal 2-stage Dorfman capacity C_27; (4) rank all 11 sites by Priority Yield = 100 * max(0, D_27 - C_27) * u_27 / (1e6 * K_i) under the JPY 980.0M cap.",
+  "judgment": "longitudinal ecological catchment-to-tier routing reconciliation after multi-hop transfer closure; transitive multilateral GEKS/CCDI price-index measurement across rotating discounts and entering/exiting SKUs; imperfect-assay individual-level group-testing MLE with risk-ordered optimal two-stage Dorfman capacity",
+  "one_fact_test": "Naming any single step leaves the other two hard steps and the top-4 capital slate wrong; even on the named step, a one-step shortcut (district-proportional allocation after netting transfers on Step 1, direct bilateral core-SKU-only Fisher on Step 2, or perfect-assay Se=Sp=1 group-testing MLE on Step 3) earns 0% of its step's graded figures.",
   "strategy_label": "own",
   "mechanism_source": "design_note",
   "lineage": [
@@ -1145,6 +1144,83 @@
         ]
       },
       "fate": "spent 2026-12-16 on platform Response 1 (60.0/100 triage / 0.66 holistic v6 REDESIGN, 1h 37m, 282 resources, task4/runs/arch18/run1.md): Step 1 STUMPED COLD (L166: local Gaussian peak centering stacked 761 Stage-1 onto 814 Stage-2 runs to 308.91 CU / 3.830 Dedicated-Peak CP-2 vs golden 213.5 CU / 2.647 Burst-Elastic CP-1, OFF_CALL, -23,873 nats), while Step 2 cracked via K=2 class-conditional Gaussian factor probit MLE (R246) and Step 3 cracked via exact transaction-level Poisson-Binomial Probit GLMM with GH quadrature (R247). Re-rooted to Architecture 19 preserving Step 1 (L166) and replacing Steps 2 and 3 with virgin operator-level statistical pillars."
+    },
+    {
+      "architecture": "v19",
+      "domain": "general-statistics-data-science",
+      "client_domain": "general-statistics-data-science",
+      "subdomain": "bayesian-modeling-posterior-inference",
+      "objective": "forecasting",
+      "shape": "14",
+      "decision_type": "go_hold_or_stop",
+      "gap": [
+        "objective",
+        "population"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "generators": [
+        "G2",
+        "G17",
+        "G14"
+      ],
+      "gate_g": "forecasting",
+      "calibration_form": "none",
+      "stump_strategy": "other",
+      "context_artifact": "planning_thread",
+      "forum": "auditor",
+      "forcing_event": "launch_or_rollout",
+      "org_family": "professional_services",
+      "role_family": "compliance_or_audit",
+      "deliverables": [
+        "yarra_2027_meridian9_forecast.xlsx",
+        "yarra_2027_meridian9_mandate.json"
+      ],
+      "question_form": "whether",
+      "driver": "A 2027 platform rollout mandate evaluates two non-additive operating axes (synchronized compute peak ratio and unmitigated annual SLA loss exposure = annual windows times stationary risk exceedance probability times expected unbuffered excess load times unit penalty) from three independent operator-level statistical inverse problems; each pillar defeats standard diagnostics on both sides via a distinct theorem: non-rigid boundary-preserving time warping across two antithetically specialized execution stages makes cross-sectional averaging smear the peak downward while per-curve maxima, local peak centering, rigid shift alignment, and single-template elastic warping EM stack both stages upward; preferential state-dependent Poisson polling of a continuous-time Ornstein-Uhlenbeck risk process makes raw empirical rates, time-weighted interpolation, standard CT-OU transition MLE, and even exponential/Cox and short-gap censored inverse-intensity weighting severely overstate stationary fixed-clock risk while overly steep inverse weighting collapses it downward; and a causal maximum-phase ramp-up release buffer applied to skewed unbuffered arrivals makes raw buffered load, Gaussian MA(3), AR(8) whitening, and exact invertible minimum-phase MA(3) deconvolution collapse tail excess downward (with strictly positive residuals and identical white-noise ACF/Gaussian likelihood) while naive equal-weight boxcar Wiener deconvolution inflates it upward.",
+      "stump": "Rigorous standard workflows (local peak centering / GCV-spline max or cross-sectional mean + non-preferential CT-OU MLE / LOCF / Cox IIW + invertible minimum-phase MA(3) / ARIMA(0,0,3) or raw buffered peaks) miss all three independent SAP-2027 estimates and authorize the wrong compute posture and Tier-3 Containment/Hold (AUD 7.83M to 9.72M) or Tier-1 Standard Reserve (AUD 1.01M to 3.84M) instead of Burst-Elastic + Tier-2 Elevated SLA Reserve (AUD 7.5M), earning 10/100.",
+      "shell": {
+        "question form": "whether",
+        "second-sentence opener": "base",
+        "deliverable set": "json+xlsx"
+      },
+      "skeleton": {
+        "combination_structure": "single_figure_and_uncertainty_bound",
+        "decision_form": "go_hold_stop_on_figure",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "joint_warped_fpca_amplitude_phase_registration",
+          "preferential_continuous_time_killed_ou_feynman_kac",
+          "non_minimum_phase_causal_buffer_blind_deconvolution"
+        ],
+        "mechanisms": [
+          "nonrigid_power_warp_antithetic_two_stage_compute_registration",
+          "state_dependent_poisson_polling_ornstein_uhlenbeck_killed_semigroup",
+          "maximum_phase_causal_ramp_buffer_skewed_gamma_blind_deconvolution"
+        ],
+        "detection": [
+          "naive_depends_on_what_it_should_not",
+          "naive_ignores_what_it_should_depend_on",
+          "second_source_at_other_grain"
+        ],
+        "moves": [
+          "joint_warped_fpca_em_registration",
+          "killed_generator_feynman_kac_ou_mle",
+          "non_gaussian_spectral_factorization_and_cumulant_deconvolution",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "primary_record",
+          "second_grain_source",
+          "panel_or_survey_sample",
+          "schedule_or_plan",
+          "governing_standard",
+          "changeover_note",
+          "unused_distractor"
+        ]
+      },
+      "fate": "returned 2026-12-17 Review 1 (Duplicate: failed, Rebuild the task; Reward 38, Stumped passed): repeated Gen-2 policy-PDF + 3 simulated estimator-trick streams + ratified tier-table recipe of task6/task22/task23; rebuilt from scratch as Architecture 20 (KMDN ranked capital allocation under JPY 980.0M cap, 3 distinct step kinds, max 1 model-choice step, unified coupled operational simulation, csv+pptx)."
     }
   ],
   "lineage_shells": [
@@ -1206,13 +1282,18 @@
       "question form": "what",
       "second-sentence opener": "present",
       "deliverable set": "pptx+xlsx"
+    },
+    {
+      "question form": "whether",
+      "second-sentence opener": "base",
+      "deliverable set": "json+xlsx"
     }
   ],
-  "answer_shape": "distribution-cut",
-  "weight": "measurement",
+  "answer_shape": "allocation-sensitivity",
+  "weight": "allocation",
   "chain_signature": [
-    "data-discovery",
     "assembly-reconciliation",
+    "decomposition-attribution",
     "missingness-measurement",
     "modeling",
     "forecasting",
@@ -1220,51 +1301,54 @@
   ],
   "depth_level": 5,
   "doctrine": "throughout",
-  "results": "R1 conformed pipeline profiles, adaptive risk telemetry, and buffered clearing intervals; R2 synchronized peak P_sync (213.5 CU) and kappa_sync (2.647); R3 fixed-clock stationary risk exceedance P_stat (0.0811) and E_stat_excess (0.0369); R4 unbuffered streaming burst probability P_burst (0.0118) and excess E_burst_excess (0.462 CU); R5 Burst-Elastic compute + Tier-2 Elevated SLA Reserve (AUD 7.5M).",
-  "architecture_spent": true,
+  "results": "R1 conformed intakes, multi-hop transfer closure, and district catchment routing D_27 (Osaka-Kita 329,010, Toyonaka 117,295, Osaka-Kita T1 share 0.648); R2 transitive multilateral GEKS/CCDI tariff inflation and net outsourcing spread u_27 (Kyoto-Sakyo JPY 8,535 and r 6.52%/yr, Kobe-Chuo JPY 15,712); R3 imperfect-assay individual group-testing MLE (Sp 0.9154) and risk-ordered 2-stage Dorfman capacity C_27 (Sakai-Minami 94,434, Toyonaka 36,611); R4 Flagship host selection under JPY 250.0M ceiling (Kyoto-Sakyo, Priority Yield 418.3, Capex JPY 239.0M).",
+  "architecture_spent": false,
   "skeleton": {
-    "combination_structure": "single_figure_and_uncertainty_bound",
-    "decision_form": "go_hold_stop_on_figure",
+    "combination_structure": "constrained_allocation_or_schedule",
+    "decision_form": "rank_n_name_one",
     "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+    "step_kinds": [
+      "reconciliation_or_entity_linkage",
+      "definition_or_measurement_judgment",
+      "model_or_estimator_choice"
+    ],
     "lessons": [
-      "joint_warped_fpca_amplitude_phase_registration",
-      "preferential_continuous_time_killed_ou_feynman_kac",
-      "non_minimum_phase_causal_buffer_blind_deconvolution"
+      "longitudinal_ecological_routing_reconciliation",
+      "multilateral_geks_chain_drift_transitivity",
+      "imperfect_assay_group_testing_dorfman_capacity"
     ],
     "mechanisms": [
-      "nonrigid_power_warp_antithetic_two_stage_compute_registration",
-      "state_dependent_poisson_polling_ornstein_uhlenbeck_killed_semigroup",
-      "maximum_phase_causal_ramp_buffer_skewed_gamma_blind_deconvolution"
+      "multihop_transfer_closure_simplex_ecological_tier_routing",
+      "rotating_seasonal_tariff_geks_ccdi_multilateral_transitivity",
+      "variable_pool_vansteelandt_xie_imperfect_dorfman_capacity"
     ],
     "detection": [
+      "second_source_at_other_grain",
       "naive_depends_on_what_it_should_not",
-      "naive_ignores_what_it_should_depend_on",
-      "second_source_at_other_grain"
+      "residual_by_subgroup"
     ],
     "moves": [
-      "joint_warped_fpca_em_registration",
-      "killed_generator_feynman_kac_ou_mle",
-      "non_gaussian_spectral_factorization_and_cumulant_deconvolution",
+      "simplex_ecological_routing_qp_deconvolution",
+      "multilateral_geks_ccdi_wtpd_index_measurement",
+      "vansteelandt_xie_imperfect_group_testing_dorfman_mle",
       "variant_sweep_holds_call"
     ],
     "file_roles": [
       "primary_record",
       "second_grain_source",
-      "panel_or_survey_sample",
-      "schedule_or_plan",
+      "crosswalk_or_migration_map",
+      "quotes_or_costs",
+      "reference_register",
       "governing_standard",
-      "changeover_note",
+      "notes_file_or_email",
       "unused_distractor"
     ]
   },
-  "differentiation": {
-    "task9": "Completely distinct domain (General Statistics & Data Science vs credit direct lending) and three operator-level mathematical-statistics inverse estimators (joint amplitude-phase warped-FPCA EM, killed-generator Feynman-Kac OU MLE, and non-minimum-phase causal ramp-up buffer blind deconvolution) with zero shared mechanisms or structure.",
-    "task4": "Architecture 19 intentionally preserves task4 Arch 18 live-proven Step 1 (L166, which stumped Response 1 cold and flipped the call OFF_CALL, explicitly retained per Holistic Audit v6 must_fix #1 with widened band) while completely replacing both cracked Arch 18 steps (R246 partial-info probit and R247 hierarchical LLP) with two virgin operator-level inverse problems (killed-generator Feynman-Kac continuous-time OU deconvolution and non-minimum-phase causal ramp-up buffer blind deconvolution)."
-  },
+  "differentiation": {},
   "shell": {
-    "question form": "whether",
-    "second-sentence opener": "base",
-    "deliverable set": "json+xlsx"
+    "question form": "where",
+    "second-sentence opener": "procurement",
+    "deliverable set": "csv+pptx"
   },
-  "registered": "2026-12-16T18:02:00Z"
+  "registered": "2026-12-18T04:06:30Z"
 }

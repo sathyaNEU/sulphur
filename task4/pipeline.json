@@ -1,19 +1,19 @@
 {
  "task": "task4",
- "status": "RETURNED",
+ "status": "DRAWN",
  "domain": "general-statistics-data-science",
- "subdomain": "bayesian-modeling-posterior-inference",
+ "subdomain": "regression-classification-model-diagnostics",
  "client_domain": "general-statistics-data-science",
  "objective": "forecasting",
- "stage": 7,
- "stage_name": "returned",
+ "stage": 2,
+ "stage_name": "drawn",
  "updated": "2026-12-18",
  "doctrine": "throughout",
- "architecture": 19,
+ "architecture": 20,
  "loops": 0,
- "call": "Authorize January 2027 MERIDIAN-9 rollout on Burst-Elastic Compute (kappa_sync = 2.647 in [2.00, 2.95)) with Tier-2 Elevated SLA Reserve of AUD 7.5M (Annual_SLA_Exposure_M = AUD 6.673M in [5.40, 7.75))",
- "chain": "R1 conformed 1,600 pipeline runs, 800 active adaptive risk streams, and 20,000 consecutive 15-min buffered intervals; R2 joint warped-FPCA EM P_sync (213.5 CU) and kappa_sync (2.647); R3 killed-OU Feynman-Kac MLE P_stat (0.0811) and E_stat_excess (0.0369); R4 non-minimum-phase causal buffer deconvolution P_burst (0.0118) and E_burst_excess (0.462 CU); R5 Burst-Elastic Compute + Tier-2 Elevated SLA Reserve (AUD 7.5M)",
- "stump": "Level 5 (three all-hard 25/25/25 steps): reflex/rigorous/cutoff/generous/hedge routes all earn 10/100; any two hard steps lost earn 35/100; every coded one-fact shortcut earns 0% of its step; zero textbook equations or method caveats in SAP-2027",
+ "call": "Select Kyoto-Sakyo (Priority Yield 418.3 JPY M avoided per JPY 100M capex, JPY 999.8M avoided FY2027 outsourcing spend on JPY 239.0M turnkey capital within the JPY 250.0M ceiling)",
+ "chain": "R1 transfer-netted ecological routing FY2027 organic demand (Osaka-Kita 329,010, Toyonaka 117,295, T1 share 0.6478); R2 transitive multilateral GEKS/CCDI tariff inflation and net outsourcing spread (Kyoto-Sakyo JPY 8,535 and r 6.52%/yr, Kobe-Chuo JPY 15,712); R3 Vansteelandt-Xie imperfect-assay group-testing MLE (Sp 0.9154) and risk-ordered 2-stage Dorfman capacity (Sakai-Minami 94,434, Toyonaka 36,611); R4 Flagship host selection (Kyoto-Sakyo)",
+ "stump": "Level 5 (three all-hard 25/25/25 steps across 3 all-distinct step_kinds, max 1 model_or_estimator_choice): reflex/rigorous/cutoff/generous/hedge all earn 10/100; any two hard steps lost earn 35/100; every coded one-fact shortcut earns 0% of its step",
  "zip_md5": "23ee75bcab481a10f9fac291a1b58547",
  "zip_sha256_16": "cb294acc7ae1b0e0",
  "golden_zip_md5": "af71f3cc40eb73f9b91acfc27a7bc3e0",
@@ -100,13 +100,13 @@
    "source": "platform runs (the author's paste)",
    "repair": "design",
    "portal": "architecture 11: the run landed the call and three of the four judgments (congestion on a logged density, the acquired brand at its own mix, the 53-week re-key), losing only the growth-conditioned overstatement and the agency hours",
-   "moves": "re-rooted in a new world as architecture 12: Havørn Regional's 2027 rotable spares, each line diagnosed; every priced judgment a relation between records at different grains that a correct reading of each file does not reveal"
+   "moves": "re-rooted in a new world as architecture 12: Hav\u00f8rn Regional's 2027 rotable spares, each line diagnosed; every priced judgment a relation between records at different grains that a correct reading of each file does not reveal"
   },
   {
    "date": "2026-11-12",
    "source": "holistic audit",
    "repair": "determinism",
-   "portal": "holdings not forced: the in-house lines rode a Bodø shop turnaround calibrated near saturation with no 2027 roster shipped (the audit's replay 12 to 17 days in the summer against the golden's 29; the starter-generator 6, 9 or 13 spares by reading); the VHF transceiver's 25 removals rested on an unfiled four-year window and an unfiled reading of repeat removals traced to one aircraft; fix: ship the 2027 roster and absence plan, file the capacity basis, the rate window and the repeat-removal treatment, re-derive the holdings and the saving",
+   "portal": "holdings not forced: the in-house lines rode a Bod\u00f8 shop turnaround calibrated near saturation with no 2027 roster shipped (the audit's replay 12 to 17 days in the summer against the golden's 29; the starter-generator 6, 9 or 13 spares by reading); the VHF transceiver's 25 removals rested on an unfiled four-year window and an unfiled reading of repeat removals traced to one aircraft; fix: ship the 2027 roster and absence plan, file the capacity basis, the rate window and the repeat-removal treatment, re-derive the holdings and the saving",
    "runs": "runs/arch12/runs.md (both platform runs pasted, scores not supplied): both found the landings driver and the watch list's aircraft-driven removals; pools 90 and 71 against the golden's 78"
   },
   {
@@ -175,7 +175,7 @@
   },
   {
    "date": "2026-11-10",
-   "event": "DRAWN architecture 10 in a new world (Finland, Vehkasalon Liikenne's Niittylä depot): the card registered after every axis BLOCK was redrawn; stage 3 generator built (112 checks, verify PASS, two byte-identical builds, effort 36.0)"
+   "event": "DRAWN architecture 10 in a new world (Finland, Vehkasalon Liikenne's Niittyl\u00e4 depot): the card registered after every axis BLOCK was redrawn; stage 3 generator built (112 checks, verify PASS, two byte-identical builds, effort 36.0)"
   },
   {
    "date": "2026-11-10",
@@ -191,7 +191,7 @@
   },
   {
    "date": "2026-11-11",
-   "event": "architecture 10 landed by both platform runs (runs/arch10/, REDESIGN); the world and its scaffold left; architecture 11 drawn: Saarnela fulfilment centre's 2027 peak plan (Telkkä Logistics Oy, Kotikaari Oy and its acquired brand Huippu Sport), card registered, skeleton keys calendar_grid_shift and rekey_profile_to_event_dates added"
+   "event": "architecture 10 landed by both platform runs (runs/arch10/, REDESIGN); the world and its scaffold left; architecture 11 drawn: Saarnela fulfilment centre's 2027 peak plan (Telkk\u00e4 Logistics Oy, Kotikaari Oy and its acquired brand Huippu Sport), card registered, skeleton keys calendar_grid_shift and rekey_profile_to_event_dates added"
   },
   {
    "date": "2026-11-11",
@@ -199,11 +199,11 @@
   },
   {
    "date": "2026-11-11",
-   "event": "architecture 11 landed on the platform (runs/arch11/run1.md, REDESIGN); architecture 12 drawn in a new world (Norway, Havørn Regional AS, 30 twin turboprops, the Bodø component shop, the Helgeland routes from April 2027): which rotables will be short of spares in 2027 and which over-stocked, card registered with skeleton keys exposure_basis_decoupled, staggered_conversion_at_renewal and rate_on_driver_exposure added"
+   "event": "architecture 11 landed on the platform (runs/arch11/run1.md, REDESIGN); architecture 12 drawn in a new world (Norway, Hav\u00f8rn Regional AS, 30 twin turboprops, the Bod\u00f8 component shop, the Helgeland routes from April 2027): which rotables will be short of spares in 2027 and which over-stocked, card registered with skeleton keys exposure_basis_decoupled, staggered_conversion_at_renewal and rate_on_driver_exposure added"
   },
   {
    "date": "2026-11-12",
-   "event": "architecture 12 built (seed 41239, the Bodø shop at 52 per cent other work with staggered summer holidays, the avionics pools sized on 2026's flying): checks 66 of 66, verify 9 of 9, effort quick 20.8 / careful 40.6 / thorough 100 with every careful loss cited, 7 golden-family members and 8 perturbations holding the 15-line call; stage 4 next"
+   "event": "architecture 12 built (seed 41239, the Bod\u00f8 shop at 52 per cent other work with staggered summer holidays, the avionics pools sized on 2026's flying): checks 66 of 66, verify 9 of 9, effort quick 20.8 / careful 40.6 / thorough 100 with every careful loss cited, 7 golden-family members and 8 perturbations holding the 15-line call; stage 4 next"
   },
   {
    "date": "2026-11-12",
@@ -225,7 +225,7 @@
    "architecture": 12,
    "status": "READY",
    "call": "buy 12 rotable spares on 6 lines (starter-generators 3, brake assemblies 2, bleed air shutoff valves 2, nose wheel steering actuators 2, main batteries 2, cabin pressure controllers 1) and cut 18 on 9; withdraw 8 of the 23 watch-list serials; the whole list saves about 34 removals",
-   "chain": "R2 the starter-generator, brake and bleed valve 2027 removals on landings; R3 the watch-list serials worth withdrawing; R3b the removals withdrawing the whole list saves; R4 the propeller control's 2027 removals and spares through SB 61-0042's conversion; R5 every part number's 2027 removals; R6 the in-house lines' spares through the Bodø shop's 2027 queue; R7 the 80 per cent ranges; R8 the spares each line needs; R9 the lines to buy and to cut with how many",
+   "chain": "R2 the starter-generator, brake and bleed valve 2027 removals on landings; R3 the watch-list serials worth withdrawing; R3b the removals withdrawing the whole list saves; R4 the propeller control's 2027 removals and spares through SB 61-0042's conversion; R5 every part number's 2027 removals; R6 the in-house lines' spares through the Bod\u00f8 shop's 2027 queue; R7 the 80 per cent ranges; R8 the spares each line needs; R9 the lines to buy and to cut with how many",
    "zip_sha256_16": "684dc3d10c44f52e",
    "fate": "spent 2026-11-12 on the author's word after the second holistic audit (holdings not forced)"
   },
@@ -283,7 +283,7 @@
   },
   {
    "date": "2026-12-16",
-   "event": "Architecture 16 platform Run 1 (1h 48m, 217 resources) triaged at 100/100 (REDESIGN): cracked Step 1 via polyagamma Hierarchical Bayes Gibbs + Laplace (R239), Step 2 via 2-component Poisson-rate mixture EM (R240), and Step 3 via Ledford-Tawn Hill after MRS-2027 §3.3 telegraphed the power-law formula (R241). Archived to runs/arch16/ and re-rooted task4 to Architecture 17 (Rheinbogen Analytics AG, Basel, CHF - KRONOS-7 / PEP-2027): unlabeled-whitened p>n EigenPrism/REML + T=4 multiplicative dynamic count panel Wooldridge GMM + sparse heavy-tailed mixed-sign Bethe-Hessian DC-SBM EM -> CORE PASS level 5 (37/37 PASS)."
+   "event": "Architecture 16 platform Run 1 (1h 48m, 217 resources) triaged at 100/100 (REDESIGN): cracked Step 1 via polyagamma Hierarchical Bayes Gibbs + Laplace (R239), Step 2 via 2-component Poisson-rate mixture EM (R240), and Step 3 via Ledford-Tawn Hill after MRS-2027 \u00a73.3 telegraphed the power-law formula (R241). Archived to runs/arch16/ and re-rooted task4 to Architecture 17 (Rheinbogen Analytics AG, Basel, CHF - KRONOS-7 / PEP-2027): unlabeled-whitened p>n EigenPrism/REML + T=4 multiplicative dynamic count panel Wooldridge GMM + sparse heavy-tailed mixed-sign Bethe-Hessian DC-SBM EM -> CORE PASS level 5 (37/37 PASS)."
   },
   {
    "date": "2026-12-16",
@@ -469,12 +469,12 @@
   "date": "2026-11-08",
   "note": "moved from Project Mark unstumped on the Mark portal; carried on here for the Sulfur bar"
  },
- "prompt_rewritten": true,
+ "prompt_rewritten": false,
  "draw": {
-  "answer_shape": "distribution-cut",
-  "weight": "measurement",
+  "answer_shape": "allocation-sensitivity",
+  "weight": "allocation",
   "depth_level": 5,
-  "world": "Yarra Predictive Systems Pty Ltd (Melbourne, Australia, AUD): 2027 MERIDIAN-9 settlement screening rollout mandate under Statistical Assurance Policy SAP-2027"
+  "world": "Kansai Molecular Diagnostics and Biobank Consortium (Japan, JPY): FY2027 flagship automated molecular-assay core installation host selection under JPY 250.0M ceiling"
  },
  "holistic": [
   {
