@@ -4,10 +4,10 @@
 
 LEAK stops the ship. REVIEW is a reader's call and the /leak-check command's solver's-eye pass reads every REVIEW line. INFO is a sweep that ran and found nothing or was skipped.
 
-Stump terms swept: missed, synoptic, reflex, yields, discrete, governance, continuous-time, atacama, taltal, hurried, result, structural, heater, quantreg, cavity-watchdog, smooth, standard, aerosol, cascades, pyranometer, thermal, crossings, sqlite, calibration, checks
+Stump terms swept: missed, synoptic, reflex, yields, discrete, governance, continuous-time, atacama, taltal, hurried, result, structural, heater, quantreg, th-percentile, cavity-watchdog, smooth, standard, aerosol, cascades, pyranometer, thermal, crossings, sqlite, calibration
 
 ## 4 design-note vocabulary (REVIEW 1)
-- **REVIEW** `AURC_Recalibration_Governance_FY27.pdf`: 13 of 25 stump-paragraph terms appear (synoptic, governance, continuous-time, atacama, taltal, heater); read whether the document names the move
+- **REVIEW** `AURC_Recalibration_Governance_FY27.pdf`: 12 of 25 stump-paragraph terms appear (synoptic, governance, continuous-time, atacama, taltal, heater); read whether the document names the move
 
 ## 6 ranking artifacts (REVIEW 11)
 - **REVIEW** `AURC_Recalibration_Governance_FY27.pdf`: names 6 of 8 answer-set candidates beside numbers; confirm it does not rank them on the decision question
