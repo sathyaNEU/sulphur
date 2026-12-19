@@ -1,0 +1,440 @@
+{
+  "task": "ag_task15",
+  "rubric": "v6",
+  "steps": {
+    "step1": {
+      "title": "Account-level physical structural bay-module floorplate reconciliation",
+      "hard": true,
+      "share": 25
+    },
+    "step2": {
+      "title": "Pre-enrollment longitudinal causal attribution of Flex-Plus subscription uplift",
+      "hard": true,
+      "share": 25
+    },
+    "step3": {
+      "title": "Boolean coverage coalescing clump inversion on shared drop-in collaboration pods",
+      "hard": true,
+      "share": 25
+    }
+  },
+  "weights": {
+    "recommendation": 15,
+    "components": 25,
+    "asks": 50,
+    "instruction": 10
+  },
+  "results": [
+    {
+      "id": "R1",
+      "step": "step1",
+      "name": "Account-level physical bay reconciliation",
+      "graded_as": "Ask 1 (Step 1: 25 pts)",
+      "figure": "F1a",
+      "depends": [],
+      "golden": 3799.0,
+      "band": [
+        3685.0,
+        3913.0
+      ],
+      "partly": [
+        3419.0,
+        4179.0
+      ],
+      "precedent": [
+        "L28",
+        "N30"
+      ],
+      "passes": {
+        "quick": 2392.7,
+        "careful": {
+          "value": 3015.4,
+          "grade": "missed",
+          "why": "Uses historical hub floorplate ratio (1.242x) or Hub-FE slope (0.986x, R^2=0.9899) without reconciling per-account indivisible structural bays on smaller SME renewals."
+        },
+        "thorough": 3799.0
+      }
+    },
+    {
+      "id": "R2",
+      "step": "step2",
+      "name": "Pre-enrollment causal Flex-Plus ATT",
+      "graded_as": "Ask 2 (Step 2: 25 pts)",
+      "figure": "F2a",
+      "depends": [],
+      "golden": 120.51,
+      "band": [
+        115.0,
+        128.02
+      ],
+      "partly": [
+        102.5,
+        138.5
+      ],
+      "precedent": [
+        "L01",
+        "N01"
+      ],
+      "passes": {
+        "quick": 172.3,
+        "careful": {
+          "value": -35.72,
+          "grade": "missed",
+          "why": "Includes concurrent post-enrollment badge utilization, room overages, and account NPS in kitchen-sink TWFE/DR (R^2=0.9537), crushing ATT via mediator and collider bias."
+        },
+        "thorough": 120.51
+      }
+    },
+    {
+      "id": "R3",
+      "name": "Pod outage-adjusted intraday vacant profile",
+      "graded_as": "Step-by-Step (supporting Step 3 diagnostic)",
+      "figure": "s3_obs_pk_dur_min",
+      "depends": [],
+      "golden": 105.1,
+      "band": [
+        101.1,
+        109.1
+      ],
+      "partly": [
+        93.1,
+        117.1
+      ],
+      "passes": {
+        "quick": 54.0,
+        "careful": 105.1,
+        "thorough": 105.1
+      }
+    },
+    {
+      "id": "R4",
+      "step": "step3",
+      "name": "Boolean coverage drop-in pod visits and contribution",
+      "graded_as": "Ask 3 (Step 3: 25 pts)",
+      "figure": "F3a",
+      "depends": [
+        "R3"
+      ],
+      "golden": 181.45,
+      "band": [
+        174.82,
+        186.9
+      ],
+      "partly": [
+        154.2,
+        208.7
+      ],
+      "precedent": [
+        "L08",
+        "N35"
+      ],
+      "passes": {
+        "quick": 65.68,
+        "careful": {
+          "value": 94.19,
+          "grade": "missed",
+          "why": "Counts raw sensor episodes (65.68k/yr) or divides occupied hours by solo visit duration (94.19k/yr), missing concurrent visitor coalescing (p_0 = exp(-rho))."
+        },
+        "thorough": 181.45
+      }
+    },
+    {
+      "id": "R5",
+      "name": "Quarterly cumulative payback trajectory",
+      "graded_as": "Supporting Combine table",
+      "figure": "cum_cf_q1_fy2028_gbpk",
+      "depends": [
+        "R1",
+        "R2",
+        "R4"
+      ],
+      "golden": 1805.0,
+      "band": [
+        1710.0,
+        1900.0
+      ],
+      "partly": [
+        1645.0,
+        2005.0
+      ],
+      "precedent": [
+        "L26"
+      ],
+      "passes": {
+        "quick": -431.6,
+        "careful": {
+          "value": 392.0,
+          "grade": "missed",
+          "why": "Propagates biased linear lease drag, mediator-crushed causal ATT, and occupied-hour pod visits into the quarterly cumulative cash-flow curve."
+        },
+        "thorough": 1805.0
+      }
+    },
+    {
+      "id": "R6",
+      "name": "Single-enterprise payback quarter call (Q1 FY2028)",
+      "graded_as": "Recommendation",
+      "figure": "call_code",
+      "depends": [
+        "R5"
+      ],
+      "golden": "Q1_FY2028",
+      "band": [
+        "Q1_FY2028"
+      ],
+      "precedent": [
+        "L11"
+      ],
+      "passes": {
+        "quick": "Beyond_FY2028",
+        "careful": {
+          "value": "Beyond_FY2028",
+          "grade": "missed",
+          "why": "Calls Beyond_FY2028 instead of Q1_FY2028 due to missed Step 1, Step 2, and Step 3 mechanisms."
+        },
+        "thorough": "Q1_FY2028"
+      }
+    }
+  ],
+  "hints": [
+    {
+      "sentence": "Reconcile each renewing private-suite account to indivisible structural bay modules from the lease register while keeping coworking flex at 1.0x desks.",
+      "rescues": [
+        "R1"
+      ]
+    },
+    {
+      "sentence": "Check enrollment-month event-study discontinuities and adjust Flex-Plus causal lift using strictly pre-enrollment baselines rather than post-enrollment telemetry.",
+      "rescues": [
+        "R2"
+      ]
+    },
+    {
+      "sentence": "Reconstruct intraday vacant pod-hours and invert drop-in arrival rates via N_starts / T_vacant.",
+      "rescues": [
+        "R3",
+        "R4"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "name": "golden (discrete bay + pre-enrollment DR + Boolean coverage)",
+      "answer": "Q1_FY2028",
+      "golden": true
+    },
+    {
+      "name": "reflex route (hist ratio + kitchen-sink TWFE + raw episodes)",
+      "answer": "Beyond_FY2028"
+    },
+    {
+      "name": "rigorous standard (Hub-FE + kitchen-sink DR + occ/solo dur)",
+      "answer": "Beyond_FY2028"
+    },
+    {
+      "name": "drop S1 alone (hist floorplate ratio)",
+      "answer": "Q4_FY2027"
+    },
+    {
+      "name": "drop S2 alone (kitchen-sink TWFE)",
+      "answer": "Beyond_FY2028"
+    },
+    {
+      "name": "drop S3 alone (raw pod episodes)",
+      "answer": "Beyond_FY2028"
+    }
+  ],
+  "forcing": {
+    "kind": "set",
+    "golden_answer": "Q1_FY2028",
+    "golden_family": [
+      {
+        "name": "golden exact discrete + pre-DR + 3-block Boolean",
+        "answer": "Q1_FY2028"
+      },
+      {
+        "name": "S1 audit-calibrated 30m",
+        "answer": "Q1_FY2028"
+      },
+      {
+        "name": "S1 1-desk partition flex",
+        "answer": "Q1_FY2028"
+      },
+      {
+        "name": "S1 half-bay expectation",
+        "answer": "Q1_FY2028"
+      },
+      {
+        "name": "S2 pre-enrollment OLS-DiD",
+        "answer": "Q1_FY2028"
+      },
+      {
+        "name": "S2 Hajek IPW",
+        "answer": "Q1_FY2028"
+      },
+      {
+        "name": "S2 Callaway-SantAnna cohorts",
+        "answer": "Q1_FY2028"
+      },
+      {
+        "name": "S2 AIPW-ATE",
+        "answer": "Q1_FY2028"
+      },
+      {
+        "name": "S2 DR-ATU (untreated renewals)",
+        "answer": "Q1_FY2028"
+      },
+      {
+        "name": "S3 1-hour Boolean bins",
+        "answer": "Q1_FY2028"
+      },
+      {
+        "name": "S3 log-vacancy moment inversion",
+        "answer": "Q1_FY2028"
+      }
+    ],
+    "shortcuts": [
+      {
+        "name": "drop S1 (hist floorplate ratio)",
+        "answer": "Q4_FY2027"
+      },
+      {
+        "name": "drop S2 (kitchen-sink TWFE)",
+        "answer": "Beyond_FY2028"
+      },
+      {
+        "name": "drop S2 over (unadjusted DiD)",
+        "answer": "Q4_FY2027"
+      },
+      {
+        "name": "drop S3 (raw pod episodes)",
+        "answer": "Beyond_FY2028"
+      },
+      {
+        "name": "S3 one-fact (occupied_hours / solo_dur)",
+        "answer": "Beyond_FY2028"
+      },
+      {
+        "name": "rigorous standard route",
+        "answer": "Beyond_FY2028"
+      }
+    ],
+    "perturbations": [
+      {
+        "input": "Step 1 physical bay cost +3% (honest spread)",
+        "answer": "Q1_FY2028"
+      },
+      {
+        "input": "Step 1 physical bay cost -3% (honest spread)",
+        "answer": "Q1_FY2028"
+      },
+      {
+        "input": "Step 2 causal ATT +2.5% (honest spread)",
+        "answer": "Q1_FY2028"
+      },
+      {
+        "input": "Step 2 causal ATT -2.5% (honest spread)",
+        "answer": "Q1_FY2028"
+      },
+      {
+        "input": "Step 3 pod visit rate +3.5% (honest spread)",
+        "answer": "Q1_FY2028"
+      },
+      {
+        "input": "Step 3 pod visit rate -3.5% (honest spread)",
+        "answer": "Q1_FY2028"
+      }
+    ]
+  },
+  "factorial": {
+    "profile": "each",
+    "golden_answer": "Q1_FY2028",
+    "reflex_route": {
+      "answer": "Beyond_FY2028"
+    },
+    "judgments": [
+      {
+        "id": "J1",
+        "step": "step1",
+        "name": "Account-level discrete physical bay reconciliation (PRIVATE_SUITE vs COWORKING_FLEX)",
+        "kind": "stump",
+        "precedent": [
+          "L28",
+          "N30"
+        ],
+        "dropped": {
+          "answer": "Q4_FY2027",
+          "results_moved": [
+            "R1"
+          ]
+        },
+        "alone": {
+          "answer": "Beyond_FY2028",
+          "results_rescued": [
+            "R1"
+          ]
+        }
+      },
+      {
+        "id": "J2",
+        "step": "step2",
+        "name": "Pre-enrollment causal Flex-Plus attribution excluding post-enrollment mediators/colliders",
+        "kind": "stump",
+        "precedent": [
+          "L01",
+          "N01"
+        ],
+        "dropped": {
+          "answer": "Beyond_FY2028",
+          "results_moved": [
+            "R2"
+          ]
+        },
+        "alone": {
+          "answer": "Q2_FY2028",
+          "results_rescued": [
+            "R2"
+          ]
+        }
+      },
+      {
+        "id": "J3",
+        "step": "step3",
+        "name": "Time-stratified Boolean coverage coalescing clump inversion on shared pods",
+        "kind": "stump",
+        "precedent": [
+          "L08",
+          "N35"
+        ],
+        "dropped": {
+          "answer": "Beyond_FY2028",
+          "results_moved": [
+            "R4"
+          ]
+        },
+        "alone": {
+          "answer": "Beyond_FY2028",
+          "results_rescued": [
+            "R4"
+          ]
+        }
+      },
+      {
+        "id": "J4",
+        "name": "CRM whitespace/casing normalization and anchor/churned/new-signup cohort filtering",
+        "kind": "reflex",
+        "precedent": [
+          "R01"
+        ]
+      },
+      {
+        "id": "J5",
+        "name": "Pod sensor outage availability scaling and Wave-1/Wave-2 quarterly launch phasing",
+        "kind": "reflex",
+        "precedent": [
+          "R02"
+        ]
+      }
+    ]
+  }
+}

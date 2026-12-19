@@ -1,19 +1,19 @@
 {
   "task": "ag_task15",
-  "status": "DESIGN",
-  "stage": 2,
-  "stage_name": "design",
+  "status": "READY",
+  "stage": 5,
+  "stage_name": "ready",
   "architecture": "v5",
   "doctrine": "throughout",
   "domain": "product-analytics",
   "subdomain": "monetization-subscriptions",
   "objective": "opportunity-sizing-decision",
-  "world": "Bramley Flex Ltd (UK 16-hub network, 670 persistent corporate org_ids, GBP, as of 2026-10-31)",
+  "world": "Bramley Flex Ltd (UK 16-hub network, 737 unbalanced corporate org_ids, GBP, as of 2026-10-31)",
   "drawn": "2026-12-19",
-  "ready_at": null,
+  "ready_at": "2026-12-19",
   "updated": "2026-12-19",
   "core_level": 5,
-  "call": "Q1 FY2028 (cumulative net incremental cash flow GBP 1,824.0k recovers the GBP 1,645.0k upfront buildout outlay, after GBP 1,457.0k in Q4 FY2027).",
+  "call": "Q1 FY2028 (cumulative net incremental cash flow GBP 1,805.0k recovers the GBP 1,645.0k upfront buildout outlay, after GBP 1,416.9k in Q4 FY2027).",
   "recommendation": "Q1 FY2028",
   "deliverables": [
     "bramley_flexplus_payback_model.xlsx",
@@ -27,10 +27,27 @@
     "forecasting",
     "synthesis"
   ],
-  "prompt_rewritten": false,
+  "prompt_rewritten": true,
   "loops": 0,
   "portal_id": "e10c0e38-bbd8-4a03-92f1-6afb6ad24915",
-  "resume": "Architecture v5 Stage 2 drawn and proved at CORE PASS level 5 (5/5 consecutive seeds 20261031..20261035); ready for cold Stage-2 duplicate-auditor (design mode) before Stage 3 pack generation.",
+  "md5": {
+    "target_zip": "dd3ff058db953b9d40aa14346f5d5fe6",
+    "golden_zip": "021435f7703462f8a4949c8e8e64a920",
+    "prompt_txt": "e73dcefa8cdb130a0589960a49ceeea7",
+    "submission_md": "e484d391ad65d25773ad9ac820937da2"
+  },
+  "audits": {
+    "leak_reader": "CLEAR",
+    "duplicate_auditor_design": "UNIQUE",
+    "duplicate_auditor_pack": "UNIQUE",
+    "determinism_judge": "DETERMINISTIC",
+    "determinism_disposition": "APPROVE",
+    "rule_8_no_planted_contest": "PASS",
+    "rule_9_no_gen2_template": "PASS",
+    "rule_10_production_realism": "PASS",
+    "containers": "PASS"
+  },
+  "resume": "READY for upload (v5, Bramley Flex Ltd, Q1 FY2028 payback). All 18 free gates PASS, 5/5 consecutive seeds CORE PASS level 5, leak-reader CLEAR, duplicate-auditor UNIQUE (7/7), determinism-judge DETERMINISTIC + APPROVE (Rules 8-10 PASS).",
   "runs": {
     "single_response": true,
     "void": [
@@ -73,7 +90,7 @@
       "reward": 16,
       "duplicate": "failed",
       "verdict": "Rebuild the task",
-      "reason": "Review 1 Send-Back (Duplicate: failed; Stumped/Determinism/Solution/Task-type all passed). Repeats Gen-2 recipe of f8e700dc; rebuilt to v3 (spent on difficulty 0.91), v4 caught by cold duplicate-auditor before Stage 3, now re-rooted to Architecture v5 (single-enterprise cumulative payback quarter across 670 persistent coupled UK corporate accounts)."
+      "reason": "Review 1 Send-Back (Duplicate: failed; Stumped/Determinism/Solution/Task-type all passed). Repeats Gen-2 recipe of f8e700dc; rebuilt to v3 (spent on difficulty 0.91), v4 caught by cold duplicate-auditor before Stage 3, now re-rooted and READY as Architecture v5 (single-enterprise cumulative payback quarter across 737 unbalanced coupled UK corporate accounts)."
     }
   ]
 }

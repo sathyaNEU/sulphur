@@ -1,0 +1,133 @@
+{
+  "task": "ag_task15",
+  "architecture": "v5",
+  "domain": "product-analytics",
+  "subdomain": "monetization-subscriptions",
+  "objective": "opportunity-sizing-decision",
+  "organisation": "Bramley Flex Ltd",
+  "geography": "United Kingdom (16 regional hubs)",
+  "currency": "GBP",
+  "as_of": "2026-10-31",
+  "decision": "Determine the FY2027-FY2028 cumulative payback quarter for Bramley Flex's nationwide Flex-Plus subscription and metered drop-in collaboration pod rollout against its GBP 1,645,000 upfront buildout capital outlay.",
+  "deliverables": [
+    "bramley_flexplus_payback_model.xlsx",
+    "bramley_flexplus_payback_sizing.py"
+  ],
+  "data_provenance": {
+    "route": "process_mirror",
+    "calibration_sources": [
+      "UK regional Grade-A/B serviced-office commercial passing rents and service charges (Savills / Knight Frank UK Regional Office Market Reports 2025-2026)",
+      "UK RICS commercial net-internal-area office planning densities (75-85 sq ft per desk) and modular demountable suite bay layouts",
+      "UK statutory bank holiday calendars (GOV.UK England, Wales, and Scotland 2024-2026)"
+    ],
+    "pull_date": "2026-10-31",
+    "license": "Proprietary operational dataset modeled for Sulfur benchmark task (internal corporate records)"
+  },
+  "stated_inputs": [
+    "1645000",
+    "1,645,000",
+    "1645",
+    "1,645",
+    "1.645",
+    "1109000",
+    "1,109,000",
+    "1109",
+    "416000",
+    "416,000",
+    "416",
+    "120000",
+    "120,000",
+    "120",
+    "6500",
+    "6,500",
+    "6.5",
+    "85",
+    "85.0",
+    "8.40",
+    "64",
+    "16",
+    "08:00",
+    "18:00",
+    "10.0",
+    "2026-10-31",
+    "2026-10-26",
+    "2026-10-28",
+    "31 October 2026"
+  ],
+  "field_terms": [
+    "Flex-Plus",
+    "Bramley Flex",
+    "drop-in",
+    "collaboration pod",
+    "floorplate",
+    "bay",
+    "surveyor",
+    "dilapidation",
+    "badge",
+    "overage",
+    "pulse",
+    "passive infrared"
+  ],
+  "distractor_files": [
+    "hub_espresso_roaster_orders_2026.json",
+    "member_networking_events_2026.ndjson",
+    "art_wall_gallery_rotations_2026.tsv"
+  ],
+  "files": {
+    "bramley_flexplus_capex_memo_oct2026.docx": {
+      "role": "governing_document",
+      "pull_date": "2026-10-26",
+      "source": "Commercial Finance"
+    },
+    "estates_and_telemetry_notes.txt": {
+      "role": "operational_notes",
+      "pull_date": "2026-10-28",
+      "source": "Estates & Hub Operations"
+    },
+    "hub_property_lease_schedule.tsv": {
+      "role": "reference_register",
+      "pull_date": "2026-10-21",
+      "source": "Estates Lease System"
+    },
+    "hub_floorplate_audit_ledger_2024_2026.csv": {
+      "role": "operating_extract",
+      "pull_date": "2026-10-29",
+      "source": "RICS Regional Surveyors"
+    },
+    "tenant_contracts_2024_2026.csv": {
+      "role": "primary_record",
+      "pull_date": "2026-10-31",
+      "source": "Billing & Contract Ledger"
+    },
+    "fy2027_2028_renewal_schedule.csv": {
+      "role": "operating_extract",
+      "pull_date": "2026-10-30",
+      "source": "Commercial Renewals CRM"
+    },
+    "tenant_monthly_ops_2024_2026.csv": {
+      "role": "primary_record",
+      "pull_date": "2026-10-31",
+      "source": "Workplace Operations & CRM Warehouse"
+    },
+    "pod_occupancy_episodes_2025_2026.csv": {
+      "role": "primary_record",
+      "pull_date": "2026-10-31",
+      "source": "Hub Ceiling PIR Sensor Gateway"
+    },
+    "hub_espresso_roaster_orders_2026.json": {
+      "role": "distractor",
+      "pull_date": "2026-10-29",
+      "source": "Hub Pantry Procurement"
+    },
+    "member_networking_events_2026.ndjson": {
+      "role": "distractor",
+      "pull_date": "2026-10-27",
+      "source": "Community Events Portal"
+    },
+    "art_wall_gallery_rotations_2026.tsv": {
+      "role": "distractor",
+      "pull_date": "2026-10-25",
+      "source": "Local Gallery Curators"
+    }
+  }
+}

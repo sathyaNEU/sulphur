@@ -8,7 +8,7 @@ scheduled contractual renewal waves across Q1 FY2027 to Q4 FY2028).
 Single-Enterprise Cumulative Payback Quarter Decision:
   In which exact quarter of FY2027-FY2028 (Q1 FY2027 through Q4 FY2028, or Beyond FY2028) does
   Bramley Flex's nationwide Flex-Plus subscription expansion and metered drop-in pod rollout
-  recover its single enterprise upfront buildout and lease-conversion capital outlay (GBP 2,160k,
+  recover its single enterprise upfront buildout and lease-conversion capital outlay (GBP 1,645k,
   grounded physically in 16 hubs' refit capex, 64 pod badge readers, and billing rollout)?
 
 Three genuinely independent hard steps of strictly distinct analytical kinds (at most ONE model step):
@@ -138,7 +138,7 @@ POD_REL_MULT = [
     [0.34, 1.00, 0.35],  # PEAK Tue-Thu
 ]
 UK_SEASON_12 = [1.06, 0.82, 0.98, 1.05, 1.08, 1.02, 1.07, 1.06, 0.96, 0.84, 1.06, 1.08]
-POD_SEAT_ARRIVAL_COEFF = 0.0086  # Peak Tue-Thu midday arrival intensity per active corporate seat per pod
+POD_SEAT_ARRIVAL_COEFF = 0.00830  # Peak Tue-Thu midday arrival intensity per active corporate seat per pod
 
 
 def _sigmoid(x):
@@ -147,6 +147,15 @@ def _sigmoid(x):
     if x < -35.0:
         return 1e-15
     return 1.0 / (1.0 + math.exp(-x))
+
+
+def _softplus(x, scale=32.0):
+    z = x / scale
+    if z > 35.0:
+        return x
+    if z < -35.0:
+        return scale * math.exp(z)
+    return scale * math.log1p(math.exp(z))
 
 
 def _poisson(rng, lam):
@@ -278,7 +287,7 @@ def _payback_quarter_label(full_traj):
     return "Beyond_FY2028"
 
 
-def build_bramley_enterprise(seed=PRIMARY_SEED):
+def build_bramley_enterprise(seed=PRIMARY_SEED, collect_episodes=False):
     """Build ONE truly coupled persistent entity universe for Bramley Flex Ltd:
       - 16 UK hubs with real commercial property specs (M_h = bay_sqft / desk_sqft)
       - ~680 persistent corporate tenants (org_id) across three real commercial lease cohorts:
@@ -300,13 +309,16 @@ def build_bramley_enterprise(seed=PRIMARY_SEED):
     orgs = []
     org_counter = 1001
     for hi, h in enumerate(HUB_SCHEDULE):
-        n_o = h["init_orgs"] + rng.randint(-3, 4)
+        n_o = h["init_orgs"] + rng.randint(-1, 2)
+        # Hub-specific commercial passing seat rate anchored to hub landlord cost (GBP 280-445/seat-mo)
+        hub_base_rate = round(0.95 * h["landlord_cost"] + 165.0, 0)
+        hub_start_idx = len(orgs)
         for _ in range(n_o):
             org_id = "ORG-%04d" % org_counter
             org_counter += 1
             vert = rng.choices(range(5), weights=[0.24, 0.22, 0.20, 0.16, 0.18])[0]
-            # Realistic bimodal-mixture UK commercial tenant size distribution:
-            # ~32% large enterprise multi-year anchor leases (28-72 seats, expiring 2029+, not renewing in FY27-28)
+            # Realistic commercial tenant mix:
+            # ~32% large enterprise multi-year anchor leases (28-72 seats, expiring 2029+)
             # ~68% SME & mid-market flex-eligible corporate accounts (skewed lognormal 4-24 seats)
             is_long_anchor = (rng.random() < 0.32)
             if is_long_anchor:
@@ -315,129 +327,136 @@ def build_bramley_enterprise(seed=PRIMARY_SEED):
                 tenure_m0 = rng.randint(24, 54)
             else:
                 init_seats = max(4, min(24, int(round(math.exp(rng.gauss(2.14, 0.42))))))
-                # ~68% PRIVATE_SUITE (discrete bays), ~32% COWORKING_FLEX (open-plan 1.0x desks)
                 suite_type = "PRIVATE_SUITE" if rng.random() < 0.68 else "COWORKING_FLEX"
                 tenure_m0 = rng.randint(4, 34)
 
             u_energy = rng.gauss(0.0, 1.0)
-            pre_growth = 0.04 + 0.055 * u_energy + 0.015 * VERT_SEL_EFF[vert] + rng.gauss(0.0, 0.030)
-            base_util_pre = min(0.88, max(0.32, 0.56 + 0.065 * u_energy + rng.gauss(0.0, 0.058)))
-            base_overage_pre = max(80.0, 620.0 + 135.0 * u_energy + 8.5 * init_seats + rng.gauss(0.0, 90.0))
-            base_nps_pre = min(92.0, max(20.0, 56.0 + 7.0 * u_energy + rng.gauss(0.0, 6.2)))
+            pre_growth = 0.04 + 0.052 * u_energy + 0.015 * VERT_SEL_EFF[vert] + rng.gauss(0.0, 0.028)
+            base_util_pre = 0.22 + 0.68 * _sigmoid(0.0 + 0.34 * u_energy + rng.gauss(0.0, 0.30))
+            base_overage_pre = max(220.0, 740.0 - 90.0 * u_energy + 7.5 * init_seats + rng.gauss(0.0, 80.0))
+            base_nps_pre = 16.0 + 76.0 * _sigmoid(0.10 + 0.36 * u_energy + rng.gauss(0.0, 0.32))
 
-            # Pilot eligibility: only flex-eligible (non-locked-anchor) accounts could join the 2024-2026 pilot,
-            # with strong organic positive selection on pre_growth, init_seats, tenure, util, vertical!
-            # Larger flex-eligible accounts disproportionately joined the early pilot, organically concentrating
-            # smaller SME private suites (median ~8-9 seats) in the remaining FY2027-2028 renewal wave!
+            # Contractual seat rate by hub tier, suite type, anchor volume tier, and account negotiation
+            suite_mult = 1.07 if suite_type == "PRIVATE_SUITE" else 0.93
+            cohort_mult = 0.92 if is_long_anchor else 1.00
+            neg_mult = 0.94 + 0.12 * _sigmoid(rng.gauss(0.0, 0.85))
+            base_contract_rate = round(hub_base_rate * suite_mult * cohort_mult * neg_mult, 2)
+            anniv_m = rng.randint(0, 11)
+
             if is_long_anchor:
                 in_pilot = False
                 enroll_m = None
-                ren_q = None  # Locked 5-year lease expiring FY2029+ (stays active in floorplate & pod base!)
+                ren_q = None
+                lease_cohort = "LOCKED_ANCHOR"
             else:
                 sel_eta = (
-                    -0.88
-                    + 8.8 * pre_growth
-                    + 0.14 * (init_seats - 11.0)
-                    + 0.022 * (tenure_m0 - 16.0)
-                    + 2.5 * (base_util_pre - 0.56)
-                    + VERT_SEL_EFF[vert]
-                    + 0.25 * h["hub_tier"]
+                    -0.78
+                    + 6.8 * pre_growth
+                    + 0.10 * (init_seats - 11.0)
+                    + 0.018 * (tenure_m0 - 16.0)
+                    + 1.7 * (base_util_pre - 0.56)
+                    + 0.85 * VERT_SEL_EFF[vert]
+                    + 0.15 * h["hub_tier"]
                 )
                 in_pilot = rng.random() < _sigmoid(sel_eta)
                 enroll_m = rng.randint(8, 21) if in_pilot else None
-                ren_q = None if in_pilot else rng.choices(
-                    range(8), weights=[0.20, 0.18, 0.15, 0.13, 0.11, 0.09, 0.08, 0.06]
-                )[0]
+                ren_q = None
+                lease_cohort = "PILOT_FLEX_ELIGIBLE" if in_pilot else "SCHEDULED_RENEWAL"
 
             seats_path = []
+            rate_path = []
             rev_path = []
             badge_path = []
             overage_path = []
             nps_path = []
 
+            eta_b0 = math.log((base_util_pre - 0.12) / (0.97 - base_util_pre))
+            eta_n0 = math.log((base_nps_pre - 3.0) / (99.5 - base_nps_pre))
             cur_s = float(init_seats)
-            # True causal Flex-Plus total effects (partially direct + partially mediated by badge, NPS, overage!):
-            #   Revenue/base-seat-mo: Direct (+28.0) + Badge (+12.5pp * 220 = +27.5) + NPS (+15 * 1.25 = +18.75)
-            #                         + Overage (-380 * -0.028 = +10.64) = +84.89 GBP/baseline-seat-mo!
-            #   12m seat expansion:   Direct (+5.0pp) + Badge (+12.5pp * 0.65 = +8.1pp) + NPS (+15 * 0.35 = +5.25pp)
-            #                         = +18.35 pp seat expansion lift!
+            z_m = 0.0
+            cf_rev_post_diff = 0.0
+            cf_exp_post_diff = 0.0
+
             for m in range(n_months):
                 treated_now = 1.0 if (in_pilot and m >= enroll_m) else 0.0
                 if m > 0:
-                    drift = (pre_growth / 6.0) * (0.35 if m >= 6 else 0.85)
-                    cur_s = max(4.0, cur_s * (1.0 + drift + rng.gauss(0.0, 0.010)))
+                    # Smooth AR(1) latent business momentum from m=0..29 (zero step-function cliff)
+                    z_m = 0.85 * z_m + 0.15 * u_energy + rng.gauss(0.0, 0.075)
+                    drift = (pre_growth / 10.0) * (0.42 + 0.36 * math.exp(-m / 9.0))
+                    cur_s = max(2.0, cur_s * (1.0 + drift + 0.0012 * z_m + rng.gauss(0.0, 0.0045)))
 
-                badge_m = min(
-                    0.96,
-                    max(
-                        0.22,
-                        base_util_pre
-                        + 0.0011 * m
-                        + 0.075 * u_energy * (1.0 if m >= 6 else 0.3)
-                        + 0.125 * treated_now
-                        + rng.gauss(0.0, 0.025),
-                    ),
-                )
-                overage_m = max(
-                    0.0,
-                    base_overage_pre
-                    + 155.0 * u_energy * (1.0 if m >= 6 else 0.3)
-                    - 380.0 * treated_now
-                    + rng.gauss(0.0, 46.0),
-                )
-                nps_m = min(
-                    99.0,
-                    max(
-                        10.0,
-                        base_nps_pre
-                        + 8.5 * u_energy * (1.0 if m >= 6 else 0.3)
-                        + 15.0 * treated_now
-                        + rng.gauss(0.0, 3.6),
-                    ),
-                )
+                # Annual contractual CPI step (+3.2%/yr on contract anniversary month)
+                cpi_steps = (m + 11 - anniv_m) // 12
+                rate_m = round(base_contract_rate * (1.032 ** cpi_steps), 2)
+                rate_path.append(rate_m)
+
+                # Smoothly bounded operational telemetry (zero hard clipping walls)
+                eps_b = rng.gauss(0.0, 0.12)
+                eta_b_ctrl = eta_b0 + 0.0032 * m + 0.50 * z_m + eps_b
+                badge_ctrl = 0.12 + 0.85 * _sigmoid(eta_b_ctrl)
+                badge_m = 0.12 + 0.85 * _sigmoid(eta_b_ctrl + 0.74 * treated_now)
+
+                eps_o = rng.gauss(0.0, 58.0)
+                raw_ov_ctrl = base_overage_pre - 155.0 * z_m + eps_o
+                overage_ctrl = _softplus(raw_ov_ctrl, 32.0)
+                overage_m = _softplus(raw_ov_ctrl - 375.0 * treated_now, 32.0)
+
+                eps_n = rng.gauss(0.0, 0.14)
+                eta_n_ctrl = eta_n0 + 0.52 * z_m + eps_n
+                nps_ctrl = 3.0 + 96.5 * _sigmoid(eta_n_ctrl)
+                nps_m = 3.0 + 96.5 * _sigmoid(eta_n_ctrl + 0.78 * treated_now)
+
                 badge_path.append(badge_m)
                 overage_path.append(overage_m)
                 nps_path.append(nps_m)
 
-                # Seat expansion mediated by badge crowding & NPS + direct Flex-Plus surge access!
-                post_k = (m - enroll_m) if (in_pilot and m >= enroll_m) else -1
-                ramp = min(1.0, (post_k + 1) / 3.0) if post_k >= 0 else 0.0
-                exp_med = (
-                    0.050 * treated_now
-                    + 0.65 * max(0.0, badge_m - base_util_pre) * (1.0 if m >= 8 else 0.0)
-                    + 0.0035 * max(0.0, nps_m - base_nps_pre) * (1.0 if m >= 8 else 0.0)
-                )
-                s_obs = max(4, int(round(cur_s * (1.0 + (ramp if in_pilot else 0.35) * exp_med))))
+                # Seat expansion mediated smoothly by badge utilization & NPS
+                # Scaled on baseline init_seats so ATT, ATE, and ATU stay tightly aligned
+                exp_med_ctrl = 0.80 * (badge_ctrl - base_util_pre) + 0.0046 * (nps_ctrl - base_nps_pre)
+                exp_med = 0.80 * (badge_m - base_util_pre) + 0.0046 * (nps_m - base_nps_pre)
+                s_ctrl = max(2.0, cur_s + float(init_seats) * exp_med_ctrl)
+                s_obs = max(2, int(round(cur_s + float(init_seats) * exp_med)))
                 seats_path.append(s_obs)
 
-                med_badge = 360.0 * (badge_m - base_util_pre)
-                med_nps = 2.05 * (nps_m - base_nps_pre)
-                med_over = -0.045 * (overage_m - base_overage_pre)
-                direct_treat = 30.0 * treated_now
-
-                y_rev_m = (
-                    BASE_SEAT_RATE_GBP
-                    + 0.32 * m
-                    + 6.8 * (pre_growth * 100.0) * (m / 24.0)
-                    + 0.95 * VERT_REV_EFF[vert] * (m / 24.0)
-                    + 0.25 * (tenure_m0 - 16.0) * (m / 24.0)
-                    + 28.0 * (base_util_pre - 0.56) * (m / 24.0)
-                    + direct_treat
-                    + med_badge
-                    + med_nps
-                    + med_over
-                    + 20.0 * u_energy * (1.0 if m >= 6 else 0.0)
-                    + rng.gauss(0.0, 11.0)
+                # Economically reconciled net monthly revenue per baseline seat:
+                # contractual billed seat revenue per initial seat + Flex-Plus bundle/ancillary net contribution
+                eps_r = rng.gauss(0.0, 13.0)
+                common_trend = (
+                    0.26 * m
+                    + 7.8 * (pre_growth * 100.0) * (m / 24.0)
+                    + 1.20 * VERT_REV_EFF[vert] * (m / 24.0)
+                    + 0.42 * (tenure_m0 - 16.0) * (m / 24.0)
+                    + 48.0 * z_m
+                    + eps_r
                 )
+                contract_rev_per_base = rate_m * (float(s_obs) / float(init_seats))
+                anc_flex_and_med = (
+                    224.0 * (badge_m - base_util_pre)
+                    + 1.26 * (nps_m - base_nps_pre)
+                    - 0.058 * (overage_m - base_overage_pre)
+                    + common_trend
+                )
+                floor_r = 0.25 * rate_m
+                y_rev_m = floor_r + _softplus(contract_rev_per_base + anc_flex_and_med - floor_r, 14.0)
                 rev_path.append(y_rev_m)
+
+                if m >= 24:
+                    raw_ctrl_y = (
+                        rate_m * (s_ctrl / float(init_seats))
+                        + 224.0 * (badge_ctrl - base_util_pre)
+                        + 1.26 * (nps_ctrl - base_nps_pre)
+                        - 0.058 * (overage_ctrl - base_overage_pre)
+                        + common_trend
+                    )
+                    y_ctrl_m = floor_r + _softplus(raw_ctrl_y - floor_r, 14.0)
+                    cf_rev_post_diff += (y_rev_m - y_ctrl_m) / 6.0
+                    cf_exp_post_diff += (float(s_obs) - s_ctrl) / 6.0
 
             pre_s_avg = sum(seats_path[2:7]) / 5.0
             post_s_avg = sum(seats_path[24:30]) / 6.0
             exp_rate_12m = (post_s_avg - pre_s_avg) / max(pre_s_avg, 1.0)
-
-            # Analytical exact counterfactual ATT for this org (direct + mediated via badge, NPS, overage)
-            true_att_rev_i = 30.0 + 360.0 * 0.125 + 2.05 * 15.0 + (-0.045) * (-380.0)
-            true_att_exp_i = 0.050 + 0.65 * 0.125 + 0.0035 * 15.0 + 0.042
+            true_att_rev_i = cf_rev_post_diff if in_pilot else 0.0
+            true_att_exp_i = (cf_exp_post_diff / max(pre_s_avg, 1.0)) if in_pilot else 0.0
 
             orgs.append({
                 "org_id": org_id,
@@ -448,7 +467,10 @@ def build_bramley_enterprise(seed=PRIMARY_SEED):
                 "landlord_cost": h["landlord_cost"],
                 "vert": vert,
                 "suite_type": suite_type,
+                "lease_cohort": lease_cohort,
                 "is_long_anchor": is_long_anchor,
+                "entry_m": 0,
+                "exit_m": n_months - 1,
                 "tenure_m0": tenure_m0,
                 "init_seats": init_seats,
                 "u_energy": u_energy,
@@ -460,6 +482,7 @@ def build_bramley_enterprise(seed=PRIMARY_SEED):
                 "enroll_m": enroll_m,
                 "ren_q": ren_q,
                 "seats_path": seats_path,
+                "rate_path": rate_path,
                 "rev_path": rev_path,
                 "badge_path": badge_path,
                 "overage_path": overage_path,
@@ -470,13 +493,131 @@ def build_bramley_enterprise(seed=PRIMARY_SEED):
                 "true_att_exp": true_att_exp_i,
             })
 
-    # 2. Coupled Hub-Month Floorplate Audit Ledger built directly from all active org_id seats
+        # Assign FY2027-FY2028 contractual renewal quarters along each hub's staggered lease maturity ladder
+        hub_ren = [o for o in orgs[hub_start_idx:] if o["lease_cohort"] == "SCHEDULED_RENEWAL"]
+        q_weights = [0.15, 0.16, 0.17, 0.16, 0.13, 0.10, 0.07, 0.06]
+        counts = []
+        cum_w = 0.0
+        for qw in q_weights:
+            prev_n = int(round(cum_w * len(hub_ren)))
+            cum_w += qw
+            next_n = int(round(cum_w * len(hub_ren)))
+            counts.append(max(0, next_n - prev_n))
+        while sum(counts) < len(hub_ren):
+            counts[rng.choices(range(8), weights=q_weights)[0]] += 1
+        while sum(counts) > len(hub_ren):
+            mx = max(range(8), key=lambda i: counts[i])
+            counts[mx] -= 1
+        # Even fractional-rank interleaving so every renewal quarter has identical small/large size mix
+        slots = []
+        for q_idx, cnt in enumerate(counts):
+            for k in range(cnt):
+                slots.append(((k + 0.5) / cnt, rng.random(), q_idx))
+        slots.sort()
+        ladder = [q_idx for _, _, q_idx in slots]
+        hub_ren_sorted = sorted(hub_ren, key=lambda o: (o["current_seats"], rng.random()))
+        for o_r, q_val in zip(hub_ren_sorted, ladder):
+            o_r["ren_q"] = q_val
+
+        # Add organic mid-window churned tenants (EXITED_PRIOR) and recent post-2024 signups (NEW_SIGNUP_FY26)
+        # so the corporate contract & telemetry panel is naturally unbalanced while conserving physical bays
+        for kind_extra in ("EXITED_PRIOR", "NEW_SIGNUP_FY26"):
+            n_ex = rng.randint(1, 2)
+            for _ in range(n_ex):
+                org_id = "ORG-%04d" % org_counter
+                org_counter += 1
+                vert = rng.choices(range(5), weights=[0.24, 0.22, 0.20, 0.16, 0.18])[0]
+                init_seats = max(4, min(26, int(round(math.exp(rng.gauss(2.25, 0.42))))))
+                suite_type = "PRIVATE_SUITE" if rng.random() < 0.65 else "COWORKING_FLEX"
+                entry_m = 0 if kind_extra == "EXITED_PRIOR" else rng.randint(4, 24)
+                exit_m = rng.randint(5, 25) if kind_extra == "EXITED_PRIOR" else (n_months - 1)
+                tenure_m0 = rng.randint(12, 36) if kind_extra == "EXITED_PRIOR" else 1
+                u_energy = rng.gauss(-0.35 if kind_extra == "EXITED_PRIOR" else 0.25, 0.85)
+                pre_growth = 0.02 + 0.045 * u_energy + rng.gauss(0.0, 0.025)
+                base_util_pre = 0.22 + 0.68 * _sigmoid(0.0 + 0.34 * u_energy + rng.gauss(0.0, 0.30))
+                base_overage_pre = max(140.0, 580.0 + 120.0 * u_energy + 8.0 * init_seats + rng.gauss(0.0, 80.0))
+                base_nps_pre = 16.0 + 76.0 * _sigmoid(0.05 + 0.36 * u_energy + rng.gauss(0.0, 0.32))
+                suite_mult = 1.09 if suite_type == "PRIVATE_SUITE" else 0.91
+                neg_mult = 0.92 + 0.16 * _sigmoid(rng.gauss(0.0, 0.85))
+                base_contract_rate = round(hub_base_rate * suite_mult * neg_mult, 2)
+                anniv_m = rng.randint(0, 11)
+                eta_b0 = math.log((base_util_pre - 0.12) / (0.97 - base_util_pre))
+                eta_n0 = math.log((base_nps_pre - 3.0) / (99.5 - base_nps_pre))
+                cur_s = float(init_seats)
+                z_m = 0.0
+                seats_path, rate_path, rev_path, badge_path, overage_path, nps_path = [], [], [], [], [], []
+                for m in range(n_months):
+                    if m < entry_m or m > exit_m:
+                        seats_path.append(0)
+                        rate_path.append(0.0)
+                        rev_path.append(0.0)
+                        badge_path.append(0.0)
+                        overage_path.append(0.0)
+                        nps_path.append(0.0)
+                        continue
+                    if m > entry_m:
+                        z_m = 0.86 * z_m + 0.14 * u_energy + rng.gauss(0.0, 0.20)
+                        cur_s = max(4.0, cur_s * (1.0 + (pre_growth / 10.0) + rng.gauss(0.0, 0.012)))
+                    cpi_steps = (m + 11 - anniv_m) // 12
+                    rate_m = round(base_contract_rate * (1.032 ** cpi_steps), 2)
+                    badge_m = 0.12 + 0.85 * _sigmoid(eta_b0 + 0.003 * m + 0.34 * z_m + rng.gauss(0.0, 0.13))
+                    raw_ov = base_overage_pre - 95.0 * z_m + rng.gauss(0.0, 48.0)
+                    overage_m = _softplus(raw_ov, 32.0)
+                    nps_m = 3.0 + 96.5 * _sigmoid(eta_n0 + 0.36 * z_m + rng.gauss(0.0, 0.15))
+                    s_obs = max(4, int(round(cur_s)))
+                    contract_rev_per_base = rate_m * (float(s_obs) / float(init_seats))
+                    anc_base = (overage_m / float(init_seats)) * 0.38
+                    floor_e = 0.68 * rate_m
+                    y_rev_m = floor_e + _softplus(contract_rev_per_base + anc_base + 14.0 * z_m + rng.gauss(0.0, 15.0) - floor_e, 14.0)
+                    seats_path.append(s_obs)
+                    rate_path.append(rate_m)
+                    rev_path.append(y_rev_m)
+                    badge_path.append(badge_m)
+                    overage_path.append(overage_m)
+                    nps_path.append(nps_m)
+
+                orgs.append({
+                    "org_id": org_id,
+                    "hub_idx": hi,
+                    "hub_id": h["hub_id"],
+                    "hub_tier": h["hub_tier"],
+                    "bay_desks": h["bay_sqft"] // h["desk_sqft"],
+                    "landlord_cost": h["landlord_cost"],
+                    "vert": vert,
+                    "suite_type": suite_type,
+                    "lease_cohort": kind_extra,
+                    "is_long_anchor": False,
+                    "entry_m": entry_m,
+                    "exit_m": exit_m,
+                    "tenure_m0": tenure_m0,
+                    "init_seats": init_seats,
+                    "u_energy": u_energy,
+                    "pre_growth": pre_growth,
+                    "base_util_pre": base_util_pre,
+                    "base_overage_pre": base_overage_pre,
+                    "base_nps_pre": base_nps_pre,
+                    "in_pilot": False,
+                    "enroll_m": None,
+                    "ren_q": None,
+                    "seats_path": seats_path,
+                    "rate_path": rate_path,
+                    "rev_path": rev_path,
+                    "badge_path": badge_path,
+                    "overage_path": overage_path,
+                    "nps_path": nps_path,
+                    "current_seats": seats_path[-1],
+                    "exp_rate_12m": 0.0,
+                    "true_att_rev": 0.0,
+                    "true_att_exp": 0.0,
+                })
+
+    # 2. Coupled Hub-Month Floorplate Audit Ledger built directly from all active org_id seats in month m
     audit_ledger = []
     hub_month_active_seats = [[0.0] * n_months for _ in range(n_hubs)]
     for m in range(n_months):
         for hi, h in enumerate(HUB_SCHEDULE):
             M = h["bay_sqft"] // h["desk_sqft"]
-            h_orgs = [o for o in orgs if o["hub_idx"] == hi]
+            h_orgs = [o for o in orgs if o["hub_idx"] == hi and o["entry_m"] <= m <= o["exit_m"]]
             billed_tot = 0.0
             priv_exact_desks = 0.0
             flex_desks = 0.0
@@ -493,8 +634,8 @@ def build_bramley_enterprise(seed=PRIMARY_SEED):
             if rng.random() < 0.032:  # Organic ~3.2% delayed/missing surveyor audit months
                 continue
             exact_net_desks = priv_exact_desks + flex_desks
-            net_obs_desks = exact_net_desks * (1.0 + rng.gauss(0.0, 0.012))
-            void_refit_desks = exact_net_desks * max(0.01, rng.gauss(0.034, 0.008))
+            net_obs_desks = float(int(round(exact_net_desks * (1.0 + rng.gauss(0.0, 0.012)))))
+            void_refit_desks = float(int(round(exact_net_desks * max(0.01, rng.gauss(0.034, 0.008)))))
             audit_ledger.append({
                 "hub_idx": hi,
                 "hub_id": h["hub_id"],
@@ -510,6 +651,8 @@ def build_bramley_enterprise(seed=PRIMARY_SEED):
 
     # 3. Coupled Drop-In Pod Ceiling PIR Episodes driven directly by each hub's active corporate seats!
     pod_hub_data = {}
+    all_pod_episodes = [] if collect_episodes else None
+    all_pod_active_days = {} if collect_episodes else None
     n_fine = 20
     gamma_scale = POD_MEAN_DUR_HR / POD_GAMMA_SHAPE
 
@@ -534,6 +677,8 @@ def build_bramley_enterprise(seed=PRIMARY_SEED):
         true_exp_visits_full_yr = 0.0
         obs_pod_days = 0
         total_pod_days = n_days * n_pods
+        if collect_episodes:
+            all_pod_active_days[hi] = set()
 
         for d_idx in range(n_days):
             wd = d_idx % 5
@@ -547,6 +692,8 @@ def build_bramley_enterprise(seed=PRIMARY_SEED):
                 if rng.random() < 0.025:  # Organic ~2.5% sensor maintenance / closure outage days
                     continue
                 obs_pod_days += 1
+                if collect_episodes:
+                    all_pod_active_days[hi].add((pi, d_idx))
                 og_row = open_grid[pi][mo12][wd]
                 for bb in range(n_fine):
                     og_row[bb] += 0.5
@@ -566,6 +713,8 @@ def build_bramley_enterprise(seed=PRIMARY_SEED):
                 st_row = starts_grid[pi][mo12][wd]
                 oc_row = occ_grid[pi][mo12][wd]
                 for s_val, e_val in merged:
+                    if collect_episodes:
+                        all_pod_episodes.append((hi, pi, d_idx, wd, mo12, s_val, e_val))
                     d_val = e_val - s_val
                     total_occ_hours += d_val
                     long_ep_split_48 += max(1.0, round(d_val / 0.80))
@@ -603,13 +752,17 @@ def build_bramley_enterprise(seed=PRIMARY_SEED):
             "short_ep_count": short_ep_count / avail_frac,
         }
 
-    return {
+    out = {
         "seed": seed,
         "orgs": orgs,
         "audit_ledger": audit_ledger,
         "hub_month_active_seats": hub_month_active_seats,
         "pod_hub_data": pod_hub_data,
     }
+    if collect_episodes:
+        out["pod_episodes"] = all_pod_episodes
+        out["pod_active_days"] = all_pod_active_days
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -621,8 +774,8 @@ def run_step1(world, mode="golden"):
     ledger = world["audit_ledger"]
     n_hubs = len(HUB_SCHEDULE)
 
-    # Scheduled FY2027-FY2028 non-pilot corporate renewal wave (excludes locked post-2028 anchors)
-    renewing = [o for o in orgs if (not o["in_pilot"]) and (not o["is_long_anchor"])]
+    # Scheduled FY2027-FY2028 non-pilot corporate renewal wave (excludes locked anchors, exited, and new FY26 signups)
+    renewing = [o for o in orgs if o["lease_cohort"] == "SCHEDULED_RENEWAL"]
 
     B_led = [r["billed_seats"] for r in ledger]
     D_led = [r["net_occupied_desks"] for r in ledger]
@@ -754,9 +907,9 @@ def run_step1(world, mode="golden"):
 # STEP 2: Longitudinal Causal Attribution (Pre-Enrollment vs Post-Enrollment Mediator/Collider Bias)
 # ---------------------------------------------------------------------------
 def run_step2(world, mode="golden"):
-    # Causal pilot sample: flex-eligible corporate accounts (non-locked-anchors)
-    elig_orgs = [o for o in world["orgs"] if not o["is_long_anchor"]]
-    renewing = [o for o in elig_orgs if not o["in_pilot"]]
+    # Causal pilot sample: flex-eligible corporate accounts active across full pilot window
+    elig_orgs = [o for o in world["orgs"] if o["lease_cohort"] in ("PILOT_FLEX_ELIGIBLE", "SCHEDULED_RENEWAL")]
+    renewing = [o for o in elig_orgs if o["lease_cohort"] == "SCHEDULED_RENEWAL"]
 
     Y_rev, Y_exp, D_treat = [], [], []
     X_pre, X_kitchen, X_lag1 = [], [], []
@@ -830,7 +983,7 @@ def run_step2(world, mode="golden"):
         X_full = [[D_treat[i]] + X_mat[i] for i in range(n)]
         return _ols(X_full, y_vec, l2=l2)[0]
 
-    def _fit_ipw_hajek(X_mat, y_vec, trim=(0.06, 0.94)):
+    def _fit_ipw_hajek(X_mat, y_vec, trim=(0.08, 0.92)):
         beta_ps = _fit_logit_dense(X_mat, D_treat, l2=2e-2)
         p_dim = len(X_mat[0])
         ps = [min(trim[1], max(trim[0], _sigmoid(sum(beta_ps[j] * row[j] for j in range(p_dim))))) for row in X_mat]
@@ -855,6 +1008,39 @@ def run_step2(world, mode="golden"):
                 num += len(bt) * diff
                 den += len(bt)
         return num / max(den, 1.0)
+
+    def _fit_aipw_ate(X_mat, y_vec, trim=(0.10, 0.90), l2_out=0.5):
+        beta_ps = _fit_logit_dense(X_mat, D_treat, l2=2e-2)
+        p_dim = len(X_mat[0])
+        ps = [min(trim[1], max(trim[0], _sigmoid(sum(beta_ps[j] * row[j] for j in range(p_dim))))) for row in X_mat]
+        Xt = [X_mat[i] for i in idx_t]
+        yt = [y_vec[i] for i in idx_t]
+        Xc = [X_mat[i] for i in idx_c]
+        yc = [y_vec[i] for i in idx_c]
+        beta_t = _ols(Xt, yt, l2=l2_out)
+        beta_c = _ols(Xc, yc, l2=l2_out)
+        mu1 = [sum(beta_t[j] * row[j] for j in range(p_dim)) for row in X_mat]
+        mu0 = [sum(beta_c[j] * row[j] for j in range(p_dim)) for row in X_mat]
+        psi = [
+            (mu1[i] - mu0[i])
+            + (D_treat[i] * (y_vec[i] - mu1[i]) / ps[i])
+            - ((1.0 - D_treat[i]) * (y_vec[i] - mu0[i]) / (1.0 - ps[i]))
+            for i in range(n)
+        ]
+        return sum(psi) / len(psi)
+
+    def _fit_dr_atu(X_mat, y_vec, trim=(0.10, 0.90), l2_out=0.5):
+        beta_ps = _fit_logit_dense(X_mat, D_treat, l2=2e-2)
+        p_dim = len(X_mat[0])
+        ps = [min(trim[1], max(trim[0], _sigmoid(sum(beta_ps[j] * row[j] for j in range(p_dim))))) for row in X_mat]
+        Xt = [X_mat[i] for i in idx_t]
+        yt = [y_vec[i] for i in idx_t]
+        beta_t = _ols(Xt, yt, l2=l2_out)
+        mu1 = [sum(beta_t[j] * row[j] for j in range(p_dim)) for row in X_mat]
+        c_term = sum(mu1[i] - y_vec[i] for i in idx_c) / len(idx_c)
+        w_t = [(1.0 - ps[i]) / ps[i] for i in idx_t]
+        t_corr = sum(wt * (y_vec[i] - mu1[i]) for wt, i in zip(w_t, idx_t)) / max(sum(w_t), 1e-9)
+        return c_term + t_corr
 
     X_kf = [[D_treat[i]] + X_kitchen[i] for i in range(n)]
     b_kf = _ols(X_kf, Y_rev, l2=1e-4)
@@ -906,6 +1092,14 @@ def run_step2(world, mode="golden"):
         Yw = [min(hi_r, max(lo_r, v)) for v in Y_rev]
         att_rev = _fit_dr_aipw(X_pre, Yw)
         att_exp_pp = _fit_dr_aipw(X_pre, Y_exp)
+
+    elif mode == "pre_aipw_ate":
+        att_rev = _fit_aipw_ate(X_pre, Y_rev)
+        att_exp_pp = _fit_aipw_ate(X_pre, Y_exp)
+
+    elif mode == "pre_dr_atu":
+        att_rev = _fit_dr_atu(X_pre, Y_rev)
+        att_exp_pp = _fit_dr_atu(X_pre, Y_exp)
 
     elif mode == "kitchen_sink_twfe":
         att_rev = _fit_ols_reg_adj(X_kitchen, Y_rev, l2=1e-4)
@@ -1138,7 +1332,17 @@ def run_step3(world, mode="golden"):
     elif mode == "naive_raw_episodes":
         pred_pk_dur_min = 60.0 * solo_dur_est
     elif mode == "one_fact_occ_div_dur":
-        pred_pk_dur_min = 60.0 * solo_dur_est * 1.42
+        num_d, den_d = 0.0, 0.0
+        for hi, pd in pod_data.items():
+            ap = range(pd["n_pods"])
+            t_op = _grid_sum(pd["open_grid"], ap, all_mos, pk_wds, blk_bins[1])
+            t_occ = _grid_sum(pd["occ_grid"], ap, all_mos, pk_wds, blk_bins[1])
+            nst = _grid_sum(pd["starts_grid"], ap, all_mos, pk_wds, blk_bins[1])
+            lam_lin = (t_occ / max(t_op, 1e-6)) / max(solo_dur_est, 1e-6)
+            pred_h = 60.0 * (math.exp(lam_lin * solo_dur_est) - 1.0) / max(lam_lin, 1e-6)
+            num_d += nst * pred_h
+            den_d += nst
+        pred_pk_dur_min = num_d / max(den_d, 1.0)
     else:
         pred_pk_dur_min = 60.0 * solo_dur_est * 1.32
 
@@ -1227,7 +1431,8 @@ def evaluate_seed(seed=PRIMARY_SEED):
     )]
     s2_vars = [run_step2(world, m) for m in (
         "pre_ols_did", "pre_ridge_did", "pre_ipw_hajek", "pre_ps_strat5",
-        "pre_dr_trim10", "callaway_santanna_cohorts", "pre_winsorized"
+        "pre_dr_trim10", "callaway_santanna_cohorts", "pre_winsorized",
+        "pre_aipw_ate", "pre_dr_atu",
     )]
     s3_vars = [run_step3(world, m) for m in (
         "hourly_bins", "two_hour_bins", "weekday_block", "pod_level",
@@ -1454,9 +1659,11 @@ def evaluate_seed(seed=PRIMARY_SEED):
     diag = {
         "seed": seed,
         "n_orgs": len(world["orgs"]),
-        "n_pilot": sum(1 for o in world["orgs"] if o["in_pilot"]),
-        "n_ren": sum(1 for o in world["orgs"] if (not o["in_pilot"]) and (not o["is_long_anchor"])),
-        "n_anchor": sum(1 for o in world["orgs"] if o["is_long_anchor"]),
+        "n_pilot": sum(1 for o in world["orgs"] if o["lease_cohort"] == "PILOT_FLEX_ELIGIBLE"),
+        "n_ren": sum(1 for o in world["orgs"] if o["lease_cohort"] == "SCHEDULED_RENEWAL"),
+        "n_anchor": sum(1 for o in world["orgs"] if o["lease_cohort"] == "LOCKED_ANCHOR"),
+        "n_exited": sum(1 for o in world["orgs"] if o["lease_cohort"] == "EXITED_PRIOR"),
+        "n_new_signup": sum(1 for o in world["orgs"] if o["lease_cohort"] == "NEW_SIGNUP_FY26"),
         "n_ledger": len(world["audit_ledger"]),
         "s1_g": s1_g, "s1_h": s1_h, "s1_rig": s1_rig, "s1_ofs": s1_ofs,
         "s2_g": s2_g, "s2_h": s2_h, "s2_rig": s2_rig, "s2_ofs": s2_ofs, "s2_over": s2_over,
